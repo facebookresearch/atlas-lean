@@ -14,6 +14,8 @@ import MathlibExt.RingTheory.DifferentialGraded.ReducedKernels
 import MathlibExt.RingTheory.DifferentialGraded.TwistingConilpotentPredicates
 import MathlibExt.Algebra.Homology.ConvSummability
 import MathlibExt.Algebra.Homology.TensorDifferentialUpInt
+import MathlibExt.CategoryTheory.DGSource.CochainTensorSummands
+import MathlibExt.Algebra.Homology.TensorHomFunctoriality
 import MathlibExt.Algebra.Homology.TwistingHomComplexModule
 import MathlibExt.Algebra.Homology.TwistingMaurerCartanReduced
 import Mathlib.Algebra.Category.ModuleCat.Abelian
@@ -27,6 +29,8 @@ import Mathlib.CategoryTheory.Preadditive.Biproducts
 import Mathlib.CategoryTheory.Monoidal.Preadditive
 import Mathlib.Tactic.CategoryTheory.Monoidal.Basic
 import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.FinCases
+import Mathlib.CategoryTheory.Limits.Shapes.Biproducts
 
 /-!
 # Reduced scalar cochains and twisting Hom transport
@@ -51,6 +55,7 @@ noncomputable section
 
 open CategoryTheory CategoryTheory.Limits MonoidalCategory HomologicalComplex
 open CochainComplex Opposite
+open CategoryTheory.MonoidalCategory.TensorPower
 
 namespace MathlibExtTest.ReducedTwistingHom
 
@@ -98,6 +103,27 @@ local instance : ∀ (W X Y Z : GradedObject ℤ M),
   infer_instance
 
 private abbrev H := CochainComplex M ℤ
+
+@[reassoc]
+private lemma wholeTensor_add {K₁ L₁ K₂ L₂ : H}
+    (f : K₁ ⟶ L₁) (g h : K₂ ⟶ L₂) :
+    f ⊗ₘ (g + h) = f ⊗ₘ g + f ⊗ₘ h := by
+  change HomologicalComplex.tensorHom f (g + h) =
+    HomologicalComplex.tensorHom f g + HomologicalComplex.tensorHom f h
+  simpa [Fin.sum_univ_two] using HomologicalComplex.tensorHom_sum f
+    (Finset.univ : Finset (Fin 2))
+    (fun i : Fin 2 => Fin.cases g (fun _ : Fin 1 => h) i)
+
+@[reassoc]
+private lemma wholeAdd_tensor {K₁ L₁ K₂ L₂ : H}
+    (f g : K₁ ⟶ L₁) (h : K₂ ⟶ L₂) :
+    (f + g) ⊗ₘ h = f ⊗ₘ h + g ⊗ₘ h := by
+  change HomologicalComplex.tensorHom (f + g) h =
+    HomologicalComplex.tensorHom f h + HomologicalComplex.tensorHom g h
+  simpa [Fin.sum_univ_two] using HomologicalComplex.sum_tensorHom
+    (Finset.univ : Finset (Fin 2))
+    (fun i : Fin 2 => Fin.cases f (fun _ : Fin 1 => g) i) h
+
 private abbrev I : H := 𝟙_ H
 private abbrev algebra : Mon H := (unitProduct H).cone.pt
 private abbrev oppositeAlgebra : Mon Hᵒᵖ := (unitProduct Hᵒᵖ).cone.pt
@@ -395,7 +421,7 @@ private instance : ComonObj primitiveC where
         MonoidalCategory.tensorHom_comp_whiskerRight,
             MonoidalCategory.tensorHom_comp_whiskerRight_assoc,
         primitiveCounit, biprod.inl_desc, biprod.inr_desc,
-        MonoidalPreadditive.zero_tensor, zero_comp, comp_zero, add_zero, zero_add,
+        HomologicalComplex.zero_tensorHom, zero_comp, comp_zero, add_zero, zero_add,
         MonoidalCategory.id_tensorHom]
       monoidal
   comul_counit := by
@@ -410,7 +436,7 @@ private instance : ComonObj primitiveC where
         MonoidalCategory.tensorHom_comp_whiskerLeft,
             MonoidalCategory.tensorHom_comp_whiskerLeft_assoc,
         primitiveCounit, biprod.inl_desc, biprod.inr_desc,
-        MonoidalPreadditive.tensor_zero, zero_comp, comp_zero, add_zero, zero_add,
+        HomologicalComplex.tensorHom_zero, zero_comp, comp_zero, add_zero, zero_add,
         MonoidalCategory.tensorHom_id]
       monoidal
   comul_assoc := by
@@ -428,7 +454,7 @@ private instance : ComonObj primitiveC where
         MonoidalCategory.tensorHom_comp_whiskerRight,
             MonoidalCategory.tensorHom_comp_whiskerRight_assoc,
         biprod.inl_desc, biprod.inr_desc,
-        MonoidalPreadditive.tensor_add, MonoidalPreadditive.add_tensor]
+        wholeTensor_add, wholeAdd_tensor]
       simp only [add_assoc]
       congr 1
       · monoidal
@@ -705,7 +731,7 @@ private lemma group_comul_detect :
   apply group_hom_ext
   · simp only [← Category.assoc, group_comul_first]
     simp only [Category.assoc, MonoidalCategory.tensorHom_comp_tensorHom,
-      groupDetector_first, MonoidalPreadditive.zero_tensor,
+      groupDetector_first, HomologicalComplex.zero_tensorHom,
       zero_comp, comp_zero]
   · simp only [← Category.assoc, group_comul_second]
     simp only [Category.assoc, MonoidalCategory.tensorHom_comp_tensorHom,
@@ -719,17 +745,17 @@ private lemma groupReduced_detect :
       ((λ_ C).inv ≫ (ι₀ ⊗ₘ 𝟙 C)) ≫
         (groupDetector ⊗ₘ groupDetector) = 0 := by
     simp only [Category.assoc, MonoidalCategory.tensorHom_comp_tensorHom,
-      groupDetector_first, Category.id_comp, MonoidalPreadditive.zero_tensor, comp_zero]
+      groupDetector_first, Category.id_comp, HomologicalComplex.zero_tensorHom, comp_zero]
   have hR :
       ((ρ_ C).inv ≫ (𝟙 C ⊗ₘ ι₀)) ≫
         (groupDetector ⊗ₘ groupDetector) = 0 := by
     simp only [Category.assoc, MonoidalCategory.tensorHom_comp_tensorHom,
-      groupDetector_first, Category.id_comp, MonoidalPreadditive.tensor_zero, comp_zero]
+      groupDetector_first, Category.id_comp, HomologicalComplex.tensorHom_zero, comp_zero]
   have hU :
       (ComonObj.counit (X := C) ≫ (λ_ I).inv ≫ (ι₀ ⊗ₘ ι₀)) ≫
         (groupDetector ⊗ₘ groupDetector) = 0 := by
     simp only [Category.assoc, MonoidalCategory.tensorHom_comp_tensorHom,
-      groupDetector_first, MonoidalPreadditive.zero_tensor, comp_zero]
+      groupDetector_first, HomologicalComplex.zero_tensorHom, comp_zero]
   change CochainComplex.canonRedComul ι₀ ≫
     (groupDetector ⊗ₘ groupDetector) = _
   unfold CochainComplex.canonRedComul
@@ -737,7 +763,7 @@ private lemma groupReduced_detect :
     group_comul_detect, sub_zero, add_zero]
 
 private noncomputable def groupPowerDetector :
-    ∀ n : ℕ, CochainComplex.tensorPowObj C (n + 1) ⟶ I
+    ∀ n : ℕ, tensorPowObj C (n + 1) ⟶ I
   | 0 => (λ_ C).hom ≫ groupDetector
   | n + 1 => (groupPowerDetector n ⊗ₘ groupDetector) ≫ (λ_ I).hom
 
@@ -877,7 +903,7 @@ private instance : ComonObj threeC where
       simp only [Category.assoc, Preadditive.add_comp,
         MonoidalCategory.tensorHom_comp_whiskerRight,
         MonoidalCategory.tensorHom_comp_whiskerRight_assoc,
-        three_counit_unit, three_counit_primitive, MonoidalPreadditive.zero_tensor,
+        three_counit_unit, three_counit_primitive, HomologicalComplex.zero_tensorHom,
         comp_zero, zero_comp, add_zero, MonoidalCategory.id_tensorHom]
       monoidal
     · simp only [← Category.assoc, three_comul_word]
@@ -885,7 +911,7 @@ private instance : ComonObj threeC where
         MonoidalCategory.tensorHom_comp_whiskerRight,
         MonoidalCategory.tensorHom_comp_whiskerRight_assoc,
         three_counit_unit, three_counit_primitive, three_counit_word,
-        MonoidalPreadditive.zero_tensor, comp_zero, zero_comp,
+        HomologicalComplex.zero_tensorHom, comp_zero, zero_comp,
         add_zero, MonoidalCategory.id_tensorHom]
       monoidal
   comul_counit := by
@@ -899,7 +925,7 @@ private instance : ComonObj threeC where
       simp only [Category.assoc, Preadditive.add_comp,
         MonoidalCategory.tensorHom_comp_whiskerLeft,
         MonoidalCategory.tensorHom_comp_whiskerLeft_assoc,
-        three_counit_unit, three_counit_primitive, MonoidalPreadditive.tensor_zero,
+        three_counit_unit, three_counit_primitive, HomologicalComplex.tensorHom_zero,
         comp_zero, zero_comp, zero_add, MonoidalCategory.tensorHom_id]
       monoidal
     · simp only [← Category.assoc, three_comul_word]
@@ -907,7 +933,7 @@ private instance : ComonObj threeC where
         MonoidalCategory.tensorHom_comp_whiskerLeft,
         MonoidalCategory.tensorHom_comp_whiskerLeft_assoc,
         three_counit_unit, three_counit_primitive, three_counit_word,
-        MonoidalPreadditive.tensor_zero, comp_zero, zero_comp,
+        HomologicalComplex.tensorHom_zero, comp_zero, zero_comp,
         zero_add, add_zero, MonoidalCategory.tensorHom_id]
       monoidal
   comul_assoc := by
@@ -925,7 +951,7 @@ private instance : ComonObj threeC where
         MonoidalCategory.tensorHom_comp_whiskerRight,
         MonoidalCategory.tensorHom_comp_whiskerRight_assoc,
         three_comul_unit, three_comul_primitive,
-        MonoidalPreadditive.tensor_add, MonoidalPreadditive.add_tensor, add_assoc]
+        wholeTensor_add, wholeAdd_tensor, add_assoc]
       apply congrArg₂ (fun (f g : I ⟶ threeC ⊗ (threeC ⊗ threeC)) => f + g)
       · monoidal
       · apply congrArg₂ (fun (f g : I ⟶ threeC ⊗ (threeC ⊗ threeC)) => f + g)
@@ -947,7 +973,7 @@ private instance : ComonObj threeC where
           MonoidalCategory.tensorHom_comp_whiskerLeft,
           MonoidalCategory.tensorHom_comp_whiskerLeft_assoc,
           three_comul_unit, three_comul_primitive, three_comul_word,
-          MonoidalPreadditive.tensor_add, add_assoc]
+          wholeTensor_add, add_assoc]
         dsimp only [q, cube]
         apply congrArg₂ (fun (f g : I ⟶ threeC ⊗ (threeC ⊗ threeC)) => f + g)
         · monoidal
@@ -978,7 +1004,7 @@ private instance : ComonObj threeC where
           MonoidalCategory.tensorHom_comp_whiskerRight,
           MonoidalCategory.tensorHom_comp_whiskerRight_assoc,
           three_comul_unit, three_comul_primitive, three_comul_word,
-          MonoidalPreadditive.add_tensor, add_assoc]
+          wholeAdd_tensor, add_assoc]
         dsimp only [q, cube]
         apply congrArg₂ (fun (f g : I ⟶ threeC ⊗ (threeC ⊗ threeC)) => f + g)
         · monoidal
@@ -1141,7 +1167,7 @@ private lemma three_iterate_two_zero :
   · rw [CochainComplex.redComulPowFrom_succ, ← Category.assoc,
       three_reduced_word]
     simp only [Category.assoc, MonoidalCategory.tensorHom_comp_tensorHom,
-      hu, Category.comp_id, MonoidalPreadditive.zero_tensor, comp_zero]
+      hu, Category.comp_id, HomologicalComplex.zero_tensorHom, comp_zero]
 
 private lemma three_word_stage_one :
     CochainComplex.IsInFilt threeReduced 1 0 threeWordPoint := by
@@ -1384,5 +1410,354 @@ example :
   CochainComplex.diff_tensorObj primitiveU E
 
 end OddTensorDifferential
+
+namespace OrderedThreeLetter
+
+/- The seven substring words are 1,x,y,z,xy,yz,xyz. Their coproduct is
+deconcatenation, so the second reduced iterate of xyz is x⊗y⊗z. -/
+private abbrev summands : Fin 7 → H := fun _ => I
+private abbrev W : H := biproduct summands
+private abbrev inclusion (i : Fin 7) : I ⟶ W := biproduct.ι summands i
+private abbrev coordinate (i : Fin 7) : W ⟶ I := biproduct.π summands i
+private abbrev η : I ⟶ W := inclusion 0
+private abbrev ε : W ⟶ I := coordinate 0
+
+@[reassoc (attr := simp)]
+private lemma inclusion_coordinate (i j : Fin 7) :
+    inclusion i ≫ coordinate j = if i = j then 𝟙 I else 0 := by
+  by_cases h : i = j
+  · subst j
+    simp only [if_pos rfl]
+    exact biproduct.ι_π_self summands i
+  · simp only [if_neg h]
+    exact biproduct.ι_π_ne summands h
+
+private def pair (i j : Fin 7) : I ⟶ W ⊗ W :=
+  (λ_ I).inv ≫ (inclusion i ⊗ₘ inclusion j)
+
+private def reducedCase (i : Fin 7) : I ⟶ W ⊗ W :=
+  if i = 4 then pair 1 2 else if i = 5 then pair 2 3 else
+    if i = 6 then pair 1 5 + pair 4 3 else 0
+
+private def comulCase (i : Fin 7) : I ⟶ W ⊗ W :=
+  if i = 0 then pair 0 0 else pair 0 i + reducedCase i + pair i 0
+
+private def δ : W ⟶ W ⊗ W := biproduct.desc (f := summands) comulCase
+private def b : W ⟶ W ⊗ W := biproduct.desc (f := summands) reducedCase
+
+@[reassoc (attr := simp)]
+private lemma inclusion_comul (i : Fin 7) : inclusion i ≫ δ = comulCase i :=
+  biproduct.ι_desc (f := summands) comulCase i
+
+@[reassoc (attr := simp)]
+private lemma inclusion_reduced (i : Fin 7) : inclusion i ≫ b = reducedCase i :=
+  biproduct.ι_desc (f := summands) reducedCase i
+
+@[reassoc]
+private lemma pair_comul_left (i j : Fin 7) :
+    pair i j ≫ W ◁ δ = (λ_ I).inv ≫ (inclusion i ⊗ₘ comulCase j) := by
+  dsimp only [pair]
+  rw [Category.assoc, MonoidalCategory.tensorHom_comp_whiskerLeft, inclusion_comul]
+
+@[reassoc]
+private lemma pair_comul_right (i j : Fin 7) :
+    pair i j ≫ δ ▷ W = (λ_ I).inv ≫ (comulCase i ⊗ₘ inclusion j) := by
+  dsimp only [pair]
+  rw [Category.assoc, MonoidalCategory.tensorHom_comp_whiskerRight, inclusion_comul]
+
+private def triple (i j k : Fin 7) : I ⟶ W ⊗ (W ⊗ W) :=
+  (λ_ I).inv ≫ I ◁ (λ_ I).inv ≫
+    (inclusion i ⊗ₘ (inclusion j ⊗ₘ inclusion k))
+
+private lemma pair_triple_left (i j k : Fin 7) :
+    (λ_ I).inv ≫ (pair i j ⊗ₘ inclusion k) ≫ (α_ W W W).hom = triple i j k := by
+  dsimp only [pair, triple]
+  monoidal
+
+private lemma pair_triple_right (i j k : Fin 7) :
+    (λ_ I).inv ≫ (inclusion i ⊗ₘ pair j k) = triple i j k := by
+  dsimp only [pair, triple]
+  monoidal
+
+private instance : ComonObj W where
+  counit := ε
+  comul := δ
+  counit_comul := by
+    apply biproduct.hom_ext' (f := summands)
+    intro i
+    change inclusion i ≫ (δ ≫ ε ▷ W) = inclusion i ≫ (λ_ W).inv
+    fin_cases i <;>
+      simp only [← Category.assoc, inclusion_comul] <;>
+      simp [comulCase, reducedCase, pair, ε, Category.assoc,
+        Preadditive.add_comp, MonoidalCategory.tensorHom_comp_whiskerRight,
+        MonoidalCategory.tensorHom_comp_whiskerRight_assoc, inclusion_coordinate,
+        HomologicalComplex.zero_tensorHom, MonoidalCategory.id_tensorHom] <;> monoidal
+  comul_counit := by
+    apply biproduct.hom_ext' (f := summands)
+    intro i
+    change inclusion i ≫ (δ ≫ W ◁ ε) = inclusion i ≫ (ρ_ W).inv
+    fin_cases i <;>
+      simp only [← Category.assoc, inclusion_comul] <;>
+      simp [comulCase, reducedCase, pair, ε, Category.assoc,
+        Preadditive.add_comp, MonoidalCategory.tensorHom_comp_whiskerLeft,
+        MonoidalCategory.tensorHom_comp_whiskerLeft_assoc, inclusion_coordinate,
+        HomologicalComplex.tensorHom_zero, MonoidalCategory.tensorHom_id] <;> monoidal
+  comul_assoc := by
+    apply biproduct.hom_ext' (f := summands)
+    intro i
+    change inclusion i ≫ (δ ≫ W ◁ δ) =
+      inclusion i ≫ (δ ≫ δ ▷ W ≫ (α_ W W W).hom)
+    fin_cases i <;>
+      simp only [← Category.assoc, inclusion_comul] <;>
+      simp [comulCase, reducedCase, Category.assoc,
+        Preadditive.add_comp, Preadditive.comp_add,
+        pair_comul_left, pair_comul_right_assoc,
+        wholeTensor_add, wholeAdd_tensor,
+        HomologicalComplex.tensorHom_zero, HomologicalComplex.zero_tensorHom,
+        pair_triple_left, pair_triple_right] <;> abel
+
+private lemma unit_counit : η ≫ ε = 𝟙 I := by
+  simp only [η, ε, inclusion_coordinate, if_pos rfl]
+
+private lemma unit_comul : η ≫ δ = (λ_ I).inv ≫ (η ⊗ₘ η) := by
+  simp only [η, inclusion_comul, comulCase, if_pos rfl, pair]
+
+private instance : IsComonHom η where
+  hom_counit := unit_counit
+  hom_comul := unit_comul
+
+@[reassoc]
+private lemma inclusion_left (i : Fin 7) :
+    inclusion i ≫ (λ_ W).inv ≫ (η ⊗ₘ 𝟙 W) = pair 0 i := by
+  dsimp only [pair, η]
+  monoidal
+
+@[reassoc]
+private lemma inclusion_right (i : Fin 7) :
+    inclusion i ≫ (ρ_ W).inv ≫ (𝟙 W ⊗ₘ η) = pair i 0 := by
+  dsimp only [pair, η]
+  monoidal
+
+private lemma canonical_reduced : CochainComplex.canonRedComul η = b := by
+  change δ - ((λ_ W).inv ≫ (η ⊗ₘ 𝟙 W)) -
+    ((ρ_ W).inv ≫ (𝟙 W ⊗ₘ η)) +
+    (ε ≫ (λ_ I).inv ≫ (η ⊗ₘ η)) = b
+  apply biproduct.hom_ext' (f := summands)
+  intro i
+  change inclusion i ≫ _ = inclusion i ≫ b
+  fin_cases i <;>
+    simp only [Preadditive.comp_add, Preadditive.comp_sub,
+      inclusion_comul, inclusion_reduced, inclusion_left, inclusion_right] <;>
+    simp [comulCase, reducedCase, ε, η, pair, Category.assoc,
+      inclusion_coordinate] <;> abel
+
+private lemma reduced_laws : CochainComplex.IsRedComul η b := by
+  rw [← canonical_reduced]
+  exact CochainComplex.canonIsRedComul η unit_counit unit_comul
+
+private abbrev Q : H := CochainComplex.coaugCoideal η
+private abbrev π : W ⟶ Q := CochainComplex.coaugCoidealπ η
+private abbrev ρ : Q ⟶ Q ⊗ Q := CochainComplex.redComul η b reduced_laws
+private abbrev wordClass (i : Fin 7) : I ⟶ Q := inclusion i ≫ π
+
+private def wordRead (i : Fin 6) : Q ⟶ I :=
+  CochainComplex.coaugCoideal_desc η (coordinate i.succ) (by
+    simp [η, inclusion_coordinate])
+
+@[reassoc (attr := simp)]
+private lemma wordClass_read (i : Fin 7) (j : Fin 6) :
+    wordClass i ≫ wordRead j = if i = j.succ then 𝟙 I else 0 := by
+  dsimp only [wordClass, wordRead]
+  rw [Category.assoc, CochainComplex.coaugCoideal_π_desc]
+  exact inclusion_coordinate i j.succ
+
+private def quotientPair (i j : Fin 7) : I ⟶ Q ⊗ Q :=
+  (λ_ I).inv ≫ (wordClass i ⊗ₘ wordClass j)
+
+private def quotientCase (i : Fin 7) : I ⟶ Q ⊗ Q :=
+  if i = 4 then quotientPair 1 2 else if i = 5 then quotientPair 2 3 else
+    if i = 6 then quotientPair 1 5 + quotientPair 4 3 else 0
+
+private lemma pair_projection (i j : Fin 7) :
+    pair i j ≫ (π ⊗ₘ π) = quotientPair i j := by
+  dsimp only [pair, quotientPair, wordClass]
+  rw [Category.assoc, MonoidalCategory.tensorHom_comp_tensorHom]
+
+@[reassoc]
+private lemma wordClass_comul (i : Fin 7) : wordClass i ≫ ρ = quotientCase i := by
+  dsimp only [wordClass, ρ]
+  rw [Category.assoc, CochainComplex.redComul_π, ← Category.assoc, inclusion_reduced]
+  fin_cases i <;> simp [reducedCase, quotientCase, Preadditive.add_comp, pair_projection]
+
+private lemma wordClass_power_one (i : Fin 7) :
+    wordClass i ≫ CochainComplex.redComulPowFrom ρ 1 =
+      quotientCase i ≫ ((λ_ Q).inv ⊗ₘ 𝟙 Q) := by
+  change wordClass i ≫ (ρ ≫ ((λ_ Q).inv ⊗ₘ 𝟙 Q)) = _
+  rw [← Category.assoc, wordClass_comul]
+
+private def powerTriple (i j k : Fin 7) :
+    I ⟶ tensorPowObj Q 3 :=
+  (λ_ I).inv ≫
+    (((λ_ I).inv ≫ ((wordClass i ≫ (λ_ Q).inv) ⊗ₘ wordClass j)) ⊗ₘ wordClass k)
+
+/-- This second iterate is computed before any block-splitting comparison is used. -/
+private lemma wordClass_power_two :
+    wordClass 6 ≫ CochainComplex.redComulPowFrom ρ 2 = powerTriple 1 2 3 := by
+  change wordClass 6 ≫
+    (ρ ≫ (CochainComplex.redComulPowFrom ρ 1 ⊗ₘ 𝟙 Q)) = _
+  rw [← Category.assoc, wordClass_comul]
+  simp [quotientCase, quotientPair, powerTriple, Category.assoc,
+    Preadditive.add_comp, MonoidalCategory.tensorHom_comp_tensorHom,
+    wordClass_power_one, HomologicalComplex.zero_tensorHom]
+
+private def wholeRead (i j k : Fin 6) : tensorPowObj Q 3 ⟶ I :=
+  (((λ_ Q).hom ⊗ₘ 𝟙 Q) ⊗ₘ 𝟙 Q) ≫
+    ((wordRead i ⊗ₘ wordRead j) ⊗ₘ wordRead k) ≫
+    (λ_ I).hom ▷ I ≫ (λ_ I).hom
+
+private lemma powerTriple_wholeRead (i j k : Fin 7) (a b c : Fin 6) :
+    powerTriple i j k ≫ wholeRead a b c =
+      (λ_ I).inv ≫
+        (((λ_ I).inv ≫ ((wordClass i ≫ wordRead a) ⊗ₘ
+          (wordClass j ≫ wordRead b))) ⊗ₘ (wordClass k ≫ wordRead c)) ≫
+        (λ_ I).hom ▷ I ≫ (λ_ I).hom := by
+  dsimp only [powerTriple, wholeRead]
+  monoidal
+
+private lemma second_iterate_read :
+    wordClass 6 ≫ CochainComplex.redComulPowFrom ρ 2 ≫ wholeRead 0 1 2 = 𝟙 I := by
+  rw [← Category.assoc, wordClass_power_two, powerTriple_wholeRead]
+  simp [wordClass_read] <;> monoidal
+
+private lemma second_iterate_transposed :
+    wordClass 6 ≫ CochainComplex.redComulPowFrom ρ 2 ≫ wholeRead 1 0 2 = 0 := by
+  rw [← Category.assoc, wordClass_power_two, powerTriple_wholeRead]
+  simp [wordClass_read, HomologicalComplex.zero_tensorHom, HomologicalComplex.tensorHom_zero]
+
+private abbrev secondPoint : (tensorPowObj Q 3).X 0 :=
+  ((wordClass 6 ≫ CochainComplex.redComulPowFrom ρ 2).f 0).hom
+    (unitCoordinate.inv.hom (1 : ℤ))
+
+private lemma secondPoint_nonzero : secondPoint ≠ 0 := by
+  intro hz
+  have h := HomologicalComplex.congr_hom second_iterate_read 0
+  have hv := ConcreteCategory.congr_hom h (unitCoordinate.inv.hom (1 : ℤ))
+  change ((wholeRead 0 1 2).f 0).hom secondPoint =
+    unitCoordinate.inv.hom (1 : ℤ) at hv
+  rw [hz, map_zero] at hv
+  have hi := congrArg unitCoordinate.hom.hom hv
+  rw [map_zero] at hi
+  have hc := ConcreteCategory.congr_hom unitCoordinate.inv_hom_id (1 : ℤ)
+  rw [hc] at hi
+  norm_num at hi
+
+private def blockRead (i j k : Fin 6) :
+    tensorPowObj Q 1 ⊗ tensorPowObj Q 2 ⟶ I :=
+  (((λ_ Q).hom ≫ wordRead i) ⊗ₘ
+    (((λ_ Q).hom ⊗ₘ 𝟙 Q) ≫ (wordRead j ⊗ₘ wordRead k) ≫ (λ_ I).hom)) ≫
+    (λ_ I).hom
+
+private lemma quotientPair_read (i j : Fin 7) (a b : Fin 6) :
+    quotientPair i j ≫ (wordRead a ⊗ₘ wordRead b) ≫ (λ_ I).hom =
+      (λ_ I).inv ≫ ((wordClass i ≫ wordRead a) ⊗ₘ
+        (wordClass j ≫ wordRead b)) ≫ (λ_ I).hom := by
+  dsimp only [quotientPair]
+  monoidal
+
+private lemma quotientPair_blockRead (i j : Fin 7) (a b c : Fin 6) :
+    quotientPair i j ≫
+        (CochainComplex.redComulPowFrom ρ 0 ⊗ₘ CochainComplex.redComulPowFrom ρ 1) ≫
+        blockRead a b c =
+      (λ_ I).inv ≫ ((wordClass i ≫ wordRead a) ⊗ₘ
+        (wordClass j ≫ ρ ≫ (wordRead b ⊗ₘ wordRead c) ≫ (λ_ I).hom)) ≫
+        (λ_ I).hom := by
+  change quotientPair i j ≫
+    ((λ_ Q).inv ⊗ₘ (ρ ≫ ((λ_ Q).inv ⊗ₘ 𝟙 Q))) ≫ blockRead a b c = _
+  dsimp only [quotientPair, blockRead]
+  monoidal
+
+private lemma block_right_read :
+    wordClass 6 ≫ ρ ≫
+        (CochainComplex.redComulPowFrom ρ 0 ⊗ₘ CochainComplex.redComulPowFrom ρ 1) ≫
+        blockRead 0 1 2 = 𝟙 I := by
+  simp [wordClass_comul_assoc, quotientCase, Preadditive.add_comp,
+    quotientPair_blockRead, quotientPair_read, wordClass_read,
+    HomologicalComplex.zero_tensorHom, HomologicalComplex.tensorHom_zero, Category.assoc]
+
+private lemma block_right_transposed :
+    wordClass 6 ≫ ρ ≫
+        (CochainComplex.redComulPowFrom ρ 0 ⊗ₘ CochainComplex.redComulPowFrom ρ 1) ≫
+        blockRead 1 0 2 = 0 := by
+  simp [wordClass_comul_assoc, quotientCase, Preadditive.add_comp,
+    quotientPair_blockRead, quotientPair_read, wordClass_read,
+    HomologicalComplex.zero_tensorHom, HomologicalComplex.tensorHom_zero, Category.assoc]
+
+private lemma split_read :
+    wordClass 6 ≫ CochainComplex.redComulPowFrom ρ 2 ≫
+        (tensorPowAddIso Q 1 2).hom ≫ blockRead 0 1 2 = 𝟙 I := by
+  have hs := CochainComplex.redComulPowFrom_split_redComul η b reduced_laws 0 1
+  change CochainComplex.redComulPowFrom ρ 2 ≫
+    (tensorPowAddIso Q 1 2).hom =
+    ρ ≫ (CochainComplex.redComulPowFrom ρ 0 ⊗ₘ
+      CochainComplex.redComulPowFrom ρ 1) at hs
+  calc
+    _ = wordClass 6 ≫ (CochainComplex.redComulPowFrom ρ 2 ≫
+        (tensorPowAddIso Q 1 2).hom) ≫ blockRead 0 1 2 := by
+      simp only [Category.assoc]
+    _ = wordClass 6 ≫ (ρ ≫ (CochainComplex.redComulPowFrom ρ 0 ⊗ₘ
+        CochainComplex.redComulPowFrom ρ 1)) ≫ blockRead 0 1 2 := by rw [hs]
+    _ = 𝟙 I := by simpa only [Category.assoc] using block_right_read
+
+private lemma split_transposed :
+    wordClass 6 ≫ CochainComplex.redComulPowFrom ρ 2 ≫
+        (tensorPowAddIso Q 1 2).hom ≫ blockRead 1 0 2 = 0 := by
+  have hs := CochainComplex.redComulPowFrom_split_redComul η b reduced_laws 0 1
+  change CochainComplex.redComulPowFrom ρ 2 ≫
+    (tensorPowAddIso Q 1 2).hom =
+    ρ ≫ (CochainComplex.redComulPowFrom ρ 0 ⊗ₘ
+      CochainComplex.redComulPowFrom ρ 1) at hs
+  calc
+    _ = wordClass 6 ≫ (CochainComplex.redComulPowFrom ρ 2 ≫
+        (tensorPowAddIso Q 1 2).hom) ≫ blockRead 1 0 2 := by
+      simp only [Category.assoc]
+    _ = wordClass 6 ≫ (ρ ≫ (CochainComplex.redComulPowFrom ρ 0 ⊗ₘ
+        CochainComplex.redComulPowFrom ρ 1)) ≫ blockRead 1 0 2 := by rw [hs]
+    _ = 0 := by simpa only [Category.assoc] using block_right_transposed
+
+/-- The second reduced iterate of xyz is nonzero; its xyz and yxz coordinates are 1 and 0. -/
+example : secondPoint ≠ 0 ∧
+    unitCoordinate.hom.hom (((wholeRead 0 1 2).f 0).hom secondPoint) = 1 ∧
+    unitCoordinate.hom.hom (((wholeRead 1 0 2).f 0).hom secondPoint) = 0 := by
+  refine ⟨secondPoint_nonzero, ?_, ?_⟩
+  · have h := ConcreteCategory.congr_hom
+      (HomologicalComplex.congr_hom second_iterate_read 0) (unitCoordinate.inv.hom (1 : ℤ))
+    change ((wholeRead 0 1 2).f 0).hom secondPoint = unitCoordinate.inv.hom (1 : ℤ) at h
+    rw [h]
+    exact ConcreteCategory.congr_hom unitCoordinate.inv_hom_id (1 : ℤ)
+  · have h := ConcreteCategory.congr_hom
+      (HomologicalComplex.congr_hom second_iterate_transposed 0) (unitCoordinate.inv.hom (1 : ℤ))
+    change ((wholeRead 1 0 2).f 0).hom secondPoint = 0 at h
+    rw [h, map_zero]
+
+/-- The (1,2) block comparison has xyz coordinate 1 and yxz coordinate 0. -/
+example : unitCoordinate.hom.hom (((blockRead 0 1 2).f 0).hom
+      (((tensorPowAddIso Q 1 2).hom.f 0).hom secondPoint)) = 1 ∧
+    unitCoordinate.hom.hom (((blockRead 1 0 2).f 0).hom
+      (((tensorPowAddIso Q 1 2).hom.f 0).hom secondPoint)) = 0 := by
+  constructor
+  · have h := ConcreteCategory.congr_hom
+      (HomologicalComplex.congr_hom split_read 0) (unitCoordinate.inv.hom (1 : ℤ))
+    change ((blockRead 0 1 2).f 0).hom
+      (((tensorPowAddIso Q 1 2).hom.f 0).hom secondPoint) =
+      unitCoordinate.inv.hom (1 : ℤ) at h
+    rw [h]
+    exact ConcreteCategory.congr_hom unitCoordinate.inv_hom_id (1 : ℤ)
+  · have h := ConcreteCategory.congr_hom
+      (HomologicalComplex.congr_hom split_transposed 0) (unitCoordinate.inv.hom (1 : ℤ))
+    change ((blockRead 1 0 2).f 0).hom
+      (((tensorPowAddIso Q 1 2).hom.f 0).hom secondPoint) = 0 at h
+    rw [h, map_zero]
+
+end OrderedThreeLetter
 
 end MathlibExtTest.ReducedTwistingHom

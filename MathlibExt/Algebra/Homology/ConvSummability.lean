@@ -13,7 +13,8 @@ module
 
 public import MathlibExt.RingTheory.DifferentialGraded.TwistingCochain
 public import MathlibExt.RingTheory.DifferentialGraded.TwistingAugmentationFactor
-public import MathlibExt.RingTheory.DifferentialGraded.TensorPowers
+public import MathlibExt.CategoryTheory.Monoidal.TensorPowers
+public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
 public import MathlibExt.RingTheory.DifferentialGraded.CoradicalFiltration
 public import MathlibExt.RingTheory.DifferentialGraded.TwistingConilpotentPredicates
 
@@ -42,8 +43,42 @@ higher convolution power also vanishes on that stage element.
 @[expose] public section
 
 open CategoryTheory Limits MonoidalCategory
+open CategoryTheory.MonoidalCategory.TensorPower
 
 namespace CochainComplex
+
+-- Choose the native ModuleCat cochain structure before the optional graded
+-- witnesses, so canonical powers do not strengthen the old declaration headers.
+private noncomputable abbrev canonicalModuleMonoidal (S : Type*) [CommRing S] :
+    MonoidalCategory (CochainComplex (ModuleCat S) ℤ) := by
+  haveI : ∀ (X Y : GradedObject ℤ (ModuleCat S)), GradedObject.HasTensor X Y := by
+    intro X Y
+    dsimp only [GradedObject.HasTensor, GradedObject.HasMap]
+    intro i
+    infer_instance
+  haveI : ∀ (X : ModuleCat S), PreservesColimit (Functor.empty.{0} (ModuleCat S))
+      ((curriedTensor (ModuleCat S)).obj X) := by
+    intros
+    infer_instance
+  haveI : ∀ (X : ModuleCat S), PreservesColimit (Functor.empty.{0} (ModuleCat S))
+      ((curriedTensor (ModuleCat S)).flip.obj X) := by
+    intros
+    infer_instance
+  haveI : ∀ (X Y Z : GradedObject ℤ (ModuleCat S)),
+      GradedObject.HasGoodTensor₁₂Tensor X Y Z := by
+    intros
+    infer_instance
+  haveI : ∀ (X Y Z : GradedObject ℤ (ModuleCat S)),
+      GradedObject.HasGoodTensorTensor₂₃ X Y Z := by
+    intros
+    infer_instance
+  haveI : ∀ (W X Y Z : GradedObject ℤ (ModuleCat S)),
+      GradedObject.HasTensor₄ObjExt W X Y Z := by
+    intros
+    infer_instance
+  exact HomologicalComplex.monoidalCategory (ModuleCat S) (ComplexShape.up ℤ)
+
+attribute [local instance] canonicalModuleMonoidal
 
 variable {R : Type*} [CommRing R]
 variable {C A : CochainComplex (ModuleCat R) ℤ}
@@ -83,27 +118,8 @@ theorem conv_vanish_of_stageZero {m n : ℤ}
     {r s : ℤ} (hrs : r + (m + n) = s) (x : C.X r)
     (hx : IsInFilt Δbar 0 r x) :
     ((conv f g).v r s hrs) x = 0 := by
-  have hΔ : (Δbar.f r) x = 0 := by
-    have hx0 : ((redComulPowFrom Δbar (0 + 1)).f r) x = 0 := hx
-    rw [redComulPowFrom_succ, redComulPowFrom_zero] at hx0
-    have hx1 : ((Δbar ≫ HomologicalComplex.tensorHom
-      ((HomologicalComplex.leftUnitor C).symm.hom) (𝟙 C)).f r) x = 0 := hx0
-    rw [HomologicalComplex.comp_f, ModuleCat.comp_apply] at hx1
-    have hIso : HomologicalComplex.tensorHom
-          ((HomologicalComplex.leftUnitor C).symm.hom) (𝟙 C) =
-        (tensorIsoRight (HomologicalComplex.leftUnitor C).symm).hom := rfl
-    rw [hIso] at hx1
-    have hE : (tensorIsoRight (C := C) (HomologicalComplex.leftUnitor C).symm).hom ≫
-        (tensorIsoRight (C := C) (HomologicalComplex.leftUnitor C).symm).inv = 𝟙 _ :=
-      CategoryTheory.Iso.hom_inv_id _
-    have hback : (Δbar.f r) x =
-        (tensorIsoRight (HomologicalComplex.leftUnitor C).symm).inv.f r
-          (((tensorIsoRight (HomologicalComplex.leftUnitor C).symm).hom.f r)
-            ((Δbar.f r) x)) := by
-      rw [← ModuleCat.comp_apply, ← HomologicalComplex.comp_f, hE,
-        HomologicalComplex.id_f, ModuleCat.id_apply]
-    rw [hback, hx1]
-    exact map_zero _
+  have hΔ : (Δbar.f r) x = 0 :=
+    (isInFilt_zero_iff Δbar r x).1 hx
   rw [conv_eq_redComul_of_reduced hRed hf hg]
   simp only [HomComplex.Cochain.comp_zero_cochain_v,
     HomComplex.Cochain.zero_cochain_comp_v, HomComplex.Cochain.ofHom_v,
@@ -166,13 +182,13 @@ private theorem reducedConvPow_factor_aux {m : ℤ}
         (HomComplex.Cochain.ofHom (redComulPowFrom Δbar (0 + 1))).comp
           G (zero_add (m + m))
     refine ⟨(HomComplex.Cochain.ofHom
-      (tensorIsoRight (HomologicalComplex.leftUnitor C).symm).inv).comp
+      (tensorIso (HomologicalComplex.leftUnitor C).symm (Iso.refl C)).inv).comp
       ((HomComplex.Cochain.tensor f f).comp
         (HomComplex.Cochain.ofHom (MonObj.mul (X := A))) (add_zero (m + m)))
       (zero_add (m + m)), ?_⟩
     have hT : HomologicalComplex.tensorHom
           ((HomologicalComplex.leftUnitor C).symm.hom) (𝟙 C) =
-        (tensorIsoRight (HomologicalComplex.leftUnitor C).symm).hom := rfl
+        (tensorIso (HomologicalComplex.leftUnitor C).symm (Iso.refl C)).hom := rfl
     change conv f f =
       (HomComplex.Cochain.ofHom (Δbar ≫ HomologicalComplex.tensorHom
         ((HomologicalComplex.leftUnitor C).symm.hom) (𝟙 C))).comp _ _
@@ -187,7 +203,7 @@ private theorem reducedConvPow_factor_aux {m : ℤ}
         (HomComplex.Cochain.ofHom Δbar) _ _ _,
       ← HomComplex.Cochain.comp_assoc_of_first_is_zero_cochain
         (HomComplex.Cochain.ofHom
-          (tensorIsoRight (HomologicalComplex.leftUnitor C).symm).hom) _ _ _,
+          (tensorIso (HomologicalComplex.leftUnitor C).symm (Iso.refl C)).hom) _ _ _,
       ← HomComplex.Cochain.ofHom_comp,
       CategoryTheory.Iso.hom_inv_id,
       HomComplex.Cochain.id_comp]

@@ -12,7 +12,9 @@ Author: @toskua, Avocado
 module
 
 public import MathlibExt.RingTheory.DifferentialGraded.TwistingAugmentationFactor
-public import MathlibExt.RingTheory.DifferentialGraded.TensorPowers
+public import MathlibExt.CategoryTheory.Monoidal.TensorPowers
+public import MathlibExt.CategoryTheory.DGSource.CochainTensorSummands
+public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
 public import MathlibExt.RingTheory.DifferentialGraded.ReducedKernels
 public import Mathlib.Tactic.CategoryTheory.Monoidal.Basic
 
@@ -42,8 +44,42 @@ descents obey the stated projection and naturality equations.
 @[expose] public section
 
 open CategoryTheory Limits MonoidalCategory
+open CategoryTheory.MonoidalCategory.TensorPower
 
 namespace CochainComplex
+
+-- Choose the native ModuleCat cochain structure before the optional graded
+-- witnesses, so canonical powers do not strengthen the old declaration headers.
+private noncomputable abbrev canonicalModuleMonoidal (S : Type*) [CommRing S] :
+    MonoidalCategory (CochainComplex (ModuleCat S) ℤ) := by
+  haveI : ∀ (X Y : GradedObject ℤ (ModuleCat S)), GradedObject.HasTensor X Y := by
+    intro X Y
+    dsimp only [GradedObject.HasTensor, GradedObject.HasMap]
+    intro i
+    infer_instance
+  haveI : ∀ (X : ModuleCat S), PreservesColimit (Functor.empty.{0} (ModuleCat S))
+      ((curriedTensor (ModuleCat S)).obj X) := by
+    intros
+    infer_instance
+  haveI : ∀ (X : ModuleCat S), PreservesColimit (Functor.empty.{0} (ModuleCat S))
+      ((curriedTensor (ModuleCat S)).flip.obj X) := by
+    intros
+    infer_instance
+  haveI : ∀ (X Y Z : GradedObject ℤ (ModuleCat S)),
+      GradedObject.HasGoodTensor₁₂Tensor X Y Z := by
+    intros
+    infer_instance
+  haveI : ∀ (X Y Z : GradedObject ℤ (ModuleCat S)),
+      GradedObject.HasGoodTensorTensor₂₃ X Y Z := by
+    intros
+    infer_instance
+  haveI : ∀ (W X Y Z : GradedObject ℤ (ModuleCat S)),
+      GradedObject.HasTensor₄ObjExt W X Y Z := by
+    intros
+    infer_instance
+  exact HomologicalComplex.monoidalCategory (ModuleCat S) (ComplexShape.up ℤ)
+
+attribute [local instance] canonicalModuleMonoidal
 
 variable {R : Type*} [CommRing R]
 variable {C : CochainComplex (ModuleCat R) ℤ}
@@ -221,18 +257,18 @@ theorem redComul_legTransfer
       HomologicalComplex.tensorHom η (𝟙 C)) ≫
       HomologicalComplex.tensorHom (coaugCoidealπ η) (coaugCoidealπ η) = 0 := by
     rw [Category.assoc, HomologicalComplex.tensorHom_comp_tensorHom,
-      coaugCoideal_condition, zero_tensorHom, comp_zero]
+      coaugCoideal_condition, HomologicalComplex.zero_tensorHom, comp_zero]
   have hR : ((HomologicalComplex.rightUnitor C).inv ≫
       HomologicalComplex.tensorHom (𝟙 C) η) ≫
       HomologicalComplex.tensorHom (coaugCoidealπ η) (coaugCoidealπ η) = 0 := by
     rw [Category.assoc, HomologicalComplex.tensorHom_comp_tensorHom,
-      coaugCoideal_condition, tensorHom_zero, comp_zero]
+      coaugCoideal_condition, HomologicalComplex.tensorHom_zero, comp_zero]
   have hU : (ComonObj.counit (X := C) ≫
       (HomologicalComplex.leftUnitor _).inv ≫
         HomologicalComplex.tensorHom η η) ≫
       HomologicalComplex.tensorHom (coaugCoidealπ η) (coaugCoidealπ η) = 0 := by
     rw [Category.assoc, Category.assoc, HomologicalComplex.tensorHom_comp_tensorHom,
-      coaugCoideal_condition, zero_tensorHom, comp_zero,
+      coaugCoideal_condition, HomologicalComplex.zero_tensorHom, comp_zero,
       comp_zero]
   rw [hdecomp, Preadditive.sub_comp, Preadditive.add_comp,
     Preadditive.add_comp, hL, hR, hU, add_zero, add_zero, sub_zero]
@@ -335,14 +371,14 @@ theorem redComul_coassoc
           (Δbar ≫ HomologicalComplex.tensorHom (coaugCoidealπ η)
             (coaugCoidealπ η)) = 0 := by
       rw [Category.assoc, HomologicalComplex.tensorHom_comp_tensorHom,
-        coaugCoideal_condition, zero_tensorHom, comp_zero]
+        coaugCoideal_condition, HomologicalComplex.zero_tensorHom, comp_zero]
     have V2 : ((HomologicalComplex.rightUnitor C).inv ≫
         HomologicalComplex.tensorHom (𝟙 C) η) ≫
         HomologicalComplex.tensorHom (coaugCoidealπ η)
           (Δbar ≫ HomologicalComplex.tensorHom (coaugCoidealπ η)
             (coaugCoidealπ η)) = 0 := by
       rw [Category.assoc, HomologicalComplex.tensorHom_comp_tensorHom, hη,
-        tensorHom_zero, comp_zero]
+        HomologicalComplex.tensorHom_zero, comp_zero]
     have V3 : (ComonObj.counit (X := C) ≫
         (HomologicalComplex.leftUnitor _).inv ≫
           HomologicalComplex.tensorHom η η) ≫
@@ -351,7 +387,7 @@ theorem redComul_coassoc
             (coaugCoidealπ η)) = 0 := by
       rw [Category.assoc, Category.assoc,
         HomologicalComplex.tensorHom_comp_tensorHom, coaugCoideal_condition,
-        hη, zero_tensorHom, comp_zero, comp_zero]
+        hη, HomologicalComplex.zero_tensorHom, comp_zero, comp_zero]
     rw [hdecomp, Preadditive.sub_comp, Preadditive.add_comp,
       Preadditive.add_comp, V1, V2, V3, add_zero, add_zero, sub_zero]
   have hSR : ComonObj.comul (X := C) ≫
@@ -378,7 +414,7 @@ theorem redComul_coassoc
             (Δbar ≫ HomologicalComplex.tensorHom (coaugCoidealπ η)
               (coaugCoidealπ η)) (coaugCoidealπ η))
           (α_ (coaugCoideal η) (coaugCoideal η) (coaugCoideal η)).hom,
-        HomologicalComplex.tensorHom_comp_tensorHom, hη, zero_tensorHom,
+        HomologicalComplex.tensorHom_comp_tensorHom, hη, HomologicalComplex.zero_tensorHom,
         zero_comp, comp_zero]
     have V5 : ((HomologicalComplex.rightUnitor C).inv ≫
         HomologicalComplex.tensorHom (𝟙 C) η) ≫
@@ -394,7 +430,7 @@ theorem redComul_coassoc
               (coaugCoidealπ η)) (coaugCoidealπ η))
           (α_ (coaugCoideal η) (coaugCoideal η) (coaugCoideal η)).hom,
         HomologicalComplex.tensorHom_comp_tensorHom, coaugCoideal_condition,
-        tensorHom_zero, zero_comp, comp_zero]
+        HomologicalComplex.tensorHom_zero, zero_comp, comp_zero]
     have V6 : (ComonObj.counit (X := C) ≫
         (HomologicalComplex.leftUnitor _).inv ≫
           HomologicalComplex.tensorHom η η) ≫
@@ -410,7 +446,7 @@ theorem redComul_coassoc
               (coaugCoidealπ η)) (coaugCoidealπ η))
           (α_ (coaugCoideal η) (coaugCoideal η) (coaugCoideal η)).hom,
         HomologicalComplex.tensorHom_comp_tensorHom, hη,
-        coaugCoideal_condition, zero_tensorHom, zero_comp,
+        coaugCoideal_condition, HomologicalComplex.zero_tensorHom, zero_comp,
         comp_zero, comp_zero]
     rw [hdecomp, Preadditive.sub_comp, Preadditive.add_comp,
       Preadditive.add_comp, V4, V5, V6, add_zero, add_zero, sub_zero]
@@ -491,7 +527,7 @@ theorem redComulPowFrom_split
       Δbar ≫ HomologicalComplex.tensorHom Δbar (𝟙 C) ≫ (α_ C C C).hom)
     (m n : ℕ) :
     redComulPowFrom Δbar (m + 1 + n) ≫
-      (tensorPowObj_add C (m + 1) (n + 1)).hom =
+      (tensorPowAddIso C (m + 1) (n + 1)).hom =
     Δbar ≫ HomologicalComplex.tensorHom (redComulPowFrom Δbar m)
       (redComulPowFrom Δbar n) := by
   induction n with
@@ -501,33 +537,21 @@ theorem redComulPowFrom_split
     have hRsucc : redComulPowFrom Δbar (m + 1) =
         Δbar ≫ HomologicalComplex.tensorHom (redComulPowFrom Δbar m)
           (𝟙 C) := rfl
-    have hE0 : (eqToIso (congrArg (tensorPowObj C)
-        (Nat.add_zero (m + 1)))).hom = 𝟙 _ := rfl
-    have hAdd0 : (tensorPowObj_add C (m + 1) 0).hom =
-        (HomologicalComplex.rightUnitor (tensorPowObj C (m + 1))).symm.hom := by
-      rw [tensorPowObj_add_zero_right, hE0,
-        CategoryTheory.Category.id_comp]
-    have hE1 : (eqToIso (congrArg (tensorPowObj C)
-        (Nat.add_succ (m + 1) 0))).hom = 𝟙 _ := rfl
-    have hIso0 : (tensorIsoRight (tensorPowObj_add C (m + 1) 0)).hom =
-        HomologicalComplex.tensorHom
-          (tensorPowObj_add C (m + 1) 0).hom (𝟙 C) := rfl
-    have hAdd1 : (tensorPowObj_add C (m + 1) 1).hom =
+    have hAdd0 : (tensorPowAddIso C (m + 1) 0).hom =
+        (HomologicalComplex.rightUnitor (tensorPowObj C (m + 1))).symm.hom :=
+      tensorPowAddIso_hom_zero_right C (m + 1)
+    have hAdd1 : (tensorPowAddIso C (m + 1) 1).hom =
         HomologicalComplex.tensorHom
           (HomologicalComplex.rightUnitor
             (tensorPowObj C (m + 1))).symm.hom (𝟙 C) ≫
           (HomologicalComplex.associator (tensorPowObj C (m + 1))
             (tensorPowObj C 0) C).hom := by
-      have hDef : (tensorPowObj_add C (m + 1) 1).hom =
-          (eqToIso (congrArg (tensorPowObj C)
-            (Nat.add_succ (m + 1) 0))).hom ≫
-            (tensorIsoRight (tensorPowObj_add C (m + 1) 0)).hom ≫
-            (HomologicalComplex.associator (tensorPowObj C (m + 1))
-              (tensorPowObj C 0) C).hom := rfl
-      rw [hDef, hE1, CategoryTheory.Category.id_comp, hIso0, hAdd0]
-      rfl
+      change HomologicalComplex.tensorHom (tensorPowAddIso C (m + 1) 0).hom (𝟙 C) ≫
+        (HomologicalComplex.associator (tensorPowObj C (m + 1))
+          (tensorPowObj C 0) C).hom = _
+      rw [hAdd0]
     change redComulPowFrom Δbar (m + 1) ≫
-        (tensorPowObj_add C (m + 1) 1).hom =
+        (tensorPowAddIso C (m + 1) 1).hom =
       Δbar ≫ HomologicalComplex.tensorHom (redComulPowFrom Δbar m)
         (redComulPowFrom Δbar 0)
     simp only [hRsucc, hR0, hAdd1]
@@ -546,27 +570,17 @@ theorem redComulPowFrom_split
     have hRsucc : redComulPowFrom Δbar (m + 1 + (k + 1)) =
         Δbar ≫ HomologicalComplex.tensorHom
           (redComulPowFrom Δbar (m + 1 + k)) (𝟙 C) := rfl
-    have hE : (eqToIso (congrArg (tensorPowObj C)
-        (Nat.add_succ (m + 1) (k + 1)))).hom = 𝟙 _ := rfl
-    have hAdd : (tensorPowObj_add C (m + 1) (k + 1 + 1)).hom =
+    have hAdd : (tensorPowAddIso C (m + 1) (k + 1 + 1)).hom =
         HomologicalComplex.tensorHom
-          (tensorPowObj_add C (m + 1) (k + 1)).hom (𝟙 C) ≫
-          (HomologicalComplex.associator _ _ _).hom := by
-      have hDef : (tensorPowObj_add C (m + 1) (k + 1 + 1)).hom =
-          (eqToIso (congrArg (tensorPowObj C)
-            (Nat.add_succ (m + 1) (k + 1)))).hom ≫
-            (tensorIsoRight
-              (tensorPowObj_add C (m + 1) (k + 1))).hom ≫
-            (HomologicalComplex.associator _ _ _).hom := rfl
-      rw [hDef, hE, CategoryTheory.Category.id_comp]
-      rfl
+          (tensorPowAddIso C (m + 1) (k + 1)).hom (𝟙 C) ≫
+          (HomologicalComplex.associator _ _ _).hom := rfl
     have hRstep : redComulPowFrom Δbar (k + 1) =
         Δbar ≫ HomologicalComplex.tensorHom (redComulPowFrom Δbar k)
           (𝟙 C) := rfl
     simp only [hRsucc, hAdd, hRstep]
     change (Δbar ≫ HomologicalComplex.tensorHom (redComulPowFrom Δbar (m + 1 + k))
           (𝟙 C)) ≫
-        (HomologicalComplex.tensorHom (tensorPowObj_add C (m + 1) (k + 1)).hom
+        (HomologicalComplex.tensorHom (tensorPowAddIso C (m + 1) (k + 1)).hom
           (𝟙 C) ≫
           (HomologicalComplex.associator (tensorPowObj C (m + 1))
             (tensorPowObj C (k + 1)) C).hom) =
@@ -576,7 +590,7 @@ theorem redComulPowFrom_split
       (D := CochainComplex (ModuleCat R) ℤ) Δbar hcoassoc
       (redComulPowFrom Δbar m) (redComulPowFrom Δbar k)
       (redComulPowFrom Δbar (m + 1 + k))
-      (tensorPowObj_add C (m + 1) (k + 1)).hom ih
+      (tensorPowAddIso C (m + 1) (k + 1)).hom ih
 
 /-- Block splitting of descended reduced-coproduct iterates.
 
@@ -588,7 +602,7 @@ theorem redComulPowFrom_split_redComul
     (Δbar : C ⟶ HomologicalComplex.tensorObj C C)
     (h : IsRedComul η Δbar) (m n : ℕ) :
     redComulPowFrom (redComul η Δbar h) (m + 1 + n) ≫
-      (tensorPowObj_add (coaugCoideal η) (m + 1) (n + 1)).hom =
+      (tensorPowAddIso (coaugCoideal η) (m + 1) (n + 1)).hom =
     (redComul η Δbar h) ≫ HomologicalComplex.tensorHom
       (redComulPowFrom (redComul η Δbar h) m)
       (redComulPowFrom (redComul η Δbar h) n) := by
@@ -1092,14 +1106,14 @@ theorem isInFilt_zero_iff (b : C ⟶ HomologicalComplex.tensorObj C C)
     (i : ℤ) (x : C.X i) :
     IsInFilt b 0 i x ↔ (b.f i) x = 0 := by
   have hpow : redComulPowFrom b 1 =
-      b ≫ (tensorIsoRight (HomologicalComplex.leftUnitor C).symm).hom := rfl
+      b ≫ (tensorIso (HomologicalComplex.leftUnitor C).symm (Iso.refl C)).hom := rfl
   constructor
   · intro hx
     change ((redComulPowFrom b 1).f i) x = 0 at hx
     rw [hpow, HomologicalComplex.comp_f, ModuleCat.comp_apply] at hx
     have hback : (b.f i) x =
-        (tensorIsoRight (HomologicalComplex.leftUnitor C).symm).inv.f i
-          (((tensorIsoRight (HomologicalComplex.leftUnitor C).symm).hom.f i)
+        (tensorIso (HomologicalComplex.leftUnitor C).symm (Iso.refl C)).inv.f i
+          (((tensorIso (HomologicalComplex.leftUnitor C).symm (Iso.refl C)).hom.f i)
             ((b.f i) x)) := by
       rw [← ModuleCat.comp_apply, ← HomologicalComplex.comp_f,
         Iso.hom_inv_id, HomologicalComplex.id_f, ModuleCat.id_apply]
