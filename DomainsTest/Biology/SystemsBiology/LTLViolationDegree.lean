@@ -83,4 +83,61 @@ example (T : NumericalTrace 2 1) (y : EuclideanSpace ℝ (Fin 1)) :
       compl_univ]
   exact ⟨(T.violationDegree_eq_top_iff _ y).mpr h, (T.satisfactionDegree_eq_zero_iff _ y).mpr h⟩
 
+-- The same unrealizable geometric table can still satisfy a disjunction of repeated atoms.
+-- Selection depends on its bits, not on finding parameters giving the atom two truth values.
+example : NumericalTrace.acceptsSignPattern (n := 0) (threshold.or threshold)
+    (fun a _ => decide (a.val = 0)) = true := by decide
+
+-- A late until witness needs its guard at the preceding sample, but not at the witness itself.
+example : NumericalTrace.acceptsSignPattern (n := 1) (.until threshold threshold)
+    (fun a j => decide (a.val = j.val)) = true := by decide
+
+example : NumericalTrace.acceptsSignPattern (n := 1) (.until threshold threshold)
+    (fun a j => decide (a.val = 1 ∧ j.val = 1)) = false := by decide
+
+private noncomputable def eqOne (i : Fin 2) : Formula (NumericalAtom 1 2) :=
+  let f := (EuclideanSpace.projₗ (𝕜 := ℝ) i).toAffineMap - AffineMap.const ℝ _ 1
+  .and (.atom ⟨AffineMap.const ℝ _ f, false⟩) (.atom ⟨AffineMap.const ℝ _ (-f), false⟩)
+
+private noncomputable def ones : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 (fun _ => 1)
+
+private theorem domain_eq_singleton :
+    singletonTrace.satisfactionDomain (.and (eqOne 0) (eqOne 1)) = {ones} := by
+  ext x
+  change ((x 0 - 1 ≤ 0 ∧ -(x 0 - 1) ≤ 0) ∧ (x 1 - 1 ≤ 0 ∧ -(x 1 - 1) ≤ 0)) ↔ x = ones
+  constructor
+  · rintro ⟨⟨h₀, h₁⟩, ⟨h₂, h₃⟩⟩
+    ext i
+    fin_cases i <;> change _ = (1 : ℝ) <;> linarith
+  · rintro rfl
+    change ((1 : ℝ) - 1 ≤ 0 ∧ -(1 - 1) ≤ 0) ∧ (1 - 1 ≤ 0 ∧ -(1 - 1) ≤ 0)
+    norm_num
+
+private noncomputable def lpMetric (p : ℝ≥0∞) [Fact (1 ≤ p)] :
+    MetricSpace (EuclideanSpace ℝ (Fin 2)) :=
+  let e := (WithLp.equiv 2 (Fin 2 → ℝ)).trans (WithLp.equiv p (Fin 2 → ℝ)).symm
+  MetricSpace.induced e e.injective inferInstance
+
+private theorem violation_singleton (m : MetricSpace (EuclideanSpace ℝ (Fin 2))) :
+    singletonTrace.violationDegree (.and (eqOne 0) (eqOne 1)) 0 m = ENNReal.ofReal (m.dist 0 ones) := by
+  rw [NumericalTrace.violationDegree, domain_eq_singleton, Metric.infEDist_singleton]
+  exact m.edist_dist _ _
+
+-- Fix both the formula and constants: only the distance on the two coordinates changes.
+example : singletonTrace.violationDegree (.and (eqOne 0) (eqOne 1)) 0 = ENNReal.ofReal (√2) ∧
+    singletonTrace.violationDegree (.and (eqOne 0) (eqOne 1)) 0 (lpMetric 1) = 2 ∧
+    singletonTrace.violationDegree (.and (eqOne 0) (eqOne 1)) 0 (lpMetric ∞) = 1 := by
+  refine ⟨?_, ?_, ?_⟩ <;> rw [violation_singleton]
+  · change ENNReal.ofReal (dist (0 : EuclideanSpace ℝ (Fin 2)) ones) = _
+    rw [PiLp.dist_eq_of_L2, Fin.sum_univ_two]
+    norm_num [ones, Real.dist_eq]
+  · change ENNReal.ofReal (dist (WithLp.toLp 1 (fun _ : Fin 2 => (0 : ℝ)))
+      (WithLp.toLp 1 (fun _ : Fin 2 => (1 : ℝ)))) = 2
+    rw [PiLp.dist_eq_of_L1, Fin.sum_univ_two]
+    norm_num [Real.dist_eq]
+  · change ENNReal.ofReal (dist (WithLp.toLp ∞ (fun _ : Fin 2 => (0 : ℝ)))
+      (WithLp.toLp ∞ (fun _ : Fin 2 => (1 : ℝ)))) = 1
+    rw [PiLp.dist_eq_iSup]
+    norm_num [Real.dist_eq]
+
 end SystemsBiology.NumericalTraceTest
