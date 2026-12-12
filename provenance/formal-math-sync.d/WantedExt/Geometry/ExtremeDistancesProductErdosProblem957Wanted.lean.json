@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Geometry/ExtremeDistancesProductErdosProblem957Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9a9caf5a763c0d5ffd5466263ca215dc7fcdcb6ea1d78068258982b8963b273c", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "007890c54de6aeebc6fcc1595fda4175e3d5a69513826d15d1feb6c94657b445"}
-  ]
-}

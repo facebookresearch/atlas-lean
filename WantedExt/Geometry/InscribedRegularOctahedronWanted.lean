@@ -18,6 +18,7 @@ public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Geometry.Manifold.Instances.Sphere
 public import Mathlib.Geometry.Manifold.SmoothEmbedding
 public import Batteries.Util.ProofWanted
+public import MathlibExt.Geometry.InscribedRegularOctahedronSphere
 
 @[expose] public section
 
@@ -27,10 +28,6 @@ namespace MathlibExt.Geometry.InscribedRegularOctahedronWanted
 
 /-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
 `OWR-3385-015`), CC BY 4.0. -/
-
-/-- The unit two-sphere in three-dimensional space, as a manifold
-(the subtype `Metric.sphere` in `EuclideanSpace ℝ (Fin 3)`). -/
-abbrev Sphere2 : Type := Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1
 
 /-- Opposite vertex pairs of the octahedron, labelled `0..5` with opposite
 pairs `(0,1)`, `(2,3)` and `(4,5)`. -/

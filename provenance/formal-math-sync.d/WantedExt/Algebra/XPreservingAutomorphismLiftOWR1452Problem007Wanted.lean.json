@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Algebra/XPreservingAutomorphismLiftOWR1452Problem007Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c29cca9dc40eaf9d741f7697d3eb999c2608b6d271d9ec1ea0872c4d31d7a538", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "7b75f8c9efbf3e78f6e3aa438a4ee88e366ad7cdaa07c3fb37d471d9df491932"}
-  ]
-}

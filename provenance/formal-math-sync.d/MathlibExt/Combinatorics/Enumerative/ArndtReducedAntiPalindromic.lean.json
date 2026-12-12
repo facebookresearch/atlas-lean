@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/ArndtReducedAntiPalindromic.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ee47b313c6990bee38d9d7ab837c22c203cea388d0fbcefb0e6630e501060ec6", "rationale": "Moved the reduced anti-palindromic composition count and the statement of Theorem 7 from WantedExt/Combinatorics/Enumerative/ArndtCompositionsGeneratingFunctionsWanted.lean, preserving the count definition, statement and docstrings. Proved the equality by the explicit mirror-pair reindexing of Checa and Ramírez."}
-  ]
-}

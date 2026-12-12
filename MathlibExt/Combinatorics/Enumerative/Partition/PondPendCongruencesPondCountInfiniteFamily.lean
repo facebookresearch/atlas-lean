@@ -489,6 +489,16 @@ end pondCount_infinite_family
 
 @[expose] public section
 
+/-- **Internal congruence modulo 3 for POND partitions.** Let $\mathrm{pond}(m)$ be the number
+of POND partitions of $m$. For every natural number $n$,
+$\mathrm{pond}(27n + 17) \equiv \mathrm{pond}(3n + 2) \pmod{3}$.
+
+Source: James A. Sellers, *Elementary Proofs of Congruences for POND and PEND Partitions*,
+Journal of Integer Sequences 27 (2024), Article 24.4.7, Theorem 3 (`jis-2024-24.4.7-thm-3`). -/
+public theorem pondCount_internal_congruence (n : ℕ) :
+    pondCount (27 * n + 17) ≡ pondCount (3 * n + 2) [MOD 3] :=
+  pondCount_infinite_family.internal_congruence n
+
 /-- **Infinite family of congruences modulo 3 for POND partitions.** Let $\mathrm{pond}(m)$ be
 the number of POND partitions of $m$. For all natural numbers $\alpha \ge 1$ and $n$,
 $\mathrm{pond}\left(3^{2\alpha+1} n + (23 \cdot 3^{2\alpha} + 1)/8\right) \equiv 0 \pmod{3}$.

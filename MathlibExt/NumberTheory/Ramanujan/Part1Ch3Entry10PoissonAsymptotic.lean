@@ -1303,6 +1303,19 @@ private noncomputable def poisson_centralError (p M : ℕ) (φ : ℝ → ℂ)
       (φ (j : ℝ) - taylorPoly φ (2 * (p + M) - 1) x (j : ℝ))
   else 0
 
+/-- For `1 ≤ x` and `0 ≤ K`, if `‖f j‖ ≤ K * (exp (-x) * |j - x| ^ (2 * q) * (x ^ j / j!))`
+for every `j : ℕ`, then `‖∑' j, f j‖` is at most `K * (B * x ^ q)`, where `B` is the sum of
+`|twoAssocStirlingSecond (2 * q) r|` over `r ∈ Finset.range (2 * q + 1)`. -/
+private lemma poisson_tsum_norm_le_evenMoment_pow (x K : ℝ) (hx : 1 ≤ x) (hK : 0 ≤ K) (q : ℕ)
+    (f : ℕ → ℂ)
+    (hf : ∀ j : ℕ, ‖f j‖ ≤ K * (Real.exp (-x) * |(j : ℝ) - x| ^ (2 * q) *
+      (x ^ j / (Nat.factorial j : ℝ)))) :
+    ‖∑' j : ℕ, f j‖ ≤ K *
+      ((∑ r ∈ Finset.range (2 * q + 1),
+        |(twoAssocStirlingSecond (2 * q) r : ℝ)|) * x ^ q) :=
+  (poisson_tsum_norm_le_evenMoment x K q f hf).2.trans
+    (mul_le_mul_of_nonneg_left (poisson_evenMoment_le x hx q) hK)
+
 private lemma poisson_centralError_isBigO (M p : ℕ) (hM : 0 < M)
     (φ : ℝ → ℂ) (G : ℝ → ℝ) (A C : ℝ) (hA : 1 ≤ A) (hC : 0 ≤ C)
     (hG_poly : ∀ᶠ x in Filter.atTop, ‖G x‖ ≤ C * x ^ p)
@@ -1354,11 +1367,10 @@ private lemma poisson_centralError_isBigO (M p : ℕ) (hM : 0 < M)
           ring
     · simp only [poisson_centralError, hj, ↓reduceIte, norm_zero]
       positivity
-  have hsum := poisson_tsum_norm_le_evenMoment x (K / x ^ d) q
-    (poisson_centralError p M φ x) hterm
-  have hmoment := poisson_evenMoment_le x hx q
   have hbound : ‖∑' j : ℕ, poisson_centralError p M φ x j‖ ≤
-      (K / x ^ d) * (B * x ^ q) := hsum.2.trans (mul_le_mul_of_nonneg_left hmoment hxd)
+      (K / x ^ d) * (B * x ^ q) :=
+    poisson_tsum_norm_le_evenMoment_pow x (K / x ^ d) hx hxd q
+      (poisson_centralError p M φ x) hterm
   have hd : d = q + M := by simp only [d, q]; omega
   have htarget : ‖G x / x ^ M‖ = G x / x ^ M := by
     rw [Real.norm_eq_abs, abs_of_nonneg]
@@ -1418,6 +1430,28 @@ private noncomputable def poisson_leftPhi (F : Finset ℕ) (φ : ℝ → ℂ)
     if j ∈ F then 0 else (poisson_weight x j : ℂ) * φ (j : ℝ)
   else 0
 
+/-- Left-tail Markov bound: for `0 < x` and a natural number `j` with `j < x / 2`,
+`|j - x| ^ n ≤ (2 / x) ^ r * |j - x| ^ (n + r)` for all `n r : ℕ`. -/
+private lemma poisson_left_markov (x : ℝ) (j n r : ℕ) (hx : 0 < x) (hj : (j : ℝ) < x / 2) :
+    |(j : ℝ) - x| ^ n ≤ (2 / x) ^ r * |(j : ℝ) - x| ^ (n + r) := by
+  have hj0 : (0 : ℝ) ≤ (j : ℝ) := Nat.cast_nonneg j
+  have hhalf : x / 2 ≤ |(j : ℝ) - x| := by
+    rw [abs_of_nonpos (by linarith)]
+    linarith
+  have hpow : (x / 2) ^ r ≤ |(j : ℝ) - x| ^ r :=
+    pow_le_pow_left₀ (by positivity) hhalf r
+  have hone : (1 : ℝ) ≤ (2 / x) ^ r * |(j : ℝ) - x| ^ r := by
+    calc
+      (1 : ℝ) = (2 / x) ^ r * (x / 2) ^ r := by
+        rw [← mul_pow]
+        have : 2 / x * (x / 2) = (1 : ℝ) := by field_simp
+        rw [this, one_pow]
+      _ ≤ _ := mul_le_mul_of_nonneg_left hpow (by positivity)
+  calc
+    |(j : ℝ) - x| ^ n = |(j : ℝ) - x| ^ n * 1 := by ring
+    _ ≤ |(j : ℝ) - x| ^ n * ((2 / x) ^ r * |(j : ℝ) - x| ^ r) := by gcongr
+    _ = (2 / x) ^ r * |(j : ℝ) - x| ^ (n + r) := by ring
+
 private lemma poisson_leftPhi_isBigO (M p : ℕ) (_hM : 0 < M)
     (φ : ℝ → ℂ) (G : ℝ → ℝ) (F : Finset ℕ) (L : ℝ) (hL : 0 ≤ L)
     (hφ : ∀ j : ℕ, ‖φ (j : ℝ)‖ ≤ L * ((j : ℝ) + 1) ^ p)
@@ -1440,21 +1474,10 @@ private lemma poisson_leftPhi_isBigO (M p : ℕ) (_hM : 0 < M)
         (x ^ j / (Nat.factorial j : ℝ))) := by
     intro j
     by_cases hj : (j : ℝ) < x / 2
-    · have hj0 : (0 : ℝ) ≤ (j : ℝ) := Nat.cast_nonneg j
-      have hjx : (j : ℝ) + 1 ≤ x := by linarith
-      have hhalf : x / 2 ≤ |(j : ℝ) - x| := by
-        rw [abs_of_nonpos (by linarith)]
-        linarith
-      have hpow : (x / 2) ^ (2 * q) ≤ |(j : ℝ) - x| ^ (2 * q) :=
-        pow_le_pow_left₀ (by positivity) hhalf (2 * q)
+    · have hjx : (j : ℝ) + 1 ≤ x := by linarith
       have hmarkov : (1 : ℝ) ≤
           (2 / x) ^ (2 * q) * |(j : ℝ) - x| ^ (2 * q) := by
-        calc
-          (1 : ℝ) = (2 / x) ^ (2 * q) * (x / 2) ^ (2 * q) := by
-            rw [← mul_pow]
-            have : 2 / x * (x / 2) = (1 : ℝ) := by field_simp
-            rw [this, one_pow]
-          _ ≤ _ := mul_le_mul_of_nonneg_left hpow (by positivity)
+        simpa only [pow_zero, zero_add] using poisson_left_markov x j 0 (2 * q) hxpos hj
       have hw : 0 ≤ poisson_weight x j := by
         exact mul_nonneg (Real.exp_pos _).le
           (div_nonneg (pow_nonneg hxpos.le j) (Nat.cast_nonneg _))
@@ -1479,10 +1502,8 @@ private lemma poisson_leftPhi_isBigO (M p : ℕ) (_hM : 0 < M)
             ring
     · simp only [poisson_leftPhi, hj, ↓reduceIte, norm_zero]
       positivity
-  have hsum := poisson_tsum_norm_le_evenMoment x K q (poisson_leftPhi F φ x) hterm
-  have hmoment := poisson_evenMoment_le x (by linarith) q
-  have hbound : ‖∑' j : ℕ, poisson_leftPhi F φ x j‖ ≤
-      K * (B * x ^ q) := hsum.2.trans (mul_le_mul_of_nonneg_left hmoment hK)
+  have hbound : ‖∑' j : ℕ, poisson_leftPhi F φ x j‖ ≤ K * (B * x ^ q) :=
+    poisson_tsum_norm_le_evenMoment_pow x K (by linarith) hK q (poisson_leftPhi F φ x) hterm
   have htarget : ‖G x / x ^ M‖ = G x / x ^ M := by
     rw [Real.norm_eq_abs, abs_of_nonneg]
     exact div_nonneg (by linarith) (pow_nonneg hxpos.le M)
@@ -1525,20 +1546,9 @@ private lemma poisson_leftTaylorTerm_zero_isBigO (M p : ℕ)
         (x ^ j / (Nat.factorial j : ℝ))) := by
     intro j
     by_cases hj : (j : ℝ) < x / 2
-    · have hj0 : (0 : ℝ) ≤ (j : ℝ) := Nat.cast_nonneg j
-      have hhalf : x / 2 ≤ |(j : ℝ) - x| := by
-        rw [abs_of_nonpos (by linarith)]
-        linarith
-      have hpow : (x / 2) ^ (2 * q) ≤ |(j : ℝ) - x| ^ (2 * q) :=
-        pow_le_pow_left₀ (by positivity) hhalf (2 * q)
-      have hmarkov : (1 : ℝ) ≤
+    · have hmarkov : (1 : ℝ) ≤
           (2 / x) ^ (2 * q) * |(j : ℝ) - x| ^ (2 * q) := by
-        calc
-          (1 : ℝ) = (2 / x) ^ (2 * q) * (x / 2) ^ (2 * q) := by
-            rw [← mul_pow]
-            have : 2 / x * (x / 2) = (1 : ℝ) := by field_simp
-            rw [this, one_pow]
-          _ ≤ _ := mul_le_mul_of_nonneg_left hpow (by positivity)
+        simpa only [pow_zero, zero_add] using poisson_left_markov x j 0 (2 * q) hxpos hj
       have hw : 0 ≤ poisson_weight x j := by
         exact mul_nonneg (Real.exp_pos _).le
           (div_nonneg (pow_nonneg hxpos.le j) (Nat.cast_nonneg _))
@@ -1557,11 +1567,9 @@ private lemma poisson_leftTaylorTerm_zero_isBigO (M p : ℕ)
           ring
     · simp only [poisson_leftTaylorTerm, hj, ↓reduceIte, norm_zero]
       positivity
-  have hsum := poisson_tsum_norm_le_evenMoment x K q
-    (poisson_leftTaylorTerm 0 φ x) hterm
-  have hmoment := poisson_evenMoment_le x (by linarith) q
-  have hbound : ‖∑' j : ℕ, poisson_leftTaylorTerm 0 φ x j‖ ≤
-      K * (B * x ^ q) := hsum.2.trans (mul_le_mul_of_nonneg_left hmoment hK)
+  have hbound : ‖∑' j : ℕ, poisson_leftTaylorTerm 0 φ x j‖ ≤ K * (B * x ^ q) :=
+    poisson_tsum_norm_le_evenMoment_pow x K (by linarith) hK q
+      (poisson_leftTaylorTerm 0 φ x) hterm
   have htarget : ‖G x / x ^ M‖ = G x / x ^ M := by
     rw [Real.norm_eq_abs, abs_of_nonneg]
     exact div_nonneg (by linarith) (pow_nonneg hxpos.le M)
@@ -1603,32 +1611,10 @@ private lemma poisson_leftTaylorTerm_pos_isBigO (M p n : ℕ) (hn : 0 < n)
         (x ^ j / (Nat.factorial j : ℝ))) := by
     intro j
     by_cases hj : (j : ℝ) < x / 2
-    · have hj0 : (0 : ℝ) ≤ (j : ℝ) := Nat.cast_nonneg j
-      have hhalf : x / 2 ≤ |(j : ℝ) - x| := by
-        rw [abs_of_nonpos (by linarith)]
-        linarith
-      have hpow : (x / 2) ^ r ≤ |(j : ℝ) - x| ^ r :=
-        pow_le_pow_left₀ (by positivity) hhalf r
-      have hmarkov : |(j : ℝ) - x| ^ n ≤
+    · have hmarkov : |(j : ℝ) - x| ^ n ≤
           (2 / x) ^ r * |(j : ℝ) - x| ^ (2 * q) := by
-        have hone : (1 : ℝ) ≤ (2 / x) ^ r * |(j : ℝ) - x| ^ r := by
-          calc
-            (1 : ℝ) = (2 / x) ^ r * (x / 2) ^ r := by
-              rw [← mul_pow]
-              have : 2 / x * (x / 2) = (1 : ℝ) := by field_simp
-              rw [this, one_pow]
-            _ ≤ _ := mul_le_mul_of_nonneg_left hpow (by positivity)
-        calc
-          |(j : ℝ) - x| ^ n = |(j : ℝ) - x| ^ n * 1 := by ring
-          _ ≤ |(j : ℝ) - x| ^ n *
-              ((2 / x) ^ r * |(j : ℝ) - x| ^ r) := by gcongr
-          _ = (2 / x) ^ r * |(j : ℝ) - x| ^ (2 * q) := by
-            calc
-              |(j : ℝ) - x| ^ n *
-                  ((2 / x) ^ r * |(j : ℝ) - x| ^ r) =
-                (2 / x) ^ r *
-                  (|(j : ℝ) - x| ^ n * |(j : ℝ) - x| ^ r) := by ring
-              _ = _ := by rw [← pow_add, hnr]
+        rw [← hnr]
+        exact poisson_left_markov x j n r hxpos hj
       have hw : 0 ≤ poisson_weight x j := by
         exact mul_nonneg (Real.exp_pos _).le
           (div_nonneg (pow_nonneg hxpos.le j) (Nat.cast_nonneg _))
@@ -1653,11 +1639,9 @@ private lemma poisson_leftTaylorTerm_pos_isBigO (M p n : ℕ) (hn : 0 < n)
           ring
     · simp only [poisson_leftTaylorTerm, hj, ↓reduceIte, norm_zero]
       positivity
-  have hsum := poisson_tsum_norm_le_evenMoment x K q
-    (poisson_leftTaylorTerm n φ x) hterm
-  have hmoment := poisson_evenMoment_le x (by linarith) q
-  have hbound : ‖∑' j : ℕ, poisson_leftTaylorTerm n φ x j‖ ≤
-      K * (B * x ^ q) := hsum.2.trans (mul_le_mul_of_nonneg_left hmoment hK)
+  have hbound : ‖∑' j : ℕ, poisson_leftTaylorTerm n φ x j‖ ≤ K * (B * x ^ q) :=
+    poisson_tsum_norm_le_evenMoment_pow x K (by linarith) hK q
+      (poisson_leftTaylorTerm n φ x) hterm
   have hqM : M ≤ q := by simp only [q]; omega
   have hratio : G x / x ^ q ≤ G x / x ^ M :=
     div_le_div_of_nonneg_left hG0 (pow_pos hxpos M) (pow_le_pow_right₀ (by linarith) hqM)

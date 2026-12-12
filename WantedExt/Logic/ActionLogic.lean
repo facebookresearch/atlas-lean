@@ -11,6 +11,7 @@ module
 public import MathlibExt.Logic.ActionLogic
 public import Batteries.Util.ProofWanted
 public import MathlibExt.Logic.ActionLogicOmegaCut
+public import MathlibExt.Logic.ActionLogicComplete
 
 /-!
 # Metatheorems for action logic
@@ -27,14 +28,6 @@ namespace MathlibExt.ActionLogic
 universe u
 
 variable {V : Type u}
-
-/-- **Completeness.** Let `s` be MALC, ACT, or ACTω. If the ordered product of `Γ` is at most
-`a`'s value under every valuation in every `s`-model whose carrier is in the universe of variables
-`V`, then `Γ ⊢ a` has a derivation in `s`. The empty product is `1`. The model classes are,
-respectively, residuated lattices with bottom and monoid unit, action lattices, and star-continuous
-action lattices. Kuznetsov, “Action Logic is Undecidable”, §1.2, p. 5 (Lindenbaum–Tarski). -/
-public theorem_wanted complete {s : System} {Γ : List (Formula V s.hasStar)} {a} :
-    Valid.{u, u} s Γ a → Derives s Γ a
 
 /-- **Syntactic inclusion of ACT in ACTω.** For every sequent in their common language, if
 `Γ ⊢ a` is derivable in ACT, then the same sequent is derivable in ACTω. This direction follows

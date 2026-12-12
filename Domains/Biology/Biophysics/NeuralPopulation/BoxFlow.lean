@@ -37,28 +37,6 @@ lemma boxProj_apply (U : ℝ) (hU : 0 ≤ U) (x : Fin 2 → ℝ) (i : Fin 2) :
   show ((Set.projIcc 0 U hU (x i) : Set.Icc (0:ℝ) U) : ℝ) = max 0 (min U (x i))
   exact Set.coe_projIcc 0 U hU (x i)
 
-/-- **The box projection is idempotent.** Projecting a projected
-state changes nothing. -/
-lemma boxProj_idempotent (U : ℝ) (hU : 0 ≤ U) (x : Fin 2 → ℝ) :
-    boxProj U hU ((boxProj U hU x : Set.Icc (0 : Fin 2 → ℝ) (fun _ => U)) : Fin 2 → ℝ) =
-      boxProj U hU x := by
-  apply Subtype.ext
-  funext i
-  show ((Set.projIcc 0 U hU (((boxProj U hU x : Set.Icc (0 : Fin 2 → ℝ) (fun _ => U)) : Fin 2 → ℝ) i) : Set.Icc (0:ℝ) U) : ℝ) =
-    ((Set.projIcc 0 U hU (x i) : Set.Icc (0:ℝ) U) : ℝ)
-  have hmem : ((boxProj U hU x : Set.Icc (0 : Fin 2 → ℝ) (fun _ => U)) : Fin 2 → ℝ) i ∈
-      Set.Icc (0:ℝ) U :=
-    Set.mem_Icc.mpr ⟨(Set.mem_Icc.mp (boxProj U hU x).2).1 i,
-      (Set.mem_Icc.mp (boxProj U hU x).2).2 i⟩
-  have h := Set.projIcc_of_mem hU hmem
-  have h2 : ((Set.projIcc 0 U hU
-      (((boxProj U hU x : Set.Icc (0 : Fin 2 → ℝ) (fun _ => U)) : Fin 2 → ℝ) i) :
-        Set.Icc (0:ℝ) U) : ℝ) =
-      ((boxProj U hU x : Set.Icc (0 : Fin 2 → ℝ) (fun _ => U)) : Fin 2 → ℝ) i :=
-    congrArg Subtype.val h
-  rw [h2, boxProj_apply]
-  exact (Set.coe_projIcc 0 U hU (x i)).symm
-
 /-- **The box projection is the identity on the box.** For a
 state already in the box, projecting changes nothing. -/
 lemma boxProj_of_mem (U : ℝ) (hU : 0 ≤ U) {x : Fin 2 → ℝ}
@@ -69,6 +47,14 @@ lemma boxProj_of_mem (U : ℝ) (hU : 0 ≤ U) {x : Fin 2 → ℝ}
   have hmem : x i ∈ Set.Icc (0:ℝ) U :=
     Set.mem_Icc.mpr ⟨(Set.mem_Icc.mp hx).1 i, (Set.mem_Icc.mp hx).2 i⟩
   exact congrArg Subtype.val (Set.projIcc_of_mem hU hmem)
+
+/-- **The box projection is idempotent.** Projecting a projected
+state changes nothing. -/
+lemma boxProj_idempotent (U : ℝ) (hU : 0 ≤ U) (x : Fin 2 → ℝ) :
+    boxProj U hU ((boxProj U hU x : Set.Icc (0 : Fin 2 → ℝ) (fun _ => U)) : Fin 2 → ℝ) =
+      boxProj U hU x :=
+  -- the projected state already lies in the box, where projecting is the identity
+  Subtype.ext (boxProj_of_mem U hU (boxProj U hU x).2)
 
 
 end MathlibExt.Biology.Biophysics.NeuralPopulation.BoxFlow

@@ -22,6 +22,7 @@ public import MathlibExt.Combinatorics.Enumerative.Partition.GaussThetaEulerProd
 import Mathlib
 public import MathlibExt.Combinatorics.Enumerative.KTupleRegularPartitionsTripleTwoModTwentyFour
 public import MathlibExt.Combinatorics.Enumerative.KTupleRegularPartitionsTripleTwoPrimePowerModEightAndTwentyFour
+public import MathlibExt.Combinatorics.Enumerative.KTupleRegularPartitionsQEulerProductTwoSquareIdentity
 
 namespace MetaMathlibExt
 
@@ -61,20 +62,6 @@ f15/f22.
 public theorem_wanted qEulerProduct_fifth_power_identity :
     qEulerProduct 1 ^ 5 = qEulerProduct 2 ^ 2 * boundedBilateralSeries
       (fun m => m * (3 * m + 1) / 2) (fun m => 6 * m + 1)
-
-/--
-**The theta identity for the second Euler product.** Write
-$f_k = \prod_{i \ge 1} (1 - q^{ki})$ for the Euler products, as integer power series in $q$. Then
-$$f_2^2 = f_4 \left(1 + 2 \sum_{n \ge 1} (-1)^n q^{2n^2}\right).$$
-This is the identity for $f_2^2 / f_4$ with the denominator cleared.
-
-Source: Bishnu Paudel, James A. Sellers, and Haiyang Wang, *Extending Recent Work of Nath, Saikia,
-and Sarma on k-Tuple ℓ-Regular Partitions*, INTEGERS 26 (2026), Article A4, Corollary 3, equation
-f22/f4.
--/
-public theorem_wanted qEulerProduct_two_square_identity :
-    qEulerProduct 2 ^ 2 = qEulerProduct 4 *
-      (1 + 2 * positiveUnilateralSeries (fun n => 2 * n ^ 2) (fun n => (-1 : ℤ) ^ n))
 
 end
 

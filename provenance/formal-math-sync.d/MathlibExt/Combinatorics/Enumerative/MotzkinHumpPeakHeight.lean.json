@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/MotzkinHumpPeakHeight.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a30e25a0a6709f9689f2e32ff5948ed4d4929ea26defc630f449c87a81ba86f8", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #970) Also: Move the marked-hump count and its path predicates here and use the existing hump decomposition to count the increase with path length. Also: Expose the existing Motzkin prefix height and its step and sum laws, together with the displacement characterizations used by the prefix bijections. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "502a1b4a48d5cf99f7e89702dc40a438a3ed56f94da8886add6d92baeb8af1a0"}
-  ]
-}
