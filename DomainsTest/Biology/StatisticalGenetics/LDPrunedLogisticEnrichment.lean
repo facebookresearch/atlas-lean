@@ -45,7 +45,7 @@ example : ¬ (panel 500001).overlaps {true} false := by
 example : (quantileBin 2 [0, 0, 0, 1, 2, 3] 0).val = 0 ∧
     (quantileBin 2 [0, 0, 0, 1, 2, 3] 2).val = 1 ∧
     (quantileBin 2 [0, 0, 0, 1, 2, 3] 3).val = 2 := by
-  simp (disch := decide) [quantileBin, List.mergeSort_of_pairwise, List.filter_cons]
+  simp (disch := decide) [quantileBin, List.mergeSort_of_pairwise]
 
 -- Putting the less significant variant first in the input must not give it priority.
 example : (panel 500000).leads 500000 [true, false] = [false] := by
@@ -58,7 +58,8 @@ example (β : Column Unit → ℝ) :
       -Cslib.MachineLearning.LogisticRegression.logLoss false
         (β ⬝ᵥ d.design [false] (fun _ : Unit => ∅) ∅ 0) := by
   have hl : (panel 0).leads 500000 [false] = [false] := by simp [Study.leads, panel, List.pwFilter]
-  simp [Study.logLikelihood, hl, Cslib.MachineLearning.LogisticRegression.risk, panel]
+  simp only [Study.logLikelihood, hl, Cslib.MachineLearning.LogisticRegression.risk]
+  simp [panel]
 
 -- At a zero annotation coefficient the adjusted odds are equal, at any baseline odds.
 example (t : Fin 5) (c : Fin 15) (β : Column Unit → ℝ)
