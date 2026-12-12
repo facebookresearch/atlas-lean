@@ -75,7 +75,12 @@ def modelVariety (M : SteadyStateModel k n m r) : Set (Point k n m) :=
 Sources: Gross et al. (2016), §2, following equation (4), https://doi.org/10.1098/rsif.2016.0256. -/
 def dataVariety (b : Fin m → ℝ) : Set (Point k n m) := {z | z ∘ Sum.inr = b}
 
-private def scaled (σ : Fin m → Ioi (0 : ℝ)) (y : Fin m → ℝ) : EuclideanSpace ℝ (Fin m) :=
+/-- Scaling an output `y` by positive standard deviations `σᵢ` gives the Euclidean vector with
+coordinates `yᵢ/σᵢ`.
+
+Sources: Gross et al. (2016), §2.1, rescaling following equation (5),
+https://doi.org/10.1098/rsif.2016.0256. -/
+def scaled (σ : Fin m → Ioi (0 : ℝ)) (y : Fin m → ℝ) : EuclideanSpace ℝ (Fin m) :=
   WithLp.toLp 2 (fun i ↦ y i / (σ i : ℝ))
 
 /-- The squared weighted residual of a prediction `y` and observation `b`, for strictly positive
@@ -84,6 +89,25 @@ standard deviations `σᵢ`, is `∑ᵢ (yᵢ − bᵢ)² / σᵢ²`.
 Sources: Gross et al. (2016), §2.1, equation (5), https://doi.org/10.1098/rsif.2016.0256. -/
 def residualSq (σ : Fin m → Ioi (0 : ℝ)) (b y : Fin m → ℝ) : ℝ :=
   ∑ i, (y i - b i) ^ 2 / (σ i : ℝ) ^ 2
+
+/-- For a fixed candidate triple `z`, data `b`, and positive measurement deviations `σᵢ`, the
+least full squared distance to the affine data variety is precisely the output residual. The
+parameter and state coordinates have unit weight and can be copied from `z`; the output
+coordinates are fixed by `b` and have weights `1/σᵢ²`.
+
+Sources: Gross et al. (2016), §§2–2.1, equation (5), https://doi.org/10.1098/rsif.2016.0256. -/
+theorem isLeast_distance_to_dataVariety (σ : Fin m → Ioi (0 : ℝ)) (b : Fin m → ℝ)
+    (z : Point k n m) :
+    IsLeast ((fun w : Point k n m ↦ (∑ j, (z (.inl j) - w (.inl j)) ^ 2) +
+      residualSq σ (w ∘ Sum.inr) (z ∘ Sum.inr)) '' dataVariety b)
+      (residualSq σ b (z ∘ Sum.inr)) := by
+  constructor
+  · refine ⟨Sum.elim (z ∘ Sum.inl) b, rfl, ?_⟩
+    simp [Function.comp_def]
+  · rintro _ ⟨w, hw, rfl⟩
+    change w ∘ Sum.inr = b at hw
+    rw [hw]
+    exact le_add_of_nonneg_left (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
 
 private theorem scaled_dist_sq (σ : Fin m → Ioi (0 : ℝ)) (b y : Fin m → ℝ) :
     dist (scaled σ b) (scaled σ y) ^ 2 = residualSq σ b y := by
@@ -113,8 +137,9 @@ https://doi.org/10.1098/rsif.2016.0256. -/
 theorem squaredDistance_le_residualSq (M : SteadyStateModel k n m r) (σ : Fin m → Ioi (0 : ℝ))
     (b : Fin m → ℝ) {z : Point k n m} (hz : z ∈ M.modelVariety) :
     M.squaredDistance σ b ≤ residualSq σ b (z ∘ Sum.inr) := by
-  rw [← scaled_dist_sq]
-  exact pow_le_pow_left₀ Metric.infDist_nonneg (Metric.infDist_le_dist_of_mem ⟨z, hz, rfl⟩) 2
+  rw [squaredDistance, ← scaled_dist_sq]
+  apply pow_le_pow_left₀ Metric.infDist_nonneg _ 2
+  exact Metric.infDist_le_dist_of_mem ⟨z, hz, rfl⟩
 
 /-- If a feasible triple `z` minimizes the squared weighted residual on the real model variety,
 with data `b` and positive standard deviations `σᵢ`, then its residual is exactly `d²`.
@@ -125,9 +150,9 @@ theorem squaredDistance_eq_of_isMinOn (M : SteadyStateModel k n m r) (σ : Fin m
     (hmin : IsMinOn (fun w ↦ residualSq σ b (w ∘ Sum.inr)) M.modelVariety z) :
     M.squaredDistance σ b = residualSq σ b (z ∘ Sum.inr) := by
   apply le_antisymm (M.squaredDistance_le_residualSq σ b hz)
-  rw [← scaled_dist_sq]
+  rw [squaredDistance, ← scaled_dist_sq]
   apply pow_le_pow_left₀ dist_nonneg _ 2
-  apply (Metric.le_infDist ⟨_, z, hz, rfl⟩).2
+  apply (Metric.le_infDist (Set.Nonempty.image _ ⟨z, hz⟩)).2
   rintro _ ⟨w, hw, rfl⟩
   have h := isMinOn_iff.mp hmin w hw
   rw [← scaled_dist_sq, ← scaled_dist_sq] at h
@@ -139,11 +164,12 @@ variety of `b`, then `d² = 0`. No converse is claimed without attainment.
 
 Sources: Gross et al. (2016), §2.1, after equation (5), https://doi.org/10.1098/rsif.2016.0256. -/
 theorem squaredDistance_zero_of_inter (M : SteadyStateModel k n m r) (σ : Fin m → Ioi (0 : ℝ))
-    {b : Fin m → ℝ} (h : (M.modelVariety ∩ dataVariety b).Nonempty) : M.squaredDistance σ b = 0 := by
+    {b : Fin m → ℝ} (h : (M.modelVariety ∩ dataVariety b).Nonempty) :
+    M.squaredDistance σ b = 0 := by
   obtain ⟨z, hz, hb⟩ := h
   change z ∘ Sum.inr = b at hb
-  simp [squaredDistance, Metric.infDist_zero_of_mem (mem_image_of_mem
-    (fun w : Point k n m ↦ scaled σ (w ∘ Sum.inr)) hz) , ← hb]
+  subst b
+  rw [squaredDistance, Metric.infDist_zero_of_mem ⟨z, hz, rfl⟩, zero_pow (by decide : 2 ≠ 0)]
 
 /-- With fixed observations `b` and known positive standard deviations `σᵢ`, a feasible candidate
 maximizes the product of independent normal densities exactly when it minimizes the squared
@@ -155,7 +181,8 @@ https://doi.org/10.1098/rsif.2016.0256. -/
 theorem isMaxOn_likelihood_iff_isMinOn (M : SteadyStateModel k n m r) (σ : Fin m → Ioi (0 : ℝ))
     (b : Fin m → ℝ) (z : M.modelVariety) :
     IsMaxOn (fun w ↦ ∏ i, gaussianPDFReal (w (.inr i)) ⟨(σ i : ℝ) ^ 2, sq_nonneg _⟩ (b i))
-      M.modelVariety z.val ↔ IsMinOn (fun w ↦ residualSq σ b (w ∘ Sum.inr)) M.modelVariety z.val := by
+      M.modelVariety z.val ↔
+      IsMinOn (fun w ↦ residualSq σ b (w ∘ Sum.inr)) M.modelVariety z.val := by
   let C := ∏ i, (Real.sqrt (2 * Real.pi * (σ i : ℝ) ^ 2))⁻¹
   have hC : 0 < C := Finset.prod_pos fun i _ ↦ inv_pos.mpr (Real.sqrt_pos.2
     (mul_pos (mul_pos (by norm_num) Real.pi_pos) (sq_pos_of_pos (σ i).2)))
@@ -167,7 +194,8 @@ theorem isMaxOn_likelihood_iff_isMinOn (M : SteadyStateModel k n m r) (σ : Fin 
     rw [residualSq, ← Finset.sum_neg_distrib, Finset.sum_div]
     apply Finset.sum_congr rfl
     intro i _
-    simp only [Function.comp_apply]
+    change -(b i - w (.inr i)) ^ 2 / (2 * (σ i : ℝ) ^ 2) =
+      -((w (.inr i) - b i) ^ 2 / (σ i : ℝ) ^ 2) / 2
     ring
   simp only [isMaxOn_iff, isMinOn_iff, hfac, mul_le_mul_iff_right₀ hC, Real.exp_le_exp]
   constructor <;> intro h w hw <;> linarith [h w hw]
@@ -185,12 +213,14 @@ theorem measure_squaredDistance_gt_le (M : SteadyStateModel k n m r) (σ : Fin m
     (hnoise : HasLaw (fun ω i ↦ (b ω i - z (.inr i)) / (σ i : ℝ))
       (Measure.pi fun _ ↦ gaussianReal 0 1) P) (t : ℝ) :
     P {ω | t < M.squaredDistance σ (b ω)} ≤ chiSquareSurvival m t := by
-  letI : Nonempty (Fin m) := Fin.pos_iff_nonempty.mp hm
+  have : Nonempty (Fin m) := Fin.pos_iff_nonempty.mp hm
   have hsq : HasLaw (fun e : Fin m → ℝ ↦ ∑ i, e i ^ 2) (chiSquareMeasure m)
       (Measure.pi fun _ ↦ gaussianReal 0 1) := by
-    refine ⟨by fun_prop, ?_⟩
-    simpa using pi_gaussianReal_map_sum_sq (s := (Finset.univ : Finset (Fin m))) Finset.univ_nonempty
-  rw [chiSquareSurvival, ← (hsq.fun_comp hnoise).measure_eq (p := fun x ↦ t < x) measurableSet_Ioi]
+    refine ⟨(Finset.measurable_sum _ fun i _ ↦ (measurable_pi_apply i).pow_const 2).aemeasurable, ?_⟩
+    simpa using pi_gaussianReal_map_sum_sq (s := (Finset.univ : Finset (Fin m)))
+      Finset.univ_nonempty
+  change P _ ≤ (chiSquareMeasure m) {x | t < x}
+  rw [← (hsq.fun_comp hnoise).measure_eq (p := fun x ↦ t < x) measurableSet_Ioi]
   apply measure_mono
   intro ω hω
   apply lt_of_lt_of_le hω <| (M.squaredDistance_le_residualSq σ (b ω) hz).trans_eq ?_
@@ -230,8 +260,8 @@ theorem critical_equations (M : SteadyStateModel k n m r) (b : Fin m → ℝ) {z
     (hind : LinearIndependent ℝ (fun j ↦ fderiv ℝ (fun w ↦ eval w (q j)) z))
     (hmin : IsLocalMinOn (fun w ↦ ∑ i, (w (.inr i) - b i) ^ 2) M.modelVariety z) :
     (∀ j, eval z (q j) = 0) ∧ (∀ i, z (.inr i) = eval (fun j ↦ z (.inl (.inr j)))
-      (M.observable i)) ∧ ∃ λ : Fin c → ℝ, ∀ v : Point k n m,
-        (∑ j, λ j * ∑ a, eval z (pderiv a (q j)) * v a) +
+      (M.observable i)) ∧ ∃ u : Fin c → ℝ, ∀ v : Point k n m,
+        (∑ j, u j * ∑ a, eval z (pderiv a (q j)) * v a) +
           ∑ i, (z (.inr i) - b i) * v (.inr i) = 0 := by
   classical
   have hq : ∀ j, eval z (q j) = 0 := (hcut.self_of_nhds).mp hz
