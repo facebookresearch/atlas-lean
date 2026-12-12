@@ -43,7 +43,8 @@ private theorem augmented_apply (A : Matrix m n 𝕜) (b : EuclideanSpace 𝕜 m
 /-- For a real or complex matrix `A` on finite row and column sets and a column `b`, the
 Euclidean operator norm of `[A,b]` is at most `‖A‖ + ‖b‖₂`. The column index of `b` is `Unit`.
 
-Sources: Harrington, Ho and Meshkat, *A Parameter-Free Model Comparison Test Using Differential
+Sources:
+* Harrington, Ho and Meshkat, *A Parameter-Free Model Comparison Test Using Differential
 Algebra*, arXiv:1603.09730, Theorem 3.2, second inequality of (3.3). -/
 theorem l2_opNorm_fromCols_replicateCol_le (A : Matrix m n 𝕜) (b : EuclideanSpace 𝕜 m) :
     ‖fromCols A (replicateCol Unit b)‖ ≤ ‖A‖ + ‖b‖ := by
@@ -66,7 +67,8 @@ height. If `b` lies in the range of `A`, the `(n+1)`-st singular value of `[A',b
 `‖[A'-A,b'-b]‖`, which is at most `‖A'-A‖ + ‖b'-b‖₂`. Here `n` is the number of columns of `A`,
 singular values in Lean start at zero, and all matrix norms are Euclidean operator norms.
 
-Sources: Harrington, Ho and Meshkat, *A Parameter-Free Model Comparison Test Using Differential
+Sources:
+* Harrington, Ho and Meshkat, *A Parameter-Free Model Comparison Test Using Differential
 Algebra*, arXiv:1603.09730, Theorem 3.2, equation (3.3); real case there, complex case derived
 here by the same argument. -/
 theorem singularValues_augmented_le_of_mem_range (A A' : Matrix m n 𝕜)
