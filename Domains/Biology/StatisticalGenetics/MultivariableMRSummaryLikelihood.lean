@@ -169,11 +169,12 @@ private theorem likelihood_lt_profile {J K : ℕ} (e : Fin J → SamplingErrors 
   let p (j : Fin J) (a : Fin K → ℝ) :=
     multivariateGaussianPDFReal (toLp 2 (summaryMean a β)) (e j).covariance (toLp 2 (z j))
   have hlt (j : Fin J) (hj : ξ j ≠ f j) : p j (ξ j) < p j (f j) := by
+    have hfj : f j = glsEstimator (nuisanceDesign β) (e j).covariance (z j) := by
+      funext k
+      rfl
     have h := gaussianPDF_lt_at_glsEstimator (nuisanceDesign β) (e j).covariance_posDef
-      (nuisanceDesign_independent β) 0 (z j) (b := ξ j)
-      (by simpa [f, profiledAssociations] using hj)
-    simpa only [sub_zero, zero_add, nuisanceDesign_apply, p, f, profiledAssociations, of_apply]
-      using h
+      (nuisanceDesign_independent β) 0 (z j) (b := ξ j) (by simpa only [sub_zero, ← hfj] using hj)
+    simpa only [p, hfj, sub_zero, zero_add, nuisanceDesign_apply] using h
   have hj : ∃ j, ξ j ≠ f j := by
     by_contra! h
     exact hne (funext h)
