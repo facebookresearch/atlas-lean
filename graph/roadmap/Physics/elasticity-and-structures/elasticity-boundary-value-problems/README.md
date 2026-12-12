@@ -4,4 +4,5 @@
 
 - [Global uniqueness of smooth isotropic Lamé moduli, as a statement](uniqueness-of-smooth-isotropic-lame-moduli.md)
 - [The weak bar problem and virtual work on a box](the-weak-bar-problem-and-virtual-work-on-a-box/README.md)
+- [Exact displacement correction for a bar with stiff interior point springs](hard-dirichlet-limit-of-interior-point-penalties.md)
 - [Compliance sensitivity of an end-loaded bar](compliance-sensitivity-of-an-end-loaded-bar/README.md)
