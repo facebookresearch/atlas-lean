@@ -8,7 +8,11 @@ $$
 
 is a surjective homomorphism from $F$ to the additive group $\mathbb Z\oplus\mathbb Z$. Its kernel is the commutator subgroup $[F,F]$.
 
-Source: As stated in James M. Belk, *Thompson's Group F* (Cornell PhD thesis, 2004), [§1.4, Proposition 1.4.2, p. 15](https://arxiv.org/pdf/0708.3609v1#page=16).
+Sources:
+
+- As stated in José Burillo, *Introduction to Thompson's group F* (2016 notes), [§3.2, Theorem 3.2.1 and the paragraphs immediately before and after it, p. 41](https://web.mat.upc.edu/pep.burillo/F%20book.pdf#page=41).
+- As stated in Gili Golan Polak, *The Generation Problem in Thompson Group F*, [§2.5, first two paragraphs, p. 14 of arXiv:1608.02572v2](https://arxiv.org/pdf/1608.02572v2#page=14).
+- As stated in James M. Belk, *Thompson's Group F* (Cornell PhD thesis, 2004), §1.4, Proposition 1.4.2, p. 15.
 
 ## Depends on
 
