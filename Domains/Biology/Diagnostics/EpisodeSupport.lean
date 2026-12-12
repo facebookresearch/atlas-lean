@@ -35,48 +35,74 @@ open Set
 
 namespace Domains.Biology.Diagnostics.EpisodeSupport
 
-/-- One observation window and one vocabulary release for episode-level reporting. The hierarchy
-relates only eligible concepts, points from parent to child, and has no nonempty closed path. -/
+/-- One observation window and one vocabulary release for episode-level reporting: a finite set of
+eligible episodes, a finite set of concepts, and a hierarchy that relates only those concepts,
+points from parent to child, and has no nonempty closed path.
+
+Source: Y. Peng, Y. Jiang and P. Radivojac, *Enumerating consistent sub-graphs of directed acyclic
+graphs: an insight into biomedical ontologies*, Bioinformatics 34(13) (2018), §3.1 (directed
+acyclic graphs, in which an edge $(u, v)$ makes $u$ a parent of $v$) and §3.2 (an ontology is such
+a graph, its edges pointing from general to specific terms); the observation window and its
+eligible episodes are introduced here. -/
 structure ObservationWindow (Episode Concept : Type*) where
+  /-- The eligible episodes of the window. -/
   eligible : Set Episode
+  /-- The concepts of the vocabulary release. -/
   concepts : Set Concept
   eligible_finite : eligible.Finite
   concepts_finite : concepts.Finite
+  /-- The parent-to-child hierarchy on the concepts of the release. -/
   hierarchy : SetRel concepts concepts
   hierarchy_acyclic : ∀ c : concepts,
     ¬ Relation.TransGen (fun a b : concepts ↦ (a, b) ∈ hierarchy) c c
 
 /-- The eligible episodes directly annotated to `c` or to a descendant of `c`. A path of length zero
-counts a direct annotation at `c`. -/
+counts a direct annotation at `c`.
+
+Source: Peng, Jiang and Radivojac, *Enumerating consistent sub-graphs of directed acyclic graphs*,
+§3.1 (the extended descendants of a concept: the concept and its descendants) and §3.2 (an object
+annotated with a concept is also annotated with all of that concept's ancestors); the set of
+annotated episodes is introduced here. -/
 def episodeSupport {Episode Concept : Type*} (M : ObservationWindow Episode Concept)
     (J : SetRel M.eligible M.concepts) (c : M.concepts) : Set M.eligible :=
   {e | ∃ d : M.concepts, (e, d) ∈ J ∧
     Relation.ReflTransGen (fun a b : M.concepts ↦ (a, b) ∈ M.hierarchy) c d}
 
-/-- The number of eligible episodes in the support of `c`. -/
+/-- The number of eligible episodes in the support of `c`, each counted once.
+
+Source: derived here, as the cardinality of the finite support set (Lehman, Leighton and Meyer,
+*Mathematics for Computer Science*, Fall 2010, §11.1). -/
 def reportedCount {Episode Concept : Type*} (M : ObservationWindow Episode Concept)
     (J : SetRel M.eligible M.concepts) (c : M.concepts) : ℕ :=
   (episodeSupport M J c).ncard
 
-/-- The support set and reported count for every eligible concept. -/
+/-- The support set and the reported count of every concept of the release.
+
+Source: derived here. -/
 def report {Episode Concept : Type*} (M : ObservationWindow Episode Concept)
     (J : SetRel M.eligible M.concepts) : M.concepts → Set M.eligible × ℕ :=
   fun c ↦ (episodeSupport M J c, reportedCount M J c)
 
-/-- A direct annotation contributes its episode to the support of that same concept. -/
+/-- A direct annotation contributes its episode to the support of that same concept.
+
+Source: derived here. -/
 theorem annotation_mem_episodeSupport {Episode Concept : Type*}
     (M : ObservationWindow Episode Concept) (J : SetRel M.eligible M.concepts)
     {e : M.eligible} {c : M.concepts} (h : (e, c) ∈ J) : e ∈ episodeSupport M J c :=
   ⟨c, h, .refl⟩
 
-/-- Removing direct positive annotations can only remove episodes from every support set. -/
+/-- Removing direct positive annotations can only remove episodes from every support set.
+
+Source: derived here. -/
 theorem episodeSupport_mono_annotations {Episode Concept : Type*}
     (M : ObservationWindow Episode Concept) {J' J : SetRel M.eligible M.concepts}
     (hJ : J' ⊆ J) (c : M.concepts) : episodeSupport M J' c ⊆ episodeSupport M J c := by
   rintro e ⟨d, hed, hcd⟩
   exact ⟨d, hJ hed, hcd⟩
 
-/-- Removing direct positive annotations cannot increase the reported count. -/
+/-- Removing direct positive annotations cannot increase the reported count.
+
+Source: derived here. -/
 theorem reportedCount_mono_annotations {Episode Concept : Type*}
     (M : ObservationWindow Episode Concept) {J' J : SetRel M.eligible M.concepts}
     (hJ : J' ⊆ J) (c : M.concepts) : reportedCount M J' c ≤ reportedCount M J c := by
