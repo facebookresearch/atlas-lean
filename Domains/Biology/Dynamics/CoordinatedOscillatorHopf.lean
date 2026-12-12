@@ -40,7 +40,7 @@ of the quadratics `λ² + c₁(kᵢ) λ + c₀(kᵢ) = 0`, `c₁ = -tr M(kᵢ)`,
 * `Params.eigenvalues_iff` (equation (13) of the source): with a traceless coordinator
   `f₁₁ + f₂₂ = 0` and `ω² := -(a₁₂ + f₁₂)(a₂₁ + f₂₁) - ξ² > 0`, the roots of the quadratic of the
   mode `k₀` are exactly `μ ± i ω`, with `μ = ½ (a₁₁ + a₂₂ - k₀² (d₁ + d₂))` and
-  `ξ = f₁₁ + ½ (a₁₁ - a₂₂ + k₀² (d₂ - d₁))`; `eventually_omegaSq_pos` gives `ω² > 0` near the
+  `ξ = f₁₁ + ½ (a₁₁ - a₂₂ + k₀² (d₂ - d₁))`; `eventually_eigenvalues_iff` gives `ω² > 0` near the
   critical parameter when the data depend continuously on `ε`.
 * `Params.hopf_critical_set` (Theorem 1 of the source): the parameter values at which the Hopf trace
   condition `c₁(k₀) = 0` holds are the same with and without the coordinator if and only if
