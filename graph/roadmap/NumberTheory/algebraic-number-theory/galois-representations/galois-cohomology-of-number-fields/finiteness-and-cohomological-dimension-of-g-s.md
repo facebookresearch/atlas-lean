@@ -32,8 +32,10 @@ maximal extension of $F$ unramified outside $S$.
   real places is an isomorphism in degrees $\ge 3$) and its proof, pp. 489–491.
 - J. S. Milne, *Arithmetic Duality Theorems*, 2nd ed., 2006, <https://www.jmilne.org/math/Books/ADTnot.pdf>:
   Chapter I, Theorem 4.10 (c) and Corollary 4.15.
-- Provenance: L. Alpöge's Lean library (<https://alpo.ge/remark.pdf>; source mirror
-  <https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>)
+- Provenance: L. Alpöge's Lean code in the repository leanprover-community/riemann-hypothesis, commit
+  79c751e0b0a5ea3bbfc20198c852fa85f28661e6
+  (<https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>),
+  whose README (read on 11 December 2026, at commit f2af39bd) says that the proof was originally published without a license and that the repository uses the Apache License 2.0,
   uses the finiteness and the vanishing for $\ell \ne 2$ in degrees $\ge 3$ as
   `ReciprocityTheory.Gal.GlobalFiniteness`, and the vanishing for totally imaginary fields as
   `GlobalTheory.Published.CohDimTwoGlobal`.

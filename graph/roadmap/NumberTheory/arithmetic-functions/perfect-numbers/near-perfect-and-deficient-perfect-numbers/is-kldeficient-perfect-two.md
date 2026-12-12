@@ -1,4 +1,4 @@
-# $2$ is $(k,1)$-deficient-perfect
+# $2$ is $[k,1]$-deficient-perfect
 
 For every natural number $k$, the number $2$ is
 $[k,1]$-deficient-perfect.

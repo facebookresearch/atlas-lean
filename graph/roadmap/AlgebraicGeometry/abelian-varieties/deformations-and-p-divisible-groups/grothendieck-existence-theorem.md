@@ -80,7 +80,9 @@ A good expansion also states and links:
   orbits, and a conjecture of Grothendieck", lecture notes, arXiv:math/0701479 (version 1): (10.16)
   (2)–(3) (universal deformations of an abelian variety and of a polarized one; the formal polarized
   abelian scheme of a polarized deformation is algebraizable).
-- Provenance: Alpöge's Lean library (<https://alpo.ge/remark.pdf>; source mirror
-  <https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>)
+- Provenance: Alpöge's Lean code in the repository leanprover-community/riemann-hypothesis, commit
+  79c751e0b0a5ea3bbfc20198c852fa85f28661e6
+  (<https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>),
+  whose README (read on 11 December 2026, at commit f2af39bd) says that the proof was originally published without a license and that the repository uses the Apache License 2.0,
   states items (2) and (3) in the form of compatible systems over the $A/I^{e+1}$, as
   `GlobalTheory.Published.FormalAlgebraisation`.

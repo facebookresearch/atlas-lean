@@ -13,7 +13,7 @@ Let $G$ be a $2$-connected, triangle-free finite simple graph on $n>3$ vertices 
 
 ## Proof depends on
 
-- [Short facial walks in a parity-embedded thrackle](short-facial-walks-in-parity-embedded-thrackles.md): the proof treats the short facial walks as cycles.
+- [Short facial walks in a parity-embedded thrackle](short-facial-walks-are-cycles.md): the proof treats the short facial walks as cycles.
 
 ## Expansion
 

@@ -3,6 +3,17 @@
 The homology of topological manifolds: local homology and R-orientations, fundamental classes, the top homology of closed manifolds, orientable or not, and Poincaré duality, for closed manifolds and, through cohomology with compact supports, for manifolds that need not be compact; manifolds themselves are in Manifolds and geometric topology.
 
 - [R-orientation of a topological manifold](homological-orientation.md)
+- [Local orientation of a manifold at a point](local-orientation.md)
+- [The orientation cover of a manifold](orientation-cover/README.md)
+- [The space $M_R$ of local homology classes of a manifold, with its projection to $M$](manifold-local-homology-covering-space.md)
+- [The projection $M_R \to M$ of local homology classes is a covering space](manifold-local-homology-covering-is-covering.md)
+- [An R-orientation is a continuous section of $M_R \to M$ with generator values](orientation-is-section.md)
+- [An orientable manifold is R-orientable for every commutative ring R](orientable-manifold-r-orientable.md)
+- [A nonorientable manifold is R-orientable iff 2 = 0 in R](nonorientable-manifold-r-orientable-iff.md)
+- [Every manifold is $\mathbb{Z}/2$-orientable](every-manifold-z2-orientable.md)
+- [For a closed connected R-orientable n-manifold M, $H_n(M; R) \to H_n(M, M - \{x\}; R)$ is an isomorphism](top-homology-closed-r-orientable.md)
+- [For a closed connected n-manifold M that is not R-orientable, $H_n(M; R) \to H_n(M, M - \{x\}; R)$ is injective with image the 2-torsion of R](top-homology-closed-not-r-orientable.md)
+- [A closed connected n-manifold has $H_i(M; R) = 0$ for $i > n$](homology-closed-manifold-vanishes-above-dimension.md)
 - [Fundamental class of a closed R-oriented manifold](fundamental-class.md)
 - [A closed connected nonorientable n-manifold M has H_n(M; Z) = 0](top-homology-nonorientable.md)
 - [Poincaré duality: for a closed R-oriented n-manifold M, α ↦ \[M\] ⌢ α is an isomorphism H^k(M; R) → H_{n−k}(M; R)](poincare-duality-theorem.md)

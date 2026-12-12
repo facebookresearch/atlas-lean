@@ -399,6 +399,19 @@ private theorem core_cut (c : Core → Bool) :
     tally (fun i : Fin 3 ↦ cutTerm (c (trianglePoint 1 i)) (c (trianglePoint 1 (i + 1))))) ≤ _
   omega
 
+/-- If every value of `D : ι → ℤ` on a finite type `ι` is `7` or `-7` and these values sum to
+`0`, then twice the number of indices `i` with `D i = 7` equals the cardinality of `ι`. -/
+private theorem card_filter_seven_of_sum_zero {ι : Type} [Fintype ι] (D : ι → ℤ)
+    (hd : ∀ i, D i = 7 ∨ D i = -7) (hz : (∑ i, D i) = 0) :
+    2 * (Finset.univ.filter fun i ↦ D i = 7).card = Fintype.card ι := by
+  have he : (∑ i, D i) = ∑ i, (if D i = 7 then 7 else -7 : ℤ) :=
+    Finset.sum_congr rfl fun i _ ↦ by rcases hd i with h | h <;> simp [h]
+  rw [he, Finset.sum_ite, Finset.sum_const, Finset.sum_const, nsmul_eq_mul, nsmul_eq_mul] at hz
+  have hc := Finset.card_filter_add_card_filter_not (s := (Finset.univ : Finset ι))
+    (p := fun i ↦ D i = 7)
+  rw [Finset.card_univ] at hc
+  omega
+
 private theorem core_impossible (r : CoreEdge → Bool)
     (hm : ∀ v : Core, (divg coreA coreB (sign ∘ r) v : ZMod 7) = 0) : False := by
   let D := divg coreA coreB (sign ∘ r)
@@ -408,26 +421,17 @@ private theorem core_impossible (r : CoreEdge → Bool)
     apply odd_bounded_modular ha hb _ hd (hm v)
     rw [core_deg] at hdeg
     split at hdeg <;> omega
-  have he (v : Core) : D v = (if c v = true then 7 else -7) := by
-    rcases hd v with hp | hn
-    · simp [c, hp]
-    · simp [c, hn]
-  have ht : (∑ v : Core, D v) = 0 := divg_total _ _ _
-  have ht' : (∑ v : Core, (if c v = true then 7 else -7 : ℤ)) = 0 := by
-    simpa only [← he] using ht
-  rw [Finset.sum_ite] at ht'
-  simp only [Finset.sum_const, nsmul_eq_mul] at ht'
-  have hc' := Finset.card_filter_add_card_filter_not (s := (Finset.univ : Finset Core))
-    (p := fun v ↦ c v = true)
-  simp only [Finset.card_univ, Fintype.card_fin] at hc'
-  have hc : count c = 6 := by unfold count; omega
+  have hc : count c = 6 := by
+    have hhalf := card_filter_seven_of_sum_zero D hd (divg_total coreA coreB (sign ∘ r))
+    simp only [count, c, decide_eq_true_eq, Fintype.card_fin] at hhalf ⊢
+    omega
   have hs := cut_divg_le coreA coreB r c
   have hp : (∑ v ∈ Finset.univ.filter (fun v ↦ c v = true), D v) = 42 := by
     calc
       _ = ∑ _v ∈ Finset.univ.filter (fun v ↦ c v = true), (7 : ℤ) := by
         apply Finset.sum_congr rfl
         intro v hv
-        rw [he, ite_eq_left (Finset.mem_filter.1 hv).2]
+        exact of_decide_eq_true (Finset.mem_filter.1 hv).2
       _ = 42 := by
         simpa [Finset.sum_const, nsmul_eq_mul, count] using congrArg (fun n : ℕ ↦ (n : ℤ) * 7) hc
   change (∑ v ∈ Finset.univ.filter (fun v ↦ c v = true), D v) ≤ _ at hs
@@ -778,17 +782,8 @@ private theorem odd_wheel (w s : Rim → ℤ) (hw : ∀ i, -5 ≤ w i ∧ w i �
     have h : (∑ i : Rim, (D i + D (i + 1))) = 0 := Finset.sum_eq_zero (fun i _ ↦ hd_pair i)
     rw [Finset.sum_add_distrib, shift_sum] at h
     omega
-  have he (i : Rim) : D i = if D i = 7 then 7 else -7 := by
-    rcases hd i with hp | hn
-    · simp [hp]
-    · simp [hn]
-  have hh : (∑ i : Rim, (if D i = 7 then 7 else -7 : ℤ)) = 0 := by
-    simpa only [← he] using hz
-  rw [Finset.sum_ite] at hh
-  simp only [Finset.sum_const, nsmul_eq_mul] at hh
-  have hc := Finset.card_filter_add_card_filter_not (s := (Finset.univ : Finset Rim))
-    (p := fun i ↦ D i = 7)
-  rw [Finset.card_univ, ZMod.card] at hc
+  have hhalf := card_filter_seven_of_sum_zero D hd hz
+  rw [ZMod.card] at hhalf
   omega
 
 private theorem rim_const_of_no_jump (c : Rim → Bool) (h : ∀ i, c i = c (i + 1)) (i : Rim) :

@@ -4,6 +4,8 @@ Haplotype statistics that rank the variants of a region under a selective sweep 
 
 - [SAFE score from haplotype allele frequency scores](safe-score-from-haplotype-allele-frequency-scores.md)
 - [iSAFE score aggregated over windows](isafe-score-aggregated-over-windows.md)
+- [Inserting a site of the window changes nothing](inserted-score-of-mem.md)
+- [Bounds on window weights and iSAFE scores](isafe-nonneg-and-le.md)
 - [Haf Mass eq sum inter](haf-mass-eq-sum-inter.md)
 - [Total haf Mass eq sum sq](total-haf-mass-eq-sum-sq.md)
 - [Total haf Mass pos iff](total-haf-mass-pos-iff.md)
