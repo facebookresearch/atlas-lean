@@ -501,6 +501,21 @@ theorem enc_reverse_append (as bs : List Bool) :
     (enc as).reverse ++ enc bs = enc (as.reverse ++ bs) := by
   simp [enc]
 
+/-- **Fallback case of the scan recursion.** For bit strings $r$ and $bs$: if $r$ starts with
+neither $0\,0$ nor $0\,1$ nor $1\,s$ for a bit $s$ (the last two excluded separately for $bs$ empty
+and nonempty, as in the last case of `evalCNF.induct`), then $r$ is empty or a single bit. -/
+private theorem eq_nil_or_singleton_of_fallback {r bs : List Bool}
+    (h₁ : ∀ r', r = false :: false :: r' → False)
+    (h₂ : ∀ r', r = false :: true :: r' → bs = [] → False)
+    (h₃ : ∀ r' x bs', r = false :: true :: r' → bs = x :: bs' → False)
+    (h₄ : ∀ s r', r = true :: s :: r' → bs = [] → False)
+    (h₅ : ∀ s r' x bs', r = true :: s :: r' → bs = x :: bs' → False) :
+    r = [] ∨ ∃ b, r = [b] := by
+  rcases r with _ | ⟨b, _ | ⟨b', r⟩⟩
+  · exact .inl rfl
+  · exact .inr ⟨b, rfl⟩
+  · cases bs <;> cases b <;> cases b' <;> grind
+
 /-- **The verifier's main scan.** For all bit strings $r$, $bs$, $as$, every flag $fl$ and every
 machine state $v$, the verifier program leads in exactly $T(r, bs, as, fl)$ steps from the
 configuration at label $\mathsf{c0}(fl)$ with machine state $v$, the input stack holding the bits
@@ -548,49 +563,28 @@ theorem scan (r bs as : List Bool) (fl : Bool) (v : St) :
           (TM2Program.Run.head (step_adv_some_cons fl s x (enc r) (enc as) bs _) (ih _)))).of_eq
         (by simp [T]; omega)
   | case6 r bs as fl h₁ h₂ h₃ h₄ h₅ =>
-      rcases r with _ | ⟨b, _ | ⟨b', r⟩⟩
-      · have hD := drain_run true [] (enc as) (enc bs) none
-        have h := TM2Program.Run.head (step_c0_nil fl (enc as) (enc bs) v) hD
+      have hD := drain_run true [] (enc as) (enc bs) none
+      rcases eq_nil_or_singleton_of_fallback h₁ h₂ h₃ h₄ h₅ with rfl | ⟨b, rfl⟩
+      · have h := TM2Program.Run.head (step_c0_nil fl (enc as) (enc bs) v) hD
         rw [T_nil]
         exact h.of_eq (by simp)
-      · have hD := drain_run true [] (enc as) (enc bs) none
-        have h := TM2Program.Run.head (step_c0_cons fl b [] (enc as) (enc bs) v)
+      · have h := TM2Program.Run.head (step_c0_cons fl b [] (enc as) (enc bs) v)
           (TM2Program.Run.head (step_c1_nil fl b (enc as) (enc bs) (some (.inl b))) hD)
         rw [T_single]
         have h' := h.of_eq (m := 1 + as.length + bs.length + 4) (by simp; omega)
         cases b <;> exact h'
-      · exfalso
-        rcases bs with _ | ⟨x, bs⟩ <;> cases b <;> cases b' <;>
-          first
-          | exact h₁ r rfl
-          | exact h₂ r rfl rfl
-          | exact h₃ r x bs rfl rfl
-          | exact h₄ _ r rfl rfl
-          | exact h₅ _ r x bs rfl rfl
 
 theorem T_le (r bs as : List Bool) (fl : Bool) :
     T r bs as fl ≤ (r.length + 1) * (bs.length + as.length + 5) := by
-  induction r, bs, as, fl using evalCNF.induct with
-  | case1 r bs as fl ih =>
-      cases fl
-      · simp [T]; nlinarith
-      · simp [T] at ih ⊢; nlinarith
-  | case2 r as fl ih => simp [T] at ih ⊢; nlinarith
-  | case3 r x bs as fl ih => simp [T] at ih ⊢; nlinarith
-  | case4 s r as fl ih => simp [T] at ih ⊢; nlinarith
-  | case5 s r x bs as fl ih => simp [T] at ih ⊢; nlinarith
-  | case6 r bs as fl h₁ h₂ h₃ h₄ h₅ =>
-      rcases r with _ | ⟨b, _ | ⟨b', r⟩⟩
-      · rw [T_nil]; simp; nlinarith
-      · rw [T_single]; simp; nlinarith
-      · exfalso
-        rcases bs with _ | ⟨x, bs⟩ <;> cases b <;> cases b' <;>
-          first
-          | exact h₁ r rfl
-          | exact h₂ r rfl rfl
-          | exact h₃ r x bs rfl rfl
-          | exact h₄ _ r rfl rfl
-          | exact h₅ _ r x bs rfl rfl
+  induction r, bs, as, fl using evalCNF.induct
+  case case1 r bs as fl ih =>
+    cases fl
+    · simp [T]; nlinarith
+    · simp [T] at ih ⊢; nlinarith
+  case case6 r bs as fl h₁ h₂ h₃ h₄ h₅ =>
+    rcases eq_nil_or_singleton_of_fallback h₁ h₂ h₃ h₄ h₅ with rfl | ⟨b, rfl⟩ <;>
+      simp [T_nil, T_single] <;> nlinarith
+  all_goals simp [T] at *; nlinarith
 
 /-! ### Splitting the input `w # y` -/
 
