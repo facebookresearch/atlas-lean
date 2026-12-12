@@ -81,6 +81,35 @@ namespace RegularOperator
 
 variable [CompleteSpace E] [StarOrderedRing Bᵐᵒᵖ]
 
+/-- Let B be a nonunital C-star algebra with the compatible C-star-positive order on Bᵐᵒᵖ,
+and let E be a complete normed complex right C-star module over B. Two vectors `z` and
+`w` of E are equal if `⟪u, z⟫ = ⟪u, w⟫` for every `u` in the (dense) domain of the
+adjoint `T*` of the regular operator `T`. -/
+private lemma ext_of_rightInner_adjointDomain (T : RegularOperator (B := B) (E := E))
+    {z w : E}
+    (h : ∀ u : T.adjoint.domain,
+      rightInner (B := B) (u : E) z = rightInner (B := B) (u : E) w) :
+    z = w := by
+  apply CStarModule.ext_rightInner (B := B)
+  intro v
+  have hContinuous := Continuous.ext_on T.dense_adjointDomain
+    (continuous_rightInner_left (B := B) z)
+    (continuous_rightInner_left (B := B) w)
+    (fun u hu => h ⟨u, hu⟩)
+  exact congrFun hContinuous v
+
+omit [StarOrderedRing Bᵐᵒᵖ] in
+/-- Let B be a nonunital C-star algebra with a partial order on Bᵐᵒᵖ, and let E be a
+complete normed complex right C-star module over B. For a regular operator `T` on E,
+`u ∈ dom(T*)`, `x ∈ dom(T)` and `b ∈ B`, the adjoint relation
+`⟪T* u, x <• b⟫ = ⟪u, T x <• b⟫` holds. -/
+private lemma rightInner_adjoint_right_smul (T : RegularOperator (B := B) (E := E))
+    (u : T.adjoint.domain) (x : T.toPartial.domain) (b : B) :
+    rightInner (B := B) (T.adjoint u) ((x : E) <• b) =
+      rightInner (B := B) (u : E) (T.toPartial x <• b) := by
+  simp only [rightInner_right_smul]
+  exact congrArg (· * b) (T.doubleAdjoint_maximal.2 x u)
+
 /-- **Right-action stability of a regular operator's domain.**
 
 Let B be a nonunital C-star algebra with the compatible C-star-positive order on Bᵐᵒᵖ,
@@ -94,32 +123,12 @@ theorem mem_domain_right_smul (T : RegularOperator (B := B) (E := E))
   have hWitness : ∀ u : T.adjoint.domain,
       rightInner (B := B) (T.adjoint u) (x <• b) =
         rightInner (B := B) (u : E)
-          (T.toPartial ⟨x, hx⟩ <• b) := by
-    intro u
-    have hAdj :
-        rightInner (B := B) (T.adjoint u) x =
-          rightInner (B := B) (u : E) (T.toPartial ⟨x, hx⟩) := by
-      have h := congrArg star (T.adjoint_maximal.2 u ⟨x, hx⟩)
-      simpa only [star_rightInner] using h.symm
-    calc
-      rightInner (B := B) (T.adjoint u) (x <• b) =
-          rightInner (B := B) (T.adjoint u) x * b := by simp
-      _ = rightInner (B := B) (u : E) (T.toPartial ⟨x, hx⟩) * b :=
-        congrArg (· * b) hAdj
-      _ = rightInner (B := B) (u : E)
-          (T.toPartial ⟨x, hx⟩ <• b) := by simp
+          (T.toPartial ⟨x, hx⟩ <• b) :=
+    fun u => T.rightInner_adjoint_right_smul u ⟨x, hx⟩ b
   refine ⟨T.toPartial ⟨x, hx⟩ <• b, hWitness, ?_⟩
   intro z hz
-  apply CStarModule.ext_rightInner (B := B)
-  intro v
-  have hContinuous := Continuous.ext_on T.dense_adjointDomain
-    (continuous_rightInner_left (B := B) z)
-    (continuous_rightInner_left (B := B)
-      (T.toPartial ⟨x, hx⟩ <• b))
-    (by
-      intro u hu
-      exact (hz ⟨u, hu⟩).symm.trans (hWitness ⟨u, hu⟩))
-  exact congrFun hContinuous v
+  exact T.ext_of_rightInner_adjointDomain
+    (fun u => (hz u).symm.trans (hWitness u))
 
 /-- **Right-linearity of a regular operator.**
 
@@ -132,35 +141,17 @@ theorem map_right_smul (T : RegularOperator (B := B) (E := E))
     T.toPartial
         ⟨(x : E) <• b, T.mem_domain_right_smul x.2 b⟩ =
       T.toPartial x <• b := by
-  apply CStarModule.ext_rightInner (B := B)
-  intro v
-  have hContinuous := Continuous.ext_on T.dense_adjointDomain
-    (continuous_rightInner_left (B := B)
-      (T.toPartial
-        ⟨(x : E) <• b, T.mem_domain_right_smul x.2 b⟩))
-    (continuous_rightInner_left (B := B) (T.toPartial x <• b))
-    (by
-      intro u hu
-      let u' : T.adjoint.domain := ⟨u, hu⟩
-      have hAdj :
-          rightInner (B := B) (T.adjoint u') (x : E) =
-            rightInner (B := B) (u' : E) (T.toPartial x) := by
-        have h := congrArg star (T.adjoint_maximal.2 u' x)
-        simpa only [star_rightInner] using h.symm
-      calc
-        rightInner (B := B) u
-            (T.toPartial
-              ⟨(x : E) <• b, T.mem_domain_right_smul x.2 b⟩) =
-            rightInner (B := B) (T.adjoint u') ((x : E) <• b) :=
-          (T.doubleAdjoint_maximal.2
-            ⟨(x : E) <• b, T.mem_domain_right_smul x.2 b⟩ u').symm
-        _ = rightInner (B := B) (T.adjoint u') (x : E) * b := by
-          simp
-        _ = rightInner (B := B) (u' : E) (T.toPartial x) * b :=
-          congrArg (· * b) hAdj
-        _ = rightInner (B := B) u (T.toPartial x <• b) := by
-          simp [u'])
-  exact congrFun hContinuous v
+  apply T.ext_of_rightInner_adjointDomain
+  intro u
+  calc
+    rightInner (B := B) (u : E)
+        (T.toPartial
+          ⟨(x : E) <• b, T.mem_domain_right_smul x.2 b⟩) =
+        rightInner (B := B) (T.adjoint u) ((x : E) <• b) :=
+      (T.doubleAdjoint_maximal.2
+        ⟨(x : E) <• b, T.mem_domain_right_smul x.2 b⟩ u).symm
+    _ = rightInner (B := B) (u : E) (T.toPartial x <• b) :=
+      T.rightInner_adjoint_right_smul u x b
 
 /-- Positivity in the canonical spectral order on the adjointable
 endomorphism C-star algebra. -/

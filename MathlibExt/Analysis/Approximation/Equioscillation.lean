@@ -77,6 +77,30 @@ def Equioscillates (f : ℝ → ℝ) (a b : ℝ) (n : ℕ) (p : ℝ[X]) (E σ : 
   (∀ i ∈ Set.Icc 0 (n + 1), f (x i) - p.eval (x i) = σ * (-1 : ℝ) ^ i * E) ∧
   (∀ y ∈ Set.Icc a b, |f y - p.eval y| ≤ E)
 
+/-- **Factoring step of the alternation lemma.** If `c` is a root of a real polynomial `r`
+of degree at most `n + 1`, then `r = (X - C c) * s` for some `s` with
+`(-s).natDegree ≤ n`, and at every point `t > c` and for every `i`, the sign condition
+`(-1) ^ (i + 1) * r t ≤ 0` implies `(-1) ^ i * (-s) t ≤ 0`. -/
+private theorem exists_factor_of_isRoot {r : ℝ[X]} {n : ℕ} {c : ℝ}
+    (hr : r.natDegree ≤ n + 1) (hc : r.IsRoot c) :
+    ∃ s : ℝ[X], r = (X - C c) * s ∧ (-s).natDegree ≤ n ∧
+      ∀ t, c < t → ∀ i : ℕ, (-1 : ℝ) ^ (i + 1) * r.eval t ≤ 0 →
+        (-1 : ℝ) ^ i * (-s).eval t ≤ 0 := by
+  have hs : r = (X - C c) * (r /ₘ (X - C c)) := (mul_divByMonic_eq_iff_isRoot.mpr hc).symm
+  have hdeg : (r /ₘ (X - C c)).natDegree ≤ n := by
+    rw [natDegree_divByMonic _ (monic_X_sub_C c), natDegree_X_sub_C]
+    omega
+  refine ⟨r /ₘ (X - C c), hs, by rwa [natDegree_neg], fun t hct i hsi => ?_⟩
+  have h : (t - c) * ((-1 : ℝ) ^ i * (-(r /ₘ (X - C c))).eval t) ≤ 0 := by
+    have h3 : (t - c) * ((-1 : ℝ) ^ i * (-(r /ₘ (X - C c))).eval t)
+        = (-1 : ℝ) ^ (i + 1) * r.eval t := by
+      conv_rhs => rw [hs]
+      simp only [eval_mul, eval_sub, eval_X, eval_C, eval_neg, pow_succ]
+      ring
+    rw [h3]
+    exact hsi
+  exact nonpos_of_mul_nonpos_right h (sub_pos.mpr hct)
+
 /-- **Alternation lemma.** If the values of a real polynomial `r` of degree at
 most `n` at `n + 2` strictly increasing points alternate in sign, in the sense
 that `(-1) ^ i * r (x i) ≤ 0` for every `i`, then `r = 0`. -/
@@ -104,8 +128,6 @@ private theorem eq_zero_of_alternating_le : ∀ (n : ℕ) (r : ℝ[X]),
     simp
   | succ n ih =>
     intro r hr x hx hsign
-    by_cases hr0 : r = 0
-    · exact hr0
     have h01 : x 0 < x 1 :=
       hx (Set.mem_Icc.mpr ⟨Nat.zero_le _, by omega⟩)
         (Set.mem_Icc.mpr ⟨Nat.zero_le _, by omega⟩) zero_lt_one
@@ -115,20 +137,63 @@ private theorem eq_zero_of_alternating_le : ∀ (n : ℕ) (r : ℝ[X]),
     have hs1 : 0 ≤ r.eval (x 1) := by
       have h := hsign 1 (Set.mem_Icc.mpr ⟨Nat.zero_le _, by omega⟩)
       simpa using h
-    by_cases hroot0 : r.eval (x 0) = 0
-    · -- Factor at `x 0`; apply the induction hypothesis to `-s` at `x 1, …, x (n+2)`.
-      obtain ⟨s, hs⟩ := dvd_iff_isRoot.mpr (show r.IsRoot (x 0) from hroot0)
-      have hs_ne : s ≠ 0 := by
-        rintro rfl
-        rw [mul_zero] at hs
-        exact hr0 hs
-      have hdeg : s.natDegree ≤ n := by
-        have hmul := natDegree_mul (X_sub_C_ne_zero (x 0)) hs_ne
-        rw [← hs, natDegree_X_sub_C] at hmul
-        omega
-      have hdeg' : (-s).natDegree ≤ n := by
-        rw [natDegree_neg]
-        exact hdeg
+    by_cases hroot1 : r.eval (x 1) = 0
+    · -- Factor at `x 1`; apply the induction hypothesis to `-s` at
+      -- `x 0, x 2, …, x (n+2)`.
+      obtain ⟨s, hs, hdeg', hsign_s⟩ := exists_factor_of_isRoot hr hroot1
+      -- The point set `x 0, x 2, …, x (n+2)`: update the shifted sequence at `0`.
+      set y : ℕ → ℝ := Function.update (fun k => x (k + 1)) 0 (x 0) with hy
+      have hy0 : y 0 = x 0 := Function.update_self _ _ _
+      have hyj : ∀ j ≠ 0, y j = x (j + 1) := fun j hj => Function.update_of_ne hj _ _
+      have hmono : StrictMonoOn y (Set.Icc 0 (n + 1)) := by
+        intro i hi j hj hij
+        rcases eq_or_ne i 0 with rfl | hi0
+        · rw [hy0, hyj j (by omega)]
+          exact hx (Set.mem_Icc.mpr ⟨Nat.zero_le _, by omega⟩)
+            (Set.mem_Icc.mpr ⟨Nat.zero_le _, by have h2 := hj.2; omega⟩) (by omega)
+        · rw [hyj i hi0, hyj j (by omega)]
+          exact hx (Set.mem_Icc.mpr ⟨Nat.zero_le _, by have h2 := hi.2; omega⟩)
+            (Set.mem_Icc.mpr ⟨Nat.zero_le _, by have h2 := hj.2; omega⟩) (by omega)
+      have hsign' : ∀ i ∈ Set.Icc 0 (n + 1),
+          (-1 : ℝ) ^ i * (-s).eval (y i) ≤ 0 := by
+        intro i hi
+        rcases eq_or_ne i 0 with rfl | hi0
+        · -- At `i = 0`: `s (x 0) = r (x 0) / (x 0 - x 1) ≥ 0` (nonpositive over negative).
+          rw [hy0]
+          have hpos : x 0 - x 1 < 0 := sub_neg.mpr h01
+          have hev : r.eval (x 0) = (x 0 - x 1) * s.eval (x 0) := by
+            rw [hs]
+            simp [eval_mul, eval_sub]
+          have hs_nonneg : 0 ≤ s.eval (x 0) := by
+            have hdiv : s.eval (x 0) = r.eval (x 0) / (x 0 - x 1) := by
+              rw [hev]
+              exact (mul_div_cancel_left₀ _ (ne_of_lt hpos)).symm
+            rw [hdiv]
+            exact div_nonneg_of_nonpos hs0 hpos.le
+          simp only [pow_zero, one_mul, eval_neg]
+          linarith
+        · -- At `i ≥ 1`: the point `x (i + 1)` lies to the right of the root `x 1`.
+          rw [hyj i hi0]
+          exact hsign_s _ (hx (Set.mem_Icc.mpr ⟨Nat.zero_le _, by omega⟩)
+              (Set.mem_Icc.mpr ⟨Nat.zero_le _, by have h2 := hi.2; omega⟩) (by omega)) i
+            (hsign (i + 1) (Set.mem_Icc.mpr ⟨Nat.zero_le _, by have h2 := hi.2; omega⟩))
+      have happly := ih (-s) hdeg' y hmono hsign'
+      have hs_eq : s = 0 := neg_eq_zero.mp happly
+      rw [hs, hs_eq, mul_zero]
+    · -- There is a root `c < x 1`: either `x 0` itself, or, when the signs at `x 0` and
+      -- `x 1` are strictly opposite, a root `c ∈ (x 0, x 1)` supplied by the intermediate
+      -- value theorem. Factor there; apply the induction hypothesis to `-s` at
+      -- `x 1, …, x (n+2)`.
+      obtain ⟨c, hc1, hc⟩ : ∃ c < x 1, r.IsRoot c := by
+        by_cases hroot0 : r.eval (x 0) = 0
+        · exact ⟨x 0, h01, hroot0⟩
+        have hlt0 : r.eval (x 0) < 0 := lt_of_le_of_ne hs0 hroot0
+        have hgt1 : 0 < r.eval (x 1) := lt_of_le_of_ne' hs1 hroot1
+        obtain ⟨c, hc_mem, hc_eval⟩ := intermediate_value_Ioo (le_of_lt h01)
+          (r.continuous.continuousOn)
+          (show (0 : ℝ) ∈ Set.Ioo (r.eval (x 0)) (r.eval (x 1)) from ⟨hlt0, hgt1⟩)
+        exact ⟨c, hc_mem.2, hc_eval⟩
+      obtain ⟨s, hs, hdeg', hsign_s⟩ := exists_factor_of_isRoot hr hc
       have hmono : StrictMonoOn (fun k => x (k + 1)) (Set.Icc 0 (n + 1)) := by
         intro i hi j hj hij
         apply hx
@@ -138,179 +203,46 @@ private theorem eq_zero_of_alternating_le : ∀ (n : ℕ) (r : ℝ[X]),
       have hsign' : ∀ i ∈ Set.Icc 0 (n + 1),
           (-1 : ℝ) ^ i * (-s).eval (x (i + 1)) ≤ 0 := by
         intro i hi
-        have hpos : 0 < x (i + 1) - x 0 :=
-          sub_pos.mpr (hx (Set.mem_Icc.mpr ⟨Nat.zero_le _, by omega⟩)
-            (Set.mem_Icc.mpr ⟨Nat.zero_le _, by have h2 := hi.2; omega⟩) (by omega))
-        have hev : r.eval (x (i + 1)) = (x (i + 1) - x 0) * s.eval (x (i + 1)) := by
-          rw [hs]
-          simp [eval_mul, eval_sub]
-        have hsi := hsign (i + 1)
-          (Set.mem_Icc.mpr ⟨Nat.zero_le _, by have h2 := hi.2; omega⟩)
-        have h1 : (-1 : ℝ) ^ (i + 1) * s.eval (x (i + 1)) ≤ 0 := by
-          have h2 : (x (i + 1) - x 0) * ((-1 : ℝ) ^ (i + 1) * s.eval (x (i + 1))) ≤ 0 := by
-            have h3 : (x (i + 1) - x 0) * ((-1 : ℝ) ^ (i + 1) * s.eval (x (i + 1)))
-                = (-1 : ℝ) ^ (i + 1) * r.eval (x (i + 1)) := by
-              rw [hev]
-              ring
-            rw [h3]
-            exact hsi
-          by_contra hX
-          have hX' : 0 < (-1 : ℝ) ^ (i + 1) * s.eval (x (i + 1)) := lt_of_not_ge hX
-          have hpos' := mul_pos hpos hX'
-          linarith [h2]
-        have hconv : (-1 : ℝ) ^ i * (-s).eval (x (i + 1))
-            = (-1 : ℝ) ^ (i + 1) * s.eval (x (i + 1)) := by
-          rw [eval_neg, pow_succ]
-          ring
-        rw [hconv]
-        exact h1
+        have hle : x 1 ≤ x (i + 1) :=
+          hx.monotoneOn (Set.mem_Icc.mpr ⟨Nat.zero_le _, by omega⟩)
+            (Set.mem_Icc.mpr ⟨Nat.zero_le _, by have h2 := hi.2; omega⟩) (by omega)
+        exact hsign_s _ (hc1.trans_le hle) i
+          (hsign (i + 1) (Set.mem_Icc.mpr ⟨Nat.zero_le _, by have h2 := hi.2; omega⟩))
       have happly := ih (-s) hdeg' (fun k => x (k + 1)) hmono hsign'
       have hs_eq : s = 0 := neg_eq_zero.mp happly
       rw [hs, hs_eq, mul_zero]
-    · by_cases hroot1 : r.eval (x 1) = 0
-      · -- Factor at `x 1`; apply the induction hypothesis to `-s` at
-        -- `x 0, x 2, …, x (n+2)`.
-        obtain ⟨s, hs⟩ := dvd_iff_isRoot.mpr (show r.IsRoot (x 1) from hroot1)
-        have hs_ne : s ≠ 0 := by
-          rintro rfl
-          rw [mul_zero] at hs
-          exact hr0 hs
-        have hdeg : s.natDegree ≤ n := by
-          have hmul := natDegree_mul (X_sub_C_ne_zero (x 1)) hs_ne
-          rw [← hs, natDegree_X_sub_C] at hmul
-          omega
-        have hdeg' : (-s).natDegree ≤ n := by
-          rw [natDegree_neg]
-          exact hdeg
-        -- The point set `x 0, x 2, …, x (n+2)`: update the shifted sequence at `0`.
-        set y : ℕ → ℝ := Function.update (fun k => x (k + 1)) 0 (x 0) with hy
-        have hy0 : y 0 = x 0 := Function.update_self _ _ _
-        have hyj : ∀ j ≠ 0, y j = x (j + 1) := fun j hj => Function.update_of_ne hj _ _
-        have hmono : StrictMonoOn y (Set.Icc 0 (n + 1)) := by
-          intro i hi j hj hij
-          rcases eq_or_ne i 0 with rfl | hi0
-          · rw [hy0, hyj j (by omega)]
-            exact hx (Set.mem_Icc.mpr ⟨Nat.zero_le _, by omega⟩)
-              (Set.mem_Icc.mpr ⟨Nat.zero_le _, by have h2 := hj.2; omega⟩) (by omega)
-          · rw [hyj i hi0, hyj j (by omega)]
-            exact hx (Set.mem_Icc.mpr ⟨Nat.zero_le _, by have h2 := hi.2; omega⟩)
-              (Set.mem_Icc.mpr ⟨Nat.zero_le _, by have h2 := hj.2; omega⟩) (by omega)
-        have hsign' : ∀ i ∈ Set.Icc 0 (n + 1),
-            (-1 : ℝ) ^ i * (-s).eval (y i) ≤ 0 := by
-          intro i hi
-          rcases eq_or_ne i 0 with rfl | hi0
-          · -- At `i = 0`: `s (x 0) = r (x 0) / (x 0 - x 1) > 0` (negative over negative).
-            rw [hy0]
-            have hlt : r.eval (x 0) < 0 := lt_of_le_of_ne hs0 hroot0
-            have hpos : x 0 - x 1 < 0 := sub_neg.mpr h01
-            have hev : r.eval (x 0) = (x 0 - x 1) * s.eval (x 0) := by
-              rw [hs]
-              simp [eval_mul, eval_sub]
-            have hs_pos : 0 < s.eval (x 0) := by
-              have hdiv : s.eval (x 0) = r.eval (x 0) / (x 0 - x 1) := by
-                rw [hev]
-                exact (mul_div_cancel_left₀ _ (ne_of_lt hpos)).symm
-              rw [hdiv]
-              exact div_pos_of_neg_of_neg hlt hpos
-            simp only [pow_zero, one_mul, eval_neg]
-            linarith
-          · -- At `i ≥ 1`: same computation as factoring at `x 0`, with `x 1` in place
-            -- of `x 0`.
-            rw [hyj i hi0]
-            have hpos : 0 < x (i + 1) - x 1 :=
-              sub_pos.mpr (hx (Set.mem_Icc.mpr ⟨Nat.zero_le _, by omega⟩)
-                (Set.mem_Icc.mpr ⟨Nat.zero_le _, by have h2 := hi.2; omega⟩) (by omega))
-            have hev : r.eval (x (i + 1)) = (x (i + 1) - x 1) * s.eval (x (i + 1)) := by
-              rw [hs]
-              simp [eval_mul, eval_sub]
-            have hsi := hsign (i + 1)
-              (Set.mem_Icc.mpr ⟨Nat.zero_le _, by have h2 := hi.2; omega⟩)
-            have h1 : (-1 : ℝ) ^ (i + 1) * s.eval (x (i + 1)) ≤ 0 := by
-              have h2 : (x (i + 1) - x 1) * ((-1 : ℝ) ^ (i + 1) * s.eval (x (i + 1))) ≤ 0 := by
-                have h3 : (x (i + 1) - x 1) * ((-1 : ℝ) ^ (i + 1) * s.eval (x (i + 1)))
-                    = (-1 : ℝ) ^ (i + 1) * r.eval (x (i + 1)) := by
-                  rw [hev]
-                  ring
-                rw [h3]
-                exact hsi
-              by_contra hX
-              have hX' : 0 < (-1 : ℝ) ^ (i + 1) * s.eval (x (i + 1)) := lt_of_not_ge hX
-              have hpos' := mul_pos hpos hX'
-              linarith [h2]
-            have hconv : (-1 : ℝ) ^ i * (-s).eval (x (i + 1))
-                = (-1 : ℝ) ^ (i + 1) * s.eval (x (i + 1)) := by
-              rw [eval_neg, pow_succ]
-              ring
-            rw [hconv]
-            exact h1
-        have happly := ih (-s) hdeg' y hmono hsign'
-        have hs_eq : s = 0 := neg_eq_zero.mp happly
-        rw [hs, hs_eq, mul_zero]
-      · -- The signs at `x 0` and `x 1` are strictly opposite, so the intermediate
-        -- value theorem supplies a root `c ∈ (x 0, x 1)`; factor there.
-        have hlt0 : r.eval (x 0) < 0 := lt_of_le_of_ne hs0 hroot0
-        have hgt1 : 0 < r.eval (x 1) := lt_of_le_of_ne' hs1 hroot1
-        obtain ⟨c, hc_mem, hc_eval⟩ := intermediate_value_Ioo (le_of_lt h01)
-          (r.continuous.continuousOn)
-          (show (0 : ℝ) ∈ Set.Ioo (r.eval (x 0)) (r.eval (x 1)) from ⟨hlt0, hgt1⟩)
-        obtain ⟨s, hs⟩ := dvd_iff_isRoot.mpr (show r.IsRoot c from hc_eval)
-        have hs_ne : s ≠ 0 := by
-          rintro rfl
-          rw [mul_zero] at hs
-          exact hr0 hs
-        have hdeg : s.natDegree ≤ n := by
-          have hmul := natDegree_mul (X_sub_C_ne_zero c) hs_ne
-          rw [← hs, natDegree_X_sub_C] at hmul
-          omega
-        have hdeg' : (-s).natDegree ≤ n := by
-          rw [natDegree_neg]
-          exact hdeg
-        have hmono : StrictMonoOn (fun k => x (k + 1)) (Set.Icc 0 (n + 1)) := by
-          intro i hi j hj hij
-          apply hx
-          · exact Set.mem_Icc.mpr ⟨Nat.zero_le _, by have h2 := hi.2; omega⟩
-          · exact Set.mem_Icc.mpr ⟨Nat.zero_le _, by have h2 := hj.2; omega⟩
-          · omega
-        have hsign' : ∀ i ∈ Set.Icc 0 (n + 1),
-            (-1 : ℝ) ^ i * (-s).eval (x (i + 1)) ≤ 0 := by
-          intro i hi
-          have hpos : 0 < x (i + 1) - c := by
-            have hle : x 1 ≤ x (i + 1) :=
-              hx.monotoneOn (Set.mem_Icc.mpr ⟨Nat.zero_le _, by omega⟩)
-                (Set.mem_Icc.mpr ⟨Nat.zero_le _, by have h2 := hi.2; omega⟩) (by omega)
-            linarith [hc_mem.2]
-          have hev : r.eval (x (i + 1)) = (x (i + 1) - c) * s.eval (x (i + 1)) := by
-            rw [hs]
-            simp [eval_mul, eval_sub]
-          have hsi := hsign (i + 1)
-            (Set.mem_Icc.mpr ⟨Nat.zero_le _, by have h2 := hi.2; omega⟩)
-          have h1 : (-1 : ℝ) ^ (i + 1) * s.eval (x (i + 1)) ≤ 0 := by
-            have h2 : (x (i + 1) - c) * ((-1 : ℝ) ^ (i + 1) * s.eval (x (i + 1))) ≤ 0 := by
-              have h3 : (x (i + 1) - c) * ((-1 : ℝ) ^ (i + 1) * s.eval (x (i + 1)))
-                  = (-1 : ℝ) ^ (i + 1) * r.eval (x (i + 1)) := by
-                rw [hev]
-                ring
-              rw [h3]
-              exact hsi
-            by_contra hX
-            have hX' : 0 < (-1 : ℝ) ^ (i + 1) * s.eval (x (i + 1)) := lt_of_not_ge hX
-            have hpos' := mul_pos hpos hX'
-            linarith [h2]
-          have hconv : (-1 : ℝ) ^ i * (-s).eval (x (i + 1))
-              = (-1 : ℝ) ^ (i + 1) * s.eval (x (i + 1)) := by
-            rw [eval_neg, pow_succ]
-            ring
-          rw [hconv]
-          exact h1
-        have happly := ih (-s) hdeg' (fun k => x (k + 1)) hmono hsign'
-        have hs_eq : s = 0 := neg_eq_zero.mp happly
-        rw [hs, hs_eq, mul_zero]
 
 /-- The absolute value of `(-1) ^ i * σ * z` is `|z|` when `σ = ±1`. -/
 private theorem abs_neg_one_pow_mul_sigma_mul (σ : ℝ) (hσ : σ = 1 ∨ σ = -1)
     (i : ℕ) (z : ℝ) : |(-1 : ℝ) ^ i * σ * z| = |z| := by
   rw [abs_mul, abs_mul, abs_pow, abs_neg, abs_one, one_pow, one_mul]
   rcases hσ with rfl | rfl <;> simp
+
+/-- **Reduction to the alternation lemma.** Let `p` and `q` be real polynomials of degree
+at most `n`, let `σ = 1` or `σ = -1`, and let `x 0 < ⋯ < x (n + 1)` be strictly increasing.
+If `(-1) ^ i * σ * (p (x i) - q (x i)) ≤ 0` for every `i ≤ n + 1`, then `q = p`. -/
+private theorem eq_of_alternating_sign {p q : ℝ[X]} {n : ℕ} {σ : ℝ} {x : ℕ → ℝ}
+    (hσ : σ = 1 ∨ σ = -1) (hp : p.natDegree ≤ n) (hq : q.natDegree ≤ n)
+    (hx : StrictMonoOn x (Set.Icc 0 (n + 1)))
+    (hs : ∀ i ∈ Set.Icc 0 (n + 1), (-1 : ℝ) ^ i * σ * (p.eval (x i) - q.eval (x i)) ≤ 0) :
+    q = p := by
+  have hdeg : (C σ * (p - q)).natDegree ≤ n := by
+    calc (C σ * (p - q)).natDegree
+        ≤ (C σ).natDegree + (p - q).natDegree := natDegree_mul_le
+      _ ≤ 0 + max n n := add_le_add (natDegree_C σ).le (natDegree_sub_le_of_le hp hq)
+      _ = n := by simp
+  have hsign : ∀ i ∈ Set.Icc 0 (n + 1),
+      (-1 : ℝ) ^ i * (C σ * (p - q)).eval (x i) ≤ 0 := by
+    intro i hi
+    simpa only [eval_mul, eval_C, eval_sub, mul_assoc] using hs i hi
+  have hr0 := eq_zero_of_alternating_le n _ hdeg x hx hsign
+  have hσ0 : (C σ : ℝ[X]) ≠ 0 := by
+    rcases hσ with rfl | rfl <;> simp
+  have hpq : p - q = 0 := by
+    rcases mul_eq_zero.mp hr0 with h | h
+    · exact absurd h hσ0
+    · exact h
+  exact (sub_eq_zero.mp hpq).symm
 
 /-- If `p` equioscillates against `f` on `[a, b]`, then `p` is the unique
 polynomial of degree at most `n` whose uniform error on `[a, b]` is at most `E`.
@@ -320,14 +252,7 @@ theorem eq_of_equioscillates {f : ℝ → ℝ} {a b : ℝ} {n : ℕ} {p : ℝ[X]
     {x : ℕ → ℝ} (heq : Equioscillates f a b n p E σ x) {q : ℝ[X]}
     (hq : q.natDegree ≤ n) (herr : ∀ y ∈ Set.Icc a b, |f y - q.eval y| ≤ E) : q = p := by
   obtain ⟨hσ, hp, hx, hxI, halt, _⟩ := heq
-  have hdeg : (C σ * (p - q)).natDegree ≤ n := by
-    calc (C σ * (p - q)).natDegree
-        ≤ (C σ).natDegree + (p - q).natDegree := natDegree_mul_le
-      _ ≤ 0 + max n n := add_le_add (natDegree_C σ).le (natDegree_sub_le_of_le hp hq)
-      _ = n := by simp
-  have hsign : ∀ i ∈ Set.Icc 0 (n + 1),
-      (-1 : ℝ) ^ i * (C σ * (p - q)).eval (x i) ≤ 0 := by
-    intro i hi
+  exact eq_of_alternating_sign hσ hp hq hx fun i hi => by
     have halt_i := halt i hi
     have h1 : (-1 : ℝ) ^ i * σ * (f (x i) - q.eval (x i)) ≤ E :=
       le_trans (le_abs_self _)
@@ -345,20 +270,11 @@ theorem eq_of_equioscillates {f : ℝ → ℝ} {a b : ℝ} {n : ℕ} {p : ℝ[X]
         rw [h3, ← pow_add]
         have hev : Even (i + i) := ⟨i, rfl⟩
         rw [Even.neg_one_pow hev, one_mul]
-    have hkey : (-1 : ℝ) ^ i * (C σ * (p - q)).eval (x i)
+    have hkey : (-1 : ℝ) ^ i * σ * (p.eval (x i) - q.eval (x i))
         = (-1 : ℝ) ^ i * σ * (f (x i) - q.eval (x i)) - E := by
-      simp only [eval_mul, eval_C, eval_sub]
       linear_combination -h2
     rw [hkey]
     linarith
-  have hr0 := eq_zero_of_alternating_le n _ hdeg x hx hsign
-  have hσ0 : (C σ : ℝ[X]) ≠ 0 := by
-    rcases hσ with rfl | rfl <;> simp
-  have hpq : p - q = 0 := by
-    rcases mul_eq_zero.mp hr0 with h | h
-    · exact absurd h hσ0
-    · exact h
-  exact (sub_eq_zero.mp hpq).symm
 
 /-- If `p` equioscillates against `f`, then no polynomial of degree at most `n`
 has uniform error strictly less than `E` on `[a, b]`: `p` is a best uniform
@@ -394,34 +310,18 @@ theorem de_la_vallee_poussin {f : ℝ → ℝ} {a b : ℝ} {n : ℕ} {p : ℝ[X]
     {q : ℝ[X]} (hq : q.natDegree ≤ n) :
     ¬ ∀ y ∈ Set.Icc a b, |f y - q.eval y| < η := by
   intro herr
-  have hdeg : (C σ * (p - q)).natDegree ≤ n := by
-    calc (C σ * (p - q)).natDegree
-        ≤ (C σ).natDegree + (p - q).natDegree := natDegree_mul_le
-      _ ≤ 0 + max n n := add_le_add (natDegree_C σ).le (natDegree_sub_le_of_le hp hq)
-      _ = n := by simp
-  have hsign : ∀ i ∈ Set.Icc 0 (n + 1),
-      (-1 : ℝ) ^ i * (C σ * (p - q)).eval (x i) ≤ 0 := by
-    intro i hi
+  have hqp : q = p := eq_of_alternating_sign hσ hp hq hx fun i hi => by
     have halt_i := halt i hi
     have h1 : (-1 : ℝ) ^ i * σ * (f (x i) - q.eval (x i)) < η :=
       lt_of_le_of_lt (le_abs_self _)
         (by rw [abs_neg_one_pow_mul_sigma_mul σ hσ i]
             exact herr (x i) (hxI i hi))
-    have hkey : (-1 : ℝ) ^ i * (C σ * (p - q)).eval (x i)
+    have hkey : (-1 : ℝ) ^ i * σ * (p.eval (x i) - q.eval (x i))
         = (-1 : ℝ) ^ i * σ * (f (x i) - q.eval (x i))
           - σ * (-1 : ℝ) ^ i * (f (x i) - p.eval (x i)) := by
-      simp only [eval_mul, eval_C, eval_sub]
       ring
     rw [hkey]
     linarith
-  have hr0 := eq_zero_of_alternating_le n _ hdeg x hx hsign
-  have hσ0 : (C σ : ℝ[X]) ≠ 0 := by
-    rcases hσ with rfl | rfl <;> simp
-  have hpq : p - q = 0 := by
-    rcases mul_eq_zero.mp hr0 with h | h
-    · exact absurd h hσ0
-    · exact h
-  have hqp : q = p := (sub_eq_zero.mp hpq).symm
   have halt0 := halt 0 (Set.mem_Icc.mpr ⟨Nat.zero_le _, Nat.zero_le _⟩)
   have herr0 := herr (x 0) (hxI 0 (Set.mem_Icc.mpr ⟨Nat.zero_le _, Nat.zero_le _⟩))
   rw [hqp] at herr0

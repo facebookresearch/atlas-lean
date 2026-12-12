@@ -41,6 +41,29 @@ variable {E : Type uE} [NormedAddCommGroup E] [NormedSpace ℂ E]
 variable {F : Type uF} [NormedAddCommGroup F] [NormedSpace ℂ F]
   [SMul Bᵐᵒᵖ F] [CStarModule Bᵐᵒᵖ F] [CompleteSpace F]
 
+omit [StarOrderedRing Bᵐᵒᵖ] [CompleteSpace E] [CompleteSpace F] in
+/-- Let `B` be a possibly nonunital complex C-star algebra with a partial order on `Bᵐᵒᵖ`, and let
+`E` and `F` be normed right C-star modules over `B` with compatible complex normed-space
+structures. Let `g : ℕ → E` be a sequence such that the complex span of all `g n <• b`
+(`n : ℕ`, `b : B`) is dense in `E`, and let `C` be a closed complex subspace of `F`. If an
+adjointable operator `L : E → F` satisfies `L (g n) <• b ∈ C` for all `n` and `b`, then
+`L x ∈ C` for every `x : E`. -/
+private lemma apply_mem_of_dense_span (L : CStarModule.AdjointableOperator B E F) {g : ℕ → E}
+    (hg : Dense (Submodule.span ℂ (Set.range fun p : ℕ × B ↦ g p.1 <• p.2) : Set E))
+    {C : Submodule ℂ F} (hC : IsClosed (C : Set F))
+    (hgen : ∀ (n : ℕ) (b : B), L (g n) <• b ∈ C) (x : E) : L x ∈ C := by
+  let U : Submodule ℂ E := Submodule.comap L.toContinuousLinearMap.toLinearMap C
+  have hspan : Submodule.span ℂ (Set.range fun p : ℕ × B ↦ g p.1 <• p.2) ≤ U := by
+    apply Submodule.span_le.mpr
+    rintro _ ⟨⟨n, b⟩, rfl⟩
+    apply Submodule.mem_comap.mpr
+    change L (g n <• b) ∈ C
+    rw [L.map_right_smul]
+    exact hgen n b
+  exact hg.induction (P := fun y : E => L y ∈ C)
+    (fun _ hy => Submodule.mem_comap.mp (hspan hy))
+    (hC.preimage L.toContinuousLinearMap.continuous) x
+
 /-- Let B be a possibly nonunital complex C-star algebra and let the factors be normed right
 C-star modules over B, with their coefficient-valued inner products. If E and F are complete
 countably generated right Hilbert B-modules, their two-factor Hilbert-module product is
@@ -61,54 +84,16 @@ theorem prod
   let C : Submodule ℂ (CStarModule.Product B E F) := M.topologicalClosure
   have hCclosed : IsClosed (C : Set (CStarModule.Product B E F)) :=
     M.isClosed_topologicalClosure
+  have hgC (n : ℕ) (b : B) : g n <• b ∈ C :=
+    M.le_topologicalClosure (Submodule.subset_span ⟨(n, b), rfl⟩)
   have hinl (x : E) :
-      CStarModule.Product.inl (B := B) (E := E) (F := F) x ∈ C := by
-    let L := CStarModule.Product.inl (B := B) (E := E) (F := F)
-    let U : Submodule ℂ E := Submodule.comap L.toContinuousLinearMap.toLinearMap C
-    have hUclosed : IsClosed (U : Set E) := by
-      change IsClosed (L ⁻¹' (C : Set (CStarModule.Product B E F)))
-      exact hCclosed.preimage L.toContinuousLinearMap.continuous
-    have hspan :
-        Submodule.span ℂ (Set.range fun p : ℕ × B ↦ gE p.1 <• p.2) ≤ U := by
-      apply Submodule.span_le.mpr
-      rintro _ ⟨⟨n, b⟩, rfl⟩
-      apply Submodule.mem_comap.mpr
-      change L (gE n <• b) ∈ C
-      rw [L.map_right_smul]
-      have hg : g (Equiv.natSumNatEquivNat (Sum.inl n)) = L (gE n) := by
-        simp [g, L]
-        rfl
-      rw [← hg]
-      exact M.le_topologicalClosure
-        (Submodule.subset_span ⟨(Equiv.natSumNatEquivNat (Sum.inl n), b), by simp [g]⟩)
-    have hUtop : (⊤ : Submodule ℂ E) ≤ U := by
-      rw [← Submodule.dense_iff_topologicalClosure_eq_top.mp hgE]
-      exact Submodule.topologicalClosure_minimal _ hspan hUclosed
-    exact Submodule.mem_comap.mp (hUtop (by trivial))
+      CStarModule.Product.inl (B := B) (E := E) (F := F) x ∈ C :=
+    apply_mem_of_dense_span CStarModule.Product.inl hgE hCclosed
+      (fun n b => by simpa [g] using hgC (Equiv.natSumNatEquivNat (Sum.inl n)) b) x
   have hinr (x : F) :
-      CStarModule.Product.inr (B := B) (E := E) (F := F) x ∈ C := by
-    let L := CStarModule.Product.inr (B := B) (E := E) (F := F)
-    let U : Submodule ℂ F := Submodule.comap L.toContinuousLinearMap.toLinearMap C
-    have hUclosed : IsClosed (U : Set F) := by
-      change IsClosed (L ⁻¹' (C : Set (CStarModule.Product B E F)))
-      exact hCclosed.preimage L.toContinuousLinearMap.continuous
-    have hspan :
-        Submodule.span ℂ (Set.range fun p : ℕ × B ↦ gF p.1 <• p.2) ≤ U := by
-      apply Submodule.span_le.mpr
-      rintro _ ⟨⟨n, b⟩, rfl⟩
-      apply Submodule.mem_comap.mpr
-      change L (gF n <• b) ∈ C
-      rw [L.map_right_smul]
-      have hg : g (Equiv.natSumNatEquivNat (Sum.inr n)) = L (gF n) := by
-        simp [g, L]
-        rfl
-      rw [← hg]
-      exact M.le_topologicalClosure
-        (Submodule.subset_span ⟨(Equiv.natSumNatEquivNat (Sum.inr n), b), by simp [g]⟩)
-    have hUtop : (⊤ : Submodule ℂ F) ≤ U := by
-      rw [← Submodule.dense_iff_topologicalClosure_eq_top.mp hgF]
-      exact Submodule.topologicalClosure_minimal _ hspan hUclosed
-    exact Submodule.mem_comap.mp (hUtop (by trivial))
+      CStarModule.Product.inr (B := B) (E := E) (F := F) x ∈ C :=
+    apply_mem_of_dense_span CStarModule.Product.inr hgF hCclosed
+      (fun n b => by simpa [g] using hgC (Equiv.natSumNatEquivNat (Sum.inr n)) b) x
   refine ⟨g, Submodule.dense_iff_topologicalClosure_eq_top.mpr ?_⟩
   apply top_unique
   intro x _
