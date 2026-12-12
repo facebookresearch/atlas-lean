@@ -2,15 +2,15 @@
 
 Some set of seven polyominoes tiles the plane by translations but has no periodic tiling.
 
-**Theorem.** There exists a set $P$ of exactly seven polyominoes such that translated copies of the members of $P$ tile the plane, but every such translational tiling is nonperiodic. Rotations and reflections are not allowed.
+**Theorem.** There exists a set $P$ of exactly seven polyominoes such that translated copies of the members of $P$ tile the plane, but every such translational tiling is nonperiodic. Here periodicity has the sense used for the [seven-polyomino simulation](seven-polyominoes-simulate-wang-tiles.md): the occurrence sets of every tile type are simultaneously invariant under two nonparallel translations. Rotations and reflections are not allowed.
 
 ## Depends on
 
 - [Translational tilings by finitely many tiles](translational-tilings-by-finitely-many-tiles.md)
+- [Seven polyominoes simulate Wang tiles](seven-polyominoes-simulate-wang-tiles.md)
 
 ## Proof depends on
 
-- [Seven polyominoes simulate Wang tiles](seven-polyominoes-simulate-wang-tiles.md)
 - [Aperiodic tile sets exist](../aperiodic-tile-sets-exist.md)
 
 ## Sources
