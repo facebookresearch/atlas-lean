@@ -1,6 +1,6 @@
 # Klein–Gordon inner product and the positive-frequency Hilbert space
 
-For $m > 0$ the Klein–Gordon form $i\int(\bar\phi\, \partial_t\psi - \partial_t\bar\phi\, \psi)\, d^3x$ on spatially Schwartz solutions of $(\partial_t^2 - \Delta + m^2)\phi = 0$ is time-independent. It is positive definite on positive-frequency solutions, negative definite on negative-frequency ones, and maps the positive-frequency solutions isometrically onto a dense subspace of $L^2(\mathbb{R}^3, d^3p/((2\pi)^3 2\omega_p))$.
+For $m > 0$ the Klein–Gordon form $i\int(\bar\phi\, \partial_t\psi - \partial_t\bar\phi\, \psi)\, d^3x$ on spatially Schwartz solutions of $(\partial_t^2 - \Delta + m^2)\phi = 0$ is conserved, positive definite on positive-frequency and negative definite on negative-frequency solutions. Positive-frequency solutions map isometrically onto a dense subspace of $L^2(\mathbb{R}^3, d^3p/((2\pi)^3 2\omega_p))$.
 
 **Setting.** Fix $m > 0$ and write $\omega_p = \sqrt{|\mathbf{p}|^2 + m^2}$ for $\mathbf{p} \in \mathbb{R}^3$, with metric $\eta = \operatorname{diag}(+1, -1, -1, -1)$ and $p \cdot x = \omega_p t - \mathbf{p} \cdot \mathbf{x}$ for $p = (\omega_p, \mathbf{p})$ and $x = (t, \mathbf{x})$. Let $\mathcal{S}(\mathbb{R}^3)$ be the Schwartz space and let $\mathcal{K}_m$ be the space of functions $\phi \in C^\infty(\mathbb{R} \times \mathbb{R}^3; \mathbb{C})$ with
 
