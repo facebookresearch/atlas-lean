@@ -5,8 +5,9 @@ be the birth and death rate, $R_0>0$ the basic reproduction number, $h>0$ the ma
 and let $f\ge0$ be integrable on $[0,h]$ with $\int_0^h f(s)\,ds=1$, describing the delay
 between infection and infectiousness, including survival through the delay by the factor
 $e^{-\mu s}$. A fraction $\theta\in(0,1)$ of susceptible individuals is vaccinated every
-$\tau>0$ time units. A solution has $S$ continuous on $[-h,0]$ and left-continuous at pulse times,
-$I$ continuous on $[-h,\infty)$, and on each interval $(k\tau,(k+1)\tau)$ satisfies
+$\tau>0$ time units. A solution has $S$ continuous on $[-h,0]$ and left-continuous at
+$\tau,2\tau,\ldots$, $I$ continuous on $[-h,\infty)$, and on each interval
+$(k\tau,(k+1)\tau)$ for $k=0,1,2,\ldots$ satisfies
 
 $$
 \dot S(t)=\mu-R_0\int_0^h f(s)S(t-s)I(t-s)e^{-\mu s}\,ds-\mu S(t),
@@ -16,7 +17,7 @@ $$
 \dot I(t)=R_0\int_0^h f(s)S(t-s)I(t-s)e^{-\mu s}\,ds-I(t),
 $$
 
-and at $t=k\tau$,
+and at $t=k\tau$ for $k=0,1,2,\ldots$,
 
 $$
 S(k\tau^+)=(1-\theta)S(k\tau),
@@ -61,8 +62,9 @@ The susceptible periodic function and the infection-free solution are stated on
 The threshold corollaries for $R_0\le1$, the vaccinated fraction and the pulse period are stated on
 [the $R_0$ page](../tendsto-of-r-le-one.md),
 [the vaccinated-fraction page](../tendsto-of-eradication-fraction-lt.md), and
-[the pulse-period page](../tendsto-of-lt-eradication-period.md). Persistence and permanence when
-the persistence number exceeds one are stated on the
+[the pulse-period page](../tendsto-of-lt-eradication-period.md). Persistence when
+$R_*=(1-\theta)e^{-\mu h}R^*>1$, and permanence when moreover $\mu>R_0$, for solutions with
+$0\le S,I\le1$ and $I(0)>0$, are stated on the
 [persistence page](../exists-eventually-le-infected.md) and the
 [permanence page](../exists-eventually-le-susceptible-infecte.md). The strict inequality between
 the persistence and eradication numbers is on
