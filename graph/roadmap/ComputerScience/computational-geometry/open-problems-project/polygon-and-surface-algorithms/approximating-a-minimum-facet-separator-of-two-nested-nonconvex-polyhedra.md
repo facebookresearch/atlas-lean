@@ -4,7 +4,9 @@
 $P$, neither of them necessarily convex, with a total of $n$ facets, computes a separator of $P$ and $Q$ that is an
 $O(\log n)$-approximation of a [minimum-facet separator](minimum-facet-separator-of-two-nested-polyhedra.md)? This is the
 question for general surfaces in the separation model: a surface approximated within a tolerance is represented by two
-nested polyhedra that sandwich it, and the approximation factor bounds only the number of facets.
+nested polyhedra that sandwich it, and the approximation factor bounds only the number of facets. The sources name no
+factor; this page asks for $O(\log n)$, the factor Mitchell and Suri achieve when one of the polyhedra is convex
+(Theorem 3.1) and one of the factors TOPP lists for the known cases.
 
 ## Depends on
 
@@ -19,8 +21,9 @@ The question does not assume an answer.
 
 The source's claims beyond the statement above. The problem as posed reads: "How efficiently can one compute a polyhedral
 surface that is an $\epsilon$-approximation of a given triangulated surface in $\mathbb{R}^3$?" (Statement), with status "Open".
-Its partial results state that "It is NP-hard to obtain the minimum-facet surface separating two nested convex polytopes",
-that "Polynomial-time approximation algorithms are known … for the case of nested convex polyhedra, and for separating two
+Its partial results state that "It is NP-hard to obtain the minimum-facet surface separating two nested convex polytopes …,
+if they are allowed to have distinct structures; the complexity is open when one polytope is an offset of the other (e.g.,
+if they arise as offsets of an underlying convex polytope that we seek to approximate)", that "Polynomial-time approximation algorithms are known … for the case of nested convex polyhedra, and for separating two
 terrain surfaces, achieving factors within $O(1)$ or $O(\log n)$ of optimal", and that "no polynomial-time approximation
 results are known for general surfaces". Mitchell and Suri describe the separation model: "By 'fattening' a surface … by an
 amount $\varepsilon$, one obtains a pair of new surfaces $P$ and $Q$ that 'sandwich' [it] between them. A minimum polyhedral
