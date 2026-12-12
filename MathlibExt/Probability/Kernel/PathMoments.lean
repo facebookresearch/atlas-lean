@@ -70,9 +70,11 @@ theorem integral_pathKernel_of_eigen {ι S : Type*} [MeasurableSpace S] (K : ι 
     simp [mul_left_comm, mul_assoc]
 
 /-- Suppose a probability kernel has two square-integrable real observables with a common
-conditional mean `h x` and zero covariance at every state. Their mixed second moment under
-any mixture (written as an iterated integral) is the mixing law's second moment of `h`.
-No independence of the observables is needed.
+conditional mean `h x` and zero covariance at every state `x`. For any measure `μ` on the states,
+the iterated integral of `f y * g y`, first under `K x` and then under `μ`, equals the integral
+of `h x ^ 2` under `μ`. This equality of totalized integrals needs no outer integrability.
+When `μ` is a probability law and `f * g` is integrable under the mixture, the iterated integral
+is the mixture's mixed second moment. No independence of the observables is needed.
 
 Sources: Mary-Huard and Balding (2023), S1, proof of Theorem 1, Eq. (12),
 https://doi.org/10.1371/journal.pgen.1010054.s001. -/

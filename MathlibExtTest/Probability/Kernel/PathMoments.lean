@@ -24,3 +24,10 @@ example (x : Bool) :
     (fun _ ↦ 1) f (Measurable.of_discrete) (C := 1)
     (fun y ↦ by cases y <;> simp [f]) (fun _ y ↦ by simp [Kernel.id_apply]) [(), ()] x
   simpa [f] using h
+
+-- Each transition sets the state to its label. The last label, not the first, wins.
+example (x : Bool) :
+    let K := fun b : Bool ↦ Kernel.const Bool (Measure.dirac b)
+    pathKernel K [false, true] x = Measure.dirac true ∧
+      pathKernel K [true, false] x = Measure.dirac false := by
+  simp [pathKernel, Kernel.const_apply]

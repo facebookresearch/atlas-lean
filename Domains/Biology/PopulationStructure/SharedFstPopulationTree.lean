@@ -26,9 +26,9 @@ regression and variance conditional on the parent alone do not assert it.
 
 At a frequency `x` a reference allele is Bernoulli with mean `x`. For two draws independent
 conditional on their frequencies `x,y`, the probability of two reference alleles is `x*y`.
-At equal marginal means `p` and joint reference mass `j`, the indicator correlation is
-`(j-p²)/(p*(1-p))` and the mismatch probability is `2*(p-j)`. Within one population the
-conditional mismatch probability is `2*x*(1-x)`. We use these sampling formulas directly.
+At equal marginal means `p` and joint reference mass `j`, the mismatch probability is `2*(p-j)`.
+When `0 < p < 1`, the Pearson correlation of the indicators is `(j-p²)/(p*(1-p))`.
+Within one population the conditional mismatch probability is `2*x*(1-x)`.
 
 Mary-Huard and Balding, *Fast and accurate joint inference of coancestry parameters for
 populations and/or individuals*, PLoS Genetics 19 (2023), e1010054, Theorem 1 and S1 Text.
@@ -322,7 +322,8 @@ Conditional expectation is the average over outcomes in the same frequency fiber
 edge has its prescribed conditional mean and variance; every distinct pair has zero
 covariance given its common ancestor. Nevertheless, with independent Bernoulli draws given
 the frequencies, the left/right Wright and Hudson coefficients are respectively `1/8` and
-`5/14`, neither the predicted `1/4`. The root variance and between-tip mismatch are nonzero.
+`5/14`, neither the predicted `1/4`. The root allele-indicator variance `p*(1-p)` is `1/4`,
+and the between-tip mismatch probability is `7/16`.
 
 Sources: Counterexample derived here to the parent-only reading of Mary-Huard and Balding
 (2023), Eq. (8); definitions (2)–(3), comparisons (12)–(13), doi:10.1371/journal.pgen.1010054. -/
