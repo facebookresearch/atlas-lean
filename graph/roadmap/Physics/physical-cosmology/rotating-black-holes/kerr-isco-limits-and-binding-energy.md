@@ -1,0 +1,25 @@
+# Limits of the Kerr innermost stable circular orbit
+
+The [innermost stable circular orbit](kerr-innermost-stable-circular-orbit.md) of a Kerr black hole lies at $6M$ for a nonrotating hole, and as the rotation approaches the extremal value it tends to $M$ for prograde orbits and to $9M$ for retrograde ones, with the prograde energy per unit rest mass tending to $3^{-1/2}$.
+
+Setting: the Kerr metric with $0 \le a < M$, $\chi = a/M$, and the marginally stable radius $r_{\mathrm{ms}}$ and energy $\tilde E$ per unit rest mass of [the innermost stable circular orbit](kerr-innermost-stable-circular-orbit.md), upper signs for prograde orbits.
+
+1. For $\chi = 0$, $r_{\mathrm{ms}} = 6M$ for both signs.
+2. As $\chi \to 1^-$, $r_{\mathrm{ms}} \to M$ for prograde orbits and $r_{\mathrm{ms}} \to 9M$ for retrograde ones.
+3. As $\chi \to 1^-$, the prograde energy at $r_{\mathrm{ms}}$ tends to $\tilde E \to 3^{-1/2}$, so the binding energy $1 - \tilde E$ tends to $1 - 1/\sqrt 3$.
+
+## Depends on
+
+- [Innermost stable circular orbit around a Kerr black hole](kerr-innermost-stable-circular-orbit.md)
+
+## Proof depends on
+
+- [Innermost stable circular orbit around a Kerr black hole](kerr-innermost-stable-circular-orbit.md)
+
+## Remarks
+
+The extremal values are limits of Boyer–Lindquist coordinate radii only. As $\chi \to 1^-$ the prograde $r_{\mathrm{ms}}$ and the horizon radius $r_+$ both tend to $M$, while the proper radial distance between the marginally stable and marginally bound orbits becomes infinite; the orbit does not approach the horizon physically (Bardeen, Press and Teukolsky, p. 352, the discussion of their Fig. 2).
+
+## Sources
+
+- J. M. Bardeen, W. H. Press and S. A. Teukolsky, "Rotating black holes: locally nonrotating frames, energy extraction, and scalar synchrotron radiation", The Astrophysical Journal 178 (1972), 347–369, §II: the sentence after Eq. (2.21), p. 351 (the values $6M$, $M$ and $9M$); the discussion of Figs. 1–2, p. 352; and the first line of Eq. (2.23), p. 353 (the energy at $r_{\mathrm{ms}}$ as $a \to M$). https://doi.org/10.1086/151796 (scan: [NASA ADS](https://articles.adsabs.harvard.edu/pdf/1972ApJ...178..347B))
