@@ -10,7 +10,6 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.Epidemiology.SurvivorSelectionHazardRatio
-public import Mathlib.Analysis.Calculus.Deriv.Basic
 
 /-!
 # Survivor-marginalized versus causal hazard ratio

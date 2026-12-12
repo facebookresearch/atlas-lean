@@ -73,10 +73,10 @@ open MathlibExt.Probability.Statistics.Survival
 open scoped ENNReal
 
 /-- **Structural causal model with frailty and effect modification.** Under a measure `P` on `Ω`,
-an individual has a latent frailty `U₀` (`frailty`) in `𝓤₀`, a latent effect modifier `U₁`
-(`modifier`) in `𝓤₁`, a noise `N_T` (`noise`) uniformly distributed on `[0, 1]` and independent of
-`(U₀, U₁)`, and an assigned exposure `A` (`exposure`) in a measurable space `E` whose element `0`
-is the unexposed level. The individual hazard under exposure level `a` at time `t` is
+an individual has, as measurable functions on `Ω`, a latent frailty `U₀` (`frailty`) in `𝓤₀`, a
+latent effect modifier `U₁` (`modifier`) in `𝓤₁`, a real noise `N_T` (`noise`) uniformly
+distributed on `[0, 1]` and independent of `(U₀, U₁)`, and an assigned exposure `A` (`exposure`) in
+a measurable space `E` whose element `0` is the unexposed level. The individual hazard under exposure level `a` at time `t` is
 `f₀(t, U₀) f₁(t, U₁, a)`, where the baseline `f₀` (`baseline`) and the effect `f₁` (`effect`) are
 jointly measurable and nonnegative, the effect of the unexposed level is `f₁(t, u, 0) = 1`, and for
 every frailty `u₀`, modifier `u₁` and level `a` the hazard `s ↦ f₀(s, u₀) f₁(s, u₁, a)` is

@@ -9,8 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Probability.ConditionalProbability
-public import Mathlib.Topology.Instances.ENNReal.Lemmas
-public import Mathlib.Order.Filter.AtTopBot.Basic
 
 /-!
 # The hazard of a random time with values in `[0, ∞]`
