@@ -7,7 +7,16 @@ Fix positive integers $N$ and $d$. An **algebraic decision tree** on $N$ real co
 
 ## Remarks
 
-The source's claims beyond the statement above. Other declaration pages state the formal operational claims as follows.
+The source's claims beyond the statement above. Mount's Lecture 3 states:
+
+> For example, we could express the orientation test involving points $p_1=(z_1,z_2)$, $p_2=(z_3,z_4)$, and $p_3=(z_5,z_6)$ as an algebraic function of degree two as follows:
+>
+> $$
+> \det\begin{pmatrix}1&z_1&z_2\\1&z_3&z_4\\1&z_5&z_6\end{pmatrix}
+> =(z_3z_6-z_5z_4)-(z_1z_6-z_5z_2)+(z_1z_4-z_3z_2).
+> $$
+
+The formal operational claims are stated by other declaration pages as follows.
 
 - [A leaf returns its Boolean label after no tests](run-leaf.md).
 - [A branch evaluates its polynomial, follows the negative, zero, or positive child, and charges one test](run-branch.md).
@@ -15,10 +24,6 @@ The source's claims beyond the statement above. Other declaration pages state th
 - [A branch's height is one plus the maximum height of its three children](height-branch.md).
 - [A tree decides a set exactly when its returned Boolean agrees pointwise with membership](decides-iff.md).
 - [Every input uses at most the tree's height in tests](run-steps-le-height.md).
-
-Mount's Lecture 3 also states:
-
-> For example, we could express the orientation test involving points $p_1=(z_1,z_2)$, $p_2=(z_3,z_4)$, and $p_3=(z_5,z_6)$ as an algebraic function of degree two as follows:
 
 ## Sources
 

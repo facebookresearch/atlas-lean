@@ -9,6 +9,11 @@ Indeed the inputs reaching a leaf satisfy at most $h$ polynomial sign conditions
 ## Depends on
 
 - [Algebraic decision tree](algebraic-decision-tree.md)
+- [A leaf returns its Boolean label after no tests](run-leaf.md)
+- [A branch follows the tested sign and charges one test](run-branch.md)
+- [A leaf has height zero](height-leaf.md)
+- [A branch's height is one plus the maximum child height](height-branch.md)
+- [A tree decides a set exactly when its answer agrees with membership](decides-iff.md)
 
 ## Proof depends on
 
