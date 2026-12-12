@@ -59,7 +59,8 @@ From $T$ onward it agrees, up to renumbering, with the run of $M'$ from the head
 left by $M$. It halts exactly when this second run does, with the same final head and tape.
 A phase with no working states starts halted and takes no steps.
 
-Source: T. Radó, On non-computable functions, Bell System Technical Journal 41(3) (1962).
+Source: T. Radó, "On non-computable functions", Bell System Technical Journal
+41(3):877–884 (1962), Section V, p. 881.
 Pascal Michel, *The Busy Beaver Competition: a historical survey*, v7 (30 November 2022),
 §2, p. 4, <https://arxiv.org/pdf/0906.3749v7>. Michel counts only working states and requires a
 halting instruction to write one and move right. Here a halt may write either bit and move either
