@@ -92,6 +92,28 @@ theorem coordinateLaw_probability {p : ℝ} (hp : 0 ≤ p) (hp' : p ≤ 1) (a v 
   let h := SpikeSlab.inclusion_mem_Icc hp hp' a v z
   SpikeSlab.isProbabilityMeasure_mixture _ _ h.1 h.2
 
+private theorem weightedGaussian (a v : ℝ≥0) (ha : a ≠ 0) (hv : v ≠ 0) (z : ℝ) :
+    (gaussianReal 0 a).withDensity (fun θ => gaussianPDF θ v z) =
+      gaussianPDF 0 (a + v) z • gaussianReal (normalPostMean 0 a v z) (normalPostVar a v) := by
+  let L := fun θ => gaussianPDF θ v z
+  let m := normalPostMean 0 a v z
+  let w := normalPostVar a v
+  have hmeas : Measurable L := (measurable_gaussianPDF_mean v).comp
+    (measurable_id.prodMk (measurable_const (a := z)))
+  calc
+    (gaussianReal 0 a).withDensity L = (volume.withDensity (gaussianPDF 0 a)).withDensity L :=
+      congrArg (fun μ : Measure ℝ => μ.withDensity L) (gaussianReal_of_var_ne_zero 0 ha)
+    _ = volume.withDensity (gaussianPDF 0 a * L) :=
+      (withDensity_mul volume (measurable_gaussianPDF 0 a) hmeas).symm
+    _ = volume.withDensity (gaussianPDF 0 (a + v) z • gaussianPDF m w) :=
+      withDensity_congr_ae (Filter.Eventually.of_forall fun θ =>
+        gaussianPDF_mul_gaussianPDF 0 ha hv θ z)
+    _ = gaussianPDF 0 (a + v) z • volume.withDensity (gaussianPDF m w) :=
+      withDensity_smul _ (measurable_gaussianPDF m w)
+    _ = gaussianPDF 0 (a + v) z • gaussianReal m w :=
+      congrArg (fun μ : Measure ℝ => gaussianPDF 0 (a + v) z • μ)
+        (gaussianReal_of_var_ne_zero m (normalPostVar_ne_zero ha hv)).symm
+
 /-- For `0 < p ≤ 1`, positive prior slab and noise variances `a,v` and real residual `z`,
 weighting the prior by the likelihood `φ(z; θ,v)` gives the marginal density at `z` times the
 coordinate update as measures. Thus the update normalizes Bayes' rule on *all* measurable sets,
@@ -104,19 +126,14 @@ theorem coordinateLaw_bayes {p : ℝ} (hp : 0 < p) (hp' : p ≤ 1) {a v : ℝ≥
       ENNReal.ofReal (p * gaussianPDFReal 0 (a + v) z + (1 - p) * gaussianPDFReal 0 v z) •
         coordinateLaw p a v z := by
   have hpos := gaussianPDFReal_pos 0 (a + v) z (by positivity)
-  refine SpikeSlab.withDensity_mixture (s := (0 : ℝ)) (ν := gaussianReal 0 a)
+  unfold coordinateLaw SpikeSlab.inclusion
+  exact SpikeSlab.withDensity_mixture (s := (0 : ℝ)) (ν := gaussianReal 0 a)
     (ν' := gaussianReal (normalPostMean 0 a v z) (normalPostVar a v))
     (L := fun θ => gaussianPDF θ v z) (a := gaussianPDFReal 0 (a + v) z)
     (b := gaussianPDFReal 0 v z) hp.le hp'
     (add_pos_of_pos_of_nonneg (mul_pos hp hpos)
-      (mul_nonneg (sub_nonneg.mpr hp') (gaussianPDFReal_nonneg 0 v z))) ?_ rfl
-  rw [gaussianReal_of_var_ne_zero _ ha, gaussianReal_of_var_ne_zero _ (normalPostVar_ne_zero ha hv)]
-  have hmeas : Measurable (fun θ => gaussianPDF θ v z) :=
-    (measurable_gaussianPDF_mean v).comp (measurable_id.prodMk measurable_const)
-  rw [← withDensity_mul volume (measurable_gaussianPDF _ _) hmeas,
-    ← withDensity_smul _ (measurable_gaussianPDF _ _)]
-  exact withDensity_congr_ae (Filter.Eventually.of_forall fun θ =>
-    gaussianPDF_mul_gaussianPDF 0 ha hv θ z)
+      (mul_nonneg (sub_nonneg.mpr hp') (gaussianPDFReal_nonneg 0 v z)))
+    (weightedGaussian a v ha hv z) rfl
 
 /-- At marker `j` among `M`, use its effective sample size `n > 0`, genotype SD `S`, selection
 exponent `α`, variance scale `σ2`, prior inclusion probability `p`, LD matrix `R`, current
