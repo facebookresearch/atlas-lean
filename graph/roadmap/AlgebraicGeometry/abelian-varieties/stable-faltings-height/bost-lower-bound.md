@@ -13,10 +13,7 @@ $A \to \operatorname{Spec} K$.
 ## Informally uses
 
 - [Bost's lower bound for a principally polarized abelian variety](bost-lower-bound-principally-polarized.md),
-  the principally polarized case, which Gaudron and Rémond apply in the general case to
-  $A^4 \times (A^\vee)^4$, a principally polarized abelian variety of height $8h(A)$ and of
-  dimension $8 \dim A$ by Zarhin's trick (proof
-  of Corollaire 8.4, p. 37 of arXiv:1105.1230v1)
+  the case to which the proof of Corollaire 8.4 (arXiv:1105.1230v1, p. 37) reduces the general one
 - [Zarhin's trick](../zarhin-trick.md), for the principal polarization of $A^4 \times (A^\vee)^4$
   in that passage
 - [Raynaud's estimate for the Faltings height under isogeny](raynaud-isogeny-estimate/isogeny-height-estimate.md),
