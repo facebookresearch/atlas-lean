@@ -20,13 +20,13 @@ namespace ReversibleFiniteStateLawsTest
 
 open Function Set
 
-private def flip : Bool → Bool := fun b => !b
+private def notLaw : Bool → Bool := fun b => !b
 
-private theorem flip_bijective : Bijective flip :=
-  ⟨fun a b h => by cases a <;> cases b <;> simp_all [flip],
+private theorem notLaw_bijective : Bijective notLaw :=
+  ⟨fun a b h => by cases a <;> cases b <;> simp_all [notLaw],
     fun b => ⟨!b, by cases b <;> rfl⟩⟩
 
-private theorem range_flip (s : Bool) : (range fun k : ℕ => flip^[k] s) = univ := by
+private theorem range_notLaw (s : Bool) : (range fun k : ℕ => notLaw^[k] s) = univ := by
   refine eq_univ_of_forall fun t => ?_
   rcases Bool.eq_or_eq_not t s with h | h
   · exact ⟨0, h.symm⟩
@@ -34,21 +34,30 @@ private theorem range_flip (s : Bool) : (range fun k : ℕ => flip^[k] s) = univ
 
 -- Flipping a bit is one cycle of length two: its square is the identity, and only the
 -- constants are conserved, a one-dimensional algebra.
-private theorem flip_one_cycle :
-    (∀ s, (range fun k : ℕ => flip^[k] s).ncard = 2) ∧ flip^[2] = id ∧
-      Module.finrank ℝ (conservedQuantities ℝ ℝ flip) = 1 := by
-  obtain ⟨-, h2, h3, -⟩ := reversible_laws_finite_state_space ⟨true⟩ flip
-  obtain ⟨-, -, -, -, hL⟩ := h2 flip_bijective
-  have hcard (s : Bool) : (range fun k : ℕ => flip^[k] s).ncard = 2 := by
-    rw [range_flip, ncard_univ, Nat.card_eq_fintype_card, Fintype.card_bool]
-  have hlcm : (Finset.univ.lcm fun s => (range fun k : ℕ => flip^[k] s).ncard) = 2 := by
+private theorem notLaw_one_cycle :
+    (∀ s, (range fun k : ℕ => notLaw^[k] s).ncard = 2) ∧ notLaw^[2] = id ∧
+      Module.finrank ℝ (conservedQuantities ℝ ℝ notLaw) = 1 := by
+  obtain ⟨-, h2, h3, -⟩ := reversible_laws_finite_state_space ⟨true⟩ notLaw
+  obtain ⟨-, -, -, -, hL⟩ := h2 notLaw_bijective
+  have hcard (s : Bool) : (range fun k : ℕ => notLaw^[k] s).ncard = 2 := by
+    rw [range_notLaw, ncard_univ, Nat.card_eq_fintype_card, Fintype.card_bool]
+  have hlcm : (Finset.univ.lcm fun s => (range fun k : ℕ => notLaw^[k] s).ncard) = 2 := by
     simp only [hcard]
     decide
   refine ⟨hcard, hlcm ▸ hL, ?_⟩
-  rw [(h3 flip_bijective).2]
-  have hone : (range fun s : Bool => range fun k : ℕ => flip^[k] s) = {univ} := by
-    simp only [range_flip, range_const]
+  rw [(h3 notLaw_bijective).2]
+  have hone : (range fun s : Bool => range fun k : ℕ => notLaw^[k] s) = {univ} := by
+    simp only [range_notLaw, range_const]
   rw [hone, ncard_singleton]
+
+-- The conserved quantities may take values in any algebra: an integer-valued constant is
+-- conserved by `notLaw` over `ℕ`, and the indicator of `true` is not.
+private theorem notLaw_integer_quantities :
+    (fun _ : Bool => (2 : ℤ)) ∈ conservedQuantities ℕ ℤ notLaw ∧
+      (fun b : Bool => if b then (1 : ℤ) else 0) ∉ conservedQuantities ℕ ℤ notLaw := by
+  refine ⟨mem_conservedQuantities.mpr rfl, ?_⟩
+  rw [mem_conservedQuantities]
+  decide
 
 -- The identity law fixes every state, so every function is conserved and the number of cycles
 -- is the number of states.

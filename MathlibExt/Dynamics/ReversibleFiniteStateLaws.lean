@@ -12,8 +12,8 @@ public import Mathlib.Algebra.Algebra.Pi
 public import Mathlib.Algebra.Algebra.Subalgebra.Basic
 public import Mathlib.Algebra.GCDMonoid.Finset
 public import Mathlib.Algebra.GCDMonoid.Nat
-public import Mathlib.Data.List.TFAE
 public import Mathlib.Basic.Real.Basic
+public import Mathlib.Data.List.TFAE
 public import Mathlib.Data.Set.Card
 public import Mathlib.LinearAlgebra.Dimension.Finrank
 
@@ -164,7 +164,7 @@ theorem reversible_laws_finite_state_space [Fintype S] (_hS : Nonempty S) (F : S
   classical
   -- Every state of a bijective law is periodic, so its trajectory is its cycle.
   have hper (hF : Bijective F) (s : S) : s ∈ periodicPts F := hF.injective.mem_periodicPts s
-  have hconst (hF : Bijective F) (Q : S → ℝ) :
+  have hconst (Q : S → ℝ) :
       Q ∘ F = Q ↔ ∀ s, ∀ t ∈ range fun k : ℕ => F^[k] s, Q t = Q s := by
     constructor
     · rintro hQ s _ ⟨k, rfl⟩
@@ -177,7 +177,7 @@ theorem reversible_laws_finite_state_space [Fintype S] (_hS : Nonempty S) (F : S
       funext s
       exact h s (F s) ⟨1, rfl⟩
   refine ⟨?_, fun hF => ⟨fun s => ⟨0, rfl⟩, fun s t => ?_, fun s => ?_, ?_, ?_⟩,
-    fun hF => ⟨hconst hF, ?_⟩, fun hF => ⟨?_, ?_⟩⟩
+    fun hF => ⟨hconst, ?_⟩, fun hF => ⟨?_, ?_⟩⟩
   · tfae_have 1 ↔ 4 := (bijective_iff_existsUnique F).symm
     tfae_have 2 ↔ 3 := Finite.injective_iff_surjective
     tfae_have 2 ↔ 4 := Finite.injective_iff_bijective
@@ -211,7 +211,7 @@ theorem reversible_laws_finite_state_space [Fintype S] (_hS : Nonempty S) (F : S
     have hval (Q : conservedQuantities ℝ ℝ F) (s t : S) (h : O s = O t) :
         (Q : S → ℝ) s = (Q : S → ℝ) t := by
       have hs : s ∈ O t := h ▸ ⟨0, rfl⟩
-      exact (hconst hF (Q : S → ℝ)).mp Q.2 t s hs
+      exact (hconst (Q : S → ℝ)).mp Q.2 t s hs
     let rep : range O → S := fun c => Classical.choose c.2
     have hrep (c : range O) : O (rep c) = c := Classical.choose_spec c.2
     let e : conservedQuantities ℝ ℝ F ≃ₗ[ℝ] (range O → ℝ) :=
