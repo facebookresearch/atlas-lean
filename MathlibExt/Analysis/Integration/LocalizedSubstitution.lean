@@ -59,10 +59,9 @@ on $S$, and $f$ vanishes outside $g(S)$. Then the integral of $|\det A(x)|f(g(x)
 to zero off $U$, equals the integral of $f$. No injectivity outside $U$ is required. The
 integrals are Lebesgue integrals, assigned zero for nonintegrable functions.
 
-Source: posed as an exercise in Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/),
-§10.7, Exercise 10.7.5, p. 138, for compact support and a $C^1$ injective neighborhood. The
-explicit zero extension and the weaker measurable-set and relative-derivative hypotheses are
-derived here. -/
+Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §10.7, Exercise
+10.7.5, p. 138, localizes the Jacobian to an injective neighborhood. This Lebesgue analogue
+with measurable $S$ and relative derivatives is derived here. -/
 theorem localized_formula {U : Set E} (hS : MeasurableSet S) (hSU : S ⊆ U)
     (hd : ∀ x ∈ S, HasFDerivWithinAt g (A x) S x) (hi : InjOn g U) (hf : support f ⊆ g '' S) :
     (∫ x, U.indicator (fun t => |(A t).det| * f (g t)) x ∂μ) = ∫ y, f y ∂μ := by
