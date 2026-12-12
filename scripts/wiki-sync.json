@@ -22052,6 +22052,7 @@
 "ColeHopf.inverseProfile_iteratedDeriv_two": "207e53e686fd3597",
 "ColeHopf.inverseProfile_pos": "4608968b96d1da3d",
 "ColeHopf.normalizationRate_continuous": "a4fc181c7af34c6c",
+"Combinatorics.CoveringLP.primalDual_guarantee": "7f32f555812feea9",
 "Combinatorics.HoneycombBridge.Adjacent": "3878ed4708d05db9",
 "Combinatorics.HoneycombBridge.BridgePath": "9e79d46ee3d9095f",
 "Combinatorics.HoneycombBridge.ConfinedBridgePath": "79e51836990d5c2b",

@@ -24,21 +24,13 @@ $$
 
 Notice that the bound holds without ever solving the linear program: raising dual variables greedily until primal constraints become tight ($\alpha = 1$) gives immediate $\beta$-approximations for vertex cover ($\beta = 2$) and set cover ($\beta = f$, maximum element frequency), while averaged dual complementary slackness $\sum_i y_i (A x)_i \le \beta \sum_i y_i b_i$ extends the same inequality chain to Goemans–Williamson constrained forests.
 
-## Proof idea
+## Expansion
 
-Using $x \ge 0$, $y \ge 0$, and the two relaxed complementary slackness bounds directly yields
-
-$$
-c^\top x = \sum_{j : x_j > 0} c_j x_j \le \alpha \sum_{j=1}^n (A^\top y)_j x_j = \alpha \sum_{i : y_i > 0} y_i (A x)_i \le \alpha \beta \sum_{i=1}^m y_i b_i = \alpha \beta \, b^\top y.
-$$
-
-Weak linear programming duality gives $b^\top y \le \mathrm{OPT}_{\mathrm{LP}}$ and $\mathrm{OPT}_{\mathrm{LP}} \le \mathrm{OPT}_{\mathrm{IP}}$, completing the proof.
-
-## Depends on
+Statement prerequisites:
 
 - [Weak duality for linear programs](../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/weak-linear-programming-duality.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Weak duality for linear programs](../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/weak-linear-programming-duality.md)
 
