@@ -1,4 +1,4 @@
-# Semisimple Lie algebra
+# Lie algebra with trivial radical
 
 Let $L$ be a Lie algebra over a commutative ring $R$. It has *trivial radical* when its [radical](../solvable-and-nilpotent-lie-algebras/lie-algebra-radical.md) is zero.
 

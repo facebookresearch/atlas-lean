@@ -3,7 +3,7 @@
 Finite-dimensional semisimple Lie algebras, mostly over fields of characteristic zero: trace forms and Cartan's criterion for solvability, the decomposition into simple ideals, derivations, the Casimir element and Casimir operator, and the Jordan decomposition of elements. Related pages elsewhere in this field are the [Killing form](../../killing-form.md), the [invariance of trace forms](../../killing-form-associative.md), [Cartan's criterion for a zero solvable radical in characteristic zero](../../semisimplicity-criterion-killing.md) and [Weyl's complete reducibility theorem](../../levi-decomposition/exists-is-compl-of-is-semisimple.md).
 
 - [Trace form of a representation of a Lie algebra](trace-form.md)
-- [Semisimple Lie algebra](semisimple-lie-algebra.md)
+- [Lie algebra with trivial radical](semisimple-lie-algebra.md)
 - [Cartan's trace criterion for a Lie algebra of endomorphisms](trace-criterion-for-linear-lie-algebras.md)
 - [The trace form of a faithful representation of a semisimple Lie algebra is nondegenerate](faithful-trace-form-nondegenerate.md)
 - [The Killing form of an ideal is the restriction of the Killing form](killing-form-of-an-ideal.md)

@@ -10,7 +10,7 @@ does not depend on the choice of the basis $e_1, \dots, e_n$, and it lies in the
 
 ## Depends on
 
-- [Semisimple Lie algebra](semisimple-lie-algebra.md)
+- [Lie algebra with trivial radical](semisimple-lie-algebra.md)
 - [Universal enveloping algebra of a Lie algebra](../../universal-enveloping-algebra.md)
 - [Field](../../../rings-and-fields/field.md)
 - [Finite-dimensional vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)

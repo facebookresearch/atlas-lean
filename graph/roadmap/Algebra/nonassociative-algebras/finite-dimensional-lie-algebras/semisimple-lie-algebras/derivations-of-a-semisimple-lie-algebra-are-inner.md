@@ -1,10 +1,10 @@
 # The adjoint map identifies a semisimple Lie algebra with its derivations
 
-Let $k$ be a field of characteristic $0$ and $\mathfrak g$ a finite-dimensional semisimple Lie algebra over $k$. Then every derivation of $\mathfrak g$, that is, every $k$-linear map $D \colon \mathfrak g \to \mathfrak g$ with $D([x, y]) = [D(x), y] + [x, D(y)]$ for all $x, y$, is inner: $D = \operatorname{ad} x$ for some $x \in \mathfrak g$, where $\operatorname{ad} x \colon y \mapsto [x, y]$. Consequently the map $x \mapsto \operatorname{ad} x$ is an isomorphism of Lie algebras from $\mathfrak g$ onto the Lie algebra $\operatorname{Der}_k(\mathfrak g)$ of derivations of $\mathfrak g$, with bracket $[D, D'] = D \circ D' - D' \circ D$.
+Let $k$ be a field of characteristic $0$ and $\mathfrak g$ a finite-dimensional semisimple Lie algebra over $k$. Then every derivation of $\mathfrak g$, that is, every $k$-linear map $D \colon \mathfrak g \to \mathfrak g$ with $D([x, y]) = [D(x), y] + [x, D(y)]$ for all $x, y$, is inner: $D = \operatorname{ad} x$ for some $x \in \mathfrak g$, where $\operatorname{ad} x \colon y \mapsto [x, y]$. Consequently the map $x \mapsto \operatorname{ad} x$ is an isomorphism of Lie algebras from $\mathfrak g$ onto the Lie algebra $\operatorname{Der}_k(\mathfrak g)$ of derivations of $\mathfrak g$, with bracket $[D, D'] = D \circ D' - D' \circ D$ for derivations $D, D'$.
 
 ## Depends on
 
-- [Semisimple Lie algebra](semisimple-lie-algebra.md)
+- [Lie algebra with trivial radical](semisimple-lie-algebra.md)
 - [Field](../../../rings-and-fields/field.md)
 - [Finite-dimensional vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
 - [Lie algebra](../solvable-and-nilpotent-lie-algebras/lie-algebra.md)
