@@ -9,6 +9,7 @@ module
 
 public import Mathlib.Computability.RE
 public import Mathlib.ModelTheory.Complexity
+public import Mathlib.ModelTheory.Encoding
 
 /-!
 # Algol-like programs with procedure parameters
@@ -237,31 +238,154 @@ inductive HoareSystem.Derives {L A : Language} (H : HoareSystem L A) (T : A.Form
   | inference {premises conclusion} (h : H.rule premises conclusion)
       (proofs : ∀ p ∈ premises, Derives H T p) : Derives H T conclusion
 
-/-- An effective calculus: under a fixed coding of its syntax, the relation between finite
-premise lists and conclusions of a rule is recursively enumerable. -/
-structure EffectiveHoareSystem (L A : Language) [Primcodable (ProofLine L A)]
-    extends HoareSystem L A where
-  rulesRE : REPred (fun p : List (ProofLine L A) × ProofLine L A => rule p.1 p.2)
+end Cslib.Algol
+
+end
+
+public section
+
+namespace Cslib.Algol
+
+open FirstOrder FirstOrder.Language
+
+universe u v w
+
+/-- An effective first-order signature codes its function and relation symbols, including their
+arities. This does not allow independently recoding a compound formula or proof line. -/
+class SymbolCoding (L : Language) where
+  functions : Primcodable (Σ n, L.Functions n)
+  relations : Primcodable (Σ n, L.Relations n)
+
+/-- A first-order language together with the chosen effective presentation of its symbols. -/
+structure CodedLanguage where
+  signature : Language.{u, v}
+  symbols : SymbolCoding signature
+
+section Coding
+
+open Encodable (encode)
+
+variable {E F : Language}
+
+local instance [h : SymbolCoding E] : Primcodable (Σ n, E.Functions n) := h.functions
+local instance [h : SymbolCoding E] : Primcodable (Σ n, E.Relations n) := h.relations
+
+private def formulaCode [SymbolCoding E] (P : E.Formula ℕ) : ℕ :=
+  encode P.listEncode
+
+private theorem formulaCode_injective [SymbolCoding E] :
+    Function.Injective (formulaCode (E := E)) := by
+  intro P Q h
+  have hl : P.listEncode = Q.listEncode := Encodable.encode_injective h
+  have hs : (⟨0, P⟩ : Σ n, E.BoundedFormula ℕ n) = ⟨0, Q⟩ :=
+    BoundedFormula.listEncode_sigma_injective hl
+  exact eq_of_heq (Sigma.mk.inj_iff.mp hs).2
+
+private def Stmt.code [SymbolCoding E] : Stmt E → ℕ
+  | .skip => encode ([0] : List ℕ)
+  | .seq a b => encode [1, a.code, b.code]
+  | .assign x t => encode [2, x, encode t]
+  | .ite g a b => encode [3, formulaCode g.1, a.code, b.code]
+  | .while g a => encode [4, formulaCode g.1, a.code]
+  | .localVar x a => encode [5, x, a.code]
+  | .localProc q xs ps body scope => encode [6, q, encode xs, encode ps, body.code, scope.code]
+  | .call q xs ps => encode [7, q, encode xs, encode ps]
+
+private theorem Stmt.code_injective [SymbolCoding E] :
+    Function.Injective (Stmt.code (E := E)) := by
+  intro a
+  induction a <;> intro b h <;> cases b <;>
+    simp_all [Stmt.code, Encodable.encode_inj, formulaCode_injective.eq_iff, Subtype.coe_inj]
+  all_goals aesop
+
+private def Procedure.code [SymbolCoding E] (p : Procedure E) : ℕ :=
+  encode (p.vars, p.procs, p.body.code)
+
+private theorem Procedure.code_injective [SymbolCoding E] :
+    Function.Injective (Procedure.code (E := E)) := by
+  rintro ⟨x, p, b⟩ ⟨x', p', b'⟩ h
+  simpa [Procedure.code, Encodable.encode_inj, Stmt.code_injective.eq_iff] using h
+
+private def Environment.code [SymbolCoding E] (e : Environment E) : ℕ :=
+  encode (e.declarations.map fun (q, p) => (q, p.code))
+
+private theorem Environment.code_injective [SymbolCoding E] :
+    Function.Injective (Environment.code (E := E)) := by
+  have hinj : Function.Injective (fun (p : ℕ × Procedure E) => (p.1, p.2.code)) := by
+    rintro ⟨q, p⟩ ⟨q', p'⟩ h
+    simpa [Procedure.code_injective.eq_iff] using h
+  rintro ⟨e, he⟩ ⟨e', he'⟩ h
+  have heq : e = e' := hinj.list_map (Encodable.encode_injective h)
+  cases heq
+  rfl
+
+private def Triple.code [SymbolCoding E] [SymbolCoding F] (tr : Triple E F) : ℕ :=
+  encode (formulaCode tr.pre, tr.program.code, formulaCode tr.post, tr.environment.code)
+
+private theorem Triple.code_injective [SymbolCoding E] [SymbolCoding F] :
+    Function.Injective (Triple.code (E := E) (F := F)) := by
+  rintro ⟨p, c, q, e⟩ ⟨p', c', q', e'⟩ h
+  simpa [Triple.code, Encodable.encode_inj, formulaCode_injective.eq_iff,
+    Stmt.code_injective.eq_iff, Environment.code_injective.eq_iff] using h
+
+private def ProofLine.code [SymbolCoding E] [SymbolCoding F] (l : ProofLine E F) : ℕ :=
+  encode (l.map Triple.code formulaCode)
+
+private theorem ProofLine.code_injective [SymbolCoding E] [SymbolCoding F] :
+    Function.Injective (ProofLine.code (E := E) (F := F)) := by
+  intro a b h
+  have hm : a.map Triple.code formulaCode = b.map Triple.code formulaCode :=
+    Encodable.encode_injective h
+  cases a <;> cases b <;>
+    simp_all [Triple.code_injective.eq_iff, formulaCode_injective.eq_iff]
+
+/-- Code a finite list of premises and its conclusion, in order. The code is constructed from the
+syntax: symbol codes feed Mathlib's term and formula encodings, statement constructors are tagged,
+and lists, pairs and sums use their standard natural-number encodings. -/
+def ProofLine.ruleCode [SymbolCoding E] [SymbolCoding F]
+    (packet : List (ProofLine E F) × ProofLine E F) : ℕ :=
+  encode (packet.1.map ProofLine.code, ProofLine.code packet.2)
+
+/-- Equal rule codes have identical premise lists and conclusions. -/
+theorem ProofLine.ruleCode_injective [SymbolCoding E] [SymbolCoding F] :
+    Function.Injective (ProofLine.ruleCode (E := E) (F := F)) := by
+  rintro ⟨ps, c⟩ ⟨ps', c'⟩ h
+  have hh := Encodable.encode_injective h
+  exact Prod.ext (ProofLine.code_injective.list_map (congrArg Prod.fst hh))
+    (ProofLine.code_injective (congrArg Prod.snd hh))
+
+/-- The codes of the allowed rule instances form a recursively enumerable set of natural numbers.
+Only the effective presentation of the symbols is a parameter; the compound syntax coding is
+fixed by `ProofLine.ruleCode`. -/
+@[expose] def HoareSystem.Effective [SymbolCoding E] [SymbolCoding F]
+    (H : HoareSystem E F) : Prop :=
+  REPred fun n : ℕ => ∃ packet : List (ProofLine E F) × ProofLine E F,
+    H.rule packet.1 packet.2 ∧ ProofLine.ruleCode packet = n
+
+end Coding
 
 /-- Truth in an interpretation means truth under every valuation of the free variables. -/
-def TrueIn {A : Language} (D : Type*) [A.Structure D] (P : A.Formula ℕ) : Prop :=
+@[expose] def TrueIn {A : Language} (D : Type*) [A.Structure D] (P : A.Formula ℕ) : Prop :=
   ∀ valuation : ℕ → D, P.Realize valuation
 
-/-- Cook soundness and relative completeness: whenever the assertion signature extends the
-expression signature and its interpretation is expressive, derivability from an exact theory
-of the interpretation is equivalent to validity. The calculus gets only syntax and theorems of
-that theory. The initial value is the interpretation of a designated constant of the expression
-language, so the assertion theory can talk about it. Clarke (1979), Definition 2.3. -/
-def CookSoundComplete
-    (H : ∀ {L A : Language.{u, v}} [Primcodable (ProofLine L A)],
-      (L →ᴸ A) → L.Constants → EffectiveHoareSystem L A) : Prop :=
-  ∀ {L A : Language.{u, v}} {D : Type w} [L.Structure D] [A.Structure D]
-    [Primcodable (ProofLine L A)] (inclusion : L →ᴸ A) (initial : L.Constants)
-    (T : A.Formula ℕ → Prop),
-    let init : D := ↑initial
-    (∀ n, Function.Injective (inclusion.onFunction (n := n))) →
-    (∀ n, Function.Injective (inclusion.onRelation (n := n))) → inclusion.IsExpansionOn D →
-    Expressive L A init → (∀ P, T P ↔ TrueIn D P) →
-    ∀ tr, (H inclusion initial).toHoareSystem.Derives T (.inl tr) ↔ tr.Valid init
+/-- Cook soundness and relative completeness for syntactic calculi over effectively presented
+signatures. Each calculus must have recursively enumerable rule codes under the structural coding.
+Whenever the assertion signature extends the expression signature and its interpretation is
+expressive, derivability from an exact theory is equivalent to validity. The initial value is the
+interpretation of a designated expression-language constant, so the assertion theory can talk
+about it. Clarke (1979), Definition 2.3. -/
+@[expose] def CookSoundComplete
+    (H : ∀ {E F : CodedLanguage.{u, v}}, (E.signature →ᴸ F.signature) →
+      E.signature.Constants → HoareSystem E.signature F.signature) : Prop :=
+  ∀ {E F : CodedLanguage.{u, v}} (inclusion : E.signature →ᴸ F.signature)
+    (initial : E.signature.Constants),
+    (letI := E.symbols; letI := F.symbols; (H (E := E) (F := F) inclusion initial).Effective) ∧
+      ∀ {D : Type w} [E.signature.Structure D] [F.signature.Structure D]
+        (T : F.signature.Formula ℕ → Prop),
+        let init : D := ↑initial
+        (∀ n, Function.Injective (inclusion.onFunction (n := n))) →
+        (∀ n, Function.Injective (inclusion.onRelation (n := n))) → inclusion.IsExpansionOn D →
+        Expressive E.signature F.signature init → (∀ P, T P ↔ TrueIn D P) →
+        ∀ tr, (H (E := E) (F := F) inclusion initial).Derives T (.inl tr) ↔ tr.Valid init
 
 end Cslib.Algol

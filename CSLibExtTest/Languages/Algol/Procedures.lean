@@ -172,6 +172,25 @@ private theorem theoryIsNotAHoareAxiom :
     cases h with
     | inference h _ => exact h
 
+private abbrev emptySymbols : Primcodable (Σ _ : ℕ, Empty) :=
+  Primcodable.ofEquiv (Fin 0)
+    ⟨fun s => s.2.elim, Fin.elim0, fun s => s.2.elim, fun i => i.elim0⟩
+
+private local instance : SymbolCoding L := ⟨emptySymbols, emptySymbols⟩
+
+/-- A one-rule calculus is effective under the structurally determined proof-line coding. -/
+private theorem exampleSystemEffective : exampleSystem.Effective := by
+  let packet : List (ProofLine L L) × ProofLine L L := ([.inr ⊤], .inl conclusion)
+  have hc : ComputablePred (fun n : ℕ => n = ProofLine.ruleCode packet) :=
+    (Primrec.eq.comp Primrec.id (Primrec.const _)).computablePred
+  apply hc.to_re.of_eq
+  intro n
+  constructor
+  · rintro rfl
+    exact ⟨packet, ⟨rfl, rfl⟩, rfl⟩
+  · rintro ⟨⟨ps, q⟩, ⟨rfl, rfl⟩, rfl⟩
+    rfl
+
 private def BitLanguage : Language where
   Functions
     | 0 => Bool
@@ -205,6 +224,7 @@ private theorem initializationIsVisible :
 #print axioms expressiveSingleton
 #print axioms deriveFromTheory
 #print axioms theoryIsNotAHoareAxiom
+#print axioms exampleSystemEffective
 #print axioms initializationIsVisible
 
 end Cslib.Algol.Tests
