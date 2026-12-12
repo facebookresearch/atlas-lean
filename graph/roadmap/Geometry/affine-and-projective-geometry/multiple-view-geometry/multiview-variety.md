@@ -1,16 +1,21 @@
 # Multiview variety of a camera arrangement
 
-Let $J_A$ be the joint image of real projective cameras $A=(A_1,\ldots,A_n)$. Regard its real image points as points of the complex image planes. The **multiview variety** is the Zariski closure of $J_A$ in $(\mathbb P^2_{\mathbb C})^n$: it is the smallest complex projective subvariety of that product containing $J_A$. Equivalently, it is the common zero set in the product of all polynomials in the multiview ideal $M_A$.
+Let $K$ be an algebraically closed field (in particular, $K$ may be $\mathbb C$), and let $A_1,\ldots,A_n$ be $n\ge 2$ camera matrices of size $3\times 4$ and rank $3$ over $K$. For each $i$, the one-dimensional kernel of $A_i$ represents its focal point $f_i\in\mathbb P^3_K$.
+
+The **multiview variety** $V_A$ is the Zariski closure in $(\mathbb P^2_K)^n$ of the image of the map
+
+$$
+\mathbb P^3_K\setminus\{f_1,\ldots,f_n\}\longrightarrow (\mathbb P^2_K)^n,\qquad
+[q]\longmapsto ([A_1q],\ldots,[A_nq]).
+$$
 
 Sources:
 
-- Definition as stated in S. Agarwal, A. Pryhuber and R. R. Thomas, *Ideals of the Multiview Variety*, §1, Definitions 1.1–1.2, p. 1, *IEEE Transactions on Pattern Analysis and Machine Intelligence* 43 (2021), 1279–1292.
-- C. Aholt, B. Sturmfels and R. Thomas, [*A Hilbert Scheme in Computer Vision*, §1, eq. (1), p. 1, and the opening of §2, p. 3](https://arxiv.org/pdf/1107.2875v1#page=1), define the image closure for at least two cameras over an algebraically closed field. For cameras with real entries, the identification with the complex Zariski closure of the real joint image is derived here by Zariski density, not asserted in those passages.
+- As stated in C. Aholt, B. Sturmfels and R. Thomas, [*A Hilbert Scheme in Computer Vision*, §1, eq. (1), p. 1, and the opening of §2, p. 3](https://arxiv.org/pdf/1107.2875v1#page=1).
+- S. Agarwal, A. Pryhuber and R. R. Thomas, *Ideals of the Multiview Variety*, §1, Definitions 1.1–1.2, p. 1, *IEEE Transactions on Pattern Analysis and Machine Intelligence* 43 (2021), 1279–1292.
 
 ## Depends on
 
-- [Joint image map of a camera arrangement](joint-image-map.md)
-- [Multiview ideal of a camera arrangement](multiview-ideal.md)
 - [Projective space of a vector space over a division ring](../projective-spaces-and-incidence/projective-space-of-a-vector-space.md)
 
 ## Proof depends on
