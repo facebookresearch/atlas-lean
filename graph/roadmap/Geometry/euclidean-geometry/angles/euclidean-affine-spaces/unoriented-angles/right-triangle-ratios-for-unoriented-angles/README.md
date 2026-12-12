@@ -1,6 +1,6 @@
 # Right-triangle ratios for unoriented angles
 
-In a metric affine space modelled on a real inner product space, suppose $A,B,C$ form a right angle at $B$. The cosine of the angle at $C$ is the distance from $C$ to $B$ divided by the distance from $A$ to $C$. An angle with an endpoint at its vertex is $\pi/2$, and division by zero returns zero.
+Work in an affine space modelled on a real inner product space, with the distance between two points given by the norm of their displacement vector. Suppose $A,B,C$ form a right angle at $B$. The cosine of the angle at $C$ is the distance from $C$ to $B$ divided by the distance from $A$ to $C$. An angle with an endpoint at its vertex is $\pi/2$, and division by zero returns zero.
 
 ## Idea
 
