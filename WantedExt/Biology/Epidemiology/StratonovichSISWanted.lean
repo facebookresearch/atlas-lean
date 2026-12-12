@@ -68,7 +68,7 @@ noncomputable def transformedTransitionLaw {Ω : Type*} [MeasurableSpace Ω]
 
 /-- A probability measure is stationary for the transformed model on `(0,∞)` if
 it is concentrated there and each time marginal equals the initial law when the
-initial count is independent of the Brownian driver.
+initial scaled odds are independent of the Brownian driver.
 
 Derived here using a product measure for the independent initial draw.
 

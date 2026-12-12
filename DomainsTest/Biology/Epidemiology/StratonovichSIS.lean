@@ -25,6 +25,17 @@ example : oddsJacobian p (1 / 2) = 8 := by norm_num [oddsJacobian, cbar, removal
 
 example : fromScaledOdds p 2 = 1 / 2 := by norm_num [fromScaledOdds, cbar, removal, p]
 
+private noncomputable def pTen : Params := { p with population := 10 }
+
+example : scaledOdds pTen 5 = 2 := by norm_num [scaledOdds, cbar, removal, pTen, p]
+
+example : fromScaledOdds pTen 2 = 5 := by norm_num [fromScaledOdds, cbar, removal, pTen, p]
+
+example : oddsJacobian pTen 5 = 4 / 5 := by norm_num [oddsJacobian, cbar, removal, pTen, p]
+
+example : laguerreValue 1 2 4 = -1 := by
+  norm_num [laguerreValue, Finset.sum_range_succ, ascPochhammer_zero, ascPochhammer_one]
+
 example : 0 ∈ discreteIndices p := by
   rw [mem_discreteIndices]
   norm_num [abar, removal, p]

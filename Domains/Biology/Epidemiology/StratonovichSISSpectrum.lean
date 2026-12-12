@@ -167,9 +167,11 @@ Source: Otunuga, <https://doi.org/10.1016/j.chaos.2021.110983>, equations (3.6) 
 noncomputable def backwardGenerator (p : Params) (f : ℝ → ℝ) (x : ℝ) : ℝ :=
   p.sigma ^ 2 / 2 * (x ^ 2 * deriv (deriv f) x + (abar p + 2 - x) * x * deriv f x)
 
-/-- The discrete sum and continuous integral in the transformed transition density,
-for `t > 0` and `x₀,x > 0`. The analytic statement specifies the Whittaker family and
-convergence of the integral rather than assuming arbitrary functions are modes.
+/-- The formal spectral expression: a discrete sum and a continuous integral.
+Its identification with the transformed transition density applies for `t > 0`,
+`x₀,x > 0`, positive noise amplitude, and `Ā+1 > 0`. It also requires a family
+satisfying `IsSpectralWhittaker` at every `η > 0` and integrability of the continuous
+integrand, as specified in the analytic statement.
 
 Source: Otunuga, <https://doi.org/10.1016/j.chaos.2021.110983>, Theorem 2. -/
 noncomputable def transformedSpectralDensity (p : Params) (w : ℝ → ℝ → ℝ)
