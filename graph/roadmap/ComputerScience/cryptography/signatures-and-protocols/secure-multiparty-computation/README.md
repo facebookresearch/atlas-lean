@@ -6,6 +6,7 @@
 - [Multiparty security against semi-honest adversaries](multiparty-security-against-semi-honest.md)
 - [Verifiable secret sharing](verifiable-secret-sharing.md)
 - [Garbling schemes and Yao's construction](garbled-circuits-and-the-correctness-of-yao-s.md)
+- [Projective garbling correctness](projective-garbling-correctness/README.md)
 - [Oblivious transfer from the decisional Diffie–Hellman assumption](oblivious-transfer-from-the-decisional.md)
 - [Security of the BGW protocol against semi-honest adversaries](security-of-the-bgw-protocol-against-semi.md)
 - [Security of Yao's garbled-circuit protocol against semi-honest adversaries](security-of-yao-s-garbled-circuit-protocol.md)

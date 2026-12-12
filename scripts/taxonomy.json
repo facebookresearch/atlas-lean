@@ -5163,6 +5163,7 @@
   "CSLibExt/Crypto/Protocols/PerfectSecrecy/GroupOneTimePad": {"to": "ComputerScience/cryptography/symmetric-key", "title": "One-time pad over a finite group"},
   "CSLibExt/Crypto/Protocols/PerfectSecrecy/ShannonCipherExamples": {"to": "ComputerScience/cryptography/symmetric-key", "title": "Shannon Perfect Secrecy"},
   "CSLibExt/Crypto/Protocols/PrivateInformationRetrieval": {"to": "ComputerScience/cryptography/signatures-and-protocols", "title": "Private Information Retrieval"},
+  "CSLibExt/Crypto/Protocols/ProjectiveGarbling": {"to": "ComputerScience/cryptography/signatures-and-protocols", "title": "Secure multiparty computation"},
   "CSLibExt/Crypto/Protocols/SecretSharing/Additive": {"to": "ComputerScience/cryptography/signatures-and-protocols", "title": "Secure multiparty computation"},
   "CSLibExt/Crypto/Protocols/SecretSharing/CoalitionRecognition": {"to": "ComputerScience/cryptography/signatures-and-protocols", "title": "Secure multiparty computation"},
   "CSLibExt/Crypto/Protocols/SecretSharing/MonotoneSpanProgram": {"to": "ComputerScience/cryptography/signatures-and-protocols", "title": "Secure multiparty computation"},
