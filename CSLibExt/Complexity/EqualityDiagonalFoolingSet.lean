@@ -31,10 +31,11 @@ lies in the `1`-fiber.
 
 ## References
 
-* E. Kushilevitz and N. Nisan, [*Communication Complexity*](https://doi.org/10.1017/CBO9780511574948),
-  Cambridge University Press, 1997, §1.3.
-* S. Arora and B. Barak, [*Computational Complexity: A Modern Approach*](https://theory.cs.princeton.edu/complexity/book.pdf),
-  web draft of 8 January 2007, §12.2.1.
+* E. Kushilevitz and N. Nisan, *Communication Complexity*, Cambridge University Press,
+  1997, Section 1.3.
+* S. Arora and B. Barak, *Computational Complexity: A Modern Approach*, Cambridge
+  University Press, 2009, Section 13.2.1 (read as the authors' online version of 8 January
+  2007, §12.2.1).
 -/
 
 @[expose] public section
@@ -49,10 +50,11 @@ function $\mathrm{EQ}_n$, so every cover of $\mathrm{EQ}_n^{-1}(1)$ by a list of
 monochromatic-$1$ rectangles has at least $2^n$ entries.
 
 Source:
-- E. Kushilevitz and N. Nisan, [*Communication Complexity*](https://doi.org/10.1017/CBO9780511574948),
-  Cambridge University Press, 1997, §1.3.
-- S. Arora and B. Barak, [*Computational Complexity: A Modern Approach*](https://theory.cs.princeton.edu/complexity/book.pdf),
-web draft of 8 January 2007, §12.2.1, use the
+- E. Kushilevitz and N. Nisan, *Communication Complexity*, Cambridge University
+Press, 1997, Section 1.3.
+- S. Arora and B. Barak, *Computational Complexity: A Modern Approach*, Cambridge University
+Press, 2009, Section 13.2.1, https://doi.org/10.1017/CBO9780511804090 (read as the authors'
+online version of 8 January 2007, §12.2.1), use the
 diagonal pairs to bound deterministic communication for equality. The list-cover statement,
 including the zero-bit case, is proved here. -/
 theorem eq_diagonal_fooling_set (n : ℕ) :
