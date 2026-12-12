@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.Algebra.Homology.CyclicModuleHomology
 public import Mathlib.Data.ZMod.Basic
+public import MathlibExt.RepresentationTheory.Rep.CyclicPermutation
 import Mathlib.LinearAlgebra.Isomorphisms
 import Mathlib.Algebra.BigOperators.Fin
 
@@ -68,8 +69,11 @@ variable (G : Type u) [AddCommGroup G] (n : ℕ) [NeZero n]
 
 abbrev values := ZMod n → G
 
+local notation "A₀" => Rep.trivial ℤ (Multiplicative (ZMod n)) G
+local notation "χ₀" => MonoidHom.id (Multiplicative (ZMod n))
+
 abbrev translate (a : ZMod n) : values G n →ₗ[ℤ] values G n :=
-  LinearMap.funLeft ℤ G (· + a)
+  (Rep.cyclicPermutation n χ₀ A₀).ρ (Multiplicative.ofAdd a)
 
 /-- **Cellular coboundary around the covering polygon.** Label a vertex of an $n$-gon by
 $i\in\mathbb Z/n$ and orient its outgoing edge from $i$ to $i+1$. For coefficients in an
@@ -85,19 +89,22 @@ omit [NeZero n] in
 lemma difference_apply (f : values G n) (i : ZMod n) : difference G n f i = f (i + 1) - f i := by
   unfold difference; rfl
 
-abbrev constant : G →ₗ[ℤ] values G n := LinearMap.pi fun _ => LinearMap.id
+abbrev constant : G →ₗ[ℤ] values G n :=
+  (Rep.cyclicPermutationDiagonal n χ₀ A₀).hom.toLinearMap
 
-abbrev totalValue : values G n →ₗ[ℤ] G := ∑ i : ZMod n, LinearMap.proj i
+abbrev totalValue : values G n →ₗ[ℤ] G :=
+  (Rep.cyclicPermutationAugmentation n χ₀ A₀).hom.toLinearMap
 
-lemma total_apply (f : values G n) : totalValue G n f = ∑ i, f i := by
-  simp [totalValue, LinearMap.sum_apply]
+lemma total_apply (f : values G n) : totalValue G n f = ∑ i, f i := rfl
 
-lemma total_const (g : G) : totalValue G n (constant G n g) = n • g := by
-  simp [total_apply, constant, ZMod.card]
+lemma total_const (g : G) : totalValue G n (constant G n g) = n • g :=
+  congrArg (fun h : A₀ ⟶ A₀ => h.hom g)
+    (Rep.cyclicPermutationDiagonal_comp_augmentation n χ₀ A₀)
 
 private lemma total_translate (a : ZMod n) (f : values G n) :
-    totalValue G n (translate G n a f) = totalValue G n f := by
-  rw [total_apply, total_apply]; exact Equiv.sum_comp (Equiv.addRight a) f
+    totalValue G n (translate G n a f) = totalValue G n f :=
+  Rep.hom_comm_apply (Rep.cyclicPermutationAugmentation n χ₀ A₀)
+    (Multiplicative.ofAdd a) f
 
 private lemma total_diff (f : values G n) : totalValue G n (difference G n f) = 0 := by
   change totalValue G n (translate G n 1 f - f) = 0
@@ -158,21 +165,23 @@ abbrev cover (k : ℕ) := model k (difference G n)
 
 abbrev downstairs (k : ℕ) := model k (0 : G →ₗ[ℤ] G)
 
-/-- **Pullback on the cellular cochains of the cyclic wedge cover.** Each sheet projects
-its vertex, oriented edge and top sphere cell onto the corresponding cell downstairs.
-Thus pullback sends each cell value to the constant function with that value on all sheets.
+/-- **Pullback on the cellular cochains of the cyclic wedge cover.** In the marked cellular model,
+each sheet projects its vertex, oriented edge and sphere cell to its counterpart downstairs.
+Pullback therefore repeats the cell value on every sheet.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author's online edition, §3.G, Example 3G.2, printed p. 322. -/
+author's online edition, §3.G, Example 3G.2, printed p. 322, for the cyclically permuted sphere
+attachments. The cellwise diagonal in these coordinates is derived here. -/
 def pull (k : ℕ) : downstairs G k ⟶ cover G n k :=
   cochainMap k (constant G n) fun g => funext fun _ => sub_self g
 
-/-- **Deck action on cellular cochains of the cyclic wedge cover.** Rotation by $a$ sheets
-acts on each cochain by precomposition with $i\mapsto i+a$, on the polygon vertices, the
-oriented edges and the attached sphere cells alike. These rotations preserve the coboundary.
+/-- **Deck action on cellular cochains of the cyclic wedge cover.** In the marked cellular model,
+pullback by a deck rotation through $a$ sheets precomposes each cochain with $i\mapsto i+a$
+on vertices, oriented edges and sphere cells. These rotations preserve the coboundary.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author's online edition, §3.G, Example 3G.2, printed p. 322. -/
+author's online edition, §3.G, Example 3G.2, printed p. 322, for the cyclic permutation of the
+spheres. The positive shift $i\mapsto i+a$ for pullback in these labels is derived here. -/
 def rotation (k : ℕ) (a : ZMod n) : cover G n k ⟶ cover G n k :=
   cochainMap k (translate G n a) fun f => funext fun i => by
     change f (i + 1 + a) - _ = f (i + a + 1) - _
@@ -287,8 +296,7 @@ private lemma sphere_map {b : W →ₗ[ℤ] W} (f : V →ₗ[ℤ] W) (h) (v : V)
     (fun _ => v)
 
 private def baseVertices : G ≃ₗ[ℤ] (0 : G →ₗ[ℤ] G).ker :=
-  LinearEquiv.ofBijective (LinearMap.id.codRestrict _ (fun _ => rfl))
-    ⟨fun _ _ e => congrArg Subtype.val e, fun v => ⟨v.val, Subtype.ext rfl⟩⟩
+  (LinearEquiv.ofTop _ LinearMap.ker_zero).symm
 
 private def coverVertices : G ≃ₗ[ℤ] (difference G n).ker :=
   LinearEquiv.ofBijective ((constant G n).codRestrict _ (fun g => funext fun _ => sub_self g))
@@ -321,14 +329,15 @@ lemma coverOne_class (f : values G n) : coverOne G n k (edgeClass k (difference 
 
 lemma baseOne_class (g : G) : baseOne G k (edgeClass k 0 g) = g := edgeEquiv_class ..
 
-/-- **Pullback in the three degrees of the cyclic wedge cover.** Let the cover have $n>0$
-sheets and let the sphere have dimension $k+2$. For any abelian coefficient group $G$,
-pullback is the identity on constant vertex classes in degree zero, multiplication by $n$
-on the circulation coordinate in degree one, and the diagonal $G\to G^{\mathbb Z/n}$ on
-the classes of the attached spheres.
+/-- **Pullback in the three degrees of the cyclic wedge cover.** In the marked cellular model of
+the $n$-sheet cover, $n>0$, the sphere has dimension $k+2$. With abelian coefficients $G$,
+pullback is the identity on constant vertex classes, multiplication by $+n$ on the oriented
+circulation in degree one, and the diagonal $G\to G^{\mathbb Z/n}$ in sphere degree.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author's online edition, §3.G, Example 3G.2, printed p. 322. -/
+author's online edition, §3.G, Example 3G.2, printed p. 322, for the degree-one image $nH^1$ and the
+invariant sphere classes. The signed $+n$ and the cellwise diagonal in these marked
+coordinates are derived here. -/
 theorem pull_classes :
     (∀ g, homologyMap (pull G n k) 0 (baseZero G k g) = coverZero G n k g) ∧
     (∀ x, coverOne G n k (homologyMap (pull G n k) 1 x) = n • baseOne G k x) ∧
@@ -339,13 +348,15 @@ theorem pull_classes :
   intro x; obtain ⟨g, rfl⟩ := edge_surj k (0 : G →ₗ[ℤ] G) x
   rw [pull, edge_map k, coverOne_class, baseOne_class, total_const]
 
-/-- **Deck rotations on the cohomology of the decorated polygon.** The rotations of an
-$n$-sheet cyclic cover of a circle wedged with an $s$-sphere, $s\ge2$, act trivially in
-degrees zero and one. In degree $s$ the cohomology coordinates are the $n$ sphere values;
-rotation by $a$ sends the coordinate function $f$ to $i\mapsto f(i+a)$.
+/-- **Deck rotations on the cohomology of the decorated polygon.** In the marked cellular
+model of the $n$-sheet cover of a circle wedged with an $s$-sphere, $s\ge2$, deck rotations
+act trivially in degrees zero and one. In degree $s$, pullback by rotation through $a$ sheets
+sends the function of sphere values $f$ to $i\mapsto f(i+a)$.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author's online edition, §3.G, Example 3G.2, printed p. 322. -/
+author's online edition, §3.G, Example 3G.2, printed p. 322, for the cyclic permutation and the
+invariant cohomology groups. The positive shift on marked cohomology coordinates is
+derived here. -/
 theorem rotation_classes (a : ZMod n) :
     (∀ x, homologyMap (rotation G n k a) 0 x = x) ∧
     (∀ x, homologyMap (rotation G n k a) 1 x = x) ∧
@@ -413,7 +424,8 @@ theorem image_and_invariants :
       have e := (sphereClass k (difference G n)).injective <|
         ((rotation_classes G n k i).2.2 f).symm.trans (hf i)
       change f 0 = f i
-      simpa only [translate, LinearMap.funLeft_apply, zero_add] using (congrFun e 0).symm
+      have e₀ : f (0 + i) = f 0 := congrFun e 0
+      simpa only [zero_add] using e₀.symm
 
 lemma pull_one_kernel (x : (downstairs G k).homology 1) :
     homologyMap (pull G n k) 1 x = 0 ↔ n • baseOne G k x = 0 := by

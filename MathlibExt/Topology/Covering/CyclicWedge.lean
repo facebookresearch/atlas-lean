@@ -201,11 +201,10 @@ private lemma fiber_rotate (a b : total y₀ n) (h : projection y₀ n a = proje
   exact (eq_sub_of_add_eq e).trans hi.symm
 
 omit [TopologicalSpace Y] in
-private lemma surjective_projection : Surjective (projection y₀ n) := by
-  rintro ⟨⟨c, y⟩, h⟩
-  obtain ⟨s, hs⟩ := (AddCircle.isAddQuotientCoveringMap_nsmul_of_ne_zero (1 : ℝ) n).surjective c
-  change n • s = c at hs
-  exact ⟨⟨(s, y), by change n • s = 0 ∨ y = y₀; rw [hs]; exact h⟩, Subtype.ext (Prod.ext hs rfl)⟩
+private lemma surjective_projection : Surjective (projection y₀ n) :=
+  (base y₀).restrictPreimage_surjective
+    ((AddCircle.isAddQuotientCoveringMap_nsmul_of_ne_zero (1 : ℝ) n).surjective.prodMap
+      surjective_id)
 
 /-- **Number of sheets of the circle with attachments.** For the projection from the circle
 with copies of a pointed space attached over the $n$ equally spaced torsion points to the
