@@ -6,16 +6,18 @@ $$\prod_{j\ge1}(1+t^j)^{c_j}=\exp\!\left(\sum_{r\ge1}\frac{(-1)^{r-1}}{r}F(t^r)\
 
 The product and sum are taken coefficient by coefficient; the exponential is formal over $\mathbb Q$.
 
-## Expansion
-
-A good expansion breaks this rule into the steps of the source's proof (Theorem I.1, proof, pp. 28–29), each on its own page.
-
 ## Depends on
 
 - [Counting sequence of a combinatorial class](counting-sequence.md)
 - [Admissible construction on combinatorial classes](admissible-construction.md)
 - [Finite-subset construction for unlabelled classes](powerset-construction.md)
 
+## Proof depends on
+
+- [Counting series of the finite subsets of a finite class](finite-class-subset-series-product.md)
+- [Exponential form of the finite-subset product](subset-product-exponential-form.md)
+- [Finite subsets of a class and of its truncation at size m](finite-subset-class-truncation.md)
+
 ## Sources
 
-- Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, 1st ed., Cambridge University Press, 2009, [Theorem I.1, pp. 27–29 (powerset rule)](https://ac.cs.princeton.edu/home/AC.pdf).
+- Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, 1st ed., Cambridge University Press, 2009, [Theorem I.1, proof, "Powerset construction", pp. 28–29 (the finite case, then the extension to an infinite class by truncation and a limit in the sense of formal convergence, Appendix A.5, p. 730)](https://ac.cs.princeton.edu/home/AC.pdf).
