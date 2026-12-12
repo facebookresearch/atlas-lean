@@ -5,7 +5,7 @@
 - [The rendering equation as a fixed-point equation](the-rendering-equation-as-a-fixed-point-equation.md)
 - [Russian-roulette path estimator](russian-roulette-path-estimator/README.md)
 - [The de Casteljau algorithm](the-de-casteljau-algorithm.md)
-- [Homogeneous coordinates and perspective projection](homogeneous-coordinates-and-perspective.md)
+- [Homogeneous coordinates and pinhole projection](homogeneous-coordinates-and-pinhole-projection.md)
 - [Curve](curve.md)
 - [De Casteljau](de-casteljau.md)
 - [De Casteljau map](de-casteljau-map.md)
