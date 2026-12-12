@@ -18,8 +18,9 @@ import Mathlib.Analysis.SpecificLimits.Basic
 # Integrable sums of inverse-root peaks at dense centers
 
 A translated peak has a prescribed mass but exceeds every finite level on a small interval
-next to its center. A summable positive weighting preserves these local peaks without making
-the total mass infinite.
+next to its center. Positive weights of total weight one, placed at dense centers, give a sum
+of mass four that exceeds every finite level on a set of positive measure in every nonempty
+bounded open interval.
 -/
 
 public section
@@ -33,7 +34,7 @@ namespace MeasureTheory
 On the real line this function is $|x|^{-1/2}$ for $0<|x|\le1$ and zero elsewhere, including
 at the origin. The value chosen at the singular point does not affect its Lebesgue integral.
 
-Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §9.2,
+Source: defined here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §9.2,
 Exercise 9.3(1), p. 80. -/
 @[expose] noncomputable def cutoffInverseRoot (x : ℝ) : ℝ :=
   (Iic (1 : ℝ)).indicator (fun t ↦ t ^ (-(1 / 2) : ℝ)) |x|
@@ -46,8 +47,7 @@ private lemma peak_nonneg (x : ℝ) : 0 ≤ cutoffInverseRoot x :=
   indicator_apply_nonneg (fun _ ↦ rpow_nonneg (abs_nonneg x) _)
 
 /-- **The truncated inverse-square-root peak has Lebesgue integral four.**
-The unit cutoff inverse-square-root peak is integrable on the line. Its mass is four, with
-two units contributed by each side of zero.
+The unit cutoff inverse-square-root peak is integrable on the line. Its mass is four.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §9.2,
 Exercise 9.3(1), p. 80. -/
