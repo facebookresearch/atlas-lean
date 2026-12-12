@@ -16,6 +16,7 @@ public import Mathlib.Analysis.ODE.Basic
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 public import Mathlib.LinearAlgebra.Matrix.Trace
 public import Mathlib.Topology.MetricSpace.HausdorffDistance
 
@@ -25,7 +26,9 @@ public import Mathlib.Topology.MetricSpace.HausdorffDistance
 This file states the local-stability, Hopf and Bogdanov–Takens results for the
 constant-autoinducer reduction of Harris, Rivera-Estay, Aguirre and Breña-Medina's
 quorum-sensing model. The state is the density of motile and static bacteria. The Hopf
-statement uses the source's equilibrium parametrization and explicit first-Lyapunov numerator.
+statement uses the source's equilibrium parametrization and the invariant derivative definition
+of the first Lyapunov coefficient; the source's equation (20) is not used because its displayed
+expression does not have the coefficient's sign throughout its stated parameter domain.
 The Bogdanov–Takens statement records both its algebraic criteria and local topological,
 time-orientation-preserving orbital equivalence to the standard two-parameter normal form.
 
@@ -38,6 +41,10 @@ M. Harris, V. Rivera-Estay, P. Aguirre and V. F. Breña-Medina, "Multiple local 
 bifurcations and their role in quorum sensing dynamics", *The ANZIAM Journal* 67 (2025), e17,
 <https://doi.org/10.1017/s1446181125000100>; numbering of arXiv:2409.02764v3: Sections 3.2,
 4.2 and 4.3, <https://doi.org/10.48550/arXiv.2409.02764>.
+
+Y. A. Kuznetsov, *Elements of Applied Bifurcation Theory*, 3rd ed., Springer (2004),
+Sections 2.4 and 3.4, for parameter-dependent topological equivalence and the invariant
+first-Lyapunov formula.
 -/
 
 @[expose] public noncomputable section
@@ -158,30 +165,54 @@ def InLambda (U V b K : ℝ) : Prop :=
 def hopfDet (U V K : ℝ) : ℝ :=
   (2 * U ^ 3 - V ^ 2 - K * U ^ 2 * V ^ 2) / ((1 + K * U ^ 2) * V ^ 2)
 
-/-- The numerator `l₁` of the first Lyapunov quantity in equation (20). Its sign is the sign of
-the first Lyapunov quantity when `hopfDet U V K > 0`. -/
-def hopfNumerator (U V K : ℝ) : ℝ :=
-  let w := Real.sqrt (hopfDet U V K)
-  let ans := -32 * K ^ 3 * U ^ 14 + 16 * K ^ 4 * U ^ 13 * V ^ 2 * w ^ 2 +
-    2 * U ^ 2 * V ^ 3 * (2 + 3 * K * V ^ 2 * (w - 1) * w) * (1 + w ^ 2) -
-    2 * U * V ^ 4 * (1 + w ^ 2) ^ 2 + V ^ 5 * w * (-1 + w - w ^ 2 + w ^ 3) -
-    4 * U ^ 3 * V ^ 3 * (-1 + (1 + 6 * K * V) * w ^ 2 + 6 * K * V * w ^ 4) +
-    4 * K ^ 3 * U ^ 11 * V ^ 2 * (16 * w ^ 2 + K * (V + 7 * V * w ^ 2)) +
-    U ^ 4 * V ^ 2 * (-24 * K * V * (1 + w ^ 2) - 8 * (3 + w ^ 2) +
-      15 * K ^ 2 * V ^ 3 * w * (-1 + w - w ^ 2 + w ^ 3)) +
-    4 * U ^ 6 * V * (12 + 9 * K ^ 2 * V ^ 2 * (1 + w ^ 2) +
-      4 * K * V * (3 + w ^ 2) + 5 * K ^ 3 * V ^ 4 * w * (-1 + w - w ^ 2 + w ^ 3)) +
-    K ^ 2 * U ^ 12 * (-96 - 48 * K * V + K ^ 4 * V ^ 5 * w * (-1 + w - w ^ 2 + w ^ 3)) +
-    6 * K * U ^ 10 * (-16 - 8 * K * V + K ^ 4 * V ^ 5 * w * (-1 + w - w ^ 2 + w ^ 3)) +
-    U ^ 8 * (-32 + 48 * K * V + 24 * K ^ 2 * V ^ 2 * (3 + w ^ 2) +
-      15 * K ^ 4 * V ^ 5 * w * (-1 + w - w ^ 2 + w ^ 3)) -
-    4 * U ^ 5 * V ^ 2 * (-4 * w ^ 2 - 4 * K * V * (1 + w ^ 2) +
-      3 * K ^ 2 * V ^ 2 * (-1 + w ^ 4)) +
-    2 * K ^ 2 * U ^ 9 * V ^ 2 * (48 * w ^ 2 + 8 * K * (V + 5 * V * w ^ 2) +
-      3 * K ^ 2 * V ^ 2 * (1 + 6 * w ^ 2 + 5 * w ^ 4)) +
-    8 * K * U ^ 7 * V ^ 2 * (8 * w ^ 2 + 3 * K * (V + 3 * V * w ^ 2) +
-      K ^ 2 * V ^ 2 * (2 + 7 * w ^ 2 + 5 * w ^ 4))
-  ans
+/-- The complexification of the planar state space. -/
+abbrev ComplexState := Fin 2 → ℂ
+
+/-- Holomorphic complexification of `field`, used to define the multilinear derivatives in the
+first-Lyapunov formula. -/
+def complexField (p : Params) (z : ComplexState) : ComplexState :=
+  ![z 0 ^ 2 / (z 1 * (1 + (p.K : ℂ) * z 0 ^ 2)) + p.a - p.b * z 0,
+    z 0 ^ 2 + p.a * p.e - z 1]
+
+/-- Complexification of a real state. -/
+def complexPoint (x : State) : ComplexState := fun i => x i
+
+/-- Hermitian pairing on complexified planar states. -/
+def complexInner (p q : ComplexState) : ℂ := ∑ i, star (p i) * q i
+
+/-- The bilinear second differential of the complexified vector field. -/
+def secondDifferential (p : Params) (x u v : ComplexState) : ComplexState :=
+  fderiv ℂ (fun y : ComplexState => fderiv ℂ (complexField p) y v) x u
+
+/-- The trilinear third differential of the complexified vector field. -/
+def thirdDifferential (p : Params) (x u v w : ComplexState) : ComplexState :=
+  fderiv ℂ (fun y : ComplexState => secondDifferential p y v w) x u
+
+/-- The complex expression in the invariant first-Lyapunov formula. Here `q` is a right
+eigenvector for `i * omega`, and `r` is the normalized left eigenvector for `-i * omega`. -/
+def firstLyapunovExpression (p : Params) (x : State) (omega : ℝ)
+    (q r : ComplexState) : ℂ :=
+  let A : Matrix (Fin 2) (Fin 2) ℂ := (jacobian p x).map Complex.ofRealHom
+  let xc := complexPoint x
+  let qbar : ComplexState := fun i => star (q i)
+  let Bqbar := secondDifferential p xc q qbar
+  let Bqq := secondDifferential p xc q q
+  complexInner r
+    (thirdDifferential p xc q q qbar -
+      (2 : ℂ) • secondDifferential p xc q (A⁻¹ *ᵥ Bqbar) +
+      secondDifferential p xc qbar
+        (((2 * (omega : ℂ) * Complex.I) • (1 : Matrix (Fin 2) (Fin 2) ℂ) - A)⁻¹ *ᵥ Bqq))
+
+/-- `l₁` is the first Lyapunov coefficient of `field p` at `x` and Hopf frequency `omega`, in the
+standard eigenvector normalization. This is the invariant derivative formula used by the Hopf
+theorem, rather than equation (20) of Harris et al., whose displayed expression does not have
+the coefficient's sign throughout its stated parameter domain. -/
+def IsFirstLyapunovCoefficient (p : Params) (x : State) (omega l₁ : ℝ) : Prop :=
+  let A : Matrix (Fin 2) (Fin 2) ℂ := (jacobian p x).map Complex.ofRealHom
+  ∃ q r : ComplexState, q ≠ 0 ∧ r ≠ 0 ∧
+    A *ᵥ q = ((omega : ℂ) * Complex.I) • q ∧
+    A.transpose *ᵥ r = (-((omega : ℂ) * Complex.I)) • r ∧
+    complexInner r q = 1 ∧ l₁ = (firstLyapunovExpression p x omega q r).re / (2 * omega)
 
 /-- A nonconstant physical periodic solution with the displayed positive period. -/
 def PeriodicSolution (p : Params) (γ : ℝ → State) (T : ℝ) : Prop :=
@@ -205,14 +236,19 @@ def UnstableOrbit (p : Params) (γ : ℝ → State) : Prop :=
       ε ≤ Metric.infDist (η t) (range γ)
 
 /-- **Hopf bifurcation at a positive equilibrium.** On the trace-zero surface, positive
-determinant and nonzero first Lyapunov numerator give nonconstant periodic solutions for
-nearby values of `b` in the equilibrium parametrization. A negative numerator gives an
-orbitally stable cycle and a positive numerator an unstable cycle.
+determinant and nonzero first Lyapunov coefficient give nonconstant periodic solutions for
+nearby values of `b` in the equilibrium parametrization. A negative coefficient gives an
+orbitally stable cycle and a positive coefficient an unstable cycle.
 
-Source: Harris et al., Section 4.2, equations (12), (15), (20), and Theorem 3. -/
+Source: Harris et al., Section 4.2, equations (12), (15), and Theorem 3. The first Lyapunov
+coefficient is defined by the invariant derivative formula above; equation (20) of the source is
+not used because its displayed expression does not have the coefficient's sign throughout `Λ`. -/
 public theorem_wanted hopf_bifurcation {U V b K : ℝ} (hΛ : InLambda U V b K)
     (htr : (jacobian (equilibriumParams U V b K) ![U, V]).trace = 0)
-    (hdet : 0 < hopfDet U V K) (hl₁ : hopfNumerator U V K ≠ 0) :
+    (hdet : 0 < hopfDet U V K) (l₁ : ℝ)
+    (hl₁ : IsFirstLyapunovCoefficient (equilibriumParams U V b K) ![U, V]
+      (Real.sqrt (hopfDet U V K)) l₁)
+    (hl₁ne : l₁ ≠ 0) :
     (equilibriumParams U V b K).Admissible ∧
       Equilibrium (equilibriumParams U V b K) ![U, V] ∧
       (jacobian (equilibriumParams U V b K) ![U, V]).det = hopfDet U V K ∧
@@ -221,9 +257,8 @@ public theorem_wanted hopf_bifurcation {U V b K : ℝ} (hΛ : InLambda U V b K)
         PeriodicSolution (equilibriumParams U V b' K) γ T ∧
         |T - 2 * Real.pi / Real.sqrt (hopfDet U V K)| < ε ∧
         (∀ t, dist (γ t) ![U, V] < ε) ∧
-        (hopfNumerator U V K < 0 →
-          OrbitallyAsymptoticallyStable (equilibriumParams U V b' K) γ) ∧
-        (0 < hopfNumerator U V K → UnstableOrbit (equilibriumParams U V b' K) γ)
+        (l₁ < 0 → OrbitallyAsymptoticallyStable (equilibriumParams U V b' K) γ) ∧
+        (0 < l₁ → UnstableOrbit (equilibriumParams U V b' K) γ)
 
 /-! ## Bogdanov–Takens bifurcation -/
 
@@ -304,10 +339,10 @@ def BogdanovTakensNormalForm (p : Params) (x₀ : State) : Prop :=
         ∀ y, hInv μ y ∈ Nx → h μ (hInv μ y) = y) ∧
       (∀ μ ∈ Nμ, ρInv (ρ μ) = μ) ∧
       (∀ q, ρInv q ∈ Nμ → ρ (ρInv q) = q) ∧
-      (∀ μ ∈ Nμ, ∀ z ∈ Nx,
-        ContinuousAt (fun q : State × State => h q.1 q.2) (μ, z) ∧
-        ContinuousAt (fun q : State × State => hInv q.1 q.2) (μ, h μ z) ∧
-        ContinuousAt ρ μ ∧ ContinuousAt ρInv (ρ μ) ∧ x₀ + h μ z ∈ physical) ∧
+      (∀ μ ∈ Nμ,
+        ContinuousOn (h μ) Nx ∧ ContinuousOn (hInv μ) (h μ '' Nx) ∧
+        ContinuousAt ρ μ ∧ ContinuousAt ρInv (ρ μ) ∧
+        ∀ z ∈ Nx, x₀ + h μ z ∈ physical) ∧
       ∀ μ ∈ Nμ,
         let q : Params := { p with b := ρ μ 0, K := ρ μ 1 }
         MapsLocalOrbits (btNormalField σ μ) (field q) Nx (fun z => x₀ + h μ z) ∧
