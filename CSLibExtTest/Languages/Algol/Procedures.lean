@@ -176,7 +176,11 @@ private abbrev emptySymbols : Primcodable (Σ _ : ℕ, Empty) :=
   Primcodable.ofEquiv (Fin 0)
     ⟨fun s => s.2.elim, Fin.elim0, fun s => s.2.elim, fun i => i.elim0⟩
 
-private local instance : SymbolCoding L := ⟨emptySymbols, emptySymbols⟩
+private theorem emptyArity : @Computable _ ℕ emptySymbols inferInstance Sigma.fst :=
+  @Computable.of_eq _ ℕ emptySymbols inferInstance _ _
+    (@Computable.const _ ℕ emptySymbols inferInstance 0) (fun s => s.2.elim)
+
+private local instance : SymbolCoding L := ⟨emptySymbols, emptySymbols, emptyArity, emptyArity⟩
 
 /-- A one-rule calculus is effective under the structurally determined proof-line coding. -/
 private theorem exampleSystemEffective : exampleSystem.Effective := by
@@ -224,6 +228,7 @@ private theorem initializationIsVisible :
 #print axioms expressiveSingleton
 #print axioms deriveFromTheory
 #print axioms theoryIsNotAHoareAxiom
+#print axioms emptyArity
 #print axioms exampleSystemEffective
 #print axioms initializationIsVisible
 

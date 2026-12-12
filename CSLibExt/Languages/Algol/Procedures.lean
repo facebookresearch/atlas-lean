@@ -250,11 +250,14 @@ open FirstOrder FirstOrder.Language
 
 universe u v w
 
-/-- An effective first-order signature codes its function and relation symbols, including their
-arities. This does not allow independently recoding a compound formula or proof line. -/
+/-- An effective first-order signature codes its function and relation symbols and permits
+computing each symbol's arity from its code. This does not independently recode a compound formula
+or proof line. -/
 class SymbolCoding (L : Language) where
   functions : Primcodable (Σ n, L.Functions n)
   relations : Primcodable (Σ n, L.Relations n)
+  functionArity : @Computable _ ℕ functions inferInstance Sigma.fst
+  relationArity : @Computable _ ℕ relations inferInstance Sigma.fst
 
 /-- A first-order language together with the chosen effective presentation of its symbols. -/
 structure CodedLanguage where
