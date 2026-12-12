@@ -227,8 +227,8 @@ density `R ↦ (1/n) ∑_i L_i(R) π(R) / ∫ L_i dπ` with respect to Lebesgue 
 the posterior densities of `R_t` given each `w⁽ⁱ⁾`, where `L_i` is the likelihood of the local
 counts of the window for `w⁽ⁱ⁾` and `π` is the density of the prior.
 
-Source: Thompson et al. (2019), Section 2.2 (the mixture); the density identity is derived here.
--/
+Source: Thompson et al. (2019), Section 2.2 (the mixture); the density identity is derived here,
+and allowing weights that need not sum to `1` is original to this formalization. -/
 theorem posteriorMixture_eq_withDensity {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (Iloc Iimp : ℕ → ℕ)
     (τ t : ℕ) {n : ℕ} (hn : 0 < n) (ws : Fin n → ℕ → ℝ) (hws : ∀ i s, 0 ≤ ws i s)
     (hpos : ∀ i, ∀ k ∈ window τ t, totalInfectiousness Iloc Iimp (ws i) k = 0 → Iloc k = 0) :
@@ -285,10 +285,11 @@ Source: Thompson et al. (2019), Section 2.1. -/
 noncomputable def discretizedSerialInterval (g : ℝ → ℝ) (s : ℕ) : ℝ :=
   serialIntervalMass g s / ∑' u, serialIntervalMass g u
 
-/-- **The discretized serial interval is a serial-interval distribution.** Let `g ≥ 0` with
-`∫_{1/2}^∞ g > 0` (so `g` is integrable on `(1/2, ∞)`). Then the masses
-`w_s = ∫_{s-1/2}^{s+1/2} g` (`s ≥ 1`), `w_0 = 0`, sum to `∫_{1/2}^∞ g`, and the renormalized
-weights satisfy `w_0 = 0`, `w_s ≥ 0` for every `s` and `∑_s w_s = 1`.
+/-- **The discretized serial interval is a serial-interval distribution.** Let `g ≥ 0` be
+integrable on `(1/2, ∞)` with `∫_{1/2}^∞ g > 0` (in Lean the integrability follows from
+`0 < ∫_{1/2}^∞ g`, since a function that is not integrable has Bochner integral `0`). Then the
+masses `w_s = ∫_{s-1/2}^{s+1/2} g` (`s ≥ 1`), `w_0 = 0`, sum to `∫_{1/2}^∞ g`, and the
+renormalized weights satisfy `w_0 = 0`, `w_s ≥ 0` for every `s` and `∑_s w_s = 1`.
 
 Source: Thompson et al. (2019), Section 2.1 (the discretization); that the masses sum to
 `∫_{1/2}^∞ g` is derived here. -/
