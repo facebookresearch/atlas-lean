@@ -129,62 +129,13 @@ private theorem iio_eq_iic_real (c : ℝ) (σ : ℝ) (hσ : 0 < σ) :
       (gaussianReal 0 (σ ^ 2).toNNReal).real (Set.Iic c) := by
   have hnull : NullSingletonClass (gaussianReal 0 (σ ^ 2).toNNReal) :=
     nullSingletonClass_gaussianReal (var_ne_zero_aux σ hσ)
-  have hsing : (gaussianReal 0 (σ ^ 2).toNNReal).real {c} = 0 := by
-    have h0 : (gaussianReal 0 (σ ^ 2).toNNReal) {c} = 0 :=
-      @measure_singleton _ _ _ hnull c
-    simp [Measure.real, h0]
-  have hunion : Set.Iic c = Set.Iio c ∪ {c} := by
-    ext y
-    simp only [Set.mem_Iic, Set.mem_Iio, Set.mem_union, Set.mem_singleton_iff]
-    constructor
-    · intro h
-      rcases lt_or_eq_of_le h with hlt | heq
-      · exact Or.inl hlt
-      · exact Or.inr heq
-    · rintro (hlt | rfl)
-      · exact le_of_lt hlt
-      · exact le_rfl
-  have hdisj : Disjoint (Set.Iio c) ({c} : Set ℝ) := by
-    rw [Set.disjoint_left]
-    intro y hy hx
-    simp only [Set.mem_Iio, Set.mem_singleton_iff] at hy hx
-    rw [hx] at hy
-    exact lt_irrefl c hy
-  rw [hunion, measureReal_union hdisj (MeasurableSet.singleton c), hsing, add_zero]
+  exact measureReal_congr Iio_ae_eq_Iic
 
 private theorem ici_eq_one_sub_cdf (c σ : ℝ) (hσ : 0 < σ) :
     (gaussianReal 0 (σ ^ 2).toNNReal).real (Set.Ici c) =
       1 - cdf (gaussianReal 0 (σ ^ 2).toNNReal) c := by
-  have hnull : NullSingletonClass (gaussianReal 0 (σ ^ 2).toNNReal) :=
-    nullSingletonClass_gaussianReal (var_ne_zero_aux σ hσ)
-  rw [cdf_eq_real]
-  have hIci_union : Set.Ici c = Set.Ioi c ∪ {c} := by
-    ext y
-    simp only [Set.mem_Ici, Set.mem_Ioi, Set.mem_union, Set.mem_singleton_iff]
-    constructor
-    · intro h
-      rcases lt_or_eq_of_le h with hlt | heq
-      · exact Or.inl hlt
-      · exact Or.inr heq.symm
-    · rintro (hlt | rfl)
-      · exact le_of_lt hlt
-      · exact le_rfl
-  have hdisj : Disjoint (Set.Ioi c) ({c} : Set ℝ) := by
-    rw [Set.disjoint_left]
-    intro y hy hx
-    simp only [Set.mem_Ioi, Set.mem_singleton_iff] at hy hx
-    rw [hx] at hy
-    exact lt_irrefl c hy
-  have hsing : (gaussianReal 0 (σ ^ 2).toNNReal).real {c} = 0 := by
-    have h0 : (gaussianReal 0 (σ ^ 2).toNNReal) {c} = 0 :=
-      @measure_singleton _ _ _ hnull c
-    simp [Measure.real, h0]
-  have hIci_real : (gaussianReal 0 (σ ^ 2).toNNReal).real (Set.Ici c) =
-      (gaussianReal 0 (σ ^ 2).toNNReal).real (Set.Ioi c) := by
-    rw [hIci_union, measureReal_union hdisj (MeasurableSet.singleton c), hsing, add_zero]
-  rw [hIci_real]
-  have hcompl : Set.Ioi c = (Set.Iic c)ᶜ := Set.compl_Iic.symm
-  rw [hcompl, measureReal_compl measurableSet_Iic, probReal_univ]
+  rw [← Set.compl_Iio, measureReal_compl measurableSet_Iio, probReal_univ,
+    iio_eq_iic_real c σ hσ, cdf_eq_real]
 
 private theorem event_pos_eq (Ω : Type*) (a τ : ℝ) (S : Ω → ℤ) (Nz : Ω → ℝ) :
     thresholdErrorEvent Ω a τ S Nz ∩ {ω | S ω = 1}
@@ -315,6 +266,17 @@ lemma signErrorEvent_eq_thresholdErrorEvent_zero (Ω : Type*) (a : ℝ) (S : Ω 
     signErrorEvent Ω a S Nz = thresholdErrorEvent Ω a 0 S Nz := by
   rfl
 
+/-- If `S` and `Nz` are independent under `P` and `Nz` has law `μ` under `P`, then for any
+integer label `ℓ` and measurable set `A`, the `P.real` measure of `{S = ℓ} ∩ {Nz ∈ A}` equals
+`P.real {S = ℓ} * μ.real A`. -/
+private theorem prob_label_inter_noise {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    {S : Ω → ℤ} {Nz : Ω → ℝ} {μ : Measure ℝ} (hN : HasLaw Nz μ P) (hindep : IndepFun S Nz P)
+    (ℓ : ℤ) {A : Set ℝ} (hA : MeasurableSet A) :
+    P.real (S ⁻¹' {ℓ} ∩ Nz ⁻¹' A) = P.real {ω | S ω = ℓ} * μ.real A := by
+  rw [Measure.real, hindep.measure_inter_preimage_eq_mul _ _ (MeasurableSet.singleton ℓ) hA,
+    ENNReal.toReal_mul, ← Measure.real, ← Measure.real]
+  exact congrArg (P.real {ω | S ω = ℓ} * ·) (hN.measureReal_eq (p := fun z : ℝ => z ∈ A) hA)
+
 /-- Error jointly with label `+1`: `P(error ∧ S = 1) = p * Φ((τ - a) / σ)`. -/
 lemma prob_thresholdError_inter_label_pos (Ω : Type*) [MeasurableSpace Ω]
     (P : Measure Ω) [IsProbabilityMeasure P] (S : Ω → ℤ) (Nz : Ω → ℝ) (a σ τ p : ℝ)
@@ -323,24 +285,15 @@ lemma prob_thresholdError_inter_label_pos (Ω : Type*) [MeasurableSpace Ω]
     (hN : HasLaw Nz (gaussianReal 0 (σ ^ 2).toNNReal) P) (hindep : IndepFun S Nz P) :
     P.real (thresholdErrorEvent Ω a τ S Nz ∩ {ω | S ω = 1}) =
       p * cdf (gaussianReal 0 1) ((τ - a) / σ) := by
-  rw [event_pos_eq]
-  have hs : MeasurableSet ({1} : Set ℤ) := MeasurableSet.singleton 1
-  have ht : MeasurableSet (Set.Iio (τ - a)) := measurableSet_Iio
-  have hmul := hindep.measure_inter_preimage_eq_mul _ _ hs ht
-  have hreal : P.real (S ⁻¹' ({1} : Set ℤ) ∩ Nz ⁻¹' (Set.Iio (τ - a)))
-      = P.real (S ⁻¹' ({1} : Set ℤ)) * P.real (Nz ⁻¹' (Set.Iio (τ - a))) := by
-    rw [Measure.real, hmul, ENNReal.toReal_mul, ← Measure.real, ← Measure.real]
-  rw [hreal]
-  have hS_eq : S ⁻¹' ({1} : Set ℤ) = {ω | S ω = 1} := rfl
-  rw [hS_eq, hprior]
-  have hNz : P.real (Nz ⁻¹' (Set.Iio (τ - a)))
-      = cdf (gaussianReal 0 1) ((τ - a) / σ) := by
-    have hmap_eq : P.real (Nz ⁻¹' (Set.Iio (τ - a)))
-        = (gaussianReal 0 (σ ^ 2).toNNReal).real (Set.Iio (τ - a)) := by
-      rw [← hN.map_eq,
-        map_measureReal_apply_of_aemeasurable hN.aemeasurable measurableSet_Iio]
-    rw [hmap_eq, iio_eq_iic_real _ _ hσ, ← cdf_eq_real, std_aux _ _ hσ]
-  rw [hNz]
+  rw [event_pos_eq, prob_label_inter_noise hN hindep 1 measurableSet_Iio, hprior,
+    iio_eq_iic_real _ _ hσ, ← cdf_eq_real, std_aux _ _ hσ]
+
+/-- If `S` only takes the values `1` and `-1`, the event `S = -1` is the complement of
+the event `S = 1`. -/
+private theorem label_neg_eq_compl {Ω : Type*} {S : Ω → ℤ} (hSval : ∀ ω, S ω = 1 ∨ S ω = -1) :
+    {ω | S ω = -1} = {ω | S ω = 1}ᶜ := by
+  ext ω
+  rcases hSval ω with h | h <;> simp [h]
 
 /-- Error jointly with label `-1`: `P(error ∧ S = -1) = (1 - p) * (1 - Φ((τ + a) / σ))`. -/
 lemma prob_thresholdError_inter_label_neg (Ω : Type*) [MeasurableSpace Ω]
@@ -350,43 +303,10 @@ lemma prob_thresholdError_inter_label_neg (Ω : Type*) [MeasurableSpace Ω]
     (hN : HasLaw Nz (gaussianReal 0 (σ ^ 2).toNNReal) P) (hindep : IndepFun S Nz P) :
     P.real (thresholdErrorEvent Ω a τ S Nz ∩ {ω | S ω = -1}) =
       (1 - p) * (1 - cdf (gaussianReal 0 1) ((τ + a) / σ)) := by
-  rw [event_neg_eq]
-  have hs : MeasurableSet ({-1} : Set ℤ) := MeasurableSet.singleton (-1)
-  have ht : MeasurableSet (Set.Ici (τ + a)) := measurableSet_Ici
-  have hmul := hindep.measure_inter_preimage_eq_mul _ _ hs ht
-  have hreal : P.real (S ⁻¹' ({-1} : Set ℤ) ∩ Nz ⁻¹' (Set.Ici (τ + a)))
-      = P.real (S ⁻¹' ({-1} : Set ℤ)) * P.real (Nz ⁻¹' (Set.Ici (τ + a))) := by
-    rw [Measure.real, hmul, ENNReal.toReal_mul, ← Measure.real, ← Measure.real]
-  rw [hreal]
-  have hS_eq : S ⁻¹' ({-1} : Set ℤ) = {ω | S ω = -1} := rfl
-  have hprior_neg : P.real (S ⁻¹' ({-1} : Set ℤ)) = 1 - p := by
-    rw [hS_eq]
-    have hunion : ({ω | S ω = 1} : Set Ω) ∪ {ω | S ω = -1} = Set.univ := by
-      ext ω
-      simp only [Set.mem_union, Set.mem_ofPred_eq, Set.mem_univ, iff_true]
-      exact hSval ω
-    have hdisj : Disjoint ({ω | S ω = 1} : Set Ω) {ω | S ω = -1} := by
-      rw [Set.disjoint_left]
-      intro ω h1 h2
-      simp only [Set.mem_ofPred_eq] at h1 h2
-      rw [h1] at h2
-      simp at h2
-    have h2meas : MeasurableSet ({ω | S ω = -1} : Set Ω) :=
-      hSmeas (MeasurableSet.singleton (-1))
-    have hun : P.real (({ω | S ω = 1} : Set Ω) ∪ {ω | S ω = -1}) = 1 := by
-      rw [hunion, probReal_univ]
-    rw [measureReal_union hdisj h2meas] at hun
-    rw [hprior] at hun
-    linarith
-  rw [hprior_neg]
-  have hNz : P.real (Nz ⁻¹' (Set.Ici (τ + a)))
-      = 1 - cdf (gaussianReal 0 1) ((τ + a) / σ) := by
-    have hmap_eq : P.real (Nz ⁻¹' (Set.Ici (τ + a)))
-        = (gaussianReal 0 (σ ^ 2).toNNReal).real (Set.Ici (τ + a)) := by
-      rw [← hN.map_eq,
-        map_measureReal_apply_of_aemeasurable hN.aemeasurable measurableSet_Ici]
-    rw [hmap_eq, ici_eq_one_sub_cdf _ _ hσ, std_aux _ _ hσ]
-  rw [hNz]
+  rw [event_neg_eq, prob_label_inter_noise hN hindep (-1) measurableSet_Ici,
+    label_neg_eq_compl hSval,
+    measureReal_compl (s := {ω | S ω = 1}) (hSmeas (MeasurableSet.singleton 1)),
+    probReal_univ, hprior, ici_eq_one_sub_cdf _ _ hσ, std_aux _ _ hσ]
 
 /-- Error of the threshold-`τ` detector for any prior `p` and any real amplitude `a`. -/
 lemma prob_thresholdError_eq (Ω : Type*) [MeasurableSpace Ω] (P : Measure Ω)
@@ -395,54 +315,17 @@ lemma prob_thresholdError_eq (Ω : Type*) [MeasurableSpace Ω] (P : Measure Ω)
     (hprior : P.real {ω | S ω = 1} = p)
     (hN : HasLaw Nz (gaussianReal 0 (σ ^ 2).toNNReal) P) (hindep : IndepFun S Nz P) :
     P.real (thresholdErrorEvent Ω a τ S Nz) = thresholdErrorFormula p a σ τ := by
-  have hunion : thresholdErrorEvent Ω a τ S Nz
-      = (thresholdErrorEvent Ω a τ S Nz ∩ {ω | S ω = 1}) ∪
-        (thresholdErrorEvent Ω a τ S Nz ∩ {ω | S ω = -1}) := by
-    ext ω
-    simp only [Set.mem_union, Set.mem_inter_iff, Set.mem_ofPred_eq]
-    constructor
-    · intro herr
-      rcases hSval ω with h | h
-      · exact Or.inl ⟨herr, h⟩
-      · exact Or.inr ⟨herr, h⟩
-    · rintro (⟨herr, _⟩ | ⟨herr, _⟩)
-      · exact herr
-      · exact herr
-  have hdisj : Disjoint (thresholdErrorEvent Ω a τ S Nz ∩ {ω | S ω = 1})
-      (thresholdErrorEvent Ω a τ S Nz ∩ {ω | S ω = -1}) := by
-    rw [Set.disjoint_left]
-    rintro ω ⟨_, h1⟩ ⟨_, h2⟩
-    simp only [Set.mem_ofPred_eq] at h1 h2
-    rw [h1] at h2
-    simp at h2
-  have hnull2 : NullMeasurableSet
-      (thresholdErrorEvent Ω a τ S Nz ∩ {ω | S ω = -1}) P := by
-    rw [event_neg_eq]
-    apply NullMeasurableSet.inter
-    · exact (hSmeas (MeasurableSet.singleton (-1))).nullMeasurableSet
-    · exact hN.aemeasurable.nullMeasurableSet_preimage measurableSet_Ici
-  have haedisj : AEDisjoint P (thresholdErrorEvent Ω a τ S Nz ∩ {ω | S ω = 1})
-      (thresholdErrorEvent Ω a τ S Nz ∩ {ω | S ω = -1}) :=
-    hdisj.aedisjoint
-  rw [hunion, measureReal_union₀ hnull2 haedisj]
-  rw [prob_thresholdError_inter_label_pos Ω P S Nz a σ τ p hσ hSmeas hSval hprior hN
-    hindep]
-  rw [prob_thresholdError_inter_label_neg Ω P S Nz a σ τ p hσ hSmeas hSval hprior hN
-    hindep]
+  have hpos : MeasurableSet ({ω | S ω = 1} : Set Ω) := hSmeas (MeasurableSet.singleton 1)
+  rw [← measureReal_inter_add_sdiff (s := thresholdErrorEvent Ω a τ S Nz) hpos, Set.sdiff_eq,
+    ← label_neg_eq_compl hSval,
+    prob_thresholdError_inter_label_pos Ω P S Nz a σ τ p hσ hSmeas hSval hprior hN hindep,
+    prob_thresholdError_inter_label_neg Ω P S Nz a σ τ p hσ hSmeas hSval hprior hN hindep]
   rfl
 
 /-- At equal priors and threshold `0` the closed form is `Φ(-a / σ)`. -/
 lemma thresholdErrorFormula_half_zero (a σ : ℝ) (hσ : 0 < σ) :
     thresholdErrorFormula (1 / 2) a σ 0 = cdf (gaussianReal 0 1) (-a / σ) := by
-  unfold thresholdErrorFormula
-  have h1 : ((0 : ℝ) - a) / σ = -a / σ := by ring
-  have h2 : ((0 : ℝ) + a) / σ = a / σ := by ring
-  rw [h1, h2]
-  have hsym : cdf (gaussianReal 0 1) (-(a / σ)) = 1 - cdf (gaussianReal 0 1) (a / σ) :=
-    symm_aux (a / σ)
-  have hneg : -a / σ = -(a / σ) := by ring
-  rw [hneg, hsym]
-  ring
+  exact formula_zero_eq (1 / 2) a σ
 
 /-- **BPSK sign-detector error.** Equiprobable labels `±1`, amplitude `a ≥ 0`, noise
 `N(0, σ^2)` independent of the label, `σ > 0`: the sign detector errs with probability
