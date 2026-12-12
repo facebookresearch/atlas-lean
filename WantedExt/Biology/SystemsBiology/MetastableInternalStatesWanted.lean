@@ -10,6 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Asymptotics.Defs
+public import Mathlib.Analysis.Calculus.ContDiff.Basic
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
@@ -59,6 +60,9 @@ structure Model (M : ℕ) where
   b : Fin M → ℝ → ℝ
   /-- The quasi-steady-state distribution of the internal state. -/
   ρ : ℝ → Fin M → ℝ
+  /-- The ratio of the noise scale to the switching scale: the external parameter is
+  `α_e = κ / ε` while the internal one is `α_i = 1 / ε`. -/
+  κ : ℝ
   /-- The lower stable point. -/
   xm : ℝ
   /-- The unstable point between the two stable ones. -/
@@ -84,6 +88,11 @@ structure Valid : Prop where
   quasi_pos : ∀ x : ℝ, ∀ s : Fin M, 0 < m.ρ x s
   quasi_sum : ∀ x : ℝ, ∑ s : Fin M, m.ρ x s = 1
   quasi_null : ∀ x : ℝ, ∀ i : Fin M, ∑ j : Fin M, m.A x i j * m.ρ x j = 0
+  /-- The rate matrix is irreducible, so its kernel is spanned by the quasi-steady-state
+  distribution alone. -/
+  kernel : ∀ x : ℝ, ∀ w : Fin M → ℝ,
+    (∀ i : Fin M, ∑ j : Fin M, m.A x i j * w j = 0) → ∃ c : ℝ, ∀ s : Fin M, w s = c * m.ρ x s
+  scales : 0 < m.κ
   diffusion : ∀ s : Fin M, ∀ x : ℝ, 0 < m.b s x
   order : m.xm < m.xs ∧ m.xs < m.xp
   fixed : m.avgDrift m.xm = 0 ∧ m.avgDrift m.xs = 0 ∧ m.avgDrift m.xp = 0
@@ -110,6 +119,29 @@ noncomputable def bConst (ζ : Fin M → ℝ) : ℝ :=
   ∑ s : Fin M, m.ρ m.xs s * (m.b s m.xs - m.v s m.xs * ζ s)
 
 end Model
+
+/-- `(lam, p)` is an eigenpair of the forward operator at the small parameter `ε`, on the side
+`I` of the unstable point, with an absorbing boundary there: the density of each internal
+state is twice differentiable and positive inside `I`, vanishes at the unstable point, and
+
+`(1/ε) ∑_j A(x)_{s j} p_j(x) - (v(s, ·) p_s)'(x) + (ε/(2κ)) (b(s, ·) p_s)''(x) = -lam p_s(x)`,
+
+which is the forward Chapman–Kolmogorov equation of the source's Section 2 at `α_i = 1/ε` and
+`α_e = κ/ε`. -/
+structure IsAbsorbingEigenpair {M : ℕ} (m : Model M) (ε lam : ℝ) (p : Fin M → ℝ → ℝ)
+    (I : Set ℝ) : Prop where
+  /-- Each component is twice differentiable. -/
+  smooth : ∀ s : Fin M, ContDiff ℝ 2 (p s)
+  /-- Each component is positive inside the side. -/
+  positive : ∀ s : Fin M, ∀ x ∈ interior I, 0 < p s x
+  /-- The density vanishes at the unstable point. -/
+  absorbing : ∀ s : Fin M, p s m.xs = 0
+  /-- The eigenvalue equation of the forward operator. -/
+  eigen : ∀ s : Fin M, ∀ x ∈ interior I,
+    ε⁻¹ * (∑ j : Fin M, m.A x s j * p j x)
+        - deriv (fun y => m.v s y * p s y) x
+        + ε / (2 * m.κ) * deriv (deriv fun y => m.b s y * p s y) x
+      = -lam * p s x
 
 /-- **The boundary-layer vector exists and fixes the prefactor constant** (the source's (3.30)
 and the sentence after it).
@@ -162,9 +194,10 @@ structure IsWKBData {M : ℕ} (m : Model M) (Φ Ψ : ℝ → ℝ) (w l : ℝ →
 /-- **The principal eigenvalue of the absorbing problem** (the principal-eigenvalue theorem of
 the source's Section 3).
 
-Let `λ(ε)` be the principal eigenvalue of the problem with an absorbing boundary at the
-unstable point, on the side of a stable point `x_c`. With `k = e^{-Ψ}` and `B` the constant of
-the boundary layer, as the small parameter tends to zero,
+Let `λ(ε)` be the principal eigenvalue of the forward operator with an absorbing boundary at
+the unstable point, on the side of a stable point `x_c`: it carries a positive eigenfunction
+vanishing at the unstable point, and no other such eigenvalue is smaller. With `k = e^{-Ψ}`
+and `B` the constant of the boundary layer, as the small parameter tends to zero,
 
 `λ(ε) ~ (B/π) √(|Φ''(x*)| Φ''(x_c)) (k(x*)/k(x_c)) exp(-(Φ(x*) - Φ(x_c))/ε)`.
 
@@ -179,7 +212,12 @@ theorem_wanted principal_eigenvalue_asymptotics
     {M : ℕ} (m : Model M) (hm : m.Valid) (Φ Ψ : ℝ → ℝ) (w l : ℝ → Fin M → ℝ)
     (hw : IsWKBData m Φ Ψ w l) (ζ : Fin M → ℝ) (hζ : m.IsBoundaryLayerVector ζ)
     (xc : ℝ) (hxc : xc = m.xm ∨ xc = m.xp)
-    (lam : ℝ → ℝ) :
+    (lam : ℝ → ℝ) (p : ℝ → Fin M → ℝ → ℝ)
+    (hlam : ∀ ε > (0 : ℝ), IsAbsorbingEigenpair m ε (lam ε) (p ε)
+      (if xc < m.xs then Set.Icc xc m.xs else Set.Icc m.xs xc))
+    (hmin : ∀ ε > (0 : ℝ), ∀ μ : ℝ, ∀ q : Fin M → ℝ → ℝ,
+      IsAbsorbingEigenpair m ε μ q (if xc < m.xs then Set.Icc xc m.xs else Set.Icc m.xs xc) →
+      lam ε ≤ μ) :
     (fun ε => lam ε) ~[𝓝[>] (0 : ℝ)] fun ε : ℝ =>
       m.bConst ζ / Real.pi *
         Real.sqrt (|deriv (deriv Φ) m.xs| * deriv (deriv Φ) xc) *
