@@ -15,7 +15,9 @@ The condition on the right is *transformation-monoid division*. It asks for a li
 
 ## Proof depends on
 
-- [Forest algebra](forest-algebra.md) (the free-algebra extension property, applied to an alphabet mapping onto $V_1$, and the orbit of the horizontal identity)
+- [Forest algebra](forest-algebra.md) (the orbit of the horizontal identity; its Expansion records the needed extension property for a possibly infinite alphabet).
+
+For the converse, Lemma 4.1 takes an alphabet $A$ admitting a surjection $A\to V_1$ and extends the letter assignments to morphisms from $A^\Delta$. If $V_1$ is infinite, $A$ must be infinite as well. The finite-alphabet extension property alone does not supply this step.
 
 ## Sources
 

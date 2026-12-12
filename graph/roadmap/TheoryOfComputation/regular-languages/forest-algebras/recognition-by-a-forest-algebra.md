@@ -21,4 +21,4 @@ None.
 ## Sources
 
 - M. Bojańczyk, H. Straubing and I. Walukiewicz, [“Wreath products of forest algebras, with applications to tree logics”](https://arxiv.org/pdf/1208.6172v2), *Logical Methods in Computer Science* 8(3:19), 2012, §§4.1–4.2, pp. 9–10 (action compatibility and recognition).
-- M. Bojańczyk and I. Walukiewicz, [“Forest algebras”](https://www.labri.fr/perso/igw/Papers/igw-forest2.pdf), in *Logic and Automata: History and Perspectives*, Amsterdam University Press, 2008, pp. 107–132; §3, the preservation equations preceding Lemma 3.6, and Definition 3.7 (surjective recognition and finiteness).
+- M. Bojańczyk and I. Walukiewicz, [“Forest algebras”](https://www.labri.fr/perso/igw/Papers/igw-forest2.pdf), in *Logic and Automata: History and Perspectives*, Amsterdam University Press, 2008; in the linked author's copy, §3, the preservation equations preceding Lemma 3.6, and Definition 3.7 (surjective recognition and finiteness).

@@ -21,4 +21,4 @@ Here $\alpha_L$ is the syntactic projection. The factor takes $\beta_H(s)$ to th
 
 ## Sources
 
-- M. Bojańczyk and I. Walukiewicz, [“Forest algebras”](https://www.labri.fr/perso/igw/Papers/igw-forest2.pdf), in *Logic and Automata: History and Perspectives*, Amsterdam University Press, 2008, §3, Definition 3.7 and Proposition 3.14 with its proof. The proposition prints the equality on the vertical sort; the horizontal equality uses the chapter's observation before Lemma 3.6 that the vertical component determines the horizontal component, since every forest is a context applied to the empty forest.
+- M. Bojańczyk and I. Walukiewicz, [“Forest algebras”](https://www.labri.fr/perso/igw/Papers/igw-forest2.pdf), in *Logic and Automata: History and Perspectives*, Amsterdam University Press, 2008; in the linked author's copy, §3, Definition 3.7 and Proposition 3.14 with its proof. The proposition prints the equality on the vertical sort; the horizontal equality uses Note 3.5 in that copy: the vertical component determines the horizontal component, since every forest is a context applied to the empty forest.

@@ -10,7 +10,7 @@ For example, fix a letter $a$ in a finite alphabet with at least two letters. Fo
 - [Syntactic equivalence of forest contexts](syntactic-equivalence-of-contexts.md)
 - [The syntactic equivalences form a forest algebra congruence](syntactic-forest-congruence.md)
 - [The syntactic quotient and its projection](syntactic-forest-quotient.md)
-- [The syntactic morphism recognizes its language](syntactic-morphism-recognizes.md)
+- [The syntactic forest morphism recognizes its language](syntactic-morphism-recognizes.md)
 - [Factorization through a surjective recognizing morphism](syntactic-morphism-factorization.md)
 - [Division of forest algebras](forest-algebra-division.md)
 - [The syntactic algebra divides every recognizing algebra](syntactic-algebra-divides-recognizer.md)

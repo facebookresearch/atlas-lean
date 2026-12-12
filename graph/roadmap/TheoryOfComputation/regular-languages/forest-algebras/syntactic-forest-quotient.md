@@ -21,5 +21,5 @@ The *syntactic morphism* $\alpha_L:A^\Delta\to(H_L,V_L)$ sends each forest or co
 
 ## Sources
 
-- M. Bojańczyk and I. Walukiewicz, [“Forest algebras”](https://www.labri.fr/perso/igw/Papers/igw-forest2.pdf), in *Logic and Automata: History and Perspectives*, Amsterdam University Press, 2008, Definition 3.13 and the following paragraph (well-defined quotient and faithfulness); paragraph following Proposition 3.14 (possible infinitude).
+- M. Bojańczyk and I. Walukiewicz, [“Forest algebras”](https://www.labri.fr/perso/igw/Papers/igw-forest2.pdf), in *Logic and Automata: History and Perspectives*, Amsterdam University Press, 2008; in the linked author's copy, Definition 3.13 and the following paragraph (well-defined quotient and faithfulness); paragraph following Proposition 3.14 (possible infinitude).
 - M. Bojańczyk, L. Segoufin and H. Straubing, [“Piecewise testable tree languages”](https://arxiv.org/pdf/1208.5129v2), *Logical Methods in Computer Science* 8(3:26), 2012, §3, p. 7 (quotient and projection).

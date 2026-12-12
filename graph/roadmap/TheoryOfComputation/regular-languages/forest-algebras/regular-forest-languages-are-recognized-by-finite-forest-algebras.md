@@ -20,7 +20,7 @@ This theorem is the base of the decidable characterizations of logics over trees
 
 ## Proof depends on
 
-- [The syntactic morphism recognizes its language](syntactic-morphism-recognizes.md)
+- [The syntactic forest morphism recognizes its language](syntactic-morphism-recognizes.md)
 - [The syntactic algebra divides every recognizing algebra](syntactic-algebra-divides-recognizer.md)
 - [Forest algebra](forest-algebra.md)
 

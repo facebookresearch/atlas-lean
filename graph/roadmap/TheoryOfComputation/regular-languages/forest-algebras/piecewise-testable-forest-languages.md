@@ -21,7 +21,7 @@ The identity is strictly stronger than $\mathcal{J}$-triviality of $V_L$. For th
 
 ## Proof depends on
 
-- [The syntactic morphism recognizes its language](syntactic-morphism-recognizes.md)
+- [The syntactic forest morphism recognizes its language](syntactic-morphism-recognizes.md)
 - [Piecewise testable languages](../syntactic-monoids/varieties-and-algebraic-characterizations/piecewise-testable-languages.md)
 
 ## Expansion

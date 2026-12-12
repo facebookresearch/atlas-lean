@@ -1,4 +1,4 @@
-# The syntactic morphism recognizes its language
+# The syntactic forest morphism recognizes its language
 
 Let $L\subseteq H_A$ be any forest language over a finite alphabet $A$, and let $\alpha_L$ be its [syntactic morphism](syntactic-forest-quotient.md). Take $X_L\subseteq H_L$ to be the set of forest classes having a representative in $L$. Then
 
@@ -19,5 +19,5 @@ Indeed the empty context is among the tests defining forest equivalence, so a cl
 
 ## Sources
 
-- M. Bojańczyk and I. Walukiewicz, [“Forest algebras”](https://www.labri.fr/perso/igw/Papers/igw-forest2.pdf), in *Logic and Automata: History and Perspectives*, Amsterdam University Press, 2008, Proposition 3.14, first assertion and the accepting set in its proof.
+- M. Bojańczyk and I. Walukiewicz, [“Forest algebras”](https://www.labri.fr/perso/igw/Papers/igw-forest2.pdf), in *Logic and Automata: History and Perspectives*, Amsterdam University Press, 2008; in the linked author's copy, the first assertion of Proposition 3.14 and the accepting set in its proof.
 - M. Bojańczyk, L. Segoufin and H. Straubing, [“Piecewise testable tree languages”](https://arxiv.org/pdf/1208.5129v2), *Logical Methods in Computer Science* 8(3:26), 2012, §3, p. 7 (recognition by the syntactic projection).

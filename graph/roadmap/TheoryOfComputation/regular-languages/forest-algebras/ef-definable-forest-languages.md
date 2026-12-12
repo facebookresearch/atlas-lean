@@ -21,7 +21,7 @@ Each condition reflects what EF cannot see: commutativity and idempotence say th
 ## Proof depends on
 
 - [Regular forest languages are those recognized by finite forest algebras](regular-forest-languages-are-recognized-by-finite-forest-algebras.md)
-- [The syntactic morphism recognizes its language](syntactic-morphism-recognizes.md)
+- [The syntactic forest morphism recognizes its language](syntactic-morphism-recognizes.md)
 - [The syntactic algebra divides every recognizing algebra](syntactic-algebra-divides-recognizer.md)
 
 ## Expansion

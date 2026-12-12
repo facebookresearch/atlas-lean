@@ -17,5 +17,5 @@ None beyond the statement prerequisites.
 
 ## Sources
 
-- M. Bojańczyk and I. Walukiewicz, [“Forest algebras”](https://www.labri.fr/perso/igw/Papers/igw-forest2.pdf), in *Logic and Automata: History and Perspectives*, Amsterdam University Press, 2008, Note 3.10 and Lemma 3.12 with its proof (compatibility with both monoid operations, the action, and both insertions).
+- M. Bojańczyk and I. Walukiewicz, [“Forest algebras”](https://www.labri.fr/perso/igw/Papers/igw-forest2.pdf), in *Logic and Automata: History and Perspectives*, Amsterdam University Press, 2008; in the linked author's copy, Note 3.10 and Lemma 3.12 with its proof (compatibility with both monoid operations, the action, and both insertions).
 - M. Bojańczyk, L. Segoufin and H. Straubing, [“Piecewise testable tree languages”](https://arxiv.org/pdf/1208.5129v2), *Logical Methods in Computer Science* 8(3:26), 2012, §3, p. 7, the paragraph defining the two relations and their congruence.
