@@ -414,7 +414,7 @@ def shiftedRowKmer {α : Type*} [LinearOrder α] (k : ℕ) (S : List α) (r : �
 `k`-mer whose one-position shift is left-maximal. -/
 def leftMaxBit {α : Type*} [LinearOrder α] (k : ℕ) (S : List α) (r : ℕ) : Bool :=
   let u := rowKmer k S r
-  decide (k ≤ (rowSuffix S r).length ∧ ¬IsRightMaximal S u ∧
+  decide (k < (rowSuffix S r).length ∧ ¬IsRightMaximal S u ∧
     r + 1 = (saSearch S u).2 ∧ IsLeftMaximal S (shiftedRowKmer k S r))
 
 /-- Bit vector `B_l` used with `B_r` to assign the paper's constant-time node identifiers. -/
@@ -512,12 +512,15 @@ def IsRecordPath {α : Type*} [LinearOrder α] (k : ℕ) (S : List α)
   ids ≠ [] ∧ (∀ id ∈ ids, ValidRecordId records id) ∧
     ids.IsChain fun i j => RecordsAdjacent k S (recordAt records i) (recordAt records j)
 
-/-- Correct output of Algorithm 4. -/
+/-- Correct output of Algorithm 4. A successful result is endpoint-minimal: deleting either
+endpoint node would no longer spell a string containing the pattern, so the path has no padding. -/
 def IsPatternSearchResult {α : Type*} [LinearOrder α] (k : ℕ) (S : List α)
     (records : List NodeRecord) (pattern : List α) (result : Option (List ℕ)) : Prop :=
   (result.isSome ↔ pattern <:+: S) ∧
     ∀ ids, result = some ids → IsRecordPath k S records ids ∧
-      pattern <:+: spellRecordPath k S records ids
+      pattern <:+: spellRecordPath k S records ids ∧
+      (ids.length = 1 ∨ ¬ pattern <:+: spellRecordPath k S records ids.tail) ∧
+      (ids.length = 1 ∨ ¬ pattern <:+: spellRecordPath k S records ids.dropLast)
 
 /-- Correct duplicate-free backward traversal from an implicit node. -/
 def IsPredecessorResult {α : Type*} [LinearOrder α] (k : ℕ) (S : List α)
@@ -731,6 +734,20 @@ def predecessorInitialState (n k : ℕ) (records : List NodeRecord)
 def maxNodeLength (records : List NodeRecord) : ℕ :=
   (records.map NodeRecord.len).foldl max 0
 
+/-- Number `ℓ` from Algorithm 4 for a pattern's `k`-suffix. For every represented node containing
+that suffix, a candidate counts the letters from the occurrence's end to the node's end. The source
+identifier construction makes the containing node unique; taking the minimum also makes this
+semantic quantity total for malformed inputs. An absent suffix has extension zero. -/
+def searchExtension {α : Type*} [LinearOrder α] (k : ℕ) (S : List α)
+    (records : List NodeRecord) (pattern : List α) : ℕ :=
+  let suffix := pattern.drop (pattern.length - k)
+  let candidates := (List.range records.length).flatMap fun id =>
+    let label := recordString S (recordAt records id)
+    (occurrences suffix label).map fun position => label.length - (position + k)
+  match candidates with
+  | [] => 0
+  | candidate :: rest => rest.foldl min candidate
+
 /-- A terminating Algorithm 1 execution producing exactly the two source bit vectors. -/
 def IsBitVectorConstructionRun {α : Type*} [Fintype α] [LinearOrder α]
     (program : FMProgram) (k : ℕ) (S L : List (WithBot α))
@@ -772,8 +789,9 @@ def IsExplicitConstructionRun {α : Type*} [Fintype α] [LinearOrder α]
             (explicitInitialState S.length k records rightBits rightRanks leftBits leftRanks) ≤
           C * max 1 (explicitEdgeCount G) * alphabetLog α
 
-/-- A terminating Algorithm 4 execution. Ψ operations are counted from the run, capped by
-twice the longest node length as in the source, and cannot be inflated without limit. -/
+/-- A terminating Algorithm 4 execution. Its exact Ψ count is twice the semantic extension
+`ℓ` of the pattern's `k`-suffix inside its source node, rather than a counter that the program can
+inflate to buy extra time. -/
 def IsPatternSearchRun {α : Type*} [Fintype α] [LinearOrder α]
     (program : FMProgram) (C k : ℕ) (S L : List (WithBot α))
     (records : List NodeRecord) (rightBits : List Bool) (rightRanks : List ℕ)
@@ -783,18 +801,18 @@ def IsPatternSearchRun {α : Type*} [Fintype α] [LinearOrder α]
         (searchInitialState S.length k records rightBits rightRanks leftBits leftRanks pattern)
         steps final ∧
       IsPatternSearchResult k S records (pattern.map (↑)) final.searchResult ∧
-      Even (FMMachine.psiSteps program L steps
-        (searchInitialState S.length k records rightBits rightRanks leftBits leftRanks pattern)) ∧
+      let extension := searchExtension k S records (pattern.map (↑))
       FMMachine.psiSteps program L steps
-          (searchInitialState S.length k records rightBits rightRanks leftBits leftRanks pattern) ≤
-        2 * maxNodeLength records ∧
+          (searchInitialState S.length k records rightBits rightRanks leftBits leftRanks pattern) =
+        2 * extension ∧
+      extension ≤ maxNodeLength records ∧
       FMMachine.runCost program L steps
           (searchInitialState S.length k records rightBits rightRanks leftBits leftRanks pattern) ≤
-        C * (pattern.length + FMMachine.psiSteps program L steps
-          (searchInitialState S.length k records rightBits rightRanks leftBits leftRanks pattern)) *
-            alphabetLog α
+        C * (pattern.length + extension) * alphabetLog α
 
-/-- A terminating backward traversal with output-sensitive total time. -/
+/-- A terminating backward traversal with output-sensitive total time. The paper states that the
+implicit representation supports efficient backward traversal but does not isolate this bound; the
+clause records the cost induced by its rank identifiers and interval-listing primitives. -/
 def IsPredecessorRun {α : Type*} [Fintype α] [LinearOrder α]
     (program : FMProgram) (C k : ℕ) (S L : List (WithBot α))
     (records : List NodeRecord) (rightBits : List Bool) (rightRanks : List ℕ)

@@ -17,9 +17,12 @@ public import CSLibExt.Bioinformatics.Assembly.CompressedDeBruijnFMIndexConstruc
 Beller and Ohlebusch construct the implicit compressed de Bruijn graph directly from the wavelet
 tree of the Burrows--Wheeler transform. Algorithm 1 builds `B_r` and `B_l` with rank support;
 Algorithm 2 enumerates at most `2n` backward-extension intervals. Together they take
-`O(n log σ)` time. Algorithm 3 adds the explicit occurrence-ordered adjacency lists in
-`O(N log σ)` time for `N` compressed-graph edges, with `N ≤ n`. The implicit graph, both bit
-vectors and the FM-index then support exact pattern search (Algorithm 4) and backward traversal.
+`O(n log σ)` time, where `σ` counts the sentinel. Algorithm 3 adds the explicit
+occurrence-ordered adjacency lists in `O(N log σ)` time for `N` compressed-graph edges, with
+`N ≤ n`. The implicit graph, both bit vectors and the FM-index then support exact pattern search
+(Algorithm 4) and backward traversal. The source does not state a separate traversal-time theorem;
+the formal interface below requires the output-sensitive bound induced by its rank identifiers and
+interval-listing primitives.
 
 `CSLibExt.Bioinformatics.Assembly.CompressedDeBruijnFMIndexConstruction` supplies the exact output
 specifications and a deterministic first-order word-RAM/FM-index machine. Its finite programs are
@@ -62,17 +65,20 @@ and one positive constant `C` that works for every finite linearly ordered alpha
 1. Algorithm 1 constructs exact `B_r` and `B_l` vectors with constant-time rank tables.
    Algorithm 2 constructs one suffix-array record `(len, lb, size, suffixLb)` for every
    source compressed node, in the identifiers computed by those ranks. Algorithm 2 generates at
-   most `2 |t$|` intervals, and the two runs together cost at most `C |t$| log₂(max 2 σ)`.
+   most `2 |t$|` intervals, and the two runs together cost at most
+   `C |t$| log₂(max 2 (σ + 1))`, where `σ` is the alphabet cardinality and `+1` is the sentinel.
 2. Algorithm 3 emits the exact explicit graph without storing node-label copies. Replaying its node,
    position, successor and visit events gives occurrence lists, occurrence-ordered adjacency lists
    and a walk spelling `t$`. If `N` is the number of adjacency-list entries, then `N ≤ |t$|` and the
-   run costs at most `C max(1,N) log₂(max 2 σ)`.
+   run costs at most `C max(1,N) log₂(max 2 (σ + 1))`.
 3. Algorithm 4 returns `none` exactly when a pattern `P` of length at least `k` is absent; otherwise
-   it returns a valid compressed-graph path containing `P`. Its executed Ψ count is even and at most
-   twice the longest node length, and its total cost is at most
-   `C (|P| + #Ψ) log₂(max 2 σ)`.
+   it returns an endpoint-minimal compressed-graph path containing `P`. If `ℓ` is the number of
+   letters after the pattern's `k`-suffix in its source node (zero when absent), the run executes
+   exactly `2ℓ` Ψ operations and costs at most `C (|P| + ℓ) log₂(max 2 (σ + 1))`.
 4. Using the same records, `B_r`, `B_l` and rank tables, a terminating output-sensitive run returns
-   exactly the duplicate-free predecessors of every implicit node.
+   exactly the duplicate-free predecessors of every implicit node. The source states efficient
+   backward traversal but no separate bound; this interface requires the bound induced by its rank
+   identifiers and interval-listing primitives.
 
 All costs count actual bounded-word machine transitions. The programs have no arbitrary Lean
 function, oracle transition, self-reported count or free pure-computation constructor. -/

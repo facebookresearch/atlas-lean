@@ -84,6 +84,19 @@ private def figRecords :=
 #guard figRecords =
   [⟨4, 12, 3, 1⟩, ⟨4, 4, 1, 8⟩, ⟨4, 6, 2, 10⟩, ⟨3, 5, 1, 5⟩]
 #guard figRecords.map (sourceRecordId 3 figString) = [0, 1, 2, 3]
+#guard searchExtension 3 figString figRecords (figLabel [3, 0, 1, 2]) = 0
+#guard searchExtension 3 figString figRecords (figLabel [0, 1, 3]) = 1
+#guard searchExtension 3 figString figRecords (figLabel [2, 2, 2]) = 0
+
+/-! Boundary orders: the sentinel row is never in `B_l`, and the whole string has id zero. -/
+private abbrev sentinelOnly : List (WithBot (Fin 4)) := BWT.withSentinel []
+private def sentinelRecord := nodeRecord 1 sentinelOnly sentinelOnly
+private def wholeFigRecord := nodeRecord figString.length figString figString
+
+#guard leftMaxBits 1 sentinelOnly = [false]
+#guard sourceRecordId 1 sentinelOnly sentinelRecord = 0
+#guard leftMaxBits figString.length figString = List.replicate figString.length false
+#guard sourceRecordId figString.length figString wholeFigRecord = 0
 
 private def sampleGraph : ExplicitGraph where
   nodes :=
