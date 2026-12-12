@@ -24,7 +24,7 @@ Undecodable bit strings and malformed instances are no-instances.
 
 The source's claims beyond the statement above.
 
-- Of the proof: "We prove that GGH for one outgroup under the breakpoint distance d B is NP-hard, using a reduction from the Breakpoint Median Problem. The latter is NP-hard, both for unichromosomal (Bryant, 1998) and multichromosomal genomes" (Zheng et al., Section 5). The reduction sets "T = P 1 ⊕ Q 2", the [median terminal](median-terminal.md) of $P$ and $Q$, and its Theorem 1 reads: "Genome A, the solution of GGH for T and C, is also the solution of the Breakpoint Median Problem on genomes P, Q and R" (Section 5).
+- Of the proof: "We prove that GGH for one outgroup under the breakpoint distance $d_B$ is NP-hard, using a reduction from the Breakpoint Median Problem. The latter is NP-hard, both for unichromosomal (Bryant, 1998) and multichromosomal genomes (E.Tannier, personal communication)." (Zheng et al., Section 5). The reduction sets "$T = P_1 \oplus Q_2$", the [median terminal](median-terminal.md) of $P$ and $Q$, and its Theorem 1 reads: "Genome A, the solution of GGH for T and C [sic], is also the solution of the Breakpoint Median Problem on genomes P, Q and R" (Section 5).
 
 ## Sources
 
