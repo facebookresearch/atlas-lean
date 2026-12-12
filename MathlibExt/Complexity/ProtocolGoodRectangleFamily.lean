@@ -28,9 +28,10 @@ predicts a Boolean output. For every $L>0$ there are at most $2^c$ pairwise disj
 constant prediction: the probability of landing there and predicting incorrectly is at most
 $L\varepsilon$ times the probability of landing there. The cost is the worst-case bit count.
 
-Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-author draft dated 2016-02-22, Chapter 3, Theorem 3.8, p. 50. -/
+The result is proved here.
+
+Source: A. Rao and A. Yehudayoff, *Communication Complexity*, author draft,
+ch. 3, Thm. 3.8, p. 50. -/
 theorem protocol_good_rectangle_family {X Y : Type*} [Fintype X] [Fintype Y]
     (μ : StdSimplex ℝ (X × Y)) (P : RandomizedProtocol X Y) (f : X → Y → Bool)
     {ε L : ℝ} (hε : 0 ≤ ε) (lp : 0 < L)

@@ -116,7 +116,7 @@ places (Kim, Theorems 1.2–1.3 and §3.1), is not part of this page.
 - Provenance: Alpöge's Lean code in the repository leanprover-community/riemann-hypothesis, commit
   79c751e0b0a5ea3bbfc20198c852fa85f28661e6
   (<https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>),
-  distributed there under the Apache License 2.0,
+  whose README (read on 11 December 2026, at commit f2af39bd) says that the proof was originally published without a license and that the repository uses the Apache License 2.0,
   uses the case $S = L^{\oplus n}$ of a finite set of points defined by $n \ge 1$ sections of a line
   bundle on a compact complex manifold carrying a positive line bundle, with a nonzero Jacobian at
   every zero, the sum of the squared norms of the sections at most $1$, so that $\psi = n \log

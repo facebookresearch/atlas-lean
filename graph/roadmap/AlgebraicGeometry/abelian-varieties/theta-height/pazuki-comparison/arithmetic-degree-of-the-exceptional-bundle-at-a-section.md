@@ -47,4 +47,4 @@ This node has no prerequisites.
   line bundle P̃⋆(O(E), ‖.‖) on S is defined by the arithmetic cycle
   `(Σ_{p∤∞} β_p(L, F, P)p, Σ_{σ|∞} β_σ(L, F, P)‖.‖_σ)`. Indeed, the multiplicity β_p(L, F, P)
   defined as the length at p of P⋆B_K, coincides with the length at p of P̃⋆E. This implies : (10)
-  `deĝ P̃⋆(O(E), ‖.‖) = Σ_{p∤∞} β_p(L, F, P) log(Np) + Σ_{σ|∞} β_σ(L, F, P)`").
+  `deĝ P̃⋆(O(E), ‖.‖) = Σ_{p∤∞} β_p(L, F, P) log(Np) + Σ_{σ|∞} β_σ(L, F, P)`"). (not read; unverified)
