@@ -77,6 +77,13 @@ theorem curve_map (f : V →ₗ[ℝ] W) (n : ℕ) (c : ℕ → V) (t : ℝ) :
     f (curve n c t) = curve n (fun j => f (c j)) t := by
   simp only [curve, map_sum, map_smul]
 
+/-- A linear functional applied to the de Casteljau recurrence gives the real-coefficient
+recurrence on the values of the functional at the control points:
+`φ (deCasteljau t c n) = bernsteinPolynomial.deCasteljau t (φ ∘ c) n`. -/
+private theorem dual_deCasteljau (φ : Module.Dual ℝ V) (t : ℝ) (c : ℕ → V) (n : ℕ) :
+    φ (deCasteljau t c n) = bernsteinPolynomial.deCasteljau t (fun j => φ (c j)) n := by
+  rw [deCasteljau_map, deCasteljau_real]
+
 /-- **De Casteljau evaluation.** For control points `c 0, ..., c n` in a real vector space and
 every real `t`, the last point `c^n_0` of the de Casteljau triangle is the point at `t` of the
 Bézier curve of degree `n`. Applied to `fun j => c (i + j)`, it says that `c^r_i` is the point at
@@ -84,20 +91,12 @@ Bézier curve of degree `n`. Applied to `fun j => c (i + j)`, it says that `c^r_
 Theorems 1.6 and 1.7, which are stated for real coefficients. -/
 theorem deCasteljau_eq_curve (t : ℝ) (c : ℕ → V) (n : ℕ) :
     deCasteljau t c n = curve n c t := by
-  have h : ∀ φ : Module.Dual ℝ V, φ (deCasteljau t c n) = φ (curve n c t) := by
-    intro φ
-    have e1 := deCasteljau_map φ t c n
-    have e2 := curve_map φ n c t
-    have e3 := deCasteljau_real t (fun j => φ (c j)) n
-    rw [e1, e2, e3, bernsteinPolynomial.deCasteljau_eq_sum]
-    simp only [curve]
-    refine Finset.sum_congr rfl fun j _ => ?_
-    rw [smul_eq_mul, mul_comm]
-  have h0 : ∀ φ : Module.Dual ℝ V, φ (deCasteljau t c n - curve n c t) = 0 := by
-    intro φ
-    rw [map_sub, h φ, sub_self]
-  have hz := (Module.forall_dual_apply_eq_zero_iff ℝ _).mp h0
-  exact sub_eq_zero.mp hz
+  refine Module.eval_apply_injective ℝ (LinearMap.ext fun φ => ?_)
+  simp only [Module.Dual.eval_apply]
+  rw [dual_deCasteljau, curve_map, bernsteinPolynomial.deCasteljau_eq_sum]
+  simp only [curve]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  rw [smul_eq_mul, mul_comm]
 
 /-- **Endpoint property at `0`.** A Bézier curve passes through its first control point at
 `t = 0`. -/
@@ -148,26 +147,13 @@ triangle at `s` is the control polygon of `t ↦ p (s * t)`, where `p` is the B�
 describes the part of `p` over `[0, s]`. -/
 theorem curve_deCasteljau_left (s t : ℝ) (c : ℕ → V) (n : ℕ) :
     curve n (fun j => deCasteljau s c j) t = curve n c (s * t) := by
-  have h : ∀ φ : Module.Dual ℝ V,
-      φ (curve n (fun j => deCasteljau s c j) t) = φ (curve n c (s * t)) := by
-    intro φ
-    rw [← deCasteljau_eq_curve t (fun j => deCasteljau s c j) n,
-      ← deCasteljau_eq_curve (s * t) c n]
-    rw [deCasteljau_map φ t _ n, deCasteljau_map φ (s * t) c n]
-    rw [deCasteljau_real t _ n, deCasteljau_real (s * t) _ n]
-    have inner : ∀ j, φ (deCasteljau s c j) =
-        bernsteinPolynomial.deCasteljau s (fun i => φ (c i)) j := by
-      intro j
-      rw [deCasteljau_map φ s c j, deCasteljau_real s _ j]
-    simp only [inner]
-    have hL := bernsteinPolynomial.deCasteljau_left s t (fun i => φ (c i)) n
-    rwa [mul_comm t s] at hL
-  have h0 : ∀ φ : Module.Dual ℝ V,
-      φ (curve n (fun j => deCasteljau s c j) t - curve n c (s * t)) = 0 := by
-    intro φ
-    rw [map_sub, h φ, sub_self]
-  have hz := (Module.forall_dual_apply_eq_zero_iff ℝ _).mp h0
-  exact sub_eq_zero.mp hz
+  refine Module.eval_apply_injective ℝ (LinearMap.ext fun φ => ?_)
+  simp only [Module.Dual.eval_apply]
+  rw [← deCasteljau_eq_curve t (fun j => deCasteljau s c j) n,
+    ← deCasteljau_eq_curve (s * t) c n]
+  simp only [dual_deCasteljau]
+  have hL := bernsteinPolynomial.deCasteljau_left s t (fun i => φ (c i)) n
+  rwa [mul_comm t s] at hL
 
 /-- **Subdivision, right part.** The edge `c^n_0, c^(n-1)_1, ..., c^0_n` of the de Casteljau
 triangle at `s`, whose `j`-th point is `deCasteljau s (fun i => c (i + j)) (n - j)`, is the
@@ -177,26 +163,11 @@ part of `p` over `[s, 1]`. -/
 theorem curve_deCasteljau_right (s t : ℝ) (c : ℕ → V) (n : ℕ) :
     curve n (fun j => deCasteljau s (fun i => c (i + j)) (n - j)) t =
       curve n c (s + (1 - s) * t) := by
-  have h : ∀ φ : Module.Dual ℝ V,
-      φ (curve n (fun j => deCasteljau s (fun i => c (i + j)) (n - j)) t) =
-        φ (curve n c (s + (1 - s) * t)) := by
-    intro φ
-    rw [← deCasteljau_eq_curve t (fun j => deCasteljau s (fun i => c (i + j)) (n - j)) n,
-      ← deCasteljau_eq_curve (s + (1 - s) * t) c n]
-    rw [deCasteljau_map φ t _ n, deCasteljau_map φ (s + (1 - s) * t) c n]
-    rw [deCasteljau_real t _ n, deCasteljau_real (s + (1 - s) * t) _ n]
-    have inner : ∀ j, φ (deCasteljau s (fun i => c (i + j)) (n - j)) =
-        bernsteinPolynomial.deCasteljau s (fun i => φ (c (i + j))) (n - j) := by
-      intro j
-      rw [deCasteljau_map φ s _ (n - j), deCasteljau_real s _ (n - j)]
-    simp only [inner]
-    exact bernsteinPolynomial.deCasteljau_right s t (fun i => φ (c i)) n
-  have h0 : ∀ φ : Module.Dual ℝ V,
-      φ (curve n (fun j => deCasteljau s (fun i => c (i + j)) (n - j)) t -
-        curve n c (s + (1 - s) * t)) = 0 := by
-    intro φ
-    rw [map_sub, h φ, sub_self]
-  have hz := (Module.forall_dual_apply_eq_zero_iff ℝ _).mp h0
-  exact sub_eq_zero.mp hz
+  refine Module.eval_apply_injective ℝ (LinearMap.ext fun φ => ?_)
+  simp only [Module.Dual.eval_apply]
+  rw [← deCasteljau_eq_curve t (fun j => deCasteljau s (fun i => c (i + j)) (n - j)) n,
+    ← deCasteljau_eq_curve (s + (1 - s) * t) c n]
+  simp only [dual_deCasteljau]
+  exact bernsteinPolynomial.deCasteljau_right s t (fun i => φ (c i)) n
 
 end MathlibExt.Interpolation.Bezier
