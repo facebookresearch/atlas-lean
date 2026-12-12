@@ -13,4 +13,5 @@ The Fourier transform represents the negative Laplacian on Euclidean space by mu
 - [Decay of free evolution on bounded sets](decay-of-free-evolution-on-bounded-sets.md)
 - [The free resolvent as a Laplace transform](laplace-transform-formula-for-the-free-resolvent.md)
 - [Radial Green kernel of the free resolvent](radial-green-kernel-of-the-free-resolvent.md)
+- [Two explicit inverses for convolution with the decaying exponential](two-explicit-inverses-for-exponential-convolution.md)
 - [Hankel kernel for functions of the free Laplacian](hankel-kernel-for-functions-of-the-free-laplacian.md)
