@@ -16,8 +16,8 @@ import Mathlib.Tactic.Ring
 # Principal-component pseudo-exposures for time-varying effects
 
 The functional linear model acts on real square-integrable trajectories. Principal component
-scores are taken **after centering**. The outcome contains the pairing with the omitted trajectory,
-which need not vanish even though the omitted trajectory is orthogonal to all retained directions.
+scores are taken **after centering**. When the retained directions are orthonormal, the omitted
+trajectory is orthogonal to each of them. Its pairing with the effect curve need not vanish.
 
 This file concerns the population identities, not the fit or sampling distribution of an estimator.
 -/
@@ -201,5 +201,40 @@ theorem instrumentSlope_eq_scoreSlopes [Fintype K] {Ω : Type*} [MeasurableSpace
     simp only [covariance_const_mul_right]]
   rw [Finset.sum_div]
   simp only [mul_div_assoc]
+
+/-- For a probability law `P`, let `X ω` be the observed real exposure path of each individual,
+square-integrable in time on `[0,T]`. Center its `L²` class at `m` and let `ξ k` be its score on
+one of finitely many loading curves `φ k`. Fix `t ∈ [0,T]`, and let `e` be the omitted trajectory's
+representative evaluated at `t`. Assume the instrument, each score, and `e` are square-integrable
+over individuals and the observed value `X ω t` agrees almost surely with
+`m(t) + ∑ k, φₖ(t) ξₖ(ω) + e(ω)`. Then the instrument slope of the observed exposure at `t` is
+the sum of the loading-weighted score slopes plus the slope of `e`. The fixed-time hypothesis is
+explicit: equality of `L²` curves in time does not imply equality of their values at a chosen
+time. All slopes are zero by total division if the instrument variance is zero.
+
+Sources: H. Tian, A. Patel and S. Burgess, https://doi.org/10.1002/sim.10222, (4) and (11);
+the omitted-trajectory slope is retained here to give an equality. -/
+theorem observedInstrumentSlope_eq_pseudoExposureSlopes [Fintype K] {Ω : Type*} [MeasurableSpace Ω]
+    {P : Measure Ω} [IsProbabilityMeasure P] {Z : Ω → ℝ} (hZ : MemLp Z 2 P)
+    (X : Ω → ℝ → ℝ) (hX : ∀ ω, MemLp (X ω) 2 (volume.restrict (Set.Icc 0 T)))
+    (m : ExposureCurve T) (φ : K → ExposureCurve T) (t : Set.Icc 0 T) :
+    let x := fun ω => (hX ω).toLp (X ω)
+    let ξ := fun k ω => pseudoExposure φ m (x ω) k
+    let e := fun ω => omittedTrajectory φ m (x ω) t
+    (∀ k, MemLp (ξ k) 2 P) → MemLp e 2 P →
+    ((fun ω => X ω t) =ᵐ[P] fun ω => m t + ((∑ k, φ k t * ξ k ω) + e ω)) →
+    covariance Z (fun ω => X ω t) P / variance Z P =
+      (∑ k, φ k t * (covariance Z (ξ k) P / variance Z P)) + covariance Z e P / variance Z P := by
+  intro x ξ e hξ he hdecomp
+  let model := fun ω => m t + ((∑ k, φ k t * ξ k ω) + e ω)
+  have hagree : (fun ω => X ω t) =ᵐ[P] model := hdecomp
+  have hcov : covariance Z (fun ω => X ω t) P = covariance Z model P := by
+    unfold covariance
+    rw [integral_congr_ae hagree]
+    apply integral_congr_ae
+    filter_upwards [hagree] with ω hω
+    rw [hω]
+  rw [hcov]
+  exact instrumentSlope_eq_scoreSlopes hZ he hξ (m t) (fun k => φ k t)
 
 end MendelianRandomization.TimeVarying

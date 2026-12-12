@@ -49,7 +49,7 @@ theorem centeredScoreMoment_eq_eigenvalue {E ι : Type*} [NormedAddCommGroup E]
 where `S` is the sample covariance matrix. For `n ≤ 1` both sides are zero (division is total).
 
 Sources: derived here by bilinearity from the sample covariance and score formulas of
-I. T. Jolliffe, *Principal Component Analysis*, 2nd ed., §2.1. -/
+I. T. Jolliffe, *Principal Component Analysis*, 2nd ed., §3.1, equations (3.1.1)–(3.1.2). -/
 theorem sampleCrossMoment_scores {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (v w : Fin p → ℝ) :
     ((n : ℝ) - 1)⁻¹ * (scores X v ⬝ᵥ scores X w) = v ⬝ᵥ sampleCov X *ᵥ w := by
   simp only [sampleCov, scores, Matrix.smul_mulVec, dotProduct_smul, smul_eq_mul,
@@ -60,9 +60,9 @@ theorem sampleCrossMoment_scores {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (v
 on its `i`-th and `j`-th ordered sample covariance eigenvectors is zero for distinct indices and
 the `j`-th eigenvalue otherwise. Ties are allowed. For `n ≤ 1` the covariance is the zero matrix.
 
-Sources: derived here from I. T. Jolliffe, *Principal Component Analysis*, 2nd ed., §2.1;
-this is the finite-grid counterpart of Tian, Patel and Burgess, https://doi.org/10.1002/sim.10222,
-§3.2.1. -/
+Sources: derived here from I. T. Jolliffe, *Principal Component Analysis*, 2nd ed., §3.1,
+equations (3.1.1)–(3.1.2); this is the finite-grid counterpart of Tian, Patel and Burgess,
+https://doi.org/10.1002/sim.10222, §3.2.1. -/
 theorem sampleCrossMoment_eigenScores {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (i j : Fin p) :
     let hS := sampleCov_isHermitian X
     let v := orderedEigenbasis hS
