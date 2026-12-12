@@ -9,7 +9,7 @@ Source port of `PFR/ForMathlib/Entropy/Basic.lean` from the PFR project
 (https://github.com/teorth/pfr), commit 54dc86a9c2eb28daf5b9f7593205cdc12345f27c.
 Modifications: change import paths, from `PFR.` to
 `MathlibExt.Combinatorics.Additive.PolynomialFreimanRuzsa.`;
-use the renamed `CondIndepFun'` and `Measure.finsetSupport`.
+use the renamed `CondIndepFun'`.
 -/
 
 module
