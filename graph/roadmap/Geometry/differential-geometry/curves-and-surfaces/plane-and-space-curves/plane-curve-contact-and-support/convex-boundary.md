@@ -17,7 +17,7 @@ The same supporting line can touch a convex body along an entire segment. As the
 ## Depends on
 
 - [One-sided curvature comparison](side-of-contact.md)
-- [Convex bodies in Euclidean space](../../../../convex-geometry/convex-bodies/hyperplane-slicing-problem/is-convex-body.md)
+- [Convex bodies in Euclidean space](../../../../convex-geometry/convex-bodies/hyperplane-sections/hyperplane-slicing-problem/is-convex-body.md)
 - [Tangent angles in arclength](../hopf-s-umlaufsatz/is-tangent-angle-lift.md)
 
 ## Sources

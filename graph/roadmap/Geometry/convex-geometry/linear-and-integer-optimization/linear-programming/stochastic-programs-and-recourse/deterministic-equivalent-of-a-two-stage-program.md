@@ -4,4 +4,4 @@ Let $X$ be a nonempty polyhedron of first-stage decisions, scenarios $s = 1, \do
 
 ## Sources
 
-- A. Shapiro, D. Dentcheva and A. Ruszczyński, *Lectures on Stochastic Programming: Modeling and Theory*, SIAM, 2009, Section 1.2.1, two-stage inventory model: "In the special case of finitely many demand scenarios ... the two-stage problem (1.23)–(1.24)", <https://bpb-us-e1.wpmucdn.com/sites.gatech.edu/dist/4/1470/files/2021/03/SPbook.pdf>. The source states a special case or part of the statement; the rest is derived on this page.
+- A. Shapiro, D. Dentcheva and A. Ruszczyński, *Lectures on Stochastic Programming: Modeling and Theory*, SIAM, 2009, §1.3.1, two-stage multiproduct assembly model, pp. 9–10, equations (1.23)–(1.25) (for finitely many demand scenarios with positive probabilities, the two-stage problem is written as one linear program), <https://bpb-us-e1.wpmucdn.com/sites.gatech.edu/dist/4/1470/files/2021/03/SPbook.pdf>. The source states a special case or part of the statement; the rest is derived on this page.

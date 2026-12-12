@@ -1,4 +1,6 @@
-# Symmetric Mahler Volume
+# Sharp bound and Hanner equality
+
+The symmetric Mahler conjecture gives a proposed sharp lower bound for the volume product. The equality conjecture asks which bodies attain that value.
 
 - [Ambient Space](ambient-space.md)
 - [Conjecture](conjecture.md)

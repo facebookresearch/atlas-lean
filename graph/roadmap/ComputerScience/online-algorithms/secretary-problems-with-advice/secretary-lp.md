@@ -10,9 +10,9 @@ Statement prerequisites:
 
 Proof prerequisites:
 
-- [Strong linear programming duality](../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/strong-linear-programming-duality.md)
+- [Strong linear programming duality](../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/duality-and-certificates/strong-linear-programming-duality.md)
 
 ## Sources
 
-- Niv Buchbinder, Kamal Jain, Mohit Singh, "Secretary Problems via Linear Programming", Mathematics of Operations Research 39(1) (2014); IPCO (2010).
-- Paul Dütting, Silvio Lattanzi, Renato Paes Leme, Sergei Vassilvitskii, "Secretaries with Advice", EC (2021); Mathematics of Operations Research 49(2) (2024), arXiv:2011.06726.
+- Paul Dütting, Silvio Lattanzi, Renato Paes Leme and Sergei Vassilvitskii, [*Secretaries with Advice*, arXiv:2011.06726v1](https://arxiv.org/pdf/2011.06726v1). In the case without advice (§2.1, Example 1), their variable in Figure 1 is $z(i,0)=i x_i$. Section 3, equations (4)–(5) and Propositions 9–10 (p. 10), give the prefix constraints, objective and correspondence with stopping rules. Section 4 (p. 12 and the proof of Proposition 13 on p. 14) describes the optimal cutoff and why the variables vanish before it and reach their upper bounds from it onwards. The discussion on p. 5 gives the limiting success probability $1/e$. The deterministic cutoff needs no random seed; the convention $n+1$ means never hiring.
+- Niv Buchbinder, Kamal Jain and Mohit Singh, [*Secretary Problems via Linear Programming*, author’s IPCO 2010 version](https://www.cs.mcgill.ca/~mohit/publications/sec-ipco-final.pdf), §2, Figure 1 and Lemmas 1–2 (PDF pp. 6–7), give the classical linear program in the variables $p_i=x_i$. Lemma 3 gives the asymptotic upper bound. Journal version: *Mathematics of Operations Research* 39(1) (2014).

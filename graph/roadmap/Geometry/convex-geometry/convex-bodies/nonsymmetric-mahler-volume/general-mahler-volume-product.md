@@ -10,7 +10,7 @@ Mahler's conjecture for general convex bodies asserts that $M(K)\geq(n+1)^{n+1}/
 
 Fradelizi, Meyer and Zvavitch pose the equality case with the conjecture. In their paper, after the inequality $\mathcal{P}(K)\geq\mathcal{P}(\Delta_n)=\frac{(n+1)^{n+1}}{(n!)^{2}}$ for every convex body $K$ in $\mathbb{R}^n$, their (1): "It is also conjectured that equality in (1) is attained only if $K$ is a simplex." (Section 1). Their survey states: "For every convex body $K$ in $\mathbb{R}^{n}$, one has $\mathcal{P}(K)\geq\mathcal{P}(\Delta_{n})=\frac{(n+1)^{n+1}}{(n!)^{2}}$, where $\Delta_{n}$ is a simplex in $\mathbb{R}^{n}$, with equality if and only if $K=\Delta_{n}$." (Section 3, Conjecture 1), and records that "The case of equality in dimension $2$ was obtained by Meyer [Me2] for general bodies" (Section 3).
 
-The symmetric case is [the symmetric Mahler conjecture](symmetric-mahler-sharp-bound.md).
+The symmetric case is [the symmetric Mahler conjecture](../symmetric-mahler-volume-bound/symmetric-mahler-sharp-bound.md).
 
 OpenAI's manuscript "The Mahler Conjecture for General Convex Bodies" (September 22, 2026) states: "We resolve the Mahler conjecture for general convex bodies positively. For every convex body $K\subset\mathbb R^n$, $n\ge1$, with Santaló point $s(K)$, $|K|\,|(K-s(K))^\circ|\ge(n+1)^{n+1}/(n!)^2$, with equality exactly for simplices." (abstract). The source is an unrefereed preprint.
 
