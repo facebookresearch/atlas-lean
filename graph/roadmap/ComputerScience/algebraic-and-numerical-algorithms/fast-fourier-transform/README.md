@@ -97,7 +97,14 @@
 
 - [Exact complex DFT circuits below every fixed n log n bound at arbitrarily large orders](complex-dft-sub-nlogn-on-arbitrarily-large-orders.md)
 - [Finite abelian Fourier complexity and geometric-border feedback lower bound](finite-abelian-fourier-complexity-and-feedback-border.md)
-- [Batched Fourier complexity with joint rank and support errors](batched-fourier-complexity-with-joint-border-errors.md)
+- [Batched Fourier transforms and the joint error border](batched-fourier-transforms-and-the-joint-error-border.md)
+- [Exact circuits and feedback transfers lie in the joint error border](exact-circuits-lie-in-the-joint-error-border.md)
+- [Gate complexity under reindexing and of a batch](gate-complexity-under-reindexing-and-batching.md)
+- [Gate upper bound for batched Fourier transforms](gate-upper-bound-for-batched-fourier-transforms.md)
+- [Two-minor bound for the joint error border of a Fourier batch](two-minor-bound-for-the-joint-error-border-of-a-batch.md)
+- [Joint border lower bound for Fourier batches of bounded order](joint-border-lower-bound-for-batches-of-bounded-order.md)
+- [Joint border lower bound for Fourier batches of large order](joint-border-lower-bound-for-batches-of-large-order.md)
+- [Batched Fourier complexity with joint rank and support errors](batched-fourier-complexity-with-joint-rank-and-support-errors.md)
 - [Uniform exact positive-sign DFT with a logarithmic power saving in a scalar RAM](uniform-exact-dft-power-saving-ram.md)
 - [Uniform exact linear convolution with a logarithmic power saving in a scalar RAM](uniform-exact-linear-convolution-power-saving-ram.md)
 
