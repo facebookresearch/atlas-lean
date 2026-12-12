@@ -124,6 +124,5 @@ theorem gammaPDFReal_mass_fraction {a b r z u : ℝ} (ha : 0 < a) (hb : 0 < b) (
     Real.mul_rpow hz.le hu.1.le, Real.mul_rpow hz.le hv.le, Real.rpow_add hr a b, hp, he]
   field_simp [(Real.Gamma_pos_of_pos ha).ne', (Real.Gamma_pos_of_pos hb).ne',
     (Real.Gamma_pos_of_pos (add_pos ha hb)).ne']
-  ring
 
 end ProbabilityTheory
