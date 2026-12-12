@@ -87,8 +87,10 @@ noncomputable def baseline : Params 2 where
   δE_of_infected_eq_zero x hx := by simp [hx]
   δL := 1200 / 63.7
   δL_pos := by norm_num
-  K m m' := if m = 0 ∧ m' = 1 then 2000 else 0
-  K_nonneg m m' := by split_ifs <;> norm_num
+  K01 := 2000
+  K10 := 0
+  K01_nonneg := by norm_num
+  K10_nonneg := le_rfl
   ρ := 0.1 / 365
   ρ_pos := by norm_num
 

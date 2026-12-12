@@ -39,7 +39,8 @@ lockdown) the chain has generator `Q^m = (q^m_{xy})` (`Params.generator`): for `
 `q^m_{xy} = λ_m(x) = β_m i S(x) / N` if `y - x = (1, 0)`, `q^m_{xy} = μ_m(x) = γ_m i` if
 `y - x = (-1, 1)` and `q^m_{xy} = 0` otherwise, with `q^m_{xx} = -∑_{y ≠ x} q^m_{xy}`. The data
 (`Params`) are `β_m > 0`, `γ_m > 0`, a function `δ_E : E → [0, ∞)` with `δ_E(0, r) = 0`, `δ_L > 0`,
-switching costs `K_{mm'} ≥ 0` and a discount rate `ρ > 0`; the running costs are
+the sunk costs `K_{01} ≥ 0` of entering and `K_{10} ≥ 0` of exiting the lockdown, and a discount
+rate `ρ > 0`; the running costs are
 `c_m(i, r) = δ_E(i, r) i + δ_L 1{m = 1}` (`Params.cost`). The absorbing set is
 `Λ = {(i, r) ∈ E | i = 0}`.
 
@@ -81,26 +82,26 @@ theorem_wanted nested_optimal_stopping_lockdown {N : ℕ} (p : Params N) :
     ((∀ x, p.postValue x = continuationCost (p.generator 0) p.ρ (p.cost 0) p.postValue x) ∧
       ∀ x : State N, x.infected = 0 → p.postValue x = p.cost 0 x / p.ρ) ∧
     ((∀ x, 0 ≤ p.exitValue x) ∧
-      (∀ x, p.exitValue x = min (p.postValue x + p.K 1 0)
+      (∀ x, p.exitValue x = min (p.postValue x + p.K10)
         (continuationCost (p.generator 1) p.ρ (p.cost 1) p.exitValue x)) ∧
       (∀ φ : State N → ℝ, (∀ x, 0 ≤ φ x) →
-        (∀ x, φ x = min (p.postValue x + p.K 1 0)
+        (∀ x, φ x = min (p.postValue x + p.K10)
           (continuationCost (p.generator 1) p.ρ (p.cost 1) φ x)) → φ = p.exitValue) ∧
       ∀ x, IsStoppingTime (pathFiltration (p.generator 1) x)
-          (ctmcHittingTime (p.generator 1) x {y | p.exitValue y < p.postValue y + p.K 1 0}ᶜ) ∧
-        stoppedCost (p.isRateMatrix 1) p.ρ (p.cost 1) (fun y => p.postValue y + p.K 1 0)
-          (ctmcHittingTime (p.generator 1) x {y | p.exitValue y < p.postValue y + p.K 1 0}ᶜ)
+          (ctmcHittingTime (p.generator 1) x {y | p.exitValue y < p.postValue y + p.K10}ᶜ) ∧
+        stoppedCost (p.isRateMatrix 1) p.ρ (p.cost 1) (fun y => p.postValue y + p.K10)
+          (ctmcHittingTime (p.generator 1) x {y | p.exitValue y < p.postValue y + p.K10}ᶜ)
           x = p.exitValue x) ∧
     ((∀ x, 0 ≤ p.entryValue x) ∧
-      (∀ x, p.entryValue x = min (p.exitValue x + p.K 0 1)
+      (∀ x, p.entryValue x = min (p.exitValue x + p.K01)
         (continuationCost (p.generator 0) p.ρ (p.cost 0) p.entryValue x)) ∧
       (∀ ψ : State N → ℝ, (∀ x, 0 ≤ ψ x) →
-        (∀ x, ψ x = min (p.exitValue x + p.K 0 1)
+        (∀ x, ψ x = min (p.exitValue x + p.K01)
           (continuationCost (p.generator 0) p.ρ (p.cost 0) ψ x)) → ψ = p.entryValue) ∧
       ∀ x, IsStoppingTime (pathFiltration (p.generator 0) x)
-          (ctmcHittingTime (p.generator 0) x {y | p.entryValue y < p.exitValue y + p.K 0 1}ᶜ) ∧
-        stoppedCost (p.isRateMatrix 0) p.ρ (p.cost 0) (fun y => p.exitValue y + p.K 0 1)
-          (ctmcHittingTime (p.generator 0) x {y | p.entryValue y < p.exitValue y + p.K 0 1}ᶜ)
+          (ctmcHittingTime (p.generator 0) x {y | p.entryValue y < p.exitValue y + p.K01}ᶜ) ∧
+        stoppedCost (p.isRateMatrix 0) p.ρ (p.cost 0) (fun y => p.exitValue y + p.K01)
+          (ctmcHittingTime (p.generator 0) x {y | p.entryValue y < p.exitValue y + p.K01}ᶜ)
           x = p.entryValue x)
 
 end WantedExt.Biology.Epidemiology.LockdownOptimalStoppingWanted

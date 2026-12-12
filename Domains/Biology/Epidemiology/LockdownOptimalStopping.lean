@@ -21,8 +21,8 @@ continuous-time Markov chain on `E = {(i, r) ∈ ℕ² | i + r ≤ N}`. In polic
 (no lockdown, lockdown) an infection `(i, r) → (i + 1, r)` occurs at rate
 `λ_m(i, r) = β_m i S(i, r) / N`, where `S(i, r) = N - i - r`, and a recovery
 `(i, r) → (i - 1, r + 1)` at rate `μ_m(i, r) = γ_m i`. Running costs are
-`c_m(i, r) = δ_E(i, r) i + δ_L 1{m = 1}`, switching from mode `m` to mode `m'` costs `K_{mm'}`, and
-costs are discounted at rate `ρ`.
+`c_m(i, r) = δ_E(i, r) i + δ_L 1{m = 1}`, entering the lockdown costs `K_{01}` and exiting it
+`K_{10}`, and costs are discounted at rate `ρ`.
 
 This file sets up the model and the three value functions of the source:
 
@@ -42,7 +42,7 @@ of its driving steps.
 
 * `State N`: the state space `E`.
 * `infectionRate`, `recoveryRate`, `jumpRate`, `generator`: the rates and the generator `Q`.
-* `Params N`: the data `β_m, γ_m, δ_E, δ_L, K_{mm'}, ρ` of the problem with their hypotheses.
+* `Params N`: the data `β_m, γ_m, δ_E, δ_L, K_{01}, K_{10}, ρ` of the problem with their hypotheses.
 * `pathFiltration Q x`: the natural filtration of the chain with generator `Q` started at `x`.
 * `stoppedCost`, `stoppingValue`: the expected discounted cost of stopping at a random time and
   its infimum over stopping times.
@@ -224,8 +224,8 @@ theorem generator_self (β γ : ℝ) (x : State N) :
 /-- The data of the lockdown problem of Huberts and Thijssen (2023, Section 2): in policy mode
 `m ∈ {0, 1}` (`0` no lockdown, `1` lockdown) the infection rate `β m > 0` and the recovery rate
 `γ m > 0`; the per-patient cost `δ_E : E → [0, ∞)` with `δ_E(0, r) = 0`; the lockdown cost flow
-`δ_L > 0`; the switching costs `K m m' ≥ 0` from mode `m` to mode `m'`; and the discount rate
-`ρ > 0`. -/
+`δ_L > 0`; the sunk costs `K_{01} ≥ 0` of entering and `K_{10} ≥ 0` of exiting the lockdown; and
+the discount rate `ρ > 0`. -/
 structure Params (N : ℕ) where
   /-- The infection rate `β_m` in mode `m`. -/
   β : Fin 2 → ℝ
@@ -240,9 +240,12 @@ structure Params (N : ℕ) where
   /-- The lockdown cost flow `δ_L`. -/
   δL : ℝ
   δL_pos : 0 < δL
-  /-- The sunk cost `K_{mm'}` of switching from mode `m` to mode `m'`. -/
-  K : Fin 2 → Fin 2 → ℝ
-  K_nonneg : ∀ m m', 0 ≤ K m m'
+  /-- The sunk cost `K_{01}` of entering the lockdown (switching from mode `0` to mode `1`). -/
+  K01 : ℝ
+  /-- The sunk cost `K_{10}` of exiting the lockdown (switching from mode `1` to mode `0`). -/
+  K10 : ℝ
+  K01_nonneg : 0 ≤ K01
+  K10_nonneg : 0 ≤ K10
   /-- The discount rate `ρ`. -/
   ρ : ℝ
   ρ_pos : 0 < ρ
@@ -309,13 +312,13 @@ noncomputable def postValue (x : State N) : ℝ :=
 /-- The value in lockdown,
 `F(x) = inf_τ E¹_x [e^{-ρτ} (G(X_τ) + K_{10}) + ∫_0^τ e^{-ρt} c_1(X_t) dt]` (the source's (7)). -/
 noncomputable def exitValue (x : State N) : ℝ :=
-  stoppingValue (p.isRateMatrix 1) p.ρ (p.cost 1) (fun y => p.postValue y + p.K 1 0) x
+  stoppingValue (p.isRateMatrix 1) p.ρ (p.cost 1) (fun y => p.postValue y + p.K10) x
 
 /-- The value before the lockdown,
 `V(x) = inf_τ E⁰_x [e^{-ρτ} (F(X_τ) + K_{01}) + ∫_0^τ e^{-ρt} c_0(X_t) dt]` (the source's
 (9)). -/
 noncomputable def entryValue (x : State N) : ℝ :=
-  stoppingValue (p.isRateMatrix 0) p.ρ (p.cost 0) (fun y => p.exitValue y + p.K 0 1) x
+  stoppingValue (p.isRateMatrix 0) p.ρ (p.cost 0) (fun y => p.exitValue y + p.K01) x
 
 end Params
 
