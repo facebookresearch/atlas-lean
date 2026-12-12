@@ -9,7 +9,7 @@ Correctness reuses the same supported key and self-encrypted secret at every lay
 ## Depends on
 
 - [Gentry's bootstrapping theorem](../gentry-s-bootstrapping-theorem.md)
-- [Circular security from fully composable homomorphic encryption](../../circular-security-from-composable-homomorphic-encryption.md)
+- [Single-key circular security: distinguishing a self-encryption from an encryption of zero](../../chosen-ciphertext-security/public-key-encryption-notions-and-relations/circular-security.md)
 - [CPA security of public-key encryption families](../../../security-games/asymptotic-security/pub-cpasecure.md)
 
 ## Proof depends on
