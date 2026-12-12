@@ -203,7 +203,9 @@ only if $G$ is locally compact. The domains do not have to be groups and the map
 not have to be open, injective, or individually surjective.
 
 Source: H. Glöckner, R. Gramlich and T. Hartnick, [*Final Group Topologies, Kac-Moody
-Groups and Pontryagin Duality*](https://arxiv.org/pdf/math/0603537v3), Proposition 2.2, p. 8. -/
+Groups and Pontryagin Duality*](https://arxiv.org/pdf/math/0603537v3), Proposition 2.2, p. 8.
+The paper takes compact spaces to be Hausdorff (§1, p. 5); here the parameter spaces need
+only be countable unions of quasi-compact subsets. -/
 theorem baire_iff_locallyCompact [TopologicalSpace G] [IsTopologicalGroup G] [T2Space G]
     (hc : ∀ i, Continuous (p i)) (hg : Subgroup.closure (⋃ i, range (p i)) = ⊤) :
     BaireSpace G ↔ LocallyCompactSpace G := by
@@ -221,7 +223,9 @@ group topology for which these same maps are continuous. This compares group
 topologies; it does not assert a quotient map of the underlying spaces.
 
 Source: H. Glöckner, R. Gramlich and T. Hartnick, [*Final Group Topologies, Kac-Moody
-Groups and Pontryagin Duality*](https://arxiv.org/pdf/math/0603537v3), Proposition 2.2, p. 8. -/
+Groups and Pontryagin Duality*](https://arxiv.org/pdf/math/0603537v3), Proposition 2.2, p. 8.
+The paper takes compact spaces to be Hausdorff (§1, p. 5); here the parameter spaces need
+only be countable unions of quasi-compact subsets. -/
 theorem eq_finalFamily (t : GroupTopology G) [@T2Space G t.toTopologicalSpace]
     [@BaireSpace G t.toTopologicalSpace] (hc : ∀ i, Continuous[_, t.toTopologicalSpace] (p i))
     (hg : Subgroup.closure (⋃ i, range (p i)) = ⊤) : t = finalFamily p := by
@@ -262,10 +266,10 @@ variable {I : Type*} {A : I → Type*} [∀ i, TopologicalSpace (A i)] [Countabl
 
 include hc hg in
 /-- **Homomorphisms out of a Baire group can be tested on generators.** Under the
-countable sigma-compact generation hypothesis, a homomorphism from the resulting
-Hausdorff Baire group into any topological group is continuous precisely when all its
-composites with the given generating maps are continuous. The target need not be
-Hausdorff or locally compact.
+hypothesis that countably many continuous maps from sigma-compact spaces algebraically
+generate a Hausdorff Baire group, a homomorphism from that group into any topological
+group is continuous precisely when all its composites with the generating maps are
+continuous. The target need not be Hausdorff or locally compact.
 
 Source: This mapping property is derived here from the final group topology in
 H. Glöckner, R. Gramlich and T. Hartnick, [*Final Group Topologies, Kac-Moody Groups
