@@ -179,9 +179,12 @@ on the random profile `(λ, γ)` with law `μ` (the marks of the later infection
   `E[(λ(t) - λ(u))² (λ(u) - λ(s))²] ≤ (ψ₁(t) - ψ₁(s))^{β₁}` for `s < u < t`, with `α₁ > 1/2`,
   `β₁ > 1` and nondecreasing continuous `φ₁`, `ψ₁`, and the same for `γ`.
 
-The source states them for the profiles of the later infections. The theorems below assume them for
-the initial profiles too, since the kernels of the fluctuation system with the initial profile
-need them to be continuous in time. -/
+The source states them for the profiles of the later infections only. The theorems below assume
+them for the initial profiles too, as the continuity of the limit of the fluctuations needs it: if a
+fraction `p ∈ (0, 1)` of the individuals is initially infected with `λ₀ = 1{t < 1}`, `γ₀ = 0` and
+the others have `λ₀ = 0`, `γ₀ = 1`, while the later profiles are `λ = (1 - t)₊`, `γ = 0`, then
+`√N (F̄^N - F̄) = √N (p_N - p) 1{t < 1}` plus a continuous term, where `p_N` is the initial
+fraction of infected individuals, and the limit jumps at `t = 1`. -/
 structure FluctuationAssumptions (μ : Measure E) (lam γ : E → ℝ → ℝ) : Prop where
   /-- (2.4) and (2.5): the pieces, the breakpoints, the Hölder moduli of the pieces and the
   Hölder distribution functions of the inner breakpoints. -/

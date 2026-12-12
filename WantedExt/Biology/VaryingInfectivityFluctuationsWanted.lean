@@ -37,17 +37,23 @@ covers unbounded infectivity; `x` below is any solution of its Volterra system. 
 convergence is stated on `[0, T]`, for every `T`, with the product of the J1 topologies on
 `D([0, T])`; the source states it on `[0, ∞)`, for which convergence on `[0, T]` follows at the
 times `T` where the limit is continuous (the limits of the fluctuations are continuous). The
-infection
-times are driven by exponential thresholds, as in the law of large numbers, which gives the same law
-as the Poisson random measures of the source. The limit of the proportions is the one with
-`F̄(r)` in the exponent of the first term of `Ū` (the source prints `F̄(s)` there).
+infection times are driven by exponential thresholds, as in the law of large numbers, which gives
+the same law as the Poisson random measures of the source. The limit of the proportions is the one
+with `F̄(r)` in the exponent of the first term of `Ū` (the source prints `F̄(s)` there).
+
+Every statement is in the model of `Model`: independent marks, profiles with `0 ≤ λ ≤ λ_*`,
+`0 ≤ γ ≤ 1` and infectivity ending before susceptibility starts, and infection at the hazard
+`γ F̄^N` through standard exponential thresholds. The statements on the fluctuations assume the
+Assumptions 2.4–2.6 for both the initial profiles (law `μ₀`) and the later ones (law `μ`): the
+source states them only for the later profiles, but its conclusion that the limit of the
+fluctuations is continuous needs them for the initial profiles too (see `FluctuationAssumptions`).
 
 ## References
 
 * A.-B. Zotsa-Ngoufack, *Functional central limit theorems for epidemic models with varying
   infectivity and waning immunity*, ESAIM: Probability and Statistics 29 (2025) 45–112,
-  doi:10.1051/ps/2024015 (arXiv:2311.02260): Section 2 (Theorems 2.2 and 2.10, Corollary 2.11),
-  Section 4 (Proposition 4.8 and Corollary 4.11).
+  doi:10.1051/ps/2024015 (arXiv:2311.02260): Section 2 (Assumptions 2.4–2.6, Definition 2.7,
+  Lemma 2.9, Theorems 2.2 and 2.10), Section 4 (Proposition 4.8 and Corollaries 4.9 and 4.11).
 -/
 
 @[expose] public section
@@ -86,13 +92,13 @@ structure Model (Ω E : Type*) [MeasurableSpace Ω] [MeasurableSpace E] where
 
 variable {Ω E : Type*} [MeasurableSpace Ω] [MeasurableSpace E]
 
-/-- **Moment bounds** (Zotsa-Ngoufack, Proposition 4.8 and Corollary 4.11). For `k ≥ 1`, `T ≥ 0`
-and a solution `x = (S̄, F̄)` of the Volterra system there is `C` with
+/-- **Moment bounds** (Zotsa-Ngoufack, Proposition 4.8 and Corollary 4.9). In the model of `Model`,
+for `k ≥ 1`, `T ≥ 0` and a solution `x = (S̄, F̄)` of the Volterra system there is `C` with
 `E |S̄^N(t) - S̄(t)|^k ≤ C N^{-k/2}` and `E |F̄^N(t) - F̄(t)|^k ≤ C N^{-k/2}` for `N ≥ k` and
 `t ∈ [0, T]`.
 
 Source: A.-B. Zotsa-Ngoufack, "Functional central limit theorems for epidemic models with varying
-infectivity and waning immunity", arXiv:2311.02260, Section 4 (Proposition 4.8 and Corollary 4.11);
+infectivity and waning immunity", arXiv:2311.02260, Section 4 (Proposition 4.8 and Corollary 4.9);
 published in ESAIM: Probability and Statistics 29 (2025) 45–112 (doi:10.1051/ps/2024015). -/
 theorem_wanted moment_bounds (M : Model Ω E) [IsProbabilityMeasure M.P] {x : ℝ → ℝ × ℝ}
     (hx : IsVolterraSolution M.μ₀ M.μ M.lam M.γ x) {k : ℕ} (hk : 0 < k) {T : ℝ} (hT : 0 ≤ T) :
@@ -102,21 +108,22 @@ theorem_wanted moment_bounds (M : Model Ω E) [IsProbabilityMeasure M.P] {x : �
       ∫ ω, |(populationState M.lam M.γ M.marks M.B M.τ N ω t).2 - (x t).2| ^ k ∂M.P ≤
         C * (N : ℝ) ^ (-(k : ℝ) / 2)
 
-/-- **Almost sure convergence at a fixed time** (Zotsa-Ngoufack, Section 4, after Proposition 4.8):
-for every `t ≥ 0`, the mean susceptibility and infectivity converge almost surely to
+/-- **Almost sure convergence at a fixed time** (Zotsa-Ngoufack, Corollary 4.11). In the model of
+`Model`, for every `t ≥ 0`, the mean susceptibility and infectivity converge almost surely to
 `(S̄(t), F̄(t))` (the individuals `k = 1, …, N` being the first `N` of the same family).
 
 Source: A.-B. Zotsa-Ngoufack, "Functional central limit theorems for epidemic models with varying
-infectivity and waning immunity", arXiv:2311.02260, Section 4; published in ESAIM: Probability and
-Statistics 29 (2025) 45–112 (doi:10.1051/ps/2024015). -/
+infectivity and waning immunity", arXiv:2311.02260, Section 4, Corollary 4.11; published in ESAIM:
+Probability and Statistics 29 (2025) 45–112 (doi:10.1051/ps/2024015). -/
 theorem_wanted ae_tendsto_populationState (M : Model Ω E) [IsProbabilityMeasure M.P]
     {x : ℝ → ℝ × ℝ} (hx : IsVolterraSolution M.μ₀ M.μ M.lam M.γ x) {t : ℝ} (ht : 0 ≤ t) :
     ∀ᵐ ω ∂M.P, Tendsto (fun N : ℕ => populationState M.lam M.γ M.marks M.B M.τ N ω t) atTop
       (𝓝 (x t))
 
-/-- **Law of large numbers for the proportions** (Zotsa-Ngoufack, Theorem 2.2). For a solution
-`x = (S̄, F̄)` of the Volterra system and `T ≥ 0` at which the limits `Ū`, `Ī` are continuous, the
-proportions of uninfected and infected individuals converge in probability in `D([0, T])²` to
+/-- **Law of large numbers for the proportions** (Zotsa-Ngoufack, Theorem 2.2). In the model of
+`Model`, for a solution `x = (S̄, F̄)` of the Volterra system and `T > 0` at which the limits `Ū`,
+`Ī` are continuous, the proportions of uninfected and infected individuals converge in probability
+in `D([0, T])²` to
 `(Ū, Ī)`: for every `ε > 0` the probability that the J1 distance of either component exceeds `ε`
 tends to `0`.
 
@@ -124,7 +131,7 @@ Source: A.-B. Zotsa-Ngoufack, "Functional central limit theorems for epidemic mo
 infectivity and waning immunity", arXiv:2311.02260, Section 2, Theorem 2.2; published in ESAIM:
 Probability and Statistics 29 (2025) 45–112 (doi:10.1051/ps/2024015). -/
 theorem_wanted proportions_tendsto_probability (M : Model Ω E) [IsProbabilityMeasure M.P]
-    {x : ℝ → ℝ × ℝ} (hx : IsVolterraSolution M.μ₀ M.μ M.lam M.γ x) {T : ℝ} (hT : 0 ≤ T)
+    {x : ℝ → ℝ × ℝ} (hx : IsVolterraSolution M.μ₀ M.μ M.lam M.γ x) {T : ℝ} (hT : 0 < T)
     (hU : ContinuousAt (barU M.μ₀ M.μ M.lam M.γ x) T) (hI : ContinuousAt (barI M.μ₀ M.μ M.lam x) T)
     {ε : ℝ} (hε : 0 < ε) :
     Tendsto (fun N : ℕ => M.P {ω | ENNReal.ofReal ε <
@@ -133,8 +140,9 @@ theorem_wanted proportions_tendsto_probability (M : Model Ω E) [IsProbabilityMe
           (edist (toSkorokhod T fun t => infectedFraction M.lam M.marks M.B M.τ N ω t)
               (toSkorokhod T (barI M.μ₀ M.μ M.lam x)))}) atTop (𝓝 0)
 
-/-- **The fluctuation system has a unique continuous solution** (Zotsa-Ngoufack, Lemma 2.9). Under
-the assumptions on `(λ, γ)`, for every pair of continuous paths `(J, M)` the system
+/-- **The fluctuation system has a unique continuous solution** (Zotsa-Ngoufack, Lemma 2.9). In the
+model of `Model` with Assumptions 2.4–2.6 for the initial profiles (law `μ₀`) and the later ones
+(law `μ`), for every pair of continuous paths `(J, M)` the system
 `SolvesFluctuationSystem` has a continuous solution `(S, F)` on `[0, ∞)`, and any two continuous
 solutions agree on `[0, ∞)`.
 
@@ -153,14 +161,15 @@ theorem_wanted fluctuationSystem_existsUnique (M : Model Ω E) {x : ℝ → ℝ 
       SolvesFluctuationSystem M.μ₀ M.μ M.lam M.γ x J Mh S' F' →
       ∀ t ≥ 0, S t = S' t ∧ F t = F' t
 
-/-- **The Gaussian noise and the fluctuation limit** (Zotsa-Ngoufack, Definition 2.8 and
-Theorem 2.10). Under the assumptions on `(λ, γ)` there is a probability space with a continuous
+/-- **The Gaussian noise and the fluctuation limit** (Zotsa-Ngoufack, Definition 2.7 and
+Theorem 2.10). In the model of `Model` with Assumptions 2.4–2.6 for the initial profiles (law `μ₀`)
+and the later ones (law `μ`) there is a probability space with a continuous
 centered Gaussian process `(Ĵ, M̂)` whose covariances are those of the susceptibility and
 infectivity of one individual infected at rate `γ F̄` (`limitCov`), and continuous paths
 `(Ŝ, F̂)` that solve the fluctuation system driven by `(Ĵ, M̂)` almost surely.
 
 Source: A.-B. Zotsa-Ngoufack, "Functional central limit theorems for epidemic models with varying
-infectivity and waning immunity", arXiv:2311.02260, Section 2, Definition 2.8 and Theorem 2.10;
+infectivity and waning immunity", arXiv:2311.02260, Section 2, Definition 2.7 and Theorem 2.10;
 published in ESAIM: Probability and Statistics 29 (2025) 45–112 (doi:10.1051/ps/2024015). -/
 theorem_wanted exists_fluctuation_limit (M : Model Ω E) {x : ℝ → ℝ × ℝ}
     (hx : IsVolterraSolution M.μ₀ M.μ M.lam M.γ x)
@@ -181,8 +190,9 @@ theorem_wanted exists_fluctuation_limit (M : Model Ω E) {x : ℝ → ℝ × ℝ
       ∀ᵐ ω ∂P', SolvesFluctuationSystem M.μ₀ M.μ M.lam M.γ x (fun t => Jh t ω) (fun t => Mh t ω)
         (fun t => Sh t ω) (fun t => Fh t ω)
 
-/-- **Functional central limit theorem** (Zotsa-Ngoufack, Theorem 2.10). Under the assumptions on
-`(λ, γ)`, the fluctuations `(Ŝ^N, F̂^N) = √N (S̄^N - S̄, F̄^N - F̄)` converge in distribution in
+/-- **Functional central limit theorem** (Zotsa-Ngoufack, Theorem 2.10). In the model of `Model`
+with Assumptions 2.4–2.6 for the initial profiles (law `μ₀`) and the later ones (law `μ`), the
+fluctuations `(Ŝ^N, F̂^N) = √N (S̄^N - S̄, F̄^N - F̄)` converge in distribution in
 `D([0, T])²` (with the product of the J1 topologies) to the solution `(Ŝ, F̂)` of the fluctuation
 system driven by the continuous centered Gaussian process `(Ĵ, M̂)` with the covariances of
 `limitCov`: for every bounded continuous `Φ` on `D([0, T])²`, `E Φ(Ŝ^N, F̂^N) → E Φ(Ŝ, F̂)`.
