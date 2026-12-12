@@ -42,7 +42,7 @@ The model, the definitions and the results below are those of Dániel Keliger an
 "Concentration and mean field approximation results for Markov processes on large networks",
 Stochastic Processes and their Applications 200 (2026), 105003,
 https://doi.org/10.1016/j.spa.2026.105003. Section and result numbers cited in this file are
-those of arXiv:2408.16908v2, whose numbering the published article follows.
+those of arXiv:2408.16908v2.
 -/
 
 @[expose] public section
@@ -113,7 +113,9 @@ noncomputable def incomingRate (r : Rates V S) (m : ℕ) (i : V) : ℝ :=
   (m.factorial : ℝ)⁻¹ * ∑ js : Fin m → V, totalRate r m js i
 
 /-- `d` is the maximal incoming rate `δ_max`: the greatest incoming rate `incomingRate r m i`
-over the vertices `i` and the interaction orders `1 ≤ m ≤ M`, self-interactions excluded.
+over the vertices `i` and the interaction orders `1 ≤ m ≤ M`, self-interactions excluded. No `d`
+has the property when `M = 0`, where there is no such order, exactly as the source leaves
+`δ_max` undefined there.
 
 Source: Dániel Keliger and Balázs Ráth, "Concentration and mean field approximation results for
 Markov processes on large networks", Stochastic Processes and their Applications 200 (2026),
