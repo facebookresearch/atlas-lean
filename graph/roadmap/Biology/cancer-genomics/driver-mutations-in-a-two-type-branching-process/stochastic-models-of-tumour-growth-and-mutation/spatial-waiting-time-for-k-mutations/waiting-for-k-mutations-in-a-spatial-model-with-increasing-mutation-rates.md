@@ -35,6 +35,15 @@ $$
 
 in distribution as $N\to\infty$.
 
+## Remarks
+
+The other mutation-rate regimes and distance limits remain on the pages
+[Fast later mutations](../../tendsto-in-distribution-waiting-time-fas.md),
+[Nucleation regime](../../tendsto-waiting-time-nucleation.md),
+[Mixed regime](../../tendsto-waiting-time-mixed.md),
+[Distance under fast later mutations](../../tendsto-first-mutation-distance-fast.md), and
+[Distance in the mixed regime](../../tendsto-first-mutation-distance-mixed.md).
+
 ## Sources
 
 - Brian Chao and Jason Schweinsberg, "A spatial mutation model with increasing mutation rates",
