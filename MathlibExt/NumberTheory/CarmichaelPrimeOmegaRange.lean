@@ -342,6 +342,30 @@ private theorem dvd_lcmUpto_pow_three {n Y : ℕ} (hn : n ≠ 0)
     · rw [Nat.factorization_eq_zero_of_not_dvd hrn]; exact Nat.zero_le _
   · rw [Nat.factorization_eq_zero_of_not_prime n hr]; exact Nat.zero_le _
 
+/-- Assume that for every natural modulus `m ≥ 2` and every natural residue `c` coprime to `m`,
+there is a prime `p ≡ c [MOD m]` with `p ≤ C m log² m`. For any natural `d ≥ 2`, there are a
+prime `p` and a natural `k` with `p = d * k + 1`, `1 ≤ k`, `p ≤ C d log² d`, and
+`k < C log² d`. -/
+private theorem exists_prime_eq_mul_add_one (C : ℝ)
+    (hC : ∀ d : ℕ, 2 ≤ d → ∀ c : ℕ, Nat.Coprime c d →
+      ∃ p : ℕ, p.Prime ∧ p ≡ c [MOD d] ∧ (p : ℝ) ≤ C * d * Real.log d ^ 2)
+    (d : ℕ) (hd : 2 ≤ d) :
+    ∃ p k : ℕ, p.Prime ∧ p = d * k + 1 ∧ 1 ≤ k ∧ (p : ℝ) ≤ C * d * Real.log d ^ 2 ∧
+      (k : ℝ) < C * Real.log d ^ 2 := by
+  obtain ⟨p, hp, hpmod, hple⟩ := hC d hd 1 (Nat.coprime_one_left _)
+  obtain ⟨k, hk⟩ := (Nat.modEq_iff_exists_eq_add hp.one_lt.le).mp hpmod.symm
+  have hpk : p = d * k + 1 := by rw [hk, Nat.add_comm 1 (d * k)]
+  refine ⟨p, k, hp, hpk, ?_, hple, ?_⟩
+  · by_contra! h
+    have h0 : k = 0 := Nat.lt_one_iff.mp h
+    rw [h0, mul_zero, zero_add] at hpk
+    exact hp.one_lt.ne' hpk
+  · have hd0 : (0 : ℝ) < d := by exact_mod_cast (by omega : 0 < d)
+    rw [hpk] at hple
+    push_cast at hple
+    rw [← mul_lt_mul_iff_of_pos_left hd0]
+    linarith
+
 /-- The pool: by the Heath-Brown hypothesis and the pigeonhole principle, some `k₀ ≤ K` has
 at least `R` primes of the form `d k₀ + 1` with `d ∣ L`. -/
 private theorem exists_pool (C : ℝ) (hCpos : 0 < C)
@@ -363,41 +387,15 @@ private theorem exists_pool (C : ℝ) (hCpos : 0 < C)
   set 𝒜 := Q.powerset.filter Finset.Nonempty with h𝒜
   have hmem𝒜 : ∀ A ∈ 𝒜, A ⊆ Q ∧ A.Nonempty := fun A hA => by
     simpa [h𝒜] using hA
-  have hex : ∀ A ∈ 𝒜, ∃ p : ℕ, p.Prime ∧ p ≡ 1 [MOD ∏ q ∈ A, q] ∧
-      (p : ℝ) ≤ C * (∏ q ∈ A, q : ℕ) * Real.log (∏ q ∈ A, q : ℕ) ^ 2 := fun A hA =>
-    hC _ (hdA2 A (hmem𝒜 A hA).1 (hmem𝒜 A hA).2) 1 (Nat.coprime_one_left _)
-  choose! pA hpA using hex
-  set kA : Finset ℕ → ℕ := fun A => (pA A - 1) / ∏ q ∈ A, q with hkA
-  have hkA_eq : ∀ A ∈ 𝒜, pA A = (∏ q ∈ A, q) * kA A + 1 := by
-    intro A hA
-    have hp := hpA A hA
-    have hdvd : (∏ q ∈ A, q) ∣ pA A - 1 :=
-      (Nat.modEq_iff_dvd' hp.1.one_lt.le).mp hp.2.1.symm
-    rw [hkA, Nat.mul_div_cancel' hdvd, Nat.sub_add_cancel hp.1.one_lt.le]
-  have hkA_pos : ∀ A ∈ 𝒜, 1 ≤ kA A := by
-    intro A hA
-    have h1 := hkA_eq A hA
-    have h2 := (hpA A hA).1.two_le
-    by_contra! h
-    have h0 : kA A = 0 := Nat.lt_one_iff.mp h
-    rw [h0, mul_zero, zero_add] at h1
-    omega
+  choose! pA kA hpA hkA_eq hkA_pos _ hkA_lt using fun A (hA : A ∈ 𝒜) =>
+    exists_prime_eq_mul_add_one C hC (∏ q ∈ A, q) (hdA2 A (hmem𝒜 A hA).1 (hmem𝒜 A hA).2)
   have hkA_le : ∀ A ∈ 𝒜, kA A ≤ K := by
     intro A hA
     have h2 := hdA2 A (hmem𝒜 A hA).1 (hmem𝒜 A hA).2
-    have hd : (0 : ℝ) < (∏ q ∈ A, q : ℕ) := by exact_mod_cast (by omega : 0 < ∏ q ∈ A, q)
-    have hle := (hpA A hA).2.2
-    rw [hkA_eq A hA] at hle
-    push_cast at hle
-    have hlt : (kA A : ℝ) < C * Real.log (∏ q ∈ A, q : ℕ) ^ 2 := by
-      by_contra! hcon
-      have := mul_le_mul_of_nonneg_left hcon hd.le
-      push_cast at this
-      nlinarith
     have hmono : C * Real.log (∏ q ∈ A, q : ℕ) ^ 2 ≤ C * Real.log L ^ 2 := by
       gcongr
       exact_mod_cast Nat.le_of_dvd hL0 (hdsub A (hmem𝒜 A hA).1)
-    have : (kA A : ℝ) < K := lt_of_lt_of_le hlt (hmono.trans hK0)
+    have : (kA A : ℝ) < K := lt_of_lt_of_le (hkA_lt A hA) (hmono.trans hK0)
     exact_mod_cast this.le
   have h𝒜card : 𝒜.card = 2 ^ Q.card - 1 := by
     have : 𝒜 = Q.powerset.erase ∅ := by
@@ -432,7 +430,7 @@ private theorem exists_pool (C : ℝ) (hCpos : 0 < C)
   · intro p hp
     obtain ⟨A, hA, rfl⟩ := Finset.mem_image.mp hp
     have hA' := hmem𝒜₀ A hA
-    refine ⟨(hpA A hA'.1).1, ∏ q ∈ A, q, hdsub A (hmem𝒜 A hA'.1).1, ?_⟩
+    refine ⟨hpA A hA'.1, ∏ q ∈ A, q, hdsub A (hmem𝒜 A hA'.1).1, ?_⟩
     rw [hkA_eq A hA'.1, hA'.2]
 
 /-- The extra prime `P = L k₀ k₁ + 1`, with `k₁ ≤ K`, from the Heath-Brown hypothesis. -/
@@ -443,25 +441,9 @@ private theorem exists_extra_prime (C : ℝ) (hCpos : 0 < C)
     (hK1 : C * Real.log (L * K) ^ 2 ≤ K) :
     ∃ P k1 : ℕ, P.Prime ∧ P - 1 = L * (k0 * k1) ∧ 1 ≤ k1 ∧ k1 ≤ K := by
   have hLk0 : 2 ≤ L * k0 := by nlinarith
-  obtain ⟨P, hPp, hPmod, hPle⟩ := hC (L * k0) hLk0 1 (Nat.coprime_one_left _)
-  have hPdvd : L * k0 ∣ P - 1 := (Nat.modEq_iff_dvd' hPp.one_lt.le).mp hPmod.symm
-  obtain ⟨k1, hk1⟩ := hPdvd
-  refine ⟨P, k1, hPp, by rw [hk1, mul_assoc], ?_, ?_⟩
-  · by_contra! h
-    have h0 : k1 = 0 := Nat.lt_one_iff.mp h
-    rw [h0, mul_zero] at hk1
-    have := hPp.two_le
-    omega
-  · have hpos : (0 : ℝ) < (L * k0 : ℕ) := by exact_mod_cast (by omega : 0 < L * k0)
-    have hPeq : (P : ℝ) = (L * k0 : ℕ) * k1 + 1 := by
-      have : P = L * k0 * k1 + 1 := by rw [← hk1, Nat.sub_add_cancel hPp.one_lt.le]
-      rw [this]; push_cast; ring
-    have hlt : (k1 : ℝ) < C * Real.log (L * k0 : ℕ) ^ 2 := by
-      by_contra! hcon
-      have := mul_le_mul_of_nonneg_left hcon hpos.le
-      rw [hPeq] at hPle
-      nlinarith
-    have hmono : C * Real.log (L * k0 : ℕ) ^ 2 ≤ C * Real.log (L * K) ^ 2 := by
+  obtain ⟨P, k1, hPp, hPeq, hk1, -, hlt⟩ := exists_prime_eq_mul_add_one C hC (L * k0) hLk0
+  refine ⟨P, k1, hPp, by rw [hPeq, Nat.add_sub_cancel, mul_assoc], hk1, ?_⟩
+  · have hmono : C * Real.log (L * k0 : ℕ) ^ 2 ≤ C * Real.log (L * K) ^ 2 := by
       have hlog0 : 0 ≤ Real.log (L * k0 : ℕ) := Real.log_nonneg (by exact_mod_cast (by omega))
       gcongr
       push_cast
@@ -554,33 +536,17 @@ private theorem exists_prime_count (C : ℝ) (hCpos : 0 < C)
   have haT : 2 ≤ a * T := by
     calc 2 = 1 * 2 := by ring
       _ ≤ a * T := Nat.mul_le_mul ha hT
-  obtain ⟨ℓ, hℓp, hℓmod, hℓle⟩ := hC (a * T) haT 1 (Nat.coprime_one_left _)
-  have hℓdvd : a * T ∣ ℓ - 1 := (Nat.modEq_iff_dvd' hℓp.one_lt.le).mp hℓmod.symm
-  obtain ⟨j', hj'⟩ := hℓdvd
-  have hj'pos : 1 ≤ j' := by
-    by_contra! h
-    have h0 : j' = 0 := Nat.lt_one_iff.mp h
-    rw [h0, mul_zero] at hj'
-    have := hℓp.two_le
-    omega
-  have hℓeq : ℓ = a * (T * j') + 1 := by
-    rw [← mul_assoc, ← hj', Nat.sub_add_cancel hℓp.one_lt.le]
-  have haTR : (0 : ℝ) < (a * T : ℕ) := by exact_mod_cast (by omega : 0 < a * T)
+  obtain ⟨ℓ, j', hℓp, hℓj', hj'pos, hℓle, hj'lt⟩ := exists_prime_eq_mul_add_one C hC (a * T) haT
+  have hℓeq : ℓ = a * (T * j') + 1 := by rw [hℓj', mul_assoc]
   have hlogaT : 0 ≤ Real.log (a * T : ℕ) := Real.log_nonneg (by exact_mod_cast (by omega))
   have hDT : ((a * T : ℕ) : ℝ) ≤ D * T := by
     push_cast
     exact_mod_cast Nat.mul_le_mul_right T haD
   refine ⟨ℓ, T * j', hℓp, hℓeq, Nat.le_mul_of_pos_right T hj'pos, ?_, ?_⟩
   · have hlt : ((T * j' : ℕ) : ℝ) < C * T * Real.log (a * T : ℕ) ^ 2 := by
-      have h1 : (ℓ : ℝ) = (a * T : ℕ) * j' + 1 := by
-        rw [hℓeq]; push_cast; ring
-      have h3 : (j' : ℝ) < C * Real.log (a * T : ℕ) ^ 2 := by
-        by_contra! hcon
-        have := mul_le_mul_of_nonneg_left hcon haTR.le
-        nlinarith
       have hT0 : (0 : ℝ) < T := by exact_mod_cast (by omega : 0 < T)
       calc ((T * j' : ℕ) : ℝ) = T * j' := by push_cast; ring
-        _ < T * (C * Real.log (a * T : ℕ) ^ 2) := mul_lt_mul_of_pos_left h3 hT0
+        _ < T * (C * Real.log (a * T : ℕ) ^ 2) := mul_lt_mul_of_pos_left hj'lt hT0
         _ = C * T * Real.log (a * T : ℕ) ^ 2 := by ring
     have hmono : C * T * Real.log (a * T : ℕ) ^ 2 ≤ C * T * Real.log (D * T) ^ 2 := by
       gcongr
