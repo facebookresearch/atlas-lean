@@ -5,7 +5,3 @@ eight vertices lie on $S$. A diagonal joining opposite vertices is a diameter of
 edge length $a$ of the cube satisfies $D^2=3a^2$.
 
 Source: Euclid, *Elements*, [Book XIII, Proposition 15](https://mathcs.clarku.edu/~djoyce/elements/bookXIII/propXIII15.html).
-
-## Depends on
-
-- [Regular convex polytope](is-regular.md)
