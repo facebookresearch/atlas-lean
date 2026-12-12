@@ -11,6 +11,7 @@ module
 public import Batteries.Util.ProofWanted
 public import MathlibExt.AlgebraicGeometry.LogStructures
 
+import MathlibExt.AlgebraicGeometry.LogarithmicGeometryCharacteristicFiberComparison
 import Mathlib.CategoryTheory.Sites.Point.Over
 import Mathlib.CategoryTheory.Sites.Point.Skyscraper
 import Mathlib.GroupTheory.Congruence.Basic
@@ -318,43 +319,6 @@ private theorem isoSharp {P Q : CommMonCat.{w}} (hP : IsSharpMonoid P)
   have h := hP (e.inv q) (hq.map e.inv.hom)
   have he := congrArg e.hom h
   simpa using he
-
-private theorem fiberUnitImage {C : Type u} [Category.{v} C]
-    (J : GrothendieckTopology C) (O : RingSheaf J) (p : J.Point.{max u v})
-    (r : (p.sheafFiber (A := CommMonCat)).obj (ringMonoids J O)) :
-    (∃ t : (p.sheafFiber (A := CommMonCat)).obj (units J O),
-      p.sheafFiber.map (unitInclusion J O) t = r) ↔
-      IsUnit r := by
-  constructor
-  · rintro ⟨t, rfl⟩
-    obtain ⟨X, x, z, rfl⟩ := p.toPresheafFiber_jointly_surjective t
-    change IsUnit (p.presheafFiber.map (unitInclusion J O).hom
-      (p.toPresheafFiber X x (units J O).obj z))
-    rw [p.toPresheafFiber_naturality_apply]
-    exact z.isUnit.map (p.toPresheafFiber X x (ringMonoids J O).obj).hom
-  · intro hr
-    obtain ⟨s, hs⟩ := hr.exists_right_inv
-    obtain ⟨X, x, a, b, ha, hb⟩ :=
-      p.toPresheafFiber_jointly_surjective₂ (P := (ringMonoids J O).obj) r s
-    have he : p.toPresheafFiber X x (ringMonoids J O).obj (a * b) =
-        p.toPresheafFiber X x (ringMonoids J O).obj 1 := by
-      rw [map_mul, ha, hb, map_one]
-      exact hs
-    obtain ⟨Y, f, y, hy, hab⟩ :=
-      (p.toPresheafFiber_eq_iff' (P := (ringMonoids J O).obj) X x (a * b) 1).mp he
-    let a' := (ringMonoids J O).obj.map f.op a
-    let b' := (ringMonoids J O).obj.map f.op b
-    have he' : a' * b' = 1 := by simpa only [map_mul, map_one] using hab
-    let z : (units J O).obj.obj (op Y) :=
-      ⟨a', b', he', by simpa only [mul_comm] using he'⟩
-    refine ⟨p.toPresheafFiber Y y (units J O).obj z, ?_⟩
-    change p.presheafFiber.map (unitInclusion J O).hom
-      (p.toPresheafFiber Y y (units J O).obj z) = r
-    rw [p.toPresheafFiber_naturality_apply (unitInclusion J O).hom]
-    change p.toPresheafFiber Y y (ringMonoids J O).obj
-      ((ringMonoids J O).obj.map f.op a) = r
-    rw [p.toPresheafFiber_w_apply, hy]
-    exact ha
 
 private def overFiberNatIso {C : Type u} [Category.{v} C]
     (J : GrothendieckTopology C) (p : J.Point.{max u v}) {V : C}
