@@ -32,6 +32,28 @@ example : field migrationRates interiorState 0 = -9 / 8 ∧
     field migrationRates interiorState 2 = 0 := by
   norm_num [field, migrationRates, interiorState]
 
+-- The two allele derivatives differ. Using q' for both gives 21/8 instead of 5/2.
+example : let R : Rates := ⟨1, 2, 0, 0⟩
+    field R interiorState 0 = 3 / 8 ∧ field R interiorState 1 = 7 / 16 ∧
+      2 * R.a * field R interiorState 0 + 2 * R.b * field R interiorState 1 = 5 / 2 := by
+  dsimp only
+  refine ⟨by norm_num [field, interiorState], by norm_num [field, interiorState], ?_⟩
+  rw [fitness_derivative_variance ⟨1, 2, 0, 0⟩ rfl interiorState,
+    MathlibExt.Biology.PopulationGenetics.Linkage.sum_four]
+  norm_num [gametes, interiorState, score]
+
+-- The printed expressions are numerators. The actual derivatives divide by x₁² = 9/256.
+example : let x := gametes interiorState
+    let v := gameteField ⟨1, 2, 3, 0⟩ x
+    let n3 := v (false, true) * x (true, true) - x (false, true) * v (true, true)
+    let n2 := v (true, false) * x (true, true) - x (true, false) * v (true, true)
+    n3 = -3 / 256 ∧ n2 = -15 / 128 ∧
+      n3 / x (true, true) ^ 2 = -1 / 3 ∧ n2 / x (true, true) ^ 2 = -10 / 3 := by
+  dsimp only
+  obtain ⟨h3, h2⟩ := coupling_ratio_numerators ⟨1, 2, 3, 0⟩ rfl (gametes interiorState)
+  rw [h3, h2]
+  norm_num [gametes, interiorState]
+
 -- The two LD/allele cross derivatives are different; transposing the matrix would fail.
 example : jacobian migrationRates interiorState 2 0 = 5 / 8 ∧
     jacobian migrationRates interiorState 2 1 = 5 / 4 ∧

@@ -55,8 +55,10 @@ theorem_wanted firstEdge_dynamics (R : Rates) (hR : Admissible R)
       Tendsto u atTop (𝓝 (firstEdge R))
 
 /-- The second-locus equilibrium attracts its own polymorphic edge. It is unstable in the
-full feasible space when its transverse larger root is strictly positive, including at
-zero recombination. The nonhyperbolic equality case is not asserted.
+full feasible space when its larger transverse root is strictly positive, including at
+zero recombination with equal selection and a zero smaller root. The instability clause
+makes no assertion when the larger root is zero (in particular at `m=m_B` for positive
+recombination).
 
 Source: Bürger and Akerman, [PMC3257863, §3.1.2, equations (3.9)–(3.13)](https://pmc.ncbi.nlm.nih.gov/articles/PMC3257863/). -/
 theorem_wanted secondEdge_dynamics (R : Rates) (hR : Admissible R)
