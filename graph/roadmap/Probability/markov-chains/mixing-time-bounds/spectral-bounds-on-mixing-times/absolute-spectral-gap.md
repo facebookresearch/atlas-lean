@@ -1,6 +1,6 @@
 # Absolute spectral gap and l2 contraction factor of a reversible chain
 
-Let $S$ be a finite set with decidable equality and at least two states. Let $P$ be a row-stochastic matrix on $S$, and let $\pi:S\to\mathbb R$ satisfy $\pi(x)>0$ for every $x$, $\sum_x\pi(x)=1$, and detailed balance $\pi(x)P(x,y)=\pi(y)P(y,x)$.
+Let $S$ be a finite set with at least two states. Let $P$ be a row-stochastic matrix on $S$, and let $\pi:S\to\mathbb R$ satisfy $\pi(x)>0$ for every $x$, $\sum_x\pi(x)=1$, and detailed balance $\pi(x)P(x,y)=\pi(y)P(y,x)$.
 
 For functions $f,g:S\to\mathbb R$, write
 
@@ -27,12 +27,14 @@ and the absolute spectral gap $\gamma_\ast=1-\lambda_\ast$ lies in $[0,1]$.
 
 ## Remarks
 
-- [Mean-zero eigenvalues of an irreducible reversible chain](../mean-zero-eigenvalues-iff-of-irreducible.md)
-- [Relaxation time](../relaxation-time.md)
-- [Relaxation time as the reciprocal of the absolute gap](../relaxation-time-eq-inv.md)
-- [Infinite relaxation time at zero absolute gap](../relaxation-time-eq-top-of-gap-eq-zero.md)
-- [Spectral gap of a finite Markov kernel](../../dirichlet-forms/spectral-gap.md)
-- [Ordinary and absolute gaps of a lazy reversible chain](../spectral-gap-eq-and-lazy.md)
+The source's claims beyond the statement above. Other pages state them as follows.
+
+- [For an irreducible reversible chain, the mean-zero eigenvalues are exactly the eigenvalues other than the simple eigenvalue one](../mean-zero-eigenvalues-iff-of-irreducible.md)
+- [The relaxation time is the reciprocal of the absolute gap](../relaxation-time-eq-inv.md)
+- [The relaxation time is infinite when the absolute gap is zero](../relaxation-time-eq-top-of-gap-eq-zero.md)
+- [The ordinary spectral gap is the Dirichlet-form infimum](../../dirichlet-forms/spectral-gap.md)
+- [The lazy version of a reversible stochastic matrix is reversible and stochastic](../../mixing-times-of-markov-chains/lazy-mem-row-stochastic-and-detailed-bal.md)
+- [For a lazy reversible chain, the ordinary and absolute gaps coincide and equal half the original ordinary gap](../spectral-gap-eq-and-lazy.md)
 
 ## Sources
 
