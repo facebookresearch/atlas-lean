@@ -114,8 +114,8 @@ private theorem flipOdd_involutive : Function.Involutive flipOdd := by
 private theorem flipOdd_mem_iff {w : List ℕ} (n : ℕ) :
     flipOdd w ∈ List.fixedLengthDigits (b := 2) (by decide) n ↔
       w ∈ List.fixedLengthDigits (b := 2) (by decide) n := by
-  have swap_lt (a : ℕ) : Equiv.swap 0 1 a < 2 ↔ a < 2 := by
-    by_cases h : a = 0 <;> by_cases h' : a = 1 <;> simp [*, Equiv.swap_apply_def]
+  have swap_lt :=
+    Equiv.apply_swap_eq_self (v := fun n : ℕ => n < 2) (i := 0) (j := 1) (propext (by decide))
   simp only [List.mem_fixedLengthDigits_iff]
   apply and_congr
   · suffices h : (flipOdd w).length = w.length by rw [h]
@@ -187,12 +187,8 @@ private theorem changeFlags_mem_iff (n : ℕ) (w : List ℕ) (prev : ℕ) (hp : 
   induction w generalizing prev with
   | nil => simp [changeFlags]
   | cons b w ih =>
-    have hswap : Equiv.swap 0 prev b < 2 ↔ b < 2 := by
-      by_cases h0 : b = 0
-      · simp [h0, hp]
-      by_cases hprev : b = prev
-      · simp [hprev, hp]
-      rw [Equiv.swap_apply_of_ne_of_ne h0 hprev]
+    have hswap := Equiv.apply_swap_eq_self (v := fun n : ℕ => n < 2) (i := 0) (j := prev)
+      (propext ⟨fun _ => hp, fun _ => by decide⟩) b
     simp only [changeFlags, List.forall_mem_cons, hswap]
     exact and_congr_right (ih b)
 
@@ -534,24 +530,16 @@ private theorem ascentSeqAvoid_blocks (w : List ℕ) (hseq : IsAscentSeq w)
         · exact Or.inr ⟨m, 0, b, by omega, by rw [htop]; rfl⟩
     · have hlow : List.Sublist [x] (List.replicate (r + 1) x) :=
         (List.replicate_sublist_replicate x).mpr (by omega : 1 ≤ r + 1)
+      have hpat (y : ℕ) (hy : y ∈ List.range j ++ List.replicate (m + 1) j) :
+          List.Sublist [y, x, b] (w ++ [b]) := by
+        rw [htail]
+        exact ((List.singleton_sublist.mpr hy).append hlow).append (List.Sublist.refl [b])
       -- After the first drop, any change would create either `210` or `001`.
       have heq : b = x := by
         rcases lt_trichotomy b x with hlt | h | hgt
-        · have htop : List.Sublist [j] (List.replicate (m + 1) j) :=
-            (List.replicate_sublist_replicate j).mpr (by omega : 1 ≤ m + 1)
-          have hpat : List.Sublist [j, x, b] (w ++ [b]) := by
-            rw [htail]
-            exact ((htop.trans (List.sublist_append_right _ _)).append hlow).append
-              (List.Sublist.refl [b])
-          exact ((havoid j x b hpat).2 ⟨hlt, hx⟩).elim
+        · exact ((havoid j x b (hpat j (by simp))).2 ⟨hlt, hx⟩).elim
         · exact h
-        · have hfirst : List.Sublist [x] (List.range j) :=
-            List.singleton_sublist.mpr (List.mem_range.mpr hx)
-          have hpat : List.Sublist [x, x, b] (w ++ [b]) := by
-            rw [htail]
-            exact ((hfirst.trans (List.sublist_append_left _ _)).append hlow).append
-              (List.Sublist.refl [b])
-          exact ((havoid x x b hpat).1 ⟨rfl, hgt⟩).elim
+        · exact ((havoid x x b (hpat x (by simp [hx]))).1 ⟨rfl, hgt⟩).elim
       have hcount := hnext (List.range j ++ List.replicate (m + 1) j ++ List.replicate r x) x (by
         simpa only [List.replicate_succ', List.append_assoc] using htail)
       have hk' : k = j := by
