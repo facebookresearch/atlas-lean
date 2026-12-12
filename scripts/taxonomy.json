@@ -28838,6 +28838,7 @@
   "WantedExt/ComputerScience/UniformPerplexityWanted": {"to": "ComputerScience/machine-learning/supervised-learning", "title": "Cross-entropy loss"},
   "CSLibExt/MachineLearning/UniversalLearningRates": {"to": "ComputerScience/machine-learning/pac-learning", "title": "Replicable, Private and Universal Learning"},
   "WantedExt/ComputerScience/UnsuccessfulSearchExpectedProbesWanted": {"to": "ComputerScience/data-structures/hashing", "title": "Hashing analysis"},
+  "WantedExt/ComputerScience/VOLEWanted": {"to": "ComputerScience/cryptography/signatures-and-protocols", "title": "Zero knowledge and arguments"},
   "WantedExt/ComputerScience/VanEmdeBoasLayoutWanted": {"to": "ComputerScience/memory-hierarchy-algorithms", "title": "Cache-Oblivious Search Trees and Recursive Layouts", "folder": "cache-oblivious-search-trees-and-layouts"},
   "WantedExt/ComputerScience/VariationalQuantumEigensolverWanted": {"to": "ComputerScience/quantum-algorithms", "title": "Variational quantum eigensolver"},
   "WantedExt/ComputerScience/VerificationCommandExecutionsWanted": {"to": "ComputerScience/program-logics-and-verification", "title": "Verification-condition generation"},
