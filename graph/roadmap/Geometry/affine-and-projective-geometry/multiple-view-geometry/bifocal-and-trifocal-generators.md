@@ -1,6 +1,6 @@
 # Bifocal and trifocal polynomials generate the multiview ideal
 
-Let $A=(A_1,\ldots,A_n)$ be real projective cameras with pairwise distinct foci in $\mathbb P^3_{\mathbb R}$. The multiview ideal $M_A$ of these cameras regarded as complex matrices, in the complex polynomial ring on the homogeneous image coordinates, is
+Let $A=(A_1,\ldots,A_n)$ be $n\ge 2$ real $3\times 4$ camera matrices of rank $3$, regarded as complex matrices. Suppose their centres in $\mathbb P^3_{\mathbb C}$, represented by the complex kernels of the $A_i$, are pairwise distinct. Then the multiview ideal $M_A$ in the complex polynomial ring on the homogeneous image coordinates is
 
 $$
 M_A=H_A^2+H_A^3.
@@ -12,7 +12,7 @@ Sources:
 
 - S. Agarwal, A. Pryhuber and R. R. Thomas, *Ideals of the Multiview Variety*, §3, Theorem 3.7, pp. 7–8, *IEEE Transactions on Pattern Analysis and Machine Intelligence* 43 (2021), 1279–1292.
 - As stated and reproved in S. Agarwal, T. Duff, M. Lieblich and R. R. Thomas, [*An Atlas for the Pinhole Camera*, §4, Theorem 4.2, p. 19, and its proof, p. 23](https://arxiv.org/pdf/2206.13468v1#page=19), for the ideal of a fixed camera arrangement with distinct centres.
-- J. Kileel and K. Kohn, [*Snapshot of Algebraic Vision*, §3.1, Theorem 3.2(1), p. 8](https://arxiv.org/pdf/2210.11443v2#page=8), state the same generation by 2- and 3-linearities for the Zariski closure of the joint image of real cameras with pairwise distinct centres.
+- For the real formulation, J. Kileel and K. Kohn, [*Snapshot of Algebraic Vision*, §3.1, Theorem 3.2(1), p. 8](https://arxiv.org/pdf/2210.11443v2#page=8), state generation by 2- and 3-linearities for the multiview ideal of real cameras with pairwise distinct real centres.
 
 ## Depends on
 
