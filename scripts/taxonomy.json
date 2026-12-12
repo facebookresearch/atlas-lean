@@ -26713,6 +26713,7 @@
   "WantedExt/Biology/SerialTransferKingmanWanted": {"to": "Biology/population-genetics", "title": "Haldane's survival probability of a beneficial mutation"},
   "WantedExt/Biology/ShapeConformationalRatioWanted": {"to": "Biology/bioinformatics/rna-secondary-structure", "title": "Probing data soft constraints in RNA folding"},
   "WantedExt/Biology/SharedSpacerGapsWanted": {"to": "Biology/molecular-evolution", "title": "Origination–fixation dynamics"},
+  "WantedExt/Biology/SharpPeakMoranWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Stochastic, evolutionary and interacting population models"},
   "Domains/Biology/Dynamics/ShiftedHillCircuitInvariantBox": {"to": "Biology/systems-biology", "title": "Gene regulatory network dynamics"},
   "WantedExt/Biology/ShortCycleMomentEstimatorWanted": {"to": "Biology/bioinformatics/genome-rearrangements", "title": "Fragile breakage model distance estimation"},
   "WantedExt/Biology/ShortQuartetSCMWanted": {"to": "Biology/phylogenetics/splits-and-quartets", "title": "Guide tree merger for disjoint tree merging"},
