@@ -9,6 +9,7 @@ module
 
 public import Domains.Biology.Epidemiology.MeanFieldVaccineControl
 public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
+public import Mathlib.Analysis.Calculus.Gradient.Basic
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.LinearAlgebra.Trace
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
@@ -38,7 +39,10 @@ point and twice continuously differentiable in space, the time derivative is a `
 divergence is the trace of the derivative of the momentum field, the Laplacian is the sum of the
 unmixed second partial derivatives, no flux crosses the boundary, and the initial densities are
 the model's. The control is the tuple of the four momenta together with the production rate,
-which is nonnegative while vaccines are produced, as the source's (2.11) requires.
+which is nonnegative while vaccines are produced, as the codomain of `f` in §2.2 and the
+constraints (2.9) require. Only that nonnegativity of (2.9) is modelled here: its upper bound on
+production, its restriction to a factory region and its cap on vaccine concentration are left to
+the penalties, which take values in `ℝ≥0∞` so that the indicators of (2.10) are expressible.
 `Model.cost` is the planner's cost (2.8), and `Model.IsOptimalControl` states the control
 problem itself: a control that attains the least cost among those whose state solves the system.
 
@@ -53,9 +57,10 @@ has exactly the shape of (2.8) without committing to those choices.
 
 Source: Wonjun Lee, Siting Liu, Wuchen Li and Stanley Osher, *Mean field control problems for
 vaccine distribution*, [arXiv:2104.11887v3](https://arxiv.org/abs/2104.11887v3) (July 2022),
-§2.1 for the system, §2.2 for the kinetic cost, §2.3 for the cost functional (2.8) and §2.4 for
-the production constraints. Published as Research in the Mathematical Sciences 9 (2022) 51; its
-numbering and text were not checked.
+§2.2 for the system (2.3), §2.3 for the kinetic cost (2.5) and the cost functional (2.8), §2.4
+for the production constraints (2.9) and (2.10), and §2.5 for the minimisation problem
+(2.11). Published as Research in the Mathematical Sciences 9 (2022) 51; its numbering and
+text were not checked.
 -/
 
 @[expose] public section
@@ -95,9 +100,19 @@ quadratic regularisation. -/
 structure Model (d : ℕ) where
   /-- The spatial domain. -/
   Ω : Set (Space d)
-  /-- The outward unit normal on the boundary of the domain, through which the Neumann
-  conditions are stated. -/
+  /-- A defining function for the domain: `Ω` is where it is negative. -/
+  φ : Space d → ℝ
+  /-- The domain is the open sublevel set of the defining function. -/
+  Ω_eq : Ω = {x | φ x < 0}
+  /-- The defining function is continuously differentiable. -/
+  φ_smooth : ContDiff ℝ 1 φ
+  /-- Its gradient does not vanish on the boundary, so the boundary is a `C¹` hypersurface. -/
+  φ_grad_ne : ∀ x ∈ frontier Ω, gradient φ x ≠ 0
+  /-- The outward unit normal on the boundary, the normalised gradient of the defining
+  function, through which the Neumann conditions are stated. -/
   normal : Space d → Space d
+  /-- The normal is that normalised gradient on the boundary. -/
+  normal_eq : ∀ x ∈ frontier Ω, normal x = ‖gradient φ x‖⁻¹ • gradient φ x
   /-- The horizon. -/
   T : ℝ
   /-- The time at which vaccine production stops and delivery begins. -/
@@ -134,26 +149,20 @@ structure Model (d : ℕ) where
   ρV₀ : Space d → ℝ
   /-- The transport weights `α_S, α_I, α_R, α_V` of the kinetic costs. -/
   α : Fin 4 → ℝ
-  /-- The terminal costs of the four compartments, taken at the final densities. -/
-  terminal : Fin 4 → (Space d → ℝ) → ℝ
+  /-- The terminal costs of the four compartments, taken at the final densities. They take
+  values in `ℝ≥0∞`, so that the indicator penalties of (2.10) are expressible. -/
+  terminal : Fin 4 → (Space d → ℝ) → ℝ≥0∞
   /-- The running penalty on crowding, taken at the total population density. -/
-  crowding : (Space d → ℝ) → ℝ
-  /-- The running penalty on vaccine concentration. -/
-  vaccinePenalty : (Space d → ℝ) → ℝ
-  /-- The running penalty on the production rate. -/
-  productionPenalty : (Space d → ℝ) → ℝ
-  /-- The weight of the quadratic regularisation that makes the cost strongly convex. -/
+  crowding : (Space d → ℝ) → ℝ≥0∞
+  /-- The running penalty on vaccine concentration, which may be an indicator of (2.10). -/
+  vaccinePenalty : (Space d → ℝ) → ℝ≥0∞
+  /-- The running penalty on the production rate, which may be an indicator of (2.10). -/
+  productionPenalty : (Space d → ℝ) → ℝ≥0∞
+  /-- The weight of the quadratic regularisation. In the source, where every other term of the
+  cost is convex, this term is what makes the cost strongly convex; that is not proved here. -/
   lam : ℝ
   /-- That weight is positive, which is what the strong convexity needs. -/
   lam_pos : 0 < lam
-
-namespace Model
-
-variable (M : Model d)
-
-/-- **The nonlocal infection field.** `(K * ρ)(x) = ∫_Ω K(x, y) ρ(y) dy`, through which an
-individual at `x` is exposed to the density `ρ` across the domain. -/
-noncomputable def conv (ρ : Space d → ℝ) (x : Space d) : ℝ := ∫ y in M.Ω, M.K x y * ρ y
 
 /-- **A control.** The four momentum fields and the vaccine production rate. -/
 structure Control (d : ℕ) where
@@ -168,8 +177,16 @@ structure Control (d : ℕ) where
   /-- The vaccine production rate. -/
   f : ℝ → Space d → ℝ
 
+namespace Model
+
+variable (M : Model d)
+
+/-- **The nonlocal infection field.** `(K * ρ)(x) = ∫_Ω K(x, y) ρ(y) dy`, through which an
+individual at `x` is exposed to the density `ρ` across the domain. -/
+noncomputable def conv (ρ : Space d → ℝ) (x : Space d) : ℝ := ∫ y in M.Ω, M.K x y * ρ y
+
 /-- **An admissible control.** The production rate is nonnegative while vaccines are produced,
-the source's (2.11). -/
+the nonnegativity that the codomain of `f` in §2.2 and the constraints (2.9) impose. -/
 def AdmissibleControl (c : Control d) : Prop :=
   ∀ t ∈ Ioo 0 M.T', ∀ x ∈ M.Ω, 0 ≤ c.f t x
 
@@ -178,6 +195,12 @@ and twice continuously differentiable in space, the three epidemic equations hol
 `(0, T) × Ω`, vaccines are produced and consumed on `(0, T') × Ω` and delivered from `T'` on, no
 flux crosses the boundary, and the initial densities are the model's. -/
 structure IsSIRVSolution (ρS ρI ρR ρV : ℝ → Space d → ℝ) (c : Control d) : Prop where
+  /-- Each density is continuous in time on the closed horizon, at each point of the domain:
+  the trajectory runs from its initial data to its terminal value without jumps, so the values
+  at `0` and at `T` are the limits of the values inside. -/
+  continuous_in_time : ∀ x ∈ M.Ω,
+    ContinuousOn (fun s => ρS s x) (Icc 0 M.T) ∧ ContinuousOn (fun s => ρI s x) (Icc 0 M.T) ∧
+      ContinuousOn (fun s => ρR s x) (Icc 0 M.T) ∧ ContinuousOn (fun s => ρV s x) (Icc 0 M.T)
   /-- Each density is twice continuously differentiable in space at each time. -/
   smooth : ∀ t, ContDiff ℝ 2 (ρS t) ∧ ContDiff ℝ 2 (ρI t) ∧ ContDiff ℝ 2 (ρR t) ∧
     ContDiff ℝ 2 (ρV t)
@@ -205,13 +228,14 @@ structure IsSIRVSolution (ρS ρI ρR ρV : ℝ → Space d → ℝ) (c : Contro
   /-- From `T'` on, vaccines are delivered with their own momentum and consumed. -/
   delivery : ∀ t ∈ Ico M.T' M.T, ∀ x ∈ M.Ω,
     HasDerivAt (fun s => ρV s x) (-M.θ₂ * ρV t x * ρS t x - divergence (c.mV t) x) t
-  /-- No population or vaccine crosses the boundary: each momentum has no normal component
-  there, and each density has no normal derivative. -/
+  /-- No population or vaccine crosses the boundary: no momentum has a normal component there,
+  and the three diffusing densities have no normal derivative. The vaccine density does not
+  diffuse in (2.3), so no condition is imposed on its normal derivative. -/
   neumann : ∀ t ∈ Ioo 0 M.T, ∀ x ∈ frontier M.Ω,
     inner ℝ (c.mS t x) (M.normal x) = 0 ∧ inner ℝ (c.mI t x) (M.normal x) = 0 ∧
       inner ℝ (c.mR t x) (M.normal x) = 0 ∧ inner ℝ (c.mV t x) (M.normal x) = 0 ∧
       fderiv ℝ (ρS t) x (M.normal x) = 0 ∧ fderiv ℝ (ρI t) x (M.normal x) = 0 ∧
-      fderiv ℝ (ρR t) x (M.normal x) = 0 ∧ fderiv ℝ (ρV t) x (M.normal x) = 0
+      fderiv ℝ (ρR t) x (M.normal x) = 0
   /-- The densities start from the model's initial data. -/
   initial : ∀ x ∈ M.Ω, ρS 0 x = M.ρS₀ x ∧ ρI 0 x = M.ρI₀ x ∧ ρR 0 x = M.ρR₀ x ∧
     ρV 0 x = M.ρV₀ x
@@ -244,24 +268,25 @@ noncomputable def transportCost (a : ℝ) (ρ : Space d → ℝ) (m : Space d �
 costs of the three epidemic compartments over `[0, T]` and of the vaccines over `[T', T]`, the
 running penalties on crowding and on vaccine concentration over `[0, T]`, the penalty on
 production over `[0, T']`, and the quadratic regularisation of the production rate and of every
-density and momentum, whose weight `lam` is what makes the cost strongly convex. -/
+density and momentum, whose weight is `lam`. In the source, where the other terms are
+convex, that term is what makes the cost strongly convex; that is not proved here. -/
 noncomputable def cost (ρS ρI ρR ρV : ℝ → Space d → ℝ) (c : Control d) : ℝ≥0∞ :=
-  ENNReal.ofReal (M.terminal 0 (ρS M.T) + M.terminal 1 (ρI M.T) + M.terminal 2 (ρR M.T)
+  (M.terminal 0 (ρS M.T) + M.terminal 1 (ρI M.T) + M.terminal 2 (ρR M.T)
       + M.terminal 3 (ρV M.T))
     + ∫⁻ t in Ioo 0 M.T, M.transportCost (M.α 0) (ρS t) (c.mS t)
         + M.transportCost (M.α 1) (ρI t) (c.mI t) + M.transportCost (M.α 2) (ρR t) (c.mR t)
     + ∫⁻ t in Ioo M.T' M.T, M.transportCost (M.α 3) (ρV t) (c.mV t)
     + ∫⁻ t in Ioo 0 M.T,
-        ENNReal.ofReal (M.crowding (fun x => ρS t x + ρI t x + ρR t x)
-          + M.vaccinePenalty (ρV t))
-    + ∫⁻ t in Ioo 0 M.T', ENNReal.ofReal (M.productionPenalty (c.f t))
+        (M.crowding (fun x => ρS t x + ρI t x + ρR t x) + M.vaccinePenalty (ρV t))
+    + ∫⁻ t in Ioo 0 M.T', M.productionPenalty (c.f t)
     + ∫⁻ t in Ioo 0 M.T, ∫⁻ x in M.Ω, ENNReal.ofReal (M.lam / 2 *
         (c.f t x ^ 2 + (ρS t x ^ 2 + ‖c.mS t x‖ ^ 2) + (ρI t x ^ 2 + ‖c.mI t x‖ ^ 2)
           + (ρR t x ^ 2 + ‖c.mR t x‖ ^ 2) + (ρV t x ^ 2 + ‖c.mV t x‖ ^ 2)))
 
 /-- **The mean-field control problem.** An admissible control, together with a state solving the
 SIRV system, is optimal when no other admissible control with a solving state costs less: the
-source's variational problem of §2.3, minimising (2.8) subject to (2.3) and (2.11). -/
+source's minimisation problem (2.11) of §2.5: minimising the cost (2.8) subject to the system
+(2.3) and the production constraints. -/
 def IsOptimalControl (ρS ρI ρR ρV : ℝ → Space d → ℝ) (c : Control d) : Prop :=
   M.AdmissibleControl c ∧ M.IsSIRVSolution ρS ρI ρR ρV c ∧
     ∀ (σS σI σR σV : ℝ → Space d → ℝ) (e : Control d),
