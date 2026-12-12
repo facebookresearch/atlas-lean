@@ -10,6 +10,7 @@ The Noetherian condition is preserved by taking submodules, quotients and extens
 - [A quotient of a Noetherian ring is Noetherian](quotient-rings.md)
 - [Localizing a Noetherian commutative semiring preserves Noetherianity](localizations.md)
 - [Cohen’s prime-ideal test for Noetherianity](cohens-prime-ideal-test.md)
+- [A non-Noetherian subring of a two-variable polynomial ring](a-non-noetherian-polynomial-subring.md)
 
 ## Background and related results
 
