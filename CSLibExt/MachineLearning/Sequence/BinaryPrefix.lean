@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.MachineLearning.Sequence.HiddenMarkovLaw
+import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
 /-!
@@ -58,7 +59,10 @@ theorem normalized_fairPrefix {S : Type*} [Fintype S] {h : HMM S Bool ℝ} (hn :
   · rintro (_ | (_ | s)) (_ | (_ | t)) <;> simp [fairPrefix, hn.init_nonneg, hn.trans_nonneg]
   · rintro (_ | (_ | s)) <;> simp [fairPrefix, Fintype.sum_option, hn.init_sum, hn.trans_sum]
   · rintro (_ | (_ | s)) (_ | _) <;> simp [fairPrefix, hn.emit_nonneg]
-  · rintro (_ | (_ | s)) <;> simp [fairPrefix, Fintype.sum_bool, ← hn.emit_sum]
+  · rintro (_ | (_ | s))
+    · simp [fairPrefix]
+    · simp [fairPrefix]
+    · exact hn.emit_sum s
 
 private def marked (b : Bool) (x : ℕ → Bool) : ℕ → Bool
   | 0 => b
@@ -66,7 +70,7 @@ private def marked (b : Bool) (x : ℕ → Bool) : ℕ → Bool
 
 private lemma entry_zero {S : Type*} [Fintype S] (h : HMM S Bool ℝ) (y : ℕ → Bool) (t : ℕ) :
     forward (fairPrefix h) y (t + 1) (some none) = 0 := by
-  simp [forward, fairPrefix, Fintype.sum_option]
+  simp [forward, fairPrefix]
 
 private lemma forward_source {S : Type*} [Fintype S] (h : HMM S Bool ℝ) (b : Bool)
     (x : ℕ → Bool) (t : ℕ) (s : S) :
@@ -76,9 +80,10 @@ private lemma forward_source {S : Type*} [Fintype S] (h : HMM S Bool ℝ) (b : B
   | zero => cases b <;> simp [marked, forward, fairPrefix, Fintype.sum_option] <;> ring
   | succ t ih =>
     rw [forward, Fintype.sum_option, Fintype.sum_option, entry_zero]
-    simp only [fairPrefix, mul_zero, zero_mul, zero_add, marked, ih, forward h x (t + 1)]
-    simp_rw [mul_assoc]
-    rw [← Finset.mul_sum, mul_assoc]
+    change (_ * (0 : ℝ) + (0 * _ + ∑ u, forward (fairPrefix h) (marked b x) (t + 1)
+      (some (some u)) * h.trans u s)) * h.emit s (x (t + 1)) =
+      _ * ((∑ u, forward h x t u * h.trans u s) * h.emit s (x (t + 1)))
+    simp only [mul_zero, zero_mul, zero_add, ih, mul_assoc, ← Finset.mul_sum]
 
 private lemma forward_zero {S : Type*} [Fintype S] (h : HMM S Bool ℝ) (b : Bool)
     (x : ℕ → Bool) (t : ℕ) :
@@ -88,10 +93,16 @@ private lemma forward_zero {S : Type*} [Fintype S] (h : HMM S Bool ℝ) (b : Boo
   | zero => cases b <;> cases hx : x 0 <;> simp [forward, fairPrefix, marked, Fintype.sum_option, hx]
   | succ t ih =>
     rw [forward, Fintype.sum_option, Fintype.sum_option]
-    simp only [fairPrefix, mul_zero, mul_one, Finset.sum_const_zero, add_zero, marked, ih]
-    rw [Nat.forall_le_succ]
-    by_cases hb : b = false ∧ ∀ i ≤ t, x i = false <;> cases hx : x (t + 1) <;>
-      simp_all [and_assoc]
+    change (forward (fairPrefix h) (marked b x) (t + 1) none * 1 +
+      (_ * 0 + ∑ u : S, forward (fairPrefix h) (marked b x) (t + 1) (some (some u)) * 0)) *
+      (if x (t + 1) then 0 else 1) = _
+    have he : (∀ i ≤ t + 1, x i = false) ↔ (∀ i ≤ t, x i = false) ∧ x (t + 1) = false := by
+      constructor
+      · intro h; exact ⟨fun i hi => h i (by omega), h _ le_rfl⟩
+      · rintro ⟨h, hlast⟩ i hi
+        exact (Nat.eq_or_lt_of_le hi).elim (fun e => e ▸ hlast) (fun hl => h i (by omega))
+    rw [he, ← and_assoc]
+    cases hx : x (t + 1) <;> simp [ih]
 
 /-- **Likelihood of a binary marker and its suffix.** For any finite real-weighted binary HMM,
 any binary stream `x`, marker `b` and natural `t`, the weight of `b,x₀,…,xₜ` in the prefixed
@@ -108,6 +119,7 @@ theorem likelihood_fairPrefix {S : Type*} [Fintype S] (h : HMM S Bool ℝ) (b : 
   rw [likelihood_eq_sum_forward, Fintype.sum_option, Fintype.sum_option, entry_zero,
     forward_zero, likelihood_eq_sum_forward]
   simp_rw [forward_source]
-  cases b <;> simp [← Finset.mul_sum] <;> ring
+  cases b <;> simp [← Finset.mul_sum]
+  ring
 
 end Cslib.MachineLearning.Sequence.HiddenMarkov
