@@ -124408,6 +124408,7 @@
 "MathlibExt.GameTheory.PotentialGame.isPureNash_iff_root": "0927b4b719f5c716",
 "MathlibExt.GameTheory.PotentialGame.isWeightedPotential_iff_isExactPotential_div": "34de88925cb4de9d",
 "MathlibExt.GameTheory.PotentialGame.isWeightedPotential_one_iff_isExactPotential": "7bdf9a01b18c0063",
+"MathlibExt.GameTheory.PotentialGame.mondererShapley_finiteImprovement": "f33040e452bfde41",
 "MathlibExt.GameTheory.PotentialGame.neg_pathIntegral_rectanglePath": "1c8e53158003ae94",
 "MathlibExt.GameTheory.PotentialGame.nonworseningMove_reverse": "9455e0ac86742c0f",
 "MathlibExt.GameTheory.PotentialGame.not_hasFIP_of_improvementCycle": "b851a8bf8f1c5678",

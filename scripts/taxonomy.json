@@ -28904,6 +28904,7 @@
   "WantedExt/GameTheory/ExactSlowNimRemotenessWanted": {"to": "GameTheory/combinatorial-games", "title": "Slow Nim"},
   "WantedExt/GameTheory/ExtensiveFormGameWanted": {"to": "GameTheory/noncooperative-games", "title": "Von Neumann's minimax theorem"},
   "WantedExt/GameTheory/FiniteComputableGameWinnerUndecidableWanted": {"to": "GameTheory/combinatorial-games", "title": "Computability of winning strategies"},
+  "WantedExt/GameTheory/FiniteImprovementWanted": {"to": "GameTheory/noncooperative-games", "title": "Potential games"},
   "WantedExt/GameTheory/GameWithIncompleteInformationWanted": {"to": "GameTheory/mechanism-design", "title": "Indirect Mechanisms and Ex-Post Implementation"},
   "WantedExt/GameTheory/KalaiCondorcetWanted": {"to": "GameTheory/social-choice", "title": "Aggregation theorems: Condorcet winners, impartiality and binary evaluations", "folder": "aggregation-theorems"},
   "WantedExt/GameTheory/LeastCoreWanted": {"to": "GameTheory/cooperative-games", "title": "Nucleolus and NTU Games"},
