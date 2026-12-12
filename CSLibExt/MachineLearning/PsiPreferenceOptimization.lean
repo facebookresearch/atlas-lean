@@ -46,8 +46,8 @@ objective to be defined or for the results here, so neither is assumed.
   *A General Theoretical Paradigm to Understand Learning from Human Preferences*, Proceedings
   of the 27th International Conference on Artificial Intelligence and Statistics
   (AISTATS 2024), PMLR 238: Section 2 for the notation and the total preference, Section 4,
-  equations (6) and (7), for the ΨPO objective, and Section 5, equations (8) and (9), for the
-  identity-preference case.
+  equation (6), for the ΨPO objective, Section 5.1 for the reward `g`, and Section 5,
+  equation (8), for the identity-preference case.
 -/
 
 @[expose] public section
@@ -66,7 +66,8 @@ preference of `y` over an action drawn from `μ(· | x)`.
 
 Source: M. Gheshlaghi Azar, M. Rowland, B. Piot, D. Guo, D. Calandriello, M. Valko and
 R. Munos, *A General Theoretical Paradigm to Understand Learning from Human Preferences*,
-AISTATS 2024, PMLR 238, Section 4, equation (6). -/
+AISTATS 2024, PMLR 238, Section 4, equation (6), where this expectation is the inner one of
+the objective, and Section 5.1, where the source names it `g`. -/
 noncomputable def transformedPreference (Ψ : ℝ → ℝ) (p : X → Y → Y → ℝ) (μ : X → PMF Y)
     (q : X × Y) : ℝ :=
   ∑ y', (μ q.1 y').toReal * Ψ (p q.1 q.2 y')
@@ -90,7 +91,7 @@ times the `ρ`-expected Kullback–Leibler divergence of `π` from `πref`.
 
 Source: M. Gheshlaghi Azar, M. Rowland, B. Piot, D. Guo, D. Calandriello, M. Valko and
 R. Munos, *A General Theoretical Paradigm to Understand Learning from Human Preferences*,
-AISTATS 2024, PMLR 238, Section 4, equations (6) and (7). -/
+AISTATS 2024, PMLR 238, Section 4, equation (6). -/
 noncomputable def objective [Fintype X] (ρ : PMF X) (Ψ : ℝ → ℝ) (p : X → Y → Y → ℝ)
     (μ πref : X → PMF Y) (τ : ℝ) (π : X → PMF Y) : EReal :=
   KLRegularizedReward.objective ρ (transformedPreference Ψ p μ) πref τ π
@@ -101,7 +102,7 @@ times the Kullback–Leibler divergence of `π(· | x)` from `πref(· | x)`.
 
 Source: M. Gheshlaghi Azar, M. Rowland, B. Piot, D. Guo, D. Calandriello, M. Valko and
 R. Munos, *A General Theoretical Paradigm to Understand Learning from Human Preferences*,
-AISTATS 2024, PMLR 238, Section 4, equations (6) and (7). -/
+AISTATS 2024, PMLR 238, Section 4, equation (6). -/
 theorem objective_eq [Fintype X] (ρ : PMF X) (Ψ : ℝ → ℝ) (p : X → Y → Y → ℝ)
     (μ πref : X → PMF Y) (τ : ℝ) (π : X → PMF Y) :
     objective ρ Ψ p μ πref τ π =
@@ -126,7 +127,7 @@ is the `ρ`-expected total preference of `π` over the behaviour policy `μ`, mi
 
 Source: M. Gheshlaghi Azar, M. Rowland, B. Piot, D. Guo, D. Calandriello, M. Valko and
 R. Munos, *A General Theoretical Paradigm to Understand Learning from Human Preferences*,
-AISTATS 2024, PMLR 238, Section 5, equations (8) and (9). -/
+AISTATS 2024, PMLR 238, Section 5, equation (8). -/
 theorem objective_id [Fintype X] (ρ : PMF X) (p : X → Y → Y → ℝ) (μ πref : X → PMF Y) (τ : ℝ)
     (π : X → PMF Y) :
     objective ρ id p μ πref τ π =
