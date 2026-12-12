@@ -114914,6 +114914,7 @@
 "MathlibExt.Combinatorics.SpectralExpander.abs_card_interedges_sub_le": "f401ab55e975d363",
 "MathlibExt.Combinatorics.SpectralExpander.abs_indicator_dotProduct_mulVec_sub_le": "eb4f7f0c1f0b0ea9",
 "MathlibExt.Combinatorics.SpectralExpander.card_interedges_eq_indicator_dotProduct": "eeba2ffcfbef3798",
+"MathlibExt.Combinatorics.SpectralExpander.coverEndpoints_expansion": "9e55efeac5363b36",
 "MathlibExt.Combinatorics.SpectralExpander.exists_walk_length_eq_of_pow_mul_lt": "877aa1a42d07923c",
 "MathlibExt.Combinatorics.SpectralExpander.expander_mixing_lemma": "c932c1ceeac5698c",
 "MathlibExt.Combinatorics.SpectralExpander.isSpectralExpander_top": "0d16ec062137708a",
