@@ -28,6 +28,7 @@ algorithm.
 
 ## Proof depends on
 
+- [The two-copy automaton of the two-tier reduction](the-two-copy-automaton-of-the-two-tier-reduction.md)
 - [Strict emptiness of simple probabilistic automata is undecidable](strict-emptiness-of-simple-probabilistic-automat.md)
 - [A word above one half gives a two-tier sequence with limit 1](a-word-above-one-half-gives-a-two-tier-sequence.md)
 - [Without a word above one half the reduction accepts nothing above one half](without-a-word-above-one-half-the-reduction-acce.md)
@@ -39,4 +40,4 @@ The source's claims beyond the statement above. "Note that the proof actually sh
 ## Sources
 
 - N. Fijalkow, "Profinite techniques for probabilistic automata and the Markov Monoid algorithm", *Theoretical Computer Science* 680:1–14, 2017, doi:10.1016/j.tcs.2017.04.006; Section 5 of the version arXiv:1501.02997v4: Theorem 7, "Undecidability of the two-tier value 1 problem", with its proof, in Section 5.1, and the discussion of its significance in Section 5.2 ("Combining the Two Results").
-- H. Gimbert and Y. Oualhadj, "Probabilistic automata on finite words: decidable and undecidable problems", in *Automata, Languages and Programming, 37th International Colloquium (ICALP 2010)*, Part II, pp. 527–538, Springer, 2010; read in the version hal-00456538v2: Definition 2 (simple automata) and Theorem 1 (undecidability of strict emptiness for simple automata with cut-point $\tfrac12$).
+- H. Gimbert and Y. Oualhadj, "Probabilistic automata on finite words: decidable and undecidable problems", in *Automata, Languages and Programming, 37th International Colloquium (ICALP 2010)*, Part II, pp. 527–538, Springer, 2010; read in the version hal-00456538v3: Definition 2 (simple automata) and Theorem 1 (undecidability of strict emptiness for simple automata with cut-point $\tfrac12$).
