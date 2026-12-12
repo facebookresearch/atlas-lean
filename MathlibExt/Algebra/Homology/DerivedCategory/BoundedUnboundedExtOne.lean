@@ -173,9 +173,19 @@ private instance bounded_augmentation_isIso (X : C) {Y : C} (R : InjectiveResolu
 is $\operatorname{Ext}^1_C(X,Y)$, for the supplied injective resolution `R` of `Y`. -/
 def boundedIso (X : C) {Y : C} (R : InjectiveResolution Y) :
     (DerivedCategory.homologyFunctor (AddCommGrpCat.{v}) (1 : ℤ)).obj ((bounded X).obj (single Y)) ≅
-      AddCommGrpCat.of (Abelian.Ext.{v} X Y 1) :=
-  (DerivedCategory.homologyFunctor (AddCommGrpCat.{v}) (1 : ℤ)).mapIso (asIso ((bounded X).map
-    (augmentation R))) ≪≫
+      AddCommGrpCat.of (Abelian.Ext.{v} X Y 1) := by
+  letI : IsIso (DerivedCategory.Plus.Q.map (augmentation R)) :=
+    Localization.inverts DerivedCategory.Plus.Q (CochainComplex.Plus.quasiIso C)
+      (augmentation R) (by change QuasiIso R.ι'; infer_instance)
+  letI : IsIso ((bounded X).map (augmentation R)) := by
+    dsimp only [bounded, Functor.comp_map]
+    infer_instance
+  letI : IsIso ((DerivedCategory.Plus.ι (C := AddCommGrpCat.{v})).map
+      ((homFunctor X).rightDerivedFunctorPlusUnit.app (model R))) := by
+    dsimp only [model]
+    infer_instance
+  exact (DerivedCategory.homologyFunctor (AddCommGrpCat.{v}) (1 : ℤ)).mapIso
+    (asIso ((bounded X).map (augmentation R))) ≪≫
     ((DerivedCategory.homologyFunctor (AddCommGrpCat.{v}) (1 : ℤ)).mapIso (asIso
       ((DerivedCategory.Plus.ι (C := AddCommGrpCat.{v})).map
         ((homFunctor X).rightDerivedFunctorPlusUnit.app (model R))))).symm ≪≫ (
@@ -210,6 +220,7 @@ def unboundedUnit (K : CochainComplex.Plus C) :
     α.app ((HomotopyCategory.quotient C (.up ℤ)).obj K.obj) ≫
     RF.map ((DerivedCategory.quotientCompQhIso C).hom.app K.obj)
 
+include hC in
 private theorem unbounded_model_unit_isIso {Y : C} (R : InjectiveResolution Y) :
     IsIso (unboundedUnit X RF α (model R)) := by
   letI : R.cochainComplex.IsKInjective :=
@@ -234,6 +245,7 @@ private instance unbounded_augmentation_isIso {Y : C} (R : InjectiveResolution Y
   dsimp only [unbounded, Functor.comp_map]
   infer_instance
 
+include hC in
 /-- Let `C` be an abelian category with enough injectives in which every cochain complex admits
 a quasi-isomorphism to a K-injective complex (`hC`), and let `RF` be a right derived functor of
 `(homFunctor X).mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh` along
@@ -244,7 +256,14 @@ is an isomorphism from the first cohomology of `RF` at $Y[0]$ to $\operatorname{
 def unboundedIso {Y : C} (R : InjectiveResolution Y) :
     (DerivedCategory.homologyFunctor (AddCommGrpCat.{v}) (1 : ℤ)).obj ((unbounded RF).obj (single
       Y)) ≅ AddCommGrpCat.of (Abelian.Ext.{v} X Y 1) := by
-  letI := unbounded_model_unit_isIso X hC RF α R
+  letI : IsIso (DerivedCategory.Plus.Q.map (augmentation R)) :=
+    Localization.inverts DerivedCategory.Plus.Q (CochainComplex.Plus.quasiIso C)
+      (augmentation R) (by change QuasiIso R.ι'; infer_instance)
+  letI : IsIso ((unbounded RF).map (augmentation R)) := by
+    dsimp only [unbounded, Functor.comp_map]
+    infer_instance
+  letI : IsIso (unboundedUnit X RF α (model R)) := by
+    exact unbounded_model_unit_isIso X hC RF α R
   exact (DerivedCategory.homologyFunctor (AddCommGrpCat.{v}) (1 : ℤ)).mapIso (asIso ((unbounded
     RF).map (augmentation R))) ≪≫
     ((DerivedCategory.homologyFunctor (AddCommGrpCat.{v}) (1 : ℤ)).mapIso (asIso (unboundedUnit X RF
@@ -315,6 +334,7 @@ def boundedClass {Y : C} (R : InjectiveResolution Y) (e : Abelian.Ext.{v} X Y 1)
     (DerivedCategory.homologyFunctor (AddCommGrpCat.{v}) (1 : ℤ)).obj ((bounded X).obj (single Y))
       := (boundedIso X R).inv.hom e
 
+include hC in
 /-- Let `C` be an abelian category with enough injectives and the indicated Ext groups and
 derived categories, and let `X` and `Y` be objects of `C`. Assume every integer-indexed cochain
 complex in `C` admits a quasi-isomorphism to a K-injective complex (`hC`). Let `RF` be a right
@@ -388,6 +408,9 @@ theorem not_isIso_boundedUnit_of_ext_one_ne_zero (X : C) {Y : C}
     ¬ IsIso ((homFunctor X).rightDerivedFunctorPlusUnit.app (single Y)) := by
   intro h
   letI : IsIso ((homFunctor X).rightDerivedFunctorPlusUnit.app (single Y)) := h
+  letI : IsIso (boundedUnit X (single Y)) := by
+    dsimp only [boundedUnit]
+    infer_instance
   let u := asIso ((DerivedCategory.homologyFunctor (AddCommGrpCat.{v}) (1 : ℤ)).map (boundedUnit X
     (single Y)))
   let c := (boundedIso X R).inv.hom e
