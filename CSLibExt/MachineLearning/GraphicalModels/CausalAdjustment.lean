@@ -432,6 +432,28 @@ theorem marginal_intervene_of_not_isDescendant [Fintype α] (k : Fin n) (a : α)
   simp [intervene, hjk]
   rfl
 
+/-- **The intervention `do(X_A = w)` does not change the law of the non-descendants of `A`.**
+For a set `A` of nodes and a set `S` of nodes none of which descends from a node of `A`, the
+marginal on `S` of the network `b.mutilateSet A w` equals that of `b`, at every assignment.
+
+Source: J. Pearl, *Causal diagrams for empirical research*, Biometrika 82(4) (1995), 669–688,
+§2.2, the remark after equation (5) that an intervention can affect only the descendants of the
+intervened variable, and §4.3, Theorem 3, Rule 3 (insertion and deletion of actions). -/
+theorem marginal_mutilateSet_of_not_isDescendant [Fintype α] (A : Finset (Fin n))
+    (w : Fin n → α) {S : Finset (Fin n)} (hS : ∀ i ∈ S, ∀ m ∈ A, ¬b.IsDescendant m i)
+    (x' : Fin n → α) :
+    marginal (b.mutilateSet A w).joint ↑S x' = marginal b.joint ↑S x' := by
+  classical
+  set N := univ.filter fun j => ∀ m ∈ A, ¬b.IsDescendant m j
+  have hN : b.IsAncestral N := b.isAncestral_of_mem_iff_not_isDescendant A fun j => by simp [N]
+  have hN' : (b.mutilateSet A w).IsAncestral N := fun i j hE hj =>
+    hN ((b.edge_mutilateSet_iff A w).1 hE).1 hj
+  refine marginal_eq_of_tables (b.mutilateSet A w) b hN' hN (fun j hj x => ?_)
+    (fun i hi => mem_filter.2 ⟨mem_univ _, hS i hi⟩) x'
+  have hjA : j ∉ A := fun h => (mem_filter.1 hj).2 j h .refl
+  simp [mutilateSet, hjA]
+  rfl
+
 omit [Nonempty α] in
 /-- If `u → r` is an arrow and `r ≠ u`, then not every path from `r` to `u` beginning with an
 arrow into `r` is blocked by `S`: the path `[r, u]` has no interior node. -/
