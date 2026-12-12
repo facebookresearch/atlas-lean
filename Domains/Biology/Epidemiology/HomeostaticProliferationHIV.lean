@@ -53,8 +53,10 @@ are equilibria, their stability and the Hopf bifurcation are stated in
 ## References
 
 * S. Pankavich, N. Neri and D. Shutt, "Bistable dynamics and Hopf bifurcation in a refined
-  model of early stage HIV infection", arXiv:1910.06280 (2019),
-  <https://doi.org/10.48550/arXiv.1910.06280>: Section 2 (the model and its dimensionless
+  model of early stage HIV infection", *Discrete and Continuous Dynamical Systems - B* 25
+  (2020), 2867–2893, <https://doi.org/10.3934/dcdsb.2020044>; read in the preprint
+  arXiv:1910.06280 (2019), <https://doi.org/10.48550/arXiv.1910.06280>, whose numbering the
+  locators use: Section 2 (the model and its dimensionless
   form), Theorem 3.1 (the steady states), Theorem 4.1 (their local stability), and
   Section 4.1 with Appendix C (the Jacobian, the characteristic polynomial and the Hopf
   bifurcation).
@@ -70,7 +72,9 @@ $\alpha_2 = d_V/d_T$ and the saturation parameter $\beta = d_T/(Ck)$, each posit
 original rates are.
 
 Source: S. Pankavich, N. Neri and D. Shutt, "Bistable dynamics and Hopf bifurcation in a
-refined model of early stage HIV infection", arXiv:1910.06280, Section 2.2, Eq. (3CM*) and the
+refined model of early stage HIV infection", *Discrete and Continuous Dynamical Systems - B*
+25 (2020), 2867–2893, read in the preprint arXiv:1910.06280, whose numbering is used
+here, Section 2.2, Eq. (3CM*) and the
 display defining $R_0$, $R_m$, $\alpha_1$, $\alpha_2$ and $\beta$. -/
 structure Params where
   /-- The basic reproduction number $R_0 = \lambda k p/(d_T d_I d_V)$. -/
@@ -101,7 +105,9 @@ namespace Params
 $$\Bigl(R_0 + \frac{R_m}{1 + \beta V}TV - TV - T,\ \alpha_1(TV - I),\ \alpha_2(I - V)\Bigr).$$
 
 Source: S. Pankavich, N. Neri and D. Shutt, "Bistable dynamics and Hopf bifurcation in a
-refined model of early stage HIV infection", arXiv:1910.06280, Eq. (3CM*). -/
+refined model of early stage HIV infection", *Discrete and Continuous Dynamical Systems - B*
+25 (2020), 2867–2893, read in the preprint arXiv:1910.06280, whose numbering is used
+here, Eq. (3CM*). -/
 noncomputable def field (m : Params) (x : Fin 3 → ℝ) : Fin 3 → ℝ :=
   ![m.R0 + m.Rm / (1 + m.β * x 2) * x 0 * x 2 - x 0 * x 2 - x 0,
     m.α₁ * (x 0 * x 2 - x 1),
@@ -110,58 +116,76 @@ noncomputable def field (m : Params) (x : Fin 3 → ℝ) : Fin 3 → ℝ :=
 /-- **The leading coefficient $a = \beta$ of the equilibrium quadratic.**
 
 Source: S. Pankavich, N. Neri and D. Shutt, "Bistable dynamics and Hopf bifurcation in a
-refined model of early stage HIV infection", arXiv:1910.06280, Theorem 3.1. -/
+refined model of early stage HIV infection", *Discrete and Continuous Dynamical Systems - B*
+25 (2020), 2867–2893, read in the preprint arXiv:1910.06280, whose numbering is used
+here, Theorem 3.1. -/
 def quadA (m : Params) : ℝ := m.β
 
 /-- **The middle coefficient $b = 1 - R_m + \beta(1 - R_0)$ of the equilibrium quadratic.**
 
 Source: S. Pankavich, N. Neri and D. Shutt, "Bistable dynamics and Hopf bifurcation in a
-refined model of early stage HIV infection", arXiv:1910.06280, Theorem 3.1. -/
+refined model of early stage HIV infection", *Discrete and Continuous Dynamical Systems - B*
+25 (2020), 2867–2893, read in the preprint arXiv:1910.06280, whose numbering is used
+here, Theorem 3.1. -/
 def quadB (m : Params) : ℝ := 1 - m.Rm + m.β * (1 - m.R0)
 
 /-- **The constant coefficient $c = 1 - R_0$ of the equilibrium quadratic.**
 
 Source: S. Pankavich, N. Neri and D. Shutt, "Bistable dynamics and Hopf bifurcation in a
-refined model of early stage HIV infection", arXiv:1910.06280, Theorem 3.1. -/
+refined model of early stage HIV infection", *Discrete and Continuous Dynamical Systems - B*
+25 (2020), 2867–2893, read in the preprint arXiv:1910.06280, whose numbering is used
+here, Theorem 3.1. -/
 def quadC (m : Params) : ℝ := 1 - m.R0
 
 /-- **The discriminant $b^2 - 4ac$ of the equilibrium quadratic.**
 
 Source: S. Pankavich, N. Neri and D. Shutt, "Bistable dynamics and Hopf bifurcation in a
-refined model of early stage HIV infection", arXiv:1910.06280, Theorem 3.1 and the condition
+refined model of early stage HIV infection", *Discrete and Continuous Dynamical Systems - B*
+25 (2020), 2867–2893, read in the preprint arXiv:1910.06280, whose numbering is used
+here, Theorem 3.1 and the condition
 (E_real). -/
 def discriminant (m : Params) : ℝ := m.quadB ^ 2 - 4 * m.quadA * m.quadC
 
 /-- **The larger root $\bar V_+ = (-b + \sqrt{b^2 - 4ac})/(2a)$.**
 
 Source: S. Pankavich, N. Neri and D. Shutt, "Bistable dynamics and Hopf bifurcation in a
-refined model of early stage HIV infection", arXiv:1910.06280, Theorem 3.1. -/
+refined model of early stage HIV infection", *Discrete and Continuous Dynamical Systems - B*
+25 (2020), 2867–2893, read in the preprint arXiv:1910.06280, whose numbering is used
+here, Theorem 3.1. -/
 noncomputable def viralPlus (m : Params) : ℝ :=
   (-m.quadB + Real.sqrt m.discriminant) / (2 * m.quadA)
 
 /-- **The smaller root $\bar V_- = (-b - \sqrt{b^2 - 4ac})/(2a)$.**
 
 Source: S. Pankavich, N. Neri and D. Shutt, "Bistable dynamics and Hopf bifurcation in a
-refined model of early stage HIV infection", arXiv:1910.06280, Theorem 3.1. -/
+refined model of early stage HIV infection", *Discrete and Continuous Dynamical Systems - B*
+25 (2020), 2867–2893, read in the preprint arXiv:1910.06280, whose numbering is used
+here, Theorem 3.1. -/
 noncomputable def viralMinus (m : Params) : ℝ :=
   (-m.quadB - Real.sqrt m.discriminant) / (2 * m.quadA)
 
 /-- **The infection-free state $E_u = (R_0, 0, 0)$.**
 
 Source: S. Pankavich, N. Neri and D. Shutt, "Bistable dynamics and Hopf bifurcation in a
-refined model of early stage HIV infection", arXiv:1910.06280, Theorem 3.1. -/
+refined model of early stage HIV infection", *Discrete and Continuous Dynamical Systems - B*
+25 (2020), 2867–2893, read in the preprint arXiv:1910.06280, whose numbering is used
+here, Theorem 3.1. -/
 noncomputable def uninfected (m : Params) : Fin 3 → ℝ := ![m.R0, 0, 0]
 
 /-- **The infected state $E_i^+ = (1, \bar V_+, \bar V_+)$.**
 
 Source: S. Pankavich, N. Neri and D. Shutt, "Bistable dynamics and Hopf bifurcation in a
-refined model of early stage HIV infection", arXiv:1910.06280, Theorem 3.1. -/
+refined model of early stage HIV infection", *Discrete and Continuous Dynamical Systems - B*
+25 (2020), 2867–2893, read in the preprint arXiv:1910.06280, whose numbering is used
+here, Theorem 3.1. -/
 noncomputable def infectedPlus (m : Params) : Fin 3 → ℝ := ![1, m.viralPlus, m.viralPlus]
 
 /-- **The infected state $E_i^- = (1, \bar V_-, \bar V_-)$.**
 
 Source: S. Pankavich, N. Neri and D. Shutt, "Bistable dynamics and Hopf bifurcation in a
-refined model of early stage HIV infection", arXiv:1910.06280, Theorem 3.1. -/
+refined model of early stage HIV infection", *Discrete and Continuous Dynamical Systems - B*
+25 (2020), 2867–2893, read in the preprint arXiv:1910.06280, whose numbering is used
+here, Theorem 3.1. -/
 noncomputable def infectedMinus (m : Params) : Fin 3 → ℝ := ![1, m.viralMinus, m.viralMinus]
 
 /-- **The Jacobian at an infected equilibrium with viral load $\bar V$.** The matrix
@@ -172,7 +196,9 @@ $$\begin{pmatrix} -R_0 & 0 & \frac{R_m}{(1 + \beta\bar V)^2} - 1 \\
 in the order $(T, I, V)$, at the state $(1, \bar V, \bar V)$.
 
 Source: S. Pankavich, N. Neri and D. Shutt, "Bistable dynamics and Hopf bifurcation in a
-refined model of early stage HIV infection", arXiv:1910.06280, Section 4.1, the display of
+refined model of early stage HIV infection", *Discrete and Continuous Dynamical Systems - B*
+25 (2020), 2867–2893, read in the preprint arXiv:1910.06280, whose numbering is used
+here, Section 4.1, the display of
 $\nabla f(E_i^+)$. -/
 noncomputable def jacobianInfected (m : Params) (V : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   !![-m.R0, 0, m.Rm / (1 + m.β * V) ^ 2 - 1;
@@ -184,21 +210,27 @@ $d_0 = \frac{\alpha_1\alpha_2}{1 + \beta\bar V}[\beta\bar V^2 + R_0 - 1]$, the f
 reaches from the quadratic the equilibrium solves.
 
 Source: S. Pankavich, N. Neri and D. Shutt, "Bistable dynamics and Hopf bifurcation in a
-refined model of early stage HIV infection", arXiv:1910.06280, Section 4.1, Eq. (d0). -/
+refined model of early stage HIV infection", *Discrete and Continuous Dynamical Systems - B*
+25 (2020), 2867–2893, read in the preprint arXiv:1910.06280, whose numbering is used
+here, Section 4.1, Eq. (d0). -/
 noncomputable def charCoeff0 (m : Params) (V : ℝ) : ℝ :=
   m.α₁ * m.α₂ / (1 + m.β * V) * (m.β * V ^ 2 + m.R0 - 1)
 
 /-- **The linear coefficient of the characteristic polynomial.** $d_1 = (\alpha_1 + \alpha_2)R_0$.
 
 Source: S. Pankavich, N. Neri and D. Shutt, "Bistable dynamics and Hopf bifurcation in a
-refined model of early stage HIV infection", arXiv:1910.06280, Section 4.1. -/
+refined model of early stage HIV infection", *Discrete and Continuous Dynamical Systems - B*
+25 (2020), 2867–2893, read in the preprint arXiv:1910.06280, whose numbering is used
+here, Section 4.1. -/
 def charCoeff1 (m : Params) : ℝ := (m.α₁ + m.α₂) * m.R0
 
 /-- **The quadratic coefficient of the characteristic polynomial.**
 $d_2 = \alpha_1 + \alpha_2 + R_0$.
 
 Source: S. Pankavich, N. Neri and D. Shutt, "Bistable dynamics and Hopf bifurcation in a
-refined model of early stage HIV infection", arXiv:1910.06280, Section 4.1. -/
+refined model of early stage HIV infection", *Discrete and Continuous Dynamical Systems - B*
+25 (2020), 2867–2893, read in the preprint arXiv:1910.06280, whose numbering is used
+here, Section 4.1. -/
 def charCoeff2 (m : Params) : ℝ := m.α₁ + m.α₂ + m.R0
 
 /-- **The second Hurwitz determinant $D_2 = d_1 d_2 - d_0$.** The stability condition of the
@@ -206,7 +238,9 @@ source's Theorem 4.1 is $d_0 < d_1 d_2$, that is $D_2 > 0$, and the Hopf bifurca
 where $D_2$ vanishes.
 
 Source: S. Pankavich, N. Neri and D. Shutt, "Bistable dynamics and Hopf bifurcation in a
-refined model of early stage HIV infection", arXiv:1910.06280, Section 4.1, the definition of
+refined model of early stage HIV infection", *Discrete and Continuous Dynamical Systems - B*
+25 (2020), 2867–2893, read in the preprint arXiv:1910.06280, whose numbering is used
+here, Section 4.1, the definition of
 $D_2(R_m)$. -/
 noncomputable def hurwitzDet2 (m : Params) (V : ℝ) : ℝ :=
   m.charCoeff1 * m.charCoeff2 - m.charCoeff0 V

@@ -47,8 +47,10 @@ which the source does not compute.
 ## References
 
 * S. Pankavich, N. Neri and D. Shutt, "Bistable dynamics and Hopf bifurcation in a refined
-  model of early stage HIV infection", arXiv:1910.06280 (2019),
-  <https://doi.org/10.48550/arXiv.1910.06280>: Theorem 3.1 (steady states), Theorem 4.1 (local
+  model of early stage HIV infection", *Discrete and Continuous Dynamical Systems - B* 25
+  (2020), 2867–2893, <https://doi.org/10.3934/dcdsb.2020044>; read in the preprint
+  arXiv:1910.06280 (2019), <https://doi.org/10.48550/arXiv.1910.06280>, whose numbering the
+  locators use: Theorem 3.1 (steady states), Theorem 4.1 (local
   stability) with Appendix C, Section 4.1 with Lemmas on $d_0 > 0$, the negative real root and
   the purely imaginary pair, and the Hopf theorem at the end of that section.
 -/
@@ -69,7 +71,9 @@ roots of that quadratic are $\bar V_\pm$, which are real exactly when its discri
 nonnegative.
 
 Source: S. Pankavich, N. Neri and D. Shutt, "Bistable dynamics and Hopf bifurcation in a
-refined model of early stage HIV infection", arXiv:1910.06280, Theorem 3.1 with the steady-state
+refined model of early stage HIV infection", *Discrete and Continuous Dynamical Systems - B*
+25 (2020), 2867–2893, read in the preprint arXiv:1910.06280, whose numbering is used
+here, Theorem 3.1 with the steady-state
 system it solves, and the condition (E_real) for the roots to be real. -/
 theorem_wanted field_eq_zero_iff (m : Params) (x : Fin 3 → ℝ) (hx : ∀ j, 0 ≤ x j) :
     m.field x = 0 ↔
@@ -81,7 +85,9 @@ the discriminant is nonnegative, $\bar V_\pm$ are exactly the real solutions of
 $\beta V^2 + bV + c = 0$, so the infected equilibria are $E_i^\pm$.
 
 Source: S. Pankavich, N. Neri and D. Shutt, "Bistable dynamics and Hopf bifurcation in a
-refined model of early stage HIV infection", arXiv:1910.06280, Theorem 3.1. -/
+refined model of early stage HIV infection", *Discrete and Continuous Dynamical Systems - B*
+25 (2020), 2867–2893, read in the preprint arXiv:1910.06280, whose numbering is used
+here, Theorem 3.1. -/
 theorem_wanted quadratic_eq_zero_iff (m : Params) (h : 0 ≤ m.discriminant) (V : ℝ) :
     m.quadA * V ^ 2 + m.quadB * V + m.quadC = 0 ↔ V = m.viralPlus ∨ V = m.viralMinus
 
@@ -91,7 +97,9 @@ positive, namely $\bar V_+$; if $R_0 < 1$ then both roots are positive exactly w
 discriminant is nonnegative and $b < 0$; at a vanishing discriminant the two coincide.
 
 Source: S. Pankavich, N. Neri and D. Shutt, "Bistable dynamics and Hopf bifurcation in a
-refined model of early stage HIV infection", arXiv:1910.06280, Theorem 3.1 and the positivity
+refined model of early stage HIV infection", *Discrete and Continuous Dynamical Systems - B*
+25 (2020), 2867–2893, read in the preprint arXiv:1910.06280, whose numbering is used
+here, Theorem 3.1 and the positivity
 conditions following it; that $R_0 > 1$ forces a positive discriminant is derived here from
 $c < 0$. -/
 theorem_wanted viral_pos_iff (m : Params) :
@@ -107,7 +115,9 @@ eigenvalue of positive real part when $R_0 > 1$: the infection-free state is loc
 asymptotically stable below the threshold and unstable above it.
 
 Source: S. Pankavich, N. Neri and D. Shutt, "Bistable dynamics and Hopf bifurcation in a
-refined model of early stage HIV infection", arXiv:1910.06280, Theorem 4.1, first sentence,
+refined model of early stage HIV infection", *Discrete and Continuous Dynamical Systems - B*
+25 (2020), 2867–2893, read in the preprint arXiv:1910.06280, whose numbering is used
+here, Theorem 4.1, first sentence,
 with its proof in Appendix C. -/
 theorem_wanted isHurwitz_jacobian_uninfected_iff (m : Params)
     (A : Matrix (Fin 3) (Fin 3) ℝ)
@@ -124,7 +134,9 @@ conditional on the solution being defined on all of $[0, \infty)$; it does not a
 existence.
 
 Source: S. Pankavich, N. Neri and D. Shutt, "Bistable dynamics and Hopf bifurcation in a
-refined model of early stage HIV infection", arXiv:1910.06280, Theorem 4.1, first sentence,
+refined model of early stage HIV infection", *Discrete and Continuous Dynamical Systems - B*
+25 (2020), 2867–2893, read in the preprint arXiv:1910.06280, whose numbering is used
+here, Theorem 4.1, first sentence,
 read through the linearization as its proof does. -/
 theorem_wanted exists_decay_near_uninfected (m : Params) (hR0 : m.R0 < 1)
     (A : Matrix (Fin 3) (Fin 3) ℝ)
@@ -140,7 +152,9 @@ field is differentiable at $(1, \bar V, \bar V)$ with derivative the matrix
 `jacobianInfected`, whose first entry uses that relation.
 
 Source: S. Pankavich, N. Neri and D. Shutt, "Bistable dynamics and Hopf bifurcation in a
-refined model of early stage HIV infection", arXiv:1910.06280, Section 4.1, the display of
+refined model of early stage HIV infection", *Discrete and Continuous Dynamical Systems - B*
+25 (2020), 2867–2893, read in the preprint arXiv:1910.06280, whose numbering is used
+here, Section 4.1, the display of
 $\nabla f(E_i^+)$, with Appendix C where it is computed. -/
 theorem_wanted hasFDerivAt_field_infected (m : Params) (V : ℝ) (hV : 0 ≤ V)
     (hquad : m.quadA * V ^ 2 + m.quadB * V + m.quadC = 0) :
@@ -153,7 +167,9 @@ characteristic polynomial of the Jacobian at $(1, \bar V, \bar V)$ is
 $\eta^3 + d_2\eta^2 + d_1\eta + d_0$, with $d_0$, $d_1$ and $d_2$ as defined in the model.
 
 Source: S. Pankavich, N. Neri and D. Shutt, "Bistable dynamics and Hopf bifurcation in a
-refined model of early stage HIV infection", arXiv:1910.06280, Section 4.1, Eq. (charpoly) with
+refined model of early stage HIV infection", *Discrete and Continuous Dynamical Systems - B*
+25 (2020), 2867–2893, read in the preprint arXiv:1910.06280, whose numbering is used
+here, Section 4.1, Eq. (charpoly) with
 the displayed $d_0$, $d_1$, $d_2$ and the rewriting (d0) that uses the quadratic. -/
 theorem_wanted charpoly_jacobianInfected (m : Params) (V : ℝ) (hV : 0 < V)
     (hquad : m.quadA * V ^ 2 + m.quadB * V + m.quadC = 0) (z : ℂ) :
@@ -170,7 +186,9 @@ holds with the strict inequality $b^2 > 4ac$ assumed here, as the three statemen
 also assume.
 
 Source: S. Pankavich, N. Neri and D. Shutt, "Bistable dynamics and Hopf bifurcation in a
-refined model of early stage HIV infection", arXiv:1910.06280, Section 4.1, the lemma stating
+refined model of early stage HIV infection", *Discrete and Continuous Dynamical Systems - B*
+25 (2020), 2867–2893, read in the preprint arXiv:1910.06280, whose numbering is used
+here, Section 4.1, the lemma stating
 $\beta\bar V_+^2 + R_0 - 1 > 0$, proved in Appendix B. -/
 theorem_wanted charCoeff0_pos (m : Params) (h : 0 < m.discriminant) (hV : 0 < m.viralPlus) :
     0 < m.β * m.viralPlus ^ 2 + m.R0 - 1 ∧ 0 < m.charCoeff0 m.viralPlus
@@ -180,7 +198,9 @@ Theorem 4.1, second part). Wherever $E_i^-$ has positive components, the Jacobia
 eigenvalue of positive real part, so that equilibrium is unstable.
 
 Source: S. Pankavich, N. Neri and D. Shutt, "Bistable dynamics and Hopf bifurcation in a
-refined model of early stage HIV infection", arXiv:1910.06280, Theorem 4.1, second sentence,
+refined model of early stage HIV infection", *Discrete and Continuous Dynamical Systems - B*
+25 (2020), 2867–2893, read in the preprint arXiv:1910.06280, whose numbering is used
+here, Theorem 4.1, second sentence,
 with its proof in Appendix C ($d_0 < 0$ at the smaller root); the saddle-node boundary
 $b^2 = 4ac$, where the two infected states coincide and $d_0 = 0$, is excluded. -/
 theorem_wanted exists_re_pos_jacobian_infectedMinus (m : Params) (h : 0 < m.discriminant)
@@ -194,17 +214,23 @@ when
 $$\frac{\alpha_1\alpha_2}{1 + \beta\bar V_+}\bigl[\beta\bar V_+^2 + R_0 - 1\bigr]
 < (\alpha_1 + \alpha_2)R_0(\alpha_1 + \alpha_2 + R_0),$$
 
-that is, exactly when the second Hurwitz determinant is positive; otherwise it has an
-eigenvalue with nonnegative real part.
+that is, exactly when the second Hurwitz determinant is positive. When that determinant is
+strictly negative the Jacobian has an eigenvalue of positive real part, so $E_i^+$ is then
+unstable; that is the source's "and otherwise unstable", read with the strict inequality, the
+remaining case $D_2 = 0$ being the Hopf boundary where the pair is purely imaginary.
 
 Source: S. Pankavich, N. Neri and D. Shutt, "Bistable dynamics and Hopf bifurcation in a
-refined model of early stage HIV infection", arXiv:1910.06280, Theorem 4.1, Eq.
+refined model of early stage HIV infection", *Discrete and Continuous Dynamical Systems - B*
+25 (2020), 2867–2893, read in the preprint arXiv:1910.06280, whose numbering is used
+here, Theorem 4.1, Eq.
 (stabilitycondition), with its proof in Appendix C; the saddle-node boundary $b^2 = 4ac$,
 where $d_0 = 0$ and the Jacobian has the eigenvalue $0$, is excluded. -/
 theorem_wanted isHurwitz_jacobianInfected_plus_iff (m : Params) (h : 0 < m.discriminant)
     (hV : 0 < m.viralPlus) :
-    (m.jacobianInfected m.viralPlus).IsHurwitz ↔
-      m.charCoeff0 m.viralPlus < m.charCoeff1 * m.charCoeff2
+    ((m.jacobianInfected m.viralPlus).IsHurwitz ↔
+        m.charCoeff0 m.viralPlus < m.charCoeff1 * m.charCoeff2) ∧
+      (m.charCoeff1 * m.charCoeff2 < m.charCoeff0 m.viralPlus →
+        ∃ z ∈ spectrum ℂ ((m.jacobianInfected m.viralPlus).map (algebraMap ℝ ℂ)), 0 < z.re)
 
 /-! ### The Hopf bifurcation -/
 
@@ -214,7 +240,9 @@ positive, the Jacobian has the real eigenvalue $-(\alpha_1 + \alpha_2 + R_0)$ an
 imaginary conjugate pair $\pm i\sqrt{(\alpha_1 + \alpha_2)R_0}$.
 
 Source: S. Pankavich, N. Neri and D. Shutt, "Bistable dynamics and Hopf bifurcation in a
-refined model of early stage HIV infection", arXiv:1910.06280, Section 4.1, the lemma that at
+refined model of early stage HIV infection", *Discrete and Continuous Dynamical Systems - B*
+25 (2020), 2867–2893, read in the preprint arXiv:1910.06280, whose numbering is used
+here, Section 4.1, the lemma that at
 $R_m = R_m^*$ two eigenvalues are purely imaginary and conjugate and the third is real and
 negative; the saddle-node boundary $b^2 = 4ac$ is excluded, as in the stability statements. -/
 theorem_wanted spectrum_jacobianInfected_at_boundary (m : Params) (h : 0 < m.discriminant)
@@ -230,27 +258,33 @@ a critical value $R_m^*$ where the second Hurwitz determinant vanishes and $E_i^
 one eigenvalue of the Jacobian is the negative real number $-(\alpha_1 + \alpha_2 + R_0)$, two
 are the purely imaginary pair $\pm i\omega$ with $\omega = \sqrt{(\alpha_1 + \alpha_2)R_0}$, and
 the eigenvalue through $i\omega$ follows a curve, differentiable at $R_m^*$, whose real part has
-derivative $d_0'(R_m^*)/(2(d_1 + d_2^2))$ there, nonzero when $d_0'(R_m^*) \ne 0$: the
-transversality condition of the Hopf bifurcation theorem. That a stable limit cycle branches
-off, which the source states, needs the first Lyapunov coefficient and is not asserted here.
+derivative $d_0'(R_m^*)/(2(d_1 + d_2^2))$ there. The source computes $d_0' > 0$ for $R_0 > 1$,
+so that derivative is positive: the complex pair crosses the imaginary axis from left to right,
+which is the transversality condition of the Hopf bifurcation theorem and the direction in
+which $E_i^+$ loses stability. That a stable limit cycle branches off, which the source states
+as the conclusion of that theorem, needs the first Lyapunov coefficient, which the source does
+not compute, and is not asserted here; neither is the existence of the branch of periodic
+orbits that the Hopf theorem gives from these conditions. The positivity of the discriminant
+and of $\bar V_+$ at $R_m^*$ follow from $R_0 > 1$.
 
 Source: S. Pankavich, N. Neri and D. Shutt, "Bistable dynamics and Hopf bifurcation in a
-refined model of early stage HIV infection", arXiv:1910.06280, Section 4.1, the Hopf theorem
+refined model of early stage HIV infection", *Discrete and Continuous Dynamical Systems - B*
+25 (2020), 2867–2893, read in the preprint arXiv:1910.06280, whose numbering is used
+here, Section 4.1, the Hopf theorem
 and the transversality computation in its proof. -/
 theorem_wanted exists_hopf_root_curve (α₁ α₂ β R0 : ℝ) (hα₁ : 0 < α₁) (hα₂ : 0 < α₂)
     (hβ : 0 < β) (hR0 : 1 < R0) (par : ℝ → Params)
     (hpar : ∀ r, 0 < r → (par r).α₁ = α₁ ∧ (par r).α₂ = α₂ ∧ (par r).β = β ∧
       (par r).R0 = R0 ∧ (par r).Rm = r)
-    (Rstar : ℝ) (hRstar : 0 < Rstar) (hdisc : 0 ≤ (par Rstar).discriminant)
-    (hV : 0 < (par Rstar).viralPlus)
-    (hD : (par Rstar).hurwitzDet2 (par Rstar).viralPlus = 0)
-    (hd0 : deriv (fun r => (par r).charCoeff0 (par r).viralPlus) Rstar ≠ 0) :
-    ∃ η : ℝ → ℂ, η Rstar = Complex.I * ((Real.sqrt ((α₁ + α₂) * R0) : ℝ) : ℂ) ∧
-      (∀ r, (η r) ^ 3 + ((par r).charCoeff2 : ℂ) * (η r) ^ 2 +
-        ((par r).charCoeff1 : ℂ) * η r + ((par r).charCoeff0 (par r).viralPlus : ℂ) = 0) ∧
-      HasDerivAt (fun r => (η r).re)
-        (deriv (fun r => (par r).charCoeff0 (par r).viralPlus) Rstar /
-          (2 * ((par Rstar).charCoeff1 + (par Rstar).charCoeff2 ^ 2))) Rstar ∧
-      deriv (fun r => (η r).re) Rstar ≠ 0
+    (Rstar : ℝ) (hRstar : 0 < Rstar)
+    (hD : (par Rstar).hurwitzDet2 (par Rstar).viralPlus = 0) :
+    0 < deriv (fun r => (par r).charCoeff0 (par r).viralPlus) Rstar ∧
+      ∃ η : ℝ → ℂ, η Rstar = Complex.I * ((Real.sqrt ((α₁ + α₂) * R0) : ℝ) : ℂ) ∧
+        (∀ r, (η r) ^ 3 + ((par r).charCoeff2 : ℂ) * (η r) ^ 2 +
+          ((par r).charCoeff1 : ℂ) * η r + ((par r).charCoeff0 (par r).viralPlus : ℂ) = 0) ∧
+        HasDerivAt (fun r => (η r).re)
+          (deriv (fun r => (par r).charCoeff0 (par r).viralPlus) Rstar /
+            (2 * ((par Rstar).charCoeff1 + (par Rstar).charCoeff2 ^ 2))) Rstar ∧
+        0 < deriv (fun r => (η r).re) Rstar
 
 end WantedExt.Biology.Epidemiology.HomeostaticProliferationHIVWanted
