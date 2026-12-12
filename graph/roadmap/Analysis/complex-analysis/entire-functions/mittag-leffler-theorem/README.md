@@ -6,3 +6,4 @@
 - [Mittag-Leffler theorem, discrete-subspace form](mittag-leffler-of-is-discrete.md)
 - [Mittag-Leffler theorem](mittag-leffler.md)
 - [Mittag-Leffler theorem for a sequence of poles with polynomial principal parts](mittag-leffler-2.md)
+- [Symmetric pairing of principal parts at the integers](symmetric-pairing-of-principal-parts-at-the-integers.md)
