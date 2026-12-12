@@ -18,6 +18,11 @@ $$
 - [Reciprocal of the complex exponential](reciprocal-of-the-complex-exponential.md)
 - [Value of the complex exponential at zero](value-of-the-complex-exponential-at-zero.md)
 
+## Expansion
+
+Mathlib’s `Complex.cosh` and `Complex.sinh` give the two terms of the quotient. Supply a source that identifies their ratio as hyperbolic cotangent and gives its displayed expression in $e^{2z}$ for $\sinh z\ne0$.
+
 ## Sources
 
-- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, [*A First Course in Complex Analysis*](https://matthbeck.github.io/papers/complex.pdf), edition 1.6 (August 2025), §3.4, Definition 3.4.6, p. 50.
+- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, *A First Course in Complex Analysis*, edition 1.6 (August 2025), §3.4, Definition 3.4.6, p. 50.
+- Mathlib, [`Complex.cosh`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Complex/Trigonometric.lean#L53-L54) and [`Complex.sinh`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Complex/Trigonometric.lean#L48-L49), for the numerator and denominator of the hyperbolic quotient.
