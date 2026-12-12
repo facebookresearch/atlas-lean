@@ -37,7 +37,7 @@ open scoped SchwartzMap
 
 namespace ExpTemperedDistribution
 
-/-- **The distributional derivative of $\sin(e^x)$ represents $e^x\cos(e^x)$.** There is a
+/-- **A tempered extension for the density $e^x\cos(e^x)$.** There is a
 tempered distribution $T$ on $\mathbb R$ with
 $T(\varphi)=\int e^x\cos(e^x)\,\varphi(x)\,dx$ for every compactly supported Schwartz function
 $\varphi$.
