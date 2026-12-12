@@ -6,27 +6,21 @@ Linear context-free rewriting systems abstract what context-free grammars, tree-
 
 - a finite terminal alphabet $\Sigma$;
 - a finite set of nonterminals $N$, each $B$ with a *fan-out* $\varphi(B) \ge 1$, and a start symbol $S$ with $\varphi(S) = 1$;
-- a finite set of rules $B \to f(B_1, \dots, B_r)$ with $r \ge 0$.
+- a finite list of rules $B \to f(B_1, \dots, B_r)$ with $r \ge 0$, where the child occurrences $B_1, \dots, B_r$ are ordered and may repeat a nonterminal.
 
 In a rule, $f : (\Sigma^*)^{\varphi(B_1)} \times \dots \times (\Sigma^*)^{\varphi(B_r)} \to (\Sigma^*)^{\varphi(B)}$ is defined by
 
 $$f\big((x_{1,1}, \dots, x_{1,\varphi(B_1)}), \dots, (x_{r,1}, \dots, x_{r,\varphi(B_r)})\big) = (z_1, \dots, z_{\varphi(B)}),$$
 
-where each $z_j$ is a concatenation of terminal strings and argument variables $x_{q,p}$, and every argument variable occurs exactly once in $z_1 \cdots z_{\varphi(B)}$. This is the linear and non-erasing condition. For $r = 0$, $f$ is a constant tuple of terminal strings. The tuples *derived* from $B$ form the least family closed under the rules. The language is the set of strings $w$ such that the $1$-tuple $(w)$ is derived from $S$.
+where each $z_j$ is a concatenation of terminal symbols and argument variables $x_{q,p}$, and every argument variable occurs exactly once in $z_1 \cdots z_{\varphi(B)}$. This is the linear and non-erasing condition. For $r = 0$, $f$ is a constant tuple of terminal strings. A tuple is *derived* from $B$ if it is $f(t_1, \dots, t_r)$ for a rule $B \to f(B_1, \dots, B_r)$ and tuples $t_q$ derived from $B_q$; derivations are finite. The language is the set of strings $w$ such that the $1$-tuple $(w)$ is derived from $S$.
 
-A context-free grammar is the case where every fan-out is $1$. A production $B \to u_1 B_1 u_2 \cdots u_r B_r u_{r+1}$ becomes $f(x_1, \dots, x_r) = u_1 x_1 u_2 \cdots u_r x_r u_{r+1}$. A tree-adjoining grammar is captured with fan-out $2$ for derived auxiliary trees: a pair records the yield to the left and to the right of the foot, and adjoining wraps a pair around the string spanned by the node where it adjoins.
+## Remarks
 
-**Example.** With $\varphi(B) = 2$, the rules $S \to f(B)$ with $f((x_1, x_2)) = x_1 x_2$, $B \to g(B)$ with $g((x_1, x_2)) = (a x_1 b, c x_2 d)$, and $B \to (\varepsilon, \varepsilon)$ generate $\{a^n b^n c^n d^n : n \ge 0\}$.
+The source's claims beyond the statement above.
 
-Because each rule is linear and non-erasing, the Parikh vector of a derived tuple equals the sum of those of the arguments plus a constant depending only on the rule. This is the starting point for semilinearity and polynomial-time recognition of these languages.
-
-## Depends on
-
-- [Context-free languages](../../context-free-languages/grammars-and-pushdown-automata/context-free-languages.md)
-
-## Proof depends on
-
-None.
+- The derived tuples are [exactly those lying in every family closed under the rules](derives-iff-forall-closed.md), so they form the least such family.
+- A context-free grammar is the case where every fan-out is $1$: [its fan-out-one translation](of-context-free-fan-out.md) [has the same language](of-context-free-language.md).
+- With fan-out $2$ for an auxiliary nonterminal, [a four-block grammar](four-block-grammar-fan-out-true.md) [generates exactly the words $0^n 1^n 2^n 3^n$](mem-four-block-grammar-language-iff.md).
 
 ## Sources
 
