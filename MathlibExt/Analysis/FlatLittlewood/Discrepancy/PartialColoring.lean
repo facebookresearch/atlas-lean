@@ -12,18 +12,18 @@ public import Mathlib.Analysis.Complex.ExponentialBounds
 public import Mathlib.Algebra.BigOperators.Field
 
 /-!
-# The partial colouring lemma
+# The partial coloring lemma
 
-The partial colouring lemma of Beck and Spencer, in the counting form: for vectors $u_j$ with
+The partial coloring lemma of Beck and Spencer, in the counting form: for vectors $u_j$ with
 $|u_{j,i}| \le M_j$ on a finite set $S$ and widths $r_j \ge 2$ with
 $\sum_j e^{-r_j^2/4} \le |S|/96$, some $y \in \{-1, 0, 1\}^S$ with at least $|S|/16$ nonzero
 entries has $|\langle y, u_j\rangle| \le r_j \sqrt{|S|} M_j$ for every $j$.
 
-Each colouring of `S` is sorted into a bucket according to the rounded values of
+Each coloring of `S` is sorted into a bucket according to the rounded values of
 $\langle \chi, u_j\rangle / (2 r_j \sqrt{|S|} M_j)$. A Chernoff bound and a pigeonhole principle
 with product weights (in place of entropy) give a bucket with at least $2^{|S|} e^{-|S|/8}$
-colourings, which is more than a Hamming ball of radius $|S|/16$ holds; half the difference of
-two far-apart colourings in that bucket is `y`.
+colorings, which is more than a Hamming ball of radius $|S|/16$ holds; half the difference of
+two far-apart colorings in that bucket is `y`.
 -/
 
 @[expose] public section
@@ -37,11 +37,11 @@ variable {β : Type*}
 
 /-- **Bucket of a value.** The integer nearest to $x / (2 r s)$, namely
 $\lfloor x / (2 r s) + 1/2 \rfloor$. -/
-noncomputable def bucket (r s x : ℝ) : ℤ := ⌊x / (2 * r * s) + 1 / 2⌋
+private noncomputable def bucket (r s x : ℝ) : ℤ := ⌊x / (2 * r * s) + 1 / 2⌋
 
 /-- **Values in one bucket are close.** If $r, s > 0$ and `x`, `x'` lie in the same bucket, then
 $|x - x'| < 2 r s$. -/
-theorem abs_sub_lt_of_bucket_eq {r s x x' : ℝ} (hr : 0 < r) (hs : 0 < s)
+private theorem abs_sub_lt_of_bucket_eq {r s x x' : ℝ} (hr : 0 < r) (hs : 0 < s)
     (h : bucket r s x = bucket r s x') : |x - x'| < 2 * r * s := by
   have h1 := Int.abs_sub_lt_one_of_floor_eq_floor h
   have hp : 0 < 2 * r * s := by positivity
@@ -53,7 +53,7 @@ theorem abs_sub_lt_of_bucket_eq {r s x x' : ℝ} (hr : 0 < r) (hs : 0 < s)
 /-- **Pointwise bound on the code length of a bucket.** For $r \ge 2$, $s > 0$ and
 $\rho = e^{-r^2/2}$, the bucket $b$ of `X` satisfies
 $-\log q_\rho(b) \le 2\rho + (\log 6 + r^2/2)\, e^{r |X|/s - r^2}$. -/
-theorem neg_log_intWeight_bucket_le {r s X : ℝ} (hr : 2 ≤ r) (hs : 0 < s) :
+private theorem neg_log_intWeight_bucket_le {r s X : ℝ} (hr : 2 ≤ r) (hs : 0 < s) :
     -log (intWeight (exp (-r ^ 2 / 2)) (bucket r s X)) ≤
       2 * exp (-r ^ 2 / 2) + (log 6 + r ^ 2 / 2) * exp (r * (|X| / s) - r ^ 2) := by
   have hr0 : 0 < r := by linarith
@@ -139,10 +139,10 @@ theorem neg_log_intWeight_bucket_le {r s X : ℝ} (hr : 2 ≤ r) (hs : 0 < s) :
     nlinarith
 
 /-- **Average code length of a bucket.** If $|u_i| \le M$ on a nonempty `S` and $r \ge 2$, then
-summed over all colourings $T \subseteq S$, with $s = \sqrt{|S|} M$ and $\rho = e^{-r^2/2}$,
+summed over all colorings $T \subseteq S$, with $s = \sqrt{|S|} M$ and $\rho = e^{-r^2/2}$,
 $\sum_T -\log q_\rho(b(T)) \le 2^{|S|} \cdot 12 e^{-r^2/4}$. -/
-theorem sum_neg_log_intWeight_le [DecidableEq β] (S : Finset β) (hS : S.Nonempty) (u : β → ℝ)
-    {M r : ℝ} (hM : 0 < M) (hu : ∀ i ∈ S, |u i| ≤ M) (hr : 2 ≤ r) :
+private theorem sum_neg_log_intWeight_le [DecidableEq β] (S : Finset β) (hS : S.Nonempty)
+    (u : β → ℝ) {M r : ℝ} (hM : 0 < M) (hu : ∀ i ∈ S, |u i| ≤ M) (hr : 2 ≤ r) :
     ∑ T ∈ S.powerset, -log (intWeight (exp (-r ^ 2 / 2))
         (bucket r (√(#S : ℝ) * M) (signSum S T u))) ≤ 2 ^ #S * (12 * exp (-r ^ 2 / 4)) := by
   have hw : (0 : ℝ) < #S := by exact_mod_cast hS.card_pos
@@ -188,11 +188,11 @@ theorem sum_neg_log_intWeight_le [DecidableEq β] (S : Finset β) (hS : S.Nonemp
         rw [← hsplit]
         linarith
 
-/-- **Partial colouring lemma.** Let $u_j$ be vectors with $|u_{j,i}| \le M_j$ for $i \in S$,
+/-- **Partial coloring lemma.** Let $u_j$ be vectors with $|u_{j,i}| \le M_j$ for $i \in S$,
 where $M_j > 0$, and let $r_j \ge 2$ satisfy $\sum_j e^{-r_j^2/4} \le |S|/96$. Then some
 $y \in \{-1, 0, 1\}^\beta$ has at least $|S|/16$ nonzero entries in `S` and
 $|\sum_{i \in S} y_i u_{j,i}| \le r_j \sqrt{|S|} M_j$ for every $j$. -/
-theorem partial_colouring {ι : Type*} [Fintype ι] (S : Finset β) (u : ι → β → ℝ)
+theorem partial_coloring {ι : Type*} [Fintype ι] (S : Finset β) (u : ι → β → ℝ)
     (M r : ι → ℝ) (hM : ∀ j, 0 < M j) (hu : ∀ j, ∀ i ∈ S, |u j i| ≤ M j)
     (hr : ∀ j, 2 ≤ r j) (hsum : ∑ j, exp (-r j ^ 2 / 4) ≤ #S / 96) :
     ∃ y : β → ℝ, (∀ i, y i = 0 ∨ y i = 1 ∨ y i = -1) ∧

@@ -19,8 +19,9 @@ public import Mathlib.Data.Finset.Sort
 Three ingredients of the proof of the cosine part of the theorem of Balister, Bollobás, Morris,
 Sahasrabudhe and Tiba:
 
-* `exists_badFamily`: the maximal runs of consecutive bad grid cells, when bad cells stay away
-  from both ends and every seven consecutive cells contain a good one, form a `BadFamily`.
+* `exists_badFamily`: when bad grid cells stay away from both ends and every seven consecutive
+  cells contain a good one, some `BadFamily` covers every bad cell, each of its intervals starting
+  at a bad cell after a good one and ending at a good cell.
 * `card_le_of_crossings`: if a continuous function has modulus at least $\lambda$ at both ends of
   each of $N$ disjoint intervals and less than $\lambda$ somewhere inside each, and each level
   $\pm\lambda$ is taken at most $D$ times, then $N \le D$.
@@ -36,9 +37,9 @@ open Finset
 
 /-- **Bad runs form a bad family.** Let `bad` be a predicate on cell indices such that bad cells
 satisfy $100 \le j$ and $2j + 202 \le n$, and among any seven consecutive cells one is not bad.
-Then the maximal runs of consecutive bad cells, as intervals $[a_i, b_i]$ of cell boundaries, form
-a `BadFamily n` that covers every bad cell, each run starting at a bad cell preceded by a cell
-that is not bad and ending at a cell that is not bad. -/
+Then there is a `BadFamily n` whose intervals cover every bad cell $j$, in the sense that
+$a_i \le j < b_i$ for some $i$, and such that for every $i$ the cell $a_i$ is bad while the cells
+$a_i - 1$ and $b_i$ are not. -/
 theorem exists_badFamily (n : ℕ) (bad : ℕ → Prop) (h1 : ∀ j, bad j → 100 ≤ j)
     (h2 : ∀ j, bad j → 2 * j + 202 ≤ n) (h3 : ∀ j, ∃ i ≤ 6, ¬ bad (j + i)) :
     ∃ F : BadFamily n, (∀ j, bad j → ∃ i, F.a i ≤ j ∧ j < F.b i) ∧

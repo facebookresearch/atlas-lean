@@ -7,16 +7,17 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import MathlibExt.Analysis.FlatLittlewood.Discrepancy.PartialColouring
+public import MathlibExt.Analysis.FlatLittlewood.Discrepancy.PartialColoring
 
 /-!
-# Full colourings with small weighted discrepancy
+# Full colorings with small weighted discrepancy
 
-Iterating the partial colouring lemma, as in the proof of Corollary 4.2 of Balister, Bollobás,
-Morris, Sahasrabudhe and Tiba (*Flat Littlewood polynomials exist*), gives a full colouring of a
+Iterating the partial coloring lemma, as in the proof of Corollary 4.2 of Balister, Bollobás,
+Morris, Sahasrabudhe and Tiba (*Flat Littlewood polynomials exist*), gives a full coloring of a
 finite set `S`: if $|u_{j,i}| \le M_j$ and $\sum_j e^{-c_j^2/4096} \le |S|/96$, some
 $x \in \{-1, 1\}^S$ has $|\sum_{i \in S} x_i u_{j,i}| \le (c_j + 2112)\sqrt{|S|} M_j$.
-The hereditary form replaces $|S|$ by any $N \ge |S|$ in both the hypothesis and the bound.
+The hereditary form replaces $|S|$ by any $N \ge |S|$ in both the hypothesis and the bound,
+with the constant $2176$ in place of $2112$.
 -/
 
 @[expose] public section
@@ -27,20 +28,20 @@ open Real Finset
 
 /-- **Shifting the threshold.** For $L \ge 0$,
 $e^{-(\sqrt{c^2 + 4096 L})^2/4096} = e^{-c^2/4096} e^{-L}$. -/
-theorem exp_neg_sqrt_sq_shift (c : ℝ) {L : ℝ} (hL : 0 ≤ L) :
+private theorem exp_neg_sqrt_sq_shift (c : ℝ) {L : ℝ} (hL : 0 ≤ L) :
     exp (-(√(c ^ 2 + 4096 * L)) ^ 2 / 4096) = exp (-c ^ 2 / 4096) * exp (-L) := by
   rw [sq_sqrt (by positivity), ← exp_add]
   ring_nf
 
 /-- **Square root of a sum.** For $c, L \ge 0$, $\sqrt{c^2 + 4096 L} \le c + 64\sqrt L$. -/
-theorem sqrt_sq_add_le {c L : ℝ} (hc : 0 ≤ c) (hL : 0 ≤ L) :
+private theorem sqrt_sq_add_le {c L : ℝ} (hc : 0 ≤ c) (hL : 0 ≤ L) :
     √(c ^ 2 + 4096 * L) ≤ c + 64 * √L := by
   rw [sqrt_le_left (by positivity)]
   nlinarith [sq_sqrt hL, sqrt_nonneg L, mul_nonneg hc (sqrt_nonneg L)]
 
 /-- **Logarithmic loss is bounded.** For $0 < w' \le w$,
 $\sqrt{\log(w/w')}\sqrt{w'} \le \sqrt w$. -/
-theorem sqrt_log_mul_le {w w' : ℝ} (h0 : 0 < w') (h1 : w' ≤ w) :
+private theorem sqrt_log_mul_le {w w' : ℝ} (h0 : 0 < w') (h1 : w' ≤ w) :
     √(log (w / w')) * √w' ≤ √w := by
   have hL0 : 0 ≤ log (w / w') := log_nonneg (by rw [le_div_iff₀ h0]; linarith)
   have hL1 : log (w / w') ≤ w / w' - 1 := log_le_sub_one_of_pos (div_pos (by linarith) h0)
@@ -50,10 +51,10 @@ theorem sqrt_log_mul_le {w w' : ℝ} (h0 : 0 < w') (h1 : w' ≤ w) :
   rw [sub_mul, div_mul_cancel₀ _ h0.ne', one_mul] at h2
   linarith
 
-/-- **Full colouring lemma.** Let $|u_{j,i}| \le M_j$ with $M_j > 0$, and let $c_j \ge 0$ satisfy
+/-- **Full coloring lemma.** Let $|u_{j,i}| \le M_j$ with $M_j > 0$, and let $c_j \ge 0$ satisfy
 $\sum_j e^{-c_j^2/4096} \le |S|/96$. Then some $x$ with $x_i = \pm 1$ on `S` has
 $|\sum_{i \in S} x_i u_{j,i}| \le (c_j + 2112)\sqrt{|S|} M_j$ for every $j$. -/
-theorem full_colouring {β ι : Type*} [Fintype ι] (u : ι → β → ℝ)
+theorem full_coloring {β ι : Type*} [Fintype ι] (u : ι → β → ℝ)
     (M : ι → ℝ) (hM : ∀ j, 0 < M j) (hu : ∀ j i, |u j i| ≤ M j) (S : Finset β) (c : ι → ℝ)
     (hc : ∀ j, 0 ≤ c j) (hsum : ∑ j, exp (-c j ^ 2 / 4096) ≤ #S / 96) :
     ∃ x : β → ℝ, (∀ i ∈ S, x i = 1 ∨ x i = -1) ∧
@@ -75,7 +76,7 @@ theorem full_colouring {β ι : Type*} [Fintype ι] (u : ι → β → ℝ)
     have h1 := le_max_left (c j / 32) 2
     have h0 : 0 ≤ c j / 32 := by linarith [hc j]
     nlinarith [mul_le_mul h1 h1 h0 (h0.trans h1)]
-  obtain ⟨y, hy, hcard, hyb⟩ := partial_colouring S u M (fun j => max (c j / 32) 2) hM
+  obtain ⟨y, hy, hcard, hyb⟩ := partial_coloring S u M (fun j => max (c j / 32) 2) hM
     (fun j i _ => hu j i) (fun j => le_max_right _ _) hpcsum
   have hsplit : (#{i ∈ S | y i = 0} : ℝ) + #{i ∈ S | ¬ y i = 0} = #S := by
     exact_mod_cast card_filter_add_card_filter_not (s := S) (fun i => y i = 0)
@@ -164,11 +165,11 @@ theorem full_colouring {β ι : Type*} [Fintype ι] (u : ι → β → ℝ)
   have key2 := mul_le_mul_of_nonneg_right key (hM j).le
   nlinarith
 
-/-- **Hereditary full colouring lemma.** Let $|u_{j,i}| \le M_j$ with $M_j > 0$, let
+/-- **Hereditary full coloring lemma.** Let $|u_{j,i}| \le M_j$ with $M_j > 0$, let
 $N \ge |S|$, and let $c_j \ge 0$ satisfy $\sum_j e^{-c_j^2/4096} \le N/96$. Then some $x$ with
 $x_i = \pm 1$ on `S` has $|\sum_{i \in S} x_i u_{j,i}| \le (c_j + 2176)\sqrt N M_j$ for every
 $j$. -/
-theorem hereditary_colouring {β ι : Type*} [Fintype ι] (u : ι → β → ℝ)
+theorem hereditary_coloring {β ι : Type*} [Fintype ι] (u : ι → β → ℝ)
     (M : ι → ℝ) (hM : ∀ j, 0 < M j) (hu : ∀ j i, |u j i| ≤ M j) (S : Finset β) {N : ℝ}
     (hSN : (#S : ℝ) ≤ N) (c : ι → ℝ) (hc : ∀ j, 0 ≤ c j)
     (hsum : ∑ j, exp (-c j ^ 2 / 4096) ≤ N / 96) :
@@ -194,7 +195,7 @@ theorem hereditary_colouring {β ι : Type*} [Fintype ι] (u : ι → β → ℝ
     calc (∑ j, exp (-c j ^ 2 / 4096)) * (#S / N) ≤ N / 96 * (#S / N) :=
           mul_le_mul_of_nonneg_right hsum (by positivity)
       _ = #S / 96 := by field_simp
-  obtain ⟨x, hx, hxb⟩ := full_colouring u M hM hu S (fun j => √(c j ^ 2 + 4096 * L))
+  obtain ⟨x, hx, hxb⟩ := full_coloring u M hM hu S (fun j => √(c j ^ 2 + 4096 * L))
     (fun j => sqrt_nonneg _) hasum
   refine ⟨x, hx, fun j => ?_⟩
   have hxj : |∑ i ∈ S, x i * u j i| ≤ (√(c j ^ 2 + 4096 * L) + 2112) * √(#S : ℝ) * M j :=

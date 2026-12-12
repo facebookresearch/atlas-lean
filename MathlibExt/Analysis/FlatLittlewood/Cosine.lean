@@ -13,8 +13,8 @@ public import MathlibExt.Analysis.FlatLittlewood.Cosine.Runs
 /-!
 # The cosine part of the flat Littlewood construction
 
-We prove `CosinePartStatement` (Balister, Bollobás, Morris, Sahasrabudhe and Tiba, Theorem 2.3
-with Lemmas 3.2 and 3.3) from the divided-difference mean value theorem.
+We prove `exists_cosine_part` (Balister, Bollobás, Morris, Sahasrabudhe and Tiba, Theorem 2.3
+with Lemmas 3.2 and 3.3), using the divided-difference mean value theorem.
 
 For an odd $t$ with $2^{t+G+13} \le n < 2^{t+G+15}$ and $T = 2^{t+10}$, the cosine polynomial is
 $c(\theta) = \operatorname{Re}(z^T P_t(z) + z^{2T} Q_t(z))$ with $z = e^{2i\theta}$, supported on
@@ -226,7 +226,7 @@ private theorem exists_odd_scale {G n : ℕ} (hn : 2 ^ (G + 15) ≤ n) :
     · exact hm2.trans_le (Nat.pow_le_pow_right two_pos (by omega))
 
 /-- The construction for one $n$, given the scale $t$. -/
-private theorem cosine_data (hDD : DividedDifferenceStatement) {G n t : ℕ} (hG : 40 ≤ G)
+private theorem cosine_data {G n t : ℕ} (hG : 40 ≤ G)
     (ht : Odd t) (hlo : 2 ^ (t + G + 13) ≤ n) (hhi : n < 2 ^ (t + G + 15)) :
     ∃ (C : Finset ℕ) (e : ℕ → ℤ) (F : BadFamily n),
       C ⊆ evenRange n ∧
@@ -241,7 +241,7 @@ private theorem cosine_data (hDD : DividedDifferenceStatement) {G n t : ℕ} (hG
   have h2t : 1 ≤ 2 ^ t := Nat.one_le_two_pow
   have hGpow : 2 ^ 40 ≤ 2 ^ G := Nat.pow_le_pow_right two_pos hG
   have hlo' : 2 ^ t * 2 ^ G * 8192 ≤ n := by
-    rw [show t + G + 13 = t + G + 13 from rfl, pow_add, pow_add] at hlo; norm_num at hlo; linarith
+    rw [pow_add, pow_add] at hlo; norm_num at hlo; linarith
   have hhi' : n < 2 ^ t * 2 ^ G * 32768 := by
     rw [pow_add, pow_add] at hhi; norm_num at hhi; linarith
   have hblk_n : 2 * rsShift t + 2 ^ t ≤ n := by
@@ -351,7 +351,7 @@ private theorem cosine_data (hDD : DividedDifferenceStatement) {G n t : ℕ} (hG
     linarith
   have hb3 : ∀ j, ∃ i ≤ 6, ¬ bad (j + i) := by
     intro j
-    obtain ⟨i, hi6, hi⟩ := exists_good_cell hDD t hη0 hηsmall (j * η)
+    obtain ⟨i, hi6, hi⟩ := exists_good_cell t hη0 hηsmall (j * η)
     refine ⟨i, hi6, fun hb => hb.2 (good_of (j + i) fun x hx1 hx2 => hi x ?_ ?_)⟩
     · push_cast at hx1; linarith
     · push_cast at hx2; linarith
@@ -512,16 +512,26 @@ private theorem cosine_data (hDD : DividedDifferenceStatement) {G n t : ℕ} (hG
           field_simp; ring
       _ ≤ σ * (η ^ 3 / 128) := by gcongr
 
-/-- **Cosine part (Balister et al., Theorem 2.3, Lemma 3.3).** The divided-difference mean value
-theorem implies `CosinePartStatement`: for every $G \ge 40$ there are $n_0$ and $\delta > 0$ such
-that for $n \ge n_0$ some cosine polynomial $c(\theta) = \sum_{k \in C} e_k \cos k\theta$ on even
-frequencies, with signs $e_k = \pm 1$, satisfies $|c| \le \sqrt n$, $|c| \ge \delta\sqrt n$ on
-$[0, \pi/2]$ off a bad family of at most $2^{-G} n$ intervals, and the sine polynomial on the
-remaining even frequencies is at most $6\sqrt n$. -/
-theorem cosinePart (hDD : DividedDifferenceStatement) : CosinePartStatement := by
-  intro G hG
+/-- **Cosine part (Balister et al., Theorem 2.3 and Lemmas 3.2 and 3.3).** For every $G \ge 40$
+there are $n_0$ and $\delta > 0$ such that for every $n \ge n_0$ there are a set $C$ of even
+frequencies in $[1, 2n]$, signs $e_k = \pm 1$ on all even $k \in [1, 2n]$ and a bad family of at
+most $2^{-G} n$ intervals such that the cosine polynomial
+$c(\theta) = \sum_{k \in C} e_k \cos k\theta$ satisfies $|c| \le \sqrt n$ everywhere and
+$|c(\theta)| \ge \delta\sqrt n$ on $[0, \pi/2]$ off the family, and the even sine polynomial
+$\sum_{k \notin C} e_k \sin k\theta$ over the other even frequencies is at most $6\sqrt n$ in
+absolute value everywhere. -/
+theorem exists_cosine_part (G : ℕ) (hG : 40 ≤ G) :
+    ∃ n₀ : ℕ, ∃ δ : ℝ, 0 < δ ∧ ∀ n ≥ n₀,
+      ∃ (C : Finset ℕ) (e : ℕ → ℤ) (F : BadFamily n),
+        C ⊆ evenRange n ∧
+        (F.N : ℝ) ≤ (2 : ℝ)⁻¹ ^ G * n ∧
+        (∀ k ∈ evenRange n, e k = 1 ∨ e k = -1) ∧
+        (∀ θ : ℝ, |∑ k ∈ C, (e k : ℝ) * cos (k * θ)| ≤ √n) ∧
+        (∀ θ : ℝ, |∑ k ∈ evenRange n \ C, (e k : ℝ) * sin (k * θ)| ≤ 6 * √n) ∧
+        (∀ θ : ℝ, 0 ≤ θ → θ ≤ π / 2 → ¬ F.Mem θ →
+          δ * √n ≤ |∑ k ∈ C, (e k : ℝ) * cos (k * θ)|) := by
   refine ⟨2 ^ (G + 15), (2 : ℝ)⁻¹ ^ (4 * G + 33), by positivity, fun n hn => ?_⟩
   obtain ⟨t, ht, hlo, hhi⟩ := exists_odd_scale hn
-  exact cosine_data hDD hG ht hlo hhi
+  exact cosine_data hG ht hlo hhi
 
 end MathlibExt.Analysis.FlatLittlewood

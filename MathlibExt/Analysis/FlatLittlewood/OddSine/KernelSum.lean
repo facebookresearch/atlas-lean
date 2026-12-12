@@ -17,8 +17,8 @@ $G(\theta_0) = \sum_i \alpha_i \int_{I_i}
 (D_n(\theta - \theta_0) - D_n(\theta + \theta_0))\,d\theta$ is, up to the factor $K\sqrt n$,
 the sine polynomial $\hat s_\alpha$ of Balister, Bollobás, Morris, Sahasrabudhe and Tiba
 (*Flat Littlewood polynomials exist*, Ann. of Math. 192 (2020), Section 5). This file proves
-their Lemma 5.4 with explicit constants: $|G| \le 80$ on $[0, \pi/2]$, and $|G| \ge 1/20$ on
-the family, when the family has at most $n/1000$ intervals.
+a weaker form of their Lemma 5.6, with explicit constants: $|G| \le 80$ on $[0, \pi/2]$, and
+$|G| \ge 1/20$ on the family, when the family has at most $n/1000$ intervals.
 -/
 
 @[expose] public section
@@ -478,7 +478,8 @@ private theorem sum_abs_T_sub_M_le (F : BadFamily n) (hN : (F.N : ℝ) ≤ n / 1
         linarith
     _ = 12 * π / 1000 + 2 / (100 * π) := by ring
 
-/-- **Upper bound for the kernel sum (Balister et al., Lemma 5.4, second part).** If a bad
+/-- **Upper bound for the kernel sum (a weaker form of Balister et al., Lemma 5.6, second
+part).** If a bad
 family has at most $n/1000$ intervals and $|\alpha_i| \le 1$, then $|G(\theta_0)| \le 80$ for
 $\theta_0 \in [0, \pi/2]$. -/
 theorem abs_kernelSum_le (F : BadFamily n) (hN : (F.N : ℝ) ≤ n / 1000) (α : Fin F.N → ℝ)
@@ -501,7 +502,8 @@ theorem abs_kernelSum_le (F : BadFamily n) (hN : (F.N : ℝ) ≤ n / 1000) (α :
     _ = ∑ i, |M F θ₀ i| + ∑ i, |T F θ₀ i - M F θ₀ i| := sum_add_distrib
     _ ≤ 80 := by linarith
 
-/-- **Lower bound for the kernel sum on the family (Balister et al., Lemma 5.4, first part).**
+/-- **Lower bound for the kernel sum on the family (a weaker form of Balister et al., Lemma 5.6,
+first part).**
 If a bad family has at most $n/1000$ intervals, $\alpha_i = \pm 1$ and $\theta_0$ lies in one of
 its intervals, then $|G(\theta_0)| \ge 1/20$. -/
 theorem le_abs_kernelSum (F : BadFamily n) (hN : (F.N : ℝ) ≤ n / 1000) (α : Fin F.N → ℝ)

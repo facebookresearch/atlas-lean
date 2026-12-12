@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Analysis.FlatLittlewood.Defs
+public import MathlibExt.Analysis.FlatLittlewood.Discrepancy
 public import Mathlib.Analysis.Real.Pi.Bounds
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
@@ -15,7 +16,7 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 # Flat Littlewood polynomials: signing the bad intervals
 
 Balister, Bollobás, Morris, Sahasrabudhe and Tiba (*Flat Littlewood polynomials exist*,
-Ann. of Math. 192 (2020), Lemma 5.1) choose a sign $\alpha_i$ for every interval of a bad family
+Ann. of Math. 192 (2020), Lemma 5.3) choose a sign $\alpha_i$ for every interval of a bad family
 so that the target coefficients
 $\hat\varepsilon_j = 4K\sqrt n \sum_i \alpha_i \int_{I_i} \sin((2j + 1)\theta)\,d\theta$ all lie
 in $[-1, 1]$, provided the family has at most $\gamma n$ intervals for a small $\gamma$.
@@ -27,17 +28,22 @@ namespace MathlibExt.Analysis.FlatLittlewood
 
 open Real Finset
 
-/-- **Signing the bad intervals (Balister et al., Lemma 5.1).** If the discrepancy theorem holds,
-then for every $K > 0$ there is $\gamma \in (0, 1/1000]$ such that every bad family of at most
-$\gamma n$ intervals $I_i = [a_i\pi/n, b_i\pi/n]$ has signs $\alpha_i = \pm 1$ with
+/-- **Signing the bad intervals (Balister et al., Lemma 5.3).** For every $K > 0$ there is
+$\gamma \in (0, 1/1000]$ such that every bad family of at most $\gamma n$ intervals
+$I_i = [a_i\pi/n, b_i\pi/n]$ has signs $\alpha_i = \pm 1$ with
 $\left|4K\sqrt n \sum_i \alpha_i \int_{I_i} \sin((2j+1)\theta)\,d\theta\right| \le 1$ for every
 $j < n$. -/
-theorem exists_signs_small (hD : DiscrepancyStatement) {K : ℝ} (hK : 0 < K) :
+theorem exists_signs_small {K : ℝ} (hK : 0 < K) :
     ∃ γ : ℝ, 0 < γ ∧ γ ≤ 1 / 1000 ∧ ∀ (n : ℕ) (F : BadFamily n), (F.N : ℝ) ≤ γ * n →
       ∃ α : Fin F.N → ℝ, (∀ i, α i = 1 ∨ α i = -1) ∧ ∀ j : Fin n,
         |4 * K * √n * ∑ i, α i * ∫ θ in ((F.a i : ℝ) * π / n)..((F.b i : ℝ) * π / n),
           sin ((2 * (j : ℝ) + 1) * θ)| ≤ 1 := by
-  obtain ⟨A, B, D, hA, hB, hD0, hDisc⟩ := hD
+  set A : ℝ := 16384 with hAdef
+  set B : ℝ := 96 with hBdef
+  set D : ℝ := 4354 with hDdef
+  have hA : 0 < A := by norm_num [hAdef]
+  have hB : 0 < B := by norm_num [hBdef]
+  have hD0 : 0 < D := by norm_num [hDdef]
   set W : ℝ := (24 * π * K) ^ 2 with hW
   have hW0 : 0 < W := by positivity
   refine ⟨min (1 / 1000) (min (1 / (4 * W * D ^ 2)) (1 / (64 * W ^ 2 * A ^ 2 * B))),
@@ -79,7 +85,7 @@ theorem exists_signs_small (hD : DiscrepancyStatement) {K : ℝ} (hK : 0 < K) :
     rw [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]
     calc (n : ℝ) * Real.exp (-c ^ 2 / A) ≤ n * y⁻¹ := mul_le_mul_of_nonneg_left hexp hnpos.le
       _ = F.N / B := by rw [hy]; field_simp
-  obtain ⟨α, hα, hb⟩ := hDisc F.N (Fin n) v (fun _ => c) (fun _ => 0)
+  obtain ⟨α, hα, hb⟩ := exists_sign_vector_abs_sum_sub_le F.N (Fin n) v (fun _ => c) (fun _ => 0)
     (fun _ => Real.sqrt_nonneg _) (fun _ => by simp) hsum
   refine ⟨α, hα, fun j => ?_⟩
   -- the size of the constraint vectors

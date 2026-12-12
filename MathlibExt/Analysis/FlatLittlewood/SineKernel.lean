@@ -21,11 +21,11 @@ Analytic facts behind the odd sine polynomial of Balister, Bollobás, Morris, Sa
 Tiba (*Flat Littlewood polynomials exist*, Ann. of Math. 192 (2020), Section 5).
 
 * `oddKernel n φ = ∑_{k odd, k < 2n} 2 cos(kφ)`, with `oddKernel n φ * sin φ = sin (2nφ)`
-  (Observation 5.5) and its comparison with `2n · sinc (2nφ)`.
+  (cf. Observation 5.7) and its comparison with `2n · sinc (2nφ)`.
 * `abs_integral_mul_sin_le`: integration by parts against `sin (2nx + c)` over a whole number of
-  half periods (Lemma 5.7).
+  half periods (a form of Lemma 5.9).
 * `integral_sinc_ge`: a lower bound for sine integrals over windows of length at least `2π`
-  around the origin (Lemma 5.6).
+  around the origin (cf. Lemma 5.8(a)).
 * `sum_sub_le_of_antitoneOn`: telescoping over sorted disjoint intervals.
 -/
 
@@ -56,7 +56,7 @@ theorem sum_oddRange {M : Type*} [AddCommMonoid M] (n : ℕ) (f : ℕ → M) :
 = 2\sum_{j<n} \cos((2j+1)\varphi)$. -/
 noncomputable def oddKernel (n : ℕ) (φ : ℝ) : ℝ := ∑ k ∈ oddRange n, 2 * cos (k * φ)
 
-/-- **Product of odd sines (Balister et al., Observation 5.5).**
+/-- **Product of odd sines (cf. Balister et al., Observation 5.7).**
 $4\sum_{k} \sin(k\theta_0)\sin(k\theta) = D_n(\theta - \theta_0) - D_n(\theta + \theta_0)$,
 the sum over the odd $k < 2n$. -/
 theorem four_sum_sin_mul_sin (n : ℕ) (θ θ₀ : ℝ) :
@@ -69,7 +69,7 @@ theorem four_sum_sin_mul_sin (n : ℕ) (θ θ₀ : ℝ) :
   ring
 
 /-- **Closed form of the odd kernel.** $D_n(\varphi)\sin\varphi = \sin(2n\varphi)$. -/
-theorem oddKernel_mul_sin (n : ℕ) (φ : ℝ) : oddKernel n φ * sin φ = sin (2 * n * φ) := by
+private theorem oddKernel_mul_sin (n : ℕ) (φ : ℝ) : oddKernel n φ * sin φ = sin (2 * n * φ) := by
   rw [oddKernel, sum_oddRange]
   induction n with
   | zero => simp
@@ -82,7 +82,7 @@ theorem oddKernel_mul_sin (n : ℕ) (φ : ℝ) : oddKernel n φ * sin φ = sin (
     ring
 
 /-- **Odd kernel at the origin.** $D_n(0) = 2n$. -/
-theorem oddKernel_zero (n : ℕ) : oddKernel n 0 = 2 * n := by
+private theorem oddKernel_zero (n : ℕ) : oddKernel n 0 = 2 * n := by
   rw [oddKernel, sum_oddRange]
   simp [mul_comm]
 
@@ -122,7 +122,8 @@ private theorem abs_inv_sin_sub_inv_le {φ : ℝ} (hφ : |φ| ≤ π / 2) :
     rw [abs_le]
     constructor <;> linarith [h'.1, h'.2]
 
-/-- **Odd kernel against the sine integral kernel (Claim 2 of Balister et al., Lemma 5.4).**
+/-- **Odd kernel against the sine integral kernel (cf. Claim 2 in the proof of Balister et al.,
+Lemma 5.6).**
 For $|\varphi| \le \pi/2$, $|D_n(\varphi) - 2n\,\mathrm{sinc}(2n\varphi)| \le 1$. -/
 theorem abs_oddKernel_sub_sinc (n : ℕ) {φ : ℝ} (hφ : |φ| ≤ π / 2) :
     |oddKernel n φ - 2 * n * sinc (2 * n * φ)| ≤ 1 := by
@@ -155,7 +156,7 @@ private theorem abs_inv_sin_sub_inv_sub_le {ψ : ℝ} (h0 : 0 < ψ) (h1 : ψ ≤
   rw [abs_le]
   constructor <;> linarith [h.1, h.2]
 
-/-- **Odd kernel against its two poles (Claim 1 of Balister et al., Lemma 5.4).**
+/-- **Odd kernel against its two poles (cf. Claim 1 in the proof of Balister et al., Lemma 5.6).**
 For $0 < \psi < \pi$, $|D_n(\psi) - (\psi^{-1} + (\pi - \psi)^{-1})\sin(2n\psi)| \le 1$. -/
 theorem abs_oddKernel_sub_inv (n : ℕ) {ψ : ℝ} (h0 : 0 < ψ) (h1 : ψ < π) :
     |oddKernel n ψ - (ψ⁻¹ + (π - ψ)⁻¹) * sin (2 * n * ψ)| ≤ 1 := by
@@ -189,8 +190,8 @@ private theorem hasDerivAt_neg_cos_div (n : ℕ) (c x : ℝ) (hn : 0 < n) :
   convert h2 using 1
   rw [neg_mul, neg_neg, mul_div_assoc, div_self (mul_ne_zero two_ne_zero hn'), mul_one]
 
-/-- **Integration by parts against a fast sine (Balister et al., Lemma 5.7).** If $h$ has a
-continuous derivative $h' \le 0$ on $[p, q]$ with $q = p + m\pi/n$, then
+/-- **Integration by parts against a fast sine (a form of Balister et al., Lemma 5.9).** If $h$
+has a continuous derivative $h' \le 0$ on $[p, q]$ with $q = p + m\pi/n$, then
 $\left|\int_p^q h(x)\sin(2nx + c)\,dx\right| \le (h(p) - h(q))/n$. -/
 theorem abs_integral_mul_sin_le {h h' : ℝ → ℝ} {p c : ℝ} {n m : ℕ} (hn : 0 < n)
     (hd : ∀ x ∈ Set.uIcc p (p + m * π / n), HasDerivAt h (h' x) x)
@@ -406,7 +407,7 @@ private theorem integral_sinc_nonneg {t : ℝ} (ht : 0 ≤ t) : 0 ≤ ∫ x in (
   · exact intervalIntegral.integral_nonneg ht fun x hx => sinc_nonneg_of_mem hx.1 (hx.2.trans h)
   · linarith [integral_sinc_ge_of_pi_le h.le]
 
-/-- **Sine integral over a long window (Balister et al., Lemma 5.6(a)).** If $u, v \ge 0$ and
+/-- **Sine integral over a long window (cf. Balister et al., Lemma 5.8(a)).** If $u, v \ge 0$ and
 $u + v \ge 2\pi$, then $\int_{-v}^{u} \mathrm{sinc}\,x\,dx \ge 3/4$. -/
 theorem integral_sinc_ge {u v : ℝ} (hu : 0 ≤ u) (hv : 0 ≤ v) (huv : 2 * π ≤ u + v) :
     3 / 4 ≤ ∫ x in -v..u, sinc x := by

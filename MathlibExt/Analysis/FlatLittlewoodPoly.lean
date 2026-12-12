@@ -5,16 +5,13 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+
 module
 
 public import Mathlib.Algebra.Polynomial.Degree.Defs
 public import Mathlib.Algebra.Polynomial.Eval.Defs
 public import Mathlib.Analysis.Complex.Norm
 import MathlibExt.Analysis.FlatLittlewood.Assembly
-import MathlibExt.Analysis.FlatLittlewood.Cosine
-import MathlibExt.Analysis.FlatLittlewood.DividedDifference
-import MathlibExt.Analysis.FlatLittlewood.Discrepancy
-import MathlibExt.Analysis.FlatLittlewood.OddSine
 
 /-!
 # Flat Littlewood polynomials exist
@@ -24,16 +21,15 @@ We prove the main result of P. Balister, B. Bollobás, R. Morris, J. Sahasrabudh
 polynomial of degree $n$ with all coefficients $\pm 1$ has modulus between $\delta\sqrt n$ and
 $\Delta\sqrt n$ on the unit circle, for absolute constants $\Delta > \delta > 0$.
 
-The proof is split over the modules `MathlibExt.Analysis.FlatLittlewood.*`: the Rudin–Shapiro
-cosine polynomial (`Cosine`), a weighted discrepancy lemma (`Discrepancy`), the odd sine
-polynomial (`OddSine`) and the assembly of the polynomial from these parts (`Assembly`).
+The proof is split over the modules `MathlibExt.Analysis.FlatLittlewood.*`: the
+divided-difference mean value theorem (`DividedDifference`), the Rudin–Shapiro cosine polynomial
+(`Cosine`), a weighted discrepancy lemma (`Discrepancy`), the odd sine polynomial (`OddSine`) and
+the assembly of the polynomial from these parts (`Assembly`).
 -/
 
 @[expose] public section
 
 namespace MathlibExt.Analysis.FlatLittlewoodPolyWanted
-
-set_option autoImplicit false
 
 namespace FlatLittlewoodPoly
 
@@ -58,11 +54,7 @@ public theorem theorem_1_1 :
       ∃ P : ℂ[X], IsLittlewoodPolynomial P ∧ P.natDegree = n ∧
       ∀ z : ℂ, ‖z‖ = 1 → δ * √n ≤ ‖P.eval z‖ ∧
       ‖P.eval z‖ ≤ Δ * √n :=
-  MathlibExt.Analysis.FlatLittlewood.flat_of_parts
-    (MathlibExt.Analysis.FlatLittlewood.cosinePart
-      MathlibExt.Analysis.FlatLittlewood.dividedDifference)
-    (MathlibExt.Analysis.FlatLittlewood.oddSinePart
-      MathlibExt.Analysis.FlatLittlewood.discrepancy)
+  MathlibExt.Analysis.FlatLittlewood.exists_flat_littlewood_polynomial
 
 end FlatLittlewoodPoly
 
