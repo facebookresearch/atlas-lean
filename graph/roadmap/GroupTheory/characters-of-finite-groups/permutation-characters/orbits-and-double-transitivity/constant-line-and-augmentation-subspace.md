@@ -13,4 +13,4 @@ Let a finite group $G$ act on a nonempty finite set $X$. In $\mathbb C[X]$ the v
 ## Sources
 
 - D. Chua, [*Part II — Representation Theory*](https://dec41.user.srcf.net/notes/II_L/representation_theory.pdf), Lent 2016, notes based on lectures by S. Martin, §7, first lemma after the definition of the permutation character, p. 32.
-- A. Singh, [*Representation Theory of Finite Groups*](https://arxiv.org/pdf/1001.0462v2), revised November 2022, Exercise 12.14(3), p. 61 (over the complex numbers).
+- A. Singh, *Representation Theory of Finite Groups*, arXiv:1001.0462v2, Exercise 12.14(3), p. 61.
