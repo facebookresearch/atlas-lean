@@ -11,7 +11,8 @@ Here the joint spectral radius is the limit of the $s$th roots of the maximum no
 ## Depends on
 
 - [The digit-matrix product of zero is the identity](k-digit-matrix-prod-zero.md)
-- [Joint spectral radius and boundedness of matrix products](../../../../TheoryOfComputation/undecidable-problems/matrix-and-dynamical-systems/boundedness-of-matrix-products/boundedness-of-all-products-of-two-matrices-is.md)
+- [Joint spectral radius of a finite matrix set](../../../../TheoryOfComputation/undecidable-problems/matrix-and-dynamical-systems/boundedness-of-matrix-products/joint-spectral-radius.md)
+- [The joint spectral radius is a norm-independent limit](../../../../TheoryOfComputation/undecidable-problems/matrix-and-dynamical-systems/boundedness-of-matrix-products/joint-spectral-radius-limit.md)
 
 ## Proof depends on
 
