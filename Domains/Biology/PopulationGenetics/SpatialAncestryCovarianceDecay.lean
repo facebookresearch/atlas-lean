@@ -13,6 +13,7 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import MathlibExt.Analysis.Calculus.QuadraticExpansionAtMaximum
 public import Mathlib.Probability.Distributions.Binomial
 public import Mathlib.Probability.Moments.Variance
+import Mathlib.Probability.Independence.Integration
 import MathlibExt.Probability.Statistics.CovarianceMatrix
 public import MathlibExt.Probability.HoeffdingBounded
 import Mathlib.Tactic.FinCases
@@ -315,22 +316,23 @@ Sources:
   Information, equations (16)–(17); the local smoothness hypothesis is made explicit here. -/
 theorem smoothLocalDistance {η : EuclideanSpace ℝ (Fin 2) → ℝ} (hc : ContDiffAt ℝ 3 η 0)
     (hm : IsLocalMax η 0) (J : EuclideanSpace ℝ (Fin 2) →ₗ[ℝ] EuclideanSpace ℝ (Fin 2))
-    (hJ : ∀ h, ‖J h‖^2 = -(iteratedFDeriv ℝ 2 η 0 (fun _ ↦ h))/2) :
+    (hJ : ∀ h, ‖J h‖ ^ 2 = -(iteratedFDeriv ℝ 2 η 0 (fun _ ↦ h)) / 2) :
     (fun h ↦ η 0 - η h - ‖J h‖ ^ 2) =O[nhds 0] fun h ↦ ‖h‖ ^ 3 := by
   simpa only [hJ, neg_div, sub_neg_eq_add, sub_zero] using
     MathlibExt.Analysis.Calculus.quadraticLossAtMax hc hm
 
 /-- Conditional diploid genotype law for an allele frequency `q ∈ [0,1]`: `Binomial(2,q)`
-recorded in `Fin 3`. The natural-number cast is injective on its support `{0,1,2}`.
+recorded in `Fin 3`. The map modulo three is injective on its support `{0,1,2}`.
 
 Sources:
 - Bhaskar, Javanmard, Courtade and Tse, doi:10.1093/bioinformatics/btw720,
   Supplementary Information, probabilistic model preceding equation (8). -/
-abbrev diploidLaw (q : unitInterval) : Measure (Fin 3) := Bin(Fin 3, 2, q)
+abbrev diploidLaw (q : unitInterval) : Measure (Fin 3) :=
+  (binomial 2 q).map (fun k ↦ (⟨k % 3, Nat.mod_lt k (by decide)⟩ : Fin 3))
 
 private instance diploidProbability (q : unitInterval) : IsProbabilityMeasure (diploidLaw q) :=
-  (Measure.isProbabilityMeasure_map_iff (measurable_of_countable (Nat.cast : ℕ → Fin 3)).aemeasurable).2
-    inferInstance
+  (Measure.isProbabilityMeasure_map_iff
+    (measurable_of_countable (fun k ↦ (⟨k % 3, Nat.mod_lt k (by decide)⟩ : Fin 3))).aemeasurable).2 inferInstance
 
 private lemma diploidIntegral (q : unitInterval) (f : Fin 3 → ℝ) :
     (∫ x, f x ∂diploidLaw q) = (1-q:ℝ)^2 * f 0 + 2*q*(1-q)*f 1 + (q:ℝ)^2*f 2 := by
@@ -377,7 +379,7 @@ theorem diploidCovarianceConcentration {Ω S : Type*} [MeasurableSpace Ω] [Meas
     {n p : ℕ} (hn : 0 < n) (hp : 0 < p) (z : Fin n → ℝ × ℝ) (η : ℝ × ℝ → ℝ) (μ : Fin p → ℝ)
     (q : Fin p → ℝ × ℝ → S → unitInterval) (hq : ∀ l a, Measurable (q l a))
     (hmean : ∀ l a, (∫ u, (q l a u : ℝ) ∂L) = μ l)
-    (hcov : ∀ l a c, cov[fun u ↦ (q l a u : ℝ), fun u ↦ (q l c u : ℝ); L] = η (a-c))
+    (hcov : ∀ l a c, cov[fun u ↦ (q l a u : ℝ), fun u ↦ (q l c u : ℝ); L] = η (a - c))
     (X : Fin p → Ω → Fin n → Fin 3) (hm : ∀ l, Measurable (X l)) (hi : iIndepFun X P)
     (hlaw : ∀ l (f : (Fin n → Fin 3) → ℝ), (∫ w, f (X l w) ∂P) =
       ∫ u, ∫ x, f x ∂Measure.pi (fun i ↦ diploidLaw (q l (z i) u)) ∂L) :
@@ -391,7 +393,7 @@ theorem diploidCovarianceConcentration {Ω S : Type*} [MeasurableSpace Ω] [Meas
   have hme l a : Measurable (Q l a) := measurable_subtype_coe.comp (hq l a)
   have hmem l a : MemLp (Q l a) 2 L := memLp_of_bounded
     (ae_of_all _ fun u ↦ (q l a u).property) (hme l a).aestronglyMeasurable 2
-  have hraw l a c : (∫ u, Q l a u * Q l c u ∂L) = μ l ^ 2 + η (a-c) := by
+  have hraw l a c : (∫ u, Q l a u * Q l c u ∂L) = μ l ^ 2 + η (a - c) := by
     have h := hcov l a c
     rw [covariance_eq_sub (hmem l a) (hmem l c), hmean, hmean] at h
     change (∫ u, Q l a u * Q l c u ∂L) - _ = _ at h
@@ -413,7 +415,8 @@ theorem diploidCovarianceConcentration {Ω S : Type*} [MeasurableSpace Ω] [Meas
     have h₂ : μ l ≤ 1 := by
       rw [← hmean l 0]; exact (integral_mono ((hmem l 0).integrable one_le_two)
         (integrable_const (1:ℝ)) (fun u ↦ (q l 0 u).property.2)).trans_eq (by simp)
-    dsimp [b]; rw [abs_le]; constructor <;> nlinarith [sq_nonneg (μ l), mul_nonneg h₁ (sub_nonneg.mpr h₂)]
+    dsimp [b]; rw [abs_le]
+    constructor <;> nlinarith [sq_nonneg (μ l), mul_nonneg h₁ (sub_nonneg.mpr h₂)]
   · intro l i j
     rw [hlaw l (fun x ↦ halfDose (x i) * halfDose (x j))]; simp_rw [diploid_pair]
     by_cases h : i = j

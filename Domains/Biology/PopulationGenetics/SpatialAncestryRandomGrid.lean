@@ -74,7 +74,9 @@ private lemma measurable_grid (z : ℝ × ℝ) : Measurable (gridFrequency z) :=
   apply MeasurableSet.iUnion
   intro k
   apply (hc (measurableSet_singleton k)).inter
-  exact ((measurable_pi_apply k).comp measurable_snd) (s := {true}) (measurableSet_singleton true)
+  have hm : Measurable (fun w : (ℝ × ℝ) × ((ℤ × ℤ) → Bool) ↦ w.2 k) :=
+    (measurable_pi_apply k).comp measurable_snd
+  exact hm (t := {true}) (measurableSet_singleton true)
 
 private lemma shade_mean (k : ℤ × ℤ) : (∫ w, shade (w k) ∂colors) = 1/2 := by
   have h := integral_map_of_stronglyMeasurable (μ := colors) (measurable_pi_apply k)
@@ -89,14 +91,16 @@ private lemma shade_cov (i j : ℤ × ℤ) :
   · subst j
     simp only [ite_true]
     calc _ = ∫ _w, (1 / 16 : ℝ) ∂colors := by
-                apply integral_congr_ae; exact ae_of_all _ fun w ↦ by cases h : w i <;> norm_num [shade, h]
+                apply integral_congr_ae
+                exact ae_of_all _ fun w ↦ by cases h : w i <;> norm_num [shade, h]
          _ = _ := by simp
   · let f (b : Bool) := shade b - 1/2
     have hf := measurable_of_countable f
     have h := (iIndepFun_infinitePi (P := fun _ : ℤ × ℤ ↦ coin) (X := fun _ ↦ f)
       (fun _ ↦ hf)).indepFun hij
     rw [h.integral_fun_mul_eq_mul_integral ((hf.comp (measurable_pi_apply i)).aestronglyMeasurable)
-      ((hf.comp (measurable_pi_apply j)).aestronglyMeasurable), ite_eq_right_iff.mpr (fun h ↦ (hij h).elim)]
+      ((hf.comp (measurable_pi_apply j)).aestronglyMeasurable)]
+    simp only [hij, ite_false]
     have hm (k : ℤ × ℤ) : (∫ w, f (w k) ∂colors) = 0 := by
       have hh := integral_map_of_stronglyMeasurable (μ := colors) (measurable_pi_apply k)
         hf.stronglyMeasurable
@@ -207,15 +211,34 @@ theorem stationaryGridNotQuadratic (a : ℝ) :
   have ht1 : t ≤ 1 := (min_le_left ..).trans ((min_le_right ..).trans (by norm_num))
   have hsmall : t*(32*(C+|a|+1)) ≤ 1 := (le_div_iff₀ (by positivity)).mp (min_le_right ..)
   have H := hd (y := t) (by simpa [Real.dist_eq, abs_of_pos ht] using htδ)
-  rw [stationaryGridLoss (by rwa [abs_of_pos ht]), Real.norm_eq_abs, abs_of_pos ht,
-    Real.norm_eq_abs, abs_of_nonneg (by positivity)] at H
+  rw [stationaryGridLoss (by rwa [abs_of_pos ht])] at H
+  simp only [Real.norm_eq_abs, abs_pow, abs_abs, abs_of_pos ht] at H
   have HH := (le_abs_self _).trans H
   have hcube : C*t^3 ≤ C*t^2 := by
     nlinarith only [mul_nonneg (mul_nonneg hC.le (sq_nonneg t)) (sub_nonneg.mpr ht1)]
   have hq : 1/16 ≤ (C+|a|)*t := by
-    apply (le_of_mul_le_mul_right_of_pos (a := (1:ℝ)/16) (b := (C+|a|)*t) ht)
+    apply (mul_le_mul_iff_of_pos_right ht).mp
     nlinarith [mul_le_mul_of_nonneg_right (le_abs_self a) (sq_nonneg t)]
   nlinarith only [hq, hsmall, ht]
+
+/-- No linear transformation `J` from the plane to a real normed space gives a cubic-order
+remainder for the covariance loss along horizontal displacements `(t,0)` in the stationary grid.
+
+Sources:
+- Derived here for the local-distance expression in Bhaskar, Javanmard, Courtade and Tse,
+  doi:10.1093/bioinformatics/btw720, equation (17). -/
+theorem stationaryGridNotLinearDistance {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (J : (ℝ × ℝ) →ₗ[ℝ] E) :
+    ¬ (fun t : ℝ ↦ cov[gridFrequency 0, gridFrequency 0; gridLaw] -
+      cov[gridFrequency 0, gridFrequency (t,0); gridLaw] - ‖J (t,0)‖ ^ 2) =O[𝓝 0]
+        fun t ↦ |t|^3 := by
+  have hj (t : ℝ) : ‖J (t,0)‖^2 = ‖J (1,0)‖^2 * t^2 := by
+    rw [show (t,(0:ℝ)) = t • ((1,0) : ℝ × ℝ) by simp, map_smul, norm_smul, mul_pow,
+      Real.norm_eq_abs, sq_abs, mul_comm]
+  intro h
+  apply stationaryGridNotQuadratic (‖J (1,0)‖^2)
+  convert h using 2 with t
+  rw [hj t]
 
 end
 
