@@ -24,8 +24,12 @@ Use the edges of a biregular tree as vertices. In free-product coordinates, firs
 factor and then the other gives one directed step. Translations and permutations of the letters
 of reduced words match finite arcs. For universality we connect their tails via common successors.
 
-Source: M. DeVos, B. Mohar and R. Šámal, *Highly arc-transitive digraphs – structure and
-counterexamples*, [arXiv:1110.2945v2, Theorem 2.1, pp. 4–6](https://arxiv.org/pdf/1110.2945v2#page=4); that the construction has no 2-cycles is proved here.
+Source: M. DeVos, B. Mohar and R. Šámal,
+*Highly arc-transitive digraphs – structure and counterexamples*,
+[arXiv:1110.2945v2, Theorem 2.1, pp. 4–6](https://arxiv.org/pdf/1110.2945v2#page=4),
+for the biregular-tree construction and the existence result for every composite degree.
+The free-product coordinates and reduced-word proof are given here; the absence of 2-cycles
+is also proved here.
 -/
 
 @[expose] public section
