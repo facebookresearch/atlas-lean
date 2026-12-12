@@ -16,7 +16,7 @@ $$
 
 that is, the ratio of the two sides tends to $1$. The first claim holds because, as $\beta'=4\pi^2/\beta\to\infty$, the terms with $i\ge1$ of $e^{-\beta'\kappa}Z(\beta')$ tend to $0$; the second follows from it by the Tauberian theorem for logarithmic asymptotics of Laplace–Stieltjes transforms of nondecreasing functions. The statement is about the counting function, an average over states; it does not assert the corresponding asymptotics of the multiplicity of each individual energy, which needs further hypotheses.
 
-**Conformal field theory.** Let the theory have Virasoro central charges $c_L=c_R=c>0$, with $L_0$ and $\bar L_0$ (the zero modes of the two commuting copies of the [Virasoro algebra](virasoro-algebra-universal-central-extension.md)) diagonalizable with eigenvalues $h_i,\bar h_i\ge0$, finitely many states below each energy, and a unique state with $h=\bar h=0$.
+**Conformal field theory.** Let the theory have Virasoro central charges $c_L=c_R=c>0$, with $L_0$ and $\bar L_0$ (the zero modes of the two commuting copies of the [Virasoro algebra](virasoro-lie-algebra.md)) diagonalizable with eigenvalues $h_i,\bar h_i\ge0$, finitely many states below each energy, and a unique state with $h=\bar h=0$.
 
 - If the partition function $Z(\beta)=\mathrm{Tr}\,e^{-\beta(L_0+\bar L_0-c/12)}$ converges for $\beta>0$ and is invariant under the modular transformation $\beta\mapsto4\pi^2/\beta$, the theorem applies with $\Delta_i=h_i+\bar h_i$ and $\kappa=c/12$, giving $\log\mathcal{N}(\Delta)\sim2\pi\sqrt{c\Delta/3}$.
 - If a chiral character $\chi(\beta)=\mathrm{Tr}\,e^{-\beta(L_0-c/24)}$ is invariant under $\beta\mapsto4\pi^2/\beta$, the theorem applies with $\Delta_i=h_i$ and $\kappa=c/24$, giving $\log\mathcal{N}(h)\sim2\pi\sqrt{ch/6}$.
@@ -25,11 +25,11 @@ Strominger and Vafa use the chiral form to count Bogomol'nyi–Prasad–Sommerfi
 
 ## Depends on
 
-- [The Virasoro algebra is the universal central extension of the Witt algebra](virasoro-algebra-universal-central-extension.md)
+- [Virasoro Lie algebra](virasoro-lie-algebra.md)
 
 ## Proof depends on
 
-- [The Virasoro algebra is the universal central extension of the Witt algebra](virasoro-algebra-universal-central-extension.md)
+- [Virasoro Lie algebra](virasoro-lie-algebra.md)
 
 ## Sources
 

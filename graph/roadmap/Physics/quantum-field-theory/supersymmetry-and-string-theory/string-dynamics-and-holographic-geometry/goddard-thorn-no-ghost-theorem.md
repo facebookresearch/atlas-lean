@@ -1,6 +1,6 @@
 # Goddard–Thorn no-ghost theorem
 
-In the covariant Fock space of the free open bosonic string in $D$ dimensions, the Virasoro-physical states of intercept $a$ have no negative norm when $a=1$ and $D=26$, or $a\le1$ and $D\le25$, while negative-norm physical states occur for $D\ge27$ at $a=1$ and for every $D$ when $a>1$.
+In the covariant Fock space of the free open bosonic string in $D$ dimensions, the Virasoro-physical states of intercept $a$ and nonzero momentum $p$ have no negative norm when $a=1$ and $D=26$, or $a\le1$ and $D\le25$, while negative-norm physical states occur for $D\ge27$ at $a=1$ and for every $D$ when $a>1$.
 
 **The Fock representation.** Let $D\ge2$, $\eta=\mathrm{diag}(-1,1,\dots,1)$ on $\mathbb{R}^D$, and $\alpha'>0$. The oscillators $\alpha^\mu_m$, $m\in\mathbb{Z}\setminus\{0\}$, $\mu=0,\dots,D-1$, satisfy $[\alpha^\mu_m,\alpha^\nu_n]=m\,\eta^{\mu\nu}\delta_{m+n,0}$. For $p\in\mathbb{R}^D$ let $\mathcal{F}(p)$ be the complex vector space spanned by the vectors $\alpha^{\mu_1}_{-m_1}\cdots\alpha^{\mu_k}_{-m_k}|0;p\rangle$ with $k\ge0$ and $m_i>0$, where $\alpha^\mu_m|0;p\rangle=0$ for $m>0$, and put $\alpha^\mu_0=\sqrt{2\alpha'}\,p^\mu$. It carries a unique Hermitian form with $\langle0;p|0;p\rangle=1$ for which $\alpha^\mu_{-m}$ is the adjoint of $\alpha^\mu_m$; the form is nondegenerate and, because $\eta^{00}=-1$, indefinite. Define
 
@@ -8,7 +8,7 @@ $$
 L_n=\frac12\sum_{m\in\mathbb{Z}}{:}\,\alpha_{n-m}\cdot\alpha_m\,{:}\;,\qquad L_0=\alpha'p^2+N,\qquad N=\sum_{m>0}\alpha_{-m}\cdot\alpha_m ,
 $$
 
-where $u\cdot v=\eta_{\mu\nu}u^\mu v^\nu$, $p^2=p\cdot p$, and normal ordering puts positive modes to the right. Then $L_n^\dagger=L_{-n}$ and the $L_n$ satisfy the bracket of the [Virasoro algebra](virasoro-algebra-universal-central-extension.md) with $c$ acting as $D$. For $a\in\mathbb{R}$ the space of **physical states** is
+where $u\cdot v=\eta_{\mu\nu}u^\mu v^\nu$, $p^2=p\cdot p$, and normal ordering puts positive modes to the right. Then $L_n^\dagger=L_{-n}$ and the $L_n$ satisfy the bracket of the [Virasoro algebra](virasoro-lie-algebra.md) with $c$ acting as $D$. For $a\in\mathbb{R}$ the space of **physical states** is
 
 $$
 \mathcal{P}_a(p)=\big\{\psi\in\mathcal{F}(p):\ L_n\psi=0\ \text{for all }n>0,\ (L_0-a)\psi=0\big\},
@@ -27,12 +27,12 @@ The hypothesis $p\ne0$ is needed: at $p=0$ and $a=1$ the state $\alpha^0_{-1}|0;
 
 ## Depends on
 
-- [The Virasoro algebra is the universal central extension of the Witt algebra](virasoro-algebra-universal-central-extension.md)
+- [Virasoro Lie algebra](virasoro-lie-algebra.md)
 - [Closed String Oscillators](../../closed-string-oscillators.md)
 
 ## Proof depends on
 
-- [The Virasoro algebra is the universal central extension of the Witt algebra](virasoro-algebra-universal-central-extension.md)
+- [Virasoro Lie algebra](virasoro-lie-algebra.md)
 - [Closed String Oscillators](../../closed-string-oscillators.md)
 
 ## Expansion
