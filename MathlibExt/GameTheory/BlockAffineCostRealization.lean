@@ -157,7 +157,9 @@ where $e_s$ is the vertex with $x_{j,b} = 1$ if $b = s_j$ and $0$ otherwise. The
    (`IsTotallyMixedNash`) exactly when $x_{i,a} > 0$ for all $i$ and $a$, $\sum_a x_{i,a} = 1$ for
    every $i$, and $g_{i,a}(x) = g_{i,b}(x)$ for every player $i$ and all actions $a$, $b$ of $i$.
 
-Source's version: Datta's Lemma 4 prescribes, for payoffs rather than costs, the coefficients of
+Source's version: Datta's Lemma 4 is stated for payoffs $u_i$ rather than costs. With
+$s_{k0}, s_{k1}, \dots$ the pure strategies of player $k$, $\sigma_k(s_{kj})$ their weights and
+$\sigma_{-i}$ the mixed profile of the players other than $i$, it prescribes the coefficients of
 the differences $u_i(s_{ij}, \sigma_{-i}) - u_i(s_{i0}, \sigma_{-i})$, written in the weights
 $\sigma_k(s_{kj})$, $j \ge 1$, after substituting
 $\sigma_k(s_{k0}) = 1 - \sum_{j \ge 1} \sigma_k(s_{kj})$, and sets each player's payoff to $0$ at
