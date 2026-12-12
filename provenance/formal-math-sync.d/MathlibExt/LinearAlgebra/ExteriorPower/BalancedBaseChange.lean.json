@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/LinearAlgebra/ExteriorPower/BalancedBaseChange.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3faf7f0506ba520dd58ff6b5927a681fc13afd28e9898d323ccd682bf4ae0ca4", "rationale": "Atlas copyright header and standalone mathematical documentation for balanced exterior base change, preserving the compatible right coefficient action, scalar towers, original word maps and their naturality. Reuse native restrictScalars for both ground-linear maps and pass locally proved CompatibleSMul directly for the exact selected Module-derived scalar actions. Compatibility follows the actual algebra-map formulas; public assumptions and coefficient actions remain unchanged.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "6495ef244045f6bd7e9b9bb3458cf257a6e87f4e907356bc1fdaeb53f90af2ed"}
-  ]
-}

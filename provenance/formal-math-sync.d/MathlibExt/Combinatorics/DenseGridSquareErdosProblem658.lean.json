@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/DenseGridSquareErdosProblem658.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "df188750f94a7520c5c2e6019baf4a4a39ed39d329f6e34d45e0c48ac3d8f8e6", "rationale": "Moved from WantedExt/Combinatorics/DenseGridSquareErdosProblem658Wanted.lean when the dense-grid square statement was proved. The declaration names, statements, and definition body are preserved. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: the theorem's docstring adds a dated status line. Also: the theorem's bold title names the statement without a verdict."}
-  ]
-}

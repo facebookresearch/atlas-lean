@@ -1,8 +1,8 @@
 """Show each card on its folder page, and keep the addresses the card move ledger retired.
 
-Cards (docs/cards.md) are derived in the wiki job itself: after lean-facts and before render,
-`scripts/cards.py rollup` writes build/cards.json from the job's own checkout and extraction, and writes nothing
-when the strict check finds an error; and `scripts/cards.py moves` checks the move ledger on its own, the frozen
+Cards (docs/graph/cards.md) are derived in the wiki job itself: after lean-facts and before render,
+`scripts/graph/cards.py rollup` writes build/cards.json from the job's own checkout and extraction, and writes nothing
+when the strict check finds an error; and `scripts/graph/cards.py moves` checks the move ledger on its own, the frozen
 scripts/card-moves.jsonl and the fragments of scripts/card-moves.d/ read as one logical ledger, and writes
 build/card-moves.json, its receipt, and nothing when the ledger is invalid.
 
@@ -75,16 +75,16 @@ log = logging.getLogger("mkdocs.hooks.card_pages")
 # Relative to the repository's root, the parent of website/, the folder of mkdocs.yml.
 DATA = "build/cards.json"
 LEDGER = "scripts/card-moves.jsonl"
-# The move ledger's fragments, one per change, read after the frozen file (docs/cards.md#move-ledger).
+# The move ledger's fragments, one per change, read after the frozen file (docs/graph/cards.md#move-ledger).
 FRAGMENTS = "scripts/card-moves.d"
 # ASCII digits only: a stamp of other digits would sort after every ASCII one.
 FRAGMENT_NAME = re.compile(r"([0-9]{8}T[0-9]{6}Z)-[a-z0-9][a-z0-9-]*\.jsonl")
 STAMP = "%Y%m%dT%H%M%SZ"
-# The receipt of `scripts/cards.py moves`, and the links folder whose digest it records, with its defaults file.
+# The receipt of `scripts/graph/cards.py moves`, and the links folder whose digest it records, with its defaults file.
 RECEIPT = "build/card-moves.json"
 RECEIPT_SCHEMA = "atlas-card-moves/v3"
 RECEIPT_KEYS = {"schema", "commit", "ledger_sha256", "annotations_sha256", "cards", "cards_complete", "replacements"}
-LINKS = "blueprint/links"
+LINKS = "graph/links"
 LINKS_DEFAULTS = "_defaults.json"
 SHA256 = re.compile(r"[0-9a-f]{64}")
 # In the site source: render's search index, which gives every published page's route and title.
@@ -99,7 +99,7 @@ COMMIT = re.compile(r"[0-9a-f]{40}")
 KINDS = {"concept": "Concept card", "result": "Result card"}
 IMPORTANCE = ("landmark", "key", "supporting")
 LEVELS = ("undergraduate", "graduate", "research")
-# A statement's status as docs/cards.md gives it: the first marker that applies, then Autoform's state.
+# A statement's status as docs/graph/cards.md gives it: the first marker that applies, then Autoform's state.
 LABELS = {
     "stale": "stale",
     "held": "held",
@@ -126,7 +126,7 @@ EDGE_KINDS = ("statement", "proof")
 # Autoform's state keys a credited statement shows, after the markers; any other is shown as `planned`.
 STATES = ("mathlib", "fully_proved", "proved", "defined", "conditional", "can_prove", "stated", "can_state", "planned")
 CREDITS = ("atlas", "mathlib", "none")
-# The rollup's accounting of the dependencies out of the cards' statements (docs/cards.md#derived-data).
+# The rollup's accounting of the dependencies out of the cards' statements (docs/graph/cards.md#derived-data).
 ACCOUNTING = ("internal", "card_to_card", "to_unassigned", "to_subject_without_cards", "to_folder")
 
 # On an old folder page: follow the link of the element the address's fragment names, when it is a moved one.
@@ -287,7 +287,7 @@ def check_steps(steps: object, pages: Pages, what: str) -> list[dict]:
 
 
 def bucket(row: dict) -> str:
-    """A statement's status as docs/cards.md gives it, from its row of the rollup's `pages` table: the first marker
+    """A statement's status as docs/graph/cards.md gives it, from its row of the rollup's `pages` table: the first marker
     that applies, then Autoform's state."""
     for marker, holds in (("stale", row["stale"]), ("held", row["held"]), ("not_ready", row["not_ready"]),
                           ("page_only", row["credit"] == "none" and row.get("kind") is None)):
@@ -461,7 +461,7 @@ class Ledger:
 
 def valid_address(value: object) -> bool:
     """A page's or folder's node id: a relative path below roadmap/, without `.md`, `.` or `..` parts; the predicate
-    scripts/cards.py's valid_address applies to the ledger's rows and to the cards its receipt lists."""
+    scripts/graph/cards.py's valid_address applies to the ledger's rows and to the cards its receipt lists."""
     return (isinstance(value, str) and bool(value) and not value.startswith("/") and not value.endswith(".md")
             and all(part and part not in (".", "..") for part in value.split("/")))
 
@@ -471,8 +471,8 @@ def ledger_files(root: Path) -> list[tuple[str, bytes]]:
     repository: the frozen scripts/card-moves.jsonl, which must be a regular file, then each fragment of
     scripts/card-moves.d/ in byte order of name, a missing or empty folder holding none. Every entry of that folder is
     a regular file named <YYYYMMDDTHHMMSSZ>-<slug>.jsonl, its stamp a real UTC time, holding UTF-8 with at least one
-    row; anything else is a CardDataError, as is a missing frozen file (no empty ledger). scripts/card_moves.py reads
-    the ledger the same way, and a test holds the two to one result."""
+    row; anything else is a CardDataError, as is a missing frozen file (no empty ledger).
+    scripts/graph/card_moves.py reads the ledger the same way, and a test holds the two to one result."""
     frozen = root / LEDGER
     try:
         found = os.lstat(frozen)
@@ -506,7 +506,7 @@ def ledger_files(root: Path) -> list[tuple[str, bytes]]:
 
 
 def ledger_digest(files: list[tuple[str, bytes]]) -> str:
-    """The digest of the ledger's files as read (ledger_files), as `scripts/cards.py moves` records it in an
+    """The digest of the ledger's files as read (ledger_files), as `scripts/graph/cards.py moves` records it in an
     `atlas-card-moves/v3` receipt (card_moves.digest there): sha256 over each file, in logical order, as its path in
     the repository, a NUL, its length in bytes in decimal, a NUL and its bytes."""
     digest = hashlib.sha256()
@@ -520,9 +520,9 @@ def read_ledger(parts: str | list[tuple[str, str]]) -> Ledger:
     frozen file's), each file read on its own, line by line, and each row named by its file and line. A page or folder
     address moves once, an article moves into an address once, and a card or a statement is retired once; a folder may
     be the last address of several retired cards, and a page of several retired statements, each replaced in place by
-    the next, in the ledger's order (docs/cards.md#move-ledger), but an address is never both moved and retired, save a
+    the next, in the ledger's order (docs/graph/cards.md#move-ledger), but an address is never both moved and retired, save a
     retired statement's page that its final replacement moves away from, nor a card's and a statement's: an address has
-    one owner, as scripts/cards.py's check_moves requires."""
+    one owner, as scripts/graph/cards.py's check_moves requires."""
     ledger = Ledger()
     moved: set[tuple[str, str]] = set()
     page_moved: dict[str, str] = {}
@@ -613,10 +613,10 @@ def history(ledger: Ledger, pages: Pages, replacements: dict[str, tuple[str, str
     The rows are replayed backwards from the pages the site publishes, so that every address is followed through
     every row after it, in order. Each page or folder row puts its old address in the place of its new one. A folder
     row moves the folder alone: each page and folder inside it that moved has its own row
-    (docs/cards.md#move-ledger), so no address is inferred from what a folder holds, and a page added to a folder
+    (docs/graph/cards.md#move-ledger), so no address is inferred from what a folder holds, and a page added to a folder
     after it moved gets no old address. A retired card's folder that is gone leads to the folder of the live card
     its replacements end at, and a retired statement's page that is gone to the live statement page or folder page
-    its replacements end at, through any retirement on the way, as scripts/cards.py follows them; ``replacements``
+    its replacements end at, through any retirement on the way, as scripts/graph/cards.py follows them; ``replacements``
     gives each of those, by id, with its kind and node (the receipt's). A folder that held a moved address and is
     gone with no row of its own leads where its nearest enclosing folder led at that point, an inferred fallback.
 
@@ -965,7 +965,7 @@ def served_folders(ledger: Ledger, pages: Pages, served_page: Callable[[str], bo
 def routes(ledger: Ledger, pages: Pages, replacements: dict[str, tuple[str, str]],
            served_page: Callable[[str], bool]) -> tuple[dict[tuple[str, str], str], frozenset[str]]:
     """history() of the ledger, with the folders of served_folders, and those folders: what redirects() keeps, and
-    what scripts/cards.py's check of a change says of an emptied folder whose folder page it removes."""
+    what scripts/graph/cards.py's check of a change says of an emptied folder whose folder page it removes."""
     served = served_folders(ledger, pages, served_page)
     return history(ledger, pages, replacements, served), served
 
@@ -1110,8 +1110,8 @@ def card_data(root: Path) -> object:
 
 
 def links_digest(links: Path) -> str:
-    """The digest of the links folder ``links`` as `scripts/cards.py moves` records it (links_digest there), from the
-    files, unparsed: sha256 over every `*.jsonl` file and the defaults file, in sorted order of name, each as its
+    """The digest of the links folder ``links`` as `scripts/graph/cards.py moves` records it (links_digest there), from
+    the files, unparsed: sha256 over every `*.jsonl` file and the defaults file, in sorted order of name, each as its
     name, a NUL, its length in bytes (`-` for a defaults file that is no regular file), a NUL and its bytes."""
     files: dict[str, bytes | None] = {path.name: path.read_bytes() for path in sorted(links.glob("*.jsonl"))}
     try:

@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Complexity.PCP.DinurGraphPowering
 public import MathlibExt.Combinatorics.RotationMap
 
 @[expose] public section
@@ -18,16 +19,6 @@ set_option autoImplicit false
 namespace DinurGraphPowering
 
 open MathlibExt.Combinatorics
-
-/-- **Constraint graph.** A `d`-regular constraint multigraph on `V` with alphabet `S`: a rotation
-map `graph` with ports `Fin d`, and for each port `e` a relation `constraint e a b` between the
-labels `a` of `e.1` and `b` of `(graph.rot e).1`, with
-`constraint e a b ↔ constraint (graph.rot e) b a`. -/
-structure ConstraintGraph (V : Type*) (d : ℕ) (S : Type*) where
-  graph : RotationMap V (Fin d)
-  constraint : V × Fin d → S → S → Prop
-  constraint_reverse : ∀ (e : V × Fin d) (a b : S),
-    constraint e a b ↔ constraint (graph.rot e) b a
 
 /-- **Endpoint of a port walk.** `walkEnd G t u w` is the vertex reached from `u` by following the
 outgoing ports `w 0, …, w (t - 1)`: `walkEnd G 0 u w = u` and
