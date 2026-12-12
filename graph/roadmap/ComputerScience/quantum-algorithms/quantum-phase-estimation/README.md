@@ -8,6 +8,8 @@ Given an eigenstate of a unitary, phase estimation uses controlled powers of the
 - [Probability of a phase-estimation outcome](outcome-probability.md)
 - [Exact readout of a binary eigenphase](exact-readout.md)
 - [Nearest binary phase estimate](nearest-readout.md)
+- [Phase-estimation readout within one grid spacing](one-grid-spacing.md)
+- [Estimating an eigenphase to prescribed precision](prescribed-precision.md)
 
 ## Sources
 

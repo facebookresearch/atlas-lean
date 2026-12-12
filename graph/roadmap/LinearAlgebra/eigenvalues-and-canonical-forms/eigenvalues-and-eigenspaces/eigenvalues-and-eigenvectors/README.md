@@ -19,6 +19,7 @@ an infinite-dimensional Banach space, the set of eigenvalues, its point spectrum
 ## Statements
 
 - [Eigenvector of a linear map](has-eigenvector.md)
+- [Powers of a linear endomorphism on an eigenvector](eigenvector-power-action.md): how repeated applications act on the same vector
 - [Eigenspace of a linear map](eigenspace.md): the eigenvectors for one scalar, together with $0$
 - [Eigenvalues of a linear map](eigenvalues.md): the set of eigenvalues, for a bounded operator its point spectrum
 

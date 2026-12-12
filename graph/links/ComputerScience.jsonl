@@ -30742,3 +30742,5 @@
 {"subject": [{"type": "generic", "uri": "../roadmap/ComputerScience/quantum-algorithms/quantum-phase-estimation/outcome-probability.md"}], "id": "af_423de3a54891fb1a33092234", "extensions": {"org.atlas-wiki": {"kind": "lemma"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/ComputerScience/quantum-algorithms/quantum-phase-estimation/exact-readout.md"}], "id": "af_84154c23677122bcbdcba48e", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/ComputerScience/quantum-algorithms/quantum-phase-estimation/nearest-readout.md"}], "id": "af_f08fde72d47928bf242dcd6e", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
+{"subject": [{"type": "generic", "uri": "../roadmap/ComputerScience/quantum-algorithms/quantum-phase-estimation/one-grid-spacing.md"}], "id": "af_6f1573423b232bd750d7babd", "extensions": {"org.atlas-wiki": {"kind": "lemma"}}}
+{"subject": [{"type": "generic", "uri": "../roadmap/ComputerScience/quantum-algorithms/quantum-phase-estimation/prescribed-precision.md"}], "id": "af_2beb269aaf6ecf53485fe2ee", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}

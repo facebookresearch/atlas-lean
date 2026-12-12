@@ -14,10 +14,10 @@ $$
 ## Proof depends on
 
 - [Action of a Hadamard gate on a zero bit](../../../QuantumInformation/quantum-operations/finite-unitary-quantum-circuits/hadamard-on-basis-zero.md)
-- Powers act on the eigenstate by $U^j|u\rangle=e^{2\pi i j\varphi}|u\rangle$ (de Wolf, step 3).
+- [Powers of a linear endomorphism on an eigenvector](../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/eigenvector-power-action.md): $U^j|u\rangle=e^{2\pi i j\varphi}|u\rangle$.
 
 ## Sources
 
 - R. de Wolf, *Quantum Computing: Lecture Notes*, [arXiv:1907.09415v6](https://arxiv.org/abs/1907.09415v6), §4.6, steps 2–3 and the control state following Fig. 4.2.
 - R. Cleve, A. Ekert, C. Macchiavello and M. Mosca, “Quantum algorithms revisited”, [arXiv:quant-ph/9708016v1](https://arxiv.org/abs/quant-ph/9708016v1), §5, Eq. (5.1); the normalization is explicit in de Wolf.
-- Mathlib, [`Module.End.HasEigenvector.pow_apply`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Eigenspace/Basic.lean#L476-L478) (powers on a fixed eigenvector).
+- Mathlib, [powers on a fixed eigenvector](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Eigenspace/Basic.lean#L476 "Module.End.HasEigenvector.pow_apply").
