@@ -105,6 +105,31 @@ lemma freeNestedWiringWeight_nonneg
     split
     · exact Finset.sum_nonneg fun σ _ => fkProb_nonneg Gout hp hp1 hq σ
     · exact le_rfl
+/-- Regrouping a weighted sum over wirings by outer configurations. For finite vertex types
+`Vin` and `Vout` with decidable equality, an outer graph `Gout` with decidable adjacency, an
+arbitrary vertex map `ιV`, arbitrary real parameters `p` and `q`, and every `f`, the sum over
+wirings `C` of the wiring weight of `C` times `f C` equals the sum over outer configurations `ψ`
+fixed by the outer projection of the fibre mass of `ψ` times `f` at the wiring induced by `ψ`. -/
+private lemma freeNestedWiringWeight_sum_mul
+    (Gout : SimpleGraph Vout) [DecidableRel Gout.Adj]
+    (ιV : Vin → Vout) {p q : ℝ} (f : SimpleGraph Vin → ℝ) : by
+    classical
+    exact
+      ∑ C : SimpleGraph Vin, freeNestedWiringWeight Gout ιV p q C * f C =
+        ∑ ψ ∈ Finset.univ.filter (fun ψ => ocd_outProj ιV ψ = ψ),
+          (∑ σ ∈ condFibre (ocd_innerEdgeFinset (Vin := Vin) ιV) ψ,
+            fkProb Gout p q σ) *
+          f (ocd_inducedWiring Gout ιV (bdp_noBdry (Vout := Vout)) ψ) := by
+  classical
+  unfold freeNestedWiringWeight
+  rw [← Finset.sum_fiberwise (Finset.univ.filter (fun ψ => ocd_outProj ιV ψ = ψ))
+    (ocd_inducedWiring Gout ιV (bdp_noBdry (Vout := Vout)))
+    (fun ψ => (∑ σ ∈ condFibre (ocd_innerEdgeFinset (Vin := Vin) ιV) ψ,
+      fkProb Gout p q σ) * f (ocd_inducedWiring Gout ιV (bdp_noBdry (Vout := Vout)) ψ))]
+  refine Finset.sum_congr rfl fun C _ => ?_
+  rw [← Finset.sum_filter, Finset.sum_mul _ _ (f C)]
+  refine Finset.sum_congr rfl fun ψ hψ => ?_
+  rw [(Finset.mem_filter.1 hψ).2]
 /-- The wiring weights sum to one. -/
 lemma freeNestedWiringWeight_sum_eq_one
     (Gout : SimpleGraph Vout) [DecidableRel Gout.Adj]
@@ -112,15 +137,9 @@ lemma freeNestedWiringWeight_sum_eq_one
     (hp : 0 < p) (hp1 : p < 1) (hq : 0 < q) :
     ∑ C : SimpleGraph Vin, freeNestedWiringWeight Gout ιV p q C = 1 := by
   classical
-  rw [show (∑ C : SimpleGraph Vin, freeNestedWiringWeight Gout ιV p q C) =
-      ∑ ψ ∈ Finset.univ.filter (fun ψ => ocd_outProj ιV ψ = ψ),
-        ∑ σ ∈ condFibre (ocd_innerEdgeFinset (Vin := Vin) ιV) ψ,
-          fkProb Gout p q σ by
-    unfold freeNestedWiringWeight
-    rw [Finset.sum_comm]
-    apply Finset.sum_congr rfl
-    intro ψ _
-    simp]
+  have hregroup := freeNestedWiringWeight_sum_mul Gout ιV (p := p) (q := q) (fun _ => 1)
+  simp only [mul_one] at hregroup
+  rw [hregroup]
   have hsum := ocd_sum_fibreMass_eq_one
     (Gout := Gout) (bdryOut := bdp_noBdry (Vout := Vout)) hι hp hp1 hq
   simpa only [bdp_bcProb_noBdry_eq_fkProb] using hsum
@@ -177,42 +196,7 @@ lemma freeNestedMarginal_eq_wiringMixture
     (Gout := Gout) (bdryOut := bdp_noBdry (Vout := Vout)) hι hp hp1 hq
     (ocd_innerRestrict ιV ⁻¹' A)
   simp only [bdp_bcProb_noBdry_eq_fkProb] at hdecomp
-  rw [hdecomp]
-  rw [show (∑ C : SimpleGraph Vin,
-        freeNestedWiringWeight Gout ιV p q C * dlrBcEventMass Gin C p q A) =
-      ∑ ψ ∈ Finset.univ.filter (fun ψ => ocd_outProj ιV ψ = ψ),
-        (∑ σ ∈ condFibre (ocd_innerEdgeFinset (Vin := Vin) ιV) ψ,
-          fkProb Gout p q σ) *
-        dlrBcEventMass Gin
-          (ocd_inducedWiring Gout ιV (bdp_noBdry (Vout := Vout)) ψ) p q A by
-    unfold freeNestedWiringWeight
-    calc
-      ∑ C : SimpleGraph Vin,
-          (∑ ψ ∈ Finset.univ.filter (fun ψ => ocd_outProj ιV ψ = ψ),
-              if ocd_inducedWiring Gout ιV (bdp_noBdry (Vout := Vout)) ψ = C then
-                ∑ σ ∈ condFibre (ocd_innerEdgeFinset (Vin := Vin) ιV) ψ,
-                  fkProb Gout p q σ
-              else 0) * dlrBcEventMass Gin C p q A =
-        ∑ C : SimpleGraph Vin,
-          ∑ ψ ∈ Finset.univ.filter (fun ψ => ocd_outProj ιV ψ = ψ),
-            (if ocd_inducedWiring Gout ιV (bdp_noBdry (Vout := Vout)) ψ = C then
-              ∑ σ ∈ condFibre (ocd_innerEdgeFinset (Vin := Vin) ιV) ψ,
-                fkProb Gout p q σ
-            else 0) * dlrBcEventMass Gin C p q A := by
-              apply Finset.sum_congr rfl
-              intro C _
-              rw [Finset.sum_mul]
-      _ = ∑ ψ ∈ Finset.univ.filter (fun ψ => ocd_outProj ιV ψ = ψ),
-          ∑ C : SimpleGraph Vin,
-            (if ocd_inducedWiring Gout ιV (bdp_noBdry (Vout := Vout)) ψ = C then
-              ∑ σ ∈ condFibre (ocd_innerEdgeFinset (Vin := Vin) ιV) ψ,
-                fkProb Gout p q σ
-            else 0) * dlrBcEventMass Gin C p q A := by
-              rw [Finset.sum_comm]
-      _ = _ := by
-        apply Finset.sum_congr rfl
-        intro ψ _
-        simp]
+  rw [hdecomp, freeNestedWiringWeight_sum_mul Gout ιV (fun C => dlrBcEventMass Gin C p q A)]
   apply Finset.sum_congr rfl
   intro ψ _
   congr 1
@@ -355,27 +339,7 @@ lemma freeFiniteBox_marginal_specification {N m : ℕ}
   · intro C hC
     exact freeNestedWiringWeight_support_all hNm C hC
   · intro A
-    let T : Set (ConfigSpace (Sym2 (boxVerts d m))) :=
-      boxRestrictLE d (le_of_lt hNm) ⁻¹' A
-    have hevent : boxRestrict d N ⁻¹' A = boxRestrict d m ⁻¹' T := by
-      ext ω
-      simp only [T, Set.mem_preimage, boxRestrictLE_boxRestrict]
-    have hmeas : MeasurableSet (boxRestrict d m ⁻¹' T) :=
-      (continuous_boxRestrict d m).measurable MeasurableSet.of_discrete
-    rw [hevent, freeFiniteMeasure_real_boxRestrictEvent m hp hp1
-      (zero_lt_one.trans_le hq) T hmeas]
-    have hrestrict :
-        ocd_innerRestrict (boxVertInclLE d (le_of_lt hNm)) =
-          boxRestrictLE d (le_of_lt hNm) := rfl
-    have hT : T =
-        ocd_innerRestrict (boxVertInclLE d (le_of_lt hNm)) ⁻¹' A := by
-      change boxRestrictLE d (le_of_lt hNm) ⁻¹' A = _
-      rw [← hrestrict]
-    rw [hT]
-    simpa only [weight] using
-      freeNestedMarginal_eq_wiringMixture (boxGraph d N) (boxGraph d m)
-      (boxVertInclLE d (le_of_lt hNm)) (dfi_boxVertInclLE_injective d _)
-      (cbk_adjMatch _) hp hp1 (zero_lt_one.trans_le hq) A
+    exact freeFiniteBox_marginal_eq_wiringMixture hNm hp hp1 hq A
 
 /-! ## D. The centred-box mixture property in infinite volume -/
 
