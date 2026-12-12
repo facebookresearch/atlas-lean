@@ -57,14 +57,9 @@ theorem isUnit_intCast_of_odd {z : ℤ} (hz : Odd z) : IsUnit (z : ZMod (2 ^ s))
   linear_combination this
 
 /-- Multiplication by an odd integer is injective on `ℤ/2^sℤ`. -/
-theorem eq_zero_of_odd_mul {z : ℤ} (hz : Odd z) {x : ZMod (2 ^ s)}
-    (h : (z : ZMod (2 ^ s)) * x = 0) : x = 0 :=
-  (isUnit_intCast_of_odd hz).mul_right_eq_zero.mp h
-
-/-- Multiplication by an odd integer is injective on `ℤ/2^sℤ`. -/
 theorem eq_of_odd_mul {z : ℤ} (hz : Odd z) {x y : ZMod (2 ^ s)}
     (h : (z : ZMod (2 ^ s)) * x = z * y) : x = y :=
-  sub_eq_zero.mp (eq_zero_of_odd_mul hz (by rw [mul_sub, h, sub_self]))
+  sub_eq_zero.mp (eq_zero_of_odd_mul_eq_zero hz (by rw [mul_sub, h, sub_self]))
 
 /-- Integers that agree in `ℤ/2^sℤ`, `s ≥ 1`, have the same parity. -/
 theorem odd_iff_of_intCast_eq (hs : 1 ≤ s) {a b : ℤ} (h : (a : ZMod (2 ^ s)) = b) :
@@ -78,12 +73,6 @@ theorem odd_iff_of_intCast_eq (hs : 1 ≤ s) {a b : ℤ} (h : (a : ZMod (2 ^ s))
   · intro hb
     have : a = b - (b - a) := by ring
     rw [this]; exact hb.sub_even (even_iff_two_dvd.mpr h2)
-
-/-- An odd integer does not vanish in `ℤ/2^sℤ` for `s ≥ 1`. -/
-theorem intCast_ne_zero_of_odd (hs : 1 ≤ s) {z : ℤ} (hz : Odd z) : (z : ZMod (2 ^ s)) ≠ 0 := by
-  intro h
-  have := (odd_iff_of_intCast_eq hs (h.trans (Int.cast_zero).symm)).mp hz
-  exact absurd this (by decide)
 
 /-- The residue of an odd integer in `ℤ/2^sℤ`, `s ≥ 1`, has odd canonical representative. -/
 theorem odd_val_intCast (hs : 1 ≤ s) {z : ℤ} (hz : Odd z) : Odd (z : ZMod (2 ^ s)).val := by

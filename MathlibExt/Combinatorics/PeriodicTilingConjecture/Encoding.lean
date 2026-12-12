@@ -135,18 +135,6 @@ theorem exists_perm_of_window {q : ℕ} [NeZero q] (g : ℤ → ZMod q)
 
 /-! ### Closure helpers for weak expressibility -/
 
-/-- A finite conjunction of weakly expressible properties is weakly expressible. -/
-theorem weaklyExpressible_forall {G H ι : Type*} [AddCommGroup G] [AddCommGroup H] [Finite ι]
-    {P : ι → (G → H) → Prop} (hP : ∀ i, WeaklyExpressible (P i)) :
-    WeaklyExpressible (fun α => ∀ i, P i α) := by
-  have := Fintype.ofFinite ι
-  have key : ∀ l : List ι, WeaklyExpressible (fun α => ∀ i ∈ l, P i α) := by
-    intro l
-    induction l with
-    | nil => exact (expressible_true (G := G) (H := H)).weaklyExpressible.congr (by simp)
-    | cons i l ih => exact ((hP i).and ih).congr (by simp)
-  exact (key Finset.univ.toList).congr (by simp)
-
 /-- Invariance of one coordinate of a tuple under a translation is weakly expressible. -/
 theorem weaklyExpressible_coord_periodic {G W : Type*} [AddCommGroup G] {M : ℕ} (v : G)
     (w : W) : WeaklyExpressible (fun α : G → W → ZMod (2 ^ M) => ∀ x, α (x + v) w = α x w) :=
@@ -232,11 +220,11 @@ theorem weaklyExpressible_sudokuProp (M : ℕ) [NeZero N]
     (hM : 2 * Fintype.card (Option (Idx s₀ N)) + 4 < 2 ^ M) (hM2 : 2 ≤ M) :
     WeaklyExpressible (SudokuProp s₀ N M) := by
   have hA := weaklyExpressible_propOmega (M := M) (OmegaT s₀ N) (omegaT_symm s₀ N) hM
-  have hB := weaklyExpressible_forall (fun k : Idx s₀ N =>
+  have hB := BooleanLib.weaklyExpressible_forall (fun k : Idx s₀ N =>
     weaklyExpressible_coord_periodic (M := M) (vdir (k.2.2 : ℕ)) (some k))
   have hB1 := weaklyExpressible_coord_periodic (M := M) (W := Option (Idx s₀ N)) e1 none
   have hB2 := weaklyExpressible_coord_periodic (M := M) (W := Option (Idx s₀ N)) e2 none
-  have hC := weaklyExpressible_forall (fun n : Fin N =>
+  have hC := BooleanLib.weaklyExpressible_forall (fun n : Fin N =>
     weaklyExpressible_boolPerm_sub (W := Option (Idx s₀ N)) hM2 e1
       (fun b : Fin s₀ => some ((0 : Fin 2), b, n)) (fun b b' h => by simpa using h))
   exact (hA.and (hB.and (hB1.and (hB2.and hC)))).congr (fun _ => Iff.rfl)

@@ -51,7 +51,7 @@ theorem lineAffineOnSquare_pseudoAffine (hs : 2 ≤ s) (A B C D : ℤ) :
 theorem affine_eq_zero_of_odd {α β : ZMod (2 ^ s)} {a b : ℤ} (hab : Odd (b - a))
     (ha : α * a + β = 0) (hb : α * b + β = 0) : α = 0 ∧ β = 0 := by
   have h1 : ((b - a : ℤ) : ZMod (2 ^ s)) * α = 0 := by push_cast; linear_combination hb - ha
-  have hα := eq_zero_of_odd_mul hab h1
+  have hα := eq_zero_of_odd_mul_eq_zero hab h1
   refine ⟨hα, ?_⟩
   rw [hα, zero_mul, zero_add] at ha
   exact ha

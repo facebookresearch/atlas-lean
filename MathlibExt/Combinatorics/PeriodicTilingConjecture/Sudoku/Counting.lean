@@ -102,7 +102,7 @@ theorem card_filter_fq_eq_le_two {a : ℤ} (ha : Odd a) (c : ℤ) (v : ZMod (2 ^
       have h1 := hx.2; have h2 := hy.2
       push_cast at h1 h2
       linear_combination h1 - h2
-    exact natCast_inj_of_lt hx.1 hy.1 (sub_eq_zero.mp (eq_zero_of_odd_mul ha h))
+    exact natCast_inj_of_lt hx.1 hy.1 (sub_eq_zero.mp (eq_zero_of_odd_mul_eq_zero ha h))
   calc #{j ∈ range (2 ^ s) | fq s (a * ((j : ℕ) : ℤ) + c) = v}
       ≤ #({j ∈ range (2 ^ s) | ((a * ((j : ℕ) : ℤ) + c : ℤ) : ZMod (2 ^ s)) = 0} ∪
           {j ∈ range (2 ^ s) | ((a * ((j : ℕ) : ℤ) + c : ℤ) : ZMod (2 ^ s)) = v}) := by

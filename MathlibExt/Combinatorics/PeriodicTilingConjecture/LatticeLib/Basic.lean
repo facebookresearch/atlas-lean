@@ -7,16 +7,16 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import MathlibExt.Combinatorics.PeriodicTilingConjecture.Defs
+public import MathlibExt.Combinatorics.PeriodicTilingConjecture.Basic
 
 /-!
 # Elementary facts about tilings and periodic tiling sets
 
 Characterizations of `IsTiling` by existence and uniqueness of decompositions and of
 `IsPeriodicTilingSet` by invariance under a subgroup of finite index, and the stability of
-aperiodic tiling equations under translation, additive isomorphism and the passage from `G` to
-`G × G'`. These are used in the reduction of T. Meyerovitch, S. Sanadhya and Y. Solomon,
-*A note on reduction of tiling problems* (arXiv:2211.07140).
+aperiodic tiling equations under translation and the passage from `G` to `G × G'`. These are used
+in the reduction of T. Meyerovitch, S. Sanadhya and Y. Solomon, *A note on reduction of tiling
+problems* (arXiv:2211.07140).
 -/
 
 @[expose] public section
@@ -87,40 +87,6 @@ theorem isPeriodicTilingSet_iff {A : Set G} :
     exact ⟨H, hH, exists_finset_eq_add_of_invariant H hA⟩
 
 variable {G' : Type*} [AddCommGroup G']
-
-/-- Tilings are transported by additive isomorphisms. -/
-theorem isTiling_image {F A : Set G} (e : G ≃+ G') (h : IsTiling F A) :
-    IsTiling (e '' F) (e '' A) := by
-  rw [isTiling_iff] at h ⊢
-  obtain ⟨h1, h2⟩ := h
-  refine ⟨fun z => ?_, ?_⟩
-  · obtain ⟨a, ha, f, hf, he⟩ := h1 (e.symm z)
-    exact ⟨e a, ⟨a, ha, rfl⟩, e f, ⟨f, hf, rfl⟩, by rw [← map_add, he]; simp⟩
-  · rintro _ ⟨a, ha, rfl⟩ _ ⟨a', ha', rfl⟩ _ ⟨f, hf, rfl⟩ _ ⟨f', hf', rfl⟩ he
-    rw [← map_add, ← map_add] at he
-    obtain ⟨r1, r2⟩ := h2 a ha a' ha' f hf f' hf' (e.injective he)
-    exact ⟨by rw [r1], by rw [r2]⟩
-
-/-- Periodic tiling sets are transported by additive isomorphisms. -/
-theorem isPeriodicTilingSet_image {A : Set G} (e : G ≃+ G') (h : IsPeriodicTilingSet A) :
-    IsPeriodicTilingSet (e '' A) := by
-  rw [isPeriodicTilingSet_iff] at h ⊢
-  obtain ⟨H, hH, hA⟩ := h
-  refine ⟨H.comap e.symm.toAddMonoidHom, inferInstance, fun h hh a ha => ?_⟩
-  obtain ⟨a, ha, rfl⟩ := ha
-  refine ⟨a + e.symm h, hA _ hh a ha, ?_⟩
-  simp
-
-/-- Aperiodic tiling equations are transported by additive isomorphisms. -/
-theorem IsAperiodicTilingEquation.image {F : Set G} (e : G ≃+ G')
-    (h : IsAperiodicTilingEquation F) : IsAperiodicTilingEquation (e '' F) := by
-  obtain ⟨⟨A, hA⟩, hap⟩ := h
-  refine ⟨⟨e '' A, isTiling_image e hA⟩, fun A' hA' hper => ?_⟩
-  have h1 := isTiling_image e.symm hA'
-  have h2 := isPeriodicTilingSet_image e.symm hper
-  rw [← Set.image_comp] at h1
-  simp only [AddEquiv.symm_comp_self, Set.image_id] at h1
-  exact hap _ h1 h2
 
 /-- Aperiodic tiling equations are invariant under translation of the tile. -/
 theorem IsAperiodicTilingEquation.translate {F : Set G} (t : G)

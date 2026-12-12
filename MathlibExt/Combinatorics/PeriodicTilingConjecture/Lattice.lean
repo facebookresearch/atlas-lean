@@ -38,7 +38,7 @@ def HasAperiodicTile (G : Type*) [AddCommGroup G] : Prop :=
 theorem HasAperiodicTile.of_addEquiv {G G' : Type*} [AddCommGroup G] [AddCommGroup G']
     (e : G ≃+ G') (h : HasAperiodicTile G) : HasAperiodicTile G' := by
   obtain ⟨F, h1, h2, h3⟩ := h
-  exact ⟨e '' F, h1.image _, h2.image _, IsAperiodicTilingEquation.image e h3⟩
+  exact ⟨e '' F, h1.image _, h2.image _, IsAperiodicTilingEquation.image_addEquiv e h3⟩
 
 /-- An aperiodic tile in `G` gives one in `G × G'`. -/
 theorem HasAperiodicTile.prod {G : Type*} (G' : Type*) [AddCommGroup G] [AddCommGroup G']
@@ -80,7 +80,7 @@ theorem eventually_aperiodic_lattice_of_aperiodic
   set e : ℤ × ℤ × G₀ ≃+ (ℤ × ℤ) × G₀ := (AddEquiv.prodAssoc : (ℤ × ℤ) × G₀ ≃+ ℤ × ℤ × G₀).symm
   set F' : Set ((ℤ × ℤ) × G₀) := e '' ((· + -f₀) '' F)
   have hap' : IsAperiodicTilingEquation F' :=
-    IsAperiodicTilingEquation.image e (IsAperiodicTilingEquation.translate (-f₀) hap)
+    IsAperiodicTilingEquation.image_addEquiv e (IsAperiodicTilingEquation.translate (-f₀) hap)
   have h0 : (0 : (ℤ × ℤ) × G₀) ∈ F' := ⟨f₀ + -f₀, ⟨f₀, hf₀, rfl⟩, by simp⟩
   obtain ⟨h1, h2, h3⟩ := (concreteData G₀).isAperiodicTilingEquation_lift
     ((hFfin.image _).image _) h0 hap'

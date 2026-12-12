@@ -171,7 +171,7 @@ theorem exists_normalForm (hs : 4 ≤ s) {A B C D : ℤ} (hB : Odd B) :
     · intro h hm; exact h (by rw [hm, zero_mul])
     · intro hm h
       rw [mul_comm] at h
-      exact hm (eq_zero_of_odd_mul hU h)
+      exact hm (eq_zero_of_odd_mul_eq_zero hU h)
   · rw [pseudoAffine_shear, hz, zero_add]
     obtain ⟨v, hv⟩ := Int.even_mul_pred_self m
     have hv' : ((m : ZMod (2 ^ (k + 4)))) * (m - 1) = v + v := by
@@ -197,7 +197,7 @@ theorem eq_of_pseudoAffine_normal_eq (hs : 3 ≤ s) (D n m m' : ℤ)
     rw [e1] at h
     push_cast at h ⊢
     linear_combination h
-  exact sub_eq_zero.mp (eq_zero_of_odd_mul hU this)
+  exact sub_eq_zero.mp (eq_zero_of_odd_mul_eq_zero hU this)
 
 /-- Along the diagonal `m = n + i`, the normal form is the affine function
 `(1 + D (q/4) i) n + i (1 + D (q/4) i)`. -/
