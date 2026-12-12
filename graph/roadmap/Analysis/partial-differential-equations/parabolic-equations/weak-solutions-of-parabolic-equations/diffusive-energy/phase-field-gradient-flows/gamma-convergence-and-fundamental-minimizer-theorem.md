@@ -9,7 +9,7 @@ Let $(X, d)$ be a metric space and let $\mathcal{F}_n, \mathcal{F} : X \to [-\in
 
 (For a continuous parameter $\varepsilon \to 0^+$, $\mathcal{F}_\varepsilon \xrightarrow{\Gamma} \mathcal{F}$ means $\mathcal{F}_{\varepsilon_n} \xrightarrow{\Gamma} \mathcal{F}$ along every sequence $\varepsilon_n \to 0^+$.) The family $\{\mathcal{F}_n\}$ is equicoercive if for every $t \in \mathbb{R}$ there exists a compact set $K_t \subseteq X$ such that $\{u \in X : \mathcal{F}_n(u) \le t\} \subseteq K_t$ for all $n$.
 
-**Fundamental theorem of $\Gamma$-convergence.** Suppose $\mathcal{F}_n \xrightarrow{\Gamma} \mathcal{F}$ in $(X, d)$ and $\{\mathcal{F}_n\}$ is equicoercive. Then $\mathcal{F}$ is lower semicontinuous and attains its minimum on $X$, the infima converge,
+**Fundamental theorem of $\Gamma$-convergence.** Suppose $X$ is nonempty, $\mathcal{F}_n \xrightarrow{\Gamma} \mathcal{F}$ in $(X, d)$ and $\{\mathcal{F}_n\}$ is equicoercive. Then $\mathcal{F}$ is lower semicontinuous and attains its minimum on $X$, the infima converge,
 
 $$
 \min_{u \in X} \mathcal{F}(u) = \lim_{n \to \infty} \inf_{u \in X} \mathcal{F}_n(u),
