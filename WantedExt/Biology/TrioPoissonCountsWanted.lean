@@ -27,8 +27,9 @@ open MeasureTheory ProbabilityTheory Filter
 open scoped NNReal BigOperators Topology
 open MathlibExt.Biology.StatisticalGenetics.GeneConstraint (poissonLik)
 
-/-- Normalize finite nonnegative weights into a discrete measure. A probability
-interpretation requires a positive sum; zero total weight gives the zero measure. -/
+/-- `weightedLaw w = ∑ a, ENNReal.ofReal (w a / ∑ b, w b) • Measure.dirac a`: the point mass at
+each `a`, weighted by `w a` divided by the total weight `∑ b, w b`, a negative quotient counting as
+zero. A zero total weight gives the zero measure. -/
 noncomputable def weightedLaw {α : Type*} [Fintype α] [MeasurableSpace α]
     (w : α → ℝ) : Measure α :=
   ∑ a, ENNReal.ofReal (w a / ∑ b, w b) • Measure.dirac a
@@ -44,21 +45,26 @@ dominant carrier penetrance `γ * f₀` for a heterozygous carrier. -/
 noncomputable def penetrance (γ f₀ : ℝ≥0) (carrier : Bool) : ℝ :=
   if carrier then (γ : ℝ) * f₀ else f₀
 
-/-- A non-carrier transmits no allele; a heterozygote transmits with probability `1/2`. -/
+/-- Transmission weights by parental carrier status: `transmissionWeight true t = 1 / 2` for both
+values of `t`, `transmissionWeight false false = 1` and `transmissionWeight false true = 0`. A
+heterozygous carrier transmits or not with weight `1/2` each, and a non-carrier never transmits. -/
 noncomputable def transmissionWeight (carrier transmitted : Bool) : ℝ :=
   if carrier then 1 / 2 else if transmitted then 0 else 1
 
-/-- Trio coordinates: paternal and maternal carrier status, paternal and maternal
-transmission, and a mutation on the child's non-inherited background. -/
+/-- Trio states, `Fin 5 → Bool`: coordinates `0` and `1` are paternal and maternal carrier status,
+`2` and `3` paternal and maternal transmission, and `4` a mutation on the child's non-inherited
+background. -/
 abbrev TrioState := Fin 5 → Bool
 
-/-- The child carries the allele after inheritance or mutation. -/
+/-- `childCarrier s = s 2 || s 3 || s 4`: the child carries the allele when either parent
+transmits it or it arises by mutation. -/
 def childCarrier (s : TrioState) : Bool := s 2 || s 3 || s 4
 
-/-- Joint genotype, transmission, mutation and phenotype weight. The mutation
-probability is `2μ`, the source's approximation neglecting multiple mutations.
-Parental phenotypes are independently unaffected, and the child is affected,
-conditional on these genotypes. Normalization conditions on those phenotypes. -/
+/-- The product of the parental genotype weights `genotypeWeight q (s 0)` and
+`genotypeWeight q (s 1)`, the transmission weights `transmissionWeight (s 0) (s 2)` and
+`transmissionWeight (s 1) (s 3)`, the mutation weight `2 * μ` if `s 4` and `1 - 2 * μ` otherwise,
+the weights `1 - penetrance γ f₀ (s 0)` and `1 - penetrance γ f₀ (s 1)` of two unaffected
+parents, and the weight `penetrance γ f₀ (childCarrier s)` of an affected child. -/
 noncomputable def trioWeight (μ q γ f₀ : ℝ≥0) (s : TrioState) : ℝ :=
   genotypeWeight q (s 0) * genotypeWeight q (s 1) *
     transmissionWeight (s 0) (s 2) * transmissionWeight (s 1) (s 3) *
@@ -66,25 +72,34 @@ noncomputable def trioWeight (μ q γ f₀ : ℝ≥0) (s : TrioState) : ℝ :=
     (1 - penetrance γ f₀ (s 0)) * (1 - penetrance γ f₀ (s 1)) *
     penetrance γ f₀ (childCarrier s)
 
-/-- Genetic law conditional on two unaffected parents and an affected child. -/
+/-- `trioLaw μ q γ f₀ = weightedLaw (trioWeight μ q γ f₀)`: each trio state weighted by its
+`trioWeight` divided by the total weight of all trio states, that is, the genetic law conditional
+on two unaffected parents and an affected child. -/
 noncomputable def trioLaw (μ q γ f₀ : ℝ≥0) : Measure TrioState :=
   weightedLaw (trioWeight μ q γ f₀)
 
-/-- De novo, transmitted and non-transmitted allele counts in one trio.
-Two carrier parents may contribute two inherited observations. -/
+/-- Three counts of a trio state `s`: the de novo count `trioCounts s 0` is `1` if neither parent
+is a carrier and `childCarrier s` holds, and `0` otherwise; the transmitted count
+`trioCounts s 1` is the number of carrier parents that transmit (`s 0 && s 2`, `s 1 && s 3`);
+the non-transmitted count `trioCounts s 2` is the number of carrier parents that do not transmit
+(`s 0 && !s 2`, `s 1 && !s 3`). -/
 def trioCounts (s : TrioState) : Fin 3 → ℕ :=
   ![((!s 0) && (!s 1) && childCarrier s).toNat,
     (s 0 && s 2).toNat + (s 1 && s 3).toNat,
     (s 0 && (!s 2)).toNat + (s 1 && (!s 3)).toNat]
 
-/-- Population genotype law conditioned on disease status: `true` is a case and
-`false` an unaffected control. Sampling excludes the negligible homozygotes. -/
+/-- Genotype law conditioned on disease status: `weightedLaw` of the carrier-status weights
+`genotypeWeight q c * penetrance γ f₀ c` for a case (`affected = true`) and
+`genotypeWeight q c * (1 - penetrance γ f₀ c)` for an unaffected control (`affected = false`).
+Homozygous carriers are omitted. -/
 noncomputable def caseControlLaw (q γ f₀ : ℝ≥0) (affected : Bool) : Measure Bool :=
   weightedLaw fun carrier => genotypeWeight q carrier *
     (if affected then penetrance γ f₀ carrier else 1 - penetrance γ f₀ carrier)
 
-/-- Exact expectations for one trio and one case and control, ordered as de novo,
-transmitted, non-transmitted, case carrier and control carrier. -/
+/-- Five expectations: those of the de novo, transmitted and non-transmitted coordinates of
+`trioCounts` under `trioLaw μ q γ f₀`, then those of the carrier indicator under
+`caseControlLaw q γ f₀ true` (case carrier) and under `caseControlLaw q γ f₀ false` (control
+carrier). -/
 noncomputable def oneSampleMeans (μ q γ f₀ : ℝ≥0) : Fin 5 → ℝ :=
   ![∫ s, (trioCounts s 0 : ℝ) ∂trioLaw μ q γ f₀,
     ∫ s, (trioCounts s 1 : ℝ) ∂trioLaw μ q γ f₀,
@@ -92,14 +107,18 @@ noncomputable def oneSampleMeans (μ q γ f₀ : ℝ≥0) : Fin 5 → ℝ :=
     ∫ c, (c.toNat : ℝ) ∂caseControlLaw q γ f₀ true,
     ∫ c, (c.toNat : ℝ) ∂caseControlLaw q γ f₀ false]
 
-/-- Counts from independently sampled trios, cases and controls. -/
+/-- Five counts of a sample of `N` trio states, `N₁` case carrier indicators and `N₀` control
+carrier indicators: the sums over the trios of the de novo, transmitted and non-transmitted
+coordinates of `trioCounts`, then the number of carrier cases and the number of carrier
+controls. -/
 def sampleCounts (N N₁ N₀ : ℕ)
     (s : (Fin N → TrioState) × (Fin N₁ → Bool) × (Fin N₀ → Bool)) : Fin 5 → ℕ :=
   ![∑ j, trioCounts (s.1 j) 0, ∑ j, trioCounts (s.1 j) 1,
     ∑ j, trioCounts (s.1 j) 2, ∑ j, (s.2.1 j).toNat, ∑ j, (s.2.2 j).toNat]
 
-/-- Exact finite-sample count law, without a Poisson or independence assumption
-on the three coordinates of a trio. Independence concerns different samples. -/
+/-- The law of `sampleCounts N N₁ N₀` under the product of `N` copies of `trioLaw μ q γ f₀`,
+`N₁` copies of `caseControlLaw q γ f₀ true` and `N₀` copies of `caseControlLaw q γ f₀ false`:
+the counts of independently sampled trios, cases and controls. -/
 noncomputable def countLaw (N N₁ N₀ : ℕ) (μ q γ f₀ : ℝ≥0) :
     Measure (Fin 5 → ℕ) :=
   Measure.map (sampleCounts N N₁ N₀)
@@ -121,8 +140,8 @@ def variantRates (N N₁ N₀ : ℕ) (μ q γ : ℝ≥0) : Fin 5 → ℝ≥0 :=
   ![2 * N * μ * γ, 2 * N * q * γ, 2 * N * q,
     2 * N₁ * q * γ, 2 * N₀ * q]
 
-/-- Retain de novo events, combine case and transmitted alleles, and combine
-control and non-transmitted alleles. -/
+/-- `pooledCounts x = ![x 0, x 3 + x 1, x 4 + x 2]`: the de novo count, the case carrier count
+plus the transmitted count, and the control carrier count plus the non-transmitted count. -/
 def pooledCounts (x : Fin 5 → ℕ) : Fin 3 → ℕ :=
   ![x 0, x 3 + x 1, x 4 + x 2]
 
@@ -153,13 +172,11 @@ the uniform convergence formulation used here to make that approximation precise
 When `N₁=N` or `N₀=N`, the corresponding limiting case or control law equals
 the transmitted or non-transmitted law. Pooling gives independent Poisson counts
 with means `2Nμγ`, `2(N₁+N)qγ`, `2(N₀+N)q`, and both likelihoods factor through
-`poissonLik`. Separate and pooled observations have different likelihoods.
-Mutation rate `μ` is a fixed, known input from gene length and sequence context.
+`poissonLik`.
 
-Association testing compares `γ=1` with `γ≠1`. Under `γ=1`, the limiting rates
+Under `γ=1`, the limiting rates
 are neutral. The de novo recurrence p-value is the inclusive Poisson upper tail
 at mean `2Nμ`, also the limit of the finite-sample tail, and equals one at zero hits.
-It is a per-gene p-value rather than a genome-wide hit-count threshold.
 
 Source: X. He, S. J. Sanders, L. Liu et al., "Integrated model of de novo and inherited
 genetic variants yields greater power to identify risk genes", PLoS Genetics 9 (2013),

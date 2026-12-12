@@ -1,4 +1,4 @@
 # Pooled Counts
 
-Retain de novo events, combine case and transmitted alleles, and combine
-control and non-transmitted alleles.
+`pooledCounts x = ![x 0, x 3 + x 1, x 4 + x 2]`: the de novo count, the case carrier count
+plus the transmitted count, and the control carrier count plus the non-transmitted count.

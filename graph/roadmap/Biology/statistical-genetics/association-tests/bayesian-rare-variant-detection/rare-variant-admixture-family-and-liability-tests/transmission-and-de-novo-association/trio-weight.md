@@ -1,6 +1,7 @@
 # Trio Weight
 
-Joint genotype, transmission, mutation and phenotype weight. The mutation
-probability is `2μ`, the source's approximation neglecting multiple mutations.
-Parental phenotypes are independently unaffected, and the child is affected,
-conditional on these genotypes. Normalization conditions on those phenotypes.
+The product of the parental genotype weights `genotypeWeight q (s 0)` and
+`genotypeWeight q (s 1)`, the transmission weights `transmissionWeight (s 0) (s 2)` and
+`transmissionWeight (s 1) (s 3)`, the mutation weight `2 * μ` if `s 4` and `1 - 2 * μ` otherwise,
+the weights `1 - penetrance γ f₀ (s 0)` and `1 - penetrance γ f₀ (s 1)` of two unaffected
+parents, and the weight `penetrance γ f₀ (childCarrier s)` of an affected child.

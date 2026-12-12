@@ -1,4 +1,6 @@
 # Case Control Law
 
-Population genotype law conditioned on disease status: `true` is a case and
-`false` an unaffected control. Sampling excludes the negligible homozygotes.
+Genotype law conditioned on disease status: `weightedLaw` of the carrier-status weights
+`genotypeWeight q c * penetrance γ f₀ c` for a case (`affected = true`) and
+`genotypeWeight q c * (1 - penetrance γ f₀ c)` for an unaffected control (`affected = false`).
+Homozygous carriers are omitted.

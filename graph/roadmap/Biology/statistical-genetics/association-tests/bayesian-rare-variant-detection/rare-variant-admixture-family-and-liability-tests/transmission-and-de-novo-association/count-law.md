@@ -1,4 +1,5 @@
 # Count Law
 
-Exact finite-sample count law, without a Poisson or independence assumption
-on the three coordinates of a trio. Independence concerns different samples.
+The law of `sampleCounts N N₁ N₀` under the product of `N` copies of `trioLaw μ q γ f₀`,
+`N₁` copies of `caseControlLaw q γ f₀ true` and `N₀` copies of `caseControlLaw q γ f₀ false`:
+the counts of independently sampled trios, cases and controls.
