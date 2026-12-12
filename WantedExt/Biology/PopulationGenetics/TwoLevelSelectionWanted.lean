@@ -47,8 +47,9 @@ The source does not prove the following corrected forms.
 * The group-level selection `r` of Theorem 2.1 is continuous on `[0, 1]` (the generator
   convergence needs it).
 * The limit equation is solved in the integrated weak form (see `IsMeasureSolution`).
-* The convergence rate of Proposition 2.2.2 is printed as `ρ_α - ρ` with `ρ = ρ₀ ∧ ρ₁`; the decay
-  rate is `ρ - ρ_α`.
+* Proposition 2.2.2 asserts the rate `ρ - ρ_α`, with `ρ = ρ₀ ∧ ρ₁` (printed `ρ_α - ρ`), without
+  proof: the proof of the corresponding result of Velleret (2024) gives only an exponential rate
+  `ζ > 0`. The statement here asks for some `ζ > 0`.
 * The sets `ℳ^{0,1}_{n,ξ}` of laws are used for `n ≥ 3` (empty or degenerate otherwise), and the
   sets `ℳ^0_{n,ξ}` for `n ≥ 1`.
 
@@ -61,8 +62,9 @@ The source does not prove the following corrected forms.
   2.1.1 and 2.2.1–2.2.7.
 * A. Velleret, *Two level natural selection with a quasi-stationarity approach*, Discrete Contin.
   Dyn. Syst. Ser. B 29 (2024), 1019–1057, <https://doi.org/10.3934/dcdsb.2023122>; preprint
-  arXiv:1903.10161v3: the results on the quasi-stationary distributions and on the rates of
-  Propositions 2.2.1–2.2.6 of the survey (its Propositions 2.0.1, 2.1.1, 2.5.1 and 2.8.1–2.8.3).
+  arXiv:1903.10161v3: the results on the quasi-stationary distributions and the rates of
+  Propositions 2.2.1, 2.2.2 (without the rate), 2.2.3–2.2.6 of the survey (its Propositions 2.0.1,
+  2.5.1 and 2.1.1, 2.8.1–2.8.3).
 -/
 
 @[expose] public section
@@ -154,12 +156,13 @@ theorem_wanted qsd_exponentialConvergence (sbar σbar : ℝ) (hσ : 0 < σbar) (
 /-- **Polymorphic groups maintain themselves** if `ρ_α < ρ₀ ∧ ρ₁`, with `ρ₀ = -r̄(0)` and
 `ρ₁ = -r̄(1)`. Then there is a quasi-stationary distribution `α_{0,1} = y₀ δ₀ + y₁ δ₁ + y_α α`
 (with `y_α > 0` and the weights summing to `1`) of the diffusion penalised but not killed at
-fixation, with the extinction rate `ρ_α`, and for every `n ≥ 3` and `ξ > 0` there is `C` such
-that, from every initial law with mass at least `ξ` on `[1 / n, 1 - 1 / n]`, the conditioned laws
-are within `C e^{-(ρ₀ ∧ ρ₁ - ρ_α) t}` of `α_{0,1}` in total variation.
+fixation, with the extinction rate `ρ_α`, and there is `ζ > 0` such that for every `n ≥ 3` and
+`ξ > 0` there is `C` such that, from every initial law with mass at least `ξ` on
+`[1 / n, 1 - 1 / n]`, the conditioned laws are within `C e^{-ζ t}` of `α_{0,1}` in total variation.
 
-Source: Velleret (2020), Proposition 2.2.2 (with the decay rate `ρ - ρ_α`, `ρ = ρ₀ ∧ ρ₁`); the
-rate is Proposition 2.5.1 of Velleret, DCDS-B 29 (2024). -/
+Source: Velleret (2020), Proposition 2.2.2; the source asserts the rate `ρ₀ ∧ ρ₁ - ρ_α` without
+proof, and the proof of Proposition 2.5.1 of Velleret, DCDS-B 29 (2024) gives only an exponential
+rate `ζ > 0`. -/
 theorem_wanted polymorphic_qsd (sbar σbar : ℝ) (hσ : 0 < σbar) (hs : 0 ≤ sbar)
     (rbar : ℝ → ℝ) (hr : IsDeathRate rbar) (α : Measure ℝ) (ρα : ℝ)
     (hα : IsQSD sbar σbar rbar (Ioo 0 1) α ρα)
@@ -167,10 +170,9 @@ theorem_wanted polymorphic_qsd (sbar σbar : ℝ) (hσ : 0 < σbar) (hs : 0 ≤ 
     ∃ y₀ y₁ yα : ℝ, 0 ≤ y₀ ∧ 0 ≤ y₁ ∧ 0 < yα ∧ y₀ + y₁ + yα = 1 ∧
       IsQSD sbar σbar rbar univ (ENNReal.ofReal y₀ • Measure.dirac 0 +
         ENNReal.ofReal y₁ • Measure.dirac 1 + ENNReal.ofReal yα • α) ρα ∧
-      ∀ (n : ℕ) (ξ : ℝ), 3 ≤ n → 0 < ξ → ∃ C : ℝ, ∀ μ ∈ polymorphicLaws n ξ,
+      ∃ ζ : ℝ, 0 < ζ ∧ ∀ (n : ℕ) (ξ : ℝ), 3 ≤ n → 0 < ξ → ∃ C : ℝ, ∀ μ ∈ polymorphicLaws n ξ,
         KilledConvergence sbar σbar rbar univ μ (ENNReal.ofReal y₀ • Measure.dirac 0 +
-          ENNReal.ofReal y₁ • Measure.dirac 1 + ENNReal.ofReal yα • α)
-          (min (-rbar 0) (-rbar 1) - ρα) C
+          ENNReal.ofReal y₁ • Measure.dirac 1 + ENNReal.ofReal yα • α) ζ C
 
 /-- **Fixation of type `C` is the most stable case** if `ρ₁ < ρ₀ < ρ_α`, with `ρ₀ = -r̄(0)` and
 `ρ₁ = -r̄(1)`: for every `n ≥ 1` and `ξ > 0` there is `C` such that, from every initial law with

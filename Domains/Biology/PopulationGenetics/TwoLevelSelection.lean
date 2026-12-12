@@ -62,8 +62,9 @@ quasi-stationary distributions of the penalised diffusion killed at fixation.
   2.1.1 and 2.2.1–2.2.7.
 * A. Velleret, *Two level natural selection with a quasi-stationarity approach*, Discrete Contin.
   Dyn. Syst. Ser. B 29 (2024), 1019–1057, <https://doi.org/10.3934/dcdsb.2023122>; preprint
-  arXiv:1903.10161v3: the results on the quasi-stationary distributions and on the rates of
-  Propositions 2.2.1–2.2.6 of the survey (its Propositions 2.0.1, 2.1.1, 2.5.1 and 2.8.1–2.8.3).
+  arXiv:1903.10161v3: the results on the quasi-stationary distributions and the rates of
+  Propositions 2.2.1, 2.2.2 (without the rate), 2.2.3–2.2.6 of the survey (its Propositions 2.0.1,
+  2.5.1 and 2.1.1, 2.8.1–2.8.3).
 -/
 
 @[expose] public section
