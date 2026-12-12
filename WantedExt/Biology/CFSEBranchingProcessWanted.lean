@@ -65,15 +65,13 @@ independent randomness attached to the vertices of a forest of potential cells.
   of descent (sisters, cousins, aunts) does not change the expected generation sizes. If another
   law of the randomness agrees with `noiseLaw P` along every line of descent, the expected counts
   are the same.
-* `integral_generationCount_of_dependent_lifespans`: the source's Proposition 1. The expressions
-  keep their form when the lifespans along a line of descent are dependent, with the convolutions
-  replaced by the distribution functions `F̃`, `G̃`, `H̃` of the corresponding sums of lifespans
-  (`Ft`, `Gt`, `Ht` in Lean).
-  The statement assumes what the source's derivation uses: along each line of descent the fates
-  are independent of each other and of the lifespans, a cell of generation `l` dividing with
-  probability `p l`; the times of the cell itself are nonnegative; and the sums have the same
-  distribution functions on every line of descent of the generation, which the source's notation
-  `F̃_g` presupposes.
+* `integral_generationCount_of_conditional_laws`: the source's Proposition 1. The expressions keep
+  their form under any dependence between cells, with `p l` read as the conditional probability
+  that a cell of generation `l` divides given that it is born, and the convolutions replaced by the
+  conditional distribution functions `F̃`, `G̃`, `H̃` (`Ft`, `Gt`, `Ht` in Lean) of the sums of
+  times along a line of descent, given the fates of its cells. The statement assumes, as the
+  source's notation does, that these quantities are the same on every line of descent of the
+  generation, and that the times of the cell itself are nonnegative.
 * `competingRisk_exponential`: the competing-risk special case. If the fate and lifespan are
   decided by independent latent times `λ₀ ~ Exp(θ₀)` and `λ₁ ~ Exp(θ₁)`, the smaller one
   deciding both, then `p = θ₁ / (θ₀ + θ₁)` and the times to division and to death have the same
@@ -283,42 +281,43 @@ ancestors of the potential cell `(0, w)`, which is its birth time when it is bor
 noncomputable def ancestralDivisionTime (w : List Bool) (ω : Noise) : ℝ :=
   ∑ k ∈ Finset.Icc 1 w.length, divisionTime ω (0, w.drop k)
 
-/-- **Proposition 1 of Hyrien, Chen and Zand: possibly dependent lifespans.** Let `Q` be a
-probability law of the randomness and `g ≥ 1` a generation. Suppose that, along the line of descent
-of every potential cell `(0, w)` of generation `g` (the cells `(0, w.drop k)`):
+/-- **Proposition 1 of Hyrien, Chen and Zand: expected generation sizes without independence.**
+Let `Q` be any probability law of the randomness and `g ≥ 1` a generation; cells may depend on
+each other in any way. For a potential cell `(0, w)` of generation `g`, write `B_w` for the event
+`IsBorn 1 · 0 w` that its ancestors all divided. Suppose that, on every line of descent to a
+potential cell `(0, w)` of generation `g`:
 
-* the fates are mutually independent, the fate of a cell of generation `l` dividing with
-  probability `p l`, and the family of fates is independent of the family of times (`hfate_indep`,
-  `hfate`, `hindep`);
+* each cell `(0, w.drop k)` on the line divides with conditional probability `p l` given that it
+  is born, where `l` is its generation (`hfate`);
 * the times of `(0, w)` are nonnegative (`hnonneg`);
-* the sums of times along the line, whose terms may be dependent, have distribution functions that
-  do not depend on `w` (the source's `F̃`, `G̃` and `H̃`): `Ft (g - 1)` for the ancestors' times to
-  division, `Ft g` for these and the time to division of `(0, w)`, `Gt` for the ancestors' times to
-  division and the time to death of `(0, w)`, and `Ht` for these and the time to disintegration of
-  its dead cell.
+* the conditional distribution functions of the sums of times along the line, which are the
+  source's `F̃`, `G̃` and `H̃`, do not depend on `w`: `Ft (g - 1)` for the ancestors' times to
+  division given `B_w`; `Ft g` for these and the time to division of `(0, w)` given that `B_w`
+  holds and `(0, w)` divides; and `Gt`, respectively `Ht`, for the ancestors' times to division and
+  the time to death of `(0, w)`, respectively these and the time to disintegration of its dead
+  cell, given that `B_w` holds and `(0, w)` dies (`hFt`, `hGt`, `hHt`).
 
 Then, for one initiator cell,
 `E Z_{g,1}(t) = 2^(g-1) p_1 ⋯ p_(g-1) (Ft (g-1) t - p_g Ft g t - (1 - p_g) Gt t)` and
 `E Z_{g,0}(t) = 2^(g-1) p_1 ⋯ p_(g-1) (1 - p_g) (Gt t - Ht t)`. -/
-theorem_wanted integral_generationCount_of_dependent_lifespans (p : ℕ → I) (Q : Measure Noise)
+theorem_wanted integral_generationCount_of_conditional_laws (p : ℕ → I) (Q : Measure Noise)
     [IsProbabilityMeasure Q] {g : ℕ} (hg : 1 ≤ g) (Ft : ℕ → ℝ → ℝ) (Gt Ht : ℝ → ℝ)
-    (hfate_indep : ∀ w : List Bool, w.length + 1 = g →
-      iIndepFun (fun (k : Fin (w.length + 1)) (ω : Noise) ↦ divides ω (0, w.drop k)) Q)
     (hfate : ∀ w : List Bool, w.length + 1 = g → ∀ k : Fin (w.length + 1),
-      Q {ω | divides ω (0, w.drop k) = true} = ENNReal.ofReal (p (generation (0, w.drop k))))
-    (hindep : ∀ w : List Bool, w.length + 1 = g →
-      IndepFun (fun ω (k : Fin (w.length + 1)) ↦ divides ω (0, w.drop k))
-        (fun ω (k : Fin (w.length + 1)) ↦ (ω (0, w.drop k)).2) Q)
+      Q[|{ω | IsBorn 1 ω 0 (w.drop k)}].real {ω | divides ω (0, w.drop k) = true} =
+        p (generation (0, w.drop k)))
     (hnonneg : ∀ w : List Bool, w.length + 1 = g → ∀ᵐ ω ∂Q,
       0 ≤ divisionTime ω (0, w) ∧ 0 ≤ deathTime ω (0, w) ∧ 0 ≤ disintegrationTime ω (0, w))
     (hFt : ∀ w : List Bool, w.length + 1 = g → ∀ x : ℝ,
-      Q.real {ω | ancestralDivisionTime w ω ≤ x} = Ft (g - 1) x ∧
-        Q.real {ω | ancestralDivisionTime w ω + divisionTime ω (0, w) ≤ x} = Ft g x)
+      Q[|{ω | IsBorn 1 ω 0 w}].real {ω | ancestralDivisionTime w ω ≤ x} = Ft (g - 1) x ∧
+        Q[|{ω | IsBorn 1 ω 0 w ∧ divides ω (0, w) = true}].real
+          {ω | ancestralDivisionTime w ω + divisionTime ω (0, w) ≤ x} = Ft g x)
     (hGt : ∀ w : List Bool, w.length + 1 = g → ∀ x : ℝ,
-      Q.real {ω | ancestralDivisionTime w ω + deathTime ω (0, w) ≤ x} = Gt x)
+      Q[|{ω | IsBorn 1 ω 0 w ∧ divides ω (0, w) = false}].real
+        {ω | ancestralDivisionTime w ω + deathTime ω (0, w) ≤ x} = Gt x)
     (hHt : ∀ w : List Bool, w.length + 1 = g → ∀ x : ℝ,
-      Q.real {ω | ancestralDivisionTime w ω + deathTime ω (0, w) +
-        disintegrationTime ω (0, w) ≤ x} = Ht x)
+      Q[|{ω | IsBorn 1 ω 0 w ∧ divides ω (0, w) = false}].real
+        {ω | ancestralDivisionTime w ω + deathTime ω (0, w) +
+          disintegrationTime ω (0, w) ≤ x} = Ht x)
     (t : ℝ) :
     ∫ ω, (generationCount 1 g true t ω : ℝ) ∂Q =
         2 ^ (g - 1) * (∏ i ∈ Finset.Ico 1 g, (p i : ℝ)) *
