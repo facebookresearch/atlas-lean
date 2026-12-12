@@ -74,6 +74,3 @@ variable [IsManifold 𝓘(ℂ, Coordinates n) ∞ M]
 def_wanted pluriharmonic_holomorphic_higgs_model [T2Space M] [SecondCountableTopology M]
     [IsManifold 𝓘(ℝ, Coordinates n) ∞ M]
     (hh : IsPluriharmonic B h A) : HarmonicHiggsModel B h A
-
-/-- Construct the actual exterior-square map of this same normalized Higgs field. -/
-def_wanted harmonic_higgs_exterior_square (H : HarmonicHiggsModel B h A) : HiggsExteriorSquare B h A H
