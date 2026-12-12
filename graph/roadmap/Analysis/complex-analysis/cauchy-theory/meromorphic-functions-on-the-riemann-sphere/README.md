@@ -25,3 +25,7 @@
 ## The sum of the orders
 
 - [The sum of the orders on the Riemann sphere is zero](finsum-meromorphic-order-at-add-meromorp.md)
+
+## Approximation on compact sets
+
+- [Rational approximation with prescribed poles](rational-approximation-with-prescribed-poles/README.md)
