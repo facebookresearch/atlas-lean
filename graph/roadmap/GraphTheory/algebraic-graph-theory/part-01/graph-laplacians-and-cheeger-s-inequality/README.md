@@ -34,6 +34,10 @@ The weighted Laplacian $L = B \operatorname{diag}(w) B^{\mathsf T}$ of a finite 
 - [Algebraic connectivity is monotone in the weights](algebraic-connectivity-mono.md)
 - [Hall's spectral drawing is optimal](sum-eigenvalues-le-sum-quadratic-form.md)
 - [With positive weights, the graph of positive arcs is the underlying graph](positive-arc-graph-eq-of-pos.md)
+- [A matrix with zero row sums is determined by its off-diagonal entries](eq-of-off-diag-of-mul-vec-one.md)
+- [The complete graph on a set of vertices](complete-on.md)
+- [Products of Laplacians of nested complete graphs](lap-matrix-complete-on-mul-of-subset.md)
+- [Products of Laplacians of disjoint complete graphs vanish](lap-matrix-complete-on-mul-of-disjoint.md)
 
 ## Related topics
 
