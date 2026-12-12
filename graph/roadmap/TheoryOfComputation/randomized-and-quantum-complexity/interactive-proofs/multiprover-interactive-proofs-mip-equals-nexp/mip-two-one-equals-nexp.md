@@ -6,8 +6,6 @@ $$
 \mathrm{MIP}(2,1)=\mathrm{NEXP}.
 $$
 
-Equivalently, for every constant $c\ge1$, it is $\mathrm{NEXP}$-complete to distinguish succinctly described two-prover one-round games of value $1$ from those of value at most $2^{-n^c}$.
-
 ## Proof sketch
 
 Start with the perfect-complete, constant-soundness two-prover one-round system obtained from three-query PCP oracularization. Write its soundness as $1-\delta$, where $\delta>0$ is a constant. Its answer sets have constant size, so the Raz–Holenstein parallel repetition bound gives
@@ -17,7 +15,7 @@ $$
 \left(1-\frac{\delta^3}{6000}\right)^{t/\log_2(|A||B|)}.
 $$
 
-For fixed $c$, choosing $t=O(n^c)$ with a sufficiently large constant makes this at most $2^{-n^c}$. Parallel repetition preserves perfect completeness, and the repeated questions and answers still have polynomial length. The reverse inclusion follows from $\mathrm{MIP}\subseteq\mathrm{NEXP}$ by guessing the exponential-size prover strategy tables and evaluating the verifier on every random string. The same construction and simulation establish the succinct-game promise formulation.
+For fixed $c$, choosing $t=O(n^c)$ with a sufficiently large constant makes this at most $2^{-n^c}$. Parallel repetition preserves perfect completeness, and the repeated questions and answers still have polynomial length. The reverse inclusion follows from $\mathrm{MIP}\subseteq\mathrm{NEXP}$ by guessing the exponential-size prover strategy tables and evaluating the verifier on every random string.
 
 ## Depends on
 
@@ -28,6 +26,7 @@ For fixed $c$, choosing $t=O(n^c)$ with a sufficiently large constant makes this
 ## Proof depends on
 
 - [Soundness of three-query PCP oracularization](soundness-of-three-query-pcp-oracularization.md)
+- [Parallel repetition of a two-prover game](../../../pcp-and-inapproximability/two-prover-games-and-parallel-repetition/parallel-repetition-of-a-game.md)
 - [Parallel repetition theorem (Raz, Holenstein)](../../../pcp-and-inapproximability/two-prover-games-and-parallel-repetition/parallel-repetition-theorem.md)
 - [Upper bound $\mathrm{MIP}\subseteq\mathrm{NEXP}$](mip-contained-in-nexp.md)
 

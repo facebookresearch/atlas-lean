@@ -10,6 +10,7 @@ Classical multi-prover interactive proof systems $\mathrm{MIP}$: the Fortnow–R
 - [Multilinear arithmetization of Oracle 3-SAT](arithmetization-of-oracle-3sat-via-multilinear-extension.md)
 - [Babai–Fortnow–Lund theorem: $\mathrm{MIP} = \mathrm{NEXP}$](bfl-mip-equals-nexp.md)
 - [One-round oracularization of a three-query PCP](one-round-oracularization-of-three-query-pcp.md)
+- [Perfect-complete three-query PCPs for $\mathrm{NEXP}$](perfect-complete-three-query-pcps-for-nexp.md)
 - [Soundness of three-query PCP oracularization](soundness-of-three-query-pcp-oracularization.md)
 - [Feige–Lovász theorem: $\mathrm{MIP}(2,1)=\mathrm{NEXP}$](mip-two-one-equals-nexp.md)
 - [FGLSS scaled-down $\mathrm{PCP}$ for $\mathrm{NP}$ and Clique inapproximability](scaled-down-bfl-to-pcp-bridge.md)
