@@ -49,13 +49,12 @@ set), so every semantic consequence of `E` between terms of `S` holds in them.
 
 ## References
 
-* G. Nelson and D. C. Oppen, “Fast decision procedures based on congruence closure”,
-  *Journal of the ACM* 27(2):356–364, 1980.
-* M. Fredrikson, *Deciding Uninterpreted Functions (and Arrays)*, CMU 15-414 (2023), §4.1,
-  p. L19.10, <https://www.cs.cmu.edu/~15414/s23/lectures/19-euf.pdf> (subterm merging).
-* R. Nieuwenhuis and A. Oliveras, “Fast congruence closure and extensions”, *Information and
-  Computation* 205 (2007), §2, p. 560 and §3.1.1, Proposition 4, p. 561,
-  <https://www.cs.upc.edu/~oliveras/IC.pdf> (least congruence and currying).
+* G. Nelson and D. C. Oppen, "Fast decision procedures based on congruence closure",
+  Journal of the ACM 27(2):356–364, 1980.
+* R. Nieuwenhuis and A. Oliveras, "Fast congruence closure and extensions", Information and
+  Computation 205(4):557–580, 2007, Section 2 and Section 3.1.1, Proposition 4.
+* M. Fredrikson, "Deciding uninterpreted functions (and arrays)", lecture notes for 15-414,
+  Carnegie Mellon University, 2023, Section 4.1.
 * D. Kroening and O. Strichman, *Decision Procedures: An Algorithmic Point of View*, 2nd ed.,
   Springer, 2016.
 -/
@@ -728,25 +727,38 @@ private theorem entails_of_congClosure {E : Finset (GTerm × GTerm)} {s t : GTer
     (h : CongClosure (fun u v => (u, v) ∈ E) s t) : entails E s t :=
   fun _ _ _ hE => congClosure_sound (fun u v huv => hE (u, v) huv) h
 
-/-- **Congruence closure by union-find on ground subterms.**
-Let $E$ be a finite set of ground equations over constants and binary applications, and let $S$
-be the set of their subterms. The procedure merges the equation sides and then performs $|S|^2+1$
-sweeps that merge applications with equivalent arguments. One further sweep preserves the
-induced equivalence on indices. For any two terms in $S$, equivalence of their indices agrees
-both with membership in the least congruence containing $E$ and with entailment by $E$.
+/-- **Congruence closure by union-find**: the union-find congruence-closure algorithm
+terminates and computes the least congruence containing `E` on the subterms of `E`.
 
-Source: G. Nelson and D. C. Oppen, “Fast decision procedures based on congruence closure”, *JACM*
-27(2):356–364 (1980); D. Kroening and O. Strichman, *Decision Procedures: An Algorithmic Point
-of View*, 2nd ed., Springer (2016). M. Fredrikson, *Deciding Uninterpreted Functions (and
-Arrays)*, CMU 15-414 (2023), §4.1, p. L19.10,
-<https://www.cs.cmu.edu/~15414/s23/lectures/19-euf.pdf>, describes the subterm merges and
-iteration to stability. R. Nieuwenhuis and A. Oliveras,
+Let `E` be a finite set of equations between ground terms (`GTerm`: binary
+application `app` with constants as function symbols, the repository's ground-term
+model; an `n`-ary application is a curried nest of `app`, as in the Curry
+transformation of Nieuwenhuis and Oliveras, Section 3.1.1, whose Proposition 4 shows
+that it preserves entailment) and `S` the finite set of their subterms
+(`subtermClosure`). The algorithm starts from singleton classes on `S` (`initUF`),
+merges the classes of `s` and `t` for each equation (`unionEquations`), and
+repeatedly merges `app`-terms with pairwise equivalent arguments (`congrStep`),
+for `ufSize E * ufSize E + 1` sweeps. It terminates: for the result
+`congruenceClosureUF`, one more sweep leaves the induced equivalence relation unchanged.
+It computes the least
+congruence on `S` containing `E`: for `s, t ∈ S`, ending in the same class is
+equivalent to the proved congruence closure `CongClosure` (least by
+`congClosure_least`), and hence to semantic entailment `E ⊨ s = t` (`entails`).
+Here $S$ is the set of subterms of the equation sides.
+
+Source: G. Nelson and D. C. Oppen, "Fast decision procedures based on congruence
+closure", Journal of the ACM 27(2):356–364, 1980; R. Nieuwenhuis and A. Oliveras,
 "Fast congruence closure and extensions", Information and Computation
-205(4):557–580, 2007, Section 2 and Theorem 9
-(read as 205 (2007), §2 p. 560 and §3.1.1 Prop 4 p. 561),
-<https://www.cs.upc.edu/~oliveras/IC.pdf>, define the least congruence and relate entailment to
-currying. The explicit sweep count, stability of the resulting union-find relation and both
-subterm equivalences for this implementation are proved here. -/
+205(4):557–580, 2007, Section 2 and Section 3.1.1, Proposition 4; M. Fredrikson, "Deciding
+uninterpreted functions (and arrays)", lecture notes for 15-414, Carnegie Mellon
+University, 2023, Section 4.1
+(read as §4.1, p. L19.10); D. Kroening and O. Strichman, Decision Procedures:
+An Algorithmic Point of View, 2nd ed., Springer, 2016. Fredrikson
+(<https://www.cs.cmu.edu/~15414/s23/lectures/19-euf.pdf>) describes the subterm merges and
+iteration to stability. Nieuwenhuis and Oliveras (<https://www.cs.upc.edu/~oliveras/IC.pdf>)
+define the least congruence in §2, p. 560, and relate entailment to currying in §3.1.1,
+Proposition 4, p. 561. The explicit sweep count, stability of the resulting union-find relation
+and both subterm equivalences for this implementation are proved here. -/
 public theorem congruenceClosure_unionFind_correct (E : Finset (GTerm × GTerm)) :
     (∀ a b : ℕ,
       Batteries.UnionFind.Equiv (congrStep E (congruenceClosureUF E)) a b ↔
