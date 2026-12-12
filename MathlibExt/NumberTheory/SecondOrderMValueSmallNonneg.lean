@@ -88,6 +88,12 @@ private theorem exists_mValue_eq_intCast {a b p u v : ℤ} (hv : v ≠ 0)
   rw [← hDdef]
   ring
 
+/-- If `x ^ 2 ≤ y ^ 2` for integers `x` and `y`, then `x ^ 2 ≤ |x * y|`. -/
+private theorem sq_le_abs_mul_of_sq_le_sq {x y : ℤ} (h : x ^ 2 ≤ y ^ 2) : x ^ 2 ≤ |x * y| :=
+  calc x ^ 2 = |x| * |x| := by rw [abs_mul_abs_self, sq]
+    _ ≤ |x| * |y| := mul_le_mul_of_nonneg_left (sq_le_sq.mp h) (abs_nonneg x)
+    _ = |x * y| := (abs_mul x y).symm
+
 /-- Let `μ` be an integer sequence with `μ (n - 1) + q μ n + μ (n + 1) = 0` and
 `μ n ^ 2 + q μ n μ (n + 1) + μ (n + 1) ^ 2 = E` for all `n`, where `q > 2` and `E ≥ 0`. Then a
 term of least absolute value satisfies `(q + 2) μ n ^ 2 ≤ E`. -/
@@ -105,36 +111,24 @@ private theorem exists_sq_le {q E : ℤ} (hq : 2 < q) (hE : 0 ≤ E) (μ : ℤ �
   have h2 : μ n ^ 2 + q * μ n * μ (n + 1) + μ (n + 1) ^ 2 = E := hquad n
   have h3 : μ (n - 1) ^ 2 + q * μ (n - 1) * μ n + μ n ^ 2 = E := by
     simpa using hquad (n - 1)
-  have hy := hmin (n + 1)
-  have hz := hmin (n - 1)
+  have hy : μ n ^ 2 ≤ |μ n * μ (n + 1)| := sq_le_abs_mul_of_sq_le_sq (hmin (n + 1))
+  have hz : μ n ^ 2 ≤ |μ (n - 1) * μ n| := by
+    rw [mul_comm (μ (n - 1)) (μ n)]
+    exact sq_le_abs_mul_of_sq_le_sq (hmin (n - 1))
   generalize μ n = x at *
   generalize μ (n + 1) = y at *
   generalize μ (n - 1) = z at *
   -- A neighbour with the sign of `x` (or a zero product) gives the bound directly.
   rcases le_or_gt 0 (x * y) with hxy | hxy
-  · have hle : x ^ 2 ≤ x * y := by
-      calc x ^ 2 = |x| * |x| := by rw [abs_mul_abs_self, sq]
-        _ ≤ |x| * |y| := mul_le_mul_of_nonneg_left (sq_le_sq.mp hy) (abs_nonneg x)
-        _ = x * y := by rw [← abs_mul, abs_of_nonneg hxy]
+  · have hle : x ^ 2 ≤ x * y := hy.trans_eq (abs_of_nonneg hxy)
     nlinarith [mul_le_mul_of_nonneg_left hle (show (0 : ℤ) ≤ q by omega)]
   rcases le_or_gt 0 (z * x) with hzx | hzx
-  · have hle : x ^ 2 ≤ z * x := by
-      calc x ^ 2 = |x| * |x| := by rw [abs_mul_abs_self, sq]
-        _ ≤ |z| * |x| := mul_le_mul_of_nonneg_right (sq_le_sq.mp hz) (abs_nonneg x)
-        _ = z * x := by rw [← abs_mul, abs_of_nonneg hzx]
+  · have hle : x ^ 2 ≤ z * x := hz.trans_eq (abs_of_nonneg hzx)
     nlinarith [mul_le_mul_of_nonneg_left hle (show (0 : ℤ) ≤ q by omega)]
   -- Both neighbours have the sign opposite to `x`: then `E < 0`.
   exfalso
-  have hxy' : x * y ≤ -x ^ 2 := by
-    calc x * y = -(|x| * |y|) := by rw [← abs_mul, abs_of_neg hxy, neg_neg]
-      _ ≤ -(|x| * |x|) :=
-        neg_le_neg (mul_le_mul_of_nonneg_left (sq_le_sq.mp hy) (abs_nonneg x))
-      _ = -x ^ 2 := by rw [abs_mul_abs_self, sq]
-  have hzx' : z * x ≤ -x ^ 2 := by
-    calc z * x = -(|z| * |x|) := by rw [← abs_mul, abs_of_neg hzx, neg_neg]
-      _ ≤ -(|x| * |x|) :=
-        neg_le_neg (mul_le_mul_of_nonneg_right (sq_le_sq.mp hz) (abs_nonneg x))
-      _ = -x ^ 2 := by rw [abs_mul_abs_self, sq]
+  have hxy' : x * y ≤ -x ^ 2 := by linarith [abs_of_neg hxy]
+  have hzx' : z * x ≤ -x ^ 2 := by linarith [abs_of_neg hzx]
   have hx0 : x ≠ 0 := by rintro rfl; simp at hxy
   have hE' : 0 ≤ x ^ 2 + q * x * y + y ^ 2 := h2 ▸ hE
   have hA : x * y + x ^ 2 ≤ 0 := by linarith
