@@ -7,8 +7,14 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Calculus.Deriv.Basic
+
+/-!
+# Antigen-driven effector-memory T-cell model
+
+The solution predicate of a within-host model coupling pathogen load, antigen-specific effector
+T cells and memory T cells during acute infection.
+-/
 
 @[expose] public section
 
@@ -46,7 +52,8 @@ CD8+ T cell memory", Nature Reviews Immunology 5(2) (2005), 101–111,
 https://doi.org/10.1038/nri1550; D. Wodarz, Killer Cell Dynamics: Mathematical and
 Computational Approaches to Immunology, Springer (2007), Chapter 3,
 https://doi.org/10.1007/978-0-387-68733-9. -/
-public def_wanted antigen_driven_effector_memory
+@[nolint unusedArguments defsWithUnderscore]
+public def antigen_driven_effector_memory
     (rP kP rho KP dE fM dM E₀ : ℝ)
     (hrP : 0 < rP) (hkP : 0 < kP) (hrho : 0 < rho) (hKP : 0 < KP)
     (hdE : 0 < dE) (hfM : 0 ≤ fM) (hdM : 0 ≤ dM) (hE₀ : 0 < E₀) :
@@ -58,6 +65,7 @@ public def_wanted antigen_driven_effector_memory
           let rates := effectorMemoryRates rP kP rho KP dE fM dM (P t) (E t) (M t)
           HasDerivWithinAt P rates.1 (Set.Ici 0) t ∧
             HasDerivWithinAt E rates.2.1 (Set.Ici 0) t ∧
-            HasDerivWithinAt M rates.2.2 (Set.Ici 0) t }
+            HasDerivWithinAt M rates.2.2 (Set.Ici 0) t } :=
+  ⟨_, fun _ _ _ => Iff.rfl⟩
 
 end WantedExt.Biology.AntigenDrivenEffectorMemoryWanted
