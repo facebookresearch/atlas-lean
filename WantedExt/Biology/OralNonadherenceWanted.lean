@@ -94,8 +94,8 @@ noncomputable def timeAverage (h : ℝ → ℝ) (T : ℝ) : ℝ :=
 
 /-- **Perfect-adherence average.** The long-time average
 $C_0 = \lim_{T \to \infty} \frac{1}{T}\int_0^T c^{\mathrm{perf}}(t)\,dt$ of the
-perfect-adherence concentration ($f_n = 1$ for all $n$), taken to be $0$ when the limit does not
-exist.
+perfect-adherence concentration ($f_n = 1$ for all $n$); it is an unspecified real number when
+the limit does not exist.
 
 Source: E. D. Counterman and S. D. Lawley, Bull. Math. Biol. 84 (2022), 20; arXiv:2108.08358,
 Section 2.3, Eq. (13). -/
@@ -181,8 +181,8 @@ noncomputable def limitExposure (D F V ka ke τ : ℝ) (m : ℕ) (f : MemoryStat
 /-- **Relative mean.** Along the adherence record $\xi$, the long-time average concentration
 relative to the perfect-adherence average $C_0$,
 $\mu = \frac{1}{C_0}\lim_{T \to \infty}\frac{1}{T}\int_0^T c(t)\,dt$, where $c$ is the
-concentration under the dose multipliers $f_n = f(X_n)$; the limit is taken to be $0$ when it
-does not exist.
+concentration under the dose multipliers $f_n = f(X_n)$; the limit is an unspecified real number
+when it does not exist.
 
 Source: E. D. Counterman and S. D. Lawley, Bull. Math. Biol. 84 (2022), 20; arXiv:2108.08358,
 Section 2.3, Eq. (14). -/
@@ -194,7 +194,7 @@ noncomputable def relativeMean (D F V ka ke τ : ℝ) (m : ℕ) (f : MemoryState
 /-- **Relative error.** Along the adherence record $\xi$, the relative root-mean-square error
 $\varepsilon = \frac{1}{C_0}\sqrt{\lim_{T \to \infty}\frac{1}{T}\int_0^T (c(t) - C_0)^2\,dt}$,
 where $c$ is the concentration under the dose multipliers $f_n = f(X_n)$ and $C_0$ the
-perfect-adherence average; the limit is taken to be $0$ when it does not exist.
+perfect-adherence average; the limit is an unspecified real number when it does not exist.
 
 Source: E. D. Counterman and S. D. Lawley, Bull. Math. Biol. 84 (2022), 20; arXiv:2108.08358,
 Section 2.3, Eq. (15). -/
@@ -235,7 +235,7 @@ $\beta = e^{-k_a\tau}$. Then:
 * Under perfect adherence ($f_n = 1$ for all $n$), $c^{\mathrm{perf}}(N\tau + t)$ tends to
   $C^{\mathrm{perf}}(t) =
   \kappa(\frac{\alpha^{t/\tau}}{1 - \alpha} - \frac{\beta^{t/\tau}}{1 - \beta})$ as
-  $N \to \infty$ for every $t \in [0, \tau)$, and
+  $N \to \infty$ for every $t \in [0, \tau]$, and
   $\frac{1}{T}\int_0^T c^{\mathrm{perf}}(t)\,dt$ tends to $\frac{DF}{V k_e \tau}$ as
   $T \to \infty$, so that the perfect-adherence average is $C_0 = \frac{DF}{V k_e \tau}$.
 * If $\xi_n$, $n \in \mathbb Z$, are independent Bernoulli($p$) with $p \in (0, 1)$, the history
@@ -264,7 +264,7 @@ public theorem_wanted oral_nonadherence_model (D F V ka ke τ : ℝ) (hD : 0 < D
       (∀ n : ℕ, ContinuousWithinAt (absorptionAmount D F ka τ f) (Set.Ici (n * τ)) (n * τ)) ∧
       (∀ n : ℕ, 0 < n → Tendsto (absorptionAmount D F ka τ f) (𝓝[<] (n * τ))
         (𝓝 (absorptionAmount D F ka τ f (n * τ) - D * F * f n)))) ∧
-    (∀ t ∈ Set.Ico 0 τ, Tendsto (fun N : ℕ => concentration D F V ka ke τ (fun _ => 1) (N * τ + t))
+    (∀ t ∈ Set.Icc 0 τ, Tendsto (fun N : ℕ => concentration D F V ka ke τ (fun _ => 1) (N * τ + t))
       atTop (𝓝 (perfectProfile D F V ka ke τ t))) ∧
     Tendsto (timeAverage (concentration D F V ka ke τ fun _ => 1)) atTop
       (𝓝 (D * F / (V * ke * τ))) ∧
