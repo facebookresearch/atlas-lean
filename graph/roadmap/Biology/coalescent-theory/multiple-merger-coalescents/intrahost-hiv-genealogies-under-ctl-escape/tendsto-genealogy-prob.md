@@ -19,6 +19,10 @@ Then there is a function `L` on the partitions of `Fin n` such that:
    where `escapePaintboxLaw A P.e P.Δk n Δ` is the probability that the independent paintboxes
    `Ξ_{A,P.e-2}, …, Ξ_{A,0}`, applied in turn to the partition into singletons, give `Δ`.
 
+## Remarks
+
+The source's claims beyond the statement above. For the full escape graph, whose variants are "every possible combination of epitopes" (Leviyang (2012), arXiv:1108.0686v1, Section 2.1), the source states before its Theorem 3.2, which uses the paintboxes $\Xi_{A,i}$ of its Definition 3 in place of those of its Definition 1: "With the adjusted definition of $\Xi_{A,i}$, the statement of Theorem 3.1 now holds for the full escape graph." (Section 3.1). It explains the adjustment in the same section: "for the full escape graph, things are more complicated as variants within a variant class affect each others dynamics and hence each others lineages." The source is an unrefereed preprint; its journal version, Bull. Math. Biol. 74 (2012), 1818–1856, is not quoted here.
+
 ## Sources
 
 - Leviyang (2012), arXiv:1108.0686v1, Theorem 3.1 and Eq. (3.17), with the model of Section 2 and Definition 1.
