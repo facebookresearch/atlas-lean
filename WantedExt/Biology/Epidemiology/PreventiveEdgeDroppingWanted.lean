@@ -27,7 +27,7 @@ of bounded degrees in which susceptibles also drop each edge to an infective nei
 * `finalSize_tendsto_of_one_lt_reproductionNumber`: for `R₀ > 1` the fixed-point equation of
   Proposition 5.1 has a unique root `s` in `[0, 1)`, and the deterministic final size of the
   epidemic started by a vanishing infective fraction tends to `1 - f_D(s)`;
-* `susceptibleFraction_eq_increasedRecovery`, `exists_infective_ne_increasedRecovery`:
+* `susceptibleFraction_eq_increasedRecovery`, `infectiveFraction_lt_increasedRecovery`:
   Remark 5.3. The susceptible fraction of the limit depends on `(γ, ω)` only through `γ + ω`,
   as do `R₀`, the Malthusian growth rate and the final size, but the infectives do not.
 
@@ -56,7 +56,9 @@ open scoped Topology
 
 /-- **`R₀` decreases with the dropping rate.** If `β > 0` and `P(D ≥ 2) > 0`, the basic
 reproduction number `R₀ = β / (β + γ + ω) (μ_D + σ_D² / μ_D - 1)` is strictly decreasing in the
-dropping rate `ω ∈ [0, ∞)`.
+dropping rate `ω ∈ [0, ∞)`. The source states only that `R₀` is a monotonically decreasing
+function of `ω`; the strictness under these hypotheses is not proved there, it follows from
+Eq. (2.1).
 
 Source: F. Ball, T. Britton, K. Y. Leung and D. Sirl, "A stochastic SIR network epidemic model
 with preventive dropping of edges", Journal of Mathematical Biology 78 (2019) 1875–1951,
@@ -68,16 +70,16 @@ theorem_wanted reproductionNumber_strictAntiOn_dropRate {dmax : ℕ} (D : Degree
     StrictAntiOn (fun ω => reproductionNumber D β γ ω) (Ici 0)
 
 /-- **`R₀` vanishes otherwise.** If `β = 0` or `P(D ≥ 2) = 0`, then `R₀ = 0` for every
-dropping rate `ω ≥ 0`: either `β = 0`, or the mean excess degree `E[D(D - 1)] / μ_D` vanishes.
+dropping rate `ω`: either `β = 0`, or the mean excess degree `E[D(D - 1)] / μ_D` vanishes. The
+source does not prove this; it follows from Eq. (2.1).
 
 Source: F. Ball, T. Britton, K. Y. Leung and D. Sirl, "A stochastic SIR network epidemic model
 with preventive dropping of edges", Journal of Mathematical Biology 78 (2019) 1875–1951,
 Section 2, Eq. (2.1) (doi:10.1007/s00285-019-01329-4, open access as PMC6469721). -/
 theorem_wanted reproductionNumber_eq_zero {dmax : ℕ} (D : DegreeLaw dmax) {β γ : ℝ}
-    (hγ : 0 ≤ γ) (h : β = 0 ∨ D.probAtLeastTwo = 0) :
-    ∀ ω : ℝ, 0 ≤ ω → reproductionNumber D β γ ω = 0
+    (h : β = 0 ∨ D.probAtLeastTwo = 0) : ∀ ω : ℝ, reproductionNumber D β γ ω = 0
 
-/-- **The deterministic limit is well posed.** For rates `β > 0`, `γ ≥ 0`, `ω ≥ 0` and a seed
+/-- **The deterministic limit is well posed.** For rates `β ≥ 0`, `γ ≥ 0`, `ω ≥ 0` and a seed
 `ε` of the degree law with `ε_E > 0`, the effective-degree system `IsSolution` has a solution on
 `[0, ∞)`, and any two solutions agree on `[0, ∞)`.
 
@@ -86,7 +88,7 @@ with preventive dropping of edges", Journal of Mathematical Biology 78 (2019) 18
 Theorem 3.1 and Remark 3.3, where existence and uniqueness follow from standard results for
 the finite system (doi:10.1007/s00285-019-01329-4, open access as PMC6469721). -/
 theorem_wanted exists_unique_isSolution {dmax : ℕ} (D : DegreeLaw dmax) {β γ ω : ℝ}
-    (hβ : 0 < β) (hγ : 0 ≤ γ) (hω : 0 ≤ ω) {ε : ℕ → ℝ} (hε : IsSeed D ε)
+    (hβ : 0 ≤ β) (hγ : 0 ≤ γ) (hω : 0 ≤ ω) {ε : ℕ → ℝ} (hε : IsSeed D ε)
     (hstubs : 0 < seedStubs dmax ε) :
     ∃ (x y : ℕ → ℝ → ℝ) (zE : ℝ → ℝ), IsSolution D β γ ω ε x y zE ∧
       ∀ (x' y' : ℕ → ℝ → ℝ) (zE' : ℝ → ℝ), IsSolution D β γ ω ε x' y' zE' →
@@ -100,7 +102,10 @@ infective stubs whose total mass tends to `0` (the epidemic started by a vanishi
 fraction), and every sequence of solutions `(x⁽ⁿ⁾, y⁽ⁿ⁾, z_E⁽ⁿ⁾)` of the effective-degree system
 (`IsSolution`, the large-population deterministic limit) from these seeds, the susceptible
 fraction `∑ x_i(t)` of each converges as `t → ∞`, and the deterministic final sizes
-`ρ⁽ⁿ⁾ = 1 - lim_t ∑ x_i(t)`, the fractions ultimately infected, tend to `ρ = 1 - f_D(s)`.
+`ρ⁽ⁿ⁾ = 1 - lim_t ∑ x_i(t)`, the fractions ultimately infected, tend to `ρ = 1 - f_D(s)`. The
+statement asks the total seed mass `∑ ε_i` to tend to `0`, which is stronger than the source's
+`ε_E ↓ 0` and necessary: seeds of degree `0` do not count in `ε_E` but are infected from the start,
+so they would shift the limit.
 
 Source: F. Ball, T. Britton, K. Y. Leung and D. Sirl, "A stochastic SIR network epidemic model
 with preventive dropping of edges", Journal of Mathematical Biology 78 (2019) 1875–1951,
@@ -130,28 +135,32 @@ Malthusian growth rate (`reproductionNumber_add_recovery`,
 
 Source: F. Ball, T. Britton, K. Y. Leung and D. Sirl, "A stochastic SIR network epidemic model
 with preventive dropping of edges", Journal of Mathematical Biology 78 (2019) 1875–1951,
-Remark 5.3 and Eqs. (5.18)–(5.20) (doi:10.1007/s00285-019-01329-4, open access as PMC6469721).
-The source words the claim for the limit `x(t)` of the susceptibles classified by effective
-degree; the statement here is for their total, which is what the equations imply (see the module
-documentation). -/
+Remark 5.3 and Eqs. (5.12), (5.16), (5.18)–(5.21) (doi:10.1007/s00285-019-01329-4, open access as
+PMC6469721): `∑ x_i(t) = f_{D_ε}(θ(t))` where `θ` solves Eq. (5.21), whose coefficients involve
+`γ` and `ω` only through `γ + ω`. The source words the claim for the limit `x(t)` of the
+susceptibles classified by effective degree; the statement here is for their total, which is what
+the equations imply (see the module documentation). -/
 theorem_wanted susceptibleFraction_eq_increasedRecovery {dmax : ℕ} (D : DegreeLaw dmax)
     {β γ ω : ℝ} (hβ : 0 < β) (hγ : 0 ≤ γ) (hω : 0 ≤ ω) {ε : ℕ → ℝ} (hε : IsSeed D ε)
     (hstubs : 0 < seedStubs dmax ε) {x y x' y' : ℕ → ℝ → ℝ} {zE zE' : ℝ → ℝ}
     (h : IsSolution D β γ ω ε x y zE) (h' : IsSolution D β (γ + ω) 0 ε x' y' zE') :
     ∀ t : ℝ, 0 ≤ t → susceptibleFraction dmax x t = susceptibleFraction dmax x' t
 
-/-- **The infectives do differ** (Remark 5.3). If `ω > 0`, the limiting infective profile of the
-epidemic with recovery rate `γ` and dropping rate `ω` is not that of the epidemic without
-dropping and with recovery rate `γ + ω`, started from the same seed with `ε_E > 0`: some
-`y_i(t)` differs, because infectives recover more quickly in the second model.
+/-- **The infectives do differ** (Remark 5.3). If `ω > 0` and a positive fraction of the population
+is initially infective, then at every time `t > 0` there are strictly more infectives in the limit
+of the epidemic with recovery rate `γ` and dropping rate `ω` than in the limit of the epidemic
+without dropping and with recovery rate `γ + ω`, started from the same seed, because infectives
+recover more quickly in the second model. In particular the limiting infective profiles
+`(y_i(t))` differ.
 
 Source: F. Ball, T. Britton, K. Y. Leung and D. Sirl, "A stochastic SIR network epidemic model
 with preventive dropping of edges", Journal of Mathematical Biology 78 (2019) 1875–1951,
-Remark 5.3 (doi:10.1007/s00285-019-01329-4, open access as PMC6469721). -/
-theorem_wanted exists_infective_ne_increasedRecovery {dmax : ℕ} (D : DegreeLaw dmax)
+Remark 5.3 (doi:10.1007/s00285-019-01329-4, open access as PMC6469721), which states that the
+infectives differ and that at any time `t > 0` there are more infectives with dropping. -/
+theorem_wanted infectiveFraction_lt_increasedRecovery {dmax : ℕ} (D : DegreeLaw dmax)
     {β γ ω : ℝ} (hβ : 0 < β) (hγ : 0 ≤ γ) (hω : 0 < ω) {ε : ℕ → ℝ} (hε : IsSeed D ε)
-    (hstubs : 0 < seedStubs dmax ε) {x y x' y' : ℕ → ℝ → ℝ} {zE zE' : ℝ → ℝ}
+    (hmass : 0 < seedMass dmax ε) {x y x' y' : ℕ → ℝ → ℝ} {zE zE' : ℝ → ℝ}
     (h : IsSolution D β γ ω ε x y zE) (h' : IsSolution D β (γ + ω) 0 ε x' y' zE') :
-    ∃ i : ℕ, ∃ t : ℝ, 0 ≤ t ∧ y i t ≠ y' i t
+    ∀ t : ℝ, 0 < t → infectiveFraction dmax y' t < infectiveFraction dmax y t
 
 end WantedExt.Biology.Epidemiology.PreventiveEdgeDroppingWanted

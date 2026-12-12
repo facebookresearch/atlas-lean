@@ -29,6 +29,7 @@ Witnesses for the definitions of `Domains.Biology.Epidemiology.PreventiveEdgeDro
 -/
 
 open Finset Filter Set
+open scoped Topology
 
 namespace DomainsTest.Biology.Epidemiology.PreventiveEdgeDropping
 
@@ -119,7 +120,7 @@ example (β γ ω : ℝ) : reproductionNumber sparse β γ ω = 0 := by
   simp [reproductionNumber, sparse_mean, sparse_variance]
   norm_num
 
-/-- On the regular network, the Malthusian growth rate is `2 β - γ - ω`. -/
+/-- On the regular network, the Malthusian growth rate is `β - γ - ω`. -/
 example (β γ ω : ℝ) : malthusianParameter regular β γ ω = β - γ - ω := by
   simp [malthusianParameter, regular_mean, regular_variance]; ring
 
@@ -157,11 +158,11 @@ example (β γ ω : ℝ) :
   x_eq_zero i hi t _ := by simp [regular]; omega
   y_eq_zero i hi t _ := by simp
   hasDerivWithinAt_x i t _ := by
-    simpa [infectivePressure, stubs] using hasDerivWithinAt_const t (Ici t) (regular.p i)
+    simpa [infectivePressure, stubs] using hasDerivWithinAt_const t (Ici 0) (regular.p i)
   hasDerivWithinAt_y i t _ := by
-    simpa [infectivePressure, stubs] using hasDerivWithinAt_const t (Ici t) (0 : ℝ)
+    simpa [infectivePressure, stubs] using hasDerivWithinAt_const t (Ici 0) (0 : ℝ)
   hasDerivWithinAt_zE t _ := by
-    simpa [infectivePressure, stubs] using hasDerivWithinAt_const t (Ici t) (0 : ℝ)
+    simpa [infectivePressure, stubs] using hasDerivWithinAt_const t (Ici 0) (0 : ℝ)
 
 /-- With the seed, the constant initial profile is not a solution: at `t = 0` the infective
 pressure is `ρ_E = (3/10) / 3 = 1/10` for the regular network, and `x_3' = -β ρ_E 3 x_3 < 0`
@@ -178,5 +179,33 @@ example {β γ ω : ℝ} (hβ : 0 < β) (hω : 0 ≤ ω) :
   simp [infectivePressure, stubs, regular, seed, Finset.sum_range_succ] at heq
   norm_num at heq
   linarith
+
+/-- A profile that jumps is not a solution: the constant profile `x_i = p_i` of the zero-seed
+solution, switched to `0` at `t = 1`, is not continuous at `1`, so it has no derivative within
+`[0, ∞)` there. (A derivative within `[t, ∞)` at `t` alone would accept it.) -/
+example (β γ ω : ℝ) :
+    ¬ IsSolution regular β γ ω (fun _ => 0) (fun i t => if t < 1 then regular.p i else 0)
+      (fun _ _ => 0) (fun _ => 0) := by
+  intro h
+  have hc := (h.hasDerivWithinAt_x 3 1 zero_le_one).continuousWithinAt.mono
+    (fun t ht => le_of_lt ht.1 : Set.Ioo (0 : ℝ) 1 ⊆ Set.Ici 0)
+  have : (𝓝[Set.Ioo (0 : ℝ) 1] (1 : ℝ)).NeBot :=
+    right_nhdsWithin_Ioo_neBot (show (0 : ℝ) < 1 by norm_num)
+  have h1 : Tendsto (fun t : ℝ => if t < 1 then regular.p 3 else 0) (𝓝[Set.Ioo (0 : ℝ) 1] 1)
+      (𝓝 1) := by
+    refine tendsto_const_nhds.congr' ?_
+    filter_upwards [self_mem_nhdsWithin] with t ht
+    simp [ht.2, regular]
+  have := tendsto_nhds_unique hc h1
+  simp at this
+
+/-- The probability generating function has the derivative `pgfDeriv`, takes the value `1` at
+`1`, and its derivative at `1` is the mean degree. -/
+example : HasDerivAt regular.pgf (regular.pgfDeriv 2) 2 :=
+  hasDerivAt_pgf 3 regular.p 2
+
+example : regular.pgf 1 = 1 := regular.pgf_one
+
+example : regular.pgfDeriv 1 = 3 := by rw [regular.pgfDeriv_one, regular_mean]
 
 end DomainsTest.Biology.Epidemiology.PreventiveEdgeDropping

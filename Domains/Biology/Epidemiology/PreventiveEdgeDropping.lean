@@ -9,6 +9,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Analysis.Calculus.Deriv.Basic
+import Mathlib.Analysis.Calculus.Deriv.Add
+import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.Calculus.Deriv.Pow
 
 /-!
 # The SIR epidemic on a configuration-model network with preventive edge dropping
@@ -28,8 +31,10 @@ effective-degree system of ordinary differential equations (Eqs. (3.9)–(3.11) 
 of recovered individuals, per individual. Because the degrees are bounded by `dmax`, the system
 is finite: `x i` and `y i` vanish for `i > dmax`. The initial condition is that of the source,
 `x i 0 = p_i - ε_i`, `y i 0 = ε_i` and `zE 0 = 0`, where the seed `ε` is a sub-profile of the
-degree law (`IsSeed`). The solution is asked to satisfy the equations at every `t ≥ 0`, with
-one-sided derivatives at `t`. The infective pressure `ρ_E = y_E / η_E` divides by the total
+degree law (`IsSeed`). The solution is asked to be differentiable on `[0, ∞)` (with one-sided
+derivatives at `0`, so in particular continuous) and to satisfy the equations at every `t ≥ 0`;
+a derivative at `t` within `[t, ∞)` alone would allow jumps. The infective pressure
+`ρ_E = y_E / η_E` divides by the total
 number of unpaired stubs; Lean's convention `x / 0 = 0` applies where it vanishes, which does not
 happen for a solution of the source's system (`η_E` stays positive).
 
@@ -51,6 +56,8 @@ The probability generating function and its derivative are the explicit finite s
 
 ## Main results
 
+* `hasDerivAt_pgf`, `DegreeLaw.pgf_one`, `DegreeLaw.pgfDeriv_one`: `pgfDeriv` is the derivative of
+  `pgf`, `f_D(1) = 1` and `f_D'(1) = μ_D`.
 * `reproductionNumber_add_recovery`, `malthusianParameter_add_recovery`: `R₀` and `r` depend on
   `(γ, ω)` only through `γ + ω`.
 * `euler_lotka_malthusianParameter`: `r` solves the Euler–Lotka equation.
@@ -76,7 +83,7 @@ namespace Domains.Biology.Epidemiology.PreventiveEdgeDropping
 
 Source: F. Ball, T. Britton, K. Y. Leung and D. Sirl, "A stochastic SIR network epidemic model
 with preventive dropping of edges", Journal of Mathematical Biology 78 (2019) 1875–1951,
-Section 5.1.1, below Eq. (5.4) (doi:10.1007/s00285-019-01329-4, open access as PMC6469721). -/
+Section 5.1.1, Eq. (5.3) (doi:10.1007/s00285-019-01329-4, open access as PMC6469721). -/
 noncomputable def pgf (dmax : ℕ) (q : ℕ → ℝ) (s : ℝ) : ℝ :=
   ∑ k ∈ range (dmax + 1), q k * s ^ k
 
@@ -87,6 +94,17 @@ Source: Ball, Britton, Leung and Sirl, Journal of Mathematical Biology 78 (2019)
 Proposition 5.1 (doi:10.1007/s00285-019-01329-4, open access as PMC6469721). -/
 noncomputable def pgfDeriv (dmax : ℕ) (q : ℕ → ℝ) (s : ℝ) : ℝ :=
   ∑ k ∈ range (dmax + 1), (k : ℝ) * q k * s ^ (k - 1)
+
+/-- `pgfDeriv dmax q` is the derivative of `pgf dmax q`. -/
+theorem hasDerivAt_pgf (dmax : ℕ) (q : ℕ → ℝ) (s : ℝ) :
+    HasDerivAt (pgf dmax q) (pgfDeriv dmax q s) s := by
+  have h := HasDerivAt.fun_sum (u := range (dmax + 1)) (A := fun k s => q k * s ^ k)
+    (A' := fun k => q k * ((k : ℝ) * s ^ (k - 1)))
+    fun k _ => HasDerivAt.const_mul (q k) (hasDerivAt_pow k s)
+  have e : pgfDeriv dmax q s = ∑ k ∈ range (dmax + 1), q k * ((k : ℝ) * s ^ (k - 1)) :=
+    sum_congr rfl fun k _ => by ring
+  rw [e]
+  exact h
 
 /-- **Degree law of bounded support.** The law `(p_k)` of the degree `D` of a typical individual:
 probabilities `p k ≥ 0` that vanish for `k > dmax`, sum to `1`, and give a positive mean
@@ -142,6 +160,16 @@ noncomputable def pgfDeriv (D : DegreeLaw dmax) (s : ℝ) : ℝ :=
 noncomputable def probAtLeastTwo (D : DegreeLaw dmax) : ℝ :=
   ∑ k ∈ (range (dmax + 1)).filter (2 ≤ ·), D.p k
 
+/-- The probability generating function of a degree law takes the value `1` at `1`. -/
+theorem pgf_one (D : DegreeLaw dmax) : D.pgf 1 = 1 := by
+  simpa [DegreeLaw.pgf, Domains.Biology.Epidemiology.PreventiveEdgeDropping.pgf]
+    using D.sum_eq_one
+
+/-- The derivative of the probability generating function at `1` is the mean degree. -/
+theorem pgfDeriv_one (D : DegreeLaw dmax) : D.pgfDeriv 1 = D.mean := by
+  simp [DegreeLaw.pgfDeriv, DegreeLaw.mean,
+    Domains.Biology.Epidemiology.PreventiveEdgeDropping.pgfDeriv]
+
 end DegreeLaw
 
 /-- **Basic reproduction number** of the epidemic with preventive dropping,
@@ -155,8 +183,10 @@ noncomputable def reproductionNumber {dmax : ℕ} (D : DegreeLaw dmax) (β γ ω
   β / (β + γ + ω) * (D.mean + D.variance / D.mean - 1)
 
 /-- **Malthusian growth rate** `r = β (μ_D - 2 + σ_D² / μ_D) - γ - ω` of the epidemic with
-preventive dropping, the real root of the Euler–Lotka equation
-`1 = (μ_D - 1 + σ_D² / μ_D) β / (r + β + γ + ω)` (`euler_lotka_malthusianParameter`).
+preventive dropping: where `β (μ_D - 1 + σ_D² / μ_D) ≠ 0`, the unique real root of the
+Euler–Lotka equation `1 = (μ_D - 1 + σ_D² / μ_D) β / (r + β + γ + ω)`, which is Eq. (5.22) once
+its integral `∫₀^∞ e^{-r t} β e^{-(β + γ + ω) t} dt = β / (r + β + γ + ω)` is evaluated
+(`euler_lotka_malthusianParameter`).
 
 Source: Ball, Britton, Leung and Sirl, Journal of Mathematical Biology 78 (2019) 1875–1951,
 Eqs. (5.22)–(5.23) (doi:10.1007/s00285-019-01329-4, open access as PMC6469721). -/
@@ -182,8 +212,9 @@ theorem malthusianParameter_add_recovery {dmax : ℕ} (D : DegreeLaw dmax) (β �
 
 /-- The Malthusian growth rate solves the Euler–Lotka equation
 `1 = (μ_D - 1 + σ_D² / μ_D) β / (r + β + γ + ω)`, provided `β > 0` and the mean excess degree
-`μ_D - 1 + σ_D² / μ_D` is positive. (Eq. (5.22) of Ball, Britton, Leung and Sirl, Journal of
-Mathematical Biology 78 (2019) 1875–1951, doi:10.1007/s00285-019-01329-4.) -/
+`μ_D - 1 + σ_D² / μ_D` is positive (so that `β (μ_D - 1 + σ_D² / μ_D) ≠ 0`). (Eq. (5.22) of Ball,
+Britton, Leung and Sirl, Journal of Mathematical Biology 78 (2019) 1875–1951,
+doi:10.1007/s00285-019-01329-4, with its integral evaluated.) -/
 theorem euler_lotka_malthusianParameter {dmax : ℕ} (D : DegreeLaw dmax) {β γ ω : ℝ}
     (hβ : 0 < β) (hexc : 0 < D.mean - 1 + D.variance / D.mean) :
     (D.mean - 1 + D.variance / D.mean) * β /
@@ -259,14 +290,14 @@ structure IsSolution {dmax : ℕ} (D : DegreeLaw dmax) (β γ ω : ℝ) (ε : �
   /-- The equation for the susceptibles with `i` stubs. -/
   hasDerivWithinAt_x : ∀ i, ∀ t, 0 ≤ t → HasDerivWithinAt (x i)
     (-β * infectivePressure dmax x y zE t * i * x i t +
-      ω * infectivePressure dmax x y zE t * (-(i * x i t) + (i + 1) * x (i + 1) t)) (Ici t) t
+      ω * infectivePressure dmax x y zE t * (-(i * x i t) + (i + 1) * x (i + 1) t)) (Ici 0) t
   /-- The equation for the infectives with `i` stubs. -/
   hasDerivWithinAt_y : ∀ i, ∀ t, 0 ≤ t → HasDerivWithinAt (y i)
     ((β + ω) * (1 + infectivePressure dmax x y zE t) * ((i + 1) * y (i + 1) t - i * y i t) -
-      γ * y i t + β * infectivePressure dmax x y zE t * (i + 1) * x (i + 1) t) (Ici t) t
+      γ * y i t + β * infectivePressure dmax x y zE t * (i + 1) * x (i + 1) t) (Ici 0) t
   /-- The equation for the stubs attached to recovered individuals. -/
   hasDerivWithinAt_zE : ∀ t, 0 ≤ t → HasDerivWithinAt zE
-    (γ * stubs dmax y t - (β + ω) * infectivePressure dmax x y zE t * zE t) (Ici t) t
+    (γ * stubs dmax y t - (β + ω) * infectivePressure dmax x y zE t * zE t) (Ici 0) t
 
 /-- **The susceptible fraction** `∑ x_i(t)` of the deterministic epidemic. -/
 noncomputable def susceptibleFraction (dmax : ℕ) (x : ℕ → ℝ → ℝ) (t : ℝ) : ℝ :=
