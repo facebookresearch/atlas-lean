@@ -10,6 +10,7 @@ The automaton of the proof is one-dimensional. It is the automaton $F_M$ that th
 
 - [Freezing cellular automata](freezing-cellular-automata.md)
 - [The limit value and freezing time problems](limit-value-and-freezing-time-problems.md)
+- [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

@@ -20,4 +20,4 @@ None.
 
 ## Sources
 
-- Nicolas Ollinger and Guillaume Theyssier, [“Freezing, Bounded-Change and Convergent Cellular Automata”](https://doi.org/10.46298/dmtcs.5734), *DMTCS* 24(1) (2022), [arXiv:1908.06751v4](https://arxiv.org/abs/1908.06751v4), Theorem 8, its proof and footnote (iv), Section 5.1, p. 26.
+- Nicolas Ollinger and Guillaume Theyssier, [“Freezing, Bounded-Change and Convergent Cellular Automata”](https://doi.org/10.46298/dmtcs.5734), *DMTCS* 24(1) (2022), [arXiv:1908.06751v4](https://arxiv.org/abs/1908.06751v4), Theorem 8, its proof and footnote (iv), Section 5.1, p. 26, and Fact 2, Section 2, p. 9 (bounded-change automata are convergent).
