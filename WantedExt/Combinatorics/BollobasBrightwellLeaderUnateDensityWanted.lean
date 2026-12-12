@@ -45,6 +45,7 @@ Stable source identifiers: [OWR-10252930-018];
 Combinatorics, Probability and Computing (2023), Oberwolfach Reports,
 DOI 10.4171/owr/2022/22, pp. 1165--1237;
 Dong–Mani–Zhao, Enumerating k-SAT functions, arXiv:2107.09233.
+UnsolvedMath record `OWR-10252930-018`, dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 -/
 
 /-- **Satisfied clause.** Let $n \in \mathbb{N}$. A clause on $n$ variables is a finite set $C$ of

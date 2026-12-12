@@ -351,36 +351,28 @@ lemma integral_energy_hat (EA : ℝ) {L : ℝ} (hL : 0 < L) :
     ∫ x in (0 : ℝ)..L, EA * deriv (fun x => hat twoCells 1 (x / L)) x ^ 2 =
       twoCellStiffness EA L := by
   have hL0 := hL.ne'
-  have hs : (fun x => hat twoCells 1 (x / L)) = fun x => hat twoCells 1 (L⁻¹ * x) := by
-    funext x
-    rw [div_eq_inv_mul]
   have hd : ∀ x, deriv (fun x => hat twoCells 1 (x / L)) x =
-      L⁻¹ * deriv (hat twoCells 1) (L⁻¹ * x) := by
+      L⁻¹ * deriv (hat twoCells 1) (x / L) := by
     intro x
-    rw [hs, deriv_comp_mul_left, smul_eq_mul]
+    simp only [div_eq_inv_mul]
+    rw [deriv_comp_mul_left, smul_eq_mul]
   have hi : ∫ x in (0 : ℝ)..L, EA * deriv (fun x => hat twoCells 1 (x / L)) x ^ 2 =
-      ∫ x in (0 : ℝ)..L, EA * L⁻¹ ^ 2 * deriv (hat twoCells 1) (L⁻¹ * x) ^ 2 := by
+      ∫ x in (0 : ℝ)..L, EA * L⁻¹ ^ 2 * deriv (hat twoCells 1) (x / L) ^ 2 := by
     refine intervalIntegral.integral_congr fun x _ => ?_
     rw [hd]
     ring
   rw [hi, intervalIntegral.integral_const_mul,
-    intervalIntegral.integral_comp_mul_left (fun ξ => deriv (hat twoCells 1) ξ ^ 2)
-      (inv_ne_zero hL0), mul_zero, inv_mul_cancel₀ hL0, inv_inv, smul_eq_mul,
-    integral_deriv_hat_sq, twoCellStiffness]
+    intervalIntegral.integral_comp_div (fun ξ => deriv (hat twoCells 1) ξ ^ 2) hL0, zero_div,
+    div_self hL0, smul_eq_mul, integral_deriv_hat_sq, twoCellStiffness]
   field_simp
 
 /-- The physical load is the consistent load of the pulled-back interior hat:
 `∫₀ᴸ q φ (x / L) = q * L / 2`. -/
 lemma integral_load_hat {L : ℝ} (hL : 0 < L) (q : ℝ) :
     ∫ x in (0 : ℝ)..L, q * hat twoCells 1 (x / L) = twoCellLoad L q := by
-  have hL0 := hL.ne'
-  have hi : ∫ x in (0 : ℝ)..L, q * hat twoCells 1 (x / L) =
-      ∫ x in (0 : ℝ)..L, q * hat twoCells 1 (L⁻¹ * x) := by
-    refine intervalIntegral.integral_congr fun x _ => ?_
-    simp only [div_eq_inv_mul]
-  rw [hi, intervalIntegral.integral_const_mul,
-    intervalIntegral.integral_comp_mul_left (fun ξ => hat twoCells 1 ξ) (inv_ne_zero hL0),
-    mul_zero, inv_mul_cancel₀ hL0, inv_inv, smul_eq_mul, integral_hat, twoCellLoad]
+  rw [intervalIntegral.integral_const_mul,
+    intervalIntegral.integral_comp_div (hat twoCells 1) hL.ne', zero_div, div_self hL.ne',
+    smul_eq_mul, integral_hat, twoCellLoad]
   ring
 
 /-- One interior coefficient: the physical two-cell reconstruction is the hat reconstruction of
@@ -478,21 +470,30 @@ lemma integral_energy_reconstruction_error {EA L : ℝ} (hEA : 0 < EA) (hL : 0 <
   · rw [twoCellCoeff_sub_eq hEA.ne' hL.ne', twoCellStiffness]
     field_simp
 
-/-- The squared `L²` norm of the displacement error carries the factor `L / 3`:
-`∫₀ᴸ (u_h - ũ_h)² = L * (c - c̃) ^ 2 / 3`. -/
-lemma integral_sq_reconstruction_error {L : ℝ} (hL : 0 < L) (EA q c : ℝ) :
-    ∫ x in (0 : ℝ)..L, (physicalP1 twoCells EA L q x - twoCellReconstruction L c x) ^ 2 =
-      L * (twoCellCoeff EA L q - c) ^ 2 / 3 := by
+/-- `∫₀ᴸ (c φ (x / L)) ^ 2 = L * c ^ 2 / 3`: the `L²` factor `L / 3` of the hat. -/
+private lemma integral_sq_twoCellReconstruction {L : ℝ} (hL : 0 < L) (c : ℝ) :
+    ∫ x in (0 : ℝ)..L, twoCellReconstruction L c x ^ 2 = L * c ^ 2 / 3 := by
   have hL0 := hL.ne'
-  have hi : ∫ x in (0 : ℝ)..L, (physicalP1 twoCells EA L q x - twoCellReconstruction L c x) ^ 2 =
-      ∫ x in (0 : ℝ)..L, (twoCellCoeff EA L q - c) ^ 2 * hat twoCells 1 (L⁻¹ * x) ^ 2 := by
+  have hi : ∫ x in (0 : ℝ)..L, twoCellReconstruction L c x ^ 2 =
+      ∫ x in (0 : ℝ)..L, c ^ 2 * hat twoCells 1 (L⁻¹ * x) ^ 2 := by
     refine intervalIntegral.integral_congr fun x _ => ?_
-    rw [physicalP1_sub_twoCellReconstruction hL0, div_eq_inv_mul]
+    rw [twoCellReconstruction, div_eq_inv_mul]
     ring
   rw [hi, intervalIntegral.integral_const_mul,
     intervalIntegral.integral_comp_mul_left (fun ξ => hat twoCells 1 ξ ^ 2) (inv_ne_zero hL0),
     mul_zero, inv_mul_cancel₀ hL0, inv_inv, smul_eq_mul, integral_hat_sq]
   ring
+
+/-- The squared `L²` norm of the displacement error carries the factor `L / 3`:
+`∫₀ᴸ (u_h - ũ_h)² = L * (c - c̃) ^ 2 / 3`. -/
+lemma integral_sq_reconstruction_error {L : ℝ} (hL : 0 < L) (EA q c : ℝ) :
+    ∫ x in (0 : ℝ)..L, (physicalP1 twoCells EA L q x - twoCellReconstruction L c x) ^ 2 =
+      L * (twoCellCoeff EA L q - c) ^ 2 / 3 := by
+  have hi : ∫ x in (0 : ℝ)..L, (physicalP1 twoCells EA L q x - twoCellReconstruction L c x) ^ 2 =
+      ∫ x in (0 : ℝ)..L, twoCellReconstruction L (twoCellCoeff EA L q - c) x ^ 2 := by
+    refine intervalIntegral.integral_congr fun x _ => ?_
+    rw [physicalP1_sub_twoCellReconstruction hL.ne', twoCellReconstruction]
+  rw [hi, integral_sq_twoCellReconstruction hL]
 
 /-! ## D. The normalized quadratic-load problem -/
 
@@ -720,13 +721,12 @@ lemma quad_physical_loads {L : ℝ} (hL : 0 < L) (Q : ℝ) :
   have hL0 := hL.ne'
   constructor
   · have hi : ∫ x in (0 : ℝ)..L, Q * (x / L) ^ 2 * hat twoCells 1 (x / L) =
-        ∫ x in (0 : ℝ)..L, Q * ((fun ξ => ξ ^ 2 * hat twoCells 1 ξ) (L⁻¹ * x)) := by
+        ∫ x in (0 : ℝ)..L, Q * ((x / L) ^ 2 * hat twoCells 1 (x / L)) := by
       refine intervalIntegral.integral_congr fun x _ => ?_
-      simp only [div_eq_inv_mul]
       ring
     rw [quadLoad, hi, intervalIntegral.integral_const_mul,
-      intervalIntegral.integral_comp_mul_left (fun ξ => ξ ^ 2 * hat twoCells 1 ξ)
-        (inv_ne_zero hL0), mul_zero, inv_mul_cancel₀ hL0, inv_inv, smul_eq_mul, load]
+      intervalIntegral.integral_comp_div (fun ξ => ξ ^ 2 * hat twoCells 1 ξ) hL0, zero_div,
+      div_self hL0, smul_eq_mul, load]
     ring
   · rw [midpointLoad_quad_twoCells, physMidpointLoad, show L / 4 / L = 1 / 4 by field_simp,
       show 3 * L / 4 / L = 3 / 4 by field_simp, hat_left ⟨by norm_num, by norm_num⟩,
@@ -814,20 +814,6 @@ lemma integral_energy_quadrature_error {EA L : ℝ} (hEA : 0 < EA) (hL : 0 < L) 
     rw [show c₁ - c₂ = -(c₂ - c₁) by ring, hd, neg_sq]
   rw [hfun, hi, intervalIntegral.integral_const_mul, integral_energy_hat EA hL, hsq,
     twoCellStiffness]
-  ring
-
-/-- `∫₀ᴸ (c φ (x / L)) ^ 2 = L * c ^ 2 / 3`: the `L²` factor `L / 3` of the hat. -/
-private lemma integral_sq_twoCellReconstruction {L : ℝ} (hL : 0 < L) (c : ℝ) :
-    ∫ x in (0 : ℝ)..L, twoCellReconstruction L c x ^ 2 = L * c ^ 2 / 3 := by
-  have hL0 := hL.ne'
-  have hi : ∫ x in (0 : ℝ)..L, twoCellReconstruction L c x ^ 2 =
-      ∫ x in (0 : ℝ)..L, c ^ 2 * hat twoCells 1 (L⁻¹ * x) ^ 2 := by
-    refine intervalIntegral.integral_congr fun x _ => ?_
-    rw [twoCellReconstruction, div_eq_inv_mul]
-    ring
-  rw [hi, intervalIntegral.integral_const_mul,
-    intervalIntegral.integral_comp_mul_left (fun ξ => hat twoCells 1 ξ ^ 2) (inv_ne_zero hL0),
-    mul_zero, inv_mul_cancel₀ hL0, inv_inv, smul_eq_mul, integral_hat_sq]
   ring
 
 /-- The reconstructed coefficient error has squared `L²` norm `(L / 3) * (β / 384) ^ 2`. -/
@@ -1017,6 +1003,37 @@ private lemma integral_sq_sub_twoCellReconstruction {u : ℝ → ℝ} (hu : Cont
   rw [e, intervalIntegral.integral_add (hi1.sub hi2) hi3, intervalIntegral.integral_sub hi1 hi2,
     intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul, h1]
 
+/-- Composition for a quadratic norm: let `E t = A - 2 t B + t ^ 2 C` with `0 ≤ C` and
+`0 ≤ E t` for every `t`. For the physical bar `0 < EA`, `0 < L`, any real load parameter `Q`
+and any real coefficient `c`,
+`√(E c) ≤ √(E c₁) + √C * |β| / 384 + √C * L * |r| / (4 * EA)`, where `β = quadAmplitude EA L Q`,
+`c₁ = quadCoeff EA L Q` is the exact-load coefficient and `r` the residual of `c` in the
+midpoint system. -/
+private lemma sqrt_quadratic_quad_error_le {EA L : ℝ} (hEA : 0 < EA) (hL : 0 < L) (Q c : ℝ)
+    {E : ℝ → ℝ} {A B C : ℝ} (hC : 0 ≤ C) (hE : ∀ t, E t = A - 2 * t * B + t ^ 2 * C)
+    (hS : ∀ t, 0 ≤ E t) :
+    √(E c) ≤ √(E (quadCoeff EA L Q)) + √C * (|quadAmplitude EA L Q| / 384) +
+      √C * (L * |quadMidpointResidual EA L Q c| / (4 * EA)) := by
+  have hmain := sqrt_quadratic_le hC (fun t => hE t ▸ hS t) c (quadCoeff EA L Q)
+  rw [← hE c, ← hE (quadCoeff EA L Q)] at hmain
+  have hL0 := hL.ne'
+  have hEA0 := hEA.ne'
+  have hres := quadMidpointCoeff_sub_eq hEA0 hL0 Q c
+  have hq := (quadMidpointCoeff_sub_quadCoeff hEA0 hL Q).2
+  have htri : |c - quadCoeff EA L Q| ≤
+      |quadAmplitude EA L Q| / 384 + L * |quadMidpointResidual EA L Q c| / (4 * EA) := by
+    have h1 : |c - quadCoeff EA L Q| ≤
+        |quadCoeff EA L Q - quadMidpointCoeff EA L Q| + |quadMidpointCoeff EA L Q - c| := by
+      rw [abs_sub_comm c]
+      exact abs_sub_le _ _ _
+    have h2 : |quadMidpointCoeff EA L Q - c| = L * |quadMidpointResidual EA L Q c| / (4 * EA) := by
+      rw [hres, abs_div, abs_mul, abs_of_pos hL, abs_of_pos (by positivity : (0 : ℝ) < 4 * EA)]
+    linarith [h1, h2, hq]
+  calc _ ≤ _ := hmain
+    _ ≤ _ := by
+      have := mul_le_mul_of_nonneg_left htri (Real.sqrt_nonneg C)
+      linarith
+
 /-- Composed energy-norm bound: the energy error of the reconstruction `c φ (x / L)` of an
 approximate midpoint coefficient is at most the reconstructed discretization error of the
 exact-load coefficient, plus the quadrature term `√K * |β| / 384`, plus the algebraic term
@@ -1028,43 +1045,16 @@ lemma sqrt_energy_quad_error_le {EA L : ℝ} (hEA : 0 < EA) (hL : 0 < L) (Q c : 
           twoCellReconstruction L (quadCoeff EA L Q) x) x ^ 2) +
         √(twoCellStiffness EA L) * (|quadAmplitude EA L Q| / 384) +
         √(twoCellStiffness EA L) * (L * |quadMidpointResidual EA L Q c| / (4 * EA)) := by
-  have hL0 := hL.ne'
-  have hEA0 := hEA.ne'
-  set u := quadDisplacement EA L Q with hu
+  set u := quadDisplacement EA L Q
   have huc : ContDiff ℝ 1 u := by
     change ContDiff ℝ 1 (fun x => quadAmplitude EA L Q * ((x / L - (x / L) ^ 4) / 12))
     fun_prop
-  have hu0 : u 0 = 0 := by simp [hu, quadDisplacement, quadProfile]
-  have huL : u L = 0 := by simp [hu, quadDisplacement, quadProfile, div_self hL0]
   have hK : 0 ≤ twoCellStiffness EA L := by
     rw [twoCellStiffness]
     positivity
-  set A := ∫ x in (0 : ℝ)..L, EA * deriv u x ^ 2
-  set B := twoCellStiffness EA L * (u (L / 2) - (u 0 + u L) / 2)
-  have hE : ∀ t, ∫ x in (0 : ℝ)..L, EA * deriv (fun x => u x - twoCellReconstruction L t x) x ^ 2 =
-      A - 2 * t * B + t ^ 2 * twoCellStiffness EA L := fun t =>
-    integral_energy_sub_twoCellReconstruction huc EA hL t
-  have hS : ∀ t : ℝ, 0 ≤ A - 2 * t * B + t ^ 2 * twoCellStiffness EA L := by
-    intro t
-    rw [← hE t]
-    exact intervalIntegral.integral_nonneg hL.le fun x _ => by positivity
-  have hmain := sqrt_quadratic_le hK hS c (quadCoeff EA L Q)
-  rw [← hE c, ← hE (quadCoeff EA L Q)] at hmain
-  have hres := quadMidpointCoeff_sub_eq hEA0 hL0 Q c
-  have hq := (quadMidpointCoeff_sub_quadCoeff hEA0 hL Q).2
-  have htri : |c - quadCoeff EA L Q| ≤
-      |quadAmplitude EA L Q| / 384 + L * |quadMidpointResidual EA L Q c| / (4 * EA) := by
-    have h1 : |c - quadCoeff EA L Q| ≤
-        |quadCoeff EA L Q - quadMidpointCoeff EA L Q| + |quadMidpointCoeff EA L Q - c| := by
-      rw [abs_sub_comm c]
-      exact abs_sub_le _ _ _
-    have h2 : |quadMidpointCoeff EA L Q - c| = L * |quadMidpointResidual EA L Q c| / (4 * EA) := by
-      rw [hres, abs_div, abs_mul, abs_of_pos hL, abs_of_pos (by positivity : (0 : ℝ) < 4 * EA)]
-    linarith [h1, h2, hq]
-  calc _ ≤ _ := hmain
-    _ ≤ _ := by
-      have := mul_le_mul_of_nonneg_left htri (Real.sqrt_nonneg (twoCellStiffness EA L))
-      linarith
+  exact sqrt_quadratic_quad_error_le hEA hL Q c hK
+    (fun t => integral_energy_sub_twoCellReconstruction huc EA hL t)
+    (fun t => intervalIntegral.integral_nonneg hL.le fun x _ => by positivity)
 
 /-- Composed `L²` bound: the `L²` error of the reconstruction `c φ (x / L)` of an approximate
 midpoint coefficient is at most the reconstructed discretization error of the exact-load
@@ -1075,38 +1065,14 @@ lemma sqrt_sq_quad_error_le {EA L : ℝ} (hEA : 0 < EA) (hL : 0 < L) (Q c : ℝ)
           (quadDisplacement EA L Q x - twoCellReconstruction L (quadCoeff EA L Q) x) ^ 2) +
         √(L / 3) * (|quadAmplitude EA L Q| / 384) +
         √(L / 3) * (L * |quadMidpointResidual EA L Q c| / (4 * EA)) := by
-  have hL0 := hL.ne'
-  have hEA0 := hEA.ne'
-  set u := quadDisplacement EA L Q with hu
+  set u := quadDisplacement EA L Q
   have huc : Continuous u := by
     change Continuous (fun x => quadAmplitude EA L Q * ((x / L - (x / L) ^ 4) / 12))
     fun_prop
-  set A := ∫ x in (0 : ℝ)..L, u x ^ 2
-  set B := ∫ x in (0 : ℝ)..L, u x * hat twoCells 1 (x / L)
   have hC : (0 : ℝ) ≤ L / 3 := by positivity
-  have hE : ∀ t, ∫ x in (0 : ℝ)..L, (u x - twoCellReconstruction L t x) ^ 2 =
-      A - 2 * t * B + t ^ 2 * (L / 3) := fun t => integral_sq_sub_twoCellReconstruction huc hL t
-  have hS : ∀ t : ℝ, 0 ≤ A - 2 * t * B + t ^ 2 * (L / 3) := by
-    intro t
-    rw [← hE t]
-    exact intervalIntegral.integral_nonneg hL.le fun x _ => by positivity
-  have hmain := sqrt_quadratic_le hC hS c (quadCoeff EA L Q)
-  rw [← hE c, ← hE (quadCoeff EA L Q)] at hmain
-  have hres := quadMidpointCoeff_sub_eq hEA0 hL0 Q c
-  have hq := (quadMidpointCoeff_sub_quadCoeff hEA0 hL Q).2
-  have htri : |c - quadCoeff EA L Q| ≤
-      |quadAmplitude EA L Q| / 384 + L * |quadMidpointResidual EA L Q c| / (4 * EA) := by
-    have h1 : |c - quadCoeff EA L Q| ≤
-        |quadCoeff EA L Q - quadMidpointCoeff EA L Q| + |quadMidpointCoeff EA L Q - c| := by
-      rw [abs_sub_comm c]
-      exact abs_sub_le _ _ _
-    have h2 : |quadMidpointCoeff EA L Q - c| = L * |quadMidpointResidual EA L Q c| / (4 * EA) := by
-      rw [hres, abs_div, abs_mul, abs_of_pos hL, abs_of_pos (by positivity : (0 : ℝ) < 4 * EA)]
-    linarith [h1, h2, hq]
-  calc _ ≤ _ := hmain
-    _ ≤ _ := by
-      have := mul_le_mul_of_nonneg_left htri (Real.sqrt_nonneg (L / 3))
-      linarith
+  exact sqrt_quadratic_quad_error_le hEA hL Q c hC
+    (fun t => integral_sq_sub_twoCellReconstruction huc hL t)
+    (fun t => intervalIntegral.integral_nonneg hL.le fun x _ => by positivity)
 
 /-! ## H. Nodal exactness and the remaining errors -/
 
