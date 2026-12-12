@@ -26337,6 +26337,7 @@
   "WantedExt/Biology/Epidemiology/CoVCom9DiseaseFreeStabilityWanted": {"to": "Biology/epidemiology/deterministic-transmission-models", "title": "Epidemics with hospitalization and disease severity", "folder": "epidemics-with-hospitalization-and-disease-severity"},
   "WantedExt/Biology/Epidemiology/ConfigurationModelSIRWanted": {"to": "Biology/epidemiology/stochastic-epidemic-models", "title": "SIR epidemics on configuration-model graphs"},
   "WantedExt/Biology/Epidemiology/CooperativeParasiteInvasionWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
+  "WantedExt/Biology/Epidemiology/CropWhiteflyMosaicR0Wanted": {"to": "Biology/epidemiology/vector-borne-disease-models", "title": "Crop–vector epidemics with biomass growth and roguing", "folder": "crop-vector-epidemics-with-biomass-growth-and-roguing"},
   "WantedExt/Biology/Epidemiology/DelayedHIVEducationWanted": {"to": "Biology/epidemiology/behavior-and-control", "title": "Delayed HIV/AIDS model with education campaigns"},
   "WantedExt/Biology/Epidemiology/DiffusiveContactProcessDualityWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
   "WantedExt/Biology/Epidemiology/FiniteStateGraphonGameWanted": {"to": "Biology/epidemiology/behavior-and-control", "title": "Behavioral-feedback epidemic models"},
