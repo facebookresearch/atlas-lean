@@ -204,6 +204,31 @@ theorem_wanted caputoFabrizioDeriv_add_eq_and_iff {M α β γ S₀ I₀ : ℝ}
         netRate β γ S₀ I₀ * I₀ * Real.exp (-(α * t / (1 - α)))) ∧
       (IsCaputoFabrizioSolution M α β γ S₀ I₀ S I ↔ netRate β γ S₀ I₀ * I₀ = 0)
 
+/-- **Differentiating the fractional equation.** Let $\alpha < 1$, $\beta, \gamma > 0$,
+$S_0, I_0 \ge 0$ with $S_0 + I_0 > 0$, $\gamma < \alpha/(1-\alpha)$ and $M \ge \alpha$, where $M$ is
+the value $M(\alpha)$ of the scaling factor, and let $F(S,I) = \beta S/(S+I) - \gamma$ (and
+$F(S,I) = -\gamma$ where $S + I = 0$, by Lean's convention $x/0 = 0$). Let $(S, I)$ solve the
+Caputo–Fabrizio system ${}^{\mathrm{CF}}D_t^{\alpha} S = -F(S,I)\,I$ at every $t \ge 0$,
+$I' = F(S,I)\,I$ at almost every $t \ge 0$, $S(0) = S_0$, $I(0) = I_0$, with $S$ and $I$
+absolutely continuous on every $[0, T]$, where
+
+$$
+{}^{\mathrm{CF}}D_t^{\alpha} S(t)
+= \frac{M}{1-\alpha}\int_0^t S'(\tau)\, e^{-\alpha(t-\tau)/(1-\alpha)}\,d\tau
+$$
+
+and $S'$ is taken to be $0$ where $S$ is not differentiable. Then $(S, I)$ solves the first-order
+system $M S' = -(1-\alpha)\big(F(S,I)\,I\big)' - \alpha F(S,I)\,I$, $I' = F(S,I)\,I$,
+$S(0) = S_0$, $I(0) = I_0$: $S$, $I$ and $F(S,I)\,I$ are absolutely continuous on every $[0, T]$
+and the equations hold at almost every $t \ge 0$.
+
+Source: Balzotti, D'Ovidio, Lai and Loreti (2021), arXiv:2107.02877, proof of Theorem 2, which
+differentiates the first equation of (12) with the identity (13). -/
+theorem_wanted isFirstOrderSolution_of_isCaputoFabrizioSolution {M α β γ S₀ I₀ : ℝ}
+    (h : Assumptions M α β γ S₀ I₀) {S I : ℝ → ℝ}
+    (hsol : IsCaputoFabrizioSolution M α β γ S₀ I₀ S I) :
+    IsFirstOrderSolution M α β γ S₀ I₀ S I
+
 /-- **Equilibria of the scalar equation.** Let $\alpha < 1$, $\beta, \gamma > 0$, $S_0, I_0 \ge 0$
 with $S_0 + I_0 > 0$, $\gamma < \alpha/(1-\alpha)$ and $M \ge \alpha$, where $M$ is the value
 $M(\alpha)$ of the scaling factor. Let
@@ -298,7 +323,7 @@ Lean's convention $x/0 = 0$): $S$, $I$ and $F(S,I)\,I$ are absolutely continuous
 and the equations hold at almost every $t \ge 0$. Then the total population $N = S + I$
 
 * converges to $N_\alpha = \frac{\beta}{\beta-\gamma} E_\alpha$ as $t \to \infty$;
-* is strictly increasing on $[T, \infty)$ for some $T \ge 0$;
+* is strictly increasing on $[t_0, \infty)$ for some $t_0 \ge 0$;
 * is strictly increasing on $[0, \infty)$ if and only if
   $(M - \alpha) + (1-\alpha)\big(\gamma + \beta (I_0 - S_0)/(S_0 + I_0)\big) \ge 0$.
 
@@ -312,7 +337,7 @@ theorem_wanted totalPopulation_of_lt_endemicLevel {M α β γ S₀ I₀ : ℝ}
     (hsol : IsFirstOrderSolution M α β γ S₀ I₀ S I) :
     Tendsto (fun t => S t + I t) atTop
         (𝓝 (β / (β - γ) * endemicLevel M α β γ (conservedQuantity M α β γ S₀ I₀))) ∧
-      (∃ T, 0 ≤ T ∧ StrictMonoOn (fun t => S t + I t) (Ici T)) ∧
+      (∃ t₀, 0 ≤ t₀ ∧ StrictMonoOn (fun t => S t + I t) (Ici t₀)) ∧
       (StrictMonoOn (fun t => S t + I t) (Ici 0) ↔
         0 ≤ M - α + (1 - α) * (γ + β * (I₀ - S₀) / (S₀ + I₀)))
 
