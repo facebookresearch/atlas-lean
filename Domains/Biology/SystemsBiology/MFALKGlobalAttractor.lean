@@ -30,9 +30,10 @@ right reservoir. The boundary exchange rates belong to the environment terms, no
 between occupied sites.
 
 The difference of two vector fields is exactly a cooperative linear field whose coefficients
-are evaluated at the coordinate midpoints. Compactness and propagation from the reservoirs
-give a uniform interior strip after any positive time. On this strip, every internal bond
-transfers uniformly toward the dissipative first site. A small change of weights then yields
+are evaluated at the coordinate midpoints. Under `Rates.PersistentRates`, compactness and
+propagation from the reservoirs give a uniform interior strip after any positive time. If, in
+addition, the total hopping rate is positive on every internal bond, every such bond transfers
+uniformly toward the dissipative first site on this strip. A small change of weights then gives
 a strictly negative column bound, even when the unweighted bound is zero.
 -/
 
@@ -112,6 +113,45 @@ Sources: Zarai, Margaliot and Tuller (2017), doi:10.1371/journal.pone.0182178, E
 -/
 def field {n : ℕ} (r : Rates n) (x : Fin n → ℝ) (i : Fin n) : ℝ :=
   (1 - x i) * r.inflow x i - x i * r.outflow x i
+
+/-- **Reduction to the ribosome flow model.** For `m+1` sites and arbitrary nonnegative forward
+rates, suppose all backward, attachment and detachment rates vanish. At every real state `x`,
+the field at site `i` is `λᵢ xₚ(1−xᵢ) − λᵢ₊₁ xᵢ(1−xₛ)` in zero-based indexing. Here `xₚ` is
+the preceding occupancy, or `1` at the first site, and `xₛ` is the next occupancy, or `0` at the
+last site. When `m=0` both reservoir conventions apply at the same site.
+
+Sources: Zarai, Margaliot and Tuller (2017), doi:10.1371/journal.pone.0182178, §1, Eq. (1)
+and the ribosome-flow specialization following Eq. (3); the one-site case follows from Eqs.
+(11)–(12). -/
+theorem field_eq_ribosomeFlow {m : ℕ} (r : Rates (m + 1)) (hγ : r.backward = 0)
+    (hβ : r.attach = 0) (hα : r.detach = 0) (x : Fin (m + 1) → ℝ) (i : Fin (m + 1)) :
+    r.field x i = r.forward i.castSucc *
+        Fin.cases (motive := fun _ => ℝ) 1 (fun j => x j.castSucc) i * (1 - x i) -
+      r.forward i.succ * x i *
+        (1 - Fin.lastCases (motive := fun _ => ℝ) 0 (fun j => x j.succ) i) := by
+  have hop' (j k : Fin (m + 1)) : r.hop j k =
+      if j.val + 1 = k.val then (r.forward j.succ : ℝ) else 0 := by simp [hop, hγ]
+  have hin (k : Fin (m + 1)) : r.inflow x k = r.forward k.castSucc *
+      Fin.cases (motive := fun _ => ℝ) 1 (fun j => x j.castSucc) k := by
+    refine Fin.cases ?_ (fun j => ?_) k
+    · simp [inflow, supply, hop', hβ, hγ]
+    · have he (l : Fin (m + 1)) : l.val + 1 = j.succ.val ↔ l = j.castSucc := by
+        simp [Fin.ext_iff]
+      unfold inflow
+      simp_rw [hop', he]
+      simp [supply, hβ, hγ, ite_mul]
+  have hout (k : Fin (m + 1)) : r.outflow x k = r.forward k.succ *
+      (1 - Fin.lastCases (motive := fun _ => ℝ) 0 (fun j => x j.succ) k) := by
+    refine Fin.lastCases ?_ (fun j => ?_) k
+    · have he (l : Fin (m + 1)) : m + 1 ≠ l.val := l.isLt.ne'
+      simp [outflow, hop', he, loss, hα, hγ]
+    · have he (l : Fin (m + 1)) : j.castSucc.val + 1 = l.val ↔ l = j.succ := by
+        rw [Fin.ext_iff]; exact eq_comm
+      unfold outflow
+      simp_rw [hop', he]
+      simp [loss, hα, hγ, j.isLt.ne, ite_mul]
+  rw [field, hin, hout]
+  ring
 
 /-- **Right-end output.** On a nonempty chain of `m+1` sites with nonnegative rates and state
 `x`, the net output is `(λ + α)x − (γ + β)(1 − x)` using the last site's occupancy, detachment
@@ -299,7 +339,9 @@ private theorem weighted_estimate {n : ℕ} (r : Rates n) {w : Fin n → ℝ} (h
 the largest of the negatives of the total environmental exchange rates at individual sites,
 including the reservoir terms at the endpoints. Both ends contribute for a one-site chain.
 
-Sources: Zarai, Margaliot and Tuller (2017), doi:10.1371/journal.pone.0182178, Proposition 2. -/
+Sources: Zarai, Margaliot and Tuller (2017), doi:10.1371/journal.pone.0182178, Proposition 2
+for distinct endpoints. The one-site exponent, with both reservoirs, is derived here from
+Eqs. (11)–(12). -/
 def eta {m : ℕ} (r : Rates (m + 1)) : ℝ :=
   Finset.univ.sup' Finset.univ_nonempty (fun j => -(r.supply j + r.loss j))
 
@@ -636,7 +678,9 @@ MFALK equations on nonnegative times starting in the unit cube have ℓ¹ distan
 at most `exp(ηt)` times their initial ℓ¹ distance, where `η ≤ 0` is the maximum over the sites of
 minus the total environmental exchange rate. No persistence or connectedness is required.
 
-Sources: Zarai, Margaliot and Tuller (2017), doi:10.1371/journal.pone.0182178, Proposition 2. -/
+Sources: Zarai, Margaliot and Tuller (2017), doi:10.1371/journal.pone.0182178, Proposition 2
+for distinct endpoints. The one-site exponent, with both reservoirs, is derived here from
+Eqs. (11)–(12). -/
 theorem l1_contraction {m : ℕ} (r : Rates (m + 1)) {x y : ℝ → Fin (m + 1) → ℝ}
     (hx : IsIntegralCurveOn x (fun _ => r.field) (Ici 0))
     (hy : IsIntegralCurveOn y (fun _ => r.field) (Ici 0))

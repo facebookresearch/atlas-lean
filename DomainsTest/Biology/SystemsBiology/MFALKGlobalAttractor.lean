@@ -62,6 +62,13 @@ example (a b : ℝ) : forwardOnly.field ![a, b] =
   fin_cases i <;> norm_num [Rates.field, Rates.inflow, Rates.outflow, Rates.supply, Rates.loss,
     Rates.hop, forwardOnly, Fin.sum_univ_two] <;> ring
 
+-- Both reservoir conventions apply to the same coordinate for arbitrary one-site forward rates.
+example (r : Rates 1) (hγ : r.backward = 0) (hβ : r.attach = 0) (hα : r.detach = 0)
+    (x : Fin 1 → ℝ) : r.field x 0 = r.forward 0 * (1 - x 0) - r.forward 1 * x 0 := by
+  have hend : Fin.lastCases (motive := fun _ : Fin 1 => ℝ) 0 (fun j => x j.succ) 0 = 0 :=
+    Fin.lastCases_last (n := 0)
+  simpa [hend] using r.field_eq_ribosomeFlow hγ hβ hα x 0
+
 example : forwardOnly.PersistentRates := by
   right; left; intro i; fin_cases i <;> norm_num [forwardOnly]
 
