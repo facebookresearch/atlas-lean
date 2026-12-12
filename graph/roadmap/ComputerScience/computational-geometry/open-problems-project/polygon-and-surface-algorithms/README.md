@@ -11,4 +11,5 @@
 - TOPP 25: [Approximating a triangulated surface with few facets](approximating-a-triangulated-surface-with-few-facets.md)
 - TOPP 26: [Reconstructing a surface from samples](reconstructing-a-surface-from-samples.md)
 - TOPP 27: [Extending a boundary quadrangulation to hexahedra](extending-a-boundary-quadrangulation-to-hexahedra.md)
-- TOPP 36: [A linear-time hull in the input array](a-linear-time-hull-in-the-input-array.md)
+- [In-place convex hull of a simple polygonal chain](in-place-convex-hull-of-a-simple-polygonal-chain.md) (TOPP 36)
+- [Extra space for a linear-time in-place hull of a simple polygonal chain](extra-space-for-a-linear-time-in-place-hull-of-a-simple-polygonal-chain.md) (TOPP 36)
