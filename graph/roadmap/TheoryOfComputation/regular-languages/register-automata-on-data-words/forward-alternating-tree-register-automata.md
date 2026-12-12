@@ -24,7 +24,7 @@ The automaton *accepts* a finite data tree when it has a final run on it, *safet
 
 ## Depends on
 
-- [Register automata on data words](register-automata-on-data-words.md)
+None.
 
 ## Proof depends on
 

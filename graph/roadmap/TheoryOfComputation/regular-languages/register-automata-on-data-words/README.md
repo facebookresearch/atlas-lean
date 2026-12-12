@@ -7,7 +7,6 @@ Finite automata with registers storing data values from an infinite domain, comp
 - [Forward alternating tree automata with one register](forward-alternating-tree-register-automata.md)
 - [Nonemptiness of alternating tree register automata over finite data trees is decidable but not primitive recursive](nonemptiness-over-finite-data-trees.md)
 - [Inclusion of safety alternating tree register automata is decidable](inclusion-of-safety-tree-register-automata.md)
-- [Nonemptiness of alternating tree register automata with upward moves, leftward moves or two registers is undecidable](nonemptiness-with-upward-moves-or-two-registers.md)
 - [Satisfiability of forward XPath with arbitrary DTDs is decidable](satisfiability-of-forward-xpath.md)
 - [Visibly pushdown register automata](visibly-pushdown-register-automata.md)
 - [Bisimilarity of visibly pushdown register automata is undecidable](bisimilarity-of-visibly-pushdown-register.md)
