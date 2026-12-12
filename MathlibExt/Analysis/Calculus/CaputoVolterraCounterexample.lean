@@ -60,7 +60,7 @@ private theorem X_scaled (s : ℝ) : X (B * s) = 1 + (B * s) ^ 2 + B ^ 2 * proto
     rw [mul_pow, B_sq]
     by_cases hs : s = 0
     · simp [hs]
-    · field_simp [pi_ne_zero, hs] <;> ring
+    · field_simp [pi_ne_zero, hs]
   unfold X volterraOscillatoryPath
   rw [he]
   unfold prototype
@@ -73,12 +73,13 @@ private theorem X_diff : Differentiable ℝ X := by
     have he : B * (s / B) = s := by field_simp
     simpa only [he] using X_scaled (s / B)
   rw [eqn]
-  have hF := prototype_properties.1
-  fun_prop
+  have hF : Differentiable ℝ (fun s : ℝ => prototype (s / B)) :=
+    prototype_properties.1.comp (differentiable_id.div_const B)
+  exact (by fun_prop : Differentiable ℝ (fun s : ℝ => 1 + s ^ 2)).add (hF.const_mul _)
 
 private theorem X_one_le (s : ℝ) : 1 ≤ X s := by
   unfold X volterraOscillatoryPath
-  apply le_add_of_nonneg_right <| mul_nonneg (sq_nonneg _) ?_
+  refine le_add_of_nonneg_right (mul_nonneg (sq_nonneg _) ?_)
   linarith [neg_one_le_sin (π / (2 * s ^ 2))]
 
 private theorem X_pos (s : ℝ) : 0 < X s := zero_lt_one.trans_le (X_one_le s)
@@ -112,10 +113,11 @@ private theorem X_deriv_not_integrable : ¬ IntervalIntegrable (deriv X) volume 
     have he : X ∘ (fun z : ℝ => -z) = X := by funext z; simp [X, volterraOscillatoryPath]
     have hh := ((X_diff (-s)).hasDerivAt.comp s (hasDerivAt_id s).neg).deriv
     rw [he] at hh
-    dsimp at hh
-    linarith
+    linarith only [hh]
   simp only [neg_zero, hneg] at hreflect
-  have hleft : IntervalIntegrable (deriv X) volume (-B) 0 := by simpa using hreflect.neg.symm
+  change IntervalIntegrable (-(deriv X)) volume 0 (-B) at hreflect
+  have hleft : IntervalIntegrable (deriv X) volume (-B) 0 := by
+    simpa only [neg_neg] using hreflect.neg.symm
   have hscale := (hleft.trans hpos).comp_mul_left (c := B)
   simp only [neg_div, div_self hb] at hscale
   have hpoly : IntervalIntegrable (fun s : ℝ => 2 * (B * s) * B) volume (-1) 1 :=
@@ -158,7 +160,8 @@ private theorem Y_bound {s : ℝ} (hs : 0 < s) (hs' : s ≤ 1) : ‖deriv Y s‖
   rw [hval, Real.norm_eq_abs, abs_mul]
   apply mul_le_mul hfrac _ (abs_nonneg _) (by norm_num)
   refine (abs_sub _ _).trans ?_
-  simp only [abs_mul, abs_pow, abs_of_pos hs, abs_of_pos pi_pos, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
+  simp only [abs_mul, abs_pow, abs_of_pos hs, abs_of_pos pi_pos,
+    abs_of_pos (by norm_num : (0 : ℝ) < 2)]
   have h3 : s ^ 3 ≤ 1 := pow_le_one₀ hs.le hs'
   have hL : 2 * s ^ 3 * |A| ≤ 2 * 1 * 2 := by gcongr
   have hR : π * s * |C| ≤ π * 1 * 1 := by gcongr
@@ -214,7 +217,8 @@ https://doi.org/10.1016/j.chaos.2020.110224; the scaled oscillatory prototype is
 theorem volterraOscillatoryPath_counterexample :
     Differentiable ℝ volterraOscillatoryPath ∧ (∀ s, 0 < volterraOscillatoryPath s) ∧
     (¬ ∃ v, HasCaputoDerivAt (1 / 2) volterraOscillatoryPath v 1) ∧
-    ∃ q, HasCaputoDerivAt (1 / 2) (fun s => volterraPotential id 1 (volterraOscillatoryPath s)) q 1 ∧
+    ∃ q, HasCaputoDerivAt (1 / 2)
+      (fun s => volterraPotential id 1 (volterraOscillatoryPath s)) q 1 ∧
       (1 - 1 / volterraOscillatoryPath 1) * ((1 / Gamma (1 - 1 / 2)) *
         ∫ s in (0 : ℝ)..1, (1 - s) ^ (-(1 / 2 : ℝ)) * deriv volterraOscillatoryPath s) < q := by
   let k := fun s : ℝ => (1 - s) ^ (-(1 / 2 : ℝ))
