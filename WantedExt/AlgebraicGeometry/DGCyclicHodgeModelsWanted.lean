@@ -32,15 +32,6 @@ open MathlibExt.CategoryTheory.DGAlgebraCategoryModels
 
 universe u
 
-/-- Assemble the actual polynomial quotient with its fixed b+uB differential. -/
-def_wanted dg_polynomial_cyclic_complex (k : Type u) [CommRing k]
-    (A : DGAlgebra k) (M : HochschildMixedModel A) : PolynomialCyclicModel M
-
-/-- Assemble the actual increasing polynomial Hodge filtration on that complex. -/
-def_wanted dg_cyclic_hodge_filtration (k : Type u) [CommRing k]
-    (A : DGAlgebra k) (M : HochschildMixedModel A) (C : PolynomialCyclicModel M) :
-  HodgeFiltrationModel C
-
 /-- The actual associated-graded map is the fixed u^-j cone projection to Hochschild. -/
 def_wanted dg_cyclic_associated_graded_comparison (k : Type u) [CommRing k]
     (A : DGAlgebra k) (M : HochschildMixedModel A)
