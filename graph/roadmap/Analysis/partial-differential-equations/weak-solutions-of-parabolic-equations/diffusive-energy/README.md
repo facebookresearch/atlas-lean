@@ -4,4 +4,5 @@
 - [Phase-field gradient flows](phase-field-gradient-flows/README.md)
 - [Energy balance for the forced Dirichlet heat equation](energy-balance-for-the-forced-dirichlet-heat-equation.md)
 - [Estimate of the forcing work in the Dirichlet heat energy balance](forcing-work-bound-for-the-dirichlet-heat-equation.md)
+- [Robin cooling of two balls from a radial sine temperature](robin-cooling-of-two-balls-from-sine-data.md)
 - [A classical energy estimate for forced Dirichlet heat flow](classical-l2-energy-estimate-for-dirichlet-heat-flow.md)
