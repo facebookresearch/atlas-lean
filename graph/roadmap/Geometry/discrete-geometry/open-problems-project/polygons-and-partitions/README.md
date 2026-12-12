@@ -12,6 +12,8 @@
 - TOPP 40: [Counting pointed pseudotriangulations](counting-pointed-pseudotriangulations.md)
 - TOPP 50: [Pointed spanning trees inside a triangulation](pointed-spanning-trees-inside-a-triangulation.md)
 - [TOPP 59: Circularity of a convex partition](circularity-of-a-convex-partition.md)
+- [TOPP 59: Center distance for a disk inside a wedge](disk-center-distance-in-a-wedge.md)
+- [TOPP 59: Enclosing radius for a point and a disk](enclosing-radius-for-a-point-and-a-disk.md)
 - [TOPP 59: Interior-angle lower bound for a piece's circularity](corner-angle-lower-bound-for-partition-circularity.md)
 - [TOPP 59: Square corner-neighbor lower bound for partition circularity](square-corner-neighbor-circularity-bound.md)
 - [TOPP 59: A 92-piece square partition with circularity below 1.30](finite-square-partition-with-circularity-below-1-30.md)

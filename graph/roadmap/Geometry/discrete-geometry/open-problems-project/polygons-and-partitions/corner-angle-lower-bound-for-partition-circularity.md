@@ -14,9 +14,8 @@ where $\csc u=1/\sin u$. The centers of the two disks are not constrained to coi
 
 ## Proof depends on
 
-## Expansion
-
-Separate the disk-in-a-wedge distance estimate from the diameter estimate for a disk containing a point and a second disk. The latter only gives a lower bound on the enclosing radius; it does not require finding the enclosing disk's center.
+- [Center distance for a disk inside a wedge](disk-center-distance-in-a-wedge.md)
+- [Enclosing radius for a point and a disk](enclosing-radius-for-a-point-and-a-disk.md)
 
 ## Sources
 
