@@ -18,12 +18,11 @@ Statements about the model of `Domains.Biology.Ecology.ParasiteLoadPopulation` u
 (`Model.Assumptions`):
 
 * `exists_population`: the population exists;
-* `population_unique_in_law`: its mean quantity of parasites per expected cell and the law of the
-  process `(Z_t)` (all finite-dimensional distributions) do not depend on the construction;
-  the uniqueness statements are derived from the source's strong uniqueness (see the `Domains`
-  module doc);
-* `exists_lineageProcess`, `lineageProcess_unique_in_law`: the typical cell `Y` exists and its law
-  is unique;
+* `population_unique_in_law`: for a given mean quantity of parasites per expected cell `m`, the law
+  of the process `(Z_t)` (all finite-dimensional distributions) does not depend on the
+  construction;
+* `exists_lineageProcess`, `lineageProcess_unique_in_law`: the typical cell `Y` exists and, for a
+  given mean `m`, its law is unique;
 * `many_to_one`: for every bounded measurable functional `F` of the paths up to time `t`,
   `E ∑_{u ∈ V_t} F(X^u_s, s ≤ t) = e^{(b-d) t} E F(Y_s, s ≤ t)`.
 
@@ -33,6 +32,9 @@ Statements about the model of `Domains.Biology.Ecology.ParasiteLoadPopulation` u
   (see the `Domains` module), so existence is of a population built from independent drivers by a
   flow of solutions (`IsFlow`) and uniqueness is uniqueness in law: the source's strong (pathwise)
   uniqueness is not expressed.
+* The mean function `m` is a fixed point of the mean-field closure; its uniqueness is not
+  claimed (with `r` only continuous it can fail, see the page-problem issue linked in the pull
+  request), so the uniqueness statements are for a given `m`.
 * The states `0` and `∞` of the load are included (`ℝ≥0∞`); a test function vanishes at `∞`. The
   mean quantity of parasites per expected cell is a value in `[0, ∞]` and the lysis reinfection
   rate is `r` extended by `r ∞ = sup r` (it can be infinite under Assumption EU).
@@ -70,21 +72,23 @@ theorem_wanted exists_population (M : Model) (hM : M.Assumptions) (x₀ : ℝ≥
       (P : Measure Ω) (D : Drivers E Ω) (Φ : ℝ≥0∞ → ℝ≥0 → E → Path) (m : ℝ≥0 → ℝ≥0∞)
       (ν : Measure E), IsPopulation M (x₀ : ℝ≥0∞) D Φ P m ν
 
-/-- **Uniqueness in law of the population.** Under Assumption EU, two populations started from
-the same load have the same mean quantity of parasites per expected cell, and the processes
-`(Z_t)` of their loads have the same finite-dimensional distributions.
+/-- **Uniqueness in law of the population for a given mean function.** Under Assumption EU, two
+populations started from the same load and with the same mean quantity of parasites per expected
+cell `m` have the same finite-dimensional distributions of the processes `(Z_t)` of their loads.
 
-Source: derived here from Smadi (2023), Proposition 1.1 (strong uniqueness), by the equivalence of
-martingale problems and weak solutions (T. G. Kurtz, *Equivalence of stochastic equations and
-martingale problems*, Stochastic Analysis 2010, Springer, 2011) and the Yamada–Watanabe theorem
-for jump SDEs (M. Barczy, Z. Li and G. Pap, ALEA 12 (2015), 129–161). -/
+Source: derived here: for a given `m` the dynamics of a cell is a classical jump SDE with
+time-dependent coefficients, whose martingale problem solutions are weak solutions (T. G. Kurtz,
+*Equivalence of stochastic equations and martingale problems*, Stochastic Analysis 2010,
+Springer, 2011) and are unique in law by the Yamada–Watanabe theorem for jump SDEs (M. Barczy,
+Z. Li and G. Pap, ALEA 12 (2015), 129–161), applied to the problem stopped at the exit time of
+`[0, n]` with `n → ∞`. -/
 theorem_wanted population_unique_in_law (M : Model) (hM : M.Assumptions) (x₀ : ℝ≥0)
     {Ω E Ω' E' : Type} {mΩ : MeasurableSpace Ω} {mE : MeasurableSpace E}
     {mΩ' : MeasurableSpace Ω'} {mE' : MeasurableSpace E'} {P : Measure Ω} {P' : Measure Ω'}
     {D : Drivers E Ω} {D' : Drivers E' Ω'} {Φ : ℝ≥0∞ → ℝ≥0 → E → Path}
-    {Φ' : ℝ≥0∞ → ℝ≥0 → E' → Path} {m m' : ℝ≥0 → ℝ≥0∞} {ν : Measure E} {ν' : Measure E'}
-    (h : IsPopulation M (x₀ : ℝ≥0∞) D Φ P m ν) (h' : IsPopulation M (x₀ : ℝ≥0∞) D' Φ' P' m' ν') :
-    m = m' ∧ ∀ (n : ℕ) (ts : Fin n → ℝ≥0),
+    {Φ' : ℝ≥0∞ → ℝ≥0 → E' → Path} {m : ℝ≥0 → ℝ≥0∞} {ν : Measure E} {ν' : Measure E'}
+    (h : IsPopulation M (x₀ : ℝ≥0∞) D Φ P m ν) (h' : IsPopulation M (x₀ : ℝ≥0∞) D' Φ' P' m ν') :
+    ∀ (n : ℕ) (ts : Fin n → ℝ≥0),
       AEMeasurable (fun ω i => Population.empirical M (x₀ : ℝ≥0∞) D Φ (ts i) ω) P ∧
       AEMeasurable (fun ω i => Population.empirical M (x₀ : ℝ≥0∞) D' Φ' (ts i) ω) P' ∧
       P.map (fun ω i => Population.empirical M (x₀ : ℝ≥0∞) D Φ (ts i) ω) =
@@ -100,19 +104,17 @@ theorem_wanted exists_lineageProcess (M : Model) (hM : M.Assumptions) (x₀ : �
     ∃ (Ω : Type) (_ : MeasurableSpace Ω) (P : Measure Ω) (Y : ℝ≥0 → Ω → ℝ≥0∞) (m : ℝ≥0 → ℝ≥0∞),
       IsLineageProcess M (x₀ : ℝ≥0∞) m P Y
 
-/-- **Uniqueness in law of the typical cell.** Under Assumption EU, two typical cells started from
-the same load have the same mean `m` and the same finite-dimensional distributions.
+/-- **Uniqueness in law of the typical cell for a given mean function.** Under Assumption EU, two
+typical cells started from the same load and with the same mean `m` have the same
+finite-dimensional distributions.
 
-Source: derived here from Smadi (2023), Proposition 1.2 (strong uniqueness of Eq. (1.5)), for the
-reasons of `population_unique_in_law`: for a given mean function `m` the equation is a classical
-jump SDE with time-dependent coefficients, whose martingale problem solutions are weak solutions
-(Kurtz) and are unique in law (Yamada–Watanabe, Barczy–Li–Pap). -/
+Source: derived here, for the reasons of `population_unique_in_law`: for a given `m` the equation
+of Eq. (1.5) is a classical jump SDE with time-dependent coefficients. -/
 theorem_wanted lineageProcess_unique_in_law (M : Model) (hM : M.Assumptions) (x₀ : ℝ≥0)
     {Ω Ω' : Type} {mΩ : MeasurableSpace Ω} {mΩ' : MeasurableSpace Ω'} {P : Measure Ω}
-    {P' : Measure Ω'} {Y : ℝ≥0 → Ω → ℝ≥0∞} {Y' : ℝ≥0 → Ω' → ℝ≥0∞} {m m' : ℝ≥0 → ℝ≥0∞}
-    (h : IsLineageProcess M (x₀ : ℝ≥0∞) m P Y) (h' : IsLineageProcess M (x₀ : ℝ≥0∞) m' P' Y') :
-    m = m' ∧ ∀ (n : ℕ) (ts : Fin n → ℝ≥0),
-      P.map (fun ω i => Y (ts i) ω) = P'.map (fun ω i => Y' (ts i) ω)
+    {P' : Measure Ω'} {Y : ℝ≥0 → Ω → ℝ≥0∞} {Y' : ℝ≥0 → Ω' → ℝ≥0∞} {m : ℝ≥0 → ℝ≥0∞}
+    (h : IsLineageProcess M (x₀ : ℝ≥0∞) m P Y) (h' : IsLineageProcess M (x₀ : ℝ≥0∞) m P' Y') :
+    ∀ (n : ℕ) (ts : Fin n → ℝ≥0), P.map (fun ω i => Y (ts i) ω) = P'.map (fun ω i => Y' (ts i) ω)
 
 /-- **Many-to-one formula.** Under Assumption EU, let the population start from one cell with the
 load `x₀ ∈ [0, ∞)`, with the mean quantity of parasites per expected cell `m`, and let `Y` be the

@@ -50,12 +50,15 @@ that solves the martingale problem of `Model.lineageGenerator` (`IsLineageProces
   problems (weak formulation): the compensated Poisson integral with respect to a measure of
   infinite activity is not available, and by Itô's formula a strong solution solves the
   martingale problem. Existence of a solution of the martingale problem therefore follows from the
-  source's strong existence, while uniqueness in law follows from its strong uniqueness by the
-  equivalence of martingale problems and weak solutions (T. G. Kurtz, *Equivalence of stochastic
-  equations and martingale problems*, in Stochastic Analysis 2010, Springer, 2011, pp. 113–130)
-  and the Yamada–Watanabe theorem for jump SDEs (M. Barczy, Z. Li and G. Pap, *Yamada–Watanabe
-  results for stochastic differential equations with jumps*, ALEA 12 (2015), 129–161). Strong
-  (pathwise) uniqueness itself is not expressed.
+  source's strong existence. For a given mean function `m` the equation of a cell is a classical
+  jump SDE with time-dependent coefficients; its martingale problem solutions are weak solutions
+  (T. G. Kurtz, *Equivalence of stochastic equations and martingale problems*, in Stochastic
+  Analysis 2010, Springer, 2011, pp. 113–130) and are unique in law by the Yamada–Watanabe theorem
+  for jump SDEs (M. Barczy, Z. Li and G. Pap, *Yamada–Watanabe results for stochastic differential
+  equations with jumps*, ALEA 12 (2015), 129–161), applied to the problem stopped at the exit time
+  of `[0, n]` with `n → ∞`. Strong (pathwise) uniqueness itself is not expressed, and neither is
+  the uniqueness of the mean function `m`, which is a fixed point of the mean-field closure and is
+  unique only under additional assumptions on `r`.
 * The mean quantity of parasites per expected cell can be `+∞` under Assumption EU (for example
   `b = d = 0`, `σ = p = λ = r = 0`, `g x = x²` and `x₀ = 1`: the load explodes at time `1`), so it
   is a value in `[0, ∞]` and the lysis reinfection rate is `r` extended by `r ∞ = sup r` (`r` is
@@ -370,7 +373,7 @@ end Population
 
 /-- The **typical cell**: the process `Y` on `(Ω, P)` solves the martingale problem of
 `Model.lineageL` started at `x₀`, with the lysis reinfection rate `r (m s)` where `m s = E[Y_s]` is
-the mean load of the typical cell.
+the mean load of the typical cell, so that `m` is a fixed point of the mean-field closure.
 
 Source: Smadi (2023), Proposition 1.2, Eq. (1.5). -/
 structure IsLineageProcess {Ω : Type*} {mΩ : MeasurableSpace Ω} (x₀ : ℝ≥0∞) (m : ℝ≥0 → ℝ≥0∞)
