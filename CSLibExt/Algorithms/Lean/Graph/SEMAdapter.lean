@@ -35,18 +35,21 @@ namespace SEMAdapter
 
 open TopologicalSort MathlibExt.Probability.Statistics.Measurement
 
+/-- A duplicate-free list containing every element of a `Fintype` with decidable
+equality has length `Fintype.card V`. -/
+private theorem length_eq_card_of_nodup_of_forall_mem {V : Type*} [DecidableEq V]
+    [Fintype V] (l : List V) (hnodup : l.Nodup) (hmem : ∀ v, v ∈ l) :
+    l.length = Fintype.card V := by
+  simpa using Fintype.card_congr (List.Nodup.getEquivOfForallMemList l hnodup hmem)
+
 /-- The Fintype carrier has exactly the enumerated vertices: `vertices_nodup`
 and `vertices_complete` identify `Finset.univ` with `g.vertices.toFinset`,
 so `Fintype.card V = g.vertices.length` (`Finset.card` of a nodup list). -/
 theorem card_eq_vertices_length {V : Type*} [DecidableEq V] [Fintype V]
     (g : DirectedAdjacency V) :
     Fintype.card V = g.vertices.length := by
-  have huniv : (Finset.univ : Finset V) = g.vertices.toFinset := by
-    ext v
-    simp [g.vertices_complete v]
-  have hcard := congrArg Finset.card huniv
-  rw [Finset.card_univ, List.toFinset_card_of_nodup g.vertices_nodup] at hcard
-  exact hcard
+  exact (length_eq_card_of_nodup_of_forall_mem g.vertices g.vertices_nodup
+    g.vertices_complete).symm
 
 /-- Acyclicity gives a complete nodup topological order whose length is
 the carrier cardinality (length from coverage plus `card_eq_vertices_length`). -/
@@ -62,14 +65,8 @@ theorem exists_topologicalOrder {V : Type*} [DecidableEq V]
   have htopo := success_isTopologicalOrder g order hsort
   refine ⟨order, htopo, ?_⟩
   obtain ⟨hnodup, hcov, _hfwd⟩ := htopo
-  have hfin : order.toFinset = g.vertices.toFinset := by
-    ext v
-    simp [hcov v]
-  have h1 := List.toFinset_card_of_nodup hnodup
-  have h2 := List.toFinset_card_of_nodup g.vertices_nodup
-  have hlen : order.length = g.vertices.length := by
-    rw [← h1, ← h2, hfin]
-  rw [hlen, ← card_eq_vertices_length g]
+  exact length_eq_card_of_nodup_of_forall_mem order hnodup
+    (fun v => (hcov v).2 (g.vertices_complete v))
 
 /-- Rank bound: every vertex occurs in a complete order, so `List.idxOf`
 is below the order length, which is `Fintype.card V`. -/

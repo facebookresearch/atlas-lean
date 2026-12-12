@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GraphTheory/BookThicknessOfSubdivisionsWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "be7a03c29f9217a7f364346dd1917924c29cd158f19dfb00eaceb5d32ea36bc6", "rationale": "ATLAS-side docstring edit not in formal-math: the conjecture_refuted docstring gives the refutation of the exact-once specialization with both sources: by Theorem 2 of arXiv:2011.04195 and the bound after it the graphs S_b x H_n have queue-number at most 4 and unbounded stack-number, and by Lemma 12 of Dujmovic and Wood (Discrete Math. Theor. Comput. Sci. 7 (2005)) the once-subdivided graph G' of every graph G has sn(G') <= qn(G) + 1; it also says that arXiv:2011.04195 refutes the bounded-subdivisions conjecture through 5-subdivisions. No statement changes. Also: Move the definitions `IsCrossing`, `HasBookEmbedding` to MathlibExt/GraphTheory/BookThicknessOfSubdivisionsDefs.lean and import them here. Also: complete the dataset credit (UnsolvedMath, CC BY 4.0) in the source-record comment (Atlas credit completion)", "upstream_sha256": "c90c8763f61e50c6cf5e09b72a99573e3ef40e51f67ee4875585fca8ae58b793"}
-  ]
-}

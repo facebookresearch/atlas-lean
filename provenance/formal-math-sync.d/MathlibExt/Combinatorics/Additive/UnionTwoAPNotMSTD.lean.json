@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Additive/UnionTwoAPNotMSTD.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0b49f8eba68e4af5bbcaabfcd894fb13659f32e003a83ea56920e06b70e05c8a", "rationale": "Move the statement not_isMSTDSet_intervalAP_nat_of_lt from WantedExt/Combinatorics/Additive/UnionTwoAPNotMSTDWanted.lean, preserving its name and statement, add an original proof, and correct its source citation from Lemma 3 to Theorem 1 with Lemmas 1 and 2. The definitions it uses come from MathlibExt/Combinatorics/Additive/IrrationalStepProgressions.lean, which this module imports publicly. Also: Prove the separated two-progression theorem not_isMSTDSet_union_two_ap, preserving its name, statement, and docstring. Also: Prove the rational-step case with an integer hit by applying the separated-progressions theorem. Also: Prove the small rational-step case of Lemma 13 using the separated-union theorem."}
-  ]
-}

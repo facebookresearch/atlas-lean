@@ -354,6 +354,15 @@ end norm_hurwitzQ_lt_succ
 
 namespace norm_sub_hurwitz_convergent_le
 
+/-- If the weights `w i` are nonnegative with positive sum and every `d i` is positive, then
+the weighted sum `∑ i, w i * d i` is positive. -/
+private theorem weighted_sum_pos {n : ℕ} (w d : Fin n → ℝ) (hw : ∀ i, 0 ≤ w i)
+    (hd : ∀ i, 0 < d i) (hsum : 0 < ∑ i, w i) : 0 < ∑ i, w i * d i := by
+  obtain ⟨j, -, hj⟩ := Finset.exists_lt_of_sum_lt (by simpa using hsum :
+    ∑ _i : Fin n, (0 : ℝ) < ∑ i, w i)
+  exact Finset.sum_pos' (fun i _ => mul_nonneg (hw i) (hd i).le)
+    ⟨j, Finset.mem_univ j, mul_pos hj (hd j)⟩
+
 private theorem geom_h4 (p q u v : ℝ) (hp0 : 0 ≤ p) (hp : p ≤ 1 / 2) (hq0 : 0 ≤ q)
     (hq : q ≤ 1 / 2) (hN : (1 - (p ^ 2 + q ^ 2)) * (u ^ 2 + v ^ 2) -
       2 * (p * u + q * v) + (p ^ 2 + q ^ 2) < 0)
@@ -368,40 +377,18 @@ private theorem geom_h4 (p q u v : ℝ) (hp0 : 0 ≤ p) (hp : p ≤ 1 / 2) (hq0 
   have hB : (0 : ℝ) ≤ p * (1 - (p ^ 2 + q ^ 2) - q) := mul_nonneg hp0 (by nlinarith [hRle, hp, hq])
   have hC : (0 : ℝ) ≤ q * (1 - (p ^ 2 + q ^ 2) - p) := mul_nonneg hq0 (by nlinarith [hRle, hp, hq])
   have hD : (0 : ℝ) ≤ p * q := mul_nonneg hp0 hq0
-  set m : ℝ := min (min (u ^ 2 + v ^ 2 - 1) ((u - 1) ^ 2 + v ^ 2 - 1))
-    (min (u ^ 2 + (v - 1) ^ 2 - 1) ((u - 1) ^ 2 + (v - 1) ^ 2 - 1)) with hmdef
-  have hm : (0 : ℝ) < m := lt_min (lt_min hd00 hd10) (lt_min hd01 hd11)
-  have hW : (0 : ℝ) < (1 - (p ^ 2 + q ^ 2) - p) * (1 - (p ^ 2 + q ^ 2) - q) +
-      p * (1 - (p ^ 2 + q ^ 2) - q) + q * (1 - (p ^ 2 + q ^ 2) - p) + p * q := by
-    have e : (1 - (p ^ 2 + q ^ 2) - p) * (1 - (p ^ 2 + q ^ 2) - q) +
-        p * (1 - (p ^ 2 + q ^ 2) - q) + q * (1 - (p ^ 2 + q ^ 2) - p) + p * q =
-        (1 - (p ^ 2 + q ^ 2)) ^ 2 := by ring
-    rw [e]; exact pow_pos hR 2
-  have hm00 : m ≤ u ^ 2 + v ^ 2 - 1 := by
-    rw [hmdef]; exact le_trans (min_le_left _ _) (min_le_left _ _)
-  have hm10 : m ≤ (u - 1) ^ 2 + v ^ 2 - 1 := by
-    rw [hmdef]; exact le_trans (min_le_left _ _) (min_le_right _ _)
-  have hm01 : m ≤ u ^ 2 + (v - 1) ^ 2 - 1 := by
-    rw [hmdef]; exact le_trans (min_le_right _ _) (min_le_left _ _)
-  have hm11 : m ≤ (u - 1) ^ 2 + (v - 1) ^ 2 - 1 := by
-    rw [hmdef]; exact le_trans (min_le_right _ _) (min_le_right _ _)
-  have e1 := mul_le_mul_of_nonneg_left hm00 hA
-  have e2 := mul_le_mul_of_nonneg_left hm10 hB
-  have e3 := mul_le_mul_of_nonneg_left hm01 hC
-  have e4 := mul_le_mul_of_nonneg_left hm11 hD
   have hpos : (0 : ℝ) < (1 - (p ^ 2 + q ^ 2) - p) * (1 - (p ^ 2 + q ^ 2) - q) *
       (u ^ 2 + v ^ 2 - 1) + p * (1 - (p ^ 2 + q ^ 2) - q) * ((u - 1) ^ 2 + v ^ 2 - 1) +
       q * (1 - (p ^ 2 + q ^ 2) - p) * (u ^ 2 + (v - 1) ^ 2 - 1) +
       p * q * ((u - 1) ^ 2 + (v - 1) ^ 2 - 1) := by
-    have hprod : (0 : ℝ) < m * ((1 - (p ^ 2 + q ^ 2) - p) * (1 - (p ^ 2 + q ^ 2) - q) +
-        p * (1 - (p ^ 2 + q ^ 2) - q) + q * (1 - (p ^ 2 + q ^ 2) - p) + p * q) :=
-      mul_pos hm hW
-    have hring : m * ((1 - (p ^ 2 + q ^ 2) - p) * (1 - (p ^ 2 + q ^ 2) - q) +
-        p * (1 - (p ^ 2 + q ^ 2) - q) + q * (1 - (p ^ 2 + q ^ 2) - p) + p * q) =
-        (1 - (p ^ 2 + q ^ 2) - p) * (1 - (p ^ 2 + q ^ 2) - q) * m +
-        p * (1 - (p ^ 2 + q ^ 2) - q) * m + q * (1 - (p ^ 2 + q ^ 2) - p) * m +
-        p * q * m := by ring
-    linarith [hprod, hring, e1, e2, e3, e4]
+    simpa [Fin.sum_univ_four] using weighted_sum_pos
+      ![(1 - (p ^ 2 + q ^ 2) - p) * (1 - (p ^ 2 + q ^ 2) - q), p * (1 - (p ^ 2 + q ^ 2) - q),
+        q * (1 - (p ^ 2 + q ^ 2) - p), p * q]
+      ![u ^ 2 + v ^ 2 - 1, (u - 1) ^ 2 + v ^ 2 - 1, u ^ 2 + (v - 1) ^ 2 - 1,
+        (u - 1) ^ 2 + (v - 1) ^ 2 - 1]
+      (by simp [Fin.forall_fin_succ, hA, hB, hC, hD])
+      (by simp [Fin.forall_fin_succ, hd00, hd10, hd01, hd11])
+      (by simp [Fin.sum_univ_four]; nlinarith [pow_pos hR 2])
   have hid : (1 - (p ^ 2 + q ^ 2) - p) * (1 - (p ^ 2 + q ^ 2) - q) *
       (u ^ 2 + v ^ 2 - 1) + p * (1 - (p ^ 2 + q ^ 2) - q) * ((u - 1) ^ 2 + v ^ 2 - 1) +
       q * (1 - (p ^ 2 + q ^ 2) - p) * (u ^ 2 + (v - 1) ^ 2 - 1) +
@@ -425,24 +412,14 @@ private theorem geom_h3 (p q u v : ℝ) (hp0 : 0 ≤ p) (hp : p ≤ 1 / 2) (hq0 
   have hRle : p ^ 2 + q ^ 2 ≤ 1 / 2 := by
     nlinarith [mul_nonneg hp0 (sub_nonneg.mpr hp), mul_nonneg hq0 (sub_nonneg.mpr hq)]
   have hR : (0 : ℝ) < 1 - (p ^ 2 + q ^ 2) := by linarith
-  set m : ℝ := min (u ^ 2 + v ^ 2 - 1) (min ((u - 1) ^ 2 + v ^ 2 - 1) (u ^ 2 + (v - 1) ^ 2 - 1))
-    with hmdef
-  have hm : (0 : ℝ) < m := lt_min hd00 (lt_min hd10 hd01)
-  have hWsum : (0 : ℝ) < (1 - (p ^ 2 + q ^ 2) - p - q) + p + q := by linarith
-  have hm00 : m ≤ u ^ 2 + v ^ 2 - 1 := by rw [hmdef]; exact min_le_left _ _
-  have hm10 : m ≤ (u - 1) ^ 2 + v ^ 2 - 1 := by
-    rw [hmdef]; exact le_trans (min_le_right _ _) (min_le_left _ _)
-  have hm01 : m ≤ u ^ 2 + (v - 1) ^ 2 - 1 := by
-    rw [hmdef]; exact le_trans (min_le_right _ _) (min_le_right _ _)
-  have e1 := mul_le_mul_of_nonneg_left hm00 hW
-  have e2 := mul_le_mul_of_nonneg_left hm10 hp0
-  have e3 := mul_le_mul_of_nonneg_left hm01 hq0
   have hpos : (0 : ℝ) < (1 - (p ^ 2 + q ^ 2) - p - q) * (u ^ 2 + v ^ 2 - 1) +
       p * ((u - 1) ^ 2 + v ^ 2 - 1) + q * (u ^ 2 + (v - 1) ^ 2 - 1) := by
-    have hprod : (0 : ℝ) < m * ((1 - (p ^ 2 + q ^ 2) - p - q) + p + q) := mul_pos hm hWsum
-    have hring : m * ((1 - (p ^ 2 + q ^ 2) - p - q) + p + q) =
-        (1 - (p ^ 2 + q ^ 2) - p - q) * m + p * m + q * m := by ring
-    linarith [hprod, hring, e1, e2, e3]
+    simpa [Fin.sum_univ_three, add_assoc] using weighted_sum_pos
+      ![1 - (p ^ 2 + q ^ 2) - p - q, p, q]
+      ![u ^ 2 + v ^ 2 - 1, (u - 1) ^ 2 + v ^ 2 - 1, u ^ 2 + (v - 1) ^ 2 - 1]
+      (by simp [Fin.forall_fin_succ, hW, hp0, hq0])
+      (by simp [Fin.forall_fin_succ, hd00, hd10, hd01])
+      (by simp [Fin.sum_univ_three]; linarith)
   have hid : (1 - (p ^ 2 + q ^ 2) - p - q) * (u ^ 2 + v ^ 2 - 1) +
       p * ((u - 1) ^ 2 + v ^ 2 - 1) + q * (u ^ 2 + (v - 1) ^ 2 - 1) =
       (1 - (p ^ 2 + q ^ 2)) * (u ^ 2 + v ^ 2) - 2 * (p * u + q * v) + (p ^ 2 + q ^ 2) +
@@ -486,19 +463,12 @@ private theorem geom_h2 (p q u v : ℝ) (hp0 : 0 ≤ p) (hp : p ≤ 1 / 2) (hq0 
         rw [div_le_iff₀ hR]; linarith [hkey]
       linarith [hlt, hle]
   have hWge : (0 : ℝ) ≤ 1 - (p ^ 2 + q ^ 2) - p := by nlinarith [hRle, hp, hq]
-  set m : ℝ := min (u ^ 2 + v ^ 2 - 1) ((u - 1) ^ 2 + v ^ 2 - 1) with hmdef
-  have hm : (0 : ℝ) < m := lt_min hd00 hd10
-  have hWsum : (0 : ℝ) < (1 - (p ^ 2 + q ^ 2) - p) + p := by linarith
-  have hm00 : m ≤ u ^ 2 + v ^ 2 - 1 := by rw [hmdef]; exact min_le_left _ _
-  have hm10 : m ≤ (u - 1) ^ 2 + v ^ 2 - 1 := by rw [hmdef]; exact min_le_right _ _
-  have e1 := mul_le_mul_of_nonneg_left hm00 hWge
-  have e2 := mul_le_mul_of_nonneg_left hm10 hp0
   have hpos : (0 : ℝ) < (1 - (p ^ 2 + q ^ 2) - p) * (u ^ 2 + v ^ 2 - 1) +
       p * ((u - 1) ^ 2 + v ^ 2 - 1) := by
-    have hprod : (0 : ℝ) < m * ((1 - (p ^ 2 + q ^ 2) - p) + p) := mul_pos hm hWsum
-    have hring : m * ((1 - (p ^ 2 + q ^ 2) - p) + p) =
-        (1 - (p ^ 2 + q ^ 2) - p) * m + p * m := by ring
-    linarith [hprod, hring, e1, e2]
+    simpa [Fin.sum_univ_two] using weighted_sum_pos ![1 - (p ^ 2 + q ^ 2) - p, p]
+      ![u ^ 2 + v ^ 2 - 1, (u - 1) ^ 2 + v ^ 2 - 1]
+      (by simp [Fin.forall_fin_succ, hWge, hp0]) (by simp [Fin.forall_fin_succ, hd00, hd10])
+      (by simp [Fin.sum_univ_two]; linarith)
   have hid : (1 - (p ^ 2 + q ^ 2) - p) * (u ^ 2 + v ^ 2 - 1) +
       p * ((u - 1) ^ 2 + v ^ 2 - 1) =
       (1 - (p ^ 2 + q ^ 2)) * (u ^ 2 + v ^ 2) - 2 * (p * u + q * v) + (p ^ 2 + q ^ 2) +
@@ -612,66 +582,17 @@ private theorem normSq_sub_gaussian (x : ℂ) (a b : ℤ) :
 private theorem geom_general (p q u v : ℝ) (hp : |p| ≤ 1 / 2) (hq : |q| ≤ 1 / 2)
     (hsep : ∀ a b : ℤ, (p - a) ^ 2 + (q - b) ^ 2 < 1 → (u - a) ^ 2 + (v - b) ^ 2 > 1) :
     (p ^ 2 + q ^ 2) * (u ^ 2 + v ^ 2) ≤ (p - u) ^ 2 + (q - v) ^ 2 := by
-  have hpabs := abs_le.mp hp
-  have hqabs := abs_le.mp hq
-  by_cases hp0 : 0 ≤ p
-  · by_cases hq0 : 0 ≤ q
-    · exact geom_aux p q u v hp0 hpabs.2 hq0 hqabs.2 hsep
-    · have hq0' : 0 ≤ -q := by linarith [not_le.mp hq0]
-      have hsep' : ∀ a b : ℤ, (p - a) ^ 2 + (-q - b) ^ 2 < 1 →
-          (u - a) ^ 2 + (-v - b) ^ 2 > 1 := by
-        intro a b h
-        have h2 := hsep a (-b) (by
-          simp only [Int.cast_neg]
-          have e : (q - -((b : ℤ) : ℝ)) ^ 2 = (-q - (b : ℝ)) ^ 2 := by ring
-          rw [e]
-          exact h)
-        simp only [Int.cast_neg] at h2
-        have e : (-v - (b : ℝ)) ^ 2 = (v - -((b : ℤ) : ℝ)) ^ 2 := by ring
-        rw [e]; exact h2
-      have h := geom_aux p (-q) u (-v) hp0 hpabs.2 hq0' (by linarith) hsep'
-      have e1 : (p - u) ^ 2 + (q - v) ^ 2 ≥ (p - u) ^ 2 + (-q - -v) ^ 2 := by
-        have e' : (q - v) ^ 2 = (-q - -v) ^ 2 := by ring
-        rw [e']
-      linarith [h, e1]
-  · have hp0' : 0 ≤ -p := by linarith [not_le.mp hp0]
-    by_cases hq0 : 0 ≤ q
-    · have hsep' : ∀ a b : ℤ, (-p - a) ^ 2 + (q - b) ^ 2 < 1 →
-          (-u - a) ^ 2 + (v - b) ^ 2 > 1 := by
-        intro a b h
-        have h2 := hsep (-a) b (by
-          simp only [Int.cast_neg]
-          have e : (p - -((a : ℤ) : ℝ)) ^ 2 = (-p - (a : ℝ)) ^ 2 := by ring
-          rw [e]
-          exact h)
-        simp only [Int.cast_neg] at h2
-        have e : (-u - (a : ℝ)) ^ 2 = (u - -((a : ℤ) : ℝ)) ^ 2 := by ring
-        rw [e]; exact h2
-      have h := geom_aux (-p) q (-u) v hp0' (by linarith) hq0 hqabs.2 hsep'
-      have e1 : (p - u) ^ 2 + (q - v) ^ 2 ≥ (-p - -u) ^ 2 + (q - v) ^ 2 := by
-        have e' : (p - u) ^ 2 = (-p - -u) ^ 2 := by ring
-        rw [e']
-      linarith [h, e1]
-    · have hq0' : 0 ≤ -q := by linarith [not_le.mp hq0]
-      have hsep' : ∀ a b : ℤ, (-p - a) ^ 2 + (-q - b) ^ 2 < 1 →
-          (-u - a) ^ 2 + (-v - b) ^ 2 > 1 := by
-        intro a b h
-        have h2 := hsep (-a) (-b) (by
-          simp only [Int.cast_neg]
-          have e1 : (p - -((a : ℤ) : ℝ)) ^ 2 = (-p - (a : ℝ)) ^ 2 := by ring
-          have e2 : (q - -((b : ℤ) : ℝ)) ^ 2 = (-q - (b : ℝ)) ^ 2 := by ring
-          rw [e1, e2]
-          exact h)
-        simp only [Int.cast_neg] at h2
-        have e1 : (-u - (a : ℝ)) ^ 2 = (u - -((a : ℤ) : ℝ)) ^ 2 := by ring
-        have e2 : (-v - (b : ℝ)) ^ 2 = (v - -((b : ℤ) : ℝ)) ^ 2 := by ring
-        rw [e1, e2]; exact h2
-      have h := geom_aux (-p) (-q) (-u) (-v) hp0' (by linarith) hq0' (by linarith) hsep'
-      have e1 : (p - u) ^ 2 + (q - v) ^ 2 ≥ (-p - -u) ^ 2 + (-q - -v) ^ 2 := by
-        have e1' : (p - u) ^ 2 = (-p - -u) ^ 2 := by ring
-        have e2' : (q - v) ^ 2 = (-q - -v) ^ 2 := by ring
-        rw [e1', e2']
-      linarith [h, e1]
+  wlog hp0 : 0 ≤ p generalizing p u
+  · have h := this (-p) (-u) (by rwa [abs_neg]) (fun a b hab => by
+      have h' := hsep (-a) b (by convert hab using 2; push_cast; ring)
+      convert h' using 2; push_cast; ring) (by linarith)
+    convert h using 1 <;> ring
+  wlog hq0 : 0 ≤ q generalizing q v
+  · have h := this (-q) (-v) (by rwa [abs_neg]) (fun a b hab => by
+      have h' := hsep a (-b) (by convert hab using 2; push_cast; ring)
+      convert h' using 2; push_cast; ring) (by linarith)
+    convert h using 1 <;> ring
+  exact geom_aux p q u v hp0 (abs_le.mp hp).2 hq0 (abs_le.mp hq).2 hsep
 
 private theorem one_le_normSq_inv_sub {s t : ℂ}
     (hs : |s.re| ≤ 1 / 2 ∧ |s.im| ≤ 1 / 2)

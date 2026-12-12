@@ -126,12 +126,11 @@ private theorem meta_dLB_gt (x : ℝ) (hx : 300 ≤ x) : (1:ℝ)/3 < MetaChebydL
   have e1 : x ^ ((2:ℝ)⁻¹ - 1) ≤ 1/17 := meta_rpow_le_17 x hx _ (by norm_num)
   have e2 : x ^ ((3:ℝ)⁻¹ - 1) ≤ 1/17 := meta_rpow_le_17 x hx _ (by norm_num)
   have e3 : x ^ ((5:ℝ)⁻¹ - 1) ≤ 1/17 := meta_rpow_le_17 x hx _ (by norm_num)
-  have m1 : x⁻¹ * x ^ ((4:ℝ)⁻¹) ≤ 1/17 := by
-    rw [hinv, ← Real.rpow_add hx0]; exact meta_rpow_le_17 x hx _ (by norm_num)
-  have m2 : x⁻¹ * x ^ ((6:ℝ)⁻¹) ≤ 1/17 := by
-    rw [hinv, ← Real.rpow_add hx0]; exact meta_rpow_le_17 x hx _ (by norm_num)
-  have m3 : x⁻¹ * x ^ ((10:ℝ)⁻¹) ≤ 1/17 := by
-    rw [hinv, ← Real.rpow_add hx0]; exact meta_rpow_le_17 x hx _ (by norm_num)
+  have m : ∀ a : ℝ, a ≤ 1/2 → x⁻¹ * x ^ a ≤ 1/17 := fun a ha => by
+    rw [hinv, ← Real.rpow_add hx0]; exact meta_rpow_le_17 x hx _ (by linarith)
+  have m1 : x⁻¹ * x ^ ((4:ℝ)⁻¹) ≤ 1/17 := m _ (by norm_num)
+  have m2 : x⁻¹ * x ^ ((6:ℝ)⁻¹) ≤ 1/17 := m _ (by norm_num)
+  have m3 : x⁻¹ * x ^ ((10:ℝ)⁻¹) ≤ 1/17 := m _ (by norm_num)
   have l1 : Real.log x * x ^ ((4:ℝ)⁻¹ - 1) ≤ 4/17 := meta_logrpow_le x hx _ (by norm_num)
   have l2 : Real.log x * x ^ ((6:ℝ)⁻¹ - 1) ≤ 4/17 := meta_logrpow_le x hx _ (by norm_num)
   have l3 : Real.log x * x ^ ((10:ℝ)⁻¹ - 1) ≤ 4/17 := meta_logrpow_le x hx _ (by norm_num)
@@ -153,18 +152,18 @@ private theorem meta_dLB_gt (x : ℝ) (hx : 300 ≤ x) : (1:ℝ)/3 < MetaChebydL
       hdPf0]
 
 private theorem meta_LB_300 : (100:ℝ) < MetaChebyLB 300 := by
-  have b2 : (300:ℝ) ^ ((2:ℝ)⁻¹) ≤ 17.34 := by
-    have := meta_rpow_ub 17.34 (by norm_num) 2 (by norm_num) (by norm_num); simpa using this
-  have b3 : (300:ℝ) ^ ((3:ℝ)⁻¹) ≤ 6.7 := by
-    have := meta_rpow_ub 6.7 (by norm_num) 3 (by norm_num) (by norm_num); simpa using this
-  have b5 : (300:ℝ) ^ ((5:ℝ)⁻¹) ≤ 3.13 := by
-    have := meta_rpow_ub 3.13 (by norm_num) 5 (by norm_num) (by norm_num); simpa using this
-  have b4 : (300:ℝ) ^ ((4:ℝ)⁻¹) ≤ 4.2 := by
-    have := meta_rpow_ub 4.2 (by norm_num) 4 (by norm_num) (by norm_num); simpa using this
-  have b6 : (300:ℝ) ^ ((6:ℝ)⁻¹) ≤ 2.6 := by
-    have := meta_rpow_ub 2.6 (by norm_num) 6 (by norm_num) (by norm_num); simpa using this
-  have b10 : (300:ℝ) ^ ((10:ℝ)⁻¹) ≤ 1.8 := by
-    have := meta_rpow_ub 1.8 (by norm_num) 10 (by norm_num) (by norm_num); simpa using this
+  have b2 : (300:ℝ) ^ ((2:ℝ)⁻¹) ≤ 17.34 :=
+    meta_rpow_ub 17.34 (by norm_num) 2 (by norm_num) (by norm_num)
+  have b3 : (300:ℝ) ^ ((3:ℝ)⁻¹) ≤ 6.7 :=
+    meta_rpow_ub 6.7 (by norm_num) 3 (by norm_num) (by norm_num)
+  have b5 : (300:ℝ) ^ ((5:ℝ)⁻¹) ≤ 3.13 :=
+    meta_rpow_ub 3.13 (by norm_num) 5 (by norm_num) (by norm_num)
+  have b4 : (300:ℝ) ^ ((4:ℝ)⁻¹) ≤ 4.2 :=
+    meta_rpow_ub 4.2 (by norm_num) 4 (by norm_num) (by norm_num)
+  have b6 : (300:ℝ) ^ ((6:ℝ)⁻¹) ≤ 2.6 :=
+    meta_rpow_ub 2.6 (by norm_num) 6 (by norm_num) (by norm_num)
+  have b10 : (300:ℝ) ^ ((10:ℝ)⁻¹) ≤ 1.8 :=
+    meta_rpow_ub 1.8 (by norm_num) 10 (by norm_num) (by norm_num)
   have hexp6 : (302:ℝ) < Real.exp 6 := by
     have he : (2.7182818283:ℝ) < Real.exp 1 := Real.exp_one_gt_d9
     have hpow : (2.7182818283:ℝ) ^ (6:ℕ) ≤ (Real.exp 1) ^ (6:ℕ) := by gcongr
@@ -272,44 +271,32 @@ private theorem meta_interval (a b v x : ℝ) (hv : v ≤ Chebyshev.theta a) (hc
   have hmono : Chebyshev.theta a ≤ Chebyshev.theta x := Chebyshev.theta_mono hx1
   linarith
 
+/-- If `2 ^ k ≤ primorial a` and `b ≤ 3 k · 0.6931471803`, then `x / 3 < θ(x)` for all
+real `x` with `a ≤ x < b`. The primorial bound is discharged by `norm_num` when omitted. -/
+private theorem meta_ckpt_interval (a b k : ℕ)
+    (hcov : (b:ℝ) ≤ 3 * ((k:ℝ) * 0.6931471803)) (x : ℝ) (hx1 : (a:ℝ) ≤ x) (hx2 : x < b)
+    (hp : 2 ^ k ≤ primorial a := by
+      norm_num [primorial, Finset.prod_filter, Finset.prod_range_succ]) :
+    x / 3 < Chebyshev.theta x :=
+  meta_interval a b _ x (meta_ckpt a k hp) hcov hx1 hx2
+
 private theorem meta_finite (x : ℝ) (h3 : 3 ≤ x) (h300 : x < 300) :
     x / 3 < Chebyshev.theta x := by
-  have c5 : (4:ℝ) * 0.6931471803 ≤ Chebyshev.theta (5:ℝ) := by
-    have := meta_ckpt 5 4 (by norm_num [primorial, Finset.prod_filter, Finset.prod_range_succ])
-    exact_mod_cast this
-  have c8 : (7:ℝ) * 0.6931471803 ≤ Chebyshev.theta (8:ℝ) := by
-    have := meta_ckpt 8 7 (by norm_num [primorial, Finset.prod_filter, Finset.prod_range_succ])
-    exact_mod_cast this
-  have c13 : (14:ℝ) * 0.6931471803 ≤ Chebyshev.theta (13:ℝ) := by
-    have := meta_ckpt 13 14 (by norm_num [primorial, Finset.prod_filter, Finset.prod_range_succ])
-    exact_mod_cast this
-  have c29 : (32:ℝ) * 0.6931471803 ≤ Chebyshev.theta (29:ℝ) := by
-    have := meta_ckpt 29 32 (by norm_num [primorial, Finset.prod_filter, Finset.prod_range_succ])
-    exact_mod_cast this
-  have c55 : (64:ℝ) * 0.6931471803 ≤ Chebyshev.theta (55:ℝ) := by
-    have := meta_ckpt 55 64 (by norm_num [primorial, Finset.prod_filter, Finset.prod_range_succ])
-    exact_mod_cast this
-  have c97 : (120:ℝ) * 0.6931471803 ≤ Chebyshev.theta (97:ℝ) := by
-    have := meta_ckpt 97 120 (by norm_num [primorial, Finset.prod_filter, Finset.prod_range_succ])
-    exact_mod_cast this
-  have c140 : (182:ℝ) * 0.6931471803 ≤ Chebyshev.theta (140:ℝ) := by
-    have := meta_ckpt 140 182 (by norm_num [primorial, Finset.prod_filter, Finset.prod_range_succ])
-    exact_mod_cast this
   rcases lt_or_ge x 5 with h | h5
   · exact meta_interval 3 5 (5/3) x meta_theta3 (by norm_num) h3 h
   rcases lt_or_ge x 8 with h | h8
-  · exact meta_interval 5 8 _ x c5 (by norm_num) h5 h
+  · exact meta_ckpt_interval 5 8 4 (by norm_num) x h5 h
   rcases lt_or_ge x 13 with h | h13
-  · exact meta_interval 8 13 _ x c8 (by norm_num) h8 h
+  · exact meta_ckpt_interval 8 13 7 (by norm_num) x h8 h
   rcases lt_or_ge x 29 with h | h29
-  · exact meta_interval 13 29 _ x c13 (by norm_num) h13 h
+  · exact meta_ckpt_interval 13 29 14 (by norm_num) x h13 h
   rcases lt_or_ge x 55 with h | h55
-  · exact meta_interval 29 55 _ x c29 (by norm_num) h29 h
+  · exact meta_ckpt_interval 29 55 32 (by norm_num) x h29 h
   rcases lt_or_ge x 97 with h | h97
-  · exact meta_interval 55 97 _ x c55 (by norm_num) h55 h
+  · exact meta_ckpt_interval 55 97 64 (by norm_num) x h55 h
   rcases lt_or_ge x 140 with h | h140
-  · exact meta_interval 97 140 _ x c97 (by norm_num) h97 h
-  · exact meta_interval 140 300 _ x c140 (by norm_num) h140 h300
+  · exact meta_ckpt_interval 97 140 120 (by norm_num) x h97 h
+  · exact meta_ckpt_interval 140 300 182 (by norm_num) x h140 h300
 
 section
 namespace MetaMathlibExt

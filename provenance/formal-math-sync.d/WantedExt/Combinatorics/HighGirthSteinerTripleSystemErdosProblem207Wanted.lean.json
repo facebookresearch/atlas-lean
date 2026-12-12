@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Combinatorics/HighGirthSteinerTripleSystemErdosProblem207Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "626461ffb29777d25c963c49aa26f169a56e0337d0c3d9395c7977b39cf89f9f", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #978). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "013b1e8bf13775e390d614f8bf2ffbc2a14af43ffd7095af00ec7211db4836b2"}
-  ]
-}

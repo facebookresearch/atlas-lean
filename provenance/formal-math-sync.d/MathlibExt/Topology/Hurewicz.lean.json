@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Topology/Hurewicz.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3d7528600a3498878c09d62c834111a88ed0b7b7b29b9f251b35d315932945da", "rationale": "Moved from WantedExt/Topology/HurewiczWanted.lean when the wanted statement was proved; same names and statements. Also: Replace wanted-stage benchmark wording in the module docstring following the PR review. Also: The moved docstring keeps ATLAS-side text from WantedExt/Topology/HurewiczWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: The moved statement keeps the adaptation of WantedExt/Topology/HurewiczWanted.lean to the Lean, Mathlib, CSLib and Physlib v4.36.0 API changes (`Group.Abelianization` for `Abelianization`); formal-math needs the same change when it moves to v4.36.0. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
-  ]
-}

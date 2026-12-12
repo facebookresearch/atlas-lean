@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/GuralnickThompsonUnsolvedMathALG025Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8a907bccd1f0ad10e8547f66b4a67ab91eec50f390e0391f4742625c65cc53a1", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "ea3a0b5f685f04385e316e9afb4ff74f6776ced0b407a2685a59c09ec35184a4"}
-  ]
-}

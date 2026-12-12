@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/LocalGlobalApollonianCirclePackings.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2fca3223610c0154498484940eb54ab4219864d2b9f156c2d6f4133404619805", "rationale": "Carry the shared Descartes packing model from WantedExt/NumberTheory/LocalGlobalApollonianCirclePackingsWanted.lean into MathlibExt and prove that the seed packing has no square curvatures. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
-  ]
-}

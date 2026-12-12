@@ -151,7 +151,8 @@ theorem piecesLE_add (n m : ℕ) (f g : ℝ → ℝ) :
     simp only [Pi.add_apply] at h1 h2 ⊢
     linear_combination h1 + h2
 
-/-- Scaling keeps the same piece bound. -/
+/-- **Scaling keeps the piece bound.** Multiplying a function by a real constant keeps its piece
+bound: if $f$ has at most $n$ pieces, so does $c f$ for every $c \in \mathbb{R}$. -/
 theorem piecesLE_smul (n : ℕ) (c : ℝ) (f : ℝ → ℝ) :
     PiecesLE n f → PiecesLE n (c • f) := by
   rintro ⟨s, hsn, hs⟩
@@ -161,7 +162,8 @@ theorem piecesLE_smul (n : ℕ) (c : ℝ) (f : ℝ → ℝ) :
   simp only [Pi.smul_apply, smul_eq_mul]
   linear_combination c * h1
 
-/-- A constant shift keeps the same piece bound. -/
+/-- **Constant shifts keep the piece bound.** Adding a real constant to a function keeps its piece
+bound: if $f$ has at most $n$ pieces, so does $x \mapsto f(x) + c$ for every $c \in \mathbb{R}$. -/
 theorem piecesLE_add_const (n : ℕ) (c : ℝ) (f : ℝ → ℝ) :
     PiecesLE n f → PiecesLE n (fun x => f x + c) := by
   rintro ⟨s, hsn, hs⟩
@@ -229,8 +231,9 @@ theorem piecesLE_sum_of_pos (k : ℕ) (n : Fin k → ℕ) (g : Fin k → ℝ →
   have hC := piecesLE_add_const _ b _ hS
   exact hC
 
-/-- The affine combination rule is false for zero terms: it would claim
-`PiecesLE 0` of a constant function. -/
+/-- **The affine combination rule fails for zero terms.** The [affine combination
+rule](pieces-le-sum-of-pos.md) is false for zero terms: for $k = 0$ it would claim that the constant
+function $x \mapsto b$ has at most $0$ pieces. -/
 theorem piecesLE_sum_empty_false :
     ¬ ∀ (n : Fin 0 → ℕ) (g : Fin 0 → ℝ → ℝ) (a : Fin 0 → ℝ) (b : ℝ),
       (∀ i, PiecesLE (n i) (g i)) →

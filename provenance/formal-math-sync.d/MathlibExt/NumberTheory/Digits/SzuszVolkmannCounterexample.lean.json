@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/Digits/SzuszVolkmannCounterexample.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "adf6225b4ba4fba0a59b6bc2bcefadefa5d5b5c37bc183f69406dc9f4f4fe372", "rationale": "Move the completed definitions, lemmas and integer interpolation statement from WantedExt/NumberTheory/Digits/SzuszVolkmannCounterexampleWanted.lean with the same names and statements, and prove the interpolation theorem. Also: Moved `campbellF_monotoneOn` from WantedExt/NumberTheory/Digits/SzuszVolkmannCounterexampleWanted.lean when proved, with the same names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/NumberTheory/Digits/SzuszVolkmannCounterexampleWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Moved `campbellF_differentiableOn` from WantedExt/NumberTheory/Digits/SzuszVolkmannCounterexampleWanted.lean when proved, with the same names and statements. Prove differentiability by matching the derivatives of the interpolation pieces at their endpoints. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
-  ]
-}
