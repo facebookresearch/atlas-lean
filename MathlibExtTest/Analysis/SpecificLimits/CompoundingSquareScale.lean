@@ -65,3 +65,13 @@ example {u : ℕ → ℝ} (hu : Tendsto u atTop (𝓝 0))
     (h : Tendsto (fun n : ℕ => (1 + u n) ^ n / exp (n * u n)) atTop (𝓝 1)) :
     Tendsto (fun n : ℕ => n * u n ^ 2) atTop (𝓝 0) :=
   (Real.tendsto_compounding_ratio_iff hu 0).mp (by simpa using h)
+
+-- Infinitely many zero increments rule out a vanishing ratio: the square scale is then
+-- zero infinitely often, whereas the converse would make it eventually greater than one.
+example {u : ℕ → ℝ} (hu : Tendsto u atTop (𝓝 0)) (hz : ∃ᶠ n in atTop, u n = 0) :
+    ¬ Tendsto (fun n : ℕ => (1 + u n) ^ n / exp (n * u n)) atTop (𝓝 0) := by
+  intro hr
+  have hs := (Real.tendsto_compounding_ratio_zero_iff hu).mp hr
+  have he : ∀ᶠ n : ℕ in atTop, (1 : ℝ) < n * u n ^ 2 := hs.eventually (eventually_gt_atTop 1)
+  obtain ⟨n, hn, hlarge⟩ := (hz.and_eventually he).exists
+  norm_num [hn] at hlarge
