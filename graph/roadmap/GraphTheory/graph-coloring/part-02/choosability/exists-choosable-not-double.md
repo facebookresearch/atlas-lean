@@ -6,4 +6,4 @@ no choice of two colors per vertex disjoint across every edge.
 
 ## Sources
 
-- Z. Dvořák, X. Hu and J.-S. Sereni, *A 4-choosable Graph that is Not (8:2)-choosable*, [Theorem 2, p. 2](https://arxiv.org/pdf/1806.03880v2#page=2) and the [concluding remarks, p. 8](https://arxiv.org/pdf/1806.03880v2#page=8). The authors explicitly state the conclusion for every $a\ge4$.
+- Z. Dvořák, X. Hu and J.-S. Sereni, *A 4-choosable Graph that is Not (8:2)-choosable*, [Advances in Combinatorics 2019, Paper No. 5](https://doi.org/10.19086/aic.10811), [Theorem 2, p. 2](https://arxiv.org/pdf/1806.03880v2#page=2) and the [concluding remarks, p. 8](https://arxiv.org/pdf/1806.03880v2#page=8). The authors explicitly state the conclusion for every $a\ge4$.
