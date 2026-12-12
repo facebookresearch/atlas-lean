@@ -33,6 +33,7 @@ namespace DomainsTest.Biology.Epidemiology.TestingTemporalMonotonicity
 
 open MeasureTheory ProbabilityTheory Set
 open Domains.Biology.Epidemiology.TestingTemporalMonotonicity
+open WantedExt.Biology.TestingTemporalMonotonicityWanted
 
 -- A Dirac population on the one infected and tested person.
 private noncomputable def μ : Measure Bool := Measure.dirac true
