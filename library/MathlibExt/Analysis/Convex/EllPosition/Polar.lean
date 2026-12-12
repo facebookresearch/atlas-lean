@@ -8,8 +8,18 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Analysis.InnerProductSpace.Dual
+public import Mathlib.Analysis.LocallyConvex.Separation
+public import Mathlib.MeasureTheory.MeasurableSpace.Constructions
+public import Mathlib.Topology.Bases
 public import MathlibExt.Analysis.Convex.EllPosition.Pisier
 public import MathlibExt.NumberTheory.ReverseMinkowski.Defs
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.FunProp
+import Mathlib.Tactic.GCongr
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 /-!
 # The polar body and the dual gauges of a position

@@ -8,7 +8,13 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Analysis.InnerProductSpace.Trace
+public import Mathlib.MeasureTheory.Function.L2Space
 public import MathlibExt.Analysis.Convex.EllPosition.TrigClass
+import Mathlib.Tactic.FunProp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 /-!
 # Trace and pairing identities for the Gaussian projection

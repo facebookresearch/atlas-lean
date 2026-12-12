@@ -8,8 +8,13 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Algebra.Order.Chebyshev
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Analysis.Normed.Lp.PiLp
+public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 public import MathlibExt.Analysis.Convex.EllPosition.Pisier
 public import MathlibExt.Analysis.FunctionalAnalysis.AuerbachBasis
+import Mathlib.Tactic.Linarith
 
 /-!
 # A Euclidean structure at distance at most `n` from a norm

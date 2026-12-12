@@ -8,12 +8,23 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Analysis.Complex.ExponentialBounds
+public import Mathlib.Analysis.Real.Pi.Bounds
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 public import MathlibExt.Analysis.Convex.EllPosition.Conversion
 public import MathlibExt.Analysis.Convex.EllPosition.Euclidean
 public import MathlibExt.Analysis.Convex.EllPosition.FTJ
 public import MathlibExt.Analysis.Convex.EllPosition.John
 public import MathlibExt.Analysis.Convex.EllPosition.PisierL2
 public import MathlibExt.Analysis.Convex.EllPosition.Polar
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.GCongr
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Push
+import Mathlib.Tactic.Ring
 
 /-!
 # The `ℓ ℓ*` theorem
