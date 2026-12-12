@@ -1,8 +1,8 @@
 # Existence of a continuity point of an ω-rational function is Σ¹₁-complete
 
-The set of codes of functional Büchi transducers $\mathcal T$ with $C(F_{\mathcal T})\ne\varnothing$ is $\Sigma^1_1$-complete under total computable injective (one-to-one) reductions. Continuity is relative to the domain of the partial function $F_{\mathcal T}$.
+The set of codes of functional Büchi transducers $\mathcal T$ with $C(F_{\mathcal T})\ne\varnothing$ is $\Sigma^1_1$-complete under total computable injective (one-to-one) reductions. Here $C(F_{\mathcal T})$ is the continuity set of the partial function $F_{\mathcal T}$ relative to its domain.
 
-Undecidability was proved earlier by Carton, Finkel and Simonnet. In contrast, Prieur showed that it is decidable whether an ω-rational function is continuous everywhere on its domain.
+Undecidability was proved earlier by Carton, Finkel and Simonnet. In contrast, [Prieur's global continuity theorem](../tm2-decidable-functional-continuous.md) shows that it is decidable whether an ω-rational function is continuous everywhere on its domain.
 
 ## Depends on
 
