@@ -12,7 +12,7 @@ The construction numbers the states of $M$. Its nonempty nodes are the state-ind
 
 ## Proof depends on
 
-None.
+- [Kőnig's lemma for inverse systems](../../../../process-calculi/csp-semantic-models/konig-s-lemma-for-inverse-systems.md)
 
 ## Sources
 
