@@ -1,18 +1,13 @@
 # Hill climbing on the signed cost graph for LD fitting
 
-**Problem $k$-CMP.** Given an $n \times k$ binary haplotype matrix with assigned marker columns $j_1, \dots, j_k$, construct a new column $j_{k+1}$ with prescribed minor allele frequency $p_{k+1}$ whose pairwise linkage disequilibrium with each column $j_l$ fits a target. With $Q_{10}$ the number of rows showing pattern $10$ in columns $(j_l, j_{k+1})$, the observed LD is $D^{\mathrm{obs}}_l = \tfrac1n\left(np_l(1 - p_{k+1}) - Q_{10}\right)$, and the targets are the deviations $G_l = nD^{\mathrm{target}}_l$.
+Let an $n \times k$ binary haplotype matrix have assigned marker columns $j_1, \dots, j_k$ and a new column $j_{k+1}$. For a pattern $Z \in \{0, 1\}^k$ of the assigned columns, let $f(Z)$ and $t(Z)$ count the rows with pattern $Z$ and a $0$, respectively a $1$, in the new column. Let $c(0, 1) = -1$, $c(1, 0) = +1$ and $c(0, 0) = c(1, 1) = 0$. For integer targets $G_1, \dots, G_k$, the signed cost graph has the $2^k$ patterns as vertices and an edge $Z_1 \to Z_2$ when every $c(Z_1[l], Z_2[l])$ is $0$ or has the sign of $G_l$ (so it is $0$ when $G_l = 0$) and some $c(Z_1[l], Z_2[l])$ is not $0$. For patterns $Z_1, Z_2$ and $x \ge 0$, the move $\mathrm{Move}(Z_1 \to Z_2, x)$ changes the new column by putting a $1$ in place of the $0$ of $x$ rows with pattern $Z_1$, and a $0$ in place of the $1$ of $x$ rows with pattern $Z_2$, leaving the other rows unchanged. Let $p_l$ and $p_{k+1}$ be the proportions of $1$s in the columns $j_l$ and $j_{k+1}$, $Q_{10}$ the number of rows with a $1$ in column $j_l$ and a $0$ in the new column, and $D^{\mathrm{obs}}_l$ the [gametic linkage disequilibrium](../../../quantitative-genetics/dominance-linkage-disequilibrium/ld-d.md) of columns $j_l$ and $j_{k+1}$ for a row drawn uniformly at random.
 
-**Signed cost graph.** Nodes are the $2^k$ patterns $Z$ of the first $k$ columns; $f(Z)$ and $t(Z)$ count rows with pattern $Z$ and a $0$, respectively $1$, in column $j_{k+1}$. An edge $Z_1 \to Z_2$ carries the $k$-tuple $(c(Z_1[l], Z_2[l]))_l$ with $c(0,1) = -1$, $c(1,0) = +1$, $c(0,0) = c(1,1) = 0$. The move $\mathrm{Move}(Z_1 \to Z_2, x)$, $0 \le x \le \min(f(Z_1), t(Z_2))$, swaps $x$ ones from pattern-$Z_2$ rows to pattern-$Z_1$ rows in the new column and updates the running values $G^t_l \mathrel{+}= x \times wt_{Z_1Z_2}[l]$, $l = 1, \dots, k$, where $wt_{Z_1Z_2}[l] = c(Z_1[l], Z_2[l])$; these are distinct from the targets $G_l$. Since the hill climbing never uses an edge of negative or zero cost, the signs of the targets determine which edges remain: the cost graph with only edges that have a strict improvement is called the *signed cost graph*.
+**Theorem.**
 
-**Facts (Parida and Haiminen 2015).**
-
-1. For every $k$, the signed cost graph is acyclic (Lemma 1).
-2. Every move preserves $f(Z) + t(Z)$ for each $Z$ and $\sum_Z t(Z) = n_1$, so the minor allele frequency of the new column always equals its input exactly (Lemma 2, Corollary 1).
-3. Each problem instance, handling one marker, is optimized in time $O(n)$ (Lemma 3).
-
-## Depends on
-
-- [Gametic linkage disequilibrium](../../../quantitative-genetics/dominance-linkage-disequilibrium/ld-d.md)
+1. The signed cost graph has no directed cycle.
+2. Every move leaves $f(Z) + t(Z)$ unchanged for each pattern $Z$, and leaves $\sum_Z t(Z)$ unchanged.
+3. After any finite sequence of moves, $\sum_Z t(Z)$ is the number $n_1$ of $1$s in the new column before the moves, and the proportion of $1$s in the new column, its minor allele frequency, is the same as before the moves.
+4. If $n \ge 1$, then $D^{\mathrm{obs}}_l = \frac{1}{n}\bigl(n p_l (1 - p_{k+1}) - Q_{10}\bigr)$, and every move $\mathrm{Move}(Z_1 \to Z_2, x)$ adds $x\,c(Z_1[l], Z_2[l])$ to $n D^{\mathrm{obs}}_l$, for every assigned column $j_l$.
 
 ## Sources
 
