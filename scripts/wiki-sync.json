@@ -78587,6 +78587,7 @@
 "Domains.Chemistry.Kinetics.AutocatalyticReactorComparison.pfrOutletA_zero": "ca1db8ca3630a5c5",
 "Domains.Chemistry.Kinetics.AutocatalyticReactorComparison.stirredTank_outperforms_plugFlow": "6c271c55ed15d26b",
 "Domains.Chemistry.Kinetics.AutocatalyticReactorComparison.stirredTank_outperforms_plugFlow_benchmark": "7dab413df5c2f1fd",
+"Domains.Chemistry.Kinetics.AutocatalyticReactorComparison.stirredTank_outperforms_plugFlow_residenceTime": "2e8e1e2cb4dcc339",
 "Domains.Chemistry.Kinetics.ButlerVolmer.abs_cathodicCurrentDensity_zero": "1e41648a83c2f193",
 "Domains.Chemistry.Kinetics.ButlerVolmer.anodicCurrentDensity": "9772ba0b6c9c7fb3",
 "Domains.Chemistry.Kinetics.ButlerVolmer.anodicCurrentDensity_zero": "f65da0f019296f94",
