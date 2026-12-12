@@ -26,6 +26,7 @@ This test uses the one input $p(z)=z^d$ at $s=1$; the preservation property itse
 
 - [Stable polynomials](../../stable-polynomials/is-stable.md) and the Borcea–Brändén criterion recalled in Kurdyka–Paunescu, Theorem 2.2 (v1, p. 3): stability of the two-variable symbol $T((z+w)^d)$ suffices for a complex linear operator $T$ on polynomials of degree at most $d$ to preserve stability.
 - Kurdyka–Paunescu, Lemma 2.3 (v1, pp. 3–4): for $T(p)=p_a(\cdot,1)$ the symbol is $q_a(z+w)$. If $q_a$ is real-rooted, the sum of two numbers in the open upper half-plane cannot be its zero.
+- [Conjugation-invariant polynomials with roots in the closed lower half-plane are real-rooted](../is-real-rooted-of-map-star-eq-self-of-ro.md) applies to the stable output at $s=1$: its coefficients are real and its degree is $d$, so it is nonzero (Kurdyka–Paunescu, proof of Theorem A, v1, p. 4).
 - Kurdyka–Paunescu, end of the proof of Theorem A (v1, pp. 4–5): scaling the coefficients $a_k$ by $s^k$ reduces the case $s\ne0$ to the test at one; at zero the pencil is $p$ itself.
 
 ## Expansion
