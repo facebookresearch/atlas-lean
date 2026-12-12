@@ -12,3 +12,4 @@
 - [Distortion of cardinal utilities](distortion-of-cardinal-utilities/README.md)
 - [Panel selection by sortition](panel-selection-by-sortition/README.md)
 - [Weighted feedback arc set on tournaments](weighted-feedback-arc-set-on-tournaments/README.md)
+- [Preference and judgment aggregation theorems](aggregation-and-judgment-theorems/README.md)
