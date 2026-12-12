@@ -1,4 +1,4 @@
-# The put function of a well-behaved lens satisfies SourceStability, ViewDetermination and PutTwice
+# The put function of a well-behaved lens satisfies the five properties of a put function
 
 Every update function of a well-behaved lens satisfies the five properties of a put function.
 

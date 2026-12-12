@@ -16,7 +16,7 @@ PutPut mentions only $\mathit{put}$. A very well-behaved lens is well behaved, s
 
 ## Remarks
 
-The source's claims beyond the statement above. "PutTwice is weaker than PutPut, because it only requires source updates to be independent of previous updates that were using the same view. For example, the putChanges function defined below places the given view in the first component of the source and counts the number of changes in the second, which is anologous to counting how often a picture (in the first component) has been resized. It satisfies PutTwice but not PutPut." "So, although putChanges forms a well-behaved lens with getFirst it cannot be part of a very well-behaved one." (Section 3, with $\mathit{putChanges}\,(x, c)\,v = (v, c)$ if $x = v$ and $(v, c + 1)$ otherwise).
+The source's claims beyond the statement above. "PutTwice is weaker than PutPut, because it only requires source updates to be independent of previous updates that were using the same view. For example, the putChanges function defined below places the given view in the first component of the source and counts the number of changes in the second, which is anologous to counting how often a picture (in the first component) has been resized. It satisfies PutTwice but not PutPut." (Section 3). "So, although putChanges forms a well-behaved lens with getFirst it cannot be part of a very well-behaved one." (Section 3, with $\mathit{putChanges}\,(x, c)\,v = (v, c)$ if $x = v$ and $(v, c + 1)$ otherwise).
 
 ## Depends on
 
@@ -25,7 +25,7 @@ The source's claims beyond the statement above. "PutTwice is weaker than PutPut,
 
 ## Proof depends on
 
-- [The put function of a well-behaved lens satisfies SourceStability, ViewDetermination and PutTwice](put-of-a-well-behaved-lens-satisfies-the-put-properties.md)
+- [The put function of a well-behaved lens satisfies the five properties of a put function](put-of-a-well-behaved-lens-satisfies-the-put-properties.md)
 - [A source-stable, view-determining put function has exactly one well-behaved get](source-stable-view-determining-put-has-a-unique-get.md)
 - [SourceStability and ViewDetermination are equivalent to PutSurjectivity, PutInjectivity and PutTwice](put-characterization-by-surjectivity-injectivity-and-put-twice.md)
 

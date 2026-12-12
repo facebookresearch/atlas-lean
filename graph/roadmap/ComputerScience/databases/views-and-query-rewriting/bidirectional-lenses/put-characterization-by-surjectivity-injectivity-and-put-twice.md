@@ -27,7 +27,7 @@ The source's claims beyond the statement above. "Theorem 2 provides an alternati
 ## Proof depends on
 
 - [A source-stable, view-determining put function has exactly one well-behaved get](source-stable-view-determining-put-has-a-unique-get.md)
-- [The put function of a well-behaved lens satisfies SourceStability, ViewDetermination and PutTwice](put-of-a-well-behaved-lens-satisfies-the-put-properties.md)
+- [The put function of a well-behaved lens satisfies the five properties of a put function](put-of-a-well-behaved-lens-satisfies-the-put-properties.md)
 
 ## Sources
 

@@ -16,7 +16,7 @@ Existence: by SourceStability each $s$ has some $v$ with $\mathit{put}\,s\,v = s
 
 ## Remarks
 
-The source's claims beyond the statement above. "The following theorem shows that the put function in a well-behaved lens determines the corresponding get function and that every put function which satisfies the properties identified in Section 3 is part of a well-behaved lens." (Section 4). The converse dependence fails: "the same get function can be combined with different put functions to form a valid lens" (Section 1, Example 1), where on pairs of positive reals the function $\mathit{getFirst}\,(x, y) = x$ forms a well-behaved lens both with $\mathit{putFirst}\,(x, y)\,v = (v, y)$ and with $\mathit{putScaled}\,(x, y)\,v = (v, v \cdot y / x)$.
+The source's claims beyond the statement above. "The following theorem shows that the put function in a well-behaved lens determines the corresponding get function and that every put function which satisfies the properties identified in Section 3 is part of a well-behaved lens." (Section 4). "Consequently, getFirst and putFirst form a well-behaved lens between an arbitrary type of pairs and the type of their first components. Specialized to the type $(R^+, R^+) \to R^+$, the function getFirst also forms a well-behaved lens with a different put function" (Section 1, Example 1, with $\mathit{getFirst}\,(x, y) = x$, $\mathit{putFirst}\,(x, y)\,v = (v, y)$ and the different put function $\mathit{putScaled}\,(x, y)\,v = (v, v \cdot y / x)$). "Example 1 shows an inherent ambiguity in the definition of (very) well-behaved lenses based on get alone: the same get function can be combined with different put functions to form a valid lens." (Section 1).
 
 ## Depends on
 

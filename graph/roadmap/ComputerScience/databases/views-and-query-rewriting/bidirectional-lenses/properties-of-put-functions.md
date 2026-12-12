@@ -12,7 +12,7 @@ Let $S$ be a set of sources and $V$ a set of views, and let $\mathit{put} : S \t
 
 ## Remarks
 
-The source's claims beyond the statement above. "SourceStability requires that every source is stable under a certain update. It implies that put is surjective in the following sense (equivalent to surjectivity of uncurry put.)" (Section 3). "ViewDetermination requires that a view used to update a source can be determined from the result of an update, regardless of the original source. It implies the following injectivity property of put functions." (Section 3). "PutTwice is weaker than PutPut, because it only requires source updates to be independent of previous updates that were using the same view." (Section 3; PutPut is the law of [very well-behaved lenses](well-behaved-and-very-well-behaved-lenses.md)).
+The source's claims beyond the statement above. "SourceStability requires that every source is stable under a certain update. It implies that put is surjective in the following sense (equivalent to surjectivity of uncurry put.)" (Section 3). "ViewDetermination requires that a view used to update a source can be determined from the result of an update, regardless of the original source. It implies the following injectivity property of put functions." (Section 3).
 
 ## Depends on
 
