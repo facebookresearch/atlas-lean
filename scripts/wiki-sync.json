@@ -23167,6 +23167,7 @@
 "Complex.rouche": "ebf14012691249da",
 "Complex.rouche_of_isBounded": "8759a864544cd517",
 "Complex.spiral_similarity_center": "4625286c5f80ddf3",
+"Complex.sum_curveIntegral_eq_zero": "51ef26bc8ba095d1",
 "Complex.sum_eq_zero_filter_cube_of_two_values": "16fa2f4e888b4f60",
 "Complex.sum_norm_sum_ofReal_mul_mul_sq_le": "a7867942d061f7fa",
 "Complex.summable_digammaSeriesTerm": "caa04d2d6e7a6da8",
