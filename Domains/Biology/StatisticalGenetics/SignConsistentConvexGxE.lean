@@ -102,9 +102,10 @@ private lemma interactionDifference {ρ : Measure ℝ} [IsProbabilityMeasure ρ]
     sign (residualMean ρ φ (u + v) - residualMean ρ φ u - residualMean ρ φ v +
       residualMean ρ φ 0) = k * sign u * sign v := by
   unfold residualMean
-  rw [← integral_sub (hi _) (hi _), ← integral_sub ((hi _).sub (hi _)) (hi _),
-    ← integral_add (((hi _).sub (hi _)).sub (hi _)) (hi _)]
-  apply sign_expectation ((((hi _).sub (hi _)).sub (hi _)).add (hi _))
+  have h₁ : Integrable (fun r => φ (u + v + r) - φ (u + r)) ρ := (hi _).sub (hi _)
+  have h₂ : Integrable (fun r => φ (u + v + r) - φ (u + r) - φ (v + r)) ρ := h₁.sub (hi _)
+  rw [← integral_sub (hi (u + v)) (hi u), ← integral_sub h₁ (hi v), ← integral_add h₂ (hi 0)]
+  apply sign_expectation (h₂.add (hi 0))
   intro r
   rcases hc with ⟨rfl, hc⟩ | ⟨rfl, hc⟩
   · simpa only [zero_add, one_mul, add_comm, add_left_comm, add_assoc] using
@@ -173,11 +174,11 @@ theorem commonResidual_signRule (μ ν ρ : Measure ℝ) [IsProbabilityMeasure �
   have iG := hi Prod.snd (by simp)
   have iW := hi W (by simp [W])
   have vE : 0 < ∫ z : ℝ × ℝ, z.1 ^ 2 ∂μ.prod ν := by
-    simpa using (show 0 < ∫ z : ℝ × ℝ, (fun e : ℝ => e ^ 2) z.1 * (fun _ : ℝ => 1) z.2
-      ∂μ.prod ν by rw [integral_prod_mul]; simpa using ve)
+    simpa using (show 0 < ∫ z : ℝ × ℝ, z.1 ^ 2 * (1 : ℝ) ∂μ.prod ν by
+      rw [integral_prod_mul (fun e : ℝ => e ^ 2) (fun _ : ℝ => (1 : ℝ))]; simpa using ve)
   have vG : 0 < ∫ z : ℝ × ℝ, z.2 ^ 2 ∂μ.prod ν := by
-    simpa using (show 0 < ∫ z : ℝ × ℝ, (fun _ : ℝ => 1) z.1 * (fun g : ℝ => g ^ 2) z.2
-      ∂μ.prod ν by rw [integral_prod_mul]; simpa using vg)
+    simpa using (show 0 < ∫ z : ℝ × ℝ, (1 : ℝ) * z.2 ^ 2 ∂μ.prod ν by
+      rw [integral_prod_mul (fun _ : ℝ => (1 : ℝ)) (fun g : ℝ => g ^ 2)]; simpa using vg)
   have vW : 0 < ∫ z, W z ^ 2 ∂μ.prod ν := by
     simp only [W, mul_pow]
     rw [integral_prod_mul (fun e : ℝ => e ^ 2) (fun g : ℝ => g ^ 2)]
@@ -186,7 +187,7 @@ theorem commonResidual_signRule (μ ν ρ : Measure ℝ) [IsProbabilityMeasure �
       (fun z => F (a * z.1 + b * z.2))) = sign a := by
     apply sign_projection (C := fun z => F (b * z.2)) vE (iE a (by simp) b (by simp))
     · simpa [F] using iE 0 (by simp) b (by simp)
-    · rw [integral_prod_mul id (fun g => F (b * g))]; simp [he, id_def]
+    · rw [integral_prod_mul (fun e : ℝ => e) (fun g => F (b * g)), he, zero_mul]
     · intro z hz
       rw [sign_mul, add_comm (a * z.1), mainDifference hm hr, sign_mul]
       exact cancel_orientation z.1 hz _
@@ -194,13 +195,13 @@ theorem commonResidual_signRule (μ ν ρ : Measure ℝ) [IsProbabilityMeasure �
       (fun z => F (a * z.1 + b * z.2))) = sign b := by
     apply sign_projection (C := fun z => F (a * z.1)) vG (iG a (by simp) b (by simp))
     · simpa [F] using iG a (by simp) 0 (by simp)
-    · simp_rw [mul_comm (Prod.snd _)]; rw [integral_prod_mul (fun e => F (a * e)) id]
-      simp [hg, id_def]
+    · simp_rw [mul_comm (Prod.snd _)]
+      rw [integral_prod_mul (fun e => F (a * e)) (fun g : ℝ => g), hg, mul_zero]
     · intro z hz
       rw [sign_mul, mainDifference hm hr, sign_mul]
       exact cancel_orientation z.2 hz _
   refine ⟨hA, hB, ?_⟩
-  dsimp only
+  change sign (projectionSlope (μ.prod ν) W (fun z => F (a * z.1 + b * z.2))) = _
   rw [hA, hB]
   let C := fun z : ℝ × ℝ => F (a * z.1) + F (b * z.2) - F 0
   have i₁ : Integrable (fun z => W z * F (a * z.1)) (μ.prod ν) := by
@@ -215,10 +216,12 @@ theorem commonResidual_signRule (μ ν ρ : Measure ℝ) [IsProbabilityMeasure �
     rw [integral_sub (i₁.add i₂) i₀, integral_add i₁ i₂]
     have h₁ : ∀ z : ℝ × ℝ, W z * F (a * z.1) = (z.1 * F (a * z.1)) * z.2 := fun z => by
       dsimp [W]; ring
-    simp_rw [h₁, W, mul_assoc]
-    rw [integral_prod_mul (fun e => e * F (a * e)) id,
-      integral_prod_mul id (fun g => g * F (b * g)), integral_prod_mul id (fun g => g * F 0)]
-    simp [id_def, he, hg]
+    have h₂ (z : ℝ × ℝ) (y : ℝ) : W z * y = z.1 * (z.2 * y) := mul_assoc _ _ _
+    simp_rw [h₁, h₂]
+    rw [integral_prod_mul (fun e => e * F (a * e)) (fun g : ℝ => g),
+      integral_prod_mul (fun e : ℝ => e) (fun g => g * F (b * g)),
+      integral_prod_mul (fun e : ℝ => e) (fun g : ℝ => g * F 0), he, hg]
+    ring
   · intro z hz
     have hE : z.1 ≠ 0 := (mul_ne_zero_iff.mp hz).1
     have hG : z.2 ≠ 0 := (mul_ne_zero_iff.mp hz).2
@@ -238,7 +241,7 @@ namespace StatisticalGenetics
 
 Sources: centered coding for the example derived here from the binary design in Sadowski,
 Dahl, Zaitlen and Border, Methods, https://doi.org/10.1371/journal.pgen.1012073. -/
-def centeredLevel (i : Bool) : ℝ := if i then 1 / 2 else -(1 / 2)
+noncomputable def centeredLevel (i : Bool) : ℝ := if i then 1 / 2 else -(1 / 2)
 
 /-- Conditional expectation of `f(Y)` in a four-cell example. In the lower diagonal cell
 `Y` is uniform on `{-3,1}` and in the upper diagonal cell it is uniform on `{-1,3}`.
@@ -247,7 +250,7 @@ predictors are independently fair (each cell has weight `1/4`).
 
 Sources: counterexample derived here to distinguish homogeneous variance from Assumption A4
 of Sadowski, Dahl, Zaitlen and Border, https://doi.org/10.1371/journal.pgen.1012073.s001. -/
-def homoskedasticCellMean (f : ℝ → ℝ) (e g : Bool) : ℝ :=
+noncomputable def homoskedasticCellMean (f : ℝ → ℝ) (e g : Bool) : ℝ :=
   if e = g then
     if e then (f (-1) + f 3) / 2 else (f (-3) + f 1) / 2
   else (f (-4) + 6 * f 0 + f 4) / 8
@@ -282,7 +285,8 @@ theorem homoskedastic_exp_counterexample :
   · intro m a b c
     have cells (e g : Bool) : homoskedasticCellMean (fun x => (2 : ℝ) ^ x) e g =
         if e = g then (if e then 17 / 4 else 17 / 16) else 353 / 128 := by
-      cases e <;> cases g <;> norm_num [homoskedasticCellMean, Real.rpow_neg (by norm_num : (0 : ℝ) ≤ 2)]
+      cases e <;> cases g <;>
+        norm_num [homoskedasticCellMean, Real.rpow_neg (by norm_num : (0 : ℝ) ≤ 2)]
     constructor
     · intro h
       have h₀ := h false false
