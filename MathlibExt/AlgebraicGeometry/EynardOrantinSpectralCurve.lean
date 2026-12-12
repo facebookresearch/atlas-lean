@@ -7,7 +7,6 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Meromorphic.Order
 public import Mathlib.Geometry.Manifold.MFDeriv.Defs
 public import Mathlib.Topology.Compactification.OnePoint.ProjectiveLine
@@ -114,7 +113,8 @@ Sources: B. Eynard and N. Orantin, *Invariants of algebraic curves and topologic
 Commun. Number Theory Phys. 1 (2007), §3, (3-1)–(3-2), §§3.1.2, 3.1.5 and 3.1.8 (compact algebraic
 setting), https://doi.org/10.4310/CNTP.2007.v1.n2.a4; B. Eynard, *Counting Surfaces*, Progress in
 Mathematical Physics 70 (2016), Chapter 5, §5.1, https://doi.org/10.1007/978-3-7643-8797-6. -/
-public def_wanted regularSpectralCurve
+@[nolint unusedArguments]
+public def regularSpectralCurve
     (S : Type u) [TopologicalSpace S] [T2Space S] [SecondCountableTopology S]
     [ChartedSpace ℂ S] [IsManifold (modelWithCornersSelf ℂ ℂ) ω S] :
     {regular : (S → OnePoint ℂ) → (S → OnePoint ℂ) → Bidifferential S → Prop //
@@ -130,6 +130,20 @@ public def_wanted regularSpectralCurve
         (∀ a ∈ ramificationLocus x, ∃ U σ,
           IsLocalGaloisInvolution x a U σ ∧
           (∀ V τ, IsLocalGaloisInvolution x a V τ → σ =ᶠ[𝓝 a] τ)) ∧
-        IsFundamentalBidifferential B}
+        IsFundamentalBidifferential B} :=
+  ⟨fun x y B ↦
+      IsMeromorphicMap x ∧ IsMeromorphicMap y ∧
+        (ramificationLocus x).Finite ∧
+        (∀ a ∈ ramificationLocus x, ∀ e ∈ atlas ℂ S, a ∈ e.source →
+          x a ≠ OnePoint.infty ∧ y a ≠ OnePoint.infty ∧
+          AnalyticAt ℂ (coordinateFunction x e) (e a) ∧
+          AnalyticAt ℂ (coordinateFunction y e) (e a) ∧
+          meromorphicOrderAt (deriv (coordinateFunction x e)) (e a) = (1 : ℤ) ∧
+          deriv (coordinateFunction y e) (e a) ≠ 0) ∧
+        (∀ a ∈ ramificationLocus x, ∃ U σ,
+          IsLocalGaloisInvolution x a U σ ∧
+          (∀ V τ, IsLocalGaloisInvolution x a V τ → σ =ᶠ[𝓝 a] τ)) ∧
+        IsFundamentalBidifferential B,
+    fun _ _ _ ↦ Iff.rfl⟩
 
 end WantedExt.AlgebraicGeometry.EynardOrantinSpectralCurve
