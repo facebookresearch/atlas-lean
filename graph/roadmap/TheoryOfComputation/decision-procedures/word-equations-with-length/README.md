@@ -14,7 +14,7 @@ Restricted classes of word equations, their extensions by length, regular and co
 - [k-ordered quadratic word equations are NP-complete](k-ordered-quadratic-equations-are-np-complete.md)
 - [Quadratic equations with boundedly many variables are in P](quadratic-equations-with-few-variables-in-p.md)
 - [Non-cross equations with one repeated variable are in P](non-cross-one-repeated-variable-in-p.md)
-- [One-variable word equations in near-linear time](one-variable-equations-in-near-linear-time.md)
+- [One-variable word equations in near-linear time](one-variable-equations-in-near-linear-time/README.md)
 - [One-variable equations have at most three or infinitely many solutions](one-variable-solution-sets-at-most-three.md)
 - [Quadratic equations with infinitely many solutions have unbounded exponent](quadratic-infinite-solutions-unbounded-exponent.md)
 - [Regular-ordered equations with regular constraints are PSPACE-complete](regular-ordered-with-regular-constraints-pspace.md)
