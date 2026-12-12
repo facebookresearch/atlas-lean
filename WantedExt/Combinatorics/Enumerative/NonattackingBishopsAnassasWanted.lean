@@ -15,6 +15,8 @@ public import MathlibExt.Combinatorics.Enumerative.AnassasBelowDiagonal
 public import MathlibExt.Combinatorics.Enumerative.NonattackingBishopsAnassasSumAnassasBelowEq
 public import MathlibExt.Combinatorics.Enumerative.NonattackingBishopsAnassasBishopsWhiteEqQuasi
 public import MathlibExt.Combinatorics.Enumerative.NonattackingBishopsAnassasSumAnassasBelowEqPoly
+public import MathlibExt.Combinatorics.Enumerative.NonattackingBishopsAnassasChooseMulChooseEqSumSantosBeta
+public import MathlibExt.Combinatorics.Enumerative.NonattackingBishopsAnassasBishopsBlackEqQuasi
 
 /-!
 # Counting nonattacking placements of bishops and anassas
@@ -52,31 +54,6 @@ open Finset
 /-! Theorem 1.2 (`jis-2025-25.8.6-thm-2`) is not stated: see the audit table. -/
 
 /-! ## The bishop -/
-
-/-- **Santos's expansion of a product of binomial coefficients.** For natural numbers $p$, $q$
-and complex numbers $x$, $z$,
-$$\binom{2x + z - q}{p} \binom{x}{q} = \sum_{i=0}^{p+q} \beta_i(p, q, z) \binom{2x + z}{i},$$
-where $\beta_i(p, q, z)$ are Santos's coefficients and, for complex $w$ and natural $n$,
-$\binom{w}{n} = w(w-1)\cdots(w-n+1)/n!$.
-
-Source: Eder G. Santos, *Counting Nonattacking Chess Piece Placements: Bishops and Anassas*,
-Journal of Integer Sequences 28 (2025), Article 25.8.6, Lemma 9 (`jis-2025-25.8.6-lem-9`). -/
-public theorem_wanted choose_mul_choose_eq_sum_santosBeta (p q : ℕ) (x z : ℂ) :
-    Ring.choose (2 * x + z - q) p * Ring.choose x q =
-      ∑ i ∈ range (p + q + 1), santosBeta i p q z * Ring.choose (2 * x + z) i
-
-/-- **Quasi-polynomial formula for bishops on the black squares.** Let $R_K(m, k)$ be the
-number of nonattacking placements of $k$ bishops on the black squares $(i, j)$, with $i + j$
-odd, of the board $\{1, \dots, m\}^2$, and let $c_{k,d}(z)$ be the constituent coefficients of
-the bishop quasi-polynomials. For all natural numbers $m$ and $k$,
-$$R_K(m, k) = \sum_{d=0}^{2k} c_{k,d}(\pi(m)) \, m^d$$
-in $\mathbb{C}$, where $\pi(m) \in \{0, 1\}$ is the remainder of $m$ modulo $2$.
-
-Source: Eder G. Santos, *Counting Nonattacking Chess Piece Placements: Bishops and Anassas*,
-Journal of Integer Sequences 28 (2025), Article 25.8.6, Theorem 10 (`jis-2025-25.8.6-thm-10`). -/
-public theorem_wanted bishopsBlack_eq_quasi (m k : ℕ) :
-    (bishopsBlack m k : ℂ) =
-      ∑ d ∈ range (2 * k + 1), bishopColorQuasiCoeff k d ((m % 2 : ℕ) : ℂ) * (m : ℂ) ^ d
 
 /-- **Quasi-polynomial formula for bishops on a square board.** Write $B_S(m, k)$ for the number of
 placements of $k$ nonattacking bishops on the $m \times m$ board $[1, m]^2$,

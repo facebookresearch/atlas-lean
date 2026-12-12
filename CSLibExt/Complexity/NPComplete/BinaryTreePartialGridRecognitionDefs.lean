@@ -64,8 +64,8 @@ namespace MetaMathlibExt.Complexity.NPComplete.BinaryTreePartialGridRecognition
 open MetaMathlibExt.Complexity.NPComplete.UnitLengthTreeGridEmbedding
   (UnitLengthTreeGridEmbeddingInstance Graph)
 
-/-- Well-formedness of an instance: a well-formed instance of `UnitLengthTreeGridEmbeddingDefs`
-(a simple edge list whose graph is a tree) in which every vertex has degree at most `3`. -/
+/-- **Well-formed instances of BINARY TREE PARTIAL GRID RECOGNITION.** An instance is well-formed
+when its edge list is simple, its graph is a tree, and every vertex has degree at most $3$. -/
 def WellFormed (i : UnitLengthTreeGridEmbeddingInstance) : Prop :=
   UnitLengthTreeGridEmbedding.WellFormed i ∧ ∀ v : Fin i.1, ((Graph i).neighborSet v).ncard ≤ 3
 

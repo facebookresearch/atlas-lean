@@ -28,7 +28,8 @@ namespace MathlibExt.GraphTheory.LocalIndependenceErdosProblem804Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #804, https://www.erdosproblems.com/804 (status
-DISPROVED). UnsolvedMath record UM-30007042 (`EP-804`), dataset ulamai/UnsolvedMath v1.8.0.
+DISPROVED). UnsolvedMath record UM-30007042 (`EP-804`), dataset ulamai/UnsolvedMath v1.8.0, CC BY
+4.0.
 
 `f(m, n)` is the least independence number of a graph satisfying the local condition, so each
 question is stated directly as a lower bound on the independence number of every such graph. The

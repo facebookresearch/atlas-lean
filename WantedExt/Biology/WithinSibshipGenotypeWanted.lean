@@ -20,27 +20,29 @@ namespace WantedExt.Biology.WithinSibshipGenotypeWanted
 open MeasureTheory ProbabilityTheory
 open scoped BigOperators
 
-/-- Mean allele count in a sibship. -/
+/-- The mean allele count `(1/n_i) ∑_j g_ij` of sibship `i`. -/
 noncomputable def familyMean {I : Type*} (n : I → ℕ)
     (g : (i : I) → Fin (n i) → ℝ) (i : I) : ℝ :=
   (∑ j, g i j) / n i
 
-/-- Allele-count deviation from the sibship mean. -/
+/-- The deviation `g_ij - (1/n_i) ∑_j g_ij` of sibling `j`'s allele count from the mean of its
+sibship. -/
 noncomputable def withinDeviation {I : Type*} (n : I → ℕ)
     (g : (i : I) → Fin (n i) → ℝ) (i : I) (j : Fin (n i)) : ℝ :=
   g i j - familyMean n g i
 
 /-- Residual sum of squares, over all sibships and siblings, of the population regression of the
-phenotype x on the genotype g and the k covariates c: sum (x_ij - beta g_ij - sum_l gamma_l
-c_ijl)^2. -/
+phenotype `x` on the genotype `g` and the `k` covariates `c`:
+`∑_i ∑_j (x_ij - β g_ij - ∑_l γ_l c_ijl)²`. -/
 noncomputable def populationLoss {I : Type*} [Fintype I] (n : I → ℕ) (k : ℕ)
     (g x : (i : I) → Fin (n i) → ℝ)
     (c : (i : I) → Fin (n i) → Fin k → ℝ) (β : ℝ) (γ : Fin k → ℝ) : ℝ :=
   ∑ i, ∑ j, (x i j - β * g i j - ∑ l, γ l * c i j l) ^ 2
 
-/-- Residual sum of squares, over all sibships and siblings, of the joint within-sibship regression
-of the phenotype x on the within-sibship deviation, the sibship mean and the k covariates c: sum
-(x_ij - beta_W (g_ij - mean_i g) - beta_F mean_i g - sum_l gamma_l c_ijl)^2. -/
+/-- Residual sum of squares, over all sibships and siblings, of the joint within-sibship
+regression of the phenotype `x` on the deviation from the sibship mean, the sibship mean and the
+`k` covariates `c`: `∑_i ∑_j (x_ij - β_W (g_ij - ḡ_i) - β_F ḡ_i - ∑_l γ_l c_ijl)²`, where `ḡ_i` is
+the sibship mean. -/
 noncomputable def withinLoss {I : Type*} [Fintype I] (n : I → ℕ) (k : ℕ)
     (g x : (i : I) → Fin (n i) → ℝ)
     (c : (i : I) → Fin (n i) → Fin k → ℝ)
@@ -48,26 +50,28 @@ noncomputable def withinLoss {I : Type*} [Fintype I] (n : I → ℕ) (k : ℕ)
   ∑ i, ∑ j, (x i j - βW * withinDeviation n g i j - βF * familyMean n g i -
     ∑ l, γ l * c i j l) ^ 2
 
-/-- Within-sibship centering, fixed-effects least-squares identification, and the direct-effect
-interpretation of within-sibship regression. Each family contains at least two full siblings,
+/-- **Within-sibship decomposition and direct genetic effects.** Within-sibship centering,
+fixed-effects least-squares identification, and the direct-effect interpretation of
+within-sibship regression. Each family contains at least two full siblings,
 with allele counts in `Fin 3`. Coefficients minimize squared error; they are not defined by
 the asserted ratio. Divided coefficient formulas require nonzero within-family variation.
 
 Mendelian segregation is expressed by the joint conditional Bernoulli law of the paternal and
-maternal transmitted alleles of all siblings, given their shared parental genotypes. Its
-product form records conditional independence of transmissions. Conditional-expectation
-identities hold almost everywhere on an arbitrary probability space. Orthogonality to an
-arbitrary family-level variable is stated for the pooled sibling score. Individual
-orthogonality to a family confounder is additionally stated when transmission success
-probabilities remain Mendelian conditional on pre-segregation family information containing
-the parental genotypes. Each deviation is uncorrelated with every parental-genotype function.
+maternal transmitted alleles of all siblings, given their shared parental genotypes. Its product
+form records conditional independence of transmissions. Conditional-expectation identities hold
+almost everywhere on an arbitrary probability space. Orthogonality to an arbitrary square-integrable
+family-level variable is stated for the pooled sibling score. Individual orthogonality to a
+square-integrable family confounder, measurable with respect to pre-segregation family information
+containing the parental genotypes, is additionally stated when transmission success probabilities
+remain Mendelian conditional on that information. Each deviation is uncorrelated with every
+parental-genotype function.
 
 The causal refinement uses an additive potential-phenotype model: changing an individual's
 allele count while fixing the other inputs has direct effect `βD` per allele. Finite second
 moments and explicit orthogonality of the adjustment covariates and residual error to the
 pooled within-sibship score are required for the population regression interpretation.
 These regression exogeneity conditions are separate from parental conditional centering.
-The same covariates (age, sex, and principal components) occur in both regression designs.
+The same covariates occur in both regression designs.
 Population-stratification, assortative-mating, and parental indirect contributions are shared
 by siblings and disappear from the within coefficient. A sibling-specific indirect
 contribution remains explicitly; if it is `θ` times the sum of the other siblings' allele
