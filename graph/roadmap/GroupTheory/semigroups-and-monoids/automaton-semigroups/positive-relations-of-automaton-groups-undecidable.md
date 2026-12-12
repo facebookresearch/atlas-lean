@@ -2,21 +2,24 @@
 
 No algorithm decides, given an invertible complete automaton, whether some nonempty product of its states, without inverse states, acts as the identity.
 
-Let $\mathcal{T} = (Q, \Sigma, \delta)$ be a G-automaton, that is, a complete and inverse-deterministic [S-automaton](automaton-semigroups.md), generating the automaton group $\mathscr{G}(\mathcal{T})$. The set of *positive relations* of $\mathscr{G}(\mathcal{T})$ with respect to $\mathcal{T}$ is
+Let $\mathcal{T} = (Q, \Sigma, \delta)$ be a G-automaton, that is, a [complete](../synchronous-transducer-state-actions/complete.md) and [inverse-deterministic](../synchronous-transducer-state-actions/inverse-deterministic.md) synchronous automaton, generating the automaton group $\mathscr{G}(\mathcal{T})$. The set of *positive relations* of $\mathscr{G}(\mathcal{T})$ with respect to $\mathcal{T}$ is
 
 $$
 \mathcal{P}(\mathcal{T}) = \{ \boldsymbol{q} \in Q^+ : \boldsymbol{q} = 1 \text{ in } \mathscr{G}(\mathcal{T}) \},
 $$
 
-the set of nonempty state sequences, not containing states of the inverse automaton, that act as the identity.
+the set of nonempty state sequences, not containing states of the [inverse automaton](../synchronous-transducer-state-actions/inverse.md), that act as the identity.
 
 **Theorem (D'Angeli, Rodaro and Wächter).** It is undecidable, given a G-automaton $\mathcal{T}$, whether $\mathcal{P}(\mathcal{T}) = \varnothing$ (Theorem 3.7 of arXiv:1712.07408v3).
 
-Positive relations depend on the generating automaton, not only on the group. If $\mathcal{P}(\mathcal{T}) = \varnothing$, the semigroup $\mathscr{S}(\mathcal{T})$ is torsion-free. The source also shows that $\mathcal{P}(\mathcal{T})$ is empty exactly when all directed positive orbital graphs centered at non-singular points of $\Sigma^\omega$ are acyclic, so that acyclicity of these orbital graphs is undecidable as well.
+Positive relations depend on the generating automaton, not only on the group. If $\mathcal{P}(\mathcal{T}) = \varnothing$, the [automaton semigroup](automaton-semigroups.md) $\mathscr{S}(\mathcal{T})$ is torsion-free. The source also shows that $\mathcal{P}(\mathcal{T})$ is empty exactly when all directed positive orbital graphs centered at non-singular points of $\Sigma^\omega$ are acyclic, so that acyclicity of these orbital graphs is undecidable as well.
 
 ## Depends on
 
 - [Automaton semigroups and monoids](automaton-semigroups.md)
+- [Complete synchronous transitions](../synchronous-transducer-state-actions/complete.md)
+- [Inverse-deterministic synchronous transitions](../synchronous-transducer-state-actions/inverse-deterministic.md)
+- [Inverse synchronous transition](../synchronous-transducer-state-actions/inverse.md)
 - [Group](../../group-basics/group.md)
 - [Mealy machine](../../../TheoryOfComputation/regular-languages/automata-and-expressions/sequential-transducers-mealy-and-moore-machines/mealy-machine.md)
 - [Automaton group](../../../Geometry/geometric-group-theory/branch-and-thompson-groups/finite-state-automorphisms-of-rooted-trees/automaton-actions/automaton-group.md)

@@ -2,7 +2,7 @@
 
 For some complete reversible automaton it is undecidable whether a given periodic infinite word has a finite orbit, and for complete reversible automata in general it is undecidable whether some infinite word has a finite orbit.
 
-Let $\mathcal T = (Q, \Sigma, \delta)$ range over complete and reversible S-automata (see [automaton semigroups and monoids](automaton-semigroups.md)), and for $\alpha \in \Sigma^\omega$ let $Q^* \circ \alpha$ be its orbit under all products of states.
+Let $\mathcal T = (Q, \Sigma, \delta)$ range over [complete](../synchronous-transducer-state-actions/complete.md) and [reversible](../synchronous-transducer-state-actions/reversible.md) [S-automata](../synchronous-transducer-state-actions/synchronous-automaton.md), and for $\alpha \in \Sigma^\omega$ let $Q^* \circ \alpha$ be its orbit under the [state actions](../synchronous-transducer-state-actions/state-action.md) of all products of states. Such an automaton presents an [automaton semigroup](automaton-semigroups.md).
 
 **Theorem (D'Angeli, Francoeur, Rodaro and Wächter).**
 
@@ -14,6 +14,10 @@ For complete S-automata in general, whether some $\omega$-word has an infinite o
 ## Depends on
 
 - [Automaton semigroups and monoids](automaton-semigroups.md)
+- [Synchronous automaton](../synchronous-transducer-state-actions/synchronous-automaton.md)
+- [Complete synchronous transitions](../synchronous-transducer-state-actions/complete.md)
+- [Reversible synchronous transitions](../synchronous-transducer-state-actions/reversible.md)
+- [State action](../synchronous-transducer-state-actions/state-action.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
