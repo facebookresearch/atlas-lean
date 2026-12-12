@@ -6,7 +6,7 @@ The chain refinement supplies an open chain of strictly obtuse triangles hinged 
 
 A good expansion adds a page stating that straightening theorem for open chains of strictly slender triangles, resting on a refereed source.
 
-Status (arXiv listing and Crossref read 12 December 2026): the straightening theorem appears only in the preprint arXiv:0901.1322v1, Theorem 4.
+Status (arXiv listing and Crossref read 12 December 2026): the straightening theorem is proved only in the preprint arXiv:0901.1322v1, Theorem 4 (for polygonal adornments); no refereed version was found.
 
 ## Depends on
 
