@@ -753,6 +753,70 @@ theorem stationary_count_moments {Ω : Type*} [MeasurableSpace Ω] (Q : Measure 
   · intro i j hi hj
     simpa only [S, a, P.quad_jump, Z] using hsecond ⟨i, by omega⟩ ⟨j, by omega⟩
 
+private theorem weight_symm (L i j : ℕ) : P.weight L i j = P.weight L j i := by
+  induction i generalizing j with
+  | zero =>
+    induction j with
+    | zero => rfl
+    | succ j ih =>
+      conv_lhs => rw [weight]
+      conv_rhs => rw [weight]
+      rw [ih, add_comm]
+  | succ i ih =>
+    induction j with
+    | zero =>
+      conv_lhs => rw [weight]
+      conv_rhs => rw [weight]
+      rw [ih, add_comm]
+    | succ j jh =>
+      conv_lhs => rw [weight]
+      conv_rhs => rw [weight]
+      rw [ih (j + 1), jh]
+      ring
+
+/-- **Mature RNA variance.** For `L` segments let `M = L+1`, `a = k+d`,
+`α = a/(a+su+sb)`, `θ = dm/(dm+su+sb)`, and `γ = a/(a+dm)`. To the mature mean `m` add
+`m² (sb/su)` times `γ^L θ α^L + (1-γ) ∑_{q=0}^{L-1} γ^q w_{L-q,L}`. The sum uses the
+finite segment weights, including the paper's outer factor `α`; it needs no hypergeometric
+continuation. This is the mature diagonal entry of the covariance profile.
+
+Sources: Filatova, Popović and Grima (2021), Eqs. (4e–f) and Appendix B, Eq. (B.24). -/
+theorem mature_variance (L : ℕ) :
+    let a := P.k + P.d
+    let α := a / ((P.su + P.sb) + a)
+    let θ := P.dm / ((P.su + P.sb) + P.dm)
+    let γ := a / (a + P.dm)
+    let m := P.profile L (L + 1)
+    P.covProfile L (L + 1) (L + 1) = m + m ^ 2 * (P.sb / P.su) *
+      (γ ^ L * (θ * α ^ L) + (1 - γ) * ∑ q ∈ range L, γ ^ q * P.weight L (L - q) L) := by
+  let a := P.k + P.d
+  let γ := a / (a + P.dm)
+  have ha : 0 < a := add_pos_of_pos_of_nonneg P.k_pos P.d_nonneg
+  have hn := (add_pos ha P.dm_pos).ne'
+  have hstep (i : ℕ) (hi : i < L) : P.weight L (i + 1) (L + 1) = γ * P.weight L i (L + 1) +
+      (1 - γ) * P.weight L (i + 1) L := by
+    rw [weight]
+    simp [loss, Nat.succ_le_of_lt hi, γ, a] at hn ⊢
+    field_simp [hn]
+    ring
+  have hsum (i : ℕ) : i ≤ L → P.weight L i (L + 1) = γ ^ i * P.weight L 0 (L + 1) +
+      (1 - γ) * ∑ q ∈ range i, γ ^ q * P.weight L (i - q) L := by
+    induction i with
+    | zero => simp
+    | succ i ih =>
+      intro hi
+      rw [hstep i (by omega), ih (by omega), sum_range_succ']
+      simp only [Nat.succ_sub_succ_eq_sub, Nat.sub_zero, pow_zero, one_mul, pow_succ' γ]
+      simp_rw [mul_assoc, ← mul_sum]
+      ring
+  have hdiag : P.weight L (L + 1) (L + 1) = P.weight L L (L + 1) := by
+    conv_lhs => rw [weight]
+    rw [P.weight_symm L (L + 1) L]
+    simp [loss]
+    field_simp [P.dm_pos.ne']
+  simp only [covProfile, extra, shot, hdiag, hsum L le_rfl, (P.promoter_weights L).2]
+  simp [γ, a, pow_two]
+
 open scoped NNReal
 
 /-- **Constitutive promoter: a stationary product of Poisson laws.** With `L ≥ 1` segments and
