@@ -2,4 +2,4 @@
 
 - [Mahler Volume](mahler-volume.md)
 - [Conjecture](conjecture.md)
-- [Conjecture holds](conjecture-holds.md)
+- [Nonsymmetric Mahler Volume (claim)](conjecture-holds.md)
