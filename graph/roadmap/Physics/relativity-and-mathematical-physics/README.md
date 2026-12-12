@@ -15,3 +15,6 @@ Spacetime geometry, relativistic fields and the mathematical structures used to 
 - [Positive mass theorems and black-hole stability](positive-mass-and-black-hole-stability/README.md)
 - [Lagrangian field theory on jet bundles](lagrangian-field-theory-on-jet-bundles/README.md)
 - [Principal-bundle connections and Yang–Mills theory](principal-bundles-and-yang-mills/README.md)
+- [Black hole uniqueness, topology and mechanics](black-hole-uniqueness-and-mechanics/README.md)
+- [Black hole dynamics, stability and quantum horizons](black-hole-dynamics-and-quantum-horizons/README.md)
+- [Relativistic kinetic theory and self-gravitating fluid PDEs](relativistic-matter-and-fluid-pdes/README.md)
