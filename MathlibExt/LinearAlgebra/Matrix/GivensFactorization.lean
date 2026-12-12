@@ -63,8 +63,9 @@ structure GivensRotation (n : ℕ) where
 
 namespace GivensRotation
 
-/-- **Matrix of a coordinate-plane rotation.** The $i,j$ coordinates change from $a,b$ to
-$ca+sb,-sa+cb$, while all other coordinates are fixed. Here $i\ne j$ and $c^2+s^2=1$.
+/-- **Matrix of a coordinate-plane rotation.** Let $i\ne j$ be two coordinate indices and let
+$c,s$ be real numbers with $c^2+s^2=1$. The $i,j$ coordinates change from $a,b$ to
+$ca+sb,-sa+cb$, while all other coordinates are fixed.
 
 Source: T. Frerix and J. Bruna, *Approximating Orthogonal Matrices with Effective Givens
 Factorization*, Proc. 36th International Conference on Machine Learning, PMLR 97 (2019),

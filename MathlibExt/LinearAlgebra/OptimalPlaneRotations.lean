@@ -341,7 +341,8 @@ private theorem factor_by_displacement_rank (T : V ≃ₗᵢ[ℝ] V)
 
 /-- **An optimal factorization of a rotation into commuting rotations in orthogonal planes.**
 Let $T$ be an orientation-preserving linear isometry of an $n$-dimensional real inner product space.
-It is a product of planar rotations whose planes $\operatorname{im}(I-R)$ are mutually
+It is a product of planar rotations $R$, each rotating the plane $\operatorname{im}(I-R)$ and
+fixing its orthogonal complement, where $I$ is the identity map, and these planes are mutually
 orthogonal. These factors commute. Their number is $\operatorname{rank}(I-T)/2$, at most
 $\lfloor n/2\rfloor$. No product of fewer planar rotations can equal $T$, even if the competing
 planes need not be orthogonal and their rotations need not commute. The identity uses no factors.
