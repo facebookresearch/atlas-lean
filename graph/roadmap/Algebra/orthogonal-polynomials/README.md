@@ -8,6 +8,7 @@ Classical and combinatorial families of polynomials, their recurrences and gener
 - [Chebyshev polynomials of the second kind](chebyshev-polynomials-of-the-second-kind/README.md)
 - [Favard's theorem](favard-s-theorem/README.md)
 - [Kassel–Reutenauer polynomials](kassel-reutenauer-polynomials/README.md)
+- [Signed discriminants of the Fibonacci and Lucas polynomials](signed-discriminants-of-fibonacci-and-lucas-polynomials.md)
 - [Moment generating functions as J-fractions](moment-generating-functions-as-j-fractions/README.md)
 - [Binomial theorem for rising factorials](asc-pochhammer-eval-add.md)
 - [Classical orthogonal polynomial family](classical-orthogonal-polynomial-family.md)
