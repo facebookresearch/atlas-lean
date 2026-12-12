@@ -240,6 +240,11 @@ private theorem toMatrix_apply {n : ℕ} (P : PauliGroup n) (u v : Fin n → ZMo
       = Complex.I ^ P.phase.val * (if u = v + P.x then CSS.sign (P.z ⬝ᵥ v) else 0) := by
   simp only [toMatrix, Matrix.smul_apply, CSS.pauli, Matrix.of_apply, smul_eq_mul]
 
+/-- The entry of `toMatrix P` in row `P.x` and column `0` is `i ^ P.phase.val`. -/
+private theorem toMatrix_apply_x_zero {n : ℕ} (P : PauliGroup n) :
+    toMatrix P P.x 0 = Complex.I ^ P.phase.val := by
+  rw [toMatrix_apply, ite_eq_left (zero_add P.x).symm, dotProduct_zero, CSS.sign_zero, mul_one]
+
 private theorem sign_injective : Function.Injective CSS.sign := by
   intro a b h
   have h2 : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
@@ -260,31 +265,13 @@ private theorem sign_injective : Function.Injective CSS.sign := by
 
 private theorem I_pow_val_injective {k k' : ZMod 4}
     (h : Complex.I ^ k.val = Complex.I ^ k'.val) : k = k' := by
-  have h4 : ∀ a : ZMod 4, a = 0 ∨ a = 1 ∨ a = 2 ∨ a = 3 := by decide
-  have v0 : (0 : ZMod 4).val = 0 := by decide
-  have v1 : (1 : ZMod 4).val = 1 := by decide
-  have v2 : (2 : ZMod 4).val = 2 := by decide
-  have v3 : (3 : ZMod 4).val = 3 := by decide
-  have r0 : (Complex.I ^ 0).re = 1 := by simp
-  have r1 : (Complex.I ^ 1).re = 0 := by simp
-  have r2 : (Complex.I ^ 2).re = -1 := by simp [pow_two, Complex.I_mul_I]
-  have r3 : (Complex.I ^ 3).re = 0 := by
-    rw [show (3 : ℕ) = 2 + 1 from rfl, pow_succ', pow_two, Complex.I_mul_I]
-    simp
-  have i1 : (Complex.I ^ 1).im = 1 := by simp
-  have i3 : (Complex.I ^ 3).im = -1 := by
-    rw [show (3 : ℕ) = 2 + 1 from rfl, pow_succ', pow_two, Complex.I_mul_I]
-    simp
-  revert h
-  rcases h4 k with rfl | rfl | rfl | rfl <;> rcases h4 k' with rfl | rfl | rfl | rfl <;>
+  apply ZMod.val_injective 4
+  have hk := ZMod.val_lt k
+  have hk' := ZMod.val_lt k'
+  interval_cases k.val <;> interval_cases k'.val <;>
     first
-      | (intro _; rfl)
-      | (intro h; replace h := congrArg Complex.im h; rw [v1, v3, i1, i3] at h; norm_num at h)
-      | (intro h; replace h := congrArg Complex.re h; rw [v0, v1, r0, r1] at h; norm_num at h)
-      | (intro h; replace h := congrArg Complex.re h; rw [v0, v2, r0, r2] at h; norm_num at h)
-      | (intro h; replace h := congrArg Complex.re h; rw [v0, v3, r0, r3] at h; norm_num at h)
-      | (intro h; replace h := congrArg Complex.re h; rw [v1, v2, r1, r2] at h; norm_num at h)
-      | (intro h; replace h := congrArg Complex.re h; rw [v2, v3, r2, r3] at h; norm_num at h)
+      | rfl
+      | norm_num [Complex.ext_iff, Complex.I_pow_three] at h
 
 /-- **The representation is faithful.** `toMatrix` is injective, so each operator
 `i ^ k X^x Z^z` determines `(k, x, z)`. -/
@@ -293,21 +280,14 @@ theorem toMatrix_injective {n : ℕ} : Function.Injective (toMatrix (n := n)) :=
   have hentry : ∀ u v : Fin n → ZMod 2, toMatrix P u v = toMatrix Q u v := by
     intro u v
     rw [h]
+  have h0 : Complex.I ^ P.phase.val = toMatrix Q P.x 0 := by
+    rw [← toMatrix_apply_x_zero, hentry]
   have hPx : P.x = Q.x := by
-    have h0 := hentry P.x 0
-    rw [toMatrix_apply, toMatrix_apply] at h0
-    have hc : P.x = 0 + P.x := (zero_add _).symm
-    rw [ite_eq_left hc, zero_add, dotProduct_zero, dotProduct_zero, CSS.sign_zero, mul_one] at h0
-    by_cases hxx : P.x = Q.x
-    · exact hxx
-    · rw [ite_eq_right hxx, mul_zero] at h0
-      exact absurd h0 (pow_ne_zero _ Complex.I_ne_zero)
+    by_contra hxx
+    rw [toMatrix_apply, zero_add, ite_eq_right hxx, mul_zero] at h0
+    exact pow_ne_zero _ Complex.I_ne_zero h0
   have hPk : P.phase = Q.phase := by
-    have h0 := hentry P.x 0
-    rw [toMatrix_apply, toMatrix_apply] at h0
-    have hc : P.x = 0 + P.x := (zero_add _).symm
-    rw [ite_eq_left hc, zero_add, dotProduct_zero, dotProduct_zero, CSS.sign_zero, mul_one,
-      ite_eq_left hPx, mul_one] at h0
+    rw [hPx, toMatrix_apply_x_zero] at h0
     exact I_pow_val_injective h0
   have hPz : P.z = Q.z := by
     funext i
@@ -351,27 +331,10 @@ private theorem conjTranspose_pauli {n : ℕ} (a b : Fin n → ZMod 2) :
 
 private theorem star_I_pow_val {k : ZMod 4} :
     star (Complex.I ^ k.val) = Complex.I ^ (-k).val := by
-  have h4 : ∀ a : ZMod 4, a = 0 ∨ a = 1 ∨ a = 2 ∨ a = 3 := by decide
-  have v0 : (0 : ZMod 4).val = 0 := by decide
-  have v1 : (1 : ZMod 4).val = 1 := by decide
-  have v2 : (2 : ZMod 4).val = 2 := by decide
-  have v3 : (3 : ZMod 4).val = 3 := by decide
-  have n0 : (-0 : ZMod 4).val = 0 := by decide
-  have n1 : (-1 : ZMod 4).val = 3 := by decide
-  have n2 : (-2 : ZMod 4).val = 2 := by decide
-  have n3 : (-3 : ZMod 4).val = 1 := by decide
-  have hI3 : (Complex.I ^ 3 : ℂ) = -Complex.I := by
-    rw [show (3 : ℕ) = 2 + 1 from rfl, pow_succ', pow_two, Complex.I_mul_I]
-    ring
-  rcases h4 k with rfl | rfl | rfl | rfl
-  · rw [v0, n0]
-    simp
-  · rw [v1, n1, hI3]
-    simp
-  · rw [v2, n2]
-    simp [pow_two, Complex.I_mul_I]
-  · rw [v3, n3, hI3]
-    simp
+  have hinv : Complex.I ^ (-k).val * Complex.I ^ k.val = 1 := by
+    rw [← I_pow_val_add, neg_add_cancel, ZMod.val_zero, pow_zero]
+  rw [eq_inv_of_mul_eq_one_left hinv, ← inv_pow, Complex.inv_I, star_pow, Complex.star_def,
+    Complex.conj_I]
 
 /-- **Adjoint.** `(toMatrix P)ᴴ = toMatrix P⁻¹` for every `P : PauliGroup n`. -/
 theorem conjTranspose_toMatrix {n : ℕ} (P : PauliGroup n) : (toMatrix P)ᴴ = toMatrix P⁻¹ := by
@@ -513,12 +476,7 @@ theorem toMatrix_mul_toMatrix {n : ℕ} (P Q : PauliGroup n) :
 
 private theorem toMatrix_apply_ne_zero {n : ℕ} (P : PauliGroup n) :
     toMatrix P P.x 0 ≠ 0 := by
-  unfold toMatrix
-  rw [Matrix.smul_apply, smul_eq_mul]
-  have hpauli : pauli P.x P.z P.x 0 = 1 := by
-    simp only [pauli, Matrix.of_apply, zero_add, ite_true, dotProduct_zero,
-      CSS.sign_zero]
-  rw [hpauli, mul_one]
+  rw [toMatrix_apply_x_zero]
   exact pow_ne_zero _ Complex.I_ne_zero
 
 /-- **Commuting operators.** For `P Q : PauliGroup n`, `toMatrix P` and `toMatrix Q` commute
