@@ -48,6 +48,30 @@ theorem finrank_map_add_finrank_inf_ker {V W : Type*} [AddCommGroup V] [Module k
   rw [e]
   exact (comapSubtypeEquivOfLe inf_le_left).finrank_eq.symm
 
+/-- For subspaces `W ≤ K` of a finite-dimensional space, there are `m = dim K - dim W` vectors of
+`K` which span `K` modulo `W`. -/
+theorem exists_fin_span_sup_eq {V : Type*} [AddCommGroup V] [Module k V] [FiniteDimensional k V]
+    {K W : Submodule k V} (hWK : W ≤ K) :
+    ∃ (m : ℕ) (l : Fin m → V), (∀ j, l j ∈ K) ∧ K ≤ span k (Set.range l) ⊔ W ∧
+      finrank k W + m = finrank k K := by
+  obtain ⟨C, hC⟩ := Submodule.exists_isCompl (W.comap K.subtype)
+  let bC := Module.finBasis k C
+  refine ⟨finrank k C, fun j => ((bC j : K) : V), fun j => (bC j : K).2, ?_, ?_⟩
+  · intro x hx
+    obtain ⟨w, hw, c, hc, hwc⟩ := Submodule.mem_sup.1
+      (hC.sup_eq_top ▸ Submodule.mem_top : (⟨x, hx⟩ : K) ∈ W.comap K.subtype ⊔ C)
+    have hx' : x = (w : V) + (c : V) := by
+      rw [← Submodule.coe_add, hwc]
+    have hc' : (c : V) = ∑ j, bC.repr ⟨c, hc⟩ j • ((bC j : K) : V) := by
+      have e := congrArg (fun y : C => ((y : K) : V)) (bC.sum_repr ⟨c, hc⟩)
+      simp only [Submodule.coe_sum, Submodule.coe_smul] at e
+      exact e.symm
+    rw [hx', add_comm, hc']
+    exact Submodule.add_mem_sup
+      (Submodule.sum_mem _ fun j _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨j, rfl⟩))
+      hw
+  · rw [← Submodule.finrank_add_eq_of_isCompl hC, (comapSubtypeEquivOfLe hWK).finrank_eq]
+
 section Pi
 
 variable {ι : Type*} [Fintype ι]
