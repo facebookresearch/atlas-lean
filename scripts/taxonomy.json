@@ -2358,6 +2358,7 @@
   "WantedExt/Economics/SuperFrechetCDFWanted": {"to": "Economics/actuarial-mathematics", "title": "Reinsurance and risk sharing"},
   "WantedExt/Economics/StrongBlackwellDominanceTypeSpacesWanted": {"to": "Economics/information-economics-and-contracts", "title": "Comparisons of signals"},
   "WantedExt/Economics/SignalStrengtheningWanted": {"to": "Economics/information-economics-and-contracts", "title": "Comparisons of signals"},
+  "WantedExt/Economics/TenureEquationWanted": {"to": "Economics/labor-and-distribution", "title": "Wealth and income distribution"},
   "WantedExt/GameTheory/ApprovalCommitteePriceableWanted": {"to": "GameTheory/social-choice", "title": "Proportional representation and metric distortion"},
   "WantedExt/Geometry/AIMGeometryProblem81Wanted": {"to": "Geometry/discrete-geometry/lattice-energies-and-crystallisation", "title": "AIMGeometry Problem81"},
   "WantedExt/Geometry/AMR37Problem2Wanted": {"to": "Geometry/discrete-geometry", "title": "Acute triangulations of the cube"},
