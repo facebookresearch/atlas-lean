@@ -40,13 +40,14 @@ taken in that norm as `t` rises to the blow-up time.
 * `isBalanced_vecMulVec`: a rank-one `w wᵀ` with `w` nowhere zero is balanced, its factions
   being the signs of `w`.
 * `blowUp_and_tendsto_of_isSolutionA_normal`: part 1 of the page, model A from normal data —
-  blow-up at `1 / λ₁(0)`, the normalised matrix tending to `u₁ u₁ᵀ`, which is balanced when
-  `u₁` is nowhere zero.
+  the flow reaching `t* = 1 / λ₁(0)` and blowing up there, with the normalised matrix tending
+  to `u₁ u₁ᵀ`, which is balanced when `u₁` is nowhere zero.
 * `exists_isSolutionA_Ici_iff_of_symmetric`: the rest of part 1, model A from symmetric data
   — a forward solution for all time exists exactly when no eigenvalue is positive.
 * `tendsto_normalize_of_isSolutionA`: part 2, model A from general data — the normalised
   matrix tends to the normalisation of `u₁ v₁ᵀ`, the right and left eigenvectors of the
-  dominant eigenvalue.
+  dominant eigenvalue. Part 2's closing clause, that this limit is generically not balanced,
+  is not stated: it quantifies over a generic set of data that the page does not name.
 * `isSolutionB_skew_conserved_and_blowUp`: part 3, model B — the skew part is conserved, and a
   solution whose skew part is nonzero blows up in finite time.
 
@@ -110,9 +111,9 @@ theorem_wanted isBalanced_vecMulVec (w : Fin n → ℝ) (hw : ∀ i, w i ≠ 0) 
 Theorem 2). Let `X` solve `Ẋ = X²` from a normal initial matrix `X 0` whose spectrum contains
 a positive real eigenvalue `lam` with eigenvector `u` of Euclidean norm one, every other real
 eigenvalue being smaller and the eigenspace at `lam` being the line through `u`, which is what
-makes `lam` simple for a normal matrix. Then a solution on `[0, t*)`, `t* = 1/lam`, has
-Frobenius norm tending to infinity at `t*`, and its normalised matrix tends to `u uᵀ` there;
-so the normalised network is balanced once `u` has no zero entry.
+makes `lam` simple for a normal matrix. Then the flow from `X 0` reaches `t* = 1/lam`, and a
+solution on `[0, t*)` has Frobenius norm tending to infinity at `t*` and normalised matrix
+tending to `u uᵀ` there; so the normalised network is balanced once `u` has no zero entry.
 
 Source: Traag, Van Dooren and De Leenheer (2013), Supporting Text S1, Theorem 2. -/
 theorem_wanted blowUp_and_tendsto_of_isSolutionA_normal (X : ℝ → Matrix (Fin n) (Fin n) ℝ)
@@ -122,7 +123,8 @@ theorem_wanted blowUp_and_tendsto_of_isSolutionA_normal (X : ℝ → Matrix (Fin
     (hdim : ∀ y : Fin n → ℝ, (X 0) *ᵥ y = lam • y → ∃ c : ℝ, y = c • u)
     (hsimple : ∀ (μ : ℝ) (v : Fin n → ℝ), v ≠ 0 → (X 0) *ᵥ v = μ • v → μ ≠ lam → μ < lam)
     (hsol : IsSolutionA X (Set.Ico 0 (1 / lam))) :
-    Tendsto (fun t => ‖X t‖) (𝓝[<] (1 / lam)) atTop ∧
+    (∃ Y : ℝ → Matrix (Fin n) (Fin n) ℝ, Y 0 = X 0 ∧ IsSolutionA Y (Set.Ico 0 (1 / lam))) ∧
+      Tendsto (fun t => ‖X t‖) (𝓝[<] (1 / lam)) atTop ∧
       Tendsto (fun t => normalize (X t)) (𝓝[<] (1 / lam)) (𝓝 (vecMulVec u u)) ∧
       ((∀ i, u i ≠ 0) → IsBalanced (vecMulVec u u))
 
