@@ -6,7 +6,7 @@ Give a vertex on $k$ blue circles initial charge $k-3$. In Step 1, for each bad 
 
 ## Depends on
 
-- [Spherical great-circle arrangements](great-circle-arrangements.md)
+- [Spherical great-circle arrangements](../great-circle-arrangements.md)
 - [Charges in the blue arrangement through Step 3](blue-arrangement-charge-transfers.md)
 
 ## Sources
