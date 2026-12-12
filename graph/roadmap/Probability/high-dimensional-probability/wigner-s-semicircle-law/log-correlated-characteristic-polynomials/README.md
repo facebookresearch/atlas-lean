@@ -12,7 +12,7 @@ Random matrix characteristic polynomials as one-dimensional log-correlated Gauss
 - [Bramson–Aïdékon convergence of the branching random walk extremum](bramson-aidekon-maximum-of-branching-random-walk.md)
 - [Tightness of the centered maximum of the CUE and circular beta-ensemble characteristic polynomial](cue-and-cbe-characteristic-polynomial-maximum-tightness.md)
 - [Paquette–Zeitouni convergence in law of the CUE and CbetaE maximum](paquette-zeitouni-extremal-landscape-cbe.md)
-- [Maximum of the characteristic polynomial and optimal rigidity of Wigner matrices](gue-and-wigner-characteristic-polynomial-maximum.md)
+- [Wigner characteristic-polynomial maxima and rigidity](wigner-maxima-and-rigidity/README.md)
 - [Critical Gaussian multiplicative chaos and the derivative martingale](critical-gaussian-multiplicative-chaos-derivative-martingale.md)
 - [Existence of 1D critical Gaussian multiplicative chaos and Seneta–Heyde equivalence](critical-gmc-existence-and-seneta-heyde-equivalence.md)
 - [Convergence of CUE characteristic polynomial powers to 1D Gaussian multiplicative chaos](subcritical-gmc-convergence-of-cue-characteristic-polynomials.md)
