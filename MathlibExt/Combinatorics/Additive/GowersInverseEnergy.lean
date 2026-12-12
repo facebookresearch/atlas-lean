@@ -101,8 +101,10 @@ private theorem le_one_corr (f : G → ℂ) (hf : ∀ x, ‖f x‖ ≤ 1) (h : G
   simpa only [norm_mul, Complex.norm_conj, χ.norm_apply, mul_one] using
     norm_mulDeriv_le_one f hf h x
 
-/-- The `U²` bound for a trilinear average with arguments `h`, `x`, and `h + x` in a group
-of odd order. This is the three-term progression bound after a change of variables. -/
+/-- **Trilinear average bounded by the `U²` norm.** Let `G` be a finite abelian group of odd
+order and let `a b c : G → ℂ` be bounded by `1`. Then
+`‖𝔼_{h, x} a(h) b(x) c(h + x)‖ ≤ ‖a‖_{U²}`. This is `norm_apCountThree_le_gowersNorm_two`
+after the substitution `x = h + 2r`, a bijection because `|G|` is odd. -/
 public theorem norm_expect_add_trilinear_le_gowersNorm_two (hG : (Fintype.card G).Coprime 2)
     (a b c : G → ℂ) (ha : ∀ x, ‖a x‖ ≤ 1) (hb : ∀ x, ‖b x‖ ≤ 1) (hc : ∀ x, ‖c x‖ ≤ 1) :
     ‖𝔼 h, 𝔼 x, a h * b x * c (h + x)‖ ≤ gowersNorm 2 a := by
@@ -320,11 +322,15 @@ private theorem expect_gowersPow_two_phaseBand {B : Type*} [AddCommGroup B]
   exact Complex.ofReal_injective hsum
 
 open Classical in
-/-- Quantitative additive energy of the graph of the phase derivative. If `2a ≤ ‖f‖_{U³}`
-for a `1`-bounded function on an odd-order group, one can choose frequencies on a set of
-shifts so that each derivative has correlation at least `a⁴` and their graph has energy at
-least `a³² |G|³`. The set of shifts has size at least `a⁸ |G|`. This is the phase-derivative
-argument of Green and Tao, Proposition 5.1 (arXiv:math/0503014), with `a = η / 2`. -/
+/-- **Phase-derivative graph with large additive energy.** Let `G` be a finite abelian group of
+odd order, let `e : B ≃+ AddChar G ℂ` identify the characters of `G` with an additive group `B`,
+let `f : G → ℂ` be bounded by `1`, and let `0 < a` with `2a ≤ ‖f‖_{U³}`. Then there are a set
+`H ⊆ G` with `|H| ≥ a⁸ |G|` and frequencies `ξ : G → B` such that
+`‖𝔼_x f(x) conj f(x + h) conj (e (ξ h) x)‖ ≥ a⁴` for every `h ∈ H`, and the graph
+`{(h, ξ h) : h ∈ H} ⊆ G × B` has additive energy at least `a³² |G|³`. Adapted from
+Proposition 5.1 of Green and Tao (arXiv:math/0503014), with `a = η / 2`: theirs holds in every
+finite abelian group with energy `2⁻⁸ η⁶⁴ |G|³`; for odd order the three-term progression bound
+replaces their two Cauchy–Schwarz steps. -/
 public theorem exists_phase_derivative_graph {B : Type*} [AddCommGroup B]
     [DecidableEq G] [DecidableEq B]
     (e : B ≃+ AddChar G ℂ) (hG : (Fintype.card G).Coprime 2)

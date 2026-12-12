@@ -280,10 +280,15 @@ private theorem exists_symmetric_restriction (V : Submodule 𝔽 E) (B : V →�
   exact sub_eq_zero.mp h0
 
 open Classical in
-/-- A large trilinear average twisted by a bilinear phase on `V × E` gives a quadratic
-correlation on a coset of a subspace of `V`. The additional codimension is at most `δ⁻²`,
-and the correlation is at least `δ²`. The proof uses the radical of the alternating part on
-`V` and the `U²` inverse theorem, following Green and Tao, arXiv:math/0503014, §6. -/
+/-- **Quadratic correlation from a bilinear-twisted trilinear average.** Let `E` be a finite
+`𝔽₅`-vector space, `V ≤ E` a subspace, `B : V → E → 𝔽₅` bilinear, and `a : V → ℂ`,
+`b f : E → ℂ` bounded by `1`. Write `e₅` for the standard additive character of `𝔽₅`. If
+`0 < δ ≤ ‖𝔼_{h ∈ V, x ∈ E} a(h) b(x + h) f(x) e₅(B(h, x))‖`, then there are a subspace
+`W ≤ E` with `codim W ≤ codim V + δ⁻²`, a point `y` and a function `q : E → 𝔽₅` whose third
+differences vanish everywhere on `E` such that `‖𝔼_{x ∈ y + W} f(x) conj (e₅(q(x)))‖ ≥ δ²`.
+The proof passes to the radical of the alternating part of `B` on `V`, where `B` is symmetric,
+and applies the `U²` inverse theorem: steps 2 and 3 of §6 of Green and Tao
+(arXiv:math/0503014). -/
 public theorem exists_quadratic_correlation_of_bilinear (V : Submodule 𝔽 E)
     (B : V →ₗ[𝔽] E →ₗ[𝔽] 𝔽) (a : V → ℂ) (b f : E → ℂ)
     (ha : ∀ x, ‖a x‖ ≤ 1) (hb : ∀ x, ‖b x‖ ≤ 1) (hf : ∀ x, ‖f x‖ ≤ 1)
