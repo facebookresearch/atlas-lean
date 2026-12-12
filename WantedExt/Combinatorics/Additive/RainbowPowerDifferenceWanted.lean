@@ -19,6 +19,7 @@ public import MathlibExt.Combinatorics.Additive.RainbowPowerDifferenceShift
 public import MathlibExt.Combinatorics.Additive.RainbowPowerDifferenceRainbowFreePowDiffIff
 public import MathlibExt.Combinatorics.Additive.RainbowPowerDifferenceNotBothAPropertyOfCoprime
 public import MathlibExt.Combinatorics.Additive.RainbowPowerDifferenceExistsRainbowPowDiffOfCoprimePairs
+public import MathlibExt.Combinatorics.Additive.RainbowPowerDifferenceExistsCardColorClassLeDivMinFacOfRainbowFreePowDiff
 
 /-! # Rainbow-free colorings for `x - y = z ^ k`
 
@@ -51,21 +52,6 @@ public theorem_wanted exists_rainbow_powDiff_of_upperDensity (k : ℕ) (hk : 2 �
         (((Finset.Icc 1 N).filter fun x => c x = i).card : ℝ) / N) :
     ∃ x y z : ℕ, 0 < x ∧ 0 < y ∧ 0 < z ∧ x = y + z ^ k ∧
       c x ≠ c y ∧ c y ≠ c z ∧ c x ≠ c z
-
-/-- **Small color classes in rainbow-free 3-colorings modulo an odd integer.** Let $n$ be an odd
-natural number, let $r_1$ be its smallest prime factor (with $r_1 = 1$ when $n = 1$), let $k$ be a
-natural number, and let $c$ be a coloring of $\mathbb{Z}/n\mathbb{Z}$ with three colors that uses
-every color and is rainbow-free for $x - y = z^k$: no $x, y, z \in \mathbb{Z}/n\mathbb{Z}$ with
-$x - y = z^k$ have $c(x), c(y), c(z)$ pairwise distinct. Then some color class has at most
-$n / r_1$ elements.
-
-Source: Katie Ansaldi, Gabriel Cowley, Eric Green, Kihyun Kim and JT Rapp, *Rainbow-Free
-Colorings and Rainbow Numbers for x-y=z^k*, INTEGERS 24 (2024), Article A105, Theorem 4
-(`integers-2024-A105-thm-4`). -/
-public theorem_wanted exists_card_colorClass_le_div_minFac_of_rainbowFree_powDiff
-    (n k : ℕ) (hn : Odd n) (c : ZMod n → Fin 3) (hc : Function.Surjective c)
-    (hrf : ∀ x y z : ZMod n, x - y = z ^ k → ¬ (c x ≠ c y ∧ c y ≠ c z ∧ c x ≠ c z)) :
-    ∃ i : Fin 3, Nat.card {a : ZMod n // c a = i} ≤ n / n.minFac
 
 /-- **Rainbow number of the power-difference equation modulo a prime, even exponent.** Let $p$ be
 a prime and $k$ an even natural number. A coloring of $\mathbb{Z}/p\mathbb{Z}$ with $r$ colors is

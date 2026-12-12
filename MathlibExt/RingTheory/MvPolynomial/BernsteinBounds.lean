@@ -228,10 +228,7 @@ theorem eval_pos_of_bernsteinCoeff_box {n : ι → ℕ} {p : MvPolynomial ι ℝ
     (hc : ∀ k : (i : ι) → Fin (n i + 1),
       0 < bernsteinCoeff n (boxPullback a b p) (fun i => k i)) : 0 < eval x p := by
   classical
-  choose t ht heq using fun i => exists_unit_parameter (hab i) (hx i)
-  have h := eval_pos_of_bernsteinCoeff
-    (fun i => (degreeOf_boxPullback_le a b p i).trans (hp i)) ht hc
-  rw [eval_boxPullback] at h
-  simpa only [heq] using h
+  exact lt_of_lt_of_le ((lt_inf'_iff ..).mpr (fun k _ => hc k))
+    (eval_mem_Icc_bernsteinCoeff_box hp hab hx).1
 
 end MvPolynomial

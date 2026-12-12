@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "CSLibExt/Logics/LTL/FragmentBuchi.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "77b6ff1b6f7b8237aabc324e3e08b63e9fd476e9924dc6a25f18872976b1b0d7", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 4264b5095 (Recognize full LTL and check finite models). Also: Restate docstrings to match the Lean statements (Atlas wiki audit, #989). Also: obtains the intersection and union automata in exists_buchi_of_safety from Atlas's Buchi.exists_buchi_inf and Buchi.exists_buchi_sup, adding a non-public import of CSLibExt.Computability.Languages.OmegaRegularClosure (quality pass); no statement or docstring changes.", "upstream_sha256": "6b646cf3180fa9b94d1d4d5499c1ada66f82c18c54ad605d9a117c0f4f2889b8"}
-  ]
-}

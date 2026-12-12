@@ -47,17 +47,25 @@ def pathWithFiniteReciprocalIntegrals : Prop :=
         MeasureTheory.IntegrableOn (fun t => ‖f (γ t)‖ ^ (-lam)) (Set.Ici 0)
 
 /--
-Resolved true: Lewis, Rossi and Weitsman proved it as a case of their Theorem 1, for `e ^ u` with
-`u` subharmonic in the plane and `max_{|z| = r} u(z) / log r → ∞`. Take `u = log |f|`, so that
-`e ^ (-λ u) = |f| ^ (-λ)` off the zeros of `f`; since `f` is not a polynomial,
-`log M(r) / log r → ∞`, where `M(r)` is the maximum of `|f|` on `|z| = r`. The growth condition
-cannot be dropped: for `u = 0` the integrand is `1`, whose integral along every path to `∞` is
-infinite. Huber had a path `C_λ` for each single `λ`, and Zhang the finite-order case.
-Source: T. F. Bloom, Erdős Problems, Problem #515, https://www.erdosproblems.com/515 (status
-PROVED); resolution: J. Lewis, J. Rossi and A. Weitsman, On the growth of subharmonic functions
-along paths, Ark. Mat. (1984), 109-119, erdosproblems.com/515: true; finite order by Zhang (1977),
-general case by Lewis, Rossi and Weitsman (for e^u with u subharmonic and
-max_{|z|=r} u / log r → ∞), https://www.erdosproblems.com/515.
+**Lewis–Rossi–Weitsman theorem on paths with finite reciprocal integrals.**
+For every entire function $f$ that is not a polynomial there is one path
+$\gamma : [0, \infty) \to \mathbb{C}$, parametrized by arc length (the variation of $\gamma$ on
+$[s, t]$ is $t - s$ whenever $0 \le s \le t$) and with $|\gamma(t)| \to \infty$ as $t \to \infty$,
+such that $\int_0^\infty |f(\gamma(t))|^{-\lambda} \, dt < \infty$ for every $\lambda > 0$. The same
+path serves every $\lambda$.
+
+Source claims: T. F. Bloom, *Erdős Problems*, Problem #515: "Let $f(z)$ be an entire function, not a
+polynomial. Does there exist a locally rectifiable path $C$ tending to infinity such that, for every
+$\lambda>0$, the integral $\int_C \lvert f(z)\rvert^{-\lambda} \mathrm{d}z$ is finite?" "Huber
+[Hu57] proved that for every $\lambda>0$ there is such a path $C_\lambda$ such that this integral is
+finite." "This is true. The case when $f$ has finite order was proved by Zhang [Zh77]. The general
+case was proved by Lewis, Rossi, and Weitsman [LRW84], who in fact proved this with $\lvert f\rvert$
+replaced by $e^u$ where $u$ is any subharmonic function." As recorded in Erdős Problems,
+Problem #515, the general case is due to Lewis, Rossi and Weitsman (1984, Ark. Mat.).
+
+Source: T. F. Bloom, *Erdős Problems*, Problem #515, <https://www.erdosproblems.com/515>; J. Lewis,
+J. Rossi and A. Weitsman, On the growth of subharmonic functions along paths, Ark. Mat. 22 (1984),
+109–119, <https://doi.org/10.1007/BF02384375>.
 -/
 public theorem_wanted pathWithFiniteReciprocalIntegrals_holds : pathWithFiniteReciprocalIntegrals
 

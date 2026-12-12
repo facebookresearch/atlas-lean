@@ -9,6 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Probability.Statistics.SummableCovarianceMean
+import Mathlib.Probability.UniformOn
+import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
 
 /-!
 # Tests for sample-mean consistency under summable autocovariances
@@ -64,5 +66,36 @@ example {Z : ℕ → Ω → (Fin 1 → ℝ)} (hZ : ∀ i j, MemLp (fun ω => Z i
 #print axioms MathlibExt.Probability.Statistics.SummableCovarianceMean.tendsto_integral_sq_mean_sub
 #print axioms MathlibExt.Probability.Statistics.SummableCovarianceMean.tendstoInMeasure_mean
 #print axioms MathlibExt.Probability.Statistics.SummableCovarianceMean.tendstoInMeasure_mean_pi
+
+/-! ### An uncorrelated sequence that is neither independent nor identically distributed -/
+
+private noncomputable abbrev U : Measure (Fin 3) := uniformOn Set.univ
+
+private def X : ℕ → Fin 3 → ℝ
+  | 0 => ![-1, 0, 1]
+  | 1 => ![1, -2, 1]
+  | _ + 2 => 0
+
+private lemma integral_three (f : Fin 3 → ℝ) : U[f] = (f 0 + f 1 + f 2) / 3 := by
+  rw [integral_fintype Integrable.of_finite, Fin.sum_univ_three]
+  simp [U, measureReal_def, uniformOn_univ, smul_eq_mul]; ring
+
+-- The second observation is a function of the first, with a different variance.
+example : let A := fun (n : ℕ) ω ↦ (n : ℝ)⁻¹ * ∑ i ∈ range n, X i ω
+    Tendsto (fun n ↦ ∫ ω, (A n ω - 0) ^ 2 ∂U) atTop (𝓝 0) ∧
+      TendstoInMeasure U A atTop (fun _ ↦ (0 : ℝ)) := by
+  have hX (i : ℕ) : MemLp (X i) 2 U := by
+    obtain ⟨C, hC⟩ := Finite.bddAbove_range (fun ω ↦ ‖X i ω‖)
+    exact MemLp.of_bound (measurable_of_finite _).aestronglyMeasurable C
+      (.of_forall fun ω ↦ hC (Set.mem_range_self ω))
+  have hm (i : ℕ) : U[X i] = 0 := by
+    rcases i with _ | _ | i <;> norm_num [X, integral_three]
+  refine l2_weak_law_of_uncorrelated (m := 0) (C := 2) hX ?_ hm ?_
+  · intro i j hij
+    rw [hm i, hm j]
+    rcases i with _ | _ | i <;> rcases j with _ | _ | j <;>
+      first | contradiction | norm_num [X, integral_three, Pi.mul_apply]
+  · intro i; rw [variance_eq_sub (hX i), hm]
+    rcases i with _ | _ | i <;> norm_num [X, integral_three, Pi.pow_apply]
 
 end MathlibExtTest.Probability.Statistics.SummableCovarianceMean

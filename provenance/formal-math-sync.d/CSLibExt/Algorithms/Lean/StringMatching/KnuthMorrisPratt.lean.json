@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "CSLibExt/Algorithms/Lean/StringMatching/KnuthMorrisPratt.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "be4d037a8ae2480dfa35d2d671f920e7668757112d23e1cbdfd42db85e1600a4", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 8efc5507b (Migrate ATLAS root libraries to Lean 4.35.0) Record the ATLAS-side changes already merged in fe958fe9484462f202f86e975aaff8dd18a5d407 (CSLibExt/Algorithms: retire private copies of Mathlib lemmas); the previous published hash predates those changes. Also: Restate docstrings to match the Lean statements (Atlas wiki audit, #964). Also adapted to the v4.36.0 toolchain bump: Batteries v4.36.0 moved its KMP prefix table to a separate package, so its prefix-table definitions, their `Inhabited` instance and `PrefixTable.size` are copied from Batteries with their copyright notice. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "f6a184cd127d436fa03bbee81418416ad6889d1af9a6f2bb091306b6256830fc"}
-  ]
-}

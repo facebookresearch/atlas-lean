@@ -1,0 +1,9 @@
+# Chaotic rate-network dynamical mean-field theory
+
+Sompolinsky–Crisanti–Sommers random recurrent rate networks, the circular-law instability threshold, dynamical mean-field Gaussian closure, Newtonian autocorrelation potential, and transition to chaos.
+
+- [Sompolinsky–Crisanti–Sommers random recurrent rate network](sompolinsky-crisanti-sommers-random-rate-network.md)
+- [Circular-law instability threshold of the silent state at unit coupling gain](linear-stability-threshold-at-unit-coupling-gain.md)
+- [Dynamical mean-field effective Gaussian process of random rate networks](scs-dynamical-mean-field-gaussian-process.md)
+- [Newtonian potential ODE and unique decaying autocorrelation of SCS DMFT](scs-autocorrelation-newton-potential-equation.md)
+- [Transition to chaos and maximal Lyapunov exponent in random rate networks](scs-transition-to-chaos-and-lyapunov-exponent.md)

@@ -20,7 +20,9 @@ module
 -- path `Mathlib/Algebra/Category/Grp/Monoidal.lean`,
 -- blob `8b91310c9117182a71ccf3d0cd58569c7f94830f`, authors Junyan Xu.
 -- Imports, private extensionality proofs, instance names and documentation are adapted.
--- The braiding spelling is corrected. See `BACKPORTS.md` for the removal condition.
+-- The braiding spelling is corrected. See [BACKPORTS.md](../../../BACKPORTS.md) for the
+-- removal condition. Before removing this file, repoint its importers and migrate the
+-- `…Compat` instance references and the braiding spelling.
 
 public import MathlibExt.Algebra.Category.Grp.ZModuleEquivalenceCompat
 public import MathlibExt.LinearAlgebra.TensorProduct.BasicCompat

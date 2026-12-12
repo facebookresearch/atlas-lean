@@ -1,0 +1,21 @@
+[
+ {
+  "id": "CM-HODGE-OPENAI-2026-10-06-THM1.1",
+  "title": "Rational Hodge conjecture for complex CM abelian varieties",
+  "status": "preprint (OpenAI, openai/math on GitHub, 2026-10-06); not independently checked",
+  "scope": "For every complex abelian variety A with complex multiplication and every codimension p ≥ 0, the Betti cycle-class map CH^p(A) ⊗ ℚ → H^{2p}(A, ℚ) ∩ H^{p,p}(A) is surjective. This is the CM case, not the general conjecture; downstream corollaries are not scored. October 6 preprint, Theorem 1.1",
+  "sources": [
+   {
+    "label": "October 6 preprint, Theorem 1.1",
+    "url": "https://raw.githubusercontent.com/openai/math/4eaee87548250b2682affda7d05d947c05554bae/preprints/The-rational-Hodge-conjecture-for-CM-abelian-varieties-October-6-2026/paper.pdf#page=1"
+   }
+  ],
+  "references": [
+   {
+    "label": "Public Lean solution (comparator)",
+    "url": "https://github.com/openai/math/blob/4eaee87548250b2682affda7d05d947c05554bae/lean/ComparatorChallenges/HodgeConjectureCMAbelianVarieties/Solution.lean#L10-L16"
+   }
+  ],
+  "note": "The public Lean solution has not been independently replayed or checked against Atlas."
+ }
+]

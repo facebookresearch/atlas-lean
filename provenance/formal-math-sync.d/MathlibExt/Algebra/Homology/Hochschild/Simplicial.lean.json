@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Algebra/Homology/Hochschild/Simplicial.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "073e913fff0ac90c29f8cce45a5eed4e73e79abff2d13ade6083782b0e79db38", "rationale": "Atlas copyright header and mathematical documentation for the actual coefficient-bar and tensor-coordinate comparisons, with the forward complex map going from tensor coordinates to the coefficient bar and its inverse returning tensor coordinates. Preserve the same degeneracy formulas, complex maps, compatible coefficient actions and independent universes.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "e3cc9206c2edc6179d914e92782c17989f7ce38f21f1cb22440fec2997571882"}
-  ]
-}

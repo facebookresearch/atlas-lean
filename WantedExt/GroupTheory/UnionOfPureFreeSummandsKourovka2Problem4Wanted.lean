@@ -22,7 +22,7 @@ public import Batteries.Util.ProofWanted
 public import Mathlib.LinearAlgebra.Dimension.Basic
 public import Mathlib.LinearAlgebra.FreeModule.Basic
 public import Mathlib.SetTheory.Cardinal.Aleph
-public import WantedExt.GroupTheory.PureSubgroupShared
+public import MathlibExt.GroupTheory.PureSubgroupSharedDefs
 
 @[expose] public section
 

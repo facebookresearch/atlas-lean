@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.NumberTheory.LSeries.OesterleDominatingSeriesBound
 public import MathlibExt.Analysis.MellinInverseComparisonOfMeasures
+public import MathlibExt.NumberTheory.ImaginaryQuadraticDiscriminant
 
 /-!
 # Comparing the integrals of `J(U*)` for comparable measures
@@ -151,5 +152,57 @@ theorem kernelIntegral_le_of_integrated_le {d M : ℝ} (hd : 0 < d) (hM : 0 < M)
   · rw [key μ]; exact mul_nonneg hc (h2.2.2.1 _ hx)
   · rw [key μ, key μ']
     exact mul_le_mul_of_nonneg_left h3 hc
+
+/-- **Comparing the integrals of `J(U*)` for comparable measures.** Let `-d` be a fundamental
+discriminant with `d > 4`, let `M > 0`, put `γ(s) = M^s Γ(s)²`, let `σ > 1`, and let
+`μ_1, …, μ_r` and `μ'_1, …, μ'_r` be positive measures on `(0, ∞)` with `∫ t^{-σ} dμ_j(t) < ∞` and
+`∫ t^{-σ} dμ'_j(t) < ∞` for each `j`, such that `∫_0^x μ_j((0, t]) dt ≤ ∫_0^x μ'_j((0, t]) dt` for
+every `j` and every `x ≥ 0`. Then, with the kernel `(s - 1/2)^{-3}` of Oesterlé's (3.4.2),
+$$\int_{\sigma - i\infty}^{\sigma + i\infty} d^{s - 1/2} \gamma(s + \tfrac12) \, \hat\mu_1(s) \cdots
+  \hat\mu_r(s) \, (s - \tfrac12)^{-3} \, \frac{ds}{2\pi i} \le
+  \int_{\sigma - i\infty}^{\sigma + i\infty} d^{s - 1/2} \gamma(s + \tfrac12) \,
+  \hat\mu'_1(s) \cdots \hat\mu'_r(s) \, (s - \tfrac12)^{-3} \, \frac{ds}{2\pi i},$$
+both sides being real; moreover the integrand on the left is integrable on the line and the left
+side is nonnegative.
+
+Here the measures are measures `μ j`, `μ' j` on `ℝ` restricted to `Ioi 0`,
+`μ̂_j(s) = ∫ t in Ioi 0, t ^ (-s) ∂μ j`, the integrals of the hypothesis are lower Lebesgue
+integrals over `Ioc 0 x`, the line integrals are `(2π)⁻¹ ∫_ℝ … dt` on `s = σ + it`, and `≤` is the
+order of `ComplexOrder`. This is `kernelIntegral_le_of_integrated_le` at `m = 3`.
+
+Source: recomputed; it is the comparison step of Oesterlé's (3.4.3), J. Oesterlé, *Nombres de
+classes des corps quadratiques imaginaires*, Séminaire Bourbaki
+exposé 631, Astérisque 121–122 (1985), 309–323, §3.4 (p. 317). -/
+theorem kernelIntegral_le_of_integrated_le_of_fundamental {d : ℤ}
+    (_hD : ImaginaryQuadraticDiscriminant.IsFundamentalImaginaryQuadraticDiscriminant (-d))
+    (hd : 4 < d)
+    {M : ℝ} (hM : 0 < M) {r : ℕ} {σ : ℝ} (hσ : 1 < σ) (μ μ' : Fin r → Measure ℝ)
+    (hμ : ∀ j, IntegrableOn (fun t : ℝ => t ^ (-σ)) (Ioi 0) (μ j))
+    (hμ' : ∀ j, IntegrableOn (fun t : ℝ => t ^ (-σ)) (Ioi 0) (μ' j))
+    (hle : ∀ j, ∀ x : ℝ, 0 ≤ x →
+      ∫⁻ t in Ioc 0 x, μ j (Ioc 0 t) ≤ ∫⁻ t in Ioc 0 x, μ' j (Ioc 0 t)) :
+    Integrable (fun t : ℝ =>
+        ((d : ℝ) : ℂ) ^ ((σ : ℂ) + t * I - 1 / 2) *
+          ((M : ℂ) ^ ((σ : ℂ) + t * I + 1 / 2) * Gamma ((σ : ℂ) + t * I + 1 / 2) ^ 2) *
+          (∏ j, ∫ u in Ioi 0, (u : ℂ) ^ (-((σ : ℂ) + t * I)) ∂μ j) *
+          (((σ : ℂ) + t * I - 1 / 2) ^ 3)⁻¹) ∧
+    0 ≤ (1 / (2 * Real.pi)) • ∫ t : ℝ,
+        ((d : ℝ) : ℂ) ^ ((σ : ℂ) + t * I - 1 / 2) *
+          ((M : ℂ) ^ ((σ : ℂ) + t * I + 1 / 2) * Gamma ((σ : ℂ) + t * I + 1 / 2) ^ 2) *
+          (∏ j, ∫ u in Ioi 0, (u : ℂ) ^ (-((σ : ℂ) + t * I)) ∂μ j) *
+          (((σ : ℂ) + t * I - 1 / 2) ^ 3)⁻¹ ∧
+    (1 / (2 * Real.pi)) • ∫ t : ℝ,
+        ((d : ℝ) : ℂ) ^ ((σ : ℂ) + t * I - 1 / 2) *
+          ((M : ℂ) ^ ((σ : ℂ) + t * I + 1 / 2) * Gamma ((σ : ℂ) + t * I + 1 / 2) ^ 2) *
+          (∏ j, ∫ u in Ioi 0, (u : ℂ) ^ (-((σ : ℂ) + t * I)) ∂μ j) *
+          (((σ : ℂ) + t * I - 1 / 2) ^ 3)⁻¹ ≤
+      (1 / (2 * Real.pi)) • ∫ t : ℝ,
+        ((d : ℝ) : ℂ) ^ ((σ : ℂ) + t * I - 1 / 2) *
+          ((M : ℂ) ^ ((σ : ℂ) + t * I + 1 / 2) * Gamma ((σ : ℂ) + t * I + 1 / 2) ^ 2) *
+          (∏ j, ∫ u in Ioi 0, (u : ℂ) ^ (-((σ : ℂ) + t * I)) ∂μ' j) *
+          (((σ : ℂ) + t * I - 1 / 2) ^ 3)⁻¹ :=
+  kernelIntegral_le_of_integrated_le (by have : (4 : ℝ) < d := by exact_mod_cast hd
+                                         linarith) hM (m := 3) (by norm_num) (by linarith)
+    μ μ' hμ hμ' hle
 
 end MetaMathlibExt

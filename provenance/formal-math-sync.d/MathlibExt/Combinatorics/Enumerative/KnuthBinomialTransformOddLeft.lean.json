@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/KnuthBinomialTransformOddLeft.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "50ae817270a75f8b25ab4af6dbc9a251726b9a00a4e2e7f185e1313f84b664f7", "rationale": "Move the wanted left-parity generalized-binomial transform and prove it by reflecting the polynomial identity as in Adegoke, Theorem 11, part 2, equation (39)."}
-  ]
-}

@@ -17,6 +17,8 @@ public import Mathlib.LinearAlgebra.Matrix.Symmetric
 public import Mathlib.Algebra.Ring.Periodic
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Analysis.Matrix.Normed
+public import MathlibExt.Analysis.ODE.LinearizedSpectralStability
+public import Domains.Biology.Neuroscience.WilsonCowanMoments
 
 @[expose] public section
 
@@ -27,71 +29,10 @@ open Polynomial
 
 noncomputable section
 
-/-- Independent entries of a symmetric correlation matrix, including its diagonal. -/
-abbrev CorrelationIndex (M : ℕ) := {p : Fin M × Fin M // p.1 ≤ p.2}
-
-/-- Coordinates for mean activities and symmetric correlations. -/
-abbrev MomentIndex (M : ℕ) := Fin M ⊕ CorrelationIndex M
-
-/-- The total input current `s_i = Σ_j w_ij ν_j + I_i` to population `i` (Touboul and Ermentrout
-(2011), eq. (5)). -/
-def input (M : ℕ) (w : Matrix (Fin M) (Fin M) ℝ) (I ν : Fin M → ℝ) (i : Fin M) : ℝ :=
-  (∑ j, w i j * ν j) + I i
-
-/-- The Wilson–Cowan vector field `ν_i ↦ -α_i ν_i + f_i(Σ_j w_ij ν_j + I_i)`. Touboul and Ermentrout
-(2011), eq. (1), write this field for relaxation rates `α_i > 0` and gains `f_i`, typically
-sigmoidal. -/
-def wcField (M : ℕ) (w : Matrix (Fin M) (Fin M) ℝ) (α I : Fin M → ℝ)
-    (f : Fin M → ℝ → ℝ) (ν : Fin M → ℝ) (i : Fin M) : ℝ :=
-  -α i * ν i + f i (input M w I ν i)
-
-/-- The symmetric correlation matrix represented by the independent correlation coordinates. -/
-def correlation (M : ℕ) (x : MomentIndex M → ℝ) (i j : Fin M) : ℝ :=
-  if h : i ≤ j then x (.inr ⟨(i, j), h⟩)
-  else x (.inr ⟨(j, i), le_of_lt (lt_of_not_ge h)⟩)
-
-/-- The infinite-size second-order moment field, with symmetric correlations `Δ_ij = Δ_ji`: the mean
-component is `-α_i ν_i + f_i(s_i) + ½ f_i''(s_i) Σ_k Σ_l w_ik w_il Δ_kl` and the correlation
-component is `-(α_i + α_j) Δ_ij + Σ_k (f_i'(s_i) w_ik Δ_kj + f_j'(s_j) w_jk Δ_ki)`, with `s_i` the
-input current. Touboul and Ermentrout (2011), eq. (7), for relaxation rates `α_i > 0` and
-twice-differentiable, typically sigmoidal gains; here a gain's derivatives are taken as `0` where it
-is not differentiable. -/
-def momentField (M : ℕ) (w : Matrix (Fin M) (Fin M) ℝ) (α I : Fin M → ℝ)
-    (f : Fin M → ℝ → ℝ) (x : MomentIndex M → ℝ) : MomentIndex M → ℝ
-  | .inl i => wcField M w α I f (x ∘ Sum.inl) i +
-      (1 / 2 : ℝ) * deriv (deriv (f i)) (input M w I (x ∘ Sum.inl) i) *
-        ∑ k, ∑ l, w i k * w i l * correlation M x k l
-  | .inr p =>
-      let i := p.val.1
-      let j := p.val.2
-      (-(α i + α j) * correlation M x i j + ∑ k,
-        (deriv (f i) (input M w I (x ∘ Sum.inl) i) * w i k * correlation M x k j +
-          deriv (f j) (input M w I (x ∘ Sum.inl) j) * w j k * correlation M x k i))
-
 /-- Embed a mean activity vector with identically zero correlations. -/
 def uncorrelated (M : ℕ) (ν : Fin M → ℝ) : MomentIndex M → ℝ
   | .inl i => ν i
   | .inr _ => 0
-
-/-- The matrix of the actual Fréchet derivative in the coordinate basis (`0` where the map is not
-differentiable). -/
-def jacobian {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (F : (ι → ℝ) → ι → ℝ) (x : ι → ℝ) : Matrix ι ι ℝ :=
-  LinearMap.toMatrix' (fderiv ℝ F x).toLinearMap
-
-/-- Characteristic polynomial after complexifying a real matrix. -/
-def characteristic {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (A : Matrix ι ι ℝ) : ℂ[X] :=
-  (A.map Complex.ofReal).charpoly
-
-/-- Exponential equilibrium stability criterion of Touboul and Ermentrout (2011) (proof of Theorem
-1): all roots have negative real part. -/
-def EquilibriumStable (p : ℂ[X]) : Prop :=
-  ∀ z : ℂ, p.IsRoot z → z.re < 0
-
-/-- Exponential instability criterion for equilibria: some root has positive real part. -/
-def EquilibriumUnstable (p : ℂ[X]) : Prop :=
-  ∃ z : ℂ, p.IsRoot z ∧ 0 < z.re
 
 /-- The neutral spectral criterion of Touboul and Ermentrout (2011) (proof of Theorem 1): no root
 has positive real part and some root lies on the imaginary axis. It asserts no nonlinear or
@@ -187,7 +128,6 @@ public theorem_wanted uncorrelated_stability (M : ℕ) (hM : 0 < M)
       let v := F (ν 0)
       Matrix.IsSymm (Matrix.vecMulVec v v) ∧ Matrix.vecMulVec v v ≠ 0 ∧
       Φ T * Matrix.vecMulVec v v * (Φ T).transpose = Matrix.vecMulVec v v)
-
 end
 
 end WantedExt.Biology.WilsonCowanStabilityWanted

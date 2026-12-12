@@ -87,26 +87,28 @@ lemma arcWalk_single_head {V E : Type*} {tail head : E → V} {o d : V} {a : E}
     (h : IsArcWalk tail head o d [a]) : head a = d :=
   h.2.2.2 a (by simp)
 
+/-- Dropping the first arc of a walk leaves a walk from that arc's head. -/
+theorem walk_tail {V E : Type*} {tail head : E → V} {o d : V} {a : E} {l : List E}
+    (h : IsArcWalk tail head o d (a :: l)) : IsArcWalk tail head (head a) d l := by
+  obtain ⟨-, -, hch, hlast⟩ := h
+  have hpair : ∀ b ∈ l.head?, head a = tail b := (List.isChain_cons.1 hch).1
+  have hch' : l.IsChain (fun a b => head a = tail b) := (List.isChain_cons.1 hch).2
+  refine ⟨?_, fun b hb => (hpair b hb).symm, hch', ?_⟩
+  · intro hl
+    subst hl
+    exact hlast a (by simp)
+  · cases l with
+    | nil => intro e he; simp at he
+    | cons b l' =>
+      rw [List.getLast?_cons_cons] at hlast
+      exact hlast
+
 /-- Dropping the first arc of a valid walk with at least two arcs leaves a valid
 walk from the head of the dropped arc. -/
 lemma arcWalk_tail_of_cons {V E : Type*} {tail head : E → V} {o d : V} {a b : E}
     {l : List E} (h : IsArcWalk tail head o d (a :: b :: l)) :
-    IsArcWalk tail head (head a) d (b :: l) := by
-  have hchain := List.isChain_cons.mp h.2.2.1
-  have hget : (a :: b :: l).getLast? = (b :: l).getLast? := List.getLast?_cons_cons
-  refine ⟨?_, ?_, hchain.2, ?_⟩
-  · intro hcon
-    simp at hcon
-  · intro e he
-    rw [List.head?_cons] at he
-    have heq : e = b := (Option.mem_some.mp he).symm
-    rw [heq]
-    exact (hchain.1 b (by simp)).symm
-  · intro e he
-    have he' : e ∈ (a :: b :: l).getLast? := by
-      rw [hget]
-      exact he
-    exact h.2.2.2 e he'
+    IsArcWalk tail head (head a) d (b :: l) :=
+  walk_tail h
 
 private lemma arcWalk_boundary_aux {V E : Type*} [Fintype V] [DecidableEq V] [Fintype E]
     [DecidableEq E] {tail head : E → V} (l : List E) :
@@ -124,42 +126,14 @@ private lemma arcWalk_boundary_aux {V E : Type*} [Fintype V] [DecidableEq V] [Fi
         mul_zero, Finset.sum_const_zero, sub_self]
   | cons a l' ih =>
       intro o d hl v
-      cases l' with
-      | nil =>
-          have htail : tail a = o := arcWalk_tail_head hl
-          have hhead : head a = d := arcWalk_single_head hl
-          subst htail
-          subst hhead
-          simp only [Matrix.mulVec, dotProduct, incidenceMatrix]
-          simp_rw [count_cons_add a []]
-          simp only [List.count_nil, Nat.cast_zero, zero_add]
-          rw [Finset.sum_eq_single a
-            (fun e _ hne => by rw [ite_eq_right hne, mul_zero])
-            (fun hcon => absurd (Finset.mem_univ a) hcon)]
-          simp [mul_one]
-      | cons b l'' =>
-          have htail : tail a = o := arcWalk_tail_head hl
-          have hwalk' : IsArcWalk tail head (head a) d (b :: l'') :=
-            arcWalk_tail_of_cons hl
-          have ih' := ih (head a) d hwalk' v
-          simp only [Matrix.mulVec, dotProduct, incidenceMatrix]
-          simp_rw [count_cons_add a (b :: l''), mul_add, Finset.sum_add_distrib]
-          have hsing : (∑ e,
-                (((if head e = v then (1 : ℝ) else 0) - (if tail e = v then 1 else 0)) *
-                  (if e = a then (1 : ℝ) else 0))) =
-              ((if head a = v then (1 : ℝ) else 0) - (if tail a = v then 1 else 0)) := by
-            rw [Finset.sum_eq_single a
-              (fun e _ hne => by rw [ite_eq_right hne, mul_zero])
-              (fun hcon => absurd (Finset.mem_univ a) hcon)]
-            simp [mul_one]
-          rw [hsing]
-          have hfirst : (∑ e,
-                (((if head e = v then (1 : ℝ) else 0) - (if tail e = v then 1 else 0)) *
-                  ((List.count e (b :: l'') : ℕ) : ℝ))) =
-              (if d = v then (1 : ℝ) else 0) - (if head a = v then 1 else 0) := by
-            simpa [Matrix.mulVec, dotProduct, incidenceMatrix] using ih'
-          rw [hfirst, htail]
-          ring
+      have hcount : (fun e => ((a :: l').count e : ℝ)) =
+          (fun e => (l'.count e : ℝ)) + Pi.single a 1 := by
+        funext e
+        simp [count_cons_add, Pi.single_apply]
+      rw [hcount, Matrix.mulVec_add, Pi.add_apply, ih (head a) d (walk_tail hl) v,
+        Matrix.mulVec_single_one, ← arcWalk_tail_head hl]
+      simp only [Matrix.col_apply, incidenceMatrix]
+      ring
 
 /-- Nonnegative path flows give nonnegative edge volumes: each term is a nonnegative flow
 times a traversal count. -/
@@ -236,146 +210,6 @@ theorem walk_singleton {V E : Type*} {tail head : E → V} {o d : V} {a : E}
     subst he
     exact hd
 
-/-- Prepending an arc leaving the origin to a walk out of its head gives a walk from the
-origin, when the arc meets the first arc of the walk. -/
-theorem walk_cons {V E : Type*} {tail head : E → V} {o d : V} {a : E} {l : List E}
-    (ht : tail a = o) (htl : IsArcWalk tail head (head a) d l)
-    (hchain : ∀ b ∈ l.head?, head a = tail b) : IsArcWalk tail head o d (a :: l) := by
-  obtain ⟨hnil, -, hch, hlast⟩ := htl
-  refine ⟨fun h => by simp at h, fun e he => ?_, List.isChain_cons.2 ⟨hchain, hch⟩,
-    fun e he => ?_⟩
-  · simp at he
-    subst he
-    exact ht
-  · cases l with
-    | nil =>
-      simp at he
-      subst he
-      exact hnil rfl
-    | cons b l' =>
-      rw [List.getLast?_cons_cons] at he
-      exact hlast e he
-
-/-- Appending an arc entering the destination to a walk ending at its tail gives a walk
-into the destination. -/
-theorem walk_snoc {V E : Type*} {tail head : E → V} {o d : V} {l : List E} {a : E}
-    (hp : IsArcWalk tail head o (tail a) l) (hd : head a = d) :
-    IsArcWalk tail head o d (l ++ [a]) := by
-  obtain ⟨hnil, hhead, hch, hlast⟩ := hp
-  refine ⟨fun h => by simp at h, fun e he => ?_, ?_, fun e he => ?_⟩
-  · cases l with
-    | nil =>
-      simp at he
-      subst he
-      exact (hnil rfl).symm
-    | cons b l' =>
-      simp at he
-      subst he
-      exact hhead b (by simp)
-  · exact hch.append (List.isChain_singleton a) (fun x hx y hy => by
-      simp at hy
-      subst hy
-      exact hlast x hx)
-  · rw [List.getLast?_concat] at he
-    simp at he
-    subst he
-    exact hd
-
-/-- Dropping the first arc of a walk leaves a walk from that arc's head. -/
-theorem walk_tail {V E : Type*} {tail head : E → V} {o d : V} {a : E} {l : List E}
-    (h : IsArcWalk tail head o d (a :: l)) : IsArcWalk tail head (head a) d l := by
-  obtain ⟨-, -, hch, hlast⟩ := h
-  have hpair : ∀ b ∈ l.head?, head a = tail b := (List.isChain_cons.1 hch).1
-  have hch' : l.IsChain (fun a b => head a = tail b) := (List.isChain_cons.1 hch).2
-  refine ⟨?_, fun b hb => (hpair b hb).symm, hch', ?_⟩
-  · intro hl
-    subst hl
-    exact hlast a (by simp)
-  · cases l with
-    | nil => intro e he; simp at he
-    | cons b l' =>
-      rw [List.getLast?_cons_cons] at hlast
-      exact hlast
-
-/-- A cons walk starts with an arc leaving the origin, and its tail is a walk from that
-arc's head. -/
-theorem walk_cons_pair {V E : Type*} {tail head : E → V} {o d : V} {a : E} {rest : List E}
-    (hl : IsArcWalk tail head o d (a :: rest)) :
-    tail a = o ∧ IsArcWalk tail head (head a) d rest := by
-  obtain ⟨h1, h2, h3, h4⟩ := hl
-  have htail : tail a = o := h2 a (by simp [List.head?_cons])
-  refine ⟨htail, ?_, ?_, ?_, ?_⟩
-  · intro hnil
-    subst hnil
-    exact h4 a (by simp [List.getLast?_singleton])
-  · intro e he
-    cases rest with
-    | nil => simp at he
-    | cons b rest' =>
-        rw [List.head?_cons, Option.mem_some] at he
-        cases he
-        exact (List.isChain_cons_cons.mp h3).1.symm
-  · cases rest with
-    | nil => exact List.isChain_nil
-    | cons b rest' => exact (List.isChain_cons_cons.mp h3).2
-  · intro e he
-    cases rest with
-    | nil => simp at he
-    | cons b rest' =>
-        have hgl := List.getLast?_cons_of_ne_nil (x := a) (xs := b :: rest') (by simp)
-        rw [hgl] at h4
-        exact h4 e he
-
-/-- Prepending an arc leaving the origin to a walk out of its head gives a walk from the origin. -/
-theorem walk_cons_mk {V E : Type*} {tail head : E → V} {o m : V} {a : E}
-    {rest : List E} (htail : tail a = o) (hr : IsArcWalk tail head (head a) m rest) :
-    IsArcWalk tail head o m (a :: rest) := by
-  obtain ⟨r1, r2, r3, r4⟩ := hr
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · intro hnil
-    cases hnil
-  · intro e he
-    rw [List.head?_cons, Option.mem_some] at he
-    rw [← he]
-    exact htail
-  · cases rest with
-    | nil => exact List.isChain_singleton a
-    | cons b rest' =>
-        have hb : tail b = head a := r2 b (by simp [List.head?_cons])
-        have hr3 : (b :: rest').IsChain (fun x y => head x = tail y) := r3
-        exact List.isChain_cons_cons.mpr ⟨hb.symm, hr3⟩
-  · intro e he
-    cases rest with
-    | nil =>
-        rw [List.getLast?_singleton, Option.mem_some] at he
-        cases he
-        exact r1 rfl
-    | cons b rest' =>
-        have hgl := List.getLast?_cons_of_ne_nil (x := a) (xs := b :: rest') (by simp)
-        rw [hgl] at he
-        exact r4 e he
-
-/-- An append walk splits at some middle event into walks on the two parts. -/
-theorem walk_append {V E : Type*} {tail head : E → V} {o d : V} {l1 l2 : List E}
-    (hl : IsArcWalk tail head o d (l1 ++ l2)) :
-    ∃ m, IsArcWalk tail head o m l1 ∧ IsArcWalk tail head m d l2 := by
-  induction l1 generalizing o with
-  | nil =>
-      rw [List.nil_append] at hl
-      refine ⟨o, ⟨?_, ?_, ?_, ?_⟩, hl⟩
-      · intro _
-        rfl
-      · intro e he
-        simp at he
-      · exact List.isChain_nil
-      · intro e he
-        simp at he
-  | cons a rest ih =>
-      rw [List.cons_append] at hl
-      obtain ⟨htail, hrest⟩ := walk_cons_pair hl
-      obtain ⟨m, h1, h2⟩ := ih hrest
-      exact ⟨m, walk_cons_mk htail h1, h2⟩
-
 /-- Two walks meeting at a middle event concatenate to a walk on the appended list. -/
 theorem walk_append_mk {V E : Type*} {tail head : E → V} {o m d : V} {l1 l2 : List E}
     (h1 : IsArcWalk tail head o m l1) (h2 : IsArcWalk tail head m d l2) :
@@ -412,6 +246,67 @@ theorem walk_append_mk {V E : Type*} {tail head : E → V} {o m d : V} {l1 l2 : 
             rw [hX] at he
             have he' : e ∈ (b :: rest').getLast? := by rw [hX]; exact he
             exact h2t e he'
+
+/-- Prepending an arc leaving the origin to a walk out of its head gives a walk from the
+origin, when the arc meets the first arc of the walk. -/
+theorem walk_cons {V E : Type*} {tail head : E → V} {o d : V} {a : E} {l : List E}
+    (ht : tail a = o) (htl : IsArcWalk tail head (head a) d l)
+    (hchain : ∀ b ∈ l.head?, head a = tail b) : IsArcWalk tail head o d (a :: l) := by
+  obtain ⟨hnil, -, hch, hlast⟩ := htl
+  refine ⟨fun h => by simp at h, fun e he => ?_, List.isChain_cons.2 ⟨hchain, hch⟩,
+    fun e he => ?_⟩
+  · simp at he
+    subst he
+    exact ht
+  · cases l with
+    | nil =>
+      simp at he
+      subst he
+      exact hnil rfl
+    | cons b l' =>
+      rw [List.getLast?_cons_cons] at he
+      exact hlast e he
+
+/-- Appending an arc entering the destination to a walk ending at its tail gives a walk
+into the destination. -/
+theorem walk_snoc {V E : Type*} {tail head : E → V} {o d : V} {l : List E} {a : E}
+    (hp : IsArcWalk tail head o (tail a) l) (hd : head a = d) :
+    IsArcWalk tail head o d (l ++ [a]) :=
+  walk_append_mk hp (walk_singleton rfl hd)
+
+/-- A cons walk starts with an arc leaving the origin, and its tail is a walk from that
+arc's head. -/
+theorem walk_cons_pair {V E : Type*} {tail head : E → V} {o d : V} {a : E} {rest : List E}
+    (hl : IsArcWalk tail head o d (a :: rest)) :
+    tail a = o ∧ IsArcWalk tail head (head a) d rest :=
+  ⟨arcWalk_tail_head hl, walk_tail hl⟩
+
+/-- Prepending an arc leaving the origin to a walk out of its head gives a walk from the origin. -/
+theorem walk_cons_mk {V E : Type*} {tail head : E → V} {o m : V} {a : E}
+    {rest : List E} (htail : tail a = o) (hr : IsArcWalk tail head (head a) m rest) :
+    IsArcWalk tail head o m (a :: rest) :=
+  walk_cons htail hr (fun b hb => (hr.2.1 b hb).symm)
+
+/-- An append walk splits at some middle event into walks on the two parts. -/
+theorem walk_append {V E : Type*} {tail head : E → V} {o d : V} {l1 l2 : List E}
+    (hl : IsArcWalk tail head o d (l1 ++ l2)) :
+    ∃ m, IsArcWalk tail head o m l1 ∧ IsArcWalk tail head m d l2 := by
+  induction l1 generalizing o with
+  | nil =>
+      rw [List.nil_append] at hl
+      refine ⟨o, ⟨?_, ?_, ?_, ?_⟩, hl⟩
+      · intro _
+        rfl
+      · intro e he
+        simp at he
+      · exact List.isChain_nil
+      · intro e he
+        simp at he
+  | cons a rest ih =>
+      rw [List.cons_append] at hl
+      obtain ⟨htail, hrest⟩ := walk_cons_pair hl
+      obtain ⟨m, h1, h2⟩ := ih hrest
+      exact ⟨m, walk_cons_mk htail h1, h2⟩
 
 /-- Total travel time on supplied routes, path side equals edge side: with link travel times
 `t` fixed at the induced volumes `x = edgeVolume edges f`, the flow-weighted sum of route

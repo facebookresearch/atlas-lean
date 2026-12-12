@@ -32,7 +32,7 @@ namespace MathlibExt.GraphTheory.DisjointSpanningTreesHamiltonianOpenGardenProbl
 Source: Open Problem Garden, What is the smallest number of disjoint spanning trees made a graph
 Hamiltonian (node 567; B. Goldengorin),
 http://www.openproblemgarden.org/op/what_is_the_smallest_number_of_disjoint_spanning_trees_made_a_graph_hamiltonian.
-UnsolvedMath record UM-00003282 (`OPG-567`), dataset ulamai/UnsolvedMath v1.8.0.
+UnsolvedMath record UM-00003282 (`OPG-567`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Vertices are `Fin n`, edge weights are positive reals (restricting to positive weights only weakens
 the positive answers, so their refutations are stronger). `IsSuccessiveShortest` lets each `Tᵢ` be

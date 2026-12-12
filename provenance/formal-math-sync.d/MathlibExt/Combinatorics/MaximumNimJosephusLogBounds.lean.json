@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/MaximumNimJosephusLogBounds.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "74f4e4d5f71ae7e452ee6f70a3767febde7aba34e7b67f0e547bc9814d83085f", "rationale": "Preserve the statement and docstring of josephus_eq_mul_sub_iterate_maximumNimH_between_log_bounds from WantedExt/Combinatorics/MaximumNimJosephusWanted.lean. Prove Theorem 4 by shifting the zero-orbit crossing (Theorem 3) and applying the bounds of Lemma 8."}
-  ]
-}

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/AlternatingSeriesContinuedFractionTwoStepPattern.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "493fda0a1798446668045885e7e3e3e221c4e4942e8a802c9ea368366d0cbdd2", "rationale": "Moved the two-step continued fraction pattern theorem from WantedExt/NumberTheory/AlternatingSeriesContinuedFractionWanted.lean when the wanted statement was proved; same name and statement. Also: The moved docstring keeps ATLAS-side text from WantedExt/NumberTheory/AlternatingSeriesContinuedFractionWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Share the convergent determinant calculation and derive the three-step divisibility and unit partial quotients from the alternating denominator recurrences."}
-  ]
-}

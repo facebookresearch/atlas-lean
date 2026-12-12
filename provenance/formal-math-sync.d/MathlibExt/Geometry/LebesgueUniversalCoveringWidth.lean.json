@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Geometry/LebesgueUniversalCoveringWidth.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "92f573f5e681252f2224f12c621edb01d8eff100923b08dd3ec16ac4c0274658", "rationale": "Move the directional width, constant-width predicate and covering reduction from the wanted module with their original names and definitions, and prove the reduction by diameter-preserving completion."}
-  ]
-}

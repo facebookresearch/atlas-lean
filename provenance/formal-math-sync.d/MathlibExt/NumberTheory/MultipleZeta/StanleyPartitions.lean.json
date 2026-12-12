@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/MultipleZeta/StanleyPartitions.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "fc1eba9719d79efb01df511a9eb899119dde9691e581900debb29072f9841d43", "rationale": "Move the Stanley-coordinate definitions and API and the statement of the transpose-sum identity from WantedExt/NumberTheory/QMultipleZetaValuesWanted.lean, preserving their names and proving the identity by the weight-preserving transpose involution. Also: Use the public one-part transpose equation to prove involutivity in that case."}
-  ]
-}

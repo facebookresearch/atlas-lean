@@ -328,6 +328,8 @@ $$
 m^d \, \mathrm{opx}(\lceil \lceil n / c_1 \rceil / m \rceil \, c_1, P, d).
 $$
 
+When $m = 0$, the quotient $\lceil n / c_1 \rceil / m$ is interpreted as zero.
+
 Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Lemma 5.10
 (`integers-2024-A1-lem-5-10`). -/
 public theorem opxD_dilate_le {d : ℕ} {P : Set (Fin d → ℝ)} (hP : P.Finite)

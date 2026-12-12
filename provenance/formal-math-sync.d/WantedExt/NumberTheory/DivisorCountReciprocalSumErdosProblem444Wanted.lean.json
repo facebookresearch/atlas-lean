@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/NumberTheory/DivisorCountReciprocalSumErdosProblem444Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e69197f1c101a2bc6c40d4d3d530b06621eb010d7d997d32dbb0397b2d8265fb", "rationale": "Corrects docstrings to match their declarations; declarations and proofs are unchanged. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "8e148a834e8866ec58c7d14487b651df7893bd949e67ac9bff4e4750b70923ec"}
-  ]
-}

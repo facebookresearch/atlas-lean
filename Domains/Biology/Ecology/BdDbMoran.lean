@@ -11,12 +11,12 @@ module
 public import Domains.Biology.Ecology.BirthDeathMoran
 public import Domains.Biology.Ecology.DeathBirthMoran
 public import Domains.Biology.PopulationGenetics.Moran
+public import Mathlib.Combinatorics.SimpleGraph.AdjMatrix
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 public import Mathlib.LinearAlgebra.Matrix.Notation
 public import Mathlib.LinearAlgebra.Matrix.Symmetric
 import MathlibExt.Combinatorics.SimpleGraph.EdgeBoundary
 import MathlibExt.Probability.MarkovChain.AbsorptionProbability
-import Mathlib.Combinatorics.SimpleGraph.AdjMatrix
 import Mathlib.LinearAlgebra.Matrix.Block
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.LinearCombination
@@ -113,8 +113,9 @@ of the counterexample) are undocumented parts of the model. Supporting public le
 `replacementMatrix_univ_univ`, `le_replacementMatrix_insert`, `exists_pow_pos_univ`,
 `sum_mul_sub_eq_sum_cut`, `sum_replacementMatrix_mul_eq_of_cut`,
 `fixationProbFrom_replacementMatrix_eq`, `fixationProbFrom_eq_zero_of_closed`,
-`exists_pos_of_connected`, and for each process the nonnegativity, normalisation and positivity of
-its weights, its stochasticity and the cancellation along the edges leaving `S`.
+`exists_pos_of_connected`, `birthDeath_transitionMatrix_eq_bdMatrix`, and for each process the
+nonnegativity, normalisation and positivity of its weights, its stochasticity and the cancellation
+along the edges leaving `S`.
 
 ## References
 
@@ -759,7 +760,7 @@ section BirthDeath
 
 -- On a graph without isolated vertices, the birth-death Moran process of `BirthDeathMoran` with
 -- mutant fitness `r` and resident fitness `1` is Bd updating on the unit weights of the edges.
-private theorem birthDeath_transitionMatrix_eq_bdMatrix (G : SimpleGraph V) [DecidableRel G.Adj]
+theorem birthDeath_transitionMatrix_eq_bdMatrix (G : SimpleGraph V) [DecidableRel G.Adj]
     (hdeg : ∀ v, G.degree v ≠ 0) (r : ℝ) :
     BirthDeathMoran.transitionMatrix G (fun _ => r) (fun _ => 1) =
       bdMatrix (G.adjMatrix ℝ) r := by

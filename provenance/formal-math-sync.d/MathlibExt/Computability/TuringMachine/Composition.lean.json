@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Computability/TuringMachine/Composition.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "64e67792e44cefb7332fa9e513ba50f6d689b7f8c8abf541efb787cc12ef10bb", "rationale": "Header change: ATLAS keeps the upstream Apache 2.0 attribution block for Joshua Tan's millennium-cook-levin port after the Meta header and adds a `Copyright 2026 Joshua Tan.` line to it; the code is identical to formal-math at the pin. Restate docstrings to match the Lean statements (Atlas wiki audit, #990). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "16901da692fc0db255744390af627f16016ba5d73d81bf69f845659fcfeda5b0"}
-  ]
-}

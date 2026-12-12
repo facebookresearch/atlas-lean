@@ -35,7 +35,7 @@ statements are unchanged. Source: E. Fedorov, 'Симметрія правиль
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.Geometry.CrystallographicShared
+public import MathlibExt.Geometry.CrystallographicShared
 public import Mathlib
 
 @[expose] public section

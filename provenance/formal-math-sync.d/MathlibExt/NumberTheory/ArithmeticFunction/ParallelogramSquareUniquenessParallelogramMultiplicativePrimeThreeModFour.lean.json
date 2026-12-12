@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/ArithmeticFunction/ParallelogramSquareUniquenessParallelogramMultiplicativePrimeThreeModFour.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "51c838035ec386af6d63a0a2353134e0f17ed25dce53e7c62a53912d63136f91", "rationale": "Retain the proof of Park’s Theorem 6 migrated from ParallelogramSquareUniquenessWanted.lean and expose the unchanged smooth_eq_sq helper for reuse. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
-  ]
-}

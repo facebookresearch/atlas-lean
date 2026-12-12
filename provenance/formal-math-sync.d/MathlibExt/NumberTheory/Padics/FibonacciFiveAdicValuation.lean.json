@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/Padics/FibonacciFiveAdicValuation.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4429192a54b007d5d0ced5b40f876d06c6efedec1fc6a2f184caefa7532cf5ba", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #973). Also adapted to the Lean, Mathlib, CSLib and Physlib v4.36.0 API changes (toolchain bump); formal-math needs the same changes when it moves to v4.36.0. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "6f76f642d42533e57df52453ecf40155fc658f33656bb35cffcaec51e826b8ec"}
-  ]
-}

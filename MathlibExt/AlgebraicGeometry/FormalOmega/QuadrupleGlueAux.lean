@@ -32,6 +32,7 @@ module
 public import MathlibExt.AlgebraicGeometry.FormalOmega.DrinfeldDatum
 import MathlibExt.AlgebraicGeometry.FormalOmega.InvertibleModule
 import MathlibExt.AlgebraicGeometry.FormalOmega.QuadrupleBaseChange
+import MathlibExt.AlgebraicGeometry.FormalOmega.QuadrupleBaseChangeAux
 
 /-!
 # Auxiliary lemmas for gluing Drinfeld data
@@ -167,17 +168,8 @@ theorem isLocalizedModule_linB (y : B) [IsLocalization.Away (algebraMap B A y) C
   have : IsScalarTower B A N := ⟨fun b a n => by
     change (algebraMap A C (b • a)) • n = b • ((algebraMap A C a) • n)
     rw [Algebra.smul_def, map_mul, ← IsScalarTower.algebraMap_apply, mul_smul, algebraMap_smul]⟩
-  let τA : M →ₗ[A] N :=
-    { toFun := τ
-      map_add' := fun a b => map_add τ a b
-      map_smul' := fun a m => by rw [LinearMap.map_smulₛₗ]; rfl }
-  have hsurj : Function.Surjective (τA.liftBaseChange C) := by
-    rw [← LinearMap.range_eq_top, LinearMap.range_liftBaseChange, ← top_le_iff, ← hτ]
-    exact Submodule.span_mono (by rintro _ ⟨t, rfl⟩; exact ⟨t, rfl⟩)
-  have hbc : IsBaseChange C τA :=
-    IsBaseChange.of_equiv
-      (LinearEquiv.ofBijective _ (Module.Invertible.bijective_of_surjective hsurj))
-      (fun t => by rw [LinearEquiv.ofBijective_apply, LinearMap.liftBaseChange_tmul, one_smul])
+  let τA : M →ₗ[A] N := DrinfeldDatum.LocBC.τB 𝒪 M N τ
+  have hbc : IsBaseChange C τA := DrinfeldDatum.LocBC.isBaseChange_τB M N τ hτ
   have hA : IsLocalizedModule (Submonoid.powers (algebraMap B A y)) τA :=
     (isLocalizedModule_iff_isBaseChange (Submonoid.powers (algebraMap B A y)) C τA).mpr hbc
   have : IsLocalizedModule ((Submonoid.powers y).map (algebraMap B A)) τA := by
@@ -414,14 +406,8 @@ theorem isBaseChange_τB
     (τ : T →ₛₗ[((IsScalarTower.toAlgHom 𝒪 B C : B →ₐ[𝒪] C) : B →+* C)] T')
     (hτ : Submodule.span C (Set.range τ) = ⊤) :
     IsBaseChange C (τB T T' τ) := by
-  have hsurj : Function.Surjective ((τB T T' τ).liftBaseChange C) := by
-    rw [← LinearMap.range_eq_top, LinearMap.range_liftBaseChange, ← top_le_iff, ← hτ]
-    apply Submodule.span_mono
-    rintro _ ⟨t, rfl⟩
-    exact ⟨t, rfl⟩
-  have hbij := Module.Invertible.bijective_of_surjective hsurj
-  exact IsBaseChange.of_equiv (LinearEquiv.ofBijective _ hbij) (fun t => by
-    rw [LinearEquiv.ofBijective_apply, LinearMap.liftBaseChange_tmul, one_smul])
+  change IsBaseChange C (DrinfeldDatum.LocBC.τB 𝒪 T T' τ)
+  exact DrinfeldDatum.LocBC.isBaseChange_τB T T' τ hτ
 
 /-- The composite `T → T' → (T')_y` of a semilinear map with the stalk map at `y`. -/
 noncomputable def γ (τ : T →ₛₗ[((IsScalarTower.toAlgHom 𝒪 B C : B →ₐ[𝒪] C) : B →+* C)] T')

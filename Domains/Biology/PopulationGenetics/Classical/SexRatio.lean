@@ -94,10 +94,8 @@ theorem W_lt_W_half {x ε : ℝ} (hx0 : 0 < x) (hx1 : x < 1) (hx : x ≠ 1 / 2) 
   have hz0 : 0 < z := by nlinarith
   have hz1 : z < 1 := by nlinarith
   have hd : W (1 / 2) z - W x z = 2 * ε * (x - 1 / 2) ^ 2 / (z * (1 - z)) := by
-    have h1 : (1 - z) ≠ 0 := by linarith
-    unfold W
-    field_simp
-    rw [hz]
+    rw [← sub_sub_sub_cancel_right (W (1 / 2) z) (W x z) (W z z), W_sub_W_self hz0 hz1,
+      W_sub_W_self hz0 hz1, hz]
     ring
   have hpos : 0 < 2 * ε * (x - 1 / 2) ^ 2 / (z * (1 - z)) := by
     have : 0 < (x - 1 / 2) ^ 2 := by

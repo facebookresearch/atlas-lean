@@ -11,12 +11,16 @@ module
 public import MathlibExt.NumberTheory.LSeries.OesterleResidueEvaluation
 public import MathlibExt.NumberTheory.LSeries.OesterleLogDerivativeBound
 public import MathlibExt.NumberTheory.LSeries.OesterlePathBound
+public import MathlibExt.NumberTheory.LSeries.OesterleParameter
+public import MathlibExt.NumberTheory.QuadraticForms.GaussClassNumber
+public import MathlibExt.NumberTheory.ImaginaryQuadraticDiscriminant
 
 /-!
-# Oesterlé's (3.5.6): the lower bound for `J(U)`
+# Oesterlé's lower bound for `J(U)`
 
-From the evaluation of `J(U)` by the residue theorem and the bounds (3.5.2)–(3.5.4) for the
-partial Euler product, `|J(U)| ≥ |c₁| α₆ log d ∏_{p ∈ P} |G_p(1)|` whenever `α₆ ≥ 0`
+From the evaluation of `J(U)` by the residue theorem and the bounds for the partial Euler product
+`G(U, s)` (lower bounds for `|G(U, 1)|` and `Re (G'(U, 1)/G(U, 1))`, and an upper bound for
+`|G(U, s)|` on `Re s ≥ 3/4`), `|J(U)| ≥ |c₁| α₆ log d ∏_{p ∈ P} |G_p(1)|` whenever `α₆ ≥ 0`
 (`MetaMathlibExt.OesterleFundamentalIdentity.closingAlphaSix`,
 `MetaMathlibExt.OesterleFundamentalIdentity.closingAlphaSix_mul_le_norm_oesterleIntegral`).
 -/
@@ -49,23 +53,26 @@ private lemma alphaSix_identity {c a₂ S a₃ r c₃ k Pr L : ℝ} (hc : c ≠ 
   field_simp
   ring
 
-/-- **Oesterlé's (3.5.6).** Assume the hypotheses of the evaluation of `J(U)` by the residue
-theorem (`oesterleIntegral_partialEuler_eq`: `d ≥ 1`, `M > 0`, (C2), `Ψ'` the holomorphic
-extension of `Ψ = L(ψ, ·)` to an open set `W ⊇ {Re s ≥ 1}` with `γΨ'` of rapid decay, a simple
-zero `Ψ' = (s - 1) Ψ₁` at `1`, `σ > 3/2`, `0 < η ≤ 1/4`, `η' > 0`, and the rectangle
-`[1 - η, σ] × [-η', η']` contained in `W`), with `c₁ = M Ψ₁(1)`,
-`c₂ = φ'(1)/φ(1)` for `φ(s) = M^s Γ(s)² Ψ₁(s)`, and `c₃` the constant of (3.2.2). Let `V ≥ e²`
-and let `P` be a finite set of primes such that the Euler factors at the primes `p < U` have
-Oesterlé's shape (`LocalShapeBelow`). If `α₆ ≥ 0` (`closingAlphaSix`), then
+/-- **The lower bound for `J(U)` with explicit constants.** Assume the hypotheses of the evaluation
+of `J(U)` by the residue theorem (`oesterleIntegral_partialEuler_eq`: `d ≥ 1`, `M > 0`, (C2), `Ψ'`
+the holomorphic extension of `Ψ = L(ψ, ·)` to an open set `W ⊇ {Re s ≥ 1}` with `γΨ'` of rapid
+decay, a simple zero `Ψ' = (s - 1) Ψ₁` at `1`, `σ > 3/2`, `0 < η ≤ 1/4`, `η' > 0`, and the rectangle
+`[1 - η, σ] × [-η', η']` contained in `W`), with `c₁ = M Ψ₁(1)`, `c₂ = φ'(1)/φ(1)` for
+`φ(s) = M^s Γ(s)² Ψ₁(s)`, and `c₃` the constant of its bound `|J₁(U)| ≤ c₃ B` on the remainder
+`J₁(U)`, for every bound `B` of `|G(U, s)|` on the path `Δ`. Let `V ≥ e²` and let `P` be a finite
+set of primes such that the Euler factors at the primes `p < U` have Oesterlé's shape
+(`LocalShapeBelow`). If `α₆ ≥ 0` (`closingAlphaSix`), then
 `|J(U)| ≥ |c₁| α₆ log d ∏_{p ∈ P} |G_p(1)|`.
 
-The proof combines (3.2.1) with `|z| ≥ Re z`, (3.2.2), and (3.5.2)–(3.5.4); every point of the
-path `Δ` has real part at least `1 - η ≥ 3/4`, where (3.5.4) applies. As printed, `α₆` contains
-`c₂`; it holds with `Re c₂` in its place, which is what is stated.
+The proof combines the evaluation `J(U) = c₁ G(U, 1) (log d + G'(U, 1)/G(U, 1) + c₂) + J₁(U)` with
+`|z| ≥ Re z`, the bound on `J₁(U)`, the lower bounds for `|G(U, 1)|` (`norm_partialEuler_one_ge`)
+and for `Re (G'(U, 1)/G(U, 1))` (`re_logDeriv_partialEuler_one_ge`), and the upper bound for
+`|G(U, s)|` on `Re s ≥ 3/4` (`norm_partialEuler_le_of_three_quarters_le`); every point of the path
+`Δ` has real part at least `1 - η ≥ 3/4`, where that bound applies. As printed, `α₆` contains `c₂`;
+it holds with `Re c₂` in its place, which is what is stated.
 
 Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
-exposé 631, Astérisque 121–122 (1985), 309–323, §3.5, (3.5.6) and `α₆` (p. 319), with `P(d)`
-restricted to the primes below `U`. -/
+exposé 631, Astérisque 121–122 (1985), 309–323, with `P(d)` restricted to the primes below `U`. -/
 theorem closingAlphaSix_mul_le_norm_oesterleIntegral (hd : 1 ≤ d) (hM : 0 < M)
     (hC2 : ∀ p : ℕ, p.Prime → ‖α p‖ ≤ √p ∧ ‖β p‖ ≤ √p ∧ ‖α' p‖ ≤ √p ∧ ‖β' p‖ ≤ √p)
     {W : Set ℂ} {Ψ' Ψ₁ : ℂ → ℂ} (hWo : IsOpen W) (hsub : {s : ℂ | 1 ≤ s.re} ⊆ W)
@@ -150,6 +157,91 @@ theorem closingAlphaSix_mul_le_norm_oesterleIntegral (hd : 1 ≤ d) (hM : 0 < M)
     calc a₂ * (‖c₁‖ * L₀ - c₃ * K) * Q₁ = (a₂ * Q₁) * (‖c₁‖ * L₀ - c₃ * K) := by ring
       _ ≤ ‖G 1‖ * (‖c₁‖ * L₀ - c₃ * K) := mul_le_mul_of_nonneg_right h2 hX
       _ ≤ _ := hmain
+
+-- `α₆` with the constants `κ₁ = -Re c₂` and `κ₂ = c₃/|c₁|` in place of `c₁`, `c₂` and `c₃`.
+private lemma closingAlphaSix_kappa (α β α' β' : ℕ → ℂ) (P : Finset ℕ) (V d : ℝ) (c₁ c₂ : ℂ)
+    (c₃ : ℝ) :
+    closingAlphaSix α β α' β' P V d 1 ((-(-c₂.re) : ℝ) : ℂ) (c₃ / ‖c₁‖) =
+      closingAlphaSix α β α' β' P V d c₁ c₂ c₃ := by
+  simp only [closingAlphaSix, norm_one, div_one, neg_neg, ofReal_re]
+  ring
+
+-- Oesterlé's `c₃` is a sum of integrals of norms over segments and half-lines with ordered ends.
+private lemma residueRemainderConst_nonneg (M : ℝ) (Ψ' : ℂ → ℂ) {η η' : ℝ} (hη : 0 < η)
+    (hη' : 0 < η') : 0 ≤ residueRemainderConst M Ψ' η η' := by
+  have h1 : 1 - η ≤ 1 := by linarith
+  have h2 : -η' ≤ η' := by linarith
+  unfold residueRemainderConst
+  refine mul_nonneg (inv_nonneg.2 (by positivity)) ?_
+  refine add_nonneg (add_nonneg (add_nonneg (add_nonneg ?_ ?_) ?_) ?_) ?_
+  · exact MeasureTheory.integral_nonneg fun _ => norm_nonneg _
+  · exact MeasureTheory.integral_nonneg fun _ => norm_nonneg _
+  · exact intervalIntegral.integral_nonneg h1 fun _ _ => norm_nonneg _
+  · exact intervalIntegral.integral_nonneg h2 fun _ _ => norm_nonneg _
+  · exact intervalIntegral.integral_nonneg h1 fun _ _ => norm_nonneg _
+
+/-- **The lower bound for `J(U)`.** Let `M > 0`, let `Ψ'` and `Ψ₁` be as in the evaluation of `J(U)`
+by the residue theorem (`oesterleIntegral_partialEuler_eq`), and let `η, η' > 0` fix its path `Δ`;
+there `c₁ = M Ψ₁(1)`, `c₂ = φ'(1)/φ(1)` for `φ(s) = M^s Γ(s)² Ψ₁(s)`, and `c₃` is the constant of
+its bound `|J₁(U)| ≤ c₃ B` on the remainder `J₁(U)`, for every bound `B` of `|G(U, s)|` on `Δ`.
+There are a real constant `κ₁` and a constant `κ₂ ≥ 0`, depending only on `Ψ`, `M` and `Δ`, with the
+following property. Assume the remaining hypotheses of that evaluation: `Ψ = L(ψ, ·)` with
+holomorphic extension `Ψ'` to an open set `W ⊇ {Re s ≥ 1}`, `γΨ'` of rapid decay, `Ψ' = (s - 1) Ψ₁`
+on `W` with `Ψ₁(1) ≠ 0`, `η ≤ 1/4`, `σ > 3/2` and the rectangle `[1 - η, σ] × [-η', η']` contained
+in `W`. Let `-d` be a fundamental discriminant with `d > 4`, `h = h(-d)`, `U = (√d/2)^{1/m}`
+Oesterlé's parameter (`oesterleU`, with `m = oesterleM h`), `V = (d/4)^{1/h}`, `P(d)` the set of
+primes dividing `d` other than the largest one and `P_U(d) = {p ∈ P(d) : p < U}`, and suppose, with
+`P = P_U(d)`, the hypotheses of the lower bounds for `|G(U, 1)|` and `Re (G'(U, 1)/G(U, 1))` and of
+the upper bound for `|G(U, s)|` on `Re s ≥ 3/4`: (C2), `V ≥ e²` and the shape of the Euler factors
+at the primes below `U` (`LocalShapeBelow`). Put
+`α₆ = α₂ (1 + (∑_{p ∈ P_U(d)} Re(G_p'(1)/G_p(1)) - α₃ - κ₁ -
+κ₂ α₄ ∏_{p ∈ P_U(d)} (1 - p^{-1/4})^{-2}) / log d)` (`closingAlphaSix` with `c₁ = 1`, `c₂ = -κ₁` and
+`c₃ = κ₂`). If `α₆ ≥ 0`, then `|J(U)| ≥ |c₁| α₆ log d ∏_{p ∈ P_U(d)} |G_p(1)|`.
+
+This is `closingAlphaSix_mul_le_norm_oesterleIntegral` at `P = P_U(d)`, with `κ₁ = -Re c₂` and
+`κ₂ = c₃/|c₁|`.
+
+Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
+exposé 631, Astérisque 121–122 (1985), 309–323, with `P(d)` restricted to the primes below `U`. -/
+theorem exists_closingAlphaSix_mul_le_norm_oesterleIntegral_of_fundamental {M : ℝ} (hM : 0 < M)
+    (Ψ' Ψ₁ : ℂ → ℂ) {η η' : ℝ} (hη : 0 < η) (hη' : 0 < η') :
+    ∃ κ₁ κ₂ : ℝ, 0 ≤ κ₂ ∧ ∀ {ψ : ℕ → ℂ} {W : Set ℂ}, IsOpen W → {s : ℂ | 1 ≤ s.re} ⊆ W →
+      (∀ s : ℂ, 1 < s.re → Ψ' s = LSeries ψ s) →
+      RapidDecayInStrips (fun s => (M : ℂ) ^ s * Gamma s ^ 2 * Ψ' s) (Ici 1) →
+      DifferentiableOn ℂ Ψ₁ W → (∀ s ∈ W, Ψ' s = (s - 1) * Ψ₁ s) → Ψ₁ 1 ≠ 0 → η ≤ 1 / 4 →
+      ∀ {σ : ℝ}, 3 / 2 < σ → Icc (1 - η) σ ×ℂ Icc (-η') η' ⊆ W →
+      ∀ d : ℕ, ImaginaryQuadraticDiscriminant.IsFundamentalImaginaryQuadraticDiscriminant
+        (-(d : ℤ)) → 4 < d →
+      ∀ α β α' β' : ℕ → ℂ,
+      (∀ p : ℕ, p.Prime → ‖α p‖ ≤ √p ∧ ‖β p‖ ≤ √p ∧ ‖α' p‖ ≤ √p ∧ ‖β' p‖ ≤ √p) →
+      Real.exp 2 ≤ ((d : ℝ) / 4) ^ (1 / (gaussClassNumber (-(d : ℤ)) : ℝ)) →
+      LocalShapeBelow α β α' β'
+        ((d.primeFactors.erase (d.primeFactors.sup id)).filter
+          (fun p : ℕ => (p : ℝ) < oesterleU d (gaussClassNumber (-(d : ℤ)))))
+        (oesterleU d (gaussClassNumber (-(d : ℤ))))
+        (((d : ℝ) / 4) ^ (1 / (gaussClassNumber (-(d : ℤ)) : ℝ))) →
+      0 ≤ closingAlphaSix α β α' β'
+        ((d.primeFactors.erase (d.primeFactors.sup id)).filter
+          (fun p : ℕ => (p : ℝ) < oesterleU d (gaussClassNumber (-(d : ℤ)))))
+        (((d : ℝ) / 4) ^ (1 / (gaussClassNumber (-(d : ℤ)) : ℝ))) d 1 ((-κ₁ : ℝ) : ℂ) κ₂ →
+      ‖(M : ℂ) * Ψ₁ 1‖ * closingAlphaSix α β α' β'
+          ((d.primeFactors.erase (d.primeFactors.sup id)).filter
+            (fun p : ℕ => (p : ℝ) < oesterleU d (gaussClassNumber (-(d : ℤ)))))
+          (((d : ℝ) / 4) ^ (1 / (gaussClassNumber (-(d : ℤ)) : ℝ))) d 1 ((-κ₁ : ℝ) : ℂ) κ₂ *
+          Real.log d *
+          ∏ p ∈ (d.primeFactors.erase (d.primeFactors.sup id)).filter
+            (fun p : ℕ => (p : ℝ) < oesterleU d (gaussClassNumber (-(d : ℤ)))),
+            ‖eulerFactor α β α' β' p 1‖ ≤
+        ‖oesterleIntegral d M ψ
+          (partialEuler α β α' β' (oesterleU d (gaussClassNumber (-(d : ℤ))))) σ‖ := by
+  refine ⟨-(deriv (fun s => (M : ℂ) ^ s * Gamma s ^ 2 * Ψ₁ s) 1 / (M * Ψ₁ 1)).re,
+    residueRemainderConst M Ψ' η η' / ‖(M : ℂ) * Ψ₁ 1‖,
+    div_nonneg (residueRemainderConst_nonneg M Ψ' hη hη') (norm_nonneg _), ?_⟩
+  intro ψ W hWo hsub hΨ'eq hdec hΨ₁ hΨfac hΨ₁1 hη4 σ hσ hR d _ hd4 α β α' β' hC2 hV hshape hα₆
+  have hd : (1 : ℝ) ≤ d := by exact_mod_cast (by omega : 1 ≤ d)
+  rw [closingAlphaSix_kappa] at hα₆ ⊢
+  exact closingAlphaSix_mul_le_norm_oesterleIntegral hd hM hC2 hWo hsub hΨ'eq hdec hΨ₁ hΨfac hΨ₁1
+    hσ hη hη4 hη' hR hV hshape hα₆
 
 end OesterleFundamentalIdentity
 end MetaMathlibExt

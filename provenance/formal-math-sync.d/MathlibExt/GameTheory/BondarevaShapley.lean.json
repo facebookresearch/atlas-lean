@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/GameTheory/BondarevaShapley.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9ce9e31161378f6cfa8c392bd9da7c8c63030c5ac890da463b7b8406699fa9b8", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #990) Also: add a public TU core introduction lemma from grand-coalition feasibility and nonempty-coalition worth bounds. Also: strengthen the TU core introduction lemma to an equivalence so the NTU embedding can use both directions. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "b0584c41d6b7aaf1fa0dabeebbce84dfdba161f4e3771c15cac9934bee57e661"}
-  ]
-}

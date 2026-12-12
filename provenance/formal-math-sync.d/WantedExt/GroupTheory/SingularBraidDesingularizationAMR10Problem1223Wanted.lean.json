@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/SingularBraidDesingularizationAMR10Problem1223Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "76d8f6db7b6e5077249d97dbc1ae9797dca037ea38e1015391bcd9b50d409f1e", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 828cd259f (Address Codex review: assert the desingularization map exists; drop unused module). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "e0bd560d57fcc4f0f7702849c8cccf7bd124f4bf76a0eecc1ec8abee54e5d9a2"}
-  ]
-}

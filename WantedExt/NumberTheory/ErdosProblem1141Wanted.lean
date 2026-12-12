@@ -84,9 +84,13 @@ def Erdos1141Prop (n : ℕ) : Prop :=
 instance (n : ℕ) : Decidable (Erdos1141Prop n) :=
   decidable_of_iff (∀ k ≤ Nat.sqrt (n - 1), Coprime n k → (n - k ^ 2).Prime) <| by
     cases n with
-    | zero => simp [Erdos1141Prop]
+    | zero =>
+      exact ⟨fun _ k hk => absurd hk (Nat.not_lt_zero _), fun _ k hk hc =>
+        absurd hk (by rw [(Nat.coprime_zero_left k).mp hc]; decide)⟩
     | succ n' =>
-      simp [Erdos1141Prop, Nat.le_sqrt, pow_two]
+      have h : ∀ k, k ≤ Nat.sqrt (n' + 1 - 1) ↔ k ^ 2 < n' + 1 := fun k => by
+        rw [Nat.add_sub_cancel, Nat.le_sqrt, pow_two, Nat.lt_add_one_iff]
+      exact forall_congr' fun k => imp_congr (h k) Iff.rfl
 
 /--
 Erdős Problem 1141 asks whether there are infinitely many $n$ such that $n-k^2$ is prime for all $k$

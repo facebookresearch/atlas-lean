@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Algebra/CommutativeAlgebra/EakinNagata.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b9c5d18d99d64818b4af9b5f650475c1dff7b28df0ebea782a9ba9dd6f885e54", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #264) Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "9ef67dbe0325b0a17eca4a17b54a971e6dc253f6f0fe9c40b6bdf2784433e569"}
-  ]
-}

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GraphTheory/MaxCutSurplusCliqueFreeOWR14299905Problem007Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "02117ca8c2ebc22ffea52cf6cba41c490d6dec45b495e39dd5ac8752c32ac9c7", "rationale": "ATLAS-side docstring edit not in formal-math: the absoluteEpsilonMaxCutSurplus_holds docstring says that the resolution rests on unrefereed preprints only and that version 2 of arXiv:2509.03490 combines and replaces arXiv:2507.10037 and arXiv:2507.13298, which will not be published. No statement changes. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "ed1e7f61003f27ab775ef3b4eccd8ac60ce188cd163af75517c53bccffee3956"}
-  ]
-}

@@ -25,6 +25,10 @@ measurable structure:
 * `PMF.abs_toReal_toOuterMeasure_map_sub_le_of_eqOn_compl`: two experiments that compute their
   outcomes from the same random value and agree outside a bad event `Bad` give every event of
   outcomes probabilities at most `Pr[Bad]` apart.
+* `PMF.toOuterMeasure_eq_of_eqOn_compl` and
+  `PMF.abs_toReal_toOuterMeasure_sub_le_of_eqOn_compl`: two probability mass functions whose
+  point masses agree outside a set `B` give `B` the same probability, and give every event
+  probabilities at most that common probability apart.
 
 ## References
 
@@ -105,5 +109,75 @@ theorem abs_toReal_toOuterMeasure_map_sub_le_of_eqOn_compl {Ω α : Type*} (μ :
   by_cases hω : ω ∈ Bad
   · simp [hω]
   · rw [h ((Set.mem_compl_iff Bad ω).mpr hω)]
+
+private theorem toOuterMeasure_eq_of_eqOn {Ω : Type*} {μ ν : PMF Ω} {S : Set Ω}
+    (h : Set.EqOn μ ν S) : μ.toOuterMeasure S = ν.toOuterMeasure S := by
+  rw [PMF.toOuterMeasure_apply, PMF.toOuterMeasure_apply]
+  refine tsum_congr fun z => ?_
+  by_cases hz : z ∈ S
+  · rw [Set.indicator_of_mem hz, Set.indicator_of_mem hz]
+    exact h hz
+  · rw [Set.indicator_of_notMem hz, Set.indicator_of_notMem hz]
+
+private theorem toOuterMeasure_add_compl {Ω : Type*} (μ : PMF Ω) (S : Set Ω) :
+    μ.toOuterMeasure S + μ.toOuterMeasure Sᶜ = 1 := by
+  rw [PMF.toOuterMeasure_apply, PMF.toOuterMeasure_apply, ← tsum_add]
+  refine (tsum_congr fun z => ?_).trans μ.tsum_coe
+  by_cases hz : z ∈ S
+  · rw [Set.indicator_of_mem hz, Set.indicator_of_notMem (by simpa using hz), add_zero]
+  · rw [Set.indicator_of_notMem hz, Set.indicator_of_mem (by simpa using hz), zero_add]
+
+private theorem toOuterMeasure_le_add_of_eqOn_compl {Ω : Type*} {μ ν : PMF Ω} {B : Set Ω}
+    (h : Set.EqOn μ ν Bᶜ) (A : Set Ω) :
+    μ.toOuterMeasure A ≤ ν.toOuterMeasure A + μ.toOuterMeasure B := by
+  have hgood : μ.toOuterMeasure (A \ B) = ν.toOuterMeasure (A \ B) :=
+    toOuterMeasure_eq_of_eqOn fun _ hz => h hz.2
+  calc μ.toOuterMeasure A
+      ≤ μ.toOuterMeasure (A ∩ B) + μ.toOuterMeasure (A \ B) :=
+        MeasureTheory.measure_le_inter_add_sdiff _ _ _
+    _ ≤ μ.toOuterMeasure B + ν.toOuterMeasure A := by
+        rw [hgood]
+        exact add_le_add (MeasureTheory.measure_mono Set.inter_subset_right)
+          (MeasureTheory.measure_mono Set.sdiff_subset)
+    _ = ν.toOuterMeasure A + μ.toOuterMeasure B := add_comm _ _
+
+/-- **Two probability mass functions that agree outside a set give it the same probability.**
+If the point masses of `μ` and `ν` on `Ω` agree at every point outside `B`, then their
+`PMF.toOuterMeasure` probabilities of `B`, in `ℝ≥0∞`, are equal. The outcome type need not be
+finite and needs no measurable structure. This two-distribution common-mass statement is
+derived here from normalization, for the difference lemma of Shoup, Lemma 1, and Boneh and
+Shoup, Theorem 4.7. -/
+theorem toOuterMeasure_eq_of_eqOn_compl {Ω : Type*} {μ ν : PMF Ω} {B : Set Ω}
+    (h : Set.EqOn μ ν Bᶜ) : μ.toOuterMeasure B = ν.toOuterMeasure B := by
+  have hgood : μ.toOuterMeasure Bᶜ = ν.toOuterMeasure Bᶜ := toOuterMeasure_eq_of_eqOn h
+  have hμ := toOuterMeasure_add_compl μ B
+  have hν := toOuterMeasure_add_compl ν B
+  rw [hgood] at hμ
+  exact (ENNReal.add_left_inj (toOuterMeasure_ne_top _ _)).mp (hμ.trans hν.symm)
+
+/-- **The difference lemma for two probability mass functions.** If the point masses of `μ`
+and `ν` on `Ω` agree at every point outside `B`, then every event `E` has real probabilities
+under `μ.toOuterMeasure` and `ν.toOuterMeasure` at most the real probability of `B` under `μ`
+apart. The outcome type need not be finite and needs no measurable structure. This
+two-distribution form is derived here from normalization; Shoup, Lemma 1, and Boneh and
+Shoup, Theorem 4.7, state the difference lemma on a common probability space. -/
+theorem abs_toReal_toOuterMeasure_sub_le_of_eqOn_compl {Ω : Type*} {μ ν : PMF Ω} {B : Set Ω}
+    (h : Set.EqOn μ ν Bᶜ) (E : Set Ω) :
+    |(μ.toOuterMeasure E).toReal - (ν.toOuterMeasure E).toReal| ≤
+      (μ.toOuterMeasure B).toReal := by
+  have hμν := toOuterMeasure_le_add_of_eqOn_compl h E
+  have hνμ := toOuterMeasure_le_add_of_eqOn_compl (fun _ hz => (h hz).symm) E
+  rw [← toOuterMeasure_eq_of_eqOn_compl h] at hνμ
+  have nμ : μ.toOuterMeasure E ≠ ⊤ := toOuterMeasure_ne_top _ _
+  have nν : ν.toOuterMeasure E ≠ ⊤ := toOuterMeasure_ne_top _ _
+  have nb : μ.toOuterMeasure B ≠ ⊤ := toOuterMeasure_ne_top _ _
+  rw [abs_sub_le_iff]
+  constructor
+  · have hle := (ENNReal.toReal_le_toReal nμ (ENNReal.add_ne_top.mpr ⟨nν, nb⟩)).mpr hμν
+    rw [ENNReal.toReal_add nν nb] at hle
+    linarith
+  · have hle := (ENNReal.toReal_le_toReal nν (ENNReal.add_ne_top.mpr ⟨nμ, nb⟩)).mpr hνμ
+    rw [ENNReal.toReal_add nμ nb] at hle
+    linarith
 
 end PMF

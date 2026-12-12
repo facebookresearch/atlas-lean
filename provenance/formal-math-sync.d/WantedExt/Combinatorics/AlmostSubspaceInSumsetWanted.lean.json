@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Combinatorics/AlmostSubspaceInSumsetWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "abb0de093f7a9b52a6533ca03e14e7fadcddbc38cc1baccaa4ba462f5027b206", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #975). Also: complete the UnsolvedMath dataset credit with its licence (Atlas credit completion)", "upstream_sha256": "39cc5e3ab91930303952803824822bedd52807c0a65a3c1f027c139a51d87694"}
-  ]
-}

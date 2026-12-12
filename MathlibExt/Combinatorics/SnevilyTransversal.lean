@@ -20,6 +20,7 @@ We prove that equal-sized subsets of an odd-order abelian group admit a bijectio
 distinct sums. The unique-multiset argument of Harcos, Károlyi and Kós
 (https://arxiv.org/abs/1004.0253) is combined with symmetrization in the group algebra
 of tuples over the field of two elements.
+UnsolvedMath record `OPG-655`, dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 -/
 
 @[expose] public section

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/SylverFourElement.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2d7f35f577fc637a29fb003396071bcd7c16610bf8de9c91fe06b0074f5a9cc8", "rationale": "Prove the four congruence families of four-element P-positions by induction on residue thresholds."}
-  ]
-}

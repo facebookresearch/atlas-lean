@@ -1,0 +1,19 @@
+# Revelle buffer factor at fixed alkalinity
+
+In the ideal closed carbonate–water seawater system at fixed alkalinity, temperature and salinity, the Revelle buffer factor is the logarithmic sensitivity of $p\mathrm{CO}_2$ to dissolved inorganic carbon.
+
+Let $K_1, K_2, K_w > 0$ be dissociation constants, let $C = \mathrm{DIC} > 0$ be total dissolved inorganic carbon, let $A_0 \in \mathbb{R}$ be fixed total alkalinity, and let $h = h(C) > 0$ be the unique hydrogen-ion root of the [alkalinity equation](../../../Chemistry/solutions-and-aqueous-equilibria/carbonate-speciation-and-alkalinity/alkalinity-unique-root.md)
+
+$$
+\mathrm{Alk}(h, C) := C\,\frac{K_1 h + 2 K_1 K_2}{Z(h)} + \frac{K_w}{h} - h = A_0, \qquad Z(h) := h^2 + K_1 h + K_1 K_2,
+$$
+
+where the [three carbonate species](../../../Chemistry/solutions-and-aqueous-equilibria/carbonate-speciation-and-alkalinity/carbonate-species-sum.md) include dissolved aqueous carbon dioxide $[\mathrm{CO}_2^*] = C h^2 / Z(h)$ proportional to atmospheric $p\mathrm{CO}_2$ via [Henry's law](../../../Chemistry/solutions-and-aqueous-equilibria/henry-s-law/henry-doubling.md).
+
+Write $q(t)=[\mathrm{CO}_2^*]$ at $\mathrm{DIC}=e^t$, with $A_0,K_1,K_2,K_w$ fixed, and assume $q$ is differentiable at $t=\ln C$. The **Revelle buffer factor** is the real number $R$ satisfying $R=\left.\frac{d}{dt}\ln(q(t)/H)\right|_{t=\ln C}$ for every fixed Henry constant $H>0$ in the convention $[\mathrm{CO}_2^*]=H\,p\mathrm{CO}_2$.
+
+## Sources
+
+- R. Revelle and H. E. Suess, *Carbon dioxide exchange between atmosphere and ocean and the question of an increase of atmospheric CO2 during the past decades*, Tellus 9(1) (1957), 18–27, [DOI:10.3402/tellusa.v9i1.9075](https://doi.org/10.3402/tellusa.v9i1.9075).
+- J. L. Sarmiento and N. Gruber, *Ocean Biogeochemical Dynamics*, Princeton University Press (2006), Section 8.3, [DOI:10.2307/j.ctt3fgxqx](https://doi.org/10.2307/j.ctt3fgxqx).
+- E. S. Egleston, C. L. Sabine, and F. M. M. Morel, *Revelle revisited: Buffer factors that quantify the response of ocean chemistry to changes in DIC and alkalinity*, Global Biogeochem. Cycles 24(1) (2010), GB1002, [DOI:10.1029/2008GB003407](https://doi.org/10.1029/2008GB003407).
