@@ -102,6 +102,33 @@ private lemma prime_rep (p : ℕ) (hpp : p.Prime) (hp1 : p % 4 = 1) :
       omega
   exact ⟨x, y, Nat.pos_of_ne_zero hpx0, Nat.pos_of_ne_zero hpy0, hcop, hxy⟩
 
+/-- Let `p` be prime and `x`, `y` coprime. If every prime dividing both `A` and `B`
+divides `p * x` and `p * y`, and `A`, `B` are not coprime, then `p ∣ A` and `p ∣ B`. -/
+private lemma prime_dvd_of_not_coprime {p x y A B : ℕ} (hpp : p.Prime) (hxy : Nat.Coprime x y)
+    (hkey : ∀ ℓ : ℕ, ℓ.Prime → ℓ ∣ A → ℓ ∣ B → ℓ ∣ p * x ∧ ℓ ∣ p * y)
+    (h : ¬ Nat.Coprime A B) : p ∣ A ∧ p ∣ B := by
+  obtain ⟨ℓ, hℓ, hℓdvd⟩ := Nat.exists_prime_and_dvd h
+  have hℓA : ℓ ∣ A := dvd_trans hℓdvd (Nat.gcd_dvd_left _ _)
+  have hℓB : ℓ ∣ B := dvd_trans hℓdvd (Nat.gcd_dvd_right _ _)
+  obtain ⟨f1, f2⟩ := hkey ℓ hℓ hℓA hℓB
+  have hℓp : ℓ ∣ p := by
+    by_contra hnp
+    exact key_core hℓ hxy f1 f2 hnp
+  have hℓeq : ℓ = p := (Nat.prime_dvd_prime_iff_eq hℓ hpp).mp hℓp
+  exact hℓeq ▸ ⟨hℓA, hℓB⟩
+
+/-- If `A` and `B` are coprime and `A ^ 2 + B ^ 2 = n` with `1 < n`, then `A` and `B`
+are both positive. -/
+private lemma pos_of_coprime_sq {A B n : ℕ} (hn : 1 < n) (hc : Nat.Coprime A B)
+    (hs : A ^ 2 + B ^ 2 = n) : 0 < A ∧ 0 < B := by
+  refine ⟨Nat.pos_of_ne_zero fun hA => ?_, Nat.pos_of_ne_zero fun hB => ?_⟩
+  · rw [hA, Nat.coprime_zero_left] at hc
+    simp [hA, hc] at hs
+    omega
+  · rw [hB, Nat.coprime_zero_right] at hc
+    simp [hB, hc] at hs
+    omega
+
 /-- Product of two sums of two coprime positive squares is again such a sum.
 The two Brahmagupta–Fibonacci combinations are examined over `ℤ`; at least
 one of them is primitive. -/
@@ -153,10 +180,8 @@ private lemma compose_rep {p m u v x y : ℕ}
   set B₂ := u * y + v * x with hB₂
   have hA₁c : ((A₁ : ℕ) : ℤ) = (u : ℤ) * x + (v : ℤ) * y := by
     rw [hA₁, Nat.cast_add, Nat.cast_mul, Nat.cast_mul]
-  have hB₁c : ((B₁ : ℕ) : ℤ) = |Z₁| := by rw [hB₁]; exact Int.natCast_natAbs Z₁
-  have hB₁sq : ((B₁ : ℕ) : ℤ) ^ 2 = Z₁ ^ 2 := by rw [hB₁c, sq_abs]
-  have hA₂c : ((A₂ : ℕ) : ℤ) = |Z₂| := by rw [hA₂]; exact Int.natCast_natAbs Z₂
-  have hA₂sq : ((A₂ : ℕ) : ℤ) ^ 2 = Z₂ ^ 2 := by rw [hA₂c, sq_abs]
+  have hB₁sq : ((B₁ : ℕ) : ℤ) ^ 2 = Z₁ ^ 2 := Int.natAbs_sq Z₁
+  have hA₂sq : ((A₂ : ℕ) : ℤ) ^ 2 = Z₂ ^ 2 := Int.natAbs_sq Z₂
   have hB₂c : ((B₂ : ℕ) : ℤ) = (u : ℤ) * y + (v : ℤ) * x := by
     rw [hB₂, Nat.cast_add, Nat.cast_mul, Nat.cast_mul]
   have sq1 : A₁ ^ 2 + B₁ ^ 2 = p * m := by
@@ -180,67 +205,19 @@ private lemma compose_rep {p m u v x y : ℕ}
     have h1 : 0 < u * y := Nat.mul_pos hu hy
     omega
   by_cases hC1 : Nat.Coprime A₁ B₁
-  · have hB₁ne : B₁ ≠ 0 := by
-      intro hB0
-      have hg := hC1.gcd_eq_one
-      rw [hB0, Nat.gcd_zero_right] at hg
-      rw [hg, hB0] at sq1
-      simp at sq1
-      omega
-    exact ⟨A₁, B₁, hA₁pos, Nat.pos_of_ne_zero hB₁ne, hC1, sq1⟩
+  · exact ⟨A₁, B₁, hA₁pos, (pos_of_coprime_sq hpm hC1 sq1).2, hC1, sq1⟩
   · by_cases hC2 : Nat.Coprime A₂ B₂
-    · have hA₂ne : A₂ ≠ 0 := by
-        intro hA0
-        have hg := hC2.gcd_eq_one
-        rw [hA0, Nat.gcd_zero_left] at hg
-        rw [hg, hA0] at sq2
-        simp at sq2
-        omega
-      exact ⟨A₂, B₂, Nat.pos_of_ne_zero hA₂ne, hB₂pos, hC2, sq2⟩
+    · exact ⟨A₂, B₂, (pos_of_coprime_sq hpm hC2 sq2).1, hB₂pos, hC2, sq2⟩
     · exfalso
-      have g1ne : Nat.gcd A₁ B₁ ≠ 1 :=
-        fun h => hC1 (Nat.coprime_iff_gcd_eq_one.mpr h)
-      obtain ⟨ℓ, hℓ, hℓdvd⟩ := Nat.exists_prime_and_dvd g1ne
-      have hℓA : ℓ ∣ A₁ := dvd_trans hℓdvd (Nat.gcd_dvd_left _ _)
-      have hℓB : ℓ ∣ B₁ := dvd_trans hℓdvd (Nat.gcd_dvd_right _ _)
-      have hℓZA : (ℓ : ℤ) ∣ ((A₁ : ℕ) : ℤ) := Int.natCast_dvd_natCast.mpr hℓA
-      have hℓZB : (ℓ : ℤ) ∣ Z₁ := by
-        have h1 : (ℓ : ℤ) ∣ ((B₁ : ℕ) : ℤ) := Int.natCast_dvd_natCast.mpr hℓB
-        rw [hB₁c] at h1
-        exact (dvd_abs _ _).mp h1
-      obtain ⟨f1, f2⟩ := key _ _ (Or.inl ⟨hA₁c, hZ₁⟩) ℓ hℓ hℓZA hℓZB
-      have hℓp : ℓ ∣ p := by
-        by_contra hnp
-        exact key_core hℓ hxy f1 f2 hnp
-      have hℓeq : ℓ = p := (Nat.prime_dvd_prime_iff_eq hℓ hpp).mp hℓp
-      have hpA1N : p ∣ A₁ := hℓeq ▸ hℓA
-      have hpB1N : p ∣ B₁ := hℓeq ▸ hℓB
-      have g2ne : Nat.gcd A₂ B₂ ≠ 1 :=
-        fun h => hC2 (Nat.coprime_iff_gcd_eq_one.mpr h)
-      obtain ⟨ℓ₂, hℓ₂, hℓ₂dvd⟩ := Nat.exists_prime_and_dvd g2ne
-      have hℓ₂A : ℓ₂ ∣ A₂ := dvd_trans hℓ₂dvd (Nat.gcd_dvd_left _ _)
-      have hℓ₂B : ℓ₂ ∣ B₂ := dvd_trans hℓ₂dvd (Nat.gcd_dvd_right _ _)
-      have hℓ₂ZA : (ℓ₂ : ℤ) ∣ Z₂ := by
-        have h1 : (ℓ₂ : ℤ) ∣ ((A₂ : ℕ) : ℤ) := Int.natCast_dvd_natCast.mpr hℓ₂A
-        rw [hA₂c] at h1
-        exact (dvd_abs _ _).mp h1
-      have hℓ₂ZB : (ℓ₂ : ℤ) ∣ ((B₂ : ℕ) : ℤ) := Int.natCast_dvd_natCast.mpr hℓ₂B
-      obtain ⟨f3, f4⟩ := key _ _ (Or.inr ⟨hZ₂, hB₂c⟩) ℓ₂ hℓ₂ hℓ₂ZA hℓ₂ZB
-      have hℓ₂p : ℓ₂ ∣ p := by
-        by_contra hnp
-        exact key_core hℓ₂ hxy f3 f4 hnp
-      have hℓ₂eq : ℓ₂ = p := (Nat.prime_dvd_prime_iff_eq hℓ₂ hpp).mp hℓ₂p
-      have hpA2N : p ∣ A₂ := hℓ₂eq ▸ hℓ₂A
-      have hpB2N : p ∣ B₂ := hℓ₂eq ▸ hℓ₂B
+      obtain ⟨hpA1N, hpB1N⟩ := prime_dvd_of_not_coprime hpp hxy (fun ℓ hℓ hA hB =>
+        key _ _ (Or.inl ⟨hA₁c, hZ₁⟩) ℓ hℓ (Int.natCast_dvd_natCast.mpr hA)
+          (Int.natCast_dvd.mpr hB)) hC1
+      obtain ⟨hpA2N, hpB2N⟩ := prime_dvd_of_not_coprime hpp hxy (fun ℓ hℓ hA hB =>
+        key _ _ (Or.inr ⟨hZ₂, hB₂c⟩) ℓ hℓ (Int.natCast_dvd.mpr hA)
+          (Int.natCast_dvd_natCast.mpr hB)) hC2
       have hpA1 : (p : ℤ) ∣ ((A₁ : ℕ) : ℤ) := Int.natCast_dvd_natCast.mpr hpA1N
-      have hpZ1 : (p : ℤ) ∣ Z₁ := by
-        have h1 : (p : ℤ) ∣ ((B₁ : ℕ) : ℤ) := Int.natCast_dvd_natCast.mpr hpB1N
-        rw [hB₁c] at h1
-        exact (dvd_abs _ _).mp h1
-      have hpZ2 : (p : ℤ) ∣ Z₂ := by
-        have h1 : (p : ℤ) ∣ ((A₂ : ℕ) : ℤ) := Int.natCast_dvd_natCast.mpr hpA2N
-        rw [hA₂c] at h1
-        exact (dvd_abs _ _).mp h1
+      have hpZ1 : (p : ℤ) ∣ Z₁ := Int.natCast_dvd.mpr hpB1N
+      have hpZ2 : (p : ℤ) ∣ Z₂ := Int.natCast_dvd.mpr hpA2N
       have hpB2 : (p : ℤ) ∣ ((B₂ : ℕ) : ℤ) := Int.natCast_dvd_natCast.mpr hpB2N
       have back : ∀ k : ℕ, (p : ℤ) ∣ ((k : ℕ) : ℤ) → p ∣ k :=
         fun k h => Int.natCast_dvd_natCast.mp h
@@ -445,22 +422,14 @@ theorem sum_two_coprime_squares_characterization
         exact Nat.mem_primeFactors.mpr ⟨hrp, dvd_trans hrm ⟨2, by omega⟩, hd0⟩
       rcases hmod r hrd with h | h
       · exact h
-      · exfalso
-        subst h
-        have h2q : 2 ∣ q := Nat.dvd_of_mem_primeFactors hr
-        have h1 := Nat.even_iff.mp (even_iff_two_dvd.mpr h2q)
-        have h2 := Nat.odd_iff.mp hqodd
-        omega
+      · subst h
+        exact absurd (Nat.dvd_of_mem_primeFactors hr) hqodd.not_two_dvd_nat
     · refine ⟨d, ?_, Or.inl rfl⟩
       intro r hr
       rcases hmod r hr with h | h
       · exact h
-      · exfalso
-        subst h
-        have h2d : 2 ∣ d := Nat.dvd_of_mem_primeFactors hr
-        have h1 := Nat.even_iff.mp (even_iff_two_dvd.mpr h2d)
-        have h2 := Nat.odd_iff.mp hodd
-        omega
+      · subst h
+        exact absurd (Nat.dvd_of_mem_primeFactors hr) hodd.not_two_dvd_nat
   · rintro ⟨q, hq, h1 | h1⟩
     · subst h1
       exact exists_rep d (by omega) hq
