@@ -10,7 +10,7 @@ Over every field $F$, the real infima of the two admissible sets are equal. This
 
 ## Proof depends on
 
-- [Tensor rank from product and quotient gates](matrix-product-rank-bounded-by-product-and-quotient-gates.md), invariance of the square asymptotic rank under scalar extension, and its equality with the appropriate power of the formal arithmetic exponent.
+- [Matrix multiplication tensor rank is at most twice the multiplication-and-division count](matrix-tensor-rank-at-most-twice-gate-count.md), invariance of the square asymptotic rank under scalar extension, and its equality with the appropriate power of the formal arithmetic exponent.
 
 ## Expansion
 
