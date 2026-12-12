@@ -9,4 +9,6 @@ Here the bound is eventual: changing it on finitely many inputs does not affect 
 
 ## Sources
 
-- M. Blum, “A machine-independent theory of the complexity of recursive functions”, *Journal of the ACM* 14 (1967), 322–336. The partial-function class with an eventual cost bound is defined here.
+- Blum, "A machine-independent theory of the complexity of recursive functions", *Journal of the
+  ACM* 14 (1967), 322–336, Definition 2. The partial-function class with an eventual cost bound is
+  defined here.

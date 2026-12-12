@@ -17,9 +17,11 @@ public import Mathlib.Order.Filter.AtTopBot.Basic
 /-!
 # Blum complexity measures
 
-This module represents a complexity measure by a partial cost function on programs and inputs.
-The cost has the same domain as program evaluation and its value relation is decidable.
-The gap theorem is proved in
+Blum's axioms (M. Blum, "A machine-independent theory of the complexity of
+recursive functions", *Journal of the ACM* 14 (1967), 322–336) axiomatize
+what a complexity measure for computations should be: the cost `Φₑ(n)` of
+running program `e` on input `n` is defined exactly when the program
+halts, and the graph `{(e, n, m) | Φₑ(n) = m}` is decidable. The gap theorem is proved in
 `CSLibExt.Computability.Decidability.BlumGap`. The speedup, union and compression theorems
 are registered as wanted theorems in `WantedExt/TheoryOfComputation/BlumSpeedup.lean`,
 `WantedExt/TheoryOfComputation/BlumUnion.lean` and
@@ -35,8 +37,9 @@ $n \in \mathbb{N}$ a partially defined cost $\Phi_c(n) \in \mathbb{N}$ satisfyin
 $\Phi_c(n)$ is defined exactly when program $c$ halts on input $n$, and the relation
 $\Phi_c(n) = m$ between $c$, $n$ and $m$ is decidable.
 
-Source: M. Blum, “A machine-independent theory of the complexity of recursive functions”,
-*Journal of the ACM* 14 (1967), 322–336. The cost structure and its two conditions are defined
+Source: Blum, "A machine-independent theory of the complexity of recursive functions",
+*Journal of the ACM* 14 (1967), 322–336, Definition 1.
+The cost structure and its two conditions are defined
 here for the chosen program encoding. -/
 structure BlumMeasure where
   /-- The cost of running program `c` on input `n`: defined exactly when the program halts. -/
@@ -55,8 +58,9 @@ $t(n)$ for all but finitely many inputs $n$.
 
 Here the bound is eventual: changing it on finitely many inputs does not affect this condition.
 
-Source: M. Blum, “A machine-independent theory of the complexity of recursive functions”,
-*Journal of the ACM* 14 (1967), 322–336. The partial-function class with an eventual cost
+Source: Blum, "A machine-independent theory of the complexity of recursive functions",
+*Journal of the ACM* 14 (1967), 322–336, Definition 2.
+The partial-function class with an eventual cost
 bound is defined here. -/
 def BlumClass (Φ : BlumMeasure) (t : ℕ → ℕ) (f : ℕ →. ℕ) : Prop :=
   ∃ c : Nat.Partrec.Code, c.eval = f ∧
@@ -65,8 +69,9 @@ def BlumClass (Φ : BlumMeasure) (t : ℕ → ℕ) (f : ℕ →. ℕ) : Prop :=
 /-- **Blum classes are monotone in the bound**: if `t` is eventually
 dominated by `t'`, every function in the `t`-class is in the `t'`-class.
 
-Source: M. Blum, “A machine-independent theory of the complexity of recursive functions”,
-*Journal of the ACM* 14 (1967), 322–336. Monotonicity under eventual domination is proved
+Source: Blum, "A machine-independent theory of the complexity of recursive functions",
+*Journal of the ACM* 14 (1967), 322–336, Definition 2.
+Monotonicity under eventual domination is proved
 here. -/
 theorem BlumClass.mono {Φ : BlumMeasure} {t t' : ℕ → ℕ} {f : ℕ →. ℕ}
     (h : ∀ᶠ n in Filter.atTop, t n ≤ t' n) (hf : BlumClass Φ t f) :
@@ -82,8 +87,9 @@ lies in the Blum class of $t$ with respect to $\Phi$ if and only if there are a 
 computes $f$ and a threshold $N$ such that for every input $n \ge N$ the cost $\Phi_c(n)$ is
 defined and at most $t(n)$.
 
-Source: M. Blum, “A machine-independent theory of the complexity of recursive functions”,
-*Journal of the ACM* 14 (1967), 322–336. The equivalence with the threshold formulation is
+Source: Blum, "A machine-independent theory of the complexity of recursive functions",
+*Journal of the ACM* 14 (1967), 322–336, Definition 2.
+The equivalence with the threshold formulation is
 proved here. -/
 theorem blumClass_iff (Φ : BlumMeasure) (t : ℕ → ℕ) (f : ℕ →. ℕ) :
     BlumClass Φ t f ↔
