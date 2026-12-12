@@ -16,6 +16,7 @@ body:
         [community-roadmap](https://github.com/facebookresearch/atlas-lean/labels/community-roadmap)
         and
         [tauceti-roadmap](https://github.com/facebookresearch/atlas-lean/labels/tauceti-roadmap).
+        Search the open issues first.
   - type: textarea
     id: goal
     attributes:
@@ -53,9 +54,3 @@ body:
     attributes:
       label: Sources
       description: Papers, books, code or data the work would start from.
-  - type: checkboxes
-    id: review
-    attributes:
-      label: Review
-      options:
-        - label: I can check the pages this issue adds.
