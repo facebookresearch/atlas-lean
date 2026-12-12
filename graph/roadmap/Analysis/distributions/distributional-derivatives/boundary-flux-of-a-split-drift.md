@@ -4,7 +4,11 @@ Let $\Omega\subset\mathbb R^d$ be bounded with smooth boundary and let $\nu$ be 
 
 $$Lu=\sum_{j,k}\partial_k(a_{jk}\partial_j u)+\tfrac12\sum_j\bigl[\partial_j(b_j u)+b_j\partial_j u\bigr]+cu.$$
 
-When $Lu=f$ is tested with functions that need not vanish at the boundary, the outward flux datum is
+For every $\varphi\in C^1(\overline\Omega)$, not necessarily vanishing near $\partial\Omega$, a solution of $Lu=f$ satisfies
+
+$$\int_\Omega f\varphi\,dx=\int_\Omega\Bigl(-\sum_{j,k}a_{jk}\partial_ju\,\partial_k\varphi+\tfrac12\sum_j\bigl(-b_ju\,\partial_j\varphi+b_j\partial_ju\,\varphi\bigr)+cu\varphi\Bigr)dx+\int_{\partial\Omega}h\varphi\,dS,$$
+
+where the outward flux datum is
 
 $$h=-\sum_{j,k}a_{jk}\partial_j u\,\nu_k-\tfrac12 u\sum_j b_j\nu_j.$$
 
