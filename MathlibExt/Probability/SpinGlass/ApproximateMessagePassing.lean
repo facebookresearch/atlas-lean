@@ -21,7 +21,7 @@ derivative of that function at the current iterate.
 
 * `symmetricAMP`: the symmetric iteration `x^{t+1} = W f_t(x^t) - b_t f_{t-1}(x^{t-1})` with
   `b_t = (1 / n) ∑_i f_t'(x^t_i)` and `f_{-1} ≡ 0` (Feng, Venkataramanan, Rush and Samworth,
-  §2.1, recursion (5), without auxiliary information).
+  §2.1, recursion (5) in the numbering of arXiv:2105.02180v1, without auxiliary information).
 * `compressedSensingAMP`: the Donoho–Maleki–Montanari iteration for compressed sensing,
   `r^t = y - A x^t + (1 / δ) r^{t-1} (1 / n) ∑_i η'_{t-1}(x^{t-1}_i + (Aᵀ r^{t-1})_i)` and
   `x^{t+1} = η_t(x^t + Aᵀ r^t)` from `x^0 = 0`, `r^{-1} = 0`.
@@ -39,10 +39,11 @@ derivative wherever it exists, as the sources require.
 * D. L. Donoho, A. Maleki and A. Montanari, "Message-passing algorithms for compressed
   sensing", *Proc. Natl. Acad. Sci. USA* 106 (2009), 18914–18919, Eqs. (1)–(2).
 * M. Bayati and A. Montanari, "The dynamics of message passing on dense graphs, with
-  applications to compressed sensing", *IEEE Trans. Inform. Theory* 57 (2011), 764–785, §I,
-  Eq. (1.1).
+  applications to compressed sensing", *IEEE Trans. Inform. Theory* 57 (2011), 764–785, §1,
+  Eq. (1.1), in the numbering of arXiv:1001.3448v4.
 * O. Y. Feng, R. Venkataramanan, C. Rush and R. J. Samworth, "A unifying tutorial on
-  approximate message passing", *Found. Trends Mach. Learn.* 15 (2022), 335–536, §2.1.
+  approximate message passing", *Found. Trends Mach. Learn.* 15 (2022), 335–536, §2.1,
+  recursion (5), in the numbering of arXiv:2105.02180v1.
 -/
 
 @[expose] public section
@@ -51,8 +52,8 @@ namespace MathlibExt.Probability.ApproximateMessagePassing
 
 open Matrix
 
-/-- **Symmetric AMP iteration with the Onsager reaction term** (Bayati–Montanari 2011, §I;
-Feng, Venkataramanan, Rush and Samworth 2022, §2.1, recursion (5)). For a matrix
+/-- **Symmetric AMP iteration with the Onsager reaction term** (Feng, Venkataramanan, Rush and
+Samworth 2022, §2.1, recursion (5) in the numbering of arXiv:2105.02180v1). For a matrix
 `W ∈ ℝ^{n×n}`, coordinatewise functions `f_t : ℝ → ℝ` (`t ≥ 0`) and an initialization
 `x^0 ∈ ℝ^n`, the iterates `x^t ∈ ℝ^n` are `x^0`, `x^1 = W f_0(x^0)` and, for `t ≥ 0`,
 `x^{t+2} = W f_{t+1}(x^{t+1}) - b_{t+1} f_t(x^t)` with the Onsager coefficient
@@ -71,7 +72,8 @@ noncomputable def symmetricAMP {n : ℕ} (W : Matrix (Fin n) (Fin n) ℝ) (f : �
         fun i => f t (symmetricAMP W f x₀ t i)
 
 /-- **Donoho–Maleki–Montanari AMP iteration for compressed sensing** (Donoho, Maleki and
-Montanari 2009, Eqs. (1)–(2); Bayati–Montanari 2011, §I, Eq. (1.1)). For a design matrix
+Montanari 2009, Eqs. (1)–(2); Bayati–Montanari 2011, §1, Eq. (1.1) in the numbering of
+arXiv:1001.3448v4). For a design matrix
 `A ∈ ℝ^{m×n}`, measurements `y ∈ ℝ^m`, coordinatewise denoisers `η_t : ℝ → ℝ` (`t ≥ 0`) and a
 ratio `δ`, the value at `t` is the pair `(x^t, r^t) ∈ ℝ^n × ℝ^m` with `x^0 = 0`, `r^0 = y` and,
 for `t ≥ 0`, `x^{t+1} = η_t(x^t + Aᵀ r^t)` and
