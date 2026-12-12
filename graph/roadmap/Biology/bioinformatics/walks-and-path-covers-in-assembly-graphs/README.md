@@ -11,3 +11,4 @@ Walks, trails and paths in assembly graphs that every covering solution contains
 - [Junction-only path fitting](junction-only-path-fitting/README.md)
 - [Min-cost flow transcript expression cover](min-cost-flow-transcript-expression-cover/README.md)
 - [Minimal-entropy taxonomic majority reduction](minimal-entropy-taxonomic-majority-reduction/README.md)
+- [Assembly Mapping and String Reconstruction](assembly-mapping-and-string-reconstruction/README.md)

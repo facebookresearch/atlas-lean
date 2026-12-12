@@ -7,3 +7,4 @@
 - [Distance to stochastic phylogenetic regions](distance-to-stochastic-phylogenetic-regions/README.md)
 - [Flattenings of the general Markov model](general-markov-flattening/README.md)
 - [General Markov Identifiability](general-markov-identifiability/README.md)
+- [Algebraic and Geometric Phylogenetics](algebraic-and-geometric-phylogenetics/README.md)
