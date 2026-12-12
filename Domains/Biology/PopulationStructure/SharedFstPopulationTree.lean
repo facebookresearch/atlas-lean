@@ -224,11 +224,11 @@ theorem betweenMismatch_eq (s l r : List DriftBranch) (J : Kernel I (I × I)) [I
       fun z ↦ (firstFreq z + secondFreq z) - 2 * (firstFreq z * secondFreq z) := by
     funext z
     ring
-  rw [he, integral_sub ((hf.integrable one_le_two).add (hg.integrable one_le_two))
-      ((hf.integrable_mul hg).const_mul 2), integral_add (hf.integrable one_le_two)
-      (hg.integrable one_le_two), integral_const_mul, hmf, hmg]
-  simp only [Pi.mul_apply] at hx
-  rw [hx]
+  have hsub := integral_sub ((hf.integrable one_le_two).add (hg.integrable one_le_two))
+    ((hf.integrable_mul hg).const_mul 2)
+  simp only [Pi.add_apply, Pi.mul_apply] at hsub hx
+  rw [he, hsub, integral_add (hf.integrable one_le_two) (hg.integrable one_le_two),
+    integral_const_mul, hmf, hmg, hx]
   ring
 
 /-- **Shared Fst.** From nonmonomorphic root `p`, let `s` be the path to the most recent
