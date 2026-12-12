@@ -6,10 +6,12 @@ Let $y(z)=\sum_{n\ge0}y_nz^n$ be analytic at $0$ with $y_0=0$ and every $y_n$ a 
 - every $g_{m,n}$ is a nonnegative real number, $g_{0,0}=0$, $g_{0,1}\ne1$, and $g_{m,n}>0$ for some pair $(m,n)$ with $n\ge2$;
 - there are real numbers $r,s$ with $0<r<R$ and $0<s<S$ satisfying the characteristic system $G(r,s)=s$, $G_w(r,s)=1$, where $G_w$ is the partial derivative in $w$.
 
-A combinatorial class belongs to the schema when its generating function does.
+A combinatorial class belongs to the schema when its ordinary generating function (for an unlabelled class) or its exponential generating function (for a labelled class) does.
 
 ## Depends on
 
+- [Counting sequence of a combinatorial class](../../symbolic-methods-and-marked-parameters/ordinary-symbolic-method/counting-sequence.md)
+- [Exponential generating function of a labelled class](../../symbolic-methods-and-marked-parameters/labelled-symbolic-method/exponential-generating-function.md)
 - [Holomorphic Germs At](../../../../../Analysis/complex-analysis/several-complex-variables/rings-of-convergent-power-series/holomorphic-germs-at.md)
 
 ## Sources

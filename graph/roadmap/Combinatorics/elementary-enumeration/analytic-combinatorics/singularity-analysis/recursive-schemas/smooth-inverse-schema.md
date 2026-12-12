@@ -9,6 +9,8 @@ The schema is aperiodic when the coefficient sequence $(\phi_j)_{j\ge0}$ is aper
 
 ## Depends on
 
+- [Counting sequence of a combinatorial class](../../symbolic-methods-and-marked-parameters/ordinary-symbolic-method/counting-sequence.md)
+- [Exponential generating function of a labelled class](../../symbolic-methods-and-marked-parameters/labelled-symbolic-method/exponential-generating-function.md)
 - [Holomorphic Germs At](../../../../../Analysis/complex-analysis/several-complex-variables/rings-of-convergent-power-series/holomorphic-germs-at.md)
 - [Span and period of a coefficient support](../../rational-and-meromorphic-asymptotics/poles-and-periodicity/support-span.md)
 
