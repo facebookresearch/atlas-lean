@@ -19,15 +19,16 @@ integers greater than $1$ is the displayed constant minus $1$.
 
 ## Proof depends on
 
-The unique factorization and summation steps are specified under Expansion.
+- [Dirichlet series of the powerful numbers](../../arithmetic-functions/special-integer-classes/powerful-and-k-full-numbers/powerful-dirichlet-series.md), at $s = 1$, for the zeta quotient
 
-## Expansion
+The product form follows from the Euler products of $\zeta(2)$, $\zeta(3)$ and $\zeta(6)$, whose factor at $p$ the
+Sources compute.
+
+## Remarks
 
 Give the unique representation $n=a^2b^3$ with $a\ge1$ and squarefree
 $b\ge1$. Establish the nonnegative double-sum reindexing and the squarefree
 Dirichlet series $\sum_{b\text{ squarefree}}b^{-3}=\zeta(3)/\zeta(6)$.
-Link these prerequisites before exposing the final equality as a proof task;
-reuse the standard Euler-product infrastructure.
 
 ## Sources
 
