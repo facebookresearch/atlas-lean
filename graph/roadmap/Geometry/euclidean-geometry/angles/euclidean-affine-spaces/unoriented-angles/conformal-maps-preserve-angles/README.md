@@ -1,6 +1,6 @@
 # Conformal maps preserve angles
 
-Let a map between real inner product spaces have real Fréchet derivative $L$ at $x$. If the map is conformal there, meaning its derivative is a nonzero real multiple of a linear isometry into the target, then $L$ preserves the unoriented angle between any two input vectors, including zero vectors.
+Let $f$ be a map between real inner product spaces with real Fréchet derivative $L$ at $x$. If $f$ is conformal at $x$, meaning that some real Fréchet derivative of $f$ at $x$ is a nonzero real multiple of a linear isometry into the target, then $L$ preserves the unoriented angle between any two input vectors, including zero vectors.
 
 ## Idea
 
