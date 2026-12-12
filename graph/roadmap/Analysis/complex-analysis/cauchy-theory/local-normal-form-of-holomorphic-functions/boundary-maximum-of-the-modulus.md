@@ -27,4 +27,5 @@ $$
 
 ## Sources
 
-- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, [*A First Course in Complex Analysis*](https://matthbeck.github.io/papers/complex.pdf), ed. 1.6 (August 2025), §8.2, Corollary 8.2.5 and its proof, p. 127.
+- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, *A First Course in Complex Analysis*, ed. 1.6 (August 2025), §8.2, Corollary 8.2.5, p. 127.
+- Jiří Lebl, [*Guide to Cultivating Complex Analysis*](https://www.jirka.org/ca/ca.pdf), v1.10, Corollary 3.3.7, p. 78 (the maximum on the closure is attained on the boundary); Propositions A.3.12, p. 249, and A.5.2, p. 257 (boundary values are limits of interior values by continuity).

@@ -18,11 +18,12 @@ Let $f:U\to\mathbb C$ be holomorphic on the open set $U\subseteq\mathbb C$, and 
 
 ## Expansion
 
-Attach holomorphy of the shifted power series and uniqueness of its coefficients (§8.1, Theorem 8.1.1, p. 120, and Corollary 8.1.6, p. 122), together with the differentiation and continuity rules used for the factor (§2.2, Proposition 2.2.5(c)–(e), p. 27).
+Attach holomorphy of the shifted power series and uniqueness of its coefficients (Lebl, Proposition 2.4.2 and Corollary 2.4.3, pp. 46–47), together with the differentiation and continuity rules used for the factor (Lebl, Propositions 2.2.4–2.2.5, p. 31, and 2.1.3, p. 27).
 
 ## Sources
 
-- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, [*A First Course in Complex Analysis*](https://matthbeck.github.io/papers/complex.pdf), ed. 1.6 (August 2025), §8.2, Theorem 8.2.1, pp. 125–126.
+- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, *A First Course in Complex Analysis*, ed. 1.6 (August 2025), §8.2, Theorem 8.2.1, pp. 125–126; §8.1, Theorem 8.1.1, p. 120, and Corollary 8.1.6, p. 122; §2.2, Proposition 2.2.5(c)–(e), p. 27.
+- Jiří Lebl, [*Guide to Cultivating Complex Analysis*](https://www.jirka.org/ca/ca.pdf), v1.10, proof of Theorem 2.4.7, p. 50, and Corollary 3.3.2, p. 73 (local vanishing or isolation); Lemma 5.1.1, Definition 5.1.2 and the proof of the lemma, pp. 122–123 (factor on the whole open set, unique positive exponent and multiplicity).
 
 ## Related topics
 

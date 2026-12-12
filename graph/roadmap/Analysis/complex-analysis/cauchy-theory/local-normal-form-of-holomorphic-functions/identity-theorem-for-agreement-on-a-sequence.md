@@ -15,11 +15,13 @@ Let $f,g:U\to\mathbb C$ be holomorphic, with $U\subseteq\mathbb C$ open and conn
 
 ## Expansion
 
-Attach the differentiation rule for differences (§2.2, Proposition 2.2.5(a), p. 27).
+Attach the differentiation rule for differences.
 
 ## Sources
 
-- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, [*A First Course in Complex Analysis*](https://matthbeck.github.io/papers/complex.pdf), ed. 1.6 (August 2025), §8.2, Corollary 8.2.3 and the preceding application of Theorem 8.2.2, p. 126.
+- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, *A First Course in Complex Analysis*, ed. 1.6 (August 2025), §8.2, Theorem 8.2.2 and Corollary 8.2.3, p. 126; §2.2, Proposition 2.2.5(a), p. 27.
+- Dan Romik, [*Complex Analysis Lecture Notes*](https://danromik.com/resources/teaching/data/uploads/teaching/math205a-2020/complex-analysis-2020.pdf), May 14, 2020, §7, Corollary 7 and proof, p. 25 (agreement on a set with a limit point in the region, by applying the zero theorem to the difference).
+- Jiří Lebl, [*Guide to Cultivating Complex Analysis*](https://www.jirka.org/ca/ca.pdf), v1.10, Proposition 2.2.4(i)–(ii), p. 31 (sum and product rules, applied to the difference).
 
 ## Related topics
 

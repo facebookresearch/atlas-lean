@@ -12,6 +12,11 @@ For a weak relative minimum the condition on the disc is $u(z)\ge u(a)$ througho
 - [A strict local maximum is a local maximum](../../../real-functions/differential-calculus/local-extrema-and-the-second-derivative-test/is-local-max.md): the non-strict local maximum condition.
 - [A strict local minimum is a local minimum](../../../real-functions/differential-calculus/local-extrema-and-the-second-derivative-test/is-local-min.md): the non-strict local minimum condition.
 
+## Expansion
+
+Lebl’s *Basic Analysis II*, §8.3, p. 45, covers weak extrema; attach an independent source for the strong maximum and minimum convention requiring strict inequality at least once on the same witnessing disc.
+
 ## Sources
 
-- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, [*A First Course in Complex Analysis*](https://matthbeck.github.io/papers/complex.pdf), ed. 1.6 (August 2025), §6.2, Definition 6.2.2, p. 96, and the weak extrema defined after Corollary 6.2.4, p. 97.
+- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, *A First Course in Complex Analysis*, ed. 1.6 (August 2025), §6.2, Definition 6.2.2, p. 96, and paragraph after Corollary 6.2.4, p. 97.
+- Jiří Lebl, *Basic Analysis II: Introduction to Real Analysis, Volume II*, v6.3 (May 15, 2026), §8.3, paragraph before Exercise 8.3.9, p. 45 (the weak maximum and minimum conditions only).

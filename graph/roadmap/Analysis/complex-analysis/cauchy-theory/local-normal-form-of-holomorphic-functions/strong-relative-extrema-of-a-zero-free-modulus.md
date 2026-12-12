@@ -17,8 +17,9 @@ Suppose $U\subseteq\mathbb C$ is open and connected and $f:U\to\mathbb C$ is hol
 
 ## Expansion
 
-Attach harmonicity of the log modulus for a zero-free holomorphic function (§6.3, Exercise 6.3.6, p. 98) and the strict increase of the real logarithm used in the proof of Corollary 6.2.4 (p. 97).
+Attach harmonicity of the log modulus for a zero-free holomorphic function (Lebl, Proposition 7.1.7, p. 168) and the strict increase of the real logarithm (Lebl, §4.1.1, pp. 91–92, for its positive derivative on the positive real axis).
 
 ## Sources
 
-- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, [*A First Course in Complex Analysis*](https://matthbeck.github.io/papers/complex.pdf), ed. 1.6 (August 2025), §6.2, Corollary 6.2.4 and its proof, p. 97.
+- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, *A First Course in Complex Analysis*, ed. 1.6 (August 2025), §6.2, Corollary 6.2.4, p. 97; §6.3, Exercise 6.3.6, p. 98.
+- Jiří Lebl, [*Guide to Cultivating Complex Analysis*](https://www.jirka.org/ca/ca.pdf), v1.10, Theorem 3.3.6, p. 77, for the local maximum principle. The minimum implication is posed as an exercise in *Guide*, Exercise 3.3.18(a), p. 78. Lebl, *Basic Analysis II*, v6.3, §11.5, Lemma 11.5.1 and the paragraph immediately after its proof, p. 169, state the minimum-modulus principle for nonconstant analytic functions. For holomorphic functions on a region see *Guide*, Corollary 3.3.2, p. 73 (holomorphic iff analytic), and Theorem 2.4.7, pp. 49–50 (identity theorem). For the harmonic argument, see *Guide*, Proposition 7.1.7, p. 168, and Theorem 7.1.11 and Exercise 7.1.10, p. 170.
