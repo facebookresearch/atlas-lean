@@ -41,7 +41,7 @@ private noncomputable def cycleEGF {R : Type*} [CommRing R] [Algebra ℚ R] (x :
   permExcedanceCycleEGF (fun n σ => 0 < n ∧ ∀ i j, σ.SameCycle i j) x 1
 
 /-- Total excedance weight of the circular permutations of `n` points. -/
-private noncomputable def cycWeightSum {R : Type*} [CommRing R] (x : R) (n : ℕ) : R :=
+private noncomputable def cycWeightSum {R : Type*} [CommSemiring R] (x : R) (n : ℕ) : R :=
   ∑ σ ∈ Finset.univ.filter
     (fun σ : Equiv.Perm (Fin n) => 0 < n ∧ ∀ i j, σ.SameCycle i j),
     x ^ excedanceCount n σ
@@ -598,13 +598,6 @@ private noncomputable def joinCase {n k : ℕ} (c : CycleCase n k) :
   refine ⟨joinChoice t p.val q.val, ?_⟩
   exact joinChoice_cycles t p.val q.val p.property.2 q.property
 
-private theorem joinCase_val {n k : ℕ} (j : ↥(Finset.range (n + 1)))
-    (t : ↥((Finset.univ : Finset (Fin n)).powersetCard j.val))
-    (p : CircPerm (j.val + 1))
-    (q : KCycPerm (n - j.val) k) :
-    (joinCase (n := n) (k := k) ⟨j, t, p, q⟩).val = joinChoice t p.val q.val :=
-  rfl
-
 private theorem joinChoice_label_injective {n j l : ℕ}
     (t : ↥((Finset.univ : Finset (Fin n)).powersetCard j))
     (u : ↥((Finset.univ : Finset (Fin n)).powersetCard l))
@@ -646,79 +639,215 @@ private theorem joinChoice_injective {n j : ℕ}
   exact spliceBlocks_injective (insert (Fin.last n) (t.val.map Fin.castSuccEmb)) hleft
     hright h
 
+private abbrev JoinCase (n : ℕ) :=
+  Σ j : ↥(Finset.range (n + 1)),
+    ↥((Finset.univ : Finset (Fin n)).powersetCard j.val) ×
+    (CircPerm (j.val + 1) × Equiv.Perm (Fin (n - j.val)))
+
+private noncomputable def joinAll {n : ℕ} (c : JoinCase n) : Equiv.Perm (Fin (n + 1)) :=
+  joinChoice c.2.1 c.2.2.1.val c.2.2.2
+
+private theorem joinAll_bijective (n : ℕ) : Function.Bijective (joinAll (n := n)) := by
+  constructor
+  · rintro ⟨j, t, p, q⟩ ⟨j', t', p', q'⟩ hval
+    change joinChoice t p.val q = joinChoice t' p'.val q' at hval
+    have ht : t.val = t'.val :=
+      joinChoice_label_injective t t' p.val q p'.val q' p.property.2 p'.property.2 hval
+    have hj : j = j' := Subtype.ext
+      ((Finset.mem_powersetCard.mp t.property).2.symm.trans
+        ((congrArg Finset.card ht).trans (Finset.mem_powersetCard.mp t'.property).2))
+    subst j'
+    have ht' : t = t' := Subtype.ext ht
+    subst t'
+    have hprod := joinChoice_injective t p.val p'.val q q' hval
+    have hp' : p = p' := Subtype.ext (congrArg Prod.fst hprod)
+    have hq' : q = q' := congrArg Prod.snd hprod
+    subst p' q'
+    rfl
+  · intro σ
+    let t₀ := blockLabel σ
+    let s := insert (Fin.last n) (t₀.map Fin.castSuccEmb)
+    have hs : s = orbitFinset σ (Fin.last n) := markedBlock_label σ
+    have hjn : t₀.card ≤ n := by simpa using Finset.card_le_univ t₀
+    let j : ↥(Finset.range (n + 1)) := ⟨t₀.card, Finset.mem_range.mpr (by omega)⟩
+    let t : ↥((Finset.univ : Finset (Fin n)).powersetCard j.val) :=
+      ⟨t₀, Finset.mem_powersetCard.mpr ⟨Finset.subset_univ _, rfl⟩⟩
+    have hmem : Fin.last n ∉ t₀.map Fin.castSuccEmb := by
+      simp [Finset.mem_map, Fin.castSucc_ne_last]
+    have ha : s.card = j.val + 1 := by
+      have hcard : (insert (Fin.last n) (t₀.map Fin.castSuccEmb)).card =
+          t₀.card + 1 := by
+        rw [Finset.card_insert_of_notMem hmem, Finset.card_map]
+      exact hcard
+    have hb : sᶜ.card = n - j.val := by
+      have hcard : (insert (Fin.last n) (t₀.map Fin.castSuccEmb))ᶜ.card =
+          n - t₀.card := by
+        rw [Finset.card_compl, Fintype.card_fin, Finset.card_insert_of_notMem hmem,
+          Finset.card_map]
+        omega
+      exact hcard
+    have hpres (x : Fin (n + 1)) : σ x ∈ s ↔ x ∈ s := by
+      rw [hs, mem_orbitFinset, mem_orbitFinset, Equiv.Perm.sameCycle_apply_right]
+    let p := restrictBlock s ha σ hpres
+    let q := restrictBlock sᶜ hb σ (fun x =>
+      by simpa only [Finset.mem_compl] using not_congr (hpres x))
+    have hjoin : joinChoice t p q = σ := spliceBlocks_restrictBlock s ha hb σ hpres
+    have hp : ∀ x y, p.SameCycle x y := by
+      apply (spliceBlocks_orbit_eq_iff s ha hb p q
+        (Finset.mem_insert_self (Fin.last n) (t₀.map Fin.castSuccEmb))).mp
+      change orbitFinset (joinChoice t p q) (Fin.last n) = s
+      exact hjoin.symm ▸ hs.symm
+    exact ⟨⟨j, t, ⟨p, ⟨by omega, hp⟩⟩, q⟩, hjoin⟩
+
 private theorem joinCase_injective (n k : ℕ) :
     Function.Injective (joinCase (n := n) (k := k)) := by
   rintro ⟨j, t, p, q⟩ ⟨j', t', p', q'⟩ h
-  have hval := congrArg (fun σ : KCycPerm (n + 1) (k + 1) => σ.val) h
-  rw [joinCase_val, joinCase_val] at hval
-  clear h
-  have ht : t.val = t'.val :=
-    joinChoice_label_injective t t' p.val q.val p'.val q'.val p.property.2
-      p'.property.2 hval
-  have hj : j = j' := Subtype.ext
-    ((Finset.mem_powersetCard.mp t.property).2.symm.trans
-      ((congrArg Finset.card ht).trans (Finset.mem_powersetCard.mp t'.property).2))
-  subst j'
-  have ht' : t = t' := Subtype.ext ht
-  subst t'
-  have hprod := joinChoice_injective t p.val p'.val q.val q'.val hval
-  clear hval
-  have hp : p.val = p'.val := congrArg Prod.fst hprod
-  have hq : q.val = q'.val := congrArg Prod.snd hprod
-  have hp' : p = p' := Subtype.ext hp
-  have hq' : q = q' := Subtype.ext hq
-  subst p' q'
-  rfl
+  have hval : joinAll (n := n) ⟨j, t, p, q.val⟩ = joinAll ⟨j', t', p', q'.val⟩ :=
+    congrArg Subtype.val h
+  obtain ⟨rfl, h2⟩ := Sigma.mk.inj_iff.mp ((joinAll_bijective n).1 hval)
+  have h3 := eq_of_heq h2
+  simp only [Prod.mk.injEq] at h3
+  obtain ⟨rfl, rfl, h4⟩ := h3
+  rw [Subtype.ext h4]
 
 private theorem joinCase_surjective (n k : ℕ) :
     Function.Surjective (joinCase (n := n) (k := k)) := by
   rintro ⟨σ, hσ⟩
-  let t₀ := blockLabel σ
-  let s := insert (Fin.last n) (t₀.map Fin.castSuccEmb)
-  have hs : s = orbitFinset σ (Fin.last n) := markedBlock_label σ
-  have hjn : t₀.card ≤ n := by simpa using Finset.card_le_univ t₀
-  let j : ↥(Finset.range (n + 1)) := ⟨t₀.card, Finset.mem_range.mpr (by omega)⟩
-  let t : ↥((Finset.univ : Finset (Fin n)).powersetCard j.val) :=
-    ⟨t₀, Finset.mem_powersetCard.mpr ⟨Finset.subset_univ _, rfl⟩⟩
-  have hmem : Fin.last n ∉ t₀.map Fin.castSuccEmb := by
-    simp [Finset.mem_map, Fin.castSucc_ne_last]
-  have ha : s.card = j.val + 1 := by
-    have hcard : (insert (Fin.last n) (t₀.map Fin.castSuccEmb)).card =
-        t₀.card + 1 := by
-      rw [Finset.card_insert_of_notMem hmem, Finset.card_map]
-    exact hcard
-  have hb : sᶜ.card = n - j.val := by
-    have hcard : (insert (Fin.last n) (t₀.map Fin.castSuccEmb))ᶜ.card =
-        n - t₀.card := by
-      rw [Finset.card_compl, Fintype.card_fin, Finset.card_insert_of_notMem hmem,
-        Finset.card_map]
-      omega
-    exact hcard
-  have hpres (x : Fin (n + 1)) : σ x ∈ s ↔ x ∈ s := by
-    rw [hs, mem_orbitFinset, mem_orbitFinset, Equiv.Perm.sameCycle_apply_right]
-  let p := restrictBlock s ha σ hpres
-  let q := restrictBlock sᶜ hb σ (fun x =>
-    by simpa only [Finset.mem_compl] using not_congr (hpres x))
-  have hjoin : joinChoice t p q = σ := spliceBlocks_restrictBlock s ha hb σ hpres
-  have hp : ∀ x y, p.SameCycle x y := by
-    apply (spliceBlocks_orbit_eq_iff s ha hb p q
-      (Finset.mem_insert_self (Fin.last n) (t₀.map Fin.castSuccEmb))).mp
-    change orbitFinset (joinChoice t p q) (Fin.last n) = s
-    exact hjoin.symm ▸ hs.symm
+  obtain ⟨⟨j, t, p, q⟩, hjoin⟩ := (joinAll_bijective n).2 σ
+  change joinChoice t p.val q = σ at hjoin
   have hq : cycleQuotientCount q = k := by
-    have hsplit : cycleQuotientCount (joinChoice t p q) =
-        cycleQuotientCount p + cycleQuotientCount q :=
-      cycleQuotientCount_splice s ha hb p q
-    rw [hjoin, hσ, cycleQuotientCount_circular p (by omega) hp] at hsplit
+    have h1 : cycleQuotientCount (joinChoice t p.val q) = cycleQuotientCount q + 1 :=
+      joinChoice_cycles t p.val q p.property.2 rfl
+    rw [hjoin, hσ] at h1
     omega
-  refine ⟨⟨j, t, ⟨p, ⟨by omega, hp⟩⟩, ⟨q, hq⟩⟩, ?_⟩
-  exact Subtype.ext hjoin
+  exact ⟨⟨j, t, p, ⟨q, hq⟩⟩, Subtype.ext hjoin⟩
 
 private noncomputable def joinEquiv (n k : ℕ) :
     CycleCase n k ≃ KCycPerm (n + 1) (k + 1) :=
   Equiv.ofBijective joinCase ⟨joinCase_injective n k, joinCase_surjective n k⟩
 
-private theorem pointing_identity {R : Type*} [CommRing R] [Algebra ℚ R] (x : R)
+private theorem card_orbitFinset_splice_left {N a b : ℕ} (s : Finset (Fin N))
+    (ha : s.card = a) (hb : sᶜ.card = b) (p : Equiv.Perm (Fin a))
+    (q : Equiv.Perm (Fin b)) (u : Fin a) :
+    (orbitFinset (spliceBlocks s ha hb p q) (s.orderEmbOfFin ha u)).card =
+      (orbitFinset p u).card := by
+  rw [← spliceBlocks_orbit_left s ha hb p q u, Finset.card_map]
+
+private theorem card_orbitFinset_splice_right {N a b : ℕ} (s : Finset (Fin N))
+    (ha : s.card = a) (hb : sᶜ.card = b) (p : Equiv.Perm (Fin a))
+    (q : Equiv.Perm (Fin b)) (v : Fin b) :
+    (orbitFinset (spliceBlocks s ha hb p q) (sᶜ.orderEmbOfFin hb v)).card =
+      (orbitFinset q v).card := by
+  rw [← spliceBlocks_orbit_right s ha hb p q v, Finset.card_map]
+
+/-- The cycle lengths of a splice are those of its two blocks. -/
+private theorem forall_card_orbitFinset_splice {N a b : ℕ} (ok : ℕ → Prop)
+    (s : Finset (Fin N)) (ha : s.card = a) (hb : sᶜ.card = b) (p : Equiv.Perm (Fin a))
+    (q : Equiv.Perm (Fin b)) :
+    (∀ i, ok (orbitFinset (spliceBlocks s ha hb p q) i).card) ↔
+      (∀ u, ok (orbitFinset p u).card) ∧ ∀ v, ok (orbitFinset q v).card := by
+  constructor
+  · intro h
+    exact ⟨fun u => card_orbitFinset_splice_left s ha hb p q u ▸ h _,
+      fun v => card_orbitFinset_splice_right s ha hb p q v ▸ h _⟩
+  · rintro ⟨hp, hq⟩ i
+    by_cases hi : i ∈ s
+    · obtain ⟨u, rfl⟩ : i ∈ Set.range (s.orderEmbOfFin ha) := by simpa using hi
+      rw [card_orbitFinset_splice_left]
+      exact hp u
+    · obtain ⟨v, rfl⟩ : i ∈ Set.range (sᶜ.orderEmbOfFin hb) := by simpa using hi
+      rw [card_orbitFinset_splice_right]
+      exact hq v
+
+/-- The cycle lengths of `joinChoice t p q`, for a circular `p` on `j + 1` points, are `j + 1`
+and the cycle lengths of `q`. -/
+private theorem joinChoice_forall_card {n j : ℕ} (ok : ℕ → Prop)
+    (t : ↥((Finset.univ : Finset (Fin n)).powersetCard j))
+    (p : Equiv.Perm (Fin (j + 1))) (q : Equiv.Perm (Fin (n - j)))
+    (hp : ∀ x y, p.SameCycle x y) :
+    (∀ i, ok (orbitFinset (joinChoice t p q) i).card) ↔
+      ok (j + 1) ∧ ∀ v, ok (orbitFinset q v).card := by
+  have hmem : Fin.last n ∉ t.val.map Fin.castSuccEmb := by
+    simp [Finset.mem_map, Fin.castSucc_ne_last]
+  have hcard : t.val.card = j := (Finset.mem_powersetCard.mp t.property).2
+  have hleft : (insert (Fin.last n) (t.val.map Fin.castSuccEmb)).card = j + 1 := by
+    rw [Finset.card_insert_of_notMem hmem, Finset.card_map, hcard]
+  have hright : (insert (Fin.last n) (t.val.map Fin.castSuccEmb))ᶜ.card = n - j := by
+    rw [Finset.card_compl, Fintype.card_fin, Finset.card_insert_of_notMem hmem,
+      Finset.card_map, hcard]
+    omega
+  have hpu (u : Fin (j + 1)) : (orbitFinset p u).card = j + 1 := by
+    rw [Finset.eq_univ_of_forall fun y => mem_orbitFinset.mpr (hp u y), Finset.card_univ,
+      Fintype.card_fin]
+  refine (forall_card_orbitFinset_splice ok (insert (Fin.last n)
+    (t.val.map Fin.castSuccEmb)) hleft hright p q).trans ?_
+  simp only [hpu]
+  exact and_congr_left' ⟨fun h => h 0, fun h _ => h⟩
+
+/-- Total weight `x ^ e(σ) * q ^ c(σ)` of the permutations of `m` points all of whose cycle
+lengths satisfy `ok`. -/
+private noncomputable def okWeightSum {R : Type*} [CommSemiring R] (ok : ℕ → Prop)
+    [DecidablePred ok] (x q : R) (m : ℕ) : R :=
+  ∑ σ ∈ Finset.univ.filter (fun σ : Equiv.Perm (Fin m) => ∀ i, ok (orbitFinset σ i).card),
+    x ^ excedanceCount m σ * q ^ cycleQuotientCount σ
+
+/-- Pointing at the cycle through the largest point, with cycle lengths restricted by `ok`. -/
+private theorem okWeightSum_succ {R : Type*} [CommSemiring R] (ok : ℕ → Prop)
+    [DecidablePred ok] (x q : R) (n : ℕ) :
+    okWeightSum ok x q (n + 1) =
+      q * ∑ j ∈ Finset.range (n + 1), if ok (j + 1) then
+        (n.choose j : R) * (cycWeightSum x (j + 1) * okWeightSum ok x q (n - j)) else 0 := by
+  classical
+  let w : ∀ m, Equiv.Perm (Fin m) → R := fun m σ =>
+    if ∀ i, ok (orbitFinset σ i).card then x ^ excedanceCount m σ * q ^ cycleQuotientCount σ
+    else 0
+  have hW (m : ℕ) : okWeightSum ok x q m = ∑ σ : Equiv.Perm (Fin m), w m σ := by
+    rw [okWeightSum, Finset.sum_filter]
+  have hweight (c : JoinCase n) : w (n + 1) (joinAll c) =
+      if ok (c.1.val + 1) then
+        q * (x ^ excedanceCount (c.1.val + 1) c.2.2.1.val * w (n - c.1.val) c.2.2.2)
+      else 0 := by
+    obtain ⟨j, t, p, r⟩ := c
+    change (if ∀ i, ok (orbitFinset (joinChoice t p.val r) i).card then
+        x ^ excedanceCount (n + 1) (joinChoice t p.val r) *
+          q ^ cycleQuotientCount (joinChoice t p.val r) else 0) = _
+    simp only [w]
+    have hiff := joinChoice_forall_card ok t p.val r p.property.2
+    rw [joinChoice_excedances, joinChoice_cycles t p.val r p.property.2 rfl]
+    by_cases h1 : ok (j.val + 1)
+    · by_cases h2 : ∀ v, ok (orbitFinset r v).card
+      · simp only [hiff.mpr ⟨h1, h2⟩, h1, h2, implies_true, ↓reduceIte, pow_add, pow_succ]
+        ring
+      · have h3 : ¬ ∀ i, ok (orbitFinset (joinChoice t p.val r) i).card :=
+          fun h => h2 (hiff.mp h).2
+        simp only [h3, h1, h2, ↓reduceIte, mul_zero]
+    · have h3 : ¬ ∀ i, ok (orbitFinset (joinChoice t p.val r) i).card :=
+        fun h => h1 (hiff.mp h).1
+      simp only [h3, h1, ↓reduceIte]
+  have hC (m : ℕ) : (∑ p : CircPerm m, x ^ excedanceCount m p.val) = cycWeightSum x m := by
+    rw [cycWeightSum]
+    exact (Finset.sum_subtype
+      (Finset.univ.filter
+        (fun σ : Equiv.Perm (Fin m) => 0 < m ∧ ∀ i j, σ.SameCycle i j))
+      (fun _ => by simp)
+      (fun σ => x ^ excedanceCount m σ)).symm
+  have hcard (v : ℕ) (C : R) :
+      (∑ _t : ↥((Finset.univ : Finset (Fin n)).powersetCard v), C) = (n.choose v : R) * C := by
+    rw [Finset.sum_const, Finset.card_univ, Fintype.card_coe,
+      Finset.card_powersetCard, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+  rw [hW, ← (Equiv.ofBijective _ (joinAll_bijective n)).sum_comp]
+  simp only [Equiv.ofBijective_apply, hweight]
+  rw [Fintype.sum_sigma, Finset.mul_sum,
+    ← Finset.sum_coe_sort (Finset.range (n + 1))]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  by_cases h1 : ok (j.val + 1)
+  · simp only [h1, ↓reduceIte]
+    rw [Fintype.sum_prod_type]
+    simp only [Fintype.sum_prod_type, ← Finset.mul_sum, ← Finset.sum_mul, hC, ← hW, hcard]
+    ring
+  · simp [h1]
+
+private theorem pointing_identity {R : Type*} [CommRing R] (x : R)
     (n k : ℕ) :
     kCycWeightSum x (n + 1) (k + 1) =
       ∑ j ∈ Finset.range (n + 1),
@@ -1044,5 +1173,40 @@ public theorem permEGF_cycleCount_eq {R : Type*} [CommRing R] [Algebra ℚ R]
     exact e1.symm.trans e2
   rw [hLC]
   exact kCyc_eq_pow x k
+
+/-- **Pointing at the cycle through the largest point, cycle lengths restricted.** Let $R$ be a
+commutative semiring, $x, q \in R$, let `ok` be a predicate on natural numbers and $n$ a natural
+number. For a permutation $\sigma$ write $e(\sigma)$ for its number of excedances (points $i$ with
+$\sigma(i) > i$) and $c(\sigma)$ for its number of cycles, fixed points included, and call
+$\sigma$ admissible when the length of each of its cycles, fixed points counted as cycles of
+length one, satisfies `ok`. Let $W(m)$ be the sum of $x^{e(\sigma)} q^{c(\sigma)}$ over the
+admissible permutations of $\{0, \dots, m-1\}$ and $C_{m}(x)$ the sum of $x^{e(\sigma)}$ over the
+permutations of $\{0, \dots, m-1\}$, $m \ge 1$, that consist of a single cycle. Then
+$$W(n+1) = q \sum_{\substack{0 \le j \le n \\ \mathrm{ok}(j+1)}} \binom{n}{j} C_{j+1}(x)\, W(n-j).$$
+The $j$-th term counts the permutations whose cycle through the largest point has $j + 1$ points.
+-/
+public theorem sum_cycleLengths_succ_weight {R : Type*} [CommSemiring R] (ok : ℕ → Prop)
+    [DecidablePred ok] (x q : R) (n : ℕ) :
+    ∑ σ ∈ Finset.univ.filter (fun σ : Equiv.Perm (Fin (n + 1)) =>
+        ∀ i, ok (Finset.univ.filter (σ.SameCycle i)).card),
+        x ^ excedanceCount (n + 1) σ * q ^ cycleQuotientCount σ =
+      q * ∑ j ∈ Finset.range (n + 1), if ok (j + 1) then
+        (n.choose j : R) *
+          ((∑ σ ∈ Finset.univ.filter (fun σ : Equiv.Perm (Fin (j + 1)) =>
+              0 < j + 1 ∧ ∀ a b, σ.SameCycle a b), x ^ excedanceCount (j + 1) σ) *
+            ∑ σ ∈ Finset.univ.filter (fun σ : Equiv.Perm (Fin (n - j)) =>
+              ∀ i, ok (Finset.univ.filter (σ.SameCycle i)).card),
+              x ^ excedanceCount (n - j) σ * q ^ cycleQuotientCount σ) else 0 := by
+  classical
+  have horb (m : ℕ) (σ : Equiv.Perm (Fin m)) (i : Fin m) :
+      Finset.univ.filter (σ.SameCycle i) = orbitFinset σ i := by
+    ext y
+    simp [mem_orbitFinset]
+  have hW (m : ℕ) : (∑ σ ∈ Finset.univ.filter (fun σ : Equiv.Perm (Fin m) =>
+      ∀ i, ok (Finset.univ.filter (σ.SameCycle i)).card),
+        x ^ excedanceCount m σ * q ^ cycleQuotientCount σ) = okWeightSum ok x q m := by
+    simp only [okWeightSum, horb]
+  simp only [hW]
+  exact okWeightSum_succ ok x q n
 
 end MetaMathlibExt
