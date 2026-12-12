@@ -30,13 +30,13 @@ open WantedExt.Biology.FeedbackLinearizableUniversalityWanted
 `n ≥ 1`, let the decay rates `lam i` be positive and pairwise distinct and let the input weights
 `b i` be nonzero. The single-input rate-model circuit `x_i' = -λ_i x_i + b_i v`,
 `i = 1, …, n`, on `ℝⁿ`, written in the coordinates `State 1 (fun _ => n)` with drift
-`f x = -Λ x` and the constant input field `g = b`, is globally feedback linearizable in the
+`f x = -Λ x`, where `Λ = diag (lam 0, …, lam (n - 1))`, and the constant input field `g = b`, is
+globally feedback linearizable in the
 sense of `IsFeedbackLinearizable`: there are a smooth diffeomorphism `T` of `ℝⁿ` with smooth
 inverse and smooth feedbacks `α` and `β`, with `β x` bijective, that carry the system to a chain
 of `n` integrators (Sontag, Definition 5.3.1). The Lie-bracket criterion for global feedback
 linearizability (Sontag, Proposition 5.3.9) is not formalized here. The positivity of the decay
-rates is a hypothesis of the source's rate model; the linearizability needs only their
-distinctness.
+rates is a hypothesis of the source's rate model.
 
 Sources: W. Maass, P. Joshi and E. D. Sontag, "Computational aspects of feedback in neural
 circuits", PLoS Computational Biology 3 (2007), e165, Methods ("Lie brackets", "A
