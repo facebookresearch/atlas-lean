@@ -17,4 +17,4 @@ None.
 ## Sources
 
 - C. H. Papadimitriou and J. N. Tsitsiklis, [*The Complexity of Markov Decision Processes*](https://www.mit.edu/~jnt/Papers/J016-87-mdp-complexity.pdf), Mathematics of Operations Research 12 (1987), pp. 443–445 (§2 defines logarithmic-space reduction and the circuit format; proof of Theorem 1 gives the output process).
-- M. L. Littman, T. L. Dean and L. P. Kaelbling, [*On the Complexity of Solving Markov Decision Problems*](https://arxiv.org/pdf/1302.4971), UAI 1995, §2 and footnote 1 in §3 (tables of rational numbers and bit size of the discount).
+- M. L. Littman, T. L. Dean and L. P. Kaelbling, [*On the Complexity of Solving Markov Decision Problems*](https://arxiv.org/pdf/1302.4971), UAI 1995, §2, footnote 1 (tables of rational numbers and bit size of the discount).
