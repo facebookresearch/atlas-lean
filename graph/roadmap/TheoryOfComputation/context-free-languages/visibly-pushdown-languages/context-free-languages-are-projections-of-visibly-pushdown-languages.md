@@ -5,7 +5,7 @@ $\langle \Sigma \times \{c\}, \Sigma \times \{r\}, \Sigma \times \{\ell\} \rangl
 
 For $L\setminus\{\varepsilon\}$ choose the one-state real-time pushdown automaton obtained from a quadratic Greibach-normal-form grammar. It accepts by empty stack, and every transition consumes one input letter, reads and removes the current top stack symbol, and writes zero, one or two stack symbols. These three cases respectively decrease the stack height by one, leave it unchanged or increase it by one.
 
-Such transitions may inspect the old top stack symbol. Before relabeling them, use the source's top-tracking conversion: store the current top in the control state and use the visibly pushdown stack alphabet $(\Gamma\times\Gamma)\cup\{\bot\}$, whose paired symbols record the old and new tops across a push. A pop restores the old top from the pair. The pushdown automaton's current top is initially recorded in the control state while the visibly pushdown stack contains only $\bot$; popping the last pushdown stack symbol is simulated by a return transition that reads but does not pop $\bot$ and changes the recorded top to empty. Thus a call transition no longer needs to inspect the visibly pushdown stack.
+Such transitions may inspect the old top stack symbol. Before relabeling them, use the source's top-tracking conversion: store the current top in the control state and use the visibly pushdown stack alphabet $(\Gamma\times\Gamma)\cup\{\bot\}$, whose paired symbols record the pushed top and the symbol written beneath it. A pop restores the latter symbol from the pair. The pushdown automaton's current top is initially recorded in the control state while the visibly pushdown stack contains only $\bot$; popping the last pushdown stack symbol is simulated by a return transition that reads but does not pop $\bot$ and changes the recorded top to empty. Thus a call transition no longer needs to inspect the visibly pushdown stack.
 
 Relabel every transition on $a$ that writes two stack symbols by $(a,c)$, every one that writes no stack symbol by $(a,r)$, and every one that writes one stack symbol by $(a,\ell)$. Make the control states whose recorded pushdown stack is empty final. A fresh initial control state behaves like the state recording the pushdown automaton's initial stack symbol and is final exactly when $\varepsilon\in L$; it is not reachable after the first transition. The resulting visibly pushdown automaton accepts exactly the words of $L$ annotated by the stack operation used at each step. Erasing those annotations therefore maps its language onto $L$.
 
@@ -16,6 +16,7 @@ Relabel every transition on $a$ that writes two stack symbols by $(a,c)$, every 
 
 ## Proof depends on
 
+- [Existence of reduced grammars](../grammars-and-pushdown-automata/elimination-of-empty-and-unit-productions/exists-reduced-grammar.md)
 - [Real-time pushdown automata recognize the proper context-free languages](real-time-pushdown-automata-recognize-proper-context-free-languages.md)
 
 ## Sources

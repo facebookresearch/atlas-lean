@@ -14,6 +14,7 @@ Here a real-time pushdown automaton has finitely many states, a finite stack alp
 
 ## Proof depends on
 
+- [Existence of reduced grammars](../grammars-and-pushdown-automata/elimination-of-empty-and-unit-productions/exists-reduced-grammar.md)
 - [Quadratic Greibach normal form for proper context-free grammars](../grammars-and-pushdown-automata/greibach-normal-form/exists-quadratic-greibach-normal-form.md)
 - [Finite pushdown automata accept context-free languages](../grammars-and-pushdown-automata/pushdown-automata-and-context-free-grammars/is-context-free-accepts.md)
 

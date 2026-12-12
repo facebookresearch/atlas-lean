@@ -16,6 +16,7 @@ context-free grammar in quadratic Greibach normal form.
 ## Proof depends on
 
 - [Chomsky normal form theorem](../chomsky-normal-form/exists-chomsky-normal-form.md)
+- [Existence of reduced grammars](../elimination-of-empty-and-unit-productions/exists-reduced-grammar.md)
 
 ## Sources
 
