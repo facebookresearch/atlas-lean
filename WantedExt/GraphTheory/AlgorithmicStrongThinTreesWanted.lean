@@ -124,26 +124,26 @@ private def Input.encode : Input → List Bool
         framedNat (x.left i).val ++ framedNat (x.right i).val ++
           framedNat (x.multiplicity i)).flatten)
 
-private def isEdgeConnected {n : ℕ} {E : Type} [Fintype E] (left right : E → Fin n) (k : ℕ) :
+private def IsEdgeConnected {n : ℕ} {E : Type} [Fintype E] (left right : E → Fin n) (k : ℕ) :
     Prop :=
   ∀ S : Finset (Fin n), S.Nonempty → S ≠ Finset.univ →
     k ≤ (EndpointMapMultigraph.cut left right S).card
 
 private def Input.Valid : Input → Prop
-  | .explicit x => 1 ≤ x.n ∧ 1 ≤ x.k ∧ isEdgeConnected x.left x.right x.k
+  | .explicit x => 1 ≤ x.n ∧ 1 ≤ x.k ∧ IsEdgeConnected x.left x.right x.k
   | .compressed x => 1 ≤ x.n ∧ 1 ≤ x.k ∧
-      isEdgeConnected (fun e : x.Edge => x.left e.1) (fun e : x.Edge => x.right e.1) x.k
+      IsEdgeConnected (fun e : x.Edge => x.left e.1) (fun e : x.Edge => x.right e.1) x.k
 
-private def isSpanningConnected {n : ℕ} {E : Type} [Fintype E] [DecidableEq E]
+private def IsSpanningConnected {n : ℕ} {E : Type} [Fintype E] [DecidableEq E]
     (left right : E → Fin n) (T : Finset E) : Prop :=
   ∀ S : Finset (Fin n), S.Nonempty → S ≠ Finset.univ →
     (EndpointMapMultigraph.cut left right S ∩ T).Nonempty
 
 -- Minimality is with respect to full cut connectivity on all vertices, not on the edge support.
-private def isThinSpanningTree {n : ℕ} {E : Type} [Fintype E] [DecidableEq E] (C : ℝ) (k : ℕ)
+private def IsThinSpanningTree {n : ℕ} {E : Type} [Fintype E] [DecidableEq E] (C : ℝ) (k : ℕ)
     (left right : E → Fin n) (T : Finset E) : Prop :=
-  isSpanningConnected left right T ∧
-    (∀ e ∈ T, ¬ isSpanningConnected left right (T.erase e)) ∧
+  IsSpanningConnected left right T ∧
+    (∀ e ∈ T, ¬ IsSpanningConnected left right (T.erase e)) ∧
     ∀ S : Finset (Fin n), S.Nonempty → S ≠ Finset.univ →
       let cut := EndpointMapMultigraph.cut left right S
       ((cut ∩ T).card : ℝ) ≤ C / (k : ℝ) * (cut.card : ℝ)
@@ -151,11 +151,11 @@ private def isThinSpanningTree {n : ℕ} {E : Type} [Fintype E] [DecidableEq E] 
 private def Input.ThinOutput (C : ℝ) : Input → List Bool → Prop
   | .explicit x, bits =>
     ∃ es : List (Fin x.m), es.Nodup ∧ bits = es.flatMap (fun e => framedNat e.val) ∧
-      isThinSpanningTree C x.k x.left x.right es.toFinset
+      IsThinSpanningTree C x.k x.left x.right es.toFinset
   | .compressed x, bits =>
     ∃ es : List x.Edge, es.Nodup ∧
       bits = es.flatMap (fun e => framedNat e.1.val ++ framedNat e.2.val) ∧
-      isThinSpanningTree C x.k (fun e => x.left e.1) (fun e => x.right e.1) es.toFinset
+      IsThinSpanningTree C x.k (fun e => x.left e.1) (fun e => x.right e.1) es.toFinset
 
 /-- There are an absolute constant `C > 0`, one fixed bit-stack machine, and natural numbers
 `a > 0` and `d` such that after `a * (L + 1)^d` charged steps it has halted on every valid input of
@@ -166,14 +166,17 @@ size, counting parallel edges separately. A one-vertex input produces the empty 
 The same machine works on ordered streams of explicit copies and on compressed multiplicities;
 it need not empty the other stacks when it halts.
 
-Source for the construction bound: OpenAI,
-[*A polynomial-time construction of strong thin trees*][paper], Theorem 1.1, p. 2, equation (1.1),
-and §6. The [pinned Lean comparator][code] specifies the framing and the charged finite-control
-transition model used in this statement.
+This records the claim of an unrefereed preprint, not an established result: the
+existence of such spanning trees is the algorithmic form of the thin tree conjecture
+(Goddyn), an open problem. The construction bound is stated as Theorem 1.1 (p. 2,
+equation (1.1), and §6) of the unrefereed preprint OpenAI,
+[*A polynomial-time construction of strong thin trees*][paper] (23 September 2026),
+the only source cited for it. The [pinned Lean comparator][code] specifies the framing
+and the charged finite-control transition model used in this statement.
 
 [paper]: https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/A-polynomial-time-construction-of-strong-thin-trees-September-23-2026/paper.pdf
 [code]: https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/AlgorithmicThinTrees.lean#L35-L95 -/
-public theorem_wanted algorithmicStrongThinTrees :
+public theorem_wanted algorithmic_strong_thin_trees :
     ∃ C : ℝ, 0 < C ∧ ∃ M : BitStackMachine, ∃ a d : ℕ, 0 < a ∧
       ∀ x : Input, x.Valid →
         let output := M.run x.encode (a * (x.encode.length + 1) ^ d)
