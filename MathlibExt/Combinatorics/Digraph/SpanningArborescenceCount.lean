@@ -18,7 +18,7 @@ public import Mathlib.SetTheory.Cardinal.Finite
 
 namespace Digraph
 
-variable {V : Type*} [Fintype V] [DecidableEq V] (G : Digraph V) [DecidableRel G.Adj] (r : V)
+variable {V : Type*} [Fintype V] (G : Digraph V) [DecidableRel G.Adj] (r : V)
 
 private abbrev Choices := (v : {v : V // v ≠ r}) → ↥(G.parentsOf v.val)
 
@@ -31,6 +31,7 @@ private theorem selected_le (s : Choices G r) : selected G r s ≤ G := by
 
 private theorem selected_tree (s : Choices G r) (acyc : G.IsAcyclic) :
     (selected G r s).IsRootedTree r := by
+  classical
   refine ⟨isAcyclic_of_le (selected_le G r s) acyc, ?_, ?_, ?_⟩
   · rintro u ⟨h, _⟩
     exact h rfl
@@ -85,7 +86,7 @@ The product is empty for a singleton graph; a nonroot with no parents gives coun
 Sources: the parent-choice argument of Fuchs, Gittenberger and Mansouri, Australas.
 J. Combin. 81 (2021), §3, p. 263, https://ajc.maths.uq.edu.au/v81.p257;
 the arbitrary finite DAG form is derived here. -/
-theorem card_spanning_rootedTrees (acyc : G.IsAcyclic) :
+theorem card_spanning_rootedTrees [DecidableEq V] (acyc : G.IsAcyclic) :
     Nat.card {H : Digraph V // H ≤ G ∧ H.IsRootedTree r} =
       ∏ v : {v : V // v ≠ r}, (G.parentsOf v.val).card := by
   rw [← Nat.card_congr (choiceEquiv G r acyc)]

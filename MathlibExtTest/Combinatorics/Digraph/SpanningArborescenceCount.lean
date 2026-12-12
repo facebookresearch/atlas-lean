@@ -14,7 +14,7 @@ import MathlibExt.Combinatorics.Digraph.SpanningArborescenceCount
 private def triangle : Digraph (Fin 3) := Digraph.mk' fun i j => decide (i < j)
 
 example : Nat.card {T : Digraph (Fin 3) // T ≤ triangle ∧ T.IsRootedTree 0} = 2 := by
-  letI : DecidableRel triangle.Adj := inferInstanceAs (DecidableRel (Digraph.mk' _).Adj)
+  let : DecidableRel triangle.Adj := inferInstanceAs (DecidableRel (Digraph.mk' _).Adj)
   rw [Digraph.card_spanning_rootedTrees]
   · decide
   · refine Digraph.isAcyclic_iff_wellFounded.mpr ?_
