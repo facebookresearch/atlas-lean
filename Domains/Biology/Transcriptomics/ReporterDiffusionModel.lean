@@ -50,6 +50,7 @@ J. R. E. Davis, M. R. H. White, A. J. Millar and D. A. Rand,
 "Reconstruction of transcriptional dynamics from gene reporter data using differential
 equations", Bioinformatics 24 (2008), no. 24, 2901–2907, Section 2, Eq. (2),
 https://doi.org/10.1093/bioinformatics/btn562. -/
+@[nolint unusedArguments]
 noncomputable def reporterDiffusionModel
     {Ω : Type*} [mΩ : MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
     (F : Filtration ℝ≥0 mΩ) (τ : ℝ → ℝ) (α δm δp sM sP : ℝ) :
