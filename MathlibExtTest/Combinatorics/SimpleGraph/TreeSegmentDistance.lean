@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.Combinatorics.SimpleGraph.TreeSegmentDistance
 import MathlibExtTest.Combinatorics.SimpleGraph.TreeMetric
+import Mathlib.Tactic.NormNum
 
 /-! # The segment formula on a tripod -/
 
@@ -31,5 +32,5 @@ example (y : Fin 3) (hy : y = 0 ∨ y = 1) :
   case hUV => norm_num [discreteMetric]
   case hUY => rcases hy with rfl | rfl <;> norm_num [discreteMetric]
   case hVY => rcases hy with rfl | rfl <;> norm_num [discreteMetric]
-  case hUX => norm_num [discreteMetric] <;> ring
-  case hVX => norm_num [discreteMetric] <;> ring
+  case hUX => norm_num [discreteMetric]
+  case hVX => norm_num [discreteMetric]
