@@ -2,6 +2,7 @@
 
 Topics added since this subject's fields were last revised.
 
+- [Additive subgroups of fields closed under inversion](inversion-invariant-additive-subgroups/README.md)
 - [Infinite Hilbert90 Cohomology](infinite-hilbert90-cohomology/README.md)
 - [Invariant Fraction Field](invariant-fraction-field/README.md)
 - [Kernel of a Galois representation as a fixing subgroup](exists-intermediate-field-is-galois-fixi.md)
