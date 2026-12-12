@@ -41,7 +41,7 @@ public inductive Allele
   | R
   deriving DecidableEq, Repr
 
-/-- The three alleles of a locus, as a list: wild type, drive element and resistant allele. -/
+/-- The three alleles of a locus: wild type, drive element and resistant allele. -/
 public instance : Fintype Allele where
   elems := {Allele.W, Allele.D, Allele.R}
   complete a := by cases a <;> decide
@@ -78,9 +78,12 @@ at locus $k$, the model says:
   $\prod_k (1 - c_k)^{[\text{locus } k \text{ carries } D]}$. Resistance is neutral at every other
   locus.
 
-The chain exhausts itself, since no element drives itself: locus $n$ is inherited in Mendelian
-fashion under its cost. This is prose about the dynamics of the model, not part of the
-definition, which describes one generation of germline conversion, transmission and selection.
+The source's claims beyond the statement above. "No element can drive itself (Fig. 1C). The
+bottom element is lost from the population over time, causing the next element to cease driving
+and be lost in turn. This process continues along the chain until, eventually, the population
+returns to its wild-type state (Fig. 1B)." (C. Noble, J. Min, J. Olejarz et al.,
+*Proceedings of the National Academy of Sciences* 116 (2019), 8275–8282, "Design and Modeling",
+first paragraph.)
 
 Source: C. Noble, J. Min, J. Olejarz et al., "Daisy-chain gene drives for the alteration of local
 populations", *Proceedings of the National Academy of Sciences* 116 (2019), 8275–8282,
