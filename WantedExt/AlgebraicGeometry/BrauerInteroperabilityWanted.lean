@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+import MathlibExt.AlgebraicGeometry.AbsoluteGaloisGroupCompact
 public import MathlibExt.AlgebraicGeometry.BrauerZeroCycles
 public import Mathlib.Basic.Complex.Basic
 public import Mathlib.AlgebraicGeometry.Morphisms.Smooth
@@ -51,10 +52,6 @@ injectives. -/
 public def_wanted source_enough_injectives (G : Type) [Group G]
     [TopologicalSpace G] [IsTopologicalGroup G] :
     EnoughInjectives (ContinuousGModule.{0, 0} G)
-
-/-- The absolute Galois group of every field $K$, with its Krull topology, is compact. -/
-public def_wanted source_absolute_galois_compact (K : Type) [Field K] :
-    CompactSpace (Field.absoluteGaloisGroup K)
 
 /-- For a field $K$ such that the category of discrete modules over its absolute Galois group
 $G_K$ has enough injectives: an isomorphism of abelian groups between two constructions of
@@ -312,8 +309,8 @@ private def check_source_enough_injectives (G : Type) [Group G]
     [TopologicalSpace G] [IsTopologicalGroup G] :
     DefWanted (EnoughInjectives (ContinuousGModule.{0, 0} G)) := source_enough_injectives G
 
-private def check_source_absolute_galois_compact (K : Type) [Field K] :
-    DefWanted (CompactSpace (Field.absoluteGaloisGroup K)) := source_absolute_galois_compact K
+private theorem check_source_absolute_galois_compact (K : Type) [Field K] :
+    CompactSpace (Field.absoluteGaloisGroup K) := source_absolute_galois_compact K
 
 private def check_source_injective_realization (K : Type) [Field K]
     [EnoughInjectives (ContinuousGModule.{0, 0} (Field.absoluteGaloisGroup K))] :
