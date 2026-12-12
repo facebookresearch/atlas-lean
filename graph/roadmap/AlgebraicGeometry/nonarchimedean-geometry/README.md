@@ -9,3 +9,5 @@ Analytic geometry over complete nonarchimedean fields: affinoid algebras, Berkov
 - [Tropical geometry and Payne's limit theorem](tropical-geometry/README.md)
 - [Higher-rank valuations, Zariski–Riemann spaces, and Milnor K-theory](valuations-and-milnor-k-theory/README.md)
 - [Anabelian and birational Galois geometry](anabelian-galois-theory/README.md)
+- [Coherent cohomology of the analytification of a proper scheme](coherent-cohomology-of-the-analytification-of-a-proper-scheme.md)
+- [Étale cohomology of the analytification of a proper scheme](etale-cohomology-of-the-analytification-of-a-proper-scheme.md)
