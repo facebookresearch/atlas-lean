@@ -13,6 +13,7 @@ public import Mathlib.Algebra.Polynomial.Splits
 public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.Probability.CDF
 public import Mathlib.Probability.Distributions.Gaussian.Real
+public import MathlibExt.Combinatorics.Enumerative.MinusculeConsecutiveRoots
 public import MathlibExt.Algebra.Polynomial.RealRooted
 public import MathlibExt.Combinatorics.Enumerative.MinusculePolynomial
 public import MathlibExt.Combinatorics.Enumerative.MinusculePolynomialClosedForm
@@ -35,26 +36,6 @@ namespace MetaMathlibExt
 open Polynomial Filter Topology
 
 @[expose] public section
-
-/-- **Interlacing of consecutive minuscule polynomials.** Let $n \ge 2$. There are nonzero real
-numbers $c, d$ and real numbers $r_0 \le \dots \le r_{n-1}$ and $s_0 \le \dots \le s_{n-2}$ such
-that the type-A minuscule polynomials factor over $\mathbb{R}$ as
-$N_{n+1}(x) = c \prod_{i=0}^{n-1} (x - r_i)$ and $N_n(x) = d \prod_{j=0}^{n-2} (x - s_j)$, and
-$r_j \le s_j \le r_{j+1}$ for every $j$ with $0 \le j \le n - 2$.
-
-This is the interlacing $N_n \preceq N_{n+1}$, relation (1.2) of the paper written in increasing
-order.
-
-Source: Ding and Zeng, *Some New Results on the Minuscule Polynomials of Type A*, Journal of
-Integer Sequences 28 (2025), Article 25.1.2, Theorem 5 (second part). -/
-public theorem_wanted minusculePolynomialA_interlaces_succ (n : ℕ) (hn : 2 ≤ n) :
-    ∃ (c d : ℝ) (r : Fin n → ℝ) (s : Fin (n - 1) → ℝ), c ≠ 0 ∧ d ≠ 0 ∧
-      Monotone r ∧ Monotone s ∧
-      (minusculePolynomialA (n + 1)).map (algebraMap ℚ ℝ) = C c * ∏ i, (X - C (r i)) ∧
-      (minusculePolynomialA n).map (algebraMap ℚ ℝ) = C d * ∏ j, (X - C (s j)) ∧
-      ∀ (j : ℕ) (hj : j + 1 < n),
-        r ⟨j, Nat.lt_of_succ_lt hj⟩ ≤ s ⟨j, Nat.lt_sub_of_add_lt hj⟩ ∧
-          s ⟨j, Nat.lt_sub_of_add_lt hj⟩ ≤ r ⟨j + 1, hj⟩
 
 
 /-- **Bourn–Erickson formula for the minuscule polynomials at one.** For every integer $n \ge 1$,
