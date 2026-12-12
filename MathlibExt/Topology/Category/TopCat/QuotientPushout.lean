@@ -188,60 +188,40 @@ noncomputable def coprodDesc
       continuous_toFun := Continuous.sumElim HY.continuous HZ.continuous }
   let raw : C(unitInterval × ↑(Y ⨿ Z), W) :=
     sumElimMap.comp ⟨e, e.continuous⟩
-  let slice (t : unitInterval) : Y ⨿ Z ⟶ W :=
-    TopCat.ofHom
-      { toFun := fun p => raw (t, p)
-        continuous_toFun := raw.continuous.comp
-          (continuous_const.prodMk continuous_id) }
+  let slice (t : unitInterval) : Y ⨿ Z ⟶ W := TopCat.ofHom (raw.curry t)
+  -- At time `t`, if `HY (t, y) = a y` for every `y` and `HZ (t, z) = b z` for every
+  -- `z`, the glued slice equals `coprod.desc a b`.
+  have slice_eq_coprod_desc (t : unitInterval) (a : Y ⟶ W) (b : Z ⟶ W)
+      (ha : ∀ y, HY (t, y) = a y) (hb : ∀ z, HZ (t, z) = b z) :
+      slice t = coprod.desc a b := by
+    apply coprod.hom_ext
+    · apply TopCat.ext
+      intro y
+      rw [TopCat.comp_app]
+      change raw (t, (coprod.inl : Y ⟶ Y ⨿ Z) y) =
+        (coprod.desc a b) ((coprod.inl : Y ⟶ Y ⨿ Z) y)
+      rw [show raw (t, (coprod.inl : Y ⟶ Y ⨿ Z) y) = HY (t, y) by
+        simp [raw, sumElimMap, e_inl]]
+      rw [ha y, ← ConcreteCategory.comp_apply, coprod.inl_desc]
+    · apply TopCat.ext
+      intro z
+      rw [TopCat.comp_app]
+      change raw (t, (coprod.inr : Z ⟶ Y ⨿ Z) z) =
+        (coprod.desc a b) ((coprod.inr : Z ⟶ Y ⨿ Z) z)
+      rw [show raw (t, (coprod.inr : Z ⟶ Y ⨿ Z) z) = HZ (t, z) by
+        simp [raw, sumElimMap, e_inr]]
+      rw [hb z, ← ConcreteCategory.comp_apply, coprod.inr_desc]
   refine
     { toFun := raw
       continuous_toFun := raw.continuous
       map_zero_left := ?_
       map_one_left := ?_ }
   · intro p
-    have hs : slice 0 = coprod.desc y₀ z₀ := by
-      apply coprod.hom_ext
-      · apply TopCat.ext
-        intro y
-        rw [TopCat.comp_app]
-        change raw (0, (coprod.inl : Y ⟶ Y ⨿ Z) y) =
-          (coprod.desc y₀ z₀) ((coprod.inl : Y ⟶ Y ⨿ Z) y)
-        rw [show raw (0, (coprod.inl : Y ⟶ Y ⨿ Z) y) = HY (0, y) by
-          simp [raw, sumElimMap, e_inl]]
-        rw [ContinuousMap.Homotopy.apply_zero]
-        rw [← ConcreteCategory.comp_apply, coprod.inl_desc]
-      · apply TopCat.ext
-        intro z
-        rw [TopCat.comp_app]
-        change raw (0, (coprod.inr : Z ⟶ Y ⨿ Z) z) =
-          (coprod.desc y₀ z₀) ((coprod.inr : Z ⟶ Y ⨿ Z) z)
-        rw [show raw (0, (coprod.inr : Z ⟶ Y ⨿ Z) z) = HZ (0, z) by
-          simp [raw, sumElimMap, e_inr]]
-        rw [ContinuousMap.Homotopy.apply_zero]
-        rw [← ConcreteCategory.comp_apply, coprod.inr_desc]
-    exact ConcreteCategory.congr_hom hs p
+    exact ConcreteCategory.congr_hom
+      (slice_eq_coprod_desc 0 y₀ z₀ (fun y => HY.apply_zero y) (fun z => HZ.apply_zero z)) p
   · intro p
-    have hs : slice 1 = coprod.desc y₁ z₁ := by
-      apply coprod.hom_ext
-      · apply TopCat.ext
-        intro y
-        rw [TopCat.comp_app]
-        change raw (1, (coprod.inl : Y ⟶ Y ⨿ Z) y) =
-          (coprod.desc y₁ z₁) ((coprod.inl : Y ⟶ Y ⨿ Z) y)
-        rw [show raw (1, (coprod.inl : Y ⟶ Y ⨿ Z) y) = HY (1, y) by
-          simp [raw, sumElimMap, e_inl]]
-        rw [ContinuousMap.Homotopy.apply_one]
-        rw [← ConcreteCategory.comp_apply, coprod.inl_desc]
-      · apply TopCat.ext
-        intro z
-        rw [TopCat.comp_app]
-        change raw (1, (coprod.inr : Z ⟶ Y ⨿ Z) z) =
-          (coprod.desc y₁ z₁) ((coprod.inr : Z ⟶ Y ⨿ Z) z)
-        rw [show raw (1, (coprod.inr : Z ⟶ Y ⨿ Z) z) = HZ (1, z) by
-          simp [raw, sumElimMap, e_inr]]
-        rw [ContinuousMap.Homotopy.apply_one]
-        rw [← ConcreteCategory.comp_apply, coprod.inr_desc]
-    exact ConcreteCategory.congr_hom hs p
+    exact ConcreteCategory.congr_hom
+      (slice_eq_coprod_desc 1 y₁ z₁ (fun y => HY.apply_one y) (fun z => HZ.apply_one z)) p
 
 @[simp]
 theorem coprodDesc_apply_inl
@@ -280,16 +260,8 @@ noncomputable def pushoutDesc
   let q : Y ⨿ Z ⟶ pushout f g :=
     coprod.desc (pushout.inl f g) (pushout.inr f g)
   let H := coprodDesc HY HZ
-  let y_t (t : unitInterval) : Y ⟶ W :=
-    TopCat.ofHom
-      { toFun := fun y => HY (t, y)
-        continuous_toFun := HY.continuous.comp
-          (continuous_const.prodMk continuous_id) }
-  let z_t (t : unitInterval) : Z ⟶ W :=
-    TopCat.ofHom
-      { toFun := fun z => HZ (t, z)
-        continuous_toFun := HZ.continuous.comp
-          (continuous_const.prodMk continuous_id) }
+  let y_t (t : unitInterval) : Y ⟶ W := TopCat.ofHom (HY.curry t)
+  let z_t (t : unitInterval) : Z ⟶ W := TopCat.ofHom (HZ.curry t)
   have h_t (t : unitInterval) : f ≫ y_t t = g ≫ z_t t := by
     apply TopCat.ext
     intro x
@@ -297,10 +269,7 @@ noncomputable def pushoutDesc
   let d (t : unitInterval) : pushout f g ⟶ W :=
     pushout.desc (y_t t) (z_t t) (h_t t)
   have hqd (t : unitInterval) :
-      q ≫ d t = TopCat.ofHom
-        { toFun := fun p => H (t, p)
-          continuous_toFun := H.continuous.comp
-            (continuous_const.prodMk continuous_id) } := by
+      q ≫ d t = TopCat.ofHom (H.curry t) := by
     apply coprod.hom_ext
     · rw [← Category.assoc, coprod.inl_desc, pushout.inl_desc]
       apply TopCat.ext
@@ -312,20 +281,18 @@ noncomputable def pushoutDesc
       intro z
       change HZ (t, z) = H (t, (coprod.inr : Z ⟶ Y ⨿ Z) z)
       rw [coprodDesc_apply_inr]
-  have hq₀ : q ≫ pushout.desc y₀ z₀ h₀ = coprod.desc y₀ z₀ := by
-    apply coprod.hom_ext
-    · rw [← Category.assoc, coprod.inl_desc, pushout.inl_desc, coprod.inl_desc]
-    · rw [← Category.assoc, coprod.inr_desc, pushout.inr_desc, coprod.inr_desc]
-  have hq₁ : q ≫ pushout.desc y₁ z₁ h₁ = coprod.desc y₁ z₁ := by
-    apply coprod.hom_ext
-    · rw [← Category.assoc, coprod.inl_desc, pushout.inl_desc, coprod.inl_desc]
-    · rw [← Category.assoc, coprod.inr_desc, pushout.inr_desc, coprod.inr_desc]
+  -- If `f ≫ a = g ≫ b`, precomposing the pushout descent with `q` gives
+  -- `coprod.desc a b`.
+  have hq (a : Y ⟶ W) (b : Z ⟶ W) (hab : f ≫ a = g ≫ b) :
+      q ≫ pushout.desc a b hab = coprod.desc a b := by
+    dsimp only [q]
+    rw [coprod.desc_comp, pushout.inl_desc, pushout.inr_desc]
   refine TopCat.Homotopy.ofQuotientMap q
     (TopCat.pushoutCoproductMap_isQuotientMap f g) H.toContinuousMap ?_ ?_ ?_
   · intro p
-    exact H.map_zero_left p |>.trans (ConcreteCategory.congr_hom hq₀ p).symm
+    exact H.map_zero_left p |>.trans (ConcreteCategory.congr_hom (hq y₀ z₀ h₀) p).symm
   · intro p
-    exact H.map_one_left p |>.trans (ConcreteCategory.congr_hom hq₁ p).symm
+    exact H.map_one_left p |>.trans (ConcreteCategory.congr_hom (hq y₁ z₁ h₁) p).symm
   · intro t a b hab
     have hab' := congrArg (d t).hom hab
     have ha := ConcreteCategory.congr_hom (hqd t) a
