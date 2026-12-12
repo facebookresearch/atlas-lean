@@ -26186,6 +26186,7 @@
   "WantedExt/Biology/BlahutArimotoContinuousOutputsWanted": {"to": "Biology/systems-biology/stochastic-biochemical-dynamics", "title": "First passage under signal inactivation"},
   "WantedExt/Biology/BloodOxygenContentWanted": {"to": "Biology/physiology/respiration", "title": "Oxygen content of blood"},
   "WantedExt/Biology/BohrDeadSpaceFractionWanted": {"to": "Biology/physiology/respiration", "title": "Ventilation–perfusion and diffusing capacity"},
+  "WantedExt/Biology/BranchDecompositionWanted": {"to": "Biology/phylogenetics/tree-shape-and-balance", "title": "Phase-type diversification models"},
   "WantedExt/Biology/BufferCapacityWanted": {"to": "Biology/biochemistry/molecular-foundations", "title": "Amino-acid acid–base chemistry"},
   "WantedExt/Biology/BurstingMasterEquationWanted": {"to": "Biology/systems-biology/stochastic-biochemical-dynamics", "title": "Linear noise approximation"},
   "WantedExt/Biology/CMJImmigrationLawsWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Stochastic, evolutionary and interacting population models"},
