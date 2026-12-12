@@ -19,3 +19,5 @@
 - [Compiler optimization, dataflow bounds, and polyhedral loop analysis](compiler-optimization-and-polyhedral-analysis/README.md)
 - [Storage engines and write-read-space amplification](storage-engines-and-amplification/README.md)
 - [Product-form queueing networks and quasireversibility](queueing-networks/README.md)
+- [Build systems](build-systems/README.md)
+- [Package dependency solving](package-dependency-solving/README.md)
