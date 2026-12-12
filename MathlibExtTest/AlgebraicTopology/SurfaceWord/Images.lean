@@ -47,10 +47,7 @@ example : let e : Labels 3 ↪ Option (Labels 3) := ⟨some, Option.some_injecti
 example (g : ℕ) : let f := FreeGroup.map (Prod.fst : Labels g → Fin g)
     Function.Surjective f ∧ f (boundary g) = 1 := by
   intro f; constructor
-  · intro w; refine ⟨FreeGroup.map (fun i : Fin g => (i, false)) w, ?_⟩
-    have k : f.comp (FreeGroup.map (fun i : Fin g => (i, false))) = MonoidHom.id _ := by
-      ext i; rfl
-    exact DFunLike.congr_fun k w
+  · exact FreeGroup.map_surjective (fun i => ⟨(i, false), rfl⟩)
   · simp [f, boundary, map_list_prod, List.map_ofFn, Function.comp_def]
 
 -- The obstruction concerns the distinguished word, not simply the existence of a

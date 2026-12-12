@@ -13,6 +13,7 @@ public import Mathlib.GroupTheory.Commutator.Basic
 public import MathlibExt.GroupTheory.CommutatorWidthRatioKourovka16Problem8
 public import MathlibExt.LinearAlgebra.Matrix.RankAddGeneral
 import Mathlib.LinearAlgebra.Matrix.Rank
+import Mathlib.Logic.Equiv.Bool
 
 /-!
 # An alternating-matrix obstruction to shortening a surface boundary word
@@ -114,8 +115,7 @@ private lemma list_coords [Fintype ι] (l : α → ι → ℚ) (s : List (FreeGr
     let v := (s.map fun p => ⁅p.1, p.2⁆).prod
     obtain ⟨h₁, h₂, h₃⟩ := commutator_coordinates l a b
     have m : area l (⁅a, b⁆ * v) = area l ⁅a, b⁆ + area l v := by
-      unfold area; rw [map_mul]; change _ + _ + vecMulVec (exponent l ⁅a, b⁆) _ = _
-      rw [h₁, zero_vecMulVec, add_zero]
+      rw [area_mul, h₁, zero_vecMulVec, add_zero]
     constructor
     · change exponent l (⁅a, b⁆ * v) = _; unfold exponent; rw [map_mul]
       exact (congrArg₂ (· + ·) h₁ ih.1).trans (zero_add _)
@@ -164,8 +164,7 @@ private lemma read_boundary (g : ℕ) : readWord axis (boundary g) =
   apply Multiplicative.toAdd.injective; simp [Fin.prod_ofFn]
 
 private def swap (g : ℕ) : Labels g ≃ Labels g :=
-  { toFun := fun x => (x.1, !x.2), invFun := fun x => (x.1, !x.2)
-    left_inv := fun ⟨i, b⟩ => by simp, right_inv := fun ⟨i, b⟩ => by simp }
+  (Equiv.refl (Fin g)).prodCongr Equiv.boolNot
 
 private lemma rearrange (g : ℕ) : (∑ i : Fin g, block i).submatrix (Equiv.refl _) (swap g) =
     diagonal (fun x : Labels g => if x.2 then (-1 : ℚ) else 1) := by
