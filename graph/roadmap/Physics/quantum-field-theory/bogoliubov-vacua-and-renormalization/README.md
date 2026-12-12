@@ -1,6 +1,6 @@
 # Bogoliubov vacua and perturbative renormalization
 
-Bogoliubov transformations of the canonical commutation and anticommutation relations and the Shale–Stinespring criterion for their unitary implementability, Haag's theorem on the interaction picture, the Unruh effect as the thermal character of the vacuum on the Rindler wedge, and the combinatorics and convergence of perturbative renormalization: the Connes–Kreimer Hopf algebra, Weinberg's power-counting theorem and Zimmermann's forest formula.
+Bogoliubov transformations and the Shale–Stinespring implementability criterion, Haag's theorem on the interaction picture, the Unruh effect on the Rindler wedge, and perturbative renormalization: the Connes–Kreimer Hopf algebra, Weinberg's power-counting theorem and Zimmermann's forest formula.
 
 - [Bogoliubov transformations of the canonical commutation and anticommutation relations](bogoliubov-transformations-on-fock-space.md)
 - [Shale–Stinespring criterion for unitary implementability of Bogoliubov transformations](shale-stinespring-unitary-implementability.md)

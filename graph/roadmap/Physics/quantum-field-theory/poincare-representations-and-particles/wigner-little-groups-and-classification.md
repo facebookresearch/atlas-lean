@@ -39,7 +39,7 @@ A good breakdown separates:
 - the unitary duals of $\mathrm{SU}(2)$ and of $\widetilde{E}(2)$ (itself an application of Mackey's method);
 - the positive-energy condition selecting the orbits listed, and the computation of the Casimir values on each induced representation.
 
-The pages missing for these are the Mackey machine for semidirect products, the unitary dual of $\widetilde{E}(2)$, and Bargmann's lifting theorem.
+A good breakdown of this node includes pages for the Mackey machine for semidirect products, the unitary dual of $\widetilde{E}(2)$, and Bargmann's lifting theorem.
 
 ## Sources
 

@@ -16,9 +16,9 @@ $$
 
 Each propagator that depends on $S$ decays like $|s|^{-2}$ as $s \to \infty$ in $S$, and the others are constant along $S$, so $\omega(S)$ is the power-counting degree of $f$ along $S$.
 
-**Theorem (Weinberg 1960).** If $\omega(S) < 0$ for every nonzero linear subspace $S \subseteq \mathbb{R}^{DL}$, then $\int_{\mathbb{R}^{DL}} f(k)\, dk$ converges absolutely. Since $f > 0$, conversely the integral diverges if $\omega(S) \ge 0$ for some such $S$.
+**Theorem (Weinberg 1960).** If $\omega(S) < 0$ for every nonzero linear subspace $S \subseteq \mathbb{R}^{DL}$, then $\int_{\mathbb{R}^{DL}} f(k)\, dk$ converges absolutely.
 
-**Graph form.** Let $\Gamma$ be a connected Feynman graph with internal edges $1, \dots, n$, loop number $L$, positive masses $m_e$, and $\ell_e$ the edge momenta of a momentum routing, so $f = I_\Gamma$ is its Euclidean integrand. Then the hypothesis of the theorem holds if and only if
+**Graph form.** Let $\Gamma$ be a connected Feynman graph with internal edges $1, \dots, n$, loop number $L$, positive masses $m_e$, and $\ell_e$ the edge momenta of a momentum routing, so $f = I_\Gamma$ is its Euclidean integrand. Then the hypothesis of the theorem holds if
 
 $$
 \omega(\gamma) = D\, L(\gamma) - 2\, I(\gamma) < 0
@@ -43,11 +43,11 @@ A good breakdown separates:
 - the reduction of the subspace condition to the subgraph condition: the worst subspaces for a graph are the loop-momentum spaces of its 1PI subgraphs, whose degrees are $D\, L(\gamma) - 2 I(\gamma)$;
 - Hahn and Zimmermann's elementary proof by sector decomposition, which is the form used in the convergence proof of the forest formula.
 
-The missing prerequisites are Feynman graph integrands with momentum routing and the asymptotic classes of functions on which Weinberg's induction runs.
+A good breakdown of this node includes pages for Feynman graph integrands with momentum routing and for the asymptotic classes of functions on which Weinberg's induction runs.
 
 ## Sources
 
 - S. Weinberg, "High-energy behavior in quantum field theory", *Physical Review* 118 (1960), 838–849. https://doi.org/10.1103/PhysRev.118.838
 - Y. Hahn and W. Zimmermann, "An elementary proof of Dyson's power counting theorem", *Communications in Mathematical Physics* 10 (1968), 330–342.
 - C. Itzykson and J.-B. Zuber, *Quantum Field Theory*, McGraw-Hill, 1980, Chapter 8 (power counting and Weinberg's theorem).
-- J. C. Collins, *Renormalization*, Cambridge University Press, 1984 (power counting and the convergence of Feynman integrals).
+- J. C. Collins, *Renormalization*, Cambridge University Press, 1984.

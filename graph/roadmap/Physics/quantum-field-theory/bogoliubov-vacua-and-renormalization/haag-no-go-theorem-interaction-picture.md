@@ -42,11 +42,11 @@ A good breakdown separates:
 - equality of the equal-time vacuum expectation values $\langle \Omega_j, \phi_j(0, \mathbf{x}_1) \cdots \phi_j(0, \mathbf{x}_n) \Omega_j \rangle$ for all $n$, transported by $V$;
 - the Hall–Wightman argument: for $n \le 4$ the analytic continuations of the Wightman functions (Bargmann–Hall–Wightman) are determined by their values at real equal-time Jost points, because the complex Lorentz invariants of up to four points can be reached from configurations at equal time; this fails for $n \ge 5$.
 
-The missing prerequisites are the free scalar Wightman field with sharp-time restrictions, uniqueness of the spatially translation-invariant vector, and the Hall–Wightman analysis of invariant analytic functions of up to four points.
+A good breakdown of this node includes pages for the free scalar Wightman field with sharp-time restrictions, uniqueness of the spatially translation-invariant vector, and the Hall–Wightman analysis of invariant analytic functions of up to four points.
 
 ## Sources
 
 - R. Haag, "On quantum field theories", *Det Kongelige Danske Videnskabernes Selskab, Matematisk-fysiske Meddelelser* 29, no. 12 (1955).
 - D. Hall and A. S. Wightman, "A theorem on invariant analytic functions with applications to relativistic quantum field theory", *Det Kongelige Danske Videnskabernes Selskab, Matematisk-fysiske Meddelelser* 31, no. 5 (1957).
 - R. F. Streater and A. S. Wightman, *PCT, Spin and Statistics, and All That*, Princeton Landmarks in Mathematics, Princeton University Press, 2000 (orig. 1964). https://doi.org/10.1515/9781400884230, Chapter 4 (Haag's theorem and its generalizations).
-- R. Haag, *Local Quantum Physics: Fields, Particles, Algebras*, 2nd ed., Springer, 1996. https://doi.org/10.1007/978-3-642-61458-3, Chapter II (the interaction picture and Haag's theorem).
+- R. Haag, *Local Quantum Physics: Fields, Particles, Algebras*, 2nd ed., Springer, 1996. https://doi.org/10.1007/978-3-642-61458-3.

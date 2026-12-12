@@ -46,11 +46,11 @@ A good breakdown separates:
 - the necessity direction: the expected number of $a$-particles in a $b$-vacuum equals $\operatorname{Tr}(V^*V)$, which must be finite, together with the fermionic Pfaffian variant;
 - the dichotomy that non-implementable transformations give representations disjoint from the Fock one.
 
-The missing prerequisites are Fock spaces with their creation and annihilation operators, and Hilbert–Schmidt operators on an abstract separable Hilbert space, including antilinear ones.
+A good breakdown of this node includes pages for Fock spaces with their creation and annihilation operators, and for Hilbert–Schmidt operators on an abstract separable Hilbert space, including antilinear ones.
 
 ## Sources
 
 - D. Shale, "Linear symmetries of free boson fields", *Transactions of the American Mathematical Society* 103 (1962), 149–167.
 - D. Shale and W. F. Stinespring, "Spinor representations of infinite orthogonal groups", *Journal of Mathematics and Mechanics* 14 (1965), 315–322.
-- J. Dereziński and C. Gérard, *Mathematics of Quantization and Quantum Fields*, Cambridge University Press, 2013. https://doi.org/10.1017/CBO9780511894541, chapters on bosonic and fermionic Bogoliubov transformations and the Shale and Shale–Stinespring theorems.
+- J. Dereziński and C. Gérard, *Mathematics of Quantization and Quantum Fields*, Cambridge University Press, 2013. https://doi.org/10.1017/CBO9780511894541.
 - R. Penrose, *The Road to Reality: A Complete Guide to the Laws of the Universe*, Jonathan Cape, 2004, Chapter 26 (inequivalent vacua in quantum field theory).

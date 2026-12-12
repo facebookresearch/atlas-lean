@@ -36,12 +36,12 @@ A good breakdown separates:
 - the convergence proof: decomposition of the integration domain into Hepp sectors or Zimmermann's sectors, the effect of the subtractions on the degree of each sector, and an application of Weinberg's power-counting theorem to the subtracted integrand;
 - the algebraic reformulation: in dimensional regularization with minimal subtraction, the counterterm map is the Birkhoff factorization of the regularized Feynman rules as a character of the [Connes–Kreimer Hopf algebra](connes-kreimer-hopf-algebra-of-feynman-graphs.md), whose antipode recursion reproduces the forest formula.
 
-The missing prerequisites are a precise definition of Feynman graph integrands with momentum routing, Taylor subtraction operators, Hepp sectors, and the Birkhoff decomposition of Hopf-algebra characters.
+A good breakdown of this node includes pages for Feynman graph integrands with momentum routing, Taylor subtraction operators, Hepp sectors, and the Birkhoff decomposition of Hopf-algebra characters.
 
 ## Sources
 
 - W. Zimmermann, "Convergence of Bogoliubov's method of renormalization in momentum space", *Communications in Mathematical Physics* 15 (1969), 208–234.
 - N. N. Bogoliubov and O. S. Parasiuk, "Über die Multiplikation der Kausalfunktionen in der Quantentheorie der Felder", *Acta Mathematica* 97 (1957), 227–266.
 - K. Hepp, "Proof of the Bogoliubov–Parasiuk theorem on renormalization", *Communications in Mathematical Physics* 2 (1966), 301–326.
-- J. C. Collins, *Renormalization*, Cambridge University Press, 1984 (the forest formula and BPHZ renormalization).
+- J. C. Collins, *Renormalization*, Cambridge University Press, 1984.
 - A. Connes and D. Kreimer, "Renormalization in quantum field theory and the Riemann–Hilbert problem I: the Hopf algebra structure of graphs and the main theorem", *Communications in Mathematical Physics* 210 (2000), 249–273.

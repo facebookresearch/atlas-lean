@@ -29,7 +29,7 @@ Then $\gamma_5^2 = I$, $\gamma_5^\dagger = \gamma_5$ and $\gamma_5 \gamma^\mu = 
 
 ## Depends on
 
-- [Two-spinor form of the Dirac equation](../../relativity-and-mathematical-physics/lorentz-spinors-and-celestial-sphere/two-spinor-dirac-equation.md)
+None.
 
 ## Proof depends on
 
