@@ -84,8 +84,7 @@ example (q : Parameters) (T : ℝ) (hμ : 0 ≤ (q.mu.1 : ℝ) * T - q.mu.2)
     rw [hf]
     exact differentiableAt_const (𝕜 := ℝ) 0
   · intro t _ x _
-    simpa [Parameters.divisions, sterile] using
-      (intervalIntegrable_const (c := (0 : ℝ)) (μ := volume) (a := (q.lo : ℝ)) (b := q.hi))
+    simp [Parameters.divisions, sterile]
   · intro t _ m _
     simp only [GrowthFragmentation.balanceRate, hf]
     simpa [Parameters.divisions, sterile] using hasDerivAt_const t (0 : ℝ)
@@ -172,7 +171,7 @@ example (q : Parameters) (T : ℝ → ℝ) :
       intro y hy
       simp [hdiv y hy, one_div]
     have hp := intervalIntegrable_sub_inv_iff.mp ((intervalIntegrable_congr_uIoo he).mp h)
-    exact hp.elim zero_ne_one fun hn ↦ hn ((uIcc_of_le zero_le_one).symm ▸ Ioo_subset_Icc_self hc)
+    norm_num [c, uIcc_of_le (zero_le_one : (0 : ℝ) ≤ 1), mem_Icc] at hp
   exact ⟨hbad, fun sol ↦ hbad (sol.birth_integrable c hc c hc)⟩
 
 private def snapshot : State := { sterile with W := fun _ y ↦ y }
