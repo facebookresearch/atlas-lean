@@ -10,12 +10,37 @@ module
 
 import Domains.Biology.Phylogenetics.LatentTreeKestenStigum
 import Mathlib.Tactic.NormNum
+import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
 
 /-! # Small dyadic trees and endpoint conventions -/
 
 @[expose] public section
 
 open LatentTree MeasureTheory ProbabilityTheory
+open MathlibExt.Biology.Phylogenetics.SubstitutionModels
+
+private noncomputable def fairBinary : PMF (Fin 2) :=
+  PMF.ofFintype (fun _ => ENNReal.ofReal (1 / 2)) (by
+    rw [← ENNReal.ofReal_sum_of_nonneg (by intros; positivity)]
+    norm_num [Fin.sum_univ_two])
+
+private theorem fair_charpoly (r : ℝ) :
+    (gtrRate (fun j => (fairBinary j).toReal) (fun _ _ => 1)).charpoly.eval r = r * (r + 1) := by
+  rw [Matrix.charpoly_fin_two]
+  norm_num [Matrix.trace, Matrix.diag, Matrix.det_fin_two, gtrRate, fairBinary,
+    Finset.sum_erase_eq_sub, Fin.sum_univ_two, Matrix.of_apply]
+  ring
+
+example : Nonempty (GTR 2) := by
+  refine ⟨⟨fairBinary, fun i => ?_, fun _ _ => 1, fun _ _ => rfl, fun _ _ _ => zero_lt_one,
+    ?_, ?_⟩⟩
+  · change 0 < ENNReal.ofReal (1 / 2)
+    positivity
+  · rw [fair_charpoly]
+    norm_num
+  · intro r hr hchar
+    rw [fair_charpoly] at hchar
+    rcases mul_eq_zero.mp hchar with h | h <;> linarith
 
 example (T : BalancedTree 0) (z : Option (Edge 0) → ℝ) (i : Fin 0 → Bool) :
     gaussianLeaf T z i = z none := by simp [gaussianLeaf]

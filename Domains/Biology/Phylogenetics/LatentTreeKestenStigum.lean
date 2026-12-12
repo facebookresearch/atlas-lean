@@ -266,6 +266,24 @@ theorem edge_estimate_error {X : Type*} (d s : X → X → ℝ) (u : X → ℝ) 
   have hr := abs_quartetContrast_sub_lt d s u a b c e hac hbe hab hce
   rwa [hsplit, show 2 * (ε / 2) = ε by ring] at hr
 
+/-- For two labels, multiply the attenuations on exactly the edges after their paths diverge:
+at a level where their prefixes differ, use the product of the two edge attenuations; at a
+shared prefix use `1`. The negative logarithm is the sum of both branch lengths over the
+divergent levels; the empty path contributes zero. The identity holds for all real weights.
+
+Sources: Mossel, Roch and Sly, Definitions 1 and 4 (arXiv:1109.4668). -/
+theorem neg_log_path_product {h : ℕ} (T : BalancedTree h) (i j : Fin h → Bool) :
+    -(Real.log (∏ l, if pathEdge T i l = pathEdge T j l then 1
+      else attenuation T i l * attenuation T j l)) =
+      ∑ l, if pathEdge T i l = pathEdge T j l then 0
+        else T.weight (pathEdge T i l) + T.weight (pathEdge T j l) := by
+  classical
+  rw [Real.log_prod (fun l _ => by split_ifs <;> simp [attenuation, Real.exp_ne_zero]),
+    ← Finset.sum_neg_distrib]
+  apply Finset.sum_congr rfl
+  intro l _
+  split_ifs <;> simp [attenuation, Real.log_mul, Real.exp_ne_zero]
+
 /-- For every real `d` and positive bias factors `a,b`, the
 negative logarithm of `a b exp(-d)` is `d - log a - log b`. This applies when two
 estimators have that product mean, not when their observed subtrees overlap in general.
@@ -292,9 +310,7 @@ theorem optimal_child_weights {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
   have hD : 0 < a ^ 2 + b ^ 2 := by positivity
   refine ⟨by positivity, by positivity, ?_, ?_, ?_⟩
   · field_simp
-    ring
   · field_simp
-    ring
   · intro x y hxy
     apply (div_le_iff₀ hD).2
     have hsq : (x * a + y * b) ^ 2 = 1 := by rw [hxy]; norm_num
