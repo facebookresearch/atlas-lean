@@ -5,6 +5,7 @@ machine $i$, by rounding a linear programming relaxation: Lenstra, Shmoys and Ta
 theorem and the resulting $2$-approximation.
 
 - [Lenstra–Shmoys–Tardos rounding theorem](exists-assignment-load-le.md)
+- [Open conjectures](open-conjectures/README.md)
 
 ## Related topics
 

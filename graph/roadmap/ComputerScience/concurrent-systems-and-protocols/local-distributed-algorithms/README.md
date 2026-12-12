@@ -23,3 +23,4 @@
 - [Deterministic Network Decomposition and Distributed Derandomization](deterministic-network-decomposition/README.md)
 - [LCL Problems and the Landscape of Distributed Time Complexities](lcl-problems-and-the-locality-landscape/README.md)
 - [Defective Colouring](exists-defective-coloring.md)
+- [Open conjectures](open-conjectures/README.md)

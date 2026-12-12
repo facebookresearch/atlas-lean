@@ -18,3 +18,4 @@
 - [Encode Transcript](encode-transcript.md)
 - [Distinguish](distinguish.md)
 - [Sparse-error LPN over large prime fields](sparse-error-lpn.md)
+- [Open conjectures](open-conjectures/README.md)

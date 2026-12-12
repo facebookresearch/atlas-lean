@@ -18,6 +18,7 @@ paper extend it (for example §4, where the algorithm also returns a vertex set)
 - [Goemans–Williamson integrality gap for proper constrained forest problems](exists-forest-cost-le-of-lp-feasible.md)
 
 - [Tree and Connectivity Augmentation](tree-and-connectivity-augmentation/README.md)
+- [Open conjectures](open-conjectures/README.md)
 
 ## Related topics
 
