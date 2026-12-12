@@ -74,8 +74,8 @@ Throughout, `R̄ = Rmax > 0`; for the uncontrolled model `ℛ ≡ R̄`.
 
 * J. Sereno, A. Anderson, A. Ferramosca, E. A. Hernandez-Vargas and A. H. González,
   *Minimizing the epidemic final size while containing the infected peak prevalence in SIR
-  systems*, arXiv:2111.05652v1 (2021), Sections 2 and 3 and Appendices 1 and 2; published in
-  Automatica 144 (2022), 110496.
+  systems*, Automatica 144 (2022), 110496, Sections 2 and 3 and the Appendix; arXiv:2111.05652v1
+  (2021), Sections 2 and 3 and Appendices 1 and 2.
 -/
 
 @[expose] public section
@@ -875,26 +875,35 @@ private theorem tendsto_of_isSolution {Rmax : ℝ} {S I : ℝ → ℝ} (hR : 0 <
     congr 1
     ring
 
-/-- **Infectious peak of the uncontrolled normalized SIR model.** Let `R > 0`, and let `(S, I)`
-solve `Ṡ = -R S I`, `İ = R S I - I` from a state in `𝒳` with `I(0) > 0`. If
-`1 < R S(0)` (equivalently, the initial susceptible fraction is above the herd-immunity
-threshold), then there is a time `t ≥ 0` at which `S(t) = 1 / R`, and `I(t)` is the global maximum
-of `I` on `[0, ∞)`, with
+/-- **Infectious peak of the uncontrolled normalized SIR model.** Let `(S, I)` solve
+`Ṡ = -R S I`, `İ = R S I - I` from a state in `𝒳` with `I(0) > 0`. If `1 < R S(0)`, then
+necessarily `R > 0`, there is a time `t ≥ 0` at which `S(t) = 1 / R`, and `I(t)` is the global
+maximum of `I` on `[0, ∞)`, with
 
 `I(t) = I(0) + S(0) - R⁻¹ (1 + log (R S(0)))`.
 
 The positive-infection hypothesis makes explicit the nontrivial epidemic case: with `I(0) = 0`,
-the state is constant and need not reach `S = 1 / R`.
+the state is constant and never reaches `S = 1 / R`. The source assumes throughout that
+“Susceptible `S(τ)` and infectious `I(τ)` are positive” and takes
+`(S(0), I(0)) = (1 - ε, ε)` with `0 < ε ≪ 1`.
+
+`Domains.Biology.SIRPeak.peak_and_timeChange` states the same peak-height formula for the SIR
+module's `MathlibExt.Biology.Epidemiology.SIR.IsSolution` trajectories, together with a time-change
+representation and a characterization of all peak times.
 
 Source: J. Sereno, A. Anderson, A. Ferramosca, E. A. Hernandez-Vargas and A. H. González,
 *Minimizing the epidemic final size while containing the infected peak prevalence in SIR systems*,
 Automatica 144 (2022), 110496, Section 2.1, Eq. (2). -/
-theorem exists_infected_peak {R : ℝ} {S I : ℝ → ℝ} (hR : 0 < R)
+theorem exists_infected_peak {R : ℝ} {S I : ℝ → ℝ}
     (h : IsSolution 1 1 (fun _ => R) S I) (h0 : (S 0, I 0) ∈ stateSpace) (hI : 0 < I 0)
     (hRS : 1 < R * S 0) :
     ∃ t, 0 ≤ t ∧ S t = R⁻¹ ∧
       I t = I 0 + S 0 - R⁻¹ * (1 + Real.log (R * S 0)) ∧
       ∀ u, 0 ≤ u → I u ≤ I t := by
+  have hR : 0 < R := by
+    by_contra hR
+    have : R ≤ 0 := not_lt.1 hR
+    nlinarith [mul_nonpos_of_nonpos_of_nonneg this h0.1]
   have hS0 : 0 < S 0 := by
     by_contra hS
     have : S 0 ≤ 0 := not_lt.1 hS
@@ -1060,8 +1069,8 @@ state in `𝒳` except the disease-free equilibria above the herd-immunity thres
 
 Source: J. Sereno, A. Anderson, A. Ferramosca, E. A. Hernandez-Vargas and A. H. González,
 *Minimizing the epidemic final size while containing the infected peak prevalence in SIR systems*,
-Automatica 144 (2022), 110496, Section 2.2, Theorem 1, and Appendix 2 (Theorem 2.1 in
-arXiv:2111.05652v1). -/
+Automatica 144 (2022), 110496, Section 2.2, Theorem 1, and the Appendix (proof of Theorem 1);
+Theorem 2.1 and Appendix 2 in arXiv:2111.05652v1. -/
 theorem isAsymptoticallyStableSet_stableEquilibria {Rmax : ℝ} (hR : 0 < Rmax) :
     IsAsymptoticallyStableSet Rmax (stateSpace \ unstableEquilibria Rmax)
       (stableEquilibria Rmax) :=
