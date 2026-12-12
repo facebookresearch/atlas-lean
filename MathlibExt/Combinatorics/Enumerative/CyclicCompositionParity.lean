@@ -32,19 +32,20 @@ private lemma half_double_sum (D : Finset ℕ) (w a : ℕ → ℚ) :
   rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ ↦ by ring
 
 /-- **Cyclic compositions with an even or odd number of parts.** For a set $A$ of allowed
-part sizes, write $J(x)=\sum_{j\in A,\ j>0}x^j$. The cyclic compositions, counted up to
-rotation, with an even or odd number of parts have respective generating functions
-$$h^A_{2,0}(x)=\tfrac12\sum_{k\ge1}\frac{\varphi(k)}k\log\frac1{1-J(x^k)^2}
-+\tfrac12\sum_{r\ge1}\frac{\varphi(2r)}{2r}\log\frac{1+J(x^{2r})}{1-J(x^{2r})},$$
-$$h^A_{2,1}(x)=\tfrac12\sum_{r\ge0}\frac{\varphi(2r+1)}{2r+1}
-\log\frac{1+J(x^{2r+1})}{1-J(x^{2r+1})}.$$
-At degree $n$ these are divisor sums, with $\log(1/(1-y^2))=2L_{2,0}(y)$ and
-$\log((1+y)/(1-y))=2L_{2,1}(y)$. Both counts at $n=0$ vanish.
+part sizes, write $J(x)=\sum_{j\in A,\ j>0}x^j$
+and $L_{2,s}(y)=\sum_{r\ge1,\ r\equiv s\ (\mathrm{mod}\ 2)}y^r/r$.
+Let $d_0(n)$ and $d_1(n)$ count the cyclic compositions of $n$ with parts in $A$, counted up to
+rotation, with an even or odd number of parts. With $k$ running over the positive divisors of $n$,
+$$d_0(n)=\sum_{k\mid n}\frac{\varphi(k)}k\,[x^{n/k}]\,L_{2,0}(J(x))
++\sum_{k\mid n,\ k\ \mathrm{even}}\frac{\varphi(k)}k\,[x^{n/k}]\,L_{2,1}(J(x)),$$
+$$d_1(n)=\sum_{k\mid n,\ k\ \mathrm{odd}}\frac{\varphi(k)}k\,[x^{n/k}]\,L_{2,1}(J(x)).$$
+For $n=0$ all sums are empty and both counts are $0$.
 
 Source: J. P. Bowman, *Compositions with an Odd Number of Parts, and Other Congruences*,
 Journal of Integer Sequences 27 (2024), Article 24.3.6,
-[Corollary 6, p. 11](https://cs.uwaterloo.ca/journals/JIS/VOL27/Bowman/bowman4.pdf#page=11);
-Theorem 3 and Remark 4, p. 9, give the residue series. -/
+[Corollary 6, p. 11](https://cs.uwaterloo.ca/journals/JIS/VOL27/Bowman/bowman4.pdf#page=11),
+states these counts through their generating functions; Theorem 3 and Remark 4, p. 9, give
+the residue series. -/
 public theorem cyclicCompositionCountMod_two_eq_sum (A : Set ℕ)
     [DecidablePred (· ∈ A)] (n : ℕ) :
     (cyclicCompositionCountMod (setMultiplicity A) 2 0 n : ℚ)
