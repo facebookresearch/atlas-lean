@@ -8,3 +8,7 @@
 ## Integrally closed domains
 
 - [Integrality via equality of minimal polynomials](minpoly-eq-map-iff-is-integral.md)
+
+## Roots of polynomials
+
+- [Squares and powers in real closed fields](squares-and-powers-in-real-closed-fields/README.md)
