@@ -45,10 +45,10 @@ def IsNormalForm (s₀ N : ℕ) (F : ℕ → ℤ → ZMod (2 ^ s₀)) : Prop :=
 
 /-- A shear `(n, m) ↦ b F (n, m + a n + c)`, `b` odd, of a Sudoku solution is a Sudoku
 solution (Proposition 7.7). -/
-theorem isSudoku_shear (hs : 1 ≤ s₀) {F : ℕ → ℤ → ZMod (2 ^ s₀)} (hF : IsSudoku s₀ N F)
+theorem isSudoku_shear {F : ℕ → ℤ → ZMod (2 ^ s₀)} (hF : IsSudoku s₀ N F)
     (a c : ℤ) {b : ℤ} (hb : Odd b) :
     IsSudoku s₀ N (fun n m => (b : ZMod (2 ^ s₀)) * F n (1 * m + a * n + c)) :=
-  (hF.affine 1 a c).mul_odd hs hb
+  (hF.affine 1 a c).mul_odd hb
 
 /-- A shear of a function with `P`-periodic columns has `P`-periodic columns. -/
 theorem colPeriodic_shear {P : ℕ} {F : ℕ → ℤ → ZMod (2 ^ s₀)} (hper : ColPeriodic N P F)
@@ -333,7 +333,7 @@ theorem not_isNormalForm_of_colPeriodic (hs : 10 ≤ s₀) (hN : N = 2 ^ s₀ * 
   have hlt : P' < 2 ^ s₀ * P' := by
     have : 2 ≤ 2 ^ s₀ := by omega
     nlinarith
-  exact ih P' hlt hP' _ (isSudoku_shear (by omega) hFs a c hb) (colPeriodic_shear hpers a c b)
+  exact ih P' hlt hP' _ (isSudoku_shear hFs a c hb) (colPeriodic_shear hpers a c b)
     hNF'
 
 /-- A function on the Sudoku board whose columns are all periodic has columns with a common
@@ -372,7 +372,7 @@ theorem not_isPeriodicSudoku (hs : 10 ≤ s₀) {F : ℕ → ℤ → ZMod (2 ^ s
     exists_pseudoAffine_of_weakEquidistribution hs hN hF hP hper hwde
   have hB := odd_of_hasGoodColumns (by omega) hgood hΨ h1 h2 hne1 hne2
   obtain ⟨a, c, b, hb, hNF⟩ := exists_shear_isNormalForm (by omega) hB hΨ
-  exact not_isNormalForm_of_colPeriodic hs hN P hP _ (isSudoku_shear (by omega) hF a c hb)
+  exact not_isNormalForm_of_colPeriodic hs hN P hP _ (isSudoku_shear hF a c hb)
     (colPeriodic_shear hper a c b) hNF
 
 end Sudoku

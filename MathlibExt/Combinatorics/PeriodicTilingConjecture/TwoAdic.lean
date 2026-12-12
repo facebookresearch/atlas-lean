@@ -238,9 +238,8 @@ theorem IsSudoku.affine {F : ℕ → ℤ → ZMod (2 ^ s₀)} (hF : IsSudoku s�
   rw [show a * (j * (n : ℤ) + i) + b * n + c = (a * j + b) * n + (a * i + c) by ring]
   exact h n h1 h2
 
-set_option linter.unusedVariables false in
 /-- **Homogeneity** (Proposition 7.7(iii)). -/
-theorem IsSudoku.mul_odd (hs : 1 ≤ s₀) {F : ℕ → ℤ → ZMod (2 ^ s₀)} (hF : IsSudoku s₀ N F)
+theorem IsSudoku.mul_odd {F : ℕ → ℤ → ZMod (2 ^ s₀)} (hF : IsSudoku s₀ N F)
     {c : ℤ} (hc : Odd c) : IsSudoku s₀ N (fun n m => (c : ZMod (2 ^ s₀)) * F n m) := by
   intro i j
   obtain ⟨a, b, c', hc', h⟩ := hF i j
