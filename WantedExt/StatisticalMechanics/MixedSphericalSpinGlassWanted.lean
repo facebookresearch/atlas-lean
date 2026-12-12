@@ -32,40 +32,40 @@ namespace MathlibExt.StatisticalMechanics.MixedSphericalSpinGlassWanted
 
 open MeasureTheory ProbabilityTheory Filter Topology
 
-/-- The sphere S^{N-1}(√N) = {σ ∈ ℝ^N : ‖σ‖₂² = N} of radius √N. -/
+-- The sphere S^{N-1}(√N) = {σ ∈ ℝ^N : ‖σ‖₂² = N} of radius √N.
 abbrev sphereSqrt (N : ℕ) : Set (EuclideanSpace ℝ (Fin N)) :=
   Metric.sphere 0 (Real.sqrt N)
 
-/-- The normalized overlap R(σ, σ') = ⟨σ, σ'⟩ / N. -/
+-- The normalized overlap R(σ, σ') = ⟨σ, σ'⟩ / N.
 def normalizedOverlap (N : ℕ) (σ σ' : EuclideanSpace ℝ (Fin N)) : ℝ :=
   inner ℝ σ σ' / N
 
-/-- The mixture ξ(t) = ∑_{p ≥ 2} γ_p² t^p. -/
+-- The mixture ξ(t) = ∑_{p ≥ 2} γ_p² t^p.
 def mixture (γ : ℕ → ℝ) (t : ℝ) : ℝ :=
   ∑' p : ℕ, if 2 ≤ p then γ p ^ 2 * t ^ p else 0
 
-/-- The indices (p, (i₁, …, i_p)) of the couplings J^{(p)}_{i₁…i_p}, for p ≥ 2 and
-1 ≤ i₁, …, i_p ≤ N. -/
+-- The indices (p, (i₁, …, i_p)) of the couplings J^{(p)}_{i₁…i_p}, for p ≥ 2 and
+-- 1 ≤ i₁, …, i_p ≤ N.
 abbrev CouplingIndex (N : ℕ) : Type :=
   Σ p : {p : ℕ // 2 ≤ p}, (Fin p.1 → Fin N)
 
-/-- The law of a family of independent standard Gaussian couplings. -/
+-- The law of a family of independent standard Gaussian couplings.
 def couplingLaw (N : ℕ) : Measure (CouplingIndex N → ℝ) :=
   Measure.infinitePi fun _ => gaussianReal 0 1
 
-/-- The pure p-spin component H_{N,p}(σ) = N^{-(p-1)/2} ∑ J^{(p)}_{i₁…i_p} σ_{i₁} ⋯ σ_{i_p}
-of a coupling family J, for p ≥ 2, and 0 for p < 2. -/
+-- The pure p-spin component H_{N,p}(σ) = N^{-(p-1)/2} ∑ J^{(p)}_{i₁…i_p} σ_{i₁} ⋯ σ_{i_p}
+-- of a coupling family J, for p ≥ 2, and 0 for p < 2.
 def pureComponent (N p : ℕ) (J : CouplingIndex N → ℝ) (σ : EuclideanSpace ℝ (Fin N)) : ℝ :=
   if hp : 2 ≤ p then
     ((N : ℝ) ^ (((p : ℝ) - 1) / 2))⁻¹ *
       ∑ i : Fin p → Fin N, J ⟨⟨p, hp⟩, i⟩ * ∏ k, σ (i k)
   else 0
 
-/-- A mixture is pure when ξ(t) = t^p for a single integer p ≥ 2. -/
+-- A mixture is pure when ξ(t) = t^p for a single integer p ≥ 2.
 def IsPureMixture (γ : ℕ → ℝ) : Prop :=
   ∃ p : ℕ, 2 ≤ p ∧ ∀ t : ℝ, mixture γ t = t ^ p
 
-/-- A mixture is non-pure when γ_p > 0 for at least two distinct indices p ≥ 2. -/
+-- A mixture is non-pure when γ_p > 0 for at least two distinct indices p ≥ 2.
 def IsNonPureMixture (γ : ℕ → ℝ) : Prop :=
   ∃ p q : ℕ, 2 ≤ p ∧ 2 ≤ q ∧ p ≠ q ∧ 0 < γ p ∧ 0 < γ q
 
