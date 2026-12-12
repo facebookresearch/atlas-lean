@@ -18,7 +18,7 @@ Each propagator that depends on $S$ decays like $|s|^{-2}$ as $s \to \infty$ in 
 
 **Theorem (Weinberg 1960).** If $\omega(S) < 0$ for every nonzero linear subspace $S \subseteq \mathbb{R}^{DL}$, then $\int_{\mathbb{R}^{DL}} f(k)\, dk$ converges absolutely.
 
-**Graph form.** Let $\Gamma$ be a connected Feynman graph with internal edges $1, \dots, n$, loop number $L$, positive masses $m_e$, and $\ell_e$ the edge momenta of a momentum routing, so $f = I_\Gamma$ is its Euclidean integrand. Then the hypothesis of the theorem holds if
+**Graph form.** Let $\Gamma$ be a connected Feynman graph with internal edges $1, \dots, n$, loop number $L$, positive masses $m_e$, and $\ell_e$ the edge momenta of a momentum routing, so $f = I_\Gamma$ is its Euclidean integrand. Then the hypothesis of the theorem holds if and only if
 
 $$
 \omega(\gamma) = D\, L(\gamma) - 2\, I(\gamma) < 0

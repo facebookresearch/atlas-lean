@@ -14,7 +14,7 @@ For a Lagrangian $\tfrac12 \partial_\mu \phi \cdot \partial^\mu \phi - V(\phi)$ 
 - **Conserved current:** a vector field $j^\mu$ of the theory, Lorentz covariant as a four-vector, local with respect to all fields, with $\partial_\mu j^\mu = 0$ as an operator-valued distribution;
 - **Broken symmetry:** a polynomial $A$ in smeared fields $\phi_j(g)$ with test functions $g \in C_c^\infty(\mathbb{R}^4)$ (so $A$ is localized in a bounded region) such that, for test functions $f_R(\mathbf{x}) = f(\mathbf{x}/R)$ with $f \in C_c^\infty(\mathbb{R}^3)$ equal to $1$ near $0$ and $\alpha \in C_c^\infty(\mathbb{R})$ with $\int \alpha = 1$, the limit $\lim_{R \to \infty} \langle \Omega, [j^0(\alpha \otimes f_R), A]\, \Omega \rangle$ exists and is nonzero.
 
-Then the spectral measure $E$ of the energy-momentum operators $P^\mu$ is nonzero on the punctured forward light cone $C_0^+ = \{p : p \cdot p = 0,\ p^0 > 0\}$; more precisely $E(C_0^+) A\, \Omega \neq 0$. Consequently the joint spectrum of the $P^\mu$ meets $C_0^+$: the theory has massless states and no mass gap.
+Then the spectral measure $E$ of the energy-momentum operators $P^\mu$ is nonzero on the punctured forward light cone $C_0^+ = \{p : p \cdot p = 0,\ p^0 > 0\}$. Consequently the joint spectrum of the $P^\mu$ meets $C_0^+$: the theory has massless states and no mass gap.
 
 ## Depends on
 
