@@ -59,6 +59,8 @@ A real function $F$ on $\mathbb R$ is convex precisely when
 $F(\int g)\le\int F(g)$ for every function $g$ on the unit interval that has some constant
 value $a$ on $[0,t]$ and a constant value $b$ on $(t,1]$, with $t\in[0,1]$. Both
 integrals use Lebesgue measure.
+Both integrands are integrable, by `Real.integral_comp_two_value_cut` applied to $F$ and to the
+identity.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §8.3,
 Exercise 8.9, p. 76, hint p. 431. -/
