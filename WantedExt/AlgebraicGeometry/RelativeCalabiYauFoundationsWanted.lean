@@ -10,6 +10,7 @@ module
 public import Batteries.Util.ProofWanted
 public import MathlibExt.CategoryTheory.DGMoritaCospanModels
 public import MathlibExt.CategoryTheory.DGModuleDiagramModels
+public import MathlibExt.CategoryTheory.DGModuleConeShiftModelsShiftedModuleMap
 
 /-!
 # Wanted actual trace, duality and relative-CY construction foundations
@@ -120,11 +121,6 @@ def_wanted dg_module_shift (k : Type u) [Field k] (C : DGCat k)
 /-- The projective module cone retains its actual native cochain matrix in every point and arrow. -/
 def_wanted dg_module_cone (k : Type u) [Field k] (C : DGCat k)
     (M N : DGDerivedModules k C) (f : M.obj ⟶ N.obj) : CofibrantConeModel M N f
-
-/-- Assemble the literal closed cochain as the actual module map to its fixed shift. -/
-def_wanted shifted_dg_module_map (k : Type u) [Field k] (C : DGCat k)
-    (M N : RightModule k C) (n : ℤ) (a : DGHom k n M N)
-    (h : dgDifferential k n a = 0) (S : ModuleShiftModel N n) : ShiftedModuleMapModel n a h S
 
 /-- A projective enveloping module's actual left dual retains all representable values and actions. -/
 def_wanted dg_module_left_dual (k : Type u) [Field k] (C : DGCat k)
