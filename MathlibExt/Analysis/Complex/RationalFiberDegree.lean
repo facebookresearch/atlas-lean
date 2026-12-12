@@ -51,9 +51,10 @@ counted with multiplicity, plus the positive part of the order at $u=0$ of
 $p(1/u)/q(1/u)-w$, equals $\max(\deg p,\deg q)$, taking the natural degree of zero to be zero.
 
 Source: proved here. Jiří Lebl, [*Basic Analysis II*](https://www.jirka.org/ra/), v6.3, §11.5,
-Exercise 11.5.4, p. 171, asks for finiteness of zeros and singularities and a polynomial zero
-bound; its hint suggests translating a zero to the origin and using induction. The fiber count
-with multiplicities at finite points and infinity is derived here. -/
+Exercise 11.5.4, p. 171, asks for finiteness of the zeros and singularities of a nonzero rational
+function, and at most $n$ distinct zeros for a polynomial of degree $n>0$. Its hint suggests
+moving a root to the origin and inducting on degree. The fiber count with multiplicities at finite
+points and infinity is derived here. -/
 theorem rational_fiber_card_add_order_infty {p q : ℂ[X]} (hpq : IsCoprime p q) (hq : q ≠ 0)
     {w : ℂ} (hw : p ≠ C w * q) :
     (∀ z : ℂ, z ∈ (p - C w * q).roots ↔ q.eval z ≠ 0 ∧ p.eval z / q.eval z = w) ∧
