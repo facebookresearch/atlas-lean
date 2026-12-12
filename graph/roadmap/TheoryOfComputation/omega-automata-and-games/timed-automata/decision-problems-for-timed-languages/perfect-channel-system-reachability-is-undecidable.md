@@ -6,7 +6,7 @@ The *perfect reachability problem* asks, given such a system and a target config
 
 ## Depends on
 
-None.
+- [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

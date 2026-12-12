@@ -1,12 +1,13 @@
 # Universality of one-clock timed Büchi automata is undecidable
 
-In the source's convention, a timed $\omega$-word over a finite alphabet $\Sigma$ is an infinite sequence $(a_1,t_1)(a_2,t_2)\cdots$ with $a_i \in \Sigma$ and strictly increasing nonnegative time stamps $t_1 < t_2 < \cdots$; the time stamps are not required to diverge. A run of a nondeterministic timed Büchi automaton is accepting when it visits an accepting state infinitely often.
+In the source's convention, a timed $\omega$-word over a finite alphabet $\Sigma$ is an infinite sequence $(a_1,t_1)(a_2,t_2)\cdots$ with $a_i \in \Sigma$ and strictly increasing nonnegative time stamps $t_1 < t_2 < \cdots$; the time stamps are not required to diverge. A run of a nondeterministic timed Büchi automaton is accepting when it visits an accepting state infinitely often. The linked definition page instead uses timed words whose time stamps are unbounded above; the theorem here is meant in the source's convention.
 
 The problem of deciding whether a nondeterministic timed Büchi automaton with one clock accepts every such timed $\omega$-word is undecidable.
 
 ## Depends on
 
 - [Timed Büchi automata and timed regular languages](../timed-buchi-automata.md)
+- [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
