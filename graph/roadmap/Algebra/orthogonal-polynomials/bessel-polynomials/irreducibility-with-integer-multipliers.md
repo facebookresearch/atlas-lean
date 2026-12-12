@@ -10,11 +10,13 @@ is irreducible in $\mathbb Q[X]$: it is not a product of two polynomials of posi
 
 - [Explicit formula for the Bessel polynomials](bessel-polynomial-eq-sum.md), for the coefficients before multiplication by the integers $a_j$.
 - [Polynomials in one variable over a semiring](../../polynomials/univariate-polynomial-arithmetic/polynomial-ring.md), here with coefficients in the rational field.
+- [Irreducible elements in a monoid](../../divisibility-and-gcd/irreducible-elements.md), applied to the multiplicative monoid of $\mathbb Q[X]$.
 
 ## Proof depends on
 
 - Filaseta–Trifonov pass to $X^n F(2/X)$, which is irreducible exactly when $F$ is (author-hosted manuscript, §2, equation (1), pp. 1–2).
 - Their factor-degree test uses slopes of the lower Newton polygon formed from the prime valuations of coefficients in reverse order. Lemma 1, recalled in §2, p. 2, excludes a range of factor degrees; Lemmas 2–4 apply this method to the factorial coefficients.
+- [Legendre's formula with integer summands](../../../NumberTheory/distribution-of-primes/prime-gaps-short-intervals/breusch-s-theorem-on-primes-between-x-and-9x-8/part-07/legendre-sum9.md), for the floor-sum expression for $v_p(u!)$ used to bound the Newton-polygon slope in the proof of Lemma 4 (manuscript p. 4).
 - In §3 (pp. 5–14), the authors assume there is a factor of degree $1\le k\le n/2$. Prime estimates and divisibility tests rule out such a $k$ in successive ranges, with the small degrees checked separately in Case 6.
 
 ## Expansion
