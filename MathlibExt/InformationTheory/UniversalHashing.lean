@@ -19,8 +19,11 @@ import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
 /-!
 # Universal hashing and conditional entropy
 
-Field multiplication hashes isolate inputs in a fiber. Their uniform experiment
-bounds the conditional entropy of the binary inner product.
+For a field of order `2^n` given by a linear bit representation, the first `ℓ` bits of the
+product `a x` with a uniform multiplier `a` fail to isolate an input `x` within its fiber of
+size `N` with probability at most `2^(-(ℓ - log₂ N))` whenever `ℓ > log₂ N`. For `(x, i, a, r)`
+uniform, the conditional entropy, in bits, of the inner product `x ⊙ r` given `(f x, i, a,
+(a x)|_(i+1), r)` is at most `(E log₂ N + 2) / n`.
 
 Source: T. Holenstein, "Pseudorandom Generators from One-Way Functions: A Simple
 Construction for Any Hardness", TCC 2006, Section 3.1, equation (1), and Section 4,
