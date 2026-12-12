@@ -256,7 +256,7 @@ theorem Perturbation.withDensity_eq_proposalMeasure {M : Type*} {Θ I : M → Ty
       measurable_const.mul (hkm m i))) hs
   ext A hA
   rw [withDensity_sum]
-  simp only [proposalMeasure, Measure.sum_apply _ hA, tsum_fintype, Measure.smul_apply,
+  simp only [proposalMeasure, Measure.sum_apply _ hA, tsum_fintype, smul_apply,
     smul_eq_mul]
   apply Finset.sum_congr rfl
   intro m _
@@ -296,9 +296,31 @@ theorem Perturbation.isProbabilityMeasure_proposalMeasure {M : Type*} {Θ I : M 
       simp
   constructor
   simp only [proposalMeasure, Measure.sum_apply _ MeasurableSet.univ, tsum_fintype,
-    Measure.smul_apply, smul_eq_mul, Measure.map_apply (measurable_modelInclusion _) .univ,
-    Set.preimage_univ, measure_univ, mul_one, hcond, ← ENNReal.ofNNReal_finsetSum, hmass,
-    ENNReal.coe_one]
+    smul_apply, smul_eq_mul, Measure.map_apply (measurable_modelInclusion _) .univ,
+    Set.preimage_univ, measure_univ, mul_one, hcond]
+  rw [← ENNReal.ofNNReal_finsetSum, hmass, ENNReal.coe_one]
+
+/-- The two-stage density integrates to one against the sum of tagged model reference
+measures when the finite previous population has nonzero total, model transition masses
+sum to one in each row and give no incoming mass to a zero-weight fiber, and the parameter
+transitions are Markov kernels with the stated measurable densities at the ancestors.
+
+Sources: Derived from T. Toni and M. P. H. Stumpf, *Bioinformatics* 26 (2010), §2.1,
+MS2.1–2.2, doi:10.1093/bioinformatics/btp619. -/
+theorem Perturbation.lintegral_density {M : Type*} {Θ I : M → Type*} [Fintype M]
+    [∀ m, Fintype (I m)] [∀ m, MeasurableSpace (Θ m)] (Q : Perturbation Θ I)
+    (ρ : (m : M) → Measure (Θ m)) (K : (m : M) → Kernel (Θ m) (Θ m))
+    [∀ m, IsMarkovKernel (K m)] (hpos : (∑ m, ∑ i, Q.weight m i) ≠ 0)
+    (hrow : ∀ k, ∑ m, Q.modelKernel k m = 1)
+    (hlive : ∀ m, (∑ i, Q.weight m i) = 0 → Q.modelMoveMass m = 0)
+    (hm : ∀ m i, Measurable (Q.parameterKernel m (Q.parameter m i)))
+    (hk : ∀ m i, (K m) (Q.parameter m i) = (ρ m).withDensity
+      fun θ ↦ (Q.parameterKernel m (Q.parameter m i) θ : ℝ≥0∞)) :
+    (∫⁻ x, (Q.density x : ℝ≥0∞) ∂(Measure.sum fun m ↦ (ρ m).map (Sigma.mk m))) = 1 := by
+  letI := Q.isProbabilityMeasure_proposalMeasure K hpos hrow hlive
+  have h := congrArg (fun μ : Measure (Sigma Θ) ↦ μ Set.univ)
+    (Q.withDensity_eq_proposalMeasure ρ K hm hk)
+  simpa only [withDensity_apply _ .univ, Measure.restrict_univ, measure_univ] using h
 
 /-- For a raw law `R` of the joint candidate and its `n + 1` simulated datasets, let `S` be
 the retention event: positive joint prior and at least one simulation within tolerance.
@@ -317,7 +339,7 @@ theorem retainedDraw_apply {M D : Type*} {Θ : M → Type*} [MeasurableSpace (Si
       acceptanceFraction δ ε z.2 ≠ 0}
     MeasurableSet S → ((cond R S).map Prod.fst) A = R (S ∩ Prod.fst ⁻¹' A) / R S := by
   intro S hS
-  rw [Measure.map_apply measurable_fst hA, cond_apply hS, div_eq_inv_mul]
+  rw [Measure.map_apply measurable_fst hA, cond_apply hS, ENNReal.div_eq_inv_mul]
 
 /-- The unnormalized later-population weight at `(m, θ)` is the model prior times its
 conditional parameter prior density times the acceptance fraction of the `n + 1` replicate
