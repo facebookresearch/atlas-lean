@@ -8,5 +8,5 @@ An expansion represents a real number exactly as an unevaluated sum $x_n + \dots
 
 ## Related topics
 
-- [Error-free transformation of a sum (TwoSum, FastTwoSum)](../error-free-transformation-of-a-sum.md)
+- [Error-free transformation of a sum (TwoSum, FastTwoSum)](../error-free-transformation-of-a-sum-two-sum-fast-two-sum.md)
 - [Veltkamp splitting](../veltkamp-splitting.md)
