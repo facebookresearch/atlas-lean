@@ -10,6 +10,7 @@ One-dimensional periodic Schrödinger operators, Floquet monodromy and discrimin
 - [One-dimensional Bloch–Floquet theorem and band criterion](bloch-floquet-theorem-one-dimensional.md)
 - [Kronig–Penney Dirac-comb periodic potential model](kronig-penney-dirac-comb-model.md)
 - [Kronig–Penney dispersion relation and energy band gaps](kronig-penney-dispersion-and-band-gaps.md)
+- [Defect eigenvalues in a gap of a periodic potential](defect-eigenvalues-in-a-gap-of-a-periodic-potential.md)
 
 ## Related topics
 
