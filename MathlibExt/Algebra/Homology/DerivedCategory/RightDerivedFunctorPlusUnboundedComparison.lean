@@ -50,8 +50,12 @@ variable {C : Type uC} {D : Type uD} [Category.{vC} C] [Category.{vD} D]
   [Abelian C] [Abelian D] [HasDerivedCategory.{wC} C] [HasDerivedCategory.{wD} D]
   (F : C ⥤ D) [F.Additive]
 
-/-- Restrict the unbounded unit to bounded-below homotopy complexes and transport
-its target through `DerivedCategory.Plus.QhCompιIsoιCompQh`. -/
+/-- Let `C` and `D` be abelian categories with derived categories, and let `F : C ⥤ D`
+be additive. For any functor `RF : DerivedCategory C ⥤ DerivedCategory D` and any natural
+transformation `α : F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶
+DerivedCategory.Qh ⋙ RF`, restriction to bounded-below homotopy complexes and transport through
+`DerivedCategory.Plus.QhCompιIsoιCompQh` gives a natural transformation to
+`DerivedCategory.Plus.Qh ⋙ (DerivedCategory.Plus.ι ⋙ RF)`. -/
 def rightDerivedFunctorRestrictionUnit
     (RF : DerivedCategory C ⥤ DerivedCategory D)
     (α : F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh ⟶
@@ -211,7 +215,13 @@ variable
       DerivedCategory.Qh ⋙ RF)
     [RF.IsRightDerivedFunctor α (HomotopyCategory.quasiIso C (ComplexShape.up ℤ))]
 
-/-- The comparison commutes with the universal units as natural transformations. -/
+/-- Let `C` and `D` be abelian categories with derived categories, with enough injectives in
+`C`, and let `F : C ⥤ D` be additive. Assume every integer-indexed cochain complex in `C`
+admits a quasi-isomorphism to a K-injective complex (`hC`). Let `RF` be a right derived functor
+of `F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh` along `DerivedCategory.Qh`
+for quasi-isomorphisms, with unit `α`.
+
+The comparison commutes with the universal units as natural transformations. -/
 @[reassoc]
 theorem rightDerivedFunctorPlusUnboundedIso_unit :
     F.rightDerivedFunctorPlusInclusionUnit ≫
@@ -224,7 +234,13 @@ theorem rightDerivedFunctorPlusUnboundedIso_unit :
       F.rightDerivedFunctorPlusInclusionUnit (HomotopyCategory.Plus.quasiIso C)
       (DerivedCategory.Plus.ι ⋙ RF) (F.rightDerivedFunctorRestrictionUnit RF α)
 
-/-- The component comparison carries the included bounded-below unit
+/-- Let `C` and `D` be abelian categories with derived categories, with enough injectives in
+`C`, and let `F : C ⥤ D` be additive. Assume every integer-indexed cochain complex in `C`
+admits a quasi-isomorphism to a K-injective complex (`hC`). Let `RF` be a right derived functor
+of `F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh` along `DerivedCategory.Qh`
+for quasi-isomorphisms, with unit `α`.
+
+The component comparison carries the included bounded-below unit
 `F.rightDerivedFunctorPlusUnith` to the unbounded unit at the same homotopy complex. -/
 @[reassoc]
 theorem rightDerivedFunctorPlusUnboundedIso_unit_app (K : HomotopyCategory.Plus C) :
@@ -236,7 +252,13 @@ theorem rightDerivedFunctorPlusUnboundedIso_unit_app (K : HomotopyCategory.Plus 
   simpa only [NatTrans.comp_app, whiskerLeft_app,
     rightDerivedFunctorPlusInclusionUnit_app, rightDerivedFunctorRestrictionUnit_app] using h
 
-/-- A map of bounded complexes, including a model augmentation, preserves the
+/-- Let `C` and `D` be abelian categories with derived categories, with enough injectives in
+`C`, and let `F : C ⥤ D` be additive. Assume every integer-indexed cochain complex in `C`
+admits a quasi-isomorphism to a K-injective complex (`hC`). Let `RF` be a right derived functor
+of `F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh` along `DerivedCategory.Qh`
+for quasi-isomorphisms, with unit `α`.
+
+A map of bounded-below complexes, including a model augmentation, preserves the
 unit factorization through the comparison. -/
 @[reassoc]
 theorem rightDerivedFunctorPlusUnboundedIso_map_unit
@@ -260,7 +282,13 @@ theorem rightDerivedFunctorPlusUnboundedIso_map_unit
     (DerivedCategory.Plus.ι (C := D)).map (F.rightDerivedFunctorPlusUnith.app K) ≫ z) hn).trans
       ((Category.assoc _ _ _).symm.trans (htail.trans hα.symm))
 
-/-- The comparison is the unique natural map commuting with its two units. -/
+/-- Let `C` and `D` be abelian categories with derived categories, with enough injectives in
+`C`, and let `F : C ⥤ D` be additive. Assume every integer-indexed cochain complex in `C`
+admits a quasi-isomorphism to a K-injective complex (`hC`). Let `RF` be a right derived functor
+of `F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh` along `DerivedCategory.Qh`
+for quasi-isomorphisms, with unit `α`.
+
+The comparison is the unique natural map commuting with its two units. -/
 theorem rightDerivedFunctorPlusUnboundedIso_hom_unique
     (γ : F.rightDerivedFunctorPlus ⋙ DerivedCategory.Plus.ι ⟶
       DerivedCategory.Plus.ι ⋙ RF)
@@ -286,7 +314,13 @@ def rightDerivedFunctorPlusUnboundedHomologyIso (n : ℤ) :
       (DerivedCategory.homologyFunctor D n) ≪≫
     Functor.associator DerivedCategory.Plus.ι RF (DerivedCategory.homologyFunctor D n)
 
-/-- The cochain unit `F.rightDerivedFunctorPlusUnit` from the termwise image to the
+/-- Let `C` and `D` be abelian categories with derived categories, with enough injectives in
+`C`, and let `F : C ⥤ D` be additive. Assume every integer-indexed cochain complex in `C`
+admits a quasi-isomorphism to a K-injective complex (`hC`). Let `RF` be a right derived functor
+of `F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh` along `DerivedCategory.Qh`
+for quasi-isomorphisms, with unit `α`.
+
+The cochain unit `F.rightDerivedFunctorPlusUnit` from the termwise image to the
 bounded-below derived model, followed by the comparison with the unbounded model. -/
 def rightDerivedFunctorPlusToUnbounded :
     (F.mapCochainComplexPlus ⋙ DerivedCategory.Plus.Q) ⋙ DerivedCategory.Plus.ι ⟶
@@ -296,7 +330,13 @@ def rightDerivedFunctorPlusToUnbounded :
       DerivedCategory.Plus.ι).hom ≫
     whiskerLeft DerivedCategory.Plus.Q (F.rightDerivedFunctorPlusUnboundedIso hC RF α).hom
 
-/-- The component of the termwise-to-unbounded comparison factors through
+/-- Let `C` and `D` be abelian categories with derived categories, with enough injectives in
+`C`, and let `F : C ⥤ D` be additive. Assume every integer-indexed cochain complex in `C`
+admits a quasi-isomorphism to a K-injective complex (`hC`). Let `RF` be a right derived functor
+of `F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh` along `DerivedCategory.Qh`
+for quasi-isomorphisms, with unit `α`.
+
+The component of the termwise-to-unbounded comparison factors through
 `F.rightDerivedFunctorPlusUnit` and the bounded-to-unbounded isomorphism. -/
 theorem rightDerivedFunctorPlusToUnbounded_app (K : CochainComplex.Plus C) :
     (F.rightDerivedFunctorPlusToUnbounded hC RF α).app K =
@@ -306,7 +346,13 @@ theorem rightDerivedFunctorPlusToUnbounded_app (K : CochainComplex.Plus C) :
   simp only [rightDerivedFunctorPlusToUnbounded, NatTrans.comp_app,
     whiskerLeft_app, whiskerRight_app, Functor.associator_hom_app, Category.id_comp]
 
-/-- maps of cochain complexes commute with the termwise-to-unbounded comparison. -/
+/-- Let `C` and `D` be abelian categories with derived categories, with enough injectives in
+`C`, and let `F : C ⥤ D` be additive. Assume every integer-indexed cochain complex in `C`
+admits a quasi-isomorphism to a K-injective complex (`hC`). Let `RF` be a right derived functor
+of `F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh` along `DerivedCategory.Qh`
+for quasi-isomorphisms, with unit `α`.
+
+Maps of cochain complexes commute with the termwise-to-unbounded comparison. -/
 @[reassoc]
 theorem rightDerivedFunctorPlusToUnbounded_naturality
     {K L : CochainComplex.Plus C} (q : K ⟶ L) :
@@ -343,7 +389,13 @@ private theorem comparison_fourFactors {E : Type*} [Category E]
   simp only [Category.assoc]
   rw [hn, ← Category.assoc u j, hu]
 
-/-- On a bounded-below cochain complex, the termwise comparison is the unbounded
+/-- Let `C` and `D` be abelian categories with derived categories, with enough injectives in
+`C`, and let `F : C ⥤ D` be additive. Assume every integer-indexed cochain complex in `C`
+admits a quasi-isomorphism to a K-injective complex (`hC`). Let `RF` be a right derived functor
+of `F.mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh` along `DerivedCategory.Qh`
+for quasi-isomorphisms, with unit `α`.
+
+On a bounded-below cochain complex, the termwise comparison is the unbounded
 unit transported through `DerivedCategory.quotientCompQhIso` and
 `F.mapHomotopyCategoryFactors`. -/
 theorem rightDerivedFunctorPlusToUnbounded_cochain_unit (K : CochainComplex.Plus C) :
@@ -431,9 +483,10 @@ section Grothendieck
 
 variable [IsGrothendieckAbelian.{w} C]
 
-/-- In a Grothendieck abelian category, the total right derived functor of F on
-the unbounded derived category, restricted to bounded-below complexes, is naturally
-isomorphic to `F.rightDerivedFunctorPlus` after inclusion, compatibly with their units. -/
+/-- In a Grothendieck abelian category, the total right derived functor of the additive
+functor `F` on the unbounded derived category, restricted to bounded-below complexes, is
+naturally isomorphic to `F.rightDerivedFunctorPlus` after inclusion. Its unit compatibility
+is the identity `rightDerivedFunctorPlusTotalIso_unit_app`. -/
 def rightDerivedFunctorPlusTotalIso :
     F.rightDerivedFunctorPlus ⋙ DerivedCategory.Plus.ι ≅
       DerivedCategory.Plus.ι ⋙

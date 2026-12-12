@@ -46,7 +46,7 @@ variable {C : Type u} [Category.{v} C] [Abelian C] [EnoughInjectives C]
 
 private abbrev D := AddCommGrpCat.{v}
 
-/-- The additive functor Hom_C(X,-), with its ordinary postcomposition maps. -/
+/-- The additive functor $\operatorname{Hom}_C(X,-)$, with its ordinary postcomposition maps. -/
 abbrev homFunctor (X : C) : C ⥤ D := preadditiveCoyoneda.obj (Opposite.op X)
 
 /-- An object of C regarded as a bounded-below complex concentrated in degree zero. -/
@@ -92,12 +92,14 @@ abbrev termwise (X : C) : CochainComplex.Plus C ⥤ DerivedCategory D :=
   ((homFunctor X).mapCochainComplexPlus ⋙ DerivedCategory.Plus.Q) ⋙
     DerivedCategory.Plus.ι
 
-/-- The included bounded-below right derived functor of Hom_C(X,-). -/
+/-- The included bounded-below right derived functor of $\operatorname{Hom}_C(X,-)$. -/
 abbrev bounded (X : C) : CochainComplex.Plus C ⥤ DerivedCategory D :=
   DerivedCategory.Plus.Q ⋙
     ((homFunctor X).rightDerivedFunctorPlus ⋙ DerivedCategory.Plus.ι)
 
-/-- Restrict an unbounded right derived functor to bounded-below cochain complexes. -/
+/-- For any functor `RF` from the derived category of `C` to the derived category of
+abelian groups, compose bounded-below localization and inclusion with `RF`. This defines its
+restriction to bounded-below cochain complexes. -/
 abbrev unbounded (RF : DerivedCategory C ⥤ DerivedCategory D) :
     CochainComplex.Plus C ⥤ DerivedCategory D :=
   DerivedCategory.Plus.Q ⋙ (DerivedCategory.Plus.ι ⋙ RF)
@@ -168,8 +170,8 @@ private instance bounded_augmentation_isIso (X : C) {Y : C} (R : InjectiveResolu
   dsimp only [bounded, Functor.comp_map]
   infer_instance
 
-/-- First cohomology of the bounded-below right derived Hom functor on Y[0]
-is Ext¹_C(X,Y). The reader uses the supplied injective resolution and its computing unit. -/
+/-- First cohomology of the bounded-below right derived Hom functor on $Y[0]$
+is $\operatorname{Ext}^1_C(X,Y)$, for the supplied injective resolution `R` of `Y`. -/
 def boundedIso (X : C) {Y : C} (R : InjectiveResolution Y) :
     H.obj ((bounded X).obj (single Y)) ≅ AddCommGrpCat.of (Abelian.Ext.{v} X Y 1) :=
   H.mapIso (asIso ((bounded X).map (augmentation R))) ≪≫
@@ -185,8 +187,13 @@ variable (X : C)
     DerivedCategory.Qh ⋙ RF)
   [RF.IsRightDerivedFunctor α (HomotopyCategory.quasiIso C (.up ℤ))]
 
-/-- The unbounded cochain unit, transported directly from its homotopy-category unit.
-This definition uses neither the bounded-to-unbounded comparison nor its inverse. -/
+/-- Let `C` be an abelian category with the indicated derived categories, and let `X` be an
+object of `C`. For any functor `RF : DerivedCategory C ⥤ DerivedCategory AddCommGrpCat.{v}`
+and any natural transformation `α` from
+`(homFunctor X).mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh` to
+`DerivedCategory.Qh ⋙ RF`, the quotient and localization comparisons give its component on a
+bounded-below cochain complex. Here `homFunctor X` is $\operatorname{Hom}_C(X,-)$, and the
+definition accepts any such `α`. -/
 def unboundedUnit (K : CochainComplex.Plus C) :
     (termwise X).obj K ⟶ (unbounded RF).obj K :=
   (DerivedCategory.quotientCompQhIso D).inv.app
@@ -222,8 +229,9 @@ private instance unbounded_augmentation_isIso {Y : C} (R : InjectiveResolution Y
 a quasi-isomorphism to a K-injective complex (`hC`), and let `RF` be a right derived functor of
 `(homFunctor X).mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh` along
 `DerivedCategory.Qh` for quasi-isomorphisms, with unit `α`, where `homFunctor X` is the Hom
-functor Hom_C(X,-) with values in abelian groups. For an injective resolution `R` of `Y`, this
-is an isomorphism from the first cohomology of `RF` at Y[0] to Ext¹_C(X,Y). -/
+functor $\operatorname{Hom}_C(X,-)$ with values in abelian groups. For an injective resolution `R`
+of `Y`, this
+is an isomorphism from the first cohomology of `RF` at $Y[0]$ to $\operatorname{Ext}^1_C(X,Y)$. -/
 def unboundedIso {Y : C} (R : InjectiveResolution Y) :
     H.obj ((unbounded RF).obj (single Y)) ≅ AddCommGrpCat.of (Abelian.Ext.{v} X Y 1) := by
   letI := unbounded_model_unit_isIso X hC RF α R
@@ -237,8 +245,14 @@ private theorem unit_comparison (K : CochainComplex.Plus C) :
   ((homFunctor X).rightDerivedFunctorPlusToUnbounded_app hC RF α K).symm.trans
     ((homFunctor X).rightDerivedFunctorPlusToUnbounded_cochain_unit hC RF α K)
 
-/-- The bounded-to-unbounded comparison preserves the two independently computed
-Ext¹ readers on the degree-zero complex Y. -/
+/-- Let `C` be an abelian category with enough injectives and the indicated Ext groups and
+derived categories, and let `X` and `Y` be objects of `C`. Assume every integer-indexed cochain
+complex in `C` admits a quasi-isomorphism to a K-injective complex (`hC`). Let `RF` be a right
+derived functor of `(homFunctor X).mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh`
+along `DerivedCategory.Qh` for quasi-isomorphisms, with unit `α`.
+
+The bounded-to-unbounded comparison preserves the two independently computed
+$\operatorname{Ext}^1$ readers on the degree-zero complex $Y[0]$. -/
 theorem comparison_reader {Y : C} (R : InjectiveResolution Y) :
     H.map (((homFunctor X).rightDerivedFunctorPlusUnboundedIso hC RF α).hom.app
         (DerivedCategory.Plus.Q.obj (single Y))) ≫
@@ -270,18 +284,32 @@ theorem comparison_reader {Y : C} (R : InjectiveResolution Y) :
     H.map ((bounded X).map q) ≫ H.map b.inv ≫ (modelReader X R).hom
   simpa only [Category.assoc] using congrArg (fun f => f ≫ (modelReader X R).hom) hm
 
-/-- A first Ext class enters the bounded model through the inverse of the
-independently earned bounded injective-resolution reader. -/
+/-- Let `C` be an abelian category with enough injectives and the indicated Ext groups and
+derived categories. For an injective resolution `R` of `Y` and a class `e` in
+$\operatorname{Ext}^1_C(X,Y)$,
+apply the inverse bounded-below injective-resolution reader to obtain a class in the first
+cohomology of the bounded-below right derived Hom functor at $Y[0]$. -/
 def boundedClass {Y : C} (R : InjectiveResolution Y) (e : Abelian.Ext.{v} X Y 1) :
     H.obj ((bounded X).obj (single Y)) := (boundedIso X R).inv.hom e
 
-/-- The corresponding unbounded class uses the unbounded computing unit on
-the supplied K-injective resolution. -/
+/-- Let `C` be an abelian category with enough injectives and the indicated Ext groups and
+derived categories, and let `X` and `Y` be objects of `C`. Assume every integer-indexed cochain
+complex in `C` admits a quasi-isomorphism to a K-injective complex (`hC`). Let `RF` be a right
+derived functor of `(homFunctor X).mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh`
+along `DerivedCategory.Qh` for quasi-isomorphisms, with unit `α`.
+
+A class in $\operatorname{Ext}^1_C(X,Y)$ corresponds to a class in the first cohomology of
+the unbounded right derived Hom functor at $Y[0]$, using the supplied injective resolution `R`. -/
 def unboundedClass {Y : C} (R : InjectiveResolution Y) (e : Abelian.Ext.{v} X Y 1) :
     H.obj ((unbounded RF).obj (single Y)) := (unboundedIso X hC RF α R).inv.hom e
 
-/-- The comparison carries the bounded class of e to the independently
-constructed unbounded class of e. -/
+/-- Let `C` be an abelian category with enough injectives and the indicated Ext groups and
+derived categories, and let `X` and `Y` be objects of `C`. Assume every integer-indexed cochain
+complex in `C` admits a quasi-isomorphism to a K-injective complex (`hC`). Let `RF` be a right
+derived functor of `(homFunctor X).mapHomotopyCategory (ComplexShape.up ℤ) ⋙ DerivedCategory.Qh`
+along `DerivedCategory.Qh` for quasi-isomorphisms, with unit `α`.
+
+The comparison carries the bounded-below class of $e$ to its unbounded class. -/
 theorem comparison_class {Y : C} (R : InjectiveResolution Y)
     (e : Abelian.Ext.{v} X Y 1) :
     (H.map (((homFunctor X).rightDerivedFunctorPlusUnboundedIso hC RF α).hom.app
@@ -321,9 +349,11 @@ private theorem termwise_single_one_eq_zero (X Y : C)
   rw [hv, map_zero]
 
 /-- Let `C` be an abelian category with enough injectives, let `R` be an injective resolution
-of `Y`, and let `e` be a nonzero class in Ext¹_C(X,Y). Then the component at Y[0] of the unit
-`(homFunctor X).rightDerivedFunctorPlusUnit`, which goes from the termwise image of Y[0] under
-the Hom functor Hom_C(X,-) to the bounded-below right derived functor of Hom_C(X,-) at Y[0],
+of `Y`, and let `e` be a nonzero class in $\operatorname{Ext}^1_C(X,Y)$. Then the component at
+$Y[0]$ of the unit
+`(homFunctor X).rightDerivedFunctorPlusUnit`, which goes from the termwise image of $Y[0]$ under
+the Hom functor $\operatorname{Hom}_C(X,-)$ to the bounded-below right derived functor of
+$\operatorname{Hom}_C(X,-)$ at $Y[0]$,
 is not invertible. -/
 theorem not_isIso_boundedUnit_of_ext_one_ne_zero (X : C) {Y : C}
     (R : InjectiveResolution Y) (e : Abelian.Ext.{v} X Y 1) (he : e ≠ 0) :
