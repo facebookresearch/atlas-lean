@@ -21,7 +21,7 @@ The source states the definition for $E = \mathbb{R}^d$, with the stage derivati
 ## Related topics
 
 - [Explicit Runge–Kutta method](../runge-kutta-methods/explicit-rk.md): the strictly lower-triangular case, where the nodes are taken to be the row sums of the tableau.
-- [The θ-method](../euler-method/theta-method.md): the implicit Euler method and the trapezoidal rule are its members $\theta = 1$ and $\theta = 1/2$.
+- [The θ-method](../euler-method/is-theta-method-run.md): the implicit Euler method and the trapezoidal rule are its members $\theta = 1$ and $\theta = 1/2$.
 
 ## Sources
 
