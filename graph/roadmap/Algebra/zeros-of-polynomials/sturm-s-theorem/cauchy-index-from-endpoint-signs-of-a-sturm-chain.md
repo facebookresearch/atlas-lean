@@ -23,7 +23,7 @@ Neither endpoint is required to avoid the common roots of $P$ and $Q$. For $Q=0$
 - [Polynomials in one variable over a semiring](../../polynomials/univariate-polynomial-arithmetic/polynomial-ring.md), here over the real closed field $R$.
 - [Undergraduate ring theory: a reading guide](../../../RingTheory/commutative-rings/undergraduate-ring-theory-reading-guide.md), §5, for Euclidean division in the polynomial ring over a field.
 - [Negated-remainder sequence with fuel](sturm-aux.md), for the same recurrence over the real numbers; Definition 3 in the source gives the terminating sequence over $R$ for the two inputs $P,Q$.
-- Perrucci–Roy, Definitions 1, 2 and 5 (v2, pp. 2–4), for the one-sided indices, their interval sum and the sign of a rational function after cancellation.
+- Perrucci–Roy, Definitions 1, 2 and 5 (v2, pp. 2–4), for the one-sided indices, their interval sum and the sign after cancellation; only roots of the nonzero denominator contribute, so the interval sum has finite support (see [A polynomial over an integral domain has at most as many roots as its degree](../card-roots-le-degree.md)).
 
 ## Proof depends on
 
