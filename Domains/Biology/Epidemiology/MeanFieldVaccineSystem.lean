@@ -135,10 +135,15 @@ structure Model (d : ℕ) where
   ηI : ℝ
   /-- The diffusion coefficient of the recovered compartment. -/
   ηR : ℝ
+  /-- The domain is bounded, as the source takes it. -/
+  Ω_bounded : Bornology.IsBounded Ω
   /-- The infection kernel. -/
   K : Space d → Space d → ℝ
   /-- The kernel is symmetric, as the source takes it. -/
   K_symm : ∀ x y, K x y = K y x
+  /-- The kernel is continuous, so that the infection field is a genuine integral rather than
+  the zero of an unintegrable function. The source takes a Gaussian kernel. -/
+  K_continuous : Continuous fun p : Space d × Space d => K p.1 p.2
   /-- The initial susceptible density. -/
   ρS₀ : Space d → ℝ
   /-- The initial infected density. -/
@@ -149,8 +154,14 @@ structure Model (d : ℕ) where
   ρV₀ : Space d → ℝ
   /-- The transport weights `α_S, α_I, α_R, α_V` of the kinetic costs. -/
   α : Fin 4 → ℝ
+  /-- Each transport weight is positive, as the source takes them; at a negative weight the
+  kinetic cost would read as zero. -/
+  α_pos : ∀ i, 0 < α i
   /-- The terminal costs of the four compartments, taken at the final densities. They take
-  values in `ℝ≥0∞`, so that the indicator penalties of (2.10) are expressible. -/
+  values in `ℝ≥0∞`, so that the indicator penalties of (2.10) are expressible. The source's
+terminal costs and penalties are integrals over `Ω` of a function of the density; each field
+here takes the whole density on `Space d`, and a model is expected to supply a functional that
+depends only on its restriction to `Ω`. -/
   terminal : Fin 4 → (Space d → ℝ) → ℝ≥0∞
   /-- The running penalty on crowding, taken at the total population density. -/
   crowding : (Space d → ℝ) → ℝ≥0∞
@@ -225,8 +236,10 @@ structure IsSIRVSolution (ρS ρI ρR ρV : ℝ → Space d → ℝ) (c : Contro
   /-- Vaccines are produced at the rate `f` and consumed, without moving, until `T'`. -/
   production : ∀ t ∈ Ioo 0 M.T', ∀ x ∈ M.Ω,
     HasDerivAt (fun s => ρV s x) (c.f t x - M.θ₂ * ρV t x * ρS t x) t
-  /-- From `T'` on, vaccines are delivered with their own momentum and consumed. -/
-  delivery : ∀ t ∈ Ico M.T' M.T, ∀ x ∈ M.Ω,
+  /-- After `T'`, vaccines are delivered with their own momentum and consumed. The interval is
+  open at `T'`: the production and delivery laws differ there, so a solution may have a corner
+  at the switch, and continuity in time already ties the two phases together. -/
+  delivery : ∀ t ∈ Ioo M.T' M.T, ∀ x ∈ M.Ω,
     HasDerivAt (fun s => ρV s x) (-M.θ₂ * ρV t x * ρS t x - divergence (c.mV t) x) t
   /-- No population or vaccine crosses the boundary: no momentum has a normal component there,
   and the three diffusing densities have no normal derivative. The vaccine density does not

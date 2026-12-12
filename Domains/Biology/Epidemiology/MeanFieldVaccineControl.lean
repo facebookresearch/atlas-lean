@@ -32,7 +32,7 @@ takes values in `ℝ≥0∞`, where the infinite value is an ordinary element.
 
 Source: Wonjun Lee, Siting Liu, Wuchen Li and Stanley Osher, *Mean field control problems for
 vaccine distribution*, [arXiv:2104.11887v3](https://arxiv.org/abs/2104.11887v3) (July 2022),
-§2.2, where the kinetic cost is displayed and the convexity, lower semicontinuity and
+§2.3, where the kinetic cost (2.5) is displayed and the convexity, lower semicontinuity and
 `1`-homogeneity of each `Fᵢ` are asserted. Published as Research in the Mathematical Sciences 9
 (2022) 51; its numbering and text were not checked.
 -/
