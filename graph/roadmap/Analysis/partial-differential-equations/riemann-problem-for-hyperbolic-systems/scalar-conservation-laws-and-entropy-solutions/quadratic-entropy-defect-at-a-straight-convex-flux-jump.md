@@ -25,4 +25,4 @@ The front distribution acts on a test $\varphi$ by $\int_0^\infty\varphi(t,st)\,
 
 ## Sources
 
-- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=363), snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §12.1, (12.1.4), p. 350, the jump speed (12.1.8), p. 352, and Remark 12.1.2, (12.1.9)–(12.1.12), p. 353. The sign is posed as an exercise in Exercise 12.1.1, p. 353, and is proved on this page.1.13), p. 354.
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=363), snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §12.1, (12.1.4), p. 350, the jump speed (12.1.8), p. 352, and Remark 12.1.2, (12.1.9)–(12.1.12), p. 353. The sign is posed as an exercise in Exercise 12.1.1, p. 353, and is proved on this page; the nonpositive entropy inequality is (12.1.13), p. 354.
