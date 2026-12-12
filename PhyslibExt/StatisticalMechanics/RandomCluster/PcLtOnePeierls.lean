@@ -196,11 +196,8 @@ lemma fkPcRatio_tendsto_one (d : ℕ) :
 
 /-- `x / (1 - x)² → 0` as `x → 0`. -/
 lemma fkPcClosedForm_tendsto_zero :
-    Tendsto (fun x : ℝ => x / (1 - x) ^ 2) (nhds 0) (nhds 0) := by
-  have : Tendsto (fun x : ℝ => x / (1 - x) ^ 2) (nhds 0) (nhds (0 / (1 - 0) ^ 2)) := by
-    apply Tendsto.div tendsto_id (Continuous.tendsto (by fun_prop) 0)
-    norm_num
-  simpa using this
+    Tendsto (fun x : ℝ => x / (1 - x) ^ 2) (nhds 0) (nhds 0) :=
+  Percolation.pcClosedForm_tendsto_zero
 
 /-- The Peierls series tends to `0` as `p → 1`. -/
 lemma fkPcUpperBound_tendsto_one (d : ℕ) :

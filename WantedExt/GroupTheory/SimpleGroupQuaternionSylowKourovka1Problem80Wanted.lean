@@ -26,7 +26,8 @@ namespace MathlibExt.GroupTheory.SimpleGroupQuaternionSylowKourovka1Problem80Wan
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 1.80 (A. I.
-Starostin). UnsolvedMath record UM-00700069 (`KOU-1.80`), dataset ulamai/UnsolvedMath v1.8.0.
+Starostin). UnsolvedMath record UM-00700069 (`KOU-1.80`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 "Quaternion group" is read as `Q₈` (`QuaternionGroup 2`); products of generalized quaternion groups
 are not asserted. At least one factor is required: with zero factors the Sylow 2-subgroup is trivial

@@ -26,7 +26,7 @@ namespace MathlibExt.Geometry.DistanceMultiplicityEnergyErdosProblem95Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #95, https://www.erdosproblems.com/95 (status PROVED
-(LEAN)). UnsolvedMath record UM-30006720 (`EP-95`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006720 (`EP-95`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Finite sets of `n` distinct points of `EuclideanSpace ℝ (Fin 2)`; distances and multiplicities are
 MathlibExt's `distanceSet` and `distanceMultiplicity` (unordered pairs), and `≪_ε` is a constant

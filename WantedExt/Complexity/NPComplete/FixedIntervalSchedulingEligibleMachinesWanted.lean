@@ -19,10 +19,9 @@ statement that Arkin and Silverberg proved the problem strongly NP-hard).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+public import CSLibExt.Complexity.NPComplete.FixedIntervalSchedulingEligibleMachinesDefs
 
 @[expose] public section
 
@@ -51,54 +50,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- A job: start time `s`, finish time `f`, weight `w`, and the list of its eligible machines. -/
-abbrev Job := ℕ × ℕ × ℕ × List ℕ
+/-- **FIXED-INTERVAL SCHEDULING ON ELIGIBLE MACHINES belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted fixedIntervalSchedulingEligibleMachines_mem_NP :
+    fixedIntervalSchedulingEligibleMachinesDec ∈ Cslib.Complexity.NP
 
-/-- An instance: the number `m` of machines, the jobs in order, and the bound `W`. -/
-abbrev FixedIntervalSchedulingEligibleMachinesInstance := ℕ × List Job × ℕ
+/-- **SAT reduces to FIXED-INTERVAL SCHEDULING ON ELIGIBLE MACHINES.** The reduction is
+polynomial-time and preserves the decision on every bit string.
 
-/-- Well-formedness of an instance: every job has `s < f`, and every eligible machine index of
-every job is below `m`. -/
-def WellFormed (i : FixedIntervalSchedulingEligibleMachinesInstance) : Prop :=
-  ∀ job ∈ i.2.1, job.1 < job.2.1 ∧ ∀ k ∈ job.2.2.2, k < i.1
-
-/-- Two jobs conflict when their intervals intersect: each starts before the other finishes. -/
-def Conflict (a b : Job) : Prop :=
-  a.1 < b.2.1 ∧ b.1 < a.2.1
-
-/-- Some schedule `σ` (job `j` goes to machine `σ j`, or is rejected when `σ j = none`) maps
-every scheduled job to one of its eligible machines, maps no two distinct conflicting jobs to
-the same machine, and schedules jobs of total weight at least `W`. -/
-def FixedIntervalSchedulingEligibleMachinesFeasible
-    (i : FixedIntervalSchedulingEligibleMachinesInstance) : Prop :=
-  ∃ σ : Fin i.2.1.length → Option (Fin i.1),
-    (∀ j : Fin i.2.1.length, ∀ k : Fin i.1, σ j = some k → (k : ℕ) ∈ (i.2.1.get j).2.2.2) ∧
-    (∀ j j' : Fin i.2.1.length, j ≠ j' → ∀ k : Fin i.1, σ j = some k → σ j' = some k →
-      ¬ Conflict (i.2.1.get j) (i.2.1.get j')) ∧
-    i.2.2 ≤ ∑ j with (σ j).isSome, (i.2.1.get j).2.2.1
-
-open Classical in
-/-- FIXED-INTERVAL SCHEDULING ON ELIGIBLE MACHINES as a decision problem over bitstrings. -/
-noncomputable def fixedIntervalSchedulingEligibleMachinesDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := FixedIntervalSchedulingEligibleMachinesInstance) x with
-  | some i => decide (WellFormed i ∧ FixedIntervalSchedulingEligibleMachinesFeasible i)
-  | none => false
-
-/-- **FIXED-INTERVAL SCHEDULING ON ELIGIBLE MACHINES is NP-complete.** Source: Arkin and
-Silverberg (1987); Hermelin, Itzhaki, Molter, and Shabtay (2022). -/
-public theorem_wanted fixedIntervalSchedulingEligibleMachines_npComplete :
-    fixedIntervalSchedulingEligibleMachinesDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L fixedIntervalSchedulingEligibleMachinesDec
+For the underlying NP-hardness result: Arkin and Silverberg (1987); Hermelin, Itzhaki, Molter, and
+Shabtay (2022). -/
+public theorem_wanted satDec_polyManyOneRed_fixedIntervalSchedulingEligibleMachines :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec fixedIntervalSchedulingEligibleMachinesDec
 
 end MetaMathlibExt.Complexity.NPComplete.FixedIntervalSchedulingEligibleMachines
