@@ -16,7 +16,7 @@ The second test is on endpoints, not on all the values of $D_j$. Bounds consiste
 ## Proof depends on
 
 - [Hall-interval exclusion](hall-interval-exclusion.md): the outside variables cannot take a value in a saturated interval.
-- Hall's marriage theorem for finite families: a choice of distinct representatives exists exactly when each subfamily's union has at least as many elements as the subfamily.
+- [Hall's marriage theorem for a finite family of finite sets](halls-marriage-theorem-for-finite-families.md): Puget uses the distinct-representatives criterion for the variable domains.
 
 ## Sources
 

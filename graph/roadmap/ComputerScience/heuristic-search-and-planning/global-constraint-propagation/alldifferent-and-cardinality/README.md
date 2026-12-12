@@ -8,8 +8,9 @@ Propagation of ALLDIFFERENT by bipartite matchings and of global cardinality con
 
 ### Hall-interval decompositions
 
-These decompositions use local consistency on Boolean tests and integer sums, not unit propagation on clauses. An interval containing more domains than values signals failure; a Hall interval containing exactly as many reserves its values for those variables. The two decompositions differ in how that reservation prunes the other domains.
+These decompositions use local consistency on Boolean tests and integer sums, not unit propagation on clauses. For each integer interval $I$ represented in the decomposition, every variable whose domain is contained in $I$ forces its membership indicator to one. If more than $|I|$ indicators are forced to one, their sum violates the interval's capacity inequality, so propagation detects failure. If exactly $|I|$ domains are contained in $I$, they reserve its values for those variables. The two decompositions differ in how that reservation prunes the other domains.
 
+- [Hall's marriage theorem for a finite family of finite sets](halls-marriage-theorem-for-finite-families.md)
 - [Hall intervals for ALLDIFFERENT](hall-interval.md)
 - [A Hall interval excludes values for the other variables](hall-interval-exclusion.md)
 - [The Hall-interval criterion for bounds consistency](hall-interval-bounds-criterion.md)
