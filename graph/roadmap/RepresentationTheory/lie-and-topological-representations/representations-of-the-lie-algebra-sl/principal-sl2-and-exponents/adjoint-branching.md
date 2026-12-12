@@ -25,6 +25,8 @@ Still to attach: the adjoint module and the highest-weight classification of fin
 
 ## Sources
 
+- R. Goldin, L. Mihalcea and R. Singh, [*Positivity of Peterson Schubert calculus*](https://par.nsf.gov/servlets/purl/10600667), Adv. Math. 455 (2024), 109879, §7.1(1), p. 25 (the adjoint decomposition, with the summands indexed by highest weight).
+- R. P. Rohr, [*Principal Basis in Cartan Subalgebra*](https://www.heldermann-verlag.de/jlt/jlt20/rohla2e.pdf), J. Lie Theory 20 (2010), §3, (5) and the paragraph after (6), pp. 677–678 (number and dimensions of the irreducible summands, including repeated exponents).
 - D. Baraglia, [*Cyclic Higgs bundles and the affine Toda equations*](https://arxiv.org/abs/1011.6421v3), §2.1, (3)–(4), p. 4 (principal decomposition into irreducibles indexed by the Lie exponents).
 - D. I. Panyushev, [*On the Dynkin index of a principal sl₂-subalgebra*](https://arxiv.org/pdf/0903.0398v1), arXiv:0903.0398v1, §4(B), p. 6 (decomposition, attributed there to Kostant, Corollary 8.7), and §1, Example 1.2(1), p. 2 (the simple module indexed by $d$ has dimension $d+1$).
 - A. Kirillov Jr., [*Introduction to Lie Groups and Lie Algebras*](https://www.math.stonybrook.edu/~kirillov/liegroups/liegroups.pdf), §4.8, Theorem 4.59, p. 64 (highest-weight convention).
