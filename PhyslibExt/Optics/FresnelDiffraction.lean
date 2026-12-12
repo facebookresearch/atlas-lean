@@ -18,6 +18,8 @@ import Mathlib.MeasureTheory.Integral.DominatedConvergence
 /-!
 # Fresnel diffraction by a planar screen
 
+A Gaussian aperture integral defines the diffracted field and its plane-wave limit.
+
 ## i. Overview
 
 In the scalar paraxial model, the screen at `z = 0` transmits the incident Gaussian on a
@@ -31,7 +33,12 @@ implement the Fresnel approximation, not an error estimate for the electromagnet
 its limit from positive damping and returns no value when that limit does not exist.
 `planeWaveField_of_measure_lt_top` identifies the limit for every aperture of finite area.
 
-## iii. References
+## iii. Table of contents
+
+- A. The regularized aperture integral
+- B. The plane-wave limit
+
+## iv. References
 
 M. Born and E. Wolf, *Principles of Optics*, seventh expanded edition (1999), §§8.3.2–8.3.3.
 For the integral with an arbitrary aperture-plane amplitude, see Karlsruhe Institute of

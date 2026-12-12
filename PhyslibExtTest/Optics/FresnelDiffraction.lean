@@ -9,6 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 import PhyslibExt.Optics.FresnelDiffraction
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Ring
 
 /-!
 # Tests for Fresnel diffraction by a planar screen
@@ -29,6 +31,19 @@ example (ε : ℝ) :
     integrand ⟨Real.pi, Real.pi_pos⟩ ⟨1, zero_lt_one⟩
       (EuclideanSpace.single (0 : Fin 2) (1 : ℝ)) ε 0 = Complex.I := by
   simp [integrand, EuclideanSpace.single]
+
+-- At k = π/2 and z = 1, the longitudinal phase i cancels the i in the denominator.
+example (A : {s : Set Plane // MeasurableSet s}) (x : Plane) (ε : ℝ) :
+    let k : Positive := ⟨Real.pi / 2, half_pos Real.pi_pos⟩
+    let z : Positive := ⟨1, zero_lt_one⟩
+    gaussianField A k z x ε = (1 / 4 : ℂ) * ∫ ξ in A.val, integrand k z x ε ξ := by
+  intro k z
+  unfold gaussianField
+  congr 1
+  have hπ : (Real.pi : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_ne_zero
+  simp [k, z]
+  field_simp [hπ, Complex.I_ne_zero]
+  ring
 
 example (k z : Positive) (x : Plane) :
     planeWaveField ⟨∅, MeasurableSet.empty⟩ k z x = some 0 := by
