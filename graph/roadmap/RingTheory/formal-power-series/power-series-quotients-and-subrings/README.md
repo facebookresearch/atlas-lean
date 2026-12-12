@@ -14,5 +14,6 @@ Quotients of power-series rings and their base change, two-variable initial form
 - [The completion of a discrete valuation ring as a power series quotient](exists-ring-equiv-adic-completion-quotie.md)
 - [Descent of linear combinations of power series to a subfield](exists-sum-smul-eq-of-forall-coeff-mem.md)
 - [Fixed subalgebras of power series rings](nonempty-alg-equiv-of-forall-mem-iff-for.md)
+- [Integral roots of unit power series](integral-roots-of-unit-power-series/README.md)
 - [Integrality of power-series coefficients](mem-range-map-of-monic-of-mul-mem-range.md)
 - [A prime monic polynomial over a power-series ring](prime-and-is-domain-adjoin-root-of-monic.md)
