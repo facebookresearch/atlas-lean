@@ -20,7 +20,7 @@ For the [IPO root-finding loss](../identity-preference-optimization-loss.md) $L$
 - [Convexity of the IPO loss in logits](convex-in-logits.md)
 - [A local minimum of a convex function is global](../../../../../../Analysis/convex-analysis-and-variations/first-order-conditions-for-convexity/local-minimum-is-global.md)
 - [The flat directions of the IPO quadratic](flat-directions.md)
-- [Constant shifts preserve the softmax policy](constant-shifts.md)
+- [Constant shifts preserve the softmax policy](../../../../../../Analysis/special-functions/elementary-transcendental-functions/log-sum-exp-softmax-and-softplus/constant-shifts.md)
 
 ## Sources
 

@@ -11,6 +11,7 @@
 
 ## Translation invariance
 
+- [Constant shifts preserve the softmax policy](constant-shifts.md)
 - [The sigmoid as a point of the unit interval](coe-sigmoid.md)
 
 ## The finite Gibbs variational principle and temperature limits of softmax

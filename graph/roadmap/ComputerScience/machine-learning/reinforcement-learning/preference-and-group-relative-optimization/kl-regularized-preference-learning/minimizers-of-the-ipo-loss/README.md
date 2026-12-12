@@ -10,7 +10,7 @@ When the behavior and reference policies have the same support, the result is ab
 - [The IPO loss in logit coordinates](loss-in-logits.md)
 - [Convexity of the IPO loss in logits](convex-in-logits.md)
 - [The flat directions of the IPO quadratic](flat-directions.md)
-- [Constant shifts preserve the softmax policy](constant-shifts.md)
+- [Constant shifts preserve the softmax policy](../../../../../../Analysis/special-functions/elementary-transcendental-functions/log-sum-exp-softmax-and-softplus/constant-shifts.md)
 - [Continuity of the fixed-support softmax](softmax-continuous.md)
 - [Surjectivity of the fixed-support softmax](softmax-surjective.md)
 - [Lifting a local IPO minimum to logits](lift-local-minimum.md)
