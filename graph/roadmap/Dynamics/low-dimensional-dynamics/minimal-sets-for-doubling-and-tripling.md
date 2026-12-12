@@ -4,11 +4,13 @@ On $\mathbb T=\mathbb R/\mathbb Z$, consider $D(x)=2x$ and $T(x)=3x$. Let $M\sub
 
 Invariance under tripling alone permits infinite proper closed sets: the image in the circle of the middle-thirds Cantor set is one example. This comparison does not assert that the Cantor set is minimal.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Torus](../ergodic-theory/lax-approximation-theorem/torus.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Weyl’s criterion](../../NumberTheory/diophantine-approximation/uniform-distribution-metric/weyl-criterion.md), for density of irrational rotations in the logarithmic gap argument.
 
