@@ -48,6 +48,7 @@ breaks exactly at the multiples of $2^{s+1}$.
 ## Depends on
 
 - [The domino problem on Schreier graphs](domino-problem-on-schreier-graphs.md)
+- [Automaton group](../../../../Geometry/geometric-group-theory/branch-and-thompson-groups/finite-state-automorphisms-of-rooted-trees/automaton-actions/automaton-group.md)
 
 ## Proof depends on
 

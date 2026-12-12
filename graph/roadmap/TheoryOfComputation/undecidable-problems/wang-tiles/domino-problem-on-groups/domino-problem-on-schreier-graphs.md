@@ -10,14 +10,13 @@ graph of a free transitive action is a Cayley graph, whose domino problem is the
 
 **Tilesets and tilings.** For a finite set $B$ of colors, a *tileset* is a subset $\Theta \subseteq B \times A \times
 B$, and a *tiling* is a coloring $\tau : X \to B$ with $(\tau(x), a, \tau(a \cdot x)) \in \Theta$ for every $x \in X$
-and $a \in A$. The *domino problem* of a fixed Schreier graph asks, given $B$ and $\Theta$, whether a tiling exists.
-Writing $X_\Theta \subseteq B^X$ for the set of tilings, $X_\Theta$ is closed in the product topology and invariant
-under the automorphism group of the graph.
+and $a \in A$. The *domino problem* of a fixed Schreier graph asks, given $B$ and $\Theta$, whether a tiling exists,
+and $X_\Theta \subseteq B^X$ denotes the set of tilings.
 
 **Patterns.** A *pattern* is a map $\pi : F \to B$ on a finite subset $F$ of the free group on $A$, and a coloring
 $\tau$ *avoids* a set $\mathscr{F}$ of patterns when for every $x \in X$ and every $\pi : F \to B$ in $\mathscr{F}$
-the map $f \mapsto \tau(f \cdot x)$ differs from $\pi$. The pattern formulation of the domino problem, whose instance
-is a finite set of forbidden patterns, is equivalent to the formulation by tilesets above.
+the map $f \mapsto \tau(f \cdot x)$ differs from $\pi$. The *pattern formulation* of the domino problem takes a finite
+set of forbidden patterns as its instance.
 
 **Seeded problems.** For a rooted Schreier graph $(X, x_0)$, an instance of the *seeded domino problem* is a tileset
 $\Theta$ together with a color $b_0 \in B$, and the question is whether some tiling $\tau$ has $\tau(x_0) = b_0$. A
@@ -33,10 +32,19 @@ $\pi$ gives exactly $S_v$.
 ## Depends on
 
 - [Wang tilings of finitely generated groups and the domino problem](wang-tilings-of-finitely-generated-groups-and-th.md)
+- [Group](../../../../GroupTheory/group-basics/group.md)
+- [Action of a monoid or a group on a set](../../../../GroupTheory/permutation-groups/group-actions/group-action.md)
+- [Free group](../../../../GroupTheory/free-groups/free-group.md)
 
 ## Proof depends on
 
 None.
+
+## Remarks
+
+The source's claims beyond the statements above. It proves that the pattern formulation of the domino problem is
+equivalent to the one by tilesets (Lemma 2.1), and notes that $X_\Theta$ is a closed subspace of $B^X$ for the
+product topology, invariant under the automorphism group of the graph.
 
 ## Sources
 

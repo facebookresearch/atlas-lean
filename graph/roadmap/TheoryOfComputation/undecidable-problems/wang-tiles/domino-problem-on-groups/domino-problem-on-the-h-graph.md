@@ -40,7 +40,7 @@ This page becomes ready once:
   that page's (proof prerequisite and source check; not yet stated).
 - The equivalence of the tileset and the pattern formulations of the domino problem (Lemma 2.1 of the source),
   which the cluster construction uses, as a page of its own rather than a sentence on the definition page
-  ([the domino problem on Schreier graphs](domino-problem-on-schreier-graphs.md)) (statement prerequisite; not yet
+  ([the domino problem on Schreier graphs](domino-problem-on-schreier-graphs.md)) (proof prerequisite; not yet
   stated).
 
 ## Sources
