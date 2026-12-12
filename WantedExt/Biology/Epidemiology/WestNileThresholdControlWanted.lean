@@ -49,9 +49,9 @@ fraction `q` of the infected birds: `M ↦ (1 - p) M`, `I_b ↦ (1 - q) I_b`.
 
 * L.-F. Nie and J.-Y. Shen, *A state-dependent vector control for a West Nile Virus model from
   mosquitoes to birds*, arXiv:1604.08007v1 (2016), https://doi.org/10.48550/arXiv.1604.08007;
-  published in Nonlinear Dynamics 96 (2019) 751–763,
-  https://doi.org/10.1007/s11071-019-04819-8. Statement, model and definition numbers here are
-  those of the arXiv version.
+  published as *A state-dependent control against transmission of West Nile virus from mosquitoes
+  to birds*, Nonlinear Dynamics 96(1) (2019) 751–763, https://doi.org/10.1007/s11071-019-04819-8.
+  Statement, model and definition numbers here are those of the arXiv version.
 -/
 
 @[expose] public section
@@ -232,9 +232,13 @@ def IsPeriod (z : ℝ → ℝ × ℝ) (T : ℝ) : Prop :=
 def IsPositive (z : ℝ → ℝ × ℝ) : Prop :=
   ∀ t, 0 ≤ t → 0 < (z t).1 ∧ 0 < (z t).2
 
-/-- **The orbit of a solution:** the closure of its set of values `{z t : t ≥ 0}`. The closure
+/-- **The orbit of a solution:** the closure of its positive orbit `{z t : t ≥ 0}`. The closure
 contains the states just after interventions, which the left-continuous solutions of
-`Params.IsControlledSolution` reach as right limits. -/
+`Params.IsControlledSolution` reach as right limits.
+
+Source: L.-F. Nie and J.-Y. Shen, *A state-dependent vector control for a West Nile Virus model
+from mosquitoes to birds*, arXiv:1604.08007v1 (2016), Section 2, the positive orbit
+`Π⁺(Z₀, t₀)` before Definition 1, with initial time `t₀ = 0`. -/
 def orbit (z : ℝ → ℝ × ℝ) : Set (ℝ × ℝ) :=
   closure (z '' Ici 0)
 
@@ -312,10 +316,11 @@ periodic solution is again one.
 
 Source: L.-F. Nie and J.-Y. Shen, *A state-dependent vector control for a West Nile Virus model
 from mosquitoes to birds*, arXiv:1604.08007v1 (2016), Section 3, Theorem 1, and Section 4,
-Theorems 2, 3, 5 and 6, https://doi.org/10.48550/arXiv.1604.08007; published in Nonlinear
-Dynamics 96 (2019) 751–763, https://doi.org/10.1007/s11071-019-04819-8. The source states
-Theorem 2 without the assumptions `μ_m > δ_m` and `H_b < I_b*`, and uses `H_b < I_b*` so that
-the solutions starting on the line `I_b = (1 - q) H_b` reach the threshold infinitely often. -/
+Theorems 2, 3, 5 and 6, https://doi.org/10.48550/arXiv.1604.08007; published as
+*A state-dependent control against transmission of West Nile virus from mosquitoes to birds*,
+Nonlinear Dynamics 96(1) (2019) 751–763, https://doi.org/10.1007/s11071-019-04819-8. The source
+states Theorem 2 without the assumptions `μ_m > δ_m` and `H_b < I_b*`, and uses `H_b < I_b*` so
+that the solutions starting on the line `I_b = (1 - q) H_b` reach the threshold infinitely often. -/
 theorem_wanted threshold_control_periodic_solutions (P : Params) (hP : P.Admissible)
     (C : Control) (hC : C.Admissible) :
     (P.μm < P.δm →
