@@ -8,7 +8,9 @@ $$
 
 The associated simple reflection on this space is the linear operator $\sigma_s(v)=v-2B(v,e_s)e_s$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Coxeter matrix, Coxeter group and Coxeter system](../finite-generation-and-presentation/generators-and-relations/coxeter-system.md)
 - [Every vector space has a basis](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/existence-of-bases/exists-basis.md)
