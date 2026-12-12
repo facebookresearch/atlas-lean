@@ -10,9 +10,9 @@ module
 
 import Domains.Biology.Epidemiology.AgeStructuredDengueLotka
 
-/-! Tests for the age-structured dengue Lotka equation: the infectious-period kernel at
-constant rates, a model with no host-to-mosquito transmission, and the agreement of the
-next-generation and Lotka thresholds at `1`. -/
+/-! Tests for the age-structured dengue model: the infectious-period kernel at constant rates,
+the disease-free profiles at a constant vaccination rate, a model with no host-to-mosquito
+transmission, and the next-generation matrices at concrete parameters. -/
 
 open Real Set
 
@@ -20,44 +20,66 @@ namespace DomainsTest.Biology.Epidemiology.AgeStructuredDengueLotka
 
 open Domains.Biology.Epidemiology.AgeStructuredDengueLotka
 
-/-- Data with unit asymptomatic recovery, no symptomatic infections, no vaccination and no
+/-- Constant parameters: unit asymptomatic recovery, unit symptomatic recovery with unit
+hospitalisation rate, a quarter of infections symptomatic, vaccination at rate `α = 1`, and no
 host-to-mosquito transmission. -/
-noncomputable def silentModel : FrozenParameters where
+noncomputable def constModel (α : ℝ) : FrozenParameters where
   βh := fun _ => 1
   βm := fun _ => 0
-  f := fun _ => 0
+  f := fun _ => 1 / 4
   κa := fun _ => 1
   κs := fun _ => 1
-  δ := fun _ => 0
+  δ := fun _ => 1
   σ := fun _ => 0
-  s₀ := fun _ => 1
-  v₀ := fun _ => 0
-  p₀ := fun _ => 1
+  s₀ := fun ζ => exp (-ζ)
+  v₀ := fun ζ => 1 - exp (-ζ)
+  α := fun _ => α
+  κH := fun _ => 1
+  μH := fun _ => 0
+  p₀ := fun ζ => exp (-ζ)
   Nm := 1
   Λm := 1
 
-/-- With only asymptomatic infections and unit recovery rate, the infectious-period kernel is
-`e^{-(ζ - η)}`. -/
-theorem survival_silentModel (η ζ : ℝ) : silentModel.survival η ζ = exp (-(ζ - η)) := by
-  simp [FrozenParameters.survival, silentModel]
+/-- At constant rates the infectious-period kernel is the mixture
+`(1 - f) e^{-κₐ (ζ - η)} + f e^{-(κₛ + δ)(ζ - η)}`, here
+`(3/4) e^{-(ζ - η)} + (1/4) e^{-2 (ζ - η)}`. -/
+theorem survival_constModel (α η ζ : ℝ) :
+    (constModel α).survival η ζ =
+      3 / 4 * exp (-(ζ - η)) + 1 / 4 * exp (-(2 * (ζ - η))) := by
+  simp only [FrozenParameters.survival, constModel]
+  norm_num [intervalIntegral.integral_const, mul_comm, two_mul, mul_sub]
+
+/-- At a constant vaccination rate `α` the disease-free profiles are `s⁰(ζ) = e^{-α ζ}` and
+`v⁰(ζ) = 1 - e^{-α ζ}`, and every mosquito is susceptible. -/
+theorem diseaseFreeState_constModel (α t ζ : ℝ) :
+    (diseaseFreeState (constModel α)).s t ζ = exp (-(α * ζ)) ∧
+      (diseaseFreeState (constModel α)).v t ζ = 1 - exp (-(α * ζ)) ∧
+      (diseaseFreeState (constModel α)).sm t = 1 ∧
+      (diseaseFreeState (constModel α)).im t = 0 := by
+  refine ⟨?_, ?_, rfl, rfl⟩ <;>
+    simp [diseaseFreeState, constModel, intervalIntegral.integral_const, mul_comm]
 
 /-- Without host-to-mosquito transmission the basic effective reproduction number is `0`. -/
-theorem basicEffectiveReproductionNumber_silentModel :
-    silentModel.basicEffectiveReproductionNumber = 0 := by
+theorem basicEffectiveReproductionNumber_constModel (α : ℝ) :
+    (constModel α).basicEffectiveReproductionNumber = 0 := by
   simp [FrozenParameters.basicEffectiveReproductionNumber, FrozenParameters.lotkaFunction,
-    silentModel]
+    constModel]
 
-/-- The next-generation and Lotka thresholds agree below `1`: `√(1/4) < 1` because
-`1/4 < 1`. -/
-theorem sqrt_lt_one_quarter : √(1 / 4) < 1 :=
-  (sqrt_lt_one_iff_lt_one (by norm_num)).2 (by norm_num)
+/-- The next-generation matrices of the age-independent model at unit parameters: the
+new-infection matrix has the two host entries `3/4` and `1/4` in its mosquito column and `1`
+in its host row, and the transition matrix is the diagonal of the exit rates. -/
+theorem ageIndependent_entries :
+    ageIndependentF 1 1 1 1 1 1 (1 / 4) 0 2 = 3 / 4 ∧
+      ageIndependentF 1 1 1 1 1 1 (1 / 4) 1 2 = 1 / 4 ∧
+      ageIndependentF 1 1 1 1 1 1 (1 / 4) 2 0 = 1 ∧
+      ageIndependentV 1 1 1 1 1 0 0 = 2 ∧
+      ageIndependentV 1 1 1 1 1 2 2 = 1 := by
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> norm_num [ageIndependentF, ageIndependentV]
 
-/-- And above `1`: `1 < √4` because `1 < 4`. -/
-theorem one_lt_sqrt_four : 1 < √4 :=
-  (one_lt_sqrt_iff_one_lt (by norm_num)).2 (by norm_num)
-
-/-- And at `1`. -/
-theorem sqrt_eq_one_at_one : √1 = 1 :=
-  (sqrt_eq_one_iff_eq_one (by norm_num)).2 rfl
+/-- The quantity under the square root of the age-independent reproduction number at those
+parameters is `(1/4)/3 + (3/4)/2 = 11/24`. -/
+theorem ageIndependentSquare_value :
+    ageIndependentSquare 1 1 1 1 1 1 1 (1 / 4) 1 1 1 1 = 11 / 24 := by
+  norm_num [ageIndependentSquare]
 
 end DomainsTest.Biology.Epidemiology.AgeStructuredDengueLotka
