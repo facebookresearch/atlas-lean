@@ -16,3 +16,5 @@
 - [Fiber To Spec Residue Field Iso hom left fiber Hom](fiber-to-spec-residue-field-iso-hom-left.md)
 - [Étaleness through the fibres, affine case](mem-etale-locus-iff-mem-etale-locus-fibe-2.md)
 - [Étaleness through the fibres](mem-etale-locus-iff-mem-etale-locus-fibe.md)
+- [Étale separated schemes over a normal scheme](etale-separated-schemes-over-a-normal-scheme.md)
+- [Connected finite étale coverings of a normal scheme and unramified extensions of its function field](connected-etale-coverings-of-a-normal-scheme-and-unramified-extensions.md)
