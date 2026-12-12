@@ -241,14 +241,15 @@ variable (P)
 
 /-! ### The matching -/
 
-/-- **Deferred acceptance with minority reserves.** Let $S$ be a finite set of students, with a
-set $S^m \subseteq S$ of minority students, and $C$ a finite set of schools. Each student $s$ has a
+/-- **Deferred acceptance with minority reserves.** Let $S$ be a finite set of students, with a set
+$S^m \subseteq S$ of minority students, and $C$ a finite set of schools. Each student $s$ has a
 strict preference $\succ_s$ over the schools and her outside option, and calls a school acceptable
 if she prefers it to her outside option. Each school $c$ has a strict priority order $\succ_c$ over
-the students, a capacity $q_c$ and a minority reserve $r^m_c \le q_c$. From a set $A$ of
-applicants, school $c$ first accepts up to $r^m_c$ minority students of $A$ of highest priority
-(all of them if there are fewer), then fills its remaining seats, up to $q_c$ in all, with the
-students of highest priority among the rest of $A$, and rejects the others.
+the students, a capacity $q_c$ and a minority reserve $r^m_c \le q_c$, with
+$\sum_{c \in C} q_c \ge |S|$. From a set $A$ of applicants, school $c$ first accepts up to $r^m_c$
+minority students of $A$ of highest priority (all of them if there are fewer), then fills its
+remaining seats, up to $q_c$ in all, with the students of highest priority among the rest of $A$,
+and rejects the others.
 
 In step $1$ every student applies to her most preferred acceptable school, if she has one, and each
 school applies this rule to its applicants. In step $k \ge 2$, every student rejected in step
