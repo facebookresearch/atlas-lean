@@ -236,36 +236,31 @@ def tower (i : ℤ) : Tower.Hom (rawTower p A D Z T i) (Tower.resolved R (wordTo
 
 def sourceProductMap (_C : CompletionMaps p A D Z T R) (i : ℤ) : T.productComplex i ⟶
     ∏ᶜ (Tower.resolved R (wordTower p A D Z T i)).level :=
-  Pi.lift.{0,1,2} (fun n ↦ Pi.π.{0,1,2} (T.levelComplex i) n ≫ finiteCompletionMap p A D Z T R i n)
+  Tower.productMap (_C.tower i)
 
 theorem sourceSquare (i : ℤ) :
     C.sourceProductMap i ≫ (Tower.resolved R (wordTower p A D Z T i)).difference =
-      T.difference i ≫ C.sourceProductMap i := by
-  apply Pi.hom_ext.{0,1,2} (C := CochainComplex (Sheaves p A) ℤ)
-    (f := (Tower.resolved R (wordTower p A D Z T i)).level)
-  intro n
-  simp only [sourceProductMap, Tower.difference, TwistTower.difference, Category.assoc,
-    Pi.lift_comp_π, Pi.lift_comp_π_assoc, Preadditive.comp_sub, Preadditive.sub_comp]
-  have h := C.commutes i n
-  change T.levelTransition i n ≫ finiteCompletionMap p A D Z T R i n =
-    finiteCompletionMap p A D Z T R i (n + 1) ≫
-      (Tower.resolved R (wordTower p A D Z T i)).step n at h
-  rw [h]
+      T.difference i ≫ C.sourceProductMap i :=
+  Tower.square (C.tower i)
 
 /-- Native cone/shift map uses the original source product and difference
 directly, with every finite completion map in the actual product square. -/
 def comparison (i : ℤ) : DerivedCategory.Q.obj (T.complex i) ⟶ completedWord p A D Z T R i :=
-  DerivedCategory.Q.map ((shiftFunctor (CochainComplex (Sheaves p A) ℤ) (-1 : ℤ)).map
-    (HomologicalComplex.homotopyCofiber.mapArrowHom (T.difference i)
-      (Tower.resolved R (wordTower p A D Z T i)).difference
-      (fun j : ℤ ↦ ⟨j - 1, by simp⟩)
-      (Arrow.homMk (C.sourceProductMap i) (C.sourceProductMap i) (C.sourceSquare i))))
+  DerivedCategory.Q.map (X := (rawTower p A D Z T i).milnor) (Tower.map (C.tower i))
 
 end CompletionMaps
 
-/-- Source completed-filtered inversion is a conclusion on the fixed
-native tensor/evaluation and completion maps. It makes no assertion
-about the ordinary unfiltered tensor of the two integer realizations. -/
+/-- Inverse property of the completed twist tower: for a prime $p$, a quasisyntomic ring $A$ with
+initial prisms $D$ on its basis and zero-step reduction $Z$, a twist tower $T$ (lines $L_n$ and
+duals $L_n^\vee$ over the finite quotient coefficient rings), a functorial K-injective resolution
+$R$ and completion maps $C$, where completions are the Milnor complexes (derived limits) of the
+$R$-resolved towers. It asserts: the completed evaluation map, induced by the level-$n$ evaluation
+maps from the sheafified tensor product $L_n^\vee \otimes L_n$ to the weight-$0$ sheaf, is an
+isomorphism in the derived category; it commutes with the projections to every level $n$, through
+the resolved level-$n$ evaluation map; and for every weight $i$ and level $n$, the comparison
+`C.comparison i` from the Milnor complex of the unresolved weight-$i$ tower to its completion,
+followed by the projection to level $n$, is the projection to level $n$ followed by the level-$n$
+completion map `finiteCompletionMap`. -/
 structure CompletedFilteredInverse (C : CompletionMaps p A D Z T R) : Prop where
   evaluation_isIso : IsIso (completedEvaluation p A D Z T R)
   evaluation_projections : ∀ n : ℕ,

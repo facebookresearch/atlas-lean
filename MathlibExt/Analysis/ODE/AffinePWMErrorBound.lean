@@ -65,6 +65,37 @@ private theorem continuousOn_of_eq_add_integral {E : Type*} [NormedAddCommGroup 
   rw [uIcc_of_le hT] at this
   exact (continuousOn_const.add this).congr fun t ht => hz t ht
 
+/-- Norm Gronwall bound for an affine integral equation: if `w` is continuous on `[0, T]`, `g` is
+interval integrable on `[0, T]`, `w t = w₀ + ∫₀ᵗ (A (w u) + g u)` and `‖∫₀ᵗ g‖ ≤ G` for every
+`t ∈ [0, T]`, then `‖w t‖ ≤ (‖w₀‖ + G) exp(‖A‖ t)` for every `t ∈ [0, T]`. -/
+private theorem norm_le_mul_exp_of_eq_add_integral {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] (A : E →L[ℝ] E) {w g : ℝ → E} {w₀ : E} {T G : ℝ}
+    (hw : ContinuousOn w (Icc 0 T)) (hg : IntervalIntegrable g volume 0 T)
+    (hweq : ∀ t ∈ Icc 0 T, w t = w₀ + ∫ u in (0 : ℝ)..t, (A (w u) + g u))
+    (hG : ∀ t ∈ Icc 0 T, ‖∫ u in (0 : ℝ)..t, g u‖ ≤ G) :
+    ∀ t ∈ Icc 0 T, ‖w t‖ ≤ (‖w₀‖ + G) * Real.exp (‖A‖ * t) := by
+  have key : ∀ t ∈ Icc 0 T, ‖w t‖ ≤ (‖w₀‖ + G) + ‖A‖ * ∫ r in (0 : ℝ)..t, ‖w r‖ := by
+    intro t ht
+    have hwt : ContinuousOn w (uIcc 0 t) :=
+      hw.mono (by rw [uIcc_of_le ht.1]; exact Icc_subset_Icc le_rfl ht.2)
+    have hgt : IntervalIntegrable g volume 0 t := hg.mono_set (by
+      rw [uIcc_of_le ht.1, uIcc_of_le (ht.1.trans ht.2)]; exact Icc_subset_Icc le_rfl ht.2)
+    have hAw : IntervalIntegrable (fun u => A (w u)) volume 0 t :=
+      (A.continuous.comp_continuousOn hwt).intervalIntegrable
+    have hwn : IntervalIntegrable (fun u => ‖w u‖) volume 0 t :=
+      (continuous_norm.comp_continuousOn hwt).intervalIntegrable
+    have hI : ‖∫ u in (0 : ℝ)..t, A (w u)‖ ≤ ‖A‖ * ∫ r in (0 : ℝ)..t, ‖w r‖ := by
+      refine (intervalIntegral.norm_integral_le_integral_norm ht.1).trans ?_
+      rw [← intervalIntegral.integral_const_mul]
+      exact intervalIntegral.integral_mono_on ht.1 hAw.norm (hwn.const_mul _)
+        fun r _ => A.le_opNorm _
+    rw [hweq t ht, intervalIntegral.integral_add hAw hgt]
+    have h₁ := norm_add_le w₀ ((∫ u in (0 : ℝ)..t, A (w u)) + ∫ u in (0 : ℝ)..t, g u)
+    have h₂ := norm_add_le (∫ u in (0 : ℝ)..t, A (w u)) (∫ u in (0 : ℝ)..t, g u)
+    linarith [hG t ht]
+  exact le_mul_exp_of_le_add_integral (u := fun r => ‖w r‖) (norm_nonneg _)
+    ((continuous_norm.comp_continuousOn hw).integrableOn_Icc) (fun _ _ => norm_nonneg _) key
+
 /-- If `z t = z₀ + ∫₀ᵗ (A (z u) + p u + c u)` on `[0, T]` with `p` interval integrable and `c`
 continuous, then the integrand is interval integrable on `[0, T]`. The integral equation alone
 does not say so, since a non-integrable integrand has integral `0`: let `t*` be the supremum of
@@ -93,38 +124,17 @@ private theorem intervalIntegrable_of_eq_add_integral {E : Type*} [NormedAddComm
   set P : ℝ := ∫ u in (0 : ℝ)..T, ‖p u + c u‖ with hP_def
   have hP : 0 ≤ P := intervalIntegral.integral_nonneg hT fun _ _ => norm_nonneg _
   set B : ℝ := (‖z₀‖ + P) * Real.exp (‖A‖ * T) with hB
+  have hfeq : (fun u => A (z u) + (p u + c u)) = f := by
+    funext u; simp only [hf, add_assoc]
   have hboundS : ∀ t' ∈ S, ∀ t ∈ Icc 0 t', ‖z t‖ ≤ B := by
-    intro t' ht'
-    have hzc := hcontS t' ht'
-    have key : ∀ t ∈ Icc 0 t', ‖z t‖ ≤ (‖z₀‖ + P) + ‖A‖ * ∫ r in (0 : ℝ)..t, ‖z r‖ := by
-      intro t ht
-      have htT : t ∈ Icc 0 T := ⟨ht.1, ht.2.trans ht'.1.2⟩
-      have hfi : IntervalIntegrable f volume 0 t := ht'.2.mono_set (by
-        rw [uIcc_of_le ht.1, uIcc_of_le ht'.1.1]; exact Icc_subset_Icc le_rfl ht.2)
-      have hzn : IntervalIntegrable (fun r => ‖z r‖) volume 0 t :=
-        ((continuous_norm.comp_continuousOn hzc).mono (by
-          rw [uIcc_of_le ht.1]; exact Icc_subset_Icc le_rfl ht.2)).intervalIntegrable
-      have hpcn : IntervalIntegrable (fun r => ‖p r + c r‖) volume 0 t :=
-        hpc.norm.mono_set (hsub le_rfl ht.1 htT.2)
-      have hPt : ∫ u in (0 : ℝ)..t, ‖p u + c u‖ ≤ P :=
-        intervalIntegral.integral_mono_interval le_rfl ht.1 htT.2
-          (ae_of_all _ fun _ => norm_nonneg _) hpc.norm
-      have hI : ∫ u in (0 : ℝ)..t, ‖f u‖ ≤
-          ∫ u in (0 : ℝ)..t, (‖A‖ * ‖z u‖ + ‖p u + c u‖) :=
-        intervalIntegral.integral_mono_on ht.1 hfi.norm ((hzn.const_mul _).add hpcn)
-          fun r _ => by
-            simp only [hf, add_assoc]
-            exact (norm_add_le _ _).trans (by gcongr; exact A.le_opNorm _)
-      rw [intervalIntegral.integral_add (hzn.const_mul _) hpcn,
-        intervalIntegral.integral_const_mul] at hI
-      have hN := intervalIntegral.norm_integral_le_integral_norm (μ := volume) (f := f) ht.1
-      rw [hz t htT]
-      calc ‖z₀ + ∫ u in (0 : ℝ)..t, f u‖ ≤ ‖z₀‖ + ‖∫ u in (0 : ℝ)..t, f u‖ := norm_add_le _ _
-        _ ≤ _ := by linarith
-    intro t ht
-    have h1 := le_mul_exp_of_le_add_integral (u := fun r => ‖z r‖) (norm_nonneg _)
-      ((continuous_norm.comp_continuousOn hzc).integrableOn_Icc) (fun _ _ => norm_nonneg _)
-      key t ht
+    intro t' ht' t ht
+    have h1 := norm_le_mul_exp_of_eq_add_integral A (g := fun u => p u + c u) (G := P)
+      (hcontS t' ht') (hpc.mono_set (hsub le_rfl ht'.1.1 ht'.1.2))
+      (fun t ht => by rw [hfeq]; exact hz t ⟨ht.1, ht.2.trans ht'.1.2⟩)
+      (fun t ht => (intervalIntegral.norm_integral_le_integral_norm ht.1).trans
+        (intervalIntegral.integral_mono_interval le_rfl ht.1 (ht.2.trans ht'.1.2)
+          (ae_of_all _ fun _ => norm_nonneg _) hpc.norm))
+      t ht
     refine h1.trans ?_
     rw [hB]
     gcongr
@@ -140,8 +150,6 @@ private theorem intervalIntegrable_of_eq_add_integral {E : Type*} [NormedAddComm
     exact IntegrableOn.of_bound measure_Ioo_lt_top
       ((A.continuous.comp_continuousOn hcontIoo).aestronglyMeasurable measurableSet_Ioo)
       (‖A‖ * B) ((ae_restrict_iff' measurableSet_Ioo).mpr (ae_of_all _ hbIoo))
-  have hfeq : (fun u => A (z u) + (p u + c u)) = f := by
-    funext u; simp only [hf, add_assoc]
   have hts_mem : ts ∈ S := ⟨⟨hts0, htsT⟩, by
     rw [← hfeq]; exact hAz.add (hpc.mono_set (hsub le_rfl hts0 htsT))⟩
   have hts_eq : ts = T := by
@@ -184,63 +192,35 @@ theorem norm_sub_le_exp_mul_of_primitive_le
     (hq : ∀ t ∈ Set.Icc 0 T, |∫ u in (0 : ℝ)..t, (s u - d u)| ≤ Q)
     (t : ℝ) (ht : t ∈ Set.Icc 0 T) :
     ‖x t - y t‖ ≤ Real.exp (‖A‖ * T) * (‖x₀ - y₀‖ + ‖b‖ * Q) := by
-  have : CompleteSpace E := FiniteDimensional.complete ℝ E
+  have : CompleteSpace E := FiniteDimensional.completeSpace ℝ E
   have hec : ContinuousOn (fun r => x r - y r) (Icc 0 T) :=
     (continuousOn_of_eq_add_integral hT hxi hx).sub (continuousOn_of_eq_add_integral hT hyi hy)
-  have key : ∀ t ∈ Icc 0 T,
-      ‖x t - y t‖ ≤ (‖x₀ - y₀‖ + ‖b‖ * Q) + ‖A‖ * ∫ r in (0 : ℝ)..t, ‖x r - y r‖ := by
+  have hAe : IntervalIntegrable (fun u => A (x u - y u)) volume 0 T :=
+    (A.continuous.comp_continuousOn (hec.mono (by rw [uIcc_of_le hT]))).intervalIntegrable
+  have hfun : (fun u => (s u - d u) • b) = fun u =>
+      (A (x u) + s u • b + c u) - (A (y u) + d u • b + c u) - A (x u - y u) := by
+    funext u; simp only [map_sub, sub_smul]; abel
+  have hsd : IntervalIntegrable (fun u => (s u - d u) • b) volume 0 T := by
+    rw [hfun]; exact (hxi.sub hyi).sub hAe
+  have heq : ∀ t ∈ Icc 0 T, x t - y t =
+      (x₀ - y₀) + ∫ u in (0 : ℝ)..t, (A (x u - y u) + (s u - d u) • b) := by
     intro t ht
     have hsT : uIcc 0 t ⊆ uIcc 0 T := by
       rw [uIcc_of_le ht.1, uIcc_of_le hT]; exact Icc_subset_Icc le_rfl ht.2
-    have hfxt := hxi.mono_set hsT
-    have hfyt := hyi.mono_set hsT
-    have hect : ContinuousOn (fun r => x r - y r) (uIcc 0 t) :=
-      hec.mono (by rw [uIcc_of_le ht.1]; exact Icc_subset_Icc le_rfl ht.2)
-    have hAe : IntervalIntegrable (fun u => A (x u - y u)) volume 0 t :=
-      (A.continuous.comp_continuousOn hect).intervalIntegrable
-    have hen : IntervalIntegrable (fun u => ‖x u - y u‖) volume 0 t :=
-      (continuous_norm.comp_continuousOn hect).intervalIntegrable
-    have hfun : (fun u => (s u - d u) • b) = fun u =>
-        (A (x u) + s u • b + c u) - (A (y u) + d u • b + c u) - A (x u - y u) := by
-      funext u; simp only [map_sub, sub_smul]; abel
-    have hsd : IntervalIntegrable (fun u => (s u - d u) • b) volume 0 t := by
-      rw [hfun]; exact (hfxt.sub hfyt).sub hAe
-    have heq : x t - y t = (x₀ - y₀) + ((∫ u in (0 : ℝ)..t, A (x u - y u)) +
-        (∫ u in (0 : ℝ)..t, (s u - d u)) • b) := by
-      rw [hx t ht, hy t ht, ← intervalIntegral.integral_smul_const,
-        ← intervalIntegral.integral_add hAe hsd]
-      have : ∫ u in (0 : ℝ)..t, (A (x u - y u) + (s u - d u) • b) =
-          (∫ u in (0 : ℝ)..t, (A (x u) + s u • b + c u)) -
-            ∫ u in (0 : ℝ)..t, (A (y u) + d u • b + c u) := by
-        rw [← intervalIntegral.integral_sub hfxt hfyt]
-        congr 1; funext u; simp only [map_sub, sub_smul]; abel
-      rw [this]; abel
-    have hI : ‖∫ u in (0 : ℝ)..t, A (x u - y u)‖ ≤
-        ‖A‖ * ∫ r in (0 : ℝ)..t, ‖x r - y r‖ := by
-      refine (intervalIntegral.norm_integral_le_integral_norm ht.1).trans ?_
-      rw [← intervalIntegral.integral_const_mul]
-      exact intervalIntegral.integral_mono_on ht.1 hAe.norm (hen.const_mul _)
-        fun r _ => A.le_opNorm _
-    have hqt := hq t ht
-    rw [heq]
-    calc ‖(x₀ - y₀) + ((∫ u in (0 : ℝ)..t, A (x u - y u)) +
-          (∫ u in (0 : ℝ)..t, (s u - d u)) • b)‖
-        ≤ ‖x₀ - y₀‖ + (‖∫ u in (0 : ℝ)..t, A (x u - y u)‖ +
-          |∫ u in (0 : ℝ)..t, (s u - d u)| * ‖b‖) := by
-          refine (norm_add_le _ _).trans ?_
-          gcongr
-          refine (norm_add_le _ _).trans ?_
-          rw [norm_smul, Real.norm_eq_abs]
-      _ ≤ _ := by nlinarith [norm_nonneg b]
-  have h1 := le_mul_exp_of_le_add_integral (u := fun r => ‖x r - y r‖) (norm_nonneg _)
-    ((continuous_norm.comp_continuousOn hec).integrableOn_Icc) (fun _ _ => norm_nonneg _)
-    key t ht
+    have : ∫ u in (0 : ℝ)..t, (A (x u - y u) + (s u - d u) • b) =
+        (∫ u in (0 : ℝ)..t, (A (x u) + s u • b + c u)) -
+          ∫ u in (0 : ℝ)..t, (A (y u) + d u • b + c u) := by
+      rw [← intervalIntegral.integral_sub (hxi.mono_set hsT) (hyi.mono_set hsT)]
+      congr 1; funext u; simp only [map_sub, sub_smul]; abel
+    rw [this, hx t ht, hy t ht]; abel
+  have hG : ∀ t ∈ Icc 0 T, ‖∫ u in (0 : ℝ)..t, (s u - d u) • b‖ ≤ Q * ‖b‖ := by
+    intro t ht
+    rw [intervalIntegral.integral_smul_const, norm_smul, Real.norm_eq_abs]
+    exact mul_le_mul_of_nonneg_right (hq t ht) (norm_nonneg b)
+  have h1 := norm_le_mul_exp_of_eq_add_integral A hec hsd heq hG t ht
   refine h1.trans ?_
-  have hexp : Real.exp (‖A‖ * t) ≤ Real.exp (‖A‖ * T) := by
-    gcongr; exact ht.2
-  have hnn : 0 ≤ ‖x₀ - y₀‖ + ‖b‖ * Q := by positivity
-  calc (‖x₀ - y₀‖ + ‖b‖ * Q) * Real.exp (‖A‖ * t)
-      ≤ (‖x₀ - y₀‖ + ‖b‖ * Q) * Real.exp (‖A‖ * T) := mul_le_mul_of_nonneg_left hexp hnn
+  calc (‖x₀ - y₀‖ + Q * ‖b‖) * Real.exp (‖A‖ * t)
+      ≤ (‖x₀ - y₀‖ + Q * ‖b‖) * Real.exp (‖A‖ * T) := by gcongr; exact ht.2
     _ = Real.exp (‖A‖ * T) * (‖x₀ - y₀‖ + ‖b‖ * Q) := by ring
 
 /-- The bounded-primitive estimate at zero operator: with `A = 0` the
@@ -281,7 +261,7 @@ theorem switched_averaged_error_le
       ∫ u in (0 : ℝ)..t, (A (y u) + (d u) • b + c u))
     (t : ℝ) (ht : t ∈ Set.Icc 0 T) :
     ‖x t - y t‖ ≤ Real.exp (‖A‖ * T) * (‖x₀ - y₀‖ + ‖b‖ * ε * (1 + (Ld : ℝ) * T / 2)) := by
-  have : CompleteSpace E := FiniteDimensional.complete ℝ E
+  have : CompleteSpace E := FiniteDimensional.completeSpace ℝ E
   have hsmul : ∀ {g : ℝ → ℝ}, IntervalIntegrable g volume 0 T →
       IntervalIntegrable (fun u => g u • b) volume 0 T := fun h =>
     ⟨h.1.smul_const _, h.2.smul_const _⟩
@@ -310,7 +290,7 @@ theorem switched_averaged_error_le_of_constDuty_sharp
       ∫ u in (0 : ℝ)..t, (A (y u) + c₀ • b + c u))
     (t : ℝ) (ht : t ∈ Set.Icc 0 T) :
     ‖x t - y t‖ ≤ Real.exp (‖A‖ * T) * (‖x₀ - y₀‖ + ‖b‖ * (c₀ * (1 - c₀) * ε)) := by
-  have : CompleteSpace E := FiniteDimensional.complete ℝ E
+  have : CompleteSpace E := FiniteDimensional.completeSpace ℝ E
   have hxi := intervalIntegrable_of_eq_add_integral A c hc hT
     (fun u => pwmSignal ε (fun _ => c₀) u • b)
     ⟨(intervalIntegrable_pwmSignal ε _ 0 T).1.smul_const _,
