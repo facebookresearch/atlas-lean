@@ -6,7 +6,9 @@ Let $\Sigma$ and $\Gamma$ be finite alphabets and $f \colon \Sigma^* \to \Gamma^
 
 For a function $g$ whose inputs are the trees of a [tree grammar](tree-grammar.md), the length of an input tree is its number of leaves, and the growth rate of $g$ maps $n \in \{1, 2, \dots\}$ to the maximal length of an output over all input trees with at most $n$ leaves, or to $0$ if no tree has at most $n$ leaves.
 
-**Remarks.** The source's claims beyond the statement above. Section 2.3, in the proof of Theorem 2.3 after Lemma 2.6: "The yield operation is length-preserving if we define the length of a tree to be the number of leaves."
+## Remarks
+
+The source's claims beyond the statement above. Section 2.3, in the proof of Theorem 2.3 after Lemma 2.6: "The yield operation is length-preserving if we define the length of a tree to be the number of leaves."
 
 ## Depends on
 

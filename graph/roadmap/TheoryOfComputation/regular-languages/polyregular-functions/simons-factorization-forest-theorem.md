@@ -1,6 +1,6 @@
 # Simon's factorization forest theorem
 
-For every morphism from words to a finite monoid there is a bound on the height of factorization forests of all words.
+For every morphism from words to a finite monoid, every word has a factorization forest of height at most a bound that depends only on the morphism.
 
 Let $A$ be a finite alphabet, $S$ a finite monoid and $\alpha \colon A^* \to S$ a morphism. A word $w \in A^*$ can be split by two rules:
 
@@ -11,7 +11,9 @@ An *$\alpha$-factorization forest* for a word $w \in A^*$ is an unranked tree in
 
 **Theorem (Simon).** For every morphism $\alpha \colon A^* \to S$ into a finite monoid there is a bound $K \in \mathbb{N}$ such that all words $w \in A^*$ have an $\alpha$-factorization forest of height at most $K$.
 
-**Remarks.** The source's claims beyond the statement above. Section 1, "Proof of the theorem": "The proof is self-contained. Implicitly it uses Green's relations, but these are not explicitly named."
+## Remarks
+
+The source's claims beyond the statement above. Section 1, "Proof of the theorem": "The proof is self-contained. Implicitly it uses Green's relations, but these are not explicitly named."
 
 ## Depends on
 
@@ -27,5 +29,5 @@ None.
 
 ## Sources
 
-- M. Bojańczyk, "Factorization forests", *Developments in Language Theory* 2009, LNCS 5583, 1–17, [doi:10.1007/978-3-642-02737-6_1](https://doi.org/10.1007/978-3-642-02737-6_1); read in a copy of the survey: Theorem 1 (the Factorization Forest Theorem of Simon, with the binary and idempotent rules and the definition of an $\alpha$-factorization forest, the height convention following the description $X_1 = A \cup \{\varepsilon\}$ of the words of height $1$) and Section 1, "Proof of the theorem" (a self-contained proof based on one of M. Kufleitner, using ideals of finite monoids, $\mathcal{H}$-equivalence and the fact that an $\mathcal{H}$-class of an idempotent is a group).
+- M. Bojańczyk, "Factorization forests", *Developments in Language Theory* 2009, LNCS 5583, 1–17, [doi:10.1007/978-3-642-02737-6_1](https://doi.org/10.1007/978-3-642-02737-6_1); read in the pre-publication copy of the survey at perso.ens-lyon.fr/denis.kuperberg/CR18/forests.pdf (17 pages; its numbering of Theorem 1, Section 1, Section 4 and Theorem 2 agrees with the citations of the published version in the LICS paper): Theorem 1 (the Factorization Forest Theorem of Simon, with the binary and idempotent rules and the definition of an $\alpha$-factorization forest, the height convention following the description $X_1 = A \cup \{\varepsilon\}$ of the words of height $1$) and Section 1, "Proof of the theorem" (a self-contained proof based on one of M. Kufleitner, using ideals of finite monoids, $\mathcal{H}$-equivalence and the fact that an $\mathcal{H}$-class of an idempotent is a group).
 - I. Simon, "Factorization forests of finite height", *Theoretical Computer Science* 72(1), 1990, 65–94, the original proof of the theorem, cited by the survey and not opened here.

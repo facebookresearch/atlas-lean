@@ -23,7 +23,7 @@ for every nonempty string $w \in \Sigma^*$ and every tree $t \in \mathcal{T}$. H
 
 ## Expansion
 
-The source proves the theorem in Appendix A from three ingredients, of which only the factorization forest theorem has a page. Before this page can be a statement task, the others need pages of their own, each with a settling source:
+The source proves the theorem in Appendix A from [Simon's factorization forest theorem](simons-factorization-forest-theorem.md) and three further ingredients. Before this page can be a statement task, these need pages of their own, each with a settling source:
 
 - compositionality of MSO on strings (Lemma A.1 of the source: for finitely many MSO formulas there is a homomorphism into a finite monoid such that satisfaction by a string with distinguished positions depends only on the order and labels of the positions and the homomorphism's values on the intervals between them), which the source calls a standard result and states without proof or citation;
 - the facts the source cites from M. Bojańczyk, "Factorization forests", *Developments in Language Theory* 2009, LNCS 5583, 1–17: a factorization tree can be computed by a linear interpretation (Section 4 there), and the information that decides the formulas can be recovered by quantifier-free formulas in the Simon structure of the factorization tree (proof of Theorem 2 there);

@@ -16,7 +16,9 @@ The Simon structure of a tree is a structure with partial functions and relation
 6. a binary relation for the sibling order;
 7. a binary relation for the sibling successor.
 
-**Remarks.** The source's claims beyond the statement above. Section 2.2, before Definition 2.4: "The structure is chosen so that all relevant information from the point of view of this theorem can be accessed in a quantifier-free way." Section 2.2, paragraph "Trees": "Although the sibling successor is a partial function, we view it as a relation, since otherwise quantifier-free formulas could iterate the sibling successor to look arbitrarily far in the tree." Section 2.2, after Definition 2.4: "For example, the quantifier-free formula $\text{sibling-successor}(\text{parent}(x), \text{parent}(y))$ says that the parents of nodes $x$ and $y$ are sibling successors. In particular, $x$ and $y$ have the same grandparent."
+## Remarks
+
+The source's claims beyond the statement above. Section 2.2, before Definition 2.4: "The structure is chosen so that all relevant information from the point of view of this theorem can be accessed in a quantifier-free way." Section 2.2, paragraph "Trees": "Although the sibling successor is a partial function, we view it as a relation, since otherwise quantifier-free formulas could iterate the sibling successor to look arbitrarily far in the tree." Section 2.2, after Definition 2.4: "For example, the quantifier-free formula $\text{sibling-successor}(\text{parent}(x), \text{parent}(y))$ says that the parents of nodes $x$ and $y$ are sibling successors. In particular, $x$ and $y$ have the same grandparent."
 
 ## Depends on
 

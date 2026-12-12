@@ -1,6 +1,6 @@
 # Growth rate equals dimension for quantifier-free interpretations on trees
 
-A quantifier-free interpretation on the trees of a tree grammar can be rewritten as a first-order interpretation whose dimension is exactly the exponent of its growth rate.
+A quantifier-free interpretation on the trees of a tree grammar, with a nonempty output, can be rewritten as a first-order interpretation whose dimension is exactly the exponent of its growth rate.
 
 Let $\mathcal{T}$ be a [tree grammar](tree-grammar.md), with its trees regarded as structures through their [Simon structure](simon-structure-of-a-tree.md), and let $\Gamma$ be a finite alphabet. The [growth rate](growth-rate-of-a-string-function.md) of a function on $\mathcal{T}$ measures an input tree by its number of leaves.
 
