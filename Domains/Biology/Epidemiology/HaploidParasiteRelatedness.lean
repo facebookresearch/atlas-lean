@@ -59,8 +59,9 @@ pedigree of the MalKinID study (Wong et al. 2025, Fig. 3a), with full or meiotic
   `1/2, 1/2, 1/3, 1/4, 1/4, 1/8, 1/8` and, for full or meiotic F1 siblings, `1/4, 1/8` or
   `1/6, 1/12`.
 * `single_oocyst_expected_relatedness`: for arbitrary balanced parental-origin patterns over a
-  nonempty set of equally weighted loci, two uniform products have expected IBD fraction `1/2`,
-  and the conditional expectation over ordered distinct products is `1/3`.
+  nonempty set of equally weighted loci, two independent uniform draws (with replacement) from
+  the four products have expected IBD fraction `1/2`, and the conditional expectation over ordered
+  distinct products is `1/3`.
 
 ## Supporting lemmas
 
@@ -389,20 +390,23 @@ theorem drawn_pair_same_copy (t : Tetrad) :
   rw [hc, hd]
   norm_num
 
-/-- **Relatedness of two sporozoites sampled from one outcrossed oocyst.** Let `L > 0`, and
-let `t l` be an arbitrary two-element subset of `{0, 1, 2, 3}`: the products carrying the first
-parent's copy at locus `l`. Then
+/-- **Relatedness of two sporozoites sampled from one outcrossed oocyst.** Let `L > 0` and,
+for each locus `l ∈ {0, …, L - 1}`, let `T_l` (`t l`) be an arbitrary two-element subset of
+`{0, 1, 2, 3}`: the products carrying the first parent's copy at `l`. Then
 
 $$
-\frac{1}{16}\sum_{(a,b)}\frac{\#\{l : a \in T_l \leftrightarrow b \in T_l\}}{L}=\frac12,
+\frac{1}{16}\sum_{(a,b)\in\{0,1,2,3\}^2}
+  \frac{\#\{l : a \in T_l \Leftrightarrow b \in T_l\}}{L}=\frac12,
 $$
 
 and
 
 $$
-\frac{1}{12}\sum_{a \ne b}\frac{\#\{l : a \in T_l \leftrightarrow b \in T_l\}}{L}=\frac13.
+\frac{1}{12}\sum_{a \ne b}
+  \frac{\#\{l : a \in T_l \Leftrightarrow b \in T_l\}}{L}=\frac13,
 $$
 
+where the second sum runs over the 12 ordered pairs `(a, b) ∈ {0, 1, 2, 3}²` with `a ≠ b`.
 Because the two parents are unrelated, equality of parental copies is IBD. Thus these are the
 expected IBD fractions over `L` equally weighted loci for two independent uniform product draws,
 unconditionally and conditional on distinct products. Distinct products may nevertheless be
@@ -412,12 +416,12 @@ positions or dependence across the genome.
 
 Source: W. Wong et al., *Modeling the genetic relatedness of Plasmodium falciparum parasites
 following meiotic recombination and cotransmission*, PLoS Computational Biology 14 (2018),
-e1005923. IBD relatedness is defined in Methods, “Quantifying relatedness in simulated genomes”;
-the four products in equal proportions and sporozoite sampling are in Results, “Transmission model
-description”, and Methods, “Model design: Modeling transmission”; mean `0.5` and modes `1.0` and
-`0.33` are in Results, “Role of pedigree and kinship in determining genetic relatedness”, Fig. 2
-and S3 Fig.; the cotransmission mean `0.33` is in “Single oocyst simulations guarantee the
-transmission of meiotic siblings or genetic clones”, Fig. 4. The exact finite averages are derived
+e1005923. IBD relatedness is defined in Methods, "Quantifying relatedness in simulated genomes";
+the four products in equal proportions and sporozoite sampling are in Results, "Transmission model
+description", and Methods, "Model design: Modeling transmission"; mean `0.5` and modes `1.0` and
+`0.33` are in Results, "Role of pedigree and kinship in determining genetic relatedness", Fig. 2
+and S3 Fig.; the cotransmission mean `0.33` is in "Single oocyst simulations guarantee the
+transmission of meiotic siblings or genetic clones", Fig. 4. The exact finite averages are derived
 here. -/
 theorem single_oocyst_expected_relatedness {L : ℕ} (hL : L ≠ 0) (t : Fin L → Tetrad) :
     ((∑ p : Fin 4 × Fin 4,
