@@ -39,5 +39,6 @@ Include the effective construction of the union transducer and the injectivity o
 ## Sources
 
 - [Olivier Finkel, *Highly Undecidable Problems For Infinite Computations*][finkel2009highly], *RAIRO – Theoretical Informatics and Applications* 43(2), 2009, 339–364. Journal numbering: §3, conventions before Theorem 3.9 (p. 348); §4, Definition 4.1 and the coding on p. 358, Lemmas 4.2–4.3, Proposition 4.4 and Lemma 4.5 (p. 359).
+- Olivier Finkel, "On the Accepting Power of 2-Tape Büchi Automata", *STACS 2006*, Lecture Notes in Computer Science 3884, 301–312 (2006), doi:[10.1007/11672142_24](https://doi.org/10.1007/11672142_24); [arXiv:0712.0165v1](https://arxiv.org/abs/0712.0165v1), Lemmas 7–8 for the two constructions named above and the proof of Theorem 9 for their union.
 
 [finkel2009highly]: https://www.numdam.org/item/ITA_2009__43_2_339_0.pdf

@@ -27,6 +27,10 @@ $$
 
 - [Coding real-time Büchi one-counter automata by two-tape automata](one-counter-transducer-coding.md)
 
+## Proof sketch
+
+Let $f$ be the map $H'$ of the linked coding, with its $h$ and $\alpha$. The complement of $R_{f(z)}$ is $\{(h(x),\alpha):x\in\Omega^\omega\setminus L_z\}$, and $h$ is injective because of the separators $C$. So the complement of $R_{f(z)}$ is empty, or finite, exactly when that of $L_z$ is, and inclusions and equalities of the languages and of the relations correspond.
+
 ## Sources
 
 - [Olivier Finkel, *Highly Undecidable Problems For Infinite Computations*][finkel2009highly], *RAIRO – Theoretical Informatics and Applications* 43(2), 2009, 339–364. Journal numbering: §4, Lemma 4.5 (p. 359) and the four equivalences in the proof of Theorem 4.6 (p. 360).
