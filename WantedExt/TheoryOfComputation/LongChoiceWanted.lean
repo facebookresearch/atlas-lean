@@ -11,7 +11,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Complexity.NPComplete.CircuitSatDefs
 public import Mathlib.Logic.Function.DependsOn
-public import WantedExt.TheoryOfComputation.SearchProblemsWanted
+public import CSLibExt.Computability.Complexity.SearchProblems
 
 @[expose] public section
 

@@ -25,7 +25,7 @@ namespace MathlibExt.NumberTheory.PowerOfTwoFactorialSumsErdosProblem403Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #403, https://www.erdosproblems.com/403 (status PROVED
-(LEAN)). UnsolvedMath record UM-30006857 (`EP-403`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006857 (`EP-403`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 A solution is a pair `(m, {a₁, …, a_k})` with positive `aᵢ` (allowing `aᵢ = 0` would only add the
 finitely many variants with `0! = 1! = 1`). Compared with the formal-conjectures statement

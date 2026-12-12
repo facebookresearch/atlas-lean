@@ -302,9 +302,11 @@ theorem newton_local_convergence {U : E → E} {H : E → E →L[ℝ] E} {H₀in
       (by norm_num)).mul_const ‖β₀ - b‖
   exact squeeze_zero (fun n => norm_nonneg _) hlin hlim
 
-/-- **The Newton iteration is well defined** in finite dimension (the "well defined" clause of
-Dennis–Schnabel, Theorem 5.2.1). Under the hypotheses of `newton_local_convergence`, `H x` is
-invertible for every `x ∈ ball b ε`, so some map `T` takes Newton steps there. -/
+/-- **The Newton iteration is well defined.** Let $E$ be a finite-dimensional real normed space,
+$U : E \to E$ any map, and let $H$ satisfy $\|H(x) - H(y)\| \le L\|x - y\|$ for $x, y \in B(b, r)$.
+Let $H(b)$ have a left inverse of norm at most $M$, and let $\varepsilon \le r$ with
+$2ML\varepsilon \le 1$. Then some map $T$ satisfies $H(x)(T(x) - x) = -U(x)$ for every
+$x \in B(b, \varepsilon)$. -/
 theorem exists_newton_map [FiniteDimensional ℝ E] {U : E → E} {H : E → E →L[ℝ] E}
     {H₀inv : E →L[ℝ] E} {b : E} {r ε M L : ℝ}
     (hH : ∀ x ∈ ball b r, ∀ y ∈ ball b r, ‖H x - H y‖ ≤ L * ‖x - y‖)
@@ -334,8 +336,11 @@ theorem exists_newton_map [FiniteDimensional ℝ E] {U : E → E} {H : E → E �
   simp only [hx, ↓reduceDIte, add_sub_cancel_left]
   exact (hsurj x hx (-U x)).choose_spec
 
-/-- **Uniqueness of the root near `b`.** Under the hypotheses of `newton_local_convergence`,
-`b` is the only zero of `U` in `ball b ε`. -/
+/-- **Uniqueness of a root near a Newton attractor.** Let $E$ be a real normed space, $U : E \to E$
+with $U(b) = 0$, and suppose $U$ has derivative $H(x)$ at every $x \in B(b, r)$ with
+$\|H(x) - H(y)\| \le L\|x - y\|$ there. Let $H(b)$ have a left inverse of norm at most $M$, and let
+$\varepsilon \le r$ with $2ML\varepsilon \le 1$. Then every zero of $U$ in $B(b, \varepsilon)$
+equals $b$. -/
 theorem eq_of_score_eq_zero {U : E → E} {H : E → E →L[ℝ] E} {H₀inv : E →L[ℝ] E} {b β : E}
     {r ε M L : ℝ} (hb : U b = 0) (hU : ∀ x ∈ ball b r, HasFDerivAt U (H x) x)
     (hH : ∀ x ∈ ball b r, ∀ y ∈ ball b r, ‖H x - H y‖ ≤ L * ‖x - y‖)
@@ -363,15 +368,15 @@ theorem eq_of_score_eq_zero {U : E → E} {H : E → E →L[ℝ] E} {H₀inv : E
   have : e = 0 := by nlinarith
   exact sub_eq_zero.1 (norm_eq_zero.1 this)
 
-/-- **Local convergence of Fisher scoring / IRLS for a canonical GLM.** For a canonical link the
-derivative of the score `U` is minus the Fisher information, `U' = -I`, so the Fisher-scoring
-equations `I x (T x - x) = U x` (for IRLS: the weighted normal equations
-`Xᵀ W X (β' - β) = Xᵀ (y - μ)`) are the Newton equations. Let `b` be a root of `U`, let `I` be
-`L`-Lipschitz on `ball b r`, and let `I₀inv` be a left inverse of `I b` with `‖I₀inv‖ ≤ M`. If
-`ε ≤ r`, `2 M L ε ≤ 1` and `T` solves the Fisher-scoring equations on `ball b ε`, then from every
-`β₀ ∈ ball b ε` the iterates stay in `ball b ε`, satisfy
-`‖T^[n+1] β₀ - b‖ ≤ M L ‖T^[n] β₀ - b‖²`, `‖T^[n+1] β₀ - b‖ ≤ 1/2 ‖T^[n] β₀ - b‖` and
-`‖T^[n] β₀ - b‖ ≤ (1/2)^n ‖β₀ - b‖`, and converge to `b`. -/
+/-- **Local convergence of Fisher scoring.** Let $E$ be a real normed space, $U : E \to E$ with
+$U(b) = 0$ and derivative $-I(x)$ at every $x \in B(b, r)$, with $\|I(x) - I(y)\| \le L\|x - y\|$
+there, $I(b)$ having a left inverse of norm at most $M$, $\varepsilon \le r$ and
+$2ML\varepsilon \le 1$. If $T$ solves the Fisher-scoring equations $I(x)(T(x) - x) = U(x)$ on
+$B(b, \varepsilon)$, then from every $\beta_0 \in B(b, \varepsilon)$ the iterates stay in
+$B(b, \varepsilon)$, satisfy $\|\beta_{n+1} - b\| \le ML\|\beta_n - b\|^2$,
+$\|\beta_{n+1} - b\| \le \frac12\|\beta_n - b\|$ and $\|\beta_n - b\| \le 2^{-n}\|\beta_0 - b\|$,
+and converge to $b$. The companion result `irlsStep_fisherScoring_eq` gives that for a canonical
+generalized linear model the iteratively reweighted least-squares step solves these equations. -/
 theorem fisherScoring_local_convergence {U : E → E} {I : E → E →L[ℝ] E} {I₀inv : E →L[ℝ] E}
     {T : E → E} {b β₀ : E} {r ε M L : ℝ} (hb : U b = 0)
     (hU : ∀ x ∈ ball b r, HasFDerivAt U (-I x) x)
@@ -401,12 +406,13 @@ open MathlibExt.Probability.Statistics.GLM.IRLS
 variable {m k : Type*} [Fintype m] [DecidableEq m] [Fintype k] [DecidableEq k]
   {X : Matrix m k ℝ} {y : m → ℝ} {mean weight : ℝ → ℝ}
 
-/-- **The IRLS step solves the Fisher-scoring equations.** With nonzero IRLS weights and an
-invertible weighted Gram matrix at `β`, the IRLS step `T = irlsStep X y mean weight` solves
-`I β (T β - β) = U β`, where the Fisher information `I β = Xᵀ W(β) X` acts on `k → ℝ` as a
-continuous linear map and `U β = Xᵀ (y - μ(β))` is the canonical score. At every point of a ball
-where the two assumptions hold, this is the hypothesis `hT` of `fisherScoring_local_convergence`
-for `T = irlsStep X y mean weight`. -/
+/-- **The iteratively reweighted least-squares step solves the Fisher-scoring equations.** For a
+design $X$, responses $y$, a mean function $\mu$ and a weight function $V$, write $\eta = X\beta$,
+$W(\beta) = \operatorname{diag}(V(\eta_i))$, the working response
+$z_i = \eta_i + (y_i - \mu(\eta_i))/V(\eta_i)$, and let the IRLS step be the closed-form weighted
+least-squares candidate for $z$ on $X$ with weights $V(\eta_i)$. If the weights at $\beta$ are
+nonzero and $X^\top W(\beta)X$ is invertible, the IRLS step $T$ satisfies
+$X^\top W(\beta)X\,(T(\beta) - \beta) = X^\top(y - \mu(X\beta))$. -/
 theorem irlsStep_fisherScoring_eq (β : k → ℝ) (hw : ∀ i, irlsWeights weight X β i ≠ 0)
     (hG : IsUnit (weightedGram X (irlsWeights weight X β))) :
     LinearMap.toContinuousLinearMap (Matrix.toLin' (weightedGram X (irlsWeights weight X β)))
@@ -417,13 +423,14 @@ theorem irlsStep_fisherScoring_eq (β : k → ℝ) (hw : ∀ i, irlsWeights weig
   rw [irlsStep_eq β hw hG, add_sub_cancel_left, mulVec_mulVec, mul_nonsing_inv _ hdet,
     one_mulVec]
 
-/-- **The IRLS step solves the Newton equations.** Under the canonical-link score and Hessian
-identities, with nonzero IRLS weights and an invertible weighted Gram matrix at `β`, the IRLS
-step `T = irlsStep X y mean weight` solves `H β (T β - β) = -score β`, where `H β` is `hess β`
-acting on `k → ℝ` as a continuous linear map. When `mean' = weight`, `H β` is the derivative of
-`score` at `β` (`IsCanonicalScoreHessian.hasFDerivAt`), so at every point of a ball where the two
-assumptions hold this is the hypothesis `hT` of `newton_local_convergence` for
-`U = score` and `T = irlsStep X y mean weight`. -/
+/-- **The iteratively reweighted least-squares step solves the Newton equations.** For a design $X$,
+responses $y$, a mean function $\mu$ and a weight function $V$, write $\eta = X\beta$,
+$W(\beta) = \operatorname{diag}(V(\eta_i))$, the working response
+$z_i = \eta_i + (y_i - \mu(\eta_i))/V(\eta_i)$, and let the IRLS step be the closed-form weighted
+least-squares candidate for $z$ on $X$ with weights $V(\eta_i)$. Suppose the score and Hessian
+satisfy the canonical-link identities $U(\beta) = X^\top(y - \mu(X\beta))$ and
+$H(\beta) = -X^\top W(\beta)X$. If the weights at $\beta$ are nonzero and $X^\top W(\beta)X$ is
+invertible, the IRLS step $T$ satisfies $H(\beta)(T(\beta) - \beta) = -U(\beta)$. -/
 theorem irlsStep_newton_eq {score : (k → ℝ) → k → ℝ} {hess : (k → ℝ) → Matrix k k ℝ}
     (h : IsCanonicalScoreHessian X y mean weight score hess) (β : k → ℝ)
     (hw : ∀ i, irlsWeights weight X β i ≠ 0)

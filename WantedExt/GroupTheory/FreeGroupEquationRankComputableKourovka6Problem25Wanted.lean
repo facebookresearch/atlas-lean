@@ -28,7 +28,8 @@ namespace MathlibExt.GroupTheory.FreeGroupEquationRankComputableKourovka6Problem
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 6.25 (G. S.
-Makanin). UnsolvedMath record UM-00700372 (`KOU-6.25`), dataset ulamai/UnsolvedMath v1.8.0.
+Makanin). UnsolvedMath record UM-00700372 (`KOU-6.25`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 A coefficient-free equation is a word `w` in unknowns `xᵢ` (`i : ℕ`), solved in the free group
 `FreeGroup ℕ` (every free group of finite rank embeds in it). The rank of a solution is the rank of

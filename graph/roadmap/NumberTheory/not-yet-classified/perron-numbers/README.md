@@ -1,0 +1,15 @@
+# Perron Numbers
+
+- [Is Perron Number](is-perron-number.md)
+- [Is Salem Number](is-salem-number.md)
+- [Is Anti Pisot Number](is-anti-pisot-number.md)
+- [Is Pisot Number iff](is-pisot-number-iff.md)
+- [Is Perron Number](is-perron-number-2.md)
+- [Is Perron Number](is-perron-number-3.md)
+- [Not is Anti Pisot Number](not-is-anti-pisot-number.md)
+- [Not is Anti Pisot Number](not-is-anti-pisot-number-2.md)
+- [Not is Salem Number](not-is-salem-number.md)
+- [Is Pisot Number nat Cast iff](is-pisot-number-nat-cast-iff.md)
+- [Is Salem Number iff](is-salem-number-iff.md)
+- [Is Strictly Perron Polynomial](is-strictly-perron-polynomial.md)
+- [Trinomial strictly Perron](trinomial-strictly-perron.md)

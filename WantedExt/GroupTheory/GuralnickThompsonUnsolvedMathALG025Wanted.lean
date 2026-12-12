@@ -29,8 +29,9 @@ namespace MathlibExt.GroupTheory.GuralnickThompsonUnsolvedMathALG025Wanted
 Source: UnsolvedMath seed problem ALG-025 (The Guralnick-Thompson Conjecture); conjecture of R. M.
 Guralnick and J. G. Thompson, Finite groups of genus zero, J. Algebra 131 (1990), 303-341, as
 recalled in K. Magaard, S. Shpectorov and G. Wang, Generating sets of affine groups of low genus,
-arXiv:1108.4833, Section 3. UnsolvedMath record UM-00001189 (`ALG-025`), dataset ulamai/UnsolvedMath
-v1.8.0.
+arXiv:1108.4833, Section 3. UnsolvedMath record UM-00001189 (`ALG-025`), dataset
+ulamai/UnsolvedMath
+v1.8.0, CC BY 4.0.
 
 Guralnick and Thompson define `E*(g)` as the set of isomorphism types of composition factors of the
 monodromy groups `Mon(X, φ)` of meromorphic functions `φ` on compact connected Riemann surfaces `X`

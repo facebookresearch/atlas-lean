@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.NumberTheory.LSeries.OesterlePartialEulerHolomorphic
 public import MathlibExt.Analysis.Complex.IndentedPathShift
+public import MathlibExt.NumberTheory.ImaginaryQuadraticDiscriminant
 import Mathlib.Analysis.SpecialFunctions.Gamma.Deriv
 
 /-!
@@ -349,6 +350,55 @@ theorem norm_residueRemainder_le_sSup
     hseg (fun x : ℝ => (x : ℂ) + η' * I) (1 - η) 1 (by linarith) (by fun_prop)
       fun x hx => m3 η' (by simp) x hx,
     hbdd, hle _ fun s hs => le_csSup hbdd ⟨s, hs, rfl⟩⟩
+
+/-- **The bound for `J₁(U)`.** Let `-d` be a fundamental discriminant with `d > 4`, let `M > 0`,
+`γ(s) = M^s Γ(s)²`, let `α_p, β_p, α'_p, β'_p` satisfy Oesterlé's condition (C2),
+`|α_p|, |β_p|, |α'_p|, |β'_p| ≤ √p`, and for real `U` let `G(U, s) = ∏_{p<U} G_p(s)`. Let
+`0 < η ≤ 1/4` and `η' > 0`, let `Δ` be the indented path with apex `1`, oriented upwards, made of
+the
+half-lines `{1 + it : t ≤ -η'}` and `{1 + it : t ≥ η'}` and the segments
+`[1 - iη', 1 - η - iη']`, `[1 - η - iη', 1 - η + iη']` and `[1 - η + iη', 1 + iη']`, and let `Ψ` be
+holomorphic on a set `V` containing the half-plane `Re s ≥ 1` and `Δ`, with `γΨ` of rapid decay in
+the vertical strips of `Re s ≥ 1` (Oesterlé's condition (C4)). Put
+`J₁(U) = ∫_Δ d^{s-1} γ(s) Ψ(s) G(U, s) (s - 1)^{-3} ds / 2πi` and
+`c₃ = ∫_Δ |γ(s) Ψ(s) (s - 1)^{-3}| |ds| / 2π`. Then the integral defining `c₃` is finite (each of
+its
+five integrals, on the two half-lines and the three segments, converges), and for every real
+`U ≥ 1` (Oesterlé's (3.2.2)) `|J₁(U)| ≤ c₃ sup_{s ∈ Δ} |G(U, s)|`.
+
+This is `norm_residueRemainder_le_sSup` at a fundamental discriminant and `U ≥ 1`.
+
+Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
+exposé 631, Astérisque 121–122 (1985), 309–323, §3.2, p. 315 (`c₃` and (3.2.2)). -/
+theorem norm_residueRemainder_le_sSup_of_fundamental (hC2 : ∀ p : ℕ, p.Prime → ‖α p‖ ≤ √p ∧
+    ‖β p‖ ≤ √p ∧ ‖α' p‖ ≤ √p ∧ ‖β' p‖ ≤ √p)
+    {d : ℤ} (_hD : ImaginaryQuadraticDiscriminant.IsFundamentalImaginaryQuadraticDiscriminant (-d))
+    (hd : 4 < d)
+    {M : ℝ} (hM : 0 < M) {η η' : ℝ} (hη : 0 < η) (hη4 : η ≤ 1 / 4)
+    (hη' : 0 < η') {V : Set ℂ} {Ψ' : ℂ → ℂ} (hsub : {s : ℂ | 1 ≤ s.re} ⊆ V)
+    (hΔ : indentedPath η η' ⊆ V) (hΨ' : DifferentiableOn ℂ Ψ' V)
+    (hdec : RapidDecayInStrips (fun s => (M : ℂ) ^ s * Gamma s ^ 2 * Ψ' s) (Ici 1)) :
+    IntegrableOn (fun t : ℝ => ‖(fun s : ℂ => (M : ℂ) ^ s * Gamma s ^ 2 * Ψ' s * ((s - 1) ^ 3)⁻¹)
+        (((1 : ℝ) : ℂ) + t * I)‖) (Iic (-η')) ∧
+      IntegrableOn (fun t : ℝ => ‖(fun s : ℂ => (M : ℂ) ^ s * Gamma s ^ 2 * Ψ' s *
+        ((s - 1) ^ 3)⁻¹) (((1 : ℝ) : ℂ) + t * I)‖) (Ici η') ∧
+      IntervalIntegrable (fun x : ℝ => ‖(fun s : ℂ => (M : ℂ) ^ s * Gamma s ^ 2 * Ψ' s *
+        ((s - 1) ^ 3)⁻¹) (x + ((-η' : ℝ) : ℂ) * I)‖) volume (1 - η) 1 ∧
+      IntervalIntegrable (fun y : ℝ => ‖(fun s : ℂ => (M : ℂ) ^ s * Gamma s ^ 2 * Ψ' s *
+        ((s - 1) ^ 3)⁻¹) (((1 - η : ℝ) : ℂ) + y * I)‖) volume (-η') η' ∧
+      IntervalIntegrable (fun x : ℝ => ‖(fun s : ℂ => (M : ℂ) ^ s * Gamma s ^ 2 * Ψ' s *
+        ((s - 1) ^ 3)⁻¹) (x + η' * I)‖) volume (1 - η) 1 ∧
+      ∀ U : ℝ, 1 ≤ U →
+        ‖residueRemainder (d : ℝ) M Ψ' (partialEuler α β α' β' U) η η'‖ ≤
+        residueRemainderConst M Ψ' η η' *
+          sSup ((fun s => ‖partialEuler α β α' β' U s‖) '' indentedPath η η') := by
+  have hd1 : (1 : ℝ) ≤ d := by
+    have : (4 : ℝ) < d := by exact_mod_cast hd
+    linarith
+  obtain ⟨h1, h2, h3, h4, h5, -⟩ :=
+    norm_residueRemainder_le_sSup hC2 1 hd1 hM hη hη4 hη' hsub hΔ hΨ' hdec
+  exact ⟨h1, h2, h3, h4, h5, fun U _ =>
+    (norm_residueRemainder_le_sSup hC2 U hd1 hM hη hη4 hη' hsub hΔ hΨ' hdec).2.2.2.2.2.2⟩
 
 end OesterleFundamentalIdentity
 end MetaMathlibExt

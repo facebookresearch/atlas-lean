@@ -24,7 +24,7 @@ namespace MathlibExt.NumberTheory.TotientEqualsSigmaErdosProblem48Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #48, https://www.erdosproblems.com/48 (status PROVED
-(LEAN)). UnsolvedMath record UM-30006697 (`EP-48`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006697 (`EP-48`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Read as infinitely many pairs of positive integers `(n, m)`; this is equivalent to infinitely many
 common values, since each value of `φ` is taken finitely often. Compared with the formal-conjectures

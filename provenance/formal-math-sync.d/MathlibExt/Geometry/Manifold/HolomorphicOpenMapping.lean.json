@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Geometry/Manifold/HolomorphicOpenMapping.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ddde3ea6251b1fc93bd450e4442f2a6921d88a378776cc31419e4e6fa572dc97", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #990). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "49f279d91e617bd0d1616e9a0896dc4978e298d20bb1af97db70911670178588"}
-  ]
-}

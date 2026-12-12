@@ -12,6 +12,7 @@ public import MathlibExt.Combinatorics.Enumerative.TupleRotationOrbit
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.Data.Set.Card
 public import Mathlib.Order.PiLex
+import MathlibExt.Algebra.BigOperators.PeriodicSum
 import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 import Mathlib.RingTheory.RootsOfUnity.Complex
 
@@ -332,18 +333,6 @@ private theorem closedWalk_apply [NeZero k] {c : ℕ → Fin k → Fin σ}
       _ = c (j + 1 + i) 0 := ih (by omega) (j + 1)
       _ = c (j + (i + 1)) 0 := by rw [show j + 1 + i = j + (i + 1) by omega]
 
-private theorem sum_range_add_periodic {m : ℕ} (f : ℕ → ℝ) (hf : ∀ j, f (j + m) = f j)
-    (i : ℕ) : ∑ j ∈ Finset.range m, f (j + i) = ∑ j ∈ Finset.range m, f j := by
-  induction i with
-  | zero => simp
-  | succ i ih =>
-    have h1 := Finset.sum_range_succ (fun j => f (j + i)) m
-    have h2 := Finset.sum_range_succ' (fun j => f (j + i)) m
-    have h3 : f (m + i) = f (0 + i) := by rw [Nat.zero_add, Nat.add_comm, hf]
-    rw [← ih]
-    simp only [show ∀ j, j + (i + 1) = j + 1 + i from fun j => by omega]
-    linarith
-
 private theorem sum_embeddingIm_eq_zero_of_isClosedWalk [NeZero k] {m : ℕ} {c : ℕ → Fin k → Fin σ}
     (hc : IsClosedWalk m c) : ∑ j ∈ Finset.range m, embeddingIm (c j) = 0 := by
   obtain ⟨-, hadj, hper⟩ := hc
@@ -357,7 +346,8 @@ private theorem sum_embeddingIm_eq_zero_of_isClosedWalk [NeZero k] {m : ℕ} {c 
   simp only [← Finset.sum_mul]
   have hs : ∀ i : ℕ, ∑ j ∈ Finset.range m, ((c (j + i) 0 : ℕ) : ℝ) =
       ∑ j ∈ Finset.range m, ((c j 0 : ℕ) : ℝ) :=
-    sum_range_add_periodic (fun j => ((c j 0 : ℕ) : ℝ)) (fun j => by simp only [hper])
+    Function.Periodic.sum_range_add (f := fun j => ((c j 0 : ℕ) : ℝ)) (fun j => by
+      simp only [hper])
   simp only [hs, ← Finset.mul_sum, sum_sin_eq_zero, mul_zero]
 
 private theorem shift_mem_orbit [NeZero k] (x : Fin k → Fin σ) (c : Fin k) :

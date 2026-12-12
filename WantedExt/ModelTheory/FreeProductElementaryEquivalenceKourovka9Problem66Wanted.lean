@@ -29,7 +29,7 @@ namespace MathlibExt.ModelTheory.FreeProductElementaryEquivalenceKourovka9Proble
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 9.66 (A. D. Taimanov). UnsolvedMath record
-UM-00700599 (`KOU-9.66`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-00700599 (`KOU-9.66`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Only part (a) is formalized; part (b) is a weakening of (a) about degrees of unsolvability.
 Elementary equivalence is Mathlib's `ElementarilyEquivalent` for the first-order language of groups

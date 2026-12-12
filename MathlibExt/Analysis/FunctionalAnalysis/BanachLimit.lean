@@ -175,11 +175,14 @@ private lemma limsupCes_add :
   exact limsup_add_le (cesMeanBddBelow x) (cesMeanBddAbove x) (cesMeanCobdd y)
     (cesMeanBddAbove y)
 
+/-- A uniform upper bound `c` on all Cesàro means of `x` bounds `limsupCes x`. -/
+private lemma limsupCes_le_of_forall {x : BoundedSeq} {c : ℝ} (h : ∀ n, cesMean x n ≤ c) :
+    limsupCes x ≤ c :=
+  Filter.limsup_le_of_le (cesMeanCobdd x) (Filter.Eventually.of_forall h)
+
 /-- `limsupCes` is bounded by the norm. -/
-private lemma limsupCes_bound (x : BoundedSeq) : limsupCes x ≤ ‖x‖ := by
-  change Filter.limsup (cesMean x) Filter.atTop ≤ _
-  exact Filter.limsup_le_of_le (cesMeanCobdd x)
-    (Filter.Eventually.of_forall fun n => cesMean_le_norm x n)
+private lemma limsupCes_bound (x : BoundedSeq) : limsupCes x ≤ ‖x‖ :=
+  limsupCes_le_of_forall fun n => cesMean_le_norm x n
 
 /-- The subspace of convergent sequences. -/
 private def convSub : Submodule ℝ BoundedSeq :=
@@ -241,16 +244,21 @@ private lemma extension_eq_lim (x : pmap.domain) : extension (x : BoundedSeq) = 
 private lemma extension_le (x : BoundedSeq) : extension x ≤ limsupCes x :=
   extension_spec.2 x
 
+/-- The extension is bounded below by `-limsupCes (-x)`. -/
+private lemma neg_limsupCes_neg_le_extension (x : BoundedSeq) :
+    -limsupCes (-x) ≤ extension x := by
+  have h := extension_le (-x)
+  rw [map_neg] at h
+  linarith
+
 /-- The extension is bounded by the norm. -/
 private lemma extension_bound (x : BoundedSeq) : |extension x| ≤ ‖x‖ := by
-  have h1 : extension x ≤ limsupCes x := extension_le x
-  have h2 : extension (-x) ≤ limsupCes (-x) := extension_le (-x)
-  have hNx : limsupCes x ≤ ‖x‖ := limsupCes_bound x
   have hNnx : limsupCes (-x) ≤ ‖x‖ := by
     simpa using limsupCes_bound (-x)
-  have hne : extension (-x) = -extension x := map_neg _ _
   rw [abs_le]
-  constructor <;> linarith
+  constructor
+  · linarith [neg_limsupCes_neg_le_extension x]
+  · exact (extension_le x).trans (limsupCes_bound x)
 
 /-- Telescoping: means of `Sx - x` equal `(x n - x 0) / n`. -/
 private lemma cesMean_shift_sub (x : BoundedSeq) (n : ℕ) :
@@ -317,42 +325,27 @@ private theorem exists_banachFunctional : ∃ L : BoundedSeq →L[ℝ] ℝ,
     exact e2
   · intro x h
     have hle : limsupCes (-x) ≤ 0 := by
-      change Filter.limsup (cesMean (-x)) Filter.atTop ≤ _
-      apply Filter.limsup_le_of_le (cesMeanCobdd (-x))
-      apply Filter.Eventually.of_forall
-      intro n
+      refine limsupCes_le_of_forall fun n => ?_
       rw [cesMean_neg]
       have hnn : 0 ≤ cesMean x n := by
         unfold cesMean
         apply mul_nonneg (inv_nonneg.mpr (Nat.cast_nonneg n))
         exact Finset.sum_nonneg fun i _ => h i
       linarith
-    have h2 : extension (-x) ≤ limsupCes (-x) := extension_le (-x)
-    have hne : extension (-x) = -extension x := map_neg _ _
     change 0 ≤ extension x
-    linarith [h2.trans hle]
+    linarith [neg_limsupCes_neg_le_extension x]
   · intro x
     have hM0 : limsupCes (shift x - x) = 0 :=
       Filter.Tendsto.limsup_eq (tendsto_cesMean_shift_sub x)
-    have hM0' : limsupCes (x - shift x) = 0 := by
-      have e : cesMean (x - shift x) = (fun n => -cesMean (shift x - x) n) := by
-        funext n
-        show cesMean (x - shift x) n = -cesMean (shift x - x) n
-        have esub : (x - shift x : BoundedSeq) = -((shift x - x) : BoundedSeq) := (neg_sub _ _).symm
-        rw [esub, cesMean_neg]
-      have htend : Filter.Tendsto (cesMean (x - shift x)) Filter.atTop (nhds 0) := by
+    have hM0' : limsupCes (-(shift x - x)) = 0 := by
+      have e : cesMean (-(shift x - x)) = fun n => -cesMean (shift x - x) n :=
+        funext fun n => cesMean_neg (shift x - x) n
+      have htend : Filter.Tendsto (cesMean (-(shift x - x))) Filter.atTop (nhds 0) := by
         rw [e]
         simpa using (tendsto_cesMean_shift_sub x).neg
       exact Filter.Tendsto.limsup_eq htend
-    have h1 : extension (shift x - x) ≤ limsupCes (shift x - x) := extension_le _
-    have h2 : extension (x - shift x) ≤ limsupCes (x - shift x) := extension_le _
-    rw [hM0] at h1
-    rw [hM0'] at h2
-    have hne : extension (x - shift x) = -extension (shift x - x) := by
-      have e : (x - shift x : BoundedSeq) = -(shift x - x) := (neg_sub _ _).symm
-      rw [e, map_neg]
     change extension (shift x - x) = 0
-    linarith
+    linarith [extension_le (shift x - x), neg_limsupCes_neg_le_extension (shift x - x)]
 
 /-- The Banach limit functional. -/
 private noncomputable def banachFunctional : BoundedSeq →L[ℝ] ℝ :=

@@ -50,25 +50,32 @@ namespace MathlibExt.Biology.PopulationGenetics.Classical.MultilevelPrice
 
 open scoped BigOperators
 
-set_option linter.style.haveILetI false in
+/-- Let `ι` be a finite type and `q`, `f`, and `g` be real-valued functions on `ι`.
+If `∑ i, q i = 1`, then the `q`-weighted covariance
+`∑ i, q i (f i - ∑ j, q j f j) (g i - ∑ j, q j g j)` equals
+`∑ i, q i f i g i - (∑ j, q j f j) (∑ j, q j g j)`. -/
+private theorem sum_weighted_cov_eq {ι : Type*} [Fintype ι] (q f g : ι → ℝ)
+    (hq : ∑ i, q i = 1) :
+    ∑ i, q i * (f i - ∑ j, q j * f j) * (g i - ∑ j, q j * g j)
+      = ∑ i, q i * f i * g i - (∑ j, q j * f j) * ∑ j, q j * g j := by
+  set m := ∑ j, q j * f j
+  set n := ∑ j, q j * g j
+  have hpt : ∀ i, q i * (f i - m) * (g i - n)
+      = q i * f i * g i - m * (q i * g i) - (n * (q i * f i) - m * n * q i) :=
+    fun i => by ring
+  simp only [hpt, Finset.sum_sub_distrib, ← Finset.mul_sum, hq]
+  ring
+
 private theorem expect_cov_eq {ι : Type*} [Fintype ι] (f g : ι → ℝ) :
     𝔼 i, (f i - 𝔼 j, f j) * (g i - 𝔼 j, g j)
       = 𝔼 i, f i * g i - (𝔼 j, f j) * 𝔼 j, g j := by
-  by_cases hne : Nonempty ι
-  · haveI := hne
-    have hpt : ∀ i, (f i - 𝔼 j, f j) * (g i - 𝔼 j, g j)
-        = f i * g i - (𝔼 j, f j) * g i
-          - ((𝔼 j, g j) * f i - (𝔼 j, f j) * 𝔼 j, g j) := fun i => by ring
-    have hEq : (fun i => (f i - 𝔼 j, f j) * (g i - 𝔼 j, g j))
-        = (fun i => f i * g i - (𝔼 j, f j) * g i
-          - ((𝔼 j, g j) * f i - (𝔼 j, f j) * 𝔼 j, g j)) := funext hpt
-    rw [hEq]
-    simp only [Finset.expect_sub_distrib, ← Finset.mul_expect, Fintype.expect_const]
-    ring
-  · haveI : IsEmpty ι := not_nonempty_iff.mp hne
-    simp
+  rcases isEmpty_or_nonempty ι with hι | hι
+  · simp
+  · have hq1 : ∑ _i : ι, (Fintype.card ι : ℝ)⁻¹ = 1 := by
+      simp [Finset.card_univ, Fintype.card_ne_zero]
+    have h := sum_weighted_cov_eq (fun _ => (Fintype.card ι : ℝ)⁻¹) f g hq1
+    simpa [Fintype.expect_eq_sum_div_card, Finset.mul_sum, mul_assoc, div_eq_inv_mul] using h
 
-set_option linter.style.haveILetI false in
 /-- **Law of total covariance for a nested finite population** (key lemma of the multilevel
 Price equation). Individuals are the elements `⟨k, j⟩` of `Σ k, α k`: group `k : κ` has members
 `j : α k`. All moments are population (not sample) moments with every individual weighted
@@ -101,7 +108,7 @@ theorem cov_eq_between_add_within {κ : Type*} [Fintype κ] {α : κ → Type*}
         = (∑ j, F ⟨l, j⟩) / Fintype.card (Σ k, α k) := fun l => by
       rw [hq, Fintype.expect_eq_sum_div_card]
       by_cases hn : Fintype.card (α l) = 0
-      · haveI : IsEmpty (α l) := Fintype.card_eq_zero_iff.mp hn
+      · have : IsEmpty (α l) := Fintype.card_eq_zero_iff.mp hn
         simp
       · have hn' : (Fintype.card (α l) : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hn
         rw [div_mul_eq_mul_div, mul_div_cancel₀ _ hn']
@@ -109,7 +116,7 @@ theorem cov_eq_between_add_within {κ : Type*} [Fintype κ] {α : κ → Type*}
         = (fun l => (∑ j, F ⟨l, j⟩) / Fintype.card (Σ k, α k)) := funext h1
     rw [hEq, ← hsumdiv, ← Fintype.sum_sigma, Fintype.expect_eq_sum_div_card]
   by_cases hN : Fintype.card (Σ k, α k) = 0
-  · haveI : IsEmpty (Σ k, α k) := Fintype.card_eq_zero_iff.mp hN
+  · have : IsEmpty (Σ k, α k) := Fintype.card_eq_zero_iff.mp hN
     have hq0 : ∀ k, q k = 0 := fun k => by simp [hq]
     simp [hq0]
   · have hXw : ∑ l, q l * X l = 𝔼 j, x j := by
@@ -133,21 +140,6 @@ theorem cov_eq_between_add_within {κ : Type*} [Fintype κ] {α : κ → Type*}
         = 𝔼 j, x ⟨k, j⟩ * y ⟨k, j⟩ - X k * Y k := fun k => by
       rw [hX k, hY k]
       exact expect_cov_eq (fun j => x ⟨k, j⟩) (fun j => y ⟨k, j⟩)
-    rw [hXw, hYw, hcov]
-    have hbet : (∑ k, q k * (X k - 𝔼 j, x j) * (Y k - 𝔼 j, y j))
-        = ∑ k, q k * X k * Y k - (𝔼 j, x j) * 𝔼 j, y j := by
-      have hpt : ∀ k, q k * (X k - 𝔼 j, x j) * (Y k - 𝔼 j, y j)
-          = q k * X k * Y k - (𝔼 j, x j) * (q k * Y k)
-            - ((𝔼 j, y j) * (q k * X k) - (𝔼 j, x j) * (𝔼 j, y j) * q k) :=
-        fun k => by ring
-      have hEq : (fun k => q k * (X k - 𝔼 j, x j) * (Y k - 𝔼 j, y j))
-          = (fun k => q k * X k * Y k - (𝔼 j, x j) * (q k * Y k)
-            - ((𝔼 j, y j) * (q k * X k) - (𝔼 j, x j) * (𝔼 j, y j) * q k)) :=
-        funext hpt
-      rw [hEq]
-      simp only [Finset.sum_sub_distrib, ← Finset.mul_sum]
-      rw [hXw, hYw, hq1]
-      ring
     have hwit : (∑ k, q k * 𝔼 j, (x ⟨k, j⟩ - X k) * (y ⟨k, j⟩ - Y k))
         = 𝔼 i, x i * y i - ∑ k, q k * X k * Y k := by
       have hpt : ∀ k, q k * 𝔼 j, (x ⟨k, j⟩ - X k) * (y ⟨k, j⟩ - Y k)
@@ -158,7 +150,7 @@ theorem cov_eq_between_add_within {κ : Type*} [Fintype κ] {α : κ → Type*}
           = (fun k => q k * 𝔼 j, x ⟨k, j⟩ * y ⟨k, j⟩ - q k * X k * Y k) :=
         funext hpt
       rw [hEq, Finset.sum_sub_distrib, hXYw]
-    rw [hbet, hwit]
+    rw [sum_weighted_cov_eq q X Y hq1, hXw, hYw, hcov, hwit]
     ring
 
 /-- **Multilevel Price equation.** For individuals `⟨k, j⟩` in groups `k`,

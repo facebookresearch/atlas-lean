@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/HomogeneousNecklace.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "dac4db665866794cd840ec5f353e6c96468d206e1e12bc79aae33555ff6733d8", "rationale": "Move homogeneousNecklace_count and its docstring from WantedExt/Combinatorics/Enumerative/IdentityProductNecklaceWanted.lean, preserving its statement, and prove it. Also: Use Mathlib’s ordered telescoping product and finite rotation lemmas in the proof. Also: Use Mathlib’s Fin.partialProd for the inverse, import the orbit lemmas privately, and mark cyclicTupleDifference_apply as a simp lemma."}
-  ]
-}

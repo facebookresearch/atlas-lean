@@ -129,6 +129,16 @@ theorem timestamps_getD_eq_stamp {tr : List (Event P)} {j : ℕ} {ej : Event P}
     Nat.sub_self]
   rfl
 
+/-- **Vectors below the pre-increment base lie below the stamp.** Let $e$ be an event of process
+$p$, and let $V_p$ and $m$ be as in `stamp`. If $v(q) \le \max(V_p(q), m(q))$ for every process
+$q$, then the vector $v$ is pointwise at most the stamp of $e$. -/
+private theorem le_stamp_of_le_base {st : (P → P → ℕ) × Array (P → ℕ)} {e : Event P} {v : P → ℕ}
+    (h : ∀ q, v q ≤ max (st.1 e.proc q) ((e.recvFrom.map fun i => (st.2[i]?.getD 0) q).getD 0)) :
+    v ≤ stamp st e := by
+  simp only [stamp]
+  rw [le_update_iff]
+  exact ⟨(h e.proc).trans (Nat.le_succ _), fun q _ => h q⟩
+
 /-- **Each process's vector dominates its events' timestamps.** For every execution and every
 position $i$ of an event of it, the vector timestamp of $i$ is pointwise at most the vector of
 that event's process in the state of the vector clock algorithm after the whole execution. -/
@@ -147,15 +157,7 @@ theorem timestamp_le_vector (tr : List (Event P)) {i : ℕ} {ei : Event P}
         · rw [hp, Function.update_self]
           have h := ih hi
           rw [hp] at h
-          intro q
-          refine (h q).trans ?_
-          simp only [stamp]
-          by_cases hq : q = e.proc
-          · subst hq
-            rw [Function.update_self]
-            omega
-          · rw [Function.update_of_ne hq]
-            omega
+          exact h.trans (le_stamp_of_le_base fun q => le_max_left _ _)
         · rw [Function.update_of_ne hp]
           exact ih hi
       · have hieq : i = tr.length := by
@@ -226,15 +228,7 @@ theorem vectorClock_le_of_step {tr : List (Event P)} {i j : ℕ} (h : Step tr i 
       simp only [Option.map_some, Option.getD_some]
       rw [run_getD]
       exact le_max_right _ _
-  intro q
-  simp only [stamp]
-  by_cases hq : q = ej.proc
-  · subst hq
-    rw [Function.update_self]
-    have := hbase ej.proc
-    omega
-  · rw [Function.update_of_ne hq]
-    exact hbase q
+  exact le_stamp_of_le_base hbase
 
 /-- **Vector timestamps are monotone along happened-before.** In an execution, write $V_i$ for
 the vector timestamp that the vector clock algorithm gives to the event at position $i$. If the

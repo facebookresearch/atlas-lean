@@ -1,0 +1,18 @@
+# Axioms of tree balance indices
+
+- [Tree Drawing](tree-drawing.md)
+- [Has Arities](has-arities.md)
+- [Is Binary](is-binary.md)
+- [Trees](trees.md)
+- [Same Shape](same-shape.md)
+- [Shape Statistic](shape-statistic.md)
+- [Leaf Count](leaf-count.md)
+- [Of Binary](of-binary.md)
+- [In Domain](in-domain.md)
+- [Caterpillar](caterpillar.md)
+- [Fully Balanced](fully-balanced.md)
+- [With Leaves](with-leaves.md)
+- [Binary With Leaves](binary-with-leaves.md)
+- [Unique Min On](unique-min-on.md)
+- [Unique Max On](unique-max-on.md)
+- [Balance and imbalance index axioms for rooted tree shapes](balance-and-imbalance-index-axioms.md)

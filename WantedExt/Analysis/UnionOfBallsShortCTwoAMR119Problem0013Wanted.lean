@@ -30,7 +30,7 @@ namespace MathlibExt.Analysis.UnionOfBallsShortCTwoAMR119Problem0013Wanted
 /-!
 Source: G. Buzzard, J. E. Fornæss, E. A. Gavosto, S. G. Krantz (eds.), The Several Complex Variables
 Problem List, arXiv:math/9509202 (1995), Problem 4.3.2. UnsolvedMath record UM-00800217
-(`AMR-119-0013`), dataset ulamai/UnsolvedMath v1.8.0.
+(`AMR-119-0013`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Two-dimensional complex manifolds are types with a `ChartedSpace` structure modelled on
 `ℂ² = EuclideanSpace ℂ (Fin 2)` and `IsManifold 𝓘(ℂ, ℂ²) ∞` (holomorphic transition maps), Hausdorff

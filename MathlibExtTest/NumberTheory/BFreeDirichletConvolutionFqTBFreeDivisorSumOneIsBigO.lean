@@ -1,0 +1,106 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+import MathlibExt.NumberTheory.BFreeDirichletConvolutionFqTBFreeDivisorSumOneIsBigO
+import Mathlib.Algebra.Field.ZMod
+
+/-!
+# Tests for the asymptotic count of B-free polynomials
+
+These tests specialize the count to squarefree and cubefree polynomials over finite fields,
+and to a nonconstant exponent function. The squarefree estimate also gives a relative error
+that tends to zero.
+
+Source: Habib Jaber and Matilde Lalín, *Dirichlet Convolutions and Divisor Problems over B-Free
+Polynomials over Function Fields*, INTEGERS 26 (2026), Article A80, Theorem 1, first formula.
+-/
+
+open Polynomial Filter Asymptotics MetaMathlibExt
+
+namespace MathlibExtTest.NumberTheory.BFreeDirichletConvolutionFqTBFreeDivisorSumOneIsBigO
+
+private instance : Fact (Nat.Prime 2) := ⟨by decide⟩
+
+private instance : Fact (Nat.Prime 3) := ⟨by decide⟩
+
+private instance : Fact (Nat.Prime 5) := ⟨by decide⟩
+
+private theorem kappaMin_const {F : Type*} [Field F] (k : ℕ) :
+    kappaMin (fun _ : F[X] => k) = k := by
+  let : Nonempty {P : F[X] // P.Monic ∧ Irreducible P} :=
+    ⟨⟨X, monic_X, irreducible_X⟩⟩
+  exact ciInf_const
+
+private theorem squarefree_bound :
+    (fun N : ℕ => (bFreeDivisorSum (fun _ : (ZMod 2)[X] => 2) 1 N : ℝ) -
+        (2 : ℝ) ^ N / (1 - 1 / 2) *
+          ∏' P : {P : (ZMod 2)[X] // P.Monic ∧ Irreducible P},
+            (1 - 1 / fqNorm P.val ^ 2))
+      =O[atTop] fun N : ℕ => (2 : ℝ) ^ ((3 / 4 : ℝ) * N) := by
+  have h := bFreeDivisorSum_one_isBigO (fun _ : (ZMod 2)[X] => 2)
+    (fun _ _ _ => le_rfl) (ε := (1 / 4 : ℝ)) (by norm_num)
+  simpa only [ZMod.card, kappaMin_const, Nat.cast_ofNat,
+    show (1 / (2 : ℝ) + 1 / 4) = 3 / 4 by norm_num] using h
+
+private theorem cubefree_bound :
+    (fun N : ℕ => (bFreeDivisorSum (fun _ : (ZMod 5)[X] => 3) 1 N : ℝ) -
+        (5 : ℝ) ^ N / (1 - 1 / 5) *
+          ∏' P : {P : (ZMod 5)[X] // P.Monic ∧ Irreducible P},
+            (1 - 1 / fqNorm P.val ^ 3))
+      =O[atTop] fun N : ℕ => (5 : ℝ) ^ ((1 / 2 : ℝ) * N) := by
+  have h := bFreeDivisorSum_one_isBigO (fun _ : (ZMod 5)[X] => 3)
+    (fun _ _ _ => by norm_num) (ε := (1 / 6 : ℝ)) (by norm_num)
+  simpa only [ZMod.card, kappaMin_const, Nat.cast_ofNat,
+    show (1 / (3 : ℝ) + 1 / 6) = 1 / 2 by norm_num] using h
+
+private noncomputable def mixedExponent (P : (ZMod 3)[X]) : ℕ :=
+  open scoped Classical in
+  if P = X then 2 else 3
+
+private theorem mixedExponent_ge_two (P : (ZMod 3)[X]) : 2 ≤ mixedExponent P := by
+  classical
+  unfold mixedExponent
+  split <;> omega
+
+private theorem mixedExponent_min : kappaMin mixedExponent = 2 := by
+  classical
+  apply le_antisymm
+  · simpa [mixedExponent] using
+      kappaMin_le mixedExponent (monic_X (R := ZMod 3)) irreducible_X
+  · let : Nonempty {P : (ZMod 3)[X] // P.Monic ∧ Irreducible P} :=
+      ⟨⟨X, monic_X, irreducible_X⟩⟩
+    exact le_ciInf fun P => mixedExponent_ge_two P
+
+private theorem mixed_bound :
+    (fun N : ℕ => (bFreeDivisorSum mixedExponent 1 N : ℝ) -
+        (3 : ℝ) ^ N / (1 - 1 / 3) *
+          ∏' P : {P : (ZMod 3)[X] // P.Monic ∧ Irreducible P},
+            (1 - 1 / fqNorm P.val ^ mixedExponent P))
+      =O[atTop] fun N : ℕ => (3 : ℝ) ^ ((2 / 3 : ℝ) * N) := by
+  have h := bFreeDivisorSum_one_isBigO mixedExponent
+    (fun P _ _ => mixedExponent_ge_two P) (ε := (1 / 6 : ℝ)) (by norm_num)
+  simpa only [ZMod.card, mixedExponent_min, Nat.cast_ofNat,
+    show (1 / (2 : ℝ) + 1 / 6) = 2 / 3 by norm_num] using h
+
+private theorem squarefree_relative_error :
+    (fun N : ℕ => (bFreeDivisorSum (fun _ : (ZMod 2)[X] => 2) 1 N : ℝ) -
+        (2 : ℝ) ^ N / (1 - 1 / 2) *
+          ∏' P : {P : (ZMod 2)[X] // P.Monic ∧ Irreducible P},
+            (1 - 1 / fqNorm P.val ^ 2))
+      =o[atTop] fun N : ℕ => (2 : ℝ) ^ N := by
+  apply squarefree_bound.trans_isLittleO
+  simp_rw [← Real.rpow_natCast (2 : ℝ), Real.rpow_def_of_pos (by norm_num : (0 : ℝ) < 2)]
+  apply Real.isLittleO_exp_comp_exp_comp.mpr
+  have hlog : 0 < Real.log 2 / 4 := div_pos (Real.log_pos (by norm_num)) (by norm_num)
+  convert (tendsto_natCast_atTop_atTop (R := ℝ)).const_mul_atTop hlog using 1
+  funext N
+  ring
+
+end MathlibExtTest.NumberTheory.BFreeDirichletConvolutionFqTBFreeDivisorSumOneIsBigO

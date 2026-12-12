@@ -56,6 +56,14 @@ private lemma affindep_unique {u v : EuclideanSpace ℝ (Fin 2)} (hu : u ≠ 0)
     · exact False.elim (hb h)
     · exact hind _ (sub_eq_zero.mp h).symm
 
+/-- If $P - X = a (Y - X)$ and $Y - P = b (Y - X)$ with $Y \ne X$, then $a + b = 1$. -/
+private lemma coeff_sum_eq_one {X P Y : EuclideanSpace ℝ (Fin 2)} {a b : ℝ} (hXY : Y - X ≠ 0)
+    (ha : P - X = a • (Y - X)) (hb : Y - P = b • (Y - X)) : a + b = 1 := by
+  apply smul_left_injective ℝ hXY
+  change (a + b) • (Y - X) = (1 : ℝ) • (Y - X)
+  rw [add_smul, one_smul, ← ha, ← hb]
+  abel
+
 /-- **Menelaus's theorem, general form.** Let $A$, $B$, $C$ be points of the Euclidean plane
 $\mathbb{R}^2$ with $A \ne B$ and $C$ not on the line $AB$. Let $D$, $E$, $F$ be points and
 let $\alpha, \alpha', \beta, \beta', \gamma, \gamma'$ be real numbers with
@@ -93,38 +101,9 @@ theorem menelaus_general {A B C D E F : EuclideanSpace ℝ (Fin 2)} {AF FB BD DC
     module
   have hCB : C - B ≠ 0 := sub_ne_zero.mpr (Ne.symm hBC)
   have hAC' : A - C ≠ 0 := sub_ne_zero.mpr hAC
-  have hsumF : AF + FB = 1 := by
-    have h : (AF + FB) • u = (1 : ℝ) • u := by
-      rw [add_smul, one_smul, ← hFAv, ← hBFv, hu_def]
-      abel
-    have h2 : (AF + FB - 1) • u = 0 := by
-      have hexpand : (AF + FB - 1) • u = (AF + FB) • u - (1 : ℝ) • u := by module
-      rw [hexpand, h, sub_self]
-    rcases smul_eq_zero.mp h2 with h3 | h3
-    · linarith
-    · exact absurd h3 hu
-  have hsumD : BD + DC = 1 := by
-    have h : (BD + DC) • (C - B) = (1 : ℝ) • (C - B) := by
-      rw [add_smul, one_smul, ← hDBv, ← hCDv]
-      abel
-    have h2 : (BD + DC - 1) • (C - B) = 0 := by
-      have hexpand : (BD + DC - 1) • (C - B)
-          = (BD + DC) • (C - B) - (1 : ℝ) • (C - B) := by module
-      rw [hexpand, h, sub_self]
-    rcases smul_eq_zero.mp h2 with h3 | h3
-    · linarith
-    · exact absurd h3 hCB
-  have hsumE : CE + EA = 1 := by
-    have h : (CE + EA) • (A - C) = (1 : ℝ) • (A - C) := by
-      rw [add_smul, one_smul, ← hECv, ← hAEv]
-      abel
-    have h2 : (CE + EA - 1) • (A - C) = 0 := by
-      have hexpand : (CE + EA - 1) • (A - C)
-          = (CE + EA) • (A - C) - (1 : ℝ) • (A - C) := by module
-      rw [hexpand, h, sub_self]
-    rcases smul_eq_zero.mp h2 with h3 | h3
-    · linarith
-    · exact absurd h3 hAC'
+  have hsumF : AF + FB = 1 := coeff_sum_eq_one hu hFAv hBFv
+  have hsumD : BD + DC = 1 := coeff_sum_eq_one hCB hDBv hCDv
+  have hsumE : CE + EA = 1 := coeff_sum_eq_one hAC' hECv hAEv
   have hDA : D - A = (1 - BD) • u + BD • v := by
     have e1 : D - A = (D - B) + (B - A) := by abel
     rw [e1, hDBv, hu_def, hv_def]
@@ -140,56 +119,40 @@ theorem menelaus_general {A B C D E F : EuclideanSpace ℝ (Fin 2)} {AF FB BD DC
   have eFB : FB = 1 - AF := by linarith
   have eDC : DC = 1 - BD := by linarith
   have eEA : EA = 1 - CE := by linarith
+  have lhs : F - D = (AF - (1 - BD)) • u + (-BD) • v := by
+    have eFD : F - D = (F - A) - (D - A) := by abel
+    rw [eFD, hFAv, hDA]
+    module
+  have rhs : ∀ t : ℝ,
+      t • (E - D) = (-(t * (1 - BD))) • u + (t * ((1 - CE) - BD)) • v := by
+    intro t
+    have eED : E - D = (E - A) - (D - A) := by abel
+    rw [eED, hEA, hDA]
+    module
+  simp only [eFB, eDC, eEA] at hFB0 hDC0 hEA0 ⊢
+  rw [div_mul_div_comm, div_mul_div_comm,
+    div_eq_iff (mul_ne_zero (mul_ne_zero hFB0 hDC0) hEA0)]
+  have hN_iff : AF * BD * CE + (1 - AF) * (1 - BD) * (1 - CE) = 0 ↔
+      (AF - (1 - BD)) * ((1 - CE) - BD) = (1 - BD) * BD :=
+    ⟨fun h => by linear_combination -h, fun h => by linear_combination -h⟩
   constructor
   · rintro ⟨t, ht⟩
-    have hline : AffineMap.lineMap D E t = D + t • (E - D) := by
-      rw [AffineMap.lineMap_apply_module]
-      module
     have hFt : F - D = t • (E - D) := by
-      rw [hline] at ht
-      have e : D + t • (E - D) - D = t • (E - D) := by abel
-      rw [ht] at e
-      exact e
-    have lhs : F - D = (AF - (1 - BD)) • u + (-BD) • v := by
-      have eFD : F - D = (F - A) - (D - A) := by abel
-      rw [eFD, hFAv, hDA]
-      module
-    have rhs : t • (E - D) = (-(t * (1 - BD))) • u + (t * ((1 - CE) - BD)) • v := by
-      have eED : E - D = (E - A) - (D - A) := by abel
-      rw [eED, hEA, hDA]
-      module
-    rw [lhs, rhs] at hFt
+      rw [← ht]
+      exact AffineMap.lineMap_vsub_left D E t
+    rw [lhs, rhs t] at hFt
     obtain ⟨hα, hβ⟩ := affindep_unique hu hind hFt
     have elim : (AF - (1 - BD)) * ((1 - CE) - BD) = (1 - BD) * BD := by
       have h2 : (-(t * (1 - BD))) * ((1 - CE) - BD)
           = (1 - BD) * (-(t * ((1 - CE) - BD))) := by ring
       rw [hα, h2, ← hβ, neg_neg]
-    simp only [eFB, eDC, eEA] at hFB0 hDC0 hEA0 ⊢
-    have hN : AF * BD * CE + (1 - AF) * (1 - BD) * (1 - CE) = 0 := by
-      have h := elim
-      ring_nf at h ⊢
-      linarith
-    rw [div_mul_div_comm, div_mul_div_comm,
-      div_eq_iff (mul_ne_zero (mul_ne_zero hFB0 hDC0) hEA0)]
-    linear_combination hN
+    linear_combination hN_iff.mpr elim
   · intro hprod
-    simp only [eFB, eDC, eEA] at hprod hFB0 hDC0 hEA0
-    have hne : (1 - AF) * (1 - BD) * (1 - CE) ≠ 0 :=
-      mul_ne_zero (mul_ne_zero hFB0 hDC0) hEA0
-    have hN : AF * BD * CE + (1 - AF) * (1 - BD) * (1 - CE) = 0 := by
-      rw [div_mul_div_comm, div_mul_div_comm, div_eq_iff hne] at hprod
-      linear_combination hprod
-    have elim : (AF - (1 - BD)) * ((1 - CE) - BD) = (1 - BD) * BD := by
-      have h := hN
-      ring_nf at h ⊢
-      linarith
+    have elim : (AF - (1 - BD)) * ((1 - CE) - BD) = (1 - BD) * BD :=
+      hN_iff.mp (by linear_combination hprod)
     have hDC' : (-(1 - BD)) ≠ 0 := neg_ne_zero.mpr hDC0
     set t : ℝ := (AF - (1 - BD)) / (-(1 - BD)) with ht_def
     refine ⟨t, ?_⟩
-    have hline : AffineMap.lineMap D E t = D + t • (E - D) := by
-      rw [AffineMap.lineMap_apply_module]
-      module
-    rw [hline]
     have hq : t * (1 - BD) = -(AF - (1 - BD)) := by
       rw [ht_def, div_mul_eq_mul_div, div_eq_iff hDC']
       ring
@@ -199,17 +162,9 @@ theorem menelaus_general {A B C D E F : EuclideanSpace ℝ (Fin 2)} {AF FB BD DC
       have h3 : ((1 - BD) * BD) / (-(1 - BD)) = -BD := by
         rw [div_neg, mul_div_cancel_left₀ BD hDC0]
       rw [h3]
-    have eFD : F - D = (F - A) - (D - A) := by abel
-    have eED : E - D = (E - A) - (D - A) := by abel
-    have lhs : F - D = (AF - (1 - BD)) • u + (-BD) • v := by
-      rw [eFD, hFAv, hDA]
-      module
-    have rhs : t • (E - D) = (-(t * (1 - BD))) • u + (t * ((1 - CE) - BD)) • v := by
-      rw [eED, hEA, hDA]
-      module
     have hFt : t • (E - D) = F - D := by
-      rw [rhs, ← htα, ← htβ, ← lhs]
-    rw [hFt, add_sub_cancel]
+      rw [rhs t, ← htα, ← htβ, ← lhs]
+    rw [AffineMap.lineMap_apply_module', hFt, sub_add_cancel]
 
 /-- **Menelaus's theorem.** Let $A$, $B$, $C$ be pairwise distinct points of the Euclidean plane
 $\mathbb{R}^2$ with $C$ not on the line $AB$. Let $D$, $E$, $F$ be points on the lines $BC$, $CA$

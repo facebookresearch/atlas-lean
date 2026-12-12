@@ -159,10 +159,16 @@ private theorem mem_simplex (x : Fin 3 → ℝ) :
   rw [Convexity.StdSimplex.range_toFun_comp_weights]
   simp
 
+/-- If both forward productions are positive and `f 0 * q` exceeds both `f 1 * r` and `f 2`,
+the sum of the full-coexistence weights is positive. -/
+private theorem weights_sum_pos (h : 0 < h₀) (j : 0 < h₁) (ab : A₁ < A₀) (ac : A₂ < A₀) :
+    0 < ∑ k, weights f q r k :=
+  Finset.sum_pos (fun i _ ↦ weights_pos f q r h j ab ac i) Finset.univ_nonempty
+
 private theorem interior_data (h : 0 < h₀) (j : 0 < h₁) (ab : A₁ < A₀) (ac : A₂ < A₀) :
     interiorPoint f q r ∈ Δ₃ ∧ field f q r (interiorPoint f q r) = 0 := by
   have hp := weights_pos f q r h j ab ac
-  have hd := Finset.sum_pos (s := Finset.univ) (fun i _ ↦ hp i) Finset.univ_nonempty
+  have hd := weights_sum_pos f q r h j ab ac
   have hm : ∑ i, interiorPoint f q r i = 1 := by
     simp only [interiorPoint, div_eq_mul_inv, ← Finset.sum_mul, mul_inv_cancel₀ hd.ne']
   rw [mem_simplex]
@@ -193,10 +199,8 @@ private theorem identify_interior {x : Fin 3 → ℝ} (hm : x 0 + x 1 + x 2 = 1)
     (v : h₀ * x 0 = (A₀ - A₁) * x 1) (w : h₁ * x 1 = (A₀ - A₂) * x 2) :
     x = interiorPoint f q r := by
   obtain ⟨e₀, e₁, e₂⟩ := recover_weights hm v w
-  have hd := Finset.sum_pos (s := Finset.univ) (fun i _ ↦ weights_pos f q r h j ab ac i)
-    Finset.univ_nonempty
   funext i
-  apply (eq_div_iff hd.ne').2
+  apply (eq_div_iff (weights_sum_pos f q r h j ab ac).ne').2
   rw [Fin.sum_univ_three]
   fin_cases i
   · exact e₀
@@ -259,8 +263,7 @@ theorem equilibrium_iff (hf : ∀ i, 0 < f i) (hq : q ∈ Set.Ioo 0 1) (hr : r �
 
 private theorem interior_positive (h : 0 < h₀) (j : 0 < h₁) (ab : A₁ < A₀) (ac : A₂ < A₀)
     (i : Fin 3) : 0 < interiorPoint f q r i := by
-  have hp := weights_pos f q r h j ab ac
-  exact div_pos (hp i) (Finset.sum_pos (fun k _ ↦ hp k) Finset.univ_nonempty)
+  exact div_pos (weights_pos f q r h j ab ac i) (weights_sum_pos f q r h j ab ac)
 
 /-- With three positive fitnesses and both fidelities strictly between zero and one, a
 unit-mass nonnegative equilibrium supported exactly on classes 1 and 2 exists if and only
@@ -400,6 +403,17 @@ private theorem tangent_eval (x : Fin 3 → ℝ) (L t : ℝ) (mean : f ⬝ᵥ x 
     mean, vecMulVec, production]
   linear_combination (t - (A₁ - L)) * (m - A₂ * mass)
 
+/-- Let `x` have coordinate sum one and `f ⬝ᵥ x = L`. If the tangent characteristic
+polynomial and `p` agree at every real input, then the tangent characteristic polynomial is
+`p` and the ambient one is `(X - C (-L)) * p`. -/
+private theorem charpolys_of_eval {x : Fin 3 → ℝ} {L : ℝ} {p : ℝ[X]}
+    (mean : f ⬝ᵥ x = L) (mass : ∑ i, x i = 1)
+    (eval_eq : ∀ t, (tangentMatrix f q r x).charpoly.eval t = p.eval t) :
+    (tangentMatrix f q r x).charpoly = p ∧
+      (jacobian f q r x).charpoly = (X - C (-L)) * p := by
+  have hp : (tangentMatrix f q r x).charpoly = p := Polynomial.funext eval_eq
+  exact ⟨hp, by rw [charpoly_eq_normal_mul_tangent f q r x mass, mean, hp]⟩
+
 /-- For arbitrary real fitnesses and fidelities, the class-2 vertex has tangent roots
 `f 0 * q - f 2` and `f 1 * r - f 2` with multiplicity; its ambient polynomial has the
 additional transverse root `-f 2` (equation (8) of arXiv:1411.6531v1). -/
@@ -408,15 +422,9 @@ theorem vertex_charpolys :
     let p : ℝ[X] := (X - C (A₀ - A₂)) * (X - C (A₁ - A₂))
     (tangentMatrix f q r x).charpoly = p ∧
       (jacobian f q r x).charpoly = (X - C (-A₂)) * p := by
-  dsimp only
   have mass : ∑ i, (![0, 0, 1] : Fin 3 → ℝ) i = 1 := by simp [Fin.sum_univ_three]
   have mean : f ⬝ᵥ ![0, 0, 1] = A₂ := by simp [dotProduct, Fin.sum_univ_three]
-  rw [charpoly_eq_normal_mul_tangent f q r _ mass, mean]
-  suffices p : (tangentMatrix f q r ![0, 0, 1]).charpoly = _ from ⟨p, by rw [p]⟩
-  apply Polynomial.funext
-  intro t
-  rw [tangent_eval f q r _ A₂ t mean mass]
-  simp
+  exact charpolys_of_eval f q r mean mass fun t ↦ by simp [tangent_eval f q r _ A₂ t mean mass]
 
 /-- If the class-1 retained rate `B = f 1 * r` strictly exceeds `f 2` and the forward
 production `f 1 - B` is strictly positive, the face equilibrium has tangent roots
@@ -428,17 +436,13 @@ theorem face_charpolys (j : 0 < h₁) (bc : A₂ < A₁) :
     let p : ℝ[X] := (X - C (A₀ - A₁)) * (X - C (A₂ - A₁))
     (tangentMatrix f q r x).charpoly = p ∧
       (jacobian f q r x).charpoly = (X - C (-A₁)) * p := by
-  dsimp only
   have mass := ((mem_simplex _).1 (face_data f q r j bc).1).2
   have hd : f 1 - A₂ ≠ 0 := by linarith
   have mean : f ⬝ᵥ facePoint f r = A₁ := by
     simp [dotProduct, Fin.sum_univ_three, facePoint]
     field_simp
     ring
-  rw [charpoly_eq_normal_mul_tangent f q r _ mass, mean]
-  suffices p : (tangentMatrix f q r (facePoint f r)).charpoly = _ from ⟨p, by rw [p]⟩
-  apply Polynomial.funext
-  intro t
+  refine charpolys_of_eval f q r mean mass fun t ↦ ?_
   rw [tangent_eval f q r _ A₁ t mean mass]
   simp [facePoint]
   field_simp
@@ -456,20 +460,13 @@ theorem interior_charpolys (h : 0 < h₀) (j : 0 < h₁) (ab : A₁ < A₀) (ac 
   let x := interiorPoint f q r
   obtain ⟨mem, eqn⟩ := interior_data f q r h j ab ac
   have mass := ((mem_simplex _).1 mem).2
-  have hd := Finset.sum_pos (s := Finset.univ) (fun i _ ↦ weights_pos f q r h j ab ac i)
-    Finset.univ_nonempty
-  have x₀ : 0 < x 0 := div_pos (weights_pos f q r h j ab ac 0) hd
+  have x₀ : 0 < x 0 := interior_positive f q r h j ab ac 0
   rw [components] at eqn
   have e : (A₀ - f ⬝ᵥ x) * x 0 = 0 := congrFun eqn 0
   have mean := (sub_eq_zero.mp ((mul_eq_zero.mp e).resolve_right x₀.ne')).symm
   have v : h₀ * x 0 + (A₁ - f ⬝ᵥ x) * x 1 = 0 := congrFun eqn 1
   rw [mean, add_comm] at v
-  dsimp only
-  change (tangentMatrix f q r x).charpoly = _ ∧ (jacobian f q r x).charpoly = _
-  rw [charpoly_eq_normal_mul_tangent f q r x mass, mean]
-  suffices p : (tangentMatrix f q r x).charpoly = _ from ⟨p, by rw [p]⟩
-  apply Polynomial.funext
-  intro t
+  refine charpolys_of_eval f q r mean mass fun t ↦ ?_
   rw [tangent_eval f q r x A₀ t mean mass, v]
   simp
   ring

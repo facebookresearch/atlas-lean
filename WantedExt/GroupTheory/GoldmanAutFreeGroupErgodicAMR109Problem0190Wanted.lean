@@ -28,7 +28,7 @@ namespace MathlibExt.GroupTheory.GoldmanAutFreeGroupErgodicAMR109Problem0190Want
 /-!
 Source: B. Farb (ed.), Problems on Mapping Class Groups and Related Topics (2006), Ch. 13 (W.
 Goldman), Conjecture 2.3. UnsolvedMath record UM-11000190 (`AMR-109-0190`), dataset
-ulamai/UnsolvedMath v1.8.0.
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Stated, as Gelander does, for `Aut(F_n)` acting on `Hom(F_n, G) = Gⁿ` with Haar measure; Gelander
 notes (after Goldman's Lemma 3.1) that this is equivalent to ergodicity of `Out(F_n)` on `Hom(F_n,

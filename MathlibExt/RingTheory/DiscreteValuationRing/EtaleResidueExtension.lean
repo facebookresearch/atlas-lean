@@ -20,7 +20,7 @@ card_algEquiv_eq_of_isAdicComplete.lean`,
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -588,14 +588,14 @@ end EtaleDvrAux
 open Polynomial IsLocalRing
 open scoped EtaleDvrAux
 
-/-- Existence of a finite étale faithfully flat local DVR extension
+/-- Existence of a finite étale local DVR extension
 realizing a finite separable residue extension.
 
 Let `W` be a discrete valuation ring complete for its maximal-ideal adic
 topology, and let `k` be a finite separable extension of its residue
 field. Then there is a discrete valuation ring `W'` in the same universe,
 complete for its maximal-ideal adic topology, with a finite free (hence
-flat) and finite étale `W`-algebra structure, faithfully flat, whose
+flat) and finite étale `W`-algebra structure, with injective structure map, whose
 maximal ideal is the extension of the maximal ideal of `W` and whose
 residue field is isomorphic to `k` compatibly with the residue maps.
 The ranks agree, there are only finitely many `W`-algebra

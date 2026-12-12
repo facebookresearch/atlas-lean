@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Geometry/Euclidean/EulerOI.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "920826b05c87ef13048593485bc1e1791013cffc532793d659c3cb75f797d4be", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #990). Also: proves the inner-product expansion of a linear combination and the square-root step once as private lemmas, with a docstring wrapped to the line limit (quality pass); no statement or docstring changes.", "upstream_sha256": "ada5fcb97b0e73815acc1e3c681e9997054d479b13c57ca524543d7d06f55b02"}
-  ]
-}

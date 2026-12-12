@@ -31,7 +31,8 @@ We prove the negative answer using Button’s action on a rank-two lattice.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 16.2 (R. C.
-Alperin). UnsolvedMath record UM-00701194 (`KOU-16.2`), dataset ulamai/UnsolvedMath v1.8.0.
+Alperin). UnsolvedMath record UM-00701194 (`KOU-16.2`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Locally subgroup-separable is the problem's separability condition for finitely generated subgroups
 (LERF), as in the resolving paper: Button states Problem 16.2 as asking whether a finitely generated
@@ -285,8 +286,8 @@ private theorem witness_no_bs {n : ℕ} (hn : 1 < n) (f : BS1 n →* witness) :
   simpa [g] using relation_forces_one hn h
 
 /--
-**Kourovka Problem 16.2 has a negative answer.** There is a finitely generated solvable group $G$
-for which the following two conditions are not equivalent: $G$ is locally subgroup-separable;
+**Negation of Kourovka Problem 16.2, as a statement.** There is a finitely generated solvable group
+$G$ for which the following two conditions are not equivalent: $G$ is locally subgroup-separable;
 there is no $n > 1$ such that $G$ has a subgroup isomorphic to the Baumslag–Solitar group
 $\mathrm{BS}(1, n)$.
 

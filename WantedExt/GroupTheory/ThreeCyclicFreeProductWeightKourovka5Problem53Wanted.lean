@@ -27,8 +27,9 @@ namespace MathlibExt.GroupTheory.ThreeCyclicFreeProductWeightKourovka5Problem53W
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 5.53 (J.
-Wiegold, after P. Scott). UnsolvedMath record UM-00700334 (`KOU-5.53`), dataset ulamai/UnsolvedMath
-v1.8.0.
+Wiegold, after P. Scott). UnsolvedMath record UM-00700334 (`KOU-5.53`), dataset
+ulamai/UnsolvedMath
+v1.8.0, CC BY 4.0.
 
 `C_p * C_q * C_r` is the presented group `⟨a, b, c | a^p, b^q, c^r⟩`.
 -/

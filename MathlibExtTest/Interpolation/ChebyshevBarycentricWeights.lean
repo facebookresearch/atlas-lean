@@ -9,6 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Interpolation.ChebyshevBarycentricWeights
+import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
+import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 
 open Finset Lagrange Polynomial Real
@@ -74,3 +76,45 @@ example :
   rw [hm] at h
   norm_num at h
   exact ⟨by linarith only [h.1], by linarith only [h.2]⟩
+
+open WantedExt.Analysis.ChebyshevInterpolationErrorWanted
+
+-- With one node the interpolant samples at zero. The bound still applies at the endpoint.
+example {f : ℝ → ℝ} (hf : ContDiffOn ℝ 1 f (Set.Icc (-1 : ℝ) 1)) :
+    |f 1 - f 0| ≤ sSup ((fun ξ : ℝ => |iteratedDerivWithin 1 f (Set.Icc (-1 : ℝ) 1) ξ|) ''
+      Set.Icc (-1 : ℝ) 1) := by
+  have h := abs_sub_evalInterpolant_chebyshev_le (n := 0) hf 1 (by norm_num)
+  simpa [evalInterpolant, evalBasis, Lagrange.basis, Real.cos_pi_div_two] using h
+
+private noncomputable def twoRoots (j : Fin 2) := cos ((2 * (j : ℝ) + 1) * π / 4)
+
+-- For the quadratic, the theorem gives 1/2 uniformly, and the error actually equals 1/2 at 1.
+example : (∀ x ∈ Set.Icc (-1 : ℝ) 1, |x ^ 2 - evalInterpolant twoRoots (· ^ 2) x| ≤ 1 / 2) ∧
+    |1 - evalInterpolant twoRoots (· ^ 2) 1| = 1 / 2 := by
+  let I := Set.Icc (-1 : ℝ) 1
+  have hI := uniqueDiffOn_Icc (by norm_num : (-1 : ℝ) < 1)
+  have hd (ξ : ℝ) (hξ : ξ ∈ I) : |iteratedDerivWithin 2 (· ^ 2) I ξ| = 2 := by
+    norm_num [iteratedDerivWithin_pow hξ hI, Nat.descFactorial]
+  have himage : ((fun ξ : ℝ => |iteratedDerivWithin 2 (· ^ 2) I ξ|) '' I) = {2} := by
+    ext z; constructor
+    · rintro ⟨ξ, hξ, rfl⟩; exact hd ξ hξ
+    · rintro rfl; exact ⟨0, by norm_num [I], hd 0 (by norm_num [I])⟩
+  constructor
+  · intro x hx
+    have h := abs_sub_evalInterpolant_chebyshev_le (n := 1) (f := (· ^ 2))
+      (contDiff_id.pow 2).contDiffOn x hx
+    change _ ≤ sSup ((fun ξ : ℝ => |iteratedDerivWithin 2 (· ^ 2) I ξ|) '' I) / _ at h
+    rw [himage, csSup_singleton] at h
+    norm_num [twoRoots, Nat.factorial] at h ⊢
+    exact h
+  · have hval (j : Fin 2) : twoRoots j ^ 2 = 1 / 2 := by
+      fin_cases j <;> norm_num [twoRoots, show (3 : ℝ) * π / 4 = π - π / 4 by ring,
+        cos_pi_div_four, div_pow, Real.sq_sqrt]
+    have hi : Function.Injective twoRoots := by
+      intro i j he
+      fin_cases i <;> fin_cases j <;> first | rfl |
+        norm_num [twoRoots, show (3 : ℝ) * π / 4 = π - π / 4 by ring, cos_pi_div_four] at he;
+          linarith [Real.sqrt_pos.mpr (by norm_num : (0 : ℝ) < 2)]
+    have hsum := congrArg (Polynomial.eval (1 : ℝ)) (Lagrange.sum_basis hi.injOn univ_nonempty)
+    simp only [eval_finsetSum, eval_one] at hsum
+    simp only [evalInterpolant, hval, evalBasis, ← mul_sum, hsum]; norm_num

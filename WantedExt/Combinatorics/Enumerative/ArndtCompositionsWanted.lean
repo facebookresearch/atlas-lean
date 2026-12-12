@@ -81,6 +81,10 @@ public theorem_wanted arndtGF_le_mul (ℓ : ℕ) :
 
 /-! ### Palindromic Arndt compositions (Section 3) -/
 
+/-- The last index $k - 1$ of a tuple with $k > 0$ parts lies in `Fin k`, that is, $k - 1 < k$. -/
+theorem downUpCompositionCount_last_lt {k : ℕ} (h : 0 < k) : k - 1 < k :=
+  Nat.sub_lt h Nat.one_pos
+
 /-- **Down/up compositions.** A down/up (descending wiggly) composition of $n$ with $k$ parts is a
 sequence $(\sigma_1, \dots, \sigma_k)$ of positive integers with sum $n$ such that
 $\sigma_1 > \sigma_2 < \sigma_3 > \sigma_4 < \cdots$, that is, $\sigma_i > \sigma_{i+1}$ for odd
@@ -96,7 +100,7 @@ def downUpCompositionCount (n k j : ℕ) : ℕ :=
     (∀ i, 0 < c i) ∧
       (∀ i i' : Fin k, (i' : ℕ) = i + 1 →
         ((i : ℕ) % 2 = 0 → c i' < c i) ∧ ((i : ℕ) % 2 = 1 → c i < c i')) ∧
-      (if h : 0 < k then c ⟨k - 1, by omega⟩ else 0) = j).card
+      (if h : 0 < k then c ⟨k - 1, downUpCompositionCount_last_lt h⟩ else 0) = j).card
 
 /-- **Down/up compositions of 5 with two parts.** Among the down/up compositions of $5$ with two
 parts (pairs $(\sigma_1, \sigma_2)$ of positive integers with $\sigma_1 + \sigma_2 = 5$ and
@@ -214,6 +218,11 @@ public theorem_wanted downUpOddGF_eq :
           ![MvPowerSeries.X 0, MvPowerSeries.X 1, MvPowerSeries.X 0 * MvPowerSeries.X 2]
           downUpEvenGF
 
+/-- The middle index $\lfloor k/2 \rfloor$ of a tuple with $k > 0$ parts lies in `Fin k`, that is,
+$\lfloor k/2 \rfloor < k$. -/
+theorem palindromicArndtCount_middle_lt {k : ℕ} (h : 0 < k) : k / 2 < k :=
+  Nat.div_lt_self h Nat.one_lt_two
+
 /-- **Palindromic Arndt compositions.** An Arndt composition of $n$ with $k$ parts is a sequence
 $(\sigma_1, \dots, \sigma_k)$ of positive integers with sum $n$ such that
 $\sigma_{2i-1} > \sigma_{2i}$ whenever $2i \le k$; it is palindromic when
@@ -229,7 +238,7 @@ def palindromicArndtCount (n k m : ℕ) : ℕ :=
     (∀ i, 0 < c i) ∧
       (∀ i j : Fin k, (i : ℕ) % 2 = 0 → (j : ℕ) = i + 1 → c j < c i) ∧
       (∀ i j : Fin k, (i : ℕ) + j + 1 = k → c i = c j) ∧
-      (if h : 0 < k then c ⟨k / 2, by omega⟩ = m else False)).card
+      (if h : 0 < k then c ⟨k / 2, palindromicArndtCount_middle_lt h⟩ = m else False)).card
 
 /-- **Palindromic Arndt compositions of 5.** There is exactly one palindromic Arndt composition of
 $5$ with one part and middle summand $5$, exactly one with three parts and middle summand $1$,

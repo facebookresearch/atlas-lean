@@ -126,6 +126,32 @@ private lemma quad_relation {A : Type*} [DivisionRing A] [Algebra ℝ A]
     Polynomial.aeval_C] at haeval
   exact ⟨_, _, haeval⟩
 
+/-- In a real division algebra, an element whose square is a nonnegative real scalar is
+itself a real scalar. -/
+private lemma exists_eq_algebraMap_of_mul_self_eq_nonneg {A : Type*} [DivisionRing A]
+    [Algebra ℝ A] {t : A} {r : ℝ} (hr : 0 ≤ r) (ht : t * t = algebraMap ℝ A r) :
+    ∃ s : ℝ, t = algebraMap ℝ A s := by
+  set s := Real.sqrt r with hs
+  have hss : s * s = r := Real.mul_self_sqrt hr
+  have hts : t * t = algebraMap ℝ A s * algebraMap ℝ A s := by
+    rw [ht, ← hss, ← map_mul]
+  rcases ((Algebra.commute_algebraMap_left s t).symm.mul_self_eq_mul_self_iff).mp hts with h | h
+  · exact ⟨s, h⟩
+  · exact ⟨-s, by rw [map_neg, h]⟩
+
+/-- In a real algebra, if an element's square is a negative real scalar, some real scalar
+multiple of the element squares to `-1`. -/
+private lemma exists_mul_algebraMap_mul_self_eq_neg_one {A : Type*} [Ring A]
+    [Algebra ℝ A] {t : A} {r : ℝ} (hr : r < 0) (ht : t * t = algebraMap ℝ A r) :
+    ∃ c : ℝ, (t * algebraMap ℝ A c) * (t * algebraMap ℝ A c) = -1 := by
+  set d := Real.sqrt (-r) with hd
+  have hdd : d * d = -r := Real.mul_self_sqrt (neg_nonneg.mpr hr.le)
+  have hed : r * (d⁻¹ * d⁻¹) = -1 := by
+    rw [← mul_inv, hdd, inv_neg, mul_neg, mul_inv_cancel₀ hr.ne]
+  refine ⟨d⁻¹, ?_⟩
+  rw [(Algebra.commute_algebraMap_left d⁻¹ t).mul_mul_mul_comm, ht, ← map_mul, ← map_mul,
+    hed, map_neg, map_one]
+
 -- Helper 5 (complete the square): a nonreal element yields `u` with `u * u = -1`.
 private lemma exists_sq_eq_neg_one {A : Type*} [DivisionRing A] [Algebra ℝ A]
     [FiniteDimensional ℝ A] {x : A} (hx : ∀ r : ℝ, algebraMap ℝ A r ≠ x) :
@@ -170,70 +196,18 @@ private lemma exists_sq_eq_neg_one {A : Type*} [DivisionRing A] [Algebra ℝ A]
     rw [hexpand, hxx, hm1, hmm, map_sub]
     abel
   by_cases hge : 0 ≤ (c₁ / 2) ^ 2 - c₀
-  · -- Nonnegative case: `t` is (plus/minus) a real, contradicting `hx`.
-    set s := Real.sqrt ((c₁ / 2) ^ 2 - c₀) with hs
-    have hss : s * s = (c₁ / 2) ^ 2 - c₀ := Real.mul_self_sqrt hge
-    have hts : t * t
-        = algebraMap ℝ A s * algebraMap ℝ A s := by
-      rw [htsq, ← hss, ← map_mul]
-    have hfac : (t - algebraMap ℝ A s) * (t + algebraMap ℝ A s) = 0 := by
-      have hcen : algebraMap ℝ A s * t = t * algebraMap ℝ A s :=
-        (Algebra.commute_algebraMap_left s t).eq
-      have hexp : (t - algebraMap ℝ A s) * (t + algebraMap ℝ A s)
-          = (t * t + t * algebraMap ℝ A s)
-            - (algebraMap ℝ A s * t
-              + algebraMap ℝ A s * algebraMap ℝ A s) := by
-        noncomm_ring
-      rw [hexp, hcen, hts]
+  · -- Nonnegative case: `t` is a real, contradicting `hx`.
+    obtain ⟨s, htS⟩ := exists_eq_algebraMap_of_mul_self_eq_nonneg hge htsq
+    have hsub : x = t - algebraMap ℝ A (c₁ / 2) := by
+      rw [ht]
       abel
-    rcases mul_eq_zero.mp hfac with h | h
-    · have htS : t = algebraMap ℝ A s := sub_eq_zero.mp h
-      have hsub : x = t - algebraMap ℝ A (c₁ / 2) := by
-        rw [ht]
-        abel
-      have hxeq : x = algebraMap ℝ A (s - c₁ / 2) := by
-        rw [hsub, htS, ← map_sub]
-      exact (hx _ hxeq.symm).elim
-    · have htS : t = -(algebraMap ℝ A s) := eq_neg_of_add_eq_zero_left h
-      have hsub : x = t - algebraMap ℝ A (c₁ / 2) := by
-        rw [ht]
-        abel
-      have hxeq : x = algebraMap ℝ A (-s - c₁ / 2) := by
-        rw [hsub, htS, map_sub, map_neg]
-      exact (hx _ hxeq.symm).elim
+    have hxeq : x = algebraMap ℝ A (s - c₁ / 2) := by
+      rw [hsub, htS, ← map_sub]
+    exact (hx _ hxeq.symm).elim
   · -- Negative case: normalize `t` to a square root of `-1`.
     push Not at hge
-    have hpos : 0 < -((c₁ / 2) ^ 2 - c₀) := neg_pos.mpr hge
-    set d := Real.sqrt (-((c₁ / 2) ^ 2 - c₀)) with hd
-    have hdd : d * d = -((c₁ / 2) ^ 2 - c₀) :=
-      Real.mul_self_sqrt (le_of_lt hpos)
-    have hd0 : d ≠ 0 := ne_of_gt (Real.sqrt_pos.mpr hpos)
-    have hSd0 : algebraMap ℝ A d ≠ 0 := by
-      intro hz
-      have hz' : algebraMap ℝ A d = algebraMap ℝ A 0 := by
-        rw [hz, map_zero]
-      exact hd0 ((algebraMap ℝ A).injective hz')
-    have hcommd : algebraMap ℝ A d * t = t * algebraMap ℝ A d :=
-      (Algebra.commute_algebraMap_left d t).eq
-    have hinvcomm : (algebraMap ℝ A d)⁻¹ * t
-        = t * (algebraMap ℝ A d)⁻¹ := by
-      apply mul_left_cancel₀ hSd0
-      rw [← mul_assoc (algebraMap ℝ A d) _ _,
-        mul_inv_cancel₀ hSd0, one_mul,
-        ← mul_assoc (algebraMap ℝ A d) t _,
-        hcommd, mul_assoc t _ _,
-        mul_inv_cancel₀ hSd0, mul_one]
-    refine ⟨t * (algebraMap ℝ A d)⁻¹, ?_⟩
-    set w : A := (algebraMap ℝ A d)⁻¹ with hw
-    have hmove : t * w * (t * w) = (t * t) * (w * w) := by
-      rw [mul_assoc t w (t * w), ← mul_assoc w t w, hinvcomm,
-        mul_assoc t w w, ← mul_assoc t t (w * w)]
-    have hww : w * w = algebraMap ℝ A ((d * d)⁻¹) := by
-      rw [hw, ← mul_inv_rev, ← map_mul, ← map_inv₀]
-    have hed : ((c₁ / 2) ^ 2 - c₀) * ((d * d)⁻¹) = -1 := by
-      have hene : (c₁ / 2) ^ 2 - c₀ ≠ 0 := ne_of_lt hge
-      rw [hdd, inv_neg, mul_neg, mul_inv_cancel₀ hene]
-    rw [hmove, htsq, hww, ← map_mul, hed, map_neg, map_one]
+    obtain ⟨c, hc⟩ := exists_mul_algebraMap_mul_self_eq_neg_one hge htsq
+    exact ⟨t * algebraMap ℝ A c, hc⟩
 
 -- Helper 6: the complex embedding from a square root of `-1`, and its injectivity.
 private noncomputable def complexHom {A : Type*} [DivisionRing A] [Algebra ℝ A]
@@ -614,88 +588,28 @@ private lemma exists_anticommute {A : Type*} [DivisionRing A] [Algebra ℝ A]
   have hreal : j₀ * j₀ = algebraMap ℝ A z.re := by
     rw [hexpand, him0, zero_smul, add_zero]
   by_cases hge : 0 ≤ z.re
-  · -- Nonnegative case: `j₀` is (plus/minus) a real, hence central, forcing `j₀ = 0`.
-    set s := Real.sqrt z.re with hs
-    have hss : s * s = z.re := Real.mul_self_sqrt hge
-    have hts : j₀ * j₀ = algebraMap ℝ A s * algebraMap ℝ A s := by
-      rw [hreal, ← hss, ← map_mul]
-    have hfac : (j₀ - algebraMap ℝ A s) * (j₀ + algebraMap ℝ A s) = 0 := by
-      have hcen : algebraMap ℝ A s * j₀ = j₀ * algebraMap ℝ A s :=
-        (Algebra.commute_algebraMap_left s j₀).eq
-      have hexp : (j₀ - algebraMap ℝ A s) * (j₀ + algebraMap ℝ A s)
-          = (j₀ * j₀ + j₀ * algebraMap ℝ A s)
-            - (algebraMap ℝ A s * j₀
-              + algebraMap ℝ A s * algebraMap ℝ A s) := by
-        noncomm_ring
-      rw [hexp, hcen, hts]
-      abel
-    rcases mul_eq_zero.mp hfac with h | h
-    · have hjS : j₀ = algebraMap ℝ A s := sub_eq_zero.mp h
-      have hcomm : i * j₀ = j₀ * i := by
-        rw [hjS]
-        exact (Algebra.commute_algebraMap_left s i).eq.symm
-      rw [hcomm] at hanti
-      have h0 : j₀ * i = 0 := eq_zero_of_add_self hanti
-      rcases mul_eq_zero.mp h0 with h00 | h00
-      · exact absurd h00 hj₀_ne
-      · exact absurd h00 hi_ne
-    · have hjS : j₀ = -(algebraMap ℝ A s) := eq_neg_of_add_eq_zero_left h
-      have hcomm : i * j₀ = j₀ * i := by
-        rw [hjS, mul_neg, neg_mul, (Algebra.commute_algebraMap_left s i).eq]
-      rw [hcomm] at hanti
-      have h0 : j₀ * i = 0 := eq_zero_of_add_self hanti
-      rcases mul_eq_zero.mp h0 with h00 | h00
-      · exact absurd h00 hj₀_ne
-      · exact absurd h00 hi_ne
+  · -- Nonnegative case: `j₀` is a real, hence central, forcing `j₀ = 0`.
+    obtain ⟨s, hjS⟩ := exists_eq_algebraMap_of_mul_self_eq_nonneg hge hreal
+    have hcomm : i * j₀ = j₀ * i := by
+      rw [hjS]
+      exact (Algebra.commute_algebraMap_left s i).eq.symm
+    rw [hcomm] at hanti
+    have h0 : j₀ * i = 0 := eq_zero_of_add_self hanti
+    rcases mul_eq_zero.mp h0 with h00 | h00
+    · exact absurd h00 hj₀_ne
+    · exact absurd h00 hi_ne
   · -- Negative case: normalize `j₀` to a square root of `-1`.
     have hlt : z.re < 0 := not_le.mp hge
-    have hpos : 0 < -(z.re) := neg_pos.mpr hlt
-    set d := Real.sqrt (-(z.re)) with hd
-    have hdd : d * d = -(z.re) := Real.mul_self_sqrt (le_of_lt hpos)
-    have hd0 : d ≠ 0 := ne_of_gt (Real.sqrt_pos.mpr hpos)
-    have hSd0 : algebraMap ℝ A d ≠ 0 := by
-      intro hz
-      have hz' : algebraMap ℝ A d = algebraMap ℝ A 0 := by
-        rw [hz, map_zero]
-      exact hd0 ((algebraMap ℝ A).injective hz')
-    have hinvcomm : (algebraMap ℝ A d)⁻¹ * j₀
-        = j₀ * (algebraMap ℝ A d)⁻¹ := by
-      apply mul_left_cancel₀ hSd0
-      rw [← mul_assoc (algebraMap ℝ A d) _ _,
-        mul_inv_cancel₀ hSd0, one_mul,
-        ← mul_assoc (algebraMap ℝ A d) j₀ _,
-        (Algebra.commute_algebraMap_left d j₀).eq,
-        mul_assoc, mul_inv_cancel₀ hSd0, mul_one]
-    refine ⟨j₀ * (algebraMap ℝ A d)⁻¹, ?_, ?_⟩
-    · have hmove : j₀ * (algebraMap ℝ A d)⁻¹ * (j₀ * (algebraMap ℝ A d)⁻¹)
-          = (j₀ * j₀) * ((algebraMap ℝ A d)⁻¹ * (algebraMap ℝ A d)⁻¹) := by
-        rw [mul_assoc j₀ (algebraMap ℝ A d)⁻¹ (j₀ * (algebraMap ℝ A d)⁻¹),
-          ← mul_assoc (algebraMap ℝ A d)⁻¹ j₀ (algebraMap ℝ A d)⁻¹,
-          hinvcomm,
-          mul_assoc j₀ (algebraMap ℝ A d)⁻¹ (algebraMap ℝ A d)⁻¹,
-          ← mul_assoc j₀ j₀
-            ((algebraMap ℝ A d)⁻¹ * (algebraMap ℝ A d)⁻¹)]
-      have hww : (algebraMap ℝ A d)⁻¹ * (algebraMap ℝ A d)⁻¹
-          = algebraMap ℝ A ((d * d)⁻¹) := by
-        rw [← mul_inv_rev, ← map_mul, ← map_inv₀]
-      have hed : z.re * ((d * d)⁻¹) = -1 := by
-        have hene : z.re ≠ 0 := ne_of_lt hlt
-        rw [hdd, inv_neg, mul_neg, mul_inv_cancel₀ hene]
-      rw [hmove, hreal, hww, ← map_mul, hed, map_neg, map_one]
-    · have hwAlg : (algebraMap ℝ A d)⁻¹ = algebraMap ℝ A d⁻¹ :=
-        (map_inv₀ _ _).symm
-      have e1 : i * (j₀ * (algebraMap ℝ A d)⁻¹)
-          = (i * j₀) * (algebraMap ℝ A d)⁻¹ :=
-        (mul_assoc _ _ _).symm
-      have e2 : (j₀ * (algebraMap ℝ A d)⁻¹) * i
-          = (j₀ * i) * (algebraMap ℝ A d)⁻¹ := by
-        rw [hwAlg, mul_assoc, (Algebra.commute_algebraMap_left d⁻¹ i).eq,
-          ← mul_assoc]
-      have hsum : i * (j₀ * (algebraMap ℝ A d)⁻¹)
-          + (j₀ * (algebraMap ℝ A d)⁻¹) * i
-          = (i * j₀ + j₀ * i) * (algebraMap ℝ A d)⁻¹ := by
-        rw [e1, e2, add_mul]
-      rw [hsum, hanti, zero_mul]
+    obtain ⟨c, hc⟩ := exists_mul_algebraMap_mul_self_eq_neg_one hlt hreal
+    refine ⟨j₀ * algebraMap ℝ A c, hc, ?_⟩
+    have e1 : i * (j₀ * algebraMap ℝ A c) = (i * j₀) * algebraMap ℝ A c :=
+      (mul_assoc _ _ _).symm
+    have e2 : (j₀ * algebraMap ℝ A c) * i = (j₀ * i) * algebraMap ℝ A c := by
+      rw [mul_assoc, (Algebra.commute_algebraMap_left c i).eq, ← mul_assoc]
+    have hsum : i * (j₀ * algebraMap ℝ A c) + (j₀ * algebraMap ℝ A c) * i
+        = (i * j₀ + j₀ * i) * algebraMap ℝ A c := by
+      rw [e1, e2, add_mul]
+    rw [hsum, hanti, zero_mul]
 
 -- Helper 18: quaternion basis data from `i`, `j`
 -- (`Quaternion ℝ = QuaternionAlgebra ℝ (-1) 0 (-1)`).

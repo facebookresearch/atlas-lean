@@ -201,10 +201,12 @@ theorem exists_generator_with_residue_minpoly_uniformizer
     rw [← hϖB.maximalIdeal_eq]
     exact hFx_mem
   obtain ⟨w, hw⟩ := (Ideal.mem_span_singleton).mp hFx_span
-  have hderiv : IsUnit (Polynomial.aeval x F.derivative) := by
+  have hIsUnitDerivative :
+      ∀ z : B, residue B z = α → IsUnit (Polynomial.aeval z F.derivative) := by
+    intro z hz
     rw [← residue_ne_zero_iff_isUnit]
     rw [Polynomial.map_aeval_eq_aeval_map (ψ := residue B) (φ := residue A) rfl
-      F.derivative x, ← Polynomial.derivative_map, hF, hx]
+      F.derivative z, ← Polynomial.derivative_map, hF, hz]
     exact (Algebra.IsSeparable.isSeparable _ _).aeval_derivative_ne_zero
       (minpoly.aeval _ _)
   have hϖBmem : ϖB ∈ maximalIdeal B := by
@@ -217,7 +219,7 @@ theorem exists_generator_with_residue_minpoly_uniformizer
     by_cases hw0 : residue B w = 0
     · refine ⟨1, Or.inr rfl, ?_⟩
       simp only [hw0, map_one, one_mul, zero_add]
-      exact (residue_ne_zero_iff_isUnit _).mpr hderiv
+      exact (residue_ne_zero_iff_isUnit _).mpr (hIsUnitDerivative x hx)
     · refine ⟨0, Or.inl rfl, ?_⟩
       simp only [map_zero, zero_mul, add_zero]
       exact hw0
@@ -322,12 +324,6 @@ theorem exists_generator_with_residue_minpoly_uniformizer
     rw [eq_top_iff]
     intro b _
     exact hle Submodule.mem_top
-  have hderivY : IsUnit (Polynomial.aeval y F.derivative) := by
-    rw [← residue_ne_zero_iff_isUnit]
-    rw [Polynomial.map_aeval_eq_aeval_map (ψ := residue B) (φ := residue A) rfl
-      F.derivative y, ← Polynomial.derivative_map, hF, hresy]
-    exact (Algebra.IsSeparable.isSeparable _ _).aeval_derivative_ne_zero
-      (minpoly.aeval _ _)
   have hresgen : Algebra.adjoin (ResidueField A)
       ({residue B y} : Set (ResidueField B)) = ⊤ := by
     rw [hresy]
@@ -338,7 +334,7 @@ theorem exists_generator_with_residue_minpoly_uniformizer
   have hSeq' : Algebra.adjoin A ({y} : Set B) = ⊤ := by
     rw [← hS]
     exact hSeq
-  exact ⟨y, F, hSeq', hresgen, hFmonic, hFmap, hderivY, hmBspan⟩
+  exact ⟨y, F, hSeq', hresgen, hFmonic, hFmap, hIsUnitDerivative y hresy, hmBspan⟩
 
 /-- **Monogenicity of extensions with separable residue field extension.** Let $A$ and $B$ be
 discrete valuation rings with residue fields $\kappa_A$, $\kappa_B$, and let $B$ be an

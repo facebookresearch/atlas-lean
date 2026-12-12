@@ -237,6 +237,18 @@ theorem clusterInter_withinConn_dependsOn {S : Finset (Site d)} {K : Finset (Sit
   · rw [Set.indicator_of_mem hmem, Set.indicator_of_mem (hiff.mp hmem)]
   · rw [Set.indicator_of_notMem hmem, Set.indicator_of_notMem (fun hc => hmem (hiff.mpr hc))]
 
+/-- For `0 ∈ S`, the indicator of the event that the cluster of the origin inside `S` is `K`, the
+origin is connected to `x` inside `S`, and `boundaryOpen d K x y` holds, depends only on the
+edges of `incidentWithinFinset K S` and the edge `s(x, y)`. -/
+private theorem clusterInter_withinConn_boundaryOpen_dependsOn {S K : Finset (Site d)}
+    (hoS : origin d ∈ (S : Set (Site d))) (x y : Site d) :
+    DependsOn ((clusterEvent d (S : Set (Site d)) (origin d) (K : Set (Site d))
+        ∩ withinConnEvent d (S : Set (Site d)) (origin d) x
+        ∩ {ω | boundaryOpen d (K : Set (Site d)) x y ω}).indicator (fun _ => (1 : ℝ)))
+      ((incidentWithinFinset K S ∪ {s(x, y)} : Finset (Sym2 (Site d))) : Set (Sym2 (Site d))) := by
+  rw [Finset.coe_union, Finset.coe_singleton]
+  exact dependsOn_inter (clusterInter_withinConn_dependsOn hoS) (boundaryOpen_dependsOn _ x y)
+
 theorem lastExit_summand_factor (p : ℝ≥0) (hp : p ≤ 1) (S : Finset (Site d))
     (hoS : origin d ∈ (S : Set (Site d))) (K : Finset (Site d)) (x y : Site d) (n : ℕ)
     (hxK : x ∈ K) :
@@ -251,17 +263,10 @@ theorem lastExit_summand_factor (p : ℝ≥0) (hp : p ≤ 1) (S : Finset (Site d
             ∩ {ω | boundaryOpen d (K : Set (Site d)) x y ω})
         * (bernoulliProductMeasure (E := Sym2 (Site d)) p hp).real
             {ω | offClusterBoxCrossing d (K : Set (Site d)) y n ω} := by
-  have hA : DependsOn (((clusterEvent d (S : Set (Site d)) (origin d) (K : Set (Site d))
-        ∩ withinConnEvent d (S : Set (Site d)) (origin d) x)
-        ∩ {ω | boundaryOpen d (K : Set (Site d)) x y ω}).indicator (fun _ => (1 : ℝ)))
-      ((incidentWithinFinset K S : Set (Sym2 (Site d))) ∪ ({s(x, y)} : Set (Sym2 (Site d)))) :=
-    dependsOn_inter (clusterInter_withinConn_dependsOn hoS)
-      (boundaryOpen_dependsOn (K : Set (Site d)) x y)
   refine indep_cylinder_inf p hp _ _ (incidentWithinFinset K S ∪ {s(x, y)})
-    (boxOffCEdges d (K : Set (Site d)) n) ?_ ?_ (offClusterBoxCrossing_dependsOn _ _ _)
-  · exact disjoint_boxOffC_incidentUnion K S x y n hxK
-  · rw [Finset.coe_union, Finset.coe_singleton]
-    exact hA
+    (boxOffCEdges d (K : Set (Site d)) n) ?_
+    (clusterInter_withinConn_boundaryOpen_dependsOn hoS x y) (offClusterBoxCrossing_dependsOn _ _ _)
+  exact disjoint_boxOffC_incidentUnion K S x y n hxK
 
 theorem boundaryEdge_disjoint_within (S : Finset (Site d)) (x y : Site d) (hyS : y ∉ S) :
     Disjoint (edgesWithinFinset S) ({s(x, y)} : Finset (Sym2 (Site d))) := by
@@ -380,17 +385,8 @@ theorem sumK_explored_le (p : ℝ≥0) (hp : p ≤ 1) (S : Finset (Site d))
     clusterEvent d (S : Set (Site d)) (origin d) (K : Set (Site d))
       ∩ withinConnEvent d (S : Set (Site d)) (origin d) x
       ∩ {ω | boundaryOpen d (K : Set (Site d)) x y ω} with hF
-  have hmeas : ∀ K ∈ S.powerset, MeasurableSet (F K) := by
-    intro K _
-    have hdep : DependsOn ((F K).indicator (fun _ => (1:ℝ)))
-        ((incidentWithinFinset K S : Set (Sym2 (Site d))) ∪ ({s(x, y)} : Set (Sym2 (Site d)))) :=
-      dependsOn_inter (clusterInter_withinConn_dependsOn hoS) (boundaryOpen_dependsOn _ x y)
-    rw [show ((incidentWithinFinset K S : Set (Sym2 (Site d)))
-            ∪ ({s(x, y)} : Set (Sym2 (Site d))))
-          = ((incidentWithinFinset K S ∪ {s(x, y)} : Finset (Sym2 (Site d)))
-              : Set (Sym2 (Site d)))
-        from by rw [Finset.coe_union, Finset.coe_singleton]] at hdep
-    exact measurableSet_of_dependsOn hdep
+  have hmeas : ∀ K ∈ S.powerset, MeasurableSet (F K) := fun K _ =>
+    measurableSet_of_dependsOn (clusterInter_withinConn_boundaryOpen_dependsOn hoS x y)
   have hdisj : (S.powerset : Set (Finset (Site d))).PairwiseDisjoint F := by
     intro K _ K' _ hne
     simp only [Function.onFun, hF]
@@ -515,32 +511,13 @@ theorem geometric_subseq_antitone_decay' {f : ℕ → ℝ} {r C : ℝ} {L : ℕ}
     (hL : 1 ≤ L) (hr0 : 0 < r) (hr1 : r < 1) (hC : 0 < C) (hanti : Antitone f)
     (hsub : ∀ k, f (k * L) ≤ C * r ^ k) :
     ∃ c > 0, ∃ C' > 0, ∀ n, f n ≤ C' * Real.exp (-c * n) := by
-  have hlogr_neg : Real.log r < 0 := Real.log_neg hr0 hr1
-  have hLpos : (0 : ℝ) < L := by exact_mod_cast hL
-  set c : ℝ := -(Real.log r) / L with hc_def
-  have hc_pos : 0 < c := by rw [hc_def]; exact div_pos (by linarith) hLpos
-  refine ⟨c, hc_pos, C * r⁻¹, by positivity, fun n => ?_⟩
-  set k := n / L with hk_def
-  have hfn : f n ≤ C * r ^ k := le_trans (hanti (Nat.div_mul_le_self n L)) (hsub k)
-  have hkpos_real : ((n : ℝ) / L - 1) < (k : ℝ) := by
-    have hnlt := Nat.lt_div_mul_add (a := n) (b := L) hL
-    have hkk : (n : ℝ) < (k : ℝ) * L + L := by rw [hk_def]; exact_mod_cast hnlt
-    rw [div_sub_one hLpos.ne', div_lt_iff₀ hLpos]; linarith
-  have hrk : (r : ℝ) ^ (k : ℝ) = Real.exp ((k : ℝ) * Real.log r) := by
-    rw [Real.rpow_def_of_pos hr0]; ring_nf
-  have step2 : (r : ℝ) ^ k ≤ Real.exp (((n : ℝ) / L - 1) * Real.log r) := by
-    rw [show (r : ℝ) ^ k = r ^ (k : ℝ) from (Real.rpow_natCast r k).symm, hrk]
-    exact Real.exp_le_exp.2 (mul_le_mul_of_nonpos_right hkpos_real.le hlogr_neg.le)
-  have step3 : Real.exp (((n : ℝ) / L - 1) * Real.log r) = r⁻¹ * Real.exp (-c * n) := by
-    rw [sub_mul, one_mul, Real.exp_sub, hc_def,
-        show -(-Real.log r / L) * (n : ℝ) = (n / L) * Real.log r from by ring,
-        show Real.exp (Real.log r) = r from Real.exp_log hr0]
-    ring
-  calc f n ≤ C * r ^ k := hfn
-    _ ≤ C * Real.exp (((n : ℝ) / L - 1) * Real.log r) :=
-        mul_le_mul_of_nonneg_left step2 hC.le
-    _ = C * (r⁻¹ * Real.exp (-c * n)) := by rw [step3]
-    _ = C * r⁻¹ * Real.exp (-c * n) := by ring
+  obtain ⟨c, hc, C₁, hC₁, hdecay⟩ :=
+    geometric_subseq_antitone_decay (f := fun n => f n / C) hL hr0 hr1
+      (fun m n hmn => div_le_div_of_nonneg_right (hanti hmn) hC.le)
+      (fun k => (div_le_iff₀' hC).2 (hsub k))
+  refine ⟨c, hc, C * C₁, by positivity, fun n => ?_⟩
+  rw [mul_assoc]
+  exact (div_le_iff₀' hC).1 (hdecay n)
 
 theorem subcritical_geometric (p : ℝ≥0) (hp : p ≤ 1) (S : Finset (Site d))
     (hoS : origin d ∈ (S : Set (Site d))) (hphi : phi d p hp S < 1)

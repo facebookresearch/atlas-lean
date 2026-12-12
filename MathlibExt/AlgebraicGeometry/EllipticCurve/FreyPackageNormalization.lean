@@ -12,7 +12,7 @@ Portions of this file are adapted from:
 `Theorems/Thm_FreyPackage_of_counterexample.lean` and
 `P2M/Sol/S_FreyPackage_of_counterexample.lean`
 (Anthropic, `anthropics/fermats-last-theorem` at `6e837e75355538c7f80bab5b956861e86c4eacc2`):
-Copyright (c) 2026 Anthropic, PBC.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0:
 https://github.com/anthropics/fermats-last-theorem/blob/6e837e75355538c7f80bab5b956861e86c4eacc2/LICENSE
 Authors: Anthropic (project attribution in `formalization.yaml`).

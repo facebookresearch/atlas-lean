@@ -25,7 +25,7 @@ namespace MathlibExt.NumberTheory.BinomialFrobeniusNumberErdosProblem435Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #435, https://www.erdosproblems.com/435 (status PROVED
-(LEAN)). UnsolvedMath record UM-30006867 (`EP-435`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006867 (`EP-435`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `n ≥ 1` (`n = 0` is not a prime power but the question is void for it). The answer is stated as
 `IsGreatest` over the integers that are not such combinations; negative integers are never

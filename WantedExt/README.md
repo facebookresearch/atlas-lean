@@ -1,8 +1,15 @@
 # WantedExt
 
-`WantedExt` records established mathematics whose Lean implementation or proof
-is intentionally deferred. It is separate from the proved libraries so wishlist
-declarations cannot enter them transitively.
+WantedExt holds target statements: established results awaiting Lean proofs, and open problems.
+It is separate from the proved libraries so wishlist declarations cannot enter them
+transitively.
+
+A `theorem_wanted` states its target; it neither proves nor assumes it. A `theorem_wanted`
+named `*_holds` or `*_refuted` names its target statement (for `*_refuted`, the negation of
+the named proposition), not that statement's status: the name does not say that the statement
+has been proved or refuted. Where a docstring states a status, it attributes it to a source and
+that source's date. Renaming is optional: owners may rename such a declaration when they next
+change its file.
 
 Use `theorem_wanted` for propositions and `def_wanted` for missing data or
 constructions. Every module using either command must directly import
@@ -10,8 +17,15 @@ constructions. Every module using either command must directly import
 axioms, or `native_decide` here. Modules may import `MathlibExt`, `CSLibExt`,
 `PhyslibExt`, and `Domains`, but not any test library. Reuse the proved models'
 definitions rather than duplicating them here. No proved library or test
-library may import `WantedExt`. Move completed results to the matching proved
-library.
+library may import `WantedExt`.
+
+Proved results leave WantedExt. A pull request that proves a wanted statement,
+under any name, deletes the `theorem_wanted` and puts a theorem with the same
+full name, statement and docstring in the proving module, so its page stays
+linked. A module that no wanted statement needs is deleted, after what it
+proves moves to a proved library. `scripts/checks/check_wanted_modules.py`
+flags a WantedExt module that declares nothing, and a `theorem_wanted` whose
+full name is also a proved theorem.
 
 ## Splitting an NP-completeness proof
 

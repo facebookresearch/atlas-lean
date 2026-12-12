@@ -24,6 +24,7 @@ into this reusable layer.
 
 Source: Optimization Problems, constant 9a; the modular difference formulation is the
 GREEN-080 source formulation. Known numerical and construction bounds are not assumed here.
+UnsolvedMath record `GREEN-080`, dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 -/
 
 @[expose] public section

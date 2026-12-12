@@ -26,7 +26,7 @@ namespace MathlibExt.Algebra.InvariantRingFiniteGenerationHilbertProblem14Wanted
 /-!
 Source: D. Hilbert, Mathematical problems (Paris, 1900), Bull. Amer. Math. Soc. 8 (1902), 437-479,
 Problem 14, as stated in the UnsolvedMath record HIL-014. UnsolvedMath record UM-00000088
-(`HIL-014`), dataset ulamai/UnsolvedMath v1.8.0.
+(`HIL-014`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The ground field is `ℂ`. A linear algebraic group acting linearly on `ℂ[x₀, …, x_{n-1}]` is
 represented by its image in `GL_n(ℂ)`, a Zariski closed subgroup (`IsAlgebraic`: the invertible

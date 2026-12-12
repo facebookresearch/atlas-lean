@@ -26,7 +26,7 @@ namespace MathlibExt.GraphTheory.RamseyGraphDistinctInducedSizesErdosProblem636W
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #636, https://www.erdosproblems.com/636 (status
-PROVED). UnsolvedMath record UM-30006961 (`EP-636`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30006961 (`EP-636`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The hypothesis 'no complete graph or independent set on `≫ log n` vertices' is `ω(G) < C log n` and
 `α(G) < C log n` for a constant `C > 0` (natural logarithm); the conclusion's constant may depend on

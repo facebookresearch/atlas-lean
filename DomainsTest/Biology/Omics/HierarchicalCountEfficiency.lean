@@ -256,7 +256,7 @@ example {Ω' : Type*} [MeasurableSpace Ω'] {P' : Measure Ω'} [IsProbabilityMea
 At `a = b = σ = 1`, the three-point law `p₀ δ₀ + p₁ δ₁ + p₃ δ₃` with `p₃ = 6 (1 - log 2) / 7`,
 `p₁ = 1 - 3 p₃`, `p₀ = 2 p₃` has `E K = 1` and `E[∑_{j<K} 1/(1+j)] = log 2`, so both score
 equations hold at `(1, 1)`, and `τ = 1 - (59/42)(1 - log 2) ≈ 0.569 > 1/2`, so the
-profile-information condition holds too. (Witness due to the T118 reviewer.) -/
+profile-information condition holds too. -/
 
 /-- The weight of `3`. -/
 noncomputable def pW3 : ℝ := 6 * (1 - log 2) / 7

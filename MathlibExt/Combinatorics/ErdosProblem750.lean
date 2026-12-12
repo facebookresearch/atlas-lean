@@ -10,7 +10,7 @@ LICENSE file in the root directory of this source tree.
 Portions of this file are adapted from:
 
 `FormalConjectures/ErdosProblems/750.lean` (Formal Conjectures):
-Copyright The Formal Conjectures Authors.
+Copyright 2026 The Formal Conjectures Authors.
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 Authors: The Formal Conjectures Authors.
 Adapted portions: the definition of the conjecture and the statement that it holds.
@@ -347,21 +347,46 @@ private theorem arbitrary_error (f : ℕ → ℝ≥0) (hf : Tendsto f atTop atTo
     linarith [NNReal.coe_nonneg (f s.card)]
 
 /--
-**Erdős Problem 750 is true.** The following three statements hold. (i) For every function
-$f : \mathbb{N} \to \mathbb{R}_{\ge 0}$ with $f(m) \to \infty$ as $m \to \infty$ there is a
-simple graph $G$ with infinite chromatic number such that for every $m > 0$, every set $S$ of
-exactly $m$ vertices of $G$ contains an independent set $I$ of $G$ with $|I| \ge m/2 - f(m)$.
-(ii) For every real $\varepsilon > 0$ there is a simple graph $G$ with infinite chromatic number
-such that for every $m > 0$, every set of exactly $m$ vertices of $G$ contains an independent
-set of $G$ with at least $m/2 - \varepsilon m$ elements. (iii) For every real $c > 1/4$ there
-is a simple graph $G$ with infinite chromatic number such that for every $m > 0$, every set of
-exactly $m$ vertices of $G$ contains an independent set of $G$ with at least $m/2 - cm$
-elements.
+**Erdős Problem 750 for nonnegative functions, as a statement.** The statement that the following
+three assertions all hold. (i) For every function $f : \mathbb{N} \to \mathbb{R}_{\ge 0}$ with
+$f(m) \to \infty$ as $m \to \infty$ there is a simple graph $G$ with infinite chromatic number such
+that for every $m > 0$, every set $S$ of exactly $m$ vertices of $G$ contains an independent set $I$
+of $G$ with $|I| \ge m/2 - f(m)$. (ii) For every real $\varepsilon > 0$ there is a simple graph $G$
+with infinite chromatic number such that for every $m > 0$, every set of exactly $m$ vertices of $G$
+contains an independent set of $G$ with at least $m/2 - \varepsilon m$ elements. (iii) For every
+real $c > 1/4$ there is a simple graph $G$ with infinite chromatic number such that for every
+$m > 0$, every set of exactly $m$ vertices of $G$ contains an independent set of $G$ with at least
+$m/2 - cm$ elements.
 
-Source: plby/lean-proofs, src/latest/ErdosProblems/Erdos750.lean
-(theorem erdos_750_independence), pinned revision 8822f7ddef30fadbd92e1c6ab4ed897af356af5e,
-https://github.com/plby/lean-proofs/blob/8822f7ddef30fadbd92e1c6ab4ed897af356af5e/src/latest/ErdosProblems/Erdos750.lean#L41.
-Moved from `OpenConjectures/Combinatorics/ErdosProblem750`.
+As of 7 December 2026, Erdős Problem 750 is solved in that form only: the Lean statement
+`conjecture_holds`, the nonnegative form stated above, is proved in this library (Lean 4, Mathlib
+commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842; axiom check: only `propext`, `Classical.choice`,
+`Quot.sound`, as verified at commit 398e3c3677d0b7ad804cbe247d1529e838b1a9ee).
+
+erdosproblems.com/750 poses: "Let $f(m)$ be some function such that $f(m)\to \infty$ as
+$m\to \infty$. Does there exist a graph $G$ of infinite chromatic number such that every subgraph on
+$m$ vertices contains an independent set of size at least $\frac{m}{2}-f(m)$?" That $f$ takes
+nonnegative values, as in (i), is our reading, and a forced one.
+
+The page also writes: "In [Er69b] Erdős conjectures this for $f(m)=\epsilon m$ for any fixed
+$\epsilon>0$. This follows from a result of Erdős, Hajnal, and Szemerédi [EHS82], as described by
+Sellke in the comments." (for (ii)); "In [ErHa67b] Erdős and Hajnal prove this for $f(m)\geq cm$ for
+all $c>1/4$." (for (iii)); and "The existence of such a graph was proved by GPT 5.5 Pro (prompted by
+Chojecki)." (for (i); unrefereed, and the page names no paper).
+
+The erdosproblems database (`data/problems.yaml` at commit 316743ec, 7 December 2026, lines
+14156–14174) lists Problem 750 with the status "proved (Lean)" (last updated 31 August 2025); its
+`CONTRIBUTING.md` at that commit defines "proved" as "the problem has been solved in the
+affirmative" and "Lean" as "a solution has been formalized in Lean".
+
+Source: https://www.erdosproblems.com/latex/750 (live page, read 7 December 2026), whose references
+are [Er69b] P. Erdős, Problems and results in chromatic graph theory, Proof Techniques in Graph
+Theory (1969), 27–35; [EHS82] P. Erdős, A. Hajnal and E. Szemerédi, On almost bipartite large
+chromatic graphs, Theory and practice of combinatorics (1982), 117–123; [ErHa67b] P. Erdős and A.
+Hajnal, On chromatic graphs, Mat. Lapok (1967), 1–4; the erdosproblems database,
+`data/problems.yaml` (lines 14156–14174) and `CONTRIBUTING.md` at commit
+316743ec72c7aabac8770f0702901bdfb0edb454 (7 December 2026),
+https://github.com/teorth/erdosproblems/blob/316743ec72c7aabac8770f0702901bdfb0edb454/data/problems.yaml#L14156-L14174.
 -/
 public theorem conjecture_holds : conjecture := by
   refine ⟨arbitrary_error, ?_⟩

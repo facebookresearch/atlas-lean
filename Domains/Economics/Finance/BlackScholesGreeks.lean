@@ -148,6 +148,22 @@ theorem blackScholes_phi_identity {S0 K r σ T : ℝ} (hS0 : 0 < S0) (hK : 0 < K
   rw [hlog] at hsq'
   linarith
 
+/-- Chain rule for a call-price shape `A(y) Φ(d₁(y)) - c Φ(d₂(y))`: if `A`, `d₁`, `d₂` have
+derivatives `A'`, `a`, `b` at `x` and the densities satisfy `A(x) φ(d₁(x)) = c φ(d₂(x))`, then
+the derivative at `x` is `A' Φ(d₁(x)) + A(x) φ(d₁(x)) (a - b)`. -/
+private theorem hasDerivAt_mul_cdf_sub_mul_cdf {A d1f d2f : ℝ → ℝ} {A' a b c x : ℝ}
+    (hA : HasDerivAt A A' x) (h1 : HasDerivAt d1f a x) (h2 : HasDerivAt d2f b x)
+    (hident : A x * gaussianPDFReal 0 1 (d1f x) = c * gaussianPDFReal 0 1 (d2f x)) :
+    HasDerivAt (fun y => A y * cdf (gaussianReal 0 1) (d1f y) - c * cdf (gaussianReal 0 1) (d2f y))
+      (A' * cdf (gaussianReal 0 1) (d1f x) + A x * gaussianPDFReal 0 1 (d1f x) * (a - b)) x := by
+  have hPhi1 := (hasDerivAt_stdNormal_cdf (d1f x)).comp x h1
+  have hPhi2 := (hasDerivAt_stdNormal_cdf (d2f x)).comp x h2
+  have hTerm1 := hA.mul hPhi1
+  have hTerm2 := hPhi2.const_mul c
+  refine (hTerm1.sub hTerm2).congr_deriv ?_
+  simp only [Function.comp_apply]
+  linear_combination b * hident
+
 /-- Delta (FI17.T03): for `S0, K, σ, T > 0`, the derivative of the Black-Scholes call price with
 respect to `S0` is `Φ(d₁)`. Chain rule through `d₁` and `d₂`: both have the
 same `S0`-derivative `1 / (S0 σ √T)`, so the density terms cancel by the
@@ -156,40 +172,10 @@ theorem hasDerivAt_blackScholesCall_S0 {S0 K r σ T : ℝ} (hS0 : 0 < S0) (hK : 
     (hσ : 0 < σ) (hT : 0 < T) :
     HasDerivAt (fun S => blackScholesCall S K r σ T)
       (blackScholesDelta S0 K r σ T) S0 := by
-  have hd1 := hasDerivAt_d1_S0 S0 K r σ T hS0 hK
-  have hd2 := hasDerivAt_d2_S0 S0 K r σ T hS0 hK
-  have hPhi1 : HasDerivAt (fun S => cdf (gaussianReal 0 1) (d1 S K r σ T))
-      (gaussianPDFReal 0 1 (d1 S0 K r σ T) * ((1 / S0) / (σ * √T))) S0 :=
-    (hasDerivAt_stdNormal_cdf (d1 S0 K r σ T)).comp S0 hd1
-  have hPhi2 : HasDerivAt (fun S => cdf (gaussianReal 0 1) (d2 S K r σ T))
-      (gaussianPDFReal 0 1 (d2 S0 K r σ T) * ((1 / S0) / (σ * √T))) S0 :=
-    (hasDerivAt_stdNormal_cdf (d2 S0 K r σ T)).comp S0 hd2
-  have hId : HasDerivAt (fun S : ℝ => S) 1 S0 := hasDerivAt_id' S0
-  have hTerm1 : HasDerivAt (fun S => S * cdf (gaussianReal 0 1) (d1 S K r σ T))
-      (1 * cdf (gaussianReal 0 1) (d1 S0 K r σ T)
-        + S0 * (gaussianPDFReal 0 1 (d1 S0 K r σ T) * ((1 / S0) / (σ * √T)))) S0 :=
-    hId.mul hPhi1
-  have hTerm2 : HasDerivAt (fun S => K * exp (-(r * T)) * cdf (gaussianReal 0 1) (d2 S K r σ T))
-      (K * exp (-(r * T)) * (gaussianPDFReal 0 1 (d2 S0 K r σ T) * ((1 / S0) / (σ * √T)))) S0 :=
-    hPhi2.const_mul _
-  have hCall : HasDerivAt
-      (fun S => S * cdf (gaussianReal 0 1) (d1 S K r σ T)
-        - K * exp (-(r * T)) * cdf (gaussianReal 0 1) (d2 S K r σ T))
-      ((1 * cdf (gaussianReal 0 1) (d1 S0 K r σ T)
-        + S0 * (gaussianPDFReal 0 1 (d1 S0 K r σ T) * ((1 / S0) / (σ * √T))))
-        - K * exp (-(r * T)) * (gaussianPDFReal 0 1 (d2 S0 K r σ T) * ((1 / S0) / (σ * √T)))) S0 :=
-    hTerm1.sub hTerm2
-  have hexpr : (1 * cdf (gaussianReal 0 1) (d1 S0 K r σ T)
-        + S0 * (gaussianPDFReal 0 1 (d1 S0 K r σ T) * ((1 / S0) / (σ * √T))))
-        - K * exp (-(r * T)) * (gaussianPDFReal 0 1 (d2 S0 K r σ T) * ((1 / S0) / (σ * √T)))
-      = blackScholesDelta S0 K r σ T := by
-    unfold blackScholesDelta
-    have hident : S0 * gaussianPDFReal 0 1 (d1 S0 K r σ T) =
-        K * exp (-(r * T)) * gaussianPDFReal 0 1 (d2 S0 K r σ T) :=
-      blackScholes_phi_identity hS0 hK hσ hT
-    linear_combination ((1 / S0) / (σ * √T)) * hident
-  rw [hexpr] at hCall
-  simpa [blackScholesCall] using hCall
+  have hCall := hasDerivAt_mul_cdf_sub_mul_cdf (hasDerivAt_id' S0)
+    (hasDerivAt_d1_S0 S0 K r σ T hS0 hK) (hasDerivAt_d2_S0 S0 K r σ T hS0 hK)
+    (blackScholes_phi_identity hS0 hK hσ hT)
+  simpa [blackScholesCall, blackScholesDelta] using hCall
 
 /-- Vega (FI17.T03): for `S0, K, σ, T > 0`, the derivative of the Black-Scholes call price with
 respect to `σ` is `S0 φ(d₁) √T`. Chain rule: `d₂ = d₁ - σ √T`, so its
@@ -203,34 +189,9 @@ theorem hasDerivAt_blackScholesCall_sigma {S0 K r σ T : ℝ} (hS0 : 0 < S0) (hK
   have hD : HasDerivAt (fun s : ℝ => s * √T) (√T) σ := by
     simpa using (hasDerivAt_id' σ).mul_const (√T)
   have hd2 : HasDerivAt (fun s => d2 S0 K r s T) (d1' - √T) σ := hd1.sub hD
-  have hPhi1 : HasDerivAt (fun s => cdf (gaussianReal 0 1) (d1 S0 K r s T))
-      (gaussianPDFReal 0 1 (d1 S0 K r σ T) * d1') σ :=
-    (hasDerivAt_stdNormal_cdf (d1 S0 K r σ T)).comp σ hd1
-  have hPhi2 : HasDerivAt (fun s => cdf (gaussianReal 0 1) (d2 S0 K r s T))
-      (gaussianPDFReal 0 1 (d2 S0 K r σ T) * (d1' - √T)) σ :=
-    (hasDerivAt_stdNormal_cdf (d2 S0 K r σ T)).comp σ hd2
-  have hTerm1 : HasDerivAt (fun s => S0 * cdf (gaussianReal 0 1) (d1 S0 K r s T))
-      (S0 * (gaussianPDFReal 0 1 (d1 S0 K r σ T) * d1')) σ :=
-    hPhi1.const_mul S0
-  have hTerm2 : HasDerivAt (fun s => K * exp (-(r * T)) * cdf (gaussianReal 0 1) (d2 S0 K r s T))
-      (K * exp (-(r * T)) * (gaussianPDFReal 0 1 (d2 S0 K r σ T) * (d1' - √T))) σ :=
-    hPhi2.const_mul _
-  have hCall : HasDerivAt
-      (fun s => S0 * cdf (gaussianReal 0 1) (d1 S0 K r s T)
-        - K * exp (-(r * T)) * cdf (gaussianReal 0 1) (d2 S0 K r s T))
-      (S0 * (gaussianPDFReal 0 1 (d1 S0 K r σ T) * d1')
-        - K * exp (-(r * T)) * (gaussianPDFReal 0 1 (d2 S0 K r σ T) * (d1' - √T))) σ :=
-    hTerm1.sub hTerm2
-  have hexpr : S0 * (gaussianPDFReal 0 1 (d1 S0 K r σ T) * d1')
-        - K * exp (-(r * T)) * (gaussianPDFReal 0 1 (d2 S0 K r σ T) * (d1' - √T))
-      = blackScholesVega S0 K r σ T := by
-    unfold blackScholesVega
-    have hident : S0 * gaussianPDFReal 0 1 (d1 S0 K r σ T) =
-        K * exp (-(r * T)) * gaussianPDFReal 0 1 (d2 S0 K r σ T) :=
-      blackScholes_phi_identity hS0 hK hσ hT
-    linear_combination (d1' - √T) * hident
-  rw [hexpr] at hCall
-  simpa [blackScholesCall] using hCall
+  have hCall := hasDerivAt_mul_cdf_sub_mul_cdf (hasDerivAt_const σ S0) hd1 hd2
+    (blackScholes_phi_identity hS0 hK hσ hT)
+  simpa [blackScholesCall, blackScholesVega] using hCall
 
 /-- Positive vega (FI17.T03): vega is strictly positive on `S0, K, σ, T > 0`,
 since the Gaussian density is strictly positive and `S0 √T > 0`. -/

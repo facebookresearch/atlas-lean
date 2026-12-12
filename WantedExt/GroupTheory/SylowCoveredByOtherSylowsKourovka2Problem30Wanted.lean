@@ -27,7 +27,7 @@ namespace MathlibExt.GroupTheory.SylowCoveredByOtherSylowsKourovka2Problem30Want
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 2.30 (P. G.
 Kontorovich, A. L. Starostin). UnsolvedMath record UM-00700105 (`KOU-2.30`), dataset
-ulamai/UnsolvedMath v1.8.0.
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Stated for every prime `p`, as answered. "Covered" means the Sylow subgroup is contained in the
 union of the other Sylow `p`-subgroups (Mathlib's `Sylow p G`).

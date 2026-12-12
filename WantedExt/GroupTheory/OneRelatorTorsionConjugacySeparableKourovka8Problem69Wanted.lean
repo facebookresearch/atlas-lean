@@ -18,7 +18,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.GroupTheory.OrderOfElement
 public import Mathlib.GroupTheory.PresentedGroup
-public import WantedExt.GroupTheory.KourovkaNotebookShared
+public import MathlibExt.GroupTheory.KourovkaNotebookShared
 
 @[expose] public section
 
@@ -27,11 +27,11 @@ namespace MathlibExt.GroupTheory.OneRelatorTorsionConjugacySeparableKourovka8Pro
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 8.69 (C. Y.
-Tang). UnsolvedMath record UM-00700517 (`KOU-8.69`), dataset ulamai/UnsolvedMath v1.8.0.
+Tang). UnsolvedMath record UM-00700517 (`KOU-8.69`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 A one-relator group is `⟨x₁, …, xₙ | r⟩` (Mathlib's `PresentedGroup` on `Fin n`); non-trivial
 torsion means a non-trivial element of finite order. Conjugacy separable is `IsConjugacySeparable`
-(`WantedExt/GroupTheory/KourovkaNotebookShared.lean`): elements conjugate in every finite quotient
+(`MathlibExt/GroupTheory/KourovkaNotebookShared.lean`): elements conjugate in every finite quotient
 are conjugate.
 -/
 

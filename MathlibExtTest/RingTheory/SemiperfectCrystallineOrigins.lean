@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.RingTheory.SemiperfectCrystallinePeriodRings
+import MathlibExt.RingTheory.WittVector.Frobenius
 
 /-!
 The full original Witt kernel, literal p-completion and literal p-localization
@@ -55,6 +56,35 @@ example (hR : IsSemiperfect p R) (F : HullFrobenius (A := A))
     ((WantedExt.RingTheory.SemiperfectCrystallinePeriodRings.completedWittPDFrobenius
       p R hR A F).projection n) x
 
+open WantedExt.RingTheory.SemiperfectCrystallinePeriodRings
+
+-- Check the constructed map on every divided power of a Witt element of the full kernel.
+example (hR : IsSemiperfect p R) (x : WittRing p R) (hx : x ∈ reductionIdeal p R) (n : ℕ) :
+    (universalWittPDFrobenius p R hR A).hom (A.algebra.dividedPowers.dpow n (A.algebra.scalars x)) =
+      A.algebra.dividedPowers.dpow n (A.algebra.scalars (WittVector.frobenius x)) := by
+  let F := universalWittPDFrobenius p R hR A
+  have hx' := A.algebra.kernel_mem (Ideal.mem_map_of_mem A.algebra.scalars hx)
+  exact (F.dividedPowers.map_dpow hx').trans
+    (congrArg (A.algebra.dividedPowers.dpow n) (RingHom.congr_fun F.coefficients x))
+
+example (hR : IsSemiperfect p R) (z : PadicInt p) :
+    (universalWittPDFrobenius p R hR A).hom (A.algebra.scalars (padicScalars p R z)) =
+      A.algebra.scalars (padicScalars p R z) := by
+  have h := RingHom.congr_fun (universalWittPDFrobenius p R hR A).coefficients (padicScalars p R z)
+  simpa only [RingHom.comp_apply, padicScalars, ← WittVector.map_frobenius,
+    WittVector.frobenius_zmodp] using h
+
+-- An identity map would also fix the p-adic scalars, but not lift Frobenius on a moved residue.
+example (hR : IsSemiperfect p R) (E : ResidueIdentification A) (x : WittRing p R)
+    (hx : reduction p R (WittVector.frobenius x) ≠ reduction p R x) :
+    (universalWittPDFrobenius p R hR A).hom (A.algebra.scalars x) ≠ A.algebra.scalars x := by
+  intro fixed
+  apply hx
+  rw [← E.coefficients, ← E.coefficients]
+  have h := RingHom.congr_fun (universalWittPDFrobenius p R hR A).coefficients x
+  exact congrArg (fun a => E.equiv (Ideal.Quotient.mk A.algebra.ideal a)) (h.symm.trans fixed)
+
+#print axioms WantedExt.RingTheory.SemiperfectCrystallinePeriodRings.universalWittPDFrobenius
 #print axioms MathlibExt.RingTheory.SemiperfectWittPDEnvelopes.reduction
 #print axioms MathlibExt.RingTheory.SemiperfectWittPDEnvelopes.padicScalars
 #print axioms MathlibExt.RingTheory.SemiperfectWittPDEnvelopes.UniversalEnvelope.to_unique

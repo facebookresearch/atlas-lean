@@ -114,7 +114,11 @@ theorem sqrt_nbVariance_mul_nbInvSqrtVar {α : ℝ} (hα : 0 ≤ α) (β : E) (x
     √(nbVariance α (countMean β x t)) * nbInvSqrtVar α β x t = 1 :=
   mul_inv_cancel₀ (Real.sqrt_pos.2 (nbVariance_pos hα (countMean_pos β x t))).ne'
 
-/-- The scalar coefficient `Q_st w_s w_t μ_s` of `(y_t - μ_t) • x s` in the score. -/
+/-- **Coefficients of the count generalized estimating equation score.** For an inverse working
+correlation $Q$, a dispersion $\alpha$, coefficients $\beta$ and covariate vectors $x_t$ in a real
+inner product space, let $\mu_t = e^{\langle x_t, \beta\rangle}$, $v(m) = m + \alpha m^2$ and
+$w_t = v(\mu_t)^{-1/2}$. The coefficient of $(y_t - \mu_t)x_s$ in the count GEE score is
+$Q_{st}w_sw_t\mu_s$. -/
 noncomputable def countGEECoeff (Q : Matrix T T ℝ) (α : ℝ) (β : E) (x : T → E) (s t : T) : ℝ :=
   Q s t * nbInvSqrtVar α β x s * nbInvSqrtVar α β x t * countMean β x s
 
@@ -193,8 +197,17 @@ theorem hasFDerivAt_countGEEScore {α : ℝ} (hα : 0 ≤ α) (Q : Matrix T T �
   exact (differentiableAt_countGEECoeff hα Q β z.1 s t).hasFDerivAt.fun_mul
     ((hasFDerivAt_countMean β z.1 t).const_sub (z.2 t))
 
-/-- The Jacobian of the count GEE score: a residual-weighted term minus the model-based
-information `Dᵀ V⁻¹ D`. -/
+/-- **Jacobian of the count GEE score.** For clusters $z = (x, y)$ with covariate vectors
+$x_t \in E$ (a real inner product space) and counts $y_t$ over finitely many occasions $t$, let
+$\mu_t(\beta) = e^{\langle x_t, \beta\rangle}$, $v(m) = m + \alpha m^2$ the negative binomial
+working variance with dispersion $\alpha \ge 0$, $w_t = v(\mu_t)^{-1/2}$ and $Q$ an inverse working
+correlation matrix; the count GEE score is
+$\psi(\beta; z) = \sum_{s,t}Q_{st}w_sw_t\mu_s(y_t - \mu_t)x_s$ and the model-based information is
+$\mathcal I(\beta; x) = \sum_{s,t}Q_{st}w_sw_t\mu_s\mu_t\,x_sx_t^\top$. Then the Jacobian of
+$\beta \mapsto \psi(\beta; z)$ is
+$h\mapsto\sum_{s,t}(y_t-\mu_t)\langle\nabla_\beta c_{st}(\beta),h\rangle x_s-\mathcal I(\beta;x)h$,
+where $c_{st} = Q_{st}w_sw_t\mu_s$; in matrix form
+$\sum_{s,t}(y_t - \mu_t)x_s\nabla_\beta c_{st}^\top - \mathcal I(\beta; x)$. -/
 theorem fderiv_countGEEScore {α : ℝ} (hα : 0 ≤ α) (Q : Matrix T T ℝ) (β : E)
     (z : (T → E) × (T → ℝ)) :
     fderiv ℝ (fun b => countGEEScore Q α b z) β =
@@ -284,10 +297,10 @@ theorem integral_inner_countGEEScore_sq [DecidableEq T] {α : ℝ} (hα : 0 ≤ 
 
 variable [MeasurableSpace E] [FiniteDimensional ℝ E]
 
-/-- A sum of conditionally centered residuals times covariate-only weights has mean zero under
-`μx ⊗ₘ κ`: if `∫ y_t d(κ x) = m x t` for `μx`-almost every `x`, then
-`∫ ∑_t (y_t - m x t) • G t x = 0`. No measurability of `G` is needed beyond the joint
-integrability of the sum. -/
+/-- **Conditionally centred residuals with covariate weights have mean zero.** Let $\mu_x$ be
+s-finite and $\kappa$ a Markov kernel such that, for $\mu_x$-almost every $x$, each $y_t$ is
+$\kappa(x)$-integrable with $\int y_t\,d\kappa(x) = m_t(x)$. If $\sum_t(y_t - m_t(x))G_t(x)$, with
+$G_t(x)$ in a real Banach space, is integrable under $\mu_x \otimes \kappa$, its integral is $0$. -/
 theorem integral_sum_residual_smul_compProd_eq_zero {X : Type*} [MeasurableSpace X]
     {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F] {μx : Measure X}
     [SFinite μx]
@@ -305,9 +318,17 @@ theorem integral_sum_residual_smul_compProd_eq_zero {X : Type*} [MeasurableSpace
   rw [integral_smul_const, integral_sub (hx t).1 (integrable_const _), (hx t).2, integral_const]
   simp
 
-/-- **Unbiasedness of the count GEE.** If the log-link conditional mean is correct at `β₀`,
-`E[y_t | x] = exp ⟪x t, β₀⟫`, then the count GEE score has mean zero at `β₀`, for every
-dispersion `α` and every inverse working correlation `Q`. -/
+/-- **Unbiasedness of the count generalized estimating equation.** For clusters $z = (x, y)$ with
+covariate vectors $x_t \in E$ (a finite-dimensional real inner product space) and counts $y_t$ over
+finitely many occasions $t$, let $\mu_t(\beta) = e^{\langle x_t, \beta\rangle}$,
+$v(m) = m + \alpha m^2$ the negative binomial working variance with dispersion $\alpha \ge 0$,
+$w_t = v(\mu_t)^{-1/2}$ and $Q$ an inverse working correlation matrix; the count GEE score is
+$\psi(\beta; z) = \sum_{s,t}Q_{st}w_sw_t\mu_s(y_t - \mu_t)x_s$ and the model-based information is
+$\mathcal I(\beta; x) = \sum_{s,t}Q_{st}w_sw_t\mu_s\mu_t\,x_sx_t^\top$. Let clusters have law
+$\mu_x \otimes \kappa$ (covariates of an s-finite law $\mu_x$, counts from a Markov kernel $\kappa$)
+with correct log-link conditional mean at $\beta_0$: $\int y_t\,d\kappa(x) = \mu_t(\beta_0)$ for
+almost every $x$. If $\psi(\beta_0; \cdot)$ is integrable, then $\mathbb{E}[\psi(\beta_0; z)] = 0$
+for every dispersion $\alpha$ and every inverse working correlation $Q$. -/
 theorem integral_countGEEScore_eq_zero {μx : Measure (T → E)} [SFinite μx]
     {κ : Kernel (T → E) (T → ℝ)} [IsMarkovKernel κ] (Q : Matrix T T ℝ) (α : ℝ) {β₀ : E}
     (hy : ∀ᵐ x ∂μx, ∀ t, Integrable (fun y : T → ℝ => y t) (κ x) ∧
@@ -454,12 +475,28 @@ theorem tendstoInDistribution_sqrt_smul_sub_countGEE
   rw [hbread, ringInverse_neg] at h
   simpa only [neg_apply, neg_neg] using h
 
-/-- **Model-based limit under a correct NB working covariance.** If, in addition, the
-conditional second moments of the counts about the model mean are those of the NB working
-covariance, `v(μ_s)^{1/2} v(μ_t)^{1/2} R_st` with `Q R = 1`, then the meat equals the bread `A`
-and `√n (β̂ₙ - β₀) → A⁻¹ Y` with `⟪Y, t⟫ ~ N(0, ⟪A t, t⟫)`: the sandwich `A⁻¹ A A⁻ᵀ` is the
-model-based covariance `A⁻¹`, since the second-moment hypothesis forces `R`, hence `Q` and `A`,
-to be symmetric. -/
+/-- **Model-based limit of the count generalized estimating equation.** For clusters $z = (x, y)$
+with covariate vectors $x_t \in E$ (a finite-dimensional real inner product space) and counts $y_t$
+over finitely many occasions $t$, let $\mu_t(\beta) = e^{\langle x_t, \beta\rangle}$,
+$v(m) = m + \alpha m^2$ the negative binomial working variance with dispersion $\alpha \ge 0$,
+$w_t = v(\mu_t)^{-1/2}$ and $Q$ an inverse working correlation matrix; the count GEE score is
+$\psi(\beta; z) = \sum_{s,t}Q_{st}w_sw_t\mu_s(y_t - \mu_t)x_s$ and the model-based information is
+$\mathcal I(\beta; x) = \sum_{s,t}Q_{st}w_sw_t\mu_s\mu_t\,x_sx_t^\top$. Let clusters $z_i$ be
+mutually independent random elements of a probability space, with law $\mu_x \otimes \kappa$
+($\mu_x$ a probability measure), with conditionally integrable counts and correct log-link
+conditional mean at $\beta_0$ ($\int y_t\,d\kappa(x) = \mu_t(\beta_0)$ for almost every $x$), any
+dispersion $\alpha \ge 0$ and an inverse working correlation $Q$. Suppose the counts are
+conditionally square-integrable with conditional second moments about $\mu(\beta_0)$ equal to
+$v(\mu_s)^{1/2}v(\mu_t)^{1/2}R_{st}$, where $QR = I$. Assume $\delta > 0$ and a measurable
+integrable envelope $M$ with
+$\|\partial_\beta\psi(\beta; z) - \partial_\beta\psi(\beta_0; z)\| \le M(z)\|\beta - \beta_0\|$ for
+all $z$ and all $\beta$ within $\delta$ of $\beta_0$; that $\|\psi(\beta_0; z)\|^2$ is integrable;
+that $\partial_\beta\psi(\beta_0; z)$ is strongly measurable and integrable; and that
+$\mathcal I(\beta_0; x)$ is integrable, with $A = \mathbb{E}[\mathcal I(\beta_0; x)]$ invertible.
+Let $\hat\beta_n$ be almost everywhere measurable and consistent, with
+$\sum_{i<n}\psi(\hat\beta_n; z_i) = 0$ with probability tending to one, and let $Y$ be almost
+everywhere measurable. Then $\sqrt n(\hat\beta_n - \beta_0)$ converges in distribution to $A^{-1}Y$
+with $\langle Y, t\rangle \sim \mathcal N(0, \langle At, t\rangle)$. -/
 theorem tendstoInDistribution_sqrt_smul_sub_countGEE_modelBased [DecidableEq T]
     {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
     {Ω' : Type*} [MeasurableSpace Ω'] {P' : Measure Ω'} [IsProbabilityMeasure P']

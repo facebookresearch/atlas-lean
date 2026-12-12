@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Analysis/Complex/ArgumentPrinciple.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c1c5055c3b2ae9628d2477622012a01f29dc12aeca93329065347b4357dbfca1", "rationale": "Record the ATLAS-side changes already merged in 59e4f9950d98b221258e28b261726b9733f68317 (Restate complex analysis docstrings flagged by the Atlas wiki audit); the previous published hash predates those changes. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "0930e7dcb734ffbd6e8b9178f8b9e296a67a41d5ac27f2a6511f5c3a3d0aac7b"}
-  ]
-}

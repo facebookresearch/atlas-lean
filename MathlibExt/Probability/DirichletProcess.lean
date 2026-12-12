@@ -74,7 +74,7 @@ of `Beta(1, α)` (the `E[x²]` case is the general `integral_sq_betaMeasure`).
 
 For finite measurable partitions with positive `H`-mass in each cell, the Dirichlet marginal
 law is proved by `map_dirichletProcess_partition` in `DirichletProcessMarginals`.
-Ferguson's conjugacy remains wanted in `WantedExt/Probability/DirichletProcessWanted.lean`.
+Ferguson's conjugacy is proved in `DirichletProcessConjugacy`.
 
 ## Applications
 

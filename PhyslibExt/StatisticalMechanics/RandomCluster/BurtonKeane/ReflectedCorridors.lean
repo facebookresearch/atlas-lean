@@ -92,68 +92,48 @@ def bcor_Corridors (n : ℕ) (u₁ u₂ u₃ : Site 2) : Prop :=
       (∀ z, z ∈ P₁.support → z ∈ P₃.support → z = ![0, 0]) ∧
       (∀ z, z ∈ P₂.support → z ∈ P₃.support → z = ![0, 0])
 
+/-- Corridors to `u₁, u₂, u₃` in `B_n` give corridors to `φ u₁, φ u₂, φ u₃`, for any automorphism
+`φ` of the square lattice that fixes the origin and maps `B_n` into itself. -/
+private lemma bcor_corridors_map {n : ℕ} {u₁ u₂ u₃ : Site 2}
+    (φ : hypercubicLattice 2 ≃g hypercubicLattice 2) (h0 : φ ![0, 0] = ![0, 0])
+    (hbox : ∀ x ∈ box 2 n, φ x ∈ box 2 n) (hC : bcor_Corridors n u₁ u₂ u₃) :
+    bcor_Corridors n (φ u₁) (φ u₂) (φ u₃) := by
+  obtain ⟨P₁, P₂, P₃, hp1, hp2, hp3, hb1, hb2, hb3, hd12, hd13, hd23⟩ := hC
+  let Q {u : Site 2} (P : (hypercubicLattice 2).Walk ![0, 0] u) :
+      (hypercubicLattice 2).Walk ![0, 0] (φ u) :=
+    (P.map φ.toHom).copy h0 rfl
+  have hs {u : Site 2} (P : (hypercubicLattice 2).Walk ![0, 0] u) :
+      (Q P).support = P.support.map φ.toHom :=
+    (Walk.support_copy _ _ _).trans (Walk.support_map _ _)
+  have hq {u : Site 2} {P : (hypercubicLattice 2).Walk ![0, 0] u} (hp : P.IsPath) :
+      (Q P).IsPath :=
+    (Walk.isPath_copy _ _ _).2 (hp.map φ.injective)
+  have hb {u : Site 2} {P : (hypercubicLattice 2).Walk ![0, 0] u}
+      (hb : ∀ z ∈ P.support, z ∈ box 2 n) : ∀ z ∈ (Q P).support, z ∈ box 2 n := by
+    intro z hz
+    rw [hs, List.mem_map] at hz
+    obtain ⟨x, hx, rfl⟩ := hz
+    exact hbox x (hb x hx)
+  have hd {u v : Site 2} {P : (hypercubicLattice 2).Walk ![0, 0] u}
+      {P' : (hypercubicLattice 2).Walk ![0, 0] v}
+      (hd : ∀ z, z ∈ P.support → z ∈ P'.support → z = ![0, 0]) :
+      ∀ z, z ∈ (Q P).support → z ∈ (Q P').support → z = ![0, 0] := by
+    intro z hz hz'
+    rw [hs, List.mem_map] at hz hz'
+    obtain ⟨x, hx, rfl⟩ := hz
+    obtain ⟨y, hy, heq⟩ := hz'
+    obtain rfl : x = y := φ.injective heq.symm
+    exact (congrArg φ (hd x hx hy)).trans h0
+  exact ⟨Q P₁, Q P₂, Q P₃, hq hp1, hq hp2, hq hp3, hb hb1, hb hb2, hb hb3,
+    hd hd12, hd hd13, hd hd23⟩
+
 lemma bcor_corridors_rot90 {n : ℕ} {u₁ u₂ u₃ : Site 2}
     (hC : bcor_Corridors n u₁ u₂ u₃) :
     bcor_Corridors n (rot90Fun u₁) (rot90Fun u₂) (rot90Fun u₃) := by
-  obtain ⟨P₁, P₂, P₃, hp1, hp2, hp3, hb1, hb2, hb3, hd12, hd13, hd23⟩ := hC
   have hstart : rot90Fun ![0, 0] = (![0, 0] : Site 2) := by
     rw [rot90Fun_apply]
     rfl
-  let M₁ := P₁.map rot90Iso.toHom
-  let M₂ := P₂.map rot90Iso.toHom
-  let M₃ := P₃.map rot90Iso.toHom
-  let Q₁ : (hypercubicLattice 2).Walk ![0, 0] (rot90Fun u₁) := M₁.copy hstart rfl
-  let Q₂ : (hypercubicLattice 2).Walk ![0, 0] (rot90Fun u₂) := M₂.copy hstart rfl
-  let Q₃ : (hypercubicLattice 2).Walk ![0, 0] (rot90Fun u₃) := M₃.copy hstart rfl
-  have hq1 : Q₁.IsPath := (Walk.isPath_copy _ _ _).2 (hp1.map rot90Iso.injective)
-  have hs1 : Q₁.support = P₁.support.map rot90Iso.toHom :=
-    (Walk.support_copy _ _ _).trans (Walk.support_map _ _)
-  have hq2 : Q₂.IsPath := (Walk.isPath_copy _ _ _).2 (hp2.map rot90Iso.injective)
-  have hs2 : Q₂.support = P₂.support.map rot90Iso.toHom :=
-    (Walk.support_copy _ _ _).trans (Walk.support_map _ _)
-  have hq3 : Q₃.IsPath := (Walk.isPath_copy _ _ _).2 (hp3.map rot90Iso.injective)
-  have hs3 : Q₃.support = P₃.support.map rot90Iso.toHom :=
-    (Walk.support_copy _ _ _).trans (Walk.support_map _ _)
-  refine ⟨Q₁, Q₂, Q₃, hq1, hq2, hq3, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · intro z hz
-    rw [hs1, List.mem_map] at hz
-    obtain ⟨x, hx, rfl⟩ := hz
-    exact Lattice.rot90Fun_mem_box _ (hb1 x hx)
-  · intro z hz
-    rw [hs2, List.mem_map] at hz
-    obtain ⟨x, hx, rfl⟩ := hz
-    exact Lattice.rot90Fun_mem_box _ (hb2 x hx)
-  · intro z hz
-    rw [hs3, List.mem_map] at hz
-    obtain ⟨x, hx, rfl⟩ := hz
-    exact Lattice.rot90Fun_mem_box _ (hb3 x hx)
-  · intro z hz1 hz2
-    rw [hs1, List.mem_map] at hz1
-    rw [hs2, List.mem_map] at hz2
-    obtain ⟨x, hx, rfl⟩ := hz1
-    obtain ⟨y, hy, heq⟩ := hz2
-    have hxy : x = y := rot90Equiv.injective (by
-      simpa [rot90Equiv_apply] using heq.symm)
-    subst y
-    simpa [rot90Fun_apply] using congrArg rot90Fun (hd12 x hx hy)
-  · intro z hz1 hz3
-    rw [hs1, List.mem_map] at hz1
-    rw [hs3, List.mem_map] at hz3
-    obtain ⟨x, hx, rfl⟩ := hz1
-    obtain ⟨y, hy, heq⟩ := hz3
-    have hxy : x = y := rot90Equiv.injective (by
-      simpa [rot90Equiv_apply] using heq.symm)
-    subst y
-    simpa [rot90Fun_apply] using congrArg rot90Fun (hd13 x hx hy)
-  · intro z hz2 hz3
-    rw [hs2, List.mem_map] at hz2
-    rw [hs3, List.mem_map] at hz3
-    obtain ⟨x, hx, rfl⟩ := hz2
-    obtain ⟨y, hy, heq⟩ := hz3
-    have hxy : x = y := rot90Equiv.injective (by
-      simpa [rot90Equiv_apply] using heq.symm)
-    subst y
-    simpa [rot90Fun_apply] using congrArg rot90Fun (hd23 x hx hy)
+  exact bcor_corridors_map rot90Iso hstart (fun x hx ↦ rot90Fun_mem_box n hx) hC
 
 lemma bcor_corridors_rot90_iterate (k : ℕ) {n : ℕ} {u₁ u₂ u₃ : Site 2}
     (hC : bcor_Corridors n u₁ u₂ u₃) :
@@ -217,60 +197,8 @@ lemma bcor_refl_mem_box {n : ℕ} {x : Site 2} (hx : x ∈ box 2 n) :
 lemma bcor_corridors_refl {n : ℕ} {u₁ u₂ u₃ : Site 2}
     (hC : bcor_Corridors n u₁ u₂ u₃) :
     bcor_Corridors n (bcor_reflFun u₁) (bcor_reflFun u₂) (bcor_reflFun u₃) := by
-  obtain ⟨P₁, P₂, P₃, hp1, hp2, hp3, hb1, hb2, hb3, hd12, hd13, hd23⟩ := hC
   have hstart : bcor_reflFun ![0, 0] = (![0, 0] : Site 2) := by simp
-  let M₁ := P₁.map bcor_reflIso.toHom
-  let M₂ := P₂.map bcor_reflIso.toHom
-  let M₃ := P₃.map bcor_reflIso.toHom
-  let Q₁ : (hypercubicLattice 2).Walk ![0, 0] (bcor_reflFun u₁) := M₁.copy hstart rfl
-  let Q₂ : (hypercubicLattice 2).Walk ![0, 0] (bcor_reflFun u₂) := M₂.copy hstart rfl
-  let Q₃ : (hypercubicLattice 2).Walk ![0, 0] (bcor_reflFun u₃) := M₃.copy hstart rfl
-  have hq1 : Q₁.IsPath := (Walk.isPath_copy _ _ _).2 (hp1.map bcor_reflEquiv.injective)
-  have hs1 : Q₁.support = P₁.support.map bcor_reflIso.toHom :=
-    (Walk.support_copy _ _ _).trans (Walk.support_map _ _)
-  have hq2 : Q₂.IsPath := (Walk.isPath_copy _ _ _).2 (hp2.map bcor_reflEquiv.injective)
-  have hs2 : Q₂.support = P₂.support.map bcor_reflIso.toHom :=
-    (Walk.support_copy _ _ _).trans (Walk.support_map _ _)
-  have hq3 : Q₃.IsPath := (Walk.isPath_copy _ _ _).2 (hp3.map bcor_reflEquiv.injective)
-  have hs3 : Q₃.support = P₃.support.map bcor_reflIso.toHom :=
-    (Walk.support_copy _ _ _).trans (Walk.support_map _ _)
-  refine ⟨Q₁, Q₂, Q₃, hq1, hq2, hq3, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · intro z hz
-    rw [hs1, List.mem_map] at hz
-    obtain ⟨x, hx, rfl⟩ := hz
-    exact bcor_refl_mem_box (hb1 x hx)
-  · intro z hz
-    rw [hs2, List.mem_map] at hz
-    obtain ⟨x, hx, rfl⟩ := hz
-    exact bcor_refl_mem_box (hb2 x hx)
-  · intro z hz
-    rw [hs3, List.mem_map] at hz
-    obtain ⟨x, hx, rfl⟩ := hz
-    exact bcor_refl_mem_box (hb3 x hx)
-  · intro z hz1 hz2
-    rw [hs1, List.mem_map] at hz1
-    rw [hs2, List.mem_map] at hz2
-    obtain ⟨x, hx, rfl⟩ := hz1
-    obtain ⟨y, hy, heq⟩ := hz2
-    have hxy : x = y := bcor_reflEquiv.injective heq.symm
-    subst y
-    exact (congrArg bcor_reflFun (hd12 x hx hy)).trans (by simp)
-  · intro z hz1 hz3
-    rw [hs1, List.mem_map] at hz1
-    rw [hs3, List.mem_map] at hz3
-    obtain ⟨x, hx, rfl⟩ := hz1
-    obtain ⟨y, hy, heq⟩ := hz3
-    have hxy : x = y := bcor_reflEquiv.injective heq.symm
-    subst y
-    exact (congrArg bcor_reflFun (hd13 x hx hy)).trans (by simp)
-  · intro z hz2 hz3
-    rw [hs2, List.mem_map] at hz2
-    rw [hs3, List.mem_map] at hz3
-    obtain ⟨x, hx, rfl⟩ := hz2
-    obtain ⟨y, hy, heq⟩ := hz3
-    have hxy : x = y := bcor_reflEquiv.injective heq.symm
-    subst y
-    exact (congrArg bcor_reflFun (hd23 x hx hy)).trans (by simp)
+  exact bcor_corridors_map bcor_reflIso hstart (fun x hx ↦ bcor_refl_mem_box hx) hC
 
 lemma bcor_corridors_RTL (n : ℕ) (hn : 1 ≤ n) (s t r : ℤ)
     (hs : s.natAbs ≤ n) (ht : t.natAbs ≤ n) (hr : r.natAbs ≤ n)
@@ -381,12 +309,15 @@ lemma bcor_corridors_RTL (n : ℕ) (hn : 1 ≤ n) (s t r : ℤ)
       have hrn : r = (n : ℤ) := by omega
       exact h23 (by rw [htn, hrn])
 
-lemma bcor_corridors_two_right_upper (n : ℕ) (hn : 1 ≤ n)
+/-- For `n ≥ 1` and `|y₁|, |y₂|, |x|, |y| ≤ n` with `y₁ < y₂ < n`, there are corridors in `B_n`
+to `(n, y₁)`, `(n, y₂)` and `(x, y)` whenever the third target lies on the top side (`y = n`), on
+the left side (`x = -n`), or on the right side above the second target (`x = n` and `y₂ < y`). -/
+private lemma bcor_corridors_two_right_third (n : ℕ) (hn : 1 ≤ n)
     (y₁ y₂ x y : ℤ)
     (hy₁ : y₁.natAbs ≤ n) (hy₂ : y₂.natAbs ≤ n)
     (hx : x.natAbs ≤ n) (hy : y.natAbs ≤ n)
     (h12 : y₁ < y₂) (h2top : y₂ < n)
-    (houter : y = n ∨ x = -(n : ℤ)) :
+    (houter : y = n ∨ x = -(n : ℤ) ∨ (x = n ∧ y₂ < y)) :
     bcor_Corridors n ![(n : ℤ), y₁] ![(n : ℤ), y₂] ![x, y] := by
   set W₁ : (hypercubicLattice 2).Walk ![0, 0] ![(n : ℤ), y₁] :=
     ((sw_vertSeg 0 0 (-(n : ℤ))).append (sw_horizSeg (-(n : ℤ)) 0 (n : ℤ))).append
@@ -447,41 +378,31 @@ lemma bcor_corridors_two_right_upper (n : ℕ) (hn : 1 ≤ n)
     · apply bcor_mem_box hx
       rw [Set.mem_uIcc] at ha
       omega
-  · intro z h1 h2
-    have h1' := (hW1supp z).mp (W₁.support_bypass_subset_support h1)
-    have h2' := (hW2supp z).mp (W₂.support_bypass_subset_support h2)
-    rcases h1' with (⟨a, ha, rfl⟩ | ⟨a, ha, rfl⟩) | ⟨a, ha, rfl⟩ <;>
-      rcases h2' with (⟨b, hb, hz⟩ | ⟨b, hb, hz⟩) | ⟨b, hb, hz⟩ <;>
+  -- The three disjointness conditions: a common point of two walks has matching coordinates.
+  all_goals
+    intro z hi hj
+    replace hi := Walk.support_bypass_subset_support _ hi
+    replace hj := Walk.support_bypass_subset_support _ hj
+    simp only [hW1supp, hW2supp, hW3supp] at hi hj
+    rcases hi with (⟨a, ha, rfl⟩ | ⟨a, ha, rfl⟩) | ⟨a, ha, rfl⟩ <;>
+      rcases hj with (⟨b, hb, hz⟩ | ⟨b, hb, hz⟩) | ⟨b, hb, hz⟩ <;>
       have e0 := congrFun hz 0 <;> have e1 := congrFun hz 1 <;>
       simp only [Matrix.cons_val_zero, Matrix.cons_val_one] at e0 e1 <;>
       rw [Set.mem_uIcc] at ha hb <;>
+      rcases houter with htop | hleft | ⟨hright, hy₂y⟩ <;>
       rw [bcor_origin_eq] <;>
       ext i <;> fin_cases i <;>
       norm_num [Matrix.cons_val_zero, Matrix.cons_val_one] <;> omega
-  · intro z h1 h3
-    have h1' := (hW1supp z).mp (W₁.support_bypass_subset_support h1)
-    have h3' := (hW3supp z).mp (W₃.support_bypass_subset_support h3)
-    rcases h1' with (⟨a, ha, rfl⟩ | ⟨a, ha, rfl⟩) | ⟨a, ha, rfl⟩ <;>
-      rcases h3' with (⟨b, hb, hz⟩ | ⟨b, hb, hz⟩) | ⟨b, hb, hz⟩ <;>
-      have e0 := congrFun hz 0 <;> have e1 := congrFun hz 1 <;>
-      simp only [Matrix.cons_val_zero, Matrix.cons_val_one] at e0 e1 <;>
-      rw [Set.mem_uIcc] at ha hb <;>
-      rcases houter with htop | hleft <;>
-      rw [bcor_origin_eq] <;>
-      ext i <;> fin_cases i <;>
-      norm_num [Matrix.cons_val_zero, Matrix.cons_val_one] <;> omega
-  · intro z h2 h3
-    have h2' := (hW2supp z).mp (W₂.support_bypass_subset_support h2)
-    have h3' := (hW3supp z).mp (W₃.support_bypass_subset_support h3)
-    rcases h2' with (⟨a, ha, rfl⟩ | ⟨a, ha, rfl⟩) | ⟨a, ha, rfl⟩ <;>
-      rcases h3' with (⟨b, hb, hz⟩ | ⟨b, hb, hz⟩) | ⟨b, hb, hz⟩ <;>
-      have e0 := congrFun hz 0 <;> have e1 := congrFun hz 1 <;>
-      simp only [Matrix.cons_val_zero, Matrix.cons_val_one] at e0 e1 <;>
-      rw [Set.mem_uIcc] at ha hb <;>
-      rcases houter with htop | hleft <;>
-      rw [bcor_origin_eq] <;>
-      ext i <;> fin_cases i <;>
-      norm_num [Matrix.cons_val_zero, Matrix.cons_val_one] <;> omega
+
+lemma bcor_corridors_two_right_upper (n : ℕ) (hn : 1 ≤ n)
+    (y₁ y₂ x y : ℤ)
+    (hy₁ : y₁.natAbs ≤ n) (hy₂ : y₂.natAbs ≤ n)
+    (hx : x.natAbs ≤ n) (hy : y.natAbs ≤ n)
+    (h12 : y₁ < y₂) (h2top : y₂ < n)
+    (houter : y = n ∨ x = -(n : ℤ)) :
+    bcor_Corridors n ![(n : ℤ), y₁] ![(n : ℤ), y₂] ![x, y] :=
+  bcor_corridors_two_right_third n hn y₁ y₂ x y hy₁ hy₂ hx hy h12 h2top
+    (houter.imp_right Or.inl)
 
 lemma bcor_corridors_two_right_lower (n : ℕ) (hn : 1 ≤ n)
     (y₁ y₂ x y : ℤ)
@@ -498,99 +419,9 @@ lemma bcor_corridors_two_right_lower (n : ℕ) (hn : 1 ≤ n)
 lemma bcor_corridors_same_right (n : ℕ) (hn : 1 ≤ n) (y₁ y₂ y₃ : ℤ)
     (hy₁ : y₁.natAbs ≤ n) (hy₂ : y₂.natAbs ≤ n) (hy₃ : y₃.natAbs ≤ n)
     (h12 : y₁ < y₂) (h23 : y₂ < y₃) :
-    bcor_Corridors n ![(n : ℤ), y₁] ![(n : ℤ), y₂] ![(n : ℤ), y₃] := by
-  set W₁ : (hypercubicLattice 2).Walk ![0, 0] ![(n : ℤ), y₁] :=
-    ((sw_vertSeg 0 0 (-(n : ℤ))).append (sw_horizSeg (-(n : ℤ)) 0 (n : ℤ))).append
-      (sw_vertSeg (n : ℤ) (-(n : ℤ)) y₁) with hW1
-  set W₂ : (hypercubicLattice 2).Walk ![0, 0] ![(n : ℤ), y₂] :=
-    ((sw_horizSeg 0 0 1).append (sw_vertSeg 1 0 y₂)).append
-      (sw_horizSeg y₂ 1 (n : ℤ)) with hW2
-  set W₃ : (hypercubicLattice 2).Walk ![0, 0] ![(n : ℤ), y₃] :=
-    ((sw_vertSeg 0 0 (n : ℤ)).append (sw_horizSeg (n : ℤ) 0 (n : ℤ))).append
-      (sw_vertSeg (n : ℤ) (n : ℤ) y₃) with hW3
-  have hW1supp : ∀ z : Site 2, z ∈ W₁.support ↔
-      ((∃ a : ℤ, a ∈ Set.uIcc 0 (-(n : ℤ)) ∧ z = ![0, a]) ∨
-       (∃ a : ℤ, a ∈ Set.uIcc 0 (n : ℤ) ∧ z = ![a, (-(n : ℤ))])) ∨
-      (∃ a : ℤ, a ∈ Set.uIcc (-(n : ℤ)) y₁ ∧ z = ![(n : ℤ), a]) := by
-    intro z
-    rw [hW1, Walk.mem_support_append_iff, Walk.mem_support_append_iff,
-      sw_vertSeg_mem_support, sw_horizSeg_mem_support, sw_vertSeg_mem_support]
-  have hW2supp : ∀ z : Site 2, z ∈ W₂.support ↔
-      ((∃ a : ℤ, a ∈ Set.uIcc 0 1 ∧ z = ![a, 0]) ∨
-       (∃ a : ℤ, a ∈ Set.uIcc 0 y₂ ∧ z = ![1, a])) ∨
-      (∃ a : ℤ, a ∈ Set.uIcc 1 (n : ℤ) ∧ z = ![a, y₂]) := by
-    intro z
-    rw [hW2, Walk.mem_support_append_iff, Walk.mem_support_append_iff,
-      sw_horizSeg_mem_support, sw_vertSeg_mem_support, sw_horizSeg_mem_support]
-  have hW3supp : ∀ z : Site 2, z ∈ W₃.support ↔
-      ((∃ a : ℤ, a ∈ Set.uIcc 0 (n : ℤ) ∧ z = ![0, a]) ∨
-       (∃ a : ℤ, a ∈ Set.uIcc 0 (n : ℤ) ∧ z = ![a, (n : ℤ)])) ∨
-      (∃ a : ℤ, a ∈ Set.uIcc (n : ℤ) y₃ ∧ z = ![(n : ℤ), a]) := by
-    intro z
-    rw [hW3, Walk.mem_support_append_iff, Walk.mem_support_append_iff,
-      sw_vertSeg_mem_support, sw_horizSeg_mem_support, sw_vertSeg_mem_support]
-  refine ⟨W₁.bypass, W₂.bypass, W₃.bypass, W₁.bypass_isPath, W₂.bypass_isPath,
-    W₃.bypass_isPath, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · intro z hz
-    rcases (hW1supp z).mp (W₁.support_bypass_subset_support hz) with
-      (⟨a, ha, rfl⟩ | ⟨a, ha, rfl⟩) | ⟨a, ha, rfl⟩
-    · exact bcor_mem_box (by simp) (bcor_uIcc_natAbs (by simp) ha)
-    · exact bcor_mem_box (bcor_uIcc_natAbs (by simp) ha) (by simp)
-    · rw [Set.mem_uIcc] at ha
-      apply bcor_mem_box (by simp)
-      omega
-  · intro z hz
-    rcases (hW2supp z).mp (W₂.support_bypass_subset_support hz) with
-      (⟨a, ha, rfl⟩ | ⟨a, ha, rfl⟩) | ⟨a, ha, rfl⟩
-    · apply bcor_mem_box
-      · rw [Set.mem_uIcc] at ha
-        omega
-      · simp
-    · exact bcor_mem_box (by omega) (bcor_uIcc_natAbs hy₂ ha)
-    · rw [Set.mem_uIcc] at ha
-      apply bcor_mem_box ?_ hy₂
-      omega
-  · intro z hz
-    rcases (hW3supp z).mp (W₃.support_bypass_subset_support hz) with
-      (⟨a, ha, rfl⟩ | ⟨a, ha, rfl⟩) | ⟨a, ha, rfl⟩
-    · exact bcor_mem_box (by simp) (bcor_uIcc_natAbs (by simp) ha)
-    · exact bcor_mem_box (bcor_uIcc_natAbs (by simp) ha) (by simp)
-    · rw [Set.mem_uIcc] at ha
-      apply bcor_mem_box (by simp)
-      omega
-  · intro z h1 h2
-    have h1' := (hW1supp z).mp (W₁.support_bypass_subset_support h1)
-    have h2' := (hW2supp z).mp (W₂.support_bypass_subset_support h2)
-    rcases h1' with (⟨a, ha, rfl⟩ | ⟨a, ha, rfl⟩) | ⟨a, ha, rfl⟩ <;>
-      rcases h2' with (⟨b, hb, hz⟩ | ⟨b, hb, hz⟩) | ⟨b, hb, hz⟩ <;>
-      have e0 := congrFun hz 0 <;> have e1 := congrFun hz 1 <;>
-      simp only [Matrix.cons_val_zero, Matrix.cons_val_one] at e0 e1 <;>
-      rw [Set.mem_uIcc] at ha hb <;>
-      rw [bcor_origin_eq] <;>
-      ext i <;> fin_cases i <;>
-      norm_num [Matrix.cons_val_zero, Matrix.cons_val_one] <;> omega
-  · intro z h1 h3
-    have h1' := (hW1supp z).mp (W₁.support_bypass_subset_support h1)
-    have h3' := (hW3supp z).mp (W₃.support_bypass_subset_support h3)
-    rcases h1' with (⟨a, ha, rfl⟩ | ⟨a, ha, rfl⟩) | ⟨a, ha, rfl⟩ <;>
-      rcases h3' with (⟨b, hb, hz⟩ | ⟨b, hb, hz⟩) | ⟨b, hb, hz⟩ <;>
-      have e0 := congrFun hz 0 <;> have e1 := congrFun hz 1 <;>
-      simp only [Matrix.cons_val_zero, Matrix.cons_val_one] at e0 e1 <;>
-      rw [Set.mem_uIcc] at ha hb <;>
-      rw [bcor_origin_eq] <;>
-      ext i <;> fin_cases i <;>
-      norm_num [Matrix.cons_val_zero, Matrix.cons_val_one] <;> omega
-  · intro z h2 h3
-    have h2' := (hW2supp z).mp (W₂.support_bypass_subset_support h2)
-    have h3' := (hW3supp z).mp (W₃.support_bypass_subset_support h3)
-    rcases h2' with (⟨a, ha, rfl⟩ | ⟨a, ha, rfl⟩) | ⟨a, ha, rfl⟩ <;>
-      rcases h3' with (⟨b, hb, hz⟩ | ⟨b, hb, hz⟩) | ⟨b, hb, hz⟩ <;>
-      have e0 := congrFun hz 0 <;> have e1 := congrFun hz 1 <;>
-      simp only [Matrix.cons_val_zero, Matrix.cons_val_one] at e0 e1 <;>
-      rw [Set.mem_uIcc] at ha hb <;>
-      rw [bcor_origin_eq] <;>
-      ext i <;> fin_cases i <;>
-      norm_num [Matrix.cons_val_zero, Matrix.cons_val_one] <;> omega
+    bcor_Corridors n ![(n : ℤ), y₁] ![(n : ℤ), y₂] ![(n : ℤ), y₃] :=
+  bcor_corridors_two_right_third n hn y₁ y₂ n y₃ hy₁ hy₂ (by simp) hy₃ h12 (by omega)
+    (Or.inr (Or.inr ⟨rfl, h23⟩))
 
 lemma bcor_corridors_same_right_of_distinct (n : ℕ) (hn : 1 ≤ n) (y₁ y₂ y₃ : ℤ)
     (hy₁ : y₁.natAbs ≤ n) (hy₂ : y₂.natAbs ≤ n) (hy₃ : y₃.natAbs ≤ n)

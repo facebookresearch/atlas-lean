@@ -26,7 +26,8 @@ namespace MathlibExt.GroupTheory.PrimePowerElementNotConjugateKourovka7Problem16
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 7.16 (R. L.
-Griess). UnsolvedMath record UM-00700417 (`KOU-7.16`), dataset ulamai/UnsolvedMath v1.8.0.
+Griess). UnsolvedMath record UM-00700417 (`KOU-7.16`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Prime-power order means `IsPrimePow (orderOf g)`, a positive power of a prime (the identity lies in
 `H` anyway). Equivalently, every transitive permutation group of degree at least `2` (acting on the

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"backport": "pending", "disposition": "diverged", "path": "MathlibExt/LinearAlgebra/TensorProduct/RightExact.lean", "published_sha256": "33711210df1a4d636ae6b922345e7e79d499bbb5463eb7045210697cdc279b54", "rationale": "Retain the original bijectivity statement for the third specified tensor-source map in a right-exact base-change diagram. Replace the parallel five-lemma proof by native IsBaseChange.of_right_exact on the unit-coefficient maps, and identify its native extension with the given map; all original inputs and universes are unchanged. Use ordinary proof-local let bindings for the same restricted scalar actions and towers, and keep only the native right-exact base-change import.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "4274d7c1ad211ca1dd24853bfcc956fd48dbc68673a6d66389337f086067bdbc"}
-  ]
-}

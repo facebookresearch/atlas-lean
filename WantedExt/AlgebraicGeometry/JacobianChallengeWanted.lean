@@ -36,6 +36,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib
+public import MathlibExt.AlgebraicGeometry.SmoothProperCurveGenus
 
 @[expose] public section
 
@@ -52,7 +53,6 @@ dimension one over a field.
 
 ## Main missing definitions
 
-* `AlgebraicGeometry.JacobianChallenge.genus` -- genus of a proper, smooth curve
 * `AlgebraicGeometry.JacobianChallenge.Jacobian` -- the Jacobian of a proper, smooth curve
 * `AlgebraicGeometry.JacobianChallenge.Jacobian.ofCurve` -- the Abel-Jacobi map from a proper smooth
   curve to its Jacobian
@@ -93,18 +93,6 @@ variable {k : Type u} [Field k] {C : Over (Spec (.of k))}
   [GeometricallyIrreducible C.hom]
 
 -- data
-/- The genus of a smooth proper curve. -/
-/-- **Genus of a smooth proper curve.** For a field $k$ and a curve $C$ over $k$, that is, a
-$k$-scheme that is proper, smooth of relative dimension $1$ and geometrically irreducible, the
-genus of $C$ is a natural number.
-
-Source:
-https://leanprover.zulipchat.com/#narrow/stream/583336/topic/Jacobian%20challenge/near/587802685
-Via leanprover/lean-eval@38361be, problem `jacobian_challenge_alggeo`. -/
-public def_wanted genus (C : Over (Spec (.of k))) [IsProper C.hom] [SmoothOfRelativeDimension 1 C.hom]
-    [GeometricallyIrreducible C.hom] : ℕ
-
--- data
 /- The Jacobian of a smooth, proper curve over a field `k`. -/
 /-- **Jacobian of a smooth proper curve.** For a field $k$ and a curve $C$ over $k$, that is, a
 $k$-scheme that is proper, smooth of relative dimension $1$ and geometrically irreducible, the
@@ -135,7 +123,7 @@ Source:
 https://leanprover.zulipchat.com/#narrow/stream/583336/topic/Jacobian%20challenge/near/587802685
 Via leanprover/lean-eval@38361be, problem `jacobian_challenge_alggeo`. -/
 public theorem_wanted smoothOfRelativeDimension_genus :
-    SmoothOfRelativeDimension (❰genus❱ C) (❰Jacobian❱ C).hom
+    SmoothOfRelativeDimension (genus C) (❰Jacobian❱ C).hom
 
 /- The Jacobian of `C` is proper over `k`. -/
 /-- Source: https://leanprover.zulipchat.com/#narrow/stream/583336-Autoformalization/topic/Jacobian%20challenge/near/587802685 Via leanprover/lean-eval@38361be, problem `jacobian_challenge_alggeo`. -/
@@ -296,7 +284,7 @@ leanprover/lean-eval@38361be, problem `annals_uniform_mordell_lang`. -/
 public theorem_wanted theorem_1_1 (g d : ℕ) (hg : g ≥ 2) (hd : d ≥ 1) {F : Type*} [Field F] [NumberField F]
     (hF : finrank ℚ F ≤ d) (C : Over (Spec (.of F))) [IsProper C.hom]
     [SmoothOfRelativeDimension 1 C.hom] [GeometricallyIrreducible C.hom] :
-    ❰genus❱ C = g → ENat.card (𝟙_ (Over (Spec (.of F))) ⟶ C) ≤
+    genus C = g → ENat.card (𝟙_ (Over (Spec (.of F))) ⟶ C) ≤
       ❰c❱ g d ^ (1 + freeRank (𝟙_ (Over (Spec (.of F))) ⟶ ❰Jacobian❱ C))
 
 end MathlibExt.AlgebraicGeometry.JacobianChallengeWanted

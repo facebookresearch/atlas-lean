@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/Digits/CommaNotReachShift.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "fe0b08bb18c9c467a3cb6bf3027ca865c5202c9e160517631e83269ece7885f6", "rationale": "Move the statement and docstring of commaNotReach_shift_injection unchanged from WantedExt/NumberTheory/CommaSequenceWanted.lean and prove the consecutive-base injection of Lemma 15. Also: corrects docstrings to match their declarations; declarations and proofs are unchanged. Also: Prove the consecutive-base successor equivalence of Lemma 14 using the internal branch of the near-power characterization and the carry in the last digit."}
-  ]
-}

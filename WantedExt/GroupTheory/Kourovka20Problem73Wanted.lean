@@ -7,7 +7,8 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-Source record `KOU-20.73`
+Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`KOU-20.73`), CC BY 4.0.
 # Factorizations of countable groups into two infinite subsets
 
 Kourovka Notebook (Khukhro–Mazurov eds.), Problem 20.73 (I. V. Protasov).

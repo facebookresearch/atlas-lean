@@ -24,11 +24,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import Mathlib.Combinatorics.SimpleGraph.Finite
-public import MathlibExt.Combinatorics.SimpleGraph.Planarity
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.ConnectedDominatingSetWanted
+public import CSLibExt.Complexity.NPComplete.ConnectedDominatingSetPlanarMaxDegreeFourDefs
 
 @[expose] public section
 
@@ -47,7 +43,7 @@ QUESTION: is there a dominating set `V' ⊆ V` of size `K` or less for `G` (for 
 `V'` is connected?
 
 The instance, its graph, the simple-edge-list well-formedness and the question are those of
-CONNECTED DOMINATING SET (`WantedExt.Complexity.NPComplete.ConnectedDominatingSetWanted`: a
+CONNECTED DOMINATING SET (`CSLibExt.Complexity.NPComplete.ConnectedDominatingSetDefs`: a
 simple graph on `Fin n` given by an edge list, and a set of at most `K` vertices that dominates
 every vertex and induces a connected subgraph, Mathlib's `SimpleGraph.Connected` of
 `SimpleGraph.induce`). The restriction adds `0 < K ≤ |V|` ([GT2]'s instance class) and the
@@ -70,23 +66,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-open Classical in
-/-- Well-formedness of an instance: a well-formed CONNECTED DOMINATING SET instance with
-`0 < K ≤ |V|` whose graph is planar with every vertex degree at most 4. -/
-def WellFormed (i : ConnectedDominatingSetInstance) : Prop :=
-  ConnectedDominatingSet.WellFormed i ∧ 0 < i.2.2 ∧ i.2.2 ≤ i.1 ∧ (Graph i).IsPlanar ∧
-    ∀ v, (Graph i).degree v ≤ 4
-
-open Classical in
-/-- CONNECTED DOMINATING SET on planar graphs of maximum degree 4 as a decision problem over
-bitstrings. -/
-noncomputable def connectedDominatingSetPlanarMaxDegreeFourDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := ConnectedDominatingSetInstance) x with
-  | some i => decide (WellFormed i ∧ ConnectedDominatingSetFeasible i)
-  | none => false
 
 /-- **CONNECTED DOMINATING SET on planar graphs of maximum degree 4 belongs to NP.** A
 yes-instance has a polynomially bounded certificate checkable in polynomial time. -/

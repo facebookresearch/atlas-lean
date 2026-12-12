@@ -26,7 +26,8 @@ namespace MathlibExt.GroupTheory.MinimalRelationModulesKourovka4Problem54Wanted
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 4.54 (K. W.
-Roggenkamp). UnsolvedMath record UM-00700261 (`KOU-4.54`), dataset ulamai/UnsolvedMath v1.8.0.
+Roggenkamp). UnsolvedMath record UM-00700261 (`KOU-4.54`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 A minimal relation module of a finite group `G` is `R/[R, R]` for a presentation `1 → R → F → G → 1`
 with `F` free of rank `d(G)` (Mathlib's `Group.rank G`, the minimal number of generators), with `G`

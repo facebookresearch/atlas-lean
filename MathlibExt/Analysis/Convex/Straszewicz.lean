@@ -463,35 +463,10 @@ subset of a real normed space $E$. Its support function $h_K(l) = \sup_{x \in K}
 continuous on the continuous dual $E^*$ with the operator norm. -/
 theorem suppFunc_continuous (hK : IsCompact K) (hKne : K.Nonempty) :
     Continuous (suppFunc K) := by
-  obtain ⟨C, hC, hlip⟩ := suppFunc_lipschitz hK hKne
-  have hC1 : (0 : ℝ) < C + 1 := by linarith
-  have hCε : ∀ ε : ℝ, 0 < ε → C * (ε / (C + 1)) ≤ ε := by
-    intro ε hε
-    rw [← mul_div_assoc, div_le_iff₀ hC1, mul_add, mul_one]
-    linarith [mul_nonneg hC hε.le]
-  rw [Metric.continuous_iff]
-  intro l₀ ε hε
-  refine ⟨ε / (C + 1), div_pos hε hC1, fun l hl => ?_⟩
-  rw [dist_eq_norm] at hl
-  have hmain : C * ‖l - l₀‖ < ε := by
-    by_cases hC0 : C = 0
-    · rw [hC0, zero_mul]
-      exact hε
-    · have hCpos : 0 < C := lt_of_le_of_ne' hC hC0
-      calc C * ‖l - l₀‖ < C * (ε / (C + 1)) :=
-              mul_lt_mul_of_pos_left hl hCpos
-        _ ≤ ε := hCε ε hε
-  have h1 := hlip l l₀
-  have h2 := hlip l₀ l
-  have hn : ‖l₀ - l‖ = ‖l - l₀‖ := by rw [← norm_neg, neg_sub]
-  rw [dist_eq_norm, Real.norm_eq_abs, abs_lt]
-  constructor
-  · have h2' : suppFunc K l₀ - suppFunc K l ≤ C * ‖l - l₀‖ := by
-      calc suppFunc K l₀ - suppFunc K l ≤ C * ‖l₀ - l‖ := h2
-        _ = C * ‖l - l₀‖ := by rw [hn]
-    linarith
-  · calc suppFunc K l - suppFunc K l₀ ≤ C * ‖l - l₀‖ := h1
-      _ < ε := hmain
+  obtain ⟨C, -, hlip⟩ := suppFunc_lipschitz hK hKne
+  refine (LipschitzWith.of_le_add_mul' C fun l₁ l₂ => ?_).continuous
+  rw [dist_eq_norm]
+  linarith [hlip l₁ l₂]
 
 /-- **Gateaux points.** Let $E$ be a real normed space, $E^*$ its continuous dual, and
 $h : E^* \to \mathbb{R}$. For $x, v \in E^*$ let $h'(x; v)$ be the infimum of the difference
@@ -573,67 +548,6 @@ theorem dirDeriv_sublevel_open (hK : IsCompact K) (hKne : K.Nonempty)
     isOpen_Iio.preimage (hQ t₁ t₂)
 
 omit [FiniteDimensional ℝ E] in
-/-- **Continuity of the directional derivative of a support function in the direction.** Let
-$E$ be a real normed space with continuous dual $E^*$, let $K \subseteq E$ be a nonempty compact
-set with support function $h_K$, and write $h_K'(x; w)$ for the directional derivative of $h_K$
-at $x$ in direction $w$. For every $x \in E^*$, the map $w \mapsto h_K'(x; w)$ is continuous on
-$E^*$. -/
-theorem dirDeriv_continuous_in_v (hK : IsCompact K) (hKne : K.Nonempty)
-    (x : StrongDual ℝ E) :
-    Continuous (fun w => dirDeriv (suppFunc K) x w) := by
-  obtain ⟨C, hC, hlip⟩ := suppFunc_lipschitz hK hKne
-  have hconv := suppFunc_convex hK hKne
-  have hbound : ∀ w, dirDeriv (suppFunc K) x w ≤ C * ‖w‖ := by
-    intro w
-    have q1 : dirDeriv (suppFunc K) x w ≤ suppFunc K (x + w) - suppFunc K x := by
-      have q := dirDeriv_le_quot hconv (x := x) (v := w) (t := (1 : ℝ)) one_pos
-      have e1w : x + (1 : ℝ) • w = x + w := by rw [one_smul]
-      rw [e1w, div_one] at q
-      exact q
-    calc dirDeriv (suppFunc K) x w ≤ suppFunc K (x + w) - suppFunc K x := q1
-      _ ≤ C * ‖w‖ := by
-          have h := hlip (x + w) x
-          rwa [add_sub_cancel_left] at h
-  have hlipD : ∀ w₁ w₂, dirDeriv (suppFunc K) x w₁ - dirDeriv (suppFunc K) x w₂
-      ≤ C * ‖w₁ - w₂‖ := by
-    intro w₁ w₂
-    have hsub := dirDeriv_subadd (x := x) hconv w₂ (w₁ - w₂)
-    rw [add_sub_cancel] at hsub
-    have hb := hbound (w₁ - w₂)
-    linarith
-  have hC1 : (0 : ℝ) < C + 1 := by linarith
-  have hCδ : ∀ ε : ℝ, 0 < ε → C * (ε / (C + 1)) ≤ ε := by
-    intro ε hε
-    rw [← mul_div_assoc, div_le_iff₀ hC1, mul_add, mul_one]
-    linarith [mul_nonneg hC hε.le]
-  rw [Metric.continuous_iff]
-  intro w₀ ε hε
-  refine ⟨ε / (C + 1), div_pos hε hC1, fun w hw => ?_⟩
-  rw [dist_eq_norm] at hw
-  have h1 := hlipD w w₀
-  have h2 := hlipD w₀ w
-  have hn : ‖w₀ - w‖ = ‖w - w₀‖ := by rw [← norm_neg, neg_sub]
-  have hmain : C * ‖w - w₀‖ < ε := by
-    by_cases hC0 : C = 0
-    · rw [hC0, zero_mul]
-      exact hε
-    · have hCpos : 0 < C := lt_of_le_of_ne' hC hC0
-      calc C * ‖w - w₀‖ < C * (ε / (C + 1)) :=
-              mul_lt_mul_of_pos_left hw hCpos
-        _ ≤ ε := hCδ ε hε
-  rw [dist_eq_norm, Real.norm_eq_abs, abs_lt]
-  constructor
-  · have h2' : dirDeriv (suppFunc K) x w₀ - dirDeriv (suppFunc K) x w
-        ≤ C * ‖w - w₀‖ := by
-      calc dirDeriv (suppFunc K) x w₀ - dirDeriv (suppFunc K) x w
-          ≤ C * ‖w₀ - w‖ := h2
-        _ = C * ‖w - w₀‖ := by rw [hn]
-    linarith
-  · calc dirDeriv (suppFunc K) x w - dirDeriv (suppFunc K) x w₀
-        ≤ C * ‖w - w₀‖ := h1
-      _ < ε := hmain
-
-omit [FiniteDimensional ℝ E] in
 /-- **Lipschitz bound on directional derivatives of a support function.** Let $E$ be a real
 normed space with continuous dual $E^*$, let $K \subseteq E$ be a nonempty compact set with
 support function $h_K$, and write $h_K'(x; w)$ for the directional derivative of $h_K$ at $x$ in
@@ -652,6 +566,24 @@ theorem dirDeriv_suppFunc_bound (hK : IsCompact K) (hKne : K.Nonempty)
   have h := hlip (x + w) x
   rw [add_sub_cancel_left] at h
   exact le_trans q1 h
+
+omit [FiniteDimensional ℝ E] in
+/-- **Continuity of the directional derivative of a support function in the direction.** Let
+$E$ be a real normed space with continuous dual $E^*$, let $K \subseteq E$ be a nonempty compact
+set with support function $h_K$, and write $h_K'(x; w)$ for the directional derivative of $h_K$
+at $x$ in direction $w$. For every $x \in E^*$, the map $w \mapsto h_K'(x; w)$ is continuous on
+$E^*$. -/
+theorem dirDeriv_continuous_in_v (hK : IsCompact K) (hKne : K.Nonempty)
+    (x : StrongDual ℝ E) :
+    Continuous (fun w => dirDeriv (suppFunc K) x w) := by
+  obtain ⟨C, -, hlip⟩ := suppFunc_lipschitz hK hKne
+  have hconv := suppFunc_convex hK hKne
+  refine (LipschitzWith.of_le_add_mul' C fun w₁ w₂ => ?_).continuous
+  have hsub := dirDeriv_subadd (x := x) hconv w₂ (w₁ - w₂)
+  rw [add_sub_cancel] at hsub
+  have hb := dirDeriv_suppFunc_bound hK hKne hlip x (w₁ - w₂)
+  rw [dist_eq_norm]
+  linarith
 
 /-- **Mazur's theorem for support functions.** Let $E$ be a finite-dimensional real normed space
 with continuous dual $E^*$, let $K \subseteq E$ be a nonempty compact set with support function
@@ -893,57 +825,28 @@ theorem dense_gateaux (hK : IsCompact K) (hKne : K.Nonempty) :
         ≤ dirDeriv (suppFunc K) (y₀ + b • dseq n) (dseq n)
           - dirDeriv (suppFunc K) (y₀ + a • dseq n) (dseq n) := by
       intro N
+      -- each grid parameter `a + j * ((b - a) / (N + 1))`, `0 ≤ j ≤ N + 1`, lies in `[a, b]`
+      have hgrid : ∀ j : ℝ, 0 ≤ j → j ≤ N + 1 →
+          y₀ + (a + j * ((b - a) / (N + 1))) • dseq n ∈ V := by
+        intro j hj0 hjN
+        apply hmemV
+        have hba : (0 : ℝ) ≤ (b - a) / (N + 1) := div_nonneg (by linarith) (by positivity)
+        have hub : j * ((b - a) / (N + 1)) ≤ b - a :=
+          calc j * ((b - a) / (N + 1)) ≤ (N + 1) * ((b - a) / (N + 1)) :=
+                mul_le_mul_of_nonneg_right hjN hba
+            _ = b - a := by field_simp
+        have hlb : 0 ≤ j * ((b - a) / (N + 1)) := mul_nonneg hj0 hba
+        rw [abs_lt]
+        constructor <;> linarith
       have hstep : ∀ i ∈ Finset.range (N + 1),
           dirDeriv (suppFunc K) (y₀ + (a + ((i : ℝ) + 1) * ((b - a) / (N + 1))) • dseq n) (dseq n)
             - dirDeriv (suppFunc K) (y₀ + (a + (i : ℝ) * ((b - a) / (N + 1))) • dseq n) (dseq n)
             ≥ 1 / ((k : ℝ) + 1) := by
         intro i hi
+        have hiN : (i : ℝ) ≤ N := Nat.cast_le.mpr (Nat.lt_succ_iff.mp (Finset.mem_range.mp hi))
         apply growth
-        · apply hmemV
-          have : |a + (i : ℝ) * ((b - a) / (N + 1))| ≤ η / 2 := by
-            have hiN : (i : ℝ) ≤ N := by
-              have := Finset.mem_range.mp hi
-              exact Nat.cast_le.mpr (Nat.lt_succ_iff.mp this)
-            rw [ha, hb]
-            have hba : (0 : ℝ) ≤ (η / 2 - -η / 2) / (N + 1) := by positivity
-            have hub : -η / 2 + (i : ℝ) * ((η / 2 - -η / 2) / (N + 1)) ≤ η / 2 := by
-              have : (i : ℝ) * ((η / 2 - -η / 2) / (N + 1)) ≤ N * ((η / 2 - -η / 2) / (N + 1)) :=
-                mul_le_mul_of_nonneg_right hiN hba
-              have eNN : (N : ℝ) * ((η / 2 - -η / 2) / (N + 1)) =
-                η / 2 - -η / 2 - (η / 2 - -η / 2) / (N + 1) := by
-                field_simp
-                ring
-              linarith
-            have hlb : -η / 2 ≤ -η / 2 + (i : ℝ) * ((η / 2 - -η / 2) / (N + 1)) := by
-              have : (0 : ℝ) ≤ (i : ℝ) * ((η / 2 - -η / 2) / (N + 1)) :=
-                mul_nonneg (Nat.cast_nonneg _) hba
-              linarith
-            rw [abs_le]
-            constructor <;> linarith
-          linarith
-        · apply hmemV
-          have : |a + ((i : ℝ) + 1) * ((b - a) / (N + 1))| ≤ η / 2 := by
-            have hiN : (i : ℝ) ≤ N := by
-              have := Finset.mem_range.mp hi
-              exact Nat.cast_le.mpr (Nat.lt_succ_iff.mp this)
-            have hiN1 : ((i : ℝ) + 1) ≤ N + 1 := by linarith
-            rw [ha, hb]
-            have hba : (0 : ℝ) ≤ (η / 2 - -η / 2) / (N + 1) := by positivity
-            have hub : -η / 2 + ((i : ℝ) + 1) * ((η / 2 - -η / 2) / (N + 1)) ≤ η / 2 := by
-              have : ((i : ℝ) + 1) * ((η / 2 - -η / 2) / (N + 1))
-                  ≤ (N + 1) * ((η / 2 - -η / 2) / (N + 1)) :=
-                mul_le_mul_of_nonneg_right hiN1 hba
-              have eNN : ((N : ℝ) + 1) * ((η / 2 - -η / 2) / (N + 1))
-                  = η / 2 - -η / 2 := by
-                field_simp
-              linarith
-            have hlb : -η / 2 ≤ -η / 2 + ((i : ℝ) + 1) * ((η / 2 - -η / 2) / (N + 1)) := by
-              have : (0 : ℝ) ≤ ((i : ℝ) + 1) * ((η / 2 - -η / 2) / (N + 1)) :=
-                mul_nonneg (by positivity) hba
-              linarith
-            rw [abs_le]
-            constructor <;> linarith
-          linarith
+        · exact hgrid i (Nat.cast_nonneg i) (by linarith)
+        · exact hgrid (i + 1) (by positivity) (by linarith)
         · -- s < t'
           have hpos : (0 : ℝ) < (b - a) / (N + 1) := by
             apply div_pos _ (by positivity)
