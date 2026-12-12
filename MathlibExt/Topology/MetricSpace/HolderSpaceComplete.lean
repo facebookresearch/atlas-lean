@@ -51,11 +51,8 @@ $f_n:[0,1]\to\mathbb R$ be $\alpha$-Hölder functions forming a Cauchy sequence 
 $\|h\|_{C^\alpha}=\sup|h|+[h]_\alpha$, where $[h]_\alpha$ is the best Hölder constant. Then there
 is an $\alpha$-Hölder function $g$ with $\|f_n-g\|_{C^\alpha}\to0$.
 
-Source: posed as an exercise in Richard F. Bass, *Real Analysis for Graduate Students*, version
-5.0, Exercise 18.4, p. 193, for $0<\alpha<1$, with a hint on pp. 449–450 (equicontinuity and a
-uniformly convergent subsequence), https://bass.math.uconn.edu/. The statement for every
-$\alpha>0$ and the Lean proof, which uses uniform Cauchyness instead of a subsequence, are derived
-here. -/
+Source: proved here, for every $\alpha>0$, by uniform Cauchyness. See also R. F. Bass, *Real
+Analysis for Graduate Students*, v5.0, Exercise 18.4, p. 193, hint pp. 449–450. -/
 theorem exists_tendsto_holderNorm {r : ℝ≥0} (hr0 : 0 < r) {f : ℕ → I → ℝ}
     (hf : ∀ n, MemHolder r (f n))
     (hcauchy : ∀ ε > 0, ∃ N, ∀ m ≥ N, ∀ n ≥ N,

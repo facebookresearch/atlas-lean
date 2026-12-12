@@ -11,7 +11,7 @@ import MathlibExt.Topology.MetricSpace.HolderSpaceComplete
 
 open Set Filter Topology NNReal
 
--- The exercise's range `0 < α < 1`, here with `α = 1/2`.
+-- The case `α = 1/2`.
 example {f : ℕ → Icc (0 : ℝ) 1 → ℝ} (hf : ∀ n, MemHolder (1 / 2) (f n))
     (hcauchy : ∀ ε > 0, ∃ N, ∀ m ≥ N, ∀ n ≥ N,
       (⨆ x, |f m x - f n x|) + (nnHolderNorm (1 / 2) (f m - f n) : ℝ) < ε) :
