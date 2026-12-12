@@ -22,7 +22,8 @@ positional determinacy are in [parity games](../parity-games/README.md).
 - [Quasipolynomial lower bound on separating safety automata](quasipolynomial-lower-bound-on-separating-safety-automata.md)
 - [A quasipolynomial attractor decomposition algorithm](a-quasipolynomial-attractor-decomposition-algorithm.md)
 - [Strategy improvement for parity games](strategy-improvement-for-parity-games.md)
-- [Polynomial-time solvability of parity games](polynomial-time-solvability-of-parity-games.md)
+- [Solving parity games is in NP ∩ coNP](solving-parity-games-is-in-np-and-conp.md)
+- [Deciding parity games in polynomial time](deciding-parity-games-in-polynomial-time.md)
 
 ## Zielonka's recursive solver
 
