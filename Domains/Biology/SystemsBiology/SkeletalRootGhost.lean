@@ -12,6 +12,7 @@ public import Mathlib.Analysis.InnerProductSpace.Basic
 public import Mathlib.Topology.MetricSpace.Lipschitz
 public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
 public import Mathlib.MeasureTheory.Measure.Hausdorff
+public import Mathlib.Probability.Kernel.Disintegration.StandardBorel
 import Mathlib.MeasureTheory.Constructions.Pi
 
 /-! # Barycentric ghost curves for root skeletons -/
@@ -95,7 +96,9 @@ theorem absolutelyContinuous_hausdorff_of_depth {X : Type*} [MetricSpace X]
   have hB0 : μ.fst B = 0 := (measure_toMeasurable A).trans (h hA)
   have hpre : μ (Prod.fst ⁻¹' B) = 0 := by
     rwa [Measure.fst, Measure.map_apply measurable_fst hB] at hB0
-  exact measure_mono_null (fun z hz ↦ subset_toMeasurable _ _ ⟨z, hz, rfl⟩) hpre
+  apply measure_mono_null (t := Prod.fst ⁻¹' B) _ hpre
+  intro z hz
+  exact subset_toMeasurable μ.fst A (show z.1 ∈ A from ⟨z, hz, rfl⟩)
 
 /-- Consider two horizontal tuples with positive weights and the same weighted barycentric
 position `b`. Suppose that swapping any single coordinate between them cannot increase the
@@ -116,5 +119,50 @@ theorem eq_of_ghost_collision_of_no_improving_swap {ι E : Type*} [Fintype ι]
   have hz : ‖w i • (y i - x i)‖ = 0 := by nlinarith [sq_nonneg ‖w i • (y i - x i)‖]
   rw [norm_eq_zero, smul_eq_zero] at hz
   exact (sub_eq_zero.mp (hz.resolve_left (hw i).ne')).symm
+
+open ProbabilityTheory Filter
+open scoped Topology ProbabilityTheory
+
+/-- A weak skeletal root probability on real depth and a metric horizontal space is carried by
+finitely many Lipschitz limb graphs, on closed subintervals `[aᵢ,bᵢ]` of `[0,H]`. The first
+starts at zero; every other starts at positive depth in the interior of an older limb, with the
+same position there. The joint law is absolutely continuous for one-dimensional Hausdorff
+measure. Some version `κ` of its horizontal conditional probabilities satisfies (W3): if two
+distinct limbs meet in `(aᵢ,bᵢ] ∩ (aⱼ,bⱼ]`, at least one of their singleton masses tends to
+zero from the left. Requiring a version makes the predicate independent of modifications to a
+conditional law at a null set of depths. The measure need not fill the entire skeleton.
+
+Sources: Kim, Pass and Schneider, Definitions 3.1 and 3.3,
+https://doi.org/10.2140/paa.2020.2.581. -/
+def IsWeakSkeletalRoot {X : Type*} [MetricSpace X] [MeasurableSpace X] [BorelSpace X]
+    [SecondCountableTopology X] (μ : ProbabilityMeasure (ℝ × X)) : Prop :=
+  (μ : Measure (ℝ × X)) ≪ μH[1] ∧
+    ∃ (N : ℕ) (H : ℝ) (a b : Fin (N + 1) → ℝ) (g : Fin (N + 1) → ℝ → X)
+      (κ : Kernel ℝ X), IsMarkovKernel κ ∧ (μ : Measure (ℝ × X)).fst ⊗ₘ κ = μ ∧
+      (∀ i, 0 ≤ a i ∧ a i ≤ b i ∧ b i ≤ H ∧ ∃ L, LipschitzOnWith L (g i) (Icc (a i) (b i))) ∧
+      a 0 = 0 ∧ (∀ i ≠ 0, 0 < a i ∧ ∃ j < i, a i ∈ Ioo (a j) (b j) ∧ g i (a i) = g j (a i)) ∧
+      (∀ᵐ p ∂(μ : Measure (ℝ × X)), ∃ i, p.1 ∈ Icc (a i) (b i) ∧ p.2 = g i p.1) ∧
+      ∀ i j, i ≠ j → ∀ y ∈ Ioc (a i) (b i) ∩ Ioc (a j) (b j), g i y = g j y →
+        Tendsto (fun z ↦ κ z {g i z}) (𝓝[<] y) (𝓝 0) ∨
+          Tendsto (fun z ↦ κ z {g j z}) (𝓝[<] y) (𝓝 0)
+
+/-- A probability law on real depth and a nonempty standard Borel, second-countable metric
+horizontal space is a weak skeletal root when its depth marginal has a Lebesgue density and
+almost every point lies on a single Lipschitz graph on `[0,H]`, with `H ≥ 0`. In particular,
+no density along arclength or assumption about a conditional version is needed as an input.
+
+Sources: derived here from Kim, Pass and Schneider, Definitions 3.1 and 3.3,
+https://doi.org/10.2140/paa.2020.2.581. -/
+theorem isWeakSkeletalRoot_of_singleLimb {X : Type*} [MetricSpace X] [MeasurableSpace X]
+    [BorelSpace X] [SecondCountableTopology X] [StandardBorelSpace X] [Nonempty X]
+    (μ : ProbabilityMeasure (ℝ × X)) (H : ℝ) (hH : 0 ≤ H) (g : ℝ → X) (K : ℝ≥0)
+    (hg : LipschitzOnWith K g (Icc 0 H)) (hd : (μ : Measure (ℝ × X)).fst ≪ volume)
+    (hs : ∀ᵐ p ∂(μ : Measure (ℝ × X)), p.1 ∈ Icc 0 H ∧ p.2 = g p.1) : IsWeakSkeletalRoot μ := by
+  refine ⟨absolutelyContinuous_hausdorff_of_depth _ hd, 0, H, fun _ ↦ 0, fun _ ↦ H,
+    fun _ ↦ g, (μ : Measure (ℝ × X)).condKernel, inferInstance, Measure.disintegrate _ _,
+    fun _ ↦ ⟨le_rfl, hH, le_rfl, K, hg⟩, rfl, ?_, ?_, ?_⟩
+  · exact fun i hi ↦ (hi (Subsingleton.elim i 0)).elim
+  · exact hs.mono fun p hp ↦ ⟨0, hp⟩
+  · exact fun i j hij ↦ (hij (Subsingleton.elim i j)).elim
 
 end RootSystemMeasure
