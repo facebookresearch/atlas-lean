@@ -1,0 +1,200 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import Mathlib.Data.Real.Basic
+public import Mathlib.Topology.Instances.Real.Lemmas
+import Mathlib.Algebra.Order.Field.GeomSum
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.FunProp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
+
+/-!
+# A telegraph promoter followed by a segmented elongation chain
+
+The promoter is coordinate zero, segments are numbered from one, and the mature RNA
+coordinate follows the last segment. Transfers are first order, without exclusion or pausing.
+-/
+
+@[expose] public section
+
+open Finset Filter Topology
+
+namespace TelegraphElongation
+
+/-- **Rates of the low-traffic telegraph model.** Activation, forward motion, and mature RNA
+clearance have positive rates; inactivation, initiation, and premature detachment have
+nonnegative rates. The same forward and detachment rates apply on each segment.
+
+Sources: Filatova, Popović and Grima (2021), §2.1, https://doi.org/10.1007/s11538-020-00827-7. -/
+structure Rates where
+  /-- Inactive-to-active switching rate, strictly positive.
+Sources: Filatova, Popović and Grima (2021), §2.1, Eq. (1). -/
+  su : ℝ
+  /-- Active-to-inactive switching rate, nonnegative.
+Sources: Filatova, Popović and Grima (2021), §2.1, Eq. (1). -/
+  sb : ℝ
+  /-- Initiation rate per active promoter, nonnegative.
+Sources: Filatova, Popović and Grima (2021), §2.1, Eq. (1). -/
+  r : ℝ
+  /-- Forward transfer or termination rate per bound polymerase, strictly positive.
+Sources: Filatova, Popović and Grima (2021), §2.1, Eq. (1). -/
+  k : ℝ
+  /-- Premature detachment rate per bound polymerase, nonnegative.
+Sources: Filatova, Popović and Grima (2021), §2.1, Eq. (1). -/
+  d : ℝ
+  /-- Degradation rate per mature RNA, strictly positive.
+Sources: Filatova, Popović and Grima (2021), §2.1, Eq. (1). -/
+  dm : ℝ
+  /-- Activation does not vanish: `0 < su`.
+Sources: Filatova, Popović and Grima (2021), Proposition 2 (the ratio `sb / su`). -/
+  su_pos : 0 < su
+  /-- Inactivation may vanish in the constitutive model: `0 ≤ sb`.
+Sources: Filatova, Popović and Grima (2021), §2.3, constitutive limit. -/
+  sb_nonneg : 0 ≤ sb
+  /-- Initiation has nonnegative intensity: `0 ≤ r`.
+Sources: Filatova, Popović and Grima (2021), §2.1, Eq. (1). -/
+  r_nonneg : 0 ≤ r
+  /-- The forward rate is positive: `0 < k`.
+Sources: Filatova, Popović and Grima (2021), Proposition 1 (the ratio `r / k`). -/
+  k_pos : 0 < k
+  /-- Detachment may vanish: `0 ≤ d`.
+Sources: Filatova, Popović and Grima (2021), §2.1 and Eq. (10). -/
+  d_nonneg : 0 ≤ d
+  /-- The mature RNA lifetime is finite: `0 < dm`.
+Sources: Filatova, Popović and Grima (2021), Proposition 1 (the ratio `r / dm`). -/
+  dm_pos : 0 < dm
+
+namespace Rates
+
+variable (P : Rates)
+
+/-- **Exit rate.** For a chain of `L` segments, coordinate zero has relaxation rate `su + sb`,
+coordinates `1, …, L` have exit rate `k + d`, and coordinate `L + 1` has exit rate `dm`.
+The function takes the last value also beyond the chain.
+
+Sources: Filatova, Popović and Grima (2021), §2.2, Eq. (6). -/
+noncomputable def loss (L i : ℕ) : ℝ :=
+  if i = 0 then P.su + P.sb else if i ≤ L then P.k + P.d else P.dm
+
+/-- **Downstream input coefficient.** The promoter receives no input from a previous
+coordinate, the first segment receives initiation at rate `r` per active promoter, and all
+subsequent coordinates receive forward transfers at rate `k` per particle on the predecessor.
+
+Sources: Filatova, Popović and Grima (2021), §2.2, Eqs. (3) and (6). -/
+noncomputable def gain : ℕ → ℝ
+  | 0 => 0
+  | 1 => P.r
+  | _ + 2 => P.k
+
+/-- **Stationary concentration profile.** Write `η = su / (su + sb)` and `μ = k / (k + d)`.
+The profile for `L` segments is `η` at the promoter, `η (r / k) μ^i` on segments
+`1 ≤ i ≤ L`, and `η (r / dm) μ^L` at the mature species (and on the unused indices beyond it).
+
+Sources: Filatova, Popović and Grima (2021), Proposition 1, Eqs. (2a–c). -/
+noncomputable def profile (L i : ℕ) : ℝ :=
+  let η := P.su / (P.su + P.sb)
+  let μ := P.k / (P.k + P.d)
+  if i = 0 then η else if i ≤ L then η * (P.r / P.k) * μ ^ i
+  else η * (P.r / P.dm) * μ ^ L
+
+private theorem loss_pos (L i : ℕ) : 0 < P.loss L i := by
+  unfold loss
+  split_ifs
+  · exact add_pos_of_pos_of_nonneg P.su_pos P.sb_nonneg
+  · exact add_pos_of_pos_of_nonneg P.k_pos P.d_nonneg
+  · exact P.dm_pos
+
+private theorem feed_profile {L : ℕ} (hL : 0 < L) (i : ℕ) (hi : i ≤ L) :
+    P.gain (i + 1) * P.profile L i = P.loss L (i + 1) * P.profile L (i + 1) := by
+  have hk := P.k_pos.ne'
+  have hp := (add_pos_of_pos_of_nonneg P.k_pos P.d_nonneg).ne'
+  have hm := P.dm_pos.ne'
+  cases i with
+  | zero =>
+    simp [gain, profile, loss, Nat.succ_le_of_lt hL]
+    field_simp [hk, hp] <;> ring
+  | succ i =>
+    by_cases h : i + 2 ≤ L
+    · simp [gain, profile, loss, hi, h, pow_succ]
+      field_simp [hk, hp] <;> ring
+    · have e : L = i + 1 := by omega
+      subst L
+      simp [gain, profile, loss, pow_succ]
+      field_simp [hk, hp, hm] <;> ring
+
+/-- **Solution of the stationary mean equations.** For a nonempty chain (`0 < L`), let
+`m` satisfy activation/inactivation balance at zero and input equals loss at each of the
+`L` segments and at the mature species. On all these coordinates `m` is the profile of
+Proposition 1. Indices beyond the mature species are neither constrained nor compared.
+
+Sources: Filatova, Popović and Grima (2021), Proposition 1, Eqs. (2)–(3). -/
+theorem eq_profile_of_balance {L : ℕ} (hL : 0 < L) (m : ℕ → ℝ)
+    (hzero : P.su * (1 - m 0) - P.sb * m 0 = 0)
+    (hstep : ∀ i ≤ L, P.gain (i + 1) * m i = P.loss L (i + 1) * m (i + 1)) :
+    ∀ i ≤ L + 1, m i = P.profile L i := by
+  intro i
+  induction i with
+  | zero =>
+    intro _
+    simp only [profile, if_pos rfl]
+    apply (eq_div_iff (add_pos_of_pos_of_nonneg P.su_pos P.sb_nonneg).ne').2
+    linarith only [hzero]
+  | succ i ih =>
+    intro hi
+    have hi' : i ≤ L := by omega
+    apply mul_left_cancel₀ (P.loss_pos L (i + 1)).ne'
+    rw [← hstep i hi', ih (by omega), P.feed_profile hL i hi']
+
+/-- **Total nascent mean and its removable singularity.** For `L` segments, the sum of their
+profile values is `η (r/k) μ (1-μ^L)/(1-μ)` if `d > 0`, and `η (r/k) L` if `d = 0`.
+The empty sum for `L = 0` is zero. The endpoint is stated separately because `μ = 1` there.
+
+Sources: Filatova, Popović and Grima (2021), §2, Eq. (10), summed from Eq. (2b). -/
+theorem sum_segment_profile (L : ℕ) :
+    let η := P.su / (P.su + P.sb)
+    let μ := P.k / (P.k + P.d)
+    (∑ i ∈ range L, P.profile L (i + 1)) =
+      if P.d = 0 then η * (P.r / P.k) * L
+      else η * (P.r / P.k) * μ * ((1 - μ ^ L) / (1 - μ)) := by
+  dsimp only
+  let μ := P.k / (P.k + P.d)
+  let A := (P.su / (P.su + P.sb)) * (P.r / P.k)
+  calc _ = ∑ i ∈ range L, (A * μ) * μ ^ i := by
+          apply sum_congr rfl
+          intro i hi
+          simp [profile, A, μ, Nat.succ_le_of_lt (mem_range.mp hi), pow_succ]
+          ring
+       _ = (A * μ) * ∑ i ∈ range L, μ ^ i := (mul_sum ..).symm
+       _ = _ := by
+          split_ifs with hd
+          · simp [A, μ, hd, P.k_pos.ne']
+          · have hμ : μ < 1 := (div_lt_one (add_pos_of_pos_of_nonneg P.k_pos P.d_nonneg)).2
+                (lt_add_of_pos_right _ (lt_of_le_of_ne P.d_nonneg (Ne.symm hd)))
+            rw [geom_sum_of_lt_one hμ L]
+
+/-- **Vanishing-detachment limit.** With fixed activation, switching, initiation and forward
+rates and a fixed number `L` of segments, the finite sum of segment means tends to
+`η (r/k) L` as the detachment rate tends to zero. No quotient by `1 - μ` is needed.
+
+Sources: Filatova, Popović and Grima (2021), Eqs. (2b) and (10); continuity derived here. -/
+theorem tendsto_segment_sum (L : ℕ) :
+    Tendsto (fun d : ℝ => ∑ i ∈ range L,
+      (P.su / (P.su + P.sb)) * (P.r / P.k) * (P.k / (P.k + d)) ^ (i + 1)) (𝓝 0)
+      (𝓝 ((P.su / (P.su + P.sb)) * (P.r / P.k) * L)) := by
+  have hc : ContinuousAt (fun d : ℝ => ∑ i ∈ range L,
+    (P.su / (P.su + P.sb)) * (P.r / P.k) * (P.k / (P.k + d)) ^ (i + 1)) 0 := by
+    fun_prop (disch := simp [P.k_pos.ne'])
+  simpa [P.k_pos.ne', mul_comm] using hc.tendsto
+
+end Rates
+
+end TelegraphElongation

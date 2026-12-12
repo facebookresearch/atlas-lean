@@ -31,9 +31,9 @@ private lemma integral_centered_mul {Ω : Type*} [MeasurableSpace Ω] {P : Measu
     [IsProbabilityMeasure P] {A B : Ω → ℝ} (hA : MemLp A 2 P) (hB : MemLp B 2 P) :
     ∫ w, (A w - ∫ z, A z ∂P) * B w ∂P = covariance A B P := by
   simp_rw [sub_mul]
-  rw [integral_sub (hA.integrable_mul hB) ((hB.integrable (by simp)).const_mul _),
-    integral_const_mul, covariance_eq_sub hA hB]
-  rfl
+  rw [integral_sub, integral_const_mul, covariance_eq_sub hA hB]
+  · exact hA.integrable_mul hB
+  · exact (hB.integrable (by simp)).const_mul _
 
 /-- **Covariance balance for a finite family of affine jumps.** On a probability space let
 `X i` be square-integrable real coordinates and `a p` square-integrable jump intensities, with
@@ -65,7 +65,8 @@ theorem covariance_balance_of_affine_jumps {Ω I R : Type*} [MeasurableSpace Ω]
     change covariance (a p) (X j) P = ∑ i, B p i * covariance (X i) (X j) P
     rw [show a p = (fun w => c p + ∑ i, B p i * X i w) from funext (hlin p)]
     have hterm (i : I) : MemLp (fun w => B p i * X i w) 2 P := (hX i).const_mul _
-    have hsum := memLp_finsetSum' Finset.univ (fun i _ => hterm i)
+    have hsum : MemLp (fun w => ∑ i, B p i * X i w) 2 P := by
+      simpa only [Finset.sum_apply] using memLp_finsetSum' Finset.univ (fun i _ => hterm i)
     rw [covariance_const_add_left (hsum.integrable (by simp)),
       covariance_fun_sum_left hterm (hX j)]
     simp only [covariance_const_mul_left]
@@ -75,10 +76,11 @@ theorem covariance_balance_of_affine_jumps {Ω I R : Type*} [MeasurableSpace Ω]
   change (S * B) * C + C * (S * B).transpose + _ = 0
   rw [Matrix.mul_assoc S B C, ← hu,
     show C * (S * B).transpose = (S * U).transpose by
-      rw [hu, ← Matrix.mul_assoc, Matrix.transpose_mul, hC]]
+      rw [hu, ← Matrix.mul_assoc, Matrix.transpose_mul (S * B) C, hC]]
   ext i j
-  simp only [Matrix.add_apply, Matrix.transpose_apply, Matrix.zero_apply, Matrix.mul_apply,
-    Matrix.mul_diagonal, U, Matrix.of_apply]
+  simp only [Matrix.add_apply, Matrix.transpose_apply, Matrix.zero_apply]
+  simp only [Matrix.mul_apply, Matrix.diagonal, Matrix.of_apply, mul_ite, mul_zero,
+    Finset.sum_ite_eq, Finset.mem_univ, if_true, U, Matrix.transpose_apply]
   rw [← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
   let Z (i : I) := fun w => X i w - ∫ z, X i z ∂P
   have hZ (i : I) : MemLp (Z i) 2 P := (hX i).sub (memLp_const _)
@@ -91,14 +93,15 @@ theorem covariance_balance_of_affine_jumps {Ω I R : Type*} [MeasurableSpace Ω]
           apply Finset.sum_congr rfl
           intro p _
           unfold F
-          rw [integral_add ((((hZ j).integrable_mul (ha p)).const_mul _).add
-            (((hZ i).integrable_mul (ha p)).const_mul _))
-            (((ha p).integrable (by simp)).const_mul _),
-            integral_add (((hZ j).integrable_mul (ha p)).const_mul _)
-            (((hZ i).integrable_mul (ha p)).const_mul _)]
-          simp only [integral_const_mul, Z, integral_centered_mul (hX j) (ha p),
-            integral_centered_mul (hX i) (ha p), covariance_comm (a p)]
-          ring
+          rw [integral_add, integral_add]
+          · simp only [integral_const_mul, Z, integral_centered_mul (hX j) (ha p),
+              integral_centered_mul (hX i) (ha p), covariance_comm (a p)]
+            ring
+          · exact ((hZ j).integrable_mul (ha p)).const_mul _
+          · exact ((hZ i).integrable_mul (ha p)).const_mul _
+          · exact ((((hZ j).integrable_mul (ha p)).const_mul _).add
+              (((hZ i).integrable_mul (ha p)).const_mul _))
+          · exact ((ha p).integrable (by simp)).const_mul _
        _ = ∫ w, ∑ p, F p w ∂P := (integral_finsetSum _ fun p _ => hF p).symm
        _ = 0 := by
           convert hstat i j using 1
