@@ -6,7 +6,9 @@ $$\partial_t^j u(0,x)=g_j(x),\qquad 0\le j<m.$$
 
 Here the zeroth derivative is the value of $u$. The transverse direction is the fixed coordinate direction $\partial_t$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Model space $\mathbb{R}^d$ of the Cauchy–Kovalevskaya problem](e.md)
 - [Mixed Partial](../../distributions/spaces-of-test-functions/mixed-partial.md)
