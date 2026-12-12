@@ -18,7 +18,6 @@ Decide which changes of viewpoint preserve a configuration and why a mirror is a
 
 - [Placement Mul Action](placement-mul-action.md)
 - [Configuration](configuration.md)
-- [Configurations of a labeled tetrahedral center](tetrahedral-configuration-2.md)
 - [Configurations of a labeled tetrahedral center](tetrahedral-configuration.md)
 
 ## 3. Interpreting a spectrum
