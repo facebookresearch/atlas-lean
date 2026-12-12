@@ -26195,7 +26195,7 @@
   "WantedExt/Biology/CancerGenomics/CahnHilliardDarcySoluteWanted": {"to": "Biology/cancer-genomics/branching-and-phenotype-structured-tumour-models", "title": "Phenotype-structured models of tumour evolution"},
   "WantedExt/Biology/CancerGenomics/CahnHilliardEarlyStatesWanted": {"to": "Biology/cancer-genomics/adaptive-therapy-and-tumour-control", "title": "Controllability of adaptive cancer therapy"},
   "WantedExt/Biology/CancerGenomics/ChemotacticTumourControlWanted": {"to": "Biology/cancer-genomics/adaptive-therapy-and-tumour-control", "title": "Chemotactic phase-field tumour control"},
-  "WantedExt/Biology/CancerGenomics/ChemotacticTumourSecondOrderWanted": {"to": "Biology/cancer-genomics/adaptive-therapy-and-tumour-control", "title": "Controllability of adaptive cancer therapy"},
+  "WantedExt/Biology/CancerGenomics/ChemotacticTumourSecondOrderWanted": {"to": "Biology/cancer-genomics/adaptive-therapy-and-tumour-control/controllability-of-adaptive-cancer-therapy/optimal-control-and-therapy-of-tumour-models", "title": "Optimal control of phase-field tumour growth"},
   "WantedExt/Biology/CancerGenomics/ColonCancerFokkerPlanckWanted": {"to": "Biology/cancer-genomics/adaptive-therapy-and-tumour-control", "title": "Controllability of adaptive cancer therapy"},
   "WantedExt/Biology/CancerGenomics/CombinationTherapyResistanceWanted": {"to": "Biology/cancer-genomics/adaptive-therapy-and-tumour-control", "title": "Controllability of adaptive cancer therapy"},
   "WantedExt/Biology/CancerGenomics/ConnectedKSetLogRankWanted": {"to": "Biology/cancer-genomics/branching-and-phenotype-structured-tumour-models", "title": "Phenotype-structured models of tumour evolution"},
