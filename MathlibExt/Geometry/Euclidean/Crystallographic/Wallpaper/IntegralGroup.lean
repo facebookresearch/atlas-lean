@@ -97,6 +97,23 @@ theorem AffConj.trans {Γ₁ Γ₂ Γ₃ : Subgroup (AffineGroup d)} (h₁₂ : 
   obtain ⟨ψ, rfl⟩ := h₂₃
   exact ⟨ψ * φ, conjBy_mul ψ φ Γ₁⟩
 
+/-- Conjugating a translation by an affine automorphism gives the translation by the image of the
+vector under the linear part. -/
+theorem mul_constVAdd_mul_inv (g : AffineGroup d) (v : E d) :
+    g * AffineEquiv.constVAdd ℝ (E d) v * g⁻¹ = AffineEquiv.constVAdd ℝ (E d) (g.linear v) := by
+  refine AffineEquiv.ext fun x ↦ ?_
+  change g (v +ᵥ g.symm x) = g.linear v +ᵥ x
+  rw [g.map_vadd, g.apply_symm_apply]
+
+/-- Conjugating a translation by the inverse of an affine automorphism gives the translation by the
+image of the vector under the inverse linear part. -/
+theorem inv_mul_constVAdd_mul (g : AffineGroup d) (v : E d) :
+    g⁻¹ * AffineEquiv.constVAdd ℝ (E d) v * g =
+      AffineEquiv.constVAdd ℝ (E d) (g.linear.symm v) := by
+  have h := mul_constVAdd_mul_inv g⁻¹ v
+  rw [inv_inv] at h
+  rw [h, AffineEquiv.inv_def, AffineEquiv.linear_symm]
+
 theorem coe_toAff (G : Subgroup (EuclideanIsom d)) :
     (toAff G : Set (AffineGroup d)) = affineMaps G := by
   ext h
@@ -136,6 +153,21 @@ def intLattice : AddSubgroup (E 2) where
 
 theorem mem_intLattice {v : E 2} : v ∈ intLattice ↔ ∀ i, ∃ n : ℤ, v i = n :=
   Iff.rfl
+
+/-- A vector with integer coordinates lies in `ℤ²`. -/
+theorem mem_intLattice_of_eq {v : E 2} {m n : ℤ} (h0 : v 0 = m) (h1 : v 1 = n) :
+    v ∈ intLattice := by
+  intro i
+  fin_cases i
+  · exact ⟨m, h0⟩
+  · exact ⟨n, h1⟩
+
+/-- The standard basis vectors of `E 2` are integer points. -/
+theorem single_mem_intLattice (i : Fin 2) : EuclideanSpace.single i (1 : ℝ) ∈ intLattice := by
+  refine mem_intLattice.2 fun j ↦ ?_
+  by_cases h : j = i
+  · exact ⟨1, by simp [h]⟩
+  · exact ⟨0, by simp [h]⟩
 
 /-- The real-linear endomorphism of `E 2` whose matrix in the standard basis is the integer
 matrix `A`. -/

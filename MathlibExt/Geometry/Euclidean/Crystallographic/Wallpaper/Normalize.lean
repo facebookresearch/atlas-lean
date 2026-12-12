@@ -36,36 +36,27 @@ open MathlibExt.Geometry.CrystallographicShared Module
 
 namespace MathlibExt.Geometry.Wallpaper
 
-/-- The coordinates of the image of `x` under a linear endomorphism `f` of `E 2`, in terms of the
-images of the standard basis vectors. -/
-theorem linearMap_apply_eq_sum (f : E 2 →ₗ[ℝ] E 2) (x : E 2) (i : Fin 2) :
-    f x i = ∑ j, f (EuclideanSpace.single j 1) i * x j := by
-  have hx : x = x 0 • EuclideanSpace.single 0 1 + x 1 • EuclideanSpace.single 1 1 := by
-    ext k
-    fin_cases k <;> simp
-  conv_lhs => rw [hx]
-  simp only [map_add, map_smul, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, Fin.sum_univ_two]
-  ring
-
 /-- A linear automorphism of `E 2` that maps `ℤ²` into itself, and whose inverse does too, has an
 integer matrix with integer inverse. -/
 theorem exists_eq_intLinear (f : E 2 ≃ₗ[ℝ] E 2) (hf : ∀ v ∈ intLattice, f v ∈ intLattice)
     (hf' : ∀ v ∈ intLattice, f.symm v ∈ intLattice) : ∃ A : GL (Fin 2) ℤ, f = intLinear A := by
-  have hs (j : Fin 2) : EuclideanSpace.single j (1 : ℝ) ∈ intLattice := fun i ↦
-    ⟨if i = j then 1 else 0, by by_cases h : i = j <;> simp [PiLp.single_apply, h]⟩
   obtain ⟨M, hM⟩ : ∃ M : Matrix (Fin 2) (Fin 2) ℤ,
       ∀ i j, f (EuclideanSpace.single j 1) i = M i j :=
-    ⟨fun i j ↦ (hf _ (hs j) i).choose, fun i j ↦ (hf _ (hs j) i).choose_spec⟩
+    ⟨fun i j ↦ (hf _ (single_mem_intLattice j) i).choose,
+      fun i j ↦ (hf _ (single_mem_intLattice j) i).choose_spec⟩
   obtain ⟨N, hN⟩ : ∃ N : Matrix (Fin 2) (Fin 2) ℤ,
       ∀ i j, f.symm (EuclideanSpace.single j 1) i = N i j :=
-    ⟨fun i j ↦ (hf' _ (hs j) i).choose, fun i j ↦ (hf' _ (hs j) i).choose_spec⟩
+    ⟨fun i j ↦ (hf' _ (single_mem_intLattice j) i).choose,
+      fun i j ↦ (hf' _ (single_mem_intLattice j) i).choose_spec⟩
   -- A linear map with integer values on the standard basis acts by the integer matrix.
   have key (g : E 2 ≃ₗ[ℝ] E 2) (P : Matrix (Fin 2) (Fin 2) ℤ)
       (hP : ∀ i j, g (EuclideanSpace.single j 1) i = P i j) (x : E 2) (i : Fin 2) :
       g x i = ∑ j, (P i j : ℝ) * x j := by
-    have h := linearMap_apply_eq_sum g.toLinearMap x i
-    simp only [LinearEquiv.coe_coe] at h
-    simp only [h, hP]
+    have h : g.toLinearMap = intLin P :=
+      (EuclideanSpace.basisFun (Fin 2) ℝ).toBasis.ext fun j ↦ by
+        ext k
+        simp [hP, PiLp.single_apply]
+    exact (congrArg (fun φ : E 2 →ₗ[ℝ] E 2 ↦ φ x i) h).trans (intLin_apply P x i)
   have hMN : M * N = 1 := by
     ext i j
     have h := key f M hM (f.symm (EuclideanSpace.single j 1)) i
@@ -81,14 +72,6 @@ theorem exists_eq_intLinear (f : E 2 ≃ₗ[ℝ] E 2) (hf : ∀ v ∈ intLattice
   refine ⟨⟨M, N, hMN, hNM⟩, LinearEquiv.ext fun x ↦ ?_⟩
   ext i
   rw [key f M hM x i, intLinear_apply]
-
-/-- Conjugating a translation by an affine automorphism gives the translation by the image of the
-vector under the linear part. -/
-theorem mul_constVAdd_mul_inv {d : ℕ} (g : AffineGroup d) (v : E d) :
-    g * AffineEquiv.constVAdd ℝ (E d) v * g⁻¹ = AffineEquiv.constVAdd ℝ (E d) (g.linear v) := by
-  refine AffineEquiv.ext fun x ↦ ?_
-  change g (v +ᵥ g.symm x) = g.linear v +ᵥ x
-  rw [g.map_vadd, g.apply_symm_apply]
 
 /-- **Normalization to the integral model.** The group of affine maps of a crystallographic group
 of isometries of the plane is conjugate, by an affine automorphism, to an integral group. -/
@@ -128,9 +111,8 @@ theorem exists_affConj_isIntegralGroup {G : Subgroup (EuclideanIsom 2)}
       AffineEquiv.constVAdd ℝ (E 2) v ∈ conjBy φ (toAff G) ↔ v ∈ intLattice := by
     have hc : φ⁻¹ * AffineEquiv.constVAdd ℝ (E 2) v * φ =
         AffineEquiv.constVAdd ℝ (E 2) (T.symm v) := by
-      refine AffineEquiv.ext fun x ↦ ?_
-      change T.symm (v +ᵥ T x) = T.symm v +ᵥ x
-      simp [vadd_eq_add]
+      rw [inv_mul_constVAdd_mul]
+      rfl
     rw [mem_conjBy, hc, hw, ← hT, LinearEquiv.apply_symm_apply]
   -- Linear parts of the conjugate group preserve `ℤ²`.
   have hlin (g : AffineGroup 2) (hg : g ∈ conjBy φ (toAff G)) (v : E 2) (hv : v ∈ intLattice) :

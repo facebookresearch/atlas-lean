@@ -10,7 +10,7 @@ module
 
 public import Mathlib.Algebra.Order.Star.Int
 public import Mathlib.LinearAlgebra.Matrix.PosDef
-public import MathlibExt.Geometry.Euclidean.Crystallographic.Wallpaper.Classes
+public import MathlibExt.Geometry.Euclidean.Crystallographic.Wallpaper.Generators
 
 /-!
 # Reduced binary quadratic forms and their integral automorphisms
@@ -43,14 +43,6 @@ theorem transpose_mul_mul_fin_two (a b c p q r s : ℤ) :
 /-- The shear `!![1, k; 0, 1]` as an element of `GL₂(ℤ)`. -/
 private def shearGL (k : ℤ) : GL (Fin 2) ℤ :=
   ⟨!![1, k; 0, 1], !![1, -k; 0, 1], by simp [Matrix.one_fin_two], by simp [Matrix.one_fin_two]⟩
-
-/-- The coordinate swap `!![0, 1; 1, 0]` as an element of `GL₂(ℤ)`. -/
-private def swapGL : GL (Fin 2) ℤ :=
-  ⟨!![0, 1; 1, 0], !![0, 1; 1, 0], by simp [Matrix.one_fin_two], by simp [Matrix.one_fin_two]⟩
-
-/-- The reflection `!![1, 0; 0, -1]` as an element of `GL₂(ℤ)`. -/
-private def flipGL : GL (Fin 2) ℤ :=
-  ⟨!![1, 0; 0, -1], !![1, 0; 0, -1], by simp [Matrix.one_fin_two], by simp [Matrix.one_fin_two]⟩
 
 /-- Congruence by an element of `GL₂(ℤ)` preserves positive definiteness. -/
 theorem posDef_transpose_mul_mul_units {F : Matrix (Fin 2) (Fin 2) ℤ} (hF : F.PosDef)
@@ -110,15 +102,15 @@ private theorem exists_isReducedForm_aux (n : ℕ) :
   have hP1 := posDef_transpose_mul_mul_units hF (shearGL k)
   rw [hF1] at hP1
   by_cases hc : a * k * k + 2 * b * k + c < a
-  · set F2 := (swapGL : Matrix (Fin 2) (Fin 2) ℤ)ᵀ *
-      !![a, b + k * a; b + k * a, a * k * k + 2 * b * k + c] * swapGL with hF2
+  · set F2 := (GL2.sw : Matrix (Fin 2) (Fin 2) ℤ)ᵀ *
+      !![a, b + k * a; b + k * a, a * k * k + 2 * b * k + c] * GL2.sw with hF2
     have hF2' : F2 = !![a * k * k + 2 * b * k + c, b + k * a; b + k * a, a] := by
       rw [hF2]
-      simp only [swapGL]
+      simp only [GL2.val_sw]
       rw [transpose_mul_mul_fin_two]
       ext i j
       fin_cases i <;> fin_cases j <;> simp
-    have hP2 : F2.PosDef := posDef_transpose_mul_mul_units hP1 swapGL
+    have hP2 : F2.PosDef := posDef_transpose_mul_mul_units hP1 GL2.sw
     have hpos : 0 < F2 0 0 := hP2.diag_pos
     rw [hF2'] at hpos
     simp only [of_apply, cons_val', cons_val_zero, empty_val', cons_val_fin_one] at hpos
@@ -126,7 +118,7 @@ private theorem exists_isReducedForm_aux (n : ℕ) :
       rw [hF2']
       simp only [of_apply, cons_val', cons_val_zero, empty_val', cons_val_fin_one]
       omega) F2 hP2 rfl
-    refine ⟨shearGL k * swapGL * M2, ?_⟩
+    refine ⟨shearGL k * GL2.sw * M2, ?_⟩
     rw [transpose_mul_mul_units_mul, transpose_mul_mul_units_mul, hF1]
     exact hM2
   · replace hc := not_lt.mp hc
@@ -136,9 +128,9 @@ private theorem exists_isReducedForm_aux (n : ℕ) :
       refine ⟨rfl, ?_⟩
       simp only [of_apply, cons_val', cons_val_zero, cons_val_one, empty_val', cons_val_fin_one]
       omega
-    · refine ⟨shearGL k * flipGL, ?_⟩
+    · refine ⟨shearGL k * GL2.mx, ?_⟩
       rw [transpose_mul_mul_units_mul, hF1]
-      simp only [flipGL]
+      simp only [GL2.val_mx]
       rw [transpose_mul_mul_fin_two]
       refine ⟨rfl, ?_⟩
       simp only [of_apply, cons_val', cons_val_zero, cons_val_one, empty_val', cons_val_fin_one]

@@ -40,12 +40,12 @@ namespace MathlibExt.Geometry.Wallpaper
 /-! ### Subgroups of an explicit finite group of matrices -/
 
 /-- All lists of booleans of length `n`. -/
-def boolLists : ℕ → List (List Bool)
+private def boolLists : ℕ → List (List Bool)
   | 0 => [[]]
   | n + 1 => (boolLists n).flatMap fun l => [false :: l, true :: l]
 
 /-- Every list of booleans of length `n` is in `boolLists n`. -/
-theorem mem_boolLists {n : ℕ} {l : List Bool} (hl : l.length = n) : l ∈ boolLists n := by
+private theorem mem_boolLists {n : ℕ} {l : List Bool} (hl : l.length = n) : l ∈ boolLists n := by
   induction n generalizing l with
   | zero => simp_all [boolLists]
   | succ n ih =>
@@ -56,24 +56,24 @@ theorem mem_boolLists {n : ℕ} {l : List Bool} (hl : l.length = n) : l ∈ bool
       exact ⟨l, ih hl, by cases x <;> simp⟩
 
 /-- The entry `(i, j)` of a multiplication table given by its rows. -/
-def tableLookup (t : List (List ℕ)) (i j : ℕ) : ℕ :=
+private def tableLookup (t : List (List ℕ)) (i j : ℕ) : ℕ :=
   (t.getD i []).getD j 0
 
 /-- The subset of `{0, …, n - 1}` with indicator list `l` is closed under the products of the
 table `t`. -/
-def ClosedUnderTable (n : ℕ) (t : List (List ℕ)) (l : List Bool) : Bool :=
+private def ClosedUnderTable (n : ℕ) (t : List (List ℕ)) (l : List Bool) : Bool :=
   (List.range n).all fun i => (List.range n).all fun j =>
     !(l.getD i false && l.getD j false) || l.getD (tableLookup t i j) false
 
 /-- Conjugation `X ↦ N X N'` by the mutually inverse matrices `N` and `N'` maps the elements of
 `H` selected by the indicator list `mask` onto the list `c`. -/
-def ConjMapsOnto (H : List (Matrix (Fin 2) (Fin 2) ℤ)) (mask : List Bool)
+private def ConjMapsOnto (H : List (Matrix (Fin 2) (Fin 2) ℤ)) (mask : List Bool)
     (N N' : Matrix (Fin 2) (Fin 2) ℤ) (c : List (Matrix (Fin 2) (Fin 2) ℤ)) : Prop :=
   N * N' = 1 ∧ N' * N = 1 ∧
     (∀ i < H.length, mask.getD i false = true → N * H.getD i 0 * N' ∈ c) ∧
     (∀ X ∈ c, ∃ i < H.length, mask.getD i false = true ∧ N * H.getD i 0 * N' = X)
 
-instance (H : List (Matrix (Fin 2) (Fin 2) ℤ)) (mask : List Bool)
+private instance (H : List (Matrix (Fin 2) (Fin 2) ℤ)) (mask : List Bool)
     (N N' : Matrix (Fin 2) (Fin 2) ℤ) (c : List (Matrix (Fin 2) (Fin 2) ℤ)) :
     Decidable (ConjMapsOnto H mask N N' c) := by
   unfold ConjMapsOnto
@@ -83,7 +83,7 @@ instance (H : List (Matrix (Fin 2) (Fin 2) ℤ)) (mask : List Bool)
 `cands` list, for indicator lists of subsets of `H`, a conjugating matrix and a class. If every
 subset of `H` containing `1` and closed under `t` has its indicator list in `cands`, then every
 subgroup of `GL₂(ℤ)` whose matrices lie in `H` is conjugate to a class representative. -/
-theorem exists_map_conj_of_forall_mem (H : List (Matrix (Fin 2) (Fin 2) ℤ))
+private theorem exists_map_conj_of_forall_mem (H : List (Matrix (Fin 2) (Fin 2) ℤ))
     (t : List (List ℕ))
     (cands : List (List Bool × Matrix (Fin 2) (Fin 2) ℤ × Matrix (Fin 2) (Fin 2) ℤ ×
       PointGroupClass))
@@ -145,7 +145,7 @@ theorem exists_map_conj_of_forall_mem (H : List (Matrix (Fin 2) (Fin 2) ℤ))
 /-! ### The subgroups of the square and hexagonal holohedries -/
 
 /-- The multiplication table of `PointGroupClass.d4.elements`. -/
-def d4Table : List (List ℕ) :=
+private def d4Table : List (List ℕ) :=
   [[0, 1, 2, 3, 4, 5, 6, 7],
     [1, 2, 3, 0, 6, 7, 5, 4],
     [2, 3, 0, 1, 5, 4, 7, 6],
@@ -157,7 +157,7 @@ def d4Table : List (List ℕ) :=
 
 /-- The ten subgroups of `PointGroupClass.d4.elements`, each with a conjugating matrix, its
 inverse and the class of its image. -/
-def d4Subgroups : List (List Bool × Matrix (Fin 2) (Fin 2) ℤ × Matrix (Fin 2) (Fin 2) ℤ ×
+private def d4Subgroups : List (List Bool × Matrix (Fin 2) (Fin 2) ℤ × Matrix (Fin 2) (Fin 2) ℤ ×
     PointGroupClass) :=
   [([true, false, false, false, false, false, false, false],
       !![1, 0; 0, 1], !![1, 0; 0, 1], .c1),
@@ -181,7 +181,7 @@ def d4Subgroups : List (List Bool × Matrix (Fin 2) (Fin 2) ℤ × Matrix (Fin 2
       !![1, 0; 0, 1], !![1, 0; 0, 1], .d4)]
 
 /-- The multiplication table of `PointGroupClass.d6.elements`. -/
-def d6Table : List (List ℕ) :=
+private def d6Table : List (List ℕ) :=
   [[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
     [1, 2, 3, 4, 5, 0, 8, 6, 10, 11, 9, 7],
     [2, 3, 4, 5, 0, 1, 10, 8, 9, 7, 11, 6],
@@ -197,7 +197,7 @@ def d6Table : List (List ℕ) :=
 
 /-- The sixteen subgroups of `PointGroupClass.d6.elements`, each with a conjugating matrix, its
 inverse and the class of its image. -/
-def d6Subgroups : List (List Bool × Matrix (Fin 2) (Fin 2) ℤ × Matrix (Fin 2) (Fin 2) ℤ ×
+private def d6Subgroups : List (List Bool × Matrix (Fin 2) (Fin 2) ℤ × Matrix (Fin 2) (Fin 2) ℤ ×
     PointGroupClass) :=
   [([true, false, false, false, false, false, false, false, false, false, false, false],
       !![1, 0; 0, 1], !![1, 0; 0, 1], .c1),

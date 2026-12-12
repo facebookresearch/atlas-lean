@@ -56,7 +56,7 @@ theorem toAff_comap_toAffHom (Γ : Subgroup (AffineGroup d))
   exact ⟨⟨g, hΓ g hg⟩, hg, rfl⟩
 
 /-- The linear part of an affine automorphism of `E d` is `x ↦ g x - g 0`. -/
-theorem linear_apply_eq_sub (g : AffineGroup d) (x : E d) : g.linear x = g x - g 0 := by
+private theorem linear_apply_eq_sub (g : AffineGroup d) (x : E d) : g.linear x = g x - g 0 := by
   simpa using g.toAffineMap.linear_apply_vsub x 0
 
 end Isometries
@@ -68,45 +68,29 @@ section Conj
 variable (T : E 2 ≃ₗ[ℝ] E 2)
 
 /-- The inverse of a linear automorphism, as an affine map, is its inverse. -/
-theorem inv_toAffineEquiv_apply (y : E 2) : (T.toAffineEquiv : AffineGroup 2)⁻¹ y = T.symm y := by
+private theorem inv_toAffineEquiv_apply (y : E 2) :
+    (T.toAffineEquiv : AffineGroup 2)⁻¹ y = T.symm y := by
   rw [AffineEquiv.inv_def, ← LinearEquiv.coe_toAffineEquiv T.symm]
   rfl
 
 /-- The conjugate `T h T⁻¹` of an affine map `h` by a linear automorphism `T`. -/
-theorem conj_toAffineEquiv_apply (h : AffineGroup 2) (y : E 2) :
+private theorem conj_toAffineEquiv_apply (h : AffineGroup 2) (y : E 2) :
     (T.toAffineEquiv * h * T.toAffineEquiv⁻¹) y = T (h (T.symm y)) := by
   rw [AffineEquiv.coe_mul, AffineEquiv.coe_mul, Function.comp_apply, Function.comp_apply,
     inv_toAffineEquiv_apply, LinearEquiv.coe_toAffineEquiv]
 
 /-- The linear part of `T h T⁻¹` is `T ∘ h.linear ∘ T⁻¹`. -/
-theorem linear_conj_toAffineEquiv_apply (h : AffineGroup 2) (x : E 2) :
+private theorem linear_conj_toAffineEquiv_apply (h : AffineGroup 2) (x : E 2) :
     (T.toAffineEquiv * h * T.toAffineEquiv⁻¹).linear x = T (h.linear (T.symm x)) := by
   rw [linear_apply_eq_sub (T.toAffineEquiv * h * T.toAffineEquiv⁻¹), linear_apply_eq_sub h,
     conj_toAffineEquiv_apply, conj_toAffineEquiv_apply, map_zero, map_sub]
-
-/-- Conjugating the translation by `T v` by `T⁻¹` gives the translation by `v`. -/
-theorem inv_toAffineEquiv_mul_constVAdd_mul (v : E 2) :
-    (T.toAffineEquiv : AffineGroup 2)⁻¹ * AffineEquiv.constVAdd ℝ (E 2) (T v) * T.toAffineEquiv =
-      AffineEquiv.constVAdd ℝ (E 2) v := by
-  refine AffineEquiv.ext fun y ↦ ?_
-  rw [AffineEquiv.coe_mul, AffineEquiv.coe_mul, Function.comp_apply, Function.comp_apply,
-    inv_toAffineEquiv_apply, LinearEquiv.coe_toAffineEquiv]
-  change T.symm (T v +ᵥ T y) = v +ᵥ y
-  rw [vadd_eq_add, vadd_eq_add, ← map_add, LinearEquiv.symm_apply_apply]
 
 end Conj
 
 /-! ### Integral groups made of isometries -/
 
-/-- The standard basis vectors of `E 2` are integer points. -/
-theorem single_mem_intLattice (i : Fin 2) : EuclideanSpace.single i (1 : ℝ) ∈ intLattice := by
-  refine mem_intLattice.2 fun j ↦ ?_
-  by_cases h : j = i
-  · exact ⟨1, by simp [h]⟩
-  · exact ⟨0, by simp [h]⟩
-
 /-- Only finitely many integer points lie in a closed ball. -/
-theorem finite_intLattice_inter_closedBall (c : E 2) (R : ℝ) :
+private theorem finite_intLattice_inter_closedBall (c : E 2) (R : ℝ) :
     {n : E 2 | n ∈ intLattice ∧ ‖n - c‖ ≤ R}.Finite := by
   obtain ⟨K, hK⟩ := exists_nat_ge (‖c‖ + R)
   refine (((Finset.Icc (-K : ℤ) K ×ˢ Finset.Icc (-K : ℤ) K : Finset (ℤ × ℤ)) :
@@ -190,14 +174,16 @@ theorem exists_isCrystallographicGroup_conjBy {Γ : Subgroup (AffineGroup 2)}
       rw [Subgroup.mem_comap, mem_conjBy]
       change T.toAffineEquiv⁻¹ * AffineEquiv.constVAdd ℝ (E 2) (T (EuclideanSpace.single i 1)) *
         T.toAffineEquiv ∈ Γ
-      rw [inv_toAffineEquiv_mul_constVAdd_mul]
+      rw [inv_mul_constVAdd_mul]
+      change AffineEquiv.constVAdd ℝ (E 2) (T.symm (T (EuclideanSpace.single i 1))) ∈ Γ
+      rw [LinearEquiv.symm_apply_apply]
       exact (hΓ.constVAdd_mem_iff _).2 (single_mem_intLattice i)
 
 /-! ### Orthogonal frames for the thirteen point groups -/
 
 /-- A criterion for `T ∘ A ∘ T⁻¹` to preserve norms: `‖T z‖ ^ 2` is a quadratic form `Q` of the
 coordinates of `z` that the integer matrix `A` preserves. -/
-theorem norm_conj_eq_of_form (T : E 2 ≃ₗ[ℝ] E 2) (Q : ℝ → ℝ → ℝ)
+private theorem norm_conj_eq_of_form (T : E 2 ≃ₗ[ℝ] E 2) (Q : ℝ → ℝ → ℝ)
     (hQ : ∀ z : E 2, ‖T z‖ ^ 2 = Q (z 0) (z 1)) (A : GL (Fin 2) ℤ)
     (hA : ∀ a b : ℝ, Q (((A : Matrix (Fin 2) (Fin 2) ℤ) 0 0 : ℝ) * a +
         ((A : Matrix (Fin 2) (Fin 2) ℤ) 0 1 : ℝ) * b)
@@ -210,7 +196,7 @@ theorem norm_conj_eq_of_form (T : E 2 ≃ₗ[ℝ] E 2) (Q : ℝ → ℝ → ℝ)
   exact (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).1 h
 
 /-- The squared norm of a vector of `E 2` is the sum of the squares of its coordinates. -/
-theorem norm_sq_eq (z : E 2) : ‖z‖ ^ 2 = z 0 ^ 2 + z 1 ^ 2 := by
+private theorem norm_sq_eq (z : E 2) : ‖z‖ ^ 2 = z 0 ^ 2 + z 1 ^ 2 := by
   rw [PiLp.norm_sq_eq_of_L2, Fin.sum_univ_two, Real.norm_eq_abs, Real.norm_eq_abs, sq_abs, sq_abs]
 
 /-- The linear automorphism of `E 2` sending the standard basis to the hexagonal frame `(1, 0)`,
@@ -244,23 +230,23 @@ def hexFrame : E 2 ≃ₗ[ℝ] E 2 where
       field_simp
 
 /-- The first coordinate of `hexFrame z`. -/
-theorem hexFrame_apply_zero (z : E 2) : hexFrame z 0 = z 0 - z 1 / 2 :=
+private theorem hexFrame_apply_zero (z : E 2) : hexFrame z 0 = z 0 - z 1 / 2 :=
   rfl
 
 /-- The second coordinate of `hexFrame z`. -/
-theorem hexFrame_apply_one (z : E 2) : hexFrame z 1 = √3 / 2 * z 1 :=
+private theorem hexFrame_apply_one (z : E 2) : hexFrame z 1 = √3 / 2 * z 1 :=
   rfl
 
 /-- The squared norm of `hexFrame z` is the hexagonal quadratic form of the coordinates of
 `z`. -/
-theorem norm_sq_hexFrame (z : E 2) : ‖hexFrame z‖ ^ 2 = z 0 ^ 2 - z 0 * z 1 + z 1 ^ 2 := by
+private theorem norm_sq_hexFrame (z : E 2) : ‖hexFrame z‖ ^ 2 = z 0 ^ 2 - z 0 * z 1 + z 1 ^ 2 := by
   have h3 : (√3 : ℝ) ^ 2 = 3 := Real.sq_sqrt (by norm_num)
   rw [norm_sq_eq, hexFrame_apply_zero, hexFrame_apply_one]
   linear_combination z 1 ^ 2 / 4 * h3
 
 /-- If every matrix of a class preserves the form `a ^ 2 + b ^ 2`, the identity frame turns the
 class into orthogonal maps. -/
-theorem PointGroupClass.exists_frame_of_square {c : PointGroupClass}
+private theorem PointGroupClass.exists_frame_of_square {c : PointGroupClass}
     (h : ∀ M ∈ c.elements, M 0 0 * M 0 0 + M 1 0 * M 1 0 = 1 ∧
       M 0 0 * M 0 1 + M 1 0 * M 1 1 = 0 ∧ M 0 1 * M 0 1 + M 1 1 * M 1 1 = 1) :
     ∃ T : E 2 ≃ₗ[ℝ] E 2, ∀ A ∈ c.subgroup, ∀ x, ‖T (intLinear A (T.symm x))‖ = ‖x‖ := by
@@ -281,7 +267,7 @@ theorem PointGroupClass.exists_frame_of_square {c : PointGroupClass}
 
 /-- If every matrix of a class preserves the form `a ^ 2 - a b + b ^ 2`, the hexagonal frame turns
 the class into orthogonal maps. -/
-theorem PointGroupClass.exists_frame_of_hex {c : PointGroupClass}
+private theorem PointGroupClass.exists_frame_of_hex {c : PointGroupClass}
     (h : ∀ M ∈ c.elements, M 0 0 * M 0 0 - M 0 0 * M 1 0 + M 1 0 * M 1 0 = 1 ∧
       M 0 1 * M 0 1 - M 0 1 * M 1 1 + M 1 1 * M 1 1 = 1 ∧
       2 * M 0 0 * M 0 1 - M 0 0 * M 1 1 - M 0 1 * M 1 0 + 2 * M 1 0 * M 1 1 = -1) :

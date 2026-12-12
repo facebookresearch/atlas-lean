@@ -52,13 +52,6 @@ theorem linear_conj' (φ g : AffineGroup 2) :
   rw [map_mul, map_mul, map_inv]
   rfl
 
-theorem inv_mul_constVAdd_mul (φ : AffineGroup 2) (v : E 2) :
-    φ⁻¹ * AffineEquiv.constVAdd ℝ (E 2) v * φ =
-      AffineEquiv.constVAdd ℝ (E 2) (φ.linear.symm v) := by
-  refine AffineEquiv.ext fun x ↦ ?_
-  change φ.symm (v +ᵥ φ x) = φ.linear.symm v +ᵥ x
-  rw [AffineEquiv.map_vadd, AffineEquiv.symm_apply_apply, AffineEquiv.linear_symm]
-
 theorem constVAdd_mem_conjBy {φ : AffineGroup 2} {Γ : Subgroup (AffineGroup 2)} {v : E 2} :
     AffineEquiv.constVAdd ℝ (E 2) v ∈ conjBy φ Γ ↔
       AffineEquiv.constVAdd ℝ (E 2) (φ.linear.symm v) ∈ Γ := by
