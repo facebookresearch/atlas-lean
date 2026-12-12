@@ -98,14 +98,50 @@ end GeneralizedHypertreeDecomposition
 def widthValues (H : Hypergraph V) : Set ℕ :=
   {k | ∃ D : GeneralizedHypertreeDecomposition H, D.width = k}
 
-/-- A generalized-hypertreewidth assignment gives every finite hypergraph its least attained
-decomposition width. The `IsLeast` field fixes the value uniquely. -/
-structure Assignment where
-  /-- The generalized hypertreewidth assigned to a hypergraph with finitely many vertices. -/
-  width : (V : Type u) → (H : Hypergraph V) → H.vertexSet.Finite → ℕ
-  /-- The assigned value is the least width of a generalized hypertree decomposition. -/
-  isLeast : ∀ (V : Type u) (H : Hypergraph V) (hH : H.vertexSet.Finite),
-    IsLeast (widthValues H) (width V H hH)
+private theorem edgeSet_finite {H : Hypergraph V} (hH : H.vertexSet.Finite) : H.edgeSet.Finite :=
+  hH.powerset.subset Hypergraph.edgeSet_subset_powerset_vertexSet
+
+private noncomputable def oneNodeDecomposition (H : Hypergraph V) (hH : H.vertexSet.Finite) :
+    GeneralizedHypertreeDecomposition H where
+  nodeCount := 1
+  tree := ⊥
+  isTree := .of_subsingleton
+  bag := fun _ => ⋃₀ H.edgeSet
+  bag_subset_vertexSet := fun _ => Hypergraph.sUnion_edgeSet_subset_vertexSet
+  edgeCover := fun _ => (edgeSet_finite hH).toFinset
+  edgeCover_subset_edgeSet := by simp
+  edge_subset_bag := by
+    intro e he
+    exact ⟨0, subset_sUnion_of_mem he⟩
+  connected := by
+    intro v hv
+    exact .of_subsingleton
+  bag_subset_sUnion_edgeCover := by simp
+
+private theorem widthValues_nonempty (H : Hypergraph V) (hH : H.vertexSet.Finite) :
+    (widthValues H).Nonempty :=
+  ⟨(oneNodeDecomposition H hH).width, oneNodeDecomposition H hH, rfl⟩
+
+/-- **Generalized hypertreewidth.** The generalized hypertreewidth of a finite hypergraph is the
+least width attained by one of its generalized hypertree decompositions.
+
+The definition also applies to hypergraphs with infinitely many vertices, but leastness is asserted
+here only for finite hypergraphs, as in the source. A one-node decomposition shows that the set of
+attained widths is nonempty in that case. For the empty hypergraph, an empty bag and empty edge
+cover attain width zero.
+
+Source: Arenas, Barceló, Libkin, Martens and Pieris, *Database Theory: Querying Data* (2022),
+following Definition 22.1, p. 184. -/
+noncomputable def generalizedHypertreewidth (H : Hypergraph V) : ℕ :=
+  sInf (widthValues H)
+
+/-- Generalized hypertreewidth is the least width attained by a generalized hypertree decomposition
+of a finite hypergraph. -/
+theorem generalizedHypertreewidth_isLeast (H : Hypergraph V) (hH : H.vertexSet.Finite) :
+    IsLeast (widthValues H) (generalizedHypertreewidth H) := by
+  refine ⟨Nat.sInf_mem (widthValues_nonempty H hH), ?_⟩
+  intro k hk
+  exact Nat.sInf_le hk
 
 end Cslib.Databases.GeneralizedHypertreewidth
 
@@ -116,7 +152,8 @@ open Set Cslib.Databases.GeneralizedHypertreewidth
 /-- The hypergraph `H_q` of a conjunctive query `Q`: its vertices are exactly the variables in the
 head or body, and its hyperedges are the sets of variables occurring in body atoms. Constants
 contribute no vertices, repeated variables count once, and equal variable sets from different atoms
-collapse to one hyperedge.
+collapse to one hyperedge. Its vertex and per-atom edge sets agree with `Query.hypergraphVertices`
+and `Query.hypergraphEdges` from `WantedExt.ComputerScience.QueryHypergraphWanted`.
 
 Source: Arenas, Barceló, Libkin, Martens and Pieris, *Database Theory: Querying Data* (2022), the
 definition preceding Definition 18.4, p. 154. -/
@@ -129,40 +166,22 @@ def Query.hypergraph (Q : Query) : Hypergraph ℕ where
     simp only [Query.varOrder, List.mem_dedup, List.mem_append]
     exact Or.inr (List.mem_flatMap.mpr ⟨a, ha, hv⟩)
 
-/-- The generalized hypertreewidth of a conjunctive query is the generalized hypertreewidth
-assigned to its associated hypergraph. -/
-def Query.generalizedHypertreewidth
-    (W : Cslib.Databases.GeneralizedHypertreewidth.Assignment) (Q : Query) : ℕ :=
-  W.width ℕ Q.hypergraph (by
-    rw [Query.hypergraph]
-    exact Set.toFinite _)
+/-- The generalized hypertreewidth of a conjunctive query is the generalized hypertreewidth of its
+associated hypergraph. Isolated query variables need not occur in a bag, because the
+running-intersection condition is `Preconnected` and therefore holds vacuously for an empty set of
+tree nodes. A query with no variables has width zero. -/
+noncomputable def Query.generalizedHypertreewidth (Q : Query) : ℕ :=
+  Cslib.Databases.GeneralizedHypertreewidth.generalizedHypertreewidth Q.hypergraph
 
 /-- `GHW(k)` is the class of conjunctive queries of generalized hypertreewidth at most `k`. -/
-def GHW (W : Cslib.Databases.GeneralizedHypertreewidth.Assignment) (k : ℕ) : Set Query :=
-  {Q | Q.generalizedHypertreewidth W ≤ k}
+def GHW (k : ℕ) : Set Query :=
+  {Q | Q.generalizedHypertreewidth ≤ k}
 
-end Cslib.Databases.ConjunctiveQueries.WithConstants
-
-namespace Cslib.Databases.GeneralizedHypertreewidth
-
-open Cslib.Databases.ConjunctiveQueries.WithConstants
-
-/-- **Generalized hypertree decompositions and generalized hypertreewidth.** This assignment gives
-every finite hypergraph the least width attained by one of its generalized hypertree
-decompositions. For a conjunctive query `Q`, its width is that of `Q.hypergraph`; `GHW(k)` is the
-set of queries of width at most `k`, and `GHW(k)` is a proper subset of `GHW(k + 1)` for every
-`k ≥ 1`.
-
-The definition includes all finite hypergraphs, including the empty hypergraph. For the empty
-hypergraph, the one-node tree with empty bag and empty edge cover is a decomposition of width zero,
-so the least width is zero. A query with no variables likewise has width zero. More generally,
-isolated vertices need not occur in a bag: the source's running-intersection condition is
-represented by `Preconnected`, as in the repository's existing GENERALIZED HYPERTREE WIDTH AT MOST
-3 formalization.
+/-- The generalized-hypertreewidth classes form a strict hierarchy: `GHW(k)` is a proper subset of
+`GHW(k + 1)` for every `k ≥ 1`.
 
 Source: Arenas, Barceló, Libkin, Martens and Pieris, *Database Theory: Querying Data* (2022),
-Definitions 22.1 and 22.2 and the discussion following them, pp. 183–184. -/
-public def_wanted generalizedHypertreewidth :
-    {W : Assignment.{0} // ∀ k, 1 ≤ k → GHW W k ⊂ GHW W (k + 1)}
+following Definition 22.2, p. 184. -/
+public theorem_wanted GHW_ssubset_succ (k : ℕ) (hk : 1 ≤ k) : GHW k ⊂ GHW (k + 1)
 
-end Cslib.Databases.GeneralizedHypertreewidth
+end Cslib.Databases.ConjunctiveQueries.WithConstants
