@@ -50,13 +50,13 @@ theorem half_le_weightFactor {r : ℕ} (hr2 : 2 ≤ r) {ε : ℝ} (hε : 0 < ε)
   unfold weightFactor
   nlinarith
 
-theorem half_pow_le_pow {b : ℝ} (hb : 1 / 2 ≤ b) {i T : ℕ} (hi : i ≤ T) :
+private theorem half_pow_le_pow {b : ℝ} (hb : 1 / 2 ≤ b) {i T : ℕ} (hi : i ≤ T) :
     1 / 2 ^ T ≤ b ^ i := by
   rw [← one_div_pow]
   exact (pow_le_pow_of_le_one (by norm_num) (by norm_num) hi).trans
     (pow_le_pow_left₀ (by norm_num) hb i)
 
-theorem div_two_pow_le {D κ b : ℝ} (hD0 : 0 < D) (hκ : 0 ≤ κ) (hb : 1 / 2 ≤ b) {i T : ℕ}
+private theorem div_two_pow_le {D κ b : ℝ} (hD0 : 0 < D) (hκ : 0 ≤ κ) (hb : 1 / 2 ≤ b) {i T : ℕ}
     (hi : i ≤ T) : D / 2 ^ T ≤ (1 + κ) * D * b ^ i := by
   have h1 := half_pow_le_pow hb hi
   have hb0 : 0 ≤ b ^ i := pow_nonneg (by linarith) i
@@ -64,8 +64,8 @@ theorem div_two_pow_le {D κ b : ℝ} (hD0 : 0 < D) (hκ : 0 ≤ κ) (hb : 1 / 2
     _ ≤ D * b ^ i := mul_le_mul_of_nonneg_left h1 hD0.le
     _ ≤ (1 + κ) * D * b ^ i := by nlinarith [mul_nonneg hκ (mul_nonneg hD0.le hb0)]
 
-theorem set_lower {s X y E κ : ℝ} (hκ0 : 0 < κ) (hκ1 : κ < 1) (hX : s * ((1 - κ) / (1 + κ)) ≤ X)
-    (hE : E ≤ s) (hE0 : 0 ≤ E) {T : ℕ} (hy : 1 / 2 ^ T ≤ y) :
+private theorem set_lower {s X y E κ : ℝ} (hκ0 : 0 < κ) (hκ1 : κ < 1)
+    (hX : s * ((1 - κ) / (1 + κ)) ≤ X) (hE : E ≤ s) (hE0 : 0 ≤ E) {T : ℕ} (hy : 1 / 2 ^ T ≤ y) :
     E * (1 - κ) / 2 ^ (T + 1) ≤ X * y := by
   have h4 : (1 - κ) / 2 ≤ (1 - κ) / (1 + κ) :=
     div_le_div_of_nonneg_left (by linarith) (by linarith) (by linarith)

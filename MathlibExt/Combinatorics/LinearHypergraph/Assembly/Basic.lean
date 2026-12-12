@@ -41,24 +41,6 @@ variable {V : Type*} [DecidableEq V]
 /-! ### Vizing's theorem for graphs given as sets of pairs -/
 
 omit [DecidableEq V] in
-/-- Two presentations of the same two-element set give the same unordered pair. -/
-theorem sym2_eq_of_pair_eq [DecidableEq V] {a b x y : V} (hab : a ≠ b)
-    (h : ({a, b} : Finset V) = {x, y}) : s(a, b) = s(x, y) := by
-  have ha : a = x ∨ a = y := by
-    have : a ∈ ({x, y} : Finset V) := by rw [← h]; simp
-    simpa using this
-  have hb : b = x ∨ b = y := by
-    have : b ∈ ({x, y} : Finset V) := by rw [← h]; simp
-    simpa using this
-  have hx : x = a ∨ x = b := by
-    have : x ∈ ({a, b} : Finset V) := by rw [h]; simp
-    simpa using this
-  rcases ha with rfl | rfl <;> rcases hb with rfl | rfl
-  · exact absurd rfl hab
-  · rfl
-  · exact Sym2.eq_swap
-  · exact absurd rfl hab
-
 /-- The simple graph whose edges are the two-element sets of `G`. -/
 def pairGraph (G : Finset (Finset V)) : _root_.SimpleGraph V where
   Adj u v := u ≠ v ∧ ({u, v} : Finset V) ∈ G

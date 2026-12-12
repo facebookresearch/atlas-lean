@@ -37,13 +37,14 @@ open Filter Finset Topology
 
 namespace MathlibExt.Combinatorics.LinearHypergraph.PseudorandomMatching
 
-theorem sqrt_rpow_mul {D a : ℝ} (hD : 0 ≤ D) :
+private theorem sqrt_rpow_mul {D a : ℝ} (hD : 0 ≤ D) :
     Real.sqrt (D ^ (1 / 20 : ℝ) * a) = D ^ (1 / 40 : ℝ) * Real.sqrt a := by
   rw [Real.sqrt_mul (Real.rpow_nonneg hD _), Real.sqrt_eq_rpow (D ^ (1 / 20 : ℝ)),
     ← Real.rpow_mul hD]
   norm_num
 
-theorem rpow_eighty_sq {D : ℝ} (hD : 0 ≤ D) : (D ^ (1 / 80 : ℝ)) ^ 2 = D ^ (1 / 40 : ℝ) := by
+private theorem rpow_eighty_sq {D : ℝ} (hD : 0 ≤ D) :
+    (D ^ (1 / 80 : ℝ)) ^ 2 = D ^ (1 / 40 : ℝ) := by
   rw [← Real.rpow_natCast, ← Real.rpow_mul hD]
   norm_num
 

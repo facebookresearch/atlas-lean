@@ -148,14 +148,16 @@ theorem card_le_one_add_card_mul [Fintype V] (H : Finset (Finset V)) (D : ℕ)
     _ ≤ (∑ _v : V, D) + 1 := Nat.add_le_add_right (sum_le_sum fun v _ => hdeg v) 1
     _ = 1 + Fintype.card V * D := by rw [sum_const, card_univ, smul_eq_mul]; ring
 
-/-- If $0 \le x \le y^k$ with $y \ge 0$ and $k \ge 1$, then $x^{1/k} \le y$. -/
+/-- **Bounding a root by a power.** If $0 \le x \le y^k$ with $y \ge 0$ and $k \ge 1$, then
+$x^{1/k} \le y$. -/
 theorem rpow_one_div_le_of_le_pow {x y : ℝ} {k : ℕ} (hk : k ≠ 0) (hx : 0 ≤ x) (hy : 0 ≤ y)
     (h : x ≤ y ^ k) : x ^ (1 / (k : ℝ)) ≤ y := by
   calc x ^ (1 / (k : ℝ)) ≤ (y ^ k) ^ (1 / (k : ℝ)) :=
         Real.rpow_le_rpow hx h (by positivity)
     _ = y := by rw [one_div]; exact Real.pow_rpow_inv_natCast hy hk
 
-/-- For $x \ge 8$ and $k \le 4$, $x^k \le x^{2 \log x}$. -/
+/-- **Small powers below $x^{2 \log x}$.** For $x \ge 8$ and $k \le 4$,
+$x^k \le x^{2 \log x}$. -/
 theorem pow_le_rpow_two_mul_log {x : ℝ} (hx : 8 ≤ x) {k : ℕ} (hk : k ≤ 4) :
     x ^ k ≤ x ^ (2 * Real.log x) := by
   rw [← Real.rpow_natCast]
@@ -171,7 +173,8 @@ theorem pow_le_rpow_two_mul_log {x : ℝ} (hx : 8 ≤ x) {k : ℕ} (hk : k ≤ 4
     linarith
   linarith
 
-/-- If $K \ge 1$ and $x \ge K^{20}$, then $K x^{1/20} \le x$. -/
+/-- **A twentieth root absorbs a constant.** If $K \ge 1$ and $x \ge K^{20}$, then
+$K x^{1/20} \le x$. -/
 theorem rpow_one_div_twenty_mul_le {x K : ℝ} (hK : 1 ≤ K) (hx : K ^ 20 ≤ x) :
     x ^ (1 / 20 : ℝ) * K ≤ x := by
   have hx0 : 0 ≤ x := le_trans (by positivity) hx
