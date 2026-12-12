@@ -57,6 +57,26 @@ private theorem eq_of_components {M N : RightModule k C} {a b : M ⟶ N}
   intro i
   exact congrArg (fun f ↦ HomologicalComplex.Hom.f f i) (h x)
 
+namespace MathlibExt.CategoryTheory.DGModuleBiproductModels
+
+/-- **Sum of DG-module maps.** Over a field, the componentwise sum of two maps of right DG
+modules is a map of right DG modules. -/
+def moduleMapSum {M N : RightModule k C} (a b : M ⟶ N) : M ⟶ N := addMaps a b
+
+/-- **Components of a sum of DG-module maps.** At every object the component of
+`moduleMapSum a b` is the sum of the components of `a` and `b`. -/
+theorem moduleComponent_moduleMapSum {M N : RightModule k C} (a b : M ⟶ N) (x : Cᵒᵖ) :
+    moduleComponent (moduleMapSum a b) x = moduleComponent a x + moduleComponent b x :=
+  component_addMaps a b x
+
+/-- **DG-module maps are determined by their components.** Over a field, two maps of right DG
+modules with the same component at every object are equal. -/
+theorem moduleMap_ext_of_components {M N : RightModule k C} {a b : M ⟶ N}
+    (h : ∀ x : Cᵒᵖ, moduleComponent a x = moduleComponent b x) : a = b :=
+  eq_of_components h
+
+end MathlibExt.CategoryTheory.DGModuleBiproductModels
+
 namespace WantedExt.AlgebraicGeometry.DGInductionDiagramFoundationsWanted
 
 /-- The map of actual biproducts is normalized by both source inclusions. -/
