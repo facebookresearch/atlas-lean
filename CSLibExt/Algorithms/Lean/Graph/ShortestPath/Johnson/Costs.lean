@@ -183,20 +183,24 @@ private lemma runRows_time {n : Nat} (edges : List (Edge n))
   intro source
   rw [runRow_time, prepared_adjacency_count]
 
+/-- For a list `edges` of $m$ edges on $n$ vertices, the total counted cost of Bellman-Ford on
+the augmented graph from the added source `Fin.last n` is $(n+1)(m+n)$ relaxation checks plus
+its negative-cycle witness steps. -/
+private lemma bellmanFord_augment_total {n : Nat} (edges : List (Edge n)) :
+    (bellmanFord (augment edges).ret (Fin.last n)).time.total = (n+1)*(edges.length+n) +
+      (bellmanFord (augment edges).ret (Fin.last n)).time.cycleWitnessSteps := by
+  change (bellmanFord (augment edges).ret (Fin.last n)).time.relaxationChecks +
+    (bellmanFord (augment edges).ret (Fin.last n)).time.cycleWitnessSteps = _
+  rw [bellmanFord_relaxationChecks_eq_mul, augmented_length]
+
 private lemma johnson_time_of_distances {n : Nat} (edges : List (Edge n))
     (result : Distances (n + 1))
     (run : (bellmanFord (augment edges).ret (Fin.last n)).ret = .distances result) :
     (johnson edges).time = n^3 + n*edges.length + (n+1)*(edges.length+n) +
       2*n^2 + 4*edges.length + 5*n + 1 := by
-  have bf_time : (bellmanFord (augment edges).ret (Fin.last n)).time.total =
-      (n+1)*(edges.length+n) := by
-    change (bellmanFord (augment edges).ret (Fin.last n)).time.relaxationChecks +
-      (bellmanFord (augment edges).ret (Fin.last n)).time.cycleWitnessSteps = _
-    rw [bellmanFord_relaxationChecks_eq_mul,
-      bellmanFord_cycleWitnessSteps_eq_zero _ _ _ run, Nat.add_zero, augmented_length]
   simp only [johnson, TimeM.time_bind, run, TimeM.time_pure, Nat.add_zero]
-  rw [augment_time, bf_time, readPotentials_time, reweightEdges_time,
-    prepare_time, runRows_time, augmented_length]
+  rw [augment_time, bellmanFord_augment_total, bellmanFord_cycleWitnessSteps_eq_zero _ _ _ run,
+    readPotentials_time, reweightEdges_time, prepare_time, runRows_time, augmented_length]
   ring
 
 /-- **Exact cost of a successful run of Johnson's algorithm.** Let $E$ be a list of $m$ directed
@@ -224,14 +228,8 @@ public theorem johnson_time_le {n : Nat} (edges : List (Edge n)) :
       omega
   | negativeCycle witness =>
       have witness_bound := bellmanFord_cycleWitnessSteps_le (augment edges).ret (Fin.last n)
-      have relax_eq := bellmanFord_relaxationChecks_eq_mul (augment edges).ret (Fin.last n)
-      rw [augmented_length] at relax_eq
       simp only [johnson, TimeM.time_bind, bf_run, TimeM.time_pure,
-        Nat.add_zero, augment_time]
-      change edges.length + n +
-        ((bellmanFord (augment edges).ret (Fin.last n)).time.relaxationChecks +
-          (bellmanFord (augment edges).ret (Fin.last n)).time.cycleWitnessSteps) ≤ _
-      rw [relax_eq]
+        Nat.add_zero, augment_time, bellmanFord_augment_total]
       omega
 
 end Cslib.Algorithms.Lean.Johnson
