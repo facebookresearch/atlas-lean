@@ -47,9 +47,9 @@ Caputo–Fabrizio derivative of `u : ℝ → ℝ` at `t` is
 The derivative `u'` is Lean's `deriv u`, which is `0` at every point where `u` is not
 differentiable; the interval integral is oriented and is `0` when the integrand is not interval
 integrable; and at `α = 1` the factor `M / (1 - α)` is `M / 0 = 0`. The source defines the
-operator for `0 ≤ α < 1` and `u ∈ H¹((a, b))`; the definition here takes any `u`, and applying it to
-absolutely continuous functions, as the SIS model built on it does, is a modelling choice made
-here.
+operator for `u ∈ H¹((a, b))` and writes `α ∈ [0, 1]`; the formula needs `α < 1`. The definition
+here takes any `u`, and applying it to absolutely continuous functions, as the SIS model built on
+it does, is a modelling choice made here.
 
 Source: Balzotti, D'Ovidio, Lai and Loreti (2021), arXiv:2107.02877, Section 1 and Section 3,
 after Caputo and Fabrizio (2015). -/

@@ -358,9 +358,9 @@ and the equations hold at almost every $t \ge 0$. Then the total population $N =
 decreasing on $[0, \infty)$ and converges to a real limit as $t \to \infty$.
 
 Source: Balzotti, D'Ovidio, Lai and Loreti (2021), arXiv:2107.02877, Proposition 2, for the
-first-order system (18). The source also names the limit, as $P_\alpha/M$; that is the limit for
-$R \le 1$, but for $R > 1$ and $I_0 > E_\alpha$ the limit is $\frac{\beta}{\beta-\gamma} E_\alpha$,
-which differs from $P_\alpha/M$ unless $M = \alpha$, so the statement here does not name it. -/
+first-order system (18). The source also names the limit, as $P_\alpha/M$, in both cases; the
+statement here does not name it. The limits of $S$ and $I$ in each case are those of the global
+stability statements for the endemic and the disease-free equilibrium. -/
 theorem_wanted strictAntiOn_totalPopulation {M α β γ S₀ I₀ : ℝ}
     (h : Assumptions M α β γ S₀ I₀) (hS₀ : 0 < S₀) (hI₀ : 0 < I₀)
     (hcase : (1 < β / γ ∧ endemicLevel M α β γ (conservedQuantity M α β γ S₀ I₀) < I₀) ∨
