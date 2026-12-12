@@ -54,15 +54,16 @@ example : ¬ ∃ x ∈ Set.Icc (0 : Fin 1 → ℝ) 1, ∃ p ∈ Set.Icc (1 : Fin
     (fun _ _ => 0) (fun _ _ => 1) (fun _ => inflow) rateBounds ?_ ?_
     _ _ _ _ _ inflowCertificate (by norm_num)).2
   · intro x p i
-    fin_cases i
-    simp [stateParameterMonomials, inflow, mulVec, dotProduct, Fin.sum_univ_one,
-      Fin.sum_univ_two, Fin.prod_univ_one] <;> ring
+    rw [Matrix.one_mulVec]
+    have hi : i = 0 := Subsingleton.elim _ _
+    subst i
+    simp [stateParameterMonomials, inflow, mulVec, dotProduct, Fin.sum_univ_two] <;> ring
   · intro x _ p hp j
     have hlo : 1 ≤ p 0 := hp.1 0
     have hhi : p 0 ≤ 2 := hp.2 0
     fin_cases j <;>
-      simp [stateParameterMonomials, rateBounds, mulVec, dotProduct, Fin.sum_univ_two,
-        Fin.prod_univ_one] <;> linarith
+      simp [stateParameterMonomials, rateBounds, mulVec, dotProduct, Fin.sum_univ_two] <;>
+      linarith
 
 end
 
