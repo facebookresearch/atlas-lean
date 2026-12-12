@@ -10,6 +10,7 @@ LICENSE file in the root directory of this source tree.
 Portions are adapted from AxiomMath/Stacks,
 StacksFrontier/Algebra/Homology/DerivedCategory/KInjective/Locality.lean,
 commit ea58435651f8d008abd1b5ec5e534e75a56957bb.
+These cited upstream files name no copyright holder or authors.
 Licensed under the Apache License, Version 2.0.
 https://www.apache.org/licenses/LICENSE-2.0
 -/
@@ -31,7 +32,7 @@ on K-injective complexes. Grothendieck abelian categories satisfy this resolutio
 hypothesis without a boundedness or cohomological-dimension assumption.
 
 For K-injective resolutions, see N. Spaltenstein, "Resolutions of unbounded
-complexes", Compositio Mathematica 65 (1988), 121–154.
+complexes", Compositio Mathematica 65 (1988), 121–154 (not read; unverified).
 -/
 
 @[expose] public section

@@ -11,6 +11,7 @@ Portions of the localization-component calculation are adapted from AxiomMath/St
 StacksFrontier/Topology/Sheaves/Cohomology/CechDerivedComparison/ConnectingMorphism/
 ExtendedHomologyDelta.lean and StacksFrontier/Homology/DerivedIndexing/SingleDegreeUnit.lean,
 commit ea58435651f8d008abd1b5ec5e534e75a56957bb.
+These cited upstream files name no copyright holder or authors.
 Licensed under the Apache License, Version 2.0.
 https://www.apache.org/licenses/LICENSE-2.0
 -/
@@ -483,7 +484,8 @@ section Grothendieck
 
 variable [IsGrothendieckAbelian.{w} C]
 
-/-- In a Grothendieck abelian category, the total right derived functor of the additive
+/-- In a Grothendieck abelian category with enough injectives, the total right derived functor
+of the additive
 functor `F` on the unbounded derived category, restricted to bounded-below complexes, is
 naturally isomorphic to `F.rightDerivedFunctorPlus` after inclusion. Its unit compatibility
 is the identity `rightDerivedFunctorPlusTotalIso_unit_app`. -/
