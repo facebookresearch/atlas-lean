@@ -16,7 +16,9 @@ import MathlibExt.Topology.Covering.NumberOfSheets
 import MathlibExt.Topology.Covering.LiftingCriterion
 import MathlibExt.Topology.Covering.IntermediateFactor
 import MathlibExt.AlgebraicTopology.FundamentalGroupoid.PathTransportNaturality
-import all MathlibExt.Topology.Covering.CyclicWedge
+import MathlibExt.Topology.Covering.CyclicWedge
+import MathlibExt.Topology.Covering.Lemmas
+import Mathlib.Analysis.Normed.Module.Basic
 import Mathlib.GroupTheory.SpecificGroups.Cyclic
 import Mathlib.Analysis.Convex.Contractible
 import Mathlib.Topology.Algebra.Module.LocallyConvex
@@ -233,7 +235,8 @@ total space is the circle of turns modulo one, with its usual quotient topology.
 
 Source: Posed as an exercise in O. Ya. Viro, O. A. Ivanov, N. Yu. Netsvetaev and V. M. Kharlamov,
 [*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§41x, Exercise 41.10x(1), printed p. 209. The indexed models are the solution used here. -/
+§41x, Exercise 41.10x(1), printed p. 209. Exercise 41.12x, p. 210, names the real-line and
+positive power covers; the indexing is chosen here. -/
 public abbrev Model : ℕ → TopCat
   | 0 => TopCat.of ℝ
   | _ + 1 => TopCat.of UnitAddCircle
@@ -246,7 +249,8 @@ multiplicative coordinates.
 
 Source: Posed as an exercise in O. Ya. Viro, O. A. Ivanov, N. Yu. Netsvetaev and V. M. Kharlamov,
 [*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§41x, Exercise 41.10x(1), printed p. 209. The explicit projections are the models used here. -/
+§41x, Exercise 41.10x(1), printed p. 209. Exercise 41.12x, p. 210, gives the exponential
+and power projections; here they are written in turns and indexed by sheet number. -/
 @[expose] public def projection : (d : ℕ) → C(Model d, UnitAddCircle)
   | 0 => (⟨((↑) : ℝ → UnitAddCircle), AddCircle.continuous_mk' (1 : ℝ)⟩ : C(ℝ, UnitAddCircle))
   | n + 1 => (⟨fun t : UnitAddCircle ↦ (n + 1) • t, by fun_prop⟩ : C(UnitAddCircle, UnitAddCircle))
@@ -296,25 +300,19 @@ explicit models are derived here. -/
 public theorem model_card (d : ℕ) : Nat.card ((projection d) ⁻¹' {(0 : UnitAddCircle)}) = d := by
   cases d with
   | zero =>
-    let i (k : ℤ) : (projection 0) ⁻¹' {(0 : UnitAddCircle)} :=
-      ⟨k • (1 : ℝ), by
-        change ((↑(k • (1 : ℝ)) : UnitAddCircle)) = 0
-        rw [AddCircle.coe_zsmul, AddCircle.coe_period, smul_zero]⟩
-    have : Infinite ((projection 0) ⁻¹' {(0 : UnitAddCircle)}) := Infinite.of_injective i (by
-      intro a b h
-      have hh : a • (1 : ℝ) = b • (1 : ℝ) := congrArg Subtype.val h
-      exact_mod_cast (by simpa using hh : (a : ℝ) = (b : ℝ)))
-    exact Nat.card_eq_zero_of_infinite
+    let e := ((AddCircle.isAddQuotientCoveringMap_coe (1 : ℝ)).fiberEquivAddGroup (origin 0)).trans
+      (AddSubgroup.zmultiplesEquivInt (one_ne_zero : (1 : ℝ) ≠ 0)).toEquiv
+    exact (Nat.card_congr e).trans Nat.card_eq_zero_of_infinite
   | succ n =>
     let d := n + 1
-    let f (j : ZMod d) : (projection d) ⁻¹' {(0 : UnitAddCircle)} :=
-      ⟨ZMod.toAddCircle j, CyclicWedgeCover.turn_mem d j⟩
-    have hf : Bijective f := by
-      refine ⟨fun _ _ h ↦ ZMod.toAddCircle_injective d (congrArg Subtype.val h), ?_⟩
-      intro z
-      obtain ⟨j, h⟩ := CyclicWedgeCover.exists_turn d (z.val : UnitAddCircle) z.property
-      exact ⟨j, Subtype.ext h⟩
-    exact (Nat.card_congr (Equiv.ofBijective f hf).symm).trans (Nat.card_zmod _)
+    let P := CyclicWedgeCover.projection () d
+    let x := CyclicWedgeCover.baseCircle () 0
+    let e : ((projection d) ⁻¹' {(0 : UnitAddCircle)}) ≃ (P ⁻¹' {x}) := {
+      toFun a := ⟨CyclicWedgeCover.circlePoint () d a.val, Subtype.ext (Prod.ext a.property rfl)⟩
+      invFun z := ⟨z.val.val.1, congrArg (fun w : CyclicWedgeCover.base () ↦ w.val.1) z.property⟩
+      left_inv _ := rfl
+      right_inv _ := Subtype.ext (Subtype.ext (Prod.ext rfl (Subsingleton.elim _ _))) }
+    exact (Nat.card_congr e).trans (CyclicWedgeCover.sheets () d x)
 
 include hp in
 /-- **Every marked connected circle cover has a unique standard index.**
