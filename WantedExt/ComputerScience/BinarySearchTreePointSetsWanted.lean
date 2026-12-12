@@ -23,12 +23,12 @@ namespace Cslib.Algorithms.Lean.BinarySearchTree.AccessModel
 /-- The access sequence as integer points, with one-based keys and times. -/
 def pointSet {n : ℕ} (requests : List (Fin n)) : Finset (ℤ × ℤ) :=
   Finset.univ.image fun i : Fin requests.length =>
-    ((requests[i].val : ℤ) + 1, (i.val : ℤ) + 1)
+    (((requests.get i).val : ℤ) + 1, (i.val : ℤ) + 1)
 
 /-- The distinct touched keys at each time, embedded in the integer plane. -/
 def touchedSet {n : ℕ} (touches : List (Finset (Fin n))) : Finset (ℤ × ℤ) :=
   Finset.univ.biUnion fun i : Fin touches.length =>
-    touches[i].image fun key => ((key.val : ℤ) + 1, (i.val : ℤ) + 1)
+    (touches.get i).image fun key => ((key.val : ℤ) + 1, (i.val : ℤ) + 1)
 
 /-- Per-access touched sets retaining the root-starting walk witnesses of `Access`. -/
 def TouchTrace {n : ℕ} (start : Tree n) :

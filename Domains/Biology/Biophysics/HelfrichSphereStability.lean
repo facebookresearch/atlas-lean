@@ -51,6 +51,12 @@ printed quadratic form; it does not derive the variations or establish nonlinear
 * Ou-Yang Zhong-can and W. Helfrich, *Bending energy of vesicle membranes: General expressions
   for the first, second, and third variation of the shape energy and applications to spheres and
   cylinders*, Physical Review A 39 (1989), no. 10, pp. 5280–5288 (derivation of the shape equation).
+
+Sources: Z.-C. Ou-Yang and W. Helfrich, "Instability and deformation of a spherical vesicle by
+pressure", Physical Review Letters 59 (1987) 2486–2488, doi:10.1103/PhysRevLett.59.2486;
+Z. C. Tu and Z. C. Ou-Yang, "Elastic theory of low-dimensional continua and its applications in
+bio- and nano-structures", Journal of Computational and Theoretical Nanoscience 5 (2008) 422–448,
+arXiv:0706.0001.
 -/
 
 @[expose] public section
