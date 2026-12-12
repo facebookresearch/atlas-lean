@@ -93,4 +93,34 @@ theorem Tiles.exists_of_primitive_tiles {catalog : Finset Id} {tile : Id → Til
   obtain ⟨code, cost, cover⟩ := StructuralTiles.exists_of_primitive_tiles primitive sorted addr
   exact ⟨code, cost, .intro valid cover⟩
 
+/-- **Least-cost semantically valid tiling.** If a finite catalog of valid tiles admits an
+unrestricted tiling of a well-sorted intermediate-code tree, then one of those tilings has additive
+natural-number cost no larger than every other unrestricted tiling of the same tree. Its structural
+cover is assembled from a root tile and recursively optimal tilings of the subtrees at that tile's
+holes, as in the bottom-up optimal-tiling recurrence.
+
+Source: Andrew C. Myers, *Instruction Selection*, Cornell University CS 4120 (2022), “Optimal
+tiling”, <https://courses.cs.cornell.edu/courses/cs4120/2022sp/notes/tiles/index.html>. -/
+theorem Tiles.exists_optimal {catalog : Finset Id} {tile : Id → Tile L Instr}
+    {returnsValue : ∀ {n}, L.Functions n → Bool}
+    {eval : L.Term Empty → State → Value} {effect : L.Term Empty → State → State}
+    {step : State × (List Nat → Value) → Instr → State × (List Nat → Value)}
+    {addr : List Nat} {tree : L.Term Empty} {result : Option (List Nat)}
+    {code : List Instr} {cost : Nat}
+    (tiled : Tiles catalog tile returnsValue eval effect step false addr tree result code cost) :
+    ∃ optimalCode optimalCost,
+      Tiles catalog tile returnsValue eval effect step false addr tree result optimalCode
+        optimalCost ∧
+      ∀ otherCode otherCost,
+        Tiles catalog tile returnsValue eval effect step false addr tree result otherCode
+          otherCost →
+          optimalCost ≤ otherCost := by
+  cases tiled with
+  | intro valid cover =>
+      obtain ⟨optimalCode, optimalCost, optimal, least⟩ := cover.exists_optimal
+      refine ⟨optimalCode, optimalCost, .intro valid optimal, ?_⟩
+      intro otherCode otherCost other
+      cases other with
+      | intro _ otherCover => exact least otherCode otherCost otherCover
+
 end Cslib.InstructionSelection

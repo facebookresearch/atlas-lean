@@ -187,7 +187,7 @@ private theorem product_unrestricted :
   exact h
 
 -- The three loads cost 1 each, MUL costs 2 and ADD costs 3.
-example : StructuralTiles catalog tile returnsValue false [] tree (some [])
+private theorem tree_unrestricted : StructuralTiles catalog tile returnsValue false [] tree (some [])
     [.load 0 (some [0, 0]), .load 1 (some [0, 1]), .mul (some [0]) [ [0, 0], [0, 1] ],
       .load 2 (some [1]), .add (some []) [ [0], [1] ] ] 8 := by
   have h := StructuralTiles.cover (catalog := catalog) (tile := tile) (greedy := false)
@@ -200,6 +200,13 @@ example : StructuralTiles catalog tile returnsValue false [] tree (some [])
       · exact input_unrestricted 2 [1])
   simp only [tile, Tile.emit_mk, Tile.cost_mk] at h
   exact h
+
+-- The optimization theorem reconstructs a tiling no more expensive than the known cost-eight one.
+example : ∃ optimalCode optimalCost,
+    StructuralTiles catalog tile returnsValue false [] tree (some []) optimalCode optimalCost ∧
+      optimalCost ≤ 8 := by
+  obtain ⟨optimalCode, optimalCost, optimal, least⟩ := tree_unrestricted.exists_optimal
+  exact ⟨optimalCode, optimalCost, optimal, least _ _ tree_unrestricted⟩
 
 -- Greedy chooses the wider tile with priority 2; the same tree now costs 3 + 9 = 12.
 example : StructuralTiles catalog tile returnsValue true [] tree (some [])
@@ -368,7 +375,8 @@ example {t : ir.Term Empty} {value : Bool} (sorted : WellSorted returnsValue t v
   · exact ⟨.write, by decide, writeClass, rfl, by rw [tile, Tile.pattern_mk]⟩
 
 -- Semantic addition needs both siblings' values. The second load must preserve the first.
-example : Tiles primitiveCatalog tile returnsValue testValue testEffect testStep false []
+private theorem addition_tiling :
+    Tiles primitiveCatalog tile returnsValue testValue testEffect testStep false []
     (.func Op.add ![input 4, input 9]) (some [])
     [.load 4 (some [0]), .load 9 (some [1]), .add (some []) [ [0], [1] ] ] 5 := by
   apply Tiles.intro primitive_valid
@@ -382,6 +390,13 @@ example : Tiles primitiveCatalog tile returnsValue testValue testEffect testStep
       · exact input_cover (by decide) 9 [1] (by simp))
   simp only [tile, Tile.emit_mk, Tile.cost_mk] at h
   exact h
+
+-- Semantic validity is preserved when choosing a least-cost structural cover.
+example : ∃ optimalCode optimalCost,
+    Tiles primitiveCatalog tile returnsValue testValue testEffect testStep false []
+      (.func Op.add ![input 4, input 9]) (some []) optimalCode optimalCost ∧ optimalCost ≤ 5 := by
+  obtain ⟨optimalCode, optimalCost, optimal, least⟩ := addition_tiling.exists_optimal
+  exact ⟨optimalCode, optimalCost, optimal, least _ _ addition_tiling⟩
 
 example :
     let out := [Instr.load 4 (some [0]), .load 9 (some [1]), .add (some []) [ [0], [1] ] ]

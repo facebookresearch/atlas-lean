@@ -11,6 +11,8 @@ module
 public import CSLibExt.Languages.InstructionSelection.TileSyntax
 public import Mathlib.Data.Finset.Basic
 
+import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Tactic.Choose
 
 /-!
@@ -98,5 +100,82 @@ theorem StructuralTiles.exists_of_primitive_tiles {catalog : Finset Id} {tile : 
       exact ih _ _
     choose codes costs htiles using hchild
     exact ⟨_, _, .cover hmem hm (.func op operandsSorted) (by simp) codes costs htiles⟩
+
+/-- **Least-cost structural tiling.** If a finite catalog admits an unrestricted structural tiling
+of a well-sorted intermediate-code tree, then it admits one whose additive natural-number cost is
+at most that of every other unrestricted structural tiling of the same tree. The cost equation in
+`StructuralTiles.cover` is the root tile's cost plus the costs of the tilings of its holes; applying
+this result at those holes gives the optimal-substructure recurrence used by bottom-up instruction
+selection.
+
+Source: Andrew C. Myers, *Instruction Selection*, Cornell University CS 4120 (2022), “Optimal
+tiling”, <https://courses.cs.cornell.edu/courses/cs4120/2022sp/notes/tiles/index.html>. -/
+theorem StructuralTiles.exists_optimal {catalog : Finset Id} {tile : Id → Tile L Instr}
+    {returnsValue : ∀ {n}, L.Functions n → Bool} {addr : List Nat} {tree : L.Term Empty}
+    {result : Option (List Nat)} {code : List Instr} {cost : Nat}
+    (tiled : StructuralTiles catalog tile returnsValue false addr tree result code cost) :
+    ∃ optimalCode optimalCost,
+      StructuralTiles catalog tile returnsValue false addr tree result optimalCode optimalCost ∧
+      ∀ otherCode otherCost,
+        StructuralTiles catalog tile returnsValue false addr tree result otherCode otherCost →
+          optimalCost ≤ otherCost := by
+  classical
+  let HasCost : Nat → Prop := fun candidate ↦
+    ∃ candidateCode, StructuralTiles catalog tile returnsValue false addr tree result
+      candidateCode candidate
+  have existsCost : ∃ candidate, HasCost candidate := ⟨cost, code, tiled⟩
+  obtain ⟨optimalCode, optimal⟩ := Nat.find_spec existsCost
+  refine ⟨optimalCode, Nat.find existsCost, optimal, ?_⟩
+  intro otherCode otherCost other
+  exact Nat.find_min' existsCost ⟨otherCode, other⟩
+
+/-- Every hole tiling used by a globally least-cost root cover is itself least-cost for that hole.
+Replacing one child by a cheaper tiling would otherwise decrease the additive root cost. This is the
+optimal-substructure step in the bottom-up recurrence for instruction selection. -/
+theorem StructuralTiles.child_cost_le_of_optimal_cover
+    {catalog : Finset Id} {tile : Id → Tile L Instr}
+    {returnsValue : ∀ {k}, L.Functions k → Bool}
+    {id : Id} {n : Nat} {op : L.Functions n} {args : Fin n → L.Term Empty}
+    {holes : List (L.Term Empty)} {addr : List Nat}
+    (mem : id ∈ catalog) (matched : Matches (tile id).pattern (.func op args) holes)
+    (sorted : WellSorted returnsValue (.func op args) (returnsValue op))
+    (codes : Fin holes.length → List Instr) (costs : Fin holes.length → Nat)
+    (children : ∀ i, StructuralTiles catalog tile returnsValue false
+      (addr ++ [i.val]) (holes.get i) (some (addr ++ [i.val])) (codes i) (costs i))
+    (optimal : ∀ otherCode otherCost,
+      StructuralTiles catalog tile returnsValue false addr (.func op args)
+        (if returnsValue op then some addr else none) otherCode otherCost →
+        (List.ofFn costs).sum + (tile id).cost ≤ otherCost)
+    (i : Fin holes.length) {otherCode : List Instr} {otherCost : Nat}
+    (other : StructuralTiles catalog tile returnsValue false (addr ++ [i.val]) (holes.get i)
+      (some (addr ++ [i.val])) otherCode otherCost) :
+    costs i ≤ otherCost := by
+  classical
+  by_contra not_le
+  have lower : otherCost < costs i := Nat.lt_of_not_ge not_le
+  let replacementCodes := Function.update codes i otherCode
+  let replacementCosts := Function.update costs i otherCost
+  have replacementChildren : ∀ j, StructuralTiles catalog tile returnsValue false
+      (addr ++ [j.val]) (holes.get j) (some (addr ++ [j.val]))
+        (replacementCodes j) (replacementCosts j) := by
+    intro j
+    by_cases hji : j = i
+    · subst j
+      simpa [replacementCodes, replacementCosts] using other
+    · simpa [replacementCodes, replacementCosts, Function.update, hji] using children j
+  have replaced := StructuralTiles.cover (greedy := false) mem matched sorted (by simp)
+    replacementCodes replacementCosts replacementChildren
+  have old_le_new := optimal _ _ replaced
+  have new_lt_old : (List.ofFn replacementCosts).sum < (List.ofFn costs).sum := by
+    rw [List.sum_ofFn, List.sum_ofFn]
+    apply Finset.sum_lt_sum
+    · intro j _
+      by_cases hji : j = i
+      · subst j
+        simpa [replacementCosts] using Nat.le_of_lt lower
+      · simp [replacementCosts, hji]
+    · refine ⟨i, Finset.mem_univ _, ?_⟩
+      simpa [replacementCosts] using lower
+  exact (Nat.not_lt_of_ge old_le_new) (Nat.add_lt_add_right new_lt_old (tile id).cost)
 
 end Cslib.InstructionSelection
