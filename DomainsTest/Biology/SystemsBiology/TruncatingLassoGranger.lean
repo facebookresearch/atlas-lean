@@ -112,17 +112,15 @@ private abbrev DataState := Fin 2 → Matrix (Fin 1) (Fin 1) ℝ
 private noncomputable def loss (S : DataState) (t : Fin 2) (v : Fin 1 → ℝ) : ℝ :=
   blockObjective jumpPanel 0 1 (1 / 2) 10 (fun _ => 1) S t v
 
-private lemma observation (t : Fin 3) (k : Fin 2) :
-    jumpPanel.data t k 0 = if t.val = 0 then 1 else if t.val = 1 then (if k = 0 then 1 else 0)
-      else if k = 0 then 3 else 2 := rfl
-
 private lemma firstLoss (S : DataState) (v : Fin 1 → ℝ) : loss S 0 v =
     (1 / 2) * ((3 - S 1 0 0 - v 0) ^ 2 + (2 - S 1 0 0) ^ 2) + |v 0| := by
   have he : (Finset.univ : Finset (Fin 2)).erase 0 = {1} := by decide
   norm_num [loss, blockObjective, partialResponse, he, Panel.response, Panel.design,
     Cslib.MachineLearning.LeastSquares.rss_eq_sum, Matrix.mulVec, dotProduct,
     WeightedLasso.penalty, Fin.sum_univ_two, Fin.sum_univ_one, lagFactor, SparsePredecessor,
-    jumpPanel, observation, Fin.last]
+    jumpPanel, Fin.last]
+  change (3 - 1 * S 1 0 0 - 1 * v 0) ^ 2 + (2 - 1 * S 1 0 0 - 0 * v 0) ^ 2 = _
+  ring
 
 private lemma secondLoss (S : DataState) (v : Fin 1 → ℝ) : loss S 1 v =
     (1 / 2) * ((3 - S 0 0 0 - v 0) ^ 2 + (2 - v 0) ^ 2) +
@@ -136,7 +134,11 @@ private lemma secondLoss (S : DataState) (v : Fin 1 → ℝ) : loss S 1 v =
     norm_num [loss, blockObjective, partialResponse, he, Panel.response, Panel.design,
       Cslib.MachineLearning.LeastSquares.rss_eq_sum, Matrix.mulVec, dotProduct,
       WeightedLasso.penalty, Fin.sum_univ_two, Fin.sum_univ_one, lagFactor, SparsePredecessor,
-      jumpPanel, observation, Fin.last, hc, h]
+      jumpPanel, Fin.last, hc, h]
+  · change (3 - 1 * v 0) ^ 2 + (2 - 1 * v 0) ^ 2 = _
+    ring
+  · change (3 - 1 * S 0 0 0 - 1 * v 0) ^ 2 + (2 - 0 * S 0 0 0 - 1 * v 0) ^ 2 = _
+    ring
 
 private abbrev sweep := IsSweep jumpPanel 1 (1 / 2) 10 (fun _ _ _ => 1) (fun _ _ => Set.univ)
 
