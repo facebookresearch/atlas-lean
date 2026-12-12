@@ -14,3 +14,4 @@
 - [Weierstrass division theorem, existence](exists-weierstrass-division.md)
 - [Weierstrass division theorem, uniqueness](weierstrass-division-unique.md)
 - [Weierstrass division theorem](exists-unique-weierstrass-division.md)
+- [Polynomial generators of a holomorphic germ ideal by Weierstrass division](polynomial-generators-of-an-ideal-by-weierstrass-division.md)
