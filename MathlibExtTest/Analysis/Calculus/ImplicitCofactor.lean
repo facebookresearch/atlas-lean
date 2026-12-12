@@ -17,7 +17,7 @@ open scoped ContDiff Topology
 -- responds and its second does not, although both are on the same smooth branch.
 example : ∃ g : ℝ → Fin 2 → ℝ, g 0 = 0 ∧ deriv (fun t => g t 0) 0 ≠ 0 ∧
     deriv (fun t => g t 1) 0 = 0 := by
-  let e := Pi.single (0 : Fin 2) (1 : ℝ)
+  let e : Fin 2 → ℝ := Pi.single 0 1
   let F (z : ℝ × (Fin 2 → ℝ)) := z.2 + z.1 • e
   have hs : ContDiffAt ℝ ∞ F (0, 0) := by dsimp [F]; fun_prop
   have ht : HasDerivAt (fun t => F (t, 0)) e 0 := by

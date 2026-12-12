@@ -9,6 +9,8 @@ module
 
 public import MathlibExt.Analysis.Calculus.ImplicitCofactor
 public import MathlibExt.Dynamics.PolynomialNetworks.RealExponent
+import Mathlib.Analysis.Calculus.Deriv.Prod
+import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
 /-!
@@ -128,11 +130,15 @@ private theorem exists_branch {k : ℝ → ρ → ℝ} {M : ℝ → C.rows → �
     apply contDiffAt_pi.mpr
     intro i
     by_cases hi : i ∈ C.rows
-    · simp only [F, equilibriumMap, target, Pi.sub_apply, dif_pos hi, dotProduct]
-      exact (by fun_prop : ContDiffAt ℝ ∞ _ _).sub ((hT ⟨i, hi⟩).comp _ contDiffAt_fst)
-    · simp only [F, equilibriumMap, target, Pi.sub_apply, dif_neg hi, sub_zero,
+    · simp only [F, equilibriumMap, target, Pi.sub_apply, dite_eq_left hi, dotProduct]
+      apply ContDiffAt.sub
+      · fun_prop
+      · exact (hT ⟨i, hi⟩).comp (t₀, x) contDiffAt_fst
+    · have hkc (r : ρ) : ContDiffAt ℝ ∞ (fun z : ℝ × (Fin (n + 1) → ℝ) => k z.1 r) (t₀, x) :=
+        (hk r).comp (t₀, x) contDiffAt_fst
+      simp only [F, equilibriumMap, target, Pi.sub_apply, dite_eq_right hi, sub_zero,
         RealExponentNetwork.massActionField, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
-      fun_prop (disch := first | exact (hx _).ne' | apply (hk _).comp _ contDiffAt_fst)
+      fun_prop (disch := exact (hx _).ne')
   have hstate : (fderiv ℝ (fun y => F (t₀, y)) x).toLinearMap.toMatrix' =
       C.reducedJacobian (k t₀) x := by
     simp [F, reducedJacobian, fderiv_sub_const]
@@ -180,8 +186,12 @@ theorem rate_homeostasis_iff [DecidableEq ρ] (k : ρ → ℝ) (x : Fin (n + 1) 
         intro s hs
         simp [w, Function.update_of_ne (Finset.ne_of_mem_erase hs)]
       · simp [a]
-    simpa only [split, one_mul] using
-      (((hasDerivAt_id (k r)).mul_const a).smul_const (N.reactionVector r)).const_add _
+    apply hasDerivAt_pi.mpr
+    intro i
+    simp only [split, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+    simpa only [one_mul, id_eq] using
+      (((hasDerivAt_id (k r)).mul_const a).mul_const (N.reactionVector r i)).const_add
+        ((∑ s ∈ Finset.univ.erase r, w s) i)
   have hparam : HasDerivAt (fun t => C.equilibriumMap (Function.update k r t) x -
       C.target (fun i => C.law i ⬝ᵥ x)) (Pi.single p (a * c)) (k r) := by
     apply hasDerivAt_pi.mpr
@@ -196,7 +206,7 @@ theorem rate_homeostasis_iff [DecidableEq ρ] (k : ρ → ℝ) (x : Fin (n + 1) 
       · simpa [equilibriumMap, target, hi, hr, Pi.single_eq_of_ne hip] using hv
   simpa using C.exists_branch (k := Function.update k r) (M := fun _ i => C.law i ⬝ᵥ x)
     hx (by simpa using heq) (fun _ => rfl) (fun s => by
-      by_cases h : s = r <;> simp [Function.update_apply, h] <;> fun_prop)
+      by_cases h : s = r <;> simp [h] <;> fun_prop)
     (fun _ => contDiffAt_const) p (mul_ne_zero ha.ne' hc) hparam (by simpa using hJ)
 
 /-- **Conserved-total input.** In a finite real-exponent mass-action network with conservation
@@ -226,7 +236,7 @@ theorem total_robustness_iff (k : ρ → ℝ) (x : Fin (n + 1) → ℝ) (hx : �
       · simp [target, hj, Pi.single_eq_of_ne hji, hasDerivAt_const]
   exact C.exists_branch (k := fun _ => k) (M := Function.update M i) hx heq (by simp [M])
     (fun _ => contDiffAt_const) (fun j => by
-      by_cases h : j = i <;> simp [Function.update_apply, h] <;> fun_prop)
+      by_cases h : j = i <;> simp [h] <;> fun_prop)
     i.val (by norm_num) ht hJ
 
 /-- **Complete infinitesimal concentration robustness.** At fixed rates in a finite real-exponent
