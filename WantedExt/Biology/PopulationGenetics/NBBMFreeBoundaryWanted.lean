@@ -110,12 +110,18 @@ structure IsStefanSolution (b T : ℝ) (h : ℝ → ℝ) (L : ℝ → ℝ) (L' :
   /-- The heat equation above the boundary. -/
   heat : ∀ p ∈ region L T, vt p.1 p.2 = vxx p.1 p.2 / 2
   /-- The Dirichlet datum on the boundary, as the limit from inside. -/
-  dirichlet : ∀ t ∈ Ioc 0 T,
+  dirichlet : ∀ t ∈ Ioo 0 T,
     Filter.Tendsto (fun y => v y t) (nhdsWithin (L t) (Ioi (L t))) (nhds (2 * Real.exp (-t)))
-  /-- The initial datum. -/
-  initialDatum : ∀ x ∈ Ici b, v x 0 = h x
+  /-- The initial datum, as the limit from inside the region: `v` tends to `h x` at every
+  `x > b` as `(y, s)` approaches `(x, 0)` from inside. Continuity on the whole closure is not
+  asked for, since at the corner `(b, 0)` it would force `h b = 2`, which the source does not
+  assume. -/
+  initialDatum : ∀ x ∈ Ioi b, Filter.Tendsto (fun p : ℝ × ℝ => v p.1 p.2)
+    (nhdsWithin (x, 0) (region L T)) (nhds (h x))
+  /-- `v` takes the initial datum on `[b, ∞)` at time `0`. -/
+  initialValue : ∀ x ∈ Ici b, v x 0 = h x
   /-- The velocity law, with the boundary space derivative taken as the limit from inside. -/
-  velocity : ∀ t ∈ Ioc 0 T, ∃ c : ℝ,
+  velocity : ∀ t ∈ Ioo 0 T, ∃ c : ℝ,
     Filter.Tendsto (fun y => vx y t) (nhdsWithin (L t) (Ioi (L t))) (nhds c) ∧
       L' t = -(Real.exp t * c) / 4
 
@@ -128,7 +134,7 @@ differentiable with compact support in `[b, ∞)`, with `ρ₀(b) = 0`, `ρ₀'(
   boundary problem on `[0, T]`: `ρ_t = ρ_xx/2 + ρ` above the boundary, `ρ(L t, t) = 0`,
   `ρ(·, 0) = ρ₀` and `∫_{L t}^∞ ρ(x, t) dx = 1`;
 * for this solution the space derivative `ρ_x(x, t)` has a limit as `x ↓ L t`, that limit is `2`
-  for every `t ∈ [0, T]`, and wherever the second space derivative has a limit `c` as `x ↓ L t`
+  and wherever the second space derivative has a limit `c` as `x ↓ L t`
   the boundary moves with speed `L̇ t = -c/4`;
 * the equivalent Stefan-type problem has a classical solution on some `T > 0`, for every initial
   datum `h` that is continuously differentiable with compact support in `[b, ∞)`: the heat
@@ -137,10 +143,20 @@ differentiable with compact support in `[b, ∞)`, with `ρ₀(b) = 0`, `ρ₀'(
 
 The boundary values of `ρ_x` and `ρ_xx`, which the source writes `ρ_x(L_t, t)` and
 `ρ_{xx}(L_t, t)`, are the limits from inside the region, as the source's proof obtains them. The
-source derives the second and third parts in this order: it proves the Stefan-type problem first
-and the free boundary problem from it, taking `h` to be `ρ₀'`. Uniqueness is not stated here: the
-source attributes it to the particle-system limit of De Masi, Ferrari, Presutti and Soprano-Loto,
-and does not prove it.
+source states them for every `t ∈ [0, T]`; they are stated here for `0 < t < T`, the times at
+which the region determines the solution's derivatives, the endpoints then following from the
+continuity a classical solution has. For the same reason the Stefan-type problem's initial datum
+is a limit from inside the region besides being the value of `v` at time `0`: on the open region
+alone the values at `t = 0` would be free. Continuity of `v` on the whole closure is not asked
+for, since at the corner `(b, 0)` it would force `h b = 2`, which the source does not assume of
+`h`; for `ρ` it is asked for, as the source's definition does, and the corner values agree there
+because `ρ₀ b = 0`. The source's region for the Stefan-type problem includes `t = T`, so this
+statement is weaker at that one time.
+
+The source derives the second and third parts in this order: it proves the Stefan-type problem
+first and the free boundary problem from it, taking `h` to be `ρ₀'`. Uniqueness is not stated
+here: the source attributes it to the particle-system limit of De Masi, Ferrari, Presutti and
+Soprano-Loto, and does not prove it.
 
 Source: Jimyeong Lee, "Free boundary problems and biological systems with selection rules",
 *Archiv der Mathematik* 114 (2020), 85–95,
@@ -154,9 +170,9 @@ public theorem_wanted exists_classicalSolution_nbbm_freeBoundary
     (b : ℝ) (hb : 0 < b) (ρ₀ ρ₀' : ℝ → ℝ) (hρ₀ : IsInitialDatum b ρ₀ ρ₀') :
     (∃ (T : ℝ) (L L' : ℝ → ℝ) (ρ ρt ρx ρxx : ℝ → ℝ → ℝ),
       IsClassicalSolution b T ρ₀ L L' ρ ρt ρx ρxx ∧
-      (∀ t ∈ Icc 0 T,
+      (∀ t ∈ Ioo 0 T,
         Filter.Tendsto (fun y => ρx y t) (nhdsWithin (L t) (Ioi (L t))) (nhds 2)) ∧
-      (∀ t ∈ Ioc 0 T, ∀ c : ℝ,
+      (∀ t ∈ Ioo 0 T, ∀ c : ℝ,
         Filter.Tendsto (fun y => ρxx y t) (nhdsWithin (L t) (Ioi (L t))) (nhds c) →
           L' t = -c / 4)) ∧
     ∀ h : ℝ → ℝ, ContDiffOn ℝ 1 h (Ici b) → (∃ R, b < R ∧ ∀ x, R ≤ x → h x = 0) →
