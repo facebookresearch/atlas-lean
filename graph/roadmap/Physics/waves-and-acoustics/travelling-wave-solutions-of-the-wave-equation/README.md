@@ -13,3 +13,7 @@
 - [Second time derivative of the travelling wave A cos(kx − ckt)](wave-second-deriv-time.md)
 - [Second space derivative of the travelling wave A cos(kx − ckt)](wave-second-deriv-space.md)
 - [The travelling wave A cos(kx − ckt) solves the wave equation](wave-travelling-solves.md)
+
+## Transport of local densities
+
+- [The energy and momentum densities of a line wave are themselves waves](travelling-energy-and-momentum-densities.md)
