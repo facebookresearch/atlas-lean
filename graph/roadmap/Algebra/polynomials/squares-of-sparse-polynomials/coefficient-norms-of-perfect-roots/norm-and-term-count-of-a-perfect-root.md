@@ -27,12 +27,12 @@ Here $h$ is a polynomial whose $r$th power is $f$, not a zero of $f$. The logari
 
 ## Proof depends on
 
-- [Roots-of-unity filter](../../../../NumberTheory/exponential-sums/roots-filter.md): with a prime $p>\deg f$ and a primitive $p$th root $\zeta$, averaging $|h(\zeta^j)|^2$ over $0\le j<p$ removes the cross terms and gives $\|h\|_2^2$. Distinct exponents of $h$ remain distinct modulo $p$.
-- The triangle inequality gives $|f(z)|\le\|f\|_1$ when $|z|=1$. At a sampled point where $|h(z)|^2$ is at least its mean, use $|h(z)|^r=|f(z)|$. This is the proof of Giesbrecht–Roche, Theorem 2.9 (v2, pp. 9–10).
+- [Roots-of-unity filter](../../../../NumberTheory/exponential-sums/roots-filter.md), for the coefficient Parseval identity at a primitive $p$th root of unity with $p>\deg f$, as used in Theorem 2.9 (v2, pp. 9–10).
+- Theorem 2.9 and Corollary 2.10 (v2, pp. 9–10) use the triangle inequality on the unit circle and the fact that each nonzero integer coefficient has absolute value at least one.
 
 ## Expansion
 
-Every nonzero integer coefficient of $h$ contributes at least one to $\|h\|_2^2$, so $\tau(h)\le\|h\|_2^2$. Moreover, $h$ must have at least two terms: the power of a monomial has only one. Thus $2\le\|h\|_2^2\le\|f\|_1^{2/r}$, giving the base-two logarithmic bound of Corollary 2.10.
+Formalize the coefficient-norm estimate of Theorem 2.9 and then the exponent and support bounds of Corollary 2.10, keeping $\tau(f)\ge2$ explicit.
 
 ## Sources
 
