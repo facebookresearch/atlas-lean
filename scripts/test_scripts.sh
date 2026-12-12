@@ -1035,7 +1035,10 @@ for value in true ""; do
   [[ "$fail_fast_status" -eq 2 && ! -s "$TMP_ROOT/check-calls" ]] ||
     fail "build checks accepted ATLAS_CHECK_FAIL_FAST='$value'"
 done
-grep -A2 -x '      - name: Build extension libraries' "$REPO_ROOT/.github/workflows/ci.yml" |
+# The step runs from its `- name:` line to the next line indented no deeper than a step.
+awk -v step='      - name: Build extension libraries' \
+  '{ match($0, /^ */) } NF && RLENGTH <= 6 { in_step = ($0 == step) } in_step' \
+  "$REPO_ROOT/.github/workflows/ci.yml" |
   grep -qxF "          ATLAS_CHECK_FAIL_FAST: \${{ github.event_name == 'merge_group' && '1' || '0' }}" ||
   fail "CI does not stop a merge group's build checks at the first failure"
 
