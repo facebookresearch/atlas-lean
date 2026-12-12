@@ -8,25 +8,36 @@ $$\begin{aligned}
 \dot K &= -\mu K + b(N_1 + N_2) - d (N_1 + N_2)^{2/3} K - \beta K u(t) - \gamma K v(t),
 \end{aligned}$$
 
-with Gompertz proliferation rates $\lambda_1, \lambda_2$, mutation rates $\tau_1$ (to resistance) and $\tau_2$ (back to sensitivity), log-kill chemotherapy of sensitive cells at rate $\beta_1 u(t)$, vascular stimulation $b$ and inhibition $d$ by the tumour (Hahnfeldt et al.), endothelial death $\mu$, and vascular sensitivities $\beta, \gamma$ to the chemotherapeutic dose $u(t)$ and anti-angiogenic dose $v(t)$; here $\lambda_1, \lambda_2, \tau_1, \tau_2, b, d > 0$ and $\mu, \beta_1, \beta, \gamma, u, v \ge 0$. For bounded continuous doses, $\{N_1, N_2, K > 0\}$ is positively invariant and solutions exist for all $t \ge 0$.
+with Gompertz proliferation rates $\lambda_1, \lambda_2$, mutation rates $\tau_1$ (to resistance) and $\tau_2$ (back to sensitivity), log-kill chemotherapy of sensitive cells at rate $\beta_1 u(t)$, vascular stimulation $b$ and inhibition $d$ by the tumour (Hahnfeldt et al.), endothelial death $\mu$, and vascular sensitivities $\beta, \gamma$ to the chemotherapeutic dose $u(t)$ and anti-angiogenic dose $v(t)$; here the [parameters](../../../branching-and-phenotype-structured-tumour-models/phenotypic-switching-in-tumours/params.md) satisfy $\lambda_1, \lambda_2, \tau_1, \tau_2, b, d > 0$ and $\mu, \beta_1, \beta, \gamma \ge 0$, and $f$ denotes the [right-hand side](../../../branching-and-phenotype-structured-tumour-models/phenotypic-switching-in-tumours/field.md) on states $x = (N_1, N_2, K)$. Then:
 
-**Steady state under constant doses** $u, v$. Let $A = \lambda_1\tau_1$, $B = \lambda_2\tau_1 - \lambda_1\tau_2 + \beta_1\lambda_2 u$, $C = -\lambda_2\tau_2$, $\Delta = B^2 - 4AC > 0$, and
+1. **Positive invariance.** For every $T$, bounds $U, V$, doses with $0 \le u(t) \le U$ and $0 \le v(t) \le V$ for $0 \le t < T$, and solution $x$ of $\dot x(t) = f(u(t), v(t), x(t))$ at every $0 \le t < T$ with $N_1(0), N_2(0), K(0) > 0$, the coordinates of $x(t)$ are positive for $0 \le t < T$.
+2. **Global existence.** For doses $u, v$ continuous on $\mathbb{R}$ and nonnegative on $[0, \infty)$, every initial state with $N_1(0), N_2(0), K(0) > 0$ starts a solution, differentiable at every $t \ge 0$, with positive coordinates for all $t \ge 0$.
 
-$$R = \frac{\sqrt\Delta - B}{2A} > 0, \qquad \alpha = \frac{\tau_1 R - \tau_2}{\lambda_2} .$$
+**Steady state under constant doses** $u, v \ge 0$. Let $A = \lambda_1\tau_1$, $B = \lambda_2\tau_1 - \lambda_1\tau_2 + \beta_1\lambda_2 u$, $C = -\lambda_2\tau_2$, $\Delta = B^2 - 4AC$ ([$A$](../../../branching-and-phenotype-structured-tumour-models/phenotypic-switching-in-tumours/quad-a.md), [$B$](../../../branching-and-phenotype-structured-tumour-models/phenotypic-switching-in-tumours/quad-b.md), [$C$](../../../branching-and-phenotype-structured-tumour-models/phenotypic-switching-in-tumours/quad-c.md), [$\Delta$](../../../branching-and-phenotype-structured-tumour-models/phenotypic-switching-in-tumours/disc.md)),
 
-System has exactly one positive steady state, with $\bar N_1/\bar N_2 = R$, $\bar N_1 + \bar N_2 = \bar K e^{\alpha}$ and
+$$
+R = \frac{\sqrt\Delta - B}{2A}, \qquad \alpha = \frac{\tau_1 R - \tau_2}{\lambda_2}
+$$
 
-$$\bar K = \frac{\big(b e^{\alpha} - \mu - \beta u - \gamma v\big)^{3/2}}{d^{3/2} e^{\alpha}},$$
+([$R$](../../../branching-and-phenotype-structured-tumour-models/phenotypic-switching-in-tumours/ratio.md), [$\alpha$](../../../branching-and-phenotype-structured-tumour-models/phenotypic-switching-in-tumours/log-ratio.md)), the [margin](../../../branching-and-phenotype-structured-tumour-models/phenotypic-switching-in-tumours/margin.md) $m = b e^{\alpha} - \mu - \beta u - \gamma v$, the [capacity](../../../branching-and-phenotype-structured-tumour-models/phenotypic-switching-in-tumours/capacity.md) $\bar K$ and the [steady state](../../../branching-and-phenotype-structured-tumour-models/phenotypic-switching-in-tumours/steady-state.md) $(\bar N_1, \bar N_2, \bar K)$. Then:
 
-which exists iff $b e^{\alpha} - \mu - \beta u - \gamma v > 0$. Whenever it exists it is locally asymptotically stable: the characteristic polynomial $x^3 + a_2 x^2 + a_1 x + a_0$ of the Jacobian there has $a_2 > 0$, $a_2 a_1 > a_0$ and
+- $\Delta > 0$ and $R > 0$;
+- there is exactly one steady state with $N_1, N_2, K > 0$ if and only if $m > 0$; every steady state with $N_1, N_2, K > 0$ has $m > 0$ and equals $(\bar N_1, \bar N_2, \bar K)$, so there is none when $m \le 0$;
+- when $m > 0$, $(\bar N_1, \bar N_2, \bar K)$ has positive coordinates, $f(u, v, (\bar N_1, \bar N_2, \bar K)) = 0$, $\bar N_1 = R \bar N_2$, $\bar N_1 + \bar N_2 = \bar K e^{\alpha}$ and
 
-$$a_0 = \frac{2 d\, \bar K^{2/3} e^{2\alpha/3} \big(\lambda_1\tau_1 R^2 + \lambda_2\tau_2\big)}{3R} > 0 .$$
+    $$
+    \bar K = \frac{m^{3/2}}{d^{3/2} e^{\alpha}} ;
+    $$
 
-In particular the existence condition $b e^{\alpha} - \mu - \beta u - \gamma v > 0$ alone guarantees stability.
+- when $m > 0$, the characteristic polynomial of the [Jacobian](../../../branching-and-phenotype-structured-tumour-models/phenotypic-switching-in-tumours/jacobian.md) of $f$ at $(\bar N_1, \bar N_2, \bar K)$ is $x^3 + a_2 x^2 + a_1 x + a_0$ with $a_2 > 0$, $a_0 > 0$, $a_0 < a_2 a_1$ and
 
-## Proof depends on
+    $$
+    a_0 = \frac{2 d\, \bar K^{2/3} e^{2\alpha/3} \big(\lambda_1\tau_1 R^2 + \lambda_2\tau_2\big)}{3R} ;
+    $$
 
-- [Routh–Hurwitz criterion for cubic polynomials](../../../../../Analysis/control-theory/feedback-stability-and-classical-design/routh-hurwitz-criterion-for-cubic-polynomials.md)
+- when $m > 0$, $(\bar N_1, \bar N_2, \bar K)$ is locally exponentially stable: there are $\delta, C, r > 0$ such that every initial state within sup-distance $\delta$ of it starts a solution defined for all $t \ge 0$, and every such solution $x$ satisfies $\lVert x(t) - (\bar N_1, \bar N_2, \bar K) \rVert \le C e^{-rt} \lVert x(0) - (\bar N_1, \bar N_2, \bar K) \rVert$ for $t \ge 0$.
+
+In particular the existence condition $m > 0$ alone guarantees stability.
 
 ## Expansion
 
