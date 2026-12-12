@@ -117,15 +117,42 @@ def IsGrowthRate {Ω : Type*} [MeasurableSpace Ω] (ν : Measure ℕ) (μ : Meas
     (Λ : Ω → ℝ → ℝ) (r : ℝ) : Prop :=
   ∫ t in Ioi (0 : ℝ), infectionIntensity ν μ Λ t * exp (-r * t) = 1
 
+/-- **The Lotka–Euler equation from the renewal equation.** For every degree law `ν`, profile law
+`μ`, profile `Λ` and real `r`, the exponential `i(τ) = e^{r τ}` solves the renewal equation
+`i(τ) = ∫₀^∞ β(t) i(τ - t) dt` of the expected incidence for every `τ` if and only if `r` solves the
+Lotka–Euler equation `∫₀^∞ β(t) e^{-r t} dt = 1` (`IsGrowthRate`). By Lean's convention for the
+Bochner integral, a non-integrable integrand gives `0` on the left, so then neither side holds.
+This is the instance, for the density `β`, of
+`MathlibExt.Biology.Epidemiology.EulerLotka.renewal_exp_iff`.
+
+Source: Pellis–Spencer–House (2015), Section 2.4 (arXiv version), Eqs. (8)–(9). -/
+theorem exp_solves_renewal_iff {Ω : Type*} [MeasurableSpace Ω] (ν : Measure ℕ) (μ : Measure Ω)
+    (Λ : Ω → ℝ → ℝ) (r : ℝ) :
+    (∀ τ : ℝ, exp (r * τ) =
+        ∫ t in Ioi (0 : ℝ), infectionIntensity ν μ Λ t * exp (r * (τ - t))) ↔
+      IsGrowthRate ν μ Λ r := by
+  have key : ∀ τ : ℝ, ∫ t in Ioi (0 : ℝ), infectionIntensity ν μ Λ t * exp (r * (τ - t)) =
+      exp (r * τ) * ∫ t in Ioi (0 : ℝ), infectionIntensity ν μ Λ t * exp (-r * t) := by
+    intro τ
+    rw [← integral_const_mul]
+    refine integral_congr_ae (Filter.Eventually.of_forall fun t => ?_)
+    simp only
+    rw [show r * (τ - t) = r * τ + -r * t by ring, exp_add]
+    ring
+  simp_rw [key]
+  unfold IsGrowthRate
+  constructor
+  · intro h
+    have h0 := h 0
+    simpa using h0.symm
+  · intro h τ
+    rw [h, mul_one]
+
 /-- The generation-interval density `w₁(t) = E[Λ₁(t)] / E[1 - e^{-A}]`: the density of the time
 since infection at which an infection crosses an edge, given that it does. -/
 noncomputable def generationIntervalDensity {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
     (Λ : Ω → ℝ → ℝ) (t : ℝ) : ℝ :=
   (∫ ω, firstContactRate (Λ ω) t ∂μ) / ∫ ω, (1 - exp (-totalInfectivity (Λ ω))) ∂μ
-
-/-- The probability mass `C(n, k) q^k (1 - q)^(n - k)` of the binomial law with `n` trials and
-success probability `q` at `k`. -/
-def binomialMass (n : ℕ) (q : ℝ) (k : ℕ) : ℝ := (n.choose k : ℝ) * q ^ k * (1 - q) ^ (n - k)
 
 /-- The law of the time of a single infectious contact across an edge, given the infectivity
 profile `Λ`: the measure on `(0, ∞)` with density `Λ(t) / A`, `A = totalInfectivity Λ`. It is a
@@ -136,11 +163,13 @@ noncomputable def contactTimeLaw (Λ : ℝ → ℝ) : Measure ℝ :=
 /-- The joint law, given the infectivity profile `Λ`, of the number `M` of infectious contacts
 across an edge and the sequence `T 0, T 1, …` of contact times: `M` is Poisson with mean
 `A = totalInfectivity Λ` and, independently of `M`, the `T i` are i.i.d. with law
-`contactTimeLaw Λ`. Only `T i` with `i < M` are contacts. For `A = 0` this is the zero measure,
-which gives no event with `M > 0` positive mass. -/
+`contactTimeLaw Λ`. Only `T i` with `i < M` are contacts. It is a probability measure for every
+profile. When `A ≤ 0` there is no infectivity: `M = 0` and the `T i` are set to `0`, and the
+contact times are never used. -/
 noncomputable def contactLaw (Λ : ℝ → ℝ) : Measure (ℕ × (ℕ → ℝ)) :=
   (poissonMeasure (totalInfectivity Λ).toNNReal).prod
-    (Measure.infinitePi fun _ : ℕ => contactTimeLaw Λ)
+    (Measure.infinitePi fun _ : ℕ =>
+      if 0 < totalInfectivity Λ then contactTimeLaw Λ else Measure.dirac 0)
 
 /-- The probability `P(M = m)` that exactly `m` infectious contacts occur across an edge,
 averaged over the random profile: `E_Λ[P(M = m | Λ)]`. -/

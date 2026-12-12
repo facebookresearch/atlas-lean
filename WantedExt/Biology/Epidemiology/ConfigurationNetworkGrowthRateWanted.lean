@@ -11,6 +11,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.Epidemiology.ConfigurationNetworkGrowthRate
 public import Mathlib.Probability.Distributions.Exponential
+public import Mathlib.RingTheory.Polynomial.Bernstein
 
 /-!
 # The Lotka–Euler equation for SIR epidemics on configuration networks
@@ -30,27 +31,28 @@ transmits.
   `κ E[A]` of equal total infection pressure.
 * `integral_firstContactRate` and `integral_infectionIntensity`: `∫ Λ₁ = 1 - e^{-A}` and
   `∫ β = R₀`.
-* `exp_solves_renewal_iff`, `isGrowthRate_unique`, `isGrowthRate_sign`,
+* `isGrowthRate_unique`, `isGrowthRate_sign`,
   `exists_isGrowthRate_of_one_le_reproductionNumber` and
   `isGrowthRate_iff_generationIntervalDensity`: the Lotka–Euler equation
-  `∫₀^∞ β(t) e^{-r t} dt = 1` for the real-time growth rate `r` is the condition for
-  `i(τ) = e^{r τ}` to solve the renewal equation of the expected incidence, has at most one
-  solution, which has the sign of `R₀ - 1`, has one when `R₀ ≥ 1`, and is equivalent to
-  `∫₀^∞ w₁(t) e^{-r t} dt = 1 / R₀`.
+  `∫₀^∞ β(t) e^{-r t} dt = 1` for the real-time growth rate `r` has at most one solution, which has
+  the sign of `R₀ - 1`, has one when `R₀ ≥ 1`, and is equivalent to
+  `∫₀^∞ w₁(t) e^{-r t} dt = 1 / R₀`. Its relation to the renewal equation for `i(τ) = e^{r τ}` of
+  the expected incidence is the proved
+  `Domains.Biology.Epidemiology.ConfigurationNetworkGrowthRate.exp_solves_renewal_iff`.
 * `probFirstContactLE_div_probContact`: the law of the time `W₁` of the first contact across an
   edge, given at least one contact, in terms of the law of a single contact time.
-* `probContacts_eq_geometric`, `probContacts_div_probContact` and
+* `probContacts_eq_geometric`, `probContacts_div_probContact`: for every profile with
+  exponentially distributed total infectivity `A`, the number `M` of contacts is geometric; and
   `probFirstContactLE_div_probContact_of_exponential`,
-  `contactTimeLaw_le_probFirstContactLE_div_probContact`: for a total infectivity `A`
-  exponentially distributed with profile `A f`, `M` is geometric, and the generation interval
-  is stochastically shorter than the contact interval.
+  `contactTimeLaw_le_probFirstContactLE_div_probContact`: for the profile `A f`, the law of `W₁` and
+  the generation interval stochastically shorter than the contact interval.
 
 Not stated here: that the expected incidence of the epidemic satisfies the renewal equation
-`i(τ) = ∫ β(t) i(τ - t) dt` at all (the source's derivation from the branching structure of the
-early epidemic), so that `r` is its real-time growth rate; the statements treat `β` and the
-Lotka–Euler equation as defined above. The source's qualitative remarks (a network epidemic makes
-its infections earlier in the infectious period, and approximating `w₁` by the contact-interval
-density `w` misestimates `r`) are stated only through the inequalities above.
+`i(τ) = ∫ β(t) i(τ - t) dt` at all (the source's modelling step, which it takes from the
+literature), so that `r` is its real-time growth rate; the statements treat `β` and the Lotka–Euler
+equation as defined above. The source's qualitative remarks (a network epidemic makes its
+infections earlier in the infectious period, and approximating `w₁` by the contact-interval density
+`w` misestimates `r`) are stated only through the inequalities above.
 
 ## References
 
@@ -77,41 +79,40 @@ infectivity, let the early infective have degree `d` with the degree-biased prob
 `d ν{d} / E[D]` (the node reached along a uniformly chosen edge) and, given `d` and its total
 infectivity `A = a`, infect each of its `d - 1` other neighbours (the remaining one infected it)
 with probability `1 - e^{-a}`, so that the number of secondary infections is binomial with `d - 1`
-trials (`binomialMass`). The expected number of secondary infections,
+trials (the mass at `k` is `bernsteinPolynomial ℝ (d - 1) k` evaluated at `1 - e^{-a}`). The
+expected number of secondary infections,
 `∑_d (d ν{d} / E[D]) E[∑_{k < d} k · C(d - 1, k) (1 - e^{-A})^k (e^{-A})^{d - 1 - k}]`, equals
 `R₀ = κ E[1 - e^{-A}]` with `κ = E[D(D - 1)] / E[D]` (`reproductionNumber`).
 
 Source: Pellis–Spencer–House (2015), Section 2.3 (arXiv version), Eq. (3). -/
 public theorem_wanted reproductionNumber_eq_meanOffspring {Ω : Type*} [MeasurableSpace Ω]
-    (ν : Measure ℕ) (μ : Measure Ω) (Λ : Ω → ℝ → ℝ) (hν : IsDegreeLaw ν)
-    (hΛ : IsInfectivityProfile μ Λ) :
+    (ν : Measure ℕ) (μ : Measure Ω) (Λ : Ω → ℝ → ℝ) (hν : IsDegreeLaw ν) :
     ∑' d : ℕ, (d : ℝ) * ν.real {d} / (∫ d : ℕ, (d : ℝ) ∂ν) *
         ∫ ω, ∑ k ∈ Finset.range d,
-          (k : ℝ) * binomialMass (d - 1) (1 - exp (-totalInfectivity (Λ ω))) k ∂μ =
+          (k : ℝ) * (bernsteinPolynomial ℝ (d - 1) k).eval (1 - exp (-totalInfectivity (Λ ω))) ∂μ =
       reproductionNumber ν μ Λ
 
 /-- **A network epidemic infects no more neighbours than homogeneous mixing of equal total
-infection pressure.** For `ν` and `Λ` as in `reproductionNumber_eq_meanOffspring`, the
-reproduction number `R₀ = κ E[1 - e^{-A}]` is at most the total infection pressure
-`κ E[A]` of an infective, which is the value `R₀ʰ` of the homogeneously mixing model matched to it.
+infection pressure.** For a degree law `ν` and a random infectivity profile `Λ` with finite mean
+total infectivity, the reproduction number `R₀ = κ E[1 - e^{-A}]` is at most the total infection
+pressure `κ E[A]` of an infective, which is the value `R₀ʰ` of the homogeneously mixing model
+matched to it.
 
 Source: Pellis–Spencer–House (2015), Sections 2.3 and 2.7 (arXiv version), Eq. (3) and the
 matching condition `d* E[A] = R₀ʰ`, and the discussion of the Proposition below. -/
 public theorem_wanted reproductionNumber_le_meanInfectivity {Ω : Type*} [MeasurableSpace Ω]
-    (ν : Measure ℕ) (μ : Measure Ω) (Λ : Ω → ℝ → ℝ) (hν : IsDegreeLaw ν)
-    (hΛ : IsInfectivityProfile μ Λ) :
+    (ν : Measure ℕ) (μ : Measure Ω) (Λ : Ω → ℝ → ℝ) (hΛ : IsInfectivityProfile μ Λ) :
     reproductionNumber ν μ Λ ≤ meanExcessDegree ν * ∫ ω, totalInfectivity (Λ ω) ∂μ
 
 /-- **Strictly fewer neighbours are infected when the total infectivity is positive.** For `ν` and
-`Λ` as in `reproductionNumber_eq_meanOffspring`, if the mean excess degree `κ` is positive and the
+`Λ` as in `reproductionNumber_le_meanInfectivity`, if the mean excess degree `κ` is positive and the
 total infectivity is positive with positive probability, then `R₀ = κ E[1 - e^{-A}]` is strictly
 less than `κ E[A]`.
 
 Source: Pellis–Spencer–House (2015), Sections 2.3 and 2.7 (arXiv version). -/
 public theorem_wanted reproductionNumber_lt_meanInfectivity {Ω : Type*} [MeasurableSpace Ω]
-    (ν : Measure ℕ) (μ : Measure Ω) (Λ : Ω → ℝ → ℝ) (hν : IsDegreeLaw ν)
-    (hΛ : IsInfectivityProfile μ Λ) (hκ : 0 < meanExcessDegree ν)
-    (hpos : 0 < μ {ω | 0 < totalInfectivity (Λ ω)}) :
+    (ν : Measure ℕ) (μ : Measure Ω) (Λ : Ω → ℝ → ℝ) (hΛ : IsInfectivityProfile μ Λ)
+    (hκ : 0 < meanExcessDegree ν) (hpos : 0 < μ {ω | 0 < totalInfectivity (Λ ω)}) :
     reproductionNumber ν μ Λ < meanExcessDegree ν * ∫ ω, totalInfectivity (Λ ω) ∂μ
 
 /-- **The first-contact rate integrates to the probability of a contact.** For a profile
@@ -125,74 +126,60 @@ public theorem_wanted integral_firstContactRate (Λ : ℝ → ℝ) (hnonneg : �
     IntegrableOn (firstContactRate Λ) (Ioi 0) ∧
       ∫ t in Ioi (0 : ℝ), firstContactRate Λ t = 1 - exp (-totalInfectivity Λ)
 
-/-- **The mean infection intensity integrates to `R₀`.** For `ν` and `Λ` as in
-`reproductionNumber_eq_meanOffspring`, `β(t) = κ E[Λ₁(t)]` is integrable on `(0, ∞)` and
-`∫₀^∞ β = R₀`.
+/-- **The mean infection intensity integrates to `R₀`.** For a degree law `ν` and a random
+infectivity profile `Λ` with finite mean total infectivity, `β(t) = κ E[Λ₁(t)]` is integrable on
+`(0, ∞)` and `∫₀^∞ β = R₀`.
 
 Source: Pellis–Spencer–House (2015), Section 2.4 (arXiv version), Eq. (7) and the remark after
 Eq. (9). -/
 public theorem_wanted integral_infectionIntensity {Ω : Type*} [MeasurableSpace Ω]
-    (ν : Measure ℕ) (μ : Measure Ω) (Λ : Ω → ℝ → ℝ) (hν : IsDegreeLaw ν)
-    (hΛ : IsInfectivityProfile μ Λ) :
+    (ν : Measure ℕ) (μ : Measure Ω) (Λ : Ω → ℝ → ℝ) (hΛ : IsInfectivityProfile μ Λ) :
     IntegrableOn (infectionIntensity ν μ Λ) (Ioi 0) ∧
       ∫ t in Ioi (0 : ℝ), infectionIntensity ν μ Λ t = reproductionNumber ν μ Λ
 
-/-- **The Lotka–Euler equation from the renewal equation.** For `ν` and `Λ` as in
-`reproductionNumber_eq_meanOffspring`, the exponential `i(τ) = e^{r τ}` solves the renewal
-equation `i(τ) = ∫₀^∞ β(t) i(τ - t) dt` of the expected incidence for every `τ` if and only if `r`
-solves the Lotka–Euler equation `∫₀^∞ β(t) e^{-r t} dt = 1` (`IsGrowthRate`).
-
-Source: Pellis–Spencer–House (2015), Section 2.4 (arXiv version), Eqs. (8)–(9). -/
-public theorem_wanted exp_solves_renewal_iff {Ω : Type*} [MeasurableSpace Ω] (ν : Measure ℕ)
-    (μ : Measure Ω) (Λ : Ω → ℝ → ℝ) (r : ℝ) :
-    (∀ τ : ℝ, exp (r * τ) = ∫ t in Ioi (0 : ℝ), infectionIntensity ν μ Λ t * exp (r * (τ - t))) ↔
-      IsGrowthRate ν μ Λ r
-
-/-- **The real-time growth rate is unique.** For `ν` and `Λ` as in
-`reproductionNumber_eq_meanOffspring`, at most one real number `r` solves the Lotka–Euler equation
+/-- **The real-time growth rate is unique.** For a degree law `ν` and a random infectivity profile
+`Λ` with finite mean total infectivity, at most one real number `r` solves the Lotka–Euler equation
 `∫₀^∞ β(t) e^{-r t} dt = 1`.
 
 Source: Pellis–Spencer–House (2015), Section 2.4 (arXiv version), after Eq. (9): "the solution
 exists (provided `β` is not zero almost everywhere) and is unique". Existence is
 `exists_isGrowthRate_of_one_le_reproductionNumber`. -/
 public theorem_wanted isGrowthRate_unique {Ω : Type*} [MeasurableSpace Ω] (ν : Measure ℕ)
-    (μ : Measure Ω) (Λ : Ω → ℝ → ℝ) (hν : IsDegreeLaw ν) (hΛ : IsInfectivityProfile μ Λ)
+    (μ : Measure Ω) (Λ : Ω → ℝ → ℝ) (hΛ : IsInfectivityProfile μ Λ)
     {r₁ r₂ : ℝ} (h₁ : IsGrowthRate ν μ Λ r₁) (h₂ : IsGrowthRate ν μ Λ r₂) : r₁ = r₂
 
-/-- **The growth rate has the sign of `R₀ - 1`.** For `ν` and `Λ` as in
-`reproductionNumber_eq_meanOffspring`, a real solution `r` of the Lotka–Euler equation is strictly
-negative, zero or strictly positive according as `R₀ < 1`, `R₀ = 1` or `R₀ > 1`.
+/-- **The growth rate has the sign of `R₀ - 1`.** For `ν` and `Λ` as in `isGrowthRate_unique`, a
+real solution `r` of the Lotka–Euler equation is strictly negative, zero or strictly positive
+according as `R₀ < 1`, `R₀ = 1` or `R₀ > 1`.
 
 Source: Pellis–Spencer–House (2015), Section 2.4 (arXiv version), Eq. (10) and the sentence after
 it. -/
 public theorem_wanted isGrowthRate_sign {Ω : Type*} [MeasurableSpace Ω] (ν : Measure ℕ)
-    (μ : Measure Ω) (Λ : Ω → ℝ → ℝ) (hν : IsDegreeLaw ν) (hΛ : IsInfectivityProfile μ Λ)
+    (μ : Measure Ω) (Λ : Ω → ℝ → ℝ) (hΛ : IsInfectivityProfile μ Λ)
     {r : ℝ} (h : IsGrowthRate ν μ Λ r) :
     (r < 0 ↔ reproductionNumber ν μ Λ < 1) ∧ (r = 0 ↔ reproductionNumber ν μ Λ = 1) ∧
       (0 < r ↔ 1 < reproductionNumber ν μ Λ)
 
-/-- **A growth rate exists when `R₀ ≥ 1`.** For `ν` and `Λ` as in
-`reproductionNumber_eq_meanOffspring`, if `R₀ ≥ 1` then the Lotka–Euler equation has a solution
-`r ≥ 0`. For `R₀ < 1` a solution need not exist, since the integral `∫₀^∞ β(t) e^{-r t} dt` can
-be infinite for every `r < 0`; the source asserts existence whenever `β` is not zero almost
-everywhere, without this proviso, and this statement is its case `R₀ ≥ 1`.
+/-- **A growth rate exists when `R₀ ≥ 1`.** For `ν` and `Λ` as in `isGrowthRate_unique`, if
+`R₀ ≥ 1` then the Lotka–Euler equation has a solution `r ≥ 0`.
 
-Source: Pellis–Spencer–House (2015), Section 2.4 (arXiv version), after Eq. (9). -/
+Source: Pellis–Spencer–House (2015), Section 2.4 (arXiv version), after Eq. (9): the source
+asserts existence whenever `β` is not zero almost everywhere; this statement is the case
+`R₀ ≥ 1`. -/
 public theorem_wanted exists_isGrowthRate_of_one_le_reproductionNumber {Ω : Type*}
-    [MeasurableSpace Ω] (ν : Measure ℕ) (μ : Measure Ω) (Λ : Ω → ℝ → ℝ) (hν : IsDegreeLaw ν)
+    [MeasurableSpace Ω] (ν : Measure ℕ) (μ : Measure Ω) (Λ : Ω → ℝ → ℝ)
     (hΛ : IsInfectivityProfile μ Λ) (h : 1 ≤ reproductionNumber ν μ Λ) :
     ∃ r : ℝ, 0 ≤ r ∧ IsGrowthRate ν μ Λ r
 
-/-- **The Lotka–Euler equation in terms of the generation interval.** For `ν` and `Λ` as in
-`reproductionNumber_eq_meanOffspring` with `R₀ > 0`, `r` solves the Lotka–Euler equation
-`∫₀^∞ β(t) e^{-r t} dt = 1` if and only if
-`∫₀^∞ w₁(t) e^{-r t} dt = 1 / R₀`, where `w₁(t) = E[Λ₁(t)] / E[1 - e^{-A}]` is the
-generation-interval density (`generationIntervalDensity`); `β = R₀ w₁`.
+/-- **The Lotka–Euler equation in terms of the generation interval.** With `R₀ > 0`, `r` solves the
+Lotka–Euler equation `∫₀^∞ β(t) e^{-r t} dt = 1` if and only if `∫₀^∞ w₁(t) e^{-r t} dt = 1 / R₀`,
+where `w₁(t) = E[Λ₁(t)] / E[1 - e^{-A}]` is the generation-interval density
+(`generationIntervalDensity`); `β = R₀ w₁`.
 
 Source: Pellis–Spencer–House (2015), Section 2.4 (arXiv version), Eq. (10). -/
 public theorem_wanted isGrowthRate_iff_generationIntervalDensity {Ω : Type*}
-    [MeasurableSpace Ω] (ν : Measure ℕ) (μ : Measure Ω) (Λ : Ω → ℝ → ℝ) (hν : IsDegreeLaw ν)
-    (hΛ : IsInfectivityProfile μ Λ) (hR : 0 < reproductionNumber ν μ Λ) (r : ℝ) :
+    [MeasurableSpace Ω] (ν : Measure ℕ) (μ : Measure Ω) (Λ : Ω → ℝ → ℝ)
+    (hR : 0 < reproductionNumber ν μ Λ) (r : ℝ) :
     IsGrowthRate ν μ Λ r ↔
       ∫ t in Ioi (0 : ℝ), generationIntervalDensity μ Λ t * exp (-r * t) =
         (reproductionNumber ν μ Λ)⁻¹
@@ -200,8 +187,8 @@ public theorem_wanted isGrowthRate_iff_generationIntervalDensity {Ω : Type*}
 /-- **Generation versus contact intervals.** Given the profile `Λ`, the number `M` of infectious
 contacts across an edge is Poisson with mean `A` and the contact times `T i` are i.i.d. with
 density `Λ / A` (`contactLaw`), and `W₁` is the time of the first contact, the least `T i` with
-`i < M`. For a random profile `Λ` as in `reproductionNumber_eq_meanOffspring` with total
-infectivity positive with positive probability, for every `x`,
+`i < M`. For a random profile `Λ` with finite mean total infectivity that is positive with positive
+probability, for every `x`,
 `P(W₁ ≤ x | M > 0) = 1 - E[e^{-A F_Λ(x)} - e^{-A}] / E[1 - e^{-A}]`, where
 `F_Λ(x) = P(W ≤ x | M > 0, Λ)` is the distribution function of the law `contactTimeLaw` of a
 single contact time given `Λ`. Here `P(M > 0, W₁ ≤ x)` and `P(M > 0)` are averages over the random
@@ -217,68 +204,65 @@ public theorem_wanted probFirstContactLE_div_probContact {Ω : Type*} [Measurabl
           exp (-totalInfectivity (Λ ω))) ∂μ) /
         ∫ ω, (1 - exp (-totalInfectivity (Λ ω))) ∂μ
 
-/-- **The number of contacts is geometric when the total infectivity is exponential.** Let the
-infectivity profile be `A f` with `f` a probability density on `(0, ∞)` and the total infectivity
-`A` exponentially distributed with rate `c > 0`, so `E[A] = 1 / c`, and put `p = 1 / (E[A] + 1)`.
-Then the number `M` of infectious contacts across an edge has the geometric law
-`P(M = m) = p (1 - p)^m`, `m = 0, 1, …` (`probContacts`).
+/-- **The number of contacts is geometric when the total infectivity is exponential.** For a random
+infectivity profile `Λ` with finite mean total infectivity whose total infectivity `A` is
+exponentially distributed with rate `c > 0`, so `E[A] = 1 / c`, put `p = 1 / (E[A] + 1)`. Then the
+number `M` of infectious contacts across an edge has the geometric law
+`P(M = m) = p (1 - p)^m`, `m = 0, 1, …` (`probContacts`), whatever the shape of the profile.
 
-Source: Pellis–Spencer–House (2015), Section 4.1 (arXiv version), Proposition 4 (1) in the
-time-varying-infectivity case `Λ(t) = A f(t)` of its examples. The source states Proposition 4 for
-every exponentially distributed `A`; its proof of part (3) takes the contact times to be i.i.d.
-unconditionally, which holds for `Λ = A f` but not, for example, for the contact times of a
-profile whose length is random. -/
+Source: Pellis–Spencer–House (2015), Section 4.1 (arXiv version), Proposition 4 (1). -/
 public theorem_wanted probContacts_eq_geometric {Ω : Type*} [MeasurableSpace Ω]
-    (μ : Measure Ω) [IsProbabilityMeasure μ] (A : Ω → ℝ) (hA : Measurable A) (c : ℝ) (hc : 0 < c)
-    (hAexp : μ.map A = expMeasure c) (f : ℝ → ℝ) (hf : Measurable f)
-    (hf₀ : ∀ t : ℝ, 0 ≤ t → 0 ≤ f t) (hf₁ : IntegrableOn f (Ioi 0))
-    (hf₂ : ∫ t in Ioi (0 : ℝ), f t = 1) (m : ℕ) :
-    probContacts μ (fun ω t => A ω * f t) m =
-      (1 / (∫ ω, A ω ∂μ + 1)) * (1 - 1 / (∫ ω, A ω ∂μ + 1)) ^ m
+    (μ : Measure Ω) (Λ : Ω → ℝ → ℝ) (hΛ : IsInfectivityProfile μ Λ) (c : ℝ) (hc : 0 < c)
+    (hAexp : μ.map (fun ω => totalInfectivity (Λ ω)) = expMeasure c) (m : ℕ) :
+    probContacts μ Λ m =
+      (1 / (∫ ω, totalInfectivity (Λ ω) ∂μ + 1)) *
+        (1 - 1 / (∫ ω, totalInfectivity (Λ ω) ∂μ + 1)) ^ m
 
 /-- **Given a contact, the number of contacts is one plus a geometric variable.** Under the
 hypotheses of `probContacts_eq_geometric`, with `p = 1 / (E[A] + 1)`, for every `m ≥ 1` the
 probability `P(M = m | M > 0)` is `p (1 - p)^(m - 1)`, that is `M - 1` is geometric given `M > 0`.
 
-Source: Pellis–Spencer–House (2015), Section 4.1 (arXiv version), Proposition 4 (2), in the
-time-varying-infectivity case `Λ = A f` (see `probContacts_eq_geometric`). -/
+Source: Pellis–Spencer–House (2015), Section 4.1 (arXiv version), Proposition 4 (2). -/
 public theorem_wanted probContacts_div_probContact {Ω : Type*} [MeasurableSpace Ω]
-    (μ : Measure Ω) [IsProbabilityMeasure μ] (A : Ω → ℝ) (hA : Measurable A) (c : ℝ) (hc : 0 < c)
-    (hAexp : μ.map A = expMeasure c) (f : ℝ → ℝ) (hf : Measurable f)
-    (hf₀ : ∀ t : ℝ, 0 ≤ t → 0 ≤ f t) (hf₁ : IntegrableOn f (Ioi 0))
-    (hf₂ : ∫ t in Ioi (0 : ℝ), f t = 1) (m : ℕ) (hm : 1 ≤ m) :
-    probContacts μ (fun ω t => A ω * f t) m / probContact μ (fun ω t => A ω * f t) =
-      (1 / (∫ ω, A ω ∂μ + 1)) * (1 - 1 / (∫ ω, A ω ∂μ + 1)) ^ (m - 1)
+    (μ : Measure Ω) (Λ : Ω → ℝ → ℝ) (hΛ : IsInfectivityProfile μ Λ) (c : ℝ) (hc : 0 < c)
+    (hAexp : μ.map (fun ω => totalInfectivity (Λ ω)) = expMeasure c) (m : ℕ) (hm : 1 ≤ m) :
+    probContacts μ Λ m / probContact μ Λ =
+      (1 / (∫ ω, totalInfectivity (Λ ω) ∂μ + 1)) *
+        (1 - 1 / (∫ ω, totalInfectivity (Λ ω) ∂μ + 1)) ^ (m - 1)
 
-/-- **Distribution of the generation interval for exponential total infectivity.** Under the
-hypotheses of `probContacts_eq_geometric`, with `p = 1 / (E[A] + 1)` and the contact time
-`W ∼ f` with `G(x) = P(W > x)` (`contactTimeLaw f`), for every `x`,
+/-- **Distribution of the generation interval for exponential total infectivity.** Let the
+infectivity profile be `A f` with `f` a probability density on `(0, ∞)` and the total infectivity
+`A` exponentially distributed with rate `c > 0`, so `E[A] = 1 / c`, and put `p = 1 / (E[A] + 1)`.
+With the contact time `W ∼ f` and `G(x) = P(W > x)` (`contactTimeLaw f`), for every `x`,
 `P(W₁ ≤ x | M > 0) = 1 - p G(x) / (1 - (1 - p) G(x))`.
 
-Source: Pellis–Spencer–House (2015), Section 4.1 (arXiv version), Proposition 4 (3), Eq. (55), in
-the time-varying-infectivity case `Λ = A f` (see `probContacts_eq_geometric`); Marshall–Olkin
-(1997). -/
+Source: Pellis–Spencer–House (2015), Section 4.1 (arXiv version), Proposition 4 (3), Eq. (55);
+Marshall–Olkin (1997). The source states Proposition 4 for every exponentially distributed `A`;
+its proof (a geometric number of i.i.d. contact times) needs the contact times to be i.i.d.
+unconditionally, which holds for the time-varying-infectivity profile `Λ = A f` of the source's
+examples. -/
 public theorem_wanted probFirstContactLE_div_probContact_of_exponential {Ω : Type*}
-    [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ] (A : Ω → ℝ) (hA : Measurable A)
-    (c : ℝ) (hc : 0 < c) (hAexp : μ.map A = expMeasure c) (f : ℝ → ℝ) (hf : Measurable f)
-    (hf₀ : ∀ t : ℝ, 0 ≤ t → 0 ≤ f t) (hf₁ : IntegrableOn f (Ioi 0))
-    (hf₂ : ∫ t in Ioi (0 : ℝ), f t = 1) (x : ℝ) :
+    [MeasurableSpace Ω] (μ : Measure Ω) (A : Ω → ℝ) (c : ℝ) (hc : 0 < c)
+    (hAexp : μ.map A = expMeasure c) (f : ℝ → ℝ) (hf₀ : ∀ t : ℝ, 0 ≤ t → 0 ≤ f t)
+    (hf₁ : IntegrableOn f (Ioi 0)) (hf₂ : ∫ t in Ioi (0 : ℝ), f t = 1) (x : ℝ) :
     probFirstContactLE μ (fun ω t => A ω * f t) x / probContact μ (fun ω t => A ω * f t) =
       1 - (1 / (∫ ω, A ω ∂μ + 1)) * (contactTimeLaw f).real (Ioi x) /
         (1 - (1 - 1 / (∫ ω, A ω ∂μ + 1)) * (contactTimeLaw f).real (Ioi x))
 
 /-- **The generation interval is stochastically shorter than the contact interval.** Under the
-hypotheses of `probContacts_eq_geometric`, for every `x` the probability that the first contact
-across an edge is made by time `x`, given at least one contact, is at least the probability
-`P(W ≤ x)` that a single contact time is at most `x`: `P(W ≤ x) ≤ P(W₁ ≤ x | M > 0)`.
+hypotheses of `probFirstContactLE_div_probContact_of_exponential`, for every `x` the probability
+that the first contact across an edge is made by time `x`, given at least one contact, is at least
+the probability `P(W ≤ x)` that a single contact time is at most `x`:
+`P(W ≤ x) ≤ P(W₁ ≤ x | M > 0)`.
 
-Source: Pellis–Spencer–House (2015), Section 4.1 (arXiv version), after Proposition 4 and the
-discussion in Section 4, in the time-varying-infectivity case `Λ = A f`. -/
+Source: Pellis–Spencer–House (2015), Section 7 (arXiv version), the Conclusions, state this
+ordering for general profiles ("the actual infection occurs at the time of the first infectious
+contact, which is always stochastically smaller than the time of a randomly selected infectious
+contact"); the source does not prove it. For `Λ = A f` it follows from Proposition 4 (3). -/
 public theorem_wanted contactTimeLaw_le_probFirstContactLE_div_probContact {Ω : Type*}
-    [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ] (A : Ω → ℝ) (hA : Measurable A)
-    (c : ℝ) (hc : 0 < c) (hAexp : μ.map A = expMeasure c) (f : ℝ → ℝ) (hf : Measurable f)
-    (hf₀ : ∀ t : ℝ, 0 ≤ t → 0 ≤ f t) (hf₁ : IntegrableOn f (Ioi 0))
-    (hf₂ : ∫ t in Ioi (0 : ℝ), f t = 1) (x : ℝ) :
+    [MeasurableSpace Ω] (μ : Measure Ω) (A : Ω → ℝ) (c : ℝ) (hc : 0 < c)
+    (hAexp : μ.map A = expMeasure c) (f : ℝ → ℝ) (hf₀ : ∀ t : ℝ, 0 ≤ t → 0 ≤ f t)
+    (hf₁ : IntegrableOn f (Ioi 0)) (hf₂ : ∫ t in Ioi (0 : ℝ), f t = 1) (x : ℝ) :
     (contactTimeLaw f).real (Iic x) ≤
       probFirstContactLE μ (fun ω t => A ω * f t) x / probContact μ (fun ω t => A ω * f t)
 
