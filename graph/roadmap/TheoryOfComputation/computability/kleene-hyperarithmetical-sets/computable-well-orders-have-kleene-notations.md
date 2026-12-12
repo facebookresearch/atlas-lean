@@ -11,7 +11,6 @@ well-ordering of a computable subset of $\mathbb N$.
 ## Depends on
 
 - [Kleene's system of ordinal notations](kleene-ordinal-notations.md)
-- [Indices of computable well-orders](computable-well-order-indices.md)
 
 ## Proof depends on
 
@@ -20,5 +19,4 @@ well-ordering of a computable subset of $\mathbb N$.
 
 ## Sources
 
-- R. Weisshaar, *Some Results in Computability Theory*, University of Notre Dame doctoral dissertation (2019), [version 1](https://doi.org/10.7274/pr76f19199j), §1.2.2, pp. 4–5: $O$ gives notations for the computable ordinals, including zero and successors.
-- Y. N. Moschovakis, *Hyperarithmetical Sets*, in E. G. Omodeo and A. Policriti (eds.), *Martin Davis on Computability, Computational Logic, and Mathematical Foundations*, Springer, 2017, pp. 187–208. [Author's 9 November 2016 version](https://www.math.ucla.edu/~ynm/papers/hyp.pdf), §2A, equation (16) and Theorem 2A.1, for the well-order types denoted by $O$ (via its inclusion in $S_1$).
+- R. Weisshaar, *Some Results in Computability Theory*, University of Notre Dame doctoral dissertation (2019), [version 1](https://doi.org/10.7274/pr76f19199j), §1.2.2, pp. 4–5. The notation system covers the computable ordinals, including zero and successors; the stated codomain $|\cdot|_O:O\to\omega_1^{\mathrm{CK}}$ on p. 4 gives the converse, since $\omega_1^{\mathrm{CK}}$ is the least noncomputable ordinal.
