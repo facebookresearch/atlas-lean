@@ -125,10 +125,10 @@ theorem componentCount_isLeast (x s : Fin J → ℝ) {ρ : Matrix (Fin J) (Fin J
     let U := pcLoadings x s hr (le_refl J)
     have hU : Uᵀ * U = 1 := (weightedHermitian x s hr).leadingFrame_orthonormal _
     change (Uᵀ * A * U).trace = A.trace
-    rw [trace_mul_cycle, Matrix.mul_eq_one_comm.mp hU, Matrix.one_mul]
+    rw [trace_mul_cycle, mul_eq_one_comm.mp hU, Matrix.one_mul]
   have hex : counts.Nonempty := ⟨Fin.last J, Finset.mem_filter.mpr
     ⟨Finset.mem_univ _, by rw [hfull]; exact mul_lt_of_lt_one_left htr ht⟩⟩
-  have hs : componentCount x s hr t = counts.min' hex := dif_pos hex
+  have hs : componentCount x s hr t = counts.min' hex := dite_eq_left hex
   rw [hs]
   exact ⟨(Finset.mem_filter.mp (counts.min'_mem hex)).2,
     fun i hi => counts.min'_le i (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hi⟩)⟩
