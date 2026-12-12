@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 /-
 The statement and its definitions retain the formulation of Erdős Problem 797 from UnsolvedMath,
 record UM-30007036 (EP-797), ulamai/UnsolvedMath v1.8.0, CC BY 4.0; see NOTICE. The source
-record cites T. F. Bloom, Erdős Problems, https://www.erdosproblems.com/797.
+record cites T. F. Bloom, Erdős Problems, Problem 797.
 -/
 module
 
@@ -29,8 +29,8 @@ import Mathlib.Tactic.Ring
 We count proper colorings that also forbid alternating paths on four distinct vertices.
 If a vertex extension creates such a path, two colors can be recovered from the other two;
 only the path and a coloring with two vertices erased need be counted. The resulting palette
-has order $d^{3/2}$, which suffices for the little-oh statement and does not give the sharper
-bound of Alon, McDiarmid and Reed.
+suffices for the little-oh statement; this counting argument is weaker than, and distinct from,
+the $O(d^{4/3})$ bound of Alon, McDiarmid and Reed.
 -/
 
 namespace MathlibExt.GraphTheory.AcyclicChromaticMaxDegreeErdosProblem797Wanted
@@ -298,12 +298,12 @@ $\lfloor\varepsilon d^2\rfloor$ colors in which each pair of color classes induc
 Source: N. Alon, C. McDiarmid and B. Reed, *Acyclic coloring of graphs*, Random Structures
 & Algorithms 2 (1991), 277–288, authors' copy,
 [§1, Theorem 1.1, p. 278](https://web.math.princeton.edu/~nalon/PDFS/Publications2/Acyclic%20colouring%20of%20graphs.pdf#page=2),
-which proves the stronger upper bound $O(d^{4/3})$. The $O(d^{3/2})$ bound used here is derived
-here.
+which proves the stronger upper bound $O(d^{4/3})$. The theorem above is proved here by the
+counting argument described in the module docstring.
 
-Source: Erdős Problems, [Problem 797](https://www.erdosproblems.com/797) (page read 10 December
-2026), which asks whether the least such number of colours $f(d)$ is $o(d^2)$ and records the
-bounds $d^{4/3}/(\log d)^{1/3}\ll f(d)\ll d^{4/3}$ of Alon, McDiarmid and Reed. -/
+Source: Erdős Problems, Problem 797 (not read; unverified), which asks whether the least such
+number of colours $f(d)$ is $o(d^2)$ and records the bounds
+$d^{4/3}/(\log d)^{1/3}\ll f(d)\ll d^{4/3}$ of Alon, McDiarmid and Reed. -/
 public theorem acyclicChromaticSubquadratic_holds : acyclicChromaticSubquadratic := by
   classical
   intro ε hε
