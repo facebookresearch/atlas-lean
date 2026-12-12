@@ -10,6 +10,7 @@ In the interior this implies $\Delta^2u=\lambda u$, where $\Delta^2=\Delta\circ\
 
 ## Depends on
 
+- [Smooth bounded domain](../../../Analysis/partial-differential-equations/weak-solutions-of-parabolic-equations/is-smooth-bounded-domain.md): take the ambient space to be the Euclidean plane. Smoothness of the boundary does not prescribe either trace of a variation.
 - [Hessian matrix](../../../Analysis/real-functions/multivariable-calculus/hessian-matrix/hessian-matrix.md): the bending density uses all four entries of the spatial Hessian, rather than the square of its trace.
 - [Laplacian on a vector space as a sum of second directional derivatives](../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian-vector-space.md): in orthonormal plane coordinates the Laplacian is the sum of the two pure second derivatives.
 
