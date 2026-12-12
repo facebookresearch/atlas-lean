@@ -16,7 +16,7 @@ import MathlibExt.Analysis.InnerProductSpace.RieszBasisStability
 A square-summable perturbation of total squared size less than one gives a Riesz basis by
 Paley–Wiener stability. Its span is dense, so orthonormality upgrades it to a Hilbert basis.
 The same conclusion holds if the distances between corresponding vectors are summable with sum
-less than one: each distance is then less than one, so the sum of their squares is no larger.
+less than one (`OrthonormalBasisPerturbation.exists_hilbertBasis_of_tsum_norm_sub_lt_one`).
 -/
 
 public section
