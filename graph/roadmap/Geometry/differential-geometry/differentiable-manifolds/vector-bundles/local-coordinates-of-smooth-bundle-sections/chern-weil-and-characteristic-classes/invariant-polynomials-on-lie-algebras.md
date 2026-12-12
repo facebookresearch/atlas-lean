@@ -12,11 +12,13 @@ $$\sum_{j=1}^k P(X_1, \dots, [Y, X_j], \dots, X_k) = 0 \qquad (Y, X_1, \dots, X_
 
 Key examples are the elementary symmetric coefficients $\sigma_k$ of $\det(I + X)$ on $\mathfrak{gl}(r, \mathbb{C})$, the coefficients of $\det(I + X)$ on $\mathfrak{gl}(r, \mathbb{R})$ (whose odd-degree components vanish on $\mathfrak{so}(r)$), and the Pfaffian $\operatorname{Pf}$ of degree $m$ on $\mathfrak{so}(2m)$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Lie group](../../../lie-groups/lie-group.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Lie group](../../../lie-groups/lie-group.md)
 
