@@ -9,7 +9,7 @@ module
 
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Data.Matrix.Mul
-public import Mathlib.Data.Real.Basic
+public import Mathlib.Basic.Real.Basic
 public import Mathlib.Geometry.Convex.ConvexSpace.Defs
 public import Mathlib.LinearAlgebra.Finsupp.Pi
 import Mathlib.Data.Fintype.BigOperators
@@ -78,7 +78,8 @@ theorem Source.sum_fraction (a : ∀ p, Label (n p) → ℝ) (ha : ∀ p, ∑ v,
     (s : Source n k) : ∑ t, s.fraction a t = 1 := by
   classical
   cases s with
-  | pool p site => simpa only [fraction, FunOnFinite.map_apply_apply, Finset.sum_fiberwise] using ha p
+  | pool p site =>
+    simpa only [fraction, FunOnFinite.map_apply_apply, Finset.sum_fiberwise] using ha p
   | boundary w => exact w.total_of_fintype
 
 /-- A network specifies two substrate fragments per reaction and a partial atom transition for
@@ -142,12 +143,10 @@ def incomingMatrix {T : Type*} (p : P) (read : Label (n p) → T) : Matrix T N.E
   classical
   exact fun t e => if (N.productLabel p e).map read = some t then 1 else 0
 
-variable [Fintype I]
-
 /-- The outflux of a tracked pool is the sum of the rates of its outgoing reactions, each
 counted once. The reaction set is finite; a boundary role draws on no tracked pool.
 Sources: Srour, Young and Eldar (2011), doi:10.1186/1752-0509-5-129, Eqs. (8)–(10). -/
-def outflow (u : I → ℝ) (p : P) : ℝ := by
+def outflow [Fintype I] (u : I → ℝ) (p : P) : ℝ := by
   classical
   exact ∑ i with (N.left i).origin = some p ∨ (N.right i).origin = some p, u i
 
@@ -166,6 +165,8 @@ theorem sum_fluxomer_left (u : I → ℝ) (a : ∀ p, Label (n p) → ℝ) (ha :
     (i : I) (t : Label (N.rightSize i)) :
     (∑ s, N.fluxomer u a ⟨i, s, t⟩) = u i * (N.right i).fraction a t := by
   simp only [fluxomer, ← Finset.sum_mul, ← Finset.mul_sum, Source.sum_fraction a ha, mul_one]
+
+variable [Fintype I]
 
 /-- For a finite reaction set, `Ux` sums every exact labeling of that reaction once, irrespective
 of isotope independence or steady state.
@@ -203,7 +204,7 @@ theorem sum_incoming_fiber {T : Type*} [DecidableEq T] (p : P) (read : Label (n 
   refine Finset.sum_congr rfl fun e _ => ?_
   cases he : N.productLabel p e with
   | none => simp
-  | some v => simp [Finset.sum_filter, ite_mul, eq_comm, and_comm]
+  | some v => simp [ite_mul, eq_comm]
 
 /-- The full isotopomer weights recovered from `x` are exact incoming labeled rates divided by
 pool outflow at `u`, over finitely many reactions. Division is total in Lean; the steady-state
@@ -225,8 +226,8 @@ private theorem fraction_abundance (u : I → ℝ) (x : N.Entry → ℝ) (s : So
   cases s with
   | boundary w => rfl
   | pool p site =>
-    simp only [Source.fraction, FunOnFinite.map_apply_apply, abundance, ← Finset.sum_div,
-      sum_incoming_fiber, inputFactor]
+    simp only [Source.fraction, FunOnFinite.map_apply_apply, abundance, inputFactor,
+      div_eq_mul_inv, ← Finset.sum_mul, sum_incoming_fiber]
 
 /-- The fluxomer equations for a finite network: `u = Ux` and every entry of `x` equals its
 reaction rate times its two input factors. A zero-atom boundary factor is one. For tracked roles
@@ -269,9 +270,11 @@ theorem balance_iff_isotopomer (u : I → ℝ) (x : N.Entry → ℝ) (hx : ∀ e
     refine ⟨N.abundance u x, ?_, ?_, ?_, heq⟩
     · intro p v
       apply div_nonneg _ (hout p).le
-      exact Finset.sum_nonneg fun e _ => mul_nonneg (by simp [incomingMatrix]; positivity) (hx e)
+      refine Finset.sum_nonneg fun e _ => mul_nonneg ?_ (hx e)
+      unfold incomingMatrix
+      split <;> simp
     · intro p
-      simp only [abundance, ← Finset.sum_div, hmet, div_self (hout p).ne']
+      simp only [abundance, div_eq_mul_inv, ← Finset.sum_mul, hmet, mul_inv_cancel₀ (hout p).ne']
     · intro p v
       rw [← heq]
       exact ((eq_div_iff (hout p).ne').mp rfl).symm
@@ -283,6 +286,7 @@ theorem balance_iff_isotopomer (u : I → ℝ) (x : N.Entry → ℝ) (hx : ∀ e
     change u e.1 * (N.left e.1).fraction a e.2.1 * (N.right e.1).fraction a e.2.2 = _
     rw [← N.fraction_abundance, ← N.fraction_abundance, ← hrec]
 
+omit [Fintype I] in
 /-- For an individual reaction of nonzero rate and normalized pool weights, the fraction of
 that reaction rate with a specified left labeling is its left substrate fraction, even if the
 second role is another pool. Dividing by the individual rate requires this nonzero hypothesis.
@@ -306,7 +310,68 @@ theorem marginal_flow_balance (u : I → ℝ) (a : ∀ p, Label (n p) → ℝ)
       u i * (N.incomingMatrix p (fun v => v ∘ site)).mulVec (N.fluxomer u a) s := by
   classical
   rw [N.sum_fluxomer_right u a ha, hl, ← N.sum_incoming_fiber]
-  simp only [Source.fraction, FunOnFinite.map_apply_apply, hb, ← Finset.sum_mul, mul_assoc]
+  simp only [Source.fraction, FunOnFinite.map_apply_apply, hb p, ← Finset.sum_mul, mul_assoc]
+
+private theorem observed_fraction {T : Type*} [DecidableEq T] (a : ∀ p, Label (n p) → ℝ)
+    (p : P) (s : Source n k) (hs : s.origin = some p) (read : Label (n p) → T)
+    (obs : Label k → T) (t : T)
+    (hc : ∀ site : Fin k ↪ Fin (n p), s = .pool p site →
+      ∀ v : Label (n p), obs (v ∘ site) = read v) :
+    (∑ z with obs z = t, s.fraction a z) = FunOnFinite.map read (a p) t := by
+  cases s with
+  | boundary w => cases hs
+  | pool q site =>
+    obtain rfl : q = p := Option.some.inj hs
+    have hr : read = obs ∘ (fun v : Label (n q) => v ∘ site) := (funext (hc site rfl)).symm
+    rw [← FunOnFinite.map_apply_apply, Source.fraction, hr, FunOnFinite.map_comp]
+    rfl
+
+/-- Linear steady-state accounting for an observed pool labeling in a finite network. Fix an
+observation `read` of pool `p` with decidable equality on its values. On every left or right
+exit from `p`, the given observation on that role must read exactly the same value from the
+selected atoms. If all pool weights sum to one, `a` satisfies isotopomer balance and `x` is its
+induced fluxomer vector at rates `u`, then for each value `t` the incoming matching fluxomers
+sum to the outgoing matching fluxomers over all exits. Neither positivity nor division is
+required. The observed atoms need not be the whole molecule.
+Sources: Srour, Young and Eldar (2011), doi:10.1186/1752-0509-5-129, Eq. (3);
+finite observation form derived here. -/
+theorem linear_pool_balance {T : Type*} [DecidableEq T] [DecidableEq P]
+    (u : I → ℝ) (a : ∀ p, Label (n p) → ℝ) (ha : ∀ p, ∑ v, a p v = 1)
+    (hb : N.IsotopomerBalance u a) (x : N.Entry → ℝ) (hx : x = N.fluxomer u a)
+    (p : P) (read : Label (n p) → T) (t : T)
+    (leftObs : (i : I) → Label (N.leftSize i) → T)
+    (rightObs : (i : I) → Label (N.rightSize i) → T)
+    (hl : ∀ i (l : Fin (N.leftSize i) ↪ Fin (n p)), N.left i = .pool p l →
+      ∀ v : Label (n p), leftObs i (v ∘ l) = read v)
+    (hr : ∀ i (r : Fin (N.rightSize i) ↪ Fin (n p)), N.right i = .pool p r →
+      ∀ v : Label (n p), rightObs i (v ∘ r) = read v) :
+    (N.incomingMatrix p read).mulVec x t =
+      (∑ i with (N.left i).origin = some p,
+        ∑ s with leftObs i s = t, ∑ b, x ⟨i, s, b⟩) +
+      (∑ i with (N.right i).origin = some p,
+        ∑ b with rightObs i b = t, ∑ s, x ⟨i, s, b⟩) := by
+  classical
+  subst x
+  let z := FunOnFinite.map read (a p) t
+  have hin : (N.incomingMatrix p read).mulVec (N.fluxomer u a) t = N.outflow u p * z := by
+    rw [← N.sum_incoming_fiber]
+    simp only [hb p, ← Finset.sum_mul, z, FunOnFinite.map_apply_apply, mul_comm (N.outflow u p)]
+  have hleft (i : I) (hi : (N.left i).origin = some p) :
+      (∑ s with leftObs i s = t, ∑ b, N.fluxomer u a ⟨i, s, b⟩) = u i * z := by
+    simp only [N.sum_fluxomer_right u a ha, ← Finset.mul_sum]
+    rw [observed_fraction a p _ hi read (leftObs i) t (hl i)]
+  have hright (i : I) (hi : (N.right i).origin = some p) :
+      (∑ b with rightObs i b = t, ∑ s, N.fluxomer u a ⟨i, s, b⟩) = u i * z := by
+    simp only [N.sum_fluxomer_left u a ha, ← Finset.mul_sum]
+    rw [observed_fraction a p _ hi read (rightObs i) t (hr i)]
+  rw [hin, outflow, Finset.sum_mul]
+  simp only [Finset.sum_filter, ← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  by_cases h : (N.left i).origin = some p
+  · simpa [h, N.distinct i p h, Finset.sum_filter] using (hleft i h).symm
+  · by_cases h' : (N.right i).origin = some p
+    · simpa [h, h', Finset.sum_filter] using (hright i h').symm
+    · simp [h, h']
 
 /-- In a finite network satisfying the fluxomer equations, a reaction drawing only from `p`
 (left role `site`, right role a zero-atom boundary mixture) has rate `(uᵢ / outₚ) · hᵀx` on its
@@ -319,7 +384,7 @@ theorem one_pool_row (u : I → ℝ) (x : N.Entry → ℝ) (hb : N.Balance u x) 
     (hzero : N.rightSize i = 0) (s : Label (N.leftSize i)) (t : Label (N.rightSize i)) :
     x ⟨i, s, t⟩ = u i / N.outflow u p *
       (N.incomingMatrix p (fun v => v ∘ site)).mulVec x s := by
-  haveI : Subsingleton (Label (N.rightSize i)) := by rw [hzero]; infer_instance
+  have : Subsingleton (Label (N.rightSize i)) := by rw [hzero]; infer_instance
   rw [hb.2 ⟨i, s, t⟩]
   simp only [hl, hr, inputFactor, Convexity.StdSimplex.weights_apply_eq_one, mul_one]
   ring
