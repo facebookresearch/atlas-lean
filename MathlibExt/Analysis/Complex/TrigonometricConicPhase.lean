@@ -64,23 +64,10 @@ theorem cos_sin_eq_iff_log_add_period {c s : ℂ} (h : c ^ 2 + s ^ 2 = 1) (z : �
     rw [← exp_log hn]; apply exp_eq_exp_iff_exists_int.mpr
     exact ⟨k, by rw [hk, add_mul, div_mul_cancel₀ _ I_ne_zero, mul_assoc]⟩
 
-private lemma norm_sub_real_sq (z : ℂ) (u : ℝ) :
-    ‖z - u‖ ^ 2 = ‖z‖ ^ 2 - 2 * z.re * u + u ^ 2 := by
-  simp only [Complex.sq_norm, normSq_apply, sub_re, sub_im, ofReal_re, ofReal_im, sub_zero]; ring
-
-private lemma pair_real_parts (z : ℂ) :
-    (cos z).re = Real.cos z.re * Real.cosh z.im ∧
-      (sin z).re = Real.sin z.re * Real.cosh z.im := by
-  constructor
-  · conv_lhs => rw [← re_add_im z, cos_add, cos_mul_I, sin_mul_I]
-    simp [mul_re, mul_im, cos_ofReal_re]
-  · conv_lhs => rw [← re_add_im z, sin_add, cos_mul_I, sin_mul_I]
-    simp [mul_re, mul_im, sin_ofReal_re]
-
 /-- **Nearest real phase on the complex trigonometric conic.** Let $c^2+s^2=1$ in $\mathbb C$,
 put $u=c+is$, and for real $t$ put $D(t)=|c-\cos t|^2+|s-\sin t|^2$. Its minimum is
 $|c|^2+|s|^2+1-2\cosh(\log |u|)$. The minimizing phases are exactly $\arg u+2\pi k$ for
-integers $k$; in particular the nearest real cosine-sine pair is unique.
+integers $k$.
 
 Source: proved here. Jiří Lebl, [*Basic Analysis II*](https://www.jirka.org/ra/realanal2.pdf),
 v6.3, §11.4, Exercise 11.4.6, p. 168, asks to prove the complex trigonometric identity. The
@@ -95,11 +82,17 @@ theorem min_sq_dist_real_phase {c s : ℂ} (h : c ^ 2 + s ^ 2 = 1) :
   obtain ⟨hc, hs⟩ := (cos_sin_eq_iff_log_add_period h z).2.mpr ⟨0, by simp [z, u]⟩
   have hre : z.re = u.arg := by simp [z, div_I, log_im]
   have him : z.im = -Real.log ‖u‖ := by simp [z, div_I, log_re]
-  obtain ⟨h₁, h₂⟩ := pair_real_parts z
+  have h₁ : (cos z).re = Real.cos z.re * Real.cosh z.im := by
+    simpa [mul_re, mul_im, cos_ofReal_re] using congrArg Complex.re (Complex.cos_eq z)
+  have h₂ : (sin z).re = Real.sin z.re * Real.cosh z.im := by
+    simpa [mul_re, mul_im, sin_ofReal_re] using congrArg Complex.re (Complex.sin_eq z)
   rw [hc, hre, him, Real.cosh_neg] at h₁
   rw [hs, hre, him, Real.cosh_neg] at h₂
   have hgap (t : ℝ) : D t - m = 2 * Real.cosh (Real.log ‖u‖) * (1 - Real.cos (t - u.arg)) := by
-    dsimp only [D, m]; rw [norm_sub_real_sq, norm_sub_real_sq, h₁, h₂, Real.cos_sub]
+    dsimp only [D, m]
+    simp only [← Complex.normSq_eq_norm_sq, Complex.normSq_sub, Complex.normSq_ofReal,
+      Complex.conj_ofReal, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, mul_zero,
+      sub_zero, h₁, h₂, Real.cos_sub]
     linear_combination Real.cos_sq_add_sin_sq t
   have hp : 0 < 2 * Real.cosh (Real.log ‖u‖) := by positivity
   constructor
