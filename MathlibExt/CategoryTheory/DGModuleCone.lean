@@ -116,6 +116,7 @@ theorem moduleComponent_f {C : DGCat k} {M N : RightModule k C} (f : M ⟶ N) (z
   rfl
 
 /-- A map of DG modules commutes with the action of a homogeneous morphism, componentwise. -/
+@[reassoc]
 theorem moduleComponent_dgMap {C : DGCat k} {M N : RightModule k C} (f : M ⟶ N) {x y : Cᵒᵖ}
     {p : ℤ} (a : DGHom k p x y) (r r' : ℤ) (h : r + p = r') :
     (M.toEnrichedFunctor.dgMap p a : Cochain _ _ p).v r r' h ≫ (moduleComponent f y).f r' =
@@ -126,6 +127,75 @@ theorem moduleComponent_dgMap {C : DGCat k} {M N : RightModule k C} (f : M ⟶ N
     (add_zero r) h
   rw [DGNatTrans.dgComp_dgMap_dgApp f a, hrr] at hl
   simpa [moduleComponent_f] using hl.symm
+
+/-- The cone action commutes with the differential. -/
+theorem coneCochain_dgDifferential {C : DGCat k} {M N : RightModule k C} (f : M ⟶ N)
+    (x y : Cᵒᵖ) (p : ℤ) (a : DGHom k p x y) :
+    coneCochain f x y (p + 1) (dgDifferential k p a) =
+      dgDifferential k p (coneCochain f x y p a) := by
+  rw [dgDifferential_linearHomComplex]
+  refine Cochain.ext _ _ fun r r' hr ↦ ?_
+  obtain rfl : r' = r + p + 1 := by omega
+  rw [coneCochain_v, coneAction, EnrichedFunctor.dgMap_dgDifferential,
+    EnrichedFunctor.dgMap_dgDifferential, dgDifferential_linearHomComplex,
+    dgDifferential_linearHomComplex,
+    δ_v p (p + 1) rfl (coneCochain f x y p a) r (r + p + 1) hr (r + p) (r + 1) (by omega) rfl,
+    δ_v p (p + 1) rfl _ (r + 1) (r + p + 1 + 1) (by omega) (r + p + 1) (r + 1 + 1) (by omega)
+      (by omega),
+    δ_v p (p + 1) rfl _ r (r + p + 1) hr (r + p) (r + 1) (by omega) rfl]
+  simp only [coneCochain_v, coneAction,
+    CochainComplex.mappingCone.inr_f_d,
+    CochainComplex.mappingCone.d_fst_v_assoc,
+    CochainComplex.mappingCone.d_snd_v_assoc, Preadditive.add_comp, Preadditive.comp_add,
+    Preadditive.neg_comp, Preadditive.comp_neg,
+    Linear.comp_units_smul, Linear.units_smul_comp, Category.assoc,
+    Int.negOnePow_succ, Units.neg_smul,
+    Preadditive.neg_comp, Preadditive.comp_neg]
+  rw [CochainComplex.mappingCone.inl_v_d (moduleComponent f y) (r + p + 1) (r + p)
+    (r + p + 1 + 1) (by omega) (by omega)]
+  simp only [Preadditive.comp_add,
+    Preadditive.comp_neg,
+    moduleComponent_dgMap_assoc, smul_smul, Int.units_mul_self, one_smul,
+    smul_add, smul_neg, sub_eq_add_neg, neg_add_rev, neg_neg]
+  abel
+
+/-- The component of a sum of homogeneous morphisms is the sum of their components. -/
+theorem dgHom_add_v {F G : CochainComplex (ModuleCat.{u} k) ℤ} {p : ℤ} (z₁ z₂ : DGHom k p F G)
+    (r r' : ℤ) (h : r + p = r') :
+    (z₁ + z₂ : Cochain F G p).v r r' h =
+      (z₁ : Cochain F G p).v r r' h + (z₂ : Cochain F G p).v r r' h :=
+  rfl
+
+/-- The component of a scalar multiple of a homogeneous morphism is the scalar multiple of its
+component. -/
+theorem dgHom_smul_v {F G : CochainComplex (ModuleCat.{u} k) ℤ} {p : ℤ} (c : k)
+    (z : DGHom k p F G) (r r' : ℤ) (h : r + p = r') :
+    (c • z : Cochain F G p).v r r' h = c • (z : Cochain F G p).v r r' h :=
+  rfl
+
+/-- The cone action is linear in the homogeneous morphism. -/
+def coneLinearMap {C : DGCat k} {M N : RightModule k C} (f : M ⟶ N) (x y : Cᵒᵖ) (p : ℤ) :
+    DGHom k p x y →ₗ[k] DGHom k p (CochainComplex.mappingCone (moduleComponent f x))
+      (CochainComplex.mappingCone (moduleComponent f y)) where
+  toFun a := coneCochain f x y p a
+  map_add' a b := by
+    refine Cochain.ext _ _ fun r r' hrr' ↦ ?_
+    change coneAction f x y p r r' hrr' (a + b) =
+      coneAction f x y p r r' hrr' a + coneAction f x y p r r' hrr' b
+    simp only [coneAction, map_add, dgHom_add_v, Preadditive.add_comp, Preadditive.comp_add]
+    abel
+  map_smul' c a := by
+    refine Cochain.ext _ _ fun r r' hrr' ↦ ?_
+    change coneAction f x y p r r' hrr' (c • a) = c • coneAction f x y p r r' hrr' a
+    simp only [coneAction, map_smul, dgHom_smul_v, Linear.smul_comp, Linear.comp_smul, smul_add]
+
+/-- The cone of a map of DG modules: the pointwise mapping cone with the diagonal action. -/
+def coneModule {C : DGCat k} {M N : RightModule k C} (f : M ⟶ N) : RightModule k C :=
+  ⟨EnrichedFunctor.ofDGMap (fun x => CochainComplex.mappingCone (moduleComponent f x))
+    (fun {x y} p => coneLinearMap f x y p)
+    (fun {x y} p a => coneCochain_dgDifferential f x y p a)
+    (fun x => coneCochain_dgId f x)
+    (fun {x y z} {_ _ _} a b h => coneCochain_dgComp f x y z a b h)⟩
 
 end MathlibExt.CategoryTheory.DGModuleConeShiftModels
 
