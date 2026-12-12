@@ -1,12 +1,27 @@
 # Concrete (resource-bounded) security of experiments
 
-A security notion is *$(t, q, \varepsilon)$-secure* if every adversary running in time at most $t$ (in a fixed machine model) and making at most $q$ oracle queries of each kind has advantage at most $\varepsilon$ in the experiment. Reductions are stated concretely as $\mathrm{Adv}(A) \le f(\mathrm{Adv}(B_A))$ with $B_A$'s resources bounded in terms of $A$'s. Asymptotic security follows when $t$ and $q$ range over polynomials and $\varepsilon$ over negligible functions, but concrete statements keep the exact losses.
+A pair of experiments is $(t, q, \varepsilon)$-secure if every adversary that runs in time at most $t$ in a fixed machine model and makes at most $q$ oracle calls of each kind has advantage at most $\varepsilon$ in telling the two experiments apart.
 
-## Depends on
+Fix a set of adversaries and, for each adversary $a$:
 
-- [Distinguishing advantage](../games-and-advantages/advantage.md)
-- [Asymptotic security](../asymptotic-security/asymptotically-secure.md)
-- [Query bound](../oracle-algorithms/is-query-bounded.md)
+- two experiments $G_0(a)$ and $G_1(a)$, probability distributions on $\{\mathsf{true}, \mathsf{false}\}$;
+- a predicate $\mathrm{runsWithin}(a, t)$ of the fixed machine model, read as "$a$ runs in time at most $t$";
+- the adversary's code $\mathrm{code}(a)$, a program that makes oracle calls and [private random draws](../monadic-adversaries-sampling-as-an-operation/with-sample.md);
+- a labelling $\mathrm{kind}$ of the oracle calls by kinds.
+
+For $t, q \in \mathbb{N}$ and $\varepsilon \in \mathbb{R}$, the experiments are *$(t, q, \varepsilon)$-concretely secure* if every adversary $a$ satisfies
+
+$$
+\mathrm{Adv}(a) = \bigl|\Pr[G_0(a) = \mathsf{true}] - \Pr[G_1(a) = \mathsf{true}]\bigr| \le \varepsilon
+$$
+
+whenever two conditions hold: $\mathrm{runsWithin}(a, t)$, and for every kind $k$, $\mathrm{code}(a)$ makes at most $q$ oracle calls of kind $k$ along every path. This is the [distinguishing advantage](../games-and-advantages/advantage.md), and the second condition is the [query budget for one oracle kind](../oracle-algorithms/query-kind-bounded.md).
+
+Private draws do not count against the query budget. The bound holds vacuously if no adversary meets both caps.
+
+## Remarks
+
+Two pages state how concrete bounds are used. [Concrete security by reduction](of-reduction.md) transfers a bound along a reduction with explicit resources and loss. [Passing from concrete to asymptotic security](asymptotically-secure.md) obtains asymptotic security from concrete bounds at polynomial budgets with negligible errors.
 
 ## Sources
 
