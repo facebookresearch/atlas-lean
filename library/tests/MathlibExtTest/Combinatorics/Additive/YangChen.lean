@@ -113,3 +113,32 @@ example (a : Fin 4 → ℤ) (ha : StrictMono a)
       yangChenBound ![1, 1, 2, 1] 3) : a 2 - a 1 = a 3 - a 2 := by
   exact YangChen.gap_eq_of_card_eq ha (r := ![1, 1, 2, 1]) (by decide) (h := 3)
     (by decide) (by decide) hc rfl rfl le_rfl (fun _ => by decide)
+
+private theorem ones_five_bound : yangChenBound (fun _ : Fin 5 => 1) 2 = 7 := by
+  rw [← (yangChen_card_generalizedHFoldSumset_ge_and_eq_indices (fun _ : Fin 5 => 1)
+    (by decide) 2 (by decide) (by decide)).2, generalizedHFoldSumset_eq_image_coefficients]
+  decide
+
+private theorem strictMono_odd : StrictMono (![(1 : ℤ), 3, 5, 7, 9] : Fin 5 → ℤ) := by
+  intro i j hij
+  fin_cases i <;> fin_cases j <;> simp_all
+
+private theorem strictMono_skip : StrictMono (![(0 : ℤ), 1, 2, 3, 5] : Fin 5 → ℤ) := by
+  intro i j hij
+  fin_cases i <;> fin_cases j <;> simp_all
+
+-- Five odd numbers have only seven sums of two distinct terms, so they form a progression.
+example : (Set.range (![(1 : ℤ), 3, 5, 7, 9] : Fin 5 → ℤ)).IsAPOfLength 5 := by
+  apply (yangChen_card_generalizedHFoldSumset_eq_iff_isAP (by decide) (fun _ => 1) (by decide) 2
+    (by decide) (by decide) _ strictMono_odd).mp
+  rw [ones_five_bound, generalizedHFoldSumset_eq_image_coefficients]
+  decide
+
+-- Skipping the value four gives an eighth sum, so these five terms are not a progression.
+example : ¬ (Set.range (![(0 : ℤ), 1, 2, 3, 5] : Fin 5 → ℤ)).IsAPOfLength 5 := by
+  intro hap
+  have hcard := (yangChen_card_generalizedHFoldSumset_eq_iff_isAP (by decide) (fun _ => 1)
+    (by decide) 2 (by decide) (by decide) _ strictMono_skip).mpr hap
+  rw [ones_five_bound, generalizedHFoldSumset_eq_image_coefficients] at hcard
+  revert hcard
+  decide

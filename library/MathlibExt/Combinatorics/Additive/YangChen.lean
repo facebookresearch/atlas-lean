@@ -22,13 +22,18 @@ For positive multiplicities `r` and `0 < h ≤ ∑ i, r i`, moving one summand t
 proves the Yang–Chen lower bound on the cardinality of the generalized `h`-fold sumset of any
 strictly increasing tuple of integers. The consecutive tuple starting at zero attains the bound.
 
+For at least five terms and `2 ≤ h ≤ ∑ i, r i - 2`, a sumset of the smallest size forces every sum
+to depend only on the index weight of its coefficients. Moving one summand up at either of two
+positions at least two apart then gives sums of equal index weight, so those two gaps agree, and
+with at least four gaps all of them agree: equality holds exactly for arithmetic progressions.
+
 ## References
 
 * Quan-Hui Yang and Yong-Gao Chen, *On the cardinality of general h-fold sumsets*,
   European Journal of Combinatorics 47 (2015), pp. 103–114, Sections 2–3
   (the bound and the three-term inverse theorem).
 * Raj Kumar Mistri, *Subset and Subsequence Sums with Bounded Numbers of Terms*,
-  INTEGERS 24 (2024), Article A116, pp. 1–35, Theorems 2 and 4 (Theorem 4 on p. 4).
+  INTEGERS 24 (2024), Article A116, pp. 1–35, Theorems 2–4 (Theorem 4 on p. 4).
 -/
 
 namespace MetaMathlibExt
@@ -666,6 +671,121 @@ public theorem gap_eq_of_card_eq (ha : StrictMono a) (hr : ∀ i, 0 < r i)
   rw [wt, wt] at e
   omega
 
+-- With at least five terms, equality makes every gap equal to the first one.
+private lemma gap_eq_first_of_card_eq (hk : 5 ≤ k) (ha : StrictMono a) (hr : ∀ i, 0 < r i)
+    (hh : 2 ≤ h) (hcap : h + 2 ≤ ∑ i, r i)
+    (heq : ((generalizedHFoldSumset a r h).card : ℤ) = yangChenBound r h)
+    (n : ℕ) (hn : n + 1 < k) :
+    a ⟨n + 1, hn⟩ - a ⟨n, by omega⟩ = a ⟨1, by omega⟩ - a ⟨0, by omega⟩ := by
+  have gap (m n : ℕ) (hmn : m + 2 ≤ n) (hn : n + 1 < k) :
+      a ⟨m + 1, by omega⟩ - a ⟨m, by omega⟩ = a ⟨n + 1, hn⟩ - a ⟨n, by omega⟩ :=
+    gap_eq_of_card_eq ha hr hh hcap heq rfl rfl (Fin.mk_le_mk.mpr (by omega))
+      fun e => absurd (Fin.mk.inj e) (by omega)
+  rcases n with _ | _ | n
+  · rfl
+  · exact (gap 1 3 le_rfl (by omega)).trans (gap 0 3 (by omega) (by omega)).symm
+  · exact (gap 0 (n + 2) (by omega) hn).symm
+
+-- With at least five terms, equality makes the terms an arithmetic progression.
+private lemma isAPOfLength_of_card_eq (hk : 5 ≤ k) (ha : StrictMono a) (hr : ∀ i, 0 < r i)
+    (hh : 2 ≤ h) (hcap : h + 2 ≤ ∑ i, r i)
+    (heq : ((generalizedHFoldSumset a r h).card : ℤ) = yangChenBound r h) :
+    (Set.range a).IsAPOfLength k := by
+  have hterm (n : ℕ) (hn : n < k) :
+      a ⟨n, hn⟩ = a ⟨0, by omega⟩ + n * (a ⟨1, by omega⟩ - a ⟨0, by omega⟩) := by
+    induction n with
+    | zero => simp
+    | succ n ih =>
+      have hgap := gap_eq_first_of_card_eq hk ha hr hh hcap heq n hn
+      have := ih (by omega)
+      push_cast
+      linarith
+  refine ⟨a ⟨0, by omega⟩, a ⟨1, by omega⟩ - a ⟨0, by omega⟩, ?_, ?_⟩
+  · rw [ENat.card_congr (Equiv.ofInjective _ ha.injective).symm,
+      ENat.card_eq_coe_fintype_card, Fintype.card_fin]
+  · ext x
+    constructor
+    · rintro ⟨i, rfl⟩
+      refine ⟨i.val, by exact_mod_cast i.isLt, ?_⟩
+      rw [nsmul_eq_mul]
+      exact (hterm i.val i.isLt).symm
+    · rintro ⟨n, hn, rfl⟩
+      have hn' : n < k := by exact_mod_cast hn
+      exact ⟨⟨n, hn'⟩, by rw [hterm n hn', nsmul_eq_mul]⟩
+
+-- An increasing arithmetic progression indexed by `Fin k` is an affine image of the indices.
+private lemma exists_affine_of_isAPOfLength {a : Fin k → ℤ} (ha : StrictMono a) (hk : 2 ≤ k)
+    (hap : (Set.range a).IsAPOfLength k) : ∃ c e : ℤ, ∀ i, a i = c + e * i.val := by
+  obtain ⟨b, d, hb⟩ := hap.eq
+  have hrange : Set.range a = Set.range (fun n : Fin k => b + d * idx n) := by
+    rw [hb]
+    ext x
+    constructor
+    · rintro ⟨n, hn, rfl⟩
+      exact ⟨⟨n, by exact_mod_cast hn⟩, by simp [idx, mul_comm]⟩
+    · rintro ⟨n, rfl⟩
+      exact ⟨n.val, by exact_mod_cast n.isLt, by simp [idx, mul_comm]⟩
+  have h01 : a ⟨0, by omega⟩ < a ⟨1, by omega⟩ := ha (Fin.mk_lt_mk.mpr (by omega))
+  rcases lt_trichotomy d 0 with hd | hd | hd
+  · let c := b + d * ((k : ℤ) - 1)
+    have hg : StrictMono (fun n : Fin k => c + -d * idx n) := fun x y hxy => by
+      have : (x.val : ℤ) < y.val := by exact_mod_cast hxy
+      simp only [idx]
+      nlinarith
+    have hrev (n : Fin k) : b + d * idx n = c + -d * idx (Fin.rev n) := by
+      simp only [c, idx, Fin.val_rev]
+      rw [Nat.cast_sub (by omega)]
+      push_cast
+      ring
+    have hrange' : Set.range a = Set.range (fun n : Fin k => c + -d * idx n) := by
+      rw [hrange]
+      ext x
+      constructor
+      · rintro ⟨n, rfl⟩
+        exact ⟨Fin.rev n, (hrev n).symm⟩
+      · rintro ⟨n, rfl⟩
+        refine ⟨Fin.rev n, ?_⟩
+        change b + d * idx (Fin.rev n) = c + -d * idx n
+        rw [hrev (Fin.rev n), Fin.rev_rev]
+    exact ⟨c, -d, fun i =>
+      congrFun ((StrictMono.range_inj_of_wellFoundedLT ha hg).mp hrange') i⟩
+  · exfalso
+    have hconst (i : Fin k) : a i = b := by
+      obtain ⟨n, hn⟩ : a i ∈ Set.range (fun n : Fin k => b + d * idx n) :=
+        hrange ▸ Set.mem_range_self i
+      simpa [hd] using hn.symm
+    have := hconst ⟨0, by omega⟩
+    have := hconst ⟨1, by omega⟩
+    omega
+  · have hg : StrictMono (fun n : Fin k => b + d * idx n) := fun x y hxy => by
+      have : (x.val : ℤ) < y.val := by exact_mod_cast hxy
+      simp only [idx]
+      nlinarith
+    exact ⟨b, d, fun i =>
+      congrFun ((StrictMono.range_inj_of_wellFoundedLT ha hg).mp hrange) i⟩
+
 end YangChen
+
+/-- **Yang–Chen inverse theorem for at least five terms.** Let $k \ge 5$ and $h \ge 2$ be integers,
+let $\bar r = (r_0, \dots, r_{k-1})$ be positive integers with $h \le r_0 + \dots + r_{k-1} - 2$,
+and let $L(\bar r, h)$ be the Yang–Chen bound. For all integers $a_0 < a_1 < \dots < a_{k-1}$,
+with $A = \{a_0, \dots, a_{k-1}\}$, the generalized $h$-fold sumset $h^{(\bar r)}A$ has exactly
+$L(\bar r, h)$ elements if and only if $A$ is an arithmetic progression of length $k$.
+
+Source: Raj Kumar Mistri, *Subset and Subsequence Sums with Bounded Numbers of Terms*, INTEGERS 24
+(2024), Article A116, Theorem 3 (Yang and Chen) (`integers-2024-A116-thm-3`). -/
+public theorem yangChen_card_generalizedHFoldSumset_eq_iff_isAP {k : ℕ} (hk : 5 ≤ k)
+    (r : Fin k → ℕ) (hr : ∀ i, 0 < r i) (h : ℕ) (hh : 2 ≤ h) (hhr : h + 2 ≤ ∑ i, r i)
+    (a : Fin k → ℤ) (ha : StrictMono a) :
+    ((generalizedHFoldSumset a r h).card : ℤ) = yangChenBound r h ↔
+      (Set.range a).IsAPOfLength k := by
+  constructor
+  · exact isAPOfLength_of_card_eq hk ha hr hh hhr
+  · intro hap
+    -- The terms are affine in their indices, so each sum is affine in its index sum.
+    obtain ⟨c, e, hae⟩ := exists_affine_of_isAPOfLength ha (by omega) hap
+    refine (card_eq_iff_weight_eq ha hr (by omega) (by omega)).mpr fun s t _ _ hs ht hw => ?_
+    simp only [hae, add_mul, mul_assoc, Finset.sum_add_distrib, ← Finset.mul_sum,
+      ← Nat.cast_sum, hs, ht, hw]
 
 end MetaMathlibExt
