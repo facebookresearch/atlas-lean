@@ -31,9 +31,9 @@ namespace UnequalMixedPartials
 /-- **A planar function for comparing the two orders of differentiation.**
 Set $F(x,y)=xy(x^2-y^2)/(x^2+y^2)$ off the origin and $F(0,0)=0$.
 
-Source: the function specified in Jiří Lebl,
+Source: the function defined in Jiří Lebl,
 [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/realanal2.pdf), §8.6,
-Exercise 8.6.2, p. 62. -/
+Exercise 8.6.2, p. 62 (posed there as an exercise). -/
 noncomputable def exampleFun (x y : ℝ) : ℝ := x*y*(x^2-y^2)/(x^2+y^2)
 
 private noncomputable def factor (x y : ℝ) : ℝ :=
