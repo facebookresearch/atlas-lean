@@ -163,9 +163,10 @@ structure Transcript (G₁ G₂ Gt : Type*) where
 /-- **Joux's one-round tripartite Diffie–Hellman protocol.** Let `G₁` and `G₂` be groups, `Gt` a
 commutative group, `e : G₁ →* G₂ →* Gt` a bilinear pairing, `P ∈ G₁`, `Q ∈ G₂` and `n ≠ 0`. Alice,
 Bob and Carol choose secrets `a`, `b`, `c` independently and uniformly modulo `n` and in a single
-round broadcast `(P ^ a, Q ^ a)`, `(P ^ b, Q ^ b)` and `(P ^ c, Q ^ c)`. Alice computes
-`e(P_B, Q_C) ^ a`, Bob `e(P_A, Q_C) ^ b` and Carol `e(P_A, Q_B) ^ c`. The run returns the three
-broadcasts and the three keys.
+round broadcast `(P_A, Q_A) = (P ^ a, Q ^ a)`, `(P_B, Q_B) = (P ^ b, Q ^ b)` and
+`(P_C, Q_C) = (P ^ c, Q ^ c)`. Alice computes `e(P_B, Q_C) ^ a`, Bob `e(P_A, Q_C) ^ b` and Carol
+`e(P_A, Q_B) ^ c`; every exponent here is read as its natural representative in `{0, …, n - 1}`.
+The run returns the three broadcasts and the three keys.
 
 Source: A. V. Sutherland, *18.783 Elliptic Curves*, Lecture 23 notes, MIT, Fall 2023,
 Section 23.6 (crediting A. Joux, ANTS IV, 2000), for the Weil pairing on two independent
@@ -214,8 +215,9 @@ theorem protocol_eq (n : ℕ) [NeZero n] (P : G₁) (Q : G₂) (e : G₁ →* G�
 `e : G₁ →* G₂ →* Gt` a bilinear pairing, `P ∈ G₁`, `Q ∈ G₂` and `n ≠ 0`. In a run of tripartite
 Diffie–Hellman, Alice, Bob and Carol draw secrets `a`, `b`, `c` independently and uniformly
 modulo `n`, broadcast `(P ^ a, Q ^ a)`, `(P ^ b, Q ^ b)` and `(P ^ c, Q ^ c)`, and compute the
-keys `e(P ^ b, Q ^ c) ^ a`, `e(P ^ a, Q ^ c) ^ b` and `e(P ^ a, Q ^ b) ^ c`. Every possible
-outcome of a run gives Alice, Bob and Carol the same key.
+keys `e(P ^ b, Q ^ c) ^ a`, `e(P ^ a, Q ^ c) ^ b` and `e(P ^ a, Q ^ b) ^ c` (every exponent read
+as its natural representative in `{0, …, n - 1}`). Every possible outcome of a run gives Alice,
+Bob and Carol the same key.
 
 Source: A. V. Sutherland, *18.783 Elliptic Curves*, Lecture 23 notes, MIT, Fall 2023,
 Section 23.6 (crediting A. Joux, ANTS IV, 2000), which shows that the three keys agree for any

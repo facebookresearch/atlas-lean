@@ -24,6 +24,10 @@ exponent coordinates is part of the definition.
 Boneh and Franklin, *Identity-Based Encryption from the Weil Pairing*, §3 (before §3.1), use a
 single source group written additively. Kate, Zaverucha and Goldberg, *Polynomial Commitments*,
 Appendix A, allow two source groups and use multiplicative notation.
+
+`zpowers_pairing_eq_top`: for any non-degenerate pairing into a group of prime order, the pairing
+of a generator of each source group generates the target. Its admissible case is
+`IsAdmissiblePairing.zpowers_pairing_eq_top`.
 -/
 
 @[expose] public section
