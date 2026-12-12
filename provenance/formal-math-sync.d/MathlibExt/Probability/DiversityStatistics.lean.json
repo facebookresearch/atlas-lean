@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Probability/DiversityStatistics.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a1ba7d5db9ad151fed3eba6b7ba3aee96e8eefabee54fa98e837ea12438982fa", "rationale": "Moved from WantedExt/Probability/DiversityStatisticsWanted.lean when the Gini–Simpson upper bound was proved. The moved declarations keep their names, statements, definition bodies and docstrings. Also: The moved docstring keeps ATLAS-side text from WantedExt/Probability/DiversityStatisticsWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Proved the Shannon-count upper bound by mapping finite integer partitions to Shannon values, and moved the original statement and docstring here unchanged. Also: Prove the fixed-maximum Shannon bounds using greedy majorization and Jensen’s inequality, with packed and equal-tail formula lemmas. Also: Prove the bounds on the maximum of a finite probability vector from the sum of its squared entries."}
-  ]
-}

@@ -11,6 +11,7 @@ module
 import Batteries.Util.ProofWanted
 public import MathlibExt.LinearAlgebra.Matrix.HyperFibonacciToeplitz
 public import MathlibExt.LinearAlgebra.Matrix.PositiveMinors
+public import MathlibExt.LinearAlgebra.Matrix.TotallyPositiveInitialMinors
 public import MathlibExt.NumberTheory.Recurrences.GeneralizedHyperFibonacci
 public import MathlibExt.NumberTheory.Recurrences.HyperFibonacciBinomial
 public import MathlibExt.NumberTheory.Recurrences.HyperFibonacciLogConcave
@@ -20,13 +21,13 @@ public import MathlibExt.NumberTheory.Recurrences.HyperFibonacciLogConcave
 
 Statement-only targets from Abdelhak Taane, Ihab-Eddine Djellas and Mohammed Mekkaoui,
 *Total Positivity of Toeplitz Matrices Involving Generalized Hyper-Fibonacci Numbers*, Journal
-of Integer Sequences 29 (2026), Article 26.2.5: the Gasca–Peña criterion it quotes, and its
-results on Toeplitz matrices of generalized hyper-Fibonacci numbers.
+of Integer Sequences 29 (2026), Article 26.2.5: its results on Toeplitz matrices of generalized
+hyper-Fibonacci numbers. The Gasca–Peña criterion it quotes,
+`MetaMathlibExt.hasPositiveMinors_iff_initial_minors_pos`, is proved in
+`MathlibExt.LinearAlgebra.Matrix.TotallyPositiveInitialMinors`, which this module re-exports.
 
 A real `n × n` matrix is totally positive (`Matrix.HasPositiveMinors`) when every minor (rows
-`r 0 < ⋯ < r (k-1)`, columns `c 0 < ⋯ < c (k-1)`) is positive. An initial minor uses
-consecutive rows and consecutive columns, at least one of the two blocks starting at the first
-index.
+`r 0 < ⋯ < r (k-1)`, columns `c 0 < ⋯ < c (k-1)`) is positive.
 
 `W_{p,n}` is `generalizedPFibonacci p a b n` and `W_{p,n}^{(r)}` is
 `generalizedHyperFibonacci p a b r n`; the hyper `p`-Fibonacci and hyper `p`-Lucas numbers are
@@ -41,27 +42,6 @@ hypotheses are `p ≥ 1`, `a ≥ 0`, `b > 0`.
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Gasca–Peña criterion for total positivity.** Let $A$ be a real $n \times n$ matrix whose
-rows and columns are indexed by $0, \dots, n - 1$. Then $A$ is totally positive (has positive
-minors) if and only if all its initial minors are positive: for all natural numbers $k$, $i_0$
-and $j_0$ with $i_0 + k \le n$, $j_0 + k \le n$ and $i_0 = 0$ or $j_0 = 0$, the $k \times k$
-submatrix of $A$ with rows $i_0, \dots, i_0 + k - 1$ and columns $j_0, \dots, j_0 + k - 1$ has
-positive determinant.
-
-Source: Abdelhak Taane, Ihab-Eddine Djellas and Mohammed Mekkaoui, *Total Positivity of Toeplitz
-Matrices Involving Generalized Hyper-Fibonacci Numbers*, Journal of Integer Sequences 29 (2026),
-Article 26.2.5, Theorem 3, quoting Gasca and Peña (`jis-2026-26.2.5-thm-3`). -/
-public theorem_wanted hasPositiveMinors_iff_initial_minors_pos {n : ℕ}
-    (A : Matrix (Fin n) (Fin n) ℝ) :
-    Matrix.HasPositiveMinors A ↔
-      ∀ (k i₀ j₀ : ℕ) (hi : i₀ + k ≤ n) (hj : j₀ + k ≤ n), (i₀ = 0 ∨ j₀ = 0) →
-        0 < (A.submatrix
-          (fun r : Fin k =>
-            (⟨i₀ + r, (Nat.add_lt_add_of_le_of_lt (Nat.le_refl i₀) r.isLt).trans_le hi⟩ : Fin n))
-          (fun c : Fin k =>
-            (⟨j₀ + c, (Nat.add_lt_add_of_le_of_lt (Nat.le_refl j₀) c.isLt).trans_le hj⟩ :
-              Fin n))).det
 
 /-- **Eventual positivity of lower-order hyper-Fibonacci Toeplitz determinants.** Let $p, a, b$ be
 integers with $p \ge 1$, $a \ge 0$ and $b > 0$, and let $W^{(r)}_{p,n}$ denote the generalized

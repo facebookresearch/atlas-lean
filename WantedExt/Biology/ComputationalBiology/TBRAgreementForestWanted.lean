@@ -50,6 +50,7 @@ Combinatorics 8 (2005) 409–423, doi:10.1007/s00026-004-0229-z.
 module
 
 public import Batteries.Util.ProofWanted
+public import Domains.Biology.ComputationalBiology.TBRDistanceShared
 public import CSLibExt.Complexity.NPComplete.TBRDistanceDefs
 
 @[expose] public section
@@ -61,29 +62,6 @@ open Cslib.Bioinformatics.Phylogenetics.Splits
 open MetaMathlibExt.Complexity.NPComplete.TBRDistance
 
 variable {X : Type} [Fintype X] [DecidableEq X]
-
-/-- The restrictions `T|L` and `T'|L` agree: `T` and `T'` display the same quartets on any four
-distinct taxa of `L`. -/
-def RestrictionsAgree (T T' : UnrootedBinaryTree X) (L : Finset X) : Prop :=
-  ∀ a ∈ L, ∀ b ∈ L, ∀ c ∈ L, ∀ d ∈ L, [a, b, c, d].Nodup →
-    (DisplaysQuartet T a b c d ↔ DisplaysQuartet T' a b c d)
-
-/-- `T'` is obtained from `T` by one **tree bisection and reconnection**: some set of taxa `A`
-is a side of an edge of both trees, and the restrictions of `T` and `T'` to `A` and to its
-complement agree. -/
-def IsTBRStep (T T' : UnrootedBinaryTree X) : Prop :=
-  ∃ A : Finset X, A ∈ edgeSplits T ∧ A ∈ edgeSplits T' ∧ RestrictionsAgree T T' A ∧
-    RestrictionsAgree T T' Aᶜ
-
-/-- `T` is transformed into a tree isomorphic to `T'` by `k` TBR operations. -/
-def TBRReachIn (k : ℕ) (T T' : UnrootedBinaryTree X) : Prop :=
-  ∃ f : Fin (k + 1) → UnrootedBinaryTree X, f 0 = T ∧ (f (Fin.last k)).Iso T' ∧
-    ∀ i : Fin k, IsTBRStep (f i.castSucc) (f i.succ)
-
-/-- The **TBR distance** `d_TBR(T, T')`: the least number of TBR operations transforming `T`
-into `T'`. -/
-noncomputable def tbrDist (T T' : UnrootedBinaryTree X) : ℕ :=
-  sInf {k | TBRReachIn k T T'}
 
 /-- The **maximum agreement forest number** `m(T, T')`: the least number of trees of an
 agreement forest for `T` and `T'`, minus one. -/

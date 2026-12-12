@@ -158,6 +158,17 @@ private lemma InitProp.add {Q₁ Q₂ : MvPolynomial σ (A ⧸ 𝔪)} (h₁ : In
   exact ⟨P₁ + P₂, hP₁.add hP₂, by rw [map_add, map_add, hm₁, hm₂],
     by rw [map_add]; exact Submodule.add_mem _ he₁ he₂⟩
 
+/-- If `t` spans `𝔪` and `P` is homogeneous of degree `i`, then `eval t P` times an element of
+`I ⊔ 𝔪 ^ (k + 1)` lies in `I ⊔ 𝔪 ^ (n + 1)`, where `i + k = n`. -/
+private lemma eval_mul_mem_sup_pow_succ (h𝔪 : Ideal.span (Set.range t) = 𝔪)
+    {P : MvPolynomial σ A} {i k n : ℕ} (hP : P.IsHomogeneous i) (hn : i + k = n) {x : A}
+    (hx : x ∈ I ⊔ 𝔪 ^ (k + 1)) : eval t P * x ∈ I ⊔ 𝔪 ^ (n + 1) := by
+  have hPev : eval t P ∈ 𝔪 ^ i := h𝔪 ▸ eval_mem_span_pow_of_isHomogeneous t hP
+  have hprod := Ideal.mul_mem_mul hPev hx
+  rw [Ideal.mul_sup] at hprod
+  rw [← hn, add_assoc, pow_add 𝔪 i (k + 1)]
+  exact sup_le_sup_right (Ideal.mul_le_right : 𝔪 ^ i * I ≤ I) _ hprod
+
 private lemma InitProp.mul_of_isHomogeneous (h𝔪 : Ideal.span (Set.range t) = 𝔪)
     {c : MvPolynomial σ (A ⧸ 𝔪)} {i : ℕ} (hc : c.IsHomogeneous i)
     {Q : MvPolynomial σ (A ⧸ 𝔪)} (hQ : InitProp 𝔪 t I Q) : InitProp 𝔪 t I (c * Q) := by
@@ -171,15 +182,7 @@ private lemma InitProp.mul_of_isHomogeneous (h𝔪 : Ideal.span (Set.range t) = 
       rwa [Nat.add_sub_cancel' hin] at this
     · rw [map_mul, hC'map, hPmap]
     · rw [map_mul]
-      obtain ⟨y, hy, z, hz, hyz⟩ := Submodule.mem_sup.mp hPev
-      rw [← hyz, mul_add]
-      refine Submodule.add_mem_sup (Ideal.mul_mem_left _ _ hy) ?_
-      have hC'ev : eval t C' ∈ 𝔪 ^ i := by
-        rw [← h𝔪]; exact eval_mem_span_pow_of_isHomogeneous t hC'h
-      have := Ideal.mul_mem_mul hC'ev hz
-      rw [← pow_add] at this
-      convert this using 2
-      omega
+      exact eval_mul_mem_sup_pow_succ h𝔪 hC'h (Nat.add_sub_cancel' hin) hPev
   · exact ⟨0, isHomogeneous_zero _ _ _, by simp, by simp⟩
 
 private lemma InitProp.mul (h𝔪 : Ideal.span (Set.range t) = 𝔪) (c : MvPolynomial σ (A ⧸ 𝔪))
@@ -320,16 +323,9 @@ private theorem exists_fg_le_and_forall_le_sup_pow (𝔪 : Ideal A) (h𝔪 : �
       rw [map_sum]
       refine Submodule.sum_mem _ fun p hp => ?_
       obtain ⟨hpT, hp2⟩ := Finset.mem_filter.mp hp
-      rw [map_mul, hFev p hpT, mul_add]
-      refine Submodule.add_mem_sup
-        (Ideal.mul_mem_left _ _ (Ideal.subset_span ⟨p, hpT, rfl⟩)) ?_
-      have hHev : eval t (H p) ∈ 𝔪 ^ (m - p.2) := by
-        have := eval_mem_span_pow_of_isHomogeneous t (hHh p)
-        rwa [h𝔪t] at this
-      have := Ideal.mul_mem_mul hHev (hm'𝔪 p hpT)
-      rw [← pow_add] at this
-      convert this using 2
-      omega
+      rw [map_mul, hFev p hpT]
+      exact eval_mul_mem_sup_pow_succ h𝔪t (hHh p) (Nat.sub_add_cancel hp2)
+        (Submodule.add_mem_sup (Ideal.subset_span ⟨p, hpT, rfl⟩) (hm'𝔪 p hpT))
     have hwmem : w ∈ J ⊔ 𝔪 ^ (m + 1) := by
       have : w = eval t G' + eval t (∑ p ∈ T with p.2 ≤ m, H p * F p) := by
         rw [hG', map_sub, sub_add_cancel, hGw]

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Analysis/MountainPass.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "364d4ccb6a3f1c78d6f2f248657762b00abc1601a31040c5416d7a2a3c9f35a7", "rationale": "Moved `IsCriticalPoint`, `PalaisSmale`, `MountainRange`, `mountainPassLevel` from WantedExt/Analysis/MountainPassWanted.lean when `mountain_pass` was proved, preserving their names, definitions and statements."}
-  ]
-}

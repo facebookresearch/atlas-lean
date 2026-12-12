@@ -79,14 +79,9 @@ plus the drift shared by `A` and `B`. -/
 theorem f3_outgroup [DecidableEq E] (hM : M.HasBinaryLoadings) {O A B : P}
     (hA : Disjoint (M.lineage O) (M.lineage A)) (hB : Disjoint (M.lineage O) (M.lineage B)) :
     f3 μ M.freq O A B = ∑ e ∈ M.lineage O, M.len e + ∑ e ∈ M.lineage A ∩ M.lineage B, M.len e := by
-  rw [M.f3_freq, ← Finset.univ_inter (M.lineage O), ← Finset.univ_inter (M.lineage A ∩ _),
-    ← Finset.sum_ite_mem, ← Finset.sum_ite_mem, ← Finset.sum_add_distrib]
-  refine Finset.sum_congr rfl fun e _ => ?_
-  have hOA : e ∈ M.lineage O → e ∉ M.lineage A := fun h => Finset.disjoint_left.mp hA h
-  have hOB : e ∈ M.lineage O → e ∉ M.lineage B := fun h => Finset.disjoint_left.mp hB h
-  rcases hM O e with hO | hO <;> rcases hM A e with hA' | hA' <;>
-    rcases hM B e with hB' | hB' <;>
-    simp_all [DriftModel.lineage]
+  rw [f3_eq_sum_inter_symmDiff M hM O A B, Finset.symmDiff_eq_union hA,
+    Finset.symmDiff_eq_union hB, ← Finset.union_inter_distrib_left,
+    Finset.sum_union (hA.mono_right Finset.inter_subset_left)]
 
 /-- For a fixed outgroup `O` and population `A`, the outgroup `f3` ranks candidates `B` by the
 drift they share with `A`. -/

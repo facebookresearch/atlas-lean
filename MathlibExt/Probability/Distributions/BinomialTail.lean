@@ -97,7 +97,8 @@ theorem binomTail_succ_le (n k : ℕ) {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) 
     mul_nonneg (mul_nonneg (Nat.cast_nonneg _) (pow_nonneg hp0 _))
       (pow_nonneg (sub_nonneg.2 hp1) _)
 
-private theorem binomTail_eq_mass_add_of_le {n k : ℕ} (hkn : k ≤ n) (p : ℝ) :
+-- The upper tail from `k` is the mass at `k` plus the upper tail from `k + 1`.
+theorem binomTail_eq_mass_add_of_le {n k : ℕ} (hkn : k ≤ n) (p : ℝ) :
     binomTail n k p = (n.choose k : ℝ) * p ^ k * (1 - p) ^ (n - k) +
       binomTail n (k + 1) p := by
   have herase : (Icc k n).erase k = Icc (k + 1) n := by

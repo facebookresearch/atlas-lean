@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Biology.PopulationGenetics.Coalescent.AncientSizeChange
-public import Domains.Biology.InverseInstantaneousCoalescenceRate
+public import Domains.Biology.PopulationGenetics.Coalescent.InverseInstantaneousCoalescenceRate
 public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.Data.Finset.BooleanAlgebra
 public import Mathlib.Data.Finset.Max

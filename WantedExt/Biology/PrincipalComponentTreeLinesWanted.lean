@@ -94,7 +94,7 @@ def IsPrincipal {α : Type} [DecidableEq α] {n : ℕ} (S : SupportTree α)
 def Sequential {α : Type} [DecidableEq α] {n : ℕ} (S : SupportTree α)
     (T : Fin n → Finset α) (base : Finset α) (previous : List (List α)) : Prop :=
   ∀ j : Fin previous.length,
-    IsPrincipal S T base (previous.take j.val) previous[j]
+    IsPrincipal S T base (previous.take j.val) (previous.get j)
 
 def componentWeight {α : Type} [DecidableEq α] {n : ℕ}
     (T : Fin n → Finset α) (previous : List (List α)) (v : α) : ℕ :=
