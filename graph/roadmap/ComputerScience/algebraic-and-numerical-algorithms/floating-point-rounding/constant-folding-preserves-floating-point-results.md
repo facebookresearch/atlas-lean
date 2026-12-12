@@ -1,9 +1,9 @@
 # Constant folding preserves floating-point results
 
 Consider a semantics in which each floating-point operation of a program is a single IEEE operation in a fixed format,
-correctly rounded in a rounding mode that is fixed for the whole program and known at compile time, with fixed conventions
+correctly rounded to nearest, ties to even, a rounding mode the program cannot change at run time, with fixed conventions
 for the sign and payload of NaN results. Replacing an operation whose operands are constants by its result, computed at
-compile time by the same correctly rounded operation, in the same mode and with the same NaN conventions, leaves every
+compile time by the same correctly rounded operation, rounding to nearest with the same NaN conventions, leaves every
 result of the program unchanged bit for bit, as long as the status flags are not observed.
 
 If the program can change the rounding mode at run time, or observes the flags, the replacement can change its behaviour:

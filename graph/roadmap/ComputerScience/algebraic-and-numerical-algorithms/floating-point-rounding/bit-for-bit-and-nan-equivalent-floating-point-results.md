@@ -10,7 +10,8 @@ one, two values of $F$ are compared in one of two ways:
 - **modulo NaN equivalence:** they are the same value, or both are NaNs, whatever their signs and payloads, as in a
   canonical-NaN model in which all NaNs are identified.
 
-Both comparisons distinguish $+0$ from $-0$, and they agree on values that are not NaNs.
+Both comparisons distinguish $+0$ from $-0$, and they agree on values that are not NaNs. The pages on the semantics preservation of
+floating-point compilation use these two comparisons.
 
 ## Depends on
 
@@ -18,6 +19,8 @@ Both comparisons distinguish $+0$ from $-0$, and they agree on values that are n
 
 ## Sources
 
-- S. Boldo, J.-H. Jourdan, X. Leroy and G. Melquiond, "Verified Compilation of Floating-Point Computations", *Journal of Automated Reasoning* 54(2), 2015, Sec. 5.1, p. 15 (zeros and infinities carry their sign, a NaN carries both a sign and a payload), and
+- S. Boldo, J.-H. Jourdan, X. Leroy and G. Melquiond, "Verified Compilation of Floating-Point Computations", *Journal of Automated Reasoning* 54(2), 2015, Sec. 5.1, p. 15 (zeros and infinities carry their sign, a NaN carries both a sign and a payload), Sec. 5.2,
+  p. 15 (the standard fixes when a NaN is produced, "but not what its sign nor its payload are", and CompCert
+  parametrizes each arithmetic operator by the function that computes them), and
   Sec. 6.2, p. 21 (correctness for a NaN argument needs hypotheses on the payloads that operations produce; rewritings
   that produce NaNs of different signs). <https://xavierleroy.org/publi/floating-point-compcert.pdf>
