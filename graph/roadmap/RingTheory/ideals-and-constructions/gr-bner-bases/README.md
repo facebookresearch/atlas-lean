@@ -15,6 +15,7 @@ variables.
 - [Lexicographic order and final segments of variables](lex-le-vanish.md)
 - [Elimination Theorem](elimination.md)
 - [Monomial order](monomial-order.md)
+- [Realizing initial ideals by positive weights](realizing-initial-ideals-by-positive-weights/README.md)
 - [Division algorithm for multivariate polynomials](division-algorithm.md)
 - [Every ideal of a polynomial ring has a finite Gröbner basis](existence-of-groebner-bases.md)
 - [Buchberger's algorithm terminates with a Gröbner basis](buchberger-algorithm-terminates.md)
