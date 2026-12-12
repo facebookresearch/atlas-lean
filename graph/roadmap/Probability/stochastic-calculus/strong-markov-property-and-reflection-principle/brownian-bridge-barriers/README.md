@@ -8,3 +8,5 @@
 - [Brownian transition density killed at a barrier](brownian-density-killed-at-a-barrier.md)
 - [Barrier crossing probability of a Brownian bridge](bridge-barrier-crossing-probability.md)
 - [Continuous versus grid-endpoint barrier monitoring](continuous-versus-grid-barrier-monitoring.md)
+
+- [Killed Density](killed-density.md)

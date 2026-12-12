@@ -29848,6 +29848,7 @@
   "WantedExt/Probability/BranchingProcess/LogisticTwoTypeWanted": {"to": "Biology/population-genetics/diffusion-theory", "title": "Wright–Fisher diffusion with selection and mutation"},
   "WantedExt/Probability/BranchingProcess/SizeDependentSplittingWanted": {"to": "Probability/branching-processes", "title": "Galton–Watson process"},
   "WantedExt/Probability/BrownianBridgeWanted": {"to": "Probability/stochastic-calculus", "title": "Strong Markov property and reflection principle"},
+  "WantedExt/Probability/BrownianKilledTransitionDensityWanted": {"to": "Probability/stochastic-calculus", "title": "Strong Markov property and reflection principle"},
   "WantedExt/Probability/CardyConformalCrossingWanted": {"to": "Probability/percolation", "title": "Conformal invariance of critical planar percolation", "folder": "conformal-invariance-of-percolation"},
   "WantedExt/Probability/ConvexSubGaussianComparisonWanted": {"to": "Probability/concentration-inequalities", "title": "Convex comparison under sub-Gaussian tails"},
   "WantedExt/Probability/CriticalSitePercolationExplorationWanted": {"to": "Probability/percolation", "title": "Conformal invariance of critical planar percolation"},

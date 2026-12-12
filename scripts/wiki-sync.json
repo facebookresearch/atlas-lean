@@ -209041,6 +209041,8 @@
 "WantedExt.Probability.BranchingProcess.SizeDependentSplittingWanted.laplace_linearLimit_pow": "20b541fbdff9051a",
 "WantedExt.Probability.BranchingProcess.SizeDependentSplittingWanted.linearLimit_pos_and_atomless": "97689bd71bf1a75b",
 "WantedExt.Probability.BranchingProcess.SizeDependentSplittingWanted.tendsto_linearLimit": "9cb0728645299f39",
+"WantedExt.Probability.BrownianKilledTransitionDensity.killedDensity": "bc157af15db7aba9",
+"WantedExt.Probability.BrownianKilledTransitionDensity.killedTransitionDensity": "feca713334534d9a",
 "WantedExt.Probability.DiscreteGaussianFreeField.Interior": "d392f14a073595c5",
 "WantedExt.Probability.DiscreteGaussianFreeField.discreteGaussianFreeField": "2db44b0a8d9d72f9",
 "WantedExt.Probability.EstimableLinearFunction.estimableLinearFunction": "e19b606b274e5a00",
