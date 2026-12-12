@@ -45,8 +45,8 @@ slice (the same depth) in a ranked tree, and none in the DL-model.
 
 * C. Chauve, Y. Ponty and M. Wallner, *Counting and sampling gene family evolutionary histories in
   the duplication-loss and duplication-loss-transfer models*, Journal of Mathematical Biology 80
-  (2020) 1353–1388, doi:10.1007/s00285-019-01465-x (arXiv:1905.04971): Section 2 (the model) and
-  Section 3.
+  (2020) 1353–1388, doi:10.1007/s00285-019-01465-x (arXiv:1905.04971v1): Section 2 (the model),
+  Section 3 and Section 4.1.
 -/
 
 @[expose] public section
@@ -166,16 +166,18 @@ def size : {u : Path} → History S rcv sl u → ℕ
 
 end History
 
-/-- **The number of histories of size `n`** rooted in the species `u`. The set is finite in every
-model: each duplication and transfer has two children that are histories, so it adds an extant
-gene, and a lineage has at most as many speciations as the depth of the species tree. -/
+-- The set is finite in every model: each duplication and transfer has two children that are
+-- histories, so it adds an extant gene, and a lineage has at most as many speciations as the depth
+-- of the species tree.
+/-- **The number of histories of size `n`** rooted in the species `u`. -/
 noncomputable def historyCount (S : STree) (rcv : Path → Path → Prop) (sl : Bool) (u : Path)
     (n : ℕ) : ℕ :=
   Nat.card {h : History S rcv sl u // h.size = n}
 
+-- The mirror image of a species tree has the same number of histories.
 /-- **The caterpillar**: `caterpillar k` is the caterpillar `CT_{k+1}` of the source, with `k + 1`
-leaves: the leaf is the left child at every internal node, the mirror image of the source's tree,
-which has the same number of histories. -/
+leaves: the leaf is the left child at every internal node, the mirror image of the source's
+tree. -/
 def caterpillar : ℕ → STree
   | 0 => .leaf
   | k + 1 => .binary .leaf (caterpillar k)
@@ -215,12 +217,13 @@ def size : GeneTree → ℕ
 end GeneTree
 
 /-- **The gene trees that are histories** rooted in the species `u`, by the constraints of the
-source's definition of a history together with the conventions of its model: the leaves are extant
-genes in the leaves of the species tree, a loss is a leaf which is the lost copy of a speciation at
-a binary node of the species tree (so a duplication or a transfer has no lost copy), a unary gene
-node is a speciation at a unary species node, a speciation at a binary node sends the genes to the
-two children (or, if not `sl`, loses one copy), a duplication keeps both children in `u`, and a
-transfer keeps the left child in `u` and sends the right child to a receiver of `u`. -/
+source's definition of a history together with the conventions of its model: every leaf other
+than a lost copy is an extant gene in a leaf of the species tree, a loss is a leaf which is the
+lost copy of a speciation at a binary node of the species tree (so a duplication or a transfer has
+no lost copy), a unary gene node is a speciation at a unary species node, a speciation at a binary
+node sends the genes to the two children (or, if not `sl`, loses one copy), a duplication keeps
+both children in `u`, and a transfer keeps the left child in `u` and sends the right child to a
+receiver of `u`. -/
 def IsHistoryTree (S : STree) (rcv : Path → Path → Prop) (sl : Bool) :
     Path → GeneTree → Prop
   | u, .leaf s e => s = u ∧ e = Event.extant ∧ S.sub u = some .leaf

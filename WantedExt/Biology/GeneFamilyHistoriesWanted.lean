@@ -118,7 +118,7 @@ theorem_wanted asymptotics_unranked_dl (S : STree) (hS : S.IsBinaryTree) :
       |(historyCount S noReceivers false [] n : ℝ) /
           (γ * ρ⁻¹ ^ n * (n : ℝ) ^ (-(3 / 2 : ℝ))) - 1| ≤ C / n
 
-/-- **The generating function of the caterpillars** (Chauve–Ponty–Wallner, Proposition 4.1). The
+/-- **The generating function of the caterpillars** (Chauve–Ponty–Wallner, Section 4.1.1). The
 generating function of the DL-histories of the caterpillar `caterpillar 0` (the caterpillar `CT_1`,
 one species) is `B`, and that of `caterpillar (k + 1)` (the caterpillar `CT_{k+2}`) is
 `B(C_k B + C_k + B)`, where `C_k` is that of `caterpillar k` and the outer `B` is evaluated at the
@@ -130,8 +130,8 @@ size `2` for `CT_3` where Table 3 has `19`).
 
 Source: C. Chauve, Y. Ponty and M. Wallner, "Counting and sampling gene family evolutionary
 histories in the duplication-loss and duplication-loss-transfer models", arXiv:1905.04971v1,
-Section 4.1.1 (Proposition 4.1), Lemma 3.1 and Table 3; published in Journal of Mathematical
-Biology 80 (2020) 1353–1388 (doi:10.1007/s00285-019-01465-x). -/
+Section 4.1.1 (the functional equation derived from Lemma 3.1), Lemma 3.1 and Table 3; published in
+Journal of Mathematical Biology 80 (2020) 1353–1388 (doi:10.1007/s00285-019-01465-x). -/
 theorem_wanted caterpillar_gf :
     historyGF (caterpillar 0) noReceivers false = binaryTreeGF ∧
       ∀ k : ℕ, historyGF (caterpillar (k + 1)) noReceivers false =
@@ -139,11 +139,10 @@ theorem_wanted caterpillar_gf :
           historyGF (caterpillar k) noReceivers false + binaryTreeGF)
 
 /-- **The growth rate of the caterpillars** (Chauve–Ponty–Wallner, Proposition 4.1). For `k ≥ 2` the
-radicand
-`s_k(X) = ((3X - 4) - s_{k-1}(X)²) / (X - 3)`, `s_1 = 0`, has a positive fixed point; if `X_k` is
-the smallest, the dominant singularity of the generating function of the DL-histories of the
-caterpillar `CT_k` (`caterpillar (k - 1)`) is `λ_k = (1 - X_k²) / 4`: the `n`-th root of the number
-of histories of size `n` tends to `1 / λ_k`.
+radicand `s_k(X) = ((3X - 4) - s_{k-1}(X)²) / (X - 3)`, `s_1 = 0`, has a positive fixed point; if
+`X_k` is the smallest, the dominant singularity of the generating function of the DL-histories of
+the caterpillar `CT_k` (`caterpillar (k - 1)`) is `λ_k = (1 - X_k²) / 4`: the `n`-th root of the
+number of histories of size `n` tends to `1 / λ_k`.
 
 Source: C. Chauve, Y. Ponty and M. Wallner, "Counting and sampling gene family evolutionary
 histories in the duplication-loss and duplication-loss-transfer models", arXiv:1905.04971v1,
