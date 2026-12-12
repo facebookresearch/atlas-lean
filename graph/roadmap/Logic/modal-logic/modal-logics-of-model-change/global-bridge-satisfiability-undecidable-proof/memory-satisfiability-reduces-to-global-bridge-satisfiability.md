@@ -21,7 +21,7 @@ at some world of some model with initially empty memory, if and only if $\tau(\v
 ## Expansion
 
 1. The journal proves this lemma as an easier version of its Lemma 29. Adapt that proof (§4.2.1, “Global Sabotage,”
-   Definition 26, Propositions 27–28 and Lemma 29 with its proof, pp. 18–19 of the author-hosted copy) from deleting
+   Definition 26, Propositions 27–28 and Lemma 29 with its proof, pp. 19–20 of the author-hosted copy) from deleting
    marking edges to creating them: both directions, including how the structure guarantees a fresh $s$-target for the
    marking edge of each remembered world.
 2. Show that the normal-form rewrite is effective.
