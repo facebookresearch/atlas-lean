@@ -40,9 +40,10 @@ namespace ProbabilityTheory.DiagonalGaussian
 entries $x,y$ and zero off-diagonal entries, the gap is its larger eigenvalue minus its smaller
 one, counting multiplicities.
 
-Source: Tao, *Topics in Random Matrix Theory*,
-[§2.6, p. 182](https://terrytao.wordpress.com/wp-content/uploads/2011/08/matrix-book.pdf#page=190),
-for the GUE diagonal entries; here the off-diagonal entries are set to zero. -/
+Sources:
+- T. Tao, *Topics in Random Matrix Theory*, §2.6, p. 182.
+- Mathlib, [`Matrix.IsHermitian.eigenvalues₀` and `eigenvalues₀_antitone`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Matrix/Spectrum.lean#L59-L64),
+  for the decreasing ordering. The two-level diagonal gap is defined here. -/
 @[expose] public noncomputable def diagonalGap (x y : ℝ) : ℝ :=
   let H := diagonal (![(x : ℂ), (y : ℂ)])
   have hH : H.IsHermitian :=
@@ -52,9 +53,10 @@ for the GUE diagonal entries; here the off-diagonal entries are set to zero. -/
 /-- **Spacing equals the absolute difference of diagonal entries.** The gap between the ordered
 Hermitian eigenvalues of $\mathrm{diag}(x,y)$ is $|x-y|$, including when $x=y$.
 
-Source: Tao, *Topics in Random Matrix Theory*,
-[§2.6, p. 187](https://terrytao.wordpress.com/wp-content/uploads/2011/08/matrix-book.pdf#page=195),
-for identifying the eigenvalues of a triangular matrix with its diagonal entries. -/
+Sources:
+- T. Tao, *Topics in Random Matrix Theory*, §2.6, p. 187.
+- Mathlib, [`Matrix.IsHermitian.roots_charpoly_eq_eigenvalues₀`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Matrix/Spectrum.lean#L168-L172),
+  for the multiset of eigenvalues. The two-entry absolute-difference formula is proved here. -/
 public theorem diagonalGap_eq_abs_sub (x y : ℝ) : diagonalGap x y = |x - y| := by
   let H := diagonal (![(x : ℂ), (y : ℂ)])
   have hH : H.IsHermitian :=
@@ -200,12 +202,11 @@ density $e^{-r^2/4}/\sqrt\pi$ on $[0,\infty)$. Its mean is
 $\pi^{-1/2}\int_0^\infty r e^{-r^2/4}\,dr=2/\sqrt\pi$.
 
 Sources:
-- Tao, *Topics in Random Matrix Theory*,
-  [§2.6, p. 182](https://terrytao.wordpress.com/wp-content/uploads/2011/08/matrix-book.pdf#page=190),
-  for the independent standard normal diagonal entries, not the decoupled gap law.
+- T. Tao, *Topics in Random Matrix Theory*, §2.6, p. 182.
 - Siegrist, *Probability, Mathematical Statistics, and Stochastic Processes*,
   [The Half-Normal Distribution, Distribution Functions and Moments](https://www.randomservices.org/random/special/FoldedNormal.html#hlf),
-  for the half-normal density and first moment, specialized to the diagonal gap. -/
+  for the half-normal density and first moment. The Gaussian difference law and diagonal-gap
+  specialization are derived here from the stated independence and standard-normal hypotheses. -/
 public theorem diagonalGap_law (hX : HasLaw X (gaussianReal 0 1) P)
     (hY : HasLaw Y (gaussianReal 0 1) P) (hi : IndepFun X Y P) :
     let D := fun ω ↦ diagonalGap (X ω) (Y ω)
