@@ -9,6 +9,7 @@ There is no algorithm which, for every well-formed $D_{<:}$ context $\Gamma$ and
 
 ## Proof depends on
 
+- [Decidability transfers along mapping reductions](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 - [Undecidability of F-sub subtyping already without arrows](../../subtyping-in-full-f-sub-is-undecidable.md)
 - [Subtyping is preserved and reflected on the arrow-free translation](subtyping-reduction.md)
 

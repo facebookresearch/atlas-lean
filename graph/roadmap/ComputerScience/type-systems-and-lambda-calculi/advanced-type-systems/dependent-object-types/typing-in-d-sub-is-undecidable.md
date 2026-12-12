@@ -11,6 +11,7 @@ No algorithm decides, given a context, a term and a type of the calculus $D_{<:}
 
 ## Proof depends on
 
+- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 - [Subtyping in full F-sub is undecidable](../subtyping-in-full-f-sub-is-undecidable.md)
 - [Subtyping is preserved and reflected on the arrow-free translation](subtyping-undecidability/subtyping-reduction.md)
 - [Translated contexts are invertible](subtyping-undecidability/translated-contexts-are-invertible.md)

@@ -1,6 +1,6 @@
 # Subtyping is preserved and reflected on the arrow-free translation
 
-Let $\Gamma$ be a well-formed context of $F_{<:}^{-}$ and let $S,U$ be arrow-free types whose free variables are bound in $\Gamma$. Write $E$ for the type translation and $C$ for the context translation into $D_{<:}$. Then the following equivalence holds, with the original $D_{<:}$ subtyping relation on the right:
+Let $\Gamma$ be a well-formed context of $F_{<:}^{-}$ and let $S,U$ be arrow-free types whose free variables are bound in $\Gamma$. Write $E$ for the type translation and $C$ for the context translation into $D_{<:}$. The map on decision instances sends $(\Gamma,S,U)$ to $(C(\Gamma),E(S),E(U))$. It is computable and preserves both yes- and no-instances: with original $D_{<:}$ subtyping on the right,
 
 $$
 \Gamma\vdash_{F_{<:}^{-}} S<:U
@@ -12,6 +12,7 @@ The equivalence concerns translated judgments, not arbitrary $D_{<:}$ types or c
 
 ## Depends on
 
+- [Mapping reductions are computed by multi-stack machines](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
 - [Translation of arrow-free types and contexts](arrow-free-translation.md)
 - [The calculus D<:](../the-calculus-d-sub.md)
 
