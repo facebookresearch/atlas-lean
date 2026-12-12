@@ -18,8 +18,8 @@
 - TOPP 76: [Silhouette edges in an admissible view of a convex polyhedron](silhouette-edges-of-convex-polyhedra.md)
 - TOPP 76: [Equiprojectivity and compensating edge–face pairs](equiprojectivity-criterion-proof/README.md)
 - TOPP 76: [A cube has six sides in every admissible projection](six-sided-generic-projections-of-a-cube.md)
-- [TOPP 76: Classifying equiprojective polyhedra with a fixed number of sides](classifying-k-equiprojective-polyhedra.md)
-- [TOPP 76: Generalized zonohedra are equiprojective](generalized-zonohedra-are-equiprojective.md)
+- TOPP 76: [Classifying equiprojective polyhedra with a fixed number of sides](classifying-k-equiprojective-polyhedra.md)
+- TOPP 76: [Generalized zonohedra are equiprojective](generalized-zonohedra-are-equiprojective.md)
 - [TOPP 76: An $n$-gonal prism is $(n+2)$-equiprojective](prism-shadow-side-count.md)
 - TOPP 77: [Single-path unfoldings of convex polyhedra](single-path-unfoldings-of-convex-polyhedra.md)
 
