@@ -16,8 +16,10 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 # Endpoint behavior in power substitutions
 
 A smooth substitution on an open interval can have an unbounded Jacobian near an endpoint.
-For power maps and power integrands there is an exact threshold for proper tagged Riemann
-integrability, even though integration on interior intervals always recovers the expected limit.
+For the substitution $x\mapsto x^a$ with $a>0$ and input $y^b$, the weighted pullback has a
+proper tagged Riemann integral exactly when $a(b+1)\ge 1$. For $b>-1$, the integrals from
+$\delta$ to one tend to $1/(b+1)$ as $\delta\downarrow 0$. At $b=-1$ the cutoff integral is
+$a\log(1/\delta)$ and has no finite limit.
 -/
 
 public section
