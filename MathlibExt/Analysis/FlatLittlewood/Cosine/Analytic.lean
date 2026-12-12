@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Analysis.FlatLittlewood.RudinShapiro
-public import MathlibExt.Analysis.FlatLittlewood.Defs
+public import MathlibExt.Analysis.FlatLittlewood.DividedDifference
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.Analysis.Calculus.MeanValue
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
@@ -24,10 +24,9 @@ compute all its derivatives (`hFun t m`) and prove Lemmas 3.4, 3.5, 3.7 and 3.9 
 
 ## Main results
 
-* `iteratedDeriv_fRe`, `contDiff_fRe`: the derivatives of $\operatorname{Re} H$.
-* `norm_hFun_sub_main`, `norm_hFun_le`: $H^{(m)}$ is close to
-  $i^m e^{ix}\alpha + (2i)^m e^{2ix}\beta$ and $|H^{(m)}| \le 2^m + 2$ for $m \le 4$ (Lemma 3.7).
-* `exists_large_deriv`: some $|\operatorname{Re} H^{(m)}(x)|$, $m \le 3$, is at least $1/4$.
+* `norm_hFun_le`: $|H^{(m)}| \le 2^m + 2$ for $m \le 4$ (Lemma 3.7); the proof also shows that
+  $H^{(m)}$ is within $1/8$ of $i^m e^{ix}\alpha + (2i)^m e^{2ix}\beta$, and that some
+  $|\operatorname{Re} H^{(m)}(x)|$, $m \le 3$, is at least $1/4$ (Lemma 3.5).
 * `exists_good_cell`: among seven consecutive cells of length $\eta < 2^{-11}$ one has
   $|\operatorname{Re} H| \ge \eta^3/2^7$ throughout (Lemma 3.4), from the divided-difference mean
   value theorem.
@@ -59,10 +58,10 @@ theorem rsNorm_pos (t : ℕ) : 0 < rsNorm t := by unfold rsNorm; positivity
 theorem rsNorm_sq (t : ℕ) : rsNorm t ^ 2 = 2 ^ (t + 1) := Real.sq_sqrt (by positivity)
 
 /-- **Point of the unit circle.** $w = e^{ix/T}$. -/
-noncomputable def wPt (t : ℕ) (x : ℝ) : ℂ := Complex.exp (((x / rsShift t : ℝ) : ℂ) * I)
+private noncomputable def wPt (t : ℕ) (x : ℝ) : ℂ := Complex.exp (((x / rsShift t : ℝ) : ℂ) * I)
 
 /-- **$w$ is on the unit circle.** $|e^{ix/T}| = 1$. -/
-theorem norm_wPt (t : ℕ) (x : ℝ) : ‖wPt t x‖ = 1 := Complex.norm_exp_ofReal_mul_I _
+private theorem norm_wPt (t : ℕ) (x : ℝ) : ‖wPt t x‖ = 1 := Complex.norm_exp_ofReal_mul_I _
 
 /-- **Exponential term.** $c\,(i\omega)^m e^{i\omega x}$, the $m$-th derivative of
 $x \mapsto c\,e^{i\omega x}$. -/
@@ -71,7 +70,7 @@ noncomputable def trigTerm (c : ℂ) (ω : ℝ) (m : ℕ) (x : ℝ) : ℂ :=
 
 /-- **Derivative of an exponential term.** The derivative of $c\,(i\omega)^m e^{i\omega x}$ is
 $c\,(i\omega)^{m+1} e^{i\omega x}$. -/
-theorem hasDerivAt_trigTerm (c : ℂ) (ω : ℝ) (m : ℕ) (x : ℝ) :
+private theorem hasDerivAt_trigTerm (c : ℂ) (ω : ℝ) (m : ℕ) (x : ℝ) :
     HasDerivAt (trigTerm c ω m) (trigTerm c ω (m + 1) x) x := by
   have h1 : HasDerivAt (fun y : ℝ => (ω : ℂ) * y * I) ((ω : ℂ) * I) x := by
     simpa using ((hasDerivAt_id x).ofReal_comp.const_mul (ω : ℂ)).mul_const I
@@ -89,7 +88,7 @@ noncomputable def hFun (t m : ℕ) (x : ℝ) : ℂ :=
       trigTerm (rsQ t k) (2 + (k : ℝ) / (rsShift t : ℝ)) m x)
 
 /-- **Derivative of $H^{(m)}$.** The derivative of `hFun t m` is `hFun t (m + 1)`. -/
-theorem hasDerivAt_hFun (t m : ℕ) (x : ℝ) : HasDerivAt (hFun t m) (hFun t (m + 1) x) x := by
+private theorem hasDerivAt_hFun (t m : ℕ) (x : ℝ) : HasDerivAt (hFun t m) (hFun t (m + 1) x) x := by
   have h : HasDerivAt (fun y => ∑ k ∈ range (2 ^ t),
       (trigTerm (rsP t k) (1 + (k : ℝ) / (rsShift t : ℝ)) m y +
         trigTerm (rsQ t k) (2 + (k : ℝ) / (rsShift t : ℝ)) m y))
@@ -104,12 +103,12 @@ noncomputable def fRe (t m : ℕ) (x : ℝ) : ℝ := (hFun t m x).re
 
 /-- **Derivative of $\operatorname{Re} H^{(m)}$.** The derivative of `fRe t m` is
 `fRe t (m + 1)`. -/
-theorem hasDerivAt_fRe (t m : ℕ) (x : ℝ) : HasDerivAt (fRe t m) (fRe t (m + 1) x) x := by
+private theorem hasDerivAt_fRe (t m : ℕ) (x : ℝ) : HasDerivAt (fRe t m) (fRe t (m + 1) x) x := by
   have h := Complex.reCLM.hasFDerivAt.comp_hasDerivAt x (hasDerivAt_hFun t m x)
   exact h
 
 /-- **Iterated derivatives of $\operatorname{Re} H$.** -/
-theorem iteratedDeriv_fRe (t m : ℕ) : iteratedDeriv m (fRe t 0) = fRe t m := by
+private theorem iteratedDeriv_fRe (t m : ℕ) : iteratedDeriv m (fRe t 0) = fRe t m := by
   induction m with
   | zero => simp
   | succ m ih =>
@@ -118,7 +117,7 @@ theorem iteratedDeriv_fRe (t m : ℕ) : iteratedDeriv m (fRe t 0) = fRe t m := b
     exact (hasDerivAt_fRe t m x).deriv
 
 /-- **Smoothness of $\operatorname{Re} H$.** -/
-theorem contDiff_fRe (t k : ℕ) : ContDiff ℝ k (fRe t 0) := by
+private theorem contDiff_fRe (t k : ℕ) : ContDiff ℝ k (fRe t 0) := by
   exact_mod_cast contDiff_of_differentiable_iteratedDeriv (n := (k : ℕ∞)) fun m _ => by
     rw [iteratedDeriv_fRe]
     exact fun x => (hasDerivAt_fRe t m x).differentiableAt
@@ -148,7 +147,7 @@ private theorem trigTerm_expand (c : ℂ) (a : ℝ) (k : ℕ) {Tr : ℝ} (hT : T
 /-- **Expansion of $H^{(m)}$ (Leibniz rule).** $H^{(m)}(x) = \sigma^{-1} \sum_{l \le m}
 \binom{m}{l} T^{-l} \big(i^{m-l} e^{ix} D^l P_t(w) + (2i)^{m-l} e^{2ix} D^l Q_t(w)\big)$ with
 $w = e^{ix/T}$. -/
-theorem hFun_eq (t m : ℕ) (x : ℝ) : hFun t m x = ((rsNorm t : ℂ))⁻¹ *
+private theorem hFun_eq (t m : ℕ) (x : ℝ) : hFun t m x = ((rsNorm t : ℂ))⁻¹ *
     ∑ l ∈ range (m + 1), (m.choose l : ℂ) * ((rsShift t : ℂ) ^ l)⁻¹ *
       (I ^ (m - l) * Complex.exp (x * I) * rsDP t l (wPt t x) +
         (2 * I) ^ (m - l) * Complex.exp (((2 * x : ℝ) : ℂ) * I) * rsDQ t l (wPt t x)) := by
@@ -165,7 +164,7 @@ theorem hFun_eq (t m : ℕ) (x : ℝ) : hFun t m x = ((rsNorm t : ℂ))⁻¹ *
   ring
 
 /-- **Main term of $H^{(m)}$.** $i^m e^{ix}\alpha(x) + (2i)^m e^{2ix}\beta(x)$. -/
-noncomputable def mainTerm (t m : ℕ) (x : ℝ) : ℂ :=
+private noncomputable def mainTerm (t m : ℕ) (x : ℝ) : ℂ :=
   I ^ m * Complex.exp (x * I) * (((rsNorm t : ℂ))⁻¹ * rsDP t 0 (wPt t x)) +
     (2 * I) ^ m * Complex.exp (((2 * x : ℝ) : ℂ) * I) * (((rsNorm t : ℂ))⁻¹ * rsDQ t 0 (wPt t x))
 
@@ -176,7 +175,7 @@ private theorem numeric_bound (m : ℕ) (hm : m ≤ 4) :
 
 /-- **$H^{(m)}$ is close to its main term (Balister et al., Lemma 3.7).** For $m \le 4$,
 $|H^{(m)}(x) - (i^m e^{ix}\alpha(x) + (2i)^m e^{2ix}\beta(x))| \le 1/8$. -/
-theorem norm_hFun_sub_main (t m : ℕ) (x : ℝ) (hm : m ≤ 4) :
+private theorem norm_hFun_sub_main (t m : ℕ) (x : ℝ) (hm : m ≤ 4) :
     ‖hFun t m x - mainTerm t m x‖ ≤ 1 / 8 := by
   set σ := rsNorm t with hσdef
   have hσ : 0 < σ := rsNorm_pos t
@@ -232,13 +231,13 @@ theorem norm_hFun_sub_main (t m : ℕ) (x : ℝ) (hm : m ≤ 4) :
     _ ≤ 1 / 8 := numeric_bound m hm
 
 /-- **Bound for $\alpha$.** $|\alpha(x)| = |\sigma_t^{-1} P_t(e^{ix/T})| \le 1$. -/
-theorem norm_alpha_le (t : ℕ) (x : ℝ) : ‖((rsNorm t : ℂ))⁻¹ * rsDP t 0 (wPt t x)‖ ≤ 1 := by
+private theorem norm_alpha_le (t : ℕ) (x : ℝ) : ‖((rsNorm t : ℂ))⁻¹ * rsDP t 0 (wPt t x)‖ ≤ 1 := by
   rw [norm_mul, norm_inv, Complex.norm_real, Real.norm_eq_abs, abs_of_pos (rsNorm_pos t)]
   rw [inv_mul_le_iff₀ (rsNorm_pos t), mul_one]
   exact norm_rsDP_le t (norm_wPt t x)
 
 /-- **Bound for $\beta$.** $|\beta(x)| = |\sigma_t^{-1} Q_t(e^{ix/T})| \le 1$. -/
-theorem norm_beta_le (t : ℕ) (x : ℝ) : ‖((rsNorm t : ℂ))⁻¹ * rsDQ t 0 (wPt t x)‖ ≤ 1 := by
+private theorem norm_beta_le (t : ℕ) (x : ℝ) : ‖((rsNorm t : ℂ))⁻¹ * rsDQ t 0 (wPt t x)‖ ≤ 1 := by
   rw [norm_mul, norm_inv, Complex.norm_real, Real.norm_eq_abs, abs_of_pos (rsNorm_pos t)]
   rw [inv_mul_le_iff₀ (rsNorm_pos t), mul_one]
   exact norm_rsDQ_le t (norm_wPt t x)
@@ -264,7 +263,7 @@ theorem norm_hFun_le (t m : ℕ) (x : ℝ) (hm : m ≤ 4) : ‖hFun t m x‖ ≤
 
 /-- **Lipschitz bound.** For $m \le 3$, $|\operatorname{Re} H^{(m)}(y) - \operatorname{Re}
 H^{(m)}(x)| \le (2^{m+1} + 2)|y - x|$. -/
-theorem abs_fRe_sub_le (t m : ℕ) (hm : m ≤ 3) (x y : ℝ) :
+private theorem abs_fRe_sub_le (t m : ℕ) (hm : m ≤ 3) (x y : ℝ) :
     |fRe t m y - fRe t m x| ≤ (2 ^ (m + 1) + 2) * |y - x| := by
   have := Convex.norm_image_sub_le_of_norm_deriv_le (f := fRe t m) (s := Set.univ)
     (fun z _ => (hasDerivAt_fRe t m z).differentiableAt)
@@ -276,7 +275,7 @@ theorem abs_fRe_sub_le (t m : ℕ) (hm : m ≤ 3) (x y : ℝ) :
 
 /-- **Some low derivative of $\operatorname{Re} H$ is large (Balister et al., Lemma 3.5).** For
 every $x$ there is $m \le 3$ with $|\operatorname{Re} H^{(m)}(x)| \ge 1/4$. -/
-theorem exists_large_deriv (t : ℕ) (x : ℝ) : ∃ m ≤ 3, 1 / 4 ≤ |fRe t m x| := by
+private theorem exists_large_deriv (t : ℕ) (x : ℝ) : ∃ m ≤ 3, 1 / 4 ≤ |fRe t m x| := by
   by_contra hcon
   push Not at hcon
   set A := Complex.exp (x * I) * (((rsNorm t : ℂ))⁻¹ * rsDP t 0 (wPt t x)) with hA
@@ -333,8 +332,7 @@ theorem exists_large_deriv (t : ℕ) (x : ℝ) : ∃ m ≤ 3, 1 / 4 ≤ |fRe t m
 $[a + i\eta, a + (i+1)\eta]$, $i \le 6$, some cell has $|\operatorname{Re} H| \ge \eta^3/2^7$
 throughout. The proof uses the divided-difference mean value theorem and the mean value
 theorem in place of Lagrange interpolation. -/
-theorem exists_good_cell (hDD : DividedDifferenceStatement) (t : ℕ) {η : ℝ} (hη0 : 0 < η)
-    (hη : η < 1 / 2048) (a : ℝ) :
+theorem exists_good_cell (t : ℕ) {η : ℝ} (hη0 : 0 < η) (hη : η < 1 / 2048) (a : ℝ) :
     ∃ i : ℕ, i ≤ 6 ∧ ∀ x, a + i * η ≤ x → x ≤ a + (i + 1) * η → η ^ 3 / 128 ≤ |fRe t 0 x| := by
   by_contra hcon
   push Not at hcon
@@ -363,7 +361,8 @@ theorem exists_good_cell (hDD : DividedDifferenceStatement) (t : ℕ) {η : ℝ}
     have := hspace (2 * l) (2 * l') (by omega) (by omega)
     simp only [y]
     linarith
-  obtain ⟨ξ, hξ, hξeq⟩ := hDD m (fRe t 0) (contDiff_fRe t m) y hy_mono
+  obtain ⟨ξ, hξ, hξeq⟩ :=
+    exists_iteratedDeriv_eq_factorial_mul_sum_div_prod (contDiff_fRe t m) hy_mono
   rw [iteratedDeriv_fRe] at hξeq
   have hsep : ∀ i j : Fin (m + 1), i ≠ j → η ≤ |y i - y j| := by
     intro i j hij
@@ -448,7 +447,7 @@ private theorem hFun_zero_eq (t : ℕ) (x : ℝ) : hFun t 0 x = ((rsNorm t : ℂ
   simp
 
 /-- **Value at $0$ (Balister et al., Lemma 3.9).** For odd $t$, $\operatorname{Re} H(0) = 1$. -/
-theorem fRe_zero_at_zero {t : ℕ} (ht : Odd t) : fRe t 0 0 = 1 := by
+private theorem fRe_zero_at_zero {t : ℕ} (ht : Odd t) : fRe t 0 0 = 1 := by
   obtain ⟨u, rfl⟩ := ht
   obtain ⟨h1, h2, -, -⟩ := rs_values_odd u
   have hw : wPt (2 * u + 1) 0 = 1 := by simp [wPt]
@@ -459,7 +458,7 @@ theorem fRe_zero_at_zero {t : ℕ} (ht : Odd t) : fRe t 0 0 = 1 := by
 
 /-- **Value at $T\pi$ (Balister et al., Lemma 3.9).** For odd $t$,
 $\operatorname{Re} H(T\pi) = 1$. -/
-theorem fRe_zero_at_Tpi {t : ℕ} (ht : Odd t) : fRe t 0 (rsShift t * Real.pi) = 1 := by
+private theorem fRe_zero_at_Tpi {t : ℕ} (ht : Odd t) : fRe t 0 (rsShift t * Real.pi) = 1 := by
   obtain ⟨u, rfl⟩ := ht
   obtain ⟨-, -, h3, h4⟩ := rs_values_odd u
   have hT : (rsShift (2 * u + 1) : ℝ) ≠ 0 := (rsShift_pos _).ne'
@@ -493,7 +492,8 @@ theorem fRe_ge_half_near_zero {t : ℕ} (ht : Odd t) {x : ℝ} (hx : |x| ≤ 1 /
 
 /-- **$\operatorname{Re} H$ near $T\pi$ (Balister et al., Lemma 3.9).** For odd $t$ and
 $|x - T\pi| \le 1/8$, $\operatorname{Re} H(x) \ge 1/2$. -/
-theorem fRe_ge_half_near_Tpi {t : ℕ} (ht : Odd t) {x : ℝ} (hx : |x - rsShift t * Real.pi| ≤ 1 / 8) :
+theorem fRe_ge_half_near_Tpi {t : ℕ} (ht : Odd t) {x : ℝ}
+    (hx : |x - rsShift t * Real.pi| ≤ 1 / 8) :
     1 / 2 ≤ fRe t 0 x := by
   have h := abs_fRe_sub_le t 0 (by norm_num) (rsShift t * Real.pi) x
   rw [fRe_zero_at_Tpi ht] at h

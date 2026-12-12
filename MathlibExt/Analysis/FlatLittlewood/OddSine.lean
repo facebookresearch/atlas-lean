@@ -9,15 +9,15 @@ module
 
 public import MathlibExt.Analysis.FlatLittlewood.OddSine.KernelSum
 public import MathlibExt.Analysis.FlatLittlewood.OddSine.Taylor
-public import MathlibExt.Analysis.FlatLittlewood.OddSine.Colouring
+public import MathlibExt.Analysis.FlatLittlewood.OddSine.Coloring
 
 /-!
 # Flat Littlewood polynomials: the odd sine polynomial
 
 The odd sine part of the theorem of Balister, Bollobás, Morris, Sahasrabudhe and Tiba
-(*Flat Littlewood polynomials exist*, Ann. of Math. 192 (2020), Theorem 2.4 and Section 5):
-given the discrepancy theorem, for every bad family of at most $\gamma n$ intervals some signs on
-the odd frequencies give a sine polynomial that is $O(\sqrt n)$ everywhere and at least
+(*Flat Littlewood polynomials exist*, Ann. of Math. 192 (2020), Theorem 2.4 and Section 5),
+in the form `exists_odd_sine_part`: for every bad family of at most $\gamma n$ intervals some
+signs on the odd frequencies give a sine polynomial that is $O(\sqrt n)$ everywhere and at least
 $7\sqrt n$ in absolute value on the family.
 
 The proof signs the intervals (`exists_signs_small`), forms the target coefficients
@@ -35,7 +35,7 @@ open Real Finset
 /-- **Symmetry reduction for odd sine polynomials.** If
 $|\sum_{k \in \mathrm{oddRange}(n)} c_k \sin(k\theta)| \le X$ for $\theta \in [0, \pi/2]$, then
 the same bound holds for every real $\theta$. -/
-theorem abs_oddSine_le_of_Icc (n : ℕ) (c : ℕ → ℝ) {X : ℝ}
+private theorem abs_oddSine_le_of_Icc (n : ℕ) (c : ℕ → ℝ) {X : ℝ}
     (h : ∀ θ : ℝ, 0 ≤ θ → θ ≤ π / 2 → |∑ k ∈ oddRange n, c k * sin (k * θ)| ≤ X) (θ : ℝ) :
     |∑ k ∈ oddRange n, c k * sin (k * θ)| ≤ X := by
   set f : ℝ → ℝ := fun θ => ∑ k ∈ oddRange n, c k * sin (k * θ) with hf
@@ -92,15 +92,21 @@ private theorem target_eq (n : ℕ) (F : BadFamily n) (K : ℝ) (α : Fin F.N �
   rw [sum_comm]
   exact sum_congr rfl fun j _ => sum_congr rfl fun i _ => by ring
 
-/-- **The odd sine polynomial (Balister et al., Theorem 2.4).** The discrepancy theorem implies
-the odd sine part statement: there are $\gamma > 0$, $n_0$ and $\Delta$ such that every bad family
-of at most $\gamma n$ intervals has signs $e_k = \pm 1$ on the odd $k < 2n$ with
-$|\sum_k e_k \sin k\theta| \le \Delta\sqrt n$ everywhere and $\ge 7\sqrt n$ on the family. -/
-theorem oddSinePart (hD : DiscrepancyStatement) : OddSinePartStatement := by
-  obtain ⟨E, hE0, hE⟩ := exists_sign_close hD
+/-- **Odd sine part (a form of Balister et al., Theorem 2.4).** There are $\gamma > 0$, $n_0$ and
+$\Delta$ such that for every $n \ge n_0$ and every bad family of at most $\gamma n$ intervals there
+are signs $e_k = \pm 1$ on the odd $k < 2n$ whose sine polynomial
+$s(\theta) = \sum_k e_k \sin k\theta$ satisfies $|s| \le \Delta\sqrt n$ everywhere and
+$|s(\theta)| \ge 7\sqrt n$ for every $\theta \in [0, \pi/2]$ in the family. -/
+theorem exists_odd_sine_part :
+    ∃ γ : ℝ, 0 < γ ∧ ∃ n₀ : ℕ, ∃ Δ : ℝ, ∀ n ≥ n₀, ∀ F : BadFamily n, (F.N : ℝ) ≤ γ * n →
+      ∃ e : ℕ → ℤ, (∀ k ∈ oddRange n, e k = 1 ∨ e k = -1) ∧
+        (∀ θ : ℝ, |∑ k ∈ oddRange n, (e k : ℝ) * sin (k * θ)| ≤ Δ * √n) ∧
+        (∀ θ : ℝ, 0 ≤ θ → θ ≤ π / 2 → F.Mem θ →
+          7 * √n ≤ |∑ k ∈ oddRange n, (e k : ℝ) * sin (k * θ)|) := by
+  obtain ⟨E, hE0, hE⟩ := exists_sign_close
   set K : ℝ := 20 * (E + 7) with hK
   have hK0 : 0 < K := by positivity
-  obtain ⟨γ, hγ0, hγ1, hαex⟩ := exists_signs_small hD hK0
+  obtain ⟨γ, hγ0, hγ1, hαex⟩ := exists_signs_small hK0
   refine ⟨γ, hγ0, 1, 80 * K + E, fun n hn F hN => ?_⟩
   have hN' : (F.N : ℝ) ≤ n / 1000 := by
     have := mul_le_mul_of_nonneg_right hγ1 (Nat.cast_nonneg (α := ℝ) n)

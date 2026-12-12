@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import MathlibExt.Analysis.FlatLittlewood.Defs
+public import MathlibExt.Analysis.FlatLittlewood.Discrepancy
 public import Mathlib.Analysis.Complex.Exponential
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.Analysis.SpecificLimits.Basic
@@ -17,7 +17,7 @@ public import Mathlib.Analysis.Real.Pi.Bounds
 # Flat Littlewood polynomials: rounding an odd sine polynomial to signs
 
 Balister, Bollobás, Morris, Sahasrabudhe and Tiba (*Flat Littlewood polynomials exist*,
-Ann. of Math. 192 (2020), Lemmas 5.2 and 5.3) round the coefficients of a sine polynomial on the
+Ann. of Math. 192 (2020), Lemmas 5.4 and 5.5) round the coefficients of a sine polynomial on the
 odd frequencies to signs while moving the polynomial by $O(\sqrt n)$ uniformly on $[0, \pi/2]$.
 Their Taylor series is replaced here by the finite expansion
 $e^{imh} = \sum_{\ell < n} (imh)^\ell/\ell! + R$ at the grid points $k/(8n)$, and the
@@ -78,16 +78,21 @@ private theorem re_im_mul_exp (r φ : ℝ) :
   constructor <;> simp [Complex.mul_re, Complex.mul_im, Complex.exp_ofReal_mul_I_re,
     Complex.exp_ofReal_mul_I_im]
 
-/-- **Rounding an odd sine polynomial to signs (after Balister et al., Lemmas 5.2 and 5.3).**
-If the discrepancy theorem holds, there is $E \ge 0$ such that for every $n \ge 1$ and every
-$x_0 \in [-1, 1]^n$ some $x \in \{-1, 1\}^n$ has
+/-- **Rounding an odd sine polynomial to signs (after Balister et al., Lemmas 5.4 and 5.5).**
+There is $E \ge 0$ such that for every $n \ge 1$ and every $x_0 \in [-1, 1]^n$ some
+$x \in \{-1, 1\}^n$ has
 $\left|\sum_{j < n} (x_j - x_{0,j}) \sin((2j + 1)\theta)\right| \le E\sqrt n$ for all
 $\theta \in [0, \pi/2]$. -/
-theorem exists_sign_close (hD : DiscrepancyStatement) : ∃ E : ℝ, 0 ≤ E ∧ ∀ n : ℕ, 1 ≤ n →
+theorem exists_sign_close : ∃ E : ℝ, 0 ≤ E ∧ ∀ n : ℕ, 1 ≤ n →
     ∀ x₀ : Fin n → ℝ, (∀ j, |x₀ j| ≤ 1) → ∃ x : Fin n → ℝ, (∀ j, x j = 1 ∨ x j = -1) ∧
       ∀ θ : ℝ, 0 ≤ θ → θ ≤ π / 2 →
         |∑ j : Fin n, (x j - x₀ j) * sin ((2 * (j : ℝ) + 1) * θ)| ≤ E * √n := by
-  obtain ⟨A, B, D, hA, hB, hD0, hDisc⟩ := hD
+  set A : ℝ := 16384 with hAdef
+  set B : ℝ := 96 with hBdef
+  set D : ℝ := 4354 with hDdef
+  have hA : 0 < A := by norm_num [hAdef]
+  have hB : 0 < B := by norm_num [hBdef]
+  have hD0 : 0 < D := by norm_num [hDdef]
   set κ : ℝ := 56 * B with hκ
   set C : ℝ := A * κ + 1 + D with hC
   have hκ0 : 0 ≤ κ := by positivity
@@ -148,7 +153,8 @@ theorem exists_sign_close (hD : DiscrepancyStatement) : ∃ E : ℝ, 0 ≤ E ∧
           nlinarith
       _ ≤ n / B := hκexp
   obtain ⟨x, hx, hxb⟩ :=
-    hDisc n (Fin (14 * n) × Fin n × Bool) v c x₀ (fun t => Real.sqrt_nonneg _) hx₀ hsum
+    exists_sign_vector_abs_sum_sub_le n (Fin (14 * n) × Fin n × Bool) v c x₀
+      (fun t => Real.sqrt_nonneg _) hx₀ hsum
   refine ⟨x, hx, fun θ hθ0 hθ1 => ?_⟩
   -- every constraint holds with the explicit bound
   have hvn : ∀ t, ‖v t‖ ≤ 1 := fun t => by

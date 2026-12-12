@@ -7,21 +7,20 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import MathlibExt.Analysis.FlatLittlewood.Defs
-public import MathlibExt.Analysis.FlatLittlewood.Discrepancy.FullColouring
+public import MathlibExt.Analysis.FlatLittlewood.Discrepancy.FullColoring
 
 /-!
 # Linear discrepancy with weights
 
-This file proves `DiscrepancyStatement`, the form of Spencer's theorem used by Balister,
-Bollobás, Morris, Sahasrabudhe and Tiba (*Flat Littlewood polynomials exist*, Corollary 4.2),
-for an arbitrary starting point $x_0 \in [-1, 1]^n$.
+This file proves `exists_sign_vector_abs_sum_sub_le`, a form of Spencer's theorem in the shape
+used by Balister, Bollobás, Morris, Sahasrabudhe and Tiba (*Flat Littlewood polynomials exist*,
+Corollary 4.2, with other constants), for an arbitrary starting point $x_0 \in [-1, 1]^n$.
 
-The proof avoids the partial colouring theorem of Lovett and Meka. Full colourings of subsets
-come from the counting argument of Beck and Spencer (`hereditary_colouring`). For a fractional
+The proof avoids the partial coloring theorem of Lovett and Meka. Full colorings of subsets
+come from the counting argument of Beck and Spencer (`hereditary_coloring`). For a fractional
 starting point, write $p = (x_0 + 1)/2 \in [0, 1]^n$, truncate it to $2^{-n}\mathbb{Z}$, and
 remove one binary digit at a time: at level $\ell$ the coordinates with an odd numerator are
-moved by $\pm 2^{-\ell}$ according to a full colouring of that set of coordinates. The errors
+moved by $\pm 2^{-\ell}$ according to a full coloring of that set of coordinates. The errors
 form a geometric series.
 -/
 
@@ -31,11 +30,11 @@ namespace MathlibExt.Analysis.FlatLittlewood
 
 open Real Finset
 
-/-- **Rounding binary digits.** Suppose every set of coordinates has a colouring $x = \pm 1$ on
+/-- **Rounding binary digits.** Suppose every set of coordinates has a coloring $x = \pm 1$ on
 it with $|\sum_{i \in S} x_i u_{j,i}| \le E_j$. Then for every $m \in \{0, \ldots, 2^\ell\}^\beta$
 some $e \in \{0, 1\}^\beta$ has
 $|\sum_i (e_i - m_i/2^\ell) u_{j,i}| \le (1 - 2^{-\ell}) E_j$ for every $j$. -/
-theorem round_levels {β ι : Type*} [Fintype β] (u : ι → β → ℝ) (E : ι → ℝ)
+private theorem round_levels {β ι : Type*} [Fintype β] (u : ι → β → ℝ) (E : ι → ℝ)
     (hcol : ∀ S : Finset β, ∃ x : β → ℝ, (∀ i ∈ S, x i = 1 ∨ x i = -1) ∧
       ∀ j, |∑ i ∈ S, x i * u j i| ≤ E j) :
     ∀ (ℓ : ℕ) (m : β → ℤ), (∀ i, 0 ≤ m i ∧ m i ≤ 2 ^ ℓ) →
@@ -121,13 +120,15 @@ theorem round_levels {β ι : Type*} [Fintype β] (u : ι → β → ℝ) (E : �
       ((∑ i ∈ T, x i * u j i) / 2 ^ (ℓ + 1))
     nlinarith
 
-/-- **Linear discrepancy with weights.** `DiscrepancyStatement` holds with $A = 16384$, $B = 96$
-and $D = 4354$: if $\sum_j e^{-c_j^2/16384} \le n/96$, $c_j \ge 0$ and $x_0 \in [-1, 1]^n$, then
-some $x \in \{-1, 1\}^n$ has
+/-- **Linear discrepancy with weights (after Spencer; cf. Balister et al., Corollary 4.2).** Let
+$v_j \in \mathbb{R}^n$ be finitely many vectors, $x_0 \in [-1, 1]^n$ and $c_j \ge 0$ with
+$\sum_j e^{-c_j^2/16384} \le n/96$. Then some $x \in \{-1, 1\}^n$ has
 $|\langle x - x_0, v_j\rangle| \le (c_j + 4354)\sqrt n \max_i |v_{j,i}|$ for every $j$. -/
-theorem discrepancy : DiscrepancyStatement := by
-  refine ⟨16384, 96, 4354, by norm_num, by norm_num, by norm_num, ?_⟩
-  intro n ι _ v c x₀ hc hx₀ hsum
+theorem exists_sign_vector_abs_sum_sub_le (n : ℕ) (ι : Type*) [Fintype ι] (v : ι → Fin n → ℝ)
+    (c : ι → ℝ) (x₀ : Fin n → ℝ) (hc : ∀ j, 0 ≤ c j) (hx₀ : ∀ i, |x₀ i| ≤ 1)
+    (hsum : ∑ j, exp (-(c j) ^ 2 / 16384) ≤ n / 96) :
+    ∃ x : Fin n → ℝ, (∀ i, x i = 1 ∨ x i = -1) ∧
+      ∀ j, |∑ i, (x i - x₀ i) * v j i| ≤ (c j + 4354) * √n * ‖v j‖ := by
   classical
   obtain ⟨M, hMdef⟩ : ∃ M : ι → ℝ, ∀ j, M j = if v j = 0 then 1 else ‖v j‖ :=
     ⟨_, fun _ => rfl⟩
@@ -155,7 +156,7 @@ theorem discrepancy : DiscrepancyStatement := by
       have h := card_le_univ S
       rw [Fintype.card_fin] at h
       exact_mod_cast h
-    exact hereditary_colouring v M hM hu S hS (fun j => c j / 2)
+    exact hereditary_coloring v M hM hu S hS (fun j => c j / 2)
       (fun j => by linarith [hc j]) hsum'
   have hp0 : ∀ i, 0 ≤ (x₀ i + 1) / 2 := fun i => by
     linarith [(abs_le.mp (hx₀ i)).1]

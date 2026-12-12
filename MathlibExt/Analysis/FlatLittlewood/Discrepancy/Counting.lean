@@ -16,15 +16,15 @@ public import Mathlib.Data.Finset.SymmDiff
 public import Mathlib.Topology.Algebra.InfiniteSum.NatInt
 
 /-!
-# Counting tools for the partial colouring lemma
+# Counting tools for the partial coloring lemma
 
-Elementary counting estimates on the colourings of a finite set `S`, encoded as the subsets
-`T ⊆ S` on which the colouring is $+1$:
+Elementary counting estimates on the colorings of a finite set `S`, encoded as the subsets
+`T ⊆ S` on which the coloring is $+1$:
 
 * a Chernoff bound for signed sums, proved by expanding the moment generating function as a
   product of hyperbolic cosines;
 * a family of weights on `ℤ` whose finite sums are at most `1`, and the same for products of them;
-* a pigeonhole principle that turns an upper bound on an average of `-log q` into a large fibre
+* a pigeonhole principle that turns an upper bound on an average of `-log q` into a large fiber
   (a counting replacement for the entropy argument of Beck and Spencer);
 * the size of a Hamming ball in the cube.
 -/
@@ -38,14 +38,14 @@ open scoped symmDiff
 
 variable {β : Type*} [DecidableEq β]
 
-/-- **Signed sum.** For the colouring of `S` that is $+1$ on `T` and $-1$ on `S \ T`, the signed
+/-- **Signed sum.** For the coloring of `S` that is $+1$ on `T` and $-1$ on `S \ T`, the signed
 sum $\sum_{i \in S} \pm u_i$. -/
 def signSum (S T : Finset β) (u : β → ℝ) : ℝ :=
   ∑ i ∈ S, if i ∈ T then u i else -u i
 
-/-- **Moment generating function of a signed sum.** Summed over all colourings of `S`,
+/-- **Moment generating function of a signed sum.** Summed over all colorings of `S`,
 $\sum_{T \subseteq S} e^{t \sum_{i \in S} \pm u_i} = \prod_{i \in S} (e^{t u_i} + e^{-t u_i})$. -/
-theorem sum_exp_signSum (S : Finset β) (u : β → ℝ) (t : ℝ) :
+private theorem sum_exp_signSum (S : Finset β) (u : β → ℝ) (t : ℝ) :
     ∑ T ∈ S.powerset, exp (t * signSum S T u) =
       ∏ i ∈ S, (exp (t * u i) + exp (-(t * u i))) := by
   rw [prod_add]
@@ -61,7 +61,7 @@ theorem sum_exp_signSum (S : Finset β) (u : β → ℝ) (t : ℝ) :
 
 /-- **Chernoff bound on the cube.** If $|u_i| \le M$ on `S`, then
 $\sum_{T \subseteq S} e^{t \sum_{i \in S} \pm u_i} \le 2^{|S|} e^{|S| t^2 M^2 / 2}$. -/
-theorem sum_exp_signSum_le (S : Finset β) (u : β → ℝ) (t M : ℝ) (hu : ∀ i ∈ S, |u i| ≤ M) :
+private theorem sum_exp_signSum_le (S : Finset β) (u : β → ℝ) (t M : ℝ) (hu : ∀ i ∈ S, |u i| ≤ M) :
     ∑ T ∈ S.powerset, exp (t * signSum S T u) ≤ 2 ^ #S * exp (#S * (t ^ 2 * M ^ 2 / 2)) := by
   have hrhs : (2 : ℝ) ^ #S * exp (#S * (t ^ 2 * M ^ 2 / 2)) =
       ∏ _i ∈ S, (2 * exp (t ^ 2 * M ^ 2 / 2)) := by
@@ -104,7 +104,7 @@ noncomputable def intWeight (ρ : ℝ) (k : ℤ) : ℝ :=
   (if k = 0 then 1 - ρ else 0) + ρ / 3 * (1 / 2) ^ k.natAbs
 
 /-- **Two-sided geometric series.** $\sum_{k \in \mathbb{Z}} 2^{-|k|} = 3$. -/
-theorem hasSum_half_pow_natAbs : HasSum (fun k : ℤ => ((1 : ℝ) / 2) ^ k.natAbs) 3 := by
+private theorem hasSum_half_pow_natAbs : HasSum (fun k : ℤ => ((1 : ℝ) / 2) ^ k.natAbs) 3 := by
   have h1 : HasSum (fun n : ℕ => ((1 : ℝ) / 2) ^ (n : ℤ).natAbs) 2 := by
     simpa using hasSum_geometric_two
   have e : ∀ n : ℕ, (-((n : ℤ) + 1)).natAbs = n + 1 := fun n => by
@@ -153,8 +153,8 @@ theorem sum_prod_le_one {ι : Type*} [Fintype ι] (q : ι → ℤ → ℝ) (hq0 
     _ = ∏ j, ∑ t ∈ K.image (fun k => k j), q j t := (prod_univ_sum _ _).symm
     _ ≤ 1 := prod_le_one₀ (fun j _ => sum_nonneg fun _ _ => hq0 j _) fun j _ => hq1 j _
 
-/-- **Large fibre from an average of logarithms.** Let `f` map a nonempty finite set `Ω` to a set
-carrying weights `q > 0` whose sum over the image of `f` is at most `1`. Then some fibre of `f`
+/-- **Large fiber from an average of logarithms.** Let `f` map a nonempty finite set `Ω` to a set
+carrying weights `q > 0` whose sum over the image of `f` is at most `1`. Then some fiber of `f`
 has at least $|\Omega| \exp\big(\frac{1}{|\Omega|}\sum_{a \in \Omega} \log q(f(a))\big)$
 elements. -/
 theorem exists_large_fiber {α γ : Type*} [DecidableEq γ] (Ω : Finset α) (hΩ : Ω.Nonempty)

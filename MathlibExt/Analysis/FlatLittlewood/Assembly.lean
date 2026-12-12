@@ -7,7 +7,8 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import MathlibExt.Analysis.FlatLittlewood.Defs
+public import MathlibExt.Analysis.FlatLittlewood.Cosine
+public import MathlibExt.Analysis.FlatLittlewood.OddSine
 public import Mathlib.Algebra.Order.Archimedean.Basic
 public import Mathlib.Algebra.Polynomial.Degree.Lemmas
 public import Mathlib.Algebra.Ring.GeomSum
@@ -20,7 +21,7 @@ public import Mathlib.Topology.Order.Compact
 
 This file derives the theorem of Balister, Bollobás, Morris, Sahasrabudhe and Tiba
 (*Flat Littlewood polynomials exist*, Ann. of Math. 192 (2020)) from its two analytic parts,
-`CosinePartStatement` and `OddSinePartStatement`, following Section 2 and the final proof of the
+`exists_cosine_part` and `exists_odd_sine_part`, following Section 2 and the final proof of the
 paper.
 
 * For a large half-degree $m$ the Laurent polynomial
@@ -36,8 +37,8 @@ paper.
 
 ## Main statements
 
-* `flat_of_parts`: the cosine part and the odd sine part imply that flat Littlewood polynomials
-  exist in every degree $n \ge 2$.
+* `exists_flat_littlewood_polynomial`: flat Littlewood polynomials exist in every degree
+  $n \ge 2$.
 -/
 
 @[expose] public section
@@ -167,9 +168,9 @@ private lemma small_lower (D : ℕ) : ∃ δ > 0, ∀ d, 2 ≤ d → d < D → �
           _ ≤ _ := hcz z hz
     · exact ⟨δ, hδ, fun d hd hdD z hz => h d hd (by omega) z hz⟩
 
-/-! ### Large degrees: the centred Laurent polynomial -/
+/-! ### Large degrees: the centered Laurent polynomial -/
 
-/-- Splitting a sum over $[0, 2n]$ around its centre $n$. -/
+/-- Splitting a sum over $[0, 2n]$ around its center $n$. -/
 private lemma sum_range_center {M : Type*} [AddCommMonoid M] (g : ℕ → M) (n : ℕ) :
     ∑ j ∈ range (2 * n + 1), g j = g n + ∑ k ∈ Icc 1 n, (g (n + k) + g (n - k)) := by
   rw [show 2 * n + 1 = (n + 1) + n by ring, Finset.sum_range_add, Finset.sum_range_succ,
@@ -180,7 +181,7 @@ private lemma sum_range_center {M : Type*} [AddCommMonoid M] (g : ℕ → M) (n 
   simp only [e1, e2]
   abel
 
-/-- The sign of the coefficient of $X^j$, for a polynomial centred at $X^n$ with signs $a_k$ on
+/-- The sign of the coefficient of $X^j$, for a polynomial centered at $X^n$ with signs $a_k$ on
 $X^{n+k}$ and $b_k$ on $X^{n-k}$. -/
 private def centeredSign (n : ℕ) (a b : ℕ → ℤ) (j : ℕ) : ℤ :=
   if j = n then 1 else if n < j then a (j - n) else b (n - j)
@@ -403,14 +404,14 @@ private lemma sin_sum_pi_sub (S : Finset ℕ) (w : ℕ → ℝ) (x : ℝ) (hS : 
 
 /-! ### Flat polynomials of degree $4m$ -/
 
-private lemma large_core (hc : CosinePartStatement) (hs : OddSinePartStatement) :
+private lemma large_core :
     ∃ m₀ : ℕ, ∃ Δ δ : ℝ, 0 < δ ∧ ∀ m ≥ m₀, ∃ f : ℕ → ℤ,
       (∀ j ≤ 4 * m, f j = 1 ∨ f j = -1) ∧
       ∀ z : ℂ, ‖z‖ = 1 → δ * √m ≤ ‖∑ j ∈ range (4 * m + 1), (f j : ℂ) * z ^ j‖ ∧
         ‖∑ j ∈ range (4 * m + 1), (f j : ℂ) * z ^ j‖ ≤ Δ * √m := by
-  obtain ⟨γ, hγ, n₁, Δs, hs⟩ := hs
+  obtain ⟨γ, hγ, n₁, Δs, hs⟩ := exists_odd_sine_part
   obtain ⟨G, hG⟩ := exists_pow_lt_of_lt_one hγ (by norm_num : (2 : ℝ)⁻¹ < 1)
-  obtain ⟨n₂, δc, hδc, hc⟩ := hc (max G 40) (le_max_right _ _)
+  obtain ⟨n₂, δc, hδc, hc⟩ := exists_cosine_part (max G 40) (le_max_right _ _)
   have hGγ : (2 : ℝ)⁻¹ ^ max G 40 ≤ γ :=
     (pow_le_pow_of_le_one (by norm_num) (by norm_num) (le_max_left _ _)).trans hG.le
   obtain ⟨n₃, hn₃⟩ := exists_nat_ge ((1 / δc) ^ 2)
@@ -520,11 +521,11 @@ private lemma large_core (hc : CosinePartStatement) (hs : OddSinePartStatement) 
 
 /-! ### Flat polynomials of every large degree -/
 
-private lemma large_all (hc : CosinePartStatement) (hs : OddSinePartStatement) :
+private lemma large_all :
     ∃ d₀ : ℕ, ∃ Δ δ : ℝ, 0 < δ ∧ ∀ d ≥ d₀, ∃ f : ℕ → ℤ, (∀ j ≤ d, f j = 1 ∨ f j = -1) ∧
       ∀ z : ℂ, ‖z‖ = 1 → δ * √d ≤ ‖∑ j ∈ range (d + 1), (f j : ℂ) * z ^ j‖ ∧
         ‖∑ j ∈ range (d + 1), (f j : ℂ) * z ^ j‖ ≤ Δ * √d := by
-  obtain ⟨m₀, Δ, δ, hδ, h⟩ := large_core hc hs
+  obtain ⟨m₀, Δ, δ, hδ, h⟩ := large_core
   obtain ⟨M, hM⟩ := exists_nat_ge ((12 / δ) ^ 2)
   refine ⟨4 * (m₀ + M + 1), |Δ| + 3, δ / 4, by positivity, fun d hd => ?_⟩
   obtain ⟨f, hf, hfz⟩ := h (d / 4) (by omega)
@@ -590,16 +591,15 @@ private lemma large_all (hc : CosinePartStatement) (hs : OddSinePartStatement) :
 
 /-! ### The theorem -/
 
-/-- **Flat Littlewood polynomials exist, from the two analytic parts (Balister, Bollobás,
-Morris, Sahasrabudhe and Tiba).** If `CosinePartStatement` and `OddSinePartStatement` hold, then
-there are real constants $\Delta > \delta > 0$ such that for every $n \ge 2$ some polynomial
+/-- **Flat Littlewood polynomials exist (Balister, Bollobás, Morris, Sahasrabudhe and Tiba).**
+There are real constants $\Delta > \delta > 0$ such that for every $n \ge 2$ some polynomial
 $P \in \mathbb{C}[X]$ of degree $n$ whose coefficients of $X^0, \ldots, X^n$ are all $\pm 1$
 satisfies $\delta\sqrt n \le |P(z)| \le \Delta\sqrt n$ for every $z$ with $|z| = 1$. -/
-theorem flat_of_parts (hc : CosinePartStatement) (hs : OddSinePartStatement) :
+theorem exists_flat_littlewood_polynomial :
     ∃ Δ δ : ℝ, Δ > δ ∧ δ > 0 ∧ ∀ n ≥ 2, ∃ P : ℂ[X],
       (∀ i ≤ P.natDegree, P.coeff i = 1 ∨ P.coeff i = -1) ∧ P.natDegree = n ∧
       ∀ z : ℂ, ‖z‖ = 1 → δ * √n ≤ ‖P.eval z‖ ∧ ‖P.eval z‖ ≤ Δ * √n := by
-  obtain ⟨d₀, Δ₂, δ₂, hδ₂, hlarge⟩ := large_all hc hs
+  obtain ⟨d₀, Δ₂, δ₂, hδ₂, hlarge⟩ := large_all
   obtain ⟨δ₃, hδ₃, hsmall⟩ := small_lower d₀
   have hδpos : 0 < min δ₂ δ₃ := lt_min hδ₂ hδ₃
   have hm1 := le_max_left Δ₂ (d₀ : ℝ)
