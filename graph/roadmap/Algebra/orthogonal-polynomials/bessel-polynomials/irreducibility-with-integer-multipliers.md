@@ -1,0 +1,31 @@
+# Irreducibility of Bessel polynomials with integer coefficient multipliers
+
+Let $n\ge 1$ be an integer. For $0\le j\le n$, choose integers $a_j$ with $|a_0|=|a_n|=1$. Then the polynomial
+
+$$F(X)=\sum_{j=0}^{n} a_j\,\frac{(n+j)!}{2^j\,j!\,(n-j)!}\,X^j$$
+
+is irreducible in $\mathbb Q[X]$: it is not a product of two polynomials of positive degree over $\mathbb Q$. The signs of the endpoint multipliers are independent, and the interior multipliers may be zero. Choosing every $a_j=1$ gives the classical Bessel polynomial of degree $n$.
+
+## Depends on
+
+- [Explicit formula for the Bessel polynomials](bessel-polynomial-eq-sum.md), for the coefficients before multiplication by the integers $a_j$.
+- [Polynomials in one variable over a semiring](../../polynomials/univariate-polynomial-arithmetic/polynomial-ring.md), here with coefficients in the rational field.
+
+## Proof depends on
+
+- Filaseta–Trifonov pass to $X^n F(2/X)$, which is irreducible exactly when $F$ is (author-hosted manuscript, §2, equation (1), pp. 1–2).
+- Their factor-degree test uses slopes of the lower Newton polygon formed from the prime valuations of coefficients in reverse order. Lemma 1, recalled in §2, p. 2, excludes a range of factor degrees; Lemmas 2–4 apply this method to the factorial coefficients.
+- In §3 (pp. 5–14), the authors assume there is a factor of degree $1\le k\le n/2$. Prime estimates and divisibility tests rule out such a $k$ in successive ranges, with the small degrees checked separately in Case 6.
+
+## Expansion
+
+Formalize the unnumbered theorem in §1 of Filaseta–Trifonov (author-hosted manuscript, p. 1), for all positive degrees and all allowed integer multipliers.
+
+## Related results
+
+- [Evaluating a reversal at the inverse of a unit](https://github.com/facebookresearch/atlas-lean/blob/c7fa5a11d4c34625bbbbfd0a03c5458f5d6c2782/graph/roadmap/Algebra/polynomials/univariate-polynomial-arithmetic/reversal-and-reciprocal-polynomials/evaluation-at-the-inverse.md)
+- [Dumas irreducibility criterion](../../polynomials/irreducibility-criteria-for-integer-polynomials/irreducible-of-dumas-padic-criterion.md)
+
+## Sources
+
+- Michael Filaseta and Ognian Trifonov, [*The irreducibility of the Bessel polynomials*](https://doi.org/10.1515/crll.2002.069), *Journal für die reine und angewandte Mathematik* (Crelle) 550 (2002), 125–140. Locators refer to the [author-hosted manuscript](https://people.math.sc.edu/filaseta/papers/besselconj.pdf): §1, unnumbered theorem, p. 1; §2, equation (1) and Lemmas 1–4, pp. 1–5; §3, pp. 5–14.
