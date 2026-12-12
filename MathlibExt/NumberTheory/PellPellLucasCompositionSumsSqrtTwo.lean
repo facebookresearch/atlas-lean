@@ -19,6 +19,7 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Push
 import Mathlib.Tactic.Ring
+import MathlibExt.Combinatorics.Enumerative.CompositionWeightedSum
 
 /-!
 # Pell and Pell–Lucas numbers as composition sums with $\sqrt 2$ weights
@@ -26,7 +27,9 @@ import Mathlib.Tactic.Ring
 We prove that the two composition sums with $\sqrt 2$ weights in
 `MetaMathlibExt.pell_pellLucas_composition_sums_sqrt_two` equal the stated
 combinations of Pell and Pell–Lucas numbers, by showing that both sums and
-both targets satisfy the same two-term recurrence.
+both targets satisfy the same two-term recurrence. The recurrence of the sums is
+`compositionWeightedSum_recurrence` from
+`MathlibExt.Combinatorics.Enumerative.CompositionWeightedSum`.
 -/
 
 namespace MetaMathlibExt
@@ -53,104 +56,6 @@ private noncomputable def weightOne (j : ℕ) : ℝ :=
 /-- The weight of a part in the second composition sum. -/
 private noncomputable def weightTwo (j : ℕ) : ℝ :=
   ((j : ℝ) + 1) / Real.sqrt 2 ^ j
-
-/-- A weighted sum over the compositions of `n`. -/
-private noncomputable def compSum (w : ℕ → ℝ) (n : ℕ) : ℝ :=
-  ∑ c : Composition n, (c.blocks.map w).prod
-
-/-- The empty composition contributes `1`. -/
-private lemma compSum_zero (w : ℕ → ℝ) : compSum w 0 = 1 := by
-  simp [compSum, (Composition.blocks_eq_nil _).mpr rfl, composition_card]
-
-/-- A nonempty composition is determined by its first part and the rest. -/
-private def prepend (n : ℕ) (p : Σ i : Fin (n + 1), Composition (n - i.val)) :
-    Composition (n + 1) :=
-  ((Composition.single (p.1.val + 1) (Nat.succ_pos _)).append p.2).cast (by
-    have := p.1.isLt
-    omega)
-
-private lemma prepend_bijective (n : ℕ) : Function.Bijective (prepend n) := by
-  constructor
-  · rintro ⟨i, c⟩ ⟨j, d⟩ h
-    have hblocks := congrArg Composition.blocks h
-    change (i.val + 1) :: c.blocks = (j.val + 1) :: d.blocks at hblocks
-    obtain ⟨hij, hcd⟩ := List.cons.inj hblocks
-    have : i = j := Fin.ext (by omega)
-    subst j
-    rw [Composition.ext hcd]
-  · rintro ⟨l, hpos, hsum⟩
-    obtain _ | ⟨b, l⟩ := l
-    · simp at hsum
-    cases b with
-    | zero => simp at hpos
-    | succ i =>
-      simp only [List.sum_cons] at hsum
-      let c : Composition (n - i) :=
-        ⟨l, fun h => hpos (List.mem_cons_of_mem _ h), by omega⟩
-      exact ⟨⟨⟨i, by omega⟩, c⟩, rfl⟩
-
-/-- Splitting a composition sum by its first part. -/
-private lemma compSum_succ (w : ℕ → ℝ) (n : ℕ) :
-    compSum w (n + 1) =
-      ∑ i ∈ range (n + 1), w (i + 1) * compSum w (n - i) := by
-  let e := Equiv.ofBijective (prepend n) (prepend_bijective n)
-  unfold compSum
-  rw [← e.sum_comp, Fintype.sum_sigma, Finset.sum_range]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [Finset.mul_sum]
-  refine Finset.sum_congr rfl fun c _ => ?_
-  change (((i.val + 1) :: c.blocks).map w).prod = _
-  rw [List.map_cons, List.prod_cons]
-
-private lemma sum_range_add_two (f : ℕ → ℝ) (n : ℕ) :
-    ∑ i ∈ range (n + 2), f i = f 0 + f 1 + ∑ i ∈ range n, f (i + 2) := by
-  rw [Finset.sum_range_succ', Finset.sum_range_succ']
-  have h : (∑ i ∈ range n, f (i + 1 + 1)) = ∑ i ∈ range n, f (i + 2) := by
-    apply Finset.sum_congr rfl
-    intro i _
-    congr 1
-  rw [h]
-  change (∑ i ∈ range n, f (i + 2)) + f 1 + f 0 = f 0 + f 1 + ∑ i ∈ range n, f (i + 2)
-  ring
-
-/-- If the weights satisfy a two-term recurrence, so does the composition sum. -/
-private lemma compSum_recurrence (w : ℕ → ℝ) (a b : ℝ)
-    (hw : ∀ j, 1 ≤ j → w (j + 2) = a * w (j + 1) + b * w j) (k : ℕ) :
-    compSum w (k + 3) =
-      (w 1 + a) * compSum w (k + 2) + (w 2 - a * w 1 + b) * compSum w (k + 1) := by
-  have hS3 := compSum_succ w (k + 2)
-  have hS2 := compSum_succ w (k + 1)
-  have hS1 := compSum_succ w k
-  have hexp : compSum w (k + 3) =
-      w 1 * compSum w (k + 2) + w 2 * compSum w (k + 1) +
-        ∑ i ∈ range (k + 1), w (i + 3) * compSum w (k - i) := by
-    have h := sum_range_add_two (fun i => w (i + 1) * compSum w (k + 2 - i)) (k + 1)
-    have htail : (∑ i ∈ range (k + 1), w (i + 2 + 1) * compSum w (k + 2 - (i + 2))) =
-        ∑ i ∈ range (k + 1), w (i + 3) * compSum w (k - i) := by
-      apply Finset.sum_congr rfl
-      intro i _
-      congr 2; omega
-    rw [hS3, h, htail, Nat.sub_zero, show k + 2 - 1 = k + 1 by omega]
-  have hsplit2 : compSum w (k + 2) =
-      (∑ i ∈ range (k + 1), w (i + 2) * compSum w (k - i)) +
-        w 1 * compSum w (k + 1) := by
-    rw [hS2, Finset.sum_range_succ']
-    congr 1
-    apply Finset.sum_congr rfl
-    intro i _
-    congr 2; omega
-  have hsumw : ∑ i ∈ range (k + 1), w (i + 3) * compSum w (k - i) =
-      a * (∑ i ∈ range (k + 1), w (i + 2) * compSum w (k - i)) +
-        b * compSum w (k + 1) := by
-    have h1 : (∑ i ∈ range (k + 1), w (i + 3) * compSum w (k - i)) =
-        ∑ i ∈ range (k + 1), (a * w (i + 2) + b * w (i + 1)) * compSum w (k - i) := by
-      apply Finset.sum_congr rfl
-      intro i _
-      rw [hw (i + 1) (by omega)]
-    rw [h1]
-    simp only [add_mul, Finset.sum_add_distrib, mul_assoc]
-    rw [← Finset.mul_sum, ← Finset.mul_sum, ← hS1]
-  linear_combination hexp + hsumw - a * hsplit2
 
 /-- The first weight satisfies `w (j + 2) = 2√2 * w (j + 1) - 2 * w j`. -/
 private lemma weightOne_recurrence (j : ℕ) (hj : 1 ≤ j) :
@@ -209,9 +114,11 @@ private lemma weightTwo_recurrence (j : ℕ) (_hj : 1 ≤ j) :
 
 /-- The first composition sum satisfies the `√2` recurrence. -/
 private lemma compSum_weightOne_recurrence (k : ℕ) :
-    compSum weightOne (k + 3) =
-      2 * Real.sqrt 2 * compSum weightOne (k + 2) - compSum weightOne (k + 1) := by
-  have h := compSum_recurrence weightOne (2 * Real.sqrt 2) (-2) weightOne_recurrence k
+    compositionWeightedSum weightOne (k + 3) =
+      2 * Real.sqrt 2 * compositionWeightedSum weightOne (k + 2) -
+        compositionWeightedSum weightOne (k + 1) := by
+  have h := compositionWeightedSum_recurrence weightOne (2 * Real.sqrt 2) (-2)
+    weightOne_recurrence k
   have hw1 : weightOne 1 = 0 := by rw [weightOne]; norm_num
   have hw2 : weightOne 2 = 1 := by rw [weightOne]; norm_num
   rw [hw1, hw2] at h
@@ -219,9 +126,11 @@ private lemma compSum_weightOne_recurrence (k : ℕ) :
 
 /-- The second composition sum satisfies the `√2` recurrence. -/
 private lemma compSum_weightTwo_recurrence (k : ℕ) :
-    compSum weightTwo (k + 3) =
-      2 * Real.sqrt 2 * compSum weightTwo (k + 2) - compSum weightTwo (k + 1) := by
-  have h := compSum_recurrence weightTwo (Real.sqrt 2) (-1 / 2) weightTwo_recurrence k
+    compositionWeightedSum weightTwo (k + 3) =
+      2 * Real.sqrt 2 * compositionWeightedSum weightTwo (k + 2) -
+        compositionWeightedSum weightTwo (k + 1) := by
+  have h := compositionWeightedSum_recurrence weightTwo (Real.sqrt 2) (-1 / 2)
+    weightTwo_recurrence k
   have hw1 : weightTwo 1 = Real.sqrt 2 := by
     have h : weightTwo 1 = (2 : ℝ) / Real.sqrt 2 := by
       rw [weightTwo]
@@ -231,34 +140,35 @@ private lemma compSum_weightTwo_recurrence (k : ℕ) :
     rw [weightTwo_eq, div_pow, sq_sqrt_two]
     norm_num
   rw [hw1, hw2] at h
-  have hcoef : (Real.sqrt 2 + Real.sqrt 2) * compSum weightTwo (k + 2) +
-      (3 / 2 - Real.sqrt 2 * Real.sqrt 2 + -1 / 2) * compSum weightTwo (k + 1) =
-      2 * Real.sqrt 2 * compSum weightTwo (k + 2) - compSum weightTwo (k + 1) := by
-    linear_combination -compSum weightTwo (k + 1) * sq_sqrt_two
+  have hcoef : (Real.sqrt 2 + Real.sqrt 2) * compositionWeightedSum weightTwo (k + 2) +
+      (3 / 2 - Real.sqrt 2 * Real.sqrt 2 + -1 / 2) * compositionWeightedSum weightTwo (k + 1) =
+      2 * Real.sqrt 2 * compositionWeightedSum weightTwo (k + 2) -
+        compositionWeightedSum weightTwo (k + 1) := by
+    linear_combination -compositionWeightedSum weightTwo (k + 1) * sq_sqrt_two
   rw [hcoef] at h
   exact h
 
-private lemma compSum_weightOne_one : compSum weightOne 1 = 0 := by
-  have h := compSum_succ weightOne 0
+private lemma compSum_weightOne_one : compositionWeightedSum weightOne 1 = 0 := by
+  have h := compositionWeightedSum_succ weightOne 0
   simp only [Finset.sum_range_one, Nat.sub_zero, zero_add] at h
-  rw [compSum_zero] at h
+  rw [compositionWeightedSum_zero] at h
   have hw1 : weightOne 1 = 0 := by rw [weightOne]; norm_num
   rw [hw1] at h
   simpa using h
 
-private lemma compSum_weightOne_two : compSum weightOne 2 = 1 := by
-  have h := compSum_succ weightOne 1
+private lemma compSum_weightOne_two : compositionWeightedSum weightOne 2 = 1 := by
+  have h := compositionWeightedSum_succ weightOne 1
   simp only [Finset.sum_range_succ, Nat.sub_zero] at h
-  rw [compSum_weightOne_one, compSum_zero] at h
+  rw [compSum_weightOne_one, compositionWeightedSum_zero] at h
   have hw1 : weightOne 1 = 0 := by rw [weightOne]; norm_num
   have hw2 : weightOne 2 = 1 := by rw [weightOne]; norm_num
   rw [hw1, hw2] at h
   simpa using h
 
-private lemma compSum_weightTwo_one : compSum weightTwo 1 = Real.sqrt 2 := by
-  have h := compSum_succ weightTwo 0
+private lemma compSum_weightTwo_one : compositionWeightedSum weightTwo 1 = Real.sqrt 2 := by
+  have h := compositionWeightedSum_succ weightTwo 0
   simp only [Finset.sum_range_one, Nat.sub_zero, zero_add] at h
-  rw [compSum_zero] at h
+  rw [compositionWeightedSum_zero] at h
   have hw1 : weightTwo 1 = Real.sqrt 2 := by
     have h1 : weightTwo 1 = (2 : ℝ) / Real.sqrt 2 := by
       rw [weightTwo]
@@ -267,10 +177,10 @@ private lemma compSum_weightTwo_one : compSum weightTwo 1 = Real.sqrt 2 := by
   rw [hw1] at h
   simpa using h
 
-private lemma compSum_weightTwo_two : compSum weightTwo 2 = 7 / 2 := by
-  have h := compSum_succ weightTwo 1
+private lemma compSum_weightTwo_two : compositionWeightedSum weightTwo 2 = 7 / 2 := by
+  have h := compositionWeightedSum_succ weightTwo 1
   simp only [Finset.sum_range_succ, Nat.sub_zero] at h
-  rw [compSum_weightTwo_one, compSum_zero] at h
+  rw [compSum_weightTwo_one, compositionWeightedSum_zero] at h
   have hw1 : weightTwo 1 = Real.sqrt 2 := by
     have h1 : weightTwo 1 = (2 : ℝ) / Real.sqrt 2 := by
       rw [weightTwo]
@@ -380,8 +290,8 @@ private lemma targetTwo_rec (n : ℕ) :
 
 /-- The first composition sum equals the first target at two consecutive indices. -/
 private lemma compSum_weightOne_eq (k : ℕ) :
-    compSum weightOne (k + 1) = targetOne (k + 1) ∧
-      compSum weightOne (k + 2) = targetOne (k + 2) := by
+    compositionWeightedSum weightOne (k + 1) = targetOne (k + 1) ∧
+      compositionWeightedSum weightOne (k + 2) = targetOne (k + 2) := by
   induction k with
   | zero =>
     constructor
@@ -391,13 +301,13 @@ private lemma compSum_weightOne_eq (k : ℕ) :
       simp [targetOne, pellLucas]
   | succ k ih =>
     refine ⟨ih.2, ?_⟩
-    change compSum weightOne (k + 3) = targetOne (k + 3)
+    change compositionWeightedSum weightOne (k + 3) = targetOne (k + 3)
     rw [compSum_weightOne_recurrence k, targetOne_rec k, ih.1, ih.2]
 
 /-- The second composition sum equals the second target at two consecutive indices. -/
 private lemma compSum_weightTwo_eq (k : ℕ) :
-    compSum weightTwo (k + 1) = targetTwo (k + 1) ∧
-      compSum weightTwo (k + 2) = targetTwo (k + 2) := by
+    compositionWeightedSum weightTwo (k + 1) = targetTwo (k + 1) ∧
+      compositionWeightedSum weightTwo (k + 2) = targetTwo (k + 2) := by
   induction k with
   | zero =>
     constructor
@@ -408,17 +318,8 @@ private lemma compSum_weightTwo_eq (k : ℕ) :
       norm_num
   | succ k ih =>
     refine ⟨ih.2, ?_⟩
-    change compSum weightTwo (k + 3) = targetTwo (k + 3)
+    change compositionWeightedSum weightTwo (k + 3) = targetTwo (k + 3)
     rw [compSum_weightTwo_recurrence k, targetTwo_rec k, ih.1, ih.2]
-
-/-- A composition sum over lists of parts, as a product over part indices. -/
-private lemma compSum_eq (w : ℕ → ℝ) (n : ℕ) :
-    compSum w n = ∑ c : Composition n, ∏ i : Fin c.length, w (c.blocksFun i) := by
-  unfold compSum
-  apply Finset.sum_congr rfl
-  intro c _
-  rw [← c.ofFn_blocksFun, List.map_ofFn, List.prod_ofFn]
-  simp only [Function.comp_apply]
 
 end pell_pellLucas_composition_sums_sqrt_two
 
@@ -450,11 +351,13 @@ public theorem pell_pellLucas_composition_sums_sqrt_two (n : ℕ) (hn : 1 ≤ n)
   constructor
   · rw [show (∑ c : Composition (k + 1), ∏ i : Fin c.length,
         ((c.blocksFun i : ℝ) - 1) * Real.sqrt 2 ^ (c.blocksFun i - 2)) =
-        compSum weightOne (k + 1) from (compSum_eq weightOne (k + 1)).symm]
+        compositionWeightedSum weightOne (k + 1) from
+          (compositionWeightedSum_eq_sum_prod weightOne (k + 1)).symm]
     exact (compSum_weightOne_eq k).1
   · rw [show (∑ c : Composition (k + 1), ∏ i : Fin c.length,
         ((c.blocksFun i : ℝ) + 1) / Real.sqrt 2 ^ c.blocksFun i) =
-        compSum weightTwo (k + 1) from (compSum_eq weightTwo (k + 1)).symm]
+        compositionWeightedSum weightTwo (k + 1) from
+          (compositionWeightedSum_eq_sum_prod weightTwo (k + 1)).symm]
     exact (compSum_weightTwo_eq k).1
 
 end MetaMathlibExt

@@ -14,6 +14,7 @@ public import MathlibExt.NumberTheory.GibonacciNumber
 import Mathlib.RingTheory.PowerSeries.Basic
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
+import MathlibExt.Combinatorics.Enumerative.CompositionWeightedSum
 import MathlibExt.NumberTheory.GibonacciCassini
 import MathlibExt.NumberTheory.HoradamCompositionSumRecurrence
 
@@ -41,7 +42,9 @@ For the latter, the root must differ from $G_m$ if $m < 4$.
   identity cited by Guyer and Mbirika.
   https://www.fq.math.ca/Scanned/37-2/rabinowitz2.pdf
 * `MathlibExt.NumberTheory.HoradamCompositionSumRecurrence` supplies the public recurrence
-  from Theorem 1; `MathlibExt.NumberTheory.GibonacciCassini` supplies the Cassini identity.
+  from Theorem 1; `MathlibExt.NumberTheory.GibonacciCassini` supplies the Cassini identity;
+  `MathlibExt.Combinatorics.Enumerative.CompositionWeightedSum` supplies the weighted
+  composition sums and their split by the first part.
 -/
 
 namespace MetaMathlibExt
@@ -52,70 +55,26 @@ namespace gibonacci_add_eq_composition_sum
 
 open Finset PowerSeries
 
-private def prepend (n : ℕ) (p : Σ i : Fin (n + 1), Composition (n - i.val)) :
-    Composition (n + 1) :=
-  ((Composition.single (p.1.val + 1) (Nat.succ_pos _)).append p.2).cast (by
-    have := p.1.isLt
-    omega)
-
--- A nonempty composition is determined by its first part and the remaining composition.
-private lemma prepend_bijective (n : ℕ) : Function.Bijective (prepend n) := by
-  constructor
-  · rintro ⟨i, c⟩ ⟨j, d⟩ h
-    have hblocks := congrArg Composition.blocks h
-    change (i.val + 1) :: c.blocks = (j.val + 1) :: d.blocks at hblocks
-    obtain ⟨hij, hcd⟩ := List.cons.inj hblocks
-    have : i = j := Fin.ext (by omega)
-    subst j
-    rw [Composition.ext hcd]
-  · rintro ⟨l, hpos, hsum⟩
-    obtain _ | ⟨b, l⟩ := l
-    · simp at hsum
-    cases b with
-    | zero => simp at hpos
-    | succ i =>
-      simp only [List.sum_cons] at hsum
-      let c : Composition (n - i) :=
-        ⟨l, fun h => hpos (List.mem_cons_of_mem _ h), by omega⟩
-      exact ⟨⟨⟨i, by omega⟩, c⟩, rfl⟩
-
-private noncomputable def compositionSum (w : ℕ → ℂ) (n : ℕ) : ℂ :=
-  ∑ c : Composition n, (c.blocks.map w).prod
-
-private lemma compositionSum_zero (w : ℕ → ℂ) : compositionSum w 0 = 1 := by
-  simp [compositionSum, (Composition.blocks_eq_nil _).mpr rfl, composition_card]
-
-private lemma compositionSum_succ (w : ℕ → ℂ) (n : ℕ) :
-    compositionSum w (n + 1) =
-      ∑ i ∈ range (n + 1), w (i + 1) * compositionSum w (n - i) := by
-  let e := Equiv.ofBijective (prepend n) (prepend_bijective n)
-  unfold compositionSum
-  rw [← e.sum_comp, Fintype.sum_sigma, Finset.sum_range]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [Finset.mul_sum]
-  refine Finset.sum_congr rfl fun c _ => ?_
-  change (((i.val + 1) :: c.blocks).map w).prod = _
-  rw [List.map_cons, List.prod_cons]
-
 private lemma compositionSeries (w : ℕ → ℂ) :
-    mk (compositionSum w) = 1 + X * (mk (fun j => w (j + 1)) * mk (compositionSum w)) := by
+    mk (compositionWeightedSum w) =
+      1 + X * (mk (fun j => w (j + 1)) * mk (compositionWeightedSum w)) := by
   ext n
   cases n with
-  | zero => simp [compositionSum_zero]
+  | zero => simp [compositionWeightedSum_zero]
   | succ n =>
     rw [map_add, coeff_succ_X_mul, coeff_mk, coeff_one, ite_eq_right (Nat.succ_ne_zero _),
       zero_add, coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ
-        (fun i j => coeff i (mk fun k => w (k + 1)) * coeff j (mk (compositionSum w)))]
-    simpa only [coeff_mk] using compositionSum_succ w n
+        (fun i j => coeff i (mk fun k => w (k + 1)) * coeff j (mk (compositionWeightedSum w)))]
+    simpa only [coeff_mk] using compositionWeightedSum_succ w n
 
 private def weight (a D x : ℂ) (j : ℕ) : ℂ := (D * j + a) * x ^ (j - 1)
 
 -- Clearing the geometric denominators gives a quadratic equation for the composition series.
 private lemma weightedSeries (a D x : ℂ) :
-    let S := mk (compositionSum (weight a D x))
+    let S := mk (compositionWeightedSum (weight a D x))
     S * (1 - C (2 * x + (a + D)) * X + C (x ^ 2 + a * x) * X ^ 2) =
       1 - C (2 * x) * X + C (x ^ 2) * X ^ 2 := by
-  let S := mk (compositionSum (weight a D x))
+  let S := mk (compositionWeightedSum (weight a D x))
   let W := mk (fun j => weight a D x (j + 1))
   let T : ℂ⟦X⟧ := 1 - C x * X
   change S * _ = _
@@ -145,21 +104,21 @@ private lemma weightedSeries (a D x : ℂ) :
     _ = _ := by rw [hS, one_mul, hT]
 
 private lemma weightedSum_initial (a D x : ℂ) :
-    let S := compositionSum (weight a D x)
+    let S := compositionWeightedSum (weight a D x)
     S 1 = a + D ∧ S 2 = (a + D) ^ 2 + (a + 2 * D) * x := by
-  let S := compositionSum (weight a D x)
+  let S := compositionWeightedSum (weight a D x)
   have h := weightedSeries a D x
   change mk S * _ = _ at h
   rw [mul_add, mul_sub, mul_one, ← mul_assoc, ← mul_assoc] at h
   have hs1 : S 1 = a + D := by
-    change compositionSum (weight a D x) (0 + 1) = _
-    rw [compositionSum_succ]
-    simp [weight, compositionSum_zero, add_comm]
+    change compositionWeightedSum (weight a D x) (0 + 1) = _
+    rw [compositionWeightedSum_succ]
+    simp [weight, compositionWeightedSum_zero, add_comm]
   refine ⟨hs1, ?_⟩
   have h2 := congrArg (coeff 2) h
   simp (disch := omega) only [map_add (coeff _), map_sub (coeff _), coeff_mk,
     coeff_succ_mul_X, coeff_mul_C, coeff_mul_X_pow', coeff_one, coeff_C, hs1,
-    show S 0 = 1 from compositionSum_zero _, Nat.sub_self, ite_true] at h2
+    show S 0 = 1 from compositionWeightedSum_zero _, Nat.sub_self, ite_true] at h2
   norm_num at h2
   linear_combination h2
 
@@ -206,13 +165,13 @@ private lemma scaledSum (r s a b D : ℂ) (hD : D ^ 2 = a ^ 2 + r * a * b - s * 
     (hg : ∀ k, g (k + 2) = r * g (k + 1) + s * g k) (n : ℕ) (hn : 1 ≤ n) :
     let B := a + D
     let A := r * b + 2 * B
-    compositionSum (weight a D (-B ^ 2 / A)) n =
+    compositionWeightedSum (weight a D (-B ^ 2 / A)) n =
       A / b ^ 2 * (b * B / A) ^ n * g n := by
   let B := a + D
   let A := r * b + 2 * B
   let x := -B ^ 2 / A
   let q := b * B / A
-  let W := compositionSum (weight a D x)
+  let W := compositionWeightedSum (weight a D x)
   change W n = A / b ^ 2 * q ^ n * g n
   change A ≠ 0 at hA
   change B ≠ 0 at hB
@@ -251,7 +210,7 @@ private lemma scaledSum (r s a b D : ℂ) (hD : D ^ 2 = a ^ 2 + r * a * b - s * 
       (k + 3) (by omega)
     rw [he, hRB, show 2 * x / 2 = x by ring, show B + -a = D by dsimp only [B]; ring,
       show k + 3 - 1 = k + 2 by omega, show k + 3 - 2 = k + 1 by omega] at h
-    simpa only [W, compositionSum, weight_prod, sub_neg_eq_add] using h
+    simpa only [W, compositionWeightedSum, weight_prod, sub_neg_eq_add] using h
   obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
   clear hn
   induction k using Nat.twoStepInduction with
@@ -354,11 +313,11 @@ public theorem gibonacci_add_eq_composition_sum (y z : ℤ) (hy : 0 ≤ y) (hz :
     (by simpa only [g, one_mul, add_comm 2 m] using hnext)
     (by simpa only [one_mul] using hg) n hn
   simp only [one_mul] at hscaled
-  change compositionSum (weight a D x) n = A / b ^ 2 * (b * B / A) ^ n * g n at hscaled
+  change compositionWeightedSum (weight a D x) n = A / b ^ 2 * (b * B / A) ^ n * g n at hscaled
   have hsum :
       (∑ c : Composition n, x ^ (n - c.length) *
         ∏ i : Fin c.length, (D * (c.blocksFun i : ℂ) + a)) =
-      compositionSum (weight a D x) n :=
+      compositionWeightedSum (weight a D x) n :=
     Finset.sum_congr rfl fun c _ => (weight_prod a D x c).symm
   rw [hnext, show b + a + a + 2 * D = A by dsimp only [A, B]; ring]
   change g n = A ^ (n - 1) / (b ^ ((n : ℤ) - 2) * B ^ n) * _
@@ -464,7 +423,7 @@ public theorem gibonacci_two_mul_add_eq_composition_sum (y z : ℤ) (hy : 0 ≤ 
   have hsum :
       (∑ c : Composition n, x ^ (n - c.length) *
         ∏ i : Fin c.length, (F * (c.blocksFun i : ℂ) - G m)) =
-      compositionSum (weight a F x) n := by
+      compositionWeightedSum (weight a F x) n := by
     refine Finset.sum_congr rfl fun c _ => ?_
     simpa only [a, sub_eq_add_neg] using (weight_prod a F x c).symm
   change g n = (G (m + 3) + G (m + 1) + 2 * F) ^ (n - 1) / (b ^ ((n : ℤ) - 2) * B ^ n) * _

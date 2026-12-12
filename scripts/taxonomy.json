@@ -21358,6 +21358,7 @@
   "MathlibExt/NumberTheory/DelannoyPrimeCubeGeneralIndex": {"to": "NumberTheory/congruences/congruences-modular-arithmetic", "title": "Congruences for Delannoy numbers"},
   "MathlibExt/NumberTheory/DelannoyTriangle": {"to": "NumberTheory/congruences/congruences-modular-arithmetic", "title": "Congruences for Delannoy numbers"},
   "MathlibExt/NumberTheory/DelannoyTrinomialLegendre": {"to": "NumberTheory/congruences/congruences-modular-arithmetic", "title": "Congruences for Delannoy numbers"},
+  "MathlibExt/NumberTheory/DeterminantalRecurrentSequencesCompositionSumSuccMulTwoZpow": {"to": "NumberTheory/linear-recurrences/second-order-sequences", "title": "Toeplitz–Hessenberg determinants of recurrences"},
   "MathlibExt/NumberTheory/DeterminantalRecurrentSequencesFibJacobsthalPellCompositionSums": {"to": "NumberTheory/linear-recurrences/second-order-sequences", "title": "Toeplitz–Hessenberg determinants of recurrences"},
   "MathlibExt/NumberTheory/DeterminantalRecurrentSequencesFibLucasAddEqCompositionSum": {"to": "NumberTheory/linear-recurrences/second-order-sequences", "title": "Toeplitz–Hessenberg determinants of recurrences"},
   "MathlibExt/NumberTheory/DeterminantalRecurrentSequencesFibMulAddEqToeplitzHessenbergDetIff": {"to": "NumberTheory/linear-recurrences/second-order-sequences", "title": "Toeplitz–Hessenberg determinants of recurrences"},
