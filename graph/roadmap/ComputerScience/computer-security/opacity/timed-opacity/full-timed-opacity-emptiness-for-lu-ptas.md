@@ -11,7 +11,7 @@ Full timed opacity emptiness stays undecidable for L/U parametric timed automata
 
 ## Proof depends on
 
-- [Time-bounded EF-emptiness of parametric timed automata is undecidable](../../../../TheoryOfComputation/omega-automata-and-games/timed-automata/parametric-timed-automata/time-bounded-ef-emptiness-of-parametric-timed.md)
+- [Time-bounded EF-emptiness of parametric timed automata is undecidable](../../../../TheoryOfComputation/omega-automata-and-games/timed-automata/parametric-timed-automata/time-bounded-ef-emptiness-of-parametric-timed-automata-is-undecidable.md)
 - [Two-counter machines are universal](../../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
 - [Halting is undecidable](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
 
