@@ -27,6 +27,7 @@ concern inverse images and change of group.
 - [The small étale site is subcanonical](small-etale-site-is-subcanonical.md)
 - [The constant sheaf on the small étale site](constant-sheaf-on-the-small-etale-site.md)
 - [The torsor of a Galois covering](torsor-of-a-galois-covering.md)
+- [Descent data and sheaves whose restrictions are representable](descent-data-and-sheaves-with-representable-restrictions.md)
 - [Finite locally constant sheaves are represented by finite étale coverings](finite-locally-constant-sheaves-are-representable.md)
 - [Torsors under a finite group are represented by Galois coverings](torsors-are-represented-by-galois-coverings.md)
 - [Pullback of étale cohomology along a morphism of schemes](pullback-of-etale-cohomology.md)
