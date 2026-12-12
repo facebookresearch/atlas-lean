@@ -64,12 +64,38 @@ example : phenotype genotype (fun _ _ => 3) (fun _ (_ : Fin 2) _ => 1)
     (fun _ => geneEffect) (fun _ => 5) 0 = 10 := by
   norm_num [phenotype, mediatedEffect, genotype, geneEffect, Fin.sum_univ_two]
 
--- Squaring before averaging matters: correlations 0 and −1 capture half the causal variance.
-example : assayedComponents (Finset.univ : Finset (Fin 2))
-    (fun i => if i = 0 then 0 else -1) (3 / 8) (1 / 8) = (3 / 16, 5 / 16) := by
-  norm_num [assayedComponents, meanSquaredGeneticCorrelation, Fin.sum_univ_two]
+-- The two profiles put their entire weight on different markers. Squaring the profiles gives
+-- (4, 0) and (0, 4), of covariance −4 and variance 4 each under uniform marker sampling.
+private def causalProfile (j : Fin 2) (_ : Unit) : ℝ := if j = 0 then 2 else 0
 
-example {G : Type*} (r : G → ℝ) (hm hn : ℝ) : assayedComponents ∅ r hm hn = (0, hn + hm) := by
-  simp [assayedComponents, meanSquaredGeneticCorrelation]
+private def assayedProfile (j : Fin 2) (_ : Unit) : ℝ := if j = 0 then 0 else 2
+
+private lemma profileAnti : squaredProfileCorrelationMean Finset.univ causalProfile
+    assayedProfile = -1 := by
+  unfold squaredProfileCorrelationMean CDIS.correlation
+  simp_rw [variance_eq_integral Measurable.of_discrete.aemeasurable]
+  norm_num [covariance, integral_smul_measure, integral_count, Fin.sum_univ_two, causalProfile,
+    assayedProfile]
+
+-- Across individuals the corresponding scores are twice independent signs. Their squared
+-- correlation is zero, not the −1 in the marker-profile display.
+example : meanSquaredGeneticCorrelation μ (fun j ω => if j = 0 then genotype () ω else geneEffect ω)
+      Finset.univ causalProfile assayedProfile = 0 ∧
+    squaredProfileCorrelationMean Finset.univ causalProfile assayedProfile = -1 := by
+  refine ⟨?_, profileAnti⟩
+  norm_num [meanSquaredGeneticCorrelation, CDIS.correlation, covariance, average,
+    causalProfile, assayedProfile, Fin.sum_univ_two, genotype, geneEffect, Fin.isValue]
+
+-- A negative Methods factor does not describe an allocation into two nonnegative components.
+example : assayedComponentsOfProfiles Finset.univ causalProfile assayedProfile (3 / 8) (1 / 8) =
+    (-3 / 8, 7 / 8) := by
+  norm_num [assayedComponentsOfProfiles, profileAnti, assayedComponents]
+
+example : assayedComponents (1 / 2) (3 / 8) (1 / 8) = (3 / 16, 5 / 16) := by
+  norm_num [assayedComponents]
+
+example {S G : Type*} [Fintype S] (B B' : S → G → ℝ) (hm hn : ℝ) :
+    assayedComponentsOfProfiles ∅ B B' hm hn = (0, hn + hm) := by
+  simp [assayedComponentsOfProfiles, assayedComponents, squaredProfileCorrelationMean]
 
 end ExpressionMediationTest
