@@ -2,6 +2,8 @@
 
 - [The dual of L^1 for a σ-finite measure](dual-of-l1/README.md)
 - [The integral representation of the dual of Lp at interior exponents](dual-lp-interior.md)
+- [Order-interval bounds and additivity for a real $L^p$ functional](order-intervals-for-a-real-lp-functional.md)
+- [Decomposition of a real $L^p$ functional into bounded positive functionals](decomposition-of-a-real-lp-functional.md)
 
 ## Sources
 
