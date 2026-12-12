@@ -6,7 +6,9 @@ $$u_{tt}=a^2u_{xx}\qquad(0<x<L,\ t>0),$$
 
 with stationary endpoints $u(0,t)=u(L,t)=0$ for $t>0$. In the interior the initial displacement is $u(x,0)=f(x)$ and the initial velocity is $u_t(x,0)=g(x)$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Partial derivative along a coordinate axis](../../../Analysis/real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md): take the indicated derivatives with the other coordinate fixed, where those derivatives exist; the initial velocity is the time derivative from the right at $t=0$.
 
