@@ -34,10 +34,10 @@ blueprint = "graph"
 claim = "draft"
 
 [review]
-# Codex reviews only when a maintainer asks for it, so the loop waits for no review bot. The reviewer reads these
-# files as main has them; it reviews only Lean and graph content, so it skips the paths that need a maintainer, and
-# graph-sync batches, which docs/contributing/reviewing.md has verified with scripts/graph/graph_batch.py from main,
-# which it cannot run. The atlas-review-pr skill gives the steps of a review.
+# No review bot reviews the worker's pull requests (Codex review is retired), so the loop waits for none. The reviewer
+# reads these files as main has them; it reviews only Lean and graph content, so it skips the paths that need a
+# maintainer, and graph-sync batches, which docs/contributing/reviewing.md has verified with
+# scripts/graph/graph_batch.py from main, which it cannot run. The atlas-review-pr skill gives the steps of a review.
 guide = ["docs/contributing/reviewing.md", ".agents/skills/atlas-review-pr/SKILL.md",
          ".agents/skills/atlas-security/SKILL.md", "CONTRIBUTING.md",
          "docs/contributing/working.md", "docs/contributing/graph-in-pull-requests.md", "docs/graph/rules.md",
