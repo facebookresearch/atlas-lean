@@ -109,10 +109,11 @@ finite-population chain, which can have simultaneous and multiple mergers. That 
 population's ancestral counts `A^{(N)}_{⌊Nt⌋}` converge to this chain is the source's
 Theorem 2 and is not stated here; only the existence of the limiting chain is.
 
-The chain can explode: with `η(f, k) = 2^{2^k}` for `k ≥ 2` the factory is still admissible
-and the number of lineages reaches infinity in finite time almost surely, so no process with
-finitely many jumps on compacts exists. The summability hypothesis `hη`, which says
-`E log η(f, L) < ∞` for `L ∼ Geo(1/4)`, rules that out by the Lyapunov function
+The chain can explode. For instance the factory with `η(f, 1) = 1`, `f_1 = id` and, for
+`k ≥ 2`, `η(f, k) = 2^{2^k}`, `f_k ≡ 0` (target `p/4`) is admissible, and for `σ > 0` the
+number of lineages started from `n ≥ 1` reaches infinity in finite time almost surely, so no
+process with finitely many jumps on compacts exists. The summability hypothesis `hη`, which
+says `E log η(f, L) < ∞` for `L ∼ Geo(1/4)`, rules that out by the Lyapunov function
 `log(n + 1)`; a doubling `η(f, k) = 2^k` satisfies it. The source does not state this
 condition.
 
@@ -143,9 +144,10 @@ degree `n`,
 (The source also identifies the degree of `V_t` with the ancestral process started at `n`;
 that identification is not part of this statement.)
 
-The summability hypothesis `hη` is the one of `exists_ancestralProcess`: without it the dual
-process can explode and `IsDualProcess` has no witness, which would make the identity
-vacuous. The source does not state it.
+The hypothesis `_hη` is the one of `exists_ancestralProcess`. It is not needed here, since
+`hV` already asks the dual process to have finitely many jumps on compact intervals; it
+records which factories admit such a process, because for `σ > 0` the dual of an exploding
+factory has none. The source does not state it.
 
 Source: J. Koskela, K. Łatuszyński and D. Spanò, "Bernoulli factories and duality in
 Wright–Fisher and Allen–Cahn models of population genetics", *Theoretical Population Biology*
@@ -153,7 +155,7 @@ Wright–Fisher and Allen–Cahn models of population genetics", *Theoretical Po
 arXiv:2306.03539v3, Theorem 3 with (7)–(9). -/
 theorem_wanted duality_pairing_bernsteinVec {σ : ℝ} (hσ : 0 ≤ σ) {F : Factory}
     (hF : F.IsAdmissible)
-    (hη : Summable fun k : ℕ => (3 / 4 : ℝ) ^ k * Real.log (F.η (k + 1))) {probY probV :
+    (_hη : Summable fun k : ℕ => (3 / 4 : ℝ) ^ k * Real.log (F.η (k + 1))) {probY probV :
     Measure Ω} [IsProbabilityMeasure probY]
     [IsProbabilityMeasure probV] {ℱY ℱV : Filtration ℝ≥0 mΩ}
     {Y : ℝ≥0 → Ω → ℝ} {V : ℝ≥0 → Ω → Coeffs}
