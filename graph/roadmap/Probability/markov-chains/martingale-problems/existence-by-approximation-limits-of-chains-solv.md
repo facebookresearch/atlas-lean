@@ -10,7 +10,7 @@ Assume
 2. $X^N_0\Rightarrow\mu$;
 3. the laws of $X^N$ are C-tight in $D([0,T],E)$.
 
-Then every subsequential limit in law $X$ of $(X^N)$ has continuous paths and solves the $(A,\mu)$ [martingale problem](martingale-problems-generic-definition.md) on $[0,T]$ with respect to its natural filtration. Uniqueness for the limit problem is a separate hypothesis; with it, the [diffusion-approximation theorem](diffusion-approximation-framework-process-level.md) gives convergence of the whole sequence.
+Then every subsequential limit in law $X$ of $(X^N)$ has continuous paths and solves the $(A,\mu)$ [martingale problem](martingale-problems-generic-definition.md) on $[0,T]$ with respect to its natural filtration. Uniqueness for the limit problem is a separate hypothesis; with it, the [diffusion-approximation theorem](diffusion-approximation-via-identified-limit-laws.md) gives convergence of the whole sequence.
 
 ## Depends on
 
@@ -20,7 +20,7 @@ Then every subsequential limit in law $X$ of $(X^N)$ has continuous paths and so
 
 ## Proof depends on
 
-- [Diffusion approximation: tightness and a well-posed limit martingale problem give process-level convergence](diffusion-approximation-framework-process-level.md)
+- [Tightness, identification and uniqueness give convergence of the rescaled Markov chains](diffusion-approximation-via-identified-limit-laws.md)
 - [Dynkin martingale of a discrete-time Markov chain](../markov-and-strong-markov-properties/martingale-dynkin.md)
 - [Borel sigma-algebra of D equals the coordinate sigma-algebra; fdd determine laws](../../convergence-of-measures/skorokhod-space/borel-sigma-algebra-of-d-equals-the-coordinate-s.md)
 
