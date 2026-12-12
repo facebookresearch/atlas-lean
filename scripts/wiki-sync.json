@@ -170636,6 +170636,7 @@
 "MetaMathlibExt.shiftedFloorResidueCount_eq_sum_floor_sub": "fa035ae0181ff902",
 "MetaMathlibExt.shiftedFloorResidueCount_modulus_one": "1bc972a64857302f",
 "MetaMathlibExt.shiftedFloorResidueCount_one_asymptotic_series": "3ef19ee5966929b7",
+"MetaMathlibExt.shiftedLegendre_orthogonality": "9aa4aa1a6f25c8c0",
 "MetaMathlibExt.shiftedPadovanSequence": "0e66fc917c6444fb",
 "MetaMathlibExt.shiftedPadovanSequence_add_three": "000e78b11d92e99c",
 "MetaMathlibExt.shiftedPadovanSequence_progression_modEq": "dd614506fc8fd3d2",

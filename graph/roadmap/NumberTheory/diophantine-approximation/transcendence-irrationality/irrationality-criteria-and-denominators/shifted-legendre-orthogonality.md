@@ -14,17 +14,15 @@ $$
 
 In particular, $\int_0^1 P_m(x)\, P_n(x)\, dx = \frac{\delta_{m,n}}{2n+1}$ for all $m, n \in \mathbb{N}$. At $n = 0$, the first condition holds vacuously (only $Q = 0$ has degree $< 0$) and the second gives $\int_0^1 1\,dx = 1$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Shifted Legendre polynomials](shifted-legendre-polynomials.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Shifted Legendre polynomials](shifted-legendre-polynomials.md)
-
-## Proof route
-
-By Rodrigues's formula, $P_n(x) = \frac{1}{n!} \frac{d^n}{dx^n}\bigl(x^n (1-x)^n\bigr)$. Because $x^n(1-x)^n$ and its first $n - 1$ derivatives vanish at $x = 0$ and $x = 1$, $n$-fold integration by parts gives $\int_0^1 P_n(x) Q(x)\,dx = \frac{(-1)^n}{n!} \int_0^1 x^n(1-x)^n Q^{(n)}(x)\,dx$. When $\deg Q < n$, $Q^{(n)} = 0$. When $Q = P_n$, the leading term $(-1)^n \binom{2n}{n} x^n$ gives $P_n^{(n)}(x) = (-1)^n (2n)! / n!$, and the Beta integral $\int_0^1 x^n(1-x)^n\,dx = (n!)^2 / (2n+1)!$ evaluates the product to $1 / (2n+1)$.
 
 ## Sources
 

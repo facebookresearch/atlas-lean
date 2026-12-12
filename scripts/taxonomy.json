@@ -29714,6 +29714,7 @@
   "WantedExt/NumberTheory/Sequences/HkssWeakRigidityWanted": {"to": "NumberTheory/integer-sequences/iterated-self-referential", "title": "Weak rigidity of Ulam sequences"},
   "WantedExt/NumberTheory/Sequences/NoCollatzMCycleWanted": {"to": "NumberTheory/integer-sequences/iterated-self-referential", "title": "Collatz problem"},
   "WantedExt/NumberTheory/ShafarevichRelationRankWanted": {"to": "NumberTheory/algebraic-number-theory/discriminants-ramification", "title": "Class field towers"},
+  "WantedExt/NumberTheory/ShiftedLegendreOrthogonalityWanted": {"to": "NumberTheory/diophantine-approximation/transcendence-irrationality", "title": "Irrationality criteria and denominator control", "folder": "irrationality-criteria-and-denominators"},
   "WantedExt/NumberTheory/ShiftedReciprocalSumIrrationalErdosProblem266Wanted": {"to": "NumberTheory/diophantine-approximation/transcendence-irrationality", "title": "Irrationality of arithmetic series"},
   "WantedExt/NumberTheory/ShiftedZetaMomentsAMR117Problem0006Wanted": {"to": "NumberTheory/zeta-l-functions/riemann-zeta", "title": "Moments and subconvexity of the zeta function"},
   "WantedExt/NumberTheory/SignSequenceDiscrepancyErdosProblem67Wanted": {"to": "NumberTheory/arithmetic-functions/multiplicative-functions", "title": "Completely multiplicative functions"},
