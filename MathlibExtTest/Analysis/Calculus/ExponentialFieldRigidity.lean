@@ -35,6 +35,11 @@ example : let A := Complex.ofRealCLM.comp Complex.reCLM
   simp [A, Complex.real_smul] at h₁ hI
   linarith
 
+-- Every scalar multiple of the identity gives a field with a potential.
+example {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] (a : ℝ) :
+    ∃ F : E → ℝ, ∀ x, HasFDerivAt F (exp (‖x‖ ^ 2) • innerSL ℝ (a • x)) x :=
+  (exact_iff_scalar (a • ContinuousLinearMap.id ℝ E)).mpr ⟨a, fun _ => rfl⟩
+
 -- The zero field still admits all constants and no nonconstant potentials.
 example {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] (F : E → ℝ) :
     (∀ x, HasFDerivAt F (0 : E →L[ℝ] ℝ) x) ↔ ∃ b, ∀ x, F x = b := by
