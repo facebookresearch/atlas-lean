@@ -13,9 +13,10 @@ public import Domains.Biology.Ecology.RandomPreyDiseaseAttractor
 
 /-! # Global well-posedness and pullback attractor targets
 
-Sections are compared almost surely as in the paper's Definition 4. The invariant
-sets are deterministic; the attractor need not be. These are pathwise random ODE
-claims, not claims about an Itô model or a transition density.
+Sections are compared almost surely as in the paper's Definition 4. The absorbing
+bands can be chosen deterministic; attractor sections are invariant under the
+cocycle and can be random. These are pathwise random ODE claims, not claims about
+an Itô model or a transition density.
 
 Source: de Jesus, Silva and Vilarinho, <https://arxiv.org/abs/2007.10188v1>,
 Theorems 1–4 and Propositions 2–9.

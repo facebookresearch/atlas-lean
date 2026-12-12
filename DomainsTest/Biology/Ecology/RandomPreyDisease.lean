@@ -9,7 +9,11 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Biology.Ecology.RandomPreyDiseaseAttractor
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Angle
+import Mathlib.MeasureTheory.Group.AddCircle
+import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Ring
 
 /-! Regression checks with unequal conversion and mortality rates. -/
 
@@ -113,5 +117,86 @@ private noncomputable def recruitment : BoundedRecruitment θ where
 example : susceptibleEquilibrium recruitment p () = 3 := by
   rw [susceptibleEquilibrium_constant recruitment p () 3 (fun _ => rfl)]
   norm_num [p]
+
+-- Uniform phase translates by the elapsed time modulo 2π.
+private abbrev Phase := AddCircle (2 * Real.pi)
+
+private instance : Fact (0 < 2 * Real.pi) := ⟨mul_pos (by norm_num) Real.pi_pos⟩
+
+private noncomputable def phaseLaw : Measure Phase :=
+  (ENNReal.ofReal (2 * Real.pi))⁻¹ • volume
+
+private noncomputable def phaseFlow : NoiseFlow Phase where
+  law := phaseLaw
+  probability := ⟨by
+    unfold phaseLaw
+    rw [smul_apply, AddCircle.measure_univ, smul_eq_mul]
+    exact ENNReal.inv_mul_cancel (by simp [Real.pi_pos]) ENNReal.ofReal_ne_top⟩
+  shift t a := (t : Phase) + a
+  measurable_shift := by
+    have hc : Continuous (fun t : ℝ => (t : Phase)) := Real.Angle.continuous_coe
+    exact ((hc.comp continuous_fst).add continuous_snd).measurable
+  shift_zero a := by rw [AddCircle.coe_zero, zero_add]
+  shift_add t s a := by rw [AddCircle.coe_add, add_assoc]
+  preserving t :=
+    (measurePreserving_add_left (volume : Measure Phase) (t : Phase)).smul_measure _
+
+private noncomputable def phaseRecruitment : BoundedRecruitment phaseFlow where
+  band := band
+  recruitment a := 2 + Real.Angle.sin a
+  measurable_recruitment := by
+    have hc : Continuous (fun a : Phase => Real.Angle.sin a) := Real.Angle.continuous_sin
+    exact (continuous_const.add hc).measurable
+  range a := by
+    induction a using Real.Angle.induction_on with
+    | h x =>
+      have hlo := Real.neg_one_le_sin x
+      have hhi := Real.sin_le_one x
+      norm_num [band, lower, upper, Real.Angle.sin_coe]
+      exact ⟨by linarith, by linarith⟩
+  continuous_path a := by
+    have hc : Continuous (fun t : ℝ => (t : Phase)) := Real.Angle.continuous_coe
+    have hs : Continuous (fun a : Phase => Real.Angle.sin a) := Real.Angle.continuous_sin
+    exact continuous_const.add (hs.comp (hc.add continuous_const))
+
+private theorem phaseHistory (s : ℝ) : phaseRecruitment.recruitment (phaseFlow.shift s 0) =
+    2 + Real.sin s := by
+  have h : phaseFlow.shift s (0 : Phase) = (s : Phase) :=
+    add_zero (s : Phase)
+  rw [h]
+  change 2 + Real.Angle.sin (s : Real.Angle) = 2 + Real.sin s
+  rw [Real.Angle.sin_coe]
+
+-- At phase zero the current recruitment is 2, but the pullback equilibrium is 3/2.
+example : susceptibleEquilibrium phaseRecruitment p 0 = 3 / 2 ∧
+    phaseRecruitment.recruitment 0 / p.mu = 2 := by
+  constructor
+  · have hi := (susceptibleEquilibrium_bounds phaseRecruitment p 0).1
+    simp only [phaseHistory, p, one_mul] at hi
+    let primitive := fun s : ℝ => Real.exp s * (2 + (Real.sin s - Real.cos s) / 2)
+    have hd (s : ℝ) : HasDerivAt primitive ((2 + Real.sin s) * Real.exp s) s := by
+      have h := (Real.hasDerivAt_exp s).fun_mul
+        ((((Real.hasDerivAt_sin s).fun_sub (Real.hasDerivAt_cos s)).div_const 2).const_add 2)
+      convert h using 1
+      ring
+    have hb : Filter.Tendsto primitive Filter.atBot (nhds 0) := by
+      apply squeeze_zero_norm' (a := fun s => Real.exp s * 3)
+      · exact Filter.Eventually.of_forall fun s => by
+          have hs₁ := Real.neg_one_le_sin s
+          have hs₂ := Real.sin_le_one s
+          have hc₁ := Real.neg_one_le_cos s
+          have hc₂ := Real.cos_le_one s
+          have h : |2 + (Real.sin s - Real.cos s) / 2| ≤ 3 :=
+            abs_le.mpr ⟨by linarith, by linarith⟩
+          rw [Real.norm_eq_abs, show primitive s = _ from rfl, abs_mul,
+            abs_of_nonneg (Real.exp_pos s).le]
+          exact mul_le_mul_of_nonneg_left h (Real.exp_pos s).le
+      · simpa only [zero_mul] using Real.tendsto_exp_atBot.mul_const (3 : ℝ)
+    unfold susceptibleEquilibrium
+    simp only [phaseHistory, p, one_mul]
+    rw [integral_Iic_of_hasDerivAt_of_tendsto' (fun s _ => hd s) hi hb]
+    norm_num [primitive]
+  · change (2 + Real.Angle.sin 0) / 1 = (2 : ℝ)
+    simp
 
 end DomainsTest.Biology.Ecology.RandomPreyDisease
