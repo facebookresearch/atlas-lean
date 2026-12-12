@@ -156,7 +156,9 @@ Then for almost every $t \in [0, T]$ and every out-neighbour $j$ of $i$:
 In particular, if $g_{ij}(y) = y^2/2$ for all $i, j$, then
 $w^*_{ij}(t) = \min\{a_{ij}, \max\{0, a_{ij} - \phi_{ij}(t)\}\}$ for almost every $t$.
 
-The positivity of $T$, $a$, $\beta$ and $\delta$, the bounds on $p^0$, the monotonicity and
+The bounds $p^0 \in [0, 1]^N$ and the positivity of $\beta$ and $\delta$ keep every trajectory,
+under every admissible weight profile, in $[0, 1]^N$, where $f_i$ is given (the source takes
+$f_i : [0, 1] \to \mathbb R_{\ge 0}$). The positivity of $T$ and $a$, the monotonicity and
 nonnegativity of $f_i$, and the nonnegativity and minimum at $0$ of $g_{ij}$ are the model's
 assumptions; the weight rule does not use them (their names start with `_`). The source's $f_i$
 is differentiable; the statement asks for a continuous derivative, the regularity under which
@@ -171,8 +173,8 @@ indices, which Theorem 2 carries. -/
 public theorem_wanted nash_link_weight_rule (out : Fin N → Finset (Fin N))
     (a : Fin N → Fin N → ℝ) (β δ : Fin N → ℝ) (f : Fin N → ℝ → ℝ)
     (g : Fin N → Fin N → ℝ → ℝ) (p₀ : Fin N → ℝ) (T : ℝ) (_hT : 0 < T)
-    (_ha : ∀ i, ∀ j ∈ out i, 0 < a i j) (_hβ : ∀ j, 0 < β j) (_hδ : ∀ i, 0 < δ i)
-    (_hp₀ : ∀ i, p₀ i ∈ Icc 0 1)
+    (_ha : ∀ i, ∀ j ∈ out i, 0 < a i j) (hβ : ∀ j, 0 < β j) (hδ : ∀ i, 0 < δ i)
+    (hp₀ : ∀ i, p₀ i ∈ Icc 0 1)
     (hf : ∀ i, ContDiffOn ℝ 1 (f i) (Icc 0 1)) (_hf_mono : ∀ i, MonotoneOn (f i) (Icc 0 1))
     (_hf_nonneg : ∀ i, ∀ y ∈ Icc (0 : ℝ) 1, 0 ≤ f i y)
     (hg : ∀ i j, Differentiable ℝ (g i j)) (hg_convex : ∀ i j, StrictConvexOn ℝ univ (g i j))
