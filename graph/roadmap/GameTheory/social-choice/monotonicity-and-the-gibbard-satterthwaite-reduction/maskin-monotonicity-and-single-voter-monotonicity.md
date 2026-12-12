@@ -4,7 +4,7 @@ Let $A$ be a set of alternatives and $V$ a set of voters. A [social choice funct
 
 ## Remarks
 
-The companion notion: $F$ is *single-voter monotone* if, whenever two profiles $P$ and $Q$ differ only in the ranking of one voter $i$ and $F(P) \ne F(Q)$, voter $i$ ranks $F(P)$ above $F(Q)$ at $P_i$ and $F(Q)$ above $F(P)$ at $Q_i$. It is stated in Lean by `MathlibExt.GameTheory.SocialChoice.GibbardSatterthwaiteWanted.IsSingleVoterMonotone`, which has no page yet. [Strategy-proofness is equivalent to single-voter and Maskin monotonicity](strategy-proofness-is-equivalent-to-single-voter-and-maskin-monotonicity.md) relates the two notions.
+[Strategy-proofness is equivalent to single-voter and Maskin monotonicity](strategy-proofness-is-equivalent-to-single-voter-and-maskin-monotonicity.md) relates Maskin monotonicity to single-voter monotonicity.
 
 ## Sources
 
