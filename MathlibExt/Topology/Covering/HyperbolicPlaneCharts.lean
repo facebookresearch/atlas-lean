@@ -163,7 +163,7 @@ lemma cylinder_overlap (t u : ℝ) (h : 0 < u) :
   · change Real.exp (-t) * u = Real.exp (Real.log u - t)
     rw [Real.exp_neg, Real.exp_sub, Real.exp_log h, div_eq_inv_mul]
 
-/-- **Open embedding of each cylinder of axis orbits.**
+/-- **Each signed half-plane cylinder embeds openly in the quotient.**
 The four cylinder parametrizations are open embeddings: each gives the usual cylinder
 topology on its open image in the orbit space.
 
@@ -237,8 +237,8 @@ Every orbit is a closed point of the orbit space of the punctured plane. Thus th
 satisfies the first separation axiom, even though it is not Hausdorff.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author's online edition, §1.3, Exercise 25, p. 81, for the non-Hausdorff quotient and its
-four cylinder subspaces. Closedness of every point is derived here. -/
+author's online edition, §1.3, Exercise 25, p. 81, poses the non-Hausdorffness and the
+four-cylinder description. Closedness of every point is derived here. -/
 theorem t1Space : T1Space Space := by
   have : Fact (0 < period) := ⟨period_pos⟩
   apply t1Space_iff_exists_open.mpr

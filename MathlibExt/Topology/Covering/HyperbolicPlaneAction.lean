@@ -11,6 +11,7 @@ module
 public import Mathlib.Topology.Covering.Quotient
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.Topology.Covering.AddCircle
 
 /-!
 # A covering action with non-Hausdorff orbit space
@@ -133,21 +134,16 @@ theorem quotientCovering : IsAddQuotientCoveringMap project ℤ where
   apply_eq_iff_mem_orbit := Quotient.eq
   disjoint z := by
     obtain ⟨v, hv⟩ := coord_ne_zero z
-    let w := clock v z
-    let U := {x | coord v x ≠ 0} ∩ (clock v ⁻¹' Ioo (w - 1 / 2) (w + 1 / 2))
-    have hU : U ∈ 𝓝 z := inter_mem ((isOpen_ne.preimage (continuous_coord v)).mem_nhds hv)
-      ((continuousAt_clock v z hv).preimage_mem_nhds (Ioo_mem_nhds (by dsimp [w]; linarith)
-        (by dsimp [w]; linarith)))
-    refine ⟨U, hU, ?_⟩
+    obtain ⟨W, hW, sep⟩ := (AddCircle.isAddQuotientCoveringMap_coe (1 : ℝ)).disjoint (clock v z)
+    refine ⟨{x | coord v x ≠ 0} ∩ (clock v ⁻¹' W),
+      inter_mem ((isOpen_ne.preimage (continuous_coord v)).mem_nhds hv)
+        ((continuousAt_clock v z hv).preimage_mem_nhds hW), ?_⟩
     rintro n ⟨_, ⟨x, hx, rfl⟩, hy⟩
-    have h := clock_move v x hx.1 (n : ℝ)
-    have hy' : w - 1 / 2 < clock v (move n x) ∧ clock v (move n x) < w + 1 / 2 := hy.2
-    have hx' : w - 1 / 2 < clock v x ∧ clock v x < w + 1 / 2 := hx.2
-    have lo : (-1 : ℝ) < n := by linarith [hy'.1, hx'.2]
-    have hi : (n : ℝ) < 1 := by linarith [hy'.2, hx'.1]
-    have h1 : (-1 : ℤ) < n := by exact_mod_cast lo
-    have h2 : n < (1 : ℤ) := by exact_mod_cast hi
-    omega
+    let k : AddSubgroup.zmultiples (1 : ℝ) := ⟨n • 1, AddSubgroup.zsmul_mem_zmultiples _ _⟩
+    have eq : k +ᵥ clock v x = clock v (move n x) := by
+      change n • (1 : ℝ) + _ = _; rw [clock_move v x hx.1]; simp [zsmul_eq_mul, add_comm]
+    have hk := sep k ⟨_, ⟨_, hx.2, eq⟩, hy.2⟩
+    simpa [k, zsmul_eq_mul] using congrArg Subtype.val hk
 
 -- Parameterize the two punctured axes for the nonseparation statement.
 @[expose] def horizontal (a : ℝ) (ha : a ≠ 0) : Plane := ⟨(a, 0), fun h => ha (congrArg Prod.fst h)⟩

@@ -13,7 +13,7 @@ public import Mathlib.Topology.Homotopy.Lifting
 import Mathlib.Analysis.Complex.CoveringMap
 import Mathlib.Analysis.Convex.Contractible
 import Mathlib.GroupTheory.NoncommCoprod
-import MathlibExt.Topology.Covering.DeckTransformations
+import Mathlib.GroupTheory.GroupExtension.Basic
 import MathlibExt.AlgebraicTopology.FundamentalGroupoid.FundamentalGroupIso
 import MathlibExt.AlgebraicTopology.FundamentalGroupoid.PathTransportNaturality
 
@@ -63,8 +63,9 @@ A loop based at the orbit of $z$ lifts from $z$ to a unique integer translate of
 Sending its based homotopy class to this integer gives a homomorphism to the integers.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author's online edition, §1.3, Proposition 1.40(c), p. 72, for the endpoint description
-for covering actions, specialized here to the dilation in Exercise 25, p. 81. -/
+author's online edition, §1.3, proof of Proposition 1.39(b), p. 71, for the endpoint
+assignment, and Proposition 1.40(c), p. 72, for the quotient-group identification, specialized
+here to the dilation of Exercise 25, p. 81. -/
 abbrev displacement (z : Plane) : FundamentalGroup Space (project z) →* Multiplicative ℤ :=
   MulOpposite.opMulEquiv.symm.toMonoidHom.comp (quotientCovering.fundamentalGroupToMulOpposite
     (⟨z, rfl⟩ : project ⁻¹' {project z}))
@@ -89,10 +90,11 @@ private lemma incl_injective (z : Plane) : Injective (incl z) := by
 private lemma mem_range_iff (z : Plane) (x : FundamentalGroup Space (project z)) :
     x ∈ (incl z).range ↔ displacement z x = 1 := by
   let e : project ⁻¹' {project z} := ⟨z, rfl⟩
-  have h := quotientCovering.isCoveringMap.mem_range_mapOfEq_iff_monodromy_eq e x
-  rw [FundamentalGroup.mapOfEq_rfl] at h
-  refine h.trans ((quotientCovering.fundamentalGroupToMulOpposite_eq_one_iff
-    (e := e) (γ := x)).symm.trans ?_)
+  have hk := (quotientCovering.ker_fundamentalGroupToMulOpposite e).trans
+    (quotientCovering.ker_monodromyPerm e)
+  rw [FundamentalGroup.mapOfEq_rfl] at hk
+  change x ∈ (FundamentalGroup.map projection z).range ↔ _
+  rw [← hk, MonoidHom.mem_ker]
   exact MulOpposite.unop_injective.eq_iff.symm
 
 private lemma commute_period (z : Plane) (x : FundamentalGroup Plane z) :
@@ -113,24 +115,12 @@ private def combine (z : Plane) := (incl z).noncommCoprod (sectionMap z)
   (fun x n => (commute_period z x).zpow_right n.toAdd)
 
 private lemma combine_bijective (z : Plane) : Bijective (combine z) := by
-  have delta (x : FundamentalGroup Plane z) : displacement z (incl z x) = 1 :=
-    (mem_range_iff z _).mp ⟨x, rfl⟩
-  have level (p : FundamentalGroup Plane z × Multiplicative ℤ) :
-      displacement z (combine z p) = p.2 := by
-    change displacement z (incl z p.1 * sectionMap z p.2) = _
-    rw [map_mul, delta, one_mul, displacement_section]
-  constructor
-  · rintro ⟨x, n⟩ ⟨y, m⟩ h
-    have he : n = m := (level _).symm.trans ((congrArg (displacement z) h).trans (level _))
-    subst m
-    refine Prod.ext ?_ rfl
-    exact incl_injective z (mul_right_cancel (show incl z x * sectionMap z n = _ from h))
-  · intro g
-    let n := displacement z g
-    have e : displacement z (g * (sectionMap z n)⁻¹) = 1 := by rw [map_mul, map_inv,
-      displacement_section, mul_inv_cancel]
-    obtain ⟨x, hx⟩ := (mem_range_iff z _).mpr e
-    refine ⟨(x, n), ?_⟩; change incl z x * sectionMap z n = g; rw [hx, inv_mul_cancel_right]
+  let E : GroupExtension (FundamentalGroup Plane z) (FundamentalGroup Space (project z))
+      (Multiplicative ℤ) :=
+    ⟨incl z, displacement z, incl_injective z, Subgroup.ext (mem_range_iff z),
+      fun n ↦ ⟨_, displacement_section z n⟩⟩
+  let s : E.Splitting := { sectionMap z with rightInverse_rightHom := displacement_section z }
+  exact s.semidirectProductMulEquiv.bijective.comp SemidirectProduct.equivProd.symm.bijective
 
 private def toComplex : Plane ≃ₜ {v : ℂ // v ≠ 0} :=
   Complex.equivRealProdCLM.symm.toHomeomorph.subtype fun _ =>
@@ -246,8 +236,9 @@ fundamental group identification is the signed number of dilation steps between 
 initial and final points of the lift from the chosen representative.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author's online edition, §1.3, Proposition 1.40(c), p. 72, for the covering-action endpoint
-description, and Exercise 25, p. 81, for this quotient. The coordinate formula is derived here. -/
+author's online edition, §1.3, proof of Proposition 1.39(b), p. 71, for the endpoint
+assignment, and Proposition 1.40(c), p. 72, for the quotient-group identification. The
+coordinate formula for the action of Exercise 25, p. 81, is derived here. -/
 lemma fundamentalGroupIso_displacement (z : Plane) (x : FundamentalGroup Space (project z)) :
     (fundamentalGroupIso z x).2 = displacement z x := by
   obtain ⟨⟨p, n⟩, rfl⟩ := (combine_bijective z).surjective x
