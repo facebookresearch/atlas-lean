@@ -32,11 +32,7 @@ The source is an unrefereed preprint.
 - [Complex Specht modules and their character degrees](specht-polytabloid-character-degrees.md)
 - [Uniform bound on reciprocal Specht degree sums](uniform-reciprocal-specht-degree-bound.md)
 
-## Expansion
-
-Derived here, not stated by the cited sources: record the comparison between the two constants using the regular-representation indexing. The source's proof of Proposition 6.1 (pp. 10–11) gives these steps, with the constant multiplied out here: record the specialization of the squared bound at $b=8$, $B=4$ and $u=1$, including the square-root step.
-
 ## Sources
 
-- [Accompanying manuscript: Optimal-order mixing of the Thorp shuffle](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Optimal-order-mixing-of-the-Thorp-shuffle-September-26-2026/paper.pdf), September 26, 2026, Proposition 6.1, equation (6.3) (p. 10). The source is an unrefereed preprint.
+- [Accompanying manuscript: Optimal-order mixing of the Thorp shuffle](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Optimal-order-mixing-of-the-Thorp-shuffle-September-26-2026/paper.pdf), September 26, 2026, Proposition 6.1, equation (6.3) (p. 10). The source is an unrefereed preprint. Its proof of Proposition 6.1 is on pp. 10–11.
 - [Comparator and kernel record for `ThorpFirstReciprocal`](https://github.com/carlostoledo1891/cert-machine/blob/9814e4c06281e34a113ce853d7d99ccce160b750/certs/openai-math-kernel.json#L15262)
