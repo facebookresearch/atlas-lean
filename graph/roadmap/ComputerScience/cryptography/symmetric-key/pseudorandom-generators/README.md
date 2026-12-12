@@ -39,7 +39,8 @@
 - [The PRF distinguisher built from a PRG distinguisher](prg-of-prfreduction.md)
 - [Pseudorandom generators from pseudorandom functions](pseudorandom-generators-from-pseudorandom.md)
 - [Asymptotic PRG security from a PRF](prg-secure-prg-of-prf.md)
-- [Sequential and parallel composition of pseudorandom generators](sequential-and-parallel-composition-of.md)
+- [Sequential composition of pseudorandom generators](sequential-composition-of-pseudorandom-generators.md)
+- [Parallel composition of pseudorandom generators](parallel-composition-of-pseudorandom-generators.md)
 
 ## CSLib's asymptotic PRG security as asymptotic security of the PRG game
 
