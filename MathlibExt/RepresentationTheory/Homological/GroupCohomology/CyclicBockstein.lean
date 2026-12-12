@@ -373,10 +373,10 @@ private lemma carry_d : (coefficientSequence (C m) m).f.hom ∘ carryFn m 1 =
   · rw [ZMod.val_add_of_lt (not_le.mp h), Nat.cast_add, map_zero]; abel
 
 /-- **Carry representative for the Bockstein of the residue character.** For $m>0$ take
-the cyclic group of residues acting trivially on $\mathbb Z/m$. The two-cochain that takes
-value one when the least representatives of its two arguments sum to at least $m$, and zero
-otherwise, is a group cocycle. It comes from lifting the identity character through the
-square-modulus coefficient sequence.
+least representatives $a,b$ of two residues. The group two-cocycle is given by
+$\mathrm{if}\ a+b\geq m\ \mathrm{then}\ 1\ \mathrm{else}\ 0$ in $\mathbb Z/m$, including
+$m=1$, where $0=1$. Lift the identity character as a one-cochain by least representatives
+modulo $m^2$; its coboundary is the image of this cocycle under the coefficient injection.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author's online edition, §3.E, Example 3E.1, printed pp. 303–304, for the odd-degree
@@ -388,8 +388,7 @@ lemma carryCocycle_apply (x y : Multiplicative (ZMod m)) :
     carryCocycle m (x, y) = if m ≤ x.toAdd.val + y.toAdd.val then 1 else 0 := carry_val m 1 x y
 
 def residue : cocycles₁ (Rep.trivial ℤ (Multiplicative (ZMod m)) (ZMod m)) :=
-  ⟨Multiplicative.toAdd, (mem_cocycles₁_iff _).mpr fun g h => by
-    change g.toAdd + h.toAdd = h.toAdd + g.toAdd; exact add_comm ..⟩
+  (cocycles₁IsoOfIsTrivial _).inv (AddMonoidHom.id (ZMod m))
 
 /-- **The residue character maps to the positive carry class.** In degrees one to two of
 the cyclic group of order $m$, the square-modulus coefficient connecting map sends the
