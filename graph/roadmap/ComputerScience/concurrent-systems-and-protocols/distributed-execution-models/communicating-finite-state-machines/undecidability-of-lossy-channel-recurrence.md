@@ -14,7 +14,7 @@ state infinitely often, not whether a finite path reaches it.
 
 ## Proof depends on
 
-- [The conjugate Post correspondence problem is undecidable](../../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/conjugate-post-correspondence-problem-is-undecidable.md)
+- [The conjugate Post correspondence problem is undecidable](../../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/conjugate-pcp-undecidable.md)
 - [Cyclic correspondence and recurrence in the two-channel checker](two-channel-cyclic-correspondence-checker.md)
 - [Mapping reductions are computed by multi-stack machines](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
 - [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
