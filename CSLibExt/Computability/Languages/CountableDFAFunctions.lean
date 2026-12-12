@@ -19,8 +19,9 @@ numbering its states by `Fin n`. Over a finite alphabet there are only countably
 descriptions. Over a nonempty finite alphabet, diagonalizing against an enumeration of the
 resulting functions gives a Boolean function on words that no finite DFA computes.
 
-Reference: Boaz Barak, [*Introduction to Theoretical Computer Science*](https://introtcs.org/),
-December 6, 2023 draft, §6.2.2, Theorems 6.4–6.5, pp. 226–227 (binary alphabet).
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://introtcs.org/>. The countability assertion and the existence of a Boolean function
+outside this class on every nonempty finite alphabet are proved here.
 -/
 
 @[expose] public section
@@ -32,19 +33,21 @@ open scoped Computability
 /-- **DFA-computable functions.** These are the Boolean functions on words over an alphabet
 $A$ whose true inputs form the language accepted by a deterministic finite automaton.
 
-Source: B. Barak, [*Introduction to Theoretical Computer
-Science*](https://files.boazbarak.org/introtcs/lnotes_book.pdf), version of 6 December 2023,
-Theorem 6.4, p. 226, which defines DFACOMP for binary words; the definition over an arbitrary
-alphabet is this file's. -/
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. A. Maheshwari and M. Smid, *Introduction
+to Theory of Computation* (29 August 2024), Definitions 2.2.1–2.2.4, pp. 24–25,
+<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. The authors define
+finite automata and their accepted languages for finite alphabets. The class of Boolean word
+functions realized by finite automata over an arbitrary alphabet is defined here. -/
 def computableFunctions (α : Type*) : Set (List α → Bool) :=
   {f | Language.IsRegular {w | f w = true}}
 
 /-- **Countability of DFA-computable functions.** Over a finite alphabet, the set of Boolean
 functions on finite words computed by deterministic finite automata is countable.
 
-Source: B. Barak, [*Introduction to Theoretical Computer
-Science*](https://files.boazbarak.org/introtcs/lnotes_book.pdf), version of 6 December 2023,
-Theorem 6.4, p. 226, for binary words; the finite-alphabet form is proved here. -/
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. Countability of the realized functions
+for every finite alphabet is proved here. -/
 theorem countable_computableFunctions (α : Type*) [Finite α] :
     (computableFunctions α).Countable := by
   classical
@@ -63,9 +66,9 @@ theorem countable_computableFunctions (α : Type*) [Finite α] :
 a Boolean function on finite words over that alphabet that no deterministic finite automaton
 computes.
 
-Source: B. Barak, [*Introduction to Theoretical Computer
-Science*](https://files.boazbarak.org/introtcs/lnotes_book.pdf), version of 6 December 2023,
-Theorem 6.5, p. 227, for binary words; the form for nonempty finite alphabets is proved here. -/
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The existence of a Boolean word function
+not realized by any finite automaton on each nonempty finite alphabet is proved here. -/
 theorem exists_notMem_computableFunctions (α : Type*) [Finite α] [Nonempty α] :
     ∃ f : List α → Bool, f ∉ computableFunctions α := by
   obtain ⟨enum, henum⟩ := Set.countable_iff_exists_subset_range.mp (countable_computableFunctions α)
