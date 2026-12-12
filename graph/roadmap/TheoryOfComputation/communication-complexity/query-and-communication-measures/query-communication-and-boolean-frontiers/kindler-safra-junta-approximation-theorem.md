@@ -8,7 +8,7 @@ then $f$ is a $((1 + o(1))\varepsilon, J)$-[junta](p-biased-juntas.md): some Boo
 
 ## Remarks
 
-Kindler (Chapter 12) compares the uniform degree-one case with FKN and discusses Bourgain’s Fourier-tail criterion for junta approximation. See J. Bourgain, "On the distribution of the Fourier spectrum of Boolean functions", *Israel Journal of Mathematics* 131 (2002); see [Bourgain's Fourier tail bound](bourgain-fourier-tail-bound.md).
+Kindler (Chapter 12) compares the uniform degree-one case with FKN and discusses Bourgain’s Fourier-tail criterion for junta approximation. See J. Bourgain, "On the distribution of the Fourier spectrum of Boolean functions", *Israel Journal of Mathematics* 131 (2002); see [Bourgain's Fourier tail bound](bourgain-fourier-tail-bound-for-low-influence-boolean-functions.md).
 
 ## Depends on
 
