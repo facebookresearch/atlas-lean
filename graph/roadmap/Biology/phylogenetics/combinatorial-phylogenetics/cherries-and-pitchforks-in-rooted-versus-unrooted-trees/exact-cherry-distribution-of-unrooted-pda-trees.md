@@ -6,15 +6,9 @@ Let $B_n$ be the number of cherries (pairs of leaves adjacent to a common vertex
 
 $$\mathbb{P}(B_{n+1}=k)=\frac{n+2k-3}{2n-3}\,\mathbb{P}(B_n=k)+\frac{n-2k+2}{2n-3}\,\mathbb{P}(B_n=k-1),$$
 
-and for $2\le k\le n/2$
-
-$$\mathbb{P}_{\mathrm{PDA}}(B_n=k)=\frac{n!\,(n-2)!\,(n-4)!\,2^{n-2k}}{(n-2k)!\,(2n-4)!\,k!\,(k-2)!}.$$
-
-Hence
-
-$$\mathbb{E}_{\mathrm{PDA}}(B_n)=\frac{n(n-1)}{2(2n-5)},\qquad \operatorname{Var}_{\mathrm{PDA}}(B_n)=\frac{n(n-1)(n-4)(n-5)}{2(2n-5)^2(2n-7)},$$
-
-and $\mathbb{E}_{\mathrm{PDA}}(A_n)=\dfrac{n(n-1)(n-2)}{2(2n-5)(2n-7)}$ for $n\ge6$.
+and the [closed form](../../tree-shape-and-balance/cherries-and-pitchforks-in-random-trees/cherry-distribution/uniform-prob-cherry-count-eq.md), the
+[mean](../../tree-shape-and-balance/cherries-and-pitchforks-in-random-trees/cherry-distribution/cherry-mean-eq.md) and the [variance](../../tree-shape-and-balance/cherries-and-pitchforks-in-random-trees/cherry-distribution/cherry-variance-eq.md) of $B_n$ have
+pages of their own. For the pitchforks, $\mathbb{E}_{\mathrm{PDA}}(A_n)=\dfrac{n(n-1)(n-2)}{2(2n-5)(2n-7)}$ for $n\ge6$.
 
 **Theorem (log-concavity).** For $n\ge4$ and $2\le k\le n/2$ the unrooted PDA cherry probability mass function $\sigma_n(k)=\mathbb{P}_{\mathrm{PDA}}(B_n=k)$ is strictly log-concave: $\sigma_n(k)^2>\sigma_n(k-1)\sigma_n(k+1)$. For $n>8$, with $\nabla(n)=\lceil n/4\rceil$, $\sigma_n(k-1)<\sigma_n(k)$ for $2\le k\le\nabla(n)$ and $\sigma_n(k)>\sigma_n(k+1)$ for $\nabla(n)\le k\le n/2$, so $\nabla(n)$ is the unique mode (Theorem 7; the source prints the first range as $2\le k<\nabla(n)$, but its ratio $\sigma_n(t-1)/\sigma_n(t)$ is increasing and equals $1$ only at the non-integer $t=(n+1)(n+2)/(2(2n-1))$, whose integer part is $\nabla(n)$).
 
@@ -24,4 +18,4 @@ An unrooted tree on $n+1$ leaves arises from one on $n$ leaves by subdividing on
 
 ## Sources
 
-- K. P. Choi, A. Thompson, T. Wu, "On cherry and pitchfork distributions of random rooted and unrooted phylogenetic trees", arXiv:2002.12643 (2020), Theorems 3, 4 and 7, Corollary 1 and Proposition 2, <https://doi.org/10.48550/arXiv.2002.12643>.
+- K. P. Choi, A. Thompson, T. Wu, "On cherry and pitchfork distributions of random rooted and unrooted phylogenetic trees", *Theoretical Population Biology* 132 (2020), pp. 1–15, <https://doi.org/10.1016/j.tpb.2020.02.001>; read in arXiv:2002.12643v1, whose numbering is used here, <https://doi.org/10.48550/arXiv.2002.12643>: Theorems 1, 3 and 7, Corollary 1 and Proposition 2.
