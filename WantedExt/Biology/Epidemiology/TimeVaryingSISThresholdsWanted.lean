@@ -31,7 +31,8 @@ module states them as one wanted theorem, `sis_epidemicThresholds_timeVarying`.
   `x_i' = β (1 - x_i) ∑_j ā_ij x_j - μ x_i` (their (6)) runs; this is the vector field
   `MathlibExt.Biology.Ecology.LevinsNetwork.field (β • Ā) (fun _ => μ)`. For an uncorrelated average
   network, `ā_ij ∝ k̄_i k̄_j` with `k̄_i = ∑_j ā_ij`, the disease-free equilibrium is asymptotically
-  stable if `β / μ < ⟨k̄⟩ / ⟨k̄²⟩` and unstable if `β / μ > ⟨k̄⟩ / ⟨k̄²⟩`. For a degree distribution
+  stable if `β / μ < ⟨k̄⟩ / ⟨k̄²⟩` and unstable if `β / μ > ⟨k̄⟩ / ⟨k̄²⟩`, both relative to the
+  states in `[0, 1]ⁿ`. For a degree distribution
   with a power-law tail of exponent in `(2, 3]`, `⟨k²⟩ = ∞` and the threshold computed with a
   degree cutoff tends to `0` as the cutoff grows.
 * **Periodic switching** (Zino and Cao, §3.2, (21); Prakash, Tong, Valler, Faloutsos and
@@ -45,8 +46,8 @@ module states them as one wanted theorem, `sis_epidemicThresholds_timeVarying`.
   `a_i` and, if active, links to `m` other individuals chosen uniformly at random; the links last
   one step. For the stochastic discrete-time SIS epidemic on these networks, with
   `σ_ADN = 1 / (m (⟨a⟩ + √⟨a²⟩))`, the epidemic is quickly eradicated with probability tending to
-  `1` as `n → ∞` if `β / μ < σ_ADN`, and it lasts exponentially long in `n` with probability
-  tending to `1` if `β / μ > σ_ADN`.
+  `1` as `n → ∞` if `β / μ < σ_ADN`, and, for a recovery probability `μ < 1`, it lasts
+  exponentially long in `n` with probability tending to `1` if `β / μ > σ_ADN`.
 
 ## Conventions
 
@@ -87,19 +88,33 @@ variable {n : ℕ}
 
 /-! ### The annealed regime -/
 
-/-- **Local asymptotic stability of an equilibrium of an ODE.** `xs` is Lyapunov stable for
-`x' = f(x)` (`MathlibExt.Analysis.ODE.IsLyapunovStable`), and there is `r > 0` such that every
-forward solution `x` (`MathlibExt.Analysis.ODE.IsForwardSolution`, a solution on all of `[0, ∞)`)
-with `‖x 0 - xs‖ < r` tends to `xs` as `t → ∞`.
+/-- **Lyapunov stability of an equilibrium of an ODE, relative to a set.** For every `ε > 0` there
+is `r > 0` such that every forward solution `x` of `x' = f(x)`
+(`MathlibExt.Analysis.ODE.IsForwardSolution`, a solution on all of `[0, ∞)`) with `x 0 ∈ D` and
+`‖x 0 - xs‖ < r` satisfies `‖x t - xs‖ < ε` for all `t ≥ 0`. The equilibrium is *unstable*
+relative to `D` when this fails. With `D` the whole space this is
+`MathlibExt.Analysis.ODE.IsLyapunovStable`.
+
+Source: H. K. Khalil, *Nonlinear Systems*, 3rd ed., Prentice Hall (2002), §4.1, Definition 4.1,
+with the equilibrium shifted from the origin to `xs` and the initial states restricted to `D`. -/
+def IsODELyapunovStableOn {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (f : E → E) (D : Set E) (xs : E) : Prop :=
+  ∀ ε > 0, ∃ r > 0, ∀ x : ℝ → E, MathlibExt.Analysis.ODE.IsForwardSolution f x → x 0 ∈ D →
+    ‖x 0 - xs‖ < r → ∀ t, 0 ≤ t → ‖x t - xs‖ < ε
+
+/-- **Local asymptotic stability of an equilibrium of an ODE, relative to a set.** `xs` is
+Lyapunov stable for `x' = f(x)` relative to `D` (`IsODELyapunovStableOn`), and there is `r > 0`
+such that every forward solution `x` (`MathlibExt.Analysis.ODE.IsForwardSolution`) with
+`x 0 ∈ D` and `‖x 0 - xs‖ < r` tends to `xs` as `t → ∞`.
 
 Source: H. K. Khalil, *Nonlinear Systems*, 3rd ed., Prentice Hall (2002), §4.1, Definition 4.1
 (stable and asymptotically stable equilibria), with the equilibrium shifted from the origin to
-`xs`. -/
-def IsLocallyAsymptoticallyStable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    (f : E → E) (xs : E) : Prop :=
-  MathlibExt.Analysis.ODE.IsLyapunovStable f xs ∧
-    ∃ r > 0, ∀ x : ℝ → E, MathlibExt.Analysis.ODE.IsForwardSolution f x → ‖x 0 - xs‖ < r →
-      Tendsto x atTop (𝓝 xs)
+`xs` and the initial states restricted to `D`. -/
+def IsODELocallyAsymptoticallyStableOn {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (f : E → E) (D : Set E) (xs : E) : Prop :=
+  IsODELyapunovStableOn f D xs ∧
+    ∃ r > 0, ∀ x : ℝ → E, MathlibExt.Analysis.ODE.IsForwardSolution f x → x 0 ∈ D →
+      ‖x 0 - xs‖ < r → Tendsto x atTop (𝓝 xs)
 
 /-- **Degree of a node of a weighted network.** For a weighted adjacency matrix `A`, the degree
 `k_i = ∑_j a_ij` of node `i`.
@@ -126,8 +141,7 @@ probability `β` and recovery probability `μ`, the infection probabilities are 
 `x_i ↦ 1 - μ x_i - (1 - x_i) ∏_j (1 - β a_ij x_j)`.
 
 Source: B. A. Prakash, H. Tong, N. Valler, M. Faloutsos and C. Faloutsos, ECML PKDD 2010, §4.1,
-(1)–(4) (with `β` the transmission and `δ = μ` the curing probability); L. Zino and M. Cao,
-arXiv:2103.00181, §3.2. -/
+(1)–(4) (with `β` the transmission and `δ = μ` the curing probability). -/
 noncomputable def sisStep (G : SimpleGraph (Fin n)) (β μ : ℝ) (x : Fin n → ℝ) : Fin n → ℝ :=
   fun i => 1 - μ * x i - (1 - x i) * ∏ j, (1 - β * G.adjMatrix ℝ i j * x j)
 
@@ -232,17 +246,20 @@ The statement is the conjunction of four parts.
 1. *Annealed regime.* Let `Ā` be an `n × n` matrix with nonnegative entries (the average network)
    with degrees `k̄_i = ∑_j ā_ij` (`degree`), uncorrelated: `ā_ij = c k̄_i k̄_j` for some constant
    `c`, with `∑_i k̄_i > 0`; let `β ≥ 0` and `μ > 0`. For the network SIS model
-   `x_i' = β (1 - x_i) ∑_j ā_ij x_j - μ x_i` on `ℝⁿ`
-   (`LevinsNetwork.field (β • Ā) (fun _ => μ)`), the disease-free equilibrium `0` is locally
-   asymptotically stable (`IsLocallyAsymptoticallyStable`) if `β / μ < ⟨k̄⟩ / ⟨k̄²⟩`
-   (`annealedThreshold`), and it is not Lyapunov stable if `β / μ > ⟨k̄⟩ / ⟨k̄²⟩`. This holds for
-   every number `n` of individuals, so also in the limit `n → ∞` in which the source states it.
+   `x_i' = β (1 - x_i) ∑_j ā_ij x_j - μ x_i` (`LevinsNetwork.field (β • Ā) (fun _ => μ)`), with
+   initial states in `[0, 1]ⁿ`, the disease-free equilibrium `0` is locally asymptotically stable
+   relative to `[0, 1]ⁿ` (`IsODELocallyAsymptoticallyStableOn`) if `β / μ < ⟨k̄⟩ / ⟨k̄²⟩`
+   (`annealedThreshold`), and it is not Lyapunov stable relative to `[0, 1]ⁿ`
+   (`IsODELyapunovStableOn`) if `β / μ > ⟨k̄⟩ / ⟨k̄²⟩`. This is stated for every number `n` of
+   individuals; the source states it in the limit `n → ∞` and does not prove the form for every
+   `n`.
 2. *Scale-free degrees.* Let `p` be a degree distribution (`p_k ≥ 0`, `∑_k p_k = 1`) with
    `p_k k^γ → C` as `k → ∞` for some `C > 0` and `2 < γ ≤ 3`. Then the mean degree `∑_k k p_k` is
    finite, the second moment `∑_k k² p_k` is infinite, and the threshold
    `(∑_{k ≤ K} k p_k) / (∑_{k ≤ K} k² p_k)` of the degree distribution cut off at `K` tends to
    `0` as `K → ∞`. The two hypotheses that make `p` a distribution are the source's setting; the
-   conclusions do not use them.
+   conclusions do not use them. The source says that `⟨k̄²⟩` diverges and the threshold vanishes
+   as `n → ∞` for such networks, and does not prove this form with a degree cutoff.
 3. *Periodic switching.* Let `T > 0`, let `G t` be simple graphs on `Fin n` with
    `G (t + T) = G t` for all `t`, and let `β, μ ∈ [0, 1]`. If the spectral radius of the system
    matrix `P = ∏_{t=0}^{T-1} ((1 - μ) I + β A_t)` (`systemMatrix`) is `< 1`, then for every
@@ -252,25 +269,31 @@ The statement is the conjunction of four parts.
    `0 ≤ r < 1` with `‖x(s + k)‖ ≤ C r^k ‖x(s)‖` for all `x(s) ∈ [0, 1]ⁿ` and all `k`. If the
    spectral radius is `> 1`, then for every starting time `s`, `0` is not Lyapunov stable relative
    to `[0, 1]ⁿ` for that one-period map: the disease-free state becomes unstable, which is how
-   Zino and Cao state that the disease becomes endemic.
+   Zino and Cao state that the disease becomes endemic. Prakash et al. prove the first case; the
+   sources do not prove the second.
 4. *Activity-driven networks.* Let `m ≥ 1`, let `a n : Fin n → ℝ` be the activities of the `n`
    individuals, all in `[0, 1]`, whose empirical moments `(1/n) ∑_i a_i` and `(1/n) ∑_i a_i²`
    tend to `⟨a⟩ > 0` and `⟨a²⟩`, and let `β ∈ [0, 1]` and `μ ∈ (0, 1]`. With
    `σ_ADN = 1 / (m (⟨a⟩ + √⟨a²⟩))` (`adnThreshold`): if `β / μ < σ_ADN`, then for every `α > 1`
    and all initial infected sets `S₀ n`, the probability that the epidemic is eradicated within
-   `⌊(ln n)^α⌋` steps tends to `1` as `n → ∞` (quick eradication); if `β / μ > σ_ADN`, there is
-   `c > 0` such that the probability that the epidemic started with every individual infected is
-   eradicated within `⌊e^{c n}⌋` steps tends to `0`, that is, it lasts more than `⌊e^{c n}⌋`
-   steps with probability tending to `1` (the epidemic is endemic). The two readings of "quickly
-   eradicated" and "endemic" are those of Zino and Cao's §2.3 for static networks. -/
+   `⌊(ln n)^α⌋` steps tends to `1` as `n → ∞` (quick eradication). If `β / μ > σ_ADN` and
+   `μ < 1`, there is `c > 0` such that the probability that the epidemic started with every
+   individual infected is eradicated within `⌊e^{c n}⌋` steps tends to `0`, that is, it lasts
+   more than `⌊e^{c n}⌋` steps with probability tending to `1` (the epidemic is endemic). For
+   `μ = 1` every infected individual recovers at every step, so the start with everyone infected,
+   which leaves no one to infect, is eradicated in one step. The two readings of "quickly
+   eradicated" and "endemic" are those of Zino and Cao's §2.3 for static networks. The sources do
+   not prove this probabilistic form: Perra et al. derive the threshold from a mean-field
+   linearization, and Zino and Cao state Theorem 5 citing them. -/
 theorem_wanted sis_epidemicThresholds_timeVarying :
     (∀ (n : ℕ) (A : Matrix (Fin n) (Fin n) ℝ) (β μ : ℝ), 0 ≤ β → 0 < μ →
       (∀ i j, 0 ≤ A i j) → (∃ c : ℝ, ∀ i j, A i j = c * degree A i * degree A j) →
       0 < ∑ i, degree A i →
       (β / μ < annealedThreshold A →
-          IsLocallyAsymptoticallyStable (LevinsNetwork.field (β • A) fun _ => μ) 0) ∧
+          IsODELocallyAsymptoticallyStableOn (LevinsNetwork.field (β • A) fun _ => μ)
+            (Set.Icc 0 1) 0) ∧
         (annealedThreshold A < β / μ →
-          ¬ MathlibExt.Analysis.ODE.IsLyapunovStable (LevinsNetwork.field (β • A) fun _ => μ) 0)) ∧
+          ¬ IsODELyapunovStableOn (LevinsNetwork.field (β • A) fun _ => μ) (Set.Icc 0 1) 0)) ∧
     (∀ (p : ℕ → ℝ) (γ C : ℝ), (∀ k, 0 ≤ p k) → HasSum p 1 → 2 < γ → γ ≤ 3 → 0 < C →
       Tendsto (fun k : ℕ => p k * (k : ℝ) ^ γ) atTop (𝓝 C) →
       Summable (fun k : ℕ => (k : ℝ) * p k) ∧ ¬ Summable (fun k : ℕ => (k : ℝ) ^ 2 * p k) ∧
@@ -292,7 +315,7 @@ theorem_wanted sis_epidemicThresholds_timeVarying :
       (β / μ < adnThreshold m a₁ a₂ → ∀ α : ℝ, 1 < α → ∀ S₀ : (n : ℕ) → Finset (Fin n),
           Tendsto (fun n : ℕ => eradicationProb m (a n) β μ ⌊Real.log n ^ α⌋₊ (S₀ n)) atTop
             (𝓝 1)) ∧
-        (adnThreshold m a₁ a₂ < β / μ → ∃ c > 0,
+        (μ < 1 → adnThreshold m a₁ a₂ < β / μ → ∃ c > 0,
           Tendsto (fun n : ℕ => eradicationProb m (a n) β μ ⌊Real.exp (c * n)⌋₊ univ) atTop
             (𝓝 0)))
 
