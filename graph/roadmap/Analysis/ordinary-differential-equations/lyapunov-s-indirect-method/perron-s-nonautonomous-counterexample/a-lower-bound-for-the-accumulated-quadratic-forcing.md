@@ -1,0 +1,27 @@
+# A lower bound for the accumulated quadratic forcing
+
+Let $h(s)=s\sin(\log s)$ and $t_n=\exp((2n+11/6)\pi)$ for positive integers $n$. The integral in Perron’s solution satisfies
+
+$$
+\int_0^{t_n}e^{-h(s)}\,ds>
+ t_n(1-e^{-2\pi/3})\exp\!\left(\tfrac12 t_n e^{-2\pi/3}\right).
+$$
+
+The interval retained for this lower bound runs from $t_n e^{-2\pi/3}$ to $t_n$.
+
+## Depends on
+
+- [Perron’s triangular system](perrons-triangular-system.md)
+- [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md)
+
+## Proof depends on
+
+- [Monotonicity of the integral of integrable functions](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral-mono.md)
+
+## Expansion
+
+Attach the bound $\sin(\log s)\le-1/2$ throughout the retained interval and integrate the resulting constant lower bound for $e^{-h(s)}$, as in the Perron example on p. 102.
+
+## Sources
+
+- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=113), AMS Graduate Studies in Mathematics 140, §3.7, p. 102, displayed integral estimate on the sequence following the general nonlinear solution.
