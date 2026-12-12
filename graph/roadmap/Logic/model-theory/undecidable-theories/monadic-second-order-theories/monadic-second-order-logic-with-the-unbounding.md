@@ -14,7 +14,7 @@ The witness may depend on $n$; a single infinite witness does not meet the defin
 
 ## Depends on
 
-- [Monadic second-order logic over words](../../../../TheoryOfComputation/automata-and-formal-languages/omega-automata-and-timed-models/logic-and-tree-automata/part-01/monadic-second-order-logic-over-words.md)
+- [Monadic second-order logic over words](../../../../TheoryOfComputation/omega-automata-and-games/logic-and-tree-automata/monadic-second-order-logic-over-words.md)
 
 ## Proof depends on
 

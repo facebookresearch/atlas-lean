@@ -10,8 +10,8 @@ In contrast, the uniform membership problem for GOCTA, whether a given tree is a
 
 ## Depends on
 
-- [Bottom-up finite tree automata](../../../automata-and-formal-languages/omega-automata-and-timed-models/logic-and-tree-automata/part-01/bottom-up-finite-tree-automata.md)
-- [Top-down tree automata](../../../automata-and-formal-languages/omega-automata-and-timed-models/logic-and-tree-automata/part-02/top-down-tree-automata.md)
+- [Bottom-up finite tree automata](../../../omega-automata-and-games/logic-and-tree-automata/bottom-up-finite-tree-automata.md)
+- [Top-down tree automata](../../../omega-automata-and-games/logic-and-tree-automata/top-down-tree-automata.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

@@ -9,7 +9,7 @@ By contrast, location synchronizability over $\mathbb{N}$ is in $\mathbf{PSPACE}
 ## Depends on
 
 - [Synchronizing matrices over a semiring](synchronizing-matrices-over-a-semiring.md)
-- [Semirings and formal power series on a free monoid](../part-03/semirings-and-formal-power-series.md)
+- [Semirings and formal power series on a free monoid](../part-01/semirings-and-formal-power-series.md)
 - [Decidability by multi-stack machines](../../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

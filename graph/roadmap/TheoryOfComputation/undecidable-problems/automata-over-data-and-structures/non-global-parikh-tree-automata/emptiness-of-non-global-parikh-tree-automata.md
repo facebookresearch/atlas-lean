@@ -9,7 +9,7 @@ Membership of a given tree is decidable even with a reset operation that sets a 
 ## Depends on
 
 - [Semilinear set](../../../automata-and-formal-languages/context-free-closure-pumping-and-extensions/parikh-images-and-semilinear-sets/is-semilinear.md)
-- [Bottom-up finite tree automata](../../../automata-and-formal-languages/omega-automata-and-timed-models/logic-and-tree-automata/part-01/bottom-up-finite-tree-automata.md)
+- [Bottom-up finite tree automata](../../../omega-automata-and-games/logic-and-tree-automata/bottom-up-finite-tree-automata.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

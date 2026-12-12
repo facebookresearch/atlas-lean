@@ -1,12 +1,12 @@
 # The emptiness problem for probabilistic automata is undecidable
 
-There is no algorithm that decides, given a [probabilistic automaton](../part-03/probabilistic-automata-and-cut-point-languages.md) $\mathcal{A}$, whether some word $w$ has
+There is no algorithm that decides, given a [probabilistic automaton](probabilistic-automata-and-cut-point-languages.md) $\mathcal{A}$, whether some word $w$ has
 $P_{\mathcal{A}}(w) > \lambda$, for any fixed cut-point $\lambda$ with $0 < \lambda < 1$; the same holds with $P_{\mathcal{A}}(w) \ge \lambda$ (Nasu and Honda; Paz). The first proofs
 reduce the Post correspondence problem, and an independent proof reduces the halting problem for two-counter machines (Condon and Lipton).
 
 ## Depends on
 
-- [Probabilistic automata and cut-point languages](../part-03/probabilistic-automata-and-cut-point-languages.md)
+- [Probabilistic automata and cut-point languages](probabilistic-automata-and-cut-point-languages.md)
 
 ## Expansion
 

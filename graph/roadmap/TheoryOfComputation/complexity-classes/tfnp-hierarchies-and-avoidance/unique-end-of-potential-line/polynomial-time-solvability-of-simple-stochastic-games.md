@@ -1,12 +1,12 @@
 # Polynomial-time solvability of simple stochastic games
 
-Can the value threshold problem for a finite [simple stochastic game](../../../automata-and-formal-languages/infinite-games-and-reactive-synthesis/quantitative-games/part-03/stochastic-arenas-and-games.md), asking whether Max's optimal winning probability from a designated start vertex is at least $1/2$, be decided in polynomial time in the size of the arena?
+Can the value threshold problem for a finite [simple stochastic game](../../../omega-automata-and-games/quantitative-games/stochastic-arenas-and-games.md), asking whether Max's optimal winning probability from a designated start vertex is at least $1/2$, be decided in polynomial time in the size of the arena?
 
 In a Condon simple stochastic game, the arena is a finite directed graph partitioned into Max, Min, and binary $1/2$-random vertices together with sinks $\mathrm{Win}$ and $\mathrm{Lose}$, normalized so that $\mathrm{Win}$ is the unique almost-surely winning vertex and $\mathrm{Lose}$ is the unique vertex with value $0$. Because both players admit pure positional optimal strategies and the resulting linear systems have rational solutions of polynomial bit length, the threshold problem lies in $\mathrm{NP} \cap \mathrm{coNP}$, in $\mathrm{UP} \cap \mathrm{coUP}$, and in the total search class $\mathrm{UEOPL}$.
 
 ## Depends on
 
-- [Stochastic arenas, stochastic reachability games and simple stochastic games](../../../automata-and-formal-languages/infinite-games-and-reactive-synthesis/quantitative-games/part-03/stochastic-arenas-and-games.md)
+- [Stochastic arenas, stochastic reachability games and simple stochastic games](../../../omega-automata-and-games/quantitative-games/stochastic-arenas-and-games.md)
 - [The complexity class P](../../the-classes-p-np-and-conp/p.md)
 
 ## Proof depends on

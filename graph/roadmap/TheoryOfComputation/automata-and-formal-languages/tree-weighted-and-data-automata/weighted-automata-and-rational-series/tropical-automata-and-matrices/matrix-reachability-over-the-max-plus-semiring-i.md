@@ -12,15 +12,15 @@ Let $\mathbb{Z}_{\max} = (\mathbb{Z} \cup \{-\infty\}, \max, +)$ be the max-plus
 - the *scalar reachability problem* asks, for a given row vector $\alpha$, column vector $\beta$ and scalar $\gamma$, whether $\alpha A_{i_1} \cdots A_{i_k} \beta = \gamma$ for some sequence.
 
 **Theorem (Gaubert and Katz).** Over $\mathbb{Z}_{\max}$, the matrix reachability problem and the vector reachability problem for $r = 2$ generators are undecidable (Theorem 3 of the source); so is the scalar reachability problem for $r = 2$ (Theorem 2), which is contained in Krob's proof
-that equivalence of [max-plus weighted automata](../part-04/weighted-automata-over-a-semiring.md) is undecidable. The restrictions to matrices of some fixed, sufficiently large dimension remain undecidable.
+that equivalence of [max-plus weighted automata](../part-01/weighted-automata-over-a-semiring.md) is undecidable. The restrictions to matrices of some fixed, sufficiently large dimension remain undecidable.
 
 The bound $r \ge 2$ is optimal: for $r = 1$ matrix reachability over $\mathbb{Z}_{\max}$ is decidable, and the mortality problem over $\mathbb{Z}_{\max}$ is decidable for every $r$. Over semirings that are effectively separated by morphisms of finite image, such as
 the natural numbers, all three reachability problems are decidable.
 
 ## Depends on
 
-- [Weighted automata over a semiring](../part-04/weighted-automata-over-a-semiring.md)
-- [Semirings and formal power series on a free monoid](../part-03/semirings-and-formal-power-series.md)
+- [Weighted automata over a semiring](../part-01/weighted-automata-over-a-semiring.md)
+- [Semirings and formal power series on a free monoid](../part-01/semirings-and-formal-power-series.md)
 - [Decidability by multi-stack machines](../../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

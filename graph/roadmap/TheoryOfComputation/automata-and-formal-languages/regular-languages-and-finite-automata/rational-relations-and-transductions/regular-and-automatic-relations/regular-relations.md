@@ -12,14 +12,14 @@ $\{w_1 \otimes \cdots \otimes w_n : (w_1, \dots, w_n) \in R\}$. The class of reg
 $\mathrm{REG}_n$.
 
 Every recognizable relation, a finite union of products $L_1 \times \cdots \times L_n$ of regular languages, is regular, and
-every regular relation is [rational](../part-02/rational-relations-and-transducers.md). The prefix relation and equality of words are
+every regular relation is [rational](../part-01/rational-relations-and-transducers.md). The prefix relation and equality of words are
 regular, and the subword (factor) relation and the subsequence relation are rational. Over an alphabet with at least two
 letters, the suffix relation is rational but not regular, both inclusions are strict for $n \ge 2$, and rational relations are not
 closed under intersection; recognizable and regular relations are closed under intersection over every alphabet.
 
 ## Depends on
 
-- [Rational relations and transducers](../part-02/rational-relations-and-transducers.md)
+- [Rational relations and transducers](../part-01/rational-relations-and-transducers.md)
 
 ## Proof depends on
 

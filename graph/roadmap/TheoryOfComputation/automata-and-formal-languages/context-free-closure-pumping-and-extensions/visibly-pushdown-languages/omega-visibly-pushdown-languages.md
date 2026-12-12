@@ -11,11 +11,11 @@ through a factorization of the word into pending letters and well-matched blocks
 ## Depends on
 
 - [Visibly pushdown automata and visibly pushdown languages](visibly-pushdown-automata.md)
-- [Büchi acceptance condition](../../omega-automata-and-timed-models/emptiness-of-b-chi-automata/mem-language-iff.md)
+- [Büchi acceptance condition](../../../omega-automata-and-games/emptiness-of-b-chi-automata/mem-language-iff.md)
 
 ## Proof depends on
 
-- [Büchi automata are closed under complementation](../../omega-automata-and-timed-models/boolean-closure-of-b-chi-automata/exists-buchi-compl.md)
+- [Büchi automata are closed under complementation](../../../omega-automata-and-games/boolean-closure-of-b-chi-automata/exists-buchi-compl.md)
 
 ## Sources
 

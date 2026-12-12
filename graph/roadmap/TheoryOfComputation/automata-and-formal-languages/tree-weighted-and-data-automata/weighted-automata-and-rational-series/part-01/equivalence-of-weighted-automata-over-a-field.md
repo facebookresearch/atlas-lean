@@ -1,6 +1,6 @@
 # Equivalence of weighted automata over a field is decidable
 
-Let $S$ be a computable field, or more generally a skew field. Given two [linear representations](../part-02/linear-representations-of-recognizable-series.md)
+Let $S$ be a computable field, or more generally a skew field. Given two [linear representations](linear-representations-of-recognizable-series.md)
 of dimensions $n_1$ and $n_2$ over $S$, one can decide whether they define the same series, in time $O(|\Sigma| (n_1 + n_2)^3)$ counting field
 operations as one step (Schützenberger). The difference of the two series has a linear representation of dimension $n_1 + n_2$, and a
 representation $(\lambda, \mu, \gamma)$ defines the zero series exactly when $x \gamma = 0$ for a basis $x$ of the space spanned by the vectors
@@ -9,7 +9,7 @@ these spans are always finitely generated semimodules, and equivalence over such
 
 ## Depends on
 
-- [Linear representations of recognizable series](../part-02/linear-representations-of-recognizable-series.md)
+- [Linear representations of recognizable series](linear-representations-of-recognizable-series.md)
 
 ## Sources
 

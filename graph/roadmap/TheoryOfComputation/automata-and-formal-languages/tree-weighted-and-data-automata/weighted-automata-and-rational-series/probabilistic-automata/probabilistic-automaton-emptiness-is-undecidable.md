@@ -3,7 +3,7 @@
 Emptiness of probabilistic automata stays undecidable for a fixed set of transition matrices, when only the starting distribution, or only the
 vector of output values, is part of the input, and for automata with only two input letters.
 
-A [probabilistic automaton](../part-03/probabilistic-automata-and-cut-point-languages.md) with $d$ states is given by stochastic $d \times d$ transition matrices $M_1, \dots, M_k$ with rational entries, one per input letter, a starting distribution
+A [probabilistic automaton](../part-01/probabilistic-automata-and-cut-point-languages.md) with $d$ states is given by stochastic $d \times d$ transition matrices $M_1, \dots, M_k$ with rational entries, one per input letter, a starting distribution
 $\pi$ with rational entries and an acceptance vector $\eta$, a $0$-$1$ vector marking the accepting states unless output values are allowed, in which case $\eta$ has rational entries in $[0, 1]$; all numbers are given as fractions of integers. For a cutpoint $\lambda$, *emptiness* asks whether some sequence $i_1, \dots, i_m$ satisfies
 
 $$
@@ -25,7 +25,7 @@ This sharpens the classical undecidability of [emptiness for probabilistic autom
 
 ## Depends on
 
-- [Probabilistic automata and cut-point languages](../part-03/probabilistic-automata-and-cut-point-languages.md)
+- [Probabilistic automata and cut-point languages](../part-01/probabilistic-automata-and-cut-point-languages.md)
 - [Decidability by multi-stack machines](../../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

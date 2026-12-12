@@ -1,11 +1,11 @@
 # Choffrut's characterization of subsequential functions
 
-A partial function $\alpha : A^* \to B^*$ is [subsequential](../part-02/sequential-and-subsequential-functions.md) if and only if it has bounded variation
+A partial function $\alpha : A^* \to B^*$ is [subsequential](sequential-and-subsequential-functions.md) if and only if it has bounded variation
 and $\alpha^{-1}(L)$ is a regular language for every regular language $L \subseteq B^*$ (Choffrut).
 
 ## Depends on
 
-- [Sequential and subsequential functions](../part-02/sequential-and-subsequential-functions.md)
+- [Sequential and subsequential functions](sequential-and-subsequential-functions.md)
 
 ## Sources
 

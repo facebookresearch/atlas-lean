@@ -8,7 +8,7 @@ Simple stochastic games reduce both to contraction and to P-LCP, giving two proo
 
 ## Depends on
 
-- [Parity game](../../../automata-and-formal-languages/infinite-games-and-reactive-synthesis/parity-games/parity-game.md)
+- [Parity game](../../../omega-automata-and-games/parity-games/parity-game.md)
 - [UNIQUE-EOPL, the class UEOPL and PromiseUEOPL: one potential line certified by violation solutions](unique-eopl-and-ueopl.md)
 
 ## Proof depends on

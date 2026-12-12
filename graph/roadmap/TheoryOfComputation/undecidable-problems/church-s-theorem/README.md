@@ -8,4 +8,4 @@
 
 ## Related topics
 
-- [Gödel number of a tuple of codes](../../automata-and-formal-languages/automata-decision-procedures-and-word-equations/decidability-of-b-chi-arithmetic/code-tuple.md): the tuple coding used by the formula numbering.
+- [Gödel number of a tuple of codes](../../decision-procedures/decidability-of-b-chi-arithmetic/code-tuple.md): the tuple coding used by the formula numbering.

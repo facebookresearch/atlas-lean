@@ -14,7 +14,7 @@ For dense time without emptiness tests, the same paper shows reachability decida
 ## Depends on
 
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
-- [Timed Büchi automata and timed regular languages](../../../../TheoryOfComputation/automata-and-formal-languages/omega-automata-and-timed-models/timed-automata/part-02/timed-buchi-automata.md)
+- [Timed Büchi automata and timed regular languages](../../../../TheoryOfComputation/omega-automata-and-games/timed-automata/timed-buchi-automata.md)
 
 ## Proof depends on
 

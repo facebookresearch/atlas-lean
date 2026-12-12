@@ -8,7 +8,7 @@ The tree automaton $\mathcal{A}_\varphi$ is run bottom-up on the maintained deco
 
 ## Depends on
 
-- [Monadic second-order logic over words](../../../automata-and-formal-languages/omega-automata-and-timed-models/logic-and-tree-automata/part-01/monadic-second-order-logic-over-words.md)
+- [Monadic second-order logic over words](../../../omega-automata-and-games/logic-and-tree-automata/monadic-second-order-logic-over-words.md)
 - [Dynamic treewidth data structures under a treewidth promise](dynamic-treewidth-data-structures.md)
 
 ## Proof depends on

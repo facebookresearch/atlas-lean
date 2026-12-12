@@ -19,7 +19,7 @@ This does not assert that the two fixed points coincide. Removing a finite prefi
 
 ## Proof depends on
 
-- [Dropping a finite prefix preserves the largest infinitely recurring priority](../../../../TheoryOfComputation/automata-and-formal-languages/omega-automata-and-timed-models/parity-condition-on-infinite-sequences/is-max-inf-occ-drop-iff.md): for infinite paths; the final state, and hence the terminal reward, is unchanged for finite paths.
+- [Dropping a finite prefix preserves the largest infinitely recurring priority](../../../../TheoryOfComputation/omega-automata-and-games/parity-condition-on-infinite-sequences/is-max-inf-occ-drop-iff.md): for infinite paths; the final state, and hence the terminal reward, is unchanged for finite paths.
 
 ## Sources
 

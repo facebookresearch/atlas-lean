@@ -11,7 +11,7 @@ The reduction produces instances with a unary output alphabet and empty final ou
 ## Depends on
 
 - [Origin semantics of transducers and bounded regular resynchronizers](origin-semantics-of-transducers-and-bounded-regu.md)
-- [Rational relations and transducers](../part-02/rational-relations-and-transducers.md)
+- [Rational relations and transducers](../part-01/rational-relations-and-transducers.md)
 - [Decidability by multi-stack machines](../../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

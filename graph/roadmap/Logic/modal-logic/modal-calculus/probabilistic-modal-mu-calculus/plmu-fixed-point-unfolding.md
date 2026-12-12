@@ -19,7 +19,7 @@ For the other bound, Player 2 uses an $\varepsilon/2^{k+1}$-optimal cut-game str
 
 - [The least fixed point of a monotone map on a complete lattice](../../../../Order/fixed-points-domain-theory/knaster-tarski-fixed-point-theorem/is-least-lfp.md)
 - [The greatest fixed point of a monotone map on a complete lattice](../../../../Order/fixed-points-domain-theory/knaster-tarski-fixed-point-theorem/is-greatest-gfp.md)
-- [Prefix independence of the largest infinitely occurring value](../../../../TheoryOfComputation/automata-and-formal-languages/omega-automata-and-timed-models/parity-condition-on-infinite-sequences/is-max-inf-occ-drop-iff.md): for infinite paths; a finite completed path keeps its final state and hence its terminal reward.
+- [Prefix independence of the largest infinitely occurring value](../../../../TheoryOfComputation/omega-automata-and-games/parity-condition-on-infinite-sequences/is-max-inf-occ-drop-iff.md): for infinite paths; a finite completed path keeps its final state and hence its terminal reward.
 
 ## Sources
 

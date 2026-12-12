@@ -21,7 +21,7 @@ The source also shows that the problem cannot be approximated up to a multiplica
 
 ## Depends on
 
-- [Probabilistic automata and cut-point languages](../part-03/probabilistic-automata-and-cut-point-languages.md)
+- [Probabilistic automata and cut-point languages](../part-01/probabilistic-automata-and-cut-point-languages.md)
 - [Measure](../../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure.md)
 - [Convolution of probability measures](../../../../../Probability/statistical-estimation/bootstrap-and-the-mallows-metric/conv.md)
 - [Decidability by multi-stack machines](../../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
