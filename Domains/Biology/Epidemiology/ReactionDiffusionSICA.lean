@@ -146,7 +146,8 @@ variable (P : Params)
 
 /-- **Hypotheses on the SICA parameters.** The diffusion coefficients `d_S`, `d_I`, `d_C`, `d_A`
 are positive, and the rates `Λ`, `β`, `η_C`, `η_A`, `μ`, `ξ₁`, `ξ₂`, `ξ₃`, `φ`, `ρ`, `γ`, `ω`
-are nonnegative.
+are nonnegative. The source's Theorem 1 takes all parameters nonnegative and does not ask the
+diffusion coefficients to be positive; their positivity is assumed here.
 
 Source: H. Zine, A. El Adraoui, D. F. M. Torres, AIMS Mathematics 7 (2022), arXiv:2207.02527,
 Section 4, the diffusion operator `A`, and Theorem 1 ("nonnegative parameters"). -/
