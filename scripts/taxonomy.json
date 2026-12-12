@@ -26374,6 +26374,7 @@
   "WantedExt/Biology/CriticalFitnessLILWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Stochastic, evolutionary and interacting population models", "folder": "stochastic-evolutionary-and-interacting-population-models"},
   "WantedExt/Biology/ErlangSIRIsolationWanted": {"to": "Biology/epidemiology", "title": "Incentive design for epidemic control"},
   "WantedExt/Biology/EwensPitmanLinearConcentrationWanted": {"to": "Biology/population-genetics/allelic-diversity-and-sampling-formulas", "title": "Ewens sampling formula and the Chinese restaurant process"},
+  "WantedExt/Biology/ExcitationThresholdWanted": {"to": "Biology/mathematical-neuroscience/neural-fields-rate-networks-and-oscillators", "title": "Mean-field excitation in developing neuronal cultures", "folder": "mean-field-excitation-in-developing-neuronal-cultures"},
   "WantedExt/Biology/ExpectedCodonUsageEntropyWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Comparing genome segmentations"},
   "Domains/Biology/Ecology/ExpectedRichnessLoss": {"to": "Biology/population-dynamics", "title": "Matrix population models"},
   "WantedExt/Biology/FamilyEffectiveSampleSizeWanted": {"to": "Biology/statistical-genetics/mixed-models-and-correction-for-confounding", "title": "BOLT-LMM mixed-model association"},
