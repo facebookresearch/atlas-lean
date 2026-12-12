@@ -10,6 +10,14 @@ $$
 
 is decidable.
 
+By the [solution-preserving chain-free reduction](chain-free-equation-solutions-reduce-to-regular-memberships.md), one effectively obtains finitely many branches $(X_i,R_i,\theta_i)$. On branch $i$, apply the substitution to both terms and decide
+
+$$
+R_i\wedge\neg\operatorname{Contains}(\theta_i(N),\theta_i(H)).
+$$
+
+The [decision procedure for one negated containment](negated-containment-satisfiability-is-in-expspace.md) decides every such branch. The substitutions preserve the correlations imposed by $W$: a branch model lifts to a model of the original formula, and every original model is represented by a branch. Merely replacing $W$ by a finite union of products of regular languages over the original variables would not establish this claim.
+
 The theorem has exactly one negated containment predicate. Its $W$ component contains chain-free word equations, not arbitrary transducer, length or disequality constraints.
 
 ## Depends on
@@ -19,7 +27,7 @@ The theorem has exactly one negated containment predicate. Its $W$ component con
 
 ## Proof depends on
 
-- [Chain-free string constraints are decidable](chain-free-string-constraints-are-decidable.md)
+- [Chain-free equation solutions reduce to regular memberships](chain-free-equation-solutions-reduce-to-regular-memberships.md)
 - [Negated containment satisfiability is in EXPSPACE](negated-containment-satisfiability-is-in-expspace.md)
 
 ## Sources
