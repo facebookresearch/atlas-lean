@@ -170,6 +170,26 @@ Source: Antwi-Fordjour–Overton–Lee (2025), Section 4. -/
 noncomputable def coexistenceP (S : ℝ) : ℝ :=
   (p.e₀ * S - p.a₁) / p.d₁
 
+/-- The susceptible density `S₂ = a₁ / e₀` of the predator-free equilibrium with infected prey.
+
+Source: Antwi-Fordjour–Overton–Lee (2025), Section 4 and Theorem 5.1. -/
+noncomputable def predatorFreeS : ℝ :=
+  p.a₁ / p.e₀
+
+/-- The density of infected prey of the predator-free equilibrium with the Allee threshold `L`:
+`I₂(L) = a₀ (S₂ - L) (1 - S₂ / K) / (a₀ (S₂ - L) / K + e₀)`, with `S₂ = a₁ / e₀`.
+
+Source: Antwi-Fordjour–Overton–Lee (2025), Section 4 and Theorem 5.1 (derived here). -/
+noncomputable def predatorFreeI (L : ℝ) : ℝ :=
+  p.a₀ * (p.predatorFreeS - L) * (1 - p.predatorFreeS / p.K) /
+    (p.a₀ * (p.predatorFreeS - L) / p.K + p.e₀)
+
+/-- The **branch of predator-free equilibria** `E₂(L) = (S₂, I₂(L), 0)`.
+
+Source: Antwi-Fordjour–Overton–Lee (2025), Section 4 and Theorem 5.1. -/
+noncomputable def predatorFree (L : ℝ) : Fin 3 → ℝ :=
+  ![p.predatorFreeS, p.predatorFreeI L, 0]
+
 variable {p} {L : ℝ} {z : ℝ → Fin 3 → ℝ} {x : Fin 3 → ℝ}
 
 theorem IsSolution.hasDerivAt_apply (hz : p.IsSolution L z) (i : Fin 3) {t : ℝ} (ht : 0 ≤ t) :
@@ -271,6 +291,59 @@ theorem coexistence_window_iff {S : ℝ} (hS : 0 < S) :
   · rintro ⟨h1, h2⟩
     exact ⟨by linarith, by linarith⟩
 
+/-- **`E₂(L)` is an equilibrium** whenever `I₂(L) ≠ 0`, that is whenever the denominator in
+`predatorFreeI` is nonzero and the numerator does not vanish.
+
+Source: Antwi-Fordjour–Overton–Lee (2025), Section 4 (derived here). -/
+theorem field_predatorFree (hI : p.predatorFreeI L ≠ 0) : p.field L (p.predatorFree L) = 0 := by
+  have hK := p.K_pos
+  have he := p.e₀_pos
+  have hden : p.a₀ * (p.predatorFreeS - L) / p.K + p.e₀ ≠ 0 := by
+    intro h
+    apply hI
+    unfold predatorFreeI
+    rw [h, div_zero]
+  have hI' : p.predatorFreeI L * (p.a₀ * (p.predatorFreeS - L) / p.K + p.e₀) =
+      p.a₀ * (p.predatorFreeS - L) * (1 - p.predatorFreeS / p.K) := by
+    unfold predatorFreeI
+    exact div_mul_cancel₀ _ hden
+  have key : p.a₀ * (1 - (p.predatorFreeS + p.predatorFreeI L) / p.K) * (p.predatorFreeS - L) =
+      p.e₀ * p.predatorFreeI L := by
+    have : p.a₀ * (1 - (p.predatorFreeS + p.predatorFreeI L) / p.K) * (p.predatorFreeS - L) -
+        p.e₀ * p.predatorFreeI L =
+        p.a₀ * (p.predatorFreeS - L) * (1 - p.predatorFreeS / p.K) -
+          p.predatorFreeI L * (p.a₀ * (p.predatorFreeS - L) / p.K + p.e₀) := by
+      ring
+    rw [hI'] at this
+    linarith
+  have e0 : p.predatorFree L 0 = p.predatorFreeS := rfl
+  have e1 : p.predatorFree L 1 = p.predatorFreeI L := rfl
+  have e2 : p.predatorFree L 2 = 0 := rfl
+  have f0 : ∀ x : Fin 3 → ℝ, p.field L x 0 = p.a₀ * x 0 * (1 - (x 0 + x 1) / p.K) * (x 0 - L) -
+      p.d₀ * max (x 0) 0 ^ p.r * x 2 - p.e₀ * x 0 * x 1 := fun x => rfl
+  have f1 : ∀ x : Fin 3 → ℝ, p.field L x 1 =
+      -(p.a₁ * x 1) + p.e₀ * x 0 * x 1 - p.d₁ * x 1 * x 2 := fun x => rfl
+  have f2 : ∀ x : Fin 3 → ℝ, p.field L x 2 =
+      -(p.a₂ * x 2) + p.d₂ * max (x 0) 0 ^ p.r * x 2 + p.d₃ * x 1 * x 2 := fun x => rfl
+  have hea : p.e₀ * p.predatorFreeS = p.a₁ := by
+    unfold predatorFreeS
+    field_simp
+  ext i
+  fin_cases i
+  · change p.field L (p.predatorFree L) 0 = 0
+    rw [f0, e0, e1, e2]
+    have : p.a₀ * p.predatorFreeS * (1 - (p.predatorFreeS + p.predatorFreeI L) / p.K) *
+        (p.predatorFreeS - L) = p.predatorFreeS * (p.e₀ * p.predatorFreeI L) := by
+      rw [← key]; ring
+    rw [this]
+    ring
+  · change p.field L (p.predatorFree L) 1 = 0
+    rw [f1, e0, e1, e2]
+    linear_combination (p.predatorFreeI L) * hea
+  · change p.field L (p.predatorFree L) 2 = 0
+    rw [f2, e2]
+    ring
+
 end Params
 
 /-! ### Derivatives of a family of vector fields and bifurcations -/
@@ -313,7 +386,9 @@ structure IsSimpleZeroPoint (W : ℝ → (Fin 3 → ℝ) → Fin 3 → ℝ) (L :
   /-- No other eigenvalue is on the imaginary axis. -/
   others : ∀ z : ℂ, z ≠ 0 → Polynomial.aeval z (jac W L x).charpoly = 0 → z.re ≠ 0
 
-/-- The family `W` undergoes a **saddle-node bifurcation** at `(E₀, L₀)`: the equilibria near
+/-- The family `W` undergoes a **saddle-node bifurcation** at `(E₀, L₀)` (the conclusion of
+Sotomayor's theorem, L. Perko, *Differential Equations and Dynamical Systems*, §4.2, Theorem 1):
+the equilibria near
 `(E₀, L₀)` form a `C²` curve `s ↦ (γ s, ℓ s)` through it, tangent to `L = L₀` (`ℓ' 0 = 0`,
 `ℓ'' 0 ≠ 0`, `γ' 0 ≠ 0`), so that on one side of `L₀` there are no equilibria near `E₀` and on the
 other two. -/
@@ -325,7 +400,9 @@ def HasSaddleNodeBifurcation (W : ℝ → (Fin 3 → ℝ) → Fin 3 → ℝ) (E�
     ∃ N ∈ 𝓝 (E₀, L₀), ∀ (y : Fin 3 → ℝ) (L : ℝ), (y, L) ∈ N → W L y = 0 →
       ∃ s ∈ Ioo (-δ) δ, y = γ s ∧ L = ℓ s
 
-/-- The family `W` undergoes a **transcritical bifurcation** at `(E₀, L₀)`: the equilibria near
+/-- The family `W` undergoes a **transcritical bifurcation** at `(E₀, L₀)` (the conclusion of
+Sotomayor's theorem, L. Perko, *Differential Equations and Dynamical Systems*, §4.2, Theorem 2):
+the equilibria near
 `(E₀, L₀)` form two `C¹` branches `x₁`, `x₂` of equilibria of `W L`, defined for `L` near `L₀`,
 that cross transversally at `(E₀, L₀)` (`x₁ L₀ = x₂ L₀ = E₀`, `x₁' L₀ ≠ x₂' L₀`). -/
 def HasTranscriticalBifurcation (W : ℝ → (Fin 3 → ℝ) → Fin 3 → ℝ) (E₀ : Fin 3 → ℝ) (L₀ : ℝ) :
@@ -336,9 +413,11 @@ def HasTranscriticalBifurcation (W : ℝ → (Fin 3 → ℝ) → Fin 3 → ℝ) 
     ∃ N ∈ 𝓝 (E₀, L₀), ∀ (y : Fin 3 → ℝ) (L : ℝ), (y, L) ∈ N → W L y = 0 →
       y = x₁ L ∨ y = x₂ L
 
-/-- The family `W` undergoes a **Hopf bifurcation** at `(E₀, L₀)`: for every `δ > 0` there are a
-parameter `L` within `δ` of `L₀` and a nonconstant periodic solution of `x' = W L x` that stays
-within `δ` of `E₀`. -/
+/-- The family `W` undergoes a **Hopf bifurcation** at `(E₀, L₀)`, in the sense of the existence
+part of the Hopf bifurcation theorem (J. E. Marsden and M. McCracken, *The Hopf Bifurcation and Its
+Applications*, Springer 1976): for every `δ > 0` there are a parameter `L` within `δ` of `L₀` and
+a nonconstant periodic solution of `x' = W L x` that stays within `δ` of `E₀`. The direction and
+the stability of the bifurcating orbits are not part of it. -/
 def HasHopfBifurcation (W : ℝ → (Fin 3 → ℝ) → Fin 3 → ℝ) (E₀ : Fin 3 → ℝ) (L₀ : ℝ) : Prop :=
   ∀ δ : ℝ, 0 < δ → ∃ L : ℝ, |L - L₀| < δ ∧ ∃ (z : ℝ → Fin 3 → ℝ) (T : ℝ), 0 < T ∧
     (∀ t, HasDerivAt z (W L (z t)) t) ∧ (∀ t, z (t + T) = z t) ∧ (∃ s t, z s ≠ z t) ∧

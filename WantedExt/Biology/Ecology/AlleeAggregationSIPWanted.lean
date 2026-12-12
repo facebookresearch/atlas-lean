@@ -31,10 +31,15 @@ window of `S*` at a coexistence equilibrium (`Params.coexistence_formulas`,
 
 ## Corrections of the source
 
-Theorem 3.2 of the source states the boundedness for every Allee threshold `-K < L < K` and
-`d₀ > d₂`, `d₁ > d₃`. Its proof drops the term `-(a₀ / K) S I (S - L)` of the growth of the
-susceptible prey, which is negative only for `L ≤ 0`; for `0 < L` the statement fails
-(`unbounded_strongAllee`). The page restricts the boundedness to the weak Allee effect.
+* Theorem 3.2 of the source states the boundedness for every Allee threshold `-K < L < K` and
+  `d₀ > d₂`, `d₁ > d₃`. Its proof drops the term `-(a₀ / K) S I (S - L)` of the growth of the
+  susceptible prey, which is negative only for `L ≤ 0`; for `0 < L` the statement fails
+  (`unbounded_strongAllee`). The page restricts the boundedness to the weak Allee effect.
+* Theorem 5.1 of the source asks `C₁₂ C₂₁ = 0` and `Vᵀ [D W_L U] ≠ 0` at the predator-free
+  equilibrium `E₂ = (a₁ / e₀, I₂, 0)` with `I₂ > 0`. At `E₂` the `(S, I)` block of the Jacobian
+  matrix is nonsingular (`C₁₂ = 0` would need `S₂ = K` and `L > K`), so the zero eigenvalue is
+  `∂W₃/∂P` and `V = e₃`, and `Vᵀ [D W_L U] = 0` identically because `W₃` does not depend on `L`.
+  The transversality is stated along the branch `E₂(L)`: `d₃ I₂'(L^{TC}) ≠ 0`.
 
 ## References
 
@@ -72,27 +77,31 @@ theorem_wanted bounded_weakAllee (p : Params) (L : ℝ) (hL : p.IsAllee L) (hL0 
 /-- **Boundedness can fail for a strong Allee effect.** For the parameters `a₀ = K = 1`,
 `e₀ = 1 / 10` and `a₁ = 1 / 20`, the Allee threshold `L = 9 / 10` (a strong Allee effect) and any
 values of the other parameters, there is a solution on `[0, ∞)` with `P ≡ 0`, `S(0) = 4 / 5` and
-`I(0) = 1` whose density of infected prey tends to `∞`.
+`I(0) = 1` whose density of infected prey grows at least like `exp (t / 50)`.
 
 Source: the page's correction of Antwi-Fordjour–Overton–Lee (2025), Theorem 3.2. -/
 theorem_wanted unbounded_strongAllee (p : Params) (ha₀ : p.a₀ = 1) (hK : p.K = 1)
     (he₀ : p.e₀ = 1 / 10) (ha₁ : p.a₁ = 1 / 20) :
     ∃ z : ℝ → Fin 3 → ℝ, p.IsSolution (9 / 10) z ∧ z 0 = ![4 / 5, 1, 0] ∧
-      (∀ t : ℝ, 0 ≤ t → z t 2 = 0) ∧ Tendsto (fun t => z t 1) atTop atTop
+      (∀ t : ℝ, 0 ≤ t → z t 2 = 0) ∧ ∀ t : ℝ, 0 ≤ t → Real.exp (t / 50) ≤ z t 1
 
-/-- **Transcritical bifurcation of the predator-free equilibrium.** Let `E₂ = (a₁ / e₀, I₂, 0)` with
-`I₂ > 0` be an equilibrium of the field at `L = L^{TC} ∈ (-K, K)` whose Jacobian matrix has a
-simple zero eigenvalue and no other eigenvalue on the imaginary axis, with the right null vector
-`U` and the left null vector `V`. If `Vᵀ W_L(E₂, L^{TC}) = 0`, `Vᵀ [D W_L(E₂, L^{TC}) U] ≠ 0` and
-`Vᵀ [D² W(E₂, L^{TC}) (U, U)] ≠ 0`, then `E₂` undergoes a transcritical bifurcation at
-`L = L^{TC}`.
+/-- **Transcritical bifurcation of the predator-free equilibrium.** Let `-K < L^{TC} < K` and let
+`E₂(L) = (S₂, I₂(L), 0)` (`predatorFree`) be the branch of predator-free equilibria with
+`I₂(L^{TC}) > 0`, at which the Jacobian matrix has a simple zero eigenvalue (the entry
+`∂W₃/∂P = -a₂ + d₂ S₂ʳ + d₃ I₂(L^{TC})`) and no other eigenvalue on the imaginary axis, with the
+right null vector `U` and the left null vector `V` (`V` is a multiple of `e₃`). If
+`d₃ I₂'(L^{TC}) ≠ 0`, that is `Vᵀ [D W_L U + D² W (U, E₂'(L^{TC}))] ≠ 0` (the transversality along
+the branch), and `Vᵀ [D² W(E₂, L^{TC}) (U, U)] ≠ 0`, then `E₂` undergoes a transcritical
+bifurcation at `L = L^{TC}`: a second branch of equilibria crosses `E₂(L)` there.
 
-Source: Antwi-Fordjour–Overton–Lee (2025), Theorem 5.1 (Sotomayor's theorem). -/
+Source: Antwi-Fordjour–Overton–Lee (2025), Theorem 5.1 (Sotomayor's theorem), with the
+transversality condition corrected along the branch (see the module doc). -/
 theorem_wanted transcritical_bifurcation (p : Params) (Lc : ℝ) (hL : p.IsAllee Lc)
-    (E₂ U V : Fin 3 → ℝ) (hE₂ : E₂ 0 = p.a₁ / p.e₀ ∧ 0 < E₂ 1 ∧ E₂ 2 = 0)
-    (hS : IsSimpleZeroPoint p.field Lc E₂ U V) (h1 : V ⬝ᵥ dL p.field Lc E₂ = 0)
-    (h2 : V ⬝ᵥ mixed p.field Lc E₂ U ≠ 0) (h3 : V ⬝ᵥ hess p.field Lc E₂ U ≠ 0) :
-    HasTranscriticalBifurcation p.field E₂ Lc
+    (hI : 0 < p.predatorFreeI Lc) (U V : Fin 3 → ℝ)
+    (hS : IsSimpleZeroPoint p.field Lc (p.predatorFree Lc) U V)
+    (h2 : p.d₃ * deriv p.predatorFreeI Lc ≠ 0)
+    (h3 : V ⬝ᵥ hess p.field Lc (p.predatorFree Lc) U ≠ 0) :
+    HasTranscriticalBifurcation p.field (p.predatorFree Lc) Lc
 
 /-- **Saddle-node bifurcation of the coexistence equilibrium.** Let `E*` be a coexistence
 equilibrium at `L = L^{SN} ∈ (-K, K)` whose Jacobian matrix has a simple zero eigenvalue and no

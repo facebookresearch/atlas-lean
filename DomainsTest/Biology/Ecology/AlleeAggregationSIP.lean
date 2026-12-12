@@ -18,6 +18,7 @@ parameters `a₀ = K = a₁ = d₀ = d₁ = d₂ = d₃ = 1`, `a₂ = 2`, `e₀ 
 
 * the zero state is an equilibrium, the constant zero function is a solution, and it stays
   nonnegative;
+* for `L = -1 / 2` the predator-free equilibrium is `(1 / 2, 1 / 6, 0)`, and it is an equilibrium;
 * at the susceptible density `S = 1` the infected density `(a₂ - d₂ S ^ r) / d₃` and the predator
   density `(e₀ S - a₁) / d₁` are both `1`, and the window `a₁ / e₀ < S < (a₂ / d₂) ^ (1 / r)` is
   `1 / 2 < S < 4`, which contains `S = 1`.
@@ -77,5 +78,18 @@ example : params.coexistenceI 1 = 1 ∧ params.coexistenceP 1 = 1 := by
 example : (0 < params.coexistenceI 1 ∧ 0 < params.coexistenceP 1) ↔
     params.a₁ / params.e₀ < 1 ∧ 1 < (params.a₂ / params.d₂) ^ (1 / params.r) :=
   Params.coexistence_window_iff one_pos
+
+/-- The predator-free equilibrium at `L = -1 / 2`: `S₂ = 1 / 2` and `I₂ = 1 / 6`. -/
+theorem predatorFreeS_params : params.predatorFreeS = 1 / 2 := by
+  simp [Params.predatorFreeS, params]
+
+theorem predatorFreeI_params : params.predatorFreeI (-1 / 2) = 1 / 6 := by
+  unfold Params.predatorFreeI
+  rw [predatorFreeS_params]
+  simp [params]
+  norm_num
+
+example : params.field (-1 / 2) (params.predatorFree (-1 / 2)) = 0 :=
+  Params.field_predatorFree (by rw [predatorFreeI_params]; norm_num)
 
 end DomainsTest.Biology.Ecology.AlleeAggregationSIP
