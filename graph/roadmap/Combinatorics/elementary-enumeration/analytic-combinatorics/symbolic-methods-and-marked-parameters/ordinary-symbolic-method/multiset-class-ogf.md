@@ -6,10 +6,6 @@ $$\prod_{j\ge1}(1-t^j)^{-c_j}=\exp\!\left(\sum_{r\ge1}\frac{F(t^r)}{r}\right).$$
 
 These are formal operations in $\mathbb Q[[t]]$, with the infinite product and sum interpreted coefficient by coefficient.
 
-## Expansion
-
-A good expansion breaks this rule into the steps of the source's proof (Theorem I.1, proof, pp. 29–30), each on its own page.
-
 ## Depends on
 
 - [Counting sequence of a combinatorial class](counting-sequence.md)
@@ -18,7 +14,9 @@ A good expansion breaks this rule into the steps of the source's proof (Theorem 
 
 ## Proof depends on
 
-- [Ordinary generating function of a sequence class](sequence-generating-function.md)
+- [Euler product for the counting series of the multiset class of a finite class](finite-multiset-euler-product.md)
+- [Exponential form of a finite Euler product](euler-product-exp-form.md)
+- [The multiset series up to a given degree depends only on the objects of at most that size](multiset-series-truncation.md)
 
 ## Sources
 
