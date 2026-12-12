@@ -10,6 +10,7 @@ module
 public import MathlibExt.Topology.Covering.Lemmas
 public import Mathlib.Order.Filter.Cocardinal
 public import Mathlib.Topology.Separation.GDelta
+import Mathlib.Topology.FiberBundle.Constructions
 import Mathlib.Topology.LocalAtTarget
 import Mathlib.Topology.Separation.Hausdorff
 
@@ -134,8 +135,7 @@ theorem compact_hausdorff_iff (hp : IsCoveringMap p) (hs : Surjective p)
   have proper := hp.isProperMap_iff_finite_preimage_singleton.mpr hf
   constructor
   · rintro ⟨hE, hT⟩
-    refine ⟨⟨?_⟩, base_t2 proper hs⟩
-    rw [← hs.range_eq]; exact isCompact_range hp.continuous
+    exact ⟨hs.compactSpace hp.continuous, base_t2 proper hs⟩
   · rintro ⟨hB, hT⟩
     exact ⟨⟨by simpa only [preimage_univ] using proper.isCompact_preimage isCompact_univ⟩,
       hp.t2Space⟩
@@ -247,7 +247,7 @@ theorem closed_iff_finite_off_isolated (hp : IsCoveringMap p) (hG : ∀ b : B, I
     · have : Finite (p ⁻¹' {b}) := h b hb
       exact (Filter.iInter_mem).mpr hu
 
-/-- **Closed and proper coverings coincide without isolated points.** For a covering
+/-- **Closed versus proper coverings over first-countable $T_1$ spaces.** For a covering
 of a first-countable space in which points are closed and none is isolated, being a
 closed map is equivalent to being proper (continuous, closed and with compact fibers).
 No uniform bound on the sheet numbers or connectedness of the base is assumed.
@@ -267,11 +267,9 @@ open Cardinal
 variable (S I : Type u) [TopologicalSpace I] [DiscreteTopology I] {κ : Cardinal.{u}}
 
 private lemma product_cover (X D : Type*) [TopologicalSpace X] [TopologicalSpace D]
-    [DiscreteTopology D] : IsCoveringMap (Prod.fst : X × D → X) := by
-  intro x; apply IsEvenlyCovered.to_isEvenlyCovered_preimage (I := D)
-  exact ⟨inferInstance, univ, trivial, isOpen_univ, isOpen_univ,
-    (Homeomorph.Set.univ _).trans ((Homeomorph.Set.univ _).symm.prodCongr (Homeomorph.refl D)),
-    fun _ ↦ rfl⟩
+    [DiscreteTopology D] : IsCoveringMap (Prod.fst : X × D → X) :=
+  (FiberBundle.isCoveringMap (F := D) (E := Bundle.Trivial X D)).comp_homeomorph
+    (Bundle.Trivial.homeomorphProd X D).symm
 
 /-- **Sharp thresholds for a closed product covering.** Let $\kappa$ be an infinite regular
 cardinal and let $S$ have at least $\kappa$ elements. Adjoin a point $a$ to $S$: all old
