@@ -45,6 +45,8 @@ and `MathlibExt.Probability.HoeffdingBounded.measureReal_avg_sub_le_neg_le` the 
 ## Main results
 
 * `BestCandidate.selection_by_trials`: the selection lemma, with the Hoeffding bound.
+* `BestCandidate.selection_of_accurate_estimates`: the selection lemma for runs of known
+  acceptance probabilities, with the Hoeffding bound on each estimate.
 
 ## References
 
@@ -190,5 +192,34 @@ theorem selection_by_trials [IsProbabilityMeasure μ] {m t : ℕ} [NeZero m]
       2 * exp (-2 * t * ε ^ 2) :=
     fun i => measureReal_lt_abs_card_div_sub_le (hmeas i) (hind i) (hp i) hε
   exact ⟨hfail, step _ hfail⟩
+
+/-- **Selecting the best candidate by repeated trials, from accurate estimates.** Let `m > 0`
+candidates `i : Fin m` each be tested `t` times on a probability space `(Ω, μ)`, where
+`accept i j ω` says whether the `j`-th run of the test on candidate `i` accepts at `ω`, and let
+each run on candidate `i` accept with probability `pᵢ`. Let `p̂ᵢ ω` be the empirical frequency of
+candidate `i`, the number of its accepting runs divided by `t` (`0` when `t = 0`, as `x / 0 = 0`
+in Lean), and let `sel ω` be a candidate whose number of accepting runs is maximal, ties broken
+arbitrarily. For every real `ε`, with `μ.real` as the probability (the outer measure on a set that
+need not be measurable), and `maxᵢ pᵢ` the largest `pᵢ`:
+
+1. for every real `η`, if `μ.real {ω | ε < |p̂ᵢ ω - pᵢ|} ≤ η` for every `i`, then
+   `μ.real {ω | p (sel ω) < maxᵢ pᵢ - 2 ε} ≤ m η`; no independence is assumed;
+2. if `0 ≤ ε` and, for each `i`, the runs `accept i j` are measurable and mutually independent
+   over `j`, then `μ.real {ω | ε < |p̂ᵢ ω - pᵢ|} ≤ 2 exp (-2 t ε²)` for every `i` (Hoeffding's
+   inequality). Runs of different candidates may depend on each other arbitrarily.
+
+This is `selection_by_trials` with its final combined bound `m (2 exp (-2 t ε²))` left out, and
+with the acceptance probabilities `pᵢ` fixed for both parts. -/
+theorem selection_of_accurate_estimates [IsProbabilityMeasure μ] {m t : ℕ} [NeZero m]
+    {accept : Fin m → Fin t → Ω → Bool} {sel : Ω → Fin m} (p : Fin m → ℝ) (ε : ℝ)
+    (hsel : ∀ ω i, #{j | accept i j ω} ≤ #{j | accept (sel ω) j ω})
+    (hp : ∀ i j, μ.real {ω | accept i j ω} = p i) :
+    (∀ η : ℝ, (∀ i, μ.real {ω | ε < |(#{j | accept i j ω} : ℝ) / t - p i|} ≤ η) →
+      μ.real {ω | p (sel ω) < univ.sup' univ_nonempty p - 2 * ε} ≤ m * η) ∧
+    (0 ≤ ε → (∀ i j, Measurable (accept i j)) → (∀ i, iIndepFun (accept i) μ) →
+      ∀ i, μ.real {ω | ε < |(#{j | accept i j ω} : ℝ) / t - p i|} ≤
+        2 * exp (-2 * t * ε ^ 2)) :=
+  have h := selection_by_trials (μ := μ) p ε hsel
+  ⟨h.1, fun hε hmeas hind => (h.2 hε hmeas hind hp).1⟩
 
 end Cslib.Crypto.Framework.BestCandidate
