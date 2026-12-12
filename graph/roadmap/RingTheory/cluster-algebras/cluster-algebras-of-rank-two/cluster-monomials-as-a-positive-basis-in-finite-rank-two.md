@@ -30,6 +30,7 @@ Both factors must come from a single cluster. The set includes $1$, and repeated
 
 ## Proof depends on
 
+- [Five-periodicity in type $A_2$](rank-two-seq-one-one-periodic.md), [Six-periodicity in type $B_2$](rank-two-seq-one-two-periodic.md) and [Eight-periodicity in type $G_2$](rank-two-seq-one-three-periodic.md): Proposition 1.1 (arXiv:math/0307082v1, p. 3, recalling Fomin–Zelevinsky) reduces the positivity check to one period in each type; shifting the indices by one interchanges $b$ and $c$.
 - [Cluster variables of type $A_2$](rank-two-seq-one-one-laurent.md), [Cluster variables of type $B_2$](rank-two-seq-one-two-laurent.md) and [Cluster variables of type $G_2$](rank-two-seq-one-three-laurent.md) give the finite-type Laurent expressions used for coefficient positivity in Sherman–Zelevinsky, §3, (3.1) and (3.4)–(3.6) (arXiv v1, p. 14).
 - For spanning, Sherman–Zelevinsky use the exchange relations (1.1) and the straightening relations (3.7)–(3.9) for products of variables that do not share a cluster (v1, pp. 14–15).
 - For coefficient recovery, Proposition 2.6 (v1, pp. 12–13) separates the Laurent supports of cluster monomials not belonging to a chosen cluster from its nonnegative exponent quadrant. This is the input to (3.3) in the finite-type proof (pp. 14–15).
