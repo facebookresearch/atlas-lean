@@ -1,12 +1,12 @@
 # Ordered multi-pushdown languages form a full trio
 
-The class of ordered multi-pushdown languages is effectively closed under each of the following operations, for every finite alphabet $B$, and hence forms a full trio in the source's sense:
+The class of ordered multi-pushdown languages contains nonempty languages and has the following effective closures. Let $L$ be over an alphabet $A$. For every finite alphabet $B$, including one with letters outside $A$, the class effectively contains:
 
-1. deleting every letter outside $B$ from every word (the $B$-projection);
-2. for a subalphabet $B$, inserting arbitrary letters of $B$ anywhere in every word (the $B$-upward closure); and
-3. intersection with a regular language.
+1. the $B$-projection of $L$, obtained by deleting every letter outside $B$ and viewed as a language over $A \cap B$;
+2. the $B$-upward closure of $L$, obtained by inserting arbitrary letters of $B$ and viewed as a language over $A \cup B$; and
+3. the intersection of $L$ with a regular language.
 
-The first two closures are obtained by replacing transitions outside $B$ by $\varepsilon$-transitions and by adding input-only $B$-loops, respectively; neither changes the ordered discipline on stack pops.
+For OMPAs, projection replaces transitions on symbols outside $B$ by $\varepsilon$-transitions. Upward closure first enlarges the input alphabet to $A \cup B$ when $B$ has fresh letters, then adds input-only loops for the letters of $B$. Neither construction changes the ordered discipline on stack pops. Thus ordered multi-pushdown languages form a full trio in the source's sense.
 
 ## Depends on
 

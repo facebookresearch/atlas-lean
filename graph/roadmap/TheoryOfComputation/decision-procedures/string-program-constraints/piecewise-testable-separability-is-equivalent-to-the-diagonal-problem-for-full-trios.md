@@ -1,6 +1,6 @@
 # Piecewise-testable separability is equivalent to the diagonal problem for full trios
 
-Let $\mathcal C$ be a nonempty language class that is effectively closed under projection to a subalphabet, upward closure by inserting letters from a subalphabet, and intersection with regular languages. For a language $L \subseteq \{a_1, \dots, a_m\}^*$, the *diagonal problem* asks whether, for every $k \in \mathbb N$, the Parikh image of some word of $L$ has at least $k$ occurrences of every $a_i$.
+Let $\mathcal C$ be a language class that contains at least one nonempty language and has the following effective closures. If $L \in \mathcal C$ is over an alphabet $A$ and $B$ is any finite alphabet, then $\mathcal C$ effectively contains the $B$-projection of $L$, a language over $A \cap B$, and the $B$-upward closure of $L$, a language over $A \cup B$ obtained by inserting arbitrary letters of $B$; $\mathcal C$ is also effectively closed under intersection with regular languages. For a language $L \subseteq \{a_1, \dots, a_m\}^*$, the *diagonal problem* asks whether, for every $k \in \mathbb N$, the Parikh image of some word of $L$ has at least $k$ occurrences of every $a_i$.
 
 The following four properties of $\mathcal C$ are equivalent:
 

@@ -6,7 +6,7 @@ $$
 \Psi \text{ is satisfiable} \quad\Longleftrightarrow\quad \Psi_1 \wedge \Psi_2 \text{ is satisfiable}.
 $$
 
-This is equisatisfiability of the conjunction, not equality of the individual solution relations. The construction combines memberships on a variable by regular-language intersection and, for each relational atom, introduces a fresh variable whose equality to the original output is placed in one SL formula and whose transducer relation to the original input term is placed in the other.
+This is equisatisfiability of the conjunction, not equality of the individual solution relations. First combine memberships on a variable by regular-language intersection. Then, for each relational atom $\varphi : (t_0, t) \in R(T)$, introduce its own fresh variable $u_\varphi$: put $(u_\varphi, t_0) \in \mathrm{Id}$ in $\Psi_1$ and $(u_\varphi, t) \in R(T)$ in $\Psi_2$. Thus every relational atom in either formula has one fresh variable on its output side, while its input term contains only original variables and never a fresh output. The fresh outputs are pairwise distinct, so both formulas have the required straight-line order.
 
 ## Depends on
 

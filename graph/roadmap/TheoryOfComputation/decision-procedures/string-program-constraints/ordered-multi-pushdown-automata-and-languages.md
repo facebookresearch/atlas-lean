@@ -1,8 +1,10 @@
 # Ordered multi-pushdown automata and languages
 
-An *$m$-ordered multi-pushdown automaton* ($m$-OMPA), for $m \ge 1$, is a finite-state input automaton equipped with $m$ stacks in a fixed order. A transition may pop from stack $j$ only when stacks $1, \dots, j-1$ are empty; stacks after $j$ are inaccessible to that pop, while the transition may push finite words onto the stacks. Transitions may read an input letter or $\varepsilon$. A word is accepted when a run starts in an initial state with all stacks empty, consumes the word, and ends in a final state with all stacks empty.
+An *$m$-ordered multi-pushdown automaton* ($m$-OMPA), for $m \ge 1$, is a finite-state input automaton equipped with $m$ stacks in a fixed order and a bottom marker $\bot$. A stack content is a word in $(\Gamma \setminus \{\bot\})^*\{\bot\}$, with its top at the left, and the empty stack is exactly $\bot$.
 
-An *ordered multi-pushdown language* (OMPL) is a language accepted by some ordered multi-pushdown automaton. A one-stack OMPA is an ordinary pushdown automaton.
+A transition that selects stack $j$ has a guard of the form $(\bot, \dots, \bot, A_j, \varepsilon, \dots, \varepsilon)$. The entries before $j$ test that the earlier stacks are empty; at $j$, either $A_j \in \Gamma$ is the top symbol to pop (possibly $\bot$ on an empty stack, with the replacement preserving the bottom-marker convention) or $A_j = \varepsilon$ means that nothing is popped; and the $\varepsilon$ entries after $j$ mean that the later stacks are not inspected. The transition may read an input letter or $\varepsilon$ and may push finite words onto the stacks. Consequently, from the all-empty configuration a move is legal only when its selected component is $\varepsilon$ or $\bot$, never when it requires a non-bottom stack symbol.
+
+A word is accepted when a run starts in an initial state with every stack equal to $\bot$, consumes the word, and ends in a final state with every stack again equal to $\bot$. An *ordered multi-pushdown language* (OMPL) is a language accepted by some ordered multi-pushdown automaton. A one-stack OMPA is an ordinary pushdown automaton.
 
 ## Depends on
 
