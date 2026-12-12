@@ -40,7 +40,9 @@ def projectiveMap (A : Subring ℝ) (m : Matrix.SpecialLinearGroup (Fin 2) A)
   (Matrix.SpecialLinearGroup.map A.subtype m :
     Matrix.ProjectiveSpecialLinearGroup (Fin 2) ℝ) • p
 
-/-- Hyperbolic fixed points; absolute trace makes the condition independent of sign. -/
+/-- The hyperbolic fixed points of `A`: the points `p` of the real projective line with
+`projectiveMap A m p = p` for some `m ∈ SL(2, A)` whose trace, read in `ℝ`, satisfies
+`2 < |m 0 0 + m 1 1|`. -/
 def hyperbolicFixedPoints (A : Subring ℝ) : Set RealProjectiveLine :=
   {p | ∃ m : Matrix.SpecialLinearGroup (Fin 2) A,
     2 < |(m 0 0 : ℝ) + (m 1 1 : ℝ)| ∧ projectiveMap A m p = p}
