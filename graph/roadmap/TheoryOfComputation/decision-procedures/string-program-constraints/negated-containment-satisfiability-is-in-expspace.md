@@ -20,8 +20,7 @@ The size measure consists of the two terms and the deterministic automata. The t
 ## Proof depends on
 
 - [The negated-containment decision procedure is sound and complete](negated-containment-algorithm-is-correct.md)
-- [Negated containment over flat variable languages is in NEXPTIME](negated-containment-over-flat-languages-is-in-nexptime.md)
-- [NEXP is contained in EXPSPACE](../../complexity-classes/containments-between-time-and-space-classes/nexp-subset-expspace.md)
+- [Negated containment over flat variable languages is in $\mathsf{\Sigma}^{\mathsf{EXP}}_2$](negated-containment-over-flat-languages-is-in-sigma-2-exp.md)
 
 ## Sources
 

@@ -26,7 +26,7 @@ Decidability and complexity of satisfiability for string constraints from loop-f
 - [Negated string containment constraints](negated-containment-constraints.md)
 - [Flat regular languages for negated containment](negated-containment-flat-regular-languages.md)
 - [Negated containment constraints normalize to decomposed languages](negated-containment-normalization.md)
-- [Negated containment over flat variable languages is in NEXPTIME](negated-containment-over-flat-languages-is-in-nexptime.md)
+- [Negated containment over flat variable languages is in $\mathsf{\Sigma}^{\mathsf{EXP}}_2$](negated-containment-over-flat-languages-is-in-sigma-2-exp.md)
 - [Two-sided non-flat variables can be replaced by a fresh letter](negated-containment-eliminates-two-sided-non-flat-variables.md)
 - [One-sided non-flat variables reduce to flat sublanguages](negated-containment-flattens-one-sided-non-flat-variables.md)
 - [The negated-containment decision procedure is sound and complete](negated-containment-algorithm-is-correct.md)
