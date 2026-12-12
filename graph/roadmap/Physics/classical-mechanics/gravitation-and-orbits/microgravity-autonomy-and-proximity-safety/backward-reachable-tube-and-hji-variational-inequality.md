@@ -1,0 +1,53 @@
+# Backward reachable tube and Hamilton–Jacobi–Isaacs variational inequality
+
+For the closed keep-out target $\mathcal{K} = \{\ell \le 0\}$, the backward reachable tube over horizon $T > 0$ equals the zero sublevel set $\{x : V(x, -T) \le 0\}$ of the avoid-game HJI value function $V$, which coincides with the zero sublevel set of the frozen-target Hamilton–Jacobi–Isaacs PDE.
+
+Consider the two-player zero-sum proximity-safety differential game on $\mathbb{R}^n \times [-T, 0]$ ($T > 0$) with bounded uniformly Lipschitz dynamics $f(x, u, d)$, compact sets $\mathcal{U}, \mathcal{D}$, bounded Lipschitz target function $\ell : \mathbb{R}^n \to \mathbb{R}$, Isaacs Hamiltonian $H(x, p) = \max_{u \in \mathcal{U}} \min_{d \in \mathcal{D}} p^\top f(x, u, d)$, and avoid-game lower value function $V(x, t)$ solving the Hamilton–Jacobi–Isaacs variational inequality of [Hamilton–Jacobi–Isaacs reachability value function and least-restrictive safety filter](../../../../ComputerScience/machine-learning/neural-network-control-systems/safe-models-and-runtime-assurance/hamilton-jacobi-reachability-safety-value-function.md) with terminal condition $V(x, 0) = \ell(x)$.
+
+Define the **backward reachable tube (BRT)** (capture basin) of the closed keep-out target $\mathcal{K} = \{x \in \mathbb{R}^n : \ell(x) \le 0\}$ over horizon $T > 0$ (Fisac et al. 2015, Proposition 2; Mitchell–Bayen–Tomlin 2005, Assumption 3 and Remark 1) as
+
+$$
+\operatorname{BRT}(T) = \Bigl\{x \in \mathbb{R}^n : \forall\varepsilon > 0,\;\exists\,\beta \in \mathcal{B}(-T),\;\forall u \in \mathfrak{U}(-T),\;\exists s \in [-T, 0],\;\ell\bigl(\xi_{x,-T}^{u,\beta[u]}(s)\bigr) \le \varepsilon\Bigr\}.
+$$
+
+**Theorem (Backward reachable tube level-set characterization).**
+
+1. **Backward reachable tube identity (Fisac et al. 2015, Proposition 2).** For every $T > 0$,
+
+    $$
+    \operatorname{BRT}(T) = \{x \in \mathbb{R}^n : V(x, -T) \le 0\}.
+    $$
+
+2. **Frozen-target PDE equivalence (Mitchell–Bayen–Tomlin 2005, Section III, Theorem 2).** The unique bounded uniformly continuous viscosity solution $\tilde V$ of the frozen-target Hamilton–Jacobi–Isaacs terminal-value PDE
+
+    $$
+    \frac{\partial \tilde V}{\partial t}(x, t) + \min\bigl\{0,\; H\bigl(x, \nabla_x \tilde V(x, t)\bigr)\bigr\} = 0 \quad \text{on } \mathbb{R}^n \times (-T, 0), \qquad \tilde V(x, 0) = \ell(x),
+    $$
+
+    shares the identical zero sublevel set $\{\tilde V(\cdot, -T) \le 0\} = \{V(\cdot, -T) \le 0\} = \operatorname{BRT}(T)$.
+
+## Expansion
+
+Breaking this result into modular ready pages (building on the existing HJI-VI value-function page) requires:
+
+1. **Level-set capture-basin proof.** Prove directly from the Elliott–Kalton inf-sup definition of $V(x, -T)$ that $V(x, -T) \le 0$ holds if and only if for every $\varepsilon > 0$ there exists $\beta \in \mathcal{B}(-T)$ forcing $\min_{s \in [-T, 0]} \ell(\xi(s)) \le \varepsilon$ for all $u \in \mathfrak{U}(-T)$ (Fisac et al. 2015, Proposition 2).
+2. **Frozen-target PDE sublevel-set coincidence.** Prove by viscosity comparison that the zero sublevel set of $\tilde V$ solving $\tilde V_t + \min\{0, H(x, \nabla \tilde V)\} = 0$ coincides with $\{V(\cdot, -T) \le 0\}$ (Mitchell–Bayen–Tomlin 2005, Section III, Theorem 2).
+
+## Depends on
+
+- [Viscosity solution of a first-order equation](../../../../Analysis/partial-differential-equations/viscosity-solutions-of-hamilton-jacobi-equations/is-viscosity-solution.md)
+- [Comparison principle for first-order equations, continuous case](../../../../Analysis/partial-differential-equations/viscosity-solutions-of-hamilton-jacobi-equations/comparison-principle-continuous-case.md)
+- [Hamilton–Jacobi–Isaacs reachability value function and least-restrictive safety filter](../../../../ComputerScience/machine-learning/neural-network-control-systems/safe-models-and-runtime-assurance/hamilton-jacobi-reachability-safety-value-function.md)
+- [Two-player zero-sum differential game for spacecraft proximity safety](two-player-zero-sum-differential-game-for-proximity-safety.md)
+
+## Proof depends on
+
+- [Comparison principle for first-order equations, continuous case](../../../../Analysis/partial-differential-equations/viscosity-solutions-of-hamilton-jacobi-equations/comparison-principle-continuous-case.md)
+- [Hamilton–Jacobi–Isaacs reachability value function and least-restrictive safety filter](../../../../ComputerScience/machine-learning/neural-network-control-systems/safe-models-and-runtime-assurance/hamilton-jacobi-reachability-safety-value-function.md)
+- [Two-player zero-sum differential game for spacecraft proximity safety](two-player-zero-sum-differential-game-for-proximity-safety.md)
+
+## Sources
+
+- I. M. Mitchell, A. M. Bayen, and C. J. Tomlin, *A time-dependent Hamilton–Jacobi formulation of reachable sets for continuous dynamic games*, IEEE Transactions on Automatic Control 50(7) (2005), 947–957, [doi:10.1109/TAC.2005.851439](https://doi.org/10.1109/TAC.2005.851439), Section III, Assumption 3, Remark 1, and Theorem 2.
+- J. F. Fisac, M. Chen, C. J. Tomlin, and S. S. Sastry, *Reach-avoid problems with time-varying dynamics, targets and constraints*, Proceedings of the 18th International Conference on Hybrid Systems: Computation and Control (HSCC), 2015, 11–20, [doi:10.1145/2728606.2728612](https://doi.org/10.1145/2728606.2728612), Proposition 2 (Closed-target backward reachable tube).
+- L. C. Evans and P. E. Souganidis, *Differential games and representation formulas for solutions of Hamilton–Jacobi–Isaacs equations*, Indiana University Mathematics Journal 33(5) (1984), 773–797, [doi:10.1512/iumj.1984.33.33040](https://doi.org/10.1512/iumj.1984.33.33040), Theorem 4.1.

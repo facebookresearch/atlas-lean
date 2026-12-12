@@ -11,3 +11,5 @@ Newtonian gravitation and orbits: potentials of point masses and uniform spheres
 - [Lipschitz bounds for the inverse-square field](lipschitz-bounds-for-the-inverse-square-field/README.md)
 - [Restricted three-body problem and thrust-only rendezvous](restricted-three-body-problem-and-thrust-only-re/README.md)
 - [Tangent-point method for a rotation curve](tangent-point-method-for-a-rotation-curve.md)
+- [Microgravity autonomy and proximity safety](microgravity-autonomy-and-proximity-safety/README.md)
+- [Relative orbital mechanics and rendezvous](relative-orbital-mechanics-and-rendezvous/README.md)
