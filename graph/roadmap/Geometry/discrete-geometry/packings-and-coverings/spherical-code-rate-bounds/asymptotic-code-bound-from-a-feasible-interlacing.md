@@ -1,6 +1,6 @@
 # Asymptotic code bound from a feasible interlacing, as a statement
 
-This is the statement that, for a fixed level $r$, a fixed cutoff $0<s<1$ and fixed interlacing arrays $a=(a_0,\dots,a_r)$ and $b=(b_0,\dots,b_{r-1})$ of nonnegative reals with $a_\ell>b_\ell>a_{\ell+1}$,
+This is the statement that, for a fixed level $r$, a fixed cutoff $0<s<1$ and fixed interlacing arrays $a=(a_0,\dots,a_r)$ and $b=(b_0,\dots,b_{r-1})$ of nonnegative reals with $a_\ell>b_\ell>a_{\ell+1}$ for $0\le\ell<r$,
 
 $$2\Gamma(a,b)>s\quad\Longrightarrow\quad\text{there is a sequence }\varepsilon_n\to0\text{ with } M(n,s)\le 2^{(\Phi(a,b)+\varepsilon_n)n}\ \text{ for every }n\ge1,$$
 
@@ -14,12 +14,12 @@ where $M(n,s)$ is the [spherical code cardinality supremum](spherical-code-maxim
 
 ## Proof depends on
 
-- The polynomial method in the representation graph of the sphere, with the interlacing arrays read as a spectral constraint: the source's spectral calculation giving $2\Gamma$, and its dimension estimate giving $\Phi$, which it states as Lemmas 7.2 and A.1.
-- The construction and analysis of the hierarchy in the source's §§5 to 7, for which this graph has no pages yet.
+- Two-point linear-programming certificates, in Delsarte's sense, on representation graphs for spherical codes, with the interlacing arrays read as a spectral constraint: the source's spectral calculation giving $2\Gamma$, and its dimension estimate giving $\Phi$, which it states as Lemmas 7.2 and A.1.
+- The construction and analysis of the hierarchy in the source's §§4 to 7 and Appendix A, beginning with the representation graphs of its §4, for which this graph has no pages yet.
 
 ## Expansion
 
-Break the proof down: state the representation-graph setting and the admissible test functions, then the spectral calculation that turns $2\Gamma(a,b)>s$ into a usable eigenvalue bound, and the dimension estimate that produces the exponent $\Phi(a,b)$, before assembling them into the asymptotic bound.
+Break the proof down: state the representation-graph setting and the two-point certificates it admits, then the spectral calculation that turns $2\Gamma(a,b)>s$ into a usable eigenvalue bound, and the dimension estimate that produces the exponent $\Phi(a,b)$, before assembling them into the asymptotic bound.
 
 ## Sources
 
