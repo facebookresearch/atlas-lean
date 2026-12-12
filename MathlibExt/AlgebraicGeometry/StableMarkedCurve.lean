@@ -49,6 +49,8 @@ of genus `g`.
 * F. F. Knudsen, *The projectivity of the moduli space of stable curves, II: The stacks
   `M_{g,n}`*, Math. Scand. 52 (1983) 161–199, §1, Definition 1.1 (p. 162),
   <https://doi.org/10.7146/math.scand.a-12001>.
+* The Stacks Project, Section 29.55, Normalization: Definition 29.55.1 (Tag 035E) and
+  Lemma 29.55.6 (Tag 0CDV), <https://stacks.math.columbia.edu/tag/035E>.
 -/
 
 @[expose] public noncomputable section
@@ -102,8 +104,11 @@ def componentGenericPoint {X : Scheme.{u}} (Z : irreducibleComponents X) : X :=
 /-- **Normalized components.** For a scheme `C` over a field `k` and an irreducible
 component `Z` of `C` with generic point `η`, the normalized component `C_Z` is the relative
 normalization of `C` in `Spec κ(η)`, the integral closure of `𝒪_C` in the residue field `κ(η)`.
-For reduced `C` of finite type over `k` it is the normalization of `Z` with its reduced
-structure, and the normalization of `C` is the disjoint union of the `C_Z`. -/
+The normalization of a scheme `C` whose quasi-compact opens have finitely many irreducible
+components is its relative normalization in `∐_Z Spec κ(η_Z)`, and it is the disjoint union of the
+normalizations of the components `Z` with their reduced structure (Stacks Project, Definition
+29.55.1, Tag 035E, and Lemma 29.55.6, Tag 0CDV); `C_Z` is the piece over `Spec κ(η_Z)`. These
+identifications are standard and are not proved here. -/
 def componentNormalization (C : Over (Spec (.of k)))
     (Z : irreducibleComponents C.left) : Scheme.{u} :=
   (C.left.fromSpecResidueField (componentGenericPoint Z)).normalization
@@ -158,7 +163,10 @@ algebraically closed field `Ω` and every `Ω`-point `s : Spec Ω ⟶ S`, the ge
 
 Source: Knudsen (1983), §1, Definition 1.1; Deligne and Mumford (1969), §1, Definition 1.1, for
 `n = 0`. Both ask for a proper flat morphism; local finite presentation follows the planned
-page. -/
+page. `MarkedCurveStabilization.MarkedFamily` is a parallel model of marked nodal families, with
+`H⁰ = k` and smoothness along the sections in place of reduced fibres and no per-component
+condition, and `MarkedCurveStabilization.IsStable` is its stability test by finite automorphism
+groups of the geometric fibres; neither is identified with this definition here. -/
 structure StableMarkedFamily (S : Scheme.{u}) (n g : ℕ) where
   /-- The total space. -/
   X : Scheme.{u}
