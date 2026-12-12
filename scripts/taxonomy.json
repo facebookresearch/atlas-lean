@@ -26614,6 +26614,7 @@
   "WantedExt/Biology/PopulationGenetics/Diffusion/QuasiStationaryZerothOrderWanted": {"to": "Biology/population-genetics/diffusion-theory", "title": "Conditioned Wright–Fisher diffusions"},
   "WantedExt/Biology/PopulationGenetics/HaploidTwoLocusSelectionWanted": {"to": "Biology/population-genetics", "title": "Haploid selection and multiplicative fitnesses"},
   "WantedExt/Biology/PopulationGenetics/HierarchicalDirichletHomozygosityWanted": {"to": "Biology/population-genetics/allelic-diversity-and-sampling-formulas", "title": "Infinite-alleles model and homozygosity"},
+  "WantedExt/Biology/PopulationGenetics/LeveneWanted": {"to": "Biology/population-genetics/selection-migration-and-transmission", "title": "Migration and selection"},
   "WantedExt/Biology/PopulationGenetics/MoranDiffusionErrorWanted": {"to": "Biology/population-genetics/diffusion-theory", "title": "Diffusion limit of the Wright–Fisher model"},
   "WantedExt/Biology/PopulationGenetics/RankedGeneTreeWanted": {"to": "Biology/coalescent-theory", "title": "Ranked gene trees on dated species trees"},
   "WantedExt/Biology/PopulationGenetics/SplittingTreeAlleleSpectrumWanted": {"to": "Biology/population-genetics/allelic-diversity-and-sampling-formulas", "title": "Ewens sampling formula and the Chinese restaurant process"},
