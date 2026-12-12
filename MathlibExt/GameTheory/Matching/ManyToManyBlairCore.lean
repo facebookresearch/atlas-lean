@@ -23,7 +23,7 @@ where an agent is better off with a set `A` of partners than with `D` when it wo
 
 ## Implementation notes
 
-* The blocks of the Blair core are the helper `Matching.IsBlairBlock`, which follows `main`'s
+* The blocks of the Blair core are the helper `Matching.IsBlairBlock`, which follows
   `Matching.IsBlock` with Blair's relations `BlairWeakPref` and `BlairStrictPref` in place of the
   weak and strict preferences.
 * Every Blair block is a block (`Matching.IsBlairBlock.isBlock`), so every core matching is in the
@@ -49,7 +49,7 @@ namespace Matching
 
 variable {W F : Type*} [DecidableEq W] [DecidableEq F] (m : Market W F)
 
--- Helper: a Blair block of `μ`, a block of `main`'s `IsBlock` with Blair's relations in place of
+-- Helper: a Blair block of `μ`, a block of `Matching.IsBlock` with Blair's relations in place of
 -- the weak and strict preferences.
 @[nolint docBlame]
 def IsBlairBlock (μ : Matching W F) (W' : Finset W) (F' : Finset F) (μ' : Matching W F) : Prop :=
@@ -86,8 +86,8 @@ variable {m}
 -- Every Blair block is a block.
 theorem IsBlairBlock.isBlock {μ μ' : Matching W F} {W' : Finset W} {F' : Finset F}
     (h : μ.IsBlairBlock m W' F' μ') : μ.IsBlock m W' F' μ' :=
-  ⟨h.1, fun w hw => ⟨(h.2.1 w hw).1, (h.2.1 w hw).2.weakPref⟩,
-    fun f hf => ⟨(h.2.2.1 f hf).1, (h.2.2.1 f hf).2.weakPref⟩,
+  ⟨h.1, fun w hw => ⟨(h.2.1 w hw).1, weakPref_iff.mp (h.2.1 w hw).2.weakPref⟩,
+    fun f hf => ⟨(h.2.2.1 f hf).1, weakPref_iff.mp (h.2.2.1 f hf).2.weakPref⟩,
     h.2.2.2.imp (fun ⟨w, hw, hs⟩ => ⟨w, hw, hs.lt⟩) (fun ⟨f, hf, hs⟩ => ⟨f, hf, hs.lt⟩)⟩
 
 -- Every core matching is in the Blair core.

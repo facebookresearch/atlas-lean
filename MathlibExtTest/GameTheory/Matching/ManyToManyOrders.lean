@@ -25,6 +25,9 @@ Two workers and one firm. Each worker prefers the firm to nobody.
   choice-closed.
 * The general statements: the preference order is a lattice, and `≤_{B,W}` is the reverse of
   Blair's order.
+* Blair's relation need not be transitive: a firm over three workers that ranks `{0, 2}` first, then
+  `{0}`, `{1}` and `{2}`, has `{0}` above `{1}` and `{1}` above `{2}` in Blair's relation, but not
+  `{0}` above `{2}`, as it would keep both from `{0, 2}`.
 -/
 
 namespace MathlibExt.GameTheory.ManyToManyOrdersTests
@@ -104,7 +107,7 @@ theorem choice_empty {α : Type*} (P : StrictTotalOrder (Finset α)) : choice P 
 
 /-- The complementary firm prefers `{0}` to `{1}`. -/
 theorem weakPref_compFirm : WeakPref compFirm {0} {1} :=
-  Or.inr (show rankComp {0} < rankComp {1} by decide)
+  weakPref_iff.mpr (Or.inr (show rankComp {0} < rankComp {1} by decide))
 
 /-- But it would keep both workers from `{0, 1}`, so `{0}` is not above `{1}` in Blair's relation.
 -/
@@ -116,7 +119,7 @@ theorem not_blairWeakPref_compFirm : ¬ BlairWeakPref compFirm {0} {1} := by
 
 /-- `ν₁ ≤ ν₀` in the preference order. -/
 theorem prefLE_comp : compMarket.PrefLE ν₁ ν₀ :=
-  ⟨fun _ => weakPref_compFirm, fun _ => WeakPref.refl _ _⟩
+  ⟨fun _ => weakPref_compFirm, fun _ => weakPref_iff.mpr (Or.inl rfl)⟩
 
 /-- But not in Blair's order: the preference order does not refine Blair's order. -/
 example : ¬ compMarket.BlairLE ν₁ ν₀ := fun h => not_blairWeakPref_compFirm (h.1 0)
@@ -158,7 +161,8 @@ example : ¬ firstMarket.IsChoiceClosed ν₂ := fun h => by
 
 /-- `ν₂` is acceptable for the other firm: every agent weakly prefers its set to nobody. -/
 example : firstMarket.IsAcceptable ν₂ :=
-  ⟨fun _ => Or.inr (show rankFirst {0, 1} < rankFirst ∅ by decide), fun _ => WeakPref.refl _ _⟩
+  ⟨fun _ => weakPref_iff.mpr (Or.inr (show rankFirst {0, 1} < rankFirst ∅ by decide)),
+    fun _ => weakPref_iff.mpr (Or.inl rfl)⟩
 
 /-! ### The general statements -/
 
@@ -168,9 +172,36 @@ example {W F : Type*} (m : Market W F) (ν ν' : PreMatching W F) :
   ⟨((m.prefLE_lattice).2.1 ν ν').1, ((m.prefLE_lattice).2.2 ν ν').2.1⟩
 
 /-- The join of `ν₀` and `ν₁` for the complementary firm gives it its better set, `{0}`. -/
-example : (compMarket.prefJoin ν₀ ν₁).workers 0 = {0} := by
-  have h : WeakPref (compMarket.prefF 0) (ν₀.workers 0) (ν₁.workers 0) := weakPref_compFirm
-  simp only [Market.prefJoin, betterOf, h, ↓reduceIte]
-  rfl
+example : (compMarket.prefJoin ν₀ ν₁).workers 0 = {0} :=
+  @min_eq_left _ (prefOrder compFirm) _ _ weakPref_compFirm
+
+/-! ### Blair's relation need not be transitive -/
+
+/-- The ranks of a firm over three workers: `{0, 2}`, then `{0}`, `{1}`, `{2}`, then the rest. -/
+def rankNT : Finset (Fin 3) → ℕ := fun A =>
+  if A = {0, 2} then 0 else if A = {0} then 1 else if A = {1} then 2 else if A = {2} then 3
+  else if A = ∅ then 4 else if A = {0, 1} then 5 else if A = {1, 2} then 6 else 7
+
+theorem rankNT_injective : Function.Injective rankNT := by decide
+
+/-- A firm whose preference is not substitutable: workers `0` and `2` are complements. -/
+def ntFirm : StrictTotalOrder (Finset (Fin 3)) := ofRank rankNT rankNT_injective
+
+/-- `{0}` is above `{1}` and `{1}` above `{2}` in Blair's relation, but `{0}` is not above `{2}`. -/
+example : BlairWeakPref ntFirm {0} {1} ∧ BlairWeakPref ntFirm {1} {2} ∧
+    ¬ BlairWeakPref ntFirm {0} {2} := by
+  have h01 : choice ntFirm {0, 1} = {0} := choice_eq_of_forall_lt ntFirm (by decide)
+    (show ∀ T ⊆ ({0, 1} : Finset (Fin 3)), T ≠ {0} → rankNT {0} < rankNT T by decide)
+  have h12 : choice ntFirm {1, 2} = {1} := choice_eq_of_forall_lt ntFirm (by decide)
+    (show ∀ T ⊆ ({1, 2} : Finset (Fin 3)), T ≠ {1} → rankNT {1} < rankNT T by decide)
+  have h02 : choice ntFirm {0, 2} = {0, 2} := choice_eq_of_forall_lt ntFirm subset_rfl
+    (show ∀ T ⊆ ({0, 2} : Finset (Fin 3)), T ≠ {0, 2} → rankNT {0, 2} < rankNT T by decide)
+  refine ⟨Or.inr ?_, Or.inr ?_, ?_⟩
+  · rw [show ({0} : Finset (Fin 3)) ∪ {1} = {0, 1} by decide, h01]
+  · rw [show ({1} : Finset (Fin 3)) ∪ {2} = {1, 2} by decide, h12]
+  · rintro (h | h)
+    · exact absurd h (by decide)
+    · rw [show ({0} : Finset (Fin 3)) ∪ {2} = {0, 2} by decide, h02] at h
+      exact absurd h (by decide)
 
 end MathlibExt.GameTheory.ManyToManyOrdersTests
