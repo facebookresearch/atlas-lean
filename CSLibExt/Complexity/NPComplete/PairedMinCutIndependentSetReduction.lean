@@ -568,4 +568,40 @@ public theorem independentSetDec_eq_pairedMinCutDec (x : List Bool) :
         noInstance_rejected]
       simp [hlen]
 
+/-- On a valid unary graph input, the paired-cut map emits the explicit anchor-copy gadget.
+The auxiliary pair for the `j`th graph edge has index `n+1+j`; `M=n+1` is the conflict penalty,
+and `B=M*m+(n-k)` is the decision bound, with `m` the number of true adjacency bits. -/
+public theorem independentSetToPairedMinCut_valid (k n : ℕ) (bits : List Bool)
+    (hlen : bits.length = (pairs n).length) (hk : k ≤ n) :
+    let found := (pairs n).filter fun e => adjBits n bits e.1 e.2
+    let M := n + 1
+    let B := M * found.length + (n - k)
+    let target : Instance := (n + 1 + found.length,
+      (List.range n).map (fun v => (((v, true), (n, false)), 1)) ++
+        found.zipIdx.flatMap (fun t =>
+          let c := n + 1 + t.2
+          [(((n, true), (c, true)), B + 1), (((t.1.1, true), (t.1.2, false)), M),
+            (((t.1.1, true), (c, true)), M), (((t.1.2, true), (c, true)), M)]), B)
+    independentSetToPairedMinCut (Cslib.Complexity.Karp.encodeKG k n bits) = bitEncode target := by
+  dsimp only
+  simp only [independentSetToPairedMinCut, Cslib.Complexity.Karp.decodeKG_encodeKG]
+  rw [ite_eq_left (show bits.length = (pairs n).length ∧ k ≤ n from ⟨hlen, hk⟩)]
+  rfl
+
+/-- Undecodable Independent Set input maps to the fixed rejected one-pair instance. -/
+public theorem independentSetToPairedMinCut_of_decode_none (x : List Bool)
+    (hx : Cslib.Complexity.Karp.decodeKG x = none) :
+    independentSetToPairedMinCut x =
+      bitEncode ((1, [(((0, true), (0, false)), 1)], 0) : Instance) := by
+  simp only [independentSetToPairedMinCut, hx]
+  rfl
+
+/-- A wrong adjacency-bit count or impossible cardinality maps to the fixed rejected instance. -/
+public theorem independentSetToPairedMinCut_invalid (k n : ℕ) (bits : List Bool)
+    (h : ¬ (bits.length = (pairs n).length ∧ k ≤ n)) :
+    independentSetToPairedMinCut (Cslib.Complexity.Karp.encodeKG k n bits) =
+      bitEncode ((1, [(((0, true), (0, false)), 1)], 0) : Instance) := by
+  simp only [independentSetToPairedMinCut, Cslib.Complexity.Karp.decodeKG_encodeKG, ite_eq_right h]
+  rfl
+
 end CSLibExt.Complexity.NPComplete.PairedMinCut

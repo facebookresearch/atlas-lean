@@ -31,5 +31,21 @@ example : pairedMinCutDec (independentSetToPairedMinCut (encodeKG 0 2 [])) = fal
 example : pairedMinCutDec (independentSetToPairedMinCut (encodeKG 3 2 [false])) = false := by decide
 example : pairedMinCutDec (independentSetToPairedMinCut [true]) = false := by decide
 
+-- Public layout lemmas expose the target through the ordinary mathematical API.
+example : independentSetToPairedMinCut (encodeKG 0 0 []) =
+    MetaMathlibExt.BitstringEncoding.bitEncode ((1, [], 0) : Instance) := by
+  simpa [Cslib.Complexity.Karp.pairs] using
+    independentSetToPairedMinCut_valid 0 0 [] (by decide) (by decide)
+
+example : independentSetToPairedMinCut (encodeKG 3 2 [false]) =
+    MetaMathlibExt.BitstringEncoding.bitEncode
+      ((1, [(((0, true), (0, false)), 1)], 0) : Instance) := by
+  exact independentSetToPairedMinCut_invalid 3 2 [false] (by decide)
+
+example : independentSetToPairedMinCut [true] =
+    MetaMathlibExt.BitstringEncoding.bitEncode
+      ((1, [(((0, true), (0, false)), 1)], 0) : Instance) := by
+  exact independentSetToPairedMinCut_of_decode_none [true] (by decide)
+
 example (x : List Bool) : Cslib.Complexity.Karp.indSetDec x =
     pairedMinCutDec (independentSetToPairedMinCut x) := independentSetDec_eq_pairedMinCutDec x
