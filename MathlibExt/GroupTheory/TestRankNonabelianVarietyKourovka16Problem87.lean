@@ -35,6 +35,10 @@ This gives negative answers to both parts of Timoshenko's test rank question.
 
 [kinyon-urban]:
   https://kourovkanotebookorg.wordpress.com/wp-content/uploads/2026/09/kourovka-mathematics.pdf
+
+Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
+Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 16.87 (E. I. Timoshenko). UnsolvedMath
+record UM-00701278 (`KOU-16.87`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 -/
 
 @[expose] public section

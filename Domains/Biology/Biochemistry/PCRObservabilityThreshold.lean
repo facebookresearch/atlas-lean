@@ -51,6 +51,8 @@ under a probability measure `μ`.
   strictly increasing.
 * `limitSequence_of_one`: for `v = 1` and `z₀ ≥ 1`, almost surely the limit entries
   `H (2 ^ k W)` are the positive reals `H (2 ^ k z₀)`.
+* `limitSequence_continuous`: for `0 < v < 1` and `z₀ ≥ 1` the limit sequence is almost surely
+  strictly increasing, and each entry has an atomless law and positive variance.
 
 ## References
 
@@ -617,5 +619,72 @@ theorem limitSequence_of_one (hU : IsUniformArray U μ) {z₀ : ℕ} (hz₀ : 1 
   exact mul_pos (zpow_pos two_pos k) (by exact_mod_cast hz₀)
 
 end RemarkOne
+
+/-- **Continuous strictly increasing entries of the PCR limit sequence.** Let $U$ be an array of
+independent variables uniform on $[0, 1]$ under a probability measure $\mu$, let $0 < v < 1$ and let
+the initial count satisfy $z_0 \ge 1$. Then, for $\mu$-almost every $\omega$, the sequence
+`k ↦ limitFunction v ((1 + v) ^ k * linearLimit v U z₀ ω)`, $k \in \mathbb{Z}$, is strictly
+increasing, and for every $k$ its entry has $\mu\{\text{entry} = x\} = 0$ for every real $x$ and
+positive variance.
+
+Source: P. Chigansky, P. Jagers and F. C. Klebaner, "What can be observed in real time PCR and
+when does it show?", J. Math. Biol. 76(3) (2018) 679–695, Mathematical setup, Remark 2, and The
+relation to actual observations (strictly increasing trajectories with continuous entries),
+https://doi.org/10.1007/s00285-017-1154-1. -/
+theorem limitSequence_continuous {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
+    [IsProbabilityMeasure μ] {U : ℕ → ℕ → Ω → ℝ} (hU : IsUniformArray U μ) {v : ℝ}
+    (hv0 : 0 < v) (hv1 : v < 1) {z₀ : ℕ} (hz₀ : 1 ≤ z₀) :
+    (∀ᵐ ω ∂μ, StrictMono fun k : ℤ => limitFunction v ((1 + v) ^ k * linearLimit v U z₀ ω)) ∧
+      ∀ k : ℤ, (∀ x : ℝ, μ {ω | limitFunction v ((1 + v) ^ k * linearLimit v U z₀ ω) = x} = 0) ∧
+        0 < Var[fun ω => limitFunction v ((1 + v) ^ k * linearLimit v U z₀ ω); μ] := by
+  obtain ⟨hW, hWpos, hWAtom⟩ := linearLimit_properties hU hv0 hv1 hz₀
+  refine ⟨hWpos.mono fun _ hω => strictMono_limitFunction_zpow hv0 hω, fun k => ?_⟩
+  let W := linearLimit v U z₀
+  let c : ℝ := (1 + v) ^ k
+  let Y : Ω → ℝ := fun ω => limitFunction v (c * W ω)
+  have hc : 0 < c := by dsimp [c]; positivity
+  have hAtom : ∀ x : ℝ, μ {ω | Y ω = x} = 0 := by
+    intro x
+    suffices h : ∀ᵐ ω ∂μ, Y ω ≠ x by
+      simpa only [ne_eq, not_not] using ae_iff.mp h
+    by_cases hx : ∃ y : ℝ, 0 < y ∧ limitFunction v (c * y) = x
+    · obtain ⟨y, hy0, hy⟩ := hx
+      have hne : ∀ᵐ ω ∂μ, W ω ≠ y := ae_iff.mpr (by
+        simpa only [ne_eq, not_not, W] using hWAtom y)
+      filter_upwards [hWpos, hne] with ω hw hn he
+      have eq := (strictMonoOn_limitFunction hv0).1.injOn
+        (show c * W ω ∈ Ici 0 from (mul_pos hc hw).le)
+        (show c * y ∈ Ici 0 from (mul_pos hc hy0).le)
+        (he.trans hy.symm)
+      exact hn (mul_right_inj' hc.ne' |>.1 eq)
+    · filter_upwards [hWpos] with ω hw he
+      exact hx ⟨W ω, hw, he⟩
+  refine ⟨hAtom, ?_⟩
+  have hScale : MemLp (fun ω => c * W ω) 2 μ := hW.const_mul c
+  have hClamp : Continuous (fun x : ℝ => limitFunction v (max 0 x)) :=
+    (continuousOn_limitFunction hv0.le).comp_continuous (continuous_const.max continuous_id)
+      (fun x => le_max_left 0 x)
+  have hMeas : AEMeasurable Y μ := by
+    refine (hClamp.measurable.comp_aemeasurable hScale.aemeasurable).congr ?_
+    filter_upwards [hWpos] with ω hω
+    have hw : 0 < W ω := hω
+    change limitFunction v (max 0 (c * W ω)) = limitFunction v (c * W ω)
+    rw [max_eq_right (mul_pos hc hw).le]
+  have hY : MemLp Y 2 μ := hScale.mono' hMeas.aestronglyMeasurable (by
+    filter_upwards [hWpos] with ω hω
+    have hpos : 0 ≤ c * W ω := (mul_pos hc hω).le
+    change ‖limitFunction v (c * W ω)‖ ≤ c * W ω
+    rw [Real.norm_eq_abs, abs_of_nonneg (limitFunction_nonneg hv0.le hpos)]
+    exact (limitFunction_bounds hv0.le hpos).2)
+  refine lt_of_le_of_ne (variance_nonneg _ _) ?_
+  intro hz
+  have he := ae_eq_integral_of_variance_eq_zero hY hz.symm
+  have hn : ∀ᵐ ω ∂μ, Y ω ≠ (∫ ω, Y ω ∂μ) := ae_iff.mpr (by
+    simpa only [ne_eq, not_not] using hAtom _)
+  have hf : ∀ᵐ ω ∂μ, False := by filter_upwards [he, hn] with ω a b using b a
+  have hμ : μ = 0 := by simpa using hf
+  have univMass : μ univ = 1 := measure_univ
+  rw [hμ] at univMass
+  simp at univMass
 
 end Domains.Biology.Biochemistry.PCRObservabilityThreshold
