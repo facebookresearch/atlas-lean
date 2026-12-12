@@ -36,10 +36,8 @@ For any family of measures directed upwards in the measure order, evaluation of 
 lattice supremum at a measurable set equals the supremum of the individual values there. In
 particular the setwise limit of an increasing sequence on measurable sets defines a measure.
 
-Source: derived here. The increasing-sequence question is posed as an exercise in Richard F.
-Bass, *Real Analysis for Graduate Students*, version 5.0, §3.2, Exercise 3.7, p. 21,
-https://bass.math.uconn.edu/. The exercise supplies a limit interchange for nonnegative series;
-the extension here to directed families of arbitrary cardinality uses finite subsums. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §3.2,
+Exercise 3.7, p. 21. -/
 theorem iSup_measure_apply_of_directed {ι : Type*} {μ : ι → Measure X}
     (hd : Directed (· ≤ ·) μ) {s : Set X} (hs : MeasurableSet s) :
     (⨆ i, μ i) s = ⨆ i, μ i s := by
@@ -83,10 +81,8 @@ Let a sequence of measures decrease in the measure order, and suppose at least o
 has finite total mass. On each measurable set the lattice infimum equals the infimum of the
 sequence of masses. Thus these setwise limits are the values of a countably additive measure.
 
-Source: the case with finite first member is posed as an exercise in Richard F. Bass, *Real
-Analysis for Graduate Students*, version 5.0, §3.2, Exercise 3.7, p. 21,
-https://bass.math.uconn.edu/. The exercise gives a dominated limit rule for series. Discarding
-a finite initial segment and identifying the measure as a lattice infimum are derived here. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §3.2,
+Exercise 3.7, p. 21. -/
 theorem iInf_measure_apply_of_antitone_finite_member {μ : ℕ → Measure X} (hd : Antitone μ)
     (hfin : ∃ k, μ k univ ≠ ∞) {s : Set X} (hs : MeasurableSet s) :
     (⨅ n, μ n) s = ⨅ n, μ n s := by
@@ -101,10 +97,8 @@ Restrict counting measure on the naturals to the tails $\{n,n+1,\ldots\}$. The m
 but no measure agrees with their setwise infimum on all sets: it would have to vanish on each
 singleton while assigning infinite mass to the entire space. Each term is σ-finite.
 
-Source: derived here to show why the finite-mass hypothesis matters in the decreasing case
-posed as an exercise in Richard F. Bass, *Real Analysis for Graduate Students*, version 5.0,
-§3.2, Exercise 3.7, p. 21, https://bass.math.uconn.edu/. The exercise includes finite initial
-mass in that case; the obstruction on counting measure is supplied here. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §3.2,
+Exercise 3.7, p. 21. -/
 theorem not_exists_measure_setwise_inf_counting_tails :
     let μ (n : ℕ) := (Measure.count : Measure ℕ).restrict (Ici n)
     Antitone μ ∧ ¬∃ ν : Measure ℕ, ∀ s : Set ℕ, ν s = ⨅ n, μ n s := by
