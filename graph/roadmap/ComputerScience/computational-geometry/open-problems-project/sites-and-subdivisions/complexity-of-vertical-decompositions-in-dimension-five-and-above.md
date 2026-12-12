@@ -1,6 +1,6 @@
 # Complexity of vertical decompositions in dimension five and above
 
-For each fixed dimension $d \ge 5$ and degree bound $s \ge 1$, what is the order of growth in $n$ of $\mathrm{VD}_{d,s}(n)$, the largest complexity of the [vertical decomposition](vertical-decomposition-of-an-arrangement-of-surfaces.md) of an arrangement of $n$ surface patches in $\mathbb{R}^d$ of degree at most $s$?
+For each fixed dimension $d \ge 5$ and bound $s \ge 1$, what is the order of growth in $n$ of $\mathrm{VD}_{d,s}(n)$, the largest complexity of the [vertical decomposition](vertical-decomposition-of-an-arrangement-of-surfaces.md) of an arrangement of $n$ surface patches in $\mathbb{R}^d$ of complexity at most $s$?
 
 Constants may depend on $d$ and $s$, and the question concerns the exponent of $n$ as a function of $d$. The known bounds are $\mathrm{VD}_{d,s}(n) = \Omega(n^d)$, since an arrangement of $n$ such patches can have $\Theta(n^d)$ cells and each cell contains a cell of the decomposition, and the [upper bound](vertical-decompositions-have-complexity-n-to-the-2d-minus-4.md) $\mathrm{VD}_{d,s}(n) = O(n^{2d-4+\varepsilon})$ for every $\varepsilon > 0$, which for $d = 4$ is within $n^{\varepsilon}$ of the lower bound.
 
