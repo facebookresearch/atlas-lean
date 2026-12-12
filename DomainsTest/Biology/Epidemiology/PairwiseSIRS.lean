@@ -22,9 +22,9 @@ import Mathlib.Tactic.Ring
 The disease-free state as an equilibrium in the state space; concrete values of the vector field,
 the coordinate maps and the transmission and transition matrices; the state
 `(1/2, 1/2, n/2, 0, 0)` of the source's region `Δ`, which lies outside the state space and at
-which `n[S] - [SS] - [SI]` decreases for `ε > 0`; the failure of forward invariance of `Δ` and
-the forward invariance of the state space; and uniqueness of the solution in the state space
-from the disease-free state.
+which `n[S] - [SS] - [SI]` decreases for `ε > 0`; the failure of forward invariance of `Δ`, with
+its witness, and the forward invariance of the state space, also through the well-posedness
+theorem; and uniqueness of the solution in the state space from the disease-free state.
 -/
 
 namespace DomainsTest.Biology.Epidemiology.PairwiseSIRS
@@ -53,12 +53,13 @@ example :
     ngmF 4 1 = !![3, 0, 0; 0, 0, 0; 0, 0, 0] ∧ ngmV 1 2 3 = !![3, 0, -3; -1, 4, 0; 0, -4, 5] := by
   constructor <;> ext i j <;> fin_cases i <;> fin_cases j <;> norm_num [ngmF, ngmV]
 
-/-- The transmission matrix is defined for all `n`: for `n = 0` its first entry is `-β`. -/
+/-- The transmission matrix is defined for all `n` and `β`: for `n = 0` and `β = 1` its first
+entry is `-1`. -/
 example : ngmF 0 1 0 0 = -1 := by simp [ngmF]
 
-/-- At the state `(1/2, 1/2, n/2, 0, 0)` of the source's region `Δ`, `n[S] - [SS] - [SI] = 0` and
-the vector field gives it the derivative `-εn/2 < 0`; the state violates `[RR] ≥ 0`, so it is
-not in the state space. -/
+/-- For `n > 0` and `ε > 0`, at the state `(1/2, 1/2, n/2, 0, 0)` of the source's region `Δ`,
+`n[S] - [SS] - [SI] = 0` and the vector field gives it the derivative `-εn/2 < 0`; the state
+violates `[RR] ≥ 0`, so it is not in the state space. -/
 example (n : ℕ) (hn : 0 < n) (β γ ε : ℝ) (hε : 0 < ε) :
     let p : Fin 5 → ℝ := ![1 / 2, 1 / 2, n / 2, 0, 0]
     p ∈ omega n ∧ p ∉ stateSpace n ∧ n * p 0 - p 2 - p 3 = 0 ∧
@@ -83,7 +84,8 @@ example (n : ℕ) (hn : 0 < n) (β γ ε : ℝ) (hε : 0 < ε) :
     have : 0 < ε * n / 2 := by positivity
     linarith
 
-/-- `Δ` is not forward invariant for `ε > 0`, while the state space is, for every `ε ≥ 0`. -/
+/-- For `n = 3` and `β, γ ≥ 0`: with `ε = 1`, `Δ` is not forward invariant and the state space
+is; with `ε = 0`, `Δ` is forward invariant. -/
 example (β γ : ℝ) (hβ : 0 ≤ β) (hγ : 0 ≤ γ) :
     ¬ IsForwardInvariant (field 3 β γ 1) (omega 3) ∧
       IsForwardInvariant (field 3 β γ 1) (stateSpace 3) ∧
@@ -92,7 +94,19 @@ example (β γ : ℝ) (hβ : 0 ≤ β) (hγ : 0 ≤ γ) :
     isForwardInvariant_stateSpace (by norm_num) hβ hγ zero_le_one,
     isForwardInvariant_omega_zero (by norm_num) hβ hγ⟩
 
-/-- A solution in the state space that starts at the disease-free state stays there. -/
+/-- No solution from `(1/2, 1/2, 3/2, 0, 0)` stays in `Δ` for `n = 3`, `ε = 1`. -/
+example (β γ : ℝ) {φ : ℝ → Fin 5 → ℝ}
+    (hφ : IsIntegralCurveOn φ (fun _ => field 3 β γ 1) (Ici 0))
+    (hφ0 : φ 0 = ![1 / 2, 1 / 2, ((3 : ℕ) : ℝ) / 2, 0, 0]) : ¬ ∀ t, 0 ≤ t → φ t ∈ omega 3 :=
+  (not_forall_mem_omega (by norm_num) β γ one_pos hφ hφ0).2
+
+/-- The well-posedness theorem gives forward invariance of the state space with `ε = 2`. -/
+example (β γ : ℝ) (hβ : 0 ≤ β) (hγ : 0 < γ) :
+    IsForwardInvariant (field 3 β γ 2) (stateSpace 3) :=
+  ((wellPosed (by norm_num) hβ hγ).2.2.1 2 (by norm_num)).1
+
+/-- A solution in the state space that starts at the disease-free state stays there (uniqueness
+from the Lipschitz bound and Grönwall's inequality). -/
 example (n : ℕ) (β γ ε : ℝ) {x : ℝ → Fin 5 → ℝ}
     (hx : IsIntegralCurveOn x (fun _ => field n β γ ε) (Ici 0))
     (hxK : ∀ t, 0 ≤ t → x t ∈ stateSpace n) (h0 : x 0 = dfe n) (t : ℝ) (ht : 0 ≤ t) :
@@ -101,9 +115,9 @@ example (n : ℕ) (β γ ε : ℝ) {x : ℝ → Fin 5 → ℝ}
   have hc : IsIntegralCurveOn (fun _ : ℝ => dfe n) (fun _ => field n β γ ε) (Ici 0) :=
     fun s _ => by
       simpa only [field_dfe] using hasDerivWithinAt_const s (Ici (0 : ℝ)) (dfe n)
-  have := dist_le_of_isIntegralCurveOn (hL.mono (stateSpace_subset_omega n)) hx hxK hc
-    (fun _ _ => dfe_mem_stateSpace n) ht
-  rw [h0, dist_self, zero_mul] at this
+  have := dist_shift_le (hL.mono (stateSpace_subset_omega n)) hx hxK hc
+    (fun _ _ => dfe_mem_stateSpace n) le_rfl ht
+  rw [zero_add, h0, dist_self, zero_mul] at this
   exact dist_le_zero.1 this
 
 end DomainsTest.Biology.Epidemiology.PairwiseSIRS

@@ -12,7 +12,7 @@ public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Matrix.Mul
 public import Mathlib.LinearAlgebra.Matrix.Notation
 public import MathlibExt.Analysis.ODE.LaSalle
-public import MathlibExt.Analysis.ODE.PolyhedralInvariant
+import MathlibExt.Analysis.ODE.PolyhedralInvariant
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.Tactic.FieldSimp
@@ -42,10 +42,13 @@ quotients, since `[SS]/[S]` and `[SI]/[S]` are at most `n` there.
 
 The source states that `Δ` is forward invariant for every waning rate `ε ≥ 0`. That holds for
 `ε = 0` (`isForwardInvariant_omega_zero`) but not for `ε > 0` (`not_isForwardInvariant_omega`):
-on the face `[SR] = 0`, `[SR]' = γ[SI] + ε[RR]`, and `[RR] = n[R] - [SR] - [IR]` can be
-negative in `Δ`. Adding the constraint `[RR] ≥ 0`, so that all eight edge counts are
-nonnegative, gives the state space `stateSpace n`, which is forward invariant for every
-`ε ≥ 0` (`isForwardInvariant_stateSpace`).
+at the state `(1/2, 1/2, n/2, 0, 0)` of `Δ`, `n[S] - [SS] - [SI] = 0` and the equations give it
+the derivative `-εn/2` (`not_forall_mem_omega`). On the face `[SR] = 0`,
+`[SR]' = γ[SI] + ε[RR]`, and `[RR] = n[R] - [SR] - [IR]` can be negative in `Δ`. Adding the
+constraint `[RR] ≥ 0`, so that all six edge counts `[SS]`, `[SI]`, `[II]`, `[SR]`, `[IR]` and
+`[RR]` are nonnegative, gives the state space `stateSpace n`, which is forward invariant for
+every `ε ≥ 0` (`isForwardInvariant_stateSpace`). `wellPosed` collects the well-posedness of the
+equations on these sets.
 
 ## Main definitions
 
@@ -67,9 +70,10 @@ nonnegative, gives the state space `stateSpace n`, which is forward invariant fo
 * `lipschitzOnWith_field`: the vector field is Lipschitz on `Δ`.
 * `isForwardInvariant_stateSpace`, `isForwardInvariant_omega_zero`: forward invariance of the
   state space for `ε ≥ 0`, and of `Δ` for `ε = 0` (Nagumo's theorem for polyhedra).
-* `not_isForwardInvariant_omega`: `Δ` is not forward invariant for `ε > 0`.
-* `dist_le_of_isIntegralCurveOn`: two solutions in a set where the field is `L`-Lipschitz
-  satisfy `d(x(t), y(t)) ≤ d(x(0), y(0)) e^{Lt}`.
+* `not_forall_mem_omega`, `not_isForwardInvariant_omega`: `Δ` is not forward invariant for
+  `ε > 0`.
+* `wellPosed`: convexity, forward invariance, Lipschitz continuity of the field and the Grönwall
+  bound between solutions, on the state space for `ε ≥ 0` and on `Δ` for `ε = 0`.
 
 ## References
 
@@ -726,35 +730,26 @@ theorem isForwardInvariant_omega_zero {n : ℕ} (hn : 0 < n) {β γ : ℝ} (hβ 
   have hxO : x ∈ omega n := by rw [omega_eq_polyhedron]; exact hx
   exact omega_faces hn hβ hγ le_rfl hxO (by simp) k hk
 
-/-- **Lipschitz dependence on initial states.** If the pairwise SIRS vector field is
-`L`-Lipschitz on a set `K`, two solutions `x`, `y` on `[0, ∞)` that stay in `K` satisfy
-`d(x(t), y(t)) ≤ d(x(0), y(0)) e^{Lt}` for all `t ≥ 0` (sup norm). -/
-theorem dist_le_of_isIntegralCurveOn {n : ℕ} {β γ ε : ℝ} {K : Set (Fin 5 → ℝ)} {L : ℝ≥0}
-    (hL : LipschitzOnWith L (field n β γ ε) K) {x y : ℝ → Fin 5 → ℝ}
-    (hx : IsIntegralCurveOn x (fun _ => field n β γ ε) (Ici 0)) (hxK : ∀ t, 0 ≤ t → x t ∈ K)
-    (hy : IsIntegralCurveOn y (fun _ => field n β γ ε) (Ici 0)) (hyK : ∀ t, 0 ≤ t → y t ∈ K)
-    {t : ℝ} (ht : 0 ≤ t) : dist (x t) (y t) ≤ dist (x 0) (y 0) * Real.exp (L * t) := by
-  simpa using dist_shift_le hL hx hxK hy hyK le_rfl ht
-
-/-- **The region of Lemma 2 is not forward invariant when immunity wanes.** For `n > 0`, any
-`β`, `γ` and `ε > 0`, the region `Δ` of Lemma 2 of Jardón-Kojakhmetov–Kuehn–Pugliese–Sensi (2021)
-(nonnegative entries, `[S] + [I] ≤ 1`, `[SS] + [SI] ≤ n[S]` and `[SI] + [II] ≤ n[I]`) is not
-forward invariant: no solution of the pairwise SIRS equations on `[0, ∞)` from the state
-`(1/2, 1/2, n/2, 0, 0)` of `Δ` stays in `Δ`.
+/-- **A solution that leaves the region of Lemma 2 at once.** For `n > 0`, any `β`, `γ` and
+`ε > 0`, no solution `φ` of the pairwise SIRS equations on `[0, ∞)` (one-sided derivative at
+`0`) with `φ(0) = (1/2, 1/2, n/2, 0, 0)` stays for all `t ≥ 0` in the region `Δ` of Lemma 2 of
+Jardón-Kojakhmetov–Kuehn–Pugliese–Sensi (2021) (nonnegative entries, `[S] + [I] ≤ 1`,
+`[SS] + [SI] ≤ n[S]` and `[SI] + [II] ≤ n[I]`), although `φ(0)` lies in `Δ`.
 
 Source: derived here. -/
-theorem not_isForwardInvariant_omega {n : ℕ} (hn : 0 < n) (β γ : ℝ) {ε : ℝ} (hε : 0 < ε) :
-    ¬ IsForwardInvariant (field n β γ ε) (omega n) := by
-  intro h
+theorem not_forall_mem_omega {n : ℕ} (hn : 0 < n) (β γ : ℝ) {ε : ℝ} (hε : 0 < ε)
+    {φ : ℝ → Fin 5 → ℝ} (hφ : IsIntegralCurveOn φ (fun _ => field n β γ ε) (Ici 0))
+    (hφ0 : φ 0 = ![1 / 2, 1 / 2, (n : ℝ) / 2, 0, 0]) :
+    φ 0 ∈ omega n ∧ ¬ ∀ t, 0 ≤ t → φ t ∈ omega n := by
   have hn0 : (0 : ℝ) < n := Nat.cast_pos.2 hn
-  set p : Fin 5 → ℝ := ![1 / 2, 1 / 2, n / 2, 0, 0] with hp
+  set p : Fin 5 → ℝ := ![1 / 2, 1 / 2, (n : ℝ) / 2, 0, 0] with hp
   have hpO : p ∈ omega n := by
     refine ⟨fun i => ?_, ?_, ?_, ?_⟩
     · fin_cases i <;> simp only [p, Fin.reduceFinMk, Matrix.cons_val] <;> positivity
     · norm_num [p]
     · simp [p]; linarith
     · simp [p]
-  obtain ⟨φ, hφ, hφ0, hφK⟩ := h p hpO
+  refine ⟨hφ0 ▸ hpO, fun hφK => ?_⟩
   set ℓ := lin ![(n : ℝ), 0, -1, -1, 0] with hℓ
   have hd : HasDerivWithinAt (fun t => ℓ (φ t)) (ℓ (field n β γ ε p)) (Ici 0) 0 := by
     have h0 := hφ 0 (mem_Ici.2 le_rfl)
@@ -777,5 +772,70 @@ theorem not_isForwardInvariant_omega {n : ℕ} (hn : 0 < n) (β γ : ℝ) {ε : 
   have := hgnn t ht0'.le
   have : ℓ (φ t) / t ≥ 0 := div_nonneg this ht0'.le
   linarith
+
+/-- **The region of Lemma 2 is not forward invariant when immunity wanes.** For `n > 0`, any
+`β`, `γ` and `ε > 0`, the region `Δ` of Lemma 2 of Jardón-Kojakhmetov–Kuehn–Pugliese–Sensi (2021)
+(nonnegative entries, `[S] + [I] ≤ 1`, `[SS] + [SI] ≤ n[S]` and `[SI] + [II] ≤ n[I]`) is not
+forward invariant for the pairwise SIRS equations: some state of `Δ` starts no solution on
+`[0, ∞)` that stays in `Δ`.
+
+Source: derived here. -/
+theorem not_isForwardInvariant_omega {n : ℕ} (hn : 0 < n) (β γ : ℝ) {ε : ℝ} (hε : 0 < ε) :
+    ¬ IsForwardInvariant (field n β γ ε) (omega n) := by
+  intro h
+  have hpO : (![1 / 2, 1 / 2, (n : ℝ) / 2, 0, 0] : Fin 5 → ℝ) ∈ omega n := by
+    refine ⟨fun i => ?_, ?_, ?_, ?_⟩
+    · have hn0 : (0 : ℝ) < n := Nat.cast_pos.2 hn
+      fin_cases i <;> simp only [Fin.reduceFinMk, Matrix.cons_val] <;> positivity
+    · norm_num
+    · have hn0 : (0 : ℝ) < n := Nat.cast_pos.2 hn
+      simp; linarith
+    · simp
+  obtain ⟨φ, hφ, hφ0, hφK⟩ := h _ hpO
+  exact (not_forall_mem_omega hn β γ hε hφ hφ0).2 hφK
+
+/-- **Well-posedness of the pairwise SIRS equations** (Jardón-Kojakhmetov, Kuehn, Pugliese and
+Sensi 2021, Lemma 2, with a corrected region for `ε > 0`). Let `n > 2`, `β ≥ 0` and `γ > 0`.
+Write `Δ` for the states `([S], [I], [SS], [SI], [II])` with nonnegative entries,
+`[S] + [I] ≤ 1`, `[SS] + [SI] ≤ n[S]` and `[SI] + [II] ≤ n[I]`, and `Δ'` for those states of
+`Δ` with `[RR] ≥ 0`, that is `(n[S] - [SS] - [SI]) + (n[I] - [SI] - [II]) ≤ n(1 - [S] - [I])`.
+A solution in a set `K` is a path `x` with `x(t) ∈ K` and `x'(t) = f_ε(x(t))` for all `t ≥ 0`
+(one-sided at `t = 0`), where `f_ε` is the right-hand side of the pairwise SIRS equations with
+waning rate `ε` (each quotient by `[S]` being `0` when `[S] = 0`); distances are in the sup
+norm. Then `Δ` and `Δ'` are convex. For every `ε ≥ 0`, every state of `Δ'` starts a solution in
+`Δ'`, and there is `L ≥ 0` such that `f_ε` is `L`-Lipschitz on `Δ'` and any two solutions `x`,
+`y` in `Δ'` satisfy `‖x(t) - y(t)‖ ≤ ‖x(0) - y(0)‖ e^{Lt}` for all `t ≥ 0`. For `ε = 0` the same
+holds with `Δ` in place of `Δ'`.
+
+Source: for `ε = 0`, Jardón-Kojakhmetov–Kuehn–Pugliese–Sensi (2021, Lemma 2 and its proof,
+where the right-hand side is shown Lipschitz on `Δ`). For `ε > 0` the source states forward
+invariance on `Δ`, which fails then; the region `Δ'` and the bound
+`‖x(t) - y(t)‖ ≤ ‖x(0) - y(0)‖ e^{Lt}` are derived here. -/
+theorem wellPosed {n : ℕ} (hn : 2 < n) {β γ : ℝ} (hβ : 0 ≤ β) (hγ : 0 < γ) :
+    Convex ℝ (omega n) ∧ Convex ℝ (stateSpace n) ∧
+      (∀ ε : ℝ, 0 ≤ ε → IsForwardInvariant (field n β γ ε) (stateSpace n) ∧
+        ∃ L : ℝ≥0, LipschitzOnWith L (field n β γ ε) (stateSpace n) ∧
+          ∀ x y : ℝ → Fin 5 → ℝ, IsIntegralCurveOn x (fun _ => field n β γ ε) (Ici 0) →
+            (∀ t, 0 ≤ t → x t ∈ stateSpace n) →
+            IsIntegralCurveOn y (fun _ => field n β γ ε) (Ici 0) →
+            (∀ t, 0 ≤ t → y t ∈ stateSpace n) →
+            ∀ t, 0 ≤ t → dist (x t) (y t) ≤ dist (x 0) (y 0) * Real.exp (L * t)) ∧
+      (IsForwardInvariant (field n β γ 0) (omega n) ∧
+        ∃ L : ℝ≥0, LipschitzOnWith L (field n β γ 0) (omega n) ∧
+          ∀ x y : ℝ → Fin 5 → ℝ, IsIntegralCurveOn x (fun _ => field n β γ 0) (Ici 0) →
+            (∀ t, 0 ≤ t → x t ∈ omega n) →
+            IsIntegralCurveOn y (fun _ => field n β γ 0) (Ici 0) →
+            (∀ t, 0 ≤ t → y t ∈ omega n) →
+            ∀ t, 0 ≤ t → dist (x t) (y t) ≤ dist (x 0) (y 0) * Real.exp (L * t)) := by
+  have hn0 : 0 < n := by omega
+  refine ⟨convex_omega n, convex_stateSpace n, fun ε hε => ⟨isForwardInvariant_stateSpace hn0 hβ
+    hγ.le hε, ?_⟩, isForwardInvariant_omega_zero hn0 hβ hγ.le, ?_⟩
+  · obtain ⟨L, hL⟩ := lipschitzOnWith_field n β γ ε
+    have hL' := hL.mono (stateSpace_subset_omega n)
+    exact ⟨L, hL', fun x y hx hxK hy hyK t ht => by
+      simpa using dist_shift_le hL' hx hxK hy hyK le_rfl ht⟩
+  · obtain ⟨L, hL⟩ := lipschitzOnWith_field n β γ 0
+    exact ⟨L, hL, fun x y hx hxK hy hyK t ht => by
+      simpa using dist_shift_le hL hx hxK hy hyK le_rfl ht⟩
 
 end Domains.Biology.Epidemiology.PairwiseSIRS
