@@ -15,3 +15,4 @@ For an observing sequence, start with a [parallax distance](stellar-observables/
 - [Hydrostatic reduction for degenerate stars](hydrostatic-reduction-for-degenerate-stars/README.md)
 - [Ideal white dwarf mass scaling](ideal-white-dwarf-mass-scaling/README.md)
 - [Gravitational lensing](gravitational-lensing/README.md)
+- [Compact objects, rotating equilibria and stellar stability](compact-and-rotating-stars/README.md)
