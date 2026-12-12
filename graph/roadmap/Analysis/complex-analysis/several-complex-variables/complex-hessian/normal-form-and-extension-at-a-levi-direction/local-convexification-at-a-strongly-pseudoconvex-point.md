@@ -12,12 +12,13 @@ Let $U\subseteq\mathbb C^n$ be open with smooth boundary. If $U$ is strongly pse
 
 ## Proof depends on
 
-- [Quadratic normal form of a smooth real hypersurface](quadratic-boundary-normal-form.md): the hint starts with the boundary normal form: all complex tangential quadratic signs are positive. This alone does not establish positivity in the remaining real tangential direction.
+- [Quadratic normal form of a smooth real hypersurface](quadratic-boundary-normal-form.md): center the coordinates at $p$. Strong pseudoconvexity makes all the tangential signs positive, so a defining function negative on the interior is $r(z,w)=\|z\|^2-\operatorname{Im}w+E(z,\operatorname{Re}w)$, where $E$ vanishes through order two. Keep $z$ fixed and set $w=W-iW^2$, with $W=u+iv$. This is a local biholomorphic change fixing zero, since its derivative there is the identity. Now $\operatorname{Im}w=v-u^2+v^2$, and composing $E$ with the change leaves its two-jet zero. The pulled-back defining function is $\rho(z,u,v)=-v+\|z\|^2+u^2-v^2+O(\|(z,u,v)\|^3)$. Since $d\rho(0)=-dv$, a real tangent vector at zero has the form $(\xi,a,0)$. Its Hessian value is $D^2\rho(0)[(\xi,a,0),(\xi,a,0)]=2(\|\xi\|^2+a^2)$. The $u^2$ term supplies positivity in the remaining real tangent direction; the negative $v^2$ term is normal to the boundary.
+- [Heine–Borel theorem: in a proper metric space, compact means closed and bounded](../../../../../Topology/metric-spaces/heine-borel.md): if positivity failed arbitrarily near zero, there would be boundary points $x_j\to0$ and unit real tangents $T_j\in\ker d\rho(x_j)$ with $D^2\rho(x_j)[T_j,T_j]\le0$. The unit sphere is compact, so a subsequence converges to a unit vector $T$. Continuity of $d\rho$ gives $d\rho(0)T=0$, while continuity of $D^2\rho$ gives $D^2\rho(0)[T,T]\le0$. This contradicts the positive value on every unit tangent at zero.
 
 ## Expansion
 
-Attach the additional local coordinate choice giving real tangential positivity, as requested in Exercise 2.3.15 for Lemma 2.3.10, p. 75.
+Attach the persistence of positive definiteness on nearby real tangent hyperplanes as a graph proof input for Lemma 2.3.10, p. 75.
 
 ## Sources
 
-- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf), v4.5 (December 9, 2026), §2.3, Lemma 2.3.10 (Narasimhan) and Exercise 2.3.15, p. 75; Definitions 2.2.7, pp. 58–59, and 2.3.5, pp. 66–67.
+- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf#page=75), v4.5 (December 9, 2026), §2.3, Lemma 2.3.10, p. 75. Its proof is posed as an exercise in Exercise 2.3.15, with a hint to use the proof of Lemma 2.3.9, pp. 73–74. The particular substitution $w=W-iW^2$ and the tangential Hessian calculation above are our verification of the exercise, not a formula stated by Lebl. For the sign and tangent-space conventions, see Definitions 2.2.7, pp. 58–59, and 2.3.5, pp. 66–67.
