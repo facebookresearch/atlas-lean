@@ -135190,7 +135190,7 @@
 "MathlibExt.Probability.BrownianStrongMarkovWanted.IsBrownianReal.map_iSup_eq_map_abs": "68e6688fe6464093",
 "MathlibExt.Probability.BrownianStrongMarkovWanted.IsBrownianReal.measure_hitting_le": "3b0465c60d18bb17",
 "MathlibExt.Probability.BrownianStrongMarkovWanted.IsBrownianReal.reflection_principle": "84b946925671c6ce",
-"MathlibExt.Probability.BrownianStrongMarkovWanted.IsBrownianReal.strongMarkov": "e5894df714cccb38",
+"MathlibExt.Probability.BrownianStrongMarkovWanted.IsBrownianReal.strongMarkov": "bd3e2a6fd8ce1e7a",
 "MathlibExt.Probability.CanonicalPaths.elongatedPathLoad": "dc78a56af117d7e3",
 "MathlibExt.Probability.CanonicalPaths.elongatedPathLoad_le_mul_pathLoad": "792aa5193d3db8e7",
 "MathlibExt.Probability.CanonicalPaths.exists_mem_pathEdges_of_mem_of_not_mem": "9b5dcd92b35f1c66",
