@@ -6,8 +6,8 @@ Renewal models make the consequence visible: the characteristic equation samples
 
 ## Depends on
 
-- [Leslie matrix](../population-dynamics/leslie-matrix-model/leslie-matrix.md)
-- [Survivorship](../population-dynamics/leslie-matrix-model/survivorship.md)
+- [Leslie matrix](../../population-dynamics/leslie-matrix-model/leslie-matrix.md)
+- [Survivorship](../../population-dynamics/leslie-matrix-model/survivorship.md)
 
 ## Sources
 
@@ -173,7 +173,7 @@ These 100 publications are ordered by year. A link to a mathematical article ide
 - [Oscillations in a white blood cell production model with multiple differentiation stages](<https://doi.org/10.1007/s00285-019-01432-6>). *Journal of Mathematical Biology*.
 - [Periodic solutions with long period for the Mackey–Glass equation](<https://doi.org/10.14232/ejqtde.2020.1.83>). *Electronic Journal of Qualitative Theory of Differential Equations*.
 - [Stem cell lineage survival as a noisy competition for niche access](<https://doi.org/10.1073/pnas.1921205117>). *Proceedings of the National Academy of Sciences*.
-- [Universality of clonal dynamics poses fundamental limits to identify stem cell self-renewal strategies](<https://doi.org/10.7554/elife.56532>). *eLife*. Cited on the roadmap: [Universality classes of clone size distributions in homeostatic cell fate models](../population-dynamics/evolutionary-games-graphs-and-within-host-models/clonal-statistics-of-stem-cell-self-renewal/universality-classes-of-clone-size-distributions-in-homeostatic-cell-fate-models.md).
+- [Universality of clonal dynamics poses fundamental limits to identify stem cell self-renewal strategies](<https://doi.org/10.7554/elife.56532>). *eLife*. Cited on the roadmap: [Universality classes of clone size distributions in homeostatic cell fate models](../../population-dynamics/evolutionary-games-graphs-and-within-host-models/clonal-statistics-of-stem-cell-self-renewal/universality-classes-of-clone-size-distributions-in-homeostatic-cell-fate-models.md).
 
 ### 2021
 

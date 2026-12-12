@@ -6,8 +6,8 @@ Tissue models add a spatial operator. In the passive cable equation different sp
 
 ## Depends on
 
-- [Gating kinetics α(V)(1 − y) − β(V)y](../mathematical-neuroscience/hodgkin-huxley-model/gate.md)
-- [Decay rate of a sealed-end mode](../mathematical-neuroscience/time-dependent-passive-cable-equation/decay-rate.md)
+- [Gating kinetics α(V)(1 − y) − β(V)y](../../mathematical-neuroscience/hodgkin-huxley-model/gate.md)
+- [Decay rate of a sealed-end mode](../../mathematical-neuroscience/time-dependent-passive-cable-equation/decay-rate.md)
 
 ## Sources
 
@@ -103,7 +103,7 @@ These 100 publications are ordered by year. A link to a mathematical article ide
 
 ### 2011
 
-- [Changes in the criticality of Hopf bifurcations due to certain model reduction techniques in systems with multiple timescales](<https://doi.org/10.1186/2190-8567-1-9>). *The Journal of Mathematical Neuroscience*. Cited on the roadmap: [Quasi-steady-state elimination of fast gating variables](../mathematical-neuroscience/neural-fields-rate-networks-and-oscillators/hopf-criticality-under-slow-fast-model-reduction/quasi-steady-state-elimination-of-fast-gating-variables.md).
+- [Changes in the criticality of Hopf bifurcations due to certain model reduction techniques in systems with multiple timescales](<https://doi.org/10.1186/2190-8567-1-9>). *The Journal of Mathematical Neuroscience*. Cited on the roadmap: [Quasi-steady-state elimination of fast gating variables](../../mathematical-neuroscience/neural-fields-rate-networks-and-oscillators/hopf-criticality-under-slow-fast-model-reduction/quasi-steady-state-elimination-of-fast-gating-variables.md).
 - [Convergence of discrete duality finite volume schemes for the cardiac bidomain model](<https://doi.org/10.3934/nhm.2011.6.195>). *Networks & Heterogeneous Media*.
 - [Derivation of the Bidomain Equations for a Beating Heart with a General Microstructure](<https://doi.org/10.1137/090777165>). *SIAM Journal on Applied Mathematics*.
 - [Global existence and uniqueness of a three-dimensional model of cellular electrophysiology](<https://doi.org/10.3934/dcds.2011.29.1573>). *Discrete and Continuous Dynamical Systems*.
@@ -176,7 +176,7 @@ These 100 publications are ordered by year. A link to a mathematical article ide
 ### 2021
 
 - [Funnel control for the monodomain equations with the FitzHugh-Nagumo model](<https://doi.org/10.1016/j.jde.2021.03.012>). *Journal of Differential Equations*.
-- [Reduced Models of Cardiomyocytes Excitability: Comparing Karma and FitzHugh–Nagumo](<https://doi.org/10.1007/s11538-021-00898-0>). *Bulletin of Mathematical Biology*. Cited on the roadmap: [Critical manifold and singular orbits of the Karma model](../mathematical-neuroscience/neural-fields-rate-networks-and-oscillators/karma-model-of-cardiomyocyte-excitability/critical-manifold-and-singular-orbits-of-the-karma-model.md).
+- [Reduced Models of Cardiomyocytes Excitability: Comparing Karma and FitzHugh–Nagumo](<https://doi.org/10.1007/s11538-021-00898-0>). *Bulletin of Mathematical Biology*. Cited on the roadmap: [Critical manifold and singular orbits of the Karma model](../../mathematical-neuroscience/neural-fields-rate-networks-and-oscillators/karma-model-of-cardiomyocyte-excitability/critical-manifold-and-singular-orbits-of-the-karma-model.md).
 
 ### 2023
 

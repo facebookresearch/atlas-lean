@@ -9,3 +9,7 @@ recordings, and feedback control of gastric emptying.
 - [Slow-wave propagation and entrainment](slow-wave-propagation-and-entrainment/README.md)
 - [Gastrointestinal bioelectric fields](gastrointestinal-bioelectric-fields/README.md)
 - [Digestion, transit and emptying](digestion-transit-and-emptying/README.md)
+
+## Further mathematical reading
+
+- [Peristaltic flow and entrainment of electrical rhythms](gastrointestinal-physiology-reading-guide.md)
