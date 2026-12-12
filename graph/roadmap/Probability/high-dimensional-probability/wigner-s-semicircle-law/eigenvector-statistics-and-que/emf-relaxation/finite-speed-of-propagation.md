@@ -10,7 +10,7 @@ $$
 
 the minimum over permutations of $\{1, \dots, n\}$, and write $r_s(\boldsymbol{\eta}, \boldsymbol{\xi}) = (U_{\mathcal{S}}(0, s)\delta_{\boldsymbol{\eta}})(\boldsymbol{\xi})$ for the weight the short-range semigroup of the eigenvalue path gives, a function of that path.
 
-**Lemma.** Let $\boldsymbol{\lambda}$ be the eigenvalue path of Dyson Brownian motion from an initial matrix for which the rigidity estimate of the [resolvent control events](resolvent-control-events.md) holds with an exponent $\omega$ such that $N^{\omega} \ll \ell$, and let $\alpha, \varepsilon > 0$. Then for every $D > 0$ and large enough $N$:
+**Lemma.** Let $\boldsymbol{\lambda}$ be the eigenvalue path of Dyson Brownian motion from an initial matrix whose path satisfies the rigidity event $A_2(\omega, N)$ of the [resolvent control events](resolvent-control-events.md), with an exponent $\omega$ such that $N^{\omega} \ll \ell$, outside an event of probability $O(N^{-D})$ for every $D > 0$ — as a generalized Wigner initial matrix does. Let $\alpha, \varepsilon > 0$. Then for every $D > 0$ and large enough $N$:
 
 1. uniformly in $0 \le s \le t$ and in configurations $\boldsymbol{\eta}$ supported in $[\![\alpha N, (1-\alpha)N]\!]$, every $\boldsymbol{\xi}$ with $d(\boldsymbol{\eta}, \boldsymbol{\xi}) > N^{\varepsilon}\ell$ satisfies
 
@@ -32,6 +32,7 @@ Here $\mathbb{P}$ is the law of the eigenvalue path, over which $r_s$ is random.
 - [Short-range and long-range parts of the eigenvector moment flow](short-and-long-range-decomposition.md)
 - [Optimal eigenvalue rigidity for generalized Wigner matrices](../../local-laws-and-rigidity/optimal-eigenvalue-rigidity-wigner.md)
 - [Classical eigenvalue locations of the semicircle law](../../local-laws-and-rigidity/classical-semicircle-eigenvalue-quantiles.md)
+- [The resolvent control events are overwhelmingly likely](resolvent-control-events-are-likely.md)
 
 ## Expansion
 

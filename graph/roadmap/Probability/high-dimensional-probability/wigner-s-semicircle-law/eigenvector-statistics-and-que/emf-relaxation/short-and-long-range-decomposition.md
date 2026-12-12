@@ -33,6 +33,7 @@ which for a generalized Wigner matrix holds, for every $\xi > 0$, with probabili
 ## Proof depends on
 
 - [Duality and reversibility of the eigenvector moment flow](../eigenvector-moment-flow-duality-and-reversibility.md)
+- [Optimal eigenvalue rigidity for generalized Wigner matrices](../../local-laws-and-rigidity/optimal-eigenvalue-rigidity-wigner.md)
 
 ## Sources
 

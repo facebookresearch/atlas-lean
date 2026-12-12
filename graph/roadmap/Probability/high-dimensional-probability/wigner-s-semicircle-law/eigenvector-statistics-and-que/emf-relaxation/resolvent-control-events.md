@@ -16,6 +16,14 @@ $$
     \left|\frac{1}{N}\operatorname{tr} G(z) - m(z)\right| < \frac{N^{\xi}}{N\eta}.
     $$
 
+- The event $A_2(\omega, N)$ holds when the eigenvalues obey the rigidity bound
+
+    $$
+    |\lambda_k(t) - \gamma_k| < N^{-2/3+\omega}\,\hat{k}^{-1/3} \qquad \text{for all } t \in [0, 1] \text{ and } k \in [\![1, N]\!],
+    $$
+
+    where $\gamma_k$ is the $k$-th classical location of the semicircle law and $\hat{k} = \min(k, N+1-k)$, and the event $A_3(\omega, N)$ holds when $\langle \mathbf{q}, \mathbf{u}_k(t)\rangle^2 < N^{-1+\omega}$ for all $t \in [0, 1]$ and $k \in [\![1, N]\!]$. Both follow from $A_1$: $A_1(\mathbf{q}, \omega, \xi, N) \subseteq A_2(\omega, N) \cap A_3(\omega, N)$ when $\omega > \xi$.
+
 - For $\nu > 0$, the event $A(\mathbf{q}, \omega, \xi, \nu, N)$ is the set of pairs $(H(0), \boldsymbol{\lambda})$ of an initial matrix and an eigenvalue path whose conditional probability of $A_1(\mathbf{q}, \omega, \xi, N)$ exceeds $1 - N^{-\nu}$.
 
 For a generalized Wigner initial matrix these events are overwhelmingly likely, which is the subject of [their own page](resolvent-control-events-are-likely.md).
@@ -33,4 +41,4 @@ None.
 
 ## Sources
 
-- P. Bourgade and H.-T. Yau, *The eigenvector moment flow and local quantum unique ergodicity*, Comm. Math. Phys. 350 (2017), no. 1, 231–278, [DOI](https://doi.org/10.1007/s00220-016-2627-6); numbering of [arXiv:1312.1301v6](https://arxiv.org/abs/1312.1301v6): Section 4, equations (4.1), (4.4) and (4.7).
+- P. Bourgade and H.-T. Yau, *The eigenvector moment flow and local quantum unique ergodicity*, Comm. Math. Phys. 350 (2017), no. 1, 231–278, [DOI](https://doi.org/10.1007/s00220-016-2627-6); numbering of [arXiv:1312.1301v6](https://arxiv.org/abs/1312.1301v6): Section 4, equations (4.1), (4.4), (4.5), (4.6) and (4.7), with the inclusion $A_1 \subseteq A_2 \cap A_3$ noted after (4.6).

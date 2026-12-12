@@ -22,7 +22,7 @@ $$
 - [Global relaxation of the eigenvector moment flow by the maximum principle](global-relaxation-maximum-principle.md)
 - [Optimal eigenvalue rigidity for generalized Wigner matrices](../../local-laws-and-rigidity/optimal-eigenvalue-rigidity-wigner.md)
 
-## Expansion
+## Proof outline
 
 The flow $f_t$ is first replaced by the solution $g_t$ of the cutoff dynamics: the short-range approximation bounds the part of their difference coming from the long-range jumps by $N^{1+\omega}t/\ell$, and finite speed of propagation makes the part coming from the flattened initial data exponentially small. The maximum of $g_s$ is then attained in the bulk, again by finite speed of propagation, since near the edge $g_s - 1$ is exponentially small, and the isotropic law for the cutoff dynamics turns the maximum principle of the global estimate into a contraction inequality at the bulk scale, which integrates to $N^{-c}$ at $t = N^{-1+\varepsilon}$. The case of $n$ particles follows by induction on the number of particles.
 
