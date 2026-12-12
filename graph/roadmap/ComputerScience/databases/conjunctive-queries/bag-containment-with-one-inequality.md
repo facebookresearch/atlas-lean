@@ -2,7 +2,7 @@
 
 No algorithm decides, given a Boolean conjunctive query without inequalities and one with at most one inequality, whether the first has at most as many homomorphisms as the second into every database with two distinct designated constants. This lowers the earlier bound of $59^{10}$ inequalities per query to one.
 
-**Setting.** As in [bag containment up to a constant factor](bag-containment-up-to-a-constant-factor.md): databases are finite relational structures over a schema with constants, including $\mathfrak{m}$ and $\mathfrak{v}$; $D$ is non-trivial if $\mathfrak{m}$ and $\mathfrak{v}$ denote different elements; a Boolean conjunctive query $\psi$, possibly with inequality atoms $x \ne x'$ between variables or constants, has value $\psi(D) = |\mathrm{Hom}(\psi, D)|$, where $\ne$ is interpreted as $(V_D \times V_D) \setminus \{(s, s) : s \in V_D\}$ and homomorphisms fix constants.
+**Setting.** As in the [homomorphism-count semantics](constant-factor-bag-containment/boolean-query-count.md): databases are finite relational structures over a schema with constants, including $\mathfrak{m}$ and $\mathfrak{v}$; $D$ is non-trivial if $\mathfrak{m}$ and $\mathfrak{v}$ denote different elements; a Boolean conjunctive query $\psi$, possibly with inequality atoms $x \ne x'$ between variables or constants, has value $\psi(D) = |\mathrm{Hom}(\psi, D)|$, where $\ne$ is interpreted as $(V_D \times V_D) \setminus \{(s, s) : s \in V_D\}$ and homomorphisms fix constants.
 
 **Theorem (Marcinkowski and Orda).** The following problem is undecidable: given Boolean conjunctive queries $\psi_s$ without inequalities and $\psi_b$ with at most one inequality, does $\psi_s(D) \le \psi_b(D)$ hold for every non-trivial database $D$?
 
@@ -11,12 +11,13 @@ Since non-triviality can be enforced by adding the atom $\mathfrak{m} \ne \mathf
 ## Depends on
 
 - [Conjunctive queries with inequalities](conjunctive-queries-with-inequalities.md)
-- [Bag semantics of CQs: bag containment and bag equivalence](bag-semantics-of-cqs-bag-containment-and-bag-equivalence.md)
+- [Homomorphism count of a Boolean conjunctive query](constant-factor-bag-containment/boolean-query-count.md)
+- [Non-trivial databases for bag containment](constant-factor-bag-containment/nontrivial-database.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [Bag containment of Boolean conjunctive queries up to a constant factor is undecidable](bag-containment-up-to-a-constant-factor.md)
+- [Bag containment of Boolean conjunctive queries up to a constant factor is undecidable](constant-factor-bag-containment/constant-factor-undecidability.md)
 
 ## Expansion
 
