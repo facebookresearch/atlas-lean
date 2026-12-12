@@ -11,7 +11,7 @@ $$\dot e = -a e - b z + r, \qquad \dot z = e.$$
 2. **Unique equilibrium.** For each constant $r$, the system has exactly one equilibrium, $(e, z) = (0, r/b)$; at it the output $e$ is $0$ whatever the value of $r$.
 3. **Zero DC gain.** The steady-state gain from $r$ to $e$ is $D - CA^{-1}B = 0$.
 
-The integrator state $z$ settles to whatever value cancels the input, which is the mechanism behind perfect adaptation.
+At the unique equilibrium the integrator state $z$ takes the value that cancels the constant input, which is the mechanism behind perfect adaptation.
 
 **Proof.** Part 1 is a direct rewriting. For part 2, $\dot z = 0$ forces $e = 0$, and then $\dot e = 0$ gives $z = r/b$; equivalently $A$ is invertible since $\det A = b \ne 0$, so $A\xi + Br = 0$ has the unique solution $\xi = -A^{-1}Br = (0, r/b)$. Part 3 follows: $CA^{-1}B$ is the first coordinate of $A^{-1}B = (0, -1/b)$, which is $0$.
 

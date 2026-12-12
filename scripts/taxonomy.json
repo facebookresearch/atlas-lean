@@ -15469,6 +15469,7 @@
   "Domains/Biology/Dynamics/GoldbeterKoshland": {"to": "Biology/systems-biology/enzyme-kinetics", "title": "Goldbeter–Koshland ultrasensitivity"},
   "Domains/Biology/Dynamics/InstitutionalIncentiveCost": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
   "Domains/Biology/Dynamics/IntegralFeedback": {"to": "Biology/systems-biology", "title": "Integral feedback and perfect adaptation"},
+  "Domains/Biology/Dynamics/IntegralFeedbackLoop": {"to": "Biology/systems-biology", "title": "Integral feedback and perfect adaptation"},
   "Domains/Biology/Dynamics/InvariantSubspaceCoarseGraining": {"to": "Probability/markov-chains", "title": "Invariant-subspace compression of transition matrices"},
   "Domains/Biology/Dynamics/InvasionGraph": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Evolutionary dynamics and games"},
   "Domains/Biology/Dynamics/LiftedLotkaVolterraAutocatalator": {"to": "Biology/systems-biology/reaction-network-structure", "title": "Oscillatory cores of reaction networks"},
