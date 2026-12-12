@@ -9,6 +9,7 @@ $I$-adic filtrations behind them, stable filtrations and the Rees algebra are us
 
 - [Length of a module](module-length.md)
 - [Hilbert polynomial of a finitely generated graded module](hilbert-polynomial-graded-module.md)
+- [Hilbert polynomials after a homogeneous equation](hilbert-polynomials-after-a-homogeneous-equation/README.md)
 - [Hilbert–Samuel function of a module over a Noetherian local ring](hilbert-samuel-function.md)
 - [The Hilbert–Samuel function is eventually polynomial](hilbert-samuel-polynomial.md)
 - [Dimension theorem for Noetherian local rings](dimension-theorem.md)
