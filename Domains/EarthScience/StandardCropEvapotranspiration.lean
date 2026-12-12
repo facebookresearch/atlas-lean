@@ -8,10 +8,13 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Basic.NNReal.Defs
 
-/-! # Standard crop evapotranspiration -/
+/-!
+# Standard crop evapotranspiration
+
+The crop-coefficient rate for one crop, field and time step under standard conditions.
+-/
 
 namespace WantedExt.EarthScience
 
@@ -36,7 +39,7 @@ Equation 58 and Table 12:
 `https://www.fao.org/4/x0490e/x0490e04.htm`,
 `https://www.fao.org/4/x0490e/x0490e0a.htm`,
 `https://www.fao.org/4/x0490e/x0490e0b.htm`. -/
-public def_wanted standard_crop_evapotranspiration
+@[expose] public noncomputable def standard_crop_evapotranspiration
     (Field Crop Period : Type*) (field : Field) (crop : Crop) (period : Period)
     (ETo : Field → Period → ℝ≥0) (Kc : Crop → Field → Period → ℝ≥0)
     (diseaseFree wellFertilized optimalSoilWater fullProduction :
@@ -52,6 +55,8 @@ public def_wanted standard_crop_evapotranspiration
     { ETc : ℝ≥0 //
       ETc = Kc crop field period * ETo field period ∧
       (ETo field period = 0 → ETc = 0) ∧
-      (Kc crop field period = 0 → ETc = 0) }
+      (Kc crop field period = 0 → ETc = 0) } :=
+  ⟨Kc crop field period * ETo field period, rfl, fun h => by rw [h, mul_zero],
+    fun h => by rw [h, zero_mul]⟩
 
 end WantedExt.EarthScience
