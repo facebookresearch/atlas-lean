@@ -64,8 +64,10 @@ functions. Thus identifying plans that no opposing choice can distinguish does n
 this number.
 
 Source: Bernhard von Stengel, [*Game Theory Basics*](http://www.maths.lse.ac.uk/Personal/stengel/8Sept2016.pdf),
-lecture notes of 8 September 2016, §2.12, pp. 54–55, discussion of Figure 2.14, for exponential
-size of the reduced form; the node count specifies the size convention. -/
+lecture notes of 8 September 2016, §2.12, pp. 54–55. Figure 2.14 has $m$ root choices and two
+replies on each branch; the text gives $2^m$ strategies for the second player even after
+reduction. The exact count of $3m+1$ node occurrences and the separation of all reply plans
+by their terminal-history laws are proved here. -/
 theorem exponential_reduced_size (n : ℕ) :
     let m := n + 1
     ∃ (I : Bool → Type) (A : ∀ i, I i → Type) (t : ExtensiveFormGame Bool I A)
