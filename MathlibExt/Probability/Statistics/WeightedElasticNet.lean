@@ -10,6 +10,9 @@ module
 
 public import MathlibExt.Probability.Statistics.ElasticNet
 import Mathlib.Analysis.Convex.Extrema
+import Mathlib.Analysis.Real.Sqrt
+import Mathlib.Topology.Order.Compact
+import Mathlib.Topology.Compactness.Compact
 
 /-!
 # Weighted elastic net for centered regression
@@ -53,7 +56,7 @@ theorem weightedObjective_one {N : ℕ} (hN : 0 < N) (X : Matrix (Fin N) ι ℝ)
   simp only [weightedObjective, Pi.one_apply, one_mul, elasticNetObjective, elasticNetPenalty,
     linearScore, zero_add]
   field_simp
-  <;> ring
+  ring
 
 private theorem sq_mix {s t : ℝ} (h : s + t = 1) (x y : ℝ) :
     s * x ^ 2 + t * y ^ 2 - (s * x + t * y) ^ 2 = s * t * (x - y) ^ 2 := by
@@ -86,8 +89,9 @@ theorem strictConvexOn_weightedObjective (X : Matrix τ ι ℝ) (z : τ → ℝ)
   have hQ := sum_lt_sum (s := (Finset.univ : Finset ι))
     (fun j _ => show (s * x j + t * y j) ^ 2 ≤ s * x j ^ 2 + t * y j ^ 2 from by
       rw [← sub_nonneg, sq_mix hst]; positivity)
-    ⟨k, mem_univ k, by rw [← sub_pos, sq_mix hst]
-                        exact mul_pos (mul_pos hs ht) (sq_pos_of_ne_zero (sub_ne_zero.mpr hk))⟩
+    ⟨k, mem_univ k, by
+      rw [← sub_pos, sq_mix hst]
+      exact mul_pos (mul_pos hs ht) (sq_pos_of_ne_zero (sub_ne_zero.mpr hk))⟩
   simp only [sum_add_distrib, ← mul_sum] at hR hA hQ
   change (∑ i, R (s • x + t • y) i ^ 2) / 2 + l₁ * ∑ j, w j * |s * x j + t * y j| +
       l₂ / 2 * ∑ j, (s * x j + t * y j) ^ 2 <
@@ -167,7 +171,7 @@ theorem eq_zero_of_partial_score_le (X : Matrix τ ι ℝ) (z : τ → ℝ) {l�
   rw [hrs, show (∑ j, w j * |u j|) = (∑ j, w j * |b j|) - w k * |b k| by
     simpa [u] using sum_change (fun i x => w i * |x|) b k 0,
     show (∑ j, u j ^ 2) = (∑ j, b j ^ 2) - b k ^ 2 by
-      simpa [u] using sum_change (fun _ x => x ^ 2) b k 0] at hp
+      simpa [u, sq] using sum_change (fun _ x => x ^ 2) b k 0] at hp
   change |score| ≤ l₁ * w k at h
   have hs : b k * score ≤ |b k| * (l₁ * w k) := (le_abs_self _).trans <| by
     rw [abs_mul]; exact mul_le_mul_of_nonneg_left h (abs_nonneg _)
