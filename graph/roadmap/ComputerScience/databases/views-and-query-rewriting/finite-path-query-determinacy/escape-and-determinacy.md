@@ -1,6 +1,6 @@
 # Winning Escape characterizes unrestricted non-determinacy
 
-For a regular path query determinacy instance with target $Q_0$ and views $\mathcal Q$ over the same alphabet, $\mathcal Q$ does not determine $Q_0$ if and only if Fugitive has a winning strategy in $\mathrm{Escape}(Q_0,\mathcal Q)$. This is unrestricted determinacy: the final graph need not be finite. Lemma 4.2 is stated for regular languages; §4.2 specifies finite languages as game inputs, which is the case used in the reduction.
+For the finite-language game, let $Q_0$ be a finite regular language and $\mathcal Q$ a finite set of finite regular languages over the same alphabet. Then $\mathcal Q$ does not determine $Q_0$ if and only if Fugitive has a winning strategy in $\mathrm{Escape}(Q_0,\mathcal Q)$. This is unrestricted determinacy: the final graph need not be finite. This is the instance of Lemma 4.2 used in the reduction. The lemma is worded for regular languages, while §4.2 specifies finite languages as game inputs.
 
 ## Depends on
 
