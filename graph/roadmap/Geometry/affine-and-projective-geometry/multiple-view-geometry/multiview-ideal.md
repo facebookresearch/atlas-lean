@@ -11,7 +11,7 @@ Sources:
 
 ## Depends on
 
-- [Multiview variety of a camera arrangement](multiview-variety.md) (the image closure for two or more cameras)
+- [Multiview variety of a camera arrangement](multiview-variety.md) (the image closure $X_A$)
 - [Projective space of a vector space over a division ring](../projective-spaces-and-incidence/projective-space-of-a-vector-space.md)
 - [Ideal of a ring](../../../RingTheory/commutative-rings/ideal.md)
 
