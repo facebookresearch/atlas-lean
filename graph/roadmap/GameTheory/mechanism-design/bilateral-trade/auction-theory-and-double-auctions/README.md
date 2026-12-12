@@ -1,0 +1,26 @@
+# Auction theory and double auctions
+
+Flagship mathematical results and companion definitions in auction theory and double auctions.
+
+- [k-double auction](k-double-auction-model.md)
+- [Asymmetric first-price auction](asymmetric-first-price-auction-model.md)
+- [Share auction (uniform price)](uniform-price-share-auction.md)
+- [Maskin-Riley asymmetric auctions](maskin-riley-asymmetric-ranking.md)
+- [Uniqueness in asymmetric sealed high-bid auctions](maskin-riley-fpa-uniqueness.md)
+- [Optimal auctions with risk-averse buyers](maskin-riley-risk-averse-optimal.md)
+- [Ausubel clinching auction](ausubel-efficient-clinching-auction.md)
+- [Ascending proxy auction outcomes are in the core](ausubel-milgrom-ascending-proxy.md)
+- [Vickrey outcome in the core iff bidders are substitutes](ausubel-milgrom-vickrey-core.md)
+- [Wilson share auctions](wilson-share-auction-underpricing.md)
+- [Competitive bidding with proprietary information](emw-informed-bidder-drainage.md)
+- [Wilson information aggregation in first-price auctions](wilson-bidding-perfect-competition.md)
+- [Milgrom convergence theorem](milgrom-competitive-bidding-convergence.md)
+- [Loser's curse and information aggregation](pesendorfer-swinkels-losers-curse.md)
+- [Efficiency of large private-value auctions](swinkels-large-auction-efficiency.md)
+- [Chatterjee-Samuelson linear equilibrium](chatterjee-samuelson-linear-equilibrium.md)
+- [Existence and generic inefficiency of the bilateral k-double auction](satterthwaite-williams-k-double.md)
+- [Convergence rate of the k-double auction](rsw-double-auction-convergence.md)
+- [McAfee dominant-strategy double auction](mcafee-dominant-strategy-double-auction.md)
+- [Existence in single and double private-value auctions](jackson-swinkels-auction-existence.md)
+- [Efficiency of large double auctions](cripps-swinkels-large-double-auction.md)
+- [Auctions with costly entry](levin-smith-auctions-with-entry.md)

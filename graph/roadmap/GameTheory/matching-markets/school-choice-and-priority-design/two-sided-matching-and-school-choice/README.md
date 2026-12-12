@@ -1,0 +1,26 @@
+# Two-sided matching and school choice theorems
+
+Flagship mathematical results and companion definitions in two-sided matching and school choice theorems.
+
+- [Boston (immediate acceptance) mechanism](boston-immediate-acceptance.md)
+- [Kesten acyclicity](kesten-acyclic-priorities.md)
+- [Stable improvement cycle](stable-improvement-cycle.md)
+- [Dubins-Freedman Machiavelli theorem](dubins-freedman-group-strategyproof.md)
+- [Random paths to stability](roth-vande-vate-random-paths.md)
+- [Truncation strategies in matching markets](roth-rothblum-truncation.md)
+- [College admissions is not equivalent to marriage](roth-college-admissions-not-marriage.md)
+- [Manipulation via capacities](sonmez-capacity-manipulation.md)
+- [Boston equilibria are the stable matchings](ergin-sonmez-boston-nash-stable.md)
+- [Sincere and sophisticated players under Boston](pathak-sonmez-sincere-sophisticated.md)
+- [Comparing mechanisms by vulnerability to manipulation](pathak-sonmez-manipulability-ranking.md)
+- [Constrained school choice](haeringer-klijn-constrained-choice.md)
+- [When top trading cycles equals deferred acceptance](kesten-acyclicity-ttc-equals-da.md)
+- [Efficiency-adjusted deferred acceptance](kesten-efficiency-adjusted-da.md)
+- [Strategy-proofness versus efficiency with indifferences](apr-no-sp-improvement-over-da.md)
+- [Stable improvement cycles](erdil-ergin-stable-improvement.md)
+- [Axioms for deferred acceptance](kojima-manea-axioms-da.md)
+- [Boston mechanism reconsidered](acy-boston-ex-ante-welfare.md)
+- [Single versus multiple lotteries for TTC](pathak-sethuraman-lottery-equivalence.md)
+- [Reserve design and precedence order](dkps-reserve-precedence.md)
+- [Unbalanced random matching markets](akl-unbalanced-random-markets.md)
+- [Average number of stable matchings](pittel-average-number-stable.md)

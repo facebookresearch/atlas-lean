@@ -8,6 +8,7 @@ School choice and college admissions in which schools rank students by prioritie
 - [Justified envy in priority-based matching](justified-envy-in-priority-based-matching/README.md)
 - [Multidimensional affirmative action privileges](multidimensional-affirmative-action-privileges/README.md)
 - [Branching with price-responsive priorities](branching-with-price-responsive-priorities/README.md)
+- [Two-sided matching and school choice theorems](two-sided-matching-and-school-choice/README.md)
 
 ## Related topics
 
