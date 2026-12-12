@@ -1,0 +1,25 @@
+# Two tensor sums of the same Cantor multiplier with different spectral types
+
+Let $\Omega=\{0,1\}^{\mathbb N_{\ge1}}$ with the fair Bernoulli product law, and let $A$ on $H=L^2(\Omega;\mathbb C)$ multiply by $X(\omega)=\sum_{j\ge1}\omega_j4^{-j}$. Both $A$ and $2A$ have purely singular continuous spectrum. Nevertheless the following two operators on the completed Hilbert tensor product $H\otimes H$ have different spectral types:
+
+- $A\otimes I+I\otimes A$ has purely singular continuous spectrum, supported on the compact set of sums $\sum_{j\ge1}d_j4^{-j}$ with $d_j\in\{0,1,2\}$.
+- $A\otimes I+I\otimes 2A$ is unitarily equivalent to multiplication by $t$ on **one** copy of $L^2([0,1],dt)$. It has simple, purely absolutely continuous spectrum $[0,1]$.
+
+Here a purely singular continuous operator is one for which every scalar spectral measure is atomless and carried by a Lebesgue-null Borel set. The second assertion is stronger than saying that one vector has uniform spectral measure: it identifies the entire operator, including multiplicity.
+
+## Depends on
+
+- [Bernoulli product measure on configuration space](../../../../Probability/random-fields/bernoulli-product-measures-and-cylinder-events/bernoulli-product-measure.md): each position is a separate fair bit. In the product of two copies, the bit pairs at different positions are independent.
+- [Multiplication operator on $L^2$](../../integral-and-multiplication/multiplication-operators-on-l/lp-mul-clm.md): the scalar multiplier $X$ is real and bounded between zero and $1/3$, so both $A$ and $2A$ are bounded self-adjoint.
+- [Projection-valued measures on a Hilbert space](../../spectral-theory/projection-valued-measures.md): the scalar spectral measure at $f$ evaluates a Borel projection $E(B)$ as $\|E(B)f\|^2$.
+- [Completed Tensor Product](../../../hilbert-spaces/hilbert-tensor-products/completed-tensor-product.md): use the Hilbert tensor norm and completion. The identity on each factor is denoted by $I$.
+
+## Proof depends on
+
+- [Pure operator tensor acts as the completed tensor map](map-lcompletion-linear-tmul.md): under $f\otimes g\mapsto f(\omega)g(\eta)$ the completed tensor product is $L^2(\Omega\times\Omega)$: the map preserves inner products on elementary tensors by product integration and its range contains all finite-cylinder indicators, whose span is dense. The two sums thus multiply by $X(\omega)+X(\eta)$ and $X(\omega)+2X(\eta)$.
+- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md): for any of these real multipliers $Y$, multiplying by $1_{\{Y\in B\}}$ gives the spectral projection, by uniqueness of the resolution with integral $Y$. The measure at the constant vector is the law of $Y$, and all other vector measures, obtained by pushing forward $|f|^2$ times the original law, are absolutely continuous with respect to it. The spectrum is the support of the law: a positive-mass neighborhood gives approximate eigenvectors by normalized indicators, whereas outside the support the reciprocal of $Y-z$ is essentially bounded.
+- [Bernoulli product measure of a cylinder event](../../../../Probability/random-fields/bernoulli-product-measures-and-cylinder-events/bernoulli-product-measure-cylinder.md): after fixing $k$ digits, the remaining tails of $X$ have length $4^{-k}/3$ and there are $2^k$ such intervals, each of mass $2^{-k}$. They are disjoint, so the support is null and no point is an atom. Scaling by two preserves both properties. In the unweighted sum the independent quaternary digits are $0,1,2$ with probabilities $1/4,1/2,1/4$. Its level-$k$ cover has total length at most $(2/3)(3/4)^k$, and individual intervals have mass at most $2^{-k}$. All possible digit strings are in the support since each cylinder has positive mass. For the weighted sum the digit $d_j=\omega_j+2\eta_j$ takes each of $0,1,2,3$ with probability $1/4$. Every quaternary subinterval of level $k$ has its Lebesgue length $4^{-k}$ as probability; the endpoints have zero probability since any given infinite string has probability zero and an endpoint has at most two expansions. These subintervals determine Lebesgue measure. Off their countable set of endpoints, the digit sequence recovers both input streams measurably: $\omega_j$ is $d_j$ modulo two and $\eta_j=\lfloor d_j/2\rfloor$. Composition with this sum is therefore a surjective isometry from scalar $L^2([0,1])$ onto the full product space and intertwines the coordinate multipliers. Polynomials are dense in scalar $L^2([0,1])$, so the constant vector is cyclic.
+
+## Sources
+
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, 2nd ed.](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=155), AMS Graduate Studies in Mathematics 157 (2014), §4.6, Theorem 4.17, (4.50)–(4.55), printed pp. 143–144, for tensor sums in multiplication coordinates; §3.2, (3.75)–(3.77) and the Cantor-measure example, printed p. 115, for spectral types. The quaternary digit models, their different tensor-sum types and the multiplicity-one inverse to the weighted sum are deductions.
