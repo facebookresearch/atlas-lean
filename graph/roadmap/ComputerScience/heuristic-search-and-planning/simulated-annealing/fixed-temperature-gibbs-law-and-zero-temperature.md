@@ -11,7 +11,7 @@ temperature and says nothing about the time-inhomogeneous annealing chain.
 
 ## Related topics
 
-- [Hajek's cooling-schedule theorem](hajek-s-cooling-schedule-theorem.md)
+- [Hajek's convergence theorem for simulated annealing](hajek-s-convergence-theorem-for-simulated-annealing.md)
 
 ## Sources
 
