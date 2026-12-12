@@ -10,7 +10,9 @@ module
 
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Probability.Moments.Variance
+import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Inv
+import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Positivity
@@ -62,9 +64,11 @@ theorem isGreatest_profileLogTerm (x y b : ℝ) {u v : ℝ} (hu : 0 < u) (hv : 0
     field_simp [hu.ne', hv.ne', hd.ne'] <;> ring
   constructor
   · refine ⟨(v * x + u * b * y) / (u * b ^ 2 + v), ?_⟩
+    dsimp only
     rw [splitAt, mul_div_cancel₀ _ hd.ne']
     simp
   · rintro _ ⟨g, rfl⟩
+    dsimp only
     rw [splitAt]
     exact sub_le_self _ (div_nonneg (sq_nonneg _) (by positivity))
 
