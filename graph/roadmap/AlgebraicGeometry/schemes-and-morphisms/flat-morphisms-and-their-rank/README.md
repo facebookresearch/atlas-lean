@@ -9,3 +9,4 @@
 - [Codimension-one points over a Dedekind base](ring-krull-dim-stalk-of-flat-of-is-dedek.md)
 - [Generic Point mem basic Open ΓSpec Iso inv of ne zero](generic-point-mem-basic-open-spec-iso-in.md)
 - [Reduced schemes finite over a Dedekind domain with dominant components are flat](of-is-finite-of-is-reduced-of-is-dedekin.md)
+- [The rank of a finite flat morphism of finite presentation is locally constant](is-locally-constant-finrank.md)
