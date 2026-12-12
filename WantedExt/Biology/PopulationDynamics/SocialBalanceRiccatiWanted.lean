@@ -148,7 +148,7 @@ need not agree, so that it need not be balanced.
 
 Source: Traag, Van Dooren and De Leenheer (2013), Supporting Text S1, Theorem 3. -/
 theorem_wanted tendsto_normalize_of_isSolutionA (X : ℝ → Matrix (Fin n) (Fin n) ℝ) (lam : ℝ)
-    (u v : Fin n → ℝ) (hlam : 0 < lam) (hu : u ≠ 0) (hv : v ≠ 0)
+    (u v : Fin n → ℝ) (hlam : 0 < lam)
     (heigR : (X 0) *ᵥ u = lam • u) (heigL : v ᵥ* (X 0) = lam • v)
     (hdimR : ∀ y : Fin n → ℝ, (X 0) *ᵥ y = lam • y → ∃ c : ℝ, y = c • u)
     (hdimL : ∀ y : Fin n → ℝ, y ᵥ* (X 0) = lam • y → ∃ c : ℝ, y = c • v)
@@ -168,7 +168,7 @@ to be generic; the unconditional form stated here is the main text's, and the pa
 Source: Traag, Van Dooren and De Leenheer (2013), Supporting Text S1, Theorem 5, and the main
 text's Eqs. 1-8. -/
 theorem_wanted isSolutionB_skew_conserved_and_blowUp (X : ℝ → Matrix (Fin n) (Fin n) ℝ)
-    (T : ℝ) (hT : 0 < T) (hsol : IsSolutionB X (Set.Ico 0 T)) :
+    (T : ℝ) (hsol : IsSolutionB X (Set.Ico 0 T)) :
     (∀ t ∈ Set.Ico 0 T, skewPart (X t) = skewPart (X 0)) ∧
       (skewPart (X 0) ≠ 0 →
         ¬ ∃ Y : ℝ → Matrix (Fin n) (Fin n) ℝ, Y 0 = X 0 ∧ IsSolutionB Y (Set.Ici 0))
