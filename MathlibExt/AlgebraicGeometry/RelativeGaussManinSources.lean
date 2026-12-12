@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.AlgebraicGeometry.RelativeDeRhamHigherSources
+public import MathlibExt.CategoryTheory.SheafModuleScalarRestriction
 /-!
 # Source-qualified native relative Gauss--Manin outputs
 
@@ -209,6 +210,38 @@ def ax : KX (p := p) (K := K) (B := B) (X := X) (PX := PX) ⟶
     Q.functor (BaseField.carrier p K)) ≫
   (Q.functor.sheafPullback CommRingCat.{1} (proTopology p Y.left PY) (proTopology p X.left PX)).map
     (AnalyticAbsoluteDeRhamSources.proKScalar p K B Y PY SY H.scalarY)
+
+-- The named geometric hypothesis is retained for compatibility with the existing interface.
+set_option linter.unusedVariables false in
+/-- Let `p` be prime, `K` the base field with analytic realization `B`, and `f : X ⟶ Y` proper
+and smooth between locally Noetherian analytic spaces smooth over `B` (`RelativeScope`).
+
+To define the scalar map, fix the point realizations and the étale and pro-étale base-change
+functors. Use commutative-ring sheafification on the sites and the given continuity and
+right-adjointness of sheaf pushforward along the site inclusions and base-change functors.
+Use the constant inverse-image comparison isomorphisms for the Witt and base-field constants
+along the étale-to-pro-étale inclusions and for the base-field constants along relative
+pro-étale pullback. The associated absolute coefficient and de Rham data `H : BaseData`
+supply `H.scalarY`; its pullback gives `ax : K_X ⟶ f⁻¹ 𝒪_Y` from the constant field sheaf
+on `X` to the inverse-image structure sheaf.
+
+Assume restriction along `ax` is additive, additive sheafification on the pro-étale site of `X`
+inverts precisely the locally bijective maps, and sheaves of `f⁻¹ 𝒪_Y`-modules have enough
+injectives. For each bounded-below cochain complex of those modules, the canonical comparison
+from termwise restriction along `ax` to its right-derived restriction is an isomorphism in
+the bounded-below derived category of `K_X`-modules (`ExactCochainUnit`). This specializes
+ATLAS's fixed-site scalar-restriction theorem, not an exactness result for scalar extension. -/
+public def _root_.WantedExt.AlgebraicGeometry.RelativeGaussManinSources.originalRestrictionExact
+    [restrictionAdditive : (NativeRestrictionCohomologyMaps.restrictX
+      (AnalyticAbsoluteDeRhamSources.constantK p K B X PX)
+      (ProEtaleDeRhamSources.relativeRing p K B X Y f PX PY SY E Q)
+      (ax (E := E) (Q := Q) (H := H))).Additive]
+    (h : RelativeScope p B X Y f) :
+    ExactCochainUnit (NativeRestrictionCohomologyMaps.restrictX
+      (AnalyticAbsoluteDeRhamSources.constantK p K B X PX)
+      (ProEtaleDeRhamSources.relativeRing p K B X Y f PX PY SY E Q)
+      (ax (E := E) (Q := Q) (H := H))) := by
+  exact SheafModuleScalarRestriction.exactCochainUnitRestrictScalars _
 
 abbrev etaX := eta (p := p) (K := K) (B := B) (X := X) (Y := Y) (f := f)
   (PX := PX) (PY := PY) (SX := SX) (SY := SY) (E := E) (Q := Q) (N := N)
