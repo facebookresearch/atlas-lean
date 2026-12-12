@@ -33,7 +33,8 @@ example (p x y a : ℝ) : point p x y ∈ (constantModel a).modelVariety ↔ x =
   simp [modelVariety, constantModel, point]
 
 -- Fitting observations 5 with predictions fixed at 2 and standard deviation 2 costs 9/4.
-example : (constantModel 2).squaredDistance noiseScale (fun _ ↦ 5) = 9 / 4 := by
+private theorem positive_score : (constantModel 2).squaredDistance noiseScale (fun _ ↦ 5) =
+    ((9 / 4 : ℝ) : WithTop ℝ) := by
   let z := point 7 0 2
   have hz : z ∈ (constantModel 2).modelVariety := by simp [z, point, modelVariety, constantModel]
   have hmin : IsMinOn (fun w : Point 1 1 1 ↦ residualSq noiseScale (fun _ ↦ 5) (w ∘ Sum.inr))
@@ -44,6 +45,22 @@ example : (constantModel 2).squaredDistance noiseScale (fun _ ↦ 5) = 9 / 4 := 
     simp [z, point, residualSq, hobs]
   rw [squaredDistance_eq_of_isMinOn _ _ _ hz hmin]
   norm_num [residualSq, z, point, noiseScale]
+
+-- A polynomial model with equation 1 = 0 cannot beat a model with a positive finite score.
+example : ∃ M : SteadyStateModel 1 1 1 1, M.modelVariety = ∅ ∧
+    M.squaredDistance noiseScale (fun _ ↦ 5) = ⊤ ∧
+    (constantModel 2).squaredDistance noiseScale (fun _ ↦ 5) <
+      M.squaredDistance noiseScale (fun _ ↦ 5) := by
+  let M : SteadyStateModel 1 1 1 1 := ⟨fun _ ↦ 1, fun _ ↦ C 5⟩
+  have hempty : M.modelVariety = ∅ := by
+    apply Set.eq_empty_iff_forall_notMem.mpr
+    intro z hz
+    have h := hz.1 (0 : Fin 1)
+    simpa [M] using h
+  have hinf := (M.squaredDistance_eq_top_iff noiseScale (fun _ ↦ 5)).mpr hempty
+  refine ⟨M, hempty, hinf, ?_⟩
+  rw [positive_score, hinf]
+  exact WithTop.coe_lt_top _
 
 -- Both models fit the same data exactly even though their constraints on the state differ.
 example : ∃ M : SteadyStateModel 1 1 1 1,
@@ -64,7 +81,8 @@ example : ∃ M : SteadyStateModel 1 1 1 1,
         ⟨_, hfixed, rfl⟩).symm
 
 -- The real cusp x² = s³ forces s ≥ 0. With output y = s and measurement −1,
--- the feasible origin minimizes the squared residual, but there are no multipliers there.
+-- the origin minimizes the squared residual, but admits no normalized Lagrange multipliers.
+-- This does not rule out projective Fritz John multipliers with zero objective coefficient.
 private def cuspEq : MvPolynomial (Fin 3) ℝ := X 0 ^ 2 - X 1 ^ 3
 
 private def outputEq : MvPolynomial (Fin 3) ℝ := X 2 - X 1
