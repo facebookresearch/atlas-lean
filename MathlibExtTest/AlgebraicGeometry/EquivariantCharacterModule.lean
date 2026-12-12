@@ -20,6 +20,17 @@ open WantedExt.AlgebraicGeometry.EquivariantCharacterSources (actual_character_m
 noncomputable example {X : Over base} [ModObj Gm X] (Q : EquivariantSource X) :
     (chi : Character Gm) → CharacterModule Q chi := actual_character_module Q
 
+private theorem restrict_twice {X : Over base} [ModObj Gm X] {Q : EquivariantSource X}
+    {chi : Character Gm} (M : CharacterModule Q chi) {a b c : (AffinePoint Q.quotient.stack)ᵒᵖ}
+    (f : a ⟶ b) (g : b ⟶ c) (s : M.module.presheaf.obj a) :
+    (M.identification c (M.module.presheaf.restrictₛₗ (f ≫ g) s)).val =
+      (torsorMap Q g.unop).left.appTop
+        ((torsorMap Q f.unop).left.appTop (M.identification a s).val) :=
+  (congrArg (fun t : M.module.presheaf.obj c => (M.identification c t).val)
+    (M.module.presheaf.map_comp_apply f g s)).trans
+    ((M.arrows g (M.module.presheaf.restrictₛₗ f s)).trans
+      (congrArg (fun t => (torsorMap Q g.unop).left.appTop t) (M.arrows f s)))
+
 -- Restricting twice applies the two specified maps to the original function, in order.
 example {X : Over base} [ModObj Gm X] (Q : EquivariantSource X) (chi : Character Gm)
     {a b c : (AffinePoint Q.quotient.stack)ᵒᵖ} (f : a ⟶ b) (g : b ⟶ c)
@@ -27,12 +38,9 @@ example {X : Over base} [ModObj Gm X] (Q : EquivariantSource X) (chi : Character
     let M := actual_character_module Q chi
     (M.identification c (M.module.presheaf.restrictₛₗ (f ≫ g) s)).val =
       (torsorMap Q g.unop).left.appTop
-        ((torsorMap Q f.unop).left.appTop (M.identification a s).val) := by
-  let M := actual_character_module Q chi
-  change (M.identification c (M.module.presheaf.map (f ≫ g) s)).val = _
-  rw [M.module.presheaf.map_comp_apply]
-  exact (M.arrows g (M.module.presheaf.restrictₛₗ f s)).trans
-    (congrArg (fun t => (torsorMap Q g.unop).left.appTop t) (M.arrows f s))
+        ((torsorMap Q f.unop).left.appTop (M.identification a s).val) :=
+  restrict_twice (actual_character_module Q chi) f g s
 
 #print axioms WantedExt.AlgebraicGeometry.EquivariantCharacterSources.actual_character_module
 #lint only unusedArguments in MathlibExt.AlgebraicGeometry.EquivariantCharacterModule
+#lint only unusedArguments
