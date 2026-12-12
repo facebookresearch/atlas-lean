@@ -27,13 +27,13 @@ from its vertices to the points where the incircle touches the opposite sides ha
 point in the strict interior of the triangle.
 
 Source: Kiran S. Kedlaya, *Geometry Unbound*, version of 17 January 2006, Fact 7.4.1, p. 60,
-<https://kskedlaya.org/geometryunbound/gu-060118.pdf>.
+for the concurrence, <https://kskedlaya.org/geometryunbound/gu-060118.pdf>.
 
 Source: Roger A. Johnson, *Modern Geometry* (1929), §291 a, p. 184,
-<https://archive.org/details/bwb_P9-AFM-481>.
+for the concurrence, <https://archive.org/details/bwb_P9-AFM-481>.
 
 Source: Paul Yiu, *Introduction to the Geometry of the Triangle*, version 13.0411, April 2013,
-§3.2.2, pp. 29–30,
+§3.2.2, pp. 29–30, for the concurrence,
 <https://web.archive.org/web/20230418101349/http://math.fau.edu/Yiu/YIUIntroductionToTriangleGeometry130411.pdf>.
 -/
 public theorem_wanted gergonne_point_exists

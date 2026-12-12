@@ -101,38 +101,49 @@ private theorem point_shift (g : ℝ → ℂ) (a x : ℝ) :
   change 𝓕 (g ∘ (· + a)) x = (Real.fourierChar ((innerₗ ℝ) a x)) • 𝓕 g x at h
   simpa [Circle.smul_def, e, Real.inner_apply, mul_comm] using h
 
+/-- **Shift covariance by density.** If a continuous `T : L2 → L2` agrees a.e. with `t g` on every
+Schwartz function `g`, and `t (g ∘ (· + a)) x = e (b * x) * t g x` for all `g : ℝ → ℂ` and `x`,
+then `T (shift a f) = modulate b (T f)` for every `f` in `L2`. -/
+private theorem shift_of_schwartz {T : L2 → L2} (hT : Continuous T) {t : (ℝ → ℂ) → ℝ → ℂ}
+    (ht : ∀ g : SchwartzMap ℝ ℂ, ⇑(T (g.toLp 2)) =ᵐ[volume] t g) (a b : ℝ)
+    (hpt : ∀ (g : ℝ → ℂ) (x : ℝ), t (g ∘ (· + a)) x = e (b * x) * t g x) (f : L2) :
+    T (shift a f) = modulate b (T f) := by
+  apply DenseRange.induction_on (p := fun g : L2 ↦ T (shift a g) = modulate b (T g))
+    (SchwartzMap.denseRange_toLpCLM (E := ℝ) (F := ℂ) (p := 2) (μ := volume) ENNReal.ofNat_ne_top) f
+  · exact isClosed_eq (hT.comp (shift a).continuous) ((modulate b).continuous.comp hT)
+  intro g
+  change T (shift a (g.toLp 2)) = modulate b (T (g.toLp 2))
+  rw [schwartz_shift]
+  apply Lp.ext
+  filter_upwards [ht (g.compSubConstCLM ℂ (-a)), coe_modulate b (T (g.toLp 2)), ht g]
+    with x hx hy hz
+  have hcoe : ⇑(g.compSubConstCLM ℂ (-a)) = g ∘ (fun x ↦ x + a) := by ext; simp
+  rw [hx, hy, hz, hcoe]
+  exact hpt g x
+
 -- Extend translation covariance from Schwartz functions to the Plancherel transform by density.
 private theorem ft_shift (a : ℝ) (f : L2) : 𝓕 (shift a f) = modulate a (𝓕 f) := by
-  apply DenseRange.induction_on (p := fun g : L2 ↦ 𝓕 (shift a g) = modulate a (𝓕 g))
-    (SchwartzMap.denseRange_toLpCLM (E := ℝ) (F := ℂ) (p := 2) (μ := volume) ENNReal.ofNat_ne_top) f
-  · exact isClosed_eq (continuous_fourier.comp (shift a).continuous)
-      ((modulate a).continuous.comp continuous_fourier)
-  intro g
-  change 𝓕 (shift a (g.toLp 2)) = modulate a (𝓕 (g.toLp 2))
-  rw [schwartz_shift, SchwartzMap.toLp_fourier_eq, SchwartzMap.toLp_fourier_eq]
-  apply Lp.ext
-  filter_upwards [(𝓕 (g.compSubConstCLM ℂ (-a))).coeFn_toLp 2,
-    coe_modulate a ((𝓕 g).toLp 2), (𝓕 g).coeFn_toLp 2] with x hx hy hz
-  rw [hx, hy, hz, SchwartzMap.fourier_coe, SchwartzMap.fourier_coe]
-  have hcoe : ⇑(g.compSubConstCLM ℂ (-a)) = g ∘ (fun x ↦ x + a) := by ext; simp
-  rw [hcoe]
-  exact point_shift g a x
+  refine shift_of_schwartz continuous_fourier (t := 𝓕) (fun g ↦ ?_) a a (point_shift · a) f
+  rw [SchwartzMap.toLp_fourier_eq, ← SchwartzMap.fourier_coe]
+  exact (𝓕 g).coeFn_toLp 2
 
 private theorem ift_shift (a : ℝ) (f : L2) : 𝓕⁻ (shift a f) = modulate (-a) (𝓕⁻ f) := by
-  apply DenseRange.induction_on (p := fun g : L2 ↦ 𝓕⁻ (shift a g) = modulate (-a) (𝓕⁻ g))
-    (SchwartzMap.denseRange_toLpCLM (E := ℝ) (F := ℂ) (p := 2) (μ := volume) ENNReal.ofNat_ne_top) f
-  · exact isClosed_eq (continuous_fourierInv.comp (shift a).continuous)
-      ((modulate (-a)).continuous.comp continuous_fourierInv)
-  intro g
-  change 𝓕⁻ (shift a (g.toLp 2)) = modulate (-a) (𝓕⁻ (g.toLp 2))
-  rw [schwartz_shift, SchwartzMap.toLp_fourierInv_eq, SchwartzMap.toLp_fourierInv_eq]
-  apply Lp.ext
-  filter_upwards [(𝓕⁻ (g.compSubConstCLM ℂ (-a))).coeFn_toLp 2,
-    coe_modulate (-a) ((𝓕⁻ g).toLp 2), (𝓕⁻ g).coeFn_toLp 2] with x hx hy hz
-  rw [hx, hy, hz, SchwartzMap.fourierInv_coe, SchwartzMap.fourierInv_coe]
-  have hcoe : ⇑(g.compSubConstCLM ℂ (-a)) = g ∘ (fun x ↦ x + a) := by ext; simp
-  rw [hcoe]
-  simpa [Real.fourierInv_eq_fourier_neg, neg_mul, mul_neg] using point_shift g a (-x)
+  refine shift_of_schwartz continuous_fourierInv (t := 𝓕⁻) (fun g ↦ ?_) a (-a) (fun g x ↦ ?_) f
+  · rw [SchwartzMap.toLp_fourierInv_eq, ← SchwartzMap.fourierInv_coe]
+    exact (𝓕⁻ g).coeFn_toLp 2
+  · simpa [Real.fourierInv_eq_fourier_neg, neg_mul, mul_neg] using point_shift g a (-x)
+
+/-- Almost everywhere, the representative of the combination `a • f₀ + b • f₁ + c • f₂ + d • f₃`
+in `L2` is the pointwise combination `a * f₀ x + b * f₁ x + c * f₂ x + d * f₃ x`. -/
+private theorem coeFn_comb4 (a b c d : ℂ) (f₀ f₁ f₂ f₃ : L2) :
+    ⇑(a • f₀ + b • f₁ + c • f₂ + d • f₃) =ᵐ[volume]
+      fun x ↦ a * f₀ x + b * f₁ x + c * f₂ x + d * f₃ x := by
+  have h := Lp.coeFn_linearCombination
+    ((Finsupp.linearEquivFunOnFinite ℂ ℂ (Fin 4)).symm ![a, b, c, d]) ![f₀, f₁, f₂, f₃]
+  simp only [Finsupp.linearCombination_eq_fintype_linearCombination_apply,
+    Fintype.linearCombination_apply, Fin.sum_univ_four] at h
+  filter_upwards [h] with x hx
+  simpa [add_assoc] using hx
 
 private theorem relation_in_L2 {g : ℝ → ℂ} (hg : MemLp g 2 volume) (a b c d : ℂ)
     (h : (fun x ↦ a * g x + b * g (x - 1) + c * g (x - Real.sqrt 2) +
@@ -140,27 +151,17 @@ private theorem relation_in_L2 {g : ℝ → ℂ} (hg : MemLp g 2 volume) (a b c 
     a • hg.toLp g + b • shift (-1) (hg.toLp g) + c • shift (-Real.sqrt 2) (hg.toLp g) +
       d • modulate 1 (hg.toLp g) = 0 := by
   let f := hg.toLp g
-  let u := b • shift (-1) f
-  let v := c • shift (-Real.sqrt 2) f
-  let w := d • modulate 1 f
   apply Lp.ext
-  filter_upwards [Lp.coeFn_add (a • f + u + v) w, Lp.coeFn_add (a • f + u) v,
-    Lp.coeFn_add (a • f) u, Lp.coeFn_smul a f, Lp.coeFn_smul b (shift (-1) f),
-    Lp.coeFn_smul c (shift (-Real.sqrt 2) f), Lp.coeFn_smul d (modulate 1 f),
+  filter_upwards [coeFn_comb4 a b c d f (shift (-1) f) (shift (-Real.sqrt 2) f) (modulate 1 f),
     coe_shift (-1) f, coe_shift (-Real.sqrt 2) f, coe_modulate 1 f, hg.coeFn_toLp,
     (measurePreserving_add_right volume (-1 : ℝ)).quasiMeasurePreserving.ae_eq_comp hg.coeFn_toLp,
     (measurePreserving_add_right volume (-Real.sqrt 2)).quasiMeasurePreserving.ae_eq_comp
       hg.coeFn_toLp, h, Lp.coeFn_zero ℂ 2 (volume : Measure ℝ)]
-  intro x h₁ h₂ h₃ h₄ h₅ h₆ h₇ ht hs hm hf hf' hf'' hx hz
-  change ((a • f + u + v + w : L2) x) = _
-  simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul] at h₁ h₂ h₃ h₄ h₅ h₆ h₇
-  change u x = _ at h₅
-  change v x = _ at h₆
-  change w x = _ at h₇
+  intro x hl ht hs hm hf hf' hf'' hx hz
   change f x = _ at hf
   change f (x + -1) = _ at hf'
   change f (x + -Real.sqrt 2) = _ at hf''
-  rw [h₁, h₂, h₃, h₄, h₅, h₆, h₇, ht, hs, hm, hf, hf', hf'', hz]
+  rw [hl, ht, hs, hm, hf, hf', hf'', hz]
   simpa [sub_eq_add_neg, mul_assoc, e, modulationOne, Real.fourierChar_apply] using hx
 
 -- In the inverse Fourier domain the modulation becomes a shift by one.
@@ -183,22 +184,12 @@ private theorem transformed_relation {g : ℝ → ℂ} (hg : MemLp g 2 volume)
       exact (Lp.fourierTransformₗᵢ ℝ ℂ).map_zero
     rw [h0]
     exact Lp.coeFn_zero ..
-  let u := b • modulate 1 F
-  let v := c • modulate (Real.sqrt 2) F
-  let w := d • shift 1 F
-  change a • F + u + v + w = 0 at hl
-  filter_upwards [Lp.coeFn_add (a • F + u + v) w, Lp.coeFn_add (a • F + u) v,
-    Lp.coeFn_add (a • F) u, Lp.coeFn_smul a F, Lp.coeFn_smul b (modulate 1 F),
-    Lp.coeFn_smul c (modulate (Real.sqrt 2) F), Lp.coeFn_smul d (shift 1 F),
+  filter_upwards [coeFn_comb4 a b c d F (modulate 1 F) (modulate (Real.sqrt 2) F) (shift 1 F),
     coe_modulate 1 F, coe_modulate (Real.sqrt 2) F, coe_shift 1 F,
-    Lp.coeFn_zero ℂ 2 (volume : Measure ℝ)] with x h₁ h₂ h₃ h₄ h₅ h₆ h₇ hb hc hd hz
-  simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul] at h₁ h₂ h₃ h₄ h₅ h₆ h₇
-  change u x = _ at h₅
-  change v x = _ at h₆
-  change w x = _ at h₇
-  rw [hl, hz, h₂, h₃, h₄, h₅, h₆, h₇, hb, hc, hd, one_mul] at h₁
-  change (0 : ℂ) = _ at h₁
-  linear_combination -h₁
+    Lp.coeFn_zero ℂ 2 (volume : Measure ℝ)] with x hcomb hb hc hd hz
+  rw [hl, hz, hb, hc, hd, one_mul] at hcomb
+  change (0 : ℂ) = _ at hcomb
+  linear_combination -hcomb
 
 private def periodSum (T : ℝ) (u : ℝ → ℝ≥0∞) (x : ℝ) := ∑' n : ℤ, u (x + n * T)
 

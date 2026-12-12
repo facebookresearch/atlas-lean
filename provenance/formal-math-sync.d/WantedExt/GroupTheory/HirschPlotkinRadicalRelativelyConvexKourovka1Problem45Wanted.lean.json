@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/HirschPlotkinRadicalRelativelyConvexKourovka1Problem45Wanted.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "bb092d707356bd9a79ad1d8cbb63223f9e1c04c21df071d4fdd6729395c73a56", "rationale": "Atlas-adapter import prefix stripped (LocallyNilpotentShared resolves unprefixed in Atlas); body otherwise identical to upstream at the pin. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
-  ]
-}

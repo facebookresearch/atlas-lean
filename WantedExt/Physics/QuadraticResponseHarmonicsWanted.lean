@@ -13,6 +13,8 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
+@[expose] public section
+
 namespace WantedExt.Physics
 
 open scoped BigOperators

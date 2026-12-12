@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/NZeroGroupNTildeGroupKourovka1Problem38Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9144c29c649627ba1b6bf1645ff67ac5b7f095bca6529c19c17935ebf13d6b3b", "rationale": "Re-export the unchanged definitions and the proved refutation of Kourovka Notebook Problem 1.38 from MathlibExt. Also: Re-export the Problem 1.38 development from its own module and retain two blank separators at the retirement site. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "22bf2bb25acd8ac5165da1f2997b2f49e36c347f2d0d7f6ff69dd10c5e05bfd8"}
-  ]
-}

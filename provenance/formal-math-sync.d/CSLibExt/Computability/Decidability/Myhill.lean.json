@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "CSLibExt/Computability/Decidability/Myhill.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "cc1cdf416ad5f2288f403fd702ee03d150775962d5e78bf42d6dbf8699863f48", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #967). Also: update the module documentation to point to the proved converse of Myhill's isomorphism theorem.", "upstream_sha256": "8bc772c6fde100d44502dd10f332207cc500abee2705754fc1847a2095f0b074"}
-  ]
-}
