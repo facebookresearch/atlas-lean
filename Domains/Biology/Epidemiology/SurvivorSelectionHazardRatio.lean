@@ -81,7 +81,8 @@ effect modifier `U₁` (`modifier`) in `𝓤₁`, a real noise `N_T` (`noise`) u
 `[0, 1]` and independent of `(U₀, U₁)`, and an assigned exposure `A` (`exposure`) in a measurable
 space `E` whose element `0` is the unexposed level. The individual hazard under exposure level `a`
 at time `t` is `f₀(t, U₀) f₁(t, U₁, a)`, where the baseline `f₀` (`baseline`) and the effect `f₁`
-(`effect`) are jointly measurable and nonnegative, the effect of the unexposed level is
+(`effect`) are nonnegative, `f₀` is jointly measurable in time and frailty, `f₁` is jointly
+measurable in time and modifier at each fixed exposure level, the effect of the unexposed level is
 `f₁(t, u, 0) = 1`, and for every frailty `u₀`, modifier `u₁` and level `a` the hazard
 `s ↦ f₀(s, u₀) f₁(s, u₁, a)` is integrable on `[0, t]` for every `t ≥ 0`. No independence of `A`
 from the latent variables is assumed here: that is the randomization a theorem may assume.
@@ -218,8 +219,9 @@ noncomputable def observedHazardRatio (a : E) (t : ℝ) : ℝ :=
   hazard (P[|M.exposure ⁻¹' {a}]) M.observedTime t /
     hazard (P[|M.exposure ⁻¹' {0}]) M.observedTime t
 
-/-- **The individual hazards are hazards at a time.** For almost every individual, the cumulative
-hazard `s ↦ Λ^a(s)` under exposure level `a` has right derivative `λ^a(t)` at time `t`.
+/-- **Right derivative of the individual cumulative hazard.** For almost every individual, the
+cumulative hazard `s ↦ Λ^a(s) = ∫₀ˢ λ^a` under exposure level `a` (an oriented integral when
+`s < 0`) has right derivative `λ^a(t)` at time `t`.
 
 Source: R. A. J. Post, E. R. van den Heuvel and H. Putter, "The built-in selection bias of hazard
 ratios formalized using structural causal models", Lifetime Data Analysis 30 (2024), 404–438,
@@ -230,9 +232,9 @@ def IsIndividualHazardAt (a : E) (t : ℝ) : Prop :=
     (Ici t) t
 
 /-- **A local envelope of the individual hazards among survivors.** There are `δ > 0` and a
-function `g` with finite expectation given `T^a ≥ t` such that, for almost every individual with
-`T^a ≥ t`, the individual hazard `λ^a(s)` under exposure level `a` is at most `g` at every time
-`s ∈ (t, t + δ)`.
+real function `g` integrable against the conditional measure `P[|T^a ≥ t]` such that, for almost
+every individual with `T^a ≥ t`, the individual hazard `λ^a(s)` under exposure level `a` is at most
+`g` at every time `s ∈ (t, t + δ)`.
 
 Source: introduced here, as the domination that the proof of Theorem 2 of R. A. J. Post, E. R. van
 den Heuvel and H. Putter, "The built-in selection bias of hazard ratios formalized using

@@ -36,25 +36,26 @@ open scoped ENNReal
 structural causal model: under a probability measure `P`, an individual has a latent frailty `U₀`, a
 latent effect modifier `U₁`, a noise `N_T` uniform on `[0, 1]` and independent of `(U₀, U₁)`, and an
 assigned exposure `A` in a measurable space `E` with unexposed level `0`; under exposure level `a`
-the individual hazard is `λ^a(t) = f₀(t, U₀) f₁(t, U₁, a)`, with `f₀, f₁ ≥ 0` jointly measurable,
-`f₁(t, u, 0) = 1` and every individual hazard integrable on each `[0, t]`, and the potential event
-time `T^a` is the infimum in `[0, ∞]` of the times `t > 0` with `exp (-∫₀ᵗ λ^a(s) ds) ≤ N_T` (`∞` if
-there is none); the observed time is `T = T^A`. Write `E[X | B]` for the integral of `X` against the
-conditional measure `P[|B]` (`0` when `X` is not integrable or `P(B) = 0`),
+the individual hazard is `λ^a(t) = f₀(t, U₀) f₁(t, U₁, a)`, with `f₀, f₁ ≥ 0`, `f₀` jointly
+measurable in time and frailty, `f₁` jointly measurable in time and modifier at each fixed exposure
+level, `f₁(t, u, 0) = 1` and every individual hazard integrable on each `[0, t]`, and the potential
+event time `T^a` is the infimum in `[0, ∞]` of the times `t > 0` with `exp (-∫₀ᵗ λ^a(s) ds) ≤ N_T`
+(`∞` if there is none); the observed time is `T = T^A`. Write `E[X | B]` for the integral of `X`
+against the conditional measure `P[|B]` (`0` when `X` is not integrable or `P(B) = 0`),
 `CHR(t) = E[λ^a(t)] / E[λ^0(t)]`, `SMCHR(t) = E[λ^a(t) | T^a ≥ t] / E[λ^0(t) | T^0 ≥ t]` and
-`OHR(t)` for the ratio of the hazards `lim_{h → 0+} P(t ≤ T < t + h | T ≥ t, A = b) / h` of the
-arms `b = a` and `b = 0` (each an unspecified value when the limit does not exist); a ratio with
+`OHR(t)` for the ratio of the hazards `lim_{h → 0+} P(t ≤ T < t + h | T ≥ t, A = b) / h` of the arms
+`b = a` and `b = 0` (each an unspecified value when the limit does not exist); a ratio with
 denominator `0` is `0`, and `E[λ^0(t) | ·] = E[f₀(t, U₀) | ·]` since `f₁(t, u, 0) = 1`.
 
 1. **The observed hazard ratio of a randomized trial.** Let the points of `E` be measurable, let
    `A` be independent of `(U₀, U₁, N_T)`, let both arms `A = a` and `A = 0` have positive
    probability, and let `t > 0`.
-   Suppose that for `b = a` and `b = 0` the individual hazards are hazards at `t` (for almost every
-   individual, `s ↦ ∫₀ˢ λ^b` has right derivative `λ^b(t)` at `t`) and have a local envelope among
-   survivors (for some `δ > 0` and some `g` with `E[|g| | T^b ≥ t] < ∞`, `λ^b(s) ≤ g` for every
-   `s ∈ (t, t + δ)`, for almost every individual with `T^b ≥ t`). Then the hazard of `T` at `t` in
-   arm `A = b` exists and equals `E[λ^b(t) | T^b ≥ t]` for `b = a` and `b = 0`, and so
-   `OHR(t) = SMCHR(t)`.
+   Suppose that for `b = a` and `b = 0`, for almost every individual, `s ↦ ∫₀ˢ λ^b` has right
+   derivative `λ^b(t)` at `t`, and that the individual hazards have a local envelope among
+   survivors: for some `δ > 0` and some real `g` integrable against the conditional measure
+   `P[|T^b ≥ t]`, `λ^b(s) ≤ g` for every `s ∈ (t, t + δ)`, for almost every individual with
+   `T^b ≥ t`. Then the hazard of `T` at `t` in arm `A = b` exists and equals
+   `E[λ^b(t) | T^b ≥ t]` for `b = a` and `b = 0`, and so `OHR(t) = SMCHR(t)`.
 2. **The causal hazard ratio is not identifiable without assumptions on the law of `(U₀, U₁)`.**
    For every space of exposure levels `E` with measurable points and every level `a ≠ 0`, there are
    two such models, with real frailty and modifier, each a randomized trial with both arms of
