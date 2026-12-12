@@ -8,10 +8,11 @@ $$
 g(x)=(x-x(R))(x-r_0)(x-r_1).
 $$
 
-For the next bit $b\in\{0,1\}$, take the edge whose kernel is $\langle(r_b,0)\rangle$. Its target has $j$-invariant $j(E'/\langle(r_b,0)\rangle)$. This rule chooses between the two edges other than the reverse of the preceding edge; the first bit of a walk uses the starting labels instead.
+For the next bit $b\in\{0,1\}$, take the edge whose kernel is $\langle(r_b,0)\rangle$. Its target has $j$-invariant $j(E'/\langle(r_b,0)\rangle)$. This rule chooses between the two edges other than the reverse of the preceding edge. The first bit instead uses the [starting labels of the endpoint function](cgl-digit-walk-endpoint.md).
 
 ## Depends on
 
+- [Endpoint of a digit-labelled supersingular isogeny walk](cgl-digit-walk-endpoint.md)
 - [Supersingular isogeny graphs](supersingular-isogeny-graph.md)
 - [Structure of the prime-power torsion of an elliptic curve](../../../../../AlgebraicGeometry/elliptic-curves/isogenies-of-elliptic-curves/structure-of-prime-power-torsion.md)
 - [Quotient isogeny with prescribed kernel](../../../../../AlgebraicGeometry/elliptic-curves/isogenies-of-elliptic-curves/separable-isogeny-with-prescribed-kernel.md)

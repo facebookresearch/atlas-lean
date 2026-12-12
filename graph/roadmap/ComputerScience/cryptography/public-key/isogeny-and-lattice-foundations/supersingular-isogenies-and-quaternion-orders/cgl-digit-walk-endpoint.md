@@ -15,7 +15,9 @@ $$
 h:D^n\longrightarrow\mathbb F_{p^2},\qquad h(d_1,\ldots,d_n)=v_n.
 $$
 
-For $n=1$ only the start labelling is used. The input is already a word of $n$ base-$\ell$ digits, including any leading zeros. Varying the start vertex, with its start labelling, gives a family of functions. The output is the $j$-invariant itself, before the further map to $\mathbb F_p$ proposed by Charles, Goren and Lauter.
+For $n=1$ only the start labelling is used. Two conventions of this endpoint function are explicit: the input is a word of exactly $n$ base-$\ell$ digits, with leading zeros retained, and $\lambda_{\rm start}$ labels $\ell$ of the $\ell+1$ outgoing edges. Charles, Goren and Lauter describe base conversion in §3 and fix the input bit length in §5.1; they do not prescribe a fixed-width conversion for $\ell\ne2$ or specify which first edge to omit. Varying the start vertex, with its start labelling, gives a family of functions.
+
+The output of $h$ is the endpoint $j$-invariant itself. Charles, Goren and Lauter propose a separate linear congruential map from $\mathbb F_{p^2}$ to $\mathbb F_p$ in §4. Equality of the compressed values alone does not establish equality of the endpoint $j$-invariants.
 
 ## Depends on
 
