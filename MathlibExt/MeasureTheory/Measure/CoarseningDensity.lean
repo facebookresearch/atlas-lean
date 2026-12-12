@@ -32,9 +32,8 @@ to the σ-algebra consisting of the empty set and the whole space. The Radon–N
 after restriction equals $\nu(X)/\mu(X)$ almost everywhere for the restricted $\mu$. If
 $\mu=0$, this equality is vacuous; it does not assert absolute continuity of $\nu$.
 
-Source: derived here. A change of density on passing to a smaller σ-algebra is posed as an
-exercise in Richard F. Bass, *Real Analysis for Graduate Students*, version 5.0, §13.4,
-Exercise 13.14, p. 118, https://bass.math.uconn.edu/. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §13.4,
+Exercise 13.14, p. 118. -/
 theorem rnDeriv_trim_bot_ae_eq_mass_ratio {X : Type*} [m : MeasurableSpace X]
     (ν μ : Measure X) [IsFiniteMeasure μ] :
     let h : (⊥ : MeasurableSpace X) ≤ m := bot_le
@@ -65,10 +64,8 @@ mass at the point labeled true. These measures are finite and $\nu\ll\mu$. On th
 σ-algebra the density is one at true and zero at false. On the trivial σ-algebra it is
 one half at both points, so the densities disagree even up to $\mu$-null sets.
 
-Source: the counterexample is posed as an exercise in Richard F. Bass, *Real Analysis for
-Graduate Students*, version 5.0, §13.4, Exercise 13.14, p. 118, https://bass.math.uconn.edu/.
-The hint on p. 436 groups four points into two pairs. The two-point example and the displayed
-values for these measures are derived here. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §13.4,
+Exercise 13.14, p. 118, hint p. 436. -/
 theorem dirac_count_density_changes_on_coarsening :
     let μ : Measure Bool := count
     let ν := dirac true
