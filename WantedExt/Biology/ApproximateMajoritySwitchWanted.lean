@@ -86,16 +86,16 @@ Let `N > 0` be a total count and `k > 0` a rate constant. Along every solution o
 kinetics of `amNetwork` at rate `k` that starts in the simplex of total count `N`:
 
 * the total count `x + y + b` stays equal to `N`, and the state stays nonnegative;
-* the pure states `(N, 0, 0)` and `(0, N, 0)` and the interior state `(N/3, N/3, N/3)` are
-  equilibria of the mass-action field;
-* the margin satisfies `(x - y)' = k * b * (x - y)` at every nonnegative time, so an initial
-  imbalance is amplified and never changes sign;
+* the pure states `(N, 0, 0)` and `(0, N, 0)`, the interior state `(N/3, N/3, N/3)` and the
+  all-undecided state `(0, 0, N)` are equilibria of the mass-action field;
+* the margin satisfies `(x - y)' = k * b * (x - y)` at every nonnegative time, so, since
+  `b ≥ 0` along such a solution, an initial imbalance is amplified and never changes sign;
 * the system switches to the initial majority: if `x 0 > y 0` then `x t → N`, `y t → 0` and
   `b t → 0` as `t → ∞`, and symmetrically if `y 0 > x 0`.
 
 Moreover the two pure states are Lyapunov stable in that simplex, while the interior state is
-not. The list of equilibria is not claimed to be complete: the all-undecided state `(0, 0, N)`
-is one too.
+not. The all-undecided state `(0, 0, N)` is an equilibrium as well, which the source does not
+name; the four are not claimed to be all of them.
 
 This is the deterministic half of the page: the mass-action ordinary differential equation, its
 three equilibria, the amplification identity and the switch to the initial majority. The page's
@@ -106,18 +106,19 @@ cell-cycle switch.
 
 Source: L. Cardelli and A. Csikász-Nagy, "The cell cycle switch computes approximate majority",
 *Scientific Reports* 2 (2012) 656, https://doi.org/10.1038/srep00656: Results, "AM network",
-equation (1) for the four reactions, and "AM and CC as isolated systems" with Figures 1B and 2
-for the bistability, the two stable pure states and the unstable steady state at equal
-concentrations. The source does not prove the margin identity, the forward invariance of the
-simplex, the convergence to the initial majority, or the Lyapunov stability of the pure states;
-it shows the switching numerically (Figure 1B, row 2), and reads stability off the bifurcation
-diagrams of Figure 2. -/
+equation (1) for the four reactions, and "AM and CC as isolated systems" with "Timing of
+transitions" and Figure 1B for the bistability, the two stable pure states and the unstable
+steady state at equal concentrations. The source does not prove the margin identity, the forward
+invariance of the simplex, the convergence to the initial majority, or the Lyapunov stability of
+the pure states; it shows the switching numerically (Figure 1B, row 2). The all-undecided
+equilibrium is derived here: the source does not name it. -/
 theorem_wanted am_deterministic_switch (k N : ℝ) (hk : 0 < k) (hN : 0 < N) :
     (∀ c : ℝ → Species → ℝ, IsAMSolution k c → c 0 ∈ simplex N →
         ∀ t, 0 ≤ t → c t ∈ simplex N) ∧
       amNetwork.massActionField (fun _ => k) (state N 0 0) = 0 ∧
       amNetwork.massActionField (fun _ => k) (state 0 N 0) = 0 ∧
       amNetwork.massActionField (fun _ => k) (state (N / 3) (N / 3) (N / 3)) = 0 ∧
+      amNetwork.massActionField (fun _ => k) (state 0 0 N) = 0 ∧
       (∀ c : ℝ → Species → ℝ, IsAMSolution k c → ∀ t : ℝ, 0 ≤ t →
         HasDerivAt (fun u => c u 0 - c u 1) (k * c t 2 * (c t 0 - c t 1)) t) ∧
       (∀ c : ℝ → Species → ℝ, IsAMSolution k c → c 0 ∈ simplex N → c 0 1 < c 0 0 →
