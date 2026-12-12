@@ -32,6 +32,6 @@ example : (exploredStratum (fun _ : Fin 3 => 0) (fun _ => 1) 2 1).card = 3 := by
 example : predictedMass 3 1 1 6 1 = 6 ∧ predictedMass 3 1 1 6 2 = 2 := by
   norm_num [predictedMass]
 
--- Empty locus: the adaptive correction has no tail and the null event has posterior one.
+-- Empty locus: the adaptive correction has no tail beyond the null model.
 example : (adaptiveSearch (fun _ : Fin 0 => 0) (fun _ => 1) 2 none).2 = 0 := by
   simp [adaptiveSearch]
