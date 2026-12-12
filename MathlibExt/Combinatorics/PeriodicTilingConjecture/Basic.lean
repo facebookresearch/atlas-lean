@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.PeriodicTilingConjecture.Defs
+public import MathlibExt.Combinatorics.PeriodicTilingConjecture.Reductions.Tiling
 
 /-!
 # Systems of tiling equations
@@ -38,6 +39,13 @@ structure IsAperiodicTilingSystem {ι : Type*} (F : ι → Set G) : Prop where
 /-- Aperiodicity of a tiling equation is preserved by an isomorphism of the ambient groups. -/
 theorem IsAperiodicTilingEquation.image_addEquiv {G' : Type*} [AddCommGroup G'] (e : G ≃+ G')
     {F : Set G} (h : IsAperiodicTilingEquation F) : IsAperiodicTilingEquation (e '' F) := by
-  sorry
+  obtain ⟨⟨A, hA⟩, hap⟩ := h
+  refine ⟨⟨e '' A, Reductions.IsTiling.image_addEquiv e hA⟩, fun A' hA' hper => ?_⟩
+  have hA'' : IsTiling F (e.symm '' A') := by
+    have := Reductions.IsTiling.image_addEquiv e.symm hA'
+    rwa [← Set.image_comp, show (e.symm ∘ e : G → G) = id from funext e.symm_apply_apply,
+      Set.image_id] at this
+  exact hap _ hA'' (Reductions.IsPeriodicTilingSet.image_of_surjective
+    e.symm.toAddMonoidHom e.symm.surjective hper)
 
 end MathlibExt.Combinatorics.PeriodicTiling
