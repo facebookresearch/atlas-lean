@@ -19,7 +19,8 @@ import Mathlib.Algebra.Group.Subgroup.Pointwise
 A. Hatcher, *Algebraic Topology*, §4.2, pp. 387–388 and Exercise 39, p. 392.
 We glue the two nullhomotopies in based mapping spaces. Paths run from the constant map
 to the composite, and the first half of the resulting loop traverses the postcomposed
-nullhomotopy. Fundamental-group multiplication here is categorical (right factor first).
+nullhomotopy. Actual cylinder nullhomotopies give the reduced-suspension map by descent,
+without local compactness. Fundamental-group multiplication traverses the right factor first.
 -/
 
 public section
@@ -91,7 +92,8 @@ set-valued formulation uses based compact-open mapping spaces. -/
 def values : Set (LoopGroup w (h (g (f w)))) :=
   {a | ∃ (A : NullClass w (g.comp f)) (B : NullClass (f w) (h.comp g)), a = value w f g h A B}
 
-private def pathOfNull (w : W) (f : C(W, X)) (H : (ContinuousMap.const W (f w)).HomotopyRel f {w}) :
+-- Curry a jointly continuous based nullhomotopy. This direction needs no compactness.
+def pathOfNull (w : W) (f : C(W, X)) (H : (ContinuousMap.const W (f w)).HomotopyRel f {w}) :
     Null w f where
   toFun t := ⟨H.toHomotopy.curry t, H.eq_fst t rfl⟩
   continuous_toFun := H.toHomotopy.curry.continuous.subtype_mk _
@@ -107,11 +109,17 @@ private def nullOfPath (w : W) (f : C(W, X)) [LocallyCompactPair W X] (p : Null 
   map_one_left a := congrArg (fun b : Based w (f w) ↦ b.val a) p.target
   prop' := by rintro t _ rfl; exact (p t).property
 
+theorem values_nonempty_of_nullhomotopies
+    (A : (ContinuousMap.const W (g (f w))).HomotopyRel (g.comp f) {w})
+    (B : (ContinuousMap.const X (h (g (f w)))).HomotopyRel (h.comp g) {f w}) :
+    (values w f g h).Nonempty :=
+  ⟨_, .mk (pathOfNull w _ A), .mk (pathOfNull (f w) _ B), rfl⟩
+
 /-- **When is the based triple Toda bracket defined?** The bracket of a fixed triple
 is nonempty exactly when both successive composites admit nullhomotopies fixing the
-marked source point. These are ordinary jointly continuous homotopies. For the
-compact-open mapping-space description of $W \to X \to Y \to Z$, local compactness of
-$W$ and $X$ suffices; only the pairs $(W,Y)$ and $(X,Z)$ need to be locally compact.
+marked source point. Ordinary jointly continuous nullhomotopies always suffice. For the
+converse, arbitrary paths of maps must be evaluated. For $W \to X \to Y \to Z$, local
+compactness of $W$ and $X$ suffices; only the pairs $(W,Y)$ and $(X,Z)$ are needed.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author's online edition, §4.2, p. 387, introduces the construction for null composites.
@@ -125,7 +133,7 @@ theorem values_nonempty_iff [LocallyCompactPair W Y] [LocallyCompactPair X Z] :
     obtain ⟨b, rfl⟩ := Path.Homotopic.Quotient.mk_surjective B
     exact ⟨⟨nullOfPath w _ a⟩, ⟨nullOfPath (f w) _ b⟩⟩
   · rintro ⟨⟨A⟩, ⟨B⟩⟩
-    exact ⟨_, .mk (pathOfNull w _ A), .mk (pathOfNull (f w) _ B), rfl⟩
+    exact values_nonempty_of_nullhomotopies w f g h A B
 
 -- The codomains explicitly name the constant based map.
 
@@ -143,9 +151,10 @@ private lemma mapTrans {x₀ x₁ x₂ : X} (a : Path.Homotopic.Quotient x₀ x�
 
 private lemma revTrans {x₀ x₁ x₂ : X} (a : Path.Homotopic.Quotient x₀ x₁)
     (b : Path.Homotopic.Quotient x₁ x₂) : (a.trans b).symm = b.symm.trans a.symm := by
-  induction a using Path.Homotopic.Quotient.ind with | mk a =>
-  induction b using Path.Homotopic.Quotient.ind with | mk b =>
-  exact congrArg Path.Homotopic.Quotient.mk (a.trans_symm b)
+  let p := FundamentalGroupoid.fromPath a
+  let q := FundamentalGroupoid.fromPath b
+  change Groupoid.inv (p ≫ q) = Groupoid.inv q ≫ Groupoid.inv p
+  simp only [Groupoid.inv_eq_inv, IsIso.inv_comp]
 
 private lemma vary (A : NullClass w (g.comp f)) (B : NullClass (f w) (h.comp g))
     (u : LoopGroup w (g (f w))) (v : LoopGroup (f w) (h (g (f w)))) :
@@ -257,15 +266,7 @@ private theorem homFactors {p q : Path (base w z) (base w z)} (H : p.Homotopy q)
     FactorsThrough (homEval w z H) (Q w) := by
   rintro ⟨s, a⟩ ⟨t, b⟩ he
   obtain rfl : s = t := congrArg Prod.fst he
-  have eq := (ReducedSuspension.proj_eq_iff w a b).mp (congrArg Prod.snd he)
-  rcases eq with rfl | ⟨ha, hb⟩
-  · rfl
-  · have rim (u : I × W) (h : u.1 = 0 ∨ u.1 = 1 ∨ u.2 = w) : (H (s, u.1)).val u.2 = z := by
-      rcases h with h | h | h
-      · rw [h, H.source]; rfl
-      · rw [h, H.target]; rfl
-      · rw [h]; exact (H (s, u.1)).property
-    exact (rim a ha).trans (rim b hb).symm
+  exact same_fiber w z (Path.Homotopy.eval H s) (congrArg Prod.snd he)
 
 private def onHomotopy {p q : Path (base w z) (base w z)} (H : p.Homotopy q) :
     (realize w z p).HomotopyRel (realize w z q) {ReducedSuspension.point w} := by
@@ -288,17 +289,14 @@ private def onHomotopy {p q : Path (base w z) (base w z)} (H : p.Homotopy q) :
 private def pullHomotopy {p q : Path (base w z) (base w z)}
     (H : (realize w z p).HomotopyRel (realize w z q) {ReducedSuspension.point w}) :
     p.Homotopy q := by
-  let F (u : I × I) : C(W, Z) := ⟨fun a ↦ H (u.1, (cyl w) (u.2, a)), H.continuous.comp
-    (continuous_const.prodMk ((cyl w).continuous.comp (continuous_const.prodMk continuous_id)))⟩
-  have cF : Continuous F := ContinuousMap.continuous_of_continuous_uncurry F <| H.continuous.comp
-    ((continuous_fst.comp continuous_fst).prodMk ((cyl w).continuous.comp
-      ((continuous_snd.comp continuous_fst).prodMk continuous_snd)))
+  let θ : C((I × I) × W, I × (I × W)) := ⟨_, (Homeomorph.prodAssoc I I W).continuous⟩
+  let F := (H.toHomotopy.toContinuousMap.comp ((Q w).comp θ)).curry
   have fix (s : I) : H (s, ReducedSuspension.point w) = z :=
     (H.eq_fst s rfl).trans (realize_point ..)
   let G (u : I × I) : Based w z := ⟨F u, by
     change H (u.1, ReducedSuspension.proj w (u.2, w)) = z
     rw [(ReducedSuspension.proj_eq_point_iff ..).mpr (Or.inr (Or.inr rfl))]; exact fix _⟩
-  refine { toFun := G, continuous_toFun := cF.subtype_mk _, map_zero_left := ?_,
+  refine { toFun := G, continuous_toFun := F.continuous.subtype_mk _, map_zero_left := ?_,
            map_one_left := ?_, prop' := ?_ }
   · intro t; apply Subtype.ext; apply ContinuousMap.ext; intro a
     exact (H.apply_zero _).trans (realize_proj w z p t a)
@@ -329,6 +327,82 @@ theorem realize_homotopicRel_iff (p q : Path (base w z) (base w z)) :
     fun e ↦ ⟨onHomotopy w z (Path.Homotopic.Quotient.exact e).some⟩⟩
 end Suspension
 
+section Ordinary
+variable (A : (ContinuousMap.const W (g (f w))).HomotopyRel (g.comp f) {w})
+  (B : (ContinuousMap.const X (h (g (f w)))).HomotopyRel (h.comp g) {f w})
+
+-- This track is jointly continuous on the cylinder, not just a compact-open path.
+private abbrev track :=
+  (A.compContinuousMap h).toHomotopy.trans (B.toHomotopy.compContinuousMap f).symm
+
+private lemma track_eval (t : I) (x : W) : track w f g h A B (t, x) =
+    (pasted w f g h (pathOfNull w _ A) (pathOfNull (f w) _ B) t).val x := by
+  let p : Null w (h.comp (g.comp f)) :=
+    (pathOfNull w (g.comp f) A).map (post w (g (f w)) h).continuous
+  let q : Null w (h.comp (g.comp f)) :=
+    (pathOfNull (f w) (h.comp g) B).map (pre w f (h (g (f w)))).continuous
+  change _ = ((p.trans q.symm) t).val x
+  rw [track, Homotopy.trans_apply, Path.trans_apply p q.symm t]; split_ifs <;> rfl
+
+private lemma track_factors : FactorsThrough (track w f g h A B).toContinuousMap (cyl w) := by
+  let l := pasted w f g h (pathOfNull w _ A) (pathOfNull (f w) _ B)
+  have rim (u : I × W) (hu : u.1 = 0 ∨ u.1 = 1 ∨ u.2 = w) :
+      track w f g h A B u = h (g (f w)) :=
+    (track_eval w f g h A B u.1 u.2).trans (on_rim w (h (g (f w))) l u hu)
+  intro u v e; rcases (ReducedSuspension.proj_eq_iff w u v).mp e with rfl | ⟨hu, hv⟩
+  · rfl
+  · exact (rim u hu).trans (rim v hv).symm
+
+/-- **Two ordinary nullhomotopies give a based Toda map on the reduced suspension.**
+For three based maps $W\to X\to Y\to Z$, take jointly continuous based nullhomotopies
+of the two adjacent composites, directed from constant to composite. On the first cone
+use the first nullhomotopy followed by the last map; on the second cone use the second
+nullhomotopy backwards after the first map. Their common equator is the triple composite.
+The collapsed ends and basepoint line map to the marked point. No local compactness is
+needed: the supplied homotopies are already continuous on the cylinders.
+
+Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+author's online edition, §4.2, p. 387, for the two-cone formula. The based reduced-suspension
+model and its comparison with the compact-open loop are given here. -/
+def ofNullhomotopies : C(ReducedSuspension w, Z) :=
+  (show IsQuotientMap (cyl w) from ReducedSuspension.isQuotientMap_proj w).lift
+    (track w f g h A B).toContinuousMap (track_factors w f g h A B)
+
+-- Read the geometric construction on every cylinder point, without uncurry hypotheses.
+theorem ofNullhomotopies_proj (t : I) (x : W) :
+    ofNullhomotopies w f g h A B (ReducedSuspension.proj w (t, x)) =
+      ((A.compContinuousMap h).toHomotopy.trans (B.toHomotopy.compContinuousMap f).symm) (t, x) :=
+  DFunLike.congr_fun
+    ((show IsQuotientMap (cyl w) from ReducedSuspension.isQuotientMap_proj w).lift_comp
+      (track w f g h A B).toContinuousMap (track_factors w f g h A B)) (t, x)
+
+@[simp] theorem ofNullhomotopies_point :
+    ofNullhomotopies w f g h A B (ReducedSuspension.point w) = h (g (f w)) := by
+  rw [← (ReducedSuspension.proj_eq_point_iff w 0 w).mpr (Or.inl rfl), ofNullhomotopies_proj]
+  exact ((track w f g h A B).apply_zero w)
+
+theorem ofNullhomotopies_equator (x : W) :
+    ofNullhomotopies w f g h A B
+      (ReducedSuspension.proj w (⟨1 / 2, by constructor <;> norm_num⟩, x)) = h (g (f x)) := by
+  rw [ofNullhomotopies_proj, Homotopy.trans_apply]; split_ifs with hle
+  · change h (A (⟨2 * (1 / 2 : ℝ), _⟩, x)) = _
+    rw [show (⟨2 * (1 / 2 : ℝ), _⟩ : I) = 1 from Subtype.ext (by norm_num), A.apply_one]; rfl
+  · exact (hle (by norm_num)).elim
+
+theorem ofNullhomotopies_eq_pasted (t : I) (x : W) :
+    ofNullhomotopies w f g h A B (ReducedSuspension.proj w (t, x)) =
+      (pasted w f g h (pathOfNull w _ A) (pathOfNull (f w) _ B) t).val x :=
+  (ofNullhomotopies_proj w f g h A B t x).trans (track_eval w f g h A B t x)
+
+theorem ofNullhomotopies_eq_realize [LocallyCompactPair W Z] :
+    ofNullhomotopies w f g h A B =
+      realize w (h (g (f w))) (pasted w f g h (pathOfNull w _ A) (pathOfNull (f w) _ B)) := by
+  apply ContinuousMap.ext; intro z
+  obtain ⟨⟨t, x⟩, rfl⟩ := (ReducedSuspension.isQuotientMap_proj w).surjective z
+  exact (ofNullhomotopies_eq_pasted w f g h A B t x).trans (realize_proj ..).symm
+end Ordinary
+
+
 /-- **When can the Toda construction give a null representative?** The identity is a
 bracket value exactly when the two adjacent nullhomotopies can be chosen so that, after
 postcomposition and precomposition respectively, their paths to the triple composite
@@ -341,20 +415,17 @@ author's online edition, §4.2, p. 387, for the two nullhomotopies in the bracke
 theorem contains_one_iff : (1 : LoopGroup w (h (g (f w)))) ∈ values w f g h ↔
     ∃ (A : NullClass w (g.comp f)) (B : NullClass (f w) (h.comp g)),
       A.map (post w (g (f w)) h) = B.map (pre w f (h (g (f w)))) := by
-  constructor
-  · rintro ⟨A, B, e⟩; refine ⟨A, B, ?_⟩
-    let a : NullClass w (h.comp (g.comp f)) := A.map (post w (g (f w)) h)
-    let b : NullClass w (h.comp (g.comp f)) := B.map (pre w f (h (g (f w))))
-    have he : a.trans b.symm = Path.Homotopic.Quotient.refl (base w (h (g (f w)))) :=
-      congrArg End.asHom e.symm
-    calc
-      a = (a.trans b.symm).trans b := by rw [Path.Homotopic.Quotient.trans_assoc]; simp
-      _ = b := by rw [he]; simp
-  · rintro ⟨A, B, he⟩; refine ⟨A, B, ?_⟩; apply End.ext
-    let a : NullClass w (h.comp (g.comp f)) := A.map (post w (g (f w)) h)
-    let b : NullClass w (h.comp (g.comp f)) := B.map (pre w f (h (g (f w))))
-    change Path.Homotopic.Quotient.refl _ = a.trans b.symm
-    rw [show a = b from he]; exact (Path.Homotopic.Quotient.trans_symm _).symm
+  change (∃ A B, _) ↔ _
+  refine exists_congr fun A ↦ exists_congr fun B ↦ ?_
+  let b : FundamentalGroupoid.mk (base w (h (g (f w)))) ⟶
+      FundamentalGroupoid.mk (asBased w (h.comp (g.comp f))) :=
+    FundamentalGroupoid.fromPath (B.map (pre w f (h (g (f w)))))
+  let a : FundamentalGroupoid.mk (base w (h (g (f w)))) ⟶
+      FundamentalGroupoid.mk (asBased w (h.comp (g.comp f))) :=
+    FundamentalGroupoid.fromPath (A.map (post w (g (f w)) h))
+  rw [End.ext_iff, eq_comm]
+  change a ≫ Groupoid.inv b = 𝟙 _ ↔ a = b
+  rw [Groupoid.inv_eq_inv, comp_inv_eq_id]
 
 private lemma abelian_shift {G : Type*} [Group G] [IsMulCommutative G] (P H : Subgroup G)
     (a b : G) : b ∈ DoubleCoset.doubleCoset a P H ↔ a⁻¹ * b ∈ P ⊔ H := by
@@ -384,8 +455,8 @@ theorem abelian_indeterminacy [IsMulCommutative (LoopGroup w (h (g (f w))))]
       (preLoops w f (h (g (f w)))).range ⊔ (postLoops w (g (f w)) h).range := by
   rw [double_coset w f g h A B]; exact abelian_shift ..
 
-/-- **The Toda map on the two suspension halves.** For a locally compact source and
-a chosen pair of based nullhomotopies, the lower half runs through the first
+/-- **The Toda map on the two suspension halves.** For a locally compact pair $(W,Z)$
+and chosen null paths in the based mapping spaces, the lower half runs through the first
 nullhomotopy followed by the last map. The upper half runs through the second
 nullhomotopy backwards after the first map. At the equator the two values agree at
 the triple composite. The reduced-suspension basepoint maps to the target basepoint.

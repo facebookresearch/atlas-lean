@@ -159,3 +159,42 @@ example : ¬(values false (.id Bool) (.id Bool) (.const Bool ())).Nonempty := by
   have eq := TotallyDisconnectedSpace.eq_of_continuous p p.continuous 0 1
   exact Bool.noConfusion (p.source.symm.trans (eq.trans p.target))
 end DiagonalTodaTest
+
+-- The coordinate projection of a countable product of real lines gives an ordinary
+-- Toda map in a case not covered by the compact-open evaluation theorem.
+namespace CylinderTodaTest
+open Function Set Filter
+open scoped unitInterval
+private abbrev D := ℕ → ℝ
+
+private lemma not_locally_compact_pair : ¬LocallyCompactPair D ℝ := by
+  intro h
+  obtain ⟨K, hK, hc, _⟩ := exists_mem_nhds_isCompact_mapsTo (X := D) (Y := ℝ) (x := 0)
+    (f := fun _ ↦ (0 : ℝ)) continuous_const (s := univ) univ_mem
+  rw [nhds_pi, Filter.mem_pi] at hK
+  obtain ⟨s, hs, U, hU, sub⟩ := hK
+  obtain ⟨i, hi⟩ := hs.exists_notMem
+  have full : (fun a : D ↦ a i) '' K = univ := by
+    apply eq_univ_of_forall; intro r
+    let x : D := Function.update 0 i r
+    refine ⟨x, sub ?_, Function.update_self ..⟩
+    intro j hj
+    have hji : j ≠ i := fun e ↦ hi (e ▸ hj)
+    rw [show x j = 0 from Function.update_of_ne hji r (0 : D)]
+    exact mem_of_mem_nhds (hU j)
+  exact noncompact_univ ℝ (full ▸ hc.image (continuous_apply i))
+
+example : ¬LocallyCompactPair D ℝ ∧ ∃ F : C(ReducedSuspension (0 : D), ℝ),
+    F (ReducedSuspension.point 0) = 0 ∧
+    F (ReducedSuspension.proj (0 : D) (⟨1 / 2, by constructor <;> norm_num⟩, fun _ ↦ 3)) = 3 := by
+  let f : C(D, ℝ) := ⟨fun a ↦ a 0, continuous_apply 0⟩
+  let g := ContinuousMap.id ℝ; let h := ContinuousMap.id ℝ
+  let A : (ContinuousMap.const D (g (f 0))).HomotopyRel (g.comp f) {0} :=
+    ⟨⟨⟨fun u ↦ (u.1 : ℝ) * f u.2, by fun_prop⟩, fun a ↦ by simp [f, g], fun a ↦ by simp [g]⟩,
+      by rintro t _ rfl; simp [g, f]⟩
+  let B : (ContinuousMap.const ℝ (h (g (f 0)))).HomotopyRel (h.comp g) {f 0} :=
+    ⟨⟨⟨fun u ↦ (u.1 : ℝ) * u.2, by fun_prop⟩, fun a ↦ by simp [f, g, h],
+      fun a ↦ by simp [g, h]⟩, by rintro t _ rfl; simp [g, h, f]⟩
+  refine ⟨not_locally_compact_pair, ofNullhomotopies 0 f g h A B, ofNullhomotopies_point .., ?_⟩
+  exact ofNullhomotopies_equator 0 f g h A B (fun _ ↦ 3)
+end CylinderTodaTest
