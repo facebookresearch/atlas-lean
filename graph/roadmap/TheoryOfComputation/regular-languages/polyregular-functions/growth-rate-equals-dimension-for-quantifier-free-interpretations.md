@@ -4,12 +4,13 @@ A quantifier-free interpretation on the trees of a tree grammar can be rewritten
 
 Let $\mathcal{T}$ be a [tree grammar](tree-grammar.md), with its trees regarded as structures through their [Simon structure](simon-structure-of-a-tree.md), and let $\Gamma$ be a finite alphabet. The [growth rate](growth-rate-of-a-string-function.md) of a function on $\mathcal{T}$ measures an input tree by its number of leaves.
 
-**Lemma (Bojańczyk).** For every [quantifier-free interpretation](quantifier-free-interpretation.md) $g \colon \mathcal{T} \to \Gamma^*$ one can compute some $k \in \{0, 1, \dots\}$ such that $g$ is a first-order interpretation of dimension $k$ and has growth rate $\Theta(n^k)$.
+**Lemma (Bojańczyk).** For every [quantifier-free interpretation](quantifier-free-interpretation.md) $g \colon \mathcal{T} \to \Gamma^*$ with at least one nonempty output one can compute some $k \in \{0, 1, \dots\}$ such that $g$ is a first-order interpretation of dimension $k$ and has growth rate $\Theta(n^k)$. An interpretation all of whose outputs are empty has growth rate identically $0$, which is not $\Theta(n^k)$ for any $k$, and is left out of the statement.
 
 ## Depends on
 
 - [Growth rate of a string-to-string function](growth-rate-of-a-string-function.md)
 - [Quantifier-free and linear MSO interpretations](quantifier-free-interpretation.md)
+- [Simon structure of a tree](simon-structure-of-a-tree.md)
 - [Tree grammar](tree-grammar.md)
 
 ## Proof depends on

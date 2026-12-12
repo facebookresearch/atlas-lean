@@ -10,7 +10,6 @@
 - [Quantifier-free and linear MSO interpretations](quantifier-free-interpretation.md)
 - [Simon structure of a tree](simon-structure-of-a-tree.md)
 - [Tree grammar](tree-grammar.md)
-- [Compositionality of monadic second-order logic on strings](compositionality-of-mso-on-strings.md)
 - [Simon's factorization forest theorem](simons-factorization-forest-theorem.md)
 - [Pebble transducers need unboundedly many pebbles for quadratic growth](pebble-hierarchy-differs-from-growth-hierarchy.md)
 - [Equivalence of polyregular functions on unordered trees of bounded height is decidable](polyregular-equivalence-on-bounded-height-unordered-trees.md)

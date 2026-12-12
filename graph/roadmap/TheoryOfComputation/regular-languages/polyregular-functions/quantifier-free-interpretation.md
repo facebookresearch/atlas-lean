@@ -1,6 +1,6 @@
 # Quantifier-free and linear MSO interpretations
 
-An interpretation in the sense of the [string-to-string MSO interpretation](string-to-string-mso-interpretation.md) is called quantifier-free when none of its formulas quantifies, and linear when it represents output elements by single input elements; both notions are used with structures that also have partial functions, such as the [Simon structure of a tree](simon-structure-of-a-tree.md).
+An interpretation in the sense of the [string-to-string MSO interpretation](string-to-string-mso-interpretation.md) is called quantifier-free when none of its formulas quantifies, and linear when it represents each output element by at most one input element; both notions are used with structures that also have partial functions, such as the [Simon structure of a tree](simon-structure-of-a-tree.md).
 
 An *MSO interpretation* $f \colon \mathcal{C} \to \mathcal{D}$ between classes of structures consists of finitely many *components*, each with a dimension in $\{0, 1, \dots\}$, a universe formula whose number of free variables is the dimension of the component, and, for each output relation name $R$ of arity $\ell$ and components $q_1, \dots, q_\ell$, a formula, whose free variables are the concatenation of tuples of variables, one for each $q_i$ with as many variables as its dimension, that says when $R$ holds of the corresponding elements of the output universe. All formulas are monadic second-order formulas over the vocabulary of the input class $\mathcal{C}$, their free variables range over elements, and the output universe is the disjoint union over the components of the tuples satisfying the universe formulas. An interpretation is
 
@@ -8,7 +8,7 @@ An *MSO interpretation* $f \colon \mathcal{C} \to \mathcal{D}$ between classes o
 - *quantifier-free* if all its formulas are quantifier-free;
 - a *first-order interpretation* if all its formulas are first-order.
 
-Partial functions are handled as follows. When the input vocabulary has function symbols, the formulas may use them, with the convention that an atomic formula holds only if all the partial functions in it are defined. When the output vocabulary has function symbols, each function with $\ell$ arguments is represented by the relation of arity $\ell + 1$ that is its graph. These two situations are not combined: the interpretations considered are either quantifier-free or have output structures with functions, but not both.
+Partial functions are handled as follows. When the input vocabulary has function symbols, the formulas may use them, with the convention that an atomic formula holds only if all the partial functions in it are defined. When the output vocabulary has function symbols, each function with $\ell$ arguments is represented by the relation of arity $\ell + 1$ that is its graph. The interpretations considered are never both quantifier-free and equipped with output functions.
 
 A quantifier-free interpretation is in particular a first-order interpretation, and a first-order interpretation is an MSO interpretation.
 

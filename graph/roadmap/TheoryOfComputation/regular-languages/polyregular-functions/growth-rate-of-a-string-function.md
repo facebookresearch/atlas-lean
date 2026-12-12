@@ -4,11 +4,12 @@ The growth rate of a function between strings records how long its outputs can b
 
 Let $\Sigma$ and $\Gamma$ be finite alphabets and $f \colon \Sigma^* \to \Gamma^*$ a function. The *growth rate* of $f$ is the function that maps $n \in \{0, 1, \dots\}$ to the maximal length $|f(w)|$ of an output over all inputs $w \in \Sigma^*$ of length at most $n$. The maximum exists because there are finitely many such inputs. The statements $\mathcal{O}(n^k)$ and $\Theta(n^k)$ about a growth rate have their usual meaning as $n \to \infty$; for $k = 0$, growth rate $\mathcal{O}(n^0)$ means that the output length is bounded.
 
-The same definition is used for a function $g$ whose inputs are trees rather than strings, with the length of an input tree taken to be its number of leaves: the growth rate of $g$ maps $n$ to the maximal length of an output over all input trees with at most $n$ leaves. With this convention the operation that sends a tree to the string of its leaf labels (see [Simon structure of a tree](simon-structure-of-a-tree.md)) is length-preserving.
+The same definition is used for a function $g$ whose inputs are the trees of a [tree grammar](tree-grammar.md), with the length of an input tree taken to be its number of leaves: for $n \in \{1, 2, \dots\}$, the growth rate of $g$ maps $n$ to the maximal length of an output over all input trees with at most $n$ leaves. Every tree has a leaf, so $n = 0$ is left out, and the maximum exists because the trees of a tree grammar have bounded height, so only finitely many of them have at most $n$ leaves. With this convention the operation that sends a tree to the string of its leaf labels (see [Simon structure of a tree](simon-structure-of-a-tree.md)) is length-preserving.
 
 ## Depends on
 
 - [Simon structure of a tree](simon-structure-of-a-tree.md)
+- [Tree grammar](tree-grammar.md)
 
 ## Proof depends on
 
