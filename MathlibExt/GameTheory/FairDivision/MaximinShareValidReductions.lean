@@ -340,14 +340,15 @@ shares are not normalized, and part 2 holds for every $\alpha \ge 0$.
 
 Source: J. Garg and S. Taki, *An improved approximation algorithm for maximin shares*, Artificial
 Intelligence 300 (2021), 103547; numbering of arXiv:1903.00029v2 (the version read): Section 2.1.3,
-Definition 1, and Section 3.1, Lemma 4 with its proof, for the bundles $S_1$, $S_2$ and $S_3$, which
-are stated there for ordered instances with additive valuations normalized so that every maximin
-share is $1$. For $S = \{g_1\}$ also M. Ghodsi, M. HajiAghayi, M. Seddighin, S. Seddighin and H.
-Yami, *Fair allocation of indivisible goods: improvements and generalizations*, EC 2018; numbering
-of arXiv:1704.00222v3 (the version read): the proof of Lemma 3.1 (Appendix B), which is stated there
-for additive valuations; and U. Feige, A. Sapir and L. Tauber, *A tight negative example for MMS
-fair allocations*, WINE 2021; numbering of arXiv:2104.04977v2 (the version read): Proposition 9,
-which is stated there for additive valuations. -/
+Definition 1, which is stated there for additive valuations, and Section 3.1, Lemma 4 with its
+proof, for the bundles $S_1$, $S_2$ and $S_3$, which is stated there for ordered instances with
+additive valuations normalized so that every maximin share is $1$. For $S = \{g_1\}$ also M. Ghodsi,
+M. HajiAghayi, M. Seddighin, S. Seddighin and H. Yami, *Fair allocation of indivisible goods:
+improvements and generalizations*, EC 2018; numbering of arXiv:1704.00222v3 (the version read): the
+proof of Lemma 3.1 (Appendix B), which is stated there for additive valuations; and U. Feige, A.
+Sapir and L. Tauber, *A tight negative example for MMS fair allocations*, WINE 2021; numbering of
+arXiv:2104.04977v2 (the version read): Proposition 9, which is stated there for additive valuations.
+-/
 theorem maximinShare_le_restrictedMaximinShare_and_alphaMMS [Nonempty ι] {m : ℕ}
     (v : ι → Fin m → ℝ) (hv : ∀ k g, 0 ≤ v k g) (hord : ∀ k, Antitone (v k))
     (X : Fin m → ι) (i : ι)
