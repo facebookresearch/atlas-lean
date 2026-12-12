@@ -12,8 +12,9 @@ Deciding whether the player can reach the crystal in a given Recursed level is R
 ## Proof depends on
 
 - [Solvable Recursed levels are recursively enumerable](recognizable-crystal-reachability.md)
-- [The reduction from halting to crystal reachability](halting-to-crystal.md)
 - [Every recognizable predicate many-one reduces to the halting set](../../../degrees-and-hierarchies/completeness-of-the-halting-set/many-one-reducible-halting-set.md)
+- [The halting problem for partial recursive codes is recognizable on single-tape machines](../../../equivalence-of-models/single-tape-machines-decide-the-recursive-predic/single-tape-recognizable-halting.md): with the program input fixed at $0$, one recognizer reads the encoding of the varying program code.
+- [The reduction from halting to crystal reachability](halting-to-crystal.md), applied to that fixed recognizer.
 - [The halting problem for single-tape machines is undecidable](../../../computability/halting-problem-for-single-tape-turing-machines/exists-not-tm2-decidable-tm0-halts-on.md)
 
 ## Sources

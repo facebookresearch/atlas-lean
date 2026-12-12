@@ -1,10 +1,10 @@
 # The reduction from halting to crystal reachability
 
-There is a computable transformation from a Turing machine and its input to a Recursed level whose rooms each fit within $15\times20$ tiles. It passes through a Post correspondence instance with a prescribed first domino. The following are equivalent:
+Fix a single-tape Turing machine $M$ with finitely many states and a finite tape alphabet. There is a computable map from input words $w$ over that alphabet to Recursed levels $L_M(w)$ whose rooms each fit within $15\times20$ tiles. For each $w$, the construction passes through a Post correspondence instance with a prescribed first domino. The following are equivalent:
 
-- the machine halts on its input;
+- $M$ halts on $w$;
 - some nonempty sequence of dominoes from the instance starts with the prescribed domino and gives the same concatenated word on top and bottom (repetitions are allowed);
-- the player can reach the crystal in the constructed level.
+- the player can reach the crystal in $L_M(w)$.
 
 ## Depends on
 
