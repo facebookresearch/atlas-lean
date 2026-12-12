@@ -22,7 +22,8 @@ In the [PAC-Bayes bounds](pac-bayes-bounds/README.md), Catoni's bound for bounde
 - [Generalization bound for norm-bounded linear predictors with Lipschitz loss](generalization-bound-for-norm-bounded-linear-predictors-with.md)
 - [Stability of regularized loss minimization](stability-of-regularized-loss-minimization.md)
 - [Shattering lower bound for PAC learning](shattering-lower-bound-for-pac-learning.md)
-- [Weak learnability implies PAC learnability via boosting](weak-learnability-implies-pac-learnability-via-boosting.md)
+- [Weak-learning oracle over a base class](weak-learning-oracle-over-a-base-class.md)
+- [Boosting a weak-learning oracle gives PAC learnability](boosting-a-weak-learning-oracle-gives-pac-learnability.md)
 - [VC and Natarajan classes: uniform convergence and the fundamental theorems](vc-and-natarajan-classes/README.md)
 - [Limits of uniform convergence for explaining deep-learning generalization](limits-of-uniform-convergence-for-explaining-deep-learning-g.md)
 
