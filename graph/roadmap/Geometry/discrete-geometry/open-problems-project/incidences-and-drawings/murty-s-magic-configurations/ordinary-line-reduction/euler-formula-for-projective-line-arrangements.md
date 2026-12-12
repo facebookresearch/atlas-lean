@@ -6,16 +6,9 @@ Let $\mathcal L$ be a finite set of at least two distinct lines in the real proj
 
 - [Cells of a real projective line arrangement](../weighted-great-circle-arrangements/triangles-in-arrangements-of-projective-lines/real-projective-line-arrangement-cells.md)
 
-## Proof depends on
-
-- [Spherical great-circle arrangements](../weighted-great-circle-arrangements/great-circle-arrangements.md)
-- [Euler's formula for graphs drawn on the sphere](../weighted-great-circle-arrangements/euler-formula-for-spherical-multigraphs.md)
-
 ## Expansion
 
 Felsner proves the formula by inserting the lines one at a time, starting with two lines, one vertex, two edges and two faces.
-
-Derived here, not stated by the cited sources: alternatively, lift the arrangement to great circles by the antipodal quotient $S^2\to\mathbb{RP}^2$. The lifted arrangement is a finite connected crossing-free drawing, since each pair of great circles meets at vertices. The antipodal map pairs the vertices. Each open edge arc is in one of the open semicircles complementary to an antipodal pair of vertices on its circle, so it is paired with a distinct arc. A spherical face has a fixed side of every great circle; the intersection of those open hemispheres is connected, since it contains the normalized line segment between any two of its points. The antipodal map reverses all those sides, so it pairs distinct faces. The open cells downstairs are exactly these pairs, giving $2V-2E+2F=2$ by spherical Euler.
 
 ## Sources
 
