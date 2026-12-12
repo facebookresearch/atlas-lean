@@ -28,7 +28,8 @@ attribute [local instance] Complex.finrank_real_complex_fact
 /-- The cyclic perimeter of a polygon in a pseudometric space is the sum of distances between
 successive vertices, including the closing edge. The empty sum is zero.
 
-Sources: Barton, Henkes, Weijer and Sknepnek, PLoS Comput. Biol. 13 (2017), e1005569,
+Sources:
+Barton, Henkes, Weijer and Sknepnek, PLoS Comput. Biol. 13 (2017), e1005569,
 Eq. (4), https://doi.org/10.1371/journal.pcbi.1005569; extended here to pseudometric spaces. -/
 noncomputable def cyclicPerimeter {P : Type*} [PseudoMetricSpace P] {n : ℕ}
     (p : Polygon P n) : ℝ := ∑ j, dist (p j) (p (finRotate n j))
@@ -37,7 +38,8 @@ noncomputable def cyclicPerimeter {P : Type*} [PseudoMetricSpace P] {n : ℕ}
 $x_j y_{j+1}-y_j x_{j+1}$. It gives ordinary area on counterclockwise simple polygons;
 the formula uses the signed sum without imposing simplicity or an orientation on the input.
 
-Sources: Barton, Henkes, Weijer and Sknepnek, PLoS Comput. Biol. 13 (2017), e1005569,
+Sources:
+Barton, Henkes, Weijer and Sknepnek, PLoS Comput. Biol. 13 (2017), e1005569,
 Eq. (3), https://doi.org/10.1371/journal.pcbi.1005569. -/
 noncomputable def shoelaceArea {n : ℕ} (p : Polygon ℂ n) : ℝ :=
   (∑ j, Complex.orientation.areaForm (p j) (p (finRotate n j))) / 2
@@ -45,7 +47,8 @@ noncomputable def shoelaceArea {n : ℕ} (p : Polygon ℂ n) : ℝ :=
 /-- Scaling every vertex of a polygon in a real normed space by a real scalar multiplies the
 cyclic perimeter by the scalar's absolute value, including at scale zero.
 
-Sources: Derived here from the cyclic perimeter formula of Barton, Henkes, Weijer and Sknepnek,
+Sources:
+Derived here from the cyclic perimeter formula of Barton, Henkes, Weijer and Sknepnek,
 Eq. (4), https://doi.org/10.1371/journal.pcbi.1005569. -/
 theorem cyclicPerimeter_smul {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {n : ℕ}
     (p : Polygon E n) (c : ℝ) :
@@ -57,7 +60,8 @@ theorem cyclicPerimeter_smul {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ
 /-- Scaling every vertex of a polygon in the complex plane by a real scalar multiplies its
 signed shoelace area by the square of the scalar. No nondegeneracy is required.
 
-Sources: Derived here from the planar area formula of Barton, Henkes, Weijer and Sknepnek,
+Sources:
+Derived here from the planar area formula of Barton, Henkes, Weijer and Sknepnek,
 Eq. (3), https://doi.org/10.1371/journal.pcbi.1005569. -/
 theorem shoelaceArea_smul {n : ℕ} (p : Polygon ℂ n) (c : ℝ) :
     shoelaceArea (⟨fun j => c • p j⟩ : Polygon ℂ n) = c ^ 2 * p.shoelaceArea := by

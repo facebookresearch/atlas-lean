@@ -14,6 +14,8 @@ import Mathlib.Tactic.NormNum
 
 /-! Tests for the closing edge, signed orientation, and homogeneity of polygon measurements. -/
 
+@[expose] public section
+
 open Complex
 
 private def square : Polygon ℂ 4 := ⟨![0, 1, 1 + I, I]⟩
