@@ -93,17 +93,21 @@ private theorem hasLaw_std {ι : Type*} [Fintype ι] {Ω : Type*} [MeasurableSpa
         (fun x : ι → ℝ => fun i => (x i - m0) / Real.sqrt (v : ℝ)) := hmap
     _ = Measure.pi fun _ : ι => gaussianReal 0 1 := pi_std hv
 
+/-- For a grouping `grp : ι → G` with finite index type `ι` and decidable equality on `G`, if
+every group is nonempty, then the cardinality of the fiber over `g`, cast to `ℝ`, is nonzero. -/
+private theorem card_fiber_ne_zero {ι G : Type*} [Fintype ι] [DecidableEq G]
+    (grp : ι → G) (hne : ∀ g, ∃ i, grp i = g) (g : G) :
+    ((#{i | grp i = g} : ℕ) : ℝ) ≠ 0 := by
+  obtain ⟨i0, hi0⟩ := hne g
+  exact_mod_cast Finset.card_ne_zero.mpr ⟨i0, by simp [hi0]⟩
+
 private theorem groupMean_affine {ι G : Type*} [Fintype ι] [DecidableEq G]
     (grp : ι → G) (hne : ∀ g, ∃ i, grp i = g)
     (z : ι → ℝ) (m0 s : ℝ) (g : G) :
     groupMean grp (fun i => m0 + s * z i) g = m0 + s * groupMean grp z g := by
   classical
   unfold groupMean
-  obtain ⟨i0, hi0⟩ := hne g
-  have hcard : (#{i | grp i = g} : ℕ) ≠ 0 := by
-    apply Finset.card_ne_zero.mpr
-    exact ⟨i0, by simp [hi0]⟩
-  have hcardR : ((#{i | grp i = g} : ℕ) : ℝ) ≠ 0 := by exact_mod_cast hcard
+  have hcardR := card_fiber_ne_zero grp hne g
   rw [Finset.sum_add_distrib]
   rw [Finset.sum_const, nsmul_eq_mul]
   rw [← Finset.mul_sum]
@@ -170,12 +174,7 @@ private theorem cellMat_idem {ι G : Type*} [Fintype ι] [DecidableEq G]
   ext i j
   simp only [Matrix.mul_apply, cellMat]
   by_cases h : grp j = grp i
-  · obtain ⟨i0, hi0⟩ := hne (grp i)
-    have hm : (#{k | grp k = grp i} : ℕ) ≠ 0 := by
-      apply Finset.card_ne_zero.mpr
-      exact ⟨i0, by simp [hi0]⟩
-    have hmR : ((#{k | grp k = grp i} : ℕ) : ℝ) ≠ 0 := by exact_mod_cast hm
-    simp only [h, ↓reduceIte]
+  · simp only [h, ↓reduceIte]
     have hterm : ∀ k : ι,
         (if grp k = grp i then ((#{a | grp a = grp i} : ℕ) : ℝ)⁻¹ else 0) *
         (if grp i = grp k then ((#{a | grp a = grp k} : ℕ) : ℝ)⁻¹ else 0)
@@ -193,7 +192,7 @@ private theorem cellMat_idem {ι G : Type*} [Fintype ι] [DecidableEq G]
     have hcard_eq :
         (Finset.filter (fun k => grp k = grp i) Finset.univ).card = #{k | grp k = grp i} := rfl
     rw [hcard_eq, nsmul_eq_mul]
-    rw [← mul_assoc, mul_inv_cancel₀ hmR, one_mul]
+    rw [← mul_assoc, mul_inv_cancel₀ (card_fiber_ne_zero grp hne (grp i)), one_mul]
   · simp only [h, ↓reduceIte]
     rw [Finset.sum_eq_zero]
     intro k _
@@ -205,36 +204,16 @@ private theorem cellMat_row_sum {ι G : Type*} [Fintype ι] [DecidableEq G]
     ∑ k, cellMat grp i k = 1 := by
   simp only [cellMat]
   rw [← Finset.sum_filter, Finset.sum_const]
-  obtain ⟨i0, hi0⟩ := hne (grp i)
-  have hm : (#{k | grp k = grp i} : ℕ) ≠ 0 := by
-    apply Finset.card_ne_zero.mpr
-    exact ⟨i0, by simp [hi0]⟩
-  have hmR : ((#{k | grp k = grp i} : ℕ) : ℝ) ≠ 0 := by exact_mod_cast hm
   have hcard_eq :
       (Finset.filter (fun k => grp k = grp i) Finset.univ).card = #{k | grp k = grp i} := rfl
-  rw [hcard_eq, nsmul_eq_mul, mul_inv_cancel₀ hmR]
+  rw [hcard_eq, nsmul_eq_mul, mul_inv_cancel₀ (card_fiber_ne_zero grp hne (grp i))]
 
 private theorem cellMat_col_sum {ι G : Type*} [Fintype ι] [DecidableEq G]
     (grp : ι → G) (hne : ∀ g, ∃ i, grp i = g) (j : ι) :
     ∑ k, cellMat grp k j = 1 := by
-  have hterm : ∀ k : ι, cellMat grp k j
-      = if grp k = grp j then ((#{a | grp a = grp j} : ℕ) : ℝ)⁻¹ else 0 := by
-    intro k
-    simp only [cellMat]
-    by_cases hk : grp j = grp k
-    · simp [hk]
-    · have hkk : ¬ (grp k = grp j) := fun e => hk e.symm
-      simp [hk, hkk]
-  simp_rw [hterm]
-  rw [← Finset.sum_filter, Finset.sum_const]
-  obtain ⟨i0, hi0⟩ := hne (grp j)
-  have hm : (#{k | grp k = grp j} : ℕ) ≠ 0 := by
-    apply Finset.card_ne_zero.mpr
-    exact ⟨i0, by simp [hi0]⟩
-  have hmR : ((#{k | grp k = grp j} : ℕ) : ℝ) ≠ 0 := by exact_mod_cast hm
-  have hcard_eq :
-      (Finset.filter (fun k => grp k = grp j) Finset.univ).card = #{k | grp k = grp j} := rfl
-  rw [hcard_eq, nsmul_eq_mul, mul_inv_cancel₀ hmR]
+  rw [← cellMat_hermitian grp]
+  simp only [Matrix.conjTranspose_apply, star_trivial]
+  exact cellMat_row_sum grp hne j
 
 private theorem cellMat_mul_grandMat {ι G : Type*} [Fintype ι] [DecidableEq G]
     (grp : ι → G) (hne : ∀ g, ∃ i, grp i = g) :
@@ -355,19 +334,14 @@ private theorem trace_cellMat {ι G : Type*} [Fintype ι] [Fintype G] [Decidable
   rw [← Finset.sum_fiberwise Finset.univ grp (fun i => ((#{k | grp k = grp i} : ℕ) : ℝ)⁻¹)]
   have hinner : ∀ g : G, (∑ i with grp i = g, ((#{k | grp k = grp i} : ℕ) : ℝ)⁻¹) = 1 := by
     intro g
-    obtain ⟨i0, hi0⟩ := hne g
-    have hm : (#{k | grp k = g} : ℕ) ≠ 0 := by
-      apply Finset.card_ne_zero.mpr
-      exact ⟨i0, by simp [hi0]⟩
-    have hmR : ((#{k | grp k = g} : ℕ) : ℝ) ≠ 0 := by exact_mod_cast hm
     have hrewrite : (∑ i with grp i = g, ((#{k | grp k = grp i} : ℕ) : ℝ)⁻¹)
         = ∑ i with grp i = g, ((#{k | grp k = g} : ℕ) : ℝ)⁻¹ := by
       refine Finset.sum_congr rfl fun i hi => ?_
       have hgi : grp i = g := by simpa using hi
       rw [hgi]
-    rw [hrewrite, Finset.sum_const, nsmul_eq_mul]
-    have hcard : (Finset.filter (fun i => grp i = g) Finset.univ).card = #{k | grp k = g} := rfl
-    rw [hcard, mul_inv_cancel₀ hmR]
+    obtain ⟨i0, hi0⟩ := hne g
+    rw [hrewrite, ← cellMat_row_sum grp hne i0]
+    simp only [cellMat, hi0, Finset.sum_filter]
   simp_rw [hinner]
   simp [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
 
@@ -500,6 +474,41 @@ private theorem meas_ssw {ι G : Type*} [Fintype ι] [DecidableEq G] (grp : ι �
   unfold sumSqWithin groupMean
   fun_prop
 
+/-- Let `X` be a random vector indexed by a finite type, with i.i.d. `N(m₀, v)` coordinates under
+`μ`, where `v ≠ 0`. If `M` is a symmetric idempotent matrix of positive rank and
+`S (m₀ + s • z) / v = zᵀ M z` for every `z` and every `s` with `s ^ 2 = v`, then
+`S X / v ~ χ²_{rank M}`. -/
+private theorem hasLaw_div_of_eq_quad {ι : Type*} [Fintype ι]
+    {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} {X : Ω → ι → ℝ} {m0 : ℝ} {v : NNReal}
+    (hv : v ≠ 0) (hX : HasLaw X (Measure.pi fun _ : ι => gaussianReal m0 v) μ)
+    {M : Matrix ι ι ℝ} (hM : M.IsHermitian) (hMM : M * M = M) (hrank : 0 < M.rank)
+    (S : (ι → ℝ) → ℝ)
+    (hS : ∀ (z : ι → ℝ) (s : ℝ), s ^ 2 = (v : ℝ) →
+      S (fun i => m0 + s * z i) / (v : ℝ) = dotProduct z (Matrix.mulVec M z)) :
+    HasLaw (fun ω => S (X ω) / (v : ℝ)) (chiSquareMeasure M.rank) μ := by
+  have hneR : (v : ℝ) ≠ 0 := NNReal.coe_ne_zero.mpr hv
+  have hs0 : Real.sqrt (v : ℝ) ≠ 0 := by
+    rw [Real.sqrt_ne_zero']
+    exact lt_of_le_of_ne (NNReal.coe_nonneg v) (Ne.symm hneR)
+  have hs2 : (Real.sqrt (v : ℝ)) ^ 2 = (v : ℝ) := Real.sq_sqrt (NNReal.coe_nonneg v)
+  set Z : Ω → ι → ℝ := fun ω i => (X ω i - m0) / Real.sqrt (v : ℝ) with hZdef
+  have hZ : HasLaw Z (Measure.pi fun _ : ι => gaussianReal 0 1) μ := hasLaw_std hv hX
+  have hXeq : ∀ ω, X ω = fun i => m0 + Real.sqrt (v : ℝ) * Z ω i := by
+    intro ω
+    funext i
+    simp only [hZdef]
+    field_simp
+    ring
+  have hquad : ∀ ω, S (X ω) / (v : ℝ) = dotProduct (Z ω) (Matrix.mulVec M (Z ω)) := by
+    intro ω
+    rw [hXeq ω]
+    exact hS (Z ω) (Real.sqrt (v : ℝ)) hs2
+  have hpi : HasLaw (fun x : ι → ℝ => dotProduct x (Matrix.mulVec M x))
+      (chiSquareMeasure M.rank) (Measure.pi fun _ : ι => gaussianReal 0 1) :=
+    ⟨(meas_quad M).aemeasurable, pi_gaussianReal_map_dotProduct_mulVec hM hMM hrank⟩
+  rw [funext hquad]
+  exact hpi.fun_comp hZ
+
 /-- **Between-group chi-square law**: under `H₀` (all group means equal) with i.i.d. `N(μ, v)`
 observations, `v ≠ 0`, and all groups nonempty, `SSB / v ~ χ²_{G-1}`. -/
 theorem hasLaw_sumSqBetween_div {ι G : Type*} [Fintype ι] [Fintype G] [DecidableEq G]
@@ -512,49 +521,13 @@ theorem hasLaw_sumSqBetween_div {ι G : Type*} [Fintype ι] [Fintype G] [Decidab
   have hsurj : Function.Surjective grp := fun g => hne g
   have hle : Fintype.card G ≤ Fintype.card ι := Fintype.card_le_of_surjective grp hsurj
   have hn : 0 < Fintype.card ι := by omega
-  have hneR : (v : ℝ) ≠ 0 := NNReal.coe_ne_zero.mpr hv
-  have hs0 : Real.sqrt (v : ℝ) ≠ 0 := by
-    rw [Real.sqrt_ne_zero']
-    exact lt_of_le_of_ne (NNReal.coe_nonneg v) (Ne.symm hneR)
-  have hs2 : (Real.sqrt (v : ℝ)) ^ 2 = (v : ℝ) := Real.sq_sqrt (NNReal.coe_nonneg v)
-  set Z : Ω → ι → ℝ := fun ω i => (X ω i - m0) / Real.sqrt (v : ℝ) with hZdef
-  have hZ : HasLaw Z (Measure.pi fun _ : ι => gaussianReal 0 1) μ := hasLaw_std hv hX
-  have hXeq : ∀ ω, X ω = fun i => m0 + Real.sqrt (v : ℝ) * Z ω i := by
-    intro ω
-    funext i
-    simp only [hZdef]
-    field_simp
-    ring
-  have hscale : ∀ ω, sumSqBetween grp (X ω) / (v : ℝ) = sumSqBetween grp (Z ω) := by
-    intro ω
-    rw [hXeq ω]
-    exact sumSqBetween_affine grp hne hn (Z ω) m0 (Real.sqrt (v : ℝ)) (v : ℝ) hs2 hneR
-  have hquad : ∀ ω, sumSqBetween grp (X ω) / (v : ℝ)
-      = dotProduct (Z ω) (Matrix.mulVec (btwMat grp) (Z ω)) := by
-    intro ω
-    calc sumSqBetween grp (X ω) / (v : ℝ)
-        = sumSqBetween grp (Z ω) := hscale ω
-      _ = dotProduct (Z ω) (Matrix.mulVec (btwMat grp) (Z ω)) := (quad_btw grp hne hn (Z ω)).symm
-  have hfun : (fun ω => sumSqBetween grp (X ω) / (v : ℝ))
-      = (fun ω => dotProduct (Z ω) (Matrix.mulVec (btwMat grp) (Z ω))) := funext hquad
-  rw [hfun]
   have hrank : (btwMat grp).rank = Fintype.card G - 1 := rank_btwMat grp hne hn hG
   have hrankpos : 0 < (btwMat grp).rank := by rw [hrank]; omega
-  have hpi : (Measure.pi fun _ : ι => gaussianReal 0 1).map
-        (fun x : ι → ℝ => dotProduct x (Matrix.mulVec (btwMat grp) x))
-      = chiSquareMeasure (btwMat grp).rank :=
-    pi_gaussianReal_map_dotProduct_mulVec (btwMat_hermitian grp) (btwMat_idem grp hne hn) hrankpos
-  have hmeas : Measurable (fun x : ι → ℝ => dotProduct x (Matrix.mulVec (btwMat grp) x)) :=
-    meas_quad (btwMat grp)
-  have hHasQuad : HasLaw (fun ω => dotProduct (Z ω) (Matrix.mulVec (btwMat grp) (Z ω)))
-      (chiSquareMeasure (btwMat grp).rank) μ := by
-    refine ⟨hmeas.comp_aemeasurable hZ.aemeasurable, ?_⟩
-    have hcomp : (fun ω => dotProduct (Z ω) (Matrix.mulVec (btwMat grp) (Z ω)))
-        = (fun x : ι → ℝ => dotProduct x (Matrix.mulVec (btwMat grp) x)) ∘ Z := rfl
-    rw [hcomp, ← AEMeasurable.map_map_of_aemeasurable hmeas.aemeasurable hZ.aemeasurable,
-      hZ.map_eq, hpi]
   rw [← hrank]
-  exact hHasQuad
+  refine hasLaw_div_of_eq_quad hv hX (btwMat_hermitian grp) (btwMat_idem grp hne hn) hrankpos
+    (sumSqBetween grp) fun z s hs2 => ?_
+  rw [sumSqBetween_affine grp hne hn z m0 s (v : ℝ) hs2 (NNReal.coe_ne_zero.mpr hv),
+    quad_btw grp hne hn z]
 
 /-- **Within-group chi-square law**: under the same hypotheses with `n > G`,
 `SSW / v ~ χ²_{n-G}`. -/
@@ -565,49 +538,13 @@ theorem hasLaw_sumSqWithin_div {ι G : Type*} [Fintype ι] [Fintype G] [Decidabl
     HasLaw (fun ω => sumSqWithin grp (X ω) / (v : ℝ))
       (chiSquareMeasure (Fintype.card ι - Fintype.card G)) μ := by
   classical
-  have hneR : (v : ℝ) ≠ 0 := NNReal.coe_ne_zero.mpr hv
-  have hs0 : Real.sqrt (v : ℝ) ≠ 0 := by
-    rw [Real.sqrt_ne_zero']
-    exact lt_of_le_of_ne (NNReal.coe_nonneg v) (Ne.symm hneR)
-  have hs2 : (Real.sqrt (v : ℝ)) ^ 2 = (v : ℝ) := Real.sq_sqrt (NNReal.coe_nonneg v)
-  set Z : Ω → ι → ℝ := fun ω i => (X ω i - m0) / Real.sqrt (v : ℝ) with hZdef
-  have hZ : HasLaw Z (Measure.pi fun _ : ι => gaussianReal 0 1) μ := hasLaw_std hv hX
-  have hXeq : ∀ ω, X ω = fun i => m0 + Real.sqrt (v : ℝ) * Z ω i := by
-    intro ω
-    funext i
-    simp only [hZdef]
-    field_simp
-    ring
-  have hscale : ∀ ω, sumSqWithin grp (X ω) / (v : ℝ) = sumSqWithin grp (Z ω) := by
-    intro ω
-    rw [hXeq ω]
-    exact sumSqWithin_affine grp hne (Z ω) m0 (Real.sqrt (v : ℝ)) (v : ℝ) hs2 hneR
-  have hquad : ∀ ω, sumSqWithin grp (X ω) / (v : ℝ)
-      = dotProduct (Z ω) (Matrix.mulVec (wthMat grp) (Z ω)) := by
-    intro ω
-    calc sumSqWithin grp (X ω) / (v : ℝ)
-        = sumSqWithin grp (Z ω) := hscale ω
-      _ = dotProduct (Z ω) (Matrix.mulVec (wthMat grp) (Z ω)) := (quad_wth grp hne (Z ω)).symm
-  have hfun : (fun ω => sumSqWithin grp (X ω) / (v : ℝ))
-      = (fun ω => dotProduct (Z ω) (Matrix.mulVec (wthMat grp) (Z ω))) := funext hquad
-  rw [hfun]
   have hrank : (wthMat grp).rank = Fintype.card ι - Fintype.card G := rank_wthMat grp hne hι
   have hrankpos : 0 < (wthMat grp).rank := by rw [hrank]; omega
-  have hpi : (Measure.pi fun _ : ι => gaussianReal 0 1).map
-        (fun x : ι → ℝ => dotProduct x (Matrix.mulVec (wthMat grp) x))
-      = chiSquareMeasure (wthMat grp).rank :=
-    pi_gaussianReal_map_dotProduct_mulVec (wthMat_hermitian grp) (wthMat_idem grp hne) hrankpos
-  have hmeas : Measurable (fun x : ι → ℝ => dotProduct x (Matrix.mulVec (wthMat grp) x)) :=
-    meas_quad (wthMat grp)
-  have hHasQuad : HasLaw (fun ω => dotProduct (Z ω) (Matrix.mulVec (wthMat grp) (Z ω)))
-      (chiSquareMeasure (wthMat grp).rank) μ := by
-    refine ⟨hmeas.comp_aemeasurable hZ.aemeasurable, ?_⟩
-    have hcomp : (fun ω => dotProduct (Z ω) (Matrix.mulVec (wthMat grp) (Z ω)))
-        = (fun x : ι → ℝ => dotProduct x (Matrix.mulVec (wthMat grp) x)) ∘ Z := rfl
-    rw [hcomp, ← AEMeasurable.map_map_of_aemeasurable hmeas.aemeasurable hZ.aemeasurable,
-      hZ.map_eq, hpi]
   rw [← hrank]
-  exact hHasQuad
+  refine hasLaw_div_of_eq_quad hv hX (wthMat_hermitian grp) (wthMat_idem grp hne) hrankpos
+    (sumSqWithin grp) fun z s hs2 => ?_
+  rw [sumSqWithin_affine grp hne z m0 s (v : ℝ) hs2 (NNReal.coe_ne_zero.mpr hv),
+    quad_wth grp hne z]
 
 /-- **One-way ANOVA `F` test**: under `H₀`, with the `n` observations i.i.d. `N(m₀, v)` for
 `v ≠ 0` and split into `G ≥ 2` nonempty groups with `n > G`, the standardized ratio

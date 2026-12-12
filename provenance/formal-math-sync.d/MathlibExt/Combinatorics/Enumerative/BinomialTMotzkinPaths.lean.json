@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/BinomialTMotzkinPaths.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "37586dd46ec66eb63544c75ac8a136e0ca35ae009ab4f898cee019c645f9ab0e", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #970) Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "9cdf6f1f717ad825718cb4722971aae2b373e80ac782dc53d922be9660bacfb1"}
-  ]
-}

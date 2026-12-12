@@ -30,64 +30,35 @@ open Finpartition Finset
 
 namespace NoncrossingPartition
 
+/-- **Blocks of the discrete partition.** For every natural number $n$ and every
+$a \in \{0, \dots, n-1\}$, the block containing $a$ in the discrete partition of
+$\{0, \dots, n-1\}$ is the singleton $\{a\}$. -/
+private theorem part_bot (n : ℕ) (a : Fin n) : (⊥ : SetPartition n).part a = {a} := by
+  have h_parts : ({a} : Finset (Fin n)) ∈ (⊥ : SetPartition n).parts :=
+    Finpartition.mem_bot_iff.mpr ⟨a, mem_univ a, rfl⟩
+  exact (⊥ : SetPartition n).part_eq_of_mem h_parts (mem_singleton_self a)
+
 /-- **The discrete partition is noncrossing.** For every natural number $n$, the discrete
 partition of $\{0, \dots, n-1\}$, whose blocks are the singletons, is noncrossing. -/
 theorem isNoncrossing_bot (n : ℕ) : IsNoncrossing (⊥ : SetPartition n) := by
   intro hcross
   obtain ⟨a, b, c, d, hab, hbc, _hcd, heq_ac, _heq_bd, _hne⟩ := hcross
-  cases n with
-  | zero =>
-    exact Fin.elim0 a
-  | succ n =>
-    have ha_mem : a ∈ (Finset.univ : Finset (Fin (Nat.succ n))) := mem_univ a
-    have hc_mem : c ∈ (Finset.univ : Finset (Fin (Nat.succ n))) := mem_univ c
-    have h_parts_a : ({a} : Finset (Fin (Nat.succ n))) ∈
-        (⊥ : SetPartition (Nat.succ n)).parts := by
-      rw [parts_bot, mem_map]
-      exact ⟨a, ha_mem, rfl⟩
-    have h_parts_c : ({c} : Finset (Fin (Nat.succ n))) ∈
-        (⊥ : SetPartition (Nat.succ n)).parts := by
-      rw [parts_bot, mem_map]
-      exact ⟨c, hc_mem, rfl⟩
-    have h_part_a : (⊥ : SetPartition (Nat.succ n)).part a = {a} :=
-      (⊥ : SetPartition (Nat.succ n)).part_eq_of_mem h_parts_a (mem_singleton_self a)
-    have h_part_c : (⊥ : SetPartition (Nat.succ n)).part c = {c} :=
-      (⊥ : SetPartition (Nat.succ n)).part_eq_of_mem h_parts_c (mem_singleton_self c)
-    have h_single_eq : ({a} : Finset (Fin (Nat.succ n))) = {c} := by
-      calc {a} = (⊥ : SetPartition (Nat.succ n)).part a := h_part_a.symm
-        _ = (⊥ : SetPartition (Nat.succ n)).part c := heq_ac
-        _ = {c} := h_part_c
-    have h_a_mem_c : a ∈ ({c} : Finset (Fin (Nat.succ n))) := by
-      rw [← h_single_eq]
-      exact mem_singleton_self a
-    have h_a_eq_c : a = c := mem_singleton.mp h_a_mem_c
-    have h_b_lt_a : b < a := h_a_eq_c.symm ▸ hbc
-    exact (ne_of_lt (lt_trans hab h_b_lt_a)) rfl
+  rw [part_bot, part_bot, singleton_inj] at heq_ac
+  subst heq_ac
+  exact lt_irrefl a (hab.trans hbc)
+
+/-- **Blocks of the indiscrete partition.** For every natural number $n$ and every
+$a \in \{0, \dots, n-1\}$, the block containing $a$ in the indiscrete partition of
+$\{0, \dots, n-1\}$ is the whole set $\{0, \dots, n-1\}$. -/
+private theorem part_top (n : ℕ) (a : Fin n) : (⊤ : SetPartition n).part a = Finset.univ :=
+  mem_singleton.mp (parts_top_subset (Finset.univ : Finset (Fin n)) (part_mem_parts _ a))
 
 /-- **The indiscrete partition is noncrossing.** For every natural number $n$, the indiscrete
 partition of $\{0, \dots, n-1\}$, the coarsest partition of this set, is noncrossing. -/
 theorem isNoncrossing_top (n : ℕ) : IsNoncrossing (⊤ : SetPartition n) := by
   intro hcross
-  obtain ⟨a, b, _c, _d, _hab, _hbc, _hcd, _heq_ac, heq_bd, hne⟩ := hcross
-  cases n with
-  | zero =>
-    exact Fin.elim0 a
-  | succ n =>
-    have ha_mem : a ∈ (Finset.univ : Finset (Fin (Nat.succ n))) := mem_univ a
-    have hb_mem : b ∈ (Finset.univ : Finset (Fin (Nat.succ n))) := mem_univ b
-    have h_part_a_mem : (⊤ : SetPartition (Nat.succ n)).part a ∈
-        (⊤ : SetPartition (Nat.succ n)).parts :=
-      ((⊤ : SetPartition (Nat.succ n)).part_mem).mpr ha_mem
-    have h_part_b_mem : (⊤ : SetPartition (Nat.succ n)).part b ∈
-        (⊤ : SetPartition (Nat.succ n)).parts :=
-      ((⊤ : SetPartition (Nat.succ n)).part_mem).mpr hb_mem
-    have h_sub := Finpartition.parts_top_subset
-      (Finset.univ : Finset (Fin (Nat.succ n)))
-    have h_a_eq : (⊤ : SetPartition (Nat.succ n)).part a = Finset.univ :=
-      mem_singleton.mp (h_sub h_part_a_mem)
-    have h_b_eq : (⊤ : SetPartition (Nat.succ n)).part b = Finset.univ :=
-      mem_singleton.mp (h_sub h_part_b_mem)
-    exact hne (by rw [h_a_eq, h_b_eq])
+  obtain ⟨a, b, _c, _d, _hab, _hbc, _hcd, _heq_ac, _heq_bd, hne⟩ := hcross
+  exact hne ((part_top n a).trans (part_top n b).symm)
 
 /-- **Discrete noncrossing partition.** For a natural number $n$, the discrete noncrossing
 partition of $\{0, \dots, n-1\}$ is the finest partition of this set, whose blocks are the
@@ -127,15 +98,8 @@ instance (n : ℕ) : OrderTop (NoncrossingPartition n) where
 $n$ and every $a \in \{0, \dots, n-1\}$, the block containing $a$ in the discrete noncrossing
 partition of $\{0, \dots, n-1\}$ is the singleton $\{a\}$. -/
 @[simp]
-theorem block_discrete (n : ℕ) (a : Fin n) : block (discrete n) a = {a} := by
-  by_cases hn : n = 0
-  · subst hn
-    exact Fin.elim0 a
-  · have ha_mem : a ∈ (Finset.univ : Finset (Fin n)) := mem_univ a
-    have h_parts : ({a} : Finset (Fin n)) ∈ (⊥ : SetPartition n).parts := by
-      rw [parts_bot, mem_map]
-      exact ⟨a, ha_mem, rfl⟩
-    exact (⊥ : SetPartition n).part_eq_of_mem h_parts (mem_singleton_self a)
+theorem block_discrete (n : ℕ) (a : Fin n) : block (discrete n) a = {a} :=
+  part_bot n a
 
 /-- **The block of a point in the indiscrete noncrossing partition.** For every natural number
 $n$ and every $a \in \{0, \dots, n-1\}$, the block containing $a$ in the indiscrete noncrossing
@@ -143,14 +107,8 @@ partition of $\{0, \dots, n-1\}$ is the whole set $\{0, \dots, n-1\}$.
 
 For $n = 0$ there is no such $a$, so the statement is vacuous. -/
 @[simp]
-theorem block_indiscrete (n : ℕ) (a : Fin n) : block (indiscrete n) a = Finset.univ := by
-  by_cases hn : n = 0
-  · subst hn
-    exact Fin.elim0 a
-  · have ha_mem : a ∈ (Finset.univ : Finset (Fin n)) := mem_univ a
-    have h_part_mem : (⊤ : SetPartition n).part a ∈ (⊤ : SetPartition n).parts :=
-      ((⊤ : SetPartition n).part_mem).mpr ha_mem
-    exact mem_singleton.mp (parts_top_subset (Finset.univ : Finset (Fin n)) h_part_mem)
+theorem block_indiscrete (n : ℕ) (a : Fin n) : block (indiscrete n) a = Finset.univ :=
+  part_top n a
 
 /-- **The discrete noncrossing partition consists of the singletons.** For every natural number
 $n$, the set of blocks of the discrete noncrossing partition of $\{0, \dots, n-1\}$ is exactly

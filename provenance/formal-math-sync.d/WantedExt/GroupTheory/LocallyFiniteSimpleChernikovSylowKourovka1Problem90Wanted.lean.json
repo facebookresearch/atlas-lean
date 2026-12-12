@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/LocallyFiniteSimpleChernikovSylowKourovka1Problem90Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "21ca570d4a0132e4f65614c41b54af92f36df5cad137d1c87a9d1baf4cb3a43a", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 8de5fe483 (Share IsPolycyclic, IsChernikov, the braid group and prenex sentences). Also: Import the shared group classes from MathlibExt. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "29e5fbc8bc33fe48ae914fe2232f46b0f97979217e2742581e59fa80a4cdefff"}
-  ]
-}

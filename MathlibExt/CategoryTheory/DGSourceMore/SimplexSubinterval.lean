@@ -9,8 +9,8 @@ module
 This completed proof port retains the original Apache 2.0 license and author credit.
 Source: https://github.com/TauCetiProject/TauCeti/blob/62bbc0596dc3539d488232e4e924a338548ea0a9/TauCeti/AlgebraicTopology/SimplexCategory/Subinterval.lean
 Original license: https://github.com/TauCetiProject/TauCeti/blob/62bbc0596dc3539d488232e4e924a338548ea0a9/LICENSE
-Modifications: only module/namespace paths are adapted for Atlas.
-Mathematical operations, hypotheses and proof bodies are retained.
+Modifications: module and namespace paths are adapted for Atlas. Four proofs now share the
+private lemma `val_δ_toOrderHom_apply`; the original public statements are unchanged.
 -/
 
 public import Mathlib.AlgebraicTopology.SimplexCategory.Basic
@@ -41,15 +41,18 @@ namespace SimplexCategory
 lemma val_subinterval_toOrderHom_apply {n : ℕ} (j l : ℕ) (hjl : j + l ≤ n) (i : Fin (l + 1)) :
     ((subinterval j l hjl).toOrderHom i : ℕ) = i + j := (rfl)
 
+/-- The coface map `δ k` sends a vertex `i` to `i` if `i < k` and to `i + 1` otherwise. -/
+private lemma val_δ_toOrderHom_apply {n : ℕ} (k : Fin (n + 2)) (i : Fin (n + 1)) :
+    ((δ k).toOrderHom i : ℕ) = if (i : ℕ) < k then (i : ℕ) else (i : ℕ) + 1 := by
+  simp [δ, Fin.succAbove, Fin.lt_def, apply_ite Fin.val]
+
 /-- A face of a front face is the front face of the corresponding face. -/
 lemma δ_comp_subinterval_zero {n p : ℕ} (i : Fin (p + 2)) (k : Fin (n + 2))
     (hik : (i : ℕ) = k) (h : 0 + (p + 1) ≤ n + 1) :
     δ i ≫ subinterval 0 (p + 1) h = subinterval 0 p (by omega) ≫ δ k := by
   ext j : 3
   rw [Fin.ext_iff]
-  simp only [comp_toOrderHom, OrderHom.comp_coe, Function.comp_apply, δ, mkHom, Hom.toOrderHom_mk,
-    OrderEmbedding.toOrderHom_coe, Fin.succAboveOrderEmb_apply,
-    Fin.succAbove, Fin.lt_def, apply_ite Fin.val, Fin.val_castSucc, Fin.val_succ,
+  simp only [comp_toOrderHom, OrderHom.comp_coe, Function.comp_apply, val_δ_toOrderHom_apply,
     val_subinterval_toOrderHom_apply]
   split_ifs <;> omega
 
@@ -76,10 +79,8 @@ lemma δ_succ_comp_subinterval {n j q : ℕ} (i : Fin (q + 1)) (k : Fin (n + 2))
     δ i.succ ≫ subinterval j (q + 1) h = subinterval j q (by omega) ≫ δ k := by
   ext l : 3
   rw [Fin.ext_iff]
-  simp only [comp_toOrderHom, OrderHom.comp_coe, Function.comp_apply, δ, mkHom, Hom.toOrderHom_mk,
-    OrderEmbedding.toOrderHom_coe, Fin.succAboveOrderEmb_apply,
-    Fin.succAbove, Fin.lt_def, apply_ite Fin.val, Fin.val_castSucc, Fin.val_succ,
-    val_subinterval_toOrderHom_apply]
+  simp only [comp_toOrderHom, OrderHom.comp_coe, Function.comp_apply, val_δ_toOrderHom_apply,
+    Fin.val_succ, val_subinterval_toOrderHom_apply]
   split_ifs <;> omega
 
 /-- Deleting a vertex before a subinterval shifts the subinterval. -/
@@ -89,9 +90,7 @@ lemma subinterval_comp_δ_of_le {n j q : ℕ} (k : Fin (n + 2)) (hk : (k : ℕ) 
     subinterval j q h ≫ δ k = subinterval (j + 1) q (by omega) := by
   ext l : 3
   rw [Fin.ext_iff]
-  simp only [comp_toOrderHom, OrderHom.comp_coe, Function.comp_apply, δ, mkHom, Hom.toOrderHom_mk,
-    OrderEmbedding.toOrderHom_coe, Fin.succAboveOrderEmb_apply,
-    Fin.succAbove, Fin.lt_def, apply_ite Fin.val, Fin.val_castSucc, Fin.val_succ,
+  simp only [comp_toOrderHom, OrderHom.comp_coe, Function.comp_apply, val_δ_toOrderHom_apply,
     val_subinterval_toOrderHom_apply]
   split_ifs <;> omega
 
@@ -102,9 +101,7 @@ lemma subinterval_zero_comp_δ_of_lt {n p : ℕ} (k : Fin (n + 2)) (hk : p < (k 
     subinterval 0 p h ≫ δ k = subinterval 0 p (by omega) := by
   ext l : 3
   rw [Fin.ext_iff]
-  simp only [comp_toOrderHom, OrderHom.comp_coe, Function.comp_apply, δ, mkHom, Hom.toOrderHom_mk,
-    OrderEmbedding.toOrderHom_coe, Fin.succAboveOrderEmb_apply,
-    Fin.succAbove, Fin.lt_def, apply_ite Fin.val, Fin.val_castSucc, Fin.val_succ,
+  simp only [comp_toOrderHom, OrderHom.comp_coe, Function.comp_apply, val_δ_toOrderHom_apply,
     val_subinterval_toOrderHom_apply]
   split_ifs <;> omega
 

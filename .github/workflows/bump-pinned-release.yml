@@ -18,7 +18,7 @@ name: Bump pinned Lean/Mathlib release
 # the staged tree holds only the prepared files (filenames only),
 # overlays it, then semantically revalidates every prepared file with
 # the trusted script and the read-only token (`validate-prepared`:
-# manifest, lakefile, pin-policy, docs, migration ledgers against the
+# manifest, lakefile, pin-policy, docs against the
 # base tree and live tags), and only then mints the write-capable App
 # token for `finish` (commit, push via a credential helper that reads
 # the token from $APP_TOKEN, never from argv or the push URL, PR

@@ -211,6 +211,30 @@ private lemma row_sum_pred (n : ℕ) :
   simp only [Nat.choose_zero_right, Nat.cast_one] at h
   linarith
 
+/-- Pascal recursion for weighted binomial reciprocal sums: for any weight `g : ℕ → ℝ`,
+`∑_{j=0}^{n+1} C(n+1,j) g(j) / j` equals
+`(n+1)⁻¹ ∑_{i=0}^{n} C(n+1,i+1) g(i+1) + ∑_{k=0}^{n} C(n,k) g(k) / k` (with `0⁻¹ = 0`). -/
+private lemma choose_mul_inv_sum_succ (g : ℕ → ℝ) (n : ℕ) :
+    ∑ j ∈ Finset.range (n+1+1), ((n+1).choose j : ℝ) * g j * (j:ℝ)⁻¹
+      = ((n:ℝ)+1)⁻¹ * ∑ i ∈ Finset.range (n+1), ((n+1).choose (i+1) : ℝ) * g (i+1)
+        + ∑ k ∈ Finset.range (n+1), (n.choose k : ℝ) * g k * (k:ℝ)⁻¹ := by
+  -- absorption: `C(n,i) / (i+1) = C(n+1,i+1) / (n+1)`
+  have hA : ∑ i ∈ Finset.range (n+1), (n.choose i : ℝ) * g (i+1) * ((i:ℝ)+1)⁻¹
+      = ((n:ℝ)+1)⁻¹ * ∑ i ∈ Finset.range (n+1), ((n+1).choose (i+1) : ℝ) * g (i+1) := by
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun i hi => ?_
+    have hr := real_absorb n i (Nat.lt_succ_iff.mp (Finset.mem_range.mp hi))
+    linear_combination g (i+1) * hr
+  -- Pascal's rule splits the sum into two sums at rank `n`
+  calc ∑ j ∈ Finset.range (n+1+1), ((n+1).choose j : ℝ) * g j * (j:ℝ)⁻¹
+      = ∑ k ∈ Finset.range (n+1), (n.choose k : ℝ) * g k * (k:ℝ)⁻¹
+        + ∑ i ∈ Finset.range (n+1), (n.choose i : ℝ) * g (i+1) * ((i:ℝ)+1)⁻¹ := by
+        simpa only [mul_assoc, Nat.cast_add, Nat.cast_one] using
+          Finset.sum_choose_succ_mul (fun i _ => g i * (i : ℝ)⁻¹) n
+    _ = ((n:ℝ)+1)⁻¹ * ∑ i ∈ Finset.range (n+1), ((n+1).choose (i+1) : ℝ) * g (i+1)
+        + ∑ k ∈ Finset.range (n+1), (n.choose k : ℝ) * g k * (k:ℝ)⁻¹ := by
+        rw [hA, add_comm]
+
 -- (W): alternating binomial reciprocal sum
 private lemma alt_choose_sum (n : ℕ) :
     ∑ j ∈ Finset.range (n+1), (n.choose j : ℝ) * (-1)^j * (j:ℝ)⁻¹
@@ -218,77 +242,19 @@ private lemma alt_choose_sum (n : ℕ) :
   induction n with
   | zero => simp
   | succ n ih =>
-    have hpeel : (∑ j ∈ Finset.range (n+1+1), ((n+1).choose j : ℝ) * (-1:ℝ)^j * (j:ℝ)⁻¹)
-        = ∑ i ∈ Finset.range (n+1),
-          ((n+1).choose (i+1) : ℝ) * (-1:ℝ)^(i+1) * (((i:ℝ)+1)⁻¹) := by
-      rw [Finset.sum_range_succ']
-      simp only [Nat.choose_zero_right, Nat.cast_one, Nat.cast_zero, inv_zero, mul_zero, add_zero]
-      apply Finset.sum_congr rfl
-      intro i _
-      rw [show ((((i+1 : ℕ)):ℝ)) = (i:ℝ)+1 from by norm_cast]
-    have hsplit :
-        (∑ i ∈ Finset.range (n+1),
-          ((n+1).choose (i+1) : ℝ) * (-1:ℝ)^(i+1) * (((i:ℝ)+1)⁻¹))
-        = (∑ i ∈ Finset.range (n+1), (n.choose i : ℝ) * (-1:ℝ)^(i+1) * (((i:ℝ)+1)⁻¹))
-          + (∑ i ∈ Finset.range (n+1), (n.choose (i+1) : ℝ) * (-1:ℝ)^(i+1) * (((i:ℝ)+1)⁻¹)) := by
-      have hterm : ∀ i ∈ Finset.range (n+1),
-          ((n+1).choose (i+1) : ℝ) * (-1:ℝ)^(i+1) * (((i:ℝ)+1)⁻¹)
-          = ((n.choose i : ℝ) * (-1:ℝ)^(i+1) * (((i:ℝ)+1)⁻¹)
-            + (n.choose (i+1) : ℝ) * (-1:ℝ)^(i+1) * (((i:ℝ)+1)⁻¹)) := by
-        intro i _
-        rw [Nat.choose_succ_succ]
-        push_cast
-        ring
-      calc (∑ i ∈ Finset.range (n+1),
-            ((n+1).choose (i+1) : ℝ) * (-1:ℝ)^(i+1) * (((i:ℝ)+1)⁻¹))
-          = ∑ i ∈ Finset.range (n+1),
-            ((n.choose i : ℝ) * (-1:ℝ)^(i+1) * (((i:ℝ)+1)⁻¹)
-              + (n.choose (i+1) : ℝ) * (-1:ℝ)^(i+1) * (((i:ℝ)+1)⁻¹)) :=
-            Finset.sum_congr rfl hterm
-        _ = _ := Finset.sum_add_distrib
-    have hA : (∑ i ∈ Finset.range (n+1), (n.choose i : ℝ) * (-1:ℝ)^(i+1) * (((i:ℝ)+1)⁻¹))
-        = -(((n:ℝ)+1)⁻¹) := by
-      have hP := alt_row_sum n
-      have htermA : ∀ i ∈ Finset.range (n+1),
-          (n.choose i : ℝ) * (-1:ℝ)^(i+1) * (((i:ℝ)+1)⁻¹)
-          = (-(((n:ℝ)+1)⁻¹)) * ((-1:ℝ)^i * ((n+1).choose (i+1) : ℝ)) := by
-        intro i hi
-        have hi_le : i ≤ n := by
-          have hmem := Finset.mem_range.mp hi
-          omega
-        have hr := real_absorb n i hi_le
-        have hp : (-1:ℝ)^(i+1) = -(-1)^i := by rw [pow_succ]; ring
-        rw [hp]
-        linear_combination -(-1:ℝ)^i * hr
-      calc (∑ i ∈ Finset.range (n+1), (n.choose i : ℝ) * (-1:ℝ)^(i+1) * (((i:ℝ)+1)⁻¹))
-          = (-(((n:ℝ)+1)⁻¹)) * ∑ i ∈ Finset.range (n+1), ((-1:ℝ)^i * ((n+1).choose (i+1) : ℝ)) := by
-            rw [Finset.mul_sum]
-            exact Finset.sum_congr rfl htermA
-        _ = -(((n:ℝ)+1)⁻¹) := by rw [hP, mul_one]
-    have hB : (∑ i ∈ Finset.range (n+1), (n.choose (i+1) : ℝ) * (-1:ℝ)^(i+1) * (((i:ℝ)+1)⁻¹))
-        = ∑ k ∈ Finset.range (n+1), (n.choose k : ℝ) * (-1:ℝ)^k * ((k:ℝ)⁻¹) := by
-      have e1 : (∑ i ∈ Finset.range (n+1), (n.choose (i+1) : ℝ) * (-1:ℝ)^(i+1) * (((i:ℝ)+1)⁻¹))
-          = (∑ i ∈ Finset.range n, (n.choose (i+1) : ℝ) * (-1:ℝ)^(i+1) * (((i:ℝ)+1)⁻¹))
-            + (n.choose (n+1) : ℝ) * (-1:ℝ)^(n+1) * ((((n:ℝ))+1)⁻¹) :=
-        Finset.sum_range_succ _ n
-      have hlast : (n.choose (n+1) : ℝ) * (-1:ℝ)^(n+1) * ((((n:ℝ))+1)⁻¹) = 0 := by
-        have hz : n.choose (n+1) = 0 := Nat.choose_eq_zero_of_lt (Nat.lt_succ_self n)
-        rw [hz, Nat.cast_zero, zero_mul, zero_mul]
-      have e2 : (∑ k ∈ Finset.range (n+1), (n.choose k : ℝ) * (-1:ℝ)^k * ((k:ℝ)⁻¹))
-          = (∑ i ∈ Finset.range n, (n.choose (i+1) : ℝ) * (-1:ℝ)^(i+1) * (((i:ℝ)+1)⁻¹)) + 0 := by
-        rw [Finset.sum_range_succ']
-        simp only [Nat.choose_zero_right, Nat.cast_one, pow_zero, one_mul, Nat.cast_zero,
-          inv_zero, mul_zero]
-        congr 1
-        apply Finset.sum_congr rfl
-        intro i _
-        rw [show ((((i+1 : ℕ)):ℝ)) = (i:ℝ)+1 from by norm_cast]
-      rw [e1, hlast, add_zero, e2, add_zero]
+    have hsign : ∑ i ∈ Finset.range (n+1), ((n+1).choose (i+1) : ℝ) * (-1:ℝ)^(i+1) = -1 := by
+      calc ∑ i ∈ Finset.range (n+1), ((n+1).choose (i+1) : ℝ) * (-1:ℝ)^(i+1)
+          = -∑ i ∈ Finset.range (n+1), (-1:ℝ)^i * ((n+1).choose (i+1) : ℝ) := by
+            rw [← Finset.sum_neg_distrib]
+            refine Finset.sum_congr rfl fun i _ => ?_
+            rw [pow_succ]
+            ring
+        _ = -1 := by rw [alt_row_sum n]
     have hcastn : ((((n+1 : ℕ)):ℝ)) = (n:ℝ)+1 := by norm_cast
     have htarget : -∑ k ∈ Finset.Icc 1 (n+1), (k:ℝ)⁻¹
         = -∑ k ∈ Finset.Icc 1 n, (k:ℝ)⁻¹ - (((n:ℝ)+1)⁻¹) := by
       rw [Finset.sum_Icc_succ_top (by omega : 1 ≤ n + 1), hcastn, neg_add, sub_eq_add_neg]
-    rw [hpeel, hsplit, hA, hB, ih, htarget]
+    rw [choose_mul_inv_sum_succ (fun j => (-1:ℝ)^j) n, hsign, ih, htarget]
     ring
 
 -- (U): plain binomial reciprocal sum
@@ -298,74 +264,14 @@ private lemma choose_sum (n : ℕ) :
   induction n with
   | zero => simp
   | succ n ih =>
-    have hpeel : (∑ j ∈ Finset.range (n+1+1), ((n+1).choose j : ℝ) * (j:ℝ)⁻¹)
-        = ∑ i ∈ Finset.range (n+1), ((n+1).choose (i+1) : ℝ) * (((i:ℝ)+1)⁻¹) := by
-      rw [Finset.sum_range_succ']
-      simp only [Nat.choose_zero_right, Nat.cast_one, Nat.cast_zero, inv_zero,
-        mul_zero, add_zero]
-      apply Finset.sum_congr rfl
-      intro i _
-      rw [show ((((i+1 : ℕ)):ℝ)) = (i:ℝ)+1 from by norm_cast]
-    have hsplit :
-        (∑ i ∈ Finset.range (n+1), ((n+1).choose (i+1) : ℝ) * (((i:ℝ)+1)⁻¹))
-        = (∑ i ∈ Finset.range (n+1), (n.choose i : ℝ) * (((i:ℝ)+1)⁻¹))
-          + (∑ i ∈ Finset.range (n+1), (n.choose (i+1) : ℝ) * (((i:ℝ)+1)⁻¹)) := by
-      have hterm : ∀ i ∈ Finset.range (n+1),
-          ((n+1).choose (i+1) : ℝ) * (((i:ℝ)+1)⁻¹)
-          = ((n.choose i : ℝ) * (((i:ℝ)+1)⁻¹)
-            + (n.choose (i+1) : ℝ) * (((i:ℝ)+1)⁻¹)) := by
-        intro i _
-        rw [Nat.choose_succ_succ]
-        push_cast
-        ring
-      calc (∑ i ∈ Finset.range (n+1), ((n+1).choose (i+1) : ℝ) * (((i:ℝ)+1)⁻¹))
-          = ∑ i ∈ Finset.range (n+1),
-            ((n.choose i : ℝ) * (((i:ℝ)+1)⁻¹)
-              + (n.choose (i+1) : ℝ) * (((i:ℝ)+1)⁻¹)) :=
-            Finset.sum_congr rfl hterm
-        _ = _ := Finset.sum_add_distrib
-    have hA : (∑ i ∈ Finset.range (n+1), (n.choose i : ℝ) * (((i:ℝ)+1)⁻¹))
-        = ((2:ℝ)^(n+1) - 1) * (((n:ℝ)+1)⁻¹) := by
-      have hQ := row_sum_pred n
-      have htermA : ∀ i ∈ Finset.range (n+1),
-          (n.choose i : ℝ) * (((i:ℝ)+1)⁻¹)
-          = ((((n:ℝ)+1)⁻¹)) * (((n+1).choose (i+1) : ℝ)) := by
-        intro i hi
-        have hi_le : i ≤ n := by
-          have hmem := Finset.mem_range.mp hi
-          omega
-        rw [real_absorb n i hi_le]
-        ring
-      calc (∑ i ∈ Finset.range (n+1), (n.choose i : ℝ) * (((i:ℝ)+1)⁻¹))
-          = ((((n:ℝ)+1)⁻¹)) * ∑ i ∈ Finset.range (n+1), (((n+1).choose (i+1) : ℝ)) := by
-            rw [Finset.mul_sum]
-            exact Finset.sum_congr rfl htermA
-        _ = ((2:ℝ)^(n+1) - 1) * (((n:ℝ)+1)⁻¹) := by rw [hQ]; ring
-    have hB : (∑ i ∈ Finset.range (n+1), (n.choose (i+1) : ℝ) * (((i:ℝ)+1)⁻¹))
-        = ∑ k ∈ Finset.range (n+1), (n.choose k : ℝ) * ((k:ℝ)⁻¹) := by
-      have e1 : (∑ i ∈ Finset.range (n+1), (n.choose (i+1) : ℝ) * (((i:ℝ)+1)⁻¹))
-          = (∑ i ∈ Finset.range n, (n.choose (i+1) : ℝ) * (((i:ℝ)+1)⁻¹))
-            + (n.choose (n+1) : ℝ) * ((((n:ℝ))+1)⁻¹) :=
-        Finset.sum_range_succ _ n
-      have hlast : (n.choose (n+1) : ℝ) * ((((n:ℝ))+1)⁻¹) = 0 := by
-        have hz : n.choose (n+1) = 0 := Nat.choose_eq_zero_of_lt (Nat.lt_succ_self n)
-        rw [hz, Nat.cast_zero, zero_mul]
-      have e2 : (∑ k ∈ Finset.range (n+1), (n.choose k : ℝ) * ((k:ℝ)⁻¹))
-          = (∑ i ∈ Finset.range n, (n.choose (i+1) : ℝ) * (((i:ℝ)+1)⁻¹)) + 0 := by
-        rw [Finset.sum_range_succ']
-        simp only [Nat.choose_zero_right, Nat.cast_one, Nat.cast_zero, inv_zero,
-          mul_zero]
-        congr 1
-        apply Finset.sum_congr rfl
-        intro i _
-        rw [show ((((i+1 : ℕ)):ℝ)) = (i:ℝ)+1 from by norm_cast]
-      rw [e1, hlast, add_zero, e2, add_zero]
+    have h := choose_mul_inv_sum_succ (fun _ => 1) n
+    simp only [mul_one] at h
     have hcastn : ((((n+1 : ℕ)):ℝ)) = (n:ℝ)+1 := by norm_cast
     have htarget : ∑ k ∈ Finset.Icc 1 (n+1), ((2:ℝ)^k - 1) / (k:ℝ)
         = ∑ k ∈ Finset.Icc 1 n, ((2:ℝ)^k - 1) / (k:ℝ)
           + ((2:ℝ)^(n+1) - 1) / (((n:ℝ)+1)) := by
       rw [Finset.sum_Icc_succ_top (by omega : 1 ≤ n + 1), hcastn]
-    rw [hpeel, hsplit, hA, hB, ih, htarget]
+    rw [h, row_sum_pred, ih, htarget]
     ring
 
 -- integrability auxiliaries

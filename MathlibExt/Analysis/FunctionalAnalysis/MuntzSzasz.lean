@@ -381,6 +381,15 @@ private lemma mszProdSmall (Λ : ℕ → ℕ) (hΛ : StrictMono Λ)
       < Real.exp (Real.log ε) := Real.exp_lt_exp.mpr harg
     _ = ε := Real.exp_log hε
 
+/-- On `I`, a polynomial `P` is the sum over its support of `P.coeff j` times the
+monomial `X ^ j`. -/
+private lemma mszToContinuousMapOn_eq_sum (P : Polynomial ℝ) :
+    P.toContinuousMapOn I =
+      ∑ j ∈ P.support, P.coeff j • ((Polynomial.X : Polynomial ℝ) ^ j).toContinuousMapOn I := by
+  simp only [← Polynomial.toContinuousMapOnAlgHom_apply]
+  conv_lhs => rw [Polynomial.as_sum_support P, map_sum]
+  simp_rw [← Polynomial.smul_X_eq_monomial, map_smul]
+
 private lemma mszMemSpan (Λ : ℕ → ℕ) (P : Polynomial ℝ)
     (hP : ∀ j, P.coeff j ≠ 0 → j ∈ Set.range Λ) :
     P.toContinuousMapOn I ∈
@@ -393,17 +402,9 @@ private lemma mszMemSpan (Λ : ℕ → ℕ) (P : Polynomial ℝ)
       exact ⟨n, fun _ => hn⟩
     · exact ⟨0, fun h => absurd h hj⟩
   choose n hn using hchoice
-  have e : Polynomial.toContinuousMapOnAlgHom I P =
-      ∑ j ∈ P.support,
-        P.coeff j • Polynomial.toContinuousMapOnAlgHom I (Polynomial.X ^ Λ (n j)) := by
-    conv_lhs => rw [Polynomial.as_sum_support_C_mul_X_pow P, map_sum]
-    apply Finset.sum_congr rfl
-    intro j hj
-    rw [map_mul, Polynomial.C_eq_algebraMap, AlgHom.commutes,
-      Algebra.algebraMap_eq_smul_one, smul_mul_assoc, one_mul,
-      hn j (Polynomial.mem_support_iff.mp hj)]
-  rw [← Polynomial.toContinuousMapOnAlgHom_apply, e]
-  exact Submodule.sum_mem _ (fun j hj => Submodule.smul_mem _ _ (Submodule.subset_span ⟨n j, rfl⟩))
+  rw [mszToContinuousMapOn_eq_sum P]
+  exact Submodule.sum_mem _ (fun j hj => Submodule.smul_mem _ _ (Submodule.subset_span
+    ⟨n j, by simp only [hn j (Polynomial.mem_support_iff.mp hj)]⟩))
 
 private lemma mszExistsPoly (Λ : ℕ → ℕ) (f : C(↥I, ℝ))
     (hf : f ∈ Submodule.span ℝ (Set.range fun n : ℕ =>
@@ -439,15 +440,7 @@ private lemma mszClosureTop (B : Submodule ℝ C(↥I, ℝ))
   have hmem : ∀ p : Polynomial ℝ,
       p.toContinuousMapOn I ∈ B.topologicalClosure := by
     intro p
-    have e : Polynomial.toContinuousMapOnAlgHom I p =
-        ∑ j ∈ p.support,
-          p.coeff j • Polynomial.toContinuousMapOnAlgHom I (Polynomial.X ^ j) := by
-      conv_lhs => rw [Polynomial.as_sum_support_C_mul_X_pow p, map_sum]
-      apply Finset.sum_congr rfl
-      intro j _
-      rw [map_mul, Polynomial.C_eq_algebraMap, AlgHom.commutes,
-        Algebra.algebraMap_eq_smul_one, smul_mul_assoc, one_mul]
-    rw [← Polynomial.toContinuousMapOnAlgHom_apply, e]
+    rw [mszToContinuousMapOn_eq_sum p]
     exact Submodule.sum_mem _ (fun j _ => Submodule.smul_mem _ _ (h j))
   have hsub : (polynomialFunctions I : Set C(↥I, ℝ)) ⊆ ↑B.topologicalClosure := by
     rw [polynomialFunctions_coe]
@@ -566,26 +559,28 @@ private lemma mszPartialFrac (s : Finset ℕ) (v : ℕ → ℝ)
   rw [div_eq_mul_inv]
   ring
 
+/-- Integrating the polynomial `∑ e ∈ E, c e * x ^ e` against a continuous function `g`
+over `[0, 1]` gives `∑ e ∈ E, c e * ∫ x in 0..1, x ^ e * g x`. -/
+private lemma mszIntegral_sum_mul (E : Finset ℕ) (c : ℕ → ℝ) (g : ℝ → ℝ)
+    (hg : Continuous g) :
+    (∫ x in (0 : ℝ)..1, (∑ e ∈ E, c e * x ^ e) * g x) =
+      ∑ e ∈ E, c e * ∫ x in (0 : ℝ)..1, x ^ e * g x := by
+  simp_rw [Finset.sum_mul, mul_assoc]
+  rw [intervalIntegral.integral_finsetSum (f := fun e x => c e * (x ^ e * g x)) fun e _ =>
+    (continuous_const.mul ((continuous_pow e).mul hg)).intervalIntegrable 0 1]
+  simp_rw [intervalIntegral.integral_const_mul]
+
 /-- Hilbert-matrix moments on `[0, 1]`. -/
 private lemma mszMoment (E : Finset ℕ) (r : ℕ → ℝ) (a : ℕ) :
     (∫ x in (0 : ℝ)..1, x ^ a * (∑ e ∈ E, r e * x ^ e)) =
       ∑ e ∈ E, r e / ((a : ℝ) + (e : ℝ) + 1) := by
   have hfun : ∀ x : ℝ, x ^ a * (∑ e ∈ E, r e * x ^ e)
-      = ∑ e ∈ E, r e * x ^ (a + e) := by
-    intro x
-    rw [Finset.mul_sum]
-    exact Finset.sum_congr rfl fun e _ => by ring
+      = (∑ e ∈ E, r e * x ^ e) * x ^ a := fun x => mul_comm _ _
   simp_rw [hfun]
-  have hint : ∀ e ∈ E, IntervalIntegrable (fun x : ℝ => r e * x ^ (a + e))
-      MeasureTheory.volume 0 1 := fun e _ =>
-    (continuous_const.mul (continuous_pow _)).intervalIntegrable 0 1
-  have key : (∫ x in (0 : ℝ)..1, ∑ e ∈ E, r e * x ^ (a + e))
-      = ∑ e ∈ E, ∫ x in (0 : ℝ)..1, r e * x ^ (a + e) :=
-    intervalIntegral.integral_finsetSum hint
-  rw [key]
+  rw [mszIntegral_sum_mul E r (fun x => x ^ a) (continuous_pow a)]
   refine Finset.sum_congr rfl fun e _ => ?_
-  rw [intervalIntegral.integral_const_mul, integral_pow, one_pow,
-    zero_pow (by omega : a + e + 1 ≠ 0), sub_zero]
+  simp_rw [← pow_add]
+  rw [integral_pow, one_pow, zero_pow (by omega : e + a + 1 ≠ 0), sub_zero]
   push_cast
   ring
 
@@ -624,14 +619,14 @@ private lemma mszDual (m : ℕ) (F : Finset ℕ) (hmF : m ∉ F) :
     intro a ha
     rw [hN]
     exact Lagrange.eval_nodal_at_node ha
+  have hwe : ∀ x : ℝ, w.eval x = ∑ e ∈ E, r e * x ^ e := by
+    intro x
+    rw [hw, Polynomial.eval_finsetSum]
+    refine Finset.sum_congr rfl fun e _ => ?_
+    rw [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_X]
   have hμ : ∀ a : ℕ, (∫ x in (0 : ℝ)..1, x ^ a * w.eval x)
       = N.eval (a : ℝ) / ∏ e ∈ E, ((a : ℝ) + (e : ℝ) + 1) := by
     intro a
-    have hwe : ∀ x : ℝ, w.eval x = ∑ e ∈ E, r e * x ^ e := by
-      intro x
-      rw [hw, Polynomial.eval_finsetSum]
-      refine Finset.sum_congr rfl fun e _ => ?_
-      rw [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_X]
     have h1 : (∫ x in (0 : ℝ)..1, x ^ a * w.eval x)
         = ∑ e ∈ E, r e / ((a : ℝ) + (e : ℝ) + 1) := by
       simp_rw [hwe]
@@ -651,17 +646,17 @@ private lemma mszDual (m : ℕ) (F : Finset ℕ) (hmF : m ∉ F) :
     rw [hprod, hsum] at h2
     rw [h1]
     exact h2.symm
+  have hNm : N.eval (m : ℝ) = ∏ e ∈ F, ((m : ℝ) - (e : ℝ)) := by
+    rw [hN, Lagrange.eval_nodal]
+  have hEprod : ∏ e ∈ E, ((m : ℝ) + (e : ℝ) + 1)
+      = (2 * (m : ℝ) + 1) * ∏ e ∈ F, ((m : ℝ) + (e : ℝ) + 1) := by
+    rw [hE, Finset.prod_insert hmF]
+    congr 1
+    ring
   refine ⟨w, ?_, ?_, ?_⟩
   · intro a ha
     rw [hμ a, hN0 a ha, zero_div]
-  · have hNm : N.eval (m : ℝ) = ∏ e ∈ F, ((m : ℝ) - (e : ℝ)) := by
-      rw [hN, Lagrange.eval_nodal]
-    have hEprod : ∏ e ∈ E, ((m : ℝ) + (e : ℝ) + 1)
-        = (2 * (m : ℝ) + 1) * ∏ e ∈ F, ((m : ℝ) + (e : ℝ) + 1) := by
-      rw [hE, Finset.prod_insert hmF]
-      congr 1
-      ring
-    rw [hμ m, hNm, hEprod]
+  · rw [hμ m, hNm, hEprod]
   · have hNv : N.eval (v m) = ∏ e ∈ F, (-((m : ℝ) + 1) - (e : ℝ)) := by
       rw [hN, Lagrange.eval_nodal]
     have hnw : Lagrange.nodalWeight E v m
@@ -709,21 +704,8 @@ private lemma mszDual (m : ℕ) (F : Finset ℕ) (hmF : m ∉ F) :
         mul_ne_zero h2m1.ne' hDpos.ne'
       rw [hrm, ← mul_div_assoc, hprod, div_eq_iff hX, div_mul_eq_mul_div, one_mul,
         mul_div_cancel_left₀ _ h2m1.ne']
-    have hsq : ∀ x : ℝ, (w.eval x) ^ 2 = ∑ e ∈ E, r e * (x ^ e * w.eval x) := by
-      intro x
-      have hwe : w.eval x = ∑ e ∈ E, r e * x ^ e := by
-        rw [hw, Polynomial.eval_finsetSum]
-        refine Finset.sum_congr rfl fun e _ => ?_
-        rw [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow,
-          Polynomial.eval_X]
-      rw [sq, hwe, Finset.sum_mul]
-      exact Finset.sum_congr rfl fun e _ => by ring
-    have hint2 : ∀ e ∈ E, IntervalIntegrable (fun x : ℝ => r e * (x ^ e * w.eval x))
-        MeasureTheory.volume 0 1 := fun e _ =>
-      (continuous_const.mul ((continuous_pow _).mul w.continuous)).intervalIntegrable 0 1
-    have key2 : (∫ x in (0 : ℝ)..1, ∑ e ∈ E, r e * (x ^ e * w.eval x))
-        = ∑ e ∈ E, ∫ x in (0 : ℝ)..1, r e * (x ^ e * w.eval x) :=
-      intervalIntegral.integral_finsetSum hint2
+    have hsq : ∀ x : ℝ, (w.eval x) ^ 2 = (∑ e ∈ E, r e * x ^ e) * w.eval x := fun x => by
+      rw [sq, ← hwe x]
     have hsplit : (∑ e ∈ E, r e * (N.eval (e : ℝ) / ∏ j ∈ E, ((e : ℝ) + (j : ℝ) + 1)))
         = r m * (N.eval (m : ℝ) / ∏ j ∈ E, ((m : ℝ) + (j : ℝ) + 1)) := by
       apply Finset.sum_eq_single m
@@ -733,22 +715,10 @@ private lemma mszDual (m : ℕ) (F : Finset ℕ) (hmF : m ∉ F) :
       · intro hcon
         have hmE : m ∈ E := hE ▸ Finset.mem_insert_self m F
         exact absurd hmE hcon
-    have hEprod2 : ∏ j ∈ E, ((m : ℝ) + (j : ℝ) + 1)
-        = (2 * (m : ℝ) + 1) * ∏ e ∈ F, ((m : ℝ) + (e : ℝ) + 1) := by
-      rw [hE, Finset.prod_insert hmF]
-      congr 1
-      ring
-    have hNm2 : N.eval (m : ℝ) = ∏ e ∈ F, ((m : ℝ) - (e : ℝ)) := by
-      rw [hN, Lagrange.eval_nodal]
     simp_rw [hsq]
-    rw [key2]
-    rw [show (∑ e ∈ E, ∫ x in (0 : ℝ)..1, r e * (x ^ e * w.eval x))
-        = ∑ e ∈ E, r e * (N.eval (e : ℝ) / ∏ j ∈ E, ((e : ℝ) + (j : ℝ) + 1)) from
-      Finset.sum_congr rfl fun e _ => by
-        rw [intervalIntegral.integral_const_mul]
-        congr 1
-        exact hμ e]
-    rw [hsplit, hNm2, hEprod2]
+    rw [mszIntegral_sum_mul E r w.eval w.continuous]
+    simp_rw [hμ]
+    rw [hsplit, hNm, hEprod]
     exact hrmβ
 
 /-- L² Müntz distance lower bound and its sup-norm corollary. -/
@@ -776,28 +746,13 @@ private lemma mszL2 (m : ℕ) (F : Finset ℕ) (hmF : m ∉ F) (q : Polynomial �
     exact Finset.sum_subset hsupp fun j _ hj => by
       rw [Polynomial.notMem_support_iff.mp hj, zero_mul]
   have hqw : (∫ x in (0 : ℝ)..1, q.eval x * w.eval x) = β := by
-    have hfun : ∀ x : ℝ, q.eval x * w.eval x
-        = ∑ j ∈ insert m F, q.coeff j * (x ^ j * w.eval x) := by
-      intro x
-      rw [hqeval x, Finset.sum_mul]
-      exact Finset.sum_congr rfl fun j _ => by ring
-    have hint : ∀ j ∈ insert m F, IntervalIntegrable
-        (fun x : ℝ => q.coeff j * (x ^ j * w.eval x)) MeasureTheory.volume 0 1 := by
-      intro j _
-      exact (continuous_const.mul
-        ((continuous_pow _).mul w.continuous)).intervalIntegrable 0 1
-    have key : (∫ x in (0 : ℝ)..1, ∑ j ∈ insert m F, q.coeff j * (x ^ j * w.eval x))
-        = ∑ j ∈ insert m F, ∫ x in (0 : ℝ)..1, q.coeff j * (x ^ j * w.eval x) :=
-      intervalIntegral.integral_finsetSum hint
-    have hmterm : (∫ x in (0 : ℝ)..1, q.coeff m * (x ^ m * w.eval x)) = β := by
-      rw [intervalIntegral.integral_const_mul _ _, hqm, one_mul]
-      exact hwβ
-    have hFterm : (∑ j ∈ F, ∫ x in (0 : ℝ)..1, q.coeff j * (x ^ j * w.eval x)) = 0 := by
+    have hFterm : (∑ j ∈ F, q.coeff j * ∫ x in (0 : ℝ)..1, x ^ j * w.eval x) = 0 := by
       apply Finset.sum_eq_zero
       intro e he
-      rw [intervalIntegral.integral_const_mul _ _, hw0 e he, mul_zero]
-    simp_rw [hfun]
-    rw [key, Finset.sum_insert hmF, hmterm, hFterm, add_zero]
+      rw [hw0 e he, mul_zero]
+    simp_rw [hqeval]
+    rw [mszIntegral_sum_mul (insert m F) q.coeff w.eval w.continuous, Finset.sum_insert hmF,
+      hqm, one_mul, hwβ, hFterm, add_zero]
   have hintQ : IntervalIntegrable (fun x : ℝ => (q.eval x) ^ 2)
       MeasureTheory.volume 0 1 :=
     (q.continuous.pow 2).intervalIntegrable 0 1

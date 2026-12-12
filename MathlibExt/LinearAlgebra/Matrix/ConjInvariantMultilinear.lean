@@ -188,6 +188,29 @@ private def infinitesimal (P : (Fin k → Matrix n n ℂ) →ₘₗ[ℂ] F)
     rw [show (c • A) * v j - v j * (c • A) = c • (A * v j - v j * A) by
       rw [Matrix.smul_mul, Matrix.mul_smul, smul_sub], P.map_update_smul, RingHom.id_apply]
 
+/-- Let `g s` be a curve of matrices with right inverses `h s` (`g s * h s = 1`), starting at
+`g 0 = 1`, such that for every matrix `X` the conjugation `s ↦ g s * X * h s` has derivative
+`[A, ·]` of the conjugated matrix at every `t`. Then `P` is infinitesimally invariant in the
+direction `A` if and only if it is invariant under simultaneous conjugation by every `g s`. -/
+private theorem sum_update_commutator_eq_zero_iff_of_hasDerivAt
+    (P : (Fin k → Matrix n n ℂ) →ₘₗ[ℂ] F) {A : Matrix n n ℂ} {g h : ℂ → Matrix n n ℂ}
+    (hgh : ∀ s, g s * h s = 1) (hg0 : g 0 = 1)
+    (hg : ∀ X t, HasDerivAt (fun s => g s * X * h s)
+      (A * (g t * X * h t) - g t * X * h t * A) t) :
+    (∀ v : Fin k → Matrix n n ℂ, ∑ j, P (update v j (A * v j - v j * A)) = 0) ↔
+      ∀ s (v : Fin k → Matrix n n ℂ), P (fun i => g s * v i * (g s)⁻¹) = P v := by
+  have hinv : ∀ s, (g s)⁻¹ = h s := fun s => Matrix.inv_eq_right_inv (hgh s)
+  have hh0 : h 0 = 1 := by simpa [hg0] using hgh 0
+  have hw0 : ∀ v : Fin k → Matrix n n ℂ, (fun i => g 0 * v i * h 0) = v := fun v => by
+    simp [hg0, hh0]
+  simp only [hinv]
+  refine ⟨fun hA s v => ?_, fun hc v => ?_⟩
+  · rw [apply_eq_of_hasDerivAt P hA (w := fun s i => g s * v i * h s)
+      (fun t i => hg (v i) t) s 0, hw0]
+  · have hsum := sum_eq_zero_of_apply_eq P (w := fun s i => g s * v i * h s)
+      (fun i => hg (v i) 0) (fun s => by rw [hw0]; exact hc s v)
+    simpa [hg0, hh0] using hsum
+
 end ConjInvariant
 
 open ConjInvariant
@@ -203,6 +226,11 @@ theorem sum_update_commutator_eq_zero_of_conj_invariant
     (A : Matrix n n ℂ) (v : Fin k → Matrix n n ℂ) :
     ∑ j, P (update v j (A * v j - v j * A)) = 0 := by
   classical
+  -- Invariance under conjugation by every matrix with a right inverse.
+  have hP' : ∀ M N : Matrix n n ℂ, M * N = 1 → ∀ v : Fin k → Matrix n n ℂ,
+      P (fun i => M * v i * M⁻¹) = P v := fun M N hMN v => by
+    rw [Matrix.inv_eq_right_inv hMN]
+    exact hP ⟨M, N, hMN, mul_eq_one_comm.mp hMN⟩ v
   -- It suffices to treat the matrix units, which span all matrices.
   have hunit : ∀ p q, infinitesimal P v (Matrix.single p q 1) = 0 := by
     intro p q
@@ -214,48 +242,20 @@ theorem sum_update_commutator_eq_zero_of_conj_invariant
         ext i j
         simp only [Matrix.diagonal_apply, Matrix.single_apply, a, Pi.single_apply]
         by_cases h1 : i = j <;> by_cases h2 : p = i <;> simp_all [eq_comm]
-      let D : ℂ → Matrix.GeneralLinearGroup n ℂ := fun s =>
-        ⟨Matrix.diagonal (fun p => Complex.exp (s * a p)),
-          Matrix.diagonal (fun p => Complex.exp (-(s * a p))),
-          by simp [Matrix.diagonal_mul_diagonal, ← Complex.exp_add],
-          by simp [Matrix.diagonal_mul_diagonal, ← Complex.exp_add]⟩
-      set w : ℂ → Fin k → Matrix n n ℂ := fun s i =>
-        Matrix.diagonal (fun p => Complex.exp (s * a p)) * v i *
-          Matrix.diagonal (fun p => Complex.exp (-(s * a p)))
-      have hw0 : w 0 = v := by
-        funext i
-        simp [w]
-      have hc : ∀ s, P (w s) = P (w 0) := fun s => by
-        rw [hw0]
-        exact hP (D s) v
-      have h := sum_eq_zero_of_apply_eq P (A := Matrix.diagonal a) (w := w)
-        (fun i => hasDerivAt_conj_diagonal_exp a (v i) 0) hc
-      rw [hw0, ha] at h
-      exact h
+      have hgh : ∀ s : ℂ, Matrix.diagonal (fun p => Complex.exp (s * a p)) *
+          Matrix.diagonal (fun p => Complex.exp (-(s * a p))) = 1 := fun s => by
+        simp [Matrix.diagonal_mul_diagonal, ← Complex.exp_add]
+      rw [← ha]
+      exact (sum_update_commutator_eq_zero_iff_of_hasDerivAt P hgh (by simp)
+        (hasDerivAt_conj_diagonal_exp a)).mpr (fun s => hP' _ _ (hgh s)) v
     · -- Off-diagonal unit: conjugate by `1 + s E` with `E = single p q 1`, `E * E = 0`.
       set E : Matrix n n ℂ := Matrix.single p q 1
       have hE : E * E = 0 := Matrix.single_mul_single_of_ne _ _ _ _ (Ne.symm hpq) _
-      have hinv : ∀ s : ℂ, (1 + s • E) * (1 - s • E) = 1 := fun s => by
-        rw [Matrix.add_mul, Matrix.mul_sub, Matrix.mul_sub, Matrix.one_mul, Matrix.mul_one,
-          Matrix.one_mul, Matrix.smul_mul, Matrix.mul_smul, smul_smul, hE, smul_zero]
-        abel
-      have hinv' : ∀ s : ℂ, (1 - s • E) * (1 + s • E) = 1 := fun s => by
-        rw [Matrix.sub_mul, Matrix.mul_add, Matrix.mul_add, Matrix.one_mul, Matrix.mul_one,
-          Matrix.one_mul, Matrix.smul_mul, Matrix.mul_smul, smul_smul, hE, smul_zero]
-        abel
-      let T : ℂ → Matrix.GeneralLinearGroup n ℂ := fun s =>
-        ⟨1 + s • E, 1 - s • E, hinv s, hinv' s⟩
-      set w : ℂ → Fin k → Matrix n n ℂ := fun s i => (1 + s • E) * v i * (1 - s • E)
-      have hw0 : w 0 = v := by
-        funext i
-        simp [w]
-      have hc : ∀ s, P (w s) = P (w 0) := fun s => by
-        rw [hw0]
-        exact hP (T s) v
-      have h := sum_eq_zero_of_apply_eq P (A := E) (w := w)
-        (fun i => hasDerivAt_conj_one_add hE (v i) 0) hc
-      rw [hw0] at h
-      exact h
+      have hgh : ∀ s : ℂ, (1 + s • E) * (1 - s • E) = 1 := fun s => by
+        simpa [E, Matrix.transvection, sub_eq_add_neg, Matrix.single_neg] using
+          Matrix.transvection_mul_transvection_same p q hpq (s • (1 : ℂ)) (-(s • (1 : ℂ)))
+      exact (sum_update_commutator_eq_zero_iff_of_hasDerivAt P hgh
+        (by simp) (hasDerivAt_conj_one_add hE)).mpr (fun s => hP' _ _ (hgh s)) v
   change infinitesimal P v A = 0
   rw [Matrix.matrix_eq_sum_single A, _root_.map_sum]
   refine sum_eq_zero fun p _ => ?_
@@ -279,27 +279,13 @@ theorem conj_invariant_of_sum_update_commutator_eq_zero
     intro d hd v
     rw [Matrix.det_diagonal, prod_ne_zero_iff] at hd
     set a : n → ℂ := fun p => Complex.log (d p)
-    have hda : ∀ p, Complex.exp (1 * a p) = d p := fun p => by
+    have hda : (fun p => Complex.exp (1 * a p)) = d := funext fun p => by
       rw [one_mul, Complex.exp_log (hd p (mem_univ p))]
-    have hinv : (Matrix.diagonal d)⁻¹ = Matrix.diagonal (fun p => Complex.exp (-(1 * a p))) := by
-      refine Matrix.inv_eq_right_inv ?_
-      rw [Matrix.diagonal_mul_diagonal]
-      convert Matrix.diagonal_one with p
-      rw [← hda p, ← Complex.exp_add, add_neg_cancel, Complex.exp_zero]
-    set w : ℂ → Fin k → Matrix n n ℂ := fun s i =>
-      Matrix.diagonal (fun p => Complex.exp (s * a p)) * v i *
-        Matrix.diagonal (fun p => Complex.exp (-(s * a p)))
-    have h := apply_eq_of_hasDerivAt P (hP (Matrix.diagonal a))
-      (w := w) (fun t i => hasDerivAt_conj_diagonal_exp a (v i) t) 1 0
-    have hw1 : w 1 = fun i => Matrix.diagonal d * v i * (Matrix.diagonal d)⁻¹ := by
-      funext i
-      simp only [w, hinv]
-      congr 3
-      exact funext hda
-    have hw0 : w 0 = v := by
-      funext i
-      simp [w]
-    rw [← hw1, h, hw0]
+    have h := (sum_update_commutator_eq_zero_iff_of_hasDerivAt P
+      (g := fun s => Matrix.diagonal (fun p => Complex.exp (s * a p)))
+      (fun s => by simp [Matrix.diagonal_mul_diagonal, ← Complex.exp_add]) (by simp)
+      (hasDerivAt_conj_diagonal_exp a)).mp (hP (Matrix.diagonal a)) 1 v
+    simpa only [hda] using h
   · -- Transvections `1 + E` with `E * E = 0`.
     intro t v
     set E : Matrix n n ℂ := Matrix.single t.i t.j t.c
@@ -307,22 +293,12 @@ theorem conj_invariant_of_sum_update_commutator_eq_zero
     have htE : t.toMatrix = 1 + (1 : ℂ) • E := by
       rw [one_smul]
       rfl
-    have hinv : t.toMatrix⁻¹ = 1 - (1 : ℂ) • E := by
-      refine Matrix.inv_eq_right_inv ?_
-      rw [htE, one_smul, Matrix.add_mul, Matrix.mul_sub, Matrix.mul_sub, Matrix.one_mul,
-        Matrix.mul_one, Matrix.one_mul, hE]
-      abel
-    set w : ℂ → Fin k → Matrix n n ℂ := fun s i => (1 + s • E) * v i * (1 - s • E)
-    have h := apply_eq_of_hasDerivAt P (hP E) (w := w)
-      (fun s i => hasDerivAt_conj_one_add hE (v i) s) 1 0
-    have hw0 : w 0 = v := by
-      funext i
-      simp [w]
-    have hw1 : w 1 = fun i => t.toMatrix * v i * t.toMatrix⁻¹ := by
-      funext i
-      simp only [w]
-      rw [hinv, htE]
-    rw [← hw1, h, hw0]
+    have hgh : ∀ s : ℂ, (1 + s • E) * (1 - s • E) = 1 := fun s => by
+      simpa [E, Matrix.transvection, sub_eq_add_neg, Matrix.single_neg] using
+        Matrix.transvection_mul_transvection_same t.i t.j t.hij (s • t.c) (-(s • t.c))
+    rw [htE]
+    exact (sum_update_commutator_eq_zero_iff_of_hasDerivAt P hgh
+      (by simp) (hasDerivAt_conj_one_add hE)).mp (hP E) 1 v
   · -- Products.
     intro A B _ _ hA hB v
     rw [Matrix.mul_inv_rev]
