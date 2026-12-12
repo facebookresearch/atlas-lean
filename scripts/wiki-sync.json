@@ -56563,6 +56563,7 @@
 "Cslib.MachineLearning.Hedge.drawLoss": "bca21e847d5cf71c",
 "Cslib.MachineLearning.Hedge.drawProb": "c5ad702cce5c19c8",
 "Cslib.MachineLearning.Hedge.drawProb_nonneg": "59dca83faeefb830",
+"Cslib.MachineLearning.Hedge.empirical_matrix_loss_bound": "b39cc4410d6291a7",
 "Cslib.MachineLearning.Hedge.exp_neg_mul_le": "c94385711713f256",
 "Cslib.MachineLearning.Hedge.expected_socialCost_le_of_affine": "f6258131ff73b583",
 "Cslib.MachineLearning.Hedge.expertLoss": "394e43394354e73c",
