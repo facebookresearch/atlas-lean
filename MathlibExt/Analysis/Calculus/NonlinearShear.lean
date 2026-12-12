@@ -37,9 +37,12 @@ inverse $(x,z)\mapsto(x,z-f(x))$. If $f$ has Fréchet derivative $L$ at $x$, the
 the differential of $S$ is the isomorphism $(u,v)\mapsto(u,v+Lu)$; its inverse
 $(u,w)\mapsto(u,w-Lu)$ is the differential of $S^{-1}$ at $S(x,y)$.
 
-Source: posed as exercises in Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/),
-§8.3, Exercise 8.3.13, p. 45, and §8.5, Exercise 8.5.2(a–c), p. 58, for a planar shear.
-The pointwise statements in arbitrary real normed spaces are derived here. -/
+Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §8.3, Exercise 8.3.13,
+p. 45, asks for the forward differential of the planar shear with differentiable displacement.
+With a $C^1$ displacement, §8.5, Exercise 8.5.2(a–c), p. 58, asks for bijectivity, the forward
+differential and its linear inverse. The identification of that inverse with the differential of
+the inverse shear at the image point, and the pointwise formulation for real normed spaces, are
+derived here. -/
 theorem hasFDerivAt_pair {f : E → F} {x : E} (y : F) {L : E →L[ℝ] F} (hf : HasFDerivAt f L x) :
     let T := (ContinuousLinearEquiv.refl ℝ E).skewProd (ContinuousLinearEquiv.refl ℝ F) L
     HasFDerivAt (⇑(S f)) T.toContinuousLinearMap (x, y) ∧
