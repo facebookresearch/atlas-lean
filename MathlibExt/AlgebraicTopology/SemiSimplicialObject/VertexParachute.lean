@@ -368,7 +368,7 @@ one edge, not just an abstract choice of basis in an isomorphic group.
 
 Source: Derived here for the problem posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
-edition, §2.1, Exercise 4, p. 131, using the cycle quotient on pp. 104–105. -/
+edition, §2.1, Exercise 4, p. 131, using the description of a cycle class on p. 106. -/
 theorem edge_cycle {a b : Fin (n + 1)} (h : a < b) :
     (chains R n).liftCycles (face R (edge h)) 0 (by simp) (by rw [edge_boundary, comp_zero]) ≫
       (chains R n).homologyπ 1 = edgeClass R h := by
@@ -377,11 +377,11 @@ theorem edge_cycle {a b : Fin (n + 1)} (h : a < b) :
   rw [Category.assoc, HomologicalComplex.homology_π_ι, ← Category.assoc,
     HomologicalComplex.liftCycles_i, Category.assoc, Iso.inv_hom_id, Category.comp_id]; rfl
 
-abbrev vertices (n : ℕ) := ∐ fun _ : Fin (n + 1) ↦ R
+private abbrev vertices (n : ℕ) := ∐ fun _ : Fin (n + 1) ↦ R
 
-def augmentation (n : ℕ) : vertices R n ⟶ R := Sigma.desc fun _ ↦ 𝟙 R
+def augmentation (n : ℕ) : (∐ fun _ : Fin (n + 1) ↦ R) ⟶ R := Sigma.desc fun _ ↦ 𝟙 R
 
-abbrev atom (i : Fin (n + 1)) := Sigma.ι (fun _ : Fin (n + 1) ↦ R) i
+private abbrev atom (i : Fin (n + 1)) := Sigma.ι (fun _ : Fin (n + 1) ↦ R) i
 private def put (n : ℕ) : V R n ⟶ vertices R n := Sigma.desc fun i ↦ atom R i.succ - atom R 0
 private def forgetFirst (n : ℕ) : vertices R n ⟶ V R n := Sigma.desc (mark R)
 
@@ -413,7 +413,7 @@ private def kernelIso (n : ℕ) : V R n ≅ kernel (augmentation R n) where
       Preadditive.comp_sub, Category.comp_id, ← Category.assoc, kernel.condition, zero_comp,
       sub_zero]
 
-/-- **First homology is the group of vertex charges of total zero.**
+/-- **First homology is the kernel of the vertex-sum map.**
 For the vertex quotient of an ordered simplex the degree-one homology identifies
 with the kernel of the sum from one copy of $R$ per original vertex to $R$. No
 vertex is discarded from this description.
@@ -425,7 +425,8 @@ def chargeIso (n : ℕ) : (chains R n).homology 1 ≅ kernel (augmentation R n) 
   firstCoordinate R n ≪≫ kernelIso R n
 
 theorem edge_charge {a b : Fin (n + 1)} (h : a < b) :
-    edgeClass R h ≫ (chargeIso R n).hom ≫ kernel.ι _ = atom R b - atom R a := by
+    edgeClass R h ≫ (chargeIso R n).hom ≫ kernel.ι _ =
+      Sigma.ι (fun _ : Fin (n + 1) ↦ R) b - Sigma.ι (fun _ : Fin (n + 1) ↦ R) a := by
   change _ ≫ ((firstCoordinate R n).hom ≫ kernel.lift _ _ _) ≫ _ = _
   rw [Category.assoc, kernel.lift_ι, ← Category.assoc, edge_read, Preadditive.sub_comp,
     mark_put, mark_put]; abel
