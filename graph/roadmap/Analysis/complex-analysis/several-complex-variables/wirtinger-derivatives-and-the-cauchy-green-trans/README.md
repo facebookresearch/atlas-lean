@@ -19,3 +19,7 @@
 - [Differentiation under the parameterised transform](fderiv-cauchy-green-transform-param-appl.md)
 - [The parameterised transform solves the `∂̄`-equation](bar-deriv-cauchy-green-transform-param.md)
 - [Wirtinger derivatives under the parameterised transform](bar-deriv-along-cauchy-green-transform-p.md)
+
+## Solving the scalar equation on a domain
+
+- [The global barred equation on a plane domain](the-global-barred-equation-on-an-arbitrary-plane-domain.md)
