@@ -57,10 +57,8 @@ private lemma charge_le_large {X : Type*} {b : ℝ≥0} (hb : 1 ≤ b) (s : Set 
 Fix a set $X$ and a finite real number $b\ge1$. An outer measure on $X$ assigns mass zero to
 the empty set, one to every nonempty finite set, and $b$ to each infinite set.
 
-Source: the example for $b=2$ on the positive integers is given in the hint on p. 421 to the
-question posed as an exercise in Richard F. Bass, *Real Analysis for Graduate Students*,
-version 5.0, §4.6, Exercise 4.17(1), p. 41, https://bass.math.uconn.edu/. The parameter and
-arbitrary underlying set are derived here. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §4.6,
+Exercise 4.17(1), p. 41, hint p. 421. -/
 @[expose] noncomputable def finiteInfiniteOuterCharge (X : Type*) (b : ℝ≥0) (hb : 1 ≤ b) :
     OuterMeasure X where
   measureOf s := by
@@ -101,9 +99,8 @@ For every parameter $b\ge1$ in the finite/infinite outer charge on $X$, a subset
 Carathéodory measurable exactly when it is empty or equals $X$. A two-point test set
 straddling any other subset has charge one, although its two pieces have charge one each.
 
-Source: derived here for the outer measure modeled on the hint on p. 421 for the question
-posed as an exercise in Richard F. Bass, *Real Analysis for Graduate Students*, version 5.0,
-§4.6, Exercise 4.17(1), p. 41, https://bass.math.uconn.edu/. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §4.6,
+Exercise 4.17(1), p. 41, hint p. 421. -/
 theorem finiteInfiniteOuterCharge_caratheodory_iff {X : Type*} {b : ℝ≥0} (hb : 1 ≤ b) (s : Set X) :
     MeasurableSet[(finiteInfiniteOuterCharge X b hb).caratheodory] s ↔ s = ∅ ∨ s = univ := by
   let : MeasurableSpace X := (finiteInfiniteOuterCharge X b hb).caratheodory
@@ -131,9 +128,8 @@ The initial segments $\{0,\ldots,n\}$ increase to the whole space but their mass
 converge to its mass. The tails $\{n,n+1,\ldots\}$ decrease to the empty set but their
 masses do not converge to zero.
 
-Source: posed as an exercise in Richard F. Bass, *Real Analysis for Graduate Students*,
-version 5.0, §4.6, Exercise 4.17(1), p. 41, https://bass.math.uconn.edu/. The hint on p. 421
-gives both the three set values and the two sequences; here indexing starts at zero. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §4.6,
+Exercise 4.17(1), p. 41, hint p. 421. -/
 theorem finiteInfiniteOuterCharge_not_continuous_monotone :
     let m := finiteInfiniteOuterCharge ℕ 2 (by norm_num)
     m univ = 2 ∧ Monotone (Iic : ℕ → Set ℕ) ∧ (⋃ n : ℕ, Iic n) = univ ∧
@@ -163,10 +159,9 @@ If the charge $b$ of infinite sets is greater than one, there is no measure on t
 numbers, for any choice of measurable sets, whose outer measure is the finite/infinite charge.
 Indeed, the outer measure of an actual measure is continuous from below on arbitrary subsets.
 
-Source: derived here by combining the construction in the hint on p. 421 with the contrast
-posed as an exercise in Richard F. Bass, *Real Analysis for Graduate Students*, version 5.0,
-§4.6, Exercise 4.17(1)–(2), p. 41, https://bass.math.uconn.edu/. The continuity statement
-for a measure is already available in Mathlib, even without a bound on total mass. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §4.6,
+Exercise 4.17(1)–(2), p. 41, hint p. 421. The continuity statement for a measure is already
+available in Mathlib, even without a bound on total mass. -/
 theorem finiteInfiniteOuterCharge_ne_toOuterMeasure {b : ℝ≥0} (hb : 1 < b)
     (m : MeasurableSpace ℕ) (μ : @Measure ℕ m) :
     finiteInfiniteOuterCharge ℕ b hb.le ≠ μ.toOuterMeasure := by
