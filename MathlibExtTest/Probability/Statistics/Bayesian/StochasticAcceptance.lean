@@ -32,4 +32,25 @@ example (μ : Measure Bool) [IsProbabilityMeasure μ] :
   have hZ : 0 < ∫⁻ θ, ∫⁻ y, (L (θ, y) : ℝ≥0∞) ∂Kernel.id θ ∂μ := by simp [hq]
   have hbound (x : Bool × Bool) : L x ≤ 2 := by dsimp [L]; split <;> norm_num
   have h := (exact_noisy_abc μ Kernel.id L hL (c := 2) (by norm_num) hbound hZ).2
-  simpa [L, hq, apply_ite] using h
+  simp only [hq] at h
+  simpa [L, apply_ite] using h
+
+-- For a stochastic Boolean simulator, accepting matches weights θ by the probability that
+-- its own simulator returns θ, not by its unconditional frequency in the simulated outputs.
+example (μ : Measure Bool) [IsProbabilityMeasure μ] (κ : Kernel Bool Bool) [IsMarkovKernel κ]
+    (he : 0 < ∫⁻ θ, κ θ {θ} ∂μ) :
+    let P := (μ ⊗ₘ κ).prod (volume : Measure I)
+    let A := {z : (Bool × Bool) × I | (z.2 : ℝ) ≤ if z.1.1 = z.1.2 then 1 else 0}
+    (P[|A]).fst.fst = (∫⁻ θ, κ θ {θ} ∂μ)⁻¹ • μ.withDensity (fun θ ↦ κ θ {θ}) := by
+  let L : Bool × Bool → ℝ≥0 := fun x ↦ if x.1 = x.2 then 1 else 0
+  have hq (θ : Bool) : (∫⁻ y, (L (θ, y) : ℝ≥0∞) ∂κ θ) = κ θ {θ} := by
+    calc
+      _ = ∫⁻ y, ({θ} : Set Bool).indicator (fun _ ↦ (1 : ℝ≥0∞)) y ∂κ θ := by
+        refine lintegral_congr fun y ↦ ?_
+        by_cases h : y = θ <;> simp [L, h, eq_comm]
+      _ = _ := by rw [lintegral_indicator (measurableSet_singleton θ), setLIntegral_const, one_mul]
+  have hbound (x : Bool × Bool) : L x ≤ 1 := by dsimp [L]; split <;> norm_num
+  have hZ : 0 < ∫⁻ θ, ∫⁻ y, (L (θ, y) : ℝ≥0∞) ∂κ θ ∂μ := by simpa only [hq] using he
+  have h := (exact_noisy_abc μ κ L Measurable.of_discrete (c := 1) zero_lt_one hbound hZ).2
+  simp only [hq] at h
+  simpa [L, apply_ite] using h
