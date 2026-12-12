@@ -12,14 +12,6 @@ and $|N(T)| < |S| + 2n/2^{|T|}$ except with probability at most $\exp(-2n/4^{|T|
 
 Every vertex of $S \setminus T$ survives, and an outside vertex survives exactly when its $|T|$ edges into $T$ are all present; these edge blocks are disjoint across vertices, so the indicators are independent. Hoeffding's inequality gives both tails. The exposure coupling resamples only edges not touching $T$, which leaves $N(T)$ unchanged.
 
-## Depends on
-
-- [Planted clique model, search and detection problems](planted-clique-model.md)
-
-## Proof depends on
-
-- [Hoeffding's inequality for averages of bounded variables](../../../Probability/concentration-inequalities/hoeffding-s-inequality/measure-real-avg-sub-ge-le.md)
-
 ## Sources
 
 - Noga Alon, Michael Krivelevich and Benny Sudakov, "Finding a large hidden clique in a random graph", Random Structures & Algorithms 13(3-4), 1998.
