@@ -7,7 +7,8 @@ Here hyperbolicity in a candidate time covector $e$ would require $Q(e)\ne0$ and
 ## Depends on
 
 - [Quadratic form of a real square matrix](../../../LinearAlgebra/bilinear-and-quadratic-forms/quadratic-forms-of-real-matrices-under-congruenc/quad-form.md): the principal polynomial evaluates the real symmetric coefficient matrix on a covector.
-- [Model space $\mathbb{R}^d$ of the Cauchy–Kovalevskaya problem](e.md): the space of independent variables is finite-dimensional and real; in linear coordinates its covectors are real tuples.
+- [Eigenvalues of a linear map](../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/eigenvalues.md): the positive and negative eigenvalues are those of the real symmetric coefficient matrix, counted with multiplicity.
+- [Hyperbolicity in a real direction](../../../Combinatorics/elementary-enumeration/analytic-combinatorics/smooth-multiple-and-cone-point-asymptotics/cone-point-asymptotics/hyperbolicity-in-a-real-direction.md): in coordinates a time covector is a real tuple; this is the real-root test for the homogeneous principal polynomial, allowing repeated roots.
 
 ## Proof depends on
 
