@@ -12,11 +12,13 @@ $$
 
 The **proportional asymptotic regime** takes $n, N, d \to \infty$ with $N / d \to \psi_1 \in (0, \infty)$ and $n / d \to \psi_2 \in (0, \infty)$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Ridge estimate](../../least-squares-ridge-and-lasso-regression/ridge-estimate.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Ridge estimate](../../least-squares-ridge-and-lasso-regression/ridge-estimate.md)
 
