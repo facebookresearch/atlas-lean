@@ -14,12 +14,13 @@ public import MathlibExt.Probability.RandomWalkTailMeasurability
 /-!
 # Correlated errors when fitting cumulative incidence
 
-Independent, square-integrable per-period errors with positive variances accumulate into
-partial-sum errors whose variance is the cumulative variance. For positive horizons
-`0 < s < t`, nested partial sums covary by the earlier cumulative variance, and their
-population correlation is the square root of the ratio of cumulative variances. This
-correlation is positive, so the two sums are dependent. With constant positive period
-variance, consecutive correlation at `t ≥ 2` is `√ ((t - 1) / t)` and tends to `1`.
+Independent, square-integrable per-period errors on a probability space, with positive
+variances, accumulate into partial-sum errors whose variance is the cumulative variance.
+For positive horizons `0 < s < t`, nested partial sums covary by the earlier cumulative
+variance, and their population correlation is the square root of the ratio of cumulative
+variances. This correlation is positive, so the two sums are dependent. With constant
+positive period variance, consecutive correlation at `t ≥ 2` is `√ ((t - 1) / t)` and tends
+to `1`.
 
 Source: A. A. King, M. Domenech de Cellès, F. M. G. Magpantay and P. Rohani,
 "Avoidable errors in the modelling of outbreaks of emerging pathogens, with special reference
