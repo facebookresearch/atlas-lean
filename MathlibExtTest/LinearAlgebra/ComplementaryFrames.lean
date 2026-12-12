@@ -15,7 +15,7 @@ import Mathlib.Analysis.Normed.Module.FiniteDimension
 
 open ContinuousLinearMap
 
-private noncomputable def diagonal : ℝ →L[ℝ] ℝ × ℝ := (id ℝ ℝ).prod (id ℝ ℝ)
+private noncomputable def diagonal : ℝ →L[ℝ] ℝ × ℝ := (ContinuousLinearMap.id ℝ ℝ).prod (ContinuousLinearMap.id ℝ ℝ)
 
 private noncomputable def horizontal : ℝ →L[ℝ] ℝ × ℝ := inl ℝ ℝ ℝ
 

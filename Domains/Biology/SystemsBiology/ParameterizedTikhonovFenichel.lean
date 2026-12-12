@@ -241,12 +241,12 @@ blocks are `I − P₁ A⁻¹ G` and `P₁ A⁻¹`, including the coordinate-sub
 Sources: Feliu, Kruff and Walcher, *Tikhonov–Fenichel Reduction for Parameterized Critical
 Manifolds*, Corollary 1 and Remark 4(c), doi:10.1007/s00332-020-09610-3. -/
 theorem graph_coordinateFormula (G : S →L[ℝ] F) (P₁ : F →L[ℝ] S) (P₂ : F →L[ℝ] F)
-    (h : (((id ℝ S).prod G).coprod (P₁.prod P₂)).IsInvertible) :
+    (h : (((ContinuousLinearMap.id ℝ S).prod G).coprod (P₁.prod P₂)).IsInvertible) :
     let A := G ∘L P₁ - P₂
-    A.IsInvertible ∧ ∀ u z, ((((id ℝ S).prod G).coprod (P₁.prod P₂)).inverse (u, z)).1 =
+    A.IsInvertible ∧ ∀ u z, ((((ContinuousLinearMap.id ℝ S).prod G).coprod (P₁.prod P₂)).inverse (u, z)).1 =
       u + P₁ (A.inverse (z - G u)) := by
   let A := G ∘L P₁ - P₂
-  let C := ((id ℝ S).prod G).coprod (P₁.prod P₂)
+  let C := ((ContinuousLinearMap.id ℝ S).prod G).coprod (P₁.prod P₂)
   have image (s : S) (f : F) : C (s, f) = (s + P₁ f, G s + P₂ f) := rfl
   have hs : Surjective A := by
     intro y

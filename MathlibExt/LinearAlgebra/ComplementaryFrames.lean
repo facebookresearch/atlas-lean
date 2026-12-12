@@ -48,7 +48,7 @@ Sources: Feliu, Kruff and Walcher, *Tikhonov–Fenichel Reduction for Parameteri
 Manifolds*, Theorem 1(c), doi:10.1007/s00332-020-09610-3; operator form derived here. -/
 theorem eq_fst_comp_inverse_coprod_iff {D : S →L[𝕜] E} {P : F →L[𝕜] E}
     (h : (D.coprod P).IsInvertible) (T : E →L[𝕜] S) :
-    T = fst 𝕜 S F ∘L (D.coprod P).inverse ↔ T ∘L D = id 𝕜 S ∧ T ∘L P = 0 := by
+    T = fst 𝕜 S F ∘L (D.coprod P).inverse ↔ T ∘L D = ContinuousLinearMap.id 𝕜 S ∧ T ∘L P = 0 := by
   have coords (s : S) (f : F) : (fst 𝕜 S F ∘L (D.coprod P).inverse) (D s + P f) = s :=
     congrArg Prod.fst (h.inverse_apply_self (s, f))
   constructor
@@ -58,7 +58,7 @@ theorem eq_fst_comp_inverse_coprod_iff {D : S →L[𝕜] E} {P : F →L[𝕜] E}
   · rintro ⟨ht, hp⟩
     ext x
     obtain ⟨⟨s, f⟩, rfl⟩ := h.surjective x
-    change T (D s + P f) = _
+    change T (D s + P f) = (fst 𝕜 S F ∘L (D.coprod P).inverse) (D s + P f)
     rw [coords, map_add, show T (D s) = s from DFunLike.congr_fun ht s,
       show T (P f) = 0 from DFunLike.congr_fun hp f, add_zero]
 
