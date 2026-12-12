@@ -1,6 +1,6 @@
 # Phased hinted Boolean matrix products
 
-Take $n\ge1$. Width parameters are $t=\lfloor n^\tau\rfloor$ or $t_a=\lfloor n^{\tau_a}\rfloor$. Each phase has one fixed program of the restricted word RAM and inherits memory from the last. Its input is supplied only at the start of the phase in the next unused cells following earlier inputs (overwriting whatever was there), and every phase must accept. Its time bound has form $C(n^a+1)$ with one common $C$; initialization time is uncharged and allowable width is every $W\ge b(\lfloor\log_2 n\rfloor+1)$. The first phase receives the dimensions and takes polynomial time.
+Take $n\ge1$. Width parameters are $t=\lfloor n^\tau\rfloor$ or $t_a=\lfloor n^{\tau_a}\rfloor$. Each phase has one fixed program of the restricted word RAM. Before the first phase's input is written, every memory cell holds zero. Each later phase retains the memory left by the preceding phase. Its input is supplied only at the start of the phase in the next unused cells following earlier inputs (overwriting whatever was there), and every phase must accept. Its time bound has form $C(n^a+1)$ with one common $C$; initialization time is uncharged and allowable width is every $W\ge b(\lfloor\log_2 n\rfloor+1)$. The first phase receives the dimensions and takes polynomial time.
 
 - **Vector hint:** phase 1 also receives an $n\times t$ Boolean matrix $M$, phase 2 a $t\times n$ matrix $V$, phase 3 a column index $i$. Output the column $MV_{*,i}$ over the Boolean semiring.
 - **Matrix-vector hint:** phase 1 also receives $N$ of shape $n\times n$ and $V$ of shape $t\times n$, phase 2 a list $I$ of $t$ column indices into $N$, phase 3 a column index $j$. Output $N_{*,I}V_{*,j}$.
@@ -12,7 +12,13 @@ The source is an unrefereed preprint; a Lean formalization states these definiti
 
 ## Depends on
 
-- [Restricted integer word RAM](restricted-integer-word-ram.md)
+- [Bounded execution of a restricted word-RAM program](bounded-word-ram-execution.md)
+- [Initial memory for a list of input words](word-ram-input-memory.md)
+- [Admissible word widths](admissible-word-width.md)
+
+## Proof depends on
+
+None.
 
 ## Expansion
 
