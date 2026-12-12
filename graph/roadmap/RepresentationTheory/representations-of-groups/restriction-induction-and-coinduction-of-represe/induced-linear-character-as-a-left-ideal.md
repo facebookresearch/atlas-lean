@@ -19,5 +19,5 @@ Then $\operatorname{Ind}_K^G\mathbb{C}_\chi$ is naturally isomorphic, as a $G$-r
 
 ## Sources
 
-- P. Etingof et al., [*Introduction to representation theory*](https://math.mit.edu/~etingof/reprbook.pdf), §5.8, Exercise 5.8.5, p. 108. The function model and its coset coordinates are Definition 5.8.1 and Remark 5.8.3 on the same page; the group-algebra basis is Example 2.2.4(5), p. 9.
+- P. Etingof et al., [*Introduction to representation theory*](https://math.mit.edu/~etingof/reprbook.pdf), §5.8, Definition 5.8.1, Remark 5.8.3 and Exercise 5.8.5, p. 108; Example 2.2.4(5), p. 9.
 - F. Scarabotti and F. Tolli, [*Induced representations and harmonic analysis on finite groups*](https://iris.uniroma1.it/bitstream/11573/911527/1/IndRepHarmAn.pdf), Monatsh. Math. 181 (2016), §5, Proposition 5.2(a–b), pp. 949–950, and the left-ideal identification on p. 951. For $V=\mathbb{C}_\chi$ and $v=1$, their idempotent has coefficient $\psi(s)=\chi(s)^{-1}/|K|$ on $K$ and is zero off $K$.

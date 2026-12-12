@@ -48,8 +48,9 @@ sum of the cubes of the odd-degree Fourier coefficients. The identity includes d
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, §7.4, Proposition 7.46, p. 193, and equation (7.4) at zero noise, p.
-194.
-This is the exact probability identity; no upper bound by a maximum is asserted. -/
+194. This is the exact probability identity; no upper bound by a maximum is asserted. The
+positive-dimensional test and cubic-sum identity are stated there; the zero-dimensional
+endpoint is proved here. -/
 theorem odd_blr_acceptance {n : ℕ} (f : BoolCube n → ℝ) (hf : ∀ x, f x = 1 ∨ f x = -1) :
     (𝔼 b : Bool, 𝔼 x, 𝔼 y, if f x * f y * f (cubeMul (cubeMul x y) (fun _ => b)) = cubeVal b
       then (1 : ℝ) else 0) = 1 / 2 + (1 / 2) * ∑ S with Odd S.card, boolFourierCoeff n f S ^ 3 := by

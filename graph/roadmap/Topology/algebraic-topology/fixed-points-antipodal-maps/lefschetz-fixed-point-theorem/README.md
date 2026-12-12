@@ -18,7 +18,7 @@ This number is homotopy invariant. For a cellular self-map of a finite CW comple
 
 ## Consequences
 
-- A self-map of $S^n$, $n\ge1$, of degree $d$ has Lefschetz number $1+(-1)^n d$. If its degree is different from that of the antipodal map, it must have a fixed point.
+- A self-map of $S^n$, $n\ge1$, of degree $d$ has Lefschetz number $1+(-1)^n d$. If its degree is different from that of the antipodal map, it must have a fixed point (Hatcher, [§2.2, degree properties (f) and (g), pp. 134–135](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=143)).
 - On a **closed**, connected, orientable surface of genus $g\ge2$, any self-map homotopic to the identity has a fixed point. Its Lefschetz number is $2-2g$.
 
 ## Worked example

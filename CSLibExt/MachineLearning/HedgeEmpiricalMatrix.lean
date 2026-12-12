@@ -27,7 +27,10 @@ fixed response to the empirical row distribution by no more than $\sqrt{T\log(n)
 minimum over column distributions is attained by a pure column.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' version of December 13, 2016, §18.4, Proposition 18.4.1 and its proof, pp. 321–322. -/
+authors' version of December 13, 2016, §18.4, Proposition 18.4.1 and its proof, pp. 321–322.
+The proposition bounds expected cumulative loss in its finite matrix game, and its proof
+identifies the pure-column minimum. The explicit unit-weight calculation with natural
+logarithm, including the single-column zero-rate case, is verified here. -/
 theorem empirical_matrix_loss_bound {m n T : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
     (hA : ∀ i j, 0 ≤ A i j ∧ A i j ≤ 1) (hn : 0 < n) (hT : 0 < T) (row : Fin T → Fin m) :
     let e := empiricalStrategy hT row

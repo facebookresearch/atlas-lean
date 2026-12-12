@@ -54,4 +54,4 @@ The source's proof (Appendix C.1):
 
 ## Sources
 
-- T. Sarver, "Anticipating regret: why fewer options may be better", *Econometrica* 76(2) (2008), 263–305, <https://doi.org/10.1111/j.1468-0262.2008.00834.x>, Section 2 (prizes, menus, Hausdorff metric and mixtures; Section 2.1, the normalized set $\mathcal U$ (1) and Definition 1 with (2)–(3); Section 2.2, Axioms 1–4, the Lipschitz condition compared against the page image), Section 3.1 (Theorem 1). The page takes menus nonempty.
+- T. Sarver, "Anticipating regret: why fewer options may be better", *Econometrica* 76(2) (2008), 263–305, <https://doi.org/10.1111/j.1468-0262.2008.00834.x>, Section 2 (prizes, menus, Hausdorff metric and mixtures; Section 2.1, the normalized set $\mathcal U$ (1) and Definition 1 with (2)–(3); Section 2.2, Axioms 1–4, the Lipschitz condition compared against the page image), Section 3.1 (Theorem 1). The page takes menus nonempty. (not read; unverified)

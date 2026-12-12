@@ -37,8 +37,9 @@ $1-\varepsilon$ with $\varepsilon<1/2$, then some allowed parity disagrees with 
 at most an $\varepsilon$ fraction of the cube.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §7.5, Exercise 7.15(a), p. 197, with §1.6, Theorem 1.30, pp. 32–33.
-The soundness assertion here is restricted to acceptance above one half. -/
+May 2021 edition, Exercise 7.15(a), p. 197, asks for a three-query, rate-one tester for
+parities annihilating a binary subspace. Theorem 1.30, pp. 32–33, is the BLR linearity bound.
+The homomorphism-sampled test and its guarantee for acceptance above one half are proved here. -/
 theorem quotient_parity_test {n : ℕ} {G : Type*} [Group G] [Fintype G] (θ : G → BoolCube n)
     (hom : ∀ a b, θ (a * b) = cubeMul (θ a) (θ b)) :
     let allowed := fun S : Finset (Fin n) => ∀ r, cubeChi n S (θ r) = 1
