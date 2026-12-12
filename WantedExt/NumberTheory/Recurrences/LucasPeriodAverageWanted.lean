@@ -22,8 +22,6 @@ public import Mathlib.GroupTheory.OrderOfElement
 public import Mathlib.NumberTheory.LegendreSymbol.JacobiSymbol
 public import Mathlib.NumberTheory.Padics.PadicVal.Defs
 public import Mathlib.RingTheory.Coprime.Basic
-import Mathlib.Tactic.IntervalCases
-import Mathlib.Tactic.NormNum
 public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageDegenerateSecondOrderSums
 public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasUSumDvdIffOfPEqOne
 public import MathlibExt.NumberTheory.Recurrences.LucasDoublingDivisibility
@@ -138,7 +136,8 @@ theorem lucasURestrictedPeriod_one (params : LucasSequenceParams) :
     lucasURestrictedPeriod params 1 = 1 := by
   have h1 : 1 ∈ {s : ℕ | 0 < s ∧ ((1 : ℕ) : ℤ) ∣ lucasU params s ∧
       IsCoprime (lucasU params (s + 1)) ((1 : ℕ) : ℤ)} :=
-    ⟨Nat.one_pos, by simp, by simp [isCoprime_one_right]⟩
+    ⟨Nat.one_pos, by rw [Nat.cast_one]; exact one_dvd _,
+      by rw [Nat.cast_one]; exact isCoprime_one_right⟩
   exact le_antisymm (Nat.sInf_le h1) (Nat.sInf_mem ⟨1, h1⟩).1
 
 /-- **Restricted period of the Fibonacci sequence modulo 2.** The least restricted period
@@ -152,18 +151,23 @@ theorem lucasURestrictedPeriod_fibonacciLucasParams_two :
   have hU : ∀ n, lucasU fibonacciLucasParams n = (Nat.fib n : ℤ) := lucasU_fibonacciLucasParams
   have h3 : 3 ∈ {s : ℕ | 0 < s ∧ ((2 : ℕ) : ℤ) ∣ lucasU fibonacciLucasParams s ∧
       IsCoprime (lucasU fibonacciLucasParams (s + 1)) ((2 : ℕ) : ℤ)} := by
-    refine ⟨by norm_num, ?_, ?_⟩
+    refine ⟨Nat.succ_pos 2, ?_, ?_⟩
     · rw [hU]; decide
     · rw [hU, Int.isCoprime_iff_gcd_eq_one]
       decide
-  refine le_antisymm (Nat.sInf_le h3) ?_
-  set S := {s : ℕ | 0 < s ∧ ((2 : ℕ) : ℤ) ∣ lucasU fibonacciLucasParams s ∧
-      IsCoprime (lucasU fibonacciLucasParams (s + 1)) ((2 : ℕ) : ℤ)} with hS
-  obtain ⟨hpos, hdvd, -⟩ : sInf S ∈ S := Nat.sInf_mem ⟨3, h3⟩
+  refine le_antisymm (Nat.sInf_le h3) (le_csInf ⟨3, h3⟩ fun s hs => ?_)
+  obtain ⟨hpos, hdvd, -⟩ := hs
+  rw [hU] at hdvd
   by_contra hlt
-  have hlt' : sInf S < 3 := by omega
-  generalize sInf S = k at hpos hdvd hlt'
-  interval_cases k <;> simp [hU] at hdvd
+  have hle : s ≤ 2 := Nat.le_of_lt_succ (Nat.lt_of_not_le hlt)
+  have h12 : Nat.fib s = 1 := by
+    rcases Nat.lt_or_ge s 2 with h | h
+    · obtain rfl := Nat.le_antisymm (Nat.le_of_lt_succ h) hpos
+      rfl
+    · obtain rfl := Nat.le_antisymm hle h
+      rfl
+  rw [h12] at hdvd
+  exact absurd hdvd (by decide)
 
 /-- **The Lucas period set contains $1$.** For all integers $P, Q$ with $Q \ne 0$, the number $1$
 lies in the Lucas period set $S(U)$ of $U = U(P, Q)$: the set of positive integers $n$ coprime to
@@ -172,7 +176,8 @@ $Q$ whose period $\pi_U(n)$ modulo $n$ divides $n$.
 Source: Michal Křížek and Lawrence Somer, *Period Lengths Modulo n and Average of Terms of
 Second Order Linear Recurrences*, INTEGERS 24 (2024), Article A36, Remark 2.2. -/
 theorem one_mem_lucasPeriodSet (params : LucasSequenceParams) : 1 ∈ lucasPeriodSet params :=
-  ⟨Nat.one_pos, by simp [isCoprime_one_left], by simp [lucasUPeriod_one]⟩
+  ⟨Nat.one_pos, by rw [Nat.cast_one]; exact isCoprime_one_left,
+    by rw [lucasUPeriod_one]⟩
 
 /-- **The Lucas average set contains $1$.** For all integers $P, Q$ with $Q \ne 0$, the number $1$
 lies in the Lucas average set $S'(U)$ of $U = U(P, Q)$: the set of $n$ in the Lucas period set
@@ -192,7 +197,8 @@ Source: Michal Křížek and Lawrence Somer, *Period Lengths Modulo n and Averag
 Second Order Linear Recurrences*, INTEGERS 24 (2024), Article A36, Remark 2.2. -/
 theorem one_mem_lucasIndexDivisibleSet (params : LucasSequenceParams) :
     1 ∈ lucasIndexDivisibleSet params :=
-  ⟨Nat.one_pos, by simp [isCoprime_one_left], by simp⟩
+  ⟨Nat.one_pos, by rw [Nat.cast_one]; exact isCoprime_one_left,
+    by rw [Nat.cast_one]; exact one_dvd _⟩
 
 /-- **The average at $n = 1$ is integral.** For integers $P$ and $Q \ne 0$, every integer
 sequence $(w_k)_{k \ge 0}$ with $w_{k+2} = P w_{k+1} - Q w_k$ for all $k$ satisfies $1 \mid w_1$;
@@ -331,9 +337,11 @@ Second Order Linear Recurrences*, INTEGERS 24 (2024), Article A36, Remark 2.4 an
 (ix). -/
 theorem lucasPeriodOrbitCloses_one_zero (params : LucasSequenceParams) :
     LucasPeriodOrbitCloses params 1 0 :=
-  ⟨⟨0, le_rfl, by simp [lucasUPeriod_one]⟩, fun i hi => by
+  ⟨⟨0, le_rfl, lucasUPeriod_one params⟩, fun i hi => by
     obtain rfl : i = 0 := Nat.le_zero.mp hi
-    simp [isCoprime_one_left]⟩
+    change IsCoprime ((1 : ℕ) : ℤ) params.q
+    rw [Nat.cast_one]
+    exact isCoprime_one_left⟩
 
 /-- **The orbit index of $1$ is zero.** For every Lucas sequence $U = U(P, Q)$, the orbit index
 of $1$ is $\omega(1) = 0$.
