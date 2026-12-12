@@ -6,6 +6,8 @@ Fulek and Pach’s Lemma 2 in [*Thrackles: An Improved Upper Bound*](https://doi
 
 - [The edge bound for triangle-free thrackles](edge-bound.md)
 - [A vertex-minimal counterexample is 2-connected](vertex-minimal-counterexample.md)
+- [Facial walks traverse an even number of twisted edges](facial-walk-twist-parity.md)
+- [Length parity of closed walks in a parity embedding](parity-embedding-closed-walk-twists.md)
 - [Faces of a parity embedding have even size](even-faces.md)
 - [The only short face sizes in a parity-embedded thrackle](short-face-sizes.md)
 - [Every face has first charge at least seven](first-charge-lower-bound.md)
