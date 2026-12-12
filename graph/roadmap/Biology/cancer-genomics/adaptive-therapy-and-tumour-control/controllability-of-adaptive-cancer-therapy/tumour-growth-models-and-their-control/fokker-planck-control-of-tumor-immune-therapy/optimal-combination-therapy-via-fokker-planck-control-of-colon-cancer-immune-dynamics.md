@@ -38,14 +38,12 @@ and every weak state $g$ for that $U$ with the same initial profile.
 
 ## Remarks
 
-The supporting results have their own pages: [well-posedness and nonnegativity](existence-uniqueness-and-nonnegativity-of-the-fokker-planck-state.md),
-[conservation of mass](../../../../../../Analysis/partial-differential-equations/weak-solutions-of-parabolic-equations/integral-eq-integral-initial.md),
-and [$L^2$ stability](l2-stability-of-the-fokker-planck-state.md).
+See [conservation of mass](../../../../../../Analysis/partial-differential-equations/weak-solutions-of-parabolic-equations/integral-eq-integral-initial.md) for Proposition 3.2.
 
 The source's claims beyond the statement above. In §3.2, after (3.6), Roy and
 Pal write: “We now describe the PDF of the stochastic process (3.6), confined
 in a Lipschitz domain $\Omega$, by virtue of a reflecting barrier on
-$\partial\Omega$.” They continue: “Thus, the PDF of $X(t)$ evolves through the
+$\partial\Omega$.” They continue: “Then the PDF of $X(t)$ evolves through the
 following Fokker-Planck (FP) equations”. The linked statement uses the weak
 PDE; it does not assert a correspondence with a reflected stochastic process.
 
