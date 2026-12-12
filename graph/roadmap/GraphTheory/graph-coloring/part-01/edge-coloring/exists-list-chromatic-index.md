@@ -13,4 +13,7 @@ need not be finite.
 
 ## Sources
 
-- O. V. Borodin, A. V. Kostochka and D. R. Woodall, "List edge and list total colourings of multigraphs", Journal of Combinatorial Theory, Series B 71(2):184–204 (1997), Section 1, p. 185, doi:10.1006/jctb.1997.1780; J. McDonald, "On Galvin orientations of line graphs and list-edge-colouring", arXiv:1508.01820v1 (2015), Section 1, p. 1.
+- Fred Galvin, *The List Chromatic Index of a Bipartite Multigraph*, [abstract, p. 153](https://www.sciencedirect.com/science/article/pii/S0095895685710118), defines the list chromatic index for multigraphs using a prescribed list at each edge.
+- Reinhard Diestel, *Graph Theory*, 6th ed., [§5.4, p. 134](https://www.math.uni-hamburg.de/home/diestel/books/graph.theory/preview/Ch5.pdf#page=12), defines the list index via the line graph for simple graphs.
+- O. V. Borodin, A. V. Kostochka and D. R. Woodall, "List edge and list total colourings of multigraphs", Journal of Combinatorial Theory, Series B 71(2):184–204 (1997), Section 1, p. 185, doi:10.1006/jctb.1997.1780.
+- J. McDonald, "On Galvin orientations of line graphs and list-edge-colouring", arXiv:1508.01820v1 (2015), Section 1, p. 1.
