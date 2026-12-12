@@ -339,10 +339,11 @@ of $m \in \{1, \dots, n_k\}$ such that $m/n_k$ cannot be written with denominato
 $j < k$: the reduced denominator $n_k/\gcd(m, n_k)$ divides no $n_j$ with $j < k$.
 
 This proves [Erdős Problem 1000](https://www.erdosproblems.com/1000) in the original
-representability formulation of Erdős's paper (the definition preceding (20)). The Erdős Problems
-record (page read 10 December 2026) states the problem with the reduced denominator required to
-differ from every earlier $n_j$, and notes that Haight proved that such a sequence exists, contrary
-to Erdős's expectation; it does not state the representability formulation used here.
+representability formulation of Erdős's paper (the definition preceding (20)) (not read;
+unverified). The Erdős Problems record (page read 10 December 2026) states the problem with the
+reduced denominator required to differ from every earlier $n_j$, and notes that Haight proved
+that such a sequence exists, contrary to Erdős's expectation; it does not state the
+representability formulation used here.
 
 Source: T. F. Bloom, Erdős Problems, Problem #1000, https://www.erdosproblems.com/1000.
 
