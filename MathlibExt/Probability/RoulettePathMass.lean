@@ -186,16 +186,19 @@ theorem sum_stoppedMass_add_survival {S : Type*} [Fintype S] [DecidableEq S] (q 
       have h := survivalMass_stoppedMass q Q hrow i n
       linear_combination ih + h
 
+/-- The survival weight of a path is nonnegative when every kernel entry `Q a b` is
+nonnegative. -/
+private theorem survivalWeight_nonneg {S : Type*} (Q : S → S → ℝ) (hQ : ∀ a b : S, 0 ≤ Q a b)
+    {n : ℕ} (x : Fin (n + 1) → S) : 0 ≤ survivalWeight Q x :=
+  Finset.prod_nonneg fun k _ => hQ (x k.castSucc) (x k.succ)
+
 theorem survivalMass_nonneg {S : Type*} [Fintype S] [DecidableEq S] (Q : S → S → ℝ)
     (hQ : ∀ a b : S, 0 ≤ Q a b) (i : S) (n : ℕ) :
     0 ≤ survivalMass Q i n := by
   unfold survivalMass
   apply Finset.sum_nonneg
   intro x _
-  split_ifs with h
-  · unfold survivalWeight
-    exact Finset.prod_nonneg fun k _ => hQ _ _
-  · exact le_rfl
+  exact ite_nonneg (survivalWeight_nonneg Q hQ x) le_rfl
 
 theorem stoppedMass_nonneg {S : Type*} [Fintype S] [DecidableEq S] (q : S → ℝ) (Q : S → S → ℝ)
     (hq : ∀ a : S, 0 ≤ q a) (hQ : ∀ a b : S, 0 ≤ Q a b) (i : S) (n : ℕ) :
@@ -203,10 +206,8 @@ theorem stoppedMass_nonneg {S : Type*} [Fintype S] [DecidableEq S] (q : S → �
   unfold stoppedMass
   apply Finset.sum_nonneg
   intro x _
-  split_ifs with h
-  · unfold completedWeight survivalWeight
-    exact mul_nonneg (hq _) (Finset.prod_nonneg fun k _ => hQ _ _)
-  · exact le_rfl
+  unfold completedWeight
+  exact ite_nonneg (mul_nonneg (hq (x (Fin.last n))) (survivalWeight_nonneg Q hQ x)) le_rfl
 
 theorem survivalMass_le_pow {S : Type*} [Fintype S] [DecidableEq S] (Q : S → S → ℝ) (c : ℝ)
     (hQ : ∀ a b : S, 0 ≤ Q a b) (hrow : ∀ a : S, ∑ b : S, Q a b ≤ c) (i : S)
@@ -224,13 +225,9 @@ theorem survivalMass_le_pow {S : Type*} [Fintype S] [DecidableEq S] (Q : S → S
           (if x 0 = i then survivalWeight Q x * (∑ k, Q (x (Fin.last n)) k) else 0)
           ≤ (if x 0 = i then survivalWeight Q x * c else 0) := by
         intro x
-        by_cases hx : x 0 = i
-        · simp only [ite_eq_left hx]
-          apply mul_le_mul_of_nonneg_left
-          · exact hrow _
-          · unfold survivalWeight
-            exact Finset.prod_nonneg fun k _ => hQ _ _
-        · simp [hx]
+        split_ifs
+        · exact mul_le_mul_of_nonneg_left (hrow (x (Fin.last n))) (survivalWeight_nonneg Q hQ x)
+        · exact le_rfl
       calc ∑ x : Fin (n + 1) → S,
             (if x 0 = i then survivalWeight Q x * (∑ k, Q (x (Fin.last n)) k) else 0)
           ≤ ∑ x : Fin (n + 1) → S, (if x 0 = i then survivalWeight Q x * c else 0) :=
