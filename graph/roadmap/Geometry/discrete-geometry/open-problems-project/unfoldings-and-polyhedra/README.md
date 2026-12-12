@@ -20,6 +20,7 @@
 - TOPP 76: [A cube has six sides in every admissible projection](six-sided-generic-projections-of-a-cube.md)
 - [TOPP 76: Classifying equiprojective polyhedra with a fixed number of sides](fixed-k-equiprojectivity-classification-question.md)
 - [TOPP 76: An $n$-gonal prism is $(n+2)$-equiprojective](prism-shadow-side-count.md)
+- [TOPP 76: Zonotope projections](zonotope-projections/README.md)
 - TOPP 77: [Single-path unfoldings of convex polyhedra](single-path-unfoldings-of-convex-polyhedra.md)
 
 - [Compensating edge–face pairs of a convex polyhedron](compensating-edge-face-pairs.md)

@@ -4,6 +4,13 @@
 
 The [compensating-pair characterization](equiprojectivity-criterion-proof/equiprojectivity-by-compensating-pairs-theorem.md) decides whether a given polyhedron is equiprojective. The original question asks for all polyhedra at the prescribed count rather than just recognition of equiprojectivity. For example, the [cube gives a six-sided case](six-sided-generic-projections-of-a-cube.md).
 
+## Known constructions
+
+- [Prisms](prism-shadow-side-count.md): an $n$-gonal prism gives $n+2$ sides, so this family realizes every integer $k\ge 5$.
+- [Three-dimensional zonotopes](zonotope-projections/zonotope-equiprojectivity.md): a zonotope with $r$ distinct generator directions gives $2r$ sides.
+
+Neither construction claims to exhaust the polytopes at a fixed side count.
+
 ## Depends on
 
 - [Equiprojective convex polyhedra with a given number of sides](k-equiprojective-convex-polyhedra.md).
