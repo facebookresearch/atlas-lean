@@ -60,7 +60,8 @@ theorem toSimpleGraph_adj {G : Finset (Finset V)} {u v : V} :
 
 /-- **Two-element sets through a given vertex.** If $|e| = 2$ and $v \in e$, then
 $e = \{v, a\}$ for some $a \ne v$. -/
-theorem exists_eq_pair_of_card_eq_two {e : Finset V} {v : V} (he : e.card = 2) (hv : v ∈ e) :
+private theorem exists_eq_pair_of_card_eq_two_of_mem {e : Finset V} {v : V} (he : e.card = 2)
+    (hv : v ∈ e) :
     ∃ a, v ≠ a ∧ e = {v, a} := by
   obtain ⟨x, y, hxy, rfl⟩ := Finset.card_eq_two.mp he
   rcases Finset.mem_insert.mp hv with rfl | hv
@@ -86,7 +87,7 @@ theorem degree_toSimpleGraph [Fintype V] {G : Finset (Finset V)} (hG : ∀ e ∈
     · exact absurd hv.symm hw₁.1
     · exact mem_singleton.1 hw
   · obtain ⟨heG, hve⟩ := mem_filter.1 he
-    obtain ⟨a, hva, rfl⟩ := exists_eq_pair_of_card_eq_two (hG e heG) hve
+    obtain ⟨a, hva, rfl⟩ := exists_eq_pair_of_card_eq_two_of_mem (hG e heG) hve
     exact ⟨a, by rw [SimpleGraph.mem_neighborFinset, toSimpleGraph_adj]; exact ⟨hva, heG⟩, rfl⟩
 
 /-- **Maximum degree of `toSimpleGraph`.** If every edge of $G$ has exactly two vertices and
@@ -125,8 +126,8 @@ theorem edgeColorable_of_edgeLabeling {G : Finset (Finset V)} (hG : ∀ e ∈ G,
   refine ⟨c, fun e he f hf hef hint => ?_⟩
   obtain ⟨v, hv⟩ := hint
   rw [mem_inter] at hv
-  obtain ⟨a, hva, rfl⟩ := exists_eq_pair_of_card_eq_two (hG e he) hv.1
-  obtain ⟨b, hvb, rfl⟩ := exists_eq_pair_of_card_eq_two (hG f hf) hv.2
+  obtain ⟨a, hva, rfl⟩ := exists_eq_pair_of_card_eq_two_of_mem (hG e he) hv.1
+  obtain ⟨b, hvb, rfl⟩ := exists_eq_pair_of_card_eq_two_of_mem (hG f hf) hv.2
   have hab : a ≠ b := by
     rintro rfl
     exact hef rfl

@@ -23,21 +23,28 @@ limitations under the License.
 
 Attribution and modification notice (Apache License 2.0, Section 4):
 taken from leanprover/lean-eval at commit
-38361be884302c7edce1908c4aef8296eb2cb27e, module `LeanEval.Combinatorics.ErdosFaberLovaszConjecture` — annals_erdos_faber_lovasz_conjecture (manifest `manifests/problems/annals_erdos_faber_lovasz_conjecture.toml`, rev 1, submitter David Ledvinka, status active) —
+38361be884302c7edce1908c4aef8296eb2cb27e, module
+`LeanEval.Combinatorics.ErdosFaberLovaszConjecture` — annals_erdos_faber_lovasz_conjecture
+(manifest `manifests/problems/annals_erdos_faber_lovasz_conjecture.toml`, rev 1, submitter
+David Ledvinka, status active) —
 distributed under the Apache License, Version 2.0. lean-eval ships no
 `NOTICE` file. Changes made: converted each `@[eval_problem]` theorem
 into a Batteries `theorem_wanted` (data/instance holes into
 `def_wanted`), replaced `EvalTools.Markers` with
 `Batteries.Util.ProofWanted`, inlined any `LeanEval` helper modules,
-and placed the declarations in the `MathlibExt.Combinatorics.ErdosFaberLovaszConjectureWanted` namespace. Mathematical
+and placed the declarations in the
+`MathlibExt.Combinatorics.ErdosFaberLovaszConjectureWanted` namespace.
+Later the `theorem_wanted` was replaced by a proved theorem. Mathematical
 statements are unchanged. Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku, and D. Osthus, `A proof of the Erdős–Faber–Lovász conjecture`, Annals of Math, 198 (2) 2023. Statement taken from https://github.com/ImperialCollegeLondon/AnnalsChallenge (v1.0.0, e32eb14), AnnalsChallenge/AnnalsOfMathematics/2023-198-2-ErdosFaberLovaszConjecture.lean
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Order.Lattice.Nat
 public import Mathlib.Data.Set.Card
 public import Mathlib.Order.Filter.AtTopBot.Defs
+public import MathlibExt.Combinatorics.LinearHypergraph.Assembly
+public import MathlibExt.Combinatorics.LinearHypergraph.VizingBridge
+public import MathlibExt.Combinatorics.LinearHypergraph.WantedBridge
 
 @[expose] public section
 
@@ -45,8 +52,14 @@ namespace MathlibExt.Combinatorics.ErdosFaberLovaszConjectureWanted
 /-!
 # Main Statement from A proof of the Erdős–Faber–Lovász conjecture
 
-We formalise the statement of the main result from D. Y. Kang, T. Kelly, D. Kühn, A. Methuku, and
+We formalise and prove the main result from D. Y. Kang, T. Kelly, D. Kühn, A. Methuku, and
 D. Osthus, `A proof of the Erdős–Faber–Lovász conjecture`, Annals of Math, 198 (2) 2023.
+
+The proof follows the paper. It is assembled in
+`MathlibExt.Combinatorics.LinearHypergraph.Assembly` (Section 11 of the paper) from the results of
+its Sections 4–10, which live in `MathlibExt.Combinatorics.LinearHypergraph` and
+`MathlibExt.Combinatorics.SimpleGraph`; `MathlibExt.Combinatorics.LinearHypergraph.WantedBridge`
+transfers the finite statement to the form below.
 -/
 
 set_option autoImplicit false
@@ -88,8 +101,13 @@ index at most $n$.
 
 Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku, and D. Osthus, `A proof of the Erdős–Faber–Lovász conjecture`, Annals of Math, 198 (2) 2023. Statement taken from https://github.com/ImperialCollegeLondon/AnnalsChallenge (v1.0.0, e32eb14), AnnalsChallenge/AnnalsOfMathematics/2023-198-2-ErdosFaberLovaszConjecture.lean Via leanprover/lean-eval@38361be, problem `annals_erdos_faber_lovasz_conjecture`.
 -/
-public theorem_wanted theorem_1_1 :
-    ∀ᶠ n in atTop, ∀ 𝓗 : Hypergraph (Fin n), 𝓗.IsLinear → 𝓗.chromaticIndex ≤ n
+theorem theorem_1_1 :
+    ∀ᶠ n in atTop, ∀ 𝓗 : Hypergraph (Fin n), 𝓗.IsLinear → 𝓗.chromaticIndex ≤ n := by
+  open MathlibExt.Combinatorics.LinearHypergraph in
+  filter_upwards [eventually_exists_coloring_of_eventually_edgeColorable
+    (ErdosFaberLovasz.efl_of_statements ErdosFaberLovasz.thm_4_5)] with n hn 𝓗 h𝓗
+  obtain ⟨c, hc⟩ := hn 𝓗 h𝓗
+  exact Nat.sInf_le ⟨⟨c, hc⟩⟩
 
 end ErdosFaberLovaszConjecture
 
