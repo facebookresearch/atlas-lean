@@ -8,6 +8,7 @@ Let $E$ be a preferred extension. It is admissible, so $E \subseteq F_{\mathrm{A
 
 ## Depends on
 
+- [Abstract argumentation frameworks and admissible sets](abstract-argumentation-framework.md)
 - [Complete extensions are the fixed points of the characteristic function](complete-extensions-are-the-fixed-points-of-the-characteristic-function.md)
 
 ## Proof depends on

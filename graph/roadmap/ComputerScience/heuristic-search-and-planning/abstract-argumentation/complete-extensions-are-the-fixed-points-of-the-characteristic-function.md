@@ -4,7 +4,12 @@ Let $\mathrm{AF}$ be an [argumentation framework](abstract-argumentation-framewo
 
 ## Depends on
 
+- [Abstract argumentation frameworks and admissible sets](abstract-argumentation-framework.md)
 - [The characteristic function of an argumentation framework is monotone](characteristic-function-of-an-argumentation-framework.md)
+
+## Proof depends on
+
+None.
 
 ## Sources
 

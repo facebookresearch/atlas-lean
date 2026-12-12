@@ -8,8 +8,14 @@ The source's claims beyond the statement above. On the grounded semantics: "In g
 
 ## Depends on
 
+- [Abstract argumentation frameworks and admissible sets](abstract-argumentation-framework.md)
+- [Least fixed point of a monotone map](../../../Order/fixed-points-domain-theory/knaster-tarski-fixed-point-theorem/lfp.md)
 - [The characteristic function of an argumentation framework is monotone](characteristic-function-of-an-argumentation-framework.md)
 - [Complete extensions are the fixed points of the characteristic function](complete-extensions-are-the-fixed-points-of-the-characteristic-function.md)
+
+## Proof depends on
+
+None.
 
 ## Sources
 

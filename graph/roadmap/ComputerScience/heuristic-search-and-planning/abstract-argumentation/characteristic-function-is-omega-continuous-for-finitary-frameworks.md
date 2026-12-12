@@ -8,9 +8,14 @@ Monotonicity gives the inclusion $\supseteq$. If $A \in F_{\mathrm{AF}}(S)$ for 
 
 ## Remarks
 
-The source's claims beyond the statement above. On the hypothesis: "In general, FAF is not continuous, but if the argumentation framework is finitary then it is." (Section 2.2, before Definition 27.) The source gives an example of a non-finitary framework in its Appendix A.
+The source's claims beyond the statement above. On the hypothesis: "In general, FAF is not continuous, but if the argumentation framework is finitary then it is." (Section 2.2, before Definition 27.) "An example of a non-finitary argumentation framework is given in Appendix A." (Section 2.2, after Lemma 28.)
 
 ## Depends on
+
+- [Abstract argumentation frameworks and admissible sets](abstract-argumentation-framework.md)
+- [The characteristic function of an argumentation framework is monotone](characteristic-function-of-an-argumentation-framework.md)
+
+## Proof depends on
 
 - [The characteristic function of an argumentation framework is monotone](characteristic-function-of-an-argumentation-framework.md)
 

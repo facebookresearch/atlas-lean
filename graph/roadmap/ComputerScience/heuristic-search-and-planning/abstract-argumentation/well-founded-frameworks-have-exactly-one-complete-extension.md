@@ -4,11 +4,19 @@ Let $\mathrm{AF}$ be a *well-founded* [argumentation framework](abstract-argumen
 
 ## Proof
 
-Suppose the grounded extension $\mathrm{GE}$ is not stable, so that $S = \{A \in \mathrm{AR} \setminus \mathrm{GE} : A \text{ is not attacked by } \mathrm{GE}\}$ is nonempty. Each $A \in S$ is not acceptable with respect to $\mathrm{GE}$, since otherwise it would belong to the fixed point $\mathrm{GE}$; so some $B$ attacks $A$ and is not attacked by $\mathrm{GE}$. Then $B \notin \mathrm{GE}$, as $\mathrm{GE}$ is conflict-free, so $B \in S$: each argument of $S$ is attacked by an argument of $S$, which gives an infinite attack sequence, a contradiction. Hence $\mathrm{GE}$ is stable, so it is a preferred extension, since a stable extension is a maximal conflict-free set. A complete extension $E$ contains the least complete extension $\mathrm{GE}$, and is conflict-free while $\mathrm{GE}$ attacks every argument outside $\mathrm{GE}$; so $E = \mathrm{GE}$.
+Suppose the grounded extension $\mathrm{GE}$ is not stable, so that $S = \{A \in \mathrm{AR} \setminus \mathrm{GE} : A \text{ is not attacked by } \mathrm{GE}\}$ is nonempty. Each $A \in S$ is not acceptable with respect to $\mathrm{GE}$, since otherwise it would belong to the fixed point $\mathrm{GE}$; so some $B$ attacks $A$ and is not attacked by $\mathrm{GE}$. Then $B \notin \mathrm{GE}$, since $A$ is not attacked by $\mathrm{GE}$, so $B \in S$: each argument of $S$ is attacked by an argument of $S$, which gives an infinite attack sequence, a contradiction. Hence $\mathrm{GE}$ is stable, so it is a preferred extension, since a stable extension is a maximal conflict-free set. A complete extension $E$ contains the least complete extension $\mathrm{GE}$, and is conflict-free while $\mathrm{GE}$ attacks every argument outside $\mathrm{GE}$; so $E = \mathrm{GE}$.
 
 ## Depends on
 
+- [Abstract argumentation frameworks and admissible sets](abstract-argumentation-framework.md)
+- [Complete extensions are the fixed points of the characteristic function](complete-extensions-are-the-fixed-points-of-the-characteristic-function.md)
+- [Every argumentation framework has a preferred extension; stable extensions are preferred](existence-of-preferred-extensions.md)
 - [The grounded extension is the least complete extension](grounded-extension-is-the-least-complete-extension.md)
+
+## Proof depends on
+
+- [The grounded extension is the least complete extension](grounded-extension-is-the-least-complete-extension.md)
+- [Every argumentation framework has a preferred extension; stable extensions are preferred](existence-of-preferred-extensions.md)
 
 ## Sources
 

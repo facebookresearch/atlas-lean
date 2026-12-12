@@ -1,10 +1,15 @@
 # The complete extensions form a complete semilattice
 
-Let $\mathrm{AF}$ be an [argumentation framework](abstract-argumentation-framework.md). The [complete extensions](complete-extensions-are-the-fixed-points-of-the-characteristic-function.md) of $\mathrm{AF}$ form a complete semilattice with respect to set inclusion: every nonempty family of complete extensions has a greatest lower bound among the complete extensions, and every increasing sequence of complete extensions has a least upper bound.
+Let $\mathrm{AF}$ be an [argumentation framework](abstract-argumentation-framework.md). The [complete extensions](complete-extensions-are-the-fixed-points-of-the-characteristic-function.md) of $\mathrm{AF}$ form a complete semilattice with respect to set inclusion: every nonempty family of complete extensions has a greatest lower bound among the complete extensions, and every increasing sequence of complete extensions has a least upper bound among the complete extensions.
 
 ## Depends on
 
+- [Abstract argumentation frameworks and admissible sets](abstract-argumentation-framework.md)
 - [Complete extensions are the fixed points of the characteristic function](complete-extensions-are-the-fixed-points-of-the-characteristic-function.md)
+
+## Proof depends on
+
+None.
 
 ## Sources
 
