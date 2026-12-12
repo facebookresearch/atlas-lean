@@ -193,3 +193,16 @@ example : reticulationCount normalNet = 1 := by rw [reticulationCount_eq]; decid
 example : leafCount normalNet = 3 := by rw [leafCount_eq]; decide
 
 end DomainsTest.Biology.Phylogenetics.FewReticulationNetworkCounts
+
+open PhylogeneticNetwork
+
+-- Two reticulations precede the third: this is a counterexample for general networks only.
+example : fiveLeafNetwork.Adj 7 9 ∧ fiveLeafNetwork.Adj 8 9 ∧
+    degrees fiveLeafNetwork 7 = (2, 1) ∧ degrees fiveLeafNetwork 9 = (2, 1) := by
+  simp only [degrees, DomainsTest.Biology.Phylogenetics.FewReticulationNetworkCounts.inDegree_eq,
+    DomainsTest.Biology.Phylogenetics.FewReticulationNetworkCounts.outDegree_eq]
+  decide
+
+example : Nat.card ((Equiv.Perm (Fin 5)) ⧸
+    Equiv.Perm.inducedOn fiveLeafNetwork.Adj fiveLeaves) = 15 :=
+  fiveLeaf_labelling_counterexample.2.2.2.2.1
