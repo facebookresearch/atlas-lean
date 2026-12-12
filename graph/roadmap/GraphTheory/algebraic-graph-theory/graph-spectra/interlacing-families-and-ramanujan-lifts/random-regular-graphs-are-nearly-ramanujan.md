@@ -8,7 +8,7 @@ Friedman uses the trace method with a refined count of non-backtracking closed w
 
 ## Depends on
 
-- [Ramanujan graphs and bipartite Ramanujan graphs](ramanujan-graphs-and-bipartite-ramanujan-graphs.md)
+- [Ramanujan graphs](ramanujan-graphs-and-bipartite-ramanujan-graphs.md)
 
 ## Proof depends on
 
