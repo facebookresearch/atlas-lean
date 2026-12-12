@@ -8,7 +8,7 @@ be the admissible functions, the Fourier transform being the one of the [full Co
 
 $$\Delta_d\ \le\ \mathrm{LP}_d\ =\ \frac{v_d}{2^d}\inf_{f\in\mathcal A_d}\frac{f(0)}{\widehat f(0)} .$$
 
-The bound is due to Gorbachev and, independently, to Cohn and Elkies; it is read here in the form (2) to (4) of the preprint below, which attributes it to D. V. Gorbachev, *Extremal problem for entire functions of exponential spherical type* (2000), and to H. Cohn and N. Elkies, "New upper bounds on sphere packings I", *Annals of Mathematics* 157 (2003), 689–714, <https://doi.org/10.4007/annals.2003.157.689>. Those two papers were not read here.
+The bound is due to Gorbachev and, independently, to Cohn and Elkies. Cohn and Elkies state it for the center density: an admissible $f$, not identically zero, with $f\le0$ for $|x|\ge1$ and $\widehat f\ge0$ everywhere bounds the center density of $n$-dimensional sphere packings by $f(0)/(2^n\widehat f(0))$; multiplying by the volume $v_d$ of the unit ball gives the form above.
 
 ## Depends on
 
@@ -17,4 +17,6 @@ The bound is due to Gorbachev and, independently, to Cohn and Elkies; it is read
 
 ## Sources
 
+- H. Cohn and N. Elkies, "New upper bounds on sphere packings I", *Annals of Mathematics* 157 (2003), 689–714, <https://doi.org/10.4007/annals.2003.157.689>; read in [arXiv:math/0110009](https://arxiv.org/abs/math/0110009), §3, Theorem 3.1 with its admissibility hypotheses, whose published numbering and text were not checked.
+- D. V. Gorbachev, *Extremal problem for entire functions of exponential spherical type, connected with the Levenshtein bound for the density of a packing of $\mathbb R^n$ by balls* (2000), as cited by the preprint below; not read here.
 - OpenAI, [*Ten Advances in Mathematics and Theoretical Computer Science*](https://cdn.openai.com/pdf/ten-proofs-oai.pdf), Chapter 1, "Exponential Growth Rate of the Cohn–Elkies Sphere Packing Linear Program" (version of 6 August 2026; a preprint): §1, the definitions (2) and (3) and the bound (4), p. 2, with the attribution of Remark 1.5.
