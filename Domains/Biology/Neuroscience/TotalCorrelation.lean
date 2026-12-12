@@ -7,9 +7,17 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.InformationTheory.KullbackLeibler.Basic
 public import Mathlib.MeasureTheory.Constructions.Pi
+
+/-!
+# Total correlation of a neural population response
+
+The total correlation `WantedExt.Biology.TotalCorrelationWanted.totalCorrelation` of a joint
+probability law on a finite product of response spaces: the Kullback–Leibler divergence from the
+law to the product of its coordinate marginals, bundled with that formula. The declaration keeps
+the full name under which it was stated as a wanted definition, so its page stays linked.
+-/
 
 @[expose] public section
 
@@ -33,9 +41,11 @@ https://doi.org/10.1162/neco.1989.1.3.295;
 S. Watanabe, "Information theoretical analysis of multivariate correlation",
 IBM Journal of Research and Development 4(1) (1960), 66–82,
 https://doi.org/10.1147/rd.41.0066. -/
-public def_wanted totalCorrelation (N : ℕ) (hN : 1 ≤ N)
+@[nolint unusedArguments]
+noncomputable def totalCorrelation (N : ℕ) (hN : 1 ≤ N)
     (E : Fin N → Type*) [∀ i, MeasurableSpace (E i)]
     (P : Measure (∀ i, E i)) [IsProbabilityMeasure P] :
-    { R : ℝ≥0∞ // R = klDiv P (Measure.pi (fun i => P.map (fun y => y i))) }
+    { R : ℝ≥0∞ // R = klDiv P (Measure.pi (fun i => P.map (fun y => y i))) } :=
+  ⟨klDiv P (Measure.pi (fun i => P.map (fun y => y i))), rfl⟩
 
 end WantedExt.Biology.TotalCorrelationWanted
