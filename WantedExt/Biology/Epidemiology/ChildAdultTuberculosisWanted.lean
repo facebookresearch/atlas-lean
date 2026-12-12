@@ -237,7 +237,8 @@ open Params
 For admissible parameters (`Λ, μ, β_C, β_A > 0`, the other rates nonnegative) of the source's
 Eq. (2):
 
-* forward solutions starting in the region `Ω = {x ≥ 0 : N ≤ Λ / μ}` stay in it for all `t ≥ 0`;
+* every initial state in the region `Ω = {x ≥ 0 : N ≤ Λ / μ}` has a solution defined for all
+  `t ≥ 0`, and forward solutions starting in `Ω` stay in it for all `t ≥ 0`;
 * `dfe = (Λ / (g + μ), g Λ / (μ (g + μ)), 0, …, 0)` is an equilibrium, and it is the only
   equilibrium whose infected compartments `E_C, E_A, I_C, I_A` vanish;
 * the reproduction ratio `R₀ = ρ(F V⁻¹)` equals
@@ -254,14 +255,16 @@ Eq. (2):
 Stability is relative to forward solutions, defined for all `t ≥ 0` (`IsForwardSolution`,
 `IsLyapunovStable`). The source derives the invariance of `Ω` from the direction of the field on
 its boundary and the stability of the disease-free equilibrium from Theorem 2 of van den
-Driessche and Watmough (2002). It also states that every component of the endemic equilibrium is
-positive, which fails when some rates vanish (`R_C = R_A = 0` when `γ_C = γ_A = 0`), so only the
-`I_A` component is asserted positive here.
+Driessche and Watmough (2002). The source does not state that the disease-free equilibrium is the
+only equilibrium with no infected individuals. It also states that every component of the
+endemic equilibrium is positive, which fails when some rates vanish (`R_C = R_A = 0` when
+`γ_C = γ_A = 0`), so only the `I_A` component is asserted positive here.
 
 Source: Fatmawati, U. D. Purwati, F. Riyudha and H. Tasman, "Optimal control of a discrete
 age-structured model for tuberculosis transmission", Heliyon 6 (2020) e03030, Sections 2–3,
 Eqs. (1)–(4), https://doi.org/10.1016/j.heliyon.2019.e03030. -/
 theorem_wanted reproductionRatio_threshold (p : Params) (hp : p.Valid) :
+    (∀ x₀ ∈ p.feasibleRegion, ∃ x : ℝ → Fin 8 → ℝ, IsForwardSolution p.field x ∧ x 0 = x₀) ∧
     (∀ x : ℝ → Fin 8 → ℝ, IsForwardSolution p.field x → x 0 ∈ p.feasibleRegion →
       ∀ t, 0 ≤ t → x t ∈ p.feasibleRegion) ∧
     p.field p.dfe = 0 ∧
