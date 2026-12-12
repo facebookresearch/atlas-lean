@@ -1,6 +1,6 @@
 # Generalized Wronskian for a choice of mixed partial derivatives
 
-Let $K$ be a field of characteristic zero, let $m,n\geq 1$, and let $f_1,\ldots,f_n$ belong to $K[[x_1,\ldots,x_m]]$. For each row $s=0,\ldots,n-1$, choose a multi-index $\alpha^{(s)}\in\mathbb N^m$ satisfying
+Let $K$ be a field, let $m,n\geq 1$, and let $f_1,\ldots,f_n$ belong to $K[[x_1,\ldots,x_m]]$. For each row $s=0,\ldots,n-1$, choose a multi-index $\alpha^{(s)}\in\mathbb N^m$ satisfying
 
 $$ |\alpha^{(s)}|=\sum_{i=1}^m\alpha^{(s)}_i\leq s. $$
 
@@ -25,4 +25,4 @@ Index the rows by the admissible multi-indices in equation (3), and take the det
 
 ## Sources
 
-- Alin Bostan and Philippe Dumas, [*Wronskians and linear independence*](https://doi.org/10.4169/000298910X515785), *The American Mathematical Monthly* **117** (2010), no. 8, 722–727. Locator in the authors’ [arXiv:1301.6598v1](https://arxiv.org/pdf/1301.6598v1): equation (3) and the displayed determinant below it, p. 4.
+- Alin Bostan and Philippe Dumas, [*Wronskians and linear independence*](https://doi.org/10.4169/000298910X515785), *The American Mathematical Monthly* **117** (2010), no. 8, 722–727. In the authors’ [arXiv:1301.6598v1](https://arxiv.org/pdf/1301.6598v1), p. 4, the paragraph preceding (3) credits the construction to A. Ostrowski (1919, their reference [19]); equation (3) and the ensuing determinant give the definition used here.
