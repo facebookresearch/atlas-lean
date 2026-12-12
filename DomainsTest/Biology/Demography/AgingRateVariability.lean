@@ -79,6 +79,16 @@ example : HasDerivAt (fun u => (3 * 1 / u ^ 2) * discountAt 3 1 u)
   convert discountAt_speed_second 3 1 3 (by norm_num) using 1
   norm_num [discountAt, neg_div]
 
+-- A constant left trace of one contributes at the terminal age, even though the
+-- extension beyond the interval is zero. The interior derivative contributes nothing.
+example : (∫ a in (0 : ℝ)..1, (2 * a / 2) * (2 * a / 2 - 2) *
+    discountAt 2 a 2 / (2 : ℝ) ^ 2) = -(Real.exp (-1) / 4) := by
+  have h := finiteAge_curvature (fun _ => 1) (fun _ => 0) 2 2 1 (by norm_num)
+    continuousOn_const (fun a _ => hasDerivAt_const a 1) (by simp)
+  norm_num [discountAt, neg_div] at h ⊢
+  rw [h]
+  ring
+
 -- Affine spread does not scale the mean. Degenerate distributions stay fixed.
 example : scaleSpeed 2 (1 / 2) 4 = 3 ∧ scaleSpeed 2 0 4 = 2 ∧ scaleSpeed 2 1 4 = 4 := by
   norm_num [scaleSpeed]
