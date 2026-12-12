@@ -110,12 +110,8 @@ private lemma parent_graph_on_full {n : Nat}
   simp only [parentGraphOn, SimpleGraph.fromRel_adj, hfull, true_and]
 
 private lemma tree_eq_of_le {n : Nat} (A T : SimpleGraph (Fin n))
-    (hA : A.IsTree) (hT : T.IsTree) (hAT : A ≤ T) : A = T := by
-  classical
-  have hc : A.edgeFinset.card = T.edgeFinset.card := Nat.add_right_cancel
-    (hA.card_edgeFinset.trans hT.card_edgeFinset.symm)
-  exact SimpleGraph.edgeFinset_inj.mp
-    (Finset.eq_of_subset_of_card_le (SimpleGraph.edgeFinset_mono hAT) hc.ge)
+    (hA : A.IsTree) (hT : T.IsTree) (hAT : A ≤ T) : A = T :=
+  (SimpleGraph.isTree_iff_minimal_connected.mp hT).eq_of_le hA.connected hAT
 
 end Cslib.Algorithms.Lean.Prim
 

@@ -157,6 +157,17 @@ private theorem computablePred_evalSteps_isSome {k : ℕ} (c : Cslib.Turing.Mult
   · funext p
     simp
 
+/-- A multi-tape machine with finitely many states over the Boolean alphabet has a code
+whose clocked evaluator returns an output `o` on an input `w`, for some clock, exactly
+when the machine computes `o` on `w`. -/
+private theorem exists_code_computes_iff_evalSteps {k : ℕ} {State : Type} [Finite State]
+    (tm : MultiTapeTM k Bool State) :
+    ∃ c : Cslib.Turing.MultiTapeTM.Code k,
+      ∀ w o, tm.Computes w o ↔ ∃ T, c.evalSteps w T = some o := by
+  obtain ⟨c, _e, _he, hrel⟩ := Cslib.Turing.MultiTapeTM.Code.exists_code_isRelabelling tm
+  exact ⟨c, fun w o ↦ (IsRelabelling.computes_iff hrel).symm.trans
+    (Cslib.Turing.MultiTapeTM.Code.computes_iff_exists_evalSteps c w o)⟩
+
 /-- **A predicate recognizable by a multi-tape machine is recursively enumerable.** Let $\alpha$
 be a primcodable type (it has an encoding $\mathrm{encode} : \alpha \to \mathbb{N}$ whose decoding
 is primitive recursive). If a predicate $p$ on $\alpha$ is recognizable by a multi-tape machine,
@@ -164,22 +175,35 @@ then $p$ is recursively enumerable, that is, the partial function on $\alpha$ th
 with a trivial value, exactly where $p$ holds is partial recursive. -/
 theorem MultiTapeRecognizable.rePred (h : MultiTapeRecognizable p) : REPred p := by
   obtain ⟨k, State, _, tm, hp⟩ := h
-  obtain ⟨c, _e, _he, hrel⟩ := Cslib.Turing.MultiTapeTM.Code.exists_code_isRelabelling tm
+  obtain ⟨c, hc⟩ := exists_code_computes_iff_evalSteps tm
   have key : ∀ a, p a ↔ ∃ T, (c.evalSteps (encodeNat (encode a)) T).isSome := by
     intro a
     rw [← hp a]
-    constructor
-    · rintro ⟨o, ho⟩
-      obtain ⟨T, hT⟩ := (Cslib.Turing.MultiTapeTM.Code.computes_iff_exists_evalSteps c _ _).mp
-        ((IsRelabelling.computes_iff hrel).mpr ho)
-      exact ⟨T, by rw [hT]; rfl⟩
-    · rintro ⟨T, hT⟩
-      obtain ⟨o, ho⟩ := Option.isSome_iff_exists.mp hT
-      exact ⟨o, (IsRelabelling.computes_iff hrel).mp
-        ((Cslib.Turing.MultiTapeTM.Code.computes_iff_exists_evalSteps c _ _).mpr ⟨T, ho⟩)⟩
+    simp_rw [hc, Option.isSome_iff_exists]
+    exact exists_comm
   exact (MetaMathlibExt.REPred.exists
     (R := fun a T ↦ (c.evalSteps (encodeNat (encode a)) T).isSome)
     (computablePred_evalSteps_isSome c).to_re).of_eq fun a ↦ (key a).symm
+
+/-- Let `α` be primcodable and `p` a predicate on `α`. Let `tm` be a multi-tape machine over
+the Boolean alphabet that, on each input `encodeNat (encode a)`, computes some `[b']` with
+`b' = true ↔ p a`. Let `c` be a code such that, for every input and output, the clocked
+evaluator of `c` returns that output for some clock exactly when `tm` computes it. Then for
+every `a` and every Boolean `b`, the evaluator of `c` returns `[b]` on `encodeNat (encode a)`
+for some clock if and only if `b = true ↔ p a`. -/
+private theorem exists_evalSteps_eq_singleton_iff {k : ℕ} {State : Type}
+    {tm : MultiTapeTM k Bool State} {c : Cslib.Turing.MultiTapeTM.Code k}
+    (hc : ∀ w o, tm.Computes w o ↔ ∃ T, c.evalSteps w T = some o)
+    (hp : ∀ a, ∃ b : Bool, tm.Computes (encodeNat (encode a)) [b] ∧ (b = true ↔ p a))
+    (a : α) (b : Bool) :
+    (∃ T, c.evalSteps (encodeNat (encode a)) T = some [b]) ↔ (b = true ↔ p a) := by
+  obtain ⟨b', hb', hbp⟩ := hp a
+  rw [← hc, ← hbp, ← Bool.eq_iff_iff]
+  constructor
+  · intro hb
+    exact (List.cons.inj (computes_unique hb hb')).1
+  · rintro rfl
+    exact hb'
 
 /-- **A predicate decided by a multi-tape machine is recursively enumerable.** Let $\alpha$ be a
 primcodable type (it has an encoding $\mathrm{encode} : \alpha \to \mathbb{N}$ whose decoding is
@@ -188,25 +212,10 @@ $p$ is recursively enumerable, that is, the partial function on $\alpha$ that is
 trivial value, exactly where $p$ holds is partial recursive. -/
 theorem MultiTapeDecidable.rePred (h : MultiTapeDecidable p) : REPred p := by
   obtain ⟨k, State, _, tm, hp⟩ := h
-  obtain ⟨c, _e, _he, hrel⟩ := Cslib.Turing.MultiTapeTM.Code.exists_code_isRelabelling tm
+  obtain ⟨c, hc⟩ := exists_code_computes_iff_evalSteps tm
   have key : ∀ a, p a ↔
-      ∃ T, c.evalSteps (encodeNat (encode a)) T = some [true] := by
-    intro a
-    constructor
-    · intro ha
-      obtain ⟨b, hb, hbp⟩ := hp a
-      have hbtrue : b = true := hbp.mpr ha
-      obtain ⟨T, hT⟩ := (Cslib.Turing.MultiTapeTM.Code.computes_iff_exists_evalSteps c _ _).mp
-        ((IsRelabelling.computes_iff hrel).mpr hb)
-      exact ⟨T, hbtrue ▸ hT⟩
-    · rintro ⟨T, hT⟩
-      obtain ⟨b, hb, hbp⟩ := hp a
-      have hcomp : tm.Computes (encodeNat (encode a)) [true] :=
-        (IsRelabelling.computes_iff hrel).mp
-          ((Cslib.Turing.MultiTapeTM.Code.computes_iff_exists_evalSteps c _ _).mpr ⟨T, hT⟩)
-      have hbeq : [b] = [true] := computes_unique hb hcomp
-      have hbtrue : b = true := (List.cons.inj hbeq).1
-      exact hbp.mp hbtrue
+      ∃ T, c.evalSteps (encodeNat (encode a)) T = some [true] := fun a ↦ by
+    simpa using (exists_evalSteps_eq_singleton_iff hc hp a true).symm
   exact (MetaMathlibExt.REPred.exists
     (R := fun a T ↦ c.evalSteps (encodeNat (encode a)) T = some [true])
     (computablePred_evalSteps_eq c [true]).to_re).of_eq fun a ↦ (key a).symm
@@ -220,31 +229,10 @@ recursive. -/
 theorem MultiTapeDecidable.rePred_not (h : MultiTapeDecidable p) :
     REPred fun a ↦ ¬p a := by
   obtain ⟨k, State, _, tm, hp⟩ := h
-  obtain ⟨c, _e, _he, hrel⟩ := Cslib.Turing.MultiTapeTM.Code.exists_code_isRelabelling tm
+  obtain ⟨c, hc⟩ := exists_code_computes_iff_evalSteps tm
   have key : ∀ a, ¬p a ↔
-      ∃ T, c.evalSteps (encodeNat (encode a)) T = some [false] := by
-    intro a
-    constructor
-    · intro ha
-      obtain ⟨b, hb, hbp⟩ := hp a
-      have hbfalse : b = false := by
-        cases b with
-        | false => rfl
-        | true => exact absurd (hbp.mp rfl) ha
-      obtain ⟨T, hT⟩ := (Cslib.Turing.MultiTapeTM.Code.computes_iff_exists_evalSteps c _ _).mp
-        ((IsRelabelling.computes_iff hrel).mpr hb)
-      exact ⟨T, hbfalse ▸ hT⟩
-    · rintro ⟨T, hT⟩
-      obtain ⟨b, hb, hbp⟩ := hp a
-      have hcomp : tm.Computes (encodeNat (encode a)) [false] :=
-        (IsRelabelling.computes_iff hrel).mp
-          ((Cslib.Turing.MultiTapeTM.Code.computes_iff_exists_evalSteps c _ _).mpr ⟨T, hT⟩)
-      have hbeq : [b] = [false] := computes_unique hb hcomp
-      have hbfalse : b = false := (List.cons.inj hbeq).1
-      intro ha
-      have hbtrue : b = true := hbp.mpr ha
-      rw [hbfalse] at hbtrue
-      exact Bool.false_ne_true hbtrue
+      ∃ T, c.evalSteps (encodeNat (encode a)) T = some [false] := fun a ↦ by
+    simpa using (exists_evalSteps_eq_singleton_iff hc hp a false).symm
   exact (MetaMathlibExt.REPred.exists
     (R := fun a T ↦ c.evalSteps (encodeNat (encode a)) T = some [false])
     (computablePred_evalSteps_eq c [false]).to_re).of_eq fun a ↦ (key a).symm
