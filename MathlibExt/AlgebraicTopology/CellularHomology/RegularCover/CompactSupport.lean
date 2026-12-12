@@ -153,7 +153,8 @@ functionals supported near compact subsets of the total space, with ordinary cob
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author's online edition, §3.H, Proposition 3H.5, printed pp. 334–335, for a finite CW complex
-and its universal cover. The statement with explicit cellular bases is derived here. -/
+and its universal cover. The version for quotient covers of finite-type Hausdorff CW bases,
+with explicit cellular bases, is derived here. -/
 def compactCohomology (n : ℕ) : (equivariant K).homology n ≅ (compactComplex hp K b a).homology n :=
   homologyMapIso (comparison K b ≪≫ fromFinite hp K b a) n
 

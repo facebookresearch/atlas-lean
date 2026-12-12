@@ -152,7 +152,8 @@ chain modules comes from relative singular homology of consecutive upstairs skel
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author's online edition, §3.H, Proposition 3H.5, printed pp. 334–335, for a finite CW base
-and its universal cover. The Lean comparison uses explicitly marked skeletal coordinates. -/
+and its universal cover. The version for quotient covers of finite-type Hausdorff CW bases,
+with explicitly marked skeletal coordinates, is derived here. -/
 def compactIso (a : ∀ n (i : CW.Label X n), CW.DiskLift p i)
     (B : ∀ n, Module.Basis (Lifts (p := p) n) ℤ ((integral E).X n))
     (cov : ∀ n i g, (chainAction h g).f n (B n ⟨i, a n i⟩) = B n ⟨i, CW.sheetLift hp (a n i) g⟩)

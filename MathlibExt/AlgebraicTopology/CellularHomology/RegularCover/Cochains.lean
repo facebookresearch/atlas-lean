@@ -80,7 +80,8 @@ is isomorphic over the integers to the finite integral cochains on all translate
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author's online edition, §3.H, Proposition 3H.5, printed pp. 334–335, for the cellular
-cochain comparison on the universal cover. -/
+cochain comparison on the universal cover. The version for any complex of degreewise finite
+free group-ring modules is derived here. -/
 def comparison : equivariant K ≅ finiteComplex K b := Hom.isoOfComponents
   (fun n => (atCell K b n).toModuleIso) (by
     intro i j h; obtain rfl : j = i + 1 := h.symm
@@ -106,7 +107,8 @@ between regular-coefficient cochains and the finite lifted-cell complex.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author's online edition, §3.H, Proposition 3H.5, printed pp. 334–335, for group-ring and
-compactly supported cohomology computed cellularly. -/
+compactly supported cohomology computed cellularly. The version for any complex of degreewise
+finite free group-ring modules is derived here. -/
 def cohomologyIso (n : ℕ) : (equivariant K).homology n ≅ (finiteComplex K b).homology n :=
   homologyMapIso (comparison K b) n
 
