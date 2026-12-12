@@ -8,7 +8,7 @@ $$
 
 ## Depends on
 
-- [The Carlitz module over an $\mathbb{F}_q[T]$-field](carlitz-module.md)
+- [The Carlitz module](carlitz-module.md)
 - [Left Ore condition and skew field of fractions](../../../../Combinatorics/riordan-arrays-transforms/ore-algebras-and-symbolic-integration/left-ore-condition-and-skew-fraction-field.md)
 
 ## Proof depends on

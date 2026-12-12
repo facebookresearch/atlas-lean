@@ -8,7 +8,7 @@ $$
 
 ## Depends on
 
-- [The Carlitz module over an $\mathbb{F}_q[T]$-field](carlitz-module.md)
+- [The Carlitz module](carlitz-module.md)
 
 ## Proof depends on
 

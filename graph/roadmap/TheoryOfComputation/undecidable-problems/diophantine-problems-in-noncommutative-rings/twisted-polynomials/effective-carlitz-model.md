@@ -10,7 +10,7 @@ $$
 
 ## Depends on
 
-- [The Carlitz module over an $\mathbb{F}_q[T]$-field](carlitz-module.md)
+- [The Carlitz module](carlitz-module.md)
 - [Effective Diophantine maps between rings with named constants](effective-diophantine-map-of-rings.md)
 
 ## Proof depends on

@@ -10,7 +10,7 @@ With scalar action $a\cdot u=\phi(a)u$ for $a\in A$, the endomorphism module $E$
 
 ## Depends on
 
-- [The Carlitz module over an $\mathbb{F}_q[T]$-field](carlitz-module.md)
+- [The Carlitz module](carlitz-module.md)
 - [Free module](../../../../LinearAlgebra/bases-and-dimension/free-module.md)
 
 ## Proof depends on

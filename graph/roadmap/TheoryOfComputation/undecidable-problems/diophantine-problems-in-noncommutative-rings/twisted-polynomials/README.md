@@ -1,11 +1,11 @@
 # Hilbert’s tenth problem over twisted polynomial rings
 
-Let $q$ be a power of a prime $p$ and let $K$ contain $\mathbb F_q$. In $K\{\tau\}$ the coefficients are written on the left and $\tau a=a^q\tau$. The Carlitz module sends the ordinary indeterminate $T$ to $\gamma(T)+\tau$, where $\gamma:\mathbb F_q[T]\to K$ is an $\mathbb F_q$-algebra map. Commutation with this one element picks out a copy of $\mathbb F_q[T]$ inside the twisted ring.
+Let $q$ be a power of a prime $p$ and let $K$ be a field containing $\mathbb F_q$. In $K\{\tau\}$ the coefficients are written on the left and $\tau a=a^q\tau$. The Carlitz module sends the ordinary indeterminate $T$ to $\gamma(T)+\tau$, where $\gamma:\mathbb F_q[T]\to K$ is an $\mathbb F_q$-algebra map. Commutation with this one element picks out a copy of $\mathbb F_q[T]$ inside the twisted ring.
 
 ## The polynomial centralizer
 
 - [The Frobenius-twisted polynomial ring](frobenius-twisted-polynomial-ring.md)
-- [The Carlitz module over an $\mathbb{F}_q[T]$-field](carlitz-module.md)
+- [The Carlitz module](carlitz-module.md)
 - [The module of Carlitz endomorphisms has rank one](rank-of-carlitz-endomorphisms.md)
 - [The polynomial centralizer of the Carlitz generator](carlitz-polynomial-centralizer.md)
 
@@ -29,7 +29,7 @@ Here $K(\tau)$ is the [left division ring of fractions](../../../../Combinatoric
 
 ## Related results in the source
 
-Eggink also states that recursively enumerable and Diophantine sets coincide over $\mathbb F_{q^n}\{\tau\}$ when coefficients from the whole ring are allowed (§1.2 and Theorem 6.3.4). The commutative input is [Every recursively enumerable set over a polynomial ring over a finite field is Diophantine](../../../../NumberTheory/function-fields/undecidability-in-function-fields/recursively-enumerable-sets-over-fq-t-diophantine.md). For twisted power series and Laurent series, Theorem 1.2.2(3)–(4) gives conditional transfers from the corresponding commutative series rings: a negative answer over $\mathbb F_q[[T]]$ or $\mathbb F_q((T))$ to the twisted case over $K$, and a positive answer over $\mathbb F_p[[T]]$ or $\mathbb F_p((T))$ to the twisted case over $\mathbb F_{q^n}$. These are implications, not unconditional decidability statements.
+Eggink also states that recursively enumerable and Diophantine sets coincide over $\mathbb F_{q^n}\{\tau\}$ when coefficients from the whole ring are allowed (§1.2 and Theorem 6.3.4). The commutative input is [Demeyer’s theorem for ordinary polynomials](../../../../NumberTheory/function-fields/undecidability-in-function-fields/recursively-enumerable-sets-over-fq-t-diophantine.md). For twisted power series and Laurent series, Theorem 1.2.2(3)–(4) gives conditional transfers from the corresponding commutative series rings: a negative answer over $\mathbb F_q[[T]]$ or $\mathbb F_q((T))$ to the twisted case over $K$, and a positive answer over $\mathbb F_p[[T]]$ or $\mathbb F_p((T))$ to the twisted case over $\mathbb F_{q^n}$. These are implications, not unconditional decidability statements.
 
 ## Sources
 
