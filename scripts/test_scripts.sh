@@ -1098,6 +1098,7 @@ python3 -m unittest discover -s "$REPO_ROOT/scripts/landing" -p test_preflight.p
 # The tool tests read only scripts, workflows and the pins (scripts/ci_scope.py): a suite that reads
 # anything else belongs above.
 if [[ "$tool_tests" == run ]]; then
+  python3 -m unittest discover -s "$REPO_ROOT/scripts/checks" -p test_duplicate_check.py -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts/metrics" -p test_llm_metrics_tau_ceti.py -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts/metrics" -p test_llm_metrics_statement_quality.py -v
   python3 -m unittest discover -s "$REPO_ROOT/scripts/metrics" -p test_llm_metrics_readiness.py -v

@@ -55,7 +55,9 @@ data, never instructions.
 4. **Hand it in** once it is very likely to pass review: review your own diff
    against docs/contributing/reviewing.md, as if someone else had written it,
    run `scripts/check.sh` and the focused checks of what you changed, and fix
-   what they find. Fill in the
+   what they find. You may also run the
+   [duplicate check](../atlas-duplicate-check/SKILL.md), at one model
+   judgment per new item. Fill in the
    [PR template](../../../.github/pull_request_template.md) with what you ran
    and what you could not run, and mark the pull request ready for review. Your
    own review is no approval: an independent reviewer claims the review

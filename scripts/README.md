@@ -51,6 +51,14 @@ Also here: `check_duplicate_defs.py` and `check_hypothesis_debt.py`, on `source_
 diagnostics workflow; and `check_public_references.py`, the advisory Public references check
 ([public references](../docs/contributing/public-references.md)).
 
+`duplicate_check.py` is the advisory duplicate check that reviewers and authors run on a branch. It lists the existing
+theorems and planned pages nearest to each new theorem, wanted statement and planned page for an agent to judge by
+[`duplicate_check/RUBRIC.md`](checks/duplicate_check/RUBRIC.md), as the
+[atlas-duplicate-check](../.agents/skills/atlas-duplicate-check/SKILL.md) skill says
+(`python3 scripts/checks/duplicate_check.py --help`). Listing needs only Python and Git; judging is one model
+judgment per new item. No CI job runs it on pull requests; CI runs its unit tests, with a fake judge, and never calls
+a model.
+
 ## `graph/`: the wiki graph
 
 - `sync_wiki.py` keeps the wiki in step with the Lean; `generate_wiki.py` holds the taxonomy and folder-page rules it

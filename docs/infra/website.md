@@ -13,6 +13,7 @@ python -m unittest \
   scripts.graph.test_generate_wiki_navigation \
   scripts.graph.test_generate_wiki_docstrings \
   scripts.graph.test_sync_wiki \
+  scripts.checks.test_duplicate_check.MirrorTest \
   scripts.graph.test_graph_batch \
   scripts.graph.test_check_mathgraph_map \
   scripts.graph.test_extract_v2_lean_dependencies \
