@@ -8,9 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import Mathlib.Data.Set.Card
-public import Mathlib.Topology.Algebra.InfiniteSum.Basic
+public import MathlibExt.Probability.BranchingProcess.GaltonWatson
 
 /-!
 # Reproduction and extinction on multilayer contact trees with quarantine
@@ -29,114 +27,112 @@ https://doi.org/10.1007/s00285-020-01539-1.
 
 namespace WantedExt.Biology.Epidemiology.MultilayerQuarantinePercolationWanted
 
-open Filter Set
-open scoped BigOperators Topology
+open MeasureTheory ProbabilityTheory Set
+open scoped BigOperators ENNReal
+open MathlibExt.Probability
 
-/-- A probability generating function represented by its offspring probabilities. -/
-structure PGF where
-  /-- Probability of exactly `k` offspring. -/
-  coeff : ℕ → ℝ
-  /-- Offspring probabilities are nonnegative. -/
-  coeff_nonneg : ∀ k, 0 ≤ coeff k
-  /-- Offspring probabilities sum to one. -/
-  hasSum_one : HasSum coeff 1
+/-- Mean degree of a contact-layer degree law. -/
+def degreeMean (μ : Measure ℕ) : ℝ := ∫ k, (k : ℝ) ∂μ
 
-namespace PGF
+/-- Degree variance of a contact-layer degree law. -/
+def degreeVariance (μ : Measure ℕ) : ℝ := ∫ k, ((k : ℝ) - degreeMean μ) ^ 2 ∂μ
 
-/-- Evaluation of a probability generating function. -/
-def eval (G : PGF) (x : ℝ) : ℝ := ∑' k : ℕ, G.coeff k * x ^ k
+/-- Probability generating function of a contact-layer degree law. -/
+def layerPGF (μ : Measure ℕ) : ℝ → ℝ := pgf id μ
 
-/-- Mean offspring number. -/
-def mean (G : PGF) : ℝ := ∑' k : ℕ, (k : ℝ) * G.coeff k
-
-end PGF
-
-/-- First two moments and transmissibility of one contact layer. -/
-structure Layer where
-  /-- Mean degree in the layer. -/
-  mean : ℝ
-  /-- Degree variance in the layer. -/
-  variance : ℝ
-  /-- Independent transmission probability along an edge of the layer. -/
-  transmission : ℝ
-
-/-- Data of the multilayer branching approximation and its quarantine mixture. -/
-structure Model (ι : Type*) [Fintype ι] where
-  /-- Layer parameters. -/
-  layer : ι → Layer
-  /-- Probability that an infected individual is detected and isolated before transmission. -/
+/-- Parameters and offspring laws of the multilayer contact-tree branching model. -/
+structure Model (ι : Type*) [Fintype ι] [DecidableEq ι] where
+  /-- Independent degree law of each contact layer. -/
+  degreeLaw : ι → Measure ℕ
+  /-- Independent transmission probability along an edge of each layer. -/
+  transmission : ι → ℝ
+  /-- Probability of detection and complete isolation before transmission. -/
   quarantine : ℝ
-  /-- Offspring PGF of patient zero without quarantine. -/
-  rootFree : PGF
-  /-- Excess-degree offspring PGF without quarantine. -/
-  reachedFree : PGF
-  /-- Offspring PGF of patient zero with quarantine. -/
-  root : PGF
-  /-- Excess-degree offspring PGF with quarantine. -/
-  reached : PGF
+  /-- Offspring law for a typical infected individual reached along an edge. -/
+  reachedOffspring : Measure ℕ
+  /-- Offspring law for patient zero. -/
+  rootOffspring : Measure ℕ
+  /-- Every layer degree law is a probability measure. -/
+  degree_probability : ∀ i, IsProbabilityMeasure (degreeLaw i)
+  /-- Every layer has a finite second moment. -/
+  degree_sq_integrable : ∀ i, Integrable (fun k : ℕ => (k : ℝ) ^ 2) (degreeLaw i)
+  /-- Every layer transmissibility is a probability. -/
+  transmission_mem : ∀ i, transmission i ∈ Icc (0 : ℝ) 1
   /-- Quarantine is a probability. -/
   quarantine_mem : quarantine ∈ Icc (0 : ℝ) 1
-  /-- Every layer mean is nonnegative. -/
-  mean_nonneg : ∀ i, 0 ≤ (layer i).mean
-  /-- Every layer variance is nonnegative. -/
-  variance_nonneg : ∀ i, 0 ≤ (layer i).variance
-  /-- Every layer transmissibility is a probability. -/
-  transmission_mem : ∀ i, (layer i).transmission ∈ Icc (0 : ℝ) 1
-  /-- The total mean degree is positive. -/
-  totalMean_pos : 0 < ∑ i, (layer i).mean
-  /-- Isolation replaces every nontrivial root event by zero offspring. -/
-  root_quarantine : ∀ x ∈ Icc (0 : ℝ) 1,
-    root.eval x = quarantine + (1 - quarantine) * rootFree.eval x
-  /-- Isolation replaces every nontrivial excess-degree event by zero offspring. -/
-  reached_quarantine : ∀ x ∈ Icc (0 : ℝ) 1,
-    reached.eval x = quarantine + (1 - quarantine) * reachedFree.eval x
-  /-- Positive free reproduction gives patient zero a positive chance of nonzero offspring. -/
-  rootFree_nontrivial : 0 < reachedFree.mean → ∃ k, 0 < k ∧ 0 < rootFree.coeff k
+  /-- The excess-degree offspring law is a probability measure. -/
+  reached_probability : IsProbabilityMeasure reachedOffspring
+  /-- The patient-zero offspring law is a probability measure. -/
+  root_probability : IsProbabilityMeasure rootOffspring
 
 namespace Model
 
-variable {ι : Type*} [Fintype ι]
+variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
-/-- Total mean degree across contact layers. -/
-def totalMean (M : Model ι) : ℝ := ∑ i, (M.layer i).mean
+/-- Total mean degree across all contact layers. -/
+def totalMean (M : Model ι) : ℝ := ∑ i, degreeMean (M.degreeLaw i)
 
-/-- Reproduction number without quarantine, in terms of layer means, variances, and
-transmissibilities. -/
+/-- The degree PGF in layer `i`, evaluated after Bernoulli transmission thinning. -/
+def thinnedLayerPGF (M : Model ι) (i : ι) (s : ℝ) : ℝ :=
+  layerPGF (M.degreeLaw i) (1 - M.transmission i + M.transmission i * s)
+
+/-- Offspring PGF of patient zero before quarantine: the product of the independently thinned
+layer PGFs. -/
+def rootFreePGF (M : Model ι) (s : ℝ) : ℝ := ∏ i, M.thinnedLayerPGF i s
+
+/-- Excess-degree offspring PGF before quarantine.  Reaching a vertex through layer `i` contributes
+the derivative of that layer's degree PGF and the ordinary degree PGFs of all other layers; the
+mixture weights and size-biasing cancel to the displayed division by the total mean degree. -/
+def reachedFreePGF (M : Model ι) (s : ℝ) : ℝ :=
+  (∑ i, M.transmission i *
+    derivWithin (layerPGF (M.degreeLaw i))
+      (Iic 1) (1 - M.transmission i + M.transmission i * s) *
+    ∏ j ∈ Finset.univ.erase i, M.thinnedLayerPGF j s) / M.totalMean
+
+/-- Reproduction number without quarantine, in terms of the means and variances of the independent
+layer degrees. -/
 def freeR0 (M : Model ι) : ℝ :=
-  ∑ j, (M.layer j).transmission * (M.layer j).mean * (1 - 1 / M.totalMean) +
-    ∑ j, (M.layer j).transmission * (M.layer j).variance / M.totalMean
+  ∑ j, M.transmission j * degreeMean (M.degreeLaw j) * (1 - 1 / M.totalMean) +
+    ∑ j, M.transmission j * degreeVariance (M.degreeLaw j) / M.totalMean
 
 /-- Reproduction number after complete isolation with probability `Q`. -/
 def R0 (M : Model ι) : ℝ := (1 - M.quarantine) * M.freeR0
 
-/-- Fixed points of the excess-degree offspring PGF in the unit interval. -/
+/-- Fixed points in `[0,1]` of the reached-individual offspring PGF. -/
 def fixedPoints (M : Model ι) : Set ℝ :=
-  {x | x ∈ Icc (0 : ℝ) 1 ∧ M.reached.eval x = x}
+  {s | s ∈ Icc (0 : ℝ) 1 ∧ pgf id M.reachedOffspring s = s}
 
-/-- Extinction probability for a chain started from an individual reached along an edge. -/
-def reachedExtinction (M : Model ι) : ℝ := sInf M.fixedPoints
+/-- Extinction probability of the edge-started Galton–Watson process. -/
+def reachedExtinction (M : Model ι) : ℝ :=
+  GaltonWatson.extinctionProb M.reachedOffspring
 
-/-- Extinction probability for the outbreak started from patient zero. -/
-def rootExtinction (M : Model ι) : ℝ := M.root.eval M.reachedExtinction
+/-- Extinction probability of the outbreak started from patient zero. -/
+def rootExtinction (M : Model ι) : ℝ :=
+  pgf id M.rootOffspring M.reachedExtinction
 
-/-- **Reproduction number and extinction on multilayer contact trees with quarantine.** The
-reproduction number is the free multilayer value scaled by `1 - Q`.  Outside the deterministic
-one-child case, the edge-started extinction probability is the least PGF fixed point, with at most
-two fixed points in `[0,1]`; patient-zero extinction is obtained by evaluating its PGF there.
-Extinction is certain exactly at or below threshold, and quarantine gives the stated containment
-threshold and lower bounds.
+/-- **Reproduction number and extinction on multilayer contact trees with quarantine.** The two
+quarantined offspring PGFs are obtained by mixing their explicitly constructed free PGFs with a
+zero-offspring event of probability `Q`.  Their edge-started Galton–Watson process has reproduction
+number `(1-Q) R₀_free`; its extinction probability is the least PGF fixed point, and patient-zero
+extinction is obtained by evaluating the root PGF there.  Outside the deterministic one-child case,
+extinction is certain exactly at or below threshold.
 
 Source: Oliveira (2020), Sections 2–4, Propositions 1–2, Remarks 3–4, and Theorems 3–4. -/
 theorem_wanted reproduction_extinction_and_quarantine_threshold (M : Model ι)
-    (hmean : M.reachedFree.mean = M.freeR0) (hnd : M.reached.eval ≠ id) :
-    M.reached.mean = M.R0 ∧
-      M.reachedExtinction ∈ Icc (0 : ℝ) 1 ∧
-      M.reached.eval M.reachedExtinction = M.reachedExtinction ∧
-      (∀ x ∈ M.fixedPoints, M.reachedExtinction ≤ x) ∧
+    (htotal : 0 < M.totalMean)
+    (hreached : ∀ s ∈ Icc (0 : ℝ) 1,
+      pgf id M.reachedOffspring s =
+        M.quarantine + (1 - M.quarantine) * M.reachedFreePGF s)
+    (hroot : ∀ s ∈ Icc (0 : ℝ) 1,
+      pgf id M.rootOffspring s =
+        M.quarantine + (1 - M.quarantine) * M.rootFreePGF s)
+    (hnd : M.reachedOffspring {1} ≠ 1) :
+    HasDerivWithinAt (pgf id M.reachedOffspring) M.R0 (Iic 1) 1 ∧
+      GaltonWatson.mean M.reachedOffspring = ENNReal.ofReal M.R0 ∧
+      IsLeast M.fixedPoints M.reachedExtinction ∧
       M.fixedPoints.encard ≤ 2 ∧
-      M.rootExtinction = M.root.eval M.reachedExtinction ∧
       (M.R0 ≤ 1 → M.reachedExtinction = 1 ∧ M.rootExtinction = 1) ∧
-      (1 < M.R0 → 0 < M.reached.eval 0 →
+      (1 < M.R0 → 0 < pgf id M.reachedOffspring 0 →
         M.reachedExtinction ∈ Ioo (0 : ℝ) 1 ∧ M.rootExtinction ∈ Ioo (0 : ℝ) 1) ∧
       M.quarantine ≤ M.reachedExtinction ∧ M.quarantine ≤ M.rootExtinction ∧
       (M.rootExtinction = 1 ↔ M.R0 ≤ 1) ∧
