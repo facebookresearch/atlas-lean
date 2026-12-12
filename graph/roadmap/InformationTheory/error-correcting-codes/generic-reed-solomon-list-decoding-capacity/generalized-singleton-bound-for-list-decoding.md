@@ -1,12 +1,13 @@
 # Generalized Singleton bound for list decoding (Shangguan-Tamo)
 
 Let $C \subseteq \Sigma^n$ with $|\Sigma| = q$, let $L \ge 1$ be an integer, and suppose $C$ is $(\rho, L)$-list decodable, i.e. every Hamming ball of radius $\rho n$ contains at most $L$ codewords. Put $e = \lfloor \rho n \rfloor$ and $a = \lfloor (L+1)e/L \rfloor$, and assume the nontrivial regime $a \le n$. Then
+Assume a nonempty alphabet, an integer radius $e \ge 0$, and $\rho \ge 0$ for the rate bound.
 
 $$
 |C| \le L\, q^{\,n - a} .
 $$
 
-If moreover $C$ is a linear $[n, k]$ code over $\mathbb{F}_q$ with $q > L$, the factor $L$ can be dropped: $k \le n - a$. For $\rho \ge 0$, $n > 0$, $C \ne \varnothing$ and $q \ge 2$, the rate $R = \log_q |C| / n$ satisfies, with $c = L/(L+1)$,
+If moreover $C$ is a linear $[n, k]$ code over $\mathbb{F}_q$ with $q > L$, the factor $L$ can be dropped: $k \le n - a$. For real $\rho \ge 0$ with $e = \lfloor \rho n \rfloor$, $n > 0$, $C \ne \varnothing$ and $q \ge 2$, the rate $R = \log_q |C| / n$ satisfies, with $c = L/(L+1)$,
 
 $$
 \rho \le c\,(1 - R) + \frac{c\,(\log_q L + 1) + 1}{n} .

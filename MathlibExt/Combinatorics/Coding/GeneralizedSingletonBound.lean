@@ -134,7 +134,7 @@ $q \ge 2$, the rate $R = \log_q |C| / n$ satisfies the explicit finite-length bo
 $$\rho \le \frac{L}{L + 1}(1 - R) + \frac{\frac{L}{L + 1}(\log_q L + 1) + 1}{n}.$$
 For fixed $q$ and $L$, the final term tends to zero, giving the asymptotic bound.
 The case $L = 1$ recovers the Singleton bound. The assumptions that the alphabet is nonempty
-and that $\rho \ge 0$ are kept from the source's setting; the bounds hold without them.
+and that $\rho \ge 0$ are kept from the source's setting.
 
 Source: Chong Shangguan and Itzhak Tamo, "Combinatorial list-decoding of Reed-Solomon codes
 beyond the Johnson radius", STOC 2020, arXiv:1911.01502, Theorem 1.2, equations (1) and (2),
