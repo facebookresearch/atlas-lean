@@ -94,8 +94,10 @@ the hydrogenotroph. The fields are:
 * H4–H6: the signs of the partial derivatives for positive arguments: `μ₀` increases in `s₀` and
   `s₂`, `μ₁` increases in `s₁` and decreases in `s₂`, `μ₂` increases;
 * H7: `s₂ ↦ μ₀(+∞, s₂)` is monotonically increasing and `s₂ ↦ μ₁(+∞, s₂)` monotonically
-  decreasing. The source later takes the unique solutions `s₂⁰, s₂¹` of
-  `μ₀(+∞, s₂⁰) = D + a₀` and `μ₁(+∞, s₂¹) = D + a₁`, so "monotonically" is read strictly. -/
+  decreasing, read as monotone (neither strict nor continuous). The window of `ψ` is defined by
+  strict inequalities, which this reading already makes an interval. The source also takes unique
+  solutions `s₂⁰, s₂¹` of `μ₀(+∞, s₂⁰) = D + a₀` and `μ₁(+∞, s₂¹) = D + a₁`; that would need more
+  than monotonicity, and no statement here uses it. -/
 structure Kinetics where
   /-- Growth rate `μ₀(s₀, s₂)` of the first organism. -/
   μ₀ : ℝ → ℝ → ℝ
@@ -132,18 +134,10 @@ structure Kinetics where
   deriv₁_s₂ : ∀ s₁ s₂ : ℝ, 0 < s₁ → 0 < s₂ → deriv (fun u ↦ μ₁ s₁ u) s₂ < 0
   /-- H6: `dμ₂/ds₂ > 0` for positive `s₂`. -/
   deriv₂ : ∀ s₂ : ℝ, 0 < s₂ → 0 < deriv μ₂ s₂
-  /-- H7: `s₂ ↦ μ₀(+∞, s₂)` is increasing. -/
-  strictMono_sup₀ : StrictMonoOn (fun s₂ : ℝ ↦ supGrowth (fun s₀ ↦ μ₀ s₀ s₂)) (Ici 0)
-  /-- H7: `s₂ ↦ μ₁(+∞, s₂)` is decreasing. -/
-  strictAnti_sup₁ : StrictAntiOn (fun s₂ : ℝ ↦ supGrowth (fun s₁ ↦ μ₁ s₁ s₂)) (Ici 0)
-  /-- H7 (continuity used by the source): `s₂ ↦ μ₀(+∞, s₂)` is continuous on `[0, ∞)` as an
-  extended-real function, so that `μ₀(+∞, s₂⁰) = D + a₀` has a solution `s₂⁰(D)` whenever
-  `D + a₀ < μ₀(+∞, +∞)`. -/
-  continuousOn_sup₀ : ContinuousOn (fun s₂ : ℝ ↦ supGrowth (fun s₀ ↦ μ₀ s₀ s₂)) (Ici 0)
-  /-- H7 (continuity used by the source): `s₂ ↦ μ₁(+∞, s₂)` is continuous on `[0, ∞)` as an
-  extended-real function, so that `μ₁(+∞, s₂¹) = D + a₁` has a solution `s₂¹(D)` whenever
-  `D + a₁ < μ₁(+∞, 0)`. -/
-  continuousOn_sup₁ : ContinuousOn (fun s₂ : ℝ ↦ supGrowth (fun s₁ ↦ μ₁ s₁ s₂)) (Ici 0)
+  /-- H7: `s₂ ↦ μ₀(+∞, s₂)` is monotonically increasing. -/
+  monotoneOn_sup₀ : MonotoneOn (fun s₂ : ℝ ↦ supGrowth (fun s₀ ↦ μ₀ s₀ s₂)) (Ici 0)
+  /-- H7: `s₂ ↦ μ₁(+∞, s₂)` is monotonically decreasing. -/
+  antitoneOn_sup₁ : AntitoneOn (fun s₂ : ℝ ↦ supGrowth (fun s₁ ↦ μ₁ s₁ s₂)) (Ici 0)
 
 namespace Kinetics
 
@@ -696,7 +690,7 @@ noncomputable def monodKinetics (m₀ K₀ L₀ m₁ K₁ Kᵢ m₂ K₂ : ℝ) 
     exact mul_neg_of_pos_of_neg (mmRate_pos hm₁ hK₁ h₁)
       (div_neg_of_neg_of_pos (neg_neg_of_pos (by positivity)) (by positivity))
   deriv₂ _ h := deriv_mmRate_pos hm₂ hK₂ (by linarith)
-  strictMono_sup₀ := by
+  monotoneOn_sup₀ := StrictMonoOn.monotoneOn <| by
     intro a ha b hb hab
     have ha' : (0 : ℝ) ≤ a := ha
     have hb' : (0 : ℝ) ≤ b := hb
@@ -707,27 +701,7 @@ noncomputable def monodKinetics (m₀ K₀ L₀ m₁ K₁ Kᵢ m₂ K₂ : ℝ) 
       supGrowth_mul hcb hA (tendsto_mmRate m₀ K₀)]
     exact EReal.coe_lt_coe_iff.mpr
       (mul_lt_mul_of_pos_left (mmRate_strictMono one_pos hL₀ ha hb hab) hm₀)
-  continuousOn_sup₀ := by
-    have h : ∀ s ∈ Ici (0 : ℝ), supGrowth (fun s₀ ↦ mmRate m₀ K₀ s₀ * mmRate 1 L₀ s) =
-        ((m₀ * mmRate 1 L₀ s : ℝ) : EReal) := fun s hs ↦ by
-      have hs' : (0 : ℝ) ≤ s := hs
-      exact supGrowth_mul (by unfold mmRate; positivity)
-        (fun t ht ↦ (mmRate_lt hm₀ hK₀ ht).le) (tendsto_mmRate m₀ K₀)
-    have hc : ContinuousOn (fun s : ℝ ↦ m₀ * mmRate 1 L₀ s) (Ici 0) :=
-      continuousOn_const.mul ((contDiffOn_mmRate 1 L₀).continuousOn.mono
-        (Ici_subset_Ioi.mpr (by linarith)))
-    exact (continuous_coe_real_ereal.comp_continuousOn hc).congr h
-  continuousOn_sup₁ := by
-    have h : ∀ s ∈ Ici (0 : ℝ), supGrowth (fun s₁ ↦ mmRate m₁ K₁ s₁ * inhibition Kᵢ s) =
-        ((m₁ * inhibition Kᵢ s : ℝ) : EReal) := fun s hs ↦ by
-      have hs' : (0 : ℝ) ≤ s := hs
-      exact supGrowth_mul (inhibition_pos hKᵢ hs').le
-        (fun t ht ↦ (mmRate_lt hm₁ hK₁ ht).le) (tendsto_mmRate m₁ K₁)
-    have hc : ContinuousOn (fun s : ℝ ↦ m₁ * inhibition Kᵢ s) (Ici 0) :=
-      continuousOn_const.mul ((contDiffOn_inhibition hKᵢ).continuousOn.mono
-        (Ici_subset_Ioi.mpr (by linarith)))
-    exact (continuous_coe_real_ereal.comp_continuousOn hc).congr h
-  strictAnti_sup₁ := by
+  antitoneOn_sup₁ := StrictAntiOn.antitoneOn <| by
     intro a ha b hb hab
     have ha' : (0 : ℝ) ≤ a := ha
     have hb' : (0 : ℝ) ≤ b := hb

@@ -166,7 +166,8 @@ theorem_wanted isLinearlyStable_isSS2_iff_of_gt (k : Kinetics) {ω D s₀in sbar
 
 /-- **Proposition 2: `SS₂♯` is unstable when `SS₃` exists.** For `a₀ = a₁ = a₂ = 0`, `s̄₂` the
 minimiser of `ψ(·, D)` (H8), an `SS₂` steady state with `s̄₂ < s₂` and an `SS₃` steady state, some
-eigenvalue of the Jacobian at the `SS₂` steady state has positive real part. """+STAND0+""" -/
+eigenvalue of the Jacobian at the `SS₂` steady state has positive real part.
+Parameters are those of `Operating` with `a₀ = a₁ = a₂ = 0`: `ω > 0`, `D > 0`, `s₀ⁱⁿ > 0`. -/
 theorem_wanted isLinearlyUnstable_isSS2_of_exists_isSS3 (k : Kinetics) {ω D s₀in sbar : ℝ}
     (hp : Operating ω D 0 0 0 s₀in) (hmin : IsMinimiser k ω 0 0 D sbar) {x : Fin 6 → ℝ}
     (hx : IsSS2 k ω D 0 0 0 s₀in x) (hgt : sbar < x 5)
@@ -203,7 +204,7 @@ theorem_wanted isLinearlyStable_isSS3_iff_F₄ (k : Kinetics) {ω D s₀in : ℝ
     (hF : F₃ k ω 0 0 0 D < 0) :
     IsLinearlyStable (vectorField k ω D 0 0 0 s₀in) x ↔ 0 < F₄ k ω D s₀in
 
-/-- **Proposition 3: `SS₃` can be unstable near `SS₂♭`.** For `a₀ = a₁ = a₂ = 0`, `ω < 1` and a
+/-- **Proposition 3: `SS₃` can be unstable near `SS₂♭`.** For `a₀ = a₁ = a₂ = 0`, `0 < ω < 1` and a
 dilution rate `D ∈ I₃` (so `D ∈ I₂` and `F₃(D) < 0`), there is `ε > 0` such that for every
 `s₀ⁱⁿ` in `(F₂(D), F₂(D) + ε)`, where `SS₃` exists and lies close to `SS₂♭`, every `SS₃` steady
 state has an eigenvalue with positive real part. -/
@@ -216,7 +217,9 @@ theorem_wanted exists_isLinearlyUnstable_isSS3_near_flat (k : Kinetics) {ω D : 
 /-- **Bistability between washout and `SS₂♯`.** For `a₀ = a₁ = a₂ = 0`, `ω < 1`, a dilution rate
 `D ∈ I₂` at which `ψ(·, D)` has a minimiser (H8) and `F₃(D) > 0`, and an inflow concentration with
 `F₁(D) < s₀ⁱⁿ < F₂(D)`, there is an `SS₂` steady state that is locally stable, and the washout
-steady state is locally stable too (Lemma 2, Proposition 2 and Table 7). """+STAND0+""" -/
+steady state is locally stable too (Lemma 2, Proposition 2 and Table 7). This is the case
+`D ∈ I₂` of Table 7. Parameters are those of `Operating` with `a₀ = a₁ = a₂ = 0`: `ω > 0`,
+`D > 0`, `s₀ⁱⁿ > 0`. -/
 theorem_wanted exists_isLinearlyStable_isSS2_and_washout (k : Kinetics) {ω D s₀in : ℝ}
     (hp : Operating ω D 0 0 0 s₀in) (hω : ω < 1) (hD : D ∈ I₂ k 0 0 0)
     (hmin : ∃ sbar, IsMinimiser k ω 0 0 D sbar) (hF₃ : 0 < F₃ k ω 0 0 0 D)
@@ -226,12 +229,13 @@ theorem_wanted exists_isLinearlyStable_isSS2_and_washout (k : Kinetics) {ω D s�
       IsLinearlyStable (vectorField k ω D 0 0 0 s₀in) (washout s₀in)
 
 /-- **Bistability between washout and `SS₃`.** For `a₀ = a₁ = a₂ = 0`, `ω < 1`, a dilution rate
-`D ∈ I₂` with `F₃(D) ≥ 0`, and an inflow concentration `s₀ⁱⁿ > F₂(D)`, there is an `SS₃` steady
-state that is locally stable, and the washout steady state is locally stable too (Lemma 2,
-Lemma 4 and Proposition 3). """+STAND0+""" -/
+`D ∈ I₂` and an inflow concentration `s₀ⁱⁿ > F₂(D)` with `F₃(D) ≥ 0` or `F₄(D, s₀ⁱⁿ) > 0`, there is
+an `SS₃` steady state that is locally stable, and the washout steady state is locally stable too
+(Lemma 2, Lemma 4 and Propositions 3 and 4). Parameters are those of `Operating` with
+`a₀ = a₁ = a₂ = 0`: `ω > 0`, `D > 0`, `s₀ⁱⁿ > 0`. -/
 theorem_wanted exists_isLinearlyStable_isSS3_and_washout (k : Kinetics) {ω D s₀in : ℝ}
     (hp : Operating ω D 0 0 0 s₀in) (hω : ω < 1) (hD : D ∈ I₂ k 0 0 0)
-    (hF₃ : 0 ≤ F₃ k ω 0 0 0 D) (hF₂ : F₂ k ω 0 0 0 D < s₀in) :
+    (hstab : 0 ≤ F₃ k ω 0 0 0 D ∨ 0 < F₄ k ω D s₀in) (hF₂ : F₂ k ω 0 0 0 D < s₀in) :
     (∃ x : Fin 6 → ℝ, IsSS3 k ω D 0 0 0 s₀in x ∧
         IsLinearlyStable (vectorField k ω D 0 0 0 s₀in) x) ∧
       IsLinearlyStable (vectorField k ω D 0 0 0 s₀in) (washout s₀in)
