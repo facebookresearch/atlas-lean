@@ -626,7 +626,6 @@ Discrete-time branching models of a tumour that acquires one additional driver m
 
 - [Stochastic exponents under non-increasing growth rates](stochastic-exponents-of-growth-le.md)
 - [Stochastic exponents on the mono-directional path](stochastic-exponents-path.md)
-- [First-order sizes of the mutant subpopulations](first-order-sizes.md)
 
 ## Growth of non-target types and the target hitting time on a type graph
 
