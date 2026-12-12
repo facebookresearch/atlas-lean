@@ -11,6 +11,10 @@ A family $g_n$ on a finite variable type $\tau(n)$ is a *polynomial projection* 
 - [The paired family of unsigned path counts has degree n over every field](the-paired-family-of-path-counts-has-degree-n.md)
 - [The paired family of path counts is in exact VNP over every field](the-paired-family-is-in-exact-vnp.md)
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
 The page is not ready because its proof is not stated on any page. In the source, a $\mathsf{VNP}$ summand has a polynomial-size ordered-parse CNF presentation; copying each selected production flag separates its scalar and variable labels; witness variables become free Boolean bits constrained by their selected occurrences, leaving only variable and scalar projection weights; and the universal coefficient machine can check the resulting CNF by querying its payload (`Hardness.lean`, `HardnessCircuitRepresentation.lean`, `HardnessWitness.lean`, `VerifierFamily.lean`). Each step needs its own page, with the decoder and machine of the [clocked two-tape path counts](clocked-two-tape-path-counts.md).
@@ -18,3 +22,4 @@ The page is not ready because its proof is not stated on any page. In the source
 ## Sources
 
 - OpenAI, [`pProjects_P_of_isVNP`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Computability/VPVNP/Hardness.lean#L43-L49) and its use in [`P_vnpComplete`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Computability/VPVNP/Hardness.lean#L53-L61), with [the polynomial projections of the source's exact classes](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Computability/VPVNP/Classes.lean#L56-L59).
+- The repository's comparator configuration ([VPVNP.json](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/VPVNP.json)) names only `OAI.Computability.VPVNP.Standalone.vp_ne_vnp`; I did not find the completeness statement in its dependency chain (`vp_ne_vnp` uses `P_isVNP`, not `P_vnpComplete`), which is one more reason the page is not ready.

@@ -18,6 +18,15 @@ By the lemma on paired polynomials, $P_n^F$ is the paired polynomial of the word
 - [The paired polynomial of a coefficient function](the-paired-polynomial-of-a-coefficient-function.md)
 - [Clocked two-tape path counts](clocked-two-tape-path-counts.md)
 
+## Proof depends on
+
+- [The paired polynomial of a coefficient function](the-paired-polynomial-of-a-coefficient-function.md)
+- [Clocked two-tape path counts](clocked-two-tape-path-counts.md)
+
+## Expansion
+
+The page is not ready because nothing settles it: The repository's only documented check for this development is the comparator configuration [VPVNP.json](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/VPVNP.json), listed in `lean/formalization.yaml`, which names one statement, `OAI.Computability.VPVNP.Standalone.vp_ne_vnp`. Its proof ([`vp_ne_vnp_of_uniform_P`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Computability/VPVNP/SeparationConsequences.lean#L61-L68)) uses `P_isVNP` and the lower-bound chain, not `explicit_complete_family`; I did not find the lemmas of this page in that chain. The README of the repository calls its manuscripts "raw research data" and says that unformalized results "could have issues", so the preprint does not settle anything either. It also depends on the clocked two-tape path counts page, which is itself still a node to expand.
+
 ## Sources
 
 - OpenAI, [the integer polynomial of equation (1.1), its interpretation in a commutative ring, and the total degree after base change](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Computability/VPVNP/PairedFamily.lean#L88-L131), and the [structural clause of `explicit_complete_family`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Computability/VPVNP/FamilyResult.lean#L9-L16).

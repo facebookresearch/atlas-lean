@@ -16,7 +16,16 @@ Here the sum is over all $2^n$ words $x$; the monomial of $x$ takes exactly one 
 
 ## Depends on
 
+
 None.
+
+## Proof depends on
+
+None.
+
+## Expansion
+
+The page is not ready because nothing settles it: The repository's only documented check for this development is the comparator configuration [VPVNP.json](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/VPVNP.json), listed in `lean/formalization.yaml`, which names one statement, `OAI.Computability.VPVNP.Standalone.vp_ne_vnp`. Its proof ([`vp_ne_vnp_of_uniform_P`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Computability/VPVNP/SeparationConsequences.lean#L61-L68)) uses `P_isVNP` and the lower-bound chain, not `explicit_complete_family`; I did not find the lemmas of this page in that chain. The README of the repository calls its manuscripts "raw research data" and says that unformalized results "could have issues", so the preprint does not settle anything either. The lemmas are proved in Lean at the cited lines; the page becomes ready once a documented check names them, or a chain from a checked theorem is shown, or the page is given a proof from a settled source.
 
 ## Sources
 
