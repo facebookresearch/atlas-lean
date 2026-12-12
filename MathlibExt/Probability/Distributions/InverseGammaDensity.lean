@@ -1,0 +1,153 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import MathlibExt.Probability.Distributions.InverseGamma
+public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+import MathlibExt.Probability.Distributions.GammaMoments
+import MathlibExt.Probability.Distributions.Gamma
+import Mathlib.Analysis.Calculus.Deriv.Slope
+import Mathlib.MeasureTheory.Integral.IntegralEqImproper
+
+/-!
+# The inverse-gamma density and affine Fokker–Planck flux
+
+Reciprocal substitution identifies the explicit density with `invGammaMeasure`. Differentiating
+its product with `x²` gives the zero-current equation for multiplicative diffusion; the derivative
+at zero is a genuine derivative of the zero extension.
+-/
+
+@[expose] public section
+
+open Filter MeasureTheory Real Set Topology
+
+namespace ProbabilityTheory
+
+/-- For real shape `a` and scale `b`, the real inverse-gamma profile is
+`b^a / Γ(a) * x^(-a-1) * exp(-b/x)` for `x > 0` and zero otherwise. It is a probability density
+when both parameters are positive.
+
+Sources: T. Lorenzi, H. Tettamanti and M. Zanella, arXiv:2511.15599, (41). -/
+noncomputable def invGammaPDFReal (a b x : ℝ) : ℝ :=
+  if 0 < x then b ^ a / Gamma a * x ^ (-a - 1) * exp (-b / x) else 0
+
+/-- For positive shape `a` and scale `b`, integrating any measurable real-valued function `h`
+against the inverse-gamma law is the same as integrating `invGammaPDFReal a b * h` on `(0,∞)`.
+Both are Bochner integrals, zero for nonintegrable integrands.
+
+Sources: T. Lorenzi, H. Tettamanti and M. Zanella, arXiv:2511.15599, (41); the integral identity
+is derived here by the reciprocal change of variables. -/
+theorem integral_invGammaMeasure_eq_integral_pdf {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
+    {h : ℝ → ℝ} (hh : Measurable h) :
+    ∫ x, h x ∂invGammaMeasure a b = ∫ x in Ioi 0, invGammaPDFReal a b x * h x := by
+  let g := fun y : ℝ => gammaPDFReal a b y * h y⁻¹
+  calc
+    _ = ∫ y, g y := by
+      rw [invGammaMeasure, integral_map measurable_inv.aemeasurable hh.aestronglyMeasurable,
+        integral_gammaMeasure_eq_integral_smul]
+      simp only [g, toReal_gammaPDF ha hb, smul_eq_mul]
+    _ = ∫ y in Ioi 0, g y := by
+      rw [← integral_Ici_eq_integral_Ioi]
+      refine (setIntegral_eq_integral_of_forall_compl_eq_zero fun y hy => ?_).symm
+      simp [g, gammaPDFReal, show ¬ 0 ≤ y from hy]
+    _ = ∫ x in Ioi 0, (|(-1 : ℝ)| * x ^ ((-1 : ℝ) - 1)) • g (x ^ (-1 : ℝ)) :=
+      (integral_comp_rpow_Ioi g (by norm_num : (-1 : ℝ) ≠ 0)).symm
+    _ = _ := by
+      apply setIntegral_congr_fun measurableSet_Ioi
+      intro x hx
+      have hx' : 0 < x := hx
+      simp only [g, rpow_neg_one, inv_inv, gammaPDFReal, if_pos (inv_pos.mpr hx').le,
+        invGammaPDFReal, if_pos hx', abs_neg, abs_one, one_mul, smul_eq_mul,
+        ← rpow_neg_eq_inv_rpow, div_eq_mul_inv, neg_mul]
+      rw [show -a - 1 = ((-1 : ℝ) - 1) + -(a - 1) by ring, rpow_add hx']
+      ring
+
+/-- For `b > 0` and `a > 1`, the mean of the inverse-gamma law is `b / (a - 1)`.
+
+Sources: T. Lorenzi, H. Tettamanti and M. Zanella, arXiv:2511.15599, §3.1 after (35). -/
+theorem integral_id_invGammaMeasure {a b : ℝ} (ha : 1 < a) (hb : 0 < b) :
+    ∫ x, x ∂invGammaMeasure a b = b / (a - 1) := by
+  rw [invGammaMeasure, integral_map measurable_inv.aemeasurable measurable_id.aestronglyMeasurable]
+  simp only [← rpow_neg_one, integral_rpow_gammaMeasure (zero_lt_one.trans ha) hb
+    (by linarith : -a < -1), rpow_neg_one, ← sub_eq_add_neg]
+  have hΓ : Gamma a = (a - 1) * Gamma (a - 1) := by
+    simpa using Gamma_add_one (sub_pos.mpr ha).ne'
+  rw [hΓ]
+  field_simp [(Gamma_pos_of_pos (sub_pos.mpr ha)).ne', hb.ne', (sub_pos.mpr ha).ne']
+
+private theorem weighted_eq {a b x : ℝ} (hx : 0 < x) :
+    x ^ 2 * invGammaPDFReal a b x = b ^ a / Gamma a * x ^ (1 - a) * exp (-b / x) := by
+  rw [invGammaPDFReal, if_pos hx, show 1 - a = (-a - 1) + (2 : ℝ) by ring, rpow_add hx,
+    rpow_two]
+  ring
+
+/-- For real shape `a`, positive scale `b` and `x ≥ 0`, the derivative of `y² f(y)` at `x` is
+`(b + (1 - a) x) f(x)`, where `f` is the zero-extended inverse-gamma profile. In particular the
+weighted profile has derivative zero at the boundary, not just a zero limiting current.
+
+Sources: T. Lorenzi, H. Tettamanti and M. Zanella, arXiv:2511.15599, (31)–(35); the boundary
+derivative for the zero extension is derived here. -/
+theorem hasDerivAt_sq_mul_invGammaPDFReal {a b x : ℝ} (hb : 0 < b) (hx : 0 ≤ x) :
+    HasDerivAt (fun y => y ^ 2 * invGammaPDFReal a b y)
+      ((b + (1 - a) * x) * invGammaPDFReal a b x) x := by
+  rcases hx.eq_or_lt with rfl | hx
+  · simp only [invGammaPDFReal, lt_irrefl, if_false, mul_zero]
+    apply hasDerivAt_iff_tendsto_slope_left_right.mpr
+    constructor
+    · apply tendsto_const_nhds.congr'
+      filter_upwards [self_mem_nhdsWithin] with y (hy : y < 0)
+      simp [slope, hy.not_gt, hy.le, not_lt.mpr hy.le]
+    · have h := (tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero a b hb).comp
+          tendsto_inv_nhdsGT_zero
+      have h' := h.const_mul (b ^ a / Gamma a)
+      rw [mul_zero] at h'
+      apply h'.congr'
+      filter_upwards [self_mem_nhdsWithin] with y (hy : 0 < y)
+      simp only [Function.comp_apply, slope, sub_zero, smul_eq_mul, if_pos hy, lt_irrefl,
+        if_false, mul_zero, ← rpow_neg_eq_inv_rpow, rpow_sub_one hy.ne', div_eq_mul_inv, neg_mul]
+      field_simp [hy.ne'] <;> ring
+  · have hd := (((Real.hasDerivAt_rpow_const (p := 1 - a) (Or.inl hx.ne')).const_mul
+        (b ^ a / Gamma a)).mul (((hasDerivAt_const x (-b)).fun_div (hasDerivAt_id x) hx.ne').exp))
+    have he : (fun y => y ^ 2 * invGammaPDFReal a b y) =ᶠ[𝓝 x]
+        (fun y => b ^ a / Gamma a * y ^ (1 - a) * exp (-b / y)) := by
+      filter_upwards [lt_mem_nhds hx] with y hy using weighted_eq hy
+    convert hd.congr_of_eventuallyEq he using 1
+    simp only [id_eq, Pi.mul_apply, zero_mul, mul_one, zero_sub, neg_neg,
+      invGammaPDFReal, if_pos hx, rpow_sub_one hx.ne' (1 - a)]
+    rw [show 1 - a = (-a - 1) + (2 : ℝ) by ring, rpow_add hx, rpow_two]
+    field_simp [hx.ne'] <;> ring
+
+/-- On the positive half-line `f` is a stationary probability density with mean `m` for affine
+current `(k x - c) f + d (x² f)'` if it is everywhere nonnegative, has mass one and first moment
+`m` on `(0,∞)`, and `x² f` has a derivative making the current zero at every `x ≥ 0`.
+The derivative at zero is taken for the supplied real-line extension of `f`.
+
+Sources: T. Lorenzi, H. Tettamanti and M. Zanella, arXiv:2511.15599, (1), (2), (24), (26), (31). -/
+def IsAffineNoFluxEquilibrium (f : ℝ → ℝ) (m k c d : ℝ) : Prop :=
+  (∀ x, 0 ≤ f x) ∧ (∫ x in Ioi 0, f x) = 1 ∧ (∫ x in Ioi 0, x * f x) = m ∧
+    ∀ x, 0 ≤ x → ∃ D, HasDerivAt (fun y => y ^ 2 * f y) D x ∧ (k * x - c) * f x + d * D = 0
+
+/-- For `a > 1`, `b > 0`, and any real multiplier `d`, the inverse-gamma density of shape `a`
+and scale `b` has mean `b/(a-1)` and zero current on `[0,∞)` for `k = d(a-1)` and `c = db`.
+
+Sources: T. Lorenzi, H. Tettamanti and M. Zanella, arXiv:2511.15599, (31)–(35), in affine form. -/
+theorem isAffineNoFluxEquilibrium_invGammaPDFReal {a b : ℝ} (ha : 1 < a) (hb : 0 < b) (d : ℝ) :
+    IsAffineNoFluxEquilibrium (invGammaPDFReal a b) (b / (a - 1)) (d * (a - 1)) (d * b) d := by
+  have ha' := zero_lt_one.trans ha
+  haveI := isProbabilityMeasure_invGammaMeasure ha' hb
+  refine ⟨fun x => ?_, ?_, ?_, fun x hx => ?_⟩
+  · unfold invGammaPDFReal
+    split_ifs <;> positivity
+  · simpa using (integral_invGammaMeasure_eq_integral_pdf ha' hb
+      (h := fun _ => 1) measurable_const).symm
+  · simpa only [id_eq, mul_comm] using ((integral_invGammaMeasure_eq_integral_pdf ha' hb
+      (h := fun x => x) measurable_id).symm.trans (integral_id_invGammaMeasure ha hb))
+  · exact ⟨_, hasDerivAt_sq_mul_invGammaPDFReal hb hx, by ring⟩
+
+end ProbabilityTheory
