@@ -24,10 +24,11 @@ A good expansion adds a page for each pending prerequisite below and links it un
 ## Depends on
 
 - [h_max and h_add](h-max-and-h-add.md)
-- [LM-cut heuristic](lm-cut-heuristic.md)
+- [The LM-cut heuristic](the-lm-cut-heuristic.md)
 
 ## Proof depends on
 
+- [LM-cut lies between h_max and h+](lm-cut-lies-between-h-max-and-h-plus.md)
 - [A* graph search: consistency, monotone f and reopening](../a-search-algorithm/a-graph-search-consistency-monotone-f-and-reopening.md)
 - [A* tree search is optimal under an admissible heuristic](../a-search-algorithm/a-tree-search-is-optimal-under-an-admissible-heuristic.md)
 
