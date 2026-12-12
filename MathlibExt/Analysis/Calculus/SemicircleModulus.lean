@@ -9,6 +9,7 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
+public import MathlibExt.Analysis.Complex.UpperHalfPlane.HyperbolicArea
 import Mathlib.Topology.Algebra.Order.Field
 
 /-!
@@ -26,15 +27,10 @@ open scoped ContDiff Topology
 
 namespace SemicircleModulus
 
-/-- **Upper semicircle height.**
-On $[-1,1]$ the height is $h(x)=\sqrt{1-x^2}$. The same formula defines $h$ on the whole real
-line, using zero for the square root of a negative input.
+local notation "height" => UpperHalfPlane.semicircleHeight 0 1
 
-Source: the planar graph problem is posed as an exercise in Jiří Lebl,
-[*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §8.5, Exercise 8.5.1(a–c), p. 58.
-The explicit height and the convention outside the interval are given here. -/
-@[expose]
-noncomputable def height (x : ℝ) : ℝ := √(1 - x ^ 2)
+private theorem height_eq : height = fun x : ℝ => √(1 - x ^ 2) := by
+  funext x; simp [UpperHalfPlane.semicircleHeight]
 
 private theorem radicand {x : ℝ} (hx : x ∈ Icc (-1 : ℝ) 1) : 0 ≤ 1 - x ^ 2 := by
   nlinarith [mul_nonneg (sub_nonneg.mpr hx.2) (sub_nonneg.mpr hx.1)]
@@ -53,23 +49,27 @@ theorem branches {x : ℝ} (hx : x ∈ Ioo (-1 : ℝ) 1) :
       ∀ y : ℝ, x ^ 2 + y ^ 2 = 1 ↔ y = height x ∨ y = -height x := by
   have hp : 0 < 1 - x ^ 2 := by
     nlinarith [mul_pos (sub_pos.mpr hx.2) (sub_pos.mpr hx.1)]
-  have hs : ContDiffAt ℝ ∞ height x :=
-    (show ContDiffAt ℝ ∞ (fun t : ℝ => 1 - t ^ 2) x by fun_prop).sqrt hp.ne'
-  refine ⟨sqrt_pos.mpr hp, hs, hs.neg, fun y => ?_⟩
-  have hsq : height x ^ 2 = 1 - x ^ 2 := sq_sqrt hp.le
+  have hs : ContDiffAt ℝ ∞ height x := by
+    rw [height_eq]
+    exact (show ContDiffAt ℝ ∞ (fun t : ℝ => 1 - t ^ 2) x by fun_prop).sqrt hp.ne'
+  refine ⟨by rw [height_eq]; exact sqrt_pos.mpr hp, hs, hs.neg, fun y => ?_⟩
+  have hsq : height x ^ 2 = 1 - x ^ 2 := by rw [height_eq]; exact sq_sqrt hp.le
   constructor
   · intro h; apply sq_eq_sq_iff_eq_or_eq_neg.mp; linarith
   · rintro (rfl | rfl) <;> nlinarith
 
-private theorem height_abs (x : ℝ) : height |x| = height x := by simp [height, sq_abs]
+private theorem height_abs (x : ℝ) : height |x| = height x := by simp [height_eq, sq_abs]
 
 private theorem ordered_bound {s t d : ℝ} (hs : 0 ≤ s) (hst : s ≤ t) (ht : t ≤ 1)
     (hd : t - s ≤ d) (hd₁ : d ≤ 1) : height s - height t ≤ √(d * (2-d)) := by
-  have hsn : 0 ≤ height s := sqrt_nonneg _
-  have htn : 0 ≤ height t := sqrt_nonneg _
-  have hss : height s ^ 2 = 1 - s ^ 2 := sq_sqrt (radicand ⟨by linarith, hst.trans ht⟩)
-  have hts : height t ^ 2 = 1 - t ^ 2 := sq_sqrt (radicand ⟨by linarith, ht⟩)
-  have horder : height t ≤ height s := sqrt_le_sqrt (by nlinarith [sq_le_sq' (by linarith) hst])
+  have hsn : 0 ≤ height s := by rw [height_eq]; exact sqrt_nonneg _
+  have htn : 0 ≤ height t := by rw [height_eq]; exact sqrt_nonneg _
+  have hss : height s ^ 2 = 1 - s ^ 2 := by
+    rw [height_eq]; exact sq_sqrt (radicand ⟨by linarith, hst.trans ht⟩)
+  have hts : height t ^ 2 = 1 - t ^ 2 := by
+    rw [height_eq]; exact sq_sqrt (radicand ⟨by linarith, ht⟩)
+  have horder : height t ≤ height s := by
+    rw [height_eq]; exact sqrt_le_sqrt (by nlinarith [sq_le_sq' (by linarith) hst])
   have hbound : (height s - height t) ^ 2 ≤ t ^ 2 - s ^ 2 := by
     nlinarith [mul_nonneg htn (sub_nonneg.mpr horder)]
   have hlen : 0 ≤ t - s := sub_nonneg.mpr hst
@@ -98,7 +98,8 @@ theorem greatest_variation {δ : ℝ} (hδ : 0 ≤ δ) :
   constructor
   · refine ⟨1 - d, ⟨by linarith, by linarith⟩, 1, ⟨by norm_num, le_rfl⟩, ?_, ?_⟩
     · simpa [abs_of_nonneg hd₀] using hdδ
-    · change |√(1 - (1-d)^2) - √(1 - (1:ℝ)^2)| = √(d*(2-d))
+    · rw [height_eq]
+      change |√(1 - (1-d)^2) - √(1 - (1:ℝ)^2)| = √(d*(2-d))
       rw [show 1 - (1-d)^2 = d*(2-d) by ring]; simp
   · rintro _ ⟨x, hx, y, hy, hxy, rfl⟩
     have hX : |x| ≤ 1 := abs_le.mpr hx
@@ -111,13 +112,15 @@ theorem greatest_variation {δ : ℝ} (hδ : 0 ≤ δ) :
         apply ordered_bound (abs_nonneg _) huv hv _ hd₁
         apply le_min ((le_abs_self _).trans (by rwa [abs_sub_comm] at h))
         linarith [abs_nonneg u]
-      · have H : height u ≤ height v := sqrt_le_sqrt (by
-          have := sq_le_sq.mpr (le_of_not_ge huv); linarith)
+      · have H : height u ≤ height v := by
+          rw [height_eq]; apply sqrt_le_sqrt
+          have := sq_le_sq.mpr (le_of_not_ge huv); linarith
         exact (sub_nonpos.mpr H).trans (sqrt_nonneg _)
     exact abs_le.mpr ⟨by linarith [le_one y x hY hX (by rwa [abs_sub_comm])], le_one x y hX hY hrad⟩
 
 private theorem endpoint {t : ℝ} (ht : 0 ≤ t) : height (1 - t) = √t * √(2 - t) := by
-  rw [height, show 1 - (1-t)^2 = t * (2-t) by ring, sqrt_mul ht]
+  simp only [height_eq]
+  rw [show 1 - (1-t)^2 = t * (2-t) by ring, sqrt_mul ht]
 
 /-- **Optimal Hölder exponent at the endpoint of the semicircle.**
 For $h(x)=\sqrt{1-x^2}$ on $[-1,1]$, the bound $|h(x)-h(y)|\le\sqrt{2}\sqrt{|x-y|}$ holds.
@@ -152,8 +155,9 @@ theorem endpoint_exponent :
     obtain ⟨t, hmem, hsmall⟩ := (hi.and (ht.eventually (gt_mem_nhds zero_lt_one))).exists
     obtain ⟨h1, hε'⟩ := lt_min_iff.mp hmem.2
     refine ⟨1-t, ⟨by linarith, by linarith [hmem.1]⟩, by linarith [hmem.1], by linarith, ?_⟩
-    rw [show 1 - (1-t) = t by ring, show height 1 = 0 by norm_num [height], sub_zero,
-      abs_of_nonneg (show 0 ≤ height (1 - t) from sqrt_nonneg _), endpoint hmem.1.le]
+    rw [show 1 - (1-t) = t by ring, show height 1 = 0 by norm_num [height_eq], sub_zero,
+      abs_of_nonneg (show 0 ≤ height (1 - t) by rw [height_eq]; exact sqrt_nonneg _),
+      endpoint hmem.1.le]
     have hr : t ^ q = t ^ (q-1/2) * √t := by
       rw [sqrt_eq_rpow, ← rpow_add hmem.1]; congr 1; ring
     rw [hr, ← mul_assoc, mul_comm (√t)]

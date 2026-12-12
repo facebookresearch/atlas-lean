@@ -12,11 +12,14 @@ import MathlibExt.Analysis.Calculus.SemicircleModulus
 open Set Real SemicircleModulus
 open scoped ContDiff
 
+local notation "height" => UpperHalfPlane.semicircleHeight 0 1
+
 -- The upper and lower graphs through (0,1) and (0,-1) on their respective open half-planes.
 example : height 0 = 1 ∧ -height 0 = -1 ∧ ∀ x ∈ Ioo (-1 : ℝ) 1, ∀ y : ℝ,
     (0 < y → (x ^ 2 + y ^ 2 = 1 ↔ y = height x)) ∧
     (y < 0 → (x ^ 2 + y ^ 2 = 1 ↔ y = -height x)) := by
-  refine ⟨by norm_num [height], by norm_num [height], ?_⟩
+  refine ⟨by norm_num [UpperHalfPlane.semicircleHeight],
+    by norm_num [UpperHalfPlane.semicircleHeight], ?_⟩
   intro x hx y
   obtain ⟨hp, -, -, he⟩ := branches hx
   constructor
@@ -33,7 +36,7 @@ example {y : ℝ} (hy : y ∈ Ioo (-1 : ℝ) 1) : ContDiffAt ℝ ∞ (fun s => -
 -- At zero displacement the maximum is zero; outside the circle the total height is zero.
 example : height 2 = 0 ∧ IsGreatest {z : ℝ | ∃ x ∈ Icc (-1 : ℝ) 1, ∃ y ∈ Icc (-1 : ℝ) 1,
     |x - y| ≤ 0 ∧ |height x - height y| = z} 0 := by
-  refine ⟨sqrt_eq_zero_of_nonpos (by norm_num : 1 - (2 : ℝ) ^ 2 ≤ 0), ?_⟩
+  refine ⟨sqrt_eq_zero_of_nonpos (by norm_num), ?_⟩
   simpa only [min_eq_left zero_le_one, zero_mul, sqrt_zero] using greatest_variation (δ := 0) le_rfl
 
 -- At distance at most 1/5 the greatest change is 3/5 (attained from 4/5 to 1).
