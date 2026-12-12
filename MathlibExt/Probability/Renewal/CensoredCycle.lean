@@ -99,8 +99,8 @@ private theorem tail_ratio {ν : Measure ℕ} [IsProbabilityMeasure ν]
   rw [law, law]
   change (a + W k / U k * b) / (c + W k / U k * d) = _
   have hu := (pos k).ne'
-  rw [show a + W k / U k * b = (U k * a + W k * b) / U k by field_simp [hu]; ring,
-    show c + W k / U k * d = (U k * c + W k * d) / U k by field_simp [hu]; ring]
+  rw [show a + W k / U k * b = (U k * a + W k * b) / U k by field_simp [hu],
+    show c + W k / U k * d = (U k * c + W k * d) / U k by field_simp [hu]]
   exact div_div_div_cancel_right₀ (pos k).ne' _ _
 
 /-- A run is drawn from the product of a count law `ν` on the naturals and a cycle-mark law `μ`,

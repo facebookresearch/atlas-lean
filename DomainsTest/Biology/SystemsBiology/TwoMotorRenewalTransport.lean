@@ -24,6 +24,12 @@ example : Var[id; reattachmentJumpLaw half quarter threeQuarters (1/8) (1/2)] = 
   rw [(reattachmentJump_moments ..).2]
   norm_num [half, quarter, threeQuarters]
 
+-- Censoring changes the two equally likely branches to weights one quarter and three quarters.
+example : (1 / 2 * (1 : ℝ) + 1 / 2 * 3) / (1 / 2 + 1 / 2) = 2 ∧
+    (1 / 2 * (1 / 4 : ℝ) * 1 + 1 / 2 * (3 / 4) * 3) /
+      (1 / 2 * (1 / 4) + 1 / 2 * (3 / 4)) = 5 / 2 := by
+  norm_num
+
 -- With equal stiffnesses and identical branch return probabilities the discrepancy vanishes.
 example (q : unitInterval) : Var[id; reattachmentJumpLaw half q q (1/4) (1/4)] = (q : ℝ) / 4 := by
   rw [(reattachmentJump_moments ..).2]

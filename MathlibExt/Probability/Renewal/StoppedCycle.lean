@@ -7,6 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
+public import Mathlib.Probability.HasLaw
 public import Mathlib.Probability.IdentDistrib
 public import Mathlib.Probability.Moments.Variance
 public import Mathlib.Probability.Process.Stopping
@@ -33,7 +34,8 @@ Sources:
 noncomputable def total {Ω : Type*} (K : Ω → ℕ) (X : ℕ → Ω → ℝ) (ω : Ω) : ℝ :=
   ∑ i ∈ Finset.range (K ω), X i ω
 
-/-- For a constant speed `v` and square-integrable time `T` and reward `M` under a finite measure, the variance of `M - v T` is `v² Var(T) + Var(M) - 2 v Cov(T,M)`.
+/-- For a constant speed `v` and square-integrable time `T` and reward `M` under a finite measure,
+the variance of `M - v T` is `v² Var(T) + Var(M) - 2 v Cov(T,M)`.
 
 Sources:
 - Klobusicky, Fricks and Kramer, [§5.2, (77), (79)](https://arxiv.org/abs/2007.02169). -/
@@ -136,5 +138,37 @@ theorem ae_tendsto_sum_ratio {Ω A : Type*} [MeasurableSpace Ω] [MeasurableSpac
   refine (h₁.div h₂ hne).congr' ?_
   filter_upwards [eventually_gt_atTop (0 : ℕ)] with n hn
   exact div_div_div_cancel_right₀ (by exact_mod_cast hn.ne' : (n : ℝ) ≠ 0) _ _
+
+/-- Let identically distributed pairwise independent runs `X i` have common law `Q`.
+The completed-cycle count `N` and scalar observations `f,g` are measurable, and `f,g` are
+integrable under `Q`. Suppose the integral of `g` over `{N > k}` is nonzero for every `k`.
+Almost surely, simultaneously for all thresholds `k`, the ratio of sample sums with both
+observations zeroed out when `N ≤ k` tends to the ratio of the two integrals over `{N > k}`.
+
+Sources:
+- Klobusicky, Fricks and Kramer, [§5.2, (74)–(75)](https://arxiv.org/abs/2007.02169),
+  the inner (number-of-runs) limit. -/
+theorem ae_censored_sample_ratios {Ω A : Type*} [MeasurableSpace Ω] [MeasurableSpace A]
+    {P : Measure Ω} [IsProbabilityMeasure P] {Q : Measure A} (X : ℕ → Ω → A)
+    (hI : ∀ i j, i ≠ j → IndepFun (X i) (X j) P) (hX : ∀ i, HasLaw (X i) Q P)
+    {N : A → ℕ} (hN : Measurable N) {f g : A → ℝ} (hf : Measurable f) (hg : Measurable g)
+    (hi : Integrable f Q) (hj : Integrable g Q)
+    (hn : ∀ k, (∫ x in {x | k < N x}, g x ∂Q) ≠ 0) :
+    ∀ᵐ ω ∂P, ∀ k : ℕ, Tendsto (fun n : ℕ ↦
+      (∑ i ∈ Finset.range n, if k < N (X i ω) then f (X i ω) else 0) /
+        ∑ i ∈ Finset.range n, if k < N (X i ω) then g (X i ω) else 0) atTop
+      (𝓝 ((∫ x in {x | k < N x}, f x ∂Q) / ∫ x in {x | k < N x}, g x ∂Q)) := by
+  rw [ae_all_iff]
+  intro k
+  let s := {x | k < N x}
+  have hs : MeasurableSet s := hN measurableSet_Ioi
+  have calcInt (u : A → ℝ) (hu : Integrable u Q) :
+      P[(s.indicator u) ∘ X 0] = ∫ x in s, u x ∂Q :=
+    ((hX 0).integral_comp (hu.indicator hs).aestronglyMeasurable).trans (integral_indicator hs)
+  have h := ae_tendsto_sum_ratio X hI (fun i ↦ (hX i).identDistrib (hX 0))
+    (hf.indicator hs) (hg.indicator hs) ((hX 0).integrable_comp (hi.indicator hs))
+    ((hX 0).integrable_comp (hj.indicator hs)) (by rw [calcInt g hj]; exact hn k)
+  rw [calcInt f hi, calcInt g hj] at h
+  simpa only [s, Set.indicator_apply, Set.mem_setOf_eq] using h
 
 end ProbabilityTheory.StoppedCycle

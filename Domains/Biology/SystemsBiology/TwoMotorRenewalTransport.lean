@@ -7,8 +7,10 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
+public import Mathlib.Probability.Distributions.Bernoulli
+public import Mathlib.Probability.Distributions.Exponential
 public import Mathlib.Probability.Distributions.Gaussian.Real
-import Mathlib.Probability.Distributions.Bernoulli
+import MathlibExt.Probability.Distributions.ExponentialMoments
 import Mathlib.Tactic.Ring
 
 /-! # Which motor reattaches in a two-motor transport cycle? -/
@@ -118,8 +120,7 @@ theorem reattachmentJump_variance_sub_product (p q₁ q₂ : unitInterval) (s₁
 private theorem jump_memLp (p q₁ q₂ : unitInterval) (s₁ s₂ : ℝ≥0) :
     MemLp id 2 (reattachmentJumpLaw p q₁ q₂ s₁ s₂) := by
   have hg (s : ℝ≥0) : MemLp id 2 (gaussianReal 0 s) := memLp_id_gaussianReal' 2 (by simp)
-  have hd : MemLp (id : ℝ → ℝ) 2 (Measure.dirac 0) := by
-    simpa using hg 0
+  have hd : MemLp (id : ℝ → ℝ) 2 (Measure.dirac 0) := by simp
   have mixLp {a b : Measure ℝ} (w : unitInterval) (ha : MemLp id 2 a) (hb : MemLp id 2 b) :
       MemLp id 2 (mix w a b) := ha.smul_measure_nnreal.add_measure hb.smul_measure_nnreal
   exact mixLp p (mixLp q₁ (hg s₁) hd) (mixLp q₂ (hg s₂) hd)
@@ -151,15 +152,17 @@ theorem identical_motor_transport {Ω : Type*} [MeasurableSpace Ω] {μ : Measur
   have speed (L : Measure ℝ) [IsProbabilityMeasure L] (hL : MemLp id 2 L)
       (h₀ : (∫ x, x ∂L) = 0) : v L = v₀ := by
     change (∫ z : Ω × ℝ, M z.1 + z.2 ∂μ.prod L) / _ = _
-    rw [integral_add ((hm.integrable (by norm_num)).comp_fst L)
-      ((hL.integrable (by norm_num)).comp_snd μ), integral_fun_fst, integral_fun_snd, h₀, dur]
+    have h' : Integrable (fun z : Ω × ℝ ↦ z.2) (μ.prod L) :=
+      (hL.integrable (by norm_num)).comp_snd μ
+    rw [integral_add ((hm.integrable (by norm_num)).comp_fst L) h',
+      integral_fun_fst, integral_fun_snd (fun x : ℝ ↦ x), h₀, dur]
     simp [v₀]
   have disp (L : Measure ℝ) [IsProbabilityMeasure L] (hL : MemLp id 2 L) (hv : v L = v₀) :
       D L = (Var[fun ω ↦ M ω - v₀ * T ω; μ] + Var[id; L]) / (2 * μ[T]) := by
     change Var[fun z : Ω × ℝ ↦ M z.1 + z.2 - v L * T z.1; μ.prod L] / _ = _
     rw [dur, hv, show (fun z : Ω × ℝ ↦ M z.1 + z.2 - v₀ * T z.1) =
         fun z ↦ (M z.1 - v₀ * T z.1) + id z.2 by funext z; simp only [id_eq]; ring,
-      variance_add_prod (hm.sub (ht.const_mul v₀)) hL]
+      variance_add_prod (X := fun ω ↦ M ω - v₀ * T ω) (Y := id) (hm.sub (ht.const_mul v₀)) hL]
   have j₂ := jump_memLp p q q (1/4) (1/4)
   have a₂ : MemLp id 2 A := memLp_id_gaussianReal' 2 (by simp)
   have jmom := reattachmentJump_moments p q q (1/4) (1/4)
@@ -197,5 +200,79 @@ theorem velocity_eq_iff (p q₁ q₂ : unitInterval) (m₁ m₂ t₁ t₂ : ℝ)
         (p * (q₁ : ℝ) * m₁ + (1 - p) * q₂ * m₂) * (p * t₁ + (1 - p) * t₂) =
         (p * (1 - (p : ℝ))) * ((q₂ : ℝ) - q₁) * (m₁ * t₂ - m₂ * t₁) by ring]
   simp [mul_eq_zero, hp.ne', hp₂.ne', sub_eq_zero, eq_comm (a := (q₂ : ℝ))]
+
+/-- Start with both motors attached. Their first-detachment clocks have positive rates `d₁,d₂`.
+After motor `i` detaches, the survivor's detachment clock (rate `bᵢ > 0`) competes with the
+reattachment clock (rate `aᵢ > 0`). All races use independent exponential clocks. Mixing the
+two probabilities of complete detachment by the first-race winner gives
+`(d₁/(d₁+d₂))*(b₁/(b₁+a₁)) + (1-d₁/(d₁+d₂))*(b₂/(b₂+a₂))`.
+
+Sources:
+- Klobusicky, Fricks and Kramer, [§4.3–5.1, (51), (58), (71)](https://arxiv.org/abs/2007.02169). -/
+theorem cycle_detachment_probability {d₁ d₂ a₁ a₂ b₁ b₂ : ℝ}
+    (hd₁ : 0 < d₁) (hd₂ : 0 < d₂) (ha₁ : 0 < a₁) (ha₂ : 0 < a₂)
+    (hb₁ : 0 < b₁) (hb₂ : 0 < b₂) :
+    let race := fun d a ↦ ((expMeasure d).prod (expMeasure a)).real {z : ℝ × ℝ | z.1 < z.2}
+    let p : unitInterval := ⟨race d₁ d₂, by
+      rw [show race d₁ d₂ = d₁ / (d₁ + d₂) from prod_expMeasure_real_lt hd₁ hd₂]
+      exact ⟨by positivity, (div_le_one (by positivity)).2 (by linarith)⟩⟩
+    (∫ i : Bool, (if i then race b₁ a₁ else race b₂ a₂) ∂bernoulliMeasure true false p) =
+      d₁ / (d₁ + d₂) * (b₁ / (b₁ + a₁)) + (1 - d₁ / (d₁ + d₂)) * (b₂ / (b₂ + a₂)) := by
+  intro race p
+  rw [integral_bernoulliMeasure]
+  change race d₁ d₂ * race b₁ a₁ + (1 - race d₁ d₂) * race b₂ a₂ = _
+  simp only [race, prod_expMeasure_real_lt hd₁ hd₂, prod_expMeasure_real_lt hb₁ ha₁,
+    prod_expMeasure_real_lt hb₂ ha₂]
+
+/-- The residence times of one cycle have the product law of an exponential time at rate `d`
+in the doubly attached state and a mixture of exponentials at rates `r₁,r₂` in the singly
+attached state, with weights `p` and `1-p`. Here `p ∈ [0,1]` is the probability that motor one
+detaches first. The three rates must be positive for this to describe residence times.
+
+Sources:
+- Klobusicky, Fricks and Kramer, [§4.4, (59)–(60)](https://arxiv.org/abs/2007.02169). -/
+noncomputable def residenceLaw (p : unitInterval) (d r₁ r₂ : ℝ) : Measure (ℝ × ℝ) :=
+  (expMeasure d).prod (unitInterval.toNNReal p • expMeasure r₁ +
+    unitInterval.toNNReal (σ p) • expMeasure r₂)
+
+/-- For positive total exit rates `d` from the doubly attached state and `r₁,r₂` from the two
+singly attached branches, with branch-one probability `p ∈ [0,1]`, the mean cycle duration is
+`1/d + p/r₁ + (1-p)/r₂`. Its variance is `1/d² + p/r₁² + (1-p)/r₂²` plus the between-branch
+variance `p*(1-p)*(1/r₁-1/r₂)²`.
+
+Sources:
+- Klobusicky, Fricks and Kramer, [Proposition 3, (80), (82)](https://arxiv.org/abs/2007.02169). -/
+theorem cycle_time_moments (p : unitInterval) {d r₁ r₂ : ℝ}
+    (hd : 0 < d) (h₁ : 0 < r₁) (h₂ : 0 < r₂) :
+    (∫ z, z.1 + z.2 ∂residenceLaw p d r₁ r₂) = d⁻¹ + p / r₁ + (1 - (p : ℝ)) / r₂ ∧
+    Var[fun z ↦ z.1 + z.2; residenceLaw p d r₁ r₂] = d⁻¹ ^ 2 + p / r₁ ^ 2 +
+      (1 - (p : ℝ)) / r₂ ^ 2 + p * (1 - (p : ℝ)) * (r₁⁻¹ - r₂⁻¹) ^ 2 := by
+  let S := mix p (expMeasure r₁) (expMeasure r₂)
+  letI := isProbabilityMeasure_expMeasure hd
+  letI := isProbabilityMeasure_expMeasure h₁
+  letI := isProbabilityMeasure_expMeasure h₂
+  haveI : IsProbabilityMeasure S := by unfold S mix; infer_instance
+  have hL {r : ℝ} (hr : 0 < r) : MemLp (fun x : ℝ ↦ x) 2 (expMeasure r) :=
+    (memLp_two_iff_integrable_sq aestronglyMeasurable_id).2 (integrable_pow_expMeasure hr 2)
+  have sL : MemLp (fun x : ℝ ↦ x) 2 S :=
+    (hL h₁).smul_measure_nnreal.add_measure (hL h₂).smul_measure_nnreal
+  have sm : (∫ x, x ∂S) = p * r₁⁻¹ + (1 - (p : ℝ)) * r₂⁻¹ := by
+    rw [integral_mix p (integrable_id_expMeasure h₁) (integrable_id_expMeasure h₂)]
+    simp only [integral_id_expMeasure h₁, integral_id_expMeasure h₂]
+  have sm₂ : (∫ x, x ^ 2 ∂S) = p * (2 / r₁ ^ 2) + (1 - (p : ℝ)) * (2 / r₂ ^ 2) := by
+    rw [integral_mix p (integrable_pow_expMeasure h₁ 2) (integrable_pow_expMeasure h₂ 2),
+      integral_sq_expMeasure h₁, integral_sq_expMeasure h₂]
+  constructor
+  · change (∫ z : ℝ × ℝ, z.1 + z.2 ∂(expMeasure d).prod S) = _
+    rw [integral_add (((hL hd).integrable (by norm_num)).comp_fst S)
+      ((sL.integrable (by norm_num)).comp_snd (expMeasure d)),
+      integral_fun_fst (fun x : ℝ ↦ x), integral_fun_snd (fun x : ℝ ↦ x), sm,
+      integral_id_expMeasure hd]
+    simp only [probReal_univ, one_smul, div_eq_mul_inv]; ring
+  · change Var[fun z : ℝ × ℝ ↦ z.1 + z.2; (expMeasure d).prod S] = _
+    rw [variance_add_prod (hL hd) sL, variance_eq_sub sL]
+    change Var[id; expMeasure d] + ((∫ x, x ^ 2 ∂S) - (∫ x, x ∂S) ^ 2) = _
+    rw [variance_id_expMeasure hd, sm₂, sm]
+    ring
 
 end TwoMotorRenewalTransport
