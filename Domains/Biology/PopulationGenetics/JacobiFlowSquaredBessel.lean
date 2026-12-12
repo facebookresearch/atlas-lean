@@ -110,17 +110,22 @@ theorem transform_eq_one_of_meeting {S : ℝ → ℝ → ℝ → ℝ} {f q : ℝ
   exact ite_eq_left ⟨y, hy, hm⟩
 
 /-- The primitive Eve at `r` is the infimum in the complete interval `[0,1]` of labels
-whose line attains one at some strictly earlier level `x < r`; an empty set has infimum one.
+whose line attains one at some strictly earlier level `x < r`. Equivalently take the real
+infimum after adjoining one, so an empty hitting set has threshold one.
 Sources: Aïdékon, Hu and Shi, arXiv:2306.12716v1, Lemma 5.2, (5.4). -/
 noncomputable def eve (Y : ℝ → ℝ → ℝ → ℝ) (r : ℝ) : ℝ :=
-  ((sInf {v : Icc (0 : ℝ) 1 | ∃ x < r, Y r x v = 1} : Icc (0 : ℝ) 1) : ℝ)
+  sInf (insert 1 {v : ℝ | v ∈ Icc 0 1 ∧ ∃ x < r, Y r x v = 1})
 
 /-- Every label `v ∈ [0,1]` whose line reached one at some `x < r` bounds the Eve from above.
 Sources: Aïdékon, Hu and Shi, arXiv:2306.12716v1, Lemma 5.2; derived here. -/
 theorem eve_le_of_hit {Y : ℝ → ℝ → ℝ → ℝ} {r x v : ℝ} (hv : v ∈ Icc 0 1)
-    (hx : x < r) (hh : Y r x v = 1) : eve Y r ≤ v :=
-  show sInf {w : Icc (0 : ℝ) 1 | ∃ t < r, Y r t w = 1} ≤ (⟨v, hv⟩ : Icc (0 : ℝ) 1) from
-    sInf_le ⟨x, hx, hh⟩
+    (hx : x < r) (hh : Y r x v = 1) : eve Y r ≤ v := by
+  apply csInf_le (s := insert 1 {w : ℝ | w ∈ Icc 0 1 ∧ ∃ t < r, Y r t w = 1})
+  · refine ⟨0, fun w hw ↦ ?_⟩
+    rcases hw with rfl | hw
+    · exact zero_le_one
+    · exact hw.1.1
+  · exact Or.inr ⟨hv, x, hx, hh⟩
 
 /-- For a two-sided Brownian path `B` with signed zero local time `L`, the perturbed reflecting
 path of parameter `μ > 0` is `|B(t)| - μ L(t)`. The formula itself accepts any real `μ`.

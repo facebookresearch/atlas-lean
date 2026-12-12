@@ -29,7 +29,4 @@ example : stepSum true false 0 0 0 1 (fun t a (_ : Unit) ↦ t * a)
     (fun _ _ ↦ 1 / 2) 0 () = 1 := by
   norm_num [stepSum, atBoundary, grid, drift, Finset.sum_range_succ]
 
-example : eve (fun _ _ _ ↦ 0) 0 = 1 := by
-  have h : {_v : Icc (0 : ℝ) 1 | ∃ x : ℝ, x < 0 ∧ (0 : ℝ) = 1} = ∅ := by ext; simp
-  rw [eve, h, sInf_empty]
-  rfl
+example : eve (fun _ _ _ ↦ 0) 0 = 1 := by simp [eve]
