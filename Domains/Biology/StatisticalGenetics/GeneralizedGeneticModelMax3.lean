@@ -55,8 +55,9 @@ def OrderRestricted (l₁ l₂ : ℝ) : Prop :=
   (1 ≤ l₁ ∧ l₁ ≤ l₂ ∧ 1 < l₂) ∨ (l₁ ≤ 1 ∧ l₂ ≤ l₁ ∧ l₂ < 1)
 
 /-- For any real relative-risk parameters the order-restricted alternative holds precisely when
-`λ₂ ≠ 1` and `λ₁ = (1 − x) + x λ₂` for some `0 ≤ x ≤ 1`. Thus the endpoints and midpoint
-represent recessive, dominant and additive inheritance (`x = 0, 1, 1/2`, respectively).
+`λ₂ ≠ 1` and `λ₁ = (1 − x) + x λ₂` for some `0 ≤ x ≤ 1`. For the coded allele `a`, `x = 0`
+is recessive (`Aa` matches `AA`), `x = 1/2` is additive, and `x = 1` is dominant (`Aa` matches
+`aa`). These labels refer to `a` whether it raises or lowers risk.
 
 Sources:
 - Derived here from Chen, *BMC Genomics* 15:358 (2014), Methods, after Eq. (1). -/
@@ -89,7 +90,8 @@ equivalent to equal conditional genotype frequencies in cases and controls. In c
 the relative risk is already one under these hypotheses.
 
 Sources:
-- Z. Chen, *BMC Genomics* 15:358 (2014), Methods, Eq. (1) and null hypothesis. -/
+- Z. Chen, *BMC Genomics* 15:358 (2014), Methods, Eq. (1) and the no-association null.
+  The converse, that equal conditional genotype frequencies imply unit risks, is derived here. -/
 theorem unit_risks_iff_equal_frequencies {r s : Fin 3 → ℝ}
     (hR : 0 < ∑ i, r i) (hS : 0 < ∑ i, s i) (hn : ∀ i, 0 < r i + s i)
     (hb : 0 < r 0 / (r 0 + s 0)) :
@@ -122,9 +124,10 @@ Sources:
 - Z. Chen, *BMC Genomics* 15:358 (2014), Methods, CATT display. -/
 noncomputable def genotypeZ (r s : Fin 3 → ℝ) (x : ℝ) : ℝ := trendZ r s ![0, x, 1]
 
-/-- **MAX3** for real case and control rows is the largest absolute signed trend statistic at
-heterozygote scores `0` (recessive), `1/2` (additive) and `1` (dominant), with homozygote
-scores fixed at `0,1`. A component with zero denominator is extended by zero.
+/-- **MAX3** for real case and control rows is the largest absolute signed trend statistic
+for three codings of allele `a`. With `AA` scored `0` and `aa` scored `1`, the heterozygote
+`Aa` scores are `0` (recessive for `a`), `1/2` (additive), and `1` (dominant for `a`).
+A component with zero denominator is extended by zero.
 
 Sources:
 - Z. Chen, *BMC Genomics* 15:358 (2014), Methods, MAX3 display; Freidlin et al. (2002). -/
@@ -229,7 +232,8 @@ component (`x = 1/2`) recovers the Cochran–Armitage statistic with scores `0,1
 some margin or the score variance vanishes (both conventions return zero).
 
 Sources:
-- Chen, *BMC Genomics* 15:358 (2014), CATT display; Armitage, *Biometrics* 11 (1955). -/
+- Chen, *BMC Genomics* 15:358 (2014), CATT display; Armitage, *Biometrics* 11 (1955).
+  The zero-denominator case is derived here using the convention `a / 0 = 0`. -/
 theorem additive_genotypeZ_sq {r s : Fin 3 → ℝ} (hr : ∀ i, 0 ≤ r i) (hs : ∀ i, 0 ≤ s i) :
     genotypeZ r s (1 / 2) ^ 2 =
       MathlibExt.Biology.StatisticalGenetics.GenomicPrediction.ArmitageTrend.trendStat r s := by
