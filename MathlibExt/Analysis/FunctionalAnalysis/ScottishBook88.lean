@@ -122,12 +122,15 @@ private lemma energy_le (f : ℕ → ℝ) {B : ℝ} (hf : ∀ i, f i ^ 2 ≤ B) 
 private noncomputable def tailSum (m : ℕ) (b : Bool) (f : ℕ → ℝ) (i : ℕ) : ℝ :=
   ∑ t ∈ range (2 ^ m - i), signs m b (t + i) * f t
 
-private lemma tailSum_succ_lt {m : ℕ} {f : ℕ → ℝ} {i : ℕ} (hi : i < 2 ^ m) :
-    tailSum (m + 1) false f i = tailSum m false f i + blockSum m true f (2 ^ m - i) := by
-  have hpow : (2 : ℕ) ^ (m + 1) = 2 * 2 ^ m := by rw [pow_succ]; ring
+/-- For `i < 2 ^ m`, splitting the range of `tailSum (m + 1) b f i` at `2 ^ m - i` gives
+`tailSum m false f i` plus `blockSum m true f (2 ^ m - i)`, the latter with sign `-1` when `b` is
+`true` and `1` when `b` is `false`. -/
+private lemma tailSum_succ_lt_sign {m : ℕ} {b : Bool} {f : ℕ → ℝ} {i : ℕ} (hi : i < 2 ^ m) :
+    tailSum (m + 1) b f i =
+      tailSum m false f i + (if b then -1 else 1) * blockSum m true f (2 ^ m - i) := by
   have hsplit : 2 ^ (m + 1) - i = (2 ^ m - i) + 2 ^ m := by omega
   unfold tailSum blockSum
-  rw [hsplit, sum_range_add]
+  rw [hsplit, sum_range_add, mul_sum]
   congr 1
   · apply sum_congr rfl
     intro t ht
@@ -138,25 +141,15 @@ private lemma tailSum_succ_lt {m : ℕ} {f : ℕ → ℝ} {i : ℕ} (hi : i < 2 
     intro t ht
     have harg : (2 ^ m - i) + t + i = 2 ^ m + t := by omega
     rw [harg, add_comm (2 ^ m - i) t]
-    simp [signs]
+    cases b <;> simp [signs]
+
+private lemma tailSum_succ_lt {m : ℕ} {f : ℕ → ℝ} {i : ℕ} (hi : i < 2 ^ m) :
+    tailSum (m + 1) false f i = tailSum m false f i + blockSum m true f (2 ^ m - i) := by
+  simpa using tailSum_succ_lt_sign (b := false) (f := f) hi
 
 private lemma tailSum_succ_true_lt {m : ℕ} {f : ℕ → ℝ} {i : ℕ} (hi : i < 2 ^ m) :
     tailSum (m + 1) true f i = tailSum m false f i - blockSum m true f (2 ^ m - i) := by
-  have hsplit : 2 ^ (m + 1) - i = (2 ^ m - i) + 2 ^ m := by omega
-  unfold tailSum blockSum
-  rw [hsplit, sum_range_add]
-  congr 1
-  · apply sum_congr rfl
-    intro t ht
-    have ht' := mem_range.mp ht
-    have hlt : t + i < 2 ^ m := by omega
-    simp [signs, hlt]
-  · rw [← sum_neg_distrib]
-    apply sum_congr rfl
-    intro t ht
-    have harg : (2 ^ m - i) + t + i = 2 ^ m + t := by omega
-    rw [harg, add_comm (2 ^ m - i) t]
-    simp [signs]
+  simpa [sub_eq_add_neg] using tailSum_succ_lt_sign (b := true) (f := f) hi
 
 private lemma tailSum_succ_ge {m : ℕ} {b : Bool} {f : ℕ → ℝ} {i : ℕ} (hi : i < 2 ^ m) :
     tailSum (m + 1) b f (2 ^ m + i) = (if b then -1 else 1) * tailSum m true f i := by
@@ -168,6 +161,15 @@ private lemma tailSum_succ_ge {m : ℕ} {b : Bool} {f : ℕ → ℝ} {i : ℕ} (
   have harg : t + (2 ^ m + i) = 2 ^ m + (t + i) := by omega
   rw [harg]
   cases b <;> simp [signs]
+
+/-- For a nonnegative `g`, the sum of `g (N - i)` over `i < N`, that is `g 1 + ⋯ + g N`, is at
+most the sum of `g j` over `j < N + 1`. -/
+private lemma sum_range_sub_le (g : ℕ → ℝ) (hg : ∀ j, 0 ≤ g j) (N : ℕ) :
+    ∑ i ∈ range N, g (N - i) ≤ ∑ j ∈ range (N + 1), g j := by
+  rw [← Nat.Ico_zero_eq_range N, Finset.sum_Ico_reflect g 0 (Nat.le_succ N), Nat.sub_zero,
+    Nat.add_sub_cancel_left, ← Nat.Ico_zero_eq_range (N + 1)]
+  exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.Ico_subset_Ico_left (Nat.zero_le 1))
+    (fun j _ _ => hg j)
 
 private lemma tail_energy (f : ℕ → ℝ) {B : ℝ} (hf : ∀ i, f i ^ 2 ≤ B) (m : ℕ) :
     (∑ i ∈ range (2 ^ m), (tailSum m false f i ^ 2 + tailSum m true f i ^ 2)) ≤
@@ -206,22 +208,8 @@ private lemma tail_energy (f : ℕ → ℝ) {B : ℝ} (hf : ∀ i, f i ^ 2 ≤ B
       ← Finset.mul_sum, ← Finset.mul_sum, ← mul_add]
     have hsq : ∑ i ∈ range N, (blockSum m true f (N - i)) ^ 2 ≤
         ∑ j ∈ range (N + 1), (blockSum m false f j ^ 2 + blockSum m true f j ^ 2) := by
-      have hreflect : ∑ i ∈ range N, (blockSum m true f (N - i)) ^ 2 =
-          ∑ i ∈ range N, (blockSum m true f (i + 1)) ^ 2 := by
-        rw [← sum_range_reflect (fun i => (blockSum m true f (i + 1)) ^ 2) N]
-        apply sum_congr rfl
-        intro i hi
-        have hi' := mem_range.mp hi
-        congr 2
-        omega
-      rw [hreflect]
-      have hle : ∑ i ∈ range N, (blockSum m true f (i + 1)) ^ 2 ≤
-          ∑ i ∈ range N, (blockSum m false f (i + 1) ^ 2 + blockSum m true f (i + 1) ^ 2) :=
-        sum_le_sum fun i _ => le_add_of_nonneg_left (sq_nonneg _)
-      have hsucc := sum_range_succ' (fun j => blockSum m false f j ^ 2 + blockSum m true f j ^ 2) N
-      have hnn : 0 ≤ blockSum m false f 0 ^ 2 + blockSum m true f 0 ^ 2 :=
-        add_nonneg (sq_nonneg _) (sq_nonneg _)
-      linarith
+      apply (sum_range_sub_le (fun j => blockSum m true f j ^ 2) (fun j => sq_nonneg _) N).trans
+      exact sum_le_sum fun j _ => le_add_of_nonneg_left (sq_nonneg _)
     have henergy := energy_le f hf m (N + 1)
     have henergy' : (∑ j ∈ range (N + 1), (blockSum m false f j ^ 2 + blockSum m true f j ^ 2)) ≤
         6 * (4 : ℝ) ^ m * B := by
@@ -438,21 +426,6 @@ private lemma blockContrib_tsum_le (k : ℕ) (x : ℕ → ℝ) (hx : ∀ n, |x n
       intro m hm
       rw [blockContrib_eq_blockSum x (by have := mem_range.mp hm; omega),
         abs_mul, abs_of_nonneg (by positivity)]
-    have hrefl : (∑ m ∈ Finset.range (2 ^ k), |blockSum k false x (2 ^ k - m)|) =
-        ∑ m ∈ Finset.range (2 ^ k), |blockSum k false x (m + 1)| := by
-      rw [← sum_range_reflect (fun i => |blockSum k false x (i + 1)|) (2 ^ k)]
-      apply sum_congr rfl
-      intro m hm
-      have hm' := mem_range.mp hm
-      congr 2
-      omega
-    have hle1 : (∑ m ∈ Finset.range (2 ^ k), |blockSum k false x (m + 1)|) ≤
-        ∑ j ∈ Finset.range (2 ^ k + 1), |blockSum k false x j| := by
-      have hsucc := sum_range_succ' (fun j => |blockSum k false x j|) (2 ^ k)
-      have hle : (∑ m ∈ Finset.range (2 ^ k), |blockSum k false x (m + 1)|) ≤
-          ∑ m ∈ Finset.range (2 ^ k), |blockSum k false x (m + 1)| +
-            |blockSum k false x 0| := le_add_of_nonneg_right (abs_nonneg _)
-      linarith
     have hsqrt := sum_abs_le_sqrt_card (Finset.range (2 ^ k + 1))
       (fun j => blockSum k false x j)
     have henergy := energy_le x hf1 k (2 ^ k + 1)
@@ -475,21 +448,17 @@ private lemma blockContrib_tsum_le (k : ℕ) (x : ℕ → ℝ) (hx : ∀ n, |x n
       nlinarith [henergy2, hsum2, hN1, hN3, mul_nonneg (show (0:ℝ) ≤ (N:ℝ) + 1 by linarith)
         (show (0:ℝ) ≤ (∑ j ∈ Finset.range (2 ^ k + 1), (blockSum k false x j) ^ 2) from
           sum_nonneg fun i _ => sq_nonneg _)]
-    have hsqrt12 : Real.sqrt 12 ≤ 4 := by
-      have h : Real.sqrt 12 ≤ Real.sqrt 16 := Real.sqrt_le_sqrt (by norm_num)
-      have h16 : Real.sqrt 16 = 4 := by
-        rw [show (16:ℝ) = 4 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
-      rwa [h16] at h
     calc (∑ m ∈ Finset.range (2 ^ k), |blockContrib k m x|)
         = (1 / 4 : ℝ) ^ k * (∑ m ∈ Finset.range (2 ^ k), |blockSum k false x (2 ^ k - m)|) := hstep
       _ ≤ (1 / 4 : ℝ) ^ k * (∑ j ∈ Finset.range (2 ^ k + 1), |blockSum k false x j|) := by
           apply mul_le_mul_of_nonneg_left _ (by positivity)
-          rw [hrefl]; exact hle1
+          exact sum_range_sub_le (fun j => |blockSum k false x j|) (fun j => abs_nonneg _) (2 ^ k)
       _ ≤ (1 / 4 : ℝ) ^ k * Real.sqrt (((Finset.range (2 ^ k + 1)).card : ℝ) *
             ∑ j ∈ Finset.range (2 ^ k + 1), (blockSum k false x j) ^ 2) := by
           apply mul_le_mul_of_nonneg_left hsqrt (by positivity)
       _ ≤ 4 * ((Real.sqrt 2) / 2) ^ k :=
-          sqrt_bound_aux k _ 12 4 (by norm_num) hbound hsqrt12
+          sqrt_bound_aux k _ 12 4 (by norm_num) hbound
+            (Real.sqrt_le_iff.mpr ⟨by norm_num, by norm_num⟩)
   -- second sum: tail sums
   have hS2 : (∑ i ∈ Finset.range (2 ^ k), |blockContrib k (2 ^ k + i) x|) ≤
       3 * ((Real.sqrt 2) / 2) ^ k := by
@@ -517,18 +486,14 @@ private lemma blockContrib_tsum_le (k : ℕ) (x : ℕ → ℝ) (hx : ∀ n, |x n
           ≤ (N : ℝ) * (6 * (4 : ℝ) ^ k) :=
             mul_le_mul_of_nonneg_left (by linarith [hsum2, henergy]) (by positivity)
         _ = 6 * (8 : ℝ) ^ k := heq
-    have hsqrt6 : Real.sqrt 6 ≤ 3 := by
-      have h : Real.sqrt 6 ≤ Real.sqrt 9 := Real.sqrt_le_sqrt (by norm_num)
-      have h9 : Real.sqrt 9 = 3 := by
-        rw [show (9:ℝ) = 3 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
-      rwa [h9] at h
     calc (∑ i ∈ Finset.range (2 ^ k), |blockContrib k (2 ^ k + i) x|)
         = (1 / 4 : ℝ) ^ k * (∑ i ∈ Finset.range (2 ^ k), |tailSum k false x i|) := hstep
       _ ≤ (1 / 4 : ℝ) ^ k * Real.sqrt (((Finset.range (2 ^ k)).card : ℝ) *
             ∑ i ∈ Finset.range (2 ^ k), (tailSum k false x i) ^ 2) := by
           apply mul_le_mul_of_nonneg_left hsqrt (by positivity)
       _ ≤ 3 * ((Real.sqrt 2) / 2) ^ k :=
-          sqrt_bound_aux k _ 6 3 (by norm_num) hbound hsqrt6
+          sqrt_bound_aux k _ 6 3 (by norm_num) hbound
+            (Real.sqrt_le_iff.mpr ⟨by norm_num, by norm_num⟩)
   rw [← hN] at hS1 hS2
   linarith [hS1, hS2]
 

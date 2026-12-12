@@ -539,6 +539,19 @@ private lemma ks_sum_apply (S : Finset (ℕ × ℕ)) (g : (ℕ × ℕ) → C₀(
     rw [Finset.sum_insert has, Finset.sum_insert has, ZeroAtInftyContinuousMap.add_apply,
       IH]
 
+/-- At a point `q`, the finite combination `∑ p ∈ S, c p • ks_ind p` takes the value `c q`
+if `q ∈ S` and `0` otherwise. -/
+private lemma ks_sum_smul_ind_apply (S : Finset (ℕ × ℕ)) (c : ℕ × ℕ → ℝ) (q : ℕ × ℕ) :
+    (∑ p ∈ S, c p • ks_ind p) q = if q ∈ S then c q else 0 := by
+  rw [ks_sum_apply, ← Finset.sum_ite_eq S q c]
+  apply Finset.sum_congr rfl
+  intro p _
+  rw [smul_apply]
+  by_cases h : q = p
+  · subst p
+    rw [ite_eq_left rfl, ks_ind_self, smul_eq_mul, mul_one]
+  · rw [ite_eq_right h, ks_ind_other p q h, smul_zero]
+
 /-- Functionals on `C₀` give summable weights. -/
 private lemma ks_summable_weights (f : C₀(ℕ × ℕ, ℝ) →L[ℝ] ℝ) :
     Summable (fun p => f (ks_ind p)) := by
@@ -549,31 +562,11 @@ private lemma ks_summable_weights (f : C₀(ℕ × ℕ, ℝ) →L[ℝ] ℝ) :
   have hznorm : ‖z‖ ≤ 1 := by
     have hq : ∀ q : ℕ × ℕ, ‖z q‖ ≤ 1 := by
       intro q
-      by_cases hqS : q ∈ S
-      · have hzero : ∀ p ∈ S, p ≠ q → (Real.sign (f (ks_ind p)) • ks_ind p) q = 0 := by
-          intro p hp hpq
-          rw [ZeroAtInftyContinuousMap.smul_apply, ks_ind_other p q (Ne.symm hpq),
-            smul_zero]
-        have e : z q = Real.sign (f (ks_ind q)) := by
-          have e1 : z q = ∑ p ∈ S, ((Real.sign (f (ks_ind p))) • ks_ind p) q := by
-            rw [hz, ks_sum_apply]
-          rw [e1, Finset.sum_eq_single_of_mem q hqS hzero,
-            ZeroAtInftyContinuousMap.smul_apply, ks_ind_self, smul_eq_mul, mul_one]
-        rw [e, Real.norm_eq_abs]
+      rw [hz, ks_sum_smul_ind_apply]
+      split_ifs
+      · rw [Real.norm_eq_abs]
         exact ks_abs_sign _
-      · have hzero : ∀ p ∈ S, ((Real.sign (f (ks_ind p))) • ks_ind p) q = 0 := by
-          intro p hp
-          have hne : q ≠ p := by
-            intro hcon
-            subst hcon
-            exact hqS hp
-          rw [ZeroAtInftyContinuousMap.smul_apply, ks_ind_other p q hne, smul_zero]
-        have e : z q = 0 := by
-          have e1 : z q = ∑ p ∈ S, ((Real.sign (f (ks_ind p))) • ks_ind p) q := by
-            rw [hz, ks_sum_apply]
-          rw [e1]
-          exact Finset.sum_eq_zero hzero
-        rw [e, norm_zero]
+      · rw [norm_zero]
         exact zero_le_one
     have hBCF : ‖z.toBCF‖ ≤ 1 := by
       rw [BoundedContinuousFunction.norm_le zero_le_one]
@@ -627,38 +620,16 @@ private lemma ks_hasSum_weights (f : C₀(ℕ × ℕ, ℝ) →L[ℝ] ℝ) (y : C
     have hsub : S₀ ⊆ S := hS
     have hbound : ∀ q : ℕ × ℕ, ‖((∑ p ∈ S, (y p) • ks_ind p) - y) q‖ ≤ ε / 2 := by
       intro q
-      by_cases hqS : q ∈ S
-      · have hzero : ∀ p ∈ S, p ≠ q → ((y p) • ks_ind p) q = 0 := by
-          intro p hp hpq
-          rw [ZeroAtInftyContinuousMap.smul_apply, ks_ind_other p q (Ne.symm hpq),
-            smul_zero]
-        have e : (∑ p ∈ S, (y p) • ks_ind p) q = y q := by
-          have e1 : (∑ p ∈ S, (y p) • ks_ind p) q
-              = ∑ p ∈ S, (((y p) • ks_ind p)) q := by
-            rw [ks_sum_apply]
-          rw [e1, Finset.sum_eq_single_of_mem q hqS hzero,
-            ZeroAtInftyContinuousMap.smul_apply, ks_ind_self, smul_eq_mul, mul_one]
-        rw [ZeroAtInftyContinuousMap.sub_apply, e, sub_self, norm_zero]
+      rw [sub_apply, ks_sum_smul_ind_apply]
+      split_ifs with hqS
+      · rw [sub_self, norm_zero]
         exact le_of_lt hε2
-      · have hzero : ∀ p ∈ S, (((y p) • ks_ind p)) q = 0 := by
-          intro p hp
-          have hne : q ≠ p := by
-            intro hcon
-            subst hcon
-            exact hqS hp
-          rw [ZeroAtInftyContinuousMap.smul_apply, ks_ind_other p q hne, smul_zero]
-        have e : (∑ p ∈ S, (y p) • ks_ind p) q = 0 := by
-          have e1 : (∑ p ∈ S, (y p) • ks_ind p) q
-              = ∑ p ∈ S, (((y p) • ks_ind p)) q := by
-            rw [ks_sum_apply]
-          rw [e1]
-          exact Finset.sum_eq_zero hzero
-        have hqK : q ∉ ({p : ℕ × ℕ | ε / 2 ≤ ‖y p‖} : Set _) := by
+      · have hqK : q ∉ ({p : ℕ × ℕ | ε / 2 ≤ ‖y p‖} : Set _) := by
           intro hmem
           rw [← hS₀] at hmem
           exact hqS (hsub hmem)
         have hlt : ‖y q‖ < ε / 2 := lt_of_not_ge (fun hle => hqK hle)
-        rw [ZeroAtInftyContinuousMap.sub_apply, e, zero_sub, norm_neg]
+        rw [zero_sub, norm_neg]
         exact le_of_lt hlt
     have hnorm : ‖(∑ p ∈ S, (y p) • ks_ind p) - y‖ ≤ ε / 2 := by
       have hBCF : ‖((∑ p ∈ S, (y p) • ks_ind p) - y).toBCF‖ ≤ ε / 2 := by
