@@ -37,7 +37,7 @@ b) For `x, y` non-zero quaternions, must the range of `Re(W(x, y))` include the 
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 16.69 (J. Mycielski). UnsolvedMath record
-UM-00701261 (`KOU-16.69`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-00701261 (`KOU-16.69`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Words are nontrivial elements of `F₂` evaluated by `x₀ ↦ x`, `x₁ ↦ y`; non-zero quaternions are the
 units of `Quaternion ℝ`, and `Re` is the real part `re`. Part (a) keeps `GL(2, ℝ)` as posed: the
@@ -365,10 +365,10 @@ private theorem quaternion_eval_bound :
 
 end quaternionRealPartRangeContainsInterval_refuted
 
-/-- **Mycielski's real-part question for quaternion word maps has a negative answer.** There is a
-nontrivial element $w$ of the free group on two generators $x, y$ such that some real number $t$
-with $-5/27 \le t \le 1$ is not the real part of $w(p, q)$ for any nonzero real quaternions $p, q$,
-where $w(p, q)$ is obtained by substituting $p$ for $x$ and $q$ for $y$.
+/-- **Negation of Mycielski's real-part question for quaternion word maps, as a statement.** There
+is a nontrivial element $w$ of the free group on two generators $x, y$ such that some real number
+$t$ with $-5/27 \le t \le 1$ is not the real part of $w(p, q)$ for any nonzero real quaternions
+$p, q$, where $w(p, q)$ is obtained by substituting $p$ for $x$ and $q$ for $y$.
 
 Resolved false: the Kourovka Notebook (21st issue) answers 16.69(b) "No, it need not", citing Thom
 (2013), whose Corollary 1.2 gives, for every `n` and `ε > 0`, a word `w ≠ 1` with `‖1 - w(u, v)‖ ≤

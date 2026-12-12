@@ -15,7 +15,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -76,7 +76,7 @@ private theorem norm_eval_ge (q : ℂ[X]) {w : ℕ} (hq : q.natDegree ≤ w) {t 
       rw [hq', coeff_sub, coeff_C_mul, coeff_X_pow]
       have hwi : w ≤ i := by lia
       rcases hwi.lt_or_eq with hlt | heq
-      · rw [if_neg hlt.ne', mul_zero, sub_zero]
+      · rw [ite_eq_right hlt.ne', mul_zero, sub_zero]
         exact coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt hq hlt)
       · subst heq; simp
   have hdecomp : q.eval t = q.coeff w * t ^ w + q'.eval t := by
@@ -113,12 +113,10 @@ private theorem root_bound {n : ℕ} (hn : 0 < n) {c : ℂ} (hc : c ≠ 0) (f : 
   have hxpos : 0 < ‖x‖ := lt_of_le_of_lt (by positivity) hxM
   have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hn
   have hMx : M ≤ ‖x‖ := by nlinarith
-
   rw [sum_range_succ, hf] at hx
   have heq : ‖c‖ * ‖x‖ ^ n = ‖∑ k ∈ range n, f k * x ^ k‖ := by
     rw [← norm_pow, ← norm_mul, ← norm_neg, show -(c * x ^ n) = ∑ k ∈ range n, f k * x ^ k by
       rw [eq_comm, ← sub_eq_zero, sub_neg_eq_add, hx]]
-
   have hterm : ∀ k ∈ range n, ‖f k * x ^ k‖ ≤ ‖c‖ * (M * ‖x‖ ^ (n - 1)) := by
     intro k hk
     have hkn := mem_range.mp hk
@@ -137,7 +135,6 @@ private theorem root_bound {n : ℕ} (hn : 0 < n) {c : ℂ} (hc : c ≠ 0) (f : 
     refine (norm_sum_le _ _).trans ?_
     have := sum_le_sum hterm
     rwa [sum_const, card_range, nsmul_eq_mul] at this
-
   have hlt : n * (‖c‖ * (M * ‖x‖ ^ (n - 1))) < ‖c‖ * ‖x‖ ^ n := by
     have : ‖x‖ ^ n = ‖x‖ * ‖x‖ ^ (n - 1) := by
       rw [← pow_succ', show n - 1 + 1 = n by lia]

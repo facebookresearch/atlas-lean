@@ -206,25 +206,27 @@ lemma rateLaw_secondAB_ode (A B ξ : ℝ → ℝ) (A0 B0 k : ℝ) (V : ReactorVo
 
 /-! ## B. Order 0 -/
 
+/-- A function whose derivative is the constant `c` at every `t ≥ 0` is affine there:
+`f t = f 0 + c t` for every `t ≥ 0`. -/
+private lemma eq_add_mul_of_hasDerivAt_const (f : ℝ → ℝ) (c : ℝ)
+    (hf : ∀ t : ℝ, 0 ≤ t → HasDerivAt f c t) (t : ℝ) (ht : 0 ≤ t) :
+    f t = f 0 + c * t := by
+  have haff : ∀ s : ℝ, HasDerivAt (fun s : ℝ => f 0 + c * s) c s := fun s => by
+    simpa using ((hasDerivAt_id' s).const_mul c).const_add (f 0)
+  have h := eq_of_has_deriv_right_eq (a := 0) (b := t) (f := f)
+    (g := fun s : ℝ => f 0 + c * s) (f' := fun _ => c)
+    (fun s hs => (hf s hs.1).hasDerivWithinAt)
+    (fun s _ => (haff s).hasDerivWithinAt)
+    (fun s hs => (hf s hs.1).continuousAt.continuousWithinAt)
+    (fun s _ => (haff s).continuousAt.continuousWithinAt)
+    (by simp)
+  exact h t ⟨ht, le_rfl⟩
+
 /-- A function with zero derivative on `t ≥ 0` is determined by its value at `0`. -/
 private lemma eq_of_hasDerivAt_zero (g : ℝ → ℝ)
     (hg : ∀ t : ℝ, 0 ≤ t → HasDerivAt g 0 t) (hg0 : g 0 = 0)
     (t : ℝ) (ht : 0 ≤ t) : g t = 0 := by
-  rcases eq_or_lt_of_le ht with rfl | hlt
-  · exact hg0
-  · have hderiv : ∀ x ∈ Set.Ioo 0 t, HasDerivAt g 0 x :=
-      fun x hx => hg x (le_of_lt (Set.mem_Ioo.mp hx).1)
-    have hcont : ContinuousOn g (Set.Icc 0 t) :=
-      fun x hx => ((hg x (Set.mem_Icc.mp hx).1).continuousAt).continuousWithinAt
-    obtain ⟨c, -, hc⟩ := exists_hasDerivAt_eq_slope g (fun _ => 0) hlt hcont hderiv
-    have hc' : (0:ℝ) = (g t - g 0) / (t - 0) := hc
-    rw [hg0] at hc'
-    simp only [sub_zero] at hc'
-    have hne : t ≠ 0 := ne_of_gt hlt
-    have hsplit := div_eq_zero_iff.mp hc'.symm
-    rcases hsplit with h | h
-    · exact h
-    · exact absurd h hne
+  simpa [hg0] using eq_add_mul_of_hasDerivAt_const g 0 hg t ht
 
 /-- Zero-order integrated law (before depletion): `[A]₀ - kt`. -/
 def zeroOrderSol (A0 k : ℝ) (t : ℝ) : ℝ := A0 - k * t
@@ -246,21 +248,8 @@ lemma hasDerivAt_zeroOrderSol (A0 k t : ℝ) :
 theorem zeroOrderSol_unique (A0 k : ℝ) (g : ℝ → ℝ)
     (hg : ∀ t : ℝ, 0 ≤ t → HasDerivAt g (-k) t) (hg0 : g 0 = A0)
     (t : ℝ) (ht : 0 ≤ t) : g t = zeroOrderSol A0 k t := by
-  have hh : ∀ s : ℝ, 0 ≤ s →
-      HasDerivAt (fun s : ℝ => g s - zeroOrderSol A0 k s) 0 s := by
-    intro s hs
-    have hchain : HasDerivAt (fun s : ℝ => g s - zeroOrderSol A0 k s) _ s :=
-      (hg s hs).sub (hasDerivAt_zeroOrderSol A0 k s)
-    have hderiv : deriv (fun s : ℝ => g s - zeroOrderSol A0 k s) s = 0 := by
-      rw [hchain.deriv]; ring
-    have hfinal := hchain.differentiableAt.hasDerivAt
-    rw [hderiv] at hfinal
-    exact hfinal
-  have h0 : (fun s : ℝ => g s - zeroOrderSol A0 k s) 0 = 0 := by
-    simp only [hg0, zeroOrderSol, mul_zero, sub_zero, sub_self]
-  have heq := eq_of_hasDerivAt_zero _ hh h0 t ht
-  have heq' : g t - zeroOrderSol A0 k t = 0 := heq
-  linarith
+  rw [eq_add_mul_of_hasDerivAt_const g (-k) hg t ht, hg0, zeroOrderSol]
+  ring
 
 /-- The zero-order solution starts at `[A]₀`. -/
 lemma zeroOrderSol_zero (A0 k : ℝ) : zeroOrderSol A0 k 0 = A0 := by
@@ -398,24 +387,9 @@ lemma secondOrderGen_unique (A0 c : ℝ) (g : ℝ → ℝ) (hc : 0 < c) (hA0 : 0
     have hfinal := hchain.differentiableAt.hasDerivAt
     rw [hderiv] at hfinal
     exact hfinal
-  have haff : ∀ s : ℝ, HasDerivAt (fun s : ℝ => 1 / A0 + c * s) c s := by
-    intro s
-    simpa using ((hasDerivAt_id' s).const_mul c).const_add (1 / A0)
-  have hh : ∀ s : ℝ, 0 ≤ s →
-      HasDerivAt (fun s : ℝ => (g s)⁻¹ - (1 / A0 + c * s)) 0 s := by
-    intro s hs
-    have hchain : HasDerivAt (fun s : ℝ => (g s)⁻¹ - (1 / A0 + c * s)) _ s :=
-      (hw s hs).sub (haff s)
-    have hderiv : deriv (fun s : ℝ => (g s)⁻¹ - (1 / A0 + c * s)) s = 0 := by
-      rw [hchain.deriv]; ring
-    have hfinal := hchain.differentiableAt.hasDerivAt
-    rw [hderiv] at hfinal
-    exact hfinal
-  have h0 : (fun s : ℝ => (g s)⁻¹ - (1 / A0 + c * s)) 0 = 0 := by
-    simp only [hg0, mul_zero, add_zero, one_div, sub_self]
-  have heq := eq_of_hasDerivAt_zero _ hh h0 t ht
-  have heq' : (g t)⁻¹ - (1 / A0 + c * t) = 0 := heq
-  have hw_eq : (g t)⁻¹ = 1 / A0 + c * t := by linarith
+  have haff : (g t)⁻¹ = (g 0)⁻¹ + c * t :=
+    eq_add_mul_of_hasDerivAt_const (fun s : ℝ => (g s)⁻¹) c hw t ht
+  have hw_eq : (g t)⁻¹ = 1 / A0 + c * t := by rw [haff, hg0, one_div]
   have hgt : g t ≠ 0 := ne_of_gt (hpos t ht)
   have h1A0 : (0:ℝ) < 1 / A0 := one_div_pos.mpr hA0
   have hct : (0:ℝ) ≤ c * t := mul_nonneg (le_of_lt hc) ht
@@ -541,29 +515,30 @@ lemma secondOrderABSolB_zero (A0 B0 k : ℝ) (hΔ : B0 - A0 ≠ 0) :
   rw [secondOrderABSolB, secondOrderABSolA_zero A0 B0 k hΔ]
   ring
 
+/-- For `k > 0` and `t ≥ 0`, the factor `exp(-k([B]₀ - [A]₀)t)` of the `A + B` solution is at
+least `1` when `[B]₀ - [A]₀ < 0` and at most `1` when `0 ≤ [B]₀ - [A]₀`. -/
+private lemma secondOrderAB_exp_bounds (A0 B0 k t : ℝ) (hk : 0 < k) (ht : 0 ≤ t) :
+    (B0 - A0 < 0 → 1 ≤ Real.exp (-k * (B0 - A0) * t)) ∧
+      (0 ≤ B0 - A0 → Real.exp (-k * (B0 - A0) * t) ≤ 1) := by
+  have hnk : -k ≤ 0 := by linarith
+  constructor
+  · intro h
+    exact Real.one_le_exp (mul_nonneg (mul_nonneg_of_nonpos_of_nonpos hnk h.le) ht)
+  · intro h
+    exact Real.exp_le_one_iff.mpr
+      (mul_nonpos_of_nonpos_of_nonneg (mul_nonpos_of_nonpos_of_nonneg hnk h) ht)
+
 /-- For positive `A0`, `B0` and `k`, the `A + B` denominator stays nonzero for `t ≥ 0` when amounts
 differ. -/
 lemma secondOrderAB_denom_ne (A0 B0 k t : ℝ) (hA0 : 0 < A0) (_hB0 : 0 < B0)
     (hk : 0 < k) (hΔ : B0 - A0 ≠ 0) (ht : 0 ≤ t) :
     B0 - A0 * Real.exp (-k * (B0 - A0) * t) ≠ 0 := by
   rcases lt_or_gt_of_ne hΔ with hneg | hpos
-  · have hΔle : B0 - A0 ≤ 0 := le_of_lt hneg
-    have hx : (0:ℝ) ≤ -k * (B0 - A0) * t := by
-      have hnk : -k ≤ 0 := by linarith [hk]
-      have h1 : (0:ℝ) ≤ (-k) * (B0 - A0) :=
-        mul_nonneg_of_nonpos_of_nonpos hnk (le_of_lt hneg)
-      exact mul_nonneg h1 ht
-    have hE1 : (1:ℝ) ≤ Real.exp (-k * (B0 - A0) * t) := by
-      have h := Real.add_one_le_exp (-k * (B0 - A0) * t)
-      linarith
+  · have hE1 := (secondOrderAB_exp_bounds A0 B0 k t hk ht).1 hneg
     have hle := mul_le_mul_of_nonneg_left hE1 (le_of_lt hA0)
     have hMneg : B0 - A0 * Real.exp (-k * (B0 - A0) * t) < 0 := by linarith
     exact ne_of_lt hMneg
-  · have hΔnn : (0:ℝ) ≤ B0 - A0 := le_of_lt hpos
-    have hx0 : (0:ℝ) ≤ k * (B0 - A0) * t := by positivity
-    have hE1 : Real.exp (-k * (B0 - A0) * t) ≤ 1 := by
-      have hx : -k * (B0 - A0) * t ≤ 0 := by linarith
-      exact (Real.exp_le_one_iff).mpr hx
+  · have hE1 := (secondOrderAB_exp_bounds A0 B0 k t hk ht).2 hpos.le
     have hle := mul_le_mul_of_nonneg_left hE1 (le_of_lt hA0)
     have hMpos : (0:ℝ) < B0 - A0 * Real.exp (-k * (B0 - A0) * t) := by linarith
     exact ne_of_gt hMpos
@@ -576,17 +551,12 @@ lemma secondOrderABSolA_pos (A0 B0 k t : ℝ) (hA0 : 0 < A0) (hk : 0 < k)
   have hEpos : 0 < Real.exp (-k * (B0 - A0) * t) := Real.exp_pos _
   rcases lt_or_gt_of_ne hΔ with hneg | hpos
   · -- `[B]₀ < [A]₀`: the exponential is at least `1`, and both parts are negative.
-    have hx : (0:ℝ) ≤ -k * (B0 - A0) * t :=
-      mul_nonneg (mul_nonneg_of_nonpos_of_nonpos (by linarith) hneg.le) ht
-    have hE1 : 1 ≤ Real.exp (-k * (B0 - A0) * t) := Real.one_le_exp hx
+    have hE1 := (secondOrderAB_exp_bounds A0 B0 k t hk ht).1 hneg
     apply div_pos_of_neg_of_neg
     · exact mul_neg_of_neg_of_pos (mul_neg_of_pos_of_neg hA0 hneg) hEpos
     · nlinarith
   · -- `[A]₀ < [B]₀`: the exponential is at most `1`, and both parts are positive.
-    have hx : -k * (B0 - A0) * t ≤ 0 := by
-      have : (0:ℝ) ≤ k * (B0 - A0) * t := by positivity
-      linarith
-    have hE1 : Real.exp (-k * (B0 - A0) * t) ≤ 1 := Real.exp_le_one_iff.mpr hx
+    have hE1 := (secondOrderAB_exp_bounds A0 B0 k t hk ht).2 hpos.le
     apply div_pos
     · exact mul_pos (mul_pos hA0 hpos) hEpos
     · nlinarith
@@ -598,9 +568,7 @@ lemma secondOrderABSolB_pos (A0 B0 k t : ℝ) (hA0 : 0 < A0) (hB0 : 0 < B0) (hk 
     (hΔ : B0 - A0 ≠ 0) (ht : 0 ≤ t) : 0 < secondOrderABSolB A0 B0 k t := by
   rcases lt_or_gt_of_ne hΔ with hneg | hpos
   · have hM := secondOrderAB_denom_ne A0 B0 k t hA0 hB0 hk hΔ ht
-    have hx : (0:ℝ) ≤ -k * (B0 - A0) * t :=
-      mul_nonneg (mul_nonneg_of_nonpos_of_nonpos (by linarith) hneg.le) ht
-    have hE1 : 1 ≤ Real.exp (-k * (B0 - A0) * t) := Real.one_le_exp hx
+    have hE1 := (secondOrderAB_exp_bounds A0 B0 k t hk ht).1 hneg
     have key : secondOrderABSolB A0 B0 k t
         = (B0 - A0) * B0 / (B0 - A0 * Real.exp (-k * (B0 - A0) * t)) := by
       unfold secondOrderABSolB secondOrderABSolA
@@ -691,21 +659,12 @@ lemma ab_conservation (A0 B0 k : ℝ) (gA gB : ℝ → ℝ)
     (hgB : ∀ t : ℝ, 0 ≤ t → HasDerivAt gB (-k * gA t * gB t) t)
     (hgA0 : gA 0 = A0) (hgB0 : gB 0 = B0)
     (t : ℝ) (ht : 0 ≤ t) : gB t - gA t = B0 - A0 := by
-  have hh : ∀ s : ℝ, 0 ≤ s →
-      HasDerivAt (fun s : ℝ => gB s - gA s - (B0 - A0)) 0 s := by
-    intro s hs
-    have hchain : HasDerivAt (fun s : ℝ => gB s - gA s - (B0 - A0)) _ s :=
-      ((hgB s hs).sub (hgA s hs)).sub (hasDerivAt_const s (B0 - A0))
-    have hderiv : deriv (fun s : ℝ => gB s - gA s - (B0 - A0)) s = 0 := by
-      rw [hchain.deriv]; ring
-    have hfinal := hchain.differentiableAt.hasDerivAt
-    rw [hderiv] at hfinal
-    exact hfinal
-  have h0 : (fun s : ℝ => gB s - gA s - (B0 - A0)) 0 = 0 := by
-    simp only [hgA0, hgB0, sub_self]
-  have heq := eq_of_hasDerivAt_zero _ hh h0 t ht
-  have heq' : gB t - gA t - (B0 - A0) = 0 := heq
-  linarith
+  have hderiv : ∀ s : ℝ, 0 ≤ s → HasDerivAt (fun s : ℝ => gB s - gA s) 0 s :=
+    fun s hs => ((hgB s hs).sub (hgA s hs)).congr_deriv (sub_self _)
+  have heq : gB t - gA t = (gB 0 - gA 0) + 0 * t :=
+    eq_add_mul_of_hasDerivAt_const (fun s : ℝ => gB s - gA s) 0 hderiv t ht
+  rw [heq, hgA0, hgB0]
+  ring
 
 /-- Uniqueness for `A + B` with unequal initial amounts, via `[A]/[B]`. -/
 theorem secondOrderABSol_unique (A0 B0 k : ℝ) (gA gB : ℝ → ℝ)
@@ -807,20 +766,12 @@ lemma hasDerivAt_secondOrderABEqualSol (A0 k t : ℝ)
     (hM : 1 + k * A0 * t ≠ 0) :
     HasDerivAt (secondOrderABEqualSol A0 k)
       (-k * (secondOrderABEqualSol A0 k t)^2) t := by
-  have hM' : HasDerivAt (fun s : ℝ => 1 + k * A0 * s) _ t :=
-    ((hasDerivAt_id' t).const_mul (k * A0)).const_add 1
-  have hchain : HasDerivAt (fun s : ℝ => A0 / (1 + k * A0 * s)) _ t :=
-    (hasDerivAt_const t A0).div hM' hM
-  have hderiv : deriv (fun s : ℝ => A0 / (1 + k * A0 * s)) t
-      = -k * (A0 / (1 + k * A0 * t))^2 := by
-    rw [hchain.deriv]
-    have hM2 : (1 + k * A0 * t)^2 ≠ 0 := pow_ne_zero 2 hM
-    field_simp; ring
-  have hfinal := hchain.differentiableAt.hasDerivAt
-  rw [hderiv] at hfinal
-  show HasDerivAt (fun s : ℝ => A0 / (1 + k * A0 * s))
-    (-k * (A0 / (1 + k * A0 * t))^2) t
-  exact hfinal
+  -- The equal-amounts solution at rate `k` is the `2A → P` solution at rate `k / 2`.
+  have h2k : 2 * (k / 2) = k := by ring
+  have h := hasDerivAt_secondOrderAASol A0 (k / 2) t (by rwa [h2k])
+  unfold secondOrderAASol at h
+  rw [h2k] at h
+  exact h
 
 /-- Uniqueness for `A + B` with equal initial amounts. -/
 theorem secondOrderABEqualSol_unique (A0 k : ℝ) (gA gB : ℝ → ℝ)
@@ -850,12 +801,12 @@ theorem secondOrderABEqualSol_unique (A0 k : ℝ) (gA gB : ℝ → ℝ)
 /-- Equal-initial-amounts half-life for `0 < k` and `0 < A0`: `1 / (k[A]₀)`. -/
 theorem secondOrderABEqualSol_halfLife (A0 k : ℝ) (hk : 0 < k) (hA0 : 0 < A0) :
     secondOrderABEqualSol A0 k (1 / (k * A0)) = A0 / 2 := by
-  have hpos : (0:ℝ) < k * A0 := by positivity
-  have hne : k * A0 ≠ 0 := ne_of_gt hpos
-  have hD : k * A0 * (1 / (k * A0)) = 1 := by field_simp
-  show A0 / (1 + k * A0 * (1 / (k * A0))) = A0 / 2
-  rw [hD]
-  norm_num
+  -- The equal-amounts solution at rate `k` is the `2A → P` solution at rate `k / 2`.
+  have h2k : 2 * (k / 2) = k := by ring
+  have h := secondOrderAASol_halfLife A0 (k / 2) (by positivity) hA0
+  unfold secondOrderAASol at h
+  rw [h2k] at h
+  exact h
 
 /-! ## F. Half-lives -/
 
@@ -1018,12 +969,8 @@ lemma pfo_error_bound (A0 B0 k t : ℝ) (hA0 : 0 < A0) (hB0 : 0 < B0)
   have hr1 : A0 / B0 < 1 := (div_lt_one hB0).mpr hlt
   have h1mr : (0:ℝ) < 1 - A0 / B0 := by linarith
   have h1mrne : (1:ℝ) - A0 / B0 ≠ 0 := ne_of_gt h1mr
-  have hΔnn : (0:ℝ) ≤ B0 - A0 := le_of_lt hΔ
-  have hx0 : (0:ℝ) ≤ k * (B0 - A0) * t := by positivity
   have hE0 : (0:ℝ) < Real.exp (-k * (B0 - A0) * t) := Real.exp_pos _
-  have hE1 : Real.exp (-k * (B0 - A0) * t) ≤ 1 := by
-    have hx : -k * (B0 - A0) * t ≤ 0 := by linarith
-    exact (Real.exp_le_one_iff).mpr hx
+  have hE1 := (secondOrderAB_exp_bounds A0 B0 k t hk ht).2 hΔ.le
   have hM : B0 - A0 * Real.exp (-k * (B0 - A0) * t) ≠ 0 :=
     secondOrderAB_denom_ne A0 B0 k t hA0 hB0 hk hΔne ht
   have h1mrE : (0:ℝ) < 1 - (A0 / B0) * Real.exp (-k * (B0 - A0) * t) := by

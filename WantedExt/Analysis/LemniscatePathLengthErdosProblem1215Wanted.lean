@@ -28,7 +28,8 @@ namespace MathlibExt.Analysis.LemniscatePathLengthErdosProblem1215Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #1215, https://www.erdosproblems.com/1215 (status
-DISPROVED). UnsolvedMath record UM-30007256 (`EP-1215`), dataset ulamai/UnsolvedMath v1.8.0.
+DISPROVED). UnsolvedMath record UM-30007256 (`EP-1215`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `P` is non-constant (for `P = 1` the set is empty and no path exists). Since `P(0) = 1`, the point
 `0` lies on the boundary of `{z : |P(z)| < 1}`, not in it, so the path is a continuous map on `[0,
