@@ -9,77 +9,56 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Probability.CouponBalancing
-import Mathlib.Probability.ProbabilityMassFunction.Constructions
 import Mathlib.Tactic
 
-/-! # Coupon collection with three collectible types and two ignored types -/
+/-!
+# Null draws, a nontrivial floor and opposed preferences
 
-noncomputable section
-open MeasureTheory ProbabilityTheory.CouponCollector Finset
-open scoped ENNReal NNReal
-namespace MathlibExtTest.Probability.CouponBalancing
+The three ordinary types share mass $3/4$. The peak in the slowest law below is placed on
+the second label, not the most likely label in the original law. Opposed deterministic rows
+illustrate why balancing different draw laws requires a common ordering of the pair.
+-/
 
-private abbrev W := Fin 5 → ℕ
-private abbrev even : W := ![4, 4, 4, 4, 0]
-private abbrev skew : W := ![2, 4, 6, 1, 3]
-private abbrev corner : W := ![2, 2, 8, 0, 4]
-private abbrev A : Finset (Fin 5) := {0, 1, 2}
-private def law (w : W) (hw : ∑ i, w i = 16) : Measure (Fin 5) :=
-  (PMF.ofFintype (fun i ↦ (↑((w i : ℝ≥0) / 16) : ℝ≥0∞)) (by
-    rw [← ENNReal.ofNNReal_finsetSum, ← Finset.sum_div, ← Nat.cast_sum, hw]; norm_num)).toMeasure
-private instance (w : W) (hw : ∑ i, w i = 16) : IsProbabilityMeasure (law w hw) :=
-  PMF.toMeasure.isProbabilityMeasure _
-private lemma atom (w : W) (hw : ∑ i, w i = 16) (i : Fin 5) :
-    (law w hw).real {i} = (w i : ℝ) / 16 := by
-  rw [law, measureReal_def, PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton _),
-    PMF.ofFintype_apply]
-  simp
-private abbrev E := law even (by decide)
-private abbrev P := law skew (by decide)
-private abbrev Q := law corner (by decide)
-private lemma eqMass (w : W) (hw : ∑ i, w i = 16) :
-    (law w hw).real (A : Set (Fin 5)) = ((w 0 : ℝ) + w 1 + w 2) / 16 := by
-  rw [← sum_measureReal_singleton]; norm_num [A, atom]; ring
+namespace MathlibExtTest.CouponBalancing
 
--- Changing the split between null labels is permitted. One distribution has a zero-probability
--- null label. All comparisons hold simultaneously for partial as well as full collection.
-example (c n : ℕ) : partialCollectionTail E A c n ≤ partialCollectionTail P A c n ∧
-    partialCollectionTail P A c n ≤ partialCollectionTail Q A c n := by
-  constructor
-  · apply partialCollectionTail_uniform_min P E A (by rw [eqMass, eqMass]; norm_num [even, skew])
-      (v := 4 / 16) _ c n
-    intro j hj; fin_cases j <;> norm_num [A, E, atom] at *
-  · apply partialCollectionTail_concentrated_max P Q A
-      (by rw [eqMass, eqMass]; norm_num [skew, corner])
-      (z := 2) (by decide) (v := 2 / 16) (by norm_num) _ _ c n
-    · intro j hj; fin_cases j <;> norm_num [A, P, atom] at *
-    · intro j hj hj'; fin_cases j <;> norm_num [A, Q, atom] at *
+open ProbabilityTheory.CouponCollector Finset
 
--- Exact two-draw probabilities: a strict comparison, not just a bound by 0 or 1.
-private lemma two (w : W) (hw : ∑ i, w i = 16) :
-    partialCollectionTail (law w hw) A 2 2 =
-      ∑ i, ∑ j, if i ∈ A ∧ j ∈ A ∧ i ≠ j then 0 else (w i : ℝ) * w j / 256 := by
-  classical
-  let p := law w hw
-  let B := (univ : Finset (Fin 2 → Fin 5)).filter fun f ↦ (univ.image f ∩ A).card < 2
-  have hb : {f : Fin 2 → Fin 5 | (univ.image f ∩ A).card < 2} = ↑B := by ext; simp [B]
-  rw [partialCollectionTail, hb, ← sum_measureReal_singleton]; unfold B; rw [sum_filter]
-  rw [← (finTwoArrowEquiv (Fin 5)).symm.sum_comp, Fintype.sum_prod_type]
-  apply sum_congr rfl; intro i _; apply sum_congr rfl; intro j _
-  have hcard : (univ.image (![i, j] : Fin 2 → Fin 5) ∩ A).card < 2 ↔ ¬ (i ∈ A ∧ j ∈ A ∧ i ≠ j) := by
-    rw [Finset.univ_fin2]
-    simp only [image_insert, image_singleton, Matrix.cons_val_zero, Matrix.cons_val_one]
-    by_cases hij : i = j <;> by_cases hi : i ∈ A <;> by_cases hj : j ∈ A <;>
-      simp_all [insert_inter_of_mem, insert_inter_of_notMem, card_insert_of_notMem]
-  simp only [finTwoArrowEquiv_symm_apply, hcard, measureReal_def, Measure.pi_singleton,
-    Fin.prod_univ_succ]
-  by_cases h : i ∈ A ∧ j ∈ A ∧ i ≠ j
-  · simp [h.1, h.2.1, h.2.2]
-  · simp only [h, not_false_eq_true, ite_true, ite_false]
-    simp [← measureReal_def, atom]; ring
+private noncomputable def mid : Fin 3 → ℝ := ![3 / 8, 1 / 4, 1 / 8]
+private noncomputable def peak : Fin 3 → ℝ := ![1 / 8, 1 / 2, 1 / 8]
 
-example : partialCollectionTail E A 2 2 = 5 / 8 ∧ partialCollectionTail P A 2 2 = 21 / 32 ∧
-    partialCollectionTail Q A 2 2 = 23 / 32 := by
-  norm_num [E, P, Q, two, Fin.sum_univ_succ, A]
+private lemma bounds (c t : ℕ) :
+    iidDiscovery (1 / 4) peak c t ≤ iidDiscovery (1 / 4) mid c t ∧
+      iidDiscovery (1 / 4) mid c t ≤ iidDiscovery (1 / 4) (fun _ : Fin 3 ↦ 1 / 4) c t := by
+  have floor := iidDiscovery_floor_le (1 / 4) (by norm_num) mid (1 / 8) (by norm_num)
+    (by intro i; fin_cases i <;> norm_num [mid]) 1 c t
+  have eq : (fun i ↦ if i = (1 : Fin 3) then 1 / 8 + ∑ j, (mid j - 1 / 8) else 1 / 8) = peak := by
+    funext i; fin_cases i <;> norm_num [peak, mid, Fin.sum_univ_succ]
+  rw [eq] at floor
+  exact ⟨floor, iidDiscovery_le_equal _ (by norm_num) mid
+    (by intro i; fin_cases i <;> norm_num [mid]) _ (by norm_num [mid, Fin.sum_univ_succ]) c t⟩
 
-end MathlibExtTest.Probability.CouponBalancing
+example : iidDiscovery (1 / 4) peak 2 2 = 9 / 32 ∧ iidDiscovery (1 / 4) mid 2 2 = 11 / 32 ∧
+    iidDiscovery (1 / 4) (fun _ : Fin 3 ↦ 1 / 4) 2 2 = 3 / 8 := by
+  have two (p : Fin 3 → ℝ) : iidDiscovery (1 / 4) p 2 2 = ∑ i, p i * ((∑ j, p j) - p i) :=
+    discoveryCDF_two_draws (Option.elim' (1 / 4) p) (Option.elim' (1 / 4) p)
+  norm_num [two, peak, mid, Fin.sum_univ_succ]
+
+example : iidDiscovery (1 / 4) (fun _ : Fin 3 ↦ 1 / 4) 2 2 - iidDiscovery (1 / 4) mid 2 2 =
+    1 / 32 := by
+  have h := (iidDiscovery_two_gap (1 / 4) mid (1 / 4) (by norm_num [mid, Fin.sum_univ_succ])).1
+  rw [h]; norm_num [mid, Fin.sum_univ_succ]
+
+-- Smoothing both rows in opposite directions can destroy a certain two-type discovery.
+example : ∃ p q r : Option Bool → ℝ,
+    discoveryCDF [p, q] 2 = 1 ∧ discoveryCDF [r, r] 2 = 1 / 2 ∧
+      ∀ o, r o = (p o + q o) / 2 := by
+  let p := Option.elim' 0 (fun b : Bool ↦ if b then (1 : ℝ) else 0)
+  let q := Option.elim' 0 (fun b : Bool ↦ if b then (0 : ℝ) else 1)
+  let r := Option.elim' 0 (fun _ : Bool ↦ (1 : ℝ) / 2)
+  refine ⟨p, q, r, ?_, ?_, ?_⟩
+  · norm_num [discoveryCDF_two_draws, p, q, Fintype.sum_bool]
+  · norm_num [discoveryCDF_two_draws, r, Fintype.sum_bool]
+  · rintro (_ | b); · norm_num [p, q, r]
+    cases b <;> norm_num [p, q, r]
+
+end MathlibExtTest.CouponBalancing
