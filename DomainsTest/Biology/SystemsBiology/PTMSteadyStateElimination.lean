@@ -14,10 +14,12 @@ import Mathlib.Tactic.NormNum
 
 open PTMElimination
 
+private theorem eraseOne : ({0, 1} : Finset (Fin 2)).erase 1 = {0} := by decide
+
 -- Core (2,1) gives s=(1,3), r=(1,2), P=3, and cut weights (3,2).
 example : cutWeight (![1, 3] : Fin 2 → ℝ) ![1, 2] 0 = 3 ∧
     cutWeight (![1, 3] : Fin 2 → ℝ) ![1, 2] 1 = 2 := by
-  norm_num [cutWeight, Finset.univ_fin2]
+  norm_num [cutWeight, Finset.univ_fin2, eraseOne]
 
 -- Unit concentrations are an interior steady state; the three matching fluxes balance.
 example : reversibleNetwork.massActionField (fun _ => 1) ![1, 1, 1, 1, 1] = 0 := by
@@ -36,7 +38,7 @@ example (a : Fin 2 → ℝ) (y : ℝ)
     positiveTotalsBoundaryCounterexample.2.2.1 a ![2, 2] hb y 4 ((∑ j, ![2, 2] j) + y)
     (by norm_num)
   have he := (hp.2.mp ⟨h, ht, rfl, hn, hy⟩).2.1
-  norm_num [cutWeight, threePairRates, Finset.univ_fin2, Fin.sum_univ_two,
+  norm_num [cutWeight, threePairRates, Finset.univ_fin2, eraseOne, Fin.sum_univ_two,
     Fin.prod_univ_two] at he
   exact he
 

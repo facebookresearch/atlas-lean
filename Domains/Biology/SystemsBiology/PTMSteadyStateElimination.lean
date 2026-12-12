@@ -44,7 +44,7 @@ open MathlibExt.Biology.Dynamics.ComplexBalanced
 
 section SingleIntermediate
 
-variable {I J : Type*} [Fintype I] [DecidableEq I] [Fintype J]
+variable {I J : Type*} [Fintype I] [Fintype J]
 
 /-- For the finite single-intermediate network `Aᵢ + Bⱼ ⇌ Y` with forward rates `k`,
 reverse rates `d`, and real concentrations `a,b,y`, both substrate pools balance precisely
@@ -95,6 +95,8 @@ theorem eliminateSingleIntermediate (k d : I → J → ℝ) (a : I → ℝ) (b :
     have hyp := (eq_div_iff hD).1 hy
     apply mul_right_cancel₀ hD
     linear_combination -hi - r i * hyp
+
+variable [DecidableEq I]
 
 /-- For finite cut indices `I` and fixed association sums `sᵢ` and release sums `rᵢ`,
 the numerator weight of `Aᵢ` is `rᵢ` times the product of all `sₕ` with `h ≠ i`.
@@ -216,6 +218,18 @@ end SingleIntermediate
 
 section Examples
 
+/-- Cut membership for a single-intermediate network `N` on `n` substrates followed by `Y`,
+whose reactions all join or release a substrate pair. The Boolean selector `c` is nonempty,
+and every substrate-only source or product complex contains exactly one selected molecule,
+counted with multiplicity. These are the noninteraction and closure conditions when there
+is just one intermediate and there are no direct substrate conversions.
+Sources: Feliu–Wiuf, arXiv:1107.3531, Definition 2.6, specialized to pair reactions. -/
+def IsPairCut {n : ℕ} {ρ : Type*} (N : ReactionNetwork (Fin (n + 1)) ρ)
+    (c : Fin n → Bool) : Prop :=
+  let covered := fun p : Fin (n + 1) → ℕ => p (Fin.last n) = 0 →
+    (∑ i : Fin n, if c i then p i.castSucc else 0) = 1
+  (∃ i, c i = true) ∧ ∀ r, covered (N.src r) ∧ covered (N.prod r)
+
 /-- The reversible unit-rate example has ordered species `(A₀,A₁,B₀,B₁,Y)`. Its six
 reactions, in successive forward/reverse pairs, join `A₀+B₁`, `A₁+B₁`, and `A₁+B₀`
 to `Y`. There are no other reactions.
@@ -250,7 +264,8 @@ theorem reversibleBalances (a c b e y : ℝ) :
       v 0 + v 1 + v 4 = 0 ∧ v 2 + v 3 + v 4 = 0 := by
   dsimp only
   rw [reversibleField]
-  simp [Balanced, threePairRates, funext_iff, Fin.forall_fin_succ, Fin.sum_univ_succ] <;> grind
+  simp [Balanced, threePairRates, funext_iff, Fin.forall_fin_succ, Fin.sum_univ_succ]
+  grind
 
 /-- At arbitrary real complementary concentrations `(u,v)` and cut concentrations `(p,q)`,
 substituting the unique intermediate balance `Y = (p v + q v + q u)/3` yields
@@ -284,7 +299,7 @@ strongly connected (the two directions use the same symmetric rate table). Never
 Sources: counterexample derived here to the boundary conclusion in Feliu–Wiuf,
 arXiv:1107.3531, Corollary 3.21, even with positive pool totals. -/
 theorem positiveTotalsBoundaryCounterexample :
-    (∀ c : Fin 4 → Bool, (c 0 ≠ c 3 ∧ c 1 ≠ c 3 ∧ c 1 ≠ c 2) ↔
+    (∀ c : Fin 4 → Bool, IsPairCut reversibleNetwork c ↔
       c = ![true, true, false, false] ∨ c = ![false, false, true, true]) ∧
     (∃ p : Fin 5 → ℕ, p 4 = 0 ∧ reversibleNetwork.Reacts p ![0, 0, 0, 0, 1] ∧
       reversibleNetwork.Reacts ![0, 0, 0, 0, 1] p) ∧
@@ -294,8 +309,14 @@ theorem positiveTotalsBoundaryCounterexample :
        x 2 + x 3 + x 4 = 1 ∧ x 1 = 0 ∧ x 3 = 0 ∧ x 4 = 0) := by
   refine ⟨?_, ?_, ?_, ?_⟩
   · intro c
-    cases h₀ : c 0 <;> cases h₁ : c 1 <;> cases h₂ : c 2 <;> cases h₃ : c 3 <;>
-      simp [funext_iff, Fin.forall_fin_succ, h₀, h₁, h₂, h₃]
+    have h : ∀ a b e f : Bool, IsPairCut reversibleNetwork ![a, b, e, f] ↔
+        ![a, b, e, f] = ![true, true, false, false] ∨
+        ![a, b, e, f] = ![false, false, true, true] := by
+      intro a b e f
+      unfold IsPairCut
+      cases a <;> cases b <;> cases e <;> cases f <;> decide
+    have hc : ![c 0, c 1, c 2, c 3] = c := by funext i; fin_cases i <;> rfl
+    simpa only [hc] using h (c 0) (c 1) (c 2) (c 3)
   · exact ⟨![1, 0, 0, 1, 0], rfl, ⟨0, rfl, rfl⟩, ⟨1, rfl, rfl⟩⟩
   · intro i h
     by_cases he : i = h
@@ -356,6 +377,33 @@ theorem positiveCoreNoninjectivity :
     · dsimp only [x, z]
       rw [dissociationField, dissociationField]
       norm_num [funext_iff, Fin.forall_fin_succ]
+
+/-- In the unit-rate dissociation network the two `A` substrates are a cut, each linked
+through a release of `Y` to its pair with `B`. After eliminating `Y = 0`, the coefficient
+from `i` to a distinct `j` is the cut drift at the `i`th basis vector. Even allowing an
+arbitrary positive core value in testing each coefficient, the resulting paths reach only
+their starting vertex: both reduced components are singletons.
+Sources: derived here from Feliu–Wiuf, arXiv:1107.3531, Definition 2.6 and the graph
+following equation (3.8). -/
+theorem dissociationCutComponents :
+    IsPairCut dissociationNetwork ![true, true, false] ∧
+    dissociationNetwork.Reacts ![0, 0, 0, 1] ![1, 0, 1, 0] ∧
+    dissociationNetwork.Reacts ![0, 0, 0, 1] ![0, 1, 1, 0] ∧
+    (let edge := fun i j : Fin 2 => i ≠ j ∧ ∃ b : ℝ, 0 < b ∧
+        dissociationNetwork.massActionField (fun _ => 1)
+          ![if i = 0 then 1 else 0, if i = 1 then 1 else 0, b, 0]
+          (if j = 0 then 0 else 1) ≠ 0
+     ∀ i j, Relation.ReflTransGen edge i j ↔ i = j) := by
+  refine ⟨?_, ⟨0, rfl, rfl⟩, ⟨1, rfl, rfl⟩, ?_⟩
+  · unfold IsPairCut; decide
+  · intro edge i j
+    constructor
+    · intro hp
+      obtain he | ⟨v, hv, _⟩ := hp.cases_head
+      · exact he
+      · obtain ⟨_, b, _, h⟩ := hv
+        exact (h (congrFun ((positiveCoreNoninjectivity.1 _ _ b 0).2 rfl) _)).elim
+    · rintro rfl; exact .refl
 
 end Examples
 
