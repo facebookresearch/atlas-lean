@@ -4,6 +4,10 @@ Whether a regular set of encoded instances, given by a finite automaton, contain
 
 - [The regular intersection emptiness problem](the-regular-intersection-emptiness-problem.md)
 - [Regular intersection emptiness of bounded tiling and bounded PCP is undecidable](regular-intersection-emptiness-of-tiling-and.md)
+- [Regular expressions written as strings](regular-expressions-written-as-strings.md)
+- [Shuffled equivalence of regular expressions](shuffled-regular-expression-equivalence.md)
+- [Shuffled string equality modulo padding](shuffled-string-equality-modulo-padding.md)
+- [Sequential string equality modulo padding](sequential-string-equality-modulo-padding.md)
 - [Regular intersection emptiness of shuffled regular-expression equivalence is undecidable](regular-intersection-emptiness-of-shuffled.md)
 - [Mem regular Intersection Emptiness iff](mem-regular-intersection-emptiness-iff.md)
 - [Regular Intersection Emptiness congr](regular-intersection-emptiness-congr.md)
