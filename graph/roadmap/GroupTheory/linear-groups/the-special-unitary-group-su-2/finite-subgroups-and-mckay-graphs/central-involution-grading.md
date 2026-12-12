@@ -15,4 +15,6 @@ Let $G\le\mathrm{SU}(2)$ be finite and contain $-I$. Mark each irreducible compl
 
 ## Sources
 
+- B. Kostant, [*The McKay correspondence, the Coxeter element and representation theory*](https://www.numdam.org/item/AST_1985__S131__209_0.pdf), *Astérisque*, hors série (1985), 209–255: Proposition 2.11, p. 219, for the subgroup hypothesis; Proposition 3.6 and equation (3.6.2) in its proof, pp. 223–224, for the two signs and the neighbors of each vertex.
+
 - A. Kirillov, Jr., [*McKay correspondence and equivariant sheaves on $\mathbb P^1$*](https://arxiv.org/pdf/math/0603359v1), arXiv:math/0603359v1, §1, pp. 3–4, especially (1.1)–(1.3) and the bipartition immediately following (1.3), p. 3.
