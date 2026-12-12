@@ -36,7 +36,12 @@ $\alpha\Lambda/((\gamma_1 + d_1)(\beta + d_1))$, whatever the step.
 The reproduction number is `MathlibExt.Biology.Epidemiology.NextGenerationMatrix.R0`, which is
 $\rho(F V^{-1})$ for matrices $F$ and $V$, here $\Phi$ and $I - H$; stability of a fixed point
 of a map is `MathlibExt.Dynamics.FixedPointStability.IsLocallyAsymptoticallyStableOn`, relative
-to the nonnegative orthant of the states.
+to the nonnegative orthant of the states. The map is asked to be of class $C^1$ at the
+equilibrium alone, since the saturated incidence of the model below is undefined where
+$1 + \delta T$ vanishes, and both halves are statements about the map near the equilibrium.
+The model's own stability statements stand apart from the general theorem, whose irreducibility
+hypothesis its infected block does not satisfy: the treated class produces no new infections,
+so that block is lower triangular with a zero entry.
 
 ## References
 
@@ -84,7 +89,7 @@ based upon data of epidemiological parameters", *The European Physical Journal S
 (2022), Theorem 1. -/
 theorem_wanted isLocallyAsymptoticallyStableOn_of_R0_lt_one
     {G : (ι ⊕ κ → ℝ) → ι ⊕ κ → ℝ} {x₀ : ι ⊕ κ → ℝ} {Φ H : Matrix ι ι ℝ} {A : Matrix κ ι ℝ}
-    {C : Matrix κ κ ℝ} (hG : ContDiff ℝ 1 G) (hfix : Function.IsFixedPt G x₀)
+    {C : Matrix κ κ ℝ} (hG : ContDiffAt ℝ 1 G x₀) (hfix : Function.IsFixedPt G x₀)
     (hx₀ : ∀ i, 0 ≤ x₀ i)
     (hJ : HasFDerivAt G
       (LinearMap.toContinuousLinearMap (Matrix.toLin' (Matrix.fromBlocks (Φ + H) 0 A C))) x₀)
@@ -107,7 +112,7 @@ based upon data of epidemiological parameters", *The European Physical Journal S
 (2022), Theorem 1. -/
 theorem_wanted not_isLyapunovStableOn_of_one_lt_R0
     {G : (ι ⊕ κ → ℝ) → ι ⊕ κ → ℝ} {x₀ : ι ⊕ κ → ℝ} {Φ H : Matrix ι ι ℝ} {A : Matrix κ ι ℝ}
-    {C : Matrix κ κ ℝ} (hG : ContDiff ℝ 1 G) (hfix : Function.IsFixedPt G x₀)
+    {C : Matrix κ κ ℝ} (hG : ContDiffAt ℝ 1 G x₀) (hfix : Function.IsFixedPt G x₀)
     (hx₀ : ∀ i, 0 ≤ x₀ i)
     (hJ : HasFDerivAt G
       (LinearMap.toContinuousLinearMap (Matrix.toLin' (Matrix.fromBlocks (Φ + H) 0 A C))) x₀)
@@ -201,5 +206,38 @@ theorem_wanted spectralRadius_jacobian_lt_one_iff (p : Params)
     (h₃ : p.h * (p.β + p.d₁ - p.α * susceptibleDFE p) < 2) :
     spectralRadius ℂ ((jacobian p).map (algebraMap ℝ ℂ)) < 1 ↔
       R0 (newInfectionMatrix p) (transitionMatrix p) < 1
+
+/-- **Stability of the disease-free equilibrium of the discretized model** (Ghosh, Santra,
+Mahapatra, Elsonbaty and Elsadany, Theorem 3, stability half). Under the step-size conditions
+$h(\gamma_1 + d_1) < 2$, $h(\gamma_2 + d_1 + d_2) < 2$ and
+$h(\beta + d_1 - \alpha S_0) < 2$, if the reproduction number is below $1$ then the
+disease-free equilibrium $(S_0, 0, 0)$ is locally asymptotically stable for the forward-Euler
+map, relative to the nonnegative states. The step-size conditions are not in the source; they
+are needed because an eigenvalue $1 - hc$ with $hc > 2$ falls below $-1$.
+
+Source: D. Ghosh, P. K. Santra, G. S. Mahapatra, A. Elsonbaty and A. A. Elsadany, "A
+discrete-time epidemic model for the analysis of transmission of COVID19 based upon data of
+epidemiological parameters", *The European Physical Journal Special Topics* (2022), Theorem 3
+("locally asymptotically stable at $R_0 < 1$"), read with the step-size conditions its
+eigenvalues need. -/
+theorem_wanted isLocallyAsymptoticallyStableOn_dfe (p : Params)
+    (h₁ : p.h * (p.γ₁ + p.d₁) < 2) (h₂ : p.h * (p.γ₂ + p.d₁ + p.d₂) < 2)
+    (h₃ : p.h * (p.β + p.d₁ - p.α * susceptibleDFE p) < 2)
+    (hR0 : R0 (newInfectionMatrix p) (transitionMatrix p) < 1) :
+    IsLocallyAsymptoticallyStableOn (step p) {x : Fin 3 → ℝ | ∀ i, 0 ≤ x i} (dfe p)
+
+/-- **Instability of the disease-free equilibrium of the discretized model** (Ghosh, Santra,
+Mahapatra, Elsonbaty and Elsadany, Theorem 3, instability half). If the reproduction number
+exceeds $1$, then the disease-free equilibrium $(S_0, 0, 0)$ is not Lyapunov stable for the
+forward-Euler map, relative to the nonnegative states. No step-size condition is needed: the
+eigenvalue $1 + h(\alpha S_0 - (\beta + d_1))$ then exceeds $1$.
+
+Source: D. Ghosh, P. K. Santra, G. S. Mahapatra, A. Elsonbaty and A. A. Elsadany, "A
+discrete-time epidemic model for the analysis of transmission of COVID19 based upon data of
+epidemiological parameters", *The European Physical Journal Special Topics* (2022), Theorem 3
+("unstable at $R_0 > 1$"). -/
+theorem_wanted not_isLyapunovStableOn_dfe (p : Params)
+    (hR0 : 1 < R0 (newInfectionMatrix p) (transitionMatrix p)) :
+    ¬ IsLyapunovStableOn (step p) {x : Fin 3 → ℝ | ∀ i, 0 ≤ x i} (dfe p)
 
 end WantedExt.Biology.Epidemiology.DiscreteNextGenerationForwardEulerWanted
