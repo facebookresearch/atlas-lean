@@ -47,4 +47,4 @@ them, use instead the coordinates $\theta_{(m, 0)}(r^2 \tau, 0)$, $m \in \frac{1
 
 - F. Pazuki, *Theta height and Faltings height*, Bull. Soc. Math. France 140 (2012), 19–49,
   <https://doi.org/10.24033/bsmf.2623>, Definition 2.6 and the discussion after it, §2.3.4,
-  pp. 30–31 (published pages, not compared); arXiv:0907.1458v2, §2.3.4, pp. 9–10.
+  pp. 30–31; arXiv:0907.1458. (not read; unverified)

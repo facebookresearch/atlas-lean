@@ -69,4 +69,4 @@ formula.
 - F. Pazuki, *Theta height and Faltings height*, Bull. Soc. Math. France 140 (2012), 19–49,
   <https://doi.org/10.24033/bsmf.2623>: §5.1, p. 39, with equation (16), and Lemma 5.2, pp. 39–40;
   Theorem 3.4 (ii), p. 33, and Remark 3.5, p. 34; the numbering agrees with arXiv:0907.1458v2,
-  whose Lemma 5.2 has $\overline{\mathcal{L}}^{\otimes r^2}$ in the archimedean terms.
+  whose Lemma 5.2 has $\overline{\mathcal{L}}^{\otimes r^2}$ in the archimedean terms. (not read; unverified)

@@ -55,6 +55,6 @@ sous-variétés de variétés abéliennes II*, Comment. Math. Helv. 77 (2002), 6
 - F. Pazuki, *Theta height and Faltings height*, Bull. Soc. Math. France 140 (2012), 19–49,
   <https://doi.org/10.24033/bsmf.2623>, read in arXiv:0907.1458v2,
   <https://arxiv.org/pdf/0907.1458v2>: Proposition 5.1 (ii), p. 16, and its proof, p. 17; §2.1,
-  p. 5 (the theta functions with characteristics).
+  p. 5 (the theta functions with characteristics). (not read; unverified)
 - S. David and P. Philippon, *Minorations des hauteurs normalisées des sous-variétés de variétés
   abéliennes II*, Comment. Math. Helv. 77 (2002), 639–700, p. 656, as cited by Pazuki.
