@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Biology.SystemsBiology.ParameterizedTikhonovFenichel
+import MathlibExt.Analysis.ODE.ParameterizedTikhonovFenichel
 
 /-! # Tests of the parameterized reduction on a tilted fast fiber -/
 

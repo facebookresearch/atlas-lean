@@ -336,8 +336,8 @@ theorem graph_coordinateFormula (G : S →L[ℝ] F) (P₁ : F →L[ℝ] S) (P₂
 hypotheses (dimension sum, smooth `Φ,P,μ`, `μ ∘ Φ = 0` locally, full ranks of `DΦ,P,Dμ`, and
 complementary kernel and image of the fast Jacobian), let `ψ` be smooth at `x = Φ(v)`. Suppose
 `H(0,y) = P(y) μ(y)` near `x`, `∂ε H(0,x) = h₁` from the right, and `Dψ(y) H(ε,y) = 0` for
-all nearby `y` and all sufficiently small nonnegative `ε` there. Then `D(ψ ∘ Φ)(v) R(v) h₁ = 0`:
-the pulled-back quantity is conserved, with constants included.
+all nearby `y` and all sufficiently small nonnegative `ε` there. Then `D(ψ ∘ Φ)(v) R(v) h₁ = 0`,
+the pointwise directional-derivative criterion for a first integral of the reduced system.
 
 Sources: Feliu, Kruff and Walcher, *Tikhonov–Fenichel Reduction for Parameterized Critical
 Manifolds*, Proposition 2, doi:10.1007/s00332-020-09610-3. -/
@@ -377,5 +377,32 @@ theorem firstIntegral_pullback (h : RegularAt Φ P μ v) {ψ : E → ℝ} (hψ :
   rw [hQR]
   change A (h₁ - P x ((B ∘L P x).inverse (B h₁))) = 0
   rw [map_sub, hslow, hAP, sub_zero]
+
+/-- **Conservation along a reduced solution.** Let `T` be a convex real time interval and `γ`
+solve the parameterized reduced equation on `T`, with one-sided derivatives at included endpoints.
+In finite-dimensional real spaces with `dim E = dim S + dim F`, at each `v = γ(t)` assume `Φ,P,μ`
+are smooth, `μ ∘ Φ` vanishes locally, `DΦ,P` are injective, `Dμ` is surjective, and the kernel
+and image of the fast Jacobian are complementary. At `x = Φ(v)` assume `ψ` is smooth,
+`H(0,y) = P(y) μ(y)` nearby, the right parameter derivative of `H(ε,x)` is `h₁(x)` at zero,
+and `Dψ(y) H(ε,y) = 0` for nearby `y` and all sufficiently small nonnegative `ε` there.
+Then `ψ(Φ(γ(t)))` has the same value at any two times in `T`.
+
+Sources: Feliu, Kruff and Walcher, *Tikhonov–Fenichel Reduction for Parameterized Critical
+Manifolds*, Proposition 2, doi:10.1007/s00332-020-09610-3. -/
+theorem firstIntegral_eq_along_solution {T : Set ℝ} (hT : Convex ℝ T) {γ : ℝ → S}
+    {h₁ : E → E} (hγ : IsIntegralCurveOn γ (fun _ w => coordinateMap Φ P w (h₁ (Φ w))) T)
+    (hreg : ∀ t ∈ T, RegularAt Φ P μ (γ t)) {ψ : E → ℝ} {H : ℝ → E → E}
+    (hψ : ∀ t ∈ T, ContDiffAt ℝ ∞ ψ (Φ (γ t)))
+    (h₀ : ∀ t ∈ T, H 0 =ᶠ[𝓝 (Φ (γ t))] fun y => P y (μ y))
+    (hε : ∀ t ∈ T, HasDerivWithinAt (fun ε => H ε (Φ (γ t))) (h₁ (Φ (γ t))) (Ici 0) 0)
+    (hc : ∀ t ∈ T, ∀ᶠ y in 𝓝 (Φ (γ t)), ∀ᶠ ε in 𝓝[Ici 0] (0 : ℝ), fderiv ℝ ψ y (H ε y) = 0)
+    {t₁ t₂ : ℝ} (ht₁ : t₁ ∈ T) (ht₂ : t₂ ∈ T) : ψ (Φ (γ t₁)) = ψ (Φ (γ t₂)) := by
+  have hd (t : ℝ) (ht : t ∈ T) : HasDerivWithinAt ((ψ ∘ Φ) ∘ γ) 0 T t := by
+    have hz := firstIntegral_pullback (hreg t ht) (hψ t ht) (h₀ t ht) (hε t ht) (hc t ht)
+    have hdiff := ((hψ t ht).comp (γ t) (hreg t ht).2.1).differentiableAt (by simp)
+    have hchain := hdiff.hasFDerivAt.comp_hasDerivWithinAt t (hγ t ht)
+    rwa [hz] at hchain
+  have hbound := hT.norm_image_sub_le_of_norm_hasDerivWithin_le hd (C := 0) (by simp) ht₂ ht₁
+  simpa only [zero_mul, norm_le_zero_iff, sub_eq_zero, Function.comp_apply] using hbound
 
 end TikhonovFenichel

@@ -26,13 +26,20 @@ private noncomputable def horizontal : ℝ →L[ℝ] ℝ × ℝ := inl ℝ ℝ �
 -- Cartesian coordinate. Using the orthogonal projection would give a different answer at (3, 7).
 example : ((diagonal.coprod horizontal).inverse ((3, 7) : ℝ × ℝ)).1 = 7 := by
   let back := (snd ℝ ℝ ℝ).prod (fst ℝ ℝ ℝ - snd ℝ ℝ ℝ)
-  have h : (diagonal.coprod horizontal).inverse = back := by
-    apply inverse_eq
+  have h : (diagonal.coprod horizontal).IsInvertible := by
+    apply IsInvertible.of_inverse (g := back)
     · apply ContinuousLinearMap.ext
       rintro ⟨x, y⟩
       apply Prod.ext <;> simp [back, diagonal, horizontal]
     · apply ContinuousLinearMap.ext
       rintro ⟨x, y⟩
       apply Prod.ext <;> simp [back, diagonal, horizontal]
-  rw [h]
+  let L := (2 : ℝ) • snd ℝ ℝ ℝ
+  have hL : Function.Surjective L := fun y => ⟨(0, y / 2), by simp [L]; ring⟩
+  have hLP : L ∘L horizontal = 0 := by ext x; simp [L, horizontal]
+  obtain ⟨hi, hrow⟩ := inverse_comp_annihilator_of_coprod h L hL hLP
+  have he := DFunLike.congr_fun hrow ((3, 7) : ℝ × ℝ)
+  change (L ∘L diagonal).inverse (L (3, 7)) = _ at he
+  rw [← he]
+  apply hi.inverse_apply_eq.mpr
   rfl
