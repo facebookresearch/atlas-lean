@@ -40,12 +40,12 @@ private def stage₂ : Set (DefiniteClause Atom) :=
 
 /-- The least model of `q ←`, `p ← q` is `{p, q}`. -/
 private theorem leastModel_stage₁ : leastModel stage₁ = {p, q} := by
-  refine subset_antisymm (leastModel_subset ?_) fun a ha ↦ ?_
+  refine subset_antisymm ((leastModel_characterization _).2.1.2 ?_) fun a ha ↦ ?_
   · rintro c (rfl | rfl) _ <;> simp
   · have hq : q ∈ leastModel stage₁ :=
-      isModel_leastModel stage₁ ⟨q, []⟩ (by simp [stage₁]) (by simp)
+      (leastModel_characterization stage₁).2.1.1 ⟨q, []⟩ (by simp [stage₁]) (by simp)
     have hp : p ∈ leastModel stage₁ :=
-      isModel_leastModel stage₁ ⟨p, [q]⟩ (by simp [stage₁]) (by simpa using hq)
+      (leastModel_characterization stage₁).2.1.1 ⟨p, [q]⟩ (by simp [stage₁]) (by simpa using hq)
     rcases ha with rfl | rfl
     · exact hp
     · exact hq
@@ -58,11 +58,12 @@ private theorem stage_condition : ∀ c₂ ∈ stage₂, ∀ c₁ ∈ stage₁, 
 `{p, q, r}`. -/
 private theorem leastModel_stage₂ :
     leastModel (stage₂ ∪ factClauses {p, q}) = {p, q, r} := by
-  refine subset_antisymm (leastModel_subset ?_) fun a ha ↦ ?_
+  refine subset_antisymm ((leastModel_characterization _).2.1.2 ?_) fun a ha ↦ ?_
   · refine isModel_union_iff.mpr ⟨?_, isModel_factClauses_iff.mpr (by simp [Set.insert_subset_iff])⟩
     rintro c rfl _
     simp
-  · have hM := isModel_union_iff.mp (isModel_leastModel (stage₂ ∪ factClauses {p, q}))
+  · have hM := isModel_union_iff.mp
+      (leastModel_characterization (stage₂ ∪ factClauses {p, q})).2.1.1
     have hpq := isModel_factClauses_iff.mp hM.2
     have hp : p ∈ leastModel (stage₂ ∪ factClauses {p, q}) := hpq (by simp)
     have hq : q ∈ leastModel (stage₂ ∪ factClauses {p, q}) := hpq (by simp)
@@ -89,14 +90,15 @@ private def bad₂ : Set (DefiniteClause Atom) :=
 `p ← r`, `r ←`, but not in the least model of `r ←` over the least model `∅` of `p ← r`. -/
 example : leastModel (bad₁ ∪ bad₂) ≠ leastModel (bad₂ ∪ factClauses (leastModel bad₁)) := by
   have h₁ : leastModel bad₁ = ∅ :=
-    Set.subset_empty_iff.mp (leastModel_subset (by rintro c rfl hb; simp at hb))
+    Set.subset_empty_iff.mp ((leastModel_characterization _).2.1.2 (by rintro c rfl hb; simp at hb))
   intro h
-  have hM := isModel_union_iff.mp (isModel_leastModel (bad₁ ∪ bad₂))
+  have hM := isModel_union_iff.mp (leastModel_characterization (bad₁ ∪ bad₂)).2.1.1
   have hr : r ∈ leastModel (bad₁ ∪ bad₂) := hM.2 ⟨r, []⟩ rfl (by simp)
   have hp : p ∈ leastModel (bad₁ ∪ bad₂) := hM.1 ⟨p, [r]⟩ rfl (by simpa using hr)
   have hsub : leastModel (bad₂ ∪ factClauses (leastModel bad₁)) ⊆ {r} := by
     rw [h₁]
-    refine leastModel_subset (isModel_union_iff.mpr ⟨?_, isModel_factClauses_iff.mpr (by simp)⟩)
+    refine (leastModel_characterization _).2.1.2
+      (isModel_union_iff.mpr ⟨?_, isModel_factClauses_iff.mpr (by simp)⟩)
     rintro c rfl _
     simp
   have := hsub (h ▸ hp)
