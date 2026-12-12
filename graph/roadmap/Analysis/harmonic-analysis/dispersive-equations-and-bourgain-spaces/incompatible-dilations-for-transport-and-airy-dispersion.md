@@ -12,7 +12,7 @@ send every smooth solution to a solution of the **same** equation for every $\la
 
 ## Proof depends on
 
-- [Chain rule for derivatives of functions of one variable over normed fields](../../calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md): apply the real one-variable chain rule on each slice. The factors of $\lambda$ are $\lambda^{\beta+\alpha}$ for time, $\lambda^{\beta+1}$ for transport, and $\lambda^{\beta+3}$ for dispersion. The two spatial derivatives do not satisfy an additional fixed linear relation for all solutions.
+- [Chain rule for derivatives of functions of one variable over normed fields](../../calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md): apply the real one-variable chain rule on each slice. The factors of $\lambda$ are $\lambda^{\beta+\alpha}$ for time, $\lambda^{\beta+1}$ for transport, and $\lambda^{\beta+3}$ for dispersion. The two spatial derivatives do not satisfy an additional fixed linear relation for all solutions. For example, $x+t$ and $(x+t)^3+6t$ are solutions with $(u_x,u_{xxx})=(1,0)$ and $(0,6)$ at the origin, so a fixed $\lambda\neq1$ would need both $\lambda^\alpha=\lambda$ and $\lambda^\alpha=\lambda^3$.
 
 ## Sources
 
