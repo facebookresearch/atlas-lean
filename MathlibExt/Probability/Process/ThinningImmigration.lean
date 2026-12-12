@@ -122,7 +122,8 @@ private theorem measure_eq_of_pgf (μ ν : Measure ℕ) [IsProbabilityMeasure μ
     [IsProbabilityMeasure ν] (h : ∀ u ∈ Icc (0 : ℝ) 1, pgf id μ (1 - u) = pgf id ν (1 - u)) :
     μ = ν := by
   have he := coeff_eq_of_tsum_eq_on_inv_nat_add_two
-    (fun n => μ.real {n}) (fun n => ν.real {n}) (summable_mass_pow μ) (summable_mass_pow ν) (fun n => by
+    (fun n => μ.real {n}) (fun n => ν.real {n}) (summable_mass_pow μ)
+    (summable_mass_pow ν) (fun n => by
       let x : ℝ := 1 / (n + 2)
       have hx : x ∈ Icc (0 : ℝ) 1 := ⟨by dsimp [x]; positivity, by
         dsimp [x]; rw [div_le_one (by positivity)]; linarith [Nat.cast_nonneg (α := ℝ) n]⟩
@@ -241,7 +242,7 @@ theorem thinPoissonImmigration_dirac_real_singleton (κ γ t : ℝ≥0) (m n : �
   have he : pgf id μ x = ∑' k, μ.real {k} * x ^ k := integral_countable hi
   rw [← he, (hw x).tsum_eq]
   change pgf id (thinPoissonImmigration p a (Measure.dirac m)) x = _
-  rw [hG, pgf, integral_dirac (by fun_prop)]
+  rw [hG, pgf, integral_dirac]
   simp only [id_eq, ha, hp]
   congr 2 <;> ring
 

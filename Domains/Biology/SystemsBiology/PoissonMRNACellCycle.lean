@@ -325,6 +325,19 @@ private theorem protein_balances {k g b x₀ s : ℝ} (hg : 0 < g) (hs : 0 ≤ s
     dsimp only [H] at hv
     linarith⟩
 
+/-- Before replication, the jump generator at counts `(m,p)` acts on an observable `f` by
+summing its increments for transcription `(m+1,p)`, degradation `(m-1,p)` and translation
+`(m,p+1)` with rates `λ`, `σm` and `km`. Here `λ,k ≥ 0`, `σ > 0`, no protein degrades, and at
+`m=0` the degradation term is zero irrespective of truncated subtraction.
+
+Sources: Cloez et al., §4.1, https://doi.org/10.1051/proc/201760225; generator derived here
+from the three reaction rates. -/
+noncomputable def translationGenerator (c : ReplicatingCellCycle) (k : ℝ≥0)
+    (f : ℕ × ℕ → ℝ) (z : ℕ × ℕ) : ℝ :=
+  c.transcription * (f (z.1 + 1, z.2) - f z) +
+    c.degradation * (z.1 : ℝ) * (f (z.1 - 1, z.2) - f z) +
+    k * (z.1 : ℝ) * (f (z.1, z.2 + 1) - f z)
+
 -- Coordinate counts, cast to the reals for taking moments of the joint law.
 local notation "Mᵣ" => (fun z : ℕ × ℕ => (Prod.fst z : ℝ))
 local notation "Pᵣ" => (fun z : ℕ × ℕ => (Prod.snd z : ℝ))
@@ -347,13 +360,8 @@ theorem protein_moments_before_replication (c : ReplicatingCellCycle) (k : ℝ�
     [∀ t, IsProbabilityMeasure (J t)]
     (hmarg : ∀ t ∈ Icc 0 s, (J t).map Prod.fst = c.mrnaLaw t.toNNReal μ)
     (h₂ : ∀ t ∈ Icc 0 s, MemLp Pᵣ 2 (J t))
-    (hp : ∀ t ∈ Icc 0 s, HasDerivWithinAt (fun u => (J u)[Pᵣ])
-      ((k : ℝ) * (J t)[Mᵣ]) (Icc 0 s) t)
-    (hmp : ∀ t ∈ Icc 0 s, HasDerivWithinAt (fun u => (J u)[Mᵣ * Pᵣ])
-      ((c.transcription : ℝ) * (J t)[Pᵣ] - (c.degradation : ℝ) * (J t)[Mᵣ * Pᵣ] + (k : ℝ) * (J t)[Mᵣ ^ 2])
-      (Icc 0 s) t)
-    (hpp : ∀ t ∈ Icc 0 s, HasDerivWithinAt (fun u => (J u)[Pᵣ ^ 2])
-      ((k : ℝ) * (2 * (J t)[Mᵣ * Pᵣ] + (J t)[Mᵣ])) (Icc 0 s) t) :
+    (hgen : ∀ f ∈ ({Pᵣ, Mᵣ * Pᵣ, Pᵣ ^ 2} : Set (ℕ × ℕ → ℝ)), ∀ t ∈ Icc 0 s,
+      HasDerivWithinAt (fun u => (J u)[f]) ((J t)[c.translationGenerator k f]) (Icc 0 s) t) :
     let b := (c.transcription : ℝ) / c.degradation
     let q := exp (-(s * c.degradation))
     let d := (1 - q) / c.degradation
@@ -392,6 +400,35 @@ theorem protein_moments_before_replication (c : ReplicatingCellCycle) (k : ℝ�
       hmem.comp_of_map measurable_fst.aemeasurable⟩
     · rw [integral_natCast_poissonMeasure, Real.coe_toNNReal _ hx]
     · rw [integral_natCast_sq_poissonMeasure, Real.coe_toNNReal _ hx]
+  have hp (t : ℝ) (ht : t ∈ Icc 0 s) :
+      HasDerivWithinAt p ((k : ℝ) * (J t)[Mᵣ]) (Icc 0 s) t := by
+    apply (hgen Pᵣ (by simp) t ht).congr_deriv
+    have hF : c.translationGenerator k Pᵣ = fun z => (k : ℝ) * Mᵣ z := by
+      funext z; simp [translationGenerator]
+    rw [hF, integral_const_mul]
+  have hmp (t : ℝ) (ht : t ∈ Icc 0 s) : HasDerivWithinAt (fun u => (J u)[Mᵣ * Pᵣ])
+      ((c.transcription : ℝ) * (J t)[Pᵣ] - c.degradation * (J t)[Mᵣ * Pᵣ] +
+        k * (J t)[Mᵣ ^ 2]) (Icc 0 s) t := by
+    apply (hgen (Mᵣ * Pᵣ) (by simp) t ht).congr_deriv
+    have hF : c.translationGenerator k (Mᵣ * Pᵣ) = fun z =>
+        c.transcription * Pᵣ z - c.degradation * (Mᵣ * Pᵣ) z + k * (Mᵣ ^ 2) z := by
+      funext ⟨m, n⟩; cases m <;> simp [translationGenerator] <;> ring
+    have hM := (moment t ht).2.2
+    have hP := h₂ t ht
+    have h1 := (hP.integrable (by norm_num : (1 : ENNReal) ≤ 2)).const_mul (c.transcription : ℝ)
+    have h2 := (hM.integrable_mul hP).const_mul (c.degradation : ℝ)
+    have h3 := hM.integrable_sq.const_mul (k : ℝ)
+    rw [hF, integral_add (h1.sub h2) h3, integral_sub h1 h2, integral_const_mul,
+      integral_const_mul, integral_const_mul]
+  have hpp (t : ℝ) (ht : t ∈ Icc 0 s) : HasDerivWithinAt (fun u => (J u)[Pᵣ ^ 2])
+      ((k : ℝ) * (2 * (J t)[Mᵣ * Pᵣ] + (J t)[Mᵣ])) (Icc 0 s) t := by
+    apply (hgen (Pᵣ ^ 2) (by simp) t ht).congr_deriv
+    have hF : c.translationGenerator k (Pᵣ ^ 2) = fun z =>
+        k * (2 * (Mᵣ * Pᵣ) z + Mᵣ z) := by
+      funext ⟨m, n⟩; simp [translationGenerator]; ring
+    have hM := (moment t ht).2.2
+    rw [hF, integral_const_mul, integral_add ((hM.integrable_mul (h₂ t ht)).const_mul 2)
+      (hM.integrable (by norm_num)), integral_const_mul]
   have dx (t : ℝ) : HasDerivAt x (c.transcription - c.degradation * x t) t := by
     refine (((((hasDerivAt_id t).mul_const (c.degradation : ℝ)).neg.exp).const_mul
       (c.mrnaMean 0 - b)).const_add b).congr_deriv ?_
