@@ -73,6 +73,14 @@ example : vertexWeight 4 (columnCovariance 4 1) = 1 / 2 ∧
   norm_num [columnCovariance, pairProbability, patternProbability, vertexWeight, interactionWeight,
     Nat.choose]
 
+-- At N=5, the adjacent term contributes -3/50 to the vertex weight (unlike N=4).
+example : (columnCovariance 5 2).diagonal = 6 / 25 ∧
+    (columnCovariance 5 2).adjacent = -3 / 50 ∧ (columnCovariance 5 2).disjoint = 1 / 25 ∧
+    vertexWeight 5 (columnCovariance 5 2) = 1 / 10 ∧
+    interactionWeight (columnCovariance 5 2) = 2 / 5 := by
+  norm_num [columnCovariance, pairProbability, patternProbability, vertexWeight, interactionWeight,
+    Nat.choose]
+
 private def repeated : Blocks 4 := ⟨1, fun _ => 2, fun _ i _ => decide (i = 0)⟩
 
 -- Two identical columns kept in one block give twice the single-marker statistic, not the
@@ -107,6 +115,40 @@ example : blockStatistic repeated (fun _ => Equiv.refl _) = 1 / 2 := by
     ring
   rw [he, h]
   norm_num
+
+-- Repeated columns act as one block of squared norm six. The threshold is ε² times P.
+example : blockLindeberg repeated 1 = 3 ∧ blockLindeberg repeated 2 = 0 := by
+  let X := repeated.entries ⟨0, by decide⟩
+  have hm : ∀ j, margins X j = 1 := by
+    intro j
+    change (Finset.univ.filter fun i : Fin 4 => decide (i = 0) = true).card = 1
+    have he : (Finset.univ.filter fun i : Fin 4 => decide (i = 0) = true) = {0} := by
+      ext i
+      simp
+    rw [he, Finset.card_singleton]
+  have hc : center X = 1 := by
+    rw [center_eq_margins]
+    simp only [hm]
+    change (∑ _j : Fin 2, ((1 : ℕ) : ℝ) * ((↑(4 : ℕ) : ℝ) - (↑(1 : ℕ) : ℝ))) /
+      (Nat.choose 4 2 : ℝ) = 1
+    norm_num [Nat.choose]
+  have hd (i j : Fin 4) : (distance X i j - center X) ^ 2 = 1 := by
+    rw [distance_eq_sum, hc]
+    change ((∑ _p : Fin 2, mismatch (decide (i = 0)) (decide (j = 0))) - 1) ^ 2 = 1
+    by_cases hi : i = 0 <;> by_cases hj : j = 0 <;> norm_num [mismatch, hi, hj]
+  have hn (b : Fin repeated.size) (σ : Equiv.Perm (Fin 4)) : blockNormSq repeated b σ = 6 := by
+    change (∑ e : Edge 4, (distance X (σ e.1.1) (σ e.1.2) - center X) ^ 2) = 6
+    simp [hd, card_edge, Nat.choose]
+  have ht : Blocks.total repeated = 2 := by
+    change (∑ _b : Fin 1, (2 : ℕ)) = 2
+    simp
+  have h (ε : ℝ) : blockLindeberg repeated ε = (if ε ^ 2 * 2 < 6 then 6 else 0) / 2 := by
+    unfold blockLindeberg
+    simp only [ht, Nat.cast_ofNat, hn]
+    change (∑ _b : Fin 1, (∑ _σ : Equiv.Perm (Fin 4), if ε ^ 2 * 2 < 6 then 6 else 0) /
+      (Fintype.card (Equiv.Perm (Fin 4)) : ℝ)) / 2 = _
+    by_cases hε : ε ^ 2 * 2 < 6 <;> norm_num [hε, Fintype.card_perm, Nat.factorial]
+  norm_num [h]
 
 -- Uniform CDF convergence to the zero law fails at the atom even with arbitrarily many features.
 example (p : ℕ) : cdfGap (permutationLaw (oneMarker p)) (Measure.dirac 0) 0 = 1 :=

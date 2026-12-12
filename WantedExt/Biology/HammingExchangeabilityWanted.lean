@@ -41,17 +41,21 @@ theorem_wanted large_feature_limit (N : ℕ) (hN : 3 ≤ N) (X : ∀ p : ℕ, Ar
     (hb : Tendsto (fun p => interactionWeight (featureCovariance (X p))) atTop (𝓝 (b : ℝ))) :
     WeakLimit (fun p => permutationLaw (X p)) (chiSquareMixture N a b)
 
-/-- Covariance-matched Berry–Esseen approximation when both eigenvalues on the centered
-pair space are bounded away from zero. The comparison uses the actual row of column
-counts, not the limit of its weights. For an error bound to the limiting mixture one
-must also control how fast those weights converge. The discrepancy is CDF distance,
-not total variation between a discrete law and a continuous law.
+/-- Covariance-matched Berry–Esseen approximation on the centered unordered-pair space
+when both component eigenvalues are at least `η > 0`. The constant depends only on
+`N` and `η`. The discrepancy is CDF distance, not total variation.
 
-Source: Aw, Spence and Song, [arXiv:2109.15261v3, Theorem 5.1, displayed CDF comparison](https://arxiv.org/abs/2109.15261v3).
+Source: Martin Raič, [arXiv:1802.06475v4, Theorem 1.1 and equation (1.2)](https://arxiv.org/abs/1802.06475v4), [DOI 10.3150/18-BEJ1072](https://doi.org/10.3150/18-BEJ1072).
 
-The covariance-matched variant follows from the convex-set normal approximation for
-the normalized vector: its ball events give the squared-norm CDF. Uniformly positive
-component weights bound the norm of the whitening operator. -/
+Aw, Spence and Song's Theorem 5.1 motivates the CDF comparison but compares to a limiting
+law. This finite-row result is derived from Raič's convex-set bound for independent,
+not necessarily identically distributed, centered vectors with identity total covariance.
+Write `m = choose(N,2)`. On the centered space of dimension `m-1`, whiten the `P` column
+summands, scaled by `1/sqrt(P)`, using the actual covariance `Σ_P`. The unscaled column
+norms are at most `sqrt(m)` and the whitening operator norm is at most `1/sqrt(η)`.
+Their whitened third absolute moments sum to at most `(m/η)^(3/2)/sqrt(P)`. Apply the
+bound to the ellipsoid `‖Σ_P^(1/2) z‖² ≤ m*t`. A comparison to the limiting mixture also
+needs a bound between the Gaussian mixtures, for example from quantitative weight control. -/
 theorem_wanted matched_covariance_rate (N : ℕ) (hN : 4 ≤ N) (X : ∀ p : ℕ, Array N (p + 1))
     (η : ℝ) (hη : 0 < η)
     (hcov : ∀ᶠ p in atTop, η ≤ vertexWeight N (featureCovariance (X p)) ∧
@@ -67,8 +71,9 @@ Increasing the number of independent blocks alone is insufficient.
 
 Source: Aw, Spence and Song, [arXiv:2109.15261v3, §4.1 and Theorem 2.2](https://arxiv.org/abs/2109.15261v3).
 
-This formulation applies the triangular-array CLT to the centered vectors under
-independent block permutations and then maps their Euclidean norms. -/
+This is a derived triangular-array CLT for the centered vectors under independent
+block permutations, followed by the squared norm. The citation supplies the block
+resampling setup and the chi-square form; this is not a restatement of the supplement. -/
 theorem_wanted block_limit_lindeberg (N : ℕ) (hN : 4 ≤ N) (B : ℕ → Blocks N)
     (hT : Tendsto (fun p => (B p).total) atTop atTop)
     (hB : Tendsto (fun p => (B p).size) atTop atTop) (a b : ℝ≥0)
