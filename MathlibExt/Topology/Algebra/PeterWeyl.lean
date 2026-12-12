@@ -128,22 +128,21 @@ private theorem pwTransl_toLp (F : C(G, ℂ)) (g : G) :
     ContinuousMap.coeFn_toLp (pwHaar G) _
   exact h1.trans (h4.trans h5.symm)
 
+/-- Let `G` be a compact Hausdorff topological group with its Borel measurable structure.
+For a continuous complex-valued kernel `K` on `G × G`, the section `g ↦ K (g, ·)`, viewed in
+the complex `L²` space of Haar measure on `G`, is continuous in `g`. -/
+private theorem pwToLp_curry_continuous (K : C(G × G, ℂ)) :
+    Continuous (fun g => ContinuousMap.toLp 2 (pwHaar G) ℂ (K.curry g)) :=
+  (ContinuousMap.toLp 2 (pwHaar G) ℂ).continuous.comp K.curry.continuous
+
 /-- Translates of a fixed `L²` function vary continuously in `g`. -/
 private theorem pwTransl_toLp_continuous (F : C(G, ℂ)) :
     Continuous (fun g => pwTransl (G := G) g
       (ContinuousMap.toLp 2 (pwHaar G) ℂ F)) := by
   have hK : Continuous (fun p : G × G => F (p.1⁻¹ * p.2)) :=
     F.continuous.comp (continuous_fst.inv.mul continuous_snd)
-  have hfun : (fun g => pwTransl (G := G) g (ContinuousMap.toLp 2 (pwHaar G) ℂ F))
-      = ⇑(ContinuousMap.toLp 2 (pwHaar G) ℂ) ∘
-        ⇑(⟨fun p : G × G => F (p.1⁻¹ * p.2), hK⟩ : C(G × G, ℂ)).curry := by
-    funext g
-    simp only [Function.comp_apply]
-    rw [pwTransl_toLp]
-    congr 1
-  rw [hfun]
-  exact (ContinuousMap.toLp 2 (pwHaar G) ℂ).continuous.comp
-    (⟨fun p : G × G => F (p.1⁻¹ * p.2), hK⟩ : C(G × G, ℂ)).curry.continuous
+  simp_rw [pwTransl_toLp]
+  exact pwToLp_curry_continuous ⟨fun p : G × G => F (p.1⁻¹ * p.2), hK⟩
 
 /-- Kernel section at `g`: the continuous map `h ↦ conj (k (h⁻¹ * g))`. -/
 private noncomputable def pwPhiKer (k : C(G, ℂ)) (g : G) : C(G, ℂ) :=
@@ -167,16 +166,7 @@ private theorem pwPhi_continuous (k : C(G, ℂ)) :
   have hK : Continuous (fun p : G × G => conj (k (p.2⁻¹ * p.1))) :=
     Complex.continuous_conj.comp
       (k.continuous.comp (continuous_snd.inv.mul continuous_fst))
-  have hfun : pwPhi (G := G) k
-      = ⇑(ContinuousMap.toLp 2 (pwHaar G) ℂ) ∘
-        ⇑(⟨fun p : G × G => conj (k (p.2⁻¹ * p.1)), hK⟩ : C(G × G, ℂ)).curry := by
-    funext g
-    simp only [Function.comp_apply]
-    change ContinuousMap.toLp 2 (pwHaar G) ℂ _ = _
-    congr 1
-  rw [hfun]
-  exact (ContinuousMap.toLp 2 (pwHaar G) ℂ).continuous.comp
-    (⟨fun p : G × G => conj (k (p.2⁻¹ * p.1)), hK⟩ : C(G × G, ℂ)).curry.continuous
+  exact pwToLp_curry_continuous ⟨fun p : G × G => conj (k (p.2⁻¹ * p.1)), hK⟩
 
 /-- Uniform bound on `‖Φ g‖`. -/
 private theorem pwPhi_bound (k : C(G, ℂ)) :
@@ -228,6 +218,15 @@ private noncomputable def pwT0 (k : C(G, ℂ)) :
 private noncomputable def pwT (k : C(G, ℂ)) :
     (Lp ℂ 2 (pwHaar G)) →L[ℂ] Lp ℂ 2 (pwHaar G) :=
   (ContinuousMap.toLp 2 (pwHaar G) ℂ).comp (pwT0 (G := G) k)
+
+/-- Let `G` be a compact Hausdorff topological group with its Borel measurable structure,
+`k` a continuous complex-valued kernel on `G`, and `f` in the complex `L²` space of Haar
+measure on `G`. Then `T f` is the `L²` class of the continuous function
+`T0 f = (g ↦ ⟪Φ g, f⟫)`. -/
+private theorem pwT_apply (k : C(G, ℂ)) (f : Lp ℂ 2 (pwHaar G)) :
+    pwT (G := G) k f = ContinuousMap.toLp 2 (pwHaar G) ℂ (pwT0Map (G := G) k f) :=
+  congrArg (ContinuousMap.toLp 2 (pwHaar G) ℂ)
+    (LinearMap.mkContinuousOfExistsBound_apply _ _ f)
 
 /-- Integral formula for `T0` applied to a continuous function. -/
 private theorem pwT0_toLp_apply (k k' : C(G, ℂ)) (g : G) :
@@ -333,20 +332,15 @@ private theorem pwT_compact (k : C(G, ℂ)) :
     (hclosure.image
       (ContinuousMap.isometryEquivBoundedOfCompact G ℂ).symm.continuous).image
       (ContinuousMap.toLp 2 (pwHaar G) ℂ).continuous
-  have hTf : ∀ f : Lp ℂ 2 (pwHaar G),
-      (pwT0 (G := G) k) f = pwT0Map (G := G) k f :=
-    fun f => LinearMap.mkContinuousOfExistsBound_apply _ _ f
   rw [isCompactOperator_iff_exists_mem_nhds_image_subset_compact]
   refine ⟨Metric.closedBall (0 : Lp ℂ 2 (pwHaar G)) 1,
     Metric.closedBall_mem_nhds 0 one_pos, _, hK, ?_⟩
   intro y hy
   obtain ⟨f, hfball, rfl⟩ := hy
-  refine ⟨(pwT0 (G := G) k) f,
+  refine ⟨pwT0Map (G := G) k f,
     ⟨(ContinuousMap.isometryEquivBoundedOfCompact G ℂ) (pwT0Map (G := G) k f),
-      ?_, ?_⟩, rfl⟩
-  · exact subset_closure ⟨pwT0Map (G := G) k f, ⟨f, hfball, rfl⟩, rfl⟩
-  · rw [IsometryEquiv.symm_apply_apply]
-    exact (hTf f).symm
+      ?_, IsometryEquiv.symm_apply_apply _ _⟩, (pwT_apply (G := G) k f).symm⟩
+  exact subset_closure ⟨pwT0Map (G := G) k f, ⟨f, hfball, rfl⟩, rfl⟩
 
 /-- Translation of the kernel section. -/
 private theorem pwTransl_Phi (k : C(G, ℂ)) (a g : G) :
@@ -374,13 +368,7 @@ private theorem pwT_comm (k : C(G, ℂ)) (a : G) (f : Lp ℂ 2 (pwHaar G)) :
     change ⟪pwPhi (G := G) k g, pwTransl (G := G) a f⟫
       = ⟪pwPhi (G := G) k (a⁻¹ * g), f⟫
     rw [pwTransl_inner' (G := G) a _ f, pwTransl_Phi (G := G) k a g]
-  have hTf : ∀ x : Lp ℂ 2 (pwHaar G),
-      (pwT0 (G := G) k) x = pwT0Map (G := G) k x :=
-    fun x => LinearMap.mkContinuousOfExistsBound_apply _ _ x
-  have hTT : ∀ x : Lp ℂ 2 (pwHaar G),
-      (pwT (G := G) k) x
-        = ContinuousMap.toLp 2 (pwHaar G) ℂ ((pwT0 (G := G) k) x) := fun x => rfl
-  rw [hTT, hTT, hTf, hTf, hT0eq, ← pwTransl_toLp]
+  rw [pwT_apply, pwT_apply, hT0eq, ← pwTransl_toLp]
 
 /-- `S` is `T† ∘L T`. -/
 private noncomputable def pwS (k : C(G, ℂ)) :
@@ -473,9 +461,7 @@ private theorem pwEigen_coeff_continuous (k : C(G, ℂ)) (c : ℂ) (hc : c ≠ 0
     funext g
     conv_lhs => rw [hvc, map_smul, inner_smul_right, hSv, ← pwAdj_comm,
       ContinuousLinearMap.adjoint_inner_right]
-  have hTvc : (pwT (G := G) k) v
-      = ContinuousMap.toLp 2 (pwHaar G) ℂ ((pwT0 (G := G) k) v) := rfl
-  rw [hfun, hTvc]
+  rw [hfun, pwT_apply (G := G) k v]
   exact continuous_const.mul
     (continuous_const.inner (pwTransl_toLp_continuous (G := G) _))
 
@@ -578,11 +564,7 @@ private theorem pwSeparation (z : G) (k : C(G, ℂ))
       = (pwT (G := G) k) ψ := by
     rw [← pwT_comm]
     exact hTeq
-  have hTTψ : (pwT (G := G) k) ψ
-      = ContinuousMap.toLp 2 (pwHaar G) ℂ ((pwT0 (G := G) k) ψ) := rfl
-  have hT0ψ : (pwT0 (G := G) k) ψ = pwT0Map (G := G) k ψ :=
-    LinearMap.mkContinuousOfExistsBound_apply _ _ _
-  rw [hTTψ, hT0ψ, pwTransl_toLp] at hLz
+  rw [pwT_apply, pwTransl_toLp] at hLz
   have hCeq := (ContinuousMap.toLp_inj (pwHaar G)).mp hLz
   have h1 := congrArg (fun F : C(G, ℂ) => F 1) hCeq
   rw [ContinuousMap.comp_apply] at h1
