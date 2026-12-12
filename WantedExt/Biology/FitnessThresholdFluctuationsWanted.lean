@@ -33,66 +33,87 @@ open WantedExt.Biology.FitnessThresholdGlivenkoCantelliWanted MathlibExt.Probabi
 open scoped NNReal
 
 /-- The second moment `E(I₊²)` of the positive part of the increment law `μ`, where
-`x₊ = max(x, 0)`. -/
+`x₊ = max(x, 0)`, as a Bochner integral, so `0` when `I₊²` is not integrable.
+
+Source: Iddo Ben-Ari, "An Empirical Process Interpretation of a Model of Species Survival",
+arXiv:1210.1112 (2012), Section 1, formula for `g(f)` after Theorem 2. -/
 noncomputable def posSecondMoment (μ : Measure ℤ) : ℝ :=
   ∫ x, ((x.toNat : ℕ) : ℝ) ^ 2 ∂μ
 
 /-- The second moment `E(I₋²)` of the negative part of the increment law `μ`, where
-`x₋ = max(-x, 0)`. -/
+`x₋ = max(-x, 0)`, as a Bochner integral, so `0` when `I₋²` is not integrable.
+
+Source: Iddo Ben-Ari, "An Empirical Process Interpretation of a Model of Species Survival",
+arXiv:1210.1112 (2012), Section 1, formula for `g(f)` after Theorem 2. -/
 noncomputable def negSecondMoment (μ : Measure ℤ) : ℝ :=
   ∫ x, (((-x).toNat : ℕ) : ℝ) ^ 2 ∂μ
 
-/-- The standard deviation `σ₂ = √(f_c² E(I₊²) + E(I₋²))` of `f_c I₊ - I₋`, where `f_c` is the
-critical fitness. When `E I₋ = f_c E I₊`, the variable `f_c I₊ - I₋` has mean zero, and since
-`I₊ I₋ = 0` its second moment has no cross term. -/
+/-- The constant `σ₂ = √(f_c² E(I₊²) + E(I₋²))`, where `f_c` is the critical fitness.
+
+Source: Iddo Ben-Ari, "An Empirical Process Interpretation of a Model of Species Survival",
+arXiv:1210.1112 (2012), Section 1, definition of `σ₂ = σ(f_c I₊ - I₋)` before Lemma 2, which
+writes it with variances; the source does not write it in second moments. -/
 noncomputable def incrementSigma (μ : Measure ℤ) : ℝ :=
   √(criticalFitness μ ^ 2 * posSecondMoment μ + negSecondMoment μ)
 
-/-- The coefficient `σ̃₁ = √(f_c (1 - f_c) E I₊)` of the fitness-count Brownian motion at the
-critical fitness `f_c`. -/
+/-- The constant `σ̃₁ = √(f_c (1 - f_c) E I₊)`, where `f_c` is the critical fitness and `E I₊`
+is read as a real number, so `0` when it is infinite.
+
+Source: Iddo Ben-Ari, "An Empirical Process Interpretation of a Model of Species Survival",
+arXiv:1210.1112 (2012), Section 1, definition of `σ̃₁` before Lemma 2. -/
 noncomputable def bridgeSigma (μ : Measure ℤ) : ℝ :=
   √(criticalFitness μ * (1 - criticalFitness μ) * (posMean μ).toReal)
 
-/-- The normalization `1 / ((1 - f_c) E I₊)`, the reciprocal of the asymptotic growth rate of the
-population size. -/
+/-- The constant `1 / ((1 - f_c) E I₊)`, where `f_c` is the critical fitness and `E I₊` is read
+as a real number, so `0` when it is infinite, with `0⁻¹ = 0`.
+
+Source: Iddo Ben-Ari, "An Empirical Process Interpretation of a Model of Species Survival",
+arXiv:1210.1112 (2012), Theorem 2, whose prefactor is `1 / E I₊`; the source does not have the
+factor `1 / (1 - f_c)`. -/
 noncomputable def fluctuationNorm (μ : Measure ℤ) : ℝ :=
   ((1 - criticalFitness μ) * (posMean μ).toReal)⁻¹
 
-/-- The standard deviation `g(f)` of the one-dimensional limits:
-`g(f) = (1 / ((1 - f_c) E I₊)) √(f (1 - f) E I₊ + ((1 - f) / (1 - f_c))² σ₂²)`, where `σ₂` is
-`incrementSigma μ`. -/
+/-- The function `g(f) = (1 / ((1 - f_c) E I₊)) √(f (1 - f) E I₊ + ((1 - f) / (1 - f_c))² σ₂²)`,
+where `σ₂` is `incrementSigma μ` and `E I₊` is read as a real number.
+
+Source: Iddo Ben-Ari, "An Empirical Process Interpretation of a Model of Species Survival",
+arXiv:1210.1112 (2012), formula for `g(f)` after Theorem 2, which has the prefactor `1 / E I₊`
+and `f_c² E(I₊²) + 2 f_c E I₊ E I₋ + E(I₋²)` in place of `σ₂²`. -/
 noncomputable def fluctuationScale (μ : Measure ℤ) (f : ℝ) : ℝ :=
   fluctuationNorm μ * √(f * (1 - f) * (posMean μ).toReal +
     ((1 - f) / (1 - criticalFitness μ)) ^ 2 * incrementSigma μ ^ 2)
 
 /-- The scaled deviation `√n (F̂_n(f) - F(f))` of the empirical fitness distribution from the
-`U[f_c, 1]` distribution function, in the notation of `FitnessThresholdGlivenkoCantelliWanted`. -/
+`U[f_c, 1]` distribution function, in the notation of `FitnessThresholdGlivenkoCantelliWanted`.
+
+Source: Iddo Ben-Ari, "An Empirical Process Interpretation of a Model of Species Survival",
+arXiv:1210.1112 (2012), Section 1 (`Δ̂_n = F̂_n - F`) and Theorem 2. -/
 noncomputable def scaledDeviation {Ω : Type*} (I : ℕ → Ω → ℤ) (U : ℕ → ℕ → Ω → unitInterval)
     (μ : Measure ℤ) (n : ℕ) (f : unitInterval) (ω : Ω) : ℝ :=
   √(n : ℝ) * (empiricalCDF I U n f ω - limitCDF μ f)
 
-/-- The increment `∫ 1_{Ã_t} dw` of a path `w` over the rotated block `Ã_t = c + (1 - c) A_t`,
-where `A_t = ([0, t] + v) mod 1`. For `v + t ≤ 1` the block `A_t` is the interval `[v, v + t]`;
-otherwise it is `[v, 1] ∪ [0, v + t - 1]`. The integral of the indicator of an interval `[a, b]`
-is the increment `w b - w a`, and the integral over the union is the sum of the two increments. -/
-noncomputable def rotatedIncrement (w : ℝ≥0 → ℝ) (c v t : ℝ) : ℝ :=
-  let a : ℝ → ℝ := fun x => c + (1 - c) * x
-  let inc : ℝ → ℝ → ℝ := fun x y => w y.toNNReal - w x.toNNReal
-  if v + t ≤ 1 then inc (a v) (a (v + t))
-  else inc (a v) (a 1) + inc (a 0) (a (v + t - 1))
+/-- The process built from paths `w₁`, `w₃` and the critical fitness `c`,
+`W̃₁(t) = ((1 - c) w₁(c t) - c (t (w₁(1) - w₁(c)) + √(1 - c) (w₃(t) - t w₃(1)))) / √(c (1 - c))`,
+with `W̃₁ = 0` when `c = 0`.
 
-/-- The process `W̃₁(t) = ((1 - c) w(c t) - c ∫ 1_{Ã_t} dw) / √(c (1 - c))` built from a path
-`w`, the critical fitness `c` and a rotation `v ∈ [0, 1]`, with `W̃₁ = 0` when `c = 0`. -/
-noncomputable def rotatedBrownian (w : ℝ≥0 → ℝ) (c v t : ℝ) : ℝ :=
+Source: introduced here, for the process `W̃₁` of Iddo Ben-Ari, "An Empirical Process
+Interpretation of a Model of Species Survival", arXiv:1210.1112 (2012), Section 1, which builds
+`W̃₁` from `w₁` alone and the uniformly rotated blocks `([0, t] + U) mod 1`. -/
+noncomputable def coupledBrownian (w₁ w₃ : ℝ≥0 → ℝ) (c t : ℝ) : ℝ :=
   if c = 0 then 0
-  else (√(c * (1 - c)))⁻¹ * ((1 - c) * w (c * t).toNNReal - c * rotatedIncrement w c v t)
+  else (√(c * (1 - c)))⁻¹ * ((1 - c) * w₁ (c * t).toNNReal -
+    c * (t * (w₁ 1 - w₁ c.toNNReal) + √(1 - c) * (w₃ t.toNNReal - t * w₃ 1)))
 
-/-- The reflection functional `Ψ(y) = y(1) - inf_{0 ≤ t ≤ 1} y(t)` of a path on `[0, 1]`. -/
+/-- The reflection functional `Ψ(y) = y(1) - inf_{0 ≤ t ≤ 1} y(t)` of a path on `[0, 1]`, with
+the infimum read as `0` for a path unbounded below.
+
+Source: Iddo Ben-Ari, "An Empirical Process Interpretation of a Model of Species Survival",
+arXiv:1210.1112 (2012), Section 1, definition of `Ψ` before Theorem 2. -/
 noncomputable def reflectionGap (y : unitInterval → ℝ) : ℝ :=
   y 1 - ⨅ t, y t
 
 /-- **Fluctuations of the empirical fitness distribution (Ben-Ari, arXiv:1210.1112, Theorem 2,
-with corrected constants).** In the fitness-threshold ecosystem of
+with corrected constants and coupling).** In the fitness-threshold ecosystem of
 `FitnessThresholdGlivenkoCantelliWanted`, with i.i.d. `ℤ`-valued increments `I` of law `μ`,
 independent `U[0,1]` fitness marks `U`, `E I₋ < E I₊` and `E(I²) < ∞`, write `F̂_n` for the
 empirical fitness distribution, `F` for the `U[f_c, 1]` distribution function with
@@ -103,11 +124,11 @@ empirical fitness distribution, `F` for the `U[f_c, 1]` distribution function wi
   `g(f_c) |Z|`;
 * (below the threshold) for every `f₁ < f_c`, the supremum of `|√n (F̂_n(f) - F(f))|` over
   `f ∈ [0, f₁]` converges to `0` in probability;
-* (functional CLT) let `W₁`, `W₂` be standard Brownian motions and `V` a `U[0,1]` variable on a
-  probability space `Ω'`, with `W₁`, `W₂` and `V` independent; put `Br₁(f) = W₁(f) - f W₁(1)`,
-  `W̃₁ = rotatedBrownian W₁ f_c V`, `Y_∞ = σ̃₁ W̃₁ + σ₂ W₂` with `σ̃₁ = bridgeSigma μ` and
-  `σ₂ = incrementSigma μ`, and `c = 1 / ((1 - f_c) E I₊)`. Then for every `f₀ ∈ (f_c, 1]` the
-  pair `(√n (F̂_n - F)` restricted to `[f₀, 1]`, `√n F̂_n(f_c))` converges in distribution in
+* (functional CLT) let `W₁`, `W₂`, `W₃` be independent standard Brownian motions on a
+  probability space `Ω'`; put `Br₁(f) = W₁(f) - f W₁(1)`, `W̃₁ = coupledBrownian W₁ W₃ f_c`,
+  `Y_∞ = σ̃₁ W̃₁ + σ₂ W₂` with `σ̃₁ = bridgeSigma μ` and `σ₂ = incrementSigma μ`, and
+  `c = 1 / ((1 - f_c) E I₊)`. Then for every `f₀ ∈ (f_c, 1]` the pair
+  `(√n (F̂_n - F)` restricted to `[f₀, 1]`, `√n F̂_n(f_c))` converges in distribution in
   `D([f₀, 1]) × ℝ` to `c (√(E I₊) Br₁ + (1 - F) σ₂ W₂(1), Ψ(Y_∞))`, where `Ψ = reflectionGap`.
   Here `D([f₀, 1])` is the Skorokhod space with the J1 topology, represented as
   `SkorokhodSpace (1 - f₀)` through `f = f₀ + t`;
@@ -122,14 +143,12 @@ the arguments used. Brownian motion is Mathlib's `IsBrownianReal`, with almost s
 paths, and the limit pair is identified up to almost sure equality.
 
 The source writes the prefactor `1 / E I₊` in Theorem 2, and in `g(f)` the term
-`f_c² E(I₊²) + 2 f_c E I₊ E I₋ + E(I₋²)` in place of `σ₂²`. As on the planned page, the statement
-uses the prefactor `1 / ((1 - f_c) E I₊)` and `σ₂² = f_c² E(I₊²) + E(I₋²)`; this `σ₂` agrees with
-the source's own formula `σ₂ = σ(f_c I₊ - I₋)`. The source does not prove the statement with these
-constants. The source describes `W̃₁` with the stochastic integral `∫ 1_{Ã_t}(s) dW₁(s)` of the
-indicator of a rotated block; `rotatedIncrement` writes it as the increments of `W₁` over the at
-most two intervals that form the block. The source states the one-dimensional limits, the limit
-below the threshold and the non-tightness after Theorem 2 as consequences; it states the
-non-tightness without a condition on `f_c`, and the statement assumes `f_c > 0` for it.
+`f_c² E(I₊²) + 2 f_c E I₊ E I₋ + E(I₋²)` in place of `σ₂²`. The source builds `W̃₁` from `W₁`
+and a uniformly rotated block of its increments; the statement uses `coupledBrownian` instead.
+The source does not prove the statement with these constants or this `W̃₁`. The source states
+the one-dimensional limits, the limit below the threshold and the non-tightness after Theorem 2
+as consequences; it states the non-tightness without a condition on `f_c`, and the statement
+assumes `f_c > 0` for it.
 
 Source: Iddo Ben-Ari, "An Empirical Process Interpretation of a Model of Species Survival",
 arXiv:1210.1112 (2012), Section 1 (definition of `W̃₁`, Lemma 2, Theorem 2 and the discussion
@@ -149,10 +168,9 @@ public theorem_wanted empiricalFitness_fluctuations
     (hmoment : negMean μ < posMean μ)
     (hsq : Integrable (fun x : ℤ => (x : ℝ) ^ 2) μ)
     {Ω' : Type*} [MeasurableSpace Ω'] (P' : Measure Ω') [IsProbabilityMeasure P']
-    (W₁ W₂ : ℝ≥0 → Ω' → ℝ) (V : Ω' → unitInterval)
-    (hW₁ : IsBrownianReal W₁ P') (hW₂ : IsBrownianReal W₂ P') (hV : HasLaw V volume P')
-    (hW : IndepFun (fun ω t => W₁ t ω) (fun ω t => W₂ t ω) P')
-    (hWV : IndepFun (fun ω => ((fun t => W₁ t ω), (fun t => W₂ t ω))) V P') :
+    (W₁ W₂ W₃ : ℝ≥0 → Ω' → ℝ)
+    (hW₁ : IsBrownianReal W₁ P') (hW₂ : IsBrownianReal W₂ P') (hW₃ : IsBrownianReal W₃ P')
+    (hW : iIndepFun ![fun ω t => W₁ t ω, fun ω t => W₂ t ω, fun ω t => W₃ t ω] P') :
     (∀ f : unitInterval, criticalFitness μ < f →
       TendstoInDistribution (fun n => scaledDeviation I U μ n f) atTop
         (fun x : ℝ => fluctuationScale μ f * x) (fun _ => P) (gaussianReal 0 1)) ∧
@@ -176,16 +194,17 @@ public theorem_wanted empiricalFitness_fluctuations
                 (1 - limitCDF μ (Set.projIcc 0 1 zero_le_one (f₀ + t))) *
                   incrementSigma μ * W₂ 1 ω')) ∧
           (Z ω').2 = fluctuationNorm μ * reflectionGap (fun s =>
-            bridgeSigma μ * rotatedBrownian (fun r => W₁ r ω') (criticalFitness μ) (V ω') s +
+            bridgeSigma μ *
+                coupledBrownian (fun r => W₁ r ω') (fun r => W₃ r ω') (criticalFitness μ) s +
               incrementSigma μ * W₂ (s : ℝ).toNNReal ω')) ∧
         TendstoInDistribution X atTop Z (fun _ => P) P') ∧
     (0 < criticalFitness μ →
       (∃ X : ℕ → Ω → SkorokhodSpace 1,
-        (∀ n, Measurable (X n)) ∧
+        (∀ n, AEMeasurable (X n) P) ∧
         (∀ n ω (t : Set.Icc (0 : ℝ) 1), X n ω t = scaledDeviation I U μ n t ω) ∧
         ¬ IsTightMeasureSet (Set.range fun n => P.map (X n))) ∧
       (∃ X : ℕ → Ω → SkorokhodSpace (1 - criticalFitness μ),
-        (∀ n, Measurable (X n)) ∧
+        (∀ n, AEMeasurable (X n) P) ∧
         (∀ n ω (t : Set.Icc (0 : ℝ) (1 - criticalFitness μ)), X n ω t =
           scaledDeviation I U μ n (Set.projIcc 0 1 zero_le_one (criticalFitness μ + t)) ω) ∧
         ¬ IsTightMeasureSet (Set.range fun n => P.map (X n))))
