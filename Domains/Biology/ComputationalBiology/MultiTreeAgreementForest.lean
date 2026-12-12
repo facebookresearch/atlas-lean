@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Biology.ComputationalBiology.RootedSPRAgreementForestDefs
+public import Domains.Biology.ComputationalBiology.TBRDistanceShared
 
 /-!
 # Agreement forests of several trees, subtree and chain reductions
@@ -47,8 +48,9 @@ the rooted triplets `ab|c`, that is, the quartets `ab|cρ` (`RootedRestrictionsA
 * S. Kelk, R. Meuwese, L. van Iersel, *A kernel for the maximum agreement forest problem on
   multiple binary phylogenetic trees*, Journal of Graph Algorithms and Applications 30 (2026),
   no. 1, 363–383, <https://doi.org/10.7155/jgaa.v30i1.3194>; open copy arXiv:2602.22281,
-  <https://doi.org/10.48550/arXiv.2602.22281>, whose numbering is used: Section 2 (blocks,
-  chains, agreement forests), Section 3 (the subtree and chain reduction rules).
+  <https://doi.org/10.48550/arXiv.2602.22281> (version 3, whose numbering is that of the journal):
+  Section 2 (blocks, chains, agreement forests), Section 3 (the subtree and chain reduction
+  rules), Section 4 (the unrooted kernel).
 * M. Bordewich and C. Semple, *On the computational complexity of the rooted subtree prune and
   regraft distance*, Annals of Combinatorics 8 (2005), 409–423,
   <https://doi.org/10.1007/s00026-004-0229-z>, Section 2.
@@ -63,6 +65,7 @@ open Cslib.Bioinformatics.Phylogenetics.Splits
 open MetaMathlibExt.Complexity.NPComplete.TBRDistance
 open WantedExt.Biology.ComputationalBiology.RootedSPRAgreementForestWanted
   (RootedRestrictionsAgree)
+open WantedExt.Biology.ComputationalBiology.TBRAgreementForestWanted (RestrictionsAgree)
 
 variable {X : Type} [Fintype X] [DecidableEq X] {t : ℕ}
 
@@ -70,14 +73,13 @@ variable {X : Type} [Fintype X] [DecidableEq X] {t : ℕ}
 
 /-- An **unrooted agreement forest** of the family `Ts` of unrooted binary phylogenetic trees on
 `X`: a partition `F` of `X` into blocks such that every block induces the same topology in all the
-trees (`T|B = T'|B`, the same quartets on `B`) and the minimal subtrees spanned by two different
-blocks are vertex-disjoint in every tree. The size of the forest is `F.parts.card`.
+trees (`T|B = T'|B`, `RestrictionsAgree`: the same quartets on `B`) and the minimal subtrees spanned
+by two different blocks are vertex-disjoint in every tree. The size of the forest is `F.parts.card`.
 
-Source: Kelk–Meuwese–van Iersel (arXiv:2602.22281), Section 2, Definition 1. -/
+Source: Kelk–Meuwese–van Iersel (arXiv:2602.22281v3), Section 2, Definition 1. -/
 def IsAgreementForestOf (Ts : Fin t → UnrootedBinaryTree X)
     (F : Finpartition (Finset.univ : Finset X)) : Prop :=
-  (∀ B ∈ F.parts, ∀ i j, ∀ a ∈ B, ∀ b ∈ B, ∀ c ∈ B, ∀ d ∈ B, [a, b, c, d].Nodup →
-    (DisplaysQuartet (Ts i) a b c d ↔ DisplaysQuartet (Ts j) a b c d)) ∧
+  (∀ B ∈ F.parts, ∀ i j, RestrictionsAgree (Ts i) (Ts j) B) ∧
   ∀ i, ∀ B ∈ F.parts, ∀ B' ∈ F.parts, B ≠ B' →
     Disjoint (spanVerts (Ts i) B) (spanVerts (Ts i) B')
 
@@ -86,7 +88,7 @@ in every tree (`S` is a side of an edge) and `T[S] = T'[S]` for every two trees 
 at the attachment edge, that is, `ab|c` is the rooted triplet of `T[S]` for the same `a, b, c ∈ S`
 in all the trees (the quartets `ab|cx` with a taxon `x ∉ S` agree).
 
-Source: Kelk–Meuwese–van Iersel (arXiv:2602.22281), Section 3. -/
+Source: Kelk–Meuwese–van Iersel (arXiv:2602.22281v3), Section 3. -/
 def InducesCommonPendantSubtree (Ts : Fin t → UnrootedBinaryTree X) (S : Finset X) : Prop :=
   (∀ i, S ∈ edgeSplits (Ts i)) ∧
     ∀ i j, ∀ a ∈ S, ∀ b ∈ S, ∀ c ∈ S, ∀ x, x ∉ S → [a, b, c].Nodup →
@@ -103,7 +105,7 @@ def IsRestrictionOf {S : Finset X} (T' : UnrootedBinaryTree {x // x ∈ S})
 the parent of `x i` (the neighbour of its leaf) is equal or adjacent to the parent of `x (i + 1)`.
 Reversing a chain gives a chain.
 
-Source: Kelk–Meuwese–van Iersel (arXiv:2602.22281), Section 2. -/
+Source: Kelk–Meuwese–van Iersel (arXiv:2602.22281v3), Section 2. -/
 def IsChain (T : UnrootedBinaryTree X) {m : ℕ} (x : Fin m → X) : Prop :=
   Function.Injective x ∧ ∀ i j : Fin m, (j : ℕ) = i + 1 → ∀ p q : T.V,
     T.G.Adj (T.label (x i) : T.V) p → T.G.Adj (T.label (x j) : T.V) q → p = q ∨ T.G.Adj p q
@@ -113,10 +115,8 @@ def IsCommonChain (Ts : Fin t → UnrootedBinaryTree X) {m : ℕ} (x : Fin m →
   ∀ i, IsChain (Ts i) x
 
 omit [Fintype X] [DecidableEq X] in
-/-- Reversing a chain gives a chain: the parents of consecutive taxa are equal or adjacent, a
-symmetric condition.
-
-Source: Kelk–Meuwese–van Iersel (arXiv:2602.22281), Section 2 (derived here). -/
+-- Reversing a chain gives a chain: the parents of consecutive taxa are equal or adjacent, a
+-- symmetric condition (the remark of the source, Section 2).
 theorem IsChain.rev {T : UnrootedBinaryTree X} {m : ℕ} {x : Fin m → X} (h : IsChain T x) :
     IsChain T (x ∘ Fin.rev) := by
   refine ⟨h.1.comp Fin.rev_injective, fun i j hij p q hp hq => ?_⟩
@@ -130,7 +130,7 @@ theorem IsChain.rev {T : UnrootedBinaryTree X} {m : ℕ} {x : Fin m → X} (h : 
 /-- The taxa that remain after the chain reduction of the `m`-chain `x` to its first `r` taxa: all
 the taxa except `x r, …, x (m - 1)` (the taxa `x_{r+1}, …, x_m` in one-based numbering).
 
-Source: Kelk–Meuwese–van Iersel (arXiv:2602.22281), Section 3.1. -/
+Source: Kelk–Meuwese–van Iersel (arXiv:2602.22281v3), Section 3.1. -/
 def chainTruncation {m : ℕ} (x : Fin m → X) (r : ℕ) : Finset X :=
   Finset.univ.filter fun y => ¬ ∃ i : Fin m, r ≤ (i : ℕ) ∧ x i = y
 
@@ -143,7 +143,7 @@ def chainLength (k t : ℕ) : ℕ :=
 and an agreement forest of size at most `k` to which neither reduction rule applies, with
 `r = chainLength k t`.
 
-Source: Kelk–Meuwese–van Iersel (arXiv:2602.22281), Section 3. -/
+Source: Kelk–Meuwese–van Iersel (arXiv:2602.22281v3), Section 4, Theorem 1. -/
 def unrootedKernelBound (k t : ℕ) : ℤ :=
   4 * t * chainLength k t * k - 4 * t * chainLength k t - 3 * chainLength k t * k
 
@@ -165,8 +165,9 @@ theorem spanVerts_singleton (T : UnrootedBinaryTree X) (x : X) :
 -- number of taxa.
 theorem isAgreementForestOf_bot (Ts : Fin t → UnrootedBinaryTree X) :
     IsAgreementForestOf Ts (⊥ : Finpartition (Finset.univ : Finset X)) := by
-  refine ⟨fun B hB i j a ha b hb c hc d hd hnd => ?_, fun i B hB B' hB' hne => ?_⟩
-  · rw [Finpartition.parts_bot, Finset.mem_map] at hB
+  refine ⟨fun B hB i j => ?_, fun i B hB B' hB' hne => ?_⟩
+  · intro a ha b hb c hc d hd hnd
+    rw [Finpartition.parts_bot, Finset.mem_map] at hB
     obtain ⟨y, -, rfl⟩ := hB
     simp only [Function.Embedding.coeFn_mk, Finset.mem_singleton] at ha hb
     subst ha; subst hb
@@ -187,9 +188,10 @@ variable {Y : Type} [Fintype Y] [DecidableEq Y]
 `ρ`-augmented unrooted trees on `Y`: a partition `F` of the taxa `Y \ {ρ}` into blocks such that
 every block induces the same rooted topology in all the trees (the same rooted triplets,
 `RootedRestrictionsAgree`) and the minimal subtrees spanned by two different blocks are
-vertex-disjoint in every tree.
+vertex-disjoint in every tree. The root `ρ` is in no block, unlike the forests of Bordewich and
+Semple (`IsRootedAgreementForest`, where `ρ` is in a block).
 
-Source: Kelk–Meuwese–van Iersel (arXiv:2602.22281), Section 2 (rooted agreement forests). -/
+Source: Kelk–Meuwese–van Iersel (arXiv:2602.22281v3), Section 2 (rooted agreement forests). -/
 def IsRootedAgreementForestOf (ρ : Y) (Ts : Fin t → UnrootedBinaryTree Y)
     (F : Finpartition (Finset.univ.erase ρ : Finset Y)) : Prop :=
   (∀ B ∈ F.parts, ∀ i j, RootedRestrictionsAgree ρ (Ts i) (Ts j) B) ∧
@@ -201,7 +203,7 @@ for each `i < m` the parent of `x i` is equal to the parent of `x (i + 1)`, or a
 closer to the root `ρ`. Chains of rooted trees are oriented, starting with the taxon closest to the
 root.
 
-Source: Kelk–Meuwese–van Iersel (arXiv:2602.22281), Section 2. -/
+Source: Kelk–Meuwese–van Iersel (arXiv:2602.22281v3), Section 2. -/
 def IsRootedChain (ρ : Y) (T : UnrootedBinaryTree Y) {m : ℕ} (x : Fin m → Y) : Prop :=
   Function.Injective x ∧ (∀ i, x i ≠ ρ) ∧ ∀ i j : Fin m, (j : ℕ) = i + 1 → ∀ p q : T.V,
     T.G.Adj (T.label (x i) : T.V) p → T.G.Adj (T.label (x j) : T.V) q →
@@ -242,29 +244,28 @@ def InducesCommonRootedPendantSubtree (ρ : Y) (Ts : Fin t → UnrootedBinaryTre
 trees and a rooted agreement forest of size at most `k_r` to which neither reduction rule applies,
 with `r = chainLength k_r t`.
 
-Source: Kelk–Meuwese–van Iersel (arXiv:2602.22281), Section 4.1. -/
+Source: Kelk–Meuwese–van Iersel (arXiv:2602.22281v3), Theorem 2 (with Lemmas 6 and 7). -/
 def rootedKernelBound (kr t : ℕ) : ℤ :=
   (2 * t * chainLength kr t + 1) * (kr - 1) - chainLength kr t
 
 -- For two trees the chain length is `3` when the target is `k ≥ 3`.
-theorem chainLength_two {k : ℕ} (hk : 3 ≤ k) : chainLength k 2 = 3 := by
-  simp [chainLength, max_eq_left hk]
+theorem chainLength_two (k : ℕ) : chainLength k 2 = 3 := by
+  simp only [chainLength]
   omega
 
-/-- For two trees the unrooted bound is `15 k - 24`, which is `15 d - 9` with `d = k - 1` (the
-distance of the two trees), the known bound of the kernel for two trees.
+/-- For two trees the unrooted bound is `15 k - 24 = 15 d - 9` with `d = k - 1`.
 
-Source: Kelk–Meuwese–van Iersel (arXiv:2602.22281), Section 3 (derived here). -/
-theorem unrootedKernelBound_two {k : ℕ} (hk : 3 ≤ k) : unrootedKernelBound k 2 = 15 * k - 24 := by
-  rw [unrootedKernelBound, chainLength_two hk]
+Source: Kelk–Meuwese–van Iersel (arXiv:2602.22281v3), Section 4, Theorem 1 (derived here). -/
+theorem unrootedKernelBound_two (k : ℕ) : unrootedKernelBound k 2 = 15 * k - 24 := by
+  rw [unrootedKernelBound, chainLength_two]
   push_cast
   ring
 
 /-- For two trees the rooted bound is `13 k_r - 16`.
 
-Source: Kelk–Meuwese–van Iersel (arXiv:2602.22281), Section 4.1 (derived here). -/
-theorem rootedKernelBound_two {kr : ℕ} (hk : 3 ≤ kr) : rootedKernelBound kr 2 = 13 * kr - 16 := by
-  rw [rootedKernelBound, chainLength_two hk]
+Source: Kelk–Meuwese–van Iersel (arXiv:2602.22281v3), Theorem 2 (derived here). -/
+theorem rootedKernelBound_two (kr : ℕ) : rootedKernelBound kr 2 = 13 * kr - 16 := by
+  rw [rootedKernelBound, chainLength_two]
   push_cast
   ring
 

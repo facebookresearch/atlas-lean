@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Biology.ComputationalBiology.MultiTreeAgreementForest
+import Mathlib.Data.Fin.VecNotation
 
 /-!
 # Tests for the agreement forests of several trees
@@ -19,7 +20,8 @@ Witnesses for the declarations of `Domains.Biology.ComputationalBiology.MultiTre
   parameters, and the bound `15 k - 24` for two trees;
 * the partition into single taxa is an agreement forest of every family of unrooted trees and of
   rooted trees, with as many blocks as taxa;
-* reversing a chain.
+* reversing a chain;
+* for two trees the agreement forests of the family are those of the library's two-tree definition.
 -/
 
 open MathlibExt.Biology.Phylogenetics.UnrootedTreeCount
@@ -45,11 +47,11 @@ example : rootedKernelBound 2 2 = 10 := by norm_num [rootedKernelBound, chainLen
 /-- Three trees, target `4`: `r = min {4, 4} = 4`. -/
 example : chainLength 4 3 = 4 := by norm_num [chainLength]
 
-example (k : ℕ) (hk : 3 ≤ k) : unrootedKernelBound k 2 = 15 * k - 24 :=
-  unrootedKernelBound_two hk
+example (k : ℕ) : unrootedKernelBound k 2 = 15 * k - 24 :=
+  unrootedKernelBound_two k
 
-example (k : ℕ) (hk : 3 ≤ k) : rootedKernelBound k 2 = 13 * k - 16 :=
-  rootedKernelBound_two hk
+example (k : ℕ) : rootedKernelBound k 2 = 13 * k - 16 :=
+  rootedKernelBound_two k
 
 /-- The partition of four taxa into single taxa is an agreement forest of two copies of any
 unrooted tree, with four blocks. -/
@@ -72,5 +74,27 @@ example (T : UnrootedBinaryTree (Fin 4)) : spanVerts T {2} = {(T.label 2 : T.V)}
 example (T : UnrootedBinaryTree (Fin 4)) (x : Fin 3 → Fin 4) (h : IsChain T x) :
     IsChain T (x ∘ Fin.rev) :=
   h.rev
+
+/-- For two trees the agreement forests of the family `![T₁, T₂]` are the agreement forests of the
+two-tree definition of the library. -/
+example {X : Type} [Fintype X] [DecidableEq X] (T₁ T₂ : UnrootedBinaryTree X)
+    (F : Finpartition (Finset.univ : Finset X)) :
+    IsAgreementForestOf ![T₁, T₂] F ↔
+      MetaMathlibExt.Complexity.NPComplete.TBRDistance.IsAgreementForest T₁ T₂ F := by
+  constructor
+  · rintro ⟨h1, h2⟩
+    exact ⟨fun L hL a ha b hb c hc d hd hn => h1 L hL 0 1 a ha b hb c hc d hd hn,
+      fun L hL L' hL' hne => ⟨h2 0 L hL L' hL' hne, h2 1 L hL L' hL' hne⟩⟩
+  · rintro ⟨h1, h2⟩
+    refine ⟨fun L hL i j => ?_, fun i L hL L' hL' hne => ?_⟩
+    · intro a ha b hb c hc d hd hn
+      fin_cases i <;> fin_cases j
+      · exact Iff.rfl
+      · exact h1 L hL a ha b hb c hc d hd hn
+      · exact (h1 L hL a ha b hb c hc d hd hn).symm
+      · exact Iff.rfl
+    · fin_cases i
+      · exact (h2 L hL L' hL' hne).1
+      · exact (h2 L hL L' hL' hne).2
 
 end DomainsTest.Biology.ComputationalBiology.MultiTreeAgreementForest
