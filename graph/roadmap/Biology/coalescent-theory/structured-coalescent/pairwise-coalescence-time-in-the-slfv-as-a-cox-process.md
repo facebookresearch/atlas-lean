@@ -8,6 +8,8 @@ Start the pair at $x_0,y_0\in\mathbb{R}^2$, and let $\Pr$ be the laws at times $
 
 $$\mathcal{M}_t(s) = \mathbb{E}\big[e^{-sZ_t}\mathbf{1}_{T_0>t}\big]\qquad\text{and}\qquad m_k(t)=\mathbb{E}\big[Z_t^k\mathbf{1}_{T_0>t}\big].$$
 
+Let also $Y=(Y^1,Y^2)$, on some probability space, be a [pair process from $(x_0,y_0)$ that moves by the single-lineage jumps only](../spatial-lambda-fleming-viot-pair-coalescence/is-non-coalescing-pair-process.md), events hitting both lineages being discarded; and let $\mathcal A\subseteq\mathbb{R}^2$ have area $0<|\mathcal A|<\infty$, with $\Pr_{\mathcal A}$ the laws, given in the same way, of the pair process from $x_0,y_0$ when event centres are restricted to $\mathcal A$ (rate $\lambda$ per unit area of $\mathcal A$, parental jumps still Gaussian).
+
 **Theorem.** For every $t\ge0$:
 
 1. *(hazard representation)* $\Pr(T_0 > t) = \exp\big(-\pi\theta^2u_0^2\lambda\int_0^t \mathcal{M}_u(1)/\mathcal{M}_u(0)\,du\big)$, where $\mathcal{M}_u(1)/\mathcal{M}_u(0)=\mathbb{E}[e^{-Z_u}\mid T_0>u]$;
@@ -19,11 +21,11 @@ $$\mathcal{M}_t(s) = \mathbb{E}\big[e^{-sZ_t}\mathbf{1}_{T_0>t}\big]\qquad\text{
 
 5. if $t>0$, then $m_1'(t) = 2\Delta\lambda\big(\mathcal{M}_t(0) - \tfrac{u_0}{8}\big(3\mathcal{M}_t(1) + \partial_s\mathcal{M}_t(1)\big)\big)$;
 6. if $t>0$, then $m_2'(t) = 4\Delta\lambda\big(\mathcal{M}_t(0) + 2m_1(t)\big) - \tfrac{9u_0}{8}\Delta\lambda\,\mathcal{M}_t(1) + \tfrac{u_0}{8}\Delta\lambda\big(6\,\partial_s\mathcal{M}_t(1) + \tfrac72\,\partial_s^2\mathcal{M}_t(1)\big)$;
-7. *(Cox description)* if $Y=(Y^1,Y^2)$, on some probability space, is a [pair process from $(x_0,y_0)$ that moves by the single-lineage jumps only](../spatial-lambda-fleming-viot-pair-coalescence/is-non-coalescing-pair-process.md), events hitting both lineages being discarded, then
+7. *(Cox description)*
 
     $$\Pr(T_0 > t) = \mathbb{E}\Big[\exp\Big(-\int_0^t\rho^*\big(\|Y^1_u-Y^2_u\|^2\big)\,du\Big)\Big];$$
 
-8. *(bounded habitat)* if $\mathcal A\subseteq\mathbb{R}^2$ has area $0<|\mathcal A|<\infty$, and $\Pr_{\mathcal A}$ are the laws of the pair process from $x_0,y_0$ when event centres are restricted to $\mathcal A$ (rate $\lambda$ per unit area of $\mathcal A$), then
+8. *(bounded habitat)*
 
     $$\log\Pr_{\mathcal A}(T_0 > t) = -\int_0^t\lambda|\mathcal A|\,u_0^2\,\mathbb{E}_{\mathcal A}\Big[\exp\Big(-\frac{\|X_u - Z\|^2 + \|Y_u - Z\|^2}{2\theta^2}\Big)\,\Big|\,T_0 > u\Big]\,du,$$
 
