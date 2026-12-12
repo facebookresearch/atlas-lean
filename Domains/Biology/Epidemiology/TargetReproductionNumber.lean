@@ -31,8 +31,8 @@ for estimating the effort required to control an infectious disease", Proc. R. S
 (2003), 1359–1364, equation (2.2) and Appendix A; Z. Shuai, J. A. P. Heesterbeek and
 P. van den Driessche, "Extending the type reproduction number to infectious disease control
 targeting contacts between types", J. Math. Biol. 67 (2013), 1067–1082, with its Erratum,
-J. Math. Biol. 71 (2015), 255–256, which gives the correct form `T_S = ρ(K_S (I - K + K_S)⁻¹)`
-(not the 2013 Eq. (2.1)); for targeting columns, S. Moon, Z. Shuai and P. van den Driessche,
+J. Math. Biol. 71 (2015), 255–257, which gives the correct form `T_S = ρ(K_S (I - K + K_S)⁻¹)`
+(not the 2013 Eq. (2.1)); for targeting columns, J. W. Moon, Z. Shuai and P. van den Driessche,
 Linear Algebra Appl. 451 (2014), 182–196, Section 5.
 -/
 
@@ -67,10 +67,11 @@ noncomputable def typeProjection (A : Set (Fin n)) : Matrix (Fin n) (Fin n) ℝ 
 /-- The **type reproduction number** `T_A = ρ(P_A K (I - (I - P_A) K)⁻¹)` of Roberts and
 Heesterbeek for the set `A` of types: `P_A K` keeps the rows of `K` of the types in `A` (the new
 infections of those types, so it is the infections *of* the types in `A`, not those produced *by*
-them) and `I - (I - P_A) K` is the transfer matrix through the remaining types. For `A = {i}` it is
-`e_iᵀ K (I - (I - e_i e_iᵀ) K)⁻¹ e_i`. It is meaningful when `ρ((I - P_A) K) < 1` (Roberts and
-Heesterbeek 2003, equation (2.2) and Appendix A; the Erratum, J. Math. Biol. 71 (2015), 255–256,
-gives the target form `ρ(K_S (I - K + K_S)⁻¹)`). -/
+them) and `I - (I - P_A) K` is the transfer matrix through the remaining types. For `A = {i}`, a
+nonnegative `K` and `ρ((I - P_i) K) < 1` it is `e_iᵀ K (I - (I - e_i e_iᵀ) K)⁻¹ e_i`. It is
+meaningful when `ρ((I - P_A) K) < 1` (Roberts and Heesterbeek 2003, equation (2.2) and Appendix A;
+the Erratum, J. Math. Biol. 71 (2015), 255–257, gives the target form
+`ρ(K_S (I - K + K_S)⁻¹)`). -/
 noncomputable def typeReproductionNumber (K : Matrix (Fin n) (Fin n) ℝ) (A : Set (Fin n)) : ℝ :=
   R0 (typeProjection A * K) (1 - (1 - typeProjection A) * K)
 

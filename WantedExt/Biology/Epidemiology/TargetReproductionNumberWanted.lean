@@ -53,7 +53,7 @@ equivalence for reducible `K` stated here is not proved there.
 
 Source: van den Driessche (2017), Sections 3 and 4.1–4.2; Roberts and Heesterbeek (2003),
 equation (2.2) and Appendix A; Shuai, Heesterbeek and van den Driessche (2013) with its Erratum,
-J. Math. Biol. 71 (2015), 255–256; Moon, Shuai and van den Driessche, Linear Algebra Appl. 451
+J. Math. Biol. 71 (2015), 255–257; Moon, Shuai and van den Driessche, Linear Algebra Appl. 451
 (2014), 182–196, Section 5, for the columns. -/
 theorem_wanted target_reproduction_number_properties {K : Matrix (Fin n) (Fin n) ℝ}
     (hK : ∀ i j, 0 ≤ K i j) {S : Set (Fin n × Fin n)}

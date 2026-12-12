@@ -41,8 +41,9 @@ example (K : Matrix (Fin 2) (Fin 2) ℝ) : targetReproductionNumber K ∅ = 0 :=
 
 /-- Targeting the row of type `0` of `K = [[0, 2], [1, 1/2]]`: `I - K + K_S = [[1, 0], [-1, 1/2]]`
 has inverse `[[1, 0], [2, 2]]` and `K_S (I - K + K_S)⁻¹ = [[4, 4], [0, 0]]`. -/
-example : (1 - !![(0 : ℝ), 2; 1, 1 / 2] + targetedPart !![(0 : ℝ), 2; 1, 1 / 2] {p | p.1 ∈ ({0} : Set (Fin 2))})⁻¹ =
-    !![1, 0; 2, 2] := by
+example : (1 - !![(0 : ℝ), 2; 1, 1 / 2] +
+    targetedPart !![(0 : ℝ), 2; 1, 1 / 2] {p | p.1 ∈ ({0} : Set (Fin 2))})⁻¹ =
+      !![1, 0; 2, 2] := by
   have h : targetedPart !![(0 : ℝ), 2; 1, 1 / 2] {p | p.1 ∈ ({0} : Set (Fin 2))} =
       !![0, 2; 0, 0] := by
     ext i j
