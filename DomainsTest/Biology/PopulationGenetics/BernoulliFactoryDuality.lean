@@ -35,6 +35,31 @@ theorem accept_idFactory (k : ℕ) :
   · norm_num [Factory.accept, idFactory]
   · norm_num [Factory.accept, idFactory]
 
+/-- The identity factory is admissible: it maps `[0,1]` to itself, is `1`-Lipschitz, tosses
+one coin per level, and represents its target, because the inner sum is `p` at every level
+and the geometric weights sum to `1`. -/
+theorem isAdmissible_idFactory : idFactory.IsAdmissible := by
+  refine ⟨fun p hp => hp, ⟨1, ?_⟩, fun k _ => by norm_num [idFactory], ?_⟩
+  · exact (LipschitzWith.id : LipschitzWith 1 (id : ℝ → ℝ))
+  · intro p hp
+    have hinner : ∀ k : ℕ, ∑ j ∈ Finset.range (idFactory.η (k + 1) + 1),
+        (idFactory.η (k + 1)).choose j * p ^ j * (1 - p) ^ (idFactory.η (k + 1) - j) *
+          idFactory.accept (k + 1) j = p := by
+      intro k
+      simp only [idFactory, Factory.accept]
+      norm_num [Finset.sum_range_succ]
+    simp only [idFactory]
+    calc p = p * 1 := by ring
+      _ = p * ∑' k : ℕ, (3 / 4 : ℝ) ^ k * (1 / 4) := by
+          rw [tsum_mul_right, tsum_geometric_of_lt_one (by norm_num) (by norm_num)]
+          norm_num
+      _ = ∑' k : ℕ, (3 / 4 : ℝ) ^ k * (1 / 4) *
+            ∑ j ∈ Finset.range (idFactory.η (k + 1) + 1),
+              (idFactory.η (k + 1)).choose j * p ^ j *
+                (1 - p) ^ (idFactory.η (k + 1) - j) * idFactory.accept (k + 1) j := by
+          rw [← tsum_mul_left]
+          exact tsum_congr fun k => by rw [hinner k]; ring
+
 /-- The Bernstein vector of degree `2` at `1/2` is `(1/4, 1/2, 1/4)`. -/
 theorem bernsteinVec_two_half :
     bernsteinVec 2 (1 / 2) 0 = 1 / 4 ∧ bernsteinVec 2 (1 / 2) 1 = 1 / 2 ∧

@@ -34,10 +34,15 @@ replacement has, in the diffusion limit, the frequency process
 whose moment dual is a branching–coalescing process carried by vectors of Bernstein
 coefficients.
 
+This module states the page's items 1–3. Its item 4, the Allen–Cahn representation of the
+reaction–diffusion equation by a reflected branching Brownian motion with the factory as a
+voting rule, is **not** stated here: the repository has no branching Brownian motion to carry
+it, so the page stays unlinked for an editor.
+
 ## Main definitions
 
-* `Factory`: the Keane–O'Brien data `f`, `η`, `f_k`, and `Factory.IsRepresentation`, the
-  identity above.
+* `Factory`: the Keane–O'Brien data `f`, `η`, `f_k`, with `Factory.accept`,
+  `Factory.IsRepresentation` and `Factory.IsAdmissible`.
 * `generator`: the generator `σ(f(y) - y) h'(y) + ½ y(1-y) h''(y)` of the limit diffusion, and
   `IsDiffusion`, the martingale problem for it.
 * `ancestralGenerator`: the generator of the limiting ancestral process of item 2.
@@ -56,10 +61,14 @@ The limit theorem, the ancestral generator and the duality are stated in
 
 ## References
 
-* The page's source for the duality and the diffusion limit; the Keane–O'Brien construction
-  of the factory is M. S. Keane and G. L. O'Brien, "A Bernoulli factory", *ACM Transactions
-  on Modeling and Computer Simulation* 4 (1994), 213–219,
-  <https://doi.org/10.1145/175007.175019>.
+* J. Koskela, K. Łatuszyński and D. Spanò, "Bernoulli factories and duality in
+Wright–Fisher and Allen–Cahn models of population genetics", *Theoretical Population Biology*
+156 (2024), 40–45, <https://doi.org/10.1016/j.tpb.2024.01.002>; numbering of
+arXiv:2306.03539v3: Theorem 1 with (3) (the diffusion limit),
+  Theorem 2 with (4) (the ancestral process), Theorem 3 with (7)–(9) (the duality), (2) (the
+  factory), and the proof of Theorem 3 with (10) (the hypergeometric weight).
+* M. S. Keane and G. L. O'Brien, "A Bernoulli factory", *ACM Transactions on Modeling and
+  Computer Simulation* 4 (1994), 213–219, <https://doi.org/10.1145/175007.175019>.
 -/
 
 open Filter MeasureTheory ProbabilityTheory Set
@@ -73,8 +82,11 @@ namespace Domains.Biology.PopulationGenetics.BernoulliFactoryDuality
 tossed on the `k`-th geometric level, and the level functions `f_k` whose threshold at `1/2`
 decides the output.
 
-Source: M. S. Keane and G. L. O'Brien, *ACM Trans. Model. Comput. Simul.* 4 (1994), 213–219;
-the page's source, the construction recalled in its Setting. -/
+Source: J. Koskela, K. Łatuszyński and D. Spanò, "Bernoulli factories and duality in
+Wright–Fisher and Allen–Cahn models of population genetics", *Theoretical Population Biology*
+156 (2024), 40–45, <https://doi.org/10.1016/j.tpb.2024.01.002>; numbering of
+arXiv:2306.03539v3, (2); M. S. Keane and G. L. O'Brien, *ACM Trans. Model. Comput. Simul.*
+4 (1994), 213–219. -/
 structure Factory where
   /-- The target function of the factory. -/
   f : ℝ → ℝ
@@ -93,8 +105,10 @@ noncomputable def accept (k j : ℕ) : ℝ :=
 
 /-- **The Keane–O'Brien representation** of the target by the factory.
 
-Source: the page's Setting; M. S. Keane and G. L. O'Brien, *ACM Trans. Model. Comput. Simul.*
-4 (1994), 213–219. -/
+Source: J. Koskela, K. Łatuszyński and D. Spanò, "Bernoulli factories and duality in
+Wright–Fisher and Allen–Cahn models of population genetics", *Theoretical Population Biology*
+156 (2024), 40–45, <https://doi.org/10.1016/j.tpb.2024.01.002>; numbering of
+arXiv:2306.03539v3, (2). -/
 def IsRepresentation : Prop :=
   ∀ p ∈ Icc (0 : ℝ) 1,
     F.f p = ∑' k : ℕ, (3 / 4 : ℝ) ^ k * (1 / 4) *
@@ -104,8 +118,11 @@ def IsRepresentation : Prop :=
 /-- **The factory is admissible**: the target takes values in `[0,1]`, is continuous and
 Lipschitz, each level tosses at least one coin, and the representation holds.
 
-Source: the page's Setting and item 1 (continuity, the polynomial bound away from `0` and `1`
-behind the construction, and the Lipschitz hypothesis of the limit theorem). -/
+Source: J. Koskela, K. Łatuszyński and D. Spanò, "Bernoulli factories and duality in
+Wright–Fisher and Allen–Cahn models of population genetics", *Theoretical Population Biology*
+156 (2024), 40–45, <https://doi.org/10.1016/j.tpb.2024.01.002>; numbering of
+arXiv:2306.03539v3, (2) and Theorem 1 (continuity, the polynomial bound away from `0` and
+`1`, and the Lipschitz hypothesis of the limit theorem). -/
 structure IsAdmissible : Prop where
   /-- The target maps the unit interval to itself. -/
   mapsTo : ∀ p ∈ Icc (0 : ℝ) 1, F.f p ∈ Icc (0 : ℝ) 1
@@ -120,7 +137,10 @@ end Factory
 
 /-- **The generator of the limit diffusion**, `σ(f(y) - y) h'(y) + ½ y(1-y) h''(y)`.
 
-Source: the page's item 1. -/
+Source: J. Koskela, K. Łatuszyński and D. Spanò, "Bernoulli factories and duality in
+Wright–Fisher and Allen–Cahn models of population genetics", *Theoretical Population Biology*
+156 (2024), 40–45, <https://doi.org/10.1016/j.tpb.2024.01.002>; numbering of
+arXiv:2306.03539v3, Theorem 1 with (3). -/
 noncomputable def generator (σ : ℝ) (F : Factory) (h : ℝ → ℝ) (y : ℝ) : ℝ :=
   σ * (F.f y - y) * deriv h y + y * (1 - y) / 2 * deriv (deriv h) y
 
@@ -130,8 +150,11 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω}
 continuous adapted process in `[0,1]` for which `h(Y_t) - h(Y_0) - ∫_0^t (Gh)(Y_s) ds` is a
 martingale for every compactly supported `C²` test function.
 
-Source: the page's item 1 (the diffusion `dY = σ(f(Y) - Y) dt + √(Y(1-Y)) dW`), written as
-the martingale problem, as `Domains.Biology.PopulationGenetics.Diffusion` does elsewhere. -/
+Source: J. Koskela, K. Łatuszyński and D. Spanò, "Bernoulli factories and duality in
+Wright–Fisher and Allen–Cahn models of population genetics", *Theoretical Population Biology*
+156 (2024), 40–45, <https://doi.org/10.1016/j.tpb.2024.01.002>; numbering of
+arXiv:2306.03539v3, Theorem 1 with (3), written as the
+martingale problem, as `Domains.Biology.PopulationGenetics.Diffusion` does elsewhere. -/
 def IsDiffusion (σ : ℝ) (F : Factory) (ℱ : Filtration ℝ≥0 mΩ) (prob : Measure Ω)
     (Y : ℝ≥0 → Ω → ℝ) : Prop :=
   (∀ t ω, Y t ω ∈ Icc (0 : ℝ) 1) ∧ (∀ ω, Continuous fun t => Y t ω) ∧
@@ -144,7 +167,10 @@ def IsDiffusion (σ : ℝ) (F : Factory) (ℱ : Filtration ℝ≥0 mΩ) (prob : 
 rate `C(n,2)` and branches at level `k` at rate `σ n (3/4)^{k-1}(1/4)`, adding `η(f,k) - 1`
 lineages.
 
-Source: the page's item 2. -/
+Source: J. Koskela, K. Łatuszyński and D. Spanò, "Bernoulli factories and duality in
+Wright–Fisher and Allen–Cahn models of population genetics", *Theoretical Population Biology*
+156 (2024), 40–45, <https://doi.org/10.1016/j.tpb.2024.01.002>; numbering of
+arXiv:2306.03539v3, Theorem 2 with (4). -/
 noncomputable def ancestralGenerator (σ : ℝ) (F : Factory) (h : ℕ → ℝ) (n : ℕ) : ℝ :=
   (n.choose 2 : ℝ) * (h (n - 1) - h n) +
     σ * n * ∑' k : ℕ, (3 / 4 : ℝ) ^ k * (1 / 4) * (h (n + F.η (k + 1) - 1) - h n)
@@ -152,7 +178,10 @@ noncomputable def ancestralGenerator (σ : ℝ) (F : Factory) (h : ℕ → ℝ) 
 /-- **A vector of Bernstein coefficients**: its dimension `m` (the vector has `m + 1`
 entries) and its entries, taken to vanish outside `{0, …, m}`.
 
-Source: the page's item 3. -/
+Source: J. Koskela, K. Łatuszyński and D. Spanò, "Bernoulli factories and duality in
+Wright–Fisher and Allen–Cahn models of population genetics", *Theoretical Population Biology*
+156 (2024), 40–45, <https://doi.org/10.1016/j.tpb.2024.01.002>; numbering of
+arXiv:2306.03539v3, Theorem 3 with (7)–(9). -/
 structure Coeffs where
   /-- The degree `m`: the vector has `m + 1` entries. -/
   dim : ℕ
@@ -161,27 +190,40 @@ structure Coeffs where
 
 /-- **The Bernstein vector** `B_n(y) = (C(n,i) y^i (1-y)^{n-i})_{i=0}^n`.
 
-Source: the page's item 3. -/
+Source: J. Koskela, K. Łatuszyński and D. Spanò, "Bernoulli factories and duality in
+Wright–Fisher and Allen–Cahn models of population genetics", *Theoretical Population Biology*
+156 (2024), 40–45, <https://doi.org/10.1016/j.tpb.2024.01.002>; numbering of
+arXiv:2306.03539v3, Theorem 3 with (7)–(9). -/
 noncomputable def bernsteinVec (n : ℕ) (y : ℝ) (i : ℕ) : ℝ :=
   (n.choose i : ℝ) * y ^ i * (1 - y) ^ (n - i)
 
 /-- **The pairing** `⟨u, v⟩ = ∑_{i=0}^{n} u_i v_i` of two coefficient families in degree `n`.
 
-Source: the page's item 3. -/
+Source: J. Koskela, K. Łatuszyński and D. Spanò, "Bernoulli factories and duality in
+Wright–Fisher and Allen–Cahn models of population genetics", *Theoretical Population Biology*
+156 (2024), 40–45, <https://doi.org/10.1016/j.tpb.2024.01.002>; numbering of
+arXiv:2306.03539v3, Theorem 3 with (7)–(9). -/
 noncomputable def pairing (n : ℕ) (u v : ℕ → ℝ) : ℝ :=
   ∑ i ∈ Finset.range (n + 1), u i * v i
 
 /-- **The hypergeometric weight** of the branching jump: the probability that `j` of the `η`
 new ancestors carry the allele when `i` of the `m + η - 1` lineages do.
 
-Source: the page's item 3, which records that the source's display (7) prints a different
-expression; the weight here is the hypergeometric probability the source's proof uses. -/
+Source: J. Koskela, K. Łatuszyński and D. Spanò, "Bernoulli factories and duality in
+Wright–Fisher and Allen–Cahn models of population genetics", *Theoretical Population Biology*
+156 (2024), 40–45, <https://doi.org/10.1016/j.tpb.2024.01.002>; numbering of
+arXiv:2306.03539v3, the proof of Theorem 3 with (10): the
+hypergeometric probability the proof uses. The page records that the source's display (7)
+prints a different expression, which is not a probability. -/
 noncomputable def hyperWeight (m η i j : ℕ) : ℝ :=
   ((i.choose j : ℝ) * ((m + η - 1 - i).choose (η - j) : ℝ)) / ((m + η - 1).choose η : ℝ)
 
 /-- **The branching jump** of the dual process at level `k`.
 
-Source: the page's item 3. -/
+Source: J. Koskela, K. Łatuszyński and D. Spanò, "Bernoulli factories and duality in
+Wright–Fisher and Allen–Cahn models of population genetics", *Theoretical Population Biology*
+156 (2024), 40–45, <https://doi.org/10.1016/j.tpb.2024.01.002>; numbering of
+arXiv:2306.03539v3, Theorem 3 with (7)–(9). -/
 noncomputable def branchJump (F : Factory) (k : ℕ) (v : Coeffs) : Coeffs where
   dim := v.dim + F.η k - 1
   coeff := fun i =>
@@ -191,7 +233,10 @@ noncomputable def branchJump (F : Factory) (k : ℕ) (v : Coeffs) : Coeffs where
 
 /-- **The coalescence jump** of the dual process.
 
-Source: the page's item 3. -/
+Source: J. Koskela, K. Łatuszyński and D. Spanò, "Bernoulli factories and duality in
+Wright–Fisher and Allen–Cahn models of population genetics", *Theoretical Population Biology*
+156 (2024), 40–45, <https://doi.org/10.1016/j.tpb.2024.01.002>; numbering of
+arXiv:2306.03539v3, Theorem 3 with (7)–(9). -/
 noncomputable def coalesceJump (v : Coeffs) : Coeffs where
   dim := v.dim - 1
   coeff := fun i =>
@@ -200,25 +245,40 @@ noncomputable def coalesceJump (v : Coeffs) : Coeffs where
 /-- **The generator of the dual process**: branching at level `k` at rate
 `m σ (3/4)^{k-1}(1/4)` and coalescence at rate `C(m,2)`.
 
-Source: the page's item 3. -/
+Source: J. Koskela, K. Łatuszyński and D. Spanò, "Bernoulli factories and duality in
+Wright–Fisher and Allen–Cahn models of population genetics", *Theoretical Population Biology*
+156 (2024), 40–45, <https://doi.org/10.1016/j.tpb.2024.01.002>; numbering of
+arXiv:2306.03539v3, Theorem 3 with (7)–(9). -/
 noncomputable def dualGenerator (σ : ℝ) (F : Factory) (h : Coeffs → ℝ) (v : Coeffs) : ℝ :=
   (v.dim : ℝ) * σ * (∑' k : ℕ, (3 / 4 : ℝ) ^ k * (1 / 4) * (h (branchJump F (k + 1) v) - h v)) +
     (v.dim.choose 2 : ℝ) * (h (coalesceJump v) - h v)
 
-/-- **The dual process as a solution of the martingale problem** for `dualGenerator`.
+/-- **The dual process as a solution of the martingale problem** for `dualGenerator`: a
+pure-jump process whose paths are right-constant with finitely many jumps on compact time
+intervals, whose level sets are events, and which solves the martingale problem.
 
-Source: the page's item 3. -/
+Source: J. Koskela, K. Łatuszyński and D. Spanò, "Bernoulli factories and duality in
+Wright–Fisher and Allen–Cahn models of population genetics", *Theoretical Population Biology*
+156 (2024), 40–45, <https://doi.org/10.1016/j.tpb.2024.01.002>; numbering of
+arXiv:2306.03539v3, Theorem 3 with (7)–(9). -/
 def IsDualProcess (σ : ℝ) (F : Factory) (ℱ : Filtration ℝ≥0 mΩ) (prob : Measure Ω)
     (V : ℝ≥0 → Ω → Coeffs) : Prop :=
   Adapted ℱ (fun t ω => ((V t ω).dim : ℝ)) ∧
+    (∀ ω, ∀ t : ℝ≥0, ∃ ε > 0, ∀ s : ℝ≥0, (t : ℝ) ≤ s → (s : ℝ) < t + ε → V s ω = V t ω) ∧
+    (∀ ω, ∀ T : ℝ≥0, {t : ℝ≥0 | t ≤ T ∧ ∃ s < t, ∀ u : ℝ≥0, s < u → u < t →
+      V u ω = V s ω ∧ V t ω ≠ V s ω}.Finite) ∧
+    (∀ c : Coeffs, ∀ t : ℝ≥0, MeasurableSet[ℱ t] {ω | V t ω = c}) ∧
     ∀ h : Coeffs → ℝ, (∃ C : ℝ, ∀ v, |h v| ≤ C) →
       Martingale (fun t ω => h (V t ω) - h (V 0 ω) -
         ∫ s in (0 : ℝ)..(t : ℝ), dualGenerator σ F h (V (Real.toNNReal s) ω)) ℱ prob
 
 /-- **The Bernstein vector sums to `1`.**
 
-Source: the page's item 3 (the Bernstein polynomials of degree `n` are a partition of
-unity). -/
+Source: J. Koskela, K. Łatuszyński and D. Spanò, "Bernoulli factories and duality in
+Wright–Fisher and Allen–Cahn models of population genetics", *Theoretical Population Biology*
+156 (2024), 40–45, <https://doi.org/10.1016/j.tpb.2024.01.002>; numbering of
+arXiv:2306.03539v3, Theorem 3 (the Bernstein polynomials of degree `n`
+are a partition of unity). -/
 theorem sum_bernsteinVec (n : ℕ) (y : ℝ) :
     ∑ i ∈ Finset.range (n + 1), bernsteinVec n y i = 1 := by
   classical
@@ -233,7 +293,10 @@ theorem sum_bernsteinVec (n : ℕ) (y : ℝ) :
 
 /-- **Pairing a Bernstein vector with a constant vector** returns that constant.
 
-Source: the page's item 3. -/
+Source: J. Koskela, K. Łatuszyński and D. Spanò, "Bernoulli factories and duality in
+Wright–Fisher and Allen–Cahn models of population genetics", *Theoretical Population Biology*
+156 (2024), 40–45, <https://doi.org/10.1016/j.tpb.2024.01.002>; numbering of
+arXiv:2306.03539v3, Theorem 3 with (7)–(9). -/
 theorem pairing_bernsteinVec_const (n : ℕ) (y c : ℝ) :
     pairing n (bernsteinVec n y) (fun _ => c) = c := by
   simp only [pairing, ← Finset.sum_mul, sum_bernsteinVec n y, one_mul]

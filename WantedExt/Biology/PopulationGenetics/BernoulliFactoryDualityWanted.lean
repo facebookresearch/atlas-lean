@@ -24,9 +24,12 @@ process of Bernstein coefficient vectors are dual for the Bernstein pairing.
 
 ## References
 
-* The page's source for the duality and the diffusion limit; M. S. Keane and G. L. O'Brien,
-  "A Bernoulli factory", *ACM Transactions on Modeling and Computer Simulation* 4 (1994),
-  213–219, <https://doi.org/10.1145/175007.175019>, for the factory.
+* J. Koskela, K. Łatuszyński and D. Spanò, "Bernoulli factories and duality in
+  Wright–Fisher and Allen–Cahn models of population genetics", *Theoretical Population
+  Biology* 156 (2024), 40–45, <https://doi.org/10.1016/j.tpb.2024.01.002>; numbering of
+  arXiv:2306.03539v3: Theorem 1 with (3), Theorem 2 with (4), Theorem 3 with (7)–(9).
+* M. S. Keane and G. L. O'Brien, "A Bernoulli factory", *ACM Transactions on Modeling and
+  Computer Simulation* 4 (1994), 213–219, <https://doi.org/10.1145/175007.175019>.
 -/
 
 open Filter MeasureTheory ProbabilityTheory Set
@@ -47,7 +50,10 @@ with replacement, so conditionally on the past it is of type `A` with probabilit
 `(1 - σ/N) y + (σ/N) f(y)` at current frequency `y`, independently of the others: the next
 count is binomial with that success probability.
 
-Source: the page's Setting (the reproduction mechanism) and item 1. -/
+Source: J. Koskela, K. Łatuszyński and D. Spanò, "Bernoulli factories and duality in
+Wright–Fisher and Allen–Cahn models of population genetics", *Theoretical Population Biology*
+156 (2024), 40–45, https://doi.org/10.1016/j.tpb.2024.01.002; numbering of
+arXiv:2306.03539v3, (2) and Theorem 1. -/
 def IsFactoryChain (N : ℕ) (σ : ℝ) (F : Factory) (prob : Measure Ω) (ℱ : Filtration ℕ mΩ)
     (X : ℕ → Ω → ℝ) : Prop :=
   Adapted ℱ X ∧ (∀ g ω, X g ω ∈ Icc (0 : ℝ) 1) ∧
@@ -63,20 +69,27 @@ def IsFactoryChain (N : ℕ) (σ : ℝ) (F : Factory) (prob : Measure Ω) (ℱ :
 rescaled frequency processes converge in law in the Skorokhod space to the diffusion with
 generator `generator σ F`.
 
+The chains are required only for `N > σ`, where the per-offspring probability
+`(1 - σ/N) y + (σ/N) f(y)` lies in `[0,1]`.
+
 The convergence is tested against the bounded continuous functionals of the Skorokhod space
 `MathlibExt.Probability.Martingale.SkorokhodSpace` (the J1 topology), and the paths are the
 given càdlàg representatives of the chains and of the limit. As the page records, the source
 states the convergence "subject to appropriate initial conditions"; the hypothesis here is
 the convergence in law of the initial frequencies, without which the conclusion fails.
 
-Source: the page's item 1. -/
+Source: J. Koskela, K. Łatuszyński and D. Spanò, "Bernoulli factories and duality in
+Wright–Fisher and Allen–Cahn models of population genetics", *Theoretical Population Biology*
+156 (2024), 40–45, https://doi.org/10.1016/j.tpb.2024.01.002; numbering of
+arXiv:2306.03539v3, Theorem 1 with (3). -/
 theorem_wanted tendsto_frequency_of_isFactoryChain {σ : ℝ} (hσ : 0 ≤ σ) {F : Factory}
     (hF : F.IsAdmissible) {T : ℝ} (hT : 0 < T) (prob : Measure Ω) [IsProbabilityMeasure prob]
     {ℱd : ℕ → Filtration ℕ mΩ} {X : ℕ → ℕ → Ω → ℝ}
-    (hX : ∀ N, IsFactoryChain N σ F prob (ℱd N) (X N))
+    (hX : ∀ N : ℕ, σ < N → IsFactoryChain N σ F prob (ℱd N) (X N))
     {ℱ : Filtration ℝ≥0 mΩ} {Y : ℝ≥0 → Ω → ℝ} (hY : IsDiffusion σ F ℱ prob Y)
     {pathN : ℕ → Ω → SkorokhodSpace T} {pathY : Ω → SkorokhodSpace T}
-    (hpathN : ∀ N ω (t : Icc (0 : ℝ) T), pathN N ω t = X N ⌊(N : ℝ) * (t : ℝ)⌋₊ ω)
+    (hpathN : ∀ N : ℕ, σ < N → ∀ ω (t : Icc (0 : ℝ) T),
+      pathN N ω t = X N ⌊(N : ℝ) * (t : ℝ)⌋₊ ω)
     (hpathY : ∀ ω (t : Icc (0 : ℝ) T), pathY ω t = Y (Real.toNNReal (t : ℝ)) ω)
     (hmeas : (∀ N, Measurable (pathN N)) ∧ Measurable pathY)
     (hinit : ∀ G : ℝ → ℝ, Continuous G → (∃ C, ∀ y, |G y| ≤ C) →
@@ -84,20 +97,27 @@ theorem_wanted tendsto_frequency_of_isFactoryChain {σ : ℝ} (hσ : 0 ≤ σ) {
     ∀ G : SkorokhodSpace T → ℝ, Continuous G → (∃ C : ℝ, ∀ x, |G x| ≤ C) →
       Tendsto (fun N => ∫ ω, G (pathN N ω) ∂prob) atTop (𝓝 (∫ ω, G (pathY ω) ∂prob))
 
-/-- **The limiting ancestral process.** The rescaled number of lineages ancestral to a sample
-of `n` individuals is a branching–coalescing Markov chain with generator
+/-- **The limiting ancestral process.** There is a branching–coalescing Markov chain, with
+right-constant `ℕ`-valued paths, started from `n` and solving the martingale problem for
 `ancestralGenerator σ F`: it coalesces at rate `C(n,2)` and, at level `k`, branches at rate
 `σ n (3/4)^{k-1}(1/4)` by adding `η(f,k) - 1` lineages.
 
 As the page records, this is the generator of the **limiting** ancestral count, not of the
-finite-population chain, which can have simultaneous and multiple mergers.
+finite-population chain, which can have simultaneous and multiple mergers. That the
+population's ancestral counts `A^{(N)}_{⌊Nt⌋}` converge to this chain is the source's
+Theorem 2 and is not stated here; only the existence of the limiting chain is.
 
-Source: the page's item 2. -/
+Source: J. Koskela, K. Łatuszyński and D. Spanò, "Bernoulli factories and duality in
+Wright–Fisher and Allen–Cahn models of population genetics", *Theoretical Population Biology*
+156 (2024), 40–45, https://doi.org/10.1016/j.tpb.2024.01.002; numbering of
+arXiv:2306.03539v3, Theorem 2 with (4). -/
 theorem_wanted exists_ancestralProcess {σ : ℝ} (hσ : 0 ≤ σ) {F : Factory}
-    (hF : F.IsAdmissible) (prob : Measure Ω) [IsProbabilityMeasure prob]
-    (ℱ : Filtration ℝ≥0 mΩ) (n : ℕ) :
-    ∃ A : ℝ≥0 → Ω → ℕ,
-      (∀ᵐ ω ∂prob, A 0 ω = n) ∧ Adapted ℱ (fun t ω => (A t ω : ℝ)) ∧
+    (hF : F.IsAdmissible) (n : ℕ) :
+    ∃ (Ω' : Type) (mΩ' : MeasurableSpace Ω') (prob : Measure Ω')
+      (ℱ : @Filtration Ω' ℝ≥0 _ mΩ') (A : ℝ≥0 → Ω' → ℕ),
+      IsProbabilityMeasure prob ∧ (∀ᵐ ω ∂prob, A 0 ω = n) ∧
+      (∀ ω, ∀ t : ℝ≥0, ∃ ε > 0, ∀ s : ℝ≥0, (t : ℝ) ≤ s → (s : ℝ) < t + ε → A s ω = A t ω) ∧
+      Adapted ℱ (fun t ω => (A t ω : ℝ)) ∧
       ∀ h : ℕ → ℝ, (∃ C : ℝ, ∀ m, |h m| ≤ C) →
         Martingale (fun t ω => h (A t ω) - h (A 0 ω) -
           ∫ s in (0 : ℝ)..(t : ℝ), ancestralGenerator σ F h (A (Real.toNNReal s) ω)) ℱ prob
@@ -106,11 +126,15 @@ theorem_wanted exists_ancestralProcess {σ : ℝ} (hσ : 0 ≤ σ) {F : Factory}
 Bernstein pairing is the duality function: starting `Y` at `y` and `V` at a vector `v` of
 degree `n`,
 
-`E[⟨B_n(Y_t), v⟩ | Y_0 = y] = E[⟨B_{dim V_t}(y), V_t⟩ | V_0 = v]`,
+`E[⟨B_n(Y_t), v⟩ | Y_0 = y] = E[⟨B_{dim V_t}(y), V_t⟩ | V_0 = v]`.
 
-and the degree of `V_t` is the ancestral process started at `n`.
+(The source also identifies the degree of `V_t` with the ancestral process started at `n`;
+that identification is not part of this statement.)
 
-Source: the page's item 3. -/
+Source: J. Koskela, K. Łatuszyński and D. Spanò, "Bernoulli factories and duality in
+Wright–Fisher and Allen–Cahn models of population genetics", *Theoretical Population Biology*
+156 (2024), 40–45, https://doi.org/10.1016/j.tpb.2024.01.002; numbering of
+arXiv:2306.03539v3, Theorem 3 with (7)–(9). -/
 theorem_wanted duality_pairing_bernsteinVec {σ : ℝ} (hσ : 0 ≤ σ) {F : Factory}
     (hF : F.IsAdmissible) {probY probV : Measure Ω} [IsProbabilityMeasure probY]
     [IsProbabilityMeasure probV] {ℱY ℱV : Filtration ℝ≥0 mΩ}
