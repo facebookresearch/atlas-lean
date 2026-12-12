@@ -41,8 +41,8 @@ https://doi.org/10.3390/life9010023. -/
 theorem hasRAF_iff_not_isAcyclic {V : Type*} [Finite V] (ω : V × V → Bool) :
     HasRAF ω ↔ ¬ (Digraph.mk' (curry ω)).IsAcyclic := by
   classical
-  rw [Digraph.isAcyclic_iff_wellFounded, wellFounded_iff_has_min]
-  push_neg
+  rw [Digraph.isAcyclic_iff_wellFounded, WellFounded.wellFounded_iff_has_min]
+  push Not
   rfl
 
 /-- Probability that a RAF exists among `N` molecule types, each formed directly from food,
@@ -55,7 +55,8 @@ noncomputable def rafProbability (N : ℕ) (p : I) : ℝ :=
 
 private lemma probability_eq (N : ℕ) (p : I) : rafProbability N p =
     (randomSubsetLaw (fun _ : Fin N × Fin N => p)).real
-      {ω | ¬ (Digraph.mk' (curry ω)).IsAcyclic} := by simp only [rafProbability, hasRAF_iff_not_isAcyclic]
+      {ω | ¬ (Digraph.mk' (curry ω)).IsAcyclic} := by
+  simp only [rafProbability, hasRAF_iff_not_isAcyclic]
 
 private lemma lower_bound (N : ℕ) (p : I) :
     1 - Real.exp (-(N * (p : ℝ))) ≤ rafProbability N p := by
