@@ -31,8 +31,10 @@ This tests the additional F6P bound stated in the paragraph after it.
 
 namespace DomainsTest.Biology.SystemsBiology.ComplexLinearInvariants
 
--- The exact specialization of the paper's 8-by-14 matrix M = Y L, in its row and column order.
--- Rate k₁₈ is 2 and the other eighteen rates, including k₁₉, are 1.
+open Domains.Biology.SystemsBiology.ComplexLinearInvariants
+
+-- An independent numeric transcription of the 8-by-14 matrix also checks the rate indexing.
+-- The source's eighteenth rate is doubled, not its nineteenth.
 private def rateMatrix : Matrix (Fin 8) (Fin 14) ℝ := Matrix.of ![
   ![0, 0, 0, 1, -1, 1, 0, 1, -1, -1, 3, 0, 0, 0],
   ![0, 0, -1, 1, 0, 1, 0, 1, 0, 0, 2, -1, 0, 0],
@@ -43,10 +45,11 @@ private def rateMatrix : Matrix (Fin 8) (Fin 14) ℝ := Matrix.of ![
   ![1, -1, -1, 1, 0, 0, 0, 2, -1, 0, 0, 0, 0, 0],
   ![0, 0, 0, 0, 0, 1, 0, -3, 1, 0, 1, -1, 0, 0]]
 
--- Complexes C₁ through C₁₄ of Figure 4B, on the eight species in the supplement's order.
-private noncomputable def monomials (x : Fin 8 → ℝ) : Fin 14 → ℝ :=
-  ![x 4, x 6, x 6 * x 1, x 2, x 4 * x 0, x 5, x 4 * x 1, x 7,
-    x 6 * x 0, x 2 * x 0, x 3, x 7 * x 1, x 5 * x 0, x 2 * x 1]
+private theorem rateMatrix_eq : pfkRateMatrix (fun i => if i = 18 then 2 else 1) = rateMatrix := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> norm_num [rateMatrix, pfkRateMatrix]
+
+private abbrev monomials := pfkMonomials
 
 private noncomputable def state (s p : ℝ) : Fin 8 → ℝ :=
   ![p, s, 2 * s * (p + 5), s * p * (p + 4), (4 * p + 10) * s + 6 * p + 20,
@@ -60,7 +63,7 @@ private theorem balances (s p : ℝ) :
       ![residual s p, -residual s p, 0, 0, 0, 0, 0, 0] := by
   funext i
   fin_cases i <;>
-    norm_num [rateMatrix, Matrix.mulVec, dotProduct, Fin.sum_univ_succ, monomials, state,
+    norm_num [rateMatrix, Matrix.mulVec, dotProduct, Fin.sum_univ_succ, monomials, pfkMonomials, state,
       residual] <;> ring
 
 -- Independently evaluate the invariant of Corollary 2 with k₁₈ - k₁₉ = 1.
@@ -69,7 +72,7 @@ example (x : Fin 8 → ℝ) (hx : rateMatrix.mulVec (monomials x) = 0) :
   have h₂ := congrFun hx (1 : Fin 8)
   have h₃ := congrFun hx (2 : Fin 8)
   have h₄ := congrFun hx (3 : Fin 8)
-  norm_num [rateMatrix, Matrix.mulVec, dotProduct, Fin.sum_univ_succ, monomials] at h₂ h₃ h₄
+  norm_num [rateMatrix, Matrix.mulVec, dotProduct, Fin.sum_univ_succ, monomials, pfkMonomials] at h₂ h₃ h₄
   linear_combination -h₂ - h₃ - h₄
 
 /-- At the fixed positive rates `k₁₈ = 2`, `kᵢ = 1` for `i ≠ 18` in the PFK-2 network,
@@ -78,7 +81,9 @@ for every real `s ≥ 3` there is a strictly positive steady state whose F6P coo
 Sources: the model is from Karp et al., arXiv:1207.3453v1, Figure 4 and Supplement §5.3;
 the unbounded family is derived here. -/
 private theorem prescribed_f6p {s : ℝ} (hs : 3 ≤ s) :
-    ∃ x : Fin 8 → ℝ, (∀ i, 0 < x i) ∧ x 1 = s ∧ rateMatrix.mulVec (monomials x) = 0 := by
+    ∃ x : Fin 8 → ℝ, (∀ i, 0 < x i) ∧ x 1 = s ∧
+      (pfkRateMatrix (fun i => if i = 18 then 2 else 1)).mulVec (pfkMonomials x) = 0 := by
+  rw [rateMatrix_eq]
   have h₁ : 0 ≤ residual s 1 := by unfold residual; linarith
   have h₄ : residual s 4 ≤ 0 := by unfold residual; linarith
   have hc : Continuous (residual s) := by unfold residual; fun_prop
@@ -92,6 +97,14 @@ private theorem prescribed_f6p {s : ℝ} (hs : 3 ≤ s) :
   · rw [balances, he, neg_zero]
     funext i
     fin_cases i <;> rfl
+
+-- A strictly positive equilibrium at unit rates. The sixth species equals the value 2/3.
+example : ∃ x : Fin 9 → ℝ, (∀ i, 0 < x i) ∧ envZField (fun _ => 1) x = 0 ∧ x 5 = 2 / 3 := by
+  refine ⟨![7/3, 1/3, 2/3, 2, 1, 2/3, 1, 2, 10/3], ?_, ?_, rfl⟩
+  · intro i
+    fin_cases i <;> norm_num
+  · funext i
+    fin_cases i <;> norm_num [envZField]
 
 #print axioms prescribed_f6p
 
