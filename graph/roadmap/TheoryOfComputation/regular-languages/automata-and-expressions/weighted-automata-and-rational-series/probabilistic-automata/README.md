@@ -2,7 +2,20 @@
 
 Probabilistic finite automata, labeled Markov chains and nondeterministic probabilistic automata, and the undecidability of emptiness, equivalence, isolation, value-1, distance-threshold and resolvability problems for them.
 
-- [Emptiness of polynomially ambiguous commutative probabilistic automata is undecidable](emptiness-of-polynomially-ambiguous-commutative.md)
+## Cut-point emptiness with polynomial ambiguity
+
+- [Polynomial ambiguity of a probabilistic automaton](polynomial-ambiguity.md)
+- [Two loops with the same label characterize exponential ambiguity](exponential-ambiguity-loop-criterion.md)
+- [Upper-triangular probabilistic automata are polynomially ambiguous](upper-triangular-polynomial-ambiguity.md)
+- [Constructing the matrices for a Diophantine cut-point](diophantine-matrix-construction.md)
+- [A Diophantine zero as a non-strict cut-point](diophantine-cut-point-encoding.md)
+- [Non-strict cut-point emptiness for commutative polynomially ambiguous automata](commutative-cut-point-emptiness.md)
+- [The two-letter block encoding in Bell’s reduction](binary-block-encoding.md)
+- [Non-strict cut-point emptiness on bounded binary inputs](bounded-binary-cut-point-emptiness.md)
+- [The strict cut-point step in Bell’s reduction](strict-cut-point-construction.md)
+
+## Other decision problems
+
 - [Equivalence of nondeterministic probabilistic automata is undecidable](equivalence-of-nondeterministic-probabilistic.md)
 - [Injectivity of linearly ambiguous four-state probabilistic automata is undecidable](injectivity-of-linearly-ambiguous-probabilistic.md)
 - [Stochastic resolvability of NFAs is undecidable](stochastic-resolvability-of-nfas-is-undecidable.md)
