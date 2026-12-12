@@ -30,10 +30,9 @@ variable {ι 𝕜 E : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [InnerProductS
 a Hilbert basis of a Hilbert space and $(f_i)$ an orthonormal family with
 $\sum_i\|e_i-f_i\|^2<1$. Then $(f_i)$ is a Hilbert basis.
 
-Source: the unsquared perturbation criterion is posed in Richard F. Bass, *Real Analysis for
-Graduate Students*, version 5.0, Exercise 19.11, p. 216, https://bass.math.uconn.edu/. The
-hint on p. 453 uses orthogonality and Parseval’s identity. The square-sum version for an
-arbitrary index set is a corollary of Paley–Wiener stability, not a statement of that exercise. -/
+Source: proved here, as a corollary of Paley–Wiener stability
+(`isRieszBasis_of_tsum_norm_sq_lt_one`). See also R. F. Bass, *Real Analysis for Graduate Students*,
+v5.0, Exercise 19.11, p. 216, hint p. 453. -/
 theorem exists_hilbertBasis_of_tsum_norm_sub_sq_lt_one (e : HilbertBasis ι 𝕜 E) {f : ι → E}
     (hf : Orthonormal 𝕜 f) (hs : Summable fun i ↦ ‖e i - f i‖ ^ 2)
     (hlt : ∑' i, ‖e i - f i‖ ^ 2 < 1) : ∃ b : HilbertBasis ι 𝕜 E, ⇑b = f := by
@@ -47,11 +46,8 @@ theorem exists_hilbertBasis_of_tsum_norm_sub_sq_lt_one (e : HilbertBasis ι 𝕜
 Hilbert basis of a Hilbert space and $(f_i)$ an orthonormal family with $\sum_i\|e_i-f_i\|<1$.
 Then $(f_i)$ is a Hilbert basis.
 
-Source: posed as an exercise in Richard F. Bass, *Real Analysis for Graduate Students*, version
-5.0, Exercise 19.11, p. 216, https://bass.math.uconn.edu/, for an orthonormal basis $(e_n)$ of a
-separable Hilbert space. Bass's hint on p. 453 argues by orthogonality and Parseval's identity;
-here the statement is instead deduced from the square-sum version, and arbitrary index sets are
-derived here. -/
+Source: proved here, from the square-sum version. See also R. F. Bass, *Real Analysis for Graduate
+Students*, v5.0, Exercise 19.11, p. 216, hint p. 453. -/
 theorem exists_hilbertBasis_of_tsum_norm_sub_lt_one (e : HilbertBasis ι 𝕜 E) {f : ι → E}
     (hf : Orthonormal 𝕜 f) (hs : Summable fun i ↦ ‖e i - f i‖)
     (hlt : ∑' i, ‖e i - f i‖ < 1) : ∃ b : HilbertBasis ι 𝕜 E, ⇑b = f := by
