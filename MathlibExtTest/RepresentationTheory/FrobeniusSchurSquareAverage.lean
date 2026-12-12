@@ -74,6 +74,44 @@ example : fourthRootCharacter.frobeniusSchurIndicator = 0 := by
   rw [hsum, mul_zero] at he
   exact_mod_cast he
 
+private noncomputable def signCharacter : Representation ℂ C₄ ℂ :=
+  fourthRootCharacter.comp (powMonoidHom 2)
+
+private local instance : IsIrreducible signCharacter :=
+  CharacterTheory.isIrreducible_of_finrank_eq_one _ (Module.finrank_self ℂ)
+
+private theorem sign_trace (g : C₄) : signCharacter.character g = (g.val : ℂ) ^ 2 := by
+  change fourthRootCharacter.character (g ^ 2) = _
+  rw [scalar_trace, Subgroup.coe_pow, Units.val_pow_eq_pow_val]
+
+-- The sign character pulled back to C₄ has ordinary mean zero but square mean one.
+-- This distinguishes the actual group formula from averaging χ(g) instead of χ(g²).
+example : (Fintype.card C₄ : ℂ)⁻¹ * (∑ g : C₄, signCharacter.character g) = 0 ∧
+    (Fintype.card C₄ : ℂ)⁻¹ * (∑ g : C₄, signCharacter.character (g ^ 2)) = 1 ∧
+    signCharacter.frobeniusSchurIndicator = 1 := by
+  have hI : Complex.I ^ 4 = 1 := by
+    rw [show (4 : ℕ) = 2 * 2 by decide, pow_mul, pow_two Complex.I, Complex.I_mul_I]
+    norm_num
+  let i : C₄ := rootsOfUnity.mkOfPowEq Complex.I hI
+  have hval : (i.val : ℂ) = Complex.I := rfl
+  have hneg (g : C₄) : signCharacter.character (i * g) = -signCharacter.character g := by
+    simp only [sign_trace, Subgroup.coe_mul, Units.val_mul, mul_pow, hval,
+      pow_two Complex.I, Complex.I_mul_I, neg_one_mul]
+  have hordinary : (∑ g : C₄, signCharacter.character g) = 0 := by
+    have h := Equiv.sum_comp (Equiv.mulLeft i) signCharacter.character
+    change (∑ g, signCharacter.character (i * g)) = ∑ g, signCharacter.character g at h
+    simp only [hneg, Finset.sum_neg_distrib] at h
+    linear_combination (-(1 / 2 : ℂ)) * h
+  have hsquare (g : C₄) : signCharacter.character (g ^ 2) = 1 := by
+    rw [sign_trace, Subgroup.coe_pow, Units.val_pow_eq_pow_val, ← pow_mul]
+    exact (mem_rootsOfUnity' 4 g.val).mp g.property
+  have hc : (Fintype.card C₄ : ℂ) ≠ 0 := by exact_mod_cast Fintype.card_ne_zero
+  have hm : (Fintype.card C₄ : ℂ)⁻¹ * (∑ g : C₄, signCharacter.character (g ^ 2)) = 1 := by
+    simp only [hsquare, Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_one,
+      inv_mul_cancel₀ hc]
+  have he := signCharacter.frobeniusSchurIndicator_eq_average_squares.trans hm
+  exact ⟨by rw [hordinary, mul_zero], hm, by exact_mod_cast he⟩
+
 private abbrev Plane := Fin 2 → ℂ
 
 private noncomputable def A : Plane →ₗ[ℂ] Plane :=
