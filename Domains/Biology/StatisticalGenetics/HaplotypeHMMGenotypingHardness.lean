@@ -79,13 +79,12 @@ Sources: Duitama et al., Theorem 1, https://doi.org/10.1186/1471-2105-12-S1-S53.
 noncomputable def chromosome {S : Type*} [Fintype S] (h : HMM S Bool ℝ) (t : ℕ)
     (a : Option (Fin (t + 1) → Bool)) : ℝ :=
   likelihood (fairPrefix h)
-    (Stream'.cons a.isSome (a.elim (fun _ => false) (fun w i => extend t w i))).get (t + 1)
+    (Stream'.cons a.isSome (a.elim (Stream'.const false) (fun w i => extend t w i))).get (t + 1)
 
 private theorem chromosome_none {S : Type*} [Fintype S] (h : HMM S Bool ℝ) (t : ℕ) :
     chromosome h t none = 1 / 2 := by
-  change likelihood (fairPrefix h) (Stream'.cons false (fun _ => false)).get (t + 1) = _
-  rw [likelihood_fairPrefix]
-  simp [Stream'.get]
+  change likelihood (fairPrefix h) (Stream'.cons false (Stream'.const false)).get (t + 1) = _
+  simpa using likelihood_fairPrefix h false (Stream'.const false) t
 
 private theorem chromosome_some {S : Type*} [Fintype S] (h : HMM S Bool ℝ) (t : ℕ)
     (w : Fin (t + 1) → Bool) :
