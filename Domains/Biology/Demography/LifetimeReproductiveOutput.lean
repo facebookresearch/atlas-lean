@@ -37,8 +37,9 @@ positive order: almost every path is absorbed, every power of `L` is integrable,
 `ρ₁ = Nᵀ Z (P ∘ R₁)ᵀ 1` and
 `ρ_m = Nᵀ [Z (P ∘ R_m)ᵀ 1 + ∑_{k=1}^{m-1} (m choose k) (U ∘ R̃_{m-k})ᵀ ρ_k]`.
 
-`WantedExt.Biology.LifetimeReproductiveOutputWanted` states the variance, coefficient of variation,
-skewness and `R₀` of the lifetime output.
+`Domains.Biology.Demography.LifetimeReproductiveOutputStatistics` computes the variance,
+coefficient of variation, Crow's index and skewness of the lifetime output, and
+`WantedExt.Biology.LifetimeReproductiveOutputWanted` states its `R₀`.
 
 ## Implementation notes
 
