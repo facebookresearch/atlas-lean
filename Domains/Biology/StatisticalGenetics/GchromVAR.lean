@@ -6,7 +6,14 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import Mathlib.Algebra.BigOperators.Expect
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Probability.CDF
+public import Mathlib.Probability.Distributions.Gaussian.Real
+
+/-!
 # Bias-corrected weighted accessibility deviation (g-chromVAR)
 
 Let `X = (x_{ij})` be the `P × S` matrix of chromatin-accessibility fragment counts in peaks
@@ -43,22 +50,15 @@ The one-sided normal p-value of the z-score is the standard-normal upper tail `1
 (`oneSidedNormalPValue`, concretely
 `1 - ProbabilityTheory.cdf (ProbabilityTheory.gaussianReal 0 1) z`).
 
-The single wanted declaration `gchromVAR` packages the whole construction: under the
-validity hypotheses it returns the pair `(z_{jk}, p_{jk})` pinned by its defining equations.
+`gchromVAR` packages the whole construction: its domain consists of valid sample–trait pairs,
+and its value is the pair `(z_{jk}, p_{jk})` pinned by its defining equations. The real-valued
+formulas are total in Lean; the domain records when they describe the intended statistic.
 In Ulirsch et al. `B = 50` (`ulirschBackgroundCount`).
 
 Sources: J. C. Ulirsch, C. A. Lareau, E. L. Bao et al., "Interrogation of human hematopoiesis
 at single-cell and single-variant resolution", Nature Genetics 51 (2019),
 doi:10.1038/s41588-019-0362-6 (PMC6441389). Online Methods, g-chromVAR methodology.
 -/
-module
-
-public import Batteries.Util.ProofWanted
-public import Mathlib.Algebra.BigOperators.Expect
-public import Mathlib.Analysis.Real.Sqrt
-public import Mathlib.Basic.Real.Basic
-public import Mathlib.Probability.CDF
-public import Mathlib.Probability.Distributions.Gaussian.Real
 
 @[expose] public section
 
@@ -150,7 +150,7 @@ one-sided standard-normal p-value (`oneSidedNormalPValue`). In Ulirsch et al. th
 count is `B = 50` (`ulirschBackgroundCount`).
 
 Source: the g-chromVAR page, after Ulirsch et al. (2019), Online Methods. -/
-public def_wanted gchromVAR {P S T B : ℕ} (X : Fin P → Fin S → ℝ) (G : Fin P → Fin T → ℝ)
+noncomputable def gchromVAR {P S T B : ℕ} (X : Fin P → Fin S → ℝ) (G : Fin P → Fin T → ℝ)
     (β : Fin B → Fin P → Fin P) (gc : Fin P → ℝ) (εGC εAcc : ℝ)
     (hX : ∀ i j, 0 ≤ X i j) (hG : ∀ i k, 0 ≤ G i k)
     (htotal : 0 < ∑ i', ∑ j', X i' j')
@@ -162,6 +162,16 @@ public def_wanted gchromVAR {P S T B : ℕ} (X : Fin P → Fin S → ℝ) (G : F
     (hsd : 0 < backgroundSD (fun b => backgroundDeviation X G (expectedCounts X) β b j k)) :
     { zp : ℝ × ℝ //
       zp.1 = biasCorrectedEnrichment X G (expectedCounts X) β j k ∧
-      zp.2 = oneSidedNormalPValue zp.1 }
+      zp.2 = oneSidedNormalPValue zp.1 } :=
+  let admissible (q : Fin S × Fin T) : Prop :=
+    (∀ i j', 0 ≤ X i j') ∧ (∀ i k', 0 ≤ G i k') ∧ (0 < ∑ i, ∑ j', X i j') ∧
+      2 ≤ B ∧ backgroundMatched X β gc εGC εAcc ∧
+      (0 < ∑ i, expectedCounts X i q.1 * G i q.2) ∧
+      (∀ b, 0 < ∑ i, applyBackgroundMap (expectedCounts X) (β b) i q.1 * G i q.2) ∧
+      0 < backgroundSD (fun b => backgroundDeviation X G (expectedCounts X) β b q.1 q.2)
+  let score (q : {q : Fin S × Fin T // admissible q}) :=
+    biasCorrectedEnrichment X G (expectedCounts X) β q.val.1 q.val.2
+  let z := score ⟨(j, k), hX, hG, htotal, hB, hmatch, hdenom, hdenomBg, hsd⟩
+  ⟨(z, oneSidedNormalPValue z), rfl, rfl⟩
 
 end WantedExt.Biology.StatisticalGenetics.GchromVARWanted
