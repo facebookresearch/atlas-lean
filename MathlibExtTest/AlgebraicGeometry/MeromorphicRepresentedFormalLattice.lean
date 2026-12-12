@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import MathlibExt.AlgebraicGeometry.MeromorphicRepresentedFormalLattice
+import all MathlibExt.AlgebraicGeometry.MeromorphicRepresentedFormalLattice
 import Batteries.Tactic.Lint
 
 /-! # Integral vectors in the represented formal lattice -/
