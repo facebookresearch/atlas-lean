@@ -11,6 +11,7 @@ module
 public import MathlibExt.Combinatorics.SimpleGraph.GraphLimits.GraphonCounting
 public import MathlibExt.Probability.CorrelationInequalities.ContinuousFKG
 public import Mathlib.Data.Fin.Tuple.Take
+public import MathlibExt.Combinatorics.Finpartition.LabelPartition
 import MathlibExt.Combinatorics.SimpleGraph.GraphLimits.Graphon
 import MathlibExt.Combinatorics.SimpleGraph.GraphLimits.WeakRegularity
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
@@ -112,24 +113,16 @@ section Labels
 
 variable {V L : Type*} [Fintype V] [DecidableEq V] [DecidableEq L]
 
-/-- The relation "same label" of a labelling. -/
-private def labelSetoid (lab : V → L) : Setoid V where
-  r x y := lab x = lab y
-  iseqv := ⟨fun _ => rfl, Eq.symm, Eq.trans⟩
-
-private instance labelSetoid.decidableRel (lab : V → L) : DecidableRel (labelSetoid lab).r :=
-  fun x y => inferInstanceAs (Decidable (lab x = lab y))
-
 /-- **Partition into the fibres of a labelling.** For a labelling `lab : V → L` of a finite type,
 the partition of `V` whose parts are the nonempty fibres $\{v \in V : \mathrm{lab}(v) = s\}$:
 `Finpartition.ofSetoid` of the relation $\mathrm{lab}(x) = \mathrm{lab}(y)$. -/
-def labelPartition (lab : V → L) : Finpartition (Finset.univ : Finset V) :=
-  Finpartition.ofSetoid (labelSetoid lab)
+abbrev labelPartition (lab : V → L) : Finpartition (Finset.univ : Finset V) :=
+  Finpartition.labelPartition lab
 
 private lemma part_labelPartition (lab : V → L) (x : V) :
     (labelPartition lab).part x = Finset.univ.filter (fun y => lab y = lab x) := by
   ext y
-  rw [labelPartition, Finpartition.mem_part_ofSetoid_iff_rel]
+  rw [labelPartition, Finpartition.labelPartition, Finpartition.mem_part_ofSetoid_iff_rel]
   simp only [Finset.mem_filter, Finset.mem_univ, true_and]
   change lab x = lab y ↔ lab y = lab x
   exact eq_comm
