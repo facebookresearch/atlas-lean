@@ -26801,6 +26801,7 @@
   "WantedExt/Biology/ThreeCompartmentMammillaryWanted": {"to": "Biology/pharmacokinetics", "title": "Three-compartment pharmacokinetics"},
   "WantedExt/Biology/TreeGrassFireThresholdStabilityWanted": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
   "WantedExt/Biology/TreeHMMSpectralWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Allelic imbalance overdispersion"},
+  "WantedExt/Biology/TrioPoissonCountsWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Bayesian rare-variant detection"},
   "WantedExt/Biology/TruncatedGaussianPivotWanted": {"to": "Biology/cancer-genomics", "title": "Post-selection inference for changepoints"},
   "WantedExt/Biology/TruncatedSVDHeritabilityWanted": {"to": "Biology/statistical-genetics", "title": "GREML and Haseman–Elston estimation of SNP heritability"},
   "WantedExt/Biology/TubuloglomerularFeedbackWanted": {"to": "Biology/physiology/renal-and-epithelial-transport", "title": "Tubuloglomerular feedback and autoregulation"},
