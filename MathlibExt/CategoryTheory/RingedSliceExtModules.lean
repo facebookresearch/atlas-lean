@@ -132,13 +132,8 @@ theorem slice_unit_on_source (P : C) (B : Sheaf J AddCommGrpCat.{1}) :
 theorem slice_composition_on_source {P Q R : C} (f : P ⟶ Q) (g : Q ⟶ R)
     (B : Sheaf J AddCommGrpCat.{1}) :
     ((J).overMapPullbackComp AddCommGrpCat.{1} f g).hom.app (B.over R) =
-      𝟙 (B.over P) := by
-  apply Sheaf.hom_ext
-  ext U x
-  change B.obj.obj (op U.unop.left) at x
-  change (B.obj.map (𝟙 U.unop.left).op).hom x = x
-  rw [op_id, _root_.CategoryTheory.Functor.map_id]
-  rfl
+      𝟙 (B.over P) :=
+  slice_unit_on_source J P B
 
 /-- The fixed native Ext restriction preserves the original identity. -/
 theorem restriction_id (P : C) (n : ℕ) (e : LocalExt J O F P n) :

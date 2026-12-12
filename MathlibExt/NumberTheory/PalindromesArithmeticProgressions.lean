@@ -81,23 +81,34 @@ private theorem mirror_palindrome {b : ℕ} (hb : 2 ≤ b) {e : ℕ} (he : e ≤
   · simp
   · cases b.digits h <;> simp [List.append_assoc]
 
+-- The lower mirrored digits occupy strictly less than one unit of the leading half.
+private theorem mirror_bounds {b : ℕ} (hb : 2 ≤ b) (e x : ℕ) :
+    b ^ ((b.digits x).length - e) * x ≤ mirror b e x ∧
+      mirror b e x < b ^ ((b.digits x).length - e) * (x + 1) := by
+  let low := ((b.digits x).drop e).reverse
+  have hl : low.length = (b.digits x).length - e := by simp [low]
+  have hlt : Nat.ofDigits b low < b ^ low.length :=
+    Nat.ofDigits_lt_base_pow_length hb fun _ hi =>
+      Nat.digits_lt_base hb (List.mem_of_mem_drop (List.mem_reverse.mp hi))
+  rw [← hl, mirror]
+  change _ ≤ Nat.ofDigits b (low ++ b.digits x) ∧ Nat.ofDigits b (low ++ b.digits x) < _
+  rw [Nat.ofDigits_append, Nat.ofDigits_digits, Nat.mul_succ]
+  exact ⟨Nat.le_add_left _ _, by omega⟩
+
+/-- For `2 ≤ b` and `x < y`, the upper bound of `mirror_bounds` at `x` is at most its lower bound
+at `y`: `b ^ (len x - e) * (x + 1) ≤ b ^ (len y - e) * y`, where `len` is the base-`b` digit
+length. -/
+private theorem mirror_upper_le_lower {b : ℕ} (hb : 2 ≤ b) (e : ℕ) {x y : ℕ} (hxy : x < y) :
+    b ^ ((b.digits x).length - e) * (x + 1) ≤ b ^ ((b.digits y).length - e) * y := by
+  have hlen := Nat.sub_le_sub_right (Nat.le_length_digits_le b x y hxy.le) e
+  exact Nat.mul_le_mul (Nat.pow_le_pow_right (by omega) hlen) hxy
+
 private theorem mirror_strictMono {b : ℕ} (hb : 2 ≤ b) (e : ℕ) : StrictMono (mirror b e) := by
   intro h j hj
-  let low (x : ℕ) := ((b.digits x).drop e).reverse
-  have hlo (x : ℕ) : Nat.ofDigits b (low x) < b ^ (low x).length :=
-    Nat.ofDigits_lt_base_pow_length hb fun _ hx =>
-      Nat.digits_lt_base hb (List.mem_of_mem_drop (List.mem_reverse.mp hx))
-  have hlen : (low h).length ≤ (low j).length := by
-    simpa [low] using Nat.sub_le_sub_right (Nat.le_length_digits_le b h j hj.le) e
-  have hp : b ^ (low h).length ≤ b ^ (low j).length := Nat.pow_le_pow_right (by omega) hlen
-  change Nat.ofDigits b (low h ++ _) < Nat.ofDigits b (low j ++ _)
-  simp only [Nat.ofDigits_append, Nat.ofDigits_digits]
   calc
-    _ < b ^ (low h).length * (h + 1) := by
-      rw [Nat.mul_succ, add_comm]
-      exact Nat.add_lt_add_left (hlo h) _
-    _ ≤ b ^ (low j).length * j := Nat.mul_le_mul hp hj
-    _ ≤ _ := Nat.le_add_left _ _
+    mirror b e h < b ^ ((b.digits h).length - e) * (h + 1) := (mirror_bounds hb e h).2
+    _ ≤ b ^ ((b.digits j).length - e) * j := mirror_upper_le_lower hb e hj
+    _ ≤ mirror b e j := (mirror_bounds hb e j).1
 
 private theorem mirror_parity {b h e : ℕ} (hb : 2 ≤ b) (hh : 0 < h) (he : e ≤ 1) :
     (b.digits (mirror b e h)).length % 2 = e := by
@@ -253,8 +264,7 @@ private theorem odd_count_with_skips {b q : ℕ} (hbq : b ≡ 1 [MOD q]) (r n : 
         have H : (n + n / b + 1) + 1 ≡ 2 * (n / b + 1) [MOD q] := by
           rw [← he]
           exact (hbq.add_right 1).mul_right _
-        exact (Nat.ModEq.add_iff_right (Nat.ModEq.refl 1)).symm.trans
-          ⟨fun h => H.symm.trans h, fun h => H.trans h⟩
+        exact (Nat.ModEq.add_iff_right (Nat.ModEq.refl 1)).symm.trans (rel_congr_left H)
       simp only [hs, show n + 1 + (n / b + 1) = n + n / b + 1 + 1 by omega, countTo_succ,
         ← hstep]
       omega
@@ -268,6 +278,16 @@ private theorem odd_count {b q : ℕ} (hq : Odd q) (hbq : b ≡ 1 [MOD q]) (r n 
       residueCount q r (n + n / b) := by
   simpa only [Nat.two_mul_modEq_iff_of_odd hq, residueCount] using odd_count_with_skips hbq r n
 
+private theorem mirror_zero_modEq {b q : ℕ} (hb : 2 ≤ b) (hbq : b ≡ 1 [MOD q]) (x : ℕ) :
+    mirror b 0 x ≡ 2 * x [MOD q] := by
+  simpa [two_mul] using mirror_modEq hb hbq 0 x
+
+/-- For any natural number `x`, if `2 ≤ b` and `b ≡ 1 [MOD q]`, then `mirror b 1 x` is congruent
+to `x + x / b` modulo `q`. -/
+private theorem mirror_one_modEq {b q : ℕ} (hb : 2 ≤ b) (hbq : b ≡ 1 [MOD q]) (x : ℕ) :
+    mirror b 1 x ≡ x + x / b [MOD q] := by
+  simpa using mirror_modEq hb hbq 1 x
+
 private theorem count_identity {b q : ℕ} (hb : 2 ≤ b) (hq : Odd q) (hbq : b ≡ 1 [MOD q])
     (m r : ℕ) :
     let E := cutoff b 0 m
@@ -278,12 +298,10 @@ private theorem count_identity {b q : ℕ} (hb : 2 ≤ b) (hq : Odd q) (hbq : b 
   dsimp only
   rw [count_split hb, add_assoc]
   have he (h : ℕ) : mirror b 0 h ≡ r [MOD q] ↔ h ≡ ((q + 1) / 2) * r [MOD q] := by
-    have H : mirror b 0 h ≡ 2 * h [MOD q] := by simpa [two_mul] using mirror_modEq hb hbq 0 h
     rw [← Nat.two_mul_modEq_iff_of_odd hq]
-    exact ⟨H.symm.trans, H.trans⟩
-  have ho (h : ℕ) : mirror b 1 h ≡ r [MOD q] ↔ h + h / b ≡ r [MOD q] := by
-    have H : mirror b 1 h ≡ h + h / b [MOD q] := by simpa using mirror_modEq hb hbq 1 h
-    exact ⟨H.symm.trans, H.trans⟩
+    exact rel_congr_left (mirror_zero_modEq hb hbq h)
+  have ho (h : ℕ) : mirror b 1 h ≡ r [MOD q] ↔ h + h / b ≡ r [MOD q] :=
+    rel_congr_left (mirror_one_modEq hb hbq h)
   simpa only [residueCount, countTo, he, ho, add_right_inj] using
     congrArg (fun k => residueCount q (((q + 1) / 2) * r) (cutoff b 0 m) + k)
       (odd_count hq hbq r (cutoff b 1 m))
@@ -327,20 +345,6 @@ private theorem cutoff_base_pow {b k e : ℕ} (hb : 2 ≤ b) (hk : 1 ≤ k) (he 
     omega
   exact le_antisymm ((hcut _).mp le_rfl) ((hcut _).mpr le_rfl)
 
--- The lower mirrored digits occupy strictly less than one unit of the leading half.
-private theorem mirror_bounds {b : ℕ} (hb : 2 ≤ b) (e x : ℕ) :
-    b ^ ((b.digits x).length - e) * x ≤ mirror b e x ∧
-      mirror b e x < b ^ ((b.digits x).length - e) * (x + 1) := by
-  let low := ((b.digits x).drop e).reverse
-  have hl : low.length = (b.digits x).length - e := by simp [low]
-  have hlt : Nat.ofDigits b low < b ^ low.length :=
-    Nat.ofDigits_lt_base_pow_length hb fun _ hi =>
-      Nat.digits_lt_base hb (List.mem_of_mem_drop (List.mem_reverse.mp hi))
-  rw [← hl, mirror]
-  change _ ≤ Nat.ofDigits b (low ++ b.digits x) ∧ Nat.ofDigits b (low ++ b.digits x) < _
-  rw [Nat.ofDigits_append, Nat.ofDigits_digits, Nat.mul_succ]
-  exact ⟨Nat.le_add_left _ _, by omega⟩
-
 private theorem active_cutoff {b m k : ℕ} (hb : 2 ≤ b) (hk : (b.digits m).length = k + 1) :
     let H := m / b ^ ((k + 1) / 2)
     let e := (k + 1) % 2
@@ -357,22 +361,19 @@ private theorem active_cutoff {b m k : ℕ} (hb : 2 ≤ b) (hk : (b.digits m).le
   have hhi : m < (H + 1) * b ^ t := (Nat.div_lt_iff_lt_mul ht).mp (Nat.lt_succ_self H)
   have below (x : ℕ) (hx : x < H) : x ≤ cutoff b e m := by
     apply (le_cutoff hb).mpr
-    have hlen' : (b.digits x).length - e ≤ t := hlen ▸
-      Nat.sub_le_sub_right (Nat.le_length_digits_le b x H hx.le) e
     calc
       mirror b e x ≤ b ^ ((b.digits x).length - e) * (x + 1) := (mirror_bounds hb e x).2.le
-      _ ≤ b ^ t * H := Nat.mul_le_mul (Nat.pow_le_pow_right (by omega) hlen') (by omega)
+      _ ≤ b ^ t * H := by
+        rw [← hlen]
+        exact mirror_upper_le_lower hb e hx
       _ ≤ m := by rwa [mul_comm]
   have above (x : ℕ) (hx : H < x) : ¬ x ≤ cutoff b e m := by
     rw [le_cutoff hb]
-    have hlen' : t ≤ (b.digits x).length - e := hlen ▸
-      Nat.sub_le_sub_right (Nat.le_length_digits_le b H x hx.le) e
     apply not_le_of_gt
     calc
       m < (H + 1) * b ^ t := hhi
-      _ ≤ b ^ ((b.digits x).length - e) * x := by
-        rw [mul_comm (H + 1)]
-        exact Nat.mul_le_mul (Nat.pow_le_pow_right (by omega) hlen') (by omega)
+      _ = b ^ ((b.digits H).length - e) * (H + 1) := by rw [hlen, mul_comm]
+      _ ≤ b ^ ((b.digits x).length - e) * x := mirror_upper_le_lower hb e hx
       _ ≤ mirror b e x := (mirror_bounds hb e x).1
   change cutoff b e m + 1 = H + (if mirror b e H ≤ m then 1 else 0)
   have hup : cutoff b e m ≤ H := by
@@ -407,16 +408,12 @@ private theorem inactive_cutoff {b m k : ℕ} (hb : 2 ≤ b) (hk : (b.digits m).
 
 private theorem mirror_center_modEq {b q : ℕ} (hb : 2 ≤ b) (hbq : b ≡ 1 [MOD q]) (x : ℕ) :
     mirror b 1 x ≡ 2 * (x / b) + x % b [MOD q] := by
-  have h : mirror b 1 x ≡ x + x / b [MOD q] := by simpa using mirror_modEq hb hbq 1 x
+  have h := mirror_one_modEq hb hbq x
   have hx : x ≡ x / b + x % b [MOD q] := by
     calc
       x = b * (x / b) + x % b := (Nat.div_add_mod x b).symm
       _ ≡ x / b + x % b [MOD q] := by simpa using (hbq.mul_right (x / b)).add_right (x % b)
   simpa only [two_mul, add_right_comm] using h.trans (hx.add_right (x / b))
-
-private theorem mirror_zero_modEq {b q : ℕ} (hb : 2 ≤ b) (hbq : b ≡ 1 [MOD q]) (x : ℕ) :
-    mirror b 0 x ≡ 2 * x [MOD q] := by
-  simpa [two_mul] using mirror_modEq hb hbq 0 x
 
 private theorem count_mirror_range (n : ℕ) (p : ℕ → Prop) [DecidablePred p] :
     Nat.count p (n + 1) = countTo n p + if p 0 then 1 else 0 := by
@@ -467,12 +464,10 @@ public theorem palindromeAPCount_base_pow_add_skipped_eq {b k q : ℕ} (hb : 2 �
     have hp : 0 < t * b := by positivity
     rw [add_mul, one_mul, mul_comm b t]
     omega
-  have he (h : ℕ) : (mirror b 0 h ≡ r [MOD q]) ↔ (2 * h ≡ r [MOD q]) := by
-    have H : mirror b 0 h ≡ 2 * h [MOD q] := by simpa [two_mul] using mirror_modEq hb hbq 0 h
-    exact ⟨H.symm.trans, H.trans⟩
-  have ho (h : ℕ) : (mirror b 1 h ≡ r [MOD q]) ↔ (h + h / b ≡ r [MOD q]) := by
-    have H : mirror b 1 h ≡ h + h / b [MOD q] := by simpa using mirror_modEq hb hbq 1 h
-    exact ⟨H.symm.trans, H.trans⟩
+  have he (h : ℕ) : (mirror b 0 h ≡ r [MOD q]) ↔ (2 * h ≡ r [MOD q]) :=
+    rel_congr_left (mirror_zero_modEq hb hbq h)
+  have ho (h : ℕ) : (mirror b 1 h ≡ r [MOD q]) ↔ (h + h / b ≡ r [MOD q]) :=
+    rel_congr_left (mirror_one_modEq hb hbq h)
   rw [count_split hb, cutoff_base_pow hb hk (by decide), cutoff_base_pow hb hk (by decide)]
   simp only [countTo, Nat.add_zero, hpow, he, ho, add_assoc]
   congr 1
@@ -585,9 +580,9 @@ public theorem palindromeAPCount_eq_prefix_counts {b m q r k : ℕ} (hb : 2 ≤ 
     · simp [hc, Nat.count_succ, hcopy]
     · simp [hc]
   have he (x : ℕ) : (mirror b 0 x ≡ r [MOD q]) ↔ (2 * x ≡ r [MOD q]) :=
-    ⟨(mirror_zero_modEq hb hbq x).symm.trans, (mirror_zero_modEq hb hbq x).trans⟩
+    rel_congr_left (mirror_zero_modEq hb hbq x)
   have ho (x : ℕ) : (mirror b 1 x ≡ r [MOD q]) ↔ (2 * (x / b) + x % b ≡ r [MOD q]) :=
-    ⟨(mirror_center_modEq hb hbq x).symm.trans, (mirror_center_modEq hb hbq x).trans⟩
+    rel_congr_left (mirror_center_modEq hb hbq x)
   have hz₂ : (if r = 0 then 2 else 0 : ℕ) =
       (if r = 0 then 1 else 0) + (if r = 0 then 1 else 0) := by
     split <;> decide

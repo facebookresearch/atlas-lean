@@ -116,34 +116,17 @@ lemma bc69_leaf_card_le_boundary_subtype (R : ℕ) {S : Set (Site d)} [Fintype (
 lemma bc69_single_edge_degree {V : Type*} [Fintype V] [DecidableEq V] (a b : V) (hab : a ≠ b)
     [DecidableRel (SimpleGraph.fromEdgeSet {s(a,b)}).Adj] :
     (SimpleGraph.fromEdgeSet {s(a,b)}).degree a = 1 := by
-  classical
-  rw [← SimpleGraph.card_neighborFinset_eq_degree, SimpleGraph.neighborFinset_eq_filter]
-  have hset : (Finset.univ.filter (fun w => (SimpleGraph.fromEdgeSet {s(a,b)}).Adj a w)) = {b} := by
-    ext w
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton,
-      SimpleGraph.fromEdgeSet_adj, Set.mem_singleton_iff, Sym2.eq_iff]
-    constructor
-    · rintro ⟨(⟨-, rfl⟩ | ⟨rfl, rfl⟩), hne⟩
-      · rfl
-      · exact absurd rfl hne
-    · rintro rfl; exact ⟨by tauto, hab⟩
-  rw [hset]; simp
+  refine SimpleGraph.degree_eq_one_iff_existsUnique_adj.mpr
+    ⟨b, (SimpleGraph.fromEdgeSet_adj _).mpr ⟨Set.mem_singleton_iff.mpr rfl, hab⟩, ?_⟩
+  intro w hw
+  exact Sym2.congr_right.mp (Set.mem_singleton_iff.mp ((SimpleGraph.fromEdgeSet_adj _).mp hw).1)
 
 lemma bc69_single_edge_degree_b {V : Type*} [Fintype V] [DecidableEq V] (a b : V) (hab : a ≠ b)
     [DecidableRel (SimpleGraph.fromEdgeSet {s(a,b)}).Adj] :
     (SimpleGraph.fromEdgeSet {s(a,b)}).degree b = 1 := by
   classical
-  rw [← SimpleGraph.card_neighborFinset_eq_degree, SimpleGraph.neighborFinset_eq_filter]
-  have hset : (Finset.univ.filter (fun w => (SimpleGraph.fromEdgeSet {s(a,b)}).Adj b w)) = {a} := by
-    ext w
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton,
-      SimpleGraph.fromEdgeSet_adj, Set.mem_singleton_iff, Sym2.eq_iff]
-    constructor
-    · rintro ⟨(⟨rfl, rfl⟩ | ⟨-, rfl⟩), hne⟩
-      · exact absurd rfl hne
-      · rfl
-    · rintro rfl; exact ⟨by tauto, Ne.symm hab⟩
-  rw [hset]; simp
+  convert bc69_single_edge_degree b a hab.symm using 2
+  rw [Sym2.eq_swap]
 
 lemma bc69_single_edge_acyclic {V : Type*} [DecidableEq V] (a b : V) (hab : a ≠ b) :
     (SimpleGraph.fromEdgeSet {s(a,b)}).IsAcyclic := by

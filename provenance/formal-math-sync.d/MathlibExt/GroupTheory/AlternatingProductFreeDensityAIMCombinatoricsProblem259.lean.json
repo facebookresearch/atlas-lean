@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/GroupTheory/AlternatingProductFreeDensityAIMCombinatoricsProblem259.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "568efdc171619593dad8fbdd1f0fa5649686aaef8a88a9ab48bbc7d85e0fd24f", "rationale": "Moved `productFreeAlternatingDensityTendsToZero` from WantedExt/GroupTheory/AlternatingProductFreeDensityAIMCombinatoricsProblem259Wanted.lean when `productFreeAlternatingDensityTendsToZero_holds` was proved, preserving their names, definitions and statements."}
-  ]
-}

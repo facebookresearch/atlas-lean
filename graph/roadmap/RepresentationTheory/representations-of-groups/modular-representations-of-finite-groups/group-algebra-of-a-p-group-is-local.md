@@ -1,0 +1,20 @@
+# The group algebra of a finite p-group in characteristic p is local
+
+Let $k$ be a field of prime characteristic $p$ and let $P$ be a finite $p$-group. The ring $k[P]$ is local: it has a unique maximal left ideal.
+
+## Depends on
+
+- [Group algebra of a finite group](group-algebra-of-a-finite-group.md)
+- [Field](../../../Algebra/rings-and-fields/field.md)
+- [A finite group is a p-group exactly when its order is a power of p](../../../GroupTheory/finite-p-groups/basic-structure-of-finite-p-groups/a-finite-group-is-a-p-group-exactly-when-its-order-is-a-power-of-p.md)
+- [A unital ring is local precisely when its radical quotient is a division ring](locality-and-the-radical-quotient.md)
+
+## Proof depends on
+
+- [The radical of a finite p-group algebra is the augmentation ideal](radical-of-a-p-group-algebra.md)
+- [Augmentation ideal of a group algebra](group-algebra-augmentation-ideal.md)
+- [A unital ring is local precisely when its radical quotient is a division ring](locality-and-the-radical-quotient.md)
+
+## Sources
+
+- Peter Webb, [*A Course in Finite Group Representation Theory*](https://www-users.cse.umn.edu/~webb/RepBook/RepBookLatex.pdf), author’s prepublication version of 23 February 2016, §11.1, paragraph after the proof of Proposition 11.1.3, p. 190.

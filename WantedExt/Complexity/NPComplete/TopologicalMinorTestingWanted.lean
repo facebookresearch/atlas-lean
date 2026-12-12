@@ -119,8 +119,8 @@ public theorem_wanted topologicalMinorTesting_mem_NP :
 /-- **SAT reduces to TOPOLOGICAL MINOR TESTING.** The reduction is polynomial-time and preserves
 the decision on every bit string.
 
-For the underlying NP-hardness result: Garey and Johnson (1979), [OPEN2] comment, [GT37]; Karp
-(1972). -/
+Grohe, Kawarabayashi, Marx and Wollan (2011), §1, first paragraph, for the variable-pattern decision
+problem and its Hamiltonian-cycle special case; Karp (1972) for Hamiltonian circuit. -/
 public theorem_wanted satDec_polyManyOneRed_topologicalMinorTesting :
     Cslib.Complexity.PolyManyOneRed
       Cslib.CookLevin.satDec topologicalMinorTestingDec

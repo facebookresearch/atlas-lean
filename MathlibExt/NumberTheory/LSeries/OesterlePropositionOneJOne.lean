@@ -13,6 +13,8 @@ public import MathlibExt.Analysis.MellinInverseKernelTimesTransforms
 public import MathlibExt.NumberTheory.LSeries.OesterleDominatingSeriesBound
 public import MathlibExt.Analysis.SpecialFunctions.Gamma.IteratedDerivOne
 public import MathlibExt.NumberTheory.Harmonic.EulerMascheroniDecimal
+public import MathlibExt.NumberTheory.ImaginaryQuadraticDiscriminant
+public import MathlibExt.NumberTheory.QuadraticForms.GaussClassNumberTotient
 import all MathlibExt.NumberTheory.LSeries.OesterlePropositionOneJOneMoments
 import Mathlib.MeasureTheory.Integral.Pi
 import Mathlib.Analysis.Real.Pi.Bounds
@@ -252,5 +254,36 @@ theorem oesterle_jOne_le (h : ℕ) {d M U : ℝ} (hd : 0 < d) (hM : 0 < M) (hU :
         rw [hsum]; gcongr
     _ = M / 72 * h ^ 2 / √U * (|Real.log (d * M / U)| + 3) ^ 4 := by
         rw [hYdef]; ring
+
+/-- **Oesterlé's Proposition 1 a): the bound for `J₁`.** There is a constant `c₄` depending only on
+`M` with the following property. let `-d` be a fundamental discriminant with `d > 4`, `Q_d^{réd}`
+the finite set of Gauss-reduced
+forms `q = (a, b, c)` with `b² - 4ac = -d`, `h = |Q_d^{réd}|` and `a(q) = a`, let `M > 0`,
+`γ(s) = M^s Γ(s)²`, `U ≥ 1` and `σ > 1`. Then
+$$J_1 = h^2 \int_{\sigma-i\infty}^{\sigma+i\infty} d^{s - 1/2} \gamma(s + \tfrac12) U^{-s} s^2
+  (s - \tfrac12)^{-5}\,\frac{ds}{2\pi i} \le c_4 \frac{h^2}{\sqrt U}
+  \Bigl(\Bigl|\log\frac{dM}{U}\Bigr| + 3\Bigr)^4.$$
+
+Here the line integral is `(2π)⁻¹ ∫_ℝ … dt` on `s = σ + it`, and `≤` is the order of
+`ComplexOrder` (so `J₁` is real). Oesterlé gives the value `c₄ = M/96`; `oesterle_jOne_le` proves
+`c₄ = M/72`, which is the constant taken here.
+
+Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
+exposé 631, Astérisque 121–122 (1985), 309–323, §3.4, Proposition 1 a) and its proof (pp. 317–318).
+-/
+theorem exists_oesterle_jOne_le_of_reducedForms :
+    ∃ c₄ : ℝ → ℝ, ∀ {d : ℤ},
+        ImaginaryQuadraticDiscriminant.IsFundamentalImaginaryQuadraticDiscriminant (-d) → 4 < d →
+      ∀ {M : ℝ}, 0 < M → ∀ {U : ℝ}, 1 ≤ U → ∀ {σ : ℝ}, 1 < σ →
+      ((reducedFormsOfDiscriminant (-d)).card : ℂ) ^ 2 * ((1 / (2 * Real.pi)) • ∫ t : ℝ,
+        ((d : ℝ) : ℂ) ^ ((σ : ℂ) + t * I - 1 / 2) *
+          ((M : ℂ) ^ ((σ : ℂ) + t * I + 1 / 2) * Gamma ((σ : ℂ) + t * I + 1 / 2) ^ 2) *
+          (U : ℂ) ^ (-((σ : ℂ) + t * I)) * ((σ : ℂ) + t * I) ^ 2 *
+          (((σ : ℂ) + t * I - 1 / 2) ^ 5)⁻¹) ≤
+      ((c₄ M * ((reducedFormsOfDiscriminant (-d)).card : ℝ) ^ 2 / √U * (|Real.log (d * M / U)| +
+          3) ^ 4 : ℝ) : ℂ) := by
+  refine ⟨fun M => M / 72, fun {d} _ hd {M} hM {U} hU {σ} hσ => ?_⟩
+  have h4 : (4 : ℝ) < d := by exact_mod_cast hd
+  exact oesterle_jOne_le _ (by linarith) hM (by linarith) (by linarith)
 
 end MetaMathlibExt

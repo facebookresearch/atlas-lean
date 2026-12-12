@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/SimpleTwoThreeGeneratedCardinalityKourovka4Problem60Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f6f549585ce21aab8baefd2cf6310a8bb7a612eafd0a4a3f52973c0c28934ec9", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "f41a123bbe4798f482cff55c5e1c4f95da646aaa37de8dfd41a54e93546552bb"}
-  ]
-}
