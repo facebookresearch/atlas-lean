@@ -23,7 +23,7 @@ Probabilistic classes (RP, BPP), Arthur–Merlin and interactive proofs (AM, MA,
 - [BQP error reduction](bqp-error-reduction.md)
 - [History-state completeness bound](history-state-completeness-bound.md)
 - [Propagation Hamiltonian spectral gap](propagation-hamiltonian-spectral-gap.md)
-- [Quantum interaction semantics](quantum-interaction-semantics.md)
+- [Quantum interaction semantics](quantum-interaction/README.md)
 - [Quantum interactive proofs (QIP) and IP subset QIP](quantum-interactive-proofs-and-ip-subset-qip.md)
 - [QMA error reduction by parallel repetition](qma-error-reduction-by-parallel-repetition.md)
 - [BQP is contained in QIP](bqp-is-contained-in-qip.md)

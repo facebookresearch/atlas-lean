@@ -5,7 +5,11 @@ For a polynomially bounded $m(n)$ and $0 \le s < c \le 1$, a promise problem $(L
 ## Depends on
 
 - [Quantum interactive proofs (QIP) and IP subset QIP](../../quantum-interactive-proofs-and-ip-subset-qip.md)
-- [Quantum interaction semantics](../../quantum-interaction-semantics.md)
+- [Acceptance probability for a fixed prover](../../quantum-interaction/acceptance-probability.md)
+
+## Proof depends on
+
+None.
 
 ## Sources
 

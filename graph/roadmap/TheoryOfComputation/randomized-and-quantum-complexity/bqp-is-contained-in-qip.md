@@ -15,7 +15,7 @@ verifier's own circuit accepts, which is at least $2/3$ on inputs in the languag
 
 ## Proof depends on
 
-- [Quantum interaction semantics](quantum-interaction-semantics.md)
+- [Acceptance probability for a fixed prover](quantum-interaction/acceptance-probability.md)
 
 ## Sources
 
