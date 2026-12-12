@@ -4,7 +4,7 @@ A valuation $v$ on bundles of items satisfies *gross substitutes* if for any pri
 
 ## Depends on
 
-- [Combinatorial auction LP relaxation and Walrasian equilibrium](combinatorial-auction-lp-relaxation-and-walrasian-equilibrium.md)
+- [Combinatorial auction LP relaxation and its dual](combinatorial-auction-lp-relaxation-and-walrasian-equilibrium.md)
 
 ## Sources
 
