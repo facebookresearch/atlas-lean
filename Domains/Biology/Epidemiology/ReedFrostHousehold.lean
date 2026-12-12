@@ -102,7 +102,8 @@ def escapeProb (ρ : ℝ≥0) : I :=
 /-- **Reed–Frost chain-binomial epidemic.** The law of the next `g` generation sizes from
 `m` infectives and `s` susceptibles, with pairwise escape probability `q ∈ [0, 1]`. Time advances
 in discrete generations, each representing one serial interval; an infective is infectious for one
-generation, and each infective makes adequate contact with each susceptible independently with probability `1 - q`. Thus a susceptible
+generation, and each infective makes adequate contact with each susceptible independently with
+probability `1 - q`. Thus a susceptible
 escapes a generation of `m` infectives with probability `q ^ m`, and the next generation size has
 law `Bin(s, 1 - q ^ m)`. After a next generation of size `j`, the state becomes `j` infectives and
 `s - j` susceptibles. Consequently `generationsLaw q g m s` is the law of the list
