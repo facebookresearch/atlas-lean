@@ -354,7 +354,9 @@ def splitNetwork : ReactionNetwork (Fin 3) (Fin 3) where
 /-- At unit rates and positive core concentration `X = 1`, the non-interacting set `{A,B}`
 in `splitNetwork` has one connected component (`A → B` and `B → A`). If partitioned instead
 into singletons, each singleton has both a creation and a destruction reaction, hence both
-arrows to and from its auxiliary vertex. Yet the full steady-state equations hold exactly
+arrows to and from its auxiliary vertex: on each two-vertex augmented graph every vertex
+reaches every other. Here `false` denotes the auxiliary vertex and `true` the species. Yet the
+full steady-state equations hold exactly
 at `A = B = 0`. In particular a nonnegative steady state with positive core exists but no
 strictly positive one does at that same core value.
 
@@ -367,8 +369,20 @@ theorem arbitraryPartition_counterexample :
       splitNetwork.src 1 1 = 1 ∧ splitNetwork.prod 1 0 = 1) ∧
     (∀ i : Fin 2, (∃ r, splitNetwork.src r i.castSucc = 0 ∧ splitNetwork.prod r i.castSucc = 1) ∧
       (∃ r, splitNetwork.src r i.castSucc = 1 ∧ splitNetwork.prod r i.castSucc = 0)) ∧
+    (∀ (i : Fin 2) (v w : Bool), Relation.ReflTransGen (fun a b : Bool =>
+      a ≠ b ∧ ∃ r, splitNetwork.src r i.castSucc = a.toNat ∧
+        splitNetwork.prod r i.castSucc = b.toNat) v w) ∧
     ∀ a b : ℝ, splitNetwork.massActionField (fun _ => 1) ![a,b,1] = 0 ↔ a = 0 ∧ b = 0 := by
-  refine ⟨by decide, by decide, by decide, fun a b => ?_⟩
+  have hio : ∀ i : Fin 2,
+      (∃ r, splitNetwork.src r i.castSucc = 0 ∧ splitNetwork.prod r i.castSucc = 1) ∧
+      (∃ r, splitNetwork.src r i.castSucc = 1 ∧ splitNetwork.prod r i.castSucc = 0) := by decide
+  refine ⟨by decide, by decide, hio, ?_, fun a b => ?_⟩
+  · intro i v w
+    cases v <;> cases w
+    · exact .refl
+    · exact .single ⟨by decide, (hio i).1⟩
+    · exact .single ⟨by decide, (hio i).2⟩
+    · exact .refl
   have hfield : splitNetwork.massActionField (fun _ => 1) ![a,b,1] = ![b-a,a-2*b,0] := by
     ext i
     fin_cases i <;> norm_num [ReactionNetwork.massActionField, splitNetwork,

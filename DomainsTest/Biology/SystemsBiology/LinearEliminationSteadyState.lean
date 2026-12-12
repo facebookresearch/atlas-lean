@@ -14,10 +14,10 @@ open SystemsBiology.LinearElimination
 
 -- The nonnegative full fiber exists, while its strictly positive part is empty.
 example : splitNetwork.massActionField (fun _ => 1) ![0,0,1] = 0 :=
-  (arbitraryPartition_counterexample.2.2.2 0 0).2 ⟨rfl, rfl⟩
+  (arbitraryPartition_counterexample.2.2.2.2 0 0).2 ⟨rfl, rfl⟩
 
 example (a b : ℝ) (ha : 0 < a) : splitNetwork.massActionField (fun _ => 1) ![a,b,1] ≠ 0 :=
-  fun h => ha.ne' ((arbitraryPartition_counterexample.2.2.2 a b).1 h).1
+  fun h => ha.ne' ((arbitraryPartition_counterexample.2.2.2.2 a b).1 h).1
 
 -- In the one-way open block, the root is the auxiliary vertex and the real species is transient.
 private def drain : Unit → Transfer Unit Bool := fun _ => ⟨false, true, 0, 0, 1⟩
