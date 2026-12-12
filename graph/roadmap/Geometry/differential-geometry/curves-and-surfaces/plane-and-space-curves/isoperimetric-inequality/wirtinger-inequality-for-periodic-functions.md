@@ -20,6 +20,8 @@ The form for functions vanishing at both ends of $[0,\pi]$ is [Wirtinger's inequ
 
 Source: A. Treibergs, *Inequalities that Imply the Isoperimetric Inequality*, lecture notes, University of Utah, version of March 4, 2002, [§6, Theorem (Wirtinger's inequality), pp. 11–12](https://www.math.utah.edu/~treiberg/isoperim/isop.pdf#page=11).
 
+Source: As stated in Tatiana Toro, [*The isoperimetric problem*, Part III, “Wirtinger inequality”, unnumbered theorem and proof, PDF pp. 6–7](https://sites.math.washington.edu/~toro/Courses/20-21/MSF/5-5-2021.pdf#page=6), Mathematics Sin Fronteras, University of Washington, 5 May 2021: the mean-subtracted inequality for $2\pi$-periodic piecewise $C^1$ functions and its equality case.
+
 ## Proof depends on
 
 - [Parseval's identity on the circle](../../../../../Analysis/harmonic-analysis/fourier-series/convergence-of-fourier-series/parseval-identity-on-the-circle.md)
