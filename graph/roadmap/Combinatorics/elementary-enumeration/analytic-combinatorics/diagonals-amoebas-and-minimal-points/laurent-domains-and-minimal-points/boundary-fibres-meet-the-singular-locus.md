@@ -12,7 +12,7 @@ Let $A,H\in\mathbb C[z_1,\ldots,z_n]$ be relatively prime, with $n\ge 1$ and $H\
 - [Logarithmic convexity of Laurent convergence](log-convex-laurent-convergence.md)
 - [Laurent representation over a convex logarithmic base](laurent-representation.md)
 - [Laurent coefficients from a log-modulus fibre](laurent-coefficients-on-a-fibre.md)
-- [Nonremovable singularities of a reduced rational function](singular-locus-of-reduced-rational-function.md)
+- [Nonremovable singularities of a reduced rational function](nonremovable-singularities-of-reduced-rational-functions.md)
 
 ## Sources
 

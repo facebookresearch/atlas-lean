@@ -15,7 +15,7 @@ Let $F=P/Q$ be reduced in $d\ge2$ variables, and let $a_r$ be the coefficients o
 
 - [Laurent coefficients from a log-modulus fibre](../../diagonals-amoebas-and-minimal-points/laurent-domains-and-minimal-points/laurent-coefficients-on-a-fibre.md)
 - [Logarithmic convexity of Laurent convergence](../../diagonals-amoebas-and-minimal-points/laurent-domains-and-minimal-points/log-convex-laurent-convergence.md)
-- [Nonremovable singularities of a reduced rational function](../../diagonals-amoebas-and-minimal-points/laurent-domains-and-minimal-points/singular-locus-of-reduced-rational-function.md)
+- [Nonremovable singularities of a reduced rational function](../../diagonals-amoebas-and-minimal-points/laurent-domains-and-minimal-points/nonremovable-singularities-of-reduced-rational-functions.md)
 - [Convergence-boundary fibres meet the singular locus](../../diagonals-amoebas-and-minimal-points/laurent-domains-and-minimal-points/boundary-fibres-meet-the-singular-locus.md)
 - [Inverse function theorem on manifolds](../../../../../Geometry/differential-geometry/differentiable-manifolds/diffeomorphisms-and-local-diffeomorphisms/of-is-invertible-mfderiv.md)
 - [Logarithmic equations for a smooth critical point](logarithmic-critical-equations.md)
