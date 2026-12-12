@@ -6,7 +6,7 @@ On graphs without the connectivity and degree restrictions, Berkholz writes that
 
 ## Expansion
 
-A good expansion gives pages for connected graphs of maximum degree at most three, the joint $k$-dimensional Weisfeiler–Leman refinement, the graph and dimension encodings, and EXPTIME and polynomial-time many-one reductions in the finite multitape model, and states the upper bound and the hardness for this restricted class on their own pages, separately from the [unrestricted statement](variable-dimension-wl-equivalence-exptime-complete.md). It gives pages to the results the sources prove on unrestricted graphs, Seppelt's Theorem 5 and Lichter, Raßmann and Schweitzer's Theorem 19.
+A good expansion gives pages for connected graphs of maximum degree at most three, the joint $k$-dimensional Weisfeiler–Leman refinement, the graph and dimension encodings, and EXPTIME and polynomial-time many-one reductions in the finite multitape model, and states the upper bound and the hardness for this restricted class on their own pages, separately from the [unrestricted statement](variable-dimension-wl-equivalence-exptime-completeness.md). It gives pages to the results the sources prove on unrestricted graphs, Seppelt's Theorem 5 and Lichter, Raßmann and Schweitzer's Theorem 19.
 
 ## Depends on
 
