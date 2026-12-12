@@ -26,6 +26,7 @@ objective `c`, maximize `cᵀ v` subject to `S v = 0` and `ℓ ≤ v ≤ u`.
 * `dualFeasible` and `dualValue` give the dual linear program.
 * `knockoutLower`, `knockoutUpper` and `IsPredictedLethal` give the bounds of a gene knockout
   and the model's prediction of lethality.
+* `exampleValue` is the optimal value of the page's one-metabolite example.
 * `fluxBalance_linearProgram` states the page's five parts: the feasible polyhedron, attainment
   at a vertex and the optimal face, flux variability, monotonicity in the bounds, and duality
   with the optimal metabolite prices as supergradients of the optimal value, including the
@@ -95,23 +96,10 @@ def IsPredictedLethal (S : Matrix (Fin m) (Fin n) ℝ) (ℓ u : Fin n → EReal)
   feasibleSet S (knockoutLower ℓ K) (knockoutUpper u K) 0 = ∅ ∨
     optimalValue S (knockoutLower ℓ K) (knockoutUpper u K) c 0 = 0
 
-/-- The stoichiometric matrix `(1 -1)` of the example in part 5 of `fluxBalance_linearProgram`:
-one metabolite, produced by reaction `v₁` and consumed by reaction `v₂`. -/
-def exampleMatrix : Matrix (Fin 1) (Fin 2) ℝ := Matrix.of ![![1, -1]]
-
-/-- The lower bounds `0` of the example. -/
-noncomputable def exampleLower : Fin 2 → EReal := 0
-
-/-- The upper bounds `1` of the example. -/
-noncomputable def exampleUpper : Fin 2 → EReal := 1
-
-/-- The objective `v₁` of the example. -/
-def exampleObjective : Fin 2 → ℝ := ![1, 0]
-
 /-- The optimal value `z*(b)` of the example, maximizing `v₁` subject to `v₁ - v₂ = b` and
-`0 ≤ v₁, v₂ ≤ 1`. -/
+`0 ≤ v₁, v₂ ≤ 1`: stoichiometric matrix `(1 -1)`, bounds `0` and `1`, objective `(1, 0)`. -/
 noncomputable def exampleValue (b : Fin 1 → ℝ) : EReal :=
-  optimalValue exampleMatrix exampleLower exampleUpper exampleObjective b
+  optimalValue (Matrix.of ![![1, -1]]) 0 1 ![1, 0] b
 
 /-- **Flux balance analysis as a linear program** (Orth, Thiele and Palsson 2010). For a
 stoichiometric matrix `S ∈ ℝ^{m×n}`, bounds `ℓ_j ∈ [-∞, ∞)`, `u_j ∈ (-∞, ∞]` and an objective
@@ -122,7 +110,8 @@ stoichiometric matrix `S ∈ ℝ^{m×n}`, bounds `ℓ_j ∈ [-∞, ∞)`, `u_j �
 2. If `𝓕` is nonempty and bounded, the optimal value is attained, and attained at an extreme
    point (vertex) of `𝓕`; `𝓕*` is a face of `𝓕` (a convex extreme subset). For some networks
    `𝓕*` has more than one point.
-3. *Flux variability.* If `𝓕` is nonempty and bounded, for each reaction `j` the values of `v_j`
+3. *Flux variability.* If `𝓕*` is nonempty and bounded (for instance when `𝓕` is nonempty and
+   bounded), for each reaction `j` the values of `v_j`
    on `𝓕*` form the interval from their least to their greatest value, the optima of the two
    linear programs `min v_j` and `max v_j` over `𝓕*`; `v_j` is the same at all optimal fluxes
    exactly when the two values coincide.
@@ -143,6 +132,9 @@ stoichiometric matrix `S ∈ ℝ^{m×n}`, bounds `ℓ_j ∈ [-∞, ∞)`, `u_j �
    `0 ≤ v₁, v₂ ≤ 1`, maximizing `v₁`, `z*(b) = min (1, 1 + b)` for `|b| < 1`, every `y ∈ [0, 1]`
    is an optimal price, and `z*` is not differentiable at `0`.
 
+The hypotheses `ℓ_j ≠ ∞` and `u_j ≠ -∞` record the page's domain of the bounds; the parts that
+assume feasibility, or a finite optimal value, would hold without them.
+
 Sources: Orth, Thiele and Palsson (2010); Wang et al., PLoS Comput. Biol. 14 (2018),
 Introduction. -/
 theorem_wanted fluxBalance_linearProgram :
@@ -157,7 +149,11 @@ theorem_wanted fluxBalance_linearProgram :
       Bornology.IsBounded (feasibleSet S ℓ u 0) →
       (∃ v ∈ Set.extremePoints ℝ (feasibleSet S ℓ u 0),
         ((c ⬝ᵥ v : ℝ) : EReal) = optimalValue S ℓ u c 0) ∧
-      Convex ℝ (optimalSet S ℓ u c) ∧ IsExtreme ℝ (feasibleSet S ℓ u 0) (optimalSet S ℓ u c) ∧
+      Convex ℝ (optimalSet S ℓ u c) ∧
+        IsExtreme ℝ (feasibleSet S ℓ u 0) (optimalSet S ℓ u c)) ∧
+    (∀ (S : Matrix (Fin m) (Fin n) ℝ) (ℓ u : Fin n → EReal) (c : Fin n → ℝ),
+      (∀ j, ℓ j ≠ ⊤) → (∀ j, u j ≠ ⊥) → (optimalSet S ℓ u c).Nonempty →
+      Bornology.IsBounded (optimalSet S ℓ u c) →
       ∀ j, ∃ a b : ℝ, IsLeast ((fun v => v j) '' optimalSet S ℓ u c) a ∧
         IsGreatest ((fun v => v j) '' optimalSet S ℓ u c) b ∧
         (fun v => v j) '' optimalSet S ℓ u c = Set.Icc a b ∧
@@ -192,8 +188,8 @@ theorem_wanted fluxBalance_linearProgram :
           (∑ i, y i • ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin m => ℝ) i) 0) ∧
     ((∀ b : Fin 1 → ℝ, |b 0| < 1 → exampleValue b = ((min 1 (1 + b 0) : ℝ) : EReal)) ∧
       (∀ y : ℝ, y ∈ Set.Icc (0 : ℝ) 1 → ∃ α β,
-        dualFeasible exampleMatrix exampleLower exampleUpper exampleObjective ![y] α β ∧
-          ((dualValue exampleLower exampleUpper 0 ![y] α β : ℝ) : EReal) = exampleValue 0) ∧
+        dualFeasible (Matrix.of ![![1, -1]]) (0 : Fin 2 → EReal) 1 ![1, 0] ![y] α β ∧
+          ((dualValue (0 : Fin 2 → EReal) 1 0 ![y] α β : ℝ) : EReal) = exampleValue 0) ∧
       ¬ DifferentiableAt ℝ (fun b : Fin 1 → ℝ => (exampleValue b).toReal) 0)
 
 end WantedExt.Biology.FluxBalanceLinearProgramWanted
