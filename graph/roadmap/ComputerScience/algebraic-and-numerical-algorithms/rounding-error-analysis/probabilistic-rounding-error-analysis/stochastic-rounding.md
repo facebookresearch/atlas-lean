@@ -1,14 +1,18 @@
 # Stochastic rounding
 
-Let $F$ be a set of floating-point numbers. For a real $x$ in the range of $F$, let $\lfloor x \rfloor$ be the largest member of $F$ at most $x$ and $\lceil x \rceil$ the smallest at least $x$. *Stochastic rounding* (in its proportional form) returns the random value
+Let $F$ be a set of real numbers (in the source, the floating-point numbers) and $x$ a real number such that $F$ has a largest member $\lfloor x \rfloor$ at most $x$ and a smallest member $\lceil x \rceil$ at least $x$, the [neighbors](../neighbors.md) of $x$ in $F$. *Stochastic rounding* (in its proportional form) rounds $x$ to the random value with law
 
 $$\mathrm{fl}(x) = \begin{cases} \lceil x \rceil & \text{with probability } p = (x - \lfloor x \rfloor)/(\lceil x \rceil - \lfloor x \rfloor), \\ \lfloor x \rfloor & \text{with probability } 1 - p, \end{cases}$$
 
-and $\mathrm{fl}(x) = x$ when $x \in F$. In a computation each operation is rounded this way, with fresh randomness. If $F$ is the set of binary floating-point numbers of precision $t$ with unbounded exponent range, $u = 2^{-t}$, then the rounded value satisfies $\mathrm{fl}(x) = x(1 + \delta)$ with $|\delta| \le 2u$, twice the bound for round to nearest; in a format with bounded exponents the same holds for $x$ in the normal range, but not below it: for $x$ half the smallest positive subnormal number $\eta$, both outcomes $0$ and $\eta$ have $|\delta| = 1$. The other form, which rounds up or down with probability $1/2$ each, is not unbiased.
+when $\lfloor x \rfloor < \lceil x \rceil$ (the weight $p$ is the [upward probability](../probability-up.md)), and $\mathrm{fl}(x) = x$ with probability one otherwise, that is, when $\lfloor x \rfloor = \lceil x \rceil = x$, which happens exactly when $x \in F$.
 
-## Depends on
+## Remarks
 
-- [Binary floating-point numbers](../../floating-point-rounding/is-float.md)
+The source's claims beyond the statement above. The operations of a computation are rounded this way: "Under stochastic rounding we define the elementary floating-point operations +, −, ∗, /, √ to be the stochastically rounded exact ones." (Section 2). For binary floating-point numbers of precision $t$ and $u = 2^{-t}$, the rounded value is $\mathrm{fl}(x) = x(1 + \delta)$ with $|\delta| \le 2u$ ((2.4a)–(2.4b)): see [One-step stochastic rounding in an unbounded binary format](../ae-exists-eq-mul-one-add.md) and, for a format with bounded exponents, [One-step stochastic rounding in the normal range](../ae-exists-eq-mul-one-add-of-normal.md). The source also defines a mode that rounds to $\lceil x \rceil$ or $\lfloor x \rfloor$ with probability $1/2$ each ((1.1), mode 1), which [Stochastic rounding is unbiased](stochastic-rounding-is-unbiased.md) compares with this one.
+
+## Related topics
+
+- [Relative error at a subnormal midpoint](../exists-subnormal-midpoint-neighbors.md): in a bounded format of precision $t \ge 2$, the bound $|\delta| \le 2u$ fails below the normal range: at half the smallest positive subnormal number both outcomes have $|\delta| = 1$.
 
 ## Sources
 
