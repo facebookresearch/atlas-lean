@@ -8,7 +8,7 @@ $$
 
 with $|P|\le nm+k(n+m)$ for which $V(P)$ is nonempty exactly when $T$ tiles the plane. Moreover, $V(P)$ contains a configuration invariant under a nonzero translation exactly when $T$ admits a tiling invariant under a nonzero translation.
 
-The construction in Section 6 of the source sets $t=|T'|$ after replacing $T$ by a parity-doubled tile set and later assumes $t\ge1$. When $T=\emptyset$, take $N=k=1$ and $P=\emptyset$ instead; this supplies the omitted degenerate case and gives the stated equivalences vacuously.
+The construction in Section 6 of the source sets $t=|T'|$ after replacing $T$ by a parity-doubled tile set and later assumes $t\ge1$. When $T=\emptyset$, take $N=k=1$ and $P=\emptyset$ instead; this supplies the omitted degenerate case, and both sides of each stated equivalence are then false.
 
 ## Depends on
 

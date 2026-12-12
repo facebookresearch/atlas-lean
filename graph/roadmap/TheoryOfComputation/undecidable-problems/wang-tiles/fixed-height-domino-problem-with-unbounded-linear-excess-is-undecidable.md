@@ -19,7 +19,7 @@ decides whether $V(P)$ is empty. The height $m$ and the function $f$ are fixed o
 
 ## Remarks
 
-The source's claims beyond the statement above. “Corollary 10 naturally raises the question whether the additive term $f(n)n$ can be replaced by some constant, or can at least $f(n)$ in it be replaced by a constant” (Section 7, paragraph beginning with that sentence). At the non-strict baseline $|P|\le nm$, [nonemptiness is decidable](nonemptiness-is-decidable-for-at-most-nm-patterns.md); the source leaves positive constant excess, including a fixed positive coefficient of $n$, open.
+The source's claims beyond the statement above. “Corollary 10 naturally raises the question whether the additive term $f(n)n$ can be replaced by some constant, or can at least $f(n)$ in it be replaced by a constant” (Section 7, paragraph beginning with that sentence). “By Corollary 7 we know that constant $c=0$ does not work, but some other constant might work” (the next sentence in Section 7).
 
 ## Sources
 
