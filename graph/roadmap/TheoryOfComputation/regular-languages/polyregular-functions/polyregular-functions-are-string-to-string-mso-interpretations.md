@@ -4,7 +4,9 @@ Polyregular functions, the string functions computed by simple imperative progra
 
 **Theorem (Bojańczyk, Kiefer, Lhote).** A string-to-string function is [polyregular](polyregular-function.md) if and only if it is a [string-to-string MSO interpretation](string-to-string-mso-interpretation.md).
 
-**Remarks.** The proof reduces the MSO case to the first-order case through the factorisation of polyregular functions into a letter-to-letter rational function followed by a first-order polyregular function, and then proves the first-order case by simulating a first-order interpretation with a for-program. Every polyregular function has output size polynomial in its input size: the output positions of an MSO interpretation of dimension $k$ are $k$-tuples of input positions, so there are at most $n^k$ of them on an input of length $n$.
+## Remarks
+
+The source's claims beyond the statement above. Bojańczyk, Kiefer and Lhote (Abstract): "In particular, the output length is polynomial in the input length, as opposed to mso transductions, which have output of linear length."
 
 ## Depends on
 
@@ -18,4 +20,4 @@ Polyregular functions, the string functions computed by simple imperative progra
 
 ## Sources
 
-- M. Bojańczyk, S. Kiefer and N. Lhote, "String-to-string interpretations with polynomial-size output", ICALP 2019, LIPIcs 132, 106:1–106:14, [doi:10.4230/LIPIcs.ICALP.2019.106](https://doi.org/10.4230/LIPIcs.ICALP.2019.106): Section 4, Theorem 7 item 1 and the derivation of item 1 from item 2 and Lemma 9 after Lemma 9; the introduction (the statement of the main result), and Section 2.2 (the number of output positions of an interpretation).
+- M. Bojańczyk, S. Kiefer and N. Lhote, "String-to-string interpretations with polynomial-size output", ICALP 2019, LIPIcs 132, 106:1–106:14, [doi:10.4230/LIPIcs.ICALP.2019.106](https://doi.org/10.4230/LIPIcs.ICALP.2019.106): Section 4, Theorem 7 item 1 and the derivation of item 1 from item 2 and Lemma 9 after Lemma 9, and the Abstract.

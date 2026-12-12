@@ -20,7 +20,7 @@ None.
 
 ## Expansion
 
-The statement is precise, but its proof, in Appendix C of the full version, goes through a more abstract Product Domination Lemma and takes several pages of case analysis, so that proof needs pages for that lemma and its parts before this page can be a task. The source proves a special case, the Rational Domination Lemma (Lemma 13 of the proceedings version), for quantifier-free orders on tuples of rational numbers.
+The statement is precise, but its proof, in Appendix C of the full version, goes through a more abstract Product Domination Lemma and takes several pages of case analysis, so that proof needs pages for that lemma and its parts before this page can be a task. The source proves a special case, the Rational Domination Lemma (Lemma 13 of the proceedings version), for quantifier-free orders on tuples of rational numbers, in which only the increasing tuples $x_1 < \dots < x_k$ are compared.
 
 ## Sources
 

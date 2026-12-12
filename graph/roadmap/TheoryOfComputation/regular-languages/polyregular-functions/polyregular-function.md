@@ -4,7 +4,9 @@ A polyregular function is a string function computed by a for-program, and it is
 
 A string-to-string function $f \colon \Sigma^* \to \Gamma^*$ is *polyregular* if some [for-program](for-program.md) computes it. It is *first-order polyregular* if some first-order definable for-program computes it, that is, a for-program whose Boolean variables are only updated by `P := true`.
 
-**Remarks.** The source notes that the class of polyregular functions has other characterisations, including string-to-string pebble transducers and a higher-order functional programming language, and that its main result adds a logical one, [string-to-string MSO interpretations](polyregular-functions-are-string-to-string-mso-interpretations.md).
+## Remarks
+
+The source's claims beyond the statement above. Bojańczyk, Kiefer and Lhote (Section 3, after Definition 5): "The class of polyregular functions has other characterisations, including the string-to-string pebble transducers introduced by Milo, Suciu and Vianu [17], as well as a higher-order functional programming language [3, Section 4]. The main result of this paper, Theorem 7 in the next section, adds a logical characterisation, namely string-to-string mso interpretations."
 
 ## Depends on
 

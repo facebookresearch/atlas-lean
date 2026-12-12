@@ -14,7 +14,7 @@ The inverse image of a regular language under a string-to-string MSO interpretat
 
 ## Expansion
 
-The source states this in its introduction as a consequence of the main theorem: the statement is true for polyregular functions, and, as for closure under composition, this is the reason that it holds for string-to-string MSO interpretations. It gives no proof for polyregular functions and cites none, so a settled source for the preservation of regular languages by inverse images of polyregular functions is needed before this page can be proved.
+The source states this in its introduction as a consequence of the main theorem: the statement is true for polyregular functions, and, as for closure under composition, this is the reason that it holds for string-to-string MSO interpretations. The proceedings give no proof for polyregular functions and cite none; the full version cites Theorem 1.7 of M. Bojańczyk, "Polyregular functions" (arXiv:1810.08760), in its Appendix A only for the decidability of the emptiness of $f^{-1}(L)$ for polyregular $f$ and regular $L$, a different statement. So a settled source for the preservation of regular languages by inverse images of polyregular functions is needed before this page can be proved.
 
 ## Sources
 

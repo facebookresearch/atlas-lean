@@ -4,7 +4,9 @@ The composite of two string-to-string MSO interpretations is a string-to-string 
 
 **Corollary (Bojańczyk, Kiefer, Lhote).** If $f \colon \Sigma^* \to \Gamma^*$ and $g \colon \Gamma^* \to \Delta^*$ are [string-to-string MSO interpretations](string-to-string-mso-interpretation.md), then so is $g \circ f$.
 
-**Remarks.** Composing interpretations of dimensions $k_1$ and $k_2$ by substituting the formulas of the first into the second replaces a set quantifier of $g$ by a quantifier over sets of $k_1$-tuples of input positions, which monadic second-order logic cannot express when $k_1 \ge 2$. The substitution works when $k_1 = 1$, which is the case of Courcelle's MSO transductions. The proof of the corollary passes through for-programs, and the source knows no direct proof.
+## Remarks
+
+The source's claims beyond the statement above. Bojańczyk, Kiefer and Lhote (Section 2.1, "Composition", for the substitution of the formulas of $I_1$ into $I_2$ when composing interpretations of dimensions $k_1$ and $k_2$): "This idea does not work for mso in general, since set quantification in I2 would need to be replaced by quantification over sets of k1-tuples. It does work when k1 = 1. This essentially corresponds to Courcelle's transductions, for which closure under composition follows naturally [8, Theorem 7.14]." (Section 4, after Corollary 8): "By using Theorem 7, the proof of the corollary passes through for-programs. We are not aware of any direct proof that does not exploit the equivalence to polyregular functions."
 
 ## Depends on
 

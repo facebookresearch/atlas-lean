@@ -6,7 +6,6 @@
 - [Polyregular functions are exactly the string-to-string MSO interpretations](polyregular-functions-are-string-to-string-mso-interpretations.md)
 - [Polyregular functions factor through a letter-to-letter rational function](polyregular-functions-factor-through-a-rational-function.md)
 - [Letter-to-letter rational function](letter-to-letter-rational-function.md)
-- [MSO formulas become first-order after a letter-to-letter rational function](mso-formulas-are-first-order-after-a-letter-to-letter-rational-function.md)
 - [Polyregular functions are closed under composition](polyregular-functions-are-closed-under-composition.md)
 - [String-to-string MSO interpretations are closed under composition](mso-interpretations-are-closed-under-composition.md)
 - [Inverse images of regular languages under MSO interpretations are regular](regular-inverse-images-under-mso-interpretations.md)

@@ -16,4 +16,4 @@ For a first-order formula $\psi$ with $k$ free variables and a [$k$-enumerator](
 
 ## Sources
 
-- M. Bojańczyk, S. Kiefer and N. Lhote, "String-to-string interpretations with polynomial-size output", ICALP 2019, LIPIcs 132, 106:1–106:14, [doi:10.4230/LIPIcs.ICALP.2019.106](https://doi.org/10.4230/LIPIcs.ICALP.2019.106): Section 4.2, Lemma 15 (Merging Lemma) with its proof and the convention $f|\psi$ before it.
+- M. Bojańczyk, S. Kiefer and N. Lhote, "String-to-string interpretations with polynomial-size output", ICALP 2019, LIPIcs 132, 106:1–106:14, [doi:10.4230/LIPIcs.ICALP.2019.106](https://doi.org/10.4230/LIPIcs.ICALP.2019.106): Section 4.2, Lemma 15 (Merging Lemma, introduced there as a straightforward result on combining the outputs of two for-programs, with the convention $f|\psi$ before it); its proof is in the full version [arXiv:1905.13190v1](https://arxiv.org/abs/1905.13190v1) of the same paper (from Claim 10 on its numbers are one higher than in the proceedings), Lemma 16.

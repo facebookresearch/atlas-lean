@@ -4,7 +4,9 @@ Every list of tuples of positions given by a first-order selection formula and a
 
 **Lemma (Bojańczyk, Kiefer, Lhote).** Every definable [$k$-enumerator](k-enumerator.md) is programmable.
 
-**Remarks.** This is the main technical result of the source. It says that a first-order formula which defines a linear order on tuples of positions of strings implicitly uses some kind of lexicographic ordering, which a for-program with nested loops can enumerate; as in Example 3, the coordinates may be taken in increasing or in decreasing order.
+## Remarks
+
+The source's claims beyond the statement above. Bojańczyk, Kiefer and Lhote (Section 4, before Lemma 11): "The following lemma is the main technical result of this paper." (Section 2.2, after Example 3): "This, as it will turn out, is not a coincidence, since our main technical result says that it is impossible to define a linear order on tuples of positions without implicitly using some kind of lexicographic ordering."
 
 ## Depends on
 
@@ -20,4 +22,4 @@ Every list of tuples of positions given by a first-order selection formula and a
 
 ## Sources
 
-- M. Bojańczyk, S. Kiefer and N. Lhote, "String-to-string interpretations with polynomial-size output", ICALP 2019, LIPIcs 132, 106:1–106:14, [doi:10.4230/LIPIcs.ICALP.2019.106](https://doi.org/10.4230/LIPIcs.ICALP.2019.106): Section 4, Lemma 11 and its proof in Section 4.2 (induction over the heights of factorisation forests, with Claim 16), and the introduction and Example 3 for the remark on lexicographic orderings.
+- M. Bojańczyk, S. Kiefer and N. Lhote, "String-to-string interpretations with polynomial-size output", ICALP 2019, LIPIcs 132, 106:1–106:14, [doi:10.4230/LIPIcs.ICALP.2019.106](https://doi.org/10.4230/LIPIcs.ICALP.2019.106): Section 4, Lemma 11 and its proof in Section 4.2 (induction over the heights of factorisation forests, with Claim 16), and Section 2.2, the sentence after Example 3.
