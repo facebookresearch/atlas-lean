@@ -11,6 +11,7 @@ public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Data.Matrix.Mul
+import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -34,7 +35,7 @@ namespace DiscreteSine
 With no interior sites the single difference is zero.
 Sources: Dauxois, Peyrard and Ruffo, arXiv:nlin/0501053v2, §1, Eq. (1). -/
 def difference {n : ℕ} (x : Fin n → ℝ) (j : Fin (n + 1)) : ℝ :=
-  Fin.snoc x 0 j - Fin.cons 0 x j
+  Fin.snoc (α := fun _ ↦ ℝ) x 0 j - Fin.cons (α := fun _ ↦ ℝ) 0 x j
 
 /-- For `n + 1` real bond values, the divergence at each of the `n` interior sites is the
 right value minus the left value.
@@ -47,11 +48,13 @@ Sources: derived here by summation by parts from LA-1940, Eqs. (1)–(2). -/
 theorem sum_mul_divergence {n : ℕ} (x : Fin n → ℝ) (y : Fin (n + 1) → ℝ) :
     ∑ i, x i * divergence y i = -(∑ j, difference x j * y j) := by
   simp only [divergence, difference, mul_sub, sub_mul, Finset.sum_sub_distrib]
-  rw [Fin.sum_univ_castSucc (fun j ↦ Fin.snoc x 0 j * y j),
-    Fin.sum_univ_succ (fun j ↦ Fin.cons 0 x j * y j)]
+  rw [Fin.sum_univ_castSucc (fun j ↦ Fin.snoc (α := fun _ ↦ ℝ) x 0 j * y j),
+    Fin.sum_univ_succ (fun j ↦ Fin.cons (α := fun _ ↦ ℝ) 0 x j * y j)]
   simp
 
-private def angle {n : ℕ} (k : Fin n) : ℝ := ((k.val : ℝ) + 1) * π / (n + 1)
+/-- For a zero-based mode `k < n`, the phase increment between adjacent sites is `(k+1)π/(n+1)`.
+Sources: Dauxois, Peyrard and Ruffo, arXiv:nlin/0501053v2, §1, preceding Eq. (2). -/
+def angle {n : ℕ} (k : Fin n) : ℝ := ((k.val : ℝ) + 1) * π / (n + 1)
 
 private lemma angle_mul {n : ℕ} (k : Fin n) : (n + 1 : ℝ) * angle k = (k.val + 1 : ℝ) * π := by
   unfold angle
@@ -83,12 +86,12 @@ theorem transpose_matrix (n : ℕ) : (matrix n)ᵀ = matrix n := by
 private lemma difference_matrix {n : ℕ} (k : Fin n) (j : Fin (n + 1)) :
     difference (matrix n k) j = √(2 / (n + 1 : ℝ)) *
       (sin (((j.val : ℝ) + 1) * angle k) - sin ((j.val : ℝ) * angle k)) := by
-  have right : Fin.snoc (matrix n k) 0 j =
+  have right : Fin.snoc (α := fun _ ↦ ℝ) (matrix n k) 0 j =
       √(2 / (n + 1 : ℝ)) * sin (((j.val : ℝ) + 1) * angle k) := by
     cases j using Fin.lastCases with
     | last => simp [angle_mul, ← Nat.cast_add_one, sin_nat_mul_pi]
     | cast i => simp [matrix]
-  have left : Fin.cons 0 (matrix n k) j =
+  have left : Fin.cons (α := fun _ ↦ ℝ) 0 (matrix n k) j =
       √(2 / (n + 1 : ℝ)) * sin ((j.val : ℝ) * angle k) := by
     cases j using Fin.cases <;> simp [matrix]
   rw [difference, right, left, mul_sub]
@@ -180,7 +183,7 @@ private lemma orthogonal_rows {n : ℕ} (k l : Fin n) (hkl : k ≠ l) :
       ⟨(angle_pos_lt k).1.le, (angle_pos_lt k).2.le⟩ (by linarith)
     unfold angle at he'
     have hval : (l.val : ℝ) = k.val := by
-      have hh := (div_left_inj' (by positivity : (n : ℝ) + 1 ≠ 0)).mp he'
+      have hh := (div_left_inj₀ (by positivity : (n : ℝ) + 1 ≠ 0)).mp he'
       nlinarith [pi_pos, (mul_left_inj' pi_ne_zero).mp hh]
     exact hkl (Fin.ext (by exact_mod_cast hval.symm))
   exact (mul_eq_zero.mp (show (w l - w k) * (∑ i, matrix n k i * matrix n l i) = 0 by
@@ -192,7 +195,8 @@ Sources: derived here for the coordinates in arXiv:nlin/0501053v2, §1, Eq. (2).
 theorem matrix_mul_self (n : ℕ) : matrix n * matrix n = 1 := by
   ext k l
   simp only [Matrix.mul_apply]
-  have symm (i : Fin n) : matrix n i l = matrix n l i := congrFun (congrFun (transpose_matrix n) l) i
+  have symm (i : Fin n) : matrix n i l = matrix n l i :=
+    congrFun (congrFun (transpose_matrix n) l) i
   simp_rw [symm]
   by_cases h : k = l
   · subst l; rw [norm_row, Matrix.one_apply_eq]

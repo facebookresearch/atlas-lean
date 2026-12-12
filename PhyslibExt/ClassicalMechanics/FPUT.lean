@@ -9,6 +9,7 @@ module
 
 public import MathlibExt.Analysis.Fourier.DiscreteSine
 public import Mathlib.Analysis.Calculus.Deriv.Basic
+import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Mul
@@ -95,11 +96,13 @@ def IsSolutionOn {n : ℕ} (α β : ℝ) (I : Set ℝ) (q p : ℝ → Fin n → 
 private lemma bond_derivative {n : ℕ} {q : ℝ → Fin n → ℝ} {u : Fin n → ℝ} {t : ℝ}
     (hq : ∀ i, HasDerivAt (fun s ↦ q s i) (u i) t) (j : Fin (n + 1)) :
     HasDerivAt (fun s ↦ difference (q s) j) (difference u j) t := by
-  have hR : HasDerivAt (fun s ↦ Fin.snoc (q s) 0 j) (Fin.snoc u 0 j) t := by
+  have hR : HasDerivAt (fun s ↦ Fin.snoc (α := fun _ ↦ ℝ) (q s) 0 j)
+      (Fin.snoc (α := fun _ ↦ ℝ) u 0 j) t := by
     cases j using Fin.lastCases <;> simp only [Fin.snoc_last, Fin.snoc_castSucc]
     · exact hasDerivAt_const _ _
     · exact hq _
-  have hL : HasDerivAt (fun s ↦ Fin.cons 0 (q s) j) (Fin.cons 0 u j) t := by
+  have hL : HasDerivAt (fun s ↦ Fin.cons (α := fun _ ↦ ℝ) 0 (q s) j)
+      (Fin.cons (α := fun _ ↦ ℝ) 0 u j) t := by
     cases j using Fin.cases <;> simp only [Fin.cons_zero, Fin.cons_succ]
     · exact hasDerivAt_const _ _
     · exact hq _
@@ -131,7 +134,8 @@ theorem IsSolutionOn.hamiltonian_eq {n : ℕ} {α β : ℝ} {I : Set ℝ} {q p :
     {s t : ℝ} (hs : s ∈ I) (ht : t ∈ I) :
     hamiltonian α β (q s) (p s) = hamiltonian α β (q t) (p t) := by
   have hd (x : ℝ) (hx : x ∈ I) := hamiltonian_hasDerivAt α β (h.2 x hx).1 (h.2 x hx).2
-  exact ho.is_const_of_deriv_eq_zero hc (fun x hx ↦ (hd x hx).differentiableAt.differentiableWithinAt)
+  exact ho.is_const_of_deriv_eq_zero hc
+    (fun x hx ↦ (hd x hx).differentiableAt.differentiableWithinAt)
     (fun x hx ↦ by simpa using (hd x hx).deriv) hs ht
 
 /-- For any real site vector `x`, its `k`th normal coordinate is the sum of `xᵢ` against
@@ -215,7 +219,8 @@ theorem IsSolutionOn.modeEnergy_eq {n : ℕ} {I : Set ℝ} {q p : ℝ → Fin n 
     rw [normal_harmonic_force] at hp
     apply (((hp.pow 2).add ((hq.pow 2).const_mul (frequency k ^ 2))).div_const 2).congr_deriv
     norm_num; ring
-  exact ho.is_const_of_deriv_eq_zero hc (fun x hx ↦ (hd x hx).differentiableAt.differentiableWithinAt)
+  exact ho.is_const_of_deriv_eq_zero hc
+    (fun x hx ↦ (hd x hx).differentiableAt.differentiableWithinAt)
     (fun x hx ↦ (hd x hx).deriv) hs ht
 
 /-- For one moving mass and any real parameters the two opposite bonds cancel the cubic
@@ -224,10 +229,12 @@ Sources: derived here from LA-1940, Eqs. (1)–(2), with the fixed ends of arXiv
 lemma hamiltonian_one (α β : ℝ) (q p : Fin 1 → ℝ) :
     hamiltonian α β q p = p 0 ^ 2 / 2 + q 0 ^ 2 + β * q 0 ^ 4 / 2 := by
   have h₀ : difference q 0 = q 0 := by
-    change Fin.snoc q 0 (0 : Fin 1).castSucc - Fin.cons 0 q 0 = q 0
+    change Fin.snoc (α := fun _ ↦ ℝ) q 0 (0 : Fin 1).castSucc -
+      Fin.cons (α := fun _ ↦ ℝ) 0 q 0 = q 0
     simp
   have h₁ : difference q 1 = -q 0 := by
-    change Fin.snoc q 0 (Fin.last 1) - Fin.cons 0 q (0 : Fin 1).succ = -q 0
+    change Fin.snoc (α := fun _ ↦ ℝ) q 0 (Fin.last 1) -
+      Fin.cons (α := fun _ ↦ ℝ) 0 q (0 : Fin 1).succ = -q 0
     simp
   simp only [hamiltonian, Fin.sum_univ_one, Fin.sum_univ_two, h₀, h₁, potential]
   ring
