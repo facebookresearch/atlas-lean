@@ -105,9 +105,16 @@ noncomputable def charMatrix (A : Fin p → Matrix (Fin d) (Fin d) ℝ) (z : ℂ
     Matrix (Fin d) (Fin d) ℂ :=
   1 - ∑ k : Fin p, z ^ ((k : ℕ) + 1) • (A k).map (algebraMap ℝ ℂ)
 
--- The `dp × dp` companion matrix: block row `0` is `(A_1, …, A_p)`, and block row `i ≥ 1` has the
--- identity in block column `i - 1` and zeros elsewhere.
-@[nolint docBlame]
+/-- **Companion matrix of $\mathrm{MVAR}(p)$ coefficients.** Let $d$ and $p$ be natural numbers and
+let $A_1, \dots, A_p$ be real $d \times d$ matrices. Their companion matrix is the $dp \times dp$
+real matrix $\mathbf{A}$ whose first block row, in $d \times d$ blocks, is
+$(A_1, A_2, \dots, A_p)$, and whose $i$-th block row, for $2 \le i \le p$, has the identity matrix
+$I_d$ in block column $i - 1$ and zeros elsewhere.
+
+Source: introduced here, for the matrix $F_1$ of the companion form of E. Herbst, *ECON 616:
+Lecture Four: VARs*, lecture notes, Georgetown University, last updated March 13, 2025 (the
+version read), pp. 4–5, https://edherbst.net/teaching/georgetown/lectures/lecture-four-vars.pdf,
+which is stated there for a vector autoregression with an intercept. -/
 def companion (A : Fin p → Matrix (Fin d) (Fin d) ℝ) : Matrix (Fin p × Fin d) (Fin p × Fin d) ℝ :=
   of fun i j => if (i.1 : ℕ) = 0 then A j.1 i.2 j.2
     else if (j.1 : ℕ) + 1 = i.1 then (1 : Matrix (Fin d) (Fin d) ℝ) i.2 j.2 else 0
