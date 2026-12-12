@@ -7,3 +7,5 @@
 - [Distance to stochastic phylogenetic regions](distance-to-stochastic-phylogenetic-regions/README.md)
 - [Flattenings of the general Markov model](general-markov-flattening/README.md)
 - [General Markov Identifiability](general-markov-identifiability/README.md)
+- [Finite-orbit generation of border-rank ideals for tensor models](draisma-kuttler-finite-orbit-border-rank-ideals.md)
+- [Maximum likelihood degree of phylogenetic tree models](maximum-likelihood-degree-of-phylogenetic-trees.md)

@@ -22,3 +22,4 @@
 - [Recombination and the speed of adaptation](recombination-and-the-speed-of-adaptation/README.md)
 - [Airy profile of the fitness wave in the moderate-selection regime](airy-profile-of-the-fitness-wave-in-the-moderate-selection-regime.md)
 - [Traveling-wave self-consistency for fixation probabilities](traveling-wave-self-consistency-for-fixation-probabilities.md)
+- [Speed of adaptation outside Schweinsberg's condition](fitness-wave-speed-beyond-schweinsberg-condition.md)
