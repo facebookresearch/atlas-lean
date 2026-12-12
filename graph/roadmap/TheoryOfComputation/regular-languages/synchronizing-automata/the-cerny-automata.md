@@ -7,6 +7,8 @@ Hence $C(n) \ge (n - 1)^2$ for every $n \ge 2$.
 ## Depends on
 
 - [Synchronizing automata and reset words](synchronizing-automata-and-reset-words.md)
+- [Reset threshold](reset-threshold.md)
+- [Černý function](cerny-function.md)
 
 ## Sources
 
