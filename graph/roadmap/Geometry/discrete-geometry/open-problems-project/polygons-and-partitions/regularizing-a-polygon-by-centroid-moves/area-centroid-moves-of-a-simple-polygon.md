@@ -10,7 +10,7 @@ $$
 
 An **area-centroid move** at $i$ is a solution $t\mapsto P(t)$ of that system on a compact interval $[a,b]$ along which every configuration is a simple polygon, so that $g(P(t))$ is defined throughout, taken in one of its two time directions: an **outward** move runs the flow forward, starting at $P(a)$ and ending at $P(b)$, and an **inward** move runs it backward, starting at $P(b)$ and ending at $P(a)$. The area centroid is evaluated at the current polygon at every time, and it moves as $p_i$ moves, so in general the path of $p_i$ is a curve, not a segment of the line through $p_i$ and the area centroid fixed at the start of the move. The other vertices are where they were.
 
-An **execution** is a finite sequence of area-centroid moves, the first starting at a given polygon and each later one starting where the previous one ended; the index may differ from move to move, and an index may be used more than once. A move whose solution is constant, which happens exactly when the active vertex sits at the area centroid, changes nothing and is not counted. An execution **stays** in a class of polygons when every configuration along every one of its moves belongs to that class.
+An **execution** is a finite sequence of area-centroid moves, the first starting at a given polygon and each later one starting where the previous one ended; the index may differ from move to move, and an index may be used more than once. A move whose solution is constant changes nothing and is not counted. An execution **stays** in a class of polygons when every configuration along every one of its moves belongs to that class.
 
 ## Depends on
 

@@ -8,7 +8,7 @@ $$
 g(P)=\frac{1}{\operatorname{area}(K(P))}\int_{K(P)}x\,dx,
 $$
 
-the integral taken against Lebesgue measure on $\mathbb R^2$ and the area being that measure of $K(P)$, which is positive because $K(P)$ has nonempty interior and finite because $K(P)$ is bounded. The area centroid of the region is in general a different point from the [arithmetic mean](../../../../../ComputerScience/machine-learning/unsupervised-learning/k-means-clustering/centroid.md) $n^{-1}\sum_i p_i$ of the vertices, which is the center the [vertex-centroid question](vertex-centroid-polygon-regularization.md) uses; the two agree for a triangle and, more generally, whenever the polygon has a center of symmetry, both being that center.
+the integral taken against Lebesgue measure on $\mathbb R^2$ and the area being that measure of $K(P)$, which is positive because $K(P)$ has nonempty interior and finite because $K(P)$ is bounded. This center is computed from the region the polygon encloses, not from its list of vertices: it is not by definition the [arithmetic mean](../../../../../ComputerScience/machine-learning/unsupervised-learning/k-means-clustering/centroid.md) $n^{-1}\sum_i p_i$ of the vertices, which is the center the [vertex-centroid question](vertex-centroid-polygon-regularization.md) uses.
 
 ## Depends on
 
