@@ -11,6 +11,7 @@ one point, and sequences bounded in $L^1$ on compact sets have subsequences conv
 - [Continuous functions with the mean-value property are smooth and harmonic](mean-value-property-implies-smooth-and-harmonic.md)
 - [Harmonic functions are smooth](harmonic-functions-are-smooth.md)
 - [Interior derivative estimates for harmonic functions](interior-derivative-estimates-for-harmonic-functions.md)
+- [Exact tip gradient and integrability threshold for a harmonic slit-disk solution](tip-gradient-of-the-harmonic-slit-disk-solution.md)
 - [Liouville's theorem for bounded harmonic functions on $\mathbb{R}^n$](liouville-theorem-for-bounded-harmonic-functions.md)
 - [Harmonic functions of polynomial growth on $\mathbb{R}^n$ are polynomials](harmonic-functions-of-polynomial-growth-are-polynomials.md)
 - [Harmonic functions are real-analytic](harmonic-functions-are-real-analytic.md)
