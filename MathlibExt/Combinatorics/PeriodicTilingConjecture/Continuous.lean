@@ -33,7 +33,9 @@ open MathlibExt.Combinatorics.PeriodicTilingConjectureWanted.PeriodicTilingConje
 open MathlibExt.Combinatorics.PeriodicTiling.ContinuousLib
 
 /-- **Lifting a discrete aperiodic tiling equation to a continuous one** (Greenfeld–Tao,
-Theorem 2.1). -/
+Theorem 2.1). If a finite non-empty set `F ⊆ ℤ^d` forms an aperiodic tiling equation, then some
+bounded measurable set `σ ⊆ ℝ^d` of positive Lebesgue measure forms an aperiodic continuous tiling
+equation. -/
 theorem exists_aperiodicContinuous_of_aperiodic {d : ℕ} {F : Set (Fin d → ℤ)}
     (hfin : F.Finite) (hne : F.Nonempty) (h : IsAperiodicTilingEquation F) :
     ∃ σ : Set (Fin d → ℝ), IsBounded σ ∧ MeasurableSet σ ∧ 0 < volume σ ∧

@@ -42,7 +42,10 @@ theorem exists_lt_intCast_eq {a : ℤ} (ha : Odd a) (c : ℤ) (w : ZMod (2 ^ s))
   rw [ZMod.natCast_zmod_val]
   linear_combination (w - c) * hu
 
-/-- **Odd vertical coefficient after the Tetris move** (end of the proof of Proposition 9.7). -/
+/-- **Odd vertical coefficient after the Tetris move** (end of the proof of Proposition 9.7): for
+`s ≥ 3`, if a pseudo-affine function `Ψ` agrees with `j ↦ fq (a j + c)`, `a` odd, along the cells
+`(n₀ + q j, m₀ + j)`, `0 ≤ j < q`, wherever `Ψ ≠ 0`, and `Ψ` does not vanish at one of these
+cells, then the vertical coefficient `B` of `Ψ` is odd. -/
 theorem odd_of_eq_fq_along (hs : 3 ≤ s) (A B C D n₀ m₀ : ℤ) {a : ℤ} (ha : Odd a) (c : ℤ)
     (hag : ∀ j : ℕ, j < 2 ^ s → pseudoAffine s A B C D (n₀ + 2 ^ s * j) (m₀ + j) ≠ 0 →
       fq s (a * j + c) = pseudoAffine s A B C D (n₀ + 2 ^ s * j) (m₀ + j))

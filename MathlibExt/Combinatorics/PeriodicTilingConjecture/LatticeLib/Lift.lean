@@ -32,10 +32,10 @@ namespace MathlibExt.Combinatorics.PeriodicTiling.LatticeLib
 open MathlibExt.Combinatorics.PeriodicTilingConjectureWanted.PeriodicTilingConjecture
 open Jigsaw
 
-/-- The data of the lifting construction: a surjection `π₀ : ℤ^ι → G₀` with a section `σ₀`,
-two distinguished directions `i₀ ≠ i₁`, and `K` domino offsets `w k`, the first `n₁` of which
-are the unit vectors `± e_i` and the others generate the kernel of `π₀` (closed under
-negation). -/
+/-- The data of the lifting construction: a surjection `π₀ : ℤ^ι → G₀` with a section `σ₀`
+sending `0` to `0`, two distinct directions `i₀ ≠ i₁`, and `K` non-zero domino offsets `w k`.
+Every unit vector `± e_i` occurs among the first `n₁` offsets; the others lie in the kernel of
+`π₀`, are closed under negation and generate that kernel. -/
 structure LiftData (ι G₀ : Type*) [DecidableEq ι] [AddCommGroup G₀] where
   /-- The direction of the line carrying the dominoes. -/
   i₀ : ι

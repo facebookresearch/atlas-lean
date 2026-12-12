@@ -169,12 +169,14 @@ theorem Expressible.pullback {G' : Type*} [AddCommGroup G'] {P : (G' → H) → 
 
 /-! ### Closure properties (Lemma 4.22) -/
 
+/-- An expressible property is weakly expressible (take the auxiliary group trivial). -/
 theorem Expressible.weaklyExpressible {P : (G → H) → Prop} (hP : Expressible P) :
     WeaklyExpressible P := by
   refine ⟨PUnit, inferInstance, inferInstance, fun γ => P (fun x => (γ x).1),
     hP.comp_surjective (AddMonoidHom.fst H PUnit) Prod.fst_surjective, fun α => ?_⟩
   exact ⟨fun h => ⟨0, h⟩, fun ⟨_, h⟩ => h⟩
 
+/-- The conjunction of two expressible properties is expressible (Lemma 4.22(iii)). -/
 theorem Expressible.and {P Q : (G → H) → Prop} (hP : Expressible P) (hQ : Expressible Q) :
     Expressible (fun α => P α ∧ Q α) := by
   obtain ⟨S, hS⟩ := hP
@@ -183,6 +185,8 @@ theorem Expressible.and {P Q : (G → H) → Prop} (hP : Expressible P) (hQ : Ex
   dsimp only
   rw [hS, hT, List.forall_mem_append]
 
+/-- The conjunction of two weakly expressible properties is weakly expressible
+(Lemma 4.22(iii)). -/
 theorem WeaklyExpressible.and {P Q : (G → H) → Prop} (hP : WeaklyExpressible P)
     (hQ : WeaklyExpressible Q) : WeaklyExpressible (fun α => P α ∧ Q α) := by
   obtain ⟨K₁, _, _, Q₁, hQ₁, hP⟩ := hP
@@ -202,6 +206,7 @@ theorem WeaklyExpressible.and {P Q : (G → H) → Prop} (hP : WeaklyExpressible
     · rintro ⟨β, h₁, h₂⟩
       exact ⟨⟨_, h₁⟩, ⟨_, h₂⟩⟩
 
+/-- Weak expressibility is invariant under replacing a property by an equivalent one. -/
 theorem WeaklyExpressible.congr {P Q : (G → H) → Prop} (hP : WeaklyExpressible P)
     (h : ∀ α, P α ↔ Q α) : WeaklyExpressible Q := by
   obtain ⟨K, i₁, i₂, R, hR, hP⟩ := hP
@@ -225,7 +230,9 @@ theorem WeaklyExpressible.comp_surjective {H₁ : Type*} [AddCommGroup H₁] {P 
     hQ.comp_surjective (φ.prodMap (AddMonoidHom.id K)) (hφ.prodMap Function.surjective_id),
     fun α => hP _⟩
 
-/-- **Existential quantification** (Lemma 4.22(iv)). -/
+/-- **Existential quantification** (Lemma 4.22(iv)): if `P` is a weakly expressible property of
+functions `G → H × K` with `K` a finite abelian group, then `α ↦ ∃ β : G → K, P (α, β)` is a
+weakly expressible property of functions `G → H`. -/
 theorem WeaklyExpressible.exists_snd {K : Type} [AddCommGroup K] [Finite K]
     {P : (G → H × K) → Prop} (hP : WeaklyExpressible P) :
     WeaklyExpressible (fun α : G → H => ∃ β : G → K, P (fun x => (α x, β x))) := by
@@ -320,7 +327,8 @@ theorem expressible_mem_coset [AddGroup.FG G] (H' : AddSubgroup H) :
     have hx : x ∈ L := hL (hT ▸ AddSubgroup.mem_top x)
     simpa using hx 0
 
-/-- **Periodicity along a vector** (a case of Corollary 5.4). -/
+/-- **Periodicity along a vector** (a case of Corollary 5.4): for every `v : G`, invariance
+`α (x + v) = α x` for all `x` is an expressible property of functions `α : G → H`. -/
 theorem expressible_periodic (v : G) : Expressible (fun α : G → H => ∀ x, α (x + v) = α x) :=
   ((FunEq.pair v (⊥ : AddSubgroup H)).expressible).congr fun α => by
     rw [FunEq.holds_pair]
@@ -440,7 +448,10 @@ theorem holds_of_isTiling_tile {e : FunEq G L} {γ₀ γ : G → L} (h₀ : e.Ho
 end FunEq
 
 /-- **Converting an aperiodic weakly expressible property into an aperiodic system of tiling
-equations** (Theorem 4.1 with the reduction of Theorem 4.16 to Theorem 3.4). -/
+equations** (Theorem 4.1 with the reduction of Theorem 3.4 to Theorem 4.16). If `P` is a weakly
+expressible aperiodic property of functions `G → H` with `H` finite, then for some finite abelian
+group `K` there are `M ≥ 1` finite non-empty sets `F i ⊆ G × K` that form an aperiodic system of
+tiling equations. -/
 theorem exists_aperiodicTilingSystem_of_weaklyExpressible {G H : Type} [AddCommGroup G]
     [AddCommGroup H] [Finite H] {P : (G → H) → Prop} (hP : WeaklyExpressible P)
     (hap : IsAperiodicProperty P) :

@@ -61,7 +61,9 @@ def CompatibleBooleanRep (α : BGroup → W → ZMod (2 ^ M)) (a : W → ZMod (2
   Odd b.val ∧ (∀ x i, α x i = a i + b * (if β x i then 1 else 0)) ∧
     (∀ x i, β (x + be) i = !β x i) ∧ (∀ x, β (x + be') = β x) ∧ (∀ x, β (x + be'') = β x)
 
-/-- **Compatible boolean property** (Definition 6.4). -/
+/-- **Compatible boolean property** (Definition 6.4, in the normalized form (6.7)): `α` has a
+compatible boolean representation `α x i = a i + b * [β x i]` with one odd `b` for all `i`, where
+`β` flips along `e` and is invariant along `e'` and `e''`. -/
 def CompatibleBoolean (α : BGroup → W → ZMod (2 ^ M)) : Prop :=
   ∃ a b β, CompatibleBooleanRep α a b β
 
@@ -391,7 +393,8 @@ theorem compatibleBoolean_iff_exists_compatAux (hM : 2 ≤ M) (α : BGroup → W
     fun ⟨_, h⟩ => compatibleBoolean_of_compatAux hM h⟩
 
 /-- **Expressing multiple compatible boolean functions** (Proposition 6.5), for any finite
-index type `W`: the compatible boolean property is weakly expressible. -/
+index type `W` and `M ≥ 2`: the compatible boolean property of tuples of functions
+`ℤ² × (ℤ/2ℤ)³ → ℤ/2^Mℤ` is weakly expressible. -/
 theorem weaklyExpressible_compatibleBoolean [Finite W] (hM : 2 ≤ M) :
     WeaklyExpressible (CompatibleBoolean (W := W) (M := M)) :=
   (weaklyExpressible_compatAux hM).exists_snd.congr fun α =>
@@ -717,7 +720,9 @@ theorem CompatibleBooleanRep.eq_or_eq_not (hM : 2 ≤ M)
     · exact absurd h₂ hbb
     · exact h₁
 
-/-- **Expressing symmetric boolean constraints** (Proposition 6.7). -/
+/-- **Expressing symmetric boolean constraints** (Proposition 6.7): for a finite index type `W`,
+a set `Ω ⊆ {0, 1}^W` closed under flipping every coordinate, and `M` with `2^M > 2|W| + 4`, the
+property `P_Ω` of tuples of functions `ℤ² × (ℤ/2ℤ)³ → ℤ/2^Mℤ` is weakly expressible. -/
 theorem weaklyExpressible_propOmega [Fintype W] (Ω : Set (W → Bool))
     (hΩ : ∀ y ∈ Ω, (fun i => !y i) ∈ Ω) (hM : 2 * Fintype.card W + 4 < 2 ^ M) :
     WeaklyExpressible (PropOmega (M := M) Ω) := by
@@ -737,7 +742,9 @@ theorem weaklyExpressible_propOmega [Fintype W] (Ω : Set (W → Bool))
       ⟨fun ⟨_, h⟩ => BooleanLib.propOmega_of_omegaAux hM h,
         BooleanLib.exists_omegaAux_of_propOmega hΩ⟩
 
-/-- **Expressing a boolean periodized permutation** (Proposition 6.9). -/
+/-- **Expressing a boolean periodized permutation** (Proposition 6.9): for `M ≥ 2`, every `W` and
+every `v`, being a boolean periodized permutation along `v` is a weakly expressible property of
+`W`-tuples of functions `ℤ² × (ℤ/2ℤ)³ → ℤ/2^Mℤ`. -/
 theorem weaklyExpressible_boolPerm {W : ℕ} (v : BGroup) (hM : 2 ≤ M) :
     WeaklyExpressible (BoolPerm (W := W) (M := M) v) := by
   have hM1 : 1 ≤ M := by omega

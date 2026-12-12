@@ -22,7 +22,7 @@ The weak digit equidistribution hypothesis is only used for the digit `q/2`. Alo
 board, the bad coset of the line has at most as many points in `{1, …, N}` as the line has cells
 with value `q/2`; summing over the lines of slope `-1`, `0`, `1` of one period gives at most
 `384 q P` bad squares among the `(N - 7) P` squares of a period, so a good square exists once
-`q ≥ 512`. (This bound is `O(1/q)`, slightly better than the `O(log q / q)` of the paper.)
+`q ≥ 1024`. (This bound is `O(1/q)`, slightly better than the `O(log q / q)` of the paper.)
 -/
 
 @[expose] public section
@@ -197,8 +197,9 @@ section Propagation
 
 variable {F : ℕ → ℤ → ZMod (2 ^ s₀)}
 
-/-- If `F` agrees with the pseudo-affine function `Ψ` wherever `Ψ ≠ 0` on eight consecutive
-cells of a non-vertical line, then it does so on the whole line (Proposition 8.2). -/
+/-- For a Sudoku solution `F` and `s₀ ≥ 4`: if `F` agrees with the pseudo-affine function `Ψ`
+wherever `Ψ ≠ 0` on eight consecutive cells of a non-vertical line of the board, then it does so
+on the whole line (Proposition 8.2). -/
 theorem eq_pseudoAffine_line (hs : 4 ≤ s₀) (hF : IsSudoku s₀ N F) (A B C D j i : ℤ) {n₁ : ℕ}
     (h1 : 1 ≤ n₁) (h2 : n₁ + 7 ≤ N)
     (h : ∀ n : ℕ, n₁ ≤ n → n ≤ n₁ + 7 → pseudoAffine s₀ A B C D n (j * n + i) ≠ 0 →
@@ -214,8 +215,9 @@ theorem eq_pseudoAffine_line (hs : 4 ≤ s₀) (hF : IsSudoku s₀ N F) (A B C D
   rw [e n] at hne ⊢
   exact hr n hn1 hn2 hne
 
-/-- **Propagation** (the second step of Proposition 9.4): if `F` agrees with a pseudo-affine
-function `Ψ` on an `8 × 8` square, then `F = Ψ` wherever `Ψ ≠ 0` on the whole board. -/
+/-- **Propagation** (the second step of Proposition 9.4): for a Sudoku solution `F`, `s₀ ≥ 4` and
+`N ≥ 16`, if `F` agrees with a pseudo-affine function `Ψ` on an `8 × 8` square of the board, then
+`F = Ψ` wherever `Ψ ≠ 0` on the whole board. -/
 theorem eq_pseudoAffine_of_square (hs : 4 ≤ s₀) (hN : 16 ≤ N) (hF : IsSudoku s₀ N F)
     (A B C D : ℤ) {n₀ : ℕ} (h1 : 1 ≤ n₀) (h2 : n₀ + 7 ≤ N) (m₀ : ℤ)
     (hsq : ∀ dn dm : ℕ, dn < 8 → dm < 8 →

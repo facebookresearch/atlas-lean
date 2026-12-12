@@ -29,9 +29,9 @@ theorem par_two_mul (hM : 1 ≤ M) (d : ZMod (2 ^ M)) : par hM (2 * d) = 0 := by
   rw [map_mul, map_ofNat]
   exact zero_mul _
 
-/-- **Forcing boolean compatibility** (Lemma 6.3, normalized). Let `s₀ = ℓ`, `s₁ = ℓ + b`,
-`s₂ = ℓ + k`, `s₃ = ℓ + k'` with `b, k, k'` odd, all lying in `{0, g, 2d, 2d + g}` with `g`
-odd, and `2ℓ + b + k + k' = 2d + g`. Then `b = ± k`. -/
+/-- **Forcing boolean compatibility** (Lemma 6.3, normalized). Let `M ≥ 2`, and let `s₀ = ℓ`,
+`s₁ = ℓ + b`, `s₂ = ℓ + k`, `s₃ = ℓ + k'` with `b, k, k'` odd, all lying in `{0, g, 2d, 2d + g}`
+with `g` odd, and `2ℓ + b + k + k' = 2d + g`. Then `b = ± k`. -/
 theorem odd_step_eq_or_eq_neg (hM : 2 ≤ M) {s₀ s₁ s₂ s₃ d g : ZMod (2 ^ M)} (hg : Odd g.val)
     (hb : Odd (s₁ - s₀).val) (hk : Odd (s₂ - s₀).val) (hk' : Odd (s₃ - s₀).val)
     (h₀ : s₀ = 0 ∨ s₀ = g ∨ s₀ = 2 * d ∨ s₀ = 2 * d + g)

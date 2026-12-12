@@ -57,8 +57,9 @@ theorem colPeriodic_shear {P : ℕ} {F : ℕ → ℤ → ZMod (2 ^ s₀)} (hper 
   simp only
   rw [show 1 * (m + P) + a * n + c = (1 * m + a * n + c) + P by ring, hper n h1 h2]
 
-/-- **Good columns imply weak digit equidistribution** (Greenfeld–Tao, Lemma 9.1), over a
-period `P` divisible by `q`. -/
+/-- **Good columns imply weak digit equidistribution** (Greenfeld–Tao, Lemma 9.1, for the digit
+`q/2`): if `F` has good columns, then it has weak digit equidistribution over the window
+`{1, …, N} × {0, …, P - 1}` for every `P` divisible by `q`. -/
 theorem weakEquidistribution_of_hasGoodColumns {F : ℕ → ℤ → ZMod (2 ^ s₀)}
     (hF : HasGoodColumns s₀ N F) {P : ℕ} (hqP : 2 ^ s₀ ∣ P) : WeakEquidistribution N P F := by
   unfold WeakEquidistribution countValue
@@ -86,9 +87,10 @@ theorem weakEquidistribution_of_hasGoodColumns {F : ℕ → ℤ → ZMod (2 ^ s�
   calc _ ≤ ∑ n ∈ Icc 1 N, 2 * P := sum_le_sum hcol
     _ = 2 * N * P := by rw [sum_const, Nat.card_Icc, Nat.add_sub_cancel, smul_eq_mul]; ring
 
-/-- **Odd vertical coefficient** (Greenfeld–Tao, Proposition 9.5): if a Sudoku solution with
-good columns agrees with a pseudo-affine function `Ψ` wherever `Ψ ≠ 0`, and `Ψ` does not vanish
-at two vertically adjacent cells, then the vertical coefficient of `Ψ` is odd. -/
+/-- **Odd vertical coefficient** (Greenfeld–Tao, Proposition 9.5): for `s₀ ≥ 3`, if a function
+with good columns agrees on the board with a pseudo-affine function `Ψ` wherever `Ψ ≠ 0`, and `Ψ`
+does not vanish at two vertically adjacent cells `(n₁, m₁)` and `(n₁, m₁ + 1)` of the board, then
+the vertical coefficient `B` of `Ψ` is odd. -/
 theorem odd_of_hasGoodColumns (hs : 3 ≤ s₀) {F : ℕ → ℤ → ZMod (2 ^ s₀)}
     (hF : HasGoodColumns s₀ N F) {A B C D : ℤ}
     (hΨ : ∀ n : ℕ, 1 ≤ n → n ≤ N → ∀ m : ℤ, pseudoAffine s₀ A B C D n m ≠ 0 →
@@ -145,9 +147,9 @@ theorem odd_of_hasGoodColumns (hs : 3 ≤ s₀) {F : ℕ → ℤ → ZMod (2 ^ s
   · exact hneh1 (by linear_combination h')
   · exact hne01 (by linear_combination -h')
 
-/-- **Normal form** (Greenfeld–Tao, Proposition 9.6): a Sudoku solution that agrees with a
-pseudo-affine function with odd vertical coefficient wherever the latter is non-zero has a
-shear in normal form. -/
+/-- **Normal form** (Greenfeld–Tao, Proposition 9.6): for `s₀ ≥ 4`, a function on the board that
+agrees with a pseudo-affine function with odd vertical coefficient wherever the latter is
+non-zero has a shear `(n, m) ↦ b F (n, m + a n + c)`, with `b` odd, in normal form. -/
 theorem exists_shear_isNormalForm (hs : 4 ≤ s₀) {F : ℕ → ℤ → ZMod (2 ^ s₀)} {A B C D : ℤ}
     (hB : Odd B)
     (hΨ : ∀ n : ℕ, 1 ≤ n → n ≤ N → ∀ m : ℤ, pseudoAffine s₀ A B C D n m ≠ 0 →
@@ -359,8 +361,9 @@ theorem exists_colPeriodic {R : Type*} {F : ℕ → ℤ → R} (hF : IsPeriodicS
     rw [hk, mul_comm]
     exact hper.int_mul k m
 
-/-- **Non-periodicity of Sudoku solutions with good columns** for every `s₀ ≥ 10`
-(Greenfeld–Tao, Theorem 7.8). -/
+/-- **Non-periodicity of Sudoku solutions with good columns** (Greenfeld–Tao, Theorem 7.8): for
+every `s₀ ≥ 10`, with `q = 2^s₀` and board width `N = q²`, no Sudoku solution with good columns is
+periodic. -/
 theorem not_isPeriodicSudoku (hs : 10 ≤ s₀) {F : ℕ → ℤ → ZMod (2 ^ s₀)}
     (hF : IsSudoku s₀ (2 ^ (2 * s₀)) F) (hgood : HasGoodColumns s₀ (2 ^ (2 * s₀)) F) :
     ¬ IsPeriodicSudoku (2 ^ (2 * s₀)) F := by

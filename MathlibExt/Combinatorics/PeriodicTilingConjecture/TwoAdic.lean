@@ -228,7 +228,8 @@ column agrees with the identity permutation of `ℤ/qℤ` away from its zero. -/
 theorem hasGoodColumns_standard : HasGoodColumns s₀ N (fun _ m => fq s₀ m) :=
   fun _ _ _ => ⟨Equiv.refl _, fun _ hm => fq_eq_cast_of_cast_ne_zero hm⟩
 
-/-- **Affine invariance** (Proposition 7.7(i)). -/
+/-- **Affine invariance** (Proposition 7.7(i)): if `F` is a Sudoku solution, then so is
+`(n, m) ↦ F (n, a m + b n + c)` for all integers `a, b, c`. -/
 theorem IsSudoku.affine {F : ℕ → ℤ → ZMod (2 ^ s₀)} (hF : IsSudoku s₀ N F) (a b c : ℤ) :
     IsSudoku s₀ N (fun n m => F n (a * m + b * n + c)) := by
   intro i j
@@ -238,7 +239,8 @@ theorem IsSudoku.affine {F : ℕ → ℤ → ZMod (2 ^ s₀)} (hF : IsSudoku s�
   rw [show a * (j * (n : ℤ) + i) + b * n + c = (a * j + b) * n + (a * i + c) by ring]
   exact h n h1 h2
 
-/-- **Homogeneity** (Proposition 7.7(iii)). -/
+/-- **Homogeneity** (Proposition 7.7(iii)): if `F` is a Sudoku solution and `c` is an odd
+integer, then `c F` is a Sudoku solution. -/
 theorem IsSudoku.mul_odd {F : ℕ → ℤ → ZMod (2 ^ s₀)} (hF : IsSudoku s₀ N F)
     {c : ℤ} (hc : Odd c) : IsSudoku s₀ N (fun n m => (c : ZMod (2 ^ s₀)) * F n m) := by
   intro i j
@@ -292,9 +294,9 @@ private theorem exists_rep_not_both_dvd (hs : 1 ≤ s₀) (hN : 1 ≤ N) :
       ring
     · exact ⟨a, b, fun _ _ _ => rfl, not_and_or.1 hab⟩
 
-/-- **Affine representation** (Lemma 8.1): an element of `S[N]` is `fq s₀ (a n + b)` on
-`{1, …, N}` for some `a, b` whose affine function `n ↦ a n + b mod q` is not identically zero;
-outside the zeros of that affine function, `g` agrees with it. -/
+/-- **Affine representation** (Lemma 8.1): for `s₀ ≥ 1`, an element `g` of `S[N]` is
+`fq s₀ (a n + b)` on `{1, …, N}` for some integers `a, b` that are not both divisible by `q`, so
+that the affine function `n ↦ a n + b mod q` is not identically zero. -/
 theorem InS.exists_affine (hs : 1 ≤ s₀) {g : ℕ → ZMod (2 ^ s₀)} (hg : InS s₀ N g) :
     ∃ a b : ℤ, (∀ n : ℕ, 1 ≤ n → n ≤ N → g n = fq s₀ (a * n + b)) ∧
       ((a : ZMod (2 ^ s₀)) ≠ 0 ∨ (b : ZMod (2 ^ s₀)) ≠ 0) := by
@@ -720,7 +722,9 @@ private theorem RepData.rigidity (D : RepData s N g β a)
 
 end Rigidity
 
-/-- **Rigidity outside a bad coset** (Proposition 8.2). -/
+/-- **Rigidity outside a bad coset** (Proposition 8.2), for `q = 2^s₀` with `s₀ ≥ 4`: if
+`g ∈ S[N]` agrees with the affine function `n ↦ A n + C` wherever the latter is non-zero on a
+window `{n₀, …, n₀ + 7} ⊆ {1, …, N}`, then it does so on all of `{1, …, N}`. -/
 theorem InS.rigidity (hs : 4 ≤ s₀) {g : ℕ → ZMod (2 ^ s₀)} (hg : InS s₀ N g) {n₀ : ℕ}
     (hn₀ : 1 ≤ n₀) (hn₀' : n₀ + 7 ≤ N) (A C : ZMod (2 ^ s₀))
     (h : ∀ n : ℕ, n₀ ≤ n → n ≤ n₀ + 7 → A * n + C ≠ 0 → g n = A * n + C) :
@@ -827,9 +831,10 @@ private theorem RepData.eq_of_injective (D : RepData s N g β a)
 
 end Rep
 
-/-- **Odd step determines the representation** (Proposition 8.3 with Lemma 8.1(iv)): if
-`g ∈ S[N]` agrees with an affine function `A n + C` of odd slope wherever the latter is non-zero,
-then `g = fq s₀ (a n + b)` on `{1, …, N}` with `a ≡ A` and `b ≡ C` modulo `q`. -/
+/-- **Odd step determines the representation** (a variant of Proposition 8.3, with
+Lemma 8.1(iv)): for `s₀ ≥ 4` and `N ≥ q`, if `g ∈ S[N]` agrees with an affine function
+`A n + C` of odd slope wherever the latter is non-zero on `{1, …, N}`, then
+`g = fq s₀ (a n + b)` on `{1, …, N}` for some integers `a ≡ A` and `b ≡ C` modulo `q`. -/
 theorem InS.exists_rep_of_odd (hs : 4 ≤ s₀) (hN : 2 ^ s₀ ≤ N) {g : ℕ → ZMod (2 ^ s₀)}
     (hg : InS s₀ N g) (A C : ZMod (2 ^ s₀)) (hA : Odd A.val)
     (h : ∀ n : ℕ, 1 ≤ n → n ≤ N → A * n + C ≠ 0 → g n = A * n + C) :

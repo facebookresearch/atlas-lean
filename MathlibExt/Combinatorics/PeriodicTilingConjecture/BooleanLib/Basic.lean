@@ -92,6 +92,7 @@ theorem ind_inj_of_odd {b : ZMod (2 ^ M)} (hM : 1 ≤ M) (hb : Odd b.val) {s t :
 
 /-! ### Unique existence over `Fin 2` and `Fin 4` -/
 
+/-- Unique existence over `Fin 2`, spelled out. -/
 theorem existsUnique_fin_two {P : Fin 2 → Prop} :
     (∃! j, P j) ↔ (P 0 ∧ ¬P 1) ∨ (¬P 0 ∧ P 1) := by
   constructor
@@ -186,8 +187,9 @@ def evenSet (hM : 1 ≤ M) : Set (ZMod (2 ^ M)) := {z | par hM z = 0}
 def eqParity (hM : 1 ≤ M) (e : G) : FunEq G (ZMod (2 ^ M)) :=
   ⟨2, ![0, e], ![evenSet hM, evenSet hM]⟩
 
-/-- Equation (6.3) for a generator `g`: `{α (x + g)} ⊎ {α (x + e + g)} ⊎
-(α x + 2ℤ/2^Mℤ \ {0}) ⊎ (α (x + e) + 2ℤ/2^Mℤ \ {0}) = ℤ/2^Mℤ`. -/
+/-- Equation (6.3) for a generator `g`:
+`{α (x + g)} ⊎ {α (x + e + g)} ⊎ (α x + 2ℤ/2^Mℤ \ {0}) ⊎ (α (x + e) + 2ℤ/2^Mℤ \ {0}) = ℤ/2^Mℤ`.
+-/
 def eqPair (hM : 1 ≤ M) (e g : G) : FunEq G (ZMod (2 ^ M)) :=
   ⟨4, ![g, e + g, 0, e], ![{0}, {0}, evenSet hM \ {0}, evenSet hM \ {0}]⟩
 
