@@ -51,9 +51,11 @@ independently has a Poisson number of direct offspring with mean `R(tⱼ)`, at t
 independent draws from `w`. A genealogy (`Genealogy n`) records the cause of each event of a
 configuration: none (an exogenous event) or an earlier event. In the window, the exogenous events
 form a Poisson process of intensity `μ` on `[0, T)`, and the offspring of the event at `tⱼ` a
-Poisson process of intensity `R(tⱼ) w(t - tⱼ)` on `(tⱼ, T)`, all independent given their causes.
-A Poisson process of intensity `ν` on an interval `I` has the joint density `∏ᵢ ν(tᵢ) exp(-∫_I ν)`
-(its conditional intensity is `ν`, Rasmussen, Example 2.2 and Proposition 3.1), so a
+Poisson process of intensity `R(tⱼ) w(t - tⱼ)` on `(tⱼ, T)`, all independent given their causes
+(a Poisson number of points at independent positions of a common law is a Poisson process, and so
+is its restriction to an interval: Last and Penrose, Proposition 3.5 and Theorem 5.2). A Poisson
+process of intensity `ν` on an interval `I` has the joint density `∏ᵢ ν(tᵢ) exp(-∫_I ν)` (its
+conditional intensity is `ν`, Rasmussen, Example 2.2 and Proposition 3.1), so a
 configuration with a genealogy has the product of these joint densities
 (`Parameters.branchingDensity`), and `Parameters.branchingLaw T` is the measure with these
 densities on configurations with genealogies.
@@ -79,10 +81,15 @@ probability `pᵢᵢ`.
 
 ## Main results
 
-* `Parameters.backgroundProb_add_sum_triggerProb`: `pᵢᵢ + ∑_{j < i} pᵢⱼ = 1` when `λ(tᵢ) ≠ 0`.
+* `Parameters.backgroundProb_add_sum_triggerProb`: for increasing event times,
+  `pᵢᵢ + ∑_{j < i} pᵢⱼ = 1` when `λ(tᵢ) ≠ 0`.
 * `Parameters.lintegral_offspringIntensity`: since `∫₀^∞ w = 1`, an event at `s` has direct
   offspring of total intensity `∫_s^∞ R(s) w(t - s) dt = R(s)`, its expected number of direct
-  offspring; `Parameters.offspringMass_le`: at most `R(s)` of them in the window.
+  offspring; `Parameters.offspringMass_eq`, `Parameters.offspringMass_le`: `R(s) ∫_{(0, T - s)} w`
+  of them, at most `R(s)`, are expected in the window.
+* `Parameters.compensator_eq`: `∫₀ᵀ λ(u) du = μ |[0, T)| + ∑ⱼ ∫_{τ j}^T R(τ j) w(u - τ j) du`, the
+  mean numbers of the exogenous events and of each event's direct offspring in the window, which
+  are the exponents of `branchingDensity`; `Parameters.compensator_lt_top`: it is finite.
 * `Parameters.emUpdate_eq`: `rₖ` is the average, over the events in `Iₖ`, of their expected
   numbers of offspring `∑ᵢ pᵢⱼ`.
 
@@ -97,6 +104,10 @@ stated.
   forecasting the spread of COVID-19*, Proc. Natl. Acad. Sci. USA 117 (2020) 16732–16738,
   https://doi.org/10.1073/pnas.2006520117, Results, sections A ("Exponential Growth") and B
   ("Self-Exciting Branching Process"), Eqs. (1)–(4).
+* G. Last and M. Penrose, *Lectures on the Poisson Process*, Cambridge University Press (2018),
+  [author version of 21 August 2017](https://stoch.math.kit.edu/img/Last/lastpenrose2017.pdf),
+  Proposition 3.5 (mixed binomial processes with Poisson mixing distribution) and Theorem 5.2
+  (restriction theorem).
 * J. G. Rasmussen, *Lecture notes: Temporal point processes and the conditional intensity
   function*, arXiv:1806.00221 (2018), https://doi.org/10.48550/arXiv.1806.00221, Propositions 2.1
   and 2.2 (a conditional intensity defines a point process), Example 2.2 (the conditional
@@ -112,20 +123,46 @@ open scoped NNReal ENNReal
 namespace Domains.Biology.Epidemiology.HawkesTimeVaryingReproduction
 
 /-- The map `Sigma.mk i` into a sigma type with its sigma-algebra is measurable. -/
-theorem measurable_sigmaMk {ι : Type*} {X : ι → Type*} [∀ i, MeasurableSpace (X i)] (i : ι) :
-    Measurable (Sigma.mk i : X i → Sigma X) :=
+private theorem measurable_sigmaMk {ι : Type*} {X : ι → Type*} [∀ i, MeasurableSpace (X i)]
+    (i : ι) : Measurable (Sigma.mk i : X i → Sigma X) :=
   fun _ hs => MeasurableSpace.measurableSet_iInf.1 hs i
 
 /-- A map out of a sigma type is measurable when its restriction to every summand is. -/
-theorem measurable_of_sigmaMk {ι : Type*} {X : ι → Type*} [∀ i, MeasurableSpace (X i)]
+private theorem measurable_of_sigmaMk {ι : Type*} {X : ι → Type*} [∀ i, MeasurableSpace (X i)]
     {Y : Type*} [MeasurableSpace Y] {f : Sigma X → Y}
     (hf : ∀ i, Measurable (f ∘ Sigma.mk i)) : Measurable f :=
   fun _ hs => MeasurableSpace.measurableSet_iInf.2 fun i => hf i hs
 
+/-- Translating a set integral over `(s, ∞)` to one over `(0, ∞)`. -/
+private theorem setLIntegral_Ioi_sub (f : ℝ → ℝ≥0∞) (s : ℝ) :
+    ∫⁻ t in Ioi s, f (t - s) = ∫⁻ u in Ioi 0, f u := by
+  rw [← lintegral_indicator measurableSet_Ioi, ← lintegral_indicator measurableSet_Ioi]
+  have : (Ioi s).indicator (fun t => f (t - s)) = fun t => (Ioi 0).indicator f (t - s) := by
+    ext t
+    by_cases ht : s < t
+    · simp [indicator_of_mem, ht, sub_pos.2 ht]
+    · simp [indicator_of_notMem, ht, sub_pos]
+  rw [this, lintegral_sub_right_eq_self (fun u => (Ioi 0).indicator f u) s]
+
+/-- Translating a set integral over `(s, T)` to one over `(0, T - s)`. -/
+private theorem setLIntegral_Ioo_sub (f : ℝ → ℝ≥0∞) (s T : ℝ) :
+    ∫⁻ t in Ioo s T, f (t - s) = ∫⁻ u in Ioo 0 (T - s), f u := by
+  rw [← lintegral_indicator measurableSet_Ioo, ← lintegral_indicator measurableSet_Ioo]
+  have : (Ioo s T).indicator (fun t => f (t - s)) =
+      fun t => (Ioo 0 (T - s)).indicator f (t - s) := by
+    ext t
+    by_cases ht : t ∈ Ioo s T
+    · have ht' : t - s ∈ Ioo 0 (T - s) := ⟨sub_pos.2 ht.1, sub_lt_sub_right ht.2 s⟩
+      simp [indicator_of_mem ht, indicator_of_mem ht']
+    · have ht' : t - s ∉ Ioo 0 (T - s) := fun h => ht ⟨sub_pos.1 h.1, by linarith [h.2]⟩
+      simp [indicator_of_notMem ht, indicator_of_notMem ht']
+  rw [this, lintegral_sub_right_eq_self (fun u => (Ioo 0 (T - s)).indicator f u) s]
+
 /-- **Parameters of a Hawkes process with a time-varying reproduction number:** the rate `μ ≥ 0`
 of exogenous cases, the dynamic reproduction number `R(t) ≥ 0`, and a probability density `w` on
 `(0, ∞)` for the time between an infection and the infections it causes. Only the values of `w`
-on `(0, ∞)` are used. -/
+on `(0, ∞)` enter the conditional intensity and the joint densities below, and, for increasing event
+times, the triggering probabilities. -/
 structure Parameters where
   /-- The rate `μ ≥ 0` of exogenous cases. -/
   μ : ℝ≥0
@@ -199,26 +236,33 @@ restriction to `n` events has the density `windowDensity p T` with respect to Le
 noncomputable def windowLaw (T : ℝ) : Measure (Σ n, Fin n → ℝ) :=
   Measure.sum fun n => (volume.withDensity (p.windowDensity T (n := n))).map (Sigma.mk n)
 
+/-- The intensity `R(s) w(t - s)` at time `t` of the direct offspring of an event at `s`. -/
+noncomputable def offspringIntensity (s t : ℝ) : ℝ≥0 :=
+  p.R s * p.w (t - s)
+
 /-- The mean number `∫_s^T R(s) w(u - s) du` of the direct offspring in `(s, T)` of an event at
 `s`. -/
 noncomputable def offspringMass (T s : ℝ) : ℝ≥0∞ :=
-  ∫⁻ u in Ioo s T, ((p.R s * p.w (u - s) : ℝ≥0) : ℝ≥0∞)
+  ∫⁻ u in Ioo s T, (p.offspringIntensity s u : ℝ≥0∞)
 
 /-- **Joint density of the branching description on `[0, T)`.** For a configuration `τ` of `n`
 events in `[0, T)` with the genealogy `g`, the product of the joint densities of the Poisson
 process of the exogenous events, of intensity `μ` on `[0, T)`, which is
 `exp(-μ |[0, T)|) μ ^ #{k exogenous}`, and, for each event `j`, of the Poisson process of its direct
 offspring in the window, of intensity `R(τ j) w(t - τ j)` on `(τ j, T)`, which is
-`exp(-∫_{τ j}^T R(τ j) w(u - τ j) du) ∏_{k caused by j} R(τ j) w(τ k - τ j)` (the joint density
-of a Poisson process of intensity `ν` on an interval `I` being `∏ᵢ ν(tᵢ) exp(-∫_I ν)`, Rasmussen,
-Example 2.2 and Proposition 3.1); `0` off configurations. -/
+`exp(-∫_{τ j}^T R(τ j) w(u - τ j) du) ∏_{k caused by j} R(τ j) w(τ k - τ j)`; `0` off
+configurations. A Poisson number of offspring with mean `R(τ j)`, at times `τ j` plus independent
+draws from `w`, form a Poisson process of intensity `R(τ j) w(t - τ j)` (Last and Penrose,
+Proposition 3.5), whose offspring in `(τ j, T)` form one of the restricted intensity (their
+Theorem 5.2); and a Poisson process of intensity `ν` on an interval `I` has the joint density
+`∏ᵢ ν(tᵢ) exp(-∫_I ν)` (Rasmussen, Example 2.2 and Proposition 3.1). -/
 noncomputable def branchingDensity (T : ℝ) (τ : Fin n → ℝ) (g : Genealogy n) : ℝ≥0∞ := by
   classical exact
     if IsConfiguration T τ then
       (ENNReal.ofReal (Real.exp (-((p.μ : ℝ≥0∞) * volume (Ico 0 T)).toReal)) *
           ∏ k with g.cause k = none, (p.μ : ℝ≥0∞)) *
         ∏ j, (ENNReal.ofReal (Real.exp (-(p.offspringMass T (τ j)).toReal)) *
-          ∏ k with g.cause k = some j, ((p.R (τ j) * p.w (τ k - τ j) : ℝ≥0) : ℝ≥0∞))
+          ∏ k with g.cause k = some j, (p.offspringIntensity (τ j) (τ k) : ℝ≥0∞))
     else 0
 
 /-- **The branching description on `[0, T)`:** the measure on configurations with genealogies
@@ -231,15 +275,17 @@ noncomputable def branchingLaw (T : ℝ) : Measure (Σ n, (Fin n → ℝ) × Gen
 
 /-- **Triggering probabilities (Eq. (2)).** For the events `τ`, `pᵢⱼ = R(τ j) w(τ i - τ j) / λ(τ i)`
 when `j < i`, the probability that event `i` was caused by event `j`, `λ` being the conditional
-intensity given the events `τ`; `0` when `i ≤ j`. -/
+intensity given the events `τ`; `0` when `i ≤ j`, and `0` when `λ(τ i) = 0` (as `x / 0 = 0`). -/
 noncomputable def triggerProb (τ : Fin n → ℝ) (i j : Fin n) : ℝ≥0 :=
   if j < i then p.R (τ j) * p.w (τ i - τ j) / p.intensity τ (τ i) else 0
 
-/-- The probability `pᵢᵢ = μ / λ(τ i)` that event `i` is exogenous. -/
+/-- The probability `pᵢᵢ = μ / λ(τ i)` that event `i` is exogenous; `0` when `λ(τ i) = 0` (as
+`x / 0 = 0`). -/
 noncomputable def backgroundProb (τ : Fin n → ℝ) (i : Fin n) : ℝ≥0 :=
   p.μ / p.intensity τ (τ i)
 
-/-- The expected number `∑ᵢ pᵢⱼ` of direct offspring of event `j` given the events `τ`. -/
+/-- The expected number `∑ᵢ pᵢⱼ` of direct offspring of event `j` among the events `τ` (offspring
+after the last of them are not counted). -/
 noncomputable def expectedOffspring (τ : Fin n → ℝ) (j : Fin n) : ℝ≥0 :=
   ∑ i, p.triggerProb τ i j
 
@@ -278,12 +324,13 @@ noncomputable def emUpdate {B : ℕ} (D : Discretization B) (τ : Fin n → ℝ)
     (∑ i, ∑ j, if τ j < τ i ∧ τ j ∈ D.interval k then p.triggerProb τ i j else 0) /
       D.eventCount τ k
 
-/-- For increasing event times, an earlier event is one with a smaller index. -/
+/-- For increasing event times `τ`, `λ(τ i) = μ + ∑_{j < i} R(τ j) w(τ i - τ j)`: the events before
+`τ i` are those with a smaller index. -/
 theorem intensity_apply_of_strictMono {τ : Fin n → ℝ} (hτ : StrictMono τ) (i : Fin n) :
     p.intensity τ (τ i) = p.μ + ∑ j, if j < i then p.R (τ j) * p.w (τ i - τ j) else 0 := by
   simp only [intensity, hτ.lt_iff_lt]
 
-/-- **The probabilities of the causes of an event add up to one:**
+/-- **The probabilities of the causes of an event add up to one:** for increasing event times `τ`,
 `pᵢᵢ + ∑_{j < i} pᵢⱼ = 1` whenever `λ(τ i) ≠ 0`. -/
 theorem backgroundProb_add_sum_triggerProb {τ : Fin n → ℝ} (hτ : StrictMono τ) (i : Fin n)
     (hi : p.intensity τ (τ i) ≠ 0) :
@@ -296,25 +343,14 @@ theorem backgroundProb_add_sum_triggerProb {τ : Fin n → ℝ} (hτ : StrictMon
     split_ifs <;> simp
   rw [backgroundProb, hsum, ← add_div, ← intensity_apply_of_strictMono p hτ, div_self hi]
 
-/-- Translating a set integral over `(s, ∞)` to one over `(0, ∞)`. -/
-theorem setLIntegral_Ioi_sub (f : ℝ → ℝ≥0∞) (s : ℝ) :
-    ∫⁻ t in Ioi s, f (t - s) = ∫⁻ u in Ioi 0, f u := by
-  rw [← lintegral_indicator measurableSet_Ioi, ← lintegral_indicator measurableSet_Ioi]
-  have : (Ioi s).indicator (fun t => f (t - s)) = fun t => (Ioi 0).indicator f (t - s) := by
-    ext t
-    by_cases ht : s < t
-    · simp [indicator_of_mem, ht, sub_pos.2 ht]
-    · simp [indicator_of_notMem, ht, sub_pos]
-  rw [this, lintegral_sub_right_eq_self (fun u => (Ioi 0).indicator f u) s]
-
 /-- **Expected number of direct offspring.** Since `w` is a probability density on `(0, ∞)`, the
 direct offspring of an event at `s` have total intensity `∫_s^∞ R(s) w(t - s) dt = R(s)`: in the
 branching description, `R(s)` is the mean of the Poisson number of direct offspring of an event at
 `s`, so `R` is a reproduction number in the branching-process sense, and an event at a time where
 `R < 1` has on average fewer than one direct offspring. -/
 theorem lintegral_offspringIntensity (s : ℝ) :
-    ∫⁻ t in Ioi s, ((p.R s * p.w (t - s) : ℝ≥0) : ℝ≥0∞) = p.R s := by
-  simp_rw [ENNReal.coe_mul]
+    ∫⁻ t in Ioi s, (p.offspringIntensity s t : ℝ≥0∞) = p.R s := by
+  simp_rw [offspringIntensity, ENNReal.coe_mul]
   rw [lintegral_const_mul (f := fun t => (p.w (t - s) : ℝ≥0∞)) _
       (by exact (p.measurable_w.comp (measurable_sub_const s)).coe_nnreal_ennreal),
     setLIntegral_Ioi_sub (fun u => (p.w u : ℝ≥0∞)) s, p.lintegral_w, mul_one]
@@ -328,20 +364,67 @@ theorem offspringMass_le (T s : ℝ) : p.offspringMass T s ≤ p.R s := by
 theorem offspringMass_lt_top (T s : ℝ) : p.offspringMass T s < ∞ :=
   (p.offspringMass_le T s).trans_lt ENNReal.coe_lt_top
 
-/-- The compensator is finite: `∫₀ᵀ λ(u) du ≤ μ |[0, T)| + ∑ⱼ R(τ j) < ∞`. -/
+/-- The direct offspring intensity of an event is measurable in time. -/
+private theorem measurable_offspringIntensity (s : ℝ) :
+    Measurable fun t => (p.offspringIntensity s t : ℝ≥0∞) :=
+  (measurable_const.mul (p.measurable_w.comp (measurable_sub_const s))).coe_nnreal_ennreal
+
+/-- **The mean number of direct offspring in the window.** An event at `s` has on average
+`∫_s^T R(s) w(u - s) du = R(s) ∫_{(0, T - s)} w` direct offspring in `(s, T)`: `R(s)` times the
+probability that the delay of an offspring is less than `T - s`. -/
+theorem offspringMass_eq (T s : ℝ) :
+    p.offspringMass T s = p.R s * ∫⁻ u in Ioo 0 (T - s), (p.w u : ℝ≥0∞) := by
+  simp_rw [offspringMass, offspringIntensity, ENNReal.coe_mul]
+  rw [lintegral_const_mul (f := fun t => (p.w (t - s) : ℝ≥0∞)) _
+      (by exact (p.measurable_w.comp (measurable_sub_const s)).coe_nnreal_ennreal),
+    setLIntegral_Ioo_sub (fun u => (p.w u : ℝ≥0∞)) s T]
+
+/-- **The compensator splits by causes.** For event times `τ j ≥ 0`, the compensator is the mean
+number `μ |[0, T)|` of exogenous events in the window plus the mean numbers
+`∫_{τ j}^T R(τ j) w(u - τ j) du` of the direct offspring in `(τ j, T)` of the events:
+`∫₀ᵀ λ(u) du = μ |[0, T)| + ∑ⱼ ∫_{τ j}^T R(τ j) w(u - τ j) du`. -/
+theorem compensator_eq (T : ℝ) {τ : Fin n → ℝ} (h0 : ∀ j, 0 ≤ τ j) :
+    p.compensator T τ = (p.μ : ℝ≥0∞) * volume (Ico 0 T) + ∑ j, p.offspringMass T (τ j) := by
+  have hpt : ∀ u, (p.intensity τ u : ℝ≥0∞) = (p.μ : ℝ≥0∞) +
+      ∑ j, (Ioi (τ j)).indicator (fun t => (p.offspringIntensity (τ j) t : ℝ≥0∞)) u := by
+    intro u
+    simp only [intensity, offspringIntensity]
+    push_cast
+    congr 1
+    refine Finset.sum_congr rfl fun j _ => ?_
+    by_cases hj : τ j < u
+    · simp [hj]
+    · simp [hj]
+  rw [compensator]
+  simp_rw [hpt]
+  rw [lintegral_add_left measurable_const, setLIntegral_const,
+    lintegral_finsetSum _ fun j _ =>
+      (p.measurable_offspringIntensity (τ j)).indicator measurableSet_Ioi]
+  congr 1
+  refine Finset.sum_congr rfl fun j _ => ?_
+  rw [setLIntegral_indicator measurableSet_Ioi, offspringMass]
+  congr 2
+  ext u
+  simp only [mem_inter_iff, mem_Ico, mem_Ioi, mem_Ioo]
+  constructor
+  · rintro ⟨hj, _, hu⟩
+    exact ⟨hj, hu⟩
+  · rintro ⟨hj, hu⟩
+    exact ⟨hj, (h0 j).trans hj.le, hu⟩
+
+/-- The compensator `∫₀ᵀ λ(u) du` is finite. -/
 theorem compensator_lt_top (T : ℝ) (τ : Fin n → ℝ) : p.compensator T τ < ∞ := by
-  have hw : Measurable p.w := p.measurable_w
   set g : Fin n → ℝ → ℝ≥0∞ := fun j =>
-    (Ioi (τ j)).indicator fun t => ((p.R (τ j) * p.w (t - τ j) : ℝ≥0) : ℝ≥0∞) with hg
+    (Ioi (τ j)).indicator fun t => (p.offspringIntensity (τ j) t : ℝ≥0∞) with hg
   have hgm : ∀ j, Measurable (g j) := fun j =>
-    Measurable.indicator (by fun_prop) measurableSet_Ioi
+    (p.measurable_offspringIntensity (τ j)).indicator measurableSet_Ioi
   have hle : ∀ u, (p.intensity τ u : ℝ≥0∞) ≤ (p.μ : ℝ≥0∞) + ∑ j, g j u := by
     intro u
     simp only [intensity]
     push_cast
     refine add_le_add le_rfl (Finset.sum_le_sum fun j _ => ?_)
     by_cases hj : τ j < u
-    · simp [hg, hj]
+    · simp [hg, hj, offspringIntensity]
     · simp [hj]
   have hind : Measurable fun u => (p.μ : ℝ≥0∞) * (Ico 0 T).indicator 1 u :=
     (measurable_one.indicator measurableSet_Ico).const_mul _

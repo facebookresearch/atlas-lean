@@ -46,8 +46,9 @@ open Domains.Biology.Epidemiology.HawkesTimeVaryingReproduction
 genealogies turns the law `branchingLaw p T` of the branching description, in which the exogenous
 events form a Poisson process of intensity `μ` and the direct offspring of each event at `tⱼ` a
 Poisson process of intensity `R(tⱼ) w(t - tⱼ)` (a Poisson number with mean `R(tⱼ)`, at times `tⱼ`
-plus independent draws from `w`), into the law `windowLaw p T` of the events in `[0, T)` of the
-process with conditional intensity `λ(t) = μ + ∑_{tᵢ < t} R(tᵢ) w(t - tᵢ)`.
+plus independent draws from `w`: Last and Penrose, *Lectures on the Poisson Process*, Proposition
+3.5), into the law `windowLaw p T` of the events in `[0, T)` of the process with conditional
+intensity `λ(t) = μ + ∑_{tᵢ < t} R(tᵢ) w(t - tᵢ)`.
 
 Bertozzi, Franco, Mohler, Short and Sledge (2020), Results, section B, describe the process with
 the conditional intensity of Eq. (1) as a self-exciting branching point process; the source does
