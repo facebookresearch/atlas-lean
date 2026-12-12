@@ -6,7 +6,7 @@ $$
 \frac{d}{dz}(z^\nu J_\nu)=z^\nu J_{\nu-1},\qquad \frac{d}{dz}(z^{-\nu}J_\nu)=-z^{-\nu}J_{\nu+1}.
 $$
 
-In particular, the neighboring orders recover both the function and its derivative:
+The neighboring orders determine the derivative for every order, and the function value when $\nu\ne0$:
 
 $$
 2\nu J_\nu=z(J_{\nu-1}+J_{\nu+1}),\qquad 2J_\nu^{\prime}=J_{\nu-1}-J_{\nu+1}.
