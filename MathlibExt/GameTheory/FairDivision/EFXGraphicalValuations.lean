@@ -31,8 +31,8 @@ its endpoints (`exists_graphical_not_efx_orientation`).
 ## Implementation notes
 
 The proof follows §4 of Christodoulou, Fiat, Koutsoupias and Sgouritsa, with their algorithms
-replaced by choices of maximal total value. Edges of value `0` complete the graph, so the goods
-are the edges of the complete graph on the agents. With at most two agents there is at most one
+replaced by choices of maximal total value. Edges of value `0` complete the graph, and the goods
+are then the edges of the complete graph on the agents. With at most two agents there is at most one
 edge, and any allocation is EFX. Otherwise:
 * A single-edge orientation exists (orient a Hamiltonian cycle), and one of maximal total value
   plays the part of the output of the source's Algorithm 1 (`exists_initial`): it is EFX, every
@@ -2218,13 +2218,6 @@ $i$ is irrelevant: $v_i(S \cup \{e\}) = v_i(S)$ for all $S \subseteq E$ and ever
 $i \notin e$. Then a complete EFX allocation exists: an allocation $X$ of all the goods with
 $v_i(X_i) \ge v_i(X_j \setminus \{g\})$ for all agents $i, j$ and goods $g \in X_j$.
 
-Here valuations are a `ValuationProfile`, allocations are `PartialAllocation`s, completeness is
-`IsComplete` and EFX is `partialEFXPredicate`.
-
-Source's version: Christodoulou, Fiat, Koutsoupias and Sgouritsa state this for the same graphs,
-with monotone valuations $v_i : 2^E \to \mathbb{R}_+$ that need not vanish at the empty set. The
-normalization $v_i(\emptyset) = 0$, which changes no envy comparison, is introduced here.
-
 Source: G. Christodoulou, A. Fiat, E. Koutsoupias and A. Sgouritsa, *Envy-freeness up to any good
 allocations on graphs*, Mathematics of Operations Research (2026), doi:10.1287/moor.2025.0915;
 *Fair allocation in graphs*, Proceedings of the 24th ACM Conference on Economics and Computation
@@ -2232,7 +2225,8 @@ allocations on graphs*, Mathematics of Operations Research (2026), doi:10.1287/m
 version read),
 <http://www.cs.ox.ac.uk/people/elias.koutsoupias/Personal/Papers/fair-allocations-on-graphs.pdf>:
 §4, Theorem 3, Algorithms 1 and 2, Lemmas 4, 5, 9, 11, 12 and 13 and Claims 6–8 and 10
-(pp. 6–13). -/
+(pp. 6–13), stated there for monotone valuations $v_i : 2^E \to \mathbb{R}_+$ that need not vanish
+at the empty set. -/
 public theorem exists_isComplete_efx_of_graphical {ι γ : Type*} [Fintype ι] [Fintype γ]
     [DecidableEq γ] (ends : γ → Sym2 ι) (hloop : ∀ e, ¬ (ends e).IsDiag)
     (hpar : Function.Injective ends) (v : ValuationProfile ι γ)
@@ -2361,11 +2355,9 @@ open PartialEFXAllocation in
 /-- **EFX orientations need not exist.** There are a graph without loops or parallel edges whose
 vertices are four agents and whose six edges are the goods, and symmetric additive valuations
 $v_i(S) = \sum_{e \in S,\ i \in e} w(e)$, for which every edge not incident to an agent is
-irrelevant to it, such that no EFX orientation exists: no complete EFX allocation gives every edge
-to one of its endpoints.
-
-Here valuations are a `ValuationProfile`, allocations are `PartialAllocation`s, completeness is
-`IsComplete` and EFX is `partialEFXPredicate`.
+irrelevant to it, such that no EFX orientation exists: no complete allocation $X$ that is EFX,
+$v_i(X_i) \ge v_i(X_j \setminus \{g\})$ for all agents $i, j$ and goods $g \in X_j$, gives every
+edge to one of its endpoints.
 
 Source: G. Christodoulou, A. Fiat, E. Koutsoupias and A. Sgouritsa, *Envy-freeness up to any good
 allocations on graphs*, Mathematics of Operations Research (2026), doi:10.1287/moor.2025.0915;

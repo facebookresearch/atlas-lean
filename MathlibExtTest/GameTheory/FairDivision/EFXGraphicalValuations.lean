@@ -13,7 +13,7 @@ import MathlibExt.GameTheory.FairDivision.EFXGraphicalValuations
 /-! # Tests for EFX allocations with graphical valuations
 
 * `additive`: additive valuations in which each agent values only the edges at it. They are
-  graphical, so for every graph without loops or parallel edges a complete EFX allocation exists,
+  graphical: for every graph without loops or parallel edges a complete EFX allocation exists,
   and its EFX condition unfolds to the inequalities `v i (X j \ {g}) ≤ v i (X i)` through
   `partialEFXPredicate`.
 * `triangle`: the triangle on three agents, whose three edges are the goods.
