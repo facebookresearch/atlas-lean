@@ -278,23 +278,23 @@ def populationCalibrationScore {Ω : Type*} [MeasurableSpace Ω] {p r : ℕ}
 
 /-- The regularity conditions for the unbiased calibration M-estimator that the source's proof of
 Theorem 1 invokes but the theorem itself does not state. A population multiplier solves the
-calibration score; an integrable envelope controls that score in a neighborhood of the multiplier;
-and the exponentially tilted inverse-treatment-probability contrast is integrable there. -/
+calibration score; throughout one neighborhood of that multiplier, integrable envelopes control
+both the score and the exponentially tilted inverse-treatment-probability contrast. -/
 def CalibrationMEstimatorRegular {Ω : Type*} [MeasurableSpace Ω] {p r : ℕ}
     (μ : Measure Ω) [IsFiniteMeasure μ] (X : Ω → Covariate p) (δ A : Ω → Bool)
     (Y : Ω → ℝ) (g : Covariate p → Covariate r)
     (htrial : μ (indicatorEvent δ) ≠ 0) : Prop :=
   ∃ lamStar : Covariate r,
     populationCalibrationScore μ X δ g lamStar = 0 ∧
-      (∃ ε : ℝ, 0 < ε ∧ ∀ lam, dist lam lamStar < ε →
+      ∃ ε : ℝ, 0 < ε ∧ ∀ lam, dist lam lamStar < ε →
         Integrable (fun ω => if δ ω then
           Real.exp (dotProduct lam (g (X ω))) * (1 + ‖g (X ω)‖)
-        else 0) μ) ∧
-      Integrable (fun ω => if δ ω then
-        Real.exp (dotProduct lamStar (g (X ω))) *
-          |treatmentIPWContrast (A ω) (Y ω)
-            (trialTreatmentPropensity μ δ A X htrial (X ω))|
-      else 0) μ
+        else 0) μ ∧
+        Integrable (fun ω => if δ ω then
+          Real.exp (dotProduct lam (g (X ω))) *
+            |treatmentIPWContrast (A ω) (Y ω)
+              (trialTreatmentPropensity μ δ A X htrial (X ω))|
+        else 0) μ
 
 /-- The root-`m` scaled error of the observational design-weighted feature mean, regarded as a
 Euclidean vector for its multivariate Gaussian limit. -/
