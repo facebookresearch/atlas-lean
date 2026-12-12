@@ -10,6 +10,7 @@ module
 
 import Domains.Biology.SystemsBiology.VertexModelEnergy
 import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 
 /-! Concrete single-cell energies and shared-junction counts for two adjacent squares. -/
@@ -17,33 +18,37 @@ import Mathlib.Tactic.NormNum
 open EpithelialVertexModel Complex
 open scoped NNReal
 
+attribute [local instance] Complex.finrank_real_complex_fact
+
 private def unitCell : Mesh 1 4 := ⟨fun _ => 1, fun _ => ⟨id⟩⟩
 private noncomputable def positions : Fin 4 → ℂ := ![0, 1, 1 + I, I]
 private noncomputable def material (g : ℝ≥0) : Material := ⟨1, 2, by norm_num, g⟩
 
 private theorem area_one (i : Fin 1) : (unitCell.cellPolygon positions i).shoelaceArea = 1 := by
-  norm_num [Polygon.shoelaceArea, Mesh.cellPolygon, unitCell, positions, Fin.sum_univ_succ,
-    finRotate_apply, Complex.areaForm, Complex.mul_im]
+  change (⟨positions⟩ : Polygon ℂ 4).shoelaceArea = 1
+  norm_num [Polygon.shoelaceArea, positions, Fin.sum_univ_succ, finRotate_apply, Complex.areaForm,
+    Complex.mul_im]
 
 private theorem perimeter_four (i : Fin 1) :
     (unitCell.cellPolygon positions i).cyclicPerimeter = 4 := by
-  norm_num [Polygon.cyclicPerimeter, Mesh.cellPolygon, unitCell, positions, Fin.sum_univ_succ,
-    finRotate_apply, Complex.dist_eq]
+  change (⟨positions⟩ : Polygon ℂ 4).cyclicPerimeter = 4
+  norm_num [Polygon.cyclicPerimeter, positions, Fin.sum_univ_succ, finRotate_apply, Complex.dist_eq]
 
 -- The unit square, with its counterclockwise boundary, is a tiling of its closed convex hull.
 example : unitCell.IsTilingOf positions (convexHull ℝ (Set.range positions)) := by
   refine ⟨fun i => ⟨?_, ?_, ?_⟩, ?_, fun i j h => (h (Subsingleton.elim i j)).elim⟩
-  · intro a b h
-    fin_cases a <;> fin_cases b <;>
-      norm_num [Mesh.cellPolygon, unitCell, positions, Complex.ext_iff] at *
+  · change Function.Injective positions
+    intro a b h
+    fin_cases a <;> fin_cases b <;> norm_num [positions, Complex.ext_iff] at *
   · rw [area_one]
     norm_num
-  · intro j k
-    change Fin 4 at j k
+  · change ∀ j k : Fin 4, 0 ≤ Complex.orientation.areaForm
+      (positions (finRotate 4 j) - positions j) (positions k - positions j)
+    intro j k
     fin_cases j <;> fin_cases k <;>
-      norm_num [Mesh.cellPolygon, unitCell, positions, finRotate_apply, Complex.areaForm,
-        Complex.mul_im]
-  · simp [Mesh.cellPolygon, unitCell]
+      norm_num [positions, finRotate_apply, Complex.areaForm, Complex.mul_im]
+  · change (⋃ _ : Fin 1, convexHull ℝ (Set.range positions)) = _
+    simp
 
 -- An unmatched perimeter costs nothing when its modulus vanishes, but costs one at modulus two.
 example : unitCell.preferredEnergy (fun _ => material 0) (fun _ => 5) positions = 0 := by
@@ -61,8 +66,9 @@ example : IsMinOn (unitCell.preferredEnergy (fun _ => material 2) (fun _ => 4)) 
 -- Signed junction tension can make the unshifted energy negative, even on a genuine square.
 example : unitCell.energy (fun _ => material 0) (fun _ => -1) positions = -8 := by
   have edges : unitCell.junctions = {s(0, 1), s(1, 2), s(2, 3), s(3, 0)} := by decide
-  norm_num [Mesh.energy, edges, area_one, perimeter_four, material, Finset.sum_insert,
-    junctionLength, positions, Sym2.lift_mk, Complex.dist_eq, Sym2.eq_iff]
+  simp only [Mesh.energy, area_one, perimeter_four, edges]
+  norm_num [material, Finset.sum_insert, junctionLength, positions, Sym2.lift_mk, Complex.dist_eq,
+    Sym2.eq_iff]
 
 private def strip : Mesh 2 6 where
   extra := fun _ => 1
@@ -77,4 +83,5 @@ example : (Finset.univ.filter fun s : strip.Side => strip.junction s = s(0, 1)).
   decide
 
 example : shapeIndex ⟨1, by norm_num⟩ 4 = 4 ∧ shapeIndex ⟨9, by norm_num⟩ 12 = 4 := by
-  norm_num [shapeIndex]
+  have h : Real.sqrt 9 = 3 := (Real.sqrt_eq_iff_eq_sq (by norm_num) (by norm_num)).2 (by norm_num)
+  norm_num [shapeIndex, h]
