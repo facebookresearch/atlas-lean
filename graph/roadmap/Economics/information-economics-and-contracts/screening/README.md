@@ -1,6 +1,6 @@
 # Screening
 
-Contracting with an agent who has private information about his preferences or about how well he forecasts them, when the principal designs a menu: robustness of separate screening to unknown correlation across dimensions, and the exploitation of naive agents.
+Contracting with agents who have private information about their risk, preferences, or forecasting ability: Rothschild–Stiglitz competitive insurance screening, competitive equilibrium under adverse selection, robustness of separate screening to unknown correlation across dimensions, and the exploitation of naive agents.
 
 - [Contracting with diversely naive agents](contracting-with-diversely-naive-agents.md)
 - [Perfect competition with adverse selection](perfect-competition-with-adverse-selection/README.md)
@@ -14,3 +14,4 @@ Contracting with an agent who has private information about his preferences or a
 - [Exploitative](exploitative.md)
 - [Is Menu Feasible](is-menu-feasible.md)
 - [Expected Profit](expected-profit.md)
+- [Rothschild–Stiglitz competitive screening](rothschild-stiglitz-screening/README.md)
