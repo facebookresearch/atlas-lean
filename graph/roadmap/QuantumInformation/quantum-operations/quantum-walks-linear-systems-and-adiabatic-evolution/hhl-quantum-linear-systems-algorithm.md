@@ -19,12 +19,12 @@ Expanding $|b\rangle = \sum_j \beta_j |u_j\rangle$ in the eigenbasis of $A$, ide
 ## Depends on
 
 - [Finite-dimensional Hamiltonian simulation problem and query models](../hamiltonian-simulation-and-product-formulas/hamiltonian-simulation-problem.md)
-- [Quantum phase estimation](../../../ComputerScience/quantum-algorithms/quantum-phase-estimation.md)
+- [Controlled powers of the simulated evolution](../../../ComputerScience/quantum-algorithms/quantum-phase-estimation/controlled-powers.md)
 - [Amplitude amplification](../../../ComputerScience/quantum-algorithms/amplitude-amplification.md)
 
 ## Proof depends on
 
-- [Quantum phase estimation](../../../ComputerScience/quantum-algorithms/quantum-phase-estimation.md)
+- [Quantum Fourier transform matrix](../quantum-fourier-transform/qft-matrix.md)
 - [Amplitude amplification](../../../ComputerScience/quantum-algorithms/amplitude-amplification.md)
 
 ## Sources

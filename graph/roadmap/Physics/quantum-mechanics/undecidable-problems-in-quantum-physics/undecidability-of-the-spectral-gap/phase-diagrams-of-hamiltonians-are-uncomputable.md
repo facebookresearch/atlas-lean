@@ -28,7 +28,7 @@ Informally, the phase diagram of $H(\varphi)$ as a function of the single parame
 ## Proof depends on
 
 - [Halting is undecidable](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
-- [Quantum phase estimation](../../../../ComputerScience/quantum-algorithms/quantum-phase-estimation.md)
+- [Probability of a phase-estimation outcome](../../../../ComputerScience/quantum-algorithms/quantum-phase-estimation/outcome-probability.md)
 - [Solovay–Kitaev compilation of bounded-width circuits](../../../../QuantumInformation/quantum-error-correction/universal-gate-sets/solovay-kitaev-theorem.md)
 - [Solovay-Kitaev theorem](../../../../QuantumInformation/quantum-operations/solovay-kitaev-gate-compilation/solovay-kitaev-theorem.md)
 

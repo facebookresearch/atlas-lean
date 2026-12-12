@@ -37,7 +37,7 @@ Compared with the two-dimensional result, the roles of halting are swapped: here
 ## Proof depends on
 
 - [Halting is undecidable](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
-- [Quantum phase estimation](../../../../ComputerScience/quantum-algorithms/quantum-phase-estimation.md)
+- [Exact readout of a binary eigenphase](../../../../ComputerScience/quantum-algorithms/quantum-phase-estimation/exact-readout.md)
 
 ## Expansion
 
