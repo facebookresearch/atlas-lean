@@ -88,7 +88,10 @@ theorem dirichletMeasure_fin_two_eq_map_beta {a b : ℝ} (ha : 0 < a) (hb : 0 < 
     lintegral_map hF hmap, betaMeasure, lintegral_withDensity_eq_lintegral_mul volume
       (f := betaPDF a b) (ENNReal.measurable_ofReal.comp (measurable_betaPDFReal a b))
       (g := fun x ↦ F ![x, 1 - x]) (hF.comp hmap)]
-  rw [MeasurePreserving.lintegral_map_equiv _ _ he]
+  let G := fun x : Fin 1 → ℝ ↦ dirichletDensity ![a, b] x / ENNReal.ofReal (multiBeta ![a, b]) *
+    F (simplexCompletion x)
+  change (∫⁻ x, G x) = _
+  refine (MeasurePreserving.lintegral_map_equiv G _ he).trans ?_
   apply lintegral_congr
   intro x
   change _ * F (simplexCompletion (fun _ : Fin 1 ↦ x)) = betaPDF a b x * F ![x, 1 - x]

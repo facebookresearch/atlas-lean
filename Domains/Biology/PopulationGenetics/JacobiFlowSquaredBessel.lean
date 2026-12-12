@@ -25,6 +25,7 @@ All time changes are taken on the positive-mass component of the origin.
 @[expose] public section
 
 open Set MeasureTheory ProbabilityTheory Filter
+open scoped NNReal
 
 namespace JacobiFlow
 
@@ -41,7 +42,7 @@ theorem ratio_drift {z : ℝ} (hz : 0 < z) (a d e : ℝ) :
     d / z - a * (d + e) / z ^ 2 + a * (4 * z) / z ^ 3 - 4 * a / z ^ 2 = drift d e (a / z) / z := by
   unfold drift
   field_simp [hz.ne']
-  <;> ring
+  ring
 
 /-- With total mass `z > 0`, and ordered nested masses `a ≤ b`, projecting their common white
 noise off the total and dividing by `z` gives the frequency covariance `u(1-v)`, where
@@ -51,7 +52,7 @@ theorem ratio_covariance {z a b : ℝ} (hz : 0 < z) (hab : a ≤ b) :
     (min a b - a / z * b - b / z * a + a / z * (b / z) * z) / z = a / z * (1 - b / z) := by
   rw [min_eq_left hab]
   field_simp [hz.ne']
-  <;> ring
+  ring
 
 /-- Complementing the frequency exchanges the two dimensions and negates the drift for all
 real `d,e,v`.
@@ -106,7 +107,7 @@ theorem transform_eq_one_of_meeting {S : ℝ → ℝ → ℝ → ℝ} {f q : ℝ
     (hy : y ∈ Icc (q s) (q t)) (hm : S (q s) y (v * f (q s)) = f y) (hp : 0 < f (q t)) :
     MassCoordinates.transform (followTotal S f) f q s t v = 1 := by
   apply (MassCoordinates.transform_eq_one_iff hp).2
-  simp [followTotal, show ∃ u ∈ Icc (q s) (q t), S (q s) u (v * f (q s)) = f u from ⟨y, hy, hm⟩]
+  exact if_pos ⟨y, hy, hm⟩
 
 /-- The primitive Eve at `r` is the infimum in the complete interval `[0,1]` of labels
 whose line attains one at some strictly earlier level `x < r`; an empty set has infimum one.
@@ -146,7 +147,11 @@ noncomputable def localJacobiFlow (b : ℝ) (L : ℝ → ℝ → ℝ) : ℝ → 
 Sources: Aïdékon, Hu and Shi, arXiv:2306.12716v1, Definitions 2.2 and 4.2. -/
 def labels (bridge : Bool) : Set ℝ := if bridge then Icc 0 1 else Ici 0
 
-private def covKernel (bridge : Bool) (a b : ℝ) : ℝ := min a b - if bridge then a * b else 0
+/-- For two cumulative labels `a,b`, the unit-time covariance is `min(a,b)` for the white
+noise and `min(a,b)-ab` for its projection on unit-interval labels. Outside the respective
+label domains these are just real formulas.
+Sources: Aïdékon, Hu and Shi, arXiv:2306.12716v1, Definition 4.1. -/
+noncomputable def covKernel (bridge : Bool) (a b : ℝ) : ℝ := min a b - if bridge then a * b else 0
 
 /-- A cumulative Gaussian driver on nonnegative times has continuous sample paths on its
 rectangle domain. Each finite linear combination is centered normal with variance given by
@@ -161,12 +166,24 @@ def IsDriver {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (bridge : Bool)
       (gaussianReal 0
         (∑ i, ∑ j, c i * c j * min (t i) (t j) * covKernel bridge (a i) (a j)).toNNReal) P
 
-private def grid (s t : ℝ) (n i : ℕ) : ℝ := s + (t - s) * i / (n + 1 : ℕ)
+/-- The `i`th point of the uniform mesh of `n+1` subintervals from `s` to `t` is
+`s + (t-s)i/(n+1)`; indices above `n+1` extrapolate the same formula.
+Sources: Riemann-sum formulation here of the stochastic integral in Aïdékon, Hu and Shi,
+arXiv:2306.12716v1, (2.5) and (4.3). -/
+noncomputable def grid (s t : ℝ) (n i : ℕ) : ℝ := s + (t - s) * i / (n + 1 : ℕ)
 
-private def atBoundary (bridge killed : Bool) (y : ℝ) : Prop :=
+/-- A line is at a killing boundary if its height is one in the Jacobi case, or is zero when
+the killed convention is selected. There is no upper killing for a squared Bessel mass.
+Sources: Aïdékon, Hu and Shi, arXiv:2306.12716v1, Definitions 2.2–2.3 and Theorem 4.6, fn. 5. -/
+def atBoundary (bridge killed : Bool) (y : ℝ) : Prop :=
   (bridge = true ∧ y = 1) ∨ (killed = true ∧ y = 0)
 
-private noncomputable def stepSum {Ω : Type*} (bridge killed : Bool) (d e s t : ℝ)
+/-- On `n+1` uniform subintervals of `[s,t]`, sum twice the driver increment below the
+left-endpoint height and the corresponding drift times the mesh width. A summand vanishes
+if a killing boundary has already been reached. For the BESQ equation the drift is `d`,
+and for Jacobi it is `d(1-x)-ex`. This sum alone makes no stochastic convergence assertion.
+Sources: Left-endpoint sums for Aïdékon, Hu and Shi, arXiv:2306.12716v1, (2.5) and (4.3). -/
+noncomputable def stepSum {Ω : Type*} (bridge killed : Bool) (d e s t : ℝ)
     (W : ℝ → ℝ → Ω → ℝ) (X : ℝ → Ω → ℝ) (n : ℕ) (ω : Ω) : ℝ := by
   classical
   exact ∑ i ∈ Finset.range (n + 1),
@@ -212,7 +229,7 @@ def IsFlow {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (bridge killed : B
     IsLine P bridge killed d e s v W (fun t ω ↦ Y ω s t v) ∧
     StrongFrom P bridge s W (fun t ω ↦ Y ω s t v)) ∧
   ∀ᵐ ω ∂P, (∀ s ≥ 0, ∀ v ∈ labels bridge, Y ω s s v = v) ∧
-    (∀ s ≥ 0, ∀ t ≥ s, IsCadlag (fun v : (if bridge then Ico (0 : ℝ) 1 else Ici 0) ↦
+    (∀ s ≥ 0, ∀ t ≥ s, IsCadlag (fun v : ↥(if bridge then Ico (0 : ℝ) 1 else Ici 0) ↦
       Y ω s t v)) ∧
     (∀ s ≥ 0, ∀ r ≥ s, ∀ t ≥ r, ∀ a ∈ labels bridge, ∀ b ∈ labels bridge,
       (b < Y ω s r a → Y ω r t b ≤ Y ω s t a) ∧

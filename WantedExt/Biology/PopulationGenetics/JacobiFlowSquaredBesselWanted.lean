@@ -24,18 +24,14 @@ coordinates: arbitrary extensions outside the flow's domain carry no probabilist
 @[expose] public section
 
 open Set MeasureTheory ProbabilityTheory
+open scoped NNReal
 
 namespace JacobiFlow
 
-private abbrev twoSidedBrownian {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
-    (B : Ω → ℝ → ℝ) : Prop := StatMech.SLE.IsStandardBrownianMotion (fun t ω ↦ B ω t) P
-
-private def obs (Y : ℝ → ℝ → ℝ → ℝ) (p : {p : ℝ × ℝ × ℝ //
-    0 ≤ p.1 ∧ p.1 ≤ p.2.1 ∧ p.2.2 ∈ Icc 0 1}) : ℝ := Y p.1.1 p.1.2.1 p.1.2.2
-
 /-- On a probability space, let a cumulative white noise drive a general BESQ flow of real
- dimension `d` and a total BESQ line of dimension `d+e` from `b>0`, strong for the same noise
-and absorbed at zero. In the positive mass clock, following each line until collision and
+dimension `d` and a total BESQ line of dimension `d+e` from `b>0`, strong for the same noise
+and absorbed at zero. The positive-mass clock covers all nonnegative times. Following each
+line until collision and
 then following the total gives a Jacobi `(d,e)` flow, strong for the projected driver (4.7).
 Both this driver and the observed flow are independent of the total path. At each deterministic
 initial time and label, every compatible solution for this driver agrees almost surely at all
@@ -55,7 +51,8 @@ theorem_wanted squaredBessel_disintegration {Ω : Type*} [MeasurableSpace Ω]
     ∃ M : ℝ → ℝ → Ω → ℝ, IsProjectedDriver P W M g ∧ IsDriver P true M ∧
       IsFlow P true killed d e M Y ∧
       IndepFun (fun ω (p : ℝ≥0 × Icc (0 : ℝ) 1) ↦ M p.1 p.2 ω) (fun ω (r : ℝ≥0) ↦ f ω r) P ∧
-      IndepFun (fun ω ↦ obs (Y ω)) (fun ω (r : ℝ≥0) ↦ f ω r) P ∧
+      IndepFun (fun ω (p : {p : ℝ × ℝ × ℝ // 0 ≤ p.1 ∧ p.1 ≤ p.2.1 ∧ p.2.2 ∈ Icc 0 1}) ↦
+        Y ω p.1.1 p.1.2.1 p.1.2.2) (fun ω (r : ℝ≥0) ↦ f ω r) P ∧
       ∀ s ≥ 0, ∀ v ∈ Icc 0 1, ∀ X : ℝ → Ω → ℝ, Compatible P s M X →
         IsLine P true killed d e s v M X → ∀ᵐ ω ∂P, ∀ t ≥ s, X t ω = Y ω s t v
 
@@ -66,7 +63,8 @@ On every translated positive half-axis their increments satisfy the flow equatio
 observed flow is almost surely a measurable function of that same Brownian path.
 Sources: Aïdékon, Hu and Shi, arXiv:2306.12716v1, introduction, Definition 4.2 and Theorem 4.6. -/
 theorem_wanted jacobiFlows_from_one_brownian {Ω : Type*} [MeasurableSpace Ω]
-    (P : Measure Ω) [IsProbabilityMeasure P] (B : Ω → ℝ → ℝ) (hB : twoSidedBrownian P B) :
+    (P : Measure Ω) [IsProbabilityMeasure P] (B : Ω → ℝ → ℝ)
+    (hB : StatMech.SLE.IsStandardBrownianMotion (fun t ω ↦ B ω t) P) :
     ∀ (d e : ℝ) (k : Bool), (if k then d < 2 else 0 < d) →
     ∃ (M : ℝ → ℝ → Ω → ℝ) (Y : Ω → ℝ → ℝ → ℝ → ℝ),
       (∀ r : ℝ, let N := fun t a ω ↦ M (r + t) a ω - M r a ω
@@ -80,7 +78,8 @@ lines form a non-killed squared Bessel flow of dimension `2/μ` forwards and a k
 dimension `2-2/μ` backwards. The reverse driver is the negative of the reflected noise.
 Sources: Aïdékon, Hu and Shi, arXiv:2306.12716v1, (2.2)–(2.4), Propositions 2.4 and 2.7. -/
 theorem_wanted perturbedPath_besselFlows {Ω : Type*} [MeasurableSpace Ω]
-    (P : Measure Ω) [IsProbabilityMeasure P] (B : Ω → ℝ → ℝ) (hB : twoSidedBrownian P B)
+    (P : Measure Ω) [IsProbabilityMeasure P] (B : Ω → ℝ → ℝ)
+    (hB : StatMech.SLE.IsStandardBrownianMotion (fun t ω ↦ B ω t) P)
     (μ : ℝ) (hμ : 0 < μ) :
     let L := fun ω ↦ occupationLocalTime (perturbedPath μ (B ω) (signedZeroTime (B ω)))
     let S := fun ω r x a ↦ L ω (sInf {t | a < L ω t r}) x
@@ -94,16 +93,24 @@ theorem_wanted perturbedPath_besselFlows {Ω : Type*} [MeasurableSpace Ω]
 /-- For positive `μ,b`, on a probability space with two-sided standard Brownian motion, the
 normalized local-time flow of `|B|-μL` stopped at local mass `b` has a forward non-killed
 Jacobi `(2/μ,0)` flow on the positive half-axis and a backward killed Jacobi `(2-2/μ,0)`
-flow read in the opposite direction on the negative half-axis. They are restrictions of the
-same flow, not independent samples of the two laws.
+flow read in the opposite direction on the negative half-axis. Each is independent of the
+total local-time profile on its own side. They are restrictions of the same flow, not
+independent samples of the two laws.
 Sources: Aïdékon, Hu and Shi, arXiv:2306.12716v1, Corollary 4.7 and Remark 4.8. -/
 theorem_wanted localJacobiFlow_half_axes {Ω : Type*} [MeasurableSpace Ω]
-    (P : Measure Ω) [IsProbabilityMeasure P] (B : Ω → ℝ → ℝ) (hB : twoSidedBrownian P B)
+    (P : Measure Ω) [IsProbabilityMeasure P] (B : Ω → ℝ → ℝ)
+    (hB : StatMech.SLE.IsStandardBrownianMotion (fun t ω ↦ B ω t) P)
     (μ b : ℝ) (hμ : 0 < μ) (hb : 0 < b) :
     let Y := fun ω ↦ fromBrownian μ b (B ω)
+    let L := fun ω ↦ occupationLocalTime (perturbedPath μ (B ω) (signedZeroTime (B ω)))
+    let f := fun ω ↦ L ω (sInf {t | b < L ω t 0})
+    let observe := fun (dir : ℝ) ω (p : {p : ℝ × ℝ × ℝ //
+      0 ≤ p.1 ∧ p.1 ≤ p.2.1 ∧ p.2.2 ∈ Icc 0 1}) ↦ Y ω (dir * p.1.1) (dir * p.1.2.1) p.1.2.2
     ∃ M N : ℝ → ℝ → Ω → ℝ, IsDriver P true M ∧ IsDriver P true N ∧
       IsFlow P true false (2 / μ) 0 M Y ∧
-      IsFlow P true true (2 - 2 / μ) 0 N (fun ω r x v ↦ Y ω (-r) (-x) v)
+      IsFlow P true true (2 - 2 / μ) 0 N (fun ω r x v ↦ Y ω (-r) (-x) v) ∧
+      IndepFun (observe 1) (fun ω (x : ℝ≥0) ↦ f ω x) P ∧
+      IndepFun (observe (-1)) (fun ω (x : ℝ≥0) ↦ f ω (-x : ℝ)) P
 
 /-- On a probability space carrying a two-sided standard Brownian motion, take
 `μ,b>0`, `δ=2/μ`, and the normalized local-time flow from Remark 4.8. The threshold of the
@@ -115,7 +122,8 @@ conditional probabilities of past and future events factor). Started at the shar
 they solve the Jacobi martingale problems `(δ,2)` and `(δ,0)`, respectively.
 Sources: Aïdékon, Hu and Shi, arXiv:2306.12716v1, Lemma 5.2 and Proposition 5.10. -/
 theorem_wanted primitiveEve_law {Ω : Type*} [MeasurableSpace Ω]
-    (P : Measure Ω) [IsProbabilityMeasure P] (B : Ω → ℝ → ℝ) (hB : twoSidedBrownian P B)
+    (P : Measure Ω) [IsProbabilityMeasure P] (B : Ω → ℝ → ℝ)
+    (hB : StatMech.SLE.IsStandardBrownianMotion (fun t ω ↦ B ω t) P)
     (μ b : ℝ) (hμ : 0 < μ) (hb : 0 < b) :
     let d := 2 / μ
     let X := fun ω ↦ perturbedPath μ (B ω) (signedZeroTime (B ω))
