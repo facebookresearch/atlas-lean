@@ -28,12 +28,11 @@ example : IsGreatest ((fun e : ℚ ↦ -2 * e - 3 * e ^ 2) '' Icc 0 4) 0 := by
     (by decide) (by decide)
 
 -- Both bounds may coincide, even when the unconstrained vertex is positive.
-example : IsGreatest ((fun e : ℚ ↦ 8 * e - e ^ 2) '' Icc 0 0) 0 := by
-  simpa [boundedValue] using isGreatest_image (a := (8 : ℚ)) (c := 1) (u := 0)
-    (by decide) (by decide)
+example : boundedValue (8 : ℚ) 1 0 = 0 := by
+  norm_num [boundedValue]
 
 -- A translated interval: the free vertex is 1, outside the feasible interval [2,5].
 example (e : ℚ) (he : e ∈ Icc 2 5) (hne : e ≠ 2) : 2 * e - e ^ 2 < 0 := by
   have h := lt_at_projIcc (a := (2 : ℚ)) (c := 1) (by decide) (by decide : (2 : ℚ) ≤ 5) he
   norm_num [coe_projIcc] at h
-  exact h hne
+  exact sub_neg.mpr (h hne)

@@ -76,7 +76,7 @@ theorem isMaxOn_iff_eq_feedback (V : ℝ → ℝ → ℝ) (f : ℝ → ℝ) (p q
   have hstrict (z : ℝ) (hz : z ∈ Icc 0 u) (hne : z ≠ (k : ℝ)) :
       hjbIntegrand V f p q c₁ c₂ σ δ t x z < hjbIntegrand V f p q c₁ c₂ σ δ t x k := by
     rw [split_integrand, split_integrand]
-    exact add_lt_add_left (ConcaveQuadratic.lt_at_projIcc hc hu hz hne) _
+    exact add_lt_add_of_le_of_lt le_rfl (ConcaveQuadratic.lt_at_projIcc hc hu hz hne)
   constructor
   · intro h
     by_contra hne
@@ -115,7 +115,7 @@ theorem hjb_iff_reduced {V : ℝ → ℝ → ℝ} (f : ℝ → ℝ) (p q c₁ σ
     refine ⟨⟨k, hk, (hsplit k).trans (congrArg (b + ·) hval)⟩, ?_⟩
     rintro _ ⟨e, he, rfl⟩
     rw [hsplit]
-    exact add_le_add_left (hbound ⟨e, he, rfl⟩) _
+    exact add_le_add le_rfl (hbound ⟨e, he, rfl⟩)
   rw [ht.deriv]
   exact ⟨fun h ↦ h.unique hgreat, fun h ↦ h ▸ hgreat⟩
 
