@@ -32,12 +32,13 @@ repeated here.
 What is missing is the exact rate the page contrasts them with: the
 stochastic growth rate `a = lim (1/m) log |Aₘ ⋯ A₁ ζ|` itself, and the
 page's warning that it is not a function of the mean and the variance of the
-fluctuating vital rate — in the page's example a fertility of standard
-deviation `1` concentrated near a value slightly below its mean, with a rare
-large value, beats both the two-point fertility of standard deviation `1/2`
-with the same mean, the reverse of what the small-noise expression gives,
-and the two-point fertility with the same mean and the same standard
-deviation.
+fluctuating vital rate. The page's example is a fertility of standard
+deviation `1`, concentrated near a value slightly below its mean with a rare
+large value, beating the two-point fertility of standard deviation `1/2` with
+the same mean — the reverse of what the small-noise expression gives. The
+comparison with the two-point fertility of the same mean *and the same
+standard deviation* is added here, since that is what rules out a dependence
+on the mean and the variance alone.
 
 `stochasticGrowthRate` is that limit, along the orbit of a measure-preserving
 transformation, with the product taken in the source's order through
@@ -92,10 +93,11 @@ nonnegative fertilities, there is a law `μ` of mean `3/2` and variance `1`
 whose stochastic growth rate is larger both than that of the two-point law
 with equal chances of `1` and `2` — same mean, the smaller variance `1/4`, so
 the exact rate is not decreasing in the variance, as the small-noise
-expression is — and than that of the two-point law with equal chances of
-`1/2` and `5/2`, which has the same mean and the same variance as `μ`, so the
-exact rate is not a function of the mean and the variance alone. The three
-rates are the limits `a`, `a₁` and `a₂`.
+expression is, which is the page's comparison — and than that of the
+two-point law with equal chances of `1/2` and `5/2`, which has the same mean
+and the same variance as `μ`, so the exact rate is not a function of the mean
+and the variance alone. That second comparison is added here; the page makes
+only the first. The three rates are the limits `a`, `a₁` and `a₂`.
 
 The source does not prove this; the page states it as a counterexample to
 reading the small-noise expression as a law about the exact rate.
