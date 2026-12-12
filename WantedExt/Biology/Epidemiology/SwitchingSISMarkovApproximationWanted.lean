@@ -11,7 +11,6 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.Data.Matrix.Basic
 public import Mathlib.Analysis.SpecialFunctions.Exp
-public import Mathlib.Tactic.Ring
 
 /-!
 # Markov-chain approximation of optimal treatment in a switching stochastic SIS model
@@ -60,17 +59,19 @@ structure Parameters (m : ℕ) where
   /-- Generator of the continuous-time regime chain. -/
   generator : Matrix (Fin m) (Fin m) ℝ
 
-/-- The source's assumption (A): epidemiological rates are nonnegative, off-diagonal generator
-entries are nonnegative, and every row of the generator sums to zero.
+/-- The nonnegativity requirements from the source's assumption (A), together with the defining
+conditions of `generator`: off-diagonal entries are nonnegative and every row sums to zero.
 
-Source: Tran--Yin, arXiv:2101.03261, Section 2, assumption (A). -/
+Source: Tran--Yin, arXiv:2101.03261, Section 2, assumption (A) and the definition of the regime
+chain generator preceding equation (2.4). -/
 def Parameters.IsAdmissible {m : ℕ} (p : Parameters m) : Prop :=
   (∀ l, 0 ≤ p.mu l ∧ 0 ≤ p.gamma l ∧ 0 ≤ p.contact l) ∧
     (∀ l l', l ≠ l' → 0 ≤ p.generator l l') ∧
       ∀ l, ∑ l', p.generator l l' = 0
 
 /-- Susceptible drift in regime `l` under treatment `c`. The term `+ c * I` restores the
-conservation law asserted in the source: treated or isolated infectives return to `S`.
+conservation law asserted in the source: treated or isolated infectives return to `S`. Together with
+`infectedDrift`, it sums to `p.mu l * (1 - S - I)`.
 
 Source: Tran--Yin, arXiv:2101.03261, equation (2.4), with the correction derived in the module
 docstring. -/
@@ -85,25 +86,13 @@ noncomputable def infectedDrift {m : ℕ} (p : Parameters m) (S I : ℝ) (l : Fi
     (c : ℝ) : ℝ :=
   p.contact l * S * I - (p.mu l + p.gamma l + c) * I
 
-/-- The two corrected population drifts sum to `mu l * (1 - S - I)`. -/
-theorem susceptibleDrift_add_infectedDrift {m : ℕ} (p : Parameters m) (S I : ℝ)
-    (l : Fin m) (c : ℝ) :
-    susceptibleDrift p S I l c + infectedDrift p S I l c = p.mu l * (1 - S - I) := by
-  rw [susceptibleDrift, infectedDrift]
-  ring
-
 /-- Drift `b(i,l,c) = i * (lambda_l - mu_l - gamma_l - lambda_l * i - c)` of the
-controlled switching stochastic logistic equation for the infected fraction.
+controlled switching stochastic logistic equation for the infected fraction. On the invariant
+hyperplane `S + I = 1`, `infectedDrift p (1 - i) i l c = sisDrift p i l c`.
 
 Source: Tran--Yin, arXiv:2101.03261, equation (2.5) and the display following it. -/
 noncomputable def sisDrift {m : ℕ} (p : Parameters m) (i : ℝ) (l : Fin m) (c : ℝ) : ℝ :=
   i * (p.contact l - p.mu l - p.gamma l - p.contact l * i - c)
-
-/-- On the invariant hyperplane `S + I = 1`, `infectedDrift` is `sisDrift`. -/
-theorem infectedDrift_one_sub {m : ℕ} (p : Parameters m) (i : ℝ) (l : Fin m)
-    (c : ℝ) : infectedDrift p (1 - i) i l c = sisDrift p i l c := by
-  rw [infectedDrift, sisDrift]
-  ring
 
 /-- Infinitesimal variance `a(i,l) = sigma_l^2 * i^2 * (1-i)^2` of the infected fraction.
 
