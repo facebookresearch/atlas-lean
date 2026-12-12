@@ -320,6 +320,15 @@ theorem measureReal_selection_eq_cdf {Ω : Type*} [MeasurableSpace Ω]
     _ = (gaussianReal 0 1).real (Set.Iic c) := hr2
     _ = cdf (gaussianReal 0 1) c := hcdf.symm
 
+/-- The integral of a real function against the conditional measure `μ[|s]` is
+`(μ.real s)⁻¹` times its set integral over `s`. -/
+private theorem integral_cond_eq_inv_mul_setIntegral {Ω : Type*} [MeasurableSpace Ω]
+    {μ : Measure Ω} (s : Set Ω) (f : Ω → ℝ) :
+    ∫ ω, f ω ∂μ[|s] = (μ.real s)⁻¹ * ∫ ω in s, f ω ∂μ := by
+  simpa only [ProbabilityTheory.cond, smul_eq_mul] using
+    (MeasureTheory.setAverage_eq' μ f s).symm.trans
+      (MeasureTheory.setAverage_eq μ f s)
+
 /-- Heckman's second display with unit selection variance: the
 truncated mean of the selection error equals the Mills ratio. -/
 theorem integral_cond_selectionError_eq {Ω : Type*} [MeasurableSpace Ω]
@@ -332,9 +341,6 @@ theorem integral_cond_selectionError_eq {Ω : Type*} [MeasurableSpace Ω]
   have hpos : 0 < μ.real {ω | -c ≤ u ω} := by
     rw [measureReal_selection_eq_cdf hu]
     exact cdf_gaussian_pos c
-  have hcond : μ[|{ω | -c ≤ u ω}]
-      = (μ {ω | -c ≤ u ω})⁻¹ • μ.restrict {ω | -c ≤ u ω} := rfl
-  rw [hcond, integral_smul_measure]
   have hrestr_eq : ∫ ω, u ω ∂μ.restrict {ω | -c ≤ u ω}
       = ∫ ω, (Set.Ici (-c)).indicator id (u ω) ∂μ := by
     have hfun : ({ω | -c ≤ u ω}.indicator u)
@@ -391,15 +397,7 @@ theorem integral_cond_selectionError_eq {Ω : Type*} [MeasurableSpace Ω]
       = gaussianPDFReal 0 1 c := by
     rw [hrestr_eq, htrans, hIci_int, hIoi_eq, hdens]
     exact integral_Ioi_mul_pdf c
-  have hreal : μ.real {ω | -c ≤ u ω}
-      = cdf (gaussianReal 0 1) c :=
-    measureReal_selection_eq_cdf hu
-  have hsmul : ((μ {ω | -c ≤ u ω})⁻¹.toReal : ℝ)
-      • ∫ ω, u ω ∂μ.restrict {ω | -c ≤ u ω}
-      = (μ.real {ω | -c ≤ u ω})⁻¹
-        * gaussianPDFReal 0 1 c := by
-    rw [htrunc, ENNReal.toReal_inv, Measure.real_def, smul_eq_mul]
-  rw [hsmul, hreal]
+  rw [integral_cond_eq_inv_mul_setIntegral, htrunc, measureReal_selection_eq_cdf hu]
   unfold inverseMillsRatio
   rw [div_eq_inv_mul]
 
@@ -409,9 +407,8 @@ private theorem setIntegral_selectionError_eq {Ω : Type*} [MeasurableSpace Ω]
     (hu : HasLaw u (gaussianReal 0 1) μ) (hu_meas : Measurable u) :
     ∫ ω in {ω | -c ≤ u ω}, u ω ∂μ = gaussianPDFReal 0 1 c := by
   have h := integral_cond_selectionError_eq (c := c) hu hu_meas
-  rw [show μ[|{ω | -c ≤ u ω}] = (μ {ω | -c ≤ u ω})⁻¹ • μ.restrict {ω | -c ≤ u ω} from rfl,
-    integral_smul_measure, ENNReal.toReal_inv, ← Measure.real_def,
-    measureReal_selection_eq_cdf hu, smul_eq_mul, inverseMillsRatio] at h
+  rw [integral_cond_eq_inv_mul_setIntegral, measureReal_selection_eq_cdf hu,
+    inverseMillsRatio] at h
   have hΦ := (cdf_gaussian_pos c).ne'
   field_simp at h
   exact h
@@ -443,8 +440,7 @@ theorem integral_cond_selectionError_lt_eq {Ω : Type*} [MeasurableSpace Ω]
   have hne : 1 - cdf (gaussianReal 0 1) c ≠ 0 := by
     rw [← cdf_gaussianReal_neg]
     exact (cdf_gaussian_pos (-c)).ne'
-  rw [hsc, show μ[|sᶜ] = (μ sᶜ)⁻¹ • μ.restrict sᶜ from rfl, integral_smul_measure,
-    ENNReal.toReal_inv, ← Measure.real_def, hmass, hunsel, smul_eq_mul]
+  rw [hsc, integral_cond_eq_inv_mul_setIntegral, hmass, hunsel]
   field_simp
 
 -- The derivative of the standard normal density: `φ'(x) = -x φ(x)`.
@@ -625,8 +621,6 @@ theorem integral_cond_selected_outcome_eq {Ω : Type*}
     rw [measureReal_selection_eq_cdf hu]
     exact cdf_gaussian_pos c
   have hreal_ne : μ.real {ω | -c ≤ u ω} ≠ 0 := ne_of_gt hpos
-  have hcond : μ[|{ω | -c ≤ u ω}]
-      = (μ {ω | -c ≤ u ω})⁻¹ • μ.restrict {ω | -c ≤ u ω} := rfl
   have hu_int : Integrable u μ := by
     have h2 : MemLp u 2 μ := memLp_of_hasLaw hu
     have h1 : MemLp u 1 μ := by
@@ -652,7 +646,7 @@ theorem integral_cond_selected_outcome_eq {Ω : Type*}
       + Real.sqrt (σ₁₁ - σ₁₂ ^ 2) * η ω))
       (μ.restrict {ω | -c ≤ u ω}) :=
     hconst_restr.add hU_restr
-  rw [hcond, integral_smul_measure]
+  rw [integral_cond_eq_inv_mul_setIntegral]
   have hsplit : ∫ ω, m + (σ₁₂ * u ω
       + Real.sqrt (σ₁₁ - σ₁₂ ^ 2) * η ω)
       ∂μ.restrict {ω | -c ≤ u ω}
@@ -693,29 +687,8 @@ theorem integral_cond_selected_outcome_eq {Ω : Type*}
       = μ.real {ω | -c ≤ u ω} := by
     rw [Measure.real_def, Measure.real_def, MeasureTheory.Measure.restrict_apply_univ]
   have hint_u : ∫ ω, u ω ∂μ.restrict {ω | -c ≤ u ω}
-      = gaussianPDFReal 0 1 c := by
-    have hmain := integral_cond_selectionError_eq hu hu_meas (c := c)
-    have hcond_u : ∫ ω, u ω ∂μ[|{ω | -c ≤ u ω}]
-        = ((μ {ω | -c ≤ u ω})⁻¹.toReal : ℝ)
-          • ∫ ω, u ω ∂μ.restrict {ω | -c ≤ u ω} := by
-      rw [hcond, integral_smul_measure]
-    rw [hmain] at hcond_u
-    have hreal := measureReal_selection_eq_cdf (hu := hu) (c := c)
-    have hsmul2 : ((μ {ω | -c ≤ u ω})⁻¹.toReal : ℝ)
-        • ∫ ω, u ω ∂μ.restrict {ω | -c ≤ u ω}
-        = (μ.real {ω | -c ≤ u ω})⁻¹
-          * ∫ ω, u ω ∂μ.restrict {ω | -c ≤ u ω} := by
-      rw [Measure.real_def, ENNReal.toReal_inv, smul_eq_mul]
-    rw [hsmul2, hreal] at hcond_u
-    have hΦne : cdf (gaussianReal 0 1) c ≠ 0 :=
-      ne_of_gt (cdf_gaussian_pos c)
-    unfold inverseMillsRatio at hcond_u
-    have hmul : (cdf (gaussianReal 0 1) c)⁻¹
-        * ∫ ω, u ω ∂μ.restrict {ω | -c ≤ u ω}
-        = (cdf (gaussianReal 0 1) c)⁻¹ * gaussianPDFReal 0 1 c := by
-      rw [div_eq_inv_mul] at hcond_u
-      exact hcond_u.symm
-    exact mul_left_cancel₀ (inv_ne_zero hΦne) hmul
+      = gaussianPDFReal 0 1 c :=
+    setIntegral_selectionError_eq hu hu_meas
   have hint_η : ∫ ω, η ω ∂μ.restrict {ω | -c ≤ u ω} = 0 := by
     have hg_meas : Measurable
         ((Set.Ici (-c)).indicator (fun _ : ℝ => (1 : ℝ))) := by
@@ -785,27 +758,9 @@ theorem integral_cond_selected_outcome_eq {Ω : Type*}
     rw [hLHS] at hfac
     rw [hRHS] at hfac
     exact hfac
-  rw [hsplit, hreal_univ, hint_u, hint_η, mul_zero, add_zero]
-  have hreal := measureReal_selection_eq_cdf (hu := hu) (c := c)
-  have hfinal : ((μ {ω | -c ≤ u ω})⁻¹.toReal : ℝ)
-      • (μ.real {ω | -c ≤ u ω} * m
-        + σ₁₂ * gaussianPDFReal 0 1 c)
-      = m + σ₁₂ * inverseMillsRatio c := by
-    have hΦ : (μ {ω | -c ≤ u ω}).toReal
-        = cdf (gaussianReal 0 1) c := by
-      rw [← Measure.real_def, hreal]
-    have hΦne : (μ {ω | -c ≤ u ω}).toReal ≠ 0 := by
-      rw [hΦ]
-      exact ne_of_gt (cdf_gaussian_pos c)
-    have hinv : ((μ {ω | -c ≤ u ω})⁻¹.toReal : ℝ)
-        = ((μ {ω | -c ≤ u ω}).toReal)⁻¹ := ENNReal.toReal_inv _
-    rw [hinv, smul_eq_mul]
-    unfold inverseMillsRatio
-    rw [div_eq_inv_mul, ← hΦ]
-    field_simp
-    rw [MeasureTheory.measureReal_def]
-    try ring
-  exact hfinal
+  rw [hsplit, hreal_univ, hint_u, hint_η, mul_zero, add_zero, inverseMillsRatio,
+    ← measureReal_selection_eq_cdf hu]
+  field_simp
 
 end MathlibExt.Probability.Causality.MissingData
 
