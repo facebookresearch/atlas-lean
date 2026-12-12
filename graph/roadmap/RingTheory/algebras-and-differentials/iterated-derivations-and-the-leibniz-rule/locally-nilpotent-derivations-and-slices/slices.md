@@ -1,0 +1,28 @@
+# Slices and local slices of a locally nilpotent derivation
+
+Let $D$ be a locally nilpotent derivation on a commutative domain of characteristic zero, or on a nonzero commutative algebra over a field of characteristic zero. A **slice** is an element $s$ such that $D(s)=1$. A **local slice** is an element $r$ such that $D(r)\ne0$ and $D^2(r)=0$; thus the first derivative of $r$ is a nonzero element of the kernel.
+
+## Depends on
+
+- [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
+- [Domain: a nontrivial ring in which nonzero elements can be cancelled](../../../../Algebra/rings-and-fields/domain.md)
+- [Field](../../../../Algebra/rings-and-fields/field.md)
+- [Local nilpotence of a derivation](local-nilpotence.md)
+
+## Proof depends on
+
+None; this is a definition.
+
+## Expansion
+
+A local prerequisite is the kernel of a derivation as the subalgebra of constants.
+
+## Related results
+
+- [A relative derivation with values in a semimodule](https://github.com/facebookresearch/atlas-lean/blob/d7fd42d0926f5d1266c5f6ad1f388c4515f336b2/graph/roadmap/RingTheory/algebras-and-differentials/differentials-and-infinitesimal-lifting/derivations-and-square-zero-lifts/relative-derivation.md)
+
+## Sources
+
+- Nikhilesh Dasgupta and Sergey Gaifullin, [*On locally nilpotent derivations of polynomial algebra in three variables*](https://arxiv.org/pdf/2306.00510v1), arXiv:2306.00510v1 (2023), §2, Definition 2.4, p. 5, for a characteristic-zero field algebra.
+- Daniel Daigle, [*Locally nilpotent derivations and the structure of rings*](https://arxiv.org/pdf/1806.10742v1), arXiv:1806.10742v1 (2018), §1.1(ii)–(iii), p. 2, for local slices in a characteristic-zero domain.
+- Harm Derksen, [*Locally Nilpotent Derivations*](https://sites.lsa.umich.edu/hderksen/wp-content/uploads/sites/614/2018/09/LND1.pdf), author’s PDF of 24 July 2014, §4, Definitions 4.1 and 4.7, pp. 5–6 (the latter is termed a pre-slice).
