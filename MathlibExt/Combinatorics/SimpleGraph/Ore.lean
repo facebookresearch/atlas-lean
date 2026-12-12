@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Combinatorics.SimpleGraph.Hamiltonian
+public import Mathlib.Combinatorics.SimpleGraph.Operations
 import Mathlib.Data.List.ChainOfFn
 import Mathlib.Data.List.FinRange
 import Mathlib.Tactic.Push
@@ -414,6 +415,60 @@ private theorem ore_splice {W : Type*} [Fintype W] [DecidableEq W]
           exact hstep
   exact hamiltonian_of_cyclic G f hN hinj_f hsurj_f hadj_f
 
+/-- **Bondy–Chvátal single-edge lemma.** Let $G$ be a simple graph on $n\ge3$ vertices.
+If $u$ and $v$ are distinct vertices of degree sum at least $n$, adding the edge
+$uv$ does not change whether $G$ is Hamiltonian.
+
+Source: J. A. Bondy and V. Chvátal, as stated in L. Stacho and D. Szeszlér, *On a generalization
+of Chvátal's condition giving new hamiltonian degree sequences*,
+[§1, property (*) and Theorem 2, p. 2](https://www.sfu.ca/~lstacho/Ladislav_Stachos_site/Publications_files/chvatal05.pdf#page=2).
+-/
+theorem _root_.SimpleGraph.isHamiltonian_sup_edge_iff_of_degree_sum {W : Type*} [Fintype W]
+    [DecidableEq W] (G : SimpleGraph W) [DecidableRel G.Adj] (hcard : 3 ≤ Fintype.card W) {u v : W}
+    (hne : u ≠ v) (hdeg : Fintype.card W ≤ G.degree u + G.degree v) :
+    (G ⊔ SimpleGraph.edge u v).IsHamiltonian ↔ G.IsHamiltonian := by
+  classical
+  constructor
+  · intro hG'Ham
+    by_cases hnadj : G.Adj u v
+    · simpa only [G.sup_edge_of_adj hnadj] using hG'Ham
+    · have hnt : Nontrivial W :=
+        Fintype.one_lt_card_iff_nontrivial.mp (by omega)
+      obtain ⟨q, hq⟩ := hG'Ham.exists_isHamiltonianCycle u
+      have classify {e : Sym2 W} (he : e ∈ (G ⊔ SimpleGraph.edge u v).edgeSet) :
+          e ∈ G.edgeSet ∨ e = s(u, v) := by
+        simpa only [SimpleGraph.edgeSet_sup, SimpleGraph.edgeSet_edge_of_ne hne,
+          Set.mem_union, Set.mem_singleton_iff] using he
+      by_cases used : s(u, v) ∈ q.edges
+      · have along {p : (G ⊔ SimpleGraph.edge u v).Walk u u} (hp : p.IsHamiltonianCycle)
+            (first : v = p.snd) : G.IsHamiltonian := by
+          have nonempty := SimpleGraph.Walk.edges_eq_nil.not.mpr hp.isCycle.not_nil
+          have no : s(u, v) ∉ p.edges.tail := by
+            rw [show s(u, v) = p.edges.head nonempty from
+              (congrArg (fun t => s(u, t)) first).trans
+                (p.mk_start_snd_eq_head_edges hp.isCycle.not_nil)]
+            have nodup := hp.isCycle.isTrail.edges_nodup
+            have hcons := List.cons_head_tail nonempty
+            have hd : (p.edges.head nonempty :: p.edges.tail).Nodup := hcons.symm ▸ nodup
+            exact (List.nodup_cons.mp hd).1
+          have allG : ∀ e ∈ p.tail.edges, e ∈ G.edgeSet := by
+            intro e he
+            rw [SimpleGraph.Walk.edges_tail] at he
+            exact (classify (p.edges_subset_edgeSet (List.mem_of_mem_tail he))).resolve_right
+              (fun eq => no (eq ▸ he))
+          obtain ⟨path, isPath, ham⟩ := transfer_hampath G _ p.tail
+            hp.isHamiltonian_tail.isPath hp.isHamiltonian_tail allG
+          exact ore_splice G path isPath ham hcard (by rw [← first]; exact hne.symm)
+            (by rw [← first]; exact fun e => hnadj e.symm) (by rw [← first]; omega)
+        rcases hq.isHamiltonian_tail.isPath.eq_snd_or_eq_penultimate_of_end_mem_edges used with
+          a | a
+        · exact along hq a
+        · exact along hq.reverse (q.snd_reverse ▸ a)
+      · have allG (e) (he : e ∈ q.edges) : e ∈ G.edgeSet :=
+          (classify (q.edges_subset_edgeSet he)).resolve_right (fun eq => used (eq ▸ he))
+        exact (hq.transfer (H := G) allG).isHamiltonian
+  · exact SimpleGraph.IsHamiltonian.mono le_sup_left
+
 private theorem ore_aux {W : Type*} [Fintype W] [DecidableEq W] :
     ∀ (m : ℕ) (G : SimpleGraph W) [DecidableRel G.Adj],
     3 ≤ Fintype.card W →
@@ -503,219 +558,8 @@ private theorem ore_aux {W : Type*} [Fintype W] [DecidableEq W] :
           (SimpleGraph.degree_le_of_le (v := v1) hle)
         omega
       have hG'Ham := ih (G ⊔ SimpleGraph.fromEdgeSet {s(u, v)}) hcard hdeg' hmiss'
-      have hnt : Nontrivial W :=
-        Fintype.one_lt_card_iff_nontrivial.mp (by omega)
-      obtain ⟨q, hq⟩ := hG'Ham.exists_isHamiltonianCycle u
-      have hqlen : q.length = Fintype.card W := hq.length_eq
-      have hlen_e : q.edges.length = Fintype.card W := by
-        have h1 := SimpleGraph.Walk.length_edges q
-        omega
-      have hqNnil : ¬ q.Nil := by
-        intro h
-        have h0 : q.length = 0 := SimpleGraph.Walk.length_eq_zero_iff.mpr h
-        omega
-      have hq_nodup : q.edges.Nodup := hq.isCycle.1.1.edges_nodup
-      have hq_tail_nodup : q.support.tail.Nodup := hq.isCycle.support_nodup
-      have hu_uniq : ∀ t : ℕ, t ≤ Fintype.card W → q.getVert t = u →
-          t = 0 ∨ t = Fintype.card W := by
-        intro t ht htu
-        by_cases h : t ≤ Fintype.card W - 1
-        · left
-          have h0 : q.getVert 0 = u := q.getVert_zero
-          exact hq.isCycle.getVert_injOn'
-            (show t ≤ q.length - 1 from by omega)
-            (show (0 : ℕ) ≤ q.length - 1 from by omega)
-            (htu.trans h0.symm)
-        · right
-          omega
-      have hFmem : ∀ e : Sym2 W, e ∈ (SimpleGraph.fromEdgeSet {s(u, v)}).edgeSet →
-          e = s(u, v) := by
-        intro e he
-        rw [SimpleGraph.edgeSet_fromEdgeSet] at he
-        exact (Set.mem_singleton_iff).mp ((Set.mem_sdiff _).mp he).1
-      have hclass : ∀ e ∈ q.edges, e ∈ G.edgeSet ∨ e = s(u, v) := by
-        intro e he
-        have he' : e ∈ (G ⊔ SimpleGraph.fromEdgeSet {s(u, v)}).edgeSet :=
-          q.edges_subset_edgeSet he
-        rw [SimpleGraph.edgeSet_sup] at he'
-        rcases he' with hG | hF
-        · exact Or.inl hG
-        · exact Or.inr (hFmem e hF)
-      have htail_supp : (q.tail).support = q.support.tail :=
-        SimpleGraph.Walk.support_tail_of_not_nil q hqNnil
-      have htail_path : (q.tail).IsPath := by
-        apply SimpleGraph.Walk.IsPath.mk'
-        rw [htail_supp]; exact hq_tail_nodup
-      have htail_mem : ∀ w : W, w ∈ (q.tail).support := by
-        intro w
-        have hcard2 : ((q.tail).support.toFinset).card = Fintype.card W := by
-          rw [htail_supp, List.toFinset_card_of_nodup hq_tail_nodup]
-          have hL : q.support.length = Fintype.card W + 1 := by
-            have h1 := SimpleGraph.Walk.length_support q
-            omega
-          have h2 : q.support.tail.length = Fintype.card W := by
-            rw [List.length_tail]; omega
-          exact h2
-        have huniv : (q.tail).support.toFinset = Finset.univ :=
-          Finset.eq_univ_of_card _ hcard2
-        have hm : w ∈ (q.tail).support.toFinset := by
-          rw [huniv]; exact Finset.mem_univ w
-        exact List.mem_toFinset.mp hm
-      have htail_ham : (q.tail).IsHamiltonian :=
-        htail_path.isHamiltonian_of_mem htail_mem
-      by_cases huse : s(u, v) ∈ q.edges
-      · obtain ⟨j, hjlt, hj_eq⟩ := List.mem_iff_getElem.mp huse
-        have hjN : j < Fintype.card W := by omega
-        have hstep : q.edges[j]'hjlt = s(q.getVert j, q.getVert (j + 1)) :=
-          q.getElem_edges hjlt
-        have hstep2 : s(q.getVert j, q.getVert (j + 1)) = s(u, v) := by
-          rw [← hstep]; exact hj_eq
-        rw [Sym2.eq_iff] at hstep2
-        rcases hstep2 with ⟨hg1, hg2⟩ | ⟨hg1, hg2⟩
-        · have hj0 : j = 0 := by
-            have hju := hu_uniq j (by omega) hg1
-            omega
-          have hgv1 : q.getVert 1 = v := by
-            have h2 := hg2
-            rw [hj0] at h2
-            exact h2
-          have hsnd : q.snd = v := by
-            rw [q.snd_eq_support_getElem_one hqNnil, q.support_getElem_eq_getVert _, hgv1]
-          have hpremA : ∀ e ∈ (q.tail).edges, e ∈ G.edgeSet := by
-            intro e he
-            rw [SimpleGraph.Walk.edges_tail] at he
-            have heq : e ∈ q.edges := List.mem_of_mem_tail he
-            rcases hclass e heq with hG | hFs
-            · exact hG
-            · have hhead : q.edges[0]'(by omega) = s(u, v) := by
-                have h0 := q.getElem_edges
-                  (show (0 : ℕ) < q.edges.length from by omega)
-                rw [h0, q.getVert_zero, hgv1]
-              have heq0 : q.edges[0]'(by omega) = e := by
-                rw [hhead]; exact hFs.symm
-              obtain ⟨k, hklt, hk_eq⟩ := List.mem_iff_getElem.mp he
-              have hlt_len : q.edges.tail.length = q.edges.length - 1 :=
-                List.length_tail
-              have e1 : q.edges[k + 1]'(by omega) = e := by
-                have g := List.getElem_tail hklt
-                rw [← g]; exact hk_eq
-              have hinj_e := List.nodup_iff_injective_getElem.mp hq_nodup
-              have hfin : (⟨k + 1, by omega⟩ : Fin q.edges.length) =
-                  (⟨0, by omega⟩ : Fin q.edges.length) := by
-                apply hinj_e
-                change q.edges[k + 1]'(by omega) = q.edges[0]'(by omega)
-                rw [e1, heq0]
-              have hcon : k + 1 = 0 := congrArg Fin.val hfin
-              exact absurd hcon (by omega)
-          obtain ⟨P, hPpath, hPham⟩ := transfer_hampath G
-            (G ⊔ SimpleGraph.fromEdgeSet {s(u, v)}) (q.tail)
-            htail_path htail_ham hpremA
-          exact ore_splice G P hPpath hPham hcard
-            (by rw [hsnd]; exact Ne.symm hne)
-            (by rw [hsnd]; exact fun h => hnadj h.symm)
-            (by rw [hsnd]; have hdo := hdeg u v hne hnadj; omega)
-        · have hjN1 : j + 1 = Fintype.card W := by
-            have hju := hu_uniq (j + 1) (by omega) hg2
-            omega
-          have hj : j = Fintype.card W - 1 := by omega
-          have hgvNm1 : q.getVert (Fintype.card W - 1) = v := by
-            rw [← hj]; exact hg1
-          have hNu : q.getVert (Fintype.card W) = u := by
-            rw [show Fintype.card W = q.length from hqlen.symm]
-            exact q.getVert_length
-          have htake_supp : (q.take (Fintype.card W - 1)).support =
-              q.support.take (Fintype.card W) := by
-            rw [SimpleGraph.Walk.support_take,
-              show Fintype.card W - 1 + 1 = Fintype.card W from by omega]
-          have htake_len : (q.take (Fintype.card W - 1)).support.length
-              = Fintype.card W := by
-            rw [htake_supp, List.length_take]
-            have hL : q.support.length = Fintype.card W + 1 := by
-              have h1 := SimpleGraph.Walk.length_support q
-              omega
-            omega
-          have htake_nodup : (q.take (Fintype.card W - 1)).support.Nodup := by
-            rw [htake_supp, List.nodup_iff_injective_getElem]
-            intro a b hab
-            have hlen_tk : (q.support.take (Fintype.card W)).length
-                = Fintype.card W := by
-              rw [List.length_take]
-              have hL : q.support.length = Fintype.card W + 1 := by
-                have h1 := SimpleGraph.Walk.length_support q
-                omega
-              omega
-            have haN : (a : ℕ) < Fintype.card W := by have h := a.isLt; omega
-            have hbN : (b : ℕ) < Fintype.card W := by have h := b.isLt; omega
-            simp only [List.getElem_take, q.support_getElem_eq_getVert] at hab
-            have heq := hq.isCycle.getVert_injOn'
-              (show (a : ℕ) ≤ q.length - 1 from by omega)
-              (show (b : ℕ) ≤ q.length - 1 from by omega) hab
-            exact Fin.ext heq
-          have htake_path : (q.take (Fintype.card W - 1)).IsPath :=
-            SimpleGraph.Walk.IsPath.mk' htake_nodup
-          have htake_mem : ∀ w : W, w ∈ (q.take (Fintype.card W - 1)).support := by
-            intro w
-            have hcard2 : ((q.take (Fintype.card W - 1)).support.toFinset).card
-                = Fintype.card W := by
-              rw [List.toFinset_card_of_nodup htake_nodup, htake_len]
-            have huniv : (q.take (Fintype.card W - 1)).support.toFinset
-                = Finset.univ := Finset.eq_univ_of_card _ hcard2
-            have hm : w ∈ (q.take (Fintype.card W - 1)).support.toFinset := by
-              rw [huniv]; exact Finset.mem_univ w
-            exact List.mem_toFinset.mp hm
-          have htake_ham : (q.take (Fintype.card W - 1)).IsHamiltonian :=
-            htake_path.isHamiltonian_of_mem htake_mem
-          have hpremB : ∀ e ∈ (q.take (Fintype.card W - 1)).edges, e ∈ G.edgeSet := by
-            intro e he
-            rw [SimpleGraph.Walk.edges_take] at he
-            have heq : e ∈ q.edges := List.mem_of_mem_take he
-            rcases hclass e heq with hG | hFs
-            · exact hG
-            · have hlast : q.edges[Fintype.card W - 1]'(by omega) = s(u, v) := by
-                have h0 := q.getElem_edges
-                  (show Fintype.card W - 1 < q.edges.length from by omega)
-                have hplus : Fintype.card W - 1 + 1 = Fintype.card W := by omega
-                rw [h0, hgvNm1, hplus, hNu]
-                exact Sym2.eq_swap
-              have heq0 : q.edges[Fintype.card W - 1]'(by omega) = e := by
-                rw [hlast]; exact hFs.symm
-              obtain ⟨k, hklt, hk_eq⟩ := List.mem_iff_getElem.mp he
-              have hlt_len : (q.edges.take (Fintype.card W - 1)).length
-                  = Fintype.card W - 1 := by
-                rw [List.length_take]; omega
-              have e1 : q.edges[k]'(by omega) = e := by
-                have g := List.getElem_take (xs := q.edges)
-                  (j := Fintype.card W - 1) (i := k) (h := hklt)
-                exact g.symm.trans hk_eq
-              have hinj_e := List.nodup_iff_injective_getElem.mp hq_nodup
-              have hfin : (⟨k, by omega⟩ : Fin q.edges.length) =
-                  (⟨Fintype.card W - 1, by omega⟩ : Fin q.edges.length) := by
-                apply hinj_e
-                change q.edges[k]'(by omega) = q.edges[Fintype.card W - 1]'(by omega)
-                rw [e1, heq0]
-              have hcon : k = Fintype.card W - 1 := congrArg Fin.val hfin
-              have hklt' : k < Fintype.card W - 1 := by omega
-              exact absurd hcon (by omega)
-          obtain ⟨P, hPpath, hPham⟩ := transfer_hampath G
-            (G ⊔ SimpleGraph.fromEdgeSet {s(u, v)}) (q.take (Fintype.card W - 1))
-            htake_path htake_ham hpremB
-          exact ore_splice G P hPpath hPham hcard
-            (by rw [hgvNm1]; exact hne)
-            (by rw [hgvNm1]; exact hnadj)
-            (by rw [hgvNm1]; exact hdeg u v hne hnadj)
-      · have hprem : ∀ e ∈ q.edges, e ∈ G.edgeSet := by
-          intro e he
-          rcases hclass e he with hG | hFs
-          · exact hG
-          · have he' := he
-            rw [hFs] at he'
-            exact absurd he' huse
-        intro _
-        refine ⟨u, q.transfer G hprem, ?_⟩
-        rw [SimpleGraph.Walk.isHamiltonianCycle_iff_isCycle_and_length_eq]
-        refine ⟨?_, ?_⟩
-        · exact (SimpleGraph.Walk.isCycle_transfer hprem).mpr hq.isCycle
-        · rw [SimpleGraph.Walk.length_transfer q hprem]; exact hqlen
+      exact (G.isHamiltonian_sup_edge_iff_of_degree_sum hcard hne
+        (hdeg u v hne hnadj)).mp hG'Ham
 
 /--
 **Ore's theorem.** Let $G$ be a simple graph on a finite vertex set $V$ with $|V| \ge 3$. If
