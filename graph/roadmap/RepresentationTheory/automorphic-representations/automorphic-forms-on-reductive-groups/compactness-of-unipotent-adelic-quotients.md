@@ -31,7 +31,7 @@ source with locators besides the one below.
 
 - [Parabolic subgroups and the rational Bruhat decomposition of reductive groups](../../../GroupTheory/linear-groups/parabolic-subgroups-and-rational-bruhat-decomposition.md), for parabolic subgroups and their unipotent radicals
 - [Additive duality of adeles and the volume of A/K](../../../NumberTheory/algebraic-number-theory/adeles-class-field-theory/additive-duality-of-adeles.md), for the adele ring of $k$ and the discreteness of $k$ in it
-- [Integration over quotients of locally compact groups](../../../MeasureTheory/haar-measure/integration-over-quotients-of-locally-compact-groups.md), for the invariant measure on the quotient
+- [Invariant measure on the quotient and the quotient integral formula](../../../MeasureTheory/haar-measure/invariant-measure-on-the-quotient-and-the-quotient-integral-formula.md), for the invariant measure on the quotient
 
 ## Proof depends on
 
