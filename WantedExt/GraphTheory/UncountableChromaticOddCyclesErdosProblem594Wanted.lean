@@ -24,7 +24,7 @@ namespace MathlibExt.GraphTheory.UncountableChromaticOddCyclesErdosProblem594Wan
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #594, https://www.erdosproblems.com/594 (status PROVED
-(LEAN)). UnsolvedMath record UM-30006945 (`EP-594`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006945 (`EP-594`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Chromatic number at least `ℵ₁` means that there is no proper colouring with countably many colours,
 `IsEmpty (G.Coloring ℕ)`; an odd cycle of length `2k + 1` is a closed walk with `Walk.IsCycle`.

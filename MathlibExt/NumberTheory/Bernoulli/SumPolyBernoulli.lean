@@ -155,6 +155,16 @@ private lemma polyBernoulliPoly_one_sub (n : ℕ) :
   refine sum_congr rfl fun k _ => ?_
   rw [Nat.add_zero, binomialTransform_stirling_succ, sub_div]
 
+/-- For all `n m : ℕ`, with `S = signedStirling`,
+`∑_{k=0}^{n+1} S (n+1) (k+1) / (k+1)^(m+1) = ∑_{k=0}^{n} (S n k - S n (k+1)) / (k+1)^m`. -/
+private lemma sum_signedStirling_succ_div (n m : ℕ) :
+    ∑ k ∈ range (n + 2), signedStirling (n + 1) (k + 1) / ((k : ℚ) + 1) ^ (m + 1) =
+      ∑ k ∈ range (n + 1),
+        (signedStirling n k - signedStirling n (k + 1)) / ((k : ℚ) + 1) ^ m := by
+  rw [sum_range_succ, signedStirling_eq_zero (n + 1).lt_succ_self, zero_div, add_zero]
+  refine sum_congr rfl fun k _ => ?_
+  rw [signedStirling_succ_succ, pow_succ', mul_div_mul_left _ _ (by positivity)]
+
 private def logCoeff (n : ℕ) : ℚ :=
   ∑ k ∈ range (n + 1), signedStirling n (k + 1) / ((k : ℚ) + 1)
 
@@ -165,17 +175,9 @@ private lemma logCoeff_eq (n : ℕ) : logCoeff n = if n = 1 then 1 else 0 := by
     calc
       logCoeff (n + 1) = ∑ k ∈ range (n + 1),
           (signedStirling n k - signedStirling n (k + 1)) := by
-        unfold logCoeff
-        rw [sum_range_succ, signedStirling_eq_zero (n + 1).lt_succ_self, zero_div, add_zero]
-        refine sum_congr rfl fun k _ => ?_
-        rw [signedStirling_succ_succ, mul_div_cancel_left₀ _ (by positivity)]
+        simpa [logCoeff] using sum_signedStirling_succ_div n 0
       _ = signedStirling n 0 := by
-        rw [sum_sub_distrib]
-        have h := (sum_range_succ' (signedStirling n) (n + 1)).symm.trans
-          (sum_range_succ (signedStirling n) (n + 1))
-        rw [signedStirling_eq_zero n.lt_succ_self, add_zero] at h
-        rw [← h]
-        ring
+        rw [sum_range_sub', signedStirling_eq_zero n.lt_succ_self, sub_zero]
       _ = _ := by cases n <;> simp [signedStirling_zero_zero, signedStirling_succ_zero]
 
 private lemma dilogCoeff_succ (n : ℕ) : dilogCoeff (n + 1) = bernoulli n := by
@@ -189,11 +191,7 @@ private lemma dilogCoeff_succ (n : ℕ) : dilogCoeff (n + 1) = bernoulli n := by
   calc
     dilogCoeff (n + 1) = ∑ k ∈ range (n + 1), (signedStirling n k / ((k : ℚ) + 1) -
         signedStirling n (k + 1) / ((k : ℚ) + 1)) := by
-      unfold dilogCoeff
-      rw [sum_range_succ, signedStirling_eq_zero (n + 1).lt_succ_self, zero_div, add_zero]
-      refine sum_congr rfl fun k _ => ?_
-      rw [signedStirling_succ_succ, ← sub_div]
-      field_simp
+      simpa [dilogCoeff, sub_div] using sum_signedStirling_succ_div n 1
     _ = bernoulli' n - (if n = 1 then 1 else 0) := by
       rw [sum_sub_distrib, hBernoulli, ← logCoeff, logCoeff_eq]
     _ = bernoulli n := by

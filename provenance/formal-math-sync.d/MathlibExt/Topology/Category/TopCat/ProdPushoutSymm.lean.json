@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Topology/Category/TopCat/ProdPushoutSymm.lean", "disposition": "retired", "line_fingerprint": ["11b1346dc5e2", "1b14782cba0e", "2147ad5435de", "21f29224bb65", "2b2bb703f0b8", "369ca178b350", "38280ba3344c", "38ef1f9abecf", "3aec7988ebb1", "3dff840b8298", "4377ca55f283", "4c50f25cbc35", "4f998d79cd2c", "56fbd73d7146", "699d8c2010be", "6c30e8091402", "6db1e68a575f", "914cde55ab05", "92d3ea8458cd", "95685fb8fb21", "a588d8f2730c", "af27d7993ac3", "b35fcf9ba1a2", "b4802f7d96d9", "b790465373f0", "cf3cd34c943e", "cfa04125350e", "d0f67539890b", "d54118be106a", "d774fd280b61", "d80626363021", "d880ee3e4e3c", "e03d7313bc02", "f28184b95557", "f9ea3fde3229"], "published_sha256": "512c6aabdc1c8abf8fae7a6888147c175718e1cb420b62afa4435f13d3bbc6ea", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "9c30c2e5bd11016e0b03b255d811d01d91b0194ae2d3a40a88c9f6e7c48f9f25"}
-  ]
-}

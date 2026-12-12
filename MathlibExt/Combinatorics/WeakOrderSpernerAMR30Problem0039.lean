@@ -32,7 +32,7 @@ Sperner.
 
 Source: J. Cooper, Combinatorial Problems I Like (2020 snapshot), Matroids, Lattices, and Posets,
 item 39, https://people.math.sc.edu/cooper/combprob.html. UnsolvedMath record UM-03100039
-(`AMR-030-0039`), dataset ulamai/UnsolvedMath v1.8.0.
+(`AMR-030-0039`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The weak order compares inversion sets, `σ ≤ τ` iff `Inv(σ) ⊆ Inv(τ)`, with inversions taken as
 pairs of positions (the left weak order; the right weak order, by value pairs, is isomorphic via `σ
@@ -1107,8 +1107,8 @@ private lemma card_antichain_le_of_step (le : P → P → Prop) (hrefl : ∀ x, 
 end Abstract
 
 /--
-**The weak order on the symmetric group is Sperner.** For every $n$ and every antichain $A$ of the
-weak order on the symmetric group $S_n$ of permutations of $\{0, \dots, n-1\}$ (where
+**The Sperner property of the weak order, as a statement.** For every $n$ and every antichain $A$ of
+the weak order on the symmetric group $S_n$ of permutations of $\{0, \dots, n-1\}$ (where
 $\sigma \le \tau$ when the inversion set of $\sigma$ is contained in that of $\tau$), there is a $k$
 such that $A$ has at most as many elements as there are permutations with exactly $k$ inversions.
 

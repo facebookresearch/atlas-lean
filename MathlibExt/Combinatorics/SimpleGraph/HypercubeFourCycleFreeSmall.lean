@@ -9,7 +9,8 @@ LICENSE file in the root directory of this source tree.
 /-
 The statement is adapted from the known values in `SqueezeBench/Problems/HypercubeC4/README.md`
 (leansolving/SqueezeBench, commit e2e19eef093a77882da57f348def029533ec2d5e).
-Copyright the SqueezeBench contributors. Authors: P. Manrique, H. Xia, S. Szeider.
+The source file and the applicable license files name no copyright holder.
+Authors: P. Manrique, H. Xia, S. Szeider.
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The statement uses ATLAS's hypercube Turán number rather than SqueezeBench's spanning model.
 -/

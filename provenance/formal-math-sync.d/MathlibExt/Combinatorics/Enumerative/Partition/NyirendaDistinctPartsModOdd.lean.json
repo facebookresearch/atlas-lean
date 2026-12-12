@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/Partition/NyirendaDistinctPartsModOdd.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f95f4ee6f0284b55bc62ab8b8380d6391127640e28682144ddd81e3e57a60372", "rationale": "Move Huang's Theorem 9 (Nyirenda's identity for distinct parts modulo an odd number) from EvenOddCompositionsWanted.lean and prove it from Andrews' form of the Jacobi triple product, preserving its name, statement, and docstring."}
-  ]
-}

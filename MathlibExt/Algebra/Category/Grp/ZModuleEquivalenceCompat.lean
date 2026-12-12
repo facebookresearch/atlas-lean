@@ -18,7 +18,9 @@ module
 -- `4d9c97ac1bb4deb8ce8e6005aca99087372c2d77`,
 -- path `Mathlib/Algebra/Category/Grp/ZModuleEquivalence.lean`,
 -- blob `928458bb9acc91aebac4211cfefb0dc1efa8b298`, authors Junyan Xu.
--- See `BACKPORTS.md` for copied surface, adaptations, and upgrade-removal steps.
+-- It copies only `ModuleCat.intEquivalence`, with its functors and proof, and imports the
+-- pinned module for the rest; the documentation is new. See
+-- [BACKPORTS.md](../../../BACKPORTS.md) for the removal condition.
 
 public import Mathlib.Algebra.Category.Grp.ZModuleEquivalence
 

@@ -5,6 +5,17 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+
+/-
+Portions of this file are adapted from:
+
+`FormalConjectures/ErdosProblems/154.lean` (google-deepmind/formal-conjectures, commit
+62f56e8e4dab933a720f649721875c478b0ecf1c): the statements of `erdos_154` and
+`erdos_154.variants.lindstrom`, combined as the definition of `conjecture`.
+Copyright 2026 The Formal Conjectures Authors.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Authors: The Formal Conjectures Authors.
+-/
 module
 
 public import MathlibExt.Combinatorics.Additive.Sidon
@@ -36,7 +47,6 @@ On the uniform distribution in residue classes of dense sets of integers with di
 arXiv:math/9808061 (J. Number Theory 76 (1999)), https://arxiv.org/abs/math/9808061; Erdos
 Problems #154, https://www.erdosproblems.com/154; formal-conjectures ErdosProblems/154.lean,
 https://github.com/google-deepmind/formal-conjectures/blob/62f56e8e4dab933a720f649721875c478b0ecf1c/FormalConjectures/ErdosProblems/154.lean.
-Moved from `OpenConjectures/NumberTheory/ErdosProblem154`.
 -/
 
 @[expose] public section
@@ -47,8 +57,29 @@ open scoped Pointwise
 namespace MathlibExt.NumberTheory.ErdosProblem154Wanted
 
 open Classical in
-/-- Sumsets of dense Sidon sequences equidistribute mod `m`, with
-Lindström's theorem for the sets themselves. -/
+/-- **Equidistribution of dense Sidon sets and their sumsets modulo m.** The statement that the
+following holds for every natural number $m \ge 2$, every sequence $(N_k)$ of natural numbers with
+$N_k \to \infty$ and every sequence of finite Sidon sets $A_k \subseteq \{0, \dots, N_k\}$ with
+$|A_k| / \sqrt{N_k} \to 1$, and for every residue $i < m$: the proportion of the elements of the
+sumset $A_k + A_k = \{a + b : a, b \in A_k\}$ that are congruent to $i$ modulo $m$ tends to $1/m$,
+and the number of elements of $A_k$ congruent to $i$ modulo $m$, divided by $\sqrt{N_k}$, tends to
+$1/m$.
+
+Reading "all small moduli" as each fixed modulus $m \ge 2$, this statement strengthens Erdős Problem
+154 as posed, which erdosproblems.com/154 states as: "Let $A\subset \{1,\ldots,N\}$ be a Sidon set
+with $\lvert A\rvert\sim N^{1/2}$. Must $A+A$ be well-distributed over all small moduli? In
+particular, must about half the elements of $A+A$ be even and half odd?" Here the sets lie in
+$\{0, \dots, N_k\}$ rather than $\{1, \dots, N\}$, and the statement also asks for the
+equidistribution of the sets $A_k$ themselves, of which the site says: "Lindström [Li98] has shown
+this is true for $A$ itself, subsequently strengthened by Kolountzakis [Ko99]."
+
+Source: T. F. Bloom, Erdős Problems, Problem #154, https://www.erdosproblems.com/154 (status record:
+teorth/erdosproblems at commit 7d339eaf336c38d06859b3eb533efacc4b9e7cc3, data/problems.yaml, lines
+2845–2849, informal status "proved", last update 2026-02-06); B. Lindström, Well distribution of
+Sidon sets in residue classes, J. Number Theory 69 (1998), 197–200,
+https://doi.org/10.1006/jnth.1997.2217; M. N. Kolountzakis, On the uniform distribution in residue
+classes of dense sets of integers with distinct sums, J. Number Theory 76 (1999), 147–153,
+https://doi.org/10.1006/jnth.1998.2351. -/
 def conjecture : Prop :=
   (∀ (m : ℕ) (_hm : 2 ≤ m) (N : ℕ → ℕ) (A : ℕ → Finset ℕ),
     Tendsto (fun k => (N k : ℝ)) atTop atTop →
@@ -562,7 +593,32 @@ private theorem sumset_limit (m : ℕ) (hm : 0 < m) (N : ℕ → ℕ) (A : ℕ �
   rw [div_div_div_cancel_right₀ hk.ne']
   exact mul_div_mul_left _ _ (by norm_num : (2 : ℝ) ≠ 0)
 
-/-- **Conjecture holds.** -/
+/--
+**Erdős Problem 154 in a strengthened fixed-modulus form, as a statement.** The following holds for
+every natural number $m \ge 2$, every sequence $(N_k)$ of natural numbers with $N_k \to \infty$ and
+every sequence of finite Sidon sets $A_k \subseteq \{0, \dots, N_k\}$ with
+$|A_k| / \sqrt{N_k} \to 1$, and for every residue $i < m$: the proportion of the elements of the
+sumset $A_k + A_k = \{a + b : a, b \in A_k\}$ that are congruent to $i$ modulo $m$ tends to $1/m$,
+and the number of elements of $A_k$ congruent to $i$ modulo $m$, divided by $\sqrt{N_k}$, tends to
+$1/m$.
+
+erdosproblems.com/154 states: "Lindström [Li98] has shown this is true for $A$ itself, subsequently
+strengthened by Kolountzakis [Ko99]. It follows immediately using the Sidon property that $A+A$ is
+similarly well-distributed."
+
+As of 7 December 2026, the Lean statement `conjecture_holds` is proved in this library (Lean 4,
+Mathlib commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842; axiom check: only `propext`,
+`Classical.choice`, `Quot.sound`, as verified at commit 398e3c3677d0b7ad804cbe247d1529e838b1a9ee).
+The problem is solved in the form of this Lean statement only.
+
+Source: T. F. Bloom, Erdős Problems, Problem #154, https://www.erdosproblems.com/154 (status record:
+teorth/erdosproblems at commit 7d339eaf336c38d06859b3eb533efacc4b9e7cc3, data/problems.yaml, lines
+2845–2849, informal status "proved", last update 2026-02-06); B. Lindström, Well distribution of
+Sidon sets in residue classes, J. Number Theory 69 (1998), 197–200,
+https://doi.org/10.1006/jnth.1997.2217; M. N. Kolountzakis, On the uniform distribution in residue
+classes of dense sets of integers with distinct sums, J. Number Theory 76 (1999), 147–153,
+https://doi.org/10.1006/jnth.1998.2351.
+-/
 public theorem conjecture_holds : conjecture := by
   constructor
   · intro m hm N A hN hAN hA hdense i hi

@@ -15,6 +15,7 @@ public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Order.Interval.Finset.Nat
 public import Mathlib.RingTheory.PowerSeries.Basic
 public import MathlibExt.Combinatorics.Enumerative.AscendingNaplesPath
+public import MathlibExt.Combinatorics.Enumerative.AscendingNaplesPaddedPaths
 public import MathlibExt.Combinatorics.Enumerative.DescendingNaplesBinaryTrees
 public import MathlibExt.Combinatorics.Enumerative.DescendingNaplesDyckPath
 public import MathlibExt.Combinatorics.Enumerative.DescendingNaplesPaddedDyckWord
@@ -50,17 +51,6 @@ public theorem isNaplesParkingFunction_example :
     IsNaplesParkingFunction 2 ![6, 6, 6, 5, 5, 2, 1] ∧
       ¬ IsNaplesParkingFunction 1 ![6, 6, 6, 5, 5, 2, 1] := by
   decide
-
-/-- **Number of ascending $k$-Naples parking functions.** For natural numbers $n$ and $k$,
-$I_{n,k}$ is the number of $k$-Naples parking functions $(a_1, \dots, a_n)$ of length $n$ that
-are weakly increasing, that is, $a_1 \le a_2 \le \dots \le a_n$.
-
-Source: J. P. Carvalho, P. E. Harris, G. Rojas Kirby, N. Tripeny and A. R. Vindas Meléndez,
-*Enumerating k-Naples Parking Functions through Catalan Objects*, INTEGERS 24 (2024),
-Article A44, Theorem 3. -/
-public def ascendingNaplesCount (n k : ℕ) : ℕ :=
-  ((Fintype.piFinset fun _ : Fin n => Finset.Icc 1 n).filter fun α =>
-    (∀ i j : Fin n, i ≤ j → α i ≤ α j) ∧ IsNaplesParkingFunction k α).card
 
 /-- **Number of ascending $k$-Naples parking functions starting with $1$.** For natural numbers
 $n$ and $k$, $U_{n,k}$ is the number of weakly increasing $k$-Naples parking functions
@@ -210,27 +200,6 @@ public theorem_wanted forall_perm_isNaplesParkingFunction_iff {n k : ℕ} {α : 
       ∀ i < 2 * n, latticeHeight (preferencePath α) (i + 1) < 0 →
         ∃ j, i + 1 < j ∧ j ≤ i + 1 + 2 * k ∧ j ≤ 2 * n ∧
           0 < latticeHeight (preferencePath α) j
-
-open Classical in
-/-- **Ascending $k$-Naples parking functions and Dyck paths.** For all natural numbers $n \ge 1$
-and $k$, the number of weakly increasing $k$-Naples parking functions of length $n$ equals the
-number of Dyck paths of semilength $n + k$ (that is, with $2(n + k)$ steps) whose first $k$ steps
-are Up, whose last $k + 1$ steps are Down, and which satisfy the following condition. Writing
-$h_j$ for the height after the first $j$ steps, whenever the $m$-th step is a Down step that is
-not among the last $k + 1$ steps and $h_m < k$, there is a $j$ with $m < j \le m + 2k$ and
-$j \le 2(n + k)$ such that $h_j > k$.
-
-Source: J. P. Carvalho, P. E. Harris, G. Rojas Kirby, N. Tripeny and A. R. Vindas Meléndez,
-*Enumerating k-Naples Parking Functions through Catalan Objects*, INTEGERS 24 (2024),
-Article A44, Corollary 2.12 (published as Corollary 3). -/
-public theorem_wanted ascendingNaplesCount_eq_card_dyckPath {n k : ℕ} (hn : 1 ≤ n) :
-    ascendingNaplesCount n k = (Finset.univ.filter fun p : {p : DyckWord // p.semilength = n + k} =>
-      List.replicate k DyckStep.U <+: p.1.toList ∧
-        List.replicate (k + 1) DyckStep.D <:+ p.1.toList ∧
-        ∀ i, i + (k + 1) < 2 * (n + k) → p.1.toList[i]? = some DyckStep.D →
-          dyckStepHeight p.1.toList (i + 1) < k →
-            ∃ j, i + 1 < j ∧ j ≤ i + 1 + 2 * k ∧ j ≤ 2 * (n + k) ∧
-              (k : ℤ) < dyckStepHeight p.1.toList j).card
 
 /-- **Left spine lengths of small binary trees.** The empty binary tree has left spine length
 $0$, and the binary tree with three nodes, a root whose left child and right child have no

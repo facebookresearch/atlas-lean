@@ -76,32 +76,19 @@ theorem tverberg
   have hlast2 : ∀ k' : Fin n, ef (Fin.last n) k' = -1 := by
     intro k'
     rw [hef_app, ite_eq_right (by rw [Fin.val_last]; exact lt_irrefl _)]
+  -- Pairing `ef · k'` with any `G` gives the difference `G k'.castSucc - G (Fin.last n)`.
+  have hef_mul_sum : ∀ (G : Fin (n + 1) → ℝ) (k' : Fin n),
+      ∑ j, ef j k' * G j = G k'.castSucc - G (Fin.last n) := by
+    intro G k'
+    have hcs : ∀ b : Fin n, ef b.castSucc k' = if b = k' then 1 else 0 := by
+      intro b
+      rw [hef_app, ite_eq_left (by rw [Fin.val_castSucc]; exact b.2)]
+      simp [Fin.ext_iff]
+    rw [Fin.sum_univ_castSucc, hlast2]
+    simp [hcs, sub_eq_add_neg]
   have hsum_ef : ∀ k' : Fin n, ∑ j : Fin (n + 1), ef j k' = 0 := by
     intro k'
-    rw [Fin.sum_univ_castSucc]
-    change (∑ k'' : Fin n, ef (k''.castSucc) k') + ef (Fin.last n) k' = 0
-    have ho1 : ef (k'.castSucc) k' = 1 := by
-      rw [hef_app, ite_eq_left (by rw [Fin.val_castSucc]; exact k'.2),
-        ite_eq_left (by rw [Fin.val_castSucc])]
-    have hz1 : ∀ b : Fin n, b ≠ k' → ef (b.castSucc) k' = 0 := by
-      intro b hb
-      rw [hef_app, ite_eq_left (by rw [Fin.val_castSucc]; exact b.2)]
-      apply ite_eq_right
-      intro hcon
-      apply hb
-      apply Fin.ext
-      rw [Fin.val_castSucc] at hcon
-      exact hcon
-    have hmid : (∑ k'' : Fin n, ef (k''.castSucc) k') = 1 :=
-      calc (∑ k'' : Fin n, ef (k''.castSucc) k') = ef (k'.castSucc) k' :=
-            Finset.sum_eq_single k'
-              (fun b _ hb => by
-                change ef (b.castSucc) k' = 0
-                exact hz1 b hb)
-              (fun h => absurd (Finset.mem_univ k') h)
-        _ = 1 := ho1
-    rw [hmid, hlast2 k']
-    norm_num
+    simpa using hef_mul_sum (fun _ => 1) k'
   have sumapp : ∀ (ι κ : Type) (s : Finset ι) (f : ι → EuclideanSpace ℝ κ) (k : κ),
       ((∑ i ∈ s, f i)) k = ∑ i ∈ s, f i k := by
     intro ι κ s f k
@@ -217,45 +204,9 @@ theorem tverberg
     intro G hG j
     by_cases hj : j = Fin.last n
     · rw [hj]
-    · have hjn : j.val < n := by
-        by_contra hc
-        push Not at hc
-        have h2 : j.val = n := by
-          have h1 := j.2
-          omega
-        apply hj
-        apply Fin.ext
-        rw [Fin.val_last]
-        exact h2
-      have hmain := hG ⟨j.val, hjn⟩
-      rw [Fin.sum_univ_castSucc] at hmain
-      change (∑ k'' : Fin n, ef (k''.castSucc) (⟨j.val, hjn⟩ : Fin n) * G (k''.castSucc))
-        + ef (Fin.last n) (⟨j.val, hjn⟩ : Fin n) * G (Fin.last n) = 0 at hmain
-      have ho : ef ((⟨j.val, hjn⟩ : Fin n).castSucc) (⟨j.val, hjn⟩ : Fin n) = 1 := by
-        rw [hef_app, ite_eq_left (by rw [Fin.val_castSucc]; exact (⟨j.val, hjn⟩ : Fin n).2),
-          ite_eq_left (by rw [Fin.val_castSucc])]
-      have hll : ef (Fin.last n) (⟨j.val, hjn⟩ : Fin n) = -1 := hlast2 _
-      have hsingle : (∑ k'' : Fin n, ef (k''.castSucc) (⟨j.val, hjn⟩ : Fin n) * G (k''.castSucc))
-          = ef ((⟨j.val, hjn⟩ : Fin n).castSucc) (⟨j.val, hjn⟩ : Fin n) *
-            G ((⟨j.val, hjn⟩ : Fin n).castSucc) :=
-        Finset.sum_eq_single _
-          (fun b _ hb => by
-            change ef (b.castSucc) (⟨j.val, hjn⟩ : Fin n) * G (b.castSucc) = 0
-            have hb0 : ef (b.castSucc) (⟨j.val, hjn⟩ : Fin n) = 0 := by
-              rw [hef_app, ite_eq_left (by rw [Fin.val_castSucc]; exact b.2)]
-              apply ite_eq_right
-              intro hcon
-              apply hb
-              apply Fin.ext
-              rw [Fin.val_castSucc] at hcon
-              exact hcon
-            rw [hb0, zero_mul])
-          (fun h => absurd (Finset.mem_univ _) h)
-      rw [hsingle, ho, hll] at hmain
-      have hcast : (⟨j.val, hjn⟩ : Fin n).castSucc = j := Fin.ext rfl
-      rw [hcast] at hmain
-      have hcon : G j = G (Fin.last n) := by linear_combination hmain
-      exact hcon
+    · obtain ⟨k', rfl⟩ := Fin.exists_castSucc_eq.mpr hj
+      rw [← sub_eq_zero, ← hef_mul_sum G k']
+      exact hG k'
   have hFeq : ∀ (kc : Fin (d + 1)) (j : Fin (n + 1)), F j kc = F (Fin.last n) kc := by
     intro kc j
     exact efkey (fun j => F j kc) (fun k' => hcoor k' kc) j

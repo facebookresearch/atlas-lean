@@ -206,22 +206,26 @@ private theorem increment_summable (b d : ℕ) (hb : 1 < b) (hd : d < b) :
   Summable.of_nonneg_of_le (selected_nonneg b d increment increment_nonneg)
     (selected_le b d _ _ increment_le) (reciprocal_summable b d hb hd)
 
+/-- For $b > 0$ and $n > 0$, $b \cdot \log(1 + 1/(bn + d)) < 1/n$. -/
+private theorem mul_increment_lt (b d n : ℕ) (hb : 0 < b) (hn : 0 < n) :
+    (b : ℝ) * increment (b * n + d) < 1 / n := by
+  have hbR : (0 : ℝ) < b := by exact_mod_cast hb
+  have hi := increment_lt (b * n + d) (by positivity)
+  have hj : (1 : ℝ) / (b * n + d : ℕ) ≤ 1 / ((b : ℝ) * n) := by
+    push_cast
+    exact one_div_le_one_div_of_le (by positivity) (le_add_of_nonneg_right (Nat.cast_nonneg d))
+  calc
+    _ < (b : ℝ) * (1 / ((b * n + d : ℕ) : ℝ)) := mul_lt_mul_of_pos_left hi hbR
+    _ ≤ b * (1 / ((b : ℝ) * n)) := mul_le_mul_of_nonneg_left hj hbR.le
+    _ = (1 : ℝ) / n := by field_simp
+
 private theorem excluded_le (b d : ℕ) (hb : 1 < b) (n : ℕ) :
     (b : ℝ) * selected b d (fun n => increment (b * n + d)) n ≤
       selected b d (fun n => (1 : ℝ) / n) n := by
   unfold selected
   split
   · rename_i h
-    have hbR : (0 : ℝ) < b := by positivity
-    have hnR : (0 : ℝ) < n := by exact_mod_cast h.1
-    have hp : (0 : ℝ) < (b : ℝ) * n := mul_pos hbR hnR
-    have hi := increment_le (b * n + d)
-    have hj : (1 : ℝ) / (b * n + d : ℕ) ≤ 1 / ((b : ℝ) * n) := by
-      push_cast
-      exact one_div_le_one_div_of_le hp (le_add_of_nonneg_right (Nat.cast_nonneg d))
-    calc
-      _ ≤ b * (1 / ((b : ℝ) * n)) := mul_le_mul_of_nonneg_left (hi.trans hj) hbR.le
-      _ = (1 : ℝ) / n := by field_simp
+    exact (mul_increment_lt b d n (by omega) h.1).le
   · simp
 
 private theorem excluded_summable (b d : ℕ) (hb : 1 < b) (hd : d < b) :
@@ -233,6 +237,13 @@ private theorem excluded_summable (b d : ℕ) (hb : 1 < b) (hd : d < b) :
       (excluded_le b d hb) (reciprocal_summable b d hb hd)
   exact (summable_mul_left_iff (show (b : ℝ) ≠ 0 by positivity)).mp hs
 
+/-- For $0 < a < b$, the base-$b$ digit count of $d$ in $a$ is $1$ if $a = d$, else $0$. -/
+private theorem digitCount_of_lt (b d a : ℕ) (ha0 : a ≠ 0) (hab : a < b) :
+    digitCount b d a = if a = d then 1 else 0 := by
+  unfold digitCount
+  rw [Nat.digits_of_lt b a ha0 hab]
+  simp only [List.count_cons, List.count_nil, zero_add, beq_iff_eq]
+
 private theorem increment_root (b d : ℕ) (hd : d < b) :
     (∑ a ∈ Finset.range b, selected b d increment a) = Real.log b - increment d := by
   have he : (∑ a ∈ Finset.range b, selected b d increment a) =
@@ -242,11 +253,7 @@ private theorem increment_root (b d : ℕ) (hd : d < b) :
     by_cases ha0 : a = 0
     · simp [ha0, selected, increment]
     have hap : 0 < a := Nat.pos_of_ne_zero ha0
-    have hc : digitCount b d a = if a = d then 1 else 0 := by
-      unfold digitCount
-      rw [Nat.digits_of_lt b a ha0 (Finset.mem_range.mp ha)]
-      simp only [List.count_cons, List.count_nil, zero_add, beq_iff_eq]
-    simp only [selected, hap, hc]
+    simp only [selected, hap, digitCount_of_lt b d a ha0 (Finset.mem_range.mp ha)]
     by_cases had : a = d <;> simp [had]
   rw [he, sum_except]
   have h := (Finset.range b).sum_erase_add increment (Finset.mem_range.mpr hd)
@@ -318,21 +325,11 @@ public theorem irwinSum_zero_lowerBounds
     · exact ⟨2, by omega, hb, by omega⟩
     · exact ⟨1, by omega, hb1, Ne.symm h⟩
   have hc : digitCount b d a = 0 := by
-    unfold digitCount
-    rw [Nat.digits_of_lt b a (Nat.ne_of_gt ha) hab]
-    simp [had]
+    rw [digitCount_of_lt b d a (Nat.ne_of_gt ha) hab, ite_eq_right had]
   have hstrict : (b : ℝ) * selected b d (fun n => increment (b * n + d)) a <
       selected b d (fun n => (1 : ℝ) / n) a := by
     simp only [selected, ha, hc, and_self, ↓reduceIte]
-    have hp : (0 : ℝ) < (b : ℝ) * a := by positivity
-    have hi := increment_lt (b * a + d) (by positivity)
-    have hj : (1 : ℝ) / (b * a + d : ℕ) ≤ 1 / ((b : ℝ) * a) := by
-      push_cast
-      exact one_div_le_one_div_of_le hp (le_add_of_nonneg_right (Nat.cast_nonneg d))
-    calc
-      _ < (b : ℝ) * (1 / ((b * a + d : ℕ) : ℝ)) := mul_lt_mul_of_pos_left hi hbR
-      _ ≤ b * (1 / ((b : ℝ) * a)) := mul_le_mul_of_nonneg_left hj hbR.le
-      _ = (1 : ℝ) / a := by field_simp
+    exact mul_increment_lt b d a (by omega) ha
   have hlt := Summable.tsum_lt_tsum_of_nonneg
     (fun n => mul_nonneg hbR.le (selected_nonneg b d _ (fun n => increment_nonneg _) n))
     (excluded_le b d hb1) hstrict (reciprocal_summable b d hb1 hd)

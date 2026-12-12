@@ -385,37 +385,36 @@ private lemma integrableOn_envelope_Ici0 :
     rw [Real.norm_eq_abs, abs_of_nonneg hnn]
     exact hle
 
+/-- The function $t \mapsto 2e^{-t^2/2}$ is strictly decreasing on $[0, \infty)$. -/
+private lemma strictAntiOn_two_mul_exp_neg_sq :
+    StrictAntiOn (fun t : ℝ => 2 * Real.exp (-t ^ 2 / 2)) (Ici (0 : ℝ)) := by
+  intro a ha b _ hab
+  have hsq : a ^ 2 < b ^ 2 := pow_lt_pow_left₀ hab ha two_ne_zero
+  show 2 * Real.exp (-b ^ 2 / 2) < 2 * Real.exp (-a ^ 2 / 2)
+  rw [mul_lt_mul_iff_right₀ two_pos, Real.exp_lt_exp]
+  linarith
+
+/-- At the transition threshold, $2e^{-t_0^2/2} = 1$. -/
+private lemma two_mul_exp_neg_t0_sq : 2 * Real.exp (-davisPowerT0 ^ 2 / 2) = 1 := by
+  rw [exp_neg_t0_sq]
+  norm_num
+
 /-- The envelope equals $1$ for $0 \le t < t_0$. -/
 private lemma envelope_eq_one_of_mem_Ico {t : ℝ} (ht : t ∈ Ico (0 : ℝ) davisPowerT0) :
     gaussianTailEnvelope t = 1 := by
-  have ht0 : 0 ≤ t := ht.1
-  have htt0 : t < davisPowerT0 := ht.2
-  have hsq : t ^ 2 < 2 * Real.log 2 := by
-    have h1 : t ^ 2 < davisPowerT0 ^ 2 := pow_lt_pow_left₀ htt0 ht0 two_ne_zero
-    rwa [davisPowerT0_sq] at h1
-  have h : (1 : ℝ) ≤ 2 * Real.exp (-t ^ 2 / 2) := by
-    have h2 : Real.exp (-Real.log 2) < Real.exp (-t ^ 2 / 2) :=
-      Real.exp_lt_exp.mpr (by linarith [hsq])
-    rw [Real.exp_neg, Real.exp_log (by norm_num)] at h2
-    have h4 : ((2 : ℝ))⁻¹ = 1/2 := by norm_num
-    rw [h4] at h2
-    linarith
+  have h : 1 ≤ 2 * Real.exp (-t ^ 2 / 2) := by
+    rw [← two_mul_exp_neg_t0_sq]
+    exact (strictAntiOn_two_mul_exp_neg_sq.lt_iff_gt
+      (mem_Ici.mpr davisPowerT0_nonneg) (mem_Ici.mpr ht.1)).mpr ht.2 |>.le
   rw [gaussianTailEnvelope, min_eq_left h]
 
 /-- The envelope equals $2e^{-t^2/2}$ above the transition threshold. -/
 private lemma envelope_eq_of_mem_Ici {t : ℝ} (ht : t ∈ Ici davisPowerT0) :
     gaussianTailEnvelope t = 2 * Real.exp (-t ^ 2 / 2) := by
-  have ht0 : davisPowerT0 ≤ t := ht
-  have hsq : 2 * Real.log 2 ≤ t ^ 2 := by
-    have h1 : davisPowerT0 ^ 2 ≤ t ^ 2 := pow_le_pow_left₀ davisPowerT0_nonneg ht0 2
-    rwa [davisPowerT0_sq] at h1
-  have h : 2 * Real.exp (-t ^ 2 / 2) ≤ (1 : ℝ) := by
-    have h2 : Real.exp (-t ^ 2 / 2) ≤ Real.exp (-Real.log 2) :=
-      Real.exp_le_exp.mpr (by linarith [hsq])
-    rw [Real.exp_neg, Real.exp_log (by norm_num)] at h2
-    have h4 : ((2 : ℝ))⁻¹ = 1/2 := by norm_num
-    rw [h4] at h2
-    linarith
+  have h : 2 * Real.exp (-t ^ 2 / 2) ≤ 1 := by
+    rw [← two_mul_exp_neg_t0_sq]
+    exact (strictAntiOn_two_mul_exp_neg_sq.le_iff_ge
+      (mem_Ici.mpr (davisPowerT0_nonneg.trans ht)) (mem_Ici.mpr davisPowerT0_nonneg)).mpr ht
   rw [gaussianTailEnvelope, min_eq_right h]
 
 /-- Splitting the envelope integral at $t_0$: $A = t_0 + 2\int_{t_0}^\infty e^{-t^2/2}$. -/
@@ -607,16 +606,9 @@ private lemma exp_p0_pos (a : ℝ) : 0 < 2 * Real.exp (-a ^ 2 / 2) :=
 /-- The formula $2e^{-a^2/2}$ for $p_0$ is below one when $a > t_0$. -/
 private lemma p0_lt_one {a : ℝ} (ha : davisPowerT0 < a) :
     2 * Real.exp (-a ^ 2 / 2) < 1 := by
-  have hsq : 2 * Real.log 2 < a ^ 2 := by
-    have h1 : davisPowerT0 ^ 2 < a ^ 2 :=
-      pow_lt_pow_left₀ ha davisPowerT0_nonneg two_ne_zero
-    rwa [davisPowerT0_sq] at h1
-  have h2 : Real.exp (-a ^ 2 / 2) < Real.exp (-Real.log 2) :=
-    Real.exp_lt_exp.mpr (by linarith [hsq])
-  rw [Real.exp_neg, Real.exp_log (by norm_num)] at h2
-  have h4 : ((2 : ℝ))⁻¹ = 1/2 := by norm_num
-  rw [h4] at h2
-  linarith
+  rw [← two_mul_exp_neg_t0_sq]
+  exact (strictAntiOn_two_mul_exp_neg_sq.lt_iff_gt
+    (mem_Ici.mpr (davisPowerT0_nonneg.trans ha.le)) (mem_Ici.mpr davisPowerT0_nonneg)).mpr ha
 
 end MathlibExt.Probability.ConvexSubGaussianComparisonWantedDavis
 

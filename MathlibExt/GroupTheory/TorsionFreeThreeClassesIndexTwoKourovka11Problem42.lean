@@ -33,7 +33,8 @@ nonidentity conjugacy classes, and the kernel of parity has index two.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 11.42 (A. V.
-Izosov). UnsolvedMath record UM-00700734 (`KOU-11.42`), dataset ulamai/UnsolvedMath v1.8.0.
+Izosov). UnsolvedMath record UM-00700734 (`KOU-11.42`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Torsion-free is "no nontrivial element has finite order". "Exactly three conjugacy classes" is
 `Nat.card (ConjClasses G) = 3` (which forces finitely many classes, since `Nat.card` of an infinite
