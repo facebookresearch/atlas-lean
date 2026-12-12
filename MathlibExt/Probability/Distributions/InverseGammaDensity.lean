@@ -191,7 +191,7 @@ theorem IsAffineNoFluxEquilibrium.eqOn {f g : ℝ → ℝ} {m n k c d : ℝ}
     apply mul_left_cancel₀ hxn
     simpa [F, G, mul_left_comm, mul_assoc, mul_comm] using he
   have hone : K = 1 := by
-    have h := setIntegral_congr_fun measurableSet_Ioi hfg
+    have h := setIntegral_congr_fun (μ := volume) measurableSet_Ioi hfg
     rw [hf.2.1, integral_const_mul, hg.2.1, mul_one] at h
     exact h.symm
   simpa [hone] using hfg
