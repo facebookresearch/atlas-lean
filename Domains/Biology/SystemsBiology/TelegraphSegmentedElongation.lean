@@ -342,9 +342,11 @@ theorem balance_iff_covProfile {L : ℕ} (hL : 0 < L) (C : ℕ → ℕ → ℝ) 
     rw [h i j hi hj, h (i - 1) j (by omega) hj, h i (j - 1) hi (by omega)]
     exact P.cov_balance hL i j hi hj
 
-/-- **Promoter correlations along the chain.** For `L ≥ 1` the covariance weight between the
+/-- **Promoter correlations along the chain.** For any `L` the covariance weight between the
 promoter and segment `i`, `1 ≤ i ≤ L`, is `α^i`, where `α = (k+d)/(k+d+su+sb)`. At the
 mature species the weight is `θ α^L`, where `θ = dm/(dm+su+sb)`. At the promoter it is one.
+The physical model has `L ≥ 1`; when `L = 0` the formula for index one gives `θ`, with no
+intervening segment.
 
 Sources: Filatova, Popović and Grima (2021), Proposition 2, Eqs. (4a–c). -/
 theorem promoter_weights (L : ℕ) :
