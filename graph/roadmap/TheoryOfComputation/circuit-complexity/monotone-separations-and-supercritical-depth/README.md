@@ -6,3 +6,4 @@
 - [Raz–McKenzie: separation of the monotone NC hierarchy](raz-mckenzie-monotone-nc.md)
 - [Truly supercritical depth trade-offs for monotone circuits](supercritical-monotone-depth.md)
 - [Exponential separation of monotone circuits and monotone formulas in monotone P](monotone-circuit-vs-formula-separation.md)
+- [Valiant's theorem: polynomial-size monotone Boolean formulas for Majority](valiant-monotone-formula-majority.md)

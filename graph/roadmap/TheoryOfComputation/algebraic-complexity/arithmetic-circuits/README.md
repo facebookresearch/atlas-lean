@@ -37,3 +37,6 @@
 - [Size of the compiled circuit](size-to-circuit.md)
 - [The compiled circuit computes the run](evaluate-to-circuit.md)
 - [Gates equal ticks](size-to-circuit-eq-time-run.md)
+- [Baur–Strassen theorem: computing a polynomial and all its partial derivatives in five times its circuit size](baur-strassen-partial-derivatives.md)
+- [Strassen's degree bound: Ω(n log d) arithmetic circuit lower bound via Bézout's theorem](strassen-degree-bound.md)
+- [Kaltofen's theorem: arithmetic circuit closure under polynomial factorization](kaltofen-circuit-factorization.md)
