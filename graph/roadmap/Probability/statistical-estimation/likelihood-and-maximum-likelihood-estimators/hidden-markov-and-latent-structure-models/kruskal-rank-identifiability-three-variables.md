@@ -6,17 +6,17 @@ $$I_1 + I_2 + I_3 \ge 2r + 2.$$
 
 Then the parameters $(\pi, M_1, M_2, M_3)$ are identifiable up to label swapping: any parameter point of the model with positive class proportions and the same joint distribution of $(X_1, X_2, X_3)$ is obtained from $(\pi, M_1, M_2, M_3)$ by one permutation of the classes, applied to the proportions and to the rows of all three matrices (Allman, Matias and Rhodes 2009, Corollary 2).
 
-This is the latent-class form of [Kruskal's theorem](kruskal-theorem.md), which is stated for arbitrary real matrices and allows rescaling of the rows.
+This is the latent-class form of [Kruskal's theorem](../../../../Biology/phylogenetics/inference-and-comparison/identifiability-of-phylogenetic-tree-mixtures/identifiability-of-latent-structure-models/kruskal-theorem.md), which is stated for arbitrary real matrices and allows rescaling of the rows.
 
 ## Depends on
 
-- [Latent Class Params](latent-class-params.md)
-- [Joint](joint.md)
-- [Is Kruskal Rank](is-kruskal-rank.md)
+- [Latent Class Params](../../../../Biology/phylogenetics/inference-and-comparison/identifiability-of-phylogenetic-tree-mixtures/identifiability-of-latent-structure-models/latent-class-params.md)
+- [Joint](../../../../Biology/phylogenetics/inference-and-comparison/identifiability-of-phylogenetic-tree-mixtures/identifiability-of-latent-structure-models/joint.md)
+- [Is Kruskal Rank](../../../../Biology/phylogenetics/inference-and-comparison/identifiability-of-phylogenetic-tree-mixtures/identifiability-of-latent-structure-models/is-kruskal-rank.md)
 
 ## Proof depends on
 
-- [Kruskal's theorem](kruskal-theorem.md): the joint distribution is the tensor of $\operatorname{diag}(\pi) M_1$, $M_2$ and $M_3$; positive proportions keep the first Kruskal rank equal to $I_1$, and the row sums equal to one remove the rescaling
+- [Kruskal's theorem](../../../../Biology/phylogenetics/inference-and-comparison/identifiability-of-phylogenetic-tree-mixtures/identifiability-of-latent-structure-models/kruskal-theorem.md): the joint distribution is the tensor of $\operatorname{diag}(\pi) M_1$, $M_2$ and $M_3$; positive proportions keep the first Kruskal rank equal to $I_1$, and the row sums equal to one remove the rescaling
 
 ## Sources
 

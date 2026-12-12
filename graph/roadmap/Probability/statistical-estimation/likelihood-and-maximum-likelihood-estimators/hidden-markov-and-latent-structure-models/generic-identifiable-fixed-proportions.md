@@ -6,18 +6,18 @@ $$\min(r, \kappa_1) + \min(r, \kappa_2) + \min(r, \kappa_3) \ge 2r + 2.$$
 
 Fix class proportions $\pi = (\pi_1, \dots, \pi_r)$ with every $\pi_i > 0$ and $\sum_i \pi_i = 1$, and consider the submodel whose parameters are only the conditional laws $p_{ij} = P(X_j = \cdot \mid Z = i)$, the proportions being held at $\pi$. Then these parameters are generically identifiable up to label swapping: there is a polynomial $Q$ in the conditional probabilities that is nonzero at some parameter point of the submodel and such that, at every parameter point of the submodel where $Q$ does not vanish, any parameter point of the submodel with the same joint distribution of the observed variables is obtained by one permutation of the classes (Allman, Matias and Rhodes 2009, Theorem 4, second assertion).
 
-The first assertion of the same theorem, with the proportions among the parameters, is [generic identifiability of latent class models](generic-identifiable.md).
+The first assertion of the same theorem, with the proportions among the parameters, is [generic identifiability of latent class models](../../../../Biology/phylogenetics/inference-and-comparison/identifiability-of-phylogenetic-tree-mixtures/identifiability-of-latent-structure-models/generic-identifiable.md).
 
 ## Depends on
 
-- [Latent Class Params](latent-class-params.md)
-- [Joint](joint.md)
-- [Coords](coords.md)
+- [Latent Class Params](../../../../Biology/phylogenetics/inference-and-comparison/identifiability-of-phylogenetic-tree-mixtures/identifiability-of-latent-structure-models/latent-class-params.md)
+- [Joint](../../../../Biology/phylogenetics/inference-and-comparison/identifiability-of-phylogenetic-tree-mixtures/identifiability-of-latent-structure-models/joint.md)
+- [Coords](../../../../Biology/phylogenetics/inference-and-comparison/identifiability-of-phylogenetic-tree-mixtures/identifiability-of-latent-structure-models/coords.md)
 
 ## Proof depends on
 
 - [Kruskal-rank identifiability of three-variable latent class models](kruskal-rank-identifiability-three-variables.md): applied to the three grouped variables
-- [Generic rank of row-wise tensor products of matrices](../../../../../LinearAlgebra/matrix-algebra/tensor-contractions-and-kronecker-products/generic-rank-of-row-wise-tensor-products.md): the grouped variables have generic Kruskal ranks $\min(r, \kappa_t)$; with the proportions positive, Kruskal's condition involves the conditional probabilities only
+- [Generic rank of row-wise tensor products of matrices](../../../../LinearAlgebra/matrix-algebra/tensor-contractions-and-kronecker-products/generic-rank-of-row-wise-tensor-products.md): the grouped variables have generic Kruskal ranks $\min(r, \kappa_t)$; with the proportions positive, Kruskal's condition involves the conditional probabilities only
 
 ## Sources
 

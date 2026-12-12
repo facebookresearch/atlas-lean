@@ -10,7 +10,7 @@ then the parameters are generically identifiable from the marginal distribution 
 
 - [A stationary hidden Markov model as a three-variable latent class model](hmm-as-three-variable-latent-class-model.md)
 - [Generic full row rank of the clumped hidden Markov matrices](generic-full-row-rank-of-clumped-hmm-matrices.md)
-- [Kruskal-rank identifiability of three-variable latent class models](../../../../Biology/phylogenetics/inference-and-comparison/identifiability-of-phylogenetic-tree-mixtures/identifiability-of-latent-structure-models/kruskal-rank-identifiability-three-variables.md): with $B$ of Kruskal rank at least $2$ and $B_1$, $B_2$ of full row rank; $A$ is then recovered from the second grouped matrix by marginalizing the last observation
+- [Kruskal-rank identifiability of three-variable latent class models](kruskal-rank-identifiability-three-variables.md): with $B$ of Kruskal rank at least $2$ and $B_1$, $B_2$ of full row rank; $A$ is then recovered from the second grouped matrix by marginalizing the last observation
 
 ## Sources
 

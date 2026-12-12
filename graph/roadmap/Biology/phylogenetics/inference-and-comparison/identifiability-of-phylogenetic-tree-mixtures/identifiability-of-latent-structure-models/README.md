@@ -7,7 +7,6 @@ This topic records Kruskal's three-way tensor identifiability theorem (`kruskal-
 - [Tensor Entry](tensor-entry.md)
 - [Is Kruskal Rank](is-kruskal-rank.md)
 - [Kruskal's theorem](kruskal-theorem.md)
-- [Kruskal-rank identifiability of three-variable latent class models](kruskal-rank-identifiability-three-variables.md)
 
 ## Latent class models
 
@@ -16,4 +15,3 @@ This topic records Kruskal's three-way tensor identifiability theorem (`kruskal-
 - [Coords](coords.md)
 - [Is Identifiable At](is-identifiable-at.md)
 - [Generic identifiability of latent class models](generic-identifiable.md)
-- [Generic identifiability of latent class models with fixed positive class proportions](generic-identifiable-fixed-proportions.md)
