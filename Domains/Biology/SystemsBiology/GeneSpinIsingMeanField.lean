@@ -141,7 +141,8 @@ private theorem logPartition_deriv_sites {N m : ℕ} (hN : 0 < N) (hm : 0 < m) (
   have logZ (x : ℝ) : log (partitionFunction m k β J M x) =
       -β * (J * M ^ 2 * m * N) + ∑ i, softplus (β * (x + J * M * k i)) := by
     rw [partitionFunction_eq hN hm k hk, log_mul (exp_ne_zero _) (by positivity), log_exp,
-      log_prod (fun _ _ => by positivity)] <;> rfl
+      log_prod (fun _ _ => by positivity)]
+    rfl
   simp_rw [logZ]
   apply HasDerivAt.deriv
   apply HasDerivAt.const_add

@@ -27,7 +27,7 @@ example : partitionFunction 1 (fun _ : Fin 4 => 2) 3 0 (1 / 7) 0 = 16 := by
 example (J M h : ℝ) : meanFieldHamiltonian 1 (fun _ : Fin 4 => 2) J M h (fun _ => true) =
     J * M ^ 2 * 4 - 4 * (h + J * M * 2) := by
   rw [meanFieldHamiltonian_eq (N := 4) (m := 1) (by decide) (by decide) (fun _ => 2) (by norm_num)]
-  simp
+  simp [mul_add]
 
 -- The fixed point is half activity for uncoupled, unbiased spins at any positive temperature.
 example {β : ℝ} (hβ : 0 < β) :
@@ -41,4 +41,5 @@ example {β : ℝ} (hβ : 0 < β) :
 example : meanActiveFraction 1 (![1, 2, 2, 3] : Fin 4 → ℕ) 1 (-1) 1 2 = 1 / 2 := by
   rw [meanActiveFraction_eq (N := 4) (m := 1) (by decide) (by decide) ![1, 2, 2, 3]
     (by norm_num [Fin.sum_univ_four]) (by norm_num : (0 : ℝ) < 1)]
-  norm_num [Fin.sum_univ_four, sigmoid_neg] <;> ring
+  norm_num [Fin.sum_univ_four, sigmoid_neg]
+  ring
