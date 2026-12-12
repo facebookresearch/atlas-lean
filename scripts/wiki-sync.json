@@ -208619,6 +208619,7 @@
 "WantedExt.Economics.LocalPolynomialRegressionDiscontinuityWanted.localPolynomialEstimators": "08a014479bcebc75",
 "WantedExt.Economics.LogWealthWanted.gamma": "466251598825f350",
 "WantedExt.Economics.LogWealthWanted.stationary_density": "793829bb1b80a679",
+"WantedExt.Economics.LongevityBondWanted.longevityBond_price_factorization": "e29349999f47e523",
 "WantedExt.Economics.LundbergStockInvestmentWanted.lundberg_stock_investment": "d8d83df85d7f5606",
 "WantedExt.Economics.MarriageMarketWithNoisySignals.matchingEquilibriumSpecification": "17a9e439a5883f02",
 "WantedExt.Economics.MelitzIndustryEquilibriumWanted.melitzIndustryEquilibrium": "d4ac7c5188780fe8",

@@ -12,11 +12,13 @@ If under $Q$ the interest-rate term structure and the mortality term structure a
 
 $$B(t, T, x) = P(t, T)\, E_Q[S(T, x) \mid \mathcal M_t].$$
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None. The statement uses only conditional expectation.
 
-## Proof depends on
+Proof prerequisites:
 
 No proof is written here yet.
 

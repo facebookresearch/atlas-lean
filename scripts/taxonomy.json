@@ -33283,6 +33283,7 @@
   "WantedExt/Economics/LinearRationalExpectationsSystemWanted": {"to": "Economics/macroeconomic-models", "title": "Dynamic and stochastic macroeconomics"},
   "WantedExt/Economics/LocalPolynomialRegressionDiscontinuityWanted": {"to": "Economics/econometric-theory", "title": "Program evaluation"},
   "WantedExt/Economics/LogWealthWanted": {"to": "Economics/labor-and-distribution", "title": "Wealth and income distribution"},
+  "WantedExt/Economics/LongevityBondWanted": {"to": "Economics/actuarial-mathematics", "title": "Reserving and mortality models"},
   "WantedExt/Economics/LundbergStockInvestmentWanted": {"to": "Economics/actuarial-mathematics", "title": "Ruin and dividend theory"},
   "WantedExt/Economics/MarkovMultiplicativeProcessWithResetWanted": {"to": "Economics/labor-and-distribution", "title": "Wealth and income distribution"},
   "WantedExt/Economics/MarriageMarketWithNoisySignalsWanted": {"to": "Economics/labor-and-distribution", "title": "Search frictions, matching and efficiency"},
