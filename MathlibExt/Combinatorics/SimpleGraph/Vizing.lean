@@ -1125,6 +1125,25 @@ private theorem efk_main {V : Type*} [Fintype V] (k : ℕ) :
       obtain ⟨c, hc⟩ := hex
       exact efk_step hk'pos ih hK v hc hv hdeg huniq
 
+/-- **Ehrenfeucht–Faber–Kierstead extension lemma.** Let $G$ be a simple graph on a finite vertex
+set $V$, let $v \in V$, and let $K$ be a finite set of colors. Suppose that $G$ with the edges at
+$v$ removed has a proper coloring of unordered pairs with colors in $K$, that
+$\deg_G(v) \le |K|$, that $\deg_G(u) \le |K|$ for every neighbor $u$ of $v$, and that at most
+one neighbor of $v$ has degree exactly $|K|$ in $G$. Then $G$ itself has a proper coloring of
+unordered pairs with colors in $K$.
+
+Source: A. Ehrenfeucht, V. Faber and H. A. Kierstead, *A new method of proving theorems on
+chromatic index*, Discrete Math. 52 (1984), 159–164. -/
+theorem exists_isProperSym2Coloring_of_deleteIncidenceSet {V : Type*} [Fintype V]
+    {K : Type} [Fintype K] {G : _root_.SimpleGraph V} [DecidableRel G.Adj] (v : V)
+    (hc : ∃ c : Sym2 V → K, IsProperSym2Coloring (G.deleteIncidenceSet v) c)
+    (hv : G.degree v ≤ Fintype.card K)
+    (hdeg : ∀ u, G.Adj v u → G.degree u ≤ Fintype.card K)
+    (huniq : ∀ u1 u2, G.Adj v u1 → G.Adj v u2 → G.degree u1 = Fintype.card K →
+      G.degree u2 = Fintype.card K → u1 = u2) :
+    ∃ c0 : Sym2 V → K, IsProperSym2Coloring G c0 :=
+  efk_main _ K rfl v hc hv hdeg huniq
+
 /-- Vizing's theorem for `Sym2` colorings: strong induction on the edge count. -/
 private theorem exists_isProperSym2Coloring_of_degree_lt
     {V : Type*} [Fintype V] {K : Type} [Fintype K] [Nonempty K]
@@ -1164,7 +1183,8 @@ private theorem exists_isProperSym2Coloring_of_degree_lt
           have hlt := hdeg u
           omega
         obtain ⟨c0, hc0⟩ := ih _ hcard0 (G.deleteIncidenceSet x) rfl hdeg0
-        obtain ⟨c', hc'⟩ := efk_main _ K rfl x ⟨c0, hc0⟩
+        obtain ⟨c', hc'⟩ := exists_isProperSym2Coloring_of_deleteIncidenceSet (K := K) x
+          ⟨c0, hc0⟩
           (by have h := hdeg x; omega)
           (fun u _ => by have h := hdeg u; omega)
           (fun u1 u2 _ _ h1 _ => by
