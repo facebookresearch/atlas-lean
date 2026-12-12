@@ -18,15 +18,15 @@ import Mathlib.Tactic.NormNum
 Two agents and three goods, with additive valuations: agent `0` values the goods at `1`, `2` and
 `4`, agent `1` at `3`, `1` and `1`. In the partial allocation `X = ({0}, {1})`, good `2` is
 unallocated.
-* Each agent envies the other, so `[0, 1]` is a directed cycle of the envy graph.
+* Each agent envies the other, and `[0, 1]` is a directed cycle of the envy graph.
 * The smallest envied subset of `insert 2 (X 1) = {1, 2}` has size `1`: agent `0` envies `{1}`,
   and nobody envies `∅`. Agent `0` is a most envious agent of `{1, 2}`, and agent `1` is not, as
-  it values each good of `{1, 2}` at `1`, the value of its own bundle. So agent `0` champions good
+  it values each good of `{1, 2}` at `1`, the value of its own bundle. Agent `0` champions good
   `2` with respect to agent `1`, and agent `1` does not.
-* `X` is EFX, each bundle having one good, and its envy graph is not acyclic, so it has a directed
+* `X` is EFX, each bundle having one good, and its envy graph is not acyclic: it has a directed
   cycle (`Digraph.exists_cycle_of_not_isAcyclic`), along which the rotation is EFX. Rotating along
   `[0, 1]` swaps the two bundles: by `rotate_spec` the result is EFX and both agents gain, and its
-  envy graph has no arc, so it is acyclic.
+  envy graph has no arc, and is acyclic.
 * `exists_reflTransGen_isRotationStep` applies to `X`.
 * The smallest envied size of a set that nobody envies, here the empty set, is `0`.
 -/

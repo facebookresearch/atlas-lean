@@ -190,9 +190,9 @@ private theorem exists_cycle_of_closed_walk [DecidableEq V] (n : ℕ) :
     exact ih _ (by omega) q hqne rfl hqc
 
 /-- **A directed cycle from a closed walk.** A digraph that is not acyclic, that is, in which some
-vertex reaches itself by a directed walk of positive length, has a directed cycle: a nonempty list
-`c` of distinct vertices with an edge from each `v` in `c` to `c.formPerm v`, the next vertex of
-`c` (the last wrapping around to the first, and a loop for a single vertex).
+vertex reaches itself by a directed walk of positive length, has a directed cycle: distinct
+vertices $v_1, \dots, v_k$, with $k \ge 1$, and an edge from each $v_l$ to $v_{l+1}$ for $l < k$
+and from $v_k$ to $v_1$, a loop when $k = 1$.
 
 Source: derived here. -/
 theorem exists_cycle_of_not_isAcyclic [DecidableEq V] (h : ¬ G.IsAcyclic) :
