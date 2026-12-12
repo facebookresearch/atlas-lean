@@ -30,6 +30,6 @@ example : ((diagonal.coprod horizontal).inverse ((3, 7) : ℝ × ℝ)).1 = 7 := 
       apply Prod.ext <;> simp [back, diagonal, horizontal] <;> abel
     · apply ContinuousLinearMap.ext
       rintro ⟨x, y⟩
-      apply Prod.ext <;> simp [back, diagonal, horizontal] <;> abel
+      apply Prod.ext <;> simp [back, diagonal, horizontal]
   rw [h]
   rfl

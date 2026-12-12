@@ -91,7 +91,8 @@ private theorem frame_facts (h : RegularAt Φ P μ v) :
   have hΦ' := hΦ.differentiableAt (by simp)
   have hμ' := hμ.differentiableAt (by simp)
   have hz₀ : μ (Φ v) = 0 := hz.eq_of_nhds
-  have hJ : J = p ∘L B := by simp [J, p, B, fderiv_clm_apply (hP.differentiableAt (by simp)) hμ', hz₀]
+  have hJ : J = p ∘L B := by
+    simp [J, p, B, fderiv_clm_apply (hP.differentiableAt (by simp)) hμ', hz₀]
   have hjr : J.range = p.range := by
     rw [hJ]; exact LinearMap.range_comp_of_range_eq_top _ (LinearMap.range_eq_top.mpr hB)
   have hjk : J.ker = B.ker := by
@@ -138,7 +139,8 @@ theorem parameterizedReductionFormula (h : RegularAt Φ P μ v) :
       D ∘L R = Q ∧ (∀ T : E →L[ℝ] S, D ∘L T = Q ↔ T = R) ∧
       (∀ T : E →L[ℝ] S, T = R ↔ T ∘L D = .id ℝ S ∧ T ∘L p = 0) ∧
       ContDiffAt ℝ ∞ (coordinateMap Φ P) v ∧
-      ∀ L : E →L[ℝ] S, Surjective L → L ∘L J = 0 → (L ∘L D).IsInvertible ∧ R = (L ∘L D).inverse ∘L L := by
+      ∀ L : E →L[ℝ] S, Surjective L → L ∘L J = 0 →
+        (L ∘L D).IsInvertible ∧ R = (L ∘L D).inverse ∘L L := by
   let D := fderiv ℝ Φ v
   let p := P (Φ v)
   let B := fderiv ℝ μ (Φ v)
@@ -159,8 +161,13 @@ theorem parameterizedReductionFormula (h : RegularAt Φ P μ v) :
       show (B ∘L p).inverse (B (p f)) = f from ha.inverse_apply_self f, add_sub_cancel_right]
   have hr : Surjective R := fun s => ⟨D s, DFunLike.congr_fun hfirst.1 s⟩
   refine ⟨hk, ha, ?_, ?_, hQR, ?_, hchar, ?_, ?_⟩
-  · rw [hjk, ← hQR]; exact LinearMap.range_comp_of_range_eq_top _ (LinearMap.range_eq_top.mpr hr)
-  · rw [hjr, ← hQR]
+  · rw [hjk]
+    change Q.range = D.range
+    rw [← hQR]
+    exact LinearMap.range_comp_of_range_eq_top _ (LinearMap.range_eq_top.mpr hr)
+  · rw [hjr]
+    change Q.ker = p.range
+    rw [← hQR]
     ext x
     obtain ⟨⟨s, f⟩, rfl⟩ := hk.surjective x
     change D (R (D s + p f)) = 0 ↔ D s + p f ∈ p.range
@@ -174,12 +181,18 @@ theorem parameterizedReductionFormula (h : RegularAt Φ P μ v) :
         show R (p f) = 0 from DFunLike.congr_fun hfirst.2 f,
         show R (p g) = 0 from DFunLike.congr_fun hfirst.2 g, add_zero] at ht
       rw [← ht, map_zero]
-  · intro T; rw [← hQR]; exact ⟨fun he => ContinuousLinearMap.ext fun x => hinj
-      (DFunLike.congr_fun he x), fun he => he ▸ rfl⟩
+  · intro T
+    change D ∘L T = Q ↔ T = R
+    rw [← hQR]
+    exact ⟨fun he => ContinuousLinearMap.ext fun x => hinj (DFunLike.congr_fun he x),
+      fun he => he ▸ rfl⟩
   · have hd : ContDiffAt ℝ ∞ (fderiv ℝ Φ) v := hΦ.fderiv_right (by simp)
-    have hb : ContDiffAt ℝ ∞ (fun w => (fderiv ℝ Φ w).coprod (P (Φ w))) v :=
-      (hd.clm_comp contDiffAt_const).add ((hP.comp v hΦ).clm_comp contDiffAt_const)
-    exact contDiffAt_const.clm_comp (hk.contDiffAt_map_inverse.comp v hb)
+    let C := fun w => (fderiv ℝ Φ w).coprod (P (Φ w))
+    have hb : ContDiffAt ℝ ∞ C v :=
+      (hd.clm_comp (contDiffAt_const (c := fst ℝ S F))).add
+        ((hP.comp v hΦ).clm_comp (contDiffAt_const (c := snd ℝ S F)))
+    exact (contDiffAt_const (c := fst ℝ S F)).clm_comp
+      (ContDiffAt.comp (f := C) v hk.contDiffAt_map_inverse hb)
   · intro L hL hLJ
     have hLP : L ∘L p = 0 := by
       apply ContinuousLinearMap.ext
@@ -213,11 +226,14 @@ theorem exists_parameterizedSolution (hreg : ∀ᶠ w in 𝓝 v, RegularAt Φ P 
   obtain ⟨_, hΦ, hP, hμ, _⟩ := h
   have hU : ContDiffAt ℝ 1 U v := (hR.clm_apply (hh₁.comp v hΦ)).of_le (by simp)
   have hb : ContDiffAt ℝ ∞ (fderiv ℝ μ) (Φ v) := hμ.fderiv_right (by simp)
-  have hi := ha.contDiffAt_map_inverse (n := (∞ : ℕ∞ω))
-  have hQ : ContDiffAt ℝ ∞ (slowProjection P μ) (Φ v) := contDiffAt_const.sub
-    (hP.clm_comp ((hi.comp _ (hb.clm_comp hP)).clm_comp hb))
+  let A := fun y => fderiv ℝ μ y ∘L P y
+  have hi : ContDiffAt ℝ ∞ (fun y => (A y).inverse) (Φ v) :=
+    ContDiffAt.comp (f := A) (Φ v) ha.contDiffAt_map_inverse (hb.clm_comp hP)
+  have hQ : ContDiffAt ℝ ∞ (slowProjection P μ) (Φ v) :=
+    (contDiffAt_const (c := ContinuousLinearMap.id ℝ E)).sub (hP.clm_comp (hi.clm_comp hb))
   have hV : ContDiffAt ℝ 1 V (Φ v) := (hQ.clm_apply hh₁).of_le (by simp)
-  obtain ⟨γ, hγ₀, ε, hε, hder⟩ := hU.exists_forall_mem_closedBall_exists_eq_forall_mem_Ioo_hasDerivAt₀ t₀
+  obtain ⟨γ, hγ₀, ε, hε, hder⟩ :=
+    hU.exists_forall_mem_closedBall_exists_eq_forall_mem_Ioo_hasDerivAt₀ t₀
   have hγ : IsIntegralCurveAt γ (fun _ => U) t₀ :=
     (Ioo_mem_nhds (by linarith : t₀ - ε < t₀) (by linarith : t₀ < t₀ + ε)).mono hder
   have ht : Tendsto γ (𝓝 t₀) (𝓝 v) := hγ₀ ▸ hγ.continuousAt
@@ -225,7 +241,9 @@ theorem exists_parameterizedSolution (hreg : ∀ᶠ w in 𝓝 v, RegularAt Φ P 
     filter_upwards [ht.eventually hreg, hγ] with t hw hd
     have hf := (parameterizedReductionFormula hw).2.2.2.2.1
     have hchain := (hw.2.1.differentiableAt (by simp)).hasFDerivAt.comp_hasDerivAt t hd
-    simpa only [U, V, Function.comp_apply, ← ContinuousLinearMap.comp_apply, hf] using hchain
+    have hv' : fderiv ℝ Φ (γ t) (U (γ t)) = V (Φ (γ t)) :=
+      DFunLike.congr_fun hf (h₁ (Φ (γ t)))
+    exact hv' ▸ hchain
   obtain ⟨K, s, hs, hLip⟩ := hV.exists_lipschitzOnWith
   have hinit : x t₀ = (Φ ∘ γ) t₀ := by simp [hx₀, hγ₀]
   have hxs : ∀ᶠ t in 𝓝 t₀, x t ∈ s := hx.continuousAt (hx₀ ▸ hs)
@@ -233,8 +251,9 @@ theorem exists_parameterizedSolution (hreg : ∀ᶠ w in 𝓝 v, RegularAt Φ P 
   exact ⟨γ, hγ₀, hγ, ODE_solution_unique_of_eventually (v := fun _ => V) (s := fun _ => s)
     (Eventually.of_forall fun _ => hLip) (hx.and hxs) (hamb.and hgs) hinit⟩
 
-/-- For a graph chart with tangent `(I,G)` and fast column `(P₁,P₂)` in finite-dimensional real
-normed spaces, suppose their block is invertible. Then `A = G P₁ − P₂` is invertible and its
+omit [FiniteDimensional ℝ S] in
+/-- For a graph chart with tangent `(I,G)` and fast column `(P₁,P₂)` in real normed spaces with
+finite-dimensional `F`, suppose their block is invertible. Then `A = G P₁ − P₂` is invertible and its
 inverse gives the coordinate row applied to `(u,z)` as `u + P₁ A⁻¹ (z − G u)`. Thus the two
 blocks are `I − P₁ A⁻¹ G` and `P₁ A⁻¹`, including the coordinate-subspace case `G = 0`.
 
@@ -243,7 +262,8 @@ Manifolds*, Corollary 1 and Remark 4(c), doi:10.1007/s00332-020-09610-3. -/
 theorem graph_coordinateFormula (G : S →L[ℝ] F) (P₁ : F →L[ℝ] S) (P₂ : F →L[ℝ] F)
     (h : (((ContinuousLinearMap.id ℝ S).prod G).coprod (P₁.prod P₂)).IsInvertible) :
     let A := G ∘L P₁ - P₂
-    A.IsInvertible ∧ ∀ u z, ((((ContinuousLinearMap.id ℝ S).prod G).coprod (P₁.prod P₂)).inverse (u, z)).1 =
+    A.IsInvertible ∧ ∀ u z,
+      ((((ContinuousLinearMap.id ℝ S).prod G).coprod (P₁.prod P₂)).inverse (u, z)).1 =
       u + P₁ (A.inverse (z - G u)) := by
   let A := G ∘L P₁ - P₂
   let C := ((ContinuousLinearMap.id ℝ S).prod G).coprod (P₁.prod P₂)
@@ -260,7 +280,8 @@ theorem graph_coordinateFormula (G : S →L[ℝ] F) (P₁ : F →L[ℝ] S) (P₂
     have hn : s = -(P₁ f) := eq_neg_of_add_eq_zero_left h₁
     rw [hn, map_neg] at h₂
     exact ⟨f, by change G (P₁ f) - P₂ f = y; abel_nf at h₂ ⊢; grind⟩
-  have hk := LinearMap.ker_eq_bot.mpr ((LinearMap.injective_iff_surjective (f := A.toLinearMap)).mpr hs)
+  have hk := LinearMap.ker_eq_bot.mpr
+    ((LinearMap.injective_iff_surjective (f := A.toLinearMap)).mpr hs)
   have hr : A.range = ⊤ := LinearMap.range_eq_top.mpr hs
   have ha : A.IsInvertible := ⟨.ofBijective A hk hr, ContinuousLinearEquiv.coe_ofBijective A hk hr⟩
   refine ⟨ha, fun u z => ?_⟩
