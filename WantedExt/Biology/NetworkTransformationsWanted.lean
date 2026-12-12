@@ -159,7 +159,9 @@ Talabis–Mendoza's Definitions 2, 11 and 20 that carry no restriction on the ki
 * an rsp shift of one reaction `y → y'` to `y + z → y' + z` (`z` an integer vector);
 * an rsp division of one reaction `y → y'` into the two reactions `y + a → y' + a` and
   `y + b → y' + b` with both shifts rsp (`a`, `b` integer vectors);
-* the scaling of one reaction `y → y'` to `m y → m y'` for a positive natural number `m`.
+* the scaling of one reaction `y → y'` to `m y → m y'` for a positive real number `m`. The
+  source's Definition 11 does not restrict `m`, and the proof of its Proposition 15 scales by an
+  arbitrary positive `λ`; every positive real `m` is covered here.
 Every other reaction is unchanged, and the reactions of `N'` are matched with those of `N` by an
 equivalence. -/
 inductive RspStep {Species : Type*} :
@@ -171,7 +173,7 @@ inductive RspStep {Species : Type*} :
       (hq : IsRspShift (N.source q) (N.product q) (N'.source (e.symm q))
         (N'.product (e.symm q)) z) : RspStep N N'
   | scale {N N' : ReactionNetwork Species} (e : N'.Reaction ≃ N.Reaction) (q : N.Reaction)
-      (m : ℕ) (hm : 0 < m)
+      (m : ℝ≥0) (hm : 0 < m)
       (hother : ∀ r, r ≠ q →
         N'.source (e.symm r) = N.source r ∧ N'.product (e.symm r) = N.product r)
       (hq : N'.source (e.symm q) = m • N.source q ∧ N'.product (e.symm q) = m • N.product q) :
