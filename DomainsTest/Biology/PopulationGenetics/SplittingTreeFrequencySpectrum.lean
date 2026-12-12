@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Biology.PopulationGenetics.SplittingTreeFrequencySpectrum
-import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+import DomainsTest.Biology.PopulationGenetics.SplittingTree
 
 /-!
 # Tests for the allelic frequency spectrum of a splitting tree
@@ -17,74 +17,57 @@ import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 The Yule tree: individuals never die (`PV = δ_∞`) and give birth at rate `b > 0`. The hypotheses
 of the statements are satisfiable for it:
 
-* the lifespan measure `Λ = b δ_∞` has the Laplace exponent `ψ(x) = x - b`, whose largest root is
-  `α = b > 0`;
-* `W(t) = e^{b t}` is the scale function of `Λ`;
+* the lifespan measure `Λ = b δ_∞` has the Laplace exponent `ψ(x) = x - b`
+  (`laplaceExponent_dirac_top`), whose largest nonnegative root is `α = b > 0`;
+* `W(t) = e^{b t}` is the scale function of `Λ` (`isScaleFunction_dirac_top`);
 * `PV {0} = 0`.
+
+The constant `c_k` is nonnegative when the clonal scale function is at least `1`, in particular
+for the Yule tree with a mutation rate `θ < b`.
 -/
 
 open MeasureTheory Set
 open scoped ENNReal
 open Domains.Biology.PopulationGenetics.SplittingTree
 open Domains.Biology.PopulationGenetics.SplittingTreeFrequencySpectrum
+open DomainsTest.Biology.PopulationGenetics.SplittingTree
 
 namespace DomainsTest.Biology.PopulationGenetics.SplittingTreeFrequencySpectrum
-
-/-- The Laplace exponent of the Yule lifespan measure is `ψ(x) = x - b`. -/
-theorem laplaceExponent_yule {b : ℝ} (hb : 0 < b) (x : ℝ) :
-    laplaceExponent (ENNReal.ofReal b • Measure.dirac (⊤ : ℝ≥0∞)) x = x - b := by
-  unfold laplaceExponent
-  rw [integral_smul_measure, integral_dirac]
-  simp [ENNReal.toReal_ofReal hb.le]
 
 /-- The lifetime law `δ_∞` has no mass at `0`. -/
 example : (Measure.dirac (⊤ : ℝ≥0∞)) {0} = 0 := by simp
 
-/-- The largest root of `ψ` is `α = b`. -/
+/-- The largest nonnegative root of `ψ` is `α = b`. -/
 example {b : ℝ} (hb : 0 < b) :
-    IsGreatest {x | laplaceExponent (ENNReal.ofReal b • Measure.dirac (⊤ : ℝ≥0∞)) x = 0} b := by
-  refine ⟨?_, fun y hy => ?_⟩
-  · simp [laplaceExponent_yule hb]
-  · have := hy
-    simp only [mem_ofPred_eq, laplaceExponent_yule hb] at this
-    linarith
-
-/-- The Laplace transform of `e^{b r}` at `x > b` is `1 / (x - b)`. -/
-theorem hasLaplace_exp {b x : ℝ} (hx : b < x) :
-    HasLaplace (fun r : ℝ => ((Real.exp (b * r) : ℝ) : ℂ)) (x : ℂ) ((1 / (x - b) : ℝ) : ℂ) := by
-  have h : (fun t : ℝ => Complex.exp (-(x : ℂ) * (t : ℂ)) • ((Real.exp (b * t) : ℝ) : ℂ)) =
-      fun t : ℝ => Complex.exp (((b - x : ℝ) : ℂ) * (t : ℂ)) := by
-    funext t
-    rw [smul_eq_mul, Complex.ofReal_exp, ← Complex.exp_add]
-    congr 1
-    push_cast
-    ring
-  have hre : (((b - x : ℝ) : ℂ)).re < 0 := by
-    simp only [Complex.ofReal_re]
-    linarith
-  refine ⟨?_, ?_⟩
-  · unfold LaplaceConvergent
-    rw [h]
-    exact integrableOn_exp_mul_complex_Ioi hre 0
-  · unfold laplace
-    rw [h, integral_exp_mul_complex_Ioi hre 0]
-    have hne : ((b - x : ℝ) : ℂ) ≠ 0 := by
-      exact_mod_cast (by linarith : b - x ≠ 0)
-    have hne' : (x : ℂ) - b ≠ 0 := by
-      exact_mod_cast (by linarith : x - b ≠ 0)
-    simp only [Complex.ofReal_zero, mul_zero, Complex.exp_zero]
-    push_cast at hne ⊢
-    field_simp
-    ring
+    IsGreatest {x | 0 ≤ x ∧ laplaceExponent (ENNReal.ofReal b • Measure.dirac (⊤ : ℝ≥0∞)) x = 0}
+      b := by
+  refine ⟨⟨hb.le, by simp [laplaceExponent_dirac_top hb.le]⟩, fun y hy => ?_⟩
+  have := hy.2
+  rw [laplaceExponent_dirac_top hb.le] at this
+  linarith
 
 /-- `W(t) = e^{b t}` is the scale function of the Yule lifespan measure. -/
 example {b : ℝ} (hb : 0 < b) :
-    IsScaleFunction (ENNReal.ofReal b • Measure.dirac (⊤ : ℝ≥0∞)) fun t => Real.exp (b * t) := by
-  refine ⟨(Real.continuous_exp.comp (continuous_const.mul continuous_id)).continuousOn,
-    fun x hx hpos => ?_⟩
-  have h := hpos x le_rfl
-  rw [laplaceExponent_yule hb] at h
-  rw [laplaceExponent_yule hb]
-  exact hasLaplace_exp (by linarith)
+    IsScaleFunction (ENNReal.ofReal b • Measure.dirac (⊤ : ℝ≥0∞)) fun t => Real.exp (b * t) :=
+  isScaleFunction_dirac_top hb.le
+
+/-- The constant `c_k` is nonnegative when the clonal scale function is at least `1`. -/
+theorem spectrumConstant_nonneg {W : ℝ → ℝ} {θ : ℝ} (hθ : 0 ≤ θ)
+    (hW : ∀ a, 0 < a → 1 ≤ clonalScale W θ a) (k : ℕ) : 0 ≤ spectrumConstant W θ k := by
+  refine setIntegral_nonneg measurableSet_Ioi fun a ha => ?_
+  have h1 := hW a ha
+  have hpos : 0 < clonalScale W θ a := by linarith
+  have hsub : 0 ≤ 1 - 1 / clonalScale W θ a := by
+    rw [sub_nonneg, div_le_one hpos]
+    exact h1
+  positivity
+
+/-- For the Yule tree with a mutation rate `0 < θ < b`, `c_k ≥ 0`. -/
+example {b θ : ℝ} (hθ : 0 < θ) (hb : θ < b) (k : ℕ) :
+    0 ≤ spectrumConstant (fun t => Real.exp (b * t)) θ k := by
+  refine spectrumConstant_nonneg hθ.le (fun a ha => ?_) k
+  rw [clonalScale_exp hb.ne', le_div_iff₀ (sub_pos.2 hb)]
+  have h1 : 1 ≤ Real.exp ((b - θ) * a) := Real.one_le_exp (mul_nonneg (sub_pos.2 hb).le ha.le)
+  nlinarith [h1, hθ, hb]
 
 end DomainsTest.Biology.PopulationGenetics.SplittingTreeFrequencySpectrum

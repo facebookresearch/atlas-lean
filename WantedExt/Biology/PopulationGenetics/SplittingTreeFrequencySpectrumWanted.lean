@@ -56,10 +56,10 @@ open Domains.Biology.PopulationGenetics.SplittingTreeFrequencySpectrum
 neutral Poissonian mutations `measure PV hb hθ` (lifetime law `PV` on `(0, ∞]`, `PV {0} = 0`,
 birth rate `b > 0`, mutation rate `θ > 0`), the lifespan measure `Λ = b PV` with Laplace exponent
 `ψ` (`laplaceExponent`), the scale function `W` of `Λ` (`IsScaleFunction`) and its clonal scale
-function `W_θ`. In the supercritical case, when the largest root `α` of `ψ` is positive, there is
-a random variable `ℰ` that is exponentially distributed with parameter `1` under the law
-conditioned on non-extinction (`Survives`), such that, with `N_t = popSize ω t` the number of
-individuals alive and `A(k, t) = derivedAlleleCount ω t k` the number of derived alleles carried
+function `W_θ`. In the supercritical case, when the largest nonnegative root `α` of `ψ` is
+positive, there is a random variable `ℰ` that is exponentially distributed with parameter `1` under
+the law conditioned on non-extinction (`Survives`), such that, with `N_t = popSize ω t` the number
+of individuals alive and `A(k, t) = derivedAlleleCount ω t k` the number of derived alleles carried
 by exactly `k` of them (the clonal family excluded), under the law of the tree,
 
 * `e^{-α t} N_t → ℰ / ψ'(α)` almost surely and in `L²` as `t → ∞`;
@@ -71,7 +71,7 @@ Source: Henry (2021), Theorems 2.4 and 2.5 (the preprint prints `c_k` without th
 theorem_wanted almostSure_limit (PV : Measure ℝ≥0∞) [IsProbabilityMeasure PV] (hPV : PV {0} = 0)
     {b θ : ℝ} (hb : 0 < b) (hθ : 0 < θ) {W : ℝ → ℝ}
     (hW : IsScaleFunction (ENNReal.ofReal b • PV) W) {α : ℝ} (hα : 0 < α)
-    (hαroot : IsGreatest {x | laplaceExponent (ENNReal.ofReal b • PV) x = 0} α) :
+    (hαroot : IsGreatest {x | 0 ≤ x ∧ laplaceExponent (ENNReal.ofReal b • PV) x = 0} α) :
     ∃ ℰ : Sample → ℝ, Measurable ℰ ∧
       ((measure PV hb hθ)[|{ω | Survives ω}]).map ℰ = expMeasure 1 ∧
       (∀ᵐ ω ∂measure PV hb hθ, Tendsto (fun t : ℝ => Real.exp (-(α * t)) * (popSize ω t : ℝ))
@@ -92,11 +92,13 @@ theorem_wanted almostSure_limit (PV : Measure ℝ≥0∞) [IsProbabilityMeasure 
 /-- **The frequency spectrum per individual.** Under the hypotheses of `almostSure_limit`, for
 every `k ≥ 1`, `A(k, t) / N_t → c_k` almost surely under the law conditioned on non-extinction.
 
-Source: Henry (2021), Section 2, after Theorem 2.5 (derived here from Theorems 2.4 and 2.5). -/
+Source: Henry (2021), Section 1, Approximation 2 (`A(k, t) ≈ c_k N_t`); derived here from
+Theorems 2.4 and 2.5, with `ℰ > 0` almost surely under the law conditioned on non-extinction and
+`ψ'(α) > 0`: the source does not prove the statement as written. -/
 theorem_wanted spectrum_ratio_tendsto (PV : Measure ℝ≥0∞) [IsProbabilityMeasure PV]
     (hPV : PV {0} = 0) {b θ : ℝ} (hb : 0 < b) (hθ : 0 < θ) {W : ℝ → ℝ}
     (hW : IsScaleFunction (ENNReal.ofReal b • PV) W) {α : ℝ} (hα : 0 < α)
-    (hαroot : IsGreatest {x | laplaceExponent (ENNReal.ofReal b • PV) x = 0} α) (k : ℕ)
+    (hαroot : IsGreatest {x | 0 ≤ x ∧ laplaceExponent (ENNReal.ofReal b • PV) x = 0} α) (k : ℕ)
     (hk : 1 ≤ k) :
     ∀ᵐ ω ∂(measure PV hb hθ)[|{ω | Survives ω}], Tendsto
       (fun t : ℝ => (derivedAlleleCount ω t k : ℝ) / (popSize ω t : ℝ)) atTop
@@ -112,7 +114,7 @@ case, see the corrections above). -/
 theorem_wanted scale_asymptotics (PV : Measure ℝ≥0∞) [IsProbabilityMeasure PV]
     (hPV : PV {0} = 0) {b θ : ℝ} (hb : 0 < b) (hθ : 0 < θ) {W : ℝ → ℝ}
     (hW : IsScaleFunction (ENNReal.ofReal b • PV) W) {α : ℝ} (hα : 0 < α)
-    (hαroot : IsGreatest {x | laplaceExponent (ENNReal.ofReal b • PV) x = 0} α) :
+    (hαroot : IsGreatest {x | 0 ≤ x ∧ laplaceExponent (ENNReal.ofReal b • PV) x = 0} α) :
     (∃ γ : ℝ, 0 < γ ∧ (fun t : ℝ => Real.exp (-(α * t)) *
         deriv (laplaceExponent (ENNReal.ofReal b • PV)) α * W t - 1) =O[atTop]
       fun t : ℝ => Real.exp (-(γ * t))) ∧
