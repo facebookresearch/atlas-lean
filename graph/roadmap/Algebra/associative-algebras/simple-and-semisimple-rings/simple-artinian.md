@@ -12,6 +12,6 @@ as rings with identity, where $M_n(D)$ is the ring of all $n$-by-$n$ matrices ov
 
 ## Sources
 
-- The Stacks Project Authors, [Tag 0747](https://stacks.math.columbia.edu/tag/0747), *Brauer Groups*, Wedderburn’s theorem for a simple finite-dimensional algebra over a field, [source revision 58aa52616ac4](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/brauer.tex).
-- J. S. Milne, [*Class Field Theory*](https://www.jmilne.org/math/CourseNotes/CFT.pdf), v4.03 (August 6, 2020), Chapter IV, Theorem 1.17, pp. 124–125, for finite-dimensional simple algebras.
+- The Stacks Project Authors, *Brauer Groups*, [Tag 0747](https://stacks.math.columbia.edu/tag/0747), Theorem 11.3.3 (source revision 58aa52616ac4), for a simple finite-dimensional algebra over a field; the formal statement covers general simple left Artinian rings.
+- J. S. Milne, [*Class Field Theory*](https://www.jmilne.org/math/CourseNotes/CFT.pdf), v4.03, Chapter IV, Theorem 1.17, pp. 124–125 (simple finite-dimensional algebras over a field).
 - Pinned formal statement: [IsSimpleRing.exists_ringEquiv_matrix_divisionRing](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/SimpleModule/WedderburnArtin.lean#L102 "IsSimpleRing.exists_ringEquiv_matrix_divisionRing").
