@@ -13,10 +13,12 @@ public import Domains.Biology.Biophysics.ComplexBalancedNonExplosionAeTendstoJum
 /-!
 # Tests for stationary-distribution non-explosion
 
-Detailed balance implies the stationary forward equation and hence non-explosion when the
-weighted exit rates are summable. A three-state chain has transitions `0 → 1` at rate two,
-`1 → 0` at rate one, and an absorbing state two. Its stationary weights are `1/6`, `1/3`,
-and `1/2`. The theorem applies from all three states, including the padded absorbing state.
+For rates satisfying Condition 1 (nonnegative rates, summable off-diagonal rows and columns
+bounded above), detailed balance implies the stationary forward equation and hence
+non-explosion when the weighted exit rates are summable. A three-state chain has transitions
+`0 → 1` at rate two, `1 → 0` at rate one, and an absorbing state two. One stationary distribution
+is `1/6`, `1/3`, `1/2` (detailed balance holds between 0 and 1). The theorem applies from all
+three states, including the padded absorbing state.
 
 Source: D. F. Anderson, D. Cappelletti, M. Koyama, T. G. Kurtz, "Non-explosivity of
 stochastically modeled reaction networks that are complex balanced", Bull. Math. Biol. 80 (2018)

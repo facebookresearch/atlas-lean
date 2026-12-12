@@ -16,9 +16,11 @@ import Domains.Biology.Dynamics.StochasticCRNRegeneration
 /-!
 # Stationary distributions with summable exit rates prevent explosion
 
-The total rate, padded holding rate and jump probabilities define the jump–hold chain.
-A stationary probability weight with summable weighted exit rates prevents explosion from
-any state in its support. The proof uses the Abel functional with constant observable one.
+For rates satisfying Condition 1 (nonnegative rates, summable off-diagonal rows and columns
+bounded above), a probability weight solving the stationary forward equation with summable
+weighted exit rates makes the jump–hold chain with kernel `jumpProb q` and holding rate
+`holdRate q` non-explosive from every state in the weight's support. The proof uses the Abel
+functional with constant observable one.
 
 Source: D. F. Anderson, D. Cappelletti, M. Koyama, T. G. Kurtz, "Non-explosivity of
 stochastically modeled reaction networks that are complex balanced", Bull. Math. Biol. 80 (2018)

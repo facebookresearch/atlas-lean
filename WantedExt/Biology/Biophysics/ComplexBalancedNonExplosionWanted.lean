@@ -42,8 +42,11 @@ Conventions. As in `Domains.Biology.Dynamics.StochasticCRNNonExplosion`, absorbi
 (total rate `0`) are padded with a fictitious self-loop of rate `1`: the chain stays put and the
 holding time is a rate-`1` exponential clock. Jump times therefore count jump–hold clock epochs,
 including the fictitious ones, and diverge almost surely from an absorbing state even though the
-state never changes; this does not affect explosion. Theorem 2 is proved in
-`Domains.Biology.Biophysics.ComplexBalancedNonExplosionAeTendstoJumpTimeOfStationary`.
+state never changes; this does not affect explosion. For Theorem 2 the countable-state chain uses
+the generic jump–hold construction `StochasticCRNNonExplosion.JumpHold` (i.i.d. steps with the
+jump kernel and rate-`1` exponential clocks), with the jump kernel given by the rates `q` and
+holding rate `q(x)` (or `1` at an absorbing state); it is stated for every initial state in the
+support of `π`, which covers every initial distribution supported there.
 
 Sources: D. F. Anderson, D. Cappelletti, M. Koyama, T. G. Kurtz, "Non-explosivity of
 stochastically modeled reaction networks that are complex balanced", Bull. Math. Biol. 80 (2018)
