@@ -10,6 +10,8 @@ that is, whether some word $x \in \Sigma^*$, the empty word included, is accepte
 
 ## Depends on
 
+- [Encoded DFA](../../../decision-procedures/encoded-finite-automata/encoded-dfa.md)
+- [Language of an encoded DFA](../../../decision-procedures/encoded-finite-automata/language.md)
 - [Polynomial space for decision problems](../../../complexity-classes/time-and-space-complexity-classes/pspace.md)
 - [Log-space many-one reductions](../../../complexity-classes/time-and-space-complexity-classes/log-space-red.md)
 

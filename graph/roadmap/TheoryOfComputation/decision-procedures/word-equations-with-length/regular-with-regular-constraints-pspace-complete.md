@@ -2,7 +2,7 @@
 
 With regular constraints given by explicit nondeterministic finite automata, satisfiability of regular word equations is PSPACE-complete.
 
-Let the input be a word equation $\alpha = \beta$, with $\alpha$ and $\beta$ nonempty words over an alphabet of constants $A$ and a set of variables, together with, for each variable $x$ of the equation, a regular constraint $L_x \subseteq A^*$ given by an explicitly listed nondeterministic finite automaton. The question is whether some solution $h$ of $\alpha = \beta$ (a substitution of possibly empty words over $A$ for the variables, fixing every constant) satisfies $h(x) \in L_x$ for every variable $x$. The size of the input is the length of its encoding, including all states and transitions of the automata.
+Let the input be a word equation $\alpha = \beta$, with $\alpha$ and $\beta$ nonempty words over an alphabet of constants $A$ and a set of variables, together with, for each variable $x$ of the equation, a regular constraint $L_x \subseteq A^*$ given by an explicitly listed nondeterministic finite automaton. The alphabet $A$ is part of the input. The question is whether some solution $h$ of $\alpha = \beta$ (a substitution of possibly empty words over $A$ for the variables, fixing every constant) satisfies $h(x) \in L_x$ for every variable $x$. The size of the input is the length of its encoding, including all states and transitions of the automata.
 
 Restricted to [regular](restricted-classes-of-word-equations.md) equations, those in which every variable occurs at most once on each side, this problem is PSPACE-complete.
 
