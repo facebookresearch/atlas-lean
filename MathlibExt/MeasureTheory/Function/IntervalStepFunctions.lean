@@ -73,10 +73,8 @@ pairwise disjoint intervals $I_i$ of the real line and real constants $c_i$, the
 Lebesgue integral of $|\sum_i c_i\mathbf 1_{I_i}|$ equals $\sum_i |c_i|\,|I_i|$, where
 $|I_i|$ is Lebesgue measure and $0\cdot\infty=0$.
 
-Source: proved here. For the integral of a nonnegative simple function, including the convention
-for zero coefficients on sets of infinite measure, see Richard F. Bass, *Real Analysis for
-Graduate Students*, v5.0,
-Definition 6.1, p. 53.
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, Definition
+6.1, p. 53.
 See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem lintegral_abs_step_disjoint {ι : Type*} [Fintype ι] (I : ι → Set ℝ) (c : ι → ℝ)
     (hI : ∀ i, (I i).OrdConnected) (hd : Pairwise fun i j ↦ Disjoint (I i) (I j)) :
