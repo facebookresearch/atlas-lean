@@ -11,6 +11,7 @@ module
 import Domains.Biology.SystemsBiology.MultistabilityEquivalentGRNs
 import Mathlib.Analysis.Calculus.FDeriv.Linear
 import Mathlib.Topology.Algebra.Module.FiniteDimension
+import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring

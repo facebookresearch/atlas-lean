@@ -108,8 +108,10 @@ theorem hasRightHalfPlaneRoucheBound_mul {p d : ℂ[X]}
   have hU : IsOpen U := (isOpen_lt continuous_const Complex.continuous_re).inter isOpen_ball
   change z ∈ frontier U at hz
   rw [hU.frontier_eq] at hz
-  have hcl : closure U ⊆ {w : ℂ | 0 ≤ w.re} := closure_minimal
-    (fun _ hw => le_of_lt hw.1) (isClosed_le continuous_const Complex.continuous_re)
+  have hcl : closure U ⊆ {w : ℂ | 0 ≤ w.re} := by
+    apply closure_minimal _ (isClosed_le continuous_const Complex.continuous_re)
+    intro w hw
+    exact (show 0 < w.re from hw.1).le
   have hre : 0 ≤ z.re := hcl hz.1
   have hpd : p * d ≠ 0 := mul_ne_zero (fun he => hp 0 rfl (by simp [he]))
     (fun he => hd 0 (by simp) (by simp [he]))
