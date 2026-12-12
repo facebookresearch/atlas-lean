@@ -9,7 +9,8 @@ Then the system is $P$-safe. Without the restriction to loop-free paths in the s
 
 ## Depends on
 
-- [Loop-free paths of a transition system](loop-free-paths-of-a-transition-system.md)
+- [Loop-free path](loop-free-paths-of-a-transition-system.md)
+- [Safety of a state property](is-psafe.md)
 
 ## Proof depends on
 
