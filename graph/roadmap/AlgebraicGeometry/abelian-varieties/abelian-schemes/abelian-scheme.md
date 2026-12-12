@@ -16,6 +16,15 @@ that a connected group variety is geometrically connected. Over a variety $S$ ov
 abelian scheme is what Milne calls a family of abelian varieties over $S$: a proper smooth map with
 a law of composition and a section such that each fibre is an abelian variety.
 
+In full, Milne's conventions over a field $k$ with an algebraic closure $\bar k$ are these. A
+**variety** over $k$ is a separated, geometrically reduced $k$-scheme of finite type whose
+underlying space keeps only the closed points; varieties may be disconnected. A **group variety**
+over $k$ is a variety $V$ over $k$ equipped with a multiplication morphism
+$m \colon V \times_k V \to V$, an inverse morphism $\mathrm{inv} \colon V \to V$ and a rational point
+$e \in V(k)$ for which $V(\bar k)$, with the operations induced by $m$ and $\mathrm{inv}$, is a group
+whose neutral element is $e$. A variety $V$ over $k$ is **complete** if, for every variety $W$ over
+$k$, the second projection $V \times_k W \to W$ is a closed map.
+
 ## Depends on
 
 This node has no prerequisites.
@@ -41,8 +50,8 @@ This node has no prerequisites.
   and to *Geometric Invariant Theory*, 6.1; an isogeny is a finite surjective homomorphism, whose
   kernel is finite and flat over the base by *Geometric Invariant Theory*, Lemma 6.12).
 - J. S. Milne, *Abelian Varieties*, course notes, version 2.00 (2008),
-  <https://www.jmilne.org/math/CourseNotes/AV.pdf>: the conventions of the preface (varieties are
+  <https://www.jmilne.org/math/CourseNotes/AV.pdf>: the conventions of the preface, p. v (varieties are
   geometrically reduced and separated); Chapter I, §1, pp. 7–8 (group varieties are
   nonsingular; connected group varieties are geometrically connected; an abelian variety is a complete
-  connected group variety) and §16, p. 67 (families of abelian varieties).
+  connected group variety; completeness, p. 8, in the proof of Theorem 1.1) and §16, p. 67 (families of abelian varieties).
 - B. Conrad, *Néron models, Tamagawa factors, and Tate-Shafarevich groups*, notes (14 October 2015), <https://math.stanford.edu/~conrad/BSDseminar/Notes/L3.pdf>: Section 1, p. 1 (abelian schemes; their commutativity).
