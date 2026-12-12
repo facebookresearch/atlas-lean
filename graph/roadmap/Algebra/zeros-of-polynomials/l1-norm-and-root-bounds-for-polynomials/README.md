@@ -1,6 +1,7 @@
 # L1 norm and root bounds for polynomials
 
 - [L1 norm of a polynomial](l1-norm.md)
+- [Sector counts for nonnegative coefficients](sector-counts-for-nonnegative-coefficients/README.md)
 - [L1 norm as a sum over the support](l1-norm-def.md)
 - [L1 norm of the zero polynomial](l1-norm-zero.md)
 - [Nonnegativity of the L1 norm](l1-norm-nonneg.md)
