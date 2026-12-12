@@ -1,14 +1,17 @@
-# Spread families and spread measures
+# Spread families
 
-Let $X$ be a finite set and $\mathcal{F}$ a family (multiset) of subsets of $X$. For $\kappa > 1$, $\mathcal{F}$ is *$\kappa$-spread* if for every $S \subseteq X$,
+Let $\alpha$ be a type, let $\mathcal F$ be a finite multiset of finite subsets of $\alpha$, and let $\kappa>1$. The family $\mathcal F$ is **relatively $\kappa$-spread** if, for every finite set $S\subseteq\alpha$,
 
 $$
-\big|\{F \in \mathcal{F} : S \subseteq F\}\big| \le \kappa^{-|S|}\, |\mathcal{F}| .
+\bigl|\{F\in\mathcal F:S\subseteq F\}\bigr|\le \kappa^{-|S|}\,|\mathcal F|.
 $$
 
-More generally a probability measure $\nu$ on $2^X$ is $\kappa$-spread if $\nu(\{F : F \supseteq S\}) \le \kappa^{-|S|}$ for all $S$. A family is *$\ell$-bounded* if all members have size at most $\ell$. The counting condition is vacuous for the empty family, which is $\kappa$-spread for every $\kappa$, and the family $\{\emptyset\}$ is $\kappa$-spread as well; results that produce members of a spread family therefore assume $\mathcal{F}$ nonempty, and results that produce disjoint members assume in addition that its members are nonempty.
+Occurrences are counted with multiplicity. No finiteness assumption is made on the ground type $\alpha$ itself. The empty multiset satisfies the unnormalized inequality, and the test at $S=\emptyset$ is included.
+
+## Remarks
+
+The source's claims beyond the statement above. A probability measure on finite subsets is relatively $\kappa$-spread when every upper event $\{T:S\subseteq T\}$ has probability at most $\kappa^{-|S|}$. For a nonempty multiset, uniform sampling from its occurrences turns the counting condition into exactly this measure condition; see [the equivalence with the uniform occurrence measure](is-rel-spread-iff-uniform-occurrence-mea.md).
 
 ## Sources
 
-- Ryan Alweiss, Shachar Lovett, Kewen Wu, Jiapeng Zhang, "Improved bounds for the sunflower lemma", Annals of Mathematics 194(3) (2021), STOC (2020); arXiv:1908.08483.
-- Keith Frankston, Jeff Kahn, Bhargav Narayanan, Jinyoung Park, "Thresholds versus fractional expectation-thresholds", Annals of Mathematics 194(2) (2021); arXiv:1910.13433.
+- K. Frankston, J. Kahn, B. Narayanan and J. Park, "Thresholds versus fractional expectation-thresholds", *Annals of Mathematics* 194(2) (2021), arXiv:1910.13433v2, p. 3, display (4) and the following paragraph.
