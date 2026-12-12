@@ -1,8 +1,10 @@
 # Extended Formulations and Extension Complexity
 
-- [Extended formulations and extension complexity](extended-formulation.md)
+- [Extended formulations](extended-formulation.md)
+- [Extension complexity](extension-complexity.md)
 - [Finite upper bounds on extension complexity](extension-complexity-le-iff.md)
 - [Infinite extension complexity](extension-complexity-eq-top-iff.md)
+- [Slack matrix](slack-matrix.md)
 - [Slack entry](slack-matrix-apply.md)
 - [Nonnegative slack at feasible points](slack-matrix-nonneg.md)
 - [The correlation polytope](correlation-polytope.md)

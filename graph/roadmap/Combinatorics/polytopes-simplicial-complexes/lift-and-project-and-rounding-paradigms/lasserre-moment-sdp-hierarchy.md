@@ -24,7 +24,7 @@ $$
 
 ## Depends on
 
-- [Extended formulations and extension complexity](../../../ComputerScience/approximation-algorithms/extended-formulations-and-extension-complexity/extended-formulation.md)
+- [Extended formulations](../../../ComputerScience/approximation-algorithms/extended-formulations-and-extension-complexity/extended-formulation.md)
 - [Sums-of-Squares proof system](../../../Logic/proof-theory/algebraic-and-semialgebraic-proof-systems/sums-of-squares-proof-system.md)
 
 ## Proof depends on

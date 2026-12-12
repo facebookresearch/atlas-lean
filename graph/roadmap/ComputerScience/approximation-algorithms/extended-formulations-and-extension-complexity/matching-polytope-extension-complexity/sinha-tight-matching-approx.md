@@ -1,6 +1,6 @@
 # Sinha: (1+eps)-approximate matching relaxations need binom(n, alpha/eps) inequalities
 
-There is an absolute constant $\alpha \in (0,1)$ such that for every even $n$, every $\varepsilon$ with $\tfrac2n \le \varepsilon \le 1$ and every polytope $K$ with $P_{\mathrm{M}}(n) \subseteq K \subseteq (1+\varepsilon)P_{\mathrm{M}}(n)$, the extension complexity of $K$ over $\mathbb{R}$ satisfies
+There is an absolute constant $\alpha \in (0,1)$ such that for every even $n$, every $\varepsilon$ with $\tfrac2n \le \varepsilon \le 1$ and every polytope $K$ with $P_{\mathrm{M}}(n) \subseteq K \subseteq (1+\varepsilon)P_{\mathrm{M}}(n)$, the [extension complexity](../extension-complexity.md) of $K$ over $\mathbb{R}$ satisfies
 
 $$
 \mathrm{xc}(K) \ge \binom{n}{\lfloor \alpha/\varepsilon \rfloor}.
@@ -15,7 +15,7 @@ By the factorization lemma it suffices to bound the nonnegative rank of a slack 
 ## Depends on
 
 - [Multiplicatively approximate relaxations of the matching polytope](approximate-polytope-relaxation.md)
-- [Extended formulations and extension complexity](../extended-formulation.md)
+- [Extension complexity](../extension-complexity.md)
 - [Matching polytope](../../../../GraphTheory/matchings-and-flows/matching-polytope/matching-polytope.md)
 
 ## Proof depends on

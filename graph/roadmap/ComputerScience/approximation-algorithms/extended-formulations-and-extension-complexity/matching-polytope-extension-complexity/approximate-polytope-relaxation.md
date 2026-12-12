@@ -6,12 +6,12 @@ $$
 P_{\mathrm{M}}(n) \subseteq K \subseteq (1+\varepsilon)\,P_{\mathrm{M}}(n).
 $$
 
-Then for every weight vector $w \in \mathbb{R}_{\ge 0}^{E}$, $\max_{x \in P_{\mathrm{M}}(n)}w^{\top}x \le \max_{x \in K}w^{\top}x \le (1+\varepsilon)\max_{x \in P_{\mathrm{M}}(n)}w^{\top}x$, so solving a linear program over $K$ approximates maximum-weight matching within a factor $1+\varepsilon$. Here $\mathrm{xc}$ is the extension complexity over the field $\mathbb{R}$: the least number of inequalities, equations being free, in a system in $x$ and extra variables $y$ whose solutions project onto $K$. A family with $\mathrm{xc}(K) \le \mathrm{poly}(n,1/\varepsilon)$ for all $\varepsilon$ would be a fully-polynomial size relaxation scheme.
+Then for every weight vector $w \in \mathbb{R}_{\ge 0}^{E}$, $\max_{x \in P_{\mathrm{M}}(n)}w^{\top}x \le \max_{x \in K}w^{\top}x \le (1+\varepsilon)\max_{x \in P_{\mathrm{M}}(n)}w^{\top}x$, so solving a linear program over $K$ approximates maximum-weight matching within a factor $1+\varepsilon$. Here $\mathrm{xc}$ is the [extension complexity](../extension-complexity.md) over the field $\mathbb{R}$: the least number of inequalities, equations being free, in a system in $x$ and extra variables $y$ whose solutions project onto $K$. A family with $\mathrm{xc}(K) \le \mathrm{poly}(n,1/\varepsilon)$ for all $\varepsilon$ would be a fully-polynomial size relaxation scheme.
 
 ## Depends on
 
 - [Matching polytope](../../../../GraphTheory/matchings-and-flows/matching-polytope/matching-polytope.md)
-- [Extended formulations and extension complexity](../extended-formulation.md)
+- [Extension complexity](../extension-complexity.md)
 
 ## Sources
 
