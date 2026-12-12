@@ -8,12 +8,40 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import MathlibExt.GameTheory.FacilityLocation
 public import MathlibExt.GameTheory.MetricFacilityLocation
 public import Mathlib.MeasureTheory.Integral.Lebesgue.Countable
 public import Mathlib.MeasureTheory.Measure.DiracProba
 public import Mathlib.Topology.MetricSpace.Pseudo.Defs
+
+/-!
+# Randomized facility location with Borel lotteries
+
+Facility-location mechanisms on a pseudometric space whose lotteries are arbitrary Borel
+probability measures: the strategyproofness, group strategyproofness, social-cost approximation
+and maximum-cost approximation predicates, with their defining equivalences
+(`facilityLocationModel`).
+
+## Main definitions
+
+* `MetricFacilityLocationWanted.facilityLocationModel`: the four predicates.
+
+## Implementation notes
+
+* The declarations keep the full names, statements and docstrings they had in the wanted module
+  `WantedExt/GameTheory/MetricFacilityLocationWanted.lean`, so that their pages stay linked;
+  hence the namespace `MetricFacilityLocationWanted`.
+* `facilityLocationModel` keeps the wanted statement's binders `[Nonempty ι]`, `[Nonempty G]` and
+  `[BorelSpace G]`, which its four predicates do not use, so it carries
+  `@[nolint unusedArguments]`.
+* `MathlibExt.GameTheory.MetricFacilityLocation` restricts lotteries to probability mass
+  functions; its `socialCost` and `maxCost` are reused here.
+
+## References
+
+* N. Alon, M. Feldman, A. D. Procaccia and M. Tennenholtz, *Strategyproof Approximation
+  Mechanisms for Location on Networks*, arXiv:0907.2049 (2009), Section 2.
+-/
 
 @[expose] public section
 
@@ -82,7 +110,8 @@ Money*, ACM Transactions on Economics and Computation (2013); Noga Alon, Michal 
 Ariel D. Procaccia and Moshe Tennenholtz, *Strategyproof Approximation of the Minimax on
 Networks*, Mathematics of Operations Research (2010); James Schummer and Rakesh V. Vohra,
 *Mechanism Design without Money*, Algorithmic Game Theory (2007). -/
-public def_wanted facilityLocationModel (ι G : Type*) [Fintype ι] [Nonempty ι]
+@[nolint unusedArguments]
+public def facilityLocationModel (ι G : Type*) [Fintype ι] [Nonempty ι]
     [DecidableEq ι] [PseudoMetricSpace G] [Nonempty G] [MeasurableSpace G] [BorelSpace G] :
     { strategyproof : Mechanism ι G → Prop //
       ∀ f, strategyproof f ↔
@@ -97,6 +126,13 @@ public def_wanted facilityLocationModel (ι G : Type*) [Fintype ι] [Nonempty ι
     { approxMaxCost : Mechanism ι G → ℝ≥0 → Prop //
       ∀ f β, approxMaxCost f β ↔
         ∀ x, (∫⁻ y, MetricFacilityLocation.maxCost x y ∂(f x : Measure G)) ≤
-          (β : ℝ≥0∞) * (⨅ y, MetricFacilityLocation.maxCost x y) }
+          (β : ℝ≥0∞) * (⨅ y, MetricFacilityLocation.maxCost x y) } :=
+  ⟨⟨fun f => ∀ (x : ι → G) (i : ι) (r : G),
+      agentCost x i (f x) ≤ agentCost x i (f (Function.update x i r)), fun _ => Iff.rfl⟩,
+    ⟨IsStrongGroupStrategyproof, fun _ => Iff.rfl⟩,
+    ⟨fun f β => ∀ x, (∫⁻ y, MetricFacilityLocation.socialCost x y ∂(f x : Measure G)) ≤
+        (β : ℝ≥0∞) * (⨅ y, MetricFacilityLocation.socialCost x y), fun _ _ => Iff.rfl⟩,
+    ⟨fun f β => ∀ x, (∫⁻ y, MetricFacilityLocation.maxCost x y ∂(f x : Measure G)) ≤
+        (β : ℝ≥0∞) * (⨅ y, MetricFacilityLocation.maxCost x y), fun _ _ => Iff.rfl⟩⟩
 
 end MathlibExt.GameTheory.MetricFacilityLocationWanted
