@@ -25,6 +25,7 @@ tree-width at most every $k$.
 - [Tree-width of complete graphs](has-treewidth-at-most-top-iff.md)
 - [Trees have tree-width at most one](has-treewidth-at-most-one.md)
 - [Tree-width does not increase under taking minors](has-treewidth-at-most-2.md)
+- [Joining the components of a graph by a path keeps its tree-width](joining-components-keeps-treewidth.md)
 - [Touching vertex sets](touch.md)
 - [Touching is symmetric](symm.md)
 - [Bramble](is-bramble.md)
