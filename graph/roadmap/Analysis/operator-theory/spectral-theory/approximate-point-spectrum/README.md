@@ -8,4 +8,5 @@
 - [Spectrum of a normal operator equals its approximate point spectrum](mem-spectrum-iff-is-approximate-eigenval.md)
 - [Weyl's criterion for self-adjoint operators](mem-spectrum-iff-is-approximate-eigenval-2.md)
 - [Eigenvalues are approximate eigenvalues](is-approximate-eigenvalue-of-has-eigenva.md)
+- [A multiplication operator on the real line with dense rational eigenvalues](dense-rational-eigenvalues-of-a-step-multiplier.md)
 - [Normal operator with trivial kernel has dense range](dense-range-of-is-star-normal-of-ker-eq.md)
