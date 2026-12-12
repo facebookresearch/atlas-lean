@@ -95,7 +95,7 @@ off it this defines an extension, using Mathlib's zero gradient at nondifferenti
 
 Sources: Dirks et al., arXiv:1912.08627v1, §§1.3, 4.1 (surface gradient). -/
 def Cell.membraneGrad {d : ℕ} (C : Cell d) (u : V[d] → ℝ) (x : V[d]) : V[d] :=
-  gradient u x - ⟪gradient u x, C.normal x⟫_ℝ • C.normal x
+  gradient u x - ⟪gradient u x, C.normal x⟫ • C.normal x
 
 /-- The dimensionless kinetic constants are positive desorption coefficients `C₁,C₂`, positive
 adsorption coefficient `C₃`, a positive cooperativity exponent `α` and desorption exponent `ζ > 1`.
@@ -195,9 +195,9 @@ theorem Kinetics.reaction_eq_zero_iff (k : Kinetics) {s u : ℝ} (hs : 0 ≤ s) 
       Real.zero_rpow k.coop_pos.ne']
   by_cases hsat : u ≤ 1
   · have fac : k.reaction s u = (k.c₃ * u ^ (k.α - 1) * (1 - u) - (k.c₁ * s + k.c₂)) * u := by
-      simp only [Kinetics.reaction, Kinetics.adsorption, Kinetics.desorption, if_pos hsat,
+      simp only [Kinetics.reaction, Kinetics.adsorption, Kinetics.desorption, ite_eq_left hsat,
         mul_one, Real.rpow_sub_one hp.ne']
-      field_simp [hp.ne'] <;> ring
+      field_simp [hp.ne']
     have hb := add_pos_of_nonneg_of_pos (mul_nonneg k.flow_pos.le hs) k.basal_pos
     rw [fac, mul_eq_zero]
     simp only [hp.ne', or_false, false_or, hp, true_and, sub_eq_zero]
@@ -220,7 +220,6 @@ theorem Kinetics.reaction_eq_zero_iff_of_alpha_one (k : Kinetics) (hα : k.α = 
   rw [k.reaction_eq_zero_iff hs hu, lt_div_iff₀ k.flow_pos, eq_div_iff k.attach_pos.ne']
   simp only [hα, sub_self, Real.rpow_zero, mul_one]
   apply or_congr_right
-  intro _
   have hb := add_pos_of_nonneg_of_pos (mul_nonneg k.flow_pos.le hs) k.basal_pos
   constructor
   · rintro ⟨hp, _, he⟩
@@ -256,7 +255,7 @@ Sources: Dirks et al., arXiv:1912.08627v1, (8) and §4.1; integration by parts w
 def Cell.darcyPairing {d : ℕ} (C : Cell d) (p : V[d] → ℝ) (η : Measure V[d])
     (F q : V[d] → V[d]) : ℝ :=
   (∫ x, p x * LinearMap.trace ℝ V[d] (fderiv ℝ q x).toLinearMap ∂C.bulk) -
-    (∫ x, p x * ⟪q x, C.normal x⟫_ℝ ∂C.area) + ∫ x, ⟪F x, q x⟫_ℝ ∂η
+    (∫ x, p x * ⟪q x, C.normal x⟫ ∂C.area) + ∫ x, ⟪F x, q x⟫ ∂η
 
 /-- The no-outflow Darcy pressure for a vector force `F dη` has integrable bulk and boundary
 pressure, is `C¹` near each membrane point, and `F` is integrable and vanishes `η`-a.e. outside
@@ -283,8 +282,8 @@ Sources: Dirks et al., arXiv:1912.08627v1, (11), §4.1, third variational identi
 def Cell.IsMembraneRate {d : ℕ} (C : Cell d) (k : Kinetics) (ε : ℝ) (b : V[d] → V[d])
     (s u v : V[d] → ℝ) : Prop :=
   ∀ φ : V[d] → ℝ, ContDiff ℝ 1 φ →
-    let rhs := fun x => u x * ⟪b x, C.membraneGrad φ x⟫_ℝ -
-      ε * ⟪C.membraneGrad u x, C.membraneGrad φ x⟫_ℝ + k.reaction (s x) (u x) * φ x
+    let rhs := fun x => u x * ⟪b x, C.membraneGrad φ x⟫ -
+      ε * ⟪C.membraneGrad u x, C.membraneGrad φ x⟫ + k.reaction (s x) (u x) * φ x
     Integrable (fun x => v x * φ x) C.area ∧ Integrable rhs C.area ∧
       (∫ x, v x * φ x ∂C.area) = ∫ x, rhs x ∂C.area
 
@@ -303,7 +302,7 @@ def Cell.IsReducedSolution {d : ℕ} (C : Cell d) (k : Kinetics) (T ε : ℝ) (u
     ContinuousOn (fun t => u t x) (Icc 0 T)) ∧ ∀ t ∈ Ioo 0 T,
     let b := fun x => -gradient (p t) x
     C.IsDarcyPressure (p t) (η t) (F t) ∧ (∀ x ∈ frontier {y | C.ρ y < 0},
-      ⟪b x, C.normal x⟫_ℝ = 0 ∧ ContDiffAt ℝ 1 (u t) x ∧
+      ⟪b x, C.normal x⟫ = 0 ∧ ContDiffAt ℝ 1 (u t) x ∧
         DifferentiableAt ℝ (fun a => u a x) t) ∧
     C.IsMembraneRate k ε b (fun x => ‖b x‖) (u t) (fun x => deriv (fun a => u a x) t)
 
@@ -320,7 +319,7 @@ def Cell.IsCoupledTransport {d : ℕ} (C : Cell d) (k : Kinetics) (I : Set ℝ) 
     (w : ℝ → V[d] → V[d]) (v u : ℝ → V[d] → ℝ) : Prop :=
   0 < m ∧ 0 < μ ∧ 0 < ν ∧ (∀ t ∈ I, ContinuousOn (v t) (closure {x | C.ρ x < 0}) ∧
     (∀ x, C.ρ x < 0 → DifferentiableAt ℝ (v t) x) ∧
-    ∀ x ∈ frontier {y | C.ρ y < 0}, DifferentiableAt ℝ (u t) x ∧ ⟪w t x, C.normal x⟫_ℝ = 0) ∧
+    ∀ x ∈ frontier {y | C.ρ y < 0}, DifferentiableAt ℝ (u t) x ∧ ⟪w t x, C.normal x⟫ = 0) ∧
     BulkSurfaceTransport.IsWeakExchangeBalance C.bulk C.area I v u
       (fun t x => v t x • w t x - μ • gradient (v t) x)
       (fun t x => u t x • w t x - ν • C.membraneGrad (u t) x)
@@ -382,7 +381,7 @@ theorem Cell.energy_hasDerivAt {d : ℕ} (C : Cell d) (k : Kinetics) (ε t : ℝ
       (fun a => C.energyDensity k ε s (u a) x) N) :
     HasDerivAt (fun a => ∫ x, C.energyDensity k ε s (u a) x ∂C.area)
       (-(∫ x, v x ^ 2 ∂C.area)) t := by
-  let L := fun x => -(ε * ⟪C.membraneGrad (u t) x, C.membraneGrad v x⟫_ℝ) +
+  let L := fun x => -(ε * ⟪C.membraneGrad (u t) x, C.membraneGrad v x⟫) +
     k.reaction (s x) (u t x) * v x
   obtain ⟨_, hi, he⟩ := hweak v hv
   have hi' : Integrable L C.area := by simpa [L] using hi

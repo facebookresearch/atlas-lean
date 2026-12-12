@@ -35,3 +35,20 @@ example : ({ rates with α := 2, coop_pos := by norm_num } : Kinetics).reaction 
 -- The reduced, frozen-reservoir model need not conserve membrane mass.
 example : rates.reaction 0 (1 / 2) = 1 / 2 := by
   norm_num [rates, Kinetics.reaction, Kinetics.desorption, Kinetics.adsorption]
+
+-- A positive uniform solution satisfies the complete unforced reduced system, not just the ODE.
+example (C : Cell 2) : C.IsReducedSolution rates 1 1 (fun _ => 3 / 4) (fun _ => 0)
+    (fun _ _ => 0) (fun _ _ => 0) (fun _ _ => 3 / 4) := by
+  refine ⟨zero_lt_one, zero_lt_one, fun _ _ => ⟨rfl, continuousOn_const⟩, ?_⟩
+  intro t _
+  refine ⟨?_, ?_, ?_⟩
+  · refine ⟨by simp, ⟨∅, isCompact_empty, Set.empty_subset _, by simp⟩, by simp, by simp,
+      fun _ _ => contDiffAt_const, ?_⟩
+    intro ψ _
+    simp [Cell.darcyPairing]
+  · intro x _
+    exact ⟨by simp [gradient_fun_const], contDiffAt_const, differentiableAt_const _⟩
+  · have hr : rates.reaction 0 (3 / 4) = 0 := by
+      norm_num [rates, Kinetics.reaction, Kinetics.desorption, Kinetics.adsorption]
+    intro φ _
+    simp [Cell.membraneGrad, gradient_fun_const, hr]
