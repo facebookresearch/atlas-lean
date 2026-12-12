@@ -38,7 +38,7 @@ Neumann data this needs: `IsSmoothBoundedDomain`, the weak Neumann Laplacian
 with an initial value `HasWeakTimeDerivInitial`. The Neumann heat propagator
 itself is not in the repository. `IsNeumannHeatPropagator` collects the
 properties of it that the source's computation uses and that pin it down
-almost everywhere: linearity, the semigroup law, `L^∞` contractivity, strong
+everywhere on `Ω` for `t > 0`: linearity, the semigroup law, `L^∞` contractivity, strong
 continuity at `0⁺` on continuous data, continuity in space away from the
 initial time, convergence to the datum in mean square as `t → 0⁺`, and — away
 from the initial time, where the Neumann semigroup is smoothing — solving the
@@ -71,12 +71,15 @@ open MathlibExt.Analysis.PDE.NeumannCylinder
 
 variable {n : ℕ}
 
-/-- The **Neumann heat propagator** of diffusivity `d₃` on `Ω`, characterized
-by the properties that determine it: `S 0` is the identity, `S t` is linear
-and `L^∞`-contractive, `S` has the semigroup law, `S t h` tends to `h` as
-`t → 0⁺` at every interior point for continuous data, and for every datum the
-space-time function `(x, t) ↦ S t h x` has a weak Neumann Laplacian on every
-cylinder and a weak time derivative `d₃` times it, with initial value `h`. -/
+/-- The **Neumann heat propagator** of diffusivity `d₃` on `Ω`: `S 0` is the
+identity, each `S t` is linear and a contraction for the supremum norm on
+`Ω`, `S` has the semigroup law, `S t h` tends to `h` as `t → 0⁺` at every
+interior point for data continuous up to the boundary, and, for `L²` data,
+the space-time function `(x, t) ↦ S (t₀ + t) h x` has, for every `t₀ > 0`, a
+weak Neumann Laplacian on every cylinder and weak time derivative `d₃` times
+it, with initial value `S t₀ h`; moreover `S t h → h` in mean square as
+`t → 0⁺`, and `S t h` is continuous on `Ω` for `t > 0`. These determine
+`S t h` on `Ω` for `t > 0` and `L²` data. -/
 structure IsNeumannHeatPropagator (Ω : Set (E n)) (d₃ : ℝ)
     (S : ℝ → (E n → ℝ) → E n → ℝ) : Prop where
   /-- The propagator starts at the datum. -/
@@ -111,20 +114,26 @@ structure IsNeumannHeatPropagator (Ω : Set (E n)) (d₃ : ℝ)
 /-- **The Neumann heat propagator exists** on a smooth bounded domain, for
 every positive diffusivity. The Neumann realization of the Laplacian in
 `C(Ω̄)`, with domain `{φ ∈ ⋂_{p≥1} W^{2,p}(Ω) : Δφ ∈ C(Ω̄), ∂φ/∂ν = 0}`, is a
-sectorial operator, so it generates an analytic semigroup: that semigroup is
-smoothing away from `t = 0`, is a contraction for the supremum norm by the
-maximum principle, and is strongly continuous on `C(Ω̄)` because its domain is
-dense. The repository does not carry the construction, so it is stated here
-and the statements below rest on it.
+sectorial operator, so it generates an analytic semigroup, which is smoothing
+away from `t = 0` and strongly continuous on `C(Ω̄)` because its domain is
+dense; the `L²` realization is sectorial in the same way. The repository does
+not carry the construction, so it is stated here and the statements below
+rest on it.
+
+The cited source does not settle the contraction for the supremum norm, the
+consistency of the `L²` and `C(Ω̄)` realizations, the smoothing from `L²(Ω)`
+into `C(Ω)`, or the extension of `S` to arbitrary functions, which is a
+routine linear, contractive extension.
 
 Source: H. B. Stewart, "Generation of analytic semigroups by strongly
 elliptic operators under general boundary conditions", Transactions of the
 American Mathematical Society 259 (1980), 299-310,
 https://doi.org/10.1090/S0002-9947-1980-0561838-4; read in A. Lunardi,
 "Linear and nonlinear diffusion problems" (Cortona lecture notes, 2004),
-Theorem 2.5.2(iii), whose boundary operator `Bu = b₀u + ∑ᵢ bᵢ Dᵢu` under the
-transversality condition covers `∂/∂ν`, and Section 7.2.2, which applies it
-to the Neumann Laplacian in `C(Ω̄)`. -/
+Theorem 2.5.2(iii) for the realization in `C(Ω̄)` and Theorem 2.5.1(iii) for
+the realization in `Lᵖ(Ω)`, whose boundary operator `Bu = b₀u + ∑ᵢ bᵢ Dᵢu`
+under the transversality condition covers `∂/∂ν`, with Section 7.2.2, which
+applies the first to the Neumann Laplacian in `C(Ω̄)`. -/
 theorem_wanted exists_neumannHeatPropagator (Ω : Set (E n))
     (hΩ : IsSmoothBoundedDomain Ω) (d₃ : ℝ) (hd : 0 < d₃) :
     ∃ S : ℝ → (E n → ℝ) → E n → ℝ, IsNeumannHeatPropagator Ω d₃ S
