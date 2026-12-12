@@ -15,8 +15,9 @@ Concrete-instance checks of `wildType_mutant_dynamics` with clearance `1`, repli
 mutation rate `1 / 4`, and `m = 2`, `n = 5` marked positions: the initial values, the three
 differential equations, the three closed forms, and positivity of the wild type. Checks of
 `mutation_rate_threshold`: the closed form of the total virus at time `2`, growth at mutation
-rate `1 / 4`, decline at `1 / 2`, the error threshold `1 / 2` for replication `4`, clearance `1`
-and `m = 2`, and the sufficient and exact logarithmic criteria.
+rate `1 / 4` (strictly increasing and unbounded), decline at `1 / 2`, the error threshold `1 / 2`
+for replication `4`, clearance `1` and `m = 2`, and the sufficient, exact and necessary
+logarithmic criteria.
 -/
 
 open Filter Topology
@@ -127,5 +128,19 @@ at `b = 3`, `a = 1`, since `3 (1 / 2)^2 < 1`, so `log 3 < 2 log 2`. -/
 example : Real.log (3 / 1) < (2 : ℕ) * Real.log (1 / (1 - 1 / 2)) :=
   (mutation_rate_threshold.2.1 1 3 (1 / 2) 2 one_pos (by norm_num) (by norm_num)).1.mp
     (by norm_num)
+
+/-- The necessary logarithmic bound: since mutation rate `1 / 2` with `m = 2` suppresses
+replication at `b = 3`, `a = 1`, `log 3 < 2 · ((1 / 2) / (1 - 1 / 2)) = 2`. -/
+example : Real.log (3 / 1) < (2 : ℕ) * ((1 / 2 : ℝ) / (1 - 1 / 2)) :=
+  (mutation_rate_threshold.2.1 1 3 (1 / 2) 2 one_pos (by norm_num) (by norm_num)).2.2
+    (by norm_num)
+
+/-- Below the error threshold the total virus is strictly increasing: its value at time `1` exceeds
+its value at time `0`. -/
+example :
+    (mutagenesisTrajectory 1 3 (1 / 4) 2 5 0).1 + (mutagenesisTrajectory 1 3 (1 / 4) 2 5 0).2 <
+      (mutagenesisTrajectory 1 3 (1 / 4) 2 5 1).1 + (mutagenesisTrajectory 1 3 (1 / 4) 2 5 1).2 :=
+  ((mutation_rate_threshold.1 1 3 (1 / 4) 2 5).2.1 (by norm_num)).1 (Set.mem_Ici.mpr le_rfl)
+    (Set.mem_Ici.mpr zero_le_one) zero_lt_one
 
 end DomainsTest.Biology.WildTypeMutantDynamics

@@ -21,7 +21,8 @@ equation, and at every nonnegative time the total, wild-type and mutant populati
 stated exponentials. It also proves the mutation rate threshold for suppressing replication:
 the total virus grows exponentially when `b (1 - u)^m > a` and declines to `0` when
 `b (1 - u)^m < a`; for `a, b > 0` and `u < 1` the decline condition is a logarithmic criterion
-on `u`, and for `0 < a < b` and `m ≥ 1` it holds exactly when `u` exceeds the error threshold.
+on `u`, and for `0 < a < b`, `m ≥ 1` and `u < 1` it holds exactly when `u` exceeds the error
+threshold.
 
 Source: G. Lobinska, Y. Pilpel, M. A. Nowak, "Evolutionary safety of lethal mutagenesis driven
 by antiviral treatment", PLoS Biology 21 (2023), e3002214, equations (23A)–(23C), (24) and
