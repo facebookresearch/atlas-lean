@@ -10,15 +10,7 @@ A code of block length $n$ with $M \ge 1$ messages consists of an encoder sendin
 
 ## Remarks
 
-The module defines the other notions of the source's setting, which have no pages yet:
-
-- `InformationTheory.FiniteStateChannel.IsProductForm`: the channel is in *product form* if $p(y, s \mid x, s') = p(y \mid x, s')\, q(s \mid x, s')$, the product of its output and next-state marginals.
-- `InformationTheory.FiniteStateChannel.normalizedBlockCapacityFrom`: $C_n = \sup_{X^n} \frac{1}{n} I(X^n; Y^n)$ in $[0, \infty]$, in bits, over all laws of the input word, with $Y^n$ the output of $n$ uses from the given state.
-- `InformationTheory.FiniteStateChannel.informationDensityFrom`: the information density $i(x^n; y^n) = \log_2 \frac{p^n(y^n \mid x^n, s_0)}{p(y^n)}$, with $p(y^n)$ the output law.
-- `InformationTheory.FiniteStateChannel.InformationStable`: the channel is *information stable* if $C_n$ is positive and finite for all sufficiently large $n$ and for every $\gamma > 0$ there is one input process, given by consistent laws of its prefixes, with $\Pr\bigl[\bigl|\frac{i(X^n; Y^n)}{n C_n} - 1\bigr| > \gamma\bigr] \to 0$.
-- `InformationTheory.FiniteStateChannel.Indecomposable`: the channel is *indecomposable* if for every $\varepsilon > 0$, for all sufficiently large $n$, the final-state probabilities from any two initial states differ by at most $\varepsilon$, for every input word and final state.
-
-The sources' claims about the capacity beyond the definition above: Elkouss and Pérez-García write that "In full generality one may need to resort to the capacity formula of Verdu and Han [3] in order to compute the capacity of a FSMC. However, if the channel is information stable then the capacity is given by the mutual information rate [2]", $C(W) = \limsup_{n \to \infty} \sup_{X^n} \frac{1}{n} I(X^n; Y^n)$ (Supplementary Note 2, eq. (24)); and Boche, Schaefer and Poor write, of the lower and upper capacities $\lim_n \frac{1}{n} \max_{X^n} \min_{s_0} I(X^n; Y^n \mid s_0)$ and $\lim_n \frac{1}{n} \max_{X^n} \max_{s_0} I(X^n; Y^n \mid s_0)$: "If the FSC is indecomposable, lower and upper capacities coincide and are equal to the capacity" (Section 3.3, after eq. (10)).
+The source's claims beyond the statement above. Elkouss and Pérez-García write that "In full generality one may need to resort to the capacity formula of Verdu and Han [3] in order to compute the capacity of a FSMC. However, if the channel is information stable then the capacity is given by the mutual information rate [2]", $C(W) = \limsup_{n \to \infty} \sup_{X^n} \frac{1}{n} I(X^n; Y^n)$ (Supplementary Note 2, eq. (24)); and Boche, Schaefer and Poor write, of the lower and upper capacities $\lim_n \frac{1}{n} \max_{X^n} \min_{s_0} I(X^n; Y^n \mid s_0)$ and $\lim_n \frac{1}{n} \max_{X^n} \max_{s_0} I(X^n; Y^n \mid s_0)$: "If the FSC is indecomposable, lower and upper capacities coincide and are equal to the capacity" (Section 3.3, after eq. (10)).
 
 ## Sources
 
