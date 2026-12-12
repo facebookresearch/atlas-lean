@@ -35,7 +35,7 @@ statements are unchanged. Source: NSW (J. Neukirch, A. Schmidt, K. Wingberg, *Co
 module
 
 public import Batteries.Util.ProofWanted
-public import Mathlib
+public import MathlibExt.GroupTheory.GolodShafarevich
 
 @[expose] public section
 
@@ -64,8 +64,9 @@ of the disproof of Erdős's unit-distance conjecture
 `Hyp_GolodShafarevichInequality`), where it is taken as a hypothesis. It is not
 currently available in Mathlib.
 
-The two helper definitions `generatorRank` and `relationRank` below are trusted
-(they are not holes); they fix the meaning of `d(Q)` and `r(Q)`. A finite
+The two helper definitions `generatorRank` and `relationRank`, now in
+`MathlibExt.GroupTheory.GolodShafarevich`, are trusted (they are not holes); they fix the meaning
+of `d(Q)` and `r(Q)`. A finite
 `p`-group is viewed as a topological group with the discrete topology, so that
 topological generation agrees with ordinary generation and continuous
 cohomology agrees with ordinary group cohomology. These definitions follow
@@ -73,35 +74,6 @@ cohomology agrees with ordinary group cohomology. These definitions follow
 -/
 
 open CategoryTheory
-
-/-- **Generator rank.** For a topological group $G$, the generator rank $d(G)$ is the least
-natural number $k$ such that some finite subset of $G$ with $k$ elements generates a dense
-subgroup of $G$, that is, a subgroup whose closure is all of $G$. If no finite subset of $G$
-generates a dense subgroup, then $d(G)$ is defined to be $0$. For a finite discrete group this is
-the ordinary minimal number of generators. -/
-noncomputable def generatorRank
-    (G : Type) [Group G] [TopologicalSpace G] [IsTopologicalGroup G] : ℕ :=
-  sInf {k : ℕ | ∃ S : Finset G, S.card = k ∧
-    (Subgroup.closure (S : Set G)).topologicalClosure = ⊤}
-
-/-- **Trivial representation on $\mathbb{Z}/p\mathbb{Z}$.** For a natural number $p$ and a
-topological group $G$, this is $\mathbb{Z}/p\mathbb{Z}$, with its discrete topology, regarded as
-a continuous representation of $G$ over $\mathbb{Z}/p\mathbb{Z}$ on which every element of $G$
-acts as the identity. -/
-noncomputable def trivialZModpRep
-    (p : ℕ) (G : Type) [Group G] [TopologicalSpace G] [IsTopologicalGroup G] :
-    TopRep (ZMod p) G :=
-  TopRep.of (ContRepresentation.trivial (ZMod p) G (ZMod p))
-
-/-- **Relation rank.** For a prime $p$ and a topological group $G$, the relation rank $r(G)$
-is the dimension over $\mathbb{F}_p = \mathbb{Z}/p\mathbb{Z}$ of the continuous cohomology
-group $H^2(G, \mathbb{F}_p)$, where $G$ acts trivially on $\mathbb{F}_p$. If this space is
-infinite-dimensional, then $r(G)$ is defined to be $0$. -/
-noncomputable def relationRank
-    (p : ℕ) [Fact p.Prime] (G : Type)
-    [Group G] [TopologicalSpace G] [IsTopologicalGroup G] : ℕ :=
-  Module.finrank (ZMod p)
-    (continuousCohomology 2 (trivialZModpRep p G))
 
 /- **Golod–Shafarevich inequality.**
 
