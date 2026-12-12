@@ -16,6 +16,7 @@ Expander-driven derandomization and extractor constructions: Rozenman–Vadhan d
 - [Seeded extractors, lossless condensers and unbalanced vertex expanders](seeded-extractors-condensers-and-unbalanced-expanders.md)
 - [Lossless condensers are unbalanced vertex expanders](lossless-condensers-are-unbalanced-vertex-expanders.md)
 - [Unbalanced expanders from Parvaresh–Vardy codes](parvaresh-vardy-unbalanced-expanders.md)
+- [Deterministic construction of irreducible polynomials over finite fields](deterministic-construction-of-irreducible-polynomials.md)
 - [Lossless condensers from Parvaresh–Vardy expanders](parvaresh-vardy-lossless-condensers.md)
 - [Extraction from block sources](block-source-extraction.md)
 - [Repeated extraction increases the output length](repeated-extraction-increases-the-output-length.md)
