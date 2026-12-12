@@ -53,13 +53,13 @@ they do:
 
 - the undecidability of the Post correspondence problem over the binary alphabet for
   [instances whose words are all nonempty](../../post-correspondence-problem/nonempty-words.md), which is the form the source reduces
-  from and which the two linked Post-correspondence pages do not give (statement prerequisite;
-  not yet stated);
+  from and which the two linked Post-correspondence pages do not give (proof prerequisite; not
+  yet stated);
 - the source's Lemma 6, that the language of a distributed automaton is nonempty exactly when
   it contains a pointed directed tree, which the "only if" direction uses (proof prerequisite;
   not yet stated).
 
 ## Sources
 
-- A. Kuusisto and F. Reiter, "Emptiness problems for distributed automata", *Information and Computation* 272, article 104503, 2020, doi:10.1016/j.ic.2019.104503; conference version in *GandALF 2017*, Electronic Proceedings in Theoretical Computer Science 256, pp. 210–222, 2017, doi:10.4204/EPTCS.256.15. Section 6 of the version arXiv:1705.02609v2: Theorem 9 with its proof sketch and Figure 2 and Lemma 8 for the closure used in it,
-  both in Section 6, and Lemma 6 of Section 5 for the reduction to pointed directed trees.
+- A. Kuusisto and F. Reiter, "Emptiness problems for distributed automata", *Information and Computation* 272, article 104503, 2020, doi:10.1016/j.ic.2019.104503; conference version in *GandALF 2017*, Electronic Proceedings in Theoretical Computer Science 256, pp. 210–222, 2017, doi:10.4204/EPTCS.256.15. Section 6 of the version arXiv:1705.02609v2: arXiv:1705.02609v2: Section 6 (Theorem 9 with its proof sketch and Figure 2, and Lemma 8
+  for the closure it uses) and Section 5 (Lemma 6, the reduction to pointed directed trees).
