@@ -29,7 +29,7 @@ open _root_.CategoryTheory _root_.CategoryTheory.MonoidalCategory
 /-- Tensor an enriched functor with the identity of a fixed enriched category. On each Hom
 object this tensors the original Hom map with the identity of the coefficient Hom object.
 
-Sources: G. M. Kelly, *Basic Concepts of Enriched Category Theory*, §1.4. -/
+Sources: Kelly, *Basic Concepts*, §1.4 (symmetric monoidal case); braided case derived here. -/
 def tensorWithIdentity {V : Type w} [Category.{v} V] [MonoidalCategory V] [BraidedCategory V]
     {X : Type u₁} {Y : Type u₂} [EnrichedCategory V X] [EnrichedCategory V Y]
     (f : EnrichedFunctor V X Y) (C : Type u₃) [EnrichedCategory V C] :
