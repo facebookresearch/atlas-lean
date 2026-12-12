@@ -6,7 +6,7 @@ Start with charge $1$ on each blue quadrangle, and apply Step 1 of the blue disc
 
 ## Depends on
 
-- [Spherical great-circle arrangements](great-circle-arrangements.md)
+- [Spherical great-circle arrangements](../great-circle-arrangements.md)
 - [Charges in the blue arrangement through Step 3](blue-arrangement-charge-transfers.md)
 
 ## Proof depends on

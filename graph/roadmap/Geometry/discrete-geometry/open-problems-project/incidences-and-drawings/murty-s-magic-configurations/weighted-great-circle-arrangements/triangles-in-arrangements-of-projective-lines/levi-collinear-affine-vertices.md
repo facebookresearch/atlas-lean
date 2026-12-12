@@ -11,11 +11,11 @@ three of which have a boundary edge contained in $L$.
 ## Depends on
 
 - [Cells of a real projective line arrangement](real-projective-line-arrangement-cells.md)
-- [Projective completion of an affine plane](../../../../../affine-and-projective-geometry/projective-spaces-and-incidence/projective-completion-of-an-affine-plane.md)
+- [Projective completion of an affine plane](../../../../../../affine-and-projective-geometry/projective-spaces-and-incidence/projective-completion-of-an-affine-plane.md)
 
 ## Proof depends on
 
-- [Two distinct lines meet in their cross product](../../../../../../AlgebraicGeometry/varieties-and-projective-geometry/line-arrangements-in-the-projective-plane/eq-cross-iff.md)
+- [Two distinct lines meet in their cross product](../../../../../../../AlgebraicGeometry/varieties-and-projective-geometry/line-arrangements-in-the-projective-plane/eq-cross-iff.md)
 
 ## Expansion
 

@@ -4,17 +4,17 @@ Let $A$ and $B$ be finite disjoint sets of red and blue great circles on a unit 
 
 ## Depends on
 
-- [Spherical great-circle arrangements](great-circle-arrangements.md)
+- [Spherical great-circle arrangements](../great-circle-arrangements.md)
 - [Charges in the blue arrangement through Step 3](blue-arrangement-charge-transfers.md)
-- [Sphere-dual of a failed Fano configuration](sphere-dual-failed-fano-configuration.md)
+- [Sphere-dual of a failed Fano configuration](../sphere-dual-failed-fano-configuration.md)
 
 ## Proof depends on
 
 - [Exactly the evil triangles have negative charge before Step 4](blue-arrangement-charge-before-step-four.md)
 - [Nonnegative quadrangle charges after Step 2](nonnegative-charge-on-blue-quadrangles.md), for the exact charge remaining on quadrangles with no red diagonals.
 - [Helping pairs and evil pairs in the blue arrangement](helping-and-evil-pairs.md)
-- [Quadrangle criterion for the dual of the failed Fano configuration](failed-fano-quadrangle-criterion.md)
-- [Levi's three-triangle bound for a projective line](levi-three-triangles-along-a-line.md)
+- [Quadrangle criterion for the dual of the failed Fano configuration](../failed-fano-quadrangle-criterion.md)
+- [Levi's three-triangle bound for a projective line](../triangles-in-arrangements-of-projective-lines/levi-three-triangles-along-a-line.md)
 
 ## Expansion
 

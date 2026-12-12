@@ -12,7 +12,7 @@ An **evil triangle** is a bad triangle that receives no charge in Step 3.
 
 ## Depends on
 
-- [Spherical great-circle arrangements](great-circle-arrangements.md)
+- [Spherical great-circle arrangements](../great-circle-arrangements.md)
 
 ## Sources
 
