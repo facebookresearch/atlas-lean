@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.NumberTheory.DirichletCharacter.Quadratic
+public import MathlibExt.NumberTheory.ImaginaryQuadraticDiscriminant
 public import MathlibExt.NumberTheory.QuadraticForms.FormClassGroupCard
 public import Mathlib.NumberTheory.Padics.Hensel
 public import Mathlib.NumberTheory.Padics.RingHoms
@@ -23,7 +24,8 @@ For a negative discriminant $D$ and a prime $p$ with $\left(\frac{D}{p}\right) =
 proves $p^{h(D)} \ge |D|/4$, in the form $|D| \le 4 p^{h(D)}$
 (`natAbs_le_four_mul_pow_gaussClassNumber_of_neg_of_emod_four_of_prime_of_kroneckerSym_eq_one`).
 This is a generalization of Oesterlé's inequality, which he states for fundamental
-discriminants.
+discriminants; his statement is
+`natAbs_div_four_le_pow_gaussClassNumber_of_isFundamentalImaginaryQuadraticDiscriminant`.
 
 The proof uses binary quadratic forms instead of ideals. A square root $b$ of $D$ modulo
 $4 p^{h}$ (from Hensel's lemma in $\mathbb{Z}_p$) gives the forms
@@ -330,5 +332,32 @@ theorem natAbs_le_four_mul_pow_gaussClassNumber_of_neg_of_emod_four_of_prime_of_
     rw [abs_of_neg hD]
     exact hle
   exact_mod_cast this
+
+/-- **A split prime to the power of the class number is at least $|D|/4$ (Oesterlé).** Let
+$D < 0$ be a fundamental discriminant
+(`ImaginaryQuadraticDiscriminant.IsFundamentalImaginaryQuadraticDiscriminant`), let $h(D)$ be its
+Gauss class number (`MetaMathlibExt.gaussClassNumber`) and let $p$ be a prime with
+$\left(\frac{D}{p}\right) = 1$ (the Kronecker symbol `MetaMathlibExt.kroneckerSym`). Then
+
+$$p^{h(D)} \ge \frac{|D|}{4}.$$
+
+It follows from
+`natAbs_le_four_mul_pow_gaussClassNumber_of_neg_of_emod_four_of_prime_of_kroneckerSym_eq_one`,
+since a negative fundamental discriminant is congruent to $0$ or $1$ modulo $4$.
+
+Source: Joseph Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire
+Bourbaki, vol. 1983/84, exposé 631, Astérisque 121–122 (1985), 309–323, §1.4 a), p. 312, with
+§§1.1–1.3, pp. 311–312. -/
+theorem natAbs_div_four_le_pow_gaussClassNumber_of_isFundamentalImaginaryQuadraticDiscriminant
+    {D : ℤ} (hD : ImaginaryQuadraticDiscriminant.IsFundamentalImaginaryQuadraticDiscriminant D)
+    {p : ℕ} (hp : p.Prime) (hk : kroneckerSym D p = 1) :
+    (D.natAbs : ℝ) / 4 ≤ (p : ℝ) ^ gaussClassNumber D := by
+  obtain ⟨hneg, h4⟩ :=
+    ImaginaryQuadraticDiscriminant.isFundamentalImaginaryQuadraticDiscriminant_isImaginary hD
+  have h : (D.natAbs : ℝ) ≤ 4 * (p : ℝ) ^ gaussClassNumber D := by
+    exact_mod_cast
+      natAbs_le_four_mul_pow_gaussClassNumber_of_neg_of_emod_four_of_prime_of_kroneckerSym_eq_one
+        hneg h4 hp hk
+  linarith
 
 end MetaMathlibExt
