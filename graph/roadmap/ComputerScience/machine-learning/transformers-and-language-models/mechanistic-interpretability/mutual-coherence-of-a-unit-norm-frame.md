@@ -7,16 +7,16 @@ Let $d \ge 1$ and $m \ge 2$ be integers, and let $D = [d_1, \dots, d_m] \in \mat
 The **mutual coherence** of $D$ is
 
 $$
-\mu(D) = \max_{1 \le i < j \le m} |\langle d_i, d_j \rangle| \in [0, 1].
+\mu(D) = \max_{1 \le i < j \le m} |\langle d_i, d_j \rangle|.
 $$
 
-For a tolerance $\varepsilon \in [0, 1)$, the dictionary $D$ is called **$\varepsilon$-incoherent** (or an **almost-orthogonal frame** with coherence at most $\varepsilon$) if $\mu(D) \le \varepsilon$. We have $\mu(D) = 0$ if and only if the columns of $D$ are orthonormal, which requires $m \le d$; in the overcomplete (superposition) regime $m > d$, necessarily $\mu(D) > 0$.
+## Expansion
 
-## Depends on
+Statement prerequisites:
 
 - [Finite frame](../../../../Analysis/hilbert-spaces/frames-in-hilbert-spaces/is-frame.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Finite frame](../../../../Analysis/hilbert-spaces/frames-in-hilbert-spaces/is-frame.md)
 
