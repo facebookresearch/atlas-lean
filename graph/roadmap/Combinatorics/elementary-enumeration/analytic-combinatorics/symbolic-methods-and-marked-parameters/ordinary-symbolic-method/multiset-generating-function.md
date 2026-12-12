@@ -18,7 +18,7 @@ A good expansion breaks this rule into the steps of the source's proof (Theorem 
 
 ## Proof depends on
 
-- [Ordinary generating function of a sequence class](sequence-generating-function.md)
+- [Ordinary generating function of a sequence class](sequence-class-ogf.md)
 
 ## Sources
 
