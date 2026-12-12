@@ -40,8 +40,8 @@ lemma single_test :
 
 /-- **First integral Tor vanishes for every coefficient exactly for torsion-free groups.**
 For an abelian group $A$, the vanishing of $\operatorname{Tor}^{\mathbb Z}_1(A,B)$ for
-every abelian group $B$ is equivalent to $A$ being torsion-free. In the converse direction
-it suffices to use $B=\mathbb Q/\mathbb Z$.
+every abelian group $B$ is equivalent to $A$ being torsion-free. To deduce torsion-freeness
+from vanishing, it suffices to take $B=\mathbb Q/\mathbb Z$.
 
 Source: Posed as an exercise in Allen Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition,

@@ -37,8 +37,9 @@ to $A$. The degree-zero target is identified by $A\otimes\mathbb Z\to A$, $a\oti
 
 Source: Posed as an exercise in Allen Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition,
-§3.A, Exercise 2, printed p. 267, for the torsion calculation. The displayed choice of map
-is the connecting map used here. -/
+§3.A, Exercise 2, printed p. 267, for the torsion calculation. The proof of Corollary 3A.7
+on that page displays the coefficient sequence and this injection. The degree-zero normalization
+uses the tensor right unitor. -/
 def boundary : ((Tor (ModuleCat.{0} ℤ) 1).obj A).obj (ModuleCat.of ℤ (AddCircle (1 : ℚ))) ⟶ A :=
   LDdelta ((tensoringLeft _).obj A) 0 coefficientRow coefficient_exact ≫
     (rightZero A (ModuleCat.of ℤ ℤ)).hom ≫ (ρ_ A).hom
@@ -99,14 +100,9 @@ Source: Posed as an exercise in Allen Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition,
 §3.A, Exercise 2, printed p. 267. -/
 def torsionEquiv : ((Tor (ModuleCat.{0} ℤ) 1).obj A).obj (ModuleCat.of ℤ (AddCircle (1 : ℚ))) ≃+
-    Submodule.torsion ℤ A := by
-  let f := (boundary A).hom.codRestrict (Submodule.torsion ℤ A) fun x =>
-    range_boundary A ▸ (LinearMap.mem_range_self _ x)
-  exact AddEquiv.ofBijective f.toAddMonoidHom ⟨fun x y h =>
-    boundary_injective A (congrArg Subtype.val h), fun a => by
-      have ha : a.val ∈ (boundary A).hom.range := (range_boundary A).symm ▸ a.property
-      obtain ⟨x, hx⟩ := ha
-      exact ⟨x, Subtype.ext hx⟩⟩
+    Submodule.torsion ℤ A :=
+  (AddMonoidHom.ofInjective (f := (boundary A).hom.toAddMonoidHom) (boundary_injective A)).trans
+    (AddEquiv.addSubgroupCongr (congrArg Submodule.toAddSubgroup (range_boundary A)))
 
 lemma torsionEquiv_val (x) : (torsionEquiv A x).val = boundary A x := by unfold torsionEquiv; rfl
 

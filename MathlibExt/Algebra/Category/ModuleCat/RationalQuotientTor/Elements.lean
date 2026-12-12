@@ -44,9 +44,7 @@ lemma existsUnique_class (a : G) :
     change a ∈ (Submodule.torsion ℤ G).toAddSubgroup ↔ _; rw [Submodule.torsion_int]; rfl
   rw [← h, ← show (boundary (ModuleCat.of ℤ G)).hom.range = Submodule.torsion ℤ G from
     range_boundary _]
-  constructor
-  · rintro ⟨x, hx, _⟩; exact ⟨x, hx⟩
-  · rintro ⟨x, hx⟩; exact ⟨x, hx, fun y hy => boundary_injective _ (hy.trans hx.symm)⟩
+  exact (boundary_injective _).existsUnique_iff_exists
 
 private def onGenerator (a : G) (n : ℕ) (ha : n • a = 0) :
     ModuleCat.of ℤ (ZMod n) ⟶ ModuleCat.of ℤ G :=

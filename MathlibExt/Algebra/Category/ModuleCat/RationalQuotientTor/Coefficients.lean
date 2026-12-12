@@ -41,8 +41,8 @@ integral rational numbers, and it is surjective.
 
 Source: Posed as an exercise in Allen Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition,
-§3.A, Exercise 2, printed p. 267, for the calculation with
-$\mathbb Q/\mathbb Z$. This is the coefficient sequence used here. -/
+§3.A, Exercise 2, printed p. 267, for the Tor calculation with $\mathbb Q/\mathbb Z$. The
+proof of Corollary 3A.7 on the same page gives this short exact coefficient sequence. -/
 lemma coefficient_exact : coefficientRow.ShortExact := by
   unfold coefficientRow; apply ModuleCat.shortComplex_shortExact
   · intro x; change (x : AddCircle (1 : ℚ)) = 0 ↔ ∃ z : ℤ, (z : ℚ) = x
