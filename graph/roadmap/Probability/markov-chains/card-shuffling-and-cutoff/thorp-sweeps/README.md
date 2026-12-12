@@ -1,7 +1,9 @@
 # Thorp sweeps
 
 - [Quantitative all-grid moment estimate under scalar and perturbation bounds](all-grid-quantitative-moment.md)
-- [Binary coordinate-sweep contraction, sign, and fixed-sweep mixing](binary-sweep-contraction-and-mixing.md)
+- [Operator-norm bound for a binary coordinate sweep](binary-sweep-operator-power-contraction.md)
+- [Mean of the sign of a binary coordinate sweep](binary-sweep-expected-sign-zero.md)
+- [Total-variation distance after a fixed number of binary sweeps](fixed-sweep-binary-total-variation-mixing.md)
 - [Butterfly permutations and their palindromes](thorp-butterfly-palindrome-model.md)
 - [Marked-list transition and reflected butterfly kernels](thorp-marked-list-reflected-kernels.md)
 - [Alternating-cycle routing cost of a marked list](thorp-palindrome-routing-cycle-cost.md)
