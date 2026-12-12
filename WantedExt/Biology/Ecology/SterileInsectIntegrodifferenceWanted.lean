@@ -10,6 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.Ecology.SterileInsectIntegrodifference
+public import Mathlib.MeasureTheory.Integral.IntegrableOn
 
 /-!
 # Necessary conditions for the optimal sterile-insect release ratio
@@ -59,9 +60,12 @@ Theorem 2 and its equations (15)–(17). -/
 theorem_wanted exists_sensitivity {μ : Measure X} {Ω : Set X} {k : X → X → ℝ} {A : ℝ}
     {K Wbar W₀ : X → ℝ} {T : ℕ} {rmax : ℝ} {r l W : ℕ → X → ℝ}
     (hk : ∀ x y, 0 ≤ k x y) (hkmeas : Measurable (Function.uncurry k))
-    (hkint : ∀ x ∈ Ω, (∫ y in Ω, k x y ∂μ) ≤ 1) (hμ : IsFiniteMeasure (μ.restrict Ω))
+    (hkint : ∀ x ∈ Ω, IntegrableOn (k x) Ω μ ∧ (∫ y in Ω, k x y ∂μ) ≤ 1)
+    (hμ : IsFiniteMeasure (μ.restrict Ω))
     (hW₀ : Measurable W₀ ∧ (∀ x ∈ Ω, 0 < W₀ x) ∧ ∃ c : ℝ, ∀ x ∈ Ω, W₀ x ≤ c)
-    (hWbar : ∀ x ∈ Ω, 0 < Wbar x) (hWpos : ∀ t, ∀ x ∈ Ω, 0 < W t x)
+    (hWbar : Measurable Wbar ∧ (∀ x ∈ Ω, 0 < Wbar x) ∧ ∃ c : ℝ, ∀ x ∈ Ω, Wbar x ≤ c)
+    (hK : Measurable K ∧ ∃ c : ℝ, ∀ x ∈ Ω, |K x| ≤ c)
+    (hWpos : ∀ t, ∀ x ∈ Ω, 0 < W t x)
     (hr : IsAdmissibleControl Ω T rmax r) (hl : ∀ t, Measurable (l t))
     (hW : IsStateSolution μ Ω k A K Wbar W₀ T r W) :
     ∃ ψ : ℕ → X → ℝ,
@@ -85,7 +89,8 @@ adjoint state with the transversality condition `λ_T = 0`, and almost everywher
 habitat it satisfies the variational inequality of the stationarity condition `S`: it is `0`
 with `S(0) ≥ 0`, or interior with `S(r) = 0`, or `r_max` with `S(r_max) ≤ 0`. Where the
 coefficient `A₁` is positive, the interior case is the source's cubic: `X = 1 + B r` is a
-positive root of `X³ + b X² + d = 0`, unique by `strictMonoOn_stationarity`.
+positive root of `X³ + b X² + d = 0`, which is unique because `d < 0` there (Descartes'
+rule); `strictMonoOn_stationarity` gives the uniqueness of the stationary ratio itself.
 
 Source: K. Kura, D. Khamis, C. El Mouden and M. B. Bonsall, "Optimal control for disease
 vector management in SIT models: an integrodifference equation approach", *Journal of
@@ -96,9 +101,12 @@ the corrected forms, which the page gives. -/
 theorem_wanted exists_adjoint_of_isOptimalControl {μ : Measure X} {Ω : Set X} {k : X → X → ℝ}
     {A : ℝ} {K Wbar W₀ : X → ℝ} {T : ℕ} {rmax : ℝ} {m n s : ℕ → ℝ} {r W : ℕ → X → ℝ}
     (hk : ∀ x y, 0 ≤ k x y) (hkmeas : Measurable (Function.uncurry k))
-    (hkint : ∀ x ∈ Ω, (∫ y in Ω, k x y ∂μ) ≤ 1) (hμ : IsFiniteMeasure (μ.restrict Ω))
+    (hkint : ∀ x ∈ Ω, IntegrableOn (k x) Ω μ ∧ (∫ y in Ω, k x y ∂μ) ≤ 1)
+    (hμ : IsFiniteMeasure (μ.restrict Ω))
     (hW₀ : Measurable W₀ ∧ (∀ x ∈ Ω, 0 < W₀ x) ∧ ∃ c : ℝ, ∀ x ∈ Ω, W₀ x ≤ c)
-    (hWbar : ∀ x ∈ Ω, 0 < Wbar x) (hWpos : ∀ t, ∀ x ∈ Ω, 0 < W t x)
+    (hWbar : Measurable Wbar ∧ (∀ x ∈ Ω, 0 < Wbar x) ∧ ∃ c : ℝ, ∀ x ∈ Ω, Wbar x ≤ c)
+    (hK : Measurable K ∧ ∃ c : ℝ, ∀ x ∈ Ω, |K x| ≤ c)
+    (hWpos : ∀ t, ∀ x ∈ Ω, 0 < W t x)
     (hm : ∀ t, 0 ≤ m t) (hn : ∀ t, 0 ≤ n t) (hs : ∀ t, 0 < s t) (hrmax : 0 < rmax)
     (hopt : IsOptimalControl μ Ω k A K Wbar W₀ T rmax m n s r W) :
     ∃ lam : ℕ → X → ℝ, IsAdjointSolution μ Ω k A K Wbar T m r W lam ∧
