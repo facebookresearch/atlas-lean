@@ -38,12 +38,9 @@ because the transition maps are holomorphic.
 
 ## References
 
-* C. Voisin, *Hodge Theory and Complex Algebraic Geometry, I*, Cambridge Studies in Advanced
-  Mathematics 76, Cambridge University Press, 2002, §3.1.
-* D. Huybrechts, *Complex Geometry: An Introduction*, Universitext, Springer, 2005, §3.1.
-* P. Griffiths and J. Harris, *Principles of Algebraic Geometry*, Wiley Classics Library, 1994,
-  Ch. 0, §7.
-* A. Moroianu, *Lectures on Kähler Geometry*, arXiv:math/0402223, Definitions 5.1 and 5.3.
+* A. Moroianu, *Lectures on Kähler Geometry*, London Mathematical Society Student Texts 69,
+  Cambridge University Press, 2007; numbering of arXiv:math/0402223v1, Definitions 5.1 (p. 27)
+  and 5.3 (p. 28).
 -/
 
 @[expose] public noncomputable section
@@ -73,10 +70,8 @@ underlying `2n`-dimensional real manifold (Mathlib's `Bundle.ContMDiffRiemannian
 fundamental form is `HermitianMetric.fundamentalForm`, and it is Kähler when that form is closed
 (`HermitianMetric.IsKahler`).
 
-Sources: C. Voisin, *Hodge Theory and Complex Algebraic Geometry, I*, §3.1; D. Huybrechts,
-*Complex Geometry: An Introduction*, §3.1; P. Griffiths and J. Harris, *Principles of Algebraic
-Geometry*, Ch. 0, §7; A. Moroianu, *Lectures on Kähler Geometry*, arXiv:math/0402223,
-Definition 5.1. -/
+Source: A. Moroianu, *Lectures on Kähler Geometry*, London Mathematical Society Student Texts 69,
+Cambridge University Press, 2007; numbering of arXiv:math/0402223v1, Definition 5.1 (p. 27). -/
 structure HermitianMetric [IsManifold 𝓘(ℂ, Coordinates n) ∞ M] extends
     Bundle.ContMDiffRiemannianMetric 𝓘(ℝ, Coordinates n) ∞ (Coordinates n)
       (fun x : M ↦ TangentSpace 𝓘(ℝ, Coordinates n) x) where
@@ -95,9 +90,8 @@ variable {n M} [IsManifold 𝓘(ℂ, Coordinates n) ∞ M]
 which equals `g(J u, v)` because that bilinear form is antisymmetric. No smoothness is recorded
 in the form itself.
 
-Sources: C. Voisin, *Hodge Theory and Complex Algebraic Geometry, I*, §3.1; D. Huybrechts,
-*Complex Geometry: An Introduction*, §3.1; A. Moroianu, *Lectures on Kähler Geometry*,
-arXiv:math/0402223, Definition 5.1. -/
+Source: A. Moroianu, *Lectures on Kähler Geometry*, London Mathematical Society Student Texts 69,
+Cambridge University Press, 2007; numbering of arXiv:math/0402223v1, Definition 5.1 (p. 27). -/
 def fundamentalForm (g : HermitianMetric n M) : RoughForm ℝ (Coordinates n) M ⊤ 2 := fun x ↦
   (1 / 2 : ℝ) • ContinuousAlternatingMap.alternatizeUncurryFin
     ((ContinuousAlternatingMap.ofSubsingletonLIE (𝕜 := ℝ) (E := Coordinates n) (F := ℝ)
@@ -110,9 +104,8 @@ fundamental form `ω` (`fundamentalForm`) is closed, `dω = 0`, for the exterior
 `MathlibExt.AlgebraicGeometry.ManifoldDifferentialForms.exteriorDerivative`: at each point, the
 alternating derivative of the pullback of `ω` to the chart at that point.
 
-Sources: C. Voisin, *Hodge Theory and Complex Algebraic Geometry, I*, §3.1; D. Huybrechts,
-*Complex Geometry: An Introduction*, §3.1; A. Moroianu, *Lectures on Kähler Geometry*,
-arXiv:math/0402223, Definition 5.3. -/
+Source: A. Moroianu, *Lectures on Kähler Geometry*, London Mathematical Society Student Texts 69,
+Cambridge University Press, 2007; numbering of arXiv:math/0402223v1, Definition 5.3 (p. 28). -/
 def IsKahler (g : HermitianMetric n M) : Prop :=
   exteriorDerivative ℝ (Coordinates n) M g.fundamentalForm = 0
 
