@@ -146,7 +146,7 @@ theorem unitRectangle_layerwiseEnergy_eq_top (μ : AtomlessDepthLaw ℝ) :
       layerwiseCost μ (unitRectangle (n + 1))) = ∞ := by
   apply top_unique
   rw [← QuadraticTransport.unitSlab_energy_eq_top (μ.1.map Prod.fst)]
-  apply ENNReal.tsum_le_tsum
+  apply tsum_le_tsum
   intro n
   unfold layerwiseCost unitRectangle
   rw [ProbabilityMeasure.map_fst_prod]
@@ -174,11 +174,13 @@ theorem layerwiseCost_sum_le_of_components {X ι : Type*} [PseudoEMetricSpace X]
     ∑ i, (w i : ℝ≥0∞) * layerwiseCost μ (ν i) ≤ ∑ i, (w i : ℝ≥0∞) * layerwiseCost η (ν i) := by
   simp only [layerwiseCost, mul_add, Finset.sum_add_distrib]
   apply add_le_add hd
-  have h := lintegral_mono_ae hl
-  simp only [lintegral_finsetSum Finset.univ (fun i _ ↦ measurable_const.mul (hm i)),
-    lintegral_finsetSum Finset.univ (fun i _ ↦ measurable_const.mul (he i)),
-    lintegral_const_mul' _ _ ENNReal.coe_ne_top] at h
-  exact h
+  have exchange (K : ι → ℝ → ℝ≥0∞) (hK : ∀ i, Measurable (K i)) :
+      (∫⁻ l in Icc (0 : ℝ) 1, ∑ i, (w i : ℝ≥0∞) * K i l) =
+        ∑ i, (w i : ℝ≥0∞) * ∫⁻ l in Icc (0 : ℝ) 1, K i l := by
+    rw [lintegral_finsetSum Finset.univ (f := fun i l ↦ (w i : ℝ≥0∞) * K i l)
+      (fun i _ ↦ measurable_const.mul (hK i))]
+    exact Finset.sum_congr rfl fun i _ ↦ lintegral_const_mul _ (hK i)
+  exact (exchange _ hm).symm.le.trans ((lintegral_mono_ae hl).trans (exchange _ he).le)
 
 /-- Given any atomless real probability depth law `η` and any horizontal Markov kernel `κ` on
 real ranks (with target a measurable space), some probability law has depth marginal `η` and
@@ -210,7 +212,7 @@ theorem exists_law_of_depth_and_layers {X : Type*} [MeasurableSpace X]
       _ = R.fst.map Q := (Measure.map_map hQ hfst).symm
       _ = _ := by rw [hR]; exact map_cdfQuantile_restrict_Icc _
   refine ⟨⟨μ, by rw [hμ]; infer_instance⟩, hμ, ?_⟩
-  unfold depthRescale
+  change (μ : Measure (ℝ × X)).map (fun z ↦ (cdf (μ : Measure (ℝ × X)).fst z.1, z.2)) = R
   rw [hμ]
   change (R.map q).map (fun z ↦ (cdf (η : Measure ℝ) z.1, z.2)) = R
   have hc : Continuous (cdf (η : Measure ℝ)) := continuous_iff_continuousAt.mpr fun x ↦
@@ -218,8 +220,8 @@ theorem exists_law_of_depth_and_layers {X : Type*} [MeasurableSpace X]
       _ x).mpr (measure_singleton x)
   have hF : Measurable (fun z : ℝ × X ↦ (cdf (η : Measure ℝ) z.1, z.2)) :=
     (hc.measurable.comp hfst).prodMk measurable_snd
-  rw [Measure.map_map hF hq, ← Measure.map_id (μ := R)]
-  apply Measure.map_congr
+  rw [Measure.map_map hF hq]
+  refine (Measure.map_congr ?_).trans (Measure.map_id (μ := R))
   have hmem : ∀ᵐ z ∂R, z.1 ∈ Ioo (0 : ℝ) 1 := by
     apply ae_of_ae_map (p := fun l : ℝ ↦ l ∈ Ioo (0 : ℝ) 1) hfst.aemeasurable
     change ∀ᵐ l ∂R.fst, l ∈ Ioo (0 : ℝ) 1

@@ -103,7 +103,7 @@ theorem unitSlab_energy_eq_top (η : ProbabilityMeasure ℝ) :
   have hnum : (1 / 8 : ℝ) ≤ (1 / (((n : ℝ) + 1) * (n + 2))) * (((n : ℝ) + 1) / 2) ^ 2 := by
     have hn0 : 0 ≤ (n : ℝ) := Nat.cast_nonneg n
     field_simp
-    <;> nlinarith [sq_nonneg (n : ℝ)]
+    nlinarith [sq_nonneg (n : ℝ)]
   apply (not_lt_of_ge ?_) hsmall
   calc
     ENNReal.ofReal (1 / 8) * b ≤ ENNReal.ofReal ((1 / (((n : ℝ) + 1) * (n + 2))) *
