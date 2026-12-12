@@ -12,9 +12,11 @@ that is, $F(A)_j = \mu A_j + \gamma \bar A_{j+1} \bar A_{j+2} - \bigl(g_1 |A_j|^
 
 ## Remarks
 
-The source's claims beyond the statement above. Cross and Hohenberg consider superpositions of $n$ sets of rolls, "$U = U_0 \big[\sum_{i=1}^{n} A_i(x, y, t)\, e^{i \mathbf{q}_i \cdot \mathbf{x}} + \text{c.c.}\big] + O(\epsilon)$, (4.30) with $|\mathbf{q}_i| = q_0$", and write: "A particularly interesting case is that of three wave vectors mutually at an angle of $2\pi/3$. Then, since $\mathbf{q}_1 + \mathbf{q}_2 + \mathbf{q}_3 = 0$, (4.39) an additional quadratic nonlinearity occurs and the amplitude equation in the absence of spatial variation becomes (see, e.g., Ciliberto et al., 1990) $\partial_t A_1 = \epsilon A_1 - \gamma A_2^* A_3^* - [|A_1|^2 + g_1(|A_2|^2 + |A_3|^2)] A_1$, (4.40) with $g_1 = \mathcal{G}(2\pi/3)$, and similar equations for $A_2$ and $A_3$." (p. 878). This is the system above with $\mu = \epsilon$, self-saturation $1$, cross-saturation $\mathcal{G}(2\pi/3)$ and the opposite sign of $\gamma$. They compare "rolls $A_1 = A_R$, $A_2 = 0$" (p. 878) with "The hexagon solution $A_1 = A_2 = A_3 = A_H$" (p. 878).
+The source's claims beyond the statement above. Cross and Hohenberg consider superpositions of $n$ sets of rolls, "$U = U_0 \big[\sum_{i=1}^{n} A_i(x, y, t)\, e^{i \mathbf{q}_i \cdot \mathbf{x}} + \text{c.c.}\big] + O(\epsilon)$, (4.30) with $|\mathbf{q}_i| = q_0$" (p. 877), and write: "A particularly interesting case is that of three wave vectors mutually at an angle of $2\pi/3$. Then, since $\mathbf{q}_1 + \mathbf{q}_2 + \mathbf{q}_3 = 0$, (4.39) an additional quadratic nonlinearity occurs and the amplitude equation in the absence of spatial variation becomes (see, e.g., Ciliberto et al., 1990) $\partial_t A_1 = \epsilon A_1 - \gamma A_2^* A_3^* - [|A_1|^2 + g_1(|A_2|^2 + |A_3|^2)] A_1$, (4.40) with $g_1 = \mathcal{G}(2\pi/3)$, and similar equations for $A_2$ and $A_3$." (p. 878). "The hexagon solution $A_1 = A_2 = A_3 = A_H$ then undergoes a transcritical bifurcation (see Sec. III.A)." (p. 878), and Fig. 10 shows the "Amplitude of roll state $|A_R|$ and hexagon state $|A_H|$ as function of control parameter $\epsilon$, following from Eq. (4.40)." (p. 878).
 
-The same Lean module also defines stripes, `IsStripe` (one amplitude nonzero, the other two zero), and hexagons, `IsHexagon` (three amplitudes of a common positive modulus $R$ with $\arg(A_1 A_2 A_3) \in \{0, \pi\}$), and the [rotation](rotation.md), [reflection](reflection.md) and [phase action](phase-action.md) on amplitude triples.
+## Related topics
+
+- [Rotation](rotation.md), [Reflection](reflection.md) and [Phase action](phase-action.md): actions on amplitude triples defined in the same Lean module.
 
 ## Sources
 
