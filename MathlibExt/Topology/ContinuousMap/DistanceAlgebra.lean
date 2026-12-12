@@ -25,7 +25,8 @@ open Set
 namespace ContinuousMap
 
 /-- **Distance to a fixed point as a continuous function.**
-For a point $p$ of a metric space $X$, the associated distance function sends $x$ to $d(p,x)$.
+For a point $p$ of a metric space $(X,d)$, the associated distance function sends $x \in X$ to
+$d(p,x)$.
 
 Source: Jiří Lebl, [*Basic Analysis II*](https://www.jirka.org/ra/realanal2.pdf), v6.3, §11.7,
 Exercise 11.7.11, p. 190. Lebl specifies this distance function on a compact metric space with at
@@ -44,7 +45,7 @@ private theorem mul_adjoin_mem {X : Type*} [TopologicalSpace X]
   exact B.add_mem (B.toSubmodule.smul_mem _ hu) (B.mul_mem hu ht)
 
 /-- **Distance functions in the closure force density of a real algebra.**
-Let $X$ be a compact metric space with at least two points. Let $A$ be a real linear subspace
+Let $(X,d)$ be a compact metric space with at least two points. Let $A$ be a real linear subspace
 of $C(X,\mathbb R)$ closed under multiplication. If the uniform closure of $A$ contains
 $x\mapsto d(p,x)$ for every $p\in X$, then this closure is all of $C(X,\mathbb R)$.
 The hypothesis does not require $A$ to contain the constant function one.
@@ -86,8 +87,9 @@ theorem dense_of_distanceFrom_mem_closure {X : Type*} [MetricSpace X] [CompactSp
   exact he ▸ hcl (mem_univ v)
 
 /-- **On a singleton the zero algebra contains every distance function but is not dense.**
-If $X$ is a one-point metric space, the zero real algebra in $C(X,\mathbb R)$ contains each
-function $x\mapsto d(p,x)$, but the constant function one does not belong to its uniform closure.
+If $(X,d)$ is a one-point metric space, the zero real algebra in $C(X,\mathbb R)$ contains the
+function $x\mapsto d(p,x)$ for each $p\in X$, but the constant function one does not belong to
+its uniform closure.
 
 Source: Jiří Lebl, [*Basic Analysis II*](https://www.jirka.org/ra/realanal2.pdf), v6.3, §11.7,
 Exercise 11.7.11 (posed as an exercise), p. 190, requires at least two points; the singleton
