@@ -48,7 +48,8 @@ by raising each variable to the $d$th power, for $d>0$.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author's online edition, §3.G, Example 3G.6, printed p. 325, for the prime-field invariant
-ring. The uniqueness statement for arbitrary index sets over a splitting field is derived here. -/
+ring. The uniqueness statement for arbitrary index sets over fields containing a primitive $d$th
+root of unity is derived here. -/
 theorem invariant_normal [NeZero d] {ζ : F} (prim : IsPrimitiveRoot ζ d) (q : P I F) :
     q ∈ fixed I F d ↔ ∃! r : symmetricSubalgebra I F, expand d r.val = q := by
   have hd := Nat.pos_of_ne_zero (NeZero.ne d)

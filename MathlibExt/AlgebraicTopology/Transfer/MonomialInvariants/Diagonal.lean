@@ -72,7 +72,8 @@ in every monomial of nonzero coefficient, every exponent is divisible by $d$.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author's online edition, §3.G, Example 3G.6, printed p. 325, for this step over the prime
-field. The coefficient test for arbitrary index sets and splitting fields is derived here. -/
+field. The coefficient test for arbitrary index sets over fields containing a primitive $d$th root
+of unity is derived here. -/
 theorem diagonal_iff [NeZero d] {ζ : F} (prim : IsPrimitiveRoot ζ d) (q : P I F) :
     (∀ a : Diag I F d, scale a q = q) ↔ ∀ m ∈ q.support, ∀ i, d ∣ m i := by
   classical

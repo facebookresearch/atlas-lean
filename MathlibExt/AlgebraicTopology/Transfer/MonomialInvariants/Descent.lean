@@ -105,12 +105,12 @@ private def built (div : d ∣ p - 1) (tame : n < p) :
   let readE (q : FieldPoly p n) : (e q).val = polys (ZMod p) n d q := presentation_read ..
   rw [readE, readE]; exact (read x).trans hx
 
-/-- **Tame orbit cohomology in the elementary-power coordinates.** Let the upstairs
-cohomology in degree $2t$ be identified equivariantly with homogeneous polynomials of
-ordinary degree $t$ on $n$ variables over the field of $p$ elements. If $d$ divides $p-1$
-and $n<p$, the cohomology of the simplicial orbit quotient in degree $2t$ identifies with
-weight-$t$ polynomials on generators of weights $d,2d,\ldots,nd$. No basis or transfer
-formula on the quotient is needed as an input.
+/-- **Tame orbit cohomology in the elementary-power coordinates.** Suppose linear coordinates
+identify upstairs cohomology in degree $2t$ with homogeneous polynomials of degree $t$ on $n$
+variables over the field of $p$ elements. In these coordinates, pullback by each group element $g$
+is polynomial substitution by $g^{-1}$. If $d$ divides $p-1$ and $n<p$, the cohomology of the
+simplicial orbit quotient in degree $2t$ identifies with weight-$t$ polynomials on generators of
+weights $d,2d,\ldots,nd$. No basis or transfer formula on the quotient is needed as an input.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author's online edition, §3.G, Example 3G.6, printed p. 325, for transfer from the product

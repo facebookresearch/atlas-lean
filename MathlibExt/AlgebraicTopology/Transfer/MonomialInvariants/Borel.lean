@@ -81,11 +81,12 @@ lemma bar_edge (g : W p n d) (v : Vector p n) :
   nerveMap_app_mk₁ ..
 
 /-- **Restriction determines even cohomology on the monomial Borel model.** On the free
-simplicial replacement of the Prüfer product, suppose degree $2t$ has homogeneous
-polynomial coordinates of degree $t$, equivariant for the indicated substitutions. For
-$n<p$ and $d$ dividing $p-1$, restriction from the Borel quotient identifies its classes
-with polynomials of weight $t$ in the elementary-power generators. Restriction of a class
-is obtained by evaluating its unique polynomial in those generators.
+simplicial replacement of the Prüfer product, suppose linear coordinates identify cohomology in
+degree $2t$ with homogeneous polynomials of degree $t$. In these coordinates, pullback by each
+group element $g$ is polynomial substitution by $g^{-1}$. For $n<p$ and $d$ dividing $p-1$,
+restriction from the Borel quotient identifies its degree-$2t$ classes with polynomials of weight
+$t$ in the elementary-power generators. Evaluating that unique polynomial gives the restricted
+class.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author's online edition, §3.G, Example 3G.6, printed p. 325, for the polynomial coordinates
