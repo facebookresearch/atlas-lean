@@ -4,7 +4,7 @@ Let $P\in\mathbb C[z,y]$ be irreducible with $y$-degree $d\ge1$, written
 
 $$P(z,y)=p_0(z)y^d+p_1(z)y^{d-1}+\dots+p_d(z),\qquad p_0\ne0.$$
 
-Let $R_P=R_{d,d-1}(P,\partial_yP)$ be the [resultant with respect to $y$, with prescribed degrees $d$ and $d-1$](sylvester-resultant-with-prescribed-degrees.md), formed over $\mathbb C(z)$, of $P$ and
+Let $R_P=\operatorname{Res}_{d,d-1}(P,\partial_yP)$ be the [resultant with respect to $y$, with prescribed degrees $d$ and $d-1$](sylvester-resultant-with-prescribed-degrees.md), formed over $\mathbb C(z)$, of $P$ and
 
 $$\partial_yP(z,y)=d\,p_0(z)y^{d-1}+(d-1)\,p_1(z)y^{d-2}+\dots+p_{d-1}(z).$$
 

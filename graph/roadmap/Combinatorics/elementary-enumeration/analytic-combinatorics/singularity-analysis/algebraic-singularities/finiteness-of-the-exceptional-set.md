@@ -10,6 +10,7 @@ Let $P$, $R_P$ and $E(P)$ be as in [Exceptional set of an algebraic relation](ex
 
 - [Common roots and vanishing resultants](common-roots-and-vanishing-resultants.md)
 - [Irreducible polynomials stay irreducible over the fraction field](irreducible-polynomials-over-the-fraction-field.md)
+- [A polynomial over an integral domain has at most as many roots as its degree](../../../../../Algebra/zeros-of-polynomials/card-roots-le-degree.md)
 
 ## Sources
 

@@ -1,11 +1,11 @@
 # Common roots and vanishing resultants
 
-Let $K$ be a field with algebraic closure $\overline K$, let $\ell,m\ge0$ be integers with $\ell+m\ge1$, and let $P(x)=\sum_{j=0}^{\ell}a_jx^{\ell-j}$ and $Q(x)=\sum_{k=0}^{m}b_kx^{m-k}$ be polynomials in $K[x]$, with $R_{\ell,m}(P,Q)$ their [resultant with respect to $x$, with prescribed degrees $\ell$ and $m$](sylvester-resultant-with-prescribed-degrees.md).
+Let $K$ be a field with algebraic closure $\overline K$, let $\ell,m\ge0$ be integers with $\ell+m\ge1$, and let $P(x)=\sum_{j=0}^{\ell}a_jx^{\ell-j}$ and $Q(x)=\sum_{k=0}^{m}b_kx^{m-k}$ be polynomials in $K[x]$, with $\operatorname{Res}_{\ell,m}(P,Q)$ their [resultant with prescribed degrees $\ell$ and $m$](sylvester-resultant-with-prescribed-degrees.md).
 
-1. If $P$ and $Q$ have a common root in $\overline K$, then $R_{\ell,m}(P,Q)=0$.
-2. If $R_{\ell,m}(P,Q)=0$, then $a_0=b_0=0$, or $P$ and $Q$ have a common root in $\overline K$.
+1. If $P$ and $Q$ have a common root in $\overline K$, then $\operatorname{Res}_{\ell,m}(P,Q)=0$.
+2. If $\operatorname{Res}_{\ell,m}(P,Q)=0$, then $a_0=b_0=0$, or $P$ and $Q$ have a common root in $\overline K$.
 
-A polynomial whose coefficients all vanish has every element of $\overline K$ as a root.
+A polynomial whose coefficients all vanish has every element of $\overline K$ as a root. The hypothesis $\ell+m\ge1$ excludes $\ell=m=0$, which Flajolet and Sedgewick do not treat: there the determinant is empty and the resultant is $1$.
 
 ## Depends on
 
