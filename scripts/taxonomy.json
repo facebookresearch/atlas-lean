@@ -32358,6 +32358,7 @@
   "WantedExt/Biology/FixedPotentialFbaWanted": {"to": "Biology/systems-biology", "title": "Stochastic mass action, metabolic control and flux balance"},
   "WantedExt/Biology/GastricMotilityCouplingWanted": {"to": "Biology/physiology/gastrointestinal-physiology", "title": "Pacemaker cells and slow waves"},
   "WantedExt/Biology/GaussianCueCombinationWanted": {"to": "Biology/mathematical-neuroscience", "title": "Neural coding, decision making and brain networks"},
+  "WantedExt/Biology/GaussianKernelVectorFieldWanted": {"to": "Biology/systems-biology", "title": "Gene regulatory network dynamics"},
   "WantedExt/Biology/GroupwiseEQTLFastInverseWanted": {"to": "Biology/statistical-genetics", "title": "Mendelian randomization"},
   "Domains/Biology/StatisticalGenetics/HaldaneDigitalTwinDefs": {"to": "Biology/statistical-genetics/association-tests", "title": "Convex bounding for two-locus epistasis screens"},
   "WantedExt/Biology/HaplotypeDosageQTLWanted": {"to": "Biology/quantitative-genetics", "title": "Linear mixed models and BLUP"},
