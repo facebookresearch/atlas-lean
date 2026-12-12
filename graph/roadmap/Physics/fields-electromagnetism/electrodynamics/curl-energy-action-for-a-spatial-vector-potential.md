@@ -8,7 +8,7 @@ Stationarity under every smooth vector variation supported in the interior is eq
 
 $$\partial_t^2u+c^2\nabla\times(\nabla\times u)=0.$$
 
-Only the spatial vector potential is varied. This interior equation does not impose a boundary condition or a divergence constraint on the initial velocity.
+Here the varied field has three spatial components, and the equation is asserted in the interior of the spacetime box.
 
 ## Depends on
 
