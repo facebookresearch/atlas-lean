@@ -15,6 +15,8 @@ import Mathlib.Analysis.Calculus.Deriv.Comp
 /-!
 # The tangent-plane test for stability against phase splitting
 
+## i. Overview
+
 At fixed temperature and pressure, let `g` be the molar Gibbs energy model of one phase
 and `L` its derivative at the feed composition `z` within the affine hull `∑ i, w i = 1`,
 where `z` lies in the relative interior of the composition simplex. Under this
@@ -25,15 +27,21 @@ composition `w` in the simplex. The forward direction weights supporting-gradien
 inequalities by phase fractions and holds for any `L`; the reverse builds a two-phase
 split from a violating trial composition using differentiability within the affine hull.
 
-## Main results
+## ii. Key results
 
-* `WantedExt.Chemistry.tangent_plane_stability`
+- `WantedExt.Chemistry.tangent_plane_stability`
 
-## References
+## iii. Table of contents
 
-* M. L. Michelsen, *The isothermal flash problem. Part I. Stability*,
+- A. Mole fractions and the forward direction
+- B. The reverse direction
+- C. The tangent-plane test
+
+## iv. References
+
+- M. L. Michelsen, *The isothermal flash problem. Part I. Stability*,
   Fluid Phase Equilibria 9 (1982), 1–19.
-* J. Gernert, A. Jäger and R. Span,
+- J. Gernert, A. Jäger and R. Span,
   *Calculation of phase equilibria for multi-component mixtures using highly accurate Helmholtz
   energy equations of state*, Fluid Phase Equilibria 375 (2014), 209–218, §3.1.3.
 -/
@@ -44,20 +52,22 @@ open Chemistry.Amounts MathlibExt.SupportingGradient
 
 namespace PhyslibExt.Chemistry
 
-private theorem moleFraction_pos {ι : Type*} [Fintype ι] [Nonempty ι]
+/-! ## A. Mole fractions and the forward direction -/
+
+private lemma moleFraction_pos {ι : Type*} [Fintype ι] [Nonempty ι]
     (n : ι → ℝ) (hn : ∀ i, 0 < n i) (i : ι) : 0 < moleFraction n i := by
   unfold moleFraction
   apply div_pos (hn i)
   apply Finset.sum_pos (fun j _ => hn j)
   exact Finset.univ_nonempty
 
-private theorem moleFraction_sum_eq_one {ι : Type*} [Fintype ι] [Nonempty ι]
+private lemma moleFraction_sum_eq_one {ι : Type*} [Fintype ι] [Nonempty ι]
     (n : ι → ℝ) (hn : ∀ i, 0 < n i) : ∑ i, moleFraction n i = 1 := by
   apply sum_moleFraction
   apply Finset.sum_pos (fun j _ => hn j)
   exact Finset.univ_nonempty
 
-private theorem fwd_vanishing {ι : Type*} [Nonempty ι]
+private lemma fwd_vanishing {ι : Type*}
     (z : ι → ℝ) (L : (ι → ℝ) →L[ℝ] ℝ)
     (m : ℕ) (lam : Fin m → ℝ) (w : Fin m → ι → ℝ)
     (hsum : ∑ j, lam j = 1) (hbal : ∑ j, lam j • w j = z) :
@@ -81,7 +91,7 @@ private theorem fwd_vanishing {ι : Type*} [Nonempty ι]
     exact h.symm
   rw [hLbal, h2, sub_self]
 
-private theorem fwd_direction {ι : Type*} [Fintype ι] [Nonempty ι]
+private lemma fwd_direction {ι : Type*} [Fintype ι]
     (g : (ι → ℝ) → ℝ) (z : ι → ℝ) (S : Set (ι → ℝ))
     (L : (ι → ℝ) →L[ℝ] ℝ) (hsupp : IsSupportingGradient g S z L)
     (m : ℕ) (lam : Fin m → ℝ) (w : Fin m → ι → ℝ)
@@ -108,7 +118,9 @@ private theorem fwd_direction {ι : Type*} [Fintype ι] [Nonempty ι]
   rw [hLHS] at hsum_le
   exact hsum_le
 
-private theorem coord_le_one {ι : Type*} [Fintype ι]
+/-! ## B. The reverse direction -/
+
+private lemma coord_le_one {ι : Type*} [Fintype ι]
     (w : ι → ℝ) (hw0 : ∀ i, 0 ≤ w i) (hw1 : ∑ i, w i = 1) (i : ι) :
     w i ≤ 1 := by
   have h : w i ≤ ∑ j, w j :=
@@ -116,12 +128,12 @@ private theorem coord_le_one {ι : Type*} [Fintype ι]
   rw [hw1] at h
   exact h
 
-private theorem sum_sub_zero {ι : Type*} [Fintype ι]
+private lemma sum_sub_zero {ι : Type*} [Fintype ι]
     (w z : ι → ℝ) (hw : ∑ i, w i = 1) (hz : ∑ i, z i = 1) :
     ∑ i, (w i - z i) = 0 := by
   rw [Finset.sum_sub_distrib, hw, hz, sub_self]
 
-private theorem curve_mem_affine {ι : Type*} [Fintype ι]
+private lemma curve_mem_affine {ι : Type*} [Fintype ι]
     (w z : ι → ℝ) (hw : ∑ i, w i = 1) (hz : ∑ i, z i = 1)
     (t : ℝ) : ∑ i, (z + t • (w - z)) i = 1 := by
   have hd : ∑ i, (w - z) i = 0 := by
@@ -133,14 +145,14 @@ private theorem curve_mem_affine {ι : Type*} [Fintype ι]
   rw [Finset.sum_congr rfl (fun i _ => h1 i)]
   rw [Finset.sum_add_distrib, hz, ← Finset.mul_sum, hd, mul_zero, add_zero]
 
-private theorem curve_hasDerivAt {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+private lemma curve_hasDerivAt {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (z d : E) : HasDerivAt (fun t : ℝ => z + t • d) d (0 : ℝ) := by
   have h1 : HasDerivAt (fun y : ℝ => y • d) d (0 : ℝ) := by
     have h := (hasDerivAt_id (0 : ℝ)).smul_const d
     simpa only [id_eq, one_smul] using h
   exact h1.const_add z
 
-private theorem comp_hasDeriv {ι : Type*} [Fintype ι] [Nonempty ι]
+private lemma comp_hasDeriv {ι : Type*} [Fintype ι] [Nonempty ι]
     (g : (ι → ℝ) → ℝ) (z d : ι → ℝ)
     (L : (ι → ℝ) →L[ℝ] ℝ)
     (hdiff : HasFDerivWithinAt g L {w : ι → ℝ | ∑ i, w i = 1} z)
@@ -154,7 +166,7 @@ private theorem comp_hasDeriv {ι : Type*} [Fintype ι] [Nonempty ι]
   have h := hdiff.comp_hasDerivAt_of_eq (x := 0) hderiv ht hc0.symm
   simpa only [Function.comp] using h
 
-private theorem zmin_exists {ι : Type*} [Finite ι] [Nonempty ι]
+private lemma zmin_exists {ι : Type*} [Finite ι] [Nonempty ι]
     (z : ι → ℝ) (hz : ∀ i, 0 < z i) :
     ∃ zmin : ℝ, 0 < zmin ∧ ∀ i, zmin ≤ z i := by
   have := Fintype.ofFinite ι
@@ -167,7 +179,7 @@ private theorem zmin_exists {ι : Type*} [Finite ι] [Nonempty ι]
     apply Finset.inf'_le
     exact Finset.mem_univ i
 
-private theorem littleo_abs (φ : ℝ → ℝ) (φ' : ℝ) (h : HasDerivAt φ φ' 0)
+private lemma littleo_abs (φ : ℝ → ℝ) (φ' : ℝ) (h : HasDerivAt φ φ' 0)
     {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ t in nhds (0 : ℝ), |φ t - φ 0 - t * φ'| ≤ ε * |t| := by
   have hev := h.isLittleO.def hε
@@ -175,7 +187,7 @@ private theorem littleo_abs (φ : ℝ → ℝ) (φ' : ℝ) (h : HasDerivAt φ φ
   intro t ht
   simpa only [sub_zero, smul_eq_mul, Real.norm_eq_abs] using ht
 
-private theorem t_exists (zmin δ : ℝ) (hzmin : 0 < zmin) (hzmin1 : zmin ≤ 1)
+private lemma t_exists (zmin δ : ℝ) (hzmin : 0 < zmin) (hzmin1 : zmin ≤ 1)
     (hδ : 0 < δ) :
     ∃ t : ℝ, 0 < t ∧ t < 1 ∧ t ≤ 1 / 2 ∧ t ≤ zmin / 2 ∧ t / (1 - t) < δ := by
   set M := min (zmin / 2) (δ / 3) with hM
@@ -203,7 +215,7 @@ private theorem t_exists (zmin δ : ℝ) (hzmin : 0 < zmin) (hzmin1 : zmin ≤ 1
   have hu_lt : t / (1 - t) < δ := lt_of_le_of_lt hu_le_2t h2t_lt
   exact ⟨t, ht_pos, ht_lt_one, ht_le_half, ht_le_z, hu_lt⟩
 
-private theorem w2_nonneg {ι : Type*} [Fintype ι]
+private lemma w2_nonneg {ι : Type*} [Fintype ι]
     (w z : ι → ℝ) (hw0 : ∀ i, 0 ≤ w i) (hw1 : ∑ i, w i = 1)
     (hz0 : ∀ i, 0 ≤ z i)
     (zmin : ℝ) (hzmin_le : ∀ i, zmin ≤ z i)
@@ -242,7 +254,7 @@ private theorem w2_nonneg {ι : Type*} [Fintype ι]
   rw [hcoord]
   linarith
 
-private theorem balance_eq {ι : Type*}
+private lemma balance_eq {ι : Type*}
     (t : ℝ) (w z : ι → ℝ) (ht1 : t < 1) :
     let s := -t / (1 - t)
     let w2 := z + s • (w - z)
@@ -254,7 +266,7 @@ private theorem balance_eq {ι : Type*}
   field_simp
   ring
 
-private theorem energy_alg (t gw gz gw2 Ld : ℝ) (ht1 : t < 1) :
+private lemma energy_alg (t gw gz gw2 Ld : ℝ) (ht1 : t < 1) :
     let s := -t / (1 - t)
     let D := gw - gz - Ld
     let err := gw2 - gz - s * Ld
@@ -265,7 +277,7 @@ private theorem energy_alg (t gw gz gw2 Ld : ℝ) (ht1 : t < 1) :
   field_simp
   ring
 
-private theorem bound_calc (t ε err : ℝ) (ht : 0 < t) (ht1 : t < 1)
+private lemma bound_calc (t ε err : ℝ) (ht : 0 < t) (ht1 : t < 1)
     (s : ℝ) (hs : s = -t / (1 - t))
     (herr : |err| ≤ ε * |s|) :
     (1 - t) * err ≤ ε * t := by
@@ -282,7 +294,7 @@ private theorem bound_calc (t ε err : ℝ) (ht : 0 < t) (ht1 : t < 1)
     field_simp
   linarith
 
-private theorem reverse_direction {ι : Type*} [Fintype ι] [Nonempty ι]
+private lemma reverse_direction {ι : Type*} [Fintype ι] [Nonempty ι]
     (g : (ι → ℝ) → ℝ) (n : ι → ℝ) (hn : ∀ i, 0 < n i)
     (L : (ι → ℝ) →L[ℝ] ℝ)
     (hdiff : HasFDerivWithinAt g L {w : ι → ℝ | ∑ i, w i = 1} (moleFraction n))
@@ -416,6 +428,8 @@ end PhyslibExt.Chemistry
 namespace WantedExt.Chemistry
 
 open PhyslibExt.Chemistry
+
+/-! ## C. The tangent-plane test -/
 
 /-- At fixed temperature and pressure, let `g` be the finite, real-valued molar Gibbs energy
 of one phase model, neglecting interfacial energy. The closed composition simplex `S` includes
