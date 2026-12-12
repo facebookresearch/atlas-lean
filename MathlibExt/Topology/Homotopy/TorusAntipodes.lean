@@ -256,9 +256,10 @@ private lemma windings_fixed {f g : C(T, UnitAddCircle)} (H : f.Homotopy g) :
     simpa only [e₀] using e
   exact Prod.ext (read e₁ proj_e₁) (read e₂ proj_e₂)
 
-/-- **Antipodal torus phases are classified by two winding numbers.** Two equivariant
-circle maps on the torus admit a homotopy through equivariant maps exactly when their
-windings along the two coordinate circles agree.
+/-- **Antipodal torus phases are classified by two winding numbers.**
+On the period-one torus let $\tau(x,y)=(x+1/2,y+1/2)$. Two continuous circle maps
+satisfying $u(\tau z)=u(z)+1/2$ admit a homotopy preserving this condition exactly
+when their winding numbers agree on each positive coordinate circle.
 
 Source: Derived here for the question posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
@@ -487,16 +488,16 @@ theorem phase_direction (f : C(T, ℂ)) (h : Separates f) (x : T) :
     (((phase f h x).toCircle : Circle) : ℂ) = NormedSpace.normalize (f x - f (antipode x)) :=
   (planar_apply (phase f h) x).symm.trans (planar_phase f h x)
 
+def geometric : T ≃ₜ Circle × Circle := angleCircle.prodCongr angleCircle
+
 /-- **Simultaneous torus half-turns are simultaneous geometric antipodes.**
-Taking the complex exponential of each angular coordinate identifies the period-one
-two-torus with the product of geometric unit circles. Adding half a turn to both
-coordinates corresponds to negating both circle points, not to complex conjugation.
+In period-one coordinates the map $(x,y)\mapsto(e^{2\pi i x},e^{2\pi i y})$ identifies
+the two-torus with the product of unit circles. Translating by $(1/2,1/2)$ corresponds
+to negating both circle points, not to complex conjugation.
 
 Source: The geometric action is the one posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
 edition, §1.1, Exercise 8, p. 38. The coordinate comparison is derived here. -/
-def geometric : T ≃ₜ Circle × Circle := angleCircle.prodCongr angleCircle
-
 @[simp] theorem geometric_antipode (x : T) : geometric (antipode x) =
     (-(geometric x).1, -(geometric x).2) := Prod.ext (add_half_image _) (add_half_image _)
 
