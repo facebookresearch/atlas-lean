@@ -71,8 +71,9 @@ example : selectAnnotations [true, false] (fun j => if j then 0.02 else 0.01)
 -- Both annotations are constant. The completed correlation matrix is the identity, not zero.
 example : ((panel 0).annotationCorrelation Finset.univ (fun _ : Bool => ∅)).1 = 1 := by
   ext i j
-  simp [Study.annotationCorrelation, Study.overlaps, Matrix.mul_apply, Matrix.one_apply,
-    Matrix.diagonal_apply]
+  have hzero : (fun (_ : (Finset.univ : Finset Bool)) (_ : Bool) => (0 : ℝ)) =
+      (0 : Matrix (Finset.univ : Finset Bool) Bool ℝ) := rfl
+  simp [Study.annotationCorrelation, Study.overlaps, Matrix.one_apply, Matrix.diagonal_apply, hzero]
 
 -- Putting the less significant variant first in the input must not give it priority.
 example : (panel 500000).leads 500000 [true, false] = [false] := by

@@ -218,7 +218,8 @@ def Study.design {V J : Type*} [DecidableEq J] (d : Study V) (leads : List V) (A
 /-- For a finite annotation family `A`, included set `S`, GWAS candidate list and pruning radius
 `r`, the summed Bernoulli log-likelihood on retained variants has label `pᵢ < T` (strict),
 score `ηᵢ = β · xᵢ` from the matched design, and summand `yᵢηᵢ − log(1 + exp ηᵢ)`.
-Empty `S` is the nuisance-only model; a singleton gives single-annotation enrichment.
+Empty `S` is the nuisance-only model; a singleton gives single-annotation enrichment. The
+strict response follows the published equation; `garfield-test.R` lines 170–172 include equality.
 
 Sources: Iotchkova et al. (2019), Methods, “Quantifying enrichment and statistical significance”,
 doi:10.1038/s41588-018-0322-6; Bernoulli log-likelihood derived from the specified logit. -/
