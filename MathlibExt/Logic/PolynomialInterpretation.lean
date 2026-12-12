@@ -7,7 +7,6 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Algebra.MvPolynomial.Basic
 public import Mathlib.Algebra.MvPolynomial.Eval
 public import Mathlib.Data.PNat.Defs
@@ -22,6 +21,10 @@ of at least one for nullary symbols and an occurrence condition for positive
 arities. Terms evaluate to polynomials by substitution, and one term exceeds
 another when its polynomial is pointwise strictly greater on all positive
 assignments.
+
+The symbol operations take positive values because every interpreting polynomial is nonzero:
+a nonzero polynomial with natural-number coefficients is at least one at every positive
+assignment.
 -/
 
 public section
@@ -85,6 +88,44 @@ structure Semantics {L : FirstOrder.Language.{u, v}} (I : PolynomialInterpretati
       MvPolynomial.eval (fun x => (a x).val) (termPoly s) >
         MvPolynomial.eval (fun x => (a x).val) (termPoly t)
 
+/-- A nonzero polynomial with natural-number coefficients is at least one at every assignment
+of positive values: some monomial has a nonzero coefficient, and its value is a positive
+summand of the evaluation. -/
+private theorem one_le_eval_of_ne_zero {σ : Type*} {p : MvPolynomial σ ℕ} (hp : p ≠ 0)
+    (a : σ → ℕ) (ha : ∀ i, 1 ≤ a i) : 1 ≤ MvPolynomial.eval a p := by
+  obtain ⟨d, hd⟩ := MvPolynomial.ne_zero_iff.mp hp
+  have hmem : d ∈ p.support := MvPolynomial.mem_support_iff.mpr hd
+  rw [MvPolynomial.eval_eq]
+  calc 1 ≤ p.coeff d * ∏ i ∈ d.support, a i ^ d i :=
+        Nat.one_le_iff_ne_zero.mpr (mul_ne_zero hd (Finset.prod_ne_zero_iff.mpr
+          fun i _ => pow_ne_zero _ (Nat.one_le_iff_ne_zero.mp (ha i))))
+    _ ≤ ∑ e ∈ p.support, p.coeff e * ∏ i ∈ e.support, a i ^ e i :=
+        Finset.single_le_sum (f := fun e => p.coeff e * ∏ i ∈ e.support, a i ^ e i)
+          (fun _ _ => Nat.zero_le _) hmem
+
+/-- Every polynomial of a polynomial interpretation is nonzero: a nullary symbol gets a
+constant of at least one, and a symbol of positive arity has a monomial in its support. -/
+private theorem poly_ne_zero {L : FirstOrder.Language.{u, v}} (I : PolynomialInterpretation L) :
+    ∀ {n : ℕ} (f : L.Functions n), I.poly f ≠ 0
+  | 0, f => by
+    obtain ⟨k, hk, h⟩ := I.const_ge_one f
+    rw [h]
+    intro h0
+    have : k = 0 := MvPolynomial.C_eq_zero.mp h0
+    omega
+  | _ + 1, f => by
+    obtain ⟨s, hs, _⟩ := I.occurs f 0
+    intro h
+    rw [h] at hs
+    simp at hs
+
+/-- The polynomial of a term, by recursion: `X_x` for a variable `x`, and the substitution of the
+argument polynomials into `P_f` for an application of `f`. -/
+private noncomputable def termPolyOf {L : FirstOrder.Language.{u, v}}
+    (I : PolynomialInterpretation L) {α : Type w} : L.Term α → MvPolynomial α ℕ
+  | .var x => MvPolynomial.X x
+  | .func f ts => MvPolynomial.eval₂ MvPolynomial.C (fun i => termPolyOf I (ts i)) (I.poly f)
+
 /-- **Polynomial interpretation.** Over the universe `U = { n ∈ ℕ ∣ n ≥ 1 }` of
 positive integers, a polynomial interpretation assigns to each function symbol
 `f` of arity `n` a polynomial `P_f ∈ ℕ[X₁, …, Xₙ]`: a constant of at least one
@@ -97,7 +138,17 @@ Source: U. Waldmann, _Automated Reasoning_, winter semester 2019/20, §4.5,
 pp. 116–117, https://rg1-teaching.mpi-inf.mpg.de/autrea-ws19/script.pdf :
 the positive-integer carrier, closure and monotonicity requirements, extension
 to terms, and pointwise strict comparison on all positive assignments. -/
-public def_wanted semantics {L : FirstOrder.Language.{u, v}}
-  (I : PolynomialInterpretation L) : Semantics I
+noncomputable def semantics {L : FirstOrder.Language.{u, v}}
+    (I : PolynomialInterpretation L) : Semantics.{u, v, w} I where
+  funEval f a := ⟨MvPolynomial.eval (fun i => (a i).val) (I.poly f),
+    one_le_eval_of_ne_zero (poly_ne_zero I f) _ fun i => (a i).pos⟩
+  termPoly := termPolyOf I
+  gt s t := ∀ (a : _ → PNat),
+    MvPolynomial.eval (fun x => (a x).val) (termPolyOf I s) >
+      MvPolynomial.eval (fun x => (a x).val) (termPolyOf I t)
+  funEval_spec _ _ := rfl
+  termPoly_var _ := by rw [termPolyOf]
+  termPoly_func _ _ := by rw [termPolyOf]
+  gt_spec _ _ := Iff.rfl
 
 end MathlibExt.Logic.PolynomialInterpretationWanted
