@@ -6,10 +6,11 @@ $$L=\{\lambda\in\mathbb R:\text{there exist }\lambda_n\in\sigma(A_n)\text{ for e
 
 If $R_{A_n}u\to R_Au$ for every vector $u$, then $\sigma(A)\subseteq L$. If $\|R_{A_n}-R_A\|\to0$, then $\sigma(A)=L$. No boundedness or common operator domain is assumed, and the approximating spectral values need not be eigenvalues.
 
+For a bounded linear map $B$ on the Hilbert space, $\|B\|=\sup_{\|u\|\le1}\|Bu\|$.
+
 ## Depends on
 
 - [Densely defined Hilbert operators and their adjoints](../densely-defined-hilbert-operators-and-adjoints.md): the operators may have different dense domains.
-- [Bounded linear operator between normed spaces, and its operator norm](../../bounded-operators/bounded-linear-operator.md): the strong and norm limits are taken for bounded resolvents on the full Hilbert space.
 
 ## Proof depends on
 
