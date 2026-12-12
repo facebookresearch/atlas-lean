@@ -53,12 +53,6 @@ public def_wanted openDerivedAdjunction (E : Type) [CommRing E] [TopologicalSpac
     [PreservesFiniteLimits (extensionByZero E j)] [PreservesFiniteLimits (pullback E j)] :
     OpenDerivedAdjunction E j
 
-/-- The derived adjunction between inverse and direct image. -/
-public def_wanted imageDerivedAdjunction (E : Type) [CommRing E] [TopologicalSpace E]
-    [IsTopologicalRing E] {X Y : Scheme} (f : X ⟶ Y) [(pushforward E f).IsRightAdjoint]
-    [PreservesFiniteLimits (pullback E f)] [ModuleInjectives E] :
-    ImageDerivedAdjunction E f
-
 /-- Derived global sections of a derived direct image. -/
 public def_wanted sectionsDerivedNormalization (E : Type) [CommRing E] [TopologicalSpace E]
     [IsTopologicalRing E] {X Y : Scheme} (p : X ⟶ Y) [ModuleInjectives E]
