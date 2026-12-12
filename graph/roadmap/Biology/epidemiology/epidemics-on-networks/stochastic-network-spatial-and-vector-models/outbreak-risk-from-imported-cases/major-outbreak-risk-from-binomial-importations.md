@@ -18,8 +18,10 @@ Consequences:
 
 - $\mathrm{Risk} = 0$ whenever $R_{\mathrm{loc}} \le 1$ (then $z = 1$), and also when $\theta = 0$ or $C = 0$.
 - For $R_{\mathrm{loc}} > 1$ the risk is strictly increasing in $C$ when $\theta > 0$, strictly increasing in $\theta$ when $C \ge 1$, and tends to $1$ as $C \to \infty$ with $\theta > 0$ fixed.
-- For fixed $C$, the risk depends on $\theta$, $R_{\mathrm{loc}}$ and $k$ only through the per-case escape probability $\theta(1 - z)$, and for small $\theta(1-z)$ and large $C$ it is approximately $1 - e^{-C\theta(1 - z)}$: halving the connectivity has the same effect as halving the cumulative case count at the source.
+- The risk depends on $C$ and $\theta$ only through the per-case escape probability $\theta(1 - z)$, and for small $\theta(1-z)$ and large $C$ it is approximately $1 - e^{-C\theta(1 - z)}$: halving the connectivity has the same effect as halving the cumulative case count at the source.
 - Since $z$ decreases as $R_{\mathrm{loc}}$ increases and increases as $k$ decreases (stronger superspreading), lowering the local reproduction number and lowering connectivity are two separate levers acting on the same exponent.
+
+*Formalization note.* The declaration states that, for a fixed source count $C$, the risk depends on $\theta$, $R_{\mathrm{loc}}$ and $k$ only through $\theta(1 - z)$; the risk $1 - (1 - \theta(1 - z))^C$ also depends on $C$ itself. The small-escape approximation is stated as a limit: as $C \to \infty$ with $\theta(1 - z) \to 0$ and $C\theta(1 - z) \to L$, the risk tends to $1 - e^{-L}$, and in that regime halving the connectivity with twice as many source cases gives asymptotically the same risk.
 
 ## Expansion
 
