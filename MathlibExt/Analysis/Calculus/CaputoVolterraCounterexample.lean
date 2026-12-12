@@ -23,7 +23,11 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
-/-! # Differentiability does not suffice for the Caputo–Volterra inequality -/
+/-! # A differentiable path whose Caputo integrand is not Lebesgue integrable
+
+`HasCaputoDerivAt` requires `IntervalIntegrable` at fractional orders. The counterexample
+concerns that requirement, not convergence of an improper integral.
+-/
 
 @[expose] public noncomputable section
 
@@ -207,9 +211,10 @@ private theorem Y_max {s : ℝ} (hs : s ∈ Icc 0 1) : Y s ≤ Y 1 := by
 
 /-- At order `1/2`, lower terminal `0`, time `1`, reference `1`, and `g(z)=z`, the explicit
 path `X(s)=1+s²(1+sin(π/(2s²)))` (with `X(0)=1`) is differentiable everywhere and positive.
-It has no Caputo derivative at `1`. The Volterra potential along this path does have a Caputo
-derivative there, which strictly exceeds `(1-1/X(1))` times the totalized integral formula for
-`X`: Lean assigns zero to the nonintegrable input. Thus totalization does not fix the estimate.
+Its weighted derivative is not Lebesgue integrable on `[0,1]`, so no `v` satisfies
+`HasCaputoDerivAt (1 / 2) X v 1`. The Volterra potential along `X` has a strictly positive
+Caputo derivative there. This exceeds `(1-1/X(1))` times the zero assigned to the undefined
+Lebesgue integral for `X`. This does not refute an improper-integral interpretation of equation (8).
 
 Sources: counterexample derived here for Lemma 2.1 of Boukhouima et al.,
 https://doi.org/10.1016/j.chaos.2020.110224; the scaled oscillatory prototype is
