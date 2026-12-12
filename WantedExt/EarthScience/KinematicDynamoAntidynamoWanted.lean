@@ -1,0 +1,380 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import Batteries.Util.ProofWanted
+public import Mathlib.Analysis.Calculus.ContDiff.Defs
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+
+/-!
+# Kinematic dynamo and anti-dynamo theorems
+
+Formal target statements for six results on the magnetic induction equation
+`∂_t B = ∇ × (u × B) + η ∇² B` with a prescribed velocity field `u`:
+
+1. Alfvén's frozen-in flux theorem and the Cauchy solution (ideal limit `η = 0`).
+2. Cowling's axisymmetric anti-dynamo theorem.
+3. Zel'dovich's planar anti-dynamo theorem.
+4. The Elsasser–Bullard–Gellman toroidal-velocity anti-dynamo theorem.
+5. Backus's (and Childress's) magnetic Reynolds number lower bounds.
+6. Ponomarenko's kinematic screw dynamo.
+
+Space is modeled as `Fin 3 → ℝ`. Every Euclidean quantity (length, ball, dot product) is
+written out explicitly through coordinates, so the sup norm of the pi type is never used
+for geometry; it only enters through the norm-independent notions of derivative,
+smoothness and Lebesgue measure.
+-/
+
+set_option autoImplicit false
+
+@[expose] public section
+
+open Filter Set MeasureTheory
+
+namespace WantedExt.EarthScience.KinematicDynamoAntidynamoWanted
+
+noncomputable section
+
+/-- Points and vectors of Euclidean space `ℝ³`, as coordinate triples `Fin 3 → ℝ`. -/
+abbrev R3 : Type := Fin 3 → ℝ
+
+/-- Euclidean squared length `|x|² = x₀² + x₁² + x₂²`. -/
+def normSq (x : R3) : ℝ := ∑ i : Fin 3, x i ^ 2
+
+/-- Euclidean length `|x| = √(x₀² + x₁² + x₂²)`. -/
+def eNorm (x : R3) : ℝ := Real.sqrt (normSq x)
+
+/-- Euclidean dot product `u · v = u₀ v₀ + u₁ v₁ + u₂ v₂`. -/
+def dot (u v : R3) : ℝ := ∑ i : Fin 3, u i * v i
+
+/-- Cross product
+`u × v = (u₁ v₂ - u₂ v₁, u₂ v₀ - u₀ v₂, u₀ v₁ - u₁ v₀)`. -/
+def cross (u v : R3) : R3 :=
+  ![u 1 * v 2 - u 2 * v 1, u 2 * v 0 - u 0 * v 2, u 0 * v 1 - u 1 * v 0]
+
+/-- Partial derivative `∂ⱼ f(x) = Df(x) eⱼ` along the `j`-th coordinate vector `eⱼ`
+(componentwise for vector-valued `f`). -/
+def pd {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (f : R3 → E) (j : Fin 3) (x : R3) : E :=
+  fderiv ℝ f x (Pi.single j (1 : ℝ))
+
+/-- Gradient `∇f(x) = (∂₀ f(x), ∂₁ f(x), ∂₂ f(x))` of a scalar field. -/
+def grad (f : R3 → ℝ) (x : R3) : R3 := fun j => pd f j x
+
+/-- Divergence `∇ · F(x) = ∂₀ F₀ + ∂₁ F₁ + ∂₂ F₂`. -/
+def div (F : R3 → R3) (x : R3) : ℝ := ∑ i : Fin 3, pd F i x i
+
+/-- Curl `∇ × F = (∂₁ F₂ - ∂₂ F₁, ∂₂ F₀ - ∂₀ F₂, ∂₀ F₁ - ∂₁ F₀)`. -/
+def curl (F : R3 → R3) (x : R3) : R3 :=
+  ![pd F 1 x 2 - pd F 2 x 1, pd F 2 x 0 - pd F 0 x 2, pd F 0 x 1 - pd F 1 x 0]
+
+/-- Laplacian `∇² F(x) = ∑ⱼ ∂ⱼ ∂ⱼ F(x)`, of a scalar field or (componentwise) of a vector
+field. -/
+def lap {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (F : R3 → E) (x : R3) : E :=
+  ∑ j : Fin 3, pd (fun y => pd F j y) j x
+
+/-- Open Euclidean ball `V = {x : |x| < a}`. -/
+def ballE (a : ℝ) : Set R3 := {x | normSq x < a ^ 2}
+
+/-- Closed Euclidean ball `V̄ = {x : |x| ≤ a}`. -/
+def closedBallE (a : ℝ) : Set R3 := {x | normSq x ≤ a ^ 2}
+
+/-- Open exterior `V̂ = {x : |x| > a}`. -/
+def extE (a : ℝ) : Set R3 := {x | a ^ 2 < normSq x}
+
+/-- Closed exterior `closure V̂ = {x : |x| ≥ a}`. -/
+def extClosedE (a : ℝ) : Set R3 := {x | a ^ 2 ≤ normSq x}
+
+/-- Flux `∫_D B(ψ q) · (∂₁ψ(q) × ∂₂ψ(q)) dq` of `b` through the oriented surface patch
+parametrized by `ψ : ℝ × ℝ → ℝ³` over the parameter region `D`. -/
+def patchFlux (b : R3 → R3) (ψ : ℝ × ℝ → R3) (D : Set (ℝ × ℝ)) : ℝ :=
+  ∫ q in D, dot (b (ψ q)) (cross (fderiv ℝ ψ q (1, 0)) (fderiv ℝ ψ q (0, 1)))
+
+/-- **Alfvén's frozen-in magnetic flux theorem.**
+Let `Ω ⊆ ℝ³` be open, `T > 0`, and `u` a `C^1` velocity field on `Ω × [0, T]` with flow
+map `X(a, t)`: `∂_t X = u(X, t)`, `X(a, 0) = a`. The flow is given on an open set `Ω₀`
+with `K ⊆ Ω₀ ⊆ Ω` (this exists for every compact `K` whose trajectories stay in `Ω`, by the
+continuity of the flow, so it only fixes where `X` is evaluated). Let `B` be `C^1` on
+`Ω × [0, T]` with `∂_t B = ∇ × (u × B)` and `∇ · B = 0`. Then:
+1. For every compact oriented `C^1` surface patch `S₀ = φ(D) ⊆ K` (a piecewise `C^1`
+   surface is a finite union of such patches, and flux is additive), the flux of `B(·, t)`
+   through the material surface `S(t) = X(S₀, t)` equals its flux at `t = 0` for all
+   `0 ≤ t ≤ T`, i.e. `d/dt ∫_{S(t)} B · dS = 0`.
+2. (Cauchy solution) If `ρ > 0` is a `C^1` density with `∂_t ρ + ∇ · (ρ u) = 0`, then
+   `B_i(X(a,t),t)/ρ(X(a,t),t) = F_{ij}(a,t) B_j(a,0)/ρ(a,0)` for all `a ∈ K`, where
+   `F_{ij} = ∂X_i/∂a_j`; in particular the flow carries every field line of `B(·, 0)` in `K`
+   onto a field line of `B(·, t)`: if `γ' = B(γ, 0)` then
+   `(X(γ, t))' = (ρ(γ, 0)/ρ(X(γ, t), t)) B(X(γ, t), t)`.
+
+Sources: H. Alfvén, *Existence of electromagnetic-hydrodynamic waves*, Nature 150 (1942);
+H. K. Moffatt, *Magnetic Field Generation in Electrically Conducting Fluids*, Cambridge
+University Press (1978); H. K. Moffatt and E. Dormy, *Self-Exciting Fluid Dynamos*,
+Cambridge University Press (2019). -/
+public theorem_wanted alfven_frozen_in_magnetic_flux
+    (Ω Ω₀ K : Set R3) (T : ℝ) (u B X : ℝ → R3 → R3)
+    (hΩ : IsOpen Ω) (hT : 0 < T)
+    (hu : ContDiffOn ℝ 1 (fun p : ℝ × R3 => u p.1 p.2) (Icc 0 T ×ˢ Ω))
+    (hΩ₀ : IsOpen Ω₀) (hK : IsCompact K) (hKΩ₀ : K ⊆ Ω₀) (hΩ₀Ω : Ω₀ ⊆ Ω)
+    (hXΩ : ∀ t ∈ Icc 0 T, X t '' Ω₀ ⊆ Ω)
+    (hX0 : ∀ a ∈ Ω₀, X 0 a = a)
+    (hXode : ∀ a ∈ Ω₀, ∀ t ∈ Icc 0 T,
+      HasDerivWithinAt (fun s => X s a) (u t (X t a)) (Icc 0 T) t)
+    (hB : ContDiffOn ℝ 1 (fun p : ℝ × R3 => B p.1 p.2) (Icc 0 T ×ˢ Ω))
+    (hind : ∀ t ∈ Ioo 0 T, ∀ x ∈ Ω,
+      deriv (fun s => B s x) t = curl (fun y => cross (u t y) (B t y)) x)
+    (hdiv : ∀ t ∈ Icc 0 T, ∀ x ∈ Ω, div (B t) x = 0) :
+    (∀ (φ : ℝ × ℝ → R3) (D U : Set (ℝ × ℝ)), IsCompact D → IsOpen U → D ⊆ U →
+      ContDiffOn ℝ 1 φ U → φ '' D ⊆ K →
+      ∀ t ∈ Icc 0 T, patchFlux (B t) (fun q => X t (φ q)) D = patchFlux (B 0) φ D) ∧
+    (∀ ρ : ℝ → R3 → ℝ,
+      ContDiffOn ℝ 1 (fun p : ℝ × R3 => ρ p.1 p.2) (Icc 0 T ×ˢ Ω) →
+      (∀ t ∈ Icc 0 T, ∀ x ∈ Ω, 0 < ρ t x) →
+      (∀ t ∈ Ioo 0 T, ∀ x ∈ Ω,
+        deriv (fun s => ρ s x) t + div (fun y => ρ t y • u t y) x = 0) →
+      (∀ a ∈ K, ∀ t ∈ Icc 0 T, ∀ i : Fin 3,
+        B t (X t a) i / ρ t (X t a) =
+          ∑ j : Fin 3, pd (X t) j a i * (B 0 a j / ρ 0 a)) ∧
+      (∀ t ∈ Icc 0 T, ∀ (γ : ℝ → R3) (s : ℝ), γ s ∈ K →
+        HasDerivAt γ (B 0 (γ s)) s →
+        HasDerivAt (fun r => X t (γ r))
+          ((ρ 0 (γ s) / ρ t (X t (γ s))) • B t (X t (γ s))) s))
+
+/-- Admissible magnetic field for a conducting ball `|x| < a` in an insulating exterior:
+`b` is `C^∞` on `|x| ≤ a` and on `|x| ≥ a`, continuous on `ℝ³` (so continuous across
+`|x| = a`), `∇ · b = 0` in `|x| < a` and in `|x| > a`, `∇ × b = 0` in `|x| > a`, and
+`|b(x)| = O(|x|⁻³)` as `|x| → ∞`. -/
+def IsAdmissibleField (a : ℝ) (b : R3 → R3) : Prop :=
+  (∀ k : ℕ, ContDiffOn ℝ k b (closedBallE a)) ∧
+  (∀ k : ℕ, ContDiffOn ℝ k b (extClosedE a)) ∧
+  Continuous b ∧
+  (∀ x, normSq x ≠ a ^ 2 → div b x = 0) ∧
+  (∀ x ∈ extE a, curl b x = 0) ∧
+  (∃ C R : ℝ, ∀ x, R ≤ eNorm x → eNorm (b x) ≤ C / eNorm x ^ 3)
+
+/-- The spherical kinematic induction problem of Cowling's theorem, without any symmetry
+assumption: `a > 0`, constant diffusivity `η > 0`; `u` is `C^∞` on `V̄ × [0, ∞)`, with `u`
+and `∇u` bounded uniformly in `t`, `∇ · u = 0` in `V` and `u · n = 0` on `|x| = a`; `B`
+is `C^∞` jointly in `(t, x)` on `[0, ∞) × V̄` and on `[0, ∞) × closure V̂`, admissible at
+every time, and satisfies `∂_t B = ∇ × (u × B) + η ∇² B` in `V`. -/
+structure CowlingInductionProblem (a η : ℝ) (u B : ℝ → R3 → R3) : Prop where
+  /-- The conducting ball has positive radius. -/
+  ha : 0 < a
+  /-- The magnetic diffusivity is positive. -/
+  hη : 0 < η
+  /-- The velocity is smooth on `[0, ∞) × V̄`. -/
+  u_smooth : ∀ k : ℕ,
+    ContDiffOn ℝ k (fun p : ℝ × R3 => u p.1 p.2) (Ici 0 ×ˢ closedBallE a)
+  /-- `u` and its first spatial derivatives are bounded uniformly in time. -/
+  u_bdd : ∃ M : ℝ, ∀ t ≥ (0 : ℝ), ∀ x ∈ ballE a,
+    eNorm (u t x) ≤ M ∧ ∀ j : Fin 3, eNorm (pd (u t) j x) ≤ M
+  /-- Incompressibility `∇ · u = 0` in `V`. -/
+  u_div : ∀ t ≥ (0 : ℝ), ∀ x ∈ ballE a, div (u t) x = 0
+  /-- Impermeability `u · n = 0` on `|x| = a`. -/
+  u_tangent : ∀ t ≥ (0 : ℝ), ∀ x, normSq x = a ^ 2 → dot (u t x) x = 0
+  /-- `B` is jointly smooth on `[0, ∞) × V̄`. -/
+  B_smooth_in : ∀ k : ℕ,
+    ContDiffOn ℝ k (fun p : ℝ × R3 => B p.1 p.2) (Ici 0 ×ˢ closedBallE a)
+  /-- `B` is jointly smooth on `[0, ∞) × closure V̂`. -/
+  B_smooth_out : ∀ k : ℕ,
+    ContDiffOn ℝ k (fun p : ℝ × R3 => B p.1 p.2) (Ici 0 ×ˢ extClosedE a)
+  /-- At every time, `B` is admissible (insulating exterior, decay `O(|x|⁻³)`). -/
+  B_admissible : ∀ t ≥ (0 : ℝ), IsAdmissibleField a (B t)
+  /-- The induction equation `∂_t B = ∇ × (u × B) + η ∇² B` holds in `V`. -/
+  induction : ∀ t > (0 : ℝ), ∀ x ∈ ballE a,
+    deriv (fun s => B s x) t = curl (fun y => cross (u t y) (B t y)) x + η • lap (B t) x
+
+/-- Rotation by angle `α` about the `z`-axis:
+`R_α x = (cos α x₀ - sin α x₁, sin α x₀ + cos α x₁, x₂)`. -/
+def rotZ (α : ℝ) (x : R3) : R3 :=
+  ![Real.cos α * x 0 - Real.sin α * x 1, Real.sin α * x 0 + Real.cos α * x 1, x 2]
+
+/-- A vector field `F` is axisymmetric on a rotation-invariant set `S` (its cylindrical
+components `F_s, F_φ, F_z` do not depend on `φ`) iff `F(R_α x) = R_α F(x)` for all
+`x ∈ S` and all angles `α`. -/
+def IsAxisymmetricOn (S : Set R3) (F : R3 → R3) : Prop :=
+  ∀ (α : ℝ) (x : R3), x ∈ S → F (rotZ α x) = rotZ α (F x)
+
+/-- **Cowling's axisymmetric anti-dynamo theorem.**
+In the spherical induction problem (`CowlingInductionProblem`), if `u(·, t)` is axisymmetric
+on `V̄` and `B(·, t)` is axisymmetric on `ℝ³` for every `t ≥ 0`, then
+`∫_{ℝ³} |B(x, t)|² d³x → 0` as `t → ∞`. In particular, when `u` is steady, the only steady
+axisymmetric solution is `B ≡ 0` (Cowling's original form).
+
+Sources: T. G. Cowling, *The magnetic field of sunspots*, Monthly Notices of the Royal
+Astronomical Society 94 (1933); G. Backus and S. Chandrasekhar, *On Cowling's theorem on
+the impossibility of self-maintained axisymmetric homogeneous dynamos*, Proceedings of the
+National Academy of Sciences of the USA 42 (1956); H. K. Moffatt (1978); H. K. Moffatt and
+E. Dormy (2019). -/
+public theorem_wanted cowling_axisymmetric_antidynamo_theorem
+    (a η : ℝ) (u B : ℝ → R3 → R3) (hP : CowlingInductionProblem a η u B)
+    (hu_axi : ∀ t ≥ (0 : ℝ), IsAxisymmetricOn (closedBallE a) (u t))
+    (hB_axi : ∀ t ≥ (0 : ℝ), IsAxisymmetricOn univ (B t)) :
+    Tendsto (fun t => ∫ x, normSq (B t x)) atTop (nhds 0) ∧
+    ((∀ t ≥ (0 : ℝ), u t = u 0) → (∀ t ≥ (0 : ℝ), B t = B 0) → B 0 = 0)
+
+/-- **Zel'dovich's planar anti-dynamo theorem.**
+Let `η > 0`. Let `u = (u_x, u_y, 0)` be smooth on `[0, ∞) × ℝ³` (depending on all of
+`x, y, z, t`) with `∇ · u = 0`, and with `u` and its first spatial derivatives bounded. Let
+`B` be a smooth solution of `∂_t B = ∇ × (u × B) + η ∇² B`, `∇ · B = 0`, with `B(·, 0)`
+smooth and compactly supported, and `B(·, t)`, `∇B(·, t)` square integrable for every
+`t ≥ 0`. Then `∫_{ℝ³} |B(x, t)|² d³x → 0` as `t → ∞`.
+
+Sources: Ya. B. Zel'dovich, *The magnetic field in the two-dimensional motion of a
+conducting turbulent liquid*, Zhurnal Eksperimental'noi i Teoreticheskoi Fiziki (1956),
+English translation in Soviet Physics JETP; H. K. Moffatt (1978); H. K. Moffatt and
+E. Dormy (2019). -/
+public theorem_wanted zeldovich_planar_antidynamo_theorem
+    (η : ℝ) (u B : ℝ → R3 → R3) (hη : 0 < η)
+    (hu_smooth : ∀ k : ℕ, ContDiffOn ℝ k (fun p : ℝ × R3 => u p.1 p.2) (Ici 0 ×ˢ univ))
+    (hu_planar : ∀ t ≥ (0 : ℝ), ∀ x, u t x 2 = 0)
+    (hu_div : ∀ t ≥ (0 : ℝ), ∀ x, div (u t) x = 0)
+    (hu_bdd : ∃ M : ℝ, ∀ t ≥ (0 : ℝ), ∀ x,
+      eNorm (u t x) ≤ M ∧ ∀ j : Fin 3, eNorm (pd (u t) j x) ≤ M)
+    (hB_smooth : ∀ k : ℕ, ContDiffOn ℝ k (fun p : ℝ × R3 => B p.1 p.2) (Ici 0 ×ˢ univ))
+    (hind : ∀ t > (0 : ℝ), ∀ x,
+      deriv (fun s => B s x) t = curl (fun y => cross (u t y) (B t y)) x + η • lap (B t) x)
+    (hB_div : ∀ t ≥ (0 : ℝ), ∀ x, div (B t) x = 0)
+    (hB0 : HasCompactSupport (B 0))
+    (hB_L2 : ∀ t ≥ (0 : ℝ), Integrable (fun x => normSq (B t x)))
+    (hgradB_L2 : ∀ t ≥ (0 : ℝ), ∀ j : Fin 3, Integrable (fun x => normSq (pd (B t) j x))) :
+    Tendsto (fun t => ∫ x, normSq (B t x)) atTop (nhds 0)
+
+/-- **Elsasser–Bullard–Gellman toroidal-velocity anti-dynamo theorem.**
+In the spherical induction problem (`CowlingInductionProblem`; the same induction problem as
+in Cowling's theorem), suppose the velocity is purely toroidal, `x · u ≡ 0` on `V̄`. Then
+the radial scalar `P = x · B` satisfies the passive scalar equation
+`∂_t P + u · ∇P = η ∇² P` in `V`, `P` is harmonic in `V̂`, and
+`∫_{ℝ³} |B(x, t)|² d³x → 0` as `t → ∞`.
+
+Sources: W. M. Elsasser, *Induction effects in terrestrial magnetism. Part I. Theory*,
+Physical Review 69 (1946); E. Bullard and H. Gellman, *Homogeneous dynamos and terrestrial
+magnetism*, Philosophical Transactions of the Royal Society of London A 247 (1954);
+H. K. Moffatt and E. Dormy (2019). -/
+public theorem_wanted elsasser_bullard_toroidal_antidynamo
+    (a η : ℝ) (u B : ℝ → R3 → R3) (hP : CowlingInductionProblem a η u B)
+    (htor : ∀ t ≥ (0 : ℝ), ∀ x ∈ closedBallE a, dot x (u t x) = 0) :
+    (∀ t > (0 : ℝ), ∀ x ∈ ballE a,
+      deriv (fun s => dot x (B s x)) t + dot (u t x) (grad (fun y => dot y (B t y)) x) =
+        η * lap (fun y => dot y (B t y)) x) ∧
+    (∀ t ≥ (0 : ℝ), ∀ x ∈ extE a, lap (fun y => dot y (B t y)) x = 0) ∧
+    Tendsto (fun t => ∫ x, normSq (B t x)) atTop (nhds 0)
+
+/-- Strain-rate tensor applied to a vector:
+`(S v)_i = ∑_j S_{ij} v_j` with `S_{ij} = (∂_i u_j + ∂_j u_i) / 2`. -/
+def strainApply (F : R3 → R3) (x v : R3) : R3 :=
+  fun i => ∑ j : Fin 3, (1 / 2 : ℝ) * (pd F i x j + pd F j x i) * v j
+
+/-- Magnetic energy `E(t) = (1/2) ∫_{ℝ³} |B(x, t)|² d³x`. -/
+def magneticEnergy (B : ℝ → R3 → R3) (t : ℝ) : ℝ :=
+  (1 / 2 : ℝ) * ∫ x, normSq (B t x)
+
+/-- **Backus's magnetic Reynolds number lower-bound theorem.**
+In the spherical induction problem (`CowlingInductionProblem`, no symmetry), let `U` bound
+`|u|` and let `e` bound the largest strain eigenvalue `λ_max(S)` (`v · S v ≤ e |v|²`) on
+`V × [0, ∞)`; the statement for every such upper bound is equivalent to the statement for
+the suprema `U = sup |u|`, `e = sup λ_max(S)`. With `R_m = a U / η`,
+`R_{m,strain} = a² e / η`, and `E(t) = (1/2) ∫ |B|²`:
+1. (variational inequality) every admissible field satisfies
+   `∫_V |∇ × B|² ≥ (π² / a²) ∫_{ℝ³} |B|²`;
+2. (strain bound) `E(t) ≤ E(0) exp(-(2η/a²)(π² - R_{m,strain}) t)`;
+3. (speed bound) if `R_m ≤ π`, `E(t) ≤ E(0) exp(-(2πη/a²)(π - R_m) t)`;
+4. hence a solution whose energy does not decay to zero requires `R_m ≥ π` and
+   `R_{m,strain} ≥ π²`.
+
+Sources: G. Backus, *A class of self-sustaining dissipative spherical dynamos*, Annals of
+Physics 4 (1958); S. Childress, *Théorie magnétohydrodynamique de l'effet dynamo*, Cours
+du Département de Mécanique de la Faculté des Sciences de Paris (1969); M. R. E. Proctor,
+*On Backus' necessary condition for dynamo action in a conducting sphere*, Geophysical and
+Astrophysical Fluid Dynamics (1977); H. K. Moffatt (1978); H. K. Moffatt and E. Dormy
+(2019). -/
+public theorem_wanted backus_magnetic_reynolds_lower_bound
+    (a η U e : ℝ) (u B : ℝ → R3 → R3) (hP : CowlingInductionProblem a η u B)
+    (hU : ∀ t ≥ (0 : ℝ), ∀ x ∈ ballE a, eNorm (u t x) ≤ U)
+    (he : ∀ t ≥ (0 : ℝ), ∀ x ∈ ballE a, ∀ v : R3,
+      dot v (strainApply (u t) x v) ≤ e * normSq v) :
+    (∀ b : R3 → R3, IsAdmissibleField a b →
+      Real.pi ^ 2 / a ^ 2 * ∫ x, normSq (b x) ≤ ∫ x in ballE a, normSq (curl b x)) ∧
+    (∀ t ≥ (0 : ℝ), magneticEnergy B t ≤
+      magneticEnergy B 0 * Real.exp (-(2 * η / a ^ 2) * (Real.pi ^ 2 - a ^ 2 * e / η) * t)) ∧
+    (a * U / η ≤ Real.pi → ∀ t ≥ (0 : ℝ), magneticEnergy B t ≤
+      magneticEnergy B 0 *
+        Real.exp (-(2 * Real.pi * η / a ^ 2) * (Real.pi - a * U / η) * t)) ∧
+    (¬ Tendsto (magneticEnergy B) atTop (nhds 0) →
+      Real.pi ≤ a * U / η ∧ Real.pi ^ 2 ≤ a ^ 2 * e / η)
+
+/-- Cylindrical radius `s = √(x₀² + x₁²)`. -/
+def cylR (x : R3) : ℝ := Real.sqrt (x 0 ^ 2 + x 1 ^ 2)
+
+/-- Ponomarenko's helical rigid-body velocity inside the cylinder, `(u_s, u_φ, u_z) =
+(0, Ω s, W)`, in Cartesian components `u = (-Ω x₁, Ω x₀, W)`. -/
+def screwVelocity (Ω W : ℝ) (x : R3) : R3 := ![-(Ω * x 1), Ω * x 0, W]
+
+/-- Normal mode `B = Re[b̂(s) e^{i(mφ + kz) + pt}]` with `m = 1`: cylindrical components
+`B_c = Re[b̂_c(s) ((x₀ + i x₁)/s) e^{i k x₂ + p t}]` for `c = s, φ, z` (indices `0, 1, 2`),
+using `e^{iφ} = (x₀ + i x₁)/s`, converted to Cartesian components
+`B₀ = B_s x₀/s - B_φ x₁/s`, `B₁ = B_s x₁/s + B_φ x₀/s`, `B₂ = B_z` (for `s > 0`). -/
+def ponomarenkoMode (bhat : ℝ → Fin 3 → ℂ) (k : ℝ) (p : ℂ) (t : ℝ) (x : R3) : R3 :=
+  let s := cylR x
+  let ph : ℂ := ((x 0 : ℂ) + (x 1 : ℂ) * Complex.I) / (s : ℂ) *
+    Complex.exp (Complex.I * ((k * x 2 : ℝ) : ℂ) + p * (t : ℂ))
+  let Bs := (bhat s 0 * ph).re
+  let Bφ := (bhat s 1 * ph).re
+  let Bz := (bhat s 2 * ph).re
+  ![Bs * (x 0 / s) - Bφ * (x 1 / s), Bs * (x 1 / s) + Bφ * (x 0 / s), Bz]
+
+/-- Tangential components `(v_φ, v_z) = ((-x₁ v₀ + x₀ v₁)/s, v₂)` of a vector `v` at a
+point `x` of a cylinder `s = cylR x > 0`. -/
+def cylTangential (x v : R3) : ℝ × ℝ := ((-(x 1 * v 0) + x 0 * v 1) / cylR x, v 2)
+
+/-- **Ponomarenko's kinematic screw-dynamo theorem.**
+Let `a, η > 0`. All of space is a conductor of diffusivity `η`; the steady velocity is
+`(0, Ω s, W)` for `s < a` and `0` for `s > a`, with `Ω ≠ 0`, `W ≠ 0`, and
+`R_m = a √(a² Ω² + W²) / η`. For every fixed ratio `ζ = W / (a Ω)` there is a finite
+threshold `R_m*` such that for every `R_m > R_m*` there exist `k ≠ 0` and, with `m = 1`, a
+growth rate `p ∈ ℂ` with `Re p > 0` and a nonzero normal mode
+`B = Re[b̂(s) e^{i(φ + kz) + pt}]` which satisfies `∂_t B = ∇ × (u × B) + η ∇² B` and
+`∇ · B = 0` in `s < a` and in `s > a`, is regular on the axis (the inner field `B_in`
+extends smoothly across `s = 0`), decays as `s → ∞` (`b̂(s) → 0`), and has `B` and the
+tangential electric field `E = η ∇ × B - u × B` continuous across `s = a`.
+
+Sources: Yu. B. Ponomarenko, *Theory of the hydromagnetic generator*, Journal of Applied
+Mechanics and Technical Physics (1973); H. K. Moffatt and E. Dormy, *Self-Exciting Fluid
+Dynamos*, Cambridge University Press (2019). -/
+public theorem_wanted ponomarenko_kinematic_screw_dynamo
+    (a η : ℝ) (ha : 0 < a) (hη : 0 < η) :
+    ∀ ζ : ℝ, ζ ≠ 0 → ∃ Rstar : ℝ, ∀ Ω W : ℝ, Ω ≠ 0 → W ≠ 0 → W = ζ * (a * Ω) →
+      Rstar < a * Real.sqrt (a ^ 2 * Ω ^ 2 + W ^ 2) / η →
+      ∃ (k : ℝ) (p : ℂ) (bhat : ℝ → Fin 3 → ℂ) (Bin Bout : ℝ → R3 → R3),
+        k ≠ 0 ∧ 0 < p.re ∧ (∃ s ∈ Ioo 0 a, bhat s ≠ 0) ∧
+        (∀ n : ℕ, ContDiff ℝ n (fun q : ℝ × R3 => Bin q.1 q.2)) ∧
+        (∀ n : ℕ, ContDiffOn ℝ n (fun q : ℝ × R3 => Bout q.1 q.2)
+          (univ ×ˢ {x | 0 < cylR x})) ∧
+        (∀ t x, 0 < cylR x → cylR x < a → Bin t x = ponomarenkoMode bhat k p t x) ∧
+        (∀ t x, a < cylR x → Bout t x = ponomarenkoMode bhat k p t x) ∧
+        (∀ t x, cylR x < a →
+          deriv (fun s => Bin s x) t =
+            curl (fun y => cross (screwVelocity Ω W y) (Bin t y)) x + η • lap (Bin t) x ∧
+          div (Bin t) x = 0) ∧
+        (∀ t x, a < cylR x →
+          deriv (fun s => Bout s x) t = η • lap (Bout t) x ∧ div (Bout t) x = 0) ∧
+        Tendsto bhat atTop (nhds 0) ∧
+        (∀ t x, cylR x = a →
+          Bin t x = Bout t x ∧
+          cylTangential x (η • curl (Bin t) x - cross (screwVelocity Ω W x) (Bin t x)) =
+            cylTangential x (η • curl (Bout t) x))
+
+end
+
+end WantedExt.EarthScience.KinematicDynamoAntidynamoWanted
