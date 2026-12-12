@@ -12,6 +12,7 @@ public import Domains.Biology.Epidemiology.NextGenerationMatrix
 public import Mathlib.Algebra.Polynomial.Eval.Defs
 public import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.Algebra.Polynomial.Degree.SmallDegree
+import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import Mathlib.Tactic.FieldSimp
@@ -30,8 +31,9 @@ effectively treated, of which a proportion $\beta$ also receives radical cure. R
 rate $f$, blood-stage clearance at rate $r$ and liver-stage clearance at rate $\gamma_L$.
 
 The observed incidence $h$ and the observed proportion $p$ of imported cases determine the
-equilibrium prevalence $I^*$ and the importation rate $\delta$, and the transmission rate
-$\lambda$ of every equilibrium consistent with them is a root of an explicit cubic $P$.
+equilibrium prevalence $I^*$ and the importation rate $\delta$. When $\alpha \ne 1$, $r \ne 0$,
+$\rho \ne 0$ and $I^* \ne 1$, the transmission rate $\lambda$ of every equilibrium consistent with
+them is a root of an explicit polynomial $P$ of degree at most three.
 
 ## Main definitions
 
@@ -39,7 +41,9 @@ $\lambda$ of every equilibrium consistent with them is a root of an explicit cub
 * `observedIncidence`, `calibratedPrevalence`, `calibratedImportation`: $h$, and $I^*$ and
   $\delta$ computed from the observations (Eqs. (12) and (13)).
 * `IsCalibratedEquilibrium`: an equilibrium consistent with the observed $h$ and $p$.
-* `calibrationPoly`: the cubic $P(\lambda)$ of Eq. (17) and Theorem 1.
+* `State.Nonneg`: a state whose four proportions are nonnegative.
+* `calibrationPoly`: the polynomial $P(\lambda)$ of Eq. (17) and Theorem 1, of degree at most
+  three.
 * `nextGenF`, `nextGenV`, `reproductionNumberControl`, `basicReproductionNumber`: the
   next-generation matrices of Section 2.2 and the reproduction numbers $R_c$ and $R_0$.
 
@@ -47,16 +51,19 @@ $\lambda$ of every equilibrium consistent with them is a root of an explicit cub
 
 * `IsEquilibrium.infected_eq_calibratedPrevalence`: Eq. (12).
 * `eq_calibratedImportation_iff`, `calibratedImportation_eq`: Eq. (13).
-* `IsEquilibrium.eval_calibrationPoly`: every equilibrium's transmission rate is a root of
-  $P$ (Eqs. (14)–(17)).
+* `IsEquilibrium.eval_calibrationPoly`: for $\alpha \ne 1$, the transmission rate of every
+  equilibrium whose proportions sum to $1$ is a root of $P$ (Eqs. (14)–(17)).
+* `IsCalibratedEquilibrium.lam_eq_of_pos`, `IsCalibratedEquilibrium.lam_eq_of_nonneg`: the two
+  clauses of the source's Theorem 1 make the calibrated transmission rate unique.
 * `reproductionNumberControl_eq`, `basicReproductionNumber_eq`: Eqs. (5) and (6).
 
-The uniqueness of the calibrated transmission rate, the source's Theorem 1, is stated in
+The source's Theorem 1, with the uniqueness it implies, is stated in
 `WantedExt.Biology.Epidemiology.VivaxTransmissionCalibrationWanted`.
 
 ## Implementation notes
 
-The source computes $R_c$ symbolically. Here $F = u w^{\mathsf T}$ has rank one, so the spectrum
+The source computes $R_c$ symbolically. Here $F = u w^{\mathsf T}$ has rank at most one, so the
+spectrum
 of $F V^{-1} = u (w^{\mathsf T} V^{-1})$ over $\mathbb C$ is $\{0, w^{\mathsf T} V^{-1} u\}$, and
 $V^{-1} u$ is computed by solving $V y = u$.
 
@@ -118,6 +125,10 @@ def infected (x : State) : ℝ := x.IL + x.I0
 /-- The total $I_L + I_0 + S_L + S_0$, which is $1$ for proportions of a population. -/
 def total (x : State) : ℝ := x.IL + x.I0 + x.SL + x.S0
 
+/-- The four proportions $I_L, I_0, S_L, S_0$ of the state are nonnegative (the source's Table 1
+takes each in $[0, 1]$; with total $1$, nonnegativity gives the upper bounds). -/
+def Nonneg (x : State) : Prop := 0 ≤ x.IL ∧ 0 ≤ x.I0 ∧ 0 ≤ x.SL ∧ 0 ≤ x.S0
+
 end State
 
 /-- The force of infection $\lambda I + \delta$, for the transmission rate $\lambda$ and the
@@ -153,7 +164,9 @@ theorem total_field (θ : Params) (lam δ : ℝ) (x : State) : (field θ lam δ 
   ring
 
 /-- `x` is an equilibrium of the model with transmission rate $\lambda$ and importation rate
-$\delta$: all four components of `field` vanish there (the source's Eqs. (7)–(10)). -/
+$\delta$: all four right-hand sides of Eqs. (1)–(4) (`field`) vanish there. When
+$I_L + I_0 + S_L + S_0 = 1$ these are the source's equilibrium equations (7)–(10), which write
+$S_0 + S_L = 1 - I$ in Eq. (7). -/
 def IsEquilibrium (θ : Params) (lam δ : ℝ) (x : State) : Prop :=
   field θ lam δ x = ⟨0, 0, 0, 0⟩
 
@@ -192,8 +205,8 @@ structure IsCalibratedEquilibrium (θ : Params) (ρ h p lam δ : ℝ) (x : State
   observedIncidence_eq : observedIncidence θ ρ lam δ x = h
   imported_eq : p * h = ρ * δ * (1 - x.infected)
 
-/-- The cubic $P(\lambda)$ of the source's Theorem 1, for the prevalence $I$ and the importation
-rate $\delta$:
+/-- The polynomial $P(\lambda)$ of the source's Theorem 1, for the prevalence $I$ and the
+importation rate $\delta$:
 
 $$\begin{aligned}
 P(\lambda) ={}& \lambda^3 I^3 (1 - I)
@@ -206,9 +219,11 @@ P(\lambda) ={}& \lambda^3 I^3 (1 - I)
   + f r (\delta + r) I.
 \end{aligned}$$
 
-Lean's division gives $r/(1 - \alpha) = 0$ when $\alpha = 1$. By
-`IsEquilibrium.eval_calibrationPoly`, the transmission rate of an equilibrium is a root of the
-cubic built from its prevalence and importation rate.
+It has degree at most three, and degree three when $I \ne 0$ and $I \ne 1$
+(`natDegree_calibrationPoly`). Lean's division gives $r/(1 - \alpha) = 0$ when $\alpha = 1$. By
+`IsEquilibrium.eval_calibrationPoly`, when $\alpha \ne 1$, the transmission rate of an equilibrium
+whose proportions sum to $1$ is a root of the polynomial built from its prevalence and
+importation rate.
 
 Source: Champagne et al. (2022), Eq. (17) and Theorem 1. -/
 noncomputable def calibrationPoly (θ : Params) (I δ : ℝ) : ℝ[X] :=
@@ -313,9 +328,10 @@ theorem calibratedImportation_eq (θ : Params) {ρ : ℝ} (h p : ℝ) (hρ : ρ 
     show ρ * (ρ * θ.r - h * (1 - θ.α)) = ρ * (θ.r * ρ - h * (1 - θ.α)) by ring,
     mul_div_mul_left _ _ hρ]
 
-/-- For $h > 0$, $\rho > 0$, $r > 0$ and $\alpha < 1$, the calibrated prevalence is positive.
+/-- For $h > 0$, $\rho > 0$, $r > 0$ and $\alpha < 1$, the calibrated prevalence
+$I^* = h(1 - \alpha)/(\rho r)$ is positive.
 
-Source: Champagne et al. (2022), Appendix A, first sentence of the proof of Theorem 1. -/
+Source: Champagne et al. (2022), Eq. (12) for $I^*$; the bound is derived here. -/
 theorem calibratedPrevalence_pos (θ : Params) {ρ h : ℝ} (hh : 0 < h) (hρ : 0 < ρ)
     (hr : 0 < θ.r) (hα : θ.α < 1) : 0 < calibratedPrevalence θ ρ h := by
   unfold calibratedPrevalence
@@ -332,7 +348,7 @@ theorem calibratedPrevalence_lt_one_iff (θ : Params) {ρ h : ℝ} (hρ : 0 < ρ
   rw [calibratedPrevalence, div_lt_one (mul_pos hρ hr), lt_div_iff₀ h1]
 
 /-- At an equilibrium whose proportions sum to $1$, with $\alpha \ne 1$, the transmission rate
-$\lambda$ is a root of the cubic $P$ built from the prevalence $I = I_L + I_0$ and the
+$\lambda$ is a root of the polynomial $P$ built from the prevalence $I = I_L + I_0$ and the
 importation rate $\delta$: eliminating $I_L$ and $S_L$ from the equilibrium equations gives
 $P(\lambda) = 0$.
 
@@ -382,8 +398,8 @@ theorem importation_eq (hc : IsCalibratedEquilibrium θ ρ h p lam δ x) (hr : �
     exact hc.imported_eq
 
 /-- At a calibrated equilibrium, with $r \ne 0$, $\rho \ne 0$, $\alpha \ne 1$ and $I^* \ne 1$,
-the transmission rate $\lambda$ is a root of the cubic $P$ built from the calibrated prevalence
-$I^*$ and the calibrated importation rate $\delta$.
+the transmission rate $\lambda$ is a root of the polynomial $P$ built from the calibrated
+prevalence $I^*$ and the calibrated importation rate $\delta$.
 
 Source: Champagne et al. (2022), Section 3.1, Eqs. (12)–(17). -/
 theorem eval_calibrationPoly (hc : IsCalibratedEquilibrium θ ρ h p lam δ x) (hr : θ.r ≠ 0)
@@ -394,6 +410,145 @@ theorem eval_calibrationPoly (hc : IsCalibratedEquilibrium θ ρ h p lam δ x) (
   exact hc.isEquilibrium.eval_calibrationPoly hc.total_eq_one hα
 
 end IsCalibratedEquilibrium
+
+/-! ### Uniqueness of the calibrated transmission rate from the root bounds -/
+
+section Uniqueness
+
+variable {θ : Params} {ρ h p lam lam₁ lam₂ δ δ₁ δ₂ : ℝ} {x x₁ x₂ : State}
+
+private theorem two_le_card_of_ne {s : Multiset ℝ} {a b : ℝ} (ha : a ∈ s) (hb : b ∈ s)
+    (hab : a ≠ b) : 2 ≤ Multiset.card s := by
+  have hnd : (a ::ₘ {b} : Multiset ℝ).Nodup := by simp [hab]
+  have hle : (a ::ₘ {b} : Multiset ℝ) ≤ s := (Multiset.le_iff_subset hnd).mpr fun x hx => by
+    simp only [Multiset.mem_cons, Multiset.mem_singleton] at hx
+    rcases hx with rfl | rfl <;> assumption
+  simpa using Multiset.card_le_card hle
+
+/-- The hypotheses of the source's Theorem 1 give $\rho > 0$ and $0 < I^* < 1$. -/
+private theorem calibration_bounds {ρ h : ℝ} (hr : 0 < θ.r) (hα : θ.α < 1) (hh : 0 < h)
+    (hhρ : h < ρ * θ.r / (1 - θ.α)) :
+    0 < ρ ∧ 0 < calibratedPrevalence θ ρ h ∧ calibratedPrevalence θ ρ h < 1 := by
+  have h1 : 0 < 1 - θ.α := sub_pos.mpr hα
+  have hρr : 0 < ρ * θ.r := (div_pos_iff_of_pos_right h1).mp (hh.trans hhρ)
+  have hρ : 0 < ρ := by
+    by_contra hc
+    nlinarith [not_lt.mp hc]
+  exact ⟨hρ, calibratedPrevalence_pos θ hh hρ hr hα,
+    (calibratedPrevalence_lt_one_iff θ hρ hr hα).mpr hhρ⟩
+
+private theorem IsCalibratedEquilibrium.mem_roots (hc : IsCalibratedEquilibrium θ ρ h p lam δ x)
+    (hr : 0 < θ.r) (hα : θ.α < 1) (hh : 0 < h) (hhρ : h < ρ * θ.r / (1 - θ.α)) :
+    lam ∈ (calibrationPoly θ (calibratedPrevalence θ ρ h)
+      (calibratedImportation θ ρ h p)).roots := by
+  obtain ⟨hρ, hI0, hI1⟩ := calibration_bounds hr hα hh hhρ
+  have hP : calibrationPoly θ (calibratedPrevalence θ ρ h) (calibratedImportation θ ρ h p) ≠ 0 :=
+    fun h0 => by
+      have := leadingCoeff_calibrationPoly θ (calibratedImportation θ ρ h p) hI0.ne' hI1.ne
+      rw [h0, leadingCoeff_zero] at this
+      have : 0 < calibratedPrevalence θ ρ h ^ 3 * (1 - calibratedPrevalence θ ρ h) :=
+        mul_pos (pow_pos hI0 3) (sub_pos.mpr hI1)
+      linarith
+  exact (Polynomial.mem_roots hP).mpr (hc.eval_calibrationPoly hr.ne' hρ.ne' hα.ne hI1.ne)
+
+/-- **Uniqueness of the positive calibrated transmission rate.** Let $r > 0$, $\alpha < 1$ and
+$0 < h < \rho r/(1 - \alpha)$. If the polynomial $P$ built from the calibrated $I^*$ and
+$\delta$ (`calibrationPoly`) has at most one positive real root, counting multiplicity (the
+first clause of the source's Theorem 1), then two calibrated equilibria
+(`IsCalibratedEquilibrium`) with positive transmission rates $\lambda_1$ and $\lambda_2$ have
+$\lambda_1 = \lambda_2$. No sign condition is imposed on the states.
+
+Source: Champagne et al. (2022), Section 3.1 and Theorem 1; the implication is derived here. -/
+theorem IsCalibratedEquilibrium.lam_eq_of_pos (hr : 0 < θ.r) (hα : θ.α < 1) (hh : 0 < h)
+    (hhρ : h < ρ * θ.r / (1 - θ.α))
+    (hP : ((calibrationPoly θ (calibratedPrevalence θ ρ h)
+      (calibratedImportation θ ρ h p)).roots.filter (0 < ·)).card ≤ 1)
+    (h₁ : IsCalibratedEquilibrium θ ρ h p lam₁ δ₁ x₁)
+    (h₂ : IsCalibratedEquilibrium θ ρ h p lam₂ δ₂ x₂) (hl₁ : 0 < lam₁) (hl₂ : 0 < lam₂) :
+    lam₁ = lam₂ := by
+  by_contra hne
+  exact absurd hP (not_le.mpr (two_le_card_of_ne
+    (Multiset.mem_filter.mpr ⟨h₁.mem_roots hr hα hh hhρ, hl₁⟩)
+    (Multiset.mem_filter.mpr ⟨h₂.mem_roots hr hα hh hhρ, hl₂⟩) hne))
+
+/-- A calibrated equilibrium with transmission rate $0$ and $S_0 \ge 0$ excludes one with a
+positive transmission rate, under the hypotheses of `IsCalibratedEquilibrium.lam_eq_of_nonneg`. -/
+private theorem IsCalibratedEquilibrium.false_of_zero_of_pos (hr : 0 < θ.r) (hα : θ.α < 1)
+    (hf : 0 ≤ θ.f) (hh : 0 < h) (hhρ : h < ρ * θ.r / (1 - θ.α))
+    (hP : 2 ≤ ((calibrationPoly θ (calibratedPrevalence θ ρ h)
+        (calibratedImportation θ ρ h p)).roots.filter (0 ≤ ·)).card →
+      θ.α * θ.β * θ.f = 0 ∧ θ.γL = 0 ∧ calibratedImportation θ ρ h p = 0)
+    (h₁ : IsCalibratedEquilibrium θ ρ h p 0 δ₁ x₁)
+    (h₂ : IsCalibratedEquilibrium θ ρ h p lam₂ δ₂ x₂) (hl₂ : 0 < lam₂) (hS : 0 ≤ x₁.S0) :
+    False := by
+  obtain ⟨hρ, hI0, hI1⟩ := calibration_bounds hr hα hh hhρ
+  have hα' : (1 - θ.α) ≠ 0 := (sub_pos.mpr hα).ne'
+  obtain ⟨hαβf, hγ, hδ⟩ := hP <| two_le_card_of_ne
+    (Multiset.mem_filter.mpr ⟨h₁.mem_roots hr hα hh hhρ, le_rfl⟩)
+    (Multiset.mem_filter.mpr ⟨h₂.mem_roots hr hα hh hhρ, hl₂.le⟩) hl₂.ne
+  have hδ₁ : δ₁ = 0 := (h₁.importation_eq hr.ne' hρ.ne' hα.ne hI1.ne).trans hδ
+  have hinf : x₁.infected = calibratedPrevalence θ ρ h := h₁.infected_eq hr.ne' hρ.ne' hα.ne
+  have hev := h₂.eval_calibrationPoly hr.ne' hρ.ne' hα.ne hI1.ne
+  rw [VivaxTransmissionCalibration.eval_calibrationPoly _ _ _ _ hα.ne, hδ, hγ] at hev
+  set I := calibratedPrevalence θ ρ h
+  have hf0 : θ.f ≠ 0 := by
+    intro hf0
+    have h0 := h₁.observedIncidence_eq
+    simp only [observedIncidence, force, hδ₁, hf0, zero_mul, add_zero, mul_zero] at h0
+    exact hh.ne' h0.symm
+  have hαβ : θ.α * θ.β = 0 := (mul_eq_zero.mp hαβf).resolve_right hf0
+  obtain ⟨e7, e8, -⟩ := h₁.isEquilibrium.eqs
+  have ht := h₁.total_eq_one
+  simp only [field, force, State.infected, State.total, hδ₁, hγ] at e7 e8 ht hinf
+  have hI0' : x₁.I0 = 0 := by
+    have : θ.r * x₁.I0 = 0 := by linear_combination -e8
+    exact (mul_eq_zero.mp this).resolve_left hr.ne'
+  have hc : θ.r / (1 - θ.α) * (1 - θ.α) = θ.r := div_mul_cancel₀ _ hα'
+  generalize θ.r / (1 - θ.α) = c at hc hev
+  set Λ := lam₂ * I with hΛ
+  have hΛ0 : 0 < Λ := mul_pos hl₂ hI0
+  have key : (Λ + θ.r) * Λ * ((Λ + θ.f) * (1 - I) - c * I) = 0 := by
+    linear_combination hev + (Λ + θ.r) * θ.f * I * hc + (Λ + θ.r) * θ.f * c * I * hαβ
+  have key2 : (Λ + θ.f) * (1 - I) - c * I = 0 :=
+    (mul_eq_zero.mp key).resolve_left (mul_pos (by linarith) hΛ0).ne'
+  have hfin : (1 - θ.α) * (θ.f * x₁.S0 + Λ * (1 - I)) = 0 := by
+    linear_combination (1 - θ.α) * θ.f * ht - (1 - θ.α) * θ.f * hinf - e7 - θ.r * hinf
+      + θ.r * hI0' + I * hc + (1 - θ.α) * key2
+  have hfin' : θ.f * x₁.S0 + Λ * (1 - I) = 0 := (mul_eq_zero.mp hfin).resolve_left hα'
+  nlinarith [mul_nonneg hf hS, mul_pos hΛ0 (sub_pos.mpr hI1)]
+
+/-- **Uniqueness of the nonnegative calibrated transmission rate.** Let $r > 0$, $\alpha < 1$,
+$f \ge 0$ and $0 < h < \rho r/(1 - \alpha)$, and let $P$ be the polynomial built from the
+calibrated $I^*$ and $\delta$ (`calibrationPoly`). Suppose that $P$ has at most one positive
+real root, and that it has at least two nonnegative real roots only if $\alpha\beta f = 0$,
+$\gamma_L = 0$ and $\delta = 0$, roots counted with multiplicity (the two clauses of the source's
+Theorem 1, as stated in `WantedExt.Biology.Epidemiology.VivaxTransmissionCalibrationWanted`).
+Then two calibrated equilibria (`IsCalibratedEquilibrium`) with nonnegative transmission rates
+$\lambda_1$ and $\lambda_2$, and with $S_0 \ge 0$ in both states, have $\lambda_1 = \lambda_2$.
+
+Source: Champagne et al. (2022), Section 3.1 and the remark after Theorem 1 (a unique
+nonnegative solution except when $\alpha\beta = \gamma_L = \delta = 0$); the implication, which
+needs $S_0 \ge 0$ in that case, is derived here. -/
+theorem IsCalibratedEquilibrium.lam_eq_of_nonneg (hr : 0 < θ.r) (hα : θ.α < 1) (hf : 0 ≤ θ.f)
+    (hh : 0 < h) (hhρ : h < ρ * θ.r / (1 - θ.α))
+    (hP₁ : ((calibrationPoly θ (calibratedPrevalence θ ρ h)
+      (calibratedImportation θ ρ h p)).roots.filter (0 < ·)).card ≤ 1)
+    (hP₂ : 2 ≤ ((calibrationPoly θ (calibratedPrevalence θ ρ h)
+        (calibratedImportation θ ρ h p)).roots.filter (0 ≤ ·)).card →
+      θ.α * θ.β * θ.f = 0 ∧ θ.γL = 0 ∧ calibratedImportation θ ρ h p = 0)
+    (h₁ : IsCalibratedEquilibrium θ ρ h p lam₁ δ₁ x₁)
+    (h₂ : IsCalibratedEquilibrium θ ρ h p lam₂ δ₂ x₂) (hl₁ : 0 ≤ lam₁) (hl₂ : 0 ≤ lam₂)
+    (hS₁ : 0 ≤ x₁.S0) (hS₂ : 0 ≤ x₂.S0) : lam₁ = lam₂ := by
+  rcases hl₁.eq_or_lt with h0₁ | hp₁ <;> rcases hl₂.eq_or_lt with h0₂ | hp₂
+  · rw [← h0₁, ← h0₂]
+  · rw [← h0₁] at h₁
+    exact (h₁.false_of_zero_of_pos hr hα hf hh hhρ hP₂ h₂ hp₂ hS₁).elim
+  · rw [← h0₂] at h₂
+    exact (h₂.false_of_zero_of_pos hr hα hf hh hhρ hP₂ h₁ hp₁ hS₂).elim
+  · exact h₁.lam_eq_of_pos hr hα hh hhρ hP₁ h₂ hp₁ hp₂
+
+end Uniqueness
+
 
 /-! ### Reproduction numbers -/
 
@@ -436,18 +591,13 @@ Source: Champagne et al. (2022), Section 2.2. -/
 noncomputable def basicReproductionNumber (θ : Params) (lam : ℝ) : ℝ :=
   reproductionNumberControl { θ with α := 0 } lam
 
-private theorem det_smul_one_sub_vecMulVec (u v : Fin 3 → ℂ) (μ : ℂ) :
-    (μ • (1 : Matrix (Fin 3) (Fin 3) ℂ) - vecMulVec u v).det = μ ^ 2 * (μ - v ⬝ᵥ u) := by
-  rw [det_fin_three]
-  simp [vecMulVec_apply, dotProduct, Fin.sum_univ_three]
-  ring
-
 private theorem spectrum_vecMulVec (u v : Fin 3 → ℂ) :
     spectrum ℂ (vecMulVec u v) = {0, v ⬝ᵥ u} := by
   ext μ
-  rw [spectrum.mem_iff, Algebra.algebraMap_eq_smul_one, Matrix.isUnit_iff_isUnit_det,
-    isUnit_iff_ne_zero, not_not, det_smul_one_sub_vecMulVec, Set.mem_insert_iff,
-    Set.mem_singleton_iff, mul_eq_zero, pow_eq_zero_iff two_ne_zero, sub_eq_zero]
+  rw [Matrix.mem_spectrum_iff_isRoot_charpoly, charpoly_vecMulVec, IsRoot.def, Fintype.card_fin,
+    eval_sub, eval_smul, eval_pow, eval_pow, eval_X, smul_eq_mul, dotProduct_comm,
+    show μ ^ 3 - v ⬝ᵥ u * μ ^ (3 - 1) = μ ^ 2 * (μ - v ⬝ᵥ u) by norm_num; ring, mul_eq_zero,
+    pow_eq_zero_iff two_ne_zero, sub_eq_zero, Set.mem_insert_iff, Set.mem_singleton_iff]
 
 private theorem spectralRadius_vecMulVec (u v : Fin 3 → ℂ) :
     spectralRadius ℂ (vecMulVec u v) = ‖v ⬝ᵥ u‖₊ := by
