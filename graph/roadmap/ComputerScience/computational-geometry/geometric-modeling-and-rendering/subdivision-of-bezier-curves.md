@@ -9,4 +9,4 @@ Let $p$ be the Bézier curve with control points $c_0, \dots, c_n$ and let $c^r_
 ## Sources
 
 - M. S. Floater, [*Lecture 8: Bézier curves*](https://www.uio.no/studier/emner/matnat/math/MAT3110/h26/undervisningsmateriale/bezier1.pdf), University of Oslo, October 8, 2018, §4 (the de Casteljau triangle and its intermediate points).
-- G. Farin, *Curves and Surfaces for Computer Aided Geometric Design: A Practical Guide*, Academic Press, 1988, §7.2 “Subdivision”, pp. 75–76.
+- G. Farin, [*Curves and Surfaces for Computer Aided Geometric Design: A Practical Guide*](https://s3-us-west-1.amazonaws.com/ptab-filings%2FIPR2022-01591%2F1025), Academic Press, 1988, §§7.1–7.2, pp. 74–76 (public scan: PTAB exhibit EX-1025).
