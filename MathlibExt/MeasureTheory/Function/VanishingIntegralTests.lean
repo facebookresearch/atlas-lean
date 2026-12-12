@@ -32,10 +32,8 @@ On the natural numbers with counting measure there is a sequence of measurable r
 $f_n$ such that for every integrable real $g$, all products $f_n g$ are integrable and their
 integrals tend to zero, yet $f_n$ does not converge to zero in measure.
 
-Source: posed as an exercise in Richard F. Bass, *Real Analysis for Graduate Students*, version
-5.0, §10.2, Exercise 10.8, p. 88, https://bass.math.uconn.edu/. The hint on p. 433 answers
-negatively with alternating signs on dyadic intervals. The counting-measure witness here is a
-different construction. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §10.2,
+Exercise 10.8, p. 88, hint p. 433. -/
 theorem exists_vanishing_integral_tests_not_tendstoInMeasure :
     ∃ f : ℕ → ℕ → ℝ, (∀ n, Measurable (f n)) ∧
       (∀ g : ℕ → ℝ, Integrable g Measure.count →
@@ -72,9 +70,8 @@ real test $g$ the products $f_n g$ are integrable and their integrals tend to ze
 measurable set of finite measure, $f_n$ converges to zero in the restricted measure. No
 finiteness of the whole space is required.
 
-Source: derived here. The question about convergence in the whole measure space is posed as
-an exercise in Richard F. Bass, *Real Analysis for Graduate Students*, version 5.0, §10.2,
-Exercise 10.8, p. 88, https://bass.math.uconn.edu/. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §10.2,
+Exercise 10.8, p. 88. -/
 theorem tendstoInMeasure_restrict_of_nonneg_integral_tests {X : Type*} [MeasurableSpace X]
     {μ : Measure X} {f : ℕ → X → ℝ} (hn : ∀ n, 0 ≤ᵐ[μ] f n)
     (h : ∀ g : X → ℝ, Integrable g μ → (∀ n, Integrable (fun x ↦ f n x * g x) μ) ∧
