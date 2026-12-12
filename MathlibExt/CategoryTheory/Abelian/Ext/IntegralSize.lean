@@ -20,6 +20,7 @@ import Mathlib.Algebra.Homology.ShortComplex.Ab
 import Mathlib.Algebra.Module.ZMod
 import Mathlib.GroupTheory.FiniteAbelian.Basic
 import Mathlib.Tactic
+import Mathlib.LinearAlgebra.LinearPMap
 
 /-!
 # The integral dual and first Ext of an abelian group
@@ -82,27 +83,22 @@ private lemma not_countable_char (h : ¬ Module.Finite ℤ A) : ¬ Countable (Ch
     induction j, hij using Nat.le_induction with
     | base => rfl
     | succ j hj ih => exact ((hp j).2.1 a (hm hj ha)).trans ih
-  let P := ⨆ i, (seq i).span
-  have someStage (x : P) : ∃ i, x.val ∈ (seq i).span :=
-    (Submodule.mem_iSup_of_directed _ hm.directed_le).mp x.property
-  let v (x : P) := (seq (someStage x).choose).χ x.val
-  have hv (x : P) (i : ℕ) (hi : x.val ∈ (seq i).span) : v x = (seq i).χ x.val :=
-    (compat (Nat.le_max_left _ i) (someStage x).choose_spec).symm.trans
-      (compat (Nat.le_max_right _ i) hi)
-  let χ : Ch P := {
-    toFun := v
-    map_zero' := (hv 0 0 (Submodule.zero_mem _)).trans (map_zero _)
-    map_add' x y := by
-      let i := max (someStage x).choose (someStage y).choose
-      have hx : x.val ∈ (seq i).span := hm (Nat.le_max_left ..) (someStage x).choose_spec
-      have hy : y.val ∈ (seq i).span := hm (Nat.le_max_right ..) (someStage y).choose_spec
-      rw [hv x i hx, hv y i hy, hv (x + y) i ((seq i).span.add_mem hx hy)]; exact map_add _ _ _ }
-  obtain ⟨c, he⟩ := CharacterModule.dual_surjective_of_injective P.subtype P.injective_subtype χ
+  let f (i : ℕ) : A →ₗ.[ℤ] D := ⟨(seq i).span, (seq i).χ.toIntLinearMap.domRestrict _⟩
+  have hmono : Monotone f := by
+    intro i j hij; refine ⟨hm hij, ?_⟩
+    intro x y hxy; change (seq i).χ x.val = (seq j).χ y.val
+    rw [← hxy];exact (compat hij x.2).symm
+  have dir := hmono.directed_le.directedOn_range
+  let F := LinearPMap.sSup (Set.range f) dir
+  obtain ⟨c, he⟩ := CharacterModule.dual_surjective_of_injective F.domain.subtype
+    F.domain.injective_subtype F.toFun.toAddMonoidHom
   obtain ⟨n, hn⟩ := hg c
   obtain ⟨a, ha, hne⟩ := (hp n).2.2
-  let x : P := ⟨a, le_iSup (fun k ↦ (seq k).span) (n + 1) ha⟩
-  have hv' : c a = χ x := congrArg (fun d : CharacterModule P ↦ d x) he
-  exact hne ((hv x (n + 1) ha).symm.trans (hv'.symm.trans (congrArg (fun d : Ch A ↦ d a) hn).symm))
+  let m := Set.mem_range_self (n + 1) (f := f)
+  let x : F.domain := ⟨a, (LinearPMap.le_sSup dir m).1 ha⟩
+  have hv : F x = (seq (n + 1)).χ a := LinearPMap.sSup_apply dir m ⟨a, ha⟩
+  have hca : c a = F x := congrArg (fun d : CharacterModule F.domain ↦ d x) he
+  exact hne (hv.symm.trans (hca.symm.trans (congrArg (fun d : Ch A ↦ d a) hn).symm))
 
 open CategoryTheory Abelian AddCommGrpCat
 universe w
@@ -119,10 +115,10 @@ private lemma count_hom_fg {M N : Type*} [AddCommGroup M] [AddCommGroup N] [Coun
   obtain ⟨n, v, hv⟩ :=
     Submodule.fg_iff_exists_fin_generating_family.mp (Module.Finite.fg_top (R := ℤ) (M := M))
   apply Function.Injective.countable (f := fun f : M →+ N ↦ fun i ↦ f (v i))
-  intro f g h; ext x
-  apply LinearMap.eqOn_span (s := Set.range v) (f := f.toIntLinearMap) (g := g.toIntLinearMap)
-  · rintro y ⟨i, rfl⟩; exact congrFun h i
-  · rw [hv]; exact Submodule.mem_top
+  intro f g h
+  exact congrArg LinearMap.toAddMonoidHom (LinearMap.ext_on_range (f := f.toIntLinearMap)
+    (g := g.toIntLinearMap) hv (congrFun h))
+
 /-- **Countability of rational-circle characters detects finite generation.**
 For an abelian group $A$, the group of all additive homomorphisms from $A$ to
 $\mathbb Q/\mathbb Z$ is countable precisely when $A$ is finitely generated. The characters
@@ -183,10 +179,7 @@ private lemma count_modHom (M : Type) [AddCommGroup M] [Countable (M →+ ℤ)]
     [Countable (E.{w} M)] : Countable (M →+ ZMod 2) := by
   let U := of M
   have : Countable (U ⟶ Z) := (homAddEquiv (M := U) (N := Z)).injective.countable
-  let f : (U ⟶ Z) →+ (U ⟶ F₂) := {
-    toFun g := g ≫ modSeq.g
-    map_zero' := Limits.zero_comp
-    map_add' := fun _ _ ↦ Preadditive.add_comp .. }
+  let f := Preadditive.rightComp U modSeq.g
   have : Countable (U ⟶ F₂) := count_middle f (δ modSES U) (fun x hx ↦ lift_of_δ modSES hx)
   exact (homAddEquiv (M := U) (N := F₂)).symm.injective.countable
 
@@ -242,9 +235,8 @@ public theorem finite_torsion {M : Type} [AddCommGroup M]
   have hc := hi.countable
   have fg := (countable_characters_iff T).mp hc
   have : AddGroup.FG T := Module.Finite.iff_addGroup_fg.mp fg
-  exact AddCommGroup.finite_of_fg_isAddTorsion T (fun x ↦ by
-    obtain ⟨k, hk, he⟩ := isOfFinAddOrder_iff_nsmul_eq_zero.mp x.property
-    exact isOfFinAddOrder_iff_nsmul_eq_zero.mpr ⟨k, hk, Subtype.ext he⟩)
+  exact AddCommGroup.finite_of_fg_isAddTorsion T (fun x ↦
+    (Function.Injective.isOfFinAddOrder_iff (f := T.subtype) Subtype.val_injective).mp x.property)
 
 section Elementary
 omit [HasExt.{w} AddCommGrpCat.{0}]
@@ -272,16 +264,15 @@ private lemma finiteMod {M : Type} [AddCommGroup M] [Countable (M →+ ZMod 2)] 
     have : Countable (ℕ → ZMod 2) :=
       (Infinite.natEmbedding I).injective.surjective_comp_right.countable
     obtain ⟨g, hg⟩ := exists_surjective_nat (ℕ → ZMod 2)
-    obtain ⟨n, hn⟩ := hg fun i ↦ g i i + 1
-    exact (show (1:ZMod 2) ≠ 0 by decide) (by simpa using (congrFun hn n).symm)
+    obtain ⟨v, hv⟩ := Function.exists_fixed_point_of_surjective g hg (· + 1)
+    simp at hv
   have : Finite (I →₀ ZMod 2) := Finite.of_injective _ Finsupp.equivFunOnFinite.injective
   exact Finite.of_injective b.repr b.repr.injective
 
 private lemma fg_of_quot_finite {M : Type} [AddCommGroup M] (B : Submodule ℤ M) (hB : B.FG)
     [Finite (M ⧸ B)] : Module.Finite ℤ M := by
-  apply Module.Finite.of_fg_top; apply Submodule.fg_of_fg_map_of_fg_inf_ker B.mkQ
-  · rw [Submodule.map_top, B.range_mkQ]; exact Module.Finite.fg_top
-  · simpa using hB
+  have : Module.Finite ℤ B := Module.Finite.iff_fg.mpr hB
+  exact Module.Finite.of_submodule_quotient B
 
 private lemma fg_lifts {M : Type} [AddCommGroup M] (B : Submodule ℤ M) [Finite (M ⧸ B)] :
     ∃ S : Submodule ℤ M, S.FG ∧ S ⊔ B = ⊤ := by
@@ -304,12 +295,7 @@ private lemma half_surj {M : Type} [AddCommGroup M] (S : Submodule ℤ M) (hS : 
 
 private lemma roots {M : Type} [AddCommGroup M] (h : Function.Surjective fun a : M ↦ 2 • a)
     (x : M) (n : ℕ) : ∃ y : M, (2 ^ n : ℕ) • y = x := by
-  induction n with
-  | zero => exact ⟨x, by simp⟩
-  | succ n ih =>
-    obtain ⟨z, hz⟩ := ih; obtain ⟨y, hy⟩ := h z
-    change (2 : ℕ) • y = z at hy
-    exact ⟨y, by rw [pow_succ, mul_smul, hy, hz]⟩
+  simpa only [smul_iterate] using h.iterate n x
 
 private lemma structure_fg {M : Type} [AddCommGroup M] [Finite (M ⧸ dbl M)]
     (h : ∀ B : Submodule ℤ M, B.FG → Finite (AddCommGroup.torsion (M ⧸ B))) :
