@@ -6,6 +6,8 @@ For every differential field $K$ with one derivation, no algorithm decides wheth
 
 **Theorem (Eggink).** Let $(K, \frac{d}{dx})$ be a differential field. Then Hilbert's tenth problem over $K[\partial]$ with ring of coefficients $\mathbb{Q}[\partial]$ (characteristic $0$) or $\mathbb{F}_p[\partial]$ (characteristic $p$) has a negative answer (Theorem 1.2.5 of arXiv:2410.03485v1).
 
+The proof uses the injective ring homomorphism $\phi : C[t] \to K[\partial]$ with $\phi(t) = \partial$, where $C$ is the field of constants of $K$. Its image is $C[\partial] = \{f \in K[\partial] \mid f\partial = \partial f\}$, so it is defined by an equation; Denef's undecidability theorem for $C[t]$ therefore transfers along $\phi$ (Theorem 7.1.2 of the same source).
+
 For the division rings the source proves: if $K$ is a differential field with derivations $\frac{d}{dx_1}, \dots, \frac{d}{dx_k}$ and field of constants $C$, Hilbert's tenth problem over $K(\partial_1, \dots, \partial_k)$ with ring of coefficients $\mathbb{Q}(\partial_1, \dots, \partial_k)$ has a negative answer if $C = \mathbb{R}$, or if $C = \mathbb{C}$ and $k \ge 2$ (Theorem 1.2.6 of arXiv:2410.03485v1).
 
 The source notes that $K[\partial]$ is sometimes called a Weyl algebra; the classical [Weyl algebra of polynomial differential operators](../../../Algebra/associative-algebras/weyl-algebra.md) has polynomial rather than field coefficients.
@@ -18,11 +20,7 @@ The source notes that $K[\partial]$ is sometimes called a Weyl algebra; the clas
 
 ## Proof depends on
 
-None.
-
-## Expansion
-
-The map $\phi : C[t] \to K[\partial]$ with $\phi(t) = \partial$ is an injective ring homomorphism whose image is defined by equations, so Hilbert's tenth problem over $C[t]$ with a constant for $t$ reduces to that over $K[\partial]$; the former has a negative answer by Denef's theorems in characteristic $0$ and $p$. A good expansion adds and links a page for Denef's undecidability of the Diophantine problem over polynomial rings over integral domains.
+- [Polynomial rings over integral domains are existentially undecidable](../../../NumberTheory/function-fields/undecidability-in-function-fields/polynomial-rings-are-existentially-undecidable.md)
 
 ## Sources
 
