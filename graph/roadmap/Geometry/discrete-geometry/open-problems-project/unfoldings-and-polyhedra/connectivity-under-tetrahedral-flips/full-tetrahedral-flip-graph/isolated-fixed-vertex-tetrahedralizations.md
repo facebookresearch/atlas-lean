@@ -18,7 +18,7 @@ The isolated-node question does not assume an answer.
 
 ## Remarks
 
-Dougherty, Faber and Murphy treat the topological analogue: they “present a 16-vertex tetrahedralization of S3 (the 3-sphere) for which no topological bistellar flip other than a 1-to-4 flip (i.e., a vertex insertion) is possible”, and “show that this topologically unflippable complex and others with its properties cannot be geometrically realized in ℝ3” (Abstract). A tetrahedral complex with no flips gives an example here only through a realization by a point set with these properties, with the coordinates and every point fixed.
+Dougherty, Faber and Murphy treat the topological analogue: they “present a 16-vertex tetrahedralization of S3 (the 3-sphere) for which no topological bistellar flip other than a 1-to-4 flip (i.e., a vertex insertion) is possible”, and “show that this topologically unflippable complex and others with its properties cannot be geometrically realized in ℝ³” (Abstract). A tetrahedral complex with no flips gives an example here only through a realization by a point set with these properties, with the coordinates and every point fixed.
 
 ## Sources
 

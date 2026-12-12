@@ -7,7 +7,7 @@ A tetrahedralization of a finite point set in space divides its convex hull into
 - each cell $\sigma\in T$ is affinely independent, so that $\operatorname{conv}(\sigma)$ is a nondegenerate tetrahedron;
 - for all $\sigma,\sigma'\in T$, the intersection $\operatorname{conv}(\sigma)\cap\operatorname{conv}(\sigma')$ is a face of both $\operatorname{conv}(\sigma)$ and $\operatorname{conv}(\sigma')$, possibly empty;
 - the tetrahedra cover the hull: $\bigcup_{\sigma\in T}\operatorname{conv}(\sigma)=\operatorname{conv}(A)$;
-- every point of $A$ lies in some cell of $T$.
+- every point of $A$ belongs to some cell of $T$, that is, is a vertex of one of the tetrahedra.
 
 Without the last condition, $T$ is a triangulation of $A$ in the sense of Santos (Definition 1.1, with $d=3$, where an affinely spanning and affinely independent subset has exactly four points). Such a triangulation may leave points of $A$ unused, although it always uses the vertices of $\operatorname{conv}(A)$.
 
