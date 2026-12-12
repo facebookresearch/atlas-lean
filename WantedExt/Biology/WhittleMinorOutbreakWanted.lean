@@ -42,22 +42,27 @@ is the probability that `i` independent such processes have total generation-`n`
 noncomputable def majorOutbreakProb (β γ : ℝ) (i : ℕ) : ℝ :=
   ⨅ n : ℕ, 1 - ((law (binaryOffspring (β / (β + γ))) n).convPow i).real {0}
 
-/-- The vector field of Allen's continuous-time extinction-probability equation
-`u' = (β + γ) * (f u - u)` on `[0, 1]` (Appendix B, Eq. B.4). -/
+/-- The vector field `(β + γ) * (binaryPgf β γ u - u)` of Allen's continuous-time
+extinction-probability equation `u' = (β + γ) * (f u - u)` with `f = binaryPgf β γ`
+(Appendix B, Eq. B.4), defined for all real `β`, `γ`, `u` and used on `[0, 1]`. -/
 noncomputable def extinctionField (β γ u : ℝ) : ℝ :=
   (β + γ) * (binaryPgf β γ u - u)
 
 /-- The inward sign criterion for stability and local attraction of an equilibrium of
-`u' = g u` on `[0, 1]`: the field vanishes at `q` and points strictly toward `q` at nearby
-distinct domain points. Neighborhoods are relative to `[0, 1]`, including at its endpoints. -/
+`u' = g u` on `[0, 1]`: `q ∈ [0, 1]`, `g q = 0`, and for some `δ > 0`, `(u - q) * g u < 0` for
+every `u ∈ [0, 1]` with `u ≠ q` and `|u - q| < δ`, so the field points strictly toward `q` at
+nearby distinct domain points. Neighborhoods are relative to `[0, 1]`, including at its
+endpoints. -/
 def IsStableEquilibrium (g : ℝ → ℝ) (q : ℝ) : Prop :=
   q ∈ Icc (0 : ℝ) 1 ∧ g q = 0 ∧
     ∃ δ : ℝ, 0 < δ ∧ ∀ u ∈ Icc (0 : ℝ) 1, u ≠ q → |u - q| < δ →
       (u - q) * g u < 0
 
 /-- The outward sign criterion for an unstable, locally repelling equilibrium of
-`u' = g u` on `[0, 1]`: the field vanishes at `q` and points strictly away from `q` at nearby
-distinct domain points. Neighborhoods are relative to `[0, 1]`, including at its endpoints. -/
+`u' = g u` on `[0, 1]`: `q ∈ [0, 1]`, `g q = 0`, and for some `δ > 0`, `0 < (u - q) * g u` for
+every `u ∈ [0, 1]` with `u ≠ q` and `|u - q| < δ`, so the field points strictly away from `q`
+at nearby distinct domain points. Neighborhoods are relative to `[0, 1]`, including at its
+endpoints. -/
 def IsUnstableEquilibrium (g : ℝ → ℝ) (q : ℝ) : Prop :=
   q ∈ Icc (0 : ℝ) 1 ∧ g q = 0 ∧
     ∃ δ : ℝ, 0 < δ ∧ ∀ u ∈ Icc (0 : ℝ) 1, u ≠ q → |u - q| < δ →
