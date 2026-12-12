@@ -10,6 +10,7 @@ module
 
 public import Domains.Biology.Phylogenetics.SubstitutionModels
 public import MathlibExt.Combinatorics.Tree.QuartetContrast
+public import MathlibExt.Probability.Concentration.GaussianSecondMoment
 public import Mathlib.InformationTheory.KullbackLeibler.Basic
 public import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
 public import Mathlib.MeasureTheory.Constructions.Pi
@@ -442,8 +443,9 @@ theorem supercritical_log_ratio {r : ℝ} (hr : 1 < r) (hr₂ : r < 2) :
   have hratio (h : ℕ) : homogeneousLogRatio r h = Real.log (1 + (D h)⁻¹) / 2 := by
     dsimp only [homogeneousLogRatio, D]
     rw [← hgeom]
-    simp [div_eq_mul_inv, mul_comm]
-    rw [mul_assoc]
+    simp only [div_eq_mul_inv, mul_inv_rev, inv_inv]
+    congr 2
+    ring
   have hpow := tendsto_pow_atTop_nhds_zero_of_lt_one (inv_nonneg.mpr hr₀.le)
     (inv_lt_one_of_one_lt₀ hr)
   have hD : Tendsto D atTop (𝓝 d) := by
@@ -460,6 +462,114 @@ theorem supercritical_log_ratio {r : ℝ} (hr : 1 < r) (hr₂ : r < 2) :
   refine ⟨?_, div_pos (Real.log_pos hgt) (by norm_num)⟩
   have hlog := (Real.continuousAt_log (lt_trans zero_lt_one hgt).ne').tendsto.comp hbase
   exact (hlog.div_const 2).congr fun h => (hratio h).symm
+
+/-- If the empirical product mean `x` is within `m(1−exp(−ε))` of a positive population
+mean `m`, with `ε>0`, then `x>0` and `-log x` differs from `-log m` by less than `ε`.
+
+Sources: Mossel, Roch and Sly, proof of Proposition 1 (arXiv:1109.4668); the explicit
+relative-error radius is derived here. -/
+theorem log_distance_of_product_error {x m ε : ℝ} (hm : 0 < m) (hε : 0 < ε)
+    (he : |x - m| < m * (1 - Real.exp (-ε))) :
+    0 < x ∧ |-Real.log x - -Real.log m| < ε := by
+  obtain ⟨hlo, hhi⟩ := abs_lt.mp he
+  have hl : m * Real.exp (-ε) < x := by linarith
+  have hx : 0 < x := (mul_pos hm (Real.exp_pos _)).trans hl
+  have hsum : 2 ≤ Real.exp ε + Real.exp (-ε) := by
+    linarith [Real.add_one_le_exp ε, Real.add_one_le_exp (-ε)]
+  have hu : x < m * Real.exp ε := by nlinarith only [hhi, mul_le_mul_of_nonneg_left hsum hm.le]
+  have h₁ := Real.log_lt_log (mul_pos hm (Real.exp_pos _)) hl
+  have h₂ := Real.log_lt_log hx hu
+  rw [Real.log_mul hm.ne' (Real.exp_pos _).ne', Real.log_exp] at h₁ h₂
+  exact ⟨hx, abs_lt.mpr ⟨by linarith, by linarith⟩⟩
+
+/-- Fix positive `m₀,C,ε,γ`. For a pair with positive projection variances `v,w`, let
+`m=(v−w)/4≥m₀` and `(v+w)/4≤C`. Assume the two sequences of squared projections
+`(Xᵢ+Yᵢ)²/v` and `(Xᵢ−Yᵢ)²/w` are each measurable, independent across sites and distributed
+as standard-normal squares. There is `κ>0` depending only on `m₀,C,ε,γ` such that for
+`n>0`, `k>0`, `κ log n ≤ k`, the probability of error at least `ε` in the negative log
+of the empirical product mean about `−log m` is at most `4 n^(−γ)`. No independence between
+the two projections is assumed. Nonpositive empirical means count as failures too.
+
+Sources: Mossel, Roch and Sly, proof of Proposition 1 and (11) (arXiv:1109.4668);
+polarization and the explicit failure event are derived here. -/
+theorem log_distance_concentration {m₀ C ε γ : ℝ} (hm₀ : 0 < m₀) (hC : 0 < C) (hε : 0 < ε)
+    (hγ : 0 < γ) : ∃ κ > 0, ∀ {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
+      [IsProbabilityMeasure μ] (X Y : ℕ → Ω → ℝ) (v w : ℝ), 0 < v → 0 < w →
+      m₀ ≤ (v - w) / 4 → (v + w) / 4 ≤ C →
+      let P := fun i ω => (X i ω + Y i ω) ^ 2 / v
+      let M := fun i ω => (X i ω - Y i ω) ^ 2 / w
+      (∀ i, Measurable (P i)) → (∀ i, Measurable (M i)) → iIndepFun P μ → iIndepFun M μ →
+      (∀ i, IdentDistrib (P i) (fun z : ℝ => z ^ 2) μ (gaussianReal 0 1)) →
+      (∀ i, IdentDistrib (M i) (fun z : ℝ => z ^ 2) μ (gaussianReal 0 1)) →
+      ∀ n k : ℕ, 0 < n → 0 < k → κ * Real.log n ≤ k →
+      let A := fun ω => (k : ℝ)⁻¹ * ∑ i ∈ Finset.range k, X i ω * Y i ω
+      μ.real {ω | A ω ≤ 0 ∨ ε ≤ |-Real.log (A ω) - -Real.log ((v - w) / 4)|} ≤
+        4 * (n : ℝ) ^ (-γ) := by
+  let a := 1 - Real.exp (-ε)
+  have ha : 0 < a := sub_pos.mpr (Real.exp_lt_one_iff.mpr (neg_neg_of_pos hε))
+  let δ := min (1 / 2 : ℝ) (m₀ * a / C)
+  have hδ : 0 < δ := lt_min (by norm_num) (div_pos (mul_pos hm₀ ha) hC)
+  have hδ₁ : δ < 1 := lt_of_le_of_lt (min_le_left _ _) (by norm_num)
+  have hδC : δ * C ≤ m₀ * a := (le_div_iff₀ hC).mp (min_le_right _ _)
+  obtain ⟨c, hc, hbound⟩ := gaussian_product_deviation hδ hδ₁
+  refine ⟨γ / c, div_pos hγ hc, ?_⟩
+  intro Ω _ μ _ X Y v w hv hw hm hsize P M hp hn hip hin hdp hdn n k hn' hk hbudget A
+  have htail := hbound μ X Y v w hv hw hp hn hip hin hdp hdn k hk
+  have herr : δ * (v + w) / 4 ≤ ((v - w) / 4) * a := by
+    calc δ * (v + w) / 4 = δ * ((v + w) / 4) := by ring
+         _ ≤ δ * C := mul_le_mul_of_nonneg_left hsize hδ.le
+         _ ≤ m₀ * a := hδC
+         _ ≤ _ := mul_le_mul_of_nonneg_right hm ha.le
+  refine le_trans (measureReal_mono (s₂ := {ω | δ * (v + w) / 4 ≤ |A ω - (v - w) / 4|}) ?_)
+    (htail.trans ?_)
+  · intro ω hω
+    change A ω ≤ 0 ∨ ε ≤ _ at hω
+    change δ * (v + w) / 4 ≤ _
+    by_contra! hsmall
+    have hg := log_distance_of_product_error (hm₀.trans_le hm) hε (hsmall.trans_le herr)
+    exact hω.elim (not_le_of_gt hg.1) (not_le_of_gt hg.2)
+  · have hnR : 0 < (n : ℝ) := by exact_mod_cast hn'
+    rw [Real.rpow_def_of_pos hnR]
+    apply mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_) (by norm_num)
+    have hscaled := mul_le_mul_of_nonneg_right hbudget hc.le
+    field_simp [hc.ne'] at hscaled
+    linarith
+
+/-- If both edge lengths `x,y` are at most `g < log √2`, the sum of squares of the unbiased
+minimum-norm weights is `1/(exp(-x)²+exp(-y)²) < 1`. This inequality does not require
+positive lengths; positivity is a separate hypothesis of the tree model.
+
+Sources: Mossel, Roch and Sly, proof of Proposition 3 and (9) (arXiv:1109.4668). -/
+theorem child_norm_contraction {x y g : ℝ} (hx : x ≤ g) (hy : y ≤ g)
+    (hg : g < Real.log (Real.sqrt 2)) :
+    1 / (Real.exp (-x) ^ 2 + Real.exp (-y) ^ 2) < 1 := by
+  have h := (one_lt_amplification_iff g).2 hg
+  have eqn (t : ℝ) : Real.exp (-t) ^ 2 = Real.exp (-2 * t) := by
+    rw [← Real.exp_nat_mul]
+    congr 1
+    ring
+  rw [eqn, eqn]
+  apply (div_lt_one (by positivity)).2
+  have hx' : Real.exp (-2 * g) ≤ Real.exp (-2 * x) := Real.exp_le_exp.mpr (by linarith)
+  have hy' : Real.exp (-2 * g) ≤ Real.exp (-2 * y) := Real.exp_le_exp.mpr (by linarith)
+  linarith
+
+/-- On a finite measure space, if two square-integrable child estimators each have variance
+at most `C` and their covariance cross term `2uv cov(Y,Z)` is at most `(1-u²-v²)C`,
+the linear parent estimator `uY+vZ` also has variance at most `C`. The covariance need
+not vanish; the multiplication by two is retained in the expansion.
+
+Sources: Mossel, Roch and Sly, proof of Proposition 3 (arXiv:1109.4668); derived here
+from the variance-of-a-sum identity. -/
+theorem variance_invariant {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsFiniteMeasure μ]
+    {Y Z : Ω → ℝ} (hY : MemLp Y 2 μ) (hZ : MemLp Z 2 μ) {C u v : ℝ}
+    (h₁ : variance Y μ ≤ C) (h₂ : variance Z μ ≤ C)
+    (hc : 2 * u * v * covariance Y Z μ ≤ (1 - u ^ 2 - v ^ 2) * C) :
+    variance (u • Y + v • Z) μ ≤ C := by
+  rw [variance_add (hY.const_mul u) (hZ.const_mul v), variance_smul, variance_smul,
+    covariance_smul_left, covariance_smul_right]
+  nlinarith only [mul_le_mul_of_nonneg_left h₁ (sq_nonneg u),
+    mul_le_mul_of_nonneg_left h₂ (sq_nonneg v), hc]
 
 /-- An estimator maps `k` observations of all `2^h` fixed leaf labels to a labelled weighted
 height-`h` dyadic tree, for each height and sample size. It has no access to latent states
