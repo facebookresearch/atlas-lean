@@ -25,11 +25,13 @@ minimiser on $[0, 1]$; as $d(q, q) = 0$, $d(p, q) > 0$ for every $p \ne q$. For 
 $p = q$ and $d(p, q) = \infty$ otherwise, by definition. So $d \ge 0$ and $d(p, q) = 0$ exactly when $p = q$, which
 also gives the unique minimiser $p$ of $d(p, \cdot)$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Binary Relative Entropy](binary-relative-entropy-2.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Real logarithm](../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
 
