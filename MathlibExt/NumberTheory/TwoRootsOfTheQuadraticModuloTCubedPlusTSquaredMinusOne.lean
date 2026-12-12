@@ -48,7 +48,7 @@ For $t$ the residue of $T$ modulo $T^3+T^2-1$ in characteristic three, the discr
 of $x^2+tx+t+1$ has quadratic character $+1$. Its roots are exactly $t^2+2t+2$ and $2t^2+1$.
 
 Source: K. Conrad, [*Quadratic reciprocity in odd characteristic*](https://kconrad.math.uconn.edu/blurbs/ugradnumthy/QRcharp.pdf),
-Example 4.1, p. 7. -/
+Example 4.1, p. 7 (the cardinality 27 is derived here). -/
 public theorem two_roots_of_the_quadratic_modulo_t_cubed_plus_t_squared_minus_one :
     let P : (ZMod 3)[X] := X^3+X^2-1; let t := AdjoinRoot.root P
     Irreducible P ∧ Nat.card (AdjoinRoot P)=27 ∧
