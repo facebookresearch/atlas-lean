@@ -10,7 +10,6 @@ module
 
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Calculus.FDeriv.Basic
-public import Mathlib.Analysis.ODE.Basic
 public import Domains.Biology.Dynamics.MichaelisMenten
 public import Mathlib.Data.EReal.Basic
 public import Mathlib.Order.Interval.Set.Basic
@@ -137,6 +136,14 @@ structure Kinetics where
   strictMono_sup₀ : StrictMonoOn (fun s₂ : ℝ ↦ supGrowth (fun s₀ ↦ μ₀ s₀ s₂)) (Ici 0)
   /-- H7: `s₂ ↦ μ₁(+∞, s₂)` is decreasing. -/
   strictAnti_sup₁ : StrictAntiOn (fun s₂ : ℝ ↦ supGrowth (fun s₁ ↦ μ₁ s₁ s₂)) (Ici 0)
+  /-- H7 (continuity used by the source): `s₂ ↦ μ₀(+∞, s₂)` is continuous on `[0, ∞)` as an
+  extended-real function, so that `μ₀(+∞, s₂⁰) = D + a₀` has a solution `s₂⁰(D)` whenever
+  `D + a₀ < μ₀(+∞, +∞)`. -/
+  continuousOn_sup₀ : ContinuousOn (fun s₂ : ℝ ↦ supGrowth (fun s₀ ↦ μ₀ s₀ s₂)) (Ici 0)
+  /-- H7 (continuity used by the source): `s₂ ↦ μ₁(+∞, s₂)` is continuous on `[0, ∞)` as an
+  extended-real function, so that `μ₁(+∞, s₂¹) = D + a₁` has a solution `s₂¹(D)` whenever
+  `D + a₁ < μ₁(+∞, 0)`. -/
+  continuousOn_sup₁ : ContinuousOn (fun s₂ : ℝ ↦ supGrowth (fun s₁ ↦ μ₁ s₁ s₂)) (Ici 0)
 
 namespace Kinetics
 
@@ -219,17 +226,22 @@ theorem washout_isSteadyState (k : Kinetics) (ω D a₀ a₁ a₂ : ℝ) {s₀in
 
 /-! ### The inverse growth functions of Lemma 1 -/
 
-/-- **`M₀(y, s₂)`:** the inverse of `s₀ ↦ μ₀(s₀, s₂)` on `[0, ∞)`, so `M₀(μ₀(s₀, s₂), s₂) = s₀`
-(`M₀_μ₀`) and `μ₀(M₀(y, s₂), s₂) = y` for `0 ≤ y < μ₀(+∞, s₂)` (`μ₀_M₀`). Outside the range
-the value is arbitrary. -/
+/-- **`M₀(y, s₂)`:** a preimage of `y` in `[0, ∞)` under `s₀ ↦ μ₀(s₀, s₂)`, chosen by
+`Function.invFunOn`; an arbitrary value if there is none. For `s₂ > 0` the preimage is unique, so
+`M₀(μ₀(s₀, s₂), s₂) = s₀` for `s₀ ≥ 0` (`M₀_μ₀`), and `μ₀(M₀(y, s₂), s₂) = y` for `s₂ ≥ 0` and
+`0 ≤ y < μ₀(+∞, s₂)` (`μ₀_M₀`): this is the inverse of Lemma 1 on its range. -/
 noncomputable def M₀ (k : Kinetics) (y s₂ : ℝ) : ℝ :=
   Function.invFunOn (fun s₀ ↦ k.μ₀ s₀ s₂) (Ici 0) y
 
-/-- **`M₁(y, s₂)`:** the inverse of `s₁ ↦ μ₁(s₁, s₂)` on `[0, ∞)` (`μ₁_M₁`, `M₁_μ₁`). -/
+/-- **`M₁(y, s₂)`:** a preimage of `y` in `[0, ∞)` under `s₁ ↦ μ₁(s₁, s₂)`, chosen by
+`Function.invFunOn`; arbitrary if there is none. For `s₂ > 0` it is the unique one, the inverse of
+Lemma 1 on its range (`μ₁_M₁`, `M₁_μ₁`). -/
 noncomputable def M₁ (k : Kinetics) (y s₂ : ℝ) : ℝ :=
   Function.invFunOn (fun s₁ ↦ k.μ₁ s₁ s₂) (Ici 0) y
 
-/-- **`M₂(y)`:** the inverse of `s₂ ↦ μ₂(s₂)` on `[0, ∞)` (`μ₂_M₂`, `M₂_μ₂`). -/
+/-- **`M₂(y)`:** the preimage of `y` in `[0, ∞)` under `s₂ ↦ μ₂(s₂)`, chosen by
+`Function.invFunOn`; arbitrary if there is none. It is the unique one and the inverse of Lemma 1
+on its range (`μ₂_M₂`, `M₂_μ₂`). -/
 noncomputable def M₂ (k : Kinetics) (y : ℝ) : ℝ :=
   Function.invFunOn k.μ₂ (Ici 0) y
 
@@ -311,8 +323,9 @@ theorem M₂_μ₂ (k : Kinetics) {s₂ : ℝ} (hs₂ : 0 ≤ s₂) : M₂ k (k.
 
 /-! ### The functions `ψ`, `F₁`, `F₂`, `F₃` and `F₄` -/
 
-/-- **`ψ(s₂, D)`**, equation (29): `M₀(D + a₀, s₂) + (M₁(D + a₁, s₂) + s₂) / (1 - ω)`. The steady
-states of type `SS₂` are the solutions of `ψ(s₂, D) = s₀ⁱⁿ` (equation (41)). -/
+/-- **`ψ(s₂, D)`**, equation (29): `M₀(D + a₀, s₂) + (M₁(D + a₁, s₂) + s₂) / (1 - ω)`. Meaningful
+for `ω < 1` and `s₂` in the `window`; there the steady states of type `SS₂` are the solutions of
+`ψ(s₂, D) = s₀ⁱⁿ` (equation (41)). -/
 noncomputable def psi (k : Kinetics) (ω a₀ a₁ D s₂ : ℝ) : ℝ :=
   M₀ k (D + a₀) s₂ + (M₁ k (D + a₁) s₂ + s₂) / (1 - ω)
 
@@ -330,7 +343,7 @@ def I₁ (k : Kinetics) (a₀ a₁ : ℝ) : Set ℝ :=
   {D | 0 ≤ D ∧ (window k a₀ a₁ D).Nonempty}
 
 /-- **`F₁(D)`**, equation (30): the infimum of `ψ(·, D)` on the window, `ψ(s̄₂(D), D)` under H8.
-Meaningful for `D ∈ I₁`. -/
+Meaningful for `ω < 1` and `D ∈ I₁`. -/
 noncomputable def F₁ (k : Kinetics) (ω a₀ a₁ D : ℝ) : ℝ :=
   sInf (psi k ω a₀ a₁ D '' window k a₀ a₁ D)
 
@@ -517,46 +530,49 @@ theorem vectorField_ss3Point (k : Kinetics) {ω D a₀ a₁ a₂ s₀in : ℝ} (
 
 /-! ### Local stability -/
 
-/-- **The Jacobian matrix** of a vector field `F` on `Fin 6 → ℝ` at `x`: the matrix of the
+/-- **The Jacobian matrix** of a vector field `F` on `ι → ℝ` at `x`: the matrix of the
 Fréchet derivative (zero if `F` is not differentiable at `x`). -/
-noncomputable def jacobian (F : (Fin 6 → ℝ) → Fin 6 → ℝ) (x : Fin 6 → ℝ) :
-    Matrix (Fin 6) (Fin 6) ℝ :=
-  LinearMap.toMatrix' (fderiv ℝ F x : (Fin 6 → ℝ) →ₗ[ℝ] Fin 6 → ℝ)
+noncomputable def jacobian {ι : Type*} [Fintype ι] [DecidableEq ι] (F : (ι → ℝ) → ι → ℝ)
+    (x : ι → ℝ) : Matrix ι ι ℝ :=
+  LinearMap.toMatrix' (fderiv ℝ F x : (ι → ℝ) →ₗ[ℝ] ι → ℝ)
 
 /-- **Local stability of a steady state**, as in the source: every eigenvalue of the Jacobian
 matrix at `x` has negative real part (the source's stability conditions are Routh–Hurwitz
 conditions and eigenvalue signs). A steady state with an eigenvalue of real part zero is not
 stable in this sense. -/
-def IsLinearlyStable (F : (Fin 6 → ℝ) → Fin 6 → ℝ) (x : Fin 6 → ℝ) : Prop :=
+def IsLinearlyStable {ι : Type*} [Fintype ι] [DecidableEq ι] (F : (ι → ℝ) → ι → ℝ)
+    (x : ι → ℝ) : Prop :=
   (jacobian F x).IsHurwitz
 
 /-- **Instability of a steady state**: some eigenvalue of the Jacobian matrix at `x` has positive
 real part. -/
-def IsLinearlyUnstable (F : (Fin 6 → ℝ) → Fin 6 → ℝ) (x : Fin 6 → ℝ) : Prop :=
+def IsLinearlyUnstable {ι : Type*} [Fintype ι] [DecidableEq ι] (F : (ι → ℝ) → ι → ℝ)
+    (x : ι → ℝ) : Prop :=
   ∃ μ ∈ spectrum ℂ ((jacobian F x).map (algebraMap ℝ ℂ)), 0 < μ.re
 
 /-! ### Monod growth is an instance -/
 
-section Monod
+namespace Monod
 
 open MathlibExt.Biology.Dynamics.MichaelisMenten (mmRate mmRate_strictMono mmRate_lt tendsto_mmRate)
 open Filter
 open scoped Topology
 
 /-- The Michaelis–Menten rate is positive for positive arguments. -/
-theorem mmRate_pos {V K s : ℝ} (hV : 0 < V) (hK : 0 < K) (hs : 0 < s) : 0 < mmRate V K s := by
+theorem mmRate_pos {V K s : ℝ} (hV : 0 < V) (hK : 0 < K) (hs : 0 < s) :
+    0 < mmRate V K s := by
   unfold mmRate; positivity
 
-/-- The derivative of the Michaelis–Menten rate `V s / (K + s)`. -/
-theorem hasDerivAt_mmRate {V K s : ℝ} (hs : 0 < K + s) :
+/-- The derivative of the Michaelis–Menten rate `V s / (K + s)` where `K + s ≠ 0`. -/
+theorem hasDerivAt_mmRate {V K s : ℝ} (hs : K + s ≠ 0) :
     HasDerivAt (mmRate V K) (V * K / (K + s) ^ 2) s := by
-  have h := ((hasDerivAt_id' s).const_mul V).div ((hasDerivAt_id' s).const_add K) hs.ne'
+  have h := ((hasDerivAt_id' s).const_mul V).div ((hasDerivAt_id' s).const_add K) hs
   exact h.congr_deriv (by ring)
 
 /-- The Michaelis–Menten rate has a positive derivative where `K + s > 0`. -/
 theorem deriv_mmRate_pos {V K s : ℝ} (hV : 0 < V) (hK : 0 < K) (hs : 0 < K + s) :
     0 < deriv (mmRate V K) s := by
-  rw [(hasDerivAt_mmRate hs).deriv]; positivity
+  rw [(hasDerivAt_mmRate hs.ne').deriv]; positivity
 
 /-- The Michaelis–Menten rate is `C¹` on `(-K, ∞)`. -/
 theorem contDiffOn_mmRate (V K : ℝ) : ContDiffOn ℝ 1 (mmRate V K) (Ioi (-K)) := by
@@ -569,12 +585,12 @@ theorem contDiffOn_mmRate (V K : ℝ) : ContDiffOn ℝ 1 (mmRate V K) (Ioi (-K))
 /-- The product-inhibition factor `s ↦ 1 / (1 + s / Kᵢ)` of the second organism's growth. -/
 noncomputable def inhibition (Kᵢ s : ℝ) : ℝ := 1 / (1 + s / Kᵢ)
 
-/-- The derivative of the inhibition factor. -/
-theorem hasDerivAt_inhibition {Kᵢ s : ℝ} (hs : 0 < 1 + s / Kᵢ) :
+/-- The derivative of the inhibition factor where `1 + s / Kᵢ ≠ 0`. -/
+theorem hasDerivAt_inhibition {Kᵢ s : ℝ} (hs : 1 + s / Kᵢ ≠ 0) :
     HasDerivAt (inhibition Kᵢ) (-(1 / Kᵢ) / (1 + s / Kᵢ) ^ 2) s := by
   have h : HasDerivAt (fun u : ℝ ↦ 1 + u / Kᵢ) (1 / Kᵢ) s :=
     ((hasDerivAt_id' s).div_const Kᵢ).const_add 1
-  have h2 := h.inv hs.ne'
+  have h2 := h.inv hs
   have h3 : (fun u : ℝ ↦ 1 + u / Kᵢ)⁻¹ = inhibition Kᵢ := by
     ext u; simp [inhibition]
   rw [h3] at h2
@@ -628,9 +644,9 @@ functions of the source's equation (23),
 `μ₀(s₀, s₂) = m₀ s₀ / (K₀ + s₀) · s₂ / (L₀ + s₂)`,
 `μ₁(s₁, s₂) = m₁ s₁ / (K₁ + s₁) · 1 / (1 + s₂ / Kᵢ)` and `μ₂(s₂) = m₂ s₂ / (K₂ + s₂)` form a
 `Kinetics`: the class is not vacuous. -/
-noncomputable def monodKinetics (m₀ K₀ L₀ m₁ K₁ Kᵢ m₂ K₂ : ℝ) (hm₀ : 0 < m₀) (hK₀ : 0 < K₀)
-    (hL₀ : 0 < L₀) (hm₁ : 0 < m₁) (hK₁ : 0 < K₁) (hKᵢ : 0 < Kᵢ) (hm₂ : 0 < m₂) (hK₂ : 0 < K₂) :
-    Kinetics where
+noncomputable def monodKinetics (m₀ K₀ L₀ m₁ K₁ Kᵢ m₂ K₂ : ℝ) (hm₀ : 0 < m₀)
+    (hK₀ : 0 < K₀) (hL₀ : 0 < L₀) (hm₁ : 0 < m₁) (hK₁ : 0 < K₁) (hKᵢ : 0 < Kᵢ) (hm₂ : 0 < m₂)
+    (hK₂ : 0 < K₂) : Kinetics where
   μ₀ s₀ s₂ := mmRate m₀ K₀ s₀ * mmRate 1 L₀ s₂
   μ₁ s₁ s₂ := mmRate m₁ K₁ s₁ * inhibition Kᵢ s₂
   μ₂ s₂ := mmRate m₂ K₂ s₂
@@ -659,22 +675,22 @@ noncomputable def monodKinetics (m₀ K₀ L₀ m₁ K₁ Kᵢ m₂ K₂ : ℝ) 
   pos₂ _ h := mmRate_pos hm₂ hK₂ h
   zero₂ := by simp [mmRate]
   deriv₀_s₀ s₀ s₂ h₀ h₂ := by
-    have h := (hasDerivAt_mmRate (V := m₀) (by linarith : 0 < K₀ + s₀)).mul_const
+    have h := (hasDerivAt_mmRate (V := m₀) (by linarith : 0 < K₀ + s₀).ne').mul_const
       (mmRate 1 L₀ s₂)
     rw [h.deriv]
     exact mul_pos (by positivity) (mmRate_pos one_pos hL₀ h₂)
   deriv₀_s₂ s₀ s₂ h₀ h₂ := by
-    have h := (hasDerivAt_mmRate (V := 1) (by linarith : 0 < L₀ + s₂)).const_mul
+    have h := (hasDerivAt_mmRate (V := 1) (by linarith : 0 < L₀ + s₂).ne').const_mul
       (mmRate m₀ K₀ s₀)
     rw [h.deriv]
     exact mul_pos (mmRate_pos hm₀ hK₀ h₀) (by positivity)
   deriv₁_s₁ s₁ s₂ h₁ h₂ := by
-    have h := (hasDerivAt_mmRate (V := m₁) (by linarith : 0 < K₁ + s₁)).mul_const
+    have h := (hasDerivAt_mmRate (V := m₁) (by linarith : 0 < K₁ + s₁).ne').mul_const
       (inhibition Kᵢ s₂)
     rw [h.deriv]
     exact mul_pos (by positivity) (inhibition_pos hKᵢ h₂.le)
   deriv₁_s₂ s₁ s₂ h₁ h₂ := by
-    have h := (hasDerivAt_inhibition (Kᵢ := Kᵢ) (by positivity : 0 < 1 + s₂ / Kᵢ)).const_mul
+    have h := (hasDerivAt_inhibition (Kᵢ := Kᵢ) (by positivity : 0 < 1 + s₂ / Kᵢ).ne').const_mul
       (mmRate m₁ K₁ s₁)
     rw [h.deriv]
     exact mul_neg_of_pos_of_neg (mmRate_pos hm₁ hK₁ h₁)
@@ -691,6 +707,26 @@ noncomputable def monodKinetics (m₀ K₀ L₀ m₁ K₁ Kᵢ m₂ K₂ : ℝ) 
       supGrowth_mul hcb hA (tendsto_mmRate m₀ K₀)]
     exact EReal.coe_lt_coe_iff.mpr
       (mul_lt_mul_of_pos_left (mmRate_strictMono one_pos hL₀ ha hb hab) hm₀)
+  continuousOn_sup₀ := by
+    have h : ∀ s ∈ Ici (0 : ℝ), supGrowth (fun s₀ ↦ mmRate m₀ K₀ s₀ * mmRate 1 L₀ s) =
+        ((m₀ * mmRate 1 L₀ s : ℝ) : EReal) := fun s hs ↦ by
+      have hs' : (0 : ℝ) ≤ s := hs
+      exact supGrowth_mul (by unfold mmRate; positivity)
+        (fun t ht ↦ (mmRate_lt hm₀ hK₀ ht).le) (tendsto_mmRate m₀ K₀)
+    have hc : ContinuousOn (fun s : ℝ ↦ m₀ * mmRate 1 L₀ s) (Ici 0) :=
+      continuousOn_const.mul ((contDiffOn_mmRate 1 L₀).continuousOn.mono
+        (Ici_subset_Ioi.mpr (by linarith)))
+    exact (continuous_coe_real_ereal.comp_continuousOn hc).congr h
+  continuousOn_sup₁ := by
+    have h : ∀ s ∈ Ici (0 : ℝ), supGrowth (fun s₁ ↦ mmRate m₁ K₁ s₁ * inhibition Kᵢ s) =
+        ((m₁ * inhibition Kᵢ s : ℝ) : EReal) := fun s hs ↦ by
+      have hs' : (0 : ℝ) ≤ s := hs
+      exact supGrowth_mul (inhibition_pos hKᵢ hs').le
+        (fun t ht ↦ (mmRate_lt hm₁ hK₁ ht).le) (tendsto_mmRate m₁ K₁)
+    have hc : ContinuousOn (fun s : ℝ ↦ m₁ * inhibition Kᵢ s) (Ici 0) :=
+      continuousOn_const.mul ((contDiffOn_inhibition hKᵢ).continuousOn.mono
+        (Ici_subset_Ioi.mpr (by linarith)))
+    exact (continuous_coe_real_ereal.comp_continuousOn hc).congr h
   strictAnti_sup₁ := by
     intro a ha b hb hab
     have ha' : (0 : ℝ) ≤ a := ha

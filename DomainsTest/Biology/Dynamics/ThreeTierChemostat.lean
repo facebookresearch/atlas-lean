@@ -21,6 +21,7 @@ the vector field. The nominal yields of the source give `ω ≈ 0.53`. -/
 namespace DomainsTest.Biology.Dynamics.ThreeTierChemostat
 
 open Domains.Biology.Dynamics.ThreeTierChemostat
+open Domains.Biology.Dynamics.ThreeTierChemostat.Monod
 open MathlibExt.Biology.Dynamics.MichaelisMenten (mmRate mmRate_lt tendsto_mmRate)
 open Set
 
@@ -112,5 +113,12 @@ example (ω s₀in : ℝ) :
 /-- The `SS₃` point's hydrogen component is the break-even concentration `M₂(D) = 1/4`. -/
 example (ω s₀in : ℝ) : ss3Point kin ω (1 / 5) 0 0 0 s₀in 5 = 1 / 4 := by
   rw [ss3Point_five, add_zero, M₂_fifth]
+
+/-- The explicit `SS₂` point at `s₂ = 1/4` and the inflow `s₀ⁱⁿ = ψ(1/4, D)` is a zero of the
+vector field, for every `ω ≠ 1`: the hypotheses of `vectorField_ss2Point` are satisfiable. -/
+example (ω : ℝ) (hω : ω ≠ 1) :
+    vectorField kin ω (1 / 5) 0 0 0 (psi kin ω 0 0 (1 / 5) (1 / 4))
+      (ss2Point kin (1 / 5) 0 0 (psi kin ω 0 0 (1 / 5) (1 / 4)) (1 / 4)) = 0 :=
+  vectorField_ss2Point kin (by norm_num) (by norm_num) hω quarter_mem_window rfl
 
 end DomainsTest.Biology.Dynamics.ThreeTierChemostat

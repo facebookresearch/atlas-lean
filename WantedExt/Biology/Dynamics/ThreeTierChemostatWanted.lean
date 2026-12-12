@@ -9,6 +9,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.Dynamics.ThreeTierChemostat
+public import Mathlib.Analysis.ODE.Basic
 
 /-!
 # Steady states and stability of a three-tiered microbial food web in the chemostat
@@ -45,36 +46,40 @@ theorem_wanted solution_nonneg_bounded (k : Kinetics) {ω D a₀ a₁ a₂ s₀i
     (∀ t, 0 ≤ t → ∀ i, 0 ≤ x t i) ∧ ∃ C : ℝ, ∀ t, 0 ≤ t → ∀ i, |x t i| ≤ C
 
 /-- **Lemma 2: a steady state with `x₀ = 0` or `x₁ = 0` is washout.** The only (nonnegative)
-steady state of the system with `x₀ = 0` or `x₁ = 0` is the washout state `SS₁` (`washout`), at
-every dilution rate `D > 0` and for all maintenance rates `aᵢ ≥ 0`. -/
+steady state of the system with `x₀ = 0` or `x₁ = 0` is the washout state `SS₁` (`washout`), for
+`ω > 0`, every dilution rate `D > 0`, all maintenance rates `aᵢ ≥ 0` and `s₀ⁱⁿ > 0`. -/
 theorem_wanted eq_washout_of_x₀_eq_zero_or_x₁_eq_zero (k : Kinetics) {ω D a₀ a₁ a₂ s₀in : ℝ}
     (hp : Operating ω D a₀ a₁ a₂ s₀in) {x : Fin 6 → ℝ}
     (hx : IsSteadyState k ω D a₀ a₁ a₂ s₀in x) (h : x 0 = 0 ∨ x 1 = 0) :
     x = washout s₀in
 
 /-- **Lemma 2: the washout steady state is always locally stable.** At every dilution rate
-`D > 0` and for all maintenance rates `aᵢ ≥ 0`, every eigenvalue of the Jacobian matrix at the
-washout state has negative real part (the source's Jacobian there is diagonal with entries
+`D > 0`, for all maintenance rates `aᵢ ≥ 0`, `ω > 0` and `s₀ⁱⁿ > 0`, every eigenvalue of the
+Jacobian matrix at the washout state has negative real part (the source's Jacobian there is
+diagonal with entries
 `-D - a₀`, `-D - a₁`, `-D - a₂`, `-D`, `-D`, `-D`). -/
 theorem_wanted isLinearlyStable_washout (k : Kinetics) {ω D a₀ a₁ a₂ s₀in : ℝ}
     (hp : Operating ω D a₀ a₁ a₂ s₀in) :
     IsLinearlyStable (vectorField k ω D a₀ a₁ a₂ s₀in) (washout s₀in)
 
-/-- **Lemma 3: no `SS₂` steady state if `ω ≥ 1`.** -/
+/-- **Lemma 3: no `SS₂` steady state if `ω ≥ 1`.** Parameters are those of `Operating`: `ω > 0`,
+`D > 0`, `aᵢ ≥ 0`, `s₀ⁱⁿ > 0`. -/
 theorem_wanted not_exists_isSS2_of_one_le (k : Kinetics) {ω D a₀ a₁ a₂ s₀in : ℝ}
     (hp : Operating ω D a₀ a₁ a₂ s₀in) (hω : 1 ≤ ω) :
     ¬ ∃ x, IsSS2 k ω D a₀ a₁ a₂ s₀in x
 
 /-- **Lemma 3: existence of `SS₂`.** If `ω < 1`, an `SS₂` steady state (`x₀, x₁ > 0`, `x₂ = 0`)
 exists if and only if `D ∈ I₁` (the window of admissible hydrogen concentrations is nonempty)
-and `s₀ⁱⁿ ≥ F₁(D)`, the infimum of `ψ(·, D)` on the window. -/
+and `s₀ⁱⁿ ≥ F₁(D)`, the infimum of `ψ(·, D)` on the window. Parameters are those of `Operating`:
+`ω > 0`, `D > 0`, `aᵢ ≥ 0`, `s₀ⁱⁿ > 0`. -/
 theorem_wanted exists_isSS2_iff (k : Kinetics) {ω D a₀ a₁ a₂ s₀in : ℝ}
     (hp : Operating ω D a₀ a₁ a₂ s₀in) (hω : ω < 1) :
     (∃ x, IsSS2 k ω D a₀ a₁ a₂ s₀in x) ↔ D ∈ I₁ k a₀ a₁ ∧ F₁ k ω a₀ a₁ D ≤ s₀in
 
 /-- **Lemma 3: each solution of `ψ(s₂) = s₀ⁱⁿ` gives an `SS₂` steady state.** If `ω < 1` and
 `s₂` lies in the window with `ψ(s₂, D) = s₀ⁱⁿ` (equation (41)), then the point `ss2Point` of
-equation (42) is an `SS₂` steady state. -/
+equation (42) is an `SS₂` steady state. Parameters are those of `Operating`: `ω > 0`, `D > 0`,
+`aᵢ ≥ 0`, `s₀ⁱⁿ > 0`. -/
 theorem_wanted isSS2_ss2Point (k : Kinetics) {ω D a₀ a₁ a₂ s₀in s₂ : ℝ}
     (hp : Operating ω D a₀ a₁ a₂ s₀in) (hω : ω < 1) (hs₂ : s₂ ∈ window k a₀ a₁ D)
     (hψ : psi k ω a₀ a₁ D s₂ = s₀in) :
@@ -82,21 +87,23 @@ theorem_wanted isSS2_ss2Point (k : Kinetics) {ω D a₀ a₁ a₂ s₀in s₂ : 
 
 /-- **Lemma 3: every `SS₂` steady state arises this way.** Its hydrogen concentration `s₂ = x 5`
 lies in the window and solves `ψ(s₂, D) = s₀ⁱⁿ`, and it is the point `ss2Point` of
-equation (42). -/
+equation (42). Parameters are those of `Operating`: `ω > 0`, `D > 0`, `aᵢ ≥ 0`, `s₀ⁱⁿ > 0`. -/
 theorem_wanted eq_ss2Point_of_isSS2 (k : Kinetics) {ω D a₀ a₁ a₂ s₀in : ℝ}
     (hp : Operating ω D a₀ a₁ a₂ s₀in) {x : Fin 6 → ℝ}
     (hx : IsSS2 k ω D a₀ a₁ a₂ s₀in x) :
     x 5 ∈ window k a₀ a₁ D ∧ psi k ω a₀ a₁ D (x 5) = s₀in ∧
       x = ss2Point k D a₀ a₁ s₀in (x 5)
 
-/-- **Lemma 4: no `SS₃` steady state if `ω ≥ 1`.** -/
+/-- **Lemma 4: no `SS₃` steady state if `ω ≥ 1`.** Parameters are those of `Operating`: `ω > 0`,
+`D > 0`, `aᵢ ≥ 0`, `s₀ⁱⁿ > 0`. -/
 theorem_wanted not_exists_isSS3_of_one_le (k : Kinetics) {ω D a₀ a₁ a₂ s₀in : ℝ}
     (hp : Operating ω D a₀ a₁ a₂ s₀in) (hω : 1 ≤ ω) :
     ¬ ∃ x, IsSS3 k ω D a₀ a₁ a₂ s₀in x
 
 /-- **Lemma 4: existence of `SS₃`.** If `ω < 1`, an `SS₃` steady state (`x₀, x₁, x₂ > 0`) exists if
 and only if `D ∈ I₂` (the break-even concentration `M₂(D + a₂)` exists and lies in the window) and
-`s₀ⁱⁿ > F₂(D) = ψ(M₂(D + a₂), D)`. -/
+`s₀ⁱⁿ > F₂(D) = ψ(M₂(D + a₂), D)`. Parameters are those of `Operating`: `ω > 0`, `D > 0`, `aᵢ ≥ 0`,
+`s₀ⁱⁿ > 0`. -/
 theorem_wanted exists_isSS3_iff (k : Kinetics) {ω D a₀ a₁ a₂ s₀in : ℝ}
     (hp : Operating ω D a₀ a₁ a₂ s₀in) (hω : ω < 1) :
     (∃ x, IsSS3 k ω D a₀ a₁ a₂ s₀in x) ↔
@@ -104,30 +111,36 @@ theorem_wanted exists_isSS3_iff (k : Kinetics) {ω D a₀ a₁ a₂ s₀in : ℝ
 
 /-- **Lemma 4: the `SS₃` steady state is unique and explicit.** If `ω < 1`, `D ∈ I₂` and
 `s₀ⁱⁿ > F₂(D)`, then `ss3Point` (equations (43)–(44), with the break-even concentrations
-`s₂ = M₂(D + a₂)`) is an `SS₃` steady state, and it is the only `SS₃` steady state. -/
+`s₂ = M₂(D + a₂)`) is an `SS₃` steady state, and it is the only `SS₃` steady state. Parameters are
+those of `Operating`: `ω > 0`, `D > 0`, `aᵢ ≥ 0`, `s₀ⁱⁿ > 0`. -/
 theorem_wanted isSS3_ss3Point_unique (k : Kinetics) {ω D a₀ a₁ a₂ s₀in : ℝ}
     (hp : Operating ω D a₀ a₁ a₂ s₀in) (hω : ω < 1) (hD : D ∈ I₂ k a₀ a₁ a₂)
     (hF : F₂ k ω a₀ a₁ a₂ D < s₀in) :
     IsSS3 k ω D a₀ a₁ a₂ s₀in (ss3Point k ω D a₀ a₁ a₂ s₀in) ∧
       ∀ x, IsSS3 k ω D a₀ a₁ a₂ s₀in x → x = ss3Point k ω D a₀ a₁ a₂ s₀in
 
-/-- **Remark 1: two solutions of `ψ(s₂) = s₀ⁱⁿ`.** If `ω < 1`, `s̄₂` is the minimiser of
-`ψ(·, D)` on the window (hypothesis H8) and `s₀ⁱⁿ > F₁(D)`, then `ψ(s₂, D) = s₀ⁱⁿ` has exactly two
-solutions `s₂♭ < s̄₂ < s₂♯` in the window; they give the steady states `SS₂♭` and `SS₂♯`. -/
-theorem_wanted psi_eq_two_solutions (k : Kinetics) {ω D a₀ a₁ s₀in sbar : ℝ} (hω : ω < 1)
+/-- **Remark 1: two solutions of `ψ(s₂) = s₀ⁱⁿ`.** If `0 < ω < 1`, `D > 0`, `a₀, a₁ ≥ 0`, `s̄₂` is
+the minimiser of `ψ(·, D)` on the window (hypothesis H8) and `s₀ⁱⁿ > F₁(D)`, then
+`ψ(s₂, D) = s₀ⁱⁿ` has exactly two solutions `s₂♭ < s̄₂ < s₂♯` in the window; they give the steady
+states `SS₂♭` and `SS₂♯`. -/
+theorem_wanted psi_eq_two_solutions (k : Kinetics) {ω D a₀ a₁ s₀in sbar : ℝ} (hω₀ : 0 < ω)
+    (hω : ω < 1) (hD : 0 < D) (ha₀ : 0 ≤ a₀) (ha₁ : 0 ≤ a₁)
     (hmin : IsMinimiser k ω a₀ a₁ D sbar) (hF : F₁ k ω a₀ a₁ D < s₀in) :
     ∃ sFlat sSharp : ℝ, sFlat < sbar ∧ sbar < sSharp ∧
       {s₂ ∈ window k a₀ a₁ D | psi k ω a₀ a₁ D s₂ = s₀in} = {sFlat, sSharp}
 
-/-- **Remark 1: one solution when `s₀ⁱⁿ = F₁(D)`.** Under the same hypotheses, if `s₀ⁱⁿ = F₁(D)`
-the only solution of `ψ(s₂, D) = s₀ⁱⁿ` in the window is `s̄₂`: `SS₂♭` and `SS₂♯` coalesce. -/
-theorem_wanted psi_eq_unique_solution (k : Kinetics) {ω D a₀ a₁ s₀in sbar : ℝ} (hω : ω < 1)
+/-- **Remark 1: one solution when `s₀ⁱⁿ = F₁(D)`.** Under the same hypotheses
+(`0 < ω < 1`, `D > 0`, `a₀, a₁ ≥ 0`, `s̄₂` the minimiser of `ψ(·, D)`), if `s₀ⁱⁿ = F₁(D)` the only
+solution of `ψ(s₂, D) = s₀ⁱⁿ` in the window is `s̄₂`: `SS₂♭` and `SS₂♯` coalesce. -/
+theorem_wanted psi_eq_unique_solution (k : Kinetics) {ω D a₀ a₁ s₀in sbar : ℝ} (hω₀ : 0 < ω)
+    (hω : ω < 1) (hD : 0 < D) (ha₀ : 0 ≤ a₀) (ha₁ : 0 ≤ a₁)
     (hmin : IsMinimiser k ω a₀ a₁ D sbar) (hF : F₁ k ω a₀ a₁ D = s₀in) :
     {s₂ ∈ window k a₀ a₁ D | psi k ω a₀ a₁ D s₂ = s₀in} = {sbar}
 
 /-- **Proposition 2: stability of `SS₂` without maintenance.** For `a₀ = a₁ = a₂ = 0`, an `SS₂`
 steady state `x` is locally stable if and only if `μ₂(s₂) < D` and `∂ψ/∂s₂ (s₂, D) > 0`, where
-`s₂ = x 5`. -/
+`s₂ = x 5`. Parameters are those of `Operating` with `a₀ = a₁ = a₂ = 0`: `ω > 0`, `D > 0`,
+`s₀ⁱⁿ > 0`. -/
 theorem_wanted isLinearlyStable_isSS2_iff (k : Kinetics) {ω D s₀in : ℝ}
     (hp : Operating ω D 0 0 0 s₀in) {x : Fin 6 → ℝ} (hx : IsSS2 k ω D 0 0 0 s₀in x) :
     IsLinearlyStable (vectorField k ω D 0 0 0 s₀in) x ↔
@@ -135,7 +148,8 @@ theorem_wanted isLinearlyStable_isSS2_iff (k : Kinetics) {ω D s₀in : ℝ}
 
 /-- **Proposition 2: `SS₂♭` is always unstable.** For `a₀ = a₁ = a₂ = 0`, `s̄₂` the minimiser of
 `ψ(·, D)` (H8) and an `SS₂` steady state with `s₂ < s̄₂`, some eigenvalue of the Jacobian has
-positive real part. -/
+positive real part. Parameters are those of `Operating` with `a₀ = a₁ = a₂ = 0`: `ω > 0`, `D > 0`,
+`s₀ⁱⁿ > 0`. -/
 theorem_wanted isLinearlyUnstable_isSS2_of_lt (k : Kinetics) {ω D s₀in sbar : ℝ}
     (hp : Operating ω D 0 0 0 s₀in) (hmin : IsMinimiser k ω 0 0 D sbar) {x : Fin 6 → ℝ}
     (hx : IsSS2 k ω D 0 0 0 s₀in x) (hlt : x 5 < sbar) :
@@ -143,27 +157,29 @@ theorem_wanted isLinearlyUnstable_isSS2_of_lt (k : Kinetics) {ω D s₀in sbar :
 
 /-- **Proposition 2: stability of `SS₂♯`.** For `a₀ = a₁ = a₂ = 0`, `s̄₂` the minimiser of
 `ψ(·, D)` (H8) and an `SS₂` steady state with `s̄₂ < s₂`, the steady state is locally stable if
-and only if `μ₂(s₂) < D`. -/
+and only if `μ₂(s₂) < D`. Parameters are those of `Operating` with `a₀ = a₁ = a₂ = 0`: `ω > 0`,
+`D > 0`, `s₀ⁱⁿ > 0`. -/
 theorem_wanted isLinearlyStable_isSS2_iff_of_gt (k : Kinetics) {ω D s₀in sbar : ℝ}
     (hp : Operating ω D 0 0 0 s₀in) (hmin : IsMinimiser k ω 0 0 D sbar) {x : Fin 6 → ℝ}
     (hx : IsSS2 k ω D 0 0 0 s₀in x) (hgt : sbar < x 5) :
     IsLinearlyStable (vectorField k ω D 0 0 0 s₀in) x ↔ k.μ₂ (x 5) < D
 
 /-- **Proposition 2: `SS₂♯` is unstable when `SS₃` exists.** For `a₀ = a₁ = a₂ = 0`, `s̄₂` the
-minimiser of `ψ(·, D)` (H8), an `SS₂` steady state with `s̄₂ < s₂` and an `SS₃` steady state,
-the `SS₂` steady state is not locally stable. -/
-theorem_wanted not_isLinearlyStable_isSS2_of_exists_isSS3 (k : Kinetics) {ω D s₀in sbar : ℝ}
+minimiser of `ψ(·, D)` (H8), an `SS₂` steady state with `s̄₂ < s₂` and an `SS₃` steady state, some
+eigenvalue of the Jacobian at the `SS₂` steady state has positive real part. """+STAND0+""" -/
+theorem_wanted isLinearlyUnstable_isSS2_of_exists_isSS3 (k : Kinetics) {ω D s₀in sbar : ℝ}
     (hp : Operating ω D 0 0 0 s₀in) (hmin : IsMinimiser k ω 0 0 D sbar) {x : Fin 6 → ℝ}
     (hx : IsSS2 k ω D 0 0 0 s₀in x) (hgt : sbar < x 5)
     (hSS3 : ∃ y, IsSS3 k ω D 0 0 0 s₀in y) :
-    ¬ IsLinearlyStable (vectorField k ω D 0 0 0 s₀in) x
+    IsLinearlyUnstable (vectorField k ω D 0 0 0 s₀in) x
 
 /-- **Proposition 2 and Table 7: stability of `SS₂♯` in terms of `F₂` and `F₃`.** For
 `a₀ = a₁ = a₂ = 0`, `D ∈ I₂` (so `F₂(D)` and `F₃(D)` are defined), `s̄₂` the minimiser of `ψ(·, D)`
 (H8) and an `SS₂` steady state with `s̄₂ < s₂`, the steady state is locally stable if and only if
 `F₃(D) > 0` and `s₀ⁱⁿ < F₂(D)`. (The source's prose states the condition as "`F₃(D) > 0` and
 `SS₃` does not exist"; at `s₀ⁱⁿ = F₂(D)` `SS₃` does not exist but `μ₂(s₂) = D` gives a zero
-eigenvalue, so this statement follows Table 7 with the strict inequality.) -/
+eigenvalue, so this statement follows Table 7 with the strict inequality.) Parameters are those of
+`Operating` with `a₀ = a₁ = a₂ = 0`: `ω > 0`, `D > 0`, `s₀ⁱⁿ > 0`. -/
 theorem_wanted isLinearlyStable_isSS2_iff_F (k : Kinetics) {ω D s₀in sbar : ℝ}
     (hp : Operating ω D 0 0 0 s₀in) (hD : D ∈ I₂ k 0 0 0) (hmin : IsMinimiser k ω 0 0 D sbar)
     {x : Fin 6 → ℝ} (hx : IsSS2 k ω D 0 0 0 s₀in x) (hgt : sbar < x 5) :
@@ -171,7 +187,8 @@ theorem_wanted isLinearlyStable_isSS2_iff_F (k : Kinetics) {ω D s₀in sbar : �
       0 < F₃ k ω 0 0 0 D ∧ s₀in < F₂ k ω 0 0 0 D
 
 /-- **Proposition 3: `SS₃` is stable when `F₃(D) ≥ 0`.** For `a₀ = a₁ = a₂ = 0`, every `SS₃`
-steady state at a dilution rate with `F₃(D) ≥ 0` is locally stable. -/
+steady state at a dilution rate with `F₃(D) ≥ 0` is locally stable. Parameters are those of
+`Operating` with `a₀ = a₁ = a₂ = 0`: `ω > 0`, `D > 0`, `s₀ⁱⁿ > 0`. -/
 theorem_wanted isLinearlyStable_isSS3_of_nonneg (k : Kinetics) {ω D s₀in : ℝ}
     (hp : Operating ω D 0 0 0 s₀in) {x : Fin 6 → ℝ} (hx : IsSS3 k ω D 0 0 0 s₀in x)
     (hF : 0 ≤ F₃ k ω 0 0 0 D) :
@@ -179,7 +196,8 @@ theorem_wanted isLinearlyStable_isSS3_of_nonneg (k : Kinetics) {ω D s₀in : �
 
 /-- **Proposition 4: stability of `SS₃` when `F₃(D) < 0`.** For `a₀ = a₁ = a₂ = 0`, an `SS₃`
 steady state at a dilution rate with `F₃(D) < 0` is locally stable if and only if
-`F₄(D, s₀ⁱⁿ) > 0`. -/
+`F₄(D, s₀ⁱⁿ) > 0`. Parameters are those of `Operating` with `a₀ = a₁ = a₂ = 0`: `ω > 0`, `D > 0`,
+`s₀ⁱⁿ > 0`. -/
 theorem_wanted isLinearlyStable_isSS3_iff_F₄ (k : Kinetics) {ω D s₀in : ℝ}
     (hp : Operating ω D 0 0 0 s₀in) {x : Fin 6 → ℝ} (hx : IsSS3 k ω D 0 0 0 s₀in x)
     (hF : F₃ k ω 0 0 0 D < 0) :
@@ -195,13 +213,27 @@ theorem_wanted exists_isLinearlyUnstable_isSS3_near_flat (k : Kinetics) {ω D : 
       s₀in < F₂ k ω 0 0 0 D + ε → ∀ x : Fin 6 → ℝ, IsSS3 k ω D 0 0 0 s₀in x →
         IsLinearlyUnstable (vectorField k ω D 0 0 0 s₀in) x
 
-/-- **Bistability between washout and coexistence.** Whenever a steady state with `x₀ > 0` and
-`x₁ > 0` (an `SS₂` or `SS₃` steady state) is locally stable, the washout steady state is also
-locally stable and is a different steady state: the system is bistable (Lemma 2 and Table 7). -/
-theorem_wanted isLinearlyStable_washout_of_isLinearlyStable_coexistence (k : Kinetics)
-    {ω D a₀ a₁ a₂ s₀in : ℝ} (hp : Operating ω D a₀ a₁ a₂ s₀in) {x : Fin 6 → ℝ}
-    (hx : IsSteadyState k ω D a₀ a₁ a₂ s₀in x) (h₀ : 0 < x 0) (h₁ : 0 < x 1)
-    (hs : IsLinearlyStable (vectorField k ω D a₀ a₁ a₂ s₀in) x) :
-    IsLinearlyStable (vectorField k ω D a₀ a₁ a₂ s₀in) (washout s₀in) ∧ x ≠ washout s₀in
+/-- **Bistability between washout and `SS₂♯`.** For `a₀ = a₁ = a₂ = 0`, `ω < 1`, a dilution rate
+`D ∈ I₂` at which `ψ(·, D)` has a minimiser (H8) and `F₃(D) > 0`, and an inflow concentration with
+`F₁(D) < s₀ⁱⁿ < F₂(D)`, there is an `SS₂` steady state that is locally stable, and the washout
+steady state is locally stable too (Lemma 2, Proposition 2 and Table 7). """+STAND0+""" -/
+theorem_wanted exists_isLinearlyStable_isSS2_and_washout (k : Kinetics) {ω D s₀in : ℝ}
+    (hp : Operating ω D 0 0 0 s₀in) (hω : ω < 1) (hD : D ∈ I₂ k 0 0 0)
+    (hmin : ∃ sbar, IsMinimiser k ω 0 0 D sbar) (hF₃ : 0 < F₃ k ω 0 0 0 D)
+    (hF₁ : F₁ k ω 0 0 D < s₀in) (hF₂ : s₀in < F₂ k ω 0 0 0 D) :
+    (∃ x : Fin 6 → ℝ, IsSS2 k ω D 0 0 0 s₀in x ∧
+        IsLinearlyStable (vectorField k ω D 0 0 0 s₀in) x) ∧
+      IsLinearlyStable (vectorField k ω D 0 0 0 s₀in) (washout s₀in)
+
+/-- **Bistability between washout and `SS₃`.** For `a₀ = a₁ = a₂ = 0`, `ω < 1`, a dilution rate
+`D ∈ I₂` with `F₃(D) ≥ 0`, and an inflow concentration `s₀ⁱⁿ > F₂(D)`, there is an `SS₃` steady
+state that is locally stable, and the washout steady state is locally stable too (Lemma 2,
+Lemma 4 and Proposition 3). """+STAND0+""" -/
+theorem_wanted exists_isLinearlyStable_isSS3_and_washout (k : Kinetics) {ω D s₀in : ℝ}
+    (hp : Operating ω D 0 0 0 s₀in) (hω : ω < 1) (hD : D ∈ I₂ k 0 0 0)
+    (hF₃ : 0 ≤ F₃ k ω 0 0 0 D) (hF₂ : F₂ k ω 0 0 0 D < s₀in) :
+    (∃ x : Fin 6 → ℝ, IsSS3 k ω D 0 0 0 s₀in x ∧
+        IsLinearlyStable (vectorField k ω D 0 0 0 s₀in) x) ∧
+      IsLinearlyStable (vectorField k ω D 0 0 0 s₀in) (washout s₀in)
 
 end WantedExt.Biology.Dynamics.ThreeTierChemostatWanted
