@@ -43,8 +43,8 @@ number of mutants at the start of the days is a Markov chain `K` on `{0, …, N}
 ## Main results
 
 * `hasSum_dayTransition`: for `r, ϱ ≥ 0` and `k ≤ N`, the transition probabilities
-  `x ↦ dayTransition r ϱ γ N k x` sum to `1`: they form a probability mass function; a chain with
-  these transitions then exists (not constructed here) (derived here).
+  `x ↦ dayTransition r ϱ γ N k x` sum to `1` (derived here): they form a probability mass
+  function; a chain with these transitions then exists (not constructed here).
 * `meanSize_zero`: `E[Y_0] = N`.
 * `stopTime_zero_selection`: without selection (`ϱ = 0`), `σ_k = log γ / r`.
 
