@@ -1,6 +1,6 @@
 # A forest language is regular if and only if its syntactic forest algebra is finite
 
-The syntactic forest algebra is the smallest recognizing algebra, so a forest language is regular exactly when this smallest algebra is finite.
+A forest language is regular exactly when its syntactic forest algebra is finite.
 
 Let $A$ be a finite alphabet and $L \subseteq H_A$ a forest language. Then $L$ is [regular](regular-forest-languages.md) if and only if its [syntactic forest algebra](syntactic-forest-algebra.md) $(H_L, V_L)$ is finite.
 
