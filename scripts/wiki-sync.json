@@ -175561,6 +175561,7 @@
 "Nat.div_mem_divisors": "1f144c0ea4af9ed5",
 "Nat.div_ne_of_mem_divisors_of_not_isSquare": "254ed16ae587cb89",
 "Nat.div_pow_le_choose": "14c25b872361e5a3",
+"Nat.dvd_ofDigits_reverse_iff_of_sq_modEq_one": "fe56e4328b24baa6",
 "Nat.eq_zero_of_three_pow_succ_add_one_eq_sq": "40f98bf84bd81d96",
 "Nat.euler_fermat_prime_power_congruence": "57095bb7a9ee542f",
 "Nat.euler_fermat_prime_power_congruence_general": "e60767f82b74b702",
