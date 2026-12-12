@@ -585,4 +585,119 @@ example (s : Finset (Fin 3)) (N : Fin 3 → ℕ) (A : Fin 3 → ℝ) (pCell : I)
     meanSensitivity s N A pCell pAmb (1 / 100) ≤ meanSensitivity s N A pCell pAmb (1 / 10) :=
   meanSensitivity_mono_level s N A pCell pAmb (by norm_num) (by norm_num)
 
+/-! ### A fitted two-gene cell
+
+The barcode `(2, 1)` supplies the ambient profile; the barcode `(0, 50)` is not empty.
+Equal usages of the ambient and program rows reconstruct the cell `(1, 2)` exactly.
+-/
+
+namespace FittedCell
+
+private def batch : Fin 2 → Fin 2 → ℕ := ![![2, 1], ![0, 50]]
+private def cellCounts : Fin 2 → ℕ := ![1, 2]
+private def programs : Fin 1 → Fin 2 → ℝ := fun _ => ![0, 4]
+private noncomputable def fittedUsage : Option (Fin 1) → ℝ := fun _ => 3 / 2
+
+example : emptyBarcodes batch univ 50 = {0} := by decide
+
+private theorem profile : ambientProfile batch univ 50 = ![2 / 3, 1 / 3] := by
+  have h₀ : ambientCount batch univ 50 0 = 2 := by decide
+  have h₁ : ambientCount batch univ 50 1 = 1 := by decide
+  funext j
+  fin_cases j <;> rw [ambientProfile_eq_div, Fin.sum_univ_two] <;> norm_num [h₀, h₁]
+
+private noncomputable def rowValues : Option (Fin 1) → Fin 2 → ℝ
+  | none => ![2 / 3, 1 / 3]
+  | some _ => ![0, 1]
+
+private theorem fittedRows : augmentedPrograms programs (ambientProfile batch univ 50) =
+    rowValues := by
+  rw [profile]
+  funext o j
+  cases o <;> fin_cases j <;>
+    norm_num [augmentedPrograms, normalizeWeightsOrZero_eq_div, programs, rowValues,
+      Fin.sum_univ_two]
+
+-- The fitted usage attains zero squared error; no nonnegative competitor can do better.
+example : IsUsageFit (augmentedPrograms programs (ambientProfile batch univ 50))
+    (fun j => (cellCounts j : ℝ)) fittedUsage := by
+  rw [fittedRows]
+  refine ⟨fun _ => by norm_num [fittedUsage], fun v _ => ?_⟩
+  have h : Domains.Biology.Omics.ConsensusNMF.residual rowValues (fun j => (cellCounts j : ℝ))
+      fittedUsage = 0 := by
+    norm_num [Domains.Biology.Omics.ConsensusNMF.residual,
+      Cslib.Bioinformatics.MutationalSignatures.ARDNMF.recon, Fin.sum_univ_two, Fintype.sum_option,
+      Fintype.sum_unique, rowValues, cellCounts, fittedUsage]
+  simp only [Set.mem_ofPred_eq, h]
+  exact sum_nonneg fun _ _ => sq_nonneg _
+
+private theorem depth : ∑ j, cellCounts j = 3 := by decide
+
+private theorem fraction : ambientFraction fittedUsage = 1 / 2 := by
+  norm_num [ambientFraction, normalizeWeightsOrZero_eq_div, fittedUsage, Fintype.sum_option,
+    Fintype.sum_unique]
+
+private theorem share : viralShare batch univ 50 {1} = 1 / 3 := by
+  rw [viralShare, sum_singleton, profile]
+  rfl
+
+private noncomputable def pAmb : I := ⟨1 / 6, by norm_num, by norm_num⟩
+
+private theorem fittedProb : viralShare batch univ 50 {1} * ambientFraction fittedUsage =
+    (pAmb : ℝ) := by
+  rw [share, fraction]
+  norm_num [pAmb]
+
+private theorem threshold : infectionThreshold 3 pAmb (1 / 216) = 2 := by
+  apply (isLeast_infectionThreshold pAmb.2.1 pAmb.2.2 (by norm_num)).unique
+  refine ⟨?_, ?_⟩
+  · change binomTail 3 3 (1 / 6) ≤ 1 / 216
+    norm_num [binomTail]
+  · intro k hk
+    change binomTail 3 (k + 1) (1 / 6) ≤ 1 / 216 at hk
+    by_contra! h
+    interval_cases k <;> norm_num [binomTail,
+      show Icc 1 3 = ({1, 2, 3} : Finset ℕ) by decide,
+      show Icc 2 3 = ({2, 3} : Finset ℕ) by decide, Nat.choose] at hk
+
+-- At the fitted cutoff two viral reads are not a call, but three are.
+example : ¬ IsInfectedCall (∑ j, cellCounts j) (viralShare batch univ 50 {1})
+      (ambientFraction fittedUsage) (1 / 216) 2 ∧
+    IsInfectedCall (∑ j, cellCounts j) (viralShare batch univ 50 {1})
+      (ambientFraction fittedUsage) (1 / 216) 3 := by
+  simp only [IsInfectedCall, depth, fittedProb, threshold]
+  decide
+
+example : (binomial 3 pAmb).real {y | IsInfectedCall 3 (viralShare batch univ 50 {1})
+    (ambientFraction fittedUsage) (1 / 216) y} ≤ 1 / 216 :=
+  measureReal_isInfectedCall_le fittedProb.symm HasLaw.id (by norm_num)
+
+private theorem ceilCount : ambientReads 3 (ambientFraction fittedUsage) = 2 := by
+  rw [fraction, ambientReads, Nat.ceil_eq_iff (by norm_num)]
+  norm_num
+
+private noncomputable def pCell : I := ⟨1 / 2, by norm_num, by norm_num⟩
+
+-- One own trial and both ambient trials must succeed to exceed the cutoff.
+example : ((binomial 1 pCell).prod (binomial 2 pAmb)).real
+    {w | IsInfectedCall (∑ j, cellCounts j) (viralShare batch univ 50 {1})
+      (ambientFraction fittedUsage) (1 / 216) (w.1 + w.2)} = 1 / 72 := by
+  rw [depth]
+  let μ₁ := binomial 1 pCell
+  let μ₂ := binomial 2 pAmb
+  have h₁ : HasLaw Prod.fst μ₁ (μ₁.prod μ₂) :=
+    ⟨measurable_fst.aemeasurable, by rw [Measure.map_fst_prod, measure_univ, one_smul]⟩
+  have h₂ : HasLaw Prod.snd μ₂ (μ₁.prod μ₂) :=
+    ⟨measurable_snd.aemeasurable, by rw [Measure.map_snd_prod, measure_univ, one_smul]⟩
+  calc
+    _ = sensitivity 3 (ambientFraction fittedUsage) pCell pAmb (1 / 216) :=
+      measureReal_isInfectedCall_add_eq_sensitivity (B₁ := Prod.fst) (B₂ := Prod.snd)
+        fittedProb.symm (by simpa only [ceilCount] using h₁) (by simpa only [ceilCount] using h₂)
+        (indepFun_prod measurable_id measurable_id)
+    _ = 1 / 72 := by
+      rw [sensitivity_eq_sum, ceilCount, threshold]
+      norm_num [sum_range_succ, binomPmf, pCell, pAmb, Nat.choose]
+
+end FittedCell
+
 end DomainsTest.Biology.Omics.AmbientInfectionCalling
