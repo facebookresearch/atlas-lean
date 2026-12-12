@@ -1,4 +1,4 @@
-# P is a retract of ℤ(ℕ ∪ {∞})
+# P is a retract of ℤ[ℕ ∪ {∞}]
 
 Write $\mathbb{Z}[S]$ for the free light condensed abelian
 group on a light profinite set $S$. The quotient

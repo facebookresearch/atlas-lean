@@ -57,8 +57,10 @@ $R(f)\varphi(x) = \int f(y) \varphi(xy)\, dy$ to it.
   ($\mathcal{A}_0(\omega) = \oplus m(\pi) (V_\pi)_K$; the printed shorthand $\mathcal{A}_0(\omega) = \mathcal{A}^\infty_0(\omega)_K = L^2_0(\omega)_K$ is to be read with
   $(\cdot)_K$ the algebraic direct sum of the $K$-finite vectors of the irreducible summands, since the $K$-finite vectors of
   the whole Hilbert sum can form a larger space).
-- Provenance: Alpöge's Lean library (<https://alpo.ge/remark.pdf>; source mirror
-  <https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>)
+- Provenance: Alpöge's Lean code in the repository leanprover-community/riemann-hypothesis, commit
+  79c751e0b0a5ea3bbfc20198c852fa85f28661e6
+  (<https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>),
+  whose README (read on 11 December 2026, at commit f2af39bd) says that the proof was originally published without a license and that the repository uses the Apache License 2.0,
   states item 1 for unitary groups of CM extensions as `GlobalTheory.Published.CuspTraceClass` and
   item 3 for $\mathrm{GL}_n$ as `GlobalTheory.Published.CuspidalSpectrumGL` (discrete decomposition, finite
   vectors and boundedness of cusp forms).

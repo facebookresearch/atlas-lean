@@ -1,4 +1,4 @@
-# Residue field of $A(X)/(g)$
+# Residue field of $A[X]/(g)$
 
 Let $A$ be a local ring with residue field $\kappa(A)$, let
 $g \in A[X]$ be such that $A[X]/(g)$ is a local ring, and let $\bar g \in \kappa(A)[X]$ be the

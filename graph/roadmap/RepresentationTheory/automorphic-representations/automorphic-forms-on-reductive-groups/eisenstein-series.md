@@ -86,7 +86,9 @@ Math. 544, Springer, 1976) and Mœglin–Waldspurger's *Spectral decomposition a
   <https://sunsite.ubc.ca/DigitalMathArchive/Langlands/pdf/notion-ps.pdf>: Lemma 5 ("If $\varphi \perp P$ for all
   $P$ then $\varphi$ is zero", recalled from Langlands's monograph) and the proof of Proposition 2 (the use of
   Eisenstein series for the converse direction).
-- Provenance: Alpöge's Lean library (<https://alpo.ge/remark.pdf>; source mirror
-  <https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>)
+- Provenance: Alpöge's Lean code in the repository leanprover-community/riemann-hypothesis, commit
+  79c751e0b0a5ea3bbfc20198c852fa85f28661e6
+  (<https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>),
+  whose README (read on 11 December 2026, at commit f2af39bd) says that the proof was originally published without a license and that the repository uses the Apache License 2.0,
   uses these results through its statements on Siegel Eisenstein series of unitary groups
   (`GlobalTheory.Published.SiegelEisensteinContinuation`, `GlobalTheory.Published.DoublingMethod`).

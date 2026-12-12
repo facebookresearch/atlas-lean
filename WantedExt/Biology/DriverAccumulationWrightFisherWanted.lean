@@ -33,7 +33,7 @@ def driverCount (d : ℕ) (g : Fin d → Bool) : ℕ :=
 /-- The error class of a binary genotype: its number of mutated drivers when that is below `k`,
 and `k` otherwise, that is, `min k (driverCount d g)`. -/
 def errorClass (d k : ℕ) (g : Fin d → Bool) : Fin (k + 1) :=
-  ⟨min k (driverCount d g), by omega⟩
+  ⟨min k (driverCount d g), Nat.lt_succ_of_le (Nat.min_le_left _ _)⟩
 
 /-- The `k + 1` class counts of a population of `n` binary genotypes `z a`: the histogram of
 their error classes. -/

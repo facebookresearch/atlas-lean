@@ -41,3 +41,11 @@
 - [Total mass of the two-population Wright–Fisher law](sum-law.md)
 - [Expected frequencies under two-population neutral Wright–Fisher drift](sum-law-succ-mul-freq.md)
 - [Neutral drift preserves equal expected frequencies](sum-law-mul-freq-eq.md)
+
+## Fixation probabilities of the Wright–Fisher chain with diploid viability selection
+
+- [Viabilities of the three genotypes](viabilities.md)
+- [Trinomial sampling probability](trinomial-prob.md)
+- [Transition probability of the Wright–Fisher chain with viability selection](transition-prob.md)
+- [The Wright–Fisher chain with viability selection](viability-wf.md)
+- [Fixation probability](fixation-prob.md)
