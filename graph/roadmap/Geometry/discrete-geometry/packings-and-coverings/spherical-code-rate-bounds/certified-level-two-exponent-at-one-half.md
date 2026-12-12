@@ -1,21 +1,31 @@
 # A certified level-two exponent at one half, as a statement
 
-This is the statement that the level-two localized hierarchy certifies an exponent strictly below $0.39661$ at the kissing cutoff. Precisely: there are interlacing arrays $(a,b)$ at level $r=2$, in the sense of the [interlaced variational objectives](interlaced-spherical-code-objectives.md), with
+This is the statement that an explicit pair of interlacing arrays at level $2$ certifies an exponent below $0.396605$ at the kissing cutoff. Precisely: let $(a,b)$ be the arrays with
 
 $$
-\tfrac12<2\Gamma(a,b)\qquad\text{and}\qquad \Phi(a,b)<0.39661 ,
+a=(0.090531,\ 0.000565957168637484,\ 0.00000249433171106134),\qquad
+b=(0.00693131464159807,\ 0.0000438056170666568),
 $$
 
-where $\Gamma(a,b)$ is the cutoff of the tuple and $\Phi(a,b)$ its objective, in the notation of that page, and the arrays are indexed as there, by the level $r$. Both inequalities are strict, and the decimal is exact.
+interlacing at level $r=2$ in the sense of the [interlaced variational objectives](interlaced-spherical-code-objectives.md), with $\Gamma(a,b)$ the cutoff of the pair and $\Phi(a,b)$ its objective, indexed as on that page. Then
 
-It has been claimed in OpenAI's *Ten Advances in Mathematics and Theoretical Computer Science*, Chapter 2, in Remark 1.7, that hierarchy level $2$ gives $\tau_n\le2^{(0.39661+o(1))n}$ (p. 33; version of 6 August 2026), which is the value of the objective of such a tuple, rounded to five places. The strict form stated here, which is what an unscaled bound with that decimal needs, is derived; the source states the rounded exponent, not the strict inequality. The existence of the arrays rests on a numerical optimization whose value is certified by rigorous enclosures, as in OpenAI's `openai/ten-proofs` formal development (revision `94bc0feb`), behind `MetricCodes.Spherical.HigherHierarchy.NumericalMaximum.eventually_kissingNumber_lt_published`. The source is a preprint; no published version is listed.
+$$
+\tfrac12<2\Gamma(a,b)\qquad\text{and}\qquad\Phi(a,b)<0.396605<0.39661 .
+$$
+
+Both inequalities are strict and the decimals are exact.
+
+It has been claimed in OpenAI's `openai/ten-proofs` formal development (revision `94bc0feb`), in `MetricCodes.lean`, namespace `MetricCodes.Spherical.HigherHierarchy.Numerics`: the arrays are `kissingAmbient` and `kissingStabilizer`, their interlacing is `kissing_interlacing`, the cutoff inequality is `kissing_spectral_certificate`, in the form $0.00000212<2\Gamma(a,b)-\tfrac12$, and the objective inequality is `kissing_entropy_certificate`, in the form $\Phi(a,b)<0.396605$. The proof of `eventually_kissingNumber_lt_published` in that file uses the three of them. The chapter states a rounded form of the consequence: Remark 1.7 of OpenAI's *Ten Advances in Mathematics and Theoretical Computer Science*, Chapter 2, says that hierarchy level $2$ gives $\tau_n\le2^{(0.39661+o(1))n}$ (p. 33; version of 6 August 2026), which does not by itself give the strict inequality above. The source is a preprint; no published version is listed.
 
 ## Depends on
 
 - [Interlaced variational objectives for spherical codes](interlaced-spherical-code-objectives.md), for the arrays $(a,b)$ at a level, their cutoff $\Gamma$ and their objective $\Phi$.
-- [Sidelnikov localization of spherical code bounds](sidelnikov-localized-rates.md), for the localized hierarchy whose level two this is.
+
+## Expansion
+
+Break down the two certificates: the numerical values of $\Gamma(a,b)$ and $\Phi(a,b)$ at these arrays are bounded by interval arithmetic over the entries, so the page needs the enclosures of the sums and the exponentials that enter the objective, and the comparison of each enclosure with the stated decimal.
 
 ## Sources
 
-- OpenAI, [*Ten Advances in Mathematics and Theoretical Computer Science*](https://cdn.openai.com/pdf/ten-proofs-oai.pdf), Chapter 2 (version of 6 August 2026; a preprint): Remark 1.7, p. 33.
-- [Claimed statement: `eventually_kissingNumber_lt_published`](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/ComparatorChallenges/B_SphericalCodes.lean#L288-L292), whose proof supplies the certified arrays.
+- [Claimed statements: `kissingAmbient`, `kissingStabilizer`, `kissing_interlacing`, `kissing_spectral_certificate` and `kissing_entropy_certificate`](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/MetricCodes.lean), in the namespace `MetricCodes.Spherical.HigherHierarchy.Numerics`.
+- OpenAI, [*Ten Advances in Mathematics and Theoretical Computer Science*](https://cdn.openai.com/pdf/ten-proofs-oai.pdf), Chapter 2 (version of 6 August 2026; a preprint): Remark 1.7, p. 33, for the rounded exponent.

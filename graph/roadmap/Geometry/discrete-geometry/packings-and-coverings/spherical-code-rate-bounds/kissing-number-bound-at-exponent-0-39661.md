@@ -11,14 +11,13 @@ This is the statement that, in every sufficiently large integer dimension $n$, t
 
 - [A certified level-two exponent at one half, as a statement](certified-level-two-exponent-at-one-half.md)
 - [Eventual spherical code bound from a feasible interlacing, as a statement](eventual-code-bound-from-a-feasible-interlacing.md)
-- [From a bound on every code to a bound on the maximum](maximum-bound-from-a-code-bound.md)
-- [Spherical code rate bounded by the localized hierarchy, as a statement](localized-spherical-code-rate-upper-bound.md)
+- [Bounds on the spherical code maximum](spherical-code-maximum-le-iff.md)
 
 ## Proof
 
 - By [a certified level-two exponent at one half](certified-level-two-exponent-at-one-half.md), there are interlacing arrays $(a,b)$ at level $2$ with $\tfrac12<2\Gamma(a,b)$ and $\Phi(a,b)<0.39661$.
 - By [the eventual spherical code bound from a feasible interlacing](eventual-code-bound-from-a-feasible-interlacing.md), applied to those arrays with $s=\tfrac12$ and $B=0.39661$, there is a dimension beyond which every admissible spherical code $C$ with cutoff $\tfrac12$ satisfies $|C|<2^{0.39661n}$.
-- By [the passage from a bound on every code to a bound on the maximum](maximum-bound-from-a-code-bound.md), applied in each such dimension, $M(n,\tfrac12)\le2^{0.39661n}$ there.
+- By [the characterization of the bounds on the maximum](spherical-code-maximum-le-iff.md), a strict bound $|C|<2^{0.39661n}$ for every admissible code in a dimension gives $M(n,\tfrac12)\le2^{0.39661n}$ in that dimension, so the bound holds for the maximum beyond that dimension.
 
 ## Sources
 

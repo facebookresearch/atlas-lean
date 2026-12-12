@@ -10,7 +10,6 @@
 - [Spherical code rate bounded by the localized hierarchy, as a statement](localized-spherical-code-rate-upper-bound.md)
 - [Strict comparisons of localized spherical code rates, as a statement](localized-rate-comparisons.md)
 - [A certified level-two exponent at one half, as a statement](certified-level-two-exponent-at-one-half.md)
-- [From a bound on every code to a bound on the maximum](maximum-bound-from-a-code-bound.md)
 - [Eventual kissing number upper bound with exponent 0.39661, as a statement](kissing-number-bound-at-exponent-0-39661.md)
 - [The level rate is a greatest lower bound](is-glb-interlaced-rate-of-nat.md)
 - [The closed rate is a greatest lower bound](is-glb-interlaced-rate-top.md)
