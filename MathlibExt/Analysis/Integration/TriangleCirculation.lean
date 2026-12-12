@@ -116,6 +116,7 @@ theorem green_triangle {η : E → E →L[ℝ] ℝ} (hη : ContDiff ℝ 1 η) (a
 Let $B$ be a continuous real bilinear form on a real normed space and $k$ a continuous linear
 functional. Around the directed segments $a\to b\to c\to a$, the integral of
 $\eta_x(v)=B(x,v)+k(v)$ is $[B(b-a,c-a)-B(c-a,b-a)]/2$. Repeated vertices are allowed.
+If $B$ is symmetric, the circulation is zero around every triangle, regardless of its base point.
 
 Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §10.6, Exercise
 10.6.5, p. 133, asks for the planar triangle area formula using Green's theorem. The affine
@@ -132,8 +133,7 @@ theorem affine_circulation (B : E →L[ℝ] E →L[ℝ] ℝ) (k : E →L[ℝ] �
 /-- **Triangles based at the origin test symmetry of a bilinear form.**
 For a continuous real bilinear form $B$ and a continuous linear functional $k$, the integrals
 of $B(x,\cdot)+k$ around all directed triangles $0\to u\to v\to0$ vanish if and only if
-$B(u,v)=B(v,u)$ for all $u,v$. A symmetric $B$ therefore has zero circulation around every
-triangle, regardless of its base point.
+$B(u,v)=B(v,u)$ for all $u,v$.
 
 Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §10.6, Exercise
 10.6.5, p. 133, concerns the area of a triangle. The symmetry criterion for affine one-forms
