@@ -26312,6 +26312,7 @@
   "WantedExt/Biology/DailyBileSaltPoolBalanceWanted": {"to": "Biology/biochemistry/metabolism-and-bioenergetics", "title": "Lipid transport and ketone bodies"},
   "WantedExt/Biology/DeBruijnSuperwalkMultiplicitiesWanted": {"to": "Biology/bioinformatics/walks-and-path-covers-in-assembly-graphs", "title": "De Bruijn superwalk with multiplicities"},
   "WantedExt/Biology/DeNovoEvolutionaryRescueWanted": {"to": "Biology/population-dynamics", "title": "Lotka–Volterra predator–prey model"},
+  "WantedExt/Biology/DecoratedAgeOfInfectionWanted": {"to": "Biology/epidemiology", "title": "Age-of-infection McKendrick-von Foerster models"},
   "WantedExt/Biology/DegradeAndFireSynchronyWanted": {"to": "Biology/systems-biology/regulatory-and-signalling-circuits", "title": "Cyclic repressor ring oscillators"},
   "WantedExt/Biology/DegreeStructuredNextGenerationMatrixWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
   "WantedExt/Biology/DelayedHIVCTLGlobalStabilityWanted": {"to": "Biology/epidemiology/treatment-resistance-and-immune-escape", "title": "Within-host viral dynamics"},
