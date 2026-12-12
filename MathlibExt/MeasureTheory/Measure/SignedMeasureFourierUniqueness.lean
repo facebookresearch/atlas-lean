@@ -75,13 +75,9 @@ Borel measures on a complete second-countable real inner product space. If
 $\int e^{i\langle x,u\rangle}\,ds(x)=\int e^{i\langle x,u\rangle}\,dt(x)$ for every $u$, then
 $s=t$.
 
-Source: Richard F. Bass, *Real Analysis for Graduate Students*, version 5.0, Exercise 16.6,
-p. 170, https://bass.math.uconn.edu/, poses uniqueness on $\mathbb R^n$ for signed measures on
-the completion of the product of the one-dimensional Lebesgue σ-algebras. The result here is
-for Borel sets on a complete second-countable real inner product space; it does not identify
-arbitrary extensions to that larger σ-algebra. Bass’s hint on pp. 446–447 uses Schwartz tests
-and Fourier inversion. The proof here instead applies uniqueness for finite positive measures
-to sums of Jordan parts. -/
+Source: proved here, for Borel sets on a complete second-countable real inner product space, by
+applying uniqueness for finite positive measures to sums of Jordan parts. See also R. F. Bass, *Real
+Analysis for Graduate Students*, v5.0, Exercise 16.6, p. 170, hint pp. 446–447. -/
 theorem eq_of_integral_exp_eq {s t : SignedMeasure E}
     (h : ∀ u : E, ∫ᵛ x, Complex.exp (⟪x, u⟫_ℝ * Complex.I) ∂<•s =
       ∫ᵛ x, Complex.exp (⟪x, u⟫_ℝ * Complex.I) ∂<•t) :
