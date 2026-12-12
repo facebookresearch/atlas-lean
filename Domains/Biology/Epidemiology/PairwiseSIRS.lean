@@ -36,10 +36,21 @@ Closing the edge equations with the pair approximation
 
 leaves a system of five ODEs for `([S], [I], [SS], [SI], [II])`.
 
+The quotients by `[S]` are `0` at `[S] = 0` (Lean's `x / 0 = 0`). In the source's region `Δ` of
+Lemma 2 (`omega n` here), `[S] = 0` forces `[SS] = [SI] = 0`, and `0` is then the limit of the
+quotients, since `[SS]/[S]` and `[SI]/[S]` are at most `n` there.
+
+The source states that `Δ` is forward invariant for every waning rate `ε ≥ 0`. That holds for
+`ε = 0` (`isForwardInvariant_omega_zero`) but not for `ε > 0` (`not_isForwardInvariant_omega`):
+on the face `[SR] = 0`, `[SR]' = γ[SI] + ε[RR]`, and `[RR] = n[R] - [SR] - [IR]` can be
+negative in `Δ`. Adding the constraint `[RR] ≥ 0`, so that all eight edge counts are
+nonnegative, gives the state space `stateSpace n`, which is forward invariant for every
+`ε ≥ 0` (`isForwardInvariant_stateSpace`).
+
 ## Main definitions
 
 * `field n β γ ε`: the right-hand side of the five ODEs.
-* `omega n`: the region of Jardón-Kojakhmetov–Kuehn–Pugliese–Sensi's Lemma 2.
+* `omega n`: the region `Δ` of Jardón-Kojakhmetov–Kuehn–Pugliese–Sensi's Lemma 2.
 * `stateSpace n`: that region with the constraint `[RR] ≥ 0` added.
 * `dfe n`: the disease-free state `(1, 0, n, 0, 0)`.
 * `ngmF n β`, `ngmV β γ ε`: the transmission and transition matrices of the source's
@@ -50,15 +61,22 @@ leaves a system of five ODEs for `([S], [I], [SS], [SI], [II])`.
 ## Main results
 
 * `field_dfe`: the disease-free state is an equilibrium.
-* `dfe_mem_stateSpace`, `stateSpace_subset_omega`.
+* `dfe_mem_stateSpace`, `stateSpace_subset_omega`, `convex_omega`, `convex_stateSpace`.
 * `ofCoords_toCoords`, `toCoords_ofCoords`: the two coordinate maps are inverse to each other
   (for `n ≠ 0`).
+* `lipschitzOnWith_field`: the vector field is Lipschitz on `Δ`.
+* `isForwardInvariant_stateSpace`, `isForwardInvariant_omega_zero`: forward invariance of the
+  state space for `ε ≥ 0`, and of `Δ` for `ε = 0` (Nagumo's theorem for polyhedra).
+* `not_isForwardInvariant_omega`: `Δ` is not forward invariant for `ε > 0`.
+* `dist_le_of_isIntegralCurveOn`: two solutions in a set where the field is `L`-Lipschitz
+  satisfy `d(x(t), y(t)) ≤ d(x(0), y(0)) e^{Lt}`.
 
 ## References
 
 * H. Jardón-Kojakhmetov, C. Kuehn, A. Pugliese and M. Sensi, *A geometric analysis of the SIRS
   epidemiological model on a homogeneous network*, J. Math. Biol. 83 (2021), Article 37,
-  Eqs. (5)–(8), (13) and the proof of Proposition 1, https://doi.org/10.1007/s00285-021-01664-5.
+  Eqs. (5)–(8), Lemma 2 with Eq. (13) and the proof of Proposition 1,
+  https://doi.org/10.1007/s00285-021-01664-5.
 * I. Z. Kiss, J. C. Miller and P. L. Simon, *Mathematics of Epidemics on Networks*, Springer
   (2017), §4.2.
 -/
@@ -81,9 +99,7 @@ right-hand side is
 * `[SI]' = -(γ + β)[SI] + ε(n[I] - [SI] - [II]) + β((n - 1)/n)([SS][SI] - [SI]²)/[S]`,
 * `[II]' = 2β[SI] - 2γ[II] + 2β((n - 1)/n)[SI]²/[S]`.
 
-Each quotient by `[S]` is `0` when `[S] = 0` (as is `(n - 1)/n` when `n = 0`). In the source's
-region `Ω` (Lemma 2), `[S] = 0` forces `[SS] = [SI] = 0`, and `0` is the limit of the quotients
-there. -/
+Each quotient by `[S]` is `0` when `[S] = 0`, and `(n - 1)/n` is `0` when `n = 0`. -/
 noncomputable def field (n : ℕ) (β γ ε : ℝ) (x : Fin 5 → ℝ) : Fin 5 → ℝ :=
   ![-β * x 3 + ε * (1 - x 0 - x 1),
     β * x 3 - γ * x 1,
@@ -92,13 +108,13 @@ noncomputable def field (n : ℕ) (β γ ε : ℝ) (x : Fin 5 → ℝ) : Fin 5 �
       β * ((n - 1) / n) * ((x 2 * x 3 - x 3 ^ 2) / x 0),
     2 * β * x 3 - 2 * γ * x 4 + 2 * β * ((n - 1) / n) * (x 3 ^ 2 / x 0)]
 
-/-- **The region of Lemma 2** of Jardón-Kojakhmetov–Kuehn–Pugliese–Sensi (2021, Eq. (13)): the
-states `x = ([S], [I], [SS], [SI], [II])` with nonnegative entries, `[S] + [I] ≤ 1`,
-`[SS] + [SI] ≤ n[S]` and `[SI] + [II] ≤ n[I]`. The last two say `[SR] ≥ 0` and `[IR] ≥ 0`. -/
+/-- **The region `Δ` of Lemma 2** of Jardón-Kojakhmetov–Kuehn–Pugliese–Sensi (2021, Eq. (13)):
+the states `x = ([S], [I], [SS], [SI], [II])` with nonnegative entries, `[S] + [I] ≤ 1`,
+`[SS] + [SI] ≤ n[S]` and `[SI] + [II] ≤ n[I]`. -/
 def omega (n : ℕ) : Set (Fin 5 → ℝ) :=
   {x | (∀ i, 0 ≤ x i) ∧ x 0 + x 1 ≤ 1 ∧ x 2 + x 3 ≤ n * x 0 ∧ x 3 + x 4 ≤ n * x 1}
 
-/-- **The state space of the pairwise SIRS equations**: the states of the region `Ω` of
+/-- **The state space of the pairwise SIRS equations**: the states of the region `Δ` of
 Jardón-Kojakhmetov–Kuehn–Pugliese–Sensi (2021, Lemma 2; nonnegative entries, `[S] + [I] ≤ 1`,
 `[SS] + [SI] ≤ n[S]` and `[SI] + [II] ≤ n[I]`) with `[RR] ≥ 0`, where
 `[RR] = n[R] - [SR] - [IR]` with `[R] = 1 - [S] - [I]`, `[SR] = n[S] - [SS] - [SI]` and
@@ -111,18 +127,21 @@ def stateSpace (n : ℕ) : Set (Fin 5 → ℝ) :=
 def dfe (n : ℕ) : Fin 5 → ℝ :=
   ![1, 0, n, 0, 0]
 
-/-- **The transmission matrix** of the next-generation matrix of the pairwise SIRS equations, on
-the infected variables `([SI], [II]/2, [IR])`: the entry in the first row and column is
-`β(n - 1)` and every other entry is `0` (Jardón-Kojakhmetov–Kuehn–Pugliese–Sensi 2021, proof of
-Proposition 1, matrix `M`). -/
+/-- **The transmission matrix** of the pairwise SIRS equations on the infected variables
+`([SI], [II]/2, [IR])`: the `3 × 3` matrix whose entry in the first row and column is `β(n - 1)`
+and whose other entries are `0`, for all `n` and `β`. It is the matrix `M` of
+Jardón-Kojakhmetov–Kuehn–Pugliese–Sensi (2021, proof of Proposition 1), whose rates there
+satisfy `β ≥ 0` and `n > 2`. -/
 def ngmF (n : ℕ) (β : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   !![β * (n - 1), 0, 0; 0, 0, 0; 0, 0, 0]
 
-/-- **The transition matrix** of the next-generation matrix of the pairwise SIRS equations, on
-the infected variables `([SI], [II]/2, [IR])` (Jardón-Kojakhmetov–Kuehn–Pugliese–Sensi 2021,
-proof of Proposition 1, matrix `V`):
+/-- **The transition matrix** of the pairwise SIRS equations on the infected variables
+`([SI], [II]/2, [IR])`: the matrix
 
-  `[[γ + β, 0, -ε], [-β, 2γ, 0], [0, -2γ, γ + ε]]`. -/
+  `[[γ + β, 0, -ε], [-β, 2γ, 0], [0, -2γ, γ + ε]]`
+
+for all `β`, `γ` and `ε`. It is the matrix `V` of Jardón-Kojakhmetov–Kuehn–Pugliese–Sensi (2021,
+proof of Proposition 1), whose rates there satisfy `β ≥ 0`, `γ > 0` and `ε > 0`. -/
 def ngmV (β γ ε : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   !![γ + β, 0, -ε; -β, 2 * γ, 0; 0, -2 * γ, γ + ε]
 
@@ -135,8 +154,7 @@ noncomputable def toCoords (n : ℕ) (x : Fin 5 → ℝ) : Fin 3 ⊕ Fin 2 → �
 
 /-- **The state with given infected and uninfected coordinates**: from `[SI]`, `[II]/2`, `[IR]`
 (`Sum.inl 0`, `Sum.inl 1`, `Sum.inl 2`) and `[S]`, `[SS]` (`Sum.inr 0`, `Sum.inr 1`), the state
-`([S], ([SI] + [II] + [IR])/n, [SS], [SI], [II])`, with `[I] = 0` when `n = 0`. For `n ≠ 0`
-it inverts the passage to infected and uninfected coordinates. -/
+`([S], ([SI] + [II] + [IR])/n, [SS], [SI], [II])`, with `[I] = 0` when `n = 0`. -/
 noncomputable def ofCoords (n : ℕ) (y : Fin 3 ⊕ Fin 2 → ℝ) : Fin 5 → ℝ :=
   ![y (Sum.inr 0), (y (Sum.inl 0) + 2 * y (Sum.inl 1) + y (Sum.inl 2)) / n, y (Sum.inr 1),
     y (Sum.inl 0), 2 * y (Sum.inl 1)]
@@ -156,7 +174,8 @@ theorem dfe_mem_stateSpace (n : ℕ) : dfe n ∈ stateSpace n := by
   · simp [dfe]
   · simp [dfe]
 
-/-- The state space lies in the region of Lemma 2. -/
+/-- The state space lies in the region `Δ` of Lemma 2 of
+Jardón-Kojakhmetov–Kuehn–Pugliese–Sensi (2021). -/
 theorem stateSpace_subset_omega (n : ℕ) : stateSpace n ⊆ omega n := fun _ hx => hx.1
 
 /-- For `n ≠ 0`, `ofCoords n` recovers a state from its infected and uninfected coordinates. -/
@@ -450,7 +469,7 @@ private theorem abs_field_sub_le_four {n : ℕ} {β γ ε : ℝ} {x y : Fin 5 �
   have := mul_le_mul_of_nonneg_right hC hd
   nlinarith
 
-/-- The pairwise SIRS vector field is Lipschitz on the region `Ω` of Lemma 2 of
+/-- The pairwise SIRS vector field is Lipschitz on the region `Δ` of Lemma 2 of
 Jardón-Kojakhmetov–Kuehn–Pugliese–Sensi (2021), for all parameters, with the sup norm on
 `ℝ⁵`. -/
 theorem lipschitzOnWith_field (n : ℕ) (β γ ε : ℝ) :
@@ -493,7 +512,8 @@ private noncomputable def stateForms (n : ℕ) : Fin 9 → (Fin 5 → ℝ) →L[
 
 private noncomputable def stateBounds (n : ℕ) : Fin 9 → ℝ := Fin.snoc omegaBounds (n : ℝ)
 
-private theorem omega_eq_polyhedron (n : ℕ) : omega n = polyhedron (omegaForms n) omegaBounds := by
+private theorem omega_eq_polyhedron (n : ℕ) :
+    omega n = polyhedron (omegaForms n) omegaBounds := by
   ext x
   simp only [omega, polyhedron, mem_ofPred_eq]
   constructor
@@ -517,11 +537,14 @@ private theorem stateSpace_eq_polyhedron (n : ℕ) :
   simp only [Matrix.cons_val]
   constructor <;> rintro ⟨h1, h2⟩ <;> exact ⟨h1, by linarith⟩
 
-/-- The region of Lemma 2 is convex. -/
+/-- The region `Δ` of Lemma 2 of Jardón-Kojakhmetov–Kuehn–Pugliese–Sensi (2021), the states with
+nonnegative entries, `[S] + [I] ≤ 1`, `[SS] + [SI] ≤ n[S]` and `[SI] + [II] ≤ n[I]`, is
+convex. -/
 theorem convex_omega (n : ℕ) : Convex ℝ (omega n) := by
   rw [omega_eq_polyhedron]; exact convex_polyhedron _ _
 
-/-- The state space is convex. -/
+/-- The state space, the states with nonnegative entries, `[S] + [I] ≤ 1`, `[SS] + [SI] ≤ n[S]`,
+`[SI] + [II] ≤ n[I]` and `[RR] ≥ 0`, is convex. -/
 theorem convex_stateSpace (n : ℕ) : Convex ℝ (stateSpace n) := by
   rw [stateSpace_eq_polyhedron]; exact convex_polyhedron _ _
 
@@ -653,8 +676,12 @@ private theorem omega_faces {n : ℕ} (hn : 0 < n) {β γ ε : ℝ} (hβ : 0 ≤
     nlinarith [mul_nonneg hγ hx4]
 
 /-- **Forward invariance of the state space.** For `n > 0` and `β, γ, ε ≥ 0`, through every
-state of the state space there is a solution of the pairwise SIRS equations on `[0, ∞)` that
-stays in it. -/
+state of the state space (nonnegative entries, `[S] + [I] ≤ 1`, `[SS] + [SI] ≤ n[S]`,
+`[SI] + [II] ≤ n[I]` and `[RR] ≥ 0`) there is a solution of the pairwise SIRS equations on
+`[0, ∞)` that stays in it.
+
+Source: derived here (Nagumo's theorem for polyhedra); Jardón-Kojakhmetov–Kuehn–Pugliese–Sensi
+(2021, Lemma 2) state forward invariance on `Δ`, without the constraint `[RR] ≥ 0`. -/
 theorem isForwardInvariant_stateSpace {n : ℕ} (hn : 0 < n) {β γ ε : ℝ} (hβ : 0 ≤ β)
     (hγ : 0 ≤ γ) (hε : 0 ≤ ε) : IsForwardInvariant (field n β γ ε) (stateSpace n) := by
   obtain ⟨L, hL⟩ := lipschitzOnWith_field n β γ ε
@@ -683,8 +710,13 @@ theorem isForwardInvariant_stateSpace {n : ℕ} (hn : 0 < n) {β γ ε : ℝ} (h
     exact omega_faces hn hβ hγ hε hxO (mul_nonneg hε hRR') j hk
 
 /-- **Forward invariance of the region of Lemma 2 without waning.** For `n > 0`, `β, γ ≥ 0`
-and `ε = 0`, through every state of the region of Lemma 2 there is a solution of the pairwise
-SIRS equations on `[0, ∞)` that stays in it. -/
+and `ε = 0`, through every state of the region `Δ` of Lemma 2 of
+Jardón-Kojakhmetov–Kuehn–Pugliese–Sensi (2021) (nonnegative entries, `[S] + [I] ≤ 1`,
+`[SS] + [SI] ≤ n[S]` and `[SI] + [II] ≤ n[I]`) there is a solution of the pairwise SIRS
+equations on `[0, ∞)` that stays in `Δ`.
+
+Source: Jardón-Kojakhmetov–Kuehn–Pugliese–Sensi (2021, Lemma 2) for `ε = 0`; the proof here
+uses Nagumo's theorem for polyhedra. -/
 theorem isForwardInvariant_omega_zero {n : ℕ} (hn : 0 < n) {β γ : ℝ} (hβ : 0 ≤ β)
     (hγ : 0 ≤ γ) : IsForwardInvariant (field n β γ 0) (omega n) := by
   obtain ⟨L, hL⟩ := lipschitzOnWith_field n β γ 0
@@ -704,10 +736,13 @@ theorem dist_le_of_isIntegralCurveOn {n : ℕ} {β γ ε : ℝ} {K : Set (Fin 5 
     {t : ℝ} (ht : 0 ≤ t) : dist (x t) (y t) ≤ dist (x 0) (y 0) * Real.exp (L * t) := by
   simpa using dist_shift_le hL hx hxK hy hyK le_rfl ht
 
-/-- **The region of Lemma 2 is not forward invariant when immunity wanes.** For `n > 0` and
-`ε > 0`, no solution of the pairwise SIRS equations through `(1/2, 1/2, n/2, 0, 0)` stays in the
-region of Lemma 2 on `[0, ∞)`: there `n[S] - [SS] - [SI] = 0` and its derivative is
-`-εn/2 < 0`. -/
+/-- **The region of Lemma 2 is not forward invariant when immunity wanes.** For `n > 0`, any
+`β`, `γ` and `ε > 0`, the region `Δ` of Lemma 2 of Jardón-Kojakhmetov–Kuehn–Pugliese–Sensi (2021)
+(nonnegative entries, `[S] + [I] ≤ 1`, `[SS] + [SI] ≤ n[S]` and `[SI] + [II] ≤ n[I]`) is not
+forward invariant: no solution of the pairwise SIRS equations on `[0, ∞)` from the state
+`(1/2, 1/2, n/2, 0, 0)` of `Δ` stays in `Δ`.
+
+Source: derived here. -/
 theorem not_isForwardInvariant_omega {n : ℕ} (hn : 0 < n) (β γ : ℝ) {ε : ℝ} (hε : 0 < ε) :
     ¬ IsForwardInvariant (field n β γ ε) (omega n) := by
   intro h

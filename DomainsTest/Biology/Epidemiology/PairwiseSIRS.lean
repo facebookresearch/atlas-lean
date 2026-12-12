@@ -19,15 +19,17 @@ import Mathlib.Tactic.Ring
 /-!
 # Tests for the pairwise SIRS model
 
-The disease-free state as an equilibrium in the state space; concrete values of the coordinate
-maps and of the next-generation matrices; and the point `(1/2, 1/2, n/2, 0, 0)` of the source's
-region `Ω` at which the vector field leaves `Ω` for `ε > 0`, which the added constraint
-`[RR] ≥ 0` of `stateSpace` excludes.
+The disease-free state as an equilibrium in the state space; concrete values of the vector field,
+the coordinate maps and the transmission and transition matrices; the state
+`(1/2, 1/2, n/2, 0, 0)` of the source's region `Δ`, which lies outside the state space and at
+which `n[S] - [SS] - [SI]` decreases for `ε > 0`; the failure of forward invariance of `Δ` and
+the forward invariance of the state space; and uniqueness of the solution in the state space
+from the disease-free state.
 -/
 
 namespace DomainsTest.Biology.Epidemiology.PairwiseSIRS
 
-open Domains.Biology.Epidemiology.PairwiseSIRS
+open Domains.Biology.Epidemiology.PairwiseSIRS MathlibExt.Analysis.ODE Set
 
 /-- The disease-free state is an equilibrium in the state space. -/
 example (n : ℕ) (β γ ε : ℝ) : field n β γ ε (dfe n) = 0 ∧ dfe n ∈ stateSpace n :=
@@ -46,15 +48,17 @@ example :
   ext i
   rcases i with i | i <;> fin_cases i <;> simp [toCoords, dfe]
 
-/-- The next-generation matrices for `n = 4`, `β = 1`, `γ = 2`, `ε = 3`. -/
+/-- The transmission and transition matrices for `n = 4`, `β = 1`, `γ = 2`, `ε = 3`. -/
 example :
     ngmF 4 1 = !![3, 0, 0; 0, 0, 0; 0, 0, 0] ∧ ngmV 1 2 3 = !![3, 0, -3; -1, 4, 0; 0, -4, 5] := by
   constructor <;> ext i j <;> fin_cases i <;> fin_cases j <;> norm_num [ngmF, ngmV]
 
-/-- **The source's region `Ω` is not forward invariant for `ε > 0`.** The state
-`(1/2, 1/2, n/2, 0, 0)` lies in `Ω` with `n[S] - [SS] - [SI] = 0`, but the vector field gives
-`(n[S] - [SS] - [SI])' = -εn/2 < 0` there, so every solution through it leaves `Ω` at once. The
-state violates `[RR] ≥ 0`, so it is not in the state space. -/
+/-- The transmission matrix is defined for all `n`: for `n = 0` its first entry is `-β`. -/
+example : ngmF 0 1 0 0 = -1 := by simp [ngmF]
+
+/-- At the state `(1/2, 1/2, n/2, 0, 0)` of the source's region `Δ`, `n[S] - [SS] - [SI] = 0` and
+the vector field gives it the derivative `-εn/2 < 0`; the state violates `[RR] ≥ 0`, so it is
+not in the state space. -/
 example (n : ℕ) (hn : 0 < n) (β γ ε : ℝ) (hε : 0 < ε) :
     let p : Fin 5 → ℝ := ![1 / 2, 1 / 2, n / 2, 0, 0]
     p ∈ omega n ∧ p ∉ stateSpace n ∧ n * p 0 - p 2 - p 3 = 0 ∧
@@ -78,5 +82,28 @@ example (n : ℕ) (hn : 0 < n) (β γ ε : ℝ) (hε : 0 < ε) :
   · rw [hval]
     have : 0 < ε * n / 2 := by positivity
     linarith
+
+/-- `Δ` is not forward invariant for `ε > 0`, while the state space is, for every `ε ≥ 0`. -/
+example (β γ : ℝ) (hβ : 0 ≤ β) (hγ : 0 ≤ γ) :
+    ¬ IsForwardInvariant (field 3 β γ 1) (omega 3) ∧
+      IsForwardInvariant (field 3 β γ 1) (stateSpace 3) ∧
+      IsForwardInvariant (field 3 β γ 0) (omega 3) :=
+  ⟨not_isForwardInvariant_omega (by norm_num) β γ one_pos,
+    isForwardInvariant_stateSpace (by norm_num) hβ hγ zero_le_one,
+    isForwardInvariant_omega_zero (by norm_num) hβ hγ⟩
+
+/-- A solution in the state space that starts at the disease-free state stays there. -/
+example (n : ℕ) (β γ ε : ℝ) {x : ℝ → Fin 5 → ℝ}
+    (hx : IsIntegralCurveOn x (fun _ => field n β γ ε) (Ici 0))
+    (hxK : ∀ t, 0 ≤ t → x t ∈ stateSpace n) (h0 : x 0 = dfe n) (t : ℝ) (ht : 0 ≤ t) :
+    x t = dfe n := by
+  obtain ⟨L, hL⟩ := lipschitzOnWith_field n β γ ε
+  have hc : IsIntegralCurveOn (fun _ : ℝ => dfe n) (fun _ => field n β γ ε) (Ici 0) :=
+    fun s _ => by
+      simpa only [field_dfe] using hasDerivWithinAt_const s (Ici (0 : ℝ)) (dfe n)
+  have := dist_le_of_isIntegralCurveOn (hL.mono (stateSpace_subset_omega n)) hx hxK hc
+    (fun _ _ => dfe_mem_stateSpace n) ht
+  rw [h0, dist_self, zero_mul] at this
+  exact dist_le_zero.1 this
 
 end DomainsTest.Biology.Epidemiology.PairwiseSIRS
