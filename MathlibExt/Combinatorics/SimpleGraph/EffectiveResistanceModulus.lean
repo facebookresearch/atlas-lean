@@ -77,7 +77,9 @@ noncomputable abbrev effectiveConductance (a b : V) : ℝ :=
 /-- **Effective resistance** `R_eff(a, b) = 1 / C_eff(a, b)` of a finite simple graph with unit
 resistances, the effective resistance of the multigraph of its darts with conductance `1 / 2` on
 each dart. For `a ≠ b` in the same component it is the potential difference `u a - u b` of any
-`u` with `G.lapMatrix ℝ *ᵥ u = Pi.single a 1 - Pi.single b 1`. -/
+`u` with `G.lapMatrix ℝ *ᵥ u = Pi.single a 1 - Pi.single b 1`. By Lean's convention `0⁻¹ = 0` it
+is read as `0` when `C_eff(a, b) = 0`, that is for `a = b` and for `a` and `b` in different
+components (`EndpointMapMultigraph.effectiveResistance`). -/
 noncomputable abbrev effectiveResistance (a b : V) : ℝ :=
   EndpointMapMultigraph.effectiveResistance (fun d : G.Dart => d.fst) (fun d => d.snd)
     (fun _ => (1 / 2 : ℝ)) a b
