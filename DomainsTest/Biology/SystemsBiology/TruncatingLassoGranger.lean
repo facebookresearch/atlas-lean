@@ -79,6 +79,8 @@ example : IsEstimate shortPanel 2 (1 / 2) 7 (fun _ _ _ => 1) (fun _ _ _ => 0)
     norm_num [blockObjective, run, shortPanel, Panel.response, Panel.design,
       Cslib.MachineLearning.LeastSquares.rss, WeightedLasso.penalty, Matrix.mulVec, dotProduct,
       Fin.sum_univ_one, Fin.last, lagFactor, SparsePredecessor, sq] at h ⊢
+    have hd : shortPanel.data 0 0 0 = 1 := rfl
+    norm_num [hd]
     exact h
   · intro t i j
     apply Filter.Tendsto.congr' _ tendsto_const_nhds
