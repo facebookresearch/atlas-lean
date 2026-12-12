@@ -1727,6 +1727,12 @@ def test_retarget_links_retargets_a_definition_the_site_strips_angle_brackets_fr
             "a.md",
             ((5, "a.md"),),
         ),
+        # On the opening tag's line too, where the loose reading finds no definition.
+        (
+            'See [A][r].\n\n<details markdown="1"><summary>Sources</summary>[r]: a.md</details>\n',
+            "a.md",
+            ((3, "a.md"),),
+        ),
         ("See [A](`a.md`).\n", "a.md", ((1, "a.md"),)),
         ("See [A](b.md){: href=a.md}.\n", "a.md", ((1, "a.md"),)),
         ("See [A](a\x02.md).\n", "a.md", ((1, "a.md"),)),
@@ -1742,6 +1748,28 @@ def test_retarget_links_reads_a_destination_the_site_ends_before_the_loose_readi
     moved = retarget_links(source, lambda destination: "new.md" if destination == old else None)
 
     assert (moved.text, moved.stale, moved.uncounted) == (source if stale else source.replace(old, "new.md"), stale, ())
+
+
+@pytest.mark.parametrize(
+    ("source", "address"),
+    [
+        # The address the site reads from a code span, without the blanks around its text, a blank in it or not and
+        # text beside it or not, and the one an attribute list gives unquoted, which the loose reading ends at its
+        # quote: no place is written as the site reads it, so each link is named.
+        ("See [Lemma 2](`Lemma 2.md`).\n", "Lemma 2.md"),
+        ("See [A](chapter/`a.md`).\n", "chapter/a.md"),
+        ("See [A](` a.md `).\n", "a.md"),
+        ("See [A](a.md`x`).\n", "a.mdx"),
+        ("See [A](b.md){: href=Euler's.md}.\n", "Euler's.md"),
+    ],
+)
+def test_retarget_links_reads_an_address_the_site_writes_from_a_code_span_or_an_attribute_list(
+    source: str, address: str
+) -> None:
+    moved = retarget_links(source, lambda destination: "new.md" if destination == address else None)
+
+    assert [link.href for link in site_links(source)] == [address]
+    assert (moved.text, moved.stale, moved.uncounted) == (source, ((1, address),), ())
 
 
 @pytest.mark.parametrize("source", ["[^1]: chapter's lemma is used here.\n", "[^1]: chapter(2) has it.\n"])
@@ -2246,6 +2274,30 @@ def test_retarget_links_names_each_link_left_on_a_line_by_its_place(
             "See [A](-\n2. )\n\n    See [C][q].\n\n[q]: y.md\n",
             ((1, "-\n2."), (6, "y.md")),
             (),
+        ),
+        # A place written inside another, where the site reads a destination on over a link on the next lines: the
+        # link the readers read there is named on its line, and the one the site shows on its place's; and a line
+        # that closes a comment an earlier line opened, which the readers read from inside the comment.
+        (
+            "See [A](\n+\n[B](w.md)).\n",
+            {"+\n[B](w.md)": "../a/+\n[B](w.md)", "w.md": "../a/w.md"},
+            "See [A](\n+\n[B](w.md)).\n",
+            ((2, "+\n[B](w.md)"), (3, "w.md")),
+            (),
+        ),
+        (
+            "See [A](a\n[B](w.md)).\n",
+            {"a\n[B](w.md)": "../a/a\n[B](w.md)", "w.md": "../a/w.md"},
+            "See [A](a\n[B](w.md)).\n",
+            ((1, "a\n[B](w.md)"), (2, "w.md")),
+            (),
+        ),
+        (
+            "<div>\nSee [C][q].\n</div>\n\n<!--x\n[o]:\n-->1.\n\n    See [D][q].\n\n[q]: y.md\n",
+            {"-->1.": "../a/-->1.", "y.md": "../a/y.md"},
+            "<div>\nSee [C][q].\n</div>\n\n<!--x\n[o]:\n-->1.\n\n    See [D][q].\n\n[q]: y.md\n",
+            ((11, "y.md"),),
+            ((7, "-->1."),),
         ),
     ],
 )

@@ -1504,8 +1504,10 @@ def retarget_links(text: str, retarget: Callable[[str], str | None]) -> Retarget
     loose = [(match, match.group(match.lastindex)) for match in _DESTINATION.finditer(page)]
     asked = {target for _, _, target in read} | {destination for _, destination in loose}
     changed = {target: new for target in sorted(asked) if target and (new := retarget(target)) not in (None, target)}
-    # And each loose destination as the site could read less of it.
-    readings = _readings(text) | {cut for _, destination in loose for cut in _cut_readings(destination)}
+    # And each destination the site could read: wherever one can start, each loose one and each value an attribute
+    # list can give a link's address, and each of those as the site could read it otherwise.
+    readings = _readings(text) | {destination for _, destination in loose} | set(_ATTRIBUTE_VALUE.findall(page))
+    readings |= {cut for reading in readings for cut in _cut_readings(reading)}
     if not changed and all(retarget(reading) in (None, reading) for reading in sorted(readings - asked)):
         return Retargeted(text, (), (), ())
     try:
@@ -1629,6 +1631,9 @@ _PUNCTUATION = frozenset("!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~")
 _OPENED = re.compile(rf"\](?:\(|:){_PAST_BREAK}(<{_PAST_BREAK})?")
 #: A destination in angle brackets, up to the '>' that closes them, across a line break.
 _ANGLED = re.compile(r"[^<>]*")
+#: A value an attribute list gives a link's address, read unquoted, as it reads one up to a blank, an '=' or the
+#: '}' that ends the list.
+_ATTRIBUTE_VALUE = re.compile(r"\bhref=([^ =}\n]+)")
 
 
 def _readings(text: str) -> set[str]:
@@ -1657,14 +1662,17 @@ def _readings(text: str) -> set[str]:
 
 
 def _cut_readings(destination: str) -> set[str]:
-    """What the site could read of *destination*, which the loose reading takes up to a blank: without the characters
-    Python-Markdown's preprocessor deletes, the '<' and backticks before it and the '>' and backticks after it, as the
-    site strips a definition's angle brackets and reads a code span's text, and up to each '<', '}' or backtick in it,
-    where a tag, a comment, an attribute's closing brace or a code span written against it can end it."""
+    """What the site could read of *destination* otherwise: without the characters Python-Markdown's preprocessor
+    deletes and the '<' before it and the '>' after it, as the site strips a definition's angle brackets; with each
+    code span in it read as its text without the blanks around it, which the site writes into an address in its place;
+    and up to its first '}', where an attribute list's value ends, or up to each '<' in it, where raw HTML it is
+    written in or a comment can end it."""
 
-    text = destination.replace("\x02", "").replace("\x03", "").lstrip("<`")
-    ends = [index for index, character in enumerate(text) if character in "<}`"] + [len(text)]
-    return {cut for end in ends if (cut := text[:end].rstrip(">`"))}
+    text = destination.replace("\x02", "").replace("\x03", "").lstrip("<")
+    ends = [index for index, character in enumerate(text) if character == "<"] + [text.find("}")]
+    cuts = {text, _CODE_SPAN.sub(lambda span: span[2].strip() if span[1] else span[0], text)}
+    cuts |= {text[:end] for end in ends if end >= 0}
+    return {cut.rstrip(">") for cut in cuts} - {""}
 
 
 def _balanced(text: str, at: int) -> str:
@@ -1823,18 +1831,23 @@ def _left(
     # The readings, by reading, line and destination, that name a link left with its old destination and are not yet
     # told where they read it from:
     missing = set(counted) if left else set()
+    order, opened = sorted(left), _opened(text) if missing else []
     for first in (False, True):
         if not missing:
             break
         probes: list[tuple[int, str, str]] = []
         words: dict[str, tuple[int, str]] = {}
-        for index, at in enumerate(sorted(left)):
+        for index, at in enumerate(order):
             if probes and at < probes[-1][0] + len(probes[-1][1]):
                 continue
             tag, number = f"{name}{index}", _spot(starts, at)[0]
-            # The lines the place is written on.
-            rows = text[starts[number - 1] : starts[_spot(starts, at + max(len(left[at]) - 1, 0))[0]]]
-            if (probed := _probed(rows, at - starts[number - 1], left[at], tag, first=first)) is not None:
+            # The lines the place is written on, and where each place written inside it is in it.
+            last, end = _spot(starts, at + max(len(left[at]) - 1, 0))[0], at + len(left[at])
+            rows, spot = text[starts[number - 1] : starts[last]], at - starts[number - 1]
+            nested = order[index + 1 : bisect.bisect_left(order, end)]
+            inner = [(other - at, other - at + len(left[other])) for other in nested]
+            probed = _probed(rows, spot, left[at], tag, first=first, inner=inner, opened=opened[number - 1 : last])
+            if probed is not None:
                 probes.append((at, left[at], probed[0]))
                 words[tag] = (at, probed[1])
         # What the readers find on the page so read, each word put back, and where each reading named a place.
@@ -1881,7 +1894,7 @@ def _left(
             marked = _link_candidates(text, risky=False)[0]
         spelled = re.compile(
             "".join(f"\\\\?{re.escape(c)}" if c in _PUNCTUATION else re.escape(c) for c in link.href)
-            + r"(?![^\s)>\"'])"
+            + r"(?![^\s)<>\"'])"
         )
         written = {
             _spot(starts, found.end())[0]
@@ -1906,22 +1919,39 @@ def _left(
     return stale, uncounted
 
 
-def _probed(line: str, at: int, place: str, tag: str, *, first: bool) -> tuple[str, str] | None:
+def _probed(
+    line: str,
+    at: int,
+    place: str,
+    tag: str,
+    *,
+    first: bool,
+    inner: list[tuple[int, int]],
+    opened: list[tuple[bool, ...]],
+) -> tuple[str, str] | None:
     """*place*, which starts at *at* in *line*, the lines it is written on, with *tag* in place of its last word, or
-    *first* word, outside square brackets and comments, so a label and a comment stay, and that word; or, where no
-    such word will do, with *tag* at its end, before any comments it ends with and inside the angle brackets it is
-    written in, and an empty word. A word is a run of letters and digits. A word or the end will do only where the
-    readers still take each of those lines as they did, as :func:`_shape` reads it; where neither will, as on a line
+    *first* word, outside square brackets, comments and each place written inside it, at a ``(start, end)`` of
+    *inner* in *place*, so a label, a comment and another place stay, and that word; or, where no such word will do,
+    with *tag* at its end, before any comments it ends with and inside the angle brackets it is written in, and an
+    empty word. A word is a run of letters and digits. A word or the end will do only where the readers still take
+    each of those lines as they did, as :func:`_shape` reads it with each comment *opened* says a reader has open
+    where it starts, and the end only where it touches no place of *inner*; where neither will, as on a line
     ``<math>``, None, and the place is not asked about."""
 
     def hidden(found: re.Match[str]) -> str:
         return "_" * len(found[0])
 
-    def keeps(probed: str) -> bool:
-        return [_shape(row) for row in (line[:at] + probed + line[at + len(place) :]).splitlines()] == shape
+    def shapes(rows: list[str]) -> list[tuple[tuple[object, ...], ...]]:
+        return [tuple(_shape(row, inside) for inside in states) for row, states in zip(rows, opened, strict=True)]
 
-    shape = [_shape(row) for row in line.splitlines()]
-    words = list(_WORD.finditer(_BRACKETED.sub(hidden, _PLACE_COMMENT.sub(hidden, place))))
+    def keeps(probed: str) -> bool:
+        return shapes((line[:at] + probed + line[at + len(place) :]).splitlines()) == shape
+
+    shape = shapes(line.splitlines())
+    seen = _BRACKETED.sub(hidden, _PLACE_COMMENT.sub(hidden, place))
+    for begin, stop in inner:
+        seen = seen[:begin] + "_" * len(seen[begin:stop]) + seen[stop:]
+    words = list(_WORD.finditer(seen))
     for word in words if first else reversed(words):
         if keeps(probed := place[: word.start()] + tag + place[word.end() :]):
             return probed, word[0]
@@ -1930,16 +1960,19 @@ def _probed(line: str, at: int, place: str, tag: str, *, first: bool) -> tuple[s
         if found.end() < end:
             break
         end = found.start()
+    if any(begin <= end <= stop for begin, stop in inner):
+        return None
     return (probed, "") if keeps(probed := place[:end] + tag + place[end:]) else None
 
 
-def _shape(line: str) -> tuple[object, ...]:
+def _shape(line: str, inside: bool) -> tuple[object, ...]:
     """What the graph's readers take *line*, a line without its line break, for where they split a page into blocks
-    and mask its code, with its comments cut out as they cut them: how many quote markers open it, whether anything
-    follows them, and whether it starts raw HTML, a heading, a thematic break, a setext underline, a table's separator
-    row, a list item, display math, or a fence, with which marker, and one that can close a fence."""
+    and mask its code, with its comments cut out as they cut them, *inside* one that an earlier line opened or not:
+    how many quote markers open it, whether anything follows them, and whether it starts raw HTML, a heading, a
+    thematic break, a setext underline, a table's separator row, a list item, display math, or a fence, with which
+    marker, and one that can close a fence."""
 
-    line = strip_line_comments(line, False)[0]
+    line = strip_line_comments(line, inside)[0]
     content, markers = _unquoted(line)
     fence = FENCE.match(content)
     return (
@@ -1967,6 +2000,26 @@ _BRACKETED = re.compile(r"\[[^\[\]]*\]")
 _PLACE_COMMENT = re.compile(r"<!--(?:.*?-->|.*)", re.DOTALL)
 #: The line breaks :meth:`str.splitlines` reads besides ``\n`` and ``\r\n``, each written as a ``\n``.
 _OTHER_BREAKS = dict.fromkeys(map(ord, "\r\v\f\x1c\x1d\x1e\x85\u2028\u2029"), "\n")
+
+
+def _opened(text: str) -> list[tuple[bool, ...]]:
+    """Whether each line of *text* starts inside a comment an earlier line opened, as each of the graph's readers that
+    reads the line cuts comments, once for each answer they give: :func:`markdown_links`, as :func:`content_lines`
+    masks the page, and the loader, as :func:`mask_code_and_comments` masks what follows the frontmatter."""
+
+    lines = text.splitlines()
+    body = frontmatter_end(lines)
+    whole: set[int] = set()
+    after: set[int] = set()
+    _mask_fences_and_comments(lines, set(), continued=whole)
+    _mask_fences_and_comments(lines[body:], set(), unclosed_fence_is_text=True, continued=after)
+    opened: list[tuple[bool, ...]] = []
+    for index in range(len(lines)):
+        inside = {index in whole}
+        if index >= body:
+            inside.add(index - body in after)
+        opened.append(tuple(sorted(inside)))
+    return opened
 
 
 def _scanned(text: str) -> str:
