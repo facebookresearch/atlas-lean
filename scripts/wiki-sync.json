@@ -44990,6 +44990,7 @@
 "Cslib.Crypto.PublicKey.DDHRerandomization.IsDHTriple": "1a949356495ff37e",
 "Cslib.Crypto.PublicKey.DDHRerandomization.rerandomize": "a95b92b91844acd1",
 "Cslib.Crypto.PublicKey.DDHRerandomization.rerandomize_spec": "80eb2438b90b4be2",
+"Cslib.Crypto.PublicKey.DDHRerandomization.rerandomize_triple_spec": "c961d11a1bf81b56",
 "Cslib.Crypto.PublicKey.DHSecurity.IsUniformKDF": "81b131e282b21765",
 "Cslib.Crypto.PublicKey.DHSecurity.advantage_keReal_keRand": "186ed0e4815d599b",
 "Cslib.Crypto.PublicKey.DHSecurity.aliceKey": "e045887ae2c2febf",
