@@ -7,3 +7,4 @@
 - [Subcritical Hénon–Lane–Emden nonexistence off the origin](subcritical-henon-lane-emden-nonexistence.md)
 - [Regularity of domain boundaries](regularity-of-domain-boundaries/README.md)
 - [Inverse conductivity problem](inverse-conductivity-problem/README.md)
+- [Robin penalties and the Dirichlet limit](robin-penalties-and-the-dirichlet-limit/README.md)
