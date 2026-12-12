@@ -6,19 +6,21 @@ Under bag semantics, where a Boolean query counts homomorphisms, no algorithm de
 
 **Theorem (Marcinkowski and Ostropolski-Nalewaja).** The following problem is undecidable: given a Boolean UCQ $\Phi_s$ and a Boolean CQ $\phi_b$, does $\Phi_s(D) \le \phi_b(D)$ hold for every non-trivial database $D$?
 
-The restriction to non-trivial databases matters: on the one-element database in which every atom holds, $\phi_b(D) = 1$ while $\Phi_s(D)$ is the number of disjuncts, so containment over all databases fails for trivial reasons. The number of disjuncts of $\Phi_s$ is unbounded in this theorem; with $\Phi_s = \phi_s \vee \phi_s$ the problem stays undecidable, as a consequence of the result on scaled containment of conjunctive queries.
+The restriction to non-trivial databases matters: on the one-element database in which every atom holds, $\phi_b(D) = 1$ while $\Phi_s(D)$ is the number of disjuncts, so containment over all databases fails for trivial reasons. The number of disjuncts of $\Phi_s$ is unbounded in this theorem; with $\Phi_s = \phi_s \vee \phi_s$ the problem stays undecidable, as a consequence of the result on [scaled containment of conjunctive queries](scaled-bag-containment-of-cqs.md).
 
 ## Depends on
 
 - [Answers of a conjunctive query](answers-of-a-conjunctive-query.md)
-- [Bag semantics of CQs: bag containment and bag equivalence](bag-semantics-of-cqs-bag-containment-and-bag-equivalence.md)
+- [Unions of conjunctive queries over a schema, with a shared head](ucqadmissible.md)
+- [Homomorphism count of a Boolean conjunctive query](constant-factor-bag-containment/boolean-query-count.md)
+- [Non-trivial databases for bag containment](constant-factor-bag-containment/nontrivial-database.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
 - [Davis–Putnam–Robinson–Matiyasevich theorem](../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
 - [Some multi-stack machine has an undecidable halting set](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/exists-not-tm2-decidable-tm2-halts-on.md)
-- [Bag containment of Boolean conjunctive queries up to a constant factor is undecidable](bag-containment-up-to-a-constant-factor.md)
+- [Bag containment of Boolean conjunctive queries up to a constant factor is undecidable](constant-factor-bag-containment/constant-factor-undecidability.md)
 
 ## Expansion
 
