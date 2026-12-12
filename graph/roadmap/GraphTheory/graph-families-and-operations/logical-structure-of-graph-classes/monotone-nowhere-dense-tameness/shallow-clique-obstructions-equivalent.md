@@ -12,7 +12,6 @@ The bounds $d$ and $e$ are uniform in $m$ but need not be equal. In the finite-h
 ## Depends on
 
 - [Nowhere dense graph classes](nowhere-dense-classes.md)
-- [Bounded expansion via shallow topological minors](../flip-width-containments/shallow-topological-density.md)
 
 ## Proof depends on
 
@@ -21,4 +20,5 @@ The bounds $d$ and $e$ are uniform in $m$ but need not be equal. In the finite-h
 
 ## Sources
 
-- H. Adler and I. Adler, “Interpreting nowhere dense graph classes as a classical notion of model theory”, *European Journal of Combinatorics* 36 (2014), 322–330, doi:[10.1016/j.ejc.2013.06.048](https://doi.org/10.1016/j.ejc.2013.06.048). [Accepted manuscript](https://eprints.whiterose.ac.uk/101104/1/Interpretations.pdf), §2, the topological-minor containment preceding Fact 1 and Fact 1's last assertion (manuscript pp. 3–4; published pp. 324–325).
+- J. Nešetřil and P. Ossona de Mendez, “On nowhere dense graphs”, *European Journal of Combinatorics* 32(4) (2011), 600–617, doi:[10.1016/j.ejc.2011.01.006](https://doi.org/10.1016/j.ejc.2011.01.006). [Manuscript copy](https://www.academia.edu/2991823/On_Nowhere_Dense_Graphs), §2.3, Lemma 2.3 and its proof (manuscript pp. 6–7).
+- H. Adler and I. Adler, “Interpreting nowhere dense graph classes as a classical notion of model theory”, *European Journal of Combinatorics* 36 (2014), 322–330, doi:[10.1016/j.ejc.2013.06.048](https://doi.org/10.1016/j.ejc.2013.06.048). [Accepted manuscript](https://eprints.whiterose.ac.uk/101104/1/Interpretations.pdf), §2, the topological-minor containment preceding Fact 1 and Fact 1's last assertion (manuscript pp. 3–4).
