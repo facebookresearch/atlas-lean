@@ -22,7 +22,7 @@ $$
 
 ## Depends on
 
-- [Unit quaternions represent rotations](../../../computational-geometry/geometric-modeling-and-rendering/unit-quaternions-represent-rotations.md)
+- [Unit quaternions represent rotations](../../../computational-geometry/geometric-modeling-and-rendering/unit-quaternion-conjugation-is-onto-so-3.md)
 
 ## Proof depends on
 
