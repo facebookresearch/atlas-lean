@@ -25,9 +25,9 @@ In particular both problems are undecidable. Following the source, an infinite t
 
 ## Expansion
 
-The proof reduces universality for timed Büchi automata. It uses the finite-word language of two occurrences of one letter exactly one time unit apart, which is timed regular with a complement no timed automaton accepts, as the prefix language of its construction; that language has no page of its own yet in this folder. It also uses the closure of the languages of deterministic timed Muller automata under complement, which the source attributes to Alur and Dill.
+The proof uses the finite-word language of two occurrences of one letter exactly one time unit apart, which is timed regular with a complement no timed automaton accepts; this folder has no page for it yet. It also uses the closure of the languages of deterministic timed Muller automata under complement, which the source attributes to Alur and Dill.
 
-The prerequisites linked above are stated for timed words whose time stamps strictly increase without bound, while the source's words have positive delays and need not diverge. A page for each of these results over the source's timed words would close that gap: for universality, the convergent words are themselves accepted by a timed Büchi automaton that guesses a position, resets a clock there and accepts while that clock stays below one, so adding it to a given automaton carries $\Pi^1_1$-hardness from the divergent words to all of them; the other two results are proved by constructions on automata that never use divergence. Neither argument is the source's, so neither is stated here.
+The prerequisites linked above are stated for timed words whose time stamps strictly increase without bound, while the source's words have positive delays and need not diverge. A good expansion adds pages stating universality of timed Büchi automata as $\Pi^1_1$-hard over all infinite timed words, divergent or not, and the closure of deterministic timed Muller automata and the equivalence of timed Büchi and timed Muller automata over those words.
 
 ## Sources
 

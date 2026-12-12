@@ -11,9 +11,12 @@ Write $TBA(n, K)$ for the [timed Büchi automata](../timed-buchi-automata.md) wi
 
 The source infers both from the proof of the unrestricted result, in which the witnesses of the universal case are deterministic timed Büchi automata with no clock at all, so they lie in $TBA(n, K)$ for every $n$ and $K$.
 
+Following the source, an infinite timed word is a sequence $t_1 a_1 t_2 a_2 \cdots$ of positive delays and letters, with no condition that time diverges.
+
 ## Depends on
 
 - [Timed Büchi automata and timed regular languages](../timed-buchi-automata.md)
+- [Timed words and timed languages](../timed-words-and-timed-languages.md)
 - [Deterministic timed automata](../deterministic-timed-automata.md)
 - [Analytical hierarchy](../../../degrees-and-hierarchies/analytical-hierarchy/analytical-hierarchy.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
@@ -21,6 +24,10 @@ The source infers both from the proof of the unrestricted result, in which the w
 ## Proof depends on
 
 - [For timed Büchi automata, determinizability and complementability are Π¹₁-hard](determinizability-for-timed-buchi-automata-is-hard.md)
+
+## Expansion
+
+This inference rests on the construction inside the proof of the unrestricted result, not on its statement, and that construction has no page: from a timed $\omega$-regular language $L$ and a fresh letter, the source builds a language $\mathcal{L}$ such that if $L$ is universal then $\mathcal{L}$ is universal, with $\mathcal{L}$ and its empty complement accepted by deterministic timed Büchi automata without any clock, and if $L$ is not universal then the complement of $\mathcal{L}$ is not timed $\omega$-regular. A page for that construction is what this result needs to rest on fully.
 
 ## Sources
 
