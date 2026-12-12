@@ -1,9 +1,6 @@
 # Shapley-Scarf housing markets
 
-A housing market has $n \ge 1$ agents, each owning one house, and strict preferences of each agent over all houses. An allocation is a
-bijection from agents to houses. A nonempty coalition $T$ weakly blocks an allocation if some reallocation of $T$'s own houses among $T$
-makes every member weakly better off and some member strictly better off; it strictly blocks it if it makes every member strictly better
-off. The strict core is the set of allocations not weakly blocked by any coalition, and the weak core the set of allocations not strictly blocked by any coalition. The core of Shapley and Scarf is the weak core.
+A housing market has $n \ge 1$ agents, each owning one house and each house owned by exactly one agent, and strict preferences of each agent over all houses. An allocation is a bijection from agents to houses.
 
 ## Remarks
 
