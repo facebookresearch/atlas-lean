@@ -422,6 +422,17 @@ private theorem exists_two_steps {n : ℕ} {w : List DyckStep} (hw : w.length = 
     | nil => simp at hw; omega
     | cons b tail => exact ⟨a, b, tail, rfl, by simp only [List.length_cons] at hw; omega⟩
 
+/-- Consider two `prependPair` constructions with the same semilength index `n` and starting
+height `h`. The starting height and the height after the first step of each construction lie in
+`[0, 3]`. Each input tail is a `StripWalk n` starting at the height reached after its own two
+steps. If the resulting walks are equal, their first steps, second steps, and underlying tail
+lists are equal. -/
+private theorem prependPair_inj {n : ℕ} {h : ℤ} {a b a' b' : DyckStep} {hh hh' ha ha' w w'}
+    (he : prependPair (n := n) (h := h) a b hh ha w = prependPair a' b' hh' ha' w') :
+    a = a' ∧ b = b' ∧ w.val = w'.val := by
+  obtain ⟨ha, he⟩ := List.cons.inj (congrArg Subtype.val he)
+  exact ⟨ha, List.cons.inj he⟩
+
 -- From height zero, the first pair is UD or UU.
 private noncomputable def stripWalkZeroSucc (n : ℕ) :
     (StripWalk n 0 ⊕ StripWalk n 2) ≃ StripWalk (n + 1) 0 := by
@@ -430,12 +441,9 @@ private noncomputable def stripWalkZeroSucc (n : ℕ) :
     (prependPair U U (h := 0) (by decide) (by decide) : StripWalk n 2 → StripWalk (n + 1) 0)
   refine Equiv.ofBijective f ⟨?_, ?_⟩
   · intro x y h
-    have he := congrArg (fun p : StripWalk (n + 1) 0 ↦ p.val) h
-    rcases x with x | x <;> rcases y with y | y
-    · exact congrArg Sum.inl (Subtype.ext (List.cons.inj (List.cons.inj he).2).2)
-    · exact nomatch (List.cons.inj (List.cons.inj he).2).1
-    · exact nomatch (List.cons.inj (List.cons.inj he).2).1
-    · exact congrArg Sum.inr (Subtype.ext (List.cons.inj (List.cons.inj he).2).2)
+    rcases x with x | x <;> rcases y with y | y <;>
+      dsimp only [f, Sum.elim] at h <;> obtain ⟨⟨⟩, ⟨⟩, hw⟩ := prependPair_inj h
+    all_goals rw [Subtype.ext hw]
   · rintro ⟨w, hl, hw⟩
     obtain ⟨a, b, tail, rfl, ht⟩ := exists_two_steps hl
     cases a with
@@ -455,18 +463,9 @@ private noncomputable def stripWalkTwoSucc (n : ℕ) :
       | (true, w) => prependPair D U (by decide) (by decide) w)
   refine Equiv.ofBijective f ⟨?_, ?_⟩
   · intro x y h
-    have he := congrArg (fun p : StripWalk (n + 1) 2 ↦ p.val) h
-    rcases x with x | ⟨b, x⟩ <;> rcases y with y | ⟨c, y⟩
-    · exact congrArg Sum.inl (Subtype.ext (List.cons.inj (List.cons.inj he).2).2)
-    · cases c <;> simp [f, Sum.elim, prependPair] at he
-    · cases b <;> simp [f, Sum.elim, prependPair] at he
-    · cases b <;> cases c
-      · exact congrArg (fun w ↦ Sum.inr (false, w))
-          (Subtype.ext (List.cons.inj (List.cons.inj he).2).2)
-      · exact nomatch (List.cons.inj he).1
-      · exact nomatch (List.cons.inj he).1
-      · exact congrArg (fun w ↦ Sum.inr (true, w))
-          (Subtype.ext (List.cons.inj (List.cons.inj he).2).2)
+    rcases x with x | ⟨_ | _, x⟩ <;> rcases y with y | ⟨_ | _, y⟩ <;>
+      dsimp only [f, Sum.elim] at h <;> obtain ⟨⟨⟩, ⟨⟩, hw⟩ := prependPair_inj h
+    all_goals rw [Subtype.ext hw]
   · rintro ⟨w, hl, hw⟩
     obtain ⟨a, b, tail, rfl, ht⟩ := exists_two_steps hl
     cases a <;> cases b

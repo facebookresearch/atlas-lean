@@ -292,6 +292,21 @@ private lemma fiber_main (m s : ℕ) :
   simp only [div_mul_div_comm]
   exact fiber_sum_eq m s
 
+/-- Cauchy product of two Dobiński sums: for all `a b : ℕ`, the series
+`n ↦ ∑ k ∈ range (n + 1), (k ^ a / k !) * ((n - k) ^ b / (n - k)!)` has sum
+`dobinskiSum a * dobinskiSum b`. -/
+private lemma hasSum_dobinskiSum_mul (a b : ℕ) :
+    HasSum (fun n : ℕ => ∑ k ∈ Finset.range (n + 1),
+        (((k : ℝ) ^ a / (k.factorial : ℝ))
+          * (((n - k : ℕ) : ℝ) ^ b / ((n - k).factorial : ℝ))))
+      (dobinskiSum a * dobinskiSum b) := by
+  have hnorm : ∀ c : ℕ, Summable (fun k : ℕ => ‖(k : ℝ) ^ c / (k.factorial : ℝ)‖) := fun c =>
+    (summable_pow_div_factorial_real c).congr
+      (fun k => (Real.norm_of_nonneg (by positivity)).symm)
+  exact hasSum_sum_range_mul_of_summable_norm
+    (f := fun k : ℕ => (k : ℝ) ^ a / (k.factorial : ℝ))
+    (g := fun k : ℕ => (k : ℝ) ^ b / (k.factorial : ℝ)) (hnorm a) (hnorm b)
+
 /--
 **Turán-type identity for the Bell numbers.** For every natural number $n \ge 2$, the Bell
 numbers $B_m$ satisfy
@@ -324,13 +339,6 @@ theorem bell_turan_identity
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 2 := ⟨n - 2, by omega⟩
   rw [show m + 2 - 1 = m + 1 by omega, show m + 2 + 1 = m + 3 by omega]
   have he0 : (Real.exp 1 : ℝ) ≠ 0 := Real.exp_ne_zero 1
-  have hS1 := summable_pow_div_factorial_real (m + 1)
-  have hS2 := summable_pow_div_factorial_real (m + 2)
-  have hS3 := summable_pow_div_factorial_real (m + 3)
-  have hnn : ∀ a : ℕ, 0 ≤ (fun k : ℕ => (k : ℝ) ^ a / (k.factorial : ℝ)) :=
-    fun a k => by positivity
-  have hprod13 := hS1.mul_of_nonneg hS3 (hnn _) (hnn _)
-  have hprod22 := hS2.mul_of_nonneg hS2 (hnn _) (hnn _)
   have d1 := dobinski (m + 1)
   have d2 := dobinski (m + 2)
   have d3 := dobinski (m + 3)
@@ -342,31 +350,10 @@ theorem bell_turan_identity
     rw [d3, mul_div_cancel_left₀ _ he0]
   have hval : dobinskiSum (m + 1) * dobinskiSum (m + 3) - dobinskiSum (m + 2) ^ 2
       = (1 / 2) * ∑' s : ℕ, (∑ k ∈ Finset.range (s + 1), fiberTerm m s k) := by
-    have e1 := hS1.tsum_mul_tsum_eq_tsum_sum_range hS3 hprod13
-    have e2 := hS2.tsum_mul_tsum_eq_tsum_sum_range hS2 hprod22
-    have hAsum : Summable (fun s : ℕ => ∑ k ∈ Finset.range (s + 1),
-        (((k : ℝ) ^ (m + 1) / (k.factorial : ℝ))
-          * (((s - k : ℕ) : ℝ) ^ (m + 3) / ((s - k).factorial : ℝ)))) :=
-      summable_sum_mul_range_of_summable_mul
-        (f := fun k : ℕ => (k : ℝ) ^ (m + 1) / (k.factorial : ℝ))
-        (g := fun k : ℕ => (k : ℝ) ^ (m + 3) / (k.factorial : ℝ))
-        hprod13
-    have hBsum : Summable (fun s : ℕ => ∑ k ∈ Finset.range (s + 1),
-        (((k : ℝ) ^ (m + 2) / (k.factorial : ℝ))
-          * (((s - k : ℕ) : ℝ) ^ (m + 2) / ((s - k).factorial : ℝ)))) :=
-      summable_sum_mul_range_of_summable_mul
-        (f := fun k : ℕ => (k : ℝ) ^ (m + 2) / (k.factorial : ℝ))
-        (g := fun k : ℕ => (k : ℝ) ^ (m + 2) / (k.factorial : ℝ))
-        hprod22
-    have e1' : dobinskiSum (m + 1) * dobinskiSum (m + 3)
-        = ∑' n : ℕ, ∑ k ∈ Finset.range (n + 1),
-          (((k : ℝ) ^ (m + 1) / (k.factorial : ℝ))
-            * (((n - k : ℕ) : ℝ) ^ (m + 3) / ((n - k).factorial : ℝ))) := e1
-    have e2' : dobinskiSum (m + 2) * dobinskiSum (m + 2)
-        = ∑' n : ℕ, ∑ k ∈ Finset.range (n + 1),
-          (((k : ℝ) ^ (m + 2) / (k.factorial : ℝ))
-            * (((n - k : ℕ) : ℝ) ^ (m + 2) / ((n - k).factorial : ℝ))) := e2
-    rw [e1', pow_two, e2', (hAsum.tsum_sub hBsum).symm, ← tsum_mul_left]
+    have hA := hasSum_dobinskiSum_mul (m + 1) (m + 3)
+    have hB := hasSum_dobinskiSum_mul (m + 2) (m + 2)
+    rw [hA.tsum_eq.symm, pow_two, hB.tsum_eq.symm,
+      (hA.summable.tsum_sub hB.summable).symm, ← tsum_mul_left]
     exact tsum_congr (fun s => fiber_main m s)
   have hbridge : (∑' s : ℕ, ∑ k ∈ Finset.range (s + 1), fiberTerm m s k)
       = ∑' st : {s : ℕ // 2 ≤ s},
@@ -375,15 +362,7 @@ theorem bell_turan_identity
         = ∑ j ∈ Finset.Icc 1 (s - 1), fiberTerm m s j := by
       intro s
       rcases lt_or_ge s 2 with hs | hs
-      · have hr : (∑ k ∈ Finset.range (s + 1), fiberTerm m s k) = 0 := by
-          apply Finset.sum_eq_zero
-          intro k hk
-          have hks : k ≤ s := by
-            have := Finset.mem_range_succ_iff.mp hk
-            omega
-          apply fiberTerm_eq_zero m s k
-          omega
-        rw [hr, fiberTerm_Icc_eq_zero m s hs]
+      · interval_cases s <;> simp [Finset.sum_range_succ, fiberTerm_eq_zero]
       · exact fiber_eq_Icc m s hs
     rw [tsum_congr hper]
     have hsupp : Function.support
