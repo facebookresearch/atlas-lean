@@ -19,3 +19,4 @@ Prerequisites from other subjects, not Chemistry results: [finite fermionic Fock
 - [Quantum chemistry and spectroscopy](quantum-chemistry-and-spectroscopy/README.md)
 - [Analytical chemistry](analytical-chemistry/README.md)
 - [Chemical informatics and molecular design](chemical-informatics-and-molecular-design/README.md)
+- [Chemical statistical mechanics](chemical-statistical-mechanics/README.md)
