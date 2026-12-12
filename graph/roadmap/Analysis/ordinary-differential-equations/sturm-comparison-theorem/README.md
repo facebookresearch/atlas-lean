@@ -2,6 +2,7 @@
 
 - [Second-order behaviour at `0`](tendsto-div-sq-nhds-gt-zero-of-has-deriv.md)
 - [Monotone ratio under an energy inequality](monotone-on-div-sq-of-energy-inequality.md)
+- [Bound states of an even line potential have definite parity](parity-of-bound-states-on-a-reflection-symmetric-line.md)
 - [Lower bound under an energy inequality](sq-mul-le-of-energy-inequality.md)
 - [Antitone ratio under a Riccati-type bound](antitone-on-div-sq-of-mul-sub-mul-nonpos.md)
 - [Upper bound under a Riccati-type bound](le-sq-mul-of-mul-sub-mul-nonpos.md)
