@@ -90,7 +90,9 @@ private lemma difference_matrix {n : ℕ} (k : Fin n) (j : Fin (n + 1)) :
       √(2 / (n + 1 : ℝ)) * sin (((j.val : ℝ) + 1) * angle k) := by
     cases j using Fin.lastCases with
     | last =>
-      rw [Fin.snoc_last, Fin.val_last, angle_mul, ← Nat.cast_add_one, sin_nat_mul_pi, mul_zero]
+      have hz : sin (((k.val : ℝ) + 1) * π) = 0 := by
+        simpa only [Nat.cast_add_one] using sin_nat_mul_pi (k.val + 1)
+      rw [Fin.snoc_last, Fin.val_last, angle_mul, hz, mul_zero]
     | cast i => simp [matrix]
   have left : Fin.cons (α := fun _ ↦ ℝ) 0 (matrix n k) j =
       √(2 / (n + 1 : ℝ)) * sin ((j.val : ℝ) * angle k) := by
