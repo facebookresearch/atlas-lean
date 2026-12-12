@@ -31,7 +31,7 @@
 ## Poisson processes from exponential interarrivals
 
 - [Independent Poisson increments of the counting process](has-law-count-increments.md)
-- [Restart of a Poisson process at a stopping time](restart-at-a-stopping-time.md)
+- [Restart of a Poisson process and of its marks at a stopping time](restart-at-a-stopping-time.md)
 - [Exponential interarrivals give a Poisson process](is-poisson-process-count.md)
 - [Arrival Time le of lt count](arrival-time-le-of-lt-count.md)
 - [The generating functional of the arrival times](set-lintegral-prod-arrival-time.md)
