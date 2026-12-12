@@ -84,8 +84,7 @@ def rootFreePGF (M : Model ι) (s : ℝ) : ℝ := ∏ i, M.thinnedLayerPGF i s
 the derivative of that layer's degree PGF and the ordinary degree PGFs of all other layers; the
 mixture weights and size-biasing cancel to the displayed division by the total mean degree. -/
 def reachedFreePGF (M : Model ι) (s : ℝ) : ℝ :=
-  (∑ i, M.transmission i *
-    derivWithin (layerPGF (M.degreeLaw i))
+  (∑ i, derivWithin (layerPGF (M.degreeLaw i))
       (Iic 1) (1 - M.transmission i + M.transmission i * s) *
     ∏ j ∈ Finset.univ.erase i, M.thinnedLayerPGF j s) / M.totalMean
 
@@ -113,9 +112,12 @@ def rootExtinction (M : Model ι) : ℝ :=
 /-- **Reproduction number and extinction on multilayer contact trees with quarantine.** The two
 quarantined offspring PGFs are obtained by mixing their explicitly constructed free PGFs with a
 zero-offspring event of probability `Q`.  Their edge-started Galton–Watson process has reproduction
-number `(1-Q) R₀_free`; its extinction probability is the least PGF fixed point, and patient-zero
-extinction is obtained by evaluating the root PGF there.  Outside the deterministic one-child case,
-extinction is certain exactly at or below threshold.
+number `(1-Q) R₀_free`; its extinction probability is the least PGF fixed point, with at most two
+fixed points in `[0,1]`, and patient-zero extinction is obtained by evaluating the root PGF there.
+Outside the deterministic one-child case, extinction is certain exactly at or below threshold.
+Both extinction probabilities are at least `Q`; for positive `R₀_free`, containment is equivalent
+to `Q ≥ 1 - 1 / R₀_free`.  Extinction is certain for every `Q` when `R₀_free = 0`, and
+`R₀_free = 3` gives the threshold `Q ≥ 2/3`.
 
 Source: Oliveira (2020), Sections 2–4, Propositions 1–2, Remarks 3–4, and Theorems 3–4. -/
 theorem_wanted reproduction_extinction_and_quarantine_threshold (M : Model ι)
