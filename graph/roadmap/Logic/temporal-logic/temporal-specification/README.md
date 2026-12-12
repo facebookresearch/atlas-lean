@@ -40,4 +40,3 @@
 - [$k$-safety via initial segments](is-ksafety-iff.md)
 - [Hyperliveness via initial segments](is-hyperliveness-iff.md)
 - [First-order translation of LTL](to-fo.md)
-- [LTL formulas hold where their first-order translations hold](satisfies-at-iff-realize-to-fo.md)
