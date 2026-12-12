@@ -43,11 +43,13 @@ Hadamard identity.
   read in the author's manuscript of 18 February 2002: Definition 2.1 (the long code
   `A_x(f) = f(x)`), Section 2.5 (folding over `true`, Definition 2.31, and Lemma 2.32: a folded
   table has Fourier coefficients only at sets of odd size). The manuscript's tables take the
-  functions `f : {-1, 1}^U → {-1, 1}` as arguments and the long code is indexed by `x ∈ {-1, 1}^U`;
-  here the roles are swapped, the table is on the cube `Fin n → Bool` and the long code is
-  indexed by the coordinate `a`, with `true` for `1`.
-* R. O'Donnell, *Analysis of Boolean Functions*, Cambridge University Press, 2014, Chapter 1 (the
-  Fourier expansion on the Boolean cube).
+  functions `f : {-1, 1}^U → {-1, 1}` as arguments and the long code is indexed by an assignment
+  `x ∈ {-1, 1}^U`; here `{-1, 1}^U` is identified with `Fin n` and `{-1, 1}` with `Bool`, so a
+  table is on `Fin n → Bool`, its argument `g` plays `f` and the coordinate `a` plays `x`. The
+  manuscript writes `-1` for `true`, while `cubeVal` here maps `true` to `1`; the sign convention
+  does not matter for these statements.
+* R. O'Donnell, *Analysis of Boolean Functions*, Cambridge University Press, 2014; the page cites
+  Section 1.6, Definition 1.28. The book was not read for this file.
 -/
 
 /-- **A folded table commutes with Boolean complementation.**
@@ -57,8 +59,8 @@ A table `B : {0,1}^n → {0,1}` is folded when
 
 Source: J. Håstad, "Some Optimal Inapproximability Results", Journal of the ACM 48(4) (2001),
 798–859, Section 2.5 and Definition 2.31 (folding over `true`) of the author's manuscript of
-18 February 2002; R. O'Donnell, "Analysis of Boolean Functions", Cambridge University Press, 2014,
-Chapter 1. -/
+18 February 2002; R. O'Donnell, "Analysis of Boolean Functions", Cambridge University Press, 2014
+(cited by the page, Section 1.6, Definition 1.28; the book was not read for this file). -/
 def IsFolded (n : ℕ) (B : BoolCube n → Bool) : Prop :=
   ∀ g : BoolCube n, B (fun i : Fin n => !(g i)) = !(B g)
 
@@ -189,7 +191,8 @@ encoding of the unit vector `e_a`: read in `ZMod 2`, `LC(a)(g)` is the inner pro
 Source: J. Håstad, "Some Optimal Inapproximability Results", Journal of the ACM 48(4) (2001),
 798–859, Definition 2.1 (the long code), Section 2.5 and Lemma 2.32 (the Fourier coefficients of a
 folded table, at sets of odd size) of the author's manuscript of 18 February 2002; R. O'Donnell,
-"Analysis of Boolean Functions", Cambridge University Press, 2014, Chapter 1. -/
+"Analysis of Boolean Functions", Cambridge University Press, 2014 (cited by the page, Section 1.6,
+Definition 1.28; the book was not read for this file). -/
 def longCodeFolded (n : ℕ) : LongCodeFoldedSpecification n where
   longCode a g := g a
   longCode_eq _ _ := rfl
