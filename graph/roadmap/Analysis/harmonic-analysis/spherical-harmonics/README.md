@@ -12,17 +12,17 @@ $$
 
 and $d_0=1$. The Hilbert space $L^2(S^n,\sigma;\mathbb C)$ is the Hilbert sum of the spaces $Y_k$, $k\ge0$, and every $f\in Y_k$ satisfies $-\Delta_Sf=k(k+n-1)f$. These eigenvalues are pairwise distinct, and that of $Y_k$ has multiplicity $d_k$ in this decomposition.
 
-The unit-circle case is the ordinary Fourier basis: for $k>0$ the two complex modes are $e^{ik\theta}$ and $e^{-ik\theta}$, equivalently the span of $\cos(k\theta)$ and $\sin(k\theta)$ (Axler–Bourdon–Ramey, pp. 81–82). On $S^2$, the dimension in degree $k$ is $2k+1$ (Taylor, §8.2, (8.2.38), p. 402). The partial sums of the degree projections converge in $L^2$ (Taylor, Proposition 8.2.9, p. 404).
+The unit-circle case is the ordinary Fourier basis: for $k>0$ the two complex modes are $e^{ik\theta}$ and $e^{-ik\theta}$, equivalently the span of $\cos(k\theta)$ and $\sin(k\theta)$ (Axler–Bourdon–Ramey, pp. 81–82). On $S^2$, the dimension in degree $k$ is $2k+1$ (Taylor, §8.2, (8.2.38), p. 402). The partial sums of the degree projections converge in $L^2$ (Taylor, Proposition 8.2.9, p. 404; Axler–Bourdon–Ramey, [Theorem 5.12 and the direct-sum condition (c), p. 81](https://axler.net/HFT.pdf#page=87)).
 
 ## Depends on
 
-- [Polynomial Laplacian over the reals](../../../RingTheory/invariant-theory/laplacian-algebras-of-polynomials/laplacian.md)
-- [Laplace–Beltrami operator and its sign](../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian.md)
+- [Laplacian on real polynomials](../../../RingTheory/invariant-theory/laplacian-algebras-of-polynomials/laplacian.md)
+- [Laplace–Beltrami operator](../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian.md)
 
 ## Proof depends on
 
 - [Squared radius polynomial](../../../RingTheory/invariant-theory/laplacian-algebras-of-polynomials/radius-sq.md)
-- [Stone–Weierstrass for a conjugation-stable algebra](../../../Topology/function-spaces/stone-weierstrass-star-subalgebra.md)
+- [Stone–Weierstrass theorem for star subalgebras](../../../Topology/function-spaces/stone-weierstrass-star-subalgebra.md)
 
 ## Sources
 
