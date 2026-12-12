@@ -99,7 +99,7 @@ private lemma infDist_le_subset {K : Set E} (hK : Convex ℝ K) (hKc : IsClosed 
       linarith
     exact Set.smul_set_mono hball this
   rw [hK.add_smul ha.le hδ]
-  exact ⟨y, hy, x - y, hxy', by abel⟩
+  exact ⟨y, hy, x - y, hxy', add_sub_cancel y x⟩
 
 end Geometry
 
