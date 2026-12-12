@@ -14,6 +14,7 @@ import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Tactic.NormNum
 
 open RecurrentNeuralCRN Set
+open scoped NNReal
 
 example : activation 1 0 = 1 := by norm_num [activation, Real.sqrt_eq_iff_mul_self_eq]
 

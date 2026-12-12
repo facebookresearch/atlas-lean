@@ -35,7 +35,7 @@ obstruction to exact confinement in the same closed box.
 
 @[expose] public section
 
-open scoped BigOperators Topology
+open scoped BigOperators NNReal Topology
 open Set Filter
 
 namespace RecurrentNeuralCRN
@@ -179,7 +179,7 @@ theorem not_confined_of_zero_initial_hidden {M : ℕ} (α : Fin M → ℝ)
   intro hin
   have hder : HasDerivWithinAt x 1 (Icc 0 1) 0 := by simpa [hy] using hd
   have ha := uniqueDiffWithinAt_iff_accPt.mp (uniqueDiffOn_Icc_zero_one 0 (by simp))
-  haveI : (𝓝[Icc (0 : ℝ) 1 \ {0}] 0).NeBot := accPt_principal_iff_nhdsWithin.mp ha
+  have : (𝓝[Icc (0 : ℝ) 1 \ {0}] 0).NeBot := accPt_principal_iff_nhdsWithin.mp ha
   have hle : (1 : ℝ) ≤ 0 := by
     apply le_of_tendsto (hasDerivWithinAt_iff_tendsto_slope.mp hder)
     filter_upwards [self_mem_nhdsWithin] with t ht
