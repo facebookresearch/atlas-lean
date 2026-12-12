@@ -8,6 +8,7 @@ into irreducibles are unique up to order and unit factors.
 ## Euclidean division
 
 - [A natural-number Euclidean function on an integral domain](euclidean-division.md)
+- [Minimal Euclidean norms and their order types](minimal-euclidean-norms-and-their-order-types/README.md)
 - [The Euclidean algorithm for a pair of elements](euclidean-algorithm.md)
 - [Euclidean division in the Gaussian integers](gaussian-euclidean.md)
 - [Units of the Gaussian integers](../../../NumberTheory/algebraic-number-theory/quadratic-fields/gaussian-primes/gaussian-int-is-unit-iff.md)
