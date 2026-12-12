@@ -1,6 +1,6 @@
 # Binary-cut derivations can use axioms as left premises
 
-Fix $m\in\mathbb{N}$. Let $L\mathrm{cut}_m$ be the bounded, cut-only calculus of [Bounded Lambek derivations reduce to binary cuts](bounded-binary-cut-decomposition.md). Let $L\mathrm{cut}^{-}_m$ have the same axioms, with the additional restriction that the left premise of every cut must be an axiom. For every sequent $\Phi\to A$,
+Fix $m\in\mathbb{N}$. Let $L\mathrm{cut}_m$ and $L\mathrm{cut}^{-}_m$ be the calculi of [Type length and the bounded cut calculi](bounded-cut-calculi.md). For every sequent $\Phi\to A$,
 
 $$
 L\mathrm{cut}^{-}_m\vdash\Phi\to A
@@ -10,12 +10,12 @@ $$
 
 ## Depends on
 
-- [Bounded Lambek derivations reduce to binary cuts](bounded-binary-cut-decomposition.md)
+- [Type length and the bounded cut calculi](bounded-cut-calculi.md)
 - [Derivability in the Lambek calculus](../../np-completeness/strings-and-puzzles/lambek-calculus-derivability/derivable.md)
 
 ## Proof depends on
 
-- [Bounded Lambek derivations reduce to binary cuts](bounded-binary-cut-decomposition.md)
+None.
 
 ## Proof sketch
 

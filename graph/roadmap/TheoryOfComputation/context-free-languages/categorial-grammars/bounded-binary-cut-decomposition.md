@@ -1,6 +1,6 @@
 # Bounded Lambek derivations reduce to binary cuts
 
-Fix $m\in\mathbb{N}$. Let $L\mathrm{cut}_m$ be the calculus whose axioms are the Lambek-derivable sequents $A_1\cdots A_n\to B$ with $n\leq 2$ and $\lVert A_i\rVert,\lVert B\rVert\leq m$, and whose only rule is cut. Then
+Fix $m\in\mathbb{N}$ and let $L\mathrm{cut}_m$ be the calculus of [Type length and the bounded cut calculi](bounded-cut-calculi.md). Then
 
 $$
 L\mathrm{cut}_m\vdash B_1\cdots B_n\to D
@@ -10,16 +10,18 @@ if and only if $B_1\cdots B_n\to D$ is derivable in the Lambek calculus and $\lV
 
 ## Depends on
 
+- [Type length and the bounded cut calculi](bounded-cut-calculi.md)
 - [Types of the Lambek calculus](../../np-completeness/strings-and-puzzles/lambek-calculus-derivability/ltype.md)
 - [Derivability in the Lambek calculus](../../np-completeness/strings-and-puzzles/lambek-calculus-derivability/derivable.md)
 
 ## Proof depends on
 
+- [Cut elimination for the Lambek calculus](cut-elimination.md)
 - [Thin Lambek sequents admit bounded binary-cut derivations](thin-sequent-binary-decomposition.md)
 
 ## Proof sketch
 
-The forward implication follows from the axioms and cut rule of $L\mathrm{cut}_m$. Conversely, in a Lambek derivation of $B_1\cdots B_n\to D$, replace the primitive type used by each axiom instance with a fresh primitive type throughout the descendants of that instance. The resulting end sequent is thin and has the same type lengths. Apply the thin-sequent result, then replace the fresh primitive types by their original types in the resulting $L\mathrm{cut}_m$ derivation.
+The forward implication follows from the axioms and cut rule of $L\mathrm{cut}_m$. Conversely, take a cut-free derivation of $B_1\cdots B_n\to D$ and expand each identity axiom into identities at primitive types, by induction on the type. Replace the primitive type used by each resulting axiom instance with a fresh primitive type throughout the descendants of that instance. The resulting end sequent is thin and has the same type lengths. Apply the thin-sequent result, then replace the fresh primitive types by their original types in the resulting $L\mathrm{cut}_m$ derivation.
 
 ## Sources
 

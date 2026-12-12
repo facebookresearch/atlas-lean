@@ -18,4 +18,5 @@ Cut is eliminated by induction on its complexity. A cut with an identity premise
 ## Sources
 
 - M. Moortgat, "Categorial type logics", in J. van Benthem and A. ter Meulen (eds.), *Handbook of Logic and Language*, Elsevier and MIT Press, 1997, Chapter 2, 93–177, [doi:10.1016/B978-044481714-3/50005-9](https://doi.org/10.1016/B978-044481714-3/50005-9). Section 2.2, Proposition 2.14 and the cut-elimination algorithm immediately following it.
+- J. Lambek, "The mathematics of sentence structure", *The American Mathematical Monthly* 65(3) (1958), 154–170, [doi:10.2307/2310058](https://doi.org/10.2307/2310058).
 - M. Pentus, "Lambek grammars are context free", in *Proceedings of the Eighth Annual IEEE Symposium on Logic in Computer Science (LICS 1993)*, IEEE, 1993, 429–433, [doi:10.1109/LICS.1993.287565](https://doi.org/10.1109/LICS.1993.287565). Section 1.1, p. 429.

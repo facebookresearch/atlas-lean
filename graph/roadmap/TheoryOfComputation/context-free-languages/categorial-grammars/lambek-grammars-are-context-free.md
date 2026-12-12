@@ -2,7 +2,7 @@
 
 Let $T$ be a finite alphabet. A *Lambek grammar* consists of a distinguished Lambek type $D$ and a map $f$ assigning each $t\in T$ a finite set $f(t)$ of Lambek types. Its language $L(T,D,f)$ consists of the nonempty words $t_1\cdots t_n$ for which there are $B_i\in f(t_i)$ such that $B_1\cdots B_n\to D$ is derivable in the Lambek calculus. For every Lambek grammar, there is a context-free grammar generating exactly $L(T,D,f)$.
 
-More precisely, let $m$ be the maximum length of $D$ and all types assigned by $f$, and let $W$ be the finite set of types of length at most $m$ over the primitive types occurring in the grammar. Take $W$ as the nonterminal alphabet, $D$ as the start symbol, and the rules
+More precisely, let $m$ be the maximum [type length](bounded-cut-calculi.md) of $D$ and all types assigned by $f$, and let $W$ be the finite set of types of length at most $m$ over the primitive types occurring in the grammar. Take $W$ as the nonterminal alphabet, $D$ as the start symbol, and the rules
 
 $$
 \begin{aligned}
@@ -16,6 +16,7 @@ where $A,B,C\in W$. This finite context-free grammar has language $L(T,D,f)$.
 
 ## Depends on
 
+- [Type length and the bounded cut calculi](bounded-cut-calculi.md)
 - [Types of the Lambek calculus](../../np-completeness/strings-and-puzzles/lambek-calculus-derivability/ltype.md)
 - [Derivability in the Lambek calculus](../../np-completeness/strings-and-puzzles/lambek-calculus-derivability/derivable.md)
 - [Context-free languages](../grammars-and-pushdown-automata/context-free-languages.md)

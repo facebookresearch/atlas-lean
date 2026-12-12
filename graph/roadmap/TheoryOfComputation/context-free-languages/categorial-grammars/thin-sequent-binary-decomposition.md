@@ -1,14 +1,16 @@
 # Thin Lambek sequents admit bounded binary-cut derivations
 
-Fix $m\in\mathbb{N}$. Let $L\mathrm{cut}_m$ be the calculus whose axioms are the Lambek-derivable sequents $A_1\cdots A_n\to B$ with $n\leq 2$ and $\lVert A_i\rVert,\lVert B\rVert\leq m$, and whose only rule is cut. If no type in a thin sequent $A_1\cdots A_n\to C$ has length greater than $m$, then that sequent is derivable in $L\mathrm{cut}_m$.
+For each primitive type $p_i$, let $\sigma_i$ count its occurrences in a type or finite sequence. Call a derivable sequent $\Gamma\to A$ *thin* when $\sigma_i(\Gamma A)=2$ for every primitive type occurring in it. Fix $m\in\mathbb{N}$ and let $L\mathrm{cut}_m$ be the calculus of [Type length and the bounded cut calculi](bounded-cut-calculi.md). If no type in a thin sequent $A_1\cdots A_n\to C$ has length greater than $m$, then that sequent is derivable in $L\mathrm{cut}_m$.
 
 ## Depends on
 
+- [Type length and the bounded cut calculi](bounded-cut-calculi.md)
 - [Types of the Lambek calculus](../../np-completeness/strings-and-puzzles/lambek-calculus-derivability/ltype.md)
 - [Derivability in the Lambek calculus](../../np-completeness/strings-and-puzzles/lambek-calculus-derivability/derivable.md)
 
 ## Proof depends on
 
+- [A free-group identity has a nonexpanding adjacent pair](free-group-nonexpanding-adjacent-pair.md)
 - [Exact-length interpolation for thin Lambek sequents](thin-sequent-interpolation.md)
 - [Free-group interpretation preserves Lambek derivability](free-group-interpretation-preserves-derivability.md)
 
