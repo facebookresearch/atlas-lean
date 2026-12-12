@@ -17,3 +17,4 @@ Present values of deterministic cash flows: discounting and internal rates of re
 - [Redington immunization](redington-immunization/README.md)
 - [Truncation error of discounted cash-flow streams](truncation-error-of-discounted-cash-flow-streams/README.md)
 - [Bootstrapped discount factors are unique](bootstrap-discount-factors-unique.md)
+- [Affine term structure and fixed-income theorems](term-structure-and-fixed-income-theorems/README.md)

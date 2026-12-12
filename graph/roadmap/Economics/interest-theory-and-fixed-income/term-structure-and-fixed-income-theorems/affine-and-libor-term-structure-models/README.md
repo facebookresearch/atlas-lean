@@ -1,0 +1,26 @@
+# Affine and LIBOR term structure theorems
+
+Flagship mathematical results and companion definitions in affine and libor term structure theorems.
+
+- [Affine short-rate model](affine-short-rate-model.md)
+- [Simple forward LIBOR rate](forward-libor-rate.md)
+- [Zero-coupon bond price process](zero-coupon-bond-price-process.md)
+- [Vasicek closed-form zero-coupon bond price](vasicek-gaussian-bond-price.md)
+- [Cox-Ingersoll-Ross square-root bond price](cir-square-root-bond-price.md)
+- [Feller condition for the square-root short rate](feller-condition-cir-positivity.md)
+- [Duffie-Kan characterization of exponential-affine bond prices](duffie-kan-affine-yield-riccati.md)
+- [Duffie-Filipovic-Schachermayer characterization of affine processes](dfs-affine-process-characterization.md)
+- [Dai-Singleton canonical classification of affine term structure models](dai-singleton-canonical-affine.md)
+- [Filipovic: Nelson-Siegel family is inconsistent with arbitrage-free dynamics](nelson-siegel-inconsistency.md)
+- [Bjork-Christensen consistency of forward-curve families](bjork-christensen-consistent-curves.md)
+- [Bjork-Svensson finite-dimensional realizations of forward-rate models](bjork-svensson-finite-realizations.md)
+- [Brace-Gatarek-Musiela lognormal LIBOR market model](bgm-lognormal-libor-market-model.md)
+- [Jamshidian swap market model and Black swaption formula](jamshidian-swap-market-model.md)
+- [Jamshidian decomposition of coupon-bond options](jamshidian-coupon-bond-option.md)
+- [Hull-White extended Vasicek fits the initial curve exactly](hull-white-exact-curve-fit.md)
+- [Ho-Lee arbitrage-free binomial term structure](ho-lee-arbitrage-free-lattice.md)
+- [Change of numeraire and the forward measure](change-of-numeraire-forward-measure.md)
+- [Longstaff-Schwartz two-factor equilibrium term structure](longstaff-schwartz-two-factor-model.md)
+- [Dybvig-Ingersoll-Ross: long rates can never fall](dybvig-ingersoll-ross-long-rate.md)
+- [Rogers potential approach to positive interest rates](rogers-potential-approach.md)
+- [Cox-Ingersoll-Ross relation between forward and futures prices](cir-forward-futures-relation.md)
