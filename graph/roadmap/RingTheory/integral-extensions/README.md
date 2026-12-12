@@ -10,6 +10,7 @@ Integral and algebraic elements over commutative rings, integral closure and int
 - [Transitivity of integrality](integrality-transitive.md)
 - [Integral closure and reductions of ideals](integral-closure-and-reductions-of-ideals/README.md)
 - [Primes of the generic fibre of an integral extension](minimal-primes-tensor-product-fraction-r.md)
+- [Monic normalization of a polynomial](monic-normalization-of-a-polynomial/README.md)
 - [Span descent after adjoining a transcendental constant](mem-span-of-adjoin-simple-constants-tran.md)
 - [Polynomials with nonzero residue avoid height-one primes](aeval-not-mem-of-height-eq-one-of-map-re.md)
 - [Integral closure and integrally closed rings](integral-closure-and-integrally-closed-rings/README.md)
