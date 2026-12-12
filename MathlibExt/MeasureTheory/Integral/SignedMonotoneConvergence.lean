@@ -21,7 +21,10 @@ For a monotone sequence with a first term of finite integral norm, only one sign
 integral can be infinite. Work with a relation for integral values, so that no value is assigned
 when both nonnegative parts have infinite integral.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/.
+Source: the signed theorem for an arbitrary measure is proved here. For both monotone directions
+with a one-sided integrable bound and Euclidean Lebesgue measure, see A. Freire, *Convergence
+Theorems and Fubini’s Theorem*, Math 448 (Spring 2017), p. 1.
+See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282.
 -/
 
 @[expose] public section
@@ -38,7 +41,9 @@ function $f:X\to[-\infty,\infty]$ has integral $L\in[-\infty,\infty]$ if it is m
 at least one of the two nonnegative integrals $P=\int\max(f,0)\,d\mu$ and
 $N=\int\max(-f,0)\,d\mu$ is finite, and $L=P-N$.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
+Source: defined here using the positive- and negative-part convention of Richard F. Bass, *Real
+Analysis for Graduate Students*, v5.0, §6.1, Definition 6.1, (6.3), p. 53.
+See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 def HasExtendedLebesgueIntegral (f : X → EReal) (L : EReal) (μ : Measure X) : Prop :=
   Measurable f ∧
     ((∫⁻ x, (f x).toENNReal ∂μ) ≠ ∞ ∨ (∫⁻ x, (-f x).toENNReal ∂μ) ≠ ∞) ∧
@@ -48,7 +53,8 @@ def HasExtendedLebesgueIntegral (f : X → EReal) (L : EReal) (μ : Measure X) :
 $f$ on its space, if both $L$ and $M$ are integral values of $f$ (measurability and finiteness
 of at least one part are required), then $L=M$.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
+Source: proved here from the defining difference of the two part integrals.
+See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem HasExtendedLebesgueIntegral.unique {f : X → EReal} {L M : EReal}
     (hL : HasExtendedLebesgueIntegral f L μ) (hM : HasExtendedLebesgueIntegral f M μ) : L = M :=
   hL.2.2.trans hM.2.2.symm
@@ -57,7 +63,8 @@ theorem HasExtendedLebesgueIntegral.unique {f : X → EReal} {L M : EReal}
 measure space, its signed extended-real integral value, on viewing $g$ as extended-real, is
 its nonnegative integral $\int g\,d\mu$. No finiteness hypothesis is required.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
+Source: proved here.
+See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem hasExtendedLebesgueIntegral_nonneg (μ : Measure X) {g : X → ℝ≥0∞} (hg : Measurable g) :
     HasExtendedLebesgueIntegral (fun x ↦ (g x : EReal)) (∫⁻ x, g x ∂μ) μ := by
   have hn (x : X) : (-(g x : EReal)).toENNReal = 0 :=
@@ -70,7 +77,8 @@ theorem hasExtendedLebesgueIntegral_nonneg (μ : Measure X) {g : X → ℝ≥0�
 for $\mu$, then, viewed as an extended-real function, it has signed integral value equal to
 its usual real integral embedded in the extended real line.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
+Source: derived here from the positive- and negative-part formula for the real integral.
+See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem hasExtendedLebesgueIntegral_of_integrable {g : X → ℝ} (hm : Measurable g)
     (hg : Integrable g μ) :
     HasExtendedLebesgueIntegral (fun x ↦ (g x : EReal)) ((∫ x, g x ∂μ) : ℝ) μ := by
@@ -118,7 +126,11 @@ $\int |f_0|\,d\mu<\infty$. There are a pointwise limit $F$, signed integral valu
 $f_n$, and a signed integral value $L$ of $F$, such that $v_n\to L$ in the extended real line.
 An integral value requires at least one of the positive- and negative-part integrals to be finite.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
+Source: proved here in both directions under the initial absolute-integral hypothesis. Compare
+D. H. Fremlin, *Measure Theory*, vol. 1,
+[§135G(a)](https://www1.essex.ac.uk/maths/people/fremlin/chap13.pdf), for increasing functions
+whose extended integrals exist and have supremum greater than $-\infty$.
+See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem exists_tendsto_signed_integrals {f : ℕ → X → EReal} (hm : ∀ n, Measurable (f n))
     (ho : Monotone f ∨ Antitone f) (h0 : (∫⁻ x, (f 0 x).abs ∂μ) ≠ ∞) :
     ∃ (F : X → EReal) (v : ℕ → EReal) (L : EReal),
