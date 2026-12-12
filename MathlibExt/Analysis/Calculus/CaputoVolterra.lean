@@ -231,4 +231,54 @@ theorem HasCaputoDerivAt.volterra {g x : ℝ → ℝ} {u t v b : ℝ} (hx : HasC
   rw [mul_left_comm (D t)]
   exact mul_le_mul_of_nonneg_left (sub_nonneg.mp hn) hpref
 
+/-- The Caputo derivative with real lower terminal `a`, evaluated at time `t`: for `a < t`
+use the zero-terminal derivative of the translated path `s ↦ x (a+s)` at elapsed time `t-a`.
+At `a=t` take the ordinary derivative for order one and the empty integral (zero) for orders
+strictly between zero and one. No value is admitted for `t<a` or orders outside `(0,1]`.
+
+Sources: Boukhouima et al., equation (6) and Lemma 2.1,
+https://doi.org/10.1016/j.chaos.2020.110224. -/
+def HasCaputoDerivFromAt (u a : ℝ) (x : ℝ → ℝ) (v t : ℝ) : Prop :=
+  if a = t then if u = 1 then HasDerivAt x v t else 0 < u ∧ u < 1 ∧ v = 0
+  else HasCaputoDerivAt u (fun s => x (a + s)) v (t - a)
+
+/-- Suppose `b > 0`, `g` is positive, continuous and strictly increasing on `(0,∞)`, and `x`
+is positive and continuous on `[a,t]` and has Caputo derivative `v` there, of order `0 < u ≤ 1`
+with lower terminal `a ≤ t`. The Caputo derivative `q` of the generalized Volterra potential
+along `x` exists and `q ≤ (1 - g(b)/g(x(t))) v`. At the initial instant of a fractional order,
+both derivatives vanish; at order one the chain rule gives equality.
+
+Sources: Boukhouima et al., Lemma 2.1, equation (8), https://doi.org/10.1016/j.chaos.2020.110224,
+with existence of the input Caputo integral made explicit. -/
+theorem HasCaputoDerivFromAt.volterra {g x : ℝ → ℝ} {u a t v b : ℝ}
+    (hx : HasCaputoDerivFromAt u a x v t) (hb : 0 < b) (hg : ContinuousOn g (Ioi 0))
+    (hp : ∀ s ∈ Ioi 0, 0 < g s) (hm : StrictMonoOn g (Ioi 0))
+    (hc : ContinuousOn x (Icc a t)) (hxpos : ∀ s ∈ Icc a t, 0 < x s) :
+    ∃ q, HasCaputoDerivFromAt u a (fun s => volterraPotential g b (x s)) q t ∧
+      q ≤ (1 - g b / g (x t)) * v := by
+  unfold HasCaputoDerivFromAt at hx ⊢
+  by_cases hat : a = t
+  · subst a
+    simp only [ite_eq_left rfl] at hx ⊢
+    by_cases h1 : u = 1
+    · rw [ite_eq_left h1] at hx
+      refine ⟨_, ?_, le_rfl⟩
+      rw [ite_eq_left h1]
+      exact (potential_deriv hb (hxpos t ⟨le_rfl, le_rfl⟩) hg hp).comp t hx
+    · rw [ite_eq_right h1] at hx
+      refine ⟨0, ?_, by simp [hx.2.2]⟩
+      rw [ite_eq_right h1]
+      exact ⟨hx.1, hx.2.1, rfl⟩
+  · rw [ite_eq_right hat] at hx
+    have hmap : MapsTo (fun s : ℝ => a + s) (Icc 0 (t - a)) (Icc a t) := by
+      intro s hs
+      exact ⟨by linarith [hs.1], by linarith [hs.2]⟩
+    obtain ⟨q, hq, hle⟩ := hx.volterra hb hg hp hm
+      (hc.comp (continuous_const.add continuous_id).continuousOn hmap)
+      (fun s hs => hxpos _ (hmap hs))
+    refine ⟨q, ?_, ?_⟩
+    · rw [ite_eq_right hat]
+      exact hq
+    · simpa only [add_sub_cancel] using hle
+
 end MetaMathlibExt

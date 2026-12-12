@@ -11,6 +11,7 @@ module
 public import MathlibExt.Analysis.Calculus.CaputoVolterra
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import MathlibExt.Analysis.Calculus.XSqSinInvSqNonintegrableDeriv
+import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
@@ -42,9 +43,10 @@ private abbrev Y := fun s => X s - 1 - log (X s)
 private abbrev B := √(π / 2)
 private abbrev prototype := fun s : ℝ => s ^ 2 * sin (1 / s ^ 2)
 
+open MathlibExt.Analysis.Calculus.XSqSinInvSqNonintegrableDerivWanted in
 private theorem prototype_properties : Differentiable ℝ prototype ∧
     ¬ IntegrableOn (deriv prototype) (Icc (-1 : ℝ) 1) :=
-  MathlibExt.Analysis.Calculus.XSqSinInvSqNonintegrableDerivWanted.differentiable_and_not_integrableOn_deriv_sq_mul_sin_inv_sq
+  differentiable_and_not_integrableOn_deriv_sq_mul_sin_inv_sq
     prototype (by simp [prototype]) (fun _ _ => rfl)
 
 private theorem one_lt_B : 1 < B := by
@@ -59,33 +61,39 @@ private theorem X_scaled (s : ℝ) : X (B * s) = 1 + (B * s) ^ 2 + B ^ 2 * proto
     by_cases hs : s = 0
     · simp [hs]
     · field_simp [pi_ne_zero, hs] <;> ring
-  simp only [X, volterraOscillatoryPath, he, prototype, mul_pow]
+  unfold X volterraOscillatoryPath
+  rw [he]
+  unfold prototype
   ring
 
 private theorem X_diff : Differentiable ℝ X := by
   have hb : B ≠ 0 := (zero_lt_one.trans one_lt_B).ne'
   have eqn : X = fun s => 1 + s ^ 2 + B ^ 2 * prototype (s / B) := by
     funext s
-    simpa only [mul_div_cancel₀' _ hb] using X_scaled (s / B)
+    have he : B * (s / B) = s := by field_simp
+    simpa only [he] using X_scaled (s / B)
   rw [eqn]
-  exact (differentiable_const.add (differentiable_id.pow 2)).add
-    (differentiable_const.mul (prototype_properties.1.comp (differentiable_id.div_const B)))
+  have hF := prototype_properties.1
+  fun_prop
 
 private theorem X_one_le (s : ℝ) : 1 ≤ X s := by
   unfold X volterraOscillatoryPath
-  exact le_add_of_nonneg_right (mul_nonneg (sq_nonneg _) (by linarith [neg_one_le_sin (π / (2 * s ^ 2))]))
+  apply le_add_of_nonneg_right <| mul_nonneg (sq_nonneg _) ?_
+  linarith [neg_one_le_sin (π / (2 * s ^ 2))]
 
 private theorem X_pos (s : ℝ) : 0 < X s := zero_lt_one.trans_le (X_one_le s)
 
 private theorem X_deriv {s : ℝ} (hs : s ≠ 0) :
     deriv X s = 2 * s * (1 + sin (π / (2 * s ^ 2))) - π / s * cos (π / (2 * s ^ 2)) := by
   have hsq := (hasDerivAt_id s).pow 2
-  have harg := (hasDerivAt_const s π).div (hsq.const_mul 2) (mul_ne_zero (by norm_num) (pow_ne_zero 2 hs))
+  have harg := (hasDerivAt_const s π).div (hsq.const_mul 2)
+    (mul_ne_zero (by norm_num) (pow_ne_zero 2 hs))
   have h := ((hsq.mul (harg.sin.const_add 1)).const_add 1).deriv
   change deriv X s = _ at h
   rw [h]
   dsimp
-  field_simp [hs] <;> ring
+  field_simp [hs]
+  ring
 
 private theorem X_deriv_not_integrable : ¬ IntervalIntegrable (deriv X) volume 0 1 := by
   intro h₀
@@ -99,7 +107,7 @@ private theorem X_deriv_not_integrable : ¬ IntervalIntegrable (deriv X) volume 
     · intro s hs
       exact X_deriv (zero_lt_one.trans_le hs.1).ne'
   have hpos := h₀.trans hfar
-  have hreflect := IntervalIntegrable.iff_comp_neg.mp hpos
+  have hreflect := (IntervalIntegrable.iff_comp_neg (f := deriv X) (a := 0) (b := B)).mp hpos
   have hneg (s : ℝ) : deriv X (-s) = -deriv X s := by
     have he : X ∘ (fun z : ℝ => -z) = X := by funext z; simp [X, volterraOscillatoryPath]
     have hh := ((X_diff (-s)).hasDerivAt.comp s (hasDerivAt_id s).neg).deriv
@@ -128,7 +136,8 @@ private theorem X_deriv_not_integrable : ¬ IntervalIntegrable (deriv X) volume 
 
 private theorem Y_deriv (s : ℝ) : HasDerivAt Y ((1 - 1 / X s) * deriv X s) s := by
   have h := (X_diff s).hasDerivAt
-  convert (h.sub_const 1).sub (h.log (X_pos s).ne') using 1 <;> ring
+  convert (h.sub_const 1).sub (h.log (X_pos s).ne') using 1
+  ring
 
 private theorem Y_bound {s : ℝ} (hs : 0 < s) (hs' : s ≤ 1) : ‖deriv Y s‖ ≤ 2 * (4 + π) := by
   let A := 1 + sin (π / (2 * s ^ 2))
@@ -149,8 +158,8 @@ private theorem Y_bound {s : ℝ} (hs : 0 < s) (hs' : s ≤ 1) : ‖deriv Y s‖
   rw [hval, Real.norm_eq_abs, abs_mul]
   apply mul_le_mul hfrac _ (abs_nonneg _) (by norm_num)
   refine (abs_sub _ _).trans ?_
-  simp only [abs_mul, abs_pow, abs_of_pos hs, abs_of_pos pi_pos, abs_ofNat]
-  have h3 : s ^ 3 ≤ 1 := pow_le_one₀ hs.le hs' _
+  simp only [abs_mul, abs_pow, abs_of_pos hs, abs_of_pos pi_pos, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
+  have h3 : s ^ 3 ≤ 1 := pow_le_one₀ hs.le hs'
   have hL : 2 * s ^ 3 * |A| ≤ 2 * 1 * 2 := by gcongr
   have hR : π * s * |C| ≤ π * 1 * 1 := by gcongr
   linarith
@@ -162,7 +171,8 @@ private theorem Y_weighted : IntervalIntegrable
     (by norm_num : (-1 : ℝ) < -(1 / 2 : ℝ))
   have hk : IntervalIntegrable k volume 0 1 := by simpa [k] using hr.comp_sub_left 1
   apply (hk.mul_const (2 * (4 + π))).mono_fun'
-  · exact (by fun_prop : Measurable k).aestronglyMeasurable.mul (measurable_deriv _).aestronglyMeasurable
+  · exact (by fun_prop : Measurable k).aestronglyMeasurable.mul
+      (measurable_deriv _).aestronglyMeasurable
   · filter_upwards [ae_restrict_mem (μ := volume) measurableSet_uIoc] with s hs
     rw [uIoc_of_le (by norm_num : (0 : ℝ) ≤ 1)] at hs
     have hk' : 0 ≤ k s := rpow_nonneg (sub_nonneg.mpr hs.2) _
@@ -175,16 +185,22 @@ private theorem Y_max {s : ℝ} (hs : s ∈ Icc 0 1) : Y s ≤ Y 1 := by
     · fun_prop (disch := intro z hz; exact (zero_lt_one.trans_le hz).ne')
     · intro z hz
       rw [interior_Ici] at hz
+      exact (((hasDerivAt_id z).sub_const 1).sub (hasDerivAt_log
+        (zero_lt_one.trans hz).ne')).differentiableAt.differentiableWithinAt
+    · intro z hz
+      rw [interior_Ici] at hz
       have hp := zero_lt_one.trans hz
       have hd := ((hasDerivAt_id z).sub_const 1).sub (hasDerivAt_log hp.ne')
+      change 0 ≤ deriv ((fun z : ℝ => id z - 1) - log) z
       rw [hd.deriv]
       exact sub_nonneg.mpr ((inv_le_one₀ hp).2 hz.le)
   apply hM (X_one_le _) (X_one_le _)
-  have hsq : s ^ 2 ≤ 1 := pow_le_one₀ hs.1 hs.2 _
+  have hsq : s ^ 2 ≤ 1 := pow_le_one₀ hs.1 hs.2
   have hA : 1 + sin (π / (2 * s ^ 2)) ≤ 2 := by linarith [sin_le_one (π / (2 * s ^ 2))]
   have hle : s ^ 2 * (1 + sin (π / (2 * s ^ 2))) ≤ 1 * 2 :=
     mul_le_mul hsq hA (by linarith [neg_one_le_sin (π / (2 * s ^ 2))]) zero_le_one
-  simpa [X, volterraOscillatoryPath, sin_pi_div_two] using add_le_add_left hle 1
+  norm_num [X, volterraOscillatoryPath, sin_pi_div_two]
+  linarith only [hle]
 
 /-- At order `1/2`, lower terminal `0`, time `1`, reference `1`, and `g(z)=z`, the explicit
 path `X(s)=1+s²(1+sin(π/(2s²)))` (with `X(0)=1`) is differentiable everywhere and positive.
@@ -219,7 +235,7 @@ theorem volterraOscillatoryPath_counterexample :
     exact hI hv.2.2.2.1
   have he : (fun s => volterraPotential id 1 (X s)) = Y := by
     funext s
-    simp [volterraPotential, Y, integral_one_div_of_pos zero_lt_one (X_pos s)]
+    simp [volterraPotential, Y, integral_inv_of_pos zero_lt_one (X_pos s)]
   change ∃ q, HasCaputoDerivAt (1 / 2) (fun s => volterraPotential id 1 (X s)) q 1 ∧ _
   rw [he]
   refine ⟨(1 / Gamma (1 - 1 / 2)) * ∫ s in (0 : ℝ)..1, k s * deriv Y s, ⟨zero_lt_one, ?_⟩, ?_⟩
