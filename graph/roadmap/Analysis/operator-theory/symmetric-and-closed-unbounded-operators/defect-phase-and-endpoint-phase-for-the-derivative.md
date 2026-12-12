@@ -8,7 +8,7 @@ $$
  \eta=\frac{1-e^L\zeta}{e^L-\zeta}.
 $$
 
-Every self-adjoint extension occurs once. The phase in the Cayley parametrization is $\zeta$; the phase relating the endpoint traces is $\eta$. They need not be the same.
+Every self-adjoint extension occurs once. The phase in the Cayley parametrization is $\zeta$; the phase relating the endpoint traces is $\eta$. They never coincide: equality would give $\zeta+\bar\zeta=2e^L>2$, which is impossible on the unit circle. In particular $\zeta=-1$ gives the periodic condition $\eta=1$.
 
 ## Depends on
 
@@ -19,12 +19,8 @@ Every self-adjoint extension occurs once. The phase in the Cayley parametrizatio
 ## Proof depends on
 
 - [Fundamental theorem of calculus for absolutely continuous functions](../../../MeasureTheory/real-functions/absolutely-continuous-functions/fundamental-theorem-of-calculus/fundamental-theorem-of-calculus-for-absolutely-continuous-functions.md): testing the adjoint relation on smooth interior tests shows that the weak derivative is square integrable. Conversely integration by parts with the zero endpoint traces gives $D(A_0^*)=H^1(0,L)$ and $A_0^*u=-iu^\prime$. Thus the two defect equations reduce to $u^\prime=-u$ and $u^\prime=u$. The stated generators have equal norm by reflection of the interval, so their unitary identifications are exactly the unit phases.
-- [Extending a densely defined operator shrinks its adjoint](../../operator-theory/symmetric-and-closed-unbounded-operators/adjoint-reverses-inclusion.md): any self-adjoint extension lies between $A_0$ and $A_0^*$. Its domain corresponds under $u\mapsto(u(0),u(L))$ to a subspace of $\mathbb C^2$: the trace map is onto by affine interpolation and has kernel $H^1_0$. The adjoint corresponds, by integration by parts, to orthogonality for the nondegenerate boundary form $\bar a c-\bar b d$ on trace pairs $(a,b),(c,d)$. A subspace equal to its boundary-form orthogonal complement is a line, and the diagonal pairing of its generator must vanish. Thus its elements have $b=\eta a$, $|\eta|=1$. Conversely every such line equals its boundary-form orthogonal complement.
-- [Global existence and uniqueness for homogeneous linear ODEs](../linear-systems-and-fundamental-matrices/exists-unique-has-deriv-at-eq-continuous.md): the vector $w=v_+-\zeta v_-$ has endpoint values $e^L-\zeta$ and $1-\zeta e^L$. The first cannot vanish. Subtracting a multiple of $w$ therefore reduces any function with this endpoint ratio to zero traces. On that extension $(A+iI)w=2iv_+$ and $(A-iI)w=2i\zeta v_-$, which directly verifies the stated Cayley phase. The fractional map takes the unit circle to itself since numerator and denominator have the same modulus there. Applying the same map twice gives back its input, hence it misses no endpoint phase.
-
-## Expansion
-
-Attach the unbounded Cayley-extension domain theorem used in Teschl, §2.6, Theorem 2.27 and (2.106)–(2.107), p. 92, identifying unitary maps between the defect spaces with self-adjoint extension domains.
+- [Extending a densely defined operator shrinks its adjoint](adjoint-reverses-inclusion.md): any self-adjoint extension lies between $A_0$ and $A_0^*$. Its domain corresponds under $u\mapsto(u(0),u(L))$ to a subspace of $\mathbb C^2$: the trace map is onto by affine interpolation and has kernel $H^1_0$. The adjoint corresponds, by integration by parts, to orthogonality for the nondegenerate boundary form $\bar a c-\bar b d$ on trace pairs $(a,b),(c,d)$. A subspace equal to its boundary-form orthogonal complement is a line, and the diagonal pairing of its generator must vanish. Thus its elements have $b=\eta a$, $|\eta|=1$. Conversely every such line equals its boundary-form orthogonal complement.
+- [Global existence and uniqueness for homogeneous linear ODEs](../../ordinary-differential-equations/linear-systems-and-fundamental-matrices/exists-unique-has-deriv-at-eq-continuous.md): the vector $w=v_+-\zeta v_-$ has endpoint values $e^L-\zeta$ and $1-\zeta e^L$. The first cannot vanish. Subtracting a multiple of $w$ therefore reduces any function with this endpoint ratio to zero traces. On that extension $(A+iI)w=2iv_+$ and $(A-iI)w=2i\zeta v_-$, which directly verifies the stated Cayley phase. The fractional map takes the unit circle to itself since numerator and denominator have the same modulus there. Applying the same map twice gives back its input, hence it misses no endpoint phase.
 
 ## Sources
 

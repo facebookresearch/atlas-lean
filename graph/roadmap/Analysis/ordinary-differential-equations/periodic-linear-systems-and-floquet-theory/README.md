@@ -5,7 +5,6 @@ Linear systems $\dot x = A(t) x$ with continuous periodic coefficients: the shif
 - [Existence of matrix logarithms](matrix-logarithm-existence.md)
 - [Shift invariance of the principal matrix solution of a periodic linear system](principal-matrix-solution-of-a-periodic-system-is-shift-invariant.md)
 - [Monodromy matrix, Floquet multipliers and Floquet exponents](monodromy-matrix-floquet-multipliers-and-floquet-exponents.md)
-- [From the defect phase to the quasiperiodic boundary phase of an interval derivative](defect-phase-and-endpoint-phase-for-the-derivative.md)
 - [Floquet's theorem](floquet-s-theorem.md)
 - [Real Floquet factorization with twice the period](real-floquet-factorization-with-twice-the-period.md)
 - [Floquet transformation to a constant-coefficient system](floquet-transformation-to-a-constant-coefficient-system.md)
