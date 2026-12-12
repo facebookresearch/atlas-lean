@@ -1,5 +1,7 @@
 # The modular polynomial
 
+- [The modular polynomial](modular-polynomial.md)
+- [The modular polynomial of prime level and cyclic sublattices](modular-polynomial-zero-iff-cyclic-sublattice.md)
 - [Right cosets of `Γ₀(N)` and `C_N`](gamma0-right-cosets-equiv.md)
 - [Characterization of `WLight.gamma0RightCosetsEquiv`](gamma0-right-cosets-equiv-mk-eq-iff.md)
 - [`N γ` lies in the `SL₂(ℤ)`-orbit of its representative](exists-mul-eq-gamma0-right-cosets-equiv.md)
