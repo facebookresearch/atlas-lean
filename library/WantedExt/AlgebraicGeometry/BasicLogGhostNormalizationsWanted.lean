@@ -38,13 +38,6 @@ open MathlibExt.AlgebraicGeometry
 open EtaleLogSchemes EtaleLogDiagrams GeometricLogGhosts
 open BasicLogMapFamilies BasicLogGeometricGhosts BasicLogGhostNormalizations
 
-/-- Generic geometric field-extension integration, fixed on every native
-small-étale lift and log-section generator. -/
-public def_wanted fieldExtensionGhostComparison [InverseImageTheory.{0}]
-    (Y : LogScheme.{0}) (K L : Type) [Field K] [IsSepClosed K] [Field L] [IsSepClosed L]
-    (f : K →+* L) (x : Spec (.of K) ⟶ Y.scheme) (y : Spec (.of L) ⟶ Y.scheme)
-    (h : Spec.map (CommRingCat.ofHom f) ≫ x = y) : FieldGhostComparison Y f x y h
-
 /-- Basicization of stable log maps (Gross–Siebert, arXiv:1102.4322, Construction 1.16 and
 Proposition 1.24): let $k$ be a field of characteristic zero, $X \to S$ a morphism of fine saturated
 log schemes with Zariski fine saturated charts whose underlying morphism is of finite type, with $S$
