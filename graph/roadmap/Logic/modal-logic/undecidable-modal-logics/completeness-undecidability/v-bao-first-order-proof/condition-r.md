@@ -10,7 +10,7 @@ $$
 
 ## Depends on
 
-- [Boolean algebra with unary modal operators](boolean-algebra-with-unary-operators.md)
+- [Boolean algebra with unary modal operators](../boolean-algebra-with-unary-operators.md)
 
 ## Proof depends on
 
