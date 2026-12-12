@@ -171,31 +171,23 @@ theorem dartPrimalEdge_injOn_boundaryDarts (K : Set (Site 2)) {e f : Dart}
   · exact Dart.ext ht hh
   · exact absurd he.1 (by rw [ht]; exact hf.2)
 
+/-- If the open cluster of the origin in ω is finite, the list of canonical contour darts is
+obtained by dropping the first vertex occurrence from the canonical contour walk's support and
+taking the underlying dart of each remaining vertex. -/
+private theorem canonicalContourDarts_eq_support_tail_map (hfin : (cluster 2 ω (origin 2)).Finite) :
+    canonicalContourDarts (ω := ω) hfin
+      = (canonicalContour (ω := ω) hfin).support.tail.map Subtype.val := by
+  rw [canonicalContourDarts, canonicalContour, dartOrbitWalk_support, List.range_succ_eq_map,
+    List.map_cons, List.tail_cons, List.map_map, List.map_map]
+  exact List.map_congr_left fun k _ =>
+    (dartNextSub_iterate_val (cluster 2 ω (origin 2))
+      ⟨exitDart (ω := ω) hfin, exitDart_isBoundaryDart (ω := ω) hfin⟩ (k + 1)).symm
+
 theorem canonicalContourDarts_nodup (hfin : (cluster 2 ω (origin 2)).Finite) :
     (canonicalContourDarts (ω := ω) hfin).Nodup := by
-  unfold canonicalContourDarts
-  apply List.Nodup.map_on (l := List.range _)
-  · intro j hj k hk h
-    simp only [List.mem_range] at hj hk
-    have hpe : dartOrbitPeriod (cluster 2 ω (origin 2))
-        ⟨exitDart (ω := ω) hfin, exitDart_isBoundaryDart (ω := ω) hfin⟩
-        = Function.minimalPeriod (dartNextSub (cluster 2 ω (origin 2)))
-            ⟨exitDart (ω := ω) hfin, exitDart_isBoundaryDart (ω := ω) hfin⟩ := rfl
-    have hpos : 0 < Function.minimalPeriod (dartNextSub (cluster 2 ω (origin 2)))
-        ⟨exitDart (ω := ω) hfin, exitDart_isBoundaryDart (ω := ω) hfin⟩ :=
-      dartOrbitPeriod_pos (cluster 2 ω (origin 2)) hfin _
-    have hsub : (dartNextSub (cluster 2 ω (origin 2)))^[j + 1]
-          ⟨exitDart (ω := ω) hfin, exitDart_isBoundaryDart (ω := ω) hfin⟩
-        = (dartNextSub (cluster 2 ω (origin 2)))^[k + 1]
-          ⟨exitDart (ω := ω) hfin, exitDart_isBoundaryDart (ω := ω) hfin⟩ := by
-      apply Subtype.ext
-      rw [dartNextSub_iterate_val, dartNextSub_iterate_val]; exact h
-    have := iterate_inj_on_Icc_minimalPeriod (dartNextSub (cluster 2 ω (origin 2)))
-      ⟨exitDart (ω := ω) hfin, exitDart_isBoundaryDart (ω := ω) hfin⟩
-      (j := j + 1) (k := k + 1) hpos
-      (by omega) (by omega) (by omega) (by omega) hsub
-    omega
-  · exact List.nodup_range
+  rw [canonicalContourDarts_eq_support_tail_map]
+  exact (dartOrbitWalk_support_tail_nodup (cluster 2 ω (origin 2)) hfin
+    ⟨exitDart (ω := ω) hfin, exitDart_isBoundaryDart (ω := ω) hfin⟩).map Subtype.val_injective
 
 theorem canonicalPrimalEdge_list_nodup (hfin : (cluster 2 ω (origin 2)).Finite) :
     ((canonicalContourDarts (ω := ω) hfin).map dartPrimalEdge).Nodup := by
