@@ -98,6 +98,18 @@ private def wholeFigRecord := nodeRecord figString.length figString figString
 #guard leftMaxBits figString.length figString = List.replicate figString.length false
 #guard sourceRecordId figString.length figString wholeFigRecord = 0
 
+/-! Stop-node search: Algorithm 4 may use `2(ℓ + k - 1)` Ψ steps before the sentinel row. -/
+private abbrev stopText : List (Fin 4) := [0, 1, 2, 3, 3]
+private abbrev stopString : List (WithBot (Fin 4)) := BWT.withSentinel stopText
+private def stopRecord : NodeRecord := ⟨6, 1, 1, 4⟩
+private def stopPattern := figLabel [1, 2]
+
+#guard recordString stopString stopRecord = stopString
+#guard recordEndsInSentinel stopString stopRecord
+#guard sourceRecordId 2 stopString stopRecord = 0
+#guard searchExtension 2 stopString [stopRecord] stopPattern = 3
+#guard searchPsiBound 2 (searchExtension 2 stopString [stopRecord] stopPattern) = 8
+
 private def sampleGraph : ExplicitGraph where
   nodes :=
     [{ len := 2, positions := [0], successors := [1, 2] },

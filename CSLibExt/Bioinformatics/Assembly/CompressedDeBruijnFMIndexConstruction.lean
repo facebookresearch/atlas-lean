@@ -748,6 +748,12 @@ def searchExtension {α : Type*} [LinearOrder α] (k : ℕ) (S : List α)
   | [] => 0
   | candidate :: rest => rest.foldl min candidate
 
+/-- Source-faithful upper bound on Algorithm 4's Ψ steps. A non-stop node uses exactly `2ℓ`
+steps. A stop node can use `2(ℓ + k - 1)` because it continues to the sentinel row before correcting
+`ℓ`; this bound covers both cases. -/
+def searchPsiBound (k extension : ℕ) : ℕ :=
+  2 * (extension + k - 1)
+
 /-- A terminating Algorithm 1 execution producing exactly the two source bit vectors. -/
 def IsBitVectorConstructionRun {α : Type*} [Fintype α] [LinearOrder α]
     (program : FMProgram) (k : ℕ) (S L : List (WithBot α))
@@ -789,9 +795,10 @@ def IsExplicitConstructionRun {α : Type*} [Fintype α] [LinearOrder α]
             (explicitInitialState S.length k records rightBits rightRanks leftBits leftRanks) ≤
           C * max 1 (explicitEdgeCount G) * alphabetLog α
 
-/-- A terminating Algorithm 4 execution. Its exact Ψ count is twice the semantic extension
-`ℓ` of the pattern's `k`-suffix inside its source node, rather than a counter that the program can
-inflate to buy extra time. -/
+/-- A terminating Algorithm 4 execution. Its Ψ count is bounded by the semantic extension `ℓ`
+of the pattern's `k`-suffix inside its source node plus the source's stop-node correction. The
+cost budget depends only on semantic input/output quantities, so padding the run cannot buy extra
+time. -/
 def IsPatternSearchRun {α : Type*} [Fintype α] [LinearOrder α]
     (program : FMProgram) (C k : ℕ) (S L : List (WithBot α))
     (records : List NodeRecord) (rightBits : List Bool) (rightRanks : List ℕ)
@@ -803,8 +810,8 @@ def IsPatternSearchRun {α : Type*} [Fintype α] [LinearOrder α]
       IsPatternSearchResult k S records (pattern.map (↑)) final.searchResult ∧
       let extension := searchExtension k S records (pattern.map (↑))
       FMMachine.psiSteps program L steps
-          (searchInitialState S.length k records rightBits rightRanks leftBits leftRanks pattern) =
-        2 * extension ∧
+          (searchInitialState S.length k records rightBits rightRanks leftBits leftRanks pattern) ≤
+        searchPsiBound k extension ∧
       extension ≤ maxNodeLength records ∧
       FMMachine.runCost program L steps
           (searchInitialState S.length k records rightBits rightRanks leftBits leftRanks pattern) ≤

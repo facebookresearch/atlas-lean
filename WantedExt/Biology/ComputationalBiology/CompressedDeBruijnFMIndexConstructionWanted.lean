@@ -17,8 +17,9 @@ public import CSLibExt.Bioinformatics.Assembly.CompressedDeBruijnFMIndexConstruc
 Beller and Ohlebusch construct the implicit compressed de Bruijn graph directly from the wavelet
 tree of the Burrows--Wheeler transform. Algorithm 1 builds `B_r` and `B_l` with rank support;
 Algorithm 2 enumerates at most `2n` backward-extension intervals. Together they take
-`O(n log σ)` time, where `σ` counts the sentinel. Algorithm 3 adds the explicit
-occurrence-ordered adjacency lists in `O(N log σ)` time for `N` compressed-graph edges, with
+`O(n log (σ + 1))` time, where `σ` is the alphabet cardinality and `+1` is the sentinel.
+Algorithm 3 adds the explicit occurrence-ordered adjacency lists in `O(N log (σ + 1))` time for
+`N` compressed-graph edges, with
 `N ≤ n`. The implicit graph, both bit vectors and the FM-index then support exact pattern search
 (Algorithm 4) and backward traversal. The source does not state a separate traversal-time theorem;
 the formal interface below requires the output-sensitive bound induced by its rank identifiers and
@@ -73,8 +74,9 @@ and one positive constant `C` that works for every finite linearly ordered alpha
    run costs at most `C max(1,N) log₂(max 2 (σ + 1))`.
 3. Algorithm 4 returns `none` exactly when a pattern `P` of length at least `k` is absent; otherwise
    it returns an endpoint-minimal compressed-graph path containing `P`. If `ℓ` is the number of
-   letters after the pattern's `k`-suffix in its source node (zero when absent), the run executes
-   exactly `2ℓ` Ψ operations and costs at most `C (|P| + ℓ) log₂(max 2 (σ + 1))`.
+   letters after the pattern's `k`-suffix in its source node (zero when absent), the run executes at
+   most `2(ℓ + k - 1)` Ψ operations—the extra `k - 1` covers the source's stop-node correction—and
+   costs at most `C (|P| + ℓ) log₂(max 2 (σ + 1))`.
 4. Using the same records, `B_r`, `B_l` and rank tables, a terminating output-sensitive run returns
    exactly the duplicate-free predecessors of every implicit node. The source states efficient
    backward traversal but no separate bound; this interface requires the bound induced by its rank
