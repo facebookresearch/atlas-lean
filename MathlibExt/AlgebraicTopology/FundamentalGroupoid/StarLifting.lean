@@ -91,7 +91,7 @@ Equality here includes the arrow maps, not just the objects.
 Source: J. P. May, *A Concise Course in Algebraic Topology*,
 [author's revised online edition](https://www.math.uchicago.edu/~may/CONCISE/ConciseRevised.pdf),
 Chapter 3, §5, pp. 25–26, uniqueness of lifts and of maps between connected covers.
-Only reachability in the source is needed here. -/
+The version needing only reachability in the source is derived here. -/
 theorem eq_of_agree (P : E ⥤ B) (hP : P.toPrefunctor.IsCovering)
     {L M : C ⥤ E} (comm : L ⋙ P = M ⋙ P) (x : C) (hx : L.obj x = M.obj x)
     (reach : ∀ z : C, Nonempty (x ⟶ z)) : L = M := by
@@ -118,7 +118,8 @@ the image of the upstairs vertex group. The triangle is an equality of functors.
 Source: J. P. May, *A Concise Course in Algebraic Topology*,
 [author's revised online edition](https://www.math.uchicago.edu/~may/CONCISE/ConciseRevised.pdf),
 Chapter 3, §5, fundamental lifting theorem, p. 25, for small connected groupoids.
-Here the source is reachable from the mark; the total and base groupoids need not be connected. -/
+The version with a source reachable from the mark, possibly disconnected total and base
+groupoids and no object-surjectivity, is derived here. -/
 theorem existsUnique_lift_iff (P : E ⥤ B) (hP : P.toPrefunctor.IsCovering) (F : C ⥤ B)
     (x : C) (e : E) (h : P.obj e = F.obj x) (reach : ∀ z : C, Nonempty (x ⟶ z)) :
     (∃! L : C ⥤ E, L.obj x = e ∧ L ⋙ P = F) ↔

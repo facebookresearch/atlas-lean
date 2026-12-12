@@ -104,7 +104,7 @@ Source: J. P. May, *A Concise Course in Algebraic Topology*,
 [author's revised online edition](https://www.math.uchicago.edu/~may/CONCISE/ConciseRevised.pdf),
 Chapter 3, §§2–3, pp. 22–23, unique path lifting and the proposition on fundamental
 groupoids of covering spaces. The endpoint-specific bijection for possibly disconnected
-spaces uses the existing path-class lift and monodromy. -/
+spaces is derived here from the existing path-class lift and monodromy. -/
 def pathClassEquivMonodromy (a b : E) : Path.Homotopic.Quotient a b ≃
     {q : Path.Homotopic.Quotient (p a) (p b) // hp.monodromy q ⟨a, rfl⟩ = ⟨b, rfl⟩} := by
   refine Equiv.ofBijective (fun g => ⟨g.map ⟨p, hp.continuous⟩, hp.monodromy_map g⟩) ⟨?_, ?_⟩
@@ -171,7 +171,8 @@ Here a covering map may have empty fibers, so object-surjectivity is stated sepa
 Source: J. P. May, *A Concise Course in Algebraic Topology*,
 [author's revised online edition](https://www.math.uchicago.edu/~may/CONCISE/ConciseRevised.pdf),
 Chapter 3, §3, first proposition, p. 23, with connected groupoids and a surjective cover.
-Separating the star condition from surjectivity allows arbitrary covering spaces here. -/
+The separation of the star condition from surjectivity, for arbitrary covering spaces,
+is derived here. -/
 theorem fundamentalGroupoid_covering :
     (FundamentalGroupoid.map ⟨p, hp.continuous⟩).toPrefunctor.IsCovering ∧
     (Surjective (FundamentalGroupoid.map ⟨p, hp.continuous⟩).obj ↔ Surjective p) := by
