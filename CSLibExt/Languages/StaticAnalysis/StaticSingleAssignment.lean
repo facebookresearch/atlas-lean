@@ -9,20 +9,20 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Algorithms.Lean.Graph.JoinSets
+public import MathlibExt.Combinatorics.Digraph.WalkCoverSafeSequences
 
 /-!
 # Dominance and static single assignment form
 
-This module gives a block-level model of static single assignment (SSA) programs. Definitions
-are occurrences, so the SSA condition really says that every static variable has exactly one
-definition occurrence. A φ-definition records one source variable for every possible predecessor;
-only sources on incoming control-flow edges are uses. `ParallelPhiStep` reads every source from the
-same pre-state, so all φ-functions at a block execute simultaneously.
+This module gives an ordered, block-level model of static single assignment (SSA) programs.
+Definition and use occurrences retain their instruction positions, so strictness distinguishes a
+use before a definition from a use after it in the same block. A φ-definition records one source
+variable for each predecessor; φ-functions occupy an initial segment of each block and their
+sources are used at the ends of incoming edges. `ParallelPhiStep` reads all φ-sources from the same
+pre-state.
 
-Ordinary uses occur in blocks, while a φ-source is used on its incoming edge and is therefore
-located at that edge's predecessor. This convention makes strictness equivalent to the usual
-dominance property. Pruned and minimal SSA are expressed using transitive φ-users and the join-set
-characterization of necessary φ-functions, respectively.
+Pruned SSA follows transitive φ-users. Minimal SSA uses join sets to express first convergence of
+nonempty paths from distinct assignment blocks.
 
 ## References
 
@@ -42,58 +42,95 @@ namespace Cslib.StaticAnalysis.SSA
 
 universe u v w x
 
-/-- The kind of one static definition. An ordinary definition has no incoming operands. A
-φ-definition chooses `source predecessor` when control arrives along the edge from `predecessor`.
-Values of `source` away from actual predecessors are ignored. -/
-inductive DefinitionKind (Block : Type u) (Variable : Type v) where
-  | ordinary
-  | phi (source : Block → Variable)
+/-- One ordered instruction of an SSA program. A φ-instruction defines `target` and selects
+`source predecessor` on an incoming edge. An ordinary instruction first reads its `uses` and then
+creates its `definitions`; this order models assignments whose right-hand side is evaluated before
+their target is written. -/
+inductive Instruction (Block : Type u) (Variable : Type v) where
+  | phi (target : Variable) (source : Block → Variable)
+  | ordinary (uses definitions : List Variable)
 
-/-- One definition occurrence's target variable and kind. Its block is supplied by the program's
-list in which the occurrence appears. -/
-structure DefinitionData (Block : Type u) (Variable : Type v) where
-  target : Variable
-  kind : DefinitionKind Block Variable
+namespace Instruction
 
-/-- A block-level control-flow graph with static definitions and ordinary (non-φ) uses.
-`sourceName` forgets an SSA version, so the assignments relevant to a φ-function can be collected
-by their original program variable. Every block is reachable from `entry`. -/
+variable {Block : Type u} {Variable : Type v}
+
+/-- The static variables defined by an instruction. -/
+def definitions : Instruction Block Variable → List Variable
+  | .phi target _ => [target]
+  | .ordinary _ definitions => definitions
+
+/-- The ordinary, non-φ uses made by an instruction. φ-sources are edge uses instead. -/
+def ordinaryUses : Instruction Block Variable → List Variable
+  | .phi _ _ => []
+  | .ordinary uses _ => uses
+
+/-- Whether an instruction is a φ-function. -/
+def IsPhi : Instruction Block Variable → Prop
+  | .phi _ _ => True
+  | .ordinary _ _ => False
+
+end Instruction
+
+/-- A control-flow graph with ordered instructions. Every block has a simple path from `entry`,
+and all φ-instructions form an initial segment of their block. `sourceName` forgets an SSA version
+so assignments relevant to a φ-function can be collected by their original program variable. -/
 structure Program (Block : Type u) (Name : Type v) (Variable : Type w) where
   graph : Digraph Block
   entry : Block
-  reachable : ∀ block, Relation.ReflTransGen graph.Adj entry block
+  reachable : ∀ block, ∃ path, graph.IsPathBetween entry block path
   sourceName : Variable → Name
-  definitions : Block → List (DefinitionData Block Variable)
-  uses : Block → List Variable
+  instructions : Block → List (Instruction Block Variable)
+  phisAtHead : ∀ block (i j : Fin (instructions block).length),
+    i < j → ((instructions block).get j).IsPhi → ((instructions block).get i).IsPhi
 
 namespace Program
 
 variable {Block : Type u} {Name : Type v} {Variable : Type w}
 
-/-- A static definition occurrence, identified by its block and its position in that block. -/
-abbrev Definition (P : Program Block Name Variable) :=
-  Σ block, Fin (P.definitions block).length
+/-- An instruction occurrence, identified by its block and position. -/
+abbrev InstructionOccurrence (P : Program Block Name Variable) :=
+  Σ block, Fin (P.instructions block).length
 
-/-- An ordinary, non-φ use occurrence, identified by its block and its position in that block. -/
-abbrev Use (P : Program Block Name Variable) := Σ block, Fin (P.uses block).length
+namespace InstructionOccurrence
+
+variable {P : Program Block Name Variable}
+
+/-- The block containing an instruction occurrence. -/
+def block (instruction : P.InstructionOccurrence) : Block := instruction.1
+
+/-- The instruction's position within its block. -/
+def index (instruction : P.InstructionOccurrence) : Nat := instruction.2.val
+
+/-- The instruction at an occurrence. -/
+def data (instruction : P.InstructionOccurrence) : Instruction Block Variable :=
+  (P.instructions instruction.1).get instruction.2
+
+end InstructionOccurrence
+
+/-- A static definition occurrence: an instruction occurrence and one target of that instruction. -/
+abbrev Definition (P : Program Block Name Variable) :=
+  Σ instruction : P.InstructionOccurrence, Fin instruction.data.definitions.length
+
+/-- An ordinary use occurrence: an instruction occurrence and one of its non-φ uses. -/
+abbrev Use (P : Program Block Name Variable) :=
+  Σ instruction : P.InstructionOccurrence, Fin instruction.data.ordinaryUses.length
 
 namespace Definition
 
 variable {P : Program Block Name Variable}
 
 /-- The block containing a definition occurrence. -/
-def block (d : P.Definition) : Block := d.1
+def block (definition : P.Definition) : Block := definition.1.block
 
-/-- The data stored at a definition occurrence. -/
-def data (d : P.Definition) : DefinitionData Block Variable :=
-  (P.definitions d.1).get d.2
+/-- The defining instruction's position within its block. -/
+def instructionIndex (definition : P.Definition) : Nat := definition.1.index
 
 /-- The static variable defined by an occurrence. -/
-def staticVar (d : P.Definition) : Variable := d.data.target
+def staticVar (definition : P.Definition) : Variable :=
+  definition.1.data.definitions.get definition.2
 
 /-- Whether a definition occurrence is a φ-function. -/
-def IsPhi (d : P.Definition) : Prop :=
-  ∃ source, d.data.kind = DefinitionKind.phi source
+def IsPhi (definition : P.Definition) : Prop := definition.1.data.IsPhi
 
 end Definition
 
@@ -102,17 +139,20 @@ namespace Use
 variable {P : Program Block Name Variable}
 
 /-- The block containing an ordinary use occurrence. -/
-def block (use : P.Use) : Block := use.1
+def block (use : P.Use) : Block := use.1.block
+
+/-- The using instruction's position within its block. -/
+def instructionIndex (use : P.Use) : Nat := use.1.index
 
 /-- The static variable read by an ordinary use occurrence. -/
-def staticVar (use : P.Use) : Variable := (P.uses use.1).get use.2
+def staticVar (use : P.Use) : Variable := use.1.data.ordinaryUses.get use.2
 
 end Use
 
-/-- **Dominance.** `P.Dominates first second` says that every finite control-flow path from the
-entry to `second` contains `first`. -/
+/-- **Dominance.** `P.Dominates first second` says every control-flow path from the entry to
+`second` contains `first`. -/
 def Dominates (P : Program Block Name Variable) (first second : Block) : Prop :=
-  ∀ path : List Block, path.IsChainFromTo P.graph.Adj P.entry second → first ∈ path
+  P.graph.SDominates P.entry first second
 
 /-- **Strict dominance.** `first` strictly dominates `second` when it dominates it and the two
 blocks are different. -/
@@ -120,96 +160,166 @@ def StrictlyDominates (P : Program Block Name Variable) (first second : Block) :
   P.Dominates first second ∧ first ≠ second
 
 /-- **Immediate dominance.** `first` immediately dominates `second` when it strictly dominates
-`second` and every other strict dominator of `second` dominates `first`. -/
+`second` and does not dominate any other strict dominator of `second`. -/
 def ImmediatelyDominates (P : Program Block Name Variable) (first second : Block) : Prop :=
   P.StrictlyDominates first second ∧
-    ∀ other, P.StrictlyDominates other second → P.Dominates other first
+    ∀ other, P.StrictlyDominates other second → other ≠ first → ¬P.Dominates first other
 
-/-- **Parallel φ-function execution.** Along the edge `predecessor → block`, every φ-target in
-`block` receives its selected source's value from the same state `before`; variables not targeted
-by a φ-function keep their old value. Thus a target of one φ-function may safely be the source of
-another without making the functions execute sequentially. -/
+/-- Every block dominates itself. -/
+theorem dominates_refl (P : Program Block Name Variable) (block : Block) :
+    P.Dominates block block := by
+  intro path hpath
+  obtain ⟨pre, rfl⟩ := List.getLast?_eq_some_iff.1 hpath.1.2.2
+  simp
+
+/-- The entry block dominates every block. -/
+theorem entry_dominates (P : Program Block Name Variable) (block : Block) :
+    P.Dominates P.entry block := by
+  intro path hpath
+  obtain ⟨tail, rfl⟩ := List.head?_eq_some_iff.1 hpath.1.2.1
+  simp
+
+/-- The entry block has no immediate dominator. -/
+theorem not_immediatelyDominates_entry (P : Program Block Name Variable) (first : Block) :
+    ¬P.ImmediatelyDominates first P.entry := by
+  rintro ⟨⟨hdom, hne⟩, -⟩
+  have hmem := hdom [P.entry] (by simp [Digraph.IsPathBetween, Digraph.IsWalkBetween])
+  exact hne (by simpa using hmem)
+
+/-- **Parallel φ-function execution.** Along `predecessor → block`, every φ-target in `block`
+receives its selected source's value from the same state `before`; variables not targeted by a
+φ-function keep their old value. Thus φ-functions execute simultaneously, not sequentially. -/
 def ParallelPhiStep (P : Program Block Name Variable) {Value : Type x}
     (block predecessor : Block) (before after : Variable → Value) : Prop :=
   P.graph.Adj predecessor block ∧
-    (∀ (d : P.Definition) (source : Block → Variable), d.block = block →
-      d.data.kind = DefinitionKind.phi source →
-        after d.staticVar = before (source predecessor)) ∧
-    (∀ staticVar, (¬∃ (d : P.Definition) (source : Block → Variable),
-      d.block = block ∧ d.data.kind = DefinitionKind.phi source ∧ d.staticVar = staticVar) →
+    (∀ (instruction : P.InstructionOccurrence) (target : Variable)
+      (source : Block → Variable), instruction.block = block →
+      instruction.data = Instruction.phi target source →
+        after target = before (source predecessor)) ∧
+    (∀ staticVar, (¬∃ (instruction : P.InstructionOccurrence) (source : Block → Variable),
+      instruction.block = block ∧
+        instruction.data = Instruction.phi staticVar source) →
       after staticVar = before staticVar)
 
 /-- **Static single assignment form.** A program is in SSA form exactly when the map from static
 definition occurrences to static variables is bijective: every static variable has one and only
 one definition occurrence. -/
 def IsSSA (P : Program Block Name Variable) : Prop :=
-  Function.Bijective (fun d : P.Definition => d.staticVar)
+  Function.Bijective (fun definition : P.Definition => definition.staticVar)
 
-/-- The block of some definition of `staticVar` occurs on `path`. -/
+/-- A definition of `staticVar` occurs on `path`. This is the end-of-predecessor rule used for a
+φ-source on an incoming edge. -/
 def DefinedOnPath (P : Program Block Name Variable) (staticVar : Variable)
     (path : List Block) : Prop :=
-  ∃ d : P.Definition, d.staticVar = staticVar ∧ d.block ∈ path
+  ∃ definition : P.Definition,
+    definition.staticVar = staticVar ∧ definition.block ∈ path
 
-/-- **Strict SSA.** Every ordinary use has a definition before it on every path from the entry to
-its block. A φ-source is used on its incoming edge, so its definition must occur on every path to
-the corresponding predecessor. -/
+/-- A definition of an ordinary use's variable occurs in an earlier block on the path, or in an
+earlier instruction of the use's own block. -/
+def DefinedBeforeOrdinaryUse (P : Program Block Name Variable) (use : P.Use)
+    (path : List Block) : Prop :=
+  ∃ definition : P.Definition, definition.staticVar = use.staticVar ∧
+    (definition.block ∈ path.dropLast ∨
+      definition.block = use.block ∧ definition.instructionIndex < use.instructionIndex)
+
+/-- **Strict SSA.** Along every entry path, each variable is defined before an ordinary use. A
+φ-source is used at the end of its incoming predecessor, so its definition may occur anywhere on
+a path to that predecessor. -/
 def Strict (P : Program Block Name Variable) : Prop :=
   (∀ (use : P.Use) (path : List Block),
-    path.IsChainFromTo P.graph.Adj P.entry use.block →
-      P.DefinedOnPath use.staticVar path) ∧
-  (∀ (phi : P.Definition) (source : Block → Variable),
-    phi.data.kind = DefinitionKind.phi source →
-      ∀ predecessor, P.graph.Adj predecessor phi.block → ∀ path : List Block,
-        path.IsChainFromTo P.graph.Adj P.entry predecessor →
+    P.graph.IsPathBetween P.entry use.block path → P.DefinedBeforeOrdinaryUse use path) ∧
+  (∀ (instruction : P.InstructionOccurrence) (target : Variable)
+    (source : Block → Variable), instruction.data = Instruction.phi target source →
+      ∀ predecessor, P.graph.Adj predecessor instruction.block → ∀ path : List Block,
+        P.graph.IsPathBetween P.entry predecessor path →
           P.DefinedOnPath (source predecessor) path)
 
-/-- **The dominance property of SSA.** The unique definition of every ordinary use dominates the
-use's block. The unique definition of a φ-source dominates the predecessor on whose incoming edge
-the source is used. -/
+/-- **The dominance property of SSA.** Every definition of a variable read by an ordinary use
+strictly dominates the use's block or occurs earlier in that block. Every definition of a φ-source
+dominates the predecessor on whose incoming edge the source is used. -/
 def DominanceProperty (P : Program Block Name Variable) : Prop :=
   (∀ (definition : P.Definition) (use : P.Use),
     definition.staticVar = use.staticVar →
-      P.Dominates definition.block use.block) ∧
-  (∀ (definition phi : P.Definition) (source : Block → Variable),
-    phi.data.kind = DefinitionKind.phi source →
-      ∀ predecessor, P.graph.Adj predecessor phi.block →
-        definition.staticVar = source predecessor →
-          P.Dominates definition.block predecessor)
+      P.StrictlyDominates definition.block use.block ∨
+        definition.block = use.block ∧
+          definition.instructionIndex < use.instructionIndex) ∧
+  (∀ (definition : P.Definition) (instruction : P.InstructionOccurrence)
+    (target : Variable) (source : Block → Variable),
+      instruction.data = Instruction.phi target source →
+        ∀ predecessor, P.graph.Adj predecessor instruction.block →
+          definition.staticVar = source predecessor →
+            P.Dominates definition.block predecessor)
+
+private theorem end_not_mem_dropLast {P : Program Block Name Variable} {block : Block}
+    {path : List Block} (hpath : P.graph.IsPathBetween P.entry block path) :
+    block ∉ path.dropLast := by
+  obtain ⟨pre, rfl⟩ := List.getLast?_eq_some_iff.1 hpath.1.2.2
+  simp only [List.dropLast_concat]
+  intro hmem
+  exact (List.nodup_append.1 hpath.2).2.2 block hmem block (by simp) rfl
+
+private theorem mem_dropLast_of_mem_of_ne_end {P : Program Block Name Variable}
+    {block first : Block} {path : List Block}
+    (hpath : P.graph.IsPathBetween P.entry block path) (hmem : first ∈ path)
+    (hne : first ≠ block) : first ∈ path.dropLast := by
+  obtain ⟨pre, rfl⟩ := List.getLast?_eq_some_iff.1 hpath.1.2.2
+  simp only [List.mem_append, List.mem_singleton] at hmem
+  simp only [List.dropLast_concat]
+  exact hmem.resolve_right hne
 
 /-- **Strictness is the dominance property in SSA form.** When every static variable has exactly
-one definition, it is defined before every use on every entry path if and only if its definition
-dominates each ordinary use and each incoming-edge φ-use. -/
+one definition, definition-before-use on every entry path is equivalent to block dominance plus
+within-block instruction order. -/
 theorem strict_iff_dominanceProperty (P : Program Block Name Variable) (hSSA : P.IsSSA) :
     P.Strict ↔ P.DominanceProperty := by
   rcases hSSA with ⟨hinjective, hsurjective⟩
   constructor
   · rintro ⟨hordinary, hphi⟩
     constructor
-    · intro definition use hstaticVar path hpath
-      obtain ⟨other, hotherVar, hotherBlock⟩ := hordinary use path hpath
+    · intro definition use hstaticVar
+      obtain ⟨path, hpath⟩ := P.reachable use.block
+      obtain ⟨other, hotherVar, hbefore⟩ := hordinary use path hpath
       have heq : other = definition := hinjective (hotherVar.trans hstaticVar.symm)
-      simpa [heq] using hotherBlock
-    · intro definition phi source hsource predecessor hedge hstaticVar path hpath
+      subst other
+      rcases hbefore with hbefore | hbefore
+      · have hne : definition.block ≠ use.block := fun h =>
+          end_not_mem_dropLast hpath (h ▸ hbefore)
+        left
+        refine ⟨?_, hne⟩
+        intro otherPath hotherPath
+        obtain ⟨other, hotherVar, hotherBefore⟩ := hordinary use otherPath hotherPath
+        have heq : other = definition := hinjective (hotherVar.trans hstaticVar.symm)
+        subst other
+        rcases hotherBefore with hmem | hsame
+        · exact List.mem_of_mem_dropLast hmem
+        · exact absurd hsame.1 hne
+      · exact Or.inr hbefore
+    · intro definition instruction target source hsource predecessor hedge hstaticVar path hpath
       obtain ⟨other, hotherVar, hotherBlock⟩ :=
-        hphi phi source hsource predecessor hedge path hpath
+        hphi instruction target source hsource predecessor hedge path hpath
       have heq : other = definition := hinjective (hotherVar.trans hstaticVar.symm)
       simpa [heq] using hotherBlock
   · rintro ⟨hordinary, hphi⟩
     constructor
     · intro use path hpath
       obtain ⟨definition, hdefinition⟩ := hsurjective use.staticVar
-      exact ⟨definition, hdefinition, hordinary definition use hdefinition path hpath⟩
-    · intro phi source hsource predecessor hedge path hpath
+      refine ⟨definition, hdefinition, ?_⟩
+      rcases hordinary definition use hdefinition with hstrict | hsame
+      · exact Or.inl (mem_dropLast_of_mem_of_ne_end hpath
+          (hstrict.1 path hpath) hstrict.2)
+      · exact Or.inr hsame
+    · intro instruction target source hsource predecessor hedge path hpath
       obtain ⟨definition, hdefinition⟩ := hsurjective (source predecessor)
       exact ⟨definition, hdefinition,
-        hphi definition phi source hsource predecessor hedge hdefinition path hpath⟩
+        hphi definition instruction target source hsource predecessor hedge hdefinition path hpath⟩
 
 /-- A definition's result is used by a φ-definition when it is one of that φ-function's sources
 on an actual incoming edge. -/
 def PhiUses (P : Program Block Name Variable) (definition phi : P.Definition) : Prop :=
-  ∃ (source : Block → Variable), phi.data.kind = DefinitionKind.phi source ∧
-    ∃ predecessor, P.graph.Adj predecessor phi.block ∧
-      source predecessor = definition.staticVar
+  ∃ (target : Variable) (source : Block → Variable),
+    phi.1.data = Instruction.phi target source ∧
+      ∃ predecessor, P.graph.Adj predecessor phi.block ∧
+        source predecessor = definition.staticVar
 
 /-- A definition's result has an ordinary user. -/
 def HasOrdinaryUser (P : Program Block Name Variable) (definition : P.Definition) : Prop :=
@@ -222,18 +332,18 @@ def Pruned (P : Program Block Name Variable) : Prop :=
     ∃ user, Relation.ReflTransGen P.PhiUses definition user ∧ P.HasOrdinaryUser user
 
 /-- The blocks containing ordinary assignments to versions of the original variable `name`. -/
-def AssignmentBlocks (P : Program Block Name Variable) (name : Name) : Set Block :=
-  {block | ∃ d : P.Definition, d.block = block ∧
-    d.data.kind = DefinitionKind.ordinary ∧ P.sourceName d.staticVar = name}
+def assignmentBlocks (P : Program Block Name Variable) (name : Name) : Set Block :=
+  {block | ∃ definition : P.Definition, definition.block = block ∧ ¬definition.IsPhi ∧
+    P.sourceName definition.staticVar = name}
 
 /-- **Necessary φ-function.** A φ-definition is necessary when its block is the first convergence
-point of two nonempty paths from distinct ordinary assignments to versions of its original
-variable. `joinSets` expresses exactly that first-convergence condition. -/
+point of nonempty paths from two distinct blocks containing ordinary assignments to versions of
+its original variable. `joinSets` expresses exactly that first-convergence condition. -/
 def NecessaryPhi (P : Program Block Name Variable) (definition : P.Definition) : Prop :=
   definition.IsPhi ∧
     definition.block ∈
       (Cslib.Algorithms.Lean.joinSets P.graph
-        (P.AssignmentBlocks (P.sourceName definition.staticVar))).1
+        (P.assignmentBlocks (P.sourceName definition.staticVar))).1
 
 /-- **Minimal SSA form.** Every φ-function in the program is necessary. -/
 def Minimal (P : Program Block Name Variable) : Prop :=
