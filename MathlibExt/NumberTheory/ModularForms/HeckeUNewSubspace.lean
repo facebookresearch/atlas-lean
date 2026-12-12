@@ -40,8 +40,8 @@ normalizes `H`. Multiplied by the index `[Γ₀(N) : H]`, each side is `p` copie
   p. 139: if `(p, m) = 1`, `q ∣ m` and `f` is on `Γ₀(m)`, then
   `(f | T_p*) | W_q = (f | W_q) | T_p*`, for the operator `W_q` of a prime power `q^α ∥ m`
   ((2.3), Lemma 9, p. 139); by p. 141 it holds for their `T_p`, which at their `k = 1`
-  (weight two, p. 135) is the `T_ℓ` here. The note after Lemma 9, p. 139:
-  `∏_{j=1}^{i} W_{q_j}` "is equivalent to `(0, -1; m, 0)` modulo `Γ₀(m)`", the matrix of `W_N`.
+  (weight two, p. 135) is the `T_ℓ` here. The note after Lemma 9, p. 139, says that
+  `∏_{j=1}^{i} W_{q_j}` differs from `(0, -1; m, 0)` by a factor in `Γ₀(m)`, the matrix of `W_N`.
 * W. Stein, *Newforms and Euler Products*, Math 252 lecture notes (2003), §11.1: the operators
   `U^N_d` (p. 94), the old and new subspaces (Definitions 11.1.2 and 11.1.6, pp. 95–96) and the
   Atkin–Lehner operators `W^M_q` (p. 96).
@@ -278,7 +278,7 @@ Source: A. O. L. Atkin and J. Lehner, *Hecke operators on `Γ₀(m)`*, Math. Ann
 `(f | T_p*) | W_q = (f | W_q) | T_p*` for `(p, m) = 1`, `q ∣ m` and `f` on `Γ₀(m)`, with `W_q`
 as in (2.3), Lemma 9, p. 139; by p. 141 Lemma 11 holds for their `T_p`, which at their `k = 1`
 (weight two, p. 135) is the `T_ℓ` here; and the note after Lemma 9, p. 139, that
-`∏_{j=1}^{i} W_{q_j}` "is equivalent to `(0, -1; m, 0)` modulo `Γ₀(m)`", the matrix of `W_N`.
+`∏_{j=1}^{i} W_{q_j}` differs from `(0, -1; m, 0)` by a factor in `Γ₀(m)`, the matrix of `W_N`.
 The composition of Lemma 11 over the `W_q` into the commutation for `W_N` is derived here. No
 source cited here states this step. -/
 theorem heckeULin_fricke_mem_newSubmoduleGamma0 [NeZero N] :
