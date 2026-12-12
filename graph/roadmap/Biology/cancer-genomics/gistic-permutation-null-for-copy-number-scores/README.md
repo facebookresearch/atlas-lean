@@ -30,7 +30,6 @@
 - [Normal admixture lowers the mixture copy number of a gain](strict-anti-subclonal-mix-copy-non-tumou.md)
 - [Equal mixture copy numbers of a subclonal and a clonal event](subclonal-mix-copy-eq-mix-copy.md)
 - [Copy number, purity and structural variants](copy-number-purity-and-structural-variants/README.md)
-- [Mutual exclusivity of cancer alterations](mutual-exclusivity-of-cancer-alterations/README.md)
 - [Observation law of the generative mutual exclusivity model](observation-prob.md)
 - [True alteration law of the generative mutual exclusivity model](true-status-prob.md)
 - [Complete-data likelihood of the generative mutual exclusivity model](complete-likelihood.md)
