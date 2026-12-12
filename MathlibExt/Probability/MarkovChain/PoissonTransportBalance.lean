@@ -426,7 +426,8 @@ theorem eq_poisson_pi_of_transport_balance (c : I → ℝ≥0) (b d : I → ℝ)
     have mass : p 0 = ∏ i, (poissonMeasure (c i)).real {0} := by
       simp [p, P, measureReal_def, Measure.pi_singleton, ENNReal.toReal_prod]
     rw [mass]
-    exact prod_pos fun i _ => by simp [poissonMeasure_real_singleton]
+    exact prod_pos fun i _ => by
+      simpa [poissonMeasure_real_singleton] using Real.exp_pos (-(c i : ℝ))
   have hm (j : I) : Summable (fun x => (x j : ℝ) * p x) := by
     have h := (hasSum_arrive j sp).summable.mul_left (c j : ℝ)
     apply h.congr
