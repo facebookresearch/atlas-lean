@@ -28771,6 +28771,7 @@
   "WantedExt/ComputerScience/ReluLinearRegionsWanted": {"to": "ComputerScience/machine-learning/neural-networks", "title": "Depth separation and multivariate expressivity"},
   "WantedExt/ComputerScience/ReplicableCompositionWanted": {"to": "ComputerScience/machine-learning/pac-learning", "title": "Replicable Learning"},
   "WantedExt/ComputerScience/RobustDeclassificationWanted": {"to": "ComputerScience/computer-security", "title": "Declassification"},
+  "WantedExt/ComputerScience/RunLengthFMIndexWanted": {"to": "ComputerScience/string-algorithms", "title": "Run-Length BWT Indexing and the r-Index"},
   "WantedExt/ComputerScience/SLDResolutionWanted": {"to": "ComputerScience/programming-language-semantics", "title": "Effects modules and logic programming"},
   "WantedExt/ComputerScience/SLDSoundnessWanted": {"to": "ComputerScience/programming-language-semantics", "title": "Effects modules and logic programming"},
   "WantedExt/ComputerScience/SearchTreesOnTreesWanted": {"to": "ComputerScience/data-structures/search-trees", "title": "Tango Trees and O(log log n)-Competitive BSTs", "folder": "tango-trees-and-loglog-competitive-bsts"},
