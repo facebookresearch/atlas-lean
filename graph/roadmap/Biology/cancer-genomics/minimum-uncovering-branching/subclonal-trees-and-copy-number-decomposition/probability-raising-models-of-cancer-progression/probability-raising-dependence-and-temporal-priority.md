@@ -12,7 +12,7 @@ $$
 t<x,\qquad t<y,\qquad xy<t.
 $$
 
-The first two inequalities say that each event has positive mass outside the other; together with positive dependence $xy<t$, they force both marginals to lie strictly between zero and one. Define the finite probability-raising ratios
+The first two inequalities say that each event has positive mass outside the other and force both marginals to lie strictly between zero and one. The third inequality says that the events are positively dependent. Define the finite [probability-raising ratios](../../../../../Probability/foundations/conditioning-on-an-event/raising-ratio.md)
 
 $$
 R_{A\to B}=\frac{P(B\mid A)}{P(B\mid A^c)},
@@ -34,11 +34,10 @@ Thus, on this nondegenerate positively dependent domain, the direction with the 
 
 The source's claims beyond the statement above.
 
-- The [probability-raising ratio](../../../../../Probability/foundations/conditioning-on-an-event/raising-ratio.md) is the quotient used in the displayed comparison. The strict outside-mass assumptions exclude totalized division by zero.
-- Proposition 1 says that probability raising is equivalent to positive dependence. For a conditioning event whose probability is strictly between zero and one, the equivalence holds without an interior-support assumption on the other event.
-- Proposition 2 says probability raising is mutual. When both measurable events have probabilities strictly between zero and one, probability raising is symmetric, including containment cases.
-- Proposition 3 states that, given probability raising, one event “raises the probability of [the other] more … if and only if [it] is observed more frequently.” The source then says: “if we measure the timing of an event by the rate of its occurrence … this notion of PR subsumes the same notion of temporal priority induced by a tree.” This frequency-as-time interpretation is not part of the theorem above.
-- The source defines a prima facie cause by combining probability raising with greater frequency and notes that probability raising alone does not exclude spurious causes or common ancestors.
+- “Whenever the PR holds between two events $i$ and $j$, then the events are statistically dependent in a positive sense.” (Proposition 1.)
+- “That is, if $i$ raises the probability of observing $j$, then $j$ raises the probability of observing $i$ too.” (Proposition 2.)
+- Proposition 3 states: “given that the PR holds between two events, $i$ raises the probability of $j$ more than $j$ raises the probability of $i$, if and only if $i$ is observed more frequently than $j$.” The source then says: “if we measure the timing of an event by the rate of its occurrence … this notion of PR subsumes the same notion of temporal priority induced by a tree.” This frequency-as-time interpretation is not part of the theorem above.
+- “We state that $i$ is a prima facie cause of $j$ if $i$ is a probability raiser of $j$, and it occurs more frequently.” (Definition 3.) “In fact a prima facie cause is either genuine or spurious.” (After Definition 2.)
 
 ## Sources
 
