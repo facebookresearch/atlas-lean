@@ -41,6 +41,28 @@ example (s b : Bool) {A : Type} [Finite A] (L : Language A) [Finite (SyntacticMo
     {w : Word s A | w.val ∈ L} ∈ languages P A ↔ syntacticPresentation s b L ∈ P :=
   mem_languages_iff_syntactic hP _ _ (isSyntactic_syntacticPresentation s b L)
 
+example {b : Bool} (T : WordQuotient false b) (t : T.Carrier) :
+    RecognizedByMorphism T (∅ : Set (Word false Empty)) ∧
+      ¬ Recognized T (∅ : Set (Word false Empty)) := by
+  refine ⟨⟨Empty.elim, ∅, fun _ _ _ h ↦ h, fun _ ↦ Iff.rfl⟩, ?_⟩
+  rintro ⟨f, D, onto, _, _⟩
+  obtain ⟨⟨_ | ⟨a, _⟩, h⟩, _⟩ := onto t
+  · cases h rfl
+  · exact a.elim
+
+example {b : Bool} (P : Set (WordQuotient false b)) (hP : ProductDivisionClosed P)
+    (T : WordQuotient false b) (hT : T ∈ P) :
+    ∃ U ∈ P, IsEmpty U.Carrier ∧ Recognized U (∅ : Set (Word false Empty)) := by
+  have hw : RecognizedByMorphism T (∅ : Set (Word false Empty)) :=
+    ⟨Empty.elim, ∅, fun _ _ _ h ↦ h, fun _ ↦ Iff.rfl⟩
+  obtain ⟨U, hU, h⟩ := (mem_languages_iff_recognizedByMorphism hP _).mpr ⟨T, hT, hw⟩
+  refine ⟨U, hU, ⟨fun u ↦ ?_⟩, h⟩
+  obtain ⟨_, _, onto, _, _⟩ := h
+  obtain ⟨⟨_ | ⟨a, _⟩, he⟩, _⟩ := onto u
+  · cases he rfl
+  · exact a.elim
+
+#print axioms mem_languages_iff_recognizedByMorphism
 #print axioms quotientVarietyEquiv
 #print axioms isSyntactic_syntacticPresentation
 #lint only unusedArguments in CSLibExt.Computability.Languages.Congruences.WordQuotientVarieties

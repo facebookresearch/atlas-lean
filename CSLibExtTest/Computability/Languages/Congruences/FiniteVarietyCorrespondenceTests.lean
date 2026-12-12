@@ -51,7 +51,7 @@ example : (value leftZero id ⟨[true, false], by simp⟩) = true ∧
 
 example : ({w : Word false Bool | value leftZero id w = false} : Set (Word false Bool)) ∈
     (semigroupVarietyEquiv (allAlgebras false true)).1 Bool := by
-  refine ⟨presentation leftZero, Set.mem_univ _, letter, {false}, ?_, ?_⟩
+  refine ⟨presentation leftZero, Set.mem_univ _, letter, {false}, fun b ↦ ⟨letter b, rfl⟩, ?_, ?_⟩
   · intro y x h hy; change x = y at h; exact h ▸ hy
   · intro w
     exact (congrArg (fun z : Word false Bool ↦ value leftZero id z = false)
@@ -62,7 +62,8 @@ example : value meetMonoid id ⟨[], by simp⟩ = true ∧ value meetMonoid id (
 
 example : ({w : Word true Bool | value meetMonoid id w ≤ false} : Set (Word true Bool)) ∈
     (positiveMonoidVarietyEquiv (allAlgebras true false)).1 Bool := by
-  refine ⟨presentation meetMonoid, Set.mem_univ _, letter, Set.Iic false, IsLowerSet.Iic _, ?_⟩
+  refine ⟨presentation meetMonoid, Set.mem_univ _, letter, Set.Iic false,
+    fun b ↦ ⟨letter b, rfl⟩, IsLowerSet.Iic _, ?_⟩
   intro w
   exact (congrArg (fun z : Word true Bool ↦ value meetMonoid id z ≤ false) (subst_id w)).to_iff.symm
 
@@ -98,14 +99,15 @@ private def hasFalse : Set (Word false Bool) := {w | value meetSemigroup id w �
 example : hasFalse ∈ (positiveSemigroupVarietyEquiv ⟨decreasing, decreasing_closed⟩).1 Bool ∧
     hasFalseᶜ ∉ (positiveSemigroupVarietyEquiv ⟨decreasing, decreasing_closed⟩).1 Bool := by
   constructor
-  · refine ⟨presentation meetSemigroup, ?_, letter, Set.Iic false, IsLowerSet.Iic _, ?_⟩
+  · refine ⟨presentation meetSemigroup, ?_, letter, Set.Iic false, fun b ↦ ⟨letter b, rfl⟩,
+      IsLowerSet.Iic _, ?_⟩
     · intro x y
       have hmul : ∀ x y : Bool, (x && y) ≤ x := by decide
       exact (represent_mul meetSemigroup x y).le.trans (hmul x y)
     · intro w
       exact (congrArg (fun z : Word false Bool ↦ value meetSemigroup id z ≤ false)
         (subst_id w)).to_iff.symm
-  · rintro ⟨T, hT, f, D, hd, h⟩
+  · rintro ⟨T, hT, f, D, _, hd, h⟩
     have ha : letter true ∈ hasFalseᶜ := by change ¬ true ≤ false; decide
     have hn : joinWord (letter true) (letter false) ∉ hasFalseᶜ := by
       change ¬ ¬ false ≤ false
@@ -116,6 +118,7 @@ example : hasFalse ∈ (positiveSemigroupVarietyEquiv ⟨decreasing, decreasing_
     exact (congrArg T.val (subst_join f (letter true) (letter false))).le.trans
       ((product_val T _ _).ge.trans (hT _ _))
 
+#print axioms languages_eq_arbitraryMorphismFamily
 #print axioms eilenberg_variety_theorem
 #print axioms mem_iff_syntacticAlgebra
 #print axioms semigroupVarietyEquiv

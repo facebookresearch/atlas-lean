@@ -466,4 +466,15 @@ theorem mem_iff_syntacticAlgebra (s b : Bool) (P : Set (FiniteAlgebra s b)) (hP 
   mem_languages_iff_syntactic (by exact algebra_closed hP) _ _
     (isSyntactic_syntacticPresentation s b L)
 
+/-- Over a finite alphabet, the language family of any finite-algebra pseudovariety is
+unchanged if its morphisms need not be onto their targets. This is equality of families,
+not equivalence of the two conventions for a fixed member. It holds for ordinary and ordered
+algebras, on both all words and nonempty words.
+
+Sources: J.-É. Pin, “Syntactic semigroups”, §§2.3, 3.1, 4.2; derived by image restriction. -/
+theorem languages_eq_arbitraryMorphismFamily {s b : Bool} {P : Set (FiniteAlgebra s b)}
+    (hP : IsFiniteVariety P) (A : Type) [Finite A] : languages (algebra ⁻¹' P) A =
+      {L | ∃ T : WordQuotient s b, algebra T ∈ P ∧ RecognizedByMorphism T L} :=
+  Set.ext fun L ↦ mem_languages_iff_recognizedByMorphism (by exact algebra_closed hP) L
+
 end Cslib.Language.Varieties
