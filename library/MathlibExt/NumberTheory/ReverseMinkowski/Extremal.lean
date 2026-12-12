@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.NumberTheory.ReverseMinkowski.Compactness
+import MathlibExt.NumberTheory.ReverseMinkowski.GaussianWeight
 public import Mathlib.Analysis.InnerProductSpace.GramSchmidtOrtho
 public import Mathlib.Analysis.Matrix.Spectrum
 public import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
@@ -85,11 +86,13 @@ theorem le_det_gram_comp {j : ℕ} (A : E →ₗ[ℝ] E) {c : ℝ} (hc : 0 ≤ c
     simp only [map_sum, map_smul, hR, Matrix.of_apply]
   have hgu : Matrix.gram ℝ u = 1 := Matrix.gram_eq_one_iff_orthonormal.2 hon
   have h1 : (Matrix.gram ℝ v).det = R.det ^ 2 := by
-    rw [hv', gram_sum_smul, hgu, Matrix.mul_one, Matrix.det_mul, Matrix.det_transpose]
+    rw [gram_eq_transpose_mul_mul u R v fun i ↦ congrFun hv' i, hgu, Matrix.mul_one, Matrix.det_mul,
+      Matrix.det_transpose]
     ring
   have h2 : (Matrix.gram ℝ (A ∘ v)).det =
       R.det ^ 2 * (Matrix.gram ℝ (fun k ↦ A (u k))).det := by
-    rw [hAv, gram_sum_smul, Matrix.det_mul, Matrix.det_mul, Matrix.det_transpose]
+    rw [gram_eq_transpose_mul_mul (fun k ↦ A (u k)) R (A ∘ v) fun i ↦ congrFun hAv i,
+      Matrix.det_mul, Matrix.det_mul, Matrix.det_transpose]
     ring
   rw [h1, h2]
   have hG := Matrix.isHermitian_gram ℝ (fun k ↦ A (u k))
@@ -300,19 +303,6 @@ theorem ae_mem_strict_of_mem_voronoiCell (B : Fin (finrank ℝ E) → E) :
   · exact absurd (Set.mem_biUnion
       (show y ∈ (span ℤ (Set.range B) : Set E) \ {0} from ⟨hy, hy0⟩) h) hx
 
-/-- The Gaussian weight `x ↦ s⁻ⁿ exp (-π ‖x‖² / s²)` is integrable. -/
-private theorem integrable_gaussWeight {s : ℝ} (hs : 0 < s) :
-    Integrable fun x : E ↦ (s ^ finrank ℝ E)⁻¹ * gaussWeight s x := by
-  have hc := GaussianFourier.integrable_cexp_neg_mul_sq_norm_add (V := E)
-    (b := ((π / s ^ 2 : ℝ) : ℂ))
-    (by simp only [Complex.ofReal_re]; positivity) 0 0
-  refine (hc.norm.const_mul (s ^ finrank ℝ E)⁻¹).congr (Eventually.of_forall fun x ↦ ?_)
-  simp only [Complex.norm_exp, gaussWeight]
-  congr 2
-  simp only [zero_mul, add_zero, Complex.neg_re, Complex.mul_re, Complex.ofReal_re]
-  norm_cast
-  ring
-
 /-- **Lower semicontinuity of the Voronoi mass.** For `s > 0`, the function
 `B ↦ γ_s(V(ℤ B))` is lower semicontinuous at every linearly independent family `B` of
 `finrank ℝ E` vectors. -/
@@ -324,7 +314,7 @@ theorem gaussMass_voronoiCell_lowerSemicontinuousAt {s : ℝ} (hs : 0 < s)
   set g : E → ℝ := fun x ↦ (s ^ finrank ℝ E)⁻¹ * gaussWeight s x with hg
   have hg0 : ∀ x, 0 ≤ g x := fun x ↦
     mul_nonneg (inv_nonneg.2 (pow_nonneg hs.le _)) (Real.exp_pos _).le
-  have hgint : Integrable g := integrable_gaussWeight hs
+  have hgint : Integrable g := (integrable_gaussWeight hs).const_mul _
   have hgm : Measurable g := by
     simp only [hg, gaussWeight]
     fun_prop
@@ -585,7 +575,7 @@ theorem exists_isStable_gaussMass_voronoiCell_min {E : Type*}
       have hMdet : latticeDet (span ℤ (Set.range w)) = √(Matrix.gram ℝ w).det :=
         latticeDet_span_of_linearIndependent hwli
       have hjn : finrank ℤ N ≤ finrank ℝ E := by
-        have := finrank_le_of_le hN
+        have := Submodule.finrank_mono hN
         rwa [ZLattice.rank ℝ L] at this
       rcases Nat.eq_zero_or_pos (finrank ℤ N) with hj0 | hjpos
       · rw [latticeDet_eq_one_of_finrank_eq_zero N hj0]

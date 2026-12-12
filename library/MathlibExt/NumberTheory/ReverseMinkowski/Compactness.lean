@@ -294,7 +294,7 @@ theorem exists_basis_norm_le_of_isStable (L : Submodule ℤ E) [DiscreteTopology
         rw [← finrank_top ℝ E, ← htop, finrank_bot]
       omega
     · rintro _ ⟨x, ⟨hx, hx0⟩, rfl⟩
-      exact h.one_le_norm hx hx0
+      exact one_le_norm_of_isStable h hx hx0
   have hcov : ZLattice.covolume L = 1 := by rw [← latticeDet_eq_covolume, h.1]
   have hLam : ZLattice.lastMinimum L ≤ √(n : ℝ) ^ n := by
     have h1 := ZLattice.firstMinimum_pow_mul_lastMinimum_le L

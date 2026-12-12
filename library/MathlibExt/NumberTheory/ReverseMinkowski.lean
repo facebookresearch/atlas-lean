@@ -40,7 +40,6 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 import MathlibExt.NumberTheory.ReverseMinkowski.StableCase
 import MathlibExt.NumberTheory.ReverseMinkowski.LatticeDet
 import MathlibExt.NumberTheory.ReverseMinkowski.Sublattice
-import MathlibExt.Analysis.Convex.EllEllStar
 
 /-!
 # A reverse Minkowski theorem
@@ -49,9 +48,10 @@ We prove the main result of O. Regev, N. Stephens-Davidowitz, `A reverse Minkows
 Annals of Math, 199 (1) 2024: if every sublattice of a full-rank lattice `ℒ ⊆ ℝⁿ` has
 determinant at least `1`, then `ρ_{1/t}(ℒ) ≤ 3/2` for `t = 10 (log n + 2)`.
 
-The proof is assembled in `MathlibExt.GeometryOfNumbers.latticeMass_le_three_halves` from the
-`ℓℓ*` estimate `MathlibExt.ConvexBody.exists_ellNorm_mul_ellNorm_innerPolar_le`; this file states
-the result for `ℝⁿ = EuclideanSpace ℝ (Fin n)` with the explicit basis-matrix determinant.
+The proof is assembled in `MathlibExt.GeometryOfNumbers.latticeMass_le_three_halves`, which uses
+the `ℓℓ*` theorem `MathlibExt.ConvexGeometry.exists_ellNorm_mul_ellNorm_innerPolar_le`; this file
+states the result for `ℝⁿ = EuclideanSpace ℝ (Fin n)` with the explicit basis-matrix
+determinant.
 -/
 
 @[expose] public section
@@ -91,11 +91,6 @@ $\det(\mathcal{L}) = \sqrt{\det(B^{T} B)}$. -/
 noncomputable def determinant (ℒ : Submodule ℤ ℝⁿ) [DiscreteTopology ℒ] : ℝ :=
   √ ((B ℒ).transpose * B ℒ).det
 
-/-- The `ℓℓ*` estimate holds in every finite-dimensional real inner product space. -/
-private theorem ellEllStarEstimate : GeometryOfNumbers.EllEllStarEstimate :=
-  fun _ _ _ _ _ _ K hconv hcomp hsymm h0 hn ↦
-    MathlibExt.ConvexBody.exists_ellNorm_mul_ellNorm_innerPolar_le K hconv hcomp hsymm h0 hn
-
 /--
 **Reverse Minkowski theorem.** Let $\mathcal{L} \subseteq \mathbb{R}^n$ be a full-rank lattice, that
 is, a discrete subgroup of $\mathbb{R}^n$ that spans $\mathbb{R}^n$, such that every subgroup
@@ -118,8 +113,7 @@ public theorem theorem_1_2 (ℒ : Submodule ℤ ℝⁿ) [DiscreteTopology ℒ] (
     have hd := h L' hle
     rwa [show determinant L' = GeometryOfNumbers.latticeDet L' from
       GeometryOfNumbers.sqrt_det_transpose_mul_eq_latticeDet L'] at hd
-  exact GeometryOfNumbers.latticeMass_le_three_halves ellEllStarEstimate n ℝⁿ
-    (finrank_euclideanSpace_fin) ℒ h'
+  exact GeometryOfNumbers.latticeMass_le_three_halves n ℝⁿ (finrank_euclideanSpace_fin) ℒ h'
 
 end ReverseMinkowski
 
