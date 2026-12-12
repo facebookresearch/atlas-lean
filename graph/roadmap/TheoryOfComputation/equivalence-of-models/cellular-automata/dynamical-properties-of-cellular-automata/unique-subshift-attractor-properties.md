@@ -4,6 +4,8 @@ No algorithm decides a property of limit set dynamics that holds of at least one
 
 **Theorem.** Let $\mathcal{P}$ be a [property of limit set dynamics](properties-of-limit-set-dynamics.md) that is nonempty and is a *unique subshift attractor property*: for every one-dimensional cellular automaton $(A^{\mathbb{Z}}, F)$ with $\#(A^{\mathbb{Z}}, F) \in \mathcal{P}$, the limit set $\Omega_F$ is the only [subshift attractor](limit-sets-and-attractors-of-cellular-automata.md) of $(A^{\mathbb{Z}}, F)$. Then $\mathcal{P}$ is undecidable.
 
+## Proof sketch
+
 The proof reduces nilpotency for cellular automata with a spreading state through the recoded product of the proof for stable properties. When the automaton with the spreading state is not nilpotent, that product has two distinct subshift attractors, so its rule number lies outside $\mathcal{P}$.
 
 ## Depends on

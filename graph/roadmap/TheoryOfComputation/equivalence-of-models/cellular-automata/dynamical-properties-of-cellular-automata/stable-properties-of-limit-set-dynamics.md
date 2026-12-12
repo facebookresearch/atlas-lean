@@ -4,6 +4,8 @@ No algorithm decides a property of limit set dynamics that holds of at least one
 
 **Theorem.** Let $\mathcal{P}$ be a [property of limit set dynamics](properties-of-limit-set-dynamics.md) that is nonempty and is a *stable property*: every one-dimensional cellular automaton $(A^{\mathbb{Z}}, F)$ with $\#(A^{\mathbb{Z}}, F) \in \mathcal{P}$ is [stable](limit-sets-and-attractors-of-cellular-automata.md). Then $\mathcal{P}$ is undecidable.
 
+## Proof sketch
+
 The proof reduces nilpotency for cellular automata with a spreading state. Taking $\#(A^{\mathbb{Z}}, F) \in \mathcal{P}$ and an automaton $(B^{\mathbb{Z}}, G)$ with a spreading state that is stable exactly when it is nilpotent, the recoded product of $(A^{\mathbb{Z}}, F)$ with $(B^{\mathbb{Z}}, G)$ has rule number in $\mathcal{P}$ exactly when $(B^{\mathbb{Z}}, G)$ is nilpotent.
 
 ## Depends on

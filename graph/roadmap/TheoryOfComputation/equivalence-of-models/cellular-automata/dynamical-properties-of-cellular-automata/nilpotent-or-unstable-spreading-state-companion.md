@@ -2,7 +2,7 @@
 
 From a cellular automaton with a spreading state one builds a second one, again with a spreading state, that is nilpotent exactly when the first is and unstable whenever the first is not. The source states it as an existence claim and proves it by the construction below.
 
-**Lemma.** Let $(A^{\mathbb{Z}}, F)$ be a one-dimensional [cellular automaton](limit-sets-and-attractors-of-cellular-automata.md) of radius $r$ with local rule $f$ and a spreading state $s \in A$. Let $s' \notin A$, let $B = A \cup \{s'\}$, and let $(B^{\mathbb{Z}}, G)$ be the cellular automaton of radius $r$ whose local rule $g : B^{2r+1} \to B$ is
+**Lemma.** Let $(A^{\mathbb{Z}}, F)$ be a one-dimensional [cellular automaton](limit-sets-and-attractors-of-cellular-automata.md) of radius $r \ge 1$ with local rule $f$ and a spreading state $s \in A$. Let $s' \notin A$, let $B = A \cup \{s'\}$, and let $(B^{\mathbb{Z}}, G)$ be the cellular automaton of radius $r$ whose local rule $g : B^{2r+1} \to B$ is
 
 $$
 g(x_1, \dots, x_{2r+1}) = \begin{cases}
@@ -11,7 +11,7 @@ s' & \text{otherwise.}
 \end{cases}
 $$
 
-Then $s'$ is a spreading state of $(B^{\mathbb{Z}}, G)$; the automaton $(B^{\mathbb{Z}}, G)$ is nilpotent if and only if $(A^{\mathbb{Z}}, F)$ is nilpotent; and $(B^{\mathbb{Z}}, G)$ is unstable when $(A^{\mathbb{Z}}, F)$ is not nilpotent.
+Then $s'$ is a spreading state of $(B^{\mathbb{Z}}, G)$; the automaton $(B^{\mathbb{Z}}, G)$ is nilpotent if and only if $(A^{\mathbb{Z}}, F)$ is nilpotent; and $(B^{\mathbb{Z}}, G)$ is unstable when $(A^{\mathbb{Z}}, F)$ is not nilpotent. The source states the lemma for an arbitrary radius, while its proof needs $r \ge 1$, and the last claim fails at radius $0$.
 
 ## Depends on
 

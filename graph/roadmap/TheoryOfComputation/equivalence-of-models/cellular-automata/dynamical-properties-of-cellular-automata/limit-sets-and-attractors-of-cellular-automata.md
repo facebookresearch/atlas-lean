@@ -15,7 +15,7 @@ $$
 - The *limit set* of $(A^{\mathbb{Z}}, F)$ is $\Omega_F = \bigcap_{i \ge 0} F^{i}(A^{\mathbb{Z}}) = \omega_F(A^{\mathbb{Z}})$, which is also the set of configurations $x$ with $F^{-n}(x) \ne \emptyset$ for every $n \in \mathbb{N}$. It is a subshift attractor, and it is the maximal attractor: every attractor of $(A^{\mathbb{Z}}, F)$ is contained in it.
 - $(A^{\mathbb{Z}}, F)$ is *stable* if $F^{n}(A^{\mathbb{Z}}) = \Omega_F$ for some $n \in \mathbb{N}$, and *unstable* otherwise.
 - $(A^{\mathbb{Z}}, F)$ is *nilpotent* if $\Omega_F$ consists of a single configuration; a nilpotent automaton is stable.
-- A state $s \in A$ is *spreading* if $f(x_1, \dots, x_{2r+1}) = s$ whenever $x_i = s$ for some $i$. The cylinder $[s]$ is then clopen and $F$-invariant, and $\omega_F([s])$ is the single configuration constantly equal to $s$, a *minimal* subshift attractor: one with no proper subset that is an attractor.
+- A state $s \in A$ is *spreading* if $f(x_1, \dots, x_{2r+1}) = s$ whenever $x_i = s$ for some $i$. When $r \ge 1$, the cylinder $[s]$ is then clopen and $F$-invariant, and $\omega_F([s])$ is the single configuration constantly equal to $s$, a *minimal* subshift attractor: one with no proper subset that is an attractor. The source states this for an arbitrary radius, while it needs $r \ge 1$.
 
 ## Depends on
 

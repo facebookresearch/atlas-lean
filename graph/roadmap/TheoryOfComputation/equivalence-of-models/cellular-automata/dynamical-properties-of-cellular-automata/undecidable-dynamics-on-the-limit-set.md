@@ -11,6 +11,8 @@ Let $(A^{\mathbb{Z}}, F)$ be a one-dimensional [cellular automaton](limit-sets-a
 
 **Corollary.** For each of the following six questions about $F : \Omega_F \to \Omega_F$ there is no algorithm that answers it, given $(A^{\mathbb{Z}}, F)$ by its alphabet, its radius and its local rule: is it transitive, is it closing, is it injective, is it the identity map, is it expansive, is it positively expansive?
 
+## Proof sketch
+
 Each of these properties of a cellular automaton depends only on its limit set and on its action there, and each implies that the automaton is stable or that its limit set is its only subshift attractor, so the undecidability of nonempty stable properties and of nonempty unique subshift attractor properties of limit set dynamics applies to it.
 
 ## Depends on
