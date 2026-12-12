@@ -16,6 +16,7 @@ from ..library.pinned_names import FOLDER as PINNED_NAMES_FOLDER
 from ..markdown import (
     PAGE_HEADER,
     PAGE_SUFFIXES,
+    published_markdown,
     published_page,
     quoted_destinations,
     statement_and_notes,
@@ -37,7 +38,7 @@ from .page_links import (
     _source_href,
     _SourceBase,
 )
-from .publishable import publishable_article, shown_as_typed
+from .publishable import layout_warnings, publishable_article, shown_as_typed
 from .site_files import (
     _IMAGE_SUFFIXES,
     _STATIC_SUFFIXES,
@@ -286,11 +287,22 @@ def _publication(
                 node_sources=node_sources,
                 targets=targets,
             )
-            for stretch in _chapter_stretches(narrative, *layout):
+            stretches = _chapter_stretches(narrative, *layout)
+            for stretch in stretches:
                 found += _read_page(stretch)[1]
         found = tuple(dict.fromkeys(found))
         label = node_sources.get(_resolve(source)) or _relative(source, blueprint).as_posix()
         warnings.extend(f"{label}: {issue}" for issue in (*found, *notation))
+        landing = source.parent == blueprint and source.name == "README.md"
+        if not found and not landing:
+            # What the site prints: a chapter's stretches, a leaf's boxes, any
+            # other page whole. The landing page prints only the README's title and lead.
+            if group is not None:
+                printed = stretches
+            else:
+                pieces = [markdown for _part, markdown in published_markdown(page_text)]
+                printed = pieces[:1] if whole else pieces[1:]
+            warnings.extend(f"{label}: {issue}" for issue in layout_warnings(text, printed))
         warnings.extend(
             f"{label}: shows {target!r}, which the site links in the repository rather than copying, so it keeps "
             "only the image's text"
@@ -304,7 +316,7 @@ def _publication(
             "only the link's text"
             for target in dict.fromkeys(dropped)
         )
-        if found and source.parent == blueprint and source.name == "README.md":
+        if found and landing:
             # The landing page takes only the title and the lead, and escapes both.
             warnings.append(f"{label}: the landing page shows only its title and lead, as text")
         elif found:

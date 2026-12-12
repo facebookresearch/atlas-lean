@@ -58,6 +58,9 @@ dependency link: the graph loses those edges, one opened in the statement puts
 the rest of the article in the theorem box; `check` warns about one outside
 code, and the audit about a formalizable article's hidden `## Depends on`.
 
+Unlike Obsidian, the site typesets `$$` only as a block of its own, starts no
+list under a line of text, and numbers each from 1; `check` and `render` warn.
+
 `## Depends on` lists what the article needs to be *stated*,
 `## Proof depends on` what only its *proof* needs, and `## Informally uses` what
 the source's proof cites but the Lean proof need not use. Links under them
@@ -90,13 +93,11 @@ Container-only `navigation` roles separate topics from repository organization:
 - `transparent`: a generated pagination or range container, flattened the
   same way. Both are left out of the outline and ancestor breadcrumbs.
 - `source`: a book or other source corpus, shown as itself.
-- `module`: mirrors one Lean source module and holds its declarations; shown
-  like a topic, sized as the module.
+- `module`: one Lean source module and its declarations; a topic of its size.
 
-Roles never change identity, containment, readiness, or edges. An overview
-draws no edge to a collection it replaces with its contents, so depend on an
-article inside the collection instead. On a declaration article, `check` warns
-about any role but `topic`, which the article ignores.
+Roles never change identity, containment, readiness, or edges. An overview draws
+no edge to a collection it replaces with its contents, so depend on an article
+inside it. A declaration article ignores, with a warning, any role but `topic`.
 
 `blueprint/atlas.json` may assign the same areas without editing articles:
 
@@ -229,9 +230,8 @@ The contract is read as published Markdown and fails closed:
 - `INVENTORIED` and `DECOMPOSED` evidence needs a complete inline link to an
   existing roadmap article. Every local link must resolve, fragments included.
 
-`coverage.complete` in audit and `publication.json` means only that no declared
-row is `MAPPED`. It does **not** claim the rows cover the whole source, nor that
-linked articles are formalized or proved.
+`coverage.complete` in audit and `publication.json` means only that no row is
+`MAPPED`, not that rows cover the whole source or their articles are formalized.
 
 Target metrics (the denominator, readiness count, progress breakdowns in the
 book and `check`, and a scope's share fully proved) count leaves carrying
