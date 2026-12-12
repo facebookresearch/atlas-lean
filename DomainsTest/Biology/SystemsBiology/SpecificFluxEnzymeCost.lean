@@ -76,20 +76,23 @@ example : let f : Unit → Fin 3 → ℝ := fun _ _ => 1
     · refine ⟨(), mixed, ?_, by norm_num [mixed], ?_, rfl⟩
       · change branches *ᵥ mixed = 0
         ext i
-        fin_cases i <;> norm_num [branches, mixed, Matrix.mulVec, dotProduct, Fin.sum_univ_three]
+        fin_cases i
+        norm_num [branches, mixed, Matrix.mulVec, dotProduct, Fin.sum_univ_three]
       · intro i _
         fin_cases i <;> norm_num [mixed]
     · rintro _ ⟨_, v, hv, hr, _, rfl⟩
       change branches *ᵥ v = 0 at hv
       have h := congrFun hv 0
       simp [branches, Matrix.mulVec, dotProduct, Fin.sum_univ_three, hr] at h
-      norm_num [enzymeCost, Fin.sum_univ_three, mixed, hr] <;> linarith
+      norm_num [enzymeCost, Fin.sum_univ_three, mixed, hr]
+      linarith
   · intro hm
     let w : Fin 3 → ℝ := ![1, 0, 1]
     apply hm.2.2 w
     · refine ⟨?_, by simp⟩
       ext i
-      fin_cases i <;> norm_num [branches, w, Matrix.mulVec, dotProduct, Fin.sum_univ_three]
+      fin_cases i
+      norm_num [branches, w, Matrix.mulVec, dotProduct, Fin.sum_univ_three]
     · intro hz
       have h := congrFun hz 0
       norm_num [w] at h
