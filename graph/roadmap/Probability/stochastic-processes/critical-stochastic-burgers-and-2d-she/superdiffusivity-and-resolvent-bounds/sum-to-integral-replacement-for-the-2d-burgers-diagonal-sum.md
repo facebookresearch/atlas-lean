@@ -1,4 +1,4 @@
-# Replacement of the diagonal sum by an integral, as a statement
+# Replacement of the diagonal sum by an integral
 
 This is the statement that the following holds in the notation of the [parameter page](parameters-and-comparison-operators-of-the-2d-burgers-iteration.md). For $\lambda>0$, $z>1$, $N\in\mathbb N$, an integer $k\ge2$, wave-vectors $k_{1:n}\in(\mathbb Z^2_0)^n$ and $\mathfrak w\in\mathbb R^2$, put $\alpha=\lambda+|k_{1:n}|^2$, $\alpha_N=\alpha/N^2$ and, for $\ell+m=k_1$,
 
@@ -6,11 +6,11 @@ $$\tilde\Gamma=\tfrac12\bigl(|\ell|^2+|m|^2+|k_{2:n}|^2\bigr),\qquad\tilde\Gamma
 
 $$\tilde{\mathrm S}=\sum_{\ell+m=k_1}\frac{\mathbb J^N_{\ell,m}}{\lambda+\tilde\Gamma+\tilde\Gamma^{\mathfrak w}\,\mathrm L_k^N(\lambda+\tilde\Gamma,z)},\qquad \mathrm I=\int_0^\pi\!\!\int_0^1\frac{dr\,d\theta}{(r+\alpha_N)(r+\alpha_N+1)\bigl(1+|\mathfrak w|^2(\cos\theta)^2\mathrm L_k^N(N^2(r+\alpha_N),z)\bigr)}.$$
 
-Then there is a constant $C_{\rm Diag}$, independent of $\lambda$, $z$, $k_{1:n}$, $N$, $k$ and $\mathfrak w$, with $|\tilde{\mathrm S}-\mathrm I|\le C_{\rm Diag}$. The notation, including how the source's Laplace variable $\lambda$ and vector $\mathfrak w$ correspond to the folder's $\mu$ and $\lambda\mathfrak w$, is that of the [parameter page](parameters-and-comparison-operators-of-the-2d-burgers-iteration.md). It has been claimed in G. De Gaspari and L. A. Haunschmid-Sibitz, [*$(\log t)^{2/3}$-superdiffusivity for the 2d stochastic Burgers equation*](https://arxiv.org/abs/2404.07728v2), arXiv:2404.07728v2 (2 December 2024; a preprint) as Lemma A.2 (arXiv v2, 2 December 2024), in the appendix on replacement lemmas; the source remarks that its proof of Theorem 4.5 would work if the constant depended on $|\mathfrak w|$, and that independence comes at no significant extra cost. The source is a preprint; no published version is listed.
+Then there is a constant $C_{\rm Diag}$, independent of $\lambda$, $z$, $k_{1:n}$, $N$, $k$ and $\mathfrak w$, with $|\tilde{\mathrm S}-\mathrm I|\le C_{\rm Diag}$. The notation, including how the source's Laplace variable $\lambda$ and vector $\mathfrak w$ correspond to the folder's $\mu$ and $\lambda\mathfrak w$, is that of the [parameter page](parameters-and-comparison-operators-of-the-2d-burgers-iteration.md). This is Lemma A.2 of G. De Gaspari and L. A. Haunschmid-Sibitz, [*$(\log t)^{2/3}$-superdiffusivity for the 2d stochastic Burgers equation*](https://doi.org/10.1214/24-EJP1249), Electron. J. Probab. 29 (2024), 1–34, read in [arXiv:2404.07728v2](https://arxiv.org/abs/2404.07728v2) (2 December 2024), whose numbering is used; the published numbering and text were not checked, in the appendix on replacement lemmas; the source remarks that its proof of Theorem 4.5 would work if the constant depended on $|\mathfrak w|$, and that independence comes at no significant extra cost.
 
 ## Depends on
 
-- [Parameters and comparison operators of the 2D stochastic Burgers iteration](parameters-and-comparison-operators-of-the-2d-burgers-iteration.md)
+- [Parameters, operators and comparison operators of the 2D stochastic Burgers iteration](parameters-and-comparison-operators-of-the-2d-burgers-iteration.md)
 
 ## Proof depends on
 
@@ -26,4 +26,4 @@ Break the proof down: state each of the six replacements as a separate estimate,
 
 ## Sources
 
-- G. De Gaspari and L. A. Haunschmid-Sibitz, [*$(\log t)^{2/3}$-superdiffusivity for the 2d stochastic Burgers equation*](https://arxiv.org/abs/2404.07728v2), arXiv:2404.07728v2 (2 December 2024; a preprint): Appendix A, (A.1)–(A.4), Lemma A.2, Remark A.3 and the proof, pp. 22–28 (version of 2 December 2024).
+- G. De Gaspari and L. A. Haunschmid-Sibitz, [*$(\log t)^{2/3}$-superdiffusivity for the 2d stochastic Burgers equation*](https://doi.org/10.1214/24-EJP1249), Electron. J. Probab. 29 (2024), 1–34, read in [arXiv:2404.07728v2](https://arxiv.org/abs/2404.07728v2) (2 December 2024), whose numbering is used; the published numbering and text were not checked: Appendix A, (A.1)–(A.4), Lemma A.2, Remark A.3 and the proof, pp. 22–28.

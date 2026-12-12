@@ -1,4 +1,4 @@
-# Bounds on the off-diagonal terms of the 2D stochastic Burgers quadratic form, as a statement
+# Bounds on the off-diagonal terms of the 2D stochastic Burgers quadratic form
 
 This is the statement that the following holds in the notation of the [decomposition page](diagonal-and-off-diagonal-decomposition-for-2d-burgers.md). Let $\mathcal Z_1$ and $\mathcal Z_2$ be positive operators on $\Gamma L^2$, diagonal both in chaos and in Fourier, with Fourier multipliers $\zeta^{(1)}$ and $\zeta^{(2)}$.
 
@@ -10,12 +10,12 @@ $$\bigl\langle(\mathcal A_+^N)^*\mathcal Z_1\mathcal A_+^N\varphi,\varphi\bigr\r
 
 $$\bigl\langle(\mathcal A_+^N)^*\mathcal Z_1\mathcal A_+^N\varphi,\varphi\bigr\rangle_{\rm off_2}\le\frac{|\mathfrak w|^2(n-1)(n-2)}{\pi^2}\langle(-\mathcal L_0)\mathcal Z_2\varphi,\varphi\rangle.$$
 
-The notation, including how the source's Laplace variable $\lambda$ and vector $\mathfrak w$ correspond to the folder's $\mu$ and $\lambda\mathfrak w$, is that of the [parameter page](parameters-and-comparison-operators-of-the-2d-burgers-iteration.md). It has been claimed in G. De Gaspari and L. A. Haunschmid-Sibitz, [*$(\log t)^{2/3}$-superdiffusivity for the 2d stochastic Burgers equation*](https://arxiv.org/abs/2404.07728v2), arXiv:2404.07728v2 (2 December 2024; a preprint) as Lemma 4.9 (arXiv v2, 2 December 2024), whose proof follows ideas of Cannizzaro, Erhard and Toninelli, Comm. Pure Appl. Math. 76 (2023). The source is a preprint; no published version is listed.
+The notation, including how the source's Laplace variable $\lambda$ and vector $\mathfrak w$ correspond to the folder's $\mu$ and $\lambda\mathfrak w$, is that of the [parameter page](parameters-and-comparison-operators-of-the-2d-burgers-iteration.md). This is Lemma 4.9 of G. De Gaspari and L. A. Haunschmid-Sibitz, [*$(\log t)^{2/3}$-superdiffusivity for the 2d stochastic Burgers equation*](https://doi.org/10.1214/24-EJP1249), Electron. J. Probab. 29 (2024), 1–34, read in [arXiv:2404.07728v2](https://arxiv.org/abs/2404.07728v2) (2 December 2024), whose numbering is used; the published numbering and text were not checked, whose proof follows ideas of Cannizzaro, Erhard and Toninelli, Comm. Pure Appl. Math. 76 (2023).
 
 ## Depends on
 
-- [Diagonal and off-diagonal decomposition of the 2D stochastic Burgers quadratic form, as a statement](diagonal-and-off-diagonal-decomposition-for-2d-burgers.md)
-- [Parameters and comparison operators of the 2D stochastic Burgers iteration](parameters-and-comparison-operators-of-the-2d-burgers-iteration.md)
+- [Diagonal and off-diagonal decomposition of the 2D stochastic Burgers quadratic form](diagonal-and-off-diagonal-decomposition-for-2d-burgers.md)
+- [Parameters, operators and comparison operators of the 2D stochastic Burgers iteration](parameters-and-comparison-operators-of-the-2d-burgers-iteration.md)
 
 ## Proof depends on
 
@@ -29,4 +29,4 @@ Break the proof down: state the Cauchy–Schwarz step for each type separately, 
 
 ## Sources
 
-- G. De Gaspari and L. A. Haunschmid-Sibitz, [*$(\log t)^{2/3}$-superdiffusivity for the 2d stochastic Burgers equation*](https://arxiv.org/abs/2404.07728v2), arXiv:2404.07728v2 (2 December 2024; a preprint): §4, Lemma 4.9 and its proof, pp. 12–13 (version of 2 December 2024).
+- G. De Gaspari and L. A. Haunschmid-Sibitz, [*$(\log t)^{2/3}$-superdiffusivity for the 2d stochastic Burgers equation*](https://doi.org/10.1214/24-EJP1249), Electron. J. Probab. 29 (2024), 1–34, read in [arXiv:2404.07728v2](https://arxiv.org/abs/2404.07728v2) (2 December 2024), whose numbering is used; the published numbering and text were not checked: §4, Lemma 4.9 and its proof, pp. 12–13.

@@ -1,4 +1,4 @@
-# Estimate of the diagonal integral, as a statement
+# Estimate of the diagonal integral
 
 This is the statement that the following holds, with $\tilde{\mathrm S}$, $\alpha$, $\mathrm L^N_{k+1}$ and $C_{\rm Diag}$ as in the [sum-to-integral replacement](sum-to-integral-replacement-for-the-2d-burgers-diagonal-sum.md) page. Uniformly in $\lambda>0$, $z>1$, $k_{1:n}\in(\mathbb Z^2_0)^n$, $N\in\mathbb N$ and $\mathfrak w\in\mathbb R^2$ (nonzero in the quotients), for every even $k\ge2$
 
@@ -8,12 +8,12 @@ and for every odd $k\ge3$
 
 $$\tilde{\mathrm S}\ge\frac{3\pi}{2|\mathfrak w|}\Bigl[\Bigl(1-\bigl(|\mathfrak w|C_{\rm Diag}+2+\tfrac3{|\mathfrak w|}\bigr)\frac1{z^{\theta_k/2}}\Bigr)\mathrm L^N_{k+1}(\alpha,z)-\tfrac43\,z^{\theta_{k+1}}\Bigr].$$
 
-The notation, including how the source's Laplace variable $\lambda$ and vector $\mathfrak w$ correspond to the folder's $\mu$ and $\lambda\mathfrak w$, is that of the [parameter page](parameters-and-comparison-operators-of-the-2d-burgers-iteration.md). It has been claimed in G. De Gaspari and L. A. Haunschmid-Sibitz, [*$(\log t)^{2/3}$-superdiffusivity for the 2d stochastic Burgers equation*](https://arxiv.org/abs/2404.07728v2), arXiv:2404.07728v2 (2 December 2024; a preprint) as Lemma A.4 (arXiv v2, 2 December 2024). The source is a preprint; no published version is listed.
+The notation, including how the source's Laplace variable $\lambda$ and vector $\mathfrak w$ correspond to the folder's $\mu$ and $\lambda\mathfrak w$, is that of the [parameter page](parameters-and-comparison-operators-of-the-2d-burgers-iteration.md). This is Lemma A.4 of G. De Gaspari and L. A. Haunschmid-Sibitz, [*$(\log t)^{2/3}$-superdiffusivity for the 2d stochastic Burgers equation*](https://doi.org/10.1214/24-EJP1249), Electron. J. Probab. 29 (2024), 1–34, read in [arXiv:2404.07728v2](https://arxiv.org/abs/2404.07728v2) (2 December 2024), whose numbering is used; the published numbering and text were not checked.
 
 ## Depends on
 
-- [Replacement of the diagonal sum by an integral, as a statement](sum-to-integral-replacement-for-the-2d-burgers-diagonal-sum.md)
-- [Parameters and comparison operators of the 2D stochastic Burgers iteration](parameters-and-comparison-operators-of-the-2d-burgers-iteration.md)
+- [Replacement of the diagonal sum by an integral](sum-to-integral-replacement-for-the-2d-burgers-diagonal-sum.md)
+- [Parameters, operators and comparison operators of the 2D stochastic Burgers iteration](parameters-and-comparison-operators-of-the-2d-burgers-iteration.md)
 
 ## Proof depends on
 
@@ -30,4 +30,4 @@ Break the proof down: state the change of variables and the angular integration,
 
 ## Sources
 
-- G. De Gaspari and L. A. Haunschmid-Sibitz, [*$(\log t)^{2/3}$-superdiffusivity for the 2d stochastic Burgers equation*](https://arxiv.org/abs/2404.07728v2), arXiv:2404.07728v2 (2 December 2024; a preprint): Appendix A, Lemmas A.1 and A.4 and the proof of Lemma A.4, pp. 22 and 28–31 (version of 2 December 2024).
+- G. De Gaspari and L. A. Haunschmid-Sibitz, [*$(\log t)^{2/3}$-superdiffusivity for the 2d stochastic Burgers equation*](https://doi.org/10.1214/24-EJP1249), Electron. J. Probab. 29 (2024), 1–34, read in [arXiv:2404.07728v2](https://arxiv.org/abs/2404.07728v2) (2 December 2024), whose numbering is used; the published numbering and text were not checked: Appendix A, Lemmas A.1 and A.4 and the proof of Lemma A.4, pp. 22 and 28–31.
