@@ -5,3 +5,4 @@
 - [Complete axiomatization of observation congruence with parallel composition](observation-congruence-with-parallel-composition.md)
 - [Complete axiomatization of observation congruence for finite CCS](observation-congruence-for-finite-ccs.md)
 - [Harmony lemma for the pi-calculus](harmony-lemma-for-the-pi-calculus.md)
+- [Concurrent Kleene algebra and the exchange law](concurrent-kleene-algebra/README.md)
