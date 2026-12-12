@@ -310,17 +310,62 @@ theorem redistribute_unit (q : ℕ → G → ℝ) : redistribute (fun _ => 1) q 
   have h : binIndex (fun _ => 1) x = x := (binIndex_eq_iff ..).2 (by simp [binStart])
   simp [lift_apply, h]
 
-/-- For finitely many phases, a positive fluorescence grid `Δ`, conservative switching rates
-`K` in column convention, nonnegative fluorescence production `b` and loss `γ`, and initial
-bin-by-phase weights `q₀`, the fluorescence master equation means `q(0)=q₀` and each component
-has right derivative `A_f q` at every nonnegative time. The widths and rates are expressed in
-fluorescence units alone; for a count-space initial law one takes `q₀ = binMass m p₀`.
+/-- For finitely many phases, real widths `Δ`, phase matrix `K`, production rates `b`, loss `γ`,
+initial weights `q₀` and a real trajectory `q`, the conservative grid ODE requires zero column
+sums of `K`, `q 0 = q₀`, and component derivatives `A_f q` on the fixed half-line `[0,∞)`.
+Thus the derivative is one-sided at zero and two-sided at positive times. This is the algebraic
+model of Remark 2: it assumes neither nonnegative rates nor probability-valued solutions.
 
-Sources: arXiv:1104.1803v1, §III-A, Theorem III.1, (7)–(8). -/
+Sources: arXiv:1104.1803v1, §III-A, (7)–(8) and Remark 2. -/
+def SolvesConservativeGridODE [Fintype G] (Δ : ℕ → ℝ) (K : Matrix G G ℝ) (b : G → ℝ) (γ : ℝ)
+    (q₀ : ℕ → G → ℝ) (q : ℝ → ℕ → G → ℝ) : Prop :=
+  (∀ h, ∑ g, K g h = 0) ∧ q 0 = q₀ ∧ ∀ t, 0 ≤ t → ∀ i g,
+    HasDerivWithinAt (fun s => q s i g) (gridRhs Δ K b γ (q t) i g) (Set.Ici 0) t
+
+/-- For finitely many phases and real coefficients, a fluorescence CME solution solves the
+conservative grid ODE (zero column sums of `K`, initial data `q₀`, and derivative `A_f q` on
+`[0,∞)`). Its widths `Δ` are positive, production `b` and loss `γ` are nonnegative, and the
+off-diagonal entries of `K` are nonnegative. This last condition, not implied by Remark 2's
+column sums, makes `Kᵀ` a Markov rate matrix. At every nonnegative time all joint bin/phase
+weights are nonnegative and their sum is one. For initial count data `p₀` take `q₀ = binMass m p₀`.
+
+Sources: arXiv:1104.1803v1, §III-A, Theorem III.1, (7)–(8) and Remark 2. -/
 def IsFluorescenceCME [Fintype G] (Δ : ℕ → ℝ) (K : Matrix G G ℝ) (b : G → ℝ) (γ : ℝ)
     (q₀ : ℕ → G → ℝ) (q : ℝ → ℕ → G → ℝ) : Prop :=
-  (∀ i, 0 < Δ i) ∧ ProbabilityTheory.IsRateMatrix Kᵀ ∧ (∀ g, 0 ≤ b g) ∧ 0 ≤ γ ∧
-  q 0 = q₀ ∧ ∀ t, 0 ≤ t → ∀ i g, HasDerivWithinAt (fun s => q s i g)
-    (gridRhs Δ K b γ (q t) i g) (Set.Ici t) t
+  SolvesConservativeGridODE Δ K b γ q₀ q ∧ (∀ i, 0 < Δ i) ∧ (∀ g h, g ≠ h → 0 ≤ K g h) ∧
+    (∀ g, 0 ≤ b g) ∧ 0 ≤ γ ∧ ∀ t, 0 ≤ t →
+      (∀ i g, 0 ≤ q t i g) ∧ HasSum (fun z : ℕ × G => q t z.1 z.2) 1
+
+/-- For a fluorescence CME solution on finitely many phases (positive widths, nonnegative
+production and loss, and a probability-valued solution of the conservative ODE on `[0,∞)`),
+the off-diagonal switching condition and the ODE's zero column sums make the transpose of its
+column-convention phase matrix a rate matrix in the row convention.
+
+Sources: Derived here from arXiv:1104.1803v1, §III-A, Theorem III.1 and Remark 2. -/
+theorem IsFluorescenceCME.phaseRateMatrix [Fintype G] {Δ : ℕ → ℝ} {K : Matrix G G ℝ}
+    {b : G → ℝ} {γ : ℝ} {q₀ : ℕ → G → ℝ} {q : ℝ → ℕ → G → ℝ}
+    (hq : IsFluorescenceCME Δ K b γ q₀ q) : ProbabilityTheory.IsRateMatrix Kᵀ :=
+  ⟨fun ⦃i j⦄ hij => hq.2.2.1 j i hij.symm, hq.1.1⟩
+
+/-- For any real bin-by-phase vector on finitely many phases, its phase marginal at bin `i`
+is `∑ g, p i g`. Applied to a fluorescence CME solution at time `t ≥ 0`, this is the
+probability of the observed fluorescence bin regardless of phase.
+
+Sources: arXiv:1104.1803v1, §III-A, Theorem III.1 and its histogram interpretation. -/
+noncomputable def histogramMass [Fintype G] (p : ℕ → G → ℝ) (i : ℕ) : ℝ := ∑ g, p i g
+
+/-- For finite phases, any fluorescence CME solution (positive widths, nonnegative production,
+loss and off-diagonal switching rates, zero switching column sums, and a probability-valued
+solution with initial data `q₀` on `[0,∞)`) has a nonnegative, normalized phase-marginal
+histogram at each time `t ≥ 0`.
+
+Sources: Derived here from the probability interpretation in arXiv:1104.1803v1, §III-A, III.1. -/
+theorem IsFluorescenceCME.histogram_probability [Fintype G] {Δ : ℕ → ℝ} {K : Matrix G G ℝ}
+    {b : G → ℝ} {γ : ℝ} {q₀ : ℕ → G → ℝ} {q : ℝ → ℕ → G → ℝ}
+    (hq : IsFluorescenceCME Δ K b γ q₀ q) {t : ℝ} (ht : 0 ≤ t) :
+    (∀ i, 0 ≤ histogramMass (q t) i) ∧ HasSum (histogramMass (q t)) 1 := by
+  obtain ⟨hpos, hsum⟩ := hq.2.2.2.2.2 t ht
+  exact ⟨fun i => sum_nonneg (s := univ) (f := q t i) fun g _ => hpos i g,
+    hsum.prod_fiberwise fun i => hasSum_fintype (q t i)⟩
 
 end FluorescenceCME
