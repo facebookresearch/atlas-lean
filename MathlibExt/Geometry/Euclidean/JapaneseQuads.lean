@@ -256,28 +256,9 @@ private lemma hull_subset_halfspace_of_mem
     (hCmem : C ∈ ({P, Q, R} : Set (EuclideanSpace ℝ (Fin 2)))) :
     convexHull ℝ ({A, B, C} : Set (EuclideanSpace ℝ (Fin 2))) ⊆
       {p : EuclideanSpace ℝ (Fin 2) | 0 ≤ inner (𝕜 := ℝ) (p -ᵥ Q) n} := by
-  apply convexHull_min _ (convex_halfspace Q n)
-  intro p hp
-  simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hp
-  simp only [Set.mem_ofPred_eq]
-  have hP : 0 ≤ inner (𝕜 := ℝ) (P -ᵥ Q) n := hin
-  have hQ : 0 ≤ inner (𝕜 := ℝ) (Q -ᵥ Q) n := by
-    rw [vsub_self, inner_zero_left]
-  have hR : 0 ≤ inner (𝕜 := ℝ) (R -ᵥ Q) n := by rw [hperp]
-  simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hAmem hBmem hCmem
-  rcases hp with rfl | rfl | rfl
-  · rcases hAmem with rfl | rfl | rfl
-    · exact hP
-    · exact hQ
-    · exact hR
-  · rcases hBmem with rfl | rfl | rfl
-    · exact hP
-    · exact hQ
-    · exact hR
-  · rcases hCmem with rfl | rfl | rfl
-    · exact hP
-    · exact hQ
-    · exact hR
+  have hABC : ({A, B, C} : Set (EuclideanSpace ℝ (Fin 2))) ⊆ {P, Q, R} :=
+    Set.insert_subset hAmem (Set.insert_subset hBmem (Set.singleton_subset_iff.mpr hCmem))
+  exact (convexHull_mono hABC).trans (hull_subset_halfspace P Q R n hperp hin)
 
 /-- Incircle signed distance, with hull vertices possibly permuted. -/
 private lemma inner_eq_radius_of_incircle_of_mem
@@ -291,47 +272,38 @@ private lemma inner_eq_radius_of_incircle_of_mem
     (hBmem : B ∈ ({P, Q, R} : Set (EuclideanSpace ℝ (Fin 2))))
     (hCmem : C ∈ ({P, Q, R} : Set (EuclideanSpace ℝ (Fin 2)))) :
     inner (𝕜 := ℝ) (I -ᵥ Q) n = r := by
-  apply le_antisymm
-  · obtain ⟨x, hxseg, hxsph⟩ := htouch
-    have hdist : dist x I = r := Metric.mem_sphere.mp hxsph
-    obtain ⟨t, ht0, ht1, hxv⟩ := vsub_of_mem_segment Q R x hxseg
-    have hx0 : inner (𝕜 := ℝ) (x -ᵥ Q) n = 0 := by
-      rw [hxv, inner_smul_left, hperp, mul_zero]
-    have hdecomp : I -ᵥ Q = (I -ᵥ x) + (x -ᵥ Q) := by
-      rw [← vsub_add_vsub_cancel I x Q]
-    have hI : inner (𝕜 := ℝ) (I -ᵥ Q) n = inner (𝕜 := ℝ) (I -ᵥ x) n := by
-      rw [hdecomp, inner_add_left, hx0, add_zero]
-    rw [hI]
-    have hcs : inner (𝕜 := ℝ) (I -ᵥ x) n ≤ ‖I -ᵥ x‖ * ‖n‖ :=
-      real_inner_le_norm _ _
-    rw [hn, mul_one] at hcs
-    have hnorm : ‖I -ᵥ x‖ = r := by
-      have hdx : dist I x = r := by rw [dist_comm]; exact hdist
-      rwa [dist_eq_norm_vsub] at hdx
-    rwa [hnorm] at hcs
-  · by_contra hlt
-    push Not at hlt
-    set y : EuclideanSpace ℝ (Fin 2) := I - r • n with hydef
-    have hyball : y ∈ Metric.closedBall I r := by
-      rw [Metric.mem_closedBall, dist_eq_norm_vsub]
-      have hvy : y -ᵥ I = -(r • n) := by
-        rw [hydef, vsub_eq_sub]
-        module
-      rw [hvy, norm_neg, norm_smul, hn, mul_one, Real.norm_eq_abs, abs_of_pos hr]
-    have yhull : y ∈ convexHull ℝ ({A, B, C} : Set (EuclideanSpace ℝ (Fin 2))) :=
-      hsub hyball
-    have hhalf := hull_subset_halfspace_of_mem A B C P Q R n hperp hin.le
-      hAmem hBmem hCmem yhull
-    simp only [Set.mem_ofPred_eq] at hhalf
-    have hnn : inner (𝕜 := ℝ) n n = 1 := by
-      rw [real_inner_self_eq_norm_sq, hn, one_pow]
-    have hyv : y -ᵥ Q = (I -ᵥ Q) - r • n := by
-      rw [hydef, vsub_eq_sub, vsub_eq_sub]
-      module
-    have hinner : inner (𝕜 := ℝ) (y -ᵥ Q) n
-        = inner (𝕜 := ℝ) (I -ᵥ Q) n - r := by
-      rw [hyv, inner_sub_left, real_inner_smul_left, hnn, mul_one]
-    linarith
+  have hABC : ({A, B, C} : Set (EuclideanSpace ℝ (Fin 2))) ⊆ {P, Q, R} :=
+    Set.insert_subset hAmem (Set.insert_subset hBmem (Set.singleton_subset_iff.mpr hCmem))
+  exact inner_eq_radius_of_incircle P Q R I r hr (hsub.trans (convexHull_mono hABC)) htouch
+    n hn hperp hin
+
+/-- If `Q` lies on the segment `[U, V]`, then there is `t ∈ [0, 1]`, with `Q = U` if `t = 0`
+and `Q = V` if `t = 1`, such that the inner product of the displacement `Q -ᵥ X` with
+the normal `n` is the convex combination `⟪Q -ᵥ X, n⟫ = (1 - t) ⟪U -ᵥ X, n⟫ + t ⟪V -ᵥ X, n⟫`. -/
+private lemma inner_vsub_of_mem_segment
+    (U V Q X n : EuclideanSpace ℝ (Fin 2)) (h : Q ∈ segment ℝ U V) :
+    ∃ t : ℝ, 0 ≤ t ∧ t ≤ 1 ∧ (t = 0 → Q = U) ∧ (t = 1 → Q = V) ∧
+      inner (𝕜 := ℝ) (Q -ᵥ X) n
+        = (1 - t) * inner (𝕜 := ℝ) (U -ᵥ X) n + t * inner (𝕜 := ℝ) (V -ᵥ X) n := by
+  rw [segment_eq_image_lineMap] at h
+  obtain ⟨t, ⟨ht0, ht1⟩, rfl⟩ := h
+  refine ⟨t, ht0, ht1, fun ht => by rw [ht, AffineMap.lineMap_apply_zero],
+    fun ht => by rw [ht, AffineMap.lineMap_apply_one], ?_⟩
+  conv_lhs => rw [← AffineMap.lineMap_same_apply X t]
+  rw [AffineMap.lineMap_vsub_lineMap, AffineMap.lineMap_apply_module, inner_add_left,
+    real_inner_smul_left, real_inner_smul_left]
+
+/-- If `a, b ≠ 0`, `α, β ≥ 0` and `α * a = β * b`, then either `a` and `b` have the same sign
+(`0 < a * b`) or `α = β = 0`. -/
+private lemma mul_pos_or_eq_zero_of_mul_eq_mul
+    {α β a b : ℝ} (ha : a ≠ 0) (hb : b ≠ 0) (hα : 0 ≤ α) (hβ : 0 ≤ β)
+    (h : α * a = β * b) :
+    0 < a * b ∨ (α = 0 ∧ β = 0) := by
+  rcases lt_or_gt_of_ne ha with ha' | ha' <;> rcases lt_or_gt_of_ne hb with hb' | hb'
+  · exact Or.inl (mul_pos_of_neg_of_neg ha' hb')
+  · exact Or.inr ⟨by nlinarith, by nlinarith⟩
+  · exact Or.inr ⟨by nlinarith, by nlinarith⟩
+  · exact Or.inl (mul_pos ha' hb')
 
 /-- Edge AB: C and D lie strictly on the same side of line AB. -/
 private lemma same_side_AB
@@ -343,93 +315,13 @@ private lemma same_side_AB
     (hc0 : inner (𝕜 := ℝ) (C -ᵥ A) n0 ≠ 0)
     (hd0 : inner (𝕜 := ℝ) (D -ᵥ A) n0 ≠ 0) :
     0 < inner (𝕜 := ℝ) (C -ᵥ A) n0 * inner (𝕜 := ℝ) (D -ᵥ A) n0 := by
-  rcases lt_or_gt_of_ne hc0 with hcneg | hcpos
-  · rcases lt_or_gt_of_ne hd0 with hdneg | hdpos
-    · exact mul_pos_of_neg_of_neg hcneg hdneg
-    · exfalso
-      obtain ⟨t, ht0, ht1, hQt⟩ := vsub_of_mem_segment A C Q hQAC
-      obtain ⟨s, hs0, hs1, hQs⟩ := vsub_of_mem_segment B D Q hQBD
-      have hDB : D -ᵥ B = (D -ᵥ A) - (B -ᵥ A) := by
-        rw [vsub_eq_sub, vsub_eq_sub, vsub_eq_sub]
-        module
-      have hDBin : inner (𝕜 := ℝ) (D -ᵥ B) n0
-          = inner (𝕜 := ℝ) (D -ᵥ A) n0 := by
-        rw [hDB, inner_sub_left, hperp0, sub_zero]
-      have hQA : Q -ᵥ A = (Q -ᵥ B) + (B -ᵥ A) :=
-        (vsub_add_vsub_cancel Q B A).symm
-      have hQin1 : inner (𝕜 := ℝ) (Q -ᵥ A) n0
-          = t * inner (𝕜 := ℝ) (C -ᵥ A) n0 := by
-        rw [hQt, real_inner_smul_left]
-      have hQin2 : inner (𝕜 := ℝ) (Q -ᵥ A) n0
-          = s * inner (𝕜 := ℝ) (D -ᵥ A) n0 := by
-        rw [hQA, hQs, inner_add_left, real_inner_smul_left, hDBin, hperp0,
-          add_zero]
-      have heq : t * inner (𝕜 := ℝ) (C -ᵥ A) n0
-          = s * inner (𝕜 := ℝ) (D -ᵥ A) n0 := hQin1.symm.trans hQin2
-      have hL : t * inner (𝕜 := ℝ) (C -ᵥ A) n0 ≤ 0 :=
-        mul_nonpos_of_nonneg_of_nonpos ht0 (le_of_lt hcneg)
-      have hR : 0 ≤ s * inner (𝕜 := ℝ) (D -ᵥ A) n0 :=
-        mul_nonneg hs0 (le_of_lt hdpos)
-      have hL0 : t * inner (𝕜 := ℝ) (C -ᵥ A) n0 = 0 :=
-        le_antisymm hL (by rw [heq]; exact hR)
-      have ht0' : t = 0 := by
-        rcases mul_eq_zero.mp hL0 with ht | hc
-        · exact ht
-        · exact absurd hc hc0
-      have hQA0 : Q -ᵥ A = 0 := by rw [hQt, ht0', zero_smul]
-      have hQeqA : Q = A := vsub_eq_zero_iff_eq.mp hQA0
-      have hR0 : s * inner (𝕜 := ℝ) (D -ᵥ A) n0 = 0 :=
-        le_antisymm (by rw [← heq]; exact hL) hR
-      have hs0' : s = 0 := by
-        rcases mul_eq_zero.mp hR0 with hs | hd
-        · exact hs
-        · exact absurd hd hd0
-      have hQB0 : Q -ᵥ B = 0 := by rw [hQs, hs0', zero_smul]
-      have hQeqB : Q = B := vsub_eq_zero_iff_eq.mp hQB0
-      exact hAB (hQeqA.symm.trans hQeqB)
-  · rcases lt_or_gt_of_ne hd0 with hdneg | hdpos
-    · exfalso
-      obtain ⟨t, ht0, ht1, hQt⟩ := vsub_of_mem_segment A C Q hQAC
-      obtain ⟨s, hs0, hs1, hQs⟩ := vsub_of_mem_segment B D Q hQBD
-      have hDB : D -ᵥ B = (D -ᵥ A) - (B -ᵥ A) := by
-        rw [vsub_eq_sub, vsub_eq_sub, vsub_eq_sub]
-        module
-      have hDBin : inner (𝕜 := ℝ) (D -ᵥ B) n0
-          = inner (𝕜 := ℝ) (D -ᵥ A) n0 := by
-        rw [hDB, inner_sub_left, hperp0, sub_zero]
-      have hQA : Q -ᵥ A = (Q -ᵥ B) + (B -ᵥ A) :=
-        (vsub_add_vsub_cancel Q B A).symm
-      have hQin1 : inner (𝕜 := ℝ) (Q -ᵥ A) n0
-          = t * inner (𝕜 := ℝ) (C -ᵥ A) n0 := by
-        rw [hQt, real_inner_smul_left]
-      have hQin2 : inner (𝕜 := ℝ) (Q -ᵥ A) n0
-          = s * inner (𝕜 := ℝ) (D -ᵥ A) n0 := by
-        rw [hQA, hQs, inner_add_left, real_inner_smul_left, hDBin, hperp0,
-          add_zero]
-      have heq : t * inner (𝕜 := ℝ) (C -ᵥ A) n0
-          = s * inner (𝕜 := ℝ) (D -ᵥ A) n0 := hQin1.symm.trans hQin2
-      have hL : 0 ≤ t * inner (𝕜 := ℝ) (C -ᵥ A) n0 :=
-        mul_nonneg ht0 (le_of_lt hcpos)
-      have hR : s * inner (𝕜 := ℝ) (D -ᵥ A) n0 ≤ 0 :=
-        mul_nonpos_of_nonneg_of_nonpos hs0 (le_of_lt hdneg)
-      have hL0 : t * inner (𝕜 := ℝ) (C -ᵥ A) n0 = 0 :=
-        le_antisymm (by rw [heq]; exact hR) hL
-      have ht0' : t = 0 := by
-        rcases mul_eq_zero.mp hL0 with ht | hc
-        · exact ht
-        · exact absurd hc hc0
-      have hQA0 : Q -ᵥ A = 0 := by rw [hQt, ht0', zero_smul]
-      have hQeqA : Q = A := vsub_eq_zero_iff_eq.mp hQA0
-      have hR0 : s * inner (𝕜 := ℝ) (D -ᵥ A) n0 = 0 :=
-        le_antisymm hR (by rw [← heq]; exact hL)
-      have hs0' : s = 0 := by
-        rcases mul_eq_zero.mp hR0 with hs | hd
-        · exact hs
-        · exact absurd hd hd0
-      have hQB0 : Q -ᵥ B = 0 := by rw [hQs, hs0', zero_smul]
-      have hQeqB : Q = B := vsub_eq_zero_iff_eq.mp hQB0
-      exact hAB (hQeqA.symm.trans hQeqB)
-    · exact mul_pos hcpos hdpos
+  obtain ⟨t, ht0, -, hQA, -, hQt⟩ := inner_vsub_of_mem_segment A C Q A n0 hQAC
+  obtain ⟨s, hs0, -, hQB, -, hQs⟩ := inner_vsub_of_mem_segment B D Q A n0 hQBD
+  rw [vsub_self, inner_zero_left] at hQt
+  rw [hperp0] at hQs
+  rcases mul_pos_or_eq_zero_of_mul_eq_mul hc0 hd0 ht0 hs0 (by linarith) with hpos | ⟨ht, hs⟩
+  · exact hpos
+  · exact absurd ((hQA ht).symm.trans (hQB hs)) hAB
 
 /-- Edge BC: A and D lie strictly on the same side of line BC. -/
 private lemma same_side_BC
@@ -441,103 +333,14 @@ private lemma same_side_BC
     (ha0 : inner (𝕜 := ℝ) (A -ᵥ B) n0 ≠ 0)
     (hd0 : inner (𝕜 := ℝ) (D -ᵥ B) n0 ≠ 0) :
     0 < inner (𝕜 := ℝ) (A -ᵥ B) n0 * inner (𝕜 := ℝ) (D -ᵥ B) n0 := by
-  rcases lt_or_gt_of_ne ha0 with haneg | hapos
-  · rcases lt_or_gt_of_ne hd0 with hdneg | hdpos
-    · exact mul_pos_of_neg_of_neg haneg hdneg
-    · exfalso
-      obtain ⟨t, ht0, ht1, hQt⟩ := vsub_of_mem_segment A C Q hQAC
-      obtain ⟨s, hs0, hs1, hQs⟩ := vsub_of_mem_segment B D Q hQBD
-      have hCAB : C -ᵥ A = (C -ᵥ B) + (B -ᵥ A) :=
-        (vsub_add_vsub_cancel C B A).symm
-      have hBAB : B -ᵥ A = -(A -ᵥ B) := by
-        rw [← neg_vsub_eq_vsub_rev]
-      have hQB : Q -ᵥ B = (Q -ᵥ A) + (A -ᵥ B) :=
-        (vsub_add_vsub_cancel Q A B).symm
-      have hQin1 : inner (𝕜 := ℝ) (Q -ᵥ B) n0
-          = (1 - t) * inner (𝕜 := ℝ) (A -ᵥ B) n0 := by
-        rw [hQB, hQt, hCAB, hBAB, inner_add_left, real_inner_smul_left,
-          inner_add_left, hperp0, inner_neg_left]
-        ring
-      have hQin2 : inner (𝕜 := ℝ) (Q -ᵥ B) n0
-          = s * inner (𝕜 := ℝ) (D -ᵥ B) n0 := by
-        rw [hQs, real_inner_smul_left]
-      have heq : (1 - t) * inner (𝕜 := ℝ) (A -ᵥ B) n0
-          = s * inner (𝕜 := ℝ) (D -ᵥ B) n0 := hQin1.symm.trans hQin2
-      have ht1t : 0 ≤ 1 - t := by linarith
-      have hL : (1 - t) * inner (𝕜 := ℝ) (A -ᵥ B) n0 ≤ 0 :=
-        mul_nonpos_of_nonneg_of_nonpos ht1t (le_of_lt haneg)
-      have hR : 0 ≤ s * inner (𝕜 := ℝ) (D -ᵥ B) n0 :=
-        mul_nonneg hs0 (le_of_lt hdpos)
-      have hL0 : (1 - t) * inner (𝕜 := ℝ) (A -ᵥ B) n0 = 0 :=
-        le_antisymm hL (by rw [heq]; exact hR)
-      have ht1' : t = 1 := by
-        rcases mul_eq_zero.mp hL0 with ht | ha
-        · have : (1 : ℝ) - t = 0 := ht
-          linarith
-        · exact absurd ha ha0
-      have hQeqC : Q = C := by
-        have hQC : Q -ᵥ A = C -ᵥ A := by rw [hQt, ht1', one_smul]
-        have h0 : (Q -ᵥ A) - (C -ᵥ A) = 0 := sub_eq_zero.mpr hQC
-        have hcan := vsub_sub_vsub_cancel_right Q C A
-        have hQ0 : Q -ᵥ C = 0 := by rw [← hcan]; exact h0
-        exact vsub_eq_zero_iff_eq.mp hQ0
-      have hR0 : s * inner (𝕜 := ℝ) (D -ᵥ B) n0 = 0 :=
-        le_antisymm (by rw [← heq]; exact hL) hR
-      have hs0' : s = 0 := by
-        rcases mul_eq_zero.mp hR0 with hs | hd
-        · exact hs
-        · exact absurd hd hd0
-      have hQB0 : Q -ᵥ B = 0 := by rw [hQs, hs0', zero_smul]
-      have hQeqB : Q = B := vsub_eq_zero_iff_eq.mp hQB0
-      exact hBC (hQeqB.symm.trans hQeqC)
-  · rcases lt_or_gt_of_ne hd0 with hdneg | hdpos
-    · exfalso
-      obtain ⟨t, ht0, ht1, hQt⟩ := vsub_of_mem_segment A C Q hQAC
-      obtain ⟨s, hs0, hs1, hQs⟩ := vsub_of_mem_segment B D Q hQBD
-      have hCAB : C -ᵥ A = (C -ᵥ B) + (B -ᵥ A) :=
-        (vsub_add_vsub_cancel C B A).symm
-      have hBAB : B -ᵥ A = -(A -ᵥ B) := by
-        rw [← neg_vsub_eq_vsub_rev]
-      have hQB : Q -ᵥ B = (Q -ᵥ A) + (A -ᵥ B) :=
-        (vsub_add_vsub_cancel Q A B).symm
-      have hQin1 : inner (𝕜 := ℝ) (Q -ᵥ B) n0
-          = (1 - t) * inner (𝕜 := ℝ) (A -ᵥ B) n0 := by
-        rw [hQB, hQt, hCAB, hBAB, inner_add_left, real_inner_smul_left,
-          inner_add_left, hperp0, inner_neg_left]
-        ring
-      have hQin2 : inner (𝕜 := ℝ) (Q -ᵥ B) n0
-          = s * inner (𝕜 := ℝ) (D -ᵥ B) n0 := by
-        rw [hQs, real_inner_smul_left]
-      have heq : (1 - t) * inner (𝕜 := ℝ) (A -ᵥ B) n0
-          = s * inner (𝕜 := ℝ) (D -ᵥ B) n0 := hQin1.symm.trans hQin2
-      have ht1t : 0 ≤ 1 - t := by linarith
-      have hL : 0 ≤ (1 - t) * inner (𝕜 := ℝ) (A -ᵥ B) n0 :=
-        mul_nonneg ht1t (le_of_lt hapos)
-      have hR : s * inner (𝕜 := ℝ) (D -ᵥ B) n0 ≤ 0 :=
-        mul_nonpos_of_nonneg_of_nonpos hs0 (le_of_lt hdneg)
-      have hL0 : (1 - t) * inner (𝕜 := ℝ) (A -ᵥ B) n0 = 0 :=
-        le_antisymm (by rw [heq]; exact hR) hL
-      have ht1' : t = 1 := by
-        rcases mul_eq_zero.mp hL0 with ht | ha
-        · have : (1 : ℝ) - t = 0 := ht
-          linarith
-        · exact absurd ha ha0
-      have hQeqC : Q = C := by
-        have hQC : Q -ᵥ A = C -ᵥ A := by rw [hQt, ht1', one_smul]
-        have h0 : (Q -ᵥ A) - (C -ᵥ A) = 0 := sub_eq_zero.mpr hQC
-        have hcan := vsub_sub_vsub_cancel_right Q C A
-        have hQ0 : Q -ᵥ C = 0 := by rw [← hcan]; exact h0
-        exact vsub_eq_zero_iff_eq.mp hQ0
-      have hR0 : s * inner (𝕜 := ℝ) (D -ᵥ B) n0 = 0 :=
-        le_antisymm hR (by rw [← heq]; exact hL)
-      have hs0' : s = 0 := by
-        rcases mul_eq_zero.mp hR0 with hs | hd
-        · exact hs
-        · exact absurd hd hd0
-      have hQB0 : Q -ᵥ B = 0 := by rw [hQs, hs0', zero_smul]
-      have hQeqB : Q = B := vsub_eq_zero_iff_eq.mp hQB0
-      exact hBC (hQeqB.symm.trans hQeqC)
-    · exact mul_pos hapos hdpos
+  obtain ⟨t, -, ht1, -, hQC, hQt⟩ := inner_vsub_of_mem_segment A C Q B n0 hQAC
+  obtain ⟨s, hs0, -, hQB, -, hQs⟩ := inner_vsub_of_mem_segment B D Q B n0 hQBD
+  rw [hperp0] at hQt
+  rw [vsub_self, inner_zero_left] at hQs
+  rcases mul_pos_or_eq_zero_of_mul_eq_mul ha0 hd0 (sub_nonneg.mpr ht1) hs0 (by linarith)
+    with hpos | ⟨ht, hs⟩
+  · exact hpos
+  · exact absurd ((hQB hs).symm.trans (hQC (by linarith))) hBC
 
 /-- Edge CD: A and B lie strictly on the same side of line CD. -/
 private lemma same_side_CD
@@ -549,123 +352,14 @@ private lemma same_side_CD
     (ha0 : inner (𝕜 := ℝ) (A -ᵥ C) n0 ≠ 0)
     (hb0 : inner (𝕜 := ℝ) (B -ᵥ C) n0 ≠ 0) :
     0 < inner (𝕜 := ℝ) (A -ᵥ C) n0 * inner (𝕜 := ℝ) (B -ᵥ C) n0 := by
-  rcases lt_or_gt_of_ne ha0 with haneg | hapos
-  · rcases lt_or_gt_of_ne hb0 with hbneg | hbpos
-    · exact mul_pos_of_neg_of_neg haneg hbneg
-    · exfalso
-      obtain ⟨t, ht0, ht1, hQt⟩ := vsub_of_mem_segment A C Q hQAC
-      obtain ⟨s, hs0, hs1, hQs⟩ := vsub_of_mem_segment B D Q hQBD
-      have hQC : Q -ᵥ C = (Q -ᵥ A) + (A -ᵥ C) :=
-        (vsub_add_vsub_cancel Q A C).symm
-      have hQin1 : inner (𝕜 := ℝ) (Q -ᵥ C) n0
-          = (1 - t) * inner (𝕜 := ℝ) (A -ᵥ C) n0 := by
-        have hCA : C -ᵥ A = -(A -ᵥ C) := by rw [← neg_vsub_eq_vsub_rev]
-        rw [hQC, hQt, hCA, inner_add_left, real_inner_smul_left,
-          inner_neg_left]
-        ring
-      have hDB : D -ᵥ B = (D -ᵥ C) + (C -ᵥ B) :=
-        (vsub_add_vsub_cancel D C B).symm
-      have hCB : C -ᵥ B = -(B -ᵥ C) := by rw [← neg_vsub_eq_vsub_rev]
-      have hQB : Q -ᵥ C = (Q -ᵥ B) + (B -ᵥ C) :=
-        (vsub_add_vsub_cancel Q B C).symm
-      have hQin2 : inner (𝕜 := ℝ) (Q -ᵥ C) n0
-          = (1 - s) * inner (𝕜 := ℝ) (B -ᵥ C) n0 := by
-        rw [hQB, hQs, hDB, hCB, inner_add_left, real_inner_smul_left,
-          inner_add_left, hperp0, inner_neg_left]
-        ring
-      have heq : (1 - t) * inner (𝕜 := ℝ) (A -ᵥ C) n0
-          = (1 - s) * inner (𝕜 := ℝ) (B -ᵥ C) n0 := hQin1.symm.trans hQin2
-      have ht1t : 0 ≤ 1 - t := by linarith
-      have hs1s : 0 ≤ 1 - s := by linarith
-      have hL : (1 - t) * inner (𝕜 := ℝ) (A -ᵥ C) n0 ≤ 0 :=
-        mul_nonpos_of_nonneg_of_nonpos ht1t (le_of_lt haneg)
-      have hR : 0 ≤ (1 - s) * inner (𝕜 := ℝ) (B -ᵥ C) n0 :=
-        mul_nonneg hs1s (le_of_lt hbpos)
-      have hL0 : (1 - t) * inner (𝕜 := ℝ) (A -ᵥ C) n0 = 0 :=
-        le_antisymm hL (by rw [heq]; exact hR)
-      have ht1' : t = 1 := by
-        rcases mul_eq_zero.mp hL0 with ht | ha
-        · have : (1 : ℝ) - t = 0 := ht
-          linarith
-        · exact absurd ha ha0
-      have hQeqC : Q = C := by
-        have hQC0 : Q -ᵥ A = C -ᵥ A := by rw [hQt, ht1', one_smul]
-        have h0 : (Q -ᵥ A) - (C -ᵥ A) = 0 := sub_eq_zero.mpr hQC0
-        have hcan := vsub_sub_vsub_cancel_right Q C A
-        have hQ0 : Q -ᵥ C = 0 := by rw [← hcan]; exact h0
-        exact vsub_eq_zero_iff_eq.mp hQ0
-      have hR0 : (1 - s) * inner (𝕜 := ℝ) (B -ᵥ C) n0 = 0 :=
-        le_antisymm (by rw [← heq]; exact hL) hR
-      have hs1' : s = 1 := by
-        rcases mul_eq_zero.mp hR0 with hs | hb
-        · have : (1 : ℝ) - s = 0 := hs
-          linarith
-        · exact absurd hb hb0
-      have hQeqD : Q = D := by
-        have hQD : Q -ᵥ B = D -ᵥ B := by rw [hQs, hs1', one_smul]
-        have h0 : (Q -ᵥ B) - (D -ᵥ B) = 0 := sub_eq_zero.mpr hQD
-        have hcan := vsub_sub_vsub_cancel_right Q D B
-        have hQ0 : Q -ᵥ D = 0 := by rw [← hcan]; exact h0
-        exact vsub_eq_zero_iff_eq.mp hQ0
-      exact hCD (hQeqC.symm.trans hQeqD)
-  · rcases lt_or_gt_of_ne hb0 with hbneg | hbpos
-    · exfalso
-      obtain ⟨t, ht0, ht1, hQt⟩ := vsub_of_mem_segment A C Q hQAC
-      obtain ⟨s, hs0, hs1, hQs⟩ := vsub_of_mem_segment B D Q hQBD
-      have hQC : Q -ᵥ C = (Q -ᵥ A) + (A -ᵥ C) :=
-        (vsub_add_vsub_cancel Q A C).symm
-      have hQin1 : inner (𝕜 := ℝ) (Q -ᵥ C) n0
-          = (1 - t) * inner (𝕜 := ℝ) (A -ᵥ C) n0 := by
-        have hCA : C -ᵥ A = -(A -ᵥ C) := by rw [← neg_vsub_eq_vsub_rev]
-        rw [hQC, hQt, hCA, inner_add_left, real_inner_smul_left,
-          inner_neg_left]
-        ring
-      have hDB : D -ᵥ B = (D -ᵥ C) + (C -ᵥ B) :=
-        (vsub_add_vsub_cancel D C B).symm
-      have hCB : C -ᵥ B = -(B -ᵥ C) := by rw [← neg_vsub_eq_vsub_rev]
-      have hQB : Q -ᵥ C = (Q -ᵥ B) + (B -ᵥ C) :=
-        (vsub_add_vsub_cancel Q B C).symm
-      have hQin2 : inner (𝕜 := ℝ) (Q -ᵥ C) n0
-          = (1 - s) * inner (𝕜 := ℝ) (B -ᵥ C) n0 := by
-        rw [hQB, hQs, hDB, hCB, inner_add_left, real_inner_smul_left,
-          inner_add_left, hperp0, inner_neg_left]
-        ring
-      have heq : (1 - t) * inner (𝕜 := ℝ) (A -ᵥ C) n0
-          = (1 - s) * inner (𝕜 := ℝ) (B -ᵥ C) n0 := hQin1.symm.trans hQin2
-      have ht1t : 0 ≤ 1 - t := by linarith
-      have hs1s : 0 ≤ 1 - s := by linarith
-      have hL : 0 ≤ (1 - t) * inner (𝕜 := ℝ) (A -ᵥ C) n0 :=
-        mul_nonneg ht1t (le_of_lt hapos)
-      have hR : (1 - s) * inner (𝕜 := ℝ) (B -ᵥ C) n0 ≤ 0 :=
-        mul_nonpos_of_nonneg_of_nonpos hs1s (le_of_lt hbneg)
-      have hL0 : (1 - t) * inner (𝕜 := ℝ) (A -ᵥ C) n0 = 0 :=
-        le_antisymm (by rw [heq]; exact hR) hL
-      have ht1' : t = 1 := by
-        rcases mul_eq_zero.mp hL0 with ht | ha
-        · have : (1 : ℝ) - t = 0 := ht
-          linarith
-        · exact absurd ha ha0
-      have hQeqC : Q = C := by
-        have hQC0 : Q -ᵥ A = C -ᵥ A := by rw [hQt, ht1', one_smul]
-        have h0 : (Q -ᵥ A) - (C -ᵥ A) = 0 := sub_eq_zero.mpr hQC0
-        have hcan := vsub_sub_vsub_cancel_right Q C A
-        have hQ0 : Q -ᵥ C = 0 := by rw [← hcan]; exact h0
-        exact vsub_eq_zero_iff_eq.mp hQ0
-      have hR0 : (1 - s) * inner (𝕜 := ℝ) (B -ᵥ C) n0 = 0 :=
-        le_antisymm hR (by rw [← heq]; exact hL)
-      have hs1' : s = 1 := by
-        rcases mul_eq_zero.mp hR0 with hs | hb
-        · have : (1 : ℝ) - s = 0 := hs
-          linarith
-        · exact absurd hb hb0
-      have hQeqD : Q = D := by
-        have hQD : Q -ᵥ B = D -ᵥ B := by rw [hQs, hs1', one_smul]
-        have h0 : (Q -ᵥ B) - (D -ᵥ B) = 0 := sub_eq_zero.mpr hQD
-        have hcan := vsub_sub_vsub_cancel_right Q D B
-        have hQ0 : Q -ᵥ D = 0 := by rw [← hcan]; exact h0
-        exact vsub_eq_zero_iff_eq.mp hQ0
-      exact hCD (hQeqC.symm.trans hQeqD)
-    · exact mul_pos hapos hbpos
+  obtain ⟨t, -, ht1, -, hQC, hQt⟩ := inner_vsub_of_mem_segment A C Q C n0 hQAC
+  obtain ⟨s, -, hs1, -, hQD, hQs⟩ := inner_vsub_of_mem_segment B D Q C n0 hQBD
+  rw [vsub_self, inner_zero_left] at hQt
+  rw [hperp0] at hQs
+  rcases mul_pos_or_eq_zero_of_mul_eq_mul ha0 hb0 (sub_nonneg.mpr ht1) (sub_nonneg.mpr hs1)
+    (by linarith) with hpos | ⟨ht, hs⟩
+  · exact hpos
+  · exact absurd ((hQC (by linarith)).symm.trans (hQD (by linarith))) hCD
 
 /-- Edge DA: B and C lie strictly on the same side of line DA. -/
 private lemma same_side_DA
@@ -677,101 +371,14 @@ private lemma same_side_DA
     (hb0 : inner (𝕜 := ℝ) (B -ᵥ A) n0 ≠ 0)
     (hc0 : inner (𝕜 := ℝ) (C -ᵥ A) n0 ≠ 0) :
     0 < inner (𝕜 := ℝ) (B -ᵥ A) n0 * inner (𝕜 := ℝ) (C -ᵥ A) n0 := by
-  rcases lt_or_gt_of_ne hb0 with hbneg | hbpos
-  · rcases lt_or_gt_of_ne hc0 with hcneg | hcpos
-    · exact mul_pos_of_neg_of_neg hbneg hcneg
-    · exfalso
-      obtain ⟨t, ht0, ht1, hQt⟩ := vsub_of_mem_segment A C Q hQAC
-      obtain ⟨s, hs0, hs1, hQs⟩ := vsub_of_mem_segment B D Q hQBD
-      have hQin1 : inner (𝕜 := ℝ) (Q -ᵥ A) n0
-          = t * inner (𝕜 := ℝ) (C -ᵥ A) n0 := by
-        rw [hQt, real_inner_smul_left]
-      have hDB : D -ᵥ B = (D -ᵥ A) + (A -ᵥ B) :=
-        (vsub_add_vsub_cancel D A B).symm
-      have hAB : A -ᵥ B = -(B -ᵥ A) := by rw [← neg_vsub_eq_vsub_rev]
-      have hQA : Q -ᵥ A = (Q -ᵥ B) + (B -ᵥ A) :=
-        (vsub_add_vsub_cancel Q B A).symm
-      have hQin2 : inner (𝕜 := ℝ) (Q -ᵥ A) n0
-          = (1 - s) * inner (𝕜 := ℝ) (B -ᵥ A) n0 := by
-        rw [hQA, hQs, hDB, hAB, inner_add_left, real_inner_smul_left,
-          inner_add_left, hperp0, inner_neg_left]
-        ring
-      have heq : t * inner (𝕜 := ℝ) (C -ᵥ A) n0
-          = (1 - s) * inner (𝕜 := ℝ) (B -ᵥ A) n0 := hQin1.symm.trans hQin2
-      have hs1s : 0 ≤ 1 - s := by linarith
-      have hL : 0 ≤ t * inner (𝕜 := ℝ) (C -ᵥ A) n0 :=
-        mul_nonneg ht0 (le_of_lt hcpos)
-      have hR : (1 - s) * inner (𝕜 := ℝ) (B -ᵥ A) n0 ≤ 0 :=
-        mul_nonpos_of_nonneg_of_nonpos hs1s (le_of_lt hbneg)
-      have hL0 : t * inner (𝕜 := ℝ) (C -ᵥ A) n0 = 0 :=
-        le_antisymm (by rw [heq]; exact hR) hL
-      have ht0' : t = 0 := by
-        rcases mul_eq_zero.mp hL0 with ht | hc
-        · exact ht
-        · exact absurd hc hc0
-      have hQA0 : Q -ᵥ A = 0 := by rw [hQt, ht0', zero_smul]
-      have hQeqA : Q = A := vsub_eq_zero_iff_eq.mp hQA0
-      have hR0 : (1 - s) * inner (𝕜 := ℝ) (B -ᵥ A) n0 = 0 :=
-        le_antisymm hR (by rw [← heq]; exact hL)
-      have hs1' : s = 1 := by
-        rcases mul_eq_zero.mp hR0 with hs | hb
-        · have : (1 : ℝ) - s = 0 := hs
-          linarith
-        · exact absurd hb hb0
-      have hQeqD : Q = D := by
-        have hQD : Q -ᵥ B = D -ᵥ B := by rw [hQs, hs1', one_smul]
-        have h0 : (Q -ᵥ B) - (D -ᵥ B) = 0 := sub_eq_zero.mpr hQD
-        have hcan := vsub_sub_vsub_cancel_right Q D B
-        have hQ0 : Q -ᵥ D = 0 := by rw [← hcan]; exact h0
-        exact vsub_eq_zero_iff_eq.mp hQ0
-      exact hDA (hQeqD.symm.trans hQeqA)
-  · rcases lt_or_gt_of_ne hc0 with hcneg | hcpos
-    · exfalso
-      obtain ⟨t, ht0, ht1, hQt⟩ := vsub_of_mem_segment A C Q hQAC
-      obtain ⟨s, hs0, hs1, hQs⟩ := vsub_of_mem_segment B D Q hQBD
-      have hQin1 : inner (𝕜 := ℝ) (Q -ᵥ A) n0
-          = t * inner (𝕜 := ℝ) (C -ᵥ A) n0 := by
-        rw [hQt, real_inner_smul_left]
-      have hDB : D -ᵥ B = (D -ᵥ A) + (A -ᵥ B) :=
-        (vsub_add_vsub_cancel D A B).symm
-      have hAB : A -ᵥ B = -(B -ᵥ A) := by rw [← neg_vsub_eq_vsub_rev]
-      have hQA : Q -ᵥ A = (Q -ᵥ B) + (B -ᵥ A) :=
-        (vsub_add_vsub_cancel Q B A).symm
-      have hQin2 : inner (𝕜 := ℝ) (Q -ᵥ A) n0
-          = (1 - s) * inner (𝕜 := ℝ) (B -ᵥ A) n0 := by
-        rw [hQA, hQs, hDB, hAB, inner_add_left, real_inner_smul_left,
-          inner_add_left, hperp0, inner_neg_left]
-        ring
-      have heq : t * inner (𝕜 := ℝ) (C -ᵥ A) n0
-          = (1 - s) * inner (𝕜 := ℝ) (B -ᵥ A) n0 := hQin1.symm.trans hQin2
-      have hs1s : 0 ≤ 1 - s := by linarith
-      have hL : t * inner (𝕜 := ℝ) (C -ᵥ A) n0 ≤ 0 :=
-        mul_nonpos_of_nonneg_of_nonpos ht0 (le_of_lt hcneg)
-      have hR : 0 ≤ (1 - s) * inner (𝕜 := ℝ) (B -ᵥ A) n0 :=
-        mul_nonneg hs1s (le_of_lt hbpos)
-      have hL0 : t * inner (𝕜 := ℝ) (C -ᵥ A) n0 = 0 :=
-        le_antisymm hL (by rw [heq]; exact hR)
-      have ht0' : t = 0 := by
-        rcases mul_eq_zero.mp hL0 with ht | hc
-        · exact ht
-        · exact absurd hc hc0
-      have hQA0 : Q -ᵥ A = 0 := by rw [hQt, ht0', zero_smul]
-      have hQeqA : Q = A := vsub_eq_zero_iff_eq.mp hQA0
-      have hR0 : (1 - s) * inner (𝕜 := ℝ) (B -ᵥ A) n0 = 0 :=
-        le_antisymm (by rw [← heq]; exact hL) hR
-      have hs1' : s = 1 := by
-        rcases mul_eq_zero.mp hR0 with hs | hb
-        · have : (1 : ℝ) - s = 0 := hs
-          linarith
-        · exact absurd hb hb0
-      have hQeqD : Q = D := by
-        have hQD : Q -ᵥ B = D -ᵥ B := by rw [hQs, hs1', one_smul]
-        have h0 : (Q -ᵥ B) - (D -ᵥ B) = 0 := sub_eq_zero.mpr hQD
-        have hcan := vsub_sub_vsub_cancel_right Q D B
-        have hQ0 : Q -ᵥ D = 0 := by rw [← hcan]; exact h0
-        exact vsub_eq_zero_iff_eq.mp hQ0
-      exact hDA (hQeqD.symm.trans hQeqA)
-    · exact mul_pos hbpos hcpos
+  obtain ⟨t, ht0, -, hQA, -, hQt⟩ := inner_vsub_of_mem_segment A C Q A n0 hQAC
+  obtain ⟨s, -, hs1, -, hQD, hQs⟩ := inner_vsub_of_mem_segment B D Q A n0 hQBD
+  rw [vsub_self, inner_zero_left] at hQt
+  rw [hperp0] at hQs
+  rcases mul_pos_or_eq_zero_of_mul_eq_mul hb0 hc0 (sub_nonneg.mpr hs1) ht0 (by linarith)
+    with hpos | ⟨hs, ht⟩
+  · exact hpos
+  · exact absurd ((hQD (by linarith)).symm.trans (hQA ht)) hDA
 
 /-- Diagonal AC: B and D lie strictly on opposite sides of line AC. -/
 private lemma opp_side_AC
@@ -782,73 +389,13 @@ private lemma opp_side_AC
     (hb0 : inner (𝕜 := ℝ) (B -ᵥ A) n0 ≠ 0)
     (hd0 : inner (𝕜 := ℝ) (D -ᵥ A) n0 ≠ 0) :
     inner (𝕜 := ℝ) (B -ᵥ A) n0 * inner (𝕜 := ℝ) (D -ᵥ A) n0 < 0 := by
-  rcases lt_or_gt_of_ne hb0 with hbneg | hbpos
-  · rcases lt_or_gt_of_ne hd0 with hdneg | hdpos
-    · exfalso
-      obtain ⟨t, ht0, ht1, hQt⟩ := vsub_of_mem_segment A C Q hQAC
-      obtain ⟨s, hs0, hs1, hQs⟩ := vsub_of_mem_segment B D Q hQBD
-      have hQ0 : inner (𝕜 := ℝ) (Q -ᵥ A) n0 = 0 := by
-        rw [hQt, real_inner_smul_left, hperp0, mul_zero]
-      have hDB : D -ᵥ B = (D -ᵥ A) - (B -ᵥ A) := by
-        rw [vsub_eq_sub, vsub_eq_sub, vsub_eq_sub]
-        module
-      have hQA : Q -ᵥ A = (Q -ᵥ B) + (B -ᵥ A) :=
-        (vsub_add_vsub_cancel Q B A).symm
-      have hQin : inner (𝕜 := ℝ) (Q -ᵥ A) n0
-          = (1 - s) * inner (𝕜 := ℝ) (B -ᵥ A) n0
-            + s * inner (𝕜 := ℝ) (D -ᵥ A) n0 := by
-        rw [hQA, hQs, hDB]
-        rw [inner_add_left, real_inner_smul_left, inner_sub_left]
-        ring
-      have hs1s : 0 ≤ 1 - s := by linarith
-      have hneg : inner (𝕜 := ℝ) (Q -ᵥ A) n0 < 0 := by
-        rw [hQin]
-        rcases eq_or_ne s 1 with hs1eq | hs1ne
-        · subst hs1eq
-          simp only [sub_self, zero_mul, zero_add, one_mul]
-          exact hdneg
-        · have hslt : s < 1 := lt_of_le_of_ne hs1 hs1ne
-          have h1s : 0 < 1 - s := sub_pos.mpr hslt
-          have h1 : (1 - s) * inner (𝕜 := ℝ) (B -ᵥ A) n0 < 0 :=
-            mul_neg_of_pos_of_neg h1s hbneg
-          have h2 : s * inner (𝕜 := ℝ) (D -ᵥ A) n0 ≤ 0 :=
-            mul_nonpos_of_nonneg_of_nonpos hs0 (le_of_lt hdneg)
-          linarith
-      linarith
-    · exact mul_neg_of_neg_of_pos hbneg hdpos
-  · rcases lt_or_gt_of_ne hd0 with hdneg | hdpos
-    · exact mul_neg_of_pos_of_neg hbpos hdneg
-    · exfalso
-      obtain ⟨t, ht0, ht1, hQt⟩ := vsub_of_mem_segment A C Q hQAC
-      obtain ⟨s, hs0, hs1, hQs⟩ := vsub_of_mem_segment B D Q hQBD
-      have hQ0 : inner (𝕜 := ℝ) (Q -ᵥ A) n0 = 0 := by
-        rw [hQt, real_inner_smul_left, hperp0, mul_zero]
-      have hDB : D -ᵥ B = (D -ᵥ A) - (B -ᵥ A) := by
-        rw [vsub_eq_sub, vsub_eq_sub, vsub_eq_sub]
-        module
-      have hQA : Q -ᵥ A = (Q -ᵥ B) + (B -ᵥ A) :=
-        (vsub_add_vsub_cancel Q B A).symm
-      have hQin : inner (𝕜 := ℝ) (Q -ᵥ A) n0
-          = (1 - s) * inner (𝕜 := ℝ) (B -ᵥ A) n0
-            + s * inner (𝕜 := ℝ) (D -ᵥ A) n0 := by
-        rw [hQA, hQs, hDB]
-        rw [inner_add_left, real_inner_smul_left, inner_sub_left]
-        ring
-      have hs1s : 0 ≤ 1 - s := by linarith
-      have hpos : 0 < inner (𝕜 := ℝ) (Q -ᵥ A) n0 := by
-        rw [hQin]
-        rcases eq_or_ne s 1 with hs1eq | hs1ne
-        · subst hs1eq
-          simp only [sub_self, zero_mul, zero_add, one_mul]
-          exact hdpos
-        · have hslt : s < 1 := lt_of_le_of_ne hs1 hs1ne
-          have h1s : 0 < 1 - s := sub_pos.mpr hslt
-          have h1 : 0 < (1 - s) * inner (𝕜 := ℝ) (B -ᵥ A) n0 :=
-            mul_pos h1s hbpos
-          have h2 : 0 ≤ s * inner (𝕜 := ℝ) (D -ᵥ A) n0 :=
-            mul_nonneg hs0 (le_of_lt hdpos)
-          linarith
-      linarith
+  obtain ⟨t, -, -, -, -, hQt⟩ := inner_vsub_of_mem_segment A C Q A n0 hQAC
+  obtain ⟨s, hs0, hs1, -, -, hQs⟩ := inner_vsub_of_mem_segment B D Q A n0 hQBD
+  rw [vsub_self, inner_zero_left, hperp0] at hQt
+  rcases mul_pos_or_eq_zero_of_mul_eq_mul hb0 (neg_ne_zero.mpr hd0) (sub_nonneg.mpr hs1) hs0
+    (by linarith) with hpos | ⟨hs1', hs0'⟩
+  · rwa [mul_neg, neg_pos] at hpos
+  · linarith
 
 /-- Diagonal BD: A and C lie strictly on opposite sides of line BD. -/
 private lemma opp_side_BD
@@ -859,77 +406,13 @@ private lemma opp_side_BD
     (ha0 : inner (𝕜 := ℝ) (A -ᵥ B) n0 ≠ 0)
     (hc0 : inner (𝕜 := ℝ) (C -ᵥ B) n0 ≠ 0) :
     inner (𝕜 := ℝ) (A -ᵥ B) n0 * inner (𝕜 := ℝ) (C -ᵥ B) n0 < 0 := by
-  rcases lt_or_gt_of_ne ha0 with haneg | hapos
-  · rcases lt_or_gt_of_ne hc0 with hcneg | hcpos
-    · exfalso
-      obtain ⟨t, ht0, ht1, hQt⟩ := vsub_of_mem_segment A C Q hQAC
-      obtain ⟨s, hs0, hs1, hQs⟩ := vsub_of_mem_segment B D Q hQBD
-      have hQ0 : inner (𝕜 := ℝ) (Q -ᵥ B) n0 = 0 := by
-        rw [hQs, real_inner_smul_left]
-        have hDB0 : inner (𝕜 := ℝ) (D -ᵥ B) n0 = 0 := hperp0
-        rw [hDB0, mul_zero]
-      have hCA : C -ᵥ A = (C -ᵥ B) + (B -ᵥ A) :=
-        (vsub_add_vsub_cancel C B A).symm
-      have hBA : B -ᵥ A = -(A -ᵥ B) := by rw [← neg_vsub_eq_vsub_rev]
-      have hQB : Q -ᵥ B = (Q -ᵥ A) + (A -ᵥ B) :=
-        (vsub_add_vsub_cancel Q A B).symm
-      have hQin : inner (𝕜 := ℝ) (Q -ᵥ B) n0
-          = (1 - t) * inner (𝕜 := ℝ) (A -ᵥ B) n0
-            + t * inner (𝕜 := ℝ) (C -ᵥ B) n0 := by
-        rw [hQB, hQt, hCA, hBA, inner_add_left, real_inner_smul_left,
-          inner_add_left, inner_neg_left]
-        ring
-      have ht1t : 0 ≤ 1 - t := by linarith
-      have hneg : inner (𝕜 := ℝ) (Q -ᵥ B) n0 < 0 := by
-        rw [hQin]
-        rcases eq_or_ne t 1 with ht1eq | ht1ne
-        · subst ht1eq
-          simp only [sub_self, zero_mul, zero_add, one_mul]
-          exact hcneg
-        · have htlt : t < 1 := lt_of_le_of_ne ht1 ht1ne
-          have h1t : 0 < 1 - t := sub_pos.mpr htlt
-          have h1 : (1 - t) * inner (𝕜 := ℝ) (A -ᵥ B) n0 < 0 :=
-            mul_neg_of_pos_of_neg h1t haneg
-          have h2 : t * inner (𝕜 := ℝ) (C -ᵥ B) n0 ≤ 0 :=
-            mul_nonpos_of_nonneg_of_nonpos ht0 (le_of_lt hcneg)
-          linarith
-      linarith
-    · exact mul_neg_of_neg_of_pos haneg hcpos
-  · rcases lt_or_gt_of_ne hc0 with hcneg | hcpos
-    · exact mul_neg_of_pos_of_neg hapos hcneg
-    · exfalso
-      obtain ⟨t, ht0, ht1, hQt⟩ := vsub_of_mem_segment A C Q hQAC
-      obtain ⟨s, hs0, hs1, hQs⟩ := vsub_of_mem_segment B D Q hQBD
-      have hQ0 : inner (𝕜 := ℝ) (Q -ᵥ B) n0 = 0 := by
-        rw [hQs, real_inner_smul_left]
-        have hDB0 : inner (𝕜 := ℝ) (D -ᵥ B) n0 = 0 := hperp0
-        rw [hDB0, mul_zero]
-      have hCA : C -ᵥ A = (C -ᵥ B) + (B -ᵥ A) :=
-        (vsub_add_vsub_cancel C B A).symm
-      have hBA : B -ᵥ A = -(A -ᵥ B) := by rw [← neg_vsub_eq_vsub_rev]
-      have hQB : Q -ᵥ B = (Q -ᵥ A) + (A -ᵥ B) :=
-        (vsub_add_vsub_cancel Q A B).symm
-      have hQin : inner (𝕜 := ℝ) (Q -ᵥ B) n0
-          = (1 - t) * inner (𝕜 := ℝ) (A -ᵥ B) n0
-            + t * inner (𝕜 := ℝ) (C -ᵥ B) n0 := by
-        rw [hQB, hQt, hCA, hBA, inner_add_left, real_inner_smul_left,
-          inner_add_left, inner_neg_left]
-        ring
-      have ht1t : 0 ≤ 1 - t := by linarith
-      have hpos : 0 < inner (𝕜 := ℝ) (Q -ᵥ B) n0 := by
-        rw [hQin]
-        rcases eq_or_ne t 1 with ht1eq | ht1ne
-        · subst ht1eq
-          simp only [sub_self, zero_mul, zero_add, one_mul]
-          exact hcpos
-        · have htlt : t < 1 := lt_of_le_of_ne ht1 ht1ne
-          have h1t : 0 < 1 - t := sub_pos.mpr htlt
-          have h1 : 0 < (1 - t) * inner (𝕜 := ℝ) (A -ᵥ B) n0 :=
-            mul_pos h1t hapos
-          have h2 : 0 ≤ t * inner (𝕜 := ℝ) (C -ᵥ B) n0 :=
-            mul_nonneg ht0 (le_of_lt hcpos)
-          linarith
-      linarith
+  obtain ⟨t, ht0, ht1, -, -, hQt⟩ := inner_vsub_of_mem_segment A C Q B n0 hQAC
+  obtain ⟨s, -, -, -, -, hQs⟩ := inner_vsub_of_mem_segment B D Q B n0 hQBD
+  rw [vsub_self, inner_zero_left, hperp0] at hQs
+  rcases mul_pos_or_eq_zero_of_mul_eq_mul ha0 (neg_ne_zero.mpr hc0) (sub_nonneg.mpr ht1) ht0
+    (by linarith) with hpos | ⟨ht1', ht0'⟩
+  · rwa [mul_neg, neg_pos] at hpos
+  · linarith
 
 /-- **Japanese theorem for concyclic quadrilaterals.** Let $A, B, C, D$ be pairwise distinct
 points of the Euclidean plane $\mathbb{R}^2$ lying on a circle of positive radius, such that the

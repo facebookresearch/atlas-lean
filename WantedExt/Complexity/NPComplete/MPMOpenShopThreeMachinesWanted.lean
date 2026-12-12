@@ -23,11 +23,9 @@ and Sahni (1976).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.MPMFlowShopThreeMachinesWanted
-public import WantedExt.Complexity.NPComplete.MultipurposeOpenShopPrecedenceMakespanWanted
+public import CSLibExt.Complexity.NPComplete.MPMOpenShopThreeMachinesDefs
 
 @[expose] public section
 
@@ -53,12 +51,12 @@ defined like MPM flow-shop problems (each job has exactly `r` operations, the `j
 every job is processed by a machine of the same set `μ_j`, and the machine sets are different), but
 with no precedence constraints between the operations of a job. The instance data and their
 well-formedness are those of the three-machine MPM flow shop `FMPM3||C_max`
-(`MPMFlowShopThreeMachinesWanted`): `MPMFlowShopThreeMachines.MPMFlowShopInstance` (the number `r`
+(`MPMFlowShopThreeMachinesDefs`): `MPMFlowShopThreeMachines.MPMFlowShopInstance` (the number `r`
 of stages, one list of the `r` processing times per job, the bound `K`, and the machine sets as
 lists of machine indices `0, 1, 2`), and `MPMFlowShopThreeMachines.WellFormed` (`0 < r`, every job
 with `r` operations, `0 < K`, one nonempty machine set per stage within `{0, 1, 2}`, pairwise
 different sets). The schedule predicate is the MPM open-shop schedule `IsMPMOpenShopSchedule` of
-`MultipurposeOpenShopPrecedenceMakespanWanted` (each operation `(j, s)` gets a start time `σ j s`
+`MultipurposeOpenShopPrecedenceMakespanDefs` (each operation `(j, s)` gets a start time `σ j s`
 and a machine `a j s ∈ μ_s`; operations of one job, and operations on one machine, occupy disjoint
 intervals `[σ j s, σ j s + p_js)`), and `C_j` is
 `MultipurposeFlowShopPrecedenceMakespan.completionTime`, the latest completion time of a job's
@@ -74,35 +72,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- Some MPM open-shop schedule on the three machines (`σ` start times, `a` machines, operation
-`(j, s)` of length `p_js`) completes every job by `K`. -/
-def MPMOpenShopThreeMachinesFeasible (i : MPMFlowShopInstance) : Prop :=
-  ∃ σ : Fin i.1.2.1.length → Fin i.2.length → ℕ, ∃ a : Fin i.1.2.1.length → Fin i.2.length → Fin 3,
-    IsMPMOpenShopSchedule 3 i.2 (fun j s => (i.1.2.1.get j).getD s 0) σ a ∧
-      ∀ j, completionTime (fun j s => (i.1.2.1.get j).getD s 0) σ j ≤ i.1.2.2
+/-- **MPM OPEN SHOP WITH THREE MACHINES (OMPM3||C_max) belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted mpmOpenShopThreeMachines_mem_NP :
+    mpmOpenShopThreeMachinesDec ∈ Cslib.Complexity.NP
 
-open Classical in
-/-- `OMPM3||C_max` as a decision problem over bitstrings. -/
-noncomputable def mpmOpenShopThreeMachinesDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode (α := MPMFlowShopInstance) x with
-  | some i => decide (WellFormed i ∧ MPMOpenShopThreeMachinesFeasible i)
-  | none => false
+/-- **SAT reduces to MPM OPEN SHOP WITH THREE MACHINES (OMPM3||C_max).** The reduction is
+polynomial-time and preserves the decision on every bit string.
 
-/-- **MPM OPEN SHOP WITH THREE MACHINES (OMPM3||C_max) is NP-complete.** Source: Garey and Johnson
-(1979), [SS14]; Gonzalez and Sahni (1976) (`O3||C_max`, the special case `μ_j = {M_j}`); Brucker
-(2007), Chapter 10 (model); Brucker and Knust's classification. -/
-public theorem_wanted mpmOpenShopThreeMachines_npComplete :
-    mpmOpenShopThreeMachinesDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L mpmOpenShopThreeMachinesDec
+For the underlying NP-hardness result: Gonzalez and Sahni (1976) (abstract; $O3||C_{\max}$, the
+special case $\mu_j = \{M_j\}$); Brucker and Knust's classification. -/
+public theorem_wanted satDec_polyManyOneRed_mpmOpenShopThreeMachines :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec mpmOpenShopThreeMachinesDec
 
 end MetaMathlibExt.Complexity.NPComplete.MPMOpenShopThreeMachines

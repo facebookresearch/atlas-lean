@@ -69,14 +69,9 @@ theorem exterior_in_outerRegion (P : PlanarZ2Subgraph) {x : Site 2}
 
 theorem outerRegion_infinite (P : PlanarZ2Subgraph) :
     (outerRegion P).supp.Infinite := by
-  set R := outerBoxRadius P with hR
-  have : Infinite ↥(exterior 2 R) := (exterior_infinite R (by omega)).to_subtype
-  refine Set.infinite_of_injective_forall_mem
-    (f := fun w : ↥(exterior 2 R) => (w : Site 2)) ?_ ?_
-  · intro a b hab; exact Subtype.ext hab
-  · intro w
-    rw [ConnectedComponent.mem_supp_iff]
-    exact exterior_in_outerRegion P w.2
+  refine Set.Infinite.mono ?_ (exterior_infinite (outerBoxRadius P) (by omega))
+  intro x hx
+  exact ((outerRegion P).mem_supp_iff x).mpr (exterior_in_outerRegion P hx)
 
 theorem infiniteComponent_meets_exterior (P : PlanarZ2Subgraph)
     {C : (regionGraph (imageGraph P)).ConnectedComponent} (hC : C.supp.Infinite) :
@@ -96,11 +91,8 @@ theorem regionGraph_unique_infinite_component (P : PlanarZ2Subgraph) :
   refine ⟨outerRegion P, outerRegion_infinite P, ?_⟩
   intro C hCinf
   obtain ⟨x, hx_supp, hx_ext⟩ := infiniteComponent_meets_exterior P hCinf
-  have h1 : (regionGraph (imageGraph P)).connectedComponentMk x = C :=
-    (C.mem_supp_iff x).mp hx_supp
-  have h2 : (regionGraph (imageGraph P)).connectedComponentMk x = outerRegion P :=
-    exterior_in_outerRegion P hx_ext
-  rw [← h1, h2]
+  rw [← (C.mem_supp_iff x).mp hx_supp]
+  exact exterior_in_outerRegion P hx_ext
 
 theorem outerRegion_eq_of_infinite (P : PlanarZ2Subgraph)
     {C : (regionGraph (imageGraph P)).ConnectedComponent} (hC : C.supp.Infinite) :

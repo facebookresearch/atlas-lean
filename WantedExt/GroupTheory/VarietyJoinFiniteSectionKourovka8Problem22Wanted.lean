@@ -17,8 +17,8 @@ there exist finite groups `A ∈ 𝔄`, `B ∈ 𝔅` such that `G` is a section 
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.GroupTheory.FormationVarietyPGroupsKourovka11Problem21Wanted
-public import WantedExt.GroupTheory.NilpotentClassFourVarietyLatticeKourovka3Problem53Wanted
+public import MathlibExt.GroupTheory.FormationVarietyPGroupsKourovka11Problem21
+public import MathlibExt.GroupTheory.NilpotentClassFourVarietyLatticeKourovka3Problem53Defs
 
 @[expose] public section
 
@@ -27,11 +27,12 @@ namespace MathlibExt.GroupTheory.VarietyJoinFiniteSectionKourovka8Problem22Wante
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 8.22 (L. G.
-Kovács). UnsolvedMath record UM-00700474 (`KOU-8.22`), dataset ulamai/UnsolvedMath v1.8.0.
+Kovács). UnsolvedMath record UM-00700474 (`KOU-8.22`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 A variety is given by its set of laws, a fully invariant subgroup of `FreeGroup ℕ`
 (`IsFullyInvariant` of Kourovka 3.53); membership is `SatisfiesLaws`
-from `WantedExt/GroupTheory/FormationVarietyPGroupsKourovka11Problem21Wanted.lean`. The laws of the
+from `MathlibExt/GroupTheory/FormationVarietyPGroupsKourovka11Problem21.lean`. The laws of the
 join are the laws common to both varieties, `VA ⊓ VB`. A section of `X` is a quotient of a subgroup
 of `X`. The parenthetical "non-abelian" is kept as a hypothesis on `G`.
 -/
