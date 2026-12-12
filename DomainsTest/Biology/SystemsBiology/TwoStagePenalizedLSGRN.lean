@@ -19,8 +19,6 @@ open MathlibExt.Probability.Statistics.LinearModel
 -- A marker with a nonzero own-gene effect may not contribute to the profiled error.
 example (Y : Matrix (Fin 2) (Fin 1) ℝ) (τ : Fin 1 → ℝ) :
     objective (1 : Matrix (Fin 2) (Fin 2) ℝ) Y 0 Finset.univ τ 3 0 0 = 0 := by
-  have he : IsEmpty {j : Fin 1 // j ≠ 0} := ⟨fun j => j.2 (Subsingleton.elim _ _)⟩
-  letI := he
   let C := cisDesign (1 : Matrix (Fin 2) (Fin 2) ℝ) Finset.univ
   have hC : C * Cᵀ = 1 := by
     ext i j
@@ -43,7 +41,7 @@ example : fittedRegulators (1 : Matrix (Fin 1) (Fin 1) ℝ)
     (Matrix.of fun _ => ![7, 6]) (0 : Fin 2) (fun _ => 1) 0 ⟨1, by decide⟩ = 3 := by
   norm_num [fittedRegulators, Cslib.MachineLearning.LeastSquares.ridgeEstimate,
     Matrix.inv_subsingleton, Matrix.mulVec, dotProduct, Matrix.diagonal_apply,
-    Matrix.one_apply, Ring.inverse_eq_inv]
+    Matrix.one_apply, Ring.inverse_eq_inv] <;> norm_num [Matrix.ofNat_apply]
 
 -- A pilot of magnitude two gives inverse weight one half when δ = 1.
 example (k : Fin 2) (j : {i : Fin 2 // i ≠ k}) :
