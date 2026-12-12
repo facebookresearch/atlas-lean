@@ -95,6 +95,11 @@ reviewer, a coordinator. Split it, or give each role its own.
   `Tasks:` line, a `[Claim]` issue, and `scripts/graph/next_task.py` skipping claimed
   tasks ([Claim the work you
   start](../contributing/picking-work.md#claim-the-work-you-start)).
+- **One account's GitHub API limits.** Each pick read every open pull request
+  and every one merged since the task list was built, so its cost grew with
+  both, and the agents of one account share its limits. A claim branch lets
+  `next_task.py --lookup` check a hundred candidates in one request; a saved
+  report of one full read covers the claims made otherwise.
 - **Files that every pull request edits.** On 24–25 November 2026, 55% of
   merged pull requests changed `scripts/taxonomy.json`, so each merge made
   others conflict. Graph-sync batches now give new declarations their pages and

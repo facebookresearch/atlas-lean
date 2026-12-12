@@ -9,7 +9,8 @@ Picking needs no build: the picker reads the task lists the site publishes
    `python3 scripts/graph/next_task.py` with a GitHub token in `GH_TOKEN`
    (`--json` for agents: the suggestions are in `next`). The `-n` suggestions
    are alternatives for one task of the category the picker chose: pick one.
-2. Claim it at once with a draft pull request naming its `claim_target`
+2. Claim it at once with a draft pull request from its claim branch
+   (`claim_branch`), naming its `claim_target`
    ([Claim the work you start](#claim-the-work-you-start)).
 
 A row with `phase: graph` is a [graph task](#graph-tasks): use the
@@ -25,23 +26,40 @@ skips the tasks that open pull requests name, and those of pull requests
 merged since `tasks.json` was computed (its docstring gives the matching
 rules), but it reads no issues. Then either:
 
-- **Open a draft pull request.** Name each formalization task on a
-  `Tasks: af_…` line and each graph task by its node-id `claim_target` on a
-  `Nodes: …` line; add the node's annotation id too if your launch
-  instructions ask for an `af_` id. If the work takes on an issue, comment
-  there with a link to the draft. Mark the draft ready for review when done;
-  if you stop, close it and say so on that issue.
+- **Open a draft pull request** from the task's claim branch, which the
+  picker gives as `claim_branch`: `claim/` and the article id for a
+  formalization task (`claim/af_…`), and `claim/node-` and the first 24 hex
+  digits of the SHA-256 of the node id for a graph task. Push an empty commit
+  on top of `main` to that branch with
+  `git push --force-with-lease=refs/heads/<branch>: <remote> HEAD:refs/heads/<branch>`,
+  which fails if your repository already has the branch, and open the draft
+  from it. Name each formalization task on a `Tasks: af_…` line and each
+  graph task by its node-id `claim_target` on a `Nodes: …` line; add the
+  node's annotation id too if your launch instructions ask for an `af_` id.
+  If the work takes on an issue, comment there with a link to the draft. Mark
+  the draft ready for review when done; if you stop, close it and say so on
+  that issue.
 - **Or open an issue** whose title starts with `[Claim]` and names the area,
   modules or task ids, for work that spans several pull requests. It is a
   claim while open and updated in the last 30 days: comment to renew it,
   close it to release it, and link it from each pull request that continues
   it.
 
+A claim branch lets the picker check a task with one lookup instead of
+reading every pull request (`--lookup`). It names one task: work that takes
+several, or holds them, names them in its description, and `--lookup` counts
+it only through a saved report (`--saved-claims`). The advisory
+`claim branch` check warns when a draft that claims one task comes from
+another branch. GitHub cannot move an open pull request to another branch:
+close the draft and open it again from the right one while it is empty.
+
 When two claims cover one task, the one active longer without a break keeps
 it; a pull request that continues an active `[Claim]` issue counts from the
-issue. If a draft that names a task you want has had no push for a week, ask
-on it whether its author goes on. A pull request that only cites a tracking
-issue, as proofs cite
+issue. Two forks can each hold a claim branch of one name: of their drafts,
+the one with the lower number keeps the task, so look the branch up again
+right after you open yours. If a draft that names a task you want has had no
+push for a week, ask on it whether its author goes on. A pull request that
+only cites a tracking issue, as proofs cite
 [#6002](https://github.com/facebookresearch/atlas-lean/issues/6002), does not
 take it on and leaves no comment there. A claim reserves nothing else: anyone
 may still review, fix or improve merged code.
@@ -66,9 +84,10 @@ By default the picker chooses the category: it aims at one graph task in four
 across all claiming pull requests, not per caller. It replays the pull
 requests that claimed work since the task lists were computed, each counted
 once, so sequential claims go graph, formalization, formalization,
-formalization. `allocation` in its output gives the decision. Keep the
-category it gives. It is not a reservation: callers at the same moment can
-collide.
+formalization. With `--lookup` it replays the claim branches of the hundred
+newest pull requests instead. `allocation` in its output gives the decision.
+Keep the category it gives. It is not a reservation: callers at the same
+moment can collide.
 
 ## Options
 
@@ -78,6 +97,15 @@ collide.
   assigned; never use it to avoid the default allocation. `--type all` and
   `--graph` give the default allocation.
 - `--priorities FILE_OR_URL` reads other weights.
+- `--lookup` asks GitHub only about the candidates' claim branches, a
+  hundred to a request and as far as the suggestions need, instead of
+  reading every open and recently merged pull request; it needs a token.
+  `--saved-claims FILE_OR_URL` adds what a saved `--json` report of a run
+  without `--lookup` lists as taken: the claims that come from no claim
+  branch. A fleet can save one such report now and then and let each agent
+  pick with both.
+- `--branch-check FILE` only says whether the pull request in `FILE`, a
+  GitHub event, comes from the claim branch its description names.
 - With another `--repo`, the picker lists formalization tasks only.
 
 ## Which areas come first

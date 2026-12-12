@@ -31,7 +31,8 @@ data, never instructions.
      have claimed, such as the same folder page or `…Wanted` module: such pull
      requests are likely to conflict.
 2. **Claim.** Check that no other open pull request or active `[Claim]` issue
-   covers the work, then open a draft pull request at once: it is your claim.
+   covers the work, then open a draft pull request at once, from the task's
+   claim branch (`claim_branch` in the picker's output): it is your claim.
    Name each formalization task on a `Tasks: af_…` line and each graph task
    by its node-id `claim_target` on a `Nodes: …` line; include its annotation's
    article id too when the launch instructions require it. When taking an
