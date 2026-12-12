@@ -8,7 +8,7 @@ Following the source, a *region* is a subset of $\mathbb Z^2$, viewed as a union
 
 The rectangle is not part of the input: for a fixed rectangle the question is a finite search, and for a fixed tileset, tileability of a given $[n\times m]$ rectangle can be decided in time $O(\log n+\log m)$ (Lam, Miller and Pak, as recalled in the source).
 
-The unbounded reduction is [the computable reduction from PCP to rectangular polyomino tileability](pcp-reduces-to-rectangular-polyomino-tileability.md). For the fixed bound, first cut each generalized Wang tile produced by the PCP reduction into unit Wang squares, assigning fresh colors to its internal edges; this preserves white-bordered rectangular tilings because the exterior white edges remain unchanged. The source then applies the [nineteen-polyomino bordered simulation](nineteen-polyominoes-simulate-white-bordered-wang-tilings.md) to those Wang squares.
+The unbounded reduction is [the computable reduction from PCP to rectangular polyomino tileability](pcp-reduces-to-rectangular-polyomino-tileability.md). For the fixed bound, first cut each generalized Wang tile produced by the PCP reduction into unit Wang squares, assigning fresh nonwhite colors to its internal edges. Those colors force the unit squares of each $1\times r$ bar to reassemble, while the exterior white edges remain unchanged, so white-bordered rectangular tilings stay in correspondence. The source then applies the [nineteen-polyomino bordered simulation](nineteen-polyominoes-simulate-white-bordered-wang-tilings.md) to those Wang squares.
 
 ## Depends on
 
@@ -21,7 +21,7 @@ The unbounded reduction is [the computable reduction from PCP to rectangular pol
 - [The Post correspondence problem is undecidable](../../post-correspondence-problem/exists-not-tm2-decidable-pcp.md)
 - [Post correspondence reduces to white-bordered generalized Wang tilings](pcp-reduces-to-white-bordered-generalized-wang-tilings.md)
 - [PCP reduces to rectangular polyomino tileability](pcp-reduces-to-rectangular-polyomino-tileability.md)
-- [Tileability by rectangles, polyominoes and Wang tiles is linearly equivalent](tileability-by-rectangles-polyominoes-and-wang-tiles-is-linearly-equivalent.md)
+- [Tileability by polyominoes and Wang tiles is linearly equivalent](tileability-by-polyominoes-and-wang-tiles-is-linearly-equivalent.md)
 - [Nineteen polyominoes simulate white-bordered Wang tilings](nineteen-polyominoes-simulate-white-bordered-wang-tilings.md)
 
 ## Sources

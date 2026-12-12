@@ -13,7 +13,7 @@ The construction applies the geometric Wang-to-polyomino encoding to the white-b
 ## Proof depends on
 
 - [Post correspondence reduces to white-bordered generalized Wang tilings](pcp-reduces-to-white-bordered-generalized-wang-tilings.md)
-- [Tileability by rectangles, polyominoes and Wang tiles is linearly equivalent](tileability-by-rectangles-polyominoes-and-wang-tiles-is-linearly-equivalent.md)
+- [Tileability by polyominoes and Wang tiles is linearly equivalent](tileability-by-polyominoes-and-wang-tiles-is-linearly-equivalent.md)
 
 ## Sources
 
