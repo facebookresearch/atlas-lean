@@ -9,3 +9,7 @@ Identities and transformations of power series and exponential-type series: Lagr
 - [Touchard polynomials and generalized Bell series](touchard-polynomials-and-generalized-bell-series/README.md)
 - [Transformations of factorial series](transformations-of-factorial-series/README.md)
 - [Recurrence for the coefficients of $e^{f(x)}$](ramanujan-part1-ch3-entry11.md)
+
+## Convergence in a complex disc
+
+- [Coefficient bounds on smaller discs characterize power series convergence](coefficient-bounds-on-smaller-discs-characterize-power-series-convergence.md)
