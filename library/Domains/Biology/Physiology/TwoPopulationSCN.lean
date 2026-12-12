@@ -7,7 +7,6 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Data.PNat.Basic
 public import Mathlib.Probability.BrownianMotion.Basic
 public import Mathlib.Probability.Distributions.Cauchy
@@ -15,6 +14,14 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
+
+/-!
+# Two-population phase model of the suprachiasmatic nucleus
+
+The finite-population sine drifts of the ventral (light-sensing) and dorsal clusters, the
+light-sensing fraction, the cluster order parameters, and the two-population phase model itself,
+given as the predicate on phase paths that its defining conditions characterize.
+-/
 
 @[expose] public section
 
@@ -93,7 +100,7 @@ Source: K. M. Hannay, D. B. Forger and V. Booth, "Seasonality and light phase-re
 mammalian circadian rhythm", Scientific Reports 10 (2020), 19506,
 https://doi.org/10.1038/s41598-020-74002-2, Results, "Formulation of the model", Eqs. (1a)–(2),
 and "Macroscopic model", Eq. (3). This definition does not assert the macroscopic reduction. -/
-def_wanted two_population_phase_model (Ω : Type*) [MeasurableSpace Ω]
+def two_population_phase_model (Ω : Type*) [MeasurableSpace Ω]
     (P : Measure Ω) [IsProbabilityMeasure P] (Mv Md : ℕ+)
     (Kvv Kdv Kdd Kvd ω₀v ω₀d : ℝ) (D γ : ℝ≥0)
     (ω : Fin (Mv : ℕ) ⊕ Fin (Md : ℕ) → Ω → ℝ)
@@ -120,6 +127,7 @@ def_wanted two_population_phase_model (Ω : Type*) [MeasurableSpace Ω]
             Real.sqrt (D : ℝ) * Real.sqrt 2 * (B k t ξ - B k 0 ξ)) ∧
         (∀ (t : ℝ≥0) (ξ : Ω),
           OrderParameterSpec Mv (fun j => φ (.inl j) t ξ) ∧
-          OrderParameterSpec Md (fun j => φ (.inr j) t ξ)) }
+          OrderParameterSpec Md (fun j => φ (.inr j) t ξ)) } :=
+  ⟨_, fun _ => Iff.rfl⟩
 
 end WantedExt.Biology.TwoPopulationSCNWanted
