@@ -19,13 +19,15 @@ $$\frac{\partial H}{\partial t} = \Delta H + |A|^2 H, \qquad \frac{\partial |A|^
 
 ## Depends on
 
-- [Mean curvature flow of hypersurfaces](mean-curvature-flow-equation.md)
+- [Mean curvature flow of hypersurfaces](mean-curvature-flow-of-hypersurfaces.md)
+- [Short-time existence and uniqueness of MCF](short-time-existence-and-uniqueness-of-mcf.md)
 - [First and second variation of hypersurface area and the Jacobi operator](first-and-second-variation-of-hypersurface-area.md)
 - [Hamilton's tensor and invariant-cone maximum principles](../../../../../differentiable-manifolds/riemannian-geometry/ricci-solitons/ricci-flow-curvature-and-kahler/hamilton-tensor-maximum-principle.md)
 
 ## Proof depends on
 
-- [Mean curvature flow of hypersurfaces](mean-curvature-flow-equation.md)
+- [Mean curvature flow of hypersurfaces](mean-curvature-flow-of-hypersurfaces.md)
+- [Short-time existence and uniqueness of MCF](short-time-existence-and-uniqueness-of-mcf.md)
 - [First and second variation of hypersurface area and the Jacobi operator](first-and-second-variation-of-hypersurface-area.md)
 - [Hamilton's tensor and invariant-cone maximum principles](../../../../../differentiable-manifolds/riemannian-geometry/ricci-solitons/ricci-flow-curvature-and-kahler/hamilton-tensor-maximum-principle.md)
 - [Laplace–Beltrami operator](../../../../../differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian.md)

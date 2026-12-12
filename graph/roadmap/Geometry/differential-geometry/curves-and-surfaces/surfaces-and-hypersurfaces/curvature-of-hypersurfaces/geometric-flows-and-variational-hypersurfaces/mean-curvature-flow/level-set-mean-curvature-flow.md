@@ -13,12 +13,14 @@ understood in the Crandall–Ishii–Lions viscosity sense (using the upper and 
 
 ## Depends on
 
-- [Mean curvature flow of hypersurfaces](mean-curvature-flow-equation.md)
+- [Mean curvature flow of hypersurfaces](mean-curvature-flow-of-hypersurfaces.md)
+- [Short-time existence and uniqueness of MCF](short-time-existence-and-uniqueness-of-mcf.md)
 - [Mean curvature of a level set](../../level-set-mean-curvature.md)
 
 ## Proof depends on
 
-- [Mean curvature flow of hypersurfaces](mean-curvature-flow-equation.md)
+- [Mean curvature flow of hypersurfaces](mean-curvature-flow-of-hypersurfaces.md)
+- [Short-time existence and uniqueness of MCF](short-time-existence-and-uniqueness-of-mcf.md)
 - [Mean curvature of a level set](../../level-set-mean-curvature.md)
 
 ## Expansion
