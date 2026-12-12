@@ -18,7 +18,9 @@ public import MathlibExt.Combinatorics.Enumerative.ExtraTribReversal
 public import MathlibExt.Combinatorics.Enumerative.FibternarySums
 public import MathlibExt.Combinatorics.Enumerative.TribDigitMultiples
 public import MathlibExt.Combinatorics.Enumerative.TribonacciCanonization
+public import MathlibExt.Combinatorics.Enumerative.TribonacciRootError
 public import MathlibExt.Combinatorics.Enumerative.TribonacciSuccessorRecordIndices
+public import MathlibExt.Combinatorics.Enumerative.TribonacciWordDigits
 public import MathlibExt.Combinatorics.Enumerative.TrithoffPrecolumns
 public import MathlibExt.Combinatorics.Enumerative.TrithoffRowDifference
 public import MathlibExt.Combinatorics.Enumerative.TrithoffRowNumber
@@ -26,6 +28,9 @@ public import MathlibExt.Combinatorics.InfiniteWord.Tribonacci
 public import MathlibExt.NumberTheory.TribonacciSequenceWithInitialValues001
 public import MathlibExt.Combinatorics.Enumerative.ExtraTribFiniteInversion
 public import MathlibExt.Combinatorics.Enumerative.TribonacciWythoffTendstoTrithoffFirstColumnDiv
+public import MathlibExt.Combinatorics.Enumerative.TribonacciWythoffTribonacciSuccRecordOfPartialSum
+public import MathlibExt.Combinatorics.Enumerative.TribonacciWythoffTribonacciSuccRecordEventuallyContains
+public import MathlibExt.Combinatorics.Enumerative.TribonacciWythoffTribonacciLeftmostCarryBoundaryWeight
 
 /-!
 # Tribonacci analogues of Wythoff-array facts (statements)
@@ -34,6 +39,10 @@ Statement-only targets from Chen, Ge, Kalashnikov, Kim, Liang, Lubashev, Qian, R
 Taycher, Wang and Khovanova, *Generalizing the Wythoff Array and Other Fibonacci Facts to
 Tribonacci Numbers*. The theorem `MetaMathlibExt.tendsto_trithoff_first_column_div` is proved
 in `MathlibExt.Combinatorics.Enumerative.TribonacciWythoffTendstoTrithoffFirstColumnDiv`.
+The theorem `MetaMathlibExt.tribonacciSucc_record_of_partial_sum` is proved in
+`MathlibExt.Combinatorics.Enumerative.TribonacciWythoffTribonacciSuccRecordOfPartialSum`.
+The theorem `MetaMathlibExt.tribonacciSucc_record_eventually_contains` is proved in
+`MathlibExt.Combinatorics.Enumerative.TribonacciWythoffTribonacciSuccRecordEventuallyContains`.
 Tribonacci numbers are `MetaMathlibExt.tribonacci`
 (`T₀ = T₁ = 0`, `T₂ = 1`), the Tribonacci word is `InfiniteWord.tribonacciWord`
 (0-indexed), and a Tribonacci representation is a digit list written least significant
@@ -67,37 +76,7 @@ public theorem isTribonacciRepr_nine : IsTribonacciRepr [0, 1, 0, 1] 9 := by
   unfold IsTribonacciRepr
   decide
 
-/-- **Duchêne–Rigo: letters of the Tribonacci word from Tribonacci representations.** Let $w$
-be a Tribonacci representation of a natural number $m$, written most significant digit first,
-with missing digits read as $0$. The letter of the infinite Tribonacci word at position $m$
-(positions counted from $0$) is $a$ if $w$ ends in $0$, $b$ if $w$ ends in $01$, and $c$ if $w$
-ends in $11$. In particular the empty representation of $0$ ends in $0$, and the
-representation $1$ of $1$ ends in $01$.
-
-This is the paper's statement about the $n$-th letter, with $m = n - 1$.
-
-Source: E. Chen et al., *Generalizing the Wythoff Array and Other Fibonacci Facts to
-Tribonacci Numbers*, Journal of Integer Sequences 28 (2025), Article 25.5.4, Theorem 1
-(quoting Duchêne and Rigo 2008) (`jis-2025-25.5.4-thm-1`). -/
-public theorem_wanted tribonacciWord_eq_of_isTribonacciRepr (m : ℕ) (w : List ℕ)
-    (hw : IsTribonacciRepr w m) :
-    InfiniteWord.tribonacciWord m =
-      if w.getD 0 0 = 0 then .a else if w.getD 1 0 = 0 then .b else .c
-
-/-- **Tribonacci approximation error bound.** Let $T_0 = T_1 = 0$, $T_2 = 1$,
-$T_{m+3} = T_{m+2} + T_{m+1} + T_m$ be the Tribonacci numbers, let $\alpha$ be the real root of
-$x^3 = x^2 + x + 1$, and let $\beta$ be a non-real complex root of the same equation, with
-$\gamma = \overline{\beta}$ the other non-real root. Then for every natural number $n$,
-
-$$|T_{n+1} - \alpha T_n| < \frac{2 \alpha^{-n/2}}{|\beta - \gamma|}.$$
-
-Source: E. Chen et al., *Generalizing the Wythoff Array and Other Fibonacci Facts to
-Tribonacci Numbers*, Journal of Integer Sequences 28 (2025), Article 25.5.4, Lemma 2
-(`jis-2025-25.5.4-lem-2`). -/
-public theorem_wanted abs_tribonacci_succ_sub_mul_lt (α : ℝ) (hα : α ^ 3 = α ^ 2 + α + 1)
-    (β : ℂ) (hβ : β ^ 3 = β ^ 2 + β + 1) (hβim : β.im ≠ 0) (n : ℕ) :
-    |(tribonacci (n + 1) : ℝ) - α * tribonacci n|
-      < 2 * α ^ (-(n : ℝ) / 2) / ‖β - (starRingEnd ℂ) β‖
+-- The letter at a given Tribonacci representation is determined in `TribonacciWordDigits`.
 
 /-- **Tribonacci differences do not keep one strict sign for three steps.** Let $T_n$ be the
 Tribonacci numbers ($T_0 = T_1 = 0$, $T_2 = 1$, $T_{n+3} = T_{n+2} + T_{n+1} + T_n$) and let
@@ -155,66 +134,6 @@ Tribonacci Numbers*, Journal of Integer Sequences 28 (2025), Article 25.5.4,
 Section 6.1. -/
 public theorem tribonacciValue_one_zero_three_zero : tribonacciValue [0, 3, 0, 1] = 13 := by
   decide
-
-/-- **Partial sums along the positive and negative indices are records.** Let $T_n$ be the
-Tribonacci numbers ($T_0 = T_1 = 0$, $T_2 = 1$, $T_{n+3} = T_{n+2} + T_{n+1} + T_n$) and let
-$\alpha$ be a real number with $\alpha^3 = \alpha^2 + \alpha + 1$. For each $n$ fix a Tribonacci
-representation $R(n) = (r_0, r_1, \dots, r_{\ell-1})$ of $n$: digits in $\{0, 1\}$ with no three
-consecutive ones and $n = \sum_i r_i T_{i+3}$. Let $\mathrm{out}(n) = \sum_i r_i T_{i+4}$ be the
-Tribonacci successor of $n$. Call $n$ a positive record if $n > 0$ and
-$\mathrm{out}(m) - \alpha m < \mathrm{out}(n) - \alpha n$ for every $m < n$, and a negative
-record if $n > 0$ and $\mathrm{out}(n) - \alpha n < \mathrm{out}(m) - \alpha m$ for every
-$m < n$. Let $P(1) < P(2) < \cdots$ list the indices $i$ with $T_{i+1} - \alpha T_i > 0$, and
-$Q(1) < Q(2) < \cdots$ those with $T_{i+1} - \alpha T_i < 0$. Then for every $k \ge 2$ the
-number $T_{P(2)} + \cdots + T_{P(k)}$ is a positive record and $T_{Q(2)} + \cdots + T_{Q(k)}$ is
-a negative record.
-
-Source: E. Chen et al., *Generalizing the Wythoff Array and Other Fibonacci Facts to
-Tribonacci Numbers*, Journal of Integer Sequences 28 (2025), Article 25.5.4,
-Proposition 4, part 2 and its negative analogue (`jis-2025-25.5.4-prop-4`). -/
-public theorem_wanted tribonacciSucc_record_of_partial_sum (α : ℝ)
-    (hα : α ^ 3 = α ^ 2 + α + 1) (R : ℕ → List ℕ) (hR : ∀ n, IsTribonacciRepr (R n) n)
-    (j : ℕ) (hj : 1 ≤ j) :
-    (let n := (∑ s ∈ Finset.range j,
-        tribonacci (Nat.nth (fun i => 0 < (tribonacci (i + 1) : ℝ) - α * tribonacci i) (s + 1)));
-      0 < n ∧ ∀ m < n, (tribonacciValue (0 :: R m) : ℝ) - α * m <
-        tribonacciValue (0 :: R n) - α * n) ∧
-    (let n := (∑ s ∈ Finset.range j,
-        tribonacci (Nat.nth (fun i => (tribonacci (i + 1) : ℝ) - α * tribonacci i < 0) (s + 1)));
-      0 < n ∧ ∀ m < n, (tribonacciValue (0 :: R n) : ℝ) - α * n <
-        tribonacciValue (0 :: R m) - α * m)
-
-/-- **Late records use $T_{P(t)}$ and $T_{Q(t)}$.** Let $T_n$ be the Tribonacci numbers
-($T_0 = T_1 = 0$, $T_2 = 1$, $T_{n+3} = T_{n+2} + T_{n+1} + T_n$) and let $\alpha$ be a real
-number with $\alpha^3 = \alpha^2 + \alpha + 1$. For each $n$ fix a Tribonacci representation
-$R(n) = (r_0, r_1, \dots, r_{\ell-1})$ of $n$: digits in $\{0, 1\}$ with no three consecutive
-ones and $n = \sum_i r_i T_{i+3}$. Let $\mathrm{out}(n) = \sum_i r_i T_{i+4}$ be the Tribonacci
-successor of $n$. Call $n$ a positive record if $n > 0$ and
-$\mathrm{out}(m) - \alpha m < \mathrm{out}(n) - \alpha n$ for every $m < n$, and a negative
-record if $n > 0$ and $\mathrm{out}(n) - \alpha n < \mathrm{out}(m) - \alpha m$ for every
-$m < n$. Let $P(1) < P(2) < \cdots$ list the indices $i$ with $T_{i+1} - \alpha T_i > 0$, and
-$Q(1) < Q(2) < \cdots$ those with $T_{i+1} - \alpha T_i < 0$. Let $t > 1$. If
-$n_0 < n_1 < \cdots$ are the positive records, there is $N_0$ such that for every $N > N_0$ the
-representation $R(n_N)$ has digit $1$ at index $P(t) - 3$, that is, it uses $T_{P(t)}$. If
-$n'_0 < n'_1 < \cdots$ are the negative records, there is $N_0$ such that for every $N > N_0$
-the representation $R(n'_N)$ has digit $1$ at index $Q(t) - 3$, that is, it uses $T_{Q(t)}$.
-
-The paper states part 3 for negative records with $P(t)$; following its remark that similar
-statements hold for negative differences, it is read with $Q(t)$, since a negative record uses
-only indices $i$ with $T_{i+1} - \alpha T_i < 0$ (Proposition 4, part 1).
-
-Source: E. Chen et al., *Generalizing the Wythoff Array and Other Fibonacci Facts to
-Tribonacci Numbers*, Journal of Integer Sequences 28 (2025), Article 25.5.4,
-Proposition 4, part 3 (`jis-2025-25.5.4-prop-4`). -/
-public theorem_wanted tribonacciSucc_record_eventually_contains (α : ℝ)
-    (hα : α ^ 3 = α ^ 2 + α + 1) (R : ℕ → List ℕ) (hR : ∀ n, IsTribonacciRepr (R n) n)
-    (t : ℕ) (ht : 1 < t) :
-    (∃ N₀, ∀ N > N₀, (R (Nat.nth (fun n => 0 < n ∧ ∀ m < n,
-        (tribonacciValue (0 :: R m) : ℝ) - α * m < tribonacciValue (0 :: R n) - α * n) N)).getD
-      (Nat.nth (fun i => 0 < (tribonacci (i + 1) : ℝ) - α * tribonacci i) (t - 1) - 3) 0 = 1) ∧
-    ∃ N₀, ∀ N > N₀, (R (Nat.nth (fun n => 0 < n ∧ ∀ m < n,
-        (tribonacciValue (0 :: R n) : ℝ) - α * n < tribonacciValue (0 :: R m) - α * m) N)).getD
-      (Nat.nth (fun i => (tribonacci (i + 1) : ℝ) - α * tribonacci i < 0) (t - 1) - 3) 0 = 1
 
 /-- **Wall, seed and pre-seed of the Trithoff array via the Tribonacci word.** Let
 $f_1 < f_2 < \cdots$ be the positive integers whose Tribonacci representation ends in $1$ (the
@@ -289,20 +208,6 @@ public theorem not_isExtraTrib_zero : ¬ IsExtraTrib (fun _ => 0) := by
 Words in this section are written most significant digit first, as in the paper; the
 procedure pads a word with a `0` on the left before each step. -/
 
-/-- **Weight of an improper word.** Let $w$ be a word of natural-number digits, written most
-significant digit first, and let $v = 0w$ be $w$ padded with a $0$ on the left, with positions
-numbered from $0$. Let $p$ be the position of the leftmost digit $\ge 2$ of $v$ (the improper
-boundary), or the length of $v$ if there is no such digit. The weight of $w$ is the sum of the
-digits of $v$ that come after the last $0$ of $v$ before position $p$.
-
-Source: E. Chen et al., *Generalizing the Wythoff Array and Other Fibonacci Facts to
-Tribonacci Numbers*, Journal of Integer Sequences 28 (2025), Article 25.5.4,
-Section 6.1. -/
-public def tribonacciImproperWeight (w : List ℕ) : ℕ :=
-  let v := 0 :: w
-  let p := v.findIdx (fun d => 2 ≤ d)
-  ((v.take p).reverse.takeWhile (fun d => d ≠ 0)).sum + (v.drop p).sum
-
 /-- **Weight of the improper word $010113$.** The word $010113$, written most significant digit
 first, has weight $1 + 1 + 3 = 5$.
 
@@ -312,21 +217,6 @@ Section 6.1. -/
 public theorem tribonacciImproperWeight_example : tribonacciImproperWeight [0, 1, 0, 1, 1,
     3] = 5 := by
   decide
-
-/-- **Leftmost carrying does not move the improper boundary left or raise the weight.** Let $w$ be
-a word of natural-number digits, written most significant digit first, with some digit $\ge 2$.
-Suppose leftmost carrying applied to the padded word $0w$ gives a word $u$ (of the same length as
-$0w$) that still has a digit $\ge 2$. Then the position of the leftmost digit $\ge 2$ in $u$ is at
-least its position in $0w$, and the weight of $u$ is at most the weight of $w$.
-
-Source: E. Chen et al., *Generalizing the Wythoff Array and Other Fibonacci Facts to
-Tribonacci Numbers*, Journal of Integer Sequences 28 (2025), Article 25.5.4,
-Lemma 15 (`jis-2025-25.5.4-lem-15`). -/
-public theorem_wanted tribonacciLeftmostCarry_boundary_weight (w u : List ℕ)
-    (hw : ∃ d ∈ w, 2 ≤ d) (hu : tribonacciLeftmostCarry (0 :: w) = some u)
-    (hu' : ∃ d ∈ u, 2 ≤ d) :
-    (0 :: w).findIdx (fun d => 2 ≤ d) ≤ u.findIdx (fun d => 2 ≤ d) ∧
-      tribonacciImproperWeight u ≤ tribonacciImproperWeight w
 
 /-- **Termination of the canonization procedure.** Words are written most significant digit
 first. Let $w$ be a word of natural numbers with some digit at least $2$, let $m$ be its

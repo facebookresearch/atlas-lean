@@ -84,27 +84,38 @@ private theorem power_expansion (r n k : ℕ) (hk : k ≤ n) :
   simp only [mem_range] at hj hmin
   simp [Nat.choose_eq_zero_of_lt (show k < j by omega)]
 
-private theorem power_convolution (n r : ℕ) (z : ℂ) :
-    ∑ k ∈ range (n + 1), ((-1 : ℂ) ^ k * (k : ℂ) ^ r) * Ring.choose z (n - k) =
-      (-1 : ℂ) ^ n * ∑ j ∈ range (min r n + 1),
-        ((j.factorial : ℂ) * Nat.stirlingSecond r j) * Ring.choose (n - z) (n - j) := by
+/-- **Binomial convolution in the Newton basis.** Let `m ≤ n + 1`, and suppose that
+`g k = ∑_{j < m} c j * (k choose j)` for every `k ≤ n`. Then
+`∑_{k=0}^{n} (-1)^k g k * (z choose (n - k))` equals
+`(-1)^n ∑_{j < m} c j * ((n - z) choose (n - j))`. -/
+private theorem newton_convolution (n m : ℕ) (hm : m ≤ n + 1) (c g : ℕ → ℂ)
+    (hexp : ∀ k ≤ n, g k = ∑ j ∈ range m, c j * (k.choose j : ℂ)) (z : ℂ) :
+    ∑ k ∈ range (n + 1), ((-1 : ℂ) ^ k * g k) * Ring.choose z (n - k) =
+      (-1 : ℂ) ^ n * ∑ j ∈ range m, c j * Ring.choose ((n : ℂ) - z) (n - j) := by
   calc
-    _ = ∑ k ∈ range (n + 1), ∑ j ∈ range (min r n + 1),
-          ((j.factorial : ℂ) * Nat.stirlingSecond r j) *
-            ((-1 : ℂ) ^ k * Ring.choose z (n - k) * (k.choose j : ℂ)) := by
+    _ = ∑ k ∈ range (n + 1), ∑ j ∈ range m,
+          c j * ((-1 : ℂ) ^ k * Ring.choose z (n - k) * (k.choose j : ℂ)) := by
       apply sum_congr rfl
       intro k hk
-      rw [power_expansion r n k (Nat.le_of_lt_succ (mem_range.mp hk)), mul_sum, sum_mul]
+      rw [hexp k (Nat.le_of_lt_succ (mem_range.mp hk)), mul_sum, sum_mul]
       exact sum_congr rfl fun _ _ => by ring
     _ = _ := by
       rw [sum_comm, mul_sum]
       apply sum_congr rfl
       intro j hj
-      have hjn : j ≤ n := le_trans (Nat.le_of_lt_succ (mem_range.mp hj)) (min_le_right r n)
+      have hjn : j ≤ n := Nat.le_of_lt_succ ((mem_range.mp hj).trans_le hm)
       have h := choose_convolution z j (n - j)
       rw [Nat.add_sub_of_le hjn] at h
       rw [← mul_sum, h]
       ring
+
+private theorem power_convolution (n r : ℕ) (z : ℂ) :
+    ∑ k ∈ range (n + 1), ((-1 : ℂ) ^ k * (k : ℂ) ^ r) * Ring.choose z (n - k) =
+      (-1 : ℂ) ^ n * ∑ j ∈ range (min r n + 1),
+        ((j.factorial : ℂ) * Nat.stirlingSecond r j) * Ring.choose (n - z) (n - j) :=
+  newton_convolution n (min r n + 1) (by omega)
+    (fun j => (j.factorial : ℂ) * Nat.stirlingSecond r j) (fun k => (k : ℂ) ^ r)
+    (fun k hk => power_expansion r n k hk) z
 
 -- The logarithmic derivative of the falling factorial telescopes by the digamma recurrence.
 private theorem choose_hasDerivAt (k : ℕ) (t : ℂ) (ht : ∀ m : ℤ, t ≠ m) :
@@ -200,39 +211,19 @@ private theorem reflected_power_convolution (n r : ℕ) (z : ℂ) :
     norm_num
   calc
     _ = (-1 : ℂ) ^ n * ∑ k ∈ range (n + 1),
-          ((n : ℂ) - k) ^ r * ((-1 : ℂ) ^ k * Ring.choose z (n - k)) := by
+          ((-1 : ℂ) ^ k * ((n : ℂ) - k) ^ r) * Ring.choose z (n - k) := by
       rw [← sum_range_reflect (n := n + 1), Nat.add_sub_cancel, mul_sum]
       apply sum_congr rfl
       intro k hk
       have h := Nat.le_of_lt_succ (mem_range.mp hk)
       rw [hsign k h, Nat.cast_sub h]
       ring
-    _ = (-1 : ℂ) ^ n * ∑ j ∈ range (min r n + 1),
-          shiftedCoeff n r j * ((-1 : ℂ) ^ n * Ring.choose ((n : ℂ) - z) (n - j)) := by
+    _ = (-1 : ℂ) ^ n * ((-1 : ℂ) ^ n * ∑ j ∈ range (min r n + 1),
+          shiftedCoeff n r j * Ring.choose ((n : ℂ) - z) (n - j)) := by
       congr 1
-      calc
-        _ = ∑ k ∈ range (n + 1), ∑ j ∈ range (min r n + 1),
-              shiftedCoeff n r j * ((-1 : ℂ) ^ k * Ring.choose z (n - k) * (k.choose j : ℂ)) := by
-          apply sum_congr rfl
-          intro k hk
-          rw [shifted_power_expansion (Nat.le_of_lt_succ (mem_range.mp hk)), sum_mul]
-          exact sum_congr rfl fun _ _ => by ring
-        _ = _ := by
-          rw [sum_comm]
-          apply sum_congr rfl
-          intro j hj
-          have hjn : j ≤ n := (Nat.le_of_lt_succ (mem_range.mp hj)).trans (min_le_right r n)
-          have h := choose_convolution z j (n - j)
-          rw [Nat.add_sub_of_le hjn] at h
-          rw [← mul_sum, h]
-    _ = _ := by
-      rw [mul_sum]
-      apply sum_congr rfl
-      intro j _
-      calc
-        _ = ((-1 : ℂ) ^ n * (-1 : ℂ) ^ n) *
-              (shiftedCoeff n r j * Ring.choose ((n : ℂ) - z) (n - j)) := by ring
-        _ = _ := by rw [hcancel, one_mul]
+      exact newton_convolution n (min r n + 1) (by omega) (shiftedCoeff n r)
+        (fun k => ((n : ℂ) - k) ^ r) (fun k hk => shifted_power_expansion hk) z
+    _ = _ := by rw [← mul_assoc, hcancel, one_mul]
 
 end sum_choose_sub_harmonic_diff_stirling
 
@@ -614,6 +605,19 @@ private theorem choose_pos_half_succ_scaled (d : ℕ) :
   linear_combination (4 ^ d * 4 * (2 * (d : ℂ) + 1)) * h +
     (2 * (2 * (d : ℂ) + 1)) * choose_neg_half_scaled d - (-1 : ℂ) ^ d * hc
 
+/-- The digamma difference `ψ(k - t + 1) - ψ(n - t + 1)` at `t = -1/2` equals
+`-2 (O_{n+1} - O_{k+1})` for all natural numbers `n` and `k`, where `O_m` is the `m`-th odd
+harmonic number. -/
+private theorem digamma_diff_at_neg_half (n k : ℕ) :
+    digamma ((k : ℂ) - (-(1 / 2)) + 1) - digamma ((n : ℂ) - (-(1 / 2)) + 1) =
+      -2 * ((oddHarmonic (n + 1) : ℂ) - (oddHarmonic (k + 1) : ℂ)) := by
+  have hn := digamma_half_add (n + 1)
+  have hk := digamma_half_add (k + 1)
+  push_cast at hn hk
+  rw [show ((k : ℂ) - (-(1 / 2)) + 1) = 1 / 2 + ((k : ℂ) + 1) by ring,
+    show ((n : ℂ) - (-(1 / 2)) + 1) = 1 / 2 + ((n : ℂ) + 1) by ring]
+  linear_combination hk - hn
+
 end sum_four_pow_centralBinom_oddHarmonic_eq_stirling
 
 open sum_four_pow_centralBinom_oddHarmonic_eq_stirling in
@@ -678,15 +682,7 @@ public theorem sum_four_pow_centralBinom_oddHarmonic_eq_stirling (n r : ℕ) :
     apply sum_congr rfl
     intro k hk
     have hkn := (Nat.le_of_lt_succ (mem_range.mp hk)).trans (min_le_right r n)
-    have hdiff : Complex.digamma (k - (-(1 / 2)) + 1) - Complex.digamma (n - (-(1 / 2)) + 1) =
-        -2 * ((oddHarmonic (n + 1) : ℂ) - (oddHarmonic (k + 1) : ℂ)) := by
-      have hn := digamma_half_add (n + 1)
-      have hk' := digamma_half_add (k + 1)
-      push_cast at hn hk'
-      rw [show (k - (-(1 / 2)) + 1 : ℂ) = 1 / 2 + ((k : ℂ) + 1) by ring,
-        show (n - (-(1 / 2)) + 1 : ℂ) = 1 / 2 + ((n : ℂ) + 1) by ring]
-      linear_combination hk' - hn
-    rw [hdiff, sub_neg_eq_add]
+    rw [digamma_diff_at_neg_half n k, sub_neg_eq_add]
     calc
       _ = ((-1 : ℂ) ^ n * k.factorial * (Nat.stirlingSecond r k : ℂ) *
           (-2 * ((oddHarmonic (n + 1) : ℂ) - (oddHarmonic (k + 1) : ℂ)))) *
@@ -734,15 +730,7 @@ public theorem sum_alternating_inv_centralBinom_oddHarmonic_eq_stirling (n r : �
     apply sum_congr rfl
     intro k hk
     have hkn := Nat.le_of_lt_succ (mem_range.mp hk)
-    have hdiff : Complex.digamma (k - (-(1 / 2)) + 1) - Complex.digamma (n - (-(1 / 2)) + 1) =
-        -2 * ((oddHarmonic (n + 1) : ℂ) - (oddHarmonic (k + 1) : ℂ)) := by
-      have hn := digamma_half_add (n + 1)
-      have hk' := digamma_half_add (k + 1)
-      push_cast at hn hk'
-      rw [show (k - (-(1 / 2)) + 1 : ℂ) = 1 / 2 + ((k : ℂ) + 1) by ring,
-        show (n - (-(1 / 2)) + 1 : ℂ) = 1 / 2 + ((n : ℂ) + 1) by ring]
-      linear_combination hk' - hn
-    rw [hdiff, sub_neg_eq_add]
+    rw [digamma_diff_at_neg_half n k, sub_neg_eq_add]
     symm
     calc
       _ = ((-1 : ℂ) ^ n * (-1) ^ (n - k)) *
@@ -959,16 +947,7 @@ private theorem scaled_oddHarmonic_sum (n r : ℕ) :
         _ = _ := by ring
     · apply sum_congr rfl
       intro k _
-      have hn := digamma_half_add (n + 1)
-      have hk := digamma_half_add (k + 1)
-      push_cast at hn hk
-      have hdiff : Complex.digamma ((k : ℂ) - (-(1 / 2)) + 1) -
-          Complex.digamma ((n : ℂ) - (-(1 / 2)) + 1) =
-            -2 * ((oddHarmonic (n + 1) : ℂ) - (oddHarmonic (k + 1) : ℂ)) := by
-        rw [show ((k : ℂ) - (-(1 / 2)) + 1) = 1 / 2 + ((k : ℂ) + 1) by ring,
-          show ((n : ℂ) - (-(1 / 2)) + 1) = 1 / 2 + ((n : ℂ) + 1) by ring]
-        linear_combination hk - hn
-      rw [hdiff, sub_neg_eq_add, shiftedCoeff]
+      rw [digamma_diff_at_neg_half n k, sub_neg_eq_add, shiftedCoeff]
       ring
   rw [heq, mul_sum]
   exact sum_congr rfl fun _ _ => by ring
