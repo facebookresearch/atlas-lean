@@ -74,8 +74,12 @@ write $\Delta\omega = \omega_1 - \omega_2$ and $\Delta k = k_1 - k_2$.
    lies between $(A_1 - A_2)^2$ and $(A_1 + A_2)^2$, equals $(A_1 + A_2)^2$ when
    $\phi_1 = \phi_2$, and equals $(A_1 - A_2)^2$ when $\phi_1 - \phi_2 = \pi$.
 6. For real $\mu, \Omega, \omega, t$,
-   $(1 + \mu\cos\Omega t)\cos\omega t
-   = \cos\omega t + \frac{\mu}{2}\cos(\omega + \Omega)t + \frac{\mu}{2}\cos(\omega - \Omega)t$.
+   $(1 + \mu\cos(\Omega t))\cos(\omega t)
+   = \cos(\omega t) + \frac{\mu}{2}\cos((\omega + \Omega)t)
+   + \frac{\mu}{2}\cos((\omega - \Omega)t)$.
+
+The least-period clause in item 3, the travelling form in item 4 and the extreme values in item 5
+are derived here.
 
 Source: R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on Physics*, Vol. I,
 New Millennium Edition (Basic Books, 2010), §§48-1 to 48-3. -/
