@@ -201,18 +201,23 @@ of
 `E_{i,l} integral_0^tau exp(-delta*t) * F(I(t), alpha(t), C(t)) dt`, where `tau` is the first time
 `I <= xi`, the regime process has generator `p.generator`, and
 `dI = sisDrift p I alpha C dt + p.noise alpha * I * (1-I) dW` with Brownian motion independent of
-the regime process. Equivalently, the infimum may be taken over the source's relaxed controls.
+the regime process.
 
 Source: Tran--Yin, arXiv:2101.03261, equations (2.6)--(2.8). -/
 public def_wanted continuousValueFunction {m : ℕ} (p : Parameters m) (U : Set ℝ)
     (F : ℝ → Fin m → ℝ → ℝ) (delta xi : ℝ) : ℝ → Fin m → ℝ
 
 /-- The discrete value function `V^h(i,l)`: the infimum over admissible adapted `U`-valued chain
-controls of the expected sum, up to the first step with prevalence at most `xi`, of
-`exp (-delta * t_k) * F(I_k^h, alpha_k^h, C_k^h) * Delta t_k^h`, for the controlled chain with
-`upProbability`, `downProbability`, `regimeProbability`, `stayProbability` and `holdingTime`.
+controls of
+`E sum_{k=0}^{eta_h-1} exp(-delta*t_k) * F(I_k^h, alpha_k^h, C_k^h) * Delta t_k^h`,
+where `t_k = sum_{j<k} Delta t_j^h` and
+`eta_h = inf {n >= 0 | I_n^h <= xi}`, for the controlled chain with `upProbability`,
+`downProbability`, `regimeProbability`, `stayProbability` and `holdingTime`. The source's equation
+(3.2) prints the inconsistent range `k = 1, ..., eta_h`; the range here matches its dynamic
+programming equation and its continuous-time integral representation (3.10).
 
-Source: Tran--Yin, arXiv:2101.03261, Section 3.1, equations (3.2) and (3.3). -/
+Source: Tran--Yin, arXiv:2101.03261, Section 3.1,
+equations (3.2) and (3.3), corrected as above using equation (3.10). -/
 public def_wanted chainValueFunction {m : ℕ} (p : Parameters m) (U : Set ℝ)
     (F : ℝ → Fin m → ℝ → ℝ) (delta xi h : ℝ) : ℝ → Fin m → ℝ
 
@@ -247,7 +252,7 @@ public theorem_wanted tendsto_chainValue {m : ℕ} (p : Parameters m) (hp : p.Is
     (F : ℝ → Fin m → ℝ → ℝ)
     (hFcont : Continuous fun x : ℝ × (Fin m × ℝ) => F x.1 x.2.1 x.2.2)
     (hFnonneg : ∀ i l c, 0 ≤ F i l c) (hFbounded : ∃ K, ∀ i l c, |F i l c| ≤ K)
-    (delta xi i : ℝ) (hdelta : 0 < delta) (hxi0 : 0 < xi) (hxii : xi < i) (hi1 : i ≤ 1)
+    (delta xi i : ℝ) (hdelta : 0 < delta) (hxi0 : 0 < xi) (hxii : xi < i) (hi1 : i < 1)
     (l : Fin m) (h : ℕ → ℝ) (hhpos : ∀ n, 0 < h n) (hh0 : Tendsto h atTop (𝓝 0))
     (hreciprocal : ∀ n, ∃ N : ℕ, 0 < N ∧ h n = 1 / (N : ℝ))
     (higrid : ∀ n, IsGridPoint (h n) i) :
