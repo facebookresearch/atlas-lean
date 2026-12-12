@@ -20,21 +20,23 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# The Gouy–Chapman profile and the prescribed-charge boundary-value problem
+# The Gouy–Chapman profile and its boundary-value problems
 
 In the reduced potential `Φ` and the reduced distance `X`, the planar Poisson–Boltzmann equation
 for a `1:1` electrolyte is `Φ_XX = sinh Φ`. For `g ∈ (-1, 1)` the Gouy–Chapman profile
 `Φ(X) = 2 ln((1 + g e^{-X}) / (1 - g e^{-X}))` solves it on `[0, ∞)` and decays, with slope
 `Φ'(X) = -4 g e^{-X} / (1 - g² e^{-2X}) = -2 sinh(Φ(X) / 2)`. The surface charge `h = -Φ'(0)`
 determines `g = h / (2 + √(4 + h²))`, and the decaying solution with that charge is unique on
-`[0, ∞)`.
+`[0, ∞)`. Likewise the surface potential `Φ₀ = Φ(0)` determines `g = tanh(Φ₀ / 4)`, and the
+decaying solution with that surface potential is unique on `[0, ∞)`.
 
 The uniqueness argument uses only monotone quantities. For a decaying solution `Φ` with
 derivative `Φ'`, the combinations `ψ = Φ' + 2 sinh(Φ/2)` and `χ = Φ' - 2 sinh(Φ/2)` satisfy
 `ψ' = cosh(Φ/2) ψ` and `χ' = -cosh(Φ/2) χ`. Since `cosh ≥ 1`, `χ² e^{2X}` is nonincreasing, so
 `χ → 0`; then `ψ → 0`, and since `ψ² e^{-2X}` is nondecreasing, `ψ = 0`. Thus every decaying
 solution satisfies `Φ' = -2 sinh(Φ/2)`, the boundary slope fixes `Φ(0)`, and the square of the
-difference of two such solutions is nonincreasing because `sinh` is increasing.
+difference of two such solutions with the same surface potential is nonincreasing because `sinh`
+is increasing.
 
 ## References
 
@@ -256,39 +258,23 @@ private theorem slope_eq_of_isDecayingPBSolution {Φ Φ' : ℝ → ℝ} (hsol : 
   simp only [hψ] at hψX
   linarith
 
-/-- **Prescribed surface charge** (labelled extension of Tokmakoff, Section 6.7): for every real
-`h`, with `g = h / (2 + √(4 + h²))`, the profile `gcProfile g` has a derivative `Φ'` making it a
-decaying solution of `Φ_XX = sinh Φ` on `[0, ∞)` with `-Φ'(0) = h`, and every decaying solution
-`Φ` with derivative `Φ'` and `-Φ'(0) = h` equals `gcProfile g` on `[0, ∞)`.
+/-- For `g ∈ (-1, 1)`, the profile `gcProfile g` with its slope is a decaying solution. -/
+private theorem isDecayingPBSolution_gcProfile {g : ℝ} (hg : g ∈ Ioo (-1 : ℝ) 1) :
+    IsDecayingPBSolution (gcProfile g) (gcSlope g) :=
+  ⟨fun _ hX => ⟨(hasDerivAt_gcProfile (abs_mul_exp_neg_lt hg hX)).hasDerivWithinAt,
+    (hasDerivAt_gcSlope (abs_mul_exp_neg_lt hg hX)).hasDerivWithinAt⟩, tendsto_gcProfile g⟩
 
-Source: Tokmakoff, Section 6.7, after Gouy (1910) and Chapman (1913). -/
-public theorem existsUnique_charge (h : ℝ) :
-    (∃ Φ' : ℝ → ℝ, IsDecayingPBSolution (gcProfile (h / (2 + Real.sqrt (4 + h ^ 2)))) Φ' ∧
-        -Φ' 0 = h) ∧
-      ∀ Φ Φ' : ℝ → ℝ, IsDecayingPBSolution Φ Φ' → -Φ' 0 = h →
-        ∀ X, 0 ≤ X → Φ X = gcProfile (h / (2 + Real.sqrt (4 + h ^ 2))) X := by
-  set g := h / (2 + Real.sqrt (4 + h ^ 2)) with hg_def
-  obtain ⟨hg, hgh⟩ :=
-    MathlibExt.Biology.Biophysics.GouyChapmanWanted.potential_g_charge_bridge.2.2.1 h
-  rw [← hg_def] at hg hgh
-  have hu : ∀ X, 0 ≤ X → |g * Real.exp (-X)| < 1 := fun X hX => abs_mul_exp_neg_lt hg hX
-  have hsol : IsDecayingPBSolution (gcProfile g) (gcSlope g) :=
-    ⟨fun X hX => ⟨(hasDerivAt_gcProfile (hu X hX)).hasDerivWithinAt,
-      (hasDerivAt_gcSlope (hu X hX)).hasDerivWithinAt⟩, tendsto_gcProfile g⟩
-  have hslope0 : -gcSlope g 0 = h := by
-    rw [← hgh, gcSlope]
-    simp
-  refine ⟨⟨gcSlope g, hsol, hslope0⟩, ?_⟩
-  intro Φ Φ' hΦ hΦ0 X hX
+/-- For `g ∈ (-1, 1)`, a decaying solution that agrees with `gcProfile g` at `0` agrees with it
+on `[0, ∞)`: both satisfy `Φ' = -2 sinh(Φ/2)`, and the square of their difference is
+nonincreasing because `sinh` is increasing. -/
+private theorem eq_gcProfile_of_eq_zero {g : ℝ} (hg : g ∈ Ioo (-1 : ℝ) 1) {Φ Φ' : ℝ → ℝ}
+    (hΦ : IsDecayingPBSolution Φ Φ') (hzero : Φ 0 = gcProfile g 0) {X : ℝ} (hX : 0 ≤ X) :
+    Φ X = gcProfile g X := by
+  have hsol := isDecayingPBSolution_gcProfile hg
   have hΦslope : ∀ Y, 0 ≤ Y → Φ' Y = -(2 * Real.sinh (Φ Y / 2)) := fun Y hY =>
     slope_eq_of_isDecayingPBSolution hΦ hY
   have hGslope : ∀ Y, 0 ≤ Y → gcSlope g Y = -(2 * Real.sinh (gcProfile g Y / 2)) :=
-    fun Y hY => gcSlope_eq (hu Y hY)
-  have hzero : Φ 0 = gcProfile g 0 := by
-    have h1 := hΦslope 0 le_rfl
-    have h2 := hGslope 0 le_rfl
-    have : Real.sinh (Φ 0 / 2) = Real.sinh (gcProfile g 0 / 2) := by linarith
-    linarith [Real.sinh_injective this]
+    fun Y hY => gcSlope_eq (abs_mul_exp_neg_lt hg hY)
   have hmono : ∀ a b : ℝ, 0 ≤ (a - b) * (Real.sinh (a / 2) - Real.sinh (b / 2)) := by
     intro a b
     rcases le_total a b with hab | hab
@@ -311,6 +297,53 @@ public theorem existsUnique_charge (h : ℝ) :
   simp only [hzero, sub_self] at h
   have : (Φ X - gcProfile g X) ^ 2 = 0 := le_antisymm (by simpa using h) (sq_nonneg _)
   linarith [pow_eq_zero_iff (n := 2) (by norm_num) |>.mp this]
+
+/-- **Prescribed surface charge** (labelled extension of Tokmakoff, Section 6.7): for every real
+`h`, with `g = h / (2 + √(4 + h²))`, the profile `gcProfile g` has a derivative `Φ'` making it a
+decaying solution of `Φ_XX = sinh Φ` on `[0, ∞)` with `-Φ'(0) = h`, and every decaying solution
+`Φ` with derivative `Φ'` and `-Φ'(0) = h` equals `gcProfile g` on `[0, ∞)`.
+
+Source: Tokmakoff, Section 6.7, after Gouy (1910) and Chapman (1913). -/
+public theorem existsUnique_charge (h : ℝ) :
+    (∃ Φ' : ℝ → ℝ, IsDecayingPBSolution (gcProfile (h / (2 + Real.sqrt (4 + h ^ 2)))) Φ' ∧
+        -Φ' 0 = h) ∧
+      ∀ Φ Φ' : ℝ → ℝ, IsDecayingPBSolution Φ Φ' → -Φ' 0 = h →
+        ∀ X, 0 ≤ X → Φ X = gcProfile (h / (2 + Real.sqrt (4 + h ^ 2))) X := by
+  set g := h / (2 + Real.sqrt (4 + h ^ 2)) with hg_def
+  obtain ⟨hg, hgh⟩ :=
+    MathlibExt.Biology.Biophysics.GouyChapmanWanted.potential_g_charge_bridge.2.2.1 h
+  rw [← hg_def] at hg hgh
+  have hsol := isDecayingPBSolution_gcProfile hg
+  have hslope0 : -gcSlope g 0 = h := by
+    rw [← hgh, gcSlope]
+    simp
+  refine ⟨⟨gcSlope g, hsol, hslope0⟩, ?_⟩
+  intro Φ Φ' hΦ hΦ0 X hX
+  have hzero : Φ 0 = gcProfile g 0 := by
+    have h1 := slope_eq_of_isDecayingPBSolution hΦ le_rfl
+    have h2 := gcSlope_eq (abs_mul_exp_neg_lt hg le_rfl)
+    have : Real.sinh (Φ 0 / 2) = Real.sinh (gcProfile g 0 / 2) := by linarith
+    linarith [Real.sinh_injective this]
+  exact eq_gcProfile_of_eq_zero hg hΦ hzero hX
+
+/-- **Prescribed surface potential** (Gouy 1910, Chapman 1913; Tokmakoff, Section 6.7): for every
+real `Φ₀`, with `g = tanh(Φ₀ / 4)`, the profile `gcProfile g` (with its derivative) is a decaying
+solution of `Φ_XX = sinh Φ` on `[0, ∞)` with `Φ(0) = Φ₀`, and every decaying solution `Φ` with
+`Φ(0) = Φ₀` (and any derivative `Φ'`) equals `gcProfile g` on `[0, ∞)`.
+
+Source: Tokmakoff, Section 6.7, after Gouy (1910) and Chapman (1913). -/
+public theorem existsUnique_potential (Φ₀ : ℝ) :
+    (∃ Φ' : ℝ → ℝ, IsDecayingPBSolution (gcProfile (Real.tanh (Φ₀ / 4))) Φ') ∧
+      gcProfile (Real.tanh (Φ₀ / 4)) 0 = Φ₀ ∧
+      ∀ Φ Φ' : ℝ → ℝ, IsDecayingPBSolution Φ Φ' → Φ 0 = Φ₀ →
+        ∀ X, 0 ≤ X → Φ X = gcProfile (Real.tanh (Φ₀ / 4)) X := by
+  obtain ⟨hg, hlog⟩ :=
+    MathlibExt.Biology.Biophysics.GouyChapmanWanted.potential_g_charge_bridge.1 Φ₀
+  have hzero : gcProfile (Real.tanh (Φ₀ / 4)) 0 = Φ₀ := by
+    simpa [gcProfile] using hlog
+  refine ⟨⟨_, isDecayingPBSolution_gcProfile hg⟩, hzero, ?_⟩
+  intro Φ Φ' hΦ hΦ0 X hX
+  exact eq_gcProfile_of_eq_zero hg hΦ (hΦ0.trans hzero.symm) hX
 
 end
 
