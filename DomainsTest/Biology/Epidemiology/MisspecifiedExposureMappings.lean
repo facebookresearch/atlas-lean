@@ -22,7 +22,12 @@ exposure mapping is misspecified. The exposure probabilities of both exposures a
 expected exposure effect `τ(true, false)` is `1`, and the unbiasedness theorem
 `designExpectation_horvitzThompsonExposureEffect` of
 `Domains.Biology.Epidemiology.MisspecifiedExposureMappings` gives the expectation `1` of the
-Horvitz–Thompson estimator.
+Horvitz–Thompson estimator. With the correctly specified outcome `3 * 1[z i]` instead,
+`expectedExposureEffect_eq_of_correctlySpecified` gives `τ(true, false) = 3`.
+
+Source: F. Sävje, "Causal inference with misspecified exposure mappings: separating definitions
+and assumptions", Biometrika (2023), https://doi.org/10.1093/biomet/asad019, Definition 1,
+Section 5.1 and Lemma S4 of the supplement (arXiv:2103.06471v2).
 -/
 
 @[expose] public section
@@ -72,5 +77,17 @@ example :
       (fun i => by rw [exposureProbability_eq]; norm_num)
       (fun i => by rw [exposureProbability_eq]; norm_num),
     expectedExposureEffect_eq_one]
+
+/-- With the correctly specified outcome `3 * 1[z i]`, the expected exposure effect of being
+treated is the Aronow–Samii effect `3`. -/
+example :
+    expectedExposureEffect (n := 2) (fun _ => (1 / 4 : ℝ))
+      (fun i z => if z i then (3 : ℝ) else 0) (fun i z => z i) true false = 3 := by
+  rw [expectedExposureEffect_eq_of_correctlySpecified (fun _ => (1 / 4 : ℝ))
+      (fun i z => if z i then (3 : ℝ) else 0) (fun i z => z i)
+      (fun _ d => if d then (3 : ℝ) else 0) (fun _ _ => rfl) true false
+      (fun i => by rw [exposureProbability_eq]; norm_num)
+      (fun i => by rw [exposureProbability_eq]; norm_num)]
+  norm_num [Fin.sum_univ_two]
 
 end DomainsTest.Biology.Epidemiology.MisspecifiedExposureMappings
