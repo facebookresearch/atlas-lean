@@ -589,9 +589,6 @@ Discrete-time branching models of a tumour that acquires one additional driver m
 - [Poisson point-process limit of the first generation (Theorem 3)](first-generation-poisson-limit.md)
 - [Asymptotics of the `k`-th generation mean integral (Theorem 4)](mean-from-asymptotics.md)
 
-## Limit theorems at the recurrence of a resistant tumour
-
-
 ## Almost sure and small-mutation limits of sequential mutant populations
 
 - [Almost sure limits of sequential mutant populations](exists-ae-tendsto-cell-count.md)

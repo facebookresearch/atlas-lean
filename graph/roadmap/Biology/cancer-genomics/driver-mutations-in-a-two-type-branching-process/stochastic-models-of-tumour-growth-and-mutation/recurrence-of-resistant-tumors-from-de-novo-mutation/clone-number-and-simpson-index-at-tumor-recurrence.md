@@ -1,23 +1,86 @@
-# Clone number and Simpson index at tumour recurrence
+# Clone number and Simpson index at tumor recurrence
 
-Let the birth and death rates
-satisfy `r₀ ≥ 0`, `d₁ ≥ 0`, `λ₀ = r₀ - d₀ < 0` and `λ₁ = r₁ - d₁ > 0`, and let `0 < α < 1`.
-Under `noiseLaw`:
+**Model.** At treatment start a tumor consists of $n$ drug-sensitive cells forming a subcritical
+birth-death process $Z_0^n$ with birth rate $r_0 \ge 0$, death rate $d_0$ and net rate
+$\lambda_0 = r_0-d_0<0$. Sensitive cells produce resistant mutants at total rate
+$Z_0^n(t)n^{-\alpha}$, where $0<\alpha<1$. Each mutant founds a clone that is a supercritical
+birth-death process with birth rate $r_1$, death rate $d_1\ge0$ and net rate
+$\lambda_1=r_1-d_1>0$. Let $Z_1^n$ be the resistant population and
 
-1. the resistant population has mean `E[Z₁ⁿ(t)] = Φ₁ⁿ(t)` for every `n` and every `t ≥ 0`,
-   where `Φ₁ⁿ(t) = n^(1-α) e^(λ₁ t) (1 - e^((λ₀-λ₁) t)) / (λ₁ - λ₀)` (`meanResistant`);
-2. the solution `ζ_n` of `Φ₁ⁿ(t) = n` (`recurrenceScale`) satisfies `ζ_n ∼ (α / λ₁) log n`;
-3. for every `ε > 0` and `u < (1 - α) / 2`, `P(n^u |γ_n - ζ_n| > ε) → 0`;
-4. for every `ε > 0` and `u < min ((1 - α) / 2) (-λ₀ α / (2 λ₁))`,
-   `P(n^u |I_n(γ_n) / n^(1-α) + λ₁ / (λ₀ r₁)| > ε) → 0`;
-5. for every `ε > 0` and `u < min ((1 - α) / 2) (min (-λ₀ α / (2 λ₁)) α)`, the same holds for
-   the number `Î_n(γ_n)` of clones alive at `γ_n`;
-6. for every `ε > 0` and `u < min (α / 4) ((1 - α) / 4)`,
-   `P(n^u |n^(1-α) R_n(γ_n) - 2 r₁ (λ₁ - λ₀)² / (λ₁ (2 λ₁ - λ₀))| > ε) → 0`.
+$$
+\gamma_n=\inf\{t\ge0:Z_1^n(t)\ge n\}
+$$
 
-In items 3 to 6 the source's recurrence time is infinite when the resistant population never
-reaches `n`, so each deviation event includes that event (`¬ Recurs`).
+be the recurrence time, with $\gamma_n=\infty$ if $Z_1^n$ never reaches $n$. Let $\zeta_n$ be the
+solution of $\mathbb E[Z_1^n(t)]=n$, where
+
+$$
+\mathbb E[Z_1^n(t)]
+ =\Phi_1^n(t)
+ =\frac{n^{1-\alpha}e^{\lambda_1t}}{\lambda_1-\lambda_0}
+   \bigl(1-e^{(\lambda_0-\lambda_1)t}\bigr).
+$$
+
+Let $I_n(t)$ be the number of mutant clones born before $t$ that never go extinct,
+$\widehat I_n(t)$ the number born before $t$ and alive at $t$, and
+$R_n(t)=\sum_i(X_{i,n}(t)/Z_1^n(t))^2$ the Simpson index of resistant clone sizes
+$X_{i,n}(t)$, with $R_n(t)=0$ when $Z_1^n(t)=0$. Under the model's stochastic noise law:
+
+1. $\mathbb E[Z_1^n(t)]=\Phi_1^n(t)$ for every $n$ and every $t\ge0$;
+2. $\zeta_n\sim(\alpha/\lambda_1)\log n$;
+3. for every $\varepsilon>0$ and $u<(1-\alpha)/2$,
+   $$\mathbb P\!\left(n^u|\gamma_n-\zeta_n|>\varepsilon\right)\longrightarrow0;$$
+4. for every $\varepsilon>0$ and
+   $u<\min\{(1-\alpha)/2,-\lambda_0\alpha/(2\lambda_1)\}$,
+   $$
+   \mathbb P\!\left(
+     n^u\left|\frac{I_n(\gamma_n)}{n^{1-\alpha}}+
+       \frac{\lambda_1}{\lambda_0r_1}\right|>\varepsilon\right)\longrightarrow0;
+   $$
+5. the same limit holds with $\widehat I_n(\gamma_n)$ in place of $I_n(\gamma_n)$ for every
+   $\varepsilon>0$ and
+   $u<\min\{(1-\alpha)/2,-\lambda_0\alpha/(2\lambda_1),\alpha\}$;
+6. for every $\varepsilon>0$ and $u<\min\{\alpha/4,(1-\alpha)/4\}$,
+   $$
+   \mathbb P\!\left(
+     n^u\left|n^{1-\alpha}R_n(\gamma_n)-
+       \frac{2r_1(\lambda_1-\lambda_0)^2}{
+         \lambda_1(2\lambda_1-\lambda_0)}\right|>\varepsilon\right)\longrightarrow0.
+   $$
+
+In items 3–6 each deviation event also includes $\{\gamma_n=\infty\}$.
+
+## Remarks
+
+The source's claims beyond the statement above. Corollary 1 states: “For any $\varepsilon>0$,
+$u<\min\{(1-\alpha)/2,-\lambda_0\alpha/(2\lambda_1)\}$, we have”
+
+$$
+\mathbb P\!\left(
+  n^u\left|\frac{\widehat I_n(\gamma_n)}{n^{1-\alpha}}+
+    \frac{\lambda_1}{\lambda_0r_1}\right|>\varepsilon\right)\longrightarrow0
+$$
+
+(arXiv:2403.13081v1, Section 3.1, Eq. (3.3)). Theorem 3 states: “For any $\varepsilon>0$,
+$\alpha<1$, $u<\min\{(1-\alpha)/4,(\lambda_1-\lambda_0)\alpha/(2\lambda_1)\}$, we have”
+
+$$
+\mathbb P\!\left(
+  n^u\left|n^{1-\alpha}R_n(\gamma_n)-
+    \frac{2r_1(\lambda_1-\lambda_0)^2}{
+      \lambda_1(2\lambda_1-\lambda_0)}\right|>\varepsilon\right)\longrightarrow0
+$$
+
+(arXiv:2403.13081v1, Section 3.1, Eq. (3.6)). The source's proofs give only the ranges in the
+statement above: Lemma 5 of Section 6.4 assumes $u<\min\{\alpha/4,(1-\alpha)/4\}$, and the
+Proposition 1 bound used for Corollary 1 also needs $u<\alpha$.
 
 ## Sources
 
-- K. Leder, R. Sun, Z. Wang and X. Zhang, *Parameter estimation from single patient, single time-point sequencing data of recurrent tumors*, Journal of Mathematical Biology 89(5) (2024), 51, <https://doi.org/10.1007/s00285-024-02149-x>; numbering from arXiv:2403.13081v1: Section 2.1 and Eq. (2.1) with `β = 1` (model and recurrence time), Section 2.2 and Eq. (2.2) (clone numbers and Simpson index), Section 2.3 and Eq. (2.3) (`Φ₁ⁿ`, `ζ_n`), Theorem 1 and Eq. (3.1) (item 3), Theorem 2 and Eq. (3.2) (item 4), Corollary 1, Eq. (3.3) and Proposition 1 (item 5), Theorem 3, Eq. (3.6) and Lemma 5 of Section 6.4 (item 6).
+- K. Leder, R. Sun, Z. Wang and X. Zhang, *Parameter estimation from single patient, single
+  time-point sequencing data of recurrent tumors*, Journal of Mathematical Biology 89(5) (2024),
+  51, <https://doi.org/10.1007/s00285-024-02149-x>; numbering from arXiv:2403.13081v1: Section 2.1
+  and Eq. (2.1) with $\beta=1$ (model and recurrence time), Section 2.2 and Eq. (2.2) (clone numbers
+  and Simpson index), Section 2.3 and Eq. (2.3) ($\Phi_1^n$, $\zeta_n$), Theorem 1 and Eq. (3.1)
+  (item 3), Theorem 2 and Eq. (3.2) (item 4), Corollary 1, Eq. (3.3) and Proposition 1 (item 5),
+  Theorem 3, Eq. (3.6) and Lemma 5 of Section 6.4 (item 6).
