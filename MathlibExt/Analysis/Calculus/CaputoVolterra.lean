@@ -83,9 +83,9 @@ private theorem weighted_nonneg_of_tails {a b : ℝ} {w f : ℝ → ℝ} (hab : 
   have hW n : MonotoneOn (W n) (Icc a b) := by
     intro x hx y hy hxy
     by_cases h : y < b
-    · simp only [W, if_pos h, if_pos (hxy.trans_lt h)]
+    · simp only [W, ite_eq_left h, ite_eq_left (hxy.trans_lt h)]
       exact min_le_min_right _ (hw ⟨hx.1, hxy.trans_lt h⟩ ⟨hy.1, h⟩ hxy)
-    · simp only [W, if_neg h]
+    · simp only [W, ite_eq_right h]
       split_ifs <;> simp
   have hpos n : 0 ≤ ∫ s in a..b, W n s * f s := by
     have h₀ : 0 ≤ W n a := by simp [W, hab, ha]
@@ -93,7 +93,7 @@ private theorem weighted_nonneg_of_tails {a b : ℝ} {w f : ℝ → ℝ} (hab : 
       hab.le h₀ (hW n) hf
     rw [he]
     exact mul_nonneg (h₀.trans (hW n ⟨le_rfl, hab.le⟩ ⟨hab.le, le_rfl⟩ hab.le)) (hF c hc)
-  apply le_of_tendsto_of_tendsto' tendsto_const_nhds _ hpos
+  refine le_of_tendsto_of_tendsto' (l := atTop (α := ℕ)) tendsto_const_nhds ?_ hpos
   apply intervalIntegral.tendsto_integral_filter_of_dominated_convergence
     (fun s => ‖w s * f s‖)
   · apply Eventually.of_forall
@@ -107,7 +107,7 @@ private theorem weighted_nonneg_of_tails {a b : ℝ} {w f : ℝ → ℝ} (hab : 
     rw [uIoc_of_le hab.le] at hs
     have hsb := lt_of_le_of_ne hs.2 hne
     have hw₀ := ha.trans (hw ⟨le_rfl, hab⟩ ⟨hs.1.le, hsb⟩ hs.1.le)
-    simp only [W, if_pos hsb, norm_mul, Real.norm_eq_abs]
+    simp only [W, ite_eq_left hsb, norm_mul, Real.norm_eq_abs]
     rw [abs_of_nonneg (le_min hw₀ (Nat.cast_nonneg n)), abs_of_nonneg hw₀]
     exact mul_le_mul_of_nonneg_right (min_le_left ..) (abs_nonneg _)
   · exact hI.norm
@@ -183,9 +183,11 @@ theorem HasCaputoDerivAt.volterra {g x : ℝ → ℝ} {u t v b : ℝ} (hx : HasC
   have hPd s hs := potential_deriv hb (hxpos s hs) hg hp
   have ht' : t ∈ Icc 0 t := ⟨ht.le, le_rfl⟩
   by_cases h1 : u = 1
-  · rw [if_pos h1] at hx
-    exact ⟨_, ⟨ht, by simpa only [if_pos h1] using (hPd t ht').comp t hx⟩, le_rfl⟩
-  rw [if_neg h1] at hx
+  · rw [ite_eq_left h1] at hx
+    refine ⟨D t * v, ⟨ht, ?_⟩, le_rfl⟩
+    rw [ite_eq_left h1]
+    exact (hPd t ht').comp t hx
+  rw [ite_eq_right h1] at hx
   obtain ⟨hu, hu', hxd, hi, rfl⟩ := hx
   let y := fun s => P (x s)
   let k := fun s => (t - s) ^ (-u)
@@ -203,8 +205,8 @@ theorem HasCaputoDerivAt.volterra {g x : ℝ → ℝ} {u t v b : ℝ} (hx : HasC
     change D s * (k s * deriv x s) = k s * deriv y s
     rw [(hy s hs).deriv]
     ring
-  refine ⟨_, ⟨ht, ?_⟩, ?_⟩
-  · rw [if_neg h1]
+  refine ⟨(1 / Real.Gamma (1 - u)) * (∫ s in (0 : ℝ)..t, k s * deriv y s), ⟨ht, ?_⟩, ?_⟩
+  · rw [ite_eq_right h1]
     exact ⟨hu, hu', fun s hs => (hy s hs).differentiableAt.differentiableWithinAt, hyi, rfl⟩
   let F := fun s => D t * x s - y s
   let f := fun s => D t * deriv x s - deriv y s
