@@ -24,20 +24,7 @@ consequence of the stipulated constitutive function, not a theorem printed by th
 experimental electrode realizes every current. Coupling the activation overpotential to mass transport, ohmic losses and
 degradation is outside this node and belongs in separate nodes.
 
-## Context
-
-Undergraduate electrochemistry. Inverting Butler–Volmer is how battery and fuel-cell models turn an imposed current into an activation voltage loss; the symmetric case $\alpha=1/2$ is the common default. The slope of $j$ at $\eta=0$ is on the [linear-response page](butler-volmer-linear-response.md), and the behaviour at large overpotential on the [Tafel asymptotes page](butler-volmer-tafel-asymptotes.md).
-
-## Depends on
-
-- [Butler–Volmer equation](butler-volmer-equation.md)
-
-## Proof depends on
-
-- [Mean value theorem for real functions](../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md)
-- [Intermediate value theorem](../../../Analysis/real-functions/continuity-and-functional-equations/intermediate-value-theorem.md)
-
-## Expansion
+## Remarks
 
 **General fixed-model statement retained for expansion (mandatory).** Fix $j_0>0$, $\alpha_a>0$, $\alpha_c>0$, $n\ge1$,
 $T>0$ and $f=F/(RT)$ with $F,R>0$, all independent of $\eta$; neither equality nor complementarity of the coefficients is
@@ -66,7 +53,9 @@ $$\eta(\bar j)=\frac{1}{\alpha nf}\operatorname{arsinh}\!\Big(\frac{\bar j}{2j_0
 
 With $\alpha=1/2$, $\alpha nf=nF/(2RT)$, which gives the formula of the main statement.
 
-Step 2 needs the limit $e^s\to+\infty$ as $s\to+\infty$ (in Mathlib `Real.tendsto_exp_atTop`), and step 4 needs the inverse pair $\sinh$, $\operatorname{arsinh}$ (in Mathlib `Real.sinh_bijective`, `Real.sinh_arsinh`, `Real.arsinh_sinh`). A good expansion adds pages for these two facts. It must also account for the general fixed-model statement above: a declaration covering only $\alpha_a=\alpha_c=1/2$, or only equal coefficients, does not complete this page.
+## Context
+
+Undergraduate electrochemistry. Inverting Butler–Volmer is how battery and fuel-cell models turn an imposed current into an activation voltage loss; the symmetric case $\alpha=1/2$ is the common default. The slope of $j$ at $\eta=0$ is on the [linear-response page](butler-volmer-linear-response.md), and the behaviour at large overpotential on the [Tafel asymptotes page](butler-volmer-tafel-asymptotes.md).
 
 ## Sources
 

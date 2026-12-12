@@ -78598,6 +78598,7 @@
 "Domains.Chemistry.Kinetics.ButlerVolmer.complementary_coefficients": "170f3660ecfd616f",
 "Domains.Chemistry.Kinetics.ButlerVolmer.deriv_netCurrentDensity_zero": "8c88a67e90a14e1c",
 "Domains.Chemistry.Kinetics.ButlerVolmer.hasDerivAt_netCurrentDensity": "4d634ea02ce54ce0",
+"Domains.Chemistry.Kinetics.ButlerVolmer.inverse_of_butlerVolmer_relation": "a0fa8dcea1d15a40",
 "Domains.Chemistry.Kinetics.ButlerVolmer.netCurrentDensity": "9649c6d9f246848a",
 "Domains.Chemistry.Kinetics.ButlerVolmer.netCurrentDensity_eq_add": "7583fc6d19d387c2",
 "Domains.Chemistry.Kinetics.ButlerVolmer.netCurrentDensity_eq_zero_iff": "7324182aa260d093",
