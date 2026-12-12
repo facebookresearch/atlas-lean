@@ -18,6 +18,12 @@ observation-based strategy $\pi$ of player $2$ (Adam) gives the objective positi
 In contrast, the source shows that, for pure strategies, positive winning of reachability games is decidable when Adam is perfectly informed, and almost-sure winning of
 Büchi games is decidable when Adam is perfectly informed or more informed than Eve.
 
+## Proof
+
+Item 2 is the theorem on [almost-sure coBüchi and positive Büchi winning with blind pure strategies](blind-pure-strategies-make-almost-sure-cobuchi-undecidable.md): it holds even when Eve observes nothing and Adam has a single action.
+
+For item 1, take a [probabilistic automaton game](probabilistic-automaton-games-and-the-value-1-problem.md) $\mathbb{G}$. By the [modified Hide-or-Run game](the-modified-hide-or-run-game-encodes-the-value-1-problem.md), Eve positively wins the safety game $\mathbb{G}'_{HR}$, in which all states are indistinguishable for her, if and only if in $\mathbb{G}$ she has strategies winning with probability arbitrarily close to $1$; and since its final states are sinks, the same holds for the coBüchi objective with the same final states. Since it is undecidable whether such strategies exist in $\mathbb{G}$, which reduces from the value $1$ problem for probabilistic automata, it is undecidable whether Eve positively wins a safety game, or a coBüchi game, even if all states look the same to her.
+
 ## Depends on
 
 - [Partial-observation stochastic games](partial-observation-stochastic-games-and-qualita.md)
@@ -31,15 +37,9 @@ Büchi games is decidable when Adam is perfectly informed or more informed than 
 
 ## Proof depends on
 
-- [The value-1 problem for probabilistic automata is undecidable](../../../regular-languages/automata-and-expressions/weighted-automata-and-rational-series/value-1-problem-for-probabilistic-automata.md)
-
-## Expansion
-
-Item 2 is immediate from the undecidability of emptiness for probabilistic Büchi automata under the positive semantics and for probabilistic coBüchi automata under the almost-sure
-semantics (Baier, Bertrand and Größer): a blind Eve playing alone chooses an infinite input word. For item 1, the proof combines a game built from a probabilistic automaton on finite
-words, in which Eve plays a word and then a stop action, with the concurrent safety game Hide-or-Run, in which a hiding Adam must eventually run and Eve wins only with a correctly
-timed throw. Eve positively wins the combined safety game exactly when the probabilistic automaton accepts words with probability arbitrarily close to $1$, so the value 1 problem
-reduces to it.
+- [Almost-sure coBüchi and positive Büchi winning with blind pure strategies are undecidable](blind-pure-strategies-make-almost-sure-cobuchi-undecidable.md)
+- [Probabilistic automaton games and the value-1 problem](probabilistic-automaton-games-and-the-value-1-problem.md)
+- [Positive winning of the modified Hide-or-Run game encodes the value-1 problem](the-modified-hide-or-run-game-encodes-the-value-1-problem.md)
 
 ## Sources
 
