@@ -8,8 +8,6 @@ $$
 U \cap B(x^0, r) = \bigl\{ x \in B(x^0, r) : x_n > \gamma(x') \bigr\}.
 $$
 
-Equivalently, there is a local $C^k$ (or $C^{k,\alpha}$) diffeomorphism straightening $\partial U \cap B(x^0, r)$ onto a piece of the hyperplane $\{y_n = 0\}$ and mapping $U \cap B(x^0, r)$ into $\{y_n > 0\}$.
-
 ## Expansion
 
 Statement prerequisites:
