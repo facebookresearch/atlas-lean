@@ -34,8 +34,8 @@ selection–mutation equation `∂t n - σ Δn = n (a(t, x) - ρ(t))` with `ρ(t
 
 S. Figueroa Iglesias and S. Mirrahimi, "Long time evolutionary dynamics of
 phenotypically structured populations in time-periodic environments", SIAM Journal on
-Mathematical Analysis (2018), Section 1.3 (Propositions 1–2 and Remark 3) and Section 2,
-https://doi.org/10.1137/18M1175185.
+Mathematical Analysis 50(5) (2018), 5537–5568, Section 1.2 (hypotheses), Section 1.3
+(Propositions 1–2 and Remark 3) and Section 2, https://doi.org/10.1137/18M1175185.
 -/
 
 @[expose] public section
@@ -45,20 +45,40 @@ namespace WantedExt.Biology.TimeAveragedFittestTraitWanted
 open Filter MeasureTheory Set
 open scoped BoundedContinuousFunction Topology
 
-/-- The space `ℝ^d` of phenotypical traits. -/
+/-- The space `ℝ^d` of phenotypical traits.
+
+Source: S. Figueroa Iglesias and S. Mirrahimi, "Long time evolutionary dynamics of
+phenotypically structured populations in time-periodic environments", SIAM Journal on
+Mathematical Analysis 50(5) (2018), 5537–5568, Section 1.1, problem (1),
+https://doi.org/10.1137/18M1175185. -/
 abbrev Trait (d : ℕ) := EuclideanSpace ℝ (Fin d)
 
-/-- The population size `ρ(t) = ∫ n(t, x) dx` of a trait density `n`. -/
+/-- The population size `ρ(t) = ∫ n(t, x) dx` of a trait density `n`.
+
+Source: S. Figueroa Iglesias and S. Mirrahimi, "Long time evolutionary dynamics of
+phenotypically structured populations in time-periodic environments", SIAM Journal on
+Mathematical Analysis 50(5) (2018), 5537–5568, Section 1.1, problem (1),
+https://doi.org/10.1137/18M1175185. -/
 noncomputable def populationSize {d : ℕ} (n : ℝ → Trait d → ℝ) (t : ℝ) : ℝ := ∫ x, n t x
 
-/-- The time average `ā(x) = (1 / T) ∫₀ᵀ a(t, x) dt` of a growth rate over one period. -/
+/-- The time average `ā(x) = (1 / T) ∫₀ᵀ a(t, x) dt` of a growth rate over one period.
+
+Source: S. Figueroa Iglesias and S. Mirrahimi, "Long time evolutionary dynamics of
+phenotypically structured populations in time-periodic environments", SIAM Journal on
+Mathematical Analysis 50(5) (2018), 5537–5568, Section 1.2,
+https://doi.org/10.1137/18M1175185. -/
 noncomputable def timeAverage {d : ℕ} (T : ℝ) (a : ℝ → Trait d → ℝ) (x : Trait d) : ℝ :=
   (1 / T) * ∫ t in (0 : ℝ)..T, a t x
 
 /-- A forward solution of the selection equation without mutation,
 `∂t n = n (a(t, x) - ρ(t))` on `[0, ∞) × ℝ^d` with `ρ(t) = ∫ n(t, x) dx` and `n(0, ·) = n₀`.
 Each trait evolves by an ordinary differential equation coupled to the others through the
-total size only, so no regularity in the trait variable is required. -/
+total size only.
+
+Source: S. Figueroa Iglesias and S. Mirrahimi, "Long time evolutionary dynamics of
+phenotypically structured populations in time-periodic environments", SIAM Journal on
+Mathematical Analysis 50(5) (2018), 5537–5568, Section 1.3, problem (2),
+https://doi.org/10.1137/18M1175185. -/
 def IsSolutionWithoutMutation {d : ℕ} (a : ℝ → Trait d → ℝ) (n₀ : Trait d → ℝ)
     (n : ℝ → Trait d → ℝ) : Prop :=
   n 0 = n₀ ∧
@@ -67,22 +87,34 @@ def IsSolutionWithoutMutation {d : ℕ} (a : ℝ → Trait d → ℝ) (n₀ : Tr
     HasDerivWithinAt (fun s => n s x) (n t x * (a t x - populationSize n t)) (Ici 0) t
 
 /-- A classical forward solution of the selection–mutation equation with mutation rate `σ`,
-`∂t n - σ Δn = n (a(t, x) - ρ(t))` on `[0, ∞) × ℝ^d` with `ρ(t) = ∫ n(t, x) dx` and
-`n(0, ·) = n₀`; each time slice is integrable and twice continuously differentiable, so that
-its Laplacian and the population size are defined. -/
+`∂t n - σ Δn = n (a(t, x) - ρ(t))` on `(0, ∞) × ℝ^d` with `ρ(t) = ∫ n(t, x) dx`, with initial
+value `n₀`: `n(0, ·) = n₀` and `∫ |n(t, x) - n₀(x)| dx → 0` as `t → 0⁺`; `n` is nonnegative and
+bounded on `[0, τ] × ℝ^d` for every `τ`, and each later time slice is integrable and twice
+continuously differentiable, so that its Laplacian and the population size are defined.
+
+Source: S. Figueroa Iglesias and S. Mirrahimi, "Long time evolutionary dynamics of
+phenotypically structured populations in time-periodic environments", SIAM Journal on
+Mathematical Analysis 50(5) (2018), 5537–5568, Section 1.1, problem (1),
+https://doi.org/10.1137/18M1175185. -/
 def IsSolution {d : ℕ} (σ : ℝ) (a : ℝ → Trait d → ℝ) (n₀ : Trait d → ℝ)
     (n : ℝ → Trait d → ℝ) : Prop :=
   n 0 = n₀ ∧
-  (∀ t ∈ Ici (0 : ℝ), Integrable (n t) ∧ ContDiff ℝ 2 (n t)) ∧
-  ∀ (x : Trait d), ∀ t ∈ Ici (0 : ℝ),
-    HasDerivWithinAt (fun s => n s x)
-      (σ * Laplacian.laplacian (n t) x + n t x * (a t x - populationSize n t)) (Ici 0) t
+  Tendsto (fun t => ∫ x, |n t x - n₀ x|) (𝓝[>] 0) (𝓝 0) ∧
+  (∀ τ : ℝ, ∃ C : ℝ, ∀ t ∈ Icc (0 : ℝ) τ, ∀ x : Trait d, 0 ≤ n t x ∧ n t x ≤ C) ∧
+  (∀ t ∈ Ioi (0 : ℝ), Integrable (n t) ∧ ContDiff ℝ 2 (n t)) ∧
+  ∀ (x : Trait d), ∀ t ∈ Ioi (0 : ℝ),
+    HasDerivAt (fun s => n s x)
+      (σ * Laplacian.laplacian (n t) x + n t x * (a t x - populationSize n t)) t
 
 /-- A positive `T`-periodic eigenpair `(λ, p)` of the periodic parabolic problem
 `∂t p - σ Δp - a(t, x) p = λ p` on `[0, ∞) × ℝ^d`, with `p > 0` and `T`-periodic in time, each
 time slice integrable and twice continuously differentiable, so that its Laplacian and the
-normalizing integral are defined. Under the decay condition `a + λ ≤ -δ < 0` outside a ball,
-the source shows that such a pair is unique, so it is the principal eigenpair. -/
+normalizing integral are defined.
+
+Source: S. Figueroa Iglesias and S. Mirrahimi, "Long time evolutionary dynamics of
+phenotypically structured populations in time-periodic environments", SIAM Journal on
+Mathematical Analysis 50(5) (2018), 5537–5568, Section 1.3, problem (5),
+https://doi.org/10.1137/18M1175185. -/
 def IsPeriodicEigenpair {d : ℕ} (σ T : ℝ) (a : ℝ → Trait d → ℝ) (lam : ℝ)
     (p : ℝ → Trait d → ℝ) : Prop :=
   (∀ t (x : Trait d), 0 < p t x) ∧
@@ -92,16 +124,31 @@ def IsPeriodicEigenpair {d : ℕ} (σ T : ℝ) (a : ℝ → Trait d → ℝ) (la
     HasDerivWithinAt (fun s => p s x)
       (σ * Laplacian.laplacian (p t) x + (a t x + lam) * p t x) (Ici 0) t
 
-/-- The normalized profile `P(t, x) = p(t, x) / ∫ p(t, y) dy` of a periodic eigenfunction. -/
+/-- The normalized profile `P(t, x) = p(t, x) / ∫ p(t, y) dy` of a periodic eigenfunction.
+
+Source: S. Figueroa Iglesias and S. Mirrahimi, "Long time evolutionary dynamics of
+phenotypically structured populations in time-periodic environments", SIAM Journal on
+Mathematical Analysis 50(5) (2018), 5537–5568, Section 1.3, Equation (7),
+https://doi.org/10.1137/18M1175185. -/
 noncomputable def normalizedProfile {d : ℕ} (p : ℝ → Trait d → ℝ) (t : ℝ) (x : Trait d) : ℝ :=
   p t x / ∫ y, p t y
 
 /-- The growth rate `Q(t) = ∫ a(t, y) p(t, y) dy / ∫ p(t, y) dy` averaged over the normalized
-profile of a periodic eigenfunction. -/
+profile of a periodic eigenfunction.
+
+Source: S. Figueroa Iglesias and S. Mirrahimi, "Long time evolutionary dynamics of
+phenotypically structured populations in time-periodic environments", SIAM Journal on
+Mathematical Analysis 50(5) (2018), 5537–5568, Section 1.3, Equation (7),
+https://doi.org/10.1137/18M1175185. -/
 noncomputable def profileGrowthRate {d : ℕ} (a p : ℝ → Trait d → ℝ) (t : ℝ) : ℝ :=
   (∫ y, a t y * p t y) / ∫ y, p t y
 
-/-- `ϱ` is a positive `T`-periodic solution of the logistic equation `ϱ' = ϱ (b - ϱ)`. -/
+/-- `ϱ` is a positive `T`-periodic solution of the logistic equation `ϱ' = ϱ (b - ϱ)`.
+
+Source: S. Figueroa Iglesias and S. Mirrahimi, "Long time evolutionary dynamics of
+phenotypically structured populations in time-periodic environments", SIAM Journal on
+Mathematical Analysis 50(5) (2018), 5537–5568, Section 1.3, problem (3),
+https://doi.org/10.1137/18M1175185. -/
 def IsPeriodicLogisticSolution (T : ℝ) (b ϱ : ℝ → ℝ) : Prop :=
   (∀ t, 0 < ϱ t) ∧ Function.Periodic ϱ T ∧ ∀ t, HasDerivAt ϱ (ϱ t * (b t - ϱ t)) t
 
@@ -128,8 +175,12 @@ selection–mutation equation `∂t n - σ Δn = n (a(t, x) - ρ(t))` with `ρ(t
 Each regime carries its own extra hypotheses as the antecedent of its clause, since the
 source assumes `(H4)`–`(H6)` only without mutation and `(H5σ)` only with mutation.
 Conventions: `a` is read as continuous in time, which the time averages and the limiting
-logistic equation need and which the source's setting takes for granted; membership of `n₀`
-and `a` in `W^{3,∞}` is read as bounds on the classical derivatives up to order three; weak
+logistic equation need and which the source's setting takes for granted; a bound on `n₀` in
+`W^{3,∞}` is read as a bound on its derivatives up to order two and on the Lipschitz
+constant of its second derivative, and one on `a`, which is `C³` in the trait, as a bound on
+its classical derivatives up to order three; with mutation, a solution is classical at
+positive times, takes its initial value in `L¹`, and is nonnegative and bounded on each
+bounded interval of time, the class in which the source's solution is the only one; weak
 convergence as measures is tested against bounded continuous functions, the normalized
 densities and their limit being probability measures; and `‖·‖_∞` convergence is written as a
 uniform bound eventually in time. The eigenpair is taken as given rather than constructed, so
@@ -143,8 +194,9 @@ its normalization cannot converge to the Dirac mass at `xm`. A datum continuous 
 
 Source: S. Figueroa Iglesias and S. Mirrahimi, "Long time evolutionary dynamics of
 phenotypically structured populations in time-periodic environments", SIAM Journal on
-Mathematical Analysis (2018), Section 1.3 (hypotheses (H1)–(H6), (H5σ), Propositions 1–2
-and Remark 3) and Section 2, https://doi.org/10.1137/18M1175185. -/
+Mathematical Analysis 50(5) (2018), 5537–5568, Section 1.2 (hypotheses (H1)–(H6)),
+Section 1.3 ((H5σ), Propositions 1–2 and Remark 3) and Section 2,
+https://doi.org/10.1137/18M1175185. -/
 public theorem_wanted selection_of_time_averaged_fittest_trait {d : ℕ}
     (T : ℝ) (hT : 0 < T) (a : ℝ → Trait d → ℝ) (n₀ : Trait d → ℝ) (xm : Trait d)
     (haperiodic : ∀ x : Trait d, Function.Periodic (fun t => a t x) T)
@@ -159,7 +211,8 @@ public theorem_wanted selection_of_time_averaged_fittest_trait {d : ℕ}
     ((∀ v : Trait d, v ≠ 0 → iteratedFDeriv ℝ 2 (timeAverage T a) xm ![v, v] < 0) →
       (∃ δ R₀ : ℝ, 0 < δ ∧ 0 < R₀ ∧
         ∀ t ∈ Ici (0 : ℝ), ∀ x : Trait d, R₀ ≤ ‖x‖ → a t x ≤ -δ) →
-      (ContDiff ℝ 3 n₀ ∧ ∃ M : ℝ, ∀ k ≤ 3, ∀ x : Trait d, ‖iteratedFDeriv ℝ k n₀ x‖ ≤ M) →
+      (ContDiff ℝ 2 n₀ ∧ ∃ M : ℝ, (∀ k ≤ 2, ∀ x : Trait d, ‖iteratedFDeriv ℝ k n₀ x‖ ≤ M) ∧
+        ∀ x y : Trait d, ‖iteratedFDeriv ℝ 2 n₀ x - iteratedFDeriv ℝ 2 n₀ y‖ ≤ M * ‖x - y‖) →
       (∃ d₁ : ℝ, ∀ k ≤ 3, ∀ t, ∀ x : Trait d, ‖iteratedFDeriv ℝ k (a t) x‖ ≤ d₁) →
       (∀ r : ℝ, 0 < r → 0 < ∫ x in Metric.ball xm r, n₀ x) →
       ∀ n : ℝ → Trait d → ℝ, IsSolutionWithoutMutation a n₀ n →
