@@ -184,11 +184,11 @@ noncomputable def countSumLaw {E : Type*} [AddMonoid E] [MeasurableSpace E] (μ 
   | 0 => Measure.dirac 0
   | n + 1 => countSumLaw μ n ∗ μ
 
-/-- Every finite convolution power of a probability law on a countable discrete additive monoid
+/-- Every finite convolution power of a probability law on a measurable additive monoid
 is a probability law, including the empty sum.
 
 Sources: normalization of convolution. -/
-instance {E : Type*} [AddMonoid E] [MeasurableSpace E] [DiscreteMeasurableSpace E] [Countable E]
+instance {E : Type*} [AddMonoid E] [MeasurableSpace E]
     (μ : Measure E) [IsProbabilityMeasure μ] (n : ℕ) : IsProbabilityMeasure (countSumLaw μ n) := by
   induction n with
   | zero => unfold countSumLaw; infer_instance

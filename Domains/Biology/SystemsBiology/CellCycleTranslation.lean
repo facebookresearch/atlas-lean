@@ -152,6 +152,47 @@ instance (c : SystemsBiology.ReplicatingCellCycle) (k t : ℝ≥0) (B : Measure 
   unfold translationLaw
   infer_instance
 
+/-- At time zero the joint independent-molecule construction returns the entire input newborn
+law, including arbitrary dependence between the mRNA and protein counts. No moment assumptions
+are needed. The degradation rate is positive and transcription and translation rates nonnegative.
+
+Sources: initial condition of the reaction model in Cloez et al., §4.1, arXiv:1706.09163v1. -/
+theorem translationLaw_zero (c : SystemsBiology.ReplicatingCellCycle) (k : ℝ≥0)
+    (B : Measure (ℕ × ℕ)) : c.translationLaw k 0 B = B := by
+  have hg : 0 < (c.degradation : ℝ) := by exact_mod_cast c.degradation_pos
+  let := isProbabilityMeasure_expMeasure hg
+  have h0 : expMeasure c.degradation (Iic 0) = 0 := by
+    rw [← ofReal_cdf, cdf_expMeasure_eq hg]; simp
+  have hpos : ∀ᵐ l ∂expMeasure c.degradation, 0 < l := by
+    rw [ae_iff]; simpa only [not_lt, Set.Iic] using h0
+  have hT : c.transcriptKernel k 0 = Measure.dirac (1,0) := by
+    rw [transcriptKernel, Kernel.comp_apply, Kernel.prod_apply, Kernel.id_apply, Kernel.const_apply,
+      Measure.dirac_prod, Measure.bind_map measurable_prodMk_left.aemeasurable
+        (translationMark k).aemeasurable]
+    have he : (fun l : ℝ => translationMark k (0,l)) =ᵐ[expMeasure c.degradation]
+        (fun _ => Measure.dirac (1,0)) := by
+      filter_upwards [hpos] with l hl
+      change (if _ then _ else _) = _
+      simp [hl, poissonMeasure_zero]
+    rw [Measure.bind_congr_right he]
+    ext1 s hs
+    simp
+  have hI : packetSumKernel (c.immigrantMarkLaw k 0) ∘ₘ poissonMeasure 0 = Measure.dirac 0 := by
+    rw [poissonMeasure_zero]
+    exact Measure.dirac_bind (packetSumKernel (c.immigrantMarkLaw k 0)).measurable 0
+  have hS (n : ℕ) : countSumLaw (Measure.dirac (1, 0) : Measure (ℕ × ℕ)) n =
+      Measure.dirac (n, 0) := by
+    induction n with
+    | zero => rfl
+    | succ n ih => rw [countSumLaw, ih, Measure.dirac_conv_dirac]; rfl
+  have hK (z : ℕ × ℕ) : c.translationKernel k 0 z = Measure.dirac z := by
+    change Measure.dirac (0,z.2) ∗ countSumLaw _ z.1 ∗
+      (packetSumKernel (c.immigrantMarkLaw k 0) ∘ₘ poissonMeasure (c.transcription * 0)) = _
+    rw [mul_zero, hI, hT, hS, Measure.conv_dirac_zero, Measure.dirac_conv_dirac]
+    congr 1; ext <;> simp
+  change B.bind (c.translationKernel k 0) = B
+  rw [Measure.bind_congr_right (ae_of_all B hK), Measure.bind_dirac]
+
 private def projection (a b : ℝ) : (ℕ × ℕ) →+ ℝ where
   toFun z := a * z.1 + b * z.2
   map_zero' := by simp
