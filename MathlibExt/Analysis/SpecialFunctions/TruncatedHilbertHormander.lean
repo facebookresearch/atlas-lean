@@ -24,8 +24,9 @@ $|x|\ge2|y|$ we have $\frac{|x|}2\le|x-y|\le\frac{3|x|}2$, so:
   \frac{|y|}{\pi|x||x-y|}\le\frac{2|y|}{\pi x^2}$;
 * if exactly one of them does, the difference is at most $\frac2{\pi|x|}$ and $|x|$ lies in
   $[\frac{2\varepsilon}3,2\varepsilon]$ or in $[\frac{2N}3,2N]$.
-The first bound integrates to at most $2$ over $|x|\ge2|y|$, and each shell term to
-$\frac4\pi\log3$, whatever $\varepsilon$, $N$ and $y$ are.
+For $y\ne0$ the proof bounds the first case by $\frac{2a}{\pi(a^2+x^2)}$ with $a=2|y|$, which
+integrates to $2$ over $\mathbb R$; each shell term integrates to $\frac4\pi\log3$ whenever
+$\varepsilon>0$ and $N>0$.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, p. 360.
 -/
