@@ -61,6 +61,7 @@ notation. -/
 public def zeroInterval (k : ℕ) : Finset ℤ :=
   (Finset.range k).image (fun i : ℕ => (i : ℤ))
 
+set_option maxRecDepth 10000 in
 /-- **The restricted signed 4-fold sumset of $\{1, 3, 5, 7, 9\}$.** The restricted signed 4-fold
 sumset $4^{\wedge}_{\pm} \{1, 3, 5, 7, 9\}$ has exactly $25$ elements.
 
@@ -72,8 +73,9 @@ Restricted Signed Sumset in the Set of Integers*, INTEGERS 24 (2024), Article A8
 example. -/
 public theorem card_restrictedSignedSumset_four_odd_five :
     (restrictedSignedSumset 4 {1, 3, 5, 7, 9}).card = 25 := by
-  decide +kernel
+  decide
 
+set_option maxRecDepth 10000 in
 /-- **The restricted signed 4-fold sumset of $\{0, 1, 2, 4, 6\}$.** The restricted signed 4-fold
 sumset $4^{\wedge}_{\pm} \{0, 1, 2, 4, 6\}$ has exactly $21 = 8 \cdot 5 - 19$ elements.
 
@@ -86,7 +88,7 @@ Restricted Signed Sumset in the Set of Integers*, INTEGERS 24 (2024), Article A8
 bound `8k - 19` at `k = 5`). -/
 public theorem card_restrictedSignedSumset_four_counterexample :
     (restrictedSignedSumset 4 {0, 1, 2, 4, 6}).card = 21 := by
-  decide +kernel
+  decide
 
 /-- **$\{0, 1, 2, 4, 6\}$ is not a dilate of $\{0, 1, 2, 3, 4\}$.** For every integer $d$, the
 set $\{0, 1, 2, 4, 6\}$ differs from the dilation
@@ -100,12 +102,32 @@ Restricted Signed Sumset in the Set of Integers*, INTEGERS 24 (2024), Article A8
 public theorem ne_scaleFinset_zeroInterval_five (d : ℤ) :
     ({0, 1, 2, 4, 6} : Finset ℤ) ≠ scaleFinset d (zeroInterval 5) := by
   intro h
-  have h1 : (1 : ℤ) ∈ scaleFinset d (zeroInterval 5) := h ▸ by decide
-  have h6 : (6 : ℤ) ∈ scaleFinset d (zeroInterval 5) := h ▸ by decide
-  simp only [scaleFinset, zeroInterval, Finset.mem_image, Finset.mem_range] at h1 h6
-  obtain ⟨_, ⟨i, hi, rfl⟩, hdi⟩ := h1
-  obtain ⟨_, ⟨j, hj, rfl⟩, hdj⟩ := h6
-  rcases Int.eq_one_or_neg_one_of_mul_eq_one hdi with rfl | rfl <;> omega
+  have h1mem : (1 : ℤ) ∈ ({0, 1, 2, 4, 6} : Finset ℤ) := by decide
+  have h6mem : (6 : ℤ) ∈ ({0, 1, 2, 4, 6} : Finset ℤ) := by decide
+  have h1 : (1 : ℤ) ∈ scaleFinset d (zeroInterval 5) := h ▸ h1mem
+  have h6 : (6 : ℤ) ∈ scaleFinset d (zeroInterval 5) := h ▸ h6mem
+  rw [scaleFinset] at h1 h6
+  rw [zeroInterval] at h1 h6
+  rw [Finset.mem_image] at h1 h6
+  obtain ⟨a, hamem, hdi⟩ := h1
+  obtain ⟨a6, hamem6, hdj⟩ := h6
+  rw [Finset.mem_image] at hamem hamem6
+  obtain ⟨i, hi, hia⟩ := hamem
+  obtain ⟨j, hj, hja⟩ := hamem6
+  rw [Finset.mem_range] at hi hj
+  subst hia
+  subst hja
+  rcases Int.eq_one_or_neg_one_of_mul_eq_one hdi with rfl | rfl
+  · rw [one_mul] at hdj
+    have hj5 : (j : ℤ) < 5 := by exact_mod_cast hj
+    rw [hdj] at hj5
+    exact absurd hj5 (of_decide_eq_false rfl)
+  · have hi0 : (0 : ℤ) ≤ (i : ℤ) := by exact_mod_cast Nat.zero_le i
+    have hle : (-1 : ℤ) * ↑i ≤ 0 := by
+      rw [neg_one_mul]
+      exact neg_nonpos.mpr hi0
+    rw [hdi] at hle
+    exact absurd hle (of_decide_eq_false rfl)
 
 /-- **The restricted signed 3-fold sumset of $\{1, 2, 3, 4\}$.** The restricted signed 3-fold
 sumset $3^{\wedge}_{\pm} \{1, 2, 3, 4\}$ has exactly $19$ elements.
