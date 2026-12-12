@@ -1,6 +1,6 @@
 # Density is undecidable for real-time deterministic two-pushdown automata
 
-No algorithm decides whether every word is an infix of a word accepted by a given real-time deterministic automaton with two pushdowns, each of which turns from pushing to popping at most once.
+No algorithm decides whether every word is an infix of a word accepted by a given real-time deterministic automaton with two pushdowns, each of which changes at most once between pushing and popping.
 
 **Theorem.** It is undecidable, given a one-way real-time deterministic two-pushdown automaton with both stores $1$-reversal-bounded, in the sense of [real-time deterministic two-pushdown automata with one reversal each](real-time-deterministic-two-pushdown-automata.md), whether its language is dense, that is, whether every word of the input alphabet is an infix of an accepted word.
 
@@ -14,9 +14,7 @@ The source draws the corollary from Proposition 7 without checking the closure p
 
 For nondeterministic machines density is undecidable already over a unary alphabet; that case is [density is undecidable for unary nondeterministic two-pushdown machines](density-is-undecidable-for-unary-nondeterministi.md).
 
-### The source's claims beyond the statement above
-
-Of the unary case for deterministic machines the source writes: "It is not clear whether (or not) the result above can be extended to unary languages accepted by one-way deterministic two pushdown machines. In fact, we conjecture that density is decidable for this model." (arXiv:1903.03018v1, page 8, after Corollary 10.)
+The source's claims beyond the statement above. Of the unary case for deterministic machines it writes: "It is not clear whether (or not) the result above can be extended to unary languages accepted by one-way deterministic two pushdown machines. In fact, we conjecture that density is decidable for this model." (arXiv:1903.03018v1, page 8, after Corollary 10.)
 
 ## Depends on
 

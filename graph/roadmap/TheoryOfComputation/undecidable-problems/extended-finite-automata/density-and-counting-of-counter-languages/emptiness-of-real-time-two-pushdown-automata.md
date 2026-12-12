@@ -6,7 +6,7 @@ A halting computation of a Turing machine on the blank tape can be checked by on
 
 ## Proof sketch
 
-Let $Z$ be a deterministic Turing machine started on the blank tape, and assume that if $Z$ halts it makes $2k$ moves for some $k \ge 2$. Encode a halting computation as the word
+Let $Z$ be a deterministic Turing machine started on the blank tape, and assume that if $Z$ halts its computation has $2k$ configurations for some $k \ge 2$. Encode a halting computation as the word
 
 $$
 w = ID_1 \# ID_3 \# ID_5 \cdots \# ID_{2k-1} \,\$\, ID_{2k}^R \# \cdots \# ID_6^R \# ID_4^R \# ID_2^R ,
