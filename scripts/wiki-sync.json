@@ -168222,6 +168222,7 @@
 "MetaMathlibExt.narayanaPolynomialCoeff_succ_succ": "9608884a757fff9a",
 "MetaMathlibExt.narayana_eq": "a6d229d9b687ca8c",
 "MetaMathlibExt.narayana_eq_second": "0df471e65d05668a",
+"MetaMathlibExt.natAbs_div_four_le_pow_gaussClassNumber_of_isFundamentalImaginaryQuadraticDiscriminant": "eaff2edbbf4f72f1",
 "MetaMathlibExt.natAbs_le_four_mul_pow_gaussClassNumber_of_neg_of_emod_four_of_prime_of_kroneckerSym_eq_one": "d6fe62ca1539e214",
 "MetaMathlibExt.natAbs_lucasU_prime_composite_criteria": "b1dc3fd1d29db073",
 "MetaMathlibExt.natCard_subtype_eq_add": "ba11d2a0cd237937",
