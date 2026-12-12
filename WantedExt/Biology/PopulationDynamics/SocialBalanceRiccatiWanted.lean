@@ -1,0 +1,166 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import Batteries.Util.ProofWanted
+public import Mathlib.Analysis.Matrix.Normed
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.Analysis.Matrix.Spectrum
+public import Mathlib.Topology.MetricSpace.Pseudo.Defs
+
+/-!
+# Matrix Riccati models of social balance
+
+Traag, Van Dooren and De Leenheer model reputations on a complete graph by a matrix
+`X t : Matrix (Fin n) (Fin n) ℝ`, where `X t i j > 0` means that `i` regards `j` as a friend
+and `X t i j < 0` as a foe, and let them evolve by one of two gossip rules: model A,
+`Ẋ = X²`, in which `i` asks every `k` what `k` thinks of `j`, and model B, `Ẋ = XXᵀ`, in which
+`i` asks `j` what `j` thinks of everyone and compares it with its own views. `IsSolutionA` and
+`IsSolutionB` are those flows on a time interval.
+
+A network is balanced when, after relabelling, its sign pattern splits the individuals into at
+most two factions, friends within a faction and foes across: `IsBalanced` says that some
+`σ : Fin n → Bool` has `0 < X i j` exactly when `σ i = σ j`, off the diagonal. A rank-one
+`w wᵀ` with `w` nowhere zero is balanced, with the factions given by the signs of `w`
+(`isBalanced_vecMulVec`).
+
+Reputations are compared after normalising by the Frobenius norm: `normalize X` is
+`X / ‖X‖_F`, with the Frobenius norm of `Mathlib.Analysis.Matrix`, and the limits below are
+taken in that norm as `t` rises to the blow-up time.
+
+## Main statements
+
+* `isBalanced_vecMulVec`: a rank-one `w wᵀ` with `w` nowhere zero is balanced, its factions
+  being the signs of `w`.
+* `blowUp_and_tendsto_of_isSolutionA_normal`: part 1 of the page, model A from normal data —
+  blow-up at `1 / λ₁(0)`, the normalised matrix tending to `u₁ u₁ᵀ`, which is balanced when
+  `u₁` is nowhere zero, and, for symmetric data, blow-up exactly when `λ₁(0) > 0`.
+* `exists_isSolutionA_Ici_iff_of_symmetric`: the rest of part 1, model A from symmetric data
+  — a forward solution for all time exists exactly when no eigenvalue is positive.
+* `tendsto_normalize_of_isSolutionA`: part 2, model A from general data — the normalised
+  matrix tends to the normalisation of `u₁ v₁ᵀ`, the right and left eigenvectors of the
+  dominant eigenvalue.
+* `isSolutionB_skew_conserved_and_blowUp`: part 3, model B — the skew part is conserved, and a
+  solution whose skew part is nonzero blows up in finite time.
+
+Part 3's second half, that the normalised matrix tends to a symmetric rank-one limit for a
+dense set of initial conditions, needs the explicit integration of the symmetric Riccati flow
+that the source carries out, and a notion of the generic set it holds on; the page states it
+for "a dense set of initial conditions" without naming the set, so it is left out here rather
+than stated with a set of this module's choosing. The module says so, and the `Graph:` line of
+its pull request names no page for that reason.
+
+Source: V. A. Traag, P. Van Dooren and P. De Leenheer, "Dynamical models explaining social
+balance and evolution of cooperation", PLoS ONE 8 (2013), e60063, Eqs. 1-8 and Supporting Text
+S1, Theorems 2, 3 and 5, https://doi.org/10.1371/journal.pone.0060063.
+-/
+
+@[expose] public section
+
+namespace WantedExt.Biology.PopulationDynamics.SocialBalanceRiccatiWanted
+
+open Filter Matrix Topology
+open scoped Matrix Matrix.Norms.Frobenius
+
+variable {n : ℕ}
+
+/-- The reputation network `X` is **balanced**: the individuals split into at most two
+factions, with friendship exactly within a faction. -/
+def IsBalanced (X : Matrix (Fin n) (Fin n) ℝ) : Prop :=
+  ∃ σ : Fin n → Bool, ∀ i j, i ≠ j → (0 < X i j ↔ σ i = σ j)
+
+/-- `X` normalised by its Frobenius norm. -/
+noncomputable def normalize (X : Matrix (Fin n) (Fin n) ℝ) : Matrix (Fin n) (Fin n) ℝ :=
+  ‖X‖⁻¹ • X
+
+/-- A solution of model A, `Ẋ = X²`, on the interval `s`. -/
+def IsSolutionA (X : ℝ → Matrix (Fin n) (Fin n) ℝ) (s : Set ℝ) : Prop :=
+  ∀ t ∈ s, HasDerivAt X (X t * X t) t
+
+/-- A solution of model B, `Ẋ = XXᵀ`, on the interval `s`. -/
+def IsSolutionB (X : ℝ → Matrix (Fin n) (Fin n) ℝ) (s : Set ℝ) : Prop :=
+  ∀ t ∈ s, HasDerivAt X (X t * (X t)ᵀ) t
+
+/-- The symmetric part `(X + Xᵀ)/2` of `X`. -/
+noncomputable def symPart (X : Matrix (Fin n) (Fin n) ℝ) : Matrix (Fin n) (Fin n) ℝ :=
+  (2 : ℝ)⁻¹ • (X + Xᵀ)
+
+/-- The skew part `(X - Xᵀ)/2` of `X`. -/
+noncomputable def skewPart (X : Matrix (Fin n) (Fin n) ℝ) : Matrix (Fin n) (Fin n) ℝ :=
+  (2 : ℝ)⁻¹ • (X - Xᵀ)
+
+/-- **A nowhere-zero rank-one reputation matrix is balanced** (Traag, Van Dooren and
+De Leenheer, Eq. 4 and the surrounding discussion). For `w : Fin n → ℝ` with no zero entry,
+`w wᵀ` is balanced, the two factions being the indices where `w` is positive and where it is
+negative.
+
+Source: Traag, Van Dooren and De Leenheer (2013), the balance of a rank-one matrix. -/
+theorem_wanted isBalanced_vecMulVec (w : Fin n → ℝ) (hw : ∀ i, w i ≠ 0) :
+    IsBalanced (vecMulVec w w) ∧
+      ∀ i j, i ≠ j → (0 < vecMulVec w w i j ↔ (0 < w i ↔ 0 < w j))
+
+/-- **Model A from normal data** (Traag, Van Dooren and De Leenheer, Supporting Text S1,
+Theorem 2). Let `X` solve `Ẋ = X²` from a normal initial matrix `X 0` whose spectrum contains
+a simple positive real eigenvalue `lam` with eigenvector `u` of Euclidean norm one, every
+other real eigenvalue being smaller. Then the solution exists up to `t* = 1/lam` and not
+beyond — its Frobenius norm tends to infinity there — and the normalised matrix tends to
+`u uᵀ` as `t` rises to `t*`; so the normalised network is balanced once `u` has no zero
+entry.
+
+Source: Traag, Van Dooren and De Leenheer (2013), Supporting Text S1, Theorem 2. -/
+theorem_wanted blowUp_and_tendsto_of_isSolutionA_normal (X : ℝ → Matrix (Fin n) (Fin n) ℝ)
+    (lam : ℝ) (u : Fin n → ℝ)
+    (hnormal : (X 0) * (X 0)ᵀ = (X 0)ᵀ * (X 0)) (hlam : 0 < lam) (hu : ∑ i, u i ^ 2 = 1)
+    (heig : (X 0) *ᵥ u = lam • u)
+    (hsimple : ∀ (μ : ℝ) (v : Fin n → ℝ), v ≠ 0 → (X 0) *ᵥ v = μ • v → μ ≠ lam → μ < lam)
+    (hsol : IsSolutionA X (Set.Ico 0 (1 / lam))) :
+    Tendsto (fun t => ‖X t‖) (𝓝[<] (1 / lam)) atTop ∧
+      Tendsto (fun t => normalize (X t)) (𝓝[<] (1 / lam)) (𝓝 (vecMulVec u u)) ∧
+      ((∀ i, u i ≠ 0) → IsBalanced (vecMulVec u u))
+
+/-- **Blow-up of model A from symmetric data** (Traag, Van Dooren and De Leenheer, Supporting
+Text S1, Theorem 2). From a symmetric initial matrix, model A has a solution for all forward
+time if and only if no eigenvalue of that matrix is positive: equivalently, it blows up in
+finite time exactly when the largest eigenvalue is positive.
+
+Source: Traag, Van Dooren and De Leenheer (2013), Supporting Text S1, Theorem 2. -/
+theorem_wanted exists_isSolutionA_Ici_iff_of_symmetric (X₀ : Matrix (Fin n) (Fin n) ℝ)
+    (hsym : X₀ᵀ = X₀) :
+    (∃ X : ℝ → Matrix (Fin n) (Fin n) ℝ, X 0 = X₀ ∧ IsSolutionA X (Set.Ici 0)) ↔
+      ∀ (μ : ℝ) (v : Fin n → ℝ), v ≠ 0 → X₀ *ᵥ v = μ • v → μ ≤ 0
+
+/-- **Model A from general data** (Traag, Van Dooren and De Leenheer, Supporting Text S1,
+Theorem 3). Let `X` solve `Ẋ = X²` from an initial matrix with a simple positive real
+eigenvalue `lam` exceeding every other real eigenvalue, with right eigenvector `u` and left
+eigenvector `v`. Then the normalised matrix tends to the normalisation of `u vᵀ` as `t` rises
+to `1/lam`: a rank-one limit, whose two sign vectors need not agree, so that it need not be
+balanced.
+
+Source: Traag, Van Dooren and De Leenheer (2013), Supporting Text S1, Theorem 3. -/
+theorem_wanted tendsto_normalize_of_isSolutionA (X : ℝ → Matrix (Fin n) (Fin n) ℝ) (lam : ℝ)
+    (u v : Fin n → ℝ) (hlam : 0 < lam) (hu : u ≠ 0) (hv : v ≠ 0)
+    (heigR : (X 0) *ᵥ u = lam • u) (heigL : v ᵥ* (X 0) = lam • v)
+    (hsimple : ∀ (μ : ℝ) (y : Fin n → ℝ), y ≠ 0 → (X 0) *ᵥ y = μ • y → μ ≠ lam → μ < lam)
+    (hsol : IsSolutionA X (Set.Ico 0 (1 / lam))) :
+    Tendsto (fun t => normalize (X t)) (𝓝[<] (1 / lam)) (𝓝 (normalize (vecMulVec u v)))
+
+/-- **Model B conserves the skew part and blows up** (Traag, Van Dooren and De Leenheer,
+Supporting Text S1, Theorem 5). Along a solution of `Ẋ = XXᵀ`, the skew part is constant,
+since `d(X - Xᵀ)/dt = XXᵀ - XXᵀ = 0`. If the skew part of the initial matrix is nonzero, the
+solution cannot be continued for all time: on every `[0, ∞)` there is none, and any solution
+on a maximal bounded interval `[0, T)` has Frobenius norm tending to infinity at `T`.
+
+Source: Traag, Van Dooren and De Leenheer (2013), Supporting Text S1, Theorem 5. -/
+theorem_wanted isSolutionB_skew_conserved_and_blowUp (X : ℝ → Matrix (Fin n) (Fin n) ℝ)
+    (T : ℝ) (hT : 0 < T) (hsol : IsSolutionB X (Set.Ico 0 T)) :
+    (∀ t ∈ Set.Ico 0 T, skewPart (X t) = skewPart (X 0)) ∧
+      (skewPart (X 0) ≠ 0 →
+        ¬ ∃ Y : ℝ → Matrix (Fin n) (Fin n) ℝ, Y 0 = X 0 ∧ IsSolutionB Y (Set.Ici 0))
+
+end WantedExt.Biology.PopulationDynamics.SocialBalanceRiccatiWanted
