@@ -2,6 +2,7 @@
 
 - [Lindley recursion](lindley-recursion/README.md)
 - [The M/G/1 queue](mg1-queue/README.md)
+- [Non-preemptive priority queues](non-preemptive-priority-queue/README.md)
 - [Little's law](littles-law/README.md)
 - [Operational laws](operational-laws/README.md)
 - [Equilibrium residual service measures](equilibrium-residual-service-measures/README.md)
