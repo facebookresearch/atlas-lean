@@ -366,4 +366,21 @@ theorem Shape.normalize_node {L : Type*} (s : Shape L) :
     s.normalize = unorderedNode s.rootLabel (s.children.map Shape.normalize) :=
   (Shape.rawTrees L).unfold_eq s
 
+/-- A multigraph on `Fin n` presented by a label and a finite multiset of outgoing destinations
+at each vertex, all of them strictly later in the numbering. The reverse index is a descending
+rank, so the rows define a well-founded branching system; repeated destinations are allowed.
+Sources: Finite DAG topological numbering; derived here for Huber et al. (2016), §3,
+https://doi.org/10.1007/s00285-016-0993-5. -/
+def Branching.ofForwardRows {n : ℕ} {L : Type*} (label : Fin n → L)
+    (rows : Fin n → Multiset (Fin n)) (forward : ∀ p q, q ∈ rows p → p.val < q.val) :
+    Branching (Fin n) L where
+  label := label
+  next := rows
+  wf := by
+    apply Subrelation.wf _ (measure (fun i : Fin n => n - i.val)).wf
+    intro q p h
+    have ht := forward p q h
+    change n - q.val < n - p.val
+    omega
+
 end DAGUnfolding

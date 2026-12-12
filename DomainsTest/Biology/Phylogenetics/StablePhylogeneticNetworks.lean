@@ -58,8 +58,11 @@ private noncomputable def twinTree : BinaryMUL Bool where
     rw [twinForks.dag.children_unfold, Multiset.card_map]; rfl
 
 -- These are different occurrences at a common parent. Folding produces parallel arcs.
-example : ¬(fold twinTree.toResolvedMUL).IsPhylogenetic := by
-  intro h
+example : (fold twinTree.toResolvedMUL).IsXNetwork ∧
+    (fold twinTree.toResolvedMUL).HasSemiResolvedDegrees ∧ ¬(fold twinTree.toResolvedMUL).Simple := by
+  have ⟨xnet, degrees⟩ := fold_isXNetwork_and_degrees twinTree.toResolvedMUL
+  refine ⟨xnet, degrees, fun simple => ?_⟩
+  have h : (fold twinTree.toResolvedMUL).IsPhylogenetic := ⟨xnet, simple⟩
   have nodup := ((fold_isPhylogenetic_iff_noIsomorphicSiblings twinTree).1 h) _ .refl
   change ((twinForks.dag.unfold 0).children.map Shape.normalize).Nodup at nodup
   rw [twinForks.dag.children_unfold] at nodup

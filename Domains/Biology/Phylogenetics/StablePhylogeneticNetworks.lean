@@ -637,10 +637,11 @@ theorem fold_isXNetwork_and_degrees {X : Type*} (T : ResolvedMUL X) :
   let F := fold T
   let _ : Finite {s // T.tree.Below s} := T.tree.finite_below.to_subtype
   let _ : Nontrivial X := T.twoTaxa
+  have val (p : {s // T.tree.Below s}) : (F.dag.next p).map Subtype.val = p.val.children :=
+    T.tree.subChildren_val p
   have card (p) : (F.dag.next p).card = p.val.children.card := by
-    simpa only [Multiset.card_map] using congrArg Multiset.card (T.tree.subChildren_val p)
-  have zero (p) : F.dag.next p = 0 ↔ p.val.children = 0 := by
-    rw [← T.tree.subChildren_val p, Multiset.map_eq_zero]; rfl
+    simpa only [Multiset.card_map] using congrArg Multiset.card (val p)
+  have zero (p) : F.dag.next p = 0 ↔ p.val.children = 0 := by rw [← val p, Multiset.map_eq_zero]
   have deg : F.HasSemiResolvedDegrees := by
     intro p hp hn
     exact (card p).trans (T.binaryBelow _ p.property (fun e => hp (Subtype.ext e))
@@ -649,7 +650,8 @@ theorem fold_isXNetwork_and_degrees {X : Type*} (T : ResolvedMUL X) :
     T.tree.rooted_foldedBranching.2 ((card _).symm ▸ T.rootFork) ?_ ?_ ?_, deg⟩
   · intro p
     by_cases he : p = F.root
-    · subst p; rw [show (T.tree.foldedBranching.next F.root).card = T.tree.children.card from card _]
+    · subst p
+      rw [show (T.tree.foldedBranching.next F.root).card = T.tree.children.card from card _]
       have hr := T.rootFork; omega
     by_cases hn : F.dag.next p = 0
     · change (F.dag.next p).card ≠ 1; simp [hn]
@@ -799,4 +801,134 @@ theorem stable_of_binary_compressed_treeChild {V X : Type*} (N : Network V X) (h
   exact ⟨p, t, pk, pt⟩
 
 end Network
+
+private theorem port_membership {V X : Type*} (N : Network V X) (u t : V)
+    (route z : Option (N.stack t)) (const : ∀ i, N.entry u t i = route) :
+    N.Adj (.inl u) (N.portVertex ⟨t, z⟩) ↔ t ∈ N.dag.next u ∧ route = z := by
+  classical
+  rw [N.adj_port_iff]
+  constructor
+  · rintro ⟨i, h⟩
+    exact ⟨Multiset.count_pos.mp (Nat.zero_lt_of_lt i.isLt), (const i).symm.trans h⟩
+  · rintro ⟨h, rfl⟩
+    exact ⟨⟨0, Multiset.count_pos.mpr h⟩, const _⟩
+
+private theorem final_membership {V X : Type*} (N : Network V X) (hc : N.Compressed)
+    (u t : V) : N.Adj (.inl u) (N.portVertex ⟨t, none⟩) ↔ t ∈ N.dag.next u := by
+  have const (i) : N.entry u t i = none := by
+    cases N.entry u t i with
+    | none => rfl
+    | some h => exact ((hc t).false h).elim
+  simpa only [and_true] using port_membership N u t none none const
+
+private theorem adj_retic {V X : Type*} (N : Network V X) (hc : N.Compressed)
+    (u t : V) (ht : N.HasTerminal t) : N.Adj (.inl u) (.inr (.inl ⟨t, ht⟩)) ↔ t ∈ N.dag.next u := by
+  simpa [Network.portVertex, ht] using final_membership N hc u t
+
+private theorem adj_tree {V X : Type*} (N : Network V X) (hc : N.Compressed) (u s : V) :
+    N.Adj (.inl u) (.inl s) ↔ s ∈ N.dag.next u ∧ ¬N.HasTerminal s := by
+  refine ⟨N.direct_tree_child, ?_⟩
+  rintro ⟨h, ht⟩
+  simpa [Network.portVertex, ht] using (final_membership N hc u s).2 h
+
+private theorem sibling_rows {V X : Type*} (N : Network V X) (hc : N.Compressed) :
+    N.TreeSibling ↔ ∀ t, N.HasTerminal t → ∃ u s,
+      t ∈ N.dag.next u ∧ s ∈ N.dag.next u ∧ ¬N.HasTerminal s := by
+  constructor
+  · intro sib t ht
+    obtain ⟨p, s, pt, ps⟩ := sib (.inl ⟨t, ht⟩)
+    cases p with
+    | inl u => exact ⟨u, s, (adj_retic N hc ..).1 pt, (adj_tree N hc ..).1 ps⟩
+    | inr k => exact ((N.compressed_iff_no_reticulation_arc.1 hc) k _ pt).elim
+  · rintro h (⟨t, ht⟩ | ⟨t, k⟩)
+    · obtain ⟨u, s, hu, hs⟩ := h t ht
+      exact ⟨.inl u, s, (adj_retic N hc ..).2 hu, (adj_tree N hc ..).2 hs⟩
+    · exact ((hc t).false k).elim
+
+private theorem binary_rows {V X : Type*} (N : Network V X) (h : N.SemiResolved)
+    (hc : N.Compressed) (root : (N.dag.next N.root).card = 2)
+    (pairs : ∀ t, N.HasTerminal t → ∃ a b : V, a ≠ b ∧ ∀ u, t ∈ N.dag.next u ↔ u = a ∨ u = b) :
+    N.Binary := by
+  refine ⟨h, root, ?_⟩
+  rintro (⟨t, ht⟩ | ⟨t, k⟩)
+  · obtain ⟨a, b, ne, inc⟩ := pairs t ht
+    refine ⟨.inl a, .inl b, fun e => ne (Sum.inl.inj e), ?_⟩
+    rintro (u | k)
+    · simpa only [adj_retic N hc u t ht, Sum.inl.injEq] using inc u
+    · simp [((N.compressed_iff_no_reticulation_arc).1 hc) k]
+  · exact ((hc t).false k).elim
+
+/-- The four-taxon network of Figure 4(i). Vertices `7,8,9,10` carry `a,b,c,d`; vertices `5`
+and `6` have the same two reticulation children, above `b,c`. The outside parents `3,2` contribute
+an ordinary leaf sibling to those reticulations. Both reticulations have three incoming arcs.
+Sources: Huber et al. (2016), Figure 4(i), https://doi.org/10.1007/s00285-016-0993-5. -/
+def fourTaxonTwins : Network (Fin 11) (Fin 4) :=
+  let labels := ![none, none, none, none, none, none, none, some 0, some 1, some 2, some 3]
+  let rows : Fin 11 → Multiset (Fin 11) :=
+    ![{1, 2}, {3, 4}, {9, 10}, {7, 8}, {5, 6}, {8, 9}, {8, 9}, 0, 0, 0, 0]
+  Network.flat (Branching.ofForwardRows labels rows (by decide)) 0
+
+/-- The four-taxon network in Figure 4(i) is semi-resolved, compressed and tree-sibling but not
+stable (and not binary). Its two middle tree vertices enter the same reticulations. This is a
+counterexample to dropping the binary hypothesis from the compressed tree-sibling corollary.
+Sources: Huber et al. (2016), Figure 4(i) and §4, https://doi.org/10.1007/s00285-016-0993-5. -/
+theorem fourTaxonTwins_treeSibling_not_stable : ∃ h : fourTaxonTwins.SemiResolved,
+    fourTaxonTwins.Compressed ∧ fourTaxonTwins.TreeSibling ∧ ¬fourTaxonTwins.Stable h ∧
+    ¬fourTaxonTwins.Binary := by
+  let N := fourTaxonTwins
+  have hr := rooted_of_numbering N (by decide)
+  have hp : N.IsPhylogenetic := Network.flat_phylogenetic N.dag 0 hr (by decide) (by decide)
+    (by decide) (by decide) (by unfold ExistsUnique; decide) (by decide)
+  have h : N.SemiResolved := ⟨hp, by unfold Network.HasSemiResolvedDegrees; decide⟩
+  have hc : N.Compressed := fun _ => ⟨PEmpty.elim⟩
+  have empty (t : Fin 11) : ¬Nonempty (N.stack t) := fun ⟨k⟩ => nomatch k
+  have sib : N.TreeSibling := by
+    apply (sibling_rows N hc).2
+    simp only [Network.HasTerminal, empty, false_or]
+    decide
+  have unstable : ¬N.Stable h := by
+    intro st
+    have sep := ((N.stable_characterization h).2.mp st).2
+    have clash := sep 5 6 (by decide) (by decide) rfl rfl
+      ((N.sameChildren_compressed hc 5 6).2 (fun _ => Iff.rfl))
+    exact (by decide : (5 : Fin 11) ≠ 6) clash
+  exact ⟨h, hc, sib, unstable, fun hb => unstable (N.stable_of_binary_compressed_treeSibling hb hc sib)⟩
+
+/-- A three-taxon network: three tree vertices `2,3,4` enter the three distinct pairs of
+reticulations above leaves `5,6,7`. Each reticulation has two parents, whose other children
+are also reticulations. This is an independent construction, not a transcription of a figure.
+Sources: Witness derived here for the existence assertion after Corollary 1 of Huber et al.
+(2016), https://doi.org/10.1007/s00285-016-0993-5. -/
+def threePairNetwork : Network (Fin 8) (Fin 3) :=
+  let labels := ![none, none, none, none, none, some 0, some 1, some 2]
+  let rows : Fin 8 → Multiset (Fin 8) := ![{1, 2}, {3, 4}, {6, 7}, {5, 6}, {5, 7}, 0, 0, 0]
+  Network.flat (Branching.ofForwardRows labels rows (by decide)) 0
+
+/-- The three-pair network on three taxa is binary, compressed and stable, but not tree-sibling.
+Its tree vertices have distinct nonempty child sets and its three reticulations lack tree siblings.
+Sources: Independent witness for Huber et al. (2016), assertion after Corollary 1,
+https://doi.org/10.1007/s00285-016-0993-5. -/
+theorem threePairNetwork_stable_not_treeSibling : ∃ h : threePairNetwork.Binary,
+    threePairNetwork.Compressed ∧ threePairNetwork.Stable h.toSemiResolved ∧
+    ¬threePairNetwork.TreeSibling := by
+  let N := threePairNetwork
+  have hr := rooted_of_numbering N (by decide)
+  have hp : N.IsPhylogenetic := Network.flat_phylogenetic N.dag 0 hr (by decide) (by decide)
+    (by decide) (by decide) (by unfold ExistsUnique; decide) (by decide)
+  have hs : N.SemiResolved := ⟨hp, by unfold Network.HasSemiResolvedDegrees; decide⟩
+  have hc : N.Compressed := fun _ => ⟨PEmpty.elim⟩
+  have empty (t : Fin 8) : ¬Nonempty (N.stack t) := fun ⟨k⟩ => nomatch k
+  have term : ∀ t, N.HasTerminal t ↔ 5 ≤ t.val := by
+    simp only [Network.HasTerminal, empty, false_or]; decide
+  have binary : N.Binary := by
+    apply binary_rows N hs hc (by decide)
+    simp only [term]; decide
+  have sep : N.Separated := by
+    intro v w _ _ lv lw hit
+    have distinct : ∀ a b, N.dag.label a = none → N.dag.label b = none →
+        (∀ x, x ∈ N.dag.next a ↔ x ∈ N.dag.next b) → a = b := by decide
+    exact distinct v w lv lw ((N.sameChildren_compressed hc v w).1 hit)
+  refine ⟨binary, hc, (N.stable_characterization hs).2.mpr ⟨hc, sep⟩, ?_⟩
+  rw [sibling_rows N hc]; simp only [term]; decide
+
 end StablePhylogenetics
