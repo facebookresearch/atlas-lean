@@ -81,8 +81,8 @@ theorem rowObjective_nonneg {m p : ℕ} (n : Fin m → ℕ)
 the one-target Huber group-lasso criterion is convex on the entire coefficient space. No
 rank or common-support assumption on the coefficient blocks is needed.
 
-Sources: Liu, Wu and Zhang (2014), Eqs. (7)–(10) and the discussion of convexity in the
-Method section, doi:10.1186/1752-0509-8-S3-S1. -/
+Sources: Liu, Wu and Zhang (2014), doi:10.1186/1752-0509-8-S3-S1.
+Convexity derived here from Eqs. (7)–(10). -/
 theorem convexOn_rowObjective {m p : ℕ} (n : Fin m → ℕ)
     (X : (k : Fin m) → Fin (n k) → Fin p → ℝ) (y : (k : Fin m) → Fin (n k) → ℝ)
     (δ lam : ℝ≥0) : ConvexOn ℝ univ (rowObjective n X y δ lam) := by
@@ -105,8 +105,8 @@ theorem convexOn_rowObjective {m p : ℕ} (n : Fin m → ℕ)
   rw [h]
   exact (Real.convexOn_huberLoss δ).2 (mem_univ _) (mem_univ _) ha hb hab
 
-/-- For finite time courses of arbitrary lengths, arbitrary coefficients, and nonnegative
-Huber threshold and penalty, the whole-network objective is nonnegative.
+/-- For finite time courses with any number of transitions, including zero, the whole-network
+objective is nonnegative for arbitrary coefficients and nonnegative Huber threshold and penalty.
 
 Sources: Derived from Liu, Wu and Zhang (2014), Eq. (7), doi:10.1186/1752-0509-8-S3-S1. -/
 theorem objective_nonneg {m p : ℕ} (n : Fin m → ℕ)
@@ -114,8 +114,9 @@ theorem objective_nonneg {m p : ℕ} (n : Fin m → ℕ)
     (A : Fin p → Fin p → EuclideanSpace ℝ (Fin m)) : 0 ≤ objective n T δ lam A :=
   Finset.sum_nonneg fun _ _ ↦ rowObjective_nonneg ..
 
-/-- For finite time courses of arbitrary lengths and nonnegative threshold and penalty,
-the whole-network Huber group-lasso objective is convex in the entire coefficient array.
+/-- For finite time courses with any number of transitions, including zero, the whole-network
+Huber group-lasso objective is convex in the entire coefficient array for nonnegative threshold
+and penalty.
 
 Sources: Derived by row separation from Liu, Wu and Zhang (2014), Eqs. (7)–(10),
 doi:10.1186/1752-0509-8-S3-S1. -/
@@ -160,8 +161,9 @@ theorem mem_edgeSupport_iff {m p : ℕ} (A : Fin p → Fin p → EuclideanSpace 
 /-- A coefficient array has shared topology if any two datasets agree on whether each
 off-diagonal coefficient vanishes. The magnitudes and signs of present edges need not agree.
 
-Sources: Liu, Wu and Zhang (2014), model assumption following Eq. (5),
-doi:10.1186/1752-0509-8-S3-S1. -/
+Sources: This is the off-diagonal restriction of the shared-zero-pattern assumption of Liu, Wu
+and Zhang (2014) following Eq. (5), consistent with their exclusion of self-regulation after
+Eq. (4), doi:10.1186/1752-0509-8-S3-S1. -/
 def SharedTopology {m p : ℕ} (A : Fin p → Fin p → EuclideanSpace ℝ (Fin m)) : Prop :=
   ∀ i l, i ≠ l → ∀ k d, A i l k = 0 ↔ A i l d = 0
 
