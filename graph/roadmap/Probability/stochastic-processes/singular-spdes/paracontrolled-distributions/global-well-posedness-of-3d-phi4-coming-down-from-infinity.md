@@ -21,23 +21,14 @@ $$
 \right]<\infty.
 $$
 
-Consequently the transition semigroup admits an invariant probability measure by the Krylov–Bogoliubov construction.
-
 ## Depends on
 
 - [Paracontrolled local well-posedness of the 3D $\Phi^4_3$ equation](paracontrolled-local-well-posedness-of-3d-phi4.md)
 - [Littlewood–Paley dyadic blocks and Besov–Hölder spaces $B^s_{p,q}$](littlewood-paley-decomposition-and-besov-spaces.md)
-- [Coming-down-from-infinity estimate for the Mourrat–Weber $\Phi^4_3$ split](coming-down-from-infinity-estimate-for-the-mourrat-weber-phi4-split.md)
 
 ## Proof depends on
 
-- [Paracontrolled local well-posedness of the 3D $\Phi^4_3$ equation](paracontrolled-local-well-posedness-of-3d-phi4.md)
-- [Littlewood–Paley dyadic blocks and Besov–Hölder spaces $B^s_{p,q}$](littlewood-paley-decomposition-and-besov-spaces.md)
-- [Coming-down-from-infinity estimate for the Mourrat–Weber $\Phi^4_3$ split](coming-down-from-infinity-estimate-for-the-mourrat-weber-phi4-split.md)
-
-## Remarks
-
-The proof restarts the local solution on successive intervals with the rough component reset to zero. The damped split changes neither $v+w$ nor the final solution, while the coming-down estimate supplies an initial-data-independent bound at every positive time.
+- [Mourrat–Weber a priori theory for dynamic 3D $\Phi^4_3$](mourrat-weber-a-priori-theory-for-dynamic-3d-phi4.md)
 
 ## Sources
 

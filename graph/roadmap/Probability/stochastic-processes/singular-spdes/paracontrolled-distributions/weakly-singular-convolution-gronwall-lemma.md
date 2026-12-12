@@ -38,7 +38,17 @@ $$
 s^{n(1-\sigma)}.
 $$
 
-In particular, both resolved kernels have exponential rate $-c+(K_0\Gamma(1-\sigma))^{1/(1-\sigma)}$, up to their displayed power singularities.
+Moreover,
+
+$$
+\frac{1}{s}\log\left(
+\sum_{n=0}^{\infty}
+\frac{\Gamma(1-\sigma)^{n+1}}{\Gamma((n+1)(1-\sigma))}
+s^{n(1-\sigma)}
+\right)
+\longrightarrow \Gamma(1-\sigma)^{1/(1-\sigma)}
+\qquad (s\to\infty).
+$$
 
 ## Depends on
 
