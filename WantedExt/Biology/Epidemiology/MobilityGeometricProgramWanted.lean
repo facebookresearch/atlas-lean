@@ -83,7 +83,9 @@ structure Params where
   ρAR : ℝ
   /-- Transition probability `ρHR` of the hospital outflow split between recovered and dead. -/
   ρHR : ℝ
-  /-- Transition probability `ρHD`, which enters only the outflow `1 - ρHR - ρHD` of `H`. -/
+  /-- Transition probability `ρHD`, which enters only the diagonal coefficient `1 - ρHR - ρHD` of
+  `H` (the fraction that stays hospitalized); unlike `ρHR H`, the outflow `ρHD H` enters no
+  compartment. -/
   ρHD : ℝ
   /-- Proportion `αD` of the hospital outflow `ρHR H` that enters `D`; the rest enters `R`. -/
   αD : ℝ
