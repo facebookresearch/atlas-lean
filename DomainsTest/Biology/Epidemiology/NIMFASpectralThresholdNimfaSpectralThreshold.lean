@@ -13,7 +13,7 @@ import Domains.Biology.Epidemiology.NIMFASpectralThresholdNimfaSpectralThreshold
 # Tests for the NIMFA spectral epidemic threshold
 
 The two-vertex complete graph `K₂` is connected and `1`-regular, so
-`Domains.Biology.NIMFASpectralThresholdNimfaSpectralThreshold.nimfa_spectral_threshold` applies: its
+`WantedExt.Biology.NIMFASpectralThresholdWanted.nimfa_spectral_threshold` applies: its
 adjacency spectral radius is `1`, a positive eigenvalue dominating all eigenvalues in real
 part, the NIMFA colonization matrix is irreducible, and the persistence number is `τ`.
 
@@ -29,6 +29,7 @@ dominating all eigenvalues in real part.
 namespace DomainsTest.Biology.NIMFASpectralThresholdNimfaSpectralThreshold
 
 open Domains.Biology.NIMFASpectralThresholdNimfaSpectralThreshold
+open WantedExt.Biology.NIMFASpectralThresholdWanted
 open MathlibExt.Biology.Ecology
 
 attribute [-instance] SimpleGraph.Top.adjDecidable

@@ -240,6 +240,13 @@ private theorem adjMatrix_mulVec_one_of_regular {V : Type*} [Fintype V]
   rw [show Function.const V (1 : ℝ) = 1 from funext fun j => rfl, mul_one] at h
   simpa [Pi.smul_apply, smul_eq_mul, Pi.one_apply, mul_one] using h
 
+end Domains.Biology.NIMFASpectralThresholdNimfaSpectralThreshold
+
+namespace WantedExt.Biology.NIMFASpectralThresholdWanted
+
+open Filter Topology Matrix MathlibExt.Biology.Ecology
+open Domains.Biology.NIMFASpectralThresholdNimfaSpectralThreshold
+
 open Classical in
 /-- **Spectral epidemic threshold of the NIMFA equations.** For a finite connected simple
 undirected graph with at least two vertices and adjacency matrix `A`, infection rate `β > 0` and
@@ -379,4 +386,4 @@ public theorem nimfa_spectral_threshold {V : Type*} [Fintype V] [DecidableEq V]
       ring
     exact mul_left_cancel₀ hτne hρeq
 
-end Domains.Biology.NIMFASpectralThresholdNimfaSpectralThreshold
+end WantedExt.Biology.NIMFASpectralThresholdWanted
