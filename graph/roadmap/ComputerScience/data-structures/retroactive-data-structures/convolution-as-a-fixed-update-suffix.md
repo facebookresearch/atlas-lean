@@ -8,11 +8,13 @@ $$(u*v)_k=\sum_{i+j=k}u_i v_j,\qquad 0\le k\le 2n-2.$$
 
 The schedule and its constants depend on $n,p,\omega$, not on the inputs. This is an exact finite-field instance of the fixed-suffix construction, not a claim about every word algebra or an unrestricted lower bound in this instance.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - Finite vectors of word registers, prime fields and the convolution of two finite vectors.
 
-## Proof depends on
+Proof prerequisites:
 
 - [Ring operations of the radix-two FFT](../../algebraic-and-numerical-algorithms/fast-fourier-transform/ring-operations-of-the-radix-two-fft-executor/fft-r.md)
 - [Ring-operation bound for the radix-two FFT](../../algebraic-and-numerical-algorithms/fast-fourier-transform/ring-operations-of-the-radix-two-fft-executor/fft-r-time-le.md)
