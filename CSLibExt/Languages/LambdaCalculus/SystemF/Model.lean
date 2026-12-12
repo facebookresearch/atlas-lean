@@ -61,35 +61,26 @@ namespace BetaEq
     (hgh : BetaEq g h) : BetaEq f h :=
   Relation.EqvGen.trans f.val g.val h.val hfg hgh
 
+/-- A map `F` sending every `r`-step to an `s`-step sends `EqvGen r`-related
+elements to `EqvGen s`-related elements. -/
+private theorem eqvGen_map {α β : Type*} {r : α → α → Prop} {s : β → β → Prop}
+    (F : α → β) (hF : ∀ x y, r x y → s (F x) (F y)) {x y : α}
+    (h : Relation.EqvGen r x y) : Relation.EqvGen s (F x) (F y) := by
+  have : IsEquiv α (fun a b => Relation.EqvGen s (F a) (F b)) :=
+    ((Relation.EqvGen.is_equivalence s).comap F).isEquiv
+  exact Relation.EqvGen.eqvGen_le
+    (r' := fun a b => Relation.EqvGen s (F a) (F b))
+    (fun a b hab => Relation.EqvGen.rel (F a) (F b) (hF a b hab)) x y h
+
 /-- Application preserves beta equivalence in its function position. -/
 theorem appFun {f g : Model} (h : BetaEq f g) (a : Model) :
-    BetaEq (Model.app f a) (Model.app g a) := by
-  change Relation.EqvGen Term.FullBeta
-    (.app f.val a.val) (.app g.val a.val)
-  change Relation.EqvGen Term.FullBeta f.val g.val at h
-  generalize f.val = F at h ⊢
-  generalize g.val = G at h ⊢
-  induction h with
-  | rel f g hs => exact Relation.EqvGen.rel _ _ (Term.Xi.appR a.lc hs)
-  | refl => exact Relation.EqvGen.refl _
-  | symm f g h ih => exact Relation.EqvGen.symm _ _ ih
-  | trans f g h hfg hgh ihfg ihgh =>
-    exact Relation.EqvGen.trans _ _ _ ihfg ihgh
+    BetaEq (Model.app f a) (Model.app g a) :=
+  eqvGen_map (fun t => Term.app t a.val) (fun _ _ hs => Term.Xi.appR a.lc hs) h
 
 /-- Application preserves beta equivalence in its argument position. -/
 theorem appArg (f : Model) {a b : Model} (h : BetaEq a b) :
-    BetaEq (Model.app f a) (Model.app f b) := by
-  change Relation.EqvGen Term.FullBeta
-    (.app f.val a.val) (.app f.val b.val)
-  change Relation.EqvGen Term.FullBeta a.val b.val at h
-  generalize a.val = A at h ⊢
-  generalize b.val = B at h ⊢
-  induction h with
-  | rel a b hs => exact Relation.EqvGen.rel _ _ (Term.Xi.appL f.lc hs)
-  | refl => exact Relation.EqvGen.refl _
-  | symm a b h ih => exact Relation.EqvGen.symm _ _ ih
-  | trans a b c hab hbc ihab ihbc =>
-    exact Relation.EqvGen.trans _ _ _ ihab ihbc
+    BetaEq (Model.app f a) (Model.app f b) :=
+  eqvGen_map (fun t => Term.app f.val t) (fun _ _ hs => Term.Xi.appL f.lc hs) h
 
 end BetaEq
 

@@ -95,6 +95,14 @@ private theorem indicatorConst_mul (s t : Set X) (hs : MeasurableSet s)
   by_cases hxs : x ∈ s <;> by_cases hxt : x ∈ t <;>
     simp [BoundedMeasurableFunction.indicatorConst_apply, hxs, hxt]
 
+/-- **Finite additivity of spectral integration.** Let `X` be a measurable space, `H` a complete
+complex Hilbert space and `E` a projection-valued measure on `X` acting on `H`. For a finite index
+set `s` and bounded measurable functions `φ i`, `I_E(∑ i ∈ s, φ i) = ∑ i ∈ s, I_E(φ i)`. -/
+private theorem spectralIntegral_sum (E : ProjectionValuedMeasure X H) {ι : Type*} (s : Finset ι)
+    (φ : ι → BoundedMeasurableFunction X) :
+    spectralIntegral E (∑ i ∈ s, φ i) = ∑ i ∈ s, spectralIntegral E (φ i) := by
+  simpa only [spectralIntegralCLM_apply] using map_sum (spectralIntegralCLM E) φ s
+
 private theorem spectralIntegral_star_ofSimpleFunc
     (E : ProjectionValuedMeasure X H) (f : SimpleFunc X ℂ) :
     spectralIntegral E (star (BoundedMeasurableFunction.ofSimpleFunc f)) =
@@ -111,11 +119,7 @@ private theorem spectralIntegral_star_ofSimpleFunc
       intro c hc
       exact star_indicatorConst (f ⁻¹' {c}) (f.measurableSet_fiber c) c
     _ = ∑ c ∈ f.range, star c • E (f ⁻¹' {c}) := by
-      rw [← spectralIntegralCLM_apply]
-      rw [map_sum]
-      apply Finset.sum_congr rfl
-      intro c hc
-      rw [spectralIntegralCLM_apply, spectralIntegral_indicatorConst]
+      simp only [spectralIntegral_sum, spectralIntegral_indicatorConst]
     _ = star (simpleSpectralIntegral E f) := by
       rw [simpleSpectralIntegral, star_sum]
       apply Finset.sum_congr rfl
@@ -174,14 +178,7 @@ private theorem spectralIntegral_mul_ofSimpleFunc
         (g.measurableSet_fiber d) c d
     _ = ∑ c ∈ f.range, ∑ d ∈ g.range,
         (c * d) • E ((f ⁻¹' {c}) ∩ (g ⁻¹' {d})) := by
-      rw [← spectralIntegralCLM_apply]
-      rw [map_sum]
-      apply Finset.sum_congr rfl
-      intro c hc
-      rw [map_sum]
-      apply Finset.sum_congr rfl
-      intro d hd
-      rw [spectralIntegralCLM_apply, spectralIntegral_indicatorConst]
+      simp only [spectralIntegral_sum, spectralIntegral_indicatorConst]
     _ = simpleSpectralIntegral E f * simpleSpectralIntegral E g :=
       (simpleSpectralIntegral_mul E f g).symm
     _ = spectralIntegral E (BoundedMeasurableFunction.ofSimpleFunc f) *
@@ -197,6 +194,13 @@ private theorem denseRange_ofSimpleFunc :
   refine ⟨f, ?_⟩
   simpa [Subtype.dist_eq, dist_eq_norm, norm_sub_rev] using hf
 
+/-- Let `X` be a measurable space, `H` a complete complex Hilbert space and `E` a
+projection-valued measure on `X` acting on `H`. Bounded spectral integration `φ ↦ I_E(φ)` is
+continuous from bounded measurable functions to `H →L[ℂ] H`. -/
+private theorem continuous_spectralIntegral (E : ProjectionValuedMeasure X H) :
+    Continuous (spectralIntegral E) :=
+  funext (spectralIntegralCLM_apply E) ▸ (spectralIntegralCLM E).continuous
+
 /-- **Adjoint preservation by spectral integration.** Let `X` be a measurable space and `H` a
 complete complex Hilbert space. Let `E : ProjectionValuedMeasure X H` be a strongly
 countably additive PVM. Write `μ_(g,h)(s)=⟨h,E(s)g⟩` for its scalar coefficient measures.
@@ -211,17 +215,10 @@ theorem spectralIntegral_star
     exact continuous_induced_rng.2
       (continuous_subtype_val : Continuous (Subtype.val :
         BoundedMeasurableFunction X → lp (fun _ : X ↦ ℂ) ⊤)).star
-  have hEq :
-      (fun psi : BoundedMeasurableFunction X ↦ spectralIntegral E (star psi)) =
-        fun psi ↦ star (spectralIntegral E psi) := by
-    apply denseRange_ofSimpleFunc (X := X) |>.equalizer
-    · simpa only [Function.comp_def, spectralIntegralCLM_apply] using
-        (spectralIntegralCLM E).continuous.comp hstar
-    · simpa only [Function.comp_def, spectralIntegralCLM_apply] using
-        continuous_star.comp (spectralIntegralCLM E).continuous
-    · funext f
-      exact spectralIntegral_star_ofSimpleFunc E f
-  exact congrFun hEq phi
+  have hI := continuous_spectralIntegral E
+  exact (denseRange_ofSimpleFunc (X := X)).induction_on phi
+    (isClosed_eq (hI.comp hstar) (continuous_star.comp hI))
+    (spectralIntegral_star_ofSimpleFunc E)
 
 /-- **Product preservation by spectral integration.** Let `X` be a measurable space and `H` a
 complete complex Hilbert space. Let `E : ProjectionValuedMeasure X H` be a strongly
@@ -232,42 +229,11 @@ pointwise and of operators is composition. -/
 theorem spectralIntegral_mul
     (E : ProjectionValuedMeasure X H) (phi psi : BoundedMeasurableFunction X) :
     spectralIntegral E (phi * psi) = spectralIntegral E phi * spectralIntegral E psi := by
-  have hright (g : SimpleFunc X ℂ) :
-      ∀ theta : BoundedMeasurableFunction X,
-        spectralIntegral E (theta * BoundedMeasurableFunction.ofSimpleFunc g) =
-          spectralIntegral E theta *
-            spectralIntegral E (BoundedMeasurableFunction.ofSimpleFunc g) := by
-    have hEq :
-        (fun theta : BoundedMeasurableFunction X ↦
-          spectralIntegral E (theta * BoundedMeasurableFunction.ofSimpleFunc g)) =
-          fun theta ↦ spectralIntegral E theta *
-            spectralIntegral E (BoundedMeasurableFunction.ofSimpleFunc g) := by
-      apply denseRange_ofSimpleFunc (X := X) |>.equalizer
-      · have hm : Continuous (fun theta : BoundedMeasurableFunction X ↦
-            theta * BoundedMeasurableFunction.ofSimpleFunc g) := by
-          exact continuous_id'.mul_const (BoundedMeasurableFunction.ofSimpleFunc g)
-        simpa only [Function.comp_def, spectralIntegralCLM_apply] using
-          (spectralIntegralCLM E).continuous.comp hm
-      · simpa only [spectralIntegralCLM_apply] using
-          (spectralIntegralCLM E).continuous.mul_const
-            (spectralIntegral E (BoundedMeasurableFunction.ofSimpleFunc g))
-      · funext f
-        exact spectralIntegral_mul_ofSimpleFunc E f g
-    exact fun theta ↦ congrFun hEq theta
-  have hEq :
-      (fun theta : BoundedMeasurableFunction X ↦ spectralIntegral E (phi * theta)) =
-        fun theta ↦ spectralIntegral E phi * spectralIntegral E theta := by
-    apply denseRange_ofSimpleFunc (X := X) |>.equalizer
-    · have hm : Continuous (fun theta : BoundedMeasurableFunction X ↦
-          phi * theta) := by
-        exact continuous_id'.const_mul phi
-      simpa only [Function.comp_def, spectralIntegralCLM_apply] using
-        (spectralIntegralCLM E).continuous.comp hm
-    · simpa only [spectralIntegralCLM_apply] using
-        (spectralIntegralCLM E).continuous.const_mul (spectralIntegral E phi)
-    · funext g
-      exact hright g phi
-  exact congrFun hEq psi
+  have hI := continuous_spectralIntegral E
+  exact (denseRange_ofSimpleFunc (X := X)).induction_on₂
+    (isClosed_eq (hI.comp (continuous_fst.mul continuous_snd))
+      ((hI.comp continuous_fst).mul (hI.comp continuous_snd)))
+    (spectralIntegral_mul_ofSimpleFunc E) phi psi
 
 /-- **Spectral integral of the constant function one.** Let `X` be a measurable space and `H`
 a complete complex Hilbert space. Let `E : ProjectionValuedMeasure X H` be a strongly

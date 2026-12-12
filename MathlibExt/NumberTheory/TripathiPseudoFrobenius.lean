@@ -111,6 +111,17 @@ private theorem S_zero_mem (S : Set ℕ) (a d h k : ℕ)
   refine ⟨fun _ => 0, fun i _ => rfl, ?_⟩
   simp
 
+/-- For `j ≤ k`, the coefficient vector that is `n` at index `j` and `0` elsewhere
+gives the sum `n` times the `j`-th generator, where the generators are `a` for
+index `0` and `h * a + i * d` for `1 ≤ i ≤ k`. -/
+private theorem S_sum_indicator (a d h k j n : ℕ) (hj : j ≤ k) :
+    ∑ i ∈ Finset.range (k + 1),
+        (if i = j then n else 0) * (if i = 0 then a else h * a + i * d)
+      = n * (if j = 0 then a else h * a + j * d) := by
+  have hjmem : j ∈ Finset.range (k + 1) := Finset.mem_range.mpr (by omega)
+  rw [Finset.sum_eq_single_of_mem j hjmem (fun i _ hij => by simp [hij])]
+  simp
+
 private theorem S_gen_mem (S : Set ℕ) (a d h k j : ℕ) (hj : j ≤ k)
     (hS : S = { n | ∃ c : ℕ → ℕ, (∀ i, k < i → c i = 0) ∧
       n = ∑ i ∈ Finset.range (k + 1),
@@ -122,21 +133,7 @@ private theorem S_gen_mem (S : Set ℕ) (a d h k j : ℕ) (hj : j ≤ k)
   · intro i hi
     have hne : i ≠ j := by omega
     simp [hne]
-  · have hjmem : j ∈ Finset.range (k + 1) := Finset.mem_range.mpr (by omega)
-    have hsum : ∑ i ∈ Finset.range (k + 1),
-          (if i = j then 1 else 0) * (if i = 0 then a else h * a + i * d)
-        = (if j = 0 then a else h * a + j * d) := by
-      have hcongr : ∀ i ∈ Finset.range (k + 1),
-            (if i = j then 1 else 0) * (if i = 0 then a else h * a + i * d)
-            = (if i = j then (if i = 0 then a else h * a + i * d) else 0) := by
-        intro i _
-        by_cases hij : i = j
-        · simp [hij]
-        · simp [hij]
-      rw [Finset.sum_congr rfl hcongr]
-      rw [Finset.sum_ite_eq' _ j _]
-      simp [hjmem]
-    exact hsum.symm
+  · rw [S_sum_indicator a d h k j 1 hj, one_mul]
 
 private theorem S_add_mem (S : Set ℕ) (a d h k : ℕ) (m n : ℕ) (hm : m ∈ S) (hn : n ∈ S)
     (hS : S = { n | ∃ c : ℕ → ℕ, (∀ i, k < i → c i = 0) ∧
@@ -169,17 +166,8 @@ private theorem S_ceil_intro (a d h k U V : ℕ) (hk : 1 ≤ k)
     · intro i hi
       have hne : i ≠ 0 := by omega
       simp [hne]
-    · have h0mem : (0 : ℕ) ∈ Finset.range (k + 1) :=
-        Finset.mem_range.mpr (by omega)
-      have hcongr : ∀ i ∈ Finset.range (k + 1),
-            (if i = 0 then U else 0) * (if i = 0 then a else h * a + i * d)
-            = (if i = 0 then U * (if i = 0 then a else h * a + i * d) else 0) := by
-        intro i _
-        by_cases hij : i = 0
-        · simp [hij]
-        · simp [hij]
-      rw [Finset.sum_congr rfl hcongr, Finset.sum_ite_eq' _ 0 _]
-      simp [h0mem]
+    · rw [S_sum_indicator a d h k 0 U (Nat.zero_le k)]
+      simp
   · have hVpos : 1 ≤ V := by omega
     have hkpos : 0 < k := by omega
     have hCe1 : 1 ≤ (V + k - 1) / k := by
@@ -210,54 +198,11 @@ private theorem S_ceil_intro (a d h k U V : ℕ) (hk : 1 ≤ k)
       have hik : i ≠ k := by omega
       have hif : i ≠ f := by omega
       simp [hi0, hik, hif]
-    · have h0mem : (0 : ℕ) ∈ Finset.range (k + 1) :=
-        Finset.mem_range.mpr (by omega)
-      have hkmem : k ∈ Finset.range (k + 1) := Finset.mem_range.mpr (by omega)
-      have hfmem : f ∈ Finset.range (k + 1) :=
-        Finset.mem_range.mpr (by omega)
-      have e0 : ∑ i ∈ Finset.range (k + 1),
-            (if i = 0 then W else 0)
-              * (if i = 0 then a else h * a + i * d)
-          = W * a := by
-        have hcongr : ∀ i ∈ Finset.range (k + 1),
-              (if i = 0 then W else 0)
-                * (if i = 0 then a else h * a + i * d)
-              = (if i = 0 then W * (if i = 0 then a else h * a + i * d) else 0) := by
-          intro i _
-          by_cases hij : i = 0
-          · simp [hij]
-          · simp [hij]
-        rw [Finset.sum_congr rfl hcongr, Finset.sum_ite_eq' _ 0 _]
-        simp [h0mem]
-      have ek : ∑ i ∈ Finset.range (k + 1),
-            (if i = k then m else 0) * (if i = 0 then a else h * a + i * d)
-          = m * (h * a + k * d) := by
-        have hcongr : ∀ i ∈ Finset.range (k + 1),
-              (if i = k then m else 0) * (if i = 0 then a else h * a + i * d)
-              = (if i = k then m * (if i = 0 then a else h * a + i * d) else 0) := by
-          intro i _
-          by_cases hij : i = k
-          · simp [hij]
-          · simp [hij]
-        rw [Finset.sum_congr rfl hcongr, Finset.sum_ite_eq' _ k _]
-        have hk0 : k ≠ 0 := by omega
-        simp [hkmem, hk0]
-      have ef : ∑ i ∈ Finset.range (k + 1),
-            (if i = f then 1 else 0)
-              * (if i = 0 then a else h * a + i * d)
-          = 1 * (h * a + f * d) := by
-        have hcongr : ∀ i ∈ Finset.range (k + 1),
-              (if i = f then 1 else 0)
-                * (if i = 0 then a else h * a + i * d)
-              = (if i = f then 1
-                  * (if i = 0 then a else h * a + i * d) else 0) := by
-          intro i _
-          by_cases hij : i = f
-          · simp [hij]
-          · simp [hij]
-        rw [Finset.sum_congr rfl hcongr, Finset.sum_ite_eq' _ f _]
-        have hf0 : f ≠ 0 := by omega
-        simp [hfmem, hf0]
+    · have hk0 : k ≠ 0 := by omega
+      have hf0 : f ≠ 0 := by omega
+      have e0 := S_sum_indicator a d h k 0 W (Nat.zero_le k)
+      have ek := S_sum_indicator a d h k k m le_rfl
+      have ef := S_sum_indicator a d h k f 1 hfk
       have hsplit : ∑ i ∈ Finset.range (k + 1),
             (((if i = 0 then W else 0)
               + (if i = k then m else 0) + (if i = f then 1 else 0))
@@ -274,7 +219,8 @@ private theorem S_ceil_intro (a d h k U V : ℕ) (hk : 1 ≤ k)
         apply Finset.sum_congr rfl
         intro i _
         ring
-      rw [hsplit, e0, ek, ef, hW, ← hfm]
+      rw [hsplit, e0, ek, ef, ite_eq_left rfl, ite_eq_right hk0, ite_eq_right hf0,
+        hW, ← hfm]
       ring
 
 private theorem S_mod_bound (a d h k U V u v C : ℕ) (ha : 0 < a) (hk : 0 < k)

@@ -25,7 +25,7 @@ namespace MathlibExt.Combinatorics.HighGirthSteinerTripleSystemErdosProblem207Wa
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #207, https://www.erdosproblems.com/207 (status
-PROVED). UnsolvedMath record UM-30006765 (`EP-207`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30006765 (`EP-207`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 A Steiner triple system on `Fin n` is the canonical `SetFamily.IsSteinerTripleSystem` of MathlibExt:
 3-element blocks covering every pair of distinct points exactly once. Compared with the
