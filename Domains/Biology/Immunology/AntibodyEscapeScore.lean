@@ -25,7 +25,8 @@ two samples and `NAb`, `NRef` the totals. Its **escape score** is the frequency 
   `E(X) = F · (nAb / NAb) / (nRef / NRef)`,
 
 with `F > 0` a scaling factor; scores outside `[0, 1]` are truncated to `0` or `1` (Cao et al.
-2022, Methods, "Processing of deep mutational scanning data").
+2022, Methods, "Processing of deep mutational scanning data", where the scores of the variants
+below the first percentile of the raw ratios and above the 99th are set to `0` and `1`).
 
 This file defines
 
@@ -33,7 +34,9 @@ This file defines
   two samples, the escape score before scaling;
 * `escapeScore`: that ratio times the scaling factor `F`;
 * `truncate` and `truncatedEscapeScore`: the truncation of a score to `[0, 1]`, and the escape
-  score so truncated;
+  score so truncated; the source cuts at the first and 99th percentiles of the raw ratios of an
+  experiment, which are not formalized here, so for a nonnegative score only the cut at `1`
+  bites;
 * `IsScored`: the filters a variant passes before scoring — a reference count at the minimum or
   above, and measurements of receptor binding and expression at their thresholds or above;
 * `siteEscape`: the site-level escape at a residue, the sum of the single-mutation escape scores
@@ -90,17 +93,20 @@ becomes `1`. -/
 noncomputable def truncate (x : ℝ) : ℝ :=
   max 0 (min 1 x)
 
-/-- **The truncated escape score**: the escape score truncated to `[0, 1]`, as the source reports
-it, the scaling factor `F` being chosen so that the raw ratios between the first and the 99th
-percentile land in that range. -/
+/-- **The truncated escape score**: the escape score truncated to `[0, 1]`. The source sets the
+scores of the variants whose raw ratio is below the first percentile to `0` and those above the
+99th percentile to `1`; here the scaling factor `F` and those percentiles are not formalized, so
+only the cut at `1` bites, the cut at `0` being vacuous for a nonnegative score. -/
 noncomputable def truncatedEscapeScore (F nAb NAb nRef NRef : ℝ) : ℝ :=
   truncate (escapeScore F nAb NAb nRef NRef)
 
 /-- **A variant is scored** when it passes the filters applied before scoring: its reference count
 `nRef` is at least the minimum `minRef`, and its measured receptor binding and expression are at
-least their thresholds. In the source the barcodes detected by fewer than `6` reads in the
-reference library are removed, as are the variants with ACE2 binding below `-2.35` or RBD
-expression below `-1`, the two measurements coming from an earlier study. -/
+least their thresholds. In the source the variants with ACE2 binding below `-2.35` or RBD
+expression below `-1` are removed, the two measurements coming from an earlier study; its own
+count threshold, `6`, is a number of reads per barcode, a quantity below the barcode counts
+`nAb` and `nRef`, so the minimum reference count of a variant is left as the parameter
+`minRef`. -/
 def IsScored (minRef nRef minBinding binding minExpression expression : ℝ) : Prop :=
   minRef ≤ nRef ∧ minBinding ≤ binding ∧ minExpression ≤ expression
 
@@ -173,8 +179,8 @@ theorem escapeScore_nonneg {F nAb NAb nRef NRef : ℝ} (hF : 0 ≤ F) (h1 : 0 �
 
 /-- With a positive scaling factor, the escape score orders variants as their frequency ratios
 do. -/
-theorem escapeScore_le_escapeScore_iff {F : ℝ} (hF : 0 < F) (nAb NAb nRef NRef nAb' NAb' nRef'
-    NRef' : ℝ) :
+theorem escapeScore_le_escapeScore_iff {F : ℝ} (hF : 0 < F)
+    (nAb NAb nRef NRef nAb' NAb' nRef' NRef' : ℝ) :
     escapeScore F nAb NAb nRef NRef ≤ escapeScore F nAb' NAb' nRef' NRef' ↔
       frequencyRatio nAb NAb nRef NRef ≤ frequencyRatio nAb' NAb' nRef' NRef' :=
   mul_le_mul_iff_of_pos_left hF
@@ -221,8 +227,9 @@ theorem truncatedEscapeScore_eq_escapeScore {F nAb NAb nRef NRef : ℝ}
 
 /-- With a positive scaling factor, the truncated escape score is monotone in the frequency
 ratio. -/
-theorem truncatedEscapeScore_mono {F : ℝ} (hF : 0 < F) {nAb NAb nRef NRef nAb' NAb' nRef' NRef' :
-    ℝ} (h : frequencyRatio nAb NAb nRef NRef ≤ frequencyRatio nAb' NAb' nRef' NRef') :
+theorem truncatedEscapeScore_mono {F : ℝ} (hF : 0 < F)
+    {nAb NAb nRef NRef nAb' NAb' nRef' NRef' : ℝ}
+    (h : frequencyRatio nAb NAb nRef NRef ≤ frequencyRatio nAb' NAb' nRef' NRef') :
     truncatedEscapeScore F nAb NAb nRef NRef ≤ truncatedEscapeScore F nAb' NAb' nRef' NRef' :=
   truncate_mono ((escapeScore_le_escapeScore_iff hF _ _ _ _ _ _ _ _).2 h)
 
