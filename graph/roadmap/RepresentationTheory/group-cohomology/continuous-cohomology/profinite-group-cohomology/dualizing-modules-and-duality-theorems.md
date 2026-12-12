@@ -48,7 +48,6 @@ This node is still to be broken down. A good expansion states and links:
 - [Cup products in Tate cohomology](../../cup-products/cup-products-in-tate-cohomology.md)
 - [Tate cohomology of profinite groups](discrete-coefficients/tate-cohomology-of-profinite-groups.md)
 - [Level-compact modules](discrete-coefficients/level-compact-modules.md)
-- [Level-compact structure](level-compact-structure.md)
 
 ## Proof depends on
 
