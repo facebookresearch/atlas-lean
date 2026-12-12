@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Probability.Process.ContinuousTimeMarkovChain.ProjectionResidual
-import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Ring
 
 /-! # A two-edge test separating exit origins and destinations -/
 

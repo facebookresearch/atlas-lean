@@ -58,7 +58,10 @@ theorem residual_eq_exit_sum (f : α → ℝ)
       rw [← sum_sub_distrib]
       apply sum_congr rfl
       intro e _
-      by_cases he : b e ∈ S <;> simp [he] <;> ring
+      by_cases he : b e ∈ S
+      · simp [he]
+      · simp [he]
+        ring
 
 /-- For nonnegative edge currents on `E` from the finite set `S`, stationary on all real tests
 after redirection to `l ∈ S`, let `V ≥ 0`. On all tests with `|f| ≤ V`, the original action
