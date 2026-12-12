@@ -105,9 +105,9 @@ def IsInterpolationFunction (D : SplitData) (f : (Fin D.m → Bool) → Bool) : 
     ∀ v : WithBot ℕ → Bool, v ⊥ = false → (∀ i, v (D.zvar i) = α i) →
       D.A₁.evalBool v = false)
 
-/-- **Symbol count of a propositional formula.** The number of symbols in the
-formula: each atom counts 1, and each binary connective (`∧`, `∨`, `→`)
-counts 1. -/
+-- **Symbol count of a propositional formula.** The number of symbols in the
+-- formula: each atom counts 1, and each binary connective (`∧`, `∨`, `→`)
+-- counts 1.
 def symbolCount {Atom : Type*} : Proposition Atom → ℕ
   | .atom _ => 1
   | .and A B => symbolCount A + symbolCount B + 1
@@ -116,16 +116,18 @@ def symbolCount {Atom : Type*} : Proposition Atom → ℕ
 
 /-- **Feasible interpolation.** A propositional proof system admits feasible
 interpolation when the following holds: for every family `D` of split
-unsatisfiable formulas, if one polynomial `p` bounds the refutation symbol
-lengths in the formulas' symbol counts, then a further polynomial `q` bounds
-the gate counts of Boolean circuits computing interpolation functions for the
-`D n` in the symbol counts. Split means the variable sets `X`, `Y` and `Z` are
+unsatisfiable formulas, if there is one polynomial `p` such that, for every `n`,
+some refutation of `D n` (an `S`-proof of `¬(A₀ ∧ A₁)`) has symbol length at most
+`p` of the symbol count of `A₀ ∧ A₁`, then a further polynomial `q` bounds the
+gate counts of Boolean circuits computing interpolation functions for the `D n`
+in the symbol counts. Split means the variable sets `X`, `Y` and `Z` are
 pairwise disjoint, every atom of `A₀` is `⊥` or a variable of `X ∪ Z`, every
 atom of `A₁` is `⊥` or a variable of `Y ∪ Z`, and every shared variable occurs
 in `A₀` or `A₁`. An interpolation function `f` of a shared assignment `α`
 satisfies both implications: `f α = false` only if `A₀` is unsatisfiable under
 `α`, and `f α = true` only if `A₁` is unsatisfiable under `α`. A refutation of
-a formula `F` is a proof of `¬F`; circuits use the De Morgan basis (NOT, binary
+a formula `F` is a proof of `¬F`; unsatisfiable means no valuation with `⊥`
+false makes `A₀ ∧ A₁` true; circuits use the De Morgan basis (NOT, binary
 AND/OR and the constants false and true) with fan-in at most two, so the
 empty-shared-variable case is satisfiable by a constant gate.
 
@@ -151,9 +153,12 @@ def AdmitsFeasibleInterpolation {Γ Δ : Type} [Fintype Γ] [Fintype Δ]
 
 /-- **Feasible interpolation for Cook–Reckhow propositional proof systems.** The
 predicate recording when a proof system admits feasible interpolation: for every
-family of split unsatisfiable formulas, if one polynomial bounds all refutation
-lengths in the formulas' symbol counts, then a further polynomial bounds the
-gate counts of Boolean circuits computing interpolation functions. Split means
+family of split unsatisfiable formulas, if there is one polynomial `p` such that,
+for every `n`, some refutation of the `n`-th formula (an `S`-proof of `¬(A₀ ∧ A₁)`)
+has symbol length at most `p` of the symbol count of `A₀ ∧ A₁`, then a further
+polynomial bounds the gate counts of Boolean circuits computing interpolation
+functions. Unsatisfiable means no valuation with `⊥` false makes `A₀ ∧ A₁` true.
+Split means
 pairwise-disjoint `X`, `Y` and `Z`, atoms of `A₀` in `{⊥} ∪ X ∪ Z` and of `A₁`
 in `{⊥} ∪ Y ∪ Z`, with every shared variable occurring in `A₀` or `A₁`; an
 interpolation function outputs false only when `A₀` is unsatisfiable under the
