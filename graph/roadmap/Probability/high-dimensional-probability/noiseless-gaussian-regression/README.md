@@ -41,7 +41,7 @@
 - [Learner Specification](learner-specification.md)
 - [Seeded finite-state noiseless Gaussian learner](seeded-noiseless-gaussian-learner.md)
 
-- [Models for noiseless Gaussian regression](models/README.md)
+- [Models and analytic prerequisites for noiseless Gaussian regression](models/README.md)
 - [Coordinate](coordinate.md)
 - [Cell](cell.md)
 - [Root Cell](root-cell.md)
