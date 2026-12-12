@@ -75,6 +75,26 @@ example : unitCell.energy (fun _ => material 0) (fun _ => -1) positions = -8 := 
   norm_num [material, Finset.sum_insert, junctionLength, positions, Sym2.lift_mk, Complex.dist_eq,
     Sym2.eq_iff]
 
+-- For matched perimeter tension, a singly incident side contributes one extra line term.
+example : unitCell.energy (fun _ => material 1) (fun _ => -4) positions = -24 ∧
+    unitCell.preferredEnergy (fun _ => material 1) (fun _ => 4) positions - 1 / 2 * 4 ^ 2 = -8 := by
+  have honce : ∀ e ∈ unitCell.junctions, unitCell.sideCount e = 1 := by decide
+  have edges : (unitCell.junctions.filter fun e => unitCell.sideCount e = 1) =
+      {s(0, 1), s(1, 2), s(2, 3), s(3, 0)} := by decide
+  have boundary : (∑ e ∈ unitCell.junctions with unitCell.sideCount e = 1,
+      (-4 : ℝ) * junctionLength positions e) = -16 := by
+    rw [edges]
+    norm_num [Finset.sum_insert, junctionLength, positions, Sym2.lift_mk, Complex.dist_eq,
+      Sym2.eq_iff]
+  have hp : unitCell.preferredEnergy (fun _ => material 1) (fun _ => 4) positions = 0 := by
+    norm_num [Mesh.preferredEnergy, area_one, perimeter_four, material]
+  constructor
+  · rw [unitCell.energy_eq_preferredEnergy_sub_add_boundary (fun _ => material 1) (fun _ => -4)
+      (fun _ => 4) positions (fun e he => .inl (honce e he)) (by intros; norm_num [material]),
+      hp, boundary]
+    norm_num [material]
+  · norm_num [hp]
+
 private def strip : Mesh 2 6 where
   extra := fun _ => 1
   boundary := ![⟨![0, 1, 4, 3]⟩, ⟨![1, 2, 5, 4]⟩]
@@ -82,6 +102,8 @@ private def strip : Mesh 2 6 where
 -- The common side occurs with opposite orientations, but is only one of seven junctions.
 example : strip.junction ⟨0, 1⟩ = strip.junction ⟨1, 3⟩ := by decide
 example : strip.junctions.card = 7 := by decide
+-- Only the six outside edges contribute to the free-boundary correction.
+example : (strip.junctions.filter fun e => strip.sideCount e = 1).card = 6 := by decide
 example : (Finset.univ.filter fun s : strip.Side => strip.junction s = s(1, 4)).card = 2 := by
   decide
 example : (Finset.univ.filter fun s : strip.Side => strip.junction s = s(0, 1)).card = 1 := by

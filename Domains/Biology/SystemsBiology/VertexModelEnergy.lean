@@ -114,6 +114,16 @@ Sources:
 Barton et al., Eq. (1), https://doi.org/10.1371/journal.pcbi.1005569. -/
 def junctions {n v : ℕ} (M : Mesh n v) : Finset (Sym2 (Fin v)) := Finset.univ.image M.junction
 
+/-- The side count of an unordered junction is the number of cyclic cell-side occurrences with
+those endpoints. A boundary side is counted once and an interior side twice in the finite-patch
+hypothesis; this definition itself imposes neither count.
+
+Sources:
+Derived here from the junction-counting convention following Barton et al., Eq. (1),
+https://doi.org/10.1371/journal.pcbi.1005569. -/
+def sideCount {n v : ℕ} (M : Mesh n v) (e : Sym2 (Fin v)) : ℕ :=
+  (Finset.univ.filter fun s : M.Side => M.junction s = e).card
+
 attribute [local instance] Complex.finrank_real_complex_fact
 
 /-- The positions `r` realize a face-to-face tiling of `region` by the mesh if each cyclic cell
@@ -165,7 +175,8 @@ noncomputable def energy {n v : ℕ} (M : Mesh n v) (m : Fin n → Material)
 
 /-- The preferred-perimeter energy is the sum over cells of $K_i(A_i-A_i^0)^2/2$ and
 $Γ_i(P_i-P_i^0)^2/2$, with positive area moduli, nonnegative perimeter moduli and prescribed
-target perimeters `p₀`. It contains no separate junction term.
+target perimeters `p₀`. Here $A_i$ is the signed shoelace area of the cyclic vertex list and
+$P_i$ its cyclic perimeter. There is no separate junction term.
 
 Sources:
 Barton et al., paragraph after Eq. (1) and the homogeneous specialization Eq. (20),
@@ -211,9 +222,9 @@ theorem preferredEnergy_nonneg {n v : ℕ} (M : Mesh n v) (m : Fin n → Materia
   have := (m i).areaModulus_pos
   positivity
 
-/-- Preferred energy is zero exactly when every cell attains its reference area and every cell
-with nonzero perimeter modulus attains its target perimeter. Area moduli are strictly positive;
-a zero perimeter modulus puts no constraint on that cell's perimeter.
+/-- Preferred energy is zero exactly when every cell's signed shoelace area equals its reference
+area and every cell with nonzero perimeter modulus attains its target perimeter. Area moduli are
+strictly positive; a zero perimeter modulus puts no constraint on that cell's perimeter.
 
 Sources:
 Derived here from Barton et al., preferred-perimeter form following Eq. (1),
@@ -231,9 +242,10 @@ theorem preferredEnergy_eq_zero_iff {n v : ℕ} (M : Mesh n v) (m : Fin n → Ma
   rw [add_eq_zero_iff_of_nonneg (by positivity) (by positivity)]
   simp [div_eq_mul_inv, mul_eq_zero, hk.ne', sub_eq_zero]
 
-/-- A configuration which realizes all reference areas and all target perimeters with positive
-modulus is a global minimizer of the preferred energy over all vertex positions. This does not
-assert such a configuration exists. Area moduli are positive and perimeter moduli nonnegative.
+/-- If every cell's signed shoelace area equals its reference area and every cell with positive
+perimeter modulus attains its target perimeter, the configuration globally minimizes the
+preferred energy over all vertex positions. This does not assert such a configuration exists.
+Area moduli are positive and perimeter moduli nonnegative.
 
 Sources:
 Derived here from Barton et al., discussion of compatibility after Eq. (20),
@@ -246,35 +258,66 @@ theorem isMinOn_preferredEnergy_of_targets {n v : ℕ} (M : Mesh n v) (m : Fin n
   have hz := (M.preferredEnergy_eq_zero_iff m p₀ r).2 fun i => ⟨hA i, or_iff_not_imp_left.2 (hP i)⟩
   exact isMinOn_univ_iff.2 fun x => by rw [hz]; exact M.preferredEnergy_nonneg m p₀ x
 
-/-- When each distinct junction occurs exactly twice among the cell sides, and the tension on
-every side of cell `i` is $-Γ_iP_i^0$, the vertex energy equals the preferred energy minus
-$\sum_i Γ_i(P_i^0)^2/2$, independently of the vertex positions. The counting hypothesis is
-needed at a free boundary. Area moduli are positive and perimeter moduli nonnegative.
+/-- On a finite patch, assume every junction has one or two cell-side occurrences, and every
+side of cell `i` has tension $-Γ_i P_i^0$. For arbitrary positions, positive area moduli and
+nonnegative perimeter moduli, the vertex energy equals the preferred energy minus the constant
+$\sum_i Γ_i(P_i^0)^2/2$, plus $\sum_{e\,:\,d_e=1} Λ_e l_e$ over boundary junctions. Here $d_e$
+is the number of side occurrences of `e`. The one-or-two incidence condition is an assumption;
+the identity comparing the sum over distinct junctions to the sum over cell sides is proved.
+
+Sources:
+Derived here from the factor of two and square completion in Barton et al., Eq. (1) and the
+following paragraph, https://doi.org/10.1371/journal.pcbi.1005569. -/
+theorem energy_eq_preferredEnergy_sub_add_boundary {n v : ℕ} (M : Mesh n v) (m : Fin n → Material)
+    (tension : Sym2 (Fin v) → ℝ) (p₀ : Fin n → ℝ) (r : Fin v → ℂ)
+    (hinc : ∀ e ∈ M.junctions, M.sideCount e = 1 ∨ M.sideCount e = 2)
+    (ht : ∀ i j, tension (M.junction ⟨i, j⟩) = -((m i).perimeterModulus : ℝ) * p₀ i) :
+    M.energy m tension r = (M.preferredEnergy m p₀ r -
+      ∑ i, ((m i).perimeterModulus : ℝ) / 2 * (p₀ i) ^ 2) +
+      ∑ e ∈ M.junctions with M.sideCount e = 1, tension e * junctionLength r e := by
+  have hcount (f : Sym2 (Fin v) → ℝ) : 2 * ∑ e ∈ M.junctions, f e =
+      (∑ s : M.Side, f (M.junction s)) + ∑ e ∈ M.junctions with M.sideCount e = 1, f e := by
+    rw [← Finset.sum_fiberwise_of_maps_to' (s := Finset.univ) (t := M.junctions) (g := M.junction)
+      (fun _ h => Finset.mem_image_of_mem _ h) f, Finset.sum_filter (fun e => M.sideCount e = 1),
+      ← Finset.sum_add_distrib, Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro e he
+    rw [Finset.sum_const]
+    change 2 * f e = M.sideCount e • f e + (if M.sideCount e = 1 then f e else 0)
+    rcases hinc e he with h | h <;> simp [h, two_mul, two_smul]
+  have hline : (∑ s : M.Side, tension (M.junction s) * junctionLength r (M.junction s)) =
+      ∑ i, (-((m i).perimeterModulus : ℝ) * p₀ i) * (M.cellPolygon r i).cyclicPerimeter := by
+    rw [Fintype.sum_sigma]
+    apply Finset.sum_congr rfl
+    intro i _
+    rw [Polygon.cyclicPerimeter, Finset.mul_sum]
+    exact Finset.sum_congr rfl fun j _ => by rw [ht]; rfl
+  unfold energy preferredEnergy
+  rw [hcount (fun e => tension e * junctionLength r e), hline, ← add_assoc]
+  apply congrArg (· + _)
+  rw [← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
+  exact Finset.sum_congr rfl fun i _ => by ring
+
+/-- If every junction occurs exactly twice among the cell sides, and the tension on every side
+of cell `i` is $-Γ_i P_i^0$, the vertex energy equals the preferred energy minus the constant
+$\sum_i Γ_i(P_i^0)^2/2$ at all vertex positions. Area moduli are positive and perimeter moduli
+nonnegative. Twice incidence is assumed; the finite-patch identity then has no boundary sum.
 
 Sources:
 Barton et al., Eq. (1) and the following square completion,
-https://doi.org/10.1371/journal.pcbi.1005569; the incidence count is proved explicitly here. -/
+https://doi.org/10.1371/journal.pcbi.1005569. -/
 theorem energy_eq_preferredEnergy_sub {n v : ℕ} (M : Mesh n v) (m : Fin n → Material)
     (tension : Sym2 (Fin v) → ℝ) (p₀ : Fin n → ℝ) (r : Fin v → ℂ)
     (htwo : ∀ e ∈ M.junctions, (Finset.univ.filter fun s : M.Side => M.junction s = e).card = 2)
     (ht : ∀ i j, tension (M.junction ⟨i, j⟩) = -((m i).perimeterModulus : ℝ) * p₀ i) :
     M.energy m tension r = M.preferredEnergy m p₀ r -
       ∑ i, ((m i).perimeterModulus : ℝ) / 2 * (p₀ i) ^ 2 := by
-  have hcount (f : Sym2 (Fin v) → ℝ) : (∑ s : M.Side, f (M.junction s)) =
-      2 * ∑ e ∈ M.junctions, f e := by
-    rw [← Finset.sum_fiberwise_of_maps_to' (s := Finset.univ) (t := M.junctions) (g := M.junction)
-      (fun _ h => Finset.mem_image_of_mem _ h) f, Finset.mul_sum]
-    exact Finset.sum_congr rfl fun e he => by simp [htwo e he, nsmul_eq_mul]
-  have hline : 2 * ∑ e ∈ M.junctions, tension e * junctionLength r e =
-      ∑ i, (-((m i).perimeterModulus : ℝ) * p₀ i) * (M.cellPolygon r i).cyclicPerimeter := by
-    rw [← hcount (fun e => tension e * junctionLength r e), Fintype.sum_sigma]
-    apply Finset.sum_congr rfl
-    intro i _
-    rw [Polygon.cyclicPerimeter, Finset.mul_sum]
-    exact Finset.sum_congr rfl fun j _ => by rw [ht]; rfl
-  unfold energy preferredEnergy
-  rw [hline, ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
-  exact Finset.sum_congr rfl fun i _ => by ring
+  have hb : (M.junctions.filter fun e => M.sideCount e = 1) = ∅ := by
+    refine Finset.filter_eq_empty_iff.2 fun {e} he => ?_
+    have h : M.sideCount e = 2 := htwo e he
+    simp [h]
+  rw [M.energy_eq_preferredEnergy_sub_add_boundary m tension p₀ r (fun e he => .inr (htwo e he)) ht,
+    hb, Finset.sum_empty, add_zero]
 
 /-- With positive friction `γ`, a vertex trajectory is overdamped if at every time and vertex
 its velocity exists and the partial real gradient of the vertex energy is minus `γ` times
