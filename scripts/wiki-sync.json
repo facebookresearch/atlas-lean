@@ -39433,6 +39433,7 @@
 "Cslib.CodingTheory.AverageSubcodeSupport.supportSize": "344129d4ab9a91b6",
 "Cslib.CodingTheory.AverageSubcodeSupport.supportSize_eq": "446c837bb507b953",
 "Cslib.CodingTheory.AverageSubcodeSupport.weight": "9bad34520662e70c",
+"Cslib.CodingTheory.BCHMoment.even_parameters": "312e37ee76e28f1a",
 "Cslib.CodingTheory.BaseFold.coefficientIndex": "082a143acab2ed99",
 "Cslib.CodingTheory.BaseFold.coefficientPolynomial": "d736ed850043997f",
 "Cslib.CodingTheory.BaseFold.foldWord": "31ae923fff68bb75",
