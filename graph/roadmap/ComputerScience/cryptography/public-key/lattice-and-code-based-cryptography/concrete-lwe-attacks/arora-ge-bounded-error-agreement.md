@@ -1,6 +1,12 @@
 # Degree-one agreement in the bounded-error model
 
-The bounded-error part of Arora and Ge's argument compares the coordinates of a linear system with the fixed vector in the sampling law. For an odd prime $q$, the errors are conditioned to have centered representatives in $[-d,d]$, where $d\ge0$ is an integer and $2d+1<q$. Degree one refers to the coordinates corresponding to the individual indeterminates, not to all the monomials in the linearization.
+For an odd prime $q$, Arora and Ge condition the errors to have centered representatives in $[-d,d]$, where $d\ge0$ is an integer and $2d+1<q$. Their equation (9) encodes this support as the roots of one polynomial over $\mathbb F_q$:
+
+$$
+P(T)=T\prod_{j=1}^{d}(T+j)(T-j).
+$$
+
+It has degree $2d+1$, with one factor for each allowed residue. In the paper's linearized system, the coordinates are indexed by monomials; the degree-one coordinates correspond to the individual indeterminates. The agreement at issue concerns these coordinates, not the entire vector of monomial coordinates.
 
 The proof obligation is to reconcile the conventions for those coordinates with the sampling law and the degree-one agreement in Theorem 3.3. A precise statement must distinguish existence of the intended solution from agreement of all solutions on their degree-one coordinates. The source's probability argument uses the mass at zero, nonvanishing of a formal polynomial, the probability of a zero at a uniform field point, and a union bound over assignments. It is not a claim that the whole linear system has a unique solution.
 

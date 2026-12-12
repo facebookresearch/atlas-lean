@@ -1,8 +1,8 @@
 # Subexponential learning with small rounded Gaussian errors
 
-Fix a constant $0<\varepsilon<1/2$. Let $n$ tend to infinity and let $q=q(n)$ be prime and polynomially bounded in $n$. Set $\sigma=\alpha q=n^\varepsilon$, and suppose $(\sigma\log n)^2=o(q)$. For each fixed $u\in\mathbb F_q^n$, give the learner independent samples from the Arora–Ge law: a uniform $a\in\mathbb F_q^n$ and $a\cdot u+\eta$, with independent rounded Gaussian error of standard deviation $\sigma$ **before** rounding and reduction modulo $q$.
+Fix a constant $0<\varepsilon<1/2$. Let $n$ tend to infinity and let $q=q(n)$ be prime and polynomially bounded in $n$. Set $\sigma=\alpha q=n^\varepsilon$, and suppose $(\sigma\log n)^2=o(q)$.
 
-There is an algorithm that outputs $u$ with probability $1-o(1)$ in time $2^{\widetilde O(n^{2\varepsilon})}$. The probability is over the samples and any randomness of the learner. The tilde suppresses logarithmic factors in the exponent. This is the positive-$\varepsilon$ regime of Arora and Ge's theorem; it does not include noise of width $\sqrt n$.
+There is a single algorithm $A$ such that, for every unknown vector $u\in\mathbb F_q^n$, $A$ outputs $u$ with probability $1-o(1)$ in time $2^{\widetilde O(n^{2\varepsilon})}$ given independent samples from the Arora–Ge law for $u$. Each sample is a uniform $a\in\mathbb F_q^n$ paired with $a\cdot u+\eta$, where $\eta$ is independent rounded Gaussian error of standard deviation $\sigma$ **before** rounding and reduction modulo $q$. The algorithm is independent of $u$; the probability is over the samples and any randomness of $A$. The tilde suppresses logarithmic factors in the exponent. This is the positive-$\varepsilon$ regime of Arora and Ge's theorem; it does not include noise of width $\sqrt n$.
 
 ## Proof sketch
 

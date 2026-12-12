@@ -14,6 +14,8 @@ None.
 
 ## Proof depends on
 
+- [Standardization of a Gaussian cumulative distribution function](../../../../../Probability/distributions/continuous/continuity-of-the-gaussian-cdf/cdf-gaussian-real-eq-std.md)
+- [Reflection identity for the standard Gaussian cumulative distribution function](../../../../../Probability/distributions/continuous/continuity-of-the-gaussian-cdf/cdf-gaussian-real-neg.md)
 - [Standard-normal upper-tail bound](../../../../../Probability/distributions/continuous/gaussian-real-ioi-le-half-exp.md)
 
 ## Sources
