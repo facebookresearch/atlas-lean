@@ -26,7 +26,7 @@ derivative differs from the vector field by at most `ζ`.
 * T.-Q. Tang, R. Jan, E. Bonyah, Z. Shah and E. Alzahrani, "Qualitative analysis of the
   transmission dynamics of dengue with the effect of memory, reinfection, and vaccination",
   Computational and Mathematical Methods in Medicine 2022 (2022) 7893570, Eqs. (17)–(22) and
-  (31)–(37), Definitions 4–5, Lemma 2 and Theorem 5,
+  (31)–(37), Theorem 4, Definitions 4–5, Lemma 2 and Theorem 5,
   https://doi.org/10.1155/2022/7893570.
 * A. Selvam et al., "Ulam–Hyers stability of tuberculosis and COVID-19 co-infection model under
   Atangana–Baleanu fractal-fractional operator", Scientific Reports 13 (2023) 9012,
@@ -179,7 +179,8 @@ noncomputable def caputoScale (τ θ : ℝ) : ℝ :=
 /-- The ABC integral bound
 `a_AB = (1-k)/AB(k) + τ^k/(AB(k) Γ(k))`.
 
-Source: Selvam et al. (2023), Theorems 3–4, specialized to the non-fractal ABC operator. -/
+Source: Selvam et al. (2023), Theorems 3–4, specialized to the non-fractal ABC operator on
+`[0, 1]`; the displayed general-`τ` bound is derived here. -/
 noncomputable def abcScale (τ k : ℝ) : ℝ :=
   (1 - k) / abcNormalization k +
     τ ^ k / (abcNormalization k * Real.Gamma k)
@@ -189,19 +190,20 @@ noncomputable def abcScale (τ k : ℝ) : ℝ :=
 
 For Caputo order `0 < θ ≤ 1`, write `a = τ^θ / Γ(θ + 1)`. If `aL < 1`, the integral operator maps
 continuous trajectories to continuous trajectories and contracts uniform errors by the factor
-`aL`; it has a unique solution. A `ζ`-approximate solution lies within `aζ` of its image, and the
-problem is Ulam–Hyers stable with constant `a / (1 - aL)`, hence generalized Ulam–Hyers stable.
+`aL`; it has a solution unique on `[0, τ]`. A `ζ`-approximate solution lies within `aζ` of its
+image, and the problem is Ulam–Hyers stable with constant `a / (1 - aL)`, hence generalized
+Ulam–Hyers stable.
 
 For ABC order `0 < k ≤ 1`, the same conclusions hold with
-`a_AB = (1-k)/AB(k) + τ^k/(AB(k) Γ(k))`. Its integral operator has a unique fixed point and is
-Ulam–Hyers stable relative to that fixed point. If `Z 0 P₀ = 0`, the fixed point has the prescribed
-initial value. Conversely, for `k < 1`, any fixed point with that initial value forces
-`Z 0 P₀ = 0`. In particular, at `k = 1/2`, `P₀ = 0`, and `Z ≡ 1`, the zero path is a
+`a_AB = (1-k)/AB(k) + τ^k/(AB(k) Γ(k))`. Its integral operator has a fixed point unique on
+`[0, τ]` and is Ulam–Hyers stable relative to that fixed point. If `Z 0 P₀ = 0`, the fixed point has
+the prescribed initial value. Conversely, for `k < 1`, any fixed point with that initial value
+forces `Z 0 P₀ = 0`. In particular, at `k = 1/2`, `P₀ = 0`, and `Z ≡ 1`, the zero path is a
 `ζ`-approximate solution for every `ζ ≥ 1`, but no exact solution has initial value zero.
 
-Sources: Tang et al. (2022), Definitions 4–5, Lemma 2 and Theorem 5; Selvam et al. (2023),
-Definitions 1–3 and Theorems 1–4. The ABC compatibility statement and counterexample are derived
-here. -/
+Sources: Tang et al. (2022), Theorem 4, Definitions 4–5, Lemma 2 and Theorem 5;
+Selvam et al. (2023), Definitions 1–3 and Theorems 1–4. The general-`τ` ABC bound, compatibility
+statement and counterexample are derived here. -/
 public theorem_wanted ulam_hyers_stability {n : ℕ} (τ θ k L : ℝ) (P₀ : State n)
     (Z : ℝ → State n → State n) (hτ : 0 < τ) (hθ : 0 < θ) (hθ1 : θ ≤ 1)
     (hk : 0 < k) (hk1 : k ≤ 1) (hZ : IsContinuousLipschitzField τ L Z) :
@@ -211,9 +213,11 @@ public theorem_wanted ulam_hyers_stability {n : ℕ} (τ θ k L : ℝ) (P₀ : S
     let TA := abcOperator k P₀ Z
     (a * L < 1 →
       (∀ P, IsContinuousTrajectory τ P → IsContinuousTrajectory τ (TC P)) ∧
-      (∀ P Q d, 0 ≤ d → UniformlyCloseOn τ P Q d →
+      (∀ P Q d, IsContinuousTrajectory τ P → IsContinuousTrajectory τ Q → 0 ≤ d →
+        UniformlyCloseOn τ P Q d →
         UniformlyCloseOn τ (TC P) (TC Q) (a * L * d)) ∧
-      (∃! P, IsCaputoSolution θ τ P₀ Z P) ∧
+      (∃ P, IsCaputoSolution θ τ P₀ Z P ∧
+        ∀ Q, IsCaputoSolution θ τ P₀ Z Q → EqOn Q P (Icc 0 τ)) ∧
       (∀ ζ > 0, ∀ V, IsApproximateCaputoSolution θ τ P₀ Z ζ V →
         UniformlyCloseOn τ V (TC V) (a * ζ)) ∧
       IsUlamHyersStable τ (a / (1 - a * L))
@@ -222,16 +226,19 @@ public theorem_wanted ulam_hyers_stability {n : ℕ} (τ θ k L : ℝ) (P₀ : S
         (IsCaputoSolution θ τ P₀ Z) (IsApproximateCaputoSolution θ τ P₀ Z)) ∧
     (aAB * L < 1 →
       (∀ P, IsContinuousTrajectory τ P → IsContinuousTrajectory τ (TA P)) ∧
-      (∀ P Q d, 0 ≤ d → UniformlyCloseOn τ P Q d →
+      (∀ P Q d, IsContinuousTrajectory τ P → IsContinuousTrajectory τ Q → 0 ≤ d →
+        UniformlyCloseOn τ P Q d →
         UniformlyCloseOn τ (TA P) (TA Q) (aAB * L * d)) ∧
-      (∃! P, IsFixedPointOn τ TA P) ∧
+      (∃ P, IsFixedPointOn τ TA P ∧
+        ∀ Q, IsFixedPointOn τ TA Q → EqOn Q P (Icc 0 τ)) ∧
       (∀ ζ > 0, ∀ V, IsApproximateABCSolution k τ P₀ Z ζ V →
         UniformlyCloseOn τ V (TA V) (aAB * ζ)) ∧
       IsUlamHyersStable τ (aAB / (1 - aAB * L))
         (IsFixedPointOn τ TA) (IsApproximateABCSolution k τ P₀ Z) ∧
       IsGeneralizedUlamHyersStable τ
         (IsFixedPointOn τ TA) (IsApproximateABCSolution k τ P₀ Z) ∧
-      (Z 0 P₀ = 0 → ∃! P, IsABCSolution k τ P₀ Z P) ∧
+      (Z 0 P₀ = 0 → ∃ P, IsABCSolution k τ P₀ Z P ∧
+        ∀ Q, IsABCSolution k τ P₀ Z Q → EqOn Q P (Icc 0 τ)) ∧
       (k < 1 → ∀ P, IsFixedPointOn τ TA P → P 0 = P₀ → Z 0 P₀ = 0)) ∧
     (let oneField : ℝ → State 1 → State 1 := fun _ _ _ => 1
      let zeroState : State 1 := 0
