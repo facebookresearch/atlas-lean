@@ -1,4 +1,7 @@
 # Ideals of points and standard monomials
+Projective points can carry multiplicities that specify orders of vanishing.
+
+- [Separators of fat point ideals](separators-of-fat-point-ideals/README.md)
 
 - [When a zero-dimensional ideal has a unique monomial quotient basis](when-a-zero-dimensional-ideal-has-a-unique-monom/README.md)
 - [Lexicographic standard monomials from point fibers](lex-standard-monomials-from-point-fibers/README.md)
