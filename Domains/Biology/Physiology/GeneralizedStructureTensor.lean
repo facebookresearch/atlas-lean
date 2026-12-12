@@ -5,16 +5,22 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
-
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.Data.Matrix.Mul
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.Order.Interval.Set.Basic
 
-/-! # Generalized structure tensor of a dispersed fibre family -/
+/-! # Generalized structure tensor of a dispersed fibre family
+
+The generalized structure tensor
+`WantedExt.Biology.GeneralizedStructureTensorWanted.generalizedStructureTensor` of a dispersed
+collagen fibre family, and its dispersion parameter
+`WantedExt.Biology.GeneralizedStructureTensorWanted.dispersionParameter`, bundled with the tensor
+formula. The declarations keep the full names under which they were stated with the wanted
+definition, so their pages stay linked.
+-/
 
 @[expose] public section
 
@@ -22,6 +28,7 @@ namespace WantedExt.Biology.GeneralizedStructureTensorWanted
 
 open MeasureTheory intervalIntegral
 
+@[nolint docBlame]
 noncomputable def dispersionParameter (ρ : ℝ → ℝ) : ℝ :=
   (1 / 4) * ∫ Θ in 0..Real.pi, ρ Θ * (Real.sin Θ) ^ 3
 
@@ -40,7 +47,8 @@ Source: T. C. Gasser, R. W. Ogden and G. A. Holzapfel, "Hyperelastic modelling o
 layers with distributed collagen fibre orientations", Journal of the Royal Society Interface 3
 (2006), 15–35, https://doi.org/10.1098/rsif.2005.0073, Section 4.1, pp. 24–25, equations (4.1)
 and (4.2). -/
-public def_wanted generalizedStructureTensor
+@[nolint unusedArguments]
+noncomputable def generalizedStructureTensor
     (a₀ : Fin 3 → ℝ) (ρ : ℝ → ℝ)
     (ha : ∑ i, a₀ i ^ 2 = 1)
     (hρ_nonneg : ∀ Θ ∈ Set.Icc 0 Real.pi, 0 ≤ ρ Θ)
@@ -48,6 +56,7 @@ public def_wanted generalizedStructureTensor
     (hρ_norm : ∫ Θ in 0..Real.pi, ρ Θ * Real.sin Θ = 2) :
     { H : Matrix (Fin 3) (Fin 3) ℝ //
       H = dispersionParameter ρ • 1 +
-        (1 - 3 * dispersionParameter ρ) • Matrix.vecMulVec a₀ a₀ }
+        (1 - 3 * dispersionParameter ρ) • Matrix.vecMulVec a₀ a₀ } :=
+  ⟨_, rfl⟩
 
 end WantedExt.Biology.GeneralizedStructureTensorWanted
