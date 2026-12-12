@@ -29,37 +29,37 @@ private theorem integrable_lpMeas [IsFiniteMeasure P] (X : lpMeas ℝ ℝ (ℱ T
     Integrable (⇑(X : Lp ℝ 2 P)) P :=
   (Lp.memLp (X : Lp ℝ 2 P)).integrable one_le_two
 
-private theorem integral_mulIndicator (X : lpMeas ℝ ℝ (ℱ T) 2 P) {A : Set Ω}
+private theorem integral_indicator_lpMeas (X : lpMeas ℝ ℝ (ℱ T) 2 P) {A : Set Ω}
     (hA : MeasurableSet[ℱ T] A) :
-    ∫ ω, (mulIndicator X hA : Lp ℝ 2 P) ω ∂P = ∫ ω in A, (X : Lp ℝ 2 P) ω ∂P := by
-  rw [integral_congr_ae (coeFn_mulIndicator X hA), integral_indicator (ℱ.le T A hA)]
+    ∫ ω, (indicator X hA : Lp ℝ 2 P) ω ∂P = ∫ ω in A, (X : Lp ℝ 2 P) ω ∂P := by
+  rw [integral_congr_ae (coeFn_indicator X hA), integral_indicator (ℱ.le T A hA)]
 
 -- The conditional expectation `E[X | ℱ_t]`, `t ≤ T`, as a class of `L²(Ω, ℱ_T, P)`.
-private noncomputable def condExpLpMeas [IsFiniteMeasure P] (X : lpMeas ℝ ℝ (ℱ T) 2 P)
+private noncomputable def condExpLpMeas (X : lpMeas ℝ ℝ (ℱ T) 2 P)
     {t : ℝ≥0} (htT : t ≤ T) : lpMeas ℝ ℝ (ℱ T) 2 P :=
   ⟨((Lp.memLp (X : Lp ℝ 2 P)).condExp (m := ℱ t) one_le_two).toLp _,
     mem_lpMeas_iff_aestronglyMeasurable.mpr
       ⟨_, stronglyMeasurable_condExp.mono (ℱ.mono htT),
         MemLp.coeFn_toLp ((Lp.memLp (X : Lp ℝ 2 P)).condExp (m := ℱ t) one_le_two)⟩⟩
 
-private theorem condExpLpMeas_mem [IsFiniteMeasure P] (X : lpMeas ℝ ℝ (ℱ T) 2 P) {t : ℝ≥0}
+private theorem condExpLpMeas_mem (X : lpMeas ℝ ℝ (ℱ T) 2 P) {t : ℝ≥0}
     (htT : t ≤ T) : (condExpLpMeas X htT : Lp ℝ 2 P) ∈ lpMeas ℝ ℝ (ℱ t) 2 P :=
   mem_lpMeas_iff_aestronglyMeasurable.mpr ⟨_, stronglyMeasurable_condExp,
     MemLp.coeFn_toLp ((Lp.memLp (X : Lp ℝ 2 P)).condExp (m := ℱ t) one_le_two)⟩
 
-private theorem coeFn_condExpLpMeas [IsFiniteMeasure P] (X : lpMeas ℝ ℝ (ℱ T) 2 P) {t : ℝ≥0}
+private theorem coeFn_condExpLpMeas (X : lpMeas ℝ ℝ (ℱ T) 2 P) {t : ℝ≥0}
     (htT : t ≤ T) : ⇑(condExpLpMeas X htT : Lp ℝ 2 P) =ᵐ[P] P[⇑(X : Lp ℝ 2 P) | ℱ t] :=
   MemLp.coeFn_toLp ((Lp.memLp (X : Lp ℝ 2 P)).condExp (m := ℱ t) one_le_two)
 
-private theorem integral_mulIndicator_condExpLpMeas [IsFiniteMeasure P]
+private theorem integral_indicator_condExpLpMeas [IsFiniteMeasure P]
     (X : lpMeas ℝ ℝ (ℱ T) 2 P) {t : ℝ≥0} (htT : t ≤ T) (A : Set Ω) (hA : MeasurableSet[ℱ t] A) :
-    ∫ ω, (mulIndicator X (ℱ.mono htT A hA) : Lp ℝ 2 P) ω ∂P =
-      ∫ ω, (mulIndicator (condExpLpMeas X htT) (ℱ.mono htT A hA) : Lp ℝ 2 P) ω ∂P := by
+    ∫ ω, (indicator X (ℱ.mono htT A hA) : Lp ℝ 2 P) ω ∂P =
+      ∫ ω, (indicator (condExpLpMeas X htT) (ℱ.mono htT A hA) : Lp ℝ 2 P) ω ∂P := by
   have h1 : ∫ ω in A, (condExpLpMeas X htT : Lp ℝ 2 P) ω ∂P =
       ∫ ω in A, (P[⇑(X : Lp ℝ 2 P) | ℱ t]) ω ∂P :=
     setIntegral_congr_ae (ℱ.le T A (ℱ.mono htT A hA))
       (by filter_upwards [coeFn_condExpLpMeas X htT] with ω hω _; exact hω)
-  rw [integral_mulIndicator, integral_mulIndicator, h1,
+  rw [integral_indicator_lpMeas, integral_indicator_lpMeas, h1,
     setIntegral_condExp (ℱ.le t) (integrable_lpMeas X) hA]
 
 /-- The linear expectation `X ↦ E[X]` is a filtration-consistent nonlinear expectation; its
@@ -83,14 +83,14 @@ noncomputable def linear [IsProbabilityMeasure P] : FExpectation P ℱ T where
     rw [integral_congr_ae (Lp.coeFn_const 2 P c)]
     simp
   consistent' X t htT :=
-    ⟨condExpLpMeas X htT, condExpLpMeas_mem X htT, integral_mulIndicator_condExpLpMeas X htT⟩
+    ⟨condExpLpMeas X htT, condExpLpMeas_mem X htT, integral_indicator_condExpLpMeas X htT⟩
 
 /-- The conditional `ℱ`-expectation of the linear expectation is the conditional expectation. -/
 example [IsProbabilityMeasure P] (X : lpMeas ℝ ℝ (ℱ T) 2 P) {t : ℝ≥0} (htT : t ≤ T) :
     ⇑((linear : FExpectation P ℱ T).condExp X htT : Lp ℝ 2 P) =ᵐ[P]
       P[⇑(X : Lp ℝ 2 P) | ℱ t] := by
   have h := ((linear : FExpectation P ℱ T).ae_eq_condExp_iff X htT
-    (condExpLpMeas_mem X htT)).mpr (integral_mulIndicator_condExpLpMeas X htT)
+    (condExpLpMeas_mem X htT)).mpr (integral_indicator_condExpLpMeas X htT)
   exact h.symm.trans (coeFn_condExpLpMeas X htT)
 
 /-- Constant processes are `ℰ`-martingales for every filtration-consistent nonlinear expectation
