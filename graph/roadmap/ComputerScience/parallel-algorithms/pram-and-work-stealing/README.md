@@ -1,5 +1,6 @@
 # PRAM and work stealing
 
+- [Linearized execution of the non-blocking work stealer](linearized-execution-of-the-non-blocking-work-stealer.md)
 - [The structural lemma for work-stealing deques](the-structural-lemma-for-work-stealing-deques.md)
 
 - [Time bound for randomized work stealing](time-bound-for-randomized-work-stealing.md)
