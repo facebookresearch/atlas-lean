@@ -81,10 +81,8 @@ On $[0,1]$ put $f(x)=1/[x(1-\log x)]$ for $x>0$ and $f(0)=0$. For $0<a\le1$ the 
 from $a$ to $1$ is $\log(1-\log a)$. For every $t>1$ the Lebesgue mass in $[0,1]$ where
 $f\ge t$, multiplied by $t$, is at most $1/(1+\log t)$.
 
-Source: derived here. A counterexample is posed as an exercise in Richard F. Bass, *Real Analysis
-for Graduate Students*, version 5.0, §8.3, Exercise 8.5, p. 75, https://bass.math.uconn.edu/.
-The hint on p. 431 proposes the reciprocal of $x\log(1/x)$. Here the added one in the
-logarithmic factor removes the singularity at the right endpoint. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §8.3,
+Exercise 8.5, p. 75, hint p. 431. -/
 theorem reciprocal_log_mass_and_tail :
     (∀ a ∈ Ioc (0 : ℝ) 1, (∫ x in a..1, profile x) = log (1 - log a)) ∧
       ∀ t > (1 : ℝ), t * volume.real (Icc (0 : ℝ) 1 ∩ {x | t ≤ profile x}) ≤ 1 / (1 + log t) :=
@@ -94,9 +92,8 @@ theorem reciprocal_log_mass_and_tail :
 There exists a measurable real function $f$, nonnegative on $[0,1]$, whose Lebesgue integral
 there is not finite, although $t\,m(\{x\in[0,1]: f(x)\ge t\})\to0$ as $t\to\infty$.
 
-Source: posed as an exercise in Richard F. Bass, *Real Analysis for Graduate Students*,
-version 5.0, §8.3, Exercise 8.5, p. 75, https://bass.math.uconn.edu/. The hint on p. 431
-suggests a logarithmic denominator. The witness used here regularizes it near $1$. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §8.3,
+Exercise 8.5, p. 75, hint p. 431. -/
 theorem exists_not_integrableOn_unitInterval_scaled_tail_tendsto_zero :
     ∃ f : ℝ → ℝ, Measurable f ∧ (∀ x ∈ Icc (0 : ℝ) 1, 0 ≤ f x) ∧
       ¬IntegrableOn f (Icc 0 1) ∧
