@@ -4,7 +4,7 @@
 - [Bayesian ring attractor networks](bayesian-ring-attractor-networks/README.md)
 - [Closed-loop control of neural mass models](closed-loop-control-of-neural-mass-models/README.md)
 - [Equilibrium propagation](equilibrium-propagation/README.md)
-- [Information routing in phase-locked oscillator networks](information-routing-in-phase-locked-oscillator-networks/README.md)
+- [Information routing in phase-locked oscillators](information-routing-in-phase-locked-oscillators/README.md)
 - [Mean-field limits of conductance-based networks](mean-field-limits-of-conductance-based-networks/README.md)
 - [Mean-field limits of random neural networks](mean-field-limits-of-random-neural-networks/README.md)
 - [Neural fields on the sphere](neural-fields-on-the-sphere/README.md)

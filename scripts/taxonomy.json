@@ -26315,6 +26315,7 @@
   "WantedExt/Biology/DegradeAndFireSynchronyWanted": {"to": "Biology/systems-biology/regulatory-and-signalling-circuits", "title": "Cyclic repressor ring oscillators"},
   "WantedExt/Biology/DegreeStructuredNextGenerationMatrixWanted": {"to": "Biology/epidemiology", "title": "Epidemics on networks"},
   "WantedExt/Biology/DelayedHIVCTLGlobalStabilityWanted": {"to": "Biology/epidemiology/treatment-resistance-and-immune-escape", "title": "Within-host viral dynamics"},
+  "WantedExt/Biology/DelayedMutualInformationWanted": {"to": "Biology/mathematical-neuroscience", "title": "Information routing in phase-locked oscillators"},
   "WantedExt/Biology/DemographicRedundancyWanted": {"to": "Biology/epidemiology/fractional-spatial-and-discrete-sir-type-models", "title": "Deterministic compartmental models"},
   "WantedExt/Biology/DensityRatioSurrogateWanted": {"to": "Biology/epidemiology", "title": "Sensitivity, specificity and predictive values"},
   "WantedExt/Biology/DepthCharacterizationWanted": {"to": "Biology/coalescent-theory", "title": "Multispecies coalescent"},
