@@ -35,7 +35,7 @@ example : ¬ forms ({0} : Set ℝ) := by
   exact ((Real.nontrivial_ordConnected_iff_interval_forms _).mpr h).1.not_subsingleton
     subsingleton_singleton
 
--- Both boundary points are in every member of the open cover from the intersection theorem.
+-- Both endpoints of [0,1] belong to each open interval in the intersection.
 example : ∃ l r : ℕ → ℝ, ∀ n, l n < 0 ∧ 1 < r n := by
   obtain ⟨l, r, _, h⟩ := Real.Icc_eq_countable_inter_nonempty_Ioo (a := 0) (b := 1) zero_lt_one
   have h₀ : (0 : ℝ) ∈ ⋂ n, Ioo (l n) (r n) := by rw [← h]; simp
