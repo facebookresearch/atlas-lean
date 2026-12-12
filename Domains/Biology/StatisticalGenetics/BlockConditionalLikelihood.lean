@@ -209,8 +209,9 @@ private theorem geometry (w : Fin 4 → Bool) :
       Fin.sum_univ_succ, a, b, c, d]
 
 /-- **Four individuals, two uncorrelated markers.** Under the product law of four fair bits, the
-bits determining the two design columns and the two effects are independent, and both effects
-are centered. At every outcome, the design and the phenotype `Y = Xβ` are standardized
+bits are jointly independent, the design is independent of the effect vector, and the two
+effects are independent and centered. At every outcome, the design and the phenotype `Y = Xβ`
+are standardized
 (zero column sums and sums of squares four), the columns are orthogonal, and the first
 marginal score equals the first effect. Its conditional variance given that effect and its
 sample LD is identically zero. The first effect has variance `9/25`; at every outcome the
@@ -226,6 +227,8 @@ theorem conditional_variance_counterexample :
     let S := fun w => blockScore (design w) (Y w) 0
     let m := MeasurableSpace.comap (fun w => (β w, D w)) inferInstance
     iIndepFun (fun (i : Fin 4) (w : Fin 4 → Bool) => w i) law ∧
+    IndepFun (fun w i j => design w i j) effects law ∧
+    IndepFun (fun w => effects w 0) (fun w => effects w 1) law ∧
     (∀ k, (∫ w, effects w k ∂law) = 0) ∧
     (∀ w, IsStandardized (design w) ∧ ldCorr (design w) 0 1 = 0 ∧
       (∑ k, Y w k) = 0 ∧ (∑ k, Y w k ^ 2) = 4 ∧ S w = β w) ∧
@@ -249,8 +252,17 @@ theorem conditional_variance_counterexample :
     have hsq (w : Fin 4 → Bool) : effects w 0 ^ 2 = 9 / 25 := by
       cases h : w 2 <;> norm_num [effects, h]
     simp [hsq]
-  refine ⟨iIndepFun_pi (X := fun _ => id) (fun _ => measurable_id.aemeasurable), hm,
-    geometry, ?_, hv, fun w => ?_⟩
+  have ind : iIndepFun (fun (i : Fin 4) (w : Fin 4 → Bool) => w i) law :=
+    iIndepFun_pi (X := fun _ => id) (fun _ => measurable_id.aemeasurable)
+  refine ⟨ind, ?_, ?_, hm, geometry, ?_, hv, fun w => ?_⟩
+  · have pairs := ind.indepFun_prodMk_prodMk measurable_pi_apply 0 1 2 3
+      (by decide) (by decide) (by decide) (by decide)
+    exact pairs.comp
+      (measurable_of_finite (fun z : Bool × Bool => fun i j =>
+        design ![z.1, z.2, false, false] i j))
+      (measurable_of_finite fun z : Bool × Bool => effects ![false, false, z.1, z.2])
+  · exact (ind.indepFun (show (2 : Fin 4) ≠ 3 by decide)).comp
+      (measurable_of_finite fun b => 3 / 5 * sgn b) (measurable_of_finite fun b => 4 / 5 * sgn b)
   · let B := fun w => (effects w 0, ldCorr (design w) 0 0)
     have hB : Measurable B := measurable_of_finite B
     have hi : Integrable (fun w => effects w 0) law := Integrable.of_finite
@@ -258,9 +270,11 @@ theorem conditional_variance_counterexample :
     have hb : Measurable[m] B := Measurable.of_comap_le le_rfl
     have hs : (fun w => blockScore (design w) (design w *ᵥ effects w) 0) = fun w => effects w 0 :=
       funext fun w => (geometry w).2.2.2.2
-    rw [hs, condVar, condExp_of_stronglyMeasurable hB.comap_le
-      (measurable_fst.comp hb).stronglyMeasurable hi]
-    simp
+    have he : law[fun w => effects w 0 | m] = fun w => effects w 0 :=
+      condExp_of_stronglyMeasurable hB.comap_le (measurable_fst.comp hb).stronglyMeasurable hi
+    rw [hs]
+    change Var[fun w => effects w 0; law | m] = 0
+    simp [condVar, he]
   · rw [hv, (geometry w).1.ldCorr_self (by decide)]
     norm_num
 

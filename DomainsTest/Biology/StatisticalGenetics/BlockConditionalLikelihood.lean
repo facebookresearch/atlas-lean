@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Biology.StatisticalGenetics.BlockConditionalLikelihood
+import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 
 /-! # Tests of marginal scores and the orthogonal-block counterexample -/
@@ -30,6 +31,6 @@ example : let w := ![true, true, true, false]
     y 0 = -(1 / 5 : ℝ) ∧ blockScore (OrthogonalBlocks.design w) y 0 = 3 / 5 := by
   constructor
   · norm_num [OrthogonalBlocks.design, OrthogonalBlocks.effects, Matrix.mulVec, dotProduct,
-      Fin.sum_univ_succ] <;> rfl
-  · exact ((OrthogonalBlocks.conditional_variance_counterexample.2.2.1 _).2.2.2.2).trans (by
-      norm_num [OrthogonalBlocks.effects] <;> rfl)
+      Fin.sum_univ_succ]
+  · exact ((OrthogonalBlocks.conditional_variance_counterexample.2.2.2.2.1 _).2.2.2.2).trans (by
+      norm_num [OrthogonalBlocks.effects])
