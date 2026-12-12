@@ -23,8 +23,8 @@ configuration at a time satisfies a given condition. The diagonal of `T` does no
 dynamics, since an individual is infected only while it is susceptible.
 
 `pair_closure_exact` is the result of Sharkey, Kiss, Wilkinson and Simon that, on a network
-whose underlying undirected graph is a tree and from a deterministic initial configuration, the
-triples that the individual-level pair equations generate factorise through the pairs.
+whose underlying undirected graph has no cycles and from a deterministic initial configuration,
+the triples that the individual-level pair equations generate factorise through the pairs.
 
 ## References
 
@@ -70,9 +70,9 @@ transmission rates `T i j` over the individuals `j` that are infectious in `σ`.
 noncomputable def infectionRate (T : V → V → ℝ) (σ : Config V) (i : V) : ℝ :=
   ∑ j, if σ j = Health.infectious then T i j else 0
 
+-- The rate at which an individual is infected is nonnegative when the transmission rates are.
+-- A supporting fact of `isRateMatrix_rateMatrix`, not a result of its own.
 omit [DecidableEq V] in
-/-- The rate at which an individual is infected is nonnegative when the transmission rates
-are. -/
 theorem infectionRate_nonneg (hT : ∀ i j, 0 ≤ T i j) (σ : Config V) (i : V) :
     0 ≤ infectionRate T σ i := by
   refine Finset.sum_nonneg fun j _ => ?_
@@ -90,7 +90,8 @@ noncomputable def jumpRate (T : V → V → ℝ) (γ : V → ℝ) (σ τ : Confi
           infectionRate T σ i else 0) +
         (if σ i = Health.infectious ∧ τ = Function.update σ i Health.removed then γ i else 0))
 
-/-- The jump rates are nonnegative when the transmission and removal rates are. -/
+-- The jump rates are nonnegative when the transmission and removal rates are. A supporting
+-- fact of `isRateMatrix_rateMatrix`, not a result of its own.
 theorem jumpRate_nonneg (hT : ∀ i j, 0 ≤ T i j) (hγ : ∀ i, 0 ≤ γ i) (σ τ : Config V) :
     0 ≤ jumpRate T γ σ τ := by
   refine Finset.sum_nonneg fun i _ => add_nonneg ?_ ?_
@@ -101,7 +102,8 @@ theorem jumpRate_nonneg (hT : ∀ i j, 0 ≤ T i j) (hγ : ∀ i, 0 ≤ γ i) (�
     · exact hγ i
     · exact le_rfl
 
-/-- A configuration has no jump to itself: every jump changes the state of one individual. -/
+-- A configuration has no jump to itself: every jump changes the state of one individual.
+-- A supporting fact of `isRateMatrix_rateMatrix`, not a result of its own.
 theorem jumpRate_self (σ : Config V) : jumpRate T γ σ σ = 0 := by
   refine Finset.sum_eq_zero fun i _ => ?_
   cases h : σ i <;> simp [h]
@@ -112,8 +114,9 @@ total jump rate out of that configuration. -/
 noncomputable def rateMatrix (T : V → V → ℝ) (γ : V → ℝ) : Matrix (Config V) (Config V) ℝ :=
   fun σ τ => if σ = τ then -∑ ρ, jumpRate T γ σ ρ else jumpRate T γ σ τ
 
-/-- The matrix of the individual-level SIR model is a rate matrix when the transmission and
-removal rates are nonnegative. -/
+-- The matrix of the individual-level SIR model is a rate matrix when the transmission and
+-- removal rates are nonnegative, so that the chain below is the one the model describes. A
+-- supporting fact of `pair_closure_exact`, not a result of its own.
 theorem isRateMatrix_rateMatrix (hT : ∀ i j, 0 ≤ T i j) (hγ : ∀ i, 0 ≤ γ i) :
     IsRateMatrix (rateMatrix T γ) where
   nonneg_of_ne σ τ hne := by
@@ -147,9 +150,10 @@ def network (T : V → V → ℝ) : SimpleGraph V where
 /-- **Pair closure is exact for the stochastic SIR model on tree networks** (Sharkey, Kiss,
 Wilkinson and Simon, Theorem 1.1). Run the individual-level SIR model with nonnegative
 transmission rates `T` and removal rates `γ` from the initial configuration `σ₀`, which has
-probability one. Assume the underlying undirected graph of the network is a tree. Then at every
-time `t`, writing `⟨·⟩` for the probability of a condition on the configuration at time `t`,
-and calling `j` a neighbour of `i` when `j` has a link towards `i`, that is when `T i j ≠ 0`:
+probability one. Assume the underlying undirected graph of the network has no cycles, which is
+what the source calls a tree. Then at every time `t`, writing `⟨·⟩` for the probability of a
+condition on the configuration at time `t`, and calling `j` a neighbour of `i` when `j` has a
+link towards `i`, that is when `T i j ≠ 0`:
 
 `⟨S_j⟩ ⟨S_i S_j I_k⟩ = ⟨S_i S_j⟩ ⟨S_j I_k⟩` for every individual `i`, every neighbour `j` of `i`
 and every neighbour `k` of `j` with `i ≠ k`, and
@@ -163,7 +167,7 @@ in Section 3), with the model of Section 1.2 and Definitions 2.1 and 2.2; publis
 of Mathematical Biology 77(4) (2015), 614–645,
 https://doi.org/10.1007/s11538-013-9923-5. -/
 theorem_wanted pair_closure_exact (T : V → V → ℝ) (γ : V → ℝ) (hT : ∀ i j, 0 ≤ T i j)
-    (hγ : ∀ i, 0 ≤ γ i) (htree : (network T).IsTree) (σ₀ : Config V) (t : ℝ≥0) :
+    (hγ : ∀ i, 0 ≤ γ i) (hacyclic : (network T).IsAcyclic) (σ₀ : Config V) (t : ℝ≥0) :
     (∀ i j k : V, T i j ≠ 0 → T j k ≠ 0 → i ≠ k →
         stateProb (isRateMatrix_rateMatrix hT hγ) σ₀ t (fun σ => σ j = Health.susceptible) *
             stateProb (isRateMatrix_rateMatrix hT hγ) σ₀ t (fun σ =>
