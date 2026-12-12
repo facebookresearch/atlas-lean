@@ -4,7 +4,7 @@ Let $G$ be a simple graph and let $L$ and $R$ be finite sets of its vertices, th
 
 ## Remarks
 
-For a bipartite graph whose left vertices all have degree $D$, a left set $S$ with more than $(D/2)\lvert S \rvert$ neighbours in total has a unique neighbour, by the [unique-neighbour lemma](../../GraphTheory/algebraic-graph-theory/spectral-expansion-and-connectivity/unique-neighbour-lemma.md), which gives $2\lvert N(S) \rvert \le \lvert U(S) \rvert + D \lvert S \rvert$ for the sets $N(S)$ of neighbours and $U(S)$ of unique neighbours. The resulting distance bound under expansion is the Lean theorem `Cslib.CodingTheory.expanderCode_minDist_gt_of_expansion`.
+For a bipartite graph whose left vertices all have degree $D$, a left set $S$ with more than $(D/2)\lvert S \rvert$ neighbours in total has a unique neighbour, by the [unique-neighbour lemma](../../GraphTheory/algebraic-graph-theory/spectral-expansion-and-connectivity/unique-neighbour-lemma.md) (Guruswami, Rudra and Sudan, Lemma 11.3.4), which gives $2\lvert N(S) \rvert \le \lvert U(S) \rvert + D \lvert S \rvert$ for the sets $N(S)$ of neighbours and $U(S)$ of unique neighbours. The resulting distance bound under expansion is the Lean theorem `Cslib.CodingTheory.expanderCode_minDist_gt_of_expansion`.
 
 ## Sources
 
