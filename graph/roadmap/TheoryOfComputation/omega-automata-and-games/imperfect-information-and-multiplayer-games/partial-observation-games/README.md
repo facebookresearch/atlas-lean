@@ -9,3 +9,7 @@ In games on graphs where a player sees only an observation of the current state,
 - [Distributed synthesis in continuous time is undecidable](distributed-synthesis-in-continuous-time.md)
 - [Mean-payoff games with partial observation are undecidable](mean-payoff-games-with-partial-observation.md)
 - [Positive winning of safety games with pure strategies is undecidable under imperfect information](positive-winning-of-safety-games-with-pure-strat.md)
+- [Probabilistic automaton games and the value-1 problem](probabilistic-automaton-games-and-the-value-1-problem.md)
+- [The Hide-or-Run game](the-hide-or-run-game.md)
+- [Positive winning of the modified Hide-or-Run game encodes the value-1 problem](the-modified-hide-or-run-game-encodes-the-value-1-problem.md)
+- [Almost-sure coBüchi and positive Büchi winning with blind pure strategies are undecidable](blind-pure-strategies-make-almost-sure-cobuchi-undecidable.md)
