@@ -220,6 +220,7 @@ private lemma component_cut {V : Type*} [Fintype V] (G : SimpleGraph V)
       rcases Sym2.eq_iff.mp heq with ⟨ha, hb⟩ | ⟨ha, hb⟩ <;>
         rw [ha, hb] <;> simp [hxu, hxv]
 
+set_option linter.unusedDecidableInType false in
 /-- In a finite connected undirected graph, a cut is determined up to complementation by
 its crossing spanning-tree edges, and every nontrivial cut crosses at least one tree edge.
 Every set of one or two tree edges determines exactly one cut up to complementation.
