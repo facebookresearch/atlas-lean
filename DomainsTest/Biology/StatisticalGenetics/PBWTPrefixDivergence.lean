@@ -22,6 +22,12 @@ example : prefixRows ([] : List (Fin 0 → Bool)) = [] := by decide
 example : (prefixArray panel).symm 3 = 1 := by decide
 example : divergence panel 1 = 0 ∧ divergence panel 2 = 1 ∧ divergence panel 3 = 2 := by decide
 example : matchStart panel (prefixArray panel 0) (prefixArray panel 2) = 1 := by decide
+
+-- The maximum is strictly inside (0,3], not the divergence at either outer edge.
+private def splitPanel : List (Fin 4 → Bool) := [fun _ => false, fun h => decide (2 ≤ h.val)]
+
+example : divergence splitPanel 1 = 0 ∧ divergence splitPanel 2 = 2 ∧
+    divergence splitPanel 3 = 0 ∧ matchStart splitPanel 0 3 = 2 := by decide
 example : matchStart panel 0 2 = 2 ∧ matchStart panel 0 3 = 0 := by decide
 example : matchStart ([] : List (Fin 4 → Bool)) 0 1 = 0 := by decide
 example : longMatchDonors panel 0 2 1 = {3} := by decide

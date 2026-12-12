@@ -121,8 +121,9 @@ theorem monotone_reversePrefix (sites : List (Fin M → Bool)) :
     change reversePrefix sites (prefixArray sites i) ≤ reversePrefix sites (prefixArray sites j)
     rw [hirow, hjrow]
     have hsorted := List.pairwise_iff_getElem.mp (rowsRev_sorted sites.reverse)
-    simpa only [prefixRows, rowsRev, reversePrefix, List.map_reverse] using
-      hsorted i.val j.val hi hj hlt
+    have hrows := hsorted i.val j.val hi hj hlt
+    simp only [List.map_reverse] at hrows
+    exact hrows
   · exact le_rfl
 
 /-- For two labels and `k` chronological binary sites, their match start is `k` minus the
