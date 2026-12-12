@@ -13,7 +13,8 @@ and $A[n] = \operatorname{Ker}(n_A)$.
 ## Remarks
 
 The source's claims beyond the statement above. J. S. Milne, *Abelian Varieties*, course notes,
-version 2.00 (2008), Chapter I, Remark 8.6, p. 36: "and $\deg(\alpha) \cdot \deg(\beta) = n^{2g}$."
+version 2.00 (2008), Chapter I, Remark 8.6, p. 36, also states that the degrees of $\alpha$ and
+$\beta$ multiply to $n^{2g}$.
 
 ## Depends on
 
@@ -42,6 +43,6 @@ version 2.00 (2008), Chapter I, Remark 8.6, p. 36: "and $\deg(\alpha) \cdot \deg
 - J. S. Milne, *Abelian Varieties*, course notes, version 2.00 (2008),
   <https://www.jmilne.org/math/CourseNotes/AV.pdf>: Chapter I, Remark 8.6, p. 36.
 - J. S. Milne, "Abelian varieties", revised version of 2 January 2022,
-  <https://www.jmilne.org/math/xnotes/AVs.pdf>: §8, the paragraph after Proposition 8.1, p. 12
-  ("Let $n = \deg(f)$; then $\operatorname{Ker}(f) \subset \operatorname{Ker}(n_A)$ and so $n_A$
-  factors as $n_A = g \circ f$ with $g$ an isogeny $B \to A$").
+  <https://www.jmilne.org/math/xnotes/AVs.pdf>: §8, the paragraph after Proposition 8.1, p. 12,
+  which takes $n = \deg(f)$, observes that $\operatorname{Ker}(f)$ lies in
+  $\operatorname{Ker}(n_A)$, and concludes that $n_A = g \circ f$ for an isogeny $g \colon B \to A$.

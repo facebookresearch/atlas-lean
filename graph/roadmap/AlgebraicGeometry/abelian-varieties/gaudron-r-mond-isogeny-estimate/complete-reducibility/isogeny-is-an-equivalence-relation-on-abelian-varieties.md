@@ -22,6 +22,6 @@ $B \sim A$; and if $A \sim B$ and $B \sim C$, then $A \sim C$.
 ## Sources
 
 - J. S. Milne, *Abelian Varieties*, course notes, version 2.00 (2008),
-  <https://www.jmilne.org/math/CourseNotes/AV.pdf>: Chapter I, the opening of §10, p. 42 ("We now
-  write $A \sim B$ if there exists an isogeny $A \to B$; then $\sim$ is an equivalence relation
-  (because of 8.6)"), with Remark 8.6, p. 36.
+  <https://www.jmilne.org/math/CourseNotes/AV.pdf>: Chapter I, the opening of §10, p. 42, which
+  writes $A \sim B$ when there is an isogeny $A \to B$ and notes, citing Remark 8.6, that this is an
+  equivalence relation; with Remark 8.6, p. 36.

@@ -12,8 +12,8 @@ settles them:
 
 - the quotient of an abelian variety by a finite subgroup scheme, and its universal property: a
   homomorphism from $A$ that vanishes on $\operatorname{Ker}(\alpha)$ factors uniquely through
-  $\alpha$. Milne's course notes use this universal property in Remark I.8.6 ("$\beta$ exists
-  because of the universal properties of quotients") and refer to their Proposition I.8.10, which
+  $\alpha$. Milne's course notes use this universal property in Remark I.8.6, where they obtain
+  $\beta$ from the universal property of quotients, and refer to their Proposition I.8.10, which
   constructs the quotient of a variety by a finite group acting on it over an algebraically closed
   field.
 
@@ -28,6 +28,6 @@ settles them:
 ## Sources
 
 - J. S. Milne, *Abelian Varieties*, course notes, version 2.00 (2008),
-  <https://www.jmilne.org/math/CourseNotes/AV.pdf>: Chapter I, Remark 8.6, p. 36 ("$\alpha$
-  identifies $B$ with the quotient of $A$ by the subgroup (scheme) $\operatorname{Ker}(\alpha)$
-  (see 8.10)"), and Proposition 8.10, p. 38.
+  <https://www.jmilne.org/math/CourseNotes/AV.pdf>: Chapter I, Remark 8.6, p. 36, which presents
+  $B$ as the quotient of $A$ by the subgroup scheme $\operatorname{Ker}(\alpha)$, with a pointer to
+  8.10; and Proposition 8.10, p. 38.
