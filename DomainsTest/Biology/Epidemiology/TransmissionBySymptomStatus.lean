@@ -19,7 +19,9 @@ Values of `neverSymptomaticShare` at the boundary and at the source's scenarios 
 symptomatic with relative infectiousness 75% or 100%), and a non-vacuity witness for
 `transmission_decomposition`: a point-mass incubation period and the uniform infectiousness profile
 on `[0, 1]` satisfy its hypotheses, as do the profile itself in item 3 and complete isolation in
-item 4; complete isolation prevents exactly `T_s`, so the bound of item 4 is attained.
+item 4; complete isolation prevents exactly `T_s`, so the bound of item 4 is attained; and with
+symptom onset at infection the shares after and before onset are `28 / 37` and `0` at the source's
+baseline.
 -/
 
 @[expose] public section
@@ -52,10 +54,6 @@ noncomputable def uniformProfile : ℝ → ℝ := (Icc 0 1).indicator 1
 theorem uniformProfile_nonneg : ∀ τ ∈ Ici (0 : ℝ), 0 ≤ uniformProfile τ := fun τ _ =>
   indicator_nonneg (fun _ _ => zero_le_one) τ
 
-theorem integrableOn_uniformProfile : IntegrableOn uniformProfile (Ici 0) :=
-  ((integrable_indicator_iff measurableSet_Icc).2
-    (integrableOn_const (by simp))).integrableOn
-
 theorem integral_uniformProfile : ∫ τ in Ici 0, uniformProfile τ = 1 := by
   rw [uniformProfile, integral_indicator measurableSet_Icc, Measure.restrict_restrict
     measurableSet_Icc, inter_eq_left.2 Icc_subset_Ici_self]
@@ -73,10 +71,29 @@ example :
       symptomaticShare (3 / 10) (3 / 4) (cdf (Measure.dirac 5)) uniformProfile := by
   have h := transmission_decomposition (Measure.dirac 5) (p := 3 / 10) (r := 3 / 4)
     ⟨by norm_num, by norm_num⟩ (by norm_num) uniformProfile uniformProfile_nonneg
-    integrableOn_uniformProfile integral_uniformProfile
+    integral_uniformProfile
   exact ⟨h.1.1, (h.2.2.2 _ fun _ _ _ _ => ⟨zero_le_one, le_rfl⟩).1,
-    (h.2.2.1 uniformProfile uniformProfile_nonneg integrableOn_uniformProfile
-      integral_uniformProfile fun _ => le_rfl).1⟩
+    (h.2.2.1 uniformProfile uniformProfile_nonneg integral_uniformProfile fun _ => le_rfl).1⟩
+
+/-- With symptom onset at infection (incubation period `0`), symptomatic infections transmit only
+after onset: at the source's baseline `T_s = 1 - 9 / 37 = 28 / 37`, for every infectiousness
+profile. -/
+example (I : ℝ → ℝ) (hI1 : ∫ τ in Ici 0, I τ = 1) :
+    symptomaticShare (3 / 10) (3 / 4) (cdf (Measure.dirac 0)) I = 28 / 37 := by
+  have h : ∫ τ in Ici 0, cdf (Measure.dirac 0) τ * I τ = ∫ τ in Ici 0, I τ :=
+    setIntegral_congr_fun measurableSet_Ici fun τ hτ => by
+      rw [cdf_eq_real, Measure.dirac_real_apply_of_mem (show (0 : ℝ) ∈ Iic τ from hτ), one_mul]
+  rw [symptomaticShare, h, hI1]
+  norm_num [neverSymptomaticShare]
+
+/-- With symptom onset at infection, there is no transmission before onset: `T_ps = 0`. -/
+example (I : ℝ → ℝ) :
+    presymptomaticShare (3 / 10) (3 / 4) (cdf (Measure.dirac 0)) I = 0 := by
+  have h : ∫ τ in Ici 0, (1 - cdf (Measure.dirac 0) τ) * I τ = ∫ _ in Ici (0 : ℝ), (0 : ℝ) :=
+    setIntegral_congr_fun measurableSet_Ici fun τ hτ => by
+      rw [cdf_eq_real, Measure.dirac_real_apply_of_mem (show (0 : ℝ) ∈ Iic τ from hτ), sub_self,
+        zero_mul]
+  rw [presymptomaticShare, h, integral_zero, mul_zero]
 
 /-- The isolation ceiling is attained: immediate and complete isolation at onset (`e = 1`)
 prevents exactly the share `T_s`, for every incubation law and infectiousness profile. -/

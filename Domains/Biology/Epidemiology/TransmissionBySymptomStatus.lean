@@ -41,8 +41,9 @@ so that at least `T_ns + T_ps` remains.
 
 Source: M. A. Johansson, T. M. Quandelacy, S. Kada, P. V. Prasad, M. Steele, J. T. Brooks et al.,
 "SARS-CoV-2 transmission from people without COVID-19 symptoms", JAMA Network Open 4 (2021)
-e2035057, Methods (the formula for `T_ns` and the daily proportions of transmission after and
-before onset), Results and the legend of Figure 1,
+e2035057, Methods (the formula for `T_ns` and the daily proportion `(1 - T_ns) F(t) I(t)` of
+transmission after onset; the source prints the one before onset as `1 - T_s(t) - T_ns`, read here
+as `(1 - T_ns) (1 - F(t)) I(t)`), Results and the legend of Figure 1,
 https://doi.org/10.1001/jamanetworkopen.2020.35057 (PMC7791354).
 -/
 
@@ -84,7 +85,10 @@ noncomputable def symptomaticShare (p r : ℝ) (F I : ℝ → ℝ) : ℝ :=
 
 Source: M. A. Johansson, T. M. Quandelacy, S. Kada, P. V. Prasad, M. Steele, J. T. Brooks et al.,
 "SARS-CoV-2 transmission from people without COVID-19 symptoms", JAMA Network Open 4 (2021)
-e2035057, Methods (daily proportions; their integral over time is derived here). -/
+e2035057, Methods (daily proportions; the source prints the one before onset as
+`T_ps(t) = 1 - T_s(t) - T_ns`; derived here: its reading `(1 - T_ns) (1 - F(τ)) I(τ)` as the share
+of the transmission at time `τ` since infection that occurs before onset, and the integral over
+time). -/
 noncomputable def presymptomaticShare (p r : ℝ) (F I : ℝ → ℝ) : ℝ :=
   (1 - neverSymptomaticShare p r) * ∫ τ in Ici 0, (1 - F τ) * I τ
 
@@ -220,7 +224,8 @@ with relative infectiousness `r ≥ 0` compared with infections that become symp
 symptomatic infections let `μ` be the law of the incubation period, with distribution function
 `F = cdf μ`, and `I` a probability density on `[0, ∞)` describing infectiousness by time since
 infection, independent of the incubation period. Write `T_ns = p r / (p r + 1 - p)` (read with
-Lean's `0 / 0 = 0`: at `p = 1`, `r = 0`, where no infection transmits, `T_ns = 0`),
+Lean's `0 / 0 = 0`: at `p = 1`, `r = 0`, where no infection transmits, `T_ns = 0`, so item 1
+then reads `T_s + T_ps = 1` although there are no symptomatic infections),
 `T_s = (1 - T_ns) ∫₀^∞ F(τ) I(τ) dτ` and `T_ps = (1 - T_ns) ∫₀^∞ (1 - F(τ)) I(τ) dτ` for the shares
 of all transmission due to never-symptomatic infections, to symptomatic infections after onset
 and before onset (`neverSymptomaticShare`, `symptomaticShare`, `presymptomaticShare`). Then:
@@ -239,14 +244,16 @@ and before onset (`neverSymptomaticShare`, `symptomaticShare`, `presymptomaticSh
 
 Source: M. A. Johansson, T. M. Quandelacy, S. Kada, P. V. Prasad, M. Steele, J. T. Brooks et al.,
 "SARS-CoV-2 transmission from people without COVID-19 symptoms", JAMA Network Open 4 (2021)
-e2035057, Methods (the formula for `T_ns` and the daily proportions of transmission after and
-before onset), Results (the baseline `p = 0.3`, `r = 0.75` giving about 24%, and the effect of an
+e2035057, Methods (the formula for `T_ns` and the daily proportion `(1 - T_ns) F(t) I(t)` of
+transmission after onset; the source prints the one before onset as `1 - T_s(t) - T_ns`), Results
+(the baseline `p = 0.3`, `r = 0.75` giving about 24%, and the effect of an
 earlier or later infectiousness peak) and the legend of Figure 1 (the share from symptomatic
 individuals as the most that immediate isolation of all symptomatic cases can control); derived
-here: the integrated shares and items 1 to 4 as stated, including the exact value `9 / 37`. -/
+here: the reading `(1 - T_ns) (1 - F(t)) I(t)` of the daily share before onset, the integrated
+shares and items 1 to 4 as stated, including the exact value `9 / 37`. -/
 theorem transmission_decomposition (μ : Measure ℝ) [IsProbabilityMeasure μ] {p r : ℝ}
     (hp : p ∈ Icc (0 : ℝ) 1) (hr : 0 ≤ r) (I : ℝ → ℝ) (hI0 : ∀ τ ∈ Ici (0 : ℝ), 0 ≤ I τ)
-    (hI : IntegrableOn I (Ici 0)) (hI1 : ∫ τ in Ici 0, I τ = 1) :
+    (hI1 : ∫ τ in Ici 0, I τ = 1) :
     (neverSymptomaticShare p r + symptomaticShare p r (cdf μ) I +
           presymptomaticShare p r (cdf μ) I = 1 ∧
         neverSymptomaticShare p r ∈ Icc (0 : ℝ) 1 ∧
@@ -256,14 +263,15 @@ theorem transmission_decomposition (μ : Measure ℝ) [IsProbabilityMeasure μ] 
         MonotoneOn (neverSymptomaticShare p) (Ici 0) ∧
         neverSymptomaticShare (3 / 10) (3 / 4) = 9 / 37 ∧
         |neverSymptomaticShare (3 / 10) (3 / 4) - 0.24| < 0.005) ∧
-      (∀ J : ℝ → ℝ, (∀ τ ∈ Ici (0 : ℝ), 0 ≤ J τ) → IntegrableOn J (Ici 0) →
-        ∫ τ in Ici 0, J τ = 1 → (∀ t, ∫ τ in Icc 0 t, J τ ≤ ∫ τ in Icc 0 t, I τ) →
+      (∀ J : ℝ → ℝ, (∀ τ ∈ Ici (0 : ℝ), 0 ≤ J τ) → ∫ τ in Ici 0, J τ = 1 →
+        (∀ t, ∫ τ in Icc 0 t, J τ ≤ ∫ τ in Icc 0 t, I τ) →
         symptomaticShare p r (cdf μ) I ≤ symptomaticShare p r (cdf μ) J ∧
           presymptomaticShare p r (cdf μ) J ≤ presymptomaticShare p r (cdf μ) I) ∧
       ∀ e : ℝ → ℝ → ℝ, (∀ τ ∈ Ici (0 : ℝ), ∀ u ∈ Iic τ, e τ u ∈ Icc (0 : ℝ) 1) →
         isolationPreventedShare p r μ I e ≤ symptomaticShare p r (cdf μ) I ∧
           neverSymptomaticShare p r + presymptomaticShare p r (cdf μ) I ≤
             1 - isolationPreventedShare p r μ I e := by
+  have hI : IntegrableOn I (Ici 0) := integrable_of_integral_eq_one hI1
   have hT := neverSymptomaticShare_mem_Icc hp hr
   have h1T : 0 ≤ 1 - neverSymptomaticShare p r := sub_nonneg.2 hT.2
   obtain ⟨⟨hA0, hA1⟩, hB⟩ := integral_cdf_mul μ hI0 hI hI1
@@ -282,7 +290,8 @@ theorem transmission_decomposition (μ : Measure ℝ) [IsProbabilityMeasure μ] 
   · exact neverSymptomaticShare_example
   · rw [neverSymptomaticShare_example, abs_lt]
     constructor <;> norm_num
-  · intro J hJ0 hJ hJ1 hdom
+  · intro J hJ0 hJ1 hdom
+    have hJ : IntegrableOn J (Ici 0) := integrable_of_integral_eq_one hJ1
     have hle := integral_cdf_mul_le_of_dominates μ hI0 hI hI1 hJ0 hJ hJ1 hdom
     obtain ⟨_, hBJ⟩ := integral_cdf_mul μ hJ0 hJ hJ1
     refine ⟨mul_le_mul_of_nonneg_left hle h1T, ?_⟩
