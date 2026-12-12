@@ -156,12 +156,13 @@ private theorem optimum (k a : Fin 2) : IsMinOn (weightedObjective X z (knot a) 
 private theorem df_active (c : ℝ) (hc : c ≠ 0) (r : NNReal) (hr : r ≠ 0) :
     activeDegreesOfFreedom X (fun _ => c) r = 2 / (2 + r) := by
   classical
-  letI : Unique {k : Fin 1 // (fun _ : Fin 1 => c) k ≠ 0} :=
+  let _ : DecidableEq (Fin 1) := fun a b => Classical.propDecidable (a = b)
+  let _ : Unique {k : Fin 1 // (fun _ : Fin 1 => c) k ≠ 0} :=
     ⟨⟨⟨0, hc⟩⟩, fun _ => Subsingleton.elim _ _⟩
   have hb : (fun _ : Fin 1 => c) ≠ (0 : Fin 1 → ℝ) := fun h => hc (congrFun h 0)
   unfold activeDegreesOfFreedom
-  rw [ite_eq_right hb, ite_eq_right hr, Matrix.trace_mul_cycle, Matrix.inv_subsingleton]
-  simp [Matrix.trace, Matrix.diag, Matrix.mul_apply, Fintype.sum_unique, Matrix.submatrix_apply,
+  rw [ite_eq_right hb, ite_eq_right hr, Matrix.trace_mul_cycle]
+  simp [Matrix.inv_subsingleton, Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.submatrix_apply,
     Matrix.transpose_apply, X, Fin.sum_univ_three, Ring.inverse_eq_inv, div_eq_mul_inv]
   <;> ring
 
@@ -174,11 +175,19 @@ private def bic (k a : Fin 2) : ℝ := if a = 0 then
 
 private theorem candidate_bic (k a : Fin 2) :
     modelCriterion false X z (grid k) (fun _ => slope k a) = (bic k a : WithTop ℝ) := by
-  have hd (r : NNReal) (hr : r ≠ 0) (c : ℝ) (hc : c ≠ 0) := df_active c hc r hr
+  have df : activeDegreesOfFreedom X (fun _ => slope k a) (grid k) =
+      if a = 0 then 2 / (2 + (grid k : ℝ)) else 0 := by
+    by_cases ha : a = 0
+    · subst a; rw [ite_eq_left rfl]
+      exact df_active _ (by fin_cases k <;> norm_num [slope]) _ (by fin_cases k <;> norm_num [grid])
+    · rw [ite_eq_right ha]
+      have hb : (fun _ : Fin 1 => slope k a) = 0 := by funext i; simp [slope, ha]
+      simp only [hb, activeDegreesOfFreedom, ite_true]
+  unfold modelCriterion
+  dsimp only
+  rw [df]
   fin_cases k <;> fin_cases a <;>
-    norm_num [modelCriterion, X, z, grid, slope, bic, dotProduct, Fin.sum_univ_three,
-      Fin.sum_univ_one, df_active _ (by norm_num : (1 : ℝ) ≠ 0) _ (by norm_num : (1 : NNReal) ≠ 0),
-      hd 2 (by norm_num) (3 / 4) (by norm_num), activeDegreesOfFreedom]
+    norm_num [X, z, grid, slope, bic, dotProduct, Fin.sum_univ_three, Fin.sum_univ_one]
 
 private theorem bic_order : bic 0 0 < bic 1 0 ∧ ∀ k, bic k 0 < bic k 1 := by
   have h₃ : 0 < Real.log 3 := Real.log_pos (by norm_num)
@@ -203,7 +212,7 @@ private theorem grid_score (pick : Fin 2 → Fin 2) (k : Fin 2) :
       (centeredResponse y) (grid k)) 0 = (bic k (pick k) : WithTop ℝ) := by
   have h : summedCriterion (round pick k) false false (lagDesign y) (centeredResponse y) (grid k) =
       (bic k (pick k) : WithTop ℝ) := by
-    simpa only [summedCriterion, Fin.sum_univ_one] using gene_score pick k (pick k) 0
+    simpa only [summedCriterion, Fin.sum_univ_one, round] using gene_score pick k (pick k) 0
   simp only [retainedScore, h, WithTop.coe_ne_top, ite_false]
 
 -- A full one-round selection, not just an ordering of hand-supplied scores. Both losing
@@ -232,14 +241,14 @@ example (pick : Fin 2 → Fin 2) (choice : Fin 2) (B : Matrix (Fin 1) (Fin 1) �
       have he : choice = 1 := by omega
       rw [he] at hle
       exact bic_order.1.not_ge hle
-    exact ⟨hp, hc, hout.trans <| by simp [output, hp, hc, slope]⟩
+    exact ⟨hp, hc, hout.trans <| by rw [output, hp, hc]; rfl⟩
   · rintro ⟨hp, rfl, rfl⟩
     refine ⟨preprocess.1, ?_, ?_, ?_, ?_⟩
     · intro k n hn j a
       have hn' : n = 0 := by split at hn <;> omega
       subst n
       constructor
-      · simpa only [preprocess.2.1, preprocess.2.2] using optimum k a
+      · simpa only [preprocess.2.1, preprocess.2.2, round] using optimum k a
       · change modelCriterion _ _ _ _ (reported (round pick k) false (grid k) j (pick k)) ≤ _
         rw [gene_score, gene_score, hp]
         apply WithTop.coe_le_coe.mpr
@@ -252,6 +261,6 @@ example (pick : Fin 2 → Fin 2) (choice : Fin 2) (B : Matrix (Fin 1) (Fin 1) �
       fin_cases k
       · exact le_rfl
       · exact bic_order.1.le
-    · simp [output, hp, slope]
+    · rw [output, hp]; rfl
 
 end StrictWinner
