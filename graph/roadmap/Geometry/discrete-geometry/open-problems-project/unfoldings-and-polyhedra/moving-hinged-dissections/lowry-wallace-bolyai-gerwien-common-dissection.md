@@ -8,5 +8,4 @@ Finitely many simple planar polygons $P_1,P_2,\dots,P_n$ of equal area have a co
 
 ## Sources
 
-- The theorem of Lowry (1814), Wallace (1831), Bolyai (1833) and Gerwien (1833), as G. N. Frederickson, *Dissections: Plane & Fancy*, Cambridge University Press (1997), p. 222 records it.
-- Abbott, Abel, Charlton, Demaine, Demaine and Kominers, [*Hinged Dissections Exist*](https://erikdemaine.org/papers/HingedDissections_DCG/), *Discrete & Computational Geometry* **47** (2012), §3.2, the first paragraph of the proof of Corollary 7, where the theorem is used for a finite family.
+- Abbott, Abel, Charlton, Demaine, Demaine and Kominers, [*Hinged Dissections Exist*](https://erikdemaine.org/papers/HingedDissections_DCG/), *Discrete & Computational Geometry* **47** (2012), 150–186, read in the authors' version linked from that page, whose numbering these locators follow: §1, which records the history of the theorem — Wallace's question of about 1808, Lowry's solution of 1814, Wallace's of 1831 and the rediscoveries of Bolyai and Gerwien in 1833, citing Frederickson, *Dissections: Plane & Fancy* (1997), p. 222 — and §3.2, the first paragraph of the proof of Corollary 7, where the theorem is used for a finite family.

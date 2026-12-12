@@ -8,4 +8,4 @@ A hinged figure $A$ refines a hinged figure $B$, written $A\prec B$, through a r
 
 ## Sources
 
-- Abbott, Abel, Charlton, Demaine, Demaine and Kominers, [*Hinged Dissections Exist*](https://erikdemaine.org/papers/HingedDissections_DCG/), *Discrete & Computational Geometry* **47** (2012), §2.2, Lemma 3 (with Lemma 2, that a refining map carries planar configurations to planar configurations).
+- Abbott, Abel, Charlton, Demaine, Demaine and Kominers, [*Hinged Dissections Exist*](https://erikdemaine.org/papers/HingedDissections_DCG/), *Discrete & Computational Geometry* **47** (2012), 150–186, read in the authors' version linked from that page, whose numbering these locators follow: §2.2, Lemma 3 (with Lemma 2, that a refining map carries planar configurations to planar configurations).
