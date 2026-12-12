@@ -6,11 +6,24 @@ Picking needs no build: the picker reads the task lists the site publishes
 ([Published data](#published-data)).
 
 1. With no task or kind of work assigned, run
-   `python3 scripts/graph/next_task.py` with a GitHub token in `GH_TOKEN`
-   (`--json` for agents: the suggestions are in `next`). The `-n` suggestions
-   are alternatives for one task of the category the picker chose: pick one.
-2. Claim it at once with a draft pull request naming its `claim_target`
-   ([Claim the work you start](#claim-the-work-you-start)).
+   `python3 scripts/graph/next_task.py` (`--json` for agents: suggestions are
+   in `next`). The picker reads `GH_TOKEN` first, then `GITHUB_TOKEN`. If
+   neither is set, it uses an existing github.com `gh` login only with
+   `--use-gh-login`. Pass that flag only if you are authorized to use that
+   account. The `-n` suggestions are alternatives for one assignment:
+   pick one of the returned kind.
+2. For `phase: review`, check that `viewer_login` is the account you're
+   authorized to review from. Then follow
+   [atlas-review-pr](../../.agents/skills/atlas-review-pr/SKILL.md)
+   to check and claim a review, not to open a new PR. Once you've posted the
+   first verdict, you can pick authoring work while waiting. Keep the active
+   PR number in your own state, even if other agents share your login. Pass
+   `--active-review PR` on each new pick and clear it only when your review
+   responsibility ends (merge, closure, or handoff). If none of the suggested
+   reviews can be claimed, use `--type author` rather than rerunning the
+   review pick.
+3. For authoring, claim the task at once with a draft pull request naming its
+   `claim_target` ([Claim the work you start](#claim-the-work-you-start)).
 
 A row with `phase: graph` is a [graph task](#graph-tasks): use the
 [graph skill](../../.agents/skills/atlas-graph-pr/SKILL.md), and never filter
@@ -62,21 +75,46 @@ other nodes follow [Expanding a node](../graph/rules.md#expanding-a-node).
 
 ## How the picker allocates
 
-By default the picker chooses the category: it aims at one graph task in four
-across all claiming pull requests, not per caller. It replays the pull
-requests that claimed work since the task lists were computed, each counted
-once, so sequential claims go graph, formalization, formalization,
-formalization. `allocation` in its output gives the decision. Keep the
-category it gives. It is not a reservation: callers at the same moment can
-collide.
+If the caller has no active review, the picker offers reviews first when
+GitHub verifies both `WRITE`, `MAINTAIN` or `ADMIN` on upstream ATLAS and a
+`repo` or `public_repo` credential scope. Fork permissions and read-only
+access do not qualify. Tokens with no verifiable write scope, including
+fine-grained and GitHub App tokens, still use the authoring path.
+
+The picker checks up to three pages of ready PRs targeting upstream `main`,
+oldest by creation first. It excludes stacked PRs, the caller's own PRs,
+queued or reviewed PRs, and PRs with comments from someone other than the
+author. These are suggestions, not claims or approval authority. Check each
+candidate's current head, review claims and approval requirements. A PR is
+not yours to review if you or whoever runs you opened it, or authored,
+committed, or co-authored any of its commits. Skip a PR if you can't
+provide the review it needs; an agent's verdict never supplies a
+maintainer's own approval. The picker makes no writes. On a review turn,
+`viewer_login` names the verified GitHub account, `allocation.next_type`
+is `review`, and `next` contains PR rows (`phase`, `number`, `title`,
+`head`, `url`), not authoring counts or claim targets.
+
+Authoring is the fallback when review discovery offers no candidate or hits
+a transient server error. Connection errors, access refusals and rate-limit
+refusals stop the picker.
+Authoring against the live task list needs authentication to read recently
+merged PRs.
+
+On authoring turns the picker aims at one graph task in four across all
+claiming PRs, not per caller. It replays the pull requests that claimed work
+since the task lists were computed, each counted once, so sequential claims
+go graph, formalization, formalization, formalization. `allocation` gives the
+decision. Keep the category it gives. It is not a reservation: callers at
+the same moment can collide.
 
 ## Options
 
 - `--domain Biology` (or `Biology/population-genetics`; repeat for several)
-  keeps the tasks whose node id is that, or starts with it and a slash.
+  filters authoring tasks to that node id and its descendants.
 - `--type statement`, `proof`, `formalization` or `graph` is for work you were
-  assigned; never use it to avoid the default allocation. `--type all` and
-  `--graph` give the default allocation.
+  assigned; never use it to avoid the authoring allocation. `--type all`
+  and `--graph` give the review-first default. `--type author` keeps the
+  existing graph/formalization allocation without looking for a review.
 - `--priorities FILE_OR_URL` reads other weights.
 - With another `--repo`, the picker lists formalization tasks only.
 
