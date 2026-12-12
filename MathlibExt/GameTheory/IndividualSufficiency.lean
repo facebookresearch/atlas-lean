@@ -172,10 +172,7 @@ Source: derived here, for the discussion following Definition 6 (p. 497) of D. B
 S. Morris, *Bayes correlated equilibrium and the comparison of information structures in games*,
 Theoretical Economics 11(2) (2016) 487–522, which says there, for finitely many players with
 finite signal sets and a finite set of states, that a player's signal in the combination tells
-nothing new about the state beyond her own signal, and nothing new about the others' signals. Its
-footnote 6 cites D. Bergemann and S. Morris, *The comparison of information structures in games:
-Bayes correlated equilibrium and individual sufficiency*, Cowles Foundation Discussion Paper
-1909R (2014) (not read), for a third equivalent definition. -/
+nothing new about the state beyond her own signal, and nothing new about the others' signals. -/
 theorem isIndividuallySufficient_iff_exists_kernel [Nonempty Θ] (S : InformationStructure ι T Θ)
     (S' : InformationStructure ι T' Θ) :
     IsIndividuallySufficient S S' ↔ ∃ C : InformationStructure ι (fun i => T i × T' i) Θ,
