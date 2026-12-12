@@ -24,12 +24,14 @@ boolean and arithmetic wires and emulate arithmetic modulo any `N`:
 
 * `bitComp` inverts the base-`p` bit decomposition `bitDecomp`. The garbled table `linBCTable`
   of a linear bit composition gives the evaluator the affine label of `∑ i, c i * z i`. When the
-  key shares are a uniform additive sharing, its active rows are a uniform additive sharing of
-  the output label.
-* The CRT combination `crtCombination` of the residues of `x` is congruent to `x` modulo the
-  product `N` of the moduli and at most `(N - 1) ^ 2`.
+  key shares are a uniform additive sharing, the unmasked active rows `B i + (c i * z i) • A`,
+  which the evaluator gets by removing the pads, are a uniform additive sharing of the output
+  label.
+* For positive pairwise coprime moduli with product `N`, the CRT combination `crtCombination` of
+  the residues of `x` is congruent to `x` modulo `N` and at most `(N - 1) ^ 2`.
 * The gates `divStar` and `modStar` over `ZMod (p ^ (2 * k + 1))` divide exactly by a public
-  constant `N` on inputs below `p ^ k`, so they reduce the CRT combination modulo `N`.
+  constant `N ≥ 1` on inputs below `p ^ k`, so when `N ^ 2 ≤ p ^ k` they reduce the CRT
+  combination modulo `N`.
 
 The main statement is `arithmetic_garbling_gadgets`.
 
@@ -441,7 +443,7 @@ private theorem crtCombination_spec {r : ℕ} (m : Fin r → ℕ) (hm : ∀ i, 0
 /-! ### The gadgets -/
 
 /-- **Bit composition, CRT reconstruction and constant division gadgets for arithmetic
-garbling.** Let $p$ be a prime and $k$ a natural number. A residue $x \in \mathbb{Z}/p^n$ has a
+garbling.** Let $p$ be a prime and $k \ge 1$. A residue $x \in \mathbb{Z}/p^n$ has a
 representative $\bar x \in \{0, \dots, p^n - 1\}$, and a bit counts as $0$ or $1$.
 
 1. *Bit composition.* Over $\mathbb{Z}/p^k$, bit composition inverts bit decomposition: writing
@@ -457,12 +459,12 @@ representative $\bar x \in \{0, \dots, p^n - 1\}$, and a bit counts as $0$ or $1
    holds the labels $K_i(z_i)$ and the colours $z_i \oplus \alpha_i$ subtracts $H(K_i(z_i), i)$
    from the row of index $i$ and colour $z_i \oplus \alpha_i$ and sums over $i$; this gives the
    label $B + (\sum_i c_i z_i) A$ of $\sum_i c_i z_i$.
-3. *Linear bit composition: privacy.* In this table with $m + 1$ rows, let the key shares be a
-   uniform additive sharing of $B$: $B_0, \dots, B_{m-1}$ independent and uniform on $R^\ell$,
-   and $B_m = B - \sum_{i < m} B_i$. Then the active rows $B_i + c_i z_i A$, for
-   $0 \le i \le m$, have the law of a uniform additive sharing, built the same way, of the
-   output label $B + (\sum_i c_i z_i) A$. So their joint law depends on the input bits only
-   through that label.
+3. *Linear bit composition: privacy.* Take such a table for $m + 1$ input bits, so with
+   $2(m + 1)$ rows, and let the key shares be a uniform additive sharing of $B$:
+   $B_0, \dots, B_{m-1}$ independent and uniform on $R^\ell$, and $B_m = B - \sum_{i < m} B_i$.
+   The unmasked active rows $B_i + c_i z_i A$, for $0 \le i \le m$, which the evaluator gets
+   from the rows of colour $z_i \oplus \alpha_i$ by removing the pads, have the law of a
+   uniform additive sharing, built the same way, of the output label $B + (\sum_i c_i z_i) A$.
 4. *CRT reconstruction.* For positive pairwise coprime moduli $m_0, \dots, m_{r-1}$ with product
    $N$ and every $x \in \mathbb{N}$, the CRT combination $y$ of the residues of $x$ satisfies
    $y \equiv x \pmod N$ and $y \le (N - 1)^2$. If moreover $N^2 \le p^k$, the remainder gate
@@ -476,18 +478,21 @@ representative $\bar x \in \{0, \dots, p^n - 1\}$, and a bit counts as $0$ or $1
    $\mathrm{div}^*_N(x)$ is $\lfloor \bar x / N \rfloor$ and that of $\mathrm{mod}^*_N(x)$ is
    $\bar x \bmod N$.
 
-The CRT combination in clause 4 is $\sum_i M_i u_i (x \bmod m_i)$, where $M_i = N/m_i$ and
+The hypothesis $k \ge 1$ is part of the setting; the proof does not use it. The CRT combination
+in clause 4 is $\sum_i M_i u_i (x \bmod m_i)$, where $M_i = N/m_i$ and
 $u_i \in \{0, \dots, m_i - 1\}$ is the inverse of $M_i$ modulo $m_i$.
 
 Source: H. Li and T. Liu, *How to Garble Mixed Circuits that Combine Boolean and Arithmetic
 Computations*, EUROCRYPT 2024, LNCS 14656: §2, pp. 335–336 (base-$p$ bit representation and the
 bit-composition gate), §4.1, Fig. 5, Lemma 4 and its proof, pp. 347–349 (the linear
-bit-composition gadget, its correctness and the additive sharing of the active rows), §4.2,
-Lemma 5 and the gates $\mathrm{div}^*_N$ and $\mathrm{mod}^*_N$, p. 350, and §5, p. 351 (the
-CRT constants and the bound $\sum_i c_i x^{(i)} < N^2$), which are stated there for a prime $p$,
+bit-composition gadget, its correctness, and the additive sharing of the unmasked active
+rows), §4.2, Lemma 5 and the gates $\mathrm{div}^*_N$ and
+$\mathrm{mod}^*_N$, p. 350, and §5, p. 351 (constants $c_i$ with
+$x = \sum_i c_i x^{(i)} \bmod N$ and the bound $\sum_i c_i x^{(i)} < N^2$; the constants
+$M_i u_i$ and the bound $(N - 1)^2$ are derived here), which are stated there for a prime $p$,
 with a random oracle as the hash, the pad XORed into the row, prime-power moduli in §5, and
 $p^k > N^2$. -/
-theorem arithmetic_garbling_gadgets (p : ℕ) [hp : Fact p.Prime] (k : ℕ) :
+theorem arithmetic_garbling_gadgets (p : ℕ) [hp : Fact p.Prime] (k : ℕ) (_hk : 1 ≤ k) :
     (∀ x : ZMod (p ^ k), bitComp p k (bitDecomp p k x) = x) ∧
     (∀ {Λ : Type*} {m ℓ : ℕ} (H : Λ → Fin m → Fin ℓ → ZMod (p ^ k)) (K : Fin m → Bool → Λ)
         (α : Fin m → Bool) (A B : Fin ℓ → ZMod (p ^ k)) (c : Fin m → ZMod (p ^ k))
