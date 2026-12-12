@@ -94,10 +94,9 @@ namespace ProbabilityTheory
 
 open Real
 
-/-- For a probability law `P` and a measurable nonpositive potential `U`, the exponential
-tilt of `P` is its law given survival. More precisely, draw an independent exponential clock
-of rate one and condition the product measure on the clock exceeding `-U(x)`; its first
-marginal is `P.tilted U`.
+/-- For a probability law `P` and a measurable nonpositive potential `U`, draw an independent
+exponential clock of rate one. Conditional on that clock exceeding the threshold `-U(x)`, the
+first marginal of the product measure is the exponential tilt `P.tilted U`.
 
 Sources: A. Velleret, arXiv:1912.00921v2, §2.1 after Proposition 2.1.1;
 proved here for a general measurable potential. -/

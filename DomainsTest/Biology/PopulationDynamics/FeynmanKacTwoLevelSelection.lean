@@ -24,6 +24,17 @@ example {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure
     simp [pathPotential]
   rw [selectedLaw, h, tilted_const]
 
+-- A terminal clock test can miss an earlier crossing if the accumulated hazard can fall:
+-- H(s) = s(2-s) is zero at time two but reaches one at time one.
+example : let H := fun s : ℝ≥0 => (s : ℝ) * (2 - s)
+    H 2 < 1 / 2 ∧ ¬ ∀ s ≤ (2 : ℝ≥0), H s < 1 / 2 := by
+  dsimp only
+  constructor
+  · norm_num
+  · intro h
+    have hmid := h 1 (by norm_num)
+    norm_num at hmid
+
 -- Fixation suppresses the diffusion generator at either endpoint.
 example (ω σ : ℝ) (f : ℝ → ℝ) : withinGenerator ω σ f 0 = 0 ∧ withinGenerator ω σ f 1 = 0 := by
   simp [withinGenerator, MathlibExt.Biology.PopulationGenetics.Diffusion.generator]

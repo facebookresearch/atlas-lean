@@ -199,19 +199,34 @@ theorem selectedLaw_sub_const {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
   unfold selectedLaw
   rw [heq, ← tilted_tilted (integrable_const (exp (-((t : ℝ) * c)))), tilted_const]
 
-/-- If the time-`t` potential is measurable and nonpositive on each path, then the
-selected terminal law is the marginal at `t` on a product path-and-clock space conditioned
-on survival: the independent unit-exponential clock exceeds the negative potential.
-The path law is a probability and the terminal evaluation is measurable.
+/-- With nonnegative killing rate `-r`, survival through `t` means that at every `s ≤ t` the
+accumulated hazard `-∫₀ˢ r(Xᵤ) du` is strictly below the independent unit-exponential clock.
+For a probability path law, assume the fitness is time-integrable up to `t` along every path
+and that the terminal potential and evaluation are measurable. The selected marginal is the
+law of `Xₜ` conditioned on this whole-interval survival event.
 
 Sources: A. Velleret, arXiv:1912.00921v2, §2.1, after Proposition 2.1.1. -/
 theorem selectedLaw_eq_cond_survival {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     [IsProbabilityMeasure P] (r : unitInterval → ℝ) (X : ℝ≥0 → Ω → unitInterval) (t : ℝ≥0)
-    (hX : Measurable (X t)) (hU : Measurable (pathPotential r X t))
-    (hneg : ∀ a, pathPotential r X t a ≤ 0) :
+    (hX : Measurable (X t)) (hU : Measurable (pathPotential r X t)) (hr : ∀ x, r x ≤ 0)
+    (hint : ∀ a, IntervalIntegrable (fun u : ℝ => r (X u.toNNReal a)) volume 0 t) :
     selectedLaw P r X t = (ProbabilityTheory.cond (P.prod (expMeasure 1))
-      {p : Ω × ℝ | -pathPotential r X t p.1 < p.2}).map (fun p => X t p.1) := by
-  rw [selectedLaw, tilted_eq_cond_exponential_clock P _ hU hneg, Measure.map_map hX measurable_fst]
+      {p : Ω × ℝ | ∀ s ≤ t, -pathPotential r X s p.1 < p.2}).map (fun p => X t p.1) := by
+  have hle (a : Ω) (s : ℝ≥0) (hs : s ≤ t) :
+      -pathPotential r X s a ≤ -pathPotential r X t a := by
+    unfold pathPotential
+    simp only [← intervalIntegral.integral_neg]
+    exact intervalIntegral.integral_mono_interval le_rfl s.2 hs
+      (ae_of_all _ fun u => neg_nonneg.mpr (hr (X u.toNNReal a))) (hint a).neg
+  have hneg (a : Ω) : pathPotential r X t a ≤ 0 := by
+    have h := hle a 0 (zero_le t)
+    simpa [pathPotential] using h
+  have event : {p : Ω × ℝ | ∀ s ≤ t, -pathPotential r X s p.1 < p.2} =
+      {p : Ω × ℝ | -pathPotential r X t p.1 < p.2} := by
+    ext p
+    exact ⟨fun h => h t le_rfl, fun h s hs => (hle p.1 s hs).trans_lt h⟩
+  rw [event, selectedLaw, tilted_eq_cond_exponential_clock P _ hU hneg,
+    Measure.map_map hX measurable_fst]
   rfl
 
 /-- If the unnormalized observable has derivative `l + v`, and its normalizing mass has
