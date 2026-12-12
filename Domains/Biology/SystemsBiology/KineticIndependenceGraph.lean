@@ -19,9 +19,11 @@ import Mathlib.MeasureTheory.Group.Arithmetic
 # Kinetic independence graphs
 
 Vertices are species, not complexes. An unchanged reactant may still be a parent. Grouping
-reactions by their *restricted* stoichiometric columns gives the observable intensity of each
-nonzero jump of a set of species. Bowsher, *Stochastic kinetic models: Dynamic independence,
-modularity and graphs*, Annals of Statistics 38 (2010), 2242–2281, §§2–4.
+rates by their *restricted* stoichiometric columns gives a formula for each nonzero jump of a
+species set. We prove measurability of this formula. Its identification with the conditional
+intensity of the counting process is Bowsher's Proposition 2.2, not a result proved here.
+See Bowsher, *Stochastic kinetic models: Dynamic independence, modularity and graphs*,
+Annals of Statistics 38 (2010), 2242–2281, §§2–4.
 -/
 
 @[expose] public section
@@ -94,10 +96,12 @@ Sources: Clive G. Bowsher, arXiv:1010.3916, Lemma 2.1 (count-history description
     MeasurableSpace Ω :=
   ⨆ (i : U) (s : Set.Iic t), MeasurableSpace.comap (X s i) inferInstance
 
-/-- For a finite reaction set and an observed nonzero jump `e` of `B`, sum the rates of
-exactly those reactions whose signed displacement on `B` is `e`. Each nonnegative rate
-function includes its deterministic rate constant and is evaluated only at the pre-jump
-counts of its own reactants. If no reaction has this displacement, the sum is zero.
+/-- For a finite set of reactions and a nonzero displacement `e` on `B`, sum the rates of
+exactly the reactions with that displacement. Evaluate each nonnegative rate, including its rate
+constant, at the left limits of its own reactant counts. If a count has no left limit at `t` or
+`t` is isolated on the left (including zero), `Function.leftLim` uses its value at `t`. An empty
+group has rate zero. In a stochastic kinetic model, Bowsher's Proposition 2.2 identifies this
+formula with the conditional intensity; that identification is not proved here.
 
 Sources: Clive G. Bowsher, arXiv:1010.3916, equations (2.6), (2.8) and Proposition 2.2. -/
 noncomputable def jumpIntensity [Fintype M] (rate : (m : M) → (reactants N m → ℕ) → ℝ≥0)
@@ -134,9 +138,10 @@ private theorem jumpIntensity_measurable [Finite V] [Fintype M]
     (⟨s, hs⟩ : Set.Iic t) le_rfl)
 
 /-- With finitely many species and reactions and reactant-dependent nonnegative rates, the
-intensity of each nonzero jump of `B` at `t ≥ 0` is measurable in the count history of `B`
-and its parents up to `t`. The count paths have left limits at `t`; at zero use the initial
-counts. No assumption of graphical separation or standardness is needed.
+grouped rate formula for each nonzero displacement of `B` at `t ≥ 0` is measurable in the count
+history of `B` and its parents up to `t`. Assume that the count paths have left limits at `t`;
+at zero use the initial counts. No separation or standardness is needed. Bowsher's Proposition
+2.2, not this theorem, identifies the formula as a conditional intensity.
 
 Sources: Clive G. Bowsher, arXiv:1010.3916, Proposition 3.1. -/
 theorem measurable_jumpIntensity_closure [Finite V] [Fintype M]
@@ -146,10 +151,12 @@ theorem measurable_jumpIntensity_closure [Finite V] [Fintype M]
     Measurable[history X (closure N B) t] (jumpIntensity N rate X B e t) :=
   jumpIntensity_measurable N rate X B _ (fun _ h ↦ h) e t hl
 
-/-- In a finite network, let `A, B, D` cover the species, with `D` separating `A` and `B`
-in the undirected kinetic graph and disjoint from both. If the species counts have left
-limits at `t ≥ 0` and each nonnegative rate depends only on its reactants, each nonzero
-jump intensity of `B` is measurable from `B ∪ D` up to `t`, and each of `A` from `A ∪ D`.
+/-- Let a network have finitely many species and reactions. Let `A, B, D` cover the species,
+with the finite set `D` separating `A` and `B` in the undirected kinetic graph and disjoint from
+both. Assume the count paths have left limits at `t ≥ 0` and each nonnegative rate depends only
+on its reactants. The grouped rate formula for each nonzero displacement of `B` is measurable
+from `B ∪ D` up to `t`, and that for each nonzero displacement of `A` from `A ∪ D`. Its
+conditional-intensity interpretation is from Bowsher's Proposition 2.2.
 
 Sources: Clive G. Bowsher, arXiv:1010.3916, Proposition 3.2. -/
 theorem mutual_local_independence [Finite V] [Fintype M]
@@ -197,9 +204,9 @@ private theorem shared_reactants {A B : Set V} {D : Finset V}
     · exact hiD
   · exact hiD
 
-/-- In a standard network, let `A, B, D` cover the species, with `D` separating `A` and `B`
-in the undirected kinetic graph and disjoint from both. Every reaction changing both `A` and
-`B` changes `D`. This part of the argument requires no identification by consumption.
+/-- In a standard network, let `A, B, D` cover the species, with the finite set `D` separating
+`A` and `B` in the undirected kinetic graph and disjoint from both. Every reaction changing both
+`A` and `B` changes `D`. This part of the argument requires no identification by consumption.
 
 Sources: Clive G. Bowsher, arXiv:1010.3916, Appendix A.1, first paragraph. -/
 theorem shared_changes_separator (std : Standard N) {A B : Set V} {D : Finset V}
@@ -220,8 +227,8 @@ theorem shared_changes_separator (std : Standard N) {A B : Set V} {D : Finset V}
   · obtain ⟨i, hi, hc⟩ := std.2.2.2.1 m hne
     exact ⟨i, hsub hi, hc⟩
 
-/-- Let `A, B, D` cover the species, with `D` separating `A` and `B` in the undirected
-kinetic graph and disjoint from both. If the reactions changing both `A` and `B` are
+/-- Let `A, B, D` cover the species, with the finite set `D` separating `A` and `B` in the
+undirected kinetic graph and disjoint from both. If the reactions changing both `A` and `B` are
 identified by consumption, their displacements restricted to `D` distinguish them. Thus a
 separator jump tagged as shared determines the reaction, not just its change on `D`.
 
@@ -243,10 +250,10 @@ theorem shared_change_injective {A B : Set V} {D : Finset V}
     change min (change N m i) 0 = min (change N n i) 0
     rw [min_eq_right (hnonneg m hm), min_eq_right (hnonneg n hn)]
 
-/-- In a standard network covered by `A, B, D`, if `D` is a vertex separator of `A` and `B`
-disjoint from both, each reaction has all its reactants in `A ∪ D` or all in `B ∪ D`. This
-also holds for a reaction changing `D` alone: it cannot have an unchanged reactant on each
-side. No hypothesis on the rates or on identification of reactions is needed.
+/-- In a standard network covered by `A, B, D`, if `D` is a finite vertex separator of `A` and
+`B` disjoint from both, each reaction has all its reactants in `A ∪ D` or all in `B ∪ D`. This
+also holds for a reaction changing `D` alone: it cannot have an unchanged reactant on each side.
+No hypothesis on the rates or on identification of reactions is needed.
 
 Sources: Clive G. Bowsher, arXiv:1010.3916, Appendix A.2, step (I). -/
 theorem reactants_one_side (std : Standard N) {A B : Set V} {D : Finset V}
@@ -284,10 +291,10 @@ noncomputable def taggedCount [Fintype M] (c : M → ℕ) (A B D : Set V)
   exact ∑ m ∈ Finset.univ.filter (fun m ↦ (fun i : D ↦ change N m i) = e.1 ∧
     (Changes N A m ↔ p) ∧ (Changes N B m ↔ q)), c m
 
-/-- Let `D` separate `A` and `B` in the undirected graph of a finite-reaction standard
-network, where `A, B, D` cover the species and `D` is disjoint from both sides. If common
-reactions are identified by consumption, each reaction `m` changing both sides has a
-nonzero separator jump `e` whose common-reaction coordinate in the refined separator count
+/-- Let the finite set `D` separate `A` and `B` in the undirected graph of a standard network
+with finitely many reactions, where `A, B, D` cover the species and `D` is disjoint from both
+sides. If common reactions are identified by consumption, each reaction `m` changing both sides
+has a nonzero separator jump `e` whose common-reaction coordinate in the refined separator count
 is exactly the individual count of `m`, for every vector of reaction counts.
 
 Sources: Clive G. Bowsher, arXiv:1010.3916, Appendix A.1 (common-reaction counts). -/
@@ -315,8 +322,8 @@ theorem exists_taggedCount_eq [Fintype M] (std : Standard N) {A B : Set V} {D : 
     simp only [Finset.mem_filter, Finset.mem_univ, true_and]
     exact ⟨rfl, iff_true_intro ha, iff_true_intro hb⟩
 
-/-- Given the individual reaction counts `C`, the refined separator history up to time `t`
-is generated by all tagged count coordinates at all times `s ≤ t`. A coordinate specifies a
+/-- For a finite reaction set with individual counts `C`, the refined separator history up to
+time `t` is generated by all tagged count coordinates at times `s ≤ t`. A coordinate specifies a
 nonzero displacement on `D` and whether the reaction changed `A` and `B`.
 
 Sources: Clive G. Bowsher, arXiv:1010.3916, Definition 4.2. -/
@@ -325,8 +332,8 @@ Sources: Clive G. Bowsher, arXiv:1010.3916, Definition 4.2. -/
   ⨆ (e : {v : D → ℤ // v ≠ 0}) (p : Prop) (q : Prop) (s : Set.Iic t), MeasurableSpace.comap
     (fun ω ↦ taggedCount N (fun m ↦ C s m ω) A B D e p q) inferInstance
 
-/-- In a standard network with finitely many reactions, let `A, B, D` cover the species,
-let `D` separate `A` from `B` in the undirected kinetic graph and be disjoint from both,
+/-- In a standard network with finitely many reactions, let `A, B, D` cover the species, let the
+finite set `D` separate `A` from `B` in the undirected kinetic graph and be disjoint from both,
 and suppose common reactions are identified by consumption. At every time `t ≥ 0`, the
 individual count histories of all common reactions are contained in the refined separator
 history. This is a statement about the observations themselves, independent of their law.
@@ -346,12 +353,12 @@ theorem sharedHistory_le_refinedHistory [Fintype M] (C : ℝ≥0 → M → Ω �
   exact le_iSup₂_of_le e True (le_iSup₂_of_le True s le_rfl)
 
 /-- Under any finite measure on a standard Borel space, let the reaction counts of a
-finite-reaction standard network be observed up to `t ≥ 0`. Suppose `A, B, D` cover the
-species, `D` separates the sides and is disjoint from both, common reactions are identified
-by consumption, and the refined history and `H` are subfields of the ambient sigma-field.
-Then `H` and the individual count history of the reactions changing both sides are
-conditionally independent given the refined separator history. In particular `H` may be the
-history of all reactions changing `A`. This does not include the `B`-only reaction counts.
+finite-reaction standard network be observed up to `t ≥ 0`. Suppose `A, B, D` cover the species,
+the finite set `D` separates the sides and is disjoint from both, common reactions are
+identified by consumption, and the refined history and `H` are ambient sub-sigma-fields. Then
+`H` and the individual count history of the reactions changing both sides are conditionally
+independent given the refined separator history. In particular `H` may be the history of all
+reactions changing `A`. This does not include the `B`-only reaction counts.
 
 Sources: Clive G. Bowsher, arXiv:1010.3916, Appendix A.1, equation (A.1). -/
 theorem condIndep_sharedHistory [Fintype M] [mΩ : MeasurableSpace Ω] [StandardBorelSpace Ω]
