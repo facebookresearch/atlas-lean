@@ -281,6 +281,11 @@ Ovchinnikov, Pillay, Pogudin and Scanlon, arXiv:2308.16273v3, §II.A.3 and Theor
 noncomputable def coordinate (i : Fin 4) : StateField :=
   algebraMap (MvPolynomial (Fin 4) ℚ) StateField (X i)
 
+-- A fraction field also inherits a rational module from its localization. Use its field
+-- algebra action in the time derivation, as in `HasHiddenState` for any characteristic-zero field.
+local notation "StateDerivation" => @Derivation ℚ StateField StateField _ _ _
+  DivisionRing.toRatAlgebra Semiring.toModule Algebra.toModule
+
 /-- In `ℚ(b,x,s,h)` any input values `u,v` give an actual nonzero rational time derivation
 with `Db=0`, `Dx=s`, `Ds=0`, `Dh=u+bv`. The assertion concerns instantaneous velocities; in
 the identity-state application the input values are chosen from the constant subfield `ℚ(b)`.
@@ -288,7 +293,7 @@ the identity-state application the input values are chosen from the constant sub
 Sources: generic realization of the three-state counterexample derived here to the order test
 in Ovchinnikov, Pillay, Pogudin and Scanlon, arXiv:2308.16273v3, Theorem 1. -/
 theorem exists_generic_time_derivation (u v : StateField) :
-    ∃ D : Derivation ℚ StateField StateField, D ≠ 0 ∧ D (coordinate 0) = 0 ∧
+    ∃ D : StateDerivation, D ≠ 0 ∧ D (coordinate 0) = 0 ∧
       D (coordinate 1) = coordinate 2 ∧ D (coordinate 2) = 0 ∧
       D (coordinate 3) = u + coordinate 0 * v := by
   let R := MvPolynomial (Fin 4) ℚ
@@ -332,7 +337,7 @@ and `y₂-y₁'`, not just an ideal of relations in a separate symbolic model.
 
 Sources: elimination ideal convention of Ovchinnikov, Pillay, Pogudin and Scanlon,
 arXiv:2308.16273v3, §II.A.6 and Definition 1; this generic-state calculation is derived here. -/
-theorem ker_realized_output_jets (D : Derivation ℚ StateField StateField)
+theorem ker_realized_output_jets (D : StateDerivation)
     (hx : D (coordinate 1) = coordinate 2) (hs : D (coordinate 2) = 0) :
     RingHom.ker (aeval (R := ℚ) (fun i : Bool × ℕ =>
       D^[i.2] (if i.1 then coordinate 2 else coordinate 1))).toRingHom =

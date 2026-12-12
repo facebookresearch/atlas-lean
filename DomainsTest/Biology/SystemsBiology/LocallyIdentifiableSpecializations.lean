@@ -19,7 +19,8 @@ example : HasHiddenState (coordinate 0) (coordinate 0) (coordinate 1) (coordinat
       (coordinate 3) :=
   ⟨generic_identity_and_obstruction.2.1, generic_identity_and_obstruction.2.2 1 isAlgebraic_one⟩
 
-example : ∃ D : Derivation ℚ StateField StateField, D (coordinate 3) = 1 := by
+example : ∃ D : @Derivation ℚ StateField StateField _ _ _ DivisionRing.toRatAlgebra
+    Semiring.toModule Algebra.toModule, D (coordinate 3) = 1 := by
   obtain ⟨D, _, _, _, _, hh⟩ := exists_generic_time_derivation 1 0
   exact ⟨D, by simpa using hh⟩
 
