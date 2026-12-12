@@ -254,7 +254,7 @@ theorem SpeciesTree.recipient_of_jump (T : SpeciesTree n m) (R : Option ℝ≥0)
   have hu : (⟨(z.2.1 (e, k, false) : ℝ), (z.2.1 (e, k, false)).2.1⟩ : ℝ≥0) ≤ 1 :=
     (z.2.1 (e, k, false)).2.2
   calc _ ≤ T.start e + T.duration e * 1 :=
-          add_le_add_right (mul_le_mul_of_nonneg_left hu (zero_le _)) _
+          add_le_add_right (mul_le_mul_of_nonneg_left hu bot_le) _
        _ = T.time e := by rw [mul_one, SpeciesTree.duration,
             add_tsub_cancel_of_le (T.start_lt_end e.property).le]
 
@@ -507,9 +507,9 @@ Sources: Roch and Snir, arXiv:1206.3520, §2.2, Theorems 3–4. -/
 def yuleGoodProbability (n N : ℕ) (ν rRate : ℝ≥0) (R : Option ℝ≥0) (p : I) (b ε : ℝ) : ℝ≥0∞ :=
   (Measure.infinitePi fun _ : ℕ => (volume : Measure I)) {u |
     let g := yuleGeometry n ν u
-    let matches := fun (T : SpeciesTree n 0) =>
+    let realizes := fun (T : SpeciesTree n 0) =>
       T.nodes = (g.map Prod.fst).toFinset ∧ ∀ a ∈ g, T.time a.1 = a.2
-    (∃ T, matches T) ∧ ∀ (T : SpeciesTree n 0), matches T →
+    (∃ T, realizes T) ∧ ∀ (T : SpeciesTree n 0), realizes T →
       (∃ L : ℝ≥0, 0 < L ∧ ∀ C ∈ T.edges, rRate * L ≤ T.rate C ∧ T.rate C ≤ L) →
       (T.spanWeight (range n) : ℝ) ≤ b → T.failure N R p ≤ ENNReal.ofReal ε}
 

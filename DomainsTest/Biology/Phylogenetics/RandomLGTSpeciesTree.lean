@@ -11,10 +11,18 @@ import Domains.Biology.Phylogenetics.RandomLGTSpeciesTree
 import Mathlib.Tactic.NormNum
 
 open Finset Domains.Biology.Phylogenetics.RandomLGT
+open scoped NNReal
 
 -- No observed genes: the frequency is zero, not a uniform allocation to all resolutions.
 example (g : Fin 0 → Observation) (X : Finset ℕ) (ρ : Finset (Finset ℕ)) :
     quartetFrequency g X ρ = 0 := by simp [quartetFrequency]
+
+-- Following the younger recipient jump first moves taxon 0 onto lineage 1;
+-- it then follows the older jump onto lineage 2. A cut between the jumps sees only the first.
+example (a b t : ℝ≥0) (ha : 0 < a) (hb : 0 < b) (ht : b < t) (hta : t < a) :
+    ancestor 0 0 [(a, {0}, {1}), (b, {1}, {2})] = 2 ∧
+      ancestor t 0 [(a, {0}, {1}), (b, {1}, {2})] = 1 := by
+  simp [ancestor, ha, hb, hta, not_lt_of_ge ht.le]
 
 -- The third gene omits taxon 3 and does not enter the denominator. One of the
 -- remaining two votes for 01|23 and the other for 02|13.
