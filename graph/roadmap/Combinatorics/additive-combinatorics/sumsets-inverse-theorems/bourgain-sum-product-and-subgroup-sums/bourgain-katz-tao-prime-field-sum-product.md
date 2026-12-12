@@ -17,6 +17,10 @@ Proof prerequisites:
 - [Additive energy to small-doubling bridge in abelian groups](additive-multiplicative-energy-bsg-bridge.md)
 - [Cauchy–Davenport–Chowla theorem](../cauchy-davenport-chowla.md)
 
+## Remarks
+
+The source's claims beyond the statement above. The prime-field hypothesis cannot be dropped: in $\mathbb{F}_{p^2}$ the prime subfield $F = \mathbb{F}_p$ has $|F + F| = |F \cdot F| = |F|$ (Bourgain, Katz and Tao, §1).
+
 ## Sources
 
 - J. Bourgain, N. Katz, and T. Tao, *A sum-product estimate in finite fields, and applications*, Geom. Funct. Anal. 14(1) (2004), 27–57, Theorem 4.3, [DOI: 10.1007/s00039-004-0451-1](https://doi.org/10.1007/s00039-004-0451-1).
