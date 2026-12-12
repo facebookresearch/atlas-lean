@@ -1,12 +1,18 @@
 # Deterministic metric k-median approximation on the internal instance encoding
 
-Instances are those of the [deterministic metric k-median approximation](deterministic-metric-k-median-approximation.md): $n$ labelled points with a rational distance matrix $d$ satisfying $d(i,j) \ge 0$, $d(i,j) = 0 \iff i = j$, $d(i,j) = d(j,i)$ and $d(i,h) \le d(i,j) + d(j,h)$, a set of clients and a set of candidate facilities, and a budget $k$ with $1 \le k \le |\mathrm{facilities}|$. The cost of a set $S$ of facilities sums, over the clients, the distance to the nearest member of $S$, and $\mathrm{OPT}$ is the least cost of a nonempty set of at most $k$ facilities.
+An instance consists of $n$ labelled points with a rational distance matrix $d$ satisfying $d(i,j) \ge 0$, $d(i,j) = 0 \iff i = j$, $d(i,j) = d(j,i)$ and $d(i,h) \le d(i,j) + d(j,h)$, a set of clients and a set of candidate facilities, and a budget $k$ with $1 \le k \le |\mathrm{facilities}|$. The cost of a set $S$ of facilities sums, over the clients, the distance to the nearest member of $S$, and $\mathrm{OPT}$ is the least cost of a nonempty set of at most $k$ facilities.
 
 **Internal encoding.** For a bit word $b_1 \cdots b_m$ let $\operatorname{quote}(b_1 \cdots b_m) = 1\,b_1\,1\,b_2 \cdots 1\,b_m\,0$. Code a bit $b$ by the one-bit word $b$; a natural number by its binary digits from low to high, $0$ by the empty word; an integer $z$ by $\operatorname{quote}$ of the bit "$z < 0$", followed by the code of $|z|$; a rational, written in lowest terms with positive denominator, by $\operatorname{quote}$ of the code of its numerator, followed by the code of its denominator; a pair $(x, y)$ by $\operatorname{quote}$ of the code of $x$, followed by the code of $y$; and a list $(x_1, \dots, x_m)$ by $\operatorname{quote}$ of the code of $x_1$, then that of $x_2$, and so on up to $x_m$ (the empty list by the empty word). The internal encoding of an instance is the code of the pair $((c, f), (k, D))$, where $c$ and $f$ are the client and facility membership masks, as lists of $n$ bits, and $D$ is the list of the $n$ rows $(d(i,0), \dots, d(i,n-1))$ of the distance matrix.
 
 **Statement.** For each real $\eta > 0$ there are a function $A$ from instances to bit lists and one [finite-alphabet TM2](../../TheoryOfComputation/turing-machines/multi-tape-and-multi-stack/finite-alphabet-tm2-binary-abi.md) computation of $A$, with the internal encoding as input encoder and the output written unframed, running in time polynomial in the length of the internal encoding, such that for every instance $I$ the list $A(I)$ is the full membership mask, of length $n$, of a nonempty set $S$ of facilities with $|S| \le k$ and $\operatorname{cost}_I(S) \le (1 + 2/\mathrm e + \eta)\,\mathrm{OPT}(I)$.
 
-Composing this computation with a parser of the binary instance word of the deterministic metric k-median approximation gives the computation that statement asks for.
+The cited Lean statement gives this through a polynomial-time Boolean-stack program for $A$ with the internal encoding as input encoder and the identity as output encoder (`Binary.PolyProgram InstanceProgram.encode id A`): a TM2 machine all of whose stacks hold bits, with a polynomial time bound. Its finite-alphabet TM2 computation is `P.stock`, whose stack alphabets are finite by `P.finite_work`.
+
+## Remarks
+
+The source's claims beyond the statement above. Other pages state them as follows.
+
+- Composing the Boolean program with the input parser `InputParser.instanceProgram` (`exists_binary_program`) gives, in the same way, the computation that the [deterministic metric k-median approximation](deterministic-metric-k-median-approximation.md) asks for (`main_finite_work`).
 
 ## Depends on
 
