@@ -12,7 +12,7 @@ The empty set is included among the choices of $J$, so this condition forces $\d
 
 ## Remarks
 
-The source's claims beyond the statement above. A second notion bounds the $L^2(\mu_p)$ norm after every assignment to at most $r$ coordinates; for Boolean indicators, [restriction-norm globalness](is-restriction-norm-global-indicator-iff.md) is equivalent to a probability bound. The associated alternating differences and normalized derivatives give [generalized influence as a derivative moment](generalized-influence-eq-derivative.md), with separate pages for its empty-set and singleton special cases.
+The source's claims beyond the statement above. Keevash, Lifshitz, Long and Minzer describe the companion condition as follows: “The second condition is a bound on generalised influences $I_S(f)$ for small sets $S$” (§4, “Equivalence between globalness notions”). See [generalized influence on the p-biased cube](generalized-influence.md) and its [derivative-moment formula](generalized-influence-eq-derivative.md).
 
 ## Sources
 
