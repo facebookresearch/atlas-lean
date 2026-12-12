@@ -27,4 +27,4 @@ Attach the additive Herglotz representation (Teschl, §3.4, Theorem 3.20, pp. 12
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=141), 2nd ed., AMS Graduate Studies in Mathematics 157, §3.4, Problem 3.34, printed p. 129. The equivalence and the equality of total masses are posed as an exercise there. Problem 3.33 on the same page gives the regularized exponential representation and defines its boundary phase; Theorem 3.20, (3.94)–(3.96), printed pp. 121–122, gives the additive representation.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=141), 2nd ed., AMS Graduate Studies in Mathematics 157, §3.4, Problem 3.34, printed p. 129. The equivalence and the equality of total masses are posed as an exercise in Problem 3.34, printed p. 129. Problem 3.33 on the same page gives the regularized exponential representation and defines its boundary phase; Theorem 3.20, (3.94)–(3.96), printed pp. 121–122, gives the additive representation.
