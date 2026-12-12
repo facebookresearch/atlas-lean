@@ -30,6 +30,7 @@ public import MathlibExt.Combinatorics.ContinuousTuranDiscreteLowerBound
 
 public import MathlibExt.Combinatorics.ContinuousTuranPlanarIncrement
 public import MathlibExt.Combinatorics.ContinuousTuranProjection
+public import MathlibExt.Combinatorics.FiniteGridTuran
 public import MathlibExt.Combinatorics.ContinuousTuranStaircase
 public import MathlibExt.Combinatorics.ContinuousTuranSuperadditivity
 public import MathlibExt.Combinatorics.ContinuousTuran
@@ -227,35 +228,6 @@ public theorem_wanted opx_two_row_growing_iff (s : ℝ → ℝ) (Q : ℝ → Set
     (∀ ε : ℝ, 0 < ε → ∀ᶠ n in Filter.atTop, n ^ (2 - ε) ≤ opx n (Q n)) ↔
       ∀ ε : ℝ, 0 < ε → ∀ᶠ n in Filter.atTop, n ^ (1 - ε) ≤ s n
 
-/-- **Containment of a point pattern in d-dimensional grid cells.** Let $d$ be a natural number,
-let $A \subseteq \mathbb{N}^d$ be a set of cells and let $P \subseteq \mathbb{R}^d$. Then $A$
-contains $P$ when there are maps $f_1, \dots, f_d : \mathbb{R} \to \mathbb{N}$ such that each $f_i$
-is strictly increasing on the set $\{p_i : p \in P\}$ of $i$-th coordinates of points of $P$, and
-$(f_1(p_1), \dots, f_d(p_d)) \in A$ for every $p \in P$.
-
-For finite $P$ this is containment of the $d$-dimensional 0-1 matrix $M_P$ of $P$ in the 0-1
-matrix whose ones are the cells of $A$.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Section 5
-(containment of `d`-dimensional 0-1 matrices and the matrix `M_P`). -/
-public def CellsContainPatternD {d : ℕ} (A : Set (Fin d → ℕ)) (P : Set (Fin d → ℝ)) : Prop :=
-  ∃ f : Fin d → ℝ → ℕ, (∀ i, StrictMonoOn (f i) ((fun p => p i) '' P)) ∧
-    ∀ p ∈ P, (fun i => f i (p i)) ∈ A
-
-/-- **Extremal function of a $d$-dimensional pattern.** For natural numbers $d$ and $n$ and a set
-$P \subseteq \mathbb{R}^d$, say that a set $A$ of cells of $\mathbb{N}^d$ contains $P$ when there
-are maps $f_1, \dots, f_d$ to $\mathbb{N}$, each $f_i$ strictly increasing on the $i$-th
-coordinates of the points of $P$, with $(f_1(p_1), \dots, f_d(p_d)) \in A$ for every $p \in P$.
-Then $\operatorname{ex}(n, M_P, d)$ is the largest number of cells of a set of cells of the grid
-$\{0, \dots, n - 1\}^d$ that does not contain $P$, and is $0$ when every such set contains $P$.
-For finite $P$ this is the $d$-dimensional 0-1 matrix extremal function of the matrix $M_P$.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Section 5
-(definitions of `ex(n, M, d)` and of `M_P`). -/
-public noncomputable def patternExD (d n : ℕ) (P : Set (Fin d → ℝ)) : ℕ :=
-  sSup {k | ∃ A : Finset (Fin d → ℕ), (∀ a ∈ A, ∀ i, a i < n) ∧ A.card = k ∧
-    ¬ CellsContainPatternD (A : Set (Fin d → ℕ)) P}
-
 /-- **The $d$-dimensional extremal function of the empty pattern vanishes.** For all natural
 numbers $d$ and $n$, $\operatorname{ex}(n, M_\emptyset, d) = 0$.
 
@@ -296,17 +268,6 @@ public theorem_wanted opxD_open_isTheta {d : ℕ} (hd : 2 ≤ d) {P : Set (Fin d
     (fun n : ℝ => opxD d n P) =Θ[Filter.atTop] (fun n : ℝ => n ^ d) ∧
       (fun n : ℝ => opxD d n {p ∈ P | ∀ i, ∃ q : ℚ, p i = q}) =Θ[Filter.atTop]
         (fun n : ℝ => n ^ d)
-
-/-- **Higher-dimensional continuous Turán numbers versus extremal functions.** Let $d$ be a
-natural number and let $P \subseteq \mathbb{R}^d$ be finite. Then the $d$-dimensional continuous
-Turán number $\mathrm{opx}(n, P, d)$ and the $d$-dimensional 0-1 matrix extremal function
-$\mathrm{ex}(n, M_P, d)$ of $P$ satisfy $\mathrm{opx}(n, P, d) = \Theta(\mathrm{ex}(n, M_P, d))$
-as the natural number $n$ tends to infinity, with constants depending on $P$.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Theorem 5.11
-(`integers-2024-A1-thm-5-11`). -/
-public theorem_wanted opxD_isTheta_patternExD {d : ℕ} {P : Set (Fin d → ℝ)} (hP : P.Finite) :
-    (fun n : ℕ => opxD d n P) =Θ[Filter.atTop] (fun n : ℕ => (patternExD d n P : ℝ))
 
 /-- **Upper bound for higher-dimensional permutation-type patterns.** For every $d$ there is a
 real number $C$ such that for every real $c > 0$ there is a real number $K$ with the following
