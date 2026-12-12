@@ -177,205 +177,82 @@ private def Inv (inp : Fin 2 → V) (s : State V) : Prop :=
 private theorem inv_init (inp : Fin 2 → V) : Inv inp (init : State V) := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> simp [init]
 
+/-- A step of process `i` leaves the stage, register and decision of every other process `k`
+unchanged. -/
+private theorem step_of_ne (inp : Fin 2 → V) (s : State V) {i k : Fin 2} (hki : k ≠ i) :
+    (step inp i s).pc k = s.pc k ∧ (step inp i s).reg k = s.reg k ∧
+      (step inp i s).decision k = s.decision k := by
+  cases hpc : s.pc i with
+  | testAndSet => cases htas : s.tas <;> simp [step, hpc, htas, Function.update_of_ne hki]
+  | _ => simp [step, hpc, Function.update_of_ne hki]
+
 private theorem inv_step (inp : Fin 2 → V) (i : Fin 2) {s : State V} (hs : Inv inp s) :
     Inv inp (step inp i s) := by
   obtain ⟨hR, hT, hW, hD, hO, hDone, hNone⟩ := hs
-  cases hpc : s.pc i with
-  | write =>
-    simp only [step, hpc]
-    refine ⟨?_, hT, ?_, ?_, ?_, ?_, ?_⟩
-    · intro k hk
-      by_cases hki : k = i
-      · subst hki
-        simp
-      · simp only [Function.update_of_ne hki] at hk ⊢
-        exact hR k hk
-    · intro w hw
-      have hwi : w ≠ i := fun h => (hW w hw).2.1 (h ▸ hpc)
-      simpa [Function.update_of_ne hwi] using hW w hw
-    · intro k hk
-      by_cases hki : k = i
-      · subst hki
-        simp at hk
-      · simp only [Function.update_of_ne hki] at hk
-        exact hD k hk
-    · intro k hk
-      by_cases hki : k = i
-      · subst hki
-        simp at hk
-      · simp only [Function.update_of_ne hki] at hk
-        exact hO k hk
-    · intro k hk
-      by_cases hki : k = i
-      · subst hki
-        simp at hk
-      · simp only [Function.update_of_ne hki] at hk
-        exact hDone k hk
-    · intro k hk
-      by_cases hki : k = i
-      · subst hki
-        exact hNone k (by simp [hpc])
-      · simp only [Function.update_of_ne hki] at hk
-        exact hNone k hk
-  | testAndSet =>
-    cases htas : s.tas with
-    | true =>
-      simp only [step, hpc, htas, ↓reduceIte]
-      refine ⟨?_, fun _ => hT htas, ?_, ?_, ?_, ?_, ?_⟩
-      · intro k hk
-        by_cases hki : k = i
-        · subst hki
-          exact hR k (by simp [hpc])
-        · simp only [Function.update_of_ne hki] at hk
-          exact hR k hk
-      · intro w hw
-        have hwi : w ≠ i := fun h => (hW w hw).2.2 (h ▸ hpc)
-        simpa [Function.update_of_ne hwi, htas] using hW w hw
-      · intro k hk
-        by_cases hki : k = i
-        · subst hki
-          simp at hk
-        · simp only [Function.update_of_ne hki] at hk
-          exact hD k hk
-      · intro k hk
-        by_cases hki : k = i
-        · subst hki
-          obtain ⟨w, hw⟩ := hT htas
+  -- Once set, the winner never changes.
+  have hwin : ∀ w, s.winner = some w → (step inp i s).winner = some w := by
+    intro w hw
+    have htas := (hW w hw).1
+    cases hpc : s.pc i <;> simp [step, hpc, htas, hw]
+  refine ⟨fun k hk => ?_, fun ht => ?_, fun w hw => ?_, fun k hk => ?_, fun k hk => ?_,
+    fun k hk => ?_, fun k hk => ?_⟩
+  -- For each process `k`, the case `k = i` follows the stage of `i`, and the case `k ≠ i` is
+  -- `step_of_ne`.
+  · rcases eq_or_ne k i with rfl | hki
+    · cases hpc : s.pc k with
+      | write => simp [step, hpc]
+      | testAndSet => cases htas : s.tas <;> simpa [step, hpc, htas] using hR k (by simp [hpc])
+      | _ => simpa [step, hpc] using hR k (by simp [hpc])
+    · obtain ⟨hp, hr, -⟩ := step_of_ne inp s hki
+      rw [hp] at hk
+      exact hr ▸ hR k hk
+  · cases htas : s.tas
+    · cases hpc : s.pc i <;> simp [step, hpc, htas] at ht ⊢
+    · obtain ⟨w, hw⟩ := hT htas
+      exact ⟨w, hwin w hw⟩
+  · rcases eq_or_ne w i with rfl | hwi
+    · cases hpc : s.pc w <;> cases htas : s.tas <;> simp [step, hpc, htas] at hw ⊢ <;>
+        simpa [hpc, htas] using hW w hw
+    · rw [(step_of_ne inp s hwi).1]
+      cases hpc : s.pc i <;> cases htas : s.tas <;> simp [step, hpc, htas, Ne.symm hwi] at hw ⊢ <;>
+        simpa [hpc, htas] using hW w hw
+  · rcases eq_or_ne k i with rfl | hki
+    · cases hpc : s.pc k <;> cases htas : s.tas <;> simp [step, hpc, htas] at hk ⊢
+    · rw [(step_of_ne inp s hki).1] at hk
+      exact hwin k (hD k hk)
+  · rcases eq_or_ne k i with rfl | hki
+    · cases hpc : s.pc k with
+      | testAndSet =>
+        cases htas : s.tas
+        · simp [step, hpc, htas] at hk
+        · obtain ⟨w, hw⟩ := hT htas
           have hwk : w ≠ k := fun h => (hW w hw).2.2 (h ▸ hpc)
-          rw [hw, eq_other_of_ne hwk]
-        · simp only [Function.update_of_ne hki] at hk
-          exact hO k hk
-      · intro k hk
-        by_cases hki : k = i
-        · subst hki
-          simp at hk
-        · simp only [Function.update_of_ne hki] at hk
-          exact hDone k hk
-      · intro k hk
-        by_cases hki : k = i
-        · subst hki
-          exact hNone k (by simp [hpc])
-        · simp only [Function.update_of_ne hki] at hk
-          exact hNone k hk
-    | false =>
-      have hnw : ∀ w, s.winner ≠ some w := fun w hw => by simpa [htas] using (hW w hw).1
-      simp only [step, hpc, htas, Bool.false_eq_true, ↓reduceIte]
-      refine ⟨?_, fun _ => ⟨i, rfl⟩, ?_, ?_, ?_, ?_, ?_⟩
-      · intro k hk
-        by_cases hki : k = i
-        · subst hki
-          exact hR k (by simp [hpc])
-        · simp only [Function.update_of_ne hki] at hk
-          exact hR k hk
-      · intro w hw
-        obtain rfl : i = w := Option.some_inj.mp hw
-        simp
-      · intro k hk
-        by_cases hki : k = i
-        · subst hki
-          rfl
-        · simp only [Function.update_of_ne hki] at hk
-          exact absurd (hD k hk) (hnw k)
-      · intro k hk
-        by_cases hki : k = i
-        · subst hki
-          simp at hk
-        · simp only [Function.update_of_ne hki] at hk
-          exact absurd (hO k hk) (hnw _)
-      · intro k hk
-        by_cases hki : k = i
-        · subst hki
-          simp at hk
-        · simp only [Function.update_of_ne hki] at hk
-          obtain ⟨w, hw, -⟩ := hDone k hk
-          exact absurd hw (hnw w)
-      · intro k hk
-        by_cases hki : k = i
-        · subst hki
-          exact hNone k (by simp [hpc])
-        · simp only [Function.update_of_ne hki] at hk
-          exact hNone k hk
-  | decideOwn =>
-    simp only [step, hpc]
-    refine ⟨?_, hT, ?_, ?_, ?_, ?_, ?_⟩
-    · intro k hk
-      by_cases hki : k = i
-      · subst hki
-        exact hR k (by simp [hpc])
-      · simp only [Function.update_of_ne hki] at hk
-        exact hR k hk
-    · intro w hw
-      by_cases hwi : w = i
-      · subst hwi
-        simpa using (hW w hw).1
-      · simpa [Function.update_of_ne hwi] using hW w hw
-    · intro k hk
-      by_cases hki : k = i
-      · subst hki
-        simp at hk
-      · simp only [Function.update_of_ne hki] at hk
-        exact hD k hk
-    · intro k hk
-      by_cases hki : k = i
-      · subst hki
-        simp at hk
-      · simp only [Function.update_of_ne hki] at hk
-        exact hO k hk
-    · intro k hk
-      by_cases hki : k = i
-      · subst hki
-        exact ⟨k, hD k hpc, by simp⟩
-      · simp only [Function.update_of_ne hki] at hk ⊢
-        exact hDone k hk
-    · intro k hk
-      by_cases hki : k = i
-      · subst hki
-        simp at hk
-      · simp only [Function.update_of_ne hki] at hk ⊢
-        exact hNone k hk
-  | readOther =>
-    simp only [step, hpc]
-    refine ⟨?_, hT, ?_, ?_, ?_, ?_, ?_⟩
-    · intro k hk
-      by_cases hki : k = i
-      · subst hki
-        exact hR k (by simp [hpc])
-      · simp only [Function.update_of_ne hki] at hk
-        exact hR k hk
-    · intro w hw
-      by_cases hwi : w = i
-      · subst hwi
-        simpa using (hW w hw).1
-      · simpa [Function.update_of_ne hwi] using hW w hw
-    · intro k hk
-      by_cases hki : k = i
-      · subst hki
-        simp at hk
-      · simp only [Function.update_of_ne hki] at hk
-        exact hD k hk
-    · intro k hk
-      by_cases hki : k = i
-      · subst hki
-        simp at hk
-      · simp only [Function.update_of_ne hki] at hk
-        exact hO k hk
-    · intro k hk
-      by_cases hki : k = i
-      · subst hki
+          simpa [step, hpc, htas, hw] using eq_other_of_ne hwk
+      | _ => simp [step, hpc] at hk
+    · rw [(step_of_ne inp s hki).1] at hk
+      exact hwin _ (hO k hk)
+  · rcases eq_or_ne k i with rfl | hki
+    · cases hpc : s.pc k with
+      | write => simp [step, hpc] at hk
+      | testAndSet => cases htas : s.tas <;> simp [step, hpc, htas] at hk
+      | decideOwn => exact ⟨k, hwin k (hD k hpc), by simp [step, hpc]⟩
+      | readOther =>
         have hw := hO k hpc
-        refine ⟨other k, hw, ?_⟩
-        simpa using hR (other k) (hW (other k) hw).2.1
-      · simp only [Function.update_of_ne hki] at hk ⊢
-        exact hDone k hk
-    · intro k hk
-      by_cases hki : k = i
-      · subst hki
-        simp at hk
-      · simp only [Function.update_of_ne hki] at hk ⊢
-        exact hNone k hk
-  | done =>
-    simp only [step, hpc]
-    exact ⟨hR, hT, hW, hD, hO, hDone, hNone⟩
+        refine ⟨other k, hwin _ hw, ?_⟩
+        simpa [step, hpc] using hR (other k) (hW (other k) hw).2.1
+      | done => simpa [step, hpc] using hDone k hpc
+    · obtain ⟨hp, -, hd⟩ := step_of_ne inp s hki
+      rw [hp] at hk
+      obtain ⟨w, hw, hdk⟩ := hDone k hk
+      exact ⟨w, hwin w hw, hd ▸ hdk⟩
+  · rcases eq_or_ne k i with rfl | hki
+    · cases hpc : s.pc k with
+      | testAndSet => cases htas : s.tas <;> simpa [step, hpc, htas] using hNone k (by simp [hpc])
+      | write => simpa [step, hpc] using hNone k (by simp [hpc])
+      | _ => simp [step, hpc] at hk
+    · obtain ⟨hp, -, hd⟩ := step_of_ne inp s hki
+      rw [hp] at hk
+      exact hd ▸ hNone k hk
 
 private theorem inv_trInv (inp : Fin 2 → V) : (lts inp).TrInv (Inv inp) := by
   intro s i t htr hs
@@ -426,10 +303,8 @@ private theorem stepsLeft_step (inp : Fin 2 → V) (j i : Fin 2) (s : State V) :
     cases hpc : s.pc j with
     | testAndSet => cases htas : s.tas <;> simp [step, hpc, htas, stepsLeft]
     | _ => simp [step, hpc, stepsLeft]
-  · have hij : i ≠ j := Ne.symm hji
-    cases hpc : s.pc j with
-    | testAndSet => cases htas : s.tas <;> simp [step, hpc, htas, Function.update_of_ne hij, hji]
-    | _ => simp [step, hpc, Function.update_of_ne hij, hji]
+  · rw [(step_of_ne inp s (Ne.symm hji)).1]
+    simp [hji]
 
 private theorem stepsLeft_foldl (inp : Fin 2 → V) (i : Fin 2) (σ : List (Fin 2))
     (s : State V) :

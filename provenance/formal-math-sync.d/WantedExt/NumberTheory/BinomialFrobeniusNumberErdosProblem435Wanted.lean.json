@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/NumberTheory/BinomialFrobeniusNumberErdosProblem435Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "600031a37e03270fc80a269b6e0da2de58b6c67cb72594dbe89770866947bd59", "rationale": "Corrects docstrings to match their declarations; declarations and proofs are unchanged. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "b2fe2b132d4358f75ad9651cd41826b09aa7b5b53d94f9f7edca9c02a6206f84"}
-  ]
-}

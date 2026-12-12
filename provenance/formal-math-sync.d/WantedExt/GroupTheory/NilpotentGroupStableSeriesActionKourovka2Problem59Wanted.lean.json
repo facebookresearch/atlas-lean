@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/NilpotentGroupStableSeriesActionKourovka2Problem59Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "14c32b7bd7b3ad3cb3ae80df0d64118924f7b7a71fe1bfdb36881a1f88ff66ef", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "48d7bda1d06b8be2c520151494f6465b5ad1d104f21c386359958e0b2d4ffcd0"}
-  ]
-}

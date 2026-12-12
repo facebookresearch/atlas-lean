@@ -249,6 +249,45 @@ private lemma extension_props {U : Set (ℝ × ℝ)} {u v : ℝ → ℝ → ℝ}
   have h1 : HasDerivAt (fun σ : ℝ => u σ (X x)) (v (T τ) (X x)) (T τ) := hvu _ (hmem τ x)
   exact h1.scomp τ (hT τ)
 
+/-- A spatial clamp for one side: if `l ≤ r`, `0 ≤ δ ≤ δ'`, every `(τ, x)` with `|τ - t| ≤ δ'`
+and `l - δ' ≤ x ≤ r + δ'` lies in `U`, and `|T τ - t| ≤ δ` for all `τ`, then some continuous
+`X`, equal to the identity on `[l - δ, r + δ]`, keeps every `(T τ, X x)` inside `U`. -/
+private lemma exists_clamp {U : Set (ℝ × ℝ)} {T : ℝ → ℝ} {t l r δ δ' : ℝ} (hlr : l ≤ r)
+    (hδ : 0 ≤ δ) (hδδ' : δ ≤ δ')
+    (hbox : ∀ τ x : ℝ, |τ - t| ≤ δ' → l - δ' ≤ x → x ≤ r + δ' → (τ, x) ∈ U)
+    (hTb : ∀ τ, |T τ - t| ≤ δ) :
+    ∃ X : ℝ → ℝ, Continuous X ∧ (∀ x ∈ Set.Icc (l - δ) (r + δ), X x = x) ∧
+      ∀ τ x, (T τ, X x) ∈ U := by
+  have h : l - δ ≤ r + δ := by linarith
+  refine ⟨fun x => (Set.projIcc (l - δ) (r + δ) h x : ℝ),
+    continuous_subtype_val.comp continuous_projIcc,
+    fun x hx => congrArg Subtype.val (Set.projIcc_of_mem h hx), fun τ x => ?_⟩
+  have hX := (Set.projIcc (l - δ) (r + δ) h x).property
+  exact hbox _ _ (le_trans (hTb τ) hδδ') (by linarith [hX.1]) (by linarith [hX.2])
+
+/-- Fundamental theorem of calculus for one side at time `t`: if `p ≤ q`, the slice
+`{t} × [p, q]` lies in `U`, `v` is jointly continuous on `U`, `F` is continuous on `[p, q]`
+with derivative `g x` at each `x ∈ (p, q)`, and `v t x + g x = 0` on `(p, q)`, then
+`∫ x in p..q, v t x = F p - F q`. -/
+private lemma integral_eq_flux_diff {U : Set (ℝ × ℝ)} {v : ℝ → ℝ → ℝ} {F g : ℝ → ℝ}
+    {t p q : ℝ} (hpq : p ≤ q) (hK : ({t} : Set ℝ) ×ˢ Set.Icc p q ⊆ U)
+    (hcv : ContinuousOn (fun z : ℝ × ℝ => v z.1 z.2) U) (hF : ContinuousOn F (Set.Icc p q))
+    (hg : ∀ x ∈ Set.Ioo p q, HasDerivAt F (g x) x)
+    (hPDE : ∀ x ∈ Set.Ioo p q, v t x + g x = 0) :
+    ∫ x in p..q, v t x = F p - F q := by
+  have hmaps : Set.MapsTo (fun x : ℝ => (t, x)) (Set.Icc p q) U :=
+    fun x hx => hK ⟨Set.mem_singleton t, hx⟩
+  have hcont : ContinuousOn (fun x : ℝ => v t x) (Set.Icc p q) :=
+    hcv.comp (continuousOn_const.prodMk continuousOn_id) hmaps
+  have hderiv : ∀ x ∈ Set.Ioo p q, HasDerivAt (fun y : ℝ => -F y) (v t x) x := by
+    intro x hx
+    convert (hg x hx).neg using 1
+    linarith [hPDE x hx]
+  have h := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le hpq hF.neg hderiv
+    (hcont.intervalIntegrable_of_Icc hpq)
+  simp only [Pi.neg_apply] at h
+  linarith [h]
+
 /-- Rankine-Hugoniot from two classical sides.
 
 A scalar conservation law `u_t + f(u)_x = 0` holds classically on each side
@@ -299,24 +338,8 @@ theorem conservation_iff_rankineHugoniot
   have hδ : 0 < δ := lt_min hδL hδR
   have hδL' : δ ≤ δL := min_le_left _ _
   have hδR' : δ ≤ δR := min_le_right _ _
-  set XL : ℝ → ℝ := fun x => max (a - δ) (min x (s t + δ)) with hXL
-  set XR : ℝ → ℝ := fun x => max (s t - δ) (min x (b + δ)) with hXR
-  have hXLc : Continuous XL := by fun_prop
-  have hXRc : Continuous XR := by fun_prop
-  have hXL_id : ∀ x, a - δ ≤ x → x ≤ s t + δ → XL x = x := fun x h1 h2 => by
-    simp only [hXL, min_eq_left h2, max_eq_right h1]
-  have hXR_id : ∀ x, s t - δ ≤ x → x ≤ b + δ → XR x = x := fun x h1 h2 => by
-    simp only [hXR, min_eq_left h2, max_eq_right h1]
-  have hmemL : ∀ τ x, (T τ, XL x) ∈ UL := by
-    intro τ x
-    have h1 : a - δ ≤ XL x := le_max_left _ _
-    have h2 : XL x ≤ s t + δ := max_le (by linarith) (min_le_right _ _)
-    exact hboxL _ _ (le_trans (hTb τ) hδL') (by linarith) (by linarith)
-  have hmemR : ∀ τ x, (T τ, XR x) ∈ UR := by
-    intro τ x
-    have h1 : s t - δ ≤ XR x := le_max_left _ _
-    have h2 : XR x ≤ b + δ := max_le (by linarith) (min_le_right _ _)
-    exact hboxR _ _ (le_trans (hTb τ) hδR') (by linarith) (by linarith)
+  obtain ⟨XL, hXLc, hXL_id, hmemL⟩ := exists_clamp has.le hδ.le hδL' hboxL hTb
+  obtain ⟨XR, hXRc, hXR_id, hmemR⟩ := exists_clamp hsb.le hδ.le hδR' hboxR hTb
   obtain ⟨hcuL, hduL, hcvL'⟩ := extension_props hjL hvL hcvL hk hT hXLc hmemL
   obtain ⟨hcuR, hduR, hcvR'⟩ := extension_props hjR hvR hcvR hk hT hXRc hmemR
   have hMJ : HasDerivAt
@@ -339,14 +362,14 @@ theorem conservation_iff_rankineHugoniot
       refine intervalIntegral.integral_congr fun x hx => ?_
       rw [Set.uIcc_of_le has.le] at hx
       show k t * vL (T t) (XL x) = vL t x
-      rw [hkt, hTt, one_mul, hXL_id x (by linarith [hx.1]) (by linarith [hx.2])]
+      rw [hkt, hTt, one_mul, hXL_id x ⟨by linarith [hx.1], by linarith [hx.2]⟩]
     have e2 : (∫ x in s t..b, k t * vR (T t) (XR x)) = ∫ x in s t..b, vR t x := by
       refine intervalIntegral.integral_congr fun x hx => ?_
       rw [Set.uIcc_of_le hsb.le] at hx
       show k t * vR (T t) (XR x) = vR t x
-      rw [hkt, hTt, one_mul, hXR_id x (by linarith [hx.1]) (by linarith [hx.2])]
-    rw [e1, e2, hTt, hXL_id (s t) (by linarith) (by linarith),
-      hXR_id (s t) (by linarith) (by linarith)]
+      rw [hkt, hTt, one_mul, hXR_id x ⟨by linarith [hx.1], by linarith [hx.2]⟩]
+    rw [e1, e2, hTt, hXL_id (s t) ⟨by linarith, by linarith⟩,
+      hXR_id (s t) ⟨by linarith, by linarith⟩]
   have hev : (fun τ : ℝ => (∫ x in a..s τ, uL τ x) + (∫ x in s τ..b, uR τ x)) =ᶠ[nhds t]
       (fun τ : ℝ => (∫ x in a..s τ, uL (T τ) (XL x)) + (∫ x in s τ..b, uR (T τ) (XR x))) := by
     have h1 : ∀ᶠ τ in nhds t, |τ - t| ≤ δ / 2 := by
@@ -362,52 +385,20 @@ theorem conservation_iff_rankineHugoniot
     have eL : (∫ x in a..s τ, uL τ x) = ∫ x in a..s τ, uL (T τ) (XL x) := by
       refine intervalIntegral.integral_congr fun x hx => ?_
       show uL τ x = uL (T τ) (XL x)
-      rw [hTτ]
-      rcases Set.mem_uIcc.mp hx with ⟨hx1, hx2⟩ | ⟨hx1, hx2⟩
-      · rw [hXL_id x (by linarith) (by linarith)]
-      · rw [hXL_id x (by linarith) (by linarith)]
+      rw [hTτ, hXL_id x (Set.uIcc_subset_Icc ⟨by linarith, by linarith⟩
+        ⟨by linarith, by linarith⟩ hx)]
     have eR : (∫ x in s τ..b, uR τ x) = ∫ x in s τ..b, uR (T τ) (XR x) := by
       refine intervalIntegral.integral_congr fun x hx => ?_
       show uR τ x = uR (T τ) (XR x)
-      rw [hTτ]
-      rcases Set.mem_uIcc.mp hx with ⟨hx1, hx2⟩ | ⟨hx1, hx2⟩
-      · rw [hXR_id x (by linarith) (by linarith)]
-      · rw [hXR_id x (by linarith) (by linarith)]
+      rw [hTτ, hXR_id x (Set.uIcc_subset_Icc ⟨by linarith, by linarith⟩
+        ⟨by linarith, by linarith⟩ hx)]
     change (∫ x in a..s τ, uL τ x) + (∫ x in s τ..b, uR τ x) =
       (∫ x in a..s τ, uL (T τ) (XL x)) + (∫ x in s τ..b, uR (T τ) (XR x))
     rw [eL, eR]
-  have hFL : (∫ x in a..s t, vL t x) = f (uL t a) - f (uL t (s t)) := by
-    have hmaps : Set.MapsTo (fun x : ℝ => (t, x)) (Set.Icc a (s t)) UL :=
-      fun x hx => hKL ⟨Set.mem_singleton t, hx⟩
-    have hcont : ContinuousOn (fun x : ℝ => vL t x) (Set.Icc a (s t)) :=
-      hcvL.comp (continuousOn_const.prodMk continuousOn_id) hmaps
-    have hderiv : ∀ x ∈ Set.Ioo a (s t),
-        HasDerivAt (fun y : ℝ => -f (uL t y)) (vL t x) x := by
-      intro x hx
-      have h := (hgL x hx).neg
-      have hp := hPDEL x hx
-      convert h using 1
-      linarith
-    have h := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le has.le hfL.neg hderiv
-      (hcont.intervalIntegrable_of_Icc has.le)
-    simp only [Pi.neg_apply] at h
-    linarith [h]
-  have hFR : (∫ x in s t..b, vR t x) = f (uR t (s t)) - f (uR t b) := by
-    have hmaps : Set.MapsTo (fun x : ℝ => (t, x)) (Set.Icc (s t) b) UR :=
-      fun x hx => hKR ⟨Set.mem_singleton t, hx⟩
-    have hcont : ContinuousOn (fun x : ℝ => vR t x) (Set.Icc (s t) b) :=
-      hcvR.comp (continuousOn_const.prodMk continuousOn_id) hmaps
-    have hderiv : ∀ x ∈ Set.Ioo (s t) b,
-        HasDerivAt (fun y : ℝ => -f (uR t y)) (vR t x) x := by
-      intro x hx
-      have h := (hgR x hx).neg
-      have hp := hPDER x hx
-      convert h using 1
-      linarith
-    have h := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le hsb.le hfR.neg hderiv
-      (hcont.intervalIntegrable_of_Icc hsb.le)
-    simp only [Pi.neg_apply] at h
-    linarith [h]
+  have hFL : (∫ x in a..s t, vL t x) = f (uL t a) - f (uL t (s t)) :=
+    integral_eq_flux_diff has.le hKL hcvL hfL hgL hPDEL
+  have hFR : (∫ x in s t..b, vR t x) = f (uR t (s t)) - f (uR t b) :=
+    integral_eq_flux_diff hsb.le hKR hcvR hfR hgR hPDER
   have hMD : HasDerivAt (fun τ : ℝ => (∫ x in a..s τ, uL τ x) + (∫ x in s τ..b, uR τ x))
       (f (uL t a) - f (uL t (s t)) + (f (uR t (s t)) - f (uR t b)) +
         c * (uL t (s t) - uR t (s t))) t := by

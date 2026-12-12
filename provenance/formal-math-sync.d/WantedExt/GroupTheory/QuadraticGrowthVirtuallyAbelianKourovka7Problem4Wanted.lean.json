@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/QuadraticGrowthVirtuallyAbelianKourovka7Problem4Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5f96f386337572d46ac9dc5bb110a3becd5557c864ef6e42cc5f70986826be5e", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "d19acbe34fbf36954adcc2dd70373f8f04ecade564c0099f55c0114e969472dc"}
-  ]
-}

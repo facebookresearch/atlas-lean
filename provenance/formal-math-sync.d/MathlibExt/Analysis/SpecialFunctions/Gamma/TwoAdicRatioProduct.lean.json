@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Analysis/SpecialFunctions/Gamma/TwoAdicRatioProduct.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "fd427a4d3d1cb2b319ee421c079b6d07dbd06f583608b3ee9a9ac8448866bbec", "rationale": "Moved gamma_ratio_eq_tprod_twoAdic from WantedExt/Combinatorics/Enumerative/IndexFactorizationMultisectionWanted.lean and proved it, preserving the declaration name, statement and docstring."}
-  ]
-}

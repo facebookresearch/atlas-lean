@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Analysis/FunctionalAnalysis/ScottishBook15Point1.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a037302874a5c38561541ac6e8cfc34c94b7eab3973048695c3e1f434ec62b19", "rationale": "Moved from WantedExt/Analysis/FunctionalAnalysis/ScottishBook15Point1Wanted.lean when the negative answer to Scottish Book Problem 15.1 was proved, preserving the declaration names and statements. Also: the docstring of `boundedSphereFImpliesB_refuted` opens with a neutral title naming the statement (\"…, as a statement.\") instead of a verdict."}
-  ]
-}

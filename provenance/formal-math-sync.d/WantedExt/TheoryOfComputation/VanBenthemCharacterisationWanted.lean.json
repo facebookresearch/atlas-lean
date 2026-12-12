@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/TheoryOfComputation/VanBenthemCharacterisationWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "11c3a0e420520e5153961cb20c2eda6ce468026410233018d03f3c840b21fddb", "rationale": "Also: Move the proved `van_benthem_characterisation` to CSLibExt/TheoryOfComputation/VanBenthemCharacterisation.lean and re-export it here.", "upstream_sha256": "754052132d5975f5e35e5b0c119fa5dffa7efc2eeda3928838e353ab61d6b1b1"}
-  ]
-}

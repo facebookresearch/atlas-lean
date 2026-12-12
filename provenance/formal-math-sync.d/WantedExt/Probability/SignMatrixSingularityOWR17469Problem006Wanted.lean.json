@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Probability/SignMatrixSingularityOWR17469Problem006Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1d24a6e9b208ef85bcfd07af249ce8f9c04bcd57ca27581937d565e124c71825", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "e4cc73fbd768ee4fdbf7fd5bfeeb5e91777b1743d80edef7c6095503709a183f"}
-  ]
-}

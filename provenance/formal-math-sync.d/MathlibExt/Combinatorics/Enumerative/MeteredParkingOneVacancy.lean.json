@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/MeteredParkingOneVacancy.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7375689763d6713a598b66b0e19bc6e7d7b6abf95a9ad6ef326ebe8d3b0b354f", "rationale": "Move the one-vacancy metered parking statement and its docstring from the wanted library, prove both counts, and identify the page in the published source."}
-  ]
-}

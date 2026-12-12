@@ -9,6 +9,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Data.Nat.Totient
+public import Mathlib.Basic.Real.Basic
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
 import Mathlib.LinearAlgebra.LinearPMap
 import Mathlib.Tactic.FieldSimp
 
@@ -137,5 +140,48 @@ theorem gcd_sum_eq_totient_sum
     field_simp
   rw [Finset.sum_congr rfl hfinal]
   rw [← Finset.mul_sum]
+
+/-- **Incomplete gcd sum.** For positive $k$ and any integer cutoff $N\ge0$, the sum of
+$\gcd(a,k)$ over $1\le a\le N$ equals $\sum_{d\mid k}\varphi(d)\lfloor N/d\rfloor$.
+
+Source: L. Tóth, [*A Survey of Gcd-Sum Functions*](https://cs.uwaterloo.ca/journals/JIS/VOL13/Toth/toth10.pdf), §1, (1)–(3), p. 1, for a full period. Equations (1)–(3) concern the full period, not an arbitrary cutoff. -/
+public theorem sum_gcd_Icc_eq_totient_floor (N k : ℕ) (hk : k ≠ 0) :
+    ∑ a ∈ Finset.Icc 1 N, a.gcd k = ∑ d ∈ k.divisors, d.totient * (N / d) := by
+  have hterm (a : ℕ) : a.gcd k = ∑ d ∈ k.divisors, if d ∣ a then d.totient else 0 := by
+    rw [← Finset.sum_filter, ← Nat.sum_totient (a.gcd k)]
+    congr 1
+    ext d
+    simp [Nat.mem_divisors, Nat.dvd_gcd_iff, hk, ne_zero_of_dvd_ne_zero hk (Nat.gcd_dvd_right a k),
+      and_comm]
+  simp_rw [hterm]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun d hd => ?_
+  rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul, Nat.cast_id,
+    card_filter_dvd_Icc N d (Nat.pos_of_mem_divisors hd), mul_comm]
+
+/-- **Uniform remainder for the fixed-modulus gcd sum.** For integers $k\ge 1$ and $N\ge 0$,
+subtracting $\sum_{a=1}^{N}\gcd(a,k)$ from $N\sum_{d\mid k}\varphi(d)/d$ gives a number in $[0,k]$.
+Thus for fixed $k$ the remainder is bounded independently of $N$.
+
+Source: L. Tóth, [*A Survey of Gcd-Sum Functions*](https://cs.uwaterloo.ca/journals/JIS/VOL13/Toth/toth10.pdf), §1, (3), p. 1, for the period mean. The incomplete-sum bound is proved here; it is not stated in (3). -/
+public theorem fixed_gcd_sum_remainder (N k : ℕ) (hk : k ≠ 0) :
+    (N : ℝ) * (∑ d ∈ k.divisors, (d.totient : ℝ) / d) -
+      (∑ a ∈ Finset.Icc 1 N, a.gcd k : ℕ) ∈ Set.Icc 0 (k : ℝ) := by
+  rw [sum_gcd_Icc_eq_totient_floor N k hk, Nat.cast_sum, Finset.mul_sum, ← Finset.sum_sub_distrib]
+  have hterm (d : ℕ) (hd : d ∈ k.divisors) :
+      (N : ℝ) * ((d.totient : ℝ)/d) - (d.totient * (N/d) : ℕ) ∈ Set.Icc 0 (d.totient : ℝ) := by
+    have hpos : (0 : ℝ) < d := by exact_mod_cast Nat.pos_of_mem_divisors hd
+    have hfrac := Nat.mod_add_div N d
+    have hrem := Nat.mod_lt N (Nat.pos_of_mem_divisors hd)
+    have hlo : (((N/d : ℕ) : ℝ)*d) ≤ N := by exact_mod_cast Nat.div_mul_le_self N d
+    have hup : (N : ℝ) ≤ (((N/d : ℕ) : ℝ)+1)*d := by
+      exact_mod_cast (show N ≤ (N/d+1)*d by rw [add_mul, one_mul, mul_comm (N/d) d]; omega)
+    rw [Nat.cast_mul, show (N : ℝ)*((d.totient : ℝ)/d) = (d.totient : ℝ)*(N/d) by ring,
+      ← mul_sub]
+    constructor
+    · exact mul_nonneg (by positivity) (sub_nonneg.mpr ((le_div_iff₀ hpos).mpr hlo))
+    · exact mul_le_of_le_one_right (by positivity) (by linarith [(div_le_iff₀ hpos).mpr hup])
+  exact ⟨Finset.sum_nonneg fun d hd => (hterm d hd).1,
+    (Finset.sum_le_sum fun d hd => (hterm d hd).2).trans_eq (by exact_mod_cast Nat.sum_totient k)⟩
 
 end MetaMathlibExt

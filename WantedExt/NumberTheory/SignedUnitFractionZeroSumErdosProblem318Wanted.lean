@@ -19,6 +19,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.Data.Set.Card
 public import Mathlib.Topology.MetricSpace.Pseudo.Defs
+public import MathlibExt.NumberTheory.SignedUnitFractionZeroSumErdosProblem318PositiveDensitySetsHaveSignedZeroSumsRefuted
 
 @[expose] public section
 
@@ -37,23 +38,10 @@ Compared with the formal-conjectures statement `ErdosProblems/318.lean` (equival
 
 open Filter Topology
 
-/-- Property `P₁` of a set `A` of positive integers: for every non-constant `f : A → {-1, 1}`
-some finite nonempty `S ⊆ A` has `∑_{n ∈ S} f(n)/n = 0`. -/
-def HasSignedZeroSums (A : Set ℕ) : Prop :=
-  ∀ f : ℕ → ℤ, (∀ n ∈ A, f n = 1 ∨ f n = -1) → (∃ m ∈ A, ∃ n ∈ A, f m ≠ f n) →
-    ∃ S : Finset ℕ, S.Nonempty ∧ (S : Set ℕ) ⊆ A ∧ ∑ n ∈ S, (f n : ℚ) / n = 0
-
 /-- Erdős Problem 318, first question: every infinite arithmetic progression
 `{a + k d : k ∈ ℕ}` of positive integers has property `P₁`. -/
 def arithmeticProgressionsHaveSignedZeroSums : Prop :=
   ∀ a d : ℕ, 1 ≤ a → 1 ≤ d → HasSignedZeroSums {n | ∃ k : ℕ, n = a + k * d}
-
-/-- Erdős Problem 318, second question: every set of positive integers with positive natural
-density has property `P₁`. -/
-def positiveDensitySetsHaveSignedZeroSums : Prop :=
-  ∀ A : Set ℕ, 0 ∉ A →
-    (∃ δ : ℝ, 0 < δ ∧ Tendsto (fun N : ℕ => ((A ∩ Set.Icc 1 N).ncard : ℝ) / N) atTop (𝓝 δ)) →
-      HasSignedZeroSums A
 
 /-- Erdős Problem 318, third question: the squares other than `1` have property `P₁`. -/
 def nontrivialSquaresHaveSignedZeroSums : Prop :=
@@ -73,23 +61,6 @@ one even number; Larsen proved it for the squares other than 1, https://www.erdo
 -/
 public theorem_wanted arithmeticProgressionsHaveSignedZeroSums_holds :
     arithmeticProgressionsHaveSignedZeroSums
-
-/--
-Resolved false: the property fails for every `A` containing exactly one even number, e.g. the odd
-numbers together with `2` (density `1/2`): with `f(2) = -1` and `f = 1` on odd numbers, a sum
-containing `1/2` has even reduced denominator and the others are positive (an observation of Erdős
-recorded by Sattler). erdosproblems.com/318 lists the problem as solved. Source: T. F. Bloom, Erdős
-Problems, Problem #318, https://www.erdosproblems.com/318 (status SOLVED (LEAN)); resolution: R.
-Sattler, On Erdős property P1 for the arithmetical sequence, Nederl. Akad. Wetensch. Indag. Math.
-(1982), 347-352 (first question); R. Sattler, On Erdős property P1 for the sequence of squarefree
-numbers, Nederl. Akad. Wetensch. Indag. Math. (1982), 341-346, crediting Erdős (second question); D.
-Larsen, Erdős problem 318 (2026), github.com/Larsen-Daniel/Erdos-318/blob/main/318.pdf (third
-question), erdosproblems.com/318: Sattler proved every arithmetic progression has the property; it
-fails for any A containing exactly one even number; Larsen proved it for the squares other than 1,
-https://www.erdosproblems.com/318.
--/
-public theorem_wanted positiveDensitySetsHaveSignedZeroSums_refuted :
-    ¬ positiveDensitySetsHaveSignedZeroSums
 
 /--
 Resolved true: Larsen proved that the squares other than `1` have property `P₁` (with `1` it fails,

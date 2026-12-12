@@ -12,7 +12,7 @@ public import Mathlib.Algebra.BigOperators.Field
 public import Mathlib.Probability.ProbabilityMassFunction.Basic
 public import MathlibExt.Probability.MarkovMixing
 
-import Mathlib.Tactic.Ring
+import MathlibExt.Probability.FiniteStatisticalDistance
 
 @[expose] public section
 
@@ -45,22 +45,6 @@ theorem lecam_two_point {α : Type*} [Fintype α] (p q : PMF α) (δ : α → Bo
     rw [← ENNReal.toReal_sum fun a _ => r.apply_ne_top a, h, ENNReal.toReal_one]
   have hpsum : ∑ a, (p a).toReal = 1 := normalize p
   have hqsum : ∑ a, (q a).toReal = 1 := normalize q
-  have hmin : ∀ a : α, min (p a).toReal (q a).toReal
-      = ((p a).toReal + (q a).toReal - |(p a).toReal - (q a).toReal|) / 2 := by
-    intro a
-    rcases le_total (p a).toReal (q a).toReal with h | h
-    · rw [min_eq_left h, abs_of_nonpos (sub_nonpos.mpr h)]
-      ring
-    · rw [min_eq_right h, abs_of_nonneg (sub_nonneg.mpr h)]
-      ring
-  have hsum : ∑ a, min (p a).toReal (q a).toReal
-      = 1 - (1 / 2) * ∑ a, |(p a).toReal - (q a).toReal| := by
-    have hcongr : ∑ a, min (p a).toReal (q a).toReal
-        = ∑ a, (((p a).toReal + (q a).toReal - |(p a).toReal - (q a).toReal|) / 2) :=
-      Finset.sum_congr rfl (fun a _ => hmin a)
-    rw [hcongr, ← Finset.sum_div, Finset.sum_sub_distrib, Finset.sum_add_distrib,
-      hpsum, hqsum]
-    ring
   have hle : ∑ a, min (p a).toReal (q a).toReal ≤
       (∑ a ∈ Finset.univ.filter (fun a => δ a = true), (p a).toReal) +
         (∑ a ∈ Finset.univ.filter (fun a => δ a = false), (q a).toReal) := by
@@ -68,5 +52,6 @@ theorem lecam_two_point {α : Type*} [Fintype α] (p q : PMF α) (δ : α → Bo
     apply Finset.sum_le_sum
     intro a _
     cases δ a <;> simp
-  rw [hsum] at hle
+  rw [MathlibExt.Probability.FiniteStatisticalDistance.sum_min_eq_one_sub_tvDist hpsum hqsum]
+    at hle
   exact hle
