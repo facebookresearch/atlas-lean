@@ -7,7 +7,6 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import CSLibExt.Foundations.Semantics.PlaceTransitionNet
 public import Mathlib.Logic.Relation
 
@@ -51,9 +50,19 @@ those restrictions are not needed for this structural characterization.
 J. Esparza, *Petri Nets*, lecture notes, version of 18 June 2019, §1.2, p. 14,
 Proposition 1.2.4(2) and the preceding definitions and remarks; Definition 1.3.8, p. 16.
 https://archive.model.in.tum.de/um/courses/petri/SS2019/PNSkript.pdf -/
-theorem_wanted isStronglyConnected_iff_arc_return {P T : Type*} [Fintype P] [Fintype T]
+theorem isStronglyConnected_iff_arc_return {P T : Type*} [Fintype P] [Fintype T]
     (N : PlaceTransitionNet P T) (hconnected : N.IsConnected) :
     N.IsStronglyConnected ↔ ∀ x y : P ⊕ T, 0 < N.weight x y →
-      Relation.ReflTransGen (fun a b => 0 < N.weight a b) y x
+      Relation.ReflTransGen (fun a b => 0 < N.weight a b) y x := by
+  constructor
+  · intro h x y _
+    exact h y x
+  · intro hreturn x y
+    induction hconnected x y with
+    | refl => exact Relation.ReflTransGen.refl
+    | tail hxy hyz ih =>
+      rcases hyz with hyz | hzy
+      · exact ih.tail hyz
+      · exact ih.trans (hreturn _ _ hzy)
 
 end Cslib.PlaceTransitionNet
