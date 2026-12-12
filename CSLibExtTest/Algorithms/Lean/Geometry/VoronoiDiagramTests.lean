@@ -49,6 +49,11 @@ private theorem pair_dist_eq (x y : ℝ) :
     dist (point x y) (point 0 0) = dist (point x y) (point 2 0) ↔ x = 1 := by
   rw [le_antisymm_iff, pair_dist_le, pair_dist_ge, le_antisymm_iff]
 
+private theorem pair_dist_lt (x y : ℝ) :
+    dist (point x y) (point 0 0) < dist (point x y) (point 2 0) ↔ x < 1 := by
+  rw [← sq_lt_sq₀ dist_nonneg dist_nonneg, dist_sq_point, dist_sq_point]
+  constructor <;> intro h <;> nlinarith
+
 private theorem third_dist_lt (x y : ℝ) :
     dist (point x y) (point 0 0) < dist (point x y) (point 0 2) ↔ y < 1 := by
   rw [← sq_lt_sq₀ dist_nonneg dist_nonneg, dist_sq_point, dist_sq_point]
@@ -97,6 +102,27 @@ private theorem two_cell_right (x y : ℝ) :
     point x y ∈ voronoiDiagram twoSites le_rfl 1 ↔ 1 ≤ x := by
   rw [mem_voronoiDiagram_iff, Fin.forall_fin_two]
   simpa using pair_dist_ge x y
+
+-- The open cell of the left site is the open half-plane x < 1: ties are left out.
+private theorem two_open_cell_left (x y : ℝ) :
+    point x y ∈ voronoiCell twoSites 0 ↔ x < 1 := by
+  rw [mem_voronoiCell_iff, Fin.forall_fin_two]
+  simpa using pair_dist_lt x y
+
+example : point 1 0 ∉ voronoiCell twoSites 0 := by
+  simp [two_open_cell_left]
+
+-- Its closure is the closed cell, which contains the tie point (1, 0).
+example : point 1 0 ∈ closure (voronoiCell twoSites 0) := by
+  rw [closure_voronoiCell_eq_voronoiDiagram (hn := le_rfl)]
+  exact (two_cell_left 1 0).mpr le_rfl
+
+-- With a single site, the open cell is the whole plane.
+private noncomputable def oneSite : Fin 1 ↪ Plane :=
+  ⟨fun _ => point 0 0, fun a b _ => Subsingleton.elim a b⟩
+
+example : voronoiCell oneSite 0 = univ :=
+  eq_univ_of_forall fun _ => mem_voronoiCell_iff.mpr fun j hj => absurd (Subsingleton.elim j 0) hj
 
 -- Both half-planes contain the line x = 1, including at points far from the sites.
 example (y : ℝ) : point 1 y ∈ voronoiDiagram twoSites le_rfl 0 ∩
@@ -224,5 +250,8 @@ example {n : ℕ} (sites : Fin n ↪ Plane) (hn : 2 ≤ n) (i j : Fin n)
 #print axioms connectedComponentIn_voronoiNearestSites_card_eq_two
 #print axioms voronoiClosedEdge_eq_inter
 #print axioms voronoiClosedEdge_sdiff_subset_vertices
+#print axioms voronoiCell
+#print axioms closure_voronoiCell
+#print axioms closure_voronoiCell_eq_voronoiDiagram
 
 end Cslib.Algorithms.Lean.Geometry
