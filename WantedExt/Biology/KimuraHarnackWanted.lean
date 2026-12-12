@@ -12,6 +12,7 @@ public import Mathlib.Analysis.Calculus.ContDiff.Basic
 public import Mathlib.Analysis.Calculus.FDeriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.MeasureTheory.Integral.IntegrableOn
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.MeasureTheory.Measure.WithDensity
 public import Mathlib.Topology.MetricSpace.Pseudo.Defs
@@ -45,9 +46,9 @@ for non-negative weak solutions and the Hölder continuity it gives.
 
 C. L. Epstein and R. Mazzeo, "Harnack inequalities and heat-kernel estimates for degenerate
 diffusion operators arising in population biology", Applied Mathematics Research eXpress 2016
-(2016), 217–280, https://doi.org/10.1093/amrx/abw002; preprint arXiv:1406.1426,
+(2016), 217–280, https://doi.org/10.1093/amrx/abw002; preprint arXiv:1406.1426v2,
 https://doi.org/10.48550/arXiv.1406.1426. Section and result numbers cited in this file are
-those of arXiv:1406.1426.
+those of arXiv:1406.1426v2.
 -/
 
 @[expose] public section
@@ -60,36 +61,38 @@ open Finset MeasureTheory
 degenerate directions and `y` over the `m` transverse ones. Tangent vectors are points of the
 same type.
 
-Source: Epstein and Mazzeo, arXiv:1406.1426, Section 1 and Section 3. -/
+Source: Epstein and Mazzeo, arXiv:1406.1426v2, Section 1 and Section 3. -/
 abbrev Point (n m : ℕ) := (Fin n → ℝ) × (Fin m → ℝ)
 
 /-- The Euclidean pairing of two tangent vectors.
 
-Source: Epstein and Mazzeo, arXiv:1406.1426, Section 3. -/
+Source: Epstein and Mazzeo, arXiv:1406.1426v2, Section 3. -/
 def pairing {n m : ℕ} (v v' : Point n m) : ℝ :=
   (∑ i, v.1 i * v'.1 i) + ∑ l, v.2 l * v'.2 l
 
 /-- The open model space `S_{n,m}`, the points whose degenerate coordinates are all positive.
 
-Source: Epstein and Mazzeo, arXiv:1406.1426, Section 1. -/
+Source: Epstein and Mazzeo, arXiv:1406.1426v2, Section 1. -/
 def openSpace (n m : ℕ) : Set (Point n m) := {z | ∀ i, 0 < z.1 i}
 
 /-- The gradient of a function of the model space, read off its derivative in the coordinate
 directions.
 
-Source: Epstein and Mazzeo, arXiv:1406.1426, Section 3. -/
+Source: Epstein and Mazzeo, arXiv:1406.1426v2, Section 3. -/
 noncomputable def gradOf {n m : ℕ} (φ : Point n m → ℝ) (z : Point n m) : Point n m :=
   (fun i => fderiv ℝ φ z (Pi.single i 1, 0), fun l => fderiv ℝ φ z (0, Pi.single l 1))
 
-/-- `g` is a weak gradient of `u` on the open set `Ω`: it integrates by parts against every
-continuously differentiable test function supported in `Ω`.
+/-- `g` is a weak gradient of `u` on the open set `Ω`: both are locally integrable there and `g`
+integrates by parts against every continuously differentiable test function supported in `Ω`.
 
-Source: Epstein and Mazzeo, arXiv:1406.1426, Section 4, the local domain of the Dirichlet
+Source: Epstein and Mazzeo, arXiv:1406.1426v2, Section 4, the local domain of the Dirichlet
 form. -/
 def HasWeakGradient {n m : ℕ} (Ω : Set (Point n m)) (u : Point n m → ℝ)
     (g : Point n m → Point n m) : Prop :=
-  ∀ (φ : Point n m → ℝ), ContDiff ℝ 1 φ → HasCompactSupport φ → tsupport φ ⊆ Ω →
-    ∀ v : Point n m, ∫ z, u z * fderiv ℝ φ z v = -∫ z, pairing (g z) v * φ z
+  (∀ K ⊆ Ω, IsCompact K → IntegrableOn u K ∧
+      ∀ v : Point n m, IntegrableOn (fun z => pairing (g z) v) K) ∧
+    ∀ (φ : Point n m → ℝ), ContDiff ℝ 1 φ → HasCompactSupport φ → tsupport φ ⊆ Ω →
+      ∀ v : Point n m, ∫ z, u z * fderiv ℝ φ z v = -∫ z, pairing (g z) v * φ z
 
 /-- The data of a generalized Kimura diffusion operator in the square-root variables, with the
 hypotheses the source's Harnack inequality makes: the weights `b` are continuously
@@ -97,7 +100,7 @@ differentiable, bounded below by a positive constant and constant outside a comp
 symbol `A` is a symmetric, uniformly elliptic quadratic form whose coefficients are constant
 outside a compact set.
 
-Source: Epstein and Mazzeo, arXiv:1406.1426, Section 3, equations (3.9), (3.11) and (3.12), and
+Source: Epstein and Mazzeo, arXiv:1406.1426v2, Section 3, equations (3.9), (3.11) and (3.12), and
 Section 4, Theorem 4.1. -/
 structure Setting (n m : ℕ) where
   /-- The weights, the normalized transverse drift coefficients of the boundary hypersurfaces. -/
@@ -131,7 +134,7 @@ structure Setting (n m : ℕ) where
 
 /-- The intrinsic ball of radius `r` about `z`, inside the model space.
 
-Source: Epstein and Mazzeo, arXiv:1406.1426, Section 3, `B^i_r`. -/
+Source: Epstein and Mazzeo, arXiv:1406.1426v2, Section 3, `B^i_r`. -/
 def intrinsicBall {n m : ℕ} (ρ : Point n m → Point n m → ℝ) (z : Point n m) (r : ℝ) :
     Set (Point n m) :=
   {z' ∈ openSpace n m | ρ z z' < r}
@@ -142,14 +145,14 @@ variable {n m : ℕ} (S : Setting n m)
 
 /-- The density `2ⁿ ∏ wᵢ^(2 bᵢ - 1)` of the weighted measure in the square-root variables.
 
-Source: Epstein and Mazzeo, arXiv:1406.1426, Section 3, the change of variables `wᵢ = √xᵢ` of
+Source: Epstein and Mazzeo, arXiv:1406.1426v2, Section 3, the change of variables `wᵢ = √xᵢ` of
 equation (1.3). -/
 noncomputable def density (z : Point n m) : ℝ :=
   2 ^ n * ∏ i, z.1 i ^ (2 * S.b z i - 1)
 
 /-- The measure `dμ_b` the weights define on the model space.
 
-Source: Epstein and Mazzeo, arXiv:1406.1426, Section 1, equation (1.3), in the square-root
+Source: Epstein and Mazzeo, arXiv:1406.1426v2, Section 1, equation (1.3), in the square-root
 variables of Section 3. -/
 noncomputable def measure : Measure (Point n m) :=
   (volume.restrict (openSpace n m)).withDensity fun z => ENNReal.ofReal (S.density z)
@@ -157,22 +160,25 @@ noncomputable def measure : Measure (Point n m) :=
 /-- The Dirichlet form `Q_B(u, v) = ∫_B ⟨A ∇u, ∇v⟩ dμ_b` over a set `B`, of two functions with
 the weak gradients `gu` and `gv`.
 
-Source: Epstein and Mazzeo, arXiv:1406.1426, Section 1, equation (1.6). -/
+Source: Epstein and Mazzeo, arXiv:1406.1426v2, Section 1, equation (1.6). -/
 noncomputable def formOn (B : Set (Point n m)) (gu gv : Point n m → Point n m) : ℝ :=
   ∫ z in B, S.A z (gu z) (gv z) ∂S.measure
 
 /-- `ρ` is the intrinsic distance of the Dirichlet form: the supremum of `u z₁ - u z₂` over the
-functions whose gradient is bounded by one in the symbol.
+continuous functions whose gradient is bounded by one in the symbol. Continuity is what the
+source's class of functions has, and without it the supremum does not exist, since a weak
+gradient does not see a null set.
 
-Source: Epstein and Mazzeo, arXiv:1406.1426, Section 3, the intrinsic metric `ρᵢ`. -/
+Source: Epstein and Mazzeo, arXiv:1406.1426v2, Section 3, the intrinsic metric `ρᵢ` and the
+class `𝒰₁`. -/
 def IsIntrinsicDistance (ρ : Point n m → Point n m → ℝ) : Prop :=
   ∀ z₁ z₂, IsLUB {d : ℝ | ∃ (u : Point n m → ℝ) (g : Point n m → Point n m),
-    HasWeakGradient (openSpace n m) u g ∧ (∀ z, S.A z (g z) (g z) ≤ 1) ∧ d = u z₁ - u z₂}
-    (ρ z₁ z₂)
+    Continuous u ∧ HasWeakGradient (openSpace n m) u g ∧ (∀ z, S.A z (g z) (g z) ≤ 1) ∧
+      d = u z₁ - u z₂} (ρ z₁ z₂)
 
 /-- The mean of `u` over a set, for the weighted measure.
 
-Source: Epstein and Mazzeo, arXiv:1406.1426, Section 3, Theorem 3.1. -/
+Source: Epstein and Mazzeo, arXiv:1406.1426v2, Section 3, Theorem 3.1. -/
 noncomputable def mean (B : Set (Point n m)) (u : Point n m → ℝ) : ℝ :=
   (S.measure B).toReal⁻¹ * ∫ z in B, u z ∂S.measure
 
@@ -180,7 +186,7 @@ noncomputable def mean (B : Set (Point n m)) (u : Point n m → ℝ) : ℝ :=
 square of a power of the logarithms of the degenerate coordinates, on a bounded set, and `X`
 vanishes outside a compact set.
 
-Source: Epstein and Mazzeo, arXiv:1406.1426, Section 1, the bound on `⟨A X, X⟩`, and Section 4,
+Source: Epstein and Mazzeo, arXiv:1406.1426v2, Section 1, the bound on `⟨A X, X⟩`, and Section 4,
 Theorem 4.1. -/
 def IsAdmissibleField (X : Point n m → Point n m) : Prop :=
   Continuous X ∧ (∃ K : Set (Point n m), IsCompact K ∧ ∀ z ∉ K, X z = 0) ∧
@@ -188,16 +194,26 @@ def IsAdmissibleField (X : Point n m → Point n m) : Prop :=
       S.A z (X z) (X z) ≤
         M * (B.indicator (fun z' : Point n m => ∑ i, |Real.log (z'.1 i)| ^ k) z + 1) ^ 2
 
-/-- `u` is a weak solution of `∂ₜu = (L_Q - V_X - c)u` on the space-time set `W`: against every
-continuously differentiable test function supported in `W`, the time derivative of `u` pairs with
-the Dirichlet form, the first-order term `V_X` defined by `X` and the zeroth-order term `c`.
+/-- `u` is a weak solution of `∂ₜu = (L_Q - V_X - c)u` on the space-time set `W`: each slice has
+a weak gradient, every pairing below is integrable, and against every continuously
+differentiable test function supported in `W` the time derivative of `u` pairs with the
+Dirichlet form, the first-order term `V_X` defined by `X` and the zeroth-order term `c`.
 
-Source: Epstein and Mazzeo, arXiv:1406.1426, Section 1, the operator `L_Q - V_X - c` obtained
+The integrability is part of the definition: a Bochner integral of a function that is not
+integrable is zero, so without it the equation would hold for functions that solve nothing.
+
+Source: Epstein and Mazzeo, arXiv:1406.1426v2, Section 1, the operator `L_Q - V_X - c` obtained
 from the Dirichlet form, and Section 4, Theorem 4.1. -/
 def IsWeakSolution (X : Point n m → Point n m) (c : Point n m → ℝ)
     (W : Set (ℝ × Point n m)) (u : ℝ → Point n m → ℝ) (g : ℝ → Point n m → Point n m) : Prop :=
   (∀ t, HasWeakGradient {z | (t, z) ∈ W} (u t) (g t)) ∧
     ∀ φ : ℝ × Point n m → ℝ, ContDiff ℝ 1 φ → HasCompactSupport φ → tsupport φ ⊆ W →
+      (∀ t, Integrable (fun z => u t z * fderiv ℝ φ (t, z) (1, 0)) S.measure) ∧
+      (∀ t, Integrable (fun z => S.A z (g t z) (gradOf (fun z' => φ (t, z')) z) +
+        S.A z (g t z) (X z) * φ (t, z) + c z * u t z * φ (t, z)) S.measure) ∧
+      Integrable (fun t => -∫ z, u t z * fderiv ℝ φ (t, z) (1, 0) ∂S.measure +
+        ∫ z, (S.A z (g t z) (gradOf (fun z' => φ (t, z')) z) +
+          S.A z (g t z) (X z) * φ (t, z) + c z * u t z * φ (t, z)) ∂S.measure) ∧
       ∫ t, (-∫ z, u t z * fderiv ℝ φ (t, z) (1, 0) ∂S.measure +
         ∫ z, (S.A z (g t z) (gradOf (fun z' => φ (t, z')) z) +
           S.A z (g t z) (X z) * φ (t, z) + c z * u t z * φ (t, z)) ∂S.measure) = 0
@@ -210,7 +226,7 @@ set, there is a constant `D` with `μ_b(B_{2r}) ≤ 2^D μ_b(B_r)` for every int
 
 Source: C. L. Epstein and R. Mazzeo, "Harnack inequalities and heat-kernel estimates for
 degenerate diffusion operators arising in population biology", Applied Mathematics Research
-eXpress 2016 (2016), 217–280, https://doi.org/10.1093/amrx/abw002; arXiv:1406.1426,
+eXpress 2016 (2016), 217–280, https://doi.org/10.1093/amrx/abw002; arXiv:1406.1426v2,
 Proposition 3.1. -/
 theorem_wanted Setting.exists_doubling {n m : ℕ} (S : Setting n m)
     (ρ : Point n m → Point n m → ℝ) (hρ : S.IsIntrinsicDistance ρ) :
@@ -221,17 +237,21 @@ theorem_wanted Setting.exists_doubling {n m : ℕ} (S : Setting n m)
 /-- **Scale-invariant Poincaré inequality for a generalized Kimura diffusion.** Under the same
 hypotheses on the weights there is a constant `C` with
 `∫_{B_r} |u - u_{B_r}|² dμ_b ≤ C r² ∫_{B_r} ⟨A ∇u, ∇u⟩ dμ_b` for every intrinsic ball and every
-function with a weak gradient there.
+function with a weak gradient there whose energy is integrable, as the functions of the source's
+local form domain have.
 
 Source: C. L. Epstein and R. Mazzeo, "Harnack inequalities and heat-kernel estimates for
 degenerate diffusion operators arising in population biology", Applied Mathematics Research
-eXpress 2016 (2016), 217–280, https://doi.org/10.1093/amrx/abw002; arXiv:1406.1426,
+eXpress 2016 (2016), 217–280, https://doi.org/10.1093/amrx/abw002; arXiv:1406.1426v2,
 Theorem 3.1. -/
 theorem_wanted Setting.exists_poincare {n m : ℕ} (S : Setting n m)
     (ρ : Point n m → Point n m → ℝ) (hρ : S.IsIntrinsicDistance ρ) :
     ∃ C : ℝ, ∀ (z : Point n m) (r : ℝ), 0 < r →
       ∀ (u : Point n m → ℝ) (g : Point n m → Point n m),
         HasWeakGradient (intrinsicBall ρ z r) u g →
+        IntegrableOn (fun z' => S.A z' (g z') (g z')) (intrinsicBall ρ z r) S.measure →
+        IntegrableOn (fun z' => (u z' - S.mean (intrinsicBall ρ z r) u) ^ 2)
+          (intrinsicBall ρ z r) S.measure →
         ∫ z' in intrinsicBall ρ z r, (u z' - S.mean (intrinsicBall ρ z r) u) ^ 2 ∂S.measure ≤
           C * r ^ 2 * S.formOn (intrinsicBall ρ z r) g g
 
@@ -241,12 +261,16 @@ set, a vector field `X` meeting the source's integrability bound and a bounded m
 supported in a compact set, there is a constant `C` such that every non-negative weak solution
 of `∂ₜu = (L_Q - V_X - c)u` on `W = (t - 4r², t) × B^i_{2r}(z)` satisfies
 `sup_{W⁻} u ≤ C inf_{W⁺} u`, with `W⁺ = (t - r², t) × B^i_r(z)` and
-`W⁻ = (t - 3r², t - 2r²) × B^i_r(z)`; the bound is stated as `u s₁ z₁ ≤ C u s₂ z₂` over the
-points of `W⁻` and `W⁺`, which says the same thing.
+`W⁻ = (t - 3r², t - 2r²) × B^i_r(z)`.
+
+The supremum and the infimum are the essential ones, as they are in the source, since a weak
+solution is determined only up to a null set: the bound is stated as `u s₁ z₁ ≤ C u s₂ z₂` for
+almost every point of `W⁻` and almost every point of `W⁺`, which for a non-negative `u` says
+exactly that.
 
 Source: C. L. Epstein and R. Mazzeo, "Harnack inequalities and heat-kernel estimates for
 degenerate diffusion operators arising in population biology", Applied Mathematics Research
-eXpress 2016 (2016), 217–280, https://doi.org/10.1093/amrx/abw002; arXiv:1406.1426,
+eXpress 2016 (2016), 217–280, https://doi.org/10.1093/amrx/abw002; arXiv:1406.1426v2,
 Theorem 4.1. -/
 theorem_wanted Setting.exists_harnack {n m : ℕ} (S : Setting n m)
     (ρ : Point n m → Point n m → ℝ) (hρ : S.IsIntrinsicDistance ρ)
@@ -257,8 +281,10 @@ theorem_wanted Setting.exists_harnack {n m : ℕ} (S : Setting n m)
       ∀ (u : ℝ → Point n m → ℝ) (g : ℝ → Point n m → Point n m),
         S.IsWeakSolution X c (Set.Ioo (t - 4 * r ^ 2) t ×ˢ intrinsicBall ρ z (2 * r)) u g →
         (∀ s z', 0 ≤ u s z') →
-        ∀ s₁ ∈ Set.Ioo (t - 3 * r ^ 2) (t - 2 * r ^ 2), ∀ z₁ ∈ intrinsicBall ρ z r,
-        ∀ s₂ ∈ Set.Ioo (t - r ^ 2) t, ∀ z₂ ∈ intrinsicBall ρ z r,
+        ∀ᵐ s₁ ∂volume.restrict (Set.Ioo (t - 3 * r ^ 2) (t - 2 * r ^ 2)),
+        ∀ᵐ z₁ ∂S.measure.restrict (intrinsicBall ρ z r),
+        ∀ᵐ s₂ ∂volume.restrict (Set.Ioo (t - r ^ 2) t),
+        ∀ᵐ z₂ ∂S.measure.restrict (intrinsicBall ρ z r),
           u s₁ z₁ ≤ C * u s₂ z₂
 
 /-- **Hölder continuity of weak solutions of a generalized Kimura diffusion.** Under the same
@@ -268,9 +294,13 @@ hypotheses with `c = 0`, there are `γ > 0` and `C` such that every weak solutio
 for points of `(t - r², t) × B^i_r(z)`. The source takes `c = 0`, since its proof needs the
 constants to solve the equation.
 
+A weak solution is determined only up to a null set, so the conclusion is that `u` has a
+representative, equal to it at almost every point of `W`, which satisfies the bound everywhere
+on the smaller box; that representative is the continuous one the source's estimate produces.
+
 Source: C. L. Epstein and R. Mazzeo, "Harnack inequalities and heat-kernel estimates for
 degenerate diffusion operators arising in population biology", Applied Mathematics Research
-eXpress 2016 (2016), 217–280, https://doi.org/10.1093/amrx/abw002; arXiv:1406.1426,
+eXpress 2016 (2016), 217–280, https://doi.org/10.1093/amrx/abw002; arXiv:1406.1426v2,
 Corollary 4.1. -/
 theorem_wanted Setting.exists_holder {n m : ℕ} (S : Setting n m)
     (ρ : Point n m → Point n m → ℝ) (hρ : S.IsIntrinsicDistance ρ)
@@ -280,9 +310,12 @@ theorem_wanted Setting.exists_holder {n m : ℕ} (S : Setting n m)
         S.IsWeakSolution X 0 (Set.Ioo (t - 4 * r ^ 2) t ×ˢ intrinsicBall ρ z (2 * r)) u g →
         ∀ (M : ℝ), (∀ s ∈ Set.Ioo (t - 4 * r ^ 2) t,
           ∀ z' ∈ intrinsicBall ρ z (2 * r), |u s z'| ≤ M) →
-        ∀ s₁ ∈ Set.Ioo (t - r ^ 2) t, ∀ z₁ ∈ intrinsicBall ρ z r,
-        ∀ s₂ ∈ Set.Ioo (t - r ^ 2) t, ∀ z₂ ∈ intrinsicBall ρ z r,
-          |u s₁ z₁ - u s₂ z₂| ≤
-            C * M * ((|s₁ - s₂| ^ ((1 : ℝ) / 2) + ρ z₁ z₂) / r) ^ γ
+        ∃ v : ℝ → Point n m → ℝ,
+          (∀ᵐ s ∂volume.restrict (Set.Ioo (t - 4 * r ^ 2) t),
+            ∀ᵐ z' ∂S.measure.restrict (intrinsicBall ρ z (2 * r)), v s z' = u s z') ∧
+          ∀ s₁ ∈ Set.Ioo (t - r ^ 2) t, ∀ z₁ ∈ intrinsicBall ρ z r,
+          ∀ s₂ ∈ Set.Ioo (t - r ^ 2) t, ∀ z₂ ∈ intrinsicBall ρ z r,
+            |v s₁ z₁ - v s₂ z₂| ≤
+              C * M * ((|s₁ - s₂| ^ ((1 : ℝ) / 2) + ρ z₁ z₂) / r) ^ γ
 
 end WantedExt.Biology.KimuraHarnackWanted
