@@ -12,3 +12,5 @@
 - [Entropic inequalities and recovery](entropic-inequalities-and-recovery/README.md)
 - [Quantum channel capacities](quantum-channel-capacities/README.md)
 - [Entanglement distillation, cost and LOCC](entanglement-distillation-cost-and-locc/README.md)
+- [Quantum communication complexity](quantum-communication-complexity/README.md)
+- [Quantum cryptography](quantum-cryptography/README.md)

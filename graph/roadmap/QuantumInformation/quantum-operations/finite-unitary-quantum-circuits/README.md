@@ -50,3 +50,4 @@
 - [Of QFT](of-qft.md)
 - [Matrix of QFT](matrix-of-qft.md)
 - [Matrix of QFT qft Gates](matrix-of-qft-qft-gates.md)
+- [Sampling hardness and classical simulation](sampling-hardness-and-classical-simulation/README.md)

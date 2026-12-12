@@ -16,6 +16,7 @@ that is $\Omega(\sqrt N)$ queries. Grover's algorithm attains this order.
 - [Query projection](query-proj.md)
 - [Run of a query algorithm](query-run.md)
 - [Summed hybrid bound](sum-norm-query-run-sub-query-run-sq-le.md)
+- [Zalka: Grover's algorithm is exactly optimal](zalka-grover-search-optimality.md)
 
 ## Related topics
 

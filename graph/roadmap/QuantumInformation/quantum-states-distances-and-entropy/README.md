@@ -16,3 +16,6 @@
 - [Matrix product states and parent Hamiltonians](matrix-product-states-and-parent-hamiltonians/README.md)
 - [Quantum metrology and Fisher information](quantum-metrology-and-fisher-information/README.md)
 - [Quantum learning, tomography and barren plateaus](quantum-learning-tomography-and-barren-plateaus/README.md)
+- [Local Hamiltonian complexity](local-hamiltonian-complexity/README.md)
+- [Quantum learning and testing](quantum-learning-and-testing/README.md)
+- [Separability criteria and complexity](separability-criteria-and-complexity/README.md)

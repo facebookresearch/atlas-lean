@@ -14,6 +14,12 @@ Diamond norm and channel distinguishability, Holevo capacity and HSW classical c
 - [Additivity and concavity of channel mutual information](additivity-of-entanglement-assisted-mutual-information.md)
 - [Bennett–Shor–Smolin–Thapliyal (BSST) entanglement-assisted capacity theorem](bennett-shor-smolin-thapliyal-entanglement-assisted-capacity.md)
 - [Entanglement-breaking channels, measure-and-prepare form and Holevo additivity](entanglement-breaking-channels-and-holevo-additivity.md)
+- [King: additivity for unital qubit channels](king-unital-qubit-additivity.md)
+- [Devetak and Cai–Winter–Yeung: the private classical capacity of a quantum channel](devetak-private-capacity-theorem.md)
+- [Giovannetti–Holevo–García-Patrón: Gaussian optimizers for bosonic Gaussian channels](giovannetti-holevo-garcia-patron-optimizers.md)
+- [Pirandola–Laurenza–Ottaviani–Banchi: the repeaterless bound for the pure-loss channel](pirandola-et-al-repeaterless-bound.md)
+- [Horodecki–Oppenheim–Winter: quantum state merging and negative conditional entropy](horodecki-oppenheim-winter-state-merging.md)
+- [Bennett–Devetak–Harrow–Shor–Winter: the quantum reverse Shannon theorem](quantum-reverse-shannon-theorem.md)
 
 ## Related topics
 

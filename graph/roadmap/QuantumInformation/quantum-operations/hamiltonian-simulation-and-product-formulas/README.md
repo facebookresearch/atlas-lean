@@ -12,6 +12,8 @@ Finite-dimensional Hamiltonian simulation, Lie–Trotter and Suzuki fractal prod
 - [qDRIFT randomized compiler for Hamiltonian simulation](qdrift-randomized-hamiltonian-simulation.md)
 - [No-fast-forwarding theorem for sparse Hamiltonian simulation](no-fast-forwarding-theorem-for-hamiltonian-simulation.md)
 - [Precision lower bound for sparse Hamiltonian simulation](precision-lower-bound-for-sparse-hamiltonian-simulation.md)
+- [Haah–Hastings–Kothari–Low: near-optimal simulation of geometrically local Hamiltonians](haah-hastings-kothari-low-lattice-simulation.md)
+- [Jordan–Lee–Preskill: polynomial-time quantum simulation of scattering in $\phi^4$ theory](jordan-lee-preskill-qft-simulation.md)
 
 ## Related topics
 

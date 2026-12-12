@@ -17,6 +17,9 @@ Szegedy quantum walks and discriminant spectral mapping, quantum walk search spe
 - [Adiabatic search with the linear schedule succeeds in time of order N](adiabatic-search-schedules.md)
 - [Adiabatic search with a gap-adapted schedule succeeds in time of order the square root of N](adiabatic-search-with-a-gap-adapted-schedule.md)
 - [Roland–Cerf local adiabatic search time](roland-cerf-local-adiabatic-search.md)
+- [Quantum walk and formula evaluation algorithms](quantum-walk-and-formula-evaluation-algorithms/README.md)
+- [Childs–Kothari–Somma: quantum linear systems with polylogarithmic precision dependence](childs-kothari-somma-linear-systems.md)
+- [Costa–An–Sanders–Su–Babbush–Berry: optimal-scaling quantum linear systems solver](costa-et-al-optimal-quantum-linear-solver.md)
 
 ## Related topics
 

@@ -8,6 +8,7 @@ Shor's algorithm finds the multiplicative order $r$ of $x$ modulo $n$. It prepar
 - [Shor's state after the Fourier transform](transformed-state.md)
 - [Probability of a measurement outcome](outcome-prob.md)
 - [Reduced amplitude of an outcome](reduced-amp.md)
+- [Hidden subgroup and algebraic problems](hidden-subgroup-and-algebraic-problems/README.md)
 
 ## Related topics
 

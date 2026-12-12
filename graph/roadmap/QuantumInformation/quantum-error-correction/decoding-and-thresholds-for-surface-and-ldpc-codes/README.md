@@ -15,6 +15,7 @@ Toric-code maximum-likelihood decoding and the Nishimori random-bond Ising mappi
 - [Iterated magic-state distillation overhead and polylogarithmic scaling exponent](iterated-magic-state-distillation-overhead-and-scaling-exponent.md)
 - [Stabilizer rank and classical simulation of Clifford + T circuits](stabilizer-rank-and-magic-state-simulation-bounds.md)
 - [Odd-dimension discrete Wigner negativity and the mana magic monotone](discrete-wigner-negativity-and-mana-resource-monotone.md)
+- [Hastings–Haah: magic-state distillation with sublogarithmic overhead](hastings-haah-sublogarithmic-distillation.md)
 
 ## Related topics
 
