@@ -10,7 +10,7 @@ Generalized arc consistency and its weaker bounds and range forms for constraint
 - [Intractability transfers between the GAC decision problems](gac-intractability-transfer.md)
 - [NP-hard propagation rules out GAC-preserving polynomial decompositions](np-hard-gac-rules-out-gac-poly-time-decompositions.md)
 - [CNF decompositions of propagators and consistency checkers](cnf-decomposition-of-a-propagator.md)
-- [Polynomial CNF decompositions are polynomial monotone circuits](cnf-decompositions-and-monotone-circuits.md)
+- [CNF decompositions and monotone circuits](checker-circuits/README.md)
 - [ALLDIFFERENT and cardinality constraints](alldifferent-and-cardinality/README.md)
 - [Grammar and sequence constraints](grammar-and-sequence-constraints/README.md)
 - [Every finite bipartite graph is a value graph](value-graph-surjective.md)
