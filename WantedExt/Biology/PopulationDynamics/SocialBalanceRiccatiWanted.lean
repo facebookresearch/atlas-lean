@@ -26,7 +26,8 @@ and `X t i j < 0` as a foe, and let them evolve by one of two gossip rules: mode
 
 A network is balanced when, after relabelling, its sign pattern splits the individuals into at
 most two factions, friends within a faction and foes across: `IsBalanced` says that some
-`σ : Fin n → Bool` has `0 < X i j` exactly when `σ i = σ j`, off the diagonal. A rank-one
+`σ : Fin n → Bool` has `X i j` positive wherever `σ i = σ j`, the diagonal included, and
+negative wherever `σ i ≠ σ j`. A rank-one
 `w wᵀ` with `w` nowhere zero is balanced, with the factions given by the signs of `w`
 (`isBalanced_vecMulVec`).
 
@@ -40,7 +41,7 @@ taken in that norm as `t` rises to the blow-up time.
   being the signs of `w`.
 * `blowUp_and_tendsto_of_isSolutionA_normal`: part 1 of the page, model A from normal data —
   blow-up at `1 / λ₁(0)`, the normalised matrix tending to `u₁ u₁ᵀ`, which is balanced when
-  `u₁` is nowhere zero, and, for symmetric data, blow-up exactly when `λ₁(0) > 0`.
+  `u₁` is nowhere zero.
 * `exists_isSolutionA_Ici_iff_of_symmetric`: the rest of part 1, model A from symmetric data
   — a forward solution for all time exists exactly when no eigenvalue is positive.
 * `tendsto_normalize_of_isSolutionA`: part 2, model A from general data — the normalised
@@ -53,8 +54,8 @@ Part 3's second half, that the normalised matrix tends to a symmetric rank-one l
 dense set of initial conditions, needs the explicit integration of the symmetric Riccati flow
 that the source carries out, and a notion of the generic set it holds on; the page states it
 for "a dense set of initial conditions" without naming the set, so it is left out here rather
-than stated with a set of this module's choosing. The module says so, and the `Graph:` line of
-its pull request names no page for that reason.
+than stated with a set of this module's choosing. The page therefore states more than these
+declarations do, and stays planned until the remaining half is stated.
 
 Source: V. A. Traag, P. Van Dooren and P. De Leenheer, "Dynamical models explaining social
 balance and evolution of cooperation", PLoS ONE 8 (2013), e60063, Eqs. 1-8 and Supporting Text
@@ -73,7 +74,7 @@ variable {n : ℕ}
 /-- The reputation network `X` is **balanced**: the individuals split into at most two
 factions, with friendship exactly within a faction. -/
 def IsBalanced (X : Matrix (Fin n) (Fin n) ℝ) : Prop :=
-  ∃ σ : Fin n → Bool, ∀ i j, i ≠ j → (0 < X i j ↔ σ i = σ j)
+  ∃ σ : Fin n → Bool, ∀ i j, (σ i = σ j → 0 < X i j) ∧ (σ i ≠ σ j → X i j < 0)
 
 /-- `X` normalised by its Frobenius norm. -/
 noncomputable def normalize (X : Matrix (Fin n) (Fin n) ℝ) : Matrix (Fin n) (Fin n) ℝ :=
@@ -109,10 +110,9 @@ theorem_wanted isBalanced_vecMulVec (w : Fin n → ℝ) (hw : ∀ i, w i ≠ 0) 
 Theorem 2). Let `X` solve `Ẋ = X²` from a normal initial matrix `X 0` whose spectrum contains
 a positive real eigenvalue `lam` with eigenvector `u` of Euclidean norm one, every other real
 eigenvalue being smaller and the eigenspace at `lam` being the line through `u`, which is what
-makes `lam` simple for a normal matrix. Then the solution exists up to `t* = 1/lam` and not
-beyond — its Frobenius norm tends to infinity there — and the normalised matrix tends to
-`u uᵀ` as `t` rises to `t*`; so the normalised network is balanced once `u` has no zero
-entry.
+makes `lam` simple for a normal matrix. Then a solution on `[0, t*)`, `t* = 1/lam`, has
+Frobenius norm tending to infinity at `t*`, and its normalised matrix tends to `u uᵀ` there;
+so the normalised network is balanced once `u` has no zero entry.
 
 Source: Traag, Van Dooren and De Leenheer (2013), Supporting Text S1, Theorem 2. -/
 theorem_wanted blowUp_and_tendsto_of_isSolutionA_normal (X : ℝ → Matrix (Fin n) (Fin n) ℝ)
@@ -140,10 +140,11 @@ theorem_wanted exists_isSolutionA_Ici_iff_of_symmetric (X₀ : Matrix (Fin n) (F
 /-- **Model A from general data** (Traag, Van Dooren and De Leenheer, Supporting Text S1,
 Theorem 3). Let `X` solve `Ẋ = X²` from an initial matrix with a positive real eigenvalue
 `lam` exceeding every other real eigenvalue, whose right and left eigenspaces at `lam` are the
-lines through `u` and `v`; the source takes `lam` simple, of which this is the eigenspace
-half, the remaining case being a Jordan block of size at least two at `lam`. Then the
-normalised matrix tends to the normalisation of `u vᵀ` as `t` rises to `1/lam`: a rank-one
-limit, whose two sign vectors need not agree, so that it need not be balanced.
+lines through `u` and `v`, paired by `v ⬝ᵥ u = 1` as the source's `U₁` and `V₁ᵀ` are. That
+pairing is the source's scaling, and it also makes `lam` simple: at a Jordan block of size at
+least two the right and left eigenvectors are orthogonal. Then the normalised matrix tends to
+the normalisation of `u vᵀ` as `t` rises to `1/lam`: a rank-one limit, whose two sign vectors
+need not agree, so that it need not be balanced.
 
 Source: Traag, Van Dooren and De Leenheer (2013), Supporting Text S1, Theorem 3. -/
 theorem_wanted tendsto_normalize_of_isSolutionA (X : ℝ → Matrix (Fin n) (Fin n) ℝ) (lam : ℝ)
@@ -151,6 +152,7 @@ theorem_wanted tendsto_normalize_of_isSolutionA (X : ℝ → Matrix (Fin n) (Fin
     (heigR : (X 0) *ᵥ u = lam • u) (heigL : v ᵥ* (X 0) = lam • v)
     (hdimR : ∀ y : Fin n → ℝ, (X 0) *ᵥ y = lam • y → ∃ c : ℝ, y = c • u)
     (hdimL : ∀ y : Fin n → ℝ, y ᵥ* (X 0) = lam • y → ∃ c : ℝ, y = c • v)
+    (hpair : v ⬝ᵥ u = 1)
     (hsimple : ∀ (μ : ℝ) (y : Fin n → ℝ), y ≠ 0 → (X 0) *ᵥ y = μ • y → μ ≠ lam → μ < lam)
     (hsol : IsSolutionA X (Set.Ico 0 (1 / lam))) :
     Tendsto (fun t => normalize (X t)) (𝓝[<] (1 / lam)) (𝓝 (normalize (vecMulVec u v)))
