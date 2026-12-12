@@ -14,6 +14,8 @@ and $d_0=1$. The Hilbert space $L^2(S^n,\sigma;\mathbb C)$ is the Hilbert sum of
 
 The unit-circle case is the ordinary Fourier basis: for $k>0$ the two complex modes are $e^{ik\theta}$ and $e^{-ik\theta}$, equivalently the span of $\cos(k\theta)$ and $\sin(k\theta)$ (Axler–Bourdon–Ramey, pp. 81–82). On $S^2$, the dimension in degree $k$ is $2k+1$ (Taylor, §8.2, (8.2.38), p. 402). The partial sums of the degree projections converge in $L^2$ (Taylor, Proposition 8.2.9, p. 404).
 
+- [The decaying radial branch of a spherical harmonic](decaying-radial-branch-of-a-spherical-harmonic.md)
+
 ## Depends on
 
 - [Polynomial Laplacian over the reals](../../../RingTheory/invariant-theory/laplacian-algebras-of-polynomials/laplacian.md)
