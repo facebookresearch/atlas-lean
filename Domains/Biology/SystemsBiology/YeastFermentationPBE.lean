@@ -225,9 +225,9 @@ initial data `W₀,N₀,S₀,O₀,E₀=0`, time continuity up to both endpoints,
 concentrations, density and temperature rates, positive ethanol-inhibition denominator, finite
 mass integrals, continuous mass flux with zero boundary traces, the growth–fragmentation equation
 in the open mass interval, and the nitrogen, oxygen, sugar and ethanol balances. Differential
-equations are imposed at interior times. The daughter kernel defaults to the two-Gaussian
-formula (2.6); replacing it changes only the birth integral. No normalization or existence
-claim is made.
+equations hold at interior times. At each interior child mass the birth integrand is integrable
+in parent mass. Its kernel defaults to (2.6); replacing it changes only the birth term and its
+integrability condition. No normalization or existence claim is made.
 Sources: Schenk & Schulz, arXiv:2104.06777v1, §2.1, (2.1)–(2.20). -/
 structure IsSolution (q : Parameters) (X : State) (T W₀ : ℝ → ℝ) (N₀ S₀ O₀ τ : ℝ)
     (p : ℝ → ℝ → ℝ := q.partition) : Prop where
@@ -272,6 +272,12 @@ Sources: Schenk & Schulz, arXiv:2104.06777v1, (2.3). -/
 Sources: classical interpretation of the spatial derivative in Schenk & Schulz,
 arXiv:2104.06777v1, (2.1). -/
   flux_diff : ∀ t ∈ Ioo 0 τ, ∀ m ∈ (Ioo q.lo q.hi : Set ℝ), DifferentiableAt ℝ (q.flux X T t) m
+  /-- At each interior time and child mass, the daughter kernel times the parent division-event
+density is integrable over parent mass. The birth term is thus a finite integral, not the
+totalized value of a divergent integral.
+Sources: integrability of the birth term in Schenk & Schulz, arXiv:2104.06777v1, (2.1). -/
+  birth_integrable : ∀ t ∈ Ioo 0 τ, ∀ x ∈ (Ioo q.lo q.hi : Set ℝ),
+    IntervalIntegrable (fun y ↦ p x y * q.divisions X t y) volume q.lo q.hi
   /-- At each interior time and mass the density's time derivative is `−∂m F + 2∫pΓW − ΓW
 − (Φ(E)+k_d)W`, with the parent integrated over the entire mass interval.
 Sources: Schenk & Schulz, arXiv:2104.06777v1, (2.1). -/

@@ -10,6 +10,7 @@ module
 
 import Domains.Biology.SystemsBiology.YeastFermentationPBE
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+import Mathlib.Analysis.SpecialFunctions.NonIntegrable
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
@@ -82,6 +83,9 @@ example (q : Parameters) (T : ℝ) (hμ : 0 ≤ (q.mu.1 : ℝ) * T - q.mu.2)
   · intro t _ m _
     rw [hf]
     exact differentiableAt_const (𝕜 := ℝ) 0
+  · intro t _ x _
+    simpa [Parameters.divisions, sterile] using
+      (intervalIntegrable_const (c := (0 : ℝ)) (μ := volume) (a := (q.lo : ℝ)) (b := q.hi))
   · intro t _ m _
     simp only [GrowthFragmentation.balanceRate, hf]
     simpa [Parameters.divisions, sterile] using hasDerivAt_const t (0 : ℝ)
@@ -144,6 +148,32 @@ private noncomputable def active (q : Parameters) : Parameters := { q with
   lt_division := zero_lt_one
   gamma := 1
   delta := 0 }
+
+-- A pole at an interior child mass cannot be hidden by totalization of the integral.
+-- At t = 1/2, both W and Γ are one throughout the open parent-mass interval (0,1).
+private def unitPopulation : State := { sterile with W := fun _ _ ↦ 1 }
+
+example (q : Parameters) (T : ℝ → ℝ) :
+    let c : ℝ := 1 / 2
+    ¬ IntervalIntegrable (fun y ↦ (1 / (y - c)) * (active q).divisions unitPopulation c y)
+        volume 0 1 ∧
+      ¬ IsSolution (active q) unitPopulation T (fun _ ↦ 1) 1 1 1 1 (fun x y ↦ 1 / (y - x)) := by
+  let c : ℝ := 1 / 2
+  have hc : c ∈ Ioo (0 : ℝ) 1 := by norm_num [c, mem_Ioo]
+  have hdiv (y : ℝ) (hy : y ∈ Ioo 0 1) : (active q).divisions unitPopulation c y = 1 := by
+    simp [Parameters.divisions, Parameters.divisionRate, active, unitPopulation, not_le.mpr hy.1,
+      hy.2]
+  have hbad : ¬ IntervalIntegrable (fun y ↦ (1 / (y - c)) * (active q).divisions unitPopulation c y)
+      volume 0 1 := by
+    intro h
+    have he : EqOn (fun y ↦ (1 / (y - c)) * (active q).divisions unitPopulation c y)
+        (fun y ↦ (y - c)⁻¹) (uIoo 0 1) := by
+      rw [uIoo_of_le (zero_le_one : (0 : ℝ) ≤ 1)]
+      intro y hy
+      simp [hdiv y hy, one_div]
+    have hp := intervalIntegrable_sub_inv_iff.mp ((intervalIntegrable_congr_uIoo he).mp h)
+    exact hp.elim zero_ne_one fun hn ↦ hn ((uIcc_of_le zero_le_one).symm ▸ Ioo_subset_Icc_self hc)
+  exact ⟨hbad, fun sol ↦ hbad (sol.birth_integrable c hc c hc)⟩
 
 private def snapshot : State := { sterile with W := fun _ y ↦ y }
 
