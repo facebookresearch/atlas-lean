@@ -1,5 +1,5 @@
 # Variant Rates
 
-First-order count means for `N` trios, `N₁` cases and `N₀` controls, in the order de novo,
-transmitted, non-transmitted, case carrier and control carrier: `2Nμγ`, `2Nqγ`, `2Nq`,
-`2N₁qγ` and `2N₀q`.
+`variantRates N N₁ N₀ μ q γ = ![2 * N * μ * γ, 2 * N * q * γ, 2 * N * q, 2 * N₁ * q * γ,
+2 * N₀ * q]` in `ℝ≥0`: for `N` trios, `N₁` cases and `N₀` controls, the de novo, transmitted,
+non-transmitted, case carrier and control carrier rates.

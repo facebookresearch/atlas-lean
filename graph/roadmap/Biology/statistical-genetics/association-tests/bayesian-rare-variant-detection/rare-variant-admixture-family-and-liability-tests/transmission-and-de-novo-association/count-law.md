@@ -1,5 +1,7 @@
 # Count Law
 
-The law of `sampleCounts N N₁ N₀` under the product of `N` copies of `trioLaw μ q γ f₀`,
-`N₁` copies of `caseControlLaw q γ f₀ true` and `N₀` copies of `caseControlLaw q γ f₀ false`:
-the counts of independently sampled trios, cases and controls.
+`countLaw N N₁ N₀ μ q γ f₀ = Measure.map (sampleCounts N N₁ N₀) P`, where `P` is the
+product `(Measure.pi fun _ : Fin N => trioLaw μ q γ f₀).prod
+((Measure.pi fun _ : Fin N₁ => caseControlLaw q γ f₀ true).prod
+(Measure.pi fun _ : Fin N₀ => caseControlLaw q γ f₀ false))`: the law of the counts of
+independently sampled trios, cases and controls.

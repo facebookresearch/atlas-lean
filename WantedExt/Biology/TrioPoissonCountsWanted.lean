@@ -40,8 +40,9 @@ non-carrier and `genotypeWeight q true = 2 * q * (1 - q)` for a heterozygous car
 noncomputable def genotypeWeight (q : ℝ≥0) (carrier : Bool) : ℝ :=
   if carrier then 2 * (q : ℝ) * (1 - q) else (1 - (q : ℝ)) ^ 2
 
-/-- Penetrance by carrier status: the baseline penetrance `f₀` for a non-carrier and the
-dominant carrier penetrance `γ * f₀` for a heterozygous carrier. -/
+/-- Penetrance by carrier status: `penetrance γ f₀ false = f₀`, the baseline penetrance of a
+non-carrier, and `penetrance γ f₀ true = γ * f₀`, the dominant carrier penetrance of a
+heterozygous carrier, both in `ℝ`. -/
 noncomputable def penetrance (γ f₀ : ℝ≥0) (carrier : Bool) : ℝ :=
   if carrier then (γ : ℝ) * f₀ else f₀
 
@@ -80,11 +81,11 @@ When the total weight is zero, for example at `q = 1`, it is the zero measure. -
 noncomputable def trioLaw (μ q γ f₀ : ℝ≥0) : Measure TrioState :=
   weightedLaw (trioWeight μ q γ f₀)
 
-/-- Three counts of a trio state `s`: the de novo count `trioCounts s 0` is `1` if neither parent
-is a carrier and `childCarrier s` holds, and `0` otherwise; the transmitted count
-`trioCounts s 1` is the number of carrier parents that transmit (`s 0 && s 2`, `s 1 && s 3`);
-the non-transmitted count `trioCounts s 2` is the number of carrier parents that do not transmit
-(`s 0 && !s 2`, `s 1 && !s 3`). -/
+/-- `trioCounts s = ![((!s 0) && (!s 1) && childCarrier s).toNat,
+(s 0 && s 2).toNat + (s 1 && s 3).toNat,
+(s 0 && (!s 2)).toNat + (s 1 && (!s 3)).toNat]`: the de novo count, `1` when neither parent is a
+carrier and the child is; the number of carrier parents that transmit; and the number of carrier
+parents that do not transmit. -/
 def trioCounts (s : TrioState) : Fin 3 → ℕ :=
   ![((!s 0) && (!s 1) && childCarrier s).toNat,
     (s 0 && s 2).toNat + (s 1 && s 3).toNat,
@@ -100,10 +101,12 @@ noncomputable def caseControlLaw (q γ f₀ : ℝ≥0) (affected : Bool) : Measu
   weightedLaw fun carrier => genotypeWeight q carrier *
     (if affected then penetrance γ f₀ carrier else 1 - penetrance γ f₀ carrier)
 
-/-- Five expectations: those of the de novo, transmitted and non-transmitted coordinates of
-`trioCounts` under `trioLaw μ q γ f₀`, then those of the carrier indicator under
-`caseControlLaw q γ f₀ true` (case carrier) and under `caseControlLaw q γ f₀ false` (control
-carrier). -/
+/-- `oneSampleMeans μ q γ f₀ = ![∫ s, (trioCounts s 0 : ℝ) ∂trioLaw μ q γ f₀,
+∫ s, (trioCounts s 1 : ℝ) ∂trioLaw μ q γ f₀, ∫ s, (trioCounts s 2 : ℝ) ∂trioLaw μ q γ f₀,
+∫ c, (c.toNat : ℝ) ∂caseControlLaw q γ f₀ true,
+∫ c, (c.toNat : ℝ) ∂caseControlLaw q γ f₀ false]`: the expected de novo, transmitted and
+non-transmitted counts of one trio, then the expected carrier indicator of one case and of one
+control. -/
 noncomputable def oneSampleMeans (μ q γ f₀ : ℝ≥0) : Fin 5 → ℝ :=
   ![∫ s, (trioCounts s 0 : ℝ) ∂trioLaw μ q γ f₀,
     ∫ s, (trioCounts s 1 : ℝ) ∂trioLaw μ q γ f₀,
@@ -111,18 +114,21 @@ noncomputable def oneSampleMeans (μ q γ f₀ : ℝ≥0) : Fin 5 → ℝ :=
     ∫ c, (c.toNat : ℝ) ∂caseControlLaw q γ f₀ true,
     ∫ c, (c.toNat : ℝ) ∂caseControlLaw q γ f₀ false]
 
-/-- Five counts of a sample of `N` trio states, `N₁` case carrier indicators and `N₀` control
-carrier indicators: the sums over the trios of the de novo, transmitted and non-transmitted
-coordinates of `trioCounts`, then the number of carrier cases and the number of carrier
-controls. -/
+/-- `sampleCounts N N₁ N₀ s = ![∑ j, trioCounts (s.1 j) 0, ∑ j, trioCounts (s.1 j) 1,
+∑ j, trioCounts (s.1 j) 2, ∑ j, (s.2.1 j).toNat, ∑ j, (s.2.2 j).toNat]` for a sample `s` of `N`
+trio states, `N₁` case carrier indicators and `N₀` control carrier indicators: the de novo,
+transmitted and non-transmitted counts summed over the trios, then the number of carrier cases
+and the number of carrier controls. -/
 def sampleCounts (N N₁ N₀ : ℕ)
     (s : (Fin N → TrioState) × (Fin N₁ → Bool) × (Fin N₀ → Bool)) : Fin 5 → ℕ :=
   ![∑ j, trioCounts (s.1 j) 0, ∑ j, trioCounts (s.1 j) 1,
     ∑ j, trioCounts (s.1 j) 2, ∑ j, (s.2.1 j).toNat, ∑ j, (s.2.2 j).toNat]
 
-/-- The law of `sampleCounts N N₁ N₀` under the product of `N` copies of `trioLaw μ q γ f₀`,
-`N₁` copies of `caseControlLaw q γ f₀ true` and `N₀` copies of `caseControlLaw q γ f₀ false`:
-the counts of independently sampled trios, cases and controls. -/
+/-- `countLaw N N₁ N₀ μ q γ f₀ = Measure.map (sampleCounts N N₁ N₀) P`, where `P` is the
+product `(Measure.pi fun _ : Fin N => trioLaw μ q γ f₀).prod
+((Measure.pi fun _ : Fin N₁ => caseControlLaw q γ f₀ true).prod
+(Measure.pi fun _ : Fin N₀ => caseControlLaw q γ f₀ false))`: the law of the counts of
+independently sampled trios, cases and controls. -/
 noncomputable def countLaw (N N₁ N₀ : ℕ) (μ q γ f₀ : ℝ≥0) :
     Measure (Fin 5 → ℕ) :=
   Measure.map (sampleCounts N N₁ N₀)
@@ -130,16 +136,18 @@ noncomputable def countLaw (N N₁ N₀ : ℕ) (μ q γ f₀ : ℝ≥0) :
       ((Measure.pi fun _ : Fin N₁ => caseControlLaw q γ f₀ true).prod
         (Measure.pi fun _ : Fin N₀ => caseControlLaw q γ f₀ false)))
 
-/-- Rare-event triangular array: multiply every sample size by `n+1` and divide
-allele frequency, mutation rate and baseline penetrance by the same factor. -/
+/-- `rareCountLaw N N₁ N₀ μ q γ f₀ n = countLaw ((n + 1) * N) ((n + 1) * N₁) ((n + 1) * N₀)
+(μ / (n + 1)) (q / (n + 1)) γ (f₀ / (n + 1))`: the count law with every sample size multiplied
+by `n+1`, the mutation rate, allele frequency and baseline penetrance divided by `n+1`, and the
+relative risk `γ` unchanged. -/
 noncomputable def rareCountLaw (N N₁ N₀ : ℕ) (μ q γ f₀ : ℝ≥0) (n : ℕ) :
     Measure (Fin 5 → ℕ) :=
   countLaw ((n + 1) * N) ((n + 1) * N₁) ((n + 1) * N₀)
     (μ / (n + 1)) (q / (n + 1)) γ (f₀ / (n + 1))
 
-/-- First-order count means for `N` trios, `N₁` cases and `N₀` controls, in the order de novo,
-transmitted, non-transmitted, case carrier and control carrier: `2Nμγ`, `2Nqγ`, `2Nq`,
-`2N₁qγ` and `2N₀q`. -/
+/-- `variantRates N N₁ N₀ μ q γ = ![2 * N * μ * γ, 2 * N * q * γ, 2 * N * q, 2 * N₁ * q * γ,
+2 * N₀ * q]` in `ℝ≥0`: for `N` trios, `N₁` cases and `N₀` controls, the de novo, transmitted,
+non-transmitted, case carrier and control carrier rates. -/
 def variantRates (N N₁ N₀ : ℕ) (μ q γ : ℝ≥0) : Fin 5 → ℝ≥0 :=
   ![2 * N * μ * γ, 2 * N * q * γ, 2 * N * q,
     2 * N₁ * q * γ, 2 * N₀ * q]
@@ -149,8 +157,8 @@ plus the transmitted count, and the control carrier count plus the non-transmitt
 def pooledCounts (x : Fin 5 → ℕ) : Fin 3 → ℕ :=
   ![x 0, x 3 + x 1, x 4 + x 2]
 
-/-- Inclusive de novo recurrence tail under neutrality in the limiting model:
-`P(X ≥ k)` for `X` Poisson with mean `2Nμ`. -/
+/-- `recurrencePValue N μ k = (poissonMeasure (2 * N * μ)).real (Set.Ici k)`: the inclusive
+upper tail `P(X ≥ k)` for `X` Poisson with mean `2Nμ`. -/
 noncomputable def recurrencePValue (N : ℕ) (μ : ℝ≥0) (k : ℕ) : ℝ :=
   (poissonMeasure (2 * N * μ)).real (Set.Ici k)
 

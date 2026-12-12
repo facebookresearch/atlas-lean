@@ -1,4 +1,4 @@
 # Recurrence PValue
 
-Inclusive de novo recurrence tail under neutrality in the limiting model:
-`P(X ≥ k)` for `X` Poisson with mean `2Nμ`.
+`recurrencePValue N μ k = (poissonMeasure (2 * N * μ)).real (Set.Ici k)`: the inclusive
+upper tail `P(X ≥ k)` for `X` Poisson with mean `2Nμ`.
