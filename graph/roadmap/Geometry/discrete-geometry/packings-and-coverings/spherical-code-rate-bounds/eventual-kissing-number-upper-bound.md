@@ -9,7 +9,7 @@ This is the statement that, in every sufficiently large integer dimension $n$, t
 
 ## Proof depends on
 
-- [Spherical code rate bounded by the localized hierarchy, as a statement](localized-spherical-code-rate-upper-bound.md)
+- [Spherical code rate bounded by the localized hierarchy, as a statement](localized-spherical-code-rate-upper-bound-statement.md)
 
 ## Expansion
 
