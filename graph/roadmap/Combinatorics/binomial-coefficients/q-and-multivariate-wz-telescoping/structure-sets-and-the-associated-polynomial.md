@@ -6,12 +6,12 @@ Let $t$ be a proper hypergeometric term in $n$ and $\mathbf{k} = (k_1, \dots, k_
 
 $$
 t(n, \mathbf{k}) = P(n, \mathbf{k})\,
-\frac{\prod_{p=1}^{pp} (a_p n + \mathbf{b}_p \cdot \mathbf{k} + c_p)!}
-{\prod_{q=1}^{qq} (u_q n + \mathbf{v}_q \cdot \mathbf{k} + w_q)!}\,
+\frac{\prod_{p=1}^{pp} \Gamma(a_p n + \mathbf{b}_p \cdot \mathbf{k} + c_p)}
+{\prod_{q=1}^{qq} \Gamma(u_q n + \mathbf{v}_q \cdot \mathbf{k} + w_q)}\,
 x_0^{n} x_1^{k_1} \cdots x_r^{k_r},
 $$
 
-with $P$ a polynomial and integer coefficients $a_p, \mathbf{b}_p, u_q, \mathbf{v}_q$, and let $F_t$ be the function it defines on its domain $D_t$, where $m = r + 1$.
+in the Gamma-function form the source uses, with $P$ a polynomial, $a_p \in \mathbb{Z}$, $\mathbf{b}_p \in \mathbb{Z}^r$, $u_q \in \mathbb{Z}$, $\mathbf{v}_q \in \mathbb{Z}^r$, the $c_p$, $w_q$ and $x_s$ polynomials in the parameters, and the linear forms in the arguments called the **numerator** and **denominator factorial expressions** of $t$; let $F_t$ be the function it defines on its domain $D_t$, where $m = r + 1$. A factorial is $x! = \Gamma(x + 1)$, so a term written with factorials is of this form with each $c_p$ and $w_q$ raised by one.
 
 **Definition (Wegschaider, Definition 2.6).** A **structure set** for $t$ is a finite nonempty set $\mathcal{S} \subset \mathbb{Z}^m$ of shifts, where $m$ is the number of hypergeometric variables.
 
@@ -49,4 +49,4 @@ None.
 
 ## Sources
 
-- K. Wegschaider, *Computer Generated Proofs of Binomial Multi-Sum Identities*, Diploma Thesis, RISC, Johannes Kepler University Linz, May 1997, [PDF](http://www.risc.uni-linz.ac.at/people/ppaule/theses/msc_wegschaider.pdf), Section 2.2 (proper hypergeometric terms and structure sets), Definitions 2.6 and 2.7, Definitions 2.9 and 2.10, and Theorem 2.11.
+- K. Wegschaider, *Computer Generated Proofs of Binomial Multi-Sum Identities*, Diploma Thesis, RISC, Johannes Kepler University Linz, May 1997, [PDF](http://www.risc.uni-linz.ac.at/people/ppaule/theses/msc_wegschaider.pdf), Section 2.2 (Definition 2.1, the proper hypergeometric term; Definitions 2.6 and 2.7, structure sets and $\mathbf{k}$-free recurrences) and Section 2.3 (Definitions 2.9 and 2.10, the boundary points and the associated polynomial (2.13), and Theorem 2.11).

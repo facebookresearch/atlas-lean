@@ -1,6 +1,6 @@
 # Certificate recurrences from recurrences whose coefficients carry the summation variables
 
-Wegschaider's generalization of Sister Celine's technique drops the requirement that the ansatz be $\mathbf{k}$-free and asks only that the last remainder of the successive divisions be free of $\mathbf{k}$ and nontrivial. That is a linear condition on the unknown coefficients, so the search stays a nullspace computation, and the recurrences it finds are far smaller.
+Wegschaider's generalization of Sister Celine's technique drops the requirement that the ansatz be $\mathbf{k}$-free and asks only that the last remainder of the successive divisions be free of $\mathbf{k}$ and nontrivial. Freedom from $\mathbf{k}$ is a linear condition on the unknown coefficients, so the search stays a nullspace computation, with nontriviality checked on the solutions afterwards, and the recurrences it finds are far smaller.
 
 Let $R$ be a ring and let
 
