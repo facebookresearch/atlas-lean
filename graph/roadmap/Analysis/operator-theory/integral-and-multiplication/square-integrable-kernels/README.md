@@ -5,6 +5,10 @@ A measurable kernel on a product of two σ-finite measure spaces need not have a
 - [Operators determined by square-integrable kernels](operators-and-kernel-norms.md): construction on classes, compactness, and the two operator norms.
 - [Composition through the shared measure space](composition-through-the-shared-space.md): the product kernel, its norm estimate, and its action on an input function.
 
+## A localized free resolvent
+
+- [Dimension threshold for a cutoff free resolvent](dimension-threshold-for-a-cutoff-free-resolvent.md)
+
 ## The radial logarithmic kernel
 
 Let $\mu$ be the measure on $[0,1]$ given by $d\mu(t)=t\,dt$, and $H=L^2([0,1],\mu)$, a complex Hilbert space. For $f\in H$ and $s\in\,]0,1]$, put
