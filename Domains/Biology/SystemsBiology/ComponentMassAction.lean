@@ -137,8 +137,11 @@ theorem massAction_eq_generator [Fintype C] [Fintype V] [Fintype R] (T : R → T
   have hprod : (∏ i : V, u i ^ (if i = (T r).src then 1 else 0 : ℕ)) = u (T r).src := by
     simpa only [eq_comm, mem_univ, ite_true] using Finset.prod_pow_boole univ u (T r).src
   simp only [network, Sum.elim_inr, Fintype.prod_sum_type, Sum.elim_inl, hprod]
-  rw [show (j = (T r).dst) ↔ (T r).dst = j from eq_comm,
-    show (j = (T r).src) ↔ (T r).src = j from eq_comm]
+  have flip (v : V) : (if j = v then 1 else 0 : ℕ) = (if v = j then 1 else 0) := by
+    by_cases h : v = j
+    · subst v; rfl
+    · rw [if_neg (Ne.symm h), if_neg h]
+  simp only [flip]
   by_cases hs : (T r).src = j <;> by_cases hd : (T r).dst = j <;>
     simp [hs, hd, q] <;> ring
 
