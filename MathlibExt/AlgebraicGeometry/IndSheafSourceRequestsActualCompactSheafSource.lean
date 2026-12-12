@@ -31,7 +31,7 @@ we do not assume that the category of compactly supported sheaves is small.
 ## References
 
 * M. Kashiwara and P. Schapira, *Categories and Sheaves*, Theorem 8.6.5(i).
-* M. Kashiwara and P. Schapira, *Ind-sheaves*, §4.2.
+* —, *Ind-sheaves*, §4.1, Definition 4.1.2 (locally compact Hausdorff, countable base; here any X).
 -/
 
 noncomputable section
