@@ -19,16 +19,19 @@ public import Mathlib.Topology.Algebra.Order.LiminfLimsup
 Humans (constant total `H`) are susceptible, infectious `I_h` or quarantined `Q_h`; mosquitoes
 (constant total `V`, `m = V / H`) are susceptible or infectious `I_v`. Mosquitoes bite at the
 constant rate `a` (standard incidence), with transmission probabilities `b` (mosquito to human)
-and `c` (human to mosquito). A fraction `θ` of infectious humans is detected and quarantined at
-rate `γ₁`, the others recover at rate `γ`; quarantined humans recover at rate `γ₂` and receive a
-fraction `1 - σ` of the bites, `σ ∈ [0, 1]`. Bites are redistributed to the non-quarantined
-population, which gives, for the state `x = (I_h, Q_h, I_v)`,
+and `c` (human to mosquito). A fraction `θ̂ = θ γ₁ / (θ γ₁ + (1 - θ) γ)` of infectious humans
+(`θ` is a coefficient) is detected and quarantined at rate `γ₁`, the others recover at rate `γ`;
+quarantined humans recover at rate `γ₂` and receive a fraction `1 - σ` of the bites, `σ ∈ [0, 1]`.
+Bites are redistributed to the non-quarantined population, which gives, for the state
+`x = (I_h, Q_h, I_v)`,
 
 * `I_h' = a b I_v / (H - σ Q_h) · (H - I_h - Q_h) - (θ γ₁ + (1 - θ) γ) I_h`,
 * `Q_h' = θ γ₁ I_h - γ₂ Q_h`,
 * `I_v' = a c (I_h + (1 - σ) Q_h) / (H - σ Q_h) · (V - I_v) - μ I_v`.
 
-For `θ = 0` this is the classical Ross–Macdonald model.
+For `θ = 0` this is the classical Ross–Macdonald model. The source assumes throughout that
+quarantine does not change the infectious period, `1 / γ = 1 / γ₁ + 1 / γ₂`; the statements here
+are for all positive rates and do not use it.
 
 ## Main definitions
 
@@ -38,7 +41,9 @@ For `θ = 0` this is the classical Ross–Macdonald model.
 * `Params.IsSolution`, `Params.IsStable`, `Params.IsLocallyAsymptoticallyStable`,
   `Params.IsGloballyAsymptoticallyStable`: solutions on `[0, ∞)` and the stability notions of the
   disease-free equilibrium `0`.
-* `Params.R₁₀`, `Params.R₀`: the basic reproduction numbers with and without quarantine.
+* `Params.R₁₀`, `Params.R₀`: the basic reproduction number `R₁₀` and `R₀`, the same quantity with
+  `σ = 0` (quarantine does not reduce bites), so `R₁₀ ≤ R₀`; for `θ = 0` both are the reproduction
+  number `√(a² b c m / (γ μ))` of the classical Ross–Macdonald model.
 * `Params.IsEndemic`: an endemic equilibrium, a zero of the field in `Ω` other than `0`.
 * `Params.withRatio`: the parameters with the mosquito-to-human ratio `m = V / H` replaced.
 
@@ -57,9 +62,9 @@ open Filter Topology Set
 
 /-- The parameters of the model: the biting rate `a`, the transmission probabilities `b` (mosquito
 to human) and `c` (human to mosquito), the recovery rate `γ` of non-quarantined humans, the rates
-`γ₁` of quarantine and `γ₂` of recovery in quarantine, the mosquito death rate `μ`, the fraction `θ`
-of infectious humans that is quarantined, the reduction `σ` of bites of quarantined humans, and the
-total human and mosquito populations `H` and `V`. -/
+`γ₁` of quarantine and `γ₂` of recovery in quarantine, the mosquito death rate `μ`, the
+quarantine coefficient `θ`, the reduction `σ` of bites of quarantined humans, and the total human
+and mosquito populations `H` and `V`. -/
 structure Params where
   /-- The mosquito biting rate `a`. -/
   a : ℝ
@@ -75,7 +80,8 @@ structure Params where
   γ₂ : ℝ
   /-- The mosquito death rate `μ`. -/
   μ : ℝ
-  /-- The fraction `θ` of infectious humans that is detected and quarantined. -/
+  /-- The coefficient `θ` of quarantine: the fraction of infectious humans that is quarantined is
+  `θ̂ = θ γ₁ / (θ γ₁ + (1 - θ) γ)`. -/
   θ : ℝ
   /-- The proportion `σ` by which quarantine reduces the mosquito bites a human receives. -/
   σ : ℝ
@@ -130,10 +136,10 @@ It is positively invariant under the flow (Theorem 1 of the source). -/
 def Params.Omega (p : Params) : Set (Fin 3 → ℝ) :=
   {x | (∀ i, 0 ≤ x i) ∧ x 0 + x 1 ≤ p.H ∧ x 2 ≤ p.V}
 
-/-- A **solution** on `[0, ∞)` of the system with the vector field `p.field`: a continuous map `x`
-with the right derivative `p.field (x t)` at every `t ≥ 0`. -/
+/-- A **solution** on `[0, ∞)` of the system with the vector field `p.field`: a map `x` that is
+continuous on `[0, ∞)` and has the derivative `p.field (x t)` at every `t > 0`. -/
 def Params.IsSolution (p : Params) (x : ℝ → Fin 3 → ℝ) : Prop :=
-  ContinuousOn x (Ici 0) ∧ ∀ t, 0 ≤ t → HasDerivWithinAt x (p.field (x t)) (Ici t) t
+  ContinuousOn x (Ici 0) ∧ ∀ t, 0 < t → HasDerivAt x (p.field (x t)) t
 
 /-- The equilibrium `e` is **stable** relative to the set `S`: every solution that starts in `S`
 close enough to `e` stays within a given distance of `e` for all times `t ≥ 0`. -/
@@ -155,14 +161,17 @@ def Params.IsGloballyAsymptoticallyStable (p : Params) (S : Set (Fin 3 → ℝ))
   p.IsStable S e ∧ ∀ x, p.IsSolution x → x 0 ∈ S → Tendsto x atTop (𝓝 e)
 
 /-- The **basic reproduction number with quarantine**
-`R₁₀ = a² b c m (θ (1 - σ) γ₁ + γ₂) / (μ γ₂ (θ γ₁ + (1 - θ) γ))` with `m = V / H`, the spectral
-radius of the next-generation matrix at the disease-free equilibrium. -/
+`R₁₀ = √(a² b c m (θ (1 - σ) γ₁ + γ₂) / (μ γ₂ (θ γ₁ + (1 - θ) γ)))` with `m = V / H`: the spectral
+radius of the next-generation matrix `F₁ V₁⁻¹` at the disease-free equilibrium, a square root
+because an infection passes from humans to mosquitoes and back.
+
+Source: Jin–Jin–Gao (2020), Section "Basic Reproduction Number". -/
 noncomputable def Params.R₁₀ (p : Params) : ℝ :=
-  p.a ^ 2 * p.b * p.c * (p.V / p.H) * (p.θ * (1 - p.σ) * p.γ₁ + p.γ₂) /
-    (p.μ * p.γ₂ * (p.θ * p.γ₁ + (1 - p.θ) * p.γ))
+  Real.sqrt (p.a ^ 2 * p.b * p.c * (p.V / p.H) * (p.θ * (1 - p.σ) * p.γ₁ + p.γ₂) /
+    (p.μ * p.γ₂ * (p.θ * p.γ₁ + (1 - p.θ) * p.γ)))
 
 /-- The basic reproduction number `R₀` of the model in which quarantine does not reduce bites:
-`R₁₀` with `σ = 0`, so `R₁₀ ≤ R₀`. -/
+`R₁₀` with `σ = 0`. -/
 noncomputable def Params.R₀ (p : Params) : ℝ :=
   { p with σ := 0 }.R₁₀
 
@@ -181,6 +190,7 @@ theorem Params.R₁₀_le_R₀ {p : Params} (hp : p.IsValid) : p.R₁₀ ≤ p.R
       linarith
   unfold Params.R₀ Params.R₁₀
   simp only
+  apply Real.sqrt_le_sqrt
   have hden : 0 < p.μ * p.γ₂ * (p.θ * p.γ₁ + (1 - p.θ) * p.γ) :=
     mul_pos (mul_pos hp.μ_pos hp.γ₂_pos) hd
   have hpre : 0 ≤ p.a ^ 2 * p.b * p.c * (p.V / p.H) := by
@@ -197,7 +207,7 @@ theorem Params.R₁₀_le_R₀ {p : Params} (hp : p.IsValid) : p.R₁₀ ≤ p.R
 
 
 /-- An **endemic equilibrium**: a zero of the vector field in `Ω` other than the disease-free
-equilibrium `0`. Such a state has `I_h > 0` and `I_v > 0`, and `Q_h > 0` when `θ > 0`. -/
+equilibrium `0`. -/
 def Params.IsEndemic (p : Params) (e : Fin 3 → ℝ) : Prop :=
   e ∈ p.Omega ∧ p.field e = 0 ∧ e ≠ 0
 
