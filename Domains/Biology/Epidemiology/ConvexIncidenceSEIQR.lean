@@ -29,7 +29,10 @@ namespace Domains.Biology.Epidemiology.ConvexIncidenceSEIQR
 open Matrix
 open MathlibExt.Biology.Epidemiology.NextGenerationMatrix
 
-/-- The real parameters of Khan et al.'s SEIQR model. Sign conditions are separate. -/
+/-- The real parameters of the convex-incidence SEIQR model, with sign conditions recorded
+separately in `Rates.Admissible`.
+
+Source: Khan et al. (2021), [§2, Eq. (1)](https://doi.org/10.1016/j.rinp.2020.103703). -/
 structure Rates where
   /-- Recruitment into the susceptible class. -/
   b : ℝ
@@ -58,9 +61,14 @@ structure Rates where
 
 namespace Rates
 
-/-- The rate convention for the local stability statement: positive recruitment, transmission,
-nonlinear incidence coefficient and natural mortality; the other transfer and death rates are
-nonnegative. -/
+/-- The rate convention for the local stability statement: `b`, `β`, `δ` and `μ` are positive;
+all other transfer and death rates are nonnegative.
+
+Source: Khan et al. (2021), [§2, Eq. (1)](https://doi.org/10.1016/j.rinp.2020.103703), for the
+model rates.
+
+The complete sign convention, including permitting zero for the other rates, is this
+formalization's convention. -/
 structure Admissible (p : Rates) : Prop where
   /-- Recruitment is positive. -/
   b_pos : 0 < p.b
@@ -87,13 +95,19 @@ structure Admissible (p : Rates) : Prop where
   /-- Release from quarantine is nonnegative. -/
   tau_nonneg : 0 ≤ p.τ
 
-/-- Linear exit rate `η + μ + d₃` from the susceptible class, excluding incidence. -/
+/-- Linear exit rate `η + μ + d₃` from the susceptible class, excluding incidence.
+
+Source: Khan et al. (2021), [§2, Eq. (1)](https://doi.org/10.1016/j.rinp.2020.103703). -/
 def susceptibleExit (p : Rates) : ℝ := p.η + p.μ + p.d₃
 
-/-- Exit rate `λ + μ + d₂` from the exposed class. -/
+/-- Exit rate `λ + μ + d₂` from the exposed class.
+
+Source: Khan et al. (2021), [§2, Eq. (1)](https://doi.org/10.1016/j.rinp.2020.103703). -/
 def exposedExit (p : Rates) : ℝ := p.progression + p.μ + p.d₂
 
-/-- Exit rate `μ + ε + γ + d₁` from the infectious class. -/
+/-- Exit rate `μ + ε + γ + d₁` from the infectious class.
+
+Source: Khan et al. (2021), [§2, Eq. (1)](https://doi.org/10.1016/j.rinp.2020.103703). -/
 def infectiousExit (p : Rates) : ℝ := p.μ + p.ε + p.γ + p.d₁
 
 /-- The polynomial field of Eq. (1), in coordinates `(S,E,I,Q,R)`. With `f = βSI(1+δI)`,
@@ -134,7 +148,11 @@ def transferMatrix (p : Rates) : Matrix (Fin 2) (Fin 2) ℝ :=
   !![p.exposedExit, 0; -p.progression, p.infectiousExit]
 
 /-- The basic reproduction number `ρ(F V⁻¹)` of the two infected compartments, using the
-library's next-generation matrix definition. -/
+library's next-generation matrix definition. The reproduction-number interpretation uses an
+invertible `V`; the Lean definition uses the library's totalized matrix inverse for all rates.
+
+Source: Khan et al. (2021), [§2.1](https://doi.org/10.1016/j.rinp.2020.103703), for this model's
+next-generation calculation. -/
 noncomputable def R0 (p : Rates) : ℝ :=
   MathlibExt.Biology.Epidemiology.NextGenerationMatrix.R0 p.newInfectionMatrix p.transferMatrix
 
