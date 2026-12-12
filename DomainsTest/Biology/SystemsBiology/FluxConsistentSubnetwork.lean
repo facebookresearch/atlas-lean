@@ -18,6 +18,8 @@ import Mathlib.Tactic.NormNum
 
 open Domains.Biology.SystemsBiology
 
+noncomputable section
+
 private def stoich : Matrix Unit (Fin 3) ℝ := fun _ => ![1, 1, 0]
 
 private def signedMode : Fin 3 → ℝ := ![1, -1, 0]

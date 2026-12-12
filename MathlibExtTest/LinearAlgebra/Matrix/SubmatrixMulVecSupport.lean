@@ -21,11 +21,12 @@ example (S : Matrix Unit Bool ℤ) :
   intro j hj
   cases j <;> simp_all [Function.mem_support]
 
+private def singleEntry : Matrix Unit Unit ℤ := fun _ _ => 1
+
 -- Without the support hypothesis, discarding a column can change the product.
-example :
-    ((fun _ _ : Unit => (1 : ℤ)) : Matrix Unit Unit ℤ).mulVec (fun _ => 1) ≠
-      ((((fun _ _ : Unit => (1 : ℤ)) : Matrix Unit Unit ℤ).submatrix id
-        (Subtype.val : (∅ : Set Unit) → Unit)).mulVec (fun _ => 1)) := by
+example : singleEntry.mulVec (fun _ => 1) ≠
+    (singleEntry.submatrix id (Subtype.val : (∅ : Set Unit) → Unit)).mulVec (fun _ => 1) := by
   intro h
   have hh := congrFun h ()
-  simp [Matrix.mulVec, dotProduct, Matrix.submatrix] at hh
+  change (∑ _ : Unit, (1 : ℤ)) = ∑ _ : (∅ : Set Unit), (1 : ℤ) at hh
+  simp at hh

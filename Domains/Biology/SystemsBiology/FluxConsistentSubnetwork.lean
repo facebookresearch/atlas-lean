@@ -32,8 +32,8 @@ vectors `v` with `S.mulVec v = 0`, `0 ≤ v i` for `i ∈ I`, and `l ≤ v ≤ u
 Sources: N. Vlassis, M. P. Pacheco and T. Sauter, *Fast reconstruction of compact context-specific
 metabolic network models*, PLoS Computational Biology 10 (2014), Methods, Eq. (1),
 https://doi.org/10.1371/journal.pcbi.1003424. -/
-def boundedFluxModes {M R : Type*} [Fintype R] (S : Matrix M R ℝ) (I : Set R) (l u : R → ℝ) :
-    Set (R → ℝ) :=
+noncomputable def boundedFluxModes {M R : Type*} [Fintype R] (S : Matrix M R ℝ) (I : Set R)
+    (l u : R → ℝ) : Set (R → ℝ) :=
   (fluxCone S I : Set (R → ℝ)) ∩ Set.Icc l u
 
 /-- A real stoichiometric matrix `S` on finitely many reactions, with irreversible set `I` and
