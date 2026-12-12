@@ -1,6 +1,7 @@
 # PRAM and work stealing
 
-- [The structural lemma for work-stealing deques](the-structural-lemma-for-work-stealing-deques.md)
+- [Linearized execution of the non-blocking work stealer](linearized-execution-of-the-non-blocking-work-stealer.md)
+- [Structural lemma of the non-blocking work stealer](structural-lemma-of-the-non-blocking-work-stealer.md)
 
 - [Time bound for randomized work stealing](time-bound-for-randomized-work-stealing.md)
 - [Constant-time OR and maximum on a common CRCW PRAM](constant-time-or-and-maximum-on-a-common-crcw.md)
