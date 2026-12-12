@@ -62,7 +62,8 @@ solutions, about an invariant (Fenichel) slow manifold, or at `ε = 0`.
 Source: Justin Eilertsen, Wylie Stroberg and Santiago Schnell, "Characteristic, completion or
 matching timescales? An analysis of temporary boundaries in enzyme kinetics", *Journal of
 Theoretical Biology* 481 (2019), 28–43, https://doi.org/10.1016/j.jtbi.2019.01.005; read in the
-preprint arXiv:1809.03961, https://doi.org/10.48550/arXiv.1809.03961: Section 3.1 (the inner
+preprint arXiv:1809.03961v2, https://arxiv.org/abs/1809.03961v2, whose numbering is used
+throughout (v1 numbers its equations differently): Section 3.1 (the inner
 solution (16) and the characteristic timescale (17)), Section 3.2 (the slow timescale (21) and
 `ε₂ = t_c/t_s`), Section 3.5 (that `t_c` is not a matching timescale, and the matching timescale
 (39)), and Theorem 1, which the source takes from Berglund and Gentz (2006), after Gradšteĭn
@@ -78,12 +79,18 @@ section FastSlow
 variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [NormedAddCommGroup F] [NormedSpace ℝ F]
 
-/-- A solution on `[0, ∞)` of the **layer equation** `y' = g x y`: the fast subsystem with the
-slow variable frozen at `x`. -/
+/-- A solution on `[0, ∞)` of the **layer equation** `y' = g x y`: the fast subsystem of
+`x' = f x y`, `ε y' = g x y` with the slow variable frozen at `x`.
+
+Source: Eilertsen, Stroberg and Schnell, *Journal of Theoretical Biology* 481 (2019),
+28-43, read in arXiv:1809.03961v2, equations (40a)-(40b). -/
 def IsLayerSolution (g : E → F → F) (x : E) (y : ℝ → F) : Prop :=
   ∀ t, 0 ≤ t → HasDerivAt y (g x (y t)) t
 
-/-- A solution on `[0, ∞)` of the **fast–slow system** `x' = f x y`, `ε y' = g x y`. -/
+/-- A solution on `[0, ∞)` of the **fast–slow system** `x' = f x y`, `ε y' = g x y`.
+
+Source: Eilertsen, Stroberg and Schnell, *Journal of Theoretical Biology* 481 (2019),
+28-43, read in arXiv:1809.03961v2, equations (40a)-(40b). -/
 structure IsFastSlowSolution (f : E → F → E) (g : E → F → F) (ε : ℝ) (x : ℝ → E) (y : ℝ → F) :
     Prop where
   /-- The slow equation `x' = f x y`. -/
@@ -100,7 +107,12 @@ Plain Lyapunov uniform asymptotic stability is weaker and does not support the t
 `g x y = -y ^ 3` the layer solutions decay like `t ^ (-1 / 2)`, beating no exponential. Continuity
 of `h` is needed too: with two exponentially stable branches and a jump between them the
 conclusion fails, which is why the source takes `D` to be "the domain over which `h` is
-continuous". -/
+continuous".
+
+Source: Eilertsen, Stroberg and Schnell, *Journal of Theoretical Biology* 481 (2019),
+28-43, read in arXiv:1809.03961v2, Theorem 1, whose "uniformly asymptotically stable" is read
+here as uniform exponential stability, the hypothesis of Berglund and Gentz that the source
+takes the theorem from. -/
 structure UniformlyAsymptoticallyStable (g : E → F → F) (h : E → F) (D : Set E) : Prop where
   /-- `h x` is an equilibrium of the layer equation at `x`. -/
   equilibrium : ∀ x ∈ D, g x (h x) = 0
@@ -114,7 +126,10 @@ structure UniformlyAsymptoticallyStable (g : E → F → F) (h : E → F) (D : S
 
 /-- **`f`, `g` and their first two derivatives are uniformly bounded on `N`**: both joint fields
 are twice continuously differentiable on `N`, and one constant bounds them and their first two
-derivatives there. -/
+derivatives there.
+
+Source: Eilertsen, Stroberg and Schnell, *Journal of Theoretical Biology* 481 (2019),
+28-43, read in arXiv:1809.03961v2, Theorem 1. -/
 structure BoundedToSecondOrder (f : E → F → E) (g : E → F → F) (N : Set (E × F)) : Prop where
   /-- The slow field is twice continuously differentiable on `N`. -/
   contDiffOn_slow : ContDiffOn ℝ 2 (fun z : E × F => f z.1 z.2) N
@@ -125,7 +140,23 @@ structure BoundedToSecondOrder (f : E → F → E) (g : E → F → F) (N : Set 
     ‖iteratedFDerivWithin ℝ i (fun z : E × F => f z.1 z.2) N z‖ ≤ K ∧
     ‖iteratedFDerivWithin ℝ i (fun z : E × F => g z.1 z.2) N z‖ ≤ K
 
-/-- The critical manifold `M₀ = {(x, h x) : x ∈ D}`. -/
+/-- **`N` contains a uniform tube around the critical manifold**: one radius `r` serves every
+`x ∈ D`.
+
+An arbitrary open `N ⊇ M₀` is not enough. It may narrow along the manifold, leaving the fields
+unconstrained just outside it, and then the slow variable can drive the solution out of `N` and
+away from the manifold whatever `ε` is. Berglund and Gentz's neighbourhood is a tube of this
+kind.
+
+Source: Eilertsen, Stroberg and Schnell, *Journal of Theoretical Biology* 481 (2019),
+28-43, read in arXiv:1809.03961v2, Theorem 1. -/
+def IsUniformTube (h : E → F) (D : Set E) (N : Set (E × F)) : Prop :=
+  ∃ r > 0, {z : E × F | z.1 ∈ D ∧ ‖z.2 - h z.1‖ < r} ⊆ N
+
+/-- The critical manifold `M₀ = {(x, h x) : x ∈ D}`, the nullcline of the fast variable.
+
+Source: Eilertsen, Stroberg and Schnell, *Journal of Theoretical Biology* 481 (2019),
+28-43, read in arXiv:1809.03961v2, Theorem 1. -/
 def criticalManifold (h : E → F) (D : Set E) : Set (E × F) :=
   {z : E × F | z.1 ∈ D ∧ z.2 = h z.1}
 
@@ -133,19 +164,31 @@ end FastSlow
 
 section Timescales
 
-/-- The **fast (characteristic) timescale** `t_c = 1 / (k₁ (K_M + s₀))` of complex build-up. -/
+/-- The **fast (characteristic) timescale** `t_c = 1 / (k₁ (K_M + s₀))` of complex build-up.
+
+Source: Eilertsen, Stroberg and Schnell, *Journal of Theoretical Biology* 481 (2019),
+28-43, read in arXiv:1809.03961v2, equation (17). -/
 noncomputable def fastTimescale (k₁ kb k₂ s₀ : ℝ) : ℝ :=
   1 / (k₁ * (michaelisConstant k₁ kb k₂ + s₀))
 
-/-- The **slow timescale** `t_s = (K_M + s₀) / V` of substrate depletion, `V = k₂ e₀`. -/
+/-- The **slow timescale** `t_s = (K_M + s₀) / V` of substrate depletion, `V = k₂ e₀`.
+
+Source: Eilertsen, Stroberg and Schnell, *Journal of Theoretical Biology* 481 (2019),
+28-43, read in arXiv:1809.03961v2, equation (21). -/
 noncomputable def slowTimescale (k₁ kb k₂ e₀ s₀ : ℝ) : ℝ :=
   (michaelisConstant k₁ kb k₂ + s₀) / (k₂ * e₀)
 
-/-- The small parameter `ε = t_c / t_s`. -/
+/-- The small parameter `ε = t_c / t_s`.
+
+Source: Eilertsen, Stroberg and Schnell, *Journal of Theoretical Biology* 481 (2019),
+28-43, read in arXiv:1809.03961v2, the paragraph after equation (22). -/
 noncomputable def timescaleRatio (k₁ kb k₂ e₀ s₀ : ℝ) : ℝ :=
   fastTimescale k₁ kb k₂ s₀ / slowTimescale k₁ kb k₂ e₀ s₀
 
-/-- The **matching timescale** `t_c* = t_c log (t_s / t_c) = -t_c log ε`. -/
+/-- The **matching timescale** `t_c* = t_c log (t_s / t_c) = -t_c log ε`.
+
+Source: Eilertsen, Stroberg and Schnell, *Journal of Theoretical Biology* 481 (2019),
+28-43, read in arXiv:1809.03961v2, equation (39). -/
 noncomputable def matchingTimescale (k₁ kb k₂ e₀ s₀ : ℝ) : ℝ :=
   fastTimescale k₁ kb k₂ s₀ *
     Real.log (slowTimescale k₁ kb k₂ e₀ s₀ / fastTimescale k₁ kb k₂ s₀)
@@ -164,12 +207,12 @@ matching timescale, and by the relative amount `exp (-1)`, whatever the rate con
 characteristic timescale.
 
 Source: Eilertsen, Stroberg and Schnell, *Journal of Theoretical Biology* 481 (2019), 28–43,
-read in arXiv:1809.03961: equations (16), (17), (21), (39) and Theorem 1. -/
+read in arXiv:1809.03961v2: equations (16), (17), (21), (39) and Theorem 1. -/
 theorem_wanted matchingTimescale_onset_of_quasiSteadyState
     {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
     [NormedAddCommGroup F] [NormedSpace ℝ F] [FiniteDimensional ℝ F] :
     (∀ (f : E → F → E) (g : E → F → F) (h : E → F) (D : Set E) (N : Set (E × F)),
-      IsOpen N → criticalManifold h D ⊆ N →
+      IsOpen N → criticalManifold h D ⊆ N → IsUniformTube h D N →
       UniformlyAsymptoticallyStable g h D → BoundedToSecondOrder f g N →
       ∃ ε₀ b₀ b₁ Λ M : ℝ, 0 < ε₀ ∧ ε₀ ≤ 1 ∧ 0 < b₀ ∧ 0 < b₁ ∧ 0 < Λ ∧ 0 < M ∧
         ∀ ε : ℝ, 0 < ε → ε < ε₀ → ∀ (x : ℝ → E) (y : ℝ → F),
@@ -178,7 +221,6 @@ theorem_wanted matchingTimescale_onset_of_quasiSteadyState
             ‖y t - h (x t)‖ ≤ M * ‖y 0 - h (x 0)‖ * Real.exp (-Λ * t / ε) + b₁ * ε ∧
             (Λ⁻¹ * ε * |Real.log ε| ≤ t → ‖y t - h (x t)‖ ≤ (M * b₀ + b₁) * ε)) ∧
     (∀ k₁ kb k₂ e₀ s₀ : ℝ, 0 < k₁ → 0 < kb → 0 < k₂ → 0 < e₀ → 0 < s₀ →
-      fastTimescale k₁ kb k₂ s₀ = 1 / (k₁ * (michaelisConstant k₁ kb k₂ + s₀)) ∧
       slowTimescale k₁ kb k₂ e₀ s₀ =
         s₀ / mmRate (k₂ * e₀) (michaelisConstant k₁ kb k₂) s₀ ∧
       timescaleRatio k₁ kb k₂ e₀ s₀ =
