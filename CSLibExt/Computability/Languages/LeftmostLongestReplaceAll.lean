@@ -26,12 +26,10 @@ namespace Cslib.ReplaceAllWanted
 
 open Cslib.Language.ReplaceAll
 
-variable {α : Type*}
-
-private def longest [DecidableEq α] (e : RegularExpression α) (u : List α) : ℕ :=
+private def longest {α : Type*} [DecidableEq α] (e : RegularExpression α) (u : List α) : ℕ :=
   Nat.findGreatest (fun k => u.take k ∈ e.matches') u.length
 
-private theorem longest_eq [DecidableEq α] (e : RegularExpression α) (p t : List α)
+private theorem longest_eq {α : Type*} [DecidableEq α] (e : RegularExpression α) (p t : List α)
     (hm : p ∈ e.matches') (hmax : ∀ q : List α, q <+: t → q ≠ [] → p ++ q ∉ e.matches') :
     longest e (p ++ t) = p.length := by
   apply Nat.findGreatest_eq_iff.mpr
@@ -44,7 +42,7 @@ private theorem longest_eq [DecidableEq α] (e : RegularExpression α) (p t : Li
   apply hmax (t.take (n - p.length)) (List.take_prefix _ _) (by rintro h; simp [h] at hpos)
   simpa only [List.take_append, List.take_of_length_le hn.le] using hmatch
 
-private def scan [DecidableEq α] (e : RegularExpression α) (v u : List α) : List α :=
+private def scan {α : Type*} [DecidableEq α] (e : RegularExpression α) (v u : List α) : List α :=
   let k := longest e u
   if [] ∈ e.matches' then
     if ht : k < u.length then
@@ -61,15 +59,16 @@ private def scan [DecidableEq α] (e : RegularExpression α) (v u : List α) : L
     v ++ scan e v (u.drop k)
 termination_by u.length
 
-private theorem scan_skip [DecidableEq α] (e : RegularExpression α) (v t : List α) (a : α)
-    (h : a :: t ∉ e.matches' * (⊤ : Language α)) : scan e v (a :: t) = a :: scan e v t := by
+private theorem scan_skip {α : Type*} [DecidableEq α] (e : RegularExpression α)
+    (v t : List α) (a : α) (h : a :: t ∉ e.matches' * (⊤ : Language α)) :
+    scan e v (a :: t) = a :: scan e v t := by
   have hn : [] ∉ e.matches' := fun he => h (Language.mem_mul.2 ⟨[], he, a :: t, trivial, rfl⟩)
   have hk : longest e (a :: t) = 0 := Nat.findGreatest_eq_zero_iff.2 fun {n} _ _ hm =>
     h (Language.mem_mul.2 ⟨_, hm, _, trivial, List.take_append_drop n (a :: t)⟩)
   rw [scan.eq_def]
   simp [hn, hk]
 
-private theorem copy_prefix [DecidableEq α] (e : RegularExpression α) (v p w : List α)
+private theorem copy_prefix {α : Type*} [DecidableEq α] (e : RegularExpression α) (v p w : List α)
     (h : ∀ q : List α, q <+: p → q ≠ p → (p ++ w).drop q.length ∉ e.matches' * (⊤ : Language α)) :
     scan e v (p ++ w) = p ++ scan e v w := by
   induction p with
@@ -83,7 +82,7 @@ private theorem copy_prefix [DecidableEq α] (e : RegularExpression α) (v p w :
     intro q hq hne
     simpa using h (a :: q) ((List.cons_prefix_cons).2 ⟨rfl, hq⟩) (by simpa using hne)
 
-private theorem scan_spec [Finite α] [DecidableEq α] :
+private theorem scan_spec {α : Type*} [Finite α] [DecidableEq α] :
     ReplaceAllSpec (fun (u : List α) e v => scan e v u) := by
   refine ⟨?_, ?_, ?_, ?_⟩
   · intro u v e h
