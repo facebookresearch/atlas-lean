@@ -37,8 +37,8 @@ private theorem countLaw : HasLaw (fun _ : ℕ → ℝ => (0 : ℕ)) (poissonMea
   apply Measure.ext_of_singleton
   intro k
   rcases k with _ | k
-  · simp [Measure.dirac_apply, poissonMeasure_singleton]
-  · simp [Measure.dirac_apply, poissonMeasure_singleton, indicator]
+  · simp [poissonMeasure_singleton]
+  · simp [poissonMeasure_singleton, indicator]
 
 -- Concrete counterexample in a Gaussian null model: both sides accept the empty mean, while
 -- substituting zero in the one-tailed sampling function gives one half.
@@ -56,6 +56,24 @@ example : lengths.real {ω | meanLength (fun _ => 0) (fun i x => x i) ω ∈ Icc
   have h := isNullModel_infinitePi
   simpa [poissonMeasure_real_singleton] using
     prob_meanLength_mem_Icc_corrected h (by norm_num) (δ := 0) (by norm_num) countLaw
+
+-- With positive radius, zero is below the upper cutoff and above the lower cutoff. With a
+-- lower cutoff above zero, the one-tailed correction instead subtracts half of the mass.
+example : lengths.real {ω | meanLength (fun _ => 0) (fun i x => x i) ω ≤ 1} =
+    confidenceProbOneTailed 0 2 1 + 1 / 2 := by
+  have e := prob_meanLength_le_corrected isNullModel_infinitePi (by norm_num) 1 countLaw
+  norm_num [poissonMeasure_real_singleton] at e ⊢
+  exact e
+
+-- At positive Poisson rate the mass at zero is exp(-1). With mean 2 and radius 1 the
+-- insertion interval [1, ∞) excludes zero, so its correction has the opposite sign.
+example {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
+    {K : Ω → ℕ} {L : ℕ → Ω → ℝ} (h : IsNullModel P K L 2 1)
+    (hr : HasLaw K (poissonMeasure 1) P) :
+    P.real {ω | 1 ≤ meanLength K L ω} = confidenceProbOneTailed 1 1 1 - Real.exp (-1) / 2 := by
+  have e := prob_le_meanLength_corrected h (by norm_num) 1 hr
+  norm_num [poissonMeasure_real_singleton] at e
+  linarith
 
 -- A cutoff just above the empty mean and a cutoff at the empty mean have opposite outcomes.
 example : lengths.real {ω | 1 ≤ meanLength (fun _ => 0) (fun i x => x i) ω} = 0 ∧

@@ -39,7 +39,7 @@ theorem hasLaw_meanLength_zeroSpanners {Ω : Type*} [MeasurableSpace Ω] {P : Me
     [IsFiniteMeasure P] {K : Ω → ℕ} (hK : Measurable K) (L : ℕ → Ω → ℝ)
     (h0 : P (K ⁻¹' {0}) ≠ 0) :
     HasLaw (meanLength K L) (Measure.dirac 0) P[|K ⁻¹' {0}] := by
-  letI := cond_isProbabilityMeasure h0
+  let := cond_isProbabilityMeasure h0
   have hc : HasLaw (fun _ : Ω => (0 : ℝ)) (Measure.dirac 0) P[|K ⁻¹' {0}] :=
     ⟨measurable_const.aemeasurable, by simp [Measure.map_const]⟩
   apply hc.congr
@@ -111,7 +111,7 @@ theorem prob_meanLength_le_corrected {Ω : Type*} [MeasurableSpace Ω] {P : Meas
     (f := samplingProbOneTailed s δ) fun _ hk hk' => cond_real_meanLength_le h hs hk hk' δ
   rw [show {ω | meanLength K L ω ≤ μ + δ} = meanLength K L ⁻¹' Iic (μ + δ) from rfl, e,
     confidenceProbOneTailed_eq_add]
-  by_cases hb : 0 ≤ μ + δ <;> simp [measureReal_def, Measure.dirac_apply, indicator, hb] <;> ring
+  by_cases hb : 0 ≤ μ + δ <;> simp [measureReal_def, indicator, hb] <;> ring
 
 /-- Under the Gaussian null model with positive standard deviation and Poisson count of rate
 `r`, the probability that the mean length is at least `μ − δ` is the standard one-tailed
@@ -128,7 +128,7 @@ theorem prob_le_meanLength_corrected {Ω : Type*} [MeasurableSpace Ω] {P : Meas
     (f := samplingProbOneTailed s δ) fun _ hk hk' => cond_real_le_meanLength h hs hk hk' δ
   rw [show {ω | μ - δ ≤ meanLength K L ω} = meanLength K L ⁻¹' Ici (μ - δ) from rfl, e,
     confidenceProbOneTailed_eq_add]
-  by_cases hb : μ - δ ≤ 0 <;> simp [measureReal_def, Measure.dirac_apply, indicator, hb] <;> ring
+  by_cases hb : μ - δ ≤ 0 <;> simp [measureReal_def, indicator, hb] <;> ring
 
 /-- Under the Gaussian null model with positive standard deviation and Poisson count of rate
 `r`, the probability of the closed interval `[μ − δ, μ + δ]` for `δ ≥ 0` equals the symmetric
@@ -148,6 +148,6 @@ theorem prob_meanLength_mem_Icc_corrected {Ω : Type*} [MeasurableSpace Ω] {P :
       meanLength K L ⁻¹' Icc (μ - δ) (μ + δ) from rfl, e, confidenceProbTwoTailed_eq_tsum_succ]
   by_cases hb : (0 : ℝ) ∈ Icc (μ - δ) (μ + δ) <;>
     simp only [measureReal_def, Measure.dirac_apply, indicator, hb, ↓reduceIte, Pi.one_apply,
-      ENNReal.toReal_one, ENNReal.toReal_zero, mul_one, mul_zero, add_zero, zero_add, add_comm]
+      ENNReal.toReal_one, ENNReal.toReal_zero, mul_one, mul_zero, zero_add, add_comm]
 
 end Domains.Biology.Bioinformatics.InsertLength
