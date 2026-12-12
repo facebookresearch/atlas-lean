@@ -1,0 +1,317 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import MathlibExt.Analysis.Convex.EllPosition.Euclidean
+
+/-!
+# John's theorem: a Euclidean structure at distance `√n` from a norm
+
+For a norm `N` on an `n`-dimensional real inner product space `E` (`n ≥ 2`) with a dual
+function `H` that norms it, there is a linear isomorphism `S` with `N x ≤ ‖S x‖ ≤ √n N x`.
+
+The proof is F. John's: take a linear map `T₀` of maximal determinant among those mapping the
+Euclidean unit ball into the unit ball of `N`. If some `x` had `‖T₀⁻¹ x‖ > √n N x`, the
+map `T₀ (β + (α - β) v vᵀ)` with `v = T₀⁻¹ x / ‖T₀⁻¹ x‖`, `α² = 1 + s`, `β² = 1 - s p`
+(`p = q / (1 - q)`, `q = N x² / ‖T₀⁻¹ x‖² < 1 / n`) would still map the Euclidean ball into
+the unit ball of `N` (checked against the dual functionals), but would have determinant
+`α β^{n-1} > 1` times that of `T₀`.
+
+## References
+
+* F. John, *Extremum problems with inequalities as subsidiary conditions*, Studies and Essays
+  presented to R. Courant, 1948.
+* K. Ball, *An elementary introduction to modern convex geometry*, Flavors of Geometry,
+  MSRI Publ. 31, 1997.
+-/
+
+@[expose] public section
+
+namespace MathlibExt.ConvexBody
+
+set_option autoImplicit false
+
+open Module Matrix
+open scoped RealInnerProductSpace
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+
+/-- The rank-one perturbation `β + (α - β) v vᵀ` of a multiple of the identity. -/
+noncomputable def rankOnePerturb (v : E) (α β : ℝ) : E →L[ℝ] E :=
+  β • ContinuousLinearMap.id ℝ E + (α - β) • (innerSL ℝ v).smulRight v
+
+omit [FiniteDimensional ℝ E] in
+/-- `(β + (α - β) v vᵀ) u = β u + (α - β) ⟪v, u⟫ v`. -/
+theorem rankOnePerturb_apply (v : E) (α β : ℝ) (u : E) :
+    rankOnePerturb v α β u = β • u + ((α - β) * ⟪v, u⟫) • v := by
+  simp [rankOnePerturb, smul_smul]
+
+/-- `det (β + (α - β) v vᵀ) = α β^{n-1}` for a unit vector `v` and `β > 0`. -/
+theorem det_rankOnePerturb (hn : 1 ≤ finrank ℝ E) {v : E} (hv : ‖v‖ = 1) (α : ℝ) {β : ℝ}
+    (hβ : 0 < β) :
+    LinearMap.det (rankOnePerturb v α β : E →ₗ[ℝ] E) = α * β ^ (finrank ℝ E - 1) := by
+  set b := stdOrthonormalBasis ℝ E
+  set c : Fin (finrank ℝ E) → ℝ := fun i ↦ ⟪b i, v⟫ with hc
+  set c' : Fin (finrank ℝ E) → ℝ := fun i ↦ β⁻¹ * (α - β) * ⟪b i, v⟫ with hc'
+  have hentry : ∀ i j, (β • (1 + replicateCol Unit c' * replicateRow Unit c) :
+      Matrix (Fin (finrank ℝ E)) (Fin (finrank ℝ E)) ℝ) i j =
+        β * ((if i = j then 1 else 0) + c' i * c j) := by
+    intro i j
+    simp [Matrix.mul_apply, Matrix.one_apply]
+  have hM : LinearMap.toMatrix b.toBasis b.toBasis (rankOnePerturb v α β : E →ₗ[ℝ] E) =
+      β • (1 + replicateCol Unit c' * replicateRow Unit c) := by
+    ext i j
+    rw [LinearMap.toMatrix_apply, OrthonormalBasis.coe_toBasis_repr_apply,
+      OrthonormalBasis.coe_toBasis, b.repr_apply_apply, ContinuousLinearMap.coe_coe,
+      rankOnePerturb_apply, hentry i j]
+    simp only [inner_add_right, real_inner_smul_right, hc, hc']
+    rw [orthonormal_iff_ite.1 b.orthonormal i j, real_inner_comm (b j) v]
+    field_simp
+  rw [← LinearMap.det_toMatrix b.toBasis, hM, det_smul, Fintype.card_fin,
+    det_one_add_replicateCol_mul_replicateRow]
+  have hsum : c ⬝ᵥ c' = β⁻¹ * (α - β) := by
+    simp only [dotProduct, hc, hc']
+    have : ∑ i, ⟪b i, v⟫ * ⟪b i, v⟫ = 1 := by
+      have h := b.sum_inner_mul_inner v v
+      rw [real_inner_self_eq_norm_sq, hv, one_pow] at h
+      rw [← h]
+      exact Finset.sum_congr rfl fun i _ ↦ by rw [real_inner_comm (b i) v]
+    calc ∑ i, ⟪b i, v⟫ * (β⁻¹ * (α - β) * ⟪b i, v⟫)
+        = β⁻¹ * (α - β) * ∑ i, ⟪b i, v⟫ * ⟪b i, v⟫ := by
+          rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun i _ ↦ by ring
+      _ = β⁻¹ * (α - β) := by rw [this, mul_one]
+  rw [hsum]
+  obtain ⟨k, hk⟩ : ∃ k, finrank ℝ E = k + 1 := ⟨finrank ℝ E - 1, by omega⟩
+  rw [hk, Nat.add_sub_cancel, pow_succ]
+  field_simp
+  ring
+
+omit [FiniteDimensional ℝ E] in
+/-- The norm estimate for the rank-one perturbation: if `‖w‖ ≤ 1`, `⟪v, w⟫² ≤ q`,
+`β² ≤ α²` and `β² + (α² - β²) q = 1`, then `‖(β + (α - β) v vᵀ) w‖ ≤ 1`. -/
+theorem norm_rankOnePerturb_le {v w : E} (hv : ‖v‖ = 1) {α β q : ℝ} (hαβ : β ^ 2 ≤ α ^ 2)
+    (hkey : β ^ 2 + (α ^ 2 - β ^ 2) * q = 1) (hw : ‖w‖ ≤ 1) (hvw : ⟪v, w⟫ ^ 2 ≤ q) :
+    ‖rankOnePerturb v α β w‖ ≤ 1 := by
+  have h1 : ‖rankOnePerturb v α β w‖ ^ 2 = β ^ 2 * ‖w‖ ^ 2 + (α ^ 2 - β ^ 2) * ⟪v, w⟫ ^ 2 := by
+    rw [rankOnePerturb_apply, norm_add_sq_real, norm_smul, norm_smul, real_inner_smul_left,
+      real_inner_smul_right, hv, Real.norm_eq_abs, Real.norm_eq_abs, mul_pow, mul_pow, sq_abs,
+      sq_abs, real_inner_comm w v]
+    ring
+  have hw2 : ‖w‖ ^ 2 ≤ 1 := by
+    nlinarith [norm_nonneg w]
+  have h2 : β ^ 2 * ‖w‖ ^ 2 ≤ β ^ 2 * 1 := mul_le_mul_of_nonneg_left hw2 (sq_nonneg _)
+  have h3 : (α ^ 2 - β ^ 2) * ⟪v, w⟫ ^ 2 ≤ (α ^ 2 - β ^ 2) * q :=
+    mul_le_mul_of_nonneg_left hvw (sub_nonneg.2 hαβ)
+  have h4 : ‖rankOnePerturb v α β w‖ ^ 2 ≤ 1 := by rw [h1]; linarith
+  exact (pow_le_one_iff_of_nonneg (norm_nonneg _) two_ne_zero).1 h4
+
+omit [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] in
+/-- The parameters of John's perturbation: if `2 ≤ n` and `0 < q < 1 / n`, there are `α`, `β`
+with `β > 0`, `β² ≤ α²`, `β² + (α² - β²) q = 1` and `α β^{n-1} > 1`. -/
+theorem exists_john_params (n : ℕ) (hn : 2 ≤ n) {q : ℝ} (hq0 : 0 < q) (hqn : q * n < 1) :
+    ∃ α β : ℝ, 0 < β ∧ β ^ 2 ≤ α ^ 2 ∧ β ^ 2 + (α ^ 2 - β ^ 2) * q = 1 ∧
+      1 < α * β ^ (n - 1) := by
+  have hnR : (2 : ℝ) ≤ n := by exact_mod_cast hn
+  have hq1 : q < 1 / 2 := by
+    rw [lt_div_iff₀ (by norm_num : (0 : ℝ) < 2)]; nlinarith
+  have h1q : (1 : ℝ) - q ≠ 0 := by linarith
+  set p := q / (1 - q) with hp
+  have hp0 : 0 < p := div_pos hq0 (by linarith)
+  set m : ℝ := (n : ℝ) - 1 with hm
+  have hm1 : 1 ≤ m := by rw [hm]; linarith
+  have hpn : m * p < 1 := by
+    rw [hp, hm, mul_div_assoc', div_lt_one (by linarith)]; nlinarith
+  set s := (1 - m * p) / (2 * m) with hs
+  have hs0 : 0 < s := div_pos (by linarith) (by linarith)
+  have hsm : s * m = (1 - m * p) / 2 := by rw [hs]; field_simp
+  have hsp : s * p < 1 := by
+    have : s * p ≤ s * (m * p) :=
+      mul_le_mul_of_nonneg_left (le_mul_of_one_le_left hp0.le hm1) hs0.le
+    nlinarith
+  refine ⟨√(1 + s), √(1 - s * p), Real.sqrt_pos.2 (by linarith), ?_, ?_, ?_⟩
+  · rw [Real.sq_sqrt (by linarith), Real.sq_sqrt (by linarith)]; nlinarith
+  · rw [Real.sq_sqrt (by linarith), Real.sq_sqrt (by linarith), hp]
+    field_simp
+    ring
+  · have hα := Real.sqrt_nonneg (1 + s)
+    have hβ := Real.sqrt_nonneg (1 - s * p)
+    have hpos : 0 ≤ √(1 + s) * √(1 - s * p) ^ (n - 1) := by positivity
+    have hsq : 1 < (√(1 + s) * √(1 - s * p) ^ (n - 1)) ^ 2 := by
+      rw [mul_pow, ← pow_mul, mul_comm (n - 1) 2, pow_mul, Real.sq_sqrt (by linarith),
+        Real.sq_sqrt (by linarith)]
+      have hb := one_add_mul_le_pow (show (-2 : ℝ) ≤ -(s * p) by linarith) (n - 1)
+      have hcast : ((n - 1 : ℕ) : ℝ) = m := by
+        rw [hm, Nat.cast_sub (by omega), Nat.cast_one]
+      rw [hcast] at hb
+      have h4 : 1 < (1 + s) * (1 + m * -(s * p)) := by
+        have e : (1 + s) * (1 + m * -(s * p)) = 1 + s * ((1 - m * p) - (s * m) * p) := by ring
+        rw [e, hsm]
+        have : 0 < (1 - m * p) - (1 - m * p) / 2 * p := by nlinarith
+        nlinarith
+      calc (1 : ℝ) < (1 + s) * (1 + m * -(s * p)) := h4
+        _ ≤ (1 + s) * (1 + -(s * p)) ^ (n - 1) :=
+            mul_le_mul_of_nonneg_left hb (by linarith)
+        _ = (1 + s) * (1 - s * p) ^ (n - 1) := by ring_nf
+    nlinarith
+
+namespace DualGauges
+
+variable (D : DualGauges E)
+
+/-- A linear map of maximal determinant mapping the Euclidean unit ball into the unit ball of
+`N` exists and has positive determinant. -/
+theorem exists_max_det (hlow : ∃ c > 0, ∀ x, c * ‖x‖ ≤ D.N x) :
+    ∃ T₀ : E →L[ℝ] E, (∀ u, D.N (T₀ u) ≤ ‖u‖) ∧ 0 < T₀.det ∧
+      ∀ T : E →L[ℝ] E, (∀ u, D.N (T u) ≤ ‖u‖) → T.det ≤ T₀.det := by
+  obtain ⟨c, hc, hlowc⟩ := hlow
+  obtain ⟨C, hC, hleC⟩ := D.N_le
+  let 𝒯 : Set (E →L[ℝ] E) := {T | ∀ u, D.N (T u) ≤ ‖u‖}
+  have h𝒯closed : IsClosed 𝒯 := by
+    have : 𝒯 = ⋂ u : E, {T : E →L[ℝ] E | D.N (T u) ≤ ‖u‖} := by ext T; simp [𝒯]
+    rw [this]
+    exact isClosed_iInter fun u ↦ isClosed_le
+      (D.N_cont.comp (ContinuousLinearMap.apply ℝ E u).continuous) continuous_const
+  have h𝒯bdd : Bornology.IsBounded 𝒯 := by
+    refine (Metric.isBounded_closedBall (x := (0 : E →L[ℝ] E)) (r := c⁻¹)).subset ?_
+    intro T hT
+    rw [Metric.mem_closedBall, dist_zero_right]
+    refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun u ↦ ?_
+    have h1 : ‖T u‖ ≤ ‖u‖ / c := (le_div_iff₀' hc).2 ((hlowc (T u)).trans (hT u))
+    calc ‖T u‖ ≤ ‖u‖ / c := h1
+      _ = c⁻¹ * ‖u‖ := by ring
+  have h𝒯compact : IsCompact 𝒯 := Metric.isCompact_of_isClosed_isBounded h𝒯closed h𝒯bdd
+  set ε : ℝ := (C + 1)⁻¹ with hε
+  have hε0 : 0 < ε := by positivity
+  have hεmem : ε • ContinuousLinearMap.id ℝ E ∈ 𝒯 := by
+    intro u
+    change D.N (ε • u) ≤ ‖u‖
+    rw [D.N_smul _ _ hε0.le]
+    calc ε * D.N u ≤ ε * ((C + 1) * ‖u‖) :=
+          mul_le_mul_of_nonneg_left ((hleC u).trans (by nlinarith [norm_nonneg u])) hε0.le
+      _ = ‖u‖ := by rw [hε, ← mul_assoc, inv_mul_cancel₀ (by positivity), one_mul]
+  obtain ⟨T₀, hT₀, hmax⟩ := h𝒯compact.exists_isMaxOn ⟨_, hεmem⟩
+    ContinuousLinearMap.continuous_det.continuousOn
+  have hdetε : (ε • ContinuousLinearMap.id ℝ E).det = ε ^ finrank ℝ E := by
+    change LinearMap.det ((ε • ContinuousLinearMap.id ℝ E : E →L[ℝ] E) : E →ₗ[ℝ] E) = _
+    rw [ContinuousLinearMap.toLinearMap_smul, LinearMap.det_smul]
+    simp
+  refine ⟨T₀, hT₀, ?_, fun T hT ↦ isMaxOn_iff.1 hmax T hT⟩
+  have := isMaxOn_iff.1 hmax _ hεmem
+  rw [hdetε] at this
+  exact lt_of_lt_of_le (pow_pos hε0 _) this
+
+/-- **John's perturbation step.** If `T₀` maps the Euclidean ball into the unit ball of `N`
+with maximal determinant, then every `y` with `N y ≤ 1` and `y = T₀ x` has `‖x‖ ≤ √n`. -/
+theorem norm_le_sqrt_of_max_det (hn : 2 ≤ finrank ℝ E)
+    (hnorm : ∀ x, ∀ t < D.N x, ∃ z, D.H z ≤ 1 ∧ t < ⟪x, z⟫) {T₀ : E →L[ℝ] E}
+    (hT₀ : ∀ u, D.N (T₀ u) ≤ ‖u‖) (hdet0 : 0 < T₀.det)
+    (hmax : ∀ T : E →L[ℝ] E, (∀ u, D.N (T u) ≤ ‖u‖) → T.det ≤ T₀.det) {x : E}
+    (hx : D.N (T₀ x) ≤ 1) : ‖x‖ ≤ √(finrank ℝ E : ℝ) := by
+  by_contra hcon
+  push Not at hcon
+  set a := ‖x‖ with ha
+  have ha0 : 0 < a := lt_of_le_of_lt (Real.sqrt_nonneg _) hcon
+  have ha2 : (finrank ℝ E : ℝ) < a ^ 2 := by
+    have := pow_lt_pow_left₀ hcon (Real.sqrt_nonneg _) two_ne_zero
+    rwa [Real.sq_sqrt (by positivity)] at this
+  set v := a⁻¹ • x with hvdef
+  have hv : ‖v‖ = 1 := by
+    rw [hvdef, norm_smul, Real.norm_eq_abs, abs_of_pos (inv_pos.2 ha0), ← ha,
+      inv_mul_cancel₀ ha0.ne']
+  set q := (a ^ 2)⁻¹ with hq
+  have hq0 : 0 < q := by positivity
+  have hqn : q * finrank ℝ E < 1 := by
+    rw [hq, inv_mul_lt_iff₀ (by positivity), mul_one]; exact ha2
+  obtain ⟨α, β, hβ0, hαβ, hkey, hdetgt⟩ := exists_john_params (finrank ℝ E) hn hq0 hqn
+  set Tp := rankOnePerturb v α β with hTp
+  have hTpsymm : ∀ u w, ⟪Tp u, w⟫ = ⟪u, Tp w⟫ := fun u w ↦ by
+    rw [hTp, rankOnePerturb_apply, rankOnePerturb_apply]
+    simp only [inner_add_left, inner_add_right, real_inner_smul_left, real_inner_smul_right]
+    rw [real_inner_comm u v]
+    ring
+  have hT₁ : ∀ u, D.N ((T₀ ∘L Tp) u) ≤ ‖u‖ := by
+    intro u
+    by_contra hu
+    push Not at hu
+    obtain ⟨z, hz, hzu⟩ := hnorm _ _ hu
+    set w := ContinuousLinearMap.adjoint T₀ z with hw
+    have hwz : ∀ y, ⟪T₀ y, z⟫ = ⟪y, w⟫ := fun y ↦ by
+      rw [hw, ContinuousLinearMap.adjoint_inner_right]
+    have hw1 : ‖w‖ ≤ 1 := by
+      have h1 : ‖w‖ ^ 2 ≤ ‖w‖ := by
+        rw [← real_inner_self_eq_norm_sq, ← hwz]
+        calc ⟪T₀ w, z⟫ ≤ D.N (T₀ w) * D.H z := D.inner_le _ _
+          _ ≤ ‖w‖ * 1 := mul_le_mul (hT₀ w) hz (D.H_nonneg _) (norm_nonneg _)
+          _ = ‖w‖ := mul_one _
+      nlinarith [norm_nonneg w]
+    have hvw : ⟪v, w⟫ ^ 2 ≤ q := by
+      have h1 : ⟪v, w⟫ = a⁻¹ * ⟪T₀ x, z⟫ := by
+        rw [hwz, hvdef, real_inner_smul_left]
+      have h2 : |⟪T₀ x, z⟫| ≤ 1 := by
+        have := D.abs_inner_le (T₀ x) z
+        calc |⟪T₀ x, z⟫| ≤ D.N (T₀ x) * D.H z := this
+          _ ≤ 1 * 1 := mul_le_mul hx hz (D.H_nonneg _) zero_le_one
+          _ = 1 := mul_one _
+      have h3 : ⟪T₀ x, z⟫ ^ 2 ≤ 1 := by
+        exact (sq_le_one_iff_abs_le_one _).2 h2
+      rw [h1, mul_pow, hq, inv_pow]
+      calc (a ^ 2)⁻¹ * ⟪T₀ x, z⟫ ^ 2 ≤ (a ^ 2)⁻¹ * 1 :=
+            mul_le_mul_of_nonneg_left h3 (by positivity)
+        _ = (a ^ 2)⁻¹ := mul_one _
+    have h3 : ⟪(T₀ ∘L Tp) u, z⟫ ≤ ‖u‖ := by
+      rw [ContinuousLinearMap.comp_apply, hwz, hTpsymm]
+      calc ⟪u, Tp w⟫ ≤ ‖u‖ * ‖Tp w‖ := real_inner_le_norm _ _
+        _ ≤ ‖u‖ * 1 := mul_le_mul_of_nonneg_left
+            (norm_rankOnePerturb_le hv hαβ hkey hw1 hvw) (norm_nonneg _)
+        _ = ‖u‖ := mul_one _
+    linarith
+  have hdetTp : Tp.det = α * β ^ (finrank ℝ E - 1) := by
+    change LinearMap.det (Tp : E →ₗ[ℝ] E) = _
+    rw [hTp, det_rankOnePerturb (by omega) hv α hβ0]
+  have hdetT₁ : (T₀ ∘L Tp).det = T₀.det * Tp.det := by
+    change LinearMap.det ((T₀ : E →ₗ[ℝ] E) ∘ₗ (Tp : E →ₗ[ℝ] E)) = _
+    rw [LinearMap.det_comp]
+  have h := hmax _ hT₁
+  rw [hdetT₁, hdetTp] at h
+  have : T₀.det * 1 < T₀.det * (α * β ^ (finrank ℝ E - 1)) :=
+    mul_lt_mul_of_pos_left hdetgt hdet0
+  linarith
+
+/-- **John's theorem.** If `n ≥ 2`, `N ≥ c ‖·‖` for some `c > 0` and `H` norms `N`
+(every `t < N x` is exceeded by some `⟪x, z⟫` with `H z ≤ 1`), there is a linear isomorphism
+`S` with `N x ≤ ‖S x‖ ≤ √n N x`. -/
+theorem exists_euclidean_sqrt (hn : 2 ≤ finrank ℝ E) (hlow : ∃ c > 0, ∀ x, c * ‖x‖ ≤ D.N x)
+    (hnorm : ∀ x, ∀ t < D.N x, ∃ z, D.H z ≤ 1 ∧ t < ⟪x, z⟫) :
+    ∃ S : E ≃L[ℝ] E, (∀ x, D.N x ≤ ‖S x‖) ∧
+      ∀ x, ‖S x‖ ≤ √(finrank ℝ E : ℝ) * D.N x := by
+  obtain ⟨c, hc, hlowc⟩ := hlow
+  obtain ⟨T₀, hT₀, hdet0, hmax⟩ := D.exists_max_det ⟨c, hc, hlowc⟩
+  let T₀e : E ≃L[ℝ] E :=
+    (LinearMap.equivOfDetNeZero (T₀ : E →ₗ[ℝ] E) hdet0.ne').toContinuousLinearEquiv
+  have hT₀e : ∀ x, T₀e x = T₀ x := fun _ ↦ rfl
+  refine ⟨T₀e.symm, fun x ↦ ?_, fun x ↦ ?_⟩
+  · have := hT₀ (T₀e.symm x)
+    rwa [← hT₀e, ContinuousLinearEquiv.apply_symm_apply] at this
+  rcases (D.N_nonneg x).lt_or_eq with hx0 | hx0
+  · have h1 : D.N (T₀ ((D.N x)⁻¹ • T₀e.symm x)) ≤ 1 := by
+      rw [map_smul, ← hT₀e, ContinuousLinearEquiv.apply_symm_apply,
+        D.N_smul _ _ (inv_nonneg.2 hx0.le), inv_mul_cancel₀ hx0.ne']
+    have h2 := D.norm_le_sqrt_of_max_det hn hnorm hT₀ hdet0 hmax h1
+    rw [norm_smul, Real.norm_eq_abs, abs_of_pos (inv_pos.2 hx0), inv_mul_le_iff₀ hx0] at h2
+    linarith
+  · have hx : x = 0 := by
+      have := hlowc x
+      rw [← hx0] at this
+      have : ‖x‖ = 0 := le_antisymm (by nlinarith [norm_nonneg x]) (norm_nonneg x)
+      exact norm_eq_zero.1 this
+    rw [hx, map_zero, norm_zero, D.N_zero, mul_zero]
+
+end DualGauges
+
+end MathlibExt.ConvexBody
