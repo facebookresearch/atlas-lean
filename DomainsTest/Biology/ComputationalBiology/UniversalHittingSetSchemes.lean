@@ -19,8 +19,8 @@ import Mathlib.Tactic.NormNum
 
 Concrete checks, by unfolding the definitions, of the contexts selecting a new position for
 binary selection schemes with windows `2` and `3`, the root of unity `r = e^{2πi/w}`, the modified
-Mykkeltveit embedding, rotations and successors of words, and Mykkeltveit sets of binary words
-of length `2`, where `r = -1` and `P(x₀ x₁) = x₁ - x₀`.
+Mykkeltveit embedding, rotations, successors and alphabet complements of words, and Mykkeltveit sets
+of binary words of length `2`, where `r = -1` and `P(x₀ x₁) = x₁ - x₀`.
 -/
 
 @[expose] public section
@@ -118,6 +118,21 @@ example : mykkeltveitPosition (![1, 0, 0, 0] : Fin 4 → Fin 2) = Complex.I := b
   rw [mykkeltveitPosition, Fin.sum_univ_four, unitRoot_four]
   simp
 
+example : mykkeltveitPosition (wordComplement (![1, 0] : Fin 2 → Fin 2)) =
+    -mykkeltveitPosition (![1, 0] : Fin 2 → Fin 2) :=
+  mykkeltveitPosition_wordComplement (by norm_num) _
+
+example : (mykkeltveitPosition (wordComplement (![1, 0] : Fin 2 → Fin 2))).im =
+    -(mykkeltveitPosition (![1, 0] : Fin 2 → Fin 2)).im :=
+  mykkeltveitPosition_wordComplement_im (by norm_num) _
+
+example : mykkeltveitPosition (wordComplement (![1, 1] : Fin 2 → Fin 2)) = 0 ↔
+    mykkeltveitPosition (![1, 1] : Fin 2 → Fin 2) = 0 :=
+  mykkeltveitPosition_wordComplement_eq_zero_iff (by norm_num) _
+
+example (x : Fin 0 → Fin 0) :
+    mykkeltveitPosition (wordComplement x) = -mykkeltveitPosition x := by simp
+
 /-! ### Rotations and successors -/
 
 example : rotateLeft (![0, 1, 2] : Fin 3 → Fin 3) = ![1, 2, 0] := by
@@ -150,6 +165,27 @@ example : successor (![0, 1, 2] : Fin 3 → Fin 3) 1 ≠ ![1, 2, 2] := by
   have := congrFun h 2
   revert this
   decide
+
+/-! ### Alphabet complements -/
+
+example : wordComplement (![0, 1, 2] : Fin 3 → Fin 3) = ![2, 1, 0] := by
+  funext i
+  fin_cases i <;> rfl
+
+example (x : Fin 4 → Fin 3) : wordComplement (wordComplement x) = x := by
+  simp
+
+theorem arc_zero_one_one_two :
+    IsDeBruijnArc (![0, 1] : Fin 2 → Fin 3) (![1, 2] : Fin 2 → Fin 3) := by
+  intro i hi
+  fin_cases i
+  · rfl
+  · change 1 + 1 < 2 at hi
+    omega
+
+example : IsDeBruijnArc (wordComplement (![0, 1] : Fin 2 → Fin 3))
+    (wordComplement (![1, 2] : Fin 2 → Fin 3)) :=
+  IsDeBruijnArc.wordComplement arc_zero_one_one_two
 
 /-! ### Mykkeltveit sets of binary words of length `2` -/
 
