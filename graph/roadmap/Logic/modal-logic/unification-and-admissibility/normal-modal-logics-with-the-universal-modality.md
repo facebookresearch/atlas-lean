@@ -14,6 +14,10 @@ and is closed under modus ponens, the necessitation rules $\varphi / \Box\varphi
 
 **Semantics.** A frame is a directed graph $\mathfrak{F} = (W, R)$ and a model adds a valuation $\mathfrak{V}$ sending each variable to a subset of $W$. Truth of $\Box\psi$ at $x$ means truth of $\psi$ at every $y$ with $x R y$; truth of $\forall\psi$ at $x$ means truth of $\psi$ at every $y \in W$. A formula is valid in a frame when it is true at every point of every model on that frame. $\mathbf{K}_u$ is the set of formulas valid in all frames and $\mathbf{K4}_u$ the set of formulas valid in all transitive frames; satisfiability is EXPTIME-complete for $\mathbf{K}_u$ and PSPACE-complete for $\mathbf{K4}_u$ (Fact 2.1 of the source, recalled from Areces, Blackburn and Marx).
 
+## Remarks
+
+The source states the frame characterizations as well known (Fact 2.1, citing Areces, Blackburn and Marx) and gives no proof; the standard canonical-model argument runs as follows: in the canonical model the relation for $\forall$ is an equivalence relation containing the relation for $\Box$, so restricting to one of its classes gives a model in which $\forall$ is interpreted by the total relation, and transitivity of the $\Box$-relation is inherited from the axiom $\Box p \to \Box\Box p$.
+
 ## Sources
 
 - F. Wolter and M. Zakharyaschev, "Undecidability of the unification and admissibility problems for modal and description logics", *ACM Transactions on Computational Logic* 9(4):1–20, 2008, doi:10.1145/1380572.1380574; read as arXiv:cs/0609052v1, <https://arxiv.org/abs/cs/0609052v1>: Section 2, the definitions of $\mathcal{L}$, $\mathbf{K}_u$ and $\mathbf{K4}_u$, Fact 2.1 and Definition 2.2.
