@@ -21,13 +21,15 @@ $$
 
 and a convex risk measure is *coherent* if it is also *positively homogeneous*: $\rho(\lambda X) = \lambda \rho(X)$ for all $X \in \mathcal{X}$ and all $\lambda \ge 0$. A monetary risk measure is *subadditive* if $\rho(X + Y) \le \rho(X) + \rho(Y)$ for all $X, Y \in \mathcal{X}$.
 
-The number $\rho(X)$ is read as a capital requirement: the least amount of cash that, added to $X$ and held without risk, makes the position acceptable. Monotonicity says that a position paying more in every scenario needs no more capital, and cash invariance says that cash added to the position lowers the requirement by the same amount. Convexity says that diversification does not increase the capital requirement. See also [coherent risk measure](../../../../Probability/foundations/sublinear-expectations-and-model-uncertainty/coherent-risk-measures/is-coherent-risk-measure.md).
+See also [coherent risk measure](../../../../Probability/foundations/sublinear-expectations-and-model-uncertainty/coherent-risk-measures/is-coherent-risk-measure.md).
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None: the definitions use only linear spaces of real-valued functions.
 
-## Proof depends on
+Proof prerequisites:
 
 None: this page states definitions only.
 
