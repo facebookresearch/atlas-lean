@@ -1132,48 +1132,43 @@ private lemma fokkerPlanckOp_eq (D τ VL θ μ : ℝ) (p : ℝ → ℝ) (v : ℝ
   rw [hfl]
   exact congrArg Neg.neg key
 
-set_option linter.unusedVariables false in
-/-- **Population Fokker–Planck equation for leaky integrate-and-fire neurons.**
-In the mean-field and diffusion approximations, the interspike dynamics are
-`dV = (VL + μ(t) - V) / τ dt + σ(t) / sqrt(τ) dW`.
-The first two kick moments give `μ ∝ meanKick * N * Q` and
-`σ² ∝ meanSqKick * N * Q`; `hstats` records the proportionality constants.
-The small-kick limit with `N J²` fixed is the modeling approximation underlying
-`hbalance`, not a convergence assertion about finite spiking networks.
+/-- **Population Fokker–Planck equation from the weak balance.** Let `p(v, t)` be the
+membrane-potential density of non-refractory neurons below the threshold `θ`, with time
+derivative `pt`, and suppose it satisfies the weak forward balance `hbalance` for the
+Ornstein–Uhlenbeck generator with drift `(V_L + μ(t) - v) / τ` and diffusion coefficient
+`σ(t)² / (2τ)`: against every smooth compactly supported test function, mass leaves at the
+threshold at rate `Q(t)` and returns at the reset `V_r < θ` at rate `Q(t - t_ref)`. Assume also
+`τ > 0`, `t_ref ≥ 0`, `σ(t) > 0`, a continuous nonnegative rate on `[-t_ref, ∞)`, continuity of `p`
+up to `θ` with a left derivative there, `C²` regularity of `p` on `(-∞, θ)` away from `V_r`,
+continuity of `pt`, the time derivatives of `p` and of its mass, integrability of `p`, `v p` and
+`pt` on `(-∞, θ)`, and the initial normalization `hnorm`. Then, for every `t ≥ 0`:
 
-`hbalance` is the weak forward balance for the Ornstein–Uhlenbeck generator:
-threshold crossings remove mass at rate `Q(t)` and insert it at `Vr` at rate
-`Q(t - tref)`. Its point evaluations represent Dirac masses, not indicator densities.
-From this balance the active density satisfies the Fokker–Planck operator away
-from reset, and the flux equation distributionally on `V < θ`, with absorbing
-threshold, threshold firing flux, and active-plus-refractory mass one.
-For constant input statistics and a stationary density, the profile is
-`stationaryProfile`, the displayed Heaviside-integral formula.
+1. away from the reset, `pt` is the Fokker–Planck operator applied to `p`, extended past `θ` by
+   `extendDensity`, and equals `σ²/(2τ) ∂²_v p + ∂_v ((v - V_L - μ)/τ p)`;
+2. away from the reset, the flux `populationFlux` is `-(v - V_L - μ)/τ p - σ²/(2τ) ∂_v p`;
+3. for test functions supported below `θ`, the flux times the test function's derivative is
+   integrable and `∫ pt φ = ∫ J φ' + Q(t - t_ref) φ(V_r)`;
+4. `p(θ, t) = 0`, and `Q(t)` is the flux through `θ` and equals `-σ²/(2τ)` times the left
+   derivative of `p` at `θ`;
+5. the active mass `∫ p` plus the refractory mass `∫_{t - t_ref}^{t} Q` is one;
+6. if `μ`, `σ > 0` and `Q` are constant (`μ₀`, `σ₀` and `q`) and `p` does not depend on time, then
+   `p` is `stationaryProfile` below `θ`.
 
-The nondegenerate diffusion hypothesis is `σ(t) > 0`. Classical interpretation
-uses continuity, spatial `C²` regularity away from reset, a left threshold derivative,
-and differentiation under the voltage integrals. Spatial `C²` regularity across
-reset is not required. Integrability and the two lower-tail limits make the
-boundary at minus infinity harmless. The rate has history on `[-tref, 0]`, and
-`hnorm` normalizes the initial active and refractory populations together.
+The sources state the Fokker–Planck equation with these boundary conditions, the conservation
+law and the stationary solution for the leaky integrate-and-fire population. Their derivation from
+the weak balance under the hypotheses above is derived here.
 
-Sources: G. Deco, V. K. Jirsa, P. A. Robinson, M. Breakspear and K. Friston,
+Source: G. Deco, V. K. Jirsa, P. A. Robinson, M. Breakspear and K. Friston,
 "The dynamic brain: from spiking neurons to neural masses and cortical fields",
 PLoS Computational Biology 4(8) (2008), e1000092, "Mean-Field Models",
 https://doi.org/10.1371/journal.pcbi.1000092;
 N. Brunel and V. Hakim, "Fast global oscillations in networks of integrate-and-fire
 neurons with low firing rates", Neural Computation 11 (1999), 1621–1671,
 https://doi.org/10.1162/089976699300016179. -/
-@[nolint unusedArguments]
-public theorem lif_fokkerPlanck
-    (N : ℕ) (hN : 0 < N) (τ VL θ Vr tref : ℝ)
+public theorem lif_fokkerPlanck_of_balance
+    (τ VL θ Vr tref : ℝ)
     (hτ : 0 < τ) (hreset : Vr < θ) (href : 0 ≤ tref)
-    (meanKick meanSqKick driftScale noiseScale : ℝ)
-    (hmoment : 0 ≤ meanSqKick) (hscale : 0 < driftScale ∧ 0 < noiseScale)
     (μ σ Q : ℝ → ℝ) (p pt : ℝ → ℝ → ℝ)
-    (hstats : ∀ t : ℝ, 0 ≤ t →
-      μ t = driftScale * meanKick * (N : ℝ) * Q t ∧
-      σ t ^ 2 = noiseScale * meanSqKick * (N : ℝ) * Q t)
     (hσ : ∀ t : ℝ, 0 ≤ t → 0 < σ t)
     (hQ : ContinuousOn Q (Ici (-tref)) ∧ ∀ t ∈ Ici (-tref), 0 ≤ Q t)
     (hp : ∀ t : ℝ, 0 ≤ t →
@@ -1188,16 +1183,9 @@ public theorem lif_fokkerPlanck
       IntegrableOn (fun v => p v t) (Iio θ) ∧
       IntegrableOn (fun v => v * p v t) (Iio θ) ∧
       IntegrableOn (fun v => pt v t) (Iio θ))
-    (htail : ∀ t : ℝ, 0 ≤ t →
-      Tendsto (fun v => p v t) atBot (𝓝 0) ∧
-      Tendsto (fun v => v * p v t) atBot (𝓝 0))
     (hmassDiff : ∀ t : ℝ, 0 ≤ t →
       HasDerivWithinAt (fun s => ∫ v in Iio θ, p v s)
         (∫ v in Iio θ, pt v t) (Ici 0) t)
-    (htestDiff : ∀ (t : ℝ), 0 ≤ t → ∀ (φ : ℝ → ℝ),
-      ContDiff ℝ ∞ φ → HasCompactSupport φ →
-      HasDerivWithinAt (fun s => ∫ v in Iio θ, p v s * φ v)
-        (∫ v in Iio θ, pt v t * φ v) (Ici 0) t)
     (hbalance : ∀ (t : ℝ), 0 ≤ t → ∀ (φ : ℝ → ℝ),
       ContDiff ℝ ∞ φ → HasCompactSupport φ →
       (∫ v in Iio θ, pt v t * φ v) =
@@ -1376,5 +1364,112 @@ public theorem lif_fokkerPlanck
     rw [← hstat v tref hv.le href, hsol, stationaryProfile]
     simp only [sub_sub]
 
+
+
+/-- **Population Fokker–Planck equation for leaky integrate-and-fire neurons.**
+In the mean-field and diffusion approximations, the interspike dynamics are
+`dV = (VL + μ(t) - V) / τ dt + σ(t) / sqrt(τ) dW`.
+The first two kick moments give `μ ∝ meanKick * N * Q` and
+`σ² ∝ meanSqKick * N * Q`; `hstats` records the proportionality constants.
+The small-kick limit with `N J²` fixed is the modeling approximation underlying
+`hbalance`, not a convergence assertion about finite spiking networks.
+
+`hbalance` is the weak forward balance for the Ornstein–Uhlenbeck generator:
+threshold crossings remove mass at rate `Q(t)` and insert it at `Vr` at rate
+`Q(t - tref)`. Its point evaluations represent Dirac masses, not indicator densities.
+From this balance the active density satisfies the Fokker–Planck operator away
+from reset, and the flux equation distributionally on `V < θ`, with absorbing
+threshold, threshold firing flux, and active-plus-refractory mass one.
+For constant input statistics and a stationary density, the profile is
+`stationaryProfile`, the displayed Heaviside-integral formula.
+
+The nondegenerate diffusion hypothesis is `σ(t) > 0`. Classical interpretation
+uses continuity, spatial `C²` regularity away from reset, a left threshold derivative,
+and differentiation under the voltage integrals. Spatial `C²` regularity across
+reset is not required. Integrability and the two lower-tail limits make the
+boundary at minus infinity harmless. The rate has history on `[-tref, 0]`, and
+`hnorm` normalizes the initial active and refractory populations together.
+
+The hypotheses `_hN`, `_hmoment`, `_hscale`, `_hstats`, `_htail` and `_htestDiff` restate the
+source's setting; the proof, through `lif_fokkerPlanck_of_balance`, does not use them.
+
+Sources: G. Deco, V. K. Jirsa, P. A. Robinson, M. Breakspear and K. Friston,
+"The dynamic brain: from spiking neurons to neural masses and cortical fields",
+PLoS Computational Biology 4(8) (2008), e1000092, "Mean-Field Models",
+https://doi.org/10.1371/journal.pcbi.1000092;
+N. Brunel and V. Hakim, "Fast global oscillations in networks of integrate-and-fire
+neurons with low firing rates", Neural Computation 11 (1999), 1621–1671,
+https://doi.org/10.1162/089976699300016179. -/
+public theorem lif_fokkerPlanck
+    (N : ℕ) (_hN : 0 < N) (τ VL θ Vr tref : ℝ)
+    (hτ : 0 < τ) (hreset : Vr < θ) (href : 0 ≤ tref)
+    (meanKick meanSqKick driftScale noiseScale : ℝ)
+    (_hmoment : 0 ≤ meanSqKick) (_hscale : 0 < driftScale ∧ 0 < noiseScale)
+    (μ σ Q : ℝ → ℝ) (p pt : ℝ → ℝ → ℝ)
+    (_hstats : ∀ t : ℝ, 0 ≤ t →
+      μ t = driftScale * meanKick * (N : ℝ) * Q t ∧
+      σ t ^ 2 = noiseScale * meanSqKick * (N : ℝ) * Q t)
+    (hσ : ∀ t : ℝ, 0 ≤ t → 0 < σ t)
+    (hQ : ContinuousOn Q (Ici (-tref)) ∧ ∀ t ∈ Ici (-tref), 0 ≤ Q t)
+    (hp : ∀ t : ℝ, 0 ≤ t →
+      ContinuousOn (fun v => p v t) (Iic θ) ∧
+      ContDiffOn ℝ 2 (fun v => p v t) (Iio θ \ {Vr}) ∧
+      DifferentiableWithinAt ℝ (fun v => p v t) (Iic θ) θ ∧
+      ContinuousOn (fun v => pt v t) (Iio θ) ∧
+      ∀ v ∈ Iio θ, 0 ≤ p v t)
+    (htime : ∀ (v t : ℝ), v < θ → 0 ≤ t →
+      HasDerivWithinAt (fun s => p v s) (pt v t) (Ici 0) t)
+    (hint : ∀ t : ℝ, 0 ≤ t →
+      IntegrableOn (fun v => p v t) (Iio θ) ∧
+      IntegrableOn (fun v => v * p v t) (Iio θ) ∧
+      IntegrableOn (fun v => pt v t) (Iio θ))
+    (_htail : ∀ t : ℝ, 0 ≤ t →
+      Tendsto (fun v => p v t) atBot (𝓝 0) ∧
+      Tendsto (fun v => v * p v t) atBot (𝓝 0))
+    (hmassDiff : ∀ t : ℝ, 0 ≤ t →
+      HasDerivWithinAt (fun s => ∫ v in Iio θ, p v s)
+        (∫ v in Iio θ, pt v t) (Ici 0) t)
+    (_htestDiff : ∀ (t : ℝ), 0 ≤ t → ∀ (φ : ℝ → ℝ),
+      ContDiff ℝ ∞ φ → HasCompactSupport φ →
+      HasDerivWithinAt (fun s => ∫ v in Iio θ, p v s * φ v)
+        (∫ v in Iio θ, pt v t * φ v) (Ici 0) t)
+    (hbalance : ∀ (t : ℝ), 0 ≤ t → ∀ (φ : ℝ → ℝ),
+      ContDiff ℝ ∞ φ → HasCompactSupport φ →
+      (∫ v in Iio θ, pt v t * φ v) =
+        (∫ v in Iio θ, p v t *
+          ((VL + μ t - v) / τ * deriv φ v +
+            (σ t ^ 2 / (2 * τ)) * deriv (deriv φ) v)) +
+          Q (t - tref) * φ Vr - Q t * φ θ)
+    (hnorm : (∫ v in Iio θ, p v 0) + (∫ u in (-tref)..0, Q u) = 1) :
+    (∀ (t v : ℝ), 0 ≤ t → v < θ → v ≠ Vr →
+      pt v t = MathlibExt.Probability.FokkerPlanck.fokkerPlanckOp
+        (σ t ^ 2 / (2 * τ)) (ouDrift τ VL (μ t))
+        (fun x => extendDensity θ (fun w => p w t) (x 0)) (fun _ => v) ∧
+      pt v t = (σ t ^ 2 / (2 * τ)) * deriv (deriv (fun w => p w t)) v +
+        deriv (fun w => ((w - VL - μ t) / τ) * p w t) v) ∧
+    (∀ (t v : ℝ), 0 ≤ t → v < θ → v ≠ Vr →
+      populationFlux τ VL θ (μ t) (σ t) (fun w => p w t) v =
+        -((v - VL - μ t) / τ) * p v t -
+          (σ t ^ 2 / (2 * τ)) * deriv (fun w => p w t) v) ∧
+    (∀ (t : ℝ), 0 ≤ t → ∀ (φ : ℝ → ℝ),
+      ContDiff ℝ ∞ φ → HasCompactSupport φ → tsupport φ ⊆ Iio θ →
+      IntegrableOn (fun v =>
+        populationFlux τ VL θ (μ t) (σ t) (fun w => p w t) v * deriv φ v) (Iio θ) ∧
+      (∫ v in Iio θ, pt v t * φ v) =
+        (∫ v in Iio θ,
+          populationFlux τ VL θ (μ t) (σ t) (fun w => p w t) v * deriv φ v) +
+            Q (t - tref) * φ Vr) ∧
+    (∀ (t : ℝ), 0 ≤ t →
+      p θ t = 0 ∧
+      Q t = populationFlux τ VL θ (μ t) (σ t) (fun w => p w t) θ ∧
+      Q t = -(σ t ^ 2 / (2 * τ)) * derivWithin (fun v => p v t) (Iic θ) θ) ∧
+    (∀ (t : ℝ), 0 ≤ t →
+      (∫ v in Iio θ, p v t) + (∫ u in (t - tref)..t, Q u) = 1) ∧
+    (∀ (μ₀ σ₀ q : ℝ), 0 < σ₀ →
+      (∀ t : ℝ, 0 ≤ t → μ t = μ₀ ∧ σ t = σ₀ ∧ Q t = q) →
+      (∀ (v t : ℝ), v ≤ θ → 0 ≤ t → p v t = p v 0) →
+      ∀ v : ℝ, v < θ → p v 0 = stationaryProfile τ VL θ Vr μ₀ σ₀ q v) :=
+  lif_fokkerPlanck_of_balance τ VL θ Vr tref hτ hreset href μ σ Q p pt hσ hQ hp htime hint
+    hmassDiff hbalance hnorm
 
 end WantedExt.Biology.PopulationFokkerPlanckWanted

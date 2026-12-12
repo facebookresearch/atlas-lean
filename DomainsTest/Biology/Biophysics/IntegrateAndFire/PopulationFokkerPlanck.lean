@@ -11,7 +11,7 @@ module
 import Domains.Biology.Biophysics.IntegrateAndFire.PopulationFokkerPlanck
 
 /-! Tests: the extension past the threshold, the drift, the stationary profile at the threshold,
-and the threshold and conservation conclusions of the population Fokker–Planck theorem. -/
+and the threshold and conservation conclusions of the population Fokker–Planck theorems. -/
 
 namespace DomainsTest.Biology.Biophysics.IntegrateAndFire.PopulationFokkerPlanck
 
@@ -128,5 +128,40 @@ example
     (t : ℝ) (ht : 0 ≤ t) :
     (∫ v in Iio θ, p v t) + (∫ u in (t - tref)..t, Q u) = 1 :=
   (lif_fokkerPlanck N hN τ VL θ Vr tref hτ hreset href meanKick meanSqKick driftScale noiseScale hmoment hscale μ σ Q p pt hstats hσ hQ hp htime hint htail hmassDiff htestDiff hbalance hnorm).2.2.2.2.1 t ht
+
+/-- From the weak balance alone, the firing rate is `-σ²/(2τ)` times the left derivative of the
+density at the threshold. -/
+example
+    (τ VL θ Vr tref : ℝ)
+    (hτ : 0 < τ) (hreset : Vr < θ) (href : 0 ≤ tref)
+    (μ σ Q : ℝ → ℝ) (p pt : ℝ → ℝ → ℝ)
+    (hσ : ∀ t : ℝ, 0 ≤ t → 0 < σ t)
+    (hQ : ContinuousOn Q (Ici (-tref)) ∧ ∀ t ∈ Ici (-tref), 0 ≤ Q t)
+    (hp : ∀ t : ℝ, 0 ≤ t →
+      ContinuousOn (fun v => p v t) (Iic θ) ∧
+      ContDiffOn ℝ 2 (fun v => p v t) (Iio θ \ {Vr}) ∧
+      DifferentiableWithinAt ℝ (fun v => p v t) (Iic θ) θ ∧
+      ContinuousOn (fun v => pt v t) (Iio θ) ∧
+      ∀ v ∈ Iio θ, 0 ≤ p v t)
+    (htime : ∀ (v t : ℝ), v < θ → 0 ≤ t →
+      HasDerivWithinAt (fun s => p v s) (pt v t) (Ici 0) t)
+    (hint : ∀ t : ℝ, 0 ≤ t →
+      IntegrableOn (fun v => p v t) (Iio θ) ∧
+      IntegrableOn (fun v => v * p v t) (Iio θ) ∧
+      IntegrableOn (fun v => pt v t) (Iio θ))
+    (hmassDiff : ∀ t : ℝ, 0 ≤ t →
+      HasDerivWithinAt (fun s => ∫ v in Iio θ, p v s)
+        (∫ v in Iio θ, pt v t) (Ici 0) t)
+    (hbalance : ∀ (t : ℝ), 0 ≤ t → ∀ (φ : ℝ → ℝ),
+      ContDiff ℝ ∞ φ → HasCompactSupport φ →
+      (∫ v in Iio θ, pt v t * φ v) =
+        (∫ v in Iio θ, p v t *
+          ((VL + μ t - v) / τ * deriv φ v +
+            (σ t ^ 2 / (2 * τ)) * deriv (deriv φ) v)) +
+          Q (t - tref) * φ Vr - Q t * φ θ)
+    (hnorm : (∫ v in Iio θ, p v 0) + (∫ u in (-tref)..0, Q u) = 1)
+    (t : ℝ) (ht : 0 ≤ t) :
+    Q t = -(σ t ^ 2 / (2 * τ)) * derivWithin (fun v => p v t) (Iic θ) θ :=
+  ((lif_fokkerPlanck_of_balance τ VL θ Vr tref hτ hreset href μ σ Q p pt hσ hQ hp htime hint hmassDiff hbalance hnorm).2.2.2.1 t ht).2.2
 
 end DomainsTest.Biology.Biophysics.IntegrateAndFire.PopulationFokkerPlanck
