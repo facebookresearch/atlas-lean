@@ -21,3 +21,6 @@ Thermodynamics and radiation of the atmosphere and the energy balance of the cli
 - [Stefan–Boltzmann flux of a Lambertian surface](stefan-boltzmann-flux-of-a-lambertian-surface/README.md)
 - [Stochastic climate models](stochastic-climate-models/README.md)
 - [Two-box climate response](two-box-climate-response/README.md)
+- [Frontogenesis and symmetric instability](frontogenesis-and-symmetric-instability/README.md)
+- [Planetary circulation energetics and regimes](planetary-circulation-energetics-and-regimes/README.md)
+- [Paleoclimate, ice caps and radiative scattering](paleoclimate-ice-caps-and-radiative-scattering/README.md)
