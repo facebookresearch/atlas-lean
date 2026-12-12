@@ -11,13 +11,18 @@ public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Topology.Order.Compact
 public import Mathlib.Analysis.Calculus.ContDiff.Operations
+public import Mathlib.Topology.Order.Hom.Basic
 public import MathlibExt.Analysis.Asymptotics.ExponentialTracking
 public import MathlibExt.Analysis.ODE.SuperlinearAbsorption
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 
 /-!
-# Input dependence of compact absorption for a smoothed-ReLU node
+# Reliable feed-forward activation and input-dependent compact absorption
+
+A finite cascade of scalar ODEs tracks its successive frozen-input responses. Superlinear
+scalar tails provide a compact absorbing set for each fixed input, uniformly over all initial
+states. Forced scalar well-posedness is used only to construct the unique network trajectory.
 
 With smoothing and weight equal to one and bias zero, the node equation is
 `x' = 1 + d*x - x²`. The decay estimate for this vector field is uniform on compact
@@ -205,7 +210,10 @@ theorem input_dependent_absorption {N : Cascade w} (htail : N.SuperlinearTails)
   have layer (l : Fin (m + 1)) : ∃ S ≥ (0 : ℝ), ∃ B : Fin (w l) → ℝ,
       ∀ x, N.IsTrajectory d x → ∀ t ≥ S, x l t ∈ Icc 0 B := by
     induction l using Fin.induction with
-    | zero => exact ⟨0, le_rfl, d, fun x hx t ht => hx.1 t ht ▸ ⟨hd, le_rfl⟩⟩
+    | zero =>
+      refine ⟨0, le_rfl, d, fun x hx t ht => ?_⟩
+      rw [hx.1 t ht]
+      exact ⟨hd, le_rfl⟩
     | succ k ih =>
       obtain ⟨S, hS, B, hB⟩ := ih
       choose q hq h using fun i => htail k i
@@ -223,7 +231,8 @@ theorem input_dependent_absorption {N : Cascade w} (htail : N.SuperlinearTails)
         (fun r hr => (hx.2 k i r (hS.trans hr)).2.mono (Ici_subset_Ici.mpr hS))
       · intro r hr hz
         exact hb i _ (hB x hx r hr) _ (lt_of_lt_of_le (lt_add_one _) ((le_max_right ..).trans hz))
-      · exact (add_le_add_left (hsum i) S).trans ht
+      · change S + A i ≤ t
+        linarith [hsum i]
   choose S hS B hB using layer
   let T := 1 + ∑ l, S l
   refine ⟨Icc 0 B, isCompact_Icc, fun _ h => h.1, T,
@@ -235,6 +244,112 @@ theorem input_dependent_absorption {N : Cascade w} (htail : N.SuperlinearTails)
     dsimp [T] at ht
     linarith
   exact ⟨fun l => (hmem l).1, fun l => (hmem l).2⟩
+
+/-- If every layer response is continuously differentiable on the strictly positive orthant
+and maps it into the next strictly positive orthant, then the joint reference state is
+continuously differentiable there. Positivity here means positivity of *each* coordinate.
+Sources: derived by composition from Anderson, Joshi and Deshpande, arXiv:2010.13290v3,
+Definition 4.7(1) and the layer recursion in Theorem 4.8. -/
+theorem reference_contDiffOn {N : Cascade w}
+    (hs : ∀ k, ContDiffOn ℝ 1 (N.response k) {y | ∀ j, 0 < y j})
+    (hp : ∀ k, MapsTo (N.response k) {y | ∀ j, 0 < y j} {z | ∀ i, 0 < z i}) :
+    ContDiffOn ℝ 1 N.reference {d | ∀ j, 0 < d j} := by
+  have H (l : Fin (m + 1)) : ContDiffOn ℝ 1 (fun d => N.reference d l) {d | ∀ j, 0 < d j} ∧
+      MapsTo (fun d => N.reference d l) {d | ∀ j, 0 < d j} {z | ∀ i, 0 < z i} := by
+    induction l using Fin.induction with
+    | zero => simpa only [reference, Fin.induction_zero] using
+        And.intro (contDiff_id.contDiffOn (s := {d : Fin (w 0) → ℝ | ∀ j, 0 < d j}))
+          (mapsTo_id (s := {d : Fin (w 0) → ℝ | ∀ j, 0 < d j}))
+    | succ k ih =>
+      simpa only [reference, Fin.induction_succ, Function.comp_def] using
+        And.intro ((hs k).comp ih.1 ih.2) ((hp k).comp ih.2)
+  exact contDiffOn_pi.2 fun l => (H l).1
+
+/-- Scalar well-posedness means that for each node, each forward-continuous nonnegative
+forcing and each nonnegative initial scalar value there exists a nonnegative global solution
+with that value, unique on `[0,∞)`. No convergence, rate or absorbing bound is assumed.
+Sources: the forward solution convention in Anderson, Joshi and Deshpande, arXiv:2010.13290v3,
+Definitions 4.1 and 4.7, imposed here explicitly for forced scalar initial-value problems. -/
+def NodeWellPosed (N : Cascade w) : Prop := ∀ k i y, ContinuousOn y (Ici 0) →
+  (∀ t ≥ 0, 0 ≤ y t) → ∀ b ≥ (0 : ℝ), ∃ x, x 0 = b ∧ NodePath (N.drift k i) y x ∧
+    ∀ z, z 0 = b → NodePath (N.drift k i) y z → EqOn z x (Ici 0)
+
+/-- Scalar well-posedness for forward-continuous nonnegative inputs gives a unique global
+layered trajectory for any nonnegative input `d` and any prescribed nonnegative initial
+non-input layer states `u`. Uniqueness only concerns times in `[0,∞)`.
+Sources: derived by layer recursion for Anderson, Joshi and Deshpande, arXiv:2010.13290v3,
+equations (11)–(12) and Definition 4.1. -/
+theorem exists_unique_trajectory {N : Cascade w} (hw : N.NodeWellPosed)
+    {d : Fin (w 0) → ℝ} (hd : 0 ≤ d) (u : (k : Fin m) → Fin (w k.succ) → ℝ) (hu : 0 ≤ u) :
+    ∃ x, N.IsTrajectory d x ∧ (∀ k : Fin m, x k.succ 0 = u k) ∧
+      ∀ z, N.IsTrajectory d z → (∀ k : Fin m, z k.succ 0 = u k) →
+        ∀ l, EqOn (z l) (x l) (Ici 0) := by
+  classical
+  let P (l : Fin (m + 1)) := {y : ℝ → Fin (w l) → ℝ //
+    ContinuousOn y (Ici 0) ∧ ∀ t ≥ 0, 0 ≤ y t}
+  have next (k : Fin m) (y : P k.castSucc) : ∃ z : P k.succ, z.val 0 = u k ∧
+      ∀ i, NodePath (N.drift k i) y.val (fun t => z.val t i) ∧
+        ∀ v, v 0 = u k i → NodePath (N.drift k i) y.val v → EqOn v (fun t => z.val t i) (Ici 0) := by
+    choose g hg0 hg hguniq using fun i => hw k i y.val y.property.1 y.property.2 _ (hu k i)
+    exact ⟨⟨fun t i => g i t, continuousOn_pi.2 (fun i t ht => (hg i t ht).2.continuousWithinAt),
+      fun t ht i => (hg i t ht).1⟩, funext hg0, fun i => ⟨hg i, hguniq i⟩⟩
+  let X : (l : Fin (m + 1)) → P l := Fin.induction ⟨fun _ => d, continuousOn_const, fun _ _ => hd⟩
+    fun k y => (next k y).choose
+  have hzero : (X 0).val = fun _ => d := by simp only [X, Fin.induction_zero]
+  have hstep (k : Fin m) : (X k.succ).val 0 = u k ∧
+      ∀ i, NodePath (N.drift k i) (X k.castSucc).val (fun t => (X k.succ).val t i) ∧
+        ∀ v, v 0 = u k i → NodePath (N.drift k i) (X k.castSucc).val v →
+          EqOn v (fun t => (X k.succ).val t i) (Ici 0) := by
+    simpa only [X, Fin.induction_succ] using (next k (X k.castSucc)).choose_spec
+  refine ⟨fun l => (X l).val, ⟨fun t _ => congrFun hzero t, fun k i => ((hstep k).2 i).1⟩,
+    fun k => (hstep k).1, ?_⟩
+  intro z hz hz0 l
+  induction l using Fin.induction with
+  | zero => exact fun t ht => (hz.1 t ht).trans (congrFun hzero t).symm
+  | succ k ih =>
+    intro t ht
+    funext i
+    apply ((hstep k).2 i).2 (fun s => z k.succ s i) (congrFun (hz0 k) i) _ ht
+    intro s hs
+    simpa only [ih hs] using hz.2 k i s hs
+
+/-- Consider a finite cascade with well-posed forced scalar equations, a frozen-input limiting
+witness for every node and nonnegative input, exponentially feed-forward nodes, and superlinear
+tails uniform on compact input sets. Suppose each proposed response on nonnegative inputs is
+`φ(∑ⱼ Wᵢⱼ yⱼ + βᵢ)` for a continuous monotone nonnegative activation `φ`. Then for each fixed
+nonnegative input `d`, one compact nonnegative joint-state set and one positive time work for
+all initial conditions. For every nonnegative initial state the unique forward solution tends
+at each layer to the recursively evaluated hard-wired network output. No global unit-prefactor
+exponential estimate or input-independent compact absorber is claimed.
+Sources: repaired form of Anderson, Joshi and Deshpande, arXiv:2010.13290v3, equations (5),
+(11)–(12), Definitions 4.1, 4.4–4.7, and Theorem 4.8. The quantifier repair is derived here. -/
+theorem implements_network {N : Cascade w} (hw : N.NodeWellPosed) (hf : N.FrozenLimits)
+    (hff : N.FeedForward) (ht : N.SuperlinearTails) (φ : ℝ →Co ℝ≥0)
+    (W : (k : Fin m) → Fin (w k.succ) → Fin (w k.castSucc) → ℝ)
+    (β : (k : Fin m) → Fin (w k.succ) → ℝ)
+    (hmatch : ∀ k y, 0 ≤ y → ∀ i, N.response k y i = φ ((∑ j, W k i j * y j) + β k i))
+    {d : Fin (w 0) → ℝ} (hd : 0 ≤ d) :
+    let a : (l : Fin (m + 1)) → Fin (w l) → ℝ := Fin.induction d
+      (fun k y i => (φ ((∑ j, W k i j * y j) + β k i) : ℝ))
+    (∃ K : Set ((l : Fin (m + 1)) → Fin (w l) → ℝ), IsCompact K ∧ K ⊆ Ici 0 ∧
+      ∃ T > (0 : ℝ), ∀ x, N.IsTrajectory d x → ∀ t ≥ T, (fun l => x l t) ∈ K) ∧
+    ∀ u : (k : Fin m) → Fin (w k.succ) → ℝ, 0 ≤ u → ∃ x, N.IsTrajectory d x ∧
+      (∀ k : Fin m, x k.succ 0 = u k) ∧
+      (∀ z, N.IsTrajectory d z → (∀ k : Fin m, z k.succ 0 = u k) →
+        ∀ l, EqOn (z l) (x l) (Ici 0)) ∧ ∀ l, Tendsto (x l) atTop (𝓝 (a l)) := by
+  let a : (l : Fin (m + 1)) → Fin (w l) → ℝ := Fin.induction d
+    (fun k y i => (φ ((∑ j, W k i j * y j) + β k i) : ℝ))
+  have ha (l : Fin (m + 1)) : N.reference d l = a l ∧ 0 ≤ a l := by
+    induction l using Fin.induction with
+    | zero => simpa only [a, reference, Fin.induction_zero] using And.intro (Eq.refl d) hd
+    | succ k ih =>
+      change N.response k (N.reference d k.castSucc) = _ ∧ _
+      rw [ih.1]
+      exact ⟨funext (hmatch k _ ih.2), fun i => NNReal.coe_nonneg _⟩
+  refine ⟨input_dependent_absorption ht hd, ?_⟩
+  intro u hu
+  obtain ⟨x, hx, h0, huniq⟩ := exists_unique_trajectory hw hd u hu
+  exact ⟨x, hx, h0, huniq, fun l => (ha l).1 ▸ (tracks_reference hf hff hd hx l).tendsto⟩
 
 end Cascade
 end ReliableActivation
