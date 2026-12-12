@@ -6,6 +6,7 @@ space–time diagrams of one-dimensional cellular automata, and the reductions f
 [cellular automata](../../equivalence-of-models/cellular-automata/README.md).
 
 - [Wang tiles and valid tilings](wang-tiles-and-valid-tilings.md)
+- [Single-tape nonhalting reduces to Wang tileability](single-tape-nonhalting-reduces-to-wang-tileability.md)
 - [The tiling problem is undecidable](the-tiling-problem-is-undecidable.md)
 - [Quadrant tiling](quadrant-tiling/README.md)
 - [Aperiodic tile sets exist](aperiodic-tile-sets-exist.md)
