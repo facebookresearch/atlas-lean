@@ -12199,6 +12199,7 @@
 {"subject": [{"type": "generic", "uri": "../roadmap/Analysis/distributions/wavefront-sets/README.md"}], "id": "af_b431a1ae2722a95314187608"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Analysis/distributions/wavefront-sets-worked-capstone/README.md"}], "id": "af_1744d89d4ff124c218b59279"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Analysis/distributions/oscillatory-integrals-and-kernels/compactly-supported-distributions.md"}], "id": "af_6a279853072a534f7aca848c", "extensions": {"org.atlas-wiki": {"kind": "def"}}}
+{"subject": [{"type": "generic", "uri": "../roadmap/Analysis/distributions/oscillatory-integrals-and-kernels/a-distribution-supported-at-one-point-is-a-finite-delta-sum.md"}], "id": "af_9055af7a5f7039cabb6366b1", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Analysis/distributions/oscillatory-integrals-and-kernels/paley-wiener-schwartz-theorem.md"}], "id": "af_37d83ddea74eb194364523a3", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Analysis/distributions/oscillatory-integrals-and-kernels/schwartz-kernel-theorem.md"}], "id": "af_a41abf9723639358f7ac507e", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Analysis/distributions/oscillatory-integrals-and-kernels/non-stationary-phase-estimate.md"}], "id": "af_0dc33b84fb0f7de4bbd1df15", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
