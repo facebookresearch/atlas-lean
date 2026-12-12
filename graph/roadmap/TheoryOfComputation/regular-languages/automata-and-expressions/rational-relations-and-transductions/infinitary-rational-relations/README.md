@@ -8,4 +8,10 @@ Relations between infinite words accepted by Büchi transducers, and the ω-rati
 - [Regularity of the continuity set of an ω-rational function is Π¹₁-complete](regularity-of-the-continuity-set-of-an-omega.md)
 - [Equivalence of deterministic Büchi transducers is undecidable](equivalence-of-deterministic-buchi-transducers.md)
 - [Uniformizing infinitary rational relations by computable functions is undecidable](uniformization-by-computable-functions.md)
-- [Universality, inclusion and equivalence of infinitary rational relations are Π¹₂-complete](universality-of-infinitary-rational-relations.md)
+- [Coding a real-time Büchi one-counter language by an infinitary rational relation](one-counter-language-to-buchi-transducer.md)
+- [Universality of infinitary rational relations is Π¹₂-complete](buchi-transducer-universality.md)
+- [Cofiniteness of infinitary rational relations is Π¹₂-complete](buchi-transducer-cofiniteness.md)
+- [Inclusion of infinitary rational relations is Π¹₂-complete](buchi-transducer-inclusion.md)
+- [Equivalence of infinitary rational relations is Π¹₂-complete](buchi-transducer-equivalence.md)
+
+Finkel also classifies synchronization, complementability, determinization and unambiguity for infinitary rational relations in [Theorem 4.7](https://arxiv.org/abs/0901.0373v1).
