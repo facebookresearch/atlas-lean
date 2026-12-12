@@ -37,4 +37,6 @@ and
 
 ## Sources
 
-- P. Etingof, O. Golberg, S. Hensel, T. Liu, A. Schwendner, D. Vaintrob and E. Yudovina, *Introduction to representation theory*, arXiv:0901.0827v5, <https://arxiv.org/abs/0901.0827v5>: Proposition 1.16 (Schur's lemma), pp. 8–9; Definitions 1.3, 1.4 and the convention after Proposition 1.5 (algebras), p. 7, and Definitions 1.9, 1.11–1.13, pp. 7–8. Published as Student Mathematical Library 59, American Mathematical Society, 2011; numbering and pages here are those of the arXiv version.
+- A. Savage, [*(Topics in) Algebra I*](https://alistairsavage.ca/mat5141/notes/MAT5141-Algebra_I.pdf), Fall 2018, §1.1, pp. 5–7; Definition 4.1.1, p. 69; Lemma 4.2.1(a) and its proof, p. 74 (the kernel uses simplicity of the domain; the image uses simplicity of the codomain).
+- E. Kowalski, [*Representation theory*](https://people.math.ethz.ch/~kowalski/representation-theory.pdf), version of 17 February 2017, §3.1, p. 98 (algebra representations as left modules).
+- P. Etingof, O. Golberg, S. Hensel, T. Liu, A. Schwendner, D. Vaintrob and E. Yudovina, *Introduction to representation theory*, arXiv:0901.0827v5, Definitions 1.3–1.4 and convention after Proposition 1.5, p. 7; Definitions 1.9 and 1.11–1.13, pp. 7–8; Proposition 1.16, pp. 8–9.

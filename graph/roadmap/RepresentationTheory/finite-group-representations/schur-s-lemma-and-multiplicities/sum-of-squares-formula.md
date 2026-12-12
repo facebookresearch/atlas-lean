@@ -2,8 +2,8 @@
 
 Let $G$ be a finite group and $k$ an algebraically closed field whose characteristic does not
 divide $|G|$. Let $V_1, \dots, V_r$ be the irreducible representations of $G$ over $k$, one from
-each isomorphism class (by the source's Theorem 2.12 there are finitely many, and each is
-finite-dimensional). Then
+each isomorphism class (there are finitely many, and each is
+finite-dimensional; see Webb, §1.2, p. 7). Then
 
 $$|G| = \sum_{i=1}^{r} (\dim V_i)^2.$$
 
@@ -22,4 +22,5 @@ see also [Sum of squares of the Wedderburn block sizes](../characters-of-represe
 
 ## Sources
 
-- P. Etingof, O. Golberg, S. Hensel, T. Liu, A. Schwendner, D. Vaintrob and E. Yudovina, *Introduction to representation theory*, arXiv:0901.0827v5, <https://arxiv.org/abs/0901.0827v5>: Theorem 3.1 (ii) (Maschke; the "sum of squares formula"), p. 33, under the standing assumption of §1.2 (p. 7) that $k$ is algebraically closed; Theorem 2.12, p. 26. Published as Student Mathematical Library 59, American Mathematical Society, 2011; numbering and pages here are those of the arXiv version.
+- P. Webb, [*A Course in Finite Group Representation Theory*](https://www-users.cse.umn.edu/~webb/RepBook/RepBookLatex.pdf), version of 23 February 2016, §1.2, p. 7 (finiteness); §2.1, Corollaries 2.1.4–2.1.5 and their proofs, pp. 16–17 (dimension count and the equality for a full list of simple modules).
+- P. Etingof, O. Golberg, S. Hensel, T. Liu, A. Schwendner, D. Vaintrob and E. Yudovina, *Introduction to representation theory*, arXiv:0901.0827v5, §1.2, p. 7; Theorem 2.12, p. 26; Theorem 3.1(ii), p. 33.
