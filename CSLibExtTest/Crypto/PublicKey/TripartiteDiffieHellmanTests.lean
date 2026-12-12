@@ -16,9 +16,10 @@ import Mathlib.Algebra.Group.TypeTags.Finite
 # Tests for tripartite Diffie–Hellman
 
 The pairing `(x, y) ↦ x y` on `ℤ/5ℤ`, written multiplicatively as `Multiplicative (ZMod 5)`, is
-bilinear and non-degenerate. With secrets `a = 2`, `b = 3`, `c = 4` and `P = Q = 1`, the three
-parties all obtain `24 = 4` in `ℤ/5ℤ`, and `e(P, Q)` generates the target. The trivial pairing
-gives the constant key `1`, which is why non-degeneracy matters.
+bilinear and non-degenerate. With secrets `a = 2`, `b = 3`, `c = 4` and `P = Q = g`, where `g` is
+the residue `1` (`Multiplicative.ofAdd 1`), the three parties all obtain the residue `24 = 4`, and
+`e(g, g)` generates the target. The trivial pairing gives the constant key, the identity, which is
+why non-degeneracy matters.
 -/
 
 namespace CSLibExtTest.Crypto.PublicKey.TripartiteDiffieHellman
@@ -47,10 +48,10 @@ private theorem generating : Subgroup.zpowers g = ⊤ := by
 
 private theorem card_G : Nat.card G = 5 := by simp [G]
 
-/-- The broadcast `(1, 1) ^ a` of a party with secret `a`. -/
+/-- The broadcast `(g ^ a, g ^ a)` of a party with secret `a`. -/
 private abbrev B (a : ZMod 5) : G × G := broadcast g g a
 
--- All three parties agree on `e(P, Q) ^ (2 * 3 * 4)`, which is `4` in `ℤ/5ℤ`.
+-- All three parties agree on `e(g, g) ^ (2 * 3 * 4)`, which is the residue `4`.
 example : partyKey pairing (2 : ZMod 5) (B 3) (B 4) = Multiplicative.ofAdd 4 ∧
     partyKey pairing (3 : ZMod 5) (B 2) (B 4) = Multiplicative.ofAdd 4 ∧
     partyKey pairing (4 : ZMod 5) (B 2) (B 3) = Multiplicative.ofAdd 4 := by
@@ -67,14 +68,21 @@ example : partyKey pairing (2 : ZMod 5) (B 3) (B 4) = gpow (pairing g g) (4 : ZM
 example : partyKey pairing (1 : ZMod 5) (g, 1) (1, g) = Multiplicative.ofAdd 1 := by
   decide
 
--- `e(1, 1)` generates the target group.
+-- `e(g, g)` generates the target group.
 example : Subgroup.zpowers (pairing g g) = ⊤ :=
   Cslib.Crypto.Framework.zpowers_pairing_eq_top Nat.prime_five card_G pairing ⟨g, g, by decide⟩
     generating generating
 
--- The trivial pairing gives the constant key `1`.
+-- The trivial pairing gives the identity as the key.
 example (a b c : ZMod 5) : partyKey (1 : G →* G →* G) a (B b) (B c) = 1 := by
   simp [partyKey, gpow]
+
+-- A run with three different secrets is a possible outcome: the secrets are drawn separately.
+example : (⟨B 1, B 2, B 3, partyKey pairing (1 : ZMod 5) (B 2) (B 3),
+    partyKey pairing (2 : ZMod 5) (B 1) (B 3), partyKey pairing (3 : ZMod 5) (B 1) (B 2)⟩ :
+    Transcript G G G) ∈ (protocol 5 g g pairing).support := by
+  simp only [protocol, PMF.support_bind, PMF.support_map, Set.mem_iUnion, Set.mem_image]
+  exact ⟨1, by simp, 2, by simp, 3, by simp, rfl⟩
 
 -- Every run of the protocol gives the three parties the same key.
 example (t : Transcript G G G) (ht : t ∈ (protocol 5 g g pairing).support) :

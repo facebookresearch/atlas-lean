@@ -73,9 +73,9 @@ theorem IsAdmissiblePairing.apply_pow_val {p : ι → ℕ} {e : (i : ι) → G i
   rw [map_pow, map_pow, MonoidHom.pow_apply, ← pow_mul, ZMod.val_mul]
   simpa only [h.card_target i] using (pow_mod_natCard (e i x y) (a.val * b.val)).symm
 
-/-- **A non-degenerate pairing of generators generates the target group.** Let `G₁`, `G₂` and
-`Gt` be commutative groups, let `P` generate `G₁` and `Q` generate `G₂`, let `Gt` have prime
-order `n`, and let the bilinear pairing `e : G₁ →* G₂ →* Gt` be non-degenerate, meaning that
+/-- **A non-degenerate pairing of generators generates the target group.** Let `G₁` and `G₂` be
+groups and `Gt` a commutative group, let `P` generate `G₁` and `Q` generate `G₂`, let `Gt` have
+prime order `n`, and let the bilinear pairing `e : G₁ →* G₂ →* Gt` be non-degenerate, meaning that
 `e(x, y) ≠ 1` for some `x` and `y`. Then `e(P, Q)` generates `Gt`.
 
 Source: D. Boneh and M. Franklin, "Identity-Based Encryption from the Weil Pairing", *SIAM
@@ -83,7 +83,7 @@ Journal on Computing* 32(3):586–615, 2003, Section 3, property 2 (non-degenera
 bilinear maps (for a pairing `G × G → Gt` of groups of prime order),
 https://crypto.stanford.edu/~dabo/papers/bfibe.pdf; derived here: two source groups, which need
 not have prime order. -/
-theorem zpowers_pairing_eq_top {G₁ G₂ Gt : Type*} [CommGroup G₁] [CommGroup G₂] [CommGroup Gt]
+theorem zpowers_pairing_eq_top {G₁ G₂ Gt : Type*} [Group G₁] [Group G₂] [CommGroup Gt]
     {n : ℕ} (hn : n.Prime) (hcard : Nat.card Gt = n) (e : G₁ →* G₂ →* Gt)
     (hnd : ∃ x y, e x y ≠ 1) {P : G₁} {Q : G₂} (hP : Subgroup.zpowers P = ⊤)
     (hQ : Subgroup.zpowers Q = ⊤) : Subgroup.zpowers (e P Q) = ⊤ := by

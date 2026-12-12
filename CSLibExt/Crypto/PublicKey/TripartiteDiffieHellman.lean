@@ -53,7 +53,7 @@ namespace Cslib.Crypto.PublicKey.TripartiteDiffieHellman
 
 open Cslib.Probability.PMF (uniformOfFintype)
 
-variable {G₁ G₂ Gt : Type*} [CommGroup G₁] [CommGroup G₂] [CommGroup Gt] {n : ℕ}
+variable {G₁ G₂ Gt : Type*} [Group G₁] [Group G₂] [CommGroup Gt] {n : ℕ}
 
 /-- **The broadcast of one party in tripartite Diffie–Hellman.** For points `P` and `Q` and a
 secret `a` modulo `n`, the party broadcasts the pair `(P ^ a, Q ^ a)`: in additive notation
@@ -63,8 +63,8 @@ and its absolute value when `n = 0`.
 Source: A. V. Sutherland, *18.783 Elliptic Curves*, Lecture 23 notes, MIT, Fall 2023,
 Section 23.6 (crediting A. Joux, ANTS IV, 2000), for the Weil pairing on two independent
 `n`-torsion points of an elliptic curve,
-https://math.mit.edu/classes/18.783/2023/LectureNotes23.pdf; here any two commutative groups
-replace the `n`-torsion of the curve. -/
+https://math.mit.edu/classes/18.783/2023/LectureNotes23.pdf; here any two groups replace the
+`n`-torsion of the curve. -/
 def broadcast (P : G₁) (Q : G₂) (a : ZMod n) : G₁ × G₂ :=
   (gpow P a, gpow Q a)
 
@@ -93,8 +93,8 @@ private theorem partyKey_broadcast (e : G₁ →* G₂ →* Gt) (P : G₁) (Q : 
     partyKey e s (broadcast P Q x) (broadcast P Q y) = e P Q ^ (x.val * y.val * s.val) := by
   simp only [partyKey, broadcast, gpow, pairing_pow_pow, ← pow_mul]
 
-/-- **The three parties of tripartite Diffie–Hellman agree on `e(P, Q) ^ (abc)`.** Let `G₁`,
-`G₂` and `Gt` be commutative groups, `e : G₁ →* G₂ →* Gt` a bilinear pairing, `P ∈ G₁`,
+/-- **The three parties of tripartite Diffie–Hellman agree on `e(P, Q) ^ (abc)`.** Let `G₁` and
+`G₂` be groups, `Gt` a commutative group, `e : G₁ →* G₂ →* Gt` a bilinear pairing, `P ∈ G₁`,
 `Q ∈ G₂` and `a, b, c` secrets modulo `n`. Alice, receiving the broadcasts `(P ^ b, Q ^ b)` of
 Bob and `(P ^ c, Q ^ c)` of Carol, computes `e(P ^ b, Q ^ c) ^ a`; Bob computes
 `e(P ^ a, Q ^ c) ^ b` and Carol `e(P ^ a, Q ^ b) ^ c`. All three equal `e(P, Q) ^ (a b c)`, with
@@ -112,8 +112,8 @@ theorem keys_eq (e : G₁ →* G₂ →* Gt) (P : G₁) (Q : G₂) (a b c : ZMod
       partyKey e c (broadcast P Q a) (broadcast P Q b) = e P Q ^ (a.val * b.val * c.val) := by
   refine ⟨?_, ?_, ?_⟩ <;> rw [partyKey_broadcast] <;> congr 1 <;> ring
 
-/-- **The common tripartite key with exponents modulo `n`.** Let `G₁`, `G₂` and `Gt` be
-commutative groups, `Gt` of order `n`, `e : G₁ →* G₂ →* Gt` a bilinear pairing, `P ∈ G₁`,
+/-- **The common tripartite key with exponents modulo `n`.** Let `G₁` and `G₂` be groups, `Gt` a
+commutative group of order `n`, `e : G₁ →* G₂ →* Gt` a bilinear pairing, `P ∈ G₁`,
 `Q ∈ G₂` and `a, b, c` secrets modulo `n`. The keys `e(P ^ b, Q ^ c) ^ a` of Alice,
 `e(P ^ a, Q ^ c) ^ b` of Bob and `e(P ^ a, Q ^ b) ^ c` of Carol all equal `e(P, Q) ^ (a b c)`,
 where `a b c` is the product in `ℤ/nℤ` read as its representative in `{0, …, n - 1}` (for an
@@ -182,13 +182,14 @@ noncomputable def protocol (n : ℕ) [NeZero n] (P : G₁) (Q : G₂) (e : G₁ 
           keyC := partyKey e c (broadcast P Q a) (broadcast P Q b) }
 
 /-- **In every run of tripartite Diffie–Hellman the three keys equal `e(P, Q) ^ (abc)`.** Let
-`G₁`, `G₂` and `Gt` be commutative groups, `e : G₁ →* G₂ →* Gt` a bilinear pairing, `P ∈ G₁`,
-`Q ∈ G₂` and `n ≠ 0`. In a run, Alice, Bob and Carol draw secrets `a`, `b`, `c` independently and
-uniformly modulo `n`, broadcast `(P ^ a, Q ^ a)`, `(P ^ b, Q ^ b)` and `(P ^ c, Q ^ c)`, and
-compute the keys `e(P ^ b, Q ^ c) ^ a`, `e(P ^ a, Q ^ c) ^ b` and `e(P ^ a, Q ^ b) ^ c`. As a
-distribution of the three broadcasts and the three keys, a run is the same as drawing `a`, `b`,
-`c` in the same way and giving each party the key `e(P, Q) ^ (a b c)` beside the same broadcasts
-(exponents read as their natural representatives, in `{0, …, n - 1}`).
+`G₁` and `G₂` be groups, `Gt` a commutative group, `e : G₁ →* G₂ →* Gt` a bilinear pairing,
+`P ∈ G₁`, `Q ∈ G₂` and `n ≠ 0`. In a run, Alice, Bob and Carol draw secrets `a`, `b`, `c`
+independently and uniformly modulo `n`, broadcast `(P ^ a, Q ^ a)`, `(P ^ b, Q ^ b)` and
+`(P ^ c, Q ^ c)`, and compute the keys `e(P ^ b, Q ^ c) ^ a`, `e(P ^ a, Q ^ c) ^ b` and
+`e(P ^ a, Q ^ b) ^ c`. As a distribution of the three broadcasts and the three keys, a run is the
+same as drawing `a`, `b`, `c` in the same way and giving each party the key `e(P, Q) ^ (a b c)`
+beside the same broadcasts (exponents read as their natural representatives, in
+`{0, …, n - 1}`).
 
 Source: A. V. Sutherland, *18.783 Elliptic Curves*, Lecture 23 notes, MIT, Fall 2023,
 Section 23.6 (crediting A. Joux, ANTS IV, 2000), which computes each party's key as
@@ -207,7 +208,7 @@ theorem protocol_eq (n : ℕ) [NeZero n] (P : G₁) (Q : G₂) (e : G₁ →* G�
               keyC := e P Q ^ (a.val * b.val * c.val) } := by
   simp only [protocol, partyKey_broadcast, mul_comm, mul_left_comm, mul_assoc]
 
-/-- **Agreement in every run.** Let `G₁`, `G₂` and `Gt` be commutative groups,
+/-- **Agreement in every run.** Let `G₁` and `G₂` be groups, `Gt` a commutative group,
 `e : G₁ →* G₂ →* Gt` a bilinear pairing, `P ∈ G₁`, `Q ∈ G₂` and `n ≠ 0`. In a run of tripartite
 Diffie–Hellman, Alice, Bob and Carol draw secrets `a`, `b`, `c` independently and uniformly
 modulo `n`, broadcast `(P ^ a, Q ^ a)`, `(P ^ b, Q ^ b)` and `(P ^ c, Q ^ c)`, and compute the
