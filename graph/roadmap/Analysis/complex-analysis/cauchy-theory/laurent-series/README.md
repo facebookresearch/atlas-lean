@@ -10,3 +10,7 @@
 - [Tsum coeff single mul zpow](tsum-coeff-single-mul-zpow.md)
 - [Uniqueness of Laurent coefficients](eq-zero-of-tsum-eq-zero.md)
 - [Uniqueness of Laurent coefficients](ext-of-tsum-eq.md)
+
+## Cauchy integrals for the two parts
+
+- [Two circle integrals separate the parts of a Laurent series](the-two-circle-integrals-that-separate-the-parts-of-a-laurent-series.md)
