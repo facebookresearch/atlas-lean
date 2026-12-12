@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Domains.Biology.StatisticalGenetics.RareVariantGlobalBayesFactor
 public import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
 public import Mathlib.Basic.NNReal.Basic
 import Mathlib.Algebra.BigOperators.Field
@@ -51,6 +52,25 @@ Sources: Wen, Lee, Luca and Pique-Regi (2016), Eq. 2 and Appendix C,
 https://doi.org/10.1016/j.ajhg.2016.03.029. -/
 noncomputable def configurationPrior {p : ℕ} (η : Fin p → ℝ) (g : Finset (Fin p)) : ℝ :=
   (∏ i ∈ g, Real.exp (η i)) / ∏ i, (1 + Real.exp (η i))
+
+/-- At any finite locus, the configuration prior for real log odds `η` agrees with the independent
+ Bernoulli subset prior at inclusion probabilities `exp(η i)/(1+exp(η i))`, for every subset.
+Sources: Wen, Lee, Luca and Pique-Regi (2016), Eq. 2 and Appendix C,
+https://doi.org/10.1016/j.ajhg.2016.03.029; Liang and Xiong (2013), Methods, “Priors”,
+https://doi.org/10.1371/journal.pone.0069633. -/
+theorem configurationPrior_eq_independent {p : ℕ} (η : Fin p → ℝ) (g : Finset (Fin p)) :
+    configurationPrior η g = WantedExt.Biology.RareVariantGlobalBayesFactorWanted.modelWeight p
+      (fun i => Real.exp (η i) / (1 + Real.exp (η i))) g := by
+  unfold configurationPrior WantedExt.Biology.RareVariantGlobalBayesFactorWanted.modelWeight
+  rw [← prod_ite_mem_eq g (fun i => Real.exp (η i)), ← prod_div_distrib]
+  apply prod_congr rfl
+  intro i _
+  by_cases h : i ∈ g
+  · simp [h]
+  · simp only [if_neg h]
+    have hd : 0 < 1 + Real.exp (η i) := by positivity
+    field_simp [hd.ne']
+    ring
 
 /-- For any finite locus and real SNP log odds, the independent configuration priors sum to one,
  including for the empty locus.
@@ -155,22 +175,32 @@ theorem classMultiplier_bounds {m K s p : ℕ} (hm : m ≤ K) (hK : K ≤ s) (hs
     nlinarith [mul_nonneg (sub_nonneg.mpr hm') hp]
 
 /-- Given `K ≤ s < p`, nonnegative mean odds `ω` and nonnegative size-`s` class masses `a m`
- for `m = 0,…,K`, consider the estimate that carries each class to the next size by its
- combinatorial multiplier times `ω`. Its total lies between the two Appendix B endpoints times
+ for `m = 0,…,K`, assume impossible classes have zero mass: `a m = 0` when `s-m > p-K`.
+ Carry each class to the next size by its combinatorial multiplier times `ω`. Its estimated total
+ is nonnegative and lies between the two Appendix B endpoints times
  `ω` times the input total. This bounds the stated saturated-model estimate, not the actual
  next stratum without those modeling approximations.
 Sources: Wen, Lee, Luca and Pique-Regi (2016), Appendix B, Eqs. B1–B3,
 https://doi.org/10.1016/j.ajhg.2016.03.029; exact inequality for the estimator derived here. -/
 theorem saturatedEstimate_bounds {K s p : ℕ} (hK : K ≤ s) (hs : s < p) (ω : ℝ≥0)
-    (a : Fin (K + 1) → ℝ≥0) :
+    (a : Fin (K + 1) → ℝ≥0) (hsupport : ∀ m, p - K < s - m.val → a m = 0) :
     let c := ∑ m, (a m : ℝ)
     let next := ∑ m : Fin (K + 1),
       (((p : ℝ) - K + m.val - s) / ((s : ℝ) + 1 - m.val) * ω) * a m
-    ((p : ℝ) - s - K) / ((s : ℝ) + 1) * ω * c ≤ next ∧
+    0 ≤ next ∧ ((p : ℝ) - s - K) / ((s : ℝ) + 1) * ω * c ≤ next ∧
       next ≤ ((p : ℝ) - s) / ((s : ℝ) - K + 1) * ω * c := by
   dsimp only
   simp only [mul_sum]
-  constructor
+  refine ⟨sum_nonneg ?_, ?_, ?_⟩
+  · intro m _
+    by_cases h : p - K < s - m.val
+    · simp [hsupport m h]
+    · have hm : m.val ≤ K := Nat.le_of_lt_succ m.isLt
+      have hn : s + K ≤ p + m.val := by omega
+      have hn' : (s : ℝ) + K ≤ p + m.val := by exact_mod_cast hn
+      have hd : (m.val : ℝ) ≤ s := by exact_mod_cast hm.trans hK
+      exact mul_nonneg (mul_nonneg (div_nonneg (by linarith) (by linarith)) ω.coe_nonneg)
+        (a m).coe_nonneg
   · apply sum_le_sum
     intro m _
     have hb := (classMultiplier_bounds (Nat.le_of_lt_succ m.isLt) hK hs).1
@@ -334,5 +364,109 @@ theorem adaptive_exact_of_full {p : ℕ} (η : Fin p → ℝ) (L : Finset (Fin p
     rw [Nat.sub_eq_zero_of_le hle]
     simp
   exact ⟨hz, by simp [hfull, hz, truncatedEventMass]⟩
+
+private theorem positive_floor {ι : Type*} (S : Finset ι) (f : ι → ℝ)
+    (hf : ∀ i ∈ S, 0 < f i) : ∃ δ > 0, ∀ i ∈ S, δ ≤ f i := by
+  obtain h | h := S.eq_empty_or_nonempty
+  · subst S
+    exact ⟨1, zero_lt_one, by simp⟩
+  · obtain ⟨j, hj, hmin⟩ := S.exists_min_image f h
+    exact ⟨f j, hf j hj, hmin⟩
+
+private theorem full_strata_of_first_screen {p : ℕ} (η : Fin p → ℝ)
+    (L : Finset (Fin p) → ℝ≥0) {cut : ℝ} (hλ : ∀ i, cut ≤ conditionalScreen L ∅ i) (s : ℕ) :
+    exploredStratum η L cut s = (univ : Finset (Fin p)).powersetCard s := by
+  have hpool : ∀ n, priorityPool η L cut (n + 1) = univ := by
+    intro n
+    induction n with
+    | zero =>
+      let prev := candidates 0 (∅ : Finset (Fin p))
+      have hp : prev = {∅} := by simp [prev, candidates, powersetCard_zero]
+      have hne : prev.Nonempty := hp ▸ singleton_nonempty _
+      let best := (prev.exists_max_image (modelWeight η L) hne).choose
+      have hb : best ∈ prev := (prev.exists_max_image (modelWeight η L) hne).choose_spec.1
+      have hb₀ : best = ∅ := mem_singleton.mp (hp ▸ hb)
+      rw [priorityPool]
+      dsimp only
+      rw [dif_pos hne]
+      change ∅ ∪ bestᶜ.filter (fun i => cut ≤ conditionalScreen L best i) = univ
+      rw [hb₀]
+      ext i
+      simp [hλ i]
+    | succ n ih =>
+      rw [priorityPool]
+      dsimp only
+      rw [ih]
+      split <;> simp
+  cases s with
+  | zero => exact exploredStratum_of_le_one η L cut (by decide)
+  | succ n => simp [exploredStratum, candidates, hpool]
+
+private theorem positive_stratum {p : ℕ} (η : Fin p → ℝ) (L : Finset (Fin p) → ℝ≥0)
+    (hL : ∀ g, 0 < L g) {s : ℕ} (hs : s ≤ p) : 0 < stratumEvidence η L s := by
+  apply Finset.sum_pos _ (powersetCard_nonempty.mpr (by simpa using hs))
+  intro g _
+  have hg : 0 < (L g : ℝ) := by exact_mod_cast hL g
+  have h₀ : 0 < (L ∅ : ℝ) := by exact_mod_cast hL ∅
+  unfold modelWeight configurationPrior
+  exact mul_pos (div_pos (prod_pos fun i _ => Real.exp_pos _) (prod_pos fun i _ => by positivity))
+    (div_pos hg h₀)
+
+private theorem positive_gain {p : ℕ} (c : ℕ → ℝ) (hc : ∀ s ≤ p, 0 < c s) {t : ℕ}
+    (ht : t ∈ Icc 1 p) :
+    0 < Real.logb 10 ((∑ j ∈ range (t + 1), c j) / ∑ j ∈ range t, c j) := by
+  obtain ⟨ht₀, htp⟩ := mem_Icc.mp ht
+  have hbase : 0 < ∑ j ∈ range t, c j :=
+    Finset.sum_pos (fun j hj => hc j ((mem_range.mp hj).le.trans htp)) ⟨0, mem_range.mpr ht₀⟩
+  apply Real.logb_pos (by norm_num)
+  rw [one_lt_div hbase, sum_range_succ]
+  exact lt_add_of_pos_right _ (hc t htp)
+
+private theorem stop_at_last {p : ℕ} (ω : ℝ) (c : ℕ → ℝ) (k : ℝ)
+    (hk : ∀ t ∈ Icc 1 p, k ≤ Real.logb 10 ((∑ j ∈ range (t + 1), c j) / ∑ j ∈ range t, c j)) :
+    stoppingSize p ω c (some k) = p := by
+  unfold stoppingSize
+  dsimp only
+  split
+  · next h =>
+      obtain ⟨t, ht⟩ := h
+      obtain ⟨htp, _, htlog⟩ := mem_filter.mp ht
+      exact ((not_lt_of_ge (hk t htp)) htlog).elim
+  · rfl
+
+/-- Fix a finite locus, real SNP log odds and strictly positive marginal likelihoods for every
+ configuration. There exists `δ > 0` such that, with the optional log criterion enabled, every
+ screen and log threshold at most `δ` gives full coverage and zero tail correction. In particular
+ this holds for all sufficiently small positive thresholds; `adaptive_exact_of_full` then gives
+ exact event probabilities. The empty locus is included. Positivity matters: with two SNPs and
+ likelihoods `(1,0,0,1)` for the null, two singletons, and pair, the first screen is zero for
+ both SNPs, and the size-one partial sum has zero log increment. Positive thresholds can stop the
+ search there, missing the positive-weight pair.
+Sources: Wen, Lee, Luca and Pique-Regi (2016), “Adaptive DAP Algorithm”, Appendices A–B,
+https://doi.org/10.1016/j.ajhg.2016.03.029; finite-threshold form and boundary derived here. -/
+theorem adaptive_full_of_small_thresholds {p : ℕ} (η : Fin p → ℝ) (L : Finset (Fin p) → ℝ≥0)
+    (hL : ∀ g, 0 < L g) : ∃ δ > 0, ∀ screen k : ℝ, screen ≤ δ → k ≤ δ →
+      (adaptiveSearch η L screen (some k)).1 = univ ∧ (adaptiveSearch η L screen (some k)).2 = 0 := by
+  obtain ⟨u, hu, hscreen⟩ := positive_floor univ (conditionalScreen L ∅) (by
+    intro i _
+    simp only [conditionalScreen, notMem_empty, if_false, compl_empty, insert_empty_eq]
+    apply div_pos (by exact_mod_cast hL {i})
+    exact Finset.sum_pos (fun j _ => by exact_mod_cast hL {j}) ⟨i, mem_univ _⟩)
+  let c := stratumEvidence η L
+  let gain := fun t => Real.logb 10 ((∑ j ∈ range (t + 1), c j) / ∑ j ∈ range t, c j)
+  obtain ⟨v, hv, hgain⟩ := positive_floor (Icc 1 p) gain
+    (fun _ ht => positive_gain c (fun _ hs => positive_stratum η L hL hs) ht)
+  refine ⟨min u v, lt_min hu hv, ?_⟩
+  intro screen k hsu hkv
+  have hall := full_strata_of_first_screen η L (fun i => (hsu.trans (min_le_left _ _)).trans
+    (hscreen i (mem_univ _)))
+  have hc : (fun s => ∑ g ∈ exploredStratum η L screen s, modelWeight η L g) = c := by
+    funext s
+    rw [hall]
+  have ht := stop_at_last ((∑ i, Real.exp (η i)) / p) c k
+    (fun t h => (hkv.trans (min_le_right _ _)).trans (hgain t h))
+  simp only [adaptiveSearch, hc, ht, Nat.sub_self, range_zero, sum_empty, and_true]
+  ext g
+  simp [hall, mem_powersetCard_univ, show g.card ≤ p by simpa using g.card_le_univ]
 
 end StatisticalGenetics.DAP
