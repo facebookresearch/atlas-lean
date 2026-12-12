@@ -71,6 +71,7 @@ private lemma rate_pos_iff (ν ε θ T₁ T₂ kB ℓ : ℝ) (hν : 0 < ν)
   rw [hcancel, div_sub_one hT₂.ne', ← mul_div_assoc, lt_div_iff₀ hT₂]
   constructor <;> intro h <;> nlinarith only [h]
 
+set_option linter.unusedVariables false in
 /-- In the two-rate ratchet and pawl model, let `ν, ε, θ, T₁, T₂, kB > 0` be real,
 with symbolic Boltzmann constant `kB`, and let the real load torque satisfy `L ≥ 0`.
 At load `ℓ`, the forward rate is `ν * exp (-(ε + ℓ * θ) / (kB * T₁))`, the backward
