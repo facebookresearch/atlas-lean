@@ -178,8 +178,9 @@ nonnegative orthant, the source's state space):
   states with `N > 0` are positively invariant;
 * (thresholds) for all values of `Λ, d, β_j, τ_j, d_j, θ, a_H, b_H` there are `ε̄ > 0` and
   `ᾱ > 0` such that, whenever every `ε_j < ε̄` and `α < ᾱ`:
-  * the bacteria-free state `E⁰ = (B₀, 0, 0, 0, 0)` is locally asymptotically stable (on the
-    nonnegative orthant) if `R* < 1`, and unstable if `R* > 1`;
+  * if `a_H > 0` (density-dependent or mixed transfer), the bacteria-free state
+    `E⁰ = (B₀, 0, 0, 0, 0)` is locally asymptotically stable (on the nonnegative orthant) if
+    `R* < 1`; and `E⁰` is unstable if `R* > 1`;
   * `E⁰` is globally asymptotically stable for nonnegative initial states if `T* < 1`;
   * if `min_j T_j > 1`, the model is uniformly persistent: there is `δ > 0` such that every
     nonnegative forward solution with `N > 0` initially satisfies
@@ -187,8 +188,14 @@ nonnegative orthant, the source's state space):
     states (in the sense that `dist(E(t), ∂X₀) ≥ δ'` for all large `t`, for every `δ' < δ`).
 
 The source assumes small mutation probabilities in Theorem 3.3 and a small flux `α`
-throughout (Section 2). Its boundary set `∂X₀` is the bacteria-free part of a bounded
-absorbing region; the distance here is to all bacteria-free nonnegative states.
+throughout (Section 2). The source does not prove the local stability for frequency-dependent
+transfer (`a_H = 0`): the transfer term is then of first order at `E⁰`, its linearization (B.1)
+leaves it out, and the claim fails near `(1 - θ) T_p = 1`; it is stated here for `a_H > 0`. The
+source does not prove the local stability when both strains of one group are at threshold
+(`T_s = T_m = 1`, or `(1 - θ) T_p = (1 - θ) T_{m.p} = 1`): `R* < 1` there for every `ε > 0`, but
+the Jacobian at `E⁰` has the eigenvalue `0`, and its Claim B.1 argues through that Jacobian.
+The source's boundary set `∂X₀` is the bacteria-free part of a bounded absorbing region; the
+distance here is to all bacteria-free nonnegative states.
 
 Source: R. Djidjou-Demasse, S. Alizon and M. T. Sofonea, *Within-host bacterial growth dynamics
 with both mutation and horizontal gene transfer*, arXiv:2003.03083v1 (2020), Theorem 3.1,
@@ -204,7 +211,7 @@ theorem_wanted invasion_thresholds :
     ∀ (Λ d : ℝ) (β τ dj : Fin 4 → ℝ) (θ aH bH : ℝ), ∃ ε₀ > 0, ∃ α₀ > 0, ∀ P : Params,
       P.supply = Λ → P.washout = d → P.β = β → P.τ = τ → P.death = dj → P.θ = θ →
       P.aH = aH → P.bH = bH → (∀ j, P.ε j < ε₀) → P.α < α₀ →
-      ((∀ j, P.reproductionNumber j < 1) →
+      (0 < P.aH → (∀ j, P.reproductionNumber j < 1) →
         P.IsStable P.bacteriaFreeState ∧ ∃ r > 0, ∀ x : ℝ → Fin 5 → ℝ, P.IsNonnegSolution x →
           ‖x 0 - P.bacteriaFreeState‖ < r → Tendsto x atTop (𝓝 P.bacteriaFreeState)) ∧
       ((∃ j, 1 < P.reproductionNumber j) → ¬ P.IsStable P.bacteriaFreeState) ∧
