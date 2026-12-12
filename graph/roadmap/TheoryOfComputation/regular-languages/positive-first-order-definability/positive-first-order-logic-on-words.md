@@ -10,7 +10,7 @@ for letters $a\in A$ and variables $x, y$. There is no negation. Their [satisfac
 
 ## Remarks
 
-The source's claims beyond the statement above. Remark 3.2 (Section 3.1): "In the powerset alphabet framework where $A=\mathcal P(P)$, we can naturally view FO⁺ as the negation-free fragment of first-order logic, by having atomic predicates $a^\uparrow(x)$ range directly over P instead of $A=\mathcal P(P)$." Section 1 (Contributions): "This proof uses a variant of Ehrenfeucht-Fraïssé games that characterizes FO⁺-definability, introduced in [Stol95], and instantiated here on finite words." Theorem 4.1 (Section 4.1): "There is an FO-definable monotone language K on a powerset alphabet that is not FO⁺-definable." Lemma 3.5 (Section 3.2) is stated on [FO⁺-definable languages are monotone and first-order definable](fo-plus-definable-monotone.md).
+The source's claims beyond the statement above. (not read; unverified) Remark 3.2 (Section 3.1): "In the powerset alphabet framework where $A=\mathcal P(P)$, we can naturally view FO⁺ as the negation-free fragment of first-order logic, by having atomic predicates $a^\uparrow(x)$ range directly over P instead of $A=\mathcal P(P)$." Section 1 (Contributions): "This proof uses a variant of Ehrenfeucht-Fraïssé games that characterizes FO⁺-definability, introduced in [Stol95], and instantiated here on finite words." Theorem 4.1 (Section 4.1): "There is an FO-definable monotone language K on a powerset alphabet that is not FO⁺-definable." Lemma 3.5 (Section 3.2) is stated on [FO⁺-definable languages are monotone and first-order definable](fo-plus-definable-monotone.md).
 
 ## Sources
 

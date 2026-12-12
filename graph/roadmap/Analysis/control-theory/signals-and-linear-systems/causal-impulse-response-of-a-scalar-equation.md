@@ -18,4 +18,4 @@ for every smooth compactly supported test function $\varphi$ on $\mathbb R$. The
 
 ## Sources
 
-- Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), ed. 6, version 6.11, §6.4.2, p. 314 (action of a point impulse), and §6.4.3, pp. 315–316 (definition, initial-data convention in Remark 6.4.2, and constant-coefficient equations).
+- Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), ed. 6, version 6.11, §6.4.2, pp. 314–315 (the delta function as a generalized function, used only under an integral), and §6.4.3, pp. 315–316 (the impulse response as the solution of $Lx=\delta(t)$, the initial-data convention in Remark 6.4.2, and constant-coefficient equations). Lebl gives no test-function definition; the distributional formulation above is this page's.

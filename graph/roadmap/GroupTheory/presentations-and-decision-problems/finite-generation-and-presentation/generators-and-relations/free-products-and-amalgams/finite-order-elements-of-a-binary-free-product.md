@@ -14,4 +14,4 @@ Let $G$ and $H$ be nontrivial groups. An element of $G\ast H$ has finite order i
 
 ## Sources
 
-- Allen Hatcher, [*Algebraic Topology*, Chapter 1](https://pi.math.cornell.edu/~hatcher/AT/ATch1.pdf), Cambridge University Press (2002), §1.2, Exercise 1, p. 52; the cyclic-factor application is in Example 1.24, p. 48.
+- Allen Hatcher, [*Algebraic Topology*, Chapter 1](https://pi.math.cornell.edu/~hatcher/AT/ATch1.pdf), Cambridge University Press (2002), §1.2. The torsion assertion is posed in the second clause of Exercise 1, p. 52; Example 1.24, p. 48, uses it for finite cyclic factors.
