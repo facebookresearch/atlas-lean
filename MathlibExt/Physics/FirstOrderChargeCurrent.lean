@@ -62,6 +62,30 @@ noncomputable def plasmaNumberBalance
     (t : ℝ) (x : EuclideanSpace ℝ (Fin 3)) : ℝ :=
   plasmaTimeDerivative n t x + plasmaDivergence (fun p => n p • v p) t x
 
+-- Unfolding equations for the three definitions above, for modules that import this one.
+theorem plasmaTimeDerivative_eq
+    (f : ℝ × EuclideanSpace ℝ (Fin 3) → ℝ)
+    (t : ℝ) (x : EuclideanSpace ℝ (Fin 3)) :
+    plasmaTimeDerivative f t x = deriv (fun s => f (s, x)) t := by
+  simp only [plasmaTimeDerivative]
+
+-- See `plasmaTimeDerivative_eq`.
+theorem plasmaDivergence_eq
+    (v : ℝ × EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3))
+    (t : ℝ) (x : EuclideanSpace ℝ (Fin 3)) :
+    plasmaDivergence v t x =
+      ∑ i : Fin 3, (fderiv ℝ (fun y => v (t, y)) x (EuclideanSpace.single i 1)) i := by
+  simp only [plasmaDivergence]
+
+-- See `plasmaTimeDerivative_eq`.
+theorem plasmaNumberBalance_eq
+    (n : ℝ × EuclideanSpace ℝ (Fin 3) → ℝ)
+    (v : ℝ × EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3))
+    (t : ℝ) (x : EuclideanSpace ℝ (Fin 3)) :
+    plasmaNumberBalance n v t x =
+      plasmaTimeDerivative n t x + plasmaDivergence (fun p => n p • v p) t x := by
+  simp only [plasmaNumberBalance]
+
 private theorem divergence_smul
     (c : ℝ) (v : ℝ × EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3))
     (t : ℝ) (x : EuclideanSpace ℝ (Fin 3)) :
