@@ -38,11 +38,9 @@ sequence in a Hilbert space $H$ with $\sup_n\|x_n\|\le1$, then there are a subse
 $(x_{n_j})$ and $z\in H$ with $\|z\|\le1$ such that $\langle x_{n_j},y\rangle\to\langle z,y\rangle$
 for every $y\in H$.
 
-Source: posed as an exercise in Richard F. Bass, *Real Analysis for Graduate Students*, version
-5.0, Exercise 19.7, p. 215, with a hint on p. 452 (closed span, diagonal extraction on a countable
-dense set, extension and Riesz representation of the limiting functional),
-https://bass.math.uconn.edu/. The Lean proof, which instead reuses the weak extraction for
-uniformly convex spaces through the underlying real space, is derived here. -/
+Source: proved here, by the weak extraction for uniformly convex spaces through the underlying real
+space. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, Exercise 19.7, p. 215, hint
+p. 452. -/
 theorem exists_subseq_tendsto_inner (x : ℕ → H) (hx : ∀ n, ‖x n‖ ≤ 1) :
     ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∃ z : H, ‖z‖ ≤ 1 ∧
       ∀ y, Tendsto (fun j ↦ inner 𝕜 (x (φ j)) y) atTop (𝓝 (inner 𝕜 z y)) := by
