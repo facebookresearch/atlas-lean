@@ -10,7 +10,7 @@ $$\bigl\langle(\mathcal A_+^N)^*\mathcal Z_1\mathcal A_+^N\varphi,\varphi\bigr\r
 
 $$\bigl\langle(\mathcal A_+^N)^*\mathcal Z_1\mathcal A_+^N\varphi,\varphi\bigr\rangle_{\rm off_2}\le\frac{|\mathfrak w|^2(n-1)(n-2)}{\pi^2}\langle(-\mathcal L_0)\mathcal Z_2\varphi,\varphi\rangle.$$
 
-The notation, including how the source's Laplace variable $\lambda$ and vector $\mathfrak w$ correspond to the folder's $\mu$ and $\lambda\mathfrak w$, is that of the [parameter page](parameters-and-comparison-operators-of-the-2d-burgers-iteration.md). This is Lemma 4.9 of G. De Gaspari and L. A. Haunschmid-Sibitz, [*$(\log t)^{2/3}$-superdiffusivity for the 2d stochastic Burgers equation*](https://doi.org/10.1214/24-EJP1249), Electron. J. Probab. 29 (2024), 1–34, read in [arXiv:2404.07728v2](https://arxiv.org/abs/2404.07728v2) (2 December 2024), whose numbering is used; the published numbering and text were not checked, whose proof follows ideas of Cannizzaro, Erhard and Toninelli, Comm. Pure Appl. Math. 76 (2023).
+The notation, including how the source's Laplace variable $\lambda$ and vector $\mathfrak w$ correspond to the folder's $\mu$ and $\lambda\mathfrak w$, is that of the [parameter page](parameters-and-comparison-operators-of-the-2d-burgers-iteration.md). This is Lemma 4.9 of G. De Gaspari and L. A. Haunschmid-Sibitz, [*$(\log t)^{2/3}$-superdiffusivity for the 2d stochastic Burgers equation*](https://doi.org/10.1214/24-EJP1249), Electron. J. Probab. 29 (2024), 1–34, read in [arXiv:2404.07728v2](https://arxiv.org/abs/2404.07728v2) (2 December 2024), whose numbering is used; the published numbering and text were not checked; its proof follows ideas of Cannizzaro, Erhard and Toninelli, Comm. Pure Appl. Math. 76 (2023).
 
 ## Depends on
 
