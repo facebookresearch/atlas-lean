@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/SymmetricGroupEqualCharacterDegreesKourovka16Problem67Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0bb62743c2758e4d3be00270215becc64747cdd0de0dd6eddb5e2707a15d0a4f", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #982). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "7de7584a3a3990a492eda9e9ef206db51a5036759136098514ec0573203d1b31"}
-  ]
-}
