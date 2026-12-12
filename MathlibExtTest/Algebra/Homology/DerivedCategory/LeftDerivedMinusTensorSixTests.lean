@@ -63,12 +63,10 @@ theorem singletonReader_source (p : ℕ) :
 theorem singletonZeroClass_reader : singletonReader 0 singletonZeroClass = zeroClass := by
   change (resolutionClassMap 0 ≫ singletonReader 0) zeroClass = zeroClass
   rw [resolutionClassMap_reader]
-  rfl
 
 theorem singletonOneClass_reader : singletonReader 1 singletonOneClass = oneClass := by
   change (resolutionClassMap 1 ≫ singletonReader 1) oneClass = oneClass
   rw [resolutionClassMap_reader]
-  rfl
 
 theorem singletonZeroClass_read : zeroDetector singletonZeroClass = 1 := by
   change zeroClassReader (singletonReader 0 singletonZeroClass) = 1
