@@ -15,4 +15,4 @@ A blue pentagon $f$ with two red diagonals is adjacent to no $2$-quadrangle, so 
 
 ## Sources
 
-- E. Ackerman, K. Buchin, C. Knauer, R. Pinchasi, and G. Rote, [*There Are Not Too Many Magic Configurations*](https://doi.org/10.1007/s00454-007-9023-0), Discrete Comput. Geom. 39 (2008), 3–16, Claim 7 and its proof (pp. 11–12), the case of a $2$-pentagon.
+- E. Ackerman, K. Buchin, C. Knauer, R. Pinchasi, and G. Rote, [*There Are Not Too Many Magic Configurations*](https://doi.org/10.1007/s00454-007-9023-0), Discrete Comput. Geom. 39 (2008), 3–16, Claim 7 and its proof (pp. 11–12), the case of a $2$-pentagon. Read in the authors' version dated 27 February 2007, <https://page.mi.fu-berlin.de/rote/Papers/pdf/There+are+not+too+many+magic+configurations.pdf>, p. 8, Claim 4 and its proof, and p. 7 for the Step 2 and Step 3 rules and Claim 3; the published numbering and text were not checked.

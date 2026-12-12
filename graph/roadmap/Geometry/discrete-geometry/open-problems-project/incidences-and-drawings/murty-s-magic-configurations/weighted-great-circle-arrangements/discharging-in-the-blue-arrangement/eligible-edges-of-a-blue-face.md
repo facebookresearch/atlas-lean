@@ -11,4 +11,4 @@ Let $f$ be a blue face with $k$ edges and $r$ red diagonals. Then $f$ has exactl
 
 ## Sources
 
-- E. Ackerman, K. Buchin, C. Knauer, R. Pinchasi, and G. Rote, [*There Are Not Too Many Magic Configurations*](https://doi.org/10.1007/s00454-007-9023-0), Discrete Comput. Geom. 39 (2008), 3–16, Claim 7 and its proof (pp. 11–12), the counting of vertices and edges free of red diagonals; the Step 2 rule (p. 11).
+- E. Ackerman, K. Buchin, C. Knauer, R. Pinchasi, and G. Rote, [*There Are Not Too Many Magic Configurations*](https://doi.org/10.1007/s00454-007-9023-0), Discrete Comput. Geom. 39 (2008), 3–16, Claim 7 and its proof (pp. 11–12), the counting of vertices and edges free of red diagonals; the Step 2 rule (p. 11). Read in the authors' version dated 27 February 2007, <https://page.mi.fu-berlin.de/rote/Papers/pdf/There+are+not+too+many+magic+configurations.pdf>, p. 8, Claim 4 and its proof, and p. 7 for the Step 2 and Step 3 rules and Claim 3; the published numbering and text were not checked.
