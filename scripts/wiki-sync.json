@@ -170469,6 +170469,7 @@
 "MetaMathlibExt.sabarNumber_rows_five_ten": "067c4a70663a1be8",
 "MetaMathlibExt.sameCycle_all_iff_isCycle_support_eq_univ": "59d32dc11c20e5e1",
 "MetaMathlibExt.sampleSignal": "fdc5554abba4a313",
+"MetaMathlibExt.sampleSignal_alias_noninjective_periodic": "4fd501215007989f",
 "MetaMathlibExt.sampleSignal_complexExp_alias": "755e5c9e46a31ac0",
 "MetaMathlibExt.sampleSignal_complexExp_eq_iff": "d1f80eb07048b8d8",
 "MetaMathlibExt.sampleSignal_eq_iff": "82b6fec6409baed2",

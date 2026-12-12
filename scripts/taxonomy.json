@@ -14464,6 +14464,7 @@
   "MathlibExt/Analysis/Fourier/PeriodicConvolution": {"to": "Analysis/harmonic-analysis/fourier-series", "title": "Periodic convolution"},
   "MathlibExt/Analysis/Fourier/RegularTwoFrame": {"to": "Analysis/hilbert-spaces", "title": "Frames in Hilbert spaces"},
   "MathlibExt/Analysis/Fourier/SamplingAliasing": {"to": "Analysis/harmonic-analysis/fourier-transform", "title": "Nyquist–Shannon sampling theorem"},
+  "MathlibExt/Analysis/Fourier/SamplingMap": {"to": "Analysis/harmonic-analysis/fourier-transform", "title": "Nyquist–Shannon sampling theorem"},
   "MathlibExt/Analysis/Fourier/Scaling": {"to": "Analysis/harmonic-analysis/fourier-transform", "title": "Fourier transform of dilations"},
   "MathlibExt/Analysis/Fourier/SchwartzWeightedL2DerivInequality": {"to": "Analysis/harmonic-analysis/fourier-transform", "title": "Heisenberg uncertainty principle"},
   "MathlibExt/Analysis/Fourier/FinitePolynomial": {"to": "Analysis/harmonic-analysis/fourier-series", "title": "Finite Fourier polynomials on the two-dimensional torus"},
