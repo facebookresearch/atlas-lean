@@ -8,6 +8,7 @@ Rotating and stratified flows of the ocean and atmosphere: geostrophic and therm
 - [Ekman spiral](ekman-spiral/README.md)
 - [Ekman transport and Ekman pumping](ekman-transport-and-ekman-pumping/README.md)
 - [Geostrophic balance](geostrophic-balance/README.md)
+- [Oceanic internal gravity waves and geophysical wave turbulence](internal-gravity-wave-turbulence/README.md)
 - [Linear shallow-water waves](linear-shallow-water-waves/README.md)
 - [Nonlinear shallow-water equations](nonlinear-shallow-water-equations/README.md)
 - [Potential vorticity and baroclinic instability](potential-vorticity-and-baroclinic-instability/README.md)
