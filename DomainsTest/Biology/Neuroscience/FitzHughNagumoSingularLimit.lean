@@ -14,7 +14,7 @@ import Domains.Biology.Neuroscience.FitzHughNagumoSingularLimit
 
 Concrete instances: a point of the U-shaped Hopf curve for `ε = 1/100`, the double
 heteroclinic connections of the fast subsystem, the singular double heteroclinic connection
-at `p*` and a singular homoclinic orbit at `p = 0`.
+at `p*`, a singular homoclinic orbit at `p = 0` and none at the end points `p₋` and `p*`.
 -/
 
 namespace DomainsTest.Biology.Neuroscience.FitzHughNagumoSingularLimit
@@ -52,6 +52,11 @@ example : HasSingularHomoclinic 0 (frontSpeed 0) := by
   have h1 : pStar < 0 := by rw [pStar_eq]; linarith [lt_sqrt273]
   have h2 : 0 < pMinus := by rw [pMinus_eq]; linarith [sqrt91_lt]
   exact singularHomoclinic_ends.2.1 0 h1 h2
+
+/-- There is no singular homoclinic orbit at `p = p₋` or at `p = p*`, for any wave speed. -/
+example (s : ℝ) : ¬ HasSingularHomoclinic pMinus s ∧ ¬ HasSingularHomoclinic pStar s :=
+  ⟨fun h => lt_irrefl _ (singularHomoclinic_ends.1 _ _ h).2,
+    fun h => lt_irrefl _ (singularHomoclinic_ends.1 _ _ h).1⟩
 
 /-- The singular homoclinic curve ends at height `s* = √910 / 20` over `p₋`. -/
 example : frontSpeed pMinus = sStar := by

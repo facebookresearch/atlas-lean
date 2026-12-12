@@ -22,6 +22,7 @@ import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.Analysis.SpecialFunctions.Sigmoid
 import Mathlib.Topology.Order.IntermediateValue
 
 /-!
@@ -50,9 +51,24 @@ This file states and proves the singular-limit propositions of the source about
   speed (`singularHomoclinic_ends`, Proposition 7).
 
 The numerical constants of the source come out in closed form:
-`p± = 2057/6750 ∓ 359 √91 / 13500`, `p̄* = -209/3375`, `p* = (11 - √273)/30 - 209/3375` and
+`p± = 2057/6750 ± 359 √91 / 13500`, `p̄* = -209/3375`, `p* = (11 - √273)/30 - 209/3375` and
 `s* = √910 / 20`. The source's value `s* ≈ 1.50815` comes from a numerical shooting method;
 the exact value is `√910 / 20 = 1.50831…`.
+
+## Implementation notes
+
+* The fronts and backs of the fast subsystem are explicit: along them
+  `x₂ = ±(x₁ - a)(b - x₁)/√10`, and `x₁` is a rescaled logistic function (`Real.sigmoid`). The
+  energy `x₂²/2 - Φ(x₁)/5` changes at the rate `s x₂²/5` along solutions (`hasDerivAt_energy`),
+  which gives the converses of Propositions 1 and 6 and the bound `p > p*` in Proposition 7.
+* The equation `x₁* + p̄* = p` that the source solves for `p*` says `f(x₁*) = 209/3375`, with
+  three solutions: `x₁* = (11 - √273)/30` (`p = p*`), `x₁* = 11/30` (`p = 2057/6750`) and
+  `x₁* = (11 + √273)/30` (`p = pStar'`). At `p = 2057/6750` the equilibrium is the middle
+  equilibrium of the fast subsystem, and the double connection joins the other two without
+  passing through it; so `HasSingularDoubleHeteroclinic` holds exactly at `p*` and `pStar'`.
+* In a singular homoclinic orbit the slow segments run the right way whenever the fast pieces
+  exist: on `C_r` below the fold `ẏ = (x₁ - y)/s > 0`, and on `C_l` above the equilibrium
+  `ẏ < 0` (`slow_flow_directions`).
 
 ## References
 
@@ -70,29 +86,56 @@ open Filter Topology
 
 /-! ## The cubic, its fold points and the equilibrium -/
 
-/-- The cubic `f(x₁) = x₁ (x₁ - 1) (1/10 - x₁)` of the travelling-wave system (`a = 1/10`). -/
+/-- The cubic `f(x₁) = x₁ (x₁ - 1) (1/10 - x₁)` of the travelling-wave system (`a = 1/10`).
+
+Source: J. Guckenheimer and C. Kuehn, *Homoclinic orbits of the FitzHugh-Nagumo equation: the
+singular limit*, DCDS-S 2 (2009), arXiv:1201.5901, Section 1.2, Eq. (6). -/
 def f (x : ℝ) : ℝ := x * (x - 1) * (1 / 10 - x)
 
-/-- The derivative `f'(x₁) = -3 x₁² + 11 x₁ / 5 - 1/10` of `f`. -/
+/-- The derivative `f'(x₁) = -3 x₁² + 11 x₁ / 5 - 1/10` of `f`.
+
+Source: introduced here, for the fold points of J. Guckenheimer and C. Kuehn, *Homoclinic orbits
+of the FitzHugh-Nagumo equation: the singular limit*, DCDS-S 2 (2009), arXiv:1201.5901, Section
+2. -/
 def df (x : ℝ) : ℝ := -3 * x ^ 2 + 11 / 5 * x - 1 / 10
 
-/-- The critical curve `C₀ = {x₂ = 0, y = c(x₁)}` is the graph of `c(x₁) = f(x₁) + p`. -/
+/-- The critical curve `C₀ = {x₂ = 0, y = c(x₁)}` is the graph of `c(x₁) = f(x₁) + p`.
+
+Source: J. Guckenheimer and C. Kuehn, *Homoclinic orbits of the FitzHugh-Nagumo equation: the
+singular limit*, DCDS-S 2 (2009), arXiv:1201.5901, Section 2. -/
 def c (p x : ℝ) : ℝ := f x + p
 
-/-- The left fold point `x₁,₋ = (11 - √91) / 30` of the critical curve. -/
+/-- The left fold point `x₁,₋ = (11 - √91) / 30` of the critical curve.
+
+Source: J. Guckenheimer and C. Kuehn, *Homoclinic orbits of the FitzHugh-Nagumo equation: the
+singular limit*, DCDS-S 2 (2009), arXiv:1201.5901, Section 2. -/
 def xFoldMinus : ℝ := (11 - √91) / 30
 
-/-- The right fold point `x₁,₊ = (11 + √91) / 30` of the critical curve. -/
+/-- The right fold point `x₁,₊ = (11 + √91) / 30` of the critical curve.
+
+Source: J. Guckenheimer and C. Kuehn, *Homoclinic orbits of the FitzHugh-Nagumo equation: the
+singular limit*, DCDS-S 2 (2009), arXiv:1201.5901, Section 2. -/
 def xFoldPlus : ℝ := (11 + √91) / 30
 
-/-- `g(x) = x - f(x)`: the equilibrium for the parameter `p` is the point with
-`x₁ = y = x` and `g x = p`. -/
+/-- `g(x) = x - f(x)`.
+
+Source: introduced here, for the equilibrium condition `x₁ = c(x₁)` of J. Guckenheimer and C.
+Kuehn, *Homoclinic orbits of the FitzHugh-Nagumo equation: the singular limit*, DCDS-S 2 (2009),
+arXiv:1201.5901, Section 2. -/
 def g (x : ℝ) : ℝ := x - f x
 
-/-- The parameter `p₋ = x₁,₋ - f(x₁,₋)` at which the equilibrium is the left fold point. -/
+/-- The parameter `p₋ = x₁,₋ - f(x₁,₋)`.
+
+Source: J. Guckenheimer and C. Kuehn, *Homoclinic orbits of the FitzHugh-Nagumo equation: the
+singular limit*, DCDS-S 2 (2009), arXiv:1201.5901, Sections 2.1 and 2.3 (`p₋ ≈ 0.0511`, and `p₋
+= p_{H,-}(0)` from Eq. (19)) and Proposition 5 (`p₋ ≈ 0.0510636`). -/
 def pMinus : ℝ := g xFoldMinus
 
-/-- The parameter `p₊ = x₁,₊ - f(x₁,₊)` at which the equilibrium is the right fold point. -/
+/-- The parameter `p₊ = x₁,₊ - f(x₁,₊)`.
+
+Source: J. Guckenheimer and C. Kuehn, *Homoclinic orbits of the FitzHugh-Nagumo equation: the
+singular limit*, DCDS-S 2 (2009), arXiv:1201.5901, Sections 2.1 and 2.3 (`p₊ ≈ 0.5584`, and `p₊
+= p_{H,+}(0)` from Eq. (19)) and Proposition 5 (`p₊ ≈ 0.558418`). -/
 def pPlus : ℝ := g xFoldPlus
 
 theorem hasDerivAt_f (x : ℝ) : HasDerivAt f (df x) x := by
@@ -104,13 +147,16 @@ theorem hasDerivAt_f (x : ℝ) : HasDerivAt f (df x) x := by
   simp only [df, Pi.sub_apply]
   ring
 
-lemma sqrt91_sq : √91 ^ 2 = 91 := Real.sq_sqrt (by norm_num)
+private lemma sqrt91_sq : √91 ^ 2 = 91 := Real.sq_sqrt (by norm_num)
 
 lemma df_eq (x : ℝ) : df x = -3 * (x - xFoldMinus) * (x - xFoldPlus) := by
   simp only [df, xFoldMinus, xFoldPlus]
   linear_combination (-1 / 300 : ℝ) * sqrt91_sq
 
-/-- The fold points of the critical curve: `c'(x₁) = 0` exactly at `x₁ = (11 ± √91) / 30`. -/
+/-- The fold points of the critical curve: `c'(x₁) = 0` exactly at `x₁ = (11 ± √91) / 30`.
+
+Source: J. Guckenheimer and C. Kuehn, *Homoclinic orbits of the FitzHugh-Nagumo equation: the
+singular limit*, DCDS-S 2 (2009), arXiv:1201.5901, Section 2. -/
 theorem deriv_c_eq_zero_iff (p x : ℝ) :
     deriv (c p) x = 0 ↔ x = xFoldMinus ∨ x = xFoldPlus := by
   have h : deriv (c p) x = df x := ((hasDerivAt_f x).add_const p).deriv
@@ -184,11 +230,18 @@ lemma g_surjective : Function.Surjective g := by
   obtain ⟨x, -, hx⟩ := intermediate_value_Icc hab continuous_g.continuousOn ⟨hlo, hhi⟩
   exact ⟨x, hx⟩
 
-/-- `g` as an order isomorphism of `ℝ`. -/
+/-- `g` as an order isomorphism of `ℝ`.
+
+Source: introduced here, for the unique equilibrium of J. Guckenheimer and C. Kuehn, *Homoclinic
+orbits of the FitzHugh-Nagumo equation: the singular limit*, DCDS-S 2 (2009), arXiv:1201.5901,
+Section 2. -/
 def gIso : ℝ ≃o ℝ := StrictMono.orderIsoOfSurjective g g_strictMono g_surjective
 
-/-- The `x₁`-coordinate `x₁*` of the equilibrium `(x₁*, 0, x₁*)` for the parameter `p`:
-the unique solution of `x - f(x) = p`. -/
+/-- The unique solution `x₁*` of `x - f(x) = p`.
+
+Source: J. Guckenheimer and C. Kuehn, *Homoclinic orbits of the FitzHugh-Nagumo equation: the
+singular limit*, DCDS-S 2 (2009), arXiv:1201.5901, Section 2, the unique equilibrium `q = (x₁*,
+0, x₁*)`. -/
 def eqX (p : ℝ) : ℝ := gIso.symm p
 
 @[simp] lemma g_eqX (p : ℝ) : g (eqX p) = p := gIso.apply_symm_apply p
@@ -199,18 +252,15 @@ lemma continuous_eqX : Continuous eqX := gIso.symm.continuous
 
 lemma eqX_strictMono : StrictMono eqX := gIso.symm.strictMono
 
-/-- `p₋ = 2057/6750 - 359 √91 / 13500 ≈ 0.0510636`. -/
 lemma pMinus_eq : pMinus = 2057 / 6750 - 359 * √91 / 13500 := by
   simp only [pMinus, g, f, xFoldMinus]
   have h3 : √91 ^ 3 = 91 * √91 := by rw [pow_succ, sqrt91_sq]
   linear_combination (-1 / 27000 : ℝ) * h3
 
-/-- `p₊ = 2057/6750 + 359 √91 / 13500 ≈ 0.558418`. -/
 lemma pPlus_eq : pPlus = 2057 / 6750 + 359 * √91 / 13500 := by
   simp only [pPlus, g, f, xFoldPlus]
   have h3 : √91 ^ 3 = 91 * √91 := by rw [pow_succ, sqrt91_sq]
   linear_combination (1 / 27000 : ℝ) * h3
-
 
 lemma eqX_pMinus : eqX pMinus = xFoldMinus := eqX_g _
 
@@ -228,7 +278,6 @@ lemma df_eq' (x : ℝ) : df x = 91 / 300 - 3 * (x - 11 / 30) ^ 2 := by
 lemma df_le (x : ℝ) : df x ≤ 91 / 300 := by
   rw [df_eq']; nlinarith [sq_nonneg (x - 11 / 30)]
 
-/-- `|g x - g y| ≤ 5 |x - y|` on `[0, 1]`. -/
 lemma abs_g_sub_g_le {x y : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 1) (hy0 : 0 ≤ y) (hy1 : y ≤ 1) :
     |g x - g y| ≤ 5 * |x - y| := by
   rw [g_sub_g y x, abs_mul]
@@ -240,13 +289,18 @@ lemma abs_g_sub_g_le {x y : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 1) (hy0 : 0 ≤ y)
 
 /-! ## The travelling-wave system and the U-shaped curve of Hopf bifurcations -/
 
-/-- The travelling-wave system (6) of the source in the slow time:
-`ε x₁' = x₂`, `ε x₂' = (s x₂ - f(x₁) + y - p) / 5`, `y' = (x₁ - y) / s`, for the state
-`z = ![x₁, x₂, y]`. -/
+/-- The travelling-wave system (6) of the source in the slow time: `ε x₁' = x₂`, `ε x₂' = (s x₂ -
+f(x₁) + y - p) / 5`, `y' = (x₁ - y) / s`, for the state `z = ![x₁, x₂, y]`.
+
+Source: J. Guckenheimer and C. Kuehn, *Homoclinic orbits of the FitzHugh-Nagumo equation: the
+singular limit*, DCDS-S 2 (2009), arXiv:1201.5901, Section 1.2, Eq. (6). -/
 def field (ε s p : ℝ) (z : Fin 3 → ℝ) : Fin 3 → ℝ :=
   ![z 1 / ε, (s * z 1 - f (z 0) + z 2 - p) / (5 * ε), (z 0 - z 2) / s]
 
-/-- For `ε ≠ 0` and `s ≠ 0`, the unique equilibrium of (6) is `q = (x₁*, 0, x₁*)`. -/
+/-- For `ε ≠ 0` and `s ≠ 0`, the unique equilibrium of (6) is `q = (x₁*, 0, x₁*)`.
+
+Source: J. Guckenheimer and C. Kuehn, *Homoclinic orbits of the FitzHugh-Nagumo equation: the
+singular limit*, DCDS-S 2 (2009), arXiv:1201.5901, Section 2. -/
 theorem field_eq_zero_iff {ε s : ℝ} (hε : ε ≠ 0) (hs : s ≠ 0) (p : ℝ) (z : Fin 3 → ℝ) :
     field ε s p z = 0 ↔ z = ![eqX p, 0, eqX p] := by
   constructor
@@ -272,11 +326,19 @@ theorem field_eq_zero_iff {ε s : ℝ} (hε : ε ≠ 0) (hs : s ≠ 0) (p : ℝ)
     · rw [Pi.zero_apply]; exact (e.trans (by rw [h1, zero_div]))
     · simp [field]
 
-/-- The Jacobian matrix of `field ε s p` at a point whose first coordinate is `x`. -/
+/-- The matrix `[[0, 1/ε, 0], [-f'(x)/(5ε), s/(5ε), 1/(5ε)], [1/s, 0, -1/s]]`.
+
+Source: introduced here, for the linearization of (6) at its equilibrium in J. Guckenheimer and
+C. Kuehn, *Homoclinic orbits of the FitzHugh-Nagumo equation: the singular limit*, DCDS-S 2
+(2009), arXiv:1201.5901, Section 3.1. -/
 def jacobian (ε s x : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   !![0, 1 / ε, 0; -df x / (5 * ε), s / (5 * ε), 1 / (5 * ε); 1 / s, 0, -1 / s]
 
-/-- `jacobian ε s (z 0)` is the derivative of `field ε s p` at `z`. -/
+/-- `jacobian ε s (z 0)` is the derivative of `field ε s p` at `z`.
+
+Source: derived here, for the linearization of (6) in J. Guckenheimer and C. Kuehn, *Homoclinic
+orbits of the FitzHugh-Nagumo equation: the singular limit*, DCDS-S 2 (2009), arXiv:1201.5901,
+Section 3.1. -/
 theorem hasFDerivAt_field (ε s p : ℝ) (z : Fin 3 → ℝ) :
     HasFDerivAt (field ε s p)
       (LinearMap.toContinuousLinearMap (Matrix.toLin' (jacobian ε s (z 0)))) z := by
@@ -299,13 +361,19 @@ theorem hasFDerivAt_field (ε s p : ℝ) (z : Fin 3 → ℝ) :
     · ext v; simp [jacobian, Matrix.toLin'_apply, dotProduct, Fin.sum_univ_three]
       ring
 
-/-- A real `3 × 3` matrix has a pair of purely imaginary eigenvalues `±iω` with `ω > 0`. -/
+/-- A real `3 × 3` matrix has a pair of purely imaginary eigenvalues `±iω` with `ω > 0`.
+
+Source: introduced here, for the Hopf condition of J. Guckenheimer and C. Kuehn, *Homoclinic
+orbits of the FitzHugh-Nagumo equation: the singular limit*, DCDS-S 2 (2009), arXiv:1201.5901,
+Section 3.1. -/
 def HasImaginaryEigenvalues (A : Matrix (Fin 3) (Fin 3) ℝ) : Prop :=
   ∃ ω : ℝ, 0 < ω ∧ (Matrix.scalar (Fin 3) ((ω : ℂ) * Complex.I) - A.map Complex.ofReal).det = 0
 
-/-- The U-shaped curve of Hopf bifurcations of (6) for a given `ε`: the pairs `(p, s)`,
-`s > 0`, at which the linearization of (6) at its equilibrium has a pair of purely imaginary
-eigenvalues. -/
+/-- The U-shaped curve of Hopf bifurcations of (6) for a given `ε`: the pairs `(p, s)`, `s > 0`, at
+which the linearization of (6) at its equilibrium has a pair of purely imaginary eigenvalues.
+
+Source: J. Guckenheimer and C. Kuehn, *Homoclinic orbits of the FitzHugh-Nagumo equation: the
+singular limit*, DCDS-S 2 (2009), arXiv:1201.5901, Section 1.2 (Fig. 1) and Section 3.1. -/
 def hopfCurve (ε : ℝ) : Set (ℝ × ℝ) :=
   {q | 0 < q.2 ∧ ∃ z, field ε q.2 q.1 z = 0 ∧ HasImaginaryEigenvalues (jacobian ε q.2 (z 0))}
 
@@ -320,8 +388,14 @@ lemma det_jacobian {ε s : ℝ} (hε : ε ≠ 0) (hs : s ≠ 0) (x : ℝ) (w : �
   field_simp
   ring
 
-/-- The U-shaped curve in closed form, as in the source's (21): for `ε > 0`,
-`(p, s)` lies on it iff `s > 0`, `f'(x₁*) > ε` and `s² (f'(x₁*) - ε) = 5 ε (1 - ε)`. -/
+/-- For `ε > 0`, `(p, s)` lies on the U-shaped curve iff `s > 0`, `f'(x₁*) > ε` and `s² (f'(x₁*) -
+ε) = 5 ε (1 - ε)`.
+
+Source: J. Guckenheimer and C. Kuehn, *Homoclinic orbits of the FitzHugh-Nagumo equation: the
+singular limit*, DCDS-S 2 (2009), arXiv:1201.5901, Section 3.1, Eq. (21). The source derives
+(21) from the necessary condition `c₀ = c₁ c₂` on the characteristic polynomial, and its printed
+`p(x₁*)` ends in `+ 1.1` where it should be `+ 1.1 x₁*`; the equivalence, with `f'(x₁*) > ε`, is
+derived here. -/
 theorem mem_hopfCurve_iff {ε : ℝ} (hε : 0 < ε) (p s : ℝ) :
     (p, s) ∈ hopfCurve ε ↔
       0 < s ∧ ε < df (eqX p) ∧ s ^ 2 * (df (eqX p) - ε) = 5 * ε * (1 - ε) := by
@@ -386,7 +460,6 @@ theorem mem_hopfCurve_iff {ε : ℝ} (hε : 0 < ε) (p s : ℝ) :
         √((d - ε) / (5 * ε ^ 2)) * ((d - ε) / (5 * ε ^ 2)) = 0 := by ring
     rw [hre, him]
     simp
-
 
 lemma df_of_mem_hopfCurve {ε s p : ℝ} (hε : 0 < ε) (h : (p, s) ∈ hopfCurve ε) :
     df (eqX p) = ε + 5 * ε * (1 - ε) / s ^ 2 := by
@@ -500,16 +573,19 @@ lemma hopfCurve_vertical {s : ℝ} (hs : 0 < s) {δ : ℝ} (hδ : 0 < δ) :
     have : eqX p = 11 / 30 - r := by linarith
     rw [← g_eqX p, this]; exact hL
 
-/-- **Proposition 5 of the source (U-shaped Hopf curves in the singular limit).**
-In the singular limit `ε → 0` the U-shaped curves of Hopf bifurcations have the vertical
-asymptotes `p = p₋` and `p = p₊` and the horizontal asymptote `{(p, s) : p ∈ [p₋, p₊], s = 0}`;
-at `p±` the equilibrium passes through the fold points.
+/-- **Proposition 5 of the source (U-shaped Hopf curves in the singular limit).** In the singular
+limit `ε → 0` the U-shaped curves of Hopf bifurcations have the vertical asymptotes `p = p₋` and
+`p = p₊` and the horizontal asymptote `{(p, s) : p ∈ [p₋, p₊], s = 0}`; at `p±` the equilibrium
+passes through the fold points.
 
 In order: the equilibrium `x₁*` is the fold point `x₁,±` at `p = p±`; for every `ε > 0` the
-curve lies over `p₋ < p < p₊`; over each `p ∈ (p₋, p₊)` its height tends to `0` as `ε → 0`
-(the horizontal asymptote); and at each height `s > 0` its points tend to `p₋` and `p₊` as
-`ε → 0`, with a point near each (the vertical asymptotes). The source's (21), proved here as
-`mem_hopfCurve_iff`, gives the curve in closed form. -/
+curve lies over `p₋ < p < p₊`; over each `p ∈ (p₋, p₊)` its height tends to `0` as `ε → 0` (the
+horizontal asymptote); and at each height `s > 0` its points tend to `p₋` and `p₊` as `ε → 0`,
+with a point near each (the vertical asymptotes).
+
+Source: J. Guckenheimer and C. Kuehn, *Homoclinic orbits of the FitzHugh-Nagumo equation: the
+singular limit*, DCDS-S 2 (2009), arXiv:1201.5901, Section 3.1, Proposition 5. The clause that
+the curve lies over `p₋ < p < p₊` for every `ε > 0` is derived here. -/
 theorem hopfCurve_singular_limit :
     (eqX pMinus = xFoldMinus ∧ eqX pPlus = xFoldPlus) ∧
     (∀ ε > 0, ∀ q ∈ hopfCurve ε, pMinus < q.1 ∧ q.1 < pPlus) ∧
@@ -523,8 +599,10 @@ theorem hopfCurve_singular_limit :
     fun _ h1 h2 _ hη => hopfCurve_horizontal h1 h2 hη,
     fun _ hs _ hδ => hopfCurve_vertical hs hδ⟩
 
-/-- The source's numerical values `x₁,₊ ≈ 0.6846`, `x₁,₋ ≈ 0.0487`, `p₋ ≈ 0.0510636` and
-`p₊ ≈ 0.558418`. -/
+/-- `x₁,₊ ≈ 0.6846`, `x₁,₋ ≈ 0.0487`, `p₋ ≈ 0.0510636` and `p₊ ≈ 0.558418`.
+
+Source: J. Guckenheimer and C. Kuehn, *Homoclinic orbits of the FitzHugh-Nagumo equation: the
+singular limit*, DCDS-S 2 (2009), arXiv:1201.5901, Section 2 and Proposition 5. -/
 theorem fold_numerics :
     |xFoldPlus - 0.6846| < 1e-4 ∧ |xFoldMinus - 0.0487| < 1e-4 ∧
       |pMinus - 0.0510636| < 1e-7 ∧ |pPlus - 0.558418| < 1e-6 := by
@@ -533,21 +611,30 @@ theorem fold_numerics :
   simp only [xFoldPlus, xFoldMinus, pMinus_eq, pPlus_eq]
   refine ⟨?_, ?_, ?_, ?_⟩ <;> rw [abs_lt] <;> constructor <;> linarith
 
-
 /-! ## The fast subsystem and its heteroclinic connections -/
 
-/-- The fast subsystem (10) of the source in a plane `y = const`:
-`x₁' = x₂`, `x₂' = (s x₂ - f(x₁) + y - p) / 5`. -/
+/-- The fast subsystem (10) of the source in a plane `y = const`: `x₁' = x₂`, `x₂' = (s x₂ - f(x₁) +
+y - p) / 5`.
+
+Source: J. Guckenheimer and C. Kuehn, *Homoclinic orbits of the FitzHugh-Nagumo equation: the
+singular limit*, DCDS-S 2 (2009), arXiv:1201.5901, Section 2.2, Eq. (10). -/
 def fastField (s p y : ℝ) (z : ℝ × ℝ) : ℝ × ℝ := (z.2, (s * z.2 - f z.1 + y - p) / 5)
 
-/-- A heteroclinic orbit of the fast subsystem from `a` to `b`: a solution on all of `ℝ` that
-tends to `a` as `t → -∞` and to `b` as `t → ∞`. -/
+/-- A heteroclinic orbit of the fast subsystem from `a` to `b`: a solution on all of `ℝ` that tends
+to `a` as `t → -∞` and to `b` as `t → ∞`.
+
+Source: introduced here, for the heteroclinic connections of J. Guckenheimer and C. Kuehn,
+*Homoclinic orbits of the FitzHugh-Nagumo equation: the singular limit*, DCDS-S 2 (2009),
+arXiv:1201.5901, Section 2.2. -/
 def IsHeteroclinic (s p y : ℝ) (a b : ℝ × ℝ) (γ : ℝ → ℝ × ℝ) : Prop :=
   (∀ t, HasDerivAt γ (fastField s p y (γ t)) t) ∧ Tendsto γ atBot (𝓝 a) ∧
     Tendsto γ atTop (𝓝 b)
 
 /-- The fast subsystem in the plane `y` has a double heteroclinic connection: two distinct
-equilibria `a` and `b` joined by heteroclinic orbits from `a` to `b` and from `b` to `a`. -/
+equilibria `a` and `b` joined by heteroclinic orbits from `a` to `b` and from `b` to `a`.
+
+Source: J. Guckenheimer and C. Kuehn, *Homoclinic orbits of the FitzHugh-Nagumo equation: the
+singular limit*, DCDS-S 2 (2009), arXiv:1201.5901, Section 2.2, Proposition 1. -/
 def HasDoubleHeteroclinic (s p y : ℝ) : Prop :=
   ∃ a b : ℝ × ℝ, a ≠ b ∧ fastField s p y a = 0 ∧ fastField s p y b = 0 ∧
     (∃ γ, IsHeteroclinic s p y a b γ) ∧ ∃ γ, IsHeteroclinic s p y b a γ
@@ -563,30 +650,7 @@ lemma fastField_eq_zero_iff (s p y : ℝ) (z : ℝ × ℝ) :
     rw [h1]
     exact ⟨rfl, by rw [h2]; ring⟩
 
-lemma hasDerivAt_logistic (r t : ℝ) :
-    HasDerivAt (fun t => (1 + Real.exp (-(r * t)))⁻¹)
-      (r * (1 + Real.exp (-(r * t)))⁻¹ * (1 - (1 + Real.exp (-(r * t)))⁻¹)) t := by
-  have hE : HasDerivAt (fun t => 1 + Real.exp (-(r * t)))
-      (Real.exp (-(r * t)) * (-(r * 1))) t :=
-    (((hasDerivAt_id' t).const_mul r).neg.exp).const_add 1
-  have hpos : 1 + Real.exp (-(r * t)) ≠ 0 := by positivity
-  convert hE.inv hpos using 1
-  field_simp
-  ring
-
-lemma tendsto_logistic_atTop {r : ℝ} (hr : 0 < r) :
-    Tendsto (fun t => (1 + Real.exp (-(r * t)))⁻¹) atTop (𝓝 1) := by
-  have h : Tendsto (fun t => Real.exp (-(r * t))) atTop (𝓝 0) :=
-    Real.tendsto_exp_atBot.comp (tendsto_neg_atTop_atBot.comp (tendsto_id.const_mul_atTop hr))
-  simpa using ((tendsto_const_nhds (x := (1 : ℝ))).add h).inv₀ (by norm_num)
-
-lemma tendsto_logistic_atBot {r : ℝ} (hr : 0 < r) :
-    Tendsto (fun t => (1 + Real.exp (-(r * t)))⁻¹) atBot (𝓝 0) := by
-  have h : Tendsto (fun t => Real.exp (-(r * t))) atBot atTop :=
-    Real.tendsto_exp_atTop.comp (tendsto_neg_atBot_atTop.comp (tendsto_id.const_mul_atBot hr))
-  exact tendsto_inv_atTop_zero.comp (tendsto_atTop_add_const_left _ 1 h)
-
-lemma sqrt10_div_sq : (√10 / 10) ^ 2 = 1 / 10 := by
+private lemma sqrt10_div_sq : (√10 / 10) ^ 2 = 1 / 10 := by
   rw [div_pow, Real.sq_sqrt (by norm_num)]; norm_num
 
 lemma neg_f_add_eq {p y a m b : ℝ} (h1 : a + m + b = 11 / 10)
@@ -595,9 +659,6 @@ lemma neg_f_add_eq {p y a m b : ℝ} (h1 : a + m + b = 11 / 10)
   simp only [f]
   linear_combination X ^ 2 * h1 - X * h2 + h3
 
-/-- An explicit front: if `-f(x) + y - p = (x - a)(x - m)(x - b)` with `a < b` and
-`s = (√10 / 2)(a + b - 2m)`, the fast subsystem has a heteroclinic orbit from `(a, 0)` to
-`(b, 0)`, along which `x₂ = (x₁ - a)(b - x₁) / √10`. -/
 lemma exists_front {s p y a m b : ℝ} (hab : a < b) (h1 : a + m + b = 11 / 10)
     (h2 : a * m + a * b + m * b = 1 / 10) (h3 : y - p = -(a * m * b))
     (hs : s = √10 / 2 * (a + b - 2 * m)) :
@@ -608,10 +669,12 @@ lemma exists_front {s p y a m b : ℝ} (hab : a < b) (h1 : a + m + b = 11 / 10)
   have hs' : s = 5 * κ * (a + b - 2 * m) := by rw [hs, hκ_def]; ring
   set r := κ * (b - a) with hr_def
   have hr : 0 < r := mul_pos hκ (by linarith)
-  set σ : ℝ → ℝ := fun t => (1 + Real.exp (-(r * t)))⁻¹ with hσ_def
+  set σ : ℝ → ℝ := fun t => Real.sigmoid (r * t) with hσ_def
   refine ⟨fun t => (a + (b - a) * σ t, κ * (b - a) ^ 2 * (σ t * (1 - σ t))), ?_, ?_, ?_⟩
   · intro t
-    have hσt : HasDerivAt σ (r * σ t * (1 - σ t)) t := hasDerivAt_logistic r t
+    have hσt : HasDerivAt σ (r * σ t * (1 - σ t)) t :=
+      ((Real.hasDerivAt_sigmoid (r * t)).comp t ((hasDerivAt_id' t).const_mul r)).congr_deriv
+        (by simp only [hσ_def]; ring)
     have hX : HasDerivAt (fun t => a + (b - a) * σ t) ((b - a) * (r * σ t * (1 - σ t))) t :=
       (hσt.const_mul (b - a)).const_add a
     have h1σ : HasDerivAt (fun t => 1 - σ t) (0 - r * σ t * (1 - σ t)) t :=
@@ -629,18 +692,17 @@ lemma exists_front {s p y a m b : ℝ} (hab : a < b) (h1 : a + m + b = 11 / 10)
     · rw [hs', hr_def]
       linear_combination (-1 / 5 : ℝ) * hc +
         (b - a) ^ 2 * σ t * (1 - σ t) * ((b - a) * (1 - 2 * σ t) - (a + b - 2 * m)) * hκ2
-  · have hσ0 := tendsto_logistic_atBot hr
+  · have hσ0 : Tendsto σ atBot (𝓝 0) :=
+      Real.tendsto_sigmoid_atBot.comp (tendsto_id.const_mul_atBot hr)
     have := ((tendsto_const_nhds (x := a)).add (hσ0.const_mul (b - a))).prodMk_nhds
       ((hσ0.mul ((tendsto_const_nhds (x := (1 : ℝ))).sub hσ0)).const_mul (κ * (b - a) ^ 2))
     simpa using this
-  · have hσ1 := tendsto_logistic_atTop hr
+  · have hσ1 : Tendsto σ atTop (𝓝 1) :=
+      Real.tendsto_sigmoid_atTop.comp (tendsto_id.const_mul_atTop hr)
     have := ((tendsto_const_nhds (x := a)).add (hσ1.const_mul (b - a))).prodMk_nhds
       ((hσ1.mul ((tendsto_const_nhds (x := (1 : ℝ))).sub hσ1)).const_mul (κ * (b - a) ^ 2))
     simpa using this
 
-/-- An explicit back: if `-f(x) + y - p = (x - a)(x - m)(x - b)` with `a < b` and
-`s = (√10 / 2)(2m - a - b)`, the fast subsystem has a heteroclinic orbit from `(b, 0)` to
-`(a, 0)`, along which `x₂ = -(x₁ - a)(b - x₁) / √10`. -/
 lemma exists_back {s p y a m b : ℝ} (hab : a < b) (h1 : a + m + b = 11 / 10)
     (h2 : a * m + a * b + m * b = 1 / 10) (h3 : y - p = -(a * m * b))
     (hs : s = √10 / 2 * (2 * m - a - b)) :
@@ -651,10 +713,12 @@ lemma exists_back {s p y a m b : ℝ} (hab : a < b) (h1 : a + m + b = 11 / 10)
   have hs' : s = 5 * κ * (2 * m - a - b) := by rw [hs, hκ_def]; ring
   set r := κ * (b - a) with hr_def
   have hr : 0 < r := mul_pos hκ (by linarith)
-  set σ : ℝ → ℝ := fun t => (1 + Real.exp (-(r * t)))⁻¹ with hσ_def
+  set σ : ℝ → ℝ := fun t => Real.sigmoid (r * t) with hσ_def
   refine ⟨fun t => (b - (b - a) * σ t, -(κ * (b - a) ^ 2 * (σ t * (1 - σ t)))), ?_, ?_, ?_⟩
   · intro t
-    have hσt : HasDerivAt σ (r * σ t * (1 - σ t)) t := hasDerivAt_logistic r t
+    have hσt : HasDerivAt σ (r * σ t * (1 - σ t)) t :=
+      ((Real.hasDerivAt_sigmoid (r * t)).comp t ((hasDerivAt_id' t).const_mul r)).congr_deriv
+        (by simp only [hσ_def]; ring)
     have hX : HasDerivAt (fun t => b - (b - a) * σ t) (0 - (b - a) * (r * σ t * (1 - σ t))) t :=
       (hasDerivAt_const t b).sub (hσt.const_mul (b - a))
     have h1σ : HasDerivAt (fun t => 1 - σ t) (0 - r * σ t * (1 - σ t)) t :=
@@ -672,18 +736,22 @@ lemma exists_back {s p y a m b : ℝ} (hab : a < b) (h1 : a + m + b = 11 / 10)
     · rw [hs', hr_def]
       linear_combination (-1 / 5 : ℝ) * hc +
         -(b - a) ^ 2 * σ t * (1 - σ t) * ((b - a) * (1 - 2 * σ t) + (a + b - 2 * m)) * hκ2
-  · have hσ0 := tendsto_logistic_atBot hr
+  · have hσ0 : Tendsto σ atBot (𝓝 0) :=
+      Real.tendsto_sigmoid_atBot.comp (tendsto_id.const_mul_atBot hr)
     have := ((tendsto_const_nhds (x := b)).sub (hσ0.const_mul (b - a))).prodMk_nhds
       ((hσ0.mul ((tendsto_const_nhds (x := (1 : ℝ))).sub hσ0)).const_mul (κ * (b - a) ^ 2)).neg
     simpa using this
-  · have hσ1 := tendsto_logistic_atTop hr
+  · have hσ1 : Tendsto σ atTop (𝓝 1) :=
+      Real.tendsto_sigmoid_atTop.comp (tendsto_id.const_mul_atTop hr)
     have := ((tendsto_const_nhds (x := b)).sub (hσ1.const_mul (b - a))).prodMk_nhds
       ((hσ1.mul ((tendsto_const_nhds (x := (1 : ℝ))).sub hσ1)).const_mul (κ * (b - a) ^ 2)).neg
     simpa using this
 
-/-- The energy `E(x₁, x₂) = x₂² / 2 - Φ(x₁) / 5` of the fast subsystem, with
-`Φ(x) = x⁴/4 - 11 x³/30 + x²/20 + (y - p) x`; it satisfies `E' = s x₂² / 5` along solutions,
-and for `s = 0` it is the source's Hamiltonian (13). -/
+/-- The energy `E(x₁, x₂) = x₂² / 2 - Φ(x₁) / 5` of the fast subsystem, with `Φ(x) = x⁴/4 - 11 x³/30
++ x²/20 + (y - p) x`; it is the source's Hamiltonian (13) with `p̄ = p - y`.
+
+Source: J. Guckenheimer and C. Kuehn, *Homoclinic orbits of the FitzHugh-Nagumo equation: the
+singular limit*, DCDS-S 2 (2009), arXiv:1201.5901, Section 2.2, Eq. (13). -/
 def energy (p y : ℝ) (z : ℝ × ℝ) : ℝ :=
   z.2 ^ 2 / 2 - (z.1 ^ 4 / 4 - 11 / 30 * z.1 ^ 3 + z.1 ^ 2 / 20 + (y - p) * z.1) / 5
 
@@ -730,7 +798,6 @@ lemma heteroclinic_energy {s p y : ℝ} (hs : 0 ≤ s) {a b : ℝ × ℝ} {γ : 
   have := h0.unique (hasDerivAt_const t (energy p y a))
   linarith
 
-/-- A heteroclinic orbit with positive wave speed strictly increases the energy. -/
 lemma heteroclinic_energy_lt {s p y : ℝ} (hs : 0 < s) {a b : ℝ × ℝ} (hab : a ≠ b)
     {γ : ℝ → ℝ × ℝ} (h : IsHeteroclinic s p y a b γ) : energy p y a < energy p y b := by
   obtain ⟨hle, heq⟩ := heteroclinic_energy hs.le h
@@ -756,7 +823,6 @@ lemma heteroclinic_energy_lt {s p y : ℝ} (hs : 0 < s) {a b : ℝ × ℝ} (hab 
     (by simp only [h2]; exact tendsto_const_nhds)
   exact Prod.ext (ha1.trans hb1.symm) (ha2.trans hb2.symm)
 
-/-- With `s = 0` a heteroclinic orbit preserves the energy (the Hamiltonian (13)). -/
 lemma heteroclinic_energy_eq {p y : ℝ} {a b : ℝ × ℝ} {γ : ℝ → ℝ × ℝ}
     (h : IsHeteroclinic 0 p y a b γ) : energy p y a = energy p y b := by
   obtain ⟨hγ, hbot, htop⟩ := h
@@ -773,8 +839,6 @@ lemma heteroclinic_energy_eq {p y : ℝ} {a b : ℝ × ℝ} {γ : ℝ → ℝ ×
     tendsto_nhds_unique hlt (by simp only [fun t => hc t 0]; exact tendsto_const_nhds)
   rw [e1, e2]
 
-/-- The energy identity between two roots of `f = K`:
-`Φ(v) - Φ(u) = -((u + v)/2 - m)(v - u)³ / 6`, `m = 11/10 - u - v` the third root. -/
 lemma energy_roots {u v K : ℝ} (hu : f u = K) (hv : f v = K) :
     (v ^ 4 / 4 - 11 / 30 * v ^ 3 + v ^ 2 / 20 + K * v) -
       (u ^ 4 / 4 - 11 / 30 * u ^ 3 + u ^ 2 / 20 + K * u) =
@@ -782,8 +846,6 @@ lemma energy_roots {u v K : ℝ} (hu : f u = K) (hv : f v = K) :
   simp only [f] at hu hv
   linear_combination (-(v - u) / 2) * hu + (-(v - u) / 2) * hv
 
-/-- Two distinct roots `u`, `v` of `f = K` on one energy level of (13) are symmetric about
-`11/30`, and then `K = 209/3375`. -/
 lemma sum_eq_of_energy_eq {u v K : ℝ} (huv : u ≠ v) (hu : f u = K) (hv : f v = K)
     (hE : u ^ 4 / 4 - 11 / 30 * u ^ 3 + u ^ 2 / 20 + K * u =
       v ^ 4 / 4 - 11 / 30 * v ^ 3 + v ^ 2 / 20 + K * v) :
@@ -810,19 +872,27 @@ lemma energy_eq_iff_of_eq {p y : ℝ} (x : ℝ) :
     energy p y (x, 0) = -((x ^ 4 / 4 - 11 / 30 * x ^ 3 + x ^ 2 / 20 + (y - p) * x) / 5) := by
   simp only [energy]; ring
 
-/-- The source's `p̄* = -209/3375 ≈ -0.0619259`. -/
+/-- `p̄* = -209/3375`.
+
+Source: J. Guckenheimer and C. Kuehn, *Homoclinic orbits of the FitzHugh-Nagumo equation: the
+singular limit*, DCDS-S 2 (2009), arXiv:1201.5901, Section 2.2, Proposition 1, which gives `p̄*
+≈ -0.0619259`. The exact value is derived here. -/
 def pBarStar : ℝ := -209 / 3375
 
-lemma sqrt273_sq : √273 ^ 2 = 273 := Real.sq_sqrt (by norm_num)
+private lemma sqrt273_sq : √273 ^ 2 = 273 := Real.sq_sqrt (by norm_num)
 
-/-- The roots `(11 ∓ √273) / 30` of `f = 209/3375` other than `11/30`. -/
+/-- The number `(11 - √273) / 30`.
+
+Source: introduced here, for Propositions 1 and 6 of J. Guckenheimer and C. Kuehn, *Homoclinic
+orbits of the FitzHugh-Nagumo equation: the singular limit*, DCDS-S 2 (2009), arXiv:1201.5901. -/
 def xHetLeft : ℝ := (11 - √273) / 30
 
-/-- See `xHetLeft`. -/
+/-- The number `(11 + √273) / 30`.
+
+Source: introduced here, for Propositions 1 and 6 of J. Guckenheimer and C. Kuehn, *Homoclinic
+orbits of the FitzHugh-Nagumo equation: the singular limit*, DCDS-S 2 (2009), arXiv:1201.5901. -/
 def xHetRight : ℝ := (11 + √273) / 30
 
-/-- For `y - p = 209/3375` and `s = 0` the fast subsystem has explicit heteroclinic orbits
-between `(xHetLeft, 0)` and `(xHetRight, 0)` in both directions. -/
 lemma double_explicit {p y : ℝ} (hK : y - p = 209 / 3375) :
     xHetLeft < xHetRight ∧ fastField 0 p y (xHetLeft, 0) = 0 ∧
       fastField 0 p y (xHetRight, 0) = 0 ∧
@@ -844,9 +914,13 @@ lemma double_explicit {p y : ℝ} (hK : y - p = 209 / 3375) :
   · rw [fastField_eq_zero_iff]
     exact ⟨rfl, by have := neg_f_add_eq h1 h2 h3 xHetRight; simp at this; linarith⟩
 
-/-- **Proposition 1 of the source.** For `s = 0` the fast subsystem in the plane `y = y₀`
-has a double heteroclinic connection exactly when `p = p̄* + y₀`, with
-`p̄* = -209/3375 ≈ -0.0619259`. -/
+/-- **Proposition 1 of the source.** For `s = 0` the fast subsystem in the plane `y = y₀` has a
+double heteroclinic connection iff `p = p̄* + y₀`, with `p̄* = -209/3375`.
+
+Source: J. Guckenheimer and C. Kuehn, *Homoclinic orbits of the FitzHugh-Nagumo equation: the
+singular limit*, DCDS-S 2 (2009), arXiv:1201.5901, Section 2.2, Proposition 1, which states the
+existence for `p = p̄* + y₀` with `p̄* ≈ -0.0619259`. The converse and the exact value are
+derived here. -/
 theorem hasDoubleHeteroclinic_iff (p y : ℝ) :
     HasDoubleHeteroclinic 0 p y ↔ p = pBarStar + y := by
   constructor
@@ -868,7 +942,6 @@ theorem hasDoubleHeteroclinic_iff (p y : ℝ) :
 theorem pBarStar_numerics : |pBarStar - (-0.0619259)| < 1e-7 := by
   simp only [pBarStar]; rw [abs_lt]; constructor <;> norm_num
 
-
 lemma f_xHetLeft : f xHetLeft = 209 / 3375 := by
   simp only [f, xHetLeft]
   have h3 : √273 ^ 3 = 273 * √273 := by rw [pow_succ, sqrt273_sq]
@@ -879,13 +952,18 @@ lemma f_xHetRight : f xHetRight = 209 / 3375 := by
   have h3 : √273 ^ 3 = 273 * √273 := by rw [pow_succ, sqrt273_sq]
   linear_combination (-1 / 27000 : ℝ) * h3
 
-/-- The source's `p* = (11 - √273)/30 - 209/3375 ≈ -0.246016`: the parameter at which the
-equilibrium is the left end `xHetLeft` of a double heteroclinic connection. -/
+/-- `p* = g((11 - √273)/30) = (11 - √273)/30 - 209/3375`.
+
+Source: J. Guckenheimer and C. Kuehn, *Homoclinic orbits of the FitzHugh-Nagumo equation: the
+singular limit*, DCDS-S 2 (2009), arXiv:1201.5901, Section 3.2, Proposition 6, which gives `p* ≈
+-0.246016`. The exact value is derived here. -/
 def pStar : ℝ := g xHetLeft
 
-/-- The mirror value `(11 + √273)/30 - 209/3375 ≈ 0.855498`, at which the equilibrium is the
-right end `xHetRight` of a double heteroclinic connection (outside the left half of the
-`(p, s)` plane that the source studies). -/
+/-- `pStar' = g((11 + √273)/30) = (11 + √273)/30 - 209/3375`.
+
+Source: introduced here, for the equation `x₁* + p̄* = p` of J. Guckenheimer and C. Kuehn,
+*Homoclinic orbits of the FitzHugh-Nagumo equation: the singular limit*, DCDS-S 2 (2009),
+arXiv:1201.5901, Section 3.2. -/
 def pStar' : ℝ := g xHetRight
 
 lemma pStar_eq : pStar = (11 - √273) / 30 - 209 / 3375 := by
@@ -894,18 +972,24 @@ lemma pStar_eq : pStar = (11 - √273) / 30 - 209 / 3375 := by
 lemma pStar'_eq : pStar' = (11 + √273) / 30 - 209 / 3375 := by
   simp only [pStar', g]; rw [f_xHetRight]; simp only [xHetRight]
 
-/-- The full system (6) has a singular double heteroclinic connection for `s = 0`: in the
-plane `y = x₁*` of the equilibrium `q = (x₁*, 0, x₁*)`, the fast subsystem with `s = 0` has a
-double heteroclinic connection between `(x₁*, 0)` and another equilibrium `b`. -/
+/-- The full system (6) has a singular double heteroclinic connection for `s = 0`: in the plane `y =
+x₁*` of the equilibrium `q = (x₁*, 0, x₁*)`, the fast subsystem with `s = 0` has a double
+heteroclinic connection between `(x₁*, 0)` and another equilibrium `b`.
+
+Source: J. Guckenheimer and C. Kuehn, *Homoclinic orbits of the FitzHugh-Nagumo equation: the
+singular limit*, DCDS-S 2 (2009), arXiv:1201.5901, Section 3.2, Proposition 6 and Fig. 8. -/
 def HasSingularDoubleHeteroclinic (p : ℝ) : Prop :=
   ∃ b : ℝ × ℝ, (eqX p, 0) ≠ b ∧ fastField 0 p (eqX p) b = 0 ∧
     (∃ γ, IsHeteroclinic 0 p (eqX p) (eqX p, 0) b γ) ∧
     ∃ γ, IsHeteroclinic 0 p (eqX p) b (eqX p, 0) γ
 
-/-- **Proposition 6 of the source.** The full system has a singular double heteroclinic
-connection for `s = 0` at `p = p* ≈ -0.246016`. The equation `x₁* + p̄* = p` that the source
-solves has one more solution, `pStar' ≈ 0.855498`, where the equilibrium is the right end of
-the connection; it lies outside the left half of the parameter plane that the source studies. -/
+/-- **Proposition 6 of the source.** The full system has a singular double heteroclinic connection
+for `s = 0` exactly at `p = p* ≈ -0.246016` and at `p = pStar' ≈ 0.855498`.
+
+Source: J. Guckenheimer and C. Kuehn, *Homoclinic orbits of the FitzHugh-Nagumo equation: the
+singular limit*, DCDS-S 2 (2009), arXiv:1201.5901, Section 3.2, Proposition 6, which states the
+connection at `p* ≈ -0.246016`. The converse, the exact values and the second value `pStar'` are
+derived here. -/
 theorem hasSingularDoubleHeteroclinic_iff (p : ℝ) :
     HasSingularDoubleHeteroclinic p ↔ p = pStar ∨ p = pStar' := by
   constructor
@@ -958,17 +1042,16 @@ lemma lt_sqrt273 : 16.52271163 < √273 := by
 theorem pStar_numerics : |pStar - (-0.246016)| < 1e-6 := by
   rw [pStar_eq, abs_lt]; constructor <;> linarith [sqrt273_lt, lt_sqrt273]
 
-
 /-! ## The singular homoclinic curve -/
 
-/-- A singular homoclinic orbit for wave speed `s > 0`, as the source builds it: the
-equilibrium `q = (x₁*, 0, x₁*)` lies on the left branch `C_l` (`x₁* < x₁,₋`); a front of the
-fast subsystem in the plane `y = x₁*` runs from `(x₁*, 0)` to an equilibrium `b` on the right
-branch `C_r` (`b > x₁,₊`); the slow flow climbs `C_r` to a level `y₁` with
-`x₁* < y₁ < c(x₁,₊)`; a back of the fast subsystem in the plane `y = y₁` runs from `C_r` to
-`C_l`; and the slow flow descends `C_l` back to `q`. The slow segments exist whenever the fast
-pieces do: on `C_r` below the fold `ẏ = (x₁ - y)/s > 0`, and on `C_l` above `q` `ẏ < 0`
-(`slow_flow_directions`). -/
+/-- A singular homoclinic orbit for wave speed `s > 0`, as the source builds it: the equilibrium `q
+= (x₁*, 0, x₁*)` lies on the left branch `C_l` (`x₁* < x₁,₋`); a front of the fast subsystem in
+the plane `y = x₁*` runs from `(x₁*, 0)` to an equilibrium `b` on the right branch `C_r` (`b >
+x₁,₊`); and a back of the fast subsystem in a plane `y = y₁` with `x₁* < y₁ < c(x₁,₊)` runs from
+an equilibrium on `C_r` to one on `C_l`. The slow flow joins these pieces along `C_r` and `C_l`.
+
+Source: J. Guckenheimer and C. Kuehn, *Homoclinic orbits of the FitzHugh-Nagumo equation: the
+singular limit*, DCDS-S 2 (2009), arXiv:1201.5901, Section 3.2. -/
 def HasSingularHomoclinic (p s : ℝ) : Prop :=
   0 < s ∧ eqX p < xFoldMinus ∧
     (∃ b, xFoldPlus < b ∧ fastField s p (eqX p) (b, 0) = 0 ∧
@@ -977,19 +1060,32 @@ def HasSingularHomoclinic (p s : ℝ) : Prop :=
       fastField s p y₁ (a₁, 0) = 0 ∧ fastField s p y₁ (b₁, 0) = 0 ∧
       ∃ γ, IsHeteroclinic s p y₁ (b₁, 0) (a₁, 0) γ
 
-/-- The discriminant `81/100 + 11 u / 5 - 3 u²` of the two roots of `f = f(u)` other
-than `u`. -/
+/-- `disc u = 81/100 + 11 u / 5 - 3 u²`.
+
+Source: introduced here, for the front speeds of J. Guckenheimer and C. Kuehn, *Homoclinic
+orbits of the FitzHugh-Nagumo equation: the singular limit*, DCDS-S 2 (2009), arXiv:1201.5901,
+Section 3.2. -/
 def disc (u : ℝ) : ℝ := 81 / 100 + 11 / 5 * u - 3 * u ^ 2
 
-/-- The speed `(√10 / 4)(3u - 11/10 + 3 √disc(u))` of the explicit front from `(u, 0)` to the
-largest root of `f = f(u)`, in the plane `y = u`. -/
+/-- `frontSpeedOf u = (√10 / 4)(3u - 11/10 + 3 √(disc u))`.
+
+Source: introduced here, for the curve of fronts in J. Guckenheimer and C. Kuehn, *Homoclinic
+orbits of the FitzHugh-Nagumo equation: the singular limit*, DCDS-S 2 (2009), arXiv:1201.5901,
+Section 3.2, Fig. 9. -/
 def frontSpeedOf (u : ℝ) : ℝ := √10 / 4 * (3 * u - 11 / 10 + 3 * √(disc u))
 
-/-- The wave speed of the singular homoclinic orbit for the parameter `p`. -/
+/-- `frontSpeed p = frontSpeedOf x₁*`, for the equilibrium `x₁*` at the parameter `p`.
+
+Source: introduced here, for the singular homoclinic curve of J. Guckenheimer and C. Kuehn,
+*Homoclinic orbits of the FitzHugh-Nagumo equation: the singular limit*, DCDS-S 2 (2009),
+arXiv:1201.5901, Section 3.2, Fig. 9. -/
 def frontSpeed (p : ℝ) : ℝ := frontSpeedOf (eqX p)
 
-/-- The source's `s* = √910 / 20 ≈ 1.50831`, the wave speed at which the singular homoclinic
-curve ends on the right. -/
+/-- `s* = √910 / 20`.
+
+Source: J. Guckenheimer and C. Kuehn, *Homoclinic orbits of the FitzHugh-Nagumo equation: the
+singular limit*, DCDS-S 2 (2009), arXiv:1201.5901, Section 3.2, Proposition 7, which gives `s* ≈
+1.50815` from a numerical method. The exact value is derived here. -/
 def sStar : ℝ := √910 / 20
 
 lemma fold_relation_minus : 30 * xFoldMinus ^ 2 - 22 * xFoldMinus + 1 = 0 := by
@@ -1015,9 +1111,12 @@ lemma xHet_mul (u : ℝ) :
     (u - xHetLeft) * (u - xHetRight) = u ^ 2 - 11 / 15 * u - 38 / 225 := by
   simp only [xHetLeft, xHetRight]; linear_combination (-1 / 900 : ℝ) * sqrt273_sq
 
-/-- On the slow segments of a singular homoclinic orbit the slow flow `ẏ = (x₁ - y)/s` has the
-right direction: it climbs the right branch below the fold for `p < p₋`, and it descends the
-left branch above the equilibrium. -/
+/-- The slow flow `ẏ = (x₁ - y)/s` climbs the right branch below the fold for `p < p₋`, and it
+descends the left branch above the equilibrium.
+
+Source: derived here, for the slow segments of the singular homoclinic orbits of J. Guckenheimer
+and C. Kuehn, *Homoclinic orbits of the FitzHugh-Nagumo equation: the singular limit*, DCDS-S 2
+(2009), arXiv:1201.5901, Section 3.2. -/
 theorem slow_flow_directions {p x : ℝ} :
     (p < pMinus → xFoldPlus < x → c p x < x) ∧
       (x < xFoldMinus → eqX p < c p x → x < c p x) := by
@@ -1108,10 +1207,6 @@ lemma hasSingularHomoclinic_bounds {p s : ℝ} (h : HasSingularHomoclinic p s) :
   rw [← g_eqX p]
   exact g_strictMono hL
 
-
-/-- The back of a singular homoclinic orbit: for `x₁,₋ < m < 11/30` and
-`s = (√10 / 2)(11/10 - 3m)`, the fast subsystem has a back from `C_r` to `C_l` at a level `y₁`
-with `f(m) + p < y₁ < c(x₁,₊)`; its middle equilibrium is `11/15 - m`. -/
 lemma exists_back_level {p s m : ℝ} (hm1 : xFoldMinus < m) (hm2 : m < 11 / 30)
     (hs : s = √10 / 2 * (11 / 10 - 3 * m)) :
     ∃ y₁ a₁ b₁, f m + p < y₁ ∧ y₁ < c p xFoldPlus ∧ a₁ < xFoldMinus ∧ xFoldPlus < b₁ ∧
@@ -1280,13 +1375,16 @@ lemma frontSpeedOf_xHetLeft : frontSpeedOf xHetLeft = 0 := by
   simp only [xHetLeft]
   ring
 
-/-- **Proposition 7 of the source.** The singular homoclinic curve for positive wave speed
-ends at `p = p₋`, `s = s*` on the right and at `p = p*`, `s = 0` on the left.
+/-- **Proposition 7 of the source.** The singular homoclinic curve for positive wave speed ends at
+`p = p₋`, `s = s*` on the right and at `p = p*`, `s = 0` on the left.
 
-In order: every singular homoclinic orbit has `p* < p < p₋`; for each such `p` there is one
-with the explicit speed `frontSpeed p`; and `frontSpeed p` tends to `s* = √910 / 20` as
-`p → p₋` from below and to `0` as `p → p*` from above. That `frontSpeed p` is the only speed
-for `p` is the wanted statement `hasSingularHomoclinic_speed`. -/
+In order: every singular homoclinic orbit has `p* < p < p₋`; for each such `p` there is one with
+the explicit speed `frontSpeed p`; and `frontSpeed p` tends to `s* = √910 / 20` as `p → p₋` from
+below and to `0` as `p → p*` from above.
+
+Source: J. Guckenheimer and C. Kuehn, *Homoclinic orbits of the FitzHugh-Nagumo equation: the
+singular limit*, DCDS-S 2 (2009), arXiv:1201.5901, Section 3.2, Proposition 7, which computes
+the curve and its end points numerically. The explicit speed and its limits are derived here. -/
 theorem singularHomoclinic_ends :
     (∀ p s, HasSingularHomoclinic p s → pStar < p ∧ p < pMinus) ∧
     (∀ p, pStar < p → p < pMinus → HasSingularHomoclinic p (frontSpeed p)) ∧
@@ -1304,8 +1402,10 @@ theorem singularHomoclinic_ends :
     rw [← this]
     exact (hc.tendsto _).mono_left nhdsWithin_le_nhds
 
-/-- `s* = √910 / 20 = 1.50831…`; the source's numerical value `1.50815` is `1.6 × 10⁻⁴` below
-it. -/
+/-- `|s* - 1.50831| < 10⁻⁵` and `|s* - 1.50815| < 2 · 10⁻⁴`.
+
+Source: J. Guckenheimer and C. Kuehn, *Homoclinic orbits of the FitzHugh-Nagumo equation: the
+singular limit*, DCDS-S 2 (2009), arXiv:1201.5901, Section 3.2, Proposition 7 (`s* ≈ 1.50815`). -/
 theorem sStar_numerics : |sStar - 1.50831| < 1e-5 ∧ |sStar - 1.50815| < 2e-4 := by
   have h1 : √910 < 30.1662063 := by rw [Real.sqrt_lt' (by norm_num)]; norm_num
   have h2 : 30.1662062 < √910 := by rw [Real.lt_sqrt (by norm_num)]; norm_num
