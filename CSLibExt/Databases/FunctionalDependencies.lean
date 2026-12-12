@@ -11,6 +11,7 @@ module
 public import Mathlib.Data.Fintype.Card
 public import Mathlib.Data.Finset.Lattice.Fold
 public import Mathlib.Data.Finset.Union
+public import Mathlib.Data.Fintype.Powerset
 
 /-!
 # Functional dependencies
@@ -44,11 +45,19 @@ superkey).
   attributes it returns a candidate key. `exists_isCandidateKey_subset`: every superkey contains
   a candidate key.
 
+Saturated sets: a set `X` is saturated for `F` when `attrClosure F X = X`.
+* `mem_attrClosure_iff_entails`: `a ∈ attrClosure F X` exactly when `F` entails `X → {a}`.
+* `attrClosure_univ` and `attrClosure_inter_eq`: the set of all attributes is saturated, and the
+  intersection of two saturated sets is saturated.
+* `exists_fds_fixedPoints_iff`: a family of attribute sets is the family of saturated sets of some
+  set of dependencies exactly when it contains the set of all attributes and is closed under
+  intersection of two members.
+
 ## References
 
 * W. W. Armstrong, *Dependency structures of data base relationships*, IFIP Congress 1974.
 * S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*, Addison-Wesley, 1995,
-  Section 8.2 (functional and key dependencies).
+  Section 8.2 (functional and key dependencies) and Exercise 8.11 (saturated sets).
 * J. D. Ullman, *Principles of Database and Knowledge-Base Systems*, Vol. I, Computer Science
   Press, 1988, Chapter 7 (Armstrong's axioms and the attribute-closure algorithm).
 -/
@@ -483,5 +492,104 @@ theorem exists_isCandidateKey_subset {F : Finset (FD A)} {K : Finset A} (hK : Is
     ∃ K' ⊆ K, IsCandidateKey F K' := by
   obtain ⟨hR, hRsub, hRmin⟩ := shrinkKey_spec F Finset.univ.toList K hK
   exact ⟨_, hRsub, isCandidateKey_iff.mpr ⟨hR, fun a ha => hRmin a (by simp) ha⟩⟩
+
+/-! ### Saturated sets -/
+
+/-- **The attribute closure consists of the entailed attributes.** Let $F$ be a finite set of
+functional dependencies over a finite set $A$ of attributes and $X \subseteq A$. An attribute $a$
+lies in the attribute closure $X^+$ of $X$ under $F$, computed by the closure algorithm, if and
+only if $F$ entails $X \to \{a\}$. -/
+theorem mem_attrClosure_iff_entails {F : Finset (FD A)} {X : Finset A} {a : A} :
+    a ∈ attrClosure F X ↔ Entails F ⟨X, {a}⟩ := by
+  rw [mem_attrClosure, derives_iff_entails]
+
+/-- **The attribute closure is monotone.** Let $F$ be a finite set of functional dependencies over
+a finite set of attributes. If $X \subseteq Y$, then $X^+ \subseteq Y^+$, where $X^+$ and $Y^+$
+are the attribute closures of $X$ and $Y$ under $F$. -/
+theorem attrClosure_mono (F : Finset (FD A)) {X Y : Finset A} (h : X ⊆ Y) :
+    attrClosure F X ⊆ attrClosure F Y :=
+  derives_iff_subset_attrClosure.mp (Derives.trans (Derives.refl h) (derives_attrClosure F X))
+
+/-- **The attribute closure is idempotent.** Let $F$ be a finite set of functional dependencies
+over a finite set of attributes and $X$ a set of attributes. The attribute closure under $F$ of
+the attribute closure $X^+$ of $X$ under $F$ is $X^+$. -/
+theorem attrClosure_attrClosure (F : Finset (FD A)) (X : Finset A) :
+    attrClosure F (attrClosure F X) = attrClosure F X :=
+  Finset.Subset.antisymm
+    (derives_iff_subset_attrClosure.mp
+      (Derives.trans (derives_attrClosure F X) (derives_attrClosure F (attrClosure F X))))
+    (subset_attrClosure F _)
+
+/-- **The set of all attributes is saturated.** Let $F$ be a finite set of functional
+dependencies over a finite set $A$ of attributes. The attribute closure of $A$ under $F$ is $A$.
+
+Compare Abiteboul, Hull and Vianu, *Foundations of Databases*, Exercise 8.11(a), p. 188, property
+(S1); the formulation with the attribute closure `attrClosure` is derived here. -/
+theorem attrClosure_univ (F : Finset (FD A)) : attrClosure F Finset.univ = Finset.univ :=
+  Finset.eq_univ_of_forall fun a => subset_attrClosure F _ (Finset.mem_univ a)
+
+/-- **Saturated sets are closed under intersection.** Let $F$ be a finite set of functional
+dependencies over a finite set of attributes, and let $Y$ and $Z$ be sets of attributes that are
+saturated for $F$, that is, equal to their attribute closures under $F$. Then $Y \cap Z$ is
+saturated for $F$.
+
+Compare Abiteboul, Hull and Vianu, *Foundations of Databases*, Exercise 8.11(a), p. 188, property
+(S2); the formulation with the attribute closure `attrClosure` is derived here. -/
+theorem attrClosure_inter_eq {F : Finset (FD A)} {Y Z : Finset A} (hY : attrClosure F Y = Y)
+    (hZ : attrClosure F Z = Z) : attrClosure F (Y ∩ Z) = Y ∩ Z :=
+  Finset.Subset.antisymm
+    (Finset.subset_inter ((attrClosure_mono F Finset.inter_subset_left).trans hY.subset)
+      ((attrClosure_mono F Finset.inter_subset_right).trans hZ.subset))
+    (subset_attrClosure F _)
+
+/-- **Families of saturated sets.** Let $A$ be a finite set of attributes and $\mathcal S$ a family
+of subsets of $A$. There is a finite set $H$ of functional dependencies over $A$ whose saturated
+sets, the sets $X \subseteq A$ equal to their attribute closure under $H$, are exactly the members
+of $\mathcal S$ if and only if $A \in \mathcal S$ and $Y \cap Z \in \mathcal S$ for all
+$Y, Z \in \mathcal S$.
+
+Compare Abiteboul, Hull and Vianu, *Foundations of Databases*, Exercise 8.11(a) for the "only if"
+direction and 8.11(b) for the "if" direction, p. 188; the formulation with the attribute closure
+`attrClosure`, over a finite type of attributes and with the family given as a set of finite sets
+of attributes, is derived here. -/
+theorem exists_fds_fixedPoints_iff (S : Set (Finset A)) :
+    (∃ H : Finset (FD A), {X | attrClosure H X = X} = S) ↔
+      Finset.univ ∈ S ∧ ∀ Y ∈ S, ∀ Z ∈ S, Y ∩ Z ∈ S := by
+  classical
+  constructor
+  · rintro ⟨H, rfl⟩
+    exact ⟨attrClosure_univ H, fun Y hY Z hZ => attrClosure_inter_eq hY hZ⟩
+  rintro ⟨huniv, hinter⟩
+  -- `cl X` is the least member of `S` that contains `X`.
+  set cl : Finset A → Finset A := fun X => (Finset.univ.filter fun W => W ∈ S ∧ X ⊆ W).inf id
+  have cl_mem : ∀ X, cl X ∈ S := fun X =>
+    Finset.inf_induction (p := (· ∈ S)) huniv (fun Y hY Z hZ => hinter Y hY Z hZ)
+      fun W hW => (Finset.mem_filter.mp hW).2.1
+  have subset_cl : ∀ X, X ⊆ cl X := fun X =>
+    Finset.le_inf fun W hW => (Finset.mem_filter.mp hW).2.2
+  have cl_subset : ∀ {X W : Finset A}, W ∈ S → X ⊆ W → cl X ⊆ W := fun hW hXW =>
+    Finset.inf_le (f := id) (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hW, hXW⟩)
+  set H : Finset (FD A) := Finset.univ.image fun X => ⟨X, cl X⟩
+  have derives_subset : ∀ {f : FD A}, Derives H f → f.rhs ⊆ cl f.lhs := by
+    intro f hf
+    induction hf with
+    | mem hg =>
+      obtain ⟨X, -, rfl⟩ := Finset.mem_image.mp hg
+      exact subset_rfl
+    | refl h => exact h.trans (subset_cl _)
+    | augment Z _ ih =>
+      exact Finset.union_subset
+        (ih.trans (cl_subset (cl_mem _) (Finset.subset_union_left.trans (subset_cl _))))
+        (Finset.subset_union_right.trans (subset_cl _))
+    | trans _ _ ih₁ ih₂ => exact ih₂.trans (cl_subset (cl_mem _) ih₁)
+  have attrClosure_eq : ∀ X, attrClosure H X = cl X := fun X =>
+    Finset.Subset.antisymm (derives_subset (derives_attrClosure H X))
+      (rhs_subset_attrClosure (g := ⟨X, cl X⟩)
+        (Finset.mem_image_of_mem _ (Finset.mem_univ X)) (subset_attrClosure H X))
+  refine ⟨H, Set.ext fun X => ?_⟩
+  change attrClosure H X = X ↔ X ∈ S
+  rw [attrClosure_eq]
+  exact ⟨fun h => h ▸ cl_mem X, fun hX => Finset.Subset.antisymm (cl_subset hX subset_rfl)
+    (subset_cl X)⟩
 
 end Cslib.Databases
