@@ -39,11 +39,20 @@ def divisorColouringUnitFractionSum : Prop :=
       (∃ i : Fin k, ∀ d ∈ D, c d = i) ∧ ∑ d ∈ D, (1 : ℚ) / d = 1
 
 /--
-Resolved true: this follows from Croot's colouring theorem for unit fractions, with `n_k ≤ e^{C^k}`
-(take `n_k = lcm(1, …, ⌊C^k⌋)`); erdosproblems.com/45 lists the problem as proved. Source: T. F.
-Bloom, Erdős Problems, Problem #45, https://www.erdosproblems.com/45 (status PROVED (LEAN));
-resolution: E. S. Croot III, On a coloring conjecture about unit fractions, Ann. of Math. (2)
-(2003), 545-556, follows from Croot's colouring theorem, with n_k ≤ e^{C^k} (erdosproblems.com/45).
+**Monochromatic unit fraction sums among the divisors of a single integer.**
+For every $k \ge 2$ there is a natural number $n$ such that for every colouring of the divisors $d$
+of $n$ with $1 < d < n$ by $k$ colours, some set $D$ of such divisors, all of one colour, has
+$\sum_{d \in D} 1/d = 1$.
+
+It asserts the proposition [Erdős Problem 45 (monochromatic unit fraction sums among
+divisors)](divisor-colouring-unit-fraction-sum.md).
+
+Sources:
+- T. F. Bloom, Erdős Problems, Problem #45, https://www.erdosproblems.com/45 (page read 11 December
+  2026, in a stored copy of 28 November 2026; records: "This follows from the colouring result of
+  Croot [Cr03].").
+- E. S. Croot III, On a coloring conjecture about unit fractions, Ann. of Math. (2) (2003),
+  545–556.
 -/
 public theorem_wanted divisorColouringUnitFractionSum_holds : divisorColouringUnitFractionSum
 

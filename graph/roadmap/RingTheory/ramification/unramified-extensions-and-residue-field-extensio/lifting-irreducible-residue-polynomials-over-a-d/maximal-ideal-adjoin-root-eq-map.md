@@ -1,4 +1,4 @@
-# The maximal ideal of $A(X)/(g)$ is extended from $A$
+# The maximal ideal of $A[X]/(g)$ is extended from $A$
 
 Let $A$ be a local ring with maximal
 ideal $\mathfrak m$ and residue field $k$, and let $g \in A[X]$ be a polynomial whose reduction

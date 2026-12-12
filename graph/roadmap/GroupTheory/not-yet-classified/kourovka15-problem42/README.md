@@ -2,4 +2,4 @@
 
 - [Satisfies Ore Condition](satisfies-ore-condition.md)
 - [Conjecture](conjecture.md)
-- [Conjecture refuted](conjecture-refuted.md)
+- [The group ring of Thompson's group F does not satisfy the Ore condition (claim)](conjecture-refuted.md)

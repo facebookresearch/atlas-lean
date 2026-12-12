@@ -1,4 +1,4 @@
-# Prime powers that are $(2,\ell)$-near-perfect
+# Prime powers that are $[2,\ell]$-near-perfect
 
 Let $p$ be a prime, let $a$, $\ell$ and
 $d$ be natural numbers with $\ell \ge 1$, and write $\sigma_2(m)$ for the sum of the squares of

@@ -29,3 +29,111 @@ configurations, the cost model and the ordered group of values; the data-structu
   union by rank with path compression, whose inverse-Ackermann bound is an amortized one.
 - [List update problem](../../online-algorithms/list-update-problem/README.md): move-to-front,
   analysed with the inversion potential.
+
+- [Amortized Data](amortized-data.md)
+
+- [Amortized Transfer](amortized-transfer.md)
+
+- [Dyn Tab1 Op](dyn-tab1-op.md)
+
+- [Rose Tree](rose-tree.md)
+
+- [U sum](u-sum.md)
+
+- [Unary Amortized](unary-amortized.md)
+
+- [A le U](a-le-u.md)
+
+- [A sum le U sum](a-sum-le-u-sum.md)
+
+- [Acost](acost.md)
+
+- [Acost sum](acost-sum.md)
+
+- [Amortized Transfer](amortized-transfer-2.md)
+
+- [Bin Counter Amortized](bin-counter-amortized.md)
+
+- [Bin Counter Incr](bin-counter-incr.md)
+
+- [Bin Counter Phi](bin-counter-phi.md)
+
+- [Bin Counter TIncr](bin-counter-tincr.md)
+
+- [Bin Counter a incr](bin-counter-a-incr.md)
+
+- [Cost sum](cost-sum.md)
+
+- [Dyn Tab1 Amortized](dyn-tab1-amortized.md)
+
+- [Dyn Tab1 Inv](dyn-tab1-inv.md)
+
+- [Dyn Tab1 Phi](dyn-tab1-phi.md)
+
+- [Dyn Tab2 Amortized](dyn-tab2-amortized.md)
+
+- [Dyn Tab2 Ins](dyn-tab2-ins.md)
+
+- [Dyn Tab2 Inv](dyn-tab2-inv.md)
+
+- [Dyn Tab2 Phi](dyn-tab2-phi.md)
+
+- [Dyn Tab3 Amortized](dyn-tab3-amortized.md)
+
+- [Dyn Tab3 Inv](dyn-tab3-inv.md)
+
+- [Dyn Tab3 Phi](dyn-tab3-phi.md)
+
+- [Inv state](inv-state.md)
+
+- [Multipop Amortized](multipop-amortized.md)
+
+- [Multipop Phi](multipop-phi.md)
+
+- [Queue2 Adjust](queue2-adjust.md)
+
+- [Queue2 Amortized](queue2-amortized.md)
+
+- [Queue3 Amortized](queue3-amortized.md)
+
+- [Queue3 Balance](queue3-balance.md)
+
+- [Queue3 Cost](queue3-cost.md)
+
+- [Queue3 Inv](queue3-inv.md)
+
+- [Queue3 Phi](queue3-phi.md)
+
+- [Queue Amortized](queue-amortized.md)
+
+- [Queue Exec](queue-exec.md)
+
+- [Queue Phi](queue-phi.md)
+
+- [Rose Size](rose-size.md)
+
+- [Rose induct](rose-induct.md)
+
+- [State](state.md)
+
+- [T sum a sum](t-sum-a-sum.md)
+
+- [T sum le U sum](t-sum-le-u-sum.md)
+
+- [T sum le a sum](t-sum-le-a-sum.md)
+
+- [Unary A](unary-a.md)
+
+- [Unary State](unary-state.md)
+
+- [Unary TA](unary-ta.md)
+
+- [Unary aa1](unary-aa1.md)
+
+- [Unary aeq](unary-aeq.md)
+
+- [Unary inv state](unary-inv-state.md)
+
+- [Unary ub](unary-ub.md)
+
+- [Wf](wf.md)

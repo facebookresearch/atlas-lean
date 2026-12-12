@@ -8,7 +8,7 @@ $$
 f(A) = \sum_{a \in A} \frac{1}{a \log a} < e^\gamma,
 $$
 
-where $\gamma$ is the Euler–Mascheroni constant. In particular, $\sup\{f(A) : A \subseteq \mathbb{Z}_{\ge 2} \text{ primitive}\} < \infty$ (Erdős 1935), refined to the Mertens-constant threshold $e^\gamma$ by Lichtman and Pomerance (2019) via the disjoint rough-multiple sets $L_a$ (and later sharpened to the optimal bound $f(\mathbb{P}) \approx 1.6366$ by Lichtman 2023).
+where $\gamma$ is the Euler–Mascheroni constant. In particular, $\sup\{f(A) : A \subseteq \mathbb{Z}_{\ge 2} \text{ primitive}\} < \infty$ (Erdős 1935) (not read; unverified), refined to the Mertens-constant threshold $e^\gamma$ by Lichtman and Pomerance (2019) via the disjoint rough-multiple sets $L_a$ (and later sharpened to the optimal bound $f(\mathbb{P}) \approx 1.6366$ by Lichtman 2023).
 
 ## Depends on
 

@@ -1,4 +1,4 @@
-# The norm on $\mathbb{Z}(\sqrt{-2})$ equals its absolute value
+# The norm on $\mathbb{Z}[\sqrt{-2}]$ equals its absolute value
 
 For every
 $x = a + b\sqrt{-2}$ in $\mathbb{Z}[\sqrt{-2}]$, the norm $N(x) = a^2 + 2b^2$ satisfies

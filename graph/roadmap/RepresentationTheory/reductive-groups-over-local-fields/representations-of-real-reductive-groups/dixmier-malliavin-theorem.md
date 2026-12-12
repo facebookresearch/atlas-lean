@@ -42,7 +42,9 @@ $(f * \psi)(y) = \int_G f(x)\psi(x^{-1}y) \, dx$.
 - J. Bernstein and B. Krötz, "Smooth Fréchet globalizations of Harish-Chandra modules", Israel J.
   Math. 199 (2014), 45–111, arXiv:0812.1684 (version 3): Remark 2.19 ("If $(\pi, E)$ is a smooth
   Fréchet-representation, then $\Pi(C_c^\infty(G))E = E$ by Dixmier–Malliavin").
-- Provenance: Alpöge's Lean library (<https://alpo.ge/remark.pdf>; source mirror
-  <https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>)
+- Provenance: Alpöge's Lean code in the repository leanprover-community/riemann-hypothesis, commit
+  79c751e0b0a5ea3bbfc20198c852fa85f28661e6
+  (<https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>),
+  whose README (read on 11 December 2026, at commit f2af39bd) says that the proof was originally published without a license and that the repository uses the Apache License 2.0,
   states item 1 as `GlobalTheory.Published.DixmierMalliavinLie` and, for closed subgroups of
   $\mathrm{GL}_n(\mathbb{C})$, as `GlobalTheory.Published.DixmierMalliavinFactorisation`.

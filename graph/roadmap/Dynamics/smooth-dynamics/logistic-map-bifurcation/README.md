@@ -22,7 +22,12 @@ Linearize an ODE at an equilibrium by $\dot h=DF(p)h$. Negative real parts of al
 
 Let $x_{n+1}=f_r(x_n)=rx_n(1-x_n)$ with $0\le x_0\le1$ and $0\le r\le4$. Since $0\le x(1-x)\le1/4$, every iterate stays in the interval. Factor the fixed-point equation as $x(r-1-rx)=0$. Zero is fixed; the distinct positive branch exists exactly for $r>1$ and is $p_r=1-1/r$. Substitution into $f_r'(x)=r(1-2x)$ gives $f_r'(p_r)=2-r$.
 
+- [Logistic Map](logistic-map.md)
 - [Fixed points and multipliers of the logistic map](fixed-points.md)
+- [Geometric decay of logistic iterates below parameter one](geometric-decay-below-one.md)
+- [One-step error at the positive logistic fixed point](one-step-error-at-the-positive-fixed-point.md)
+- [Two-step error at the positive logistic fixed point](two-step-error-at-the-positive-fixed-point.md)
+- [Limits of logistic iterates for $1<r\le 3$](limits-above-one-through-three.md)
 
 **At $r=2.8=14/5$**, $p_r=9/14$ and its multiplier is $-4/5$. Sufficiently near iterates alternate sides and converge (unless they land on the point). In a cobweb diagram, move vertically from $y=x$ to $y=f_r(x)$, then horizontally back to $y=x$. The cobweb suggests the alternating approach; the slope bound proves local convergence.
 
@@ -51,5 +56,3 @@ Iterating gives $f_4^n(h(\theta))=h(2^n\theta)$. This is a **semiconjugacy from 
 **Exceptions are part of the example.** The angles $1/3$ and $2/3$ form a doubling two-cycle, yet both project to the *fixed* point $3/4$. A dyadic angle eventually doubles to zero; for instance $1/4$ projects to the orbit $1/2\mapsto1\mapsto0\mapsto0$. In binary digits doubling acts as the [one-sided shift](../../ergodic-theory/mixing/shift.md); use the terminating expansion for dyadics, which have two names. Rational angles have finite orbits because only finitely many residues occur at a fixed denominator, hence are [eventually periodic](../../topological-symbolic-dynamics/eventually-periodic-sequences/of-finite-orbit.md). Chaos is a property of this map on this space, **not** the assertion that every orbit is irregular or dense.
 
 **Hand in:** the two multipliers at the positive fixed point, the two-step multiplier of the alternating pair, the commuting identity at four, and one exceptional orbit. Mark which conclusions come from algebra and which ones your plot merely illustrates. These are claims about deterministic maps, not evidence that a measured population follows the recurrence.
-
-- [Logistic Map](logistic-map.md)

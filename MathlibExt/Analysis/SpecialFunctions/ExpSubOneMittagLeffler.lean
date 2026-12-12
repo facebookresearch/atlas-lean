@@ -198,13 +198,23 @@ private lemma expSubOneRemainderTerm_abs_le (N : ℕ) (v : ℝ) (m : ℕ) :
       rw [← pow_add]
       ring
 
-private lemma expSubOneRemainderTerm_summable (N : ℕ) (v : ℝ) :
-    Summable (expSubOneRemainderTerm N v) := by
-  have hw := expSubOnePole_inv_pow_summable (2 * N + 2) (by omega)
-  have hmajorant := hw.mul_left (2 * |v| ^ (2 * N + 1))
-  exact hmajorant.of_norm_bounded fun m => by
+/-- If `|f m| ≤ c * (expSubOnePole m ^ (2 * N + 2))⁻¹` for every `m`, then `f` is summable
+and `|∑' m, f m| ≤ c * ∑' m, (expSubOnePole m ^ (2 * N + 2))⁻¹`. -/
+private lemma expSubOne_summable_and_abs_tsum_le (N : ℕ) (c : ℝ) (f : ℕ → ℝ)
+    (hf : ∀ m, |f m| ≤ c * (expSubOnePole m ^ (2 * N + 2))⁻¹) :
+    Summable f ∧ |∑' m : ℕ, f m| ≤ c * ∑' m : ℕ, (expSubOnePole m ^ (2 * N + 2))⁻¹ := by
+  have hmajorant := (expSubOnePole_inv_pow_summable (2 * N + 2) (by omega)).mul_left c
+  have hnorm : ∀ m, ‖f m‖ ≤ c * (expSubOnePole m ^ (2 * N + 2))⁻¹ := fun m => by
     rw [Real.norm_eq_abs]
-    exact expSubOneRemainderTerm_abs_le N v m
+    exact hf m
+  refine ⟨hmajorant.of_norm_bounded hnorm, ?_⟩
+  rw [← Real.norm_eq_abs, ← tsum_mul_left]
+  exact tsum_of_norm_bounded hmajorant.hasSum hnorm
+
+private lemma expSubOneRemainderTerm_summable (N : ℕ) (v : ℝ) :
+    Summable (expSubOneRemainderTerm N v) :=
+  (expSubOne_summable_and_abs_tsum_le N (2 * |v| ^ (2 * N + 1)) (expSubOneRemainderTerm N v)
+    (expSubOneRemainderTerm_abs_le N v)).1
 
 private lemma expSubOneRemainderTerm_hasDerivAt (N : ℕ) (v : ℝ) (m : ℕ) :
     HasDerivAt (fun y => expSubOneRemainderTerm N y m)
@@ -291,12 +301,9 @@ private lemma expSubOneRemainderDerivTerm_abs_le (N : ℕ) (v : ℝ) (m : ℕ) :
       ring
 
 private lemma expSubOneRemainderDerivTerm_summable (N : ℕ) (v : ℝ) :
-    Summable (expSubOneRemainderDerivTerm N v) := by
-  have hw := expSubOnePole_inv_pow_summable (2 * N + 2) (by omega)
-  have hm := hw.mul_left (2 * (2 * N + 3 : ℕ) * |v| ^ (2 * N))
-  exact hm.of_norm_bounded fun m => by
-    rw [Real.norm_eq_abs]
-    exact expSubOneRemainderDerivTerm_abs_le N v m
+    Summable (expSubOneRemainderDerivTerm N v) :=
+  (expSubOne_summable_and_abs_tsum_le N (2 * (2 * N + 3 : ℕ) * |v| ^ (2 * N))
+    (expSubOneRemainderDerivTerm N v) (expSubOneRemainderDerivTerm_abs_le N v)).1
 
 private lemma expSubOneRemainder_hasDerivAt (N : ℕ) (v : ℝ) :
     HasDerivAt (expSubOneRemainder N)
@@ -338,22 +345,9 @@ private lemma expSubOneRemainder_hasDerivAt (N : ℕ) (v : ℝ) :
 private lemma expSubOneRemainder_deriv_abs_le (N : ℕ) (v : ℝ) :
     |∑' m : ℕ, expSubOneRemainderDerivTerm N v m| ≤
       2 * (2 * N + 3 : ℕ) * |v| ^ (2 * N) *
-        ∑' m : ℕ, (expSubOnePole m ^ (2 * N + 2))⁻¹ := by
-  have hd := expSubOneRemainderDerivTerm_summable N v
-  have hw := expSubOnePole_inv_pow_summable (2 * N + 2) (by omega)
-  have hm := hw.mul_left (2 * (2 * N + 3 : ℕ) * |v| ^ (2 * N))
-  rw [← Real.norm_eq_abs]
-  calc
-    ‖∑' m : ℕ, expSubOneRemainderDerivTerm N v m‖ ≤
-        ∑' m : ℕ, ‖expSubOneRemainderDerivTerm N v m‖ := norm_tsum_le_tsum_norm hd.norm
-    _ ≤ ∑' m : ℕ, 2 * (2 * N + 3 : ℕ) * |v| ^ (2 * N) *
-        (expSubOnePole m ^ (2 * N + 2))⁻¹ :=
-      hd.norm.tsum_le_tsum (fun m => by
-        rw [Real.norm_eq_abs]
-        exact expSubOneRemainderDerivTerm_abs_le N v m) hm
-    _ = 2 * (2 * N + 3 : ℕ) * |v| ^ (2 * N) *
-        ∑' m : ℕ, (expSubOnePole m ^ (2 * N + 2))⁻¹ := by
-      rw [tsum_mul_left]
+        ∑' m : ℕ, (expSubOnePole m ^ (2 * N + 2))⁻¹ :=
+  (expSubOne_summable_and_abs_tsum_le N (2 * (2 * N + 3 : ℕ) * |v| ^ (2 * N))
+    (expSubOneRemainderDerivTerm N v) (expSubOneRemainderDerivTerm_abs_le N v)).2
 
 private lemma expSubOneRemainder_deriv_abs_le_bound (N : ℕ) (v : ℝ) :
     |∑' m : ℕ, expSubOneRemainderDerivTerm N v m| ≤
@@ -370,22 +364,9 @@ private lemma expSubOneRemainder_deriv_abs_le_bound (N : ℕ) (v : ℝ) :
 private lemma expSubOneRemainder_abs_le (N : ℕ) (v : ℝ) :
     |expSubOneRemainder N v| ≤
       2 * |v| ^ (2 * N + 1) * ∑' m : ℕ, (expSubOnePole m ^ (2 * N + 2))⁻¹ := by
-  have hr := expSubOneRemainderTerm_summable N v
-  have hw := expSubOnePole_inv_pow_summable (2 * N + 2) (by omega)
-  have hm := hw.mul_left (2 * |v| ^ (2 * N + 1))
   unfold expSubOneRemainder
-  rw [← Real.norm_eq_abs]
-  calc
-    ‖∑' m : ℕ, expSubOneRemainderTerm N v m‖ ≤
-        ∑' m : ℕ, ‖expSubOneRemainderTerm N v m‖ := norm_tsum_le_tsum_norm hr.norm
-    _ ≤ ∑' m : ℕ,
-        2 * |v| ^ (2 * N + 1) * (expSubOnePole m ^ (2 * N + 2))⁻¹ :=
-      hr.norm.tsum_le_tsum (fun m => by
-        rw [Real.norm_eq_abs]
-        exact expSubOneRemainderTerm_abs_le N v m) hm
-    _ = 2 * |v| ^ (2 * N + 1) *
-        ∑' m : ℕ, (expSubOnePole m ^ (2 * N + 2))⁻¹ := by
-      rw [tsum_mul_left]
+  exact (expSubOne_summable_and_abs_tsum_le N (2 * |v| ^ (2 * N + 1))
+    (expSubOneRemainderTerm N v) (expSubOneRemainderTerm_abs_le N v)).2
 
 private lemma expSubOneRemainder_abs_le_bound (N : ℕ) (v : ℝ) :
     |expSubOneRemainder N v| ≤ expSubOneBound N * |v| ^ (2 * N + 1) := by
