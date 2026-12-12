@@ -394,7 +394,7 @@ theorem exponential_small_start_obstruction {k : ℕ} (hk : 2 ≤ k) (C : ℝ) (
     dsimp [ρ]; linarith
   have hgap : 1 - ρ = 1 / (M : ℝ) := by simp [ρ]
   have hNm : (N : ℝ) * m = k * (M : ℝ) ^ 2 := by
-    dsimp [N, m]; push_cast; field_simp; ring
+    dsimp [N, m]; push_cast; field_simp
   have hz : (N : ℝ) * m * (1 - ρ) ^ 2 = k := by rw [hNm, hgap]; field_simp
   have hKM : M ≤ k * M := by simpa using Nat.mul_le_mul_right M (show 1 ≤ k by omega)
   have hMN : M ≤ N := hKM.trans (by dsimp [N]; exact Nat.le_self_pow (by decide) _)
@@ -405,7 +405,7 @@ theorem exponential_small_start_obstruction {k : ℕ} (hk : 2 ≤ k) (C : ℝ) (
     nlinarith [sq_nonneg ((k : ℝ) * M - M), mul_nonneg (sub_nonneg.mpr h') hMpos.le]
   have harg := meanExtinctionTime_lower (by omega : 0 < k) hMk hMN hc hm hm' (by linarith : 0 < ρ)
   have hsplit := sum_range_add_sum_Ico g (show k ≤ M + 1 by omega)
-  have hset : Ico k (M + 1) = Icc k M := by ext i; simp; omega
+  have hset : Ico k (M + 1) = Icc k M := by ext i; simp
   rw [hset] at hsplit
   have hpartial : C * B < ∑ n ∈ Icc k M, g n := by linarith
   have hroot : (M : ℝ) ≤ Real.sqrt ((k : ℝ) * M ^ 2) := by
