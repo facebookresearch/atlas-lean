@@ -12,11 +12,14 @@ public import Cslib.Computability.Languages.RegularLanguage
 /-!
 # Regular expressions without the empty-set symbol
 
-In Jeff Erickson's *Models of Computation* (Spring 2018), Lecture 2, §2.1 fixes a finite
-alphabet, and §2.3 allows a literal word as a leaf. In Mathlib's syntax the empty word is
-`epsilon`, and a nonempty literal word can be written as a concatenation of `char` leaves.
-The proofs of Lemmas 2.4–2.5 by induction on expressions need no finiteness assumption.
-Finiteness enters only when starting from a finite automaton rather than an expression.
+In the expression syntax used here, the empty word is `epsilon` and a nonempty literal word
+can be represented by concatenated `char` leaves.
+
+Source: J. Erickson, *Models of Computation* (28 December 2018), Lecture 2, §§2.1, 2.3, and
+Lemmas 2.4–2.5, pp. 1–3 and 7–9,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The finite-alphabet
+setting and literal-word syntax are the lecture's. The elimination proof for expressions over
+arbitrary alphabets is given here.
 -/
 
 @[expose] public section
@@ -88,10 +91,10 @@ private theorem eq_zero_or_exists_zeroFree (r : RegularExpression α) :
 If $L(r)$ contains a word, there is an expression $s$ over the same alphabet with no occurrence
 of $\varnothing$ and with $L(s)=L(r)$.
 
-Source: J. Erickson, [*Models of
-Computation*](https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf), Spring
-2018 notes, last updated December 28, 2018, Lecture 2, Lemma 2.5, pp. 8–9, for finite alphabets;
-the unrestricted alphabet is proved here. -/
+Source: J. Erickson, *Models of Computation* (28 December 2018), Lecture 2, proof of Lemma
+2.5, pp. 8–9, <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The
+proof treats a nonempty language denoted by an expression over the lecture's finite alphabet.
+The elimination result over an arbitrary alphabet is proved here. -/
 theorem exists_zeroFree_of_nonempty {r : RegularExpression α} (h : Set.Nonempty r.matches') :
     ∃ s : RegularExpression α, s.ZeroFree ∧ s.matches' = r.matches' :=
   (eq_zero_or_exists_zeroFree r).resolve_left h.ne_empty

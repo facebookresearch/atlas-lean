@@ -19,9 +19,12 @@ a finite antichain. Each minimal member specifies a regular language: one must e
 letters in order, but may skip intervening letters. Complementation turns this description into
 a finite forbidden-pattern test for a downward-closed language.
 
-Source: Anil Maheshwari and Michiel Smid, *Introduction to Theory of Computation*,
-August 29, 2024, Theorem 2.10.1, p. 77 (discussion and proof, pp. 77–81),
-<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>.
+Source: Anil Maheshwari and Michiel Smid, *Introduction to Theory of Computation*, 29 August 2024,
+Theorem 2.10.1, p. 77; §2.10.2, pp. 78–81,
+<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. The theorem states
+regularity of the deletion closure of any language on a finite alphabet. The text gives its proof
+for the binary alphabet. Here the proof uses the word well-quasi-order for the full
+finite-alphabet statement.
 -/
 
 public section
@@ -44,9 +47,12 @@ has the following property: every word of $L$ contains a member of $B$ as a subs
 in the original order, not necessarily in consecutive positions. No decision procedure
 for $L$ is required.
 
-Source: Anil Maheshwari and Michiel Smid, *Introduction to Theory of Computation*,
-August 29, 2024, Theorem 2.10.1, p. 77 (pp. 77–81). The finite basis is an auxiliary conclusion.
-<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. -/
+Source: Anil Maheshwari and Michiel Smid, *Introduction to Theory of Computation*, 29 August 2024,
+Theorem 2.10.1, p. 77; §2.10.2, pp. 78–81,
+<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. The theorem states
+regularity of the deletion closure of any language on a finite alphabet. The text gives its proof
+for the binary alphabet. The finite basis for an arbitrary language, under scattered subsequence,
+is proved here using the word well-quasi-order. -/
 theorem exists_finset_sublist_basis [Finite α] (L : Language α) :
     ∃ B : Finset (List α), (∀ u ∈ B, u ∈ L) ∧ ∀ v ∈ L, ∃ u ∈ B, u.Sublist v := by
   classical
@@ -112,9 +118,11 @@ Let $L$ be a language over a finite alphabet. Suppose inserting any finite numbe
 in any positions, into a word of $L$ still yields a word of $L$. Then a finite-state automaton
 recognizes $L$, without any prior effectiveness assumption on membership.
 
-Source: Anil Maheshwari and Michiel Smid, *Introduction to Theory of Computation*,
-August 29, 2024, Theorem 2.10.1, p. 77 (pp. 77–81). This is the upward-closed counterpart.
-<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. -/
+Source: Anil Maheshwari and Michiel Smid, *Introduction to Theory of Computation*, 29 August 2024,
+Theorem 2.10.1, p. 77; §2.10.2, pp. 78–81,
+<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. The theorem states
+regularity of the deletion closure of any language on a finite alphabet. The text gives its proof
+for the binary alphabet. Regularity of the upward-closed language is the counterpart proved here. -/
 theorem isRegular_of_sublist_upward [Finite α] (L : Language α)
     (hL : ∀ u ∈ L, ∀ v, u.Sublist v → v ∈ L) : L.IsRegular := by
   obtain ⟨B, hBL, hcover⟩ := exists_finset_sublist_basis L
@@ -136,9 +144,11 @@ Given any language $L$ of finite words over a finite alphabet, the words contain
 of $L$ as an order-preserving subsequence form a regular language. The matched positions may be
 separated by other letters, and $L$ itself need not be regular or decidable.
 
-Source: Anil Maheshwari and Michiel Smid, *Introduction to Theory of Computation*,
-August 29, 2024, Theorem 2.10.1, p. 77 (pp. 77–81). This insertion version is derived here.
-<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. -/
+Source: Anil Maheshwari and Michiel Smid, *Introduction to Theory of Computation*, 29 August 2024,
+Theorem 2.10.1, p. 77; §2.10.2, pp. 78–81,
+<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. The theorem states
+regularity of the deletion closure of any language on a finite alphabet. The text gives its proof
+for the binary alphabet. The insertion-closure result is derived here. -/
 theorem isRegular_supersequences [Finite α] (L : Language α) :
     IsRegular {v | ∃ u ∈ L, List.Sublist u v} := by
   apply isRegular_of_sublist_upward
@@ -151,9 +161,11 @@ member of $L$ by dropping letters while keeping the retained letters in their or
 This language is regular. Deleting nothing is allowed; there is no assumption that $L$ is
 regular, enumerable or decidable.
 
-Source: Anil Maheshwari and Michiel Smid, *Introduction to Theory of Computation*,
-August 29, 2024, Theorem 2.10.1, p. 77 (proof on pp. 78–81),
-<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. -/
+Source: Anil Maheshwari and Michiel Smid, *Introduction to Theory of Computation*, 29 August 2024,
+Theorem 2.10.1, p. 77; §2.10.2, pp. 78–81,
+<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. The theorem states
+regularity of the deletion closure of any language on a finite alphabet. The text gives its proof
+for the binary alphabet. The proof here works for every finite alphabet. -/
 theorem isRegular_subsequences [Finite α] (L : Language α) :
     IsRegular {u | ∃ v ∈ L, List.Sublist u v} := by
   apply IsRegular.of_compl
@@ -167,9 +179,12 @@ that a word occurs as a scattered subsequence of a member of $L$ exactly when it
 no member of $B$ as a scattered subsequence. In both occurrences, letters are matched in order
 and need not be consecutive. This asserts existence, not an algorithm taking $L$ as input.
 
-Source: Anil Maheshwari and Michiel Smid, *Introduction to Theory of Computation*,
-August 29, 2024, Theorem 2.10.1, p. 77 (pp. 77–81). The forbidden-pattern description is derived.
-<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. -/
+Source: Anil Maheshwari and Michiel Smid, *Introduction to Theory of Computation*, 29 August 2024,
+Theorem 2.10.1, p. 77; §2.10.2, pp. 78–81,
+<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. The theorem states
+regularity of the deletion closure of any language on a finite alphabet. The text gives its proof
+for the binary alphabet. The global finite forbidden-pattern description is derived here; the book
+uses bounded binary run classes in its proof. -/
 theorem exists_finset_forbidden_subsequences [Finite α] (L : Language α) :
     ∃ B : Finset (List α), ∀ u, (∃ v ∈ L, List.Sublist u v) ↔ ∀ b ∈ B, ¬ List.Sublist b u := by
   let D : Language α := {u | ∃ v ∈ L, List.Sublist u v}

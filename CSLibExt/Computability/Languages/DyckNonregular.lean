@@ -47,9 +47,9 @@ private theorem nested_mem_iff (m n : ℕ) :
 $D_1$, the language over one opening and one closing parenthesis in which every close matches
 an earlier unmatched open and no open remains unmatched at the end.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science* (6 December 2023),
-Theorems 6.15 and 6.17 (regular expressions and finite automata) and Lemma 6.20
-(matching parentheses), pp. 237–241; proof of the lemma on p. 244. -/
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. The nonregularity proof for one kind of
+balanced parenthesis is given here. -/
 theorem not_isRegular_dyckLanguage_one : ¬ (dyckLanguage 1).IsRegular := by
   intro hreg
   let q (n : ℕ) := (dyckLanguage 1).leftQuotient (List.replicate n (0, true))
@@ -61,12 +61,16 @@ theorem not_isRegular_dyckLanguage_one : ¬ (dyckLanguage 1).IsRegular := by
   apply Set.infinite_of_injective_forall_mem hinj _ hreg.finite_range_leftQuotient
   exact fun n => ⟨_, rfl⟩
 
-/-- **Matching parentheses (Barak, Lemma 6.20).** No regular expression over the two symbols
+/-- **No regular expression for balanced parentheses.** No regular expression over the two symbols
 $\langle$ and $\rangle$ matches exactly the balanced strings: every closing parenthesis must
 match an earlier unmatched opening parenthesis, and none may remain open at the end.
 
-Source: Boaz Barak, *Introduction to Theoretical Computer Science*, December 6, 2023,
-§6.5, Lemma 6.20, p. 241 (proof on p. 244). -/
+Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. A. Maheshwari and M. Smid, *Introduction
+to Theory of Computation* (29 August 2024), Theorem 2.8.1, p. 57,
+<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. The theorem
+characterizes regular languages by regular expressions. The exclusion of every regular
+expression for this particular language is proved here. -/
 theorem not_exists_regex_dyckLanguage_one :
     ¬ ∃ r : RegularExpression (Fin 1 × Bool), r.matches' = dyckLanguage 1 := by
   rintro ⟨r, hr⟩
