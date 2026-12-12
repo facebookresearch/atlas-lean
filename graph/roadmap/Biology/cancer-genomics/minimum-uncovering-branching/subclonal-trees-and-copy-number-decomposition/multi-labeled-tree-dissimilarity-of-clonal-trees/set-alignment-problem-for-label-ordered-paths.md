@@ -1,6 +1,6 @@
 # Optimal weak label-set alignment score
 
-Let $S=(S_1,\ldots,S_n)$ and $P=(P_1,\ldots,P_m)$ be lists of finite label blocks, pairwise disjoint within each list. A retained finite set $A$ is **weakly feasible** for prefixes of lengths $i\le n$ and $j\le m$ if every label of $A$ occurs in both prefixes and
+Let $S=(S_1,\ldots,S_n)$ and $P=(P_1,\ldots,P_m)$ be lists of finite label blocks, pairwise disjoint within each list. For a label $a$ occurring in a list, $\operatorname{pos}_S(a)$ or $\operatorname{pos}_P(a)$ is the index of its unique containing block in that list. A retained finite set $A$ is **weakly feasible** for prefixes of lengths $i\le n$ and $j\le m$ if every label of $A$ occurs in both prefixes and
 
 $$
 \operatorname{pos}_S(a)<\operatorname{pos}_S(b)
@@ -30,10 +30,9 @@ Then $D(i,j)$ is the greatest cardinality of a weakly feasible retained set for 
 
 The source's claims beyond the statement above.
 
-- The source assumes a common label universe in which “any label $u\in L$ occurs exactly in one of $S_1,S_2,\ldots,S_n$ and exactly in one of $P_1,P_2,\ldots,P_m$.” The statement above needs only pairwise disjoint blocks and requires retained labels to occur in both prefixes.
-- The source's boxed comparison is $f(a)\le f(b)\iff g(a)\le g(b)$, which preserves ties in both directions. Its Lemma 1 nevertheless gives the recurrence displayed above; that recurrence computes the weak no-strict-inversion optimum stated here, not the tie-preserving optimum. For example, two labels tied in one list but separated in the other may both be retained by the recurrence.
-- Observation 1 states that all intersection cardinalities can be computed in $O(\sum_i|S_i|+\sum_j|P_j|+nm)$ time and space. Lemma 2 states the same bound for the set-alignment problem. These complexity bounds are not part of the theorem above.
-- The traceback result constructs distinct original labels that attain every in-bounds prefix score; the result above packages attainment and optimality as a greatest-element statement.
+- The source assumes a common label universe in which “any label $u\in L$ occurs exactly in one of $S_1,S_2,\ldots,S_n$ and exactly in one of $P_1,P_2,\ldots,P_m$.” (Section “Set alignment problem”.)
+- “Let $D(i,j)$ be the size of the set which is answer of the Set Alignment Problem for the instance where input sequences are $(S_1,\ldots,S_i)$ and $(P_1,\ldots,P_j)$ … $D(i,j)=\max(D(i,j-1),D(i-1,j))+|S_i\cap P_j|$, for all positive integers $i$ and $j$.” (Section “Set alignment problem”, Lemma 1.)
+- “Total time and total space required for calculating number of labels in each of the sets $S_i\cap P_j$, where $i\in[n]$ and $j\in[m]$, are both $O(\sum_i|S_i|+\sum_j|P_j|+nm)$.” (Section “Set alignment problem”, Observation 1.) “The Set Alignment Problem is solvable in $O(\sum_i|S_i|+\sum_j|P_j|+nm)$ time and space.” (Lemma 2.)
 
 ## Sources
 
