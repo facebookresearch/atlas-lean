@@ -18,9 +18,9 @@ inverse left unitor at the appropriate position in the ordered tensor product. T
 subsets not containing the index pair with subsets containing it, and the inverses of
 the signed insertion maps give a contracting homotopy.
 
-Sources: The Stacks Project, *More on Algebra*, §15.28, *The Koszul complex*
-(the Koszul homotopy); the construction here uses the subset and sign conventions of
-`MathlibExt.AlgebraicGeometry.DeligneSymbolModels`.
+Sources: The Stacks Project, [Tag 0621](https://stacks.math.columbia.edu/tag/0621),
+§15.29, Lemmas 15.29.5–6 (the Koszul homotopy). The construction here uses the subset and
+sign conventions of `MathlibExt.AlgebraicGeometry.DeligneSymbolModels`.
 -/
 
 set_option autoImplicit false
@@ -331,12 +331,14 @@ private lemma block_insert (L : Fin m → X.Modules) (j : Fin m) (h : L j = stru
     intro hnot he
     exact hnot ((Finset.mem_insert.mp (he ▸ Finset.mem_insert_self j t)).resolve_left hj)
 
--- The specified source consists of line bundles, but the unit pairing never
--- needs local frames: it contracts the same complex for arbitrary module sheaves.
+-- Keep the frozen argument name `hL` for callers that supply it by name.
+-- The contraction works for arbitrary module sheaves and does not use local frames.
+set_option linter.unusedVariables false in
 /-- Unit rigidity has a genuine full section Koszul source even when the
 other line bundles have no nonzero global sections. -/
+@[nolint unusedArguments]
 public def unitKoszul {X : Scheme.{0}} (m : ℕ) (L : Fin m → X.Modules)
-    (_hL : ∀ i, IsLineBundle (L i)) (j : Fin m) (h : L j = structureModule X) :
+    (hL : ∀ i, IsLineBundle (L i)) (j : Fin m) (h : L j = structureModule X) :
     FullSectionKoszul L (unitSections L j h) where
   toKoszulSubsetTerms := pairedTerms L j h
   insertion := insertMap L j h
