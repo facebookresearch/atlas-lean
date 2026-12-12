@@ -26,8 +26,8 @@ Source: Jarkko Kari,
 University of Turku, Spring 2026, §1.3, p. 3, takes $d>0$. Proposition 3 (§1.7, pp. 12–13)
 covers every translation; this statement takes the coordinate shifts. Section 5.2, Corollaries
 75–76, pp. 105–106, gives compactness and continuity for the metric whose topology has a
-cylinder basis. Here compactness follows from the product topology and continuity from the
-finite tuple of input coordinates. The proof also covers $d=0$, with no coordinate shifts. -/
+cylinder basis. Compactness and continuity for the product topology are proved here. The proof
+also covers $d=0$, with no coordinate shifts. -/
 theorem cellularAutomaton_topology_wanted {d : ℕ} {S : Type*}
     [Finite S] [TopologicalSpace S] [DiscreteTopology S]
     (A : CellularAutomaton d S) :
