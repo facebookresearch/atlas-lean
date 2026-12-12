@@ -1,6 +1,6 @@
 # Vaccine-reduced reproduction number with prevalence-dependent attitude switching
 
-Split each SIR class into pro-vaccination ($P$) and unprotected ($U$) subclasses. Births, at rate $\mu$, enter $S_U$; all classes die at rate $\mu$. Infection occurs at rate $\beta S_\bullet(I_P+I_U)$ and recovery at rate $\gamma$. Pro-vaccination susceptibles are vaccinated into $R_P$ at rate $\phi$, and unprotected recovereds lose immunity at rate $\theta$. Susceptible and recovered individuals switch from $P$ to $U$ at rate $\Psi(I)$ and from $U$ to $P$ at rate $\Omega(I)$, where both rates depend on the total prevalence $I=I_P+I_U$; infectious individuals keep their attitude, since they stay in that class only briefly:
+Split each SIR class into pro-vaccination ($P$) and unprotected ($U$) subclasses. Births, at rate $\mu$, enter $S_U$; all classes die at rate $\mu$. Infection occurs at rate $\beta S_\bullet(I_P+I_U)$ and recovery at rate $\gamma$. Pro-vaccination susceptibles are vaccinated into $R_P$ at rate $\phi$, and unprotected recovereds lose immunity at rate $\theta$. Susceptible and recovered individuals switch from $P$ to $U$ at rate $\Psi(I)$ and from $U$ to $P$ at rate $\Omega(I)$, where both rates are real functions of the total prevalence $I=I_P+I_U$; infectious individuals keep their attitude, since they stay in that class only briefly:
 
 $$
 \begin{aligned}
@@ -10,39 +10,24 @@ $$
 \end{aligned}
 $$
 
-At the disease-free equilibrium the susceptible fractions $S_P^0,S_U^0$ solve the linear balance of vaccination, attitude switching at $\Psi(0),\Omega(0)$, waning and demography. The disease-free equilibrium is linearly stable (all eigenvalues of the Jacobian there have negative real part) if and only if the vaccine-reduced reproduction number
+**Disease-free state.** With $Z=\mu+\phi+\Psi(0)+\Omega(0)$, $E=\mu+\theta+\Psi(0)+\Omega(0)$ and $X=\mu(\mu+\Psi(0)+\Omega(0))+\theta(\mu+\Psi(0))$, the disease-free susceptible fraction is $S^0=ZX/(ZX+\phi\,\Omega(0)E)$, and the disease-free state has $I_P=I_U=0$, $S_P^0=\Omega(0)S^0/Z$, $S_U^0=S^0-S_P^0$, $R_U^0=\Psi(0)(1-S^0)/E$ and $R_P^0=1-S^0-R_U^0$; a quotient with denominator $0$ is read as $0$. The vaccine-reduced reproduction number is
 
 $$
-R_v=\frac{\beta}{\gamma+\mu}\,(S_P^0+S_U^0)
+R_v=\frac{\beta}{\gamma+\mu}\,(S_P^0+S_U^0)=\frac{\beta}{\gamma+\mu}\,S^0 .
 $$
 
-is less than $1$, and unstable if $R_v>1$. This is the linear criterion the source computes from the Jacobian (its Appendix A); at $R_v=1$ the Jacobian has a zero eigenvalue and the equilibrium can still be asymptotically stable (for example $\Psi=\Omega=0$, $\phi=\theta=0$ and $\beta=\gamma+\mu$, where a Lyapunov function and LaSalle's principle give convergence to it). Scale time by the lifespan, scale infection and vaccination by the disease time scale and immunity loss and attitude switching by the demographic one: write $R_0=\beta/(\gamma+\mu)$, $\varepsilon=\mu/(\gamma+\mu)$, $v=\phi/(\gamma+\mu)$, $h=\theta/\mu$, $\omega=\Omega/\mu$, $\psi=\Psi/\mu$, $\Sigma=\psi+\omega$, a bar for adding $1$ ($\bar h=h+1$, $\bar\Sigma=\Sigma+1$), $r=R_0-1$ and $\rho=\bar\Sigma+R_0h$. To leading order in $\varepsilon$ (the source's reduced model (2.8), in which demography is slow), the vaccine-reduced reproduction number is
+**Statement.** Let $\mu>0$, let $\gamma,\beta,\phi,\theta\ge0$ and $\Psi(0),\Omega(0)\ge0$, and let $\Psi$ and $\Omega$ be differentiable at $0$. Then every eigenvalue of the Jacobian matrix of the vector field above at the disease-free state has negative real part (the disease-free state is linearly stable) if and only if $R_v<1$.
 
-$$
-R_v=\frac{\bar\Sigma\bar h-h\omega}{\bar\Sigma\bar h+\bar\Sigma\omega}\,R_0 ,
-$$
+## Remarks
 
-with $\omega$ and $\Sigma$ at zero prevalence. Equivalently, the disease-free equilibrium of the reduced model is linearly stable if and only if the scaled baseline switching rate exceeds a critical value,
+The source's claims beyond the statement above. Other pages state them as follows.
 
-$$
-\frac{\Omega(0)}{\mu}>\omega_{\rm cr}:=\frac{\bar\Sigma(0)\,r\bar h}{\rho(0)} .
-$$
+- The disease-free state is an equilibrium, and the only equilibrium with $I_P=I_U=0$, for $\mu>0$ and $\phi,\theta,\Psi(0),\Omega(0)\ge0$ ([the disease-free state is an equilibrium](../../../../reproduction-numbers/vaccination-attitude-switching-in-sir-models/field-dfe.md), [its uniqueness](../../../../reproduction-numbers/vaccination-attitude-switching-in-sir-models/eq-dfe-of-field-eq-zero.md)). $R_v$ is the spectral radius of the next-generation matrix ([this identity](../../../../reproduction-numbers/vaccination-attitude-switching-in-sir-models/reproduction-number-eq-r0.md)). The Jacobian there has an eigenvalue with positive real part when $R_v>1$ ([an unstable eigenvalue](../../../../reproduction-numbers/vaccination-attitude-switching-in-sir-models/exists-re-pos-of-one-lt-reproduction-num.md)) and the eigenvalue $0$ when $R_v=1$ ([the zero eigenvalue at the threshold](../../../../reproduction-numbers/vaccination-attitude-switching-in-sir-models/zero-mem-spectrum-of-reproduction-number.md)), and when $R_v<1$ every solution on $[0,\infty)$ starting near the disease-free state decays to it exponentially ([exponential decay](../../../../reproduction-numbers/vaccination-attitude-switching-in-sir-models/global-solution-decay-of-reproduction-nu.md)).
+- Scale time by the lifespan, scale infection and vaccination by the disease time scale and immunity loss and attitude switching by the demographic one: write $R_0=\beta/(\gamma+\mu)$, $\varepsilon=\mu/(\gamma+\mu)$, $v=\phi/(\gamma+\mu)$, $h=\theta/\mu$, $\omega=\Omega/\mu$, $\psi=\Psi/\mu$, $\Sigma=\psi+\omega$, a bar for adding $1$ ($\bar h=h+1$, $\bar\Sigma=\Sigma+1$), $r=R_0-1$ and $\rho=\bar\Sigma+R_0h$. As $\varepsilon\to0^+$ the vaccine-reduced reproduction number tends to $(\bar\Sigma\bar h-h\omega)R_0/(\bar\Sigma\bar h+\bar\Sigma\omega)$, with $\omega$ and $\Sigma$ at zero prevalence ([the slow-demography limit](../../../../reproduction-numbers/vaccination-attitude-switching-in-sir-models/tendsto-reproduction-number-to-params.md)). The disease-free equilibrium of the source's reduced model (2.8) is linearly stable if and only if this number is less than $1$ ([threshold for the reduced model](../../../../reproduction-numbers/vaccination-attitude-switching-in-sir-models/is-hurwitz-reduced-jacobian-iff.md)), equivalently if and only if $\Omega(0)/\mu>\omega_{\rm cr}:=\bar\Sigma(0)\,r\bar h/\rho(0)$ ([as a critical switching rate](../../../../reproduction-numbers/vaccination-attitude-switching-in-sir-models/reduced-reproduction-number-lt-one-iff.md), [reduced stability as a critical switching rate](../../../../reproduction-numbers/vaccination-attitude-switching-in-sir-models/is-hurwitz-reduced-jacobian-iff-omega-cr.md)).
+- For the reduced model, with $Y=I/\varepsilon$ the scaled prevalence and $\omega^*(y)=\bar\Sigma(r\bar h-y)/\rho$, an equilibrium with scaled prevalence $Y\ne0$ exists if and only if $\omega(Y)=\omega^*(R_0Y)$ ([existence of an endemic equilibrium](../../../../reproduction-numbers/vaccination-attitude-switching-in-sir-models/exists-reduced-field-eq-zero-iff.md)); $\omega^*(0)=\omega_{\rm cr}$, $\omega^*(r\bar h)=0$ and $\omega^*$ is strictly decreasing ([at zero prevalence](../../../../reproduction-numbers/vaccination-attitude-switching-in-sir-models/omega-star-zero.md), [its zero](../../../../reproduction-numbers/vaccination-attitude-switching-in-sir-models/omega-star-eq-zero.md), [strictly decreasing](../../../../reproduction-numbers/vaccination-attitude-switching-in-sir-models/strict-anti-omega-star.md)); and for fixed $\Sigma$ and a nonnegative, monotone, continuous switching rate $\omega$, there is a unique endemic equilibrium exactly when $\omega(0)<\omega_{\rm cr}$ ([a unique endemic equilibrium](../../../../reproduction-numbers/vaccination-attitude-switching-in-sir-models/exists-unique-endemic-iff.md)).
+- The arXiv preprint, under the title "Incorporating changeable attitudes toward vaccination into an SIR infectious disease model", scales vaccination by the lifespan instead, $v=\phi/\mu$, and prints $S^0$ in the form $\zeta\xi/(\zeta\xi+v\omega\eta)$ ([the lifespan-scaled form](../../../../reproduction-numbers/vaccination-attitude-switching-in-sir-models/dfe-susceptible-eq-preprint.md)), $\omega_{cr} := \frac{ r\bar h \bar\Sigma(0) \zeta(0)}{\rho(0)}$ and $\omega^*(y)=(\zeta+y)\frac{\bar\Sigma(r\bar h-y)}{\rho+R_0hy}$ with $\zeta=\bar\Sigma+v$ and $\rho=\bar\Sigma(v+rh)+R_0hv$. Its $\omega^*(0)$ is its $\omega_{\rm cr}$ ([this identity](../../../../reproduction-numbers/vaccination-attitude-switching-in-sir-models/preprint-omega-star-zero.md)), and as $v\to\infty$ its $\omega^*$ and $\omega_{\rm cr}$ tend to the published ones ([the limit of $\omega^*$](../../../../reproduction-numbers/vaccination-attitude-switching-in-sir-models/tendsto-preprint-omega-star-at-top.md), [the limit of $\omega_{\rm cr}$](../../../../reproduction-numbers/vaccination-attitude-switching-in-sir-models/tendsto-preprint-omega-crit-at-top.md)).
 
-For fixed $\Sigma$, endemic equilibria are, in the limit $\varepsilon\to0$, the solutions of $\omega(Y)=\omega^*(R_0Y)$, where $Y=I/\varepsilon$ is the scaled prevalence and
-
-$$
-\omega^*(y)=\frac{\bar\Sigma\,(r\bar h-y)}{\rho},\qquad \omega^*(0)=\omega_{\rm cr},\quad \omega^*(r\bar h)=0 ;
-$$
-
-$\omega^*$ is decreasing, so a switching rate $\omega(Y)$ that increases with prevalence gives a unique endemic equilibrium exactly when $\omega(0)<\omega_{\rm cr}$.
-
-These are the formulas of the published article (Table 2, (2.2), (2.6), (2.8) and Propositions 1–2). The arXiv preprint, under the title "Incorporating changeable attitudes toward vaccination into an SIR infectious disease model", scales vaccination by the lifespan instead, $v=\phi/\mu$, and prints $\omega_{cr} := \frac{ r\bar h \bar\Sigma(0) \zeta(0)}{\rho(0)}$ and $\omega^*(y)=(\zeta+y)\frac{\bar\Sigma(r\bar h-y)}{\rho+R_0hy}$ with $\zeta=\bar\Sigma+v$ and $\rho=\bar\Sigma(v+rh)+R_0hv$, and adds that $\omega^*$ is decreasing whenever $(1-h\zeta)R_0<\bar\Sigma\zeta+1$. Its $v$ is the published $v$ divided by $\varepsilon$, so it tends to infinity in the slow-demography limit, and as $v\to\infty$ its $\omega_{\rm cr}$ and $\omega^*$ tend to the published ones.
-
-If attitudes respond strongly to prevalence, so that the derivatives of the switching rates at equilibrium are large, the stability inequalities for the endemic equilibrium (in the limit $\varepsilon\to0$) fail; numerical simulations then show sustained oscillations in prevalence and vaccine attitude, but a Hopf bifurcation is not proved.
-
-## Depends on
-
-- [Basic reproduction number from the next-generation matrix](../../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
+The source also reports, from its stability analysis of the endemic equilibrium and numerical simulations: "The analytical results, supported by numerical simulations, show that attitude changes induced by disease prevalence can destabilize endemic disease equilibria, resulting in limit cycles." (Abstract.)
 
 ## Proof sketch
 
