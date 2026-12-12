@@ -1,31 +1,37 @@
 # Compatible mutation patterns as a minimum-weight vertex cover
 
-**Patterns and compatibility.** Let $S$ be the set of tumour samples of one patient. A mutation pattern is a subset $v \subseteq S$ (a binary vector of length $\lvert S\rvert$), the samples in which a variant is present. Two patterns $v, v'$ are *compatible* if they are nested or disjoint, and *incompatible* otherwise. With the normal sample as root (carrying no somatic variant), a family of patterns is realized by a rooted tree in which each pattern is the set of samples below one edge if and only if the family is pairwise compatible.
+**Patterns and compatibility.** Let $S$ be the finite nonempty set of tumour samples of one patient. A mutation pattern is a subset $v \subseteq S$ (a binary vector of length $\lvert S\rvert$), the samples in which a variant is present; $\varnothing$ and $S$ are patterns. Two patterns $v, v'$ are *compatible* if they are nested or disjoint, and *incompatible* otherwise. A family of patterns is *compatible* if its members are pairwise compatible. The *evolutionary conflict graph* $G = (V, E)$ has the $2^{\lvert S\rvert}$ patterns as vertices and an edge between each incompatible pair.
 
-**Pattern likelihoods.** For each variant $\mu$ and sample $s$, let $p_{\mu,s}$ and $q_{\mu,s} = 1 - p_{\mu,s}$ be posterior probabilities that $\mu$ is present or absent in $s$, obtained from a binomial model of $K$ variant reads among $N$ with sequencing error, a prior with an atom at zero variant frequency, and a sample-specific absence threshold depending on the sample's neoplastic cell content. Assuming independence across samples, the likelihood that $\mu$ has pattern $v$ is
+**Pattern likelihoods and weights.** Let $M$ be a finite set of variants, of size $m = \lvert M\rvert$, and let $p_{\mu,s} \in [0,1]$ and $q_{\mu,s} = 1 - p_{\mu,s}$ be the probabilities that the variant $\mu$ is present or absent in the sample $s$. Assuming independence across samples, the likelihood that $\mu$ has pattern $v$ is
 
-$$L_\mu(v) = \prod_{s \in S} p_{\mu,s}^{\,v_s}\, q_{\mu,s}^{\,1 - v_s},$$
+$$L_\mu(v) = \prod_{s \in v} p_{\mu,s} \prod_{s \in S \setminus v} q_{\mu,s},$$
 
-and assuming independence across the $m$ variants, $\prod_\mu (1 - L_\mu(v))$ is the probability that *no* variant has pattern $v$. The reliability score of $v$ is
+and assuming independence across the $m$ variants, $\prod_\mu (1 - L_\mu(v))$ is the probability that *no* variant has pattern $v$. The reliability weight of $v$ is
 
-$$\omega_v = -\log \prod_{\mu = 1}^{m}\bigl(1 - L_\mu(v)\bigr),$$
+$$c_v = \frac{1}{m}\Bigl(-\log \prod_{\mu \in M}\bigl(1 - L_\mu(v)\bigr)\Bigr) \ \ge\ 0,$$
 
-normalized by $m$ in practice.
+with the conventions $\log 0 = 0$ and $c_v = 0$ when $m = 0$, so that $c_v$ is the source's finite score exactly when $m \ge 1$ and $L_\mu(v) < 1$ for every variant $\mu$.
 
-**Proposition (vertex-cover formulation).** Build the *evolutionary conflict graph* $G = (V, E)$ whose vertices are the $2^{\lvert S\rvert}$ patterns, with an edge between each incompatible pair, and weight vertex $i$ by $c_i = \omega_i \ge 0$. A set $X \subseteq V$ covers every edge if and only if $V \setminus X$ is pairwise compatible. Therefore the most reliable compatible family, the compatible family of maximum total reliability, is the complement of a minimum-weight vertex cover, i.e. of an optimal solution of
+**Theorem (vertex-cover formulation).** Let $I$ be a family of patterns and let $V \setminus I$ be the set of the other patterns. Then:
+
+1. $I$ is compatible if and only if the character matrix whose columns are the patterns of $I$ (present in exactly the samples of the pattern and absent in an additional normal sample, which carries no somatic variant) has a perfect phylogeny, that is, a tree that realizes the family with the normal sample as root;
+2. $I$ is compatible if and only if $V \setminus I$ covers every edge of $G$, that is, is a vertex cover;
+3. the greatest total weight $\sum_{v \in I} c_v$ of a compatible family is $\sum_{v \in V} c_v$ minus the least total weight of a vertex cover of $G$;
+4. $I$ is a compatible family of the greatest total weight, the most reliable compatible family, if and only if $V \setminus I$ is a vertex cover of the least total weight, that is, an optimal solution of
 
 $$\min \sum_{i \in V} c_i x_i \quad \text{subject to}\quad x_i + x_j \ge 1 \ \ \forall (i, j) \in E, \qquad x_i \in \{0, 1\}.$$
 
-Once $\{i : x_i = 0\}$ is fixed, each variant is assigned to its most likely compatible pattern and the unique tree realizing the family is built in time quadratic in the input size. The source proves that the selection problem is equivalent to minimum vertex cover, hence NP-hard, and that no polynomial-time approximation with ratio better than $1.3606$ exists unless $\mathrm{P} = \mathrm{NP}$.
+The source's reliability score is $\omega_v = m\,c_v$ (it also normalizes by $m$ in practice); scaling all weights by a positive factor changes none of the optimal families.
 
-## Depends on
-
-- [Compatible clusters are nested or disjoint](../../../phylogenetics/splits-and-quartets/splits-compatibility-ultrametrics-and-upgma/compatible-iff-nested-or-disjoint.md)
-- [Perfect phylogeny and the four-gamete condition](../../../phylogenetics/splits-and-quartets/splits-compatibility-ultrametrics-and-upgma/exists-perfect-phylogeny-iff.md)
+Related pages: [Compatible clusters are nested or disjoint](../../../phylogenetics/splits-and-quartets/splits-compatibility-ultrametrics-and-upgma/compatible-iff-nested-or-disjoint.md); [Perfect phylogeny and the four-gamete condition](../../../phylogenetics/splits-and-quartets/splits-compatibility-ultrametrics-and-upgma/exists-perfect-phylogeny-iff.md).
 
 ## Expansion
 
 A set $X$ is a vertex cover exactly when no edge has both ends outside $X$, i.e. when $V \setminus X$ is an independent set of $G$, which by construction is a pairwise compatible family. Total weight is fixed, so minimizing the weight of $X$ maximizes the weight of the retained compatible family. A pairwise nested-or-disjoint family of subsets of $S$ is a hierarchy, and hierarchies are exactly the cluster systems of rooted trees, which gives the tree. The reliability score is large when some variant is confidently assigned to $v$ (any $L_\mu(v)$ near $1$ makes $1 - L_\mu(v)$ near $0$), and accumulates weak support from many variants, so uncertain presence calls in low-purity or low-coverage samples lower all pattern likelihoods instead of forcing a hard call. The inapproximability bound is the Dinur–Safra bound for vertex cover transferred through the equivalence; integer linear programming nevertheless solves instances of this size exactly. Highly reliable patterns that remain in conflict can indicate mixed samples containing subclones with distinct evolutionary histories.
+
+## Remarks
+
+The source's claims beyond the statement above. On the probabilities $p_{\mu,s}$: "we extract posterior probabilities for the presence and absence of a variant in a sample from a Bayesian binomial likelihood model of error-prone sequencing." (Methods, "Bayesian inference model".) On hardness: "In the Supplementary Information we prove that finding these mutation patterns is equivalent to solving the Minimum Vertex Cover problem; one of Karp's original 21 NP-complete problems" and "We prove that an approximation algorithm that would guarantee that its solution is at most 36.06% worse than the optimal solution cannot exist unless the complexity class P=NP (Supplementary Methods, Theorem 1)." (Methods, "Identifying evolutionarily compatible mutation patterns".) On the tree: "In quadratic time of the input size we construct a unique phylogeny" from the compatible patterns once each variant is assigned to its most likely compatible pattern. (Methods, "Inferring evolutionary trees".)
 
 ## Sources
 
