@@ -22,8 +22,9 @@ abundances under mutagenesis, and proves their closed-form dynamics: the coordin
 the coupled wild-type and mutant equations, their sum satisfies the closed total-virus
 equation, and at every nonnegative time the total, wild-type and mutant populations are the
 stated exponentials. It also proves the mutation rate threshold for suppressing replication:
-the total virus grows without bound when `b (1 - u)^m > a` and declines to `0` when
-`b (1 - u)^m < a`, which for `0 ≤ u < 1` holds exactly when `u` exceeds the error threshold.
+the total virus grows exponentially when `b (1 - u)^m > a` and declines to `0` when
+`b (1 - u)^m < a`, which for `0 < a < b`, `m ≥ 1` and `u < 1` holds exactly when `u` exceeds the
+error threshold.
 
 Source: G. Lobinska, Y. Pilpel, M. A. Nowak, "Evolutionary safety of lethal mutagenesis driven
 by antiviral treatment", PLoS Biology 21 (2023), e3002214, equations (23A)–(23C) and
@@ -230,18 +231,19 @@ private lemma total_eq_exp (a b u : ℝ) (m n : ℕ) {T : ℝ} (hT : 0 ≤ T) :
   ((wildType_mutant_dynamics a b u m n).2.2.2 T hT).1
 
 open Filter Topology in
-/- The total virus is strictly monotone on `[0, ∞)` in the direction of its growth rate, and
-tends to `∞` or to `0` accordingly. -/
+/- The total virus is the exponential with rate `b (1 - u)^m - a` on `[0, ∞)`, strictly monotone
+there in the direction of that rate, and tends to `∞` or to `0` accordingly. -/
 private lemma total_growth (a b u : ℝ) (m n : ℕ) :
     let v := fun t => (mutagenesisTrajectory a b u m n t).1 + (mutagenesisTrajectory a b u m n t).2
-    (a < b * (1 - u) ^ m → StrictMonoOn v (Set.Ici 0) ∧ Tendsto v atTop atTop) ∧
+    (∀ t, 0 ≤ t → v t = Real.exp ((b * (1 - u) ^ m - a) * t)) ∧
+      (a < b * (1 - u) ^ m → StrictMonoOn v (Set.Ici 0) ∧ Tendsto v atTop atTop) ∧
       (b * (1 - u) ^ m < a → StrictAntiOn v (Set.Ici 0) ∧ Tendsto v atTop (𝓝 0)) := by
   intro v
   set c := b * (1 - u) ^ m - a with hc
   have hv : ∀ T : ℝ, 0 ≤ T → v T = Real.exp (c * T) := fun T hT => total_eq_exp a b u m n hT
   have hev : (fun t => Real.exp (c * t)) =ᶠ[atTop] v :=
     (eventually_ge_atTop 0).mono fun T hT => (hv T hT).symm
-  refine ⟨fun h => ⟨fun s hs t ht hst => ?_, ?_⟩, fun h => ⟨fun s hs t ht hst => ?_, ?_⟩⟩
+  refine ⟨hv, fun h => ⟨fun s hs t ht hst => ?_, ?_⟩, fun h => ⟨fun s hs t ht hst => ?_, ?_⟩⟩
   · have hc0 : 0 < c := by rw [hc]; linarith
     rw [hv s hs, hv t ht]
     exact Real.exp_lt_exp.mpr (mul_lt_mul_of_pos_left hst hc0)
@@ -253,7 +255,7 @@ private lemma total_growth (a b u : ℝ) (m n : ℕ) :
   · have hc0 : c < 0 := by rw [hc]; linarith
     exact (Real.tendsto_exp_atBot.comp (tendsto_id.const_mul_atTop_of_neg hc0)).congr' hev
 
-/- With `a, b > 0` and `0 ≤ u < 1`, the decline condition `b (1 - u)^m < a` is the logarithmic
+/- With `a, b > 0` and `u < 1`, the decline condition `b (1 - u)^m < a` is the logarithmic
 condition `log (b / a) < m log (1 / (1 - u))`. -/
 private lemma decline_iff_log {a b u : ℝ} (m : ℕ) (ha : 0 < a) (hb : 0 < b) (hu1 : u < 1) :
     b * (1 - u) ^ m < a ↔ Real.log (b / a) < m * Real.log (1 / (1 - u)) := by
@@ -263,7 +265,7 @@ private lemma decline_iff_log {a b u : ℝ} (m : ℕ) (ha : 0 < a) (hb : 0 < b) 
     Real.log_div hb.ne' ha.ne', one_div, Real.log_inv]
   constructor <;> intro h <;> linarith
 
-/- `u ≤ log (1 / (1 - u)) ≤ u / (1 - u)` for `0 ≤ u < 1`. -/
+/- `u ≤ log (1 / (1 - u)) ≤ u / (1 - u)` for `u < 1`. -/
 private lemma log_inv_one_sub_bounds {u : ℝ} (hu1 : u < 1) :
     u ≤ Real.log (1 / (1 - u)) ∧ Real.log (1 / (1 - u)) ≤ u / (1 - u) := by
   have hq : 0 < 1 - u := by linarith
@@ -275,13 +277,13 @@ private lemma log_inv_one_sub_bounds {u : ℝ} (hu1 : u < 1) :
     linarith
 
 /- For `0 < a < b` and `m ≥ 1`, the error threshold `u_e = 1 - (a / b)^{1/m}` lies in `(0, 1)`,
-solves `b (1 - u_e)^m = a`, is the only solution in `[0, 1)`, and separates growth from
-decline. -/
+solves `b (1 - u_e)^m = a`, is the only solution below `1`, and separates growth from decline
+there. -/
 private lemma error_threshold {a b : ℝ} {m : ℕ} (ha : 0 < a) (hab : a < b) (hm : 1 ≤ m) :
     let ue := 1 - (a / b) ^ ((m : ℝ)⁻¹)
     0 < ue ∧ ue < 1 ∧ b * (1 - ue) ^ m = a ∧
-      (∀ u, 0 ≤ u → u < 1 → b * (1 - u) ^ m = a → u = ue) ∧
-      ∀ u, 0 ≤ u → u < 1 → (b * (1 - u) ^ m < a ↔ ue < u) := by
+      (∀ u, u < 1 → b * (1 - u) ^ m = a → u = ue) ∧
+      ∀ u, u < 1 → (b * (1 - u) ^ m < a ↔ ue < u) := by
   intro ue
   have hb : 0 < b := ha.trans hab
   have hm0 : m ≠ 0 := by omega
@@ -290,9 +292,7 @@ private lemma error_threshold {a b : ℝ} {m : ℕ} (ha : 0 < a) (hab : a < b) (
   have hr1 : r < 1 := (div_lt_one hb).mpr hab
   set s := r ^ ((m : ℝ)⁻¹) with hs
   have hs0 : 0 < s := Real.rpow_pos_of_pos hr0 _
-  have hsm : s ^ m = r := by
-    rw [hs, ← Real.rpow_natCast, ← Real.rpow_mul hr0.le, inv_mul_cancel₀ (by exact_mod_cast hm0),
-      Real.rpow_one]
+  have hsm : s ^ m = r := Real.rpow_inv_natCast_pow hr0.le hm0
   have hs1 : s < 1 := by
     rw [hs]
     exact Real.rpow_lt_one hr0.le hr1 (inv_pos.mpr (by exact_mod_cast Nat.pos_of_ne_zero hm0))
@@ -305,7 +305,7 @@ private lemma error_threshold {a b : ℝ} {m : ℕ} (ha : 0 < a) (hab : a < b) (
     · rw [lt_div_iff₀ hb, mul_comm]
   have hue : ue = 1 - s := rfl
   rw [hue]
-  refine ⟨by linarith, by linarith, ?_, fun u hu0 hu1 h => ?_, fun u hu0 hu1 => ?_⟩
+  refine ⟨by linarith, by linarith, ?_, fun u hu1 h => ?_, fun u hu1 => ?_⟩
   · rw [sub_sub_cancel, hsm, hr]
     field_simp
   · have hq : 0 ≤ 1 - u := by linarith
@@ -322,42 +322,42 @@ position (fidelity `q = 1 - u`), `m` positions whose mutation is lethal and `n` 
 positions, started from one wild-type virus and no mutants, let `v(t) = x(t) + y(t)` be the
 total virus.
 
-1. If `b (1 - u)^m > a`, then `v` is strictly increasing on `[0, ∞)` and `v(t) → ∞`; if
-   `b (1 - u)^m < a`, then `v` is strictly decreasing on `[0, ∞)` and `v(t) → 0`. Here
-   `v(t) = e^{(b (1 - u)^m - a) t}` for `t ≥ 0` (`wildType_mutant_dynamics`). This holds for all
-   real `a`, `b`, `u`.
-2. Let `a > 0`, `b > 0` and let a treatment raise the mutation rate to `u₁` with `0 ≤ u₁ < 1`.
-   The total virus then declines, `b (1 - u₁)^m < a`, exactly when
-   `log (b / a) < m log (1 / (1 - u₁))`. Since `u₁ ≤ log (1 / (1 - u₁)) ≤ u₁ / (1 - u₁)`, the
-   condition `log (b / a) < m u₁` is sufficient for it and `log (b / a) < m u₁ / (1 - u₁)` is
-   necessary. So for `m ≥ 1` the source's condition `u₁ > log (b / a) / m` suffices, and every
-   `u₁` that suppresses replication has `u₁ / (1 - u₁) > log (b / a) / m`.
+1. For `t ≥ 0`, `v(t) = e^{(b (1 - u)^m - a) t}`, so the total virus grows exponentially when
+   `b (1 - u)^m > a`. If `b (1 - u)^m > a`, then `v` is strictly increasing on `[0, ∞)` and
+   `v(t) → ∞`; if `b (1 - u)^m < a`, then `v` is strictly decreasing on `[0, ∞)` and `v(t) → 0`.
+   This holds for all real `a`, `b`, `u`.
+2. Let `a > 0`, `b > 0` and let a treatment raise the mutation rate to `u₁ < 1`. The decline
+   condition `b (1 - u₁)^m < a` holds exactly when `log (b / a) < m log (1 / (1 - u₁))`. The
+   condition `log (b / a) < m u₁` is sufficient for it, and `log (b / a) < m u₁ / (1 - u₁)` is
+   necessary.
 3. Let `0 < a < b` and `m ≥ 1`. The error threshold `u_e = 1 - (a / b)^{1/m}` lies in `(0, 1)`
-   and is the unique mutation rate in `[0, 1)` with `b (1 - u_e)^m = a`; for `0 ≤ u < 1`,
-   `b (1 - u)^m < a` exactly when `u > u_e`.
+   and is the unique `u < 1` with `b (1 - u)^m = a`; for `u < 1`, `b (1 - u)^m < a` exactly when
+   `u > u_e`.
 
 Source: G. Lobinska, Y. Pilpel, M. A. Nowak, "Evolutionary safety of lethal mutagenesis driven
-by antiviral treatment", PLoS Biology 21 (2023), e3002214, equations (23C), (24) and (25A), and
-the definition of the error threshold `u_e` by `b (1 - u_e)^m = a₀`,
-https://doi.org/10.1371/journal.pbio.3002214. The source states (24) as the condition
-`u₁ > log (b / a) / m`; the exact equivalence, the two bounds in 2 and the properties of `u_e` in
-3 are derived here. -/
+by antiviral treatment", PLoS Biology 21 (2023), e3002214, Methods, "Evolutionary safety in a
+simplified setting", equations (23C), (24) and (25A), and Results, "Treatment begins at (or
+near) peak virus load", for the error threshold `u_e` solving `b (1 - u_e)^m = a₀`, with `a₀`
+the clearance rate of the growth phase, https://doi.org/10.1371/journal.pbio.3002214. The
+source states (24) as the condition `u₁ > log (b / a) / m`; the exact equivalence, the two
+bounds in 2 and the properties of `u_e` in 3 are derived here. -/
 public theorem mutation_rate_threshold :
     (∀ (a b u : ℝ) (m n : ℕ),
       let v := fun t =>
         (mutagenesisTrajectory a b u m n t).1 + (mutagenesisTrajectory a b u m n t).2
-      (a < b * (1 - u) ^ m → StrictMonoOn v (Set.Ici 0) ∧ Tendsto v atTop atTop) ∧
+      (∀ t, 0 ≤ t → v t = Real.exp ((b * (1 - u) ^ m - a) * t)) ∧
+        (a < b * (1 - u) ^ m → StrictMonoOn v (Set.Ici 0) ∧ Tendsto v atTop atTop) ∧
         (b * (1 - u) ^ m < a → StrictAntiOn v (Set.Ici 0) ∧ Tendsto v atTop (𝓝 0))) ∧
-    (∀ (a b u₁ : ℝ) (m : ℕ), 0 < a → 0 < b → 0 ≤ u₁ → u₁ < 1 →
+    (∀ (a b u₁ : ℝ) (m : ℕ), 0 < a → 0 < b → u₁ < 1 →
       (b * (1 - u₁) ^ m < a ↔ Real.log (b / a) < m * Real.log (1 / (1 - u₁))) ∧
         (Real.log (b / a) < m * u₁ → b * (1 - u₁) ^ m < a) ∧
         (b * (1 - u₁) ^ m < a → Real.log (b / a) < m * (u₁ / (1 - u₁)))) ∧
     (∀ (a b : ℝ) (m : ℕ), 0 < a → a < b → 1 ≤ m →
       let ue := 1 - (a / b) ^ ((m : ℝ)⁻¹)
       0 < ue ∧ ue < 1 ∧ b * (1 - ue) ^ m = a ∧
-        (∀ u, 0 ≤ u → u < 1 → b * (1 - u) ^ m = a → u = ue) ∧
-        ∀ u, 0 ≤ u → u < 1 → (b * (1 - u) ^ m < a ↔ ue < u)) := by
-  refine ⟨fun a b u m n => total_growth a b u m n, fun a b u₁ m ha hb hu0 hu1 => ?_,
+        (∀ u, u < 1 → b * (1 - u) ^ m = a → u = ue) ∧
+        ∀ u, u < 1 → (b * (1 - u) ^ m < a ↔ ue < u)) := by
+  refine ⟨fun a b u m n => total_growth a b u m n, fun a b u₁ m ha hb hu1 => ?_,
     fun a b m ha hab hm => error_threshold ha hab hm⟩
   obtain ⟨hlo, hhi⟩ := log_inv_one_sub_bounds hu1
   have hm0 : (0 : ℝ) ≤ m := Nat.cast_nonneg m

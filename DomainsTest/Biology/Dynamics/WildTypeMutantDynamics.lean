@@ -84,24 +84,32 @@ example (T : ℝ) (hT : 0 ≤ T) : 0 < (mutagenesisTrajectory 1 3 (1 / 4) 2 5 T)
 /-- Below the error threshold the total virus grows without bound: `3 (3 / 4)^2 > 1`. -/
 example : Tendsto (fun t => (mutagenesisTrajectory 1 3 (1 / 4) 2 5 t).1 +
     (mutagenesisTrajectory 1 3 (1 / 4) 2 5 t).2) atTop atTop :=
-  ((mutation_rate_threshold.1 1 3 (1 / 4) 2 5).1 (by norm_num)).2
+  ((mutation_rate_threshold.1 1 3 (1 / 4) 2 5).2.1 (by norm_num)).2
 
 /-- Above it the total virus declines to `0`: `3 (1 / 2)^2 < 1`. -/
 example : Tendsto (fun t => (mutagenesisTrajectory 1 3 (1 / 2) 2 5 t).1 +
     (mutagenesisTrajectory 1 3 (1 / 2) 2 5 t).2) atTop (𝓝 0) :=
-  ((mutation_rate_threshold.1 1 3 (1 / 2) 2 5).2 (by norm_num)).2
+  ((mutation_rate_threshold.1 1 3 (1 / 2) 2 5).2.2 (by norm_num)).2
 
 /-- The error threshold for replication `4`, clearance `1` and `m = 2` is `1 / 2`, and rates
 above it suppress replication. -/
 example : (1 - (1 / 4 : ℝ) ^ ((2 : ℝ)⁻¹) = 1 / 2) ∧
-    ∀ u : ℝ, 0 ≤ u → u < 1 → (4 * (1 - u) ^ 2 < 1 ↔ 1 / 2 < u) := by
+    ∀ u : ℝ, u < 1 → (4 * (1 - u) ^ 2 < 1 ↔ 1 / 2 < u) := by
   obtain ⟨-, -, -, huniq, hsep⟩ :=
     mutation_rate_threshold.2.2 1 4 2 one_pos (by norm_num) (by norm_num)
   have h : (1 / 2 : ℝ) = 1 - (1 / 4 : ℝ) ^ ((2 : ℝ)⁻¹) := by
-    simpa using huniq (1 / 2) (by norm_num) (by norm_num) (by norm_num)
-  refine ⟨h.symm, fun u hu0 hu1 => ?_⟩
+    simpa using huniq (1 / 2) (by norm_num) (by norm_num)
+  refine ⟨h.symm, fun u hu1 => ?_⟩
   rw [h]
-  simpa using hsep u hu0 hu1
+  simpa using hsep u hu1
+
+/-- The total virus is the exponential with rate `3 (3 / 4)^2 - 1 = 11 / 16` at time `2`. -/
+example : (mutagenesisTrajectory 1 3 (1 / 4) 2 5 2).1 +
+    (mutagenesisTrajectory 1 3 (1 / 4) 2 5 2).2 = Real.exp (11 / 8) := by
+  have h := (mutation_rate_threshold.1 1 3 (1 / 4) 2 5).1 2 (by norm_num)
+  simp only at h
+  rw [h]
+  norm_num
 
 /-- The sufficient logarithmic criterion: `log 3 < 2 < 3 · (9 / 10)`, so mutation rate `9 / 10`
 with `m = 3` suppresses replication at `b = 3`, `a = 1`. -/
@@ -110,7 +118,7 @@ example : 3 * (1 - 9 / 10 : ℝ) ^ 3 < 1 := by
     have := Real.log_lt_sub_one_of_pos (by norm_num : (0 : ℝ) < 3 / 1) (by norm_num)
     push_cast
     linarith
-  exact (mutation_rate_threshold.2.1 1 3 (9 / 10) 3 one_pos (by norm_num) (by norm_num)
+  exact (mutation_rate_threshold.2.1 1 3 (9 / 10) 3 one_pos (by norm_num)
     (by norm_num)).2.1 hlog
 
 end DomainsTest.Biology.WildTypeMutantDynamics
