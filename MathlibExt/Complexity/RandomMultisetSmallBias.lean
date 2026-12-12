@@ -33,10 +33,10 @@ $m\varepsilon^2\ge 2(2n+1)\ln 2$, all those averages have magnitude below $\vare
 except with probability at most $2^{-n}$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §6.6, Exercise 6.24, p. 166, gives the $2^{-n}$ failure guarantee for
-$0<\varepsilon<1$ with a sufficiently large but unspecified constant in the sample size.
-The tail bound for arbitrary $m$ and the explicit threshold above, counting equality as failure,
-are proved here for every $\varepsilon>0$. -/
+May 2021 edition, Exercise 6.24, p. 166, asks for failure probability at most $2^{-n}$ when
+$0<\varepsilon<1$ and $\lceil Cn/\varepsilon^2\rceil$ samples are drawn with a sufficiently
+large constant $C$. The explicit tail and sample threshold for arbitrary $m$ and every
+positive tolerance are proved here. -/
 theorem random_multiset_is_small_bias (n m : ℕ) {ε : ℝ} (hp : 0 < ε) :
     let μ := Measure.pi (fun _ : Fin m => (PMF.uniformFintype (BoolCube n)).toMeasure)
     let bad := {s : Fin m → BoolCube n | ∃ S : Finset (Fin n), S.Nonempty ∧

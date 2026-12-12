@@ -12,4 +12,4 @@ Let $P$ be an orthogonal projection on a Hilbert space $H$. Write $H=M\oplus N$ 
 
 ## Sources
 
-- John K. Hunter and Bruno Nachtergaele, *Applied Analysis* (World Scientific, 2001), [§8.1, paragraph following Theorem 8.5, p. 189](https://www.math.ucdavis.edu/~hunter/book/ch8.pdf#page=3).
+- John K. Hunter and Bruno Nachtergaele, *Applied Analysis* (World Scientific, 2001), [§8.1, Theorem 8.5(b), the paragraph immediately before it and the paragraph following it, p. 189](https://www.math.ucdavis.edu/~hunter/book/ch8.pdf#page=3).
