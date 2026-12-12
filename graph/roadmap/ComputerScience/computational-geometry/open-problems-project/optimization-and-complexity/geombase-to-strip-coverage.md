@@ -13,7 +13,7 @@ Gajentaan and Overmars encode the gaps between horizontal segments, rotate the s
 
 ## Proof depends on
 
-The horizontal-segment construction in the proof of Theorem 5.1 and the point-line duality in the proof of Theorem 6.1 of Gajentaan and Overmars.
+The horizontal-segment construction in the proof of Theorem 5.1 and the [point–line duality](../../arrangements-and-duality/point-line-duality-reverses-order-and-preserves-incidence.md) in the proof of Theorem 6.1 of Gajentaan and Overmars.
 
 ## Sources
 
