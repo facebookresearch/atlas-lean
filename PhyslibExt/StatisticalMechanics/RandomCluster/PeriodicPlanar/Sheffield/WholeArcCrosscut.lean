@@ -350,6 +350,32 @@ lemma gridFloor_coord_lt_of_two_mesh_lt
   rw [div_lt_div_iff_of_pos_right hnR] at hembed
   exact_mod_cast hembed
 
+/-- Let `n > 0`, let the grid site `z` satisfy `dist (gridEmbed n z) x < 3 / n`, and let
+`4 / n < margin`. Then in coordinate `i`, `x i + margin < y i` implies `z i < gridFloor n y i`,
+and `y i + margin < x i` implies `gridFloor n y i < z i`. -/
+private lemma gridSite_coord_compare_gridFloor_of_near
+    {n : Nat} (hn : 0 < n) (i : Fin 2) {z : Site 2} {x y : Fin 2 -> Real} {margin : Real}
+    (hnear : dist (gridEmbed n z) x < 3 / (n : Real)) (hmargin : 4 / (n : Real) < margin) :
+    (x i + margin < y i -> z i < gridFloor n y i) ∧
+      (y i + margin < x i -> gridFloor n y i < z i) := by
+  have hnR : (0 : Real) < n := by exact_mod_cast hn
+  have hcancel : ∀ a b : Site 2, gridEmbed n a i < gridEmbed n b i -> a i < b i := by
+    intro a b hab
+    simp only [gridEmbed] at hab
+    rw [div_lt_div_iff_of_pos_right hnR] at hab
+    exact_mod_cast hab
+  have hxi : |gridEmbed n z i - x i| < 3 / (n : Real) := by
+    rw [dist_pi_lt_iff (by positivity)] at hnear
+    simpa [Real.dist_eq] using hnear i
+  have hyErr := gridFloor_error hn y i
+  rw [abs_lt] at hxi hyErr
+  rw [div_eq_mul_inv] at hxi hyErr hmargin
+  constructor
+  · intro hlt
+    exact hcancel z (gridFloor n y) (by linarith)
+  · intro hlt
+    exact hcancel (gridFloor n y) z (by linarith)
+
 lemma wholeArc_intersects_escape_of_margin_outside
     {lo hi root far : Fin 2 -> Real}
     (crosscut : Path lo hi) (escape : Path root far)
@@ -469,6 +495,11 @@ lemma wholeArc_intersects_escape_of_margin_outside
     change ⌊(n : Real) * root 0⌋ <= z 0 at this
     rw [hloRootX]
     exact this
+  have hnearC : ∀ z, z ∈ C.support ->
+      ∃ t, dist (gridEmbed n z) (crosscut t) < 3 / (n : Real) := by
+    intro z hz
+    have hz0 : z ∈ C0.support := by simpa [C] using hz
+    exact sampledGrid_walk_near crosscut hn hNC hfineC (by simpa [C0] using hz0)
   have hCOutside :
       (∀ z, z ∈ C.support -> z 0 < beta) ∨
       (∀ z, z ∈ C.support -> z 1 < f) ∨
@@ -476,64 +507,20 @@ lemma wholeArc_intersects_escape_of_margin_outside
     rcases houtside with hright | habove | hbelow
     · left
       intro z hz
-      have hz0 : z ∈ C0.support := by simpa [C] using hz
-      obtain ⟨t, ht⟩ := sampledGrid_walk_near crosscut hn hNC hfineC
-        (by simpa [C0] using hz0)
-      have hnR : (0 : Real) < n := by exact_mod_cast hn
-      have ht0 : |gridEmbed n z 0 - crosscut t 0| < 3 / (n : Real) := by
-        rw [dist_pi_lt_iff (by positivity)] at ht
-        simpa [Real.dist_eq] using ht 0
-      have hfarErr := gridFloor_error hn far 0
-      rw [abs_lt] at ht0 hfarErr
-      have hreal : gridEmbed n z 0 < gridEmbed n (gridFloor n far) 0 := by
-        have := hright t
-        rw [div_eq_mul_inv] at ht0 hfarErr hmarginMesh
-        linarith
-      simp only [gridEmbed] at hreal
-      rw [div_lt_div_iff_of_pos_right hnR] at hreal
-      exact_mod_cast hreal
+      obtain ⟨t, ht⟩ := hnearC z hz
+      exact (gridSite_coord_compare_gridFloor_of_near hn 0 ht hmarginMesh).1 (hright t)
     · right; left
       intro z hz
-      have hz0 : z ∈ C0.support := by simpa [C] using hz
-      obtain ⟨t, ht⟩ := sampledGrid_walk_near crosscut hn hNC hfineC
-        (by simpa [C0] using hz0)
-      have hnR : (0 : Real) < n := by exact_mod_cast hn
-      have ht1 : |gridEmbed n z 1 - crosscut t 1| < 3 / (n : Real) := by
-        rw [dist_pi_lt_iff (by positivity)] at ht
-        simpa [Real.dist_eq] using ht 1
-      have hfarErr := gridFloor_error hn far 1
-      rw [abs_lt] at ht1 hfarErr
-      have hreal : gridEmbed n z 1 < gridEmbed n (gridFloor n far) 1 := by
-        have := habove t
-        rw [div_eq_mul_inv] at ht1 hfarErr hmarginMesh
-        linarith
-      simp only [gridEmbed] at hreal
-      rw [div_lt_div_iff_of_pos_right hnR] at hreal
-      exact_mod_cast hreal
+      obtain ⟨t, ht⟩ := hnearC z hz
+      exact (gridSite_coord_compare_gridFloor_of_near hn 1 ht hmarginMesh).1 (habove t)
     · right; right
       intro z hz
-      have hz0 : z ∈ C0.support := by simpa [C] using hz
-      obtain ⟨t, ht⟩ := sampledGrid_walk_near crosscut hn hNC hfineC
-        (by simpa [C0] using hz0)
-      have hnR : (0 : Real) < n := by exact_mod_cast hn
-      have ht1 : |gridEmbed n z 1 - crosscut t 1| < 3 / (n : Real) := by
-        rw [dist_pi_lt_iff (by positivity)] at ht
-        simpa [Real.dist_eq] using ht 1
-      have hfarErr := gridFloor_error hn far 1
-      rw [abs_lt] at ht1 hfarErr
-      have hreal : gridEmbed n (gridFloor n far) 1 < gridEmbed n z 1 := by
-        have := hbelow t
-        rw [div_eq_mul_inv] at ht1 hfarErr hmarginMesh
-        linarith
-      simp only [gridEmbed] at hreal
-      rw [div_lt_div_iff_of_pos_right hnR] at hreal
-      exact_mod_cast hreal
+      obtain ⟨t, ht⟩ := hnearC z hz
+      exact (gridSite_coord_compare_gridFloor_of_near hn 1 ht hmarginMesh).2 (hbelow t)
   obtain ⟨z, hzC, hzE⟩ := halfPlane_walks_intersect_of_endpoint_outside
     alpha c d e beta f hce hed C E hCLeft hELeft hCOutside
-  have hzC0 : z ∈ C0.support := by simpa [C] using hzC
   have hzE0 : z ∈ E0.support := by simpa [E] using hzE
-  obtain ⟨t, ht⟩ := sampledGrid_walk_near crosscut hn hNC hfineC
-    (by simpa [C0] using hzC0)
+  obtain ⟨t, ht⟩ := hnearC z hzC
   obtain ⟨s, hs⟩ := sampledGrid_walk_near escape hn hNE hfineE
     (by simpa [E0] using hzE0)
   have hsepTS : (rho : Real) < dist (crosscut t) (escape s) := by
@@ -566,6 +553,14 @@ lemma wholeArc_intersects_escape
     hloRootX hhiRootX hloRootY hrootHiY hcrossLeft hescapeLeft
       hmargin (Or.inl hfar)
 
+/-- A continuous function `f` on `[0, 1]` with `0 < f t` for every `t` admits a uniform margin:
+some `margin > 0` with `margin < f t` for every `t`. -/
+private lemma exists_pos_lt_of_forall_pos {f : unitInterval -> Real} (hf : Continuous f)
+    (hpos : ∀ t, 0 < f t) : ∃ margin, 0 < margin ∧ ∀ t, margin < f t := by
+  obtain ⟨a, ha, hle⟩ := isCompact_univ.exists_forall_le' hf.continuousOn
+    (fun t _ => hpos t)
+  exact ⟨a / 2, half_pos ha, fun t => (half_lt_self ha).trans_le (hle t (Set.mem_univ t))⟩
+
 lemma wholeArc_intersects_escape_of_far
     {lo hi root far : Fin 2 -> Real}
     (crosscut : Path lo hi) (escape : Path root far)
@@ -575,20 +570,12 @@ lemma wholeArc_intersects_escape_of_far
     (hescapeLeft : ∀ t : unitInterval, root 0 <= escape t 0)
     (hfar : ∀ t : unitInterval, crosscut t 0 < far 0) :
     ∃ t s : unitInterval, crosscut t = escape s := by
-  obtain ⟨tmax, _htmax, hmax⟩ := isCompact_univ.exists_isMaxOn
-    Set.univ_nonempty
-    (show Continuous (fun t : unitInterval => crosscut t 0) by fun_prop).continuousOn
-  let margin := (far 0 - crosscut tmax 0) / 2
-  have hmargin : 0 < margin := by
-    dsimp only [margin]
-    linarith [hfar tmax]
+  obtain ⟨margin, hmargin, hlt⟩ := exists_pos_lt_of_forall_pos
+    (f := fun t => far 0 - crosscut t 0) (by fun_prop) (fun t => sub_pos.2 (hfar t))
   apply wholeArc_intersects_escape crosscut escape
     hloRootX hhiRootX hloRootY hrootHiY hcrossLeft hescapeLeft hmargin
   intro t
-  have hle := hmax (Set.mem_univ t)
-  change crosscut t 0 <= crosscut tmax 0 at hle
-  dsimp only [margin]
-  linarith [hfar tmax]
+  linarith [hlt t]
 
 /-- A continuous crosscut of the half-plane `{lo₀ ≤ x₀}` from `lo` to `hi` meets every half-plane
 path from a root between `lo` and `hi` on the boundary line to a point lying strictly to the
@@ -608,36 +595,20 @@ lemma wholeArc_intersects_escape_of_outside
   rcases houtside with hright | habove | hbelow
   · exact wholeArc_intersects_escape_of_far crosscut escape
       hloRootX hhiRootX hloRootY hrootHiY hcrossLeft hescapeLeft hright
-  · obtain ⟨tmax, _htmax, hmax⟩ := isCompact_univ.exists_isMaxOn
-      Set.univ_nonempty
-      (show Continuous (fun t : unitInterval => crosscut t 1) by fun_prop).continuousOn
-    let margin := (far 1 - crosscut tmax 1) / 2
-    have hmargin : 0 < margin := by
-      dsimp only [margin]
-      linarith [habove tmax]
+  · obtain ⟨margin, hmargin, hlt⟩ := exists_pos_lt_of_forall_pos
+      (f := fun t => far 1 - crosscut t 1) (by fun_prop) (fun t => sub_pos.2 (habove t))
     apply wholeArc_intersects_escape_of_margin_outside crosscut escape
       hloRootX hhiRootX hloRootY hrootHiY hcrossLeft hescapeLeft hmargin
     right; left
     intro t
-    have hle := hmax (Set.mem_univ t)
-    change crosscut t 1 <= crosscut tmax 1 at hle
-    dsimp only [margin]
-    linarith [habove tmax]
-  · obtain ⟨tmin, _htmin, hmin⟩ := isCompact_univ.exists_isMinOn
-      Set.univ_nonempty
-      (show Continuous (fun t : unitInterval => crosscut t 1) by fun_prop).continuousOn
-    let margin := (crosscut tmin 1 - far 1) / 2
-    have hmargin : 0 < margin := by
-      dsimp only [margin]
-      linarith [hbelow tmin]
+    linarith [hlt t]
+  · obtain ⟨margin, hmargin, hlt⟩ := exists_pos_lt_of_forall_pos
+      (f := fun t => crosscut t 1 - far 1) (by fun_prop) (fun t => sub_pos.2 (hbelow t))
     apply wholeArc_intersects_escape_of_margin_outside crosscut escape
       hloRootX hhiRootX hloRootY hrootHiY hcrossLeft hescapeLeft hmargin
     right; right
     intro t
-    have hle := hmin (Set.mem_univ t)
-    change crosscut tmin 1 <= crosscut t 1 at hle
-    dsimp only [margin]
-    linarith [hbelow tmin]
+    linarith [hlt t]
 
 end ContinuousHalfPlaneCrosscut
 
