@@ -21,18 +21,6 @@ A quasi-inverse functor sends $(N, \varphi)$ to the equalizer $R$-module
 
 $$H^0(s(N_\bullet)) = \{n \in N \mid 1 \otimes n = \varphi(n \otimes 1) \text{ in } A \otimes_R N\}.$$
 
-## Depends on
-
-- [Exactness of the extended Amitsur complex for faithfully flat ring maps](amitsur-complex-exactness-faithfully-flat.md)
-- [Cocycle condition for descent data](../../../RingTheory/modules/descent-coface-maps/cocycle.md)
-- [Faithfully flat descent for algebras](../../../RingTheory/modules/bijective-tensor-product-equalizer-of-fa.md)
-
-## Proof depends on
-
-- [Exactness of the extended Amitsur complex for faithfully flat ring maps](amitsur-complex-exactness-faithfully-flat.md)
-- [Cocycle condition for descent data](../../../RingTheory/modules/descent-coface-maps/cocycle.md)
-- [Faithfully flat descent for algebras](../../../RingTheory/modules/bijective-tensor-product-equalizer-of-fa.md)
-
 ## Sources
 
 - The Stacks Project (commit `a04446e57ec1`), Definition ([Tag 023G](https://stacks.math.columbia.edu/tag/023G)), Definition ([Tag 023J](https://stacks.math.columbia.edu/tag/023J)), and Proposition ([Tag 023N](https://stacks.math.columbia.edu/tag/023N)).
