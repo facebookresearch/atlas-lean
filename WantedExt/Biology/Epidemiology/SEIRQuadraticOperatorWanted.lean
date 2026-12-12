@@ -100,9 +100,7 @@ Shoyimardonov). Let `a, b > 0`, `β, q ≥ 0`.
 
 Source: Rozikov and Shoyimardonov (2021), Definition 1, Propositions 1–4, Lemmas 1–3 and
 Theorem 1, <https://doi.org/10.48550/arXiv.2105.00238>; the exception to Lemma 1 is not in the
-source. No definition of a quadratic stochastic operator on the simplex exists in the repository
-(`MathlibExt.Probability.CentredQuadraticStochasticOperator` concerns a different operator on
-probability measures). -/
+source. -/
 theorem_wanted seir_regular_quadratic_stochastic_operator {a b β q : ℝ} (ha : 0 < a) (hb : 0 < b)
     (hβ : 0 ≤ β) (hq : 0 ≤ q) :
     ((∀ z ∈ simplex, step a b β q z ∈ simplex) ↔
