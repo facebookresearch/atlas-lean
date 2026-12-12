@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/MappingTorusLinearKourovka17Problem108Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0e5d67446d3b2135fd5a813eeca2dc35441de76f1f35725b312fcb6c2297cba8", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #982). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "bec7538bed80ab5ce7dd4bc3290d8f1d839e218c11788941995f96e64207b844"}
-  ]
-}

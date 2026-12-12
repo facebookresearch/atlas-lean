@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/MersenneEtaCondition.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6b324537af2b733eb0cff337d01bff2f514c6daaff5a511ec5a28d36e730d968", "rationale": "Moved the plus-part criterion, the Jacobi symbol condition and its seed 37 example from WantedExt/NumberTheory/LucasLehmerRationalSeedWanted.lean when the wanted statement was proved, preserving names, statements and the definition. Also: The moved docstring keeps ATLAS-side text from WantedExt/NumberTheory/LucasLehmerRationalSeedWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Moved `mersenneEtaCondition_not_all_of_odd` from WantedExt/NumberTheory/LucasLehmerRationalSeedWanted.lean when proved, with the same names and statements. Also: Extract the missing reduced residue cardinality argument into a private lemma and reuse it in the odd-seed proof. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
-  ]
-}

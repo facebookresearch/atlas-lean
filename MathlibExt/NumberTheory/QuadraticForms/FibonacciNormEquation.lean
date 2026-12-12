@@ -37,36 +37,25 @@ private lemma cassini_norm (n : ℤ) :
 private lemma neg_fib_shift (n : ℤ) :
     ∃ m s' : ℤ, (s' = 1 ∨ s' = -1) ∧ Int.fib n = s' * Int.fib m ∧
       -(Int.fib n + Int.fib (n - 1)) = s' * Int.fib (m - 1) := by
-  rcases Int.even_or_odd n with hev | hodd
-  · refine ⟨-n, -1, Or.inr rfl, ?_, ?_⟩
+  have e : -n - 1 = -(n + 1) := by ring
+  have hF := fib_add_succ n
+  by_cases hev : Even n
+  · have hne : ¬Even (n + 1) := fun h => Int.even_add_one.mp h hev
+    refine ⟨-n, -1, Or.inr rfl, ?_, ?_⟩
     · have hFn : Int.fib (-n) = -Int.fib n := by rw [Int.fib_neg, ite_eq_left hev]
       rw [hFn]
       ring
-    · have hne : ¬Even (n + 1) := by
-        obtain ⟨r, hr⟩ := hev
-        rintro ⟨s, hs⟩
-        omega
-      have hFn1 : Int.fib (-n - 1) = Int.fib (n + 1) := by
-        have e : -n - 1 = -(n + 1) := by ring
+    · have hFn1 : Int.fib (-n - 1) = Int.fib (n + 1) := by
         rw [e, Int.fib_neg, ite_eq_right hne]
-      have hF := fib_add_succ n
       rw [hFn1, hF]
       ring
-  · refine ⟨-n, 1, Or.inl rfl, ?_, ?_⟩
-    · have hne : ¬Even n := by
-        obtain ⟨k, hk⟩ := hodd
-        rintro ⟨s, hs⟩
-        omega
-      have hFn : Int.fib (-n) = Int.fib n := by rw [Int.fib_neg, ite_eq_right hne]
+  · have hev1 : Even (n + 1) := Int.even_add_one.mpr hev
+    refine ⟨-n, 1, Or.inl rfl, ?_, ?_⟩
+    · have hFn : Int.fib (-n) = Int.fib n := by rw [Int.fib_neg, ite_eq_right hev]
       rw [hFn]
       ring
-    · have hev2 : Even (n + 1) := by
-        obtain ⟨k, hk⟩ := hodd
-        exact ⟨k + 1, by omega⟩
-      have hFn1 : Int.fib (-n - 1) = -Int.fib (n + 1) := by
-        have e : -n - 1 = -(n + 1) := by ring
-        rw [e, Int.fib_neg, ite_eq_left hev2]
-      have hF := fib_add_succ n
+    · have hFn1 : Int.fib (-n - 1) = -Int.fib (n + 1) := by
+        rw [e, Int.fib_neg, ite_eq_left hev1]
       rw [hFn1, hF]
       ring
 

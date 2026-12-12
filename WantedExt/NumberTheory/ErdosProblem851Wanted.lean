@@ -21,6 +21,7 @@ Romanoff's theorem gives positive lower density for the integers of the form
 `2 ^ k + p` with `p` prime. Moreover, for every `ε > 0` there is `r` such that
 the integers of the form `2 ^ k + n` with `n` having at most `r` distinct prime
 divisors have lower density at least `1 - ε`.
+UnsolvedMath record `EP-851`, dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 -/
 
 namespace MathlibExt.NumberTheory.ErdosProblem851Wanted

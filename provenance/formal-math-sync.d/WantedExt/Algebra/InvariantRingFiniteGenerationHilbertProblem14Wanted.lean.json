@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Algebra/InvariantRingFiniteGenerationHilbertProblem14Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6cc409557166de03bc949538b0d3c564b766aa952a35f724ddeab861a64eb11d", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "4a6ddfda598e274ddf85985dbc26beb60a5abda4d9419b16fa2664dc0f6ab4d0"}
-  ]
-}

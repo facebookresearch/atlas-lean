@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Analysis/RubelHInfinityCoherenceWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2ce308f536c46eb6a666199904534b01146590d1efe3140b22bc9c6555f8c839", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #992). Also: complete the dataset credit (UnsolvedMath, CC BY 4.0) in the source-record comment (Atlas credit completion)", "upstream_commit": "7d718ab3186fd60db1bdfa95243a4429f626079e", "upstream_sha256": "01950910d03cdc14bf9ed208b6eb5deb28e0752f028df31644a4ebb63f8bf645"}
-  ]
-}

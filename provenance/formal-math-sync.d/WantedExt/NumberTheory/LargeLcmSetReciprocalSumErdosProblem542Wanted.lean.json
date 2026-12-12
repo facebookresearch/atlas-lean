@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/NumberTheory/LargeLcmSetReciprocalSumErdosProblem542Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b83ec39285ae87d93e3878e2a450868af37ac0af9f8972adbd31089f3077ce3e", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "f1108d301826f9f092654671c98c5aed75b95b452a264429dfffa4f58ae6b0c0"}
-  ]
-}

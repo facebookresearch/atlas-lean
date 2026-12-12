@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "CSLibExt/Complexity/NPComplete/ConnectedDominatingSetDefs.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "57635d07c389755c06b6539b0e7ee0448db349028406252d335072e25d3257c5", "rationale": "Moved `ConnectedDominatingSetInstance`, `Graph`, `WellFormed`, `ConnectedDominatingSetFeasible`, `connectedDominatingSetDec` from WantedExt/Complexity/NPComplete/ConnectedDominatingSetWanted.lean, preserving their names and definitions. Also: add a module docstring naming the wanted module the definitions come from."}
-  ]
-}

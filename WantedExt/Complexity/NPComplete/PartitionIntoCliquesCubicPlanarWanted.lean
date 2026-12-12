@@ -21,11 +21,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import MathlibExt.Combinatorics.SimpleGraph.Planarity
-public import Mathlib.Combinatorics.SimpleGraph.Finite
-public import CSLibExt.Complexity.NPComplete.PartitionIntoCliquesDefs
+public import CSLibExt.Complexity.NPComplete.PartitionIntoCliquesCubicPlanarDefs
 
 @[expose] public section
 
@@ -59,20 +55,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-open Classical in
-/-- Well-formedness of an instance: well formed for PARTITION INTO CLIQUES (a simple graph on
-`Fin n` and `0 < K ≤ n`), and the graph is planar and cubic. -/
-def WellFormed (i : PartitionIntoCliquesInstance) : Prop :=
-  PartitionIntoCliques.WellFormed i ∧ (Graph i).IsPlanar ∧ (Graph i).IsRegularOfDegree 3
-
-open Classical in
-/-- PARTITION INTO CLIQUES on planar cubic graphs as a decision problem over bitstrings. -/
-noncomputable def partitionIntoCliquesCubicPlanarDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode (α := PartitionIntoCliquesInstance) x with
-  | some i => decide (WellFormed i ∧ PartitionIntoCliquesFeasible i)
-  | none => false
 
 /-- **PARTITION INTO CLIQUES on planar cubic graphs belongs to NP.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/

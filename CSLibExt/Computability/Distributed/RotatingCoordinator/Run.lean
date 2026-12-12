@@ -68,6 +68,15 @@ private theorem enabled_congr (e : Event n V) (h : ∀ i < t, ev i = fs i) :
   cases e <;> simp only [Enabled, Guard, hopen, Done, ReadyToReply, hq, ha, latest_congr _ h,
     stamp_congr _ h, seen_congr _ h, h _ (Fin.isLt _)]
 
+/-- For `[DecidableEq V]`, a stream `ev : ℕ → Event n V`, and an event `e : Event n V`, `e` is
+enabled at the end of the log of the first `t` events iff it is enabled on `ev` at time `t`, with
+the same failure pattern `F` and detector history `H`. -/
+private theorem enabled_ofFn_iff (e : Event n V) :
+    Enabled (fun i => (List.ofFn (fun j : Fin t => ev j))[i]?.getD .idle) F H
+      (List.ofFn (fun j : Fin t => ev j)).length e ↔ Enabled ev F H t e := by
+  rw [List.length_ofFn]
+  exact enabled_congr e fun i hi => by simp [hi]
+
 /-- The history transition system for Figure 6 safety. A step appends one enabled event;
 entries beyond the existing log are not inspected. A live process can always append a poll,
 so an execution need not advance an enabled instruction. -/
@@ -87,10 +96,7 @@ theorem programPrefix_of_execution {logs : ℕ → List (Event n V)} (init : log
   intro t
   have h := (step t.val).1
   rw [hist] at h
-  simp only [List.length_ofFn] at h
-  apply (enabled_congr (ev t) _).mp h
-  intro i hi
-  simp [hi]
+  exact (enabled_ofFn_iff (ev t)).mp h
 
 /-- Conversely, a timed program prefix is a genuine finite multistep execution with precisely
 those labels, starting from the empty history. No extension or future progress is needed. -/
@@ -103,10 +109,7 @@ theorem ProgramPrefix.mTr {T : ℕ} (h : ProgramPrefix ev F H T) :
     rw [List.ofFn_succ_last]
     apply LTS.MTr.stepR (lts F H) prev
     refine ⟨?_, rfl⟩
-    simp only [List.length_ofFn]
-    apply (enabled_congr _ _).mp (h ⟨k, by omega⟩)
-    intro i hi
-    simp [hi]
+    exact (enabled_ofFn_iff (ev k)).mpr (h ⟨k, by omega⟩)
 
 /-- A stream whose every finite prefix obeys the guards runs on the log machine without a
 future oracle: at tick `t` its state consists of exactly its first `t` events. -/
@@ -116,10 +119,7 @@ theorem execution_of_programPrefixes (h : ∀ t, ProgramPrefix ev F H t) :
   refine ⟨logs, rfl, fun t => ?_⟩
   change Enabled _ F H (logs t).length (ev t) ∧ logs (t + 1) = logs t ++ [ev t]
   constructor
-  · simp only [logs, List.length_ofFn]
-    apply (enabled_congr _ _).mp (h (t + 1) ⟨t, by omega⟩)
-    intro i hi
-    simp [hi]
+  · exact (enabled_ofFn_iff (ev t)).mpr (h (t + 1) ⟨t, by omega⟩)
   · exact List.ofFn_succ_last ..
 
 /-- A safety abstraction of Figure 6 runs for a single consensus instance. The same failure

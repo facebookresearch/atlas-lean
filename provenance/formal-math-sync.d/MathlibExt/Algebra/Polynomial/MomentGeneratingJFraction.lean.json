@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Algebra/Polynomial/MomentGeneratingJFraction.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "fb244979759625de833239b7fcbf28d1c7aae1fd414853a0000f1e2b1e9fde61", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #264). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "02b9fb895678da41fe06aebd70d455dffdd214a8e90b4731a07f16dc3228f5f9"}
-  ]
-}

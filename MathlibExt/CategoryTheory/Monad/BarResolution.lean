@@ -120,82 +120,43 @@ noncomputable def resolutionHom {alg alg' : T.Algebra} (φ : alg ⟶ alg') :
           BarRegularContraction.regularBalancedPairing_pairing_app,
           algebraLeftModule_action_app]
         exact φ.h))
+/--
+The simplicial component of a resolution map is the algebra-bar map at the
+identity right-module morphism. This is the form needed to compare
+Eilenberg--Moore bars with the underlying resolution.
+-/
+theorem resolutionHom_left {alg alg' : T.Algebra} (φ : alg ⟶ alg') :
+    (resolutionHom φ).left = algebraBarHom (𝟙 (RightModule.regular T)) φ := by
+  simp only [resolutionHom, SimplicialObject.Augmented.whiskeringObj_map_left]
+  rfl
+/--
+The target component of a resolution map is the algebra morphism itself:
+evaluating the pointwise target map at the discrete point gives `φ.f`. This is
+the form needed for the Eilenberg--Moore comparison.
+-/
+theorem resolutionHom_right {alg alg' : T.Algebra} (φ : alg ⟶ alg') :
+    (resolutionHom φ).right = φ.f := by
+  simp only [resolutionHom, SimplicialObject.Augmented.whiskeringObj_map_right]
+  rfl
 /-- Identity algebra morphisms induce identity resolution maps. -/
 theorem resolutionHom_id (alg : T.Algebra) :
     resolutionHom (𝟙 alg) = 𝟙 (resolutionAugmented alg) := by
   refine SimplicialObject.Augmented.hom_ext _ _ ?_ ?_
-  · have e1 : (resolutionHom (𝟙 alg)).left =
-        Functor.whiskerRight (twoSidedBarHom (𝟙 (RightModule.regular T))
-          (𝟙 (algebraLeftModule alg))) resolutionEvalPoint := by
-      simp only [resolutionHom, SimplicialObject.Augmented.whiskeringObj_map_left,
-        algebraLeftModuleHom_id]
-      rfl
-    have e2 : Functor.whiskerRight (twoSidedBarHom (𝟙 (RightModule.regular T))
-        (𝟙 (algebraLeftModule alg))) resolutionEvalPoint =
-        𝟙 (twoSidedBar T (RightModule.regular T) (algebraLeftModule alg) ⋙
-          resolutionEvalPoint) := by
-      rw [twoSidedBarHom_id, Functor.whiskerRight_id']
-    have e3 : (𝟙 (twoSidedBar T (RightModule.regular T) (algebraLeftModule alg) ⋙
-        resolutionEvalPoint)) = 𝟙 (resolutionAugmented alg).left :=
-      rfl
-    exact e1.trans (e2.trans e3)
-  · have e1r : (resolutionHom (𝟙 alg)).right =
-        resolutionEvalPoint.map
-          ((Functor.const (Discrete PUnit.{1})).map (𝟙 alg : alg ⟶ alg).f) := by
-      simp only [resolutionHom, SimplicialObject.Augmented.whiskeringObj_map_right]
-      rfl
-    have e2r : resolutionEvalPoint.map
-          ((Functor.const (Discrete PUnit.{1})).map (𝟙 alg : alg ⟶ alg).f) =
-        𝟙 (resolutionEvalPoint.obj (BarRegularContraction.regularBalancedPairing
-          (algebraLeftModule alg)).target) := by
-      rw [Algebra.id_f, Functor.map_id, Functor.map_id]
-      rfl
-    have e3r : (𝟙 (resolutionEvalPoint.obj (BarRegularContraction.regularBalancedPairing
-        (algebraLeftModule alg)).target)) = 𝟙 (resolutionAugmented alg).right :=
-      rfl
-    exact e1r.trans (e2r.trans e3r)
+  · rw [resolutionHom_left, algebraBarHom_id]
+    rfl
+  · rw [resolutionHom_right, Algebra.id_f]
+    rfl
 /-- Composition of algebra morphisms induces composition of resolution maps. -/
 theorem resolutionHom_comp {alg₁ alg₂ alg₃ : T.Algebra} (φ : alg₁ ⟶ alg₂)
   (ψ : alg₂ ⟶ alg₃) :
   resolutionHom φ ≫ resolutionHom ψ = resolutionHom (φ ≫ ψ) := by
   refine SimplicialObject.Augmented.hom_ext _ _ ?_ ?_
-  · have f1 : (resolutionHom φ ≫ resolutionHom ψ).left =
-        Functor.whiskerRight (twoSidedBarHom (𝟙 (RightModule.regular T))
-          (algebraLeftModuleHom φ)) resolutionEvalPoint ≫ Functor.whiskerRight
-          (twoSidedBarHom (𝟙 (RightModule.regular T)) (algebraLeftModuleHom ψ))
-          resolutionEvalPoint := by
-      rw [Comma.comp_left]
-      simp only [resolutionHom, SimplicialObject.Augmented.whiskeringObj_map_left]
-      rfl
-    have f2 : Functor.whiskerRight (twoSidedBarHom (𝟙 (RightModule.regular T))
-        (algebraLeftModuleHom φ)) resolutionEvalPoint ≫ Functor.whiskerRight
-        (twoSidedBarHom (𝟙 (RightModule.regular T)) (algebraLeftModuleHom ψ))
-        resolutionEvalPoint =
-        Functor.whiskerRight (twoSidedBarHom (𝟙 (RightModule.regular T))
-          (algebraLeftModuleHom (φ ≫ ψ))) resolutionEvalPoint := by
-      rw [← Functor.whiskerRight_comp, twoSidedBarHom_comp, Category.id_comp,
-        algebraLeftModuleHom_comp]
-    have f3 : Functor.whiskerRight (twoSidedBarHom (𝟙 (RightModule.regular T))
-        (algebraLeftModuleHom (φ ≫ ψ))) resolutionEvalPoint =
-        (resolutionHom (φ ≫ ψ)).left := by
-      simp only [resolutionHom, SimplicialObject.Augmented.whiskeringObj_map_left]
-      rfl
-    exact f1.trans (f2.trans f3)
-  · have g1 : (resolutionHom φ ≫ resolutionHom ψ).right =
-        resolutionEvalPoint.map ((Functor.const (Discrete PUnit.{1})).map φ.f) ≫
-          resolutionEvalPoint.map ((Functor.const (Discrete PUnit.{1})).map ψ.f) := by
-      rw [Comma.comp_right]
-      simp only [resolutionHom, SimplicialObject.Augmented.whiskeringObj_map_right]
-      rfl
-    have g2 : resolutionEvalPoint.map ((Functor.const (Discrete PUnit.{1})).map φ.f) ≫
-        resolutionEvalPoint.map ((Functor.const (Discrete PUnit.{1})).map ψ.f) =
-        resolutionEvalPoint.map ((Functor.const (Discrete PUnit.{1})).map (φ ≫ ψ).f) := by
-      rw [← Functor.map_comp, ← Functor.map_comp, Algebra.comp_f]
-    have g3 : resolutionEvalPoint.map ((Functor.const (Discrete PUnit.{1})).map (φ ≫ ψ).f) =
-        (resolutionHom (φ ≫ ψ)).right := by
-      simp only [resolutionHom, SimplicialObject.Augmented.whiskeringObj_map_right]
-      rfl
-    exact g1.trans (g2.trans g3)
+  · rw [Comma.comp_left, resolutionHom_left, resolutionHom_left, resolutionHom_left]
+    exact (algebraBarHom_comp (𝟙 (RightModule.regular T)) (𝟙 _) φ ψ).trans
+      (by rw [Category.id_comp])
+  · rw [Comma.comp_right, resolutionHom_right, resolutionHom_right, resolutionHom_right,
+      Algebra.comp_f]
+    rfl
 /-- Bundled resolution augmented functor. -/
 noncomputable def resolutionAugmentedFunctor :
     T.Algebra ⥤ SimplicialObject.Augmented C where
@@ -216,24 +177,6 @@ theorem resolutionAugmentedFunctor_map {alg alg' : T.Algebra} (φ : alg ⟶ alg'
     resolutionAugmentedFunctor.map φ = resolutionHom φ :=
   rfl
 
-/--
-The simplicial component of a resolution map is the algebra-bar map at the
-identity right-module morphism. This is the form needed to compare
-Eilenberg--Moore bars with the underlying resolution.
--/
-theorem resolutionHom_left {alg alg' : T.Algebra} (φ : alg ⟶ alg') :
-    (resolutionHom φ).left = algebraBarHom (𝟙 (RightModule.regular T)) φ := by
-  simp only [resolutionHom, SimplicialObject.Augmented.whiskeringObj_map_left]
-  rfl
-/--
-The target component of a resolution map is the algebra morphism itself:
-evaluating the pointwise target map at the discrete point gives `φ.f`. This is
-the form needed for the Eilenberg--Moore comparison.
--/
-theorem resolutionHom_right {alg alg' : T.Algebra} (φ : alg ⟶ alg') :
-    (resolutionHom φ).right = φ.f := by
-  simp only [resolutionHom, SimplicialObject.Augmented.whiskeringObj_map_right]
-  rfl
 /-- The contracted extra degeneracy in `C`, transported along evaluation. -/
 noncomputable def resolutionExtra (alg : T.Algebra) :
   SimplicialObject.Augmented.ExtraDegeneracy (resolutionAugmented alg) :=

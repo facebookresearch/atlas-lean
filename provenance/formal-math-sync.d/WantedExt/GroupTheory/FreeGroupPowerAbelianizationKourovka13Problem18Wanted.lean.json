@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/FreeGroupPowerAbelianizationKourovka13Problem18Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d0bc5720db9ebdc53cb4dc260346e5f1bf42f7a096474e4a8b23242c7bcf7184", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #981). Also adapted to the Lean, Mathlib, CSLib and Physlib v4.36.0 API changes (toolchain bump); formal-math needs the same changes when it moves to v4.36.0. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "f9be6ea82d1d63351188ba9fa1dbf595743f75d33ddc559cc2ba9f038dedb188"}
-  ]
-}

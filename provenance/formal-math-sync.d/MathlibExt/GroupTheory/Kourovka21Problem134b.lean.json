@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/GroupTheory/Kourovka21Problem134b.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "33400b5acb2b05bee0c19021c5e244e296a8da4b69c0b1f19c8634519d3fd6f6", "rationale": "Moved from WantedExt/GroupTheory/Kourovka21Problem134bWanted.lean when the wanted statement was proved, preserving declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/GroupTheory/Kourovka21Problem134bWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Scoped the generic permutation variable to preserve the wanted theorem's universe parameter names. Also: the theorem's bold title names the statement without a verdict."}
-  ]
-}

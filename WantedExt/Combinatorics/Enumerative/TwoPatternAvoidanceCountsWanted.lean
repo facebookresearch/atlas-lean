@@ -55,7 +55,7 @@ Source: Han, *Joint Distributions of 10 Classical Statistics over Permutations
 Avoiding Two Patterns of Length 3*, INTEGERS 26 (2026), Article A18, Theorem 1. -/
 public theorem twoPatternAvoiderCount_three_123_132 :
     twoPatternAvoiderCount 3 (pattern3 ![0, 1, 2]) (pattern3 ![0, 2, 1]) = 4 := by
-  decide +kernel
+  decide
 
 /-- **Permutations of length four avoiding $132$ and $321$.** Exactly $7$ permutations of
 $\{0, 1, 2, 3\}$ avoid both patterns $132$ and $321$, that is,
@@ -65,7 +65,7 @@ Source: Han, *Joint Distributions of 10 Classical Statistics over Permutations
 Avoiding Two Patterns of Length 3*, INTEGERS 26 (2026), Article A18, Theorem 1. -/
 public theorem twoPatternAvoiderCount_four_132_321 :
     twoPatternAvoiderCount 4 (pattern3 ![0, 2, 1]) (pattern3 ![2, 1, 0]) = 7 := by
-  decide +kernel
+  decide
 
 /-- **Ascents and descents of $123$ and $132$.** Writing permutations of $\{0, 1, 2\}$ in
 one-based one-line notation, the identity $123$ has two ascents and no descents,
@@ -77,7 +77,7 @@ Avoiding Two Patterns of Length 3*, INTEGERS 26 (2026), Article A18, Section 1 (
 public theorem permAscents_permDescents_small :
     permAscents (1 : Equiv.Perm (Fin 3)) = 2 ∧ permDescents (1 : Equiv.Perm (Fin 3)) = 0 ∧
       permAscents (pattern3 ![0, 2, 1]) = 1 ∧ permDescents (pattern3 ![0, 2, 1]) = 1 := by
-  decide +kernel
+  decide
 
 /-- **Left-to-right and right-to-left extrema of $132$ and $213$.** Writing permutations of
 $\{0, 1, 2\}$ in one-based one-line notation, $132$ has $2$ left-to-right maxima, $2$
@@ -97,7 +97,7 @@ public theorem permExtrema_small :
       permRightToLeftMaxCount (pattern3 ![1, 0, 2]) = 1 ∧
       permLeftToRightMinCount (pattern3 ![1, 0, 2]) = 2 ∧
       permRightToLeftMinCount (pattern3 ![1, 0, 2]) = 2 := by
-  decide +kernel
+  decide
 
 /-- **Double ascents, double descents, peaks and valleys in length three.** Writing permutations
 of $\{0, 1, 2\}$ in one-based one-line notation, and $\operatorname{dasc}$,
@@ -117,7 +117,7 @@ public theorem permDoubleAscents_peaks_small :
       permDoubleDescents (pattern3 ![0, 2, 1]) = 0 ∧
       permPeaks (pattern3 ![0, 2, 1]) = 1 ∧ permValleys (pattern3 ![0, 2, 1]) = 0 ∧
       permPeaks (pattern3 ![1, 0, 2]) = 0 ∧ permValleys (pattern3 ![1, 0, 2]) = 1 := by
-  decide +kernel
+  decide
 
 /-- **Generating function of ten classical statistics over a pair of patterns.** For
 permutations $\tau$ and $\rho$ of $\{0, 1, 2\}$, let $S_n(\tau, \rho)$ be the set of permutations

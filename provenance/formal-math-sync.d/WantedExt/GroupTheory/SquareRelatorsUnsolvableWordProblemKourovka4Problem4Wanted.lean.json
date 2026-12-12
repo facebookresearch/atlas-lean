@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/SquareRelatorsUnsolvableWordProblemKourovka4Problem4Wanted.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "f96c2487ed62aebadd9cd97ce0b948eb170cc5d5d9ead29221835748d218132e", "rationale": "Import the shared word-problem predicate from its new MathlibExt module. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "9270a0fd6d8e9fa71aa54e7cc7bc9d284287e16cc978326338ad5caed04b9b78"}
-  ]
-}

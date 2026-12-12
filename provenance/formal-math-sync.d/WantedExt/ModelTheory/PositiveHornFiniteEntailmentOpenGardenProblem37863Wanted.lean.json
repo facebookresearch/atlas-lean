@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/ModelTheory/PositiveHornFiniteEntailmentOpenGardenProblem37863Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a0528179e37ec6124802a3b591ea4456bcd7b472f637dceabd79f8e6ec26cd07", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "8825bea6db7284842e69bbb941bc30741723ab7f65979eb51b96774c86121d44"}
-  ]
-}

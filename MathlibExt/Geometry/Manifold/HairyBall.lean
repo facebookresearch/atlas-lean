@@ -56,12 +56,7 @@ private theorem smooth_approx_g
       intro h0
       simp [h0] at hx
       linarith
-    have hpos : (0 : ℝ) < ‖x‖ := by linarith
-    have hnorm : ‖‖x‖⁻¹ • x‖ = 1 := by
-      rw [norm_smul, Real.norm_eq_abs, abs_of_pos (by positivity)]
-      field_simp
-    rw [Metric.mem_sphere, dist_zero_right]
-    exact hnorm
+    exact mem_sphere_zero_iff_norm.mpr (norm_smul_inv_norm (𝕜 := ℝ) hx0)
   set t : E → Set E := fun x =>
     {y | ∀ h : (1 / 2 : ℝ) < ‖x‖,
       dist y (f ⟨‖x‖⁻¹ • x, mem_sphere_of_half_lt x h⟩) < m / 2} with ht
@@ -150,15 +145,7 @@ private theorem smooth_approx_g
           le_antisymm (le_of_not_gt hx0) (le_of_not_gt hx0lt)
         have hx0ne : x₀ ≠ 0 :=
           norm_ne_zero_iff.mp (by rw [hx0eq]; norm_num)
-        have hmem_ne : ∀ y : E, y ≠ 0 → ‖y‖⁻¹ • y ∈ sphere (0 : E) 1 := by
-          intro y hy
-          have hnorm : ‖‖y‖⁻¹ • y‖ = 1 := by
-            rw [norm_smul, Real.norm_eq_abs,
-              abs_of_pos (by positivity : (0 : ℝ) < ‖y‖⁻¹)]
-            field_simp
-          rw [Metric.mem_sphere, dist_zero_right]
-          exact hnorm
-        have hmem0 := hmem_ne x₀ hx0ne
+        have hmem0 := mem_sphere_zero_iff_norm.mpr (norm_smul_inv_norm (𝕜 := ℝ) hx0ne)
         refine ⟨f ⟨‖x₀‖⁻¹ • x₀, hmem0⟩, ?_⟩
         have hνev : ∀ᶠ y in nhds x₀,
             dist (‖y‖⁻¹ • y) (‖x₀‖⁻¹ • x₀) < δ := by
@@ -173,7 +160,7 @@ private theorem smooth_approx_g
           intro h0
           simp [h0] at h
           linarith
-        have hmem_y := hmem_ne y hyne
+        have hmem_y := mem_sphere_zero_iff_norm.mpr (norm_smul_inv_norm (𝕜 := ℝ) hyne)
         have hdist_sphere : dist (⟨‖y‖⁻¹ • y, hmem_y⟩ : sphere (0 : E) 1)
             ⟨‖x₀‖⁻¹ • x₀, hmem0⟩ < δ := by
           simpa [Subtype.dist_eq] using hyν
@@ -317,14 +304,8 @@ private theorem VHair_inner_norm
   · -- x ≠ 0: νx ∈ sphere, h(νx) ≠ 0; use opaque ν to avoid rewriting inside h
     set ν : E := ‖x‖⁻¹ • x with hνdef
     have hxnorm_ne : ‖x‖ ≠ 0 := norm_ne_zero_iff.mpr hx
-    have hνmem : ν ∈ sphere (0 : E) 1 := by
-      have hnorm : ‖ν‖ = 1 := by
-        have hpos : (0 : ℝ) < ‖x‖⁻¹ :=
-          inv_pos.mpr (norm_pos_iff.mpr hx)
-        simp only [hνdef, norm_smul, Real.norm_eq_abs, abs_of_pos hpos]
-        field_simp
-      rw [Metric.mem_sphere, dist_zero_right]
-      exact hnorm
+    have hνmem : ν ∈ sphere (0 : E) 1 :=
+      mem_sphere_zero_iff_norm.mpr (norm_smul_inv_norm (𝕜 := ℝ) hx)
     have hhne : h ν ≠ 0 := hne ⟨ν, hνmem⟩
     have hhnorm_pos : 0 < ‖h ν‖ := norm_pos_iff.mpr hhne
     have hVeq : VHair h x = (‖x‖ / ‖h ν‖) • h ν := by
@@ -356,13 +337,8 @@ private theorem VHair_contDiffAt
   have hhν : ContDiffAt ℝ 1 (fun y : E => h (‖y‖⁻¹ • y)) x :=
     hh.comp_contDiffAt x hν
   -- νx ∈ sphere, so h(νx) ≠ 0
-  have hνmem : ‖x‖⁻¹ • x ∈ sphere (0 : E) 1 := by
-    have hnorm : ‖‖x‖⁻¹ • x‖ = 1 := by
-      have hpos : (0 : ℝ) < ‖x‖⁻¹ := inv_pos.mpr (norm_pos_iff.mpr hx)
-      rw [norm_smul, Real.norm_eq_abs, abs_of_pos hpos]
-      field_simp
-    rw [Metric.mem_sphere, dist_zero_right]
-    exact hnorm
+  have hνmem : ‖x‖⁻¹ • x ∈ sphere (0 : E) 1 :=
+    mem_sphere_zero_iff_norm.mpr (norm_smul_inv_norm (𝕜 := ℝ) hx)
   have hhne : h (‖x‖⁻¹ • x) ≠ 0 := hne ⟨‖x‖⁻¹ • x, hνmem⟩
   -- ‖h ∘ ν‖ is C¹ and nonzero at x
   have hnorm_hν : ContDiffAt ℝ 1 (fun y : E => ‖h (‖y‖⁻¹ • y)‖) x :=
@@ -485,16 +461,8 @@ private theorem VHair_fderiv_bound_sphere
   have hcont : ContinuousOn (fderiv ℝ (VHair h)) {0}ᶜ :=
     (VHair_contDiffOn h hh hne).continuousOn_fderiv_of_isOpen
       isOpen_compl_singleton le_rfl
-  have hsub : sphere (0 : E) 1 ⊆ {0}ᶜ := by
-    intro z hz
-    simp only [Set.mem_compl_iff, Set.mem_singleton_iff]
-    have hnorm : ‖z‖ = 1 := by
-      have hmem := hz
-      rw [Metric.mem_sphere, dist_zero_right] at hmem
-      exact hmem
-    intro h0
-    rw [h0, norm_zero] at hnorm
-    norm_num at hnorm
+  have hsub : sphere (0 : E) 1 ⊆ {0}ᶜ :=
+    fun _ hz => ne_zero_of_mem_unit_sphere ⟨_, hz⟩
   have hcontS : ContinuousOn (fderiv ℝ (VHair h)) (sphere (0 : E) 1) :=
     hcont.mono hsub
   obtain ⟨C, hC⟩ := (isCompact_sphere (0 : E) 1).exists_bound_of_continuousOn
@@ -523,12 +491,9 @@ private theorem VHair_lipschitz
     intro z hz
     have hpos : 0 < ‖z‖ := norm_pos_iff.mpr hz
     have hne_r : ‖z‖ ≠ 0 := ne_of_gt hpos
-    have hnorm_u : ‖‖z‖⁻¹ • z‖ = 1 := by
-      rw [norm_smul, Real.norm_eq_abs, abs_of_pos (inv_pos.mpr hpos)]
-      field_simp
-    have humem : (‖z‖⁻¹ • z) ∈ sphere (0 : E) 1 := by
-      rw [Metric.mem_sphere, dist_zero_right]
-      exact hnorm_u
+    have hnorm_u : ‖‖z‖⁻¹ • z‖ = 1 := norm_smul_inv_norm (𝕜 := ℝ) hz
+    have humem : (‖z‖⁻¹ • z) ∈ sphere (0 : E) 1 :=
+      mem_sphere_zero_iff_norm.mpr hnorm_u
     have hu_ne : (‖z‖⁻¹ • z) ≠ 0 := by
       intro hu0
       rw [hu0, norm_zero] at hnorm_u
@@ -744,10 +709,7 @@ private theorem VHair_annulus_meas
     (x : E) (hx : x ≠ 0) :
     μ {x : E | 1 ≤ ‖x‖ ∧ ‖x‖ ≤ 2} ≠ 0
       ∧ μ {x : E | 1 ≤ ‖x‖ ∧ ‖x‖ ≤ 2} ≠ ⊤ := by
-  have hxpos : 0 < ‖x‖ := norm_pos_iff.mpr hx
-  have hu1 : ‖‖x‖⁻¹ • x‖ = 1 := by
-    rw [norm_smul, Real.norm_eq_abs, abs_of_pos (inv_pos.mpr hxpos)]
-    field_simp
+  have hu1 : ‖‖x‖⁻¹ • x‖ = 1 := norm_smul_inv_norm (𝕜 := ℝ) hx
   set x₀ : E := (3 / 2 : ℝ) • (‖x‖⁻¹ • x) with hx0
   have hnorm_x0 : ‖x₀‖ = 3 / 2 := by
     rw [hx0, norm_smul, Real.norm_eq_abs,
@@ -843,11 +805,35 @@ private theorem VHair_Ft_lintegral_eq
     VHair_annulus_closed.measurableSet ?_ hbij.1.injOn
   intro x hx
   simp only [Set.mem_ofPred_eq] at hx
-  have hne_x : x ≠ 0 := by
-    intro h0
-    rw [h0, norm_zero] at hx
-    norm_num at hx
+  have hne_x : x ≠ 0 := norm_pos_iff.mp (one_pos.trans_le hx.1)
   exact (VHair_Ft_hasFDerivAt h hh hne t x hne_x).hasFDerivWithinAt
+
+/-- Let `E` be a finite-dimensional real inner product space equipped with its
+Borel measurable structure, and let `μ` be an additive Haar measure on `E`. If
+`h : E → E` is `C¹` and nonzero on the unit sphere, then for every `s : ℝ`, the
+map `x ↦ det (id + s • fderiv ℝ (VHair h) x)` is integrable with respect to `μ`
+on the closed annulus `{1 ≤ ‖x‖ ≤ 2}`. -/
+private theorem VHair_det_integrableOn
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    [FiniteDimensional ℝ E]
+    [MeasurableSpace E] [BorelSpace E] (μ : MeasureTheory.Measure E)
+    [MeasureTheory.Measure.IsAddHaarMeasure μ]
+    (h : E → E) (hh : ContDiff ℝ 1 h)
+    (hne : ∀ x : sphere (0 : E) 1, h (x : E) ≠ 0) (s : ℝ) :
+    MeasureTheory.IntegrableOn
+      (fun x => (ContinuousLinearMap.id ℝ E + s • fderiv ℝ (VHair h) x).det)
+      {x : E | 1 ≤ ‖x‖ ∧ ‖x‖ ≤ 2} μ := by
+  have hsubA : {x : E | 1 ≤ ‖x‖ ∧ ‖x‖ ≤ 2} ⊆ {0}ᶜ :=
+    fun _ hz => norm_pos_iff.mp (one_pos.trans_le hz.1)
+  have hAcompact : IsCompact {x : E | 1 ≤ ‖x‖ ∧ ‖x‖ ≤ 2} :=
+    (isCompact_closedBall (0 : E) 2).of_isClosed_subset
+      VHair_annulus_closed VHair_annulus_subset_ball
+  have hDV : ContinuousOn (fun x => fderiv ℝ (VHair h) x)
+      {x : E | 1 ≤ ‖x‖ ∧ ‖x‖ ≤ 2} :=
+    ((VHair_contDiffOn h hh hne).continuousOn_fderiv_of_isOpen
+      isOpen_compl_singleton le_rfl).mono hsubA
+  exact (ContinuousLinearMap.continuous_det.comp_continuousOn
+    (continuousOn_const.add (hDV.const_smul s))).integrableOn_compact hAcompact
 
 /-- Step 4c: the volume integral is a polynomial in `t`, by Lagrange
 interpolation at `finrank + 1` nodes. -/
@@ -871,28 +857,7 @@ private theorem VHair_volume_poly
   have hvs : Set.InjOn v ↑nodes := by
     intro a _ b _ hab
     exact Nat.cast_injective hab
-  have hsubA : {x : E | 1 ≤ ‖x‖ ∧ ‖x‖ ≤ 2} ⊆ {0}ᶜ := by
-    intro z hz
-    simp only [Set.mem_ofPred_eq, Set.mem_compl_iff,
-      Set.mem_singleton_iff] at hz ⊢
-    intro h0
-    rw [h0, norm_zero] at hz
-    norm_num at hz
-  have hAcompact : IsCompact {x : E | 1 ≤ ‖x‖ ∧ ‖x‖ ≤ 2} :=
-    (isCompact_closedBall (0 : E) 2).of_isClosed_subset
-      VHair_annulus_closed VHair_annulus_subset_ball
-  have hDV : ContinuousOn (fun x => fderiv ℝ (VHair h) x)
-      {x : E | 1 ≤ ‖x‖ ∧ ‖x‖ ≤ 2} :=
-    ((VHair_contDiffOn h hh hne).continuousOn_fderiv_of_isOpen
-      isOpen_compl_singleton le_rfl).mono hsubA
-  have hInt : ∀ j : ℕ, MeasureTheory.IntegrableOn
-      (fun x => (ContinuousLinearMap.id ℝ E
-        + v j • fderiv ℝ (VHair h) x).det)
-      {x : E | 1 ≤ ‖x‖ ∧ ‖x‖ ≤ 2} μ := by
-    intro j
-    apply ContinuousOn.integrableOn_compact hAcompact
-    exact ContinuousLinearMap.continuous_det.comp_continuousOn
-      (continuousOn_const.add (hDV.const_smul (v j)))
+  have hInt (j : ℕ) := VHair_det_integrableOn μ h hh hne (v j)
   -- Pointwise identity: interpolation recovers each fiber polynomial
   have hsum : ∀ (x : E) (t : ℝ),
       (∑ j ∈ nodes,
@@ -1208,31 +1173,7 @@ private theorem VHair_volume_eq
     fun x => (VHair_inner_norm h htan hne x).1
   have hnorm : ∀ x, ‖VHair h x‖ = ‖x‖ :=
     fun x => (VHair_inner_norm h htan hne x).2
-  have hsubA : {x : E | 1 ≤ ‖x‖ ∧ ‖x‖ ≤ 2} ⊆ {0}ᶜ := by
-    intro z hz
-    simp only [Set.mem_ofPred_eq, Set.mem_compl_iff,
-      Set.mem_singleton_iff] at hz ⊢
-    intro h0
-    rw [h0, norm_zero] at hz
-    norm_num at hz
-  have hDV : ContinuousOn (fun x => fderiv ℝ (VHair h) x)
-      {x : E | 1 ≤ ‖x‖ ∧ ‖x‖ ≤ 2} :=
-    ((VHair_contDiffOn h hh hne).continuousOn_fderiv_of_isOpen
-      isOpen_compl_singleton le_rfl).mono hsubA
-  have hAcompact : IsCompact {x : E | 1 ≤ ‖x‖ ∧ ‖x‖ ≤ 2} :=
-    (isCompact_closedBall (0 : E) 2).of_isClosed_subset
-      VHair_annulus_closed VHair_annulus_subset_ball
-  have hcont : ContinuousOn
-      (fun x => (ContinuousLinearMap.id ℝ E
-        + t • fderiv ℝ (VHair h) x).det)
-      {x : E | 1 ≤ ‖x‖ ∧ ‖x‖ ≤ 2} :=
-    ContinuousLinearMap.continuous_det.comp_continuousOn
-      (continuousOn_const.add (hDV.const_smul t))
-  have hInt : MeasureTheory.IntegrableOn
-      (fun x => (ContinuousLinearMap.id ℝ E
-        + t • fderiv ℝ (VHair h) x).det)
-      {x : E | 1 ≤ ‖x‖ ∧ ‖x‖ ≤ 2} μ :=
-    hcont.integrableOn_compact hAcompact
+  have hInt := VHair_det_integrableOn μ h hh hne t
   -- Determinants are positive on the annulus here
   have hdet_pos : ∀ x ∈ {x : E | 1 ≤ ‖x‖ ∧ ‖x‖ ≤ 2},
       0 < (ContinuousLinearMap.id ℝ E

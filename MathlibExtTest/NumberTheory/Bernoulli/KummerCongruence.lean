@@ -38,3 +38,10 @@ example :
   · norm_num [Nat.ModEq]
 
 end MetaMathlibExtTest
+
+-- At p = 7, k = 4, b = 3 this specializes to a nontrivial finite floor sum.
+example : ((3 : ℤ)^4 - 1) * (bernoulli 4).num ≡
+    4 * (3 : ℤ)^3 * (bernoulli 4).den *
+      ((∑ j ∈ Finset.range 7, j^3 * (3*j/7) : ℕ) : ℤ) [ZMOD 7] :=
+  MetaMathlibExt.voronoi_bernoulli_prime_congruence (p := 7) (k := 4) (b := 3)
+    (by decide) (by decide) (by decide) (by decide) (by decide)

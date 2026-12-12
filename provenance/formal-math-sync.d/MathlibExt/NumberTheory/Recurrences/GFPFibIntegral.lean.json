@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/Recurrences/GFPFibIntegral.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "439cc2e816bb043a108668d629f989d8ab35e245da4f0d1f9f162a9abf138f7f", "rationale": "Move and prove gfp_fib_eval_eq_integral from WantedExt/NumberTheory/Recurrences/GFPCatalanIdentitiesWanted.lean, preserving its statement and docstring."}
-  ]
-}

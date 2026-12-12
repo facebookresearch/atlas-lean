@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/ArithmeticFunction/MultiplicativeAdditiveOnSquares.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3737892232392264b12e703e5fbb76823137c1dd997e5c857c1f9489356a3e7e", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #983). Also: move the result on pairs of squares from WantedExt/NumberTheory/ArithmeticFunction/ConsecutiveSquareSumsAdditiveUniquenessWanted.lean when proved, preserving its name and statement. Also: Prove `consecutiveSquareSums_kAdditiveUniqueness` in the proved library, preserving the wanted name, statement and docstring. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
-  ]
-}

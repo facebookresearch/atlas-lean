@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GraphTheory/OnlineRamseyExponentialLowerBoundAIMCombinatoricsProblem54Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "eeb30e9f95142e4411345f821b21d26996aeeda5bfc7eb847ef4283ece9d299b", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "efdae04d10d42fbc1cb5ede3bdcd21238a75c4db8271d9d87e8f4a2bb9189f15"}
-  ]
-}

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Combinatorics/ShamirPerfectMatchingThresholdErdosProblem747Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3f843891e7034927962838cea90c226e57f5e2865f884dc8575c07ac18c5ce7d", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #979). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "a503f5b18e33351426cc69a2bb1c34ab3cad0f26157d9d4baac6b0782aa88195"}
-  ]
-}

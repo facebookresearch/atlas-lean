@@ -14,6 +14,7 @@ public import MathlibExt.Probability.FunctionalInequalities.LogSobolevTalagrand
 public import Mathlib.Analysis.Matrix.Spectrum
 public import Mathlib.Probability.IdentDistrib
 public import Mathlib.Probability.Independence.Basic
+public import MathlibExt.Probability.WignerMatrixReal
 
 /-!
 # The two halves of the moment method for Wigner matrices (wanted)
@@ -42,13 +43,6 @@ open MeasureTheory ProbabilityTheory Filter Topology
 open MathlibExt.Probability.LogSobolevTalagrand
 
 namespace MathlibExt.Probability.WignerMatrixMomentsWanted
-
-/-- **Normalised real Wigner matrix** `X_N(i, j) = Z_{min(i,j), max(i,j)} / √N` built from the
-upper-triangular array `Z : ℕ → ℕ → Ω → ℝ` (Anderson, Guionnet and Zeitouni, (2.1.2), where the
-diagonal entries are called `Yᵢ / √N`). -/
-noncomputable def wignerMatrixReal {Ω : Type*} (Z : ℕ → ℕ → Ω → ℝ) (N : ℕ) (ω : Ω) :
-    Matrix (Fin N) (Fin N) ℝ :=
-  fun i j => Z (min (i : ℕ) j) (max (i : ℕ) j) ω / Real.sqrt N
 
 /-- **Expected moments of a Wigner matrix converge to the semicircle moments** (Anderson, Guionnet
 and Zeitouni, *An Introduction to Random Matrices* (manuscript numbering), Lemma 2.1.6). Let the

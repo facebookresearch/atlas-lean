@@ -37,6 +37,11 @@ complex balance by summation and formal balance by multiplication around each cy
 * Martin Feinberg, *Necessary and sufficient conditions for detailed balancing in mass action
   systems of arbitrary complexity*, Chemical Engineering Science 44 (1989), 1819–1827
   (detailed balance implies formal balance, as cited by Dickenstein and Pérez Millán).
+
+Sources: A. Dickenstein, M. Pérez Millán, "How far is complex balancing from detailed
+balancing?", Bull. Math. Biol. 73 (2011) 811–828, Section 1, Theorem 1.1 (arXiv:1001.0947);
+M. Feinberg, "Necessary and sufficient conditions for detailed balancing in mass action
+systems of arbitrary complexity", Chem. Eng. Sci. 44 (1989) 1819–1827.
 -/
 
 @[expose] public section

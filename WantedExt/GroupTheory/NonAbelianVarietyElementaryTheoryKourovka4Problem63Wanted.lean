@@ -19,7 +19,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.Computability.RE
 public import MathlibExt.GroupTheory.FormationVarietyPGroupsKourovka11Problem21
-public import WantedExt.GroupTheory.PrenexSentenceShared
+public import MathlibExt.GroupTheory.PrenexSentenceShared
 
 @[expose] public section
 

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/NonFinitelyBasedLawSetKourovka1Problem82Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "cdb9a00122f78314b21ed850a7278eeddb0de93b98565ef156f6b291fe17b276", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "dd07d90177215aa4bde6a8f31d8c3f0b5482a08561ef95b999be86b1cc790e41"}
-  ]
-}

@@ -58,18 +58,23 @@ namespace MathlibExt.Combinatorics.ErdosProblem1023Wanted
 
 open MathlibExt.Combinatorics.UnionFreeFamiliesErdosProblem447Wanted
 
-/-- `F n` is the maximal size of a family of subsets of `{1, …, n}` such
-that no set in this family is the union of other members of the family. -/
+/-- For a natural number $n$, $F(n)$ is the maximal size of a family of subsets of $\{1,\dots,n\}$
+such that no set in this family is the union of other members of the family. -/
 noncomputable def F (n : ℕ) : ℕ :=
   sSup {m | ∃ S ⊆ (Finset.Icc 1 n).powerset, S.SubfamilyUnionFree ∧ S.card = m}
 
-/-- The exact asymptotic for `F` (established). -/
+/-- For a natural number $n$, let $F(n)$ be the maximal size of a family of subsets of
+$\{1,\dots,n\}$ such that no set in the family is the union of other members of the family. The
+exact asymptotic is that there is a constant $c > 0$ with $F(n) \sim c\,2^n/n^{1/2}$ as
+$n \to \infty$. -/
 def exactAsymptotic : Prop :=
   ∃ c : ℝ, 0 < c ∧
     ((fun n : ℕ => (F n : ℝ)) ~[atTop]
       (fun n : ℕ => c * 2 ^ n / (n : ℝ) ^ (1 / 2 : ℝ)))
 
-/-- The binomial form for `F` (established). -/
+/-- For a natural number $n$, let $F(n)$ be the maximal size of a family of subsets of
+$\{1,\dots,n\}$ such that no set in the family is the union of other members of the family. The
+binomial form is $F(n) \sim \binom{n}{\lfloor n/2 \rfloor}$ as $n \to \infty$. -/
 def binomialForm : Prop :=
   (fun n : ℕ => (F n : ℝ)) ~[atTop]
     (fun n : ℕ => (n.choose (n / 2) : ℝ))
@@ -150,16 +155,18 @@ private lemma F_le_unionFreeMaximum (n : ℕ) :
       exact Finset.card_le_univ T
     · exact ⟨S.image r, hR, rfl⟩
 
-/--
-Resolved true: binomialForm follows from Kleitman's 447 bound plus the middle-layer lower bound
-(SubfamilyUnionFree forbids A = union of a nonempty subfamily of other members, so an antichain
-qualifies); exactAsymptotic (c = sqrt(2/pi)) and thetaBound follow from Stirling. All three
-targets hold. This records external mathematics; no external Lean proof was replayed or imported
-by this migration. This target holds: F(n) ~ binom(n, floor(n/2)): upper bound from Kleitman's
-solution of Erdős Problem 447 (a family with no member a union of others has no A ∪ B = C),
-lower bound from the middle layer; recorded at erdosproblems.com/1023 and /447. Source: Erdős
-Problems #1023, https://www.erdosproblems.com/1023; Erdős Problems #447 (Kleitman [Kl71]),
-https://www.erdosproblems.com/447. Moved from `OpenConjectures/Combinatorics/ErdosProblem1023`.
+/-- **Asymptotic of the largest union-free family by the middle binomial coefficient.** For
+$n \ge 1$, let $F(n)$ be the maximal size of a family of subsets of $\{1,\dots,n\}$ such that no set
+in the family is the union of other members of the family. Then
+$F(n) \sim \binom{n}{\lfloor n/2 \rfloor}$ as $n \to \infty$. Erdős Problem #1023 (T. F. Bloom,
+erdosproblems.com) attributes to Hunter the observation that this follows from the solution to Erdős
+Problem #447, which Erdős Problem #447 attributes to Kleitman [Kl71].
+
+Source: T. F. Bloom, Erdős Problem #1023, <https://www.erdosproblems.com/1023>, accessed 2026-12-08:
+the definition of $F(n)$ and the attribution of the observation to Hunter.
+
+Source: T. F. Bloom, Erdős Problem #447, <https://www.erdosproblems.com/447>, accessed 2026-12-08:
+the attribution of its solution to Kleitman [Kl71].
 -/
 public theorem binomialForm_holds : binomialForm := by
   apply Asymptotics.isEquivalent_of_tendsto_one
@@ -203,9 +210,13 @@ private lemma middle_isEquivalent :
     ← Real.sqrt_eq_rpow]
   ring
 
-/-- **Exact asymptotic for Erdős Problem 1023.** `F n ~ √(2 / π) * 2 ^ n / n ^ (1 / 2)`, so
-`exactAsymptotic` holds with `c = √(2 / π)`. Source: Erdős Problems #1023,
-https://www.erdosproblems.com/1023. -/
+/-- **Exact asymptotic for Erdős Problem 1023.** For $n \ge 1$, let $F(n)$ be the maximal size of a
+family of subsets of $\{1,\dots,n\}$ such that no set in the family is the union of other members of
+the family. Then there is a constant $c > 0$ with $F(n) \sim c\,2^n/n^{1/2}$ as $n \to \infty$.
+
+Source: T. F. Bloom, Erdős Problem #1023, <https://www.erdosproblems.com/1023>, accessed 2026-12-08:
+the definition of $F(n)$ and the question whether such a constant exists.
+-/
 public theorem exactAsymptotic_holds : exactAsymptotic := by
   exact ⟨Real.sqrt (2 / Real.pi), Real.sqrt_pos.mpr (by positivity),
     binomialForm_holds.trans middle_isEquivalent⟩

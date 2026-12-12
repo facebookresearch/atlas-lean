@@ -45,6 +45,8 @@ Briot–Bouquet type equations, remaining 2024 case):
    `(f^{(k)}(z) - a * f(z)) ^ d + Q(f^{(k)}(z), f(z)) = 0` for all `z`,
    with `X₀ ↦ y^{(k)}` and `X₁ ↦ y`.
 10. Question: every `f` satisfying (1)-(9) is an exponential polynomial.
+
+UnsolvedMath record `AMR-036-0003`, dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 -/
 
 open scoped BigOperators

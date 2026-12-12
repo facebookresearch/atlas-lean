@@ -59,13 +59,6 @@ public noncomputable def bhMinLength (h k : ℕ) : ℕ :=
   sInf {n | ∃ A : Finset ℕ, A ⊆ Finset.Icc 1 n ∧
     AdditiveCombinatorics.IsBhSet (A : Set ℕ) h ∧ A.card = k}
 
-private theorem isBhSet_singleton {h : ℕ} (hh : 0 < h) (a : ℕ) :
-    AdditiveCombinatorics.IsBhSet ({a} : Set ℕ) h := by
-  refine ⟨Set.singleton_nonempty a, hh, ?_⟩
-  intro l₁ l₂ h₁ h₂ len₁ len₂ _ _ _
-  rw [List.eq_replicate_iff.2 ⟨len₁, fun x hx => h₁ x hx⟩,
-    List.eq_replicate_iff.2 ⟨len₂, fun x hx => h₂ x hx⟩]
-
 /-- **$R_h(n)$ is at most $n$.** For all natural numbers $h$ and $n$, let $R_h(n)$ be the largest
 size of a $B_h$-set contained in $\{1, \dots, n\}$, or $0$ if there is no such set (for example
 when $h = 0$ or $n = 0$). Then $R_h(n) \le n$.
@@ -83,8 +76,13 @@ contained in $\{1\}$ equals $1$.
 Source: Kevin O'Bryant, *Constructing Thick `B_h`-Sets*, Journal of Integer Sequences 27
 (2024), Article 24.1.2, the definition of `R_h(n)` before Theorem 5. -/
 public theorem bhMaxCard_one {h : ℕ} (hh : 0 < h) : bhMaxCard h 1 = 1 := by
+  have hs : AdditiveCombinatorics.IsBhSet ({1} : Set ℕ) h := by
+    refine ⟨Set.singleton_nonempty 1, hh, ?_⟩
+    intro l₁ l₂ h₁ h₂ len₁ len₂ _ _ _
+    rw [List.eq_replicate_iff.2 ⟨len₁, fun x hx => h₁ x hx⟩,
+      List.eq_replicate_iff.2 ⟨len₂, fun x hx => h₂ x hx⟩]
   refine le_antisymm (bhMaxCard_le h 1) ?_
-  refine le_csSup ⟨1, ?_⟩ ⟨{1}, by simp, by simpa using isBhSet_singleton hh 1, rfl⟩
+  refine le_csSup ⟨1, ?_⟩ ⟨{1}, by simp, by simpa using hs, rfl⟩
   rintro k ⟨A, hA, -, rfl⟩
   simpa using Finset.card_le_card hA
 
@@ -95,11 +93,16 @@ exactly one element is $1$; that is, $R_h^{-1}(1) = 1$.
 Source: Kevin O'Bryant, *Constructing Thick `B_h`-Sets*, Journal of Integer Sequences 27
 (2024), Article 24.1.2, the paragraph before Theorem 7 ("Clearly, `R_h⁻¹(1) = 1`"). -/
 public theorem bhMinLength_one {h : ℕ} (hh : 0 < h) : bhMinLength h 1 = 1 := by
+  have hs : AdditiveCombinatorics.IsBhSet ({1} : Set ℕ) h := by
+    refine ⟨Set.singleton_nonempty 1, hh, ?_⟩
+    intro l₁ l₂ h₁ h₂ len₁ len₂ _ _ _
+    rw [List.eq_replicate_iff.2 ⟨len₁, fun x hx => h₁ x hx⟩,
+      List.eq_replicate_iff.2 ⟨len₂, fun x hx => h₂ x hx⟩]
   refine le_antisymm
-    (Nat.sInf_le ⟨{1}, by simp, by simpa using isBhSet_singleton hh 1, rfl⟩) ?_
+    (Nat.sInf_le ⟨{1}, by simp, by simpa using hs, rfl⟩) ?_
   rw [Nat.one_le_iff_ne_zero, Ne, bhMinLength, Nat.sInf_eq_zero, not_or]
   refine ⟨?_, Set.nonempty_iff_ne_empty.1
-    ⟨1, {1}, by simp, by simpa using isBhSet_singleton hh 1, rfl⟩⟩
+    ⟨1, {1}, by simp, by simpa using hs, rfl⟩⟩
   rintro ⟨A, hA, -, hcard⟩
   have : A = ∅ := by simpa using hA
   simp [this] at hcard

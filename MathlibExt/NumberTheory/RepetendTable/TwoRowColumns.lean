@@ -83,6 +83,25 @@ theorem repetend_digit_diff_of_columns_eq (n L b b' i j : ℕ) :
   simp only [D]
   omega
 
+/-- Let $1 < n$, let $b$ be coprime to $n$ with multiplicative order $L$ modulo $n$, and let $k$ be
+coprime to $L$. Then $b^k \bmod n$ is a row of the repetend table of length $L$: it lies in
+$[1, n)$, is coprime to $n$ and has multiplicative order $L$ modulo $n$. Moreover it is congruent
+to $b^k$ modulo $n$. -/
+private lemma pow_mod_mem_rows {n L b : ℕ} (k : ℕ) (hn : 1 < n) (hbC : Nat.Coprime b n)
+    (hbO : orderOf (b : ZMod n) = L) (hk : Nat.Coprime L k) :
+    b ^ k % n ∈ (Finset.Ico 1 n).filter (fun c => Nat.Coprime c n ∧ orderOf (c : ZMod n) = L) ∧
+      ((b ^ k % n : ℕ) : ZMod n) = (b : ZMod n) ^ k := by
+  have hcast : ((b ^ k % n : ℕ) : ZMod n) = (b : ZMod n) ^ k := by
+    rw [ZMod.natCast_mod, Nat.cast_pow]
+  have hC : Nat.Coprime (b ^ k % n) n :=
+    (ZMod.coprime_mod_iff_coprime (b ^ k) n).2 (hbC.pow_left k)
+  have hpos : 1 ≤ b ^ k % n := Nat.pos_of_ne_zero fun h => by
+    rw [h, Nat.coprime_zero_left] at hC
+    omega
+  have hO : orderOf ((b ^ k % n : ℕ) : ZMod n) = L := by
+    rw [hcast, Nat.Coprime.orderOf_pow (hbO ▸ hk), hbO]
+  exact ⟨Finset.mem_filter.mpr ⟨Finset.mem_Ico.mpr ⟨hpos, Nat.mod_lt _ (by omega)⟩, hC, hO⟩, hcast⟩
+
 /-- **Two-row repetend tables of length $3$ have no matched columns.** For a natural number $n$,
 let the rows be the integers $b$ with $1 \le b < n$, $\gcd(b, n) = 1$ and multiplicative order $3$
 modulo $n$, and let column $j$ be the multiset of the digits $\lfloor b^{j+1}/n \rfloor \bmod b$
@@ -109,18 +128,8 @@ theorem repetend_columns_ne_of_card_two_of_three (n : ℕ) :
   -- Squaring preserves order three and gives a different row.
   let b' := b ^ 2 % n
   have hb'pow : b ^ 2 % n = b' := rfl
-  have hb'cast : (b' : ZMod n) = (b : ZMod n) ^ 2 := by
-    rw [← hb'pow, ZMod.natCast_mod, Nat.cast_pow]
-  have hb'O : orderOf (b' : ZMod n) = 3 := by
-    have hc : Nat.Coprime (orderOf (b : ZMod n)) 2 := by rw [hbO]; decide
-    rw [hb'cast, hc.orderOf_pow, hbO]
-  have hb'C : Nat.Coprime b' n := by
-    apply (ZMod.isUnit_iff_coprime b' n).mp
-    rw [hb'cast]
-    exact ((ZMod.isUnit_iff_coprime b n).mpr hbC).pow 2
-  have hb'n : b' < n := Nat.mod_lt _ (by omega)
-  have hb' : b' ∈ B :=
-    Finset.mem_filter.mpr ⟨Finset.mem_Ico.mpr ⟨by have := habove b' hb'O; omega, hb'n⟩, hb'C, hb'O⟩
+  obtain ⟨hb', hb'cast⟩ : b' ∈ B ∧ (b' : ZMod n) = (b : ZMod n) ^ 2 :=
+    pow_mod_mem_rows 2 hn hbC hbO (by decide)
   have hcube : (b : ZMod n) ^ 3 = 1 := hbO ▸ pow_orderOf_eq_one (b : ZMod n)
   have hne : b ≠ b' := by
     intro he
@@ -227,22 +236,10 @@ public theorem repetend_columns_ne_of_card_two_of_four (n : ℕ) :
   obtain ⟨hb₁, hbN⟩ := Finset.mem_Ico.mp hbI
   have hn : 1 < n := by omega
   let c := b ^ 3 % n
-  have hcCast : (c : ZMod n) = (b : ZMod n) ^ 3 := by
-    simp [c, ZMod.natCast_mod]
-  have hcN : c < n := Nat.mod_lt _ (by omega)
-  have hcCop : Nat.Coprime c n := (ZMod.isUnit_iff_coprime c n).mp <| by
-    rw [hcCast]
-    exact ((ZMod.isUnit_iff_coprime b n).mpr hbCop).pow _
-  have hc₁ : 1 ≤ c := by
-    by_contra! h
-    rw [show c = 0 by omega, Nat.coprime_zero_left] at hcCop
-    omega
-  have hcOrd : orderOf (c : ZMod n) = 4 := by
-    rw [hcCast, Nat.Coprime.orderOf_pow]
-    · exact hbOrd
-    · rw [hbOrd]
-      decide
-  have hc : c ∈ B := Finset.mem_filter.mpr ⟨Finset.mem_Ico.mpr ⟨hc₁, hcN⟩, hcCop, hcOrd⟩
+  obtain ⟨hc, hcCast⟩ : c ∈ B ∧ (c : ZMod n) = (b : ZMod n) ^ 3 :=
+    pow_mod_mem_rows 3 hn hbCop hbOrd (by decide)
+  obtain ⟨hcI, hcCop, -⟩ := Finset.mem_filter.mp hc
+  obtain ⟨hc₁, hcN⟩ := Finset.mem_Ico.mp hcI
   have hb₂ : 2 ≤ b := by
     by_contra! h
     rw [show b = 1 by omega, Nat.cast_one, orderOf_one] at hbOrd

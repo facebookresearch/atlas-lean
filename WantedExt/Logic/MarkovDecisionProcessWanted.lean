@@ -59,7 +59,7 @@ def History {S A AP : Type*} [Fintype S] [Fintype A]
 
 instance {S A AP : Type*} [Fintype S] [Fintype A] (M : MDP S A AP) :
     Countable (History M) :=
-  inferInstanceAs (Countable {p : S × List (A × S) // Legal M p.1 p.2})
+  Subtype.countable
 
 def History.origin {S A AP : Type*} [Fintype S] [Fintype A]
     {M : MDP S A AP} (ρ : History M) : S :=

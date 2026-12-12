@@ -26,16 +26,11 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.RobotFlowShopThreeMachinesWeightedTardinessWanted
+public import CSLibExt.Complexity.NPComplete.RobotFlowShopThreeMachinesUnitReleaseCompletionDefs
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.RobotFlowShopThreeMachinesUnitReleaseCompletion
-
-open RobotFlowShopThreeMachinesWeightedTardiness
-  (RobotFlowShopThreeMachinesWeightedTardinessInstance Job IsRobotSchedule)
 
 /-!
 # ROBOT FLOW SHOP, TOTAL COMPLETION TIME WITH RELEASE DATES `F3;R1|p_ij=1;t_ik;r_i|ΣC_i`
@@ -81,30 +76,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- The release date `r_i` of job `i`: the third entry of its tuple `(t_i1, t_i2, r_i, w_i)`. -/
-def releaseDate (i : RobotFlowShopThreeMachinesWeightedTardinessInstance) (j : Job i) : ℕ :=
-  (i.1.get j).2.2.1
-
-/-- Well-formedness of an instance: every job has weight `1`. -/
-def WellFormed (i : RobotFlowShopThreeMachinesWeightedTardinessInstance) : Prop :=
-  ∀ x ∈ i.1, x.2.2.2 = 1
-
-/-- Some single-robot schedule starts every job on `M_1` no earlier than its release date and
-has `∑_j w_j C_j ≤ K`, where `C_j = f j + 1`. -/
-def RobotFlowShopThreeMachinesUnitReleaseCompletionFeasible
-    (i : RobotFlowShopThreeMachinesWeightedTardinessInstance) : Prop :=
-  ∃ a b c e f, IsRobotSchedule i a b c e f ∧ (∀ j, releaseDate i j ≤ a j) ∧
-    ∑ j, (i.1.get j).2.2.2 * (f j + 1) ≤ i.2
-
-open Classical in
-/-- `F3;R1|p_ij=1;t_ik;r_i|ΣC_i` as a decision problem over bitstrings. -/
-noncomputable def robotFlowShopThreeMachinesUnitReleaseCompletionDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := RobotFlowShopThreeMachinesWeightedTardinessInstance) x with
-  | some i => decide (WellFormed i ∧ RobotFlowShopThreeMachinesUnitReleaseCompletionFeasible i)
-  | none => false
 
 /-- **ROBOT FLOW SHOP, TOTAL COMPLETION TIME WITH RELEASE DATES `F3;R1|p_ij=1;t_ik;r_i|ΣC_i`
 belongs to NP.** A yes-instance has a polynomially bounded certificate checkable in polynomial

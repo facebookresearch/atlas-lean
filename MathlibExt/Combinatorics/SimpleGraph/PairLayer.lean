@@ -6,6 +6,18 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/-
+Portions of this file are adapted from:
+
+`CompactnessAndDegeneracy.lean`, lines 11979–11981 and 12075–12076 (OpenAI, `openai/ten-proofs` at
+`94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6`):
+The source file and the applicable license files name no copyright holder.
+Licensed under the Apache License, Version 2.0
+(https://www.apache.org/licenses/LICENSE-2.0). Authors: OpenAI.
+Adapted portions: the type definitions `PairLayer` and `PairLayerVertex` (from `PairLayer` and
+`PairVertex`); the graph, its instances and all proofs are written independently.
+-/
+
 module
 
 public import Mathlib.Combinatorics.SimpleGraph.Bipartite
@@ -56,7 +68,8 @@ count vertices.
 * The pair-layer constructors, parents and adjacency in `CompactnessAndDegeneracy.lean`, lines
   11979–12153, of openai/ten-proofs at commit `94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6`:
   <https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/CompactnessAndDegeneracy.lean#L11979-L12153>.
-  This file formalizes the construction independently.
+  This file formalizes the construction independently, apart from the type definitions
+  `PairLayer` and `PairLayerVertex`, adapted from it (see the notice at the top of the file).
 -/
 
 @[expose] public section

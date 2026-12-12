@@ -332,6 +332,17 @@ noncomputable def triangularOuterInnerSig
 
 /-! ## D. Covariance bounds and the differential inequality -/
 
+/-- For a nonnegative function `S` on a nonempty finite type and `1 ≤ n`, the OSSS denominator
+`2 (1 + max_x S x) / n` is positive. -/
+private lemma osss_denom_pos {V : Type*} [Fintype V]
+    (hne : (Finset.univ : Finset V).Nonempty) (S : V → Real) (hS : ∀ x, 0 ≤ S x)
+    (n : Nat) (hn : 1 ≤ n) :
+    0 < 2 * (1 + Finset.univ.sup' hne S) / (n : Real) := by
+  have hM : 0 ≤ Finset.univ.sup' hne S :=
+    (hS hne.choose).trans (Finset.le_sup' S (Finset.mem_univ _))
+  have hnR : 0 < (n : Real) := by exact_mod_cast hn
+  positivity
+
 open scoped Classical in
 lemma triangularOuterInnerDenom_pos
     (n : Nat) (hn : 1 ≤ n) (q beta : Real)
@@ -340,10 +351,6 @@ lemma triangularOuterInnerDenom_pos
   let mu := FK.activeBCProb (triangularBoxGraph (2 * n))
     (triangularBoxBoundaryGraph (2 * n))
     (FK.betaParams (fun _ => 1) beta) q
-  let M := (Finset.univ : Finset (TriangularBoxVertex n)).sup'
-    ⟨triangularBoxRoot n, Finset.mem_univ _⟩
-    (fun x => ∑ k : ↑(Finset.Icc 1 n),
-      triangularOuterInnerConn n q beta x k)
   have hq0 : 0 < q := zero_lt_one.trans_le hq
   have hmu0 : ∀ omega, 0 ≤ mu omega := fun omega =>
     (FK.activeBCProb_pos _ _
@@ -353,20 +360,10 @@ lemma triangularOuterInnerDenom_pos
     intro x k
     unfold triangularOuterInnerConn
     exact RevealmentTranslation.mean_indicator_nonneg hmu0 _
-  have hM : 0 ≤ M := by
-    let x : TriangularBoxVertex n := triangularBoxRoot n
-    have hx : x ∈ (Finset.univ : Finset (TriangularBoxVertex n)) := Finset.mem_univ _
-    have hx0 : 0 ≤ ∑ k : ↑(Finset.Icc 1 n),
-        triangularOuterInnerConn n q beta x k :=
-      Finset.sum_nonneg fun k _ => hconn0 x k
-    exact hx0.trans (Finset.le_sup'
-      (fun y => ∑ k : ↑(Finset.Icc 1 n),
-        triangularOuterInnerConn n q beta y k) hx)
-  have hnR : 0 < (n : Real) := by
-    exact_mod_cast (lt_of_lt_of_le Nat.zero_lt_one hn)
   unfold triangularOuterInnerDenom
-  change 0 < 2 * (1 + M) / (n : Real)
-  positivity
+  exact osss_denom_pos _
+    (fun x => ∑ k : ↑(Finset.Icc 1 n), triangularOuterInnerConn n q beta x k)
+    (fun x => Finset.sum_nonneg fun k _ => hconn0 x k) n hn
 
 open scoped Classical in
 lemma triangular_outer_inner_hcov
@@ -426,6 +423,23 @@ lemma triangular_outer_inner_hcov
     n hn D hD hsum
   exact hmain
 
+/-- For a function `S` on a nonempty finite type, `1 ≤ n` and any two points `u, v`, the sum
+`S u + S v` is at most `#[1, n]` times the OSSS denominator `2 (1 + max_x S x) / n`. -/
+private lemma add_le_card_Icc_mul_osss_denom {V : Type*} [Fintype V]
+    (hne : (Finset.univ : Finset V).Nonempty) (S : V → Real) (n : Nat) (hn : 1 ≤ n)
+    (u v : V) :
+    S u + S v ≤
+      (Fintype.card (↑(Finset.Icc 1 n)) : Real) *
+        (2 * (1 + Finset.univ.sup' hne S) / (n : Real)) := by
+  have hu := Finset.le_sup' S (Finset.mem_univ u)
+  have hv := Finset.le_sup' S (Finset.mem_univ v)
+  have hnR : 0 < (n : Real) := by exact_mod_cast hn
+  have hcard : (Fintype.card (↑(Finset.Icc 1 n)) : Real) = n := by
+    rw [Fintype.card_coe, Nat.card_Icc]
+    norm_num
+  rw [hcard, mul_div_cancel₀ _ hnR.ne']
+  linarith
+
 open scoped Classical in
 lemma triangular_outer_inner_hcov_geom
     (n : Nat) (hn : 1 ≤ n) (q beta : Real)
@@ -445,27 +459,7 @@ lemma triangular_outer_inner_hcov_geom
     (fun x => ∑ k : ↑(Finset.Icc 1 n),
       triangularOuterInnerConn n q beta x k)
   let D := 2 * (1 + M) / (n : Real)
-  have hq0 : 0 < q := zero_lt_one.trans_le hq
-  have hmu0 : ∀ omega, 0 ≤ mu omega := fun omega =>
-    (FK.activeBCProb_pos _ _
-      (FK.betaParams_pos (fun _ => by norm_num) hbeta)
-      (FK.betaParams_lt_one (fun _ => 1) beta) hq0 omega).le
-  have hconn0 : ∀ x k, 0 ≤ triangularOuterInnerConn n q beta x k := by
-    intro x k
-    unfold triangularOuterInnerConn
-    exact RevealmentTranslation.mean_indicator_nonneg hmu0 _
-  have hM : 0 ≤ M := by
-    let x : TriangularBoxVertex n := triangularBoxRoot n
-    have hx : x ∈ (Finset.univ : Finset (TriangularBoxVertex n)) := Finset.mem_univ _
-    have hx0 : 0 ≤ ∑ k : ↑(Finset.Icc 1 n),
-        triangularOuterInnerConn n q beta x k :=
-      Finset.sum_nonneg fun k _ => hconn0 x k
-    exact hx0.trans (Finset.le_sup'
-      (fun y => ∑ k : ↑(Finset.Icc 1 n),
-        triangularOuterInnerConn n q beta y k) hx)
-  have hnR : 0 < (n : Real) := by
-    exact_mod_cast (lt_of_lt_of_le Nat.zero_lt_one hn)
-  have hD : 0 < D := by dsimp [D]; positivity
+  have hD : 0 < D := triangularOuterInnerDenom_pos n hn q beta hq hbeta
   have hsum : ∀ e : (triangularBoxGraph n).edgeSet,
       (∑ k : ↑(Finset.Icc 1 n),
         (Lindeberg.mean mu (fun omega => if ConnOpenSet
@@ -480,31 +474,10 @@ lemma triangular_outer_inner_hcov_geom
           then (1 : Real) else 0))) ≤
         (Fintype.card (↑(Finset.Icc 1 n)) : Real) * D := by
     intro e
-    have hu := Finset.le_sup'
-      (fun x => ∑ k : ↑(Finset.Icc 1 n),
-        triangularOuterInnerConn n q beta x k)
-      (Finset.mem_univ (triangularBoxEndU n e))
-    have hv := Finset.le_sup'
-      (fun x => ∑ k : ↑(Finset.Icc 1 n),
-        triangularOuterInnerConn n q beta x k)
-      (Finset.mem_univ (triangularBoxEndV n e))
-    have hcard : (Fintype.card (↑(Finset.Icc 1 n)) : Real) = n := by
-      rw [Fintype.card_coe, Nat.card_Icc]
-      norm_num
     rw [Finset.sum_add_distrib]
-    change
-      (∑ k : ↑(Finset.Icc 1 n),
-          triangularOuterInnerConn n q beta (triangularBoxEndU n e) k) +
-        (∑ k : ↑(Finset.Icc 1 n),
-          triangularOuterInnerConn n q beta (triangularBoxEndV n e) k) ≤
-        (Fintype.card (↑(Finset.Icc 1 n)) : Real) * D
-    calc
-      _ ≤ M + M := add_le_add hu hv
-      _ ≤ (Fintype.card (↑(Finset.Icc 1 n)) : Real) * D := by
-        rw [hcard]
-        dsimp [D]
-        rw [mul_div_cancel₀ _ hnR.ne']
-        linarith
+    exact add_le_card_Icc_mul_osss_denom _
+      (fun x => ∑ k : ↑(Finset.Icc 1 n), triangularOuterInnerConn n q beta x k)
+      n hn (triangularBoxEndU n e) (triangularBoxEndV n e)
   have hmain := triangular_outer_inner_hcov n hn q beta D hq hbeta hD
     (by simpa [mu] using hsum)
   simpa [triangularOuterInnerDenom, mu, M, D] using hmain
@@ -622,17 +595,9 @@ lemma triangularBox_differential_inequality
           (FK.betaParams_pos (fun _ => by norm_num) hbeta)
           (FK.betaParams_lt_one (fun _ => 1) beta)
           (zero_lt_one.trans_le hq) omega).le
-  have hM : 0 ≤ M := by
-    let x : TriangularBoxVertex n := triangularBoxRoot n
-    have hx : x ∈ (Finset.univ : Finset (TriangularBoxVertex n)) := Finset.mem_univ _
-    have hx0 : 0 ≤ ∑ k : ↑(Finset.Icc 1 n),
-        triangularBoxConnMass n q beta x k :=
-      Finset.sum_nonneg fun k _ => hconn0 x k
-    exact hx0.trans
-      (Finset.le_sup' (fun y => ∑ k : ↑(Finset.Icc 1 n),
-        triangularBoxConnMass n q beta y k) hx)
-  have hnR : 0 < (n : Real) := by exact_mod_cast (lt_of_lt_of_le Nat.zero_lt_one hn)
-  have hD : 0 < D := by dsimp [D]; positivity
+  have hD : 0 < D := osss_denom_pos _
+    (fun x => ∑ k : ↑(Finset.Icc 1 n), triangularBoxConnMass n q beta x k)
+    (fun x => Finset.sum_nonneg fun k _ => hconn0 x k) n hn
   have hsum : ∀ e : (triangularBoxGraph n).edgeSet,
       (∑ k : ↑(Finset.Icc 1 n),
         (Lindeberg.mean mu (fun omega => if ConnOpenSet
@@ -643,29 +608,10 @@ lemma triangularBox_differential_inequality
           (triangularBoxEndV n e) (triangularBoxShell n k) then 1 else 0))) ≤
         (Fintype.card (↑(Finset.Icc 1 n)) : Real) * D := by
     intro e
-    have hu := Finset.le_sup' (fun x => ∑ k : ↑(Finset.Icc 1 n),
-      triangularBoxConnMass n q beta x k)
-      (Finset.mem_univ (triangularBoxEndU n e))
-    have hv := Finset.le_sup' (fun x => ∑ k : ↑(Finset.Icc 1 n),
-      triangularBoxConnMass n q beta x k)
-      (Finset.mem_univ (triangularBoxEndV n e))
-    have hcard : (Fintype.card (↑(Finset.Icc 1 n)) : Real) = n := by
-      rw [Fintype.card_coe, Nat.card_Icc]
-      norm_num
     rw [Finset.sum_add_distrib]
-    change
-      (∑ k : ↑(Finset.Icc 1 n),
-          triangularBoxConnMass n q beta (triangularBoxEndU n e) k) +
-        (∑ k : ↑(Finset.Icc 1 n),
-          triangularBoxConnMass n q beta (triangularBoxEndV n e) k) ≤
-        (Fintype.card (↑(Finset.Icc 1 n)) : Real) * D
-    calc
-      _ ≤ M + M := add_le_add hu hv
-      _ ≤ (Fintype.card (↑(Finset.Icc 1 n)) : Real) * D := by
-        rw [hcard]
-        dsimp [D]
-        rw [mul_div_cancel₀ _ hnR.ne']
-        linarith
+    exact add_le_card_Icc_mul_osss_denom _
+      (fun x => ∑ k : ↑(Finset.Icc 1 n), triangularBoxConnMass n q beta x k)
+      n hn (triangularBoxEndU n e) (triangularBoxEndV n e)
   obtain ⟨c, hc, hmain⟩ := activeBC_openCross_differential_inequality
     (triangularBoxGraph n) (triangularBoxBoundaryGraph n) (fun _ => 1)
     (fun _ => by norm_num) q beta beta0 hq hbeta hbeta0

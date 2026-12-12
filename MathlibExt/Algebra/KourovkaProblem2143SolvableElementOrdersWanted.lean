@@ -40,6 +40,7 @@ Clause list for the conjecture (hypotheses, side conditions, quantifier domains)
 4. Conclusion: `G` is solvable — `Group.IsSolvable G`.
 
 The `Prop` below is the universal implication (1)–(3) ⇒ (4) over `G` and `k`.
+UnsolvedMath record `KOU-21.43`, dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 -/
 
 /-- Kourovka Notebook Problem 21.43 [KOU-21.43] (New Problems, 21st issue, 2026):

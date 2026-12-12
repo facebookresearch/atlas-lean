@@ -79,8 +79,9 @@ theorem tent_le_one (x : ℝ) (hx0 : 0 ≤ x) (hx1 : x ≤ 1) : tent x ≤ 1 := 
 $\mathrm{tent}(x) = \mathrm{relu}(2\,\mathrm{relu}(x) - 4\,\mathrm{relu}(x - 1/2))$, where
 $\mathrm{relu}(t) = \max(t, 0)$ is the ReLU.
 
-Source: M. Telgarsky, Deep learning theory lecture notes, https://mjt.cs.illinois.edu/dlt/, Section
-5, Remark 5.3, for the construction with two inner units on $[0, 1]$. -/
+Source: M. Telgarsky, Deep learning theory lecture notes, version 2021-10-27 v0.0-e7150f2d (alpha),
+https://mjt.cs.illinois.edu/dlt/index.pdf, Section 5.1, Remark 5.3, for the construction with two
+inner units on $[0, 1]$. -/
 theorem tent_eq_relu (x : ℝ) :
     tent x = relu (2 * relu x - 4 * relu (x - 1 / 2)) := by
   rcases le_total x 1 with hx1 | hx1
@@ -138,9 +139,10 @@ theorem tent_one_sub (x : ℝ) (hx0 : 0 ≤ x) (hx1 : x ≤ 1) :
 /-- **Iterated tent map via the fractional part.** For every natural $k$ and $0 \le x \le 1$, the
 $(k+1)$-fold tent iterate at $x$ equals the tent map at the fractional part of $2^k x$.
 
-Source: M. Telgarsky, Deep learning theory lecture notes, https://mjt.cs.illinois.edu/dlt/, Section
-5, Proposition 5.1, whose proof treats $x \in [0, 1]$; after M. Telgarsky, "Benefits of depth in
-neural networks", COLT 2016. -/
+Source: M. Telgarsky, Deep learning theory lecture notes, version 2021-10-27 v0.0-e7150f2d (alpha),
+https://mjt.cs.illinois.edu/dlt/index.pdf, Section 5.1, Proposition 5.1, whose proof treats
+$x \in [0, 1]$; after M. Telgarsky, "Benefits of depth in neural networks", COLT 2016,
+arXiv:1602.04485, Lemma 3.11. -/
 theorem tentIter_succ_eq_tent_fract (k : ℕ) (x : ℝ) (hx0 : 0 ≤ x)
     (hx1 : x ≤ 1) :
     tentIter (k + 1) x = tent (Int.fract ((2 : ℝ) ^ k * x)) := by
@@ -231,9 +233,10 @@ noncomputable def tentNet : Net tentWidths where
 output of the first $2k$ layers of the tent network on input $x$ is the $k$-fold tent iterate at
 $x$.
 
-Source: M. Telgarsky, Deep learning theory lecture notes, https://mjt.cs.illinois.edu/dlt/, Section
-5, Theorem 5.1, for the construction at $k = L^2 + 2$, $L \ge 2$; after M. Telgarsky, "Benefits of
-depth in neural networks", COLT 2016. -/
+Source: M. Telgarsky, Deep learning theory lecture notes, version 2021-10-27 v0.0-e7150f2d (alpha),
+https://mjt.cs.illinois.edu/dlt/index.pdf, Section 5.2, Theorem 5.1, for the computation part of its
+construction, at $k = L^2 + 2$ with $L \ge 2$; after M. Telgarsky, "Benefits of depth in neural
+networks", COLT 2016, arXiv:1602.04485, Lemma 3.11 and Corollary 3.9. -/
 theorem tentNet_forward (k : ℕ) (x : ℝ) :
     (tentNet.forward (2 * k) (single x)) 0 = tentIter k x := by
   induction k with

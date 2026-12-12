@@ -235,27 +235,35 @@ noncomputable def partialTotalSpectralAbutmentHomologyIso (n : ℕ) :
       ComplexShape.embeddingDownNat rfl
 
 set_option backward.isDefEq.respectTransparency false in
-/-- The finite-stage spectral homology coordinates are natural in the stage. -/
-@[reassoc]
-theorem partialTotalSpectralStepHomologyIso_hom_naturality
-    (n : ℕ) {p p' : ℕ} (h : p ≤ p') :
-    (B.partialTotalSpectralObject.H (-(n : ℤ))).map
-        (B.partialTotalSpectralStepArrow h) ≫
-      (B.partialTotalSpectralStepHomologyIso n p').hom =
-    (B.partialTotalSpectralStepHomologyIso n p).hom ≫
-      HomologicalComplex.homologyMap (B.partialTotalMap h) n := by
+/-- For stages `⊥ ≤ s ≤ t`, the spectral `H` map induced by the interval
+morphism `[⊥, s] ⟶ [⊥, t]` becomes, in the H-object and zero-source
+mapping-cone homology coordinates, homology of the filtration map from stage
+`s` to stage `t`. -/
+private theorem partialTotalSpectralObjectH_map_bottomInterval
+    (k : ℤ) {s t : EInt} (hs : ⊥ ≤ s) (ht : ⊥ ≤ t) (hst : s ≤ t) :
+    (B.partialTotalSpectralObject.H k).map
+        (ComposableArrows.homMk₁ (𝟙 _) (homOfLE hst) (by subsingleton) :
+          ComposableArrows.mk₁ (homOfLE hs) ⟶
+            ComposableArrows.mk₁ (homOfLE ht)) ≫
+      (B.partialTotalSpectralObjectHObjIso k ht).hom ≫
+      (CochainComplex.mappingConeZeroSourceHomologyIso
+        (B.partialTotalCochainFiltration.map (homOfLE ht))
+        B.isZero_partialTotalCochainFiltration_obj_bot k).hom =
+    (B.partialTotalSpectralObjectHObjIso k hs).hom ≫
+      (CochainComplex.mappingConeZeroSourceHomologyIso
+        (B.partialTotalCochainFiltration.map (homOfLE hs))
+        B.isZero_partialTotalCochainFiltration_obj_bot k).hom ≫
+      HomologicalComplex.homologyMap
+        (B.partialTotalCochainFiltration.map (homOfLE hst)) k := by
   let F := B.partialTotalCochainFiltration
-  let h₀ : (⊥ : EInt) ≤ ((p : ℤ) : EInt) := by simp
-  let h₁ : (⊥ : EInt) ≤ ((p' : ℤ) : EInt) := by simp
-  let hpp : ((p : ℤ) : EInt) ≤ ((p' : ℤ) : EInt) := by
-    simpa using h
-  let α := B.partialTotalSpectralStepArrow h
-  let f := B.partialTotalCochainFiltrationBottomStageMap p
-  let f' := B.partialTotalCochainFiltrationBottomStageMap p'
-  let stageMap := F.map (homOfLE hpp)
+  let α : ComposableArrows.mk₁ (homOfLE hs) ⟶
+      ComposableArrows.mk₁ (homOfLE ht) :=
+    ComposableArrows.homMk₁ (𝟙 _) (homOfLE hst) (by subsingleton)
+  let f := F.map (homOfLE hs)
+  let f' := F.map (homOfLE ht)
+  let stageMap := F.map (homOfLE hst)
   have hcomm : f ≫ stageMap = 𝟙 _ ≫ f' := by
-    dsimp only [f, f', stageMap,
-      partialTotalCochainFiltrationBottomStageMap]
+    dsimp only [f, f', stageMap]
     rw [Category.id_comp, ← F.map_comp]
     apply F.congr_map
     subsingleton
@@ -267,25 +275,39 @@ theorem partialTotalSpectralStepHomologyIso_hom_naturality
     congr 2
     · change F.map (𝟙 _) = 𝟙 _
       exact F.map_id _
-  have hH := B.partialTotalSpectralObjectHObjIso_hom_naturality
-    (-(n : ℤ)) h₀ h₁ α
+  have hH := B.partialTotalSpectralObjectHObjIso_hom_naturality k hs ht α
   have hCone :=
     CochainComplex.mappingConeZeroSourceHomologyIso_hom_naturality
       f f' B.isZero_partialTotalCochainFiltration_obj_bot
       B.isZero_partialTotalCochainFiltration_obj_bot
-      (𝟙 _) stageMap hcomm (-(n : ℤ))
+      (𝟙 _) stageMap hcomm k
   have hConeRaw :
       HomologicalComplex.homologyMap
           ((HomotopyCategory.composableArrowsFunctor C).map
-            ((F.mapComposableArrows 1).map α)) (-(n : ℤ)) ≫
+            ((F.mapComposableArrows 1).map α)) k ≫
           (CochainComplex.mappingConeZeroSourceHomologyIso
-            f' B.isZero_partialTotalCochainFiltration_obj_bot
-            (-(n : ℤ))).hom =
+            f' B.isZero_partialTotalCochainFiltration_obj_bot k).hom =
         (CochainComplex.mappingConeZeroSourceHomologyIso
-          f B.isZero_partialTotalCochainFiltration_obj_bot
-          (-(n : ℤ))).hom ≫
-          HomologicalComplex.homologyMap stageMap (-(n : ℤ)) := by
+          f B.isZero_partialTotalCochainFiltration_obj_bot k).hom ≫
+          HomologicalComplex.homologyMap stageMap k := by
     simpa only [hConeMap] using hCone
+  rw [reassoc_of% hH, hConeRaw]
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The finite-stage spectral homology coordinates are natural in the stage. -/
+@[reassoc]
+theorem partialTotalSpectralStepHomologyIso_hom_naturality
+    (n : ℕ) {p p' : ℕ} (h : p ≤ p') :
+    (B.partialTotalSpectralObject.H (-(n : ℤ))).map
+        (B.partialTotalSpectralStepArrow h) ≫
+      (B.partialTotalSpectralStepHomologyIso n p').hom =
+    (B.partialTotalSpectralStepHomologyIso n p).hom ≫
+      HomologicalComplex.homologyMap (B.partialTotalMap h) n := by
+  let hpp : ((p : ℤ) : EInt) ≤ ((p' : ℤ) : EInt) := by
+    simpa using h
+  let stageMap := B.partialTotalCochainFiltration.map (homOfLE hpp)
+  have hCone := B.partialTotalSpectralObjectH_map_bottomInterval
+    (-(n : ℤ)) (by simp) (by simp) hpp
   have hStageH :
       HomologicalComplex.homologyMap stageMap (-(n : ℤ)) ≫
           (HomologicalComplex.homologyMapIso
@@ -304,10 +326,10 @@ theorem partialTotalSpectralStepHomologyIso_hom_naturality
   have hExt := HomologicalComplex.extendHomologyIso_hom_naturality
     (φ := B.partialTotalMap h) (e := ComplexShape.embeddingDownNat)
     (j := n) (j' := -(n : ℤ)) (hj' := rfl)
-  dsimp only [partialTotalSpectralStepHomologyIso, Iso.trans_hom]
+  dsimp only [partialTotalSpectralStepHomologyIso, Iso.trans_hom,
+    partialTotalSpectralStepArrow, partialTotalCochainFiltrationBottomStageMap]
   simp only [Category.assoc]
-  rw [reassoc_of% hH, reassoc_of% hConeRaw,
-    reassoc_of% hStageH, hExt]
+  rw [reassoc_of% hCone, reassoc_of% hStageH, hExt]
 
 set_option backward.isDefEq.respectTransparency false in
 /-- The finite-stage-to-abutment spectral map is ordinary homology of the
@@ -320,48 +342,10 @@ theorem partialTotalSpectralStepToAbutment_comp_iso_hom
       (B.partialTotalSpectralAbutmentHomologyIso n).hom =
     (B.partialTotalSpectralStepHomologyIso n p).hom ≫
       HomologicalComplex.homologyMap (B.partialTotalι p) n := by
-  let F := B.partialTotalCochainFiltration
-  let h₀ : (⊥ : EInt) ≤ ((p : ℤ) : EInt) := by simp
-  let h₁ : (⊥ : EInt) ≤ ⊤ := by simp
   let hpTop : ((p : ℤ) : EInt) ≤ ⊤ := by simp
-  let α := B.partialTotalSpectralStepToAbutmentArrow p
-  let f := B.partialTotalCochainFiltrationBottomStageMap p
-  let f' := B.partialTotalCochainFiltrationBottomTopMap
-  let stageMap := F.map (homOfLE hpTop)
-  have hcomm : f ≫ stageMap = 𝟙 _ ≫ f' := by
-    dsimp only [f, f', stageMap,
-      partialTotalCochainFiltrationBottomStageMap,
-      partialTotalCochainFiltrationBottomTopMap]
-    rw [Category.id_comp, ← F.map_comp]
-    apply F.congr_map
-    subsingleton
-  have hConeMap :
-      (HomotopyCategory.composableArrowsFunctor C).map
-          ((F.mapComposableArrows 1).map α) =
-        CochainComplex.mappingCone.map f f' (𝟙 _) stageMap hcomm := by
-    dsimp only [HomotopyCategory.composableArrowsFunctor]
-    congr 2
-    · change F.map (𝟙 _) = 𝟙 _
-      exact F.map_id _
-  have hH := B.partialTotalSpectralObjectHObjIso_hom_naturality
-    (-(n : ℤ)) h₀ h₁ α
-  have hCone :=
-    CochainComplex.mappingConeZeroSourceHomologyIso_hom_naturality
-      f f' B.isZero_partialTotalCochainFiltration_obj_bot
-      B.isZero_partialTotalCochainFiltration_obj_bot
-      (𝟙 _) stageMap hcomm (-(n : ℤ))
-  have hConeRaw :
-      HomologicalComplex.homologyMap
-          ((HomotopyCategory.composableArrowsFunctor C).map
-            ((F.mapComposableArrows 1).map α)) (-(n : ℤ)) ≫
-          (CochainComplex.mappingConeZeroSourceHomologyIso
-            f' B.isZero_partialTotalCochainFiltration_obj_bot
-            (-(n : ℤ))).hom =
-        (CochainComplex.mappingConeZeroSourceHomologyIso
-          f B.isZero_partialTotalCochainFiltration_obj_bot
-          (-(n : ℤ))).hom ≫
-          HomologicalComplex.homologyMap stageMap (-(n : ℤ)) := by
-    simpa only [hConeMap] using hCone
+  let stageMap := B.partialTotalCochainFiltration.map (homOfLE hpTop)
+  have hCone := B.partialTotalSpectralObjectH_map_bottomInterval
+    (-(n : ℤ)) (by simp) (by simp) hpTop
   have hStageH :
       HomologicalComplex.homologyMap stageMap (-(n : ℤ)) =
         (HomologicalComplex.homologyMapIso
@@ -378,10 +362,12 @@ theorem partialTotalSpectralStepToAbutment_comp_iso_hom
     (φ := B.partialTotalι p) (e := ComplexShape.embeddingDownNat)
     (j := n) (j' := -(n : ℤ)) (hj' := rfl)
   dsimp only [partialTotalSpectralStepHomologyIso,
-    partialTotalSpectralAbutmentHomologyIso, Iso.trans_hom]
+    partialTotalSpectralAbutmentHomologyIso, Iso.trans_hom,
+    partialTotalSpectralStepToAbutmentArrow,
+    partialTotalCochainFiltrationBottomStageMap,
+    partialTotalCochainFiltrationBottomTopMap]
   simp only [Category.assoc]
-  rw [reassoc_of% hH, reassoc_of% hConeRaw,
-    reassoc_of% hStageH, hExt]
+  rw [reassoc_of% hCone, reassoc_of% hStageH, hExt]
 
 /-- In degree `k ≤ s`, the stage-`s` partial total surjects onto total
 homology. -/
