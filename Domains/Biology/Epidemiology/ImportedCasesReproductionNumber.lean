@@ -19,8 +19,9 @@ Time is discrete. On each day `t` the incidence splits into local cases `Iˡ_t` 
 `Iⁱ_t`, both observed. For a discretized serial-interval distribution `w`, the total
 infectiousness of day `t` is `Λ_t(w) = ∑_{s=1}^{t} (Iˡ_{t-s} + Iⁱ_{t-s}) w_s`: imported cases
 infect, but they are never counted as offspring. Over the window `W_t = {t - τ, …, t}` the
-reproduction number `R_t` is constant, the local counts are independent with
-`Iˡ_k ∼ Poisson(R_t Λ_k(w))`, and the prior is `R_t ∼ Gamma(a, b)` (shape `a`, scale `b`). Given
+reproduction number `R_t` is constant, each local count `Iˡ_k` of the window is, given the counts
+of the earlier days, `Poisson(R_t Λ_k(w))`, so that their likelihood is the product of these
+Poisson masses, and the prior is `R_t ∼ Gamma(a, b)` (shape `a`, scale `b`). Given
 `w`, the posterior of `R_t` is the gamma law of shape `a + ∑_{k ∈ W_t} Iˡ_k` and scale
 `(∑_{k ∈ W_t} Λ_k(w) + 1/b)⁻¹`. Given a sample `w⁽¹⁾, …, w⁽ⁿ⁾` of serial-interval
 distributions, Thompson et al. (2019) approximate the posterior of `R_t` given both the incidence
@@ -50,10 +51,11 @@ then renormalized to sum to `1`.
 
 ## Implementation notes
 
-The posterior is stated, as in `MathlibExt.Biology.Omics.HierarchicalCountPooled`, as the density
-identity "likelihood times prior density over the marginal likelihood". On the window days of
-positive infectiousness it is `HierarchicalCountPooled.pooledPosterior_eq_gammaPDFReal` with
-exposures `Λ_k(w)`; a window day with `Λ_k(w) = 0` and `Iˡ_k > 0` makes the likelihood vanish
+The posterior is stated, as in the module `Domains.Biology.Omics.HierarchicalCountPooled`, as the
+density identity "likelihood times prior density over the marginal likelihood". On the window days
+of positive infectiousness it is
+`MathlibExt.Biology.Omics.HierarchicalCountPooled.pooledPosterior_eq_gammaPDFReal` with exposures
+`Λ_k(w)`; a window day with `Λ_k(w) = 0` and `Iˡ_k > 0` makes the likelihood vanish
 for every `R`, so the posterior needs every window day with `Λ_k(w) = 0` to have no local case.
 The window is cut at day `0` when `τ > t`. The posterior holds for all nonnegative weights `w`,
 which need not sum to `1`. Days start at `0` and `Λ_t(w)` reads the counts of day `0`, as in the
@@ -81,34 +83,36 @@ and `Iⁱ` and serial-interval weights `w`, the total infectiousness of day `t` 
 `Λ_t(w) = ∑_{s=1}^{t} (Iˡ_{t-s} + Iⁱ_{t-s}) w_s`, a sum over the counts of the days
 `0, …, t - 1` (an empty sum, `0`, for `t = 0`). Imported cases contribute to it as infectors.
 
-Source: Thompson et al. (2019), Section 2.1. -/
+Source: Thompson et al. (2019), Section 2.2. -/
 noncomputable def totalInfectiousness (Iloc Iimp : ℕ → ℕ) (w : ℕ → ℝ) (t : ℕ) : ℝ :=
   ∑ s ∈ Icc 1 t, ((Iloc (t - s) + Iimp (t - s) : ℕ) : ℝ) * w s
 
 /-- The estimation window `W_t = {t - τ, …, t}` of day `t`, cut at day `0` when `τ > t`.
 
-Source: Thompson et al. (2019), Section 2.1. -/
+Source: Thompson et al. (2019), Section 2.2; the cut at day `0` is original to this formalization.
+-/
 def window (τ t : ℕ) : Finset ℕ :=
   Icc (t - τ) t
 
 /-- **Likelihood of the local counts of a window.** For a reproduction number `R`, the likelihood
 `∏_{k ∈ W_t} e^{-R Λ_k(w)} (R Λ_k(w))^{Iˡ_k} / Iˡ_k!` of the local counts of the window `W_t`
-when they are independent with `Iˡ_k ∼ Poisson(R Λ_k(w))`; imported counts enter only through
-`Λ_k(w)`. Each factor is the Poisson mass `poissonExposureLik (Λ_k(w)) (Iˡ_k) R`.
+when each local count `Iˡ_k`, given the counts of the earlier days, is `Poisson(R Λ_k(w))`;
+imported counts enter only through `Λ_k(w)`. Each factor is the Poisson mass
+`poissonExposureLik (Λ_k(w)) (Iˡ_k) R`.
 
-Source: Thompson et al. (2019), Section 2.1. -/
+Source: Thompson et al. (2019), Section 2.2. -/
 noncomputable def windowLikelihood (Iloc Iimp : ℕ → ℕ) (w : ℕ → ℝ) (τ t : ℕ) (R : ℝ) : ℝ :=
   ∏ k ∈ window τ t, poissonExposureLik (totalInfectiousness Iloc Iimp w k) (Iloc k) R
 
 /-- The posterior shape `a + ∑_{k ∈ W_t} Iˡ_k` for the gamma prior of shape `a`.
 
-Source: Thompson et al. (2019), Section 2.1. -/
+Source: Thompson et al. (2019), Section 2.2. -/
 noncomputable def posteriorShape (a : ℝ) (Iloc : ℕ → ℕ) (τ t : ℕ) : ℝ :=
   a + ∑ k ∈ window τ t, (Iloc k : ℝ)
 
 /-- The posterior scale `(∑_{k ∈ W_t} Λ_k(w) + 1/b)⁻¹` for the gamma prior of scale `b`.
 
-Source: Thompson et al. (2019), Section 2.1. -/
+Source: Thompson et al. (2019), Section 2.2. -/
 noncomputable def posteriorScale (b : ℝ) (Iloc Iimp : ℕ → ℕ) (w : ℕ → ℝ) (τ t : ℕ) : ℝ :=
   (∑ k ∈ window τ t, totalInfectiousness Iloc Iimp w k + 1 / b)⁻¹
 
@@ -119,16 +123,18 @@ theorem totalInfectiousness_nonneg {w : ℕ → ℝ} (hw : ∀ s, 0 ≤ w s) (Il
 /-- **Conjugate posterior of the reproduction number with imported cases.** Let the prior of
 `R_t` be the gamma law of shape `a > 0` and scale `b > 0` (rate `1/b`), let `w_s ≥ 0` be
 serial-interval weights (a serial-interval distribution, with `w_0 = 0` and `∑_s w_s = 1`, is one
-case), and let the local counts of the window `W_t = {t - τ, …, t}` be independent with
-`Iˡ_k ∼ Poisson(R_t Λ_k(w))`, where `Λ_k(w)` counts local and imported cases. Suppose every window
-day with `Λ_k(w) = 0` has `Iˡ_k = 0` (otherwise the local counts have likelihood `0` for every
-`R`). Then the marginal likelihood `∫ L dGamma(a, b)` of the local counts is positive, the
-posterior density of `R_t` (likelihood times prior density over the marginal likelihood) is the
-density of the gamma law of shape `a + ∑_{k ∈ W_t} Iˡ_k` and scale
+case), and let each local count `Iˡ_k` of the window `W_t = {t - τ, …, t}`, given the counts of
+the earlier days, be `Poisson(R_t Λ_k(w))`, where `Λ_k(w)` counts local and imported cases.
+Suppose every window day with `Λ_k(w) = 0` has `Iˡ_k = 0` (otherwise the local counts have
+likelihood `0` for every `R`). Then the marginal likelihood `∫ L dGamma(a, b)` of the local counts
+is positive, the posterior density of `R_t` (likelihood times prior density over the marginal
+likelihood) is the density of the gamma law of shape `a + ∑_{k ∈ W_t} Iˡ_k` and scale
 `(∑_{k ∈ W_t} Λ_k(w) + 1/b)⁻¹` at every `R`, and that law has mean
 `(a + ∑_{k ∈ W_t} Iˡ_k) / (∑_{k ∈ W_t} Λ_k(w) + 1/b)`.
 
-Source: Thompson et al. (2019), Section 2.1. -/
+Source: Thompson et al. (2019), Section 2.2 (the gamma posterior and its shape and scale). The
+positivity of the marginal likelihood, the hypothesis on the days with `Λ_k(w) = 0` and the mean
+are derived here; allowing weights that need not sum to `1` is original to this formalization. -/
 theorem posterior_eq_gammaPDFReal {a b : ℝ} (ha : 0 < a) (hb : 0 < b) {w : ℕ → ℝ}
     (hw : ∀ s, 0 ≤ w s) (Iloc Iimp : ℕ → ℕ) (τ t : ℕ)
     (hpos : ∀ k ∈ window τ t, totalInfectiousness Iloc Iimp w k = 0 → Iloc k = 0) :
@@ -205,8 +211,9 @@ serial-interval distributions (`ws i`), the equal-weight mixture
 gamma posteriors of `R_t` given each `w⁽ⁱ⁾`. It is the zero measure when `n = 0`.
 
 Source: Thompson et al. (2019), Section 2.2, which uses this mixture as an approximation of the
-posterior of `R_t` given both the incidence and the transmission pairs; that approximation is not
-formalized here. -/
+posterior of `R_t` given both the incidence and the transmission pairs, and samples it by drawing
+`m` values of `R_t` from each component; neither the approximation nor the sampling is formalized
+here. -/
 noncomputable def posteriorMixture (a b : ℝ) (Iloc Iimp : ℕ → ℕ) (τ t : ℕ) {n : ℕ}
     (ws : Fin n → ℕ → ℝ) : Measure ℝ :=
   (n : ℝ≥0∞)⁻¹ • ∑ i, gammaMeasure (posteriorShape a Iloc τ t)
@@ -220,7 +227,8 @@ density `R ↦ (1/n) ∑_i L_i(R) π(R) / ∫ L_i dπ` with respect to Lebesgue 
 the posterior densities of `R_t` given each `w⁽ⁱ⁾`, where `L_i` is the likelihood of the local
 counts of the window for `w⁽ⁱ⁾` and `π` is the density of the prior.
 
-Source: Thompson et al. (2019), Section 2.2. -/
+Source: Thompson et al. (2019), Section 2.2 (the mixture); the density identity is derived here.
+-/
 theorem posteriorMixture_eq_withDensity {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (Iloc Iimp : ℕ → ℕ)
     (τ t : ℕ) {n : ℕ} (hn : 0 < n) (ws : Fin n → ℕ → ℝ) (hws : ∀ i s, 0 ≤ ws i s)
     (hpos : ∀ i, ∀ k ∈ window τ t, totalInfectiousness Iloc Iimp (ws i) k = 0 → Iloc k = 0) :
@@ -266,29 +274,30 @@ theorem posteriorMixture_eq_withDensity {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (I
 density `g` gives to the delay of `s ≥ 1` days, and `0` to the delay of `0` days, before
 renormalization.
 
-Source: Thompson et al. (2019), Section 2.2. -/
+Source: Thompson et al. (2019), Section 2.1. -/
 noncomputable def serialIntervalMass (g : ℝ → ℝ) (s : ℕ) : ℝ :=
   if s = 0 then 0 else ∫ x in (s - 1 / 2 : ℝ)..(s + 1 / 2), g x
 
 /-- **Discretized serial-interval distribution.** The masses `serialIntervalMass g s` of a
 continuous serial-interval density `g`, renormalized by their sum to sum to `1`.
 
-Source: Thompson et al. (2019), Section 2.2. -/
+Source: Thompson et al. (2019), Section 2.1. -/
 noncomputable def discretizedSerialInterval (g : ℝ → ℝ) (s : ℕ) : ℝ :=
   serialIntervalMass g s / ∑' u, serialIntervalMass g u
 
-/-- **The discretized serial interval is a serial-interval distribution.** Let `g ≥ 0` be
-integrable on `(1/2, ∞)` with `∫_{1/2}^∞ g > 0`. Then the masses
+/-- **The discretized serial interval is a serial-interval distribution.** Let `g ≥ 0` with
+`∫_{1/2}^∞ g > 0` (so `g` is integrable on `(1/2, ∞)`). Then the masses
 `w_s = ∫_{s-1/2}^{s+1/2} g` (`s ≥ 1`), `w_0 = 0`, sum to `∫_{1/2}^∞ g`, and the renormalized
 weights satisfy `w_0 = 0`, `w_s ≥ 0` for every `s` and `∑_s w_s = 1`.
 
-Source: Thompson et al. (2019), Section 2.2 (the discretization); that the masses sum to
+Source: Thompson et al. (2019), Section 2.1 (the discretization); that the masses sum to
 `∫_{1/2}^∞ g` is derived here. -/
 theorem hasSum_discretizedSerialInterval {g : ℝ → ℝ} (hg : ∀ x, 0 ≤ g x)
-    (hint : IntegrableOn g (Set.Ioi (1 / 2))) (hpos : 0 < ∫ x in Set.Ioi (1 / 2), g x) :
+    (hpos : 0 < ∫ x in Set.Ioi (1 / 2), g x) :
     HasSum (serialIntervalMass g) (∫ x in Set.Ioi (1 / 2), g x) ∧
     discretizedSerialInterval g 0 = 0 ∧ (∀ s, 0 ≤ discretizedSerialInterval g s) ∧
     HasSum (discretizedSerialInterval g) 1 := by
+  have hint : IntegrableOn g (Set.Ioi (1 / 2)) := Integrable.of_integral_ne_zero hpos.ne'
   set A := ∫ x in Set.Ioi (1 / 2), g x
   -- The unit cells `(n + 1/2, n + 3/2]`, `n ∈ ℕ`, tile `(1/2, ∞)`.
   set c : ℕ → Set ℝ := fun n => Set.Ioc ((n : ℝ) + 1 / 2) (n + 3 / 2) with hcdef
