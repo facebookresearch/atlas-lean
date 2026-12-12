@@ -15,3 +15,4 @@ Bayes risk, posterior expected loss and Bayes actions for decision problems with
 ## Finite unequal-cost binary risk
 
 - [Finite unequal-cost binary risk](finite-binary-risk-eq-avg-risk.md)
+- [Subjective expected utility and objective priors](subjective-expected-utility-and-objective-priors/README.md)
