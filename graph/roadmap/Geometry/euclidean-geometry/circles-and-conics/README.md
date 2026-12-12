@@ -3,6 +3,7 @@
 Configurations of circles and conics, tangency, Descartes configurations and Apollonian packings, and mathematical billiards in elliptic and polygonal tables.
 
 - [Reading guide: circles and conics](reading-guide.md)
+- [Power of a point](power-of-a-point/README.md)
 - [Homothety and spiral similarity](similarity-and-homothety/README.md)
 - [Monge's theorem](monge-s-theorem/README.md)
 - [Miquel's theorem](miquel-theorem.md)
