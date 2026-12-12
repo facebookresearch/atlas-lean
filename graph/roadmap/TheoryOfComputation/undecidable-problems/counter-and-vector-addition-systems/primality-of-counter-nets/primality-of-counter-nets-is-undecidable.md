@@ -19,7 +19,7 @@ For $1$-dimensional counter nets both problems are undecidable for a simpler rea
 
 ## Proof depends on
 
-- [Trace inclusion and trace equivalence of one-counter nets are undecidable](../trace-equivalence-of-one-counter-nets/trace-inclusion-of-one-counter-nets-is-undecidable.md)
+- [Undecidability of trace inclusion for one-counter nets](../trace-equivalence-of-one-counter-nets/undecidability-of-trace-inclusion.md)
 
 ## Expansion
 
