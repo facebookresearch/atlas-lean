@@ -47,16 +47,13 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Domains.Biology.Biophysics.GouyChapman
 public import Domains.Biology.Biophysics.GouyChapmanRescaling
 public import MathlibExt.Analysis.SpecialFunctions.GouyChapmanBridge
+public import Domains.Biology.Biophysics.GouyChapmanProfileEqZeroOfUncharged
 
 @[expose] public section
 
 namespace WantedExt.Biology.Biophysics.GouyChapmanWanted
 
 open Filter Topology Set
-
-/-- The **Gouy–Chapman profile** `Φ(X) = 2 ln((1 + g e^{-X}) / (1 - g e^{-X}))`. -/
-noncomputable def gcProfile (g X : ℝ) : ℝ :=
-  2 * Real.log ((1 + g * Real.exp (-X)) / (1 - g * Real.exp (-X)))
 
 /-- `Φ` solves the reduced planar Poisson–Boltzmann equation `Φ_XX = sinh Φ` on `[0, ∞)` with
 derivative `Φ'` (both derivatives taken within `[0, ∞)`) and decays: `Φ(X) → 0` as `X → ∞`. -/
@@ -100,14 +97,5 @@ public theorem_wanted g_eq_printed_of_pos (e ε kB T C₀ σ : ℝ) (he : 0 < e)
     reducedCharge e ε kB T C₀ σ / (2 + Real.sqrt (4 + reducedCharge e ε kB T C₀ σ ^ 2)) =
         -chargeRatio e ε kB T C₀ σ + Real.sqrt (1 + chargeRatio e ε kB T C₀ σ ^ 2) ∧
       -chargeRatio e ε kB T C₀ σ + Real.sqrt (1 + chargeRatio e ε kB T C₀ σ ^ 2) ∈ Ioo 0 1
-
-/-- **The uncharged surface** (Tokmakoff, Section 6.7): for any `e, ε, k_B, T, C₀` and `σ = 0`,
-`h = 0`, hence `g = h / (2 + √(4 + h²)) = 0` and the profile `gcProfile 0` vanishes identically.
-
-Source: Tokmakoff, Section 6.7. -/
-public theorem_wanted profile_eq_zero_of_uncharged (e ε kB T C₀ : ℝ) :
-    reducedCharge e ε kB T C₀ 0 = 0 ∧
-      reducedCharge e ε kB T C₀ 0 / (2 + Real.sqrt (4 + reducedCharge e ε kB T C₀ 0 ^ 2)) = 0 ∧
-      ∀ X, gcProfile 0 X = 0
 
 end WantedExt.Biology.Biophysics.GouyChapmanWanted
