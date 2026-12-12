@@ -7,7 +7,6 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import MathlibExt.Probability.HoeffdingBounded
 public import MathlibExt.Probability.MedianOfMeans
 public import Domains.Biology.Omics.SizeFactorNormalization
@@ -36,7 +35,7 @@ Physical Review E 69 (2004), 026113;
 J. Reichardt and S. Bornholdt, "Statistical mechanics of community detection",
 Physical Review E 74 (2006), 016110, Eqs. (2) and (10) (resolution $\gamma$, summed over
 $i \neq j$) and Eq. (16) ($\gamma = 1$), authors' copy https://arxiv.org/abs/cond-mat/0603718. -/
-public def_wanted modularity (n : ℕ) (A : Fin n → Fin n → ℝ)
+public noncomputable def modularity (n : ℕ) (A : Fin n → Fin n → ℝ)
     (_hA : ∀ i j, 0 ≤ A i j) (_hSymm : ∀ i j, A i j = A j i)
     (_hTotal : 0 < ∑ i, ∑ j, A i j)
     {Cluster : Type*} [DecidableEq Cluster] (c : Fin n → Cluster)
@@ -44,6 +43,7 @@ public def_wanted modularity (n : ℕ) (A : Fin n → Fin n → ℝ)
     let k : Fin n → ℝ := fun i => ∑ j, A i j
     let twoM : ℝ := ∑ i, ∑ j, A i j
     {Q : ℝ // Q = (1 / twoM) * ∑ i, ∑ j,
-      (A i j - γ * (k i * k j / twoM)) * (if c i = c j then 1 else 0)}
+      (A i j - γ * (k i * k j / twoM)) * (if c i = c j then 1 else 0)} :=
+  ⟨_, rfl⟩
 
 end WantedExt.Biology.ModularityWanted
