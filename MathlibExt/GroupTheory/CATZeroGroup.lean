@@ -20,7 +20,7 @@ isometric, properly discontinuous, and cocompact.
 ## References
 
 * M. R. Bridson and A. Haefliger, *Metric Spaces of Non-Positive Curvature*, Springer, 1999,
-  Definition I.8.2 and Chapter III.Γ, Section 1.
+  Definitions I.8.1–2, Remark I.8.3(1), and Exercise I.8.4(1).
 -/
 
 @[expose] public section
@@ -31,7 +31,10 @@ universe u
 
 open MathlibExt.Geometry.CATZeroSpaceShared
 
-/-- An action is cocompact if the translates of some compact set cover the whole space. -/
+/-- An action is cocompact if the translates of some compact set cover the whole space.
+
+Source: M. R. Bridson and A. Haefliger, *Metric Spaces of Non-Positive Curvature*, Springer, 1999,
+Definition I.8.1. -/
 def IsCocompactSMul (G X : Type*) [TopologicalSpace X] [SMul G X] : Prop :=
   ∃ K : Set X, IsCompact K ∧ ∀ x : X, ∃ g : G, x ∈ (fun y ↦ g • y) '' K
 
@@ -42,10 +45,11 @@ Here CAT(0) means a nonempty geodesic space satisfying the Berg--Nikolaev four-p
 `ProperlyDiscontinuousSMul` uses the compact-set formulation: for every pair of compact sets `K`
 and `L`, only finitely many group elements have a translate of `K` meeting `L`; on a proper metric
 space this is equivalent to the bounded-set formulation. Cocompactness means that every point lies
-in a translate of one compact set.
+in a translate of one compact set. For an action satisfying these conditions, properness of the
+space is automatic by Bridson--Haefliger, Exercise I.8.4(1).
 
 Source: M. R. Bridson and A. Haefliger, *Metric Spaces of Non-Positive Curvature*, Springer, 1999,
-Definition I.8.2 and Chapter III.Γ, Section 1. -/
+Definition I.8.2 and Remark I.8.3(1). -/
 def IsCATZeroGroup (G : Type u) [Group G] : Prop :=
   ∃ (X : Type u) (_ : MetricSpace X) (_ : ProperSpace X) (_ : MulAction G X),
     IsCATZero X ∧ IsIsometricSMul G X ∧ ProperlyDiscontinuousSMul G X ∧ IsCocompactSMul G X
