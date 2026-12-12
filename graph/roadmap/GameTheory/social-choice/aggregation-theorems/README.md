@@ -19,3 +19,5 @@ Theorems on aggregating many individual inputs into one collective outcome: the 
 - [Agenda](agenda.md)
 - [Atomic Agenda](atomic-agenda.md)
 - [Aggregation Predicates](aggregation-predicates.md)
+- [Welfare and Rights Aggregation](welfare-and-rights-aggregation/README.md)
+- [Strategy-Proofness and Implementation](strategy-proofness-and-implementation/README.md)
