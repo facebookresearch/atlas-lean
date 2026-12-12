@@ -134,4 +134,12 @@ example (ε μ t : ℝ) (ht : 0 < t) :
     continuousOn_const (fun _ _ => one_pos) (fun t _ => by simp)
   exact ⟨h.1, (h.2.2 t ht).1⟩
 
+/-- The same solution, observed from time `1` on, solves the Kermack–McKendrick system. -/
+example (ε μ : ℝ) :
+    MathlibExt.Biology.Epidemiology.SIR.IsSolution ε μ 1 (fun _ => 1)
+      (fun t => kermackMcKendrickInfected μ (fun _ => 1) (t + 1))
+      (fun t => 1 - 1 - kermackMcKendrickInfected μ (fun _ => 1) (t + 1)) :=
+  masterEquation_isSolution (S := fun _ => (1 : ℝ)) continuousOn_const (fun _ _ => one_pos)
+    (fun t _ => by simp) one_pos
+
 end Domains.Biology.Epidemiology.HomogeneousTreeSIR.Tests

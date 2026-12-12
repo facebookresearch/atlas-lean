@@ -8,6 +8,8 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Domains.Biology.Epidemiology.SIR
+public import Mathlib.Analysis.Calculus.Deriv.Shift
 public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 public import Mathlib.Combinatorics.SimpleGraph.Walk.Operations
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
@@ -54,7 +56,8 @@ of the source's Appendix:
   source's Corollary 1 solves the integral equation;
 * `masterEquation_kermackMcKendrick`: with no outside infection and $\gamma_t=\varepsilon
   e^{-\mu t}$ (`infectiousness_exponentialRecoveryLaw`), a solution $S$ of the master equation and
-  the infected fraction `kermackMcKendrickInfected` solve the Kermack–McKendrick equations.
+  the infected fraction `kermackMcKendrickInfected` solve the Kermack–McKendrick equations
+  (`masterEquation_isSolution`, in the form `MathlibExt.Biology.Epidemiology.SIR.IsSolution`).
 
 The statements about the model's probabilities are the wanted statements of
 `WantedExt.Biology.Epidemiology.HomogeneousTreeSIRWanted`.
@@ -727,5 +730,33 @@ theorem masterEquation_kermackMcKendrick {ε μ : ℝ} {S : ℝ → ℝ} (hS : C
   exact ⟨hSd t ht, hId, by
     refine (((hasDerivAt_const t (1 : ℝ)).sub (hSd t ht)).sub hId).congr_deriv ?_
     ring⟩
+
+
+/-- **The master equation with exponential recovery solves the Kermack–McKendrick system.**
+Under the hypotheses of `masterEquation_kermackMcKendrick`, for every $a>0$ the susceptible,
+infected and recovered fractions observed from time $a$ on, $t\mapsto(S_{t+a},I_{t+a},R_{t+a})$,
+solve the Kermack–McKendrick SIR system (`MathlibExt.Biology.Epidemiology.SIR.IsSolution`) with
+transmission rate $\varepsilon$, removal rate $\mu$ and population size $1$. The shift is needed
+because `IsSolution` asks for two-sided derivatives at every $t\ge0$, while $S$ is only
+constrained on $[0,\infty)$; `masterEquation_kermackMcKendrick` gives the equations at every
+$t>0$.
+
+Source: Gairat and Shcherbakov, arXiv:2005.04743v5, Section 3.2.2, Example 2, equations
+(36)–(38). -/
+theorem masterEquation_isSolution {ε μ : ℝ} {S : ℝ → ℝ} (hS : ContinuousOn S (Ici 0))
+    (hpos : ∀ t, 0 ≤ t → 0 < S t)
+    (hmaster : ∀ t, 0 ≤ t → Real.log (S t / S 0) =
+      -∫ u in (0 : ℝ)..t, (1 - S u) * (ε * Real.exp (-μ * (t - u))))
+    {a : ℝ} (ha : 0 < a) :
+    MathlibExt.Biology.Epidemiology.SIR.IsSolution ε μ 1 (fun t => S (t + a))
+      (fun t => kermackMcKendrickInfected μ S (t + a))
+      (fun t => 1 - S (t + a) - kermackMcKendrickInfected μ S (t + a)) := by
+  have h := (masterEquation_kermackMcKendrick hS hpos hmaster).2.2
+  refine ⟨fun t ht => ?_, fun t ht => ?_, fun t ht => ?_⟩
+  · refine ((h (t + a) (by linarith)).1.comp_add_const t a).congr_deriv ?_
+    ring
+  · refine ((h (t + a) (by linarith)).2.1.comp_add_const t a).congr_deriv ?_
+    ring
+  · exact (h (t + a) (by linarith)).2.2.comp_add_const t a
 
 end Domains.Biology.Epidemiology.HomogeneousTreeSIR

@@ -134,7 +134,8 @@ The source's equation divides by $S_0=1-p$, so $p<1$ is assumed. For constant $\
 exponential recovery time and $\lambda=0$, `masterEquation_kermackMcKendrick` proves that any
 positive continuous solution of this equation, with the infected fraction
 `kermackMcKendrickInfected` (an explicit functional of $S$) and the recovered fraction $1-S-I$,
-solves the Kermack–McKendrick equations.
+solves the Kermack–McKendrick equations (`masterEquation_isSolution` for the system
+`MathlibExt.Biology.Epidemiology.SIR.IsSolution`).
 
 Source: Gairat and Shcherbakov, arXiv:2005.04743v5, Section 3.1, Theorem 2, equations (13)–(14). -/
 theorem_wanted masterEquation {V Ω : ℕ → Type*} [∀ n, MeasurableSpace (Ω n)]
