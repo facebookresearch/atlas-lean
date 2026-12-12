@@ -7,7 +7,8 @@ classes of $G$.
 
 Proof: The irreducible characters are linearly independent and span the class functions, so
 they form a basis of that space; compare its cardinality with the known dimension of that
-space (P. Etingof et al., *Introduction to representation theory*).
+space (P. Etingof et al., *Introduction to representation theory*, arXiv:0901.0827,
+Theorem 3.5 and Corollary 3.6).
 
 ## Sources
 
