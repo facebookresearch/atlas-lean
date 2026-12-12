@@ -7,6 +7,8 @@ vertices on $S$ and with edges the same length as the sides of this pentagon.
 
 Source: Euclid, *Elements*, [Book XIII, Proposition 16](https://mathcs.clarku.edu/~djoyce/elements/bookXIII/propXIII16.html), construction and corollary.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Regular convex polytope](is-regular.md)
