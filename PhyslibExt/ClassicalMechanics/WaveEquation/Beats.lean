@@ -44,9 +44,14 @@ extreme values, and the side-band decomposition of an amplitude-modulated carrie
 
 ## iv. References
 
+OpenStax, *University Physics*, Vol. 1, §17.7 "Beats" (CC BY), Eq. (17.17) and the preceding
+equal-amplitude derivation. This is the text the statements below are attributed to.
+
 R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on Physics*, Vol. I,
 New Millennium Edition (Basic Books, 2010), §§48-1 to 48-3,
-https://www.feynmanlectures.caltech.edu/I_48.html.
+https://www.feynmanlectures.caltech.edu/I_48.html. The roadmap page cites this chapter; its
+online text was not reachable from the environment used here (HTTP 403), so nothing below is
+attributed to it.
 -/
 
 namespace PhyslibExt.ClassicalMechanics.WaveEquation.Beats
@@ -78,11 +83,14 @@ write $\Delta\omega = \omega_1 - \omega_2$ and $\Delta k = k_1 - k_2$.
    = \cos(\omega t) + \frac{\mu}{2}\cos((\omega + \Omega)t)
    + \frac{\mu}{2}\cos((\omega - \Omega)t)$.
 
-The least-period clause in item 3, the travelling form in item 4 and the extreme values in item 5
-are derived here.
+Derived here: the factorization of item 1 at arbitrary $x$ (the source displays it at $x = 0$;
+cosine is even, so the sign convention agrees), the squared-envelope identity of item 2, the
+exact period and its minimality in item 3, the travelling form of item 4, and the whole of items
+5 and 6.
 
-Source: R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on Physics*, Vol. I,
-New Millennium Edition (Basic Books, 2010), §§48-1 to 48-3. -/
+Source: OpenStax, *University Physics*, Vol. 1, §17.7 "Beats", Eq. (17.17) and the preceding
+equal-amplitude derivation (LibreTexts mirror), for the factorization at $x = 0$ and the beat
+frequency $|\Delta\omega|$. -/
 theorem beats_of_two_harmonic_waves (A ω₁ ω₂ k₁ k₂ : ℝ) :
     (∀ t x : ℝ, A * cos (ω₁ * t - k₁ * x) + A * cos (ω₂ * t - k₂ * x) =
       2 * A * cos (((ω₁ - ω₂) * t - (k₁ - k₂) * x) / 2) *
