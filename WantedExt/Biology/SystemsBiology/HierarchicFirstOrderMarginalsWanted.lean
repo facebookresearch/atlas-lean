@@ -29,8 +29,9 @@ hierarchic characteristic system are not encoded here. Product-Poisson initial d
 law with strictly positive means for the independent species and nonnegative means for dependent
 species. The positivity is needed because the source's discrete compound Poisson parameter is
 strictly positive. For the analogous `KTB∞` conclusion under deterministic initialization,
-every independent species is required to start with at least one molecule; Proposition 6 of the
-source omits this necessary restriction.
+every independent species is required to start with at least one molecule. Proposition 6 of the
+source omits a needed initial-state restriction: the zero-catalyst example shows that some such
+restriction is necessary, while this uniform positivity condition suffices.
 
 Source: Matthias Reis, Justus A. Kromer and Edda Klipp, "General solution of the chemical master
 equation and modality of marginal distributions for hierarchic first-order reaction networks",
@@ -233,9 +234,9 @@ noncomputable def characteristicField [Fintype ι] [Fintype κ] [Fintype ρ]
     ((∏ b, s b ^ P.network.prod r b) - s a)
 
 /-- The scalar term in the characteristic equation for the PGF, contributed by source-free
-reactions. The indicator here tests whether the whole source complex is empty, correcting the
-printed product of source stoichiometries in equation (7), which would also select many nonempty
-sources.
+reactions. The indicator here tests whether the whole source complex is empty, replacing the
+printed factor `∑ j, (1 - Q_ji)` in equation (7), which does not select exactly source-free
+reactions.
 
 Source: Reis–Kromer–Klipp (2018), equation (7). -/
 noncomputable def characteristicGrowth [Fintype ι] [Fintype κ] [Fintype ρ]
@@ -335,8 +336,9 @@ def IsDeterministicInitial (q : State ι κ → ℝ) : Prop :=
   ∃ x₀ : State ι κ, IsDeterministicAt q x₀
 
 /-- Deterministic initial data in which every independent species starts with at least one molecule.
-This necessary restriction repairs the zero-catalyst counterexample to Proposition 6: for
-`X → X + Y` with `X₀ = 0`, the `Y` marginal can be a finite-support point mass rather than `KTB∞`.
+Some initial-state restriction is necessary, as the zero-catalyst counterexample to Proposition 6
+shows; this uniform positivity condition suffices. For `X → X + Y` with `X₀ = 0`, the `Y` marginal
+can be a finite-support point mass rather than `KTB∞`.
 
 Source: Reis–Kromer–Klipp (2018), Proposition 6, with the stated positivity correction. -/
 def IsPositiveIndependentDeterministicInitial (q : State ι κ → ℝ) : Prop :=
