@@ -116,7 +116,7 @@ and (17), https://doi.org/10.1186/s12859-014-0400-4; D. L. Donoho and M. Elad, P
 (2003), 2197–2202, Theorem 7, https://doi.org/10.1073/pnas.0437847100. Column scaling and
 unscaling for the sampled system are derived here. -/
 theorem exactRecovery {T G K : Type*} [Fintype T] [Fintype G] [DecidableEq G] [Fintype K]
-    [DecidableEq K] {m : ℕ} (x : T → G → ℝ) (f : K → (G → ℝ) → ℝ) (P : Matrix (Fin m) (T × G) ℝ)
+    {m : ℕ} (x : T → G → ℝ) (f : K → (G → ℝ) → ℝ) (P : Matrix (Fin m) (T × G) ℝ)
     (q : K × G → ℝ) (y : T × G → ℝ)
     (hy : ∀ g, sampledLibrary x f *ᵥ (fun k => q (k, g)) = fun t => y (t, g))
     (S : Finset (K × G)) (hsupp : ∀ j ∉ S, q j = 0) {μ : ℝ} (hμ : 0 < μ)
@@ -128,6 +128,7 @@ theorem exactRecovery {T G K : Type*} [Fintype T] [Fintype G] [DecidableEq G] [F
     normalizeColumns A *ᵥ u₀ = P *ᵥ y ∧ ∀ u, normalizeColumns A *ᵥ u = P *ᵥ y →
       ∑ j, |u j| ≤ ∑ j, |u₀ j| → u = u₀ ∧ (fun j => u j / ‖d j‖) = q := by
   intro A d u₀ hne hcoh
+  classical
   have hfit : normalizeColumns A *ᵥ u₀ = P *ᵥ y :=
     (normalizeColumns_mulVec_scaled A q).trans (transformed_feasible x f P hy)
   refine ⟨hfit, fun u hu hcost => ?_⟩
@@ -137,5 +138,34 @@ theorem exactRecovery {T G K : Type*} [Fintype T] [Fintype G] [DecidableEq G] [F
   refine ⟨heq, ?_⟩
   funext j
   simp [heq, u₀, mul_comm, norm_ne_zero_iff.mpr (hne j)]
+
+/-- **Exact two-stage correction of sparse errors.** In a finite sampled network let `A` be
+its transformed sensing matrix and let the data be `z = A q + B e`, where `e` encodes sparse
+unknown influences or gross errors. Suppose `Q A = 0`, `q` and `e` vanish off `S` and `U`,
+and the designs `A` and `Q B` have the restricted nullspace property on those respective sets.
+If a first-stage fit `e'` satisfies `Q B e' = Q z` at no greater ℓ₁ cost than `e`, and a
+second-stage fit `q'` satisfies `A q' = z - B e'` at no greater ℓ₁ cost than `q`, then both
+fits are exact. There is no additional unrestricted noise term.
+
+Sources: Y. H. Chang, J. W. Gray and C. J. Tomlin, BMC Bioinformatics 15 (2014), 400, (25)–(27),
+https://doi.org/10.1186/s12859-014-0400-4. The formulation using the restricted nullspace
+property is derived here from the two basis-pursuit problems. -/
+theorem exactRecovery_with_sparse_errors {T G K E : Type*} [Fintype T] [Fintype G] [DecidableEq G]
+    [Fintype K] [DecidableEq K] [Fintype E] [DecidableEq E] {m n : ℕ}
+    (x : T → G → ℝ) (f : K → (G → ℝ) → ℝ) (P : Matrix (Fin m) (T × G) ℝ)
+    (B : Matrix (Fin m) E ℝ) (Q : Matrix (Fin n) (Fin m) ℝ) (q : K × G → ℝ) (e : E → ℝ)
+    (S : Finset (K × G)) (U : Finset E) (hs : ∀ j ∉ S, q j = 0) (hu : ∀ i ∉ U, e i = 0)
+    (z : Fin m → ℝ) (q' : K × G → ℝ) (e' : E → ℝ) :
+    let A := sensingMatrix x f P
+    z = A *ᵥ q + B *ᵥ e → Q * A = 0 → RestrictedNullspace (Q * B) U → RestrictedNullspace A S →
+    (Q * B) *ᵥ e' = Q *ᵥ z → (∑ i, |e' i|) ≤ ∑ i, |e i| →
+    A *ᵥ q' = z - B *ᵥ e' → (∑ j, |q' j|) ≤ ∑ j, |q j| → e' = e ∧ q' = q := by
+  intro A hz hQ heNS hqNS hefit hecost hqfit hqcost
+  have hproj : Q *ᵥ z = (Q * B) *ᵥ e := by
+    rw [hz, mulVec_add, mulVec_mulVec, hQ, zero_mulVec, zero_add, mulVec_mulVec]
+  have he := (basisPursuit_unique_iff_restrictedNullspace _ U).mpr heNS e hu e'
+    (hefit.trans hproj) hecost
+  rw [he, hz, add_sub_cancel_right] at hqfit
+  exact ⟨he, (basisPursuit_unique_iff_restrictedNullspace _ S).mpr hqNS q hs q' hqfit hqcost⟩
 
 end SparseRegulatoryNetwork

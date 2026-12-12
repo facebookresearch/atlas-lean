@@ -21,7 +21,8 @@ namespace SparseIdentificationTest
 example (q : Fin 2 → ℝ) : normalizeColumns (0 : Matrix (Fin 1) (Fin 2) ℝ) *ᵥ q = 0 := by
   have h : normalizeColumns (0 : Matrix (Fin 1) (Fin 2) ℝ) = 0 := by
     ext i j
-    simp [normalizeColumns, Matrix.col]
+    change (NormedSpace.normalize (WithLp.toLp 2 (0 : Fin 1 → ℝ))) i = 0
+    simp
   rw [h, zero_mulVec]
 
 -- The unnormalized objective can prefer a two-term fit to a one-term fit: the three columns
@@ -45,10 +46,26 @@ example : let A : Matrix (Fin 1) (Fin 2) ℝ := !![1, 1]
   dsimp only
   refine ⟨?_, ?_, ?_⟩
   · funext i
-    fin_cases i <;> norm_num [Matrix.mulVec, dotProduct, Fin.sum_univ_succ]
+    fin_cases i
+    norm_num [Matrix.mulVec, dotProduct, Fin.sum_univ_succ]
   · norm_num [Fin.sum_univ_succ]
   · intro h
     have := congrFun h 0
     norm_num at this
+
+-- One nonzero column of arbitrary length: there are no cross terms, and even the full
+-- support satisfies the theorem with the positive coherence upper bound 1/2.
+example (a : ℝ) (ha : a ≠ 0) :
+    let A : Matrix (Fin 1) (Fin 1) ℝ := Matrix.of fun _ _ => a
+    MathlibExt.Probability.Statistics.BasisPursuit.RestrictedNullspace (normalizeColumns A)
+      Finset.univ := by
+  intro A
+  apply restrictedNullspace_normalizeColumns A (μ := 1 / 2)
+  · intro j h
+    exact ha (congrArg (fun z : EuclideanSpace ℝ (Fin 1) => z 0) h)
+  · norm_num
+  · intro i j hij
+    exact (hij (Subsingleton.elim i j)).elim
+  · norm_num
 
 end SparseIdentificationTest
