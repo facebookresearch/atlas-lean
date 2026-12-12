@@ -49,7 +49,7 @@ joint law is the composition-product of uniform Lebesgue levels and a Markov ker
 Sources: Kim, Pass and Schneider, *Optimal transport and barycenters for dendritic measures*,
 Definitions 2.1–2.2, https://doi.org/10.2140/paa.2020.2.581; the atomless version is derived here. -/
 theorem exists_horizontalLayers {X : Type*} [MeasurableSpace X] [StandardBorelSpace X]
-    [Nonempty X] (μ : ProbabilityMeasure (ℝ × X)) [NoAtoms (μ : Measure (ℝ × X)).fst] :
+    [Nonempty X] (μ : ProbabilityMeasure (ℝ × X)) [NullSingletonClass (μ : Measure (ℝ × X)).fst] :
     ∃ κ : Kernel ℝ X, IsMarkovKernel κ ∧
       (volume.restrict (Icc (0 : ℝ) 1)) ⊗ₘ κ = depthRescale μ := by
   haveI : IsFiniteMeasure (depthRescale μ) := by unfold depthRescale; infer_instance

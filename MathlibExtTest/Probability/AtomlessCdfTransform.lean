@@ -13,7 +13,7 @@ import MathlibExt.Probability.AtomlessCdfTransform
 open MeasureTheory ProbabilityTheory Set
 
 -- Plateaus of the cdf are allowed; neither endpoint of the rank interval carries mass.
-example (μ : Measure ℝ) [IsProbabilityMeasure μ] [NoAtoms μ] :
+example (μ : Measure ℝ) [IsProbabilityMeasure μ] [NullSingletonClass μ] :
     μ.map (cdf μ) ({0, 1} : Set ℝ) = 0 := by
   rw [map_cdf_of_noAtoms]
   simp

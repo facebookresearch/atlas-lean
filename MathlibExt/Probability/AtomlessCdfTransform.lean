@@ -25,7 +25,7 @@ may have gaps in its support: no strict monotonicity of the distribution functio
 
 Sources: Kim, Pass and Schneider, *Optimal transport and barycenters for dendritic measures*,
 Definition 2.1, https://doi.org/10.2140/paa.2020.2.581. The atomless version is proved here. -/
-theorem map_cdf_of_noAtoms (μ : Measure ℝ) [IsProbabilityMeasure μ] [NoAtoms μ] :
+theorem map_cdf_of_noAtoms (μ : Measure ℝ) [IsProbabilityMeasure μ] [NullSingletonClass μ] :
     μ.map (cdf μ) = volume.restrict (Icc (0 : ℝ) 1) := by
   have hc : Continuous (cdf μ) := continuous_iff_continuousAt.mpr fun x ↦
     (MathlibExt.Probability.CdfContinuityPoints.continuousAt_cdf_iff_measure_singleton_eq_zero

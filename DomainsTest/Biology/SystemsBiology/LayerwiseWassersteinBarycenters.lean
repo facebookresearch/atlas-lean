@@ -13,13 +13,13 @@ import Domains.Biology.SystemsBiology.LayerwiseWassersteinBarycenters
 open MeasureTheory Set RootSystemMeasure
 
 -- Atoms in the *horizontal* position are permitted: the test fixes that position to zero.
-example (ν : Measure ℝ) [IsProbabilityMeasure ν] [NoAtoms ν] :
+example (ν : Measure ℝ) [IsProbabilityMeasure ν] [NullSingletonClass ν] :
     let μ : ProbabilityMeasure (ℝ × ℝ) := ⟨ν.prod (Measure.dirac 0), inferInstance⟩
     (depthRescale μ).fst = volume.restrict (Icc (0 : ℝ) 1) := by
   dsimp only
   let μ : ProbabilityMeasure (ℝ × ℝ) := ⟨ν.prod (Measure.dirac 0), inferInstance⟩
   have hm : (μ : Measure (ℝ × ℝ)).fst = ν := Measure.fst_prod
-  haveI : NoAtoms (μ : Measure (ℝ × ℝ)).fst := hm ▸ inferInstance
+  haveI : NullSingletonClass (μ : Measure (ℝ × ℝ)).fst := hm ▸ inferInstance
   obtain ⟨κ, hκ, hk⟩ := exists_horizontalLayers μ
   haveI := hκ
   simpa using (congrArg Measure.fst hk).symm
