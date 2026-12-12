@@ -13,5 +13,5 @@ This follows from Stirling's formula for the gamma function: $\Gamma(d/2+1)^{1/d
 
 ## Sources
 
-- NIST Digital Library of Mathematical Functions, [\u00a75.11, Asymptotic expansions](https://dlmf.nist.gov/5.11), (5.11.3), Stirling's formula for $\Gamma$; with $V_d=\pi^{d/2}/\Gamma(d/2+1)$.
+- NIST Digital Library of Mathematical Functions, [§5.11, Asymptotic expansions](https://dlmf.nist.gov/5.11), (5.11.3), Stirling's formula for $\Gamma$; with $V_d=\pi^{d/2}/\Gamma(d/2+1)$.
 - Used in this form by OpenAI, [*Ten Advances in Mathematics and Theoretical Computer Science*](https://cdn.openai.com/pdf/ten-proofs-oai.pdf), Chapter 1 (version of 6 August 2026; a preprint), in the last paragraph of the proof of Theorem 3.8, p. 10, which cites the same section of the Digital Library.
