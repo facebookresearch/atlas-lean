@@ -21,6 +21,14 @@ those pointwise complexes into a DG module.
 components match the indices of the cochains they are compared with; it agrees with
 `coneActionDegree` at the canonical index.
 
+What is not stated here: the cone module is not shown to be cofibrant, so this module builds a
+`ModuleConeModel` and not a `CofibrantConeModel`. Lifting a map out of the cone blockwise needs,
+after the target block is lifted by cofibrancy of `N`, a lift of a cochain of degree `-1` with a
+prescribed differential; `IsCofibrantModule` asks only for lifts of closed morphisms of degree
+zero, and neither of the two statements that would bridge the gap is available: that `Hom(M, -)`
+carries a trivial fibration to a surjective quasi-isomorphism when `M` is cofibrant, or disc and
+cylinder modules reducing a lift in degree `n` to one in degree zero.
+
 References: Keller, Deriving DG categories, §§2--3;
 Brav--Dyckerhoff, arXiv:1606.00619v1, §§2.1/4.2.
 -/
