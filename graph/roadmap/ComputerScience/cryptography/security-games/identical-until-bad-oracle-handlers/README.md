@@ -1,6 +1,10 @@
 # Identical-until-Bad Oracle Handlers and Bad-Event Bounds
 
 - [Stateful oracle handlers that are identical until bad](identical-until-bad-handlers.md)
+- [Is Good Query Path](is-good-query-path.md)
+- [Worst Path Bound](worst-path-bound.md)
+- [Worst Path Bound const le](worst-path-bound-const-le.md)
+- [Worst Path Bound le sum of size](worst-path-bound-le-sum-of-size.md)
 - [Accumulated bad-event probability over a query-bounded run](accumulated-bad-event-probability.md)
 - [Fundamental lemma of game playing for stateful oracle handlers](fundamental-lemma-for-stateful-handlers.md)
 - [Triangular (birthday-type) bound for linearly growing bad sets](triangular-bad-event-bound.md)
