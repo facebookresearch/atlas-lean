@@ -59,7 +59,6 @@ Reconstructing the evolutionary history of a tumour from its mutations and copy-
 - [Min Cover Weight](min-cover-weight.md)
 - [Max Window PValue mem Icc](max-window-pvalue-mem-icc.md)
 - [Max Window PValue neg](max-window-pvalue-neg.md)
-- [Measure exists max Window PValue le](measure-exists-max-window-pvalue-le.md)
 - [Carried mutation states of a k-completion](gained-states.md)
 - [Loss states of a k-completion](loss-states.md)
 - [Pairs of a loss state and a different carried state](loss-other-pairs.md)
