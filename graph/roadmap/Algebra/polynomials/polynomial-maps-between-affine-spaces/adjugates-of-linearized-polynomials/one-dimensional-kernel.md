@@ -24,8 +24,8 @@ These are equalities of $\mathbb F_q$-subspaces of $E$. The kernel consists of t
 ## Proof depends on
 
 - Wu–Liu, Proposition 4.3 and Theorem 4.12: the rank of a linearized map over $\mathbb F_q$ equals the rank of its Dickson matrix over $E$, and the adjugate of a Dickson matrix is again a Dickson matrix. Proposition 4.14 uses the rank-one adjugate of a matrix of rank $n-1$.
-- [Evaluation respects composition](../comp-aeval.md), to interpret the vanishing compositions in (11) as inclusions between the images and kernels of the two maps.
-- [Rank–nullity theorem](../../../../LinearAlgebra/linear-maps-and-duality/rank-of-a-linear-map/rank-nullity-theorem/rank-nullity.md), in its finite-dimensional form over $\mathbb F_q$ for the dimension comparisons. The linked page states the real or complex case; the same basis argument works over $\mathbb F_q$.
+- For linear maps $S,T$ over $\mathbb F_q$, the implication $S\circ T=0\Rightarrow\operatorname{im} T\subseteq\ker S$ gives the two inclusions from (11) (`LinearMap.range_le_ker_iff` at the Mathlib pin).
+- Apply rank–nullity over $\mathbb F_q$ (`LinearMap.finrank_range_add_finrank_ker`) and equality of nested finite-dimensional subspaces of equal dimension (`Submodule.eq_of_le_of_finrank_eq`), as in the proof of Proposition 4.14 (arXiv v1, p. 16).
 
 ## Expansion
 
