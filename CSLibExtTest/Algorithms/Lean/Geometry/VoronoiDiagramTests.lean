@@ -114,7 +114,7 @@ example : point 1 0 ∉ voronoiCell twoSites 0 := by
 
 -- Its closure is the closed cell, which contains the tie point (1, 0).
 example : point 1 0 ∈ closure (voronoiCell twoSites 0) := by
-  rw [closure_voronoiCell_eq_voronoiDiagram (hn := le_rfl)]
+  rw [closure_voronoiCell_eq_voronoiDiagram le_rfl]
   exact (two_cell_left 1 0).mpr le_rfl
 
 -- With a single site, the open cell is the whole plane.

@@ -201,21 +201,28 @@ theorem iUnion_voronoiDiagram : ⋃ i, voronoiDiagram sites hn i = univ := by
 /-- **Open Voronoi cells of a planar point set.** Let `sites` index `n` distinct sites in the
 Euclidean plane. The open cell of `i` is the set `{q | dist q (sites i) < dist q (sites j) for
 every j ≠ i}` of the points strictly closer to `sites i` than to every other site.
-`closure_voronoiCell` describes its closure.
 
-See David M. Mount, *CMSC 754: Computational Geometry*, Lecture 11, p. 67, the Voronoi cell
-`V_P(p_i)`; the notes take the closures of these cells for the Voronoi diagram `Vor(P)`. -/
+Source: David M. Mount, *CMSC 754: Computational Geometry*, University of Maryland, Spring 2020,
+Lecture 11, p. 67, the Voronoi cell `V_P(p_i)` in `ℝ^d`, here for `d = 2`; the notes take the
+closures of these cells for the Voronoi diagram `Vor(P)`. -/
 def voronoiCell (sites : Fin n ↪ Plane) (i : Fin n) : Set Plane :=
   {q | ∀ j, j ≠ i → dist q (sites i) < dist q (sites j)}
 
 /-- For `n` distinct planar sites, a point lies in the open cell of `i` exactly when it is
-strictly closer to `sites i` than to every other site. -/
+strictly closer to `sites i` than to every other site.
+
+Source: David M. Mount, *CMSC 754: Computational Geometry*, University of Maryland, Spring 2020,
+Lecture 11, p. 67, the definition of the Voronoi cell `V_P(p_i)`. -/
 theorem mem_voronoiCell_iff : q ∈ voronoiCell sites i ↔
     ∀ j, j ≠ i → dist q (sites i) < dist q (sites j) := Iff.rfl
 
 /-- **Closure of an open Voronoi cell.** For `n` distinct planar sites, the closure of the open
 cell of `i` is the set `{q | dist q (sites i) ≤ dist q (sites j) for every j}` of the points at
-least as close to `sites i` as to every site. -/
+least as close to `sites i` as to every site.
+
+Source: derived here. David M. Mount, *CMSC 754: Computational Geometry*, University of
+Maryland, Spring 2020, Lecture 11, p. 67, takes the closures of the cells for the Voronoi
+diagram. -/
 theorem closure_voronoiCell :
     closure (voronoiCell sites i) = {q | ∀ j, dist q (sites i) ≤ dist q (sites j)} := by
   apply Subset.antisymm
@@ -243,11 +250,13 @@ theorem closure_voronoiCell :
     exact closure_mono hseg (segment_subset_closure_openSegment (left_mem_segment ℝ q (sites i)))
 
 /-- **The Voronoi diagram from the open cells.** For `n ≥ 2` distinct planar sites, the closure
-of the open cell of each `i` is its closed cell `voronoiDiagram sites hn i`: the diagram is the
-family of the closures of the open cells, as in Mount's definition.
+of the open cell of each `i` is its closed cell `{q | dist q (sites i) ≤ dist q (sites j) for
+every j}`, so the family of closed cells is the family of the closures of the open cells.
 
-See David M. Mount, *CMSC 754: Computational Geometry*, Lecture 11, p. 67. -/
-theorem closure_voronoiCell_eq_voronoiDiagram :
+Source: derived here. David M. Mount, *CMSC 754: Computational Geometry*, University of
+Maryland, Spring 2020, Lecture 11, p. 67, defines the Voronoi diagram `Vor(P)` from the
+closures of the cells. -/
+theorem closure_voronoiCell_eq_voronoiDiagram (hn : 2 ≤ n) :
     closure (voronoiCell sites i) = voronoiDiagram sites hn i :=
   closure_voronoiCell
 
