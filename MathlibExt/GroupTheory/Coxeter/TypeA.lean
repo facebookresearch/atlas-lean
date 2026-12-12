@@ -58,6 +58,15 @@ private lemma swap_mul_swap_pow_three {a b c : Fin (n + 1)} (hab : a ≠ b) (hac
   rw [← (Equiv.Perm.isThreeCycle_swap_mul_swap_same hab hac hbc).orderOf]
   exact pow_orderOf_eq_one _
 
+/-- For `i j : Fin n` with `(i : ℕ) + 1 = j`, the product of the adjacent transpositions
+`Equiv.swap i.castSucc i.succ * Equiv.swap j.castSucc j.succ` of `Fin (n + 1)` has cube `1`. -/
+private lemma swap_mul_swap_succ_pow_three {i j : Fin n} (h : (i : ℕ) + 1 = j) :
+    (Equiv.swap i.castSucc i.succ * Equiv.swap j.castSucc j.succ) ^ 3 = 1 := by
+  have he : j.castSucc = i.succ := by ext; simp; omega
+  rw [he, Equiv.swap_comm i.castSucc]
+  refine swap_mul_swap_pow_three Fin.castSucc_lt_succ.ne' ?_ ?_ <;>
+  · intro h'; have := congrArg Fin.val h'; simp at this; omega
+
 /-- **The adjacent transpositions satisfy the Coxeter relations of type `Aₙ`.** The map sending
 `i : Fin n` to the transposition `Equiv.swap i.castSucc i.succ` of `Fin (n + 1)` is liftable for
 `CoxeterMatrix.A n`. -/
@@ -66,7 +75,6 @@ theorem isLiftable_A_swap : (CoxeterMatrix.A n).IsLiftable
   intro i j
   rw [show (CoxeterMatrix.A n).M i j = if i = j then 1
     else if (j : ℕ) + 1 = i ∨ (i : ℕ) + 1 = j then 3 else 2 from rfl]
-  have hne : ∀ k : Fin n, k.castSucc ≠ k.succ := fun k => Fin.castSucc_lt_succ.ne
   by_cases hij : i = j
   · subst hij
     simp
@@ -74,20 +82,11 @@ theorem isLiftable_A_swap : (CoxeterMatrix.A n).IsLiftable
     by_cases hadj : (j : ℕ) + 1 = i ∨ (i : ℕ) + 1 = j
     · simp only [hadj, ite_true]
       rcases hadj with h | h
-      · -- case `j + 1 = i`
-        have he : j.succ = i.castSucc := by ext; simp; omega
-        rw [he, Equiv.swap_comm j.castSucc]
-        refine swap_mul_swap_pow_three (hne i) ?_ ?_
-        · intro h'; have := congrArg Fin.val h'; simp at this; omega
-        · intro h'; have := congrArg Fin.val h'; simp at this; omega
+      · -- case `j + 1 = i`: invert the relation for the pair `(j, i)`
+        rw [← inv_inj, ← inv_pow, mul_inv_rev, Equiv.swap_inv, Equiv.swap_inv, inv_one]
+        exact swap_mul_swap_succ_pow_three h
       · -- case `i + 1 = j`
-        have he : j.castSucc = i.succ := by ext; simp; omega
-        rw [he, Equiv.swap_comm i.castSucc]
-        have := swap_mul_swap_pow_three (a := i.succ) (b := i.castSucc) (c := j.succ)
-          (hne i).symm ?_ ?_
-        · rw [← this]
-        · intro h'; have := congrArg Fin.val h'; simp at this; omega
-        · intro h'; have := congrArg Fin.val h'; simp at this; omega
+        exact swap_mul_swap_succ_pow_three h
     · simp only [hadj, ite_false]
       push Not at hadj
       have hd : (Equiv.swap i.castSucc i.succ).Disjoint (Equiv.swap j.castSucc j.succ) := by
