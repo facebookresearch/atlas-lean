@@ -55,20 +55,22 @@ death when `V < d i / Λ_i`, and otherwise the birth of an individual of the typ
 of length `b i j / Λ_i`, contains `V`. So the individual dies at rate `d i` and gives birth to a
 type-`j` individual at rate `b i j`, as the model asks.
 
-The definitions are total. With `ln 0 = 0` and `x / 0 = 0`, a coordinate `U = 0` or a vanishing
-total rate gives a segment of length `0`, and `V = 1` gives a death; under `noiseLaw` these have
-probability `0` when every total rate is positive. The counts use `Set.ncard`, which is `0` on
-an infinite set, an event of probability `0` as well. Probabilities are real numbers through
-`Measure.real`, except in the Markov property, which is stated in the product form that needs no
-conditioning on a possibly null event. The construction follows that of
+The definitions are total. With `ln 0 = 0`, a coordinate `U = 0` gives a segment of length `0`
+and `V = 1` gives a death, both of probability `0` under `noiseLaw`. A type of total rate `0`,
+which by nonnegativity neither gives birth nor dies, has no event at all: `event` gives its
+segment no birth, and `IsAlive` keeps that segment alive for ever, which `x / 0 = 0` would
+otherwise end at once. The counts use `Set.ncard`, which is `0` on an infinite set, an event of
+probability `0` as well. Probabilities are real numbers through `Measure.real`, except in the
+Markov property, which is stated in the product form that needs no conditioning on a possibly
+null event. The construction follows that of
 `Domains.Biology.CancerGenomics.BirthDeathTumourTree` for the single-type process.
 
 ## References
 
 * L. Popovic and M. Rivas, *Topology and inference for multi-type Yule trees*, arXiv:1409.2957
-  (2014), the version read, Section 3: Lemma 3.1 (p. 16), Proposition 3.2 with its rates (5)
-  and Remark 3.3 (p. 19), the transition probabilities (6) and (7), the discussion of time
-  rescaling and Remark 3.4 (p. 20), https://doi.org/10.48550/arXiv.1409.2957.
+  (2014), the version read, Section 3: Lemma 3.1 (p. 16), Proposition 3.2 with its rates (5),
+  Remark 3.3 and the transition probability (6) (p. 19), and the transition probability (7)
+  (p. 20), https://doi.org/10.48550/arXiv.1409.2957.
 * L. Popovic and M. Rivas, *Topology and inference for Yule trees with multiple states*, Journal
   of Mathematical Biology 73 (2016), 1251–1291, https://doi.org/10.1007/s00285-016-0992-6, the
   published version of the above; the locators here refer to the arXiv version.
@@ -101,7 +103,7 @@ potential individual. -/
 noncomputable def noiseLaw : Measure Noise :=
   Measure.infinitePi fun _ : Individual ↦ (volume : Measure I).prod (volume : Measure I)
 
-instance : IsProbabilityMeasure (noiseLaw) := by
+instance : IsProbabilityMeasure noiseLaw := by
   unfold noiseLaw
   infer_instance
 
@@ -118,7 +120,8 @@ def cumulativeRate (b : Fin k → Fin k → ℝ) (d : Fin k → ℝ) (i j : Fin 
 when the individual dies, for `v` below `d i / Λ_i`, and `some j` when it gives birth to a
 type-`j` individual, for `v` in the interval of length `b i j / Λ_i` that follows the death
 interval and those of the types below `j`. The coordinate `v = 1`, of probability `0`, gives a
-death. -/
+death. A type of total rate `0`, which by nonnegativity neither gives birth nor dies, has `none`
+at every `v`: it has no event at all, and `IsAlive` keeps its segment alive for ever. -/
 noncomputable def event (b : Fin k → Fin k → ℝ) (d : Fin k → ℝ) (i : Fin k) (v : ℝ) :
     Option (Fin k) :=
   if v * totalRate b d i < d i then none
@@ -157,12 +160,14 @@ noncomputable def birthTime (b : Fin k → Fin k → ℝ) (d : Fin k → ℝ) (i
   | _ :: p => birthTime b d i₀ ω p + segmentLength b d i₀ ω p
 
 /-- The segment `p` is alive at time `t`: it is born and
-`birthTime p ≤ t < birthTime p + segmentLength p`. The individuals alive at time `t` are in
-bijection with the segments alive at `t`. -/
+`birthTime p ≤ t < birthTime p + segmentLength p`, where a segment of a type of total rate `0`,
+which has no event, never ends. The individuals alive at time `t` are in bijection with the
+segments alive at `t`. -/
 def IsAlive (b : Fin k → Fin k → ℝ) (d : Fin k → ℝ) (i₀ : Fin k) (ω : Noise) (t : ℝ)
     (p : Individual) : Prop :=
   IsBorn b d i₀ ω p ∧ birthTime b d i₀ ω p ≤ t ∧
-    t < birthTime b d i₀ ω p + segmentLength b d i₀ ω p
+    (totalRate b d (indType b d i₀ ω p) = 0 ∨
+      t < birthTime b d i₀ ω p + segmentLength b d i₀ ω p)
 
 /-- `Z_i(t)`: the number of individuals of type `i` alive at time `t` in the tree of one founder
 of type `i₀` (`0` if infinitely many). -/
@@ -218,7 +223,7 @@ noncomputable def reconTransition (b : Fin k → Fin k → ℝ) (d : Fin k → �
 
 /-- **The reconstructed tree of a multi-type birth–death process.** Let `b i j ≥ 0` and
 `d i ≥ 0` be the birth and death rates of a multi-type birth–death process on the types `Fin k`,
-with positive total rates `Λ_i = d i + ∑ j, b i j`, started from one individual of type `i₀` at
+with total rates `Λ_i = d i + ∑ j, b i j`, started from one individual of type `i₀` at
 time `0`, and let `T > 0` be the horizon. Write `W(t)` (`reconState`) for the reconstructed
 process, which counts by type the individuals alive at time `t` with a descendant alive at `T`,
 and `p_i(t, T)` (`extinctionProb`) for the probability that an individual of type `i` alive at
@@ -242,8 +247,10 @@ time `t` has no descendant alive at `T`. Then:
    of type `i` gives birth to a type-`j` individual, both lineages reaching `T`, and
    `q_i^{j}(t) = b i j (1 - p_j(t, T)) p_i(t, T) / (1 - p_i(t, T))` (`reconSwitchRate`) is the
    rate at which it changes into a type `j ≠ i`, only the newborn's lineage reaching `T`.
-3. The extinction probabilities satisfy `p_i(T, T) = 0` and, for `t ∈ [0, T)`,
-   `-∂p_i(t, T)/∂t = d i - Λ_i p_i(t, T) + ∑ j, b i j p_i(t, T) p_j(t, T)`.
+3. The extinction probabilities satisfy `p_i(T, T) = 0` and, for `t ∈ [0, T]`,
+   `-∂p_i(t, T)/∂t = d i - Λ_i p_i(t, T) + ∑ j, b i j p_i(t, T) p_j(t, T)`, the derivative taken
+   within `(-∞, T]`, so that it is the left derivative at `T`, where it is `-d i`, and `p_i` is
+   the solution of that equation on `[0, T]` with end value `0`.
 
 The source prints the equation of clause 3 with the opposite sign on its left-hand side
 (Remark 3.3): its right-hand side is the derivative of `p_i` in the remaining time `T - t`, not
@@ -253,18 +260,16 @@ shows, for which `p(t, T) = 1 - e^{-d (T - t)}`. The source's displayed transiti
 realises, give `w_i b i j`: a change of type `i` into type `j` needs a type-`i` individual, so
 its rate is proportional to `w i`, as clause 2 states. With one type, clause 2 has no type
 changes and reduces to the classical fact that the reconstructed tree of a birth–death process
-is a pure birth process with rate `b (1 - p(t, T))`. Unlike in the single-type case, no
-deterministic time change turns `W` into a constant-rate multi-type Yule process, because the
-required time scale depends on the random type of the lineage that branches next (p. 20).
+is a pure birth process with rate `b (1 - p(t, T))`.
 
 Source: L. Popovic and M. Rivas, *Topology and inference for multi-type Yule trees*,
-arXiv:1409.2957 (2014), Section 3: Lemma 3.1 (p. 16), Proposition 3.2 with its rates (5) and
-Remark 3.3 (p. 19), and the transition probabilities (6) and (7) (p. 20); published as
+arXiv:1409.2957 (2014), Section 3: Lemma 3.1 (p. 16), Proposition 3.2 with its rates (5),
+Remark 3.3 and the transition probability (6) (p. 19), and the transition probability (7)
+(p. 20); published as
 *Topology and inference for Yule trees with multiple states*, Journal of Mathematical Biology 73
 (2016), 1251–1291, https://doi.org/10.1007/s00285-016-0992-6. -/
 public theorem_wanted reconState_markov_pureBirth (b : Fin k → Fin k → ℝ) (d : Fin k → ℝ)
-    (hb : ∀ i j, 0 ≤ b i j) (hd : ∀ i, 0 ≤ d i) (hrate : ∀ i, 0 < totalRate b d i) (i₀ : Fin k)
-    (T : ℝ) (hT : 0 < T) :
+    (hb : ∀ i j, 0 ≤ b i j) (hd : ∀ i, 0 ≤ d i) (i₀ : Fin k) (T : ℝ) (hT : 0 < T) :
     (∀ (n : ℕ) (s : ℕ → ℝ) (w : ℕ → Fin k → ℕ), (∀ m ≤ n, s m ≤ s (m + 1)) →
         (∀ m ≤ n + 1, s m ∈ Set.Icc 0 T) →
         noiseLaw {ω | ∀ m ≤ n + 1, reconState b d i₀ T (s m) ω = w m} *
@@ -286,10 +291,10 @@ public theorem_wanted reconState_markov_pureBirth (b : Fin k → Fin k → ℝ) 
           (∀ i j, i ≠ j → w' ≠ w + Pi.single j 1 - Pi.single i 1) →
           Tendsto (fun h ↦ reconTransition b d i₀ T t w (t + h) w' / h) (𝓝[>] 0) (𝓝 0))) ∧
     (∀ i : Fin k, extinctionProb b d i T T = 0) ∧
-    (∀ i : Fin k, ∀ t ∈ Set.Ico 0 T,
-      HasDerivAt (fun u ↦ extinctionProb b d i u T)
+    (∀ i : Fin k, ∀ t ∈ Set.Icc 0 T,
+      HasDerivWithinAt (fun u ↦ extinctionProb b d i u T)
         (-(d i - totalRate b d i * extinctionProb b d i t T +
-          ∑ j, b i j * extinctionProb b d i t T * extinctionProb b d j t T)) t)
+          ∑ j, b i j * extinctionProb b d i t T * extinctionProb b d j t T)) (Set.Iic T) t)
 
 /-! ### Examples -/
 
@@ -300,5 +305,15 @@ example {d : ℝ} (hd : 0 < d) {v : ℝ} (hv : v < 1) :
     simp only [totalRate, Finset.sum_const_zero, add_zero]
     nlinarith
   simp [event, h]
+
+-- A type with no event at all, of total rate `0`, lives for ever: its founder's segment is
+-- alive at every time, and it has no child.
+example {ω : Noise} {t : ℝ} (ht : 0 ≤ t) :
+    IsAlive (fun _ _ : Fin 1 ↦ (0 : ℝ)) (fun _ ↦ (0 : ℝ)) 0 ω t [] ∧
+      event (fun _ _ : Fin 1 ↦ (0 : ℝ)) (fun _ ↦ (0 : ℝ)) 0 ((ω []).2 : ℝ) = none := by
+  refine ⟨⟨trivial, ?_, Or.inl ?_⟩, ?_⟩
+  · simpa [birthTime] using ht
+  · simp [totalRate]
+  · simp [event, totalRate, cumulativeRate]
 
 end WantedExt.Biology.ReconstructedMultitypeBirthDeathWanted
