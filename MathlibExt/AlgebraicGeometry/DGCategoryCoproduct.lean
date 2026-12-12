@@ -16,7 +16,7 @@ Within each summand the Hom complexes and composition are unchanged. Between the
 summands the Hom complex is zero, and every composition involving a change of summand
 is the zero chain map. Thus the two inclusions act by identity maps on Hom complexes.
 
-This is the coproduct model used in Brav–Dyckerhoff, *Relative Calabi–Yau structures*, §6.1.
+This is the coproduct model used in Brav–Dyckerhoff, *Relative Calabi–Yau structures*, §6.2, p. 29.
 -/
 
 namespace WantedExt.AlgebraicGeometry.RelativeCalabiYauFoundationsWanted
