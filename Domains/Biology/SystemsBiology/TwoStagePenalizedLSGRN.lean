@@ -87,7 +87,11 @@ noncomputable def objective (lam : ℝ) (ω : {j : Fin p // j ≠ k} → ℝ) :
 
 /-- For finite paired genotype and expression data, a target, cis markers, first-stage
 tunings, second-stage multiplier and weights, the two-stage estimates are all coefficients
-minimizing the residualized weighted lasso over the other genes. No tie-breaking is imposed.
+minimizing the residualized weighted lasso over the other genes. With `C` the target's cis
+design, the paper's projection off `C` requires an invertible `Cᵀ C`; otherwise the inverse
+is zero and the residual matrix is the identity. The weights are supplied; the paper derives
+adaptive weights from a `√n`-consistent pilot, a sampling property not needed to evaluate this
+finite-sample loss. No tie-breaking is imposed.
 
 Sources: Chen, Ren, Zhang and Zhang, JMLR 19 (2018), §4.1, (6)–(8). -/
 noncomputable def estimates (lam : ℝ) (ω : {j : Fin p // j ≠ k} → ℝ) :
@@ -180,7 +184,10 @@ theorem fittedRegulators_zero_eq (hX : IsUnit (Xᵀ * X))
 /-- For finite paired data, target `k`, cis set `S`, positive exponent `δ` and multiplier `λ`,
 and nonzero pilot coefficients for the other genes, the tuned estimates comprise all `γ`
 obtained by choosing a positive GCV minimizer for each expression column and minimizing (8)
-with weights `|pilotⱼ|^(−δ)`. Ties are retained; if some gene has no GCV minimizer, the set is
+with weights `|pilotⱼ|^(−δ)`. The paper uses a `√n`-consistent pilot; here its nonzero
+coefficients are inputs, with no claim about their sampling behavior. For cis design `C`,
+the residual matrix projects off the cis columns when `Cᵀ C` is invertible; for a singular
+Gram matrix it is the identity. Ties are retained; if a gene has no GCV minimizer the set is
 empty. The multiplier is supplied, not chosen here by a particular cross-validation split.
 
 Sources: Chen, Ren, Zhang and Zhang, JMLR 19 (2018), §§4.1–4.2, (6)–(8) and the GCV display. -/
