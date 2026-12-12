@@ -25,3 +25,7 @@
 ## The sum of the orders
 
 - [The sum of the orders on the Riemann sphere is zero](finsum-meromorphic-order-at-add-meromorp.md)
+
+## Polynomial approximation on compact plane sets
+
+- [Mergelyan’s polynomial approximation theorem](mergelyan-approximation-on-a-compact-plane-set.md)
