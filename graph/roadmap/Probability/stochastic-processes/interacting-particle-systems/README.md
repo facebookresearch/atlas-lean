@@ -11,6 +11,7 @@ Liggett's Hille–Yosida construction of infinite-volume Feller semigroups, Harr
 - [Extremal invariant measures of one-dimensional ASEP](asep-blocking-measures.md)
 - [Hydrodynamic limit of ASEP and TASEP to the inviscid Burgers equation](tasep-hydrodynamic-limit-burgers-equation.md)
 - [Johansson's theorem: Tracy–Widom fluctuations of exponential last-passage percolation](johansson-exponential-last-passage-tracy-widom.md)
+- [Exponential last-passage percolation and the Laguerre formulas](exponential-last-passage-percolation/README.md)
 - [Step-initial TASEP particle counts as exponential last-passage times](tasep-particle-counts-as-last-passage-times.md)
 
 Contact-process self-duality and the upper invariant measure are under [contact process](../../markov-chains/markov-processes-from-transition-semigroups/contact-process/README.md).
