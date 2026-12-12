@@ -25,11 +25,11 @@ example : (!![1, -2; 3, 0] : Matrix (Fin 2) (Fin 2) ℚ).map (max 0) = !![1, 0; 
   ext i j
   fin_cases i <;> fin_cases j <;> norm_num
 
-/-- The interval bound of `Matrix.mulVec_mem_interval` on a concrete matrix: for
+/-- The interval bound of `Matrix.mulVec_mem_Icc` on a concrete matrix: for
 `x ∈ [(0, -1), (1, 1)]`, the first coordinate `x₀ - 2 x₁` of `A x` lies in `[-2, 3]`. -/
 example (x : Fin 2 → ℚ) (hlo : ![0, -1] ≤ x) (hhi : x ≤ ![1, 1]) :
     -2 ≤ (!![1, -2; 3, 0] *ᵥ x) 0 ∧ (!![1, -2; 3, 0] *ᵥ x) 0 ≤ 3 := by
-  obtain ⟨h₁, h₂⟩ := Matrix.mulVec_mem_interval !![1, -2; 3, 0] hlo hhi
+  obtain ⟨h₁, h₂⟩ := Matrix.mulVec_mem_Icc !![1, -2; 3, 0] hlo hhi
   have h₁ := h₁ 0
   have h₂ := h₂ 0
   simp only [Pi.sub_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_two, Matrix.map_apply,
@@ -37,20 +37,21 @@ example (x : Fin 2 → ℚ) (hlo : ![0, -1] ≤ x) (hhi : x ≤ ![1, 1]) :
   norm_num at h₁ h₂ ⊢
   exact ⟨h₁, h₂⟩
 
-/-- The constant trajectory `x t = 1` of `x (t + 1) = x t / 2 + 1 / 2`. -/
+/-- A lower predictor for `x (t + 1) = x t / 2 + 1 / 2` with `a, d ∈ [1 / 4, 3 / 4]`, started
+at `1 / 2`. -/
 private def lowerRec : ℕ → ℚ
   | 0 => 1 / 2
   | t + 1 => 1 / 4 * lowerRec t + 1 / 4
 
-/-- An upper predictor for the same system. -/
+/-- An upper predictor for the same system, started at `2`. -/
 private def upperRec : ℕ → ℚ
   | 0 => 2
   | t + 1 => 3 / 4 * upperRec t + 3 / 4
 
 /-- The scalar predictor encloses the constant trajectory `1` of `x (t + 1) = x t / 2 + 1 / 2`
 for parameter intervals `a ∈ [1 / 4, 3 / 4]` and `d ∈ [1 / 4, 3 / 4]`. -/
-example (t : ℕ) : lowerRec t ≤ 1 ∧ 1 ≤ upperRec t :=
-  scalar_mem (x := fun _ => 1) (a := fun _ => 1 / 2) (d := fun _ => 1 / 2)
+example (t : ℕ) : (1 : ℚ) ∈ Set.Icc (lowerRec t) (upperRec t) :=
+  scalar_mem_Icc (x := fun _ => 1) (a := fun _ => 1 / 2) (d := fun _ => 1 / 2)
     (aLo := fun _ => 1 / 4) (aHi := fun _ => 3 / 4) (dLo := fun _ => 1 / 4)
     (dHi := fun _ => 3 / 4) (fun _ => by norm_num) (fun _ => zero_le_one)
     (fun _ => by norm_num) (fun _ => by norm_num) (fun _ => by norm_num) (by norm_num [lowerRec])

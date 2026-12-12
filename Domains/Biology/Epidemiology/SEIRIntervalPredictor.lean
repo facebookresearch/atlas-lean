@@ -34,7 +34,7 @@ for `t < τp` the contact number `p (t - τp)` is `p 0`, as in the source, and l
 
 The interval predictor `predictor` propagates lower and upper bounds of all five compartments
 from interval bounds on the rates, the contact numbers and the initial state. Its upper
-infected, recovered and dead compartments are capped at `N`.
+exposed, infectious, recovered and dead compartments are capped at `N`.
 
 ## Main definitions
 
@@ -47,7 +47,7 @@ infected, recovered and dead compartments are capped at `N`.
 ## Main results
 
 * `step_total`: the model conserves the population.
-* `predictor_mem`: under the source's conditions (10) and the ordering `pHi t ≤ rHi t` of the
+* `predictor_encloses`: under the source's conditions (10) and the ordering `pHi t ≤ rHi t` of the
   upper contact bounds, every compartment lies within its predicted interval on every day, and
   every predicted bound lies in `[0, N]`.
 
@@ -64,7 +64,11 @@ infected, recovered and dead compartments are capped at `N`.
 namespace Domains.Biology.Epidemiology.SEIRIntervalPredictor
 
 /-- The compartments of the SEIR model with deaths: susceptible `S`, exposed `E`, infectious `I`,
-recovered `R` and dead `D`. -/
+recovered `R` and dead `D`, as real numbers.
+
+Source: D. Efimov and R. Ushirobira, *On an interval prediction of COVID-19 development based on
+a SEIR epidemic model*, Annual Reviews in Control 51 (2021), Section 2, model (1),
+<https://doi.org/10.1016/j.arcontrol.2021.01.006>. -/
 structure State where
   /-- Susceptible individuals. -/
   S : ℝ
@@ -95,8 +99,12 @@ def total (x : State) : ℝ := x.S + x.E + x.I + x.R + x.D
 
 end State
 
-/-- The rates of one day: transmission `b`, onset of infectiousness `σ`, recovery `γ` and
-death `μ`. -/
+/-- The rates of one day of the SEIR model with deaths: the transmission rate `b`, the rate `σ` at
+which the exposed become infectious, the recovery rate `γ` and the death rate `μ`.
+
+Source: D. Efimov and R. Ushirobira, *On an interval prediction of COVID-19 development based on
+a SEIR epidemic model*, Annual Reviews in Control 51 (2021), Section 2, model (1),
+<https://doi.org/10.1016/j.arcontrol.2021.01.006>. -/
 structure Rates where
   /-- Transmission rate. -/
   b : ℝ
@@ -119,8 +127,19 @@ theorem le_def {ρ ρ' : Rates} :
 
 end Rates
 
-/-- One day of the SEIR model with deaths, Eqs. (1a)–(1e) of the source with `σ' = κ σ`, for the
-rates `ρ` and the delayed contact numbers `p` (infectious) and `r` (exposed). -/
+/-- **One day of the SEIR model with deaths.** For a population size `N`, a ratio `κ`, the rates
+`ρ = (b, σ, γ, μ)` of the day and the delayed contact numbers `p` of the infectious and `r` of the
+exposed, the state `(S, E, I, R, D)` moves to
+
+* `S - b (p I + r E) / N * S`,
+* `(1 - (1 + κ) σ) E + b (p I + r E) / N * S`,
+* `(1 - γ - μ) I + σ E`,
+* `R + γ I + κ σ E`,
+* `D + μ I`.
+
+Source: D. Efimov and R. Ushirobira, *On an interval prediction of COVID-19 development based on
+a SEIR epidemic model*, Annual Reviews in Control 51 (2021), Section 2, model (1a)–(1e), with the
+rate `σ' = κ σ` of Section 2.2.1, <https://doi.org/10.1016/j.arcontrol.2021.01.006>. -/
 noncomputable def step (N κ : ℝ) (ρ : Rates) (p r : ℝ) (x : State) : State where
   S := x.S - ρ.b * (p * x.I + r * x.E) / N * x.S
   E := (1 - (1 + κ) * ρ.σ) * x.E + ρ.b * (p * x.I + r * x.E) / N * x.S
@@ -128,9 +147,20 @@ noncomputable def step (N κ : ℝ) (ρ : Rates) (p r : ℝ) (x : State) : State
   R := x.R + ρ.γ * x.I + κ * ρ.σ * x.E
   D := x.D + ρ.μ * x.I
 
-/-- One day of the lower predictor, Eq. (9) of the source, from the lower and upper predicted
-states `lo` and `hi`, the rate bounds `ρLo` and `ρHi`, and the bounds `pLo`, `pHi`, `rLo`, `rHi`
-of the delayed contact numbers. -/
+/-- **One day of the lower interval predictor.** From the lower and upper predicted states `lo`
+and `hi`, the lower and upper rate bounds `ρLo = (b̲, σ̲, γ̲, μ̲)` and `ρHi = (b̄, σ̄, γ̄, μ̄)`, and
+the lower and upper bounds `pLo`, `pHi` and `rLo`, `rHi` of the delayed contact numbers of the
+infectious and of the exposed, the lower prediction moves to
+
+* `S = (1 - b̄ (pHi * hi.I + rHi * hi.E) / N) * lo.S`,
+* `E = (1 - (1 + κ) σ̄ + b̲ rLo / N * lo.S) * lo.E + pLo b̲ (lo.I * lo.S) / N`,
+* `I = (1 - γ̄ - μ̄) lo.I + σ̲ lo.E`,
+* `R = lo.R + γ̲ lo.I + κ σ̲ lo.E`,
+* `D = lo.D + μ̲ lo.I`.
+
+Source: D. Efimov and R. Ushirobira, *On an interval prediction of COVID-19 development based on
+a SEIR epidemic model*, Annual Reviews in Control 51 (2021), Section 5.2, Eq. (9),
+<https://doi.org/10.1016/j.arcontrol.2021.01.006>. -/
 noncomputable def lowerStep (N κ : ℝ) (ρLo ρHi : Rates) (pLo pHi rLo rHi : ℝ)
     (lo hi : State) : State where
   S := (1 - ρHi.b * (pHi * hi.I + rHi * hi.E) / N) * lo.S
@@ -139,9 +169,21 @@ noncomputable def lowerStep (N κ : ℝ) (ρLo ρHi : Rates) (pLo pHi rLo rHi : 
   R := lo.R + ρLo.γ * lo.I + κ * ρLo.σ * lo.E
   D := lo.D + ρLo.μ * lo.I
 
-/-- One day of the upper predictor, Eq. (9) of the source: the lower predictor with all lower and
-upper bounds exchanged, and the exposed, infectious, recovered and dead compartments capped
-at `N`. -/
+/-- **One day of the upper interval predictor.** With the notation of `lowerStep`, the upper
+prediction moves to
+
+* `S = (1 - b̲ (pLo * lo.I + rLo * lo.E) / N) * hi.S`,
+* `E = min N ((1 - (1 + κ) σ̲ + b̄ rHi / N * hi.S) * hi.E + pHi b̄ (hi.I * hi.S) / N)`,
+* `I = min N ((1 - γ̲ - μ̲) hi.I + σ̄ hi.E)`,
+* `R = min N (hi.R + γ̄ hi.I + κ σ̄ hi.E)`,
+* `D = min N (hi.D + μ̄ hi.I)`,
+
+the lower predictor with all lower and upper bounds exchanged and the exposed, infectious,
+recovered and dead compartments capped at `N`.
+
+Source: D. Efimov and R. Ushirobira, *On an interval prediction of COVID-19 development based on
+a SEIR epidemic model*, Annual Reviews in Control 51 (2021), Section 5.2, Eq. (9),
+<https://doi.org/10.1016/j.arcontrol.2021.01.006>. -/
 noncomputable def upperStep (N κ : ℝ) (ρLo ρHi : Rates) (pLo pHi rLo rHi : ℝ)
     (lo hi : State) : State where
   S := (1 - ρLo.b * (pLo * lo.I + rLo * lo.E) / N) * hi.S
@@ -151,9 +193,16 @@ noncomputable def upperStep (N κ : ℝ) (ρLo ρHi : Rates) (pLo pHi rLo rHi : 
   R := min N (hi.R + ρHi.γ * hi.I + κ * ρHi.σ * hi.E)
   D := min N (hi.D + ρHi.μ * hi.I)
 
-/-- The interval predictor: the lower and upper predicted states on day `t`, started from the
-initial bounds `lo₀` and `hi₀`, with constant rate bounds `ρLo`, `ρHi` and contact-number bounds
-`pLo t`, `pHi t`, `rLo t`, `rHi t` read with the delays `τp` and `τr`. -/
+/-- **The interval predictor.** The pair of lower and upper predicted states on day `t`: on day `0`
+the initial bounds `(lo₀, hi₀)`, and on day `t + 1` the result of `lowerStep` and `upperStep`
+applied to the pair of day `t`, with the constant rate bounds `ρLo`, `ρHi` and the contact-number
+bounds `pLo (t - τp)`, `pHi (t - τp)`, `rLo (t - τr)`, `rHi (t - τr)` read with the delays `τp` and
+`τr`. The subtraction is that of natural numbers, so for `t < τp` the bounds of day `0` are read,
+as the source reads `p 0` before the delay has elapsed.
+
+Source: D. Efimov and R. Ushirobira, *On an interval prediction of COVID-19 development based on
+a SEIR epidemic model*, Annual Reviews in Control 51 (2021), Section 5.2, Eq. (9), and Section 2
+for the delays, <https://doi.org/10.1016/j.arcontrol.2021.01.006>. -/
 noncomputable def predictor (N κ : ℝ) (τp τr : ℕ) (ρLo ρHi : Rates) (pLo pHi rLo rHi : ℕ → ℝ)
     (lo₀ hi₀ : State) : ℕ → State × State
   | 0 => (lo₀, hi₀)
@@ -162,14 +211,19 @@ noncomputable def predictor (N κ : ℝ) (τp τr : ℕ) (ρLo ρHi : Rates) (pL
     (lowerStep N κ ρLo ρHi (pLo (t - τp)) (pHi (t - τp)) (rLo (t - τr)) (rHi (t - τr)) q.1 q.2,
       upperStep N κ ρLo ρHi (pLo (t - τp)) (pHi (t - τp)) (rLo (t - τr)) (rHi (t - τr)) q.1 q.2)
 
-/-- **The SEIR model conserves the population.** One day of the model leaves
-`S + E + I + R + D` unchanged. -/
+/-- **The SEIR model conserves the population.** One day of the model (`step`) leaves
+`S + E + I + R + D` unchanged.
+
+Source: D. Efimov and R. Ushirobira, *On an interval prediction of COVID-19 development based on
+a SEIR epidemic model*, Annual Reviews in Control 51 (2021), Section 2 (the total population
+`N = S + E + I + R + D`), <https://doi.org/10.1016/j.arcontrol.2021.01.006>; the computation is
+derived here. -/
 theorem step_total (N κ : ℝ) (ρ : Rates) (p r : ℝ) (x : State) :
     (step N κ ρ p r x).total = x.total := by
   simp only [step, State.total]
   ring
 
-/-- The bounds of one day, used in the induction of `predictor_mem`. -/
+/-- The bounds of one day, used in the induction of `predictor_encloses`. -/
 private theorem step_mem {N κ p r pLo pHi rLo rHi : ℝ} {ρ ρLo ρHi : Rates} {x lo hi : State}
     (hN : 0 < N) (hκ : 0 ≤ κ) (hρ : ρLo ≤ ρ ∧ ρ ≤ ρHi)
     (hρLo : 0 ≤ ρLo.b ∧ 0 ≤ ρLo.σ ∧ 0 ≤ ρLo.γ ∧ 0 ≤ ρLo.μ)
@@ -346,15 +400,16 @@ in `[0, N]`.
 
 The source's proof bounds the infection force of the lower susceptible predictor using
 `r_t ≥ p_t`, applied to the upper contact bounds, which its hypotheses do not include; the
-ordering `pHi t ≤ rHi t` is that step's assumption. Without it the lower susceptible predictor
-can become negative (see the test library). With it, the ordering `p t ≤ r t` of the contact
-numbers themselves is not needed, so `_hpr` is unused. The rate `μ` gets interval bounds like the
-other rates, which the source's (7) omits but its predictor (9) uses.
+ordering `pHi t ≤ rHi t` is that step's assumption. Without it the conclusion fails: the test
+library gives an instance satisfying every other hypothesis whose lower susceptible prediction is
+negative on day 1 and exceeds the trajectory on day 2. With it, the ordering `p t ≤ r t` of the
+contact numbers themselves is not needed, so `_hpr` is unused. The rate `μ` gets interval bounds
+like the other rates, which the source's (7) omits but its predictor (9) uses.
 
 Source: D. Efimov and R. Ushirobira, *On an interval prediction of COVID-19 development based on
 a SEIR epidemic model*, Annual Reviews in Control 51 (2021), Section 2 (model (1a)–(1e)) and
 Section 5.2 (Eqs. (7)–(10), Theorem 1), <https://doi.org/10.1016/j.arcontrol.2021.01.006>. -/
-theorem predictor_mem {N κ : ℝ} {τp τr : ℕ} {ρ : ℕ → Rates} {ρLo ρHi : Rates}
+theorem predictor_encloses {N κ : ℝ} {τp τr : ℕ} {ρ : ℕ → Rates} {ρLo ρHi : Rates}
     {p r pLo pHi rLo rHi : ℕ → ℝ} {x : ℕ → State} {lo₀ hi₀ : State}
     (hN : 0 < N) (hκ : 0 ≤ κ)
     (hx : ∀ t, x (t + 1) = step N κ (ρ t) (p (t - τp)) (r (t - τr)) (x t))
