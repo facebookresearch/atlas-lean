@@ -30,7 +30,7 @@ groups; that needs the change-of-basepoint isomorphisms and is not proved here.
 ## References
 
 * A. Hatcher, *Algebraic Topology*, the author's online edition
-  (https://pi.math.cornell.edu/~hatcher/AT/AT.pdf, PDF dated 26 October 2022),
+  (https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
   §4.1, p. 342. Page numbers here are those of that edition.
 -/
 

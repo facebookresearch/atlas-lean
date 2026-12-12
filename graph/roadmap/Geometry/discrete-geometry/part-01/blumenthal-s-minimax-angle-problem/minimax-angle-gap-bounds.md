@@ -11,10 +11,6 @@ $$
 \frac{C}{(\log_2(n-1)-1)^{1/(d-1)}}.
 $$
 
-Source: T. Lim and R. J. McCann, [*On the Cardinality of Sets in $\mathbb{R}^d$ Obeying a
-Slightly Obtuse Angle Bound*, Appendix A, (A.2) and Theorem A.1](https://arxiv.org/pdf/2007.13871v4#page=9),
-for the large-$n$ form of their packing and covering bounds.
-
 ## Depends on
 
 - [Minimax angle in Euclidean dimension $d$](euclidean-minimax-angle.md)
@@ -22,3 +18,9 @@ for the large-$n$ form of their packing and covering bounds.
 ## Proof depends on
 
 - [Monotonicity of the minimax angle in the number of points](minimax-angle-monotonicity.md)
+
+## Sources
+
+Source: T. Lim and R. J. McCann, *On the Cardinality of Sets in $\mathbb{R}^d$ Obeying a
+Slightly Obtuse Angle Bound*, arXiv:2007.13871v4 (2022), [Appendix A, (A.2) and the sentence immediately following it on the dimension-independent constants](https://arxiv.org/pdf/2007.13871v4#page=9),
+and [Theorem A.1](https://arxiv.org/pdf/2007.13871v4#page=10), for the large-$n$ form of their packing and covering bounds.
