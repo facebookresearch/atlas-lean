@@ -26,6 +26,8 @@ proof of Proposition 6.3 there.
   every set $S \subseteq N_H(e)$.
 * `IsLinear.card_le_mul_of_subset_nbrs_inter`: common neighbours of $e$ and $f$ that meet them in
   distinct vertices number at most $|e||f|$.
+* `IsLinear.card_large_nbrs_bounds`: the two counting bounds of Proposition 6.3, for every
+  linear hypergraph.
 * `ErdosFaberLovasz.prop_6_3`: Proposition 6.3.
 -/
 
@@ -180,15 +182,30 @@ private lemma prop63_real {n r α₁ α₂ τ A B S₁ S₂ : ℝ} (hα₁ : 0 �
   nlinarith [mul_nonneg hα₂ hA, mul_nonneg (mul_nonneg hα₁ hα₂) hA,
     mul_nonneg (mul_nonneg hw0 (sq_nonneg α₂)) hr0.le]
 
-/-- **Proposition 6.3 (Kang–Kelly–Kühn–Methuku–Osthus).** Let $\alpha_1, \alpha_2, \tau \ge 0$,
-let $H$ be a linear hypergraph on $n$ vertices, $e \in H$ with $r = |e| > 1 + \alpha_2$,
-$m_1 = |\{f \in N(e) : |f| \ge (1 + \alpha_1) r\}|$ and
+/-- **Counting large neighbours of an edge.** Let $\alpha_1, \alpha_2 \ge 0$ and $\tau$ be
+real numbers, let $H$ be a linear hypergraph on $n$ vertices, $e \in H$ with
+$r = |e| > 1 + \alpha_2$, $m_1 = |\{f \in N(e) : |f| \ge (1 + \alpha_1) r\}|$ and
 $m_2 = |\{f \in N(e) : (1 + \alpha_1) r > |f| \ge r/(1 + \alpha_2)\}|$. Then (i)
 $(1 + \alpha_1) m_1 + m_2/(1 + \alpha_2) \le n + (1 + \alpha_2) n/(r - 1 - \alpha_2)$, and (ii) if
 $m_1 + m_2 \ge (1 - \tau) n$ and $\alpha_1 > 0$, then
-$m_1 \le (\tau + (1 + \alpha_2)(1 + \alpha_2 r)/(r - 1 - \alpha_2)) \, n/\alpha_1$. -/
-theorem prop_6_3 : Prop63Statement := by
-  intro α₁ α₂ τ hα₁ hα₂ _ V _ _ H hH _ e he her n r m₁ m₂
+$m_1 \le (\tau + (1 + \alpha_2)(1 + \alpha_2 r)/(r - 1 - \alpha_2)) \, n/\alpha_1$.
+
+This is Proposition 6.3 of D. Y. Kang, T. Kelly, D. Kühn, A. Methuku, D. Osthus, *A proof of
+the Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), without its assumptions
+$\tau \ge 0$ and that every edge has at least $1 + \alpha_2$ vertices (derived here). -/
+theorem _root_.MathlibExt.Combinatorics.LinearHypergraph.IsLinear.card_large_nbrs_bounds
+    {V : Type*} [Fintype V] [DecidableEq V] {H : Finset (Finset V)} (hH : IsLinear H)
+    (α₁ α₂ τ : ℝ) (hα₁ : 0 ≤ α₁) (hα₂ : 0 ≤ α₂) {e : Finset V} (he : e ∈ H)
+    (her : 1 + α₂ < (e.card : ℝ)) :
+    let n : ℝ := Fintype.card V
+    let r : ℝ := e.card
+    let m₁ : ℝ := ((nbrs H e).filter fun f => (1 + α₁) * r ≤ (f.card : ℝ)).card
+    let m₂ : ℝ := ((nbrs H e).filter fun f =>
+      (f.card : ℝ) < (1 + α₁) * r ∧ r / (1 + α₂) ≤ (f.card : ℝ)).card
+    (1 + α₁) * m₁ + m₂ / (1 + α₂) ≤ n + (1 + α₂) * n / (r - 1 - α₂) ∧
+      ((1 - τ) * n ≤ m₁ + m₂ → 0 < α₁ →
+        m₁ ≤ (τ + (1 + α₂) * (1 + α₂ * r) / (r - 1 - α₂)) * (n / α₁)) := by
+  intro n r m₁ m₂
   have hdisj : Disjoint ((nbrs H e).filter fun f => (1 + α₁) * r ≤ (f.card : ℝ))
       ((nbrs H e).filter fun f => (f.card : ℝ) < (1 + α₁) * r ∧ r / (1 + α₂) ≤ (f.card : ℝ)) :=
     disjoint_filter.2 fun f _ h1 h2 => absurd h1 (not_le.2 h2.1)
@@ -225,5 +242,19 @@ theorem prop_6_3 : Prop63Statement := by
     rwa [nsmul_eq_mul] at this
   exact prop63_real hα₁ hα₂ her (show (#e : ℝ) ≤ Fintype.card V by exact_mod_cast he')
     (Nat.cast_nonneg _) hS1 hS2 hcast
+
+/-- **Proposition 6.3 (Kang–Kelly–Kühn–Methuku–Osthus).** Let $\alpha_1, \alpha_2, \tau \ge 0$,
+let $H$ be a linear hypergraph on $n$ vertices all of whose edges have at least $1 + \alpha_2$
+vertices, $e \in H$ with $r = |e| > 1 + \alpha_2$,
+$m_1 = |\{f \in N(e) : |f| \ge (1 + \alpha_1) r\}|$ and
+$m_2 = |\{f \in N(e) : (1 + \alpha_1) r > |f| \ge r/(1 + \alpha_2)\}|$. Then (i)
+$(1 + \alpha_1) m_1 + m_2/(1 + \alpha_2) \le n + (1 + \alpha_2) n/(r - 1 - \alpha_2)$, and (ii) if
+$m_1 + m_2 \ge (1 - \tau) n$ and $\alpha_1 > 0$, then
+$m_1 \le (\tau + (1 + \alpha_2)(1 + \alpha_2 r)/(r - 1 - \alpha_2)) \, n/\alpha_1$. The proof
+uses neither $\tau \ge 0$ nor the lower bound on edge sizes: see
+`IsLinear.card_large_nbrs_bounds`. -/
+theorem prop_6_3 : Prop63Statement := by
+  intro α₁ α₂ τ hα₁ hα₂ _ V _ _ H hH _ e he her
+  exact hH.card_large_nbrs_bounds α₁ α₂ τ hα₁ hα₂ he her
 
 end MathlibExt.Combinatorics.LinearHypergraph.ErdosFaberLovasz

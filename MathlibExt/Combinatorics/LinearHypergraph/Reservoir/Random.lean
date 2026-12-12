@@ -26,6 +26,8 @@ $e_{G' \cap R}(S, T)$ deviates from its mean, and a union bound over these $n + 
 
 ## Main results
 
+* `eventually_exists_absorber_pseudorandomReservoir`: Proposition 10.3 for every hypergraph,
+  with weaker conditions on the constants.
 * `prop_10_3`: Proposition 10.3.
 -/
 
@@ -132,17 +134,28 @@ private theorem eventually_union_bound_lt_one {ξ : ℝ} (hξ0 : 0 < ξ) :
       _ ≤ 2 * exp (-2) := by gcongr
   linarith
 
-/-- **Proposition 10.3 (the existence of a pseudorandom reservoir and an absorber;
-Kang–Kelly–Kühn–Methuku–Osthus).** Let $\xi, \varepsilon, \rho \in (0, 1)$. For every
-sufficiently large $n$, every linear hypergraph $H$ on $n$ vertices and every collection
-$\mathcal V$ of vertex sets with $|\mathcal V| \le n^{\log n}$, there is
+/-- **A pseudorandom reservoir and an absorber exist.** Let $\xi > 0$ and $\rho \in [0, 1]$.
+For every sufficiently large $n$, every $\varepsilon$, every hypergraph $H$ on $n$ vertices and
+every collection $\mathcal V$ of vertex sets with $|\mathcal V| \le n^{\log n}$, there is
 $R_{\mathrm{rnd}} \subseteq E(G)$ such that $R_{\mathrm{rnd}} \cap E(G')$ is a
 $(\rho, \xi, \xi, \varepsilon)$-absorber for $\mathcal V$ and lower $(\rho, \xi, G')$-regular, and
-$R_{\mathrm{rnd}}$ is a $(\rho, \xi, \varepsilon, \mathcal V)$-pseudorandom reservoir. -/
-theorem prop_10_3 : Prop103Statement := by
-  intro ξ hξ ε _ ρ hρ
-  filter_upwards [eventually_union_bound_lt_one hξ.1, eventually_ge_atTop 1] with n hn hn1 V _ _
-    hV H _ 𝒱 h𝒱
+$R_{\mathrm{rnd}}$ is a $(\rho, \xi, \varepsilon, \mathcal V)$-pseudorandom reservoir.
+
+This is Proposition 10.3 of D. Y. Kang, T. Kelly, D. Kühn, A. Methuku, D. Osthus, *A proof of
+the Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), with $\xi > 0$ and
+$\rho \in [0, 1]$ in place of $\xi, \rho \in (0, 1)$, without its assumptions
+$\varepsilon \in (0, 1)$ and that $H$ is linear, and with $n_0$ independent of $\varepsilon$
+(derived here). -/
+theorem eventually_exists_absorber_pseudorandomReservoir {ξ ρ : ℝ} (hξ : 0 < ξ) (hρ0 : 0 ≤ ρ)
+    (hρ1 : ρ ≤ 1) :
+    ∀ᶠ n : ℕ in atTop, ∀ (ε : ℝ) (V : Type) [Fintype V] [DecidableEq V], Fintype.card V = n →
+    ∀ H 𝒱 : Finset (Finset V), (𝒱.card : ℝ) ≤ (n : ℝ) ^ Real.log n →
+    ∃ Rrnd ⊆ twoEdges id H,
+      IsAbsorber id H 𝒱 (Rrnd ∩ nearFullGraph id H ε) ρ ξ ξ ε ∧
+      IsLowerReg (Rrnd ∩ nearFullGraph id H ε) (nearFullGraph id H ε) ρ ξ ∧
+      IsPseudorandomReservoir H 𝒱 Rrnd ρ ξ ε := by
+  filter_upwards [eventually_union_bound_lt_one hξ, eventually_ge_atTop 1] with n hn hn1 ε V _ _
+    hV H 𝒱 h𝒱
   subst hV
   set G := twoEdges id H with hG_def
   set G' := nearFullGraph id H ε with hG'_def
@@ -150,9 +163,9 @@ theorem prop_10_3 : Prop103Statement := by
   have hG'G : G' ⊆ G := filter_subset _ _
   have hG'2 : ∀ e ∈ G', e.card = 2 := fun e he => hG2 e (hG'G he)
   have hnpos : (0 : ℝ) < Fintype.card V := by exact_mod_cast hn1
-  have hξn : 0 ≤ ξ * Fintype.card V := by nlinarith [hξ.1]
+  have hξn : 0 ≤ ξ * Fintype.card V := by nlinarith [hξ]
   obtain ⟨p, hp⟩ : ∃ p : Finset V → I, ∀ e, (p e : ℝ) = ρ :=
-    ⟨fun _ => ⟨ρ, hρ.1.le, hρ.2.le⟩, fun _ => rfl⟩
+    ⟨fun _ => ⟨ρ, hρ0, hρ1⟩, fun _ => rfl⟩
   have hsum : ∀ {β : Type} (B : Finset β) (f : β → Finset V), ∑ b ∈ B, (p (f b) : ℝ) =
       ρ * B.card := by
     intro β B f
@@ -203,8 +216,8 @@ theorem prop_10_3 : Prop103Statement := by
   have hP₃ : ∀ ST ∈ s₃, μ.real (A₃ ST) ≤ 2 * exp (-2 * ξ ^ 4 * (Fintype.card V : ℝ) ^ 2) := by
     intro ST hST
     obtain ⟨hdisj, hS, hT⟩ := (mem_filter.1 hST).2
-    have hS0 : (0 : ℝ) < ST.1.card := lt_of_lt_of_le (by nlinarith [hξ.1]) hS
-    have hT0 : (0 : ℝ) < ST.2.card := lt_of_lt_of_le (by nlinarith [hξ.1]) hT
+    have hS0 : (0 : ℝ) < ST.1.card := lt_of_lt_of_le (by nlinarith [hξ]) hS
+    have hT0 : (0 : ℝ) < ST.2.card := lt_of_lt_of_le (by nlinarith [hξ]) hT
     have hQ : ((Q ST).card : ℝ) ≤ ST.1.card * ST.2.card := by
       have : (Q ST).card ≤ ST.1.card * ST.2.card :=
         (card_filter_le _ _).trans (card_product _ _).le
@@ -212,7 +225,7 @@ theorem prop_10_3 : Prop103Statement := by
     have h := measureReal_abs_card_filter_sub_ge_le p (Q ST)
       (fun q => ({q.1, q.2} : Finset V))
       ((injOn_pair_product hdisj).mono (filter_subset _ _)) (t := ξ * ST.1.card * ST.2.card) hQ
-      (mul_pos hS0 hT0) (by have := hξ.1; positivity)
+      (mul_pos hS0 hT0) (by have := hξ; positivity)
     refine h.trans ?_
     have hST2 : (ξ * Fintype.card V) * (ξ * Fintype.card V) ≤
         (ST.1.card : ℝ) * ST.2.card := mul_le_mul hS hT hξn hS0.le
@@ -222,7 +235,7 @@ theorem prop_10_3 : Prop103Statement := by
       ring
     rw [show ξ * (ST.1.card : ℝ) * ST.2.card = ξ * ST.1.card * ST.2.card from rfl, heq]
     gcongr 2 * exp ?_
-    have hξ2 : 0 < ξ ^ 2 := by have := hξ.1; positivity
+    have hξ2 : 0 < ξ ^ 2 := by have := hξ; positivity
     nlinarith [mul_le_mul_of_nonneg_left hST2 hξ2.le]
   -- the union bound
   have hsum₁ : ∑ v ∈ (univ : Finset V), μ.real (A₁ v) ≤
@@ -319,5 +332,20 @@ theorem prop_10_3 : Prop103Statement := by
   · have h := habs (hω₁ v)
     rw [hsum, ← hnbrR, ← degree_eq_card_nbr hR2, ← degree_eq_card_nbr hG2] at h
     exact h
+
+/-- **Proposition 10.3 (the existence of a pseudorandom reservoir and an absorber;
+Kang–Kelly–Kühn–Methuku–Osthus).** Let $\xi, \varepsilon, \rho \in (0, 1)$. For every
+sufficiently large $n$, every linear hypergraph $H$ on $n$ vertices and every collection
+$\mathcal V$ of vertex sets with $|\mathcal V| \le n^{\log n}$, there is
+$R_{\mathrm{rnd}} \subseteq E(G)$ such that $R_{\mathrm{rnd}} \cap E(G')$ is a
+$(\rho, \xi, \xi, \varepsilon)$-absorber for $\mathcal V$ and lower $(\rho, \xi, G')$-regular, and
+$R_{\mathrm{rnd}}$ is a $(\rho, \xi, \varepsilon, \mathcal V)$-pseudorandom reservoir. The proof
+uses only $\xi > 0$ and $\rho \in [0, 1]$, and not linearity: see
+`eventually_exists_absorber_pseudorandomReservoir`. -/
+theorem prop_10_3 : Prop103Statement := by
+  intro ξ hξ ε _ ρ hρ
+  filter_upwards [eventually_exists_absorber_pseudorandomReservoir hξ.1 hρ.1.le hρ.2.le] with n hn
+    V _ _ hV H _ 𝒱 h𝒱
+  exact hn ε V hV H 𝒱 h𝒱
 
 end MathlibExt.Combinatorics.LinearHypergraph.ErdosFaberLovasz

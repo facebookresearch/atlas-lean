@@ -25,6 +25,8 @@ vertices of nearly full degree (Lemmas 7.6, 7.7 and 7.11, in
 
 ## Main results
 
+* `isAbsorber_of_subset_of_degree_sdiff_le`: deleting edges of small maximum degree from an
+  absorber gives an absorber.
 * `obs_7_3`: Observation 7.3, the statement `Obs73Statement`.
 * `lemma_7_6`, `lemma_7_7`, `lemma_7_11`: Lemmas 7.6, 7.7 and 7.11.
 -/
@@ -35,17 +37,21 @@ namespace MathlibExt.Combinatorics.LinearHypergraph.ErdosFaberLovasz
 
 open Finset
 
-/-- **Observation 7.3 (robustness of absorbers).** Let $\xi, \gamma, \rho, \varepsilon \in
-(0, 1)$, $H$ a linear multi-hypergraph and $R$ a $(\rho, \gamma, \xi, \varepsilon)$-absorber
-for $\mathcal V$. Then $R$ is a $(\rho, \gamma', \xi, \varepsilon)$-absorber for
-$\gamma < \gamma' < 1$, and every $R' \subseteq R$ with $\Delta(R - R') \le \alpha n$ is a
-$(\rho, \gamma + \alpha, \xi, \varepsilon)$-absorber for $\mathcal V$.
+/-- **Deleting a sparse part of an absorber.** Let $R$ be a $(\rho, \gamma, \xi,
+\varepsilon)$-absorber for $\mathcal V$ (with respect to the multi-hypergraph `(E, s)` on the
+$n$-vertex type $V$), and let $R' \subseteq R$ with $d_{R \setminus R'}(v) \le \alpha n$ for
+every vertex $v$. Then $R'$ is a $(\rho, \gamma + \alpha, \xi, \varepsilon)$-absorber for
+$\mathcal V$. No condition on the constants or on linearity is needed.
 
-Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku, D. Osthus, *A proof of the
-Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), Observation 7.3. -/
-theorem obs_7_3 : Obs73Statement := by
-  intro ρ _ γ _ ξ _ ε _ V _ _ ι E s 𝒱 R _ hR
-  refine ⟨fun γ' hγ' _ => hR.mono_gamma hγ'.le, fun α R' hR'R hdeg => ?_⟩
+This is the second half of Observation 7.3 of D. Y. Kang, T. Kelly, D. Kühn, A. Methuku,
+D. Osthus, *A proof of the Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), without
+the paper's assumptions $\rho, \gamma, \xi, \varepsilon \in (0, 1)$ and that $H$ is linear
+(derived here). -/
+theorem isAbsorber_of_subset_of_degree_sdiff_le {V : Type*} [Fintype V] [DecidableEq V]
+    {ι : Type*} {E : ι → Finset V} {s : Finset ι} {𝒱 R R' : Finset (Finset V)}
+    {ρ γ ξ ε α : ℝ} (hR : IsAbsorber E s 𝒱 R ρ γ ξ ε) (hR'R : R' ⊆ R)
+    (hdeg : ∀ v, (degree (R \ R') v : ℝ) ≤ α * Fintype.card V) :
+    IsAbsorber E s 𝒱 R' ρ (γ + α) ξ ε := by
   have hR2 : ∀ e ∈ R, e.card = 2 := hR.card_eq_two
   obtain ⟨hsub, htyp, hreg⟩ := hR
   have hfilt : ∀ v Y, nbr R' v ∩ Y =
@@ -88,5 +94,21 @@ theorem obs_7_3 : Obs73Statement := by
     have : nearFullGraph E s ε ∩ R' ⊆ nearFullGraph E s ε ∩ R := fun x hx =>
       mem_inter.2 ⟨(mem_inter.1 hx).1, hR'R (mem_inter.1 hx).2⟩
     exact_mod_cast eBetween_mono_graph this S T
+
+
+/-- **Observation 7.3 (robustness of absorbers).** Let $\xi, \gamma, \rho, \varepsilon \in
+(0, 1)$, $H$ a linear multi-hypergraph and $R$ a $(\rho, \gamma, \xi, \varepsilon)$-absorber
+for $\mathcal V$. Then $R$ is a $(\rho, \gamma', \xi, \varepsilon)$-absorber for
+$\gamma < \gamma' < 1$, and every $R' \subseteq R$ with $\Delta(R - R') \le \alpha n$ is a
+$(\rho, \gamma + \alpha, \xi, \varepsilon)$-absorber for $\mathcal V$. The proof uses none of
+the range conditions nor linearity: see `IsAbsorber.mono_gamma` and
+`isAbsorber_of_subset_of_degree_sdiff_le`.
+
+Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku, D. Osthus, *A proof of the
+Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), Observation 7.3. -/
+theorem obs_7_3 : Obs73Statement := by
+  intro ρ _ γ _ ξ _ ε _ V _ _ ι E s 𝒱 R _ hR
+  exact ⟨fun γ' hγ' _ => hR.mono_gamma hγ'.le, fun α R' hR'R hdeg =>
+    isAbsorber_of_subset_of_degree_sdiff_le hR hR'R hdeg⟩
 
 end MathlibExt.Combinatorics.LinearHypergraph.ErdosFaberLovasz
