@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import CSLibExt.Bioinformatics.Phylogenetics.BranchLengthTree
 public import Domains.Biology.Phylogenetics.StochasticFarris
 public import Domains.Biology.PopulationGenetics.MultispeciesCoalescent
 public import Mathlib.Probability.Distributions.Exponential
@@ -20,14 +21,18 @@ one mutation rate per clade. Gene branches accumulate expected substitutions thr
 population. Conditional on the one gene tree drawn for a locus, all sites have independent
 Jukes–Cantor histories, each with a uniform root state. Loci have independent genealogies.
 
-Source: Dasarathy, Mossel, Nowak and Roch, arXiv:1707.04300v1, Definitions 1 and 3, §1.1,
-and the algorithms for multispecies coalescence and Jukes–Cantor evolution in §4.1.
+Source: Dasarathy, Mossel, Nowak and Roch, arXiv:1707.04300v1, §2.1 (Definitions 1–2 and
+Jukes–Cantor evolution), §2.3 (Definition 3) and Appendix A, Algorithms 3–4. The root
+population lasts indefinitely with a finite positive mutation rate; Algorithm 4 prints an
+infinite mutation rate there. The site likelihood uses §2.1's transition (mutation excludes
+the current symbol), not Algorithm 3's wording about a uniform draw among all symbols.
 -/
 
 @[expose] public noncomputable section
 
 open MeasureTheory ProbabilityTheory Finset
 open scoped BigOperators
+open Cslib.Bioinformatics.Phylogenetics (BranchLengthTree)
 open MathlibExt.Biology.Phylogenetics.JukesCantor
 open MathlibExt.Biology.PopulationGenetics.MultispeciesCoalescent (SpeciesTree)
 
@@ -35,7 +40,10 @@ namespace Domains.Biology.Phylogenetics.StochasticFarris
 
 /-- Species phylogeny carrying the branch lengths and mutation rates used by the observation
 law. Terminal times supplement the existing `SpeciesTree`. A branch is keyed by its descendant
-leaf set, and the mutation rate of the root population is the rate at the full leaf set. -/
+leaf set, and the mutation rate of the root population is the rate at the full leaf set.
+
+Source: Dasarathy, Mossel, Nowak and Roch, <https://arxiv.org/abs/1707.04300v1>,
+§2.1, Definition 1 and the root population in Appendix A, Algorithm 4. -/
 structure SpeciesPhylogeny (n : ℕ) where
   /-- The rooted binary topology and coalescent branch lengths. -/
   tree : SpeciesTree n
@@ -44,26 +52,28 @@ structure SpeciesPhylogeny (n : ℕ) where
   /-- Expected substitutions per coalescent time unit in each population. -/
   mutationRate : Finset (Fin n) → ℝ
 
-/-- The list of species labels drawn at the leaves; repetitions remain visible. -/
-def leafLabels {n : ℕ} : SpeciesTree n → List (Fin n)
-  | .leaf i => [i]
-  | .node l r _ => leafLabels l ++ leafLabels r
+/-- Each label occurs once. The rates (including that of the root population) lie in the
+prescribed interval, as do the positive terminal times and the finite internal times. The
+root population has no upper time endpoint; the stored fictitious root length is ignored.
 
-/-- Interval bounds on the rates, terminal times, and internal times. The root population
-has no finite upper endpoint, so the fictitious branch length stored at the root is ignored. -/
+Source: Dasarathy, Mossel, Nowak and Roch, <https://arxiv.org/abs/1707.04300v1>,
+§2.1, Definition 1 and Theorem 1 in §2.2; positivity at the root is the finite-rate convention. -/
 def SpeciesPhylogeny.Admissible {n : ℕ} (S : SpeciesPhylogeny n)
     (μmin μmax fLeaf gLeaf f g : ℝ) : Prop :=
   let rec bounded : SpeciesTree n → Prop
-    | .leaf i => S.terminalTime i ∈ Set.Ioo fLeaf gLeaf
+    | .leaf i => 0 < S.terminalTime i ∧ S.terminalTime i ∈ Set.Ioo fLeaf gLeaf
     | .node l r t => t ∈ Set.Ioo f g ∧ bounded l ∧ bounded r
-  (∀ i : Fin n, (leafLabels S.tree).count i = 1) ∧
+  S.tree.shape.leaves = (univ : Finset (Fin n)).val ∧
     (∀ s ∈ S.tree.clusters, S.mutationRate s ∈ Set.Ioo μmin μmax) ∧
     match S.tree with
-    | .leaf i => S.terminalTime i ∈ Set.Ioo fLeaf gLeaf
+    | .leaf i => 0 < S.terminalTime i ∧ S.terminalTime i ∈ Set.Ioo fLeaf gLeaf
     | .node l r _ => bounded l ∧ bounded r
 
 /-- The expected substitutions from the species root to each leaf, summing the weighted
-population lengths on its ancestral path. -/
+population lengths on its ancestral path.
+
+Source: Dasarathy, Mossel, Nowak and Roch, <https://arxiv.org/abs/1707.04300v1>,
+§2.3, Definition 3. -/
 def SpeciesPhylogeny.heights {n : ℕ} (S : SpeciesPhylogeny n) (x : Fin n) : ℝ :=
   let rec through : SpeciesTree n → ℝ
     | .leaf i => if i = x then S.terminalTime i * S.mutationRate {i} else 0
@@ -73,35 +83,47 @@ def SpeciesPhylogeny.heights {n : ℕ} (S : SpeciesPhylogeny n) (x : Fin n) : �
   | .leaf _ => 0
   | .node l r _ => through l + through r
 
-/-- Gene tree whose incoming edges have lengths in expected substitutions. While the tree is
-in a forest, its root edge is extended up to the population time currently reached. -/
-inductive GeneTree (n : ℕ) where
-  /-- A sampled gene and its current incoming edge length. -/
-  | leaf : Fin n → ℝ → GeneTree n
-  /-- A coalescence with two descendants and its current incoming edge length. -/
-  | node : GeneTree n → GeneTree n → ℝ → GeneTree n
+/-- An existing branch-length tree paired with its incoming length while it forms part of a
+coalescent forest. Dropping the first component discards the fictitious root edge.
 
-/-- Advance the root-edge length by the elapsed, mutation-rate-weighted time. -/
-def GeneTree.elongate {n : ℕ} (δ : ℝ) : GeneTree n → GeneTree n
-  | .leaf i t => .leaf i (t + δ)
-  | .node l r t => .node l r (t + δ)
+Source: Dasarathy, Mossel, Nowak and Roch, <https://arxiv.org/abs/1707.04300v1>,
+§2.1, Definition 2, and Appendix A, Algorithm 4 (root-extended trees). -/
+abbrev GeneTree (n : ℕ) := ℝ × BranchLengthTree (Fin n)
 
-/-- All unordered pairs of distinct roots, represented with increasing indices. -/
+/-- Advance the root-edge length by the elapsed, mutation-rate-weighted time.
+
+Source: Dasarathy, Mossel, Nowak and Roch, <https://arxiv.org/abs/1707.04300v1>,
+Appendix A, Algorithm 4, steps that extend the root edges. -/
+def GeneTree.elongate {n : ℕ} (δ : ℝ) (tree : GeneTree n) : GeneTree n :=
+  (tree.1 + δ, tree.2)
+
+/-- All unordered pairs of distinct roots, represented with increasing indices.
+
+Source: Dasarathy, Mossel, Nowak and Roch, <https://arxiv.org/abs/1707.04300v1>,
+Appendix A, Algorithm 4, uniform pair selection; ordered indices are a Lean convention. -/
 def rootPairs (r : ℕ) : Finset (Fin r × Fin r) :=
   univ.filter fun p => p.1 < p.2
 
 /-- Coalesce the indexed pair at the current time. Keep unchanged the other extended trees
-and add the new tree with a zero-length root edge. -/
+and add the new tree with a zero-length root edge.
+
+Source: Dasarathy, Mossel, Nowak and Roch, <https://arxiv.org/abs/1707.04300v1>,
+Appendix A, Algorithm 4, joining a pair and retaining the other roots. -/
 def coalesce {n : ℕ} (forest : List (GeneTree n)) (p : Fin forest.length × Fin forest.length) :
     List (GeneTree n) :=
-  .node (forest.get p.1) (forest.get p.2) 0 ::
+  let left := forest.get p.1
+  let right := forest.get p.2
+  (0, BranchLengthTree.node left.1 left.2 right.1 right.2) ::
     ((forest.zipIdx).filter fun entry => entry.2 != p.1.val && entry.2 != p.2.val).map Prod.fst
 
 /-- Expectation of a continuation after one population. `endTime = none` denotes the infinite
 root population. At `r` roots, draw an exponential clock of rate `r choose 2` and a uniform
 unordered pair. If the clock reaches a finite boundary, advance without a merger; otherwise
 advance all root edges and merge that pair. Each merger decreases the number of roots, so a
-fuel of the number of sampled species is sufficient in the species-tree recursion. -/
+fuel of the number of sampled species is sufficient in the species-tree recursion.
+
+Source: Dasarathy, Mossel, Nowak and Roch, <https://arxiv.org/abs/1707.04300v1>,
+Appendix A, Algorithm 4; the finite recursion budget is an implementation choice. -/
 def withinPopulation {n : ℕ} (rate : ℝ) (finish : List (GeneTree n) → ℝ) :
     ℕ → Option ℝ → List (GeneTree n) → ℝ
   | 0, _, forest => finish forest
@@ -128,39 +150,45 @@ def withinPopulation {n : ℕ} (rate : ℝ) (finish : List (GeneTree n) → ℝ)
       ∂expMeasure (forest.length.choose 2 : ℝ)
 
 /-- Expectation of the continuation on the gene forest leaving a subtree. The descendants
-are sampled independently, by nested integration, before they share their parent population. -/
+are sampled independently, by nested integration, before they share their parent population.
+
+Source: Dasarathy, Mossel, Nowak and Roch, <https://arxiv.org/abs/1707.04300v1>,
+Appendix A, Algorithm 4, recursive population sampling. -/
 def SpeciesPhylogeny.exitExpectation {n : ℕ} (S : SpeciesPhylogeny n) :
     SpeciesTree n → (List (GeneTree n) → ℝ) → ℝ
-  | .leaf i, finish => finish [.leaf i (S.terminalTime i * S.mutationRate {i})]
+  | .leaf i, finish => finish [(S.terminalTime i * S.mutationRate {i}, .leaf i)]
   | t@(.node l r time), finish =>
     S.exitExpectation l fun left => S.exitExpectation r fun right =>
       withinPopulation (S.mutationRate t.taxa) finish n (some time) (left ++ right)
 
 /-- Expectation over the mutation-weighted gene tree at one locus. The infinite root
 population merges all remaining roots and the fictitious top edge is discarded by the
-site likelihood. `0` is the fallback if a forest with more than one root is returned. -/
+site likelihood. `0` is the fallback if a forest with more than one root is returned.
+
+Source: Dasarathy, Mossel, Nowak and Roch, <https://arxiv.org/abs/1707.04300v1>,
+Appendix A, Algorithm 4, with the extra root edge discarded. -/
 def SpeciesPhylogeny.geneExpectation {n : ℕ} (S : SpeciesPhylogeny n)
     (test : GeneTree n → ℝ) : ℝ :=
   match S.tree with
-  | .leaf i => test (.leaf i 0)
+  | .leaf i => test (0, .leaf i)
   | .node l r _ => S.exitExpectation l fun left => S.exitExpectation r fun right =>
       withinPopulation (S.mutationRate univ)
         (fun fs => match fs with | [g] => test g | _ => 0) n none (left ++ right)
 
-/-- Likelihood below an incoming branch, given the nucleotide at the upper endpoint. Only
-internal nucleotide states are summed out. -/
-def GeneTree.edgeMass {n : ℕ} (state : Fin n → Fin 4) : GeneTree n → Fin 4 → ℝ
-  | .leaf i δ, a => jcProb 1 δ a (state i)
-  | .node l r δ, a => ∑ b, jcProb 1 δ a b * l.edgeMass state b * r.edgeMass state b
+/-- The conditional probability of the observed states at one site, using the column
+likelihood of the Jukes–Cantor generator with rate one and uniform root mass `1/4`. The
+fictitious incoming root edge is not part of that likelihood.
 
-/-- Mass of the observed leaf states at a site on a gene tree. The root nucleotide is uniform
-and the fictitious incoming root edge is not used. -/
-def GeneTree.siteMass {n : ℕ} (state : Fin n → Fin 4) : GeneTree n → ℝ
-  | .leaf _ _ => 1 / 4
-  | .node l r _ => (∑ a, l.edgeMass state a * r.edgeMass state a) / 4
+Source: Dasarathy, Mossel, Nowak and Roch, <https://arxiv.org/abs/1707.04300v1>,
+§2.1, Jukes–Cantor site evolution with a uniform root nucleotide. -/
+def GeneTree.siteMass {n : ℕ} (state : Fin n → Fin 4) (G : GeneTree n) : ℝ :=
+  G.2.columnLik (jcRateMatrix 1) (fun _ => 1 / 4) state
 
 /-- Probability of an alignment in the MSC–JC model: multiply over independent loci, and at
-each locus integrate the product of site likelihoods over a single shared gene genealogy. -/
+each locus integrate the product of site likelihoods over a single shared gene genealogy.
+
+Source: Dasarathy, Mossel, Nowak and Roch, <https://arxiv.org/abs/1707.04300v1>,
+§2.1, independent loci and conditional sampling of sites. -/
 def SpeciesPhylogeny.alignmentMass {m k n : ℕ} (S : SpeciesPhylogeny n)
     (observed : Alignment m k n) : ℝ :=
   ∏ i, S.geneExpectation fun G => ∏ j, G.siteMass (observed i j)
