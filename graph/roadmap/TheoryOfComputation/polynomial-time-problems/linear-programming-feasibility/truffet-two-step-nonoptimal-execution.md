@@ -10,7 +10,7 @@ The first eligible pair is uniquely row $0$, column $1$ (zero-based), yielding a
 
 ## Related topics
 
-- [Mean-payoff game solvability](../../omega-automata-and-games/polynomial-time-solvability-of-mean-payoff-games.md) concerns a different problem; the finite certificate here tests a proposed max-plus optimization step, not its algorithmic complexity.
+- [Mean-payoff game solvability](../../omega-automata-and-games/smoothed-mean-payoff-games/worst-case-winning-region.md) concerns a different problem; the finite certificate here tests a proposed max-plus optimization step, not its algorithmic complexity.
 
 ## Sources
 

@@ -21,7 +21,7 @@ Büchi, generalized Büchi, parity, Rabin, Streett and Muller automata on infini
 - [Probabilistic Büchi automata](probabilistic-buchi-automata/README.md)
 - [Timed automata](timed-automata/README.md)
 
-- [Polynomial-time solvability of mean-payoff games](polynomial-time-solvability-of-mean-payoff-games.md)
+- [Worst-case and smoothed complexity of mean-payoff games](smoothed-mean-payoff-games/README.md)
 
 - [Reactive synthesis](reactive-synthesis/README.md)
 - [Randomized quasipolynomial computation of the mean-payoff winning set](randomized-quasipolynomial-mean-payoff-winning-set.md)
