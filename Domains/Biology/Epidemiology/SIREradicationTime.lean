@@ -116,9 +116,9 @@ noncomputable def trajectory (P : Params) (r : ℝ → ℝ) (x y : ℝ) : ℝ �
 `eradicationTime P r p` is `inf {t > 0 : I^r(t) = μ}`, where `I^r` is the second coordinate of
 `trajectory P r x y`.
 
-When the set is empty, which happens for `y = μ` and `β x ≤ γ` because `I^r` then drops below
-`μ` at once, the infimum is `0` by the convention `sInf ∅ = 0` on `ℝ`; that is the value
-`u^r(x, μ) = 0` the source assigns there.
+For `x ≥ 0` and `y ≥ μ` the set is empty exactly when `y = μ` and `β x ≤ γ`, because `I^r` then
+drops below `μ` at once and does not return to it. On an empty set the infimum is `0` by the
+convention `sInf ∅ = 0` on `ℝ`; that is the value `u^r(x, μ) = 0` the source assigns there.
 
 Source: Hynd, Ikpe and Pendleton (2021), Section 1.2, the eradication time function `u^r`. -/
 noncomputable def eradicationTime (P : Params) (r : ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=

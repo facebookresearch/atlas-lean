@@ -28,14 +28,22 @@ Points where the statement below makes the source precise:
   where the equation is posed, the two notions agree.
 * "Twice differentiable almost everywhere" is read in the sense of Alexandrov's theorem: at
   almost every point of the open quarter-plane the value function has a second-order Taylor
-  expansion, with an error that is `o(‖h‖²)`.
+  expansion, with an error that is `o(‖h‖²)`. The source asserts it as a consequence of
+  Theorem 1.3 but proves only first-order differentiability almost everywhere, by Rademacher's
+  theorem; the second-order expansion follows from Theorem 1.3 by Alexandrov's theorem, which
+  the source does not cite.
 * The source's claim that the trajectory meets the threshold with `β S < γ` is stated for every
   admissible control and every time `t > 0` at which `I = μ`, from initial data with `y ≥ μ`.
+  Corollary 2.3 states it at the first hitting time for `x > 0` and `y > μ`; the source does not
+  prove the cases `x = 0` and `y = μ`, which follow from the same argument: `S` never increases,
+  and `I` increases only while `β S > γ`. The source states when the threshold is hit in
+  Section 1.2 and in the proof of Corollary 3.2.
 
 Source: R. Hynd, D. Ikpe and T. Pendleton, "An eradication time problem for the SIR model",
 J. Differential Equations 303 (2021) 214–252, <https://doi.org/10.1016/j.jde.2021.09.001>;
 arXiv:2008.12744v2, Theorem 1.2, Theorem 1.3, Lemma 2.1, Lemma 2.2, Corollary 2.3,
-Theorem 2.5, Lemma 3.1, Proposition 3.3, Proposition 3.4, Corollary 3.5 and Lemma 3.6.
+Theorem 2.5, Lemma 3.1, Corollary 3.2, Proposition 3.3, Proposition 3.4, Corollary 3.5 and
+Lemma 3.6.
 -/
 
 open Set Filter Topology MeasureTheory Asymptotics MathlibExt.Analysis.ViscositySolution
@@ -57,6 +65,10 @@ function, the infimum of `u^r` over admissible `r`. Then:
 2. (Hitting the threshold.) For admissible `r` and `x ≥ 0`: if `y > μ`, or if `y = μ` and
    `β x > γ`, then `I^r(t) = μ` for some `t > 0`; if `y = μ` and `β x ≤ γ`, then `I^r(t) < μ`
    for all `t > 0`; and whenever `y ≥ μ`, `t > 0` and `I^r(t) = μ`, then `β S^r(t) < γ`.
+   Corollary 2.3 states the last claim at the first hitting time for `x > 0` and `y > μ`; the
+   source does not prove the cases `x = 0` and `y = μ`, which follow from the same monotonicity
+   argument. The source states when the threshold is hit in Section 1.2 and in the proof of
+   Corollary 3.2.
 3. (Existence.) For `x ≥ 0`, `y ≥ μ` some admissible `r*` has `u^{r*}(x, y) ≤ u^r(x, y)` for
    every admissible `r`.
 4. (Dynamic programming.) For `x ≥ 0`, `y ≥ μ` and `0 ≤ t ≤ u(x, y)`, `u(x, y)` is the minimum
@@ -69,13 +81,16 @@ function, the infimum of `u^r` over admissible `r`. Then:
 6. (Semiconcavity.) For every convex compact `K ⊆ (0, ∞) × (μ, ∞)` there is `L` such that
    `u(x, y) - (L / 2) (x² + y²)` is concave on `K`; and at almost every point `p` of
    `(0, ∞) × (μ, ∞)` there are a linear map `g` and a bilinear map `A` with
-   `u(p + h) = u(p) + g(h) + A(h, h) / 2 + o(‖h‖²)` as `h → 0`.
+   `u(p + h) = u(p) + g(h) + A(h, h) / 2 + o(‖h‖²)` as `h → 0`. The source does not prove
+   this second claim; it follows from the first by Alexandrov's theorem, which the source does
+   not cite.
 7. (Bounds.) For `x ≥ 0` and `y ≥ μ`,
    `(log(x + y) - log(γ / β + μ)) / max(γ, 1) ≤ u(x, y) ≤ (x + y) / (μ γ)`.
 
 Source: R. Hynd, D. Ikpe and T. Pendleton, J. Differential Equations 303 (2021) 214–252
-(arXiv:2008.12744v2: Lemma 2.1, Lemma 2.2, Corollary 2.3, Theorem 2.5, Proposition 3.4,
-Proposition 3.3, Corollary 3.5, Theorem 1.2, Theorem 1.3, Lemma 3.1 and Lemma 3.6). -/
+(arXiv:2008.12744v2: Lemma 2.1, Lemma 2.2, Corollary 2.3, Corollary 3.2, Theorem 2.5,
+Proposition 3.4, Proposition 3.3, Corollary 3.5, Theorem 1.2, Theorem 1.3, Lemma 3.1 and
+Lemma 3.6). -/
 public theorem_wanted valueFunction_eradicationTime (P : Params) (hP : P.Positive) :
     (∀ r, IsAdmissible r → ∀ x y : ℝ, 0 ≤ x → 0 ≤ y →
       (∃ z, IsSolution P r x y z) ∧

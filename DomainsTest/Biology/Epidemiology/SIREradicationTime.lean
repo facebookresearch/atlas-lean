@@ -8,6 +8,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Biology.Epidemiology.SIREradicationTime
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-! Tests for the SIR eradication-time problem. -/
 
@@ -47,5 +49,31 @@ example (P : Params) (x y v a b : ℝ) :
 /-- The open quarter-plane lies in the closed one. -/
 example (P : Params) : openDomain P ⊆ domain P :=
   prod_mono Ioi_subset_Ici_self Ioi_subset_Ici_self
+
+/-- On the axis `x = 0`, `(0, y e^{-γ t})` solves the integrated system for every control. -/
+example (P : Params) (r : ℝ → ℝ) (y : ℝ) :
+    IsSolution P r 0 y (fun t => (0, y * Real.exp (-(P.γ * t)))) := by
+  refine ⟨by fun_prop, fun t _ => ⟨by simp, ?_⟩⟩
+  simp only [mul_zero, zero_mul, zero_sub]
+  have hd : ∀ s ∈ uIcc (0 : ℝ) t, HasDerivAt (fun s => y * Real.exp (-(P.γ * s)))
+      (-(P.γ * (y * Real.exp (-(P.γ * s))))) s := by
+    intro s _
+    have h1 : HasDerivAt (fun s => -(P.γ * s)) (-P.γ) s := by
+      have h := (hasDerivAt_id s).const_mul (-P.γ)
+      simp only [id, mul_one] at h
+      convert h using 1
+      funext u; ring
+    convert h1.exp.const_mul y using 1
+    ring
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hd
+    (Continuous.intervalIntegrable (by fun_prop) _ _)]
+  simp
+
+/-- When the trajectory never returns to `μ`, the eradication time is `0` (`sInf ∅ = 0`). -/
+example (P : Params) (r : ℝ → ℝ) (p : ℝ × ℝ)
+    (h : ∀ t, 0 < t → (trajectory P r p.1 p.2 t).2 ≠ P.μ) : eradicationTime P r p = 0 := by
+  have : {t : ℝ | 0 < t ∧ (trajectory P r p.1 p.2 t).2 = P.μ} = ∅ :=
+    eq_empty_iff_forall_notMem.2 fun t ht => h t ht.1 ht.2
+  simp [eradicationTime, this]
 
 end SIREradicationTimeTest
