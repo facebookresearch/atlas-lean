@@ -35,7 +35,8 @@ def generator (r : X → I → ℝ) (J : X → I → X) (f : X → ℝ) (x : X) 
 
 /-- For finite channels, arbitrary real rates and real observables `f,g`, the product defect
 `L(fg) - f Lg - g Lf` equals `∑ i, rᵢ Δᵢf Δᵢg` at every state. No sign assumptions are needed.
-Sources: Yu-Ting Chen, arXiv:2010.06025v3, (2.3), (3.18)–(3.19); algebraic form derived here. -/
+Sources: general jump-product identity derived here from the form of the generator in
+Yu-Ting Chen, arXiv:2010.06025v3, (2.3). -/
 theorem generator_mul_sub (r : X → I → ℝ) (J : X → I → X) (f g : X → ℝ) (x : X) :
     generator r J (fun y => f y * g y) x - f x * generator r J g x - g x * generator r J f x =
       ∑ i, r x i * (f (J x i) - f x) * (g (J x i) - g x) := by

@@ -39,7 +39,7 @@ variable {size : ℕ → ℕ} {Ω : ℕ → Type*} [∀ n, MeasurableSpace (Ω n
 finite irreducible reversible loopless habitats, stationary masses comparable to `1/N`, and
 a slow positive time scale satisfying the exponential-tail and gap-or-mixing bounds. The
 nonnegative mutation and bounded positive-fitness selection parameters obey (2.10)–(2.11).
-Assume the three scaled lineage limits on a slower scale, the finite game martingale problems
+Assume the three spatial lineage limits of Theorem 2.2(c), the finite game martingale problems
 with adapted càdlàg paths, and weak convergence of the initial density laws to `ρ`. Then the
 combined spatial coefficient is positive and the accelerated densities converge in law on
 paths to the extended replicator–mutator ODE with initial law `ρ` and right derivative at zero.
@@ -52,7 +52,7 @@ theorem_wanted density_replicator_limit
     (ℱ : (n : ℕ) → Filtration ℝ≥0 (inferInstance : MeasurableSpace (Ω n)))
     (ξ : (n : ℕ) → ℝ≥0 → Ω n → Fin (size n) → S) (ρ : ProbabilityMeasure (S → ℝ))
     (hS : 2 ≤ Fintype.card S) (hsc : IntermediateScaling G P θ w μ wLim μLim)
-    (hk : LineageLimits G θ a b c) (hgame : ∀ n, IsGameLaw (G n) P (w n) (μ n) (ℱ n) (law n) (ξ n))
+    (hk : LineageLimits G a b c) (hgame : ∀ n, IsGameLaw (G n) P (w n) (μ n) (ℱ n) (law n) (ξ n))
     (hinit : Tendsto (fun n => (law n).map (fun ω => density (G n).π (ξ n 0 ω))) atTop (𝓝 ρ)) :
     0 < (a-c) + c + (b-c) ∧ ∃ ν : ProbabilityMeasure C(ℝ≥0, S → ℝ),
       ν.map (fun X => X 0) = ρ ∧
@@ -75,7 +75,7 @@ theorem_wanted donation_replicator_limit
     (ℱ : (n : ℕ) → Filtration ℝ≥0 (inferInstance : MeasurableSpace (Ω n)))
     (ξ : (n : ℕ) → ℝ≥0 → Ω n → Fin (size n) → Bool) (ρ : ProbabilityMeasure ℝ)
     (hsc : IntermediateScaling G (donationPayoff b c) θ w μ wLim μLim)
-    (hk : ∃ a d e : ℝ, LineageLimits G θ a d e)
+    (hk : ∃ a d e : ℝ, LineageLimits G a d e)
     (hgame : ∀ n, IsGameLaw (G n) (donationPayoff b c) (w n) (μ n) (ℱ n) (law n) (ξ n))
     (hinit : Tendsto (fun n => (law n).map (fun ω => density (G n).π (ξ n 0 ω) true)) atTop (𝓝 ρ))
     (hsym : ∀ n, ((G n).q).IsSymm)
@@ -108,7 +108,7 @@ theorem_wanted density_fluctuation_limit
     (ℱ : (n : ℕ) → Filtration ℝ≥0 (inferInstance : MeasurableSpace (Ω n)))
     (ξ : (n : ℕ) → ℝ≥0 → Ω n → Fin (size n) → S) (ρ : ProbabilityMeasure (S → ℝ))
     (hS : 2 ≤ Fintype.card S) (hsc : IntermediateScaling G P θ w μ wLim μLim)
-    (hk : LineageLimits G θ a b c) (hgame : ∀ n, IsGameLaw (G n) P (w n) (μ n) (ℱ n) (law n) (ξ n))
+    (hk : LineageLimits G a b c) (hgame : ∀ n, IsGameLaw (G n) P (w n) (μ n) (ℱ n) (law n) (ξ n))
     (hinit : Tendsto (fun n => (law n).map (fun ω => density (G n).π (ξ n 0 ω))) atTop (𝓝 ρ))
     (hnoise : Tendsto (fun n => (G n).meetingScale * (G n).collisionMass / θ n) atTop (𝓝 0)) :
     let Path := C(ℝ≥0, (S → ℝ) × (S → ℝ))
