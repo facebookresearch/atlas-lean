@@ -1,16 +1,12 @@
 # Join dependencies and multivalued dependencies
 
-Let $U$ be a finite set of attributes. A *join dependency* over $U$ is an expression $\bowtie[X_1, \dots, X_n]$ with
-$X_1, \dots, X_n \subseteq U$ and $X_1 \cup \dots \cup X_n = U$; a relation $I$ over $U$ satisfies it when
-$I = \pi_{X_1}(I) \bowtie \dots \bowtie \pi_{X_n}(I)$. It is $n$-ary if it has $n$ components. A *multivalued dependency*
-over $U$ is an expression $X \twoheadrightarrow Y$ with $X, Y \subseteq U$; a relation $I$ over $U$ satisfies it when it
-satisfies the binary join dependency $\bowtie[XY, X(U \setminus Y)]$. Thus the binary join dependencies are exactly the
-multivalued dependencies.
+Let $A$ be a finite set of attributes and $D$ a set of values, and let a relation be a finite set of [tuples](../../relational-algebra/tuple.md), each a partial assignment of values in $D$ to attributes. A *join dependency* $\bowtie[X_1, \dots, X_n]$ is given by a list of $n \ge 0$ sets of attributes $X_1, \dots, X_n \subseteq A$, its schemes. It *holds in* a relation $r$ when $r$ equals the [join of its projections](../../lossless-decomposition-and-normal-forms/join-projections.md), $r = \pi_{X_1}(r) \bowtie \dots \bowtie \pi_{X_n}(r)$; for $n = 0$ this join is the relation containing only the empty tuple.
 
-## Depends on
+## Remarks
 
-- [Relational algebra queries](../../relational-algebra/expr.md)
-- [Join of the projections of a relation](../../lossless-decomposition-and-normal-forms/join-projections.md)
+The source's claims beyond the statement above.
+
+The source states: "A join dependency (jd) over attribute set U is an expression of the form ⋈[X1, . . . , Xn], where X1, . . . , Xn ⊆ U and $\bigcup_{i=1}^{n} X_i$ = U." and "A jd σ is n-ary if the number of attribute sets involved in σ is n." (Definition 8.3.1); "The 2-ary jd's are also called multivalued dependencies (mvd's)."; and "If U is a set of attributes, then a multivalued dependency (mvd) over U is an expression of the form X ↠ Y, where X, Y ⊆ U. A relation I over U satisfies X ↠ Y if I ⊨ ⋈[XY, X(U − Y)]." (Definition 8.3.2), all on p. 170.
 
 ## Sources
 
