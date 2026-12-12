@@ -136,7 +136,11 @@ public theorem_wanted invertedDirichlet_limit_and_preservation
 
 /-- The folded beta-prime density of the allele-frequency ratio of the minor over the major locus,
 at two loci with common population mutation rate `Θl`:
-`2 * Γ (2 * Θl) / Γ Θl ^ 2 * x ^ (Θl - 1) * (1 + x) ^ (-(2 * Θl))` on `[0, 1]`, zero elsewhere. -/
+`2 * Γ (2 * Θl) / Γ Θl ^ 2 * x ^ (Θl - 1) * (1 + x) ^ (-(2 * Θl))` on `[0, 1]`, zero elsewhere.
+
+Source: I. Höllinger, P. S. Pennings and J. Hermisson, "Polygenic adaptation: From sweeps to
+subtle frequency shifts", PLoS Genetics 15 (2019), e1008035, Equation (9),
+https://doi.org/10.1371/journal.pgen.1008035. -/
 noncomputable def foldedBetaPrimeDensity (Θl x : ℝ) : ℝ≥0∞ :=
   if x ∈ Icc (0 : ℝ) 1 then
     ENNReal.ofReal (2 * Real.Gamma (2 * Θl) / Real.Gamma Θl ^ 2 *
@@ -145,20 +149,33 @@ noncomputable def foldedBetaPrimeDensity (Θl x : ℝ) : ℝ≥0∞ :=
 
 /-- The background mutation rate `(L - 1) * Θl` of a trait with `L` loci of equal population
 mutation rate `Θl`: the total population-scaled mutation rate at all loci other than the major
-one. -/
+one.
+
+Source: I. Höllinger, P. S. Pennings and J. Hermisson, "Polygenic adaptation: From sweeps to
+subtle frequency shifts", PLoS Genetics 15 (2019), e1008035, Equation (10),
+https://doi.org/10.1371/journal.pgen.1008035. -/
 def backgroundMutationRate (L : ℕ) (Θl : ℝ) : ℝ := ((L : ℝ) - 1) * Θl
 
 /-- `p` holds the derived-allele frequencies with ratios `x` to the reference locus `0` at adaptive
 progress `f_w`: every frequency lies in `(0, 1)`, `p i.succ = x i * p 0`, and the remaining
-frequency `∏ j, (1 - p j)` of the ancestral genotype is `f_w`. -/
+frequency `∏ j, (1 - p j)` of the ancestral genotype is `f_w`.
+
+Source: I. Höllinger, P. S. Pennings and J. Hermisson, "Polygenic adaptation: From sweeps to
+subtle frequency shifts", PLoS Genetics 15 (2019), e1008035, Table 1 (the frequency ratios) and
+the stopping condition `f_w = ∏ j, (1 - p j)` after Equation (8),
+https://doi.org/10.1371/journal.pgen.1008035; the source gives this condition no name. -/
 def IsFreqAtProgress {L : ℕ} (f_w : ℝ) (x : Fin L → ℝ) (p : Fin (L + 1) → ℝ) : Prop :=
   (∀ j, p j ∈ Ioo (0 : ℝ) 1) ∧ (∀ i : Fin L, p i.succ = x i * p 0) ∧ ∏ j, (1 - p j) = f_w
 
-/-- The density of the generalized Dirichlet law of the derived-allele frequencies `p`, the
-source's Equation (8) without its delta factor, read at `f_w = ∏ j, (1 - p j)`:
-`Γ(∑ i, Θ i) / ∏ i, Γ (Θ i) * (∏ j, p j ^ (Θ j - 1)) * (∑ i, p i) ^ (-∑ i, Θ i) *
+/-- Equation (8) of the source below without its delta factor, read at `f_w = ∏ j, (1 - p j)`:
+`Γ (∑ i, Θ i) / (∏ i, Γ (Θ i)) * (∏ j, p j ^ (Θ j - 1)) * (∑ i, p i) ^ (-(∑ i, Θ i)) *
 ((∏ j, (1 - p j)) * ∑ j, p j / (1 - p j))` on the open unit cube, zero elsewhere. Its coefficient
-is `1 / B[Θ]`, where `B[Θ] = (∏ i, Γ (Θ i)) / Γ (∑ i, Θ i)`. -/
+is `1 / B[Θ]`, where `B[Θ] = (∏ i, Γ (Θ i)) / Γ (∑ i, Θ i)`.
+
+Source: I. Höllinger, P. S. Pennings and J. Hermisson, "Polygenic adaptation: From sweeps to
+subtle frequency shifts", PLoS Genetics 15 (2019), e1008035, Equation (8),
+https://doi.org/10.1371/journal.pgen.1008035; the source states the law with its delta factor, at
+a fixed `f_w`. -/
 noncomputable def jointFreqDensity {n : ℕ} (Θ p : Fin n → ℝ) : ℝ≥0∞ :=
   if ∀ j, p j ∈ Ioo (0 : ℝ) 1 then
     ENNReal.ofReal (Real.Gamma (∑ i, Θ i) / (∏ i, Real.Gamma (Θ i)) *
@@ -178,18 +195,19 @@ the major one with probability `1 / 2` and conditioning `r` on that event gives 
 selection coefficient, before or after the environmental change, enters any of these laws.
 
 For `L ≥ 2` loci the background mutation rate is `backgroundMutationRate L Θl = (L - 1) * Θl`. The
-mean of the folded beta-prime law at that rate tends to `0` as the rate tends to `0` (a sweep at
-one locus) and to `1` as the rate tends to infinity (similar shifts at every locus). The source
-states the `L`-locus ratio law itself only as the approximation that the two-locus law with `Θl`
-replaced by the background rate fits its simulations; that approximation is not asserted here.
+mean of the folded beta-prime law at that rate tends to `0` as the rate tends to `0` and to `1` as
+the rate tends to infinity. The source states the `L`-locus ratio law itself only as the
+approximation that the two-locus law with `Θl` replaced by the background rate fits its
+simulations; that approximation is not asserted here.
 
 At adaptive progress `f_w ∈ (0, 1)`, measured by the remaining frequency of the ancestral genotype,
 each ratio vector `x` of positive ratios comes from a unique frequency vector `F f_w x` in the open
 unit cube, and the joint law of the derived-allele frequencies is the source's Equation (8):
-`jointFreqDensity Θ` is a probability density whose ancestral genotype frequency is uniform on
-`(0, 1)` and which, integrated over `f_w`, is the law of `F f_w x` for `x` distributed by the
-inverted Dirichlet law. As `f_w` tends to `0` the largest frequency tends to `1`, where that law
-reduces to the inverted Dirichlet law of the ratios. Equation (8) is stated for arbitrary positive
+`jointFreqDensity Θ` is a probability density, its ancestral genotype frequency `∏ j, (1 - p j)` is
+uniform on `(0, 1)`, and its law is the integral over `f_w ∈ (0, 1)` of the law of `F f_w x` for
+`x` distributed by the inverted Dirichlet law `gammaRatioMeasure Θ`. The ratios of `F f_w x` to
+locus `0` are `x` at every `f_w`, and its largest frequency tends to `1` as `f_w` tends to `0`.
+Equation (8) is stated for arbitrary positive
 locus mutation rates, as the source gives it, and under linkage equilibrium; the source's appendix
 extends the two-locus ratio law to arbitrary linkage, which is not asserted here.
 
