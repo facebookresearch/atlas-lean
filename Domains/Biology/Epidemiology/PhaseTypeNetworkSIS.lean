@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.Probability.Process.ContinuousTimeMarkovChain.Semigroup
 public import Mathlib.Algebra.Algebra.Spectrum.Basic
+public import Mathlib.Combinatorics.SimpleGraph.AdjMatrix
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Basic.Complex.Basic
 public import Mathlib.Order.LiminfLimsup
@@ -17,7 +18,7 @@ public import Mathlib.Order.LiminfLimsup
 /-!
 # Networked SIS spreading with phase-type transmission and recovery times
 
-On an undirected, unweighted graph with adjacency matrix `A` on `n` nodes, an infected node
+On an undirected graph `G` (a `SimpleGraph (Fin n)`) with adjacency matrix `A_G`, an infected node
 `i` recovers after a random recovery time and, while infected, attempts to infect each
 neighbour `j` at the successive times of a renewal process; an attempt on an infected
 neighbour has no effect (the generalized networked SIS model of Ogura and Preciado).
@@ -56,15 +57,14 @@ initially infected sets (the empty set gives `log 0 = -∞` and does not affect 
 
 * `PhaseType p`: a phase-type distribution `(φ, T)`, with `exit` the exit-rate vector
   `b = -T 1`; `PhaseType.exponential β`: the exponential distribution of rate `β`.
-* `IsAdjacency A`: `A` is the adjacency matrix of an undirected, unweighted graph.
 * `Config`, `Draws`, `Event`, `eventRate`, `eventResult`, `generator`: the Markov chain.
 * `expectedInfected`, `decayRate`: the expected number of infected nodes and the exponential
   decay rate.
 * `spectralAbscissa M`: the largest real part of an eigenvalue of `M`.
 * `boundMatrix`: the `(n p q) × (n p q)` matrix
-  `𝒜 = (φ bᵀ) ⊗ A ⊗ (ψ 1_qᵀ) + I_{np} ⊗ Rᵀ + (Tᵀ + φ bᵀ) ⊗ I_{nq}` (Kronecker products with the
+  `𝒜 = (φ bᵀ) ⊗ A_G ⊗ (ψ 1_qᵀ) + I_{np} ⊗ Rᵀ + (Tᵀ + φ bᵀ) ⊗ I_{nq}` (Kronecker products with the
   phase of the transmission clock first, then the node, then the phase of the recovery clock).
-* `exponentialTransmissionMatrix`: `β A ⊗ (ψ 1_qᵀ) + I_n ⊗ Rᵀ`.
+* `exponentialTransmissionMatrix`: `β A_G ⊗ (ψ 1_qᵀ) + I_n ⊗ Rᵀ`.
 
 ## Main results
 
@@ -135,16 +135,6 @@ noncomputable def PhaseType.exponential (β : ℝ) (hβ : 0 < β) : PhaseType 1 
     rw [Matrix.det_unique]
     simp [hβ.ne']
 
-/-- **The adjacency matrix of an undirected, unweighted graph**: symmetric, with entries `0` or
-`1` and zero diagonal (no loops). -/
-structure IsAdjacency {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) : Prop where
-  /-- The graph is undirected. -/
-  symm : ∀ i j, A i j = A j i
-  /-- The graph is unweighted. -/
-  zero_or_one : ∀ i j, A i j = 0 ∨ A i j = 1
-  /-- There are no loops. -/
-  diag : ∀ i, A i i = 0
-
 /-- **Configurations of the Markov chain.** `c.1 j i` is the phase of the clock of transmission
 attempts of the infected node `i` towards its neighbour `j` (`none` when `i` is not infected),
 and `c.2 i` is the phase of the recovery clock of `i` (`none` when `i` is susceptible). These are
@@ -177,12 +167,13 @@ not enabled have rate `0`.
 
 Source: Ogura and Preciado, IEEE Transactions on Control of Network Systems 7 (2020) 349–359,
 Theorem 4.3 (doi:10.1109/TCNS.2019.2905131, arXiv:1606.08518). -/
-noncomputable def eventRate {n p q : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (Φ : PhaseType p)
+noncomputable def eventRate {n p q : ℕ}
+    (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (Φ : PhaseType p)
     (Ψ : PhaseType q) (c : Config n p q) : Event n p q → ℝ
-  | .inl (j, i, m, m') => if A i j = 1 ∧ m ≠ m' ∧ c.1 j i = some m then Φ.gen m m' else 0
+  | .inl (j, i, m, m') => if G.Adj i j ∧ m ≠ m' ∧ c.1 j i = some m then Φ.gen m m' else 0
   | .inr (.inl (i, ℓ, ℓ')) => if ℓ ≠ ℓ' ∧ c.2 i = some ℓ then Ψ.gen ℓ ℓ' else 0
   | .inr (.inr (.inl (j, i))) =>
-      if A i j = 1 then (match c.1 j i with | some m => Φ.exit m | none => 0) else 0
+      if G.Adj i j then (match c.1 j i with | some m => Φ.exit m | none => 0) else 0
   | .inr (.inr (.inr i)) => match c.2 i with | some ℓ => Ψ.exit ℓ | none => 0
 
 open Classical in
@@ -191,14 +182,15 @@ change sets the phase; a transmission attempt of `i` on `j` restarts the clock w
 phase and, if `j` is susceptible, infects `j`: its recovery clock and each of its transmission
 clocks start with the drawn phases; a recovery of `i` stops its recovery clock and all its
 transmission clocks. -/
-noncomputable def eventResult {n p q : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (c : Config n p q)
+noncomputable def eventResult {n p q : ℕ}
+    (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (c : Config n p q)
     (ω : Draws n p q) : Event n p q → Config n p q
   | .inl (j, i, _, m') => (Function.update c.1 j (Function.update (c.1 j) i (some m')), c.2)
   | .inr (.inl (i, _, ℓ')) => (c.1, Function.update c.2 i (some ℓ'))
   | .inr (.inr (.inl (j, i))) =>
       if c.2 j = none then
         (fun k l => if l = i ∧ k = j then some (ω.1 j i)
-          else if l = j ∧ A j k = 1 then some (ω.1 k j) else c.1 k l,
+          else if l = j ∧ G.Adj j k then some (ω.1 k j) else c.1 k l,
           Function.update c.2 j (some (ω.2 j)))
       else (fun k l => if l = i ∧ k = j then some (ω.1 j i) else c.1 k l, c.2)
   | .inr (.inr (.inr i)) => (fun k l => if l = i then none else c.1 k l, Function.update c.2 i none)
@@ -207,51 +199,56 @@ open Classical in
 /-- **The generator** `Q` of the Markov chain: `Q c c'` is the total rate of the jumps from `c`
 to `c'` (the sum over events of the rate times the probability of the draws that give `c'`) for
 `c ≠ c'`, and minus the total rate on the diagonal. -/
-noncomputable def generator {n p q : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (Φ : PhaseType p)
+noncomputable def generator {n p q : ℕ}
+    (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (Φ : PhaseType p)
     (Ψ : PhaseType q) (c c' : Config n p q) : ℝ :=
-  (∑ e : Event n p q, eventRate A Φ Ψ c e *
-      ∑ ω : Draws n p q, if eventResult A c ω e = c' then drawWeight Φ Ψ ω else 0) -
-    if c = c' then ∑ e : Event n p q, eventRate A Φ Ψ c e else 0
+  (∑ e : Event n p q, eventRate G Φ Ψ c e *
+      ∑ ω : Draws n p q, if eventResult G c ω e = c' then drawWeight Φ Ψ ω else 0) -
+    if c = c' then ∑ e : Event n p q, eventRate G Φ Ψ c e else 0
 
 open Classical in
 /-- **The initial configuration** for an initially infected set `V₀` and draws `ω`: each node of
 `V₀` is infected, with its recovery clock in the drawn phase and its clocks towards its
 neighbours in the drawn phases; no other clock runs. -/
-noncomputable def initialConfig {n p q : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (V₀ : Finset (Fin n))
+noncomputable def initialConfig {n p q : ℕ}
+    (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (V₀ : Finset (Fin n))
     (ω : Draws n p q) : Config n p q :=
-  (fun j i => if i ∈ V₀ ∧ A i j = 1 then some (ω.1 j i) else none,
+  (fun j i => if i ∈ V₀ ∧ G.Adj i j then some (ω.1 j i) else none,
     fun i => if i ∈ V₀ then some (ω.2 i) else none)
 
 open Classical in
 /-- **The initial law** on configurations for the initially infected set `V₀`. -/
-noncomputable def initialLaw {n p q : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (Φ : PhaseType p)
+noncomputable def initialLaw {n p q : ℕ}
+    (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (Φ : PhaseType p)
     (Ψ : PhaseType q) (V₀ : Finset (Fin n)) (c : Config n p q) : ℝ :=
-  ∑ ω : Draws n p q, if initialConfig A V₀ ω = c then drawWeight Φ Ψ ω else 0
+  ∑ ω : Draws n p q, if initialConfig G V₀ ω = c then drawWeight Φ Ψ ω else 0
 
 open Classical in
 /-- **The expected infection indicator** `E[z_i(t)]`: the probability that node `i` is infected
-at time `t` for the chain with generator `generator A Φ Ψ` started from `initialLaw A Φ Ψ V₀`. -/
-noncomputable def expectedInfectedAt {n p q : ℕ} (A : Matrix (Fin n) (Fin n) ℝ)
+at time `t` for the chain with generator `generator G Φ Ψ` started from `initialLaw G Φ Ψ V₀`. -/
+noncomputable def expectedInfectedAt {n p q : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
     (Φ : PhaseType p) (Ψ : PhaseType q) (V₀ : Finset (Fin n)) (i : Fin n) (t : ℝ) : ℝ :=
-  ∑ c : Config n p q, initialLaw A Φ Ψ V₀ c *
-    ∑ c' : Config n p q, ctmcTransition (Matrix.of (generator A Φ Ψ)) t c c' *
+  ∑ c : Config n p q, initialLaw G Φ Ψ V₀ c *
+    ∑ c' : Config n p q, ctmcTransition (Matrix.of (generator G Φ Ψ)) t c c' *
       if (c'.2 i).isSome then 1 else 0
 
 /-- **The expected number of infected nodes** `∑_i E[z_i(t)]` at time `t`, for the initially
 infected set `V₀`. -/
-noncomputable def expectedInfected {n p q : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (Φ : PhaseType p)
+noncomputable def expectedInfected {n p q : ℕ}
+    (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (Φ : PhaseType p)
     (Ψ : PhaseType q) (V₀ : Finset (Fin n)) (t : ℝ) : ℝ :=
-  ∑ i, expectedInfectedAt A Φ Ψ V₀ i t
+  ∑ i, expectedInfectedAt G Φ Ψ V₀ i t
 
 /-- **The exponential decay rate** `λ = -sup_{V₀} limsup_{t → ∞} (1/t) log ∑_i E[z_i(t)]` of the
 model, with values in `EReal`; the supremum is over the nonempty initially infected sets `V₀`.
 
 Source: Ogura and Preciado, IEEE Transactions on Control of Network Systems 7 (2020) 349–359,
 Definition 3.3 (doi:10.1109/TCNS.2019.2905131, arXiv:1606.08518). -/
-noncomputable def decayRate {n p q : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (Φ : PhaseType p)
+noncomputable def decayRate {n p q : ℕ}
+    (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (Φ : PhaseType p)
     (Ψ : PhaseType q) : EReal :=
   -⨆ V₀ : {S : Finset (Fin n) // S.Nonempty},
-    limsup (fun t : ℝ => ((Real.log (expectedInfected A Φ Ψ V₀.1 t) / t : ℝ) : EReal)) atTop
+    limsup (fun t : ℝ => ((Real.log (expectedInfected G Φ Ψ V₀.1 t) / t : ℝ) : EReal)) atTop
 
 /-- **The spectral abscissa** `η(M)` of a real square matrix: the largest real part of an
 eigenvalue of `M` (over `ℂ`). -/
@@ -260,35 +257,37 @@ noncomputable def spectralAbscissa {ι : Type*} [Fintype ι] [DecidableEq ι]
   sSup ((fun z : ℂ => z.re) '' spectrum ℂ (M.map (algebraMap ℝ ℂ)))
 
 open Classical in
-/-- **The bound matrix** `𝒜 = (φ bᵀ) ⊗ A ⊗ (ψ 1_qᵀ) + I_{np} ⊗ Rᵀ + (Tᵀ + φ bᵀ) ⊗ I_{nq}`
+/-- **The bound matrix** `𝒜 = (φ bᵀ) ⊗ A_G ⊗ (ψ 1_qᵀ) + I_{np} ⊗ Rᵀ + (Tᵀ + φ bᵀ) ⊗ I_{nq}`
 of size `n p q`, with rows and columns indexed by (phase of the transmission clock, node, phase
 of the recovery clock): its entry at `((m, a, ℓ), (m', a', ℓ'))` is
 `φ_m b_{m'} A_{aa'} ψ_ℓ + [m = m' ∧ a = a'] R_{ℓ'ℓ} + (T_{m'm} + φ_m b_{m'}) [a = a' ∧ ℓ = ℓ']`.
 
 Source: Ogura and Preciado, IEEE Transactions on Control of Network Systems 7 (2020) 349–359,
 Theorem 5.2 (doi:10.1109/TCNS.2019.2905131, arXiv:1606.08518). -/
-noncomputable def boundMatrix {n p q : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (Φ : PhaseType p)
+noncomputable def boundMatrix {n p q : ℕ}
+    (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (Φ : PhaseType p)
     (Ψ : PhaseType q) : Matrix (Fin p × Fin n × Fin q) (Fin p × Fin n × Fin q) ℝ :=
   Matrix.of fun x y =>
-    Φ.init x.1 * Φ.exit y.1 * A x.2.1 y.2.1 * Ψ.init x.2.2 +
+    Φ.init x.1 * Φ.exit y.1 * G.adjMatrix ℝ x.2.1 y.2.1 * Ψ.init x.2.2 +
       (if x.1 = y.1 ∧ x.2.1 = y.2.1 then Ψ.gen y.2.2 x.2.2 else 0) +
       (Φ.gen y.1 x.1 + Φ.init x.1 * Φ.exit y.1) * (if x.2.1 = y.2.1 ∧ x.2.2 = y.2.2 then 1 else 0)
 
 open Classical in
 /-- **The bound matrix for exponential transmission times** of rate `β`:
-`β A ⊗ (ψ 1_qᵀ) + I_n ⊗ Rᵀ`, of size `n q`, with entry
+`β A_G ⊗ (ψ 1_qᵀ) + I_n ⊗ Rᵀ`, of size `n q`, with entry
 `β A_{aa'} ψ_ℓ + [a = a'] R_{ℓ'ℓ}` at `((a, ℓ), (a', ℓ'))`.
 
 Source: Ogura and Preciado, IEEE Transactions on Control of Network Systems 7 (2020) 349–359,
 Corollary 5.3 (doi:10.1109/TCNS.2019.2905131, arXiv:1606.08518). -/
-noncomputable def exponentialTransmissionMatrix {n q : ℕ} (β : ℝ) (A : Matrix (Fin n) (Fin n) ℝ)
-    (Ψ : PhaseType q) : Matrix (Fin n × Fin q) (Fin n × Fin q) ℝ :=
+noncomputable def exponentialTransmissionMatrix {n q : ℕ} (β : ℝ) (G : SimpleGraph (Fin n))
+    [DecidableRel G.Adj] (Ψ : PhaseType q) : Matrix (Fin n × Fin q) (Fin n × Fin q) ℝ :=
   Matrix.of fun x y =>
-    β * A x.1 y.1 * Ψ.init x.2 + if x.1 = y.1 then Ψ.gen y.2 x.2 else 0
+    β * G.adjMatrix ℝ x.1 y.1 * Ψ.init x.2 + if x.1 = y.1 then Ψ.gen y.2 x.2 else 0
 
 section RateMatrix
 
-variable {n p q : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (Φ : PhaseType p) (Ψ : PhaseType q)
+variable {n p q : ℕ} (G : SimpleGraph (Fin n))
+    [DecidableRel G.Adj] (Φ : PhaseType p) (Ψ : PhaseType q)
 
 /-- The weights of the draws are nonnegative. -/
 theorem drawWeight_nonneg (ω : Draws n p q) : 0 ≤ drawWeight Φ Ψ ω :=
@@ -323,7 +322,7 @@ theorem sum_drawWeight : ∑ ω : Draws n p q, drawWeight Φ Ψ ω = 1 := by
 
 open Classical in
 /-- The rates of the events are nonnegative. -/
-theorem eventRate_nonneg (c : Config n p q) (e : Event n p q) : 0 ≤ eventRate A Φ Ψ c e := by
+theorem eventRate_nonneg (c : Config n p q) (e : Event n p q) : 0 ≤ eventRate G Φ Ψ c e := by
   have hexit : ∀ m, 0 ≤ Φ.exit m := fun m => neg_nonneg.mpr (Φ.sum_gen_nonpos m)
   have hexit' : ∀ ℓ, 0 ≤ Ψ.exit ℓ := fun ℓ => neg_nonneg.mpr (Ψ.sum_gen_nonpos ℓ)
   rcases e with ⟨j, i, m, m'⟩ | ⟨i, ℓ, ℓ'⟩ | ⟨j, i⟩ | i
@@ -349,16 +348,16 @@ theorem eventRate_nonneg (c : Config n p q) (e : Event n p q) : 0 ≤ eventRate 
 open Classical in
 /-- **The generator is a rate matrix**: its off-diagonal entries are nonnegative and its rows
 sum to `0`, so it generates a continuous-time Markov chain. -/
-theorem isRateMatrix_generator : IsRateMatrix (Matrix.of (generator A Φ Ψ)) where
+theorem isRateMatrix_generator : IsRateMatrix (Matrix.of (generator G Φ Ψ)) where
   nonneg_of_ne c c' h := by
     simp only [Matrix.of_apply, generator, h, ↓reduceIte, sub_zero]
-    exact sum_nonneg fun e _ => mul_nonneg (eventRate_nonneg A Φ Ψ c e)
+    exact sum_nonneg fun e _ => mul_nonneg (eventRate_nonneg G Φ Ψ c e)
       (sum_nonneg fun ω _ => by split_ifs; exacts [drawWeight_nonneg Φ Ψ ω, le_rfl])
   sum_row c := by
     simp only [Matrix.of_apply, generator, Finset.sum_sub_distrib]
-    have h1 : ∑ c' : Config n p q, ∑ e : Event n p q, eventRate A Φ Ψ c e *
-        ∑ ω : Draws n p q, (if eventResult A c ω e = c' then drawWeight Φ Ψ ω else 0) =
-        ∑ e : Event n p q, eventRate A Φ Ψ c e := by
+    have h1 : ∑ c' : Config n p q, ∑ e : Event n p q, eventRate G Φ Ψ c e *
+        ∑ ω : Draws n p q, (if eventResult G c ω e = c' then drawWeight Φ Ψ ω else 0) =
+        ∑ e : Event n p q, eventRate G Φ Ψ c e := by
       rw [Finset.sum_comm]
       refine Finset.sum_congr rfl fun e _ => ?_
       rw [← Finset.mul_sum, Finset.sum_comm]
