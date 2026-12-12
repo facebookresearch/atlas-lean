@@ -6,12 +6,7 @@ $$W(S) = \sum_{j \in U_S} w_j - \sum_{j \in U_S} \big(c_S(j) - 1\big)\, p_j ,$$
 
 rewarding coverage of high-target samples and penalizing samples covered more than once; $W(\varnothing) = 0$. The **target associated $k$-set problem** asks for a set $S$ with $|S| \le k$ such that $W(T) \le W(S)$ for every $T \subseteq G$ with $|T| \le k$, that is, for an $S$ with $|S| \le k$ maximizing $W(S)$. Such a set is an optimal $k$-set. The definitions of $W$ and of an optimal $k$-set make sense for arbitrary real $w_j$ and $p_j$; the assumptions $p_j > 0$ and $p_j \ge -w_j$ are those of the source's problem. When the set of genes is finite, an optimal $k$-set exists for every $k$ ([Exists is Optimal KSet](../exists-is-optimal-kset.md)).
 
-Results about the weight and the greedy algorithm have pages of their own:
-
-- the weight is coverage weighted by $w_j + p_j$ minus the penalties of all gene–sample incidences, $W(S) = \sum_{j \in U_S}(w_j + p_j) - \sum_{g \in S}\sum_{j \in A_g} p_j$ ([Target Weight eq coverage sub](../target-weight-eq-coverage-sub.md)); with $w_j = p_j = 1$ it is $2|U_S| - \sum_{g \in S}|A_g|$ ([Target Weight unit](../target-weight-unit.md));
-- **Greedy algorithm.** For $k$ stages, add the gene $g$ whose current weight $\sum_{j \in A_g} w_j$ is maximal and positive (stop early if none is positive), then reset $w_j \leftarrow -p_j$ for every $j \in A_g$; the stage score is exactly the gain from adding $g$ ([Target Weight insert sub eq reset](../target-weight-insert-sub-eq-reset.md));
-- **Proposition 1.** If $p_j \ge -w_j$ for every $j$, $S^*$ is optimal and $\hat S$ is a greedy solution, then $W(\hat S) \ge W(S^*)/k$ ([Greedy Run approximation](../greedy-run-approximation.md));
-- **Proposition 2.** The bound is tight: for every $k \ge 1$ some instances have $W(\hat S) = W(S^*)/k$ ([Exists tight greedy Run](../exists-tight-greedy-run.md)).
+Its further properties have pages of their own: [the weight as coverage minus penalties](../target-weight-eq-coverage-sub.md), [the unit-weight case](../target-weight-unit.md), [the gain of the greedy stage](../target-weight-insert-sub-eq-reset.md), [the $1/k$ guarantee of the greedy algorithm](../greedy-run-approximation.md) and [its tightness](../exists-tight-greedy-run.md).
 
 ## Expansion
 
