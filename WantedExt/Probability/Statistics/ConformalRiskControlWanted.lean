@@ -68,7 +68,8 @@ at most `α`. The left-hand side below is the extended expectation of `Lₙ₊�
 positive lower integral minus its negative lower integral; it agrees with the ordinary integral
 whenever the selected loss is integrable.
 
-`_hn` and `_hα` are the source's standing assumptions; the bound also holds without them.
+`_hn`, `_hα` and `_hlamMax` are the source's standing assumptions; the bound also holds without
+them.
 
 Source: A. N. Angelopoulos, S. Bates, A. Fisch, L. Lei and T. Schuster, *Conformal Risk Control*,
 ICLR 2024, §1.1 and equation (4), p. 2; Theorem 1, p. 3. The source assumes exchangeability,
