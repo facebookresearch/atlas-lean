@@ -18,10 +18,11 @@ private theorem transfer : IsWeakExchangeBalance (Measure.dirac (0 : ℝ)) (Meas
     (Icc (0 : ℝ) 1) (fun t _ => 1 - t) (fun t _ => t) (fun _ _ => 0) (fun _ _ => 0)
     (fun _ _ => 1) := by
   intro φ hφ t ht
-  simp only [ContinuousLinearMap.map_zero, integral_zero, integral_dirac, zero_add, zero_sub,
-    one_mul, integrable_dirac, true_and]
-  exact ⟨by simpa using (((hasDerivAt_const t (1 : ℝ)).sub (hasDerivAt_id t)).mul_const
-    (φ 0)).hasDerivWithinAt, by simpa using ((hasDerivAt_id t).mul_const (φ 0)).hasDerivWithinAt⟩
+  refine ⟨integrable_dirac (by simp), integrable_dirac (by simp), integrable_dirac (by simp),
+    integrable_dirac (by simp), integrable_dirac (by simp), ?_, ?_⟩
+  · simpa using (((hasDerivAt_const t (1 : ℝ)).fun_sub (hasDerivAt_id t)).mul_const
+      (φ 0)).hasDerivWithinAt
+  · simpa using ((hasDerivAt_id t).mul_const (φ 0)).hasDerivWithinAt
 
 example {t : ℝ} (ht : t ∈ Icc (0 : ℝ) 1) :
     (∫ _ : ℝ, 1 - t ∂Measure.dirac 0) + (∫ _ : ℝ, t ∂Measure.dirac 0) = 1 := by

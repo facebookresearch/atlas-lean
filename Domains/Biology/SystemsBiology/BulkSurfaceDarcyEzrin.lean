@@ -12,7 +12,7 @@ public import Mathlib.Analysis.Calculus.Gradient.Basic
 public import Mathlib.Analysis.Calculus.ParametricIntegral
 public import Mathlib.Analysis.InnerProductSpace.Calculus
 public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
-public import Mathlib.MeasureTheory.Measure.Hausdorff
+public import Mathlib.Geometry.Euclidean.Volume.Measure
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 public import Mathlib.LinearAlgebra.Trace
 public import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
@@ -30,7 +30,7 @@ reduced Darcy system (8)–(12), the inactive concentration is instead fixed to 
 conservation theorem below is for the former, not the latter. The Allen–Cahn energy identity is
 for (11) **without advection** and with a time-independent speed in its desorption rate.
 
-We use the three-dimensional smooth-cell formulation: scalar surface fields and tests are traces
+We use a smooth cell of membrane dimension `d` in `ℝᵈ⁺¹`: scalar surface fields and tests are traces
 of ambient fields. No pressure regularity, global well-posedness or phase-stability theorem is
 asserted. The velocity induced by a measure force acts on tests as a distribution, not necessarily
 as a function inside the cell.
@@ -45,17 +45,17 @@ open scoped Topology ContDiff RealInnerProductSpace
 
 noncomputable section
 
-local notation "V" => EuclideanSpace ℝ (Fin 3)
+local notation "V[" d "]" => EuclideanSpace ℝ (Fin (d + 1))
 
-/-- A smooth, bounded, nonempty convex cell in three dimensions, presented by a smooth defining
+/-- A smooth, bounded, nonempty convex cell in `ℝᵈ⁺¹`, presented by a smooth defining
 function `ρ`: its interior is `{ρ < 0}`, and `∇ρ` is nonzero on `{ρ = 0}`.
 
 Sources: Dirks et al., arXiv:1912.08627v1, §§1.3, 2.1 (smooth geometry). -/
-structure Cell where
+structure Cell (d : ℕ) where
   /-- A real defining function, negative inside the cell.
 Sources: Dirks et al., arXiv:1912.08627v1, §2.1; defining-function presentation. -/
-  ρ : V → ℝ
-  /-- The defining function is smooth on Euclidean three-space.
+  ρ : V[d] → ℝ
+  /-- The defining function is smooth on Euclidean space.
 Sources: Dirks et al., arXiv:1912.08627v1, §2.1; smooth-cell presentation. -/
   smooth : ContDiff ℝ ∞ ρ
   /-- Zero is a regular level of the defining function.
@@ -74,27 +74,27 @@ Sources: Dirks et al., arXiv:1912.08627v1, §1.3. -/
 /-- For a smooth cell `C`, its bulk measure is Lebesgue volume restricted to `{ρ < 0}`.
 
 Sources: Dirks et al., arXiv:1912.08627v1, §2.2, bulk integrals. -/
-def Cell.bulk (C : Cell) : Measure V := volume.restrict {x | C.ρ x < 0}
+def Cell.bulk {d : ℕ} (C : Cell d) : Measure V[d] := volume.restrict {x | C.ρ x < 0}
 
-/-- For a smooth three-dimensional cell `C`, membrane area is two-dimensional Hausdorff measure
-on the boundary of `{ρ < 0}`, with the disk normalization `π/4` for diameter-squared covers.
+/-- For a smooth cell `C` in `ℝᵈ⁺¹`, membrane area is Euclidean-normalized `d`-dimensional
+Hausdorff measure restricted to the boundary of `{ρ < 0}`.
 
 Sources: Dirks et al., arXiv:1912.08627v1, §2.2, surface measure `H²`. -/
-def Cell.area (C : Cell) : Measure V :=
-  ENNReal.ofReal (Real.pi / 4) • (μH[2] : Measure V).restrict (frontier {x | C.ρ x < 0})
+def Cell.area {d : ℕ} (C : Cell d) : Measure V[d] :=
+  (μHE[d] : Measure V[d]).restrict (frontier {x | C.ρ x < 0})
 
 /-- For a smooth cell the outward unit normal on its regular boundary is `∇ρ/‖∇ρ‖`.
 The same ambient formula is used off the boundary and gives zero at critical points.
 
 Sources: Dirks et al., arXiv:1912.08627v1, (10); defining-function presentation. -/
-def Cell.normal (C : Cell) (x : V) : V := ‖gradient C.ρ x‖⁻¹ • gradient C.ρ x
+def Cell.normal {d : ℕ} (C : Cell d) (x : V[d]) : V[d] := ‖gradient C.ρ x‖⁻¹ • gradient C.ρ x
 
 /-- The membrane gradient of a differentiable ambient extension `u` on a smooth cell is its
 Euclidean gradient minus the normal component. The formula is evaluated on the regular boundary;
 off it this defines an extension, using Mathlib's zero gradient at nondifferentiable points.
 
 Sources: Dirks et al., arXiv:1912.08627v1, §§1.3, 4.1 (surface gradient). -/
-def Cell.membraneGrad (C : Cell) (u : V → ℝ) (x : V) : V :=
+def Cell.membraneGrad {d : ℕ} (C : Cell d) (u : V[d] → ℝ) (x : V[d]) : V[d] :=
   gradient u x - ⟪gradient u x, C.normal x⟫_ℝ • C.normal x
 
 /-- The dimensionless kinetic constants are positive desorption coefficients `C₁,C₂`, positive
@@ -191,7 +191,8 @@ theorem Kinetics.reaction_eq_zero_iff (k : Kinetics) {s u : ℝ} (hs : 0 ≤ s) 
       0 < u ∧ u < 1 ∧ k.c₃ * u ^ (k.α - 1) * (1 - u) = k.c₁ * s + k.c₂ := by
   rcases hu.eq_or_lt with h | hp
   · subst u
-    simp [Kinetics.reaction, Kinetics.adsorption, Kinetics.desorption, Real.zero_rpow k.coop_pos.ne']
+    simp [Kinetics.reaction, Kinetics.adsorption, Kinetics.desorption,
+      Real.zero_rpow k.coop_pos.ne']
   by_cases hsat : u ≤ 1
   · have fac : k.reaction s u = (k.c₃ * u ^ (k.α - 1) * (1 - u) - (k.c₁ * s + k.c₂)) * u := by
       simp only [Kinetics.reaction, Kinetics.adsorption, Kinetics.desorption, if_pos hsat,
@@ -246,14 +247,15 @@ theorem Kinetics.potential_hasDerivAt (k : Kinetics) (s u : ℝ) :
     HasDerivAt (k.potential s) (-k.reaction s u) u :=
   ((continuous_reaction k s).neg.integral_hasStrictDerivAt 1 u).hasDerivAt
 
-/-- For a smooth three-dimensional cell, pressure `p` and a vector force `F dη`, the distributional
+/-- For a smooth cell in `ℝᵈ⁺¹`, pressure `p` and a vector force `F dη`, the distributional
 Darcy velocity on a smooth ambient vector test `q` pairs as `∫Ω p div q − ∫Γ p q·n + ∫ F·q dη`.
 The trace term is included even for tests with nonzero normal component. Integrals are Bochner
 integrals; the physical interpretation presupposes their integrability and a pressure trace.
 
-Sources: Dirks et al., arXiv:1912.08627v1, (8) and §4.1; integration by parts with boundary trace. -/
-def Cell.darcyPairing (C : Cell) (p : V → ℝ) (η : Measure V) (F q : V → V) : ℝ :=
-  (∫ x, p x * LinearMap.trace ℝ V (fderiv ℝ q x).toLinearMap ∂C.bulk) -
+Sources: Dirks et al., arXiv:1912.08627v1, (8) and §4.1; integration by parts with trace. -/
+def Cell.darcyPairing {d : ℕ} (C : Cell d) (p : V[d] → ℝ) (η : Measure V[d])
+    (F q : V[d] → V[d]) : ℝ :=
+  (∫ x, p x * LinearMap.trace ℝ V[d] (fderiv ℝ q x).toLinearMap ∂C.bulk) -
     (∫ x, p x * ⟪q x, C.normal x⟫_ℝ ∂C.area) + ∫ x, ⟪F x, q x⟫_ℝ ∂η
 
 /-- The no-outflow Darcy pressure for a vector force `F dη` has integrable bulk and boundary
@@ -264,11 +266,12 @@ flux. This is the smooth-boundary/regular-trace formulation; the force need not 
 with respect to volume.
 
 Sources: Dirks et al., arXiv:1912.08627v1, (8)–(10), (13)–(14), §4.1. -/
-def Cell.IsDarcyPressure (C : Cell) (p : V → ℝ) (η : Measure V) (F : V → V) : Prop :=
-  Integrable F η ∧ (∃ K : Set V, IsCompact K ∧ K ⊆ {x | C.ρ x < 0} ∧
+def Cell.IsDarcyPressure {d : ℕ} (C : Cell d) (p : V[d] → ℝ) (η : Measure V[d])
+    (F : V[d] → V[d]) : Prop :=
+  Integrable F η ∧ (∃ K : Set V[d], IsCompact K ∧ K ⊆ {x | C.ρ x < 0} ∧
     ∀ᵐ x ∂η, x ∉ K → F x = 0) ∧ Integrable p C.bulk ∧ Integrable p C.area ∧
     (∀ x ∈ frontier {y | C.ρ y < 0}, ContDiffAt ℝ 1 p x) ∧
-    ∀ ψ : V → ℝ, ContDiff ℝ 2 ψ → C.darcyPairing p η F (gradient ψ) = 0
+    ∀ ψ : V[d] → ℝ, ContDiff ℝ 2 ψ → C.darcyPairing p η F (gradient ψ) = 0
 
 /-- The membrane equation at a time slice, with surface diffusion `ε`, active density `u`, rate
 `v`, tangential advecting field `b` and desorption speed `s`, tested on all ambient `C¹` functions
@@ -277,14 +280,15 @@ all integrals being over the membrane. In (11) `s=‖b‖`; when only transport 
 but `s` is retained. Surface gradients use differentiable ambient extensions.
 
 Sources: Dirks et al., arXiv:1912.08627v1, (11), §4.1, third variational identity. -/
-def Cell.IsMembraneRate (C : Cell) (k : Kinetics) (ε : ℝ) (b : V → V) (s u v : V → ℝ) : Prop :=
-  ∀ φ : V → ℝ, ContDiff ℝ 1 φ →
+def Cell.IsMembraneRate {d : ℕ} (C : Cell d) (k : Kinetics) (ε : ℝ) (b : V[d] → V[d])
+    (s u v : V[d] → ℝ) : Prop :=
+  ∀ φ : V[d] → ℝ, ContDiff ℝ 1 φ →
     let rhs := fun x => u x * ⟪b x, C.membraneGrad φ x⟫_ℝ -
       ε * ⟪C.membraneGrad u x, C.membraneGrad φ x⟫_ℝ + k.reaction (s x) (u x) * φ x
     Integrable (fun x => v x * φ x) C.area ∧ Integrable rhs C.area ∧
       (∫ x, v x * φ x ∂C.area) = ∫ x, rhs x ∂C.area
 
-/-- Reduced Darcy–Ezrin system on a smooth three-dimensional cell for `T,ε > 0`. Pressure solves
+/-- Reduced Darcy–Ezrin system on a smooth cell in `ℝᵈ⁺¹` for `T,ε > 0`. Pressure solves
 the no-outflow Darcy problem for the prescribed time-dependent compactly supported measure force.
 On the boundary the velocity is the tangential trace `−∇p`. At `0<t<T`, the membrane density is
 spatially `C¹` at the boundary and its time derivative satisfies the tested advection–diffusion–
@@ -293,8 +297,8 @@ continuous on `[0,T]` and has initial value `u₀`. This definition describes re
 not existence in the larger weak classes for Lipschitz boundaries.
 
 Sources: Dirks et al., arXiv:1912.08627v1, (6)–(12), §§2.2, 4.1. -/
-def Cell.IsReducedSolution (C : Cell) (k : Kinetics) (T ε : ℝ) (u₀ : V → ℝ)
-    (η : ℝ → Measure V) (F : ℝ → V → V) (p u : ℝ → V → ℝ) : Prop :=
+def Cell.IsReducedSolution {d : ℕ} (C : Cell d) (k : Kinetics) (T ε : ℝ) (u₀ : V[d] → ℝ)
+    (η : ℝ → Measure V[d]) (F : ℝ → V[d] → V[d]) (p u : ℝ → V[d] → ℝ) : Prop :=
   0 < T ∧ 0 < ε ∧ (∀ x ∈ frontier {y | C.ρ y < 0}, u 0 x = u₀ x ∧
     ContinuousOn (fun t => u t x) (Icc 0 T)) ∧ ∀ t ∈ Ioo 0 T,
     let b := fun x => -gradient (p t) x
@@ -308,12 +312,14 @@ def Cell.IsReducedSolution (C : Cell) (k : Kinetics) (T ε : ℝ) (u₀ : V → 
 `m(a(u/m,v)−d(‖w‖,u/m))` for saturation density `m>0`. In these units `C₁=β₁`, `C₂=β₂` and
 `C₃=γ m^α`. The diffusivities are positive, the flow is tangent on the membrane, and both
 concentration extensions are differentiable on their respective spatial regions at each time in
-`I`. Darcy reduction of the fluid equation is not needed for these solute balances.
+`I`, with the cytosolic trace continuous on the bulk closure. Darcy reduction of the fluid equation
+is not needed for these solute balances.
 
 Sources: Dirks et al., arXiv:1912.08627v1, §2.1, (3)–(5); weak flux form derived here. -/
-def Cell.IsCoupledTransport (C : Cell) (k : Kinetics) (I : Set ℝ) (m μ ν : ℝ)
-    (w : ℝ → V → V) (v u : ℝ → V → ℝ) : Prop :=
-  0 < m ∧ 0 < μ ∧ 0 < ν ∧ (∀ t ∈ I, (∀ x, C.ρ x < 0 → DifferentiableAt ℝ (v t) x) ∧
+def Cell.IsCoupledTransport {d : ℕ} (C : Cell d) (k : Kinetics) (I : Set ℝ) (m μ ν : ℝ)
+    (w : ℝ → V[d] → V[d]) (v u : ℝ → V[d] → ℝ) : Prop :=
+  0 < m ∧ 0 < μ ∧ 0 < ν ∧ (∀ t ∈ I, ContinuousOn (v t) (closure {x | C.ρ x < 0}) ∧
+    (∀ x, C.ρ x < 0 → DifferentiableAt ℝ (v t) x) ∧
     ∀ x ∈ frontier {y | C.ρ y < 0}, DifferentiableAt ℝ (u t) x ∧ ⟪w t x, C.normal x⟫_ℝ = 0) ∧
     BulkSurfaceTransport.IsWeakExchangeBalance C.bulk C.area I v u
       (fun t x => v t x • w t x - μ • gradient (v t) x)
@@ -325,8 +331,9 @@ positive saturation and diffusivities, differentiable densities, tangential flow
 boundary exchange has equal total (cytosolic plus membrane) Ezrin mass.
 
 Sources: Dirks et al., arXiv:1912.08627v1, §2.2, total molecule number before freezing `v`. -/
-theorem Cell.IsCoupledTransport.totalMass_eq {C : Cell} {k : Kinetics} {I : Set ℝ} {m μ ν : ℝ}
-    {w : ℝ → V → V} {v u : ℝ → V → ℝ} (h : C.IsCoupledTransport k I m μ ν w v u)
+theorem Cell.IsCoupledTransport.totalMass_eq {d : ℕ} {C : Cell d} {k : Kinetics} {I : Set ℝ}
+    {m μ ν : ℝ}
+    {w : ℝ → V[d] → V[d]} {v u : ℝ → V[d] → ℝ} (h : C.IsCoupledTransport k I m μ ν w v u)
     (hI : Convex ℝ I) {a b : ℝ} (ha : a ∈ I) (hb : b ∈ I) :
     (∫ x, v b x ∂C.bulk) + ∫ x, u b x ∂C.area = (∫ x, v a x ∂C.bulk) + ∫ x, u a x ∂C.area :=
   h.2.2.2.2.mass_eq hI ha hb
@@ -336,7 +343,7 @@ theorem Cell.IsCoupledTransport.totalMass_eq {C : Cell} {k : Kinetics} {I : Set 
 if and only if `a(u,1)−d(s,u)=0`. This is not a classification of nonuniform steady states.
 
 Sources: Dirks et al., arXiv:1912.08627v1, §3.3, (20); weak equivalence derived here. -/
-theorem Cell.uniform_steady_iff (C : Cell) (k : Kinetics) (ε s u : ℝ)
+theorem Cell.uniform_steady_iff {d : ℕ} (C : Cell d) (k : Kinetics) (ε s u : ℝ)
     (harea : 0 < C.area.real univ) :
     C.IsMembraneRate k ε (fun _ => 0) (fun _ => s) (fun _ => u) (fun _ => 0) ↔
       k.reaction s u = 0 := by
@@ -351,7 +358,8 @@ theorem Cell.uniform_steady_iff (C : Cell) (k : Kinetics) (ε s u : ℝ)
 an ambient extension `u` is `ε|∇Γu|²/2 + W_{s,1}(u)`, with `W_{s,1}(1)=0`.
 
 Sources: Dirks et al., arXiv:1912.08627v1, §3.3, Allen–Cahn energy. -/
-def Cell.energyDensity (C : Cell) (k : Kinetics) (ε : ℝ) (s u : V → ℝ) (x : V) : ℝ :=
+def Cell.energyDensity {d : ℕ} (C : Cell d) (k : Kinetics) (ε : ℝ) (s u : V[d] → ℝ)
+    (x : V[d]) : ℝ :=
   ε / 2 * ‖C.membraneGrad u x‖ ^ 2 + k.potential (s x) (u x)
 
 /-- Without advection and with fixed speed field `s`, the membrane energy has derivative
@@ -362,14 +370,14 @@ and its time traces have an integrable Lipschitz bound on a common neighborhood 
 are differentiation-under-the-integral hypotheses, not a dissipation assumption.
 
 Sources: Dirks et al., arXiv:1912.08627v1, §3.3; dissipation identity derived here. -/
-theorem Cell.energy_hasDerivAt (C : Cell) (k : Kinetics) (ε t : ℝ) (s : V → ℝ)
-    (u : ℝ → V → ℝ) (v : V → ℝ) (hv : ContDiff ℝ 1 v)
+theorem Cell.energy_hasDerivAt {d : ℕ} (C : Cell d) (k : Kinetics) (ε t : ℝ) (s : V[d] → ℝ)
+    (u : ℝ → V[d] → ℝ) (v : V[d] → ℝ) (hv : ContDiff ℝ 1 v)
     (hweak : C.IsMembraneRate k ε (fun _ => 0) s (u t) v)
     (hd : ∀ᵐ x ∂C.area, HasDerivAt (fun a => u a x) (v x) t ∧
       HasDerivAt (fun a => C.membraneGrad (u a) x) (C.membraneGrad v x) t)
     (hfinite : Integrable (C.energyDensity k ε s (u t)) C.area)
     (hmeas : ∀ᶠ a in 𝓝 t, AEStronglyMeasurable (C.energyDensity k ε s (u a)) C.area)
-    {N : Set ℝ} (hN : N ∈ 𝓝 t) {B : V → ℝ} (hB : Integrable B C.area)
+    {N : Set ℝ} (hN : N ∈ 𝓝 t) {B : V[d] → ℝ} (hB : Integrable B C.area)
     (hlip : ∀ᵐ x ∂C.area, LipschitzOnWith (Real.nnabs (B x))
       (fun a => C.energyDensity k ε s (u a) x) N) :
     HasDerivAt (fun a => ∫ x, C.energyDensity k ε s (u a) x ∂C.area)

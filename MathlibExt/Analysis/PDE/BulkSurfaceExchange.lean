@@ -26,8 +26,6 @@ namespace BulkSurfaceTransport
 
 open MeasureTheory Set
 
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [MeasurableSpace E]
-
 /-- On a time set `I`, two real densities `v,u` measured by `μ,σ` satisfy the weak transport
 balances with currents `J,K` and interface influx `r` into the second compartment if, for each
 `C¹` real spatial test `φ` and each `t ∈ I`, all five integrands below are integrable and the
@@ -37,7 +35,8 @@ be chosen independently for the two identities.
 
 Sources: Derived from the weak flux balances in Dirks et al., arXiv:1912.08627v1, §§2.1–2.2,
 (3)–(5); formulated here for general measures on one space. -/
-def IsWeakExchangeBalance (μ σ : Measure E) (I : Set ℝ) (v u : ℝ → E → ℝ)
+def IsWeakExchangeBalance {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [MeasurableSpace E]
+    (μ σ : Measure E) (I : Set ℝ) (v u : ℝ → E → ℝ)
     (J K : ℝ → E → E) (r : ℝ → E → ℝ) : Prop :=
   ∀ (φ : E → ℝ), ContDiff ℝ 1 φ → ∀ t ∈ I,
     Integrable (fun x => v t x * φ x) μ ∧ Integrable (fun x => u t x * φ x) σ ∧
@@ -52,20 +51,26 @@ def IsWeakExchangeBalance (μ σ : Measure E) (I : Set ℝ) (v u : ℝ → E →
 currents `J,K` and rate `r` on `I`, the sum of the two masses has derivative zero within `I`
 at every `t ∈ I`. Neither current needs to vanish pointwise.
 
-Sources: Dirks et al., arXiv:1912.08627v1, §2.2, total molecule number; generalization derived here. -/
-theorem IsWeakExchangeBalance.mass_hasDerivWithinAt_zero {μ σ : Measure E} {I : Set ℝ}
+Sources: Dirks et al., arXiv:1912.08627v1, §2.2, total molecule number;
+generalization derived here. -/
+theorem IsWeakExchangeBalance.mass_hasDerivWithinAt_zero
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [MeasurableSpace E]
+    {μ σ : Measure E} {I : Set ℝ}
     {v u : ℝ → E → ℝ} {J K : ℝ → E → E} {r : ℝ → E → ℝ}
     (h : IsWeakExchangeBalance μ σ I v u J K r) {t : ℝ} (ht : t ∈ I) :
     HasDerivWithinAt (fun s => (∫ x, v s x ∂μ) + ∫ x, u s x ∂σ) 0 I t := by
   obtain ⟨_, _, _, _, _, hv, hu⟩ := h (fun _ => 1) contDiff_const t ht
-  simpa using hv.add hu
+  simpa using hv.fun_add hu
 
 /-- For two measures on a real normed space, a weak exchange balance of densities `v,u`,
 currents `J,K` and rate `r` on a convex time set `I` has the same total mass at any `s,t ∈ I`.
 This includes the endpoints of a closed time interval.
 
-Sources: Dirks et al., arXiv:1912.08627v1, §2.2, total molecule number; generalization derived here. -/
-theorem IsWeakExchangeBalance.mass_eq {μ σ : Measure E} {I : Set ℝ} {v u : ℝ → E → ℝ}
+Sources: Dirks et al., arXiv:1912.08627v1, §2.2, total molecule number;
+generalization derived here. -/
+theorem IsWeakExchangeBalance.mass_eq
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [MeasurableSpace E]
+    {μ σ : Measure E} {I : Set ℝ} {v u : ℝ → E → ℝ}
     {J K : ℝ → E → E} {r : ℝ → E → ℝ} (h : IsWeakExchangeBalance μ σ I v u J K r)
     (hI : Convex ℝ I) {s t : ℝ} (hs : s ∈ I) (ht : t ∈ I) :
     (∫ x, v t x ∂μ) + ∫ x, u t x ∂σ = (∫ x, v s x ∂μ) + ∫ x, u s x ∂σ := by
