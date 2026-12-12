@@ -33,10 +33,8 @@ For almost everywhere measurable $f,g:X\to[0,\infty]$ on a measure space, suppos
 almost everywhere. Then $\mu(X)^2\le(\int f\,d\mu)(\int g\,d\mu)$, with extended nonnegative
 integrals. In particular the estimate does not need finite total mass or integrable factors.
 
-Source: derived here for an arbitrary measure using Cauchy–Schwarz on the square roots. The
-probability case is posed as an exercise in Richard F. Bass, *Real Analysis for Graduate
-Students*, version 5.0, §15.5, Exercise 15.16, p. 157, https://bass.math.uconn.edu/. The hint
-on p. 442 uses Jensen's inequality for the reciprocal after regularization. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §15.5,
+Exercise 15.16, p. 157, hint p. 442. -/
 theorem measure_univ_sq_le_mul_lintegral {f g : X → ℝ≥0∞} (hf : AEMeasurable f μ)
     (hg : AEMeasurable g μ) (hfg : ∀ᵐ x ∂μ, 1 ≤ f x * g x) :
     (μ univ) ^ 2 ≤ (∫⁻ x, f x ∂μ) * ∫⁻ x, g x ∂μ := by
@@ -60,9 +58,8 @@ Let $f$ and $g$ be nonnegative measurable functions under a probability measure.
 $f(x)g(x)\ge1$ almost everywhere, then $(\int f\,d\mu)(\int g\,d\mu)\ge1$. The integrals
 are nonnegative Lebesgue integrals and need not be finite.
 
-Source: posed as an exercise in Richard F. Bass, *Real Analysis for Graduate Students*,
-version 5.0, §15.5, Exercise 15.16, p. 157, https://bass.math.uconn.edu/. The hint on p. 442
-regularizes the first factor to use Jensen's inequality for the reciprocal. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §15.5,
+Exercise 15.16, p. 157, hint p. 442. -/
 theorem one_le_mul_lintegral_of_one_le_mul [IsProbabilityMeasure μ] {f g : X → ℝ≥0}
     (hf : Measurable f) (hg : Measurable g) (hfg : ∀ᵐ x ∂μ, 1 ≤ f x * g x) :
     1 ≤ (∫⁻ x, f x ∂μ) * ∫⁻ x, g x ∂μ := by
@@ -76,9 +73,8 @@ Let $f$ and $g$ be integrable real functions under a probability measure, with $
 $fg\ge1$ almost everywhere. Then $(\int f\,d\mu)(\int g\,d\mu)=1$ exactly when, for some
 $c>0$, $f=c$ and $g=1/c$ almost everywhere.
 
-Source: derived here. The inequality, not its equality case, is posed as an exercise in
-Richard F. Bass, *Real Analysis for Graduate Students*, version 5.0, §15.5, Exercise 15.16,
-p. 157, https://bass.math.uconn.edu/. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §15.5,
+Exercise 15.16, p. 157. -/
 theorem integral_mul_integral_eq_one_iff [IsProbabilityMeasure μ] {f g : X → ℝ}
     (hf : Integrable f μ) (hg : Integrable g μ) (hn : 0 ≤ᵐ[μ] f)
     (hfg : ∀ᵐ x ∂μ, 1 ≤ f x * g x) :
