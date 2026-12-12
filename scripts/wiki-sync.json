@@ -103726,6 +103726,7 @@
 "MathlibExt.Analysis.ODE.ImplicitRungeKutta.ButcherTableau.isStageSolution_explicitStages": "dccc2992583ab12c",
 "MathlibExt.Analysis.ODE.ImplicitRungeKutta.ButcherTableau.isStageSolution_unique": "9f35c5e6cf003091",
 "MathlibExt.Analysis.ODE.ImplicitRungeKutta.ButcherTableau.lipschitzWith_increment": "b7510beffe17179c",
+"MathlibExt.Analysis.ODE.ImplicitRungeKutta.ButcherTableau.lipschitz_increment_and_convergence": "fd2a771dd9e8cbd6",
 "MathlibExt.Analysis.ODE.ImplicitRungeKutta.ButcherTableau.maxRowMass": "bf7d3066f39c24be",
 "MathlibExt.Analysis.ODE.ImplicitRungeKutta.ButcherTableau.norm_stageField_sub_le": "3a61f7d0a8a7037a",
 "MathlibExt.Analysis.ODE.ImplicitRungeKutta.ButcherTableau.stageField": "566f94bef888863f",
