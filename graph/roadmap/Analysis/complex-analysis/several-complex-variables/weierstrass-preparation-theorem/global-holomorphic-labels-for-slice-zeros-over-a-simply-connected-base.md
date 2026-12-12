@@ -12,7 +12,7 @@ The same labels work on the whole parameter domain; they need not be chosen anew
 
 - [Simply connected space](../../../../Topology/algebraic-topology/simply-connected-spaces/simply-connected.md): simple connectivity is required of the parameter domain, not of the slice domain.
 - [Connected space](../../../../Topology/general-topology/connectedness/connected-space.md): a domain is a nonempty connected open set.
-- [Analytic On Nhd iff differentiable On of finite Dimensional](../holomorphic-functions-of-several-variables-are-a/analytic-on-nhd-iff-differentiable-on-of.md): holomorphy in the parameter variables is complex differentiability on the open base.
+- [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): holomorphy here means complex Fréchet differentiability at every point of the indicated open set.
 - [Product topology](../../../../Topology/topological-spaces/subspace-quotient-and-dependent-product-topologi/product-topology.md): fixing the first coordinate $z'$ selects the slice with variable $w$.
 
 ## Proof depends on
