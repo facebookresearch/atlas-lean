@@ -88,8 +88,8 @@ measure on the two-point space `Fin 2` there are a subspace $Y$ of $L^1$, a boun
 functional $f$ on $Y$ of norm one, and two distinct bounded linear functionals on $L^1$ that
 extend $f$ and both have norm one.
 
-Source: posed as an exercise in Richard F. Bass, *Real Analysis for Graduate Students*, version
-5.0, Exercise 18.1, p. 192, https://bass.math.uconn.edu/. The example is derived here. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, Exercise
+18.1, p. 192. -/
 theorem exists_two_norm_one_extensions :
     ∃ (Y : Submodule ℝ (Lp ℝ 1 (Measure.count : Measure (Fin 2)))) (f : Y →L[ℝ] ℝ)
       (F₁ F₂ : Lp ℝ 1 (Measure.count : Measure (Fin 2)) →L[ℝ] ℝ),
