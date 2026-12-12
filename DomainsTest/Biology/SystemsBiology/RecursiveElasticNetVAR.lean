@@ -61,6 +61,6 @@ example (B : ℕ → Matrix (Fin 2) (Fin 2) ℝ)
   exact hX ▸ hz ▸ hc
 
 -- An off-diagonal coefficient represents the edge from its row to its column, not the reverse.
-example : (0, 1) ∈ networkEdges (!![0, 2; 0, 0] : Matrix (Fin 2) (Fin 2) ℝ) ∧
-    (1, 0) ∉ networkEdges (!![0, 2; 0, 0] : Matrix (Fin 2) (Fin 2) ℝ) := by
+example : (0, 1) ∈ networkEdges (![![0, 2], ![0, 0]] : Matrix (Fin 2) (Fin 2) ℝ) ∧
+    (1, 0) ∉ networkEdges (![![0, 2], ![0, 0]] : Matrix (Fin 2) (Fin 2) ℝ) := by
   norm_num [networkEdges]
