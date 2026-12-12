@@ -48,6 +48,8 @@ approximating the largest multiplicity of a data stream needs linear memory.
 - [Newman's theorem](newman-private-coins.md)
 - [Set intersection function](disj-fn.md)
 - [Randomized communication complexity of disjointness](rand-complexity-disj-fn-ge.md)
+- [Forster's theorem: spectral lower bound on sign-rank and unbounded-error communication](forster-sign-rank-lower-bound.md)
+- [Sherstov's pattern matrix method: lifting approximate degree to communication complexity](sherstov-pattern-matrix-method.md)
 
 ## Related topics
 

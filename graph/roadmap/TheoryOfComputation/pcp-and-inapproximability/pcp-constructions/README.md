@@ -11,3 +11,4 @@
 - [Satisfaction of one unique-game edge](ug-edge-sat.md)
 - [Satisfied-edge count of a labelling](ug-sat-count.md)
 - [Optimum of a unique game](ug-opt.md)
+- [Moshkovitz–Raz theorem: two-query projection PCPs with subconstant error and near-linear length](moshkovitz-raz-two-query-pcp.md)

@@ -18,3 +18,4 @@
 - [Spectral decoding: Håstad's test against Label Cover](spectral-decoding-for-hastads-test.md)
 - [Håstad: MAX-E3LIN-2 is NP-hard to approximate beyond 1/2](hastad-max-e3lin2-inapproximability.md)
 - [Håstad: gap MAX-E3SAT with imperfect completeness is NP-hard beyond 7/8](hastad-gap-max-e3sat-imperfect-completeness.md)
+- [Håstad–Zuckerman theorem: deterministic n^{1−ε} inapproximability of Max Clique and Chromatic Number](hastad-zuckerman-clique-chromatic-inapproximability.md)

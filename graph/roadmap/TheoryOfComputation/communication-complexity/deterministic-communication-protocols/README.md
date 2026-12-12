@@ -52,6 +52,7 @@ draft), Chapters 1 and 2.
 - [Deterministic communication complexity of equality](comm-complexity-eq-fn.md)
 - [Equality of empty strings](comm-complexity-eq-fn-zero.md)
 - [The log-rank conjecture (open)](log-rank-conjecture.md)
+- [Göös–Pitassi–Watson theorem: quadratic separation between communication complexity and log-rank](goos-pitassi-watson-log-rank.md)
 
 ## Related topics
 
