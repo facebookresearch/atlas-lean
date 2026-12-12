@@ -108,13 +108,17 @@ private theorem mean_r (K : ℝ) (hK : 0 ≤ K) : meanUtility (r K hK) = ![s / 2
   rw [integral_atomic _ (by norm_num) (by norm_num)]
   fin_cases i <;> simp [plusTaste, minusTaste] <;> ring
 
-private theorem flex_r (K : ℝ) (hK : 0 ≤ K) : flexibility (r K hK) pairMenu = s := by
+private theorem flex_rep (w K : ℝ) (hw : 0 ≤ w) (hw' : w ≤ 1) (hK : 0 ≤ K) :
+    flexibility (rep w K hw hw' hK) pairMenu = s := by
   change (∫ u : tangentSphere (Fin 2), supportFunction (Fin 2) pairMenu.carrier u.val
-    ∂atomic (3 / 4)) = s
-  rw [integral_atomic _ (by norm_num) (by norm_num), support_pair, support_pair]
-  change (3 / 4 : ℝ) * max s (-s) + (1 - 3 / 4) * max (-s) s = s
+    ∂atomic w) = s
+  rw [integral_atomic w hw hw', support_pair, support_pair]
+  change w * max s (-s) + (1 - w) * max (-s) s = s
   rw [max_eq_left (by linarith [hs]), max_eq_right (by linarith [hs])]
   ring
+
+private theorem flex_r (K : ℝ) (hK : 0 ≤ K) : flexibility (r K hK) pairMenu = s :=
+  flex_rep _ _ _ _ _
 
 private theorem regret_r (K : ℝ) (hK : 0 ≤ K) : regret (r K hK) pairMenu = K * (s / 2) := by
   rw [regret_eq, flex_r, support_pair, mean_r]
@@ -151,6 +155,49 @@ example : ¬ SamePreference (r 0 le_rfl) (r 3 (by norm_num)) := by
   have hR := hr pairMenu
   rw [regret_r, regret_r, ha, zero_mul, mul_zero] at hR
   linarith [hs]
+
+-- Both components are nonzero: commitment scales by 3/2, but regret scales by 1/2.
+-- The forward identification result rules out equivalence, and the rankings actually reverse.
+example : let R := r 3 (by norm_num)
+    let S := rep (7 / 8) 3 (by norm_num) (by norm_num) (by norm_num)
+    ¬ SamePreference R S ∧
+      value R pairMenu < value R (singleton p₁ p₁_mem) ∧
+      value S (singleton p₁ p₁_mem) < value S pairMenu := by
+  intro R S
+  have hRm : meanUtility R = ![s / 2, -(s / 2)] := by
+    simpa only [neg_div] using mean_r 3 (by norm_num)
+  have hSm : meanUtility S = ![3 * s / 4, -(3 * s / 4)] := by
+    funext i
+    change (∫ u : tangentSphere (Fin 2), u.val i ∂atomic (7 / 8)) = _
+    rw [integral_atomic _ (by norm_num) (by norm_num)]
+    fin_cases i <;> simp [plusTaste, minusTaste] <;> ring
+  have hRr : regret R pairMenu = 3 * (s / 2) := regret_r _ _
+  have hSf : flexibility S pairMenu = s := flex_rep _ _ _ _ _
+  have hSr : regret S pairMenu = 3 * s / 4 := by
+    rw [regret_eq, hSf, support_pair, hSm]
+    change 3 * (s - max (3 * s / 4) (-(3 * s / 4))) = _
+    rw [max_eq_left (by linarith [hs])]
+    ring
+  refine ⟨?_, ?_, ?_⟩
+  · intro h
+    obtain ⟨a, _, hm, hr⟩ := (samePreference_iff_common_scale_vector R S).mp h
+    have hc := congrFun hm 0
+    rw [hSm, hRm] at hc
+    change 3 * s / 4 = a * (s / 2) at hc
+    have hl := hr pairMenu
+    rw [hSr, hRr] at hl
+    nlinarith only [hs, hc, hl]
+  · rw [value_eq R pairMenu, hRr, support_pair, hRm, value_singleton, commitment_eq_payoff, hRm]
+    change max (s / 2) (-(s / 2)) - 3 * (s / 2) < payoff ![s / 2, -(s / 2)] p₁
+    rw [max_eq_left (by linarith [hs])]
+    simp [payoff, p₁, Fin.sum_univ_two]
+    linarith only [hs]
+  · rw [value_singleton, commitment_eq_payoff, value_eq S pairMenu, hSr, support_pair, hSm]
+    change payoff ![3 * s / 4, -(3 * s / 4)] p₁ <
+      max (3 * s / 4) (-(3 * s / 4)) - 3 * s / 4
+    rw [max_eq_left (by linarith [hs])]
+    simp [payoff, p₁, Fin.sum_univ_two]
+    linarith only [hs]
 
 -- The nonconvex two-point menu has the same support as its equally weighted Minkowski self-mixture.
 example (u : Fin 2 → ℝ) :

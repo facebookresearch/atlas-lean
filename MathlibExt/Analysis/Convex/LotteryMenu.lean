@@ -40,13 +40,14 @@ noncomputable def uniformLottery (Z : Type*) [Fintype Z] : Z → ℝ :=
 
 /-- The mean-zero, Euclidean-unit utility vectors.
 
-Source: T. Sarver, [*Anticipating regret*](https://doi.org/10.1111/j.1468-0262.2008.00834.x), §2.1. -/
+Source: T. Sarver, [*Anticipating regret*](https://doi.org/10.1111/j.1468-0262.2008.00834.x), §2.1, Eq. (1). -/
 def tangentSphere (Z : Type*) [Fintype Z] : Set (Z → ℝ) :=
   {u | ∑ z, u z = 0 ∧ ∑ z, u z ^ 2 = 1}
 
 /-- The support value of a menu, as a function of the utility vector.
 
-Source: T. Sarver, [*Anticipating regret*](https://doi.org/10.1111/j.1468-0262.2008.00834.x), Appendix A, Eq. (12). -/
+Source: T. Sarver, [*Anticipating regret*](https://doi.org/10.1111/j.1468-0262.2008.00834.x),
+Appendix A, the unnumbered definition immediately before Lemma 6 (p. 289). -/
 noncomputable def supportFunction (Z : Type*) [Fintype Z] (A : Set (Z → ℝ)) :
     (Z → ℝ) → ℝ :=
   fun u => sSup ((fun p => ∑ z, u z * p z) '' A)
@@ -201,9 +202,12 @@ theorem payoff_mix (u a b : Z → ℝ) (t : ℝ) :
 
 /-- The support value is affine in menu mixtures, even for nonconvex menus.
 
-Source: T. Sarver, [*Anticipating regret*](https://doi.org/10.1111/j.1468-0262.2008.00834.x), Appendix A, Lemma 6.
+Source: T. Sarver, [*Anticipating regret*](https://doi.org/10.1111/j.1468-0262.2008.00834.x),
+Appendix A, Lemma 6(2) (p. 289) for convex menus. The discussion in Appendix A also notes that
+convexification preserves the support function.
 
-The maxima may be attained separately and their maximizers mixed. -/
+The extension to all compact menus is proved directly by separately attaining the two maxima
+and mixing the maximizers. -/
 theorem support_mix (A B : Menu Z) (t : ℝ) (h₀ : 0 ≤ t) (h₁ : t ≤ 1) (u : Z → ℝ) :
     supportFunction Z (mix A B t h₀ h₁).carrier u =
       t * supportFunction Z A.carrier u + (1-t) * supportFunction Z B.carrier u := by

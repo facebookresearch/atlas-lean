@@ -68,7 +68,8 @@ noncomputable def regret (R : Representation Z) (A : Menu Z) : ℝ :=
 
 /-- Menu utility is the maximum of expected utility net of anticipated regret.
 
-Source: T. Sarver, [*Anticipating regret*](https://doi.org/10.1111/j.1468-0262.2008.00834.x), §2.1, Eq. (1). -/
+Source: T. Sarver, [*Anticipating regret*](https://doi.org/10.1111/j.1468-0262.2008.00834.x),
+§2.1, Eqs. (2)–(3) (p. 268). -/
 noncomputable def value (R : Representation Z) (A : Menu Z) : ℝ :=
   sSup ((fun p => ∫ u : tangentSphere Z,
     (payoff u.val p - R.K * (supportFunction Z A.carrier u.val - payoff u.val p))
