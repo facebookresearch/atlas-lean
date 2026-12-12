@@ -30,23 +30,28 @@ Section 3, Lemmas 4.1–4.3, and Theorem 5.1, https://doi.org/10.48550/arXiv.220
 
 @[expose] public section
 
-set_option autoImplicit false
-
 namespace WantedExt.Biology.Epidemiology.LatticeSVIRTravelingWaveWanted
 
 open Filter Topology
 
-/-- Parameters of the lattice SVIR model (1.3) of Zhang and Liu: recruitment `Λ`, vaccination
-rate `α`, completion-of-vaccination rate `γ₁`, transmission rates `β₁` and `β₂`, recovery rate `γ`,
-natural death rate `μ`, and relative infective motility `d`. -/
+/-- Parameters of the lattice SVIR model (1.3) of Zhang and Liu. -/
 structure Params where
+  /-- Constant recruitment rate. -/
   Λ : ℝ
+  /-- Vaccination rate of susceptible individuals. -/
   α : ℝ
+  /-- Rate at which vaccinated individuals become fully immune. -/
   γ₁ : ℝ
+  /-- Transmission rate to susceptible individuals. -/
   β₁ : ℝ
+  /-- Transmission rate to vaccinated individuals. -/
   β₂ : ℝ
+  /-- Recovery rate of infectious individuals. -/
   γ : ℝ
+  /-- Natural death rate. -/
   μ : ℝ
+  /-- Motility of infectious individuals relative to the normalized motility of the other
+  classes. -/
   d : ℝ
 
 /-- The biological parameter assumptions of the lattice SVIR model: recruitment, all transition
@@ -56,8 +61,11 @@ def Params.Admissible (P : Params) : Prop :=
 
 /-- A susceptible-vaccinated-infectious state. -/
 structure State where
+  /-- Susceptible density. -/
   S : ℝ
+  /-- Vaccinated density. -/
   V : ℝ
+  /-- Infectious density. -/
   I : ℝ
 
 /-- The susceptible component `S₀ = Λ / (α + μ)` of the disease-free equilibrium. -/
