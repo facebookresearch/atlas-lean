@@ -35,12 +35,12 @@ Y. Ouyang, *Theory of p-adic Galois Representations*, 2022 version (preface date
 
 The ramification API of `MathlibExt.RingTheory.RamificationInertia.RamificationQuotients` and of
 the files built on it assumes that a uniformizer `ϖ` generates `B` as an algebra over a ring on
-which `G_0` acts trivially. Here that hypothesis is derived, as in the proof of Proposition 1.62
-("Replacing $G$ by $G_0$ reduces us to the case of a totally ramified extension. In this case
-$\pi_L$ is a generator of $\mathcal O_L$ as an $\mathcal O_K$-algebra"): the ring `B ^ {G_0}` of
-invariants of the inertia group is a discrete valuation ring (derived here: it is a valuation ring,
-as a quotient of two invariants that lies in `B` is invariant, and it is noetherian, being an
-`A`-submodule of the finite `A`-module `B`), and
+which `G_0` acts trivially. Here that hypothesis is derived, as in the proof of Proposition 1.62,
+where Fontaine and Ouyang pass from `G` to `G_0` to reduce to a totally ramified extension, in
+which a uniformizer of `L` generates its ring of integers as an algebra over that of `K`: the ring
+`B ^ {G_0}` of invariants of the inertia group is a discrete valuation ring (derived here: it is a
+valuation ring, as a quotient of two invariants that lies in `B` is invariant, and it is
+noetherian, being an `A`-submodule of the finite `A`-module `B`), and
 `Ideal.adjoin_uniformizer_eq_top_of_isInvariant_ramificationGroup_zero` applies over it.
 
 ## Main results
