@@ -61,3 +61,8 @@ example : discPrice (![10, 8, 1] : Fin 3 → ℤ) 0 = 8 ∧
 example (b : Fin 4 → ℝ) (i : Fin 4) (v x : ℝ) :
     utility 2 v (Function.update b i x) i ≤ utility 2 v (Function.update b i v) i :=
   truthful (by norm_num) b i v x
+
+-- Overbidding into a losing win: bidder `2` with value `1` gets `0` truthfully, but bidding `9`
+-- displaces bidder `1` and wins at price `8`, for utility `1 − 8 = −7`.
+example : utility 2 (1 : ℤ) (Function.update ![10, 8, 1] 2 1) 2 = 0 ∧
+    utility 2 (1 : ℤ) (Function.update ![10, 8, 1] 2 9) 2 = -7 := by decide

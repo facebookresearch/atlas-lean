@@ -28,9 +28,8 @@ namespace WantedExt.GameTheory.UniformKPlusOnePriceWanted
 /-- **The `k` highest bids maximize reported welfare.** With nonnegative bids, no set of at most
 `k` bidders has a larger total bid than the winners.
 
-Source: N. Nisan, "Introduction to mechanism design (for computer scientists)", in Algorithmic
-Game Theory, Cambridge University Press (2007), Section 9.4 (awarding the units to the `k` highest
-bids maximizes social welfare). -/
+Source: W. Vickrey, "Counterspeculation, auctions, and competitive sealed tenders", J. Finance 16
+(1961), 8–37, §IV, p. 24 and §V, p. 26 (the units go to the highest bids). -/
 theorem_wanted wins_maximize_welfare {n : ℕ} (k : ℕ) (b : Fin n → ℝ) (hb : ∀ j, 0 ≤ b j)
     (S : Finset (Fin n)) (hS : S.card ≤ k) :
     ∑ j ∈ S, b j ≤ ∑ j ∈ univ.filter (fun j => Wins k b j), b j
@@ -39,8 +38,8 @@ theorem_wanted wins_maximize_welfare {n : ℕ} (k : ℕ) (b : Fin n → ℝ) (hb
 payment in the uniform `(k+1)`-st price auction equals its VCG (Clarke pivot) payment.
 
 Source: N. Nisan, "Introduction to mechanism design (for computer scientists)", in Algorithmic
-Game Theory, Cambridge University Press (2007), Sections 9.3.3–9.4 (the uniform price is the VCG
-payment of the `k`-unit auction). -/
+Game Theory, Cambridge University Press (2007), pp. 209–242, Section 9.3 "Mechanisms with Money",
+p. 216 (background on VCG payments); the coincidence is the page's claim. -/
 theorem_wanted price_eq_vcgPayment {n : ℕ} {k : ℕ} (hk : 0 < k) (b : Fin n → ℝ)
     (hb : ∀ j, 0 ≤ b j) (i : Fin n) :
     price k b i = vcgPayment k b i

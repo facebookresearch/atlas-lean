@@ -30,11 +30,17 @@ Unit-demand bidders `Fin n` bid in a linearly ordered additive group (the reals 
 bid (`critical`): the `k`-th highest bid of the other bidders, or `0` when there are fewer than `k`
 other bidders.
 
-* `wins_of_critical_lt`, `not_wins_of_lt_critical`, `wins_of_thresholds_empty`: the critical bid
-  is the threshold between losing and winning, and does not depend on the bidder's own bid
-  (`critical_update`).
+* `wins_of_critical_lt`, `not_wins_of_lt_critical`, `wins_of_thresholds_empty`: when there are at
+  least `k` other bidders the critical bid is the order-statistic cutoff (above it a bidder wins,
+  below it it loses, and at equality the index decides); with fewer than `k` other bidders every
+  bid wins and the price `0` is a payment convention, not the boundary of a winning set. The
+  critical bid does not depend on the bidder's own bid (`critical_update`). On a discrete bid group
+  it need not be the least winning bid (with one unit, integer bids and a lower-index opponent at
+  `5`, the other bidder pays `5` whenever it wins but its least winning bid is `6`); on the
+  source's nonnegative real bids it is the infimum of the winning bids.
 * `critical_is_kPlusOneSt`: for a winner with at least `k` competitors it is the `(k+1)`-st
-  highest bid overall; `critical_one`: for `k = 1` it is the highest competing bid (Vickrey).
+  highest bid overall; `critical_one`: for `k = 1` it is the highest competing bid if there is one
+  (otherwise `0`), as in Vickrey's second-price auction.
 * `card_winners_le`: at most `k` units are awarded.
 * `truthful`, `utility_nonneg`, `price_of_not_wins`: the auction is DSIC, individually rational
   for nonnegative values, and normalized.
@@ -46,11 +52,14 @@ payments `vcgPayment` are stated as wanted theorems in
 
 ## References
 
-* N. Nisan, "Introduction to mechanism design (for computer scientists)", in N. Nisan,
-  T. Roughgarden, É. Tardos and V. V. Vazirani (eds.), Algorithmic Game Theory, Cambridge
-  University Press (2007), Sections 9.3–9.4.
 * W. Vickrey, "Counterspeculation, auctions, and competitive sealed tenders", J. Finance 16
-  (1961), 8–37.
+  (1961), 8–37: §III, pp. 20–21 (the single-lot second-price auction), §IV, p. 24 (simultaneous
+  identical units) and §V, p. 26 (the sealed-bid first-rejected-bid rule, full-value bidding and
+  unit demand).
+* Background: N. Nisan, "Introduction to mechanism design (for computer scientists)", in
+  N. Nisan, T. Roughgarden, É. Tardos and V. V. Vazirani (eds.), Algorithmic Game Theory,
+  Cambridge University Press (2007), pp. 209–242, Sections 9.3 "Mechanisms with Money" (p. 216)
+  and 9.4 "Implementation in Dominant Strategies" (p. 222).
 -/
 
 open Finset
@@ -64,9 +73,9 @@ variable {α : Type*} [LinearOrder α] {n : ℕ}
 /-- Bidder `j` outranks bidder `i` under bids `b`: a higher bid, ties broken toward the lower
 index.
 
-Source: N. Nisan, "Introduction to mechanism design (for computer scientists)", in Algorithmic
-Game Theory, Cambridge University Press (2007), Section 9.4 (the `k` highest bids win; ties
-broken by index as on the page). -/
+Source: W. Vickrey, "Counterspeculation, auctions, and competitive sealed tenders", J. Finance 16
+(1961), 8–37, §V, p. 26 (sealed bids for identical units, the highest bids accepted). The
+index tie-break is the page's convention. -/
 def Outranks (b : Fin n → α) (j i : Fin n) : Prop := b i < b j ∨ (b j = b i ∧ j < i)
 
 instance (b : Fin n → α) : DecidableRel (Outranks b) := fun j i => by
@@ -74,7 +83,8 @@ instance (b : Fin n → α) : DecidableRel (Outranks b) := fun j i => by
 
 /-- Bidder `i` wins one of the `k` units: fewer than `k` bidders outrank it.
 
-Source: N. Nisan, Algorithmic Game Theory (2007), Section 9.4 (the `k` highest bids win). -/
+Source: W. Vickrey, "Counterspeculation, auctions, and competitive sealed tenders", J. Finance 16
+(1961), 8–37, §V, p. 26 (the highest bids are accepted, one unit each). -/
 def Wins (k : ℕ) (b : Fin n → α) (i : Fin n) : Prop :=
   (univ.filter fun j => Outranks b j i).card < k
 
@@ -154,16 +164,18 @@ section Critical
 variable {α : Type*} [LinearOrder α] [Zero α] {n : ℕ}
 
 /-- The critical bid of bidder `i`: the `k`-th highest bid of the other bidders, or `0` when there
-are fewer than `k` other bidders.
+are fewer than `k` other bidders (then every bid of `i` wins, and `0` is a payment convention).
 
-Source: N. Nisan, Algorithmic Game Theory (2007), Section 9.4 (each winner pays the critical
-value, here the `(k+1)`-st highest bid). -/
+Source: W. Vickrey, "Counterspeculation, auctions, and competitive sealed tenders", J. Finance 16
+(1961), 8–37, §V, p. 26 (each accepted bidder pays the first rejected bid). The price `0`
+with spare units is the page's convention. -/
 def critical (k : ℕ) (b : Fin n → α) (i : Fin n) : α :=
   if h : (thresholds k b i).Nonempty then (thresholds k b i).max' h else 0
 
 /-- The payment of bidder `i`: the critical bid if it wins, `0` otherwise.
 
-Source: N. Nisan, Algorithmic Game Theory (2007), Section 9.4. -/
+Source: W. Vickrey, "Counterspeculation, auctions, and competitive sealed tenders", J. Finance 16
+(1961), 8–37, §V, p. 26 (the uniform first-rejected-bid price). -/
 def price (k : ℕ) (b : Fin n → α) (i : Fin n) : α := if Wins k b i then critical k b i else 0
 
 /-- The critical bid of bidder `i` does not depend on its own bid.
@@ -265,9 +277,8 @@ at least `k` other bidders, then at least `k + 1` bidders bid at least the criti
 
 Derived here.
 
-Source: N. Nisan, "Introduction to mechanism design (for computer scientists)", in Algorithmic
-Game Theory, Cambridge University Press (2007), Section 9.4 (the `(k+1)`-st highest bid as the
-uniform price). -/
+Source: W. Vickrey, "Counterspeculation, auctions, and competitive sealed tenders", J. Finance 16
+(1961), 8–37, §V, p. 26 (the first rejected bid, the `(k+1)`-st highest bid). -/
 theorem critical_is_kPlusOneSt {k : ℕ} (hk : 0 < k) {b : Fin n → α} {i : Fin n}
     (hne : (thresholds k b i).Nonempty) (hw : Wins k b i) :
     k + 1 ≤ (univ.filter fun j => critical k b i ≤ b j).card ∧
@@ -304,8 +315,8 @@ of the other bidders.
 
 Derived here.
 
-Source: N. Nisan, "Introduction to mechanism design (for computer scientists)", in Algorithmic
-Game Theory, Cambridge University Press (2007), Section 9.3 (the Vickrey second-price auction). -/
+Source: W. Vickrey, "Counterspeculation, auctions, and competitive sealed tenders", J. Finance 16
+(1961), 8–37, §III, pp. 20–21 (the single-lot second-price auction). -/
 theorem critical_one {b : Fin n → α} {i : Fin n} (hne : (thresholds 1 b i).Nonempty) :
     (∀ j ≠ i, b j ≤ critical 1 b i) ∧ ∃ j ≠ i, b j = critical 1 b i := by
   refine ⟨fun j hj => not_lt.mp fun h => ?_, exists_eq_critical hne⟩
@@ -354,8 +365,8 @@ variable {α : Type*} [AddCommGroup α] [LinearOrder α] [IsOrderedAddMonoid α]
 /-- The quasilinear utility `v − price` of a winning bidder `i` with value `v`, and `0` for a
 loser.
 
-Source: N. Nisan, "Introduction to mechanism design (for computer scientists)", in Algorithmic
-Game Theory, Cambridge University Press (2007), Section 9.3 (quasilinear utility). -/
+Source: W. Vickrey, "Counterspeculation, auctions, and competitive sealed tenders", J. Finance 16
+(1961), 8–37, §III, pp. 20–21 (a bidder's gain is its value less its payment). -/
 def utility (k : ℕ) (v : α) (b : Fin n → α) (i : Fin n) : α :=
   if Wins k b i then v - price k b i else 0
 
@@ -382,9 +393,9 @@ the true value `v` gives bidder `i` at least the utility of any other bid `x`.
 
 Derived here.
 
-Source: N. Nisan, "Introduction to mechanism design (for computer scientists)", in Algorithmic
-Game Theory, Cambridge University Press (2007), Section 9.4 (the uniform `(k+1)`-st price auction
-is truthful). -/
+Source: W. Vickrey, "Counterspeculation, auctions, and competitive sealed tenders", J. Finance 16
+(1961), 8–37, §III, pp. 20–21 and §V, p. 26 (under the first-rejected-bid rule, bidding
+full value is optimal). -/
 theorem truthful {k : ℕ} (hk : 0 < k) (b : Fin n → α) (i : Fin n) (v x : α) :
     utility k v (Function.update b i x) i ≤ utility k v (Function.update b i v) i := by
   rw [utility_update, utility_update]
@@ -419,8 +430,8 @@ theorem truthful {k : ℕ} (hk : 0 < k) (b : Fin n → α) (i : Fin n) (v x : α
 
 Derived here.
 
-Source: N. Nisan, "Introduction to mechanism design (for computer scientists)", in Algorithmic
-Game Theory, Cambridge University Press (2007), Section 9.4. -/
+Source: W. Vickrey, "Counterspeculation, auctions, and competitive sealed tenders", J. Finance 16
+(1961), 8–37, §V, p. 26. -/
 theorem utility_nonneg (k : ℕ) (b : Fin n → α) (i : Fin n) {v : α} (hv : 0 ≤ v) :
     0 ≤ utility k v (Function.update b i v) i := by
   rw [utility_update]
@@ -439,9 +450,9 @@ theorem utility_nonneg (k : ℕ) (b : Fin n → α) (i : Fin n) {v : α} (hv : 0
 /-- A discriminatory price: a winner pays the highest bid among the bidders it outranks (`0` if
 there is none).
 
-Source: N. Nisan, "Introduction to mechanism design (for computer scientists)", in Algorithmic
-Game Theory, Cambridge University Press (2007), Section 9.4 (charging the next-lower bid, which is
-not truthful). -/
+Source: W. Vickrey, "Counterspeculation, auctions, and competitive sealed tenders", J. Finance 16
+(1961), 8–37, §V, p. 26, contrasts the uniform price with pay-your-own-bid pricing; this
+next-lower rule is defined here. -/
 def discPrice (b : Fin n → α) (i : Fin n) : α :=
   if h : (univ.filter fun j => Outranks b i j).Nonempty then
     ((univ.filter fun j => Outranks b i j).image b).max' (h.image b)
@@ -449,8 +460,8 @@ def discPrice (b : Fin n → α) (i : Fin n) : α :=
 
 /-- Utility under the discriminatory price.
 
-Source: N. Nisan, "Introduction to mechanism design (for computer scientists)", in Algorithmic
-Game Theory, Cambridge University Press (2007), Section 9.4. -/
+Source: W. Vickrey, "Counterspeculation, auctions, and competitive sealed tenders", J. Finance 16
+(1961), 8–37, §V, p. 26 (background); defined here. -/
 def discUtility (k : ℕ) (v : α) (b : Fin n → α) (i : Fin n) : α :=
   if Wins k b i then v - discPrice b i else 0
 
@@ -462,8 +473,9 @@ still wins and pays `1` (utility `9`).
 
 Derived here.
 
-Source: N. Nisan, "Introduction to mechanism design (for computer scientists)", in Algorithmic
-Game Theory, Cambridge University Press (2007), Section 9.4. -/
+Source: W. Vickrey, "Counterspeculation, auctions, and competitive sealed tenders", J. Finance 16
+(1961), 8–37, §V, p. 26 (background: discriminatory pricing distorts
+bids). -/
 theorem discriminatory_not_truthful :
     discUtility 2 (10 : ℤ) ![10, 8, 1] 0 <
       discUtility 2 10 (Function.update ![10, 8, 1] 0 7) 0 := by
@@ -472,8 +484,9 @@ theorem discriminatory_not_truthful :
 /-- The VCG payment of bidder `i`: the best total bid of at most `k` other bidders, minus the
 total bid of the other winners.
 
-Source: N. Nisan, "Introduction to mechanism design (for computer scientists)", in Algorithmic
-Game Theory, Cambridge University Press (2007), Section 9.3.3 (the Clarke pivot payment). -/
+Source: N. Nisan, "Introduction to mechanism design (for computer scientists)", in Algorithmic Game
+Theory, Cambridge University Press (2007), pp. 209–242, Section 9.3 "Mechanisms with Money",
+p. 216 (background on VCG payments); the formula is written out here. -/
 noncomputable def vcgPayment {n : ℕ} (k : ℕ) (b : Fin n → ℝ) (i : Fin n) : ℝ :=
   ((univ.erase i).powerset.filter fun S => S.card ≤ k).sup' ⟨∅, mem_filter.mpr
       ⟨empty_mem_powerset _, by simp⟩⟩ (fun S => ∑ j ∈ S, b j) -
