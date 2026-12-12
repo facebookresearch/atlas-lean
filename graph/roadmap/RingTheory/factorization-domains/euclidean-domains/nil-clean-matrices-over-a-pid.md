@@ -15,6 +15,7 @@ The first condition says that $M_n(R)$ is *nil-clean*. It does not require $E$ a
 ## Proof depends on
 
 - [Smith normal form](../../../LinearAlgebra/eigenvalues-and-canonical-forms/smith-normal-form/smith-normal-form.md), for the diagonal reduction over $R$ in Proposition 2.1 of the source. Lemma 2.3 supplies the separate similarity step for an idempotent.
+- [Idempotents in a monoid with zero and left cancellation away from zero](../../../Algebra/rings-and-fields/boolean-rings-basics/idempotents-under-cancellation.md), to conclude that each diagonal entry of the idempotent is $0$ or $1$ in the domain $R$.
 - Hadjirezaei and Karimzadeh use Lemma 2.2 to obtain characteristic two in the necessary direction. For sufficiency they invoke the field case in Lemma 2.4.
 
 ## Expansion
