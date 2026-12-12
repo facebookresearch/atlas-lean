@@ -27,8 +27,8 @@ its solutions and the quantities below are those of
 `Domains.Biology.Epidemiology.CaputoFabrizioSIS`; solutions are absolutely continuous on every
 `[0, T]`, with the differential equations holding almost everywhere.
 
-The statements below are the source's Theorem 2 and Propositions 1 and 2, as the page restates
-them, with two further corrections:
+The statements below are the source's Theorem 2 and Propositions 1 and 2 as the page restates
+them (the first two items), with two further corrections made here (the last two items):
 
 * **Reduction.** Differentiating the fractional equation gives the first-order system
   `M S' = -(1 - α) (F I)' - α F I`, `I' = F I`, along which

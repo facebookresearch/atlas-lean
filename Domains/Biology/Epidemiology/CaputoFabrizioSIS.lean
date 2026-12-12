@@ -162,9 +162,9 @@ structure IsCaputoFabrizioSolution (M α β γ S₀ I₀ : ℝ) (S I : ℝ → �
 /-- **Solution of the first-order system.** `(S, I)` solves, for `t ≥ 0`,
 `M S' = -(1 - α) (F(S, I) I)' - α F(S, I) I`, `I' = F(S, I) I`, `S(0) = S₀`, `I(0) = I₀`, where
 `F(S, I) = β S / (S + I) - γ` (`-γ` where `S + I = 0`, by Lean's convention `x / 0 = 0`). Here
-`S`, `I` and the product `F(S, I) I`, which the system
-differentiates, are absolutely continuous on `[0, T]` for every `T ≥ 0`, and both equations hold
-at almost every `t ≥ 0`, with two-sided derivatives.
+`S`, `I` and the product `F(S, I) I`, which the system differentiates, are absolutely continuous
+on `[0, T]` for every `T ≥ 0`, and both equations hold at almost every `t ≥ 0`, with two-sided
+derivatives.
 
 Source: Balzotti, D'Ovidio, Lai and Loreti (2021), arXiv:2107.02877, system (18) in the proof of
 Theorem 2. -/
