@@ -47,8 +47,10 @@ def encodeWord {t : ℕ} (w : Fin (t + 1) → Bool) : Fin 3 × (Fin (t + 1) → 
 private theorem encode_injective {t : ℕ} : Function.Injective (@encodeWord t) := by
   intro u v h
   funext i
-  have he := congrArg (fun g : Call t => g.2 i) h
-  cases hu : u i <;> cases hv : v i <;> simp_all [encodeWord]
+  have he : (if u i then (1 : Fin 3) else 0) = (if v i then 1 else 0) :=
+    congrArg (fun g : Call t => g.2 i) h
+  clear h
+  cases hu : u i <;> cases hv : v i <;> simp_all
 
 /-- **Diploid dosage.** For any pair of biallelic chromosome values, count the ones.
 
@@ -109,7 +111,9 @@ private theorem readMass_eq {S : Type*} [Fintype S] (h : HMM S Bool ℝ) (t : �
   simp [readMass, Fintype.sum_option, chromosome_none, chromosome_some, diploid, readPair,
     encodeWord]
   ring_nf
-  simp [Finset.sum_mul, mul_comm, mul_left_comm]
+  simp [mul_comm]
+  rw [← Finset.mul_sum]
+  ring
 
 /-- **Multilocus genotype posterior for the two-marker-read instance.** Start the two
 parental chromosomes independently from the identical fair-prefix extension of a finite real
@@ -192,7 +196,7 @@ theorem clique_iff_posterior {n : ℕ} (G : SimpleGraph (Fin (n + 1))) [Decidabl
       have hk : k ≤ (compatible G w).card := by exact_mod_cast hg
       obtain ⟨C, hsub, hc⟩ := Finset.exists_subset_card_eq hk
       exact ⟨C, SimpleGraph.IsClique.subset hsub (isClique_compatible G w), hc⟩
-    · rw [hoff g he, div_nonpos_iff_of_pos_right hz] at hg
+    · rw [hoff g he, div_le_iff₀ hz, zero_mul] at hg
       have hk : k = 0 := by exact_mod_cast (le_antisymm hg (Nat.cast_nonneg k) : (k : ℝ) = 0)
       exact ⟨∅, by simp [hk]⟩
 
@@ -225,7 +229,7 @@ theorem decode_approximate_genotype {n : ℕ} (G : SimpleGraph (Fin (n + 1))) [D
     rw [hon, likelihood_cliqueHMM, ← mul_div_assoc,
       div_le_div_iff_of_pos_right (normalizer_pos G)] at h
     exact h
-  · rw [hoff g he, mul_zero, div_nonpos_iff_of_pos_right (normalizer_pos G)] at h
+  · rw [hoff g he, mul_zero, div_le_iff₀ (normalizer_pos G), zero_mul] at h
     exact h.trans (mul_nonneg (by linarith) (Nat.cast_nonneg _))
 
 end Domains.Biology.StatisticalGenetics.HaplotypeGenotyping

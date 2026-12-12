@@ -158,9 +158,9 @@ theorem isClique_compatible {n : ℕ} (G : SimpleGraph (Fin (n + 1))) [Decidable
   by_contra hn
   have he := (mem_compatible G x u).mp hu v hn
   have hself := (mem_compatible G x v).mp hv v G.irrefl
-  simp [Ne.symm huv] at he
-  simp at hself
-  exact Bool.noConfusion (he.symm.trans hself)
+  have htrue : x v = true := by simpa using hself
+  have hfalse : x v = false := by simpa [Ne.symm huv] using he
+  exact Bool.noConfusion (hfalse.symm.trans htrue)
 
 /-- **A clique is recovered from its characteristic word.** For a simple graph on `n+1`
 vertices with decidable adjacency and any clique `C`, including the empty clique, the
@@ -180,5 +180,23 @@ theorem compatible_indicator {n : ℕ} (G : SimpleGraph (Fin (n + 1))) [Decidabl
     · simp [hj, hv]
     · have hnot : j ∉ C := fun h => hnon (hC hv h (Ne.symm hj))
       simp [hj, hnot]
+
+/-- **Bit-size bound for the clique model.** For a graph on `n+1` vertices with decidable
+adjacency, its common initial-weight denominator is at most `(n+1) 2^n`. Thus these rational
+probabilities do not require exponentially many bits, even though the denominator can be
+exponential as an integer.
+
+Sources: Lyngsø and Pedersen, https://doi.org/10.1016/S0022-0000(02)00009-0; the bound for
+the subcube-weighted fixed-length construction is derived here. -/
+theorem normalizer_le {n : ℕ} (G : SimpleGraph (Fin (n + 1))) [DecidableRel G.Adj] :
+    normalizer G ≤ (n + 1) * 2 ^ n := by
+  calc
+    normalizer G ≤ ∑ _ : Fin (n + 1), 2 ^ n := by
+      apply Finset.sum_le_sum
+      intro v _
+      have hv := G.degree_lt_card_verts v
+      simp only [Fintype.card_fin] at hv
+      exact Nat.pow_le_pow_right (by decide) (by omega : G.degree v ≤ n)
+    _ = _ := by simp
 
 end Cslib.MachineLearning.Sequence.CliqueWord
