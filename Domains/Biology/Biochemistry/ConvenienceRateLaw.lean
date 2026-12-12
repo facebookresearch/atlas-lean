@@ -7,12 +7,17 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Fintype.Basic
 
-/-! # Convenience rate law for reversible enzymatic reactions -/
+/-! # Convenience rate law for reversible enzymatic reactions
+
+The convenience rate law `WantedExt.Biology.ConvenienceRateLawWanted.convenience_rate_law` and its
+activator prefactor `WantedExt.Biology.ConvenienceRateLawWanted.activationFactor`, bundled with the
+rate formula. The declarations keep the full names under which they were stated with the wanted
+definition, so their pages stay linked.
+-/
 
 @[expose] public section
 
@@ -52,7 +57,8 @@ Source: W. Liebermeister and E. Klipp, "Bringing metabolic networks to life:
 convenience rate law and thermodynamic constraints", Theoretical Biology and Medical
 Modelling 3 (2006), 41, Background, Eq. (1); Results, "The convenience kinetics",
 Eqs. (2)–(5), https://doi.org/10.1186/1742-4682-3-41. -/
-public def_wanted convenience_rate_law
+@[nolint unusedArguments]
+noncomputable def convenience_rate_law
     (nA nB nAct nInh : ℕ)
     (α : Fin nA → ℕ) (β : Fin nB → ℕ)
     (a Ka : Fin nA → ℝ) (b Kb : Fin nB → ℝ)
@@ -72,6 +78,7 @@ public def_wanted convenience_rate_law
           ((∏ i, ∑ m ∈ Finset.range (α i + 1), aNorm i ^ m) +
             (∏ j, ∑ m ∈ Finset.range (β j + 1), bNorm j ^ m) - 1) *
         (∏ i, activationFactor (alternative i) (dAct i) (KAct i)) *
-        (∏ i, KInh i / (KInh i + dInh i))}
+        (∏ i, KInh i / (KInh i + dInh i))} :=
+  ⟨_, rfl⟩
 
 end WantedExt.Biology.ConvenienceRateLawWanted
