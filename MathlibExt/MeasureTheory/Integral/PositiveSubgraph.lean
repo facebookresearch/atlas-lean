@@ -88,9 +88,8 @@ $X$ and $f:X\to[0,\infty]$ be measurable. The product of $\mu$ and Lebesgue meas
 $(0,\infty)$ gives $\{(x,t):0<t<f(x)\}$ measure $\int_X f\,d\mu$, with infinite values
 allowed.
 
-Source: proved here for an arbitrary base measure. For the formula by sections with two σ-finite
-measures, compare Richard F. Bass, *Real Analysis for Graduate Students*, v5.0, §11.1,
-Proposition 11.2 and (11.3), pp. 91–93.
+Source: proved here for an arbitrary base measure. See also R. F. Bass, *Real Analysis for
+Graduate Students*, v5.0, §11.1, Proposition 11.2 and (11.3), pp. 91–93.
 See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem measure_positiveSubgraph [MeasurableSpace X] (μ : Measure X) {f : X → ℝ≥0∞}
     (hf : Measurable f) : (μ.prod volume) (positiveSubgraph f) = ∫⁻ x, f x ∂μ := by
@@ -102,9 +101,8 @@ theorem measure_positiveSubgraph [MeasurableSpace X] (μ : Measure X) {f : X →
 measurable. Then $\int_X f\,d\mu=\int_{(0,\infty)}\mu\{x:f(x)>t\}\,dt$, where the latter
 integral uses Lebesgue measure on the positive half-line.
 
-Source: proved here for strict levels and an s-finite base measure. Compare Richard F. Bass,
-*Real Analysis for Graduate Students*, v5.0, §11.4, Exercise 11.5, pp. 97–98, which asks for the
-real-line Lebesgue formula with non-strict levels of the absolute value.
+Source: proved here for strict levels and an s-finite base measure. See also R. F. Bass, *Real
+Analysis for Graduate Students*, v5.0, §11.4, Exercise 11.5, pp. 97–98.
 See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem lintegral_eq_lintegral_positive_levels [MeasurableSpace X] (μ : Measure X) [SFinite μ]
     {f : X → ℝ≥0∞} (hf : Measurable f) :
