@@ -46,6 +46,9 @@ def fibWord : ℕ → List Bool
   | 0 => [false]
   | n + 1 => fibMorph (fibWord n)
 
+/- The initial finite Fibonacci word, as a rewrite rule for clients. -/
+theorem fibWord_zero : fibWord 0 = [false] := rfl
+
 /-- **Infinite Fibonacci word.** Let $f_0 = 0$ and let $f_{k+1}$ be the image of $f_k$ under the
 Fibonacci morphism ($0 \mapsto 01$, $1 \mapsto 0$), so that $f_0, f_1, f_2, \ldots$ are the finite
 Fibonacci words $0, 01, 010, 01001, \ldots$. The one-sided infinite Fibonacci word is the infinite

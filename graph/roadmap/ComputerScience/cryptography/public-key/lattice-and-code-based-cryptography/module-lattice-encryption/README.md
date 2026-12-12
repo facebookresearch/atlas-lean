@@ -1,0 +1,17 @@
+# Module-LWE Encryption, Noise and Modulus Switching
+
+- [The centered binomial distribution](centered-binomial-distribution.md)
+- [The centered binomial law as a translated binomial](centered-binomial-eq-map-binomial.md)
+- [Point masses of the centered binomial law](centered-binomial-apply.md)
+- [Support of the centered binomial law](support-centered-binomial.md)
+- [Symmetry of the centered binomial law](centered-binomial-neg.md)
+- [Real variance of the centered binomial law](variance-centered-binomial.md)
+- [Joint coefficient masses](centered-binomial-coefficients-apply.md)
+- [Centered lifting without wraparound](val-min-abs-int-cast-of-mem-centered-bin.md)
+- [Union bound for centered-binomial polynomial noise](centered-binomial-noise-tails.md)
+- [Ring-LWE and Module-LWE public-key encryption](module-lwe-encryption.md)
+- [Correctness of Module-LWE encryption under bounded noise](module-lwe-encryption-correctness.md)
+- [IND-CPA security of Module-LWE encryption](module-lwe-encryption-ind-cpa.md)
+- [Modulus switching of LWE ciphertexts](modulus-switching.md)
+- [Phase error after modulus switching](modulus-switching-phase-bound.md)
+- [Decryption correctness after modulus switching](modulus-switching-correctness.md)
