@@ -11,8 +11,8 @@ The subscript is the total number $6m$ of cones; the bound applies starting with
 
 ## Proof depends on
 
-- The six-cone Theta graph has stretch at most $2$, as used in Bauer and Damian's Theorem 1.
-- [Short Yao–Yao paths for six-cone Theta edges](six-cone-theta-edge-replacement.md), with length at most $5.832$ times the length of the edge replaced.
+- [The six-cone Theta graph of a non-degenerate point set is a 2-spanner](../six-cone-theta-stretch-factor.md), the stretch bound of $2$ as used in Bauer and Damian's Theorem 1.
+- [Short Yao–Yao paths for six-cone Theta edges](../six-cone-theta-edge-replacement-proof/short-yao-yao-paths-for-six-cone-theta-edges.md), with length at most $5.832$ times the length of the edge replaced.
 
 ## Sources
 
