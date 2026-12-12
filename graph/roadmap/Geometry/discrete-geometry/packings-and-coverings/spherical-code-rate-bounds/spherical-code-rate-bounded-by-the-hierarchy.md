@@ -2,6 +2,8 @@
 
 This is the statement that, for every $0<s<1$ and every level $r$, the [asymptotic spherical code rate](spherical-code-maximum-and-rate.md) satisfies $R(s)\le L_r(s)$, where $L_r(s)$ is the infimum of $\Phi$ over the level-$r$ interlacing arrays with $s<2\Gamma$, as the [interlaced objectives](interlaced-spherical-code-objectives.md) page defines it. The source writes $R_{\rm sph}$ for the rate, and $\kappa_r$ for the level rate with the infimum taken under the non-strict constraint $2\Gamma_r\ge s$; at a fixed level that equals $L_r$, since a weakly feasible tuple is approximated by strictly feasible ones with nearby $\Phi$ (p. 31, the remark after Theorem 1.2, and the proof of Lemma 7.5). Its interlacing arrays are indexed from one and the folder's from zero, which leaves $\Gamma$ and $\Phi$ unchanged. It has been claimed in OpenAI's *Ten Advances in Mathematics and Theoretical Computer Science*, Chapter 2, as the consequence drawn from Theorem 1.2. The source is a preprint; no published version is listed.
 
+Taking the infimum over all levels is the subject of the [closed hierarchy upper bound](closed-hierarchy-upper-bound.md), which this page does not state.
+
 ## Depends on
 
 - [Asymptotic spherical code rate](spherical-code-maximum-and-rate.md)
@@ -13,8 +15,6 @@ This is the statement that, for every $0<s<1$ and every level $r$, the [asymptot
 - The passage from codes to the rate: if $\log_2 M(n,s)/n<B$ for every $n\ge N$ then $R(s)\le B$, and taking the infimum over such $B$ and over the strictly feasible arrays at level $r$ gives $R(s)\le L_r(s)$.
 - [Finiteness of the spherical code maximum](spherical-code-maximum-lt-top.md) and [attainment of the maximum](exists-card-eq-spherical-code-maximum.md), which make that logarithm a real number realized by a code, together with [positivity of the maximum](spherical-code-maximum-pos.md), since $M(n,s)\ge1$ for $n\ge1$ keeps the logarithm away from the convention at zero.
 - [Strict refinement of a weakly feasible spherical-code tuple, as a statement](strict-refinement-of-a-weakly-feasible-tuple.md), for the weak form $R(s)\le\kappa_r(s)$ the source states: a weakly feasible $(a,b)$ is replaced by arrays $(A,B)$, possibly at another level, with $s<2\Gamma(A,B)$ and $\Phi(A,B)<\Phi(a,b)$.
-
-Taking the infimum over all levels is the subject of the [closed hierarchy upper bound](closed-hierarchy-upper-bound.md), which this page does not state.
 
 ## Sources
 
