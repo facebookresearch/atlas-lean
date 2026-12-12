@@ -76,7 +76,7 @@ subset of `V`. For each distinct pair of original attractors and each source sta
 subset of `C` flips that state to agree *on `V`* with a state of the target's strong basin.
 This is membership in the projected basin, not in a basin computed from restricted dynamics.
 
-Sources: Baudin, Paul, Su and Pang, §3.1, https://doi.org/10.1093/bioinformatics/btz371. -/
+Sources: Baudin, Paul, Su and Pang, §3, https://doi.org/10.1093/bioinformatics/btz371. -/
 def IsBlockControl {n : ℕ} {f : (Fin n → Bool) → Fin n → Bool}
     (sources targets : Set (Attractor f)) (V C : Finset (Fin n)) : Prop :=
   C ⊆ V ∧ ∀ A ∈ sources, ∀ B ∈ targets, A ≠ B → ∀ s ∈ A.val,
@@ -86,7 +86,7 @@ def IsBlockControl {n : ℕ} {f : (Fin n → Bool) → Fin n → Bool}
 control `C`, its intersection with any coordinate set `V` controls the projected problem
 on `V`. Neither minimality of `C` nor a partition of the other coordinates is needed.
 
-Sources: Baudin, Paul, Su and Pang, §3.1, proof of Proposition 1,
+Sources: Baudin, Paul, Su and Pang, §3, proof of Proposition 1,
 https://doi.org/10.1093/bioinformatics/btz371. -/
 theorem IsAllPairsControl.onBlock {n : ℕ} {f : (Fin n → Bool) → Fin n → Bool}
     {sources targets : Set (Attractor f)} {C : Finset (Fin n)}
@@ -107,7 +107,7 @@ For any choice of minimum-cardinality projected controls, their sizes sum to at 
 Local minimality of the restrictions is not asserted: Example 2 distinguishes the two.
 
 Sources: Baudin, Paul, Su and Pang, *Controlling large Boolean networks with single-step
-perturbations*, Bioinformatics 35 (2019), §3.1, projection argument in Proposition 1,
+perturbations*, Bioinformatics 35 (2019), §§3–3.1, projection argument in Proposition 1,
 Algorithm 1 and Example 2, https://doi.org/10.1093/bioinformatics/btz371. -/
 theorem minimumControl_decomposition {n : ℕ} {f : (Fin (n + 1) → Bool) → Fin (n + 1) → Bool}
     {sources targets : Set (Attractor f)} {C : Finset (Fin (n + 1))}

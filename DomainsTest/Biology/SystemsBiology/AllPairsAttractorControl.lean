@@ -113,14 +113,30 @@ private theorem basin_iff (j : Fin 3) (s : State) : s ∈ strongBasin (att j) �
 
 private abbrev allA : Set (Attractor rule) := Set.univ
 
+private theorem allPairs_iff (p : Attractor rule → State → Prop) :
+    (∀ A ∈ allA, ∀ B ∈ allA, A ≠ B → ∀ s ∈ A.val, p B s) ↔
+      ∀ i j : Fin 3, i ≠ j → p (att j) (point i) := by
+  constructor
+  · intro h i j hij
+    exact h (att i) (Set.mem_univ _) (att j) (Set.mem_univ _) (fun e => hij (distinct e)) _ rfl
+  · intro h A _ B _ hne s hs
+    obtain ⟨i, rfl⟩ := exhaustive A
+    obtain ⟨j, rfl⟩ := exhaustive B
+    have he : s = point i := hs
+    exact he ▸ h i j (fun e => hne (congrArg att e))
+
 private theorem global_iff (C : Nodes) : IsAllPairsControl allA allA C ↔
     ∀ i j : Fin 3, i ≠ j → ∃ D ⊆ C, basinBit j (flip D (point i)) = true := by
-  simp [IsAllPairsControl, ← exhaustive.forall, distinct.eq_iff, att_val, basin_iff, allA]
+  unfold IsAllPairsControl
+  rw [allPairs_iff (fun B s => ∃ D ⊆ C, flip D s ∈ strongBasin B)]
+  simp only [basin_iff]
 
 private theorem block_iff (V C : Nodes) : IsBlockControl allA allA V C ↔
     C ⊆ V ∧ ∀ i j : Fin 3, i ≠ j → ∃ D ⊆ C, ∃ t : State, basinBit j t = true ∧
       ∀ a ∈ V, flip D (point i) a = t a := by
-  simp [IsBlockControl, ← exhaustive.forall, distinct.eq_iff, att_val, basin_iff, allA]
+  unfold IsBlockControl
+  rw [allPairs_iff (fun B s => ∃ D ⊆ C, ∃ t ∈ strongBasin B, ∀ a ∈ V, flip D s a = t a)]
+  simp only [basin_iff]
 
 -- Classify *all* feasible controls before minimizing their cardinalities.
 private theorem global_class : ∀ C : Nodes, IsAllPairsControl allA allA C ↔
@@ -128,6 +144,7 @@ private theorem global_class : ∀ C : Nodes, IsAllPairsControl allA allA C ↔
   simp only [global_iff]
   decide
 
+set_option synthInstance.maxSize 4096 in
 private theorem block_classes :
     (∀ C : Nodes, IsBlockControl allA allA {0, 1} C ↔ C ⊆ {0, 1} ∧ 0 ∈ C) ∧
     (∀ C : Nodes, IsBlockControl allA allA {2, 3} C ↔ C ⊆ {2, 3} ∧ 2 ∈ C) := by
