@@ -9,10 +9,14 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Basic.Real.Basic
+public import MathlibExt.Probability.Distributions.GammaConvolution
+public import MathlibExt.Probability.Distributions.GammaMoments
+public import MathlibExt.Probability.Moments.AffineJumpBalance
 public import Mathlib.Topology.Instances.Real.Lemmas
 import Mathlib.Algebra.Order.Field.GeomSum
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FunProp
+import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
@@ -202,7 +206,7 @@ the respective loss rates as weights. For `i,j > 0` inside the chain, `w i j` in
 factor `α` outside the paper's `fᵢⱼ`. This finite recurrence has no singularity at `2α = 1`.
 
 Sources: Filatova, Popović and Grima (2021), Proposition 2 and Appendix B, Eqs. (B.24), (B.28). -/
-noncomputable def weight (L : ℕ) : ℕ → ℕ → ℝ
+noncomputable def weight (P : Rates) (L : ℕ) : ℕ → ℕ → ℝ
   | 0, 0 => 1
   | i + 1, 0 => P.loss L (i + 1) * P.weight L i 0 / (P.loss L (i + 1) + P.loss L 0)
   | 0, j + 1 => P.loss L (j + 1) * P.weight L 0 j / (P.loss L 0 + P.loss L (j + 1))
@@ -211,10 +215,18 @@ noncomputable def weight (L : ℕ) : ℕ → ℕ → ℝ
         (P.loss L (i + 1) + P.loss L (j + 1))
 termination_by i j => i + j
 
-private noncomputable def shot (m : ℕ → ℝ) (i j : ℕ) : ℝ :=
+/-- **Intrinsic diagonal term.** For any real profile `m`, the entry is `m i` when
+`i = j` and `i ≠ 0`, and zero otherwise; zero is the promoter coordinate.
+
+Sources: Filatova, Popović and Grima (2021), Proposition 2, Eqs. (4a), (4d), (4f). -/
+noncomputable def shot (m : ℕ → ℝ) (i j : ℕ) : ℝ :=
   if i = j ∧ i ≠ 0 then m i else 0
 
-private noncomputable def extra (L i j : ℕ) : ℝ :=
+/-- **Promoter contribution.** At indices `i,j` for a chain of `L` segments this is
+`mᵢ mⱼ (sb/su) wᵢⱼ`, with the stationary concentration and propagation profiles.
+
+Sources: Filatova, Popović and Grima (2021), Proposition 2, Eqs. (4a–f). -/
+noncomputable def extra (L i j : ℕ) : ℝ :=
   P.profile L i * P.profile L j * (P.sb / P.su) * P.weight L i j
 
 /-- **Exact covariance profile.** For `m` the stationary concentration profile, the entry for
@@ -311,7 +323,7 @@ theorem balance_iff_covProfile {L : ℕ} (hL : 0 < L) (C : ℕ → ℕ → ℝ) 
       exact aux _ i j rfl hi hj
     intro s
     induction s using Nat.strong_induction_on with
-    | h s ih =>
+    | ind s ih =>
       intro a b hab ha hb
       apply mul_left_cancel₀ (add_pos (P.loss_pos L a) (P.loss_pos L b)).ne'
       rw [h a b ha hb, P.cov_balance hL a b ha hb]
@@ -349,6 +361,72 @@ theorem promoter_weights (L : ℕ) :
   rw [weight, h L le_rfl]
   simp [loss]
   ring
+
+open MeasureTheory ProbabilityTheory
+open scoped ENNReal
+
+/-- **Defective law of the completion time.** For `n+1` segments, take one exponential holding
+time of rate `k+d` per segment. At each exit a forward jump is selected with probability
+`k/(k+d)` independently of the holding time. An unsuccessful path contributes no mass. Thus
+one segment gives the scaled exponential measure; each further segment convolves with one
+exponential waiting time and scales by the forward probability again.
+
+Sources: Filatova, Popović and Grima (2021), Appendix A, Eqs. (A.4)–(A.5), non-pausing case. -/
+noncomputable def completionLaw (P : Rates) : ℕ → Measure ℝ
+  | 0 => ENNReal.ofReal (P.k / (P.k + P.d)) • expMeasure (P.k + P.d)
+  | n + 1 => ENNReal.ofReal (P.k / (P.k + P.d)) • (P.completionLaw n ∗ expMeasure (P.k + P.d))
+
+/-- **Completion probability times Erlang law.** With `n+1` segments and exit rate `k+d`, the
+completion-time subprobability measure is the probability `μ^(n+1)` times the Erlang law of
+shape `n+1` and rate `k+d`, where `μ = k/(k+d)`. Premature detachment is allowed to vanish.
+
+Sources: Filatova, Popović and Grima (2021), §2.1 and Appendix A, non-pausing specialization. -/
+theorem completionLaw_eq (n : ℕ) : P.completionLaw n =
+    (ENNReal.ofReal (P.k / (P.k + P.d))) ^ (n + 1) • gammaMeasure (n + 1) (P.k + P.d) := by
+  have ha := add_pos_of_pos_of_nonneg P.k_pos P.d_nonneg
+  letI := isProbabilityMeasure_expMeasure ha
+  induction n with
+  | zero => simp [completionLaw, expMeasure]
+  | succ n ih =>
+    rw [completionLaw, ih, Measure.conv_smul_left, gammaMeasure_natCast_add_one_conv_expMeasure n ha,
+      smul_smul, pow_succ' _ (n + 1)]
+    push_cast
+    ring_nf
+
+/-- **Elongation statistics conditional on completion.** Let `L = n+1`, `a = k+d`, and let
+`T` have the completion-time measure normalized by its mass. The mass is `(k/a)^L`, the
+conditional mean is `L/a`, and the ratio of the conditional standard deviation to the mean
+is `1/√L`. The rates encoded in `P` give `k > 0`, `d ≥ 0`, so conditioning is well defined.
+
+Sources: Filatova, Popović and Grima (2021), §2.1, Fig. 1 and Appendix A (non-pausing case). -/
+theorem elongation_statistics (n : ℕ) :
+    let T := P.completionLaw n
+    let Q := (T Set.univ)⁻¹ • T
+    let L : ℝ := n + 1
+    T Set.univ = ENNReal.ofReal (P.k / (P.k + P.d)) ^ (n + 1) ∧
+      ∫ x, x ∂Q = L / (P.k + P.d) ∧
+      Real.sqrt (variance id Q) / (∫ x, x ∂Q) = 1 / Real.sqrt L := by
+  let a := P.k + P.d
+  let b := (ENNReal.ofReal (P.k / a)) ^ (n + 1)
+  let L : ℝ := n + 1
+  have ha : 0 < a := add_pos_of_pos_of_nonneg P.k_pos P.d_nonneg
+  have hL : 0 < L := by dsimp [L]; positivity
+  letI := isProbabilityMeasure_gammaMeasure hL ha
+  have hmass : P.completionLaw n Set.univ = b := by
+    rw [P.completionLaw_eq]
+    change b * gammaMeasure L a Set.univ = b
+    simp
+  have hb : b ≠ 0 := pow_ne_zero _ (ENNReal.ofReal_ne_zero_iff.mpr (div_pos P.k_pos ha))
+  have htop : b ≠ ⊤ := ENNReal.pow_ne_top ENNReal.ofReal_ne_top
+  have hcond : (P.completionLaw n Set.univ)⁻¹ • P.completionLaw n = gammaMeasure L a := by
+    rw [hmass, P.completionLaw_eq]
+    change b⁻¹ • b • gammaMeasure L a = _
+    rw [smul_smul, ENNReal.inv_mul_cancel hb htop, one_smul]
+  dsimp only
+  rw [hcond]
+  refine ⟨hmass, integral_id_gammaMeasure hL ha, ?_⟩
+  rw [variance_id_gammaMeasure hL ha, integral_id_gammaMeasure hL ha, Real.sqrt_div hL.le,
+    Real.sqrt_sq ha.le, div_div_div_cancel_right₀ ha.ne', Real.sqrt_div_self']
 
 end Rates
 
