@@ -42,7 +42,7 @@ predator `y` with mortality `β`, a Holling type III functional response
 
 * W. Mejías and D. Sepúlveda, *Stability of a delayed predator-prey model for Puma concolor*,
   Differential Equations and Dynamical Systems (2025), doi:10.1007/s12591-025-00745-x
-  (arXiv:2407.07904).
+  (arXiv:2407.07904v2).
 -/
 
 @[expose] public section
@@ -58,7 +58,7 @@ predator, its mortality `β` and the Ricker scale `N`.
 
 Source: W. Mejías and D. Sepúlveda, "Stability of a delayed predator-prey model for Puma concolor",
 Differential Equations and Dynamical Systems (2025), doi:10.1007/s12591-025-00745-x
-(arXiv:2407.07904, Section 2, "Model formulation", and Table 1). -/
+(arXiv:2407.07904v2, Section 2, "Model formulation", and Table 1). -/
 structure Params where
   /-- The prey growth rate `r`. -/
   r : ℝ
@@ -81,7 +81,7 @@ variable (P : Params)
 
 Source: W. Mejías and D. Sepúlveda, "Stability of a delayed predator-prey model for Puma concolor",
 Differential Equations and Dynamical Systems (2025), doi:10.1007/s12591-025-00745-x
-(arXiv:2407.07904, Section 2 and Table 1). -/
+(arXiv:2407.07904v2, Section 2 and Table 1). -/
 structure Admissible : Prop where
   r_pos : 0 < P.r
   K_pos : 0 < P.K
@@ -94,7 +94,7 @@ structure Admissible : Prop where
 
 Source: W. Mejías and D. Sepúlveda, "Stability of a delayed predator-prey model for Puma concolor",
 Differential Equations and Dynamical Systems (2025), doi:10.1007/s12591-025-00745-x
-(arXiv:2407.07904, Section 2, "Model formulation"). -/
+(arXiv:2407.07904v2, Section 2, "Model formulation"). -/
 noncomputable def response (x : ℝ) : ℝ := P.γ * x ^ 2 / (P.a ^ 2 + x ^ 2)
 
 /-- **The right-hand side** of the model as a delay equation `z'(t) = rhs t z(t) (z(t - τ))` for
@@ -102,7 +102,7 @@ noncomputable def response (x : ℝ) : ℝ := P.γ * x ^ 2 / (P.a ^ 2 + x ^ 2)
 
 Source: W. Mejías and D. Sepúlveda, "Stability of a delayed predator-prey model for Puma concolor",
 Differential Equations and Dynamical Systems (2025), doi:10.1007/s12591-025-00745-x
-(arXiv:2407.07904, Section 2, "Model formulation"). -/
+(arXiv:2407.07904v2, Section 2, "Model formulation"). -/
 noncomputable def rhs (_t : ℝ) (z : ℝ × ℝ) (zd : Unit → ℝ × ℝ) : ℝ × ℝ :=
   (P.r * (1 - z.1 / P.K) * z.1 - P.response z.1 * z.2,
     -P.β * z.2 + P.response (zd ()).1 * (zd ()).2 * Real.exp (-(zd ()).2 / P.N))
@@ -113,7 +113,7 @@ noncomputable def rhs (_t : ℝ) (z : ℝ × ℝ) (zd : Unit → ℝ × ℝ) : �
 
 Source: W. Mejías and D. Sepúlveda, "Stability of a delayed predator-prey model for Puma concolor",
 Differential Equations and Dynamical Systems (2025), doi:10.1007/s12591-025-00745-x
-(arXiv:2407.07904, Section 3.1, solution of a functional differential equation). -/
+(arXiv:2407.07904v2, Section 3.1, solution of a functional differential equation). -/
 def IsSolution (τ : ℝ) (z : ℝ → ℝ × ℝ) : Prop :=
   MathlibExt.Analysis.ODE.DiscreteDelay.IsDelaySolution P.rhs (fun _ : Unit => τ) τ z z
 
@@ -122,7 +122,7 @@ state.
 
 Source: W. Mejías and D. Sepúlveda, "Stability of a delayed predator-prey model for Puma concolor",
 Differential Equations and Dynamical Systems (2025), doi:10.1007/s12591-025-00745-x
-(arXiv:2407.07904, Section 3.2, "Equilibrium points"). -/
+(arXiv:2407.07904v2, Section 3.2, "Equilibrium points"). -/
 def IsEquilibrium (x y : ℝ) : Prop :=
   P.r * (1 - x / P.K) * x - P.response x * y = 0 ∧
     -P.β * y + P.response x * y * Real.exp (-y / P.N) = 0
@@ -134,7 +134,7 @@ norm on `ℝ × ℝ`).
 
 Source: W. Mejías and D. Sepúlveda, "Stability of a delayed predator-prey model for Puma concolor",
 Differential Equations and Dynamical Systems (2025), doi:10.1007/s12591-025-00745-x
-(arXiv:2407.07904, Section 3.2, Definition 1). -/
+(arXiv:2407.07904v2, Section 3.2, Definition 1). -/
 def IsLocallyAsymptoticallyStable (τ : ℝ) (e : ℝ × ℝ) : Prop :=
   MathlibExt.Dynamics.DelayEquilibriumStability.IsLocallyAsymptoticallyStable (P.IsSolution τ) e
 
@@ -143,7 +143,7 @@ def IsLocallyAsymptoticallyStable (τ : ℝ) (e : ℝ × ℝ) : Prop :=
 
 Source: W. Mejías and D. Sepúlveda, "Stability of a delayed predator-prey model for Puma concolor",
 Differential Equations and Dynamical Systems (2025), doi:10.1007/s12591-025-00745-x
-(arXiv:2407.07904, Section 3.2, Definition 1). -/
+(arXiv:2407.07904v2, Section 3.2, Definition 1). -/
 def IsAbsolutelyStable (e : ℝ × ℝ) : Prop :=
   ∀ τ : ℝ, 0 ≤ τ → P.IsLocallyAsymptoticallyStable τ e
 
@@ -163,7 +163,7 @@ written in the standard basis.
 
 Source: W. Mejías and D. Sepúlveda, "Stability of a delayed predator-prey model for Puma concolor",
 Differential Equations and Dynamical Systems (2025), doi:10.1007/s12591-025-00745-x
-(arXiv:2407.07904, Section 3.2, "Linearization"). -/
+(arXiv:2407.07904v2, Section 3.2, "Linearization"). -/
 noncomputable def charFun (x y τ : ℝ) (lam : ℂ) : ℂ :=
   let A := P.jacobianCurrent x y
   let B := P.jacobianDelayed x y
@@ -176,7 +176,7 @@ noncomputable def charFun (x y τ : ℝ) (lam : ℂ) : ℂ :=
 
 Source: W. Mejías and D. Sepúlveda, "Stability of a delayed predator-prey model for Puma concolor",
 Differential Equations and Dynamical Systems (2025), doi:10.1007/s12591-025-00745-x
-(arXiv:2407.07904, Section 3.3.2, Theorem 4). -/
+(arXiv:2407.07904v2, Section 3.3.2, Theorem 4). -/
 noncomputable def coeffM (x : ℝ) : ℝ :=
   P.r * (1 - x / P.K) * (2 * P.a ^ 2 / (P.a ^ 2 + x ^ 2) - 1) + P.β + P.r * x / P.K
 
@@ -184,14 +184,14 @@ noncomputable def coeffM (x : ℝ) : ℝ :=
 
 Source: W. Mejías and D. Sepúlveda, "Stability of a delayed predator-prey model for Puma concolor",
 Differential Equations and Dynamical Systems (2025), doi:10.1007/s12591-025-00745-x
-(arXiv:2407.07904, Section 3.3.2, Theorem 4). -/
+(arXiv:2407.07904v2, Section 3.3.2, Theorem 4). -/
 noncomputable def coeffN (y : ℝ) : ℝ := P.β * (y / P.N - 1)
 
 /-- **The quantity `A_*`**: `r (1 - 2 x / K) - 2 γ a² x y / (a² + x²)²`.
 
 Source: W. Mejías and D. Sepúlveda, "Stability of a delayed predator-prey model for Puma concolor",
 Differential Equations and Dynamical Systems (2025), doi:10.1007/s12591-025-00745-x
-(arXiv:2407.07904, Section 3.3.2, Theorem 4, proof). -/
+(arXiv:2407.07904v2, Section 3.3.2, Theorem 4, proof). -/
 noncomputable def aStar (x y : ℝ) : ℝ :=
   P.r * (1 - 2 * x / P.K) - 2 * P.γ * P.a ^ 2 * x * y / (P.a ^ 2 + x ^ 2) ^ 2
 
@@ -199,15 +199,17 @@ noncomputable def aStar (x y : ℝ) : ℝ :=
 
 Source: W. Mejías and D. Sepúlveda, "Stability of a delayed predator-prey model for Puma concolor",
 Differential Equations and Dynamical Systems (2025), doi:10.1007/s12591-025-00745-x
-(arXiv:2407.07904, Section 3.3.2, Theorem 4). -/
+(arXiv:2407.07904v2, Section 3.3.2, Theorem 4). -/
 noncomputable def coeffP (x : ℝ) : ℝ := -P.β * (P.β - P.coeffM x)
 
 /-- **The coefficient `q`**: `β (1 - y / N) A_* + 2 β γ a² x y / (a² + x²)²`. The source prints
-`-β r (1 - 2 x / K)`, which does not match its proof (see the notes of the pull request).
+`q = -β r (1 - 2 x / K)`, which comes from a sign slip in its linearization: it takes
+`a₁₂ = +γ x² / (a² + x²)` for the derivative of the prey equation with respect to `y`, whose value
+is `-γ x² / (a² + x²)`, and writes `a₁₁ a₂₂` where `b₂₂ a₁₁` belongs. This is the corrected value.
 
 Source: W. Mejías and D. Sepúlveda, "Stability of a delayed predator-prey model for Puma concolor",
 Differential Equations and Dynamical Systems (2025), doi:10.1007/s12591-025-00745-x
-(arXiv:2407.07904, Section 3.3.2, Theorem 4, proof). -/
+(arXiv:2407.07904v2, Section 3.3.2, Theorem 4, proof). -/
 noncomputable def coeffQ (x y : ℝ) : ℝ :=
   P.β * (1 - y / P.N) * P.aStar x y + 2 * P.β * P.γ * P.a ^ 2 * x * y / (P.a ^ 2 + x ^ 2) ^ 2
 
@@ -216,7 +218,7 @@ functional response.
 
 Source: W. Mejías and D. Sepúlveda, "Stability of a delayed predator-prey model for Puma concolor",
 Differential Equations and Dynamical Systems (2025), doi:10.1007/s12591-025-00745-x
-(arXiv:2407.07904, Section 3.3.1, Theorem 3). -/
+(arXiv:2407.07904v2, Section 3.3.1, Theorem 3). -/
 def H1 : Prop := P.γ * P.K ^ 2 / (P.a ^ 2 + P.K ^ 2) < P.β
 
 /-- **Hypothesis (H2)** at `(x, y)`:
@@ -224,7 +226,7 @@ def H1 : Prop := P.γ * P.K ^ 2 / (P.a ^ 2 + P.K ^ 2) < P.β
 
 Source: W. Mejías and D. Sepúlveda, "Stability of a delayed predator-prey model for Puma concolor",
 Differential Equations and Dynamical Systems (2025), doi:10.1007/s12591-025-00745-x
-(arXiv:2407.07904, Section 3.3.2, Theorem 4). -/
+(arXiv:2407.07904v2, Section 3.3.2, Theorem 4). -/
 def H2 (x y : ℝ) : Prop :=
   1 - 2 * P.a ^ 2 / (P.a ^ 2 + x ^ 2) <
     (P.r * x / P.K + P.β * y / P.N) / (P.r * (1 - x / P.K))
@@ -233,7 +235,7 @@ def H2 (x y : ℝ) : Prop :=
 
 Source: W. Mejías and D. Sepúlveda, "Stability of a delayed predator-prey model for Puma concolor",
 Differential Equations and Dynamical Systems (2025), doi:10.1007/s12591-025-00745-x
-(arXiv:2407.07904, Section 3.3.2, Theorem 4). -/
+(arXiv:2407.07904v2, Section 3.3.2, Theorem 4). -/
 def H3 (x y : ℝ) : Prop :=
   P.r * (1 - 2 * x / P.K) < P.γ * x * y * P.a ^ 2 / (P.a ^ 2 + x ^ 2) ^ 2
 
@@ -242,7 +244,7 @@ with its printed `q`, `p > q` is automatic.
 
 Source: W. Mejías and D. Sepúlveda, "Stability of a delayed predator-prey model for Puma concolor",
 Differential Equations and Dynamical Systems (2025), doi:10.1007/s12591-025-00745-x
-(arXiv:2407.07904, Section 3.3.2, Theorem 4). -/
+(arXiv:2407.07904v2, Section 3.3.2, Theorem 4). -/
 def H4 (x y : ℝ) : Prop := P.coeffQ x y < P.coeffP x
 
 end Params
