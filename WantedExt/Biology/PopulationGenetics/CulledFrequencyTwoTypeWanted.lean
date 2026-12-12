@@ -100,6 +100,7 @@ theorem_wanted exists_culledFrequency {M : Model} (hM : M.IsAdmissible) {z ε L 
         ∀ (prob : Measure Ω) (_ : IsProbabilityMeasure prob) (ℱ : Filtration ℝ≥0 mΩ)
           (Rbar : ℕ → ℝ≥0 → Ω → ℝ) (R : ℝ≥0 → Ω → ℝ),
           IsCulledFrequency M z ℱ prob R →
+          (∀ n t ω, Rbar n t ω ∈ Icc (0 : ℝ) 1) →
           (∀ n, Adapted ℱ (Rbar n) ∧
             ∀ f : ℝ → ℝ, Continuous f → (∃ c : ℝ, ∀ y, |f y| ≤ c) →
               Martingale (fun t ω => f (Rbar n t ω) - f (Rbar n 0 ω) -

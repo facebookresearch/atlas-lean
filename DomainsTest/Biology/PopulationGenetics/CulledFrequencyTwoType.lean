@@ -70,7 +70,7 @@ theorem freqGenerator_sq_neutral (z r : ℝ) :
     freqGenerator neutralModel z (fun y => y ^ 2) r = 2 * r * (1 - r) / z := by
   have h1 : deriv (fun y : ℝ => y ^ 2) = fun y => 2 * y := by
     funext y
-    simpa using (hasDerivAt_pow 2 y).deriv
+    simp [(hasDerivAt_pow 2 y).deriv]
   have h2 : deriv (fun y : ℝ => 2 * y) r = 2 := by
     rw [deriv_const_mul _ (differentiable_id.differentiableAt)]
     simp

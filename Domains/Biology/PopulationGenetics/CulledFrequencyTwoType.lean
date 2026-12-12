@@ -183,7 +183,8 @@ noncomputable def pairGenerator (M : Model) (f : ℝ × ℝ → ℝ) (x : ℝ ×
     ∫ w, (f (x + w) - f x) ∂M.ν
 
 /-- **The two-type process** as a solution of the martingale problem for `pairGenerator`,
-with nonnegative coordinates and càdlàg paths.
+with nonnegative coordinates and càdlàg paths: the unstopped notion, kept for reference; the
+culling kernel uses the stopped one, which has solutions even when this one does not.
 
 Source: I. Nuñez and J. L. Pérez, *XIV Symposium on Probability and Stochastic Processes*,
 Springer (2025), 241–275 (numbering of arXiv:2406.04255v1), Section 2. -/
@@ -215,7 +216,8 @@ noncomputable def cullTime (ε L : ℝ) (X : ℝ≥0 → Ω → ℝ × ℝ) (ω 
     (totalMass (X t ω) = ε ∨ L < totalMass (X t ω))}
 
 /-- **The two-type process stopped at the culling time** as a solution of the martingale
-problem for `pairGenerator` up to `τ`, with nonnegative coordinates and càdlàg paths: the
+problem for `pairGenerator` up to `τ`, with nonnegative coordinates and right-continuous
+paths: the
 process is constant after `τ` and the compensated test functional is a martingale. Stopping
 makes the notion non-vacuous even when the unstopped process explodes, which is how the
 source's Proposition 3.1 uses it.
@@ -286,8 +288,8 @@ noncomputable def freqGenerator (M : Model) (z : ℝ) (f : ℝ → ℝ) (r : ℝ
 `freqGenerator`, with values in `[0,1]`.
 
 Source: I. Nuñez and J. L. Pérez, *XIV Symposium on Probability and Stochastic Processes*,
-Springer (2025), 241–275, Section 3, Proposition 3.3 for the generator (numbering of
-arXiv:2406.04255v1). -/
+Springer (2025), 241–275, Section 3, Proposition 3.3 (the Feller property and the
+generator) (numbering of arXiv:2406.04255v1). -/
 def IsCulledFrequency (M : Model) (z : ℝ) (ℱ : Filtration ℝ≥0 mΩ) (prob : Measure Ω)
     (R : ℝ≥0 → Ω → ℝ) : Prop :=
   (∀ t ω, R t ω ∈ Icc (0 : ℝ) 1) ∧ Adapted ℱ R ∧
