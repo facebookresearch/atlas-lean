@@ -29,6 +29,10 @@ model of ZF containing $A$, and $A$ has no well-ordering in $N$, so AC fails in 
 - [The Cohen model N is a transitive model of ZF containing A](cohen-model-of-not-ac/cohen-model-is-a-model-of-zf.md)
 - [The set of Cohen reals has no well-ordering in the Cohen model](cohen-model-of-not-ac/no-well-ordering-of-the-cohen-reals.md)
 
+## Remarks
+
+The relative consistency then follows as for $\lnot$CH, using first that the consistency of ZF gives that of ZFC. Symmetric submodels of generic extensions are an alternative route to the same result.
+
 ## Sources
 
 - Peter Koepke, *Models of Set Theory I*, lecture notes, University of Bonn, summer semester 2013,
