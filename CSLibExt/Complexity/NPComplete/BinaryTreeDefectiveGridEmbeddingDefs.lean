@@ -106,11 +106,11 @@ def UsableStep (i : BinaryTreeDefectiveGridEmbeddingInstance)
   (SimpleGraph.pathGraph (rows i) □ SimpleGraph.pathGraph (cols i)).Adj p q ∧
     ¬ FaultyPoint i p ∧ ¬ FaultyPoint i q ∧ ¬ FaultySegment i p q
 
-/-- Well-formedness of an instance: the tree is a well-formed instance of
-`UnitLengthTreeGridEmbeddingDefs` (a simple edge list whose graph is a tree) in which every
-vertex has exactly `1` or `3` neighbors; the grid has `h ≥ 1` rows, all of the same length
-`w ≥ 1`; and the faulty segments are distinct, each a pair `(p, q)` of grid points with `q` the
-right or lower neighbor of `p`. -/
+/-- **Well-formed instances of EMBEDDING BINARY TREES IN A DEFECTIVE GRID.** An instance is
+well-formed when the tree's edge list is simple and its graph is a tree in which every vertex has
+exactly $1$ or $3$ neighbors; the grid has $h \ge 1$ rows, all of the same length $w \ge 1$; and
+the faulty segments are distinct, each a pair $(p, q)$ of grid points with $q$ the right or lower
+neighbor of $p$. -/
 def WellFormed (i : BinaryTreeDefectiveGridEmbeddingInstance) : Prop :=
   UnitLengthTreeGridEmbedding.WellFormed i.1 ∧
     (∀ v : Fin i.1.1, ((Graph i.1).neighborSet v).ncard = 1 ∨

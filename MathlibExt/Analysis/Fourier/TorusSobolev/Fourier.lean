@@ -150,35 +150,31 @@ theorem lowestShellWitness_isH2 : IsH2 lowestShellWitness := by
   intro k hk
   simp [fourierCoefficient_lowestShellWitness, hk]
 
+/-- **Weighted energies of the lowest-shell witness.** For every natural number $n$, the series
+$\sum_{k \in \mathbb{Z}^2} |k|^{2n} |a_k|^2$, where $a_k$ are the Fourier coefficients of the
+lowest-shell witness and $|k|^2 = k_1^2 + k_2^2$, equals $1$. -/
+private theorem tsum_frequencyWeight_pow_lowestShellWitness (n : ℕ) :
+    ∑' k, frequencyWeight k ^ n * ‖fourierCoefficient lowestShellWitness k‖ ^ 2 = 1 := by
+  classical
+  rw [tsum_eq_sum (s := lowestShell)
+    (fun k hk ↦ by simp [fourierCoefficient_lowestShellWitness, hk])]
+  calc
+    _ = ∑ _k ∈ lowestShell, (1 / 4 : ℝ) := by
+      apply Finset.sum_congr rfl
+      intro k hk
+      norm_num [frequencyWeight_lowestShell hk, fourierCoefficient_lowestShellWitness, hk,
+        Complex.norm_div]
+    _ = 1 := by simp [lowestShell_card]
+
 /-- **Gradient energy of the lowest-shell witness.** The gradient energy of the lowest-shell
 witness equals $1$. -/
 theorem gradientEnergy_lowestShellWitness : gradientEnergy lowestShellWitness = 1 := by
-  classical
-  unfold gradientEnergy
-  rw [tsum_eq_sum (s := lowestShell)
-    (fun k hk ↦ by simp [fourierCoefficient_lowestShellWitness, hk])]
-  calc
-    _ = ∑ _k ∈ lowestShell, (1 / 4 : ℝ) := by
-      apply Finset.sum_congr rfl
-      intro k hk
-      rw [frequencyWeight_lowestShell hk, fourierCoefficient_lowestShellWitness, ite_eq_left hk]
-      norm_num [Complex.norm_div]
-    _ = 1 := by simp [lowestShell_card]
+  simpa [gradientEnergy] using tsum_frequencyWeight_pow_lowestShellWitness 1
 
 /-- **Laplacian energy of the lowest-shell witness.** The Laplacian energy of the lowest-shell
 witness equals $1$. -/
-theorem laplaceEnergy_lowestShellWitness : laplaceEnergy lowestShellWitness = 1 := by
-  classical
-  unfold laplaceEnergy
-  rw [tsum_eq_sum (s := lowestShell)
-    (fun k hk ↦ by simp [fourierCoefficient_lowestShellWitness, hk])]
-  calc
-    _ = ∑ _k ∈ lowestShell, (1 / 4 : ℝ) := by
-      apply Finset.sum_congr rfl
-      intro k hk
-      rw [frequencyWeight_lowestShell hk, fourierCoefficient_lowestShellWitness, ite_eq_left hk]
-      norm_num [Complex.norm_div]
-    _ = 1 := by simp [lowestShell_card]
+theorem laplaceEnergy_lowestShellWitness : laplaceEnergy lowestShellWitness = 1 :=
+  tsum_frequencyWeight_pow_lowestShellWitness 2
 
 /-- **The mean is the real part of the zeroth Fourier coefficient.** For every continuous
 function $u : \mathbb{T} \to \mathbb{R}$ on the torus $\mathbb{T} = (\mathbb{R}/2\pi\mathbb{Z})^2$,

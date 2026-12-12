@@ -100,5 +100,37 @@ theorem eulerFactor_shape_of_kroneckerSym {D : ℤ} (hD : IsFundamentalDiscrimin
   · rw [hb, nu_prime_pow hD1 hp (by omega), hχ, zero_pow (by omega)]
     simp
 
+/-- **The local Euler factors at inert and ramified primes.** Let `-d` be a fundamental
+discriminant, `K = ℚ(√-d)`, `χ = (-d/·)` the Kronecker symbol, and `ν(n) = ∑_{e ∣ n} |μ(e)| χ(n/e)`
+the coefficients of `ζ_K(s)/ζ(2s)` (`AbsMoebiusKronecker.nu`). Let `G(s) = ∑_{n ≥ 1} g_n n^{-s}`
+converge absolutely for `Re s > 3/2` and equal there `∏_p G_p(s)`, with
+`G_p(s) = (1 + α_p p^{-s})(1 + β_p p^{-s}) / ((1 + α'_p p^{-s})(1 + β'_p p^{-s}))` (`eulerFactor`)
+and `|α_p|, |β_p|, |α'_p|, |β'_p| ≤ √p` (Oesterlé's condition (C2)). Let `(c_n)_{n ≥ 1}` be real
+numbers with `|g_n n^{-1/2}| ≤ ∑_{kl = n} c_k c_l` for every `n ≥ 1`, and let `p` be a prime at
+whose
+powers `c` is proportional to `ν`: `c_{p^i} = c_1 ν(p^i)` for every `i ≥ 0`. Then on the half-plane
+`Re s > 1/2`: if `p` is inert in `K` (`χ(p) = -1`), then `G_p(s) = 1`; if `p` is ramified in `K`
+(`χ(p) = 0`), then `G_p(s) = (1 + a p^{-s})(1 + b p^{-s})` for some `a`, `b` each equal to one of
+`α_p`, `β_p` or `0`, so that `|a|, |b| ≤ √p`.
+
+This is `eulerFactor_shape_of_kroneckerSym` at `D = -d`.
+
+Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
+exposé 631, Astérisque 121–122 (1985), 309–323, §3, conditions (C1) and (C2) (p. 314), as used in
+§3.5 (pp. 318–319). -/
+theorem eulerFactor_shape_of_kroneckerSym_neg {d : ℤ} (hD : IsFundamentalDiscriminant (-d))
+    {g α β α' β' : ℕ → ℂ} {b : ℕ → ℝ}
+    (hg : ∀ s : ℂ, 3 / 2 < s.re → LSeriesSummable g s)
+    (hprod : ∀ s : ℂ, 3 / 2 < s.re →
+      HasProd (fun p : Nat.Primes => eulerFactor α β α' β' p s) (LSeries g s))
+    (hC2 : ∀ p : ℕ, p.Prime → ‖α p‖ ≤ √p ∧ ‖β p‖ ≤ √p ∧ ‖α' p‖ ≤ √p ∧ ‖β' p‖ ≤ √p)
+    (hC1 : ∀ n ≠ 0, ‖g n * (n : ℂ) ^ (-(1 / 2 : ℂ))‖ ≤ (b ⍟ b) n)
+    {p : ℕ} (hp : p.Prime) (hb : ∀ i, b (p ^ i) = b 1 * (nu (-d) (p ^ i) : ℝ)) :
+    (kroneckerSym (-d) p = -1 → ∀ s : ℂ, 1 / 2 < s.re → eulerFactor α β α' β' p s = 1) ∧
+      (kroneckerSym (-d) p = 0 → ∃ u v : ℂ, (u = α p ∨ u = β p ∨ u = 0) ∧
+        (v = α p ∨ v = β p ∨ v = 0) ∧ ∀ s : ℂ, 1 / 2 < s.re →
+          eulerFactor α β α' β' p s = eulerFactor (fun _ => u) (fun _ => v) 0 0 p s) :=
+  eulerFactor_shape_of_kroneckerSym hD hg hprod hC2 hC1 hp hb
+
 end OesterleFundamentalIdentity
 end MetaMathlibExt
