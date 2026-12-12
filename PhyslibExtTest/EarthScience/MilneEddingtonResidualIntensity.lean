@@ -30,7 +30,7 @@ transfer and decay hypotheses used by
 `PhyslibExtTest.EarthScience.MilneEddingtonResidualIntensity.model`.
 
 `PhyslibExtTest.EarthScience.MilneEddingtonResidualIntensity.positive_gradient_absorption`
-and the examples use `PhyslibExt.Physics.milneEddington_residualIntensity` through that model
+and the examples use `WantedExt.Physics.milneEddington_residualIntensity` through that model
 to test an interior direction, strict absorption, zero opacity with positive gradient,
 zero gradient with positive opacity, monotonicity, and the strong-opacity limit.
 -/
@@ -96,7 +96,7 @@ private theorem model (a b : ℝ) (ha : 0 < a) (hb : 0 ≤ b) :
       (uniqueDiffOn_Ici 0 t ht)]
     dsimp [intensity]
     ring
-  have h := PhyslibExt.Physics.milneEddington_residualIntensity a b ha hb
+  have h := WantedExt.Physics.milneEddington_residualIntensity a b ha hb
     (fun t => a + b * t) (fun _ _ => rfl) (line a b) (continuum a b)
     (fun β _ μ _ => hDiff (b / (1 + β)) μ) (fun μ _ => hDiff b μ)
     (fun β _ μ _ t ht => by
