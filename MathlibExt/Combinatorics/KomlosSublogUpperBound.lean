@@ -19,7 +19,7 @@ The signing weights of the Gram–Schmidt walk
 (`MatrixDiscrepancy.exists_subgaussian_coloring_weights`) make every row of `A x` subgaussian.
 A union bound over the `n` rows gives a signing whose rows all have absolute value below any
 `t > 0` with `4 log (2 n) < t ^ 2`. For `t = ε log n` this holds once `n` is large, so the
-Komlós constant in dimension `n` is `o(log n)`.
+Komlós constant in dimension `n` is `o(log n)`; with `ε = 1` it is at most `log n` for large `n`.
 -/
 
 @[expose] public section
@@ -38,6 +38,16 @@ Source: optimization catalogue C24a, line 36, the `o(log n)` comment. -/
 def banaszczykSublogUpperBound : Prop :=
   ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, 3 ≤ N ∧ ∀ n : ℕ, N ≤ n →
     dimensionConstant n ≤ ENNReal.ofReal (ε * Real.log n)
+
+/-- **Beck–Spencer–Gluskin logarithmic upper bound (statement).** The statement that there are a
+real number $c > 0$ and a natural number $N \ge 3$ such that for every natural number $n \ge N$,
+the Komlós constant in dimension $n$ is at most $c \log n$, where $\log$ is the natural logarithm.
+
+Source: optimization catalogue C24a, line 35, Beck (1981), Spencer (1985), and
+Gluskin (1989); their full original theorem texts remain a primary-source gap. -/
+def beckSpencerGluskinLogUpperBound : Prop :=
+  ∃ c : ℝ, 0 < c ∧ ∃ N : ℕ, 3 ≤ N ∧ ∀ n : ℕ, N ≤ n →
+    dimensionConstant n ≤ ENNReal.ofReal (c * Real.log n)
 
 /-- Column `j` of a square matrix, as a vector of Euclidean space. -/
 private noncomputable def column {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) (j : Fin n) :
@@ -166,5 +176,15 @@ theorem banaszczykSublogUpperBound_holds : banaszczykSublogUpperBound := by
   intro A hA
   obtain ⟨x, hx⟩ := exists_signing_norm_lt A hA ht hkey
   exact (discrepancy_le_signing A x).trans (ENNReal.ofReal_le_ofReal hx.le)
+
+/-- **Beck–Spencer–Gluskin logarithmic upper bound for the Komlós constant.** There are a real
+number $c > 0$ and a natural number $N \ge 3$ such that for every natural number $n \ge N$, the
+Komlós constant in dimension $n$ (the supremum of the discrepancy of real $n \times n$ matrices
+whose columns all have Euclidean norm at most $1$, taken in $[0, \infty]$) is at most $c \log n$,
+where $\log$ is the natural logarithm.
+
+Source: optimization catalogue C24a, line 35, Beck, Spencer, and Gluskin. -/
+theorem beckSpencerGluskinLogUpperBound_holds : beckSpencerGluskinLogUpperBound :=
+  ⟨1, one_pos, by simpa only [one_mul] using banaszczykSublogUpperBound_holds 1 one_pos⟩
 
 end KomlosDiscrepancyWanted

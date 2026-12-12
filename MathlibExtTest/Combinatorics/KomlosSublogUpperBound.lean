@@ -16,6 +16,8 @@ namespace MathlibExtTest.KomlosSublogUpperBound
 
 example : banaszczykSublogUpperBound := banaszczykSublogUpperBound_holds
 
+example : beckSpencerGluskinLogUpperBound := beckSpencerGluskinLogUpperBound_holds
+
 -- With `ε = 1`, the Komlós constant is eventually at most the natural logarithm.
 example : ∃ N : ℕ, 3 ≤ N ∧ ∀ n : ℕ, N ≤ n →
     dimensionConstant n ≤ ENNReal.ofReal (Real.log n) := by
