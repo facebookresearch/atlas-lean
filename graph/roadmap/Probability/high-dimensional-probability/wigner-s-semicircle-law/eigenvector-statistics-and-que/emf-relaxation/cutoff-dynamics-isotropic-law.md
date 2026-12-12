@@ -1,10 +1,22 @@
 # The isotropic law for the cutoff eigenvector moment flow
 
-The short-range, bulk-flattened dynamics of the eigenvector moment flow still average to the semicircle law: the resolvent average of the cutoff observable is the imaginary part of the Stieltjes transform, up to the local-law error and a term from the cutoff.
+The short-range dynamics started from the edge-flattened initial data still average to the semicircle law: the resolvent average of the cutoff observable is the imaginary part of the Stieltjes transform, up to the local-law error and a term from the cutoff.
 
-Fix $\varepsilon > 0$, a time $t = N^{-1+\varepsilon}$ and a cutoff $\ell = N^{\delta} N t$ for some $\delta > 0$. Let $g_t$ solve the cutoff dynamics: the [short-range flow](short-and-long-range-decomposition.md) $\mathcal{S}$ started from the eigenvector moment flow's initial data, flattened to the value $1$ outside the bulk. Write $m$ for the Stieltjes transform of the semicircle law and $\eta = \operatorname{Im} z$.
+**The flattened dynamics.** Fix a small $\alpha > 0$ and a particle number $n \ge 1$. For $a \in [\![1, N/2]\!]$ let $(\mathrm{Flat}_a f)(\boldsymbol{\eta}) = f(\boldsymbol{\eta})$ when $\boldsymbol{\eta} \subset [\![a, N+1-a]\!]$ and $1$ otherwise, and let
 
-**Lemma (deterministic).** There are $\omega_0, \xi_0 > 0$ such that the following holds for all $0 < \omega < \omega_0$ and $0 < \xi < \xi_0$. Assume the matrix path lies in the event $A_1(\mathbf{q}, \omega, \xi, N)$ of the [resolvent control events](resolvent-control-events.md) and that the finite speed of propagation estimate holds along it, and let $z$ satisfy $-3 < \operatorname{Re} z < 3$ and $N^{-1+2\omega} < \operatorname{Im} z < \min(N^{-1+\delta/2}, N^{-3/4})$. Then, with one particle,
+$$
+\mathrm{Av}(f) = \frac{1}{|[\![\alpha N, 2\alpha N]\!]|} \sum_{a \in [\![\alpha N, 2\alpha N]\!]} \mathrm{Flat}_a(f),
+$$
+
+so that $\mathrm{Av}(f)(\boldsymbol{\eta}) = a_{\boldsymbol{\eta}} f(\boldsymbol{\eta}) + (1 - a_{\boldsymbol{\eta}})$ for a coefficient $a_{\boldsymbol{\eta}} \in [0, 1]$, the fraction of the cut points $a$ for which $\boldsymbol{\eta} \subset [\![a, N+1-a]\!]$: it is $0$ when $\boldsymbol{\eta} \not\subset [\![\alpha N, (1-\alpha)N]\!]$ and $1$ when $\boldsymbol{\eta} \subset [\![2\alpha N, (1-2\alpha)N]\!]$. The **cutoff dynamics** is the [short-range flow](short-and-long-range-decomposition.md) started from the flattened initial data,
+
+$$
+\partial_t g_t = \mathcal{S}(t) g_t, \qquad g_0 = \mathrm{Av}(f_0),
+$$
+
+where $f_0$ is the initial data of the eigenvector moment flow.
+
+**Lemma (deterministic).** Fix $\varepsilon > 0$, let $t = N^{-1+\varepsilon}$ and let the cutoff be $\ell = N^{\delta} N t$ for some $\delta > 0$. There are $\omega_0, \xi_0 > 0$ such that the following holds for all $0 < \omega < \omega_0$ and $0 < \xi < \xi_0$. Assume that the matrix path $(H(s))_{0 \le s \le 1}$ lies in the event $A_1(\mathbf{q}, \omega, \xi, N)$ of the [resolvent control events](resolvent-control-events.md) and that the finite speed of propagation estimate holds along it: for every small $c > 0$, uniformly in configurations $\boldsymbol{\eta}$ supported in $[\![\alpha N, (1-\alpha)N]\!]$ and in $\boldsymbol{\xi}$ with $d(\boldsymbol{\eta}, \boldsymbol{\xi}) > N^{c}\ell$, one has $r_s(\boldsymbol{\eta}, \boldsymbol{\xi}) < e^{-N^{c/2}}$ for $0 \le s \le t$ and large enough $N$. Let $z$ satisfy $-3 < \operatorname{Re} z < 3$ and $N^{-1+2\omega} < \eta < \min(N^{-1+\delta/2}, N^{-3/4})$, where $\eta = \operatorname{Im} z$, and write $m$ for the Stieltjes transform of the semicircle law. Then, with one particle,
 
 $$
 \left| \operatorname{Im} \sum_{k=1}^N \frac{1}{N} \frac{g_t(k)}{z - \lambda_k} - \operatorname{Im} m(z) \right|
@@ -18,7 +30,7 @@ $$
 \le C N^{\xi+n\omega} \left( \sqrt{\frac{\operatorname{Im} m(z)}{N\eta}} + \frac{1}{N\eta} \right) + C \frac{\ell N^{2\omega}}{N},
 $$
 
-where $\boldsymbol{\eta} \setminus k_0$ is the configuration with one particle removed from $k_0$ and $a_{\boldsymbol{\eta}}$ is the combinatorial weight of the source. The constants depend on $\xi, \omega, \nu, \varepsilon$ alone.
+where $\boldsymbol{\eta} \setminus k_0$ is the configuration with one particle removed from $k_0$ and $\boldsymbol{\eta}^{k_0 k}$ moves that particle to $k$. The constants depend on $\xi, \omega, \varepsilon, \alpha, n$ alone.
 
 ## Depends on
 
@@ -34,8 +46,8 @@ where $\boldsymbol{\eta} \setminus k_0$ is the configuration with one particle r
 
 ## Expansion
 
-The difference between the cutoff observable and the full one splits into three terms: the first, from commuting the local average with the short-range semigroup, is controlled by finite speed of propagation; the second, between the short-range and the full semigroup, by the short-range approximation, which costs $C N^{\omega} N t / \ell$; the third by the isotropic local semicircle law on the event $A_1$. A complete expansion states the flattened initial data, the local average and the weight $a_{\boldsymbol{\eta}}$ of the $n$-particle form as pages of their own.
+The difference between the cutoff observable and the full one splits into three terms: the first, from commuting the averaging $\mathrm{Av}$ with the short-range semigroup, is controlled by finite speed of propagation; the second, between the short-range and the full semigroup, by the short-range approximation, which costs $C N^{\omega} N t / \ell$; the third by the isotropic local semicircle law on the event $A_1$. A good expansion links a page for the local average of the resolvent against the flow, which the third term uses, and one for the commutation estimate of the first term.
 
 ## Sources
 
-- P. Bourgade and H.-T. Yau, *The eigenvector moment flow and local quantum unique ergodicity*, Comm. Math. Phys. 350 (2017), no. 1, 231–278, [DOI](https://doi.org/10.1007/s00220-016-2627-6); numbering of [arXiv:1312.1301](https://arxiv.org/abs/1312.1301): Section 7.2, the cutoff dynamics (7.6), Lemma 7.3 with its displays (7.8) and (7.9), and the three-term decomposition of its proof.
+- P. Bourgade and H.-T. Yau, *The eigenvector moment flow and local quantum unique ergodicity*, Comm. Math. Phys. 350 (2017), no. 1, 231–278, [DOI](https://doi.org/10.1007/s00220-016-2627-6); numbering of [arXiv:1312.1301v6](https://arxiv.org/abs/1312.1301v6): Section 7.2, the flattening and averaging operators and equation (7.4), the cutoff dynamics (7.6), Lemma 7.3 with its displays (7.8) and (7.9), and the three-term decomposition of its proof; equation (7.17) for the finite speed of propagation assumption.

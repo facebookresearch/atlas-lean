@@ -24,4 +24,4 @@ Duhamel's formula writes the difference of the two semigroups applied to $\delta
 
 ## Sources
 
-- P. Bourgade and H.-T. Yau, *The eigenvector moment flow and local quantum unique ergodicity*, Comm. Math. Phys. 350 (2017), no. 1, 231–278, [DOI](https://doi.org/10.1007/s00220-016-2627-6); numbering of [arXiv:1312.1301](https://arxiv.org/abs/1312.1301): Section 6.1, Lemma 6.1 and its proof.
+- P. Bourgade and H.-T. Yau, *The eigenvector moment flow and local quantum unique ergodicity*, Comm. Math. Phys. 350 (2017), no. 1, 231–278, [DOI](https://doi.org/10.1007/s00220-016-2627-6); numbering of [arXiv:1312.1301v6](https://arxiv.org/abs/1312.1301v6): Section 6.1, Lemma 6.1 and its proof.

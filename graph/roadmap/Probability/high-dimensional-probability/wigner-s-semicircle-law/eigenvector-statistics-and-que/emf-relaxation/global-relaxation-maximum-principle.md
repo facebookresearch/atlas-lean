@@ -20,6 +20,7 @@ where $C$ depends on $\varepsilon, \omega, \delta, n$ and not on $\mathbf{q}$.
 
 - [Duality and reversibility of the eigenvector moment flow](../eigenvector-moment-flow-duality-and-reversibility.md)
 - [The resolvent control events of the eigenvector moment flow](resolvent-control-events.md)
+- [The resolvent control events are overwhelmingly likely](resolvent-control-events-are-likely.md)
 - [Isotropic local semicircle law](../../local-laws-and-rigidity/isotropic-local-semicircle-law.md)
 - [Optimal eigenvalue rigidity for generalized Wigner matrices](../../local-laws-and-rigidity/optimal-eigenvalue-rigidity-wigner.md)
 - [Isotropic eigenvector delocalization for generalized Wigner matrices](../isotropic-eigenvector-delocalization.md)
@@ -30,4 +31,4 @@ Take a configuration where $f_s$ is largest and evaluate the parabolic equation 
 
 ## Sources
 
-- P. Bourgade and H.-T. Yau, *The eigenvector moment flow and local quantum unique ergodicity*, Comm. Math. Phys. 350 (2017), no. 1, 231–278, [DOI](https://doi.org/10.1007/s00220-016-2627-6); numbering of [arXiv:1312.1301](https://arxiv.org/abs/1312.1301): Section 4, Theorem 4.3 with its display (4.9), and its proof from the one-particle equation (4.11).
+- P. Bourgade and H.-T. Yau, *The eigenvector moment flow and local quantum unique ergodicity*, Comm. Math. Phys. 350 (2017), no. 1, 231–278, [DOI](https://doi.org/10.1007/s00220-016-2627-6); numbering of [arXiv:1312.1301v6](https://arxiv.org/abs/1312.1301v6): Section 4, Theorem 4.3 with its display (4.9), and its proof from the one-particle equation (4.11).

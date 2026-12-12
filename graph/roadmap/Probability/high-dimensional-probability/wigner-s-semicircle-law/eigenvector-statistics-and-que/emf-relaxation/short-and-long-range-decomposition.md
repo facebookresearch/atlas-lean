@@ -12,7 +12,7 @@ $$
 (\mathcal{L}(s) g)(\boldsymbol{\eta}) = \sum_{|j - k| > \ell} c_{jk}(s)\, 2\eta_j (1 + 2\eta_k) \bigl(g(\boldsymbol{\eta}^{jk}) - g(\boldsymbol{\eta})\bigr),
 $$
 
-the sums running over ordered pairs of distinct sites and $\boldsymbol{\eta}^{jk}$ moving one particle from $j$ to $k$. Write $U_{\mathcal{B}}(s, t)$ and $U_{\mathcal{S}}(s, t)$ for the time-ordered semigroups of the two generators, so that $\partial_t U_{\mathcal{S}}(s, t) = \mathcal{S}(t) U_{\mathcal{S}}(s, t)$ with $U_{\mathcal{S}}(s, s) = \mathrm{Id}$, and likewise for $\mathcal{B}$.
+the sums running over ordered pairs of distinct sites and $\boldsymbol{\eta}^{jk}$ moving one particle from $j$ to $k$; these are the coefficients of the real symmetric case $\beta = 1$, and for $\beta = 2$ the factor $2\eta_j(1 + 2\eta_k)$ is $\eta_j(1 + \eta_k)$, as on the [generator's page](../dyson-eigenvector-flow-and-moment-flow.md). The source states Sections 4 to 7 for $\beta = 1$ and says that the Hermitian case follows by the same arguments with notational changes. Write $U_{\mathcal{B}}(s, t)$ and $U_{\mathcal{S}}(s, t)$ for the time-ordered semigroups of the two generators, so that $\partial_t U_{\mathcal{S}}(s, t) = \mathcal{S}(t) U_{\mathcal{S}}(s, t)$ with $U_{\mathcal{S}}(s, s) = \mathrm{Id}$, and likewise for $\mathcal{B}$.
 
 Like $\mathcal{B}(s)$, the short-range generator $\mathcal{S}(s)$ is reversible with respect to the equilibrium measure $\pi$ of the eigenvector moment flow, since that reversibility holds for every symmetric family of rates.
 
@@ -36,4 +36,4 @@ which for a generalized Wigner matrix holds, for every $\xi > 0$, with probabili
 
 ## Sources
 
-- P. Bourgade and H.-T. Yau, *The eigenvector moment flow and local quantum unique ergodicity*, Comm. Math. Phys. 350 (2017), no. 1, 231–278, [DOI](https://doi.org/10.1007/s00220-016-2627-6); numbering of [arXiv:1312.1301](https://arxiv.org/abs/1312.1301): Section 6.1, equations (6.1) and (6.2) with the semigroups defined after them, and Proposition 3.2 for the reversibility of symmetric rates.
+- P. Bourgade and H.-T. Yau, *The eigenvector moment flow and local quantum unique ergodicity*, Comm. Math. Phys. 350 (2017), no. 1, 231–278, [DOI](https://doi.org/10.1007/s00220-016-2627-6); numbering of [arXiv:1312.1301v6](https://arxiv.org/abs/1312.1301v6): Section 6.1, equations (6.1) and (6.2) with the semigroups defined after them, and Proposition 3.2 for the reversibility of symmetric rates.

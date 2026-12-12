@@ -18,7 +18,7 @@ $$
 
 - For $\nu > 0$, the event $A(\mathbf{q}, \omega, \xi, \nu, N)$ is the set of pairs $(H(0), \boldsymbol{\lambda})$ of an initial matrix and an eigenvalue path whose conditional probability of $A_1(\mathbf{q}, \omega, \xi, N)$ exceeds $1 - N^{-\nu}$.
 
-For a generalized Wigner initial matrix these events are overwhelmingly likely: for all $\omega > \xi > 0$ and all $\nu, D > 0$, $\inf_{\mathbf{q}} \mathbb{P}(A(\mathbf{q}, \omega, \xi, \nu, N)) > 1 - N^{-D}$ for large enough $N$, the infimum running over deterministic real unit vectors.
+For a generalized Wigner initial matrix these events are overwhelmingly likely, which is the subject of [their own page](resolvent-control-events-are-likely.md).
 
 ## Depends on
 
@@ -29,10 +29,8 @@ For a generalized Wigner initial matrix these events are overwhelmingly likely: 
 
 ## Proof depends on
 
-- [Isotropic local semicircle law](../../local-laws-and-rigidity/isotropic-local-semicircle-law.md)
-- [Entrywise and averaged local semicircle law](../../local-laws-and-rigidity/entrywise-and-averaged-local-semicircle-law.md)
-- [Optimal eigenvalue rigidity for generalized Wigner matrices](../../local-laws-and-rigidity/optimal-eigenvalue-rigidity-wigner.md)
+None.
 
 ## Sources
 
-- P. Bourgade and H.-T. Yau, *The eigenvector moment flow and local quantum unique ergodicity*, Comm. Math. Phys. 350 (2017), no. 1, 231–278, [DOI](https://doi.org/10.1007/s00220-016-2627-6); numbering of [arXiv:1312.1301](https://arxiv.org/abs/1312.1301): Section 4, equations (4.1), (4.4) and (4.7), Lemma 4.2 and equation (4.8).
+- P. Bourgade and H.-T. Yau, *The eigenvector moment flow and local quantum unique ergodicity*, Comm. Math. Phys. 350 (2017), no. 1, 231–278, [DOI](https://doi.org/10.1007/s00220-016-2627-6); numbering of [arXiv:1312.1301v6](https://arxiv.org/abs/1312.1301v6): Section 4, equations (4.1), (4.4) and (4.7).
