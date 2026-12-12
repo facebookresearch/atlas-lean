@@ -14,6 +14,7 @@ The defect can be positive. For two states $0$ and $1$ with rate $1$ in each dir
 
 - [Trajectory entropies of a driven master equation](trajectory-entropies-of-a-driven-master-equation.md)
 - [Lebesgue decomposition of a measure](../../../MeasureTheory/signed-vector-measures/absolute-continuity-and-decomposition-of-vector/radon-nikodym-theorem-for-signed-measures/lebesgue-decomposition-of-a-measure.md)
+- [Mutually singular vector measures](../../../MeasureTheory/signed-vector-measures/absolute-continuity-and-decomposition-of-vector/mutually-singular-measures/mutually-singular.md)
 
 ## Proof depends on
 
@@ -25,10 +26,6 @@ The defect can be positive. For two states $0$ and $1$ with rate $1$ in each dir
 ## Proof outline
 
 Integrating the density gives the result in one line. By the [path-density identity](reverse-path-density-is-exponential-entropy.md) the integrand $e^{-\Delta s_{\mathrm{tot}}}$ is $P$-almost surely the Radon–Nikodym derivative $d\tilde P_{\mathrm{ac}}/dP$, so its $P$-integral over $\Omega$ is the total mass $\tilde P_{\mathrm{ac}}(\Omega)$. Since $\tilde P$ is a probability measure and the two parts of its decomposition are non-negative, that mass is $1 - \tilde P_{\mathrm{s}}(\Omega) \le 1$. Equality holds exactly when the singular part has no mass, which for a decomposition into an absolutely continuous and a mutually singular part is exactly $\tilde P \ll P$.
-
-## Remarks
-
-The two-state defect is a calculation with the stated numbers, not an appeal to the source: with symmetric unit rates the law at time $t$ is $\big(\tfrac12(1 + e^{-2t}), \tfrac12(1 - e^{-2t})\big)$, which at $t = (\ln 2)/2$ is $(3/4, 1/4)$.
 
 ## Sources
 
