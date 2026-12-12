@@ -1,0 +1,25 @@
+# Fixed-energy bulk universality
+
+Fix a symmetry class $\beta\in\{1,2\}$. For each $N\ge 2$, let $H_N$ be an $N\times N$ real symmetric ($\beta=1$) or complex Hermitian ($\beta=2$) generalized Wigner matrix and let $p_N^{(k)}$ be its $k$-point eigenvalue correlation function. Write $\rho_{k,\beta}$ for the universal microscopic $k$-point correlation function of the GOE ($\beta=1$) or GUE ($\beta=2$), and write
+
+$$
+\rho_{\mathrm{sc}}(E)=\frac{1}{2\pi}\sqrt{(4-E^2)_+}
+$$
+
+for the semicircle density. The sequence $(H_N)_{N\ge2}$ has **fixed-energy bulk universality** if, for every integer $k\ge1$, every $\kappa\in(0,2)$, and every continuous compactly supported $O:\mathbb R^k\to\mathbb R$, uniformly for $E\in[-2+\kappa,2-\kappa]$,
+
+$$
+\lim_{N\to\infty}\int_{\mathbb R^k}O(\boldsymbol\alpha)\left[\frac{p_N^{(k)}\!\left(E+\frac{\alpha_1}{N\rho_{\mathrm{sc}}(E)},\ldots,E+\frac{\alpha_k}{N\rho_{\mathrm{sc}}(E)}\right)}{\rho_{\mathrm{sc}}(E)^k}-\rho_{k,\beta}(\boldsymbol\alpha)\right]d\boldsymbol\alpha=0.
+$$
+
+When an eigenvalue law has no density, its correlation function is understood as a correlation measure and the displayed expression is its integral against $O$.
+
+## Depends on
+
+- [Semicircle density](../semicircle-pdfreal.md)
+- [Generalized Wigner matrices and stochastic domination](../local-laws-and-rigidity/generalized-wigner-matrix-and-stochastic-domination.md)
+- [Joint eigenvalue density of the Gaussian orthogonal and unitary ensembles](../spectral-laws-and-dyson-bm/gaussian-ensembles-joint-eigenvalue-density.md)
+
+## Sources
+
+- P. Bourgade, L. Erdős, H.-T. Yau, and J. Yin, *Fixed energy universality for generalized Wigner matrices*, *Comm. Pure Appl. Math.* 69 (2016), no. 10, 1815–1881, [DOI](https://doi.org/10.1002/cpa.21624), Section 2.1, equations (2.2)–(2.4). Read in the [authors' manuscript](https://cims.nyu.edu/~bourgade/papers/WignerDysonMehta.pdf) (2015-09-14, the later version than arXiv v3), whose numbering these locators follow; the published numbering and text were not checked.
