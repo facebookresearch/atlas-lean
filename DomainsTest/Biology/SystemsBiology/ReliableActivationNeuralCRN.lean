@@ -25,7 +25,7 @@ private noncomputable def oneNode : Cascade (m := 1) (fun _ => 1) where
   drift _ _ y x := 1 + y 0 * x - x ^ 2
   response _ y _ := unitSmoothedRelu (y 0)
 
--- The same node that refutes a common absorber really does admit one for every fixed input.
+-- The node that refutes a common absorber has a compact absorber for every fixed input.
 example (d : ℝ) (hd : 0 ≤ d) : ∃ K : Set (Fin 2 → Fin 1 → ℝ), IsCompact K ∧
     K ⊆ Set.Ici 0 ∧ ∃ T > (0 : ℝ), ∀ x, oneNode.IsTrajectory (fun _ => d) x →
       ∀ t ≥ T, (fun l => x l t) ∈ K := by

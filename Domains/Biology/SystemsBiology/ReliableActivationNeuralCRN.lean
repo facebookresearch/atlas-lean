@@ -247,23 +247,25 @@ theorem input_dependent_absorption {N : Cascade w} (htail : N.SuperlinearTails)
 
 /-- If every layer response is continuously differentiable on the strictly positive orthant
 and maps it into the next strictly positive orthant, then the joint reference state is
-continuously differentiable there. Positivity here means positivity of *each* coordinate.
+continuously differentiable there and maps strictly positive inputs to strictly positive joint
+states. Positivity here means positivity of *each* coordinate.
 Sources: derived by composition from Anderson, Joshi and Deshpande, arXiv:2010.13290v3,
 Definition 4.7(1) and the layer recursion in Theorem 4.8. -/
 theorem reference_contDiffOn {N : Cascade w}
     (hs : ∀ k, ContDiffOn ℝ 1 (N.response k) {y | ∀ j, 0 < y j})
     (hp : ∀ k, MapsTo (N.response k) {y | ∀ j, 0 < y j} {z | ∀ i, 0 < z i}) :
-    ContDiffOn ℝ 1 N.reference {d | ∀ j, 0 < d j} := by
+    ContDiffOn ℝ 1 N.reference {d | ∀ j, 0 < d j} ∧
+      MapsTo N.reference {d | ∀ j, 0 < d j} {z | ∀ l i, 0 < z l i} := by
   have H (l : Fin (m + 1)) : ContDiffOn ℝ 1 (fun d => N.reference d l) {d | ∀ j, 0 < d j} ∧
       MapsTo (fun d => N.reference d l) {d | ∀ j, 0 < d j} {z | ∀ i, 0 < z i} := by
     induction l using Fin.induction with
-    | zero => simpa only [reference, Fin.induction_zero] using
-        And.intro (contDiff_id.contDiffOn (s := {d : Fin (w 0) → ℝ | ∀ j, 0 < d j}))
-          (mapsTo_id (s := {d : Fin (w 0) → ℝ | ∀ j, 0 < d j}))
+    | zero =>
+      simp only [reference, Fin.induction_zero]
+      exact ⟨contDiff_id.contDiffOn, fun _ h => h⟩
     | succ k ih =>
       simpa only [reference, Fin.induction_succ, Function.comp_def] using
         And.intro ((hs k).comp ih.1 ih.2) ((hp k).comp ih.2)
-  exact contDiffOn_pi.2 fun l => (H l).1
+  exact ⟨contDiffOn_pi.2 fun l => (H l).1, fun _ hd l => (H l).2 hd⟩
 
 /-- Scalar well-posedness means that for each node, each forward-continuous nonnegative
 forcing and each nonnegative initial scalar value there exists a nonnegative global solution
@@ -289,7 +291,8 @@ theorem exists_unique_trajectory {N : Cascade w} (hw : N.NodeWellPosed)
     ContinuousOn y (Ici 0) ∧ ∀ t ≥ 0, 0 ≤ y t}
   have next (k : Fin m) (y : P k.castSucc) : ∃ z : P k.succ, z.val 0 = u k ∧
       ∀ i, NodePath (N.drift k i) y.val (fun t => z.val t i) ∧
-        ∀ v, v 0 = u k i → NodePath (N.drift k i) y.val v → EqOn v (fun t => z.val t i) (Ici 0) := by
+        ∀ v, v 0 = u k i → NodePath (N.drift k i) y.val v →
+          EqOn v (fun t => z.val t i) (Ici 0) := by
     choose g hg0 hg hguniq using fun i => hw k i y.val y.property.1 y.property.2 _ (hu k i)
     exact ⟨⟨fun t i => g i t, continuousOn_pi.2 (fun i t ht => (hg i t ht).2.continuousWithinAt),
       fun t ht i => (hg i t ht).1⟩, funext hg0, fun i => ⟨hg i, hguniq i⟩⟩
@@ -324,7 +327,7 @@ exponential estimate or input-independent compact absorber is claimed.
 Sources: repaired form of Anderson, Joshi and Deshpande, arXiv:2010.13290v3, equations (5),
 (11)–(12), Definitions 4.1, 4.4–4.7, and Theorem 4.8. The quantifier repair is derived here. -/
 theorem implements_network {N : Cascade w} (hw : N.NodeWellPosed) (hf : N.FrozenLimits)
-    (hff : N.FeedForward) (ht : N.SuperlinearTails) (φ : ℝ →Co ℝ≥0)
+    (hff : N.FeedForward) (ht : N.SuperlinearTails) (φ : ContinuousOrderHom ℝ NNReal)
     (W : (k : Fin m) → Fin (w k.succ) → Fin (w k.castSucc) → ℝ)
     (β : (k : Fin m) → Fin (w k.succ) → ℝ)
     (hmatch : ∀ k y, 0 ≤ y → ∀ i, N.response k y i = φ ((∑ j, W k i j * y j) + β k i))
@@ -343,9 +346,12 @@ theorem implements_network {N : Cascade w} (hw : N.NodeWellPosed) (hf : N.Frozen
     induction l using Fin.induction with
     | zero => simpa only [a, reference, Fin.induction_zero] using And.intro (Eq.refl d) hd
     | succ k ih =>
+      have hstep : a k.succ = fun i => (φ ((∑ j, W k i j * a k.castSucc j) + β k i) : ℝ) := by
+        simp only [a, Fin.induction_succ]
+      rw [hstep]
       change N.response k (N.reference d k.castSucc) = _ ∧ _
       rw [ih.1]
-      exact ⟨funext (hmatch k _ ih.2), fun i => NNReal.coe_nonneg _⟩
+      exact ⟨funext (hmatch k _ ih.2), fun i => (φ _).property⟩
   refine ⟨input_dependent_absorption ht hd, ?_⟩
   intro u hu
   obtain ⟨x, hx, h0, huniq⟩ := exists_unique_trajectory hw hd u hu
