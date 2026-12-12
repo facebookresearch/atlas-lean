@@ -1,6 +1,6 @@
 # Point evaluation has zero relative Dirichlet form bound
 
-Fix $0<c<1$. On the form domain $H^1_0(0,1;\mathbb C)$ of the Dirichlet Laplacian, evaluate each function at $c$ using its absolutely continuous representative. Put $q_c(u)=|u(c)|^2$ and $E(u)=\int_0^1 |u'(x)|^2\,dx$. For every $\varepsilon>0$ and every $u$ in this form domain,
+Fix $0<c<1$. On $H^1(0,1;\mathbb C)$ define $q_c(u)=|u(c)|^2$ using the absolutely continuous representative. On the Dirichlet form domain $H^1_0(0,1;\mathbb C)$ put $E(u)=\int_0^1|u'(x)|^2\,dx$. For every $\varepsilon>0$ and every $u$ in this latter domain,
 
 $$q_c(u)\le \varepsilon E(u)+\varepsilon^{-1}\|u\|_{L^2(0,1)}^2.$$
 
@@ -15,6 +15,10 @@ Thus the relative form bound of $q_c$ with respect to $E$ is zero: the coefficie
 
 - [Fundamental theorem of calculus for absolutely continuous functions](../../../MeasureTheory/real-functions/absolutely-continuous-functions/fundamental-theorem-of-calculus/fundamental-theorem-of-calculus-for-absolutely-continuous-functions.md): integrate the almost-everywhere derivative $2\operatorname{Re}(\overline u\,u^\prime)$ of $|u|^2$ between the zero left endpoint and $c$.
 - [Cauchy–Schwarz inequality in an inner product space](../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md): bound the resulting integral by $2\|u\|_2\|u^\prime\|_2$ and use the nonnegative square $(\sqrt\varepsilon\,\|u^\prime\|_2-\|u\|_2/\sqrt\varepsilon)^2$.
+
+## Related topics
+
+- [Sup-norm bound by the $H^1$ energy for functions vanishing at both ends](../../function-spaces/sup-norm-bounds-by-derivatives-on-an-interval/s-sup-norm-sq-le-half-integral-sq-add-de.md): for real continuously differentiable functions on an interval, this bounds the squared supremum by half the sum of the two squared norms.
 
 ## Sources
 
