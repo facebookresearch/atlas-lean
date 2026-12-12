@@ -19,7 +19,22 @@ An accuracy specification compares the output of a randomized program with the v
 - [Output at successful termination](termination-output.md)
 - [The two-counter reduction for accuracy](counter-machine-reduction.md)
 
-Appendix B uses two inputs and two outputs. Its simulated machine starts with both counters zero. The construction is intended to distinguish halting from nonhalting by the output on input $0$, while the output on input $1$ is always $1$. The [earlier graph page](https://github.com/facebookresearch/atlas-lean/blob/b0456edc809f225a8ec078449350a2d83d03dae5/graph/roadmap/ComputerScience/cryptography/differential-privacy/accuracy-of-randomized-programs-is-undecidable.md#expansion) also records an explicit counter-program grammar and a different stopping branch. These are not the syntax or proof printed in Appendix B.
+Appendix B uses two inputs and two outputs. Its simulated machine starts with both counters zero. The construction is intended to distinguish halting from nonhalting by the output on input $0$, while the output on input $1$ is always $1$.
+
+## Counter language proposed on the retired page
+
+The [retired page](https://github.com/facebookresearch/atlas-lean/blob/b0456edc809f225a8ec078449350a2d83d03dae5/graph/roadmap/ComputerScience/cryptography/differential-privacy/accuracy-of-randomized-programs-is-undecidable.md) proposed the following language of finite program texts. It is not a grammar specified by Theorem 8 or Appendix B. Each text uses finitely many variables $x$ ranging over $\mathbb N$, including $\mathit{in}$ and $\mathit{out}$. With natural-number literals $n$, its expressions $e$, guards $b$ and commands $c$ are
+
+$$
+\begin{aligned}
+e &::= n \mid x \mid x+1 \mid x\mathbin{\dot{-}}1,\\
+b &::= x=n \mid \neg b \mid b\wedge b,\\
+c &::= \mathtt{skip} \mid x:=e \mid x:=\mathtt{coin} \mid c;c\\
+  &\quad\mid \mathtt{if}\ b\ \mathtt{then}\ c\ \mathtt{else}\ c \mid \mathtt{while}\ b\ \mathtt{do}\ c.
+\end{aligned}
+$$
+
+Here $x\mathbin{\dot{-}}1=\max(x-1,0)$. All expressions and guards are deterministic. The only random instruction, $x:=\mathtt{coin}$, assigns $0$ or $1$ with probability $1/2$ each. On input $u\in\{0,1\}$, the initial store has $\mathit{in}=u$ and every other variable zero; the proposed simulation numbers its initial control state $0$. The [output at successful termination](termination-output.md) is the value of $\mathit{out}$; nonterminating runs supply no output. The proposed accuracy instances have bit-valued outputs, the identity as deterministic ideal, discrete input and output distances, and the single admissible triple $(0,0,0)$, independent of the privacy budget.
 
 ## Sources
 
