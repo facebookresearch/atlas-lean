@@ -65,9 +65,9 @@ theorem Strategy.isStationary_iff_exists_statePolicy {S I A : Type*} {g : Arena 
   · rintro ⟨p, rfl⟩ h k hk
     exact congrArg (fun s => (p s).val) hk
 
-/-- If each player's action distribution at a history is a point mass, the conditional
-probability of the next state is the arena transition probability at that joint action.
-The transition itself can still be stochastic.
+/-- If every player's action distribution at `h` is a point mass, the one-step transition
+probability at `h` is the arena transition probability at that joint action. This holds even
+if `h` has zero probability under the profile, and the arena transition may be stochastic.
 
 Sources: Derived here from Bouyer, Markey and Stan, §§2.1–2.2, Definitions 1 and 3. -/
 theorem nextProbability_of_pure {S I A : Type*} [Fintype I] [Fintype A] {g : Arena S I A}
