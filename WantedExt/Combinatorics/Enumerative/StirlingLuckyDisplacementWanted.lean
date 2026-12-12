@@ -34,6 +34,7 @@ public import MathlibExt.Combinatorics.Enumerative.StirlingExtremelyUnlucky
 public import MathlibExt.Combinatorics.Enumerative.StirlingLuckyDisplacementCardExtremelyLuckyStirling
 public import MathlibExt.Combinatorics.Enumerative.StirlingLuckyMidpoint
 public import MathlibExt.Combinatorics.Enumerative.StirlingLuckyDisplacementExtremelyLuckyUnluckyCar
+public import MathlibExt.Combinatorics.Enumerative.StirlingLuckyDisplacementNonzeroParts
 
 /-!
 # Lucky and displacement statistics of Stirling permutations
@@ -53,23 +54,3 @@ spot numbers in the statements below are the paper's one-based numbers: the car
 at index `i : Fin (2 * n)` is car `i + 1`, and `stirlingParkSpot w i` is its
 one-based spot `p(i + 1)`.
 -/
-
-namespace MetaMathlibExt
-
-@[expose] public section
-
-/-- **Stirling permutations with $n$ nonzero displacements.** For every natural number $n$, the
-number of Stirling permutations $w$ of order $n$ in which exactly $n$ cars have nonzero
-displacement (equivalently, whose displacement composition $\mathrm{dis}(w)$ has exactly $n$
-nonzero parts) is the Catalan number $C_n$.
-
-Source: L. Colmenarejo et al., *On the Lucky and Displacement Statistics of
-Stirling Permutations*, Journal of Integer Sequences 27 (2024), Article 24.6.7,
-Corollary 5.9 (`jis-2024-24.6.7-cor-45`). -/
-public theorem_wanted card_stirling_displacement_nonzero_parts (n : ℕ) :
-    Nat.card {w : Fin (2 * n) → ℕ // IsStirlingPermutation n w ∧
-      (Finset.univ.filter fun i => stirlingDisplacement w i ≠ 0).card = n} = catalan n
-
-end
-
-end MetaMathlibExt

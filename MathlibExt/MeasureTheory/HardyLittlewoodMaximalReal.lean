@@ -29,7 +29,7 @@ Mathlib's `Vitali.exists_disjoint_subfamily_covering_enlargement_ball` applies t
 families of open balls with uniformly bounded radii, for every enlargement factor greater than 3.
 For a finite family of balls with positive radii, the factor 3 itself suffices.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/.
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282.
 -/
 
 @[expose] public section
@@ -45,7 +45,7 @@ of center $x_i \in X$ and radius $r_i > 0$. Then there is a subset $u \subseteq 
 balls $B(x_j, r_j)$, $j \in u$, are pairwise disjoint and every ball $B(x_i, r_i)$, $i \in s$, is
 contained in $B(x_j, 3 r_j)$ for some $j \in u$.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem exists_subset_pairwiseDisjoint_ball_subset_ball_three_mul {α ι : Type*}
     [PseudoMetricSpace α] (s : Finset ι) (x : ι → α) (r : ι → ℝ) (hr : ∀ i ∈ s, 0 < r i) :
     ∃ u ⊆ s, (u : Set ι).PairwiseDisjoint (fun i => ball (x i) (r i)) ∧
@@ -88,7 +88,7 @@ There is a set $u$ of indices such that the intervals $I_k$, $k \in u$, are pair
 
 $$I_1 \cup \cdots \cup I_n \subseteq \bigcup_{k \in u} 3 * I_k.$$
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem exists_pairwiseDisjoint_Ioo_subset_iUnion_Ioo {n : ℕ} (a b : Fin n → ℝ)
     (hab : ∀ i, a i < b i) :
     ∃ u : Finset (Fin n), (u : Set (Fin n)).PairwiseDisjoint (fun i => Ioo (a i) (b i)) ∧
@@ -118,7 +118,12 @@ $$h^*(b) = \sup_{t > 0} \frac{1}{2t} \int_{b-t}^{b+t} |h|.$$
 Here the integral is taken over the open interval $(b-t,b+t)$. For arbitrary $h$ this is the lower
 Lebesgue integral.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
+Source: introduced here for arbitrary functions using the lower integral. For the centered-ball
+definition for locally integrable functions, see Richard F. Bass, *Real Analysis for Graduate
+Students*, v5.0,
+§14.1, p. 123, and Swarnendu Sil, *Singular Integrals and Lᵖ Estimates*, §2.3, Definition 22,
+p. 20 (NCM Workshop, 2024).
+See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 noncomputable def hlMaximal (h : ℝ → ℝ) (b : ℝ) : ℝ≥0∞ :=
   ⨆ (t : ℝ) (_ : 0 < t), ENNReal.ofReal (2 * t)⁻¹ * ∫⁻ y in Ioo (b - t) (b + t), ‖h y‖ₑ
 
@@ -136,7 +141,7 @@ In the formula for $h^*(b)$, the integral is the lower Lebesgue integral over $(
 Negative real thresholds, for which the superlevel set is all of $\mathbb R$, are not
 parameters here; the threshold $c=\infty$ is included.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem isOpen_setOf_lt_hlMaximal (h : ℝ → ℝ) (c : ℝ≥0∞) : IsOpen {b | c < hlMaximal h b} := by
   rw [isOpen_iff_mem_nhds]
   intro b hb
@@ -172,7 +177,7 @@ $[0, \infty]$ with $0 \cdot \infty = 0$, and $\int_{\mathbb{R}} |h|$ is the (low
 integral, possibly $\infty$.
 In the formula for $h^*(b)$, the integral is the lower Lebesgue integral over $(b-t,b+t)$.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem mul_volume_setOf_lt_hlMaximal_le (h : ℝ → ℝ) (c : ℝ≥0∞) :
     c * volume {b | c < hlMaximal h b} ≤ 3 * ∫⁻ y, ‖h y‖ₑ := by
   set U := {b | c < hlMaximal h b}
@@ -238,7 +243,10 @@ where $\lvert \cdot \rvert$ is Lebesgue measure, $\lVert h \rVert_1 = \int_{\mat
 $h^*$ is the Hardy–Littlewood maximal function
 $h^*(b) = \sup_{t > 0} \frac{1}{2t} \int_{b-t}^{b+t} |h|$, with values in $[0, \infty]$.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
+Source: the bound with constant $3$ is proved here. For comparison, Richard F. Bass, *Real
+Analysis for Graduate Students*, v5.0,
+Theorem 14.2, p. 124, gives constant $5$ in dimension one.
+See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem volume_setOf_lt_hlMaximal_le {h : ℝ → ℝ} (hh : Integrable h) {c : ℝ} (hc : 0 < c) :
     volume {b | ENNReal.ofReal c < hlMaximal h b} ≤ ENNReal.ofReal (3 / c * ∫ y, |h y|) := by
   have hmain := mul_volume_setOf_lt_hlMaximal_le h (ENNReal.ofReal c)

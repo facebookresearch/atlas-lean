@@ -21,5 +21,5 @@ Mathlib states the form with $N$ the [normal core](../../group-basics/cosets-ind
 
 ## Sources
 
-- K. Conrad, *Group actions*, expository notes, https://kconrad.math.uconn.edu/blurbs/grouptheory/gpaction.pdf (PDF dated 8 December 2025), Theorem 6.8(i) and its proof, p. 25.
+- K. Conrad, *Group actions*, expository notes, https://kconrad.math.uconn.edu/blurbs/grouptheory/gpaction.pdf, Theorem 6.8(i) and its proof, p. 25.
 - The mathlib Community, *mathlib4* at revision fc4f59e577feb1a4956671bc04ac18aaaf8cd842, for the form with the normal core: [`Subgroup.finiteIndex_normalCore`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/Index.lean#L902 "Subgroup.finiteIndex_normalCore"), in `Mathlib.GroupTheory.Index`.
