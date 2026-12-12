@@ -70,16 +70,20 @@ section General
 variable {ι κ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
 
 /-- **Discrete-time next-generation theorem, stability half** (Allen and van den Driessche,
-Theorem 2.1). Let $G$ be a map of class $C^1$ on the states $(\iota \oplus \kappa \to \mathbb R)$,
-whose first block of coordinates holds the infected compartments, with a disease-free
-equilibrium $x_0$ in the nonnegative orthant at which the Jacobian is
+Theorem 2.1). Let $G$ be a map of the states $(\iota \oplus \kappa \to \mathbb R)$, whose first
+block of coordinates holds the infected compartments, continuously differentiable on a
+neighbourhood of a disease-free equilibrium $x_0$ that lies in the nonnegative orthant and at
+which the Jacobian is
 
 $$J(x_0) = \begin{pmatrix} \Phi + H & 0 \\ A & C\end{pmatrix},$$
 
 where $\Phi$ (new infections) and $H$ (survival and transfers within the infected compartments)
 are entrywise nonnegative, $\Phi + H$ is irreducible and the spectral radii of $H$ and of $C$
 are below $1$. If the basic reproduction number $R_0 = \rho(\Phi (I - H)^{-1})$ is below $1$,
-then $x_0$ is locally asymptotically stable for $G$, relative to the nonnegative orthant.
+then $x_0$ is locally asymptotically stable for $G$, relative to the nonnegative orthant. Unlike
+the source's theorem, $G$ is not asked to map the nonnegative orthant into itself, to be
+continuously differentiable away from $x_0$, or to have $x_0$ as its only disease-free
+equilibrium: the conclusion comes from the linearization at $x_0$ alone.
 
 Source: L. J. S. Allen and P. van den Driessche, "The basic reproduction number in some
 discrete-time epidemic models", *Journal of Difference Equations and Applications* 14 (2008)
@@ -100,7 +104,8 @@ theorem_wanted isLocallyAsymptoticallyStableOn_of_R0_lt_one
     IsLocallyAsymptoticallyStableOn G {x : ι ⊕ κ → ℝ | ∀ i, 0 ≤ x i} x₀
 
 /-- **Discrete-time next-generation theorem, instability half** (Allen and van den Driessche,
-Theorem 2.1). Under the hypotheses of the stability half, if the basic reproduction number
+Theorem 2.1). Under the hypotheses of the stability half, $G$ being continuously differentiable
+on a neighbourhood of $x_0$ and nothing more, if the basic reproduction number
 $R_0 = \rho(\Phi (I - H)^{-1})$ exceeds $1$, then the disease-free equilibrium is unstable: it
 is not Lyapunov stable for $G$ relative to the nonnegative orthant.
 
