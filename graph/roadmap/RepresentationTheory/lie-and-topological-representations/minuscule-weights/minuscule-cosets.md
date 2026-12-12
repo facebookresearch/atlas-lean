@@ -1,6 +1,6 @@
 # Dominant minuscule representatives modulo the root lattice
 
-Fix simple roots of a finite, reduced, irreducible crystallographic root system with weight lattice $P$ and root lattice $Q$. The coset $Q$ has representative $0$, and each other coset in $P/Q$ contains exactly one nonzero dominant minuscule weight. Together, zero and the nonzero dominant minuscule weights form a full set of $[P:Q]$ representatives, one per coset.
+Fix simple roots of a finite, reduced, irreducible crystallographic root system with weight lattice $P$ and root lattice $Q$. The coset $Q$ has representative $0$, and each other coset in $P/Q$ contains exactly one nonzero dominant minuscule weight. Together, zero and the nonzero dominant minuscule weights form a full set of representatives of $P/Q$, one per coset.
 
 ## Depends on
 
