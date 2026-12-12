@@ -6,7 +6,9 @@ $$\sum_{k=0}^{n}(-1)^k a_k\int_{\mathbb R}h(t)\,\varphi^{(k)}(t)\,dt=\varphi(0)$
 
 for every smooth compactly supported test function $\varphi$ on $\mathbb R$. The zero initial data are taken before the impulse, not as a requirement that the right derivatives vanish after it.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Test function on an open set](../../partial-differential-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md): here the time domain for testing is the whole real line, including zero.
 - [Bochner integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
