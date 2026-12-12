@@ -1,0 +1,33 @@
+# Costinot log-supermodularity theory of comparative advantage
+
+If productivity is log-supermodular in a country characteristic and a good characteristic, then in every competitive free-trade equilibrium countries with higher characteristics produce goods with higher characteristics.
+
+**Setting.** Countries are indexed by a characteristic $\gamma\in\Gamma\subseteq\mathbb{R}$ and goods by a characteristic $\sigma\in\Sigma\subseteq\mathbb{R}$. Labor is the only factor; one worker in country $\gamma$ produces $A(\sigma,\gamma)>0$ units of good $\sigma$. Markets are perfectly competitive and trade is free and costless, so in a [free-trade equilibrium](autarky-and-free-trade-equilibria.md) with goods prices $p(\sigma)>0$ and wages $w(\gamma)>0$, profit maximization requires
+
+$$
+p(\sigma)\,A(\sigma,\gamma)\le w(\gamma)\quad\text{for all}\ \sigma,\gamma,
+$$
+
+with equality whenever country $\gamma$ produces good $\sigma$. The productivity $A$ is strictly log-supermodular: for $\sigma'>\sigma$ and $\gamma'>\gamma$,
+
+$$
+A(\sigma',\gamma')\,A(\sigma,\gamma)>A(\sigma,\gamma')\,A(\sigma',\gamma).
+$$
+
+**Theorem (Costinot 2009).** In any competitive free-trade equilibrium, if country $\gamma$ produces good $\sigma$, country $\gamma'$ produces good $\sigma'$ and $\gamma'>\gamma$, then $\sigma'\ge\sigma$.
+
+**Proof.** The profit conditions give $p(\sigma')A(\sigma',\gamma)\le p(\sigma)A(\sigma,\gamma)$ and $p(\sigma)A(\sigma,\gamma')\le p(\sigma')A(\sigma',\gamma')$. Multiplying and cancelling the positive prices yields $A(\sigma',\gamma)A(\sigma,\gamma')\le A(\sigma,\gamma)A(\sigma',\gamma')$, which contradicts strict log-supermodularity if $\sigma'<\sigma$.
+
+**Remark.** Costinot's general version allows many factors with heterogeneous characteristics and derives the same monotone assignment from log-supermodularity of factor productivities and endowments.
+
+## Depends on
+
+- [Autarky and free-trade competitive equilibria of a trading economy](autarky-and-free-trade-equilibria.md)
+
+## Proof depends on
+
+None.
+
+## Sources
+
+- [Costinot (2009), An elementary theory of comparative advantage (working-paper version of the Econometrica article)](https://doi.org/10.3386/w14645)
