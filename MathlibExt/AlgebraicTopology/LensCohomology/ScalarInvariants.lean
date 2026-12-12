@@ -12,6 +12,7 @@ public import Mathlib.Algebra.DualNumber
 public import Mathlib.Algebra.Polynomial.Expand
 public import Mathlib.Algebra.Algebra.Subalgebra.Operations
 public import Mathlib.FieldTheory.Finite.Basic
+import Mathlib.GroupTheory.Nilpotent
 import Mathlib.Algebra.Polynomial.Eval.Degree
 import Mathlib.Tactic.Ring
 
@@ -82,11 +83,10 @@ private lemma scale_mul (u v : Kˣ) (z : A) : scale (u * v) z = scale u (scale v
   · rw [scale_fst, scale_fst, scale_fst, Units.val_mul, mul_pow]; ring
   · rw [scale_snd, scale_snd, scale_snd, Units.val_mul, mul_pow]; ring
 
-private def scaleAut (u : Kˣ) : A ≃ₐ[K] A := AlgEquiv.ofAlgHom (scale u) (scale u⁻¹)
-  (AlgHom.ext fun z => by simp only [AlgHom.comp_apply, ← scale_mul, mul_inv_cancel,
-    scale_one, AlgHom.id_apply])
-  (AlgHom.ext fun z => by simp only [AlgHom.comp_apply, ← scale_mul, inv_mul_cancel,
-    scale_one, AlgHom.id_apply])
+private def scaleHom : Kˣ →* (A →ₐ[K] A) where
+  toFun := scale
+  map_one' := AlgHom.ext (scale_one ·)
+  map_mul' u v := AlgHom.ext (scale_mul u v)
 
 /-- **Scalar units act by automorphisms of the exterior–polynomial algebra.** Over a
 commutative ring $K$, simultaneously multiplying the polynomial variable and the square-zero
@@ -95,13 +95,11 @@ generator by $u$ defines a group homomorphism from $K^\times$ to the algebra aut
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author's online edition, §3.G, Examples 3G.3–3G.4, printed pp. 323–324, for odd prime
 fields. The action for arbitrary commutative rings is derived here. -/
-def representation : Kˣ →* (A ≃ₐ[K] A) where
-  toFun := scaleAut
-  map_one' := AlgEquiv.ext (scale_one ·)
-  map_mul' u v := AlgEquiv.ext (scale_mul u v)
+def representation : Kˣ →* (A ≃ₐ[K] A) :=
+  (AlgEquiv.algHomUnitsEquiv K A).toMonoidHom.comp scaleHom.toHomUnits
 
 lemma representation_apply (u : Kˣ) (z : A) : representation u z = scale u z := by
-  unfold representation scaleAut
+  unfold representation scaleHom
   rfl
 
 /-- **Fixed subalgebra for a subgroup of scalars.** For a subgroup $H\le K^\times$ let
@@ -131,13 +129,9 @@ variable [Field K]
 
 private lemma weights (H : Subgroup Kˣ) [Finite H] (k : ℕ) :
     (∀ u : H, ((u.val : Kˣ) : K) ^ k = 1) ↔ Nat.card H ∣ k := by
-  obtain ⟨g, hg⟩ := isCyclic_iff_exists_orderOf_eq_natCard.mp (inferInstance : IsCyclic H)
-  constructor
-  · intro h; rw [← hg, orderOf_dvd_iff_pow_eq_one]
-    exact Subtype.ext (Units.ext (h g))
-  · rintro ⟨a, rfl⟩ u
-    have e : u ^ (Nat.card H * a) = 1 := by rw [pow_mul, pow_card_eq_one', one_pow]
-    exact congrArg (fun v : H => ((v.val : Kˣ) : K)) e
+  rw [← IsCyclic.exponent_eq_card (α := H), Monoid.exponent_dvd_iff_forall_pow_eq_one]
+  exact forall_congr' fun u ↦ ⟨fun h ↦ Subtype.ext (Units.ext h),
+    fun h ↦ congrArg (fun v : H ↦ ((v.val : Kˣ) : K)) h⟩
 
 /-- **Which cohomology monomials survive scalar invariance.** Let $H$ be a finite subgroup
 of the units of a field $K$, of order $d$. An element $P(\beta)+\alpha Q(\beta)$, with
@@ -334,9 +328,8 @@ lemma generators_odd (d : ℕ) : generators K d (DualNumber.eps : A) = inr (X ^ 
 
 lemma finiteField_has_subgroup (p d : ℕ) [Fact p.Prime] (hd : d ∣ p - 1) :
     ∃ H : Subgroup (ZMod p)ˣ, Nat.card H = d := by
-  obtain ⟨g, hg⟩ := isCyclic_iff_exists_orderOf_eq_natCard.mp (inferInstance : IsCyclic (ZMod p)ˣ)
-  rw [Nat.card_units, Nat.card_zmod] at hg
-  refine ⟨Subgroup.zpowers (g ^ (orderOf g / d)), ?_⟩
-  rw [Nat.card_zpowers, orderOf_pow_orderOf_div (orderOf_pos g).ne' (hg ▸ hd)]
+  obtain ⟨H, hH, _⟩ := Group.IsNilpotent.exists_normal_card_eq_of_dvd_card (G := (ZMod p)ˣ)
+    (n := d) (by rw [Nat.card_units, Nat.card_zmod]; exact hd)
+  exact ⟨H, hH⟩
 
 end AlgebraicTopology.LensInvariants
