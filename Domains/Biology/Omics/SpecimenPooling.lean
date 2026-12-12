@@ -30,7 +30,8 @@ The function `s` assigns each cell to exactly one specimen. All rows of `C` use 
 same feature labels `J` and a common counting unit. The first table sums each feature's
 raw counts over cells assigned to the specimen; the second gives its row total.
 Pooling adds observations, without averaging normalized profiles or creating new
-specimens or donors. Empty specimen fibers have zero counts.
+specimens or donors. Empty specimen fibers have zero counts. The specimen type is finite,
+as in the sources' count tables; the construction does not use this.
 
 Sources: S. Holmes and W. Huber, *Modern Statistics for Modern Biology*, Section 8.3,
 "Count data" (the count table is transposed here),
@@ -38,7 +39,7 @@ https://web.stanford.edu/class/bios221/book/08-chap.html#sec-countdata-counttabl
 J. W. Squair et al., "Confronting false discoveries in single-cell differential
 expression" (2021), Methods, "Differential expression analysis methods",
 https://doi.org/10.1038/s41467-021-25960-2. -/
-public def specimenPooling (I J S : Type*) [Fintype I] [Fintype J] [Fintype S]
+public def specimenPooling (I J S : Type*) [Fintype I] [Fintype J] [_hS : Fintype S]
     [DecidableEq S] (C : I × J → ℕ) (s : I → S) :
     {BT : (S → J → ℕ) × (S → ℕ) //
       (∀ (u : S) (j : J),
