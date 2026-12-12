@@ -17,6 +17,7 @@ two](../cluster-algebras-of-rank-two/README.md).
 - [Laurent polynomials in the initial cluster](laurent-subalgebra.md)
 - [Rank-two Laurent phenomenon in any field](rank-two-seq-mem.md)
 - [Laurent phenomenon (coefficient-free)](laurent-phenomenon.md)
+- [Denominator vectors and cluster compatibility](denominator-vectors-and-cluster-compatibility/README.md)
 - [Laurent phenomenon in rank two](rank-two-seq-mem-laurent-subalgebra.md)
 - [Somos-4 sequence](somos4.md)
 - [Positivity of the Somos-4 sequence](somos4-pos.md)
