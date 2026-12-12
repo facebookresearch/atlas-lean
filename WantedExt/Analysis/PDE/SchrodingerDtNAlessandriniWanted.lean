@@ -131,7 +131,9 @@ Dirichlet eigenvalue has, for every represented boundary trace, a weak solution 
 everywhere among solutions with that trace.
 
 This module uses real-valued potentials because `IsWeakSolutionOn` is currently real-valued; the
-source states the bounded-potential problem in the corresponding `L∞` setting.
+source states the bounded-potential problem in the corresponding `L∞` setting. `_hd`, `_hconn`, and
+`_hne` retain the page's standing domain assumptions even though the displayed conclusion does not
+mention them.
 
 Source: Uhlmann (2009), author's revised copy, §5, equations (36)–(37). -/
 public theorem_wanted existsUnique_schrodingerWeakSolution
@@ -144,7 +146,8 @@ public theorem_wanted existsUnique_schrodingerWeakSolution
         v =ᵐ[volume.restrict U] u
 
 /-- The weak Schrödinger Dirichlet-to-Neumann pairing is bilinear on `H¹(U)` boundary
-representatives. -/
+representatives. `_hd`, `_hconn`, and `_hne` retain the page's standing domain assumptions even
+though the displayed conclusion does not mention them. -/
 public theorem_wanted schrodingerDtNMap_bilinear
     (d : ℕ) (_hd : 2 ≤ d) (U : Set (E d)) (_hU : IsBoundedLipschitzDomain U)
     (_hne : U.Nonempty) (_hconn : IsConnected U) (q : E d → ℝ)
@@ -152,7 +155,8 @@ public theorem_wanted schrodingerDtNMap_bilinear
     IsBilinearOnH1 U (schrodingerDtNMap U q)
 
 /-- The weak Schrödinger Dirichlet-to-Neumann pairing depends only on the two boundary traces, not
-on their `H¹(U)` representatives. -/
+on their `H¹(U)` representatives. `_hd`, `_hconn`, and `_hne` retain the page's standing domain
+assumptions even though the displayed conclusion does not mention them. -/
 public theorem_wanted schrodingerDtNMap_congr
     (d : ℕ) (_hd : 2 ≤ d) (U : Set (E d)) (_hU : IsBoundedLipschitzDomain U)
     (_hne : U.Nonempty) (_hconn : IsConnected U) (q : E d → ℝ)
@@ -163,7 +167,8 @@ public theorem_wanted schrodingerDtNMap_congr
     schrodingerDtNMap U q f g = schrodingerDtNMap U q f' g'
 
 /-- The weak Schrödinger Dirichlet-to-Neumann pairing is bounded in the quotient trace norm, hence
-represents a bounded map `H¹/²(∂U) → H⁻¹/²(∂U)`. -/
+represents a bounded map `H¹/²(∂U) → H⁻¹/²(∂U)`. `_hd`, `_hconn`, and `_hne` retain the page's
+standing domain assumptions even though the displayed conclusion does not mention them. -/
 public theorem_wanted schrodingerDtNMap_bounded
     (d : ℕ) (_hd : 2 ≤ d) (U : Set (E d)) (_hU : IsBoundedLipschitzDomain U)
     (_hne : U.Nonempty) (_hconn : IsConnected U) (q : E d → ℝ)
@@ -171,7 +176,9 @@ public theorem_wanted schrodingerDtNMap_bounded
     ∃ C ≥ 0, ∀ f g, MemH1On U f → MemH1On U g →
       |schrodingerDtNMap U q f g| ≤ C * boundaryTraceNorm U f * boundaryTraceNorm U g
 
-/-- For a real bounded potential, the weak Schrödinger Dirichlet-to-Neumann pairing is symmetric. -/
+/-- For a real bounded potential, the weak Schrödinger Dirichlet-to-Neumann pairing is symmetric.
+`_hd`, `_hconn`, and `_hne` retain the page's standing domain assumptions even though the displayed
+conclusion does not mention them. -/
 public theorem_wanted schrodingerDtNMap_symmetric
     (d : ℕ) (_hd : 2 ≤ d) (U : Set (E d)) (_hU : IsBoundedLipschitzDomain U)
     (_hne : U.Nonempty) (_hconn : IsConnected U) (q : E d → ℝ)
@@ -192,6 +199,8 @@ representatives, boundedness, bilinearity, and symmetry are separate wanted theo
 weak energy pairing is equivalent to the strong normal-derivative map by Green's identity.
 
 This is the real-valued specialization supported by the repository's weak-equation infrastructure.
+`_hd`, `_hconn`, and `_hne` retain the page's standing domain assumptions even though the displayed
+identity does not mention them.
 
 Source: Uhlmann (2009), author's revised copy, §6.1, equation (38), together with the
 Dirichlet-to-Neumann graph in §5, equations (36)–(37). -/
