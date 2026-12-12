@@ -11,5 +11,6 @@ Physical models and experimental observables of atoms, radiation and matter, inc
 - [Einstein's 1905 light-quanta argument](einstein-s-1905-light-quanta-argument/README.md)
 - [Atomic perturbation theory, Zeeman and Stark effects](atomic-perturbation-and-zeeman-stark/README.md)
 - [Two-level atoms, Bloch sphere and radiative transitions](two-level-atoms-and-radiative-transitions/README.md)
+- [First-order factors of radial Coulomb channels](first-order-factors-of-radial-coulomb-channels/README.md)
 
 Curie's symmetry principle for responses to electric and magnetic fields is under [symmetry of physical phenomena](../fields-electromagnetism/symmetry-of-physical-phenomena/README.md) in electromagnetism.
