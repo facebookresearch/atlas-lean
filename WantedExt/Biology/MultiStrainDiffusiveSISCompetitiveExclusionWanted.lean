@@ -64,7 +64,8 @@ strain `I_i`, `i ≠ i₁`, tends to `0` as `t → ∞` in each of the following
    and positive Hölder functions `g`, `h`, with `β̂_i ≤ β̂_{i₁}` and
    `β̂_i / γ̂_i < β̂_{i₁} / γ̂_{i₁}` for every `i ≠ i₁`.
 
-If moreover `dS = d` and each ratio `β_i / γ_i` equals a constant `R_i` on the closed domain,
+Without the hypotheses of the three cases, if moreover `dS = d` and each ratio `β_i / γ_i`
+equals a constant `R_i` on the closed domain,
 with `R_i < R_{i₁}` for every `i ≠ i₁`, then, in the uniform norm on the closed domain,
 `S(t) → N / (|Ω| R_{i₁})`, `I_{i₁}(t) → (N / |Ω|) (1 − 1 / R_{i₁})` and `I_i(t) → 0` for every
 `i ≠ i₁`, where `|Ω|` is the volume of `Ω`.
