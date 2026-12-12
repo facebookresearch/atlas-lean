@@ -27,6 +27,7 @@ infinitely often.
 ## Digit restrictions
 
 - [Integers avoiding a fixed decimal digit block](kempner-omitted-block.md), such as all integers with no digit $9$.
+- [Proof steps for the Kempner series of an omitted digit block](kempner-omitted-block-proof/README.md)
 - [Palindromes in any fixed base](palindrome-reciprocal-sum.md).
 
 ## Background
