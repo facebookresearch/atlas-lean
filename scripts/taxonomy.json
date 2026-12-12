@@ -27071,7 +27071,6 @@
   "WantedExt/Combinatorics/Enumerative/OverpartitionsOddPartsWanted": {"to": "Combinatorics/integer-partitions/counting-partitions", "title": "Overpartitions into odd parts"},
   "WantedExt/Combinatorics/Enumerative/ParkingFunctionStatisticsWanted": {"to": "Combinatorics/parking-functions", "title": "Descents, peaks and valleys of parking functions"},
   "WantedExt/Combinatorics/Enumerative/Partition/LitCellsPartitionsWanted": {"to": "Combinatorics/integer-partitions/young-diagrams-statistics", "title": "Lit cells in integer partitions"},
-  "WantedExt/Combinatorics/Enumerative/Partition/OddDesignatedSummandsWanted": {"to": "NumberTheory/modular-forms-q-series/partition-congruences", "title": "Partitions with designated summands"},
   "WantedExt/Combinatorics/Enumerative/Partition/OvercubicPartitionTriplesWanted": {"to": "NumberTheory/modular-forms-q-series/partition-congruences", "title": "Overcubic partition triples"},
   "WantedExt/Combinatorics/Enumerative/Partition/OverpartitionMexWanted": {"to": "Combinatorics/integer-partitions/counting-partitions", "title": "Minimal excludant of overpartitions"},
   "WantedExt/Combinatorics/Enumerative/Partition/OverpartitionModFiveTwelveWanted": {"to": "NumberTheory/modular-forms-q-series/partition-congruences", "title": "Overpartition congruences"},
