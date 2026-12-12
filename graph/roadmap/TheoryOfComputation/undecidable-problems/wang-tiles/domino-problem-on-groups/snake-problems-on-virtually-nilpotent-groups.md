@@ -15,7 +15,10 @@ The statement is existential in the generating set: the source does not claim un
 
 ## Proof depends on
 
-- [Snake problems on ℤ^d are undecidable for every generating set](snake-problems-on-z-d-are-undecidable.md)
+- [Snake embeddings reduce the infinite snake problem](snake-embeddings-reduce-the-infinite-snake.md)
+- [Snake problems on a subgroup reduce to the whole group](snake-problems-reduce-from-subgroups.md)
+- [The infinite snake problem on ℤ² is undecidable](infinite-snake-problem-on-z2-is-undecidable.md)
+- [The ouroboros problem on ℤ² is undecidable](ouroboros-problem-on-z2-is-undecidable.md)
 
 ## Expansion
 
