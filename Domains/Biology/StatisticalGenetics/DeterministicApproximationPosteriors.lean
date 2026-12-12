@@ -9,6 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
+public import Mathlib.Basic.NNReal.Basic
+import Mathlib.Algebra.BigOperators.Field
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
 public import Mathlib.Data.Fintype.Powerset
 public import MathlibExt.Probability.Statistics.Bayesian.FinitePosterior
@@ -35,6 +37,7 @@ instead in terms of actual omitted weight and the correction used in the approxi
 namespace StatisticalGenetics.DAP
 
 open Finset MathlibExt.Probability.Statistics.Bayesian
+open scoped NNReal
 
 /-- For `p` SNPs and `q` real annotations, the prior log odds at SNP `i` are the intercept plus
  the sum of the products of enrichment coefficients and that SNP's annotation values.
@@ -125,7 +128,8 @@ theorem dapOne_pip_error {p : ℕ} (η : Fin p → ℝ) (L : Finset (Fin p) → 
   intro S E w
   have ha := retained_pos η hL (S := S) (by simp [S])
   have hb : 0 ≤ (∑ g ∈ Sᶜ, w g) / ∑ g, w g :=
-    div_nonneg (sum_nonneg fun g _ => weight_nonneg η L g) (sum_nonneg fun g _ => weight_nonneg η L g)
+    div_nonneg (sum_nonneg fun g _ => weight_nonneg η L g)
+      (sum_nonneg fun g _ => weight_nonneg η L g)
   simpa only [zero_div, max_eq_left hb] using
     abs_truncatedEventMass_sub_le (weight_nonneg η L) S E ha (le_refl (0 : ℝ))
 
@@ -150,6 +154,32 @@ theorem classMultiplier_bounds {m K s p : ℕ} (hm : m ≤ K) (hK : K ≤ s) (hs
   · apply (div_le_div_iff₀ hd₁ hd₂).2
     nlinarith [mul_nonneg (sub_nonneg.mpr hm') hp]
 
+/-- Given `K ≤ s < p`, nonnegative mean odds `ω` and nonnegative size-`s` class masses `a m`
+ for `m = 0,…,K`, consider the estimate that carries each class to the next size by its
+ combinatorial multiplier times `ω`. Its total lies between the two Appendix B endpoints times
+ `ω` times the input total. This bounds the stated saturated-model estimate, not the actual
+ next stratum without those modeling approximations.
+Sources: Wen, Lee, Luca and Pique-Regi (2016), Appendix B, Eqs. B1–B3,
+https://doi.org/10.1016/j.ajhg.2016.03.029; exact inequality for the estimator derived here. -/
+theorem saturatedEstimate_bounds {K s p : ℕ} (hK : K ≤ s) (hs : s < p) (ω : ℝ≥0)
+    (a : Fin (K + 1) → ℝ≥0) :
+    let c := ∑ m, (a m : ℝ)
+    let next := ∑ m : Fin (K + 1),
+      (((p : ℝ) - K + m.val - s) / ((s : ℝ) + 1 - m.val) * ω) * a m
+    ((p : ℝ) - s - K) / ((s : ℝ) + 1) * ω * c ≤ next ∧
+      next ≤ ((p : ℝ) - s) / ((s : ℝ) - K + 1) * ω * c := by
+  dsimp only
+  simp only [mul_sum]
+  constructor
+  · apply sum_le_sum
+    intro m _
+    have hb := (classMultiplier_bounds (Nat.le_of_lt_succ m.isLt) hK hs).1
+    exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hb ω.coe_nonneg) (a m).coe_nonneg
+  · apply sum_le_sum
+    intro m _
+    have hb := (classMultiplier_bounds (Nat.le_of_lt_succ m.isLt) hK hs).2
+    exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hb ω.coe_nonneg) (a m).coe_nonneg
+
 /-- With supplied nonnegative configuration likelihoods, the conditional screen for adding SNP
  `i` to `g` is its expanded-model likelihood divided by the sum over all SNPs outside `g`.
  It is zero for `i ∈ g` or a zero denominator. For positive null likelihood this is Eq. A1:
@@ -170,14 +200,14 @@ private def candidates {p : ℕ} (s : ℕ) (pool : Finset (Fin p)) : Finset (Fin
 Sources: Wen, Lee, Luca and Pique-Regi (2016), Appendix A, Eq. A1 and the following paragraph,
 https://doi.org/10.1016/j.ajhg.2016.03.029. -/
 noncomputable def priorityPool {p : ℕ} (η : Fin p → ℝ) (L : Finset (Fin p) → ℝ≥0)
-    (λ₀ : ℝ) : ℕ → Finset (Fin p)
+    (threshold : ℝ) : ℕ → Finset (Fin p)
   | 0 => ∅
   | s + 1 =>
-    let old := priorityPool η L λ₀ s
+    let old := priorityPool η L threshold s
     let prev := candidates s old
     if h : prev.Nonempty then
       let best := (prev.exists_max_image (modelWeight η L) h).choose
-      old ∪ bestᶜ.filter (fun i => λ₀ ≤ conditionalScreen L best i)
+      old ∪ bestᶜ.filter (fun i => threshold ≤ conditionalScreen L best i)
     else old
 
 /-- For real SNP log odds and nonnegative likelihoods on the finite model space, size `s`
@@ -186,16 +216,17 @@ noncomputable def priorityPool {p : ℕ} (η : Fin p → ℝ) (L : Finset (Fin p
 Sources: Wen, Lee, Luca and Pique-Regi (2016), “Adaptive DAP Algorithm” and Appendix A,
 https://doi.org/10.1016/j.ajhg.2016.03.029. -/
 noncomputable def exploredStratum {p : ℕ} (η : Fin p → ℝ) (L : Finset (Fin p) → ℝ≥0)
-    (λ₀ : ℝ) (s : ℕ) : Finset (Finset (Fin p)) := candidates s (priorityPool η L λ₀ s)
+    (threshold : ℝ) (s : ℕ) : Finset (Finset (Fin p)) := candidates s (priorityPool η L threshold s)
 
 /-- The null and singleton strata are exhaustive at any finite locus, for any SNP log odds,
  nonnegative marginal likelihoods, and screen threshold, even if the threshold exceeds one.
 Sources: Wen, Lee, Luca and Pique-Regi (2016), “Adaptive DAP Algorithm”,
 https://doi.org/10.1016/j.ajhg.2016.03.029. -/
 theorem exploredStratum_of_le_one {p s : ℕ} (η : Fin p → ℝ) (L : Finset (Fin p) → ℝ≥0)
-    (λ₀ : ℝ) (hs : s ≤ 1) : exploredStratum η L λ₀ s = (univ : Finset (Fin p)).powersetCard s := by
+    (threshold : ℝ) (hs : s ≤ 1) : exploredStratum η L threshold s = (univ : Finset (Fin p)).powersetCard s := by
   simp [exploredStratum, candidates, hs]
 
+open Classical in
 /-- Given a finite locus of size `p`, mean odds `ω`, explored masses `c s` and optional log
  threshold `κ`, stop at the first `t ∈ {1,…,p}` with `c t ≤ (p-t+1) ω c (t-1)` and, when
  requested, `log₁₀(S_t/S_{t-1}) < κ`, where `S_t = ∑_{s≤t} c s`. Use `p` if none qualifies.
@@ -233,9 +264,9 @@ private theorem predicted_nonneg {p t : ℕ} {ω a : ℝ} (hω : 0 ≤ ω) (ha :
 Sources: Wen, Lee, Luca and Pique-Regi (2016), Eqs. 4–5, Appendices A–B,
 https://doi.org/10.1016/j.ajhg.2016.03.029. -/
 noncomputable def adaptiveSearch {p : ℕ} (η : Fin p → ℝ) (L : Finset (Fin p) → ℝ≥0)
-    (λ₀ : ℝ) (κ : Option ℝ) : Finset (Finset (Fin p)) × ℝ :=
+    (threshold : ℝ) (κ : Option ℝ) : Finset (Finset (Fin p)) × ℝ :=
   let ω := (∑ i, Real.exp (η i)) / p
-  let strata := exploredStratum η L λ₀
+  let strata := exploredStratum η L threshold
   let c := fun s => ∑ g ∈ strata s, modelWeight η L g
   let t := stoppingSize p ω c κ
   (univ.filter (fun g => g.card ≤ t ∧ g ∈ strata g.card),
@@ -249,13 +280,13 @@ noncomputable def adaptiveSearch {p : ℕ} (η : Fin p → ℝ) (L : Finset (Fin
 Sources: Derived here from Wen, Lee, Luca and Pique-Regi (2016), Eqs. 3–5 and Appendix B,
 https://doi.org/10.1016/j.ajhg.2016.03.029. -/
 theorem adaptive_error {p : ℕ} (η : Fin p → ℝ) (L : Finset (Fin p) → ℝ≥0) (hL : L ∅ ≠ 0)
-    (λ₀ : ℝ) (κ : Option ℝ) (E : Finset (Finset (Fin p))) :
-    let (S, r) := adaptiveSearch η L λ₀ κ
+    (threshold : ℝ) (κ : Option ℝ) (E : Finset (Finset (Fin p))) :
+    let (S, r) := adaptiveSearch η L threshold κ
     let w := modelWeight η L
     ((∑ g ∈ S, w g) + r) - (∑ g, w g) = r - ∑ g ∈ Sᶜ, w g ∧
       |truncatedEventMass w S E r - (∑ g ∈ E, w g) / ∑ g, w g| ≤
         max ((∑ g ∈ Sᶜ, w g) / ∑ g, w g) (r / ((∑ g ∈ S, w g) + r)) := by
-  let a := adaptiveSearch η L λ₀ κ
+  let a := adaptiveSearch η L threshold κ
   let w := modelWeight η L
   change ((∑ g ∈ a.1, w g) + a.2) - _ = _ ∧ _
   have hn : ∅ ∈ a.1 := by simp [a, adaptiveSearch, exploredStratum, candidates]
@@ -276,15 +307,17 @@ theorem adaptive_error {p : ℕ} (η : Fin p → ℝ) (L : Finset (Fin p) → �
 Sources: Derived here from Wen, Lee, Luca and Pique-Regi (2016), Eqs. 3–5 and Appendix B,
 https://doi.org/10.1016/j.ajhg.2016.03.029. -/
 theorem adaptive_exact_of_full {p : ℕ} (η : Fin p → ℝ) (L : Finset (Fin p) → ℝ≥0)
-    (λ₀ : ℝ) (κ : Option ℝ) (hfull : (adaptiveSearch η L λ₀ κ).1 = univ)
+    (threshold : ℝ) (κ : Option ℝ) (hfull : (adaptiveSearch η L threshold κ).1 = univ)
     (E : Finset (Finset (Fin p))) :
-    (adaptiveSearch η L λ₀ κ).2 = 0 ∧
-      truncatedEventMass (modelWeight η L) (adaptiveSearch η L λ₀ κ).1 E
-        (adaptiveSearch η L λ₀ κ).2 = (∑ g ∈ E, modelWeight η L g) / ∑ g, modelWeight η L g := by
-  have hmem : (univ : Finset (Fin p)) ∈ (adaptiveSearch η L λ₀ κ).1 := by rw [hfull]; exact mem_univ _
+    (adaptiveSearch η L threshold κ).2 = 0 ∧
+      truncatedEventMass (modelWeight η L) (adaptiveSearch η L threshold κ).1 E
+        (adaptiveSearch η L threshold κ).2 = (∑ g ∈ E, modelWeight η L g) / ∑ g, modelWeight η L g := by
+  have hmem : (univ : Finset (Fin p)) ∈ (adaptiveSearch η L threshold κ).1 := by
+    rw [hfull]
+    exact mem_univ _
   have hle := (mem_filter.mp hmem).2.1
   simp only [card_univ, Fintype.card_fin] at hle
-  have hz : (adaptiveSearch η L λ₀ κ).2 = 0 := by
+  have hz : (adaptiveSearch η L threshold κ).2 = 0 := by
     unfold adaptiveSearch
     dsimp only
     rw [Nat.sub_eq_zero_of_le hle]

@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
-public import Mathlib.Data.Real.Basic
+public import Mathlib.Basic.Real.Basic
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -50,7 +50,8 @@ private theorem abs_ratio_error {a b x y r : ℝ} (ha : 0 < a) (hx : 0 ≤ x) (h
   have hz' : y / (a + b) ≤ u := div_le_div_of_nonneg_right hyb hab.le
   have hsub : x / (a + r) - (x + y) / (a + b) = (u - v) * q - y / (a + b) := by
     dsimp [u, v, q]
-    field_simp [ha.ne', hab.ne', har.ne'] <;> ring
+    field_simp [ha.ne', hab.ne', har.ne']
+    ring
   rw [hsub, abs_le]
   change -max u v ≤ _ ∧ _ ≤ max u v
   constructor
