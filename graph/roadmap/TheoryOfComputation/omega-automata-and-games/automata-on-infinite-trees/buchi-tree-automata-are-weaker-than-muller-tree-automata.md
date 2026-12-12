@@ -1,14 +1,17 @@
 # Büchi tree automata are weaker than Muller tree automata
 
 The set $T_2$ of infinite binary trees over $\{a, b\}$ in which every path carries only finitely many $b$ is accepted by a deterministic
-Muller tree automaton but by no Büchi tree automaton, in the sense of [tree automata on infinite trees](tree-automata-on-infinite-trees.md),
-while its complement, the trees with some path carrying infinitely many $b$, is accepted by a Büchi tree automaton (Rabin). Hence
-Büchi tree automata recognize strictly fewer tree languages than Muller tree automata, and their tree languages are not closed under
-complementation.
+[Muller tree automaton](infinite-tree-automata-model/muller-tree-automata/muller-tree-automaton.md) but by no
+[Büchi tree automaton](infinite-tree-automata-model/buchi-tree-automata/buchi-tree-automaton.md), while its complement, the trees with
+some path carrying infinitely many $b$, is accepted by a Büchi tree automaton (Rabin). Hence Büchi tree automata recognize strictly
+fewer tree languages than Muller tree automata, and their tree languages are not closed under complementation.
 
 ## Depends on
 
-- [Tree automata on infinite trees](tree-automata-on-infinite-trees.md)
+- [Muller tree automata](infinite-tree-automata-model/muller-tree-automata/muller-tree-automaton.md)
+- [Muller accepted language](infinite-tree-automata-model/muller-tree-automata/language.md)
+- [Büchi tree automata](infinite-tree-automata-model/buchi-tree-automata/buchi-tree-automaton.md)
+- [Büchi accepted language](infinite-tree-automata-model/buchi-tree-automata/language.md)
 
 ## Sources
 
