@@ -14,6 +14,7 @@ import Mathlib.Analysis.Complex.Basic
 open Set Filter MathlibExt.Metric
 open scoped Topology
 
+-- Jiří Lebl, *Basic Analysis II*, v6.3, §11.1, Exercise 11.1.7, p. 143.
 -- Bolzano–Weierstrass itself does not assume small jumps.
 example {x : ℕ → ℂ} (hb : Bornology.IsBounded (range x)) :
     ∃ a : ℂ, ∃ φ : ℕ → ℕ, StrictMono φ ∧ Tendsto (x ∘ φ) atTop (𝓝 a) := by
