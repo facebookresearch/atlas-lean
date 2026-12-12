@@ -11,3 +11,5 @@ Source: C. Bleak and D. Lanoue, [*A family of non-isomorphism results*](https://
 - [Brin–Thompson group nV](brin-thompson-group.md)
 - [Cantor space](../../../../Dynamics/topological-symbolic-dynamics/orbit-equivalence-of-cantor-minimal-systems/cantor-space.md)
 - [Isomorphism of groups](../../../../GroupTheory/group-basics/homomorphisms-and-isomorphism-theorems/group-isomorphism.md)
+- [Stabilizer of a point under a group action](../../../../GroupTheory/permutation-groups/group-actions/stabilizer-group-action.md)
+- [Eventually periodic sequences](../../../../Dynamics/topological-symbolic-dynamics/eventually-periodic-sequences/is-eventually-periodic.md)
