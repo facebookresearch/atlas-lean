@@ -1,7 +1,8 @@
 # Partially observable planning
 
 - [Probabilistic finite automata reduce to POMDP plan existence](probabilistic-finite-automata-reduce-to-pomdp-plan-existence.md)
-- [Belief MDP equivalence (finite horizon)](belief-mdp-equivalence.md)
+- [Belief MDP equivalence (finite horizon)](belief-mdp-equivalence-finite-horizon.md)
+- [Finite-horizon backward induction](finite-horizon-backward-induction.md)
 - [Belief update](belief-update.md)
 - [Decentralized POMDPs and joint-policy evaluation](decentralized-pomdps-and-joint-policy-evaluation.md)
 - [Finite POMDPs](finite-pomdps.md)
