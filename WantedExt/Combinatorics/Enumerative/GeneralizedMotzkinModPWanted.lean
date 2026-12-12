@@ -32,6 +32,7 @@ public import MathlibExt.Combinatorics.Enumerative.GeneralizedMotzkinModPGeneral
 public import MathlibExt.Combinatorics.Enumerative.GeneralizedMotzkinModPMotzkinZeroDensity
 public import MathlibExt.Combinatorics.Enumerative.GeneralizedMotzkinModPA005773ZeroDensity
 public import MathlibExt.Combinatorics.Enumerative.GeneralizedMotzkinModPSymmetricConstantTermZeroDensityFormula
+public import MathlibExt.Combinatorics.Enumerative.GeneralizedMotzkinModPSymmetricConstantTermZeroDensityOne
 
 namespace MetaMathlibExt
 
@@ -45,24 +46,6 @@ namespace MetaMathlibExt
 -- `GeneralizedMotzkinDigitPrimeMinusTwo`, publicly imported above.
 
 -- `a005717_zero_density` is proved in `A005717ZeroDensity`, publicly imported above.
-
-/-- **Density one for zeros of shifted combinations of central trinomial coefficients.** Let
-$\alpha$ and $\beta$ be integers with $\alpha \neq 0$, and write $a_r$ for the generalized central
-trinomial coefficient with parameters $\alpha, \beta$, the constant term of
-$(\alpha x^{-1} + \beta + \alpha x)^r$. Let $p$ be a prime, let $h < p$ be a natural number, let
-$(c_i)_{i \ge 0}$ be a sequence of integers, and set $b_r = \sum_{i=0}^{h} c_i a_{r+i}$ for
-$r \in \mathbb{N}$. If $a_r \equiv 0 \pmod p$ for some $r \in \mathbb{N}$, then the set of
-$r \in \mathbb{N}$ with $b_r \equiv 0 \pmod p$ has natural density $1$.
-
-Source: Nadav Kohen, *Density and Symmetry in the Generalized Motzkin Numbers
-Modulo p*, INTEGERS 26 (2026), Article A22, Lemma 2. -/
-public theorem_wanted symmetricConstantTerm_zero_density_one
-    (α β : ℤ) (hα : α ≠ 0) (c : ℕ → ℤ) (h p : ℕ)
-    (hp : p.Prime) (hph : h < p)
-    (hzero : ∃ r : ℕ, centralTrinomial α β r ≡ 0 [ZMOD p]) :
-    let b := fun r : ℕ =>
-      ∑ i ∈ Finset.range (h + 1), c i * centralTrinomial α β (r + i)
-    ({r | b r ≡ 0 [ZMOD p]} : Set ℕ).HasDensity 1
 
 /-- **Zero density formula for generalized Motzkin numbers modulo a prime.** Let $a, b$ be
 integers and let $p > 2$ be a prime with $a \not\equiv 0 \pmod p$. Write $T_r = T^{(a,b)}_r$ for

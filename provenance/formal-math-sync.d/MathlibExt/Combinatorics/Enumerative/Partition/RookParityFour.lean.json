@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/Partition/RookParityFour.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9f5172fb785f7505c58520c6b4fb165dae6ca4faeea30e65ef7b5891f215e496", "rationale": "Move the rank-four parity statement and docstring from WantedExt/Combinatorics/Enumerative/Partition/RookDecompositionWanted.lean when proving it, preserving its name and mathematical statement. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
-  ]
-}

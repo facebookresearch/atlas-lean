@@ -82,5 +82,15 @@ example (N : ReactionNetwork PEmpty Unit) : (idealM N ⊔ prodIdeal).minimalPrim
   obtain ⟨i, _⟩ := ((idealM_sup_prodIdeal_le_iff N P).mp hP.le).1
   exact isEmptyElim i
 
+-- With no reactions, the reaction ideal is trivial.
+example (N : ReactionNetwork Bool PEmpty) : idealJ N = ⊥ := by
+  have hempty : Set.range (fun r => mono (N.prod r) - mono (N.src r)) = ∅ := by
+    rw [Set.eq_empty_iff_forall_notMem]
+    intro x hx
+    simp only [Set.mem_range] at hx
+    obtain ⟨r, -⟩ := hx
+    exact isEmptyElim r
+  rw [idealJ, hempty, Ideal.span_empty]
+
 #check @isMinimalSiphon_iff_idealM
 #print axioms isMinimalSiphon_iff_idealM

@@ -52,9 +52,6 @@ Rubric-guided revision of v1 ComplexVariables target 22 (`argument_principle` in
 * the proof depended on the false `sorry`ed lemmas `diffContOnCl_piecewise_cauchy_extension` and
   `continuousOn_deriv_of_differentiableAt_closedBall`; it now goes through Cauchy's theorem for
   cycles and the residue theorem, with no `sorry`.
-
-The archived formalization and its original license/provenance remain in `v1/` (the original
-license text is `v1/LICENSE`).
 -/
 
 set_option autoImplicit false

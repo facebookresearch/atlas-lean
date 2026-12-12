@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/NumberTheory/ErdosProblem358IntervalSumsWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "725c441afa113bc7889efa26289f1915319909b0be2377ed642c544217a3f4b8", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #984). Also: complete the dataset credit (UnsolvedMath, CC BY 4.0) in the source-record comment (Atlas credit completion) Also: re-export the completed Erdős Problem 358 theorem and its unchanged public API from MathlibExt.", "upstream_sha256": "b726f0bc7ca0ef50941886000f3273e83394e2b9b0811660d165cbc3b7db5f73"}
-  ]
-}
