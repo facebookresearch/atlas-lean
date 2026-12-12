@@ -416,6 +416,42 @@ private theorem two_mul_abs_mul_le {c a m b : ℝ} (hc : 0 < c) :
     ring
   linarith
 
+/-- The L¹ Cheeger inequality for the squared positive part of `f - m`. Let `μ` be a probability
+measure on a finite-dimensional real normed space with its Borel σ-algebra, and let `c` be real
+with `ENNReal.ofReal c * μ(A) ≤ μ⁺(A)` for every measurable `A` with `0 < μ(A) ≤ 1/2`, where
+`μ⁺` is the outer Minkowski boundary measure. Then for a `C¹` function `f` with
+`μ {m < f} ≤ 1/2` and `∫⁻ (f - m)² dμ ≠ ∞`, the nonnegative Lebesgue integrals satisfy
+`ENNReal.ofReal c * ∫⁻ max(f - m, 0)² dμ ≤ ∫⁻ 2 max(f - m, 0) ‖∇f‖ dμ`. -/
+private theorem cheeger_lintegral_max_sub_sq_le {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+    (μ : Measure E) [IsProbabilityMeasure μ] {c : ℝ}
+    (hc : ∀ A : Set E, MeasurableSet A → 0 < μ A → μ A ≤ 2⁻¹ →
+      ENNReal.ofReal c * μ A ≤ outerMinkowskiBoundary μ A)
+    {f : E → ℝ} (hf : ContDiff ℝ 1 f) {m : ℝ} (hm : μ {x | m < f x} ≤ 2⁻¹)
+    (hI : ∫⁻ x, ENNReal.ofReal ((f x - m) ^ 2) ∂μ ≠ ⊤) :
+    ENNReal.ofReal c * ∫⁻ x, ENNReal.ofReal (max (f x - m) 0 ^ 2) ∂μ ≤
+      ∫⁻ x, ENNReal.ofReal (2 * max (f x - m) 0 * ‖fderiv ℝ f x‖) ∂μ := by
+  set g : E → ℝ := fun x => max (f x - m) 0 ^ 2
+  have hg_cd : ContDiff ℝ 1 g := contDiff_max_zero_sq.comp (hf.sub contDiff_const)
+  have hg_d : ∀ x, ‖fderiv ℝ g x‖ = 2 * max (f x - m) 0 * ‖fderiv ℝ f x‖ := by
+    intro x
+    have h := (hasDerivAt_max_zero_sq (f x - m)).comp_hasFDerivAt x
+      (((hf.differentiable one_ne_zero) x).hasFDerivAt.sub_const m)
+    rw [show g = (fun s : ℝ => max s 0 ^ 2) ∘ fun y => f y - m from rfl, h.fderiv, norm_smul,
+      Real.norm_eq_abs, abs_of_nonneg (by positivity)]
+  -- `g` vanishes outside `{m < f}`
+  have hg_supp : μ {x | 0 < g x} ≤ 2⁻¹ := by
+    refine (measure_mono ?_).trans hm
+    intro x (hx : 0 < max (f x - m) 0 ^ 2)
+    change m < f x
+    by_contra! h
+    simp [max_eq_right (sub_nonpos.mpr h)] at hx
+  -- `g ≤ (f - m)²`
+  have hg_i : ∫⁻ x, ENNReal.ofReal (g x) ∂μ ≠ ⊤ := by
+    refine ne_top_of_le_ne_top hI (lintegral_mono fun x => ENNReal.ofReal_le_ofReal ?_)
+    rcases le_total (f x - m) 0 with h | h <;> simp [g, h, sq_nonneg]
+  simpa only [hg_d] using cheeger_lintegral_le μ hc hg_cd (fun x => by positivity) hg_supp hg_i
+
 /-- The L² step: for a `C¹` function `f` and a median `m` of `f`,
 `c² ∫ (f - m)² dμ ≤ 4 ∫ ‖∇f‖² dμ`. -/
 private theorem sq_mul_lintegral_sub_median_le {E : Type*} [NormedAddCommGroup E]
@@ -429,43 +465,13 @@ private theorem sq_mul_lintegral_sub_median_le {E : Type*} [NormedAddCommGroup E
       4 * ∫⁻ x, ENNReal.ofReal (‖fderiv ℝ f x‖ ^ 2) ∂μ := by
   set I := ∫⁻ x, ENNReal.ofReal ((f x - m) ^ 2) ∂μ with hIdef
   set J := ∫⁻ x, ENNReal.ofReal (‖fderiv ℝ f x‖ ^ 2) ∂μ with hJdef
-  have hfd : Differentiable ℝ f := hf.differentiable one_ne_zero
   set gp : E → ℝ := fun x => max (f x - m) 0 ^ 2 with hgp
   set gn : E → ℝ := fun x => max (m - f x) 0 ^ 2 with hgn
-  have hgp_cd : ContDiff ℝ 1 gp := contDiff_max_zero_sq.comp (hf.sub contDiff_const)
-  have hgn_cd : ContDiff ℝ 1 gn := contDiff_max_zero_sq.comp (contDiff_const.sub hf)
-  have hgp_d : ∀ x, ‖fderiv ℝ gp x‖ = 2 * max (f x - m) 0 * ‖fderiv ℝ f x‖ := by
-    intro x
-    have h := (hasDerivAt_max_zero_sq (f x - m)).comp_hasFDerivAt x
-      ((hfd x).hasFDerivAt.sub_const m)
-    rw [show gp = (fun s : ℝ => max s 0 ^ 2) ∘ fun y => f y - m from rfl, h.fderiv, norm_smul,
-      Real.norm_eq_abs, abs_of_nonneg (by positivity)]
-  have hgn_d : ∀ x, ‖fderiv ℝ gn x‖ = 2 * max (m - f x) 0 * ‖fderiv ℝ f x‖ := by
-    intro x
-    have h := (hasDerivAt_max_zero_sq (m - f x)).comp_hasFDerivAt x
-      ((hfd x).hasFDerivAt.const_sub m)
-    rw [show gn = (fun s : ℝ => max s 0 ^ 2) ∘ fun y => m - f y from rfl, h.fderiv, norm_smul,
-      Real.norm_eq_abs, abs_of_nonneg (by positivity), norm_neg]
-  have hgp_supp : μ {x | 0 < gp x} ≤ 2⁻¹ := by
-    refine (measure_mono ?_).trans hm1
-    intro x hx
-    by_contra h
-    have h' : f x - m ≤ 0 := by
-      have : ¬ m < f x := h
-      linarith
-    have hx' : 0 < max (f x - m) 0 ^ 2 := hx
-    rw [max_eq_right h'] at hx'
-    simp at hx'
-  have hgn_supp : μ {x | 0 < gn x} ≤ 2⁻¹ := by
-    refine (measure_mono ?_).trans hm2
-    intro x hx
-    by_contra h
-    have h' : m - f x ≤ 0 := by
-      have : ¬ f x < m := h
-      linarith
-    have hx' : 0 < max (m - f x) 0 ^ 2 := hx
-    rw [max_eq_right h'] at hx'
-    simp at hx'
+  have hp := cheeger_lintegral_max_sub_sq_le μ hc hf hm1 hI
+  -- the negative part of `f - m` is the positive part of `-f - (-m)`
+  have hn := cheeger_lintegral_max_sub_sq_le μ hc hf.neg (m := -m) (by simpa using hm2)
+    (by simpa only [Pi.neg_apply, neg_sub_neg, sub_sq_comm m] using hI)
+  simp only [neg_sub_neg, fderiv_fun_neg, norm_neg] at hn
   have hsplit : ∀ x, (f x - m) ^ 2 = gp x + gn x := by
     intro x
     simp only [gp, gn]
@@ -474,24 +480,11 @@ private theorem sq_mul_lintegral_sub_median_le {E : Type*} [NormedAddCommGroup E
       ring
     · rw [max_eq_left h, max_eq_right (by linarith)]
       ring
-  have hgp_le : ∀ x, gp x ≤ (f x - m) ^ 2 := fun x => by
-    rw [hsplit x]
-    exact le_add_of_nonneg_right (by positivity)
-  have hgn_le : ∀ x, gn x ≤ (f x - m) ^ 2 := fun x => by
-    rw [hsplit x]
-    exact le_add_of_nonneg_left (by positivity)
-  have hgp_i : ∫⁻ x, ENNReal.ofReal (gp x) ∂μ ≠ ⊤ :=
-    ne_top_of_le_ne_top hI (lintegral_mono fun x => ENNReal.ofReal_le_ofReal (hgp_le x))
-  have hgn_i : ∫⁻ x, ENNReal.ofReal (gn x) ∂μ ≠ ⊤ :=
-    ne_top_of_le_ne_top hI (lintegral_mono fun x => ENNReal.ofReal_le_ofReal (hgn_le x))
-  have hp := cheeger_lintegral_le μ hc hgp_cd (fun x => by positivity) hgp_supp hgp_i
-  have hn := cheeger_lintegral_le μ hc hgn_cd (fun x => by positivity) hgn_supp hgn_i
-  have hgp_m : Measurable fun x => ENNReal.ofReal (gp x) :=
-    hgp_cd.continuous.measurable.ennreal_ofReal
-  have hdp_m : Measurable fun x => ENNReal.ofReal ‖fderiv ℝ gp x‖ :=
-    (hgp_cd.continuous_fderiv one_ne_zero).norm.measurable.ennreal_ofReal
-  have hsq_m : Measurable fun x => ENNReal.ofReal ((f x - m) ^ 2) :=
-    ((hf.continuous.sub continuous_const).pow 2).measurable.ennreal_ofReal
+  have hfm : Measurable f := hf.continuous.measurable
+  have hgp_m : Measurable fun x => ENNReal.ofReal (gp x) := by fun_prop
+  have hdp_m : Measurable fun x => ENNReal.ofReal (2 * max (f x - m) 0 * ‖fderiv ℝ f x‖) := by
+    fun_prop
+  have hsq_m : Measurable fun x => ENNReal.ofReal ((f x - m) ^ 2) := by fun_prop
   have hsum : ENNReal.ofReal c * I ≤
       ENNReal.ofReal (c / 2) * I + ENNReal.ofReal (2 / c) * J := by
     calc ENNReal.ofReal c * I
@@ -501,16 +494,17 @@ private theorem sq_mul_lintegral_sub_median_le {E : Type*} [NormedAddCommGroup E
           congr 1
           refine lintegral_congr fun x => ?_
           rw [hsplit x, ENNReal.ofReal_add (by positivity) (by positivity)]
-      _ ≤ ∫⁻ x, ENNReal.ofReal ‖fderiv ℝ gp x‖ ∂μ +
-            ∫⁻ x, ENNReal.ofReal ‖fderiv ℝ gn x‖ ∂μ := add_le_add hp hn
-      _ = ∫⁻ x, (ENNReal.ofReal ‖fderiv ℝ gp x‖ + ENNReal.ofReal ‖fderiv ℝ gn x‖) ∂μ :=
+      _ ≤ ∫⁻ x, ENNReal.ofReal (2 * max (f x - m) 0 * ‖fderiv ℝ f x‖) ∂μ +
+            ∫⁻ x, ENNReal.ofReal (2 * max (m - f x) 0 * ‖fderiv ℝ f x‖) ∂μ := add_le_add hp hn
+      _ = ∫⁻ x, (ENNReal.ofReal (2 * max (f x - m) 0 * ‖fderiv ℝ f x‖) +
+            ENNReal.ofReal (2 * max (m - f x) 0 * ‖fderiv ℝ f x‖)) ∂μ :=
           (lintegral_add_left hdp_m _).symm
       _ ≤ ∫⁻ x, (ENNReal.ofReal (c / 2) * ENNReal.ofReal ((f x - m) ^ 2) +
             ENNReal.ofReal (2 / c) * ENNReal.ofReal (‖fderiv ℝ f x‖ ^ 2)) ∂μ := by
           refine lintegral_mono fun x => ?_
-          rw [← ENNReal.ofReal_add (norm_nonneg _) (norm_nonneg _), ← ENNReal.ofReal_mul
+          rw [← ENNReal.ofReal_add (by positivity) (by positivity), ← ENNReal.ofReal_mul
             (by positivity), ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_add
-            (by positivity) (by positivity), hgp_d, hgn_d]
+            (by positivity) (by positivity)]
           exact ENNReal.ofReal_le_ofReal (two_mul_abs_mul_le hc0)
       _ = ENNReal.ofReal (c / 2) * I + ENNReal.ofReal (2 / c) * J := by
           rw [lintegral_add_left (hsq_m.const_mul _), lintegral_const_mul _ hsq_m,
