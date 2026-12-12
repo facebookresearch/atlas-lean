@@ -25,6 +25,7 @@ The rank bound alone is not the first condition: it also requires the stated pro
 - [Complex-linear maps preserving stability](complex-linear-preservers.md), for sufficiency of the stable-symbol alternative after extending scalars.
 - Borcea–Brändén, Theorem 1.9, p. 8, the multivariate Hermite–Kakeya–Obreschkoff criterion for a real pencil in proper position; Lemma 3.2(i), p. 12, on the dimension of its stable image space.
 - Borcea–Brändén, Proposition 4.1 and proof of Theorem 1.2, pp. 13–15: the intersection of the upper- and lower-half-plane stability classes and the reflected-symbol reduction.
+- Borcea–Brändén, proof of Lemma 3.1 (v3, p. 12), used on pp. 14–15: for $W\in H^n$ and $h\in V_\kappa$, the ratio $h(z)/(z+W)^\kappa$ is bounded on the closed upper half-plane in every coordinate. This perturbation estimate shows that every nonzero element of the image is real stable before Lemma 3.2(i) is applied in the low-rank argument.
 
 ## Expansion
 
