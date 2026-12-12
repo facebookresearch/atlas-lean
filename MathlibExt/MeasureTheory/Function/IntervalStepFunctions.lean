@@ -23,7 +23,7 @@ has step functions for its indicators. This algebra generates the Borel sets and
 bounded intervals exhausting the line, so its finite-measure members approximate finite-measure
 Borel sets in measure. Their indicators yield the density statement in $L^1$.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/.
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282.
 -/
 
 @[expose] public section
@@ -38,7 +38,8 @@ of the finite linear combinations of indicators of intervals. An interval may be
 empty, or a singleton; either finite endpoint may be included or excluded. Terms with zero
 coefficient can be omitted.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
+Source: introduced here as the real linear span of interval indicators.
+See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 noncomputable def intervalStepFunctions : Submodule ℝ (ℝ → ℝ) :=
   Submodule.span ℝ {g | ∃ I : Set ℝ, I.OrdConnected ∧ g = I.indicator 1}
 
@@ -50,7 +51,7 @@ private lemma indicator_one_mem_step {I : Set ℝ} (hI : I.OrdConnected) :
 of indicators of intervals of $\mathbb R$, then their pointwise product is another such linear
 combination.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem mul_mem_intervalStepFunctions {f g : ℝ → ℝ} (hf : f ∈ intervalStepFunctions)
     (hg : g ∈ intervalStepFunctions) : f * g ∈ intervalStepFunctions := by
   induction hf, hg using Submodule.span_induction₂ with
@@ -72,7 +73,9 @@ pairwise disjoint intervals $I_i$ of the real line and real constants $c_i$, the
 Lebesgue integral of $|\sum_i c_i\mathbf 1_{I_i}|$ equals $\sum_i |c_i|\,|I_i|$, where
 $|I_i|$ is Lebesgue measure and $0\cdot\infty=0$.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, Definition
+6.1, p. 53.
+See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem lintegral_abs_step_disjoint {ι : Type*} [Fintype ι] (I : ι → Set ℝ) (c : ι → ℝ)
     (hI : ∀ i, (I i).OrdConnected) (hd : Pairwise fun i j ↦ Disjoint (I i) (I j)) :
     ∫⁻ x, ‖∑ i, (I i).indicator (fun _ ↦ c i) x‖ₑ = ∑ i, ‖c i‖ₑ * volume (I i) := by
@@ -160,7 +163,7 @@ private lemma dense_stepClasses : Dense (stepClasses : Set (Lp ℝ 1 (volume : M
 Lebesgue integrable. For every $\varepsilon>0$ there is a Lebesgue integrable finite linear
 combination $g$ of interval indicators such that $\int_{\mathbb R}|f(x)-g(x)|\,dx<\varepsilon$.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem exists_intervalStepFunction_integral_abs_sub_lt {f : ℝ → ℝ} (hf : Integrable f)
     {ε : ℝ} (hε : 0 < ε) : ∃ g ∈ intervalStepFunctions, Integrable g ∧ ∫ x, |f x - g x| < ε := by
   obtain ⟨_, ⟨g, hg, hstep, rfl⟩, hdist⟩ :=
