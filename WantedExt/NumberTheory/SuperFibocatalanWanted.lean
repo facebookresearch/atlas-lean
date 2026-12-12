@@ -30,8 +30,8 @@ of denominators, as in the paper's proofs.
 Of the paper's thirteen numbered statements, ten are
 available here (including the super FiboCatalan half of
 Corollary 5). The product identities, FiboCatalan numbers and their identity,
-fibonomial coefficients and the integral fibonomial quotient, Lucas factorial and
-Lucas Catalan identity are imported from
+super FiboCatalan integrality, fibonomial coefficients and the integral fibonomial quotient,
+Lucas factorial and Lucas Catalan identity are imported from
 `MathlibExt.NumberTheory.SuperFibocatalan`. One further statement is already covered in
 MathlibExt and is not restated: Corollary 9, via
 `MetaMathlibExt.generalizedFibonacciCatalan_isPosInt` (with
@@ -57,6 +57,7 @@ public import Mathlib.Data.Rat.Floor
 public import Mathlib.NumberTheory.Divisors
 public import MathlibExt.NumberTheory.GeneralizedFibocatalanNumber
 public import MathlibExt.NumberTheory.SuperFibocatalan
+public import MathlibExt.NumberTheory.LucasProductQuotient
 
 set_option autoImplicit false
 
@@ -65,22 +66,6 @@ set_option autoImplicit false
 namespace MathlibExt.NumberTheory.SuperFibocatalanWanted
 
 open MetaMathlibExt
-
-/-- **Super FiboCatalan numbers are positive integers.** For all natural numbers $m$ and $n$, the
-super FiboCatalan number
-
-$$S(m, n)_F = \frac{F_{2m}!\, F_{2n}!}{F_m!\, F_n!\, F_{m+n}!},$$
-
-where $F_j!$ denotes the Fibonacci factorial, is a positive integer: it equals $k$ for some
-natural number $k \ge 1$.
-
-Source: Kendra Killpatrick, "Super FiboCatalan Numbers and
-Their Lucas Analogues", Corollary 5. -/
-theorem_wanted superFibonacciCatalan_isPosInt (m n : ℕ) :
-    ∃ k : ℕ, 0 < k ∧ (k : ℚ) =
-      fibonacciFactorial (2 * m) * fibonacciFactorial (2 * n) /
-        (fibonacciFactorial m * fibonacciFactorial n *
-          fibonacciFactorial (m + n))
 
 /-- **$k$-divisible Lucas factorial.** For natural numbers $k$ and $n$, the $k$-divisible Lucas
 factorial $\{n : k\}!$ is the product $\{n : k\}! = \{k\}\{2k\} \cdots \{nk\}$ of the Lucas
@@ -171,26 +156,6 @@ theorem_wanted exists_nonneg_poly_kDivLucasCatalan
       p * (lucasKDivFactorial k m * lucasKDivFactorial k n *
           lucasKDivFactorial k (m + n)) =
         lucasKDivFactorial k (2 * m) * lucasKDivFactorial k (2 * n)
-
-/-- **Theorem 1** (Sagan and Tirrell, Theorem 1.1, quoted): for
-`f = ∏ {n_i}` and `g = ∏ {k_j}` with positive indices, whose
-decompositions into the Lucas atoms `P_d` (`{n} = ∏_{d ∣ n} P_d`)
-have exponents `a_d = #{i : d ∣ n_i}` and `b_d = #{j : d ∣ k_j}`,
-`f/g` is a polynomial iff `a_d ≥ b_d` for all `d ≥ 2`; in that
-case `f/g` has non-negative integer coefficients. The criterion
-involves only the exponents, so the atoms do not appear.
-
-Source: Kendra Killpatrick, *Super FiboCatalan Numbers and Their
-Lucas Analogues*, Journal of Integer Sequences 28 (2025), Article
-25.5.8, Theorem 1. -/
-theorem_wanted lucasPoly_prod_quotient_iff
-    (ns ks : List ℕ) (hns : ∀ n ∈ ns, 1 ≤ n) (hks : ∀ k ∈ ks, 1 ≤ k) :
-    ((∃ q : MvPolynomial (Fin 2) ℤ,
-        q * (ks.map lucasPoly).prod = (ns.map lucasPoly).prod) ↔
-      ∀ d, 2 ≤ d → ks.countP (fun k => d ∣ k) ≤ ns.countP (fun n => d ∣ n)) ∧
-    ∀ q : MvPolynomial (Fin 2) ℤ,
-      q * (ks.map lucasPoly).prod = (ns.map lucasPoly).prod →
-        ∀ σ : Fin 2 →₀ ℕ, 0 ≤ q.coeff σ
 
 /-- **Lemma 2** (Sagan and Tirrell, Lemma 3.1, quoted): for
 `d ≥ 2`, `log_d {n}! = ⌊n/d⌋`, i.e. `P_d^{⌊n/d⌋}` exactly divides

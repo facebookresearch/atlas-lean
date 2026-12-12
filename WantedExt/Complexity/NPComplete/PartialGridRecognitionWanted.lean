@@ -21,10 +21,9 @@ graphs: NP-complete.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.UnitLengthTreeGridEmbeddingWanted
+public import CSLibExt.Complexity.NPComplete.PartialGridRecognitionDefs
 
 @[expose] public section
 
@@ -61,34 +60,24 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- Well-formedness of an instance: the edge list describes a simple graph on `Fin n` (no
-duplicate edges in either orientation, no self-loops, endpoints in range); the graph need not be
-a tree. -/
-def WellFormed (i : UnitLengthTreeGridEmbeddingInstance) : Prop :=
-  i.2.Nodup ∧ ∀ e ∈ i.2, e.1 < i.1 ∧ e.2 < i.1 ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ i.2
+/-- **PARTIAL GRID GRAPH RECOGNITION belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted partialGridRecognition_mem_NP :
+    partialGridRecognitionDec ∈ Cslib.Complexity.NP
 
-open Classical in
-/-- PARTIAL GRID GRAPH RECOGNITION as a decision problem over bitstrings. -/
-noncomputable def partialGridRecognitionDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := UnitLengthTreeGridEmbeddingInstance) x with
-  | some i => decide (WellFormed i ∧ UnitLengthTreeGridEmbeddingFeasible i)
-  | none => false
+/-- **SAT reduces to PARTIAL GRID GRAPH RECOGNITION.** The reduction is polynomial-time and
+preserves the decision on every bit string.
 
-/-- **PARTIAL GRID GRAPH RECOGNITION is NP-complete.** Source: de Sá, da Fonseca, Machado and de
-Figueiredo (2011); Bhatt and Cosmadakis (1987). -/
-public theorem_wanted partialGridRecognition_npComplete :
-    partialGridRecognitionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L partialGridRecognitionDec
+For the general recognition problem, see de Sá, da Fonseca, Machado and de Figueiredo (2011), §1 and
+Table 1; for the tree hardness reduction of Bhatt and Cosmadakis (1987), see the account in de Sá et
+al., §2. -/
+public theorem_wanted satDec_polyManyOneRed_partialGridRecognition :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec partialGridRecognitionDec
 
 end MetaMathlibExt.Complexity.NPComplete.PartialGridRecognition
