@@ -17,7 +17,7 @@ None among the pages; the statement uses only a circle, lines and inner products
 ## Proof depends on
 
 - [Miquel point of four lines](../complete-quadrilaterals/miquel-point-four-lines.md): the point $M$ of the proof sketch.
-- [Radical center theorem](../../../euclidean-geometry/circles-and-conics/radical-axes-and-coaxal-circles/radical-center-theorem.md): the lines $AC$, $BD$ and $OM$ concur.
+- [Radical center theorem](../../../euclidean-geometry/spheres/radical-axes-and-coaxal-circles/radical-center-theorem.md): the lines $AC$, $BD$ and $OM$ concur.
 - [Center of a spiral similarity](../../../euclidean-geometry/circles-and-conics/similarity-and-homothety/spiral-similarity-center.md): the spiral similarities centered at $M$ behind $OM \perp QR$.
 
 ## Sources

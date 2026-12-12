@@ -25,9 +25,7 @@ import MathlibExt.Topology.Category.TopCat.Subspace
 ## References
 
 * A. Hatcher, *Algebraic Topology*, the author's online edition
-  (https://pi.math.cornell.edu/~hatcher/AT/AT.pdf, PDF dated 26 October 2022), §3.2,
-  proof of Theorem 3.19, pp. 220–221 (the affine chart and diagram (ii)).
-  Page numbers here are those of that edition.
+  (https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), §3.2.
 -/
 
 public noncomputable section
@@ -153,8 +151,7 @@ Let $U$ be the open set $a\ne0$ and $B$ the subspace $v=0$. The inclusion $v\map
 a map of pairs $(V,V\setminus\{0\})\to(U,U\setminus B)$.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §3.2, proof of Theorem 3.19, pp. 220–221, the transverse inclusion in the
-affine chart of diagram (ii); the normed-space version is derived here. -/
+online edition, §3.2. The map of pairs for complex normed spaces is constructed here. -/
 def slice : puncturedPair V ⟶ supportedPair V W := by
   let f : TopCat.of V ⟶ TopCat.of (domain (V × W)) := TopCat.ofHom
     ⟨fun v => (chart _).symm (v, (0 : W)), (chart _).symm.continuous.comp
@@ -240,8 +237,7 @@ Let $U$ be the open set $a\ne0$ and $B$ the subspace $v=0$. The inclusion $v\map
 punctured pair $(V,V\setminus\{0\})$ to $(U,U\setminus B)$ is a homotopy equivalence of pairs.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §3.2, proof of Theorem 3.19, pp. 220–221, for the coordinate factors in the
-affine chart and their cohomology comparison. The pair homotopy equivalence is derived here. -/
+online edition, §3.2. The homotopy equivalence of pairs is constructed here. -/
 def sliceEquiv : TopPair.HomotopyEquiv (puncturedPair V) (supportedPair V W) where
   hom := slice V W
   inv := project V W
@@ -261,9 +257,8 @@ $v\mapsto[1:v:0]$ induces an isomorphism in relative singular cohomology
 $H^k(U,U\setminus B;G)\to H^k(V,V\setminus\{0\};G)$.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §3.2, proof of Theorem 3.19, pp. 220–221, diagram (ii), for the finite-dimensional
-coordinate comparison in the degrees and coefficients of the proof. The all-degree result for
-arbitrary abelian coefficients is derived here. -/
+online edition, §3.2. The isomorphism in all degrees with arbitrary abelian coefficients is
+proved here. -/
 theorem isIso_relativeCohomology_slice (G : AddCommGrpCat.{u}) (k : ℕ) :
     let f := (relativeSingularChainFunctor.{u} AddCommGrpCat.{u} singularIntegralCoefficients).map
       (slice V W)

@@ -4,7 +4,7 @@ The real line has cardinality $2^{\aleph_0}$: there are as many real numbers as 
 
 ## Idea
 
-Length distinguishes $(0,1)$ from $(0,2)$, but cardinality does not: doubling gives a bijection between them. Even the whole line can be put in bijection with a bounded open interval. The pages below distinguish the endpoint conventions; the bounded intervals all have two distinct endpoints.
+Lebl illustrates the distinction between length and cardinality by doubling $[0,1]$ onto $[0,2]$ and by mapping $(-\pi/2,\pi/2)$ onto the real line with the tangent function (*Basic Analysis I*, v6.3, §1.4, p. 41, after Proposition 1.4.1). The bounded intervals on the pages below have distinct endpoints.
 
 ## Statements
 
