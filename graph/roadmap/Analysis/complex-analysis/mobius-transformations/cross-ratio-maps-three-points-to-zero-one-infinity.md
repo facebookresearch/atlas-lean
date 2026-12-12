@@ -24,8 +24,10 @@ Then $T$ is a Möbius transformation of $\hat{\mathbb{C}}$, and every Möbius tr
 
 ## Expansion
 
-Attach closure of Möbius transformations of the extended complex plane under composition, which the proof of Proposition 3.2.10 uses through Exercise 3.6.10.
+Attach closure of Möbius transformations of the extended complex plane under composition. See Lebl, *Guide to Cultivating Complex Analysis*, §1.4, pp. 23–24, the invertible-matrix description and the group under composition.
 
 ## Sources
 
-- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, *A First Course in Complex Analysis*, edition 1.6 (August 2025), open textbook, <https://matthbeck.github.io/papers/complex.pdf>: Definition 3.2.8 and Proposition 3.2.10 with its proof, §3.2, pp. 43–44.
+- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, *A First Course in Complex Analysis*, edition 1.6 (August 2025), §3.2, Definition 3.2.8 and Proposition 3.2.10 with its proof, pp. 43–44; §3.6, Exercise 3.6.10.
+- Jiří Lebl, [*Guide to Cultivating Complex Analysis: Working the Complex Field*](https://www.jirka.org/ca/ca.pdf#page=25), v1.10, §1.5, p. 25, opening cross-ratio formula, the four infinity conventions, Proposition 1.5.1 and the paragraph before Exercise 1.5.3. In Lebl’s ordering the normalizing map is $(z,z_2;z_1,z_3)$; invariance determines its value for every $z$ under any map with those three prescribed images. The proof of invariance is posed as an exercise in Exercise 1.5.1, p. 25.
+- Juan Carlos Ponce Campuzano, [*Complex Analysis: A Visual and Interactive Introduction*](https://complex-analysis.com/content/linear_fractional_transformations.html#section2), 2024 edition, ch. 6, “Cross Ratios,” opening equation and the factor-deletion rule before Example 2. These use the order of factors displayed here; uniqueness for prescribed finite triples is posed as an exercise in the paragraph before Example 1.
