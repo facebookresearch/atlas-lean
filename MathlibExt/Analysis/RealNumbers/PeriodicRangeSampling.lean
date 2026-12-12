@@ -40,9 +40,8 @@ Fix a period $P>0$ and a set $S\subseteq\mathbb R$. The image $f(S)$ equals the 
 $f$ for every continuous real-valued $P$-periodic function exactly when the image of $S$
 modulo $P$ is the entire circle $\mathbb R/P\mathbb Z$.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, §3.3, Exercise 3.3.8, p. 136,
-https://www.jirka.org/ra/, poses attainment of extrema for a continuous periodic function.
-The universal sampling criterion is derived here. -/
+Source: derived here. Jiří Lebl, *Basic Analysis I*, v6.3, §3.3, Exercise 3.3.8, p. 136,
+https://www.jirka.org/ra/, poses attainment of extrema for a continuous periodic function. -/
 theorem periodic_image_eq_range_iff {P : ℝ} (hP : 0 < P) (S : Set ℝ) :
     (∀ f : ℝ → ℝ, Continuous f → Periodic f P → f '' S = range f) ↔
       (fun x : ℝ ↦ (x : AddCircle P)) '' S = univ := by
@@ -67,9 +66,8 @@ Let $P>0$ and $S\subseteq\mathbb R$. The equality $\overline{f(S)}=f(\mathbb R)$
 for every continuous real-valued $P$-periodic function $f$ if and only if the residues of $S$
 are dense in the circle $\mathbb R/P\mathbb Z$.
 
-Source: The compact range used in the proof concerns the periodic extrema exercise in Jiří
-Lebl, *Basic Analysis I*, v6.3, §3.3, Exercise 3.3.8, p. 136, https://www.jirka.org/ra/.
-The dense sampling equivalence is derived here. -/
+Source: derived here. Jiří Lebl, *Basic Analysis I*, v6.3, §3.3, Exercise 3.3.8, p. 136,
+https://www.jirka.org/ra/, poses attainment of extrema for a continuous periodic function. -/
 theorem periodic_image_closure_eq_range_iff {P : ℝ} (hP : 0 < P) (S : Set ℝ) :
     (∀ f : ℝ → ℝ, Continuous f → Periodic f P → closure (f '' S) = range f) ↔
       Dense ((fun x : ℝ ↦ (x : AddCircle P)) '' S) := by
@@ -114,7 +112,7 @@ continuous real-valued $P$-periodic function if and only if $b-a\ge P$. Sampling
 captures all the ranges exactly if and only if $b-a>P$, and captures them up to closure if
 and only if $b-a\ge P$. Thus a window of exactly one period distinguishes the two tests.
 
-Source: Derived here. Jiří Lebl, *Basic Analysis I*, v6.3, §3.3, Exercise 3.3.8, p. 136,
+Source: derived here. Jiří Lebl, *Basic Analysis I*, v6.3, §3.3, Exercise 3.3.8, p. 136,
 https://www.jirka.org/ra/, asks for the extrema on the whole line, not for sampling thresholds. -/
 theorem periodic_sampling_window_iff {P : ℝ} (hP : 0 < P) (a b : ℝ) :
     ((∀ f : ℝ → ℝ, Continuous f → Periodic f P → f '' Icc a b = range f) ↔ P ≤ b - a) ∧
