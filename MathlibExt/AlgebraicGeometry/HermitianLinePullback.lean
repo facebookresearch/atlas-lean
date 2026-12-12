@@ -30,7 +30,7 @@ scalar multiple of this reference section. Conjugation preserves the norm of the
 section by the given metric, and replaces the coefficient by its complex conjugate.
 
 Model: Yuan–Zhang, *Adelic line bundles on quasi-projective varieties*, arXiv:2105.13587v9,
-§§1.1.3 and 3.2.
+§§1.1.2 and 3.2.2.
 -/
 
 noncomputable section
