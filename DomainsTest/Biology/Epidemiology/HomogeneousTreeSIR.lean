@@ -126,13 +126,14 @@ example : infectiousness (fun _ => 2) (exponentialRecoveryLaw 3) 1 = 2 * Real.ex
   norm_num
 
 /-- With nobody susceptible lost ($S\equiv1$) the master equation holds, and the
-Kermack–McKendrick identification gives $S_0+I_0=1$ and $S'=-\varepsilon SI$. -/
-example (ε μ t : ℝ) (ht : 0 < t) :
+Kermack–McKendrick identification gives $S_0+I_0=1$ and $S'=-\varepsilon SI$, here at $t=0$. -/
+example (ε μ : ℝ) :
     1 + kermackMcKendrickInfected μ (fun _ => 1) 0 = 1 ∧
-      HasDerivAt (fun _ => (1 : ℝ)) (-ε * 1 * kermackMcKendrickInfected μ (fun _ => 1) t) t := by
+      HasDerivWithinAt (fun _ => (1 : ℝ)) (-ε * 1 * kermackMcKendrickInfected μ (fun _ => 1) 0)
+        (Set.Ici (0 : ℝ)) 0 := by
   have h := masterEquation_kermackMcKendrick (ε := ε) (μ := μ) (S := fun _ => (1 : ℝ))
     continuousOn_const (fun _ _ => one_pos) (fun t _ => by simp)
-  exact ⟨h.1, (h.2.2 t ht).1⟩
+  exact ⟨h.1, (h.2.2 0 le_rfl).1⟩
 
 /-- The same solution, observed from time `1` on, solves the Kermack–McKendrick system. -/
 example (ε μ : ℝ) :

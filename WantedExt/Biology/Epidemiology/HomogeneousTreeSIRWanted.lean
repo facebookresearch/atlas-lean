@@ -119,7 +119,7 @@ theorem_wanted noRecovery_closedForm {V Ω : Type*} [MeasurableSpace Ω] {G : Si
 
 /-- **The master equation of high-degree limits** (Gairat and Shcherbakov, Theorem 2). For each
 $n\ge1$ let $G_n$ be a tree in which every vertex has $n+1$ neighbors, carrying the SIR model with
-the same initial infection probability $p\in[0,1)$, outside-infection rate $\lambda$ and
+the same initial infection probability $p\in[0,1]$, outside-infection rate $\lambda$ and
 recovery-time law $\rho$, and with transmission rate $\varepsilon_a/(n+1)$; the rates are
 nonnegative, bounded and measurable, and $\rho$ is as in `infectionTime_survival`. Let
 $S_{t,n}=P(\tau>t)$ for the infection time $\tau$ of a vertex $x_n$ of $G_n$ (the expected
@@ -127,10 +127,15 @@ susceptible fraction at time $t$), and let $S$ be a pointwise limit point of the
 $(S_{\cdot,n})$: the pointwise limit on $[0,\infty)$ of a subsequence. Then $S_0=1-p$ and, for every
 $t\ge0$,
 
-$$\log\frac{S_t}{S_0}=-\int_0^t\lambda_u\,du-\int_0^t(1-S_u)\,\gamma_{t-u}\,du,
-\qquad\gamma_t=\varepsilon_t\,P(H>t),\ H\sim\rho .$$
+$$S_t=S_0\exp\Bigl(-\int_0^t\lambda_u\,du-\int_0^t(1-S_u)\,\gamma_{t-u}\,du\Bigr),
+\qquad\gamma_t=\varepsilon_t\,P(H>t),\ H\sim\rho ;$$
 
-The source's equation divides by $S_0=1-p$, so $p<1$ is assumed. For constant $\varepsilon$, an
+for $p<1$, so that $S_0>0$, this is the source's form
+
+$$\log\frac{S_t}{S_0}=-\int_0^t\lambda_u\,du-\int_0^t(1-S_u)\,\gamma_{t-u}\,du .$$
+
+For $p=1$ every vertex is infected at the start, $S\equiv0$, and only the exponential form is
+meaningful. For constant $\varepsilon$, an
 exponential recovery time and $\lambda=0$, `masterEquation_kermackMcKendrick` proves that any
 positive continuous solution of this equation, with the infected fraction
 `kermackMcKendrickInfected` (an explicit functional of $S$) and the recovered fraction $1-S-I$,
@@ -142,7 +147,7 @@ theorem_wanted masterEquation {V Ω : ℕ → Type*} [∀ n, MeasurableSpace (Ω
     {G : ∀ n, SimpleGraph (V n)} [∀ n, (G n).LocallyFinite] (hG : ∀ n, 1 ≤ n → (G n).IsTree)
     (hreg : ∀ n, 1 ≤ n → (G n).IsRegularOfDegree (n + 1)) {P : ∀ n, Measure (Ω n)}
     [∀ n, IsProbabilityMeasure (P n)] {d : ∀ n, SIRData (V n) (Ω n)} {p : ℝ} (hp₀ : 0 ≤ p)
-    (hp₁ : p < 1) {rate selfRate : ℝ → ℝ} (hrate : Measurable rate) (hrate₀ : ∀ t, 0 ≤ rate t)
+    (hp₁ : p ≤ 1) {rate selfRate : ℝ → ℝ} (hrate : Measurable rate) (hrate₀ : ∀ t, 0 ≤ rate t)
     (hrate₁ : BddAbove (range rate)) (hself : Measurable selfRate)
     (hself₀ : ∀ t, 0 ≤ selfRate t) (hself₁ : BddAbove (range selfRate)) {ρ : Measure ℝ≥0∞}
     [IsProbabilityMeasure ρ] (hρ : IsAbsContPlusDiscrete ρ)
@@ -152,8 +157,11 @@ theorem_wanted masterEquation {V Ω : ℕ → Type*} [∀ n, MeasurableSpace (Ω
       (fun k => (P (σ k)).real
         {ω | ENNReal.ofReal t < (d (σ k)).infectionTime (G (σ k)) (x (σ k)) ω})
       atTop (𝓝 (S t))) :
-    S 0 = 1 - p ∧ ∀ t : ℝ, 0 ≤ t →
-      Real.log (S t / S 0) = -(∫ u in (0 : ℝ)..t, selfRate u) -
-        ∫ u in (0 : ℝ)..t, (1 - S u) * infectiousness rate ρ (t - u)
+    S 0 = 1 - p ∧
+      (∀ t : ℝ, 0 ≤ t → S t = S 0 * Real.exp (-(∫ u in (0 : ℝ)..t, selfRate u) -
+        ∫ u in (0 : ℝ)..t, (1 - S u) * infectiousness rate ρ (t - u))) ∧
+      (p < 1 → ∀ t : ℝ, 0 ≤ t →
+        Real.log (S t / S 0) = -(∫ u in (0 : ℝ)..t, selfRate u) -
+          ∫ u in (0 : ℝ)..t, (1 - S u) * infectiousness rate ρ (t - u))
 
 end WantedExt.Biology.Epidemiology.HomogeneousTreeSIRWanted

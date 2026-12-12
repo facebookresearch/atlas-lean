@@ -625,9 +625,14 @@ infection and $\gamma_t=\varepsilon e^{-\mu t}$:
 $$\log\frac{S_t}{S_0}=-\int_0^t(1-S_u)\,\varepsilon e^{-\mu(t-u)}\,du\qquad(t\ge0).$$
 
 Then, with the infected fraction $I$ of `kermackMcKendrickInfected` and the recovered fraction
-$R=1-S-I$, $S_0+I_0=1$, $R_0=0$, and for every $t>0$
+$R=1-S-I$, $S_0+I_0=1$, $R_0=0$, and for every $t\ge0$ (derivatives within $[0,\infty)$, so
+right derivatives at $t=0$ and ordinary derivatives for $t>0$)
 
 $$S'_t=-\varepsilon S_tI_t,\qquad I'_t=\varepsilon S_tI_t-\mu I_t,\qquad R'_t=\mu I_t .$$
+
+This is the direction the source derives, from the master equation to the Kermack–McKendrick
+equations; the converse and the general recovery kernels $\beta$ of the source's Section 3.2.2
+are not stated here.
 
 Source: Gairat and Shcherbakov, arXiv:2005.04743v5, Section 3.2.2, Example 2 and Remark 10,
 equations (30) and (36)–(39); the proof here differentiates the closed forms of $S$ and $I$
@@ -638,12 +643,13 @@ theorem masterEquation_kermackMcKendrick {ε μ : ℝ} {S : ℝ → ℝ} (hS : C
       -∫ u in (0 : ℝ)..t, (1 - S u) * (ε * Real.exp (-μ * (t - u)))) :
     S 0 + kermackMcKendrickInfected μ S 0 = 1 ∧
       1 - S 0 - kermackMcKendrickInfected μ S 0 = 0 ∧
-      ∀ t, 0 < t →
-        HasDerivAt S (-ε * S t * kermackMcKendrickInfected μ S t) t ∧
-        HasDerivAt (kermackMcKendrickInfected μ S)
-          (ε * S t * kermackMcKendrickInfected μ S t - μ * kermackMcKendrickInfected μ S t) t ∧
-        HasDerivAt (fun t => 1 - S t - kermackMcKendrickInfected μ S t)
-          (μ * kermackMcKendrickInfected μ S t) t := by
+      ∀ t, 0 ≤ t →
+        HasDerivWithinAt S (-ε * S t * kermackMcKendrickInfected μ S t) (Ici 0) t ∧
+        HasDerivWithinAt (kermackMcKendrickInfected μ S)
+          (ε * S t * kermackMcKendrickInfected μ S t - μ * kermackMcKendrickInfected μ S t)
+          (Ici 0) t ∧
+        HasDerivWithinAt (fun t => 1 - S t - kermackMcKendrickInfected μ S t)
+          (μ * kermackMcKendrickInfected μ S t) (Ici 0) t := by
   set I := kermackMcKendrickInfected μ S with hI
   set K₁ : ℝ → ℝ := fun t => ∫ u in (0 : ℝ)..t, Real.exp ((μ - 0) * u) * (1 - S u) with hK₁
   set K₂ : ℝ → ℝ := fun t => ∫ u in (0 : ℝ)..t, Real.exp ((μ - 0) * u) * S u ^ 1 with hK₂
@@ -717,20 +723,53 @@ theorem masterEquation_kermackMcKendrick {ε μ : ℝ} {S : ℝ → ℝ} (hS : C
     linear_combination (ε * (Real.exp (-μ * t) * -μ * K₁ t +
         Real.exp (-μ * t) * (Real.exp ((μ - 0) * t) * (1 - S t)))) * hSt +
       (ε * S t ^ 2) * hinv t + (ε * S t * Real.exp (-μ * t)) * hs
-  refine ⟨by rw [hI0]; ring, by rw [hI0]; ring, fun t ht => ?_⟩
-  have hId : HasDerivAt I (ε * S t * I t - μ * I t) t := by
-    have hfun : I = fun t => Real.exp (-μ * t) - S t + μ * (Real.exp (-μ * t) * K₂ t) :=
-      funext hIeq
+  have hfun : I = fun t => Real.exp (-μ * t) - S t + μ * (Real.exp (-μ * t) * K₂ t) :=
+    funext hIeq
+  have hId : ∀ t, 0 < t → HasDerivAt I (ε * S t * I t - μ * I t) t := by
+    intro t ht
     rw [hfun]
     have hd := (((hexp (-μ) t).sub (hSd t ht)).add
       (((hexp (-μ) t).mul (hK₂' t ht)).const_mul μ))
     refine hd.congr_deriv ?_
     rw [hIeq t]
     linear_combination μ * S t * hinv t
-  exact ⟨hSd t ht, hId, by
-    refine (((hasDerivAt_const t (1 : ℝ)).sub (hSd t ht)).sub hId).congr_deriv ?_
-    ring⟩
-
+  -- Right derivatives at `0`.
+  have hK₁0 : HasDerivWithinAt K₁ (Real.exp ((μ - 0) * 0) * (1 - S 0)) (Ici 0) 0 := by
+    refine intervalIntegral.integral_hasDerivWithinAt_right (t := Ioi 0)
+      IntervalIntegrable.refl ?_ ((hc₁ 0 self_mem_Ici).mono Ioi_subset_Ici_self)
+    exact (hc₁.mono Ioi_subset_Ici_self).stronglyMeasurableAtFilter_nhdsWithin measurableSet_Ioi 0
+  have hK₂0 : HasDerivWithinAt K₂ (Real.exp ((μ - 0) * 0) * S 0 ^ 1) (Ici 0) 0 := by
+    have hc₂ := continuousOn_kernel (c := μ) (lam := 0) (n := 1) hS
+    refine intervalIntegral.integral_hasDerivWithinAt_right (t := Ioi 0)
+      IntervalIntegrable.refl ?_ ((hc₂ 0 self_mem_Ici).mono Ioi_subset_Ici_self)
+    exact (hc₂.mono Ioi_subset_Ici_self).stronglyMeasurableAtFilter_nhdsWithin measurableSet_Ioi 0
+  have hSd0 : HasDerivWithinAt S (-ε * S 0 * I 0) (Ici 0) 0 := by
+    have hd := (((((hexp (-μ) 0).hasDerivWithinAt.mul hK₁0).const_mul (-ε)).exp).const_mul (S 0))
+    refine (hd.congr (fun x hx => hSeq x hx) (hSeq 0 le_rfl)).congr_deriv ?_
+    have hSt := hSeq 0 le_rfl
+    have hs : μ * (K₁ 0 + K₂ 0) = Real.exp ((μ - 0) * 0) - 1 := by
+      rw [sub_zero]
+      exact hsum 0 le_rfl
+    rw [hIeq 0]
+    linear_combination (ε * (Real.exp (-μ * 0) * -μ * K₁ 0 +
+        Real.exp (-μ * 0) * (Real.exp ((μ - 0) * 0) * (1 - S 0)))) * hSt +
+      (ε * S 0 ^ 2) * hinv 0 + (ε * S 0 * Real.exp (-μ * 0)) * hs
+  have hId0 : HasDerivWithinAt I (ε * S 0 * I 0 - μ * I 0) (Ici 0) 0 := by
+    rw [hfun]
+    have hd := (((hexp (-μ) 0).hasDerivWithinAt.sub hSd0).add
+      (((hexp (-μ) 0).hasDerivWithinAt.mul hK₂0).const_mul μ))
+    refine hd.congr_deriv ?_
+    rw [hIeq 0]
+    linear_combination μ * S 0 * hinv 0
+  refine ⟨by rw [hI0]; ring, by rw [hI0]; ring, fun t ht => ?_⟩
+  have key : HasDerivWithinAt S (-ε * S t * I t) (Ici 0) t ∧
+      HasDerivWithinAt I (ε * S t * I t - μ * I t) (Ici 0) t := by
+    rcases ht.eq_or_lt with rfl | ht'
+    · exact ⟨hSd0, hId0⟩
+    · exact ⟨(hSd t ht').hasDerivWithinAt, (hId t ht').hasDerivWithinAt⟩
+  refine ⟨key.1, key.2, ?_⟩
+  refine (((hasDerivWithinAt_const t (Ici 0) (1 : ℝ)).sub key.1).sub key.2).congr_deriv ?_
+  ring
 
 /-- **The master equation with exponential recovery solves the Kermack–McKendrick system.**
 Under the hypotheses of `masterEquation_kermackMcKendrick`, for every $a>0$ the susceptible,
@@ -738,8 +777,8 @@ infected and recovered fractions observed from time $a$ on, $t\mapsto(S_{t+a},I_
 solve the Kermack–McKendrick SIR system (`MathlibExt.Biology.Epidemiology.SIR.IsSolution`) with
 transmission rate $\varepsilon$, removal rate $\mu$ and population size $1$. The shift is needed
 because `IsSolution` asks for two-sided derivatives at every $t\ge0$, while $S$ is only
-constrained on $[0,\infty)$; `masterEquation_kermackMcKendrick` gives the equations at every
-$t>0$.
+constrained on $[0,\infty)$; `masterEquation_kermackMcKendrick` gives the equations on all of
+$[0,\infty)$, with right derivatives at $0$.
 
 Source: Gairat and Shcherbakov, arXiv:2005.04743v5, Section 3.2.2, Example 2, equations
 (36)–(38). -/
@@ -752,11 +791,12 @@ theorem masterEquation_isSolution {ε μ : ℝ} {S : ℝ → ℝ} (hS : Continuo
       (fun t => kermackMcKendrickInfected μ S (t + a))
       (fun t => 1 - S (t + a) - kermackMcKendrickInfected μ S (t + a)) := by
   have h := (masterEquation_kermackMcKendrick hS hpos hmaster).2.2
-  refine ⟨fun t ht => ?_, fun t ht => ?_, fun t ht => ?_⟩
-  · refine ((h (t + a) (by linarith)).1.comp_add_const t a).congr_deriv ?_
+  refine ⟨fun t ht => ?_, fun t ht => ?_, fun t ht => ?_⟩ <;>
+    have hn : Ici (0 : ℝ) ∈ 𝓝 (t + a) := Ici_mem_nhds (by linarith)
+  · refine (((h (t + a) (by linarith)).1.hasDerivAt hn).comp_add_const t a).congr_deriv ?_
     ring
-  · refine ((h (t + a) (by linarith)).2.1.comp_add_const t a).congr_deriv ?_
+  · refine (((h (t + a) (by linarith)).2.1.hasDerivAt hn).comp_add_const t a).congr_deriv ?_
     ring
-  · exact (h (t + a) (by linarith)).2.2.comp_add_const t a
+  · exact ((h (t + a) (by linarith)).2.2.hasDerivAt hn).comp_add_const t a
 
 end Domains.Biology.Epidemiology.HomogeneousTreeSIR
