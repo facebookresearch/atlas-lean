@@ -34,16 +34,9 @@ This is a property of the fixed model on the whole real line, not a claim about
 the range of currents attainable at a physical electrode. For equal coefficients
 there is an [explicit inverse](symmetric-butler-volmer-inverse.md).
 
-## Depends on
+## Proof sketch
 
-- [Butler–Volmer equation](butler-volmer-equation.md)
-
-## Proof depends on
-
-- [Regularity of the real exponential](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/cont-diff-exp.md)
-- [Growth of the real exponential at positive infinity](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/tendsto-exp-at-top.md)
-- [Mean value theorem for real functions](../../../Analysis/real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md)
-- [Intermediate value theorem](../../../Analysis/real-functions/continuity-and-functional-equations/continuity-on-intervals/intermediate-value-theorem.md)
+The current is a combination of exponentials of affine functions of $\eta$, so [the smoothness of the exponential](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/cont-diff-exp.md) makes it infinitely differentiable. Its derivative $j_0nf\bigl(\alpha_a e^{\alpha_a nf\eta}+\alpha_c e^{-\alpha_c nf\eta}\bigr)$ is positive, so by the [mean value theorem](../../../Analysis/real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md) it is strictly increasing. Moreover $j(\eta)\ge j_0\bigl(e^{\alpha_a nf\eta}-1\bigr)$ for $\eta\ge0$ and $j(\eta)\le j_0\bigl(1-e^{-\alpha_c nf\eta}\bigr)$ for $\eta\le0$, so the [growth of the exponential](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/tendsto-exp-at-top.md) gives both limits, and the [intermediate value theorem](../../../Analysis/real-functions/continuity-and-functional-equations/continuity-on-intervals/intermediate-value-theorem.md) gives surjectivity. The signs follow from $j(0)=0$ and strict increase.
 
 ## Sources
 
