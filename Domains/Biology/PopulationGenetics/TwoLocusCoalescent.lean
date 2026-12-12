@@ -233,6 +233,36 @@ def twoLocusDenom (ρ : ℝ) : ℝ := ρ ^ 2 + 13 * ρ + 18
 theorem twoLocusDenom_pos {ρ : ℝ} (hρ : 0 ≤ ρ) : 0 < twoLocusDenom ρ := by
   unfold twoLocusDenom; positivity
 
+/-- **Solving the interior rows of `twoLocusRate ρ`.** If `m bothCoalesced = 0`,
+`m aCoalesced + m bCoalesced = s` and `(twoLocusRate ρ *ᵥ m) i = -c` for
+`i = linked, partlySplit, split`, then `twoLocusDenom ρ * (m i - c)` equals
+`(ρ² / 2 + 6 ρ) (s - c)`, `(ρ² + 13 ρ + 12) / 2 · (s - c)` and `(ρ² + 13 ρ + 14) / 2 · (s - c)`
+at these three states respectively. -/
+private theorem solve_interior {ρ c s : ℝ} {m : TwoLocusState → ℝ}
+    (hz : m bothCoalesced = 0) (hab : m aCoalesced + m bCoalesced = s)
+    (hL : (twoLocusRate ρ *ᵥ m) linked = -c) (hP : (twoLocusRate ρ *ᵥ m) partlySplit = -c)
+    (hS : (twoLocusRate ρ *ᵥ m) split = -c) :
+    twoLocusDenom ρ * (m linked - c) = (ρ ^ 2 / 2 + 6 * ρ) * (s - c) ∧
+      twoLocusDenom ρ * (m partlySplit - c) = (ρ ^ 2 + 13 * ρ + 12) / 2 * (s - c) ∧
+      twoLocusDenom ρ * (m split - c) = (ρ ^ 2 + 13 * ρ + 14) / 2 * (s - c) := by
+  simp only [mulVec_linked, mulVec_partlySplit, mulVec_split, add_assoc, hz, hab] at hL hP hS
+  unfold twoLocusDenom
+  refine ⟨?_, ?_, ?_⟩
+  · linear_combination (-(ρ + 18)) * hL + (-6 * ρ) * hP + (-(ρ ^ 2 / 2)) * hS
+  · linear_combination (-6) * hL + (-(6 * ρ + 6)) * hP + (-(ρ * (ρ + 1) / 2)) * hS
+  · linear_combination (-4) * hL + (-(4 * ρ + 4)) * hP + (-(ρ ^ 2 / 2 + 5 * ρ / 2 + 3)) * hS
+
+/-- For `ρ ≥ 0`, if `m bothCoalesced = 0`, `m aCoalesced + m bCoalesced = c` and
+`(twoLocusRate ρ *ᵥ m) i = -c` for `i = linked, partlySplit, split`, then `m i = c` for these
+three states. -/
+private theorem eq_of_interior {ρ c : ℝ} (hρ : 0 ≤ ρ) {m : TwoLocusState → ℝ}
+    (hz : m bothCoalesced = 0) (hab : m aCoalesced + m bCoalesced = c)
+    (hL : (twoLocusRate ρ *ᵥ m) linked = -c) (hP : (twoLocusRate ρ *ᵥ m) partlySplit = -c)
+    (hS : (twoLocusRate ρ *ᵥ m) split = -c) :
+    m linked = c ∧ m partlySplit = c ∧ m split = c := by
+  have hd := (twoLocusDenom_pos hρ).ne'
+  simpa [sub_self, hd, sub_eq_zero] using solve_interior hz hab hL hP hS
+
 /-- **Mean coalescence time at locus `A`.** For `ρ ≥ 0`, the backward equations of `E_i T_A`
 (`m i = 0` where `A` has coalesced, `(Q m) i = -1` elsewhere) force `m i = 1` in every state where
 `A` has not coalesced: locus `A` alone is Kingman's coalescent of two genes. -/
@@ -240,64 +270,30 @@ theorem eq_one_of_meanTimeA {ρ : ℝ} (hρ : 0 ≤ ρ) {m : TwoLocusState → �
     (h0 : ∀ i, coalescedA i = true → m i = 0)
     (h : ∀ i, coalescedA i = false → (twoLocusRate ρ *ᵥ m) i = -1) :
     ∀ i, coalescedA i = false → m i = 1 := by
-  have hd := twoLocusDenom_pos hρ
   have h1 := h0 aCoalesced rfl
   have h2 := h0 bothCoalesced rfl
-  have hL := h linked rfl
-  have hP := h partlySplit rfl
-  have hS := h split rfl
   have hB := h bCoalesced rfl
-  rw [mulVec_linked] at hL
-  rw [mulVec_partlySplit] at hP
-  rw [mulVec_split] at hS
-  rw [mulVec_bCoalesced] at hB
-  rw [h1, h2] at *
+  rw [mulVec_bCoalesced, h2] at hB
   have hb : m bCoalesced = 1 := by linarith
-  rw [hb] at hP hS
-  unfold twoLocusDenom at hd
+  obtain ⟨hL, hP, hS⟩ := eq_of_interior hρ h2 (by rw [h1, hb, zero_add]) (h linked rfl)
+    (h partlySplit rfl) (h split rfl)
   intro i hi
-  cases i
-  · refine eq_of_sub_eq_zero ((mul_eq_zero.1 ?_).resolve_left hd.ne')
-    linear_combination (-(ρ + 18)) * hL + (-6 * ρ) * hP + (-(ρ ^ 2 / 2)) * hS
-  · refine eq_of_sub_eq_zero ((mul_eq_zero.1 ?_).resolve_left hd.ne')
-    linear_combination (-6) * hL + (-(6 * ρ + 6)) * hP + (-(ρ * (ρ + 1) / 2)) * hS
-  · refine eq_of_sub_eq_zero ((mul_eq_zero.1 ?_).resolve_left hd.ne')
-    linear_combination (-4) * hL + (-(4 * ρ + 4)) * hP + (-(ρ ^ 2 / 2 + 5 * ρ / 2 + 3)) * hS
-  · simp [coalescedA] at hi
-  · exact hb
-  · simp [coalescedA] at hi
+  cases i <;> first | assumption | simp [coalescedA] at hi
 
 /-- **Mean coalescence time at locus `B`** (the mirror image of `eq_one_of_meanTimeA`). -/
 theorem eq_one_of_meanTimeB {ρ : ℝ} (hρ : 0 ≤ ρ) {m : TwoLocusState → ℝ}
     (h0 : ∀ i, coalescedB i = true → m i = 0)
     (h : ∀ i, coalescedB i = false → (twoLocusRate ρ *ᵥ m) i = -1) :
     ∀ i, coalescedB i = false → m i = 1 := by
-  have hd := twoLocusDenom_pos hρ
   have h1 := h0 bCoalesced rfl
   have h2 := h0 bothCoalesced rfl
-  have hL := h linked rfl
-  have hP := h partlySplit rfl
-  have hS := h split rfl
   have hA := h aCoalesced rfl
-  rw [mulVec_linked] at hL
-  rw [mulVec_partlySplit] at hP
-  rw [mulVec_split] at hS
-  rw [mulVec_aCoalesced] at hA
-  rw [h1, h2] at *
+  rw [mulVec_aCoalesced, h2] at hA
   have ha : m aCoalesced = 1 := by linarith
-  rw [ha] at hP hS
-  unfold twoLocusDenom at hd
+  obtain ⟨hL, hP, hS⟩ := eq_of_interior hρ h2 (by rw [h1, ha, add_zero]) (h linked rfl)
+    (h partlySplit rfl) (h split rfl)
   intro i hi
-  cases i
-  · refine eq_of_sub_eq_zero ((mul_eq_zero.1 ?_).resolve_left hd.ne')
-    linear_combination (-(ρ + 18)) * hL + (-6 * ρ) * hP + (-(ρ ^ 2 / 2)) * hS
-  · refine eq_of_sub_eq_zero ((mul_eq_zero.1 ?_).resolve_left hd.ne')
-    linear_combination (-6) * hL + (-(6 * ρ + 6)) * hP + (-(ρ * (ρ + 1) / 2)) * hS
-  · refine eq_of_sub_eq_zero ((mul_eq_zero.1 ?_).resolve_left hd.ne')
-    linear_combination (-4) * hL + (-(4 * ρ + 4)) * hP + (-(ρ ^ 2 / 2 + 5 * ρ / 2 + 3)) * hS
-  · exact ha
-  · simp [coalescedB] at hi
-  · simp [coalescedB] at hi
+  cases i <;> first | assumption | simp [coalescedB] at hi
 
 /-- **Second moment of `T_A`.** If `m` solves the mean equations of `eq_one_of_meanTimeA` and
 `g` the second-moment equations (`g i = 0` where `A` has coalesced, `(Q g) i = -2 m i`
@@ -310,32 +306,17 @@ theorem eq_two_of_secondMomentA {ρ : ℝ} (hρ : 0 ≤ ρ) {m g : TwoLocusState
     (hg : ∀ i, coalescedA i = false → (twoLocusRate ρ *ᵥ g) i = -2 * m i) :
     ∀ i, coalescedA i = false → g i = 2 := by
   have hm1 := eq_one_of_meanTimeA hρ hm0 hm
-  have hd := twoLocusDenom_pos hρ
   have h1 := hg0 aCoalesced rfl
   have h2 := hg0 bothCoalesced rfl
-  have hL := hg linked rfl
-  have hP := hg partlySplit rfl
-  have hS := hg split rfl
   have hB := hg bCoalesced rfl
-  rw [mulVec_linked, hm1 linked rfl] at hL
-  rw [mulVec_partlySplit, hm1 partlySplit rfl] at hP
-  rw [mulVec_split, hm1 split rfl] at hS
-  rw [mulVec_bCoalesced, hm1 bCoalesced rfl] at hB
-  simp only [h1, h2] at hL hP hS hB
+  rw [mulVec_bCoalesced, hm1 bCoalesced rfl, h2] at hB
   have hb : g bCoalesced = 2 := by linarith
-  rw [hb] at hP hS
-  unfold twoLocusDenom at hd
+  have hgi : ∀ i, coalescedA i = false → (twoLocusRate ρ *ᵥ g) i = -2 := fun i hi => by
+    rw [hg i hi, hm1 i hi, mul_one]
+  obtain ⟨hL, hP, hS⟩ := eq_of_interior hρ h2 (by rw [h1, hb, zero_add]) (hgi linked rfl)
+    (hgi partlySplit rfl) (hgi split rfl)
   intro i hi
-  cases i
-  · refine eq_of_sub_eq_zero ((mul_eq_zero.1 ?_).resolve_left hd.ne')
-    linear_combination (-(ρ + 18)) * hL + (-6 * ρ) * hP + (-(ρ ^ 2 / 2)) * hS
-  · refine eq_of_sub_eq_zero ((mul_eq_zero.1 ?_).resolve_left hd.ne')
-    linear_combination (-6) * hL + (-(6 * ρ + 6)) * hP + (-(ρ * (ρ + 1) / 2)) * hS
-  · refine eq_of_sub_eq_zero ((mul_eq_zero.1 ?_).resolve_left hd.ne')
-    linear_combination (-4) * hL + (-(4 * ρ + 4)) * hP + (-(ρ ^ 2 / 2 + 5 * ρ / 2 + 3)) * hS
-  · simp [coalescedA] at hi
-  · exact hb
-  · simp [coalescedA] at hi
+  cases i <;> first | assumption | simp [coalescedA] at hi
 
 /-- The covariance `Cov(T_A, T_B) = (ρ + 18) / (ρ² + 13 ρ + 18)` of the coalescence times at two
 loci of two sequences sampled linked (Hudson 1983; Kaplan & Hudson 1985). -/
@@ -361,23 +342,20 @@ theorem covariance_of_productMoment {ρ : ℝ} (hρ : 0 ≤ ρ) {mA mB f : TwoLo
   have hA1 := eq_one_of_meanTimeA hρ hA0 hA
   have hB1 := eq_one_of_meanTimeB hρ hB0 hB
   have hd := twoLocusDenom_pos hρ
-  have h1 := hf0 aCoalesced rfl
-  have h2 := hf0 bCoalesced rfl
-  have h3 := hf0 bothCoalesced rfl
-  have hL := hf linked rfl
-  have hP := hf partlySplit rfl
-  have hS := hf split rfl
-  rw [mulVec_linked, hA1 linked rfl, hB1 linked rfl] at hL
-  rw [mulVec_partlySplit, hA1 partlySplit rfl, hB1 partlySplit rfl] at hP
-  rw [mulVec_split, hA1 split rfl, hB1 split rfl] at hS
-  simp only [h1, h2, h3] at hL hP hS
+  have hfi : ∀ i, (coalescedA i || coalescedB i) = false → (twoLocusRate ρ *ᵥ f) i = -2 :=
+    fun i hi => by
+      rw [hf i hi, hA1 i (Bool.or_eq_false_iff.1 hi).1, hB1 i (Bool.or_eq_false_iff.1 hi).2]
+      norm_num
+  obtain ⟨hL, hP, hS⟩ := solve_interior (hf0 bothCoalesced rfl)
+    (by rw [hf0 aCoalesced rfl, hf0 bCoalesced rfl, add_zero]) (hfi linked rfl)
+    (hfi partlySplit rfl) (hfi split rfl)
   rw [hA1 linked rfl, hB1 linked rfl, hA1 partlySplit rfl, hB1 partlySplit rfl, hA1 split rfl,
     hB1 split rfl, twoLocusCov, eq_div_iff hd.ne', eq_div_iff hd.ne', eq_div_iff hd.ne']
-  unfold twoLocusDenom
+  unfold twoLocusDenom at hL hP hS ⊢
   refine ⟨?_, ?_, ?_⟩
-  · linear_combination (-(ρ + 18)) * hL + (-6 * ρ) * hP + (-(ρ ^ 2 / 2)) * hS
-  · linear_combination (-6) * hL + (-(6 * ρ + 6)) * hP + (-(ρ * (ρ + 1) / 2)) * hS
-  · linear_combination (-4) * hL + (-(4 * ρ + 4)) * hP + (-(ρ ^ 2 / 2 + 5 * ρ / 2 + 3)) * hS
+  · linear_combination hL
+  · linear_combination hP
+  · linear_combination hS
 
 /-- The explicit solution of the product-moment equations: `1 + Cov` in the three states where
 neither locus has coalesced, `0` elsewhere. -/

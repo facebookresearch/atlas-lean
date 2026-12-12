@@ -141,16 +141,31 @@ theorem sum_prob_mul_wrightFisher (M : ℕ) (i : Fin (M + 1)) :
   rw [Fin.sum_univ_eq_sum_range (fun j => (M.choose j : ℝ) * (bernstein.z i : ℝ) ^ j *
     (1 - (bernstein.z i : ℝ)) ^ (M - j) * (j : ℝ)), sum_binomial_mul, mul_z]
 
-/-- Martingale property of the allele count (`t` steps): `∑ j, P^t(i, j) j = i`. -/
-theorem sum_matPow_mul_wrightFisher (M t : ℕ) (i : Fin (M + 1)) :
-    ∑ j, (wrightFisher M).matPow t i j * ((j : ℕ) : ℝ) = (i : ℕ) := by
+/-- A right eigenvector of `P` is a right eigenvector of every power. -/
+private lemma eigen_power {M : ℕ} (P : StochasticMatrix M)
+    (f : Fin (M + 1) → ℝ) (a : ℝ)
+    (h : ∀ i, ∑ j, P.prob i j * f j = a * f i) (t : ℕ)
+    (i : Fin (M + 1)) : ∑ j, P.matPow t i j * f j = a ^ t * f i := by
+  classical
   induction t generalizing i with
   | zero => simp [StochasticMatrix.matPow]
   | succ t ih =>
-    simp only [StochasticMatrix.matPow, sum_mul]
+    simp only [StochasticMatrix.matPow, sum_mul, mul_assoc]
     rw [sum_comm]
-    simp only [mul_assoc, ← mul_sum, ih]
-    exact sum_prob_mul_wrightFisher M i
+    simp_rw [← mul_sum, ih]
+    calc
+      ∑ k, P.prob i k * (a ^ t * f k) = a ^ t * ∑ k, P.prob i k * f k := by
+        rw [mul_sum]
+        apply sum_congr rfl
+        intro k _
+        ring
+      _ = a ^ (t + 1) * f i := by rw [h, pow_succ]; ring
+
+/-- Martingale property of the allele count (`t` steps): `∑ j, P^t(i, j) j = i`. -/
+theorem sum_matPow_mul_wrightFisher (M t : ℕ) (i : Fin (M + 1)) :
+    ∑ j, (wrightFisher M).matPow t i j * ((j : ℕ) : ℝ) = (i : ℕ) := by
+  simpa using eigen_power (wrightFisher M) (fun j => ((j : ℕ) : ℝ)) 1
+    (fun i => by simpa using sum_prob_mul_wrightFisher M i) t i
 
 /-- The state `0` (allele `A` lost) is absorbing. -/
 theorem wrightFisher_prob_zero_zero (M : ℕ) : (wrightFisher M).prob 0 0 = 1 := by
@@ -190,26 +205,6 @@ theorem sum_prob_mul_heterozygosity (M : ℕ) (i : Fin (M + 1)) :
     ← hx, hx, coe_z]
   field_simp
   ring
-
-/-- A right eigenvector of `P` is a right eigenvector of every power. -/
-private lemma eigen_power {M : ℕ} (P : StochasticMatrix M)
-    (f : Fin (M + 1) → ℝ) (a : ℝ)
-    (h : ∀ i, ∑ j, P.prob i j * f j = a * f i) (t : ℕ)
-    (i : Fin (M + 1)) : ∑ j, P.matPow t i j * f j = a ^ t * f i := by
-  classical
-  induction t generalizing i with
-  | zero => simp [StochasticMatrix.matPow]
-  | succ t ih =>
-    simp only [StochasticMatrix.matPow, sum_mul, mul_assoc]
-    rw [sum_comm]
-    simp_rw [← mul_sum, ih]
-    calc
-      ∑ k, P.prob i k * (a ^ t * f k) = a ^ t * ∑ k, P.prob i k * f k := by
-        rw [mul_sum]
-        apply sum_congr rfl
-        intro k _
-        ring
-      _ = a ^ (t + 1) * f i := by rw [h, pow_succ]; ring
 
 /-- Heterozygosity decays geometrically (Ewens 2004, ch. 3):
 `∑ j, P^t(i, j) H(j) = (1 - 1/M)^t H(i)`. For `M = 0` both sides are `0` because `H ≡ 0`

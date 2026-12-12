@@ -56,32 +56,11 @@ private theorem sup'_mul_nonneg {α : Type*} {actions : Finset α} {hne : action
 private theorem diag_post_eq {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
     {α : Type*} (p : Ω → ℝ) (U : α → Ω → ℝ) (a : α) (e : Ω) :
     (∑ ω, (if e = ω then p ω else 0) * U a ω) = p e * U a e := by
-  have h1 : ∀ b ∈ Finset.univ, b ≠ e → ((if e = b then p b else 0) * U a b) = 0 := by
-    intro b _ hb_ne
-    have h_not : ¬ e = b := fun h_eq => hb_ne (Eq.symm h_eq)
-    simp [h_not]
-  have h2 : e ∉ Finset.univ → ((if e = e then p e else 0) * U a e) = 0 := by
-    intro h_contra
-    exact False.elim (h_contra (Finset.mem_univ e))
-  have h_eq := Finset.sum_eq_single (s := Finset.univ)
-    (f := fun ω => (if e = ω then p ω else 0) * U a ω) e h1 h2
-  simp only at h_eq
-  rw [h_eq]
-  simp
+  simp [ite_mul]
 
 private theorem diag_commit_inner {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
     {α : Type*} (p : Ω → ℝ) (U : α → Ω → ℝ) (a : α) (ω : Ω) :
     (∑ e : Ω, (if e = ω then p ω else 0) * U a ω) = p ω * U a ω := by
-  have h1 : ∀ b ∈ Finset.univ, b ≠ ω → ((if b = ω then p ω else 0) * U a ω) = 0 := by
-    intro b _ hb_ne
-    simp [hb_ne]
-  have h2 : ω ∉ Finset.univ → ((if ω = ω then p ω else 0) * U a ω) = 0 := by
-    intro h_contra
-    exact False.elim (h_contra (Finset.mem_univ ω))
-  have h_eq := Finset.sum_eq_single (s := Finset.univ)
-    (f := fun e => (if e = ω then p ω else 0) * U a ω) ω h1 h2
-  simp only at h_eq
-  rw [h_eq]
   simp
 
 /-- With nonnegative state weights `p` and diagonal evidence weights, the gain from information is

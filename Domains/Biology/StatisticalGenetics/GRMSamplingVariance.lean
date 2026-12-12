@@ -258,6 +258,21 @@ private theorem tendsto_variance_formula {l : Filter ℝ}
 
 /-! ### The statement -/
 
+omit [IsProbabilityMeasure μ] in
+/-- The average `(∑ s, X s) / M` of `M` pairwise independent square-integrable random variables
+`X s` (`s : Fin M`) of variance `1` has variance `1 / M` (both sides are `0` when `M = 0`). -/
+private theorem variance_average_of_pairwise_indepFun {M : ℕ} (X : Fin M → Ω → ℝ)
+    (hmem : ∀ s, MemLp (X s) 2 μ) (hvar : ∀ s, Var[X s; μ] = 1)
+    (hpair : Pairwise fun s t => X s ⟂ᵢ[μ] X t) :
+    Var[fun ω => (∑ s, X s ω) / M; μ] = 1 / M := by
+  simp_rw [div_eq_inv_mul, ← Finset.sum_apply]
+  rw [variance_const_mul,
+    IndepFun.variance_sum (fun s _ => hmem s) (fun s _ t _ hst => hpair hst)]
+  rcases eq_or_ne (M : ℝ) 0 with h | h
+  · simp [h]
+  · field_simp
+    simp [hvar]
+
 /-- **Sampling variance of single-SNP genetic relationships** (Yang et al. 2010, Online Methods).
 Let `D s` (`s : Fin M`) be identity-by-descent models (`IBDModel`) of `M` SNPs for the same
 individuals `Fin N` on one probability space, SNP `s` having allele frequency `p s ∈ (0, 1)`,
@@ -308,11 +323,6 @@ theorem relationship_sampling_variance {N M : ℕ} (D : Fin M → IBDModel μ (F
     rfl
   have hWsq : ∀ s ω i, W ω i s ^ 2 = (D s).grm i i ω := fun s ω i => by
     rw [sq, hWW]
-  have hfinal : ((M : ℝ)⁻¹) ^ 2 * ∑ _s : Fin M, (1 : ℝ) = 1 / M := by
-    rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, mul_one]
-    rcases eq_or_ne (M : ℝ) 0 with h | h
-    · simp [h]
-    · field_simp
   refine ⟨fun s => ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩, ⟨?_, ?_⟩⟩, ⟨?_, ?_⟩, fun hind => ⟨?_, ?_⟩⟩
   · simp_rw [hWW s]
     exact integral_grm_of_indepFun (D s) (hjk s)
@@ -330,40 +340,24 @@ theorem relationship_sampling_variance {N M : ℕ} (D : Fin M → IBDModel μ (F
   · refine tendsto_variance_formula ?_ (Ioo_mem_nhdsLT zero_lt_one)
     exact ((by fun_prop : Continuous fun p : ℝ => 2 * p * (1 - p)).tendsto' 1 0
       (by norm_num)).mono_left nhdsWithin_le_nhds
-  · have hfun : (fun ω => grm (W ω) j k) = fun ω => (M : ℝ)⁻¹ * (∑ s, (D s).grm j k) ω := by
-      funext ω
-      simp only [grm, hWW, Finset.sum_apply]
-      rw [div_eq_inv_mul]
-    have hpair : Set.Pairwise (Finset.univ : Finset (Fin M)) fun s t =>
-        (D s).grm j k ⟂ᵢ[μ] (D t).grm j k := fun s _ t _ hst =>
+  · have hpair : Pairwise fun s t => (D s).grm j k ⟂ᵢ[μ] (D t).grm j k := fun s t hst =>
       (hind hst).comp
         (φ := fun z : ℝ × ℝ => (z.1 - 2 * (D s).p) * (z.2 - 2 * (D s).p) /
           (2 * (D s).p * (1 - (D s).p)))
         (ψ := fun z : ℝ × ℝ => (z.1 - 2 * (D t).p) * (z.2 - 2 * (D t).p) /
           (2 * (D t).p * (1 - (D t).p)))
         (by fun_prop) (by fun_prop)
-    rw [hfun, variance_const_mul,
-      IndepFun.variance_sum (fun s _ => memLp_grm (D s) j k) hpair]
-    simp_rw [fun s => variance_grm_of_indepFun (D s) (hj s) (hk s) (hjk s)]
-    exact hfinal
-  · have hfun : (fun ω => (∑ s, (D s).grmDiag j ω) / M) =
-        fun ω => (M : ℝ)⁻¹ * (∑ s, (D s).grmDiag j) ω := by
-      funext ω
-      rw [Finset.sum_apply, div_eq_inv_mul]
-    have hpair : Set.Pairwise (Finset.univ : Finset (Fin M)) fun s t =>
-        (D s).grmDiag j ⟂ᵢ[μ] (D t).grmDiag j := fun s _ t _ hst =>
-      (hind hst).comp
-        (φ := fun z : ℝ × ℝ => 1 + (z.1 ^ 2 - (1 + 2 * (D s).p) * z.1 + 2 * (D s).p ^ 2) /
-          (2 * (D s).p * (1 - (D s).p)))
-        (ψ := fun z : ℝ × ℝ => 1 + (z.1 ^ 2 - (1 + 2 * (D t).p) * z.1 + 2 * (D t).p ^ 2) /
-          (2 * (D t).p * (1 - (D t).p)))
-        (by fun_prop) (by fun_prop)
-    have hmem : ∀ s ∈ (Finset.univ : Finset (Fin M)), MemLp ((D s).grmDiag j) 2 μ := fun s _ =>
-      memLp_comp_genotype (D s)
-        (fun x => 1 + (x ^ 2 - (1 + 2 * (D s).p) * x + 2 * (D s).p ^ 2) /
-          (2 * (D s).p * (1 - (D s).p))) j
-    rw [hfun, variance_const_mul, IndepFun.variance_sum hmem hpair]
-    simp_rw [fun s => variance_grmDiag (D s) (hj s)]
-    exact hfinal
+    simp only [grm, hWW]
+    exact variance_average_of_pairwise_indepFun (fun s => (D s).grm j k)
+      (fun s => memLp_grm (D s) j k)
+      (fun s => variance_grm_of_indepFun (D s) (hj s) (hk s) (hjk s)) hpair
+  · let f (s : Fin M) (x : ℝ) : ℝ :=
+      1 + (x ^ 2 - (1 + 2 * (D s).p) * x + 2 * (D s).p ^ 2) / (2 * (D s).p * (1 - (D s).p))
+    have hmem : ∀ s, MemLp ((D s).grmDiag j) 2 μ := fun s => memLp_comp_genotype (D s) (f s) j
+    have hpair : Pairwise fun s t => (D s).grmDiag j ⟂ᵢ[μ] (D t).grmDiag j := fun s t hst =>
+      (hind hst).comp (φ := fun z : ℝ × ℝ => f s z.1) (ψ := fun z : ℝ × ℝ => f t z.1)
+        (by unfold f; fun_prop) (by unfold f; fun_prop)
+    exact variance_average_of_pairwise_indepFun (fun s => (D s).grmDiag j) hmem
+      (fun s => variance_grmDiag (D s) (hj s)) hpair
 
 end Domains.Biology.StatisticalGenetics.GRMSamplingVariance
