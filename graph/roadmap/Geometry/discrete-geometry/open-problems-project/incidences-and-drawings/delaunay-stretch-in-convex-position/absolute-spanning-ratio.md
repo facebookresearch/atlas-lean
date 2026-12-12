@@ -13,7 +13,7 @@ An absolute spanning ratio means that one finite constant $t\ge 1$ works for all
 
 ## Expansion
 
-Source check: verify the hypotheses of the upper-bound proof cited by Bose et al., in particular its treatment of cocircular sites, and link its proof steps. The separate [spanner theorem](../../../../../ComputerScience/computational-geometry/delaunay-triangulations/the-delaunay-triangulation-is-a-geometric-spanner.md) assumes that no four sites lie on a circle.
+Source check: verify the hypotheses of the upper-bound proof cited by Bose et al., in particular its treatment of cocircular sites, and link its proof steps. The separate [spanner theorem](../../../../../ComputerScience/computational-geometry/delaunay-triangulations/keil-gutwin-delaunay-spanner-bound.md) assumes that no four sites lie on a circle.
 
 ## Sources
 
