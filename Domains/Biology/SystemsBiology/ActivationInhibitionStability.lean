@@ -109,8 +109,9 @@ state in a possibly smaller neighborhood has a forward solution. The proof on th
 needs neither monotonicity nor sign restrictions once the two strict inequalities are given.
 
 Sources: Ponsiglione et al., *Bioengineering* 10 (2023), 835, §2.6, Theorem 1(ii), (30)–(38),
-https://doi.org/10.3390/bioengineering10070835. This is the fixed-input conclusion only;
-it does not quantify over inputs near `u` as (25b) does. -/
+https://doi.org/10.3390/bioengineering10070835, for the fixed-input trace–determinant criterion.
+Existence for all forward times is derived here from
+`LinearizedStability.exists_solution_and_decay_of_contDiffAt`. Unlike (25b), the input is fixed. -/
 theorem fixedInput_stability {α β : ℝ} {f g : State → ℝ} {u z : State} {F G : State →L[ℝ] ℝ}
     (hy : α * z 0 = u 0 + f z) (hx : β * z 1 = u 1 + g z)
     (hf : HasFDerivAt f F z) (hg : HasFDerivAt g G z)
