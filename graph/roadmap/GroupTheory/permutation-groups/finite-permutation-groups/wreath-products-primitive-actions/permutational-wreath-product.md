@@ -6,7 +6,9 @@ $$
 (h\cdot f)(i)=f(h^{-1}\cdot i).
 $$
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Action of a monoid or a group on a set](../../group-actions/group-action.md)
 - [Direct product of two groups](../../../group-basics/products-and-standard-examples/direct-product-of-groups.md)
