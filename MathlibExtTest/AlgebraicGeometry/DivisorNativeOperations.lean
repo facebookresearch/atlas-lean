@@ -26,12 +26,24 @@ example (X : Scheme.{0}) (L M : DivisorObject X) :
 -- gives the tensor of the pulled-back sections, including after restriction to a smaller open.
 example {X Y : Scheme.{0}} (f : X ⟶ Y) (L M : DivisorObject Y) (U : Y.Opens) (V : X.Opens)
     (h : V ≤ f ⁻¹ᵁ U) (s : Γ(L.module, U)) (t : Γ(M.module, U)) :
-    ((((nativeDivisors.realization.pullbackTensorData f).comparison L.module M.module).hom.val.app (op V)).hom
-      (localPullbackOn f _ U V h (localTensor L.module M.module U s t)) =
-        localTensor _ _ V (localPullbackOn f L.module U V h s) (localPullbackOn f M.module U V h t) :=
+    let e := (nativeDivisors.realization.pullbackTensorData f).comparison L.module M.module
+    (e.hom.val.app (op V)).hom (localPullbackOn f _ U V h (localTensor L.module M.module U s t)) =
+      localTensor _ _ V (localPullbackOn f L.module U V h s) (localPullbackOn f M.module U V h t) :=
   (nativeDivisors.realization.pullbackTensorData f).local_normalization _ _ U V h s t
 
--- In a tower, transport of the twice-pulled section uses the module pullback composition isomorphism.
+-- The unit section pulled back along an identity becomes the unit section again under
+-- the actual identity comparison of module sheaves.
+example (X : Scheme.{0}) :
+    (pullback nativeDivisors.landing (𝟙 X) (DivisorObject.unitObject X)).sectionMap ≫
+      (Scheme.Modules.pullbackId X).hom.app (structureModule X) = 𝟙 (structureModule X) := by
+  have h := nativeDivisors.realization.identity_module X (DivisorObject.unitObject X)
+  exact (congrArg (fun k ↦
+    (pullback nativeDivisors.landing (𝟙 X) (DivisorObject.unitObject X)).sectionMap ≫ k)
+    h.symm).trans
+      (((nativeDivisors.realization.pullbackIdentity X).hom.app
+        (DivisorObject.unitObject X)).section_eq)
+
+-- Transporting a twice-pulled section uses the module pullback composition isomorphism.
 example {X Y Z : Scheme.{0}} (f : Z ⟶ Y) (g : Y ⟶ X) (L : DivisorObject X) :
     (pullback nativeDivisors.landing f (pullback nativeDivisors.landing g L)).sectionMap ≫
       (Scheme.Modules.pullbackComp f g).hom.app L.module =
