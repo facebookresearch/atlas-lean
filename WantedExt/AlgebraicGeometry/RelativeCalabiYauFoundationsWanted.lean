@@ -56,10 +56,6 @@ def_wanted dg_category_hochschild_trace (k : Type u) [Field k] (C : DGCat k) : T
 /-- Construct the actual Connes mixed map on that same all-object bar total. -/
 def_wanted dg_category_mixed_trace (k : Type u) [Field k] (C : DGCat k) : TraceMixedModel C
 
-/-- Assemble the full source [[u]] completed product, retaining every coefficient and differential. -/
-def_wanted dg_category_negative_trace (k : Type u) [Field k] (C : DGCat k)
-    (M : TraceMixedModel C) : NegativeTraceModel M
-
 /-- A DG functor induces the fixed trace map on every actual bar tensor. -/
 def_wanted dg_category_trace_map (k : Type u) [Field k] (C D : DGCat k) (f : C ⟶ D)
     (M : TraceMixedModel C) (N : TraceMixedModel D) : TraceMapModel f M N
