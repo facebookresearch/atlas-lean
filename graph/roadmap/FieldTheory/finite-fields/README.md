@@ -6,6 +6,7 @@ Finite fields and polynomials over them: irreducible and primitive polynomials, 
 - [Permutation polynomials](permutation-polynomials/README.md)
 - [Primitive polynomials over finite fields](primitive-polynomials-over-finite-fields/README.md)
 - [Searching for irreducible polynomials over GF(2)](searching-for-irreducible-polynomials-over-gf-2/README.md)
+- [Structure of finite fields](structure-of-finite-fields/README.md)
 - [Sums of traces of irreducible quadratics](sums-of-traces-of-irreducible-quadratics/README.md)
 - [`F_{q²}ˣ / F_qˣ` is cyclic of order `q + 1`](is-cyclic-units-quotient-and-nat-card-eq.md)
 - [A square avoiding $0$, $1$ and $-1$ in a finite field](exists-sq-ne-zero-one-neg-one.md)
