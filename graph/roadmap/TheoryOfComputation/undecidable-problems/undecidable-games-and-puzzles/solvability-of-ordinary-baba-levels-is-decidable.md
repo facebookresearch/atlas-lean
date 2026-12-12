@@ -2,9 +2,9 @@
 
 A level without the hallway has finitely many reachable states, so an algorithm can decide whether it can be won.
 
-**Theorem.** Whether a [Baba Is You level](baba-is-you-levels-with-a-hallway.md) without the unbounded hallway can be won is decidable.
+**Theorem.** It is decidable whether a [Baba Is You level](baba-is-you-levels-with-a-hallway.md) without the unbounded hallway can be won, that is, whether some finite sequence of moves guarantees that the player reaches the win condition at some point, with the "Infinite Loop" and "Too Complex" screens ignored.
 
-Under the game's restrictions — at most six copies of an object on one tile and finitely many kinds of object on a finite grid — the level has boundedly many reachable states, and the question is decided by searching them.
+Under the game's restrictions — the automatic reset to six copies of an object on one tile, and finitely many distinct objects on a finite grid — the number of states reachable from a level is bounded by an exponential in its size, and the question is decided by searching them.
 
 ## Depends on
 

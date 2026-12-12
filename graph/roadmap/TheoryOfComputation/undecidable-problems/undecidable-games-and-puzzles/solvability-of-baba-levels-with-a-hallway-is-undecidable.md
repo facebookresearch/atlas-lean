@@ -4,7 +4,7 @@ Deciding whether a level of the block-pushing puzzle game Baba Is You can be won
 
 **Theorem.** The problem [baba+2](baba-is-you-levels-with-a-hallway.md) is undecidable.
 
-The reduction is from the correspondence problem with five pairs over two letters, and runs in polynomial time. The source notes that other small modifications of the game should suffice as well, for instance removing the cap on the number of copies of an object on one tile.
+The reduction is from the correspondence problem with five pairs over a binary alphabet, and runs in polynomial time.
 
 ## Depends on
 
@@ -13,7 +13,12 @@ The reduction is from the correspondence problem with five pairs over two letter
 
 ## Proof depends on
 
-- [The correspondence problem with five pairs stays undecidable over two letters](binary-correspondence-problem-with-five-pairs.md)
+- [The Post correspondence problem is undecidable for five pairs of words](../post-correspondence-problem/the-post-correspondence-problem-is-undecidable-f.md)
+- [Reducing the correspondence problem to a binary alphabet](../post-correspondence-problem/many-one-reducible-pcp-bool.md), which maps each domino in place and so keeps the number of pairs
+
+## Remarks
+
+The source's claims beyond the statement above. "It is likely that other similarly small modifications to the rules of the game could also lead to this same undecidability result. In particular, removing the cap of the number of copies of an object which may be present on one tile should enable the construction of a counter machine for a proof along the same lines as the proof that Braid is undecidable given in [5]." (arXiv:2205.00127v1, Section 4).
 
 ## Expansion
 
