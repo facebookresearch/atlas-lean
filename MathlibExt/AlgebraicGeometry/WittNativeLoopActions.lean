@@ -111,12 +111,13 @@ acts on the left on the quotient presheaf $LG/L^+G$ by multiplication of represe
 the positive loop group $L^+G$ are fpqc sheaves on perfect $k$-algebras; and the sheaf $LG$ acts on
 the fpqc Grassmannian sheaf, compatibly with its action on the quotient presheaf (`QuotientActions`;
 Zhu, arXiv:1407.8519, Sections 1.1–1.2). -/
+-- Per docs/contributing/reviewing.md, `_fp`, `_sm`, `_gc` name formerly anonymous unused instances.
 public def nativeLoopQuotientActions
     (p : ℕ) [Fact p.Prime] (k : Type) [Field k] [CharP k p]
     (B : Type) [CommRing B] [IsDomain B] [Algebra (WittVector p k) B] (pi : B)
     (C : CoefficientData p k B pi)
     (G : Over (Spec (.of B))) [GrpObj G] [IsAffineHom G.hom]
-    -- These geometric hypotheses are part of Zhu's statement; the descent argument uses affineness.
+    -- Descent does not use local finite presentation, smoothness, or geometric connectedness.
     [_fp : LocallyOfFinitePresentation G.hom] [_sm : Smooth G.hom]
     [_gc : GeometricallyConnected G.hom] : QuotientActions p k B pi G := by
   have := C.flat

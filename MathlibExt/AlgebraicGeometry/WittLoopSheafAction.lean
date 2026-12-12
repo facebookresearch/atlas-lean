@@ -53,7 +53,9 @@ variable (p : ℕ) [Fact p.Prime] (k : Type) [CommRing k] (B : Type) [CommRing B
 same action on every original section. The loop group sheaf has its prescribed point groups.
 
 Sources: Zhu, *Affine Grassmannians and the geometric Satake in mixed characteristic*,
-arXiv:1407.8519v3, §§1.1–1.2; the extension uses the sheafification universal property. -/
+arXiv:1407.8519v3, §1.1.2, defines the Witt Grassmannian for a smooth affine group scheme.
+Here the given raw action extends by sheafification assuming fpqc descent of the loop group,
+without assuming smoothness or affineness. -/
 public def sheafifyLeftMultiplication (H : LoopDescent p k B pi G) (A : RawLeftAction p k B pi G) :
     SheafLeftAction p k B pi G H A := by
   let J := fpqcTopology p k

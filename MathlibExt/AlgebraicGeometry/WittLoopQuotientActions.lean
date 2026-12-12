@@ -59,7 +59,8 @@ private theorem quotient_surjective (R : PerfectAlgebra p k) : Function.Surjecti
 characterized on a representative by $(g,[h]) \mapsto [gh]$.
 
 Sources: Zhu, *Affine Grassmannians and the geometric Satake in mixed characteristic*,
-arXiv:1407.8519v3, §§1.1–1.2. -/
+arXiv:1407.8519v3, §1.1.2, defines the Witt Grassmannian for a smooth affine group scheme.
+The action on the raw quotient proved here requires neither smoothness nor affineness. -/
 public def rawLeftMultiplication : RawLeftAction p k B pi G where
   action :=
     { app R := ↾fun x ↦ leftTranslate p k B pi G R x.1 x.2
