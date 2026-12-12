@@ -4,7 +4,7 @@ Let $a,b>0$ be two different constant wave speeds and let $\Delta_x$ be the Eucl
 
 $$(\partial_t^2-a^2\Delta_x)(\partial_t^2-b^2\Delta_x)u=0$$
 
-is hyperbolic with respect to time. For each nonzero spatial covector the time-characteristic polynomial has distinct real roots. The distinct-speed assumption concerns the two factors of a single operator; it is not an interface condition between two media.
+is strictly hyperbolic with respect to time: for each nonzero spatial covector $\xi$, the polynomial $(\tau^2-a^2|\xi|^2)(\tau^2-b^2|\xi|^2)$ in $\tau$, obtained from the operator acting on $e^{i(x\cdot\xi+t\tau)}$, has four distinct real roots. This is the sense in which Ivrii's informal classification of this example as hyperbolic is read here. The distinct-speed assumption concerns the two factors of a single operator; it is not an interface condition between two media.
 
 ## Depends on
 
