@@ -11,7 +11,7 @@ Each multi-index entry gives the number of derivatives in its coordinate. On the
 ## Depends on
 
 - [Bar Deriv Along](../wirtinger-derivatives-and-the-cauchy-green-trans/bar-deriv-along.md): in the coordinate direction this is the barred Wirtinger operator; the unbarred one has the opposite sign on the imaginary-direction term.
-- [Analytic On Nhd iff differentiable On of finite Dimensional](../holomorphic-functions-of-several-variables-are-a/analytic-on-nhd-iff-differentiable-on-of.md): holomorphy of the ambient function concerns the independent complex variables, not its trace.
+- [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): holomorphy of $F$ on $V$ means complex Fréchet differentiability in the independent variables $(Z,\zeta)$ jointly at every point; the trace $h$ need not be holomorphic.
 - [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md): the trace domain is open as the preimage of $V$ under the continuous map $z\mapsto(z,\bar z)$.
 
 ## Proof depends on
