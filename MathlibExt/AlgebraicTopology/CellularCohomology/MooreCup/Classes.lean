@@ -152,14 +152,13 @@ Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatch
 author's online edition, §3.E, Example 3E.6, printed pp. 307–308. The explicit class map and
 boundary fillings are derived here. -/
 def additive : H k ≃+ Data := by
-  let m := QuotientAddGroup.lift (boundaries k).toAddSubgroup (readCycle k)
-    (fun x hx => (mem_boundaries k x).mp hx)
-  refine AddEquiv.ofBijective m ⟨(AddMonoidHom.ker_eq_bot_iff _).mp ?_, ?_⟩
-  · apply bot_unique; intro x hx; obtain ⟨c,rfl⟩ := Ideal.Quotient.mk_surjective x
-    exact (Ideal.Quotient.eq_zero_iff_mem.mpr ((mem_boundaries k c).mpr hx))
-  · rintro ⟨f,t⟩
-    choose v hv using fun i => ZMod.intCast_surjective (n := 2) (t i)
-    exact ⟨classOf k ⟨pack k f v,pack_closed ..⟩, (read_pack k f v).trans (by rw [funext hv])⟩
+  have hker : (boundaries k).toAddSubgroup = (readCycle k).ker :=
+    AddSubgroup.ext fun x => mem_boundaries k x
+  refine (QuotientAddGroup.quotientAddEquivOfEq hker).trans
+    (QuotientAddGroup.quotientKerEquivOfSurjective _ ?_)
+  rintro ⟨f,t⟩
+  choose v hv using fun i => ZMod.intCast_surjective (n := 2) (t i)
+  exact ⟨⟨pack k f v,pack_closed ..⟩, (read_pack k f v).trans (by rw [funext hv])⟩
 
 lemma additive_class (x : cycles k) : additive k (classOf k x) = readCycle k x := by rfl
 

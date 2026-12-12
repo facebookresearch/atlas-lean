@@ -62,9 +62,9 @@ coboundary and divide by two. This gives an additive map from the mod-two cellul
 to the integral cohomology ring of the product model.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author's online edition, §3.E, Example 3E.6, printed pp. 307–308, for the Bockstein
-calculation for the two attachments. The integral formula for arbitrary mixed attachment
-coefficients is derived here. -/
+author's online edition, §3.E, p. 303, for the integral and mod-two Bocksteins and their
+relation, and Example 3E.6, pp. 307–308, for the mod-two calculation. The integral
+cochain formula for this cellular model with arbitrary mixed cup coefficient is derived here. -/
 noncomputable def connecting : Co (k : ZMod 2) →+ H k where
   toFun x := classOf k ⟨half (lift₂ k x),half_closed _⟩
   map_zero' := by
@@ -84,8 +84,9 @@ half its coboundary. Thus the least nonnegative lift used to define the map can 
 by any integral lift without changing the result modulo integral boundaries.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author's online edition, §3.E, Example 3E.6, printed pp. 307–308, for the Bockstein on the
-two products. The representative formula for any mixed attachment coefficient is derived here. -/
+author's online edition, §3.E, printed p. 303, for the integral connecting map and its reduction
+modulo two, and Example 3E.6, printed pp. 307–308, for the mod-two Bockstein on the two products.
+The integral lift formula for arbitrary mixed cup coefficient is derived here. -/
 lemma connecting_lift (x : Co k) : connecting k (red k x) = classOf k ⟨half x,half_closed x⟩ :=
   sameLift k _ _ (lift₂_read k _)
 

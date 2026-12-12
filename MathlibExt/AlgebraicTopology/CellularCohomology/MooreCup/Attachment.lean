@@ -31,8 +31,8 @@ namespace MooreCup.Attachment
 
 abbrev point : SSet.{0} := (Functor.const _).obj PUnit
 
-def collapse (X : SSet.{0}) : X ⟶ point where
-  app _ := ↾fun _ => PUnit.unit
+def collapse (X : SSet.{0}) : X ⟶ point :=
+  (Functor.isTerminalConst _ Types.isTerminalPUnit).from X
 
 abbrev sphere (n : ℕ) : SSet.{0} := pushout (SSet.boundary n).ι (collapse (∂Δ[n] : SSet))
 

@@ -116,8 +116,8 @@ private lemma kernels (n : ℕ) : LinearMap.ker (π k n) = LinearMap.ker (total 
 /-- **The homogeneous part of the product ring is the native cellular cohomology group.**
 For the fifteen-cell product with the Moore factor, the cohomology in degree $n$ of the
 integer cochain complex is additively isomorphic to the subgroup of the quotient ring
-represented by homogeneous degree-$n$ cocycles. In particular each boundary has a primitive
-of degree $n-1$, also in degree zero where the preceding group is zero.
+represented by homogeneous degree-$n$ cocycles. Each homogeneous degree-$n$ boundary has
+a degree-$(n-1)$ primitive; in degree zero the only boundary is zero.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author's online edition, §3.E, Example 3E.6, printed pp. 307–308, for the cellular groups

@@ -135,8 +135,7 @@ private abbrev leftAxis : sphere 2 ⟶ pair :=
   CartesianMonoidalCategory.lift (𝟙 _) (collapse _ ≫ base 2)
 
 private lemma map_point {Z : SSet.{0}} (f g : Z ⟶ point) : f = g := by
-  apply NatTrans.ext; funext n; apply ConcreteCategory.hom_ext; intro x
-  exact @Subsingleton.elim PUnit _ _ _
+  exact (Functor.isTerminalConst _ Types.isTerminalPUnit).hom_ext f g
 
 private def atPoint (Z : SSet.{0}) : Z ⟶ pair := collapse Z ≫ base 2 ≫ intoPair
 
