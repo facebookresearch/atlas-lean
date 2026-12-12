@@ -8,9 +8,9 @@
 - [Epistemic models](model.md)
 - [Is S5](is-s5.md)
 
-## Expansion
+## Remarks
 
-Balbiani et al. use this normal form, citing Meyer and van der Hoek's textbook, in their proof that single-agent arbitrary announcement logic reduces to epistemic logic, and they note that it fails for two or more agents. An expansion should follow a settled source that proves it, such as a textbook treatment of single-agent S5. The usual proof pushes $K_a$ inward with the S5 equivalences $K_a(\psi \wedge K_a\chi) \leftrightarrow K_a\psi \wedge K_a\chi$, $K_a(\psi \vee K_a\chi) \leftrightarrow K_a\psi \vee K_a\chi$ and their duals, until every modal operator has a propositional argument, and then distributes.
+Balbiani et al. present this normal form as established, citing Meyer and van der Hoek's textbook, and use it in their proof that single-agent arbitrary announcement logic reduces to epistemic logic. They note that it fails for two or more agents: $K_aK_bp$ has no such form. The usual proof pushes $K_a$ inward with the S5 equivalences $K_a(\psi \wedge K_a\chi) \leftrightarrow K_a\psi \wedge K_a\chi$, $K_a(\psi \vee K_a\chi) \leftrightarrow K_a\psi \vee K_a\chi$ and their duals, until every modal operator has a propositional argument, and then distributes.
 
 ## Sources
 
