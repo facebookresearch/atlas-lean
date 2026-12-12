@@ -130,8 +130,9 @@ theorem strongCollapse_secondNerve [Finite V] :
     (fun v _ => K.outside_dominated v), K.mem_secondNerve_iff⟩
 
 /-- **A retraction onto the second facet nerve respecting every original facet.**
-There is a simplicial map to the second nerve which is a left inverse of the representative
-embedding. For each starting vertex, its new representative lies in every original facet
+For a finite simplicial complex, there is a simplicial map to its second facet nerve
+which is a left inverse of the representative embedding. For each starting vertex, its
+new representative lies in every original facet
 that contained it. In particular each original simplex and its round-trip image together
 span a simplex.
 

@@ -129,7 +129,8 @@ the vertex that dominates it. All faces supported on the remaining vertices are 
 
 Source: J. A. Barmak and E. G. Minian,
 [*Strong homotopy types, nerves and collapses*](https://arxiv.org/pdf/0907.2954v1),
-Definition 2.1 and Remark 2.2, p. 3. -/
+Definition 2.1 and Remark 2.2, p. 3, for finite complexes. The deletion is defined here
+also for full subcomplexes on arbitrary vertex sets. -/
 @[expose] def StrongStep (S T : Set V) : Prop :=
   ∃ v w, K.DominatedIn S v w ∧ T = S \ {v}
 
@@ -139,13 +140,15 @@ second by finitely many single dominated vertex deletions; the empty sequence is
 
 Source: J. A. Barmak and E. G. Minian,
 [*Strong homotopy types, nerves and collapses*](https://arxiv.org/pdf/0907.2954v1),
-Definition 2.1, p. 3. -/
+Definition 2.1, p. 3, for finite complexes. The finite sequence here may also start
+in a full subcomplex with infinitely many vertices. -/
 abbrev StrongCollapse := ReflTransGen K.StrongStep
 
 /-- **Deleting vertices dominated by vertices of a retained full subcomplex.**
-Suppose every vertex outside a retained full subcomplex has a dominator inside it. The
-original complex strongly collapses to that full subcomplex. More generally this applies
-inside any finite set of vertices of a larger complex.
+Let $T \subseteq S$ be vertex sets of a simplicial complex, with $S$ finite. If each
+vertex of $S \setminus T$ is dominated in the full subcomplex on $S$ by a vertex of $T$,
+that subcomplex strongly collapses to the full subcomplex on $T$. The ambient complex
+need not be finite.
 
 Source: J. A. Barmak and E. G. Minian,
 [*Strong homotopy types, nerves and collapses*](https://arxiv.org/pdf/0907.2954v1),
