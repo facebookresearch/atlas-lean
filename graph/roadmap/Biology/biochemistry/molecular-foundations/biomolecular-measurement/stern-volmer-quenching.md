@@ -20,7 +20,7 @@ In the Stern–Volmer quenching model, pure collisional (dynamic) quenching obey
 
     Within this product model, $F_0 / F$ as a function of $[Q]$ has strictly positive second derivative (upward curvature) if and only if both $k_q \tau_0 > 0$ and $K_S > 0$, and in that case $\tau_0 / \tau < F_0 / F$ for every $[Q] > 0$.
 
-3. *Diffusion-controlled limit.* If every encounter quenches and encounters follow three-dimensional radial diffusion to an absorbing contact sphere of radius $a > 0$ (sum of molecular radii) with mutual diffusivity $D > 0$ (sum of diffusion coefficients), then converting the per-molecule rate constant $4\pi a D$ of [Smoluchowski's steady radial current](../../../biophysics/diffusion-limited-rate/current-eq-smoluchowski.md) to molar units gives
+3. *Diffusion-controlled limit.* If every encounter quenches and encounters follow three-dimensional radial diffusion to an absorbing contact sphere of radius $a > 0$ (sum of molecular radii) with mutual diffusivity $D > 0$ (sum of diffusion coefficients), then converting the per-molecule rate constant $4\pi a D$ of [Smoluchowski's steady radial current](../../../biophysics/diffusion-and-molecular-motors/diffusion-limited-rate/current-eq-smoluchowski.md) to molar units gives
 
     $$
     k_q = 4\pi a D N',
@@ -31,13 +31,13 @@ In the Stern–Volmer quenching model, pure collisional (dynamic) quenching obey
 ## Depends on
 
 - [Stern–Volmer fluorescence quenching model](stern-volmer-quenching-model.md)
-- [Smoluchowski's steady radial current](../../../biophysics/diffusion-limited-rate/current-eq-smoluchowski.md)
+- [Smoluchowski's steady radial current](../../../biophysics/diffusion-and-molecular-motors/diffusion-limited-rate/current-eq-smoluchowski.md)
 
 ## Proof depends on
 
 - [Stern–Volmer fluorescence quenching model](stern-volmer-quenching-model.md)
 - [Branching of competing first-order decay channels](../../../../Chemistry/quantum-chemistry-and-spectroscopy/photophysics-of-molecular-emitters/branching-of-competing-decay-channels.md)
-- [Smoluchowski's steady radial current](../../../biophysics/diffusion-limited-rate/current-eq-smoluchowski.md)
+- [Smoluchowski's steady radial current](../../../biophysics/diffusion-and-molecular-motors/diffusion-limited-rate/current-eq-smoluchowski.md)
 
 ## Sources
 

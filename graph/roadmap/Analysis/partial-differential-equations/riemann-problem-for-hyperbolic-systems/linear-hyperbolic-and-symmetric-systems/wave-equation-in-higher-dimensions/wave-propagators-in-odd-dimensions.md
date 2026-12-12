@@ -16,7 +16,7 @@ The power $D^0$ means the identity. At $t=0$ the sine propagator is zero and the
 - [Sine and cosine propagators for the free wave equation](sine-and-cosine-wave-propagators.md)
 - [Spherical mean](spherical-mean.md)
 - [Unit sphere in Euclidean space](../../../../../Topology/manifolds-geometric-topology/annulus-theorem/sph.md)
-- [Surface measure on the boundary](../../../../../Biology/biophysics/weak-cahn-hilliard-darcy-tumour-models/surface-measure.md)
+- [Surface measure on the boundary](../../../../../Biology/biophysics/active-matter-and-continuum-mechanics/weak-cahn-hilliard-darcy-tumour-models/surface-measure.md)
 
 ## Proof depends on
 
