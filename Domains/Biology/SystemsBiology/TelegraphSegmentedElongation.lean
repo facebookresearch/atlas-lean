@@ -567,7 +567,8 @@ theorem constitutive_product_law {L : ℕ} (hL : 0 < L) (hb : P.sb = 0) :
     let m := fun j : Fin (L + 1) => (P.profile L (j.val + 1)).toNNReal
     OpenTransportBalance (fun j : Fin (L + 1) => if j.val = 0 then P.r else 0)
       (fun i => if i.val < L then P.d else P.dm)
-      (fun i j => if i.val + 1 = j.val then P.k else 0) (Measure.pi fun i => poissonMeasure (m i)) := by
+      (fun i j => if i.val + 1 = j.val then P.k else 0)
+      (Measure.pi fun i => poissonMeasure (m i)) := by
   let m := fun j : Fin (L + 1) => (P.profile L (j.val + 1)).toNNReal
   have hm (j : Fin (L + 1)) : (m j : ℝ) = P.profile L (j.val + 1) := by
     apply Real.coe_toNNReal
@@ -590,7 +591,8 @@ theorem constitutive_product_law {L : ℕ} (hL : 0 < L) (hb : P.sb = 0) :
     · have e (v : Fin (L + 1)) : a.val + 1 ≠ v.val := by have := v.isLt; omega
       simp [e, h]
   have l (a : Fin (L + 1)) :
-      (if a.val < L then P.d else P.dm) + (if a.val < L then P.k else 0) = P.loss L (a.val + 1) := by
+      (if a.val < L then P.d else P.dm) + (if a.val < L then P.k else 0) =
+        P.loss L (a.val + 1) := by
     by_cases h : a.val < L <;> simp [loss, h, Nat.succ_le_iff, add_comm]
   rw [row, l, hm]
   cases j using Fin.cases with
