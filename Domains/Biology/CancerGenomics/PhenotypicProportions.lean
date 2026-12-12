@@ -9,14 +9,12 @@ module
 
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Data.Matrix.Mul
+public import MathlibExt.Probability.Process.ContinuousTimeMarkovChain.RateMatrix
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.Deriv.Mul
-import Mathlib.Analysis.Normed.Algebra.Exponential
-import Mathlib.Analysis.SpecialFunctions.Exponential
-import Mathlib.LinearAlgebra.Matrix.ToLin
-import Mathlib.Topology.Algebra.Module.FiniteDimension
+import MathlibExt.Probability.Process.ContinuousTimeMarkovChain.Semigroup
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
@@ -30,25 +28,32 @@ $a_{ij}$ ($i \ne j$) is the rate at which cells of phenotype $i$ give rise to ce
 $j$. The phenotype proportions $p = x / |x|$, $|x| = \sum_i x_i$, then solve
 $\dot p = p\,[A - (p \cdot b) I]$, with $b_i = \sum_j a_{ij}$ the net growth rate of phenotype $i$.
 This module proves the source's Theorem 1: the proportions satisfy an equation $\dot p = p Q$ with
-a matrix $Q$ whose rows sum to zero, the form of the Kolmogorov forward equations of a Markov
-chain, exactly when all phenotypes have the same net growth rate $k$, and then $Q = A - k I$.
+a matrix $Q$ whose rows sum to zero exactly when all phenotypes have the same net growth rate $k$,
+and then $Q = A - k I$; when the off-diagonal entries of $A$ are non-negative, $A - k I$ is a rate
+matrix, and $\dot p = p Q$ is the Kolmogorov forward equation of the Markov chain with rate
+matrix $Q$.
 
 ## Main results
 
 * `exists_isKolmogorov_iff_and_eq`: some $Q$ with zero row sums gives $\dot p = p Q$ along every
   solution from a positive initial state if and only if all row sums of $A$ are equal, and then
-  $Q = A - k I$ for their common value $k$.
+  $Q = A - k I$ for their common value $k$; with equal row sums $k$, $\dot p = p (A - k I)$
+  holds along every solution, from any initial state; and $A - k I$ is a rate matrix
+  (`ProbabilityTheory.IsRateMatrix`) when the off-diagonal entries of $A$ are non-negative.
 
 ## Implementation notes
 
 * Solutions are functions $x : \mathbb R \to \mathbb R^n$ with derivative $x(t) A$ at every
   $t \ge 0$ (`IsLinearSolution`), and the proportions are $|x(t)|^{-1} x(t)$ (`proportions`);
   the equation $\dot p = p Q$ is asked at every $t \ge 0$ with $|x(t)| \ne 0$ (`IsKolmogorov`).
-* The matrix $A$ is any real matrix and $Q$ any real matrix with zero row sums; the source's $A$
-  has non-negative off-diagonal entries, and then so does $Q = A - k I$.
+* The matrix $A$ is any real matrix and $Q$ any real matrix with zero row sums. Such a $Q$ is the
+  rate matrix of a Markov chain only when its off-diagonal entries are also non-negative; the
+  source's $A$ has non-negative off-diagonal entries, and then $Q = A - k I$ is a rate matrix.
+* The necessity asks $\dot p = p Q$ only of the solutions from positive initial states; the
+  sufficiency holds for every solution.
 * For $n = 0$ both sides of the equivalence hold.
 * The proof of necessity uses, for each positive initial state $x_0$, the solution
-  $t \mapsto x_0 \exp(t A)$, at $t = 0$.
+  $t \mapsto x_0 \exp(t A)$ (`ProbabilityTheory.ctmcTransition`), at $t = 0$.
 
 ## References
 
@@ -116,27 +121,30 @@ private theorem hasDerivAt_proportions {A : Matrix ι ι ℝ} {x : ℝ → ι �
   field_simp
   ring
 
-/-- The right multiplication `x ↦ x A` as a continuous linear map. -/
-private noncomputable def rightMul (A : Matrix ι ι ℝ) : (ι → ℝ) →L[ℝ] (ι → ℝ) :=
-  LinearMap.toContinuousLinearMap (Matrix.vecMulLinear A)
-
 /-- `t ↦ x₀ exp (t A)` solves the linear model from `x₀`. -/
-private theorem isLinearSolution_exp (A : Matrix ι ι ℝ) (x₀ : ι → ℝ) :
-    IsLinearSolution A (fun t => NormedSpace.exp (t • rightMul A) x₀) ∧
-      NormedSpace.exp ((0 : ℝ) • rightMul A) x₀ = x₀ := by
-  refine ⟨fun t _ => ?_, by simp⟩
-  have h := (hasDerivAt_exp_smul_const' (rightMul A) t).clm_apply (hasDerivAt_const t x₀)
-  simp only [map_zero, add_zero] at h
-  convert h using 1
-  simp [rightMul]
+private theorem isLinearSolution_exp (A : Matrix ι ι ℝ) [DecidableEq ι] (x₀ : ι → ℝ) :
+    IsLinearSolution A (fun t => x₀ ᵥ* ProbabilityTheory.ctmcTransition A t) ∧
+      x₀ ᵥ* ProbabilityTheory.ctmcTransition A 0 = x₀ := by
+  refine ⟨fun t _ => ?_, by simp [ProbabilityTheory.ctmcTransition]⟩
+  have h := ProbabilityTheory.hasDerivAt_ctmcTransition_forward A t
+  have he : ∀ i j, HasDerivAt (fun t => ProbabilityTheory.ctmcTransition A t i j)
+      ((ProbabilityTheory.ctmcTransition A t * A) i j) t := fun i j =>
+    hasDerivAt_pi.1 (hasDerivAt_pi.1 h i) j
+  refine hasDerivAt_pi.2 fun j => ?_
+  have hs := HasDerivAt.fun_sum (u := Finset.univ) fun i _ => (he i j).const_mul (x₀ i)
+  convert hs using 1
+  · rfl
+  · rw [Matrix.vecMul_vecMul]
+    rfl
 
 /-- At a positive initial state `x₀`, a `Q` with the Kolmogorov property satisfies
 `|x₀| (x₀ (A - Q))_j = (x₀ ⬝ b) x₀_j`. -/
 private theorem key [Nonempty ι] {A Q : Matrix ι ι ℝ} (hK : IsKolmogorov A Q) {x₀ : ι → ℝ}
     (hx₀ : ∀ i, 0 < x₀ i) (j : ι) :
     (∑ i, x₀ i) * ∑ i, x₀ i * (A - Q) i j = (∑ i, x₀ i * ∑ l, A i l) * x₀ j := by
+  classical
   obtain ⟨hsol, h0⟩ := isLinearSolution_exp A x₀
-  set x : ℝ → ι → ℝ := fun t => NormedSpace.exp (t • rightMul A) x₀ with hxdef
+  set x : ℝ → ι → ℝ := fun t => x₀ ᵥ* ProbabilityTheory.ctmcTransition A t with hxdef
   have hx0 : x 0 = x₀ := h0
   have hpos : 0 < ∑ i, x 0 i := by
     rw [hx0]
@@ -201,6 +209,23 @@ private theorem core [Nonempty ι] [DecidableEq ι] {A Q : Matrix ι ι ℝ} (hK
   simp only [zero_mul, add_zero, mul_one] at e0
   linarith
 
+/-- With equal row sums `k`, the proportions of every solution satisfy `p' = p (A - k I)`. -/
+private theorem hasDerivAt_proportions_of_rowSum [DecidableEq ι] {A : Matrix ι ι ℝ} {k : ℝ}
+    (hk : ∀ i, ∑ j, A i j = k) {x : ℝ → ι → ℝ} (hx : IsLinearSolution A x) {t : ℝ} (ht : 0 ≤ t)
+    (hs : ∑ i, x t i ≠ 0) :
+    HasDerivAt (proportions x) (proportions x t ᵥ* (A - k • 1)) t := by
+  have h := hasDerivAt_proportions (hx t ht) hs
+  have hp1 : ∑ i, proportions x t i = 1 := by
+    simp only [proportions, Pi.smul_apply, smul_eq_mul, ← Finset.mul_sum]
+    exact inv_mul_cancel₀ hs
+  have hb : proportions x t ⬝ᵥ (A *ᵥ fun _ => 1) = k := by
+    simp only [dotProduct, mulVec, mul_one]
+    simp only [fun i => show ∑ j, A i j = k from hk i]
+    rw [← Finset.sum_mul, hp1, one_mul]
+  rw [hb] at h
+  convert h using 1
+  rw [Matrix.vecMul_sub, Matrix.vecMul_smul, Matrix.vecMul_one]
+
 /-- **The phenotype proportions follow $\dot p = pQ$ exactly when all net growth rates are equal.**
 Let $\iota$ be a finite set of $n$ phenotypes and $A = (a_{ij})$ a real $\iota \times \iota$
 matrix, with net growth rates $b_i = \sum_j a_{ij}$. A solution of the linear model
@@ -208,28 +233,45 @@ $\dot x = x A$ is a function $x : \mathbb R \to \mathbb R^\iota$, a row vector, 
 $x(t) A$ at every $t \ge 0$; its phenotype proportions are $p(t) = x(t) / |x(t)|$, with
 $|x| = \sum_i x_i$. For a real $\iota \times \iota$ matrix $Q$, say that the proportions follow
 $\dot p = pQ$ when the rows of $Q$ sum to zero and, for every solution $x$ with $x_i(0) > 0$ for
-every $i$, $p$ has derivative $p(t) Q$ at every $t \ge 0$ with $|x(t)| \ne 0$; this is the form
-of the Kolmogorov forward equations of a Markov chain with rate matrix $Q$. Then:
+every $i$, $p$ has derivative $p(t) Q$ at every $t \ge 0$ with $|x(t)| \ne 0$. When the
+off-diagonal entries of $Q$ are also non-negative, $Q$ is a rate matrix, and $\dot p = pQ$ is the
+Kolmogorov forward equation of the Markov chain with rate matrix $Q$. Then:
 
 * some $Q$ makes the proportions follow $\dot p = pQ$ if and only if all net growth rates are
   equal, that is, $b_i = k$ for every $i$ and some real $k$;
-* in that case, every such $Q$ is $A - k I$.
+* in that case, every such $Q$ is $A - k I$;
+* if $b_i = k$ for every $i$, the proportions of every solution, from any initial state, have
+  derivative $p(t)(A - k I)$ at every $t \ge 0$ with $|x(t)| \ne 0$;
+* if moreover $a_{ij} \ge 0$ for all $i \ne j$, then $A - k I$ is a rate matrix: its off-diagonal
+  entries are non-negative and its rows sum to zero.
 
 Source: D.-Q. Jiang, Y. Wang and D. Zhou, "Phenotypic equilibrium as probabilistic convergence in
 multi-phenotype cell population dynamics", PLoS ONE 12 (2017), e0170916,
 https://doi.org/10.1371/journal.pone.0170916, Section 3, Eqs. (2)–(4) and Theorem 1, which are
 stated there for the deterministic model (1), whose off-diagonal entries $a_{ij}$ are
-non-negative; here $A$ is any real matrix, the equation $\dot p = pQ$ is asked of every solution
-from a positive initial state, and the proof is derived here. -/
+non-negative; here $A$ is any real matrix, the equation $\dot p = pQ$ of the first two items is
+asked of every solution from a positive initial state, and the last item and the proof are derived
+here. -/
 theorem exists_isKolmogorov_iff_and_eq [DecidableEq ι] (A : Matrix ι ι ℝ) :
     ((∃ Q, IsKolmogorov A Q) ↔ ∃ k, ∀ i, ∑ j, A i j = k) ∧
-      ∀ Q k, IsKolmogorov A Q → (∀ i, ∑ j, A i j = k) → Q = A - k • 1 := by
+      (∀ Q k, IsKolmogorov A Q → (∀ i, ∑ j, A i j = k) → Q = A - k • 1) ∧
+      (∀ k, (∀ i, ∑ j, A i j = k) → ∀ x, IsLinearSolution A x → ∀ t, 0 ≤ t →
+        ∑ i, x t i ≠ 0 → HasDerivAt (proportions x) (proportions x t ᵥ* (A - k • 1)) t) ∧
+      ∀ k, (∀ i j, i ≠ j → 0 ≤ A i j) → (∀ i, ∑ j, A i j = k) →
+        ProbabilityTheory.IsRateMatrix (A - k • 1) := by
+  have hrate : ∀ k, (∀ i j, i ≠ j → 0 ≤ A i j) → (∀ i, ∑ j, A i j = k) →
+      ProbabilityTheory.IsRateMatrix (A - k • 1) := fun k hA hk =>
+    ⟨fun i j hij => by simpa [Matrix.sub_apply, Matrix.one_apply_ne hij] using hA i j hij,
+      fun i => by simp [Matrix.sub_apply, Finset.sum_sub_distrib, Matrix.one_apply, hk i]⟩
+  have hsuff := fun k (hk : ∀ i, ∑ j, A i j = k) x (hx : IsLinearSolution A x) t (ht : 0 ≤ t)
+    (hs : ∑ i, x t i ≠ 0) => hasDerivAt_proportions_of_rowSum hk hx ht hs
   rcases isEmpty_or_nonempty ι with hι | hι
   · refine ⟨⟨fun _ => ⟨0, fun i => isEmptyElim i⟩, fun _ => ⟨0, fun i => isEmptyElim i,
-      fun x _ _ t _ hs => absurd (by simp) hs⟩⟩, fun Q k _ _ => ?_⟩
+      fun x _ _ t _ hs => absurd (by simp) hs⟩⟩, fun Q k _ _ => ?_, hsuff, hrate⟩
     ext i
     exact isEmptyElim i
-  refine ⟨⟨fun ⟨Q, hQ⟩ => ?_, fun ⟨k, hk⟩ => ⟨A - k • 1, ?_, ?_⟩⟩, fun Q k hQ hk => ?_⟩
+  refine ⟨⟨fun ⟨Q, hQ⟩ => ?_, fun ⟨k, hk⟩ => ⟨A - k • 1, ?_, ?_⟩⟩, fun Q k hQ hk => ?_, hsuff,
+    hrate⟩
   · obtain ⟨-, hn⟩ := core hQ
     refine ⟨(∑ i, ∑ l, A i l) / Fintype.card ι, fun i => ?_⟩
     have hc : (0 : ℝ) < Fintype.card ι := by exact_mod_cast Fintype.card_pos
@@ -237,18 +279,7 @@ theorem exists_isKolmogorov_iff_and_eq [DecidableEq ι] (A : Matrix ι ι ℝ) :
     exact hn i
   · intro i
     simp [Matrix.sub_apply, Finset.sum_sub_distrib, Matrix.one_apply, hk i]
-  · intro x hx hpos t ht hs
-    have h := hasDerivAt_proportions (hx t ht) hs
-    have hp1 : ∑ i, proportions x t i = 1 := by
-      simp only [proportions, Pi.smul_apply, smul_eq_mul, ← Finset.mul_sum]
-      exact inv_mul_cancel₀ hs
-    have hb : proportions x t ⬝ᵥ (A *ᵥ fun _ => 1) = k := by
-      simp only [dotProduct, mulVec, mul_one]
-      simp only [fun i => show ∑ j, A i j = k from hk i]
-      rw [← Finset.sum_mul, hp1, one_mul]
-    rw [hb] at h
-    convert h using 1
-    rw [Matrix.vecMul_sub, Matrix.vecMul_smul, Matrix.vecMul_one]
+  · exact fun x hx _ t ht hs => hsuff k hk x hx t ht hs
   · obtain ⟨hdiag, -⟩ := core hQ
     ext i j
     have h := hdiag i j
