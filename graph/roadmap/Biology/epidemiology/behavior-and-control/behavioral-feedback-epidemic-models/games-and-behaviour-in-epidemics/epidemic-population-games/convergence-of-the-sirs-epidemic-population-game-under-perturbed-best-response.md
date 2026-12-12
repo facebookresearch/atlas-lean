@@ -1,35 +1,34 @@
 # Convergence of the SIRS epidemic population game under perturbed best response dynamics
 
-**Agents and learning rule.** Agents choose among $n$ strategies; strategy $\ell$ induces transmission rate $\vec\beta_\ell>0$, with $\vec\beta_1<\dots<\vec\beta_n$. The population state $x(t)$ lies in the simplex $\mathbb X=\{x\in[0,1]^n:\sum_ix_i=1\}$ and the mean transmission rate is $\mathcal B(t)=\vec\beta^{\top}x(t)$. Strategy costs $c_\ell(I)$ depend continuously on the infectious fraction $I$, with $c_1(I)>\dots>c_n(I)$, and $\tilde c_i(I)=c_i(I)-c_n(I)$. The payoff is $p=r-c(I)$ for a planner-chosen reward vector $r$. Under perturbed best response (PBR) the choice function is
+**Agents and learning rule.** Agents choose among $n \ge 1$ strategies; strategy $\ell$ induces transmission rate $\vec\beta_\ell$. The population state $x(t)$ lies in the simplex $\mathbb X=\{x\in[0,1]^n:\sum_ix_i=1\}$ and the mean transmission rate is $\mathcal B(t)=\vec\beta^{\top}x(t)$. Strategy costs $c_\ell(I)$ are functions of the infectious fraction $I$, and $\tilde c_i(I)=c_i(I)-c_n(I)$. The payoff is $p=r-c(I)$ for a planner-chosen reward vector $r$. Under perturbed best response (PBR) the choice function is
 
 $$C(p)=\operatorname{arg\,max}_{z\in\operatorname{int}\mathbb X}\big(z^{\top}p-Q(z)\big),$$
 
-where the admissible perturbation $Q:\operatorname{int}\mathbb X\to\mathbb R$ is $C^2$, strictly convex on the tangent space of $\mathbb X$, and its gradient along $\mathbb X$ has $\|\nabla Q(z)\|\to\infty$ as $\min_iz_i\to0$; the logit rule $C_i(p)=e^{p_i/\mu}/\sum_\ell e^{p_\ell/\mu}$ corresponds to $Q(x)=\mu\sum_ix_i\ln x_i$, $\mu>0$. The PBR evolutionary dynamics are $\dot x=C(p)-x$.
+where the admissible perturbation $Q$ is twice continuously differentiable near $\operatorname{int}\mathbb X$ and strictly convex on $\operatorname{int}\mathbb X$, and its gradient along $\mathbb X$ has norm tending to $\infty$ as $\min_iz_i\to0$; the logit rule $C_i(p)=e^{p_i/\mu}/\sum_\ell e^{p_\ell/\mu}$ corresponds to $Q(x)=\mu\sum_ix_i\ln x_i$, $\mu>0$. The PBR evolutionary dynamics are $\dot x=C(p)-x$.
 
 **Epidemic and payoff mechanism.** The normalized SIRS model is
 
 $$\dot I=\big(\mathcal B(1-I-R)-\sigma\big)I,\qquad \dot R=\gamma I-\omega R,\qquad \sigma=\gamma+\theta,\quad \omega=\psi+\theta,$$
 
-with recovery rate $\gamma>0$, waning rate $\psi\ge0$ and birth rate $\theta\ge0$, and $\omega>0$; put $\eta=\omega/(\omega+\gamma)$. For a target $\bar\beta$ with $\max(\sigma,\vec\beta_1)<\bar\beta<\vec\beta_n$ and stationary reward $\bar r\in\mathbb R^n_{\ge0}$, let $\bar I=\eta(1-\sigma/\bar\beta)$, $\hat I=\eta(1-\sigma/\mathcal B)$, $\hat R=(1-\eta)(1-\sigma/\mathcal B)$. The planner's scalar state $q$ and reward are
+with recovery rate $\gamma$, waning rate $\psi$ and birth rate $\theta$; put $\eta=\omega/(\omega+\gamma)$. For a target $\bar\beta$ and a stationary reward $\bar r\in\mathbb R^n$, let $\bar I=\eta(1-\sigma/\bar\beta)$, $\hat I=\eta(1-\sigma/\mathcal B)$, $\hat R=(1-\eta)(1-\sigma/\mathcal B)$. The planner's scalar state $q$ and reward are
 
 $$\dot q=\kappa\Big((\hat I-I)+\eta(\ln I-\ln\hat I)+\upsilon^2(\bar\beta-\mathcal B)+\frac{\mathcal B}{\gamma}(R-\hat R)(1-\eta-R)\Big),\qquad r=q\vec\beta+\bar r+\tilde c(I)-\tilde c(\bar I),$$
 
-with gains $\kappa,\upsilon>0$.
+with constants $\kappa$ and $\upsilon$. A solution of the closed loop is a quadruple $(I, R, q, x)$ satisfying these equations and $\dot x = C(r - c(I)) - x$ for all $t \ge 0$.
 
-**Optimal endemic transmission rate.** Given a budget $c^*>0$, $\beta^*$ is the minimum of $\beta$ over $\beta\in(\sigma,\vec\beta_n)$, $r\in\mathbb R^n_{\ge0}$, $I\in[0,1]$ subject to $r^{\top}C(r-\tilde c(I))\le c^*$, $\beta=\vec\beta^{\top}C(r-\tilde c(I))$ and $I=\eta(1-\sigma/\beta)$; suppose the minimum is attained, at $(\beta^*,r^*,I^*)$.
+**Feasible and optimal designs.** Given a budget $c^*$, a triple $(\beta,r,I)$ is feasible if $\sigma<\beta<\vec\beta_n$, $r\in\mathbb R^n_{\ge0}$, $I\in[0,1]$, $r^{\top}C(r-\tilde c(I))\le c^*$, $\beta=\vec\beta^{\top}C(r-\tilde c(I))$ and $I=\eta(1-\sigma/\beta)$. The optimal endemic transmission rate $\beta^*$ is the least $\beta$ over feasible triples; a feasible triple attaining it is optimal.
 
-**Theorem (global convergence).** Suppose $\mathcal B(t)\ge\mathcal B_{\min}$ for all $t\ge0$, for some $\sigma<\mathcal B_{\min}<\bar\beta$. Then for the closed loop of the SIRS model, the PBR dynamics and the payoff mechanism, from any $I(0)\in(0,1]$, $R(0)\in[0,1-I(0)]$, $x(0)\in\mathbb X$, $q(0)\in\mathbb R$:
+**Theorem.** Assume $\vec\beta_\ell>0$ for every strategy $\ell$, $\gamma>0$, $\omega>0$ and $\kappa>0$.
 
-1. $q(t)\to\bar q$ and $\mathcal B(t)\to\bar\beta$, where $\bar q$ is the unique solution of $\bar\beta=\vec\beta^{\top}C(\bar q\vec\beta+\bar r-\tilde c(\bar I))$;
-2. $I(t)\to\eta(1-\sigma/\bar\beta)$, $R(t)\to(1-\eta)(1-\sigma/\bar\beta)$ and $x(t)\to C(\bar q\vec\beta+\bar r-\tilde c(\bar I))$.
-
-**Corollary (budget-optimal endemic state).** With $\bar r=r^*$ and $\bar\beta=\beta^*$ (and $\sigma<\mathcal B_{\min}<\beta^*$), $\mathcal B(t)\to\beta^*$, $I(t)\to I^*$ and $r(t)\to r^*$, and the long-run average reward satisfies $r^{*\top}C(r^*-\tilde c(I^*))\le c^*$.
-
-**Local rate.** For the logit rule and $\upsilon$ small enough the closed loop is locally exponentially stable.
+1. (Global convergence.) Let $Q$ be admissible, $\upsilon>0$, and $\vec\beta_i<\bar\beta<\vec\beta_j$ for some strategies $i$ and $j$. If a solution has $I(0)>0$, $x(0)\in\mathbb X$ and $\mathcal B(t)\ge\mathcal B_{\min}$ for all $t\ge0$, for some $\mathcal B_{\min}>\sigma$, then $\bar\beta=\vec\beta^{\top}C(\bar q\vec\beta+\bar r-\tilde c(\bar I))$ has a unique solution $\bar q$, and $q(t)\to\bar q$, $\mathcal B(t)\to\bar\beta$, $I(t)\to\eta(1-\sigma/\bar\beta)$, $R(t)\to(1-\eta)(1-\sigma/\bar\beta)$ and $x(t)\to C(\bar q\vec\beta+\bar r-\tilde c(\bar I))$ as $t\to\infty$.
+2. (Feasible and optimal designs.) Let $Q$ be admissible and $\upsilon>0$, let $(\beta^*,r^*,I^*)$ be feasible for a budget $c^*$ (for instance optimal), set $\bar r=r^*$ and $\bar\beta=\beta^*$, and let $c$ be continuous at $I^*$. If a solution has $I(0)>0$, $x(0)\in\mathbb X$ and $\mathcal B(t)\ge\mathcal B_{\min}$ for all $t\ge0$, for some $\mathcal B_{\min}>\sigma$, then $\mathcal B(t)\to\beta^*$, $I(t)\to I^*$, $r(t)\to r^*$, the average reward $r(t)^{\top}x(t)$ tends to $r^{*\top}C(r^*-\tilde c(I^*))$, and $r^{*\top}C(r^*-\tilde c(I^*))\le c^*$.
+3. (Local rate for the logit rule.) Let $C$ be the logit rule with $\mu>0$, and let $\sigma<\bar\beta$ and $\vec\beta_i<\bar\beta<\vec\beta_j$ for some strategies $i$ and $j$. Then there are $\bar q$ with $\bar\beta=\vec\beta^{\top}C(\bar q\vec\beta+\bar r-\tilde c(\bar I))$ and $\upsilon_0>0$ such that, for every $\upsilon\in(0,\upsilon_0)$ with the other constants fixed, the equilibrium $(\bar I,\bar R,\bar q,\bar x)$, where $\bar R=(1-\eta)(1-\sigma/\bar\beta)$ and $\bar x=C(\bar q\vec\beta+\bar r-\tilde c(\bar I))$, is locally exponentially stable: there are $\delta,K,\alpha>0$ such that every solution whose distance $d(t)$ to the equilibrium, the largest of $|I(t)-\bar I|$, $|R(t)-\bar R|$, $|q(t)-\bar q|$ and $\max_i|x_i(t)-\bar x_i|$, has $d(0)<\delta$ satisfies $d(t)\le Ke^{-\alpha t}d(0)$ for all $t\ge0$.
 
 ## Remarks
 
 The source calls $\gamma$, $\psi$ and $\theta$ the daily recovery rate, the daily rate at which recovered individuals become susceptible, and the daily birth rate (Section I-B), and leaves their signs implicit; its payoff mechanism divides by $\gamma$ and takes $\ln\hat I$ with $\hat I=\eta(1-\sigma/\mathcal B)$, which needs $\eta>0$, that is $\omega>0$ (Section III, (12a)). Its perturbation is defined on $\operatorname{int}(\mathbb X)$, with the conditions (7a) on the tangent space of $\mathbb X$ and (7b) $\lim_{z_{\min}\to0}\|\nabla Q(z)\|^2=\infty$ (Section I-B), so its gradient is taken along $\mathbb X$. Its Definition 1 determines $\beta^*$ as the minimum value of its problem (9) (Section I-C), and its Corollary 1 supposes $\bar r$ and $\bar\beta$ "are determined as the optimal solution to" (9) (Section III-A); the source leaves implicit that the minimum is attained.
+
+The source takes $\vec\beta_1<\dots<\vec\beta_n$ and $c_1(I)>\dots>c_n(I)$ (Section I-C), $\bar r\in\mathbb R^n_{\ge0}$ (Section III), $c^*>0$ (Definition 1), $\sigma<\mathcal B_{\min}<\bar\beta<\vec\beta_n$ (Theorem 1), continuous costs, and initial states with $I(0)\in(0,1]$ and $R(0)\in[0,1-I(0)]$ (Section I-C); the statement above uses none of these beyond what it lists, and it states item 2 for every feasible triple, not only for an optimal one.
 
 The source states its Theorem 1 "with the parameters $\bar\beta\in(\sigma,\vec\beta_n)$" and $\bar r\in\mathbb R^n_{\ge0}$, and concludes that $\lim_{t\to\infty}\mathcal B(t)=\bar\beta$, "where $\bar q$ is a unique solution to" $\bar\beta=\vec\beta^{\top}C(\bar q\vec\beta+\bar r-\tilde c(\bar I))$; its Proposition 1, local exponential stability for the logit rule and small $\upsilon$, is stated for the same closed loop (Section III-A); these claims fail when $\sigma<\bar\beta\le\vec\beta_1$, see the Expansion.
 
