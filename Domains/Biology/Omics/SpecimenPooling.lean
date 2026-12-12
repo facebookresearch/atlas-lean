@@ -5,14 +5,21 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Data.Fintype.BigOperators
 
-/-! # Pooling counts within a specimen -/
+/-!
+# Pooling counts within a specimen
+
+Raw feature counts are pooled by summing the cells assigned to each specimen. The resulting
+specimen-by-feature table and its row totals are constructed together.
+-/
 
 @[expose] public section
+
+set_option autoImplicit false
 
 namespace WantedExt.Biology.SpecimenPoolingWanted
 
@@ -31,11 +38,14 @@ https://web.stanford.edu/class/bios221/book/08-chap.html#sec-countdata-counttabl
 J. W. Squair et al., "Confronting false discoveries in single-cell differential
 expression" (2021), Methods, "Differential expression analysis methods",
 https://doi.org/10.1038/s41467-021-25960-2. -/
-public def_wanted specimenPooling (I J S : Type*) [Fintype I] [Fintype J] [Fintype S]
+public def specimenPooling (I J S : Type*) [Fintype I] [Fintype J] [Fintype S]
     [DecidableEq S] (C : I × J → ℕ) (s : I → S) :
     {BT : (S → J → ℕ) × (S → ℕ) //
       (∀ (u : S) (j : J),
         BT.1 u j = ∑ i ∈ Finset.univ.filter (fun i => s i = u), C (i, j)) ∧
-      (∀ u : S, BT.2 u = ∑ j : J, BT.1 u j)}
+      (∀ u : S, BT.2 u = ∑ j : J, BT.1 u j)} := by
+  let B : S → J → ℕ := fun u j =>
+    ∑ i ∈ Finset.univ.filter (fun i => s i = u), C (i, j)
+  exact ⟨(B, fun u => ∑ j, B u j), ⟨fun _ _ => rfl, fun _ => rfl⟩⟩
 
 end WantedExt.Biology.SpecimenPoolingWanted
