@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.TheoryOfComputation.ConstraintSatisfactionWanted
+public import MathlibExt.TheoryOfComputation.ConstraintSatisfaction
 public import MathlibExt.Combinatorics.SimpleGraph.AlgebraicGraphTheory.Homomorphisms
 public import Mathlib.Data.Finset.Card
 public import Mathlib.Data.Finset.Range

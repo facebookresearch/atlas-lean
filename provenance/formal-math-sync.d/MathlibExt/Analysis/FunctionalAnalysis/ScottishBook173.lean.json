@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Analysis/FunctionalAnalysis/ScottishBook173.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7e018bcf31841553df53750258837fe5c4448e8a8b4a62e2bf038b298d6a06c9", "rationale": "Moved from WantedExt/Analysis/FunctionalAnalysis/ScottishBook173Wanted.lean when the wanted statement was proved, preserving the declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/Analysis/FunctionalAnalysis/ScottishBook173Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: the docstring of `eidelheit173_refuted` opens with a neutral title naming the statement (\"…, as a statement.\") instead of a verdict."}
-  ]
-}

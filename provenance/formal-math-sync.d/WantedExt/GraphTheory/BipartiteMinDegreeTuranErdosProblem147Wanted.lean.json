@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GraphTheory/BipartiteMinDegreeTuranErdosProblem147Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4a50fe661cf9559930b919c77dda17d50b0c6a25dee0bb9f3e452763c4ef338d", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "98bb549694c5d2fb9dfc1e235fd92c53985d1ea318c95a93caf2fc98dd88433e"}
-  ]
-}

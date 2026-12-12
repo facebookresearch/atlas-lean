@@ -75,7 +75,8 @@ at an invalid endpoint is immaterial because that stream has zero probability. -
 def mateParity {w n : ℕ} (q : Fin w → ℝ) (S : Fin n → Bool)
     (i : Fin (n - insertWidth q)) (j : Fin w) : Bool :=
   if h : i.val + j.val + 1 < n then
-    xor (S ⟨i.val, by omega⟩) (S ⟨i.val + j.val + 1, h⟩)
+    xor (S ⟨i.val, Nat.lt_of_le_of_lt (Nat.le_add_right _ _) (Nat.lt_of_succ_lt h)⟩)
+      (S ⟨i.val + j.val + 1, h⟩)
   else false
 
 /-- Counts of reported parities, indexed by start, separation and reported bit. -/

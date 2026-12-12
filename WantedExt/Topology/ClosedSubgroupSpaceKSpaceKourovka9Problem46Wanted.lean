@@ -18,7 +18,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib.Topology.Compactness.CompactlyGeneratedSpace
-public import WantedExt.Topology.VietorisSigmaCompactNoncompactSubgroupsKourovka8Problem63Wanted
+public import MathlibExt.Topology.VietorisSigmaCompactNoncompactSubgroupsKourovka8Problem63
 
 @[expose] public section
 
