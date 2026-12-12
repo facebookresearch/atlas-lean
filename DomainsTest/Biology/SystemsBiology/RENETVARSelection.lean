@@ -122,3 +122,136 @@ example : IsRENETFit series ⟨1, by norm_num⟩ false false 1
     exact WithTop.coe_ne_top
   · intro k; simp [hsum, retainedScore]
   · exact (hm _).symm
+
+namespace StrictWinner
+
+private def y : Fin 4 → Fin 1 → ℝ := fun t _ => ![0, 1, 2, 4] t
+private def X : Matrix (Fin 3) (Fin 1) ℝ := fun t _ => ![-1, 0, 1] t
+private def z : Fin 3 → ℝ := ![-4 / 3, -1 / 3, 5 / 3]
+private def grid : Fin 2 → NNReal := ![1, 2]
+private def knot : Fin 2 → NNReal := ![0, 3]
+private def slope (k a : Fin 2) : ℝ := if a = 0 then ![1, 3 / 4] k else 0
+private def round (pick : Fin 2 → Fin 2) (k : Fin 2) : CandidateRound (Fin 1) 1 where
+  candidate := fun _ a => (knot a, fun _ => slope k a)
+  chosen := fun _ => pick k
+
+private theorem preprocess : AdmitsStandardization y ∧ lagDesign y = X ∧
+    ∀ j, centeredResponse y j = z := by
+  refine ⟨⟨by decide, fun _ => ?_⟩, ?_, ?_⟩
+  · norm_num [y, sampleVarUnbiased_eq_sum_div, sampleMean_eq_sum_div, Fin.sum_univ_three]
+  · funext t j; fin_cases t <;> norm_num [lagDesign, X, y, sampleZScore,
+      sampleVarUnbiased_eq_sum_div, sampleMean_eq_sum_div, Fin.sum_univ_three]
+  · intro j; funext t; fin_cases t <;>
+      norm_num [centeredResponse, y, z, sampleMean_eq_sum_div, Fin.sum_univ_three]
+
+private theorem optimum (k a : Fin 2) : IsMinOn (weightedObjective X z (knot a) (grid k) 1)
+    univ (fun _ => slope k a) := by
+  apply isMinOn_univ_iff.mpr; intro b
+  fin_cases k <;> fin_cases a <;>
+    norm_num [weightedObjective, X, z, knot, grid, slope, dotProduct, Fin.sum_univ_three,
+      Fin.sum_univ_one] <;>
+    nlinarith [sq_nonneg (b 0 - 1), sq_nonneg (b 0 - 3 / 4), sq_nonneg (b 0), le_abs_self (b 0)]
+
+-- One active column of squared length two: the ridge hat trace is 2/(2+r).
+private theorem df_active (c : ℝ) (hc : c ≠ 0) (r : NNReal) (hr : r ≠ 0) :
+    activeDegreesOfFreedom X (fun _ => c) r = 2 / (2 + r) := by
+  classical
+  letI : Unique {k : Fin 1 // (fun _ : Fin 1 => c) k ≠ 0} :=
+    ⟨⟨⟨0, hc⟩⟩, fun _ => Subsingleton.elim _ _⟩
+  have hb : (fun _ : Fin 1 => c) ≠ (0 : Fin 1 → ℝ) := fun h => hc (congrFun h 0)
+  unfold activeDegreesOfFreedom
+  rw [ite_eq_right hb, ite_eq_right hr, Matrix.trace_mul_cycle, Matrix.inv_subsingleton]
+  simp [Matrix.trace, Matrix.diag, Matrix.mul_apply, Fintype.sum_unique, Matrix.submatrix_apply,
+    Matrix.transpose_apply, X, Fin.sum_univ_three, Ring.inverse_eq_inv, div_eq_mul_inv]
+  <;> ring
+
+-- The two nonzero slopes have residual variances 2/9 and 31/72. The zero slope, obtained
+-- at the other knot for either ridge, has residual variance 14/9 and no active columns.
+private def bic (k a : Fin 2) : ℝ := if a = 0 then
+  if k = 0 then 3 + 3 * Real.log (2 / 9) + 2 / 3 * Real.log 3
+  else 3 + 3 * Real.log (31 / 72) + 1 / 2 * Real.log 3
+  else 3 + 3 * Real.log (14 / 9)
+
+private theorem candidate_bic (k a : Fin 2) :
+    modelCriterion false X z (grid k) (fun _ => slope k a) = (bic k a : WithTop ℝ) := by
+  have hd (r : NNReal) (hr : r ≠ 0) (c : ℝ) (hc : c ≠ 0) := df_active c hc r hr
+  fin_cases k <;> fin_cases a <;>
+    norm_num [modelCriterion, X, z, grid, slope, bic, dotProduct, Fin.sum_univ_three,
+      Fin.sum_univ_one, df_active _ (by norm_num : (1 : ℝ) ≠ 0) _ (by norm_num : (1 : NNReal) ≠ 0),
+      hd 2 (by norm_num) (3 / 4) (by norm_num), activeDegreesOfFreedom]
+
+private theorem bic_order : bic 0 0 < bic 1 0 ∧ ∀ k, bic k 0 < bic k 1 := by
+  have h₃ : 0 < Real.log 3 := Real.log_pos (by norm_num)
+  have h₁ := Real.log_lt_log (by norm_num : 0 < 3 * (2 / 9 : ℝ) ^ 2)
+    (by norm_num : 3 * (2 / 9 : ℝ) ^ 2 < (31 / 72 : ℝ) ^ 2)
+  have h₂ := Real.log_lt_log (by norm_num : 0 < 3 * (31 / 72 : ℝ))
+    (by norm_num : 3 * (31 / 72 : ℝ) < 14 / 9)
+  rw [Real.log_mul (by norm_num) (by norm_num), Real.log_pow, Real.log_pow] at h₁
+  rw [Real.log_mul (by norm_num) (by norm_num)] at h₂
+  constructor
+  · norm_num [bic]; linarith
+  · intro k; fin_cases k <;> norm_num [bic] <;> linarith
+
+private theorem gene_score (pick : Fin 2 → Fin 2) (k a : Fin 2) (j : Fin 1) :
+    modelCriterion false (lagDesign y) (centeredResponse y j) (grid k)
+      (reported (round pick k) false (grid k) j a) = (bic k a : WithTop ℝ) := by
+  simpa only [preprocess.2.1, preprocess.2.2, round, reported, Bool.false_eq_true, ite_false,
+    one_smul] using candidate_bic k a
+
+private theorem grid_score (pick : Fin 2 → Fin 2) (k : Fin 2) :
+    retainedScore (fun _ => summedCriterion (round pick k) false false (lagDesign y)
+      (centeredResponse y) (grid k)) 0 = (bic k (pick k) : WithTop ℝ) := by
+  have h : summedCriterion (round pick k) false false (lagDesign y) (centeredResponse y) (grid k) =
+      (bic k (pick k) : WithTop ℝ) := by
+    simpa only [summedCriterion, Fin.sum_univ_one] using gene_score pick k (pick k) 0
+  simp only [retainedScore, h, WithTop.coe_ne_top, ite_false]
+
+-- A full one-round selection, not just an ordering of hand-supplied scores. Both losing
+-- candidates and the losing ridge are rejected even if their reported output is supplied.
+example (pick : Fin 2 → Fin 2) (choice : Fin 2) (B : Matrix (Fin 1) (Fin 1) ℝ) :
+    IsRENETFit y ⟨1, by norm_num⟩ false false 0 grid (fun k _ => round pick k) choice B ↔
+      (∀ k, pick k = 0) ∧ choice = 0 ∧ B = fun _ _ => 1 := by
+  have output (k : Fin 2) : (round pick k).matrix false (grid k) = fun _ _ => slope k (pick k) := by
+    funext i j; simp [CandidateRound.matrix, reported, round]
+  constructor
+  · rintro ⟨_, hfit, _, hgrid, hout⟩
+    have hp (k : Fin 2) : pick k = 0 := by
+      have hs := (hfit k 0 (Nat.zero_le _) 0 0).2
+      change modelCriterion _ _ _ _ (reported (round pick k) false (grid k) 0 (pick k)) ≤ _ at hs
+      rw [gene_score, gene_score] at hs
+      have hle := WithTop.coe_le_coe.mp hs
+      by_contra hn
+      have he : pick k = 1 := by omega
+      rw [he] at hle
+      exact (bic_order.2 k).not_ge hle
+    have hg := hgrid 0
+    rw [grid_score, grid_score, hp, hp] at hg
+    have hle := WithTop.coe_le_coe.mp hg
+    have hc : choice = 0 := by
+      by_contra hn
+      have he : choice = 1 := by omega
+      rw [he] at hle
+      exact bic_order.1.not_ge hle
+    exact ⟨hp, hc, hout.trans <| by simp [output, hp, hc, slope]⟩
+  · rintro ⟨hp, rfl, rfl⟩
+    refine ⟨preprocess.1, ?_, ?_, ?_, ?_⟩
+    · intro k n hn j a
+      have hn' : n = 0 := by split at hn <;> omega
+      subst n
+      constructor
+      · simpa only [preprocess.2.1, preprocess.2.2] using optimum k a
+      · change modelCriterion _ _ _ _ (reported (round pick k) false (grid k) j (pick k)) ≤ _
+        rw [gene_score, gene_score, hp]
+        apply WithTop.coe_le_coe.mpr
+        fin_cases a
+        · exact le_rfl
+        · exact (bic_order.2 k).le
+    · rw [grid_score]; exact WithTop.coe_ne_top
+    · intro k; rw [grid_score, grid_score, hp, hp]
+      apply WithTop.coe_le_coe.mpr
+      fin_cases k
+      · exact le_rfl
+      · exact bic_order.1.le
+    · simp [output, hp, slope]
+
+end StrictWinner
