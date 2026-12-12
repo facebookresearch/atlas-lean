@@ -8,6 +8,7 @@
 - [Exponential curves are one-parameter groups](is-one-parameter-group-exp-smul.md)
 - [Flow of a bounded linear operator](linear-flow.md)
 - [The flow of a bounded linear operator solves the linear equation](has-deriv-at-linear-flow.md)
+- [A period obstruction for forcing along rotational characteristics](period-obstruction-along-rotational-characteristics.md)
 - [Conserved functionals of a linear flow](apply-linear-flow-eq.md)
 - [Integrated equation of a linear flow](linear-flow-sub.md)
 - [Splitting the exponential series](exp-smul-eq-sum-add.md)
