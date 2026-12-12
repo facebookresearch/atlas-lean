@@ -24,6 +24,8 @@ Post-quantum public-key encryption: lattice problems and Gaussians, trapdoors, R
 - [Compression from a rounding interval](compress-eq-of-mem-ico.md)
 - [Decompression from a rounding interval](decompress-eq-of-mem-ico.md)
 - [One-bit decompression](decompress-one-bit.md)
+- [ML-KEM compression of a polynomial class](compress-polynomial.md)
+- [ML-KEM decompression of a coefficient vector](decompress-polynomial.md)
 - [Decompression of an empty coefficient vector](decompress-polynomial-empty.md)
 - [Compression from a polynomial representative](compress-polynomial-mk-apply.md)
 - [Canonical polynomial after decompression](mod-by-monic-hom-decompress-polynomial.md)
