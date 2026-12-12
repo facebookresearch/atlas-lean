@@ -4,7 +4,7 @@ A **uniform probabilistic polynomial-time** (PPT) Turing machine is a single [fi
 
 ## Remarks
 
-The source's claims beyond the statement above: [the law of the random tape](tape-law.md) (Definition 23.4, p. 23) and [output probabilities at any valid time bound](output-law-apply.md) (p. 24).
+The source's claims beyond the statement above: [the law of the random tape](tape-law.md) (Definition 23.4, p. 23) and [output probabilities at any valid time bound](output-law-apply.md) (p. 24) (not read; unverified).
 
 ## Sources
 
