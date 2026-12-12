@@ -24,7 +24,7 @@
 - [Repeated dyadic localization for exact Gaussian observations](repeated-dyadic-localization.md)
 - [The exact two-point law on Gaussian observation fibers](spherical-fiber-two-point-measure.md)
 - [Coercivity and convexity of a spherical kernel potential](spherical-kernel-potential-coercivity.md)
-- [Subsphere estimates and Gaussian streaming precision lower bounds](subsphere-moments-and-memory-precision.md)
+- [Subsphere estimates and Gaussian streaming precision](subsphere-streaming-precision/README.md)
 - [The two-label Gaussian replacement estimate](two-label-row-replacement.md)
 
 - [Conditional information from marginal kernels](conditional-information-from-marginal-kernels.md)
