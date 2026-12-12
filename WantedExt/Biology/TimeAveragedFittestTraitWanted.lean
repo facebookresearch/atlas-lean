@@ -180,7 +180,7 @@ logistic equation need and which the source's setting takes for granted; a bound
 constant of its second derivative, and one on `a`, which is `C³` in the trait, as a bound on
 its classical derivatives up to order three; with mutation, a solution is classical at
 positive times, takes its initial value in `L¹`, and is nonnegative and bounded on each
-bounded interval of time, the class in which the source's solution is the only one; weak
+bounded interval of time; weak
 convergence as measures is tested against bounded continuous functions, the normalized
 densities and their limit being probability measures; and `‖·‖_∞` convergence is written as a
 uniform bound eventually in time. The eigenpair is taken as given rather than constructed, so
