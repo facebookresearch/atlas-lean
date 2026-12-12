@@ -2,13 +2,15 @@
 
 Let $G$ be a group and let $H$ and $K$ be normal subgroups of $G$. If $H$ and $K$ are solvable, then the subgroup $HK = \{hk : h \in H,\ k \in K\}$ of $G$ is solvable.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Solvable group](../solvable-group.md), for solvability of $H$, $K$ and $HK$
 - [Normal subgroup](../../group-basics/normal-subgroup.md), for the hypothesis on $H$ and $K$
 - [The product of a subgroup and a normal subgroup](../../group-basics/cosets-index-and-normality/product-with-normal-subgroup.md), for $HK$ being a subgroup
 
-## Proof depends on
+Proof prerequisites:
 
 - [Second isomorphism theorem for groups](../../group-basics/homomorphisms-and-isomorphism-theorems/second-isomorphism-theorem.md), for $HK/H \cong K/(H \cap K)$
 - [Surjective images of solvable groups are solvable](surjective-images-of-solvable-groups-are-solvable.md), for the solvability of $K/(H \cap K)$
