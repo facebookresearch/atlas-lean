@@ -28,7 +28,7 @@ Decompose the BFLS / FGLSS scaled-down $\mathrm{MIP}$-to-$\mathrm{PCP}$ proof in
 ## Proof depends on
 
 - [Promise class PCP(r, q)](../../../pcp-and-inapproximability/pcp-verifiers-and-local-tests/promise-class-pcp.md)
-- [Babai–Fortnow–Lund theorem: $\mathrm{MIP} = \mathrm{NEXP}$](bfl-mip-equals-nexp.md)
+- [Babai–Fortnow–Lund theorem: $\mathrm{MIP}=\mathrm{NEXP}$](mip-equals-nexp.md)
 - [Fortnow–Rompel–Sipser oracle characterization of $\mathrm{MIP}$](mip-equals-oracle-proof-systems.md)
 - [FGLSS graph of a nonadaptive PCP verifier](../../../pcp-and-inapproximability/pcp-verifiers-and-local-tests/fglss-graph-of-a-pcp-verifier.md)
 - [Independence number of the FGLSS graph equals the best acceptance count](../../../pcp-and-inapproximability/pcp-verifiers-and-local-tests/fglss-independence-number-equals-acceptance-count.md)
