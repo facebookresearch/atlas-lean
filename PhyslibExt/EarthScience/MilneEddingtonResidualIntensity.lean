@@ -59,7 +59,7 @@ public section
 open Filter MeasureTheory Set
 open scoped Topology
 
-namespace PhyslibExt.Physics
+namespace WantedExt.Physics
 
 private lemma affine_family_flux (a c : ℝ) (ha : 0 < a) (hc : 0 ≤ c)
     (J : ℝ → ℝ → ℝ)
@@ -229,4 +229,4 @@ public theorem milneEddington_residualIntensity (a b : ℝ) (ha : 0 < a) (hb : 0
     filter_upwards [eventually_ge_atTop (0 : ℝ)] with β hβ
     exact (hR β hβ).symm
 
-end PhyslibExt.Physics
+end WantedExt.Physics
