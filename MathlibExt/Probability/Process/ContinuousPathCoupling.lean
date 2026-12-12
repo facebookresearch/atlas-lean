@@ -52,6 +52,6 @@ theorem HasContinuousPathLimit.atTime {V : Type*} [MetricSpace V]
   obtain ⟨J, hm, hlim⟩ := h
   refine ⟨J, hm, fun ε hε => ?_⟩
   exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds (hlim t ε hε)
-    (fun _ => zero_le _) (fun _ => measure_mono fun _ hz => ⟨t, le_rfl, hz⟩)
+    (fun _ => bot_le) (fun _ => measure_mono fun _ hz => ⟨t, le_rfl, hz⟩)
 
 end ProbabilityTheory
