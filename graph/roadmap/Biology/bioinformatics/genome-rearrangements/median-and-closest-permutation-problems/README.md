@@ -47,3 +47,4 @@
 - [Instance Data](instance-data.md)
 - [Guided Genome Halving Dec](guided-genome-halving-dec.md)
 - [Median Terminal](median-terminal.md)
+- [Computational complexity of the (3,4)-genome median problem](three-four-genome-median-problem-complexity.md)

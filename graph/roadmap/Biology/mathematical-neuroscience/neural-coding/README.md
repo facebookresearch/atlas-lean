@@ -6,3 +6,4 @@
 - [Spike-train point processes](spike-train-point-processes/README.md)
 - [Population coding and Fisher information](population-coding-and-fisher-information/README.md)
 - [Efficient coding and redundancy reduction](efficient-coding-and-redundancy-reduction/README.md)
+- [Decidability of convex open-set realizability for combinatorial neural codes](decidability-of-convex-neural-code-realizability.md)

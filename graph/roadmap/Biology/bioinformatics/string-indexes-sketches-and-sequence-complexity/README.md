@@ -14,3 +14,4 @@ Text indexes, compressed representations and sketches of sequence collections, a
 - [FracMinHash sketching](fracminhash-sketching/README.md)
 - [Hamming-shifting graphs of sequencing reads](hamming-shifting-graphs-of-sequencing-reads/README.md)
 - [Abelian complexity of DNA sequences](abelian-complexity-of-dna-sequences/README.md)
+- [Exact values of the Chvatal-Sankoff longest common subsequence constants](chvatal-sankoff-lcs-constants-exact-values.md)

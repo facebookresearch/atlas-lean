@@ -7,3 +7,4 @@
 - [Linear chord diagram](linear-chord-diagram.md)
 - [Chords of a linear chord diagram](chord.md)
 - [Genus of a linear chord diagram](genus.md)
+- [Factorization of irreducible shadow polynomials for topological RNA structures](han-li-reidys-shadow-polynomial-factor.md)
