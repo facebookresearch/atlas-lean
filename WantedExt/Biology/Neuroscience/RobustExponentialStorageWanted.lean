@@ -131,7 +131,8 @@ noncomputable def flipEnergy {n : ℕ} (T : Fin n → Fin n → ℝ) (U : Fin n 
   Cslib.MachineLearning.Hopfield.energyWithThreshold T U (Function.update w e (!w e)) -
     Cslib.MachineLearning.Hopfield.energyWithThreshold T U w
 
-/-- **One parallel update restores a corrupted clique** (Theorem 1 of the source). Fix
+/-- **One parallel update restores a corrupted clique** (the step toward Theorem 2 of the
+source). Fix
 `p ∈ [0, 1/2)`, take `v = 2k`, `y = 0`, `z = 1` and `x = (3 + 2p) / (4k(1 + 2p))`. For any
 numbering of the edges and any choice of `k` of the `2k` vertices, the probability that one
 parallel update carries the `p`-corrupted clique back to the clique tends to `1` as `k → ∞`, and
@@ -215,8 +216,8 @@ theorem_wanted sparse_minimizer_and_quarter_index
 vertices the objective comes arbitrarily close to `0` over the three parameters `(x, y, z)` and
 attains no minimum.
 
-Derived here from Eq. (6); the source does not state it (its sentence before Eq. (7) holds only
-on the sparse subfamily `y = 0`). -/
+The source does not state or prove it; its sentence before Eq. (7) holds only on the sparse
+subfamily `y = 0`. -/
 theorem_wanted mpf_infimum_zero_no_minimizer
     (k : ℕ) (hk : 3 ≤ k) (ι : Edge (2 * k - 2) ≃ Fin ((2 * k - 2).choose 2)) :
     (∀ ε > 0, ∃ a b c : ℝ, mpf (cliqueFinset ι k) (weights ι a b)
