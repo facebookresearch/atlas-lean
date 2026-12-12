@@ -31,7 +31,11 @@ open MonoidAlgebra
 
 variable {G : Type*} [Group G]
 
-private def adjoint : MonoidAlgebra ℂ G ≃+ MonoidAlgebra ℂ G :=
+/-- For a discrete group `G`, the additive adjoint on `ℂ[G]` conjugates each coefficient
+and reindexes its finite support by inversion in `G`.
+
+Sources: Brown and Ozawa, *C*-Algebras and Finite-Dimensional Approximations*, §2.5. -/
+def adjoint : MonoidAlgebra ℂ G ≃+ MonoidAlgebra ℂ G :=
   (mapAddEquiv G (starAddEquiv : ℂ ≃+ ℂ)).trans (mapDomainAddEquiv ℂ (Equiv.inv G))
 
 private lemma adjoint_single (g : G) (z : ℂ) :
@@ -98,7 +102,12 @@ private theorem pointwiseBound (x : MonoidAlgebra ℂ G) :
     exact ⟨C + D, fun p => (map_add_le_add p _ _).trans (add_le_add (hC p) (hD p))⟩
   | single g z => exact ⟨‖z‖, fun p => single_le p g z⟩
 
-private theorem bddAbove (x : MonoidAlgebra ℂ G) :
+/-- Every fixed element `x` of the complex group ring of a discrete group `G` has uniformly
+bounded `p(x)` over all C*-seminorms `p` with the group involution.
+
+Sources: Derived here from the bound on group unitaries in Brown and Ozawa,
+*C*-Algebras and Finite-Dimensional Approximations*, §2.5. -/
+theorem bddAbove_seminormValues (x : MonoidAlgebra ℂ G) :
     BddAbove ((fun p : CStarSeminorm (MonoidAlgebra ℂ G) => p x) '' Set.univ) := by
   obtain ⟨C, hC⟩ := pointwiseBound x
   exact ⟨C, fun _ ⟨p, _, hp⟩ => hp ▸ hC p⟩
@@ -108,7 +117,7 @@ of `p(x)` over all C*-seminorms `p` on the complex group algebra with its group 
 
 Sources: Brown and Ozawa, *C*-Algebras and Finite-Dimensional Approximations*, §2.5. -/
 def fullSeminorm (G : Type*) [Group G] : CStarSeminorm (MonoidAlgebra ℂ G) :=
-  CStarSeminorm.sSup Set.univ Set.univ_nonempty bddAbove
+  CStarSeminorm.sSup Set.univ Set.univ_nonempty bddAbove_seminormValues
 
 /-- On the complex group ring of a discrete group `G`, every C*-seminorm `p` is bounded
 pointwise by the full seminorm, including on sums of distinct group words.
@@ -120,6 +129,8 @@ theorem le_fullSeminorm (p : CStarSeminorm (MonoidAlgebra ℂ G)) (x : MonoidAlg
 private def augmentation : MonoidAlgebra ℂ G →⋆ₐ[ℂ] ℂ where
   __ := MonoidAlgebra.lift ℂ ℂ G (1 : G →* ℂ)
   map_star' x := by
+    change MonoidAlgebra.lift ℂ ℂ G (1 : G →* ℂ) (star x) =
+      star (MonoidAlgebra.lift ℂ ℂ G (1 : G →* ℂ) x)
     induction x using MonoidAlgebra.induction_linear with
     | zero => simp
     | add _ _ hx hy => simp only [star_add, map_add, hx, hy]
