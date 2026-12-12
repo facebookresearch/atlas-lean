@@ -2,7 +2,9 @@
 
 Let $f:X\to X$ be a continuous self-map of a metric space. It is *topologically transitive* if for every pair of nonempty open sets $U,V\subseteq X$, some point of $U$ enters $V$ after a positive number of steps: there are $x\in U$ and an integer $n\ge1$ with $f^n(x)\in V$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Continuous map between topological spaces](../../../Topology/topological-spaces/continuous-map.md)
 - [Topological space](../../../Topology/topological-spaces/topological-space.md)
