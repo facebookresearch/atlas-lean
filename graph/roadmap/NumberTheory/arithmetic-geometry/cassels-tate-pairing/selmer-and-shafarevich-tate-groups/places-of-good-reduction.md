@@ -17,9 +17,9 @@ states it:
 
 1. for every prime $\ell$ different from the residue characteristic of $v$ and every $n \ge 1$,
    $A(K_v^{\mathrm{un}})_{\ell^n} = A(\bar K_v)_{\ell^n}$: every point of $A(\bar K_v)$ of order dividing $\ell^n$ is defined
-   over $K_v^{\mathrm{un}}$, as [Néron–Ogg–Shafarevich criterion for abelian varieties, easy direction: ℓ-power torsion](../../../../AlgebraicGeometry/abelian-varieties/abelian-varieties-over-local-fields/good-reduction-l-power-torsion-unramified.md) states (Milne, *Abelian Varieties*, proof of Theorem IV.3.5, p. 141: "For all $n$,
-   $A(K_v^{\mathrm{un}})_{\ell^n} = A_0(k^{\mathrm{al}})_{\ell^n}$ has $\ell^{2n\dim A}$ elements, and so
-   $A(K_v^{\mathrm{un}})_{\ell^n} = A(K_v^{\mathrm{al}})_{\ell^n}$");
+   over $K_v^{\mathrm{un}}$, as [Néron–Ogg–Shafarevich criterion for abelian varieties, easy direction: ℓ-power torsion](../../../../AlgebraicGeometry/abelian-varieties/abelian-varieties-over-local-fields/good-reduction-l-power-torsion-unramified.md) states (Milne, *Abelian Varieties*, proof of Theorem IV.3.5, p. 141, shows that for every $n$
+   the group $A(K_v^{\mathrm{un}})_{\ell^n} = A_0(k^{\mathrm{al}})_{\ell^n}$ has $\ell^{2n\dim A}$ elements, hence
+   $A(K_v^{\mathrm{un}})_{\ell^n} = A(K_v^{\mathrm{al}})_{\ell^n}$);
 2. let $S$ and $m$ be as in [The Shafarevich–Tate and Selmer groups of an abelian variety](selmer-and-shafarevich-tate-groups.md),
    with $v \notin S$, and suppose that every point of $A_m$ is defined over $K$. Let $b \in H^1(K, A_m)$ be a class whose
    image in $H^1(K_v, A_m)$ maps to zero in $H^1(K_v, A)$, so that this image arises from an element $c_v$ of $A(K_v)$.

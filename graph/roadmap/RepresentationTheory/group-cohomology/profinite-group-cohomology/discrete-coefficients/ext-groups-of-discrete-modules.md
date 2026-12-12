@@ -24,12 +24,12 @@ $$\operatorname{Ext}^r_G(M, N) \times H^s(G, M) \to H^{r+s}(G, N).$$
 ## Sources
 
 - J. S. Milne, *Arithmetic Duality Theorems*, 2nd ed., 2006, <https://www.jmilne.org/math/Books/ADTnot.pdf>:
-  Chapter I, §0, "Extensions of $G$-modules", p. 4 ("For $G$-modules $M$ and $N$, define $\operatorname{Ext}^r_G(M, N)$ to be the
-  set of homotopy classes of morphisms $M^\bullet \to N^\bullet$ of degree $r$, where $M^\bullet$ is any resolution of $M$ by
-  $G$-modules and $N^\bullet$ is any resolution of $N$ by injective $G$-modules"; "$\operatorname{Ext}^r_G(M, -)$ is the $r$th right
-  derived functor of $N \mapsto \operatorname{Hom}_G(M, N) \colon \mathrm{Mod}_G \to \mathrm{Ab}$. In particular,
-  $\operatorname{Ext}^r_G(\mathbb{Z}, N) = H^r(G, N)$"; "When we take $M = \mathbb{Z}$, and replace $N$ and $P$ with $M$ and $N$, the
-  pairing becomes $\operatorname{Ext}^r_G(M, N) \times H^s(G, M) \to H^{r+s}(G, N)$"), with Chapter I, p. 2 ("when $G$ is a
-  profinite group, “$G$-module” will mean “discrete $G$-module”"). Page numbers are those of the electronic version at
-  that address (SHA-256 2c6195ec76a974f3f336c77cb71cc3845b018aad2d43136716b3477a3bc5fb31), whose history ends
-  "01.07.2006. Minor corrections; reformatted for reprinting."; the BookSurge paperback was not read.
+  Chapter I, §0, the subsection on extensions of $G$-modules, p. 4 (the definition of $\operatorname{Ext}^r_G(M, N)$ as the
+  set of homotopy classes of morphisms $M^\bullet \to N^\bullet$ of degree $r$, for a resolution $M^\bullet$ of $M$ by
+  $G$-modules and a resolution $N^\bullet$ of $N$ by injective $G$-modules; its description as the $r$th right derived
+  functor of $N \mapsto \operatorname{Hom}_G(M, N) \colon \mathrm{Mod}_G \to \mathrm{Ab}$, so that
+  $\operatorname{Ext}^r_G(\mathbb{Z}, N) = H^r(G, N)$; and the specialization of the composition product, with $M = \mathbb{Z}$ and
+  $N$, $P$ renamed $M$, $N$, to the pairing $\operatorname{Ext}^r_G(M, N) \times H^s(G, M) \to H^{r+s}(G, N)$), with Chapter I,
+  p. 2 (for a profinite group $G$, a $G$-module means a discrete $G$-module). Page numbers are those of the electronic version at
+  that address (SHA-256 2c6195ec76a974f3f336c77cb71cc3845b018aad2d43136716b3477a3bc5fb31), whose version history ends
+  with the entry of 1 July 2006 (minor corrections and reformatting for reprinting); the BookSurge paperback was not read.

@@ -31,9 +31,9 @@ A good expansion has pages for:
 ## Sources
 
 - J. S. Milne, *Arithmetic Duality Theorems*, 2nd ed., 2006, <https://www.jmilne.org/math/Books/ADTnot.pdf>:
-  Chapter I, §0, Corollary 0.18, p. 12 ("If $k$ is perfect and $N$ is a finite group scheme over $k$ of order prime to
-  $\operatorname{char}(k)$, then $\operatorname{Ext}^r_k(N, \mathbb{G}_m) \simeq \operatorname{Ext}^r_G(N(k^s), k^{s\times})$ all $r$"),
+  Chapter I, §0, Corollary 0.18, p. 12 (for perfect $k$ and a finite group scheme $N$ over $k$ of order prime to
+  $\operatorname{char}(k)$, an isomorphism $\operatorname{Ext}^r_k(N, \mathbb{G}_m) \simeq \operatorname{Ext}^r_G(N(k^s), k^{s\times})$ for all $r$),
   with its proof and Proposition 0.17, p. 12, and Example 0.8, p. 7; Notations and Conventions, p. viii, that all group schemes are commutative.
   Page numbers are those of the electronic version at that address (SHA-256
-  2c6195ec76a974f3f336c77cb71cc3845b018aad2d43136716b3477a3bc5fb31), whose history ends "01.07.2006. Minor corrections;
-  reformatted for reprinting."; the BookSurge paperback was not read.
+  2c6195ec76a974f3f336c77cb71cc3845b018aad2d43136716b3477a3bc5fb31), whose version history ends with the entry of
+  1 July 2006 (minor corrections and reformatting for reprinting); the BookSurge paperback was not read.
