@@ -8,10 +8,18 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Crypto.PublicKey.Assumptions
 public import MathlibExt.Computability.BinaryNatEncoding
+
+/-!
+# Cyclic and prime-order group families
+
+Candidate setup and group algorithms for a family of finite groups indexed by descriptions, the
+discrete-logarithm, computational and decisional Diffie–Hellman experiments averaged over setup,
+and `cyclicGroupFamily`, the predicates classifying the candidates that are efficient cyclic,
+prime-order or decodable group families.
+-/
 
 @[expose] public section
 
@@ -113,7 +121,8 @@ fixed-description games over `setup F n`; those games use `Cslib.Crypto.PublicKe
 Sources: D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, version 0.6,
 2023; J. Katz and Y. Lindell, *Introduction to Modern Cryptography*, 3rd edition,
 CRC Press, 2020. -/
-def_wanted cyclicGroupFamily (D : Type) [BitstringEncoding D] (G : D → Type)
+@[nolint unusedArguments]
+def cyclicGroupFamily (D : Type) [BitstringEncoding D] (G : D → Type)
     (inputEncoding : BitstringEncoding (Sigma G))
     [∀ d, CommGroup (G d)] [∀ d, Fintype (G d)]
     (q : D → ℕ) [∀ d, NeZero (q d)] (g : (d : D) → G d) :
@@ -137,7 +146,27 @@ def_wanted cyclicGroupFamily (D : Type) [BitstringEncoding D] (G : D → Type)
           (∀ x : G d, F.invert (d, F.encode d x) = F.encode d x⁻¹) ∧
           (∀ x y : G d, F.equal (d, F.encode d x, F.encode d y) = true ↔ x = y)) ∧
       (∀ F, P.primeOrder F ↔ P.cyclic F ∧ HasPrimeOrder F q) ∧
-      (∀ F, P.decodable F ↔ P.cyclic F ∧ HasDecodableEncoding F) }
+      (∀ F, P.decodable F ↔ P.cyclic F ∧ HasDecodableEncoding F) } :=
+  let cyclic : GroupFamilyAlgorithms D G → Prop := fun F =>
+    IsPolyTime F.sample ∧ IsPolyTime F.generator ∧ IsPolyTime F.order ∧
+    IsPolyTime F.multiply ∧ IsPolyTime F.invert ∧ IsPolyTime F.equal ∧
+    IsPolyTimeWithEncoding inputEncoding.toEncoding
+      (BitstringEncoding.toEncoding (α := List Bool))
+      (fun x : Sigma G => F.encode x.1 x.2) ∧
+    (∃ size : Polynomial ℕ, ∀ n d, d ∈ (setup F n).support → ∀ x : G d,
+      (inputEncoding.encode ⟨d, x⟩).length + (F.encode d x).length ≤ size.eval n) ∧
+    ∀ n d, d ∈ (setup F n).support →
+      F.generator d = F.encode d (g d) ∧
+      F.order d = q d ∧
+      Fintype.card (G d) = q d ∧
+      (∀ x : G d, x ∈ Subgroup.zpowers (g d)) ∧
+      Function.Injective (F.encode d) ∧
+      (∀ x y : G d,
+        F.multiply (d, F.encode d x, F.encode d y) = F.encode d (x * y)) ∧
+      (∀ x : G d, F.invert (d, F.encode d x) = F.encode d x⁻¹) ∧
+      (∀ x y : G d, F.equal (d, F.encode d x, F.encode d y) = true ↔ x = y)
+  ⟨⟨cyclic, fun F => cyclic F ∧ HasPrimeOrder F q, fun F => cyclic F ∧ HasDecodableEncoding F⟩,
+    fun _ => Iff.rfl, fun _ => Iff.rfl, fun _ => Iff.rfl⟩
 
 end Cslib.Crypto.PublicKey.Families
 
