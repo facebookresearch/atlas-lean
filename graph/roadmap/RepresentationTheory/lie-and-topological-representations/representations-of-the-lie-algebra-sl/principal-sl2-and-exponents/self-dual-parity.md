@@ -19,7 +19,9 @@ Still to attach: dual highest weights and the multiplicity-one top summand on re
 
 ## Sources
 
+- R. A. McLean II, [*Classical Invariants of Principal Series and Isomorphisms of Root Data*](https://api.drum.lib.umd.edu/server/api/core/bitstreams/6fed4c0a-ab42-4dda-9aca-0d1d8926fdff/content), PhD dissertation, University of Maryland (2016), §1.1, Definition 1.1.1 and the preceding paragraph, p. 2 (the sign and the nondegenerate invariant bilinear form); (1.1), p. 3 (the sign in terms of the highest weight and the sum of positive coroots).
+- T. Hemmert and M. Zibrowius, [*The Witt rings of many flag varieties are exterior algebras*](https://arxiv.org/pdf/2112.00598v3), Trans. Amer. Math. Soc. 377 (2024), 6427–6463; §4.2, Proposition 4.4 and proof, pp. 32–33 of the authors’ version (real versus quaternionic type on the compact form, by restriction to its principal $\mathrm{SU}(2)$).
 - R. Joshi and S. Spallone, [*Spinoriality of Orthogonal Representations of Reductive Groups*](https://arxiv.org/abs/1901.06232v3), §2.2, pp. 4–5, and §2.3, p. 5 (pairing, self-dual weights, and the even-pairing criterion for orthogonality).
 - J. Adams, [*The Real Chevalley Involution*](https://arxiv.org/abs/1203.1901v2), §5, pp. 15–17, (5.1), Lemma 5.3 and (5.4), including its highest-weight argument (indicator and symmetry of the invariant form).
-- A. Kirillov Jr., [*Introduction to Lie Groups and Lie Algebras*](https://www.math.stonybrook.edu/~kirillov/liegroups/liegroups.pdf), §4.1, Theorem 4.3(2), p. 50 (finite-dimensional modules of the simply connected complex group and its Lie algebra).
-- M. Abu-Hamed and S. Gelaki, [*Frobenius-Schur indicators for semisimple Lie algebras*](https://arxiv.org/abs/0704.0165v1), §3, Theorem 3.1, pp. 3–4; Proposition 3.4 and Lemma 3.5, p. 4; Theorem 3.6 and proof, p. 5.
+- A. Kirillov Jr., [*Introduction to Lie Groups and Lie Algebras*](https://www.math.stonybrook.edu/~kirillov/liegroups/liegroups.pdf), §4.1, Theorem 4.3(2) and Lemma 4.4, p. 50; §6.2, Theorem 6.13, p. 91, and §6.3, opening discussion on p. 92 (the simply connected compact form and the correspondence preserving intertwiners).
+- M. Abu-Hamed and S. Gelaki, *Frobenius-Schur indicators for semisimple Lie algebras*, §3, Theorem 3.1, pp. 3–4; Proposition 3.4 and Lemma 3.5, p. 4; Theorem 3.6 and proof, p. 5.

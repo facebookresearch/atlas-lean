@@ -4,8 +4,8 @@ Let $G$ be a wallpaper group in $\mathbb R^2$ and $P$ its group of linear parts.
 
 ## Depends on
 
-- [Is Crystallographic](../../../../Geometry/euclidean-geometry/isometries-and-symmetry/crystallographic-groups/is-crystallographic.md)
-- [Point group of a group of plane isometries](../../../../Geometry/euclidean-geometry/isometries-and-symmetry/discrete-groups-of-plane-isometries/point-group-set.md)
+- [Is Crystallographic](../../../../Geometry/euclidean-geometry/isometries-and-symmetry/discrete-symmetry/crystallographic-groups/is-crystallographic.md)
+- [Point group of a group of plane isometries](../../../../Geometry/euclidean-geometry/isometries-and-symmetry/discrete-symmetry/discrete-groups-of-plane-isometries/point-group-set.md)
 - [Cyclic group](../../../group-basics/cyclic-groups/cyclic-group.md)
 - [Dihedral group](../../../group-basics/products-and-standard-examples/dihedral-group.md)
 - [Isomorphism of groups](../../../group-basics/homomorphisms-and-isomorphism-theorems/group-isomorphism.md)
