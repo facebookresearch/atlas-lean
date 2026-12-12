@@ -9,6 +9,7 @@ module
 
 public import MathlibExt.Topology.Covering.UniversalCover
 public import Mathlib.Topology.Covering.FundamentalGroupCircle
+import MathlibExt.Topology.Covering.Lemmas
 import Mathlib.Analysis.Convex.Contractible
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Topology.Separation.Hausdorff
@@ -45,10 +46,8 @@ theorem sheet_along_compact {E X : Type*} [TopologicalSpace E] [TopologicalSpace
     (fun x _ ↦ by
       obtain ⟨u, hu, hx, h⟩ := hp.isLocallyInjective x; exact ⟨u, hu.mem_nhds hx, h⟩)
   let q : V → X := fun x ↦ p x.val
-  have hq : IsOpenEmbedding q := .of_continuous_injective_isOpenMap
-    (hp.continuous.comp continuous_subtype_val)
-    (fun a b e ↦ Subtype.ext (hI a.property b.property e))
-    (hp.isOpenMap.comp hV.isOpenMap_subtype_val)
+  have hq : IsOpenEmbedding q := (hp.comp hV.isOpenEmbedding_subtypeVal.isLocalHomeomorph)
+    |>.isOpenEmbedding_of_injective (fun a b e ↦ Subtype.ext (hI a.property b.property e))
   let e := hq.toIsEmbedding.toHomeomorph
   let s : C(range q, E) := ⟨fun u ↦ (e.symm u).val, continuous_subtype_val.comp e.symm.continuous⟩
   have hk (x : E) (hx : x ∈ K) : p x ∈ range q := ⟨⟨x, sub hx⟩, rfl⟩
@@ -62,7 +61,7 @@ namespace RungLadder
 
 /-- **Two rails with a prescribed set of rungs.** In the unit square keep both horizontal
 edges and the full vertical interval at each abscissa in a chosen set. Give the result
-the subspace topology, so accumulating rungs retain their geometric limits.
+the subspace topology. A limit abscissa need not itself carry a rung unless it was selected.
 
 Source: This family is derived from A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
@@ -140,7 +139,8 @@ private lemma phase_along (hab : a < b) (t : I) : phase a b (along a b t) = t :=
 
 /-- **The circle detector of a ladder gap.** Collapse the bottom rail and
 all rungs to the circle basepoint, keeping one positive turn along an interval of the top
-rail bounded by consecutive rungs. Outside that interval the top rail maps to the
+rail whose interior contains no rung. Its ends need not themselves carry rungs for this
+map to exist. Outside that interval the top rail maps to the
 basepoint too. This is a continuous map of the whole ladder, including accumulation rungs.
 
 Source: This detector is derived here to solve A. Hatcher,
@@ -263,9 +263,9 @@ private lemma uniform_strip {U : Set (Space R)} (hU : IsOpen U) (h₀ : (0 : I) 
   apply small; refine ⟨ball ?_, all trivial⟩
   rw [Metric.mem_ball, Subtype.dist_eq, Real.dist_eq]; simpa [abs_of_nonneg z.val.1.2.1] using hz
 
-/-- **The reciprocal-rung square.** In the unit square keep the lower and upper rails and
-all vertical segments at $0$ and $1/(n+1)$ for natural $n$. In particular the right edge
-is present. This is the actual subspace of the square, not a graph with the weak CW topology.
+/-- **Rung positions for the reciprocal ladder.** The selected coordinates are $0$ and
+$1/(n+1)$ for natural $n$. They include $1$, the right edge. The corresponding ladder
+keeps the vertical segments at these coordinates and both horizontal rails in the unit square.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author's online edition, §1.3, Exercise 5, p. 79. -/
@@ -313,9 +313,8 @@ private lemma essential_in {R : Set I} (h₀ : (0 : I) ∈ R) (gaps : GapsAtZero
     (show ((rectangle ha hb t).val.1 : ℝ) ≤ b from rectangle_strip ha hb hab t) small
 
 /-- **Every neighborhood of the limiting rung contains an essential loop.** No matter how
-narrow the neighborhood, one of the rectangles between consecutive reciprocal rungs lies
-entirely in it and has boundary loop noncontractible in the whole ladder. The basepoint
-of the loop is allowed to move along the upper rail.
+narrow the open neighborhood of the entire left edge, it contains a loop that is not
+nullhomotopic even in the whole ladder. The basepoint is not fixed in advance.
 
 Source: Derived here to solve the last assertion of A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
@@ -367,17 +366,34 @@ theorem essential_upstairs {E : Type*} [TopologicalSpace E] {p : E → Space rec
     ∃ (z : E) (η : Path z z), ¬η.Homotopic (.refl z) :=
   essential_of_gaps zero_mem_reciprocalRungs reciprocal_gaps hp e he
 
-/-- **The reciprocal ladder has no simply connected covering space.** Any covering with a
-point above the lower left corner has a noncontractible loop upstairs: choose a sheet along
-the full left edge and lift an essential rectangle inside it. Thus no surjective covering
-of the square with reciprocal rungs has simply connected total space.
+private theorem reciprocalPathConnected : PathConnectedSpace (Space reciprocalRungs) := by
+  have join (z : Space reciprocalRungs) : Joined (rail reciprocalRungs false 0) z := by
+    let k := rung 0 zero_mem_reciprocalRungs
+    have left : Joined (rail reciprocalRungs false 0) (rail reciprocalRungs true 0) :=
+      ⟨(along 0 1).map k.continuous⟩
+    have horiz (i : Bool) (x : I) : Joined (rail reciprocalRungs i 0) (rail reciprocalRungs i x) :=
+      ⟨(along 0 x).map (rail reciprocalRungs i).continuous⟩
+    rcases z.property with h | h | h
+    · have eq : rail reciprocalRungs false z.val.1 = z := Subtype.ext (Prod.ext rfl h.symm)
+      exact eq ▸ horiz false _
+    · have eq : rail reciprocalRungs true z.val.1 = z := Subtype.ext (Prod.ext rfl h.symm)
+      exact eq ▸ left.trans (horiz true _)
+    · exact (horiz false z.val.1).trans ⟨(along 0 z.val.2).map (rung z.val.1 h).continuous⟩
+  exact ⟨⟨rail _ false 0⟩, fun x y ↦ (join x).symm.trans (join y)⟩
+
+/-- **The reciprocal ladder has no simply connected covering space.** No covering map to
+this ladder has simply connected total space. The assertion does not assume surjectivity.
+For a cover with a point over the lower left corner, there is a noncontractible loop upstairs.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author's online edition, §1.3, Exercise 5, p. 79, poses this conclusion. The existence
-of an essential loop for each cover meeting the corner is derived here. -/
+author's online edition, §1.3, p. 56 (empty fibers allowed) and Exercise 5, p. 79, where
+nonexistence is posed as an exercise. The essential loop for a cover meeting the corner is
+derived here. -/
 theorem no_simply_connected_cover {E : Type*} [TopologicalSpace E] {p : E → Space reciprocalRungs}
-    (hp : IsCoveringMap p) (onto : Surjective p) : ¬SimplyConnectedSpace E := by
-  intro h; obtain ⟨e, he⟩ := onto (rail reciprocalRungs false 0)
+    (hp : IsCoveringMap p) : ¬SimplyConnectedSpace E := by
+  intro h
+  have : PathConnectedSpace (Space reciprocalRungs) := reciprocalPathConnected
+  obtain ⟨e, he⟩ := hp.surjective (rail reciprocalRungs false 0)
   obtain ⟨z, η, hn⟩ := essential_upstairs hp e he
   exact hn (SimplyConnectedSpace.paths_homotopic η (.refl z))
 
@@ -431,9 +447,8 @@ private def halfEquiv (R : Set I) : Upper R ≃ₜ Lower R where
   continuous_invFun := ((flip_cont R).comp continuous_subtype_val).subtype_mk _
 
 /-- **The two open rail neighborhoods are contractible.** Delete the entire top rail, or
-delete the entire bottom rail. The remaining open subspace is contractible: slide each
-point vertically to the surviving rail, which is an interval. These two open sets cover
-the ladder, even when the rung coordinates accumulate.
+delete the entire bottom rail. Each remaining open subspace is contractible. These two
+open sets cover the ladder, even when the rung coordinates accumulate.
 
 Source: This strengthening is derived here from the space in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
@@ -489,23 +504,10 @@ theorem local_distinction : CompactSpace (Space reciprocalRungs) ∧
   have closed : IsClosed {z : I × I | z.2 = 0 ∨ z.2 = 1 ∨ z.1 ∈ reciprocalRungs} :=
     (isClosed_eq continuous_snd continuous_const).union
       ((isClosed_eq continuous_snd continuous_const).union (hR.preimage continuous_fst))
-  have join (z : Space reciprocalRungs) : Joined (rail reciprocalRungs false 0) z := by
-    let k := rung 0 zero_mem_reciprocalRungs
-    have left : Joined (rail reciprocalRungs false 0) (rail reciprocalRungs true 0) :=
-      ⟨(along 0 1).map k.continuous⟩
-    have horiz (i : Bool) (x : I) : Joined (rail reciprocalRungs i 0) (rail reciprocalRungs i x) :=
-      ⟨(along 0 x).map (rail reciprocalRungs i).continuous⟩
-    rcases z.property with h | h | h
-    · have eq : rail reciprocalRungs false z.val.1 = z := Subtype.ext (Prod.ext rfl h.symm)
-      exact eq ▸ horiz false _
-    · have eq : rail reciprocalRungs true z.val.1 = z := Subtype.ext (Prod.ext rfl h.symm)
-      exact eq ▸ left.trans (horiz true _)
-    · exact (horiz false z.val.1).trans ⟨(along 0 z.val.2).map (rung z.val.1 h).continuous⟩
-  have pc : PathConnectedSpace (Space reciprocalRungs) :=
-    ⟨⟨rail _ false 0⟩, fun x y ↦ (join x).symm.trans (join y)⟩
+  have pc : PathConnectedSpace (Space reciprocalRungs) := reciprocalPathConnected
   refine ⟨isCompact_iff_compactSpace.mp closed.isCompact, pc, inferInstance, fun hl ↦ ?_⟩
-  obtain ⟨E, t, p, hs, hp, onto⟩ :=
+  obtain ⟨E, t, p, hs, hp, _⟩ :=
     UniversalCover.exists_isCoveringMap_simplyConnectedSpace (X := Space reciprocalRungs)
-  exact no_simply_connected_cover hp onto hs
+  exact no_simply_connected_cover hp hs
 
 end RungLadder
