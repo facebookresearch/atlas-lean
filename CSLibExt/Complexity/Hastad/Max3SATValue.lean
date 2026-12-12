@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-# Hastad: optimal inapproximability of MAX-3SAT
+# The MAX-3SAT objective of Håstad's theorem
 
 Source:
 J. Håstad, "Some optimal inapproximability results", Journal of the ACM 48 (2001), 798-859
@@ -15,19 +15,15 @@ J. Håstad, "Some optimal inapproximability results", Journal of the ACM 48 (200
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import MathlibExt.Computability.Complexity
 public import MathlibExt.Computability.BinaryNatEncoding
-public import CSLibExt.Computability.Complexity.Defs
-public import CSLibExt.Computability.Complexity.Classes
 public import CSLibExt.Logics.Propositional.CNF.Semantics
+public import Mathlib.Data.Finset.Max
+public import Mathlib.Data.Fintype.Pi
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.KeyTheorems.Hastad
-
-open Cslib.Complexity.Classes
-open MetaMathlibExt.ComplexityTheory
 
 /-!
 # Hastad: optimal inapproximability of MAX-3SAT
@@ -86,19 +82,5 @@ over all bitstrings $a$ of length $|x|$, of the MAX-3SAT value of $a$ on $x$. -/
 noncomputable def hastadOpt (x : List Bool) : ℚ :=
   Finset.max' (Finset.univ.image (fun a : Fin x.length → Bool => hastadVal x (List.ofFn a)))
     (Finset.image_nonempty.mpr Finset.univ_nonempty)
-
-/-- **Hastad: optimal inapproximability of MAX-3SAT.** If $\mathsf{P} \ne \mathsf{NP}$, then for
-every rational $\varepsilon > 0$ there is no polynomial-time function $A$ from bitstrings to
-bitstrings such that, for every bitstring $x$, the bitstring $A(x)$ has the same length as $x$
-and the MAX-3SAT value of the assignment $A(x)$ on $x$ is at least $(7/8 + \varepsilon)$ times
-the MAX-3SAT optimum of $x$.
-
-Source: J. Håstad, "Some optimal
-inapproximability results", Journal of the ACM 48 (2001), 798-859 (STOC 1997). -/
-public theorem_wanted hastad_max3sat_inapproximability :
-    MetaMathlibExt.ComplexityTheory.P ≠ MetaMathlibExt.ComplexityTheory.NP →
-      ∀ ε : ℚ, 0 < ε → ¬ ∃ A : List Bool → List Bool,
-        IsPolyTime A ∧ ∀ x, (A x).length = x.length ∧
-          hastadVal x (A x) ≥ (7 / 8 + ε) * hastadOpt x
 
 end MetaMathlibExt.Complexity.KeyTheorems.Hastad
