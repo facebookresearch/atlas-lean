@@ -11,6 +11,7 @@
 - [A depth-uniform lower bound for the regular-tree advantage](regular-tree-advantage-lower-bound.md)
 - [A positive lower bound for the limiting regular-tree advantage](regular-tree-limiting-advantage-bound.md)
 
+- [Finite-depth Poisson-tree advantage under matched observation laws](finite-depth-poisson-tree-advantage-agreement.md)
 - [Poisson-tree supercritical advantage with the uniform null posterior](poisson-tree-supercritical-advantage.md)
 - [Spin](spin.md)
 - [Admissible](admissible.md)
