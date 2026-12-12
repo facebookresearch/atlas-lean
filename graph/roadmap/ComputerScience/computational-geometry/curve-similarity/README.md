@@ -18,7 +18,6 @@ The discrete and continuous Fréchet distance between polygonal curves: definiti
 - [Frechet Leash Length](frechet-leash-length.md)
 - [Frechet Leash Length le iff](frechet-leash-length-le-iff.md)
 - [Exists dist eq frechet Leash Length](exists-dist-eq-frechet-leash-length.md)
-- [Continuous Frechet Distance](continuous-frechet-distance.md)
 - [Continuous Frechet Distance le](continuous-frechet-distance-le.md)
 - [Le continuous Frechet Distance](le-continuous-frechet-distance.md)
 - [Indexed Edge](indexed-edge.md)
