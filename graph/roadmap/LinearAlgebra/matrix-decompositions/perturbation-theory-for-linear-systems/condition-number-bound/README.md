@@ -15,7 +15,6 @@ How much can the solution of $Ax = b$ change when the data change? The answer is
 - [Small perturbations of an invertible element stay invertible](is-unit-sub.md): small perturbations of an invertible element stay invertible
 - [Norm of the inverse under perturbation](norm-inverse-sub-le.md): a bound on the norm of the perturbed inverse
 - [Change of the inverse](norm-inverse-sub-sub-le.md): the change of the inverse
-- [Norm-resolvent convergence to a bounded operator forces eventual norm convergence](norm-resolvent-convergence-to-a-bounded-limit.md): apply the inverse perturbation bound to two resolvents.
 - [The condition number is at least one](one-le-norm-mul-norm-inv.md): the condition number is at least $1$
 - [Distance to the nearest singular operator](is-least-norm-of-not-is-unit-sub.md): the meaning of the condition number in the statement: in the 2-norm, on a nonzero finite-dimensional inner product space, $1/\kappa(A)$ is the relative distance from $A$ to the singular operators
 
