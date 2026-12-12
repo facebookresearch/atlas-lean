@@ -29,7 +29,10 @@ private noncomputable def uniformMutants (b : ℝ) : MutationModel where
   U := 1
   maximum := b
   density := fun _ => (Ioc (b - 1) b).indicator (fun _ => (1 : ℝ≥0))
-  measurable_density := (measurable_const.indicator measurableSet_Ioc).comp measurable_snd
+  measurable_density := by
+    have hf : Measurable ((Ioc (b - 1) b).indicator (fun _ : ℝ => (1 : ℝ≥0))) :=
+      measurable_const.indicator measurableSet_Ioc
+    exact hf.comp (measurable_snd : Measurable (Prod.snd : ℝ × ℝ → ℝ))
   normalized := by
     intro m
     have hh : (fun y => (↑((Ioc (b - 1) b).indicator (fun _ => (1 : ℝ≥0)) y) : ℝ≥0∞)) =
@@ -52,7 +55,7 @@ example (k : ℕ) (m : ℝ) : (uniformMutants 0).stepRate k m = 0 := by
 -- Moving the same normalized density onto (0,1] makes the one-step rate strictly positive.
 example (m : ℝ) : 0 < (uniformMutants 1).stepRate 1 m := by
   rw [MutationModel.stepRate_one]
-  simp only [uniformMutants, sub_self, OneMemClass.coe_one, one_mul]
+  simp only [uniformMutants, sub_self, Set.Icc.coe_one, one_mul]
   have heq := setIntegral_congr_fun (μ := volume) (s := Ioc (0 : ℝ) 1) measurableSet_Ioc
     (f := fun y => (↑((Ioc (0 : ℝ) 1).indicator (fun _ => (1 : ℝ≥0)) y) : ℝ) * establishment y)
     (g := establishment) (fun y hy => by simp [hy])
