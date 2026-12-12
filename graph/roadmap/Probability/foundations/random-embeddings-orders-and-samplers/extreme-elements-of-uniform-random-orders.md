@@ -1,4 +1,4 @@
-# Each element is extreme in a uniform random order with probability one over the set size
+# Each element is least in a uniform random order with probability one over the set size
 
 Let $\alpha$ be a finite set, $\beta$ a finite linearly ordered set with $|\beta| = |\alpha|$, and $S \subseteq \alpha$ a finite subset. For a bijection $\sigma : \alpha \to \beta$ drawn uniformly from all bijections and every $u \in S$,
 
