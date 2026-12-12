@@ -4,11 +4,11 @@ Forward alternating tree automata with one register move only downward and right
 
 Fix the automata of [forward alternating tree automata with one register](forward-alternating-tree-register-automata.md). The atoms of their transition formulas send a thread to the first child or to the next sibling of the current node, that is, downward or rightward; and a thread carries one register value. Consider three extensions of the model, each obtained by adding one capability to it:
 
-- *upward moves*: atoms that send a thread to the parent of the current node, the move inverse to a downward one;
-- *leftward moves*: atoms that send a thread to the previous sibling of the current node, the move inverse to a rightward one;
+- *upward moves*: atoms that send a thread to the parent, in the forest the data tree represents, of the current node — the move inverse to a downward one;
+- *leftward moves*: atoms that send a thread to the previous sibling, in that forest, of the current node — the move inverse to a rightward one;
 - *a second register*: threads that carry two data instead of one, which the transition function may compare with the datum of the current node and store into.
 
-**Theorem (Jurdziński and Lazić).** Each of these three extensions makes nonemptiness over finite data trees undecidable, and more precisely hard for the recursively enumerable predicates: for each of them, every recursively enumerable predicate reduces to the problem of deciding, given an automaton of the extended model, whether it accepts some finite data tree.
+**Theorem (Jurdziński and Lazić).** Each of these three extensions makes nonemptiness over finite data trees undecidable, and more precisely hard for the recursively enumerable predicates: for each of the three, every recursively enumerable predicate $P$ many-one reduces to the problem of deciding, given an automaton of that extended model, whether it accepts some finite data tree. That is, for each such $P$ there is a total computable map $f$ sending an input $x$ to an automaton of the model, with $P(x)$ if and only if $f(x)$ accepts some finite data tree.
 
 ## Depends on
 
