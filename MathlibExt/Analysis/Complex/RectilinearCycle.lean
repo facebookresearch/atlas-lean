@@ -101,6 +101,17 @@ theorem odd_integral_eq_zero {f : ℝ → ℝ} (hodd : ∀ x, f (-x) = -f x) (T 
     simp only [hodd, intervalIntegral.integral_neg]
   linarith [hcomp, hodd']
 
+/-- If $a \le b$ and $f : \mathbb{R} \to \mathbb{C}$ is continuous on $[a, b]$, then the real and
+imaginary parts of $\int_a^b f(x)\,dx$ are $\int_a^b \operatorname{Re} f(x)\,dx$ and
+$\int_a^b \operatorname{Im} f(x)\,dx$. -/
+private theorem intervalIntegral_re_im_of_continuousOn {f : ℝ → ℂ} {a b : ℝ} (hab : a ≤ b)
+    (hf : ContinuousOn f (Icc a b)) :
+    (∫ x : ℝ in a..b, f x).re = ∫ x : ℝ in a..b, (f x).re ∧
+      (∫ x : ℝ in a..b, f x).im = ∫ x : ℝ in a..b, (f x).im := by
+  have hfi : IntervalIntegrable f volume a b := hf.intervalIntegrable_of_Icc hab
+  exact ⟨by simpa using (intervalIntegral.intervalIntegral_re hfi).symm,
+    by simpa using (intervalIntegral.intervalIntegral_im hfi).symm⟩
+
 open Real in
 /-- **Integral of $1/(c + iy)$ over a symmetric interval.** For real numbers $c \ne 0$ and
 $T \ge 0$, $\int_{-T}^{T} \frac{1}{c + iy}\,dy = 2\arctan(T/c)$, where the integrand is complex
@@ -115,18 +126,7 @@ theorem vertical_side_one_div {c T : ℝ} (hc : c ≠ 0) (hT : 0 ≤ T) :
     apply hc
     have := congrArg Complex.re h
     simpa using this
-  have hf : IntegrableOn (fun y : ℝ => (1 : ℂ) / (c + y * Complex.I)) (Ioc (-T) T) volume :=
-    (intervalIntegrable_iff_integrableOn_Ioc_of_le hab).mp (hcont.intervalIntegrable _ _)
-  have hfi : IntervalIntegrable (fun y : ℝ => (1 : ℂ) / (c + y * Complex.I)) volume (-T) T :=
-    (intervalIntegrable_iff_integrableOn_Ioc_of_le hab).mpr hf
-  have hre_integral :
-      (∫ y : ℝ in (-T)..T, (1 : ℂ) / (c + y * Complex.I)).re =
-        ∫ y : ℝ in (-T)..T, ((1 : ℂ) / (c + y * Complex.I)).re := by
-    simpa using (intervalIntegral.intervalIntegral_re hfi).symm
-  have him_integral :
-      (∫ y : ℝ in (-T)..T, (1 : ℂ) / (c + y * Complex.I)).im =
-        ∫ y : ℝ in (-T)..T, ((1 : ℂ) / (c + y * Complex.I)).im := by
-    simpa using (intervalIntegral.intervalIntegral_im hfi).symm
+  have hparts := intervalIntegral_re_im_of_continuousOn hab hcont.continuousOn
   have hre : ∀ y : ℝ, ((1 : ℂ) / (c + y * Complex.I)).re = c / (y ^ 2 + c ^ 2) := by
     intro y
     rw [Complex.div_re]
@@ -144,14 +144,14 @@ theorem vertical_side_one_div {c T : ℝ} (hc : c ≠ 0) (hT : 0 ≤ T) :
     field_simp
     ring
   apply Complex.ext
-  · rw [hre_integral]
+  · rw [hparts.1]
     simp only [hre, integral_div_add_sq hc]
     rw [show (-T) / c = -(T / c) by ring, arctan_neg]
     have h2re : (2 : ℂ).re = 2 := rfl
     have h2im : (2 : ℂ).im = 0 := rfl
     rw [Complex.mul_re, h2re, h2im, Complex.ofReal_re, Complex.ofReal_im]
     ring
-  · rw [him_integral]
+  · rw [hparts.2]
     simp_rw [him]
     have hodd : ∀ y : ℝ, -(-y) / ((-y) ^ 2 + c ^ 2) = -(-y / (y ^ 2 + c ^ 2)) := by
       intro y
@@ -186,10 +186,8 @@ theorem horiz_diff_one_div {a b T : ℝ} (hT : T ≠ 0) (hab : a ≤ b) :
   have hcontt : Continuous (fun x : ℝ => (1 : ℂ) / (x + T * Complex.I)) :=
     Continuous.div continuous_const
       (continuous_ofReal.add (continuous_const.mul continuous_const)) hct
-  have hfb : IntegrableOn (fun x : ℝ => (1 : ℂ) / (x + -T * Complex.I)) (Ioc a b) volume :=
-    (intervalIntegrable_iff_integrableOn_Ioc_of_le hab).mp (hcontb.intervalIntegrable _ _)
-  have hft : IntegrableOn (fun x : ℝ => (1 : ℂ) / (x + T * Complex.I)) (Ioc a b) volume :=
-    (intervalIntegrable_iff_integrableOn_Ioc_of_le hab).mp (hcontt.intervalIntegrable _ _)
+  have hpartsb := intervalIntegral_re_im_of_continuousOn hab hcontb.continuousOn
+  have hpartst := intervalIntegral_re_im_of_continuousOn hab hcontt.continuousOn
   have hreb : ∀ x : ℝ, ((1 : ℂ) / (x + -T * Complex.I)).re = x / (x ^ 2 + T ^ 2) := by
     intro x
     rw [Complex.div_re]
@@ -230,35 +228,15 @@ theorem horiz_diff_one_div {a b T : ℝ} (hT : T ≠ 0) (hab : a ≤ b) :
     ring
   have h2re : (2 : ℂ).re = 2 := rfl
   have h2im : (2 : ℂ).im = 0 := rfl
-  have hifb : IntervalIntegrable (fun x : ℝ => (1 : ℂ) / (x + -T * Complex.I))
-      volume a b := (intervalIntegrable_iff_integrableOn_Ioc_of_le hab).mpr hfb
-  have hift : IntervalIntegrable (fun x : ℝ => (1 : ℂ) / (x + T * Complex.I))
-      volume a b := (intervalIntegrable_iff_integrableOn_Ioc_of_le hab).mpr hft
-  have hreb_integral :
-      (∫ x : ℝ in a..b, (1 : ℂ) / (x + -T * Complex.I)).re =
-        ∫ x : ℝ in a..b, ((1 : ℂ) / (x + -T * Complex.I)).re := by
-    simpa using (intervalIntegral.intervalIntegral_re hifb).symm
-  have hret_integral :
-      (∫ x : ℝ in a..b, (1 : ℂ) / (x + T * Complex.I)).re =
-        ∫ x : ℝ in a..b, ((1 : ℂ) / (x + T * Complex.I)).re := by
-    simpa using (intervalIntegral.intervalIntegral_re hift).symm
-  have himb_integral :
-      (∫ x : ℝ in a..b, (1 : ℂ) / (x + -T * Complex.I)).im =
-        ∫ x : ℝ in a..b, ((1 : ℂ) / (x + -T * Complex.I)).im := by
-    simpa using (intervalIntegral.intervalIntegral_im hifb).symm
-  have himt_integral :
-      (∫ x : ℝ in a..b, (1 : ℂ) / (x + T * Complex.I)).im =
-        ∫ x : ℝ in a..b, ((1 : ℂ) / (x + T * Complex.I)).im := by
-    simpa using (intervalIntegral.intervalIntegral_im hift).symm
   apply Complex.ext
   · simp only [Complex.sub_re]
-    rw [hreb_integral, hret_integral]
+    rw [hpartsb.1, hpartst.1]
     simp_rw [hreb, hret, sub_self]
     simp only [Complex.mul_re, Complex.mul_im, Complex.I_re, Complex.I_im,
       h2re, h2im, Complex.ofReal_re, Complex.ofReal_im,
       Complex.sub_re, Complex.sub_im, mul_zero, zero_mul, sub_self]
   · simp only [Complex.sub_im]
-    rw [himb_integral, himt_integral]
+    rw [hpartsb.2, hpartst.2]
     simp_rw [himb, himt]
     have hneg : ∀ x : ℝ, -T / (x ^ 2 + T ^ 2) = -(T / (x ^ 2 + T ^ 2)) := by
       intro x
@@ -512,10 +490,7 @@ theorem boundaryIntegral_congr_of_eqOn_carrier {E : Type*}
     apply intervalIntegral.integral_congr
     intro x hx
     apply hfg
-    rw [carrier, Complex.Rectangle, Complex.mem_reProdIm]
-    simpa using (show
-      x ∈ [[r.first.re, r.second.re]] ∧
-        r.first.im ∈ [[r.first.im, r.second.im]] from ⟨hx, left_mem_uIcc⟩)
+    simpa [carrier, Complex.Rectangle, Complex.mem_reProdIm] using hx
   have htop : (∫ x : ℝ in r.first.re..r.second.re,
       f (x + r.second.im * Complex.I)) =
       ∫ x : ℝ in r.first.re..r.second.re,
@@ -523,10 +498,7 @@ theorem boundaryIntegral_congr_of_eqOn_carrier {E : Type*}
     apply intervalIntegral.integral_congr
     intro x hx
     apply hfg
-    rw [carrier, Complex.Rectangle, Complex.mem_reProdIm]
-    simpa using (show
-      x ∈ [[r.first.re, r.second.re]] ∧
-        r.second.im ∈ [[r.first.im, r.second.im]] from ⟨hx, right_mem_uIcc⟩)
+    simpa [carrier, Complex.Rectangle, Complex.mem_reProdIm] using hx
   have hright : (∫ y : ℝ in r.first.im..r.second.im,
       f (r.second.re + y * Complex.I)) =
       ∫ y : ℝ in r.first.im..r.second.im,
@@ -534,10 +506,7 @@ theorem boundaryIntegral_congr_of_eqOn_carrier {E : Type*}
     apply intervalIntegral.integral_congr
     intro y hy
     apply hfg
-    rw [carrier, Complex.Rectangle, Complex.mem_reProdIm]
-    simpa using (show
-      r.second.re ∈ [[r.first.re, r.second.re]] ∧
-        y ∈ [[r.first.im, r.second.im]] from ⟨right_mem_uIcc, hy⟩)
+    simpa [carrier, Complex.Rectangle, Complex.mem_reProdIm] using hy
   have hleft : (∫ y : ℝ in r.first.im..r.second.im,
       f (r.first.re + y * Complex.I)) =
       ∫ y : ℝ in r.first.im..r.second.im,
@@ -545,10 +514,7 @@ theorem boundaryIntegral_congr_of_eqOn_carrier {E : Type*}
     apply intervalIntegral.integral_congr
     intro y hy
     apply hfg
-    rw [carrier, Complex.Rectangle, Complex.mem_reProdIm]
-    simpa using (show
-      r.first.re ∈ [[r.first.re, r.second.re]] ∧
-        y ∈ [[r.first.im, r.second.im]] from ⟨left_mem_uIcc, hy⟩)
+    simpa [carrier, Complex.Rectangle, Complex.mem_reProdIm] using hy
   simp only [boundaryIntegral]
   rw [hbottom, htop, hright, hleft]
 
@@ -631,20 +597,14 @@ theorem boundaryIntegral_ofBounds_inv_sub_eq_two_pi_mul_I
     exact sub_eq_zero.mp (by simpa using hre)
   have hwlow : w ∉ (ofBounds x₀ x₁ y₀ y₀').carrier := by
     intro hw
-    have hxorder : x₀ ≤ x₁ := hx₀.le.trans hx₁.le
-    have hw' : w.re ∈ Icc x₀ x₁ ∧ w.im ∈ Icc y₀ y₀' := by
-      simpa only [carrier, Complex.Rectangle, ofBounds_first_re, ofBounds_first_im,
-        ofBounds_second_re, ofBounds_second_im, Complex.mem_reProdIm,
-        uIcc_of_le hxorder, uIcc_of_le hy₀le] using hw
-    exact (not_le_of_gt hy₀') hw'.2.2
+    rw [carrier, Complex.Rectangle, Complex.mem_reProdIm, ofBounds_first_im, ofBounds_second_im,
+      uIcc_of_le hy₀le] at hw
+    exact (not_le_of_gt hy₀') hw.2.2
   have hwup : w ∉ (ofBounds x₀ x₁ y₁' y₁).carrier := by
     intro hw
-    have hxorder : x₀ ≤ x₁ := hx₀.le.trans hx₁.le
-    have hw' : w.re ∈ Icc x₀ x₁ ∧ w.im ∈ Icc y₁' y₁ := by
-      simpa only [carrier, Complex.Rectangle, ofBounds_first_re, ofBounds_first_im,
-        ofBounds_second_re, ofBounds_second_im, Complex.mem_reProdIm,
-        uIcc_of_le hxorder, uIcc_of_le hy₁le] using hw
-    exact (not_le_of_gt hy₁') hw'.2.1
+    rw [carrier, Complex.Rectangle, Complex.mem_reProdIm, ofBounds_first_im, ofBounds_second_im,
+      uIcc_of_le hy₁le] at hw
+    exact (not_le_of_gt hy₁') hw.2.1
   have hlow :
       (ofBounds x₀ x₁ y₀ y₀').boundaryIntegral (fun z : ℂ ↦ (z - w)⁻¹) = 0 :=
     boundaryIntegral_inv_sub_eq_zero_of_not_mem_carrier _ hwlow
@@ -856,11 +816,7 @@ consisting of the boundary of $r$ is $0$. -/
 theorem index_ofRectangle_eq_zero_of_not_mem_carrier
     (r : RectilinearRectangle) {w : ℂ} (hw : w ∉ r.carrier) :
     index (ofRectangle r) w = 0 := by
-  rw [index_ofRectangle, r.boundaryIntegral_eq_zero]
-  · simp
-  · intro z hz
-    exact ((differentiableAt_id.sub_const w).inv
-      (sub_ne_zero.mpr (ne_of_mem_of_not_mem hz hw))).differentiableWithinAt
+  rw [index_ofRectangle, r.boundaryIntegral_inv_sub_eq_zero_of_not_mem_carrier hw, mul_zero]
 
 @[simp]
 theorem index_zero (w : ℂ) : index (0 : RectilinearCycle) w = 0 := by
