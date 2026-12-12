@@ -14,6 +14,9 @@ Then $B_w$, up to sign, occurs in the reduced Gröbner basis of $I_G$ for **some
 
 ## Depends on
 
+- [Field](../../../Algebra/rings-and-fields/field.md), for the coefficient field $K$.
+- [Finite simple graph](../../../GraphTheory/planar-graphs-and-minors/graph-minors/fin-graph.md), for the undirected loopless ambient graph.
+- [A cut edge is an edge whose deletion increases the number of connected components](../../../GraphTheory/paths-cycles-connectivity/bridges-and-bridgeless-graphs/is-bridge-iff-nat-card-connected-compone.md), applied to the traversed subgraph $H_w$, not to all of $G$.
 - [Monomial map of a toric model](../toric-ideals-and-markov-bases/toric-map.md) and [Toric ideal](../toric-ideals-and-markov-bases/toric-ideal.md), with one variable per edge and exponent one at each of its two endpoints.
 - [Cycles in a graph](../../../GraphTheory/paths-cycles-connectivity/cycle-covers/cycle.md), for the cycle subgraphs tested inside $H_w$. The walk itself may repeat vertices and edges.
 - [Monomial order](monomial-order.md) and [Gröbner basis](is-groebner-basis.md). In a reduced basis each member is monic, and none of its monomials is divisible by another member's leading monomial.
