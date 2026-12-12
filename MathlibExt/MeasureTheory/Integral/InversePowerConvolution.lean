@@ -52,10 +52,8 @@ Let $0\le a<1$ and let $f$ be a real Lebesgue-integrable function on $\mathbb R$
 every $x$, the function $t\mapsto f(x-t)|t|^{-a}$ is absolutely integrable on the line.
 No sign assumption on $f$ is required.
 
-Source: the nonnegative case with $0<a<1$ is posed as an exercise in Richard F. Bass,
-*Real Analysis for Graduate Students*, version 5.0, §15.5, Exercise 15.20, p. 158,
-https://bass.math.uconn.edu/. The hint on p. 444 splits the kernel into its integrable part
-on $[-1,1]$ and its bounded part outside. The signed version and the case $a=0$ are derived here. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §15.5,
+Exercise 15.20, p. 158, hint p. 444. -/
 theorem ae_integrable_inverse_power_convolution {a : ℝ} (ha : 0 ≤ a) (ha' : a < 1)
     {f : ℝ → ℝ} (hf : Integrable f) :
     ∀ᵐ x : ℝ, Integrable (fun t : ℝ ↦ f (x - t) * |t| ^ (-a)) := by
@@ -82,9 +80,8 @@ If $0<a<1$ and $f:\mathbb R\to[0,\infty)$ is Lebesgue integrable, then
 $\int_{\mathbb R} f(x-t)|t|^{-a}\,dt$ is finite for almost every $x$. The value of the kernel
 at $t=0$ is immaterial.
 
-Source: posed as an exercise in Richard F. Bass, *Real Analysis for Graduate Students*,
-version 5.0, §15.5, Exercise 15.20, p. 158, https://bass.math.uconn.edu/. The hint on p. 444
-separates a locally integrable singularity from a bounded tail. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §15.5,
+Exercise 15.20, p. 158, hint p. 444. -/
 theorem ae_lintegral_inverse_power_convolution_lt_top {a : ℝ} (ha : 0 < a) (ha' : a < 1)
     {f : ℝ → ℝ} (hf : Integrable f) (hn : ∀ y, 0 ≤ f y) :
     ∀ᵐ x : ℝ, (∫⁻ t : ℝ, ENNReal.ofReal (f (x - t) * |t| ^ (-a))) < ∞ := by
@@ -99,9 +96,8 @@ For each $a>0$, some nonnegative integrable real function $f$ satisfies
 $\int f(-t)|t|^{-a}\,dt=+\infty$. Thus, even for $0<a<1$, the exceptional null set in the
 almost-everywhere finiteness result cannot in general be removed.
 
-Source: derived here. The almost-everywhere finiteness statement, not this exceptional-point
-example, is posed as an exercise in Richard F. Bass, *Real Analysis for Graduate Students*,
-version 5.0, §15.5, Exercise 15.20, p. 158, https://bass.math.uconn.edu/. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §15.5,
+Exercise 15.20, p. 158. -/
 theorem exists_infinite_inverse_power_convolution_at_zero {a : ℝ} (ha : 0 < a) :
     ∃ f : ℝ → ℝ, (∀ y, 0 ≤ f y) ∧ Integrable f ∧
       (∫⁻ t : ℝ, ENNReal.ofReal (f (-t) * |t| ^ (-a))) = ∞ := by

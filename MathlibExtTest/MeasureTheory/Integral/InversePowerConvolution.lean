@@ -35,7 +35,7 @@ example : ∃ f : ℝ → ℝ, (∀ᵐ x : ℝ, (∫⁻ t : ℝ, ENNReal.ofReal
   have hzero := hall 0
   simp only [zero_sub, hz, lt_self_iff_false] at hzero
 
--- The exceptional-point construction still works at exponent one, outside the exercise range.
+-- The exceptional-point construction still works at exponent one.
 example : ∃ f : ℝ → ℝ, Integrable f ∧ (∫⁻ t : ℝ, ENNReal.ofReal (f (-t) * |t|⁻¹)) = ∞ := by
   obtain ⟨f, _, hi, hz⟩ := exists_infinite_inverse_power_convolution_at_zero (a := 1) zero_lt_one
   exact ⟨f, hi, by simpa only [Real.rpow_neg_one] using hz⟩
