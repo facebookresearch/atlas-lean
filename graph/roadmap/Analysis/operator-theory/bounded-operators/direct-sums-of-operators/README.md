@@ -18,6 +18,7 @@ For example, let the $n$th block be multiplication by $1/n$ on $\mathbb C$, for 
 - [Resolvent set of a direct sum operator](resolvent-set-prod-map.md)
 - [Compactness of a direct sum operator](is-compact-operator-prod-map-iff.md)
 - [Fredholmness of a direct sum operator](is-fredholm-prod-map-iff.md)
+- [Essential spectrum of a countable orthogonal sum can exceed the union](essential-spectrum-in-a-countable-operator-sum.md)
 - [Fredholm index of a direct sum is additive](index-prod-map.md)
 
 ## Sources
