@@ -22,4 +22,4 @@ such that every pair of holomorphic functions $F:U\to\mathbb C$ and $G:W\to\math
 
 ## Sources
 
-- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf#page=149), v4.5 (December 9, 2026), §4.5, proof of Theorem 4.5.6, pp. 149–150: move the agreement patch within a component of the overlap to a ball that touches the boundary inside $W$. The existence of the ball is posed as [Exercise 4.5.8, p. 150](https://www.jirka.org/scv/scv.pdf#page=150); Figure 4.8 illustrates its use. For the common-extension test, see Definition 2.1.1, p. 47.
+- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf#page=149), v4.5 (December 9, 2026), §4.5, proof of Theorem 4.5.6, pp. 149–150: move the agreement patch within a component of the overlap to a ball that touches the boundary inside $W$. The existence of the ball is posed as an exercise in [Exercise 4.5.8, p. 150](https://www.jirka.org/scv/scv.pdf#page=150); Figure 4.8 illustrates its use. For the common-extension test, see Definition 2.1.1, p. 47.
