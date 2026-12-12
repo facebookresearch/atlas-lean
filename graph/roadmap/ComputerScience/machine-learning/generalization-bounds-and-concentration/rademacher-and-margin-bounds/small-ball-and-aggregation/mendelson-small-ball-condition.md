@@ -10,11 +10,13 @@ $$
 
 Equivalently, for $\mathcal{H} = \mathcal{F} - \mathcal{F}$, the uniform small-ball function $Q_{\mathcal{H}}(u) = \inf_{h \in \mathcal{H} \setminus \{0\}} \mathbb{P}(|h(X)| \ge u \|h\|_{L^2(P)})$ obeys $Q_{\mathcal{H}}(\kappa) \ge \eta$. By the Paley–Zygmund inequality, any class satisfying an $L_q$–$L_2$ norm equivalence $\|h\|_{L^q(P)} \le L \|h\|_{L^2(P)}$ for some $q > 2$ satisfies the small-ball condition with constants depending only on $L$ and $q$, without exponential moments.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [The Paley–Zygmund inequality](../../../../../Probability/concentration-inequalities/paley-zygmund.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [The Paley–Zygmund inequality](../../../../../Probability/concentration-inequalities/paley-zygmund.md)
 
