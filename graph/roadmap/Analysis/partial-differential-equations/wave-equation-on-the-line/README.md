@@ -6,6 +6,7 @@ The Cauchy problem for the one-dimensional wave equation $u_{tt} = u_{xx}$ on $\
 - [D'Alembert's formula for the wave equation on the line](d-alembert-s-formula.md)
 - [Duhamel's formula for the forced wave equation on the line](duhamel-s-formula-for-the-forced-wave-equation-on-the-line.md)
 - [Wave equation with variable speed on the line](wave-equation-with-variable-speed-on-the-line.md)
+- [Three nonlinear mixed-derivative equations in characteristic coordinates](linearizing-three-nonlinear-mixed-derivative-equations.md)
 
 ## Related topics
 
