@@ -63,9 +63,9 @@ product, `a₁(f) = 1`, and `f` is an eigenvector of the Hecke operators `T_ℓ`
 
 Source: H. Darmon, *Rational points on modular elliptic curves*, CBMS Regional Conference
 Series in Mathematics 101, AMS, 2004, author's version, (2.12) and (2.13), pp. 17–18, for the
-involution `w_N` of `S₂^new(N)` and "for any newform `f` of level `N`, `w_N(f) = εf`, where
-`ε = ±1`", a newform there being a normalised simultaneous eigenvector of the full Hecke algebra
-in `S₂^new(N)` (p. 17).
+involution `w_N` of `S₂^new(N)` and the statement that every newform `f` of level `N` satisfies
+`w_N(f) = εf` with `ε = ±1`, a newform there being a normalised simultaneous eigenvector of the
+full Hecke algebra in `S₂^new(N)` (p. 17).
 
 Source: C. Delaunay,
 *Critical and ramification points of the modular parametrization of an elliptic curve*,
@@ -84,9 +84,9 @@ operator of `q^α ∥ m` ((2.3), Lemma 9, p. 139). Their newforms (Lemma 18, p. 
 (4.1), p. 146) are asked to be eigenforms of the `T_p` with `(p, m) = 1` only, and by Lemma 21,
 p. 146, they are the forms `CuspForm.IsGamma0Newform` here. Their "weight `k`" is weight `2k`
 here (p. 135), and at their `k = 1` their stroke is the weight-two slash. The note after
-Lemma 9, p. 139: `∏_{j=1}^{i} W_{q_j}` "is equivalent to `(0, -1; m, 0)` modulo `Γ₀(m)`", the
-matrix of `W_N`. P. 149 composes them: "by Theorem 3 and the remark after Lemma 9 we have
-`F | (0, -1; m, 0) = F | ∏_q W_q = γ F(τ)`, where `γ = ±1`". -/
+Lemma 9, p. 139, says that `∏_{j=1}^{i} W_{q_j}` differs from `(0, -1; m, 0)` by a factor in
+`Γ₀(m)`, the matrix of `W_N`. P. 149 composes them: by Theorem 3 and that note,
+`F | (0, -1; m, 0) = F | ∏_q W_q = γ F(τ)` with `γ = ±1`. -/
 theorem IsGamma0Newform.fricke_eigenvalue (hf : IsGamma0Newform f) :
     (∀ g ∈ newSubmoduleGamma0 N 2, fricke N 2 g ∈ newSubmoduleGamma0 N 2) ∧
     ∃ ε : ℂ, (ε = 1 ∨ ε = -1) ∧ fricke N 2 f = ε • f ∧
