@@ -74,4 +74,19 @@ example : IsPerfectPartition 7 {1, 2, 4} ∧ ¬ IsTypeADoublePerfect 3 11 {1, 2,
     rw [hsingle] at hcount
     contradiction
 
+-- The copy being added is already present twice, and is larger than r + 1.
+example : IsDoublePerfectOfOrder 1 13 ({1, 1, 2, 3, 3} + {3}) := by
+  have h : IsDoublePerfectOfOrder 1 (4 + 2 * 3) ({1, 1, 2} + Multiset.replicate 2 3) :=
+    isDoublePerfectOfOrder_add_replicate 1 4 (by decide) (by decide) _ order_one_four 2
+  have hp : IsDoublePerfectOfOrder 1 10 {1, 1, 2, 3, 3} := by
+    have he : ({1, 1, 2} : Multiset ℕ) + Multiset.replicate 2 3 = {1, 1, 2, 3, 3} := by decide
+    rwa [he] at h
+  have hs : ({1, 1, 2, 3, 3} : Multiset ℕ).sup = 3 := by decide
+  simpa only [hs] using isDoublePerfectOfOrder_add_largest.1 1 10 (by decide) (by decide)
+    {1, 1, 2, 3, 3} hp (by rw [hs]; decide)
+
+-- At the exceptional largest part r + 1, the extension can fail.
+example : ¬ IsDoublePerfectOfOrder 5 26 {1, 1, 3, 3, 3, 3, 6, 6} :=
+  isDoublePerfectOfOrder_add_largest.2.2
+
 end MetaMathlibExt
