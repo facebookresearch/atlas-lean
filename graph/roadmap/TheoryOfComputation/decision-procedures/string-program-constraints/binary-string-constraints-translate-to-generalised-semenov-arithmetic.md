@@ -11,6 +11,8 @@ Let $\varphi$ be a quantifier-free formula of the [theory of binary strings with
 - $\sigma(\boldsymbol{a} \cdot \boldsymbol{x} \ge b) = (\boldsymbol{a} \cdot \boldsymbol{x} \ge b)$;
 - $\sigma(\varphi_1 \sim \varphi_2) = \sigma(\varphi_1) \sim \sigma(\varphi_2)$ for $\sim \in \{\wedge, \vee\}$.
 
+In $\sigma$, the order atoms, the subtraction and the exponents $2^{y+1}$ and $2^{x+1}$ abbreviate existential formulas over the atoms of [generalised Semënov arithmetic](generalised-semenov-arithmetic.md), with fresh variables $z, u, w$: $p \le q$ stands for $\exists z\,(p + z = q)$, $p < q$ for $\exists z\,(p + z + 1 = q)$, $x = s - 2^y$ for $\exists u\,(u = 2^y \wedge x + u = s)$, and $s < 2^{y+1}$ for $\exists u\, \exists w\,(u = 2^y \wedge w = u + u \wedge s < w)$.
+
 Let $S$ be the set of string variables of $\varphi$. Then $\varphi$ is satisfiable if and only if $\sigma(\varphi) \wedge \bigwedge_{s \in S} s > 0$ is satisfiable.
 
 ## Depends on
