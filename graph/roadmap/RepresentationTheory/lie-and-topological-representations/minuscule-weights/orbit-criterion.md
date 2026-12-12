@@ -19,4 +19,4 @@ Still to attach: semisimple Lie algebras, irreducible highest-weight modules, th
 
 ## Sources
 
-- J. R. Stembridge, [*The Partial Order of Dominant Weights*](https://websites.umich.edu/jrs/papers/dominant.pdf), corrected April 1998, §0, p. 1 (order), and §1.2, Remark 1.11 and Proposition 1.12 with its proof, pp. 6–7.
+- J. R. Stembridge, [*The Partial Order of Dominant Weights*](https://websites.umich.edu/~jrs/papers/dominant.pdf), corrected April 1998, §0, p. 1 (order), and §1.2, Remark 1.11 and Proposition 1.12 with its proof, pp. 6–7 (zero is treated separately in the proposition).
