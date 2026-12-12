@@ -57,8 +57,9 @@ threshold where the constants take effect: the bound is stated for every `N ≥ 
 
 Source: German Enciso and Jinsu Kim, "Accuracy of Multiscale Reduction for Stochastic Reaction
 Systems", *Multiscale Modeling & Simulation* 19 (2021), 1633–1658,
-https://doi.org/10.1137/19m1301928; read in the preprint arXiv:1909.11916,
-https://doi.org/10.48550/arXiv.1909.11916: Section 2.3 (the scaling, (9)–(11)), Section 2.4 (the
+https://doi.org/10.1137/19m1301928; read in the preprint arXiv:1909.11916v4,
+https://arxiv.org/abs/1909.11916v4, whose numbering is used throughout (v1 to v3 number their
+displays differently): Section 2.3 (the scaling, (9)–(11)), Section 2.4 (the
 projection, (12)–(16) and Remarks 2.1–2.3), Section 3.1 (hypothesis (17) and Theorem 3.1), and
 Section 4 ((CD1)–(CD3) and Remarks 4.1–4.2).
 -/
@@ -75,22 +76,28 @@ open Classical in
 /-- The scaled state: high-copy coordinates are divided by `N`, low-copy coordinates are the
 counts themselves.
 
-Source: Enciso and Kim, arXiv:1909.11916, Section 2.3. -/
+Source: Enciso and Kim, arXiv:1909.11916v4, Section 2.3. -/
 noncomputable def scaledState (high : S → Bool) (n : ℕ) (x : S → ℕ) : S → ℝ :=
   fun i => if high i then (x i : ℝ) / n else (x i : ℝ)
 
 /-- The low-copy part of a count vector: the high-copy coordinates are set to `0`. It plays the
 role of the source's projection `q_L`.
 
-Source: Enciso and Kim, arXiv:1909.11916, equation (12). -/
+Source: Enciso and Kim, arXiv:1909.11916v4, equation (12). -/
 def lowPart (high : S → Bool) (x : S → ℕ) : S → ℕ :=
   fun i => if high i then 0 else x i
 
-/-- A function of the state depends only on the low-copy coordinates. -/
+/-- A function of the state depends only on the low-copy coordinates, the source's factors
+through `q_L`.
+
+Source: Enciso and Kim, arXiv:1909.11916v4, equations (12) and (15). -/
 def DependsOnLow (high : S → Bool) (f : (S → ℝ) → ℝ) : Prop :=
   ∀ z z' : S → ℝ, (∀ i, high i = false → z i = z' i) → f z = f z'
 
-/-- A function of the state depends only on the high-copy coordinates. -/
+/-- A function of the state depends only on the high-copy coordinates, the source's factors
+through `q_H`.
+
+Source: Enciso and Kim, arXiv:1909.11916v4, equations (12) and (15). -/
 def DependsOnHigh (high : S → Bool) (f : (S → ℝ) → ℝ) : Prop :=
   ∀ z z' : S → ℝ, (∀ i, high i = true → z i = z' i) → f z = f z'
 
@@ -99,7 +106,7 @@ with rate constants `κ`, scaling exponents `β` and initial scaled state `z₀`
 exponent of a species is `α i = 1` for high-copy and `0` for low-copy species, and the initial
 counts are `x i = N ^ (α i) z₀ i`.
 
-Source: Enciso and Kim, arXiv:1909.11916, Section 2.3. -/
+Source: Enciso and Kim, arXiv:1909.11916v4, Section 2.3. -/
 structure Multiscale (S ρ : Type*) where
   /-- The underlying reaction network. -/
   net : ReactionNetwork S ρ
@@ -121,22 +128,24 @@ def α (i : S) : ℝ := if M.high i then 1 else 0
 
 /-- The order `β k + y k ⬝ α` of the initial intensity of the reaction `k`.
 
-Source: Enciso and Kim, arXiv:1909.11916, equation (9). -/
+Source: Enciso and Kim, arXiv:1909.11916v4, equation (9). -/
 def order (k : ρ) : ℝ := M.β k + ∑ i, (M.net.src k i : ℝ) * M.α i
 
 /-- `θ₀`, the largest order of an initial reaction intensity, named as a hypothesis rather than
-defined, since a supremum over an empty reaction set has no meaning here. -/
+defined, since a supremum over an empty reaction set has no meaning here.
+
+Source: Enciso and Kim, arXiv:1909.11916v4, equation (9). -/
 def IsMaxOrder (θ₀ : ℝ) : Prop := (∀ k, M.order k ≤ θ₀) ∧ ∃ k, M.order k = θ₀
 
 /-- The reactions of maximal order, the source's `R₀`.
 
-Source: Enciso and Kim, arXiv:1909.11916, equation (13). -/
+Source: Enciso and Kim, arXiv:1909.11916v4, equation (13). -/
 def Fast (θ₀ : ℝ) (k : ρ) : Prop := M.order k = θ₀
 
 open Classical in
 /-- The frozen high-copy factor `s k = (z₀_h) ^ (q_H (y k))` of a fast reaction.
 
-Source: Enciso and Kim, arXiv:1909.11916, Remark 2.3. -/
+Source: Enciso and Kim, arXiv:1909.11916v4, Remark 2.3. -/
 noncomputable def frozen (k : ρ) : ℝ :=
   ∏ i ∈ Finset.univ.filter (fun i => M.high i = true), M.z₀ i ^ M.net.src k i
 
@@ -144,7 +153,7 @@ open Classical in
 /-- The rate constant of the reduced reaction `k`: `κ k * s k` on a fast reaction and `0`
 otherwise. Summing these over the reactions with a common projection gives the source's `κ̄ u`.
 
-Source: Enciso and Kim, arXiv:1909.11916, equation (16) and Remark 2.3. -/
+Source: Enciso and Kim, arXiv:1909.11916v4, equation (16) and Remark 2.3. -/
 noncomputable def reducedRate (θ₀ : ℝ) (k : ρ) : ℝ :=
   if M.Fast θ₀ k then M.κ k * M.frozen k else 0
 
@@ -152,7 +161,7 @@ open Classical in
 /-- The mass-action low-copy factor `λ_L,k (z_ℓ) = ∏ over low-copy i of
 `z i (z i - 1) ⋯ (z i - y k i + 1)`, the falling factorial for a real argument.
 
-Source: Enciso and Kim, arXiv:1909.11916, equation (15). -/
+Source: Enciso and Kim, arXiv:1909.11916v4, equation (15). -/
 noncomputable def lowFactor (k : ρ) (z : S → ℝ) : ℝ :=
   ∏ i ∈ Finset.univ.filter (fun i => M.high i = false),
     ∏ j ∈ Finset.range (M.net.src k i), (z i - j)
@@ -162,7 +171,7 @@ open Classical in
 `λ^N_H,k (z_h) = N ^ (γ + β k + y k ⬝ α) ∏ over high-copy i of z i (z i - 1 / N) ⋯`,
 with `γ = -θ₀`, so that the exponent is `-θ₀ + order k`.
 
-Source: Enciso and Kim, arXiv:1909.11916, equation (15). -/
+Source: Enciso and Kim, arXiv:1909.11916v4, equation (15). -/
 noncomputable def highFactor (θ₀ : ℝ) (n : ℕ) (k : ρ) (z : S → ℝ) : ℝ :=
   (n : ℝ) ^ (-θ₀ + M.order k) *
     ∏ i ∈ Finset.univ.filter (fun i => M.high i = true),
@@ -172,7 +181,7 @@ open Classical in
 /-- The mass-action intensity of the scaled process on the short time scale, the source's (11)
 and (15) with `γ = -θ₀`: `κ k` times the low-copy factor times the high-copy factor.
 
-Source: Enciso and Kim, arXiv:1909.11916, equations (5), (11) and (15). -/
+Source: Enciso and Kim, arXiv:1909.11916v4, equations (5), (11) and (15). -/
 noncomputable def massActionIntensity (θ₀ : ℝ) (n : ℕ) (k : ρ) (z : S → ℝ) : ℝ :=
   M.κ k * M.lowFactor k z * M.highFactor θ₀ n k z
 
@@ -185,7 +194,9 @@ functions with the given initial law whose rate of change at a state, from the r
 from the predecessor states minus the outflow.
 
 A predecessor of `x` along `k` is a state `x'` with `x' + prod k = x + src k`, which avoids
-subtraction of naturals; at most one state satisfies it. -/
+subtraction of naturals; at most one state satisfies it.
+
+Source: Enciso and Kim, arXiv:1909.11916v4, the chemical master equation of Section 2.2. -/
 def IsMasterSolution [Fintype ρ] (src prod : ρ → S → ℕ) (w : ρ → (S → ℕ) → ℝ)
     (init : (S → ℕ) → ℝ) (q : ℝ → (S → ℕ) → ℝ) : Prop :=
   (∀ x, q 0 x = init x) ∧
@@ -196,7 +207,9 @@ def IsMasterSolution [Fintype ρ] (src prod : ρ → S → ℕ) (w : ρ → (S �
         - w k x * q t x)) (Set.Ici 0) t
 
 open Classical in
-/-- One step of the reduced chain: a reaction with positive intensity fires at `v`. -/
+/-- One step of the reduced chain: a reaction with positive intensity fires at `v`.
+
+Source: Enciso and Kim, arXiv:1909.11916v4, the irreducibility hypothesis of (17). -/
 def ReducedStep (src prod : ρ → S → ℕ) (w : ρ → (S → ℕ) → ℝ) (v v' : S → ℕ) : Prop :=
   ∃ k, 0 < w k v ∧ (fun i => v i + prod k i) = (fun i => v' i + src k i)
 
@@ -205,7 +218,7 @@ open Classical in
 from its initial state, and has a stationary distribution `π` whose squared intensities are
 summable.
 
-Source: Enciso and Kim, arXiv:1909.11916, equation (17). -/
+Source: Enciso and Kim, arXiv:1909.11916v4, equation (17). -/
 structure ReducedRegular [Fintype ρ] (src prod : ρ → S → ℕ) (w : ρ → (S → ℕ) → ℝ)
     (v₀ : S → ℕ) (π : (S → ℕ) → ℝ) : Prop where
   /-- Every state reachable from `v₀` reaches `v₀` back. -/
@@ -228,7 +241,7 @@ reaction factors into a rate constant, a low-copy factor and a high-copy factor;
 factor grows at most polynomially; and the high-copy factor converges, at rate `1 / N`, to a
 limit that varies by at most `M / N` over the states within `M / N` of the initial one.
 
-Source: Enciso and Kim, arXiv:1909.11916, Section 4. -/
+Source: Enciso and Kim, arXiv:1909.11916v4, Section 4. -/
 structure SatisfiesCD [Fintype S] [Fintype ρ] (M : Multiscale S ρ)
     (lam : ℕ → ρ → (S → ℝ) → ℝ) (lamL : ρ → (S → ℝ) → ℝ) (lamH : ℕ → ρ → (S → ℝ) → ℝ)
     (lamHbar : ρ → (S → ℝ) → ℝ) : Prop where
@@ -241,8 +254,11 @@ structure SatisfiesCD [Fintype S] [Fintype ρ] (M : Multiscale S ρ)
   /-- (CD2): the low-copy factor grows at most polynomially in the sup norm. -/
   poly : ∃ c₁ : ℝ, 0 < c₁ ∧ ∃ c₂ : ℕ, ∀ k, ∀ x : S → ℕ,
     lamL k (fun i => (x i : ℝ)) ≤ c₁ * (Finset.univ.sup fun i => x i : ℕ) ^ c₂
-  /-- (CD3): the high-copy factors converge to `λ̄_H,k` at rate `1 / N`. -/
-  tendsto : ∀ n k z, 1 ≤ n → |lamH n k z - lamHbar k z| ≤ 1 / n
+  /-- (CD3): the high-copy factors converge pointwise to `λ̄_H,k`. -/
+  tendsto : ∀ k z, Filter.Tendsto (fun n => lamH n k z) Filter.atTop (nhds (lamHbar k z))
+  /-- (CD3): the convergence is at rate `1 / N` over the states within `M / N` of `z₀`. -/
+  rate_near_initial : ∀ (c : ℝ) (n : ℕ) (k : ρ) (z : S → ℝ), 1 ≤ n → 0 ≤ c →
+    (∀ i, |z i - M.z₀ i| ≤ c / n) → |lamH n k z - lamHbar k z| ≤ 1 / n
   /-- (CD3): the limit depends only on the high-copy coordinates. -/
   lamHbar_high : ∀ k, DependsOnHigh M.high (lamHbar k)
   /-- (CD3): the limit varies by at most `M / N` over the states within `M / N` of `z₀`. -/
@@ -260,9 +276,9 @@ the low-copy marginals converge, the scaled high-copy coordinates concentrate at
 values, and the error over cylinder events is at most `c max {1, T ^ 2} / N ^ ν`, uniformly in
 the event.
 
-Source: Enciso and Kim, arXiv:1909.11916, Theorem 3.1. -/
-def ReductionAccurate [Fintype S] [Fintype ρ] (M : Multiscale S ρ) (θ₀ : ℝ)
-    (lam : ℕ → ρ → (S → ℝ) → ℝ) (lamL : ρ → (S → ℝ) → ℝ) : Prop :=
+Source: Enciso and Kim, arXiv:1909.11916v4, Theorem 3.1. -/
+def ReductionAccurate [Fintype S] [Fintype ρ] (M : Multiscale S ρ)
+    (lam : ℕ → ρ → (S → ℝ) → ℝ) (lamL : ρ → (S → ℝ) → ℝ) (rate : ρ → ℝ) : Prop :=
   ∀ (x₀ : ℕ → S → ℕ) (pN : ℕ → ℝ → (S → ℕ) → ℝ) (p : ℝ → (S → ℕ) → ℝ) (π : (S → ℕ) → ℝ),
     (∀ n, 1 ≤ n → ∀ i, (x₀ n i : ℝ) = (n : ℝ) ^ M.α i * M.z₀ i) →
     (∀ n, 1 ≤ n → IsMasterSolution M.net.src M.net.prod
@@ -270,11 +286,11 @@ def ReductionAccurate [Fintype S] [Fintype ρ] (M : Multiscale S ρ) (θ₀ : �
       (fun x => if x = x₀ n then 1 else 0) (pN n)) →
     (∀ n, 1 ≤ n → IsMasterSolution (fun k => lowPart M.high (M.net.src k))
       (fun k => lowPart M.high (M.net.prod k))
-      (fun k v => M.reducedRate θ₀ k * lamL k (fun i => (v i : ℝ)))
+      (fun k v => rate k * lamL k (fun i => (v i : ℝ)))
       (fun v => if v = lowPart M.high (x₀ n) then 1 else 0) p) →
     (∀ n, 1 ≤ n → ReducedRegular (fun k => lowPart M.high (M.net.src k))
       (fun k => lowPart M.high (M.net.prod k))
-      (fun k v => M.reducedRate θ₀ k * lamL k (fun i => (v i : ℝ)))
+      (fun k v => rate k * lamL k (fun i => (v i : ℝ)))
       (lowPart M.high (x₀ n)) π) →
     (∀ t : ℝ, 0 ≤ t → ∀ A : Set (S → ℕ),
       Filter.Tendsto (fun n => ∑' x : S → ℕ, if lowPart M.high x ∈ A then pN n t x else 0)
@@ -290,6 +306,7 @@ def ReductionAccurate [Fintype S] [Fintype ρ] (M : Multiscale S ρ) (θ₀ : �
             ∑' v : S → ℕ, if v ∈ A then p t v else 0| ≤
           c * max 1 (T ^ 2) / (n : ℝ) ^ ν
 
+open Classical in
 /-- **Error bound for the short-time reduction of multiscale stochastic reaction networks.**
 
 For a multiscale system whose largest initial-intensity order `θ₀` is positive and whose
@@ -303,21 +320,24 @@ distribution of Theorem 3.1, and the bound `c max {1, T ^ 2} / N ^ ν` on events
 only the low-copy coordinates, uniformly in the event. Its hypotheses on the two laws and on the
 reduced chain, including the source's (17), are stated there.
 
-The source's Remark 4.1, that mass action satisfies (CD1)–(CD3), is not asserted: its (CD3) asks
-`|λ^N_H,k - λ̄_H,k| ≤ 1 / N` for every high-copy state, while the mass-action factor of a reaction
-whose order falls below `θ₀` by less than `1` decays more slowly than `1 / N`, and the factor is
-unbounded in the state. The mass-action case is therefore stated on its own, as the source states
-it in Section 3, rather than as an instance of the Section 4 version.
+The source's Remark 4.1, that mass action satisfies (CD1)–(CD3), is not asserted: the
+mass-action high-copy factor of a slow reaction, one whose order falls below `θ₀` by some
+`δ ∈ (0, 1)`, is of order `N ^ (-δ)` near `z₀`, whose distance to its limit `0` exceeds the
+`1 / N` that (CD3) asks for there. The mass-action case is therefore stated on its own, as the
+source states it in Section 3, rather than as an instance of the Section 4 version.
 
 Source: Enciso and Kim, *Multiscale Modeling & Simulation* 19 (2021), 1633–1658; read in
-arXiv:1909.11916, Theorem 3.1 with hypothesis (17), and Section 4. -/
+arXiv:1909.11916v4, Theorem 3.1 with hypothesis (17), and Section 4. -/
 theorem_wanted multiscale_short_time_reduction_error_bound
     {S ρ : Type*} [Fintype S] [DecidableEq S] [Fintype ρ] (M : Multiscale S ρ) (θ₀ : ℝ)
     (hθ₀ : M.IsMaxOrder θ₀) (hpos : 0 < θ₀)
     (hz₀ : ∀ i, M.high i = true → 0 < M.z₀ i) :
-    ReductionAccurate M θ₀ (fun n k z => M.massActionIntensity θ₀ n k z) M.lowFactor ∧
-    ∀ (lam : ℕ → ρ → (S → ℝ) → ℝ) (lamL : ρ → (S → ℝ) → ℝ)
-      (lamH lamHbar : ℕ → ρ → (S → ℝ) → ℝ),
-      SatisfiesCD M lam lamL lamH (fun k => lamHbar 0 k) → ReductionAccurate M θ₀ lam lamL
+    ReductionAccurate M (fun n k z => M.massActionIntensity θ₀ n k z) M.lowFactor
+      (M.reducedRate θ₀) ∧
+    ∀ (lam : ℕ → ρ → (S → ℝ) → ℝ) (lamL : ρ → (S → ℝ) → ℝ) (lamH : ℕ → ρ → (S → ℝ) → ℝ)
+      (lamHbar : ρ → (S → ℝ) → ℝ),
+      SatisfiesCD M lam lamL lamH lamHbar →
+      ReductionAccurate M lam lamL
+        (fun k => if M.Fast θ₀ k then M.κ k * lamHbar k M.z₀ else 0)
 
 end WantedExt.Biology.MultiscaleReductionErrorBoundWanted
