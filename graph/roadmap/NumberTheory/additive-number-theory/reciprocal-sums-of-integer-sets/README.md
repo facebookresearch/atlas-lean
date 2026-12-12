@@ -22,7 +22,8 @@ infinitely often.
 - [Amicable numbers](amicable-reciprocal-sum.md), with reciprocal sum less than $215$.
 - [Primitive nondeficient numbers](primitive-nondeficient-reciprocal-sum.md), including all perfect numbers, even or odd.
 - [Powerful numbers](powerful-reciprocal-sum.md), with an exact zeta quotient.
-- [Perfect powers](goldbach-euler-perfect-powers.md): the Goldbach–Euler identity for shifted reciprocals, and convergence of the unshifted reciprocal sum.
+- [Perfect powers](goldbach-euler-sum-over-perfect-powers.md): the Goldbach–Euler identity for shifted reciprocals, and convergence of the unshifted reciprocal sum.
+- [The Goldbach–Euler sum over perfect powers: the steps](goldbach-euler-perfect-powers-proof/README.md): the proof by convergent series, through the double series of reciprocal powers.
 
 ## Digit restrictions
 
