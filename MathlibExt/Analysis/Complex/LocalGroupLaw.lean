@@ -727,6 +727,33 @@ private theorem exists_radius_mul_mem (hρ : 0 < ρ) (hF2 : ContDiffOn ℂ 2 (uc
   exact hb hxy
 
 variable [CompleteSpace E] in
+/-- Inverse function theorem at a fixed point with identity derivative: if `E` is a complex
+Banach space and `f : E → E` is `C¹` over `ℂ` at `0`, with `f 0 = 0` and derivative the identity
+at `0`, then `f` is the coercion of an open partial homeomorphism `H` whose source and target
+contain `0`, whose inverse sends `0` to `0`, and whose inverse has derivative the identity at `0`
+and is `C¹` at `0`. -/
+private theorem exists_openPartialHomeomorph_of_hasFDerivAt_id {f : E → E}
+    (hC : ContDiffAt ℂ 1 f 0) (hf0 : f 0 = 0)
+    (hd : HasFDerivAt f (ContinuousLinearMap.id ℂ E) 0) :
+    ∃ H : OpenPartialHomeomorph E E, (H : E → E) = f ∧ (0 : E) ∈ H.source ∧
+      (0 : E) ∈ H.target ∧ H.symm 0 = 0 ∧ HasFDerivAt H.symm (ContinuousLinearMap.id ℂ E) 0 ∧
+      ContDiffAt ℂ 1 H.symm 0 := by
+  have hd' : HasFDerivAt f ((ContinuousLinearEquiv.refl ℂ E : E ≃L[ℂ] E) : E →L[ℂ] E) 0 := by
+    simpa using hd
+  set H := hC.toOpenPartialHomeomorph f hd' one_ne_zero
+  have hHcoe : (H : E → E) = f := rfl
+  have h0s : (0 : E) ∈ H.source := hC.mem_toOpenPartialHomeomorph_source hd' one_ne_zero
+  refine ⟨H, hHcoe, h0s, ?_, ?_, ?_, ?_⟩
+  · simpa [hf0] using hC.image_mem_toOpenPartialHomeomorph_target hd' one_ne_zero
+  · simpa [hHcoe, hf0] using H.left_inv h0s
+  · have := (hC.hasStrictFDerivAt hd' one_ne_zero).to_localInverse.hasFDerivAt
+    rw [hf0] at this
+    simp only [ContinuousLinearEquiv.refl_symm, ContinuousLinearEquiv.coe_refl] at this
+    exact this
+  · have := hC.to_localInverse hd' one_ne_zero
+    rwa [hf0] at this
+
+variable [CompleteSpace E] in
 private theorem core (hρ : 0 < ρ) (hF2 : ContDiffOn ℂ 2 (uc F) (S ρ))
     (hzero_left : ∀ v ∈ ball (0 : E) ρ, F 0 v = v)
     (hzero_right : ∀ v ∈ ball (0 : E) ρ, F v 0 = v)
@@ -798,29 +825,12 @@ private theorem core (hρ : 0 < ρ) (hF2 : ContDiffOn ℂ 2 (uc F) (S ρ))
        contDiffOn_zero.mpr ((hωc.mono hsubR).congr fun x hx => (hlog x hx).fderiv)⟩
     simpa using h
   have hlogCA : ContDiffAt ℂ 1 log 0 := hlogC1.contDiffAt (ball_mem_nhds _ hRp)
-  have hf' : HasFDerivAt log ((ContinuousLinearEquiv.refl ℂ E : E ≃L[ℂ] E) : E →L[ℂ] E) 0 := by
+  have hf' : HasFDerivAt log (ContinuousLinearMap.id ℂ E) 0 := by
     have := hlog 0 (mem_ball_self hRp)
-    rw [ω_zero hρ hF2 hzero_left, ContinuousLinearMap.one_def] at this
-    simpa using this
-  set H := hlogCA.toOpenPartialHomeomorph log hf' one_ne_zero with hHdef
-  have hHcoe : (H : E → E) = log := rfl
-  have h0s : (0 : E) ∈ H.source := hlogCA.mem_toOpenPartialHomeomorph_source hf' one_ne_zero
-  have h0t : (0 : E) ∈ H.target := by
-    have := hlogCA.image_mem_toOpenPartialHomeomorph_target hf' one_ne_zero
-    rwa [hlog0] at this
+    rwa [ω_zero hρ hF2 hzero_left, ContinuousLinearMap.one_def] at this
+  obtain ⟨H, hHcoe, h0s, h0t, he0, heD, heC⟩ :=
+    exists_openPartialHomeomorph_of_hasFDerivAt_id hlogCA hlog0 hf'
   set e : E → E := ⇑H.symm with hedef
-  have he_loc : hlogCA.localInverse hf' one_ne_zero = e := rfl
-  have heC : ContDiffAt ℂ 1 e 0 := by
-    have := hlogCA.to_localInverse hf' one_ne_zero
-    rwa [hlog0, he_loc] at this
-  have heD : HasFDerivAt e (ContinuousLinearMap.id ℂ E) 0 := by
-    have := (hlogCA.hasStrictFDerivAt' hf' one_ne_zero).to_localInverse.hasFDerivAt
-    rw [hlog0] at this
-    simp only [ContinuousLinearEquiv.refl_symm, ContinuousLinearEquiv.coe_refl] at this
-    exact this
-  have he0 : e 0 = 0 := by
-    have := H.left_inv h0s
-    rwa [hHcoe, hlog0] at this
   obtain ⟨a', ha'p, -, ha'mul⟩ :=
     exists_radius_mul_mem hρ hF2 hzero_left (H.open_source.mem_nhds h0s)
   set b : ℝ := min (min a R) a' with hbdef
@@ -972,22 +982,8 @@ private theorem core_unique {r : ℝ} (hr : 0 < r) (F : E → E → E)
       h (v + w) = F (h v) (h w))
     (A : E →L[ℂ] E) (hA : HasFDerivAt h A 0) :
     ∃ s' : ℝ, 0 < s' ∧ s' ≤ s ∧ ∀ v ∈ ball (0 : E) s', A v ∈ ball (0 : E) r ∧ h v = e (A v) := by
-  have hde' : HasFDerivAt e ((ContinuousLinearEquiv.refl ℂ E : E ≃L[ℂ] E) : E →L[ℂ] E) 0 := by
-    simpa using hde
-  set H := heC.toOpenPartialHomeomorph e hde' one_ne_zero with hHdef
-  have hHcoe : (H : E → E) = e := rfl
-  have h0s : (0 : E) ∈ H.source := heC.mem_toOpenPartialHomeomorph_source hde' one_ne_zero
-  have h0t : (0 : E) ∈ H.target := by
-    have := heC.image_mem_toOpenPartialHomeomorph_target hde' one_ne_zero
-    rwa [he0] at this
-  have hsymm0 : H.symm 0 = 0 := by
-    have := H.left_inv h0s
-    rwa [hHcoe, he0] at this
-  have hsymmD : HasFDerivAt H.symm (ContinuousLinearMap.id ℂ E) 0 := by
-    have := (heC.hasStrictFDerivAt' hde' one_ne_zero).to_localInverse.hasFDerivAt
-    rw [he0] at this
-    simp only [ContinuousLinearEquiv.refl_symm, ContinuousLinearEquiv.coe_refl] at this
-    exact this
+  obtain ⟨H, hHcoe, -, h0t, hsymm0, hsymmD, -⟩ :=
+    exists_openPartialHomeomorph_of_hasFDerivAt_id heC he0 hde
   set k : E → E := fun v => H.symm (h v) with hkdef
   have hk0 : k 0 = 0 := by simp [hkdef, hh0, hsymm0]
   have hkA : HasFDerivAt k A 0 := by
