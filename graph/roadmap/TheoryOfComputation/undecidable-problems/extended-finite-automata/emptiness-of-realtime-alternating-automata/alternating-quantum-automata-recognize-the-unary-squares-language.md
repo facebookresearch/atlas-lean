@@ -1,9 +1,13 @@
 # Alternating quantum automata recognize the unary squares language
 
-Let $\mathrm{USQUARE} = \{1^m \mid m = n^2 \text{ for some } n \ge 0\}$.
+Let $\mathrm{USQUARE} = \{a^n : n = m^2 \text{ for some } m \ge 0\}$ over the one-letter
+alphabet $\{a\}$; the source writes the letter as $1$.
 
 **Theorem (Demirci, Hirvensalo, Reinhardt, Say and Yakaryılmaz).** $\mathrm{USQUARE}$ is
-recognized by an [alternating quantum finite automaton](alternating-quantum-finite-automata.md) with two alternations.
+recognized by an [alternating quantum finite automaton](alternating-quantum-finite-automata.md)
+with two alternations: each classical state is existential or universal, and no transition
+leads from a universal state to an existential one, so every computation path runs through an
+existential phase and then a universal one.
 
 The automaton of the source has two classical existential states, the initial one and an
 auxiliary rejecting one, and two classical universal states, one of them the only accepting
@@ -14,10 +18,6 @@ being carried by the superoperators the source gives for the end-marker and for 
 each part. On an input that is not a perfect square every existential choice is falsified in
 the universal part. The automaton also decides the empty input correctly.
 
-Two alternations are what the result needs: an automaton with existential states only, or
-with universal states only, recognizes a stochastic language of the exclusive or the
-co-exclusive family, and neither family contains a nonregular unary language.
-
 ## Depends on
 
 - [Alternating quantum finite automata](alternating-quantum-finite-automata.md)
@@ -26,6 +26,13 @@ co-exclusive family, and neither family contains a nonregular unary language.
 ## Proof depends on
 
 None.
+
+## Remarks
+
+The source's claims beyond the statement above. Demirci, Hirvensalo, Reinhardt, Say and
+Yakaryılmaz, p. 22:15: "$S_{\neq}$ and $S_{=}$ do not contain any nonregular unary languages
+[28]."; p. 22:16: "NQFAs and UQFAs are just AQFAs with only existential and universal states,
+respectively."
 
 ## Sources
 
