@@ -1,0 +1,19 @@
+# A common refinement of hinged figures with the same pieces
+
+For any finite collection $F_1,F_2,\dots,F_n$ of hinged figures using the same set of pieces there is a hinged figure $C$ with $C\prec F_i$ for every $i$.
+
+The construction is by induction on $n$: given a common refinement $C'$ of $F_1,\dots,F_{n-1}$, a sequence of at most $2k-2$ rooted subtree movements carries $F_1$ to $F_n$, and simulating those movements one at a time by refinements, starting from $C'\prec F_1$, produces a figure refining both $C'$ and $F_n$; transitivity of refinement then gives $C\prec F_i$ for every $i$.
+
+## Depends on
+
+- [Pieces and hinges of a hinged figure](../pieces-and-hinges-of-a-hinged-figure.md) and [planar configurations](../planar-configurations-of-a-hinged-figure.md).
+
+## Proof depends on
+
+- [Transitivity of refinement of hinged figures](transitivity-of-hinged-refinement.md)
+- [Rooted subtree movements rearrange a tree-like hinged figure](rooted-subtree-movements-rearrange-hinged-figures.md)
+- [Simulating a rooted subtree movement by refinement](simulating-a-subtree-movement-by-refinement.md)
+
+## Sources
+
+- Abbott, Abel, Charlton, Demaine, Demaine and Kominers, [*Hinged Dissections Exist*](https://erikdemaine.org/papers/HingedDissections_DCG/), *Discrete & Computational Geometry* **47** (2012), §3.2, Theorem 6 and its proof from Lemmas 3 to 5.
