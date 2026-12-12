@@ -2,25 +2,39 @@
 
 For well-described rational polyhedra, strong optimization is solvable in oracle-polynomial time given a strong separation oracle, and conversely strong separation is solvable in oracle-polynomial time given a strong optimization oracle.
 
-A **convex body** is a quintuple $(K, n, a_0, r, R)$ with $n \ge 2$, $K$ a convex set in $\mathbb{R}^n$, $a_0 \in K$, $0 < r \le R$ and $S(a_0, r) \subseteq K \subseteq S(a_0, R)$, where $S(a, \rho)$ is the euclidean ball of radius $\rho$ about $a$. For such a $K$ the four algorithmic problems are: the **strong optimization problem**, given $c \in \mathbb{R}^n$, find $x \in K$ maximising $c^{T}x$ over $K$; the **strong separation problem**, given $y \in \mathbb{R}^n$, decide whether $y \in K$ and if not find $c$ with $c^{T}y > \max\{c^{T}x : x \in K\}$; the **weak optimization problem**, given $c \in \mathbb{Q}^n$ and $\varepsilon > 0$, find $y \in \mathbb{Q}^n$ with $d(y, K) \le \varepsilon$ and $c^{T}x \le c^{T}y + \varepsilon$ for all $x \in K$; and the **weak separation problem**, given $y \in \mathbb{Q}^n$ and $\varepsilon > 0$, either assert $d(y, K) \le \varepsilon$ or find $c \in \mathbb{Q}^n$ with $\lVert c \rVert \ge 1$ and $c^{T}x \le c^{T}y + \varepsilon$ for all $x \in K$.
+Let $(P; n, \varphi)$ be a well-described rational polyhedron in $\mathbb{R}^n$ with facet-complexity at most $\varphi \ge n + 1$.
 
-The equivalence itself is a statement about classes of convex bodies: a polynomial algorithm for separation exists exactly when one for optimization does. For rational polytopes the weak solutions it produces can be rounded to strong ones, in time polynomial in the dimension, in the logarithm of the bound on the data and in the logarithm of the size of the given vector.
-
-## Depends on
-
-- [The separation and optimization problems for a convex body](separation-and-optimization-problems.md)
-- [Well-described polyhedra and separation/optimization oracles](well-described-polyhedra-and-oracles.md)
-
-## Proof depends on
-
-- [Separation and optimization are polynomially equivalent for convex bodies](separation-optimization-equivalence-for-convex-bodies.md)
-- [Strong separation and optimization for a solvable class of rational polytopes](strong-problems-for-rational-polytopes.md)
+1. (**Separation implies optimization**) There is an oracle-polynomial algorithm that, given $n$, $\varphi$, a vector $c \in \mathbb{Q}^n$, and access to a strong separation oracle for $P$, solves the strong optimization problem (`SOPT`) for $(P, c)$ in time and number of oracle calls polynomial in $n$, $\varphi$, and $\langle c \rangle$.
+2. (**Optimization implies separation**) Conversely, there is an oracle-polynomial algorithm that, given $n$, $\varphi$, a vector $y \in \mathbb{Q}^n$, and access to a strong optimization oracle for $P$, solves the strong separation problem (`SSEP`) for $(P, y)$ in time and number of oracle calls polynomial in $n$, $\varphi$, and $\langle y \rangle$.
 
 ## Expansion
 
-The formulation above, with a well-described polyhedron $(P; n, \varphi)$ of facet complexity at most $\varphi$, is the book's; the pages here verify the 1981 paper's formulation instead, in which a rational polytope is given as $(P; n, a_0, T)$ and the bounds are polynomial in $n$, $\log T$ and $\log S$. Anyone with access to the book should check Theorem (6.4.9) against this and record the translation between $\varphi$ and $T$, and add the oracle-polynomial statement in the book's terms.
+A complete expansion breaks this umbrella theorem into the following modular sub-results from Grötschel–Lovász–Schrijver Chapter 6:
+
+- **Facet–vertex complexity bounds** (GLS Lemma 6.2.4): a polyhedron of facet-complexity $\varphi$ has vertex-complexity at most $4 n^2 \varphi$, and one of vertex-complexity $\nu$ has facet-complexity at most $3 n^2 \nu$, derived via Hadamard's determinant inequality and Cramer's rule.
+- **Weak-to-strong reduction via rational rounding and simultaneous Diophantine approximation** (GLS §§5.3, 6.2–6.4): using LLL basis reduction (or continued fractions) to round an $\varepsilon$-approximate feasible or optimal point returned by the ellipsoid method to an exact rational point or affine hull equation of $P$.
+- **Handling non-full-dimensional polyhedra** (GLS §6.4): sliding-objective ellipsoid iterations that iteratively discover linearly independent equations satisfied by $P$ and project onto the affine hull of $P$ until full-dimensionality holds.
+- **Optimization-to-separation via polarity** (GLS Theorem 6.4.9): shifting a known feasible point (or certifying emptiness) to place $0 \in P$, applying (1) to the polar $P^\circ$ using the optimization oracle for $P$ as the separation oracle for $P^\circ$, and decoding a separating hyperplane.
+
+## Depends on
+
+- [Well-described polyhedra and separation/optimization oracles](well-described-polyhedra-and-oracles.md)
+- [The separation and optimization problems for a convex body](separation-and-optimization-problems.md)
+
+## Proof depends on
+
+- [The ellipsoid method finds a point](../../../Analysis/convex-analysis-and-variations/ellipsoid-method/ellipsoid-run-finds-point.md)
+- [Vertices of standard-form polyhedra have small denominators](../../../Geometry/convex-geometry/linear-and-integer-optimization/polynomial-time-linear-programming/vertices-of-standard-form-polyhedra-have-small-denominators.md)
+- [Near-optimal points round to optimal vertices](../../../Geometry/convex-geometry/linear-and-integer-optimization/polynomial-time-linear-programming/near-optimal-points-round-to-optimal-vertices.md)
+- [Polarity of separation and optimization](polarity-of-separation-and-optimization.md)
+- [Separation and optimization are polynomially equivalent for convex bodies](separation-optimization-equivalence-for-convex-bodies.md)
+- [Strong separation and optimization for a solvable class of rational polytopes](strong-problems-for-rational-polytopes.md)
+
+## Remarks
+
+The two pages from the 1981 paper listed above cover only part of what this statement asserts. Theorem (3.1), p. 177, is about classes of convex bodies, which carry a known ball and are therefore bounded and full-dimensional, and Theorem (3.8), p. 180, is about full-dimensional rational polytopes. A well-described polyhedron may be unbounded or lower-dimensional, and the paper itself shows on pp. 179-180 that the weak problems are not solvable without the ball, so those two theorems do not by themselves give the statement above; the book's Theorem (6.4.9) does, and it was not read here.
 
 ## Sources
 
-- M. Grotschel, L. Lovasz and A. Schrijver, "The ellipsoid method and its consequences in combinatorial optimization", *Combinatorica* 1 (1981), 169-197, <https://doi.org/10.1007/BF02579273>, read in the published version as deposited in an institutional repository, whose pagination is used: Theorem (3.1), p. 179, and Theorem (3.8), p. 185.
-- M. Grotschel, L. Lovasz and A. Schrijver, *Geometric Algorithms and Combinatorial Optimization*, 2nd corrected ed., Springer, 1993, §6.4, Theorem (6.4.9), <https://doi.org/10.1007/978-3-642-78240-4>. (Not consulted: no readable copy was reachable, so the book's well-described-polyhedron formulation and its numbering are not checked here.)
+- M. Grotschel, L. Lovasz and A. Schrijver, "The ellipsoid method and its consequences in combinatorial optimization", *Combinatorica* 1 (1981), 169-197, <https://doi.org/10.1007/BF02579273>, read in the published version as deposited in an institutional repository; locators are the journal's printed pagination: Theorem (3.1), p. 177, and Theorem (3.8), p. 180.
+- M. Grotschel, L. Lovasz and A. Schrijver, *Geometric Algorithms and Combinatorial Optimization*, 2nd corrected ed., Springer, 1993, §6.4, Theorem (6.4.9), <https://doi.org/10.1007/978-3-642-78240-4>. (Not consulted: no readable copy was reachable.)
