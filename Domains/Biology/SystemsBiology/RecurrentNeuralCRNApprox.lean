@@ -41,7 +41,8 @@ open Set Filter
 namespace RecurrentNeuralCRN
 
 /-- The chemical activation is $\sigma_\gamma(z)=(z+\sqrt{z^2+4\gamma})/2$.
-It is defined here for all real $\gamma,z$ using the real square root; the model uses $\gamma>0$.
+It is defined here for all real $\gamma,z$. Lean's `Real.sqrt` returns zero on negative arguments;
+in the paper's model $\gamma>0$, so the radicand is strictly positive.
 
 Sources:
 Dack, Qureshi, Ouldridge and Plesa, *Recurrent neural chemical reaction networks that approximate
@@ -96,7 +97,8 @@ noncomputable def reducedField {n m : ℕ} (β : Fin n → ℝ≥0) (γ : ℝ)
 rates $\beta$, positive $\gamma$ and a target field $f$ Lipschitz on $K$. For every $\varepsilon>0$
 and every sufficiently large width $M$, one shared collection of $M$ input vectors and biases,
 with coordinate-specific output weights, gives $|g_i(x)-f_i(x)|\le\varepsilon$ for every $x\in K$
-and every coordinate $i$. In particular $K$ may be a compact box. This is the quasi-static claim.
+and every coordinate $i$. The paper states the compact-product case; the extension to arbitrary
+positive compact sets is derived here.
 
 Sources:
 Dack, Qureshi, Ouldridge and Plesa, *Recurrent neural chemical reaction networks that approximate
