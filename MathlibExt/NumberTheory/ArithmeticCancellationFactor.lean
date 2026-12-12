@@ -60,13 +60,13 @@ Acta Arithmetica 97 (2001), no. 3, pp. 269–293, §5,
 <https://doi.org/10.4064/aa97-3-6>. -/
 @[nolint unusedArguments]
 noncomputable def arithmeticCancellationFactor (m₀ m₃ : ℝ) (φ : ℝ → ℕ) (n : ℕ)
-    (hm₀ : 0 < m₀) (hm₃ : 1 ≤ m₃) (hn : 0 < n)
-    (hperiodic : Function.Periodic φ 1)
-    (hright : ∀ x : ℝ, ContinuousWithinAt φ (Set.Ici x) x)
-    (hstep : ∃ k : ℕ, ∃ a : Fin (k + 1) → ℝ,
+    (_hm₀ : 0 < m₀) (_hm₃ : 1 ≤ m₃) (_hn : 0 < n)
+    (_hperiodic : Function.Periodic φ 1)
+    (_hright : ∀ x : ℝ, ContinuousWithinAt φ (Set.Ici x) x)
+    (_hstep : ∃ k : ℕ, ∃ a : Fin (k + 1) → ℝ,
       StrictMono a ∧ a 0 = 0 ∧ a (Fin.last k) = 1 ∧
         ∀ i : Fin k, ∀ x ∈ Set.Ico (a i.castSucc) (a i.succ), φ x = φ (a i.castSucc))
-    (hzero : ∃ δ : ℝ, 0 < δ ∧ ∀ x ∈ Set.Ico 0 δ, φ x = 0) :
+    (_hzero : ∃ δ : ℝ, 0 < δ ∧ ∀ x ∈ Set.Ico 0 δ, φ x = 0) :
     {Φ : ℕ // 0 < Φ ∧
       Φ = ∏ p ∈ (Finset.Icc 0 ⌊m₃ * (n : ℝ)⌋₊).filter
         (fun p : ℕ => p.Prime ∧ Real.sqrt (m₀ * (n : ℝ)) < (p : ℝ)),
