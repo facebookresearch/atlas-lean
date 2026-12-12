@@ -9,6 +9,11 @@ Then $S_{d+\varepsilon}(f)=U_d(f)$ and $S_{d-\varepsilon}(f)=L_d(f)$: on the sid
 - [The upper and lower chains of a facet](upper-and-lower-chains-of-a-facet.md)
 - [Silhouette edges in an admissible view of a convex polyhedron](../silhouette-edges-of-convex-polyhedra.md), which selects exactly the edges between facets of opposite visibility.
 
+## Proof depends on
+
+- At an edge of $f$, the outward normal of the other incident facet, projected into the plane of $f$, points outward perpendicular to that edge.
+- The source's proof is Figure 3(b, c).
+
 ## Sources
 
-- M. Hasan and A. Lubiw, [*Equiprojective polyhedra*](https://doi.org/10.1016/j.comgeo.2007.05.002), *Computational Geometry* 40 (2008), 148–155; read in the authors' CCCG 2003 version, whose numbering these locators follow: §3, Lemma 3.2 with Figure 3(b, c).
+- M. Hasan and A. Lubiw, [*Equiprojective polyhedra*](https://doi.org/10.1016/j.comgeo.2007.05.002), *Computational Geometry* 40 (2008), 148–155; read in the authors' version in the CCCG 2003 proceedings, paginated 1 to 4 within the paper in the copy read, whose numbering these locators follow and whose published numbering and text were not checked: §3, Lemma 3.2 with Figure 3(b, c).
