@@ -16,6 +16,7 @@ Ideals of commutative rings and the operations on them: generation, sums, produc
 - [Pure ideals and finitely generated idempotent ideals](pure-ideals-and-finitely-generated-idempotent-id/README.md)
 - [Scalar extension of finite trivial square-zero algebras](scalar-extension-of-finite-trivial-square-zero-a/README.md)
 - [Decomposing a Noetherian ring into rings with connected spectrum](exists-complete-orthogonal-idempotents-f.md)
+- [Calculating colon ideals](colon-ideals-and-ideal-quotients/README.md)
 - [Undergraduate ring theory: a reading guide](undergraduate-ring-theory-reading-guide.md)
 - [Ideal of a ring](ideal.md)
 - [Quotient ring of a commutative ring by an ideal](quotient-ring.md)
