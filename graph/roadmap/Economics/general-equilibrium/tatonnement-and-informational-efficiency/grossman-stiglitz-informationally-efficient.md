@@ -8,7 +8,7 @@ If information is costly and prices aggregate it perfectly, nobody is paid for a
 
 For $\lambda \in (0, 1]$ put $w_\lambda = \theta - \frac{a \sigma_\varepsilon^2}{\lambda} (x - \bar{x})$, and let $w_0$ be uninformative about $\theta$, so that $\operatorname{Var}(u \mid w_0) = \sigma_\theta^2 + \sigma_\varepsilon^2$. Then:
 
-1. *Price equilibrium.* For each $\lambda \in (0, 1]$ there is a rational expectations equilibrium whose price is an affine function of $w_\lambda$ with nonzero slope, and for $\lambda = 0$ there is one whose price depends on $x$ alone.
+1. *Price equilibrium.* For each $\lambda \in (0, 1]$ there is a rational expectations equilibrium whose price is an affine function of $w_\lambda$ with nonzero slope, and for $\lambda = 0$ there is one whose price depends on $x$ alone, with uninformed conditional mean equal to the constant prior mean $\bar{\theta}$ at every price.
 2. *Value of information.* In these equilibria, with $W_I$ and $W_U$ the final wealth of an informed trader (net of $c$) and an uninformed trader,
 
     $$

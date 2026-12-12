@@ -4,7 +4,7 @@ Competitive equilibria are exactly the maximizers of a weighted sum of utilities
 
 ## Statement
 
-Consider an exchange economy with $m$ consumers and $\ell$ commodities, utility functions $u_i \colon \mathbb{R}^\ell_+ \to \mathbb{R}$ that are continuous, concave and strictly increasing ($z \ge z'$ and $z \ne z'$ imply $u_i(z) > u_i(z')$), and endowments $\omega_i \in \mathbb{R}^\ell_+$ with aggregate endowment $\omega = \sum_i \omega_i \gg 0$. For welfare weights $\alpha$ in the simplex $\Delta = \{\alpha \in \mathbb{R}^m_+ : \sum_i \alpha_i = 1\}$ consider the welfare problem
+Consider an exchange economy with $m \ge 1$ consumers and $\ell \ge 1$ commodities, utility functions $u_i \colon \mathbb{R}^\ell_+ \to \mathbb{R}$ that are continuous, concave and strictly increasing ($z \ge z'$ and $z \ne z'$ imply $u_i(z) > u_i(z')$), and endowments $\omega_i \in \mathbb{R}^\ell_+$ with aggregate endowment $\omega = \sum_i \omega_i \gg 0$. For welfare weights $\alpha$ in the simplex $\Delta = \{\alpha \in \mathbb{R}^m_+ : \sum_i \alpha_i = 1\}$ consider the welfare problem
 
 $$
 W(\alpha) = \max\Bigl\{\sum_{i=1}^m \alpha_i u_i(x_i) : x_i \in \mathbb{R}^\ell_+,\ \sum_{i=1}^m x_i \le \omega\Bigr\}.
@@ -14,7 +14,7 @@ $$
 2. *Balanced welfare maxima are equilibria.* Let $\alpha \in \Delta$ with $\alpha \gg 0$ and let $x$ solve the welfare problem for $\alpha$. Then $\sum_i x_i = \omega$, and there is a multiplier $p \in \mathbb{R}^\ell_+ \setminus \{0\}$ for the resource constraint such that each $x_i$ maximizes $\alpha_i u_i(z) - p \cdot z$ over $z \in \mathbb{R}^\ell_+$. If moreover $p \cdot x_i = p \cdot \omega_i$ for every $i$, then $(p, x)$ is a competitive equilibrium.
 3. *Existence through weights.* If $\omega_i \gg 0$ for every $i$, there are weights $\alpha \gg 0$, a solution $x$ and a multiplier $p$ as in part 2 with $p \cdot x_i = p \cdot \omega_i$ for every $i$; hence a competitive equilibrium exists.
 
-When the utilities are differentiable at an interior solution, the weights satisfy $\alpha_i = 1 / \lambda_i$, where $\lambda_i$ is consumer $i$'s marginal utility of income at the equilibrium.
+When the utilities are differentiable at an interior solution, the weights satisfy $\alpha_i = 1 / \lambda_i$ at the welfare-multiplier price $p$ (and are proportional to $1 / \lambda_i$ at any positive scaling of $p$), where $\lambda_i$ is consumer $i$'s marginal utility of income at the equilibrium.
 
 ## Depends on
 

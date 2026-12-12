@@ -4,7 +4,7 @@ Almost every smooth exchange economy is regular, and a regular economy has only 
 
 ## Statement
 
-Let $f_1, \dots, f_m$ be smooth demand functions as in [smooth regular exchange economy](smooth-regular-exchange-economy.md), and let $C \subseteq \Omega = (\mathbb{R}^\ell_{++})^m$ be the set of critical endowment profiles. Then:
+Let $f_1, \dots, f_m$ ($m \ge 1$ consumers, $\ell \ge 2$ commodities) be smooth demand functions as in [smooth regular exchange economy](smooth-regular-exchange-economy.md), and let $C \subseteq \Omega = (\mathbb{R}^\ell_{++})^m$ be the set of critical endowment profiles. Then:
 
 1. $C$ is closed in $\Omega$ and has Lebesgue measure zero in $\mathbb{R}^{\ell m}$;
 2. for every $\omega \in \Omega \setminus C$ the set $E(\omega)$ of equilibrium prices is finite;

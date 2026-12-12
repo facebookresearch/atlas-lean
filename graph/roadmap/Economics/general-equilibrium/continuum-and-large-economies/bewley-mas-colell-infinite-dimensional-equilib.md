@@ -4,7 +4,7 @@ With infinitely many commodities, such as consumption indexed by time or by stat
 
 ## Statement
 
-**Theorem 1 (Bewley).** Let $(M, \mathcal{M}, \nu)$ be a finite measure space and let $L^\infty = L^\infty(M, \mathcal{M}, \nu)$ be paired with $L^1 = L^1(M, \mathcal{M}, \nu)$ by
+**Theorem 1 (Bewley).** Let $(M, \mathcal{M}, \nu)$ be a nonzero finite measure space ($\nu(M) > 0$) and let $L^\infty = L^\infty(M, \mathcal{M}, \nu)$ be paired with $L^1 = L^1(M, \mathcal{M}, \nu)$ by
 
 $$
 \langle p, x \rangle = \int_M p \, x \, d\nu .
