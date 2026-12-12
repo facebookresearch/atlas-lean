@@ -30,9 +30,26 @@ example : divergence splitPanel 1 = 0 ∧ divergence splitPanel 2 = 2 ∧
     divergence splitPanel 3 = 0 ∧ matchStart splitPanel 0 3 = 2 := by decide
 example : matchStart panel 0 2 = 2 ∧ matchStart panel 0 3 = 0 := by decide
 example : matchStart ([] : List (Fin 4 → Bool)) 0 1 = 0 := by decide
-example : longMatchDonors panel 0 2 1 = {3} := by decide
-example : longMatchDonors panel 0 2 7 = {1, 3} := by decide
-example : conditioningSet panel {1} 0 2 1 = {3} := by decide
-example : conditioningSet panel {1, 2} 0 2 1 = {1, 3} := by decide
+-- Unfold the two-element sorting law rather than relying on reduction through merge sort.
+private theorem forwardPool : ((List.finRange 4).erase 0).erase 2 = [1, 3] := by decide
+private theorem backwardPool : ((List.finRange 4).erase 2).erase 0 = [1, 3] := by decide
+
+example : longMatchDonors panel 0 2 1 = {3} := by
+  simp only [longMatchDonors, donorOrder, forwardPool, List.mergeSort_pair]
+  decide
+
+example : longMatchDonors panel 0 2 7 = {1, 3} := by
+  simp only [longMatchDonors, donorOrder, forwardPool, List.mergeSort_pair]
+  decide
+
+example : conditioningSet panel {1} 0 2 1 = {3} := by
+  simp only [conditioningSet, Finset.singleton_biUnion, longMatchDonors, donorOrder, forwardPool,
+    backwardPool, List.mergeSort_pair]
+  decide
+
+example : conditioningSet panel {1, 2} 0 2 1 = {1, 3} := by
+  simp only [conditioningSet, Finset.biUnion_insert, Finset.singleton_biUnion, longMatchDonors,
+    donorOrder, forwardPool, backwardPool, List.mergeSort_pair]
+  decide
 example : conditioningSet panel ∅ 0 2 7 = ∅ := by decide
 example : conditioningSet panel {0, 1, 2} 0 2 0 = ∅ := by decide
