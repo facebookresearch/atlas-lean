@@ -17,7 +17,8 @@ import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 /-!
 # An exponential average of a rational function on the positive half-line
 
-The rational factor lies between its tangent at zero and that tangent plus a square.
+For $x\ge0$, the rational factor lies between its tangent at zero and that tangent plus a
+square.
 Integrating this pointwise comparison gives explicit error bounds for every positive rate.
 -/
 
