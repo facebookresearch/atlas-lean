@@ -5,12 +5,19 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
-
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+
+/-! # Discrete single-delay model of the intravenous glucose tolerance test
+
+The solution predicate `WantedExt.Biology.DiscreteSingleDelayWanted.discrete_single_delay_model`
+of the discrete single-delay model of the intravenous glucose tolerance test, bundled with its
+defining characterization, together with the parameters and solution condition it is stated with.
+The declarations keep the full names under which they were stated with the wanted definition, so
+their pages stay linked.
+-/
 
 @[expose] public section
 
@@ -46,8 +53,16 @@ structure Params where
   τ_g_pos : 0 < τ_g
   γ_nonneg : 0 ≤ γ
 
+attribute [nolint docBlame defsWithUnderscore] Params.G_b Params.I_b Params.V_g Params.D_g
+  Params.K_xgI Params.T_gh Params.K_xi Params.V_i Params.T_igmax Params.G_star Params.τ_g
+  Params.I_ΔG
+
+attribute [nolint docBlame] Params.γ
+
 /-- Glucose concentration increment from the intravenous bolus, `G_Δ = D_g / V_g`. -/
 noncomputable def Params.G_Δ (p : Params) : ℝ := p.D_g / p.V_g
+
+attribute [nolint defsWithUnderscore] Params.G_Δ
 
 /-- `IsSolution p G I`: `G t > 0` for every real `t`; `G t = G_b` for `t < 0`; `G 0 = G_b + G_Δ` and
 `I 0 = I_b + I_ΔG * G_Δ`; `G` and `I` are continuous on `[0, ∞)`; and at every `t ≥ 0` the right
@@ -82,8 +97,10 @@ Source: S. Panunzi, P. Palumbo and A. De Gaetano, "A discrete Single Delay Model
 Intra-Venous Glucose Tolerance Test", Theoretical Biology and Medical Modelling 4 (2007), 35,
 Methods, equations (1) and (2), history and initial conditions, and Table 3.
 https://doi.org/10.1186/1742-4682-4-35 -/
-def_wanted discrete_single_delay_model (p : Params) :
+@[nolint defsWithUnderscore]
+def discrete_single_delay_model (p : Params) :
     { model : (ℝ → ℝ) → (ℝ → ℝ) → Prop //
-      ∀ (G I : ℝ → ℝ), model G I ↔ IsSolution p G I }
+      ∀ (G I : ℝ → ℝ), model G I ↔ IsSolution p G I } :=
+  ⟨IsSolution p, fun _ _ => Iff.rfl⟩
 
 end WantedExt.Biology.DiscreteSingleDelayWanted
