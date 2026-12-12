@@ -10,13 +10,11 @@ $$\Pr_{H_{0,B}}(S_w \ge s_w) = \sum_{i = s_w}^{w} \binom{w}{i} d_{0,B}^{\,i} (1 
 
 Maximal runs of contiguous significant windows are the candidate recombination blocks on $B$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Binomial upper tail probability](../../../../cancer-genomics/detection-power-for-somatic-mutations/upper-tail.md)
-
-## Remarks
-
-Homologous recombination in bacteria imports a stretch of divergent DNA in one event, so on the branch where it happened it shows up as a cluster of substitutions far denser than the background. Scanning windows centered on observed substitutions is a nonparametric scan statistic for clusters in a point process along the genome. The Bonferroni correction is for the $s_B$ windows tested on that branch. Windows must be short compared with the genome, and regions of elevated substitution density can also be mutational hotspots or loci under relaxed or positive selection on long branches, which this null cannot distinguish from imports.
 
 ## Sources
 

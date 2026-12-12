@@ -33172,6 +33172,7 @@
   "WantedExt/Biology/ApparentStabilizingSelectionWanted": {"to": "Biology/quantitative-genetics", "title": "Linear mixed models and BLUP"},
   "WantedExt/Biology/BidomainModelWanted": {"to": "Biology/physiology/electrophysiology", "title": "Cardiac tissue models", "folder": "tissue-models"},
   "WantedExt/Biology/BinomialMixtureGenotypeWanted": {"to": "Biology/cancer-genomics", "title": "Molecular timing of copy-number gains"},
+  "WantedExt/Biology/BinomialRecombinationScanWanted": {"to": "Biology/phylogenetics/inference-and-comparison", "title": "Phylogenetic network identifiability, recombination tests, and tree-space geometry"},
   "WantedExt/Biology/BloodFlowWanted": {"to": "Biology/physiology/circulation", "title": "Mathematical hemodynamics"},
   "WantedExt/Biology/ComputationalBiology/CombinatorialRNADesignWanted": {"to": "Biology/bioinformatics/rna-secondary-structure", "title": "RNA and protein structure combinatorics"},
   "WantedExt/Biology/Dynamics/IncentiveDynamicsWanted": {"to": "Biology/population-dynamics", "title": "Stability of evolutionarily stable states"},
