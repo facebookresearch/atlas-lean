@@ -13,13 +13,16 @@ import Mathlib.NumberTheory.Real.Irrational
 @[expose] public section
 
 open MeasureTheory ProbabilityTheory Real Set TwoLevelSelection
-open scoped NNReal
+open scoped NNReal ENNReal
 
 -- No fitness tilt changes the ordinary marginal law of the process.
 example {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
     (X : ℝ≥0 → Ω → unitInterval) (t : ℝ≥0) :
     selectedLaw P (fun _ => 0) X t = P.map (X t) := by
-  simp [selectedLaw, pathPotential, tilted_const]
+  have h : pathPotential (fun _ => 0) X t = fun _ => 0 := by
+    funext a
+    simp [pathPotential]
+  rw [selectedLaw, h, tilted_const]
 
 -- Fixation suppresses the diffusion generator at either endpoint.
 example (ω σ : ℝ) (f : ℝ → ℝ) : withinGenerator ω σ f 0 = 0 ∧ withinGenerator ω σ f 1 = 0 := by
@@ -42,5 +45,28 @@ example {a : ℝ} (ha : Irrational a) :
     have hq : ¬ Irrational ((i : ℝ) / n) := by
       simpa only [Rat.cast_div, Rat.cast_natCast] using ((i : ℚ) / n).not_irrational
     simp [hq]
-  · simp only [not_irrational_zero, if_false, ha, if_true, zero_mul, one_mul, zero_add]
+  · simp only [not_irrational_zero, ite_false, ha, ite_true, zero_mul, one_mul, zero_add]
     ring
+
+-- The discrepancy affects the forward equation, not just two evaluations of the fitness.
+-- A single limit curve cannot solve both equations from the half-and-half initial law.
+open Classical in
+example (a : unitInterval) (ha : Irrational (a : ℝ)) (ω σ : ℝ)
+    (ν₀ : ProbabilityMeasure unitInterval) (ν : ℝ≥0 → ProbabilityMeasure unitInterval)
+    (hμ : (ν₀ : Measure unitInterval) = (2 : ℝ≥0∞)⁻¹ • (Measure.dirac 0 + Measure.dirac a)) :
+    ¬ (SolvesSelectionEquation ω σ 1 (fun _ => 0) ν₀ ν ∧
+      SolvesSelectionEquation ω σ 1 (fun x => if Irrational (x : ℝ) then 1 else 0) ν₀ ν) := by
+  rintro ⟨hzero, hirr⟩
+  have avg (f : unitInterval → ℝ) : (∫ x, f x ∂(ν 0 : Measure unitInterval)) =
+      (f 0 + f a) / 2 := by
+    rw [hzero.1, hμ, integral_smul_measure, integral_add_measure (integrable_dirac (by finiteness))
+      (integrable_dirac (by finiteness)), integral_dirac, integral_dirac]
+    norm_num [smul_eq_mul, div_eq_mul_inv, mul_comm]
+  have A := hzero.2 id contDiffOn_id 0
+  have B := hirr.2 id contDiffOn_id 0
+  have eqn := (A.derivWithin (uniqueDiffWithinAt_Ici 0)).symm.trans
+    (B.derivWithin (uniqueDiffWithinAt_Ici 0))
+  dsimp only at eqn
+  simp only [avg, id_eq, unitInterval.coe_zero, not_irrational_zero, ite_false, ha, ite_true,
+    zero_mul, mul_zero, one_mul, zero_add, add_zero, zero_div, sub_zero] at eqn
+  exact ha.ne_zero (by linarith)
