@@ -20,7 +20,7 @@ $$
 
 ## Remarks
 
-BKZ' differs from the original [BKZ algorithm](../../../../algebraic-and-numerical-algorithms/lattice-basis-reduction/bkz-algorithm.md), with LLL insertion, which Hanrot–Pujol–Stehlé do not analyse. As background, bounds of this shape underlie the concrete lattice-reduction quality estimates used in primal uSVP and dual distinguishing attacks on LWE.
+BKZ' differs from the original [BKZ algorithm](../../../../algebraic-and-numerical-algorithms/lattice-basis-reduction/bkz-block-reduction-algorithm.md), with LLL insertion, which Hanrot–Pujol–Stehlé do not analyse. As background, bounds of this shape underlie the concrete lattice-reduction quality estimates used in primal uSVP and dual distinguishing attacks on LWE.
 
 ## Depends on
 
