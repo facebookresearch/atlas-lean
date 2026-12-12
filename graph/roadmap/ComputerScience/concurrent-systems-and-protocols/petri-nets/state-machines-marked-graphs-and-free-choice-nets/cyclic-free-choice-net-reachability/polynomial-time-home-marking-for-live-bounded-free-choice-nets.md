@@ -20,4 +20,4 @@ The algorithm computes the largest trap contained in the set of places unmarked 
 
 ## Sources
 
-- J. Desel and J. Esparza, *Free Choice Petri Nets*, Cambridge Tracts in Theoretical Computer Science 40, Cambridge University Press, 1995, author's copy <https://www.model.in.tum.de/~esparza/fcbook-middle.pdf> (read 12 December 2026), Theorem 8.12 (Polynomiality of the home marking problem) and proof, printed pp. 183–184.
+- J. Desel and J. Esparza, *Free Choice Petri Nets*, Cambridge Tracts in Theoretical Computer Science 40, Cambridge University Press, 1995, author's copy <https://www.model.in.tum.de/~esparza/fcbook-middle.pdf> (read 12 December 2026), Theorem 8.12 (Polynomiality of the home marking problem) and proof, printed p. 183.
