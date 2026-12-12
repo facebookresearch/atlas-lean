@@ -37,13 +37,13 @@ in Shenzhen, China*, Water 11 (2019), 2545, Section 2.3, equation (1),
 https://doi.org/10.3390/w11122545 (the concentration-times-discharge integral in the numerator);
 Smith, Spaetzel and Woodford, USGS Scientific Investigations Report 2023–5127,
 https://doi.org/10.3133/sir20235127, “Analysis Methods” and “Event-Mean Concentrations and Loads”. -/
-@[expose] public noncomputable def event_sediment_load (a b : ℝ) (_hab : a < b) (Q C : ℝ → ℝ)
-    (_hQ_meas : AEMeasurable Q (volume.restrict (Icc a b)))
-    (_hC_meas : AEMeasurable C (volume.restrict (Icc a b)))
-    (_hQ_nonneg : ∀ t ∈ Icc a b, 0 ≤ Q t)
-    (_hC_nonneg : ∀ t ∈ Icc a b, 0 ≤ C t)
-    (_hQ_int : Integrable Q (volume.restrict (Icc a b)))
-    (_hCQ_int : Integrable (fun t => C t * Q t) (volume.restrict (Icc a b))) :
+@[expose] public noncomputable def event_sediment_load (a b : ℝ) (hab : a < b) (Q C : ℝ → ℝ)
+    (hQ_meas : AEMeasurable Q (volume.restrict (Icc a b)))
+    (hC_meas : AEMeasurable C (volume.restrict (Icc a b)))
+    (hQ_nonneg : ∀ t ∈ Icc a b, 0 ≤ Q t)
+    (hC_nonneg : ∀ t ∈ Icc a b, 0 ≤ C t)
+    (hQ_int : Integrable Q (volume.restrict (Icc a b)))
+    (hCQ_int : Integrable (fun t => C t * Q t) (volume.restrict (Icc a b))) :
     {M : ℝ // M = ∫ t in Icc a b, C t * Q t} :=
   ⟨∫ t in Icc a b, C t * Q t, rfl⟩
 
