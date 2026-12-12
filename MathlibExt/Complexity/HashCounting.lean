@@ -52,6 +52,15 @@ private lemma card_zero_annihilator {n : ℕ} :
   rw [Finset.filter_true_of_mem (fun a _ => dotProduct_zero a), Finset.card_univ,
     Fintype.card_fun, ZMod.card, Fintype.card_fin]
 
+/-- For a finset `T : Finset (Fin n → ZMod 2)` with `0 ∉ T`, twice the sum over `x ∈ T` of
+the number of vectors `a : Fin n → ZMod 2` satisfying `a ⬝ᵥ x = 0` equals `T.card * 2 ^ n`. -/
+private lemma two_mul_sum_card_dotProduct_eq_zero {n : ℕ} (T : Finset (Fin n → ZMod 2))
+    (hT : (0 : Fin n → ZMod 2) ∉ T) :
+    2 * ∑ x ∈ T, (Finset.univ.filter (fun a : Fin n → ZMod 2 => a ⬝ᵥ x = 0)).card =
+      T.card * 2 ^ n := by
+  rw [Finset.mul_sum]
+  exact Finset.sum_const_nat (fun x hx => two_mul_card_dotProduct_eq_zero x (fun h => hT (h ▸ hx)))
+
 /-- Hash-count identity: summing, over all linear hashes
 `x ↦ a ⬝ᵥ x`, the number of set elements annihilated by `a`, counts
 each nonzero element `2^(n-1)` times (in doubled form) and
@@ -78,16 +87,8 @@ theorem hash_count_identity {n : ℕ} (S : Finset (Fin n → ZMod 2)) :
     rw [hsum_split, card_zero_annihilator]
     have hrest : 2 * (∑ x ∈ S.erase 0, (Finset.univ.filter
         (fun a : Fin n → ZMod 2 => a ⬝ᵥ x = 0)).card)
-        = ((S.erase 0).card) * 2 ^ n := by
-      rw [Finset.mul_sum]
-      have heq : (∑ x ∈ S.erase 0, 2 * (Finset.univ.filter
-          (fun a : Fin n → ZMod 2 => a ⬝ᵥ x = 0)).card)
-          = ∑ x ∈ S.erase (0 : Fin n → ZMod 2), 2 ^ n := by
-        apply Finset.sum_congr rfl
-        intro x hx
-        rw [Finset.mem_erase] at hx
-        exact two_mul_card_dotProduct_eq_zero x hx.1
-      rw [heq, Finset.sum_const, nsmul_eq_mul, Nat.cast_id]
+        = ((S.erase 0).card) * 2 ^ n :=
+      two_mul_sum_card_dotProduct_eq_zero (S.erase 0) (Finset.notMem_erase 0 S)
     have hcard_erase : (S.erase 0).card = S.card - 1 :=
       Finset.card_erase_of_mem h0
     have hpow : 2 * 2 ^ n = 2 ^ (n + 1) := by
@@ -104,16 +105,8 @@ theorem hash_count_identity {n : ℕ} (S : Finset (Fin n → ZMod 2)) :
     ring
   · have hall : 2 * (∑ x ∈ S, (Finset.univ.filter
         (fun a : Fin n → ZMod 2 => a ⬝ᵥ x = 0)).card)
-        = S.card * 2 ^ n := by
-      rw [Finset.mul_sum]
-      have heq : (∑ x ∈ S, 2 * (Finset.univ.filter
-          (fun a : Fin n → ZMod 2 => a ⬝ᵥ x = 0)).card)
-          = ∑ x ∈ S, 2 ^ n := by
-        apply Finset.sum_congr rfl
-        intro x hx
-        have hne : x ≠ 0 := fun heq => h0 (heq ▸ hx)
-        exact two_mul_card_dotProduct_eq_zero x hne
-      rw [heq, Finset.sum_const, nsmul_eq_mul, Nat.cast_id]
+        = S.card * 2 ^ n :=
+      two_mul_sum_card_dotProduct_eq_zero S h0
     simp only [h0, ↓reduceIte]
     rw [Nat.sub_zero, add_zero]
     exact hall
