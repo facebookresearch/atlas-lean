@@ -13,14 +13,6 @@ $$
 \lim_{n \to \infty} P_{\mathcal{A}}\bigl((u v^n)^{2^n}\bigr) = 1 ?
 $$
 
-These *two-tier* sequences repeat $v$ a linear number of times and $u v^n$ an exponential number of times. A positive answer implies
-that $\mathcal{A}$ has [value 1](../value-1-problem-for-probabilistic-automata.md), so the
-problem asks for a very restricted kind of witness of value $1$; the source reads this as showing that undecidability of the value-1
-problem arises when polynomial and exponential behaviors are combined, in contrast with the decidable case of the Markov Monoid
-algorithm.
-
-**Reduction.** The proof reduces the strict emptiness problem for simple probabilistic automata, with cut-point $\tfrac12$, to this problem. From a simple automaton $\mathcal{A}$, whose initial state may be taken without ingoing transitions, one builds the [two-copy automaton](the-two-copy-automaton-of-the-two-tier-reduction.md) $\mathcal{B}$, which has transition probabilities $0$, $\tfrac12$ and $1$ and satisfies: some word $w$ has $P_{\mathcal{A}}(w) > \tfrac12$ if and only if some words $u, v$ have $\lim_{n \to \infty} P_{\mathcal{B}}((u v^n)^{2^n}) = 1$. One direction is [the sequence given by a word above one half](a-word-above-one-half-gives-a-two-tier-sequence.md), the other [the bound when no word is above one half](without-a-word-above-one-half-the-reduction-acce.md).
-
 ## Depends on
 
 - [Probabilistic automata and cut-point languages](../probabilistic-automata-and-cut-point-languages.md)
@@ -35,7 +27,11 @@ algorithm.
 
 ## Remarks
 
-The source's claims beyond the statement above. "Note that the proof actually shows that one can replace in the statement of Theorem 7 the value $2^n$ by $f(n)$ for any function $f$ such that $f(n) \ge 2^n$." (Section 5.1, closing remark of the proof of Theorem 7.)
+The source's claims beyond the statement above.
+
+- "The two-tier value 1 problem seems easier than the value 1 problem as it restricts the set of sequences of finite words to very simple sequences. We call such sequences two-tier, because they exhibit two different behaviours: the word $v$ is repeated a linear number of times, namely $n$, while the word $u \cdot v^n$ is repeated an exponential number of times, namely $2^n$." (Section 5.1, after the statement of Theorem 7.)
+- "Note that the proof actually shows that one can replace in the statement of Theorem 7 the value $2^n$ by $f(n)$ for any function $f$ such that $f(n) \ge 2^n$." (Section 5.1, closing remark of the proof of Theorem 7.)
+- "The undecidability result says that the undecidability of the value 1 problem arises when polynomial and exponential behaviours are combined." (Section 5.2, "Combining the Two Results".)
 
 ## Sources
 

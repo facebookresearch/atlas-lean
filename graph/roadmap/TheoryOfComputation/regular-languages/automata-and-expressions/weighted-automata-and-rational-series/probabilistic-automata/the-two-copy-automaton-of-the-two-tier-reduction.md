@@ -14,14 +14,10 @@ From a probabilistic automaton $\mathcal{A}$, one builds an automaton $\mathcal{
     - from $(q, R)$ the letter $\mathtt{end}$ leads to $p_0$ if $q \in F$ and to $(q_0, R)$ if $q \notin F$;
     - from $q_F$ every letter leads to $q_F$, and from $\bot$ every letter leads to $\bot$, each with probability $1$.
 
-Every transition has probability $0$, $\tfrac12$ or $1$ except those copied from $\mathcal{A}$, so $\mathcal{B}$ has transition probabilities in $\{0, \tfrac12, 1\}$ when $\mathcal{A}$ does, and rational ones when $\mathcal{A}$ has rational ones. The source's lemmas about $\mathcal{B}$ also assume that no transition of $\mathcal{A}$ enters $q_0$, which is not needed to define $\mathcal{B}$.
-
-Two readings of the source's construction are made explicit here. The source writes $q_0$ for the targets of $\mathtt{end}$, which the computation $P_{\mathcal{B}}\bigl(p_0 \xrightarrow{\mathtt{check}\cdot(w\cdot\mathtt{end})^n} (q_0, L)\bigr) = \tfrac12 P_{\mathcal{A}}(w)^n$ in its proof reads as the states $(q_0, L)$ and $(q_0, R)$. And its displayed list of transitions gives $p_0$ only the letter $\mathtt{check}$, so that by its convention every other letter would lead from $p_0$ to $\bot$; its proof, however, computes the probability of going on to the next round, that is, of reaching $p_0$, as $1 - (p_n + q_n)$, which needs $p_0$ to stay at $p_0$ on the letters of $A$ and on $\mathtt{end}$, as stated above.
-
 ## Depends on
 
 - [Probabilistic automata and cut-point languages](../probabilistic-automata-and-cut-point-languages.md)
 
 ## Sources
 
-- N. Fijalkow, "Profinite techniques for probabilistic automata and the Markov Monoid algorithm", *Theoretical Computer Science* 680:1–14, 2017, doi:10.1016/j.tcs.2017.04.006; Section 5 of the version arXiv:1501.02997v4: Definition 1 of probabilistic automata in Section 2, and the construction of $\mathcal{B}$ in the proof of Theorem 7 in Section 5.1 (the alphabet, the states, the initial and final states and the list of transitions $\phi'$), and its computation of the probabilities of winning, losing and going to the next round.
+- N. Fijalkow, "Profinite techniques for probabilistic automata and the Markov Monoid algorithm", *Theoretical Computer Science* 680:1–14, 2017, doi:10.1016/j.tcs.2017.04.006; arXiv:1501.02997v4: Definition 1 of probabilistic automata in Section 2, and the construction of $\mathcal{B}$ in the proof of Theorem 7 in Section 5.1 (the alphabet, the states, the initial and final states and the list of transitions $\phi'$, which writes $q_0$ for the targets of $\mathtt{end}$, read here as $(q_0, L)$ and $(q_0, R)$, and which gives $p_0$ only the letter $\mathtt{check}$; the transitions of $p_0$ on the letters of $\mathcal{A}$ and on $\mathtt{end}$ follow the proof's computation of the probability of going on to the next round, $1 - (p_n + q_n)$).

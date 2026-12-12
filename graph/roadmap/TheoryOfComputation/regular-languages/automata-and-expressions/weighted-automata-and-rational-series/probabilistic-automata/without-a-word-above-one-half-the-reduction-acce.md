@@ -1,8 +1,8 @@
 # Without a word above one half the reduction accepts nothing above one half
 
-If a probabilistic automaton accepts no word with probability greater than $\tfrac12$, then its two-copy reduction automaton accepts no word with probability greater than $\tfrac12$, so that no two-tier sequence has acceptance probability tending to $1$.
+If a probabilistic automaton whose initial state has no incoming transition accepts no word with probability greater than $\tfrac12$, then its two-copy reduction automaton accepts no word with probability greater than $\tfrac12$, so that no two-tier sequence has acceptance probability tending to $1$.
 
-**Lemma.** Let $\mathcal{A}$ be a [probabilistic automaton](../probabilistic-automata-and-cut-point-languages.md) over an alphabet $A$ whose initial state has no incoming transition, and let $\mathcal{B}$ be its [two-copy automaton](the-two-copy-automaton-of-the-two-tier-reduction.md) over $A \uplus \{\mathtt{check}, \mathtt{end}\}$. If $P_{\mathcal{A}}(w) \le \tfrac12$ for every word $w \in A^*$, then $P_{\mathcal{B}}(x) \le \tfrac12$ for every word $x \in (A \uplus \{\mathtt{check}, \mathtt{end}\})^*$. Consequently $\sup_x P_{\mathcal{B}}(x) \le \tfrac12 < 1$, and there are no finite words $u, v$ with $\lim_{n \to \infty} P_{\mathcal{B}}\bigl((u v^n)^{2^n}\bigr) = 1$.
+**Lemma.** Let $\mathcal{A}$ be a [probabilistic automaton](../probabilistic-automata-and-cut-point-languages.md) over an alphabet $A$, whose initial state $q_0$ has no incoming transition, and let $\mathcal{B}$ be its [two-copy automaton](the-two-copy-automaton-of-the-two-tier-reduction.md) over $A \uplus \{\mathtt{check}, \mathtt{end}\}$. If $P_{\mathcal{A}}(w) \le \tfrac12$ for every word $w \in A^*$, then $P_{\mathcal{B}}(x) \le \tfrac12$ for every word $x \in (A \uplus \{\mathtt{check}, \mathtt{end}\})^*$. Consequently $\sup_x P_{\mathcal{B}}(x) \le \tfrac12 < 1$, and there are no finite words $u, v$ with $\lim_{n \to \infty} P_{\mathcal{B}}\bigl((u v^n)^{2^n}\bigr) = 1$.
 
 ## Depends on
 
