@@ -16,7 +16,7 @@ For every initial store, deleting the states at $p$ gives a bijection from maxim
 ## Depends on
 
 - [Back edges and natural loops](back-edges-and-natural-loops.md): the header and the edges entering the loop.
-- [Notions of semantic preservation](../../compiler-correctness/profile-2.md): equality of the two behavior sets.
+- [Notions of semantic preservation](../../compiler-correctness/notions-of-semantic-preservation.md): equality of the two behavior sets.
 
 ## Proof depends on
 

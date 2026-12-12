@@ -16,7 +16,7 @@ Myers's notes give the expression screening and assignment conditions, not a pro
 - [Reaching definitions analysis](../../../static-analysis/classical-dataflow-analyses/reaching-definitions-analysis.md): the operand convention and the order of the moves.
 - [Greatest fixed point of a monotone map](../../../../../Order/fixed-points-domain-theory/knaster-tarski-fixed-point-theorem/gfp.md): the recursive test on expressions.
 - [Assignment test for loop-invariant code motion](assignment-test-for-loop-invariant-code-motion.md): the checks on the destination variable.
-- [Notions of semantic preservation](../../compiler-correctness/profile-2.md): equality of the two behavior sets.
+- [Notions of semantic preservation](../../compiler-correctness/notions-of-semantic-preservation.md): equality of the two behavior sets.
 - [Live-variables analysis](../../../static-analysis/live-variables-analysis.md)
 
 ## Proof depends on
