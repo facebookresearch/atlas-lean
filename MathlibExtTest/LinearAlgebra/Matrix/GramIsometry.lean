@@ -16,7 +16,8 @@ open Matrix Submodule
 namespace MathlibExtTest.LinearAlgebra.Matrix.GramIsometry
 
 -- Swapping two equal-length real vectors preserves the whole Gram matrix, even for a dependent
--- pair. Applying the resulting isometry to any real linear combination recovers Axler's norm test.
+-- pair. Applying the isometry to real linear combinations recovers the norm test posed as an
+-- exercise in S. Axler, *Linear Algebra Done Right*, 4th ed., §6A, Exercise 7, p. 192.
 example {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] (u v : E) :
     (∀ a b : ℝ, ‖a • u + b • v‖ = ‖b • u + a • v‖) ↔ ‖u‖ = ‖v‖ := by
   constructor

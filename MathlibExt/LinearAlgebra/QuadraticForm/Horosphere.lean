@@ -320,11 +320,14 @@ canonical linear map $\iota:W\to\mathrm{Cl}(q)$ satisfying $\iota(v)^2=q(v)$. Th
 $\iota(F(x))^2=0$ for every $x\in\mathbb R^n$, and if $n=3$ there is an isomorphism of real
 algebras $\mathrm{Cl}(q)\cong M_4(\mathbb C)$, the algebra of complex $4\times4$ matrices.
 
-Source: H. Li, D. Hestenes and A. Rockwood, *Generalized Homogeneous Coordinates for
-Computational Geometry*, §2.2, (2.1)–(2.3), and §2.3, (2.25)–(2.28), Theorem 1 and (2.33).
-The horosphere model, the two homeomorphisms and the real algebra isomorphism for $n=3$ are
-proved here. The homeomorphism of $N$ with $S^n$ uses Mathlib's homeomorphism between the
-one-point compactification of $\mathbb R^n$ and $S^n$. -/
+Source: The null-basis identities, horosphere bijection, distance identity, projective
+compactification, sphere homeomorphism and Clifford assertions are proved here. The sphere
+identification uses Mathlib's homeomorphism from the one-point compactification of Euclidean
+space.
+
+See also H. Li, D. Hestenes and A. Rockwood, *Generalized Homogeneous Coordinates for
+Computational Geometry*, in *Geometric Computing with Clifford Algebras*, Springer, 2001,
+pp. 27–59. -/
 theorem horosphere_null_cone_embedding (n : ℕ) :
     let E := EuclideanSpace ℝ (Fin n)
     let W := E × ℝ × ℝ
