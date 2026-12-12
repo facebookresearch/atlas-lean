@@ -33,4 +33,4 @@ This node states a precise result. A good expansion adds a page for each pending
 
 ## Sources
 
-- Z. Zhang, Y. Chen, J. D. Lee and S. S. Du, "Settling the Sample Complexity of Online Reinforcement Learning", *Journal of the ACM* (2025), doi:10.1145/3733592, read in the accepted version arXiv:2307.13586v4, Lemma 7 and its proof (Section 4.2, with the decomposition (27), and Appendix B.3), Definitions 1 and 2, Lemmas 5 and 6 (Section 4.2 and Appendices B.1 and B.2), and Lemmas 15 and 16 (Appendix A). [arXiv](https://arxiv.org/abs/2307.13586v4)
+- Z. Zhang, Y. Chen, J. D. Lee and S. S. Du, "Settling the Sample Complexity of Online Reinforcement Learning", *Journal of the ACM* (2025), doi:10.1145/3733592, read in the accepted version arXiv:2307.13586v4, numbering of v4, Lemma 7 and its proof (Section 4.2, with the decomposition (27), and Appendix B.3), Definitions 1 and 2, Lemmas 5 and 6 (Section 4.2 and Appendices B.1 and B.2), and Lemmas 15 and 16 (Appendix A). [arXiv](https://arxiv.org/abs/2307.13586v4)

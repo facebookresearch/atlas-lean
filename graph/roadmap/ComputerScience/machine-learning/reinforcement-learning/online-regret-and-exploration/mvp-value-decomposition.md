@@ -14,4 +14,4 @@ The inequality holds for every realization: it uses only $V^k_h(s^k_h) = Q^k_h(s
 
 ## Sources
 
-- Z. Zhang, Y. Chen, J. D. Lee and S. S. Du, "Settling the Sample Complexity of Online Reinforcement Learning", *Journal of the ACM* (2025), doi:10.1145/3733592, read in the accepted version arXiv:2307.13586v4, Lemma 9 and its proof (Section 5). [arXiv](https://arxiv.org/abs/2307.13586v4)
+- Z. Zhang, Y. Chen, J. D. Lee and S. S. Du, "Settling the Sample Complexity of Online Reinforcement Learning", *Journal of the ACM* (2025), doi:10.1145/3733592, read in the accepted version arXiv:2307.13586v4, numbering of v4, Lemma 9 and its proof (Section 5). [arXiv](https://arxiv.org/abs/2307.13586v4)

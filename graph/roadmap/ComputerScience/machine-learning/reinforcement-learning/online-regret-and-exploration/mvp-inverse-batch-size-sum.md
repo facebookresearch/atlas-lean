@@ -18,4 +18,4 @@ The source's claims beyond the statement above. The source states the bound, its
 
 ## Sources
 
-- Z. Zhang, Y. Chen, J. D. Lee and S. S. Du, "Settling the Sample Complexity of Online Reinforcement Learning", *Journal of the ACM* (2025), doi:10.1145/3733592, read in the accepted version arXiv:2307.13586v4, Lemma 20 with the bound (50) and its proof (51) (Appendix A). [arXiv](https://arxiv.org/abs/2307.13586v4)
+- Z. Zhang, Y. Chen, J. D. Lee and S. S. Du, "Settling the Sample Complexity of Online Reinforcement Learning", *Journal of the ACM* (2025), doi:10.1145/3733592, read in the accepted version arXiv:2307.13586v4, numbering of v4, Lemma 20 with the bound (50) and its proof (51) (Appendix A). [arXiv](https://arxiv.org/abs/2307.13586v4)
