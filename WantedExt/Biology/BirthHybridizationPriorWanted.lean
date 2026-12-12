@@ -148,7 +148,7 @@ def IsSpeciesTree (G : Network) : Prop :=
 /-- Distinct edge positions with identical source and target vertices. -/
 def HasParallelBranches (G : Network) : Prop :=
   ∃ i j : Fin G.2.length, i ≠ j ∧
-    (G.2[i]).1 = (G.2[j]).1 ∧ (G.2[i]).2.1 = (G.2[j]).2.1
+    (G.2.get i).1 = (G.2.get j).1 ∧ (G.2.get i).2.1 = (G.2.get j).2.1
 
 /-- Total rate of competing lineage and unordered-pair clocks. -/
 def totalRate (birthRate ν : ℝ) (k : ℕ) : ℝ :=

@@ -24,6 +24,8 @@ Designs that genotype all markers on part of the sample and only promising marke
 - [Comparison with fixed effects for equal sampling variances](dl-association-fst-le-of-constant-varian.md)
 - [Normal-tail form of the reference p-value](dl-association-snd-eq-gaussian-real.md)
 - [Weighted Bonferroni rejection set](weighted-bonferroni-rejections.md)
+- [Chi-square law of the inverse-variance fixed-effects statistic](has-law-ivw-stat.md)
+- [Heterogeneity index $I^2$](heterogeneity-index.md)
 - [Joint Statistic](joint-statistic.md)
 - [Joint Null Law](joint-null-law.md)
 - [Rejection Region](rejection-region.md)

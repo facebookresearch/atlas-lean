@@ -34,9 +34,6 @@ $\nu$ the Lebesgue measure, the Haar probability measure on $A(\mathbb{C})$ is t
   e}$ with $\lambda = \min\bigl(\lambda_1(Y^{-1}), \sqrt{\pi/(3g)}\bigr)$.
 - Finally $\lambda = \rho$ by [Lemme 3.2](min-i-inf-sqrt-quad-form-eq-min-sqrt-suc.md).
 
-The normalization step gets a dependency link once the page of
-`Siegel.integral_thetaNorm_sq_mulVec_add` is written.
-
 ## Depends on
 
 - [Autissier's invariant of a principally polarized complex abelian variety](invariant-i.md)
@@ -55,6 +52,8 @@ The normalization step gets a dependency link once the page of
   for $\Omega$, $\theta_\Omega$ and the identification of $A(\mathbb{C})$
 - [The Riemann form of a principal polarization in period coordinates](riemann-form-in-period-coordinates.md),
   for $H_L(\gamma, \gamma)$ at $\gamma = m + \Omega n$ in the step $\lambda = \rho$
+- [The $L^2$ normalization of the norm of the theta function](../../../../NumberTheory/modular-forms-q-series/theta-q-series-partitions/jacobi-theta-functions/integral-theta-norm-sq-mul-vec-add.md),
+  for the normalization step
 
 ## Sources
 

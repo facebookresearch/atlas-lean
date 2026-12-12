@@ -10,7 +10,8 @@ module
 
 public import Batteries.Util.ProofWanted
 public import MathlibExt.Probability.Process.ContinuousTimeMarkovChain.StationaryPath
-public import WantedExt.Biology.Biophysics.CurrentFluctuationTheoremWanted
+public import Domains.Biology.Biophysics.CurrentFluctuationTheorem
+public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 
 /-! # Feynman–Kac formula for chord currents -/
 

@@ -24,6 +24,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib
+public import MathlibExt.Combinatorics.HPolyhedronRecessionCone
 
 @[expose] public section
 
@@ -35,41 +36,17 @@ open scoped BigOperators Pointwise
 /-!
 # Polyhedral cones, H-polyhedra, and recession cones
 
-An **H-polyhedron** `P(A, b)` (`hPolyhedron`) is the set of `x ∈ ℝⁿ` with
-`A x ≤ b` componentwise; it is rational (`IsRationalPolyhedron`) for rational
-data and a polytope (`IsPolytope`) when bounded. A **polyhedral cone**
-(`polyhedralCone`) is the homogeneous case `P(A, 0)`. The **finitely generated
+An **H-polyhedron** `P(A, b)` (`hPolyhedron`, defined in
+`MathlibExt.Combinatorics.HPolyhedronRecessionCone`) is rational
+(`IsRationalPolyhedron`) for rational data and a polytope (`IsPolytope`) when
+bounded. The **polyhedral cone** (`polyhedralCone`) is defined in
+`MathlibExt.Combinatorics.HPolyhedronRecessionCone`. The **finitely generated
 cone** (`fgCone`) spanned by a finite set `R` is the set of nonnegative linear
-combinations of members of `R`. The **recession cone** (`recessionCone`) of a
-set `P` is the set of directions along which every point of `P` can move
-arbitrarily far inside `P`; the **lineality space** (`linealitySpace`) is its
-intersection with its negative, and a polyhedron is **pointed** (`IsPointed`)
-when the lineality space is `{0}`.
-
-For nonempty `P(A, b)`, the recession cone is `{d : A d ≤ 0}`, independent of
-`b` (`recession_cone_hPolyhedron`), and the lineality space is `ker A`.
+combinations of members of `R`. The **recession cone** (`recessionCone`) and the
+**lineality space** (`linealitySpace`) are defined in
+`MathlibExt.Combinatorics.HPolyhedronRecessionCone`; a polyhedron is **pointed**
+(`IsPointed`) when the lineality space is `{0}`.
 -/
-
-/-- **H-polyhedron.** The H-polyhedron defined by a real `m × n` matrix `A` and
-a vector `b ∈ ℝᵐ` is the set `{x ∈ ℝⁿ : A x ≤ b}` with the inequality
-componentwise. With no constraints (`m = 0`) this is all of `ℝⁿ`
-(`hPolyhedron_empty`).
-
-Source: A. Schrijver, _Theory of Linear and Integer Programming_, Wiley, 1986,
-§7.1; G. M. Ziegler, _Lectures on Polytopes_, Springer, 1995, Lecture 1. -/
-def hPolyhedron {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (b : Fin m → ℝ) :
-    Set (Fin n → ℝ) :=
-  {x | A *ᵥ x ≤ b}
-
-/-- **H-polyhedron with no constraints.** With `m = 0` there are no inequalities,
-so the H-polyhedron is all of `ℝⁿ`.
-
-Source: A. Schrijver, _Theory of Linear and Integer Programming_, Wiley, 1986,
-§7.1. -/
-theorem hPolyhedron_empty {n : ℕ} (A : Matrix (Fin 0) (Fin n) ℝ)
-    (b : Fin 0 → ℝ) : hPolyhedron A b = Set.univ := by
-  ext x
-  simp [hPolyhedron]
 
 /-- **Rational polyhedron.** The pair `(A, b)` defining the H-polyhedron `P(A, b)` is
 rational when the constraint matrix `A` and the right-hand side `b` have rational entries;
@@ -89,15 +66,6 @@ Source: A. Schrijver, _Theory of Linear and Integer Programming_, Wiley, 1986,
 def IsPolytope {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (b : Fin m → ℝ) :
     Prop :=
   Bornology.IsBounded (hPolyhedron A b)
-
-/-- **Polyhedral cone.** The polyhedral cone cut out by a real `m × n` matrix
-`A` is the H-polyhedron `P(A, 0) = {x : A x ≤ 0}`.
-
-Source: A. Schrijver, _Theory of Linear and Integer Programming_, Wiley, 1986,
-§7.1; G. M. Ziegler, _Lectures on Polytopes_, Springer, 1995, Lecture 1. -/
-def polyhedralCone {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) :
-    Set (Fin n → ℝ) :=
-  hPolyhedron A 0
 
 /-- **Finitely generated cone.** The cone spanned by a finite set `R ⊆ ℝⁿ` is
 the set of sums `∑ r ∈ R, λ_r r` with coefficients `λ_r ≥ 0` (the weights are
@@ -127,25 +95,6 @@ theorem fgCone_empty {n : ℕ} : fgCone (∅ : Finset (Fin n → ℝ)) = {0} := 
     rw [Finset.sum_empty]
     exact hy.symm
 
-/-- **Recession cone.** The recession (characteristic) cone of `P ⊆ ℝⁿ` is the
-set of directions `d` such that `x + t d ∈ P` for every `x ∈ P` and every
-`t ≥ 0`. It is defined for every set `P`; for `P = ∅` the condition is vacuous
-and the cone is all of `ℝⁿ`.
-
-Source: A. Schrijver, _Theory of Linear and Integer Programming_, Wiley, 1986,
-§8.2; G. M. Ziegler, _Lectures on Polytopes_, Springer, 1995, Lecture 1. -/
-def recessionCone {n : ℕ} (P : Set (Fin n → ℝ)) : Set (Fin n → ℝ) :=
-  {d | ∀ x ∈ P, ∀ t : ℝ, 0 ≤ t → x + t • d ∈ P}
-
-/-- **Lineality space.** The lineality space of `P ⊆ ℝⁿ` is
-`rec(P) ∩ (-rec(P))`, where `rec(P)` is the recession cone of `P` and
-`-rec(P) = {-d : d ∈ rec(P)}`.
-
-Source: A. Schrijver, _Theory of Linear and Integer Programming_, Wiley, 1986,
-§8.2; G. M. Ziegler, _Lectures on Polytopes_, Springer, 1995, Lecture 1. -/
-def linealitySpace {n : ℕ} (P : Set (Fin n → ℝ)) : Set (Fin n → ℝ) :=
-  recessionCone P ∩ -recessionCone P
-
 /-- **Pointed polyhedron.** A set `P ⊆ ℝⁿ`, such as a polyhedron, is pointed when
 its lineality space is `{0}`.
 
@@ -153,22 +102,5 @@ Source: A. Schrijver, _Theory of Linear and Integer Programming_, Wiley, 1986,
 §8.2; G. M. Ziegler, _Lectures on Polytopes_, Springer, 1995, Lecture 1. -/
 def IsPointed {n : ℕ} (P : Set (Fin n → ℝ)) : Prop :=
   linealitySpace P = {0}
-
-/-- **Recession cone and lineality space of an H-polyhedron.** Let
-`P = P(A, b)` be nonempty. Then its recession cone is `{d : A d ≤ 0}`, the
-polyhedral cone `polyhedralCone A`, independent of `b`; and its lineality
-space is `ker A = {d : A d = 0}`.
-
-Sources: A. Schrijver, _Theory of Linear and Integer Programming_, Wiley, 1986
-(paperback 1998), Ch. 7-8 (§7.1-7.2, §8.2),
-https://www.wiley.com/en-us/Theory+of+Linear+and+Integer+Programming-p-9780471982326;
-G. M. Ziegler, _Lectures on Polytopes_, Graduate Texts in Mathematics 152,
-Springer, 1995, Lecture 1, pp. 27-31,
-https://doi.org/10.1007/978-1-4613-8431-1. -/
-public theorem_wanted recession_cone_hPolyhedron {m n : ℕ}
-    (A : Matrix (Fin m) (Fin n) ℝ) (b : Fin m → ℝ)
-    (hne : (hPolyhedron A b).Nonempty) :
-    recessionCone (hPolyhedron A b) = polyhedralCone A ∧
-      linealitySpace (hPolyhedron A b) = {d | A *ᵥ d = 0}
 
 end MathlibExt.Combinatorics.HPolyhedronRecessionConeWanted

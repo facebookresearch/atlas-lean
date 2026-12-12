@@ -30,6 +30,9 @@ vertices, where we verify the bound by a finite Boolean calculation.
   for `n ≥ 7`) and Section 2 (colour constraints), https://doi.org/10.1016/S0095-8956(03)00075-3.
 * W. Mantel, *Problem 28*, Wiskundige Opgaven 10 (1907), 60–61. We use Mantel's bound through
   Mathlib's `SimpleGraph.CliqueFree.card_edgeFinset_le` and `SimpleGraph.turanNumber_two`.
+
+Source: T. F. Bloom, Erdős Problems, Problem #639, https://www.erdosproblems.com/639 (status PROVED
+(LEAN)). UnsolvedMath record UM-30006963 (`EP-639`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 -/
 
 namespace MathlibExt.GraphTheory.MonochromaticTriangleUncoveredEdgesErdosProblem639Wanted

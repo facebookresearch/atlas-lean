@@ -14,13 +14,13 @@ the expected information needed to identify the segment of $P$ containing a rand
 
 $$H(P\mid Q)=H(U)-H(Q).$$
 
-Consequently $H(P\mid Q)$ and $H(Q\mid P)$ can be computed in $O(k_P+k_Q)$ time by merging the two sorted boundary lists.
+Consequently $H(P\mid Q)$ and $H(Q\mid P)$ can be computed in $O(k_P+k_Q)$ time.
 
-**Asymmetry.** If $Q$ has a single segment then $H(P\mid Q)=H(P)$ while $H(Q\mid P)=0$; if $Q$ has $N$ singleton segments then $H(P\mid Q)=0$ while $H(Q\mid P)=\log N-H(P)$. Hence two segmentations should be called similar only when both conditional entropies are small; the entropy distance $D_H(P,Q)=H(P\mid Q)+H(Q\mid P)=2H(U)-H(P)-H(Q)$ alone can be small for segmentations that differ substantially.
+**Asymmetry.** If $Q$ has a single segment then $H(P\mid Q)=H(P)$ while $H(Q\mid P)=0$; if $Q$ has $N$ singleton segments then $H(P\mid Q)=0$ while $H(Q\mid P)=\log N-H(P)$. Hence two segmentations should be called similar only when both conditional entropies are small; the entropy distance $D_H(P,Q)=H(P\mid Q)+H(Q\mid P)$ alone can be small for segmentations that differ substantially.
 
 ## Expansion
 
-The non-empty intersections $\bar p_i\cap\bar q_j$ are exactly the segments of $U$, so $-\sum_{i,j}\Pr(\bar p_i,\bar q_j)\log\Pr(\bar p_i,\bar q_j)=H(U)$. Writing $\log\Pr(\bar p_i\mid\bar q_j)=\log\Pr(\bar p_i,\bar q_j)-\log\Pr(\bar q_j)$ and summing over $i$ first gives $H(U)+\sum_j\Pr(\bar q_j)\log\Pr(\bar q_j)=H(U)-H(Q)$. The two extreme examples follow directly from the union formula, since in the first case $U=P$ and in the second $U=Q$.
+The source's proof of Lemma 1 (Haiminen, Mannila and Terzi, Methods) reads (its mathematics typeset here): $H(P\mid Q)=-\sum_{i=1}^{k_P}\sum_{j=1}^{k_Q}\Pr(\bar p_i,\bar q_j)\log\Pr(\bar p_i\mid\bar q_j)=-\sum_{i=1}^{k_P}\sum_{j=1}^{k_Q}\Pr(\bar p_i,\bar q_j)\log\Pr(\bar p_i,\bar q_j)+\sum_{i=1}^{k_P}\sum_{j=1}^{k_Q}\Pr(\bar p_i,\bar q_j)\log\Pr(\bar q_j)=H(U)+\sum_{j=1}^{k_Q}\log\Pr(\bar q_j)\sum_{i=1}^{k_P}\Pr(\bar p_i,\bar q_j)=H(U)+\sum_{j=1}^{k_Q}\log\Pr(\bar q_j)\Pr(\bar q_j)=H(U)-H(Q)$. The same section states that the algorithm runs in time $O(k_P+k_Q)$, and gives the two extreme examples.
 
 ## Sources
 

@@ -35,3 +35,8 @@
 - [An element acting as the identity on one module and as zero on another separates their subquotients](subsingleton-of-linear-equiv-of-smul-eq.md)
 - [Some element acts with trace `1` on one simple module and `0` on the others](exists-trace-eq-single-of-is-simple-modu.md)
 - [The characters of non-isomorphic simple modules are linearly independent](linear-independent-trace-of-is-simple-mo.md)
+- [Semisimple modules and complements](complements.md)
+- [Decomposition of a semisimple module into simple modules](decomposition.md)
+- [Semisimplicity of the left regular module](semisimple-ring.md)
+- [Every module over a semisimple ring is semisimple](modules-over-a-semisimple-ring.md)
+- [Schur’s lemma for the endomorphism ring of a simple module](schur-endomorphisms.md)
