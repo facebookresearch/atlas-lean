@@ -15,7 +15,7 @@ Thus the only possible proper closure is the kernel of evaluation at that point.
 
 ## Proof depends on
 
-- [Compact space](../../../../Topology/topological-spaces/compact-space.md): in the absence of a common zero, finitely many of the open sets where individual generators are nonzero cover $K$. Thus the sum of the squared absolute values of these generators is a strictly positive element of the generated algebra.
+- [Compact space](../../../../Topology/topological-spaces/compact-space.md): if $K$ is nonempty and $F$ has no common zero, a finite collection of generators is nonzero collectively at every point. Their sum of squares $q=\sum_j f_j\overline{f_j}$ satisfies $0<m\le q\le M$. For $n\ge1$, $1-(1-q/M)^n$ is a polynomial in $q$ with zero constant term, so it belongs to the algebra before constants are adjoined. Its uniform error from $1$ is at most $(1-m/M)^n$. Thus the closure already contains $1$, and the unital density theorem applies. For empty $K$ the conclusion is immediate.
 - [Stone–Weierstrass theorem for star subalgebras](../../../../Topology/function-spaces/stone-weierstrass-star-subalgebra.md): after adjoining constants the separating conjugation-stable algebra is dense. If every generator vanishes at $x_0$, subtract the value at $x_0$ from each unital approximant to a function vanishing there. This removes its constant term and preserves convergence.
 
 ## Sources
