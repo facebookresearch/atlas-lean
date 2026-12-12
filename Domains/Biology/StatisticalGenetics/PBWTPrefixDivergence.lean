@@ -63,7 +63,7 @@ private theorem rowsRev_sorted (cs : List (Fin M → Bool)) :
       have hx : c a = false := by simpa using (List.mem_filter.mp ha).2
       have hy : c b = true := (List.mem_filter.mp hb).2
       simp only [List.map_cons, hx, hy]
-      exact List.cons_le_cons_iff.mpr (.inl (show false < true by decide))
+      exact le_of_lt (List.Lex.rel (show false < true by decide))
 
 /-- For a chronological list of binary sites on `M` haplotypes, the PBWT row list starts in
 label order and, on each new site, stably puts the zero rows before the one rows.
@@ -116,8 +116,12 @@ theorem monotone_reversePrefix (sites : List (Fin M → Bool)) :
       (prefixRows_perm sites).length_eq.trans List.length_finRange
     have hi : i.val < (prefixRows sites).length := by simpa only [len] using i.isLt
     have hj : j.val < (prefixRows sites).length := by simpa only [len] using j.isLt
+    have hirow : prefixArray sites i = (prefixRows sites)[i.val]'hi := rfl
+    have hjrow : prefixArray sites j = (prefixRows sites)[j.val]'hj := rfl
+    change reversePrefix sites (prefixArray sites i) ≤ reversePrefix sites (prefixArray sites j)
+    rw [hirow, hjrow]
     have hsorted := List.pairwise_iff_getElem.mp (rowsRev_sorted sites.reverse)
-    simpa only [List.map_reverse] using hsorted i.val j.val hi hj hlt
+    simpa only [reversePrefix, List.map_reverse] using hsorted i.val j.val hi hj hlt
   · exact le_rfl
 
 /-- For two labels and `k` chronological binary sites, their match start is `k` minus the
@@ -265,7 +269,7 @@ theorem card_longMatchDonors (sites : List (Fin M → Bool)) {focus mate : Fin M
   have he : mate ∈ (Finset.univ : Finset (Fin M)).erase focus := by simp [hm.symm]
   rw [longMatchDonors, List.toFinset_card_of_nodup (hn.sublist (List.take_sublist _ _)),
     List.length_take]
-  simp [donorOrder, Finset.card_erase_of_mem he]
+  simp [donorOrder, Finset.card_erase_of_mem he, Nat.sub_sub]
 
 /-- For a binary panel prefix, any selected donor has a match at least as long as any unselected
 eligible donor: if `a` belongs to the focal haplotype's `P` donors and `b` does not, and `b`
@@ -292,10 +296,9 @@ theorem matchStart_le_of_mem_donors (sites : List (Fin M → Bool)) {focus mate 
   have h := List.pairwise_iff_getElem.mp sorted _ _ (List.idxOf_lt_length_of_mem hax)
     (List.idxOf_lt_length_of_mem hbx) (by omega)
   rw [List.getElem_idxOf, List.getElem_idxOf] at h
-  unfold donorKey at h
-  rcases List.cons_le_cons_iff.mp h with hlt | ⟨heq, _⟩
-  · exact hlt.le
-  · exact heq.le
+  apply le_of_not_gt
+  intro hgt
+  exact (not_lt_of_ge h) (List.Lex.rel hgt)
 
 /-- Given a chronological binary panel and a finite set of stored boundaries from `0` through
 its length, form the union of the up-to-`P` longest-match donor labels for each member of the
@@ -339,11 +342,11 @@ theorem card_conditioningSet_le (panel : List (Fin M → Bool))
       · simpa [eligible] using elig ha
       · simpa [eligible, and_comm] using elig ha
     have hm : h₂ ∈ (Finset.univ : Finset (Fin M)).erase h₁ := by simp [hne.symm]
-    simpa [eligible, Finset.card_erase_of_mem hm] using Finset.card_le_card hs
+    simpa [eligible, Finset.card_erase_of_mem hm, Nat.sub_sub] using Finset.card_le_card hs
   · apply Finset.card_biUnion_le_card_mul
     intro k _
     refine (Finset.card_union_le _ _).trans ?_
-    rw [card_longMatchDonors _ hne, card_longMatchDonors _ hne.symm, two_mul]
+    rw [card_longMatchDonors _ hne, card_longMatchDonors _ hne.symm, Nat.two_mul]
     exact Nat.add_le_add (min_le_left ..) (min_le_left ..)
 
 end Domains.Biology.StatisticalGenetics.PBWT
