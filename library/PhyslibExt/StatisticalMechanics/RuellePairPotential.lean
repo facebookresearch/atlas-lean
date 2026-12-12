@@ -5,17 +5,44 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
-
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Algebra.Order.Floor.Ring
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Data.EReal.BigOperators
 public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 public import Mathlib.MeasureTheory.Measure.NullMeasurable
 
-/-! # Ruelle stability, temperedness, and superstability of pair potentials -/
+/-!
+
+# Ruelle stability, temperedness, and superstability of pair potentials
+
+Ruelle's three conditions on a pair potential, bundled with their defining characterizations.
+
+## i. Overview
+
+For a measurable even pair potential on Euclidean space with values in the extended reals,
+`WantedExt.StatisticalMechanics.ruelle_pair_potential_properties` records Ruelle's stability,
+temperedness from above and superstability predicates, together with their defining
+equivalences, in terms of the pair energy and the unit-cube density penalty. The declarations
+keep the full names under which they were stated with the wanted definition, so their pages
+stay linked.
+
+## ii. Key results
+
+- `WantedExt.StatisticalMechanics.ruelle_pair_potential_properties` : the three predicates.
+
+## iii. Table of contents
+
+- A. Pair energy, unit cubes and the density penalty
+- B. Stability, temperedness and superstability
+
+## iv. References
+
+- D. Ruelle, *Statistical Mechanics: Rigorous Results* (1969), Chapter 3.
+- D. Ruelle, *Superstable interactions in classical statistical mechanics* (1970), §1.
+
+-/
 
 @[expose] public section
 
@@ -23,6 +50,12 @@ open MeasureTheory
 open scoped BigOperators
 
 namespace WantedExt.StatisticalMechanics
+
+/-!
+
+## A. Pair energy, unit cubes and the density penalty
+
+-/
 
 /-- The pair energy, counting each pair of distinct particle indices once. -/
 noncomputable def ruellePairEnergy {d N : ℕ}
@@ -49,6 +82,12 @@ noncomputable def ruelleDensityPenalty {d N : ℕ} (A B : ℝ)
   exact ∑ r ∈ Finset.univ.image (fun i => ruelleCubeIndex (x i)),
     (A * (ruelleCubeOccupancy x r : ℝ) ^ 2 - B * (ruelleCubeOccupancy x r : ℝ))
 
+/-!
+
+## B. Stability, temperedness and superstability
+
+-/
+
 /-- Specify Ruelle's stability, temperedness from above, and superstability predicates for a
 Lebesgue-measurable even pair potential on Euclidean `ℝ^d`, with `d ≥ 1`. The three components
 are fixed by their defining equivalences; they need not hold for an arbitrary potential.
@@ -71,7 +110,8 @@ Definitions 3.2.1 and 3.2.2, https://doi.org/10.1142/4090.
 Source: D. Ruelle, “Superstable interactions in classical statistical mechanics”,
 *Communications in Mathematical Physics* 18 (1970), 127–159, §1,
 https://doi.org/10.1007/BF01646091. -/
-public def_wanted ruelle_pair_potential_properties
+@[nolint unusedArguments defsWithUnderscore]
+def ruelle_pair_potential_properties
     (d : ℕ) (hd : 1 ≤ d) (Φ : EuclideanSpace ℝ (Fin d) → EReal)
     (hfiniteBelow : ∀ z, Φ z ≠ ⊥)
     (hmeasurable : NullMeasurable Φ volume)
@@ -85,6 +125,16 @@ public def_wanted ruelle_pair_potential_properties
           Φ z ≤ ((C * ‖z‖ ^ (-lam) : ℝ) : EReal)) ∧
       (properties.2.2 ↔ ∃ A B : ℝ, 0 < A ∧ 0 ≤ B ∧
         ∀ (N : ℕ), 1 ≤ N → ∀ x : Fin N → EuclideanSpace ℝ (Fin d),
-          (ruelleDensityPenalty A B x : EReal) ≤ ruellePairEnergy Φ x) }
+          (ruelleDensityPenalty A B x : EReal) ≤ ruellePairEnergy Φ x) } :=
+  ⟨((∃ B : ℝ, 0 ≤ B ∧
+        ∀ (N : ℕ), 1 ≤ N → ∀ x : Fin N → EuclideanSpace ℝ (Fin d),
+          ((-B * (N : ℝ) : ℝ) : EReal) ≤ ruellePairEnergy Φ x),
+      (∃ R₀ C lam : ℝ, 0 < R₀ ∧ 0 ≤ C ∧ (d : ℝ) < lam ∧
+        ∀ z : EuclideanSpace ℝ (Fin d), R₀ ≤ ‖z‖ →
+          Φ z ≤ ((C * ‖z‖ ^ (-lam) : ℝ) : EReal)),
+      (∃ A B : ℝ, 0 < A ∧ 0 ≤ B ∧
+        ∀ (N : ℕ), 1 ≤ N → ∀ x : Fin N → EuclideanSpace ℝ (Fin d),
+          (ruelleDensityPenalty A B x : EReal) ≤ ruellePairEnergy Φ x)),
+    Iff.rfl, Iff.rfl, Iff.rfl⟩
 
 end WantedExt.StatisticalMechanics

@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.StatisticalMechanics.RuellePairPotentialWanted
+public import PhyslibExt.StatisticalMechanics.RuellePairPotential
 public import Mathlib.Analysis.Analytic.Basic
 public import Mathlib.Analysis.SpecialFunctions.Log.ERealExp
 public import Mathlib.Data.EReal.Operations
