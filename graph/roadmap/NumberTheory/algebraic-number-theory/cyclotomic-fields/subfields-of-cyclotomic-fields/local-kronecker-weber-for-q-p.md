@@ -16,8 +16,7 @@ This node is still to be broken down. A good expansion, following Milne's Lubin�
 links:
 
 - the Lubin–Tate extension $K_\pi = \bigcup_n K_{\pi,n}$ of a local field $K$ with uniformizer $\pi$, built from the torsion
-  points of a Lubin–Tate formal group law (Milne, Summary 3.7, p. 39), as on the page on
-  [the Lubin–Tate formal group over $\mathbb{Z}_{p^h}$](../../galois-representations/p-adic-hodge-theory/period-rings/lubin-tate-formal-groups.md);
+  points of a Lubin–Tate formal group law (Milne, Summary 3.7, p. 39);
   for $K = \mathbb{Q}_p$, $\pi = p$ and $f = (T + 1)^p - 1$, the field $K_{p,n}$ is $\mathbb{Q}_p(\zeta_{p^n})$ (Milne, Example 3.8, p. 40);
 - Milne's Theorem 4.8, the local Kronecker–Weber theorem for $K$: every finite abelian extension of $K$ lies in
   $K_\pi \cdot K^{\mathrm{un}}$, from the ramification groups of $K_{\pi,n}/K$ (Proposition 4.1, p. 45) and Lemmas 4.9–4.11
