@@ -6,12 +6,16 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-import Mathlib.Data.Finset.Powerset
-import Mathlib.Data.Rat.Floor
-import Mathlib.Topology.ContinuousMap.Basic
-import Mathlib.Topology.Homeomorph.Defs
-import Mathlib.Topology.Instances.Real.Lemmas
-import Batteries.Util.ProofWanted
+module
+
+public import Mathlib.Data.Finset.Powerset
+public import Mathlib.Data.Rat.Floor
+public import Mathlib.Topology.ContinuousMap.Basic
+public import Mathlib.Topology.Homeomorph.Defs
+public import Mathlib.Topology.Instances.Real.Lemmas
+public import Batteries.Util.ProofWanted
+
+@[expose] public section
 
 namespace MathlibExt.GraphTheory.HillConjectureForCompleteGraphCrossingNumbersWanted
 
