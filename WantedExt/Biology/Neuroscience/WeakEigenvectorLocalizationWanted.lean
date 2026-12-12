@@ -79,8 +79,8 @@ def WeaklyOrthogonal {n : ℕ} (u v : ℝ → Fin n → ℝ) : Prop :=
 Definitions 1–2, Propositions 2–3 and Eq. 11).
 
 Every object is a family indexed by the small balance parameter `δ > 0`; `ε` is the second
-small parameter, tied to the first by `ε = O(δ)` and analytic in it, as the source's two
-parameters are analytic coordinates of the model. The blocks of `Λ + Σ` are the diagonal
+small parameter, tied to the first by `ε = O(δ)` and analytic in it, in this one-parameter
+reading of the source's two small parameters. The blocks of `Λ + Σ` are the diagonal
 `Λ_U = ε Λ̄_U` and `Λ_L`, together with `Σ_UL = ε δ Σ̄_UL`, `Σ_UR = ε² δ Σ̄_UR`, `Σ_LL` and
 `Σ_LR`; the connectivity matrix `W` satisfies `W P = P (Λ + Σ)`, with `Σ_UR` kept, for the
 local similarity transform `P = simMatrix n A B` of the scale-separation proposition. The
