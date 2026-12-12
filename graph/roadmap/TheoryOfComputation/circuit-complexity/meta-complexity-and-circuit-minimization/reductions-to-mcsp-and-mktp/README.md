@@ -9,4 +9,7 @@ Problems believed hard, from discrete logarithm and Graph Isomorphism to all of 
 - [KT complexity and the minimum KT problem MKTP](kt-complexity-and-mktp.md)
 - [Dense KT-random oracles invert polynomial-time functions](kt-random-oracles-invert-polynomial-time-functions.md)
 - [Sets of random strings are hard for EXP and PSPACE](random-string-oracles-are-hard-for-exp-and-pspace.md)
-- [SZK reduces to MCSP](szk-reduces-to-mcsp.md)
+- [Non-interactive statistical zero knowledge with help](noninteractive-statistical-zero-knowledge-with-help.md)
+- [Polarized Image Intersection Density is complete for non-interactive statistical zero knowledge with help](polarized-image-intersection-density-is-complete-for-niszk-h.md)
+- [Non-interactive statistical zero knowledge with help equals SZK](noninteractive-statistical-zero-knowledge-with-help-equals-szk.md)
+- [SZK reduces to MCSP](szk-has-bounded-error-randomized-oracle-reduction-to-mcsp.md)
