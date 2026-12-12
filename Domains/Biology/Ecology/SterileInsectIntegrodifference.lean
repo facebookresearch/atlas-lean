@@ -10,8 +10,10 @@ module
 
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Mathlib.Analysis.Calculus.Deriv.Mul
+public import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Pow
-import Mathlib.Analysis.Calculus.Deriv.Inv
 
 /-!
 # The optimal release ratio of the sterile-insect integrodifference model
@@ -36,7 +38,7 @@ bounded subset of `ℝⁿ` with Lebesgue measure.
 ## Main definitions
 
 * `ricker A K W y`, `matingFraction r W Wbar` and `IsStateSolution`: the growth law, the
-  fertile-mating probability and the state equation.
+  fertile-mating probability and the state equation, with its initial density `W₀`.
 * `IsAdmissibleControl`, `cost`, `IsOptimalControl`: the admissible release ratios
   `0 ≤ r_t ≤ r_max`, the objective and its minimizers.
 * `IsAdjointSolution`: the adjoint system with the transversality condition `λ_T = 0`, with
@@ -51,8 +53,11 @@ bounded subset of `ℝⁿ` with Lebesgue measure.
 * `stationarity_eq_zero_iff_cubic`: with `X = 1 + B r` the stationarity condition is exactly
   the cubic of the source's Eq. (13), with `b = C B / D - 1` and `d = -A₁ B² / D`.
 * `strictMonoOn_stationarity`: the stationarity expression is strictly increasing in `r ≥ 0`
-  when `A₁ ≥ 0`, so it has at most one zero there — the source's uniqueness argument.
+  when `A₁ ≥ 0`, so it has at most one zero there — the source's uniqueness argument, which
+  works on every `r > -1/B`.
 * `matingFraction_mem_Icc`: the fertile-mating probability is a probability.
+* `hasDerivAt_matingFraction_mul_ricker`: the derivative of the state integrand in the wild
+  density, which is the coefficient of the adjoint system.
 
 The differentiability of the control-to-state map and the necessary conditions are stated in
 `WantedExt.Biology.Ecology.SterileInsectIntegrodifferenceWanted`.
@@ -93,11 +98,12 @@ generation is the dispersal of the offspring of the fertile matings.
 
 Source: K. Kura, D. Khamis, C. El Mouden and M. B. Bonsall, *J. Math. Biol.* 78 (2019),
 Section 3, equation (6). -/
-def IsStateSolution (μ : Measure X) (Ω : Set X) (k : X → X → ℝ) (A : ℝ) (K Wbar : X → ℝ)
+def IsStateSolution (μ : Measure X) (Ω : Set X) (k : X → X → ℝ) (A : ℝ) (K Wbar W₀ : X → ℝ)
     (T : ℕ) (r : ℕ → X → ℝ) (W : ℕ → X → ℝ) : Prop :=
-  ∀ t < T, ∀ x ∈ Ω,
-    W (t + 1) x =
-      ∫ y in Ω, k x y * matingFraction (r t y) (W t y) (Wbar y) * ricker A K (W t y) y ∂μ
+  (∀ x ∈ Ω, W 0 x = W₀ x) ∧
+    ∀ t < T, ∀ x ∈ Ω,
+      W (t + 1) x =
+        ∫ y in Ω, k x y * matingFraction (r t y) (W t y) (Wbar y) * ricker A K (W t y) y ∂μ
 
 /-- **Admissible release ratios**: measurable, between `0` and `r_max` on the habitat at every
 generation before the horizon.
@@ -123,10 +129,11 @@ every admissible programme.
 
 Source: K. Kura, D. Khamis, C. El Mouden and M. B. Bonsall, *J. Math. Biol.* 78 (2019),
 Section 3, the problem (9). -/
-def IsOptimalControl (μ : Measure X) (Ω : Set X) (k : X → X → ℝ) (A : ℝ) (K Wbar : X → ℝ)
+def IsOptimalControl (μ : Measure X) (Ω : Set X) (k : X → X → ℝ) (A : ℝ) (K Wbar W₀ : X → ℝ)
     (T : ℕ) (rmax : ℝ) (m n s : ℕ → ℝ) (r : ℕ → X → ℝ) (W : ℕ → X → ℝ) : Prop :=
-  IsAdmissibleControl Ω T rmax r ∧ IsStateSolution μ Ω k A K Wbar T r W ∧
-    ∀ q V : ℕ → X → ℝ, IsAdmissibleControl Ω T rmax q → IsStateSolution μ Ω k A K Wbar T q V →
+  IsAdmissibleControl Ω T rmax r ∧ IsStateSolution μ Ω k A K Wbar W₀ T r W ∧
+    ∀ q V : ℕ → X → ℝ, IsAdmissibleControl Ω T rmax q →
+      IsStateSolution μ Ω k A K Wbar W₀ T q V →
       cost μ Ω T m n s Wbar r W ≤ cost μ Ω T m n s Wbar q V
 
 /-- **The adjoint system** with transversality `λ_T = 0`. Its coefficient is the derivative in
@@ -145,6 +152,55 @@ def IsAdjointSolution (μ : Measure X) (Ω : Set X) (k : X → X → ℝ) (A : �
             ricker A K (W t x) x * (r t x * Wbar x) / (W t x + r t x * Wbar x) ^ 2) *
           (∫ y in Ω, k y x * lam (t + 1) y ∂μ) + m t
 
+omit [MeasurableSpace X] in
+/-- **The derivative of the integrand in the wild density.** The state equation integrates
+`W f(W, y) / (W + r W̄)` against the kernel, and its derivative in `W` is
+
+`W ∂_W f / (W + r W̄) + f r W̄ / (W + r W̄)²`,
+
+the coefficient the adjoint system uses. The source's displayed adjoint keeps only the first
+term, which is the derivative of `f` times the mating fraction; the second comes from the
+dependence of the mating fraction on `W` and is derived here.
+
+Source: K. Kura, D. Khamis, C. El Mouden and M. B. Bonsall, *J. Math. Biol.* 78 (2019),
+Section 3, the adjoint (11); the mating-fraction term is derived here and the source does not
+prove it. -/
+theorem hasDerivAt_matingFraction_mul_ricker (A : ℝ) (K : X → ℝ) (x : X) (r Wbar w : ℝ)
+    (hw : w + r * Wbar ≠ 0) :
+    HasDerivAt (fun v : ℝ => matingFraction r v Wbar * ricker A K v x)
+      (w * (A * exp (-(K x * w)) * (1 - K x * w)) / (w + r * Wbar) +
+        ricker A K w x * (r * Wbar) / (w + r * Wbar) ^ 2) w := by
+  have hnum : HasDerivAt (fun v : ℝ => v * (A * v * exp (-(K x * v))))
+      (2 * (A * w * exp (-(K x * w))) - A * w ^ 2 * (K x * exp (-(K x * w)))) w := by
+    have hlin : HasDerivAt (fun v : ℝ => -(K x * v)) (-(K x)) w := by
+      simpa [neg_mul] using HasDerivAt.const_mul (-(K x)) (hasDerivAt_id w)
+    have hexp : HasDerivAt (fun v : ℝ => exp (-(K x * v)))
+        (exp (-(K x * w)) * -(K x)) w := HasDerivAt.exp hlin
+    have h2 : HasDerivAt (fun v : ℝ => A * v) A w := by
+      simpa using HasDerivAt.const_mul A (hasDerivAt_id w)
+    have h4 := (hasDerivAt_id w).mul (h2.mul hexp)
+    have hfun : ((id : ℝ → ℝ) * ((fun v : ℝ => A * v) * fun v : ℝ => exp (-(K x * v)))) =
+        fun v : ℝ => v * (A * v * exp (-(K x * v))) := by
+      funext v
+      simp [Pi.mul_apply]
+    rw [hfun] at h4
+    convert h4 using 1
+    simp [Pi.mul_apply]
+    ring
+  have hden : HasDerivAt (fun v : ℝ => v + r * Wbar) 1 w := by
+    simpa using (hasDerivAt_id w).add_const (r * Wbar)
+  have hq := hnum.div hden hw
+  have hfun : (fun v : ℝ => matingFraction r v Wbar * ricker A K v x) =
+      fun v : ℝ => v * (A * v * exp (-(K x * v))) / (v + r * Wbar) := by
+    funext v
+    rw [matingFraction, ricker]
+    ring
+  rw [hfun]
+  convert hq using 1
+  rw [ricker]
+  field_simp
+  ring
+
 /-- **The stationarity condition in the release ratio**, `-A₁ B / (1 + B r)² + C + D r`, whose
 zero characterizes the optimal ratio: `A₁ = f ∫ λ_{t+1} k`, `B = W̄ / W_t`, `C = n_t W̄` and
 `D = 2 s_t W̄²`.
@@ -162,7 +218,8 @@ noncomputable def cubicCoeffB (B C D : ℝ) : ℝ := C * B / D - 1
 /-- **The constant coefficient of the cubic**, `d = -A₁ B² / D`.
 
 Source: K. Kura, D. Khamis, C. El Mouden and M. B. Bonsall, *J. Math. Biol.* 78 (2019),
-Section 3, equation (13), with the factor `B²` the page restores. -/
+Section 3, equation (13), with the factor `B²` the page restores; the source's display drops
+it and does not prove this form. -/
 noncomputable def cubicCoeffD (A₁ B D : ℝ) : ℝ := -(A₁ * B ^ 2) / D
 
 /-- **The coefficient `A₁ = f(W_t, x) ∫_Ω λ_{t+1}(y) k(y, x) dy`** of the stationarity

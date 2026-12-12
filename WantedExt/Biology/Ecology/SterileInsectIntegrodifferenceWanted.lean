@@ -17,8 +17,13 @@ public import Domains.Biology.Ecology.SterileInsectIntegrodifference
 The page's two theorems for the integrodifference model of
 `Domains.Biology.Ecology.SterileInsectIntegrodifference`: the control-to-state map is
 differentiable, with a sensitivity solving the linearized equation, and an optimal release
-ratio admits an adjoint state and is the projection onto `[0, r_max]` of
-`(X - 1) W_t(x) / W̄(x)`, with `X` the positive root of the cubic `X³ + b X² + d = 0`.
+ratio admits an adjoint state and satisfies the variational inequality of the stationarity
+condition, which at an interior value is the cubic `X³ + b X² + d = 0` in `X = 1 + B r`.
+
+Two clauses depart from the source's displays, as the page records: the linearization and the
+adjoint carry the derivative of the mating fraction in the wild density
+(`hasDerivAt_matingFraction_mul_ricker`), which the source's (11) and (15) drop, and the
+cubic's constant term carries the factor `B²`. The source does not prove the corrected forms.
 
 ## References
 
@@ -29,7 +34,7 @@ ratio admits an adjoint state and is the projection onto `[0, r_max]` of
   (15)–(17)).
 -/
 
-open Filter MeasureTheory Set
+open Filter MeasureTheory Real Set
 open scoped Topology
 
 open Domains.Biology.Ecology.SterileInsectIntegrodifference
@@ -42,54 +47,77 @@ variable {X : Type*} [MeasurableSpace X]
 
 /-- **The control-to-state map is differentiable.** For an admissible ratio and an admissible
 variation, the difference quotients of the states converge pointwise to a sensitivity `ψ`,
-which solves the linearization of the state equation with `ψ₀ = 0`.
+which solves the linearization of the state equation with `ψ₀ = 0`. The coefficient of the
+linearization is the derivative in `W` of the whole integrand, so it carries the
+mating-fraction term of `hasDerivAt_matingFraction_mul_ricker`; the source's (15) keeps only
+`∂_W f` times the mating fraction, and does not prove the corrected form.
 
 Source: K. Kura, D. Khamis, C. El Mouden and M. B. Bonsall, "Optimal control for disease
 vector management in SIT models: an integrodifference equation approach", *Journal of
 Mathematical Biology* 78 (2019), 1821–1839, https://doi.org/10.1007/s00285-019-01327-6,
 Theorem 2 and its equations (15)–(17). -/
 theorem_wanted exists_sensitivity {μ : Measure X} {Ω : Set X} {k : X → X → ℝ} {A : ℝ}
-    {K Wbar : X → ℝ} {T : ℕ} {rmax : ℝ} {r l W : ℕ → X → ℝ}
-    (hk : ∀ x y, 0 ≤ k x y) (hkb : ∃ k₁ : ℝ, ∀ x y, k x y ≤ k₁)
+    {K Wbar W₀ : X → ℝ} {T : ℕ} {rmax : ℝ} {r l W : ℕ → X → ℝ}
+    (hk : ∀ x y, 0 ≤ k x y) (hkmeas : Measurable (Function.uncurry k))
+    (hkint : ∀ x ∈ Ω, (∫ y in Ω, k x y ∂μ) ≤ 1) (hμ : IsFiniteMeasure (μ.restrict Ω))
+    (hW₀ : Measurable W₀ ∧ (∀ x ∈ Ω, 0 < W₀ x) ∧ ∃ c : ℝ, ∀ x ∈ Ω, W₀ x ≤ c)
     (hWbar : ∀ x ∈ Ω, 0 < Wbar x) (hWpos : ∀ t, ∀ x ∈ Ω, 0 < W t x)
     (hr : IsAdmissibleControl Ω T rmax r) (hl : ∀ t, Measurable (l t))
-    (hW : IsStateSolution μ Ω k A K Wbar T r W) :
+    (hW : IsStateSolution μ Ω k A K Wbar W₀ T r W) :
     ∃ ψ : ℕ → X → ℝ,
       (∀ x ∈ Ω, ψ 0 x = 0) ∧
       (∀ t < T, ∀ x ∈ Ω, ψ (t + 1) x =
-        (∫ y in Ω, matingFraction (r t y) (W t y) (Wbar y) * k x y *
-            (A * Real.exp (-(K y * W t y)) * (1 - K y * W t y)) * ψ t y ∂μ) -
+        (∫ y in Ω, k x y *
+            (W t y * (A * exp (-(K y * W t y)) * (1 - K y * W t y)) /
+                (W t y + r t y * Wbar y) +
+              ricker A K (W t y) y * (r t y * Wbar y) / (W t y + r t y * Wbar y) ^ 2) *
+            ψ t y ∂μ) -
           ∫ y in Ω, (matingFraction (r t y) (W t y) (Wbar y)) ^ 2 * l t y *
             (Wbar y / W t y) * k x y * ricker A K (W t y) y ∂μ) ∧
       ∀ ε : ℕ → ℝ, ∀ V : ℕ → ℕ → X → ℝ, (∀ j, ε j ≠ 0) → Tendsto ε atTop (𝓝 0) →
         (∀ j, IsAdmissibleControl Ω T rmax (fun t x => r t x + ε j * l t x)) →
-        (∀ j, IsStateSolution μ Ω k A K Wbar T (fun t x => r t x + ε j * l t x) (V j)) →
+        (∀ j, IsStateSolution μ Ω k A K Wbar W₀ T (fun t x => r t x + ε j * l t x) (V j)) →
         ∀ t ≤ T, ∀ x ∈ Ω,
           Tendsto (fun j => (V j t x - W t x) / ε j) atTop (𝓝 (ψ t x))
 
 /-- **The necessary conditions for an optimal release ratio.** An optimal ratio admits an
-adjoint state with the transversality condition `λ_T = 0`, and at every generation and site it
-is the projection onto `[0, r_max]` of `(X - 1) W_t(x) / W̄(x)`, where `X` is a positive root
-of the cubic `X³ + b X² + d = 0` with the coefficients built from the adjoint. The root is
-unique where `A₁ > 0`, by `strictMonoOn_stationarity`.
+adjoint state with the transversality condition `λ_T = 0`, and almost everywhere on the
+habitat it satisfies the variational inequality of the stationarity condition `S`: it is `0`
+with `S(0) ≥ 0`, or interior with `S(r) = 0`, or `r_max` with `S(r_max) ≤ 0`. Where the
+coefficient `A₁` is positive, the interior case is the source's cubic: `X = 1 + B r` is a
+positive root of `X³ + b X² + d = 0`, unique by `strictMonoOn_stationarity`.
 
 Source: K. Kura, D. Khamis, C. El Mouden and M. B. Bonsall, "Optimal control for disease
 vector management in SIT models: an integrodifference equation approach", *Journal of
 Mathematical Biology* 78 (2019), 1821–1839, https://doi.org/10.1007/s00285-019-01327-6,
-Theorem 1, equations (11)–(13); the projection at the upper end is the page's reading of the
-truncation. -/
+Theorem 1, equations (11)–(13). The source truncates the characterization at zero only and
+drops the mating-fraction term of the adjoint and the factor `B²` of `d`; it does not prove
+the corrected forms, which the page gives. -/
 theorem_wanted exists_adjoint_of_isOptimalControl {μ : Measure X} {Ω : Set X} {k : X → X → ℝ}
-    {A : ℝ} {K Wbar : X → ℝ} {T : ℕ} {rmax : ℝ} {m n s : ℕ → ℝ} {r W : ℕ → X → ℝ}
-    (hk : ∀ x y, 0 ≤ k x y) (hkb : ∃ k₁ : ℝ, ∀ x y, k x y ≤ k₁)
+    {A : ℝ} {K Wbar W₀ : X → ℝ} {T : ℕ} {rmax : ℝ} {m n s : ℕ → ℝ} {r W : ℕ → X → ℝ}
+    (hk : ∀ x y, 0 ≤ k x y) (hkmeas : Measurable (Function.uncurry k))
+    (hkint : ∀ x ∈ Ω, (∫ y in Ω, k x y ∂μ) ≤ 1) (hμ : IsFiniteMeasure (μ.restrict Ω))
+    (hW₀ : Measurable W₀ ∧ (∀ x ∈ Ω, 0 < W₀ x) ∧ ∃ c : ℝ, ∀ x ∈ Ω, W₀ x ≤ c)
     (hWbar : ∀ x ∈ Ω, 0 < Wbar x) (hWpos : ∀ t, ∀ x ∈ Ω, 0 < W t x)
-    (hs : ∀ t, 0 < s t) (hrmax : 0 < rmax)
-    (hopt : IsOptimalControl μ Ω k A K Wbar T rmax m n s r W) :
+    (hm : ∀ t, 0 ≤ m t) (hn : ∀ t, 0 ≤ n t) (hs : ∀ t, 0 < s t) (hrmax : 0 < rmax)
+    (hopt : IsOptimalControl μ Ω k A K Wbar W₀ T rmax m n s r W) :
     ∃ lam : ℕ → X → ℝ, IsAdjointSolution μ Ω k A K Wbar T m r W lam ∧
-      ∀ t < T, ∀ x ∈ Ω, ∃ Xv : ℝ, 0 < Xv ∧
-        Xv ^ 3 + cubicCoeffB (coeffB Wbar W t x) (coeffC n Wbar t x) (coeffD s Wbar t x) *
-            Xv ^ 2 +
-          cubicCoeffD (coeffA μ Ω k A K lam W t x) (coeffB Wbar W t x)
-            (coeffD s Wbar t x) = 0 ∧
-        r t x = min rmax (max 0 ((Xv - 1) * W t x / Wbar x))
+      ∀ t < T, ∀ᵐ x ∂μ.restrict Ω,
+        ((r t x = 0 ∧
+            0 ≤ stationarity (coeffA μ Ω k A K lam W t x) (coeffB Wbar W t x)
+              (coeffC n Wbar t x) (coeffD s Wbar t x) 0) ∨
+          (0 < r t x ∧ r t x < rmax ∧
+            stationarity (coeffA μ Ω k A K lam W t x) (coeffB Wbar W t x)
+              (coeffC n Wbar t x) (coeffD s Wbar t x) (r t x) = 0) ∨
+          (r t x = rmax ∧
+            stationarity (coeffA μ Ω k A K lam W t x) (coeffB Wbar W t x)
+              (coeffC n Wbar t x) (coeffD s Wbar t x) rmax ≤ 0)) ∧
+        (0 < coeffA μ Ω k A K lam W t x → 0 < r t x → r t x < rmax →
+          0 < 1 + coeffB Wbar W t x * r t x ∧
+            (1 + coeffB Wbar W t x * r t x) ^ 3 +
+                cubicCoeffB (coeffB Wbar W t x) (coeffC n Wbar t x) (coeffD s Wbar t x) *
+                  (1 + coeffB Wbar W t x * r t x) ^ 2 +
+                cubicCoeffD (coeffA μ Ω k A K lam W t x) (coeffB Wbar W t x)
+                  (coeffD s Wbar t x) = 0)
 
 end WantedExt.Biology.Ecology.SterileInsectIntegrodifferenceWanted
