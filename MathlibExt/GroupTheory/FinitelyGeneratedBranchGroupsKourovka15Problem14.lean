@@ -999,8 +999,8 @@ private theorem freeEmbedding_injective : Function.Injective freeEmbedding := by
   exact hn (congrArg Prod.snd he).symm
 
 /--
-**Branch groups containing free subgroups exist (Kourovka 15.14(c)).** There is a finitely
-generated branch group that contains a free subgroup of rank $2$.
+**Existence of a finitely generated branch group with a rank-$2$ free subgroup, as a statement.**
+There is a finitely generated branch group that contains a free subgroup of rank $2$.
 
 The Kourovka Archive answers 15.14(c) "Such groups do exist": Sidki and Wilson constructed
 finitely generated branch groups containing free subgroups of rank $2$.
@@ -1091,8 +1091,8 @@ private theorem one_lt_growthRate_of_containsFreeGroupRankTwo {G : Type*} [Group
     _ ≤ _ := Nat.card_le_card_of_injective intoBall hinj
 
 /--
-**Branch groups of exponential growth exist (Kourovka 15.14(d)).** There is a finitely generated
-branch group of exponential growth.
+**Existence of a finitely generated branch group of exponential growth, as a statement.** There is a
+finitely generated branch group of exponential growth.
 
 The Kourovka Archive answers 15.14(d) "Such groups do exist" (Sidki and Wilson); a finitely
 generated group containing a free subgroup of rank $2$ has exponential growth.
@@ -1120,8 +1120,8 @@ def fgNonamenableBranchGroup : Prop :=
   ∃ (G : Type) (_ : Group G), Group.FG G ∧ IsBranchGroup G ∧ ¬ IsAmenable G
 
 /--
-**Non-amenable branch groups exist (Kourovka 15.14(a)).** There is a finitely generated branch
-group that is not amenable.
+**Existence of a finitely generated non-amenable branch group, as a statement.** There is a finitely
+generated branch group that is not amenable.
 
 The Kourovka Archive answers 15.14(a) "Such groups do exist" (Sidki and Wilson): their finitely
 generated branch groups contain free subgroups of rank $2$ and so are non-amenable.

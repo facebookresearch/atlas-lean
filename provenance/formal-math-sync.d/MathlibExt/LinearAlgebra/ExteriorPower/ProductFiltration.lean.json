@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/LinearAlgebra/ExteriorPower/ProductFiltration.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5c4ce7f1d73cd43fdfe524c4e1109b85636eea043eb9ba959e6725de4a86c1a9", "rationale": "Keep the native adjacent-stage quotient abbreviations and their canonical quotient instances. Replace the upstream Module.addCommMonoidToAddCommGroup reconstructions with Submodule.addCommGroup selectors pinned to the supplied ring and ambient carriers, and expose the three selectors through the ProductFiltration scope. Bind the quotient-transport carriers and tensor targets explicitly, preserving the original mixed coordinates, filtrations, projections, transported equivalences, ring/module hypotheses and independent universes. Add Atlas legal headers and mathematical documentation.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "62807779224eb1dd42d41bfe19eea64c1fe389e2e246ea6beefb02506b7837da"}
-  ]
-}

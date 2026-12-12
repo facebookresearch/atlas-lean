@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.NumberTheory.LSeries.OesterlePartialEulerHolomorphic
+public import MathlibExt.NumberTheory.ImaginaryQuadraticDiscriminant
 import Mathlib.Analysis.SpecialFunctions.Gamma.Deriv
 import Mathlib.Analysis.Complex.CauchyIntegral
 
@@ -131,6 +132,38 @@ theorem analyticAt_residueNumerator
     ((partialEuler_holomorphic hC2 U).1 z hz).differentiableAt (hopen.mem_nhds hz)
   exact (((differentiableAt_id.sub_const 1).const_cpow (Or.inl hd0)).mul
     (((differentiableAt_id.const_cpow (Or.inl hM0)).mul (hG.pow 2)).mul hΨz)).mul hE
+
+/-- **The derivative at `1` of the residue numerator.** Let `-d` be a fundamental discriminant with
+`d > 4`, let `M > 0`, `γ(s) = M^s Γ(s)²`, let `α_p, β_p, α'_p, β'_p` satisfy Oesterlé's condition
+(C2), `|α_p|, |β_p|, |α'_p|, |β'_p| ≤ √p`, and for real `U` let `G(U, s) = ∏_{p<U} G_p(s)`. Let `Ψ₁`
+be holomorphic at `1` with `Ψ₁(1) ≠ 0` (so that `Ψ(s) = (s - 1) Ψ₁(s)` has a simple zero at `1`),
+and
+put `φ = γ Ψ₁`, `c₁ = φ(1) = M Ψ₁(1)`, `c₂ = φ'(1)/φ(1)` and `ψ_U(s) = d^{s - 1} φ(s) G(U, s)`. Then
+`ψ_U` is holomorphic at `s = 1` and `ψ_U'(1) = c₁ G(U, 1)(log d + c₂) + c₁ G'(U, 1)`, where
+`G'(U, s)` is the derivative in `s`.
+
+This is `analyticAt_residueNumerator` at a fundamental discriminant, without its evaluation of `c₁`.
+
+Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
+exposé 631, Astérisque 121–122 (1985), 309–323, §3.2, p. 315 (the constants `c₁`, `c₂` and the main
+term of (3.2.1)). -/
+theorem analyticAt_residueNumerator_of_fundamental
+    (hC2 : ∀ p : ℕ, p.Prime → ‖α p‖ ≤ √p ∧ ‖β p‖ ≤ √p ∧ ‖α' p‖ ≤ √p ∧ ‖β' p‖ ≤ √p)
+    (U : ℝ) {d : ℤ}
+    (_hD : ImaginaryQuadraticDiscriminant.IsFundamentalImaginaryQuadraticDiscriminant (-d))
+    (hd : 4 < d) {M : ℝ}
+    (hM : 0 < M) {Ψ₁ : ℂ → ℂ} (hΨ₁ : AnalyticAt ℂ Ψ₁ 1) (hΨ₁1 : Ψ₁ 1 ≠ 0) :
+    AnalyticAt ℂ
+        (fun s => ((d : ℝ) : ℂ) ^ (s - 1) * ((M : ℂ) ^ s * Gamma s ^ 2 * Ψ₁ s) *
+          partialEuler α β α' β' U s) 1 ∧
+      deriv (fun s => ((d : ℝ) : ℂ) ^ (s - 1) * ((M : ℂ) ^ s * Gamma s ^ 2 * Ψ₁ s) *
+          partialEuler α β α' β' U s) 1 =
+        (M * Ψ₁ 1) * partialEuler α β α' β' U 1 *
+            (Real.log d + deriv (fun s => (M : ℂ) ^ s * Gamma s ^ 2 * Ψ₁ s) 1 / (M * Ψ₁ 1)) +
+          (M * Ψ₁ 1) * deriv (partialEuler α β α' β' U) 1 :=
+  (analyticAt_residueNumerator hC2 U (d := (d : ℝ))
+    (by have : (4 : ℝ) < d := by exact_mod_cast hd
+        linarith) hM hΨ₁ hΨ₁1).2.2
 
 end OesterleFundamentalIdentity
 end MetaMathlibExt

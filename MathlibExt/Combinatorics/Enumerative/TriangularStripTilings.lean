@@ -17,6 +17,14 @@ import Mathlib.Tactic.Ring
 
 namespace MetaMathlibExt
 
+/-- If `Q n = Q (n - 1) + 3 * Q (n - 2) + Q (n - 3)` for every `n ≥ 3`, then
+`Q (n + 3) = Q (n + 2) + 3 * Q (n + 1) + Q n` for every `n : ℕ`. -/
+private lemma Qrec_shift (Q : ℕ → ℕ)
+    (hQrec : ∀ n : ℕ, 3 ≤ n →
+      Q n = Q (n - 1) + 3 * Q (n - 2) + Q (n - 3)) (n : ℕ) :
+    Q (n + 3) = Q (n + 2) + 3 * Q (n + 1) + Q n := by
+  simpa using hQrec (n + 3) (by omega)
+
 private lemma Qpos3 (Q : ℕ → ℕ) (hQ0 : Q 0 = 1) (hQ1 : Q 1 = 1) (hQ2 : Q 2 = 4)
     (hQrec : ∀ n : ℕ, 3 ≤ n →
       Q n = Q (n - 1) + 3 * Q (n - 2) + Q (n - 3)) :
@@ -29,11 +37,7 @@ private lemma Qpos3 (Q : ℕ → ℕ) (hQ0 : Q 0 = 1) (hQ1 : Q 1 = 1) (hQ2 : Q 2
     omega
   | succ n ih =>
     obtain ⟨h1, h2, h3⟩ := ih
-    have hrec := hQrec (n + 3) (by omega)
-    have e1 : n + 3 - 1 = n + 2 := by omega
-    have e2 : n + 3 - 2 = n + 1 := by omega
-    have e3 : n + 3 - 3 = n := by omega
-    rw [e1, e2, e3] at hrec
+    have hrec := Qrec_shift Q hQrec n
     have e4 : n + 1 + 2 = n + 3 := by omega
     rw [e4]
     refine ⟨h2, h3, ?_⟩
@@ -48,9 +52,7 @@ private lemma Qpos (Q : ℕ → ℕ) (hQ0 : Q 0 = 1) (hQ1 : Q 1 = 1) (hQ2 : Q 2 
 private lemma Q3eq (Q : ℕ → ℕ) (hQ0 : Q 0 = 1) (hQ1 : Q 1 = 1) (hQ2 : Q 2 = 4)
     (hQrec : ∀ n : ℕ, 3 ≤ n →
       Q n = Q (n - 1) + 3 * Q (n - 2) + Q (n - 3)) : Q 3 = 8 := by
-  have h := hQrec 3 (by omega)
-  norm_num at h
-  rw [hQ0, hQ1, hQ2] at h
+  have h : Q 3 = Q 2 + 3 * Q 1 + Q 0 := Qrec_shift Q hQrec 0
   omega
 
 private lemma sub_one_cast (Q : ℕ → ℕ) (npos : ∀ n : ℕ, 1 ≤ Q n) (n : ℕ) :
@@ -61,6 +63,15 @@ private lemma sub_one_cast (Q : ℕ → ℕ) (npos : ∀ n : ℕ, 1 ≤ Q n) (n 
   rw [Nat.cast_sub h]
   push_cast
   ring
+
+/-- If `Q n = Q (n - 1) + 3 * Q (n - 2) + Q (n - 3)` for every `n ≥ 3`, then in `ℤ`,
+`Q (n + 2) = Q (n + 1) + 3 * Q n + Q (n - 1)` for every `n ≥ 1`. -/
+private lemma Qrec_cast (Q : ℕ → ℕ)
+    (hQrec : ∀ n : ℕ, 3 ≤ n →
+      Q n = Q (n - 1) + 3 * Q (n - 2) + Q (n - 3)) (n : ℕ) (hn : 1 ≤ n) :
+    (Q (n + 2) : ℤ) = (Q (n + 1) : ℤ) + 3 * (Q n : ℤ) + (Q (n - 1) : ℤ) := by
+  obtain ⟨i, rfl⟩ : ∃ i, n = i + 1 := ⟨n - 1, by omega⟩
+  exact_mod_cast Qrec_shift Q hQrec i
 
 private lemma Dall (Q : ℕ → ℕ) (hQ0 : Q 0 = 1) (hQ1 : Q 1 = 1) (hQ2 : Q 2 = 4)
     (hQrec : ∀ n : ℕ, 3 ≤ n →
@@ -83,90 +94,22 @@ private lemma Dall (Q : ℕ → ℕ) (hQ0 : Q 0 = 1) (hQ1 : Q 1 = 1) (hQ2 : Q 2 
         2 * (Q (2 * j - 1) : ℤ) + 6 * (Q (2 * j) : ℤ) -
         4 * (Q (2 * j + 1) : ℤ) - 2 = 0) := by
   have hQ3 : Q 3 = 8 := Q3eq Q hQ0 hQ1 hQ2 hQrec
-  have base : (12 * ((Q (2 * 1) : ℤ)) ^ 2 - 2 * (Q (2 * 1) : ℤ) * (Q (2 * 1 + 1) : ℤ) -
-        2 * ((Q (2 * 1 + 1) : ℤ)) ^ 2 + 6 * (Q (2 * 1 - 1) : ℤ) * (Q (2 * 1) : ℤ) +
-        2 * (Q (2 * 1 - 1) : ℤ) * (Q (2 * 1 + 1) : ℤ) -
-        2 * (Q (2 * 1 - 1) : ℤ) - 10 * (Q (2 * 1) : ℤ) + 2 = 0) ∧
-      (-4 * ((Q (2 * 1 - 1) : ℤ)) ^ 2 - 28 * ((Q (2 * 1) : ℤ)) ^ 2 +
-        6 * ((Q (2 * 1 + 1) : ℤ)) ^ 2 - 22 * (Q (2 * 1 - 1) : ℤ) * (Q (2 * 1) : ℤ) -
-        2 * (Q (2 * 1 - 1) : ℤ) * (Q (2 * 1 + 1) : ℤ) +
-        2 * (Q (2 * 1) : ℤ) * (Q (2 * 1 + 1) : ℤ) +
-        6 * (Q (2 * 1 - 1) : ℤ) + 18 * (Q (2 * 1) : ℤ) +
-        4 * (Q (2 * 1 + 1) : ℤ) - 2 = 0) ∧
-      (-4 * ((Q (2 * 1) : ℤ)) ^ 2 - 2 * ((Q (2 * 1 + 1) : ℤ)) ^ 2 -
-        2 * (Q (2 * 1 - 1) : ℤ) * (Q (2 * 1) : ℤ) +
-        2 * (Q (2 * 1 - 1) : ℤ) * (Q (2 * 1 + 1) : ℤ) +
-        6 * (Q (2 * 1) : ℤ) * (Q (2 * 1 + 1) : ℤ) +
-        2 * (Q (2 * 1 - 1) : ℤ) + 6 * (Q (2 * 1) : ℤ) -
-        4 * (Q (2 * 1 + 1) : ℤ) - 2 = 0) := by
+  intro j hj
+  induction j, hj using Nat.le_induction with
+  | base =>
     have e1 : 2 * 1 - 1 = 1 := by omega
     have e2 : 2 * 1 = 2 := by omega
     have e3 : 2 * 1 + 1 = 3 := by omega
     rw [e1, e2, e3, hQ1, hQ2, hQ3]
     norm_num
-  have step : ∀ n : ℕ, 1 ≤ n →
-      (12 * ((Q (2 * n) : ℤ)) ^ 2 - 2 * (Q (2 * n) : ℤ) * (Q (2 * n + 1) : ℤ) -
-        2 * ((Q (2 * n + 1) : ℤ)) ^ 2 + 6 * (Q (2 * n - 1) : ℤ) * (Q (2 * n) : ℤ) +
-        2 * (Q (2 * n - 1) : ℤ) * (Q (2 * n + 1) : ℤ) -
-        2 * (Q (2 * n - 1) : ℤ) - 10 * (Q (2 * n) : ℤ) + 2 = 0) ∧
-      (-4 * ((Q (2 * n - 1) : ℤ)) ^ 2 - 28 * ((Q (2 * n) : ℤ)) ^ 2 +
-        6 * ((Q (2 * n + 1) : ℤ)) ^ 2 - 22 * (Q (2 * n - 1) : ℤ) * (Q (2 * n) : ℤ) -
-        2 * (Q (2 * n - 1) : ℤ) * (Q (2 * n + 1) : ℤ) +
-        2 * (Q (2 * n) : ℤ) * (Q (2 * n + 1) : ℤ) +
-        6 * (Q (2 * n - 1) : ℤ) + 18 * (Q (2 * n) : ℤ) +
-        4 * (Q (2 * n + 1) : ℤ) - 2 = 0) ∧
-      (-4 * ((Q (2 * n) : ℤ)) ^ 2 - 2 * ((Q (2 * n + 1) : ℤ)) ^ 2 -
-        2 * (Q (2 * n - 1) : ℤ) * (Q (2 * n) : ℤ) +
-        2 * (Q (2 * n - 1) : ℤ) * (Q (2 * n + 1) : ℤ) +
-        6 * (Q (2 * n) : ℤ) * (Q (2 * n + 1) : ℤ) +
-        2 * (Q (2 * n - 1) : ℤ) + 6 * (Q (2 * n) : ℤ) -
-        4 * (Q (2 * n + 1) : ℤ) - 2 = 0) →
-      (12 * ((Q (2 * (n + 1)) : ℤ)) ^ 2 - 2 * (Q (2 * (n + 1)) : ℤ) * (Q (2 * (n + 1) + 1) : ℤ) -
-        2 * ((Q (2 * (n + 1) + 1) : ℤ)) ^ 2 +
-        6 * (Q (2 * (n + 1) - 1) : ℤ) * (Q (2 * (n + 1)) : ℤ) +
-        2 * (Q (2 * (n + 1) - 1) : ℤ) * (Q (2 * (n + 1) + 1) : ℤ) -
-        2 * (Q (2 * (n + 1) - 1) : ℤ) - 10 * (Q (2 * (n + 1)) : ℤ) + 2 = 0) ∧
-      (-4 * ((Q (2 * (n + 1) - 1) : ℤ)) ^ 2 - 28 * ((Q (2 * (n + 1)) : ℤ)) ^ 2 +
-        6 * ((Q (2 * (n + 1) + 1) : ℤ)) ^ 2 -
-        22 * (Q (2 * (n + 1) - 1) : ℤ) * (Q (2 * (n + 1)) : ℤ) -
-        2 * (Q (2 * (n + 1) - 1) : ℤ) * (Q (2 * (n + 1) + 1) : ℤ) +
-        2 * (Q (2 * (n + 1)) : ℤ) * (Q (2 * (n + 1) + 1) : ℤ) +
-        6 * (Q (2 * (n + 1) - 1) : ℤ) + 18 * (Q (2 * (n + 1)) : ℤ) +
-        4 * (Q (2 * (n + 1) + 1) : ℤ) - 2 = 0) ∧
-      (-4 * ((Q (2 * (n + 1)) : ℤ)) ^ 2 - 2 * ((Q (2 * (n + 1) + 1) : ℤ)) ^ 2 -
-        2 * (Q (2 * (n + 1) - 1) : ℤ) * (Q (2 * (n + 1)) : ℤ) +
-        2 * (Q (2 * (n + 1) - 1) : ℤ) * (Q (2 * (n + 1) + 1) : ℤ) +
-        6 * (Q (2 * (n + 1)) : ℤ) * (Q (2 * (n + 1) + 1) : ℤ) +
-        2 * (Q (2 * (n + 1) - 1) : ℤ) + 6 * (Q (2 * (n + 1)) : ℤ) -
-        4 * (Q (2 * (n + 1) + 1) : ℤ) - 2 = 0) := by
-    intro n hn ih
+  | succ n hn ih =>
     obtain ⟨ih1, ih2, ih3⟩ := ih
     have hrw : (Q (2 * n + 2) : ℤ) =
-        (Q (2 * n + 1) : ℤ) + 3 * (Q (2 * n) : ℤ) + (Q (2 * n - 1) : ℤ) := by
-      have h := hQrec (2 * n + 2) (by omega)
-      have e1 : 2 * n + 2 - 1 = 2 * n + 1 := by omega
-      have e2 : 2 * n + 2 - 2 = 2 * n := by omega
-      have e3 : 2 * n + 2 - 3 = 2 * n - 1 := by omega
-      rw [e1, e2, e3] at h
-      have hc : (Q (2 * n + 2) : ℤ) =
-          ((Q (2 * n + 1) + 3 * Q (2 * n) + Q (2 * n - 1) : ℕ) : ℤ) := by
-        rw [h]
-      rw [hc]
-      push_cast
-      ring
+        (Q (2 * n + 1) : ℤ) + 3 * (Q (2 * n) : ℤ) + (Q (2 * n - 1) : ℤ) :=
+      Qrec_cast Q hQrec (2 * n) (by omega)
     have hrw3 : (Q (2 * n + 3) : ℤ) =
-        (Q (2 * n + 2) : ℤ) + 3 * (Q (2 * n + 1) : ℤ) + (Q (2 * n) : ℤ) := by
-      have h := hQrec (2 * n + 3) (by omega)
-      have e1 : 2 * n + 3 - 1 = 2 * n + 2 := by omega
-      have e2 : 2 * n + 3 - 2 = 2 * n + 1 := by omega
-      have e3 : 2 * n + 3 - 3 = 2 * n := by omega
-      rw [e1, e2, e3] at h
-      have hc : (Q (2 * n + 3) : ℤ) =
-          ((Q (2 * n + 2) + 3 * Q (2 * n + 1) + Q (2 * n) : ℕ) : ℤ) := by
-        rw [h]
-      rw [hc]
-      push_cast
-      ring
+        (Q (2 * n + 2) : ℤ) + 3 * (Q (2 * n + 1) : ℤ) + (Q (2 * n) : ℤ) :=
+      Qrec_cast Q hQrec (2 * n + 1) (by omega)
     have g1 : 2 * (n + 1) - 1 = 2 * n + 1 := by omega
     have g2 : 2 * (n + 1) = 2 * n + 2 := by omega
     have g3 : 2 * n + 2 + 1 = 2 * n + 3 := by omega
@@ -176,32 +119,6 @@ private lemma Dall (Q : ℕ → ℕ) (hQ0 : Q 0 = 1) (hQ1 : Q 1 = 1) (hQ2 : Q 2 
     · linear_combination -2 * ih2 + ih3
     · linear_combination -1 * ih1 + 5 * ih2 - 5 * ih3
     · linear_combination 1 * ih1 + 2 * ih3
-  have all : ∀ k : ℕ,
-      (12 * ((Q (2 * (k + 1)) : ℤ)) ^ 2 - 2 * (Q (2 * (k + 1)) : ℤ) * (Q (2 * (k + 1) + 1) : ℤ) -
-        2 * ((Q (2 * (k + 1) + 1) : ℤ)) ^ 2 +
-        6 * (Q (2 * (k + 1) - 1) : ℤ) * (Q (2 * (k + 1)) : ℤ) +
-        2 * (Q (2 * (k + 1) - 1) : ℤ) * (Q (2 * (k + 1) + 1) : ℤ) -
-        2 * (Q (2 * (k + 1) - 1) : ℤ) - 10 * (Q (2 * (k + 1)) : ℤ) + 2 = 0) ∧
-      (-4 * ((Q (2 * (k + 1) - 1) : ℤ)) ^ 2 - 28 * ((Q (2 * (k + 1)) : ℤ)) ^ 2 +
-        6 * ((Q (2 * (k + 1) + 1) : ℤ)) ^ 2 -
-        22 * (Q (2 * (k + 1) - 1) : ℤ) * (Q (2 * (k + 1)) : ℤ) -
-        2 * (Q (2 * (k + 1) - 1) : ℤ) * (Q (2 * (k + 1) + 1) : ℤ) +
-        2 * (Q (2 * (k + 1)) : ℤ) * (Q (2 * (k + 1) + 1) : ℤ) +
-        6 * (Q (2 * (k + 1) - 1) : ℤ) + 18 * (Q (2 * (k + 1)) : ℤ) +
-        4 * (Q (2 * (k + 1) + 1) : ℤ) - 2 = 0) ∧
-      (-4 * ((Q (2 * (k + 1)) : ℤ)) ^ 2 - 2 * ((Q (2 * (k + 1) + 1) : ℤ)) ^ 2 -
-        2 * (Q (2 * (k + 1) - 1) : ℤ) * (Q (2 * (k + 1)) : ℤ) +
-        2 * (Q (2 * (k + 1) - 1) : ℤ) * (Q (2 * (k + 1) + 1) : ℤ) +
-        6 * (Q (2 * (k + 1)) : ℤ) * (Q (2 * (k + 1) + 1) : ℤ) +
-        2 * (Q (2 * (k + 1) - 1) : ℤ) + 6 * (Q (2 * (k + 1)) : ℤ) -
-        4 * (Q (2 * (k + 1) + 1) : ℤ) - 2 = 0) := by
-    intro k
-    induction k with
-    | zero => exact base
-    | succ n ih => exact step (n + 1) (by omega) ih
-  intro j hj
-  obtain ⟨k, rfl⟩ : ∃ k, j = k + 1 := ⟨j - 1, by omega⟩
-  exact all k
 
 /--
 **Quarter-period factorizations of the triangular tiling numbers.** Let
@@ -244,30 +161,20 @@ theorem quarter_period_factorizations
   have npos : ∀ n : ℕ, 1 ≤ Q n := Qpos Q hQ0 hQ1 hQ2 hQrec
   have hQ3 : Q 3 = 8 := Q3eq Q hQ0 hQ1 hQ2 hQrec
   have hQ4 : Q 4 = 21 := by
-    have h := hQrec 4 (by omega)
-    norm_num at h
-    rw [hQ3, hQ2, hQ1] at h
+    have h : Q 4 = Q 3 + 3 * Q 2 + Q 1 := Qrec_shift Q hQrec 1
     omega
   have hQ5 : Q 5 = 49 := by
-    have h := hQrec 5 (by omega)
-    norm_num at h
-    rw [hQ4, hQ3, hQ2] at h
+    have h : Q 5 = Q 4 + 3 * Q 3 + Q 2 := Qrec_shift Q hQrec 2
     omega
   have hQ6 : Q 6 = 120 := by
-    have h := hQrec 6 (by omega)
-    norm_num at h
-    rw [hQ5, hQ4, hQ3] at h
+    have h : Q 6 = Q 5 + 3 * Q 4 + Q 3 := Qrec_shift Q hQrec 3
     omega
   have hQ7 : Q 7 = 288 := by
-    have h := hQrec 7 (by omega)
-    norm_num at h
-    rw [hQ6, hQ5, hQ4] at h
+    have h : Q 7 = Q 6 + 3 * Q 5 + Q 4 := Qrec_shift Q hQrec 4
     omega
   have hdall := Dall Q hQ0 hQ1 hQ2 hQrec
-  have base : Q (4 * 1) = (2 * Q (2 * 1 - 1) + 1) * (2 * Q (2 * 1) - 1) ∧
-      Q (4 * 1 + 1) = (2 * Q (2 * 1) - 1) ^ 2 ∧
-      Q (4 * 1 + 2) = 2 * (Q (2 * 1 - 1) + Q (2 * 1)) * (Q (2 * 1) + Q (2 * 1 + 1)) ∧
-      Q (4 * 1 + 3) = 2 * (Q (2 * 1) + Q (2 * 1 + 1)) ^ 2 := by
+  induction m, hm using Nat.le_induction with
+  | base =>
     refine ⟨?_, ?_, ?_, ?_⟩
     · change Q 4 = (2 * Q 1 + 1) * (2 * Q 2 - 1)
       rw [hQ4, hQ1, hQ2]
@@ -279,164 +186,9 @@ theorem quarter_period_factorizations
     · change Q 7 = 2 * (Q 2 + Q 3) ^ 2
       rw [hQ7, hQ2, hQ3]
       decide
-  have step : ∀ k : ℕ, 1 ≤ k →
-      (Q (4 * k) = (2 * Q (2 * k - 1) + 1) * (2 * Q (2 * k) - 1) ∧
-      Q (4 * k + 1) = (2 * Q (2 * k) - 1) ^ 2 ∧
-      Q (4 * k + 2) = 2 * (Q (2 * k - 1) + Q (2 * k)) * (Q (2 * k) + Q (2 * k + 1)) ∧
-      Q (4 * k + 3) = 2 * (Q (2 * k) + Q (2 * k + 1)) ^ 2) →
-      (Q (4 * (k + 1)) = (2 * Q (2 * (k + 1) - 1) + 1) * (2 * Q (2 * (k + 1)) - 1) ∧
-      Q (4 * (k + 1) + 1) = (2 * Q (2 * (k + 1)) - 1) ^ 2 ∧
-      Q (4 * (k + 1) + 2) = 2 * (Q (2 * (k + 1) - 1) + Q (2 * (k + 1))) *
-        (Q (2 * (k + 1)) + Q (2 * (k + 1) + 1)) ∧
-      Q (4 * (k + 1) + 3) = 2 * (Q (2 * (k + 1)) + Q (2 * (k + 1) + 1)) ^ 2) := by
-    intro k hk ih
+  | succ k hk ih =>
     obtain ⟨ih0, ih1, ih2, ih3⟩ := ih
     obtain ⟨D1, D2, D3⟩ := hdall k hk
-    have rV0 : Q (4 * k + 4) = Q (4 * k + 3) + 3 * Q (4 * k + 2) + Q (4 * k + 1) := by
-      have h := hQrec (4 * k + 4) (by omega)
-      have e1 : 4 * k + 4 - 1 = 4 * k + 3 := by omega
-      have e2 : 4 * k + 4 - 2 = 4 * k + 2 := by omega
-      have e3 : 4 * k + 4 - 3 = 4 * k + 1 := by omega
-      rw [e1, e2, e3] at h
-      exact h
-    have rV1 : Q (4 * k + 5) = Q (4 * k + 4) + 3 * Q (4 * k + 3) + Q (4 * k + 2) := by
-      have h := hQrec (4 * k + 5) (by omega)
-      have e1 : 4 * k + 5 - 1 = 4 * k + 4 := by omega
-      have e2 : 4 * k + 5 - 2 = 4 * k + 3 := by omega
-      have e3 : 4 * k + 5 - 3 = 4 * k + 2 := by omega
-      rw [e1, e2, e3] at h
-      exact h
-    have rV2 : Q (4 * k + 6) = Q (4 * k + 5) + 3 * Q (4 * k + 4) + Q (4 * k + 3) := by
-      have h := hQrec (4 * k + 6) (by omega)
-      have e1 : 4 * k + 6 - 1 = 4 * k + 5 := by omega
-      have e2 : 4 * k + 6 - 2 = 4 * k + 4 := by omega
-      have e3 : 4 * k + 6 - 3 = 4 * k + 3 := by omega
-      rw [e1, e2, e3] at h
-      exact h
-    have rV3 : Q (4 * k + 7) = Q (4 * k + 6) + 3 * Q (4 * k + 5) + Q (4 * k + 4) := by
-      have h := hQrec (4 * k + 7) (by omega)
-      have e1 : 4 * k + 7 - 1 = 4 * k + 6 := by omega
-      have e2 : 4 * k + 7 - 2 = 4 * k + 5 := by omega
-      have e3 : 4 * k + 7 - 3 = 4 * k + 4 := by omega
-      rw [e1, e2, e3] at h
-      exact h
-    have rd : Q (2 * k + 2) = Q (2 * k + 1) + 3 * Q (2 * k) + Q (2 * k - 1) := by
-      have h := hQrec (2 * k + 2) (by omega)
-      have e1 : 2 * k + 2 - 1 = 2 * k + 1 := by omega
-      have e2 : 2 * k + 2 - 2 = 2 * k := by omega
-      have e3 : 2 * k + 2 - 3 = 2 * k - 1 := by omega
-      rw [e1, e2, e3] at h
-      exact h
-    have re : Q (2 * k + 3) = Q (2 * k + 2) + 3 * Q (2 * k + 1) + Q (2 * k) := by
-      have h := hQrec (2 * k + 3) (by omega)
-      have e1 : 2 * k + 3 - 1 = 2 * k + 2 := by omega
-      have e2 : 2 * k + 3 - 2 = 2 * k + 1 := by omega
-      have e3 : 2 * k + 3 - 3 = 2 * k := by omega
-      rw [e1, e2, e3] at h
-      exact h
-    have rV0Z : (Q (4 * k + 4) : ℤ) =
-        (Q (4 * k + 3) : ℤ) + 3 * (Q (4 * k + 2) : ℤ) + (Q (4 * k + 1) : ℤ) := by
-      exact_mod_cast rV0
-    have rV1Z : (Q (4 * k + 5) : ℤ) =
-        (Q (4 * k + 4) : ℤ) + 3 * (Q (4 * k + 3) : ℤ) + (Q (4 * k + 2) : ℤ) := by
-      exact_mod_cast rV1
-    have rV2Z : (Q (4 * k + 6) : ℤ) =
-        (Q (4 * k + 5) : ℤ) + 3 * (Q (4 * k + 4) : ℤ) + (Q (4 * k + 3) : ℤ) := by
-      exact_mod_cast rV2
-    have rV3Z : (Q (4 * k + 7) : ℤ) =
-        (Q (4 * k + 6) : ℤ) + 3 * (Q (4 * k + 5) : ℤ) + (Q (4 * k + 4) : ℤ) := by
-      exact_mod_cast rV3
-    have hdZ : (Q (2 * k + 2) : ℤ) =
-        (Q (2 * k + 1) : ℤ) + 3 * (Q (2 * k) : ℤ) + (Q (2 * k - 1) : ℤ) := by
-      exact_mod_cast rd
-    have heZ : (Q (2 * k + 3) : ℤ) =
-        (Q (2 * k + 2) : ℤ) + 3 * (Q (2 * k + 1) : ℤ) + (Q (2 * k) : ℤ) := by
-      exact_mod_cast re
-    have hsub : ((2 * Q (2 * k + 2) - 1 : ℕ) : ℤ) = 2 * (Q (2 * k + 2) : ℤ) - 1 :=
-      sub_one_cast Q npos (2 * k + 2)
-    have e1Z : (Q (4 * k + 1) : ℤ) = (2 * (Q (2 * k) : ℤ) - 1) ^ 2 := by
-      calc (Q (4 * k + 1) : ℤ) = ((((2 * Q (2 * k) - 1) ^ 2 : ℕ)) : ℤ) := by rw [ih1]
-        _ = (((2 * Q (2 * k) - 1 : ℕ)) : ℤ) ^ 2 := by push_cast; ring
-        _ = (2 * (Q (2 * k) : ℤ) - 1) ^ 2 := by
-          have hs : ((2 * Q (2 * k) - 1 : ℕ) : ℤ) = 2 * (Q (2 * k) : ℤ) - 1 :=
-            sub_one_cast Q npos (2 * k)
-          rw [hs]
-    have e2Z : (Q (4 * k + 2) : ℤ) =
-        2 * ((Q (2 * k - 1) : ℤ) + (Q (2 * k) : ℤ)) * ((Q (2 * k) : ℤ) + (Q (2 * k + 1) : ℤ)) := by
-      have hc : (Q (4 * k + 2) : ℤ) =
-          (((2 * (Q (2 * k - 1) + Q (2 * k)) * (Q (2 * k) + Q (2 * k + 1)) : ℕ)) : ℤ) := by
-        rw [ih2]
-      rw [hc]
-      push_cast
-      ring
-    have e3Z : (Q (4 * k + 3) : ℤ) =
-        2 * ((Q (2 * k) : ℤ) + (Q (2 * k + 1) : ℤ)) ^ 2 := by
-      have hc : (Q (4 * k + 3) : ℤ) =
-          (((2 * (Q (2 * k) + Q (2 * k + 1)) ^ 2 : ℕ)) : ℤ) := by
-        rw [ih3]
-      rw [hc]
-      push_cast
-      ring
-    have g0Z : (Q (4 * k + 4) : ℤ) =
-        (2 * (Q (2 * k + 1) : ℤ) + 1) * (2 * (Q (2 * k + 2) : ℤ) - 1) := by
-      rw [rV0Z, e1Z, e2Z, e3Z, hdZ]
-      linear_combination D1
-    have g0 : Q (4 * k + 4) = (2 * Q (2 * k + 1) + 1) * (2 * Q (2 * k + 2) - 1) := by
-      have cast0 : ((((2 * Q (2 * k + 1) + 1) * (2 * Q (2 * k + 2) - 1) : ℕ)) : ℤ) =
-          (2 * (Q (2 * k + 1) : ℤ) + 1) * (2 * (Q (2 * k + 2) : ℤ) - 1) := by
-        calc ((((2 * Q (2 * k + 1) + 1) * (2 * Q (2 * k + 2) - 1) : ℕ)) : ℤ)
-            = (((2 * Q (2 * k + 1) + 1 : ℕ)) : ℤ) * (((2 * Q (2 * k + 2) - 1 : ℕ)) : ℤ) := by
-              push_cast; ring
-          _ = (2 * (Q (2 * k + 1) : ℤ) + 1) * (2 * (Q (2 * k + 2) : ℤ) - 1) := by
-              rw [hsub]; push_cast; ring
-      have hcast : (Q (4 * k + 4) : ℤ) =
-          ((((2 * Q (2 * k + 1) + 1) * (2 * Q (2 * k + 2) - 1) : ℕ)) : ℤ) := by
-        rw [cast0]
-        exact g0Z
-      exact_mod_cast hcast
-    have g1Z : (Q (4 * k + 5) : ℤ) = (2 * (Q (2 * k + 2) : ℤ) - 1) ^ 2 := by
-      rw [rV1Z, g0Z, e3Z, e2Z, hdZ]
-      linear_combination D2
-    have g1 : Q (4 * k + 5) = (2 * Q (2 * k + 2) - 1) ^ 2 := by
-      have cast1 : (((((2 * Q (2 * k + 2) - 1) ^ 2 : ℕ))) : ℤ) =
-          (2 * (Q (2 * k + 2) : ℤ) - 1) ^ 2 := by
-        calc (((((2 * Q (2 * k + 2) - 1) ^ 2 : ℕ))) : ℤ)
-            = (((2 * Q (2 * k + 2) - 1 : ℕ)) : ℤ) ^ 2 := by push_cast; ring
-          _ = (2 * (Q (2 * k + 2) : ℤ) - 1) ^ 2 := by rw [hsub]
-      have hcast : (Q (4 * k + 5) : ℤ) = (((((2 * Q (2 * k + 2) - 1) ^ 2 : ℕ))) : ℤ) := by
-        rw [cast1]
-        exact g1Z
-      exact_mod_cast hcast
-    have g2Z : (Q (4 * k + 6) : ℤ) =
-        2 * ((Q (2 * k + 1) : ℤ) + (Q (2 * k + 2) : ℤ)) *
-          ((Q (2 * k + 2) : ℤ) + (Q (2 * k + 3) : ℤ)) := by
-      rw [rV2Z, g1Z, g0Z, e3Z, heZ, hdZ]
-      linear_combination D3
-    have g2 : Q (4 * k + 6) =
-        2 * (Q (2 * k + 1) + Q (2 * k + 2)) * (Q (2 * k + 2) + Q (2 * k + 3)) := by
-      have hcast : (Q (4 * k + 6) : ℤ) =
-          (((2 * (Q (2 * k + 1) + Q (2 * k + 2)) * (Q (2 * k + 2) + Q (2 * k + 3)) : ℕ)) : ℤ) := by
-        have c : (((2 * (Q (2 * k + 1) + Q (2 * k + 2)) *
-            (Q (2 * k + 2) + Q (2 * k + 3)) : ℕ)) : ℤ) =
-            2 * ((Q (2 * k + 1) : ℤ) + (Q (2 * k + 2) : ℤ)) *
-              ((Q (2 * k + 2) : ℤ) + (Q (2 * k + 3) : ℤ)) := by
-          push_cast; ring
-        rw [c]
-        exact g2Z
-      exact_mod_cast hcast
-    have g3Z : (Q (4 * k + 7) : ℤ) =
-        2 * ((Q (2 * k + 2) : ℤ) + (Q (2 * k + 3) : ℤ)) ^ 2 := by
-      rw [rV3Z, g2Z, g1Z, g0Z, heZ, hdZ]
-      linear_combination -2 * D2 + D3
-    have g3 : Q (4 * k + 7) = 2 * (Q (2 * k + 2) + Q (2 * k + 3)) ^ 2 := by
-      have hcast : (Q (4 * k + 7) : ℤ) =
-          (((2 * (Q (2 * k + 2) + Q (2 * k + 3)) ^ 2 : ℕ)) : ℤ) := by
-        have c : (((2 * (Q (2 * k + 2) + Q (2 * k + 3)) ^ 2 : ℕ)) : ℤ) =
-            2 * ((Q (2 * k + 2) : ℤ) + (Q (2 * k + 3) : ℤ)) ^ 2 := by
-          push_cast; ring
-        rw [c]
-        exact g3Z
-      exact_mod_cast hcast
     have iV0 : 4 * (k + 1) = 4 * k + 4 := by omega
     have iV1 : 4 * (k + 1) + 1 = 4 * k + 5 := by omega
     have iV2 : 4 * (k + 1) + 2 = 4 * k + 6 := by omega
@@ -444,27 +196,44 @@ theorem quarter_period_factorizations
     have ic : 2 * (k + 1) - 1 = 2 * k + 1 := by omega
     have id_ : 2 * (k + 1) = 2 * k + 2 := by omega
     have ie : 2 * (k + 1) + 1 = 2 * k + 3 := by omega
-    refine ⟨?_, ?_, ?_, ?_⟩
-    · rw [iV0, ic, id_]
-      exact g0
-    · rw [iV1, id_]
-      exact g1
-    · rw [iV2, ic, ie, id_]
-      exact g2
-    · rw [iV3, ie, id_]
-      exact g3
-  have all : ∀ t : ℕ,
-      (Q (4 * (t + 1)) = (2 * Q (2 * (t + 1) - 1) + 1) * (2 * Q (2 * (t + 1)) - 1) ∧
-      Q (4 * (t + 1) + 1) = (2 * Q (2 * (t + 1)) - 1) ^ 2 ∧
-      Q (4 * (t + 1) + 2) = 2 * (Q (2 * (t + 1) - 1) + Q (2 * (t + 1))) *
-        (Q (2 * (t + 1)) + Q (2 * (t + 1) + 1)) ∧
-      Q (4 * (t + 1) + 3) = 2 * (Q (2 * (t + 1)) + Q (2 * (t + 1) + 1)) ^ 2) := by
-    intro t
-    induction t with
-    | zero => exact base
-    | succ n ih => exact step (n + 1) (by omega) ih
-  obtain ⟨k, rfl⟩ : ∃ k, m = k + 1 := ⟨m - 1, by omega⟩
-  exact all k
+    rw [iV1, iV2, iV3, iV0, ic, ie, id_]
+    simp only [← Nat.cast_inj (R := ℤ)] at ih1 ih2 ih3 ⊢
+    push_cast [sub_one_cast Q npos] at ih1 ih2 ih3 ⊢
+    have rV0Z : (Q (4 * k + 4) : ℤ) =
+        (Q (4 * k + 3) : ℤ) + 3 * (Q (4 * k + 2) : ℤ) + (Q (4 * k + 1) : ℤ) :=
+      Qrec_cast Q hQrec (4 * k + 2) (by omega)
+    have rV1Z : (Q (4 * k + 5) : ℤ) =
+        (Q (4 * k + 4) : ℤ) + 3 * (Q (4 * k + 3) : ℤ) + (Q (4 * k + 2) : ℤ) :=
+      Qrec_cast Q hQrec (4 * k + 3) (by omega)
+    have rV2Z : (Q (4 * k + 6) : ℤ) =
+        (Q (4 * k + 5) : ℤ) + 3 * (Q (4 * k + 4) : ℤ) + (Q (4 * k + 3) : ℤ) :=
+      Qrec_cast Q hQrec (4 * k + 4) (by omega)
+    have rV3Z : (Q (4 * k + 7) : ℤ) =
+        (Q (4 * k + 6) : ℤ) + 3 * (Q (4 * k + 5) : ℤ) + (Q (4 * k + 4) : ℤ) :=
+      Qrec_cast Q hQrec (4 * k + 5) (by omega)
+    have hdZ : (Q (2 * k + 2) : ℤ) =
+        (Q (2 * k + 1) : ℤ) + 3 * (Q (2 * k) : ℤ) + (Q (2 * k - 1) : ℤ) :=
+      Qrec_cast Q hQrec (2 * k) (by omega)
+    have heZ : (Q (2 * k + 3) : ℤ) =
+        (Q (2 * k + 2) : ℤ) + 3 * (Q (2 * k + 1) : ℤ) + (Q (2 * k) : ℤ) :=
+      Qrec_cast Q hQrec (2 * k + 1) (by omega)
+    have g0Z : (Q (4 * k + 4) : ℤ) =
+        (2 * (Q (2 * k + 1) : ℤ) + 1) * (2 * (Q (2 * k + 2) : ℤ) - 1) := by
+      rw [rV0Z, ih1, ih2, ih3, hdZ]
+      linear_combination D1
+    have g1Z : (Q (4 * k + 5) : ℤ) = (2 * (Q (2 * k + 2) : ℤ) - 1) ^ 2 := by
+      rw [rV1Z, g0Z, ih3, ih2, hdZ]
+      linear_combination D2
+    have g2Z : (Q (4 * k + 6) : ℤ) =
+        2 * ((Q (2 * k + 1) : ℤ) + (Q (2 * k + 2) : ℤ)) *
+          ((Q (2 * k + 2) : ℤ) + (Q (2 * k + 3) : ℤ)) := by
+      rw [rV2Z, g1Z, g0Z, ih3, heZ, hdZ]
+      linear_combination D3
+    have g3Z : (Q (4 * k + 7) : ℤ) =
+        2 * ((Q (2 * k + 2) : ℤ) + (Q (2 * k + 3) : ℤ)) ^ 2 := by
+      rw [rV3Z, g2Z, g1Z, g0Z, heZ, hdZ]
+      linear_combination -2 * D2 + D3
+    exact ⟨g0Z, g1Z, g2Z, g3Z⟩
 
 
 end MetaMathlibExt

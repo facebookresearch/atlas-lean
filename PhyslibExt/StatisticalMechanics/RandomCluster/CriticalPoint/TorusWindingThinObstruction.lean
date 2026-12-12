@@ -119,46 +119,40 @@ lemma windingThinCounterexample_rowEight (t : ℤ) :
 
 /-! ## B. Winding -/
 
+/-- The staircase connects the origin to the diagonal site `(n, n)`, for every `n : ℕ`. -/
+private lemma windingThinCounterexample_diag_connected (n : ℕ) :
+    Connected 2 (torusPlanarPullback 8 windingThinCounterexampleConfig)
+      ![0, 0] ![(n : ℤ), (n : ℤ)] := by
+  have : Std.Refl (Connected 2 (torusPlanarPullback 8 windingThinCounterexampleConfig)) :=
+    ⟨connected_refl _⟩
+  have : IsTrans _ (Connected 2 (torusPlanarPullback 8 windingThinCounterexampleConfig)) :=
+    ⟨fun _ _ _ => Connected.trans⟩
+  refine Nat.rel_of_forall_rel_succ_of_le
+    (Connected 2 (torusPlanarPullback 8 windingThinCounterexampleConfig))
+    (f := fun t : ℕ => ![(t : ℤ), (t : ℤ)]) (fun t => ?_) (Nat.zero_le n)
+  push_cast
+  exact (windingThinCounterexample_diagHorizontal t).connected.trans
+    (windingThinCounterexample_diagVertical t).connected
+
+/-- The open row `y = 8` connects `(0, 8)` to `(n, 8)`, for every `n : ℕ`. -/
+private lemma windingThinCounterexample_row_connected (n : ℕ) :
+    Connected 2 (torusPlanarPullback 8 windingThinCounterexampleConfig)
+      ![0, 8] ![(n : ℤ), 8] := by
+  have : Std.Refl (Connected 2 (torusPlanarPullback 8 windingThinCounterexampleConfig)) :=
+    ⟨connected_refl _⟩
+  have : IsTrans _ (Connected 2 (torusPlanarPullback 8 windingThinCounterexampleConfig)) :=
+    ⟨fun _ _ _ => Connected.trans⟩
+  refine Nat.rel_of_forall_rel_succ_of_le
+    (Connected 2 (torusPlanarPullback 8 windingThinCounterexampleConfig))
+    (f := fun t : ℕ => ![(t : ℤ), 8]) (fun t => ?_) (Nat.zero_le n)
+  push_cast
+  exact (windingThinCounterexample_rowEight t).connected
+
 lemma windingThinCounterexample_winds :
     bdcTorusVerticalWinding 8 windingThinCounterexampleConfig := by
-  let omega := torusPlanarPullback 8 windingThinCounterexampleConfig
-  have hd0 : Connected 2 omega ![0, 0] ![1, 1] :=
-    (windingThinCounterexample_diagHorizontal 0).connected.trans
-      (windingThinCounterexample_diagVertical 0).connected
-  have hd1 : Connected 2 omega ![1, 1] ![2, 2] :=
-    (windingThinCounterexample_diagHorizontal 1).connected.trans
-      (windingThinCounterexample_diagVertical 1).connected
-  have hd2 : Connected 2 omega ![2, 2] ![3, 3] :=
-    (windingThinCounterexample_diagHorizontal 2).connected.trans
-      (windingThinCounterexample_diagVertical 2).connected
-  have hd3 : Connected 2 omega ![3, 3] ![4, 4] :=
-    (windingThinCounterexample_diagHorizontal 3).connected.trans
-      (windingThinCounterexample_diagVertical 3).connected
-  have hd4 : Connected 2 omega ![4, 4] ![5, 5] :=
-    (windingThinCounterexample_diagHorizontal 4).connected.trans
-      (windingThinCounterexample_diagVertical 4).connected
-  have hd5 : Connected 2 omega ![5, 5] ![6, 6] :=
-    (windingThinCounterexample_diagHorizontal 5).connected.trans
-      (windingThinCounterexample_diagVertical 5).connected
-  have hd6 : Connected 2 omega ![6, 6] ![7, 7] :=
-    (windingThinCounterexample_diagHorizontal 6).connected.trans
-      (windingThinCounterexample_diagVertical 6).connected
-  have hd7 : Connected 2 omega ![7, 7] ![8, 8] :=
-    (windingThinCounterexample_diagHorizontal 7).connected.trans
-      (windingThinCounterexample_diagVertical 7).connected
-  have hr : Connected 2 omega ![0, 8] ![8, 8] :=
-    (windingThinCounterexample_rowEight 0).connected |>.trans
-    ((windingThinCounterexample_rowEight 1).connected |>.trans
-    ((windingThinCounterexample_rowEight 2).connected |>.trans
-    ((windingThinCounterexample_rowEight 3).connected |>.trans
-    ((windingThinCounterexample_rowEight 4).connected |>.trans
-    ((windingThinCounterexample_rowEight 5).connected |>.trans
-    ((windingThinCounterexample_rowEight 6).connected |>.trans
-      (windingThinCounterexample_rowEight 7).connected))))))
   refine ⟨![0, 0], ?_⟩
-  have hconn := hd0.trans (hd1.trans (hd2.trans (hd3.trans
-    (hd4.trans (hd5.trans (hd6.trans hd7))))))
-  convert hconn.trans hr.symm using 1
+  convert (windingThinCounterexample_diag_connected 8).trans
+    (windingThinCounterexample_row_connected 8).symm using 1
   ext i
   fin_cases i <;> norm_num
 

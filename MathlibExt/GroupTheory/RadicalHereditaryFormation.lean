@@ -659,8 +659,8 @@ private theorem class_not_composition : ¬ IsComposition (residualClass PSL₂) 
   exact cover_outside ((residualClass PSL₂).iso _ _ (MonoidHom.ofInjective hi).symm him)
 
 /--
-**Radical hereditary formations need not be composition formations.** It is not true that every
-radical hereditary formation of finite groups is a composition formation: some class of groups
+**Negation of Kourovka 12.7 on radical hereditary formations, as a statement.** It is not true that
+every radical hereditary formation of finite groups is a composition formation: some class of groups
 that is a formation, a radical class and a hereditary class is not solubly saturated.
 
 Source: E. I. Khukhro

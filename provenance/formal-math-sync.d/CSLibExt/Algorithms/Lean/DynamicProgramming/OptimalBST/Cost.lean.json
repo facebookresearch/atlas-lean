@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "CSLibExt/Algorithms/Lean/DynamicProgramming/OptimalBST/Cost.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "489a65da2d005a10c5cbaa6352781b880e4bc93f813e483311a7550655ef86c8", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #963). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "5b1449b695aad04df9ff16d619e3a7ed0bb490435a141bc14cd14d02a85adafc"}
-  ]
-}

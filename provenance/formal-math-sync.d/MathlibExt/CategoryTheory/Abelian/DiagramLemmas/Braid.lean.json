@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/CategoryTheory/Abelian/DiagramLemmas/Braid.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "42925d7afcc2e413d22a3feb45ae97b92b33b460119a6e1ee411b34bb37ed1e5", "rationale": "Use the Atlas header and standalone mathematical documentation for the general exact-braid theorem. State all seven commutation equations verbatim, separately from the zero-composite condition and nine exactness positions. Cite C. T. C. Wall, On the exactness of interlocking sequences, L’Enseignement Math. 12 (1966), 95–100, as the classical source; credit Avocado as this formalization’s author and Joël Riou for the abelian refinement lemmas used. All noncomment Lean tokens, public fields, equations, hypotheses and proof bodies are unchanged. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "aa4db95a4b492242988541a3c5a8dac68de11ddc388a415279d62b5080d80180"}
-  ]
-}

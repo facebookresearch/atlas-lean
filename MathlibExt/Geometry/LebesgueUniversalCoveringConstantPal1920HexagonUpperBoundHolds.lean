@@ -196,51 +196,6 @@ private def triTop : Set Plane :=
 private def triBot : Set Plane :=
   convexHull ℝ ({pt (-1/2) (-c1), pt (1/2) (-c1), pt 0 (-c2)} : Set Plane)
 
-/-- Membership criterion for the first covering triangle. -/
-private lemma mem_tri1 (x : Plane) (hX : |x.ofLp 0| ≤ 1 / 2)
-    (hS : |Real.sqrt 3 * x.ofLp 1| ≤ 1 / 2)
-    (hdiag : Real.sqrt 3 * x.ofLp 1 ≤ x.ofLp 0) : x ∈ tri1 := by
-  have hXlo := (abs_le.mp hX).1
-  have hXhi := (abs_le.mp hX).2
-  have hSlo := (abs_le.mp hS).1
-  have hShi := (abs_le.mp hS).2
-  set X := x.ofLp 0 with hXdef
-  set Y := x.ofLp 1 with hYdef
-  set S := Real.sqrt 3 * Y with hSdef
-  have hw1nn : 0 ≤ (1 - 2 * X) / 2 := by linarith [hXhi]
-  have hw2nn : 0 ≤ X - S := by linarith [hdiag]
-  have hw3nn : 0 ≤ 1/2 + S := by linarith [hSlo]
-  have hsum : (1 - 2 * X) / 2 + (X - S) + (1/2 + S) = 1 := by ring
-  let w : Fin 3 → ℝ := ![((1 - 2 * X) / 2), (X - S), (1/2 + S)]
-  let z : Fin 3 → Plane := ![pt (-1/2) (-c1), pt (1/2) (-c1), pt (1/2) c1]
-  have hwsum : ∑ i, w i • z i = x := by
-    rw [Fin.sum_univ_three]
-    simp only [w, z, Matrix.cons_val_zero, Matrix.cons_val_one]
-    apply PiLp.ext
-    intro i
-    fin_cases i
-    · simp [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, pt_ofLp0]
-      ring
-    · have hfactor : (-c1) * ((1 - 2 * X) / 2) + (-c1) * (X - S) + c1 * (1/2 + S) =
-          c1 * (2 * S) := by ring
-      have hcs : c1 * (2 * S) = Y := by
-        simp only [c1, hSdef, hYdef]
-        have hmul := sqrt3_mul_self
-        calc (Real.sqrt 3 / 6) * (2 * (Real.sqrt 3 * x.ofLp 1))
-            = (Real.sqrt 3 * Real.sqrt 3) * x.ofLp 1 / 3 := by ring
-          _ = x.ofLp 1 := by rw [hmul]; ring
-      have key : (1 - 2 * X) / 2 * -c1 + (X - S) * -c1 + (1/2 + S) * c1 = x.ofLp 1 := by
-        linarith [hfactor, hcs]
-      simpa [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, pt_ofLp1] using key
-  unfold tri1
-  refine mem_convexHull_of_exists_fintype w z ?_ ?_ ?_ hwsum
-  · intro i
-    fin_cases i <;> simp [w] <;> linarith [hw1nn, hw2nn, hw3nn]
-  · simp [w, Fin.sum_univ_three]
-    linarith [hsum]
-  · intro i
-    fin_cases i <;> simp [z]
-
 /-- The identity $2 c_1 \sqrt{3} Y = Y$. -/
 private lemma two_c1_mul_S (Y : ℝ) : 2 * c1 * (Real.sqrt 3 * Y) = Y := by
   simp only [c1]
@@ -249,144 +204,91 @@ private lemma two_c1_mul_S (Y : ℝ) : 2 * c1 * (Real.sqrt 3 * Y) = Y := by
       = (Real.sqrt 3 * Real.sqrt 3) * Y / 3 := by ring
     _ = Y := by rw [hmul]; ring
 
+/-- A point `x` lies in the convex hull of `{a, b, c}` if, for some nonnegative weights `w0`, `w1`,
+`w2` summing to one, each coordinate of `x` is the weighted sum `w0 * a + w1 * b + w2 * c` of the
+corresponding coordinates of `a`, `b`, `c`. -/
+private lemma mem_convexHull_triple (x a b c : Plane) (w0 w1 w2 : ℝ) (h0 : 0 ≤ w0) (h1 : 0 ≤ w1)
+    (h2 : 0 ≤ w2) (hs : w0 + w1 + w2 = 1)
+    (hx0 : w0 * a.ofLp 0 + w1 * b.ofLp 0 + w2 * c.ofLp 0 = x.ofLp 0)
+    (hx1 : w0 * a.ofLp 1 + w1 * b.ofLp 1 + w2 * c.ofLp 1 = x.ofLp 1) :
+    x ∈ convexHull ℝ {a, b, c} := by
+  let w : Fin 3 → ℝ := ![w0, w1, w2]
+  let z : Fin 3 → Plane := ![a, b, c]
+  have hwsum : ∑ i, w i • z i = x := by
+    rw [Fin.sum_univ_three]
+    apply PiLp.ext
+    intro i
+    fin_cases i
+    · simpa [w, z] using hx0
+    · simpa [w, z] using hx1
+  refine mem_convexHull_of_exists_fintype w z ?_ ?_ ?_ hwsum
+  · intro i
+    fin_cases i <;> simpa [w]
+  · simpa [w, Fin.sum_univ_three] using hs
+  · intro i
+    fin_cases i <;> simp [z]
+
+/-- Membership criterion for the first covering triangle. -/
+private lemma mem_tri1 (x : Plane) (hX : |x.ofLp 0| ≤ 1 / 2)
+    (hS : |Real.sqrt 3 * x.ofLp 1| ≤ 1 / 2)
+    (hdiag : Real.sqrt 3 * x.ofLp 1 ≤ x.ofLp 0) : x ∈ tri1 := by
+  have hXhi := (abs_le.mp hX).2
+  have hSlo := (abs_le.mp hS).1
+  unfold tri1
+  refine mem_convexHull_triple x (pt (-1/2) (-c1)) (pt (1/2) (-c1)) (pt (1/2) c1)
+    ((1 - 2 * x.ofLp 0) / 2) (x.ofLp 0 - Real.sqrt 3 * x.ofLp 1)
+    (1/2 + Real.sqrt 3 * x.ofLp 1) (by linarith) (by linarith) (by linarith) (by ring) ?_ ?_
+  · simp only [pt_ofLp0]
+    ring
+  · simp only [pt_ofLp1]
+    linear_combination two_c1_mul_S (x.ofLp 1)
+
 /-- Membership criterion for the second covering triangle. -/
 private lemma mem_tri2 (x : Plane) (hX : |x.ofLp 0| ≤ 1 / 2)
     (hS : |Real.sqrt 3 * x.ofLp 1| ≤ 1 / 2)
     (hdiag : x.ofLp 0 ≤ Real.sqrt 3 * x.ofLp 1) : x ∈ tri2 := by
   have hXlo := (abs_le.mp hX).1
-  have hXhi := (abs_le.mp hX).2
-  have hSlo := (abs_le.mp hS).1
   have hShi := (abs_le.mp hS).2
-  set X := x.ofLp 0 with hXdef
-  set Y := x.ofLp 1 with hYdef
-  set S := Real.sqrt 3 * Y with hSdef
-  have hw1nn : 0 ≤ 1/2 - S := by linarith [hShi]
-  have hw2nn : 0 ≤ X + 1/2 := by linarith [hXlo]
-  have hw3nn : 0 ≤ S - X := by linarith [hdiag]
-  have hsum : (1/2 - S) + (X + 1/2) + (S - X) = 1 := by ring
-  let w : Fin 3 → ℝ := ![(1/2 - S), (X + 1/2), (S - X)]
-  let z : Fin 3 → Plane := ![pt (-1/2) (-c1), pt (1/2) c1, pt (-1/2) c1]
-  have hwsum : ∑ i, w i • z i = x := by
-    rw [Fin.sum_univ_three]
-    simp only [w, z, Matrix.cons_val_zero, Matrix.cons_val_one]
-    apply PiLp.ext
-    intro i
-    fin_cases i
-    · simp [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, pt_ofLp0]
-      ring
-    · have hfactor : (-c1) * (1/2 - S) + c1 * (X + 1/2) + c1 * (S - X) =
-          c1 * (2 * S) := by ring
-      have hcs : c1 * (2 * S) = Y := by
-        have h2 := two_c1_mul_S Y
-        simp only [hSdef] at h2 ⊢
-        linarith [h2]
-      have key : (1/2 - S) * -c1 + (X + 1/2) * c1 + (S - X) * c1 = x.ofLp 1 := by
-        linarith [hfactor, hcs]
-      simpa [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, pt_ofLp1] using key
   unfold tri2
-  refine mem_convexHull_of_exists_fintype w z ?_ ?_ ?_ hwsum
-  · intro i
-    fin_cases i <;> simp [w] <;> linarith [hw1nn, hw2nn, hw3nn]
-  · simp [w, Fin.sum_univ_three]
-    linarith [hsum]
-  · intro i
-    fin_cases i <;> simp [z]
+  refine mem_convexHull_triple x (pt (-1/2) (-c1)) (pt (1/2) c1) (pt (-1/2) c1)
+    (1/2 - Real.sqrt 3 * x.ofLp 1) (x.ofLp 0 + 1/2) (Real.sqrt 3 * x.ofLp 1 - x.ofLp 0)
+    (by linarith) (by linarith) (by linarith) (by ring) ?_ ?_
+  · simp only [pt_ofLp0]
+    ring
+  · simp only [pt_ofLp1]
+    linear_combination two_c1_mul_S (x.ofLp 1)
 
 /-- Membership criterion for the top covering triangle. -/
 private lemma mem_triTop (x : Plane) (hSlo : 1 / 2 ≤ Real.sqrt 3 * x.ofLp 1)
     (_hShi : Real.sqrt 3 * x.ofLp 1 ≤ 1)
     (hX : |x.ofLp 0| ≤ 1 - Real.sqrt 3 * x.ofLp 1) : x ∈ triTop := by
   have hXpair := abs_le.mp hX
-  set X := x.ofLp 0 with hXdef
-  set Y := x.ofLp 1 with hYdef
-  set S := Real.sqrt 3 * Y with hSdef
-  have hw1nn : 0 ≤ (1 - S) - X := by
-    have h1 : X ≤ 1 - S := hXpair.2
-    linarith
-  have hw2nn : 0 ≤ (1 - S) + X := by
-    have h1 : -(1 - S) ≤ X := hXpair.1
-    linarith
-  have hw3nn : 0 ≤ 2 * S - 1 := by linarith [hSlo]
-  have hsum : ((1 - S) - X) + ((1 - S) + X) + (2 * S - 1) = 1 := by ring
-  let w : Fin 3 → ℝ := ![((1 - S) - X), ((1 - S) + X), (2 * S - 1)]
-  let z : Fin 3 → Plane := ![pt (-1/2) c1, pt (1/2) c1, pt 0 c2]
-  have hwsum : ∑ i, w i • z i = x := by
-    rw [Fin.sum_univ_three]
-    simp only [w, z, Matrix.cons_val_zero, Matrix.cons_val_one]
-    apply PiLp.ext
-    intro i
-    fin_cases i
-    · simp [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, pt_ofLp0]
-      ring
-    · have hcc : c2 = 2 * c1 := c2_eq_two_c1
-      have hfactor : c1 * ((1 - S) - X) + c1 * ((1 - S) + X) + c2 * (2 * S - 1) =
-          c1 * (2 * S) := by
-        rw [hcc]
-        ring
-      have hcs : c1 * (2 * S) = Y := by
-        have h2 := two_c1_mul_S Y
-        simp only [hSdef] at h2 ⊢
-        linarith [h2]
-      have key : ((1 - S) - X) * c1 + ((1 - S) + X) * c1 + (2 * S - 1) * c2 =
-          x.ofLp 1 := by
-        linarith [hfactor, hcs]
-      simpa [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, pt_ofLp1] using key
   unfold triTop
-  refine mem_convexHull_of_exists_fintype w z ?_ ?_ ?_ hwsum
-  · intro i
-    fin_cases i <;> simp [w] <;> linarith [hw1nn, hw2nn, hw3nn]
-  · simp [w, Fin.sum_univ_three]
-    linarith [hsum]
-  · intro i
-    fin_cases i <;> simp [z]
+  refine mem_convexHull_triple x (pt (-1/2) c1) (pt (1/2) c1) (pt 0 c2)
+    ((1 - Real.sqrt 3 * x.ofLp 1) - x.ofLp 0) ((1 - Real.sqrt 3 * x.ofLp 1) + x.ofLp 0)
+    (2 * (Real.sqrt 3 * x.ofLp 1) - 1)
+    (by linarith [hXpair.2]) (by linarith [hXpair.1]) (by linarith) (by ring) ?_ ?_
+  · simp only [pt_ofLp0]
+    ring
+  · simp only [pt_ofLp1]
+    linear_combination two_c1_mul_S (x.ofLp 1) +
+      (2 * (Real.sqrt 3 * x.ofLp 1) - 1) * c2_eq_two_c1
 
 /-- Membership criterion for the bottom covering triangle. -/
 private lemma mem_triBot (x : Plane) (hShi : Real.sqrt 3 * x.ofLp 1 ≤ -1 / 2)
     (_hSlo : -1 ≤ Real.sqrt 3 * x.ofLp 1)
     (hX : |x.ofLp 0| ≤ 1 + Real.sqrt 3 * x.ofLp 1) : x ∈ triBot := by
   have hXpair := abs_le.mp hX
-  set X := x.ofLp 0 with hXdef
-  set Y := x.ofLp 1 with hYdef
-  set S := Real.sqrt 3 * Y with hSdef
-  have hw1nn : 0 ≤ (1 + S) - X := by
-    have h1 : X ≤ 1 + S := hXpair.2
-    linarith
-  have hw2nn : 0 ≤ (1 + S) + X := by
-    have h1 : -(1 + S) ≤ X := hXpair.1
-    linarith
-  have hw3nn : 0 ≤ -2 * S - 1 := by linarith [hShi]
-  have hsum : ((1 + S) - X) + ((1 + S) + X) + (-2 * S - 1) = 1 := by ring
-  let w : Fin 3 → ℝ := ![((1 + S) - X), ((1 + S) + X), (-2 * S - 1)]
-  let z : Fin 3 → Plane := ![pt (-1/2) (-c1), pt (1/2) (-c1), pt 0 (-c2)]
-  have hwsum : ∑ i, w i • z i = x := by
-    rw [Fin.sum_univ_three]
-    simp only [w, z, Matrix.cons_val_zero, Matrix.cons_val_one]
-    apply PiLp.ext
-    intro i
-    fin_cases i
-    · simp [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, pt_ofLp0]
-      ring
-    · have hcc : c2 = 2 * c1 := c2_eq_two_c1
-      have hfactor : (-c1) * ((1 + S) - X) + (-c1) * ((1 + S) + X) +
-          (-c2) * (-2 * S - 1) = c1 * (2 * S) := by
-        rw [hcc]
-        ring
-      have hcs : c1 * (2 * S) = Y := by
-        have h2 := two_c1_mul_S Y
-        simp only [hSdef] at h2 ⊢
-        linarith [h2]
-      have key : ((1 + S) - X) * -c1 + ((1 + S) + X) * -c1 + (-2 * S - 1) * -c2 =
-          x.ofLp 1 := by
-        linarith [hfactor, hcs]
-      simpa [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, pt_ofLp1] using key
   unfold triBot
-  refine mem_convexHull_of_exists_fintype w z ?_ ?_ ?_ hwsum
-  · intro i
-    fin_cases i <;> simp [w] <;> linarith [hw1nn, hw2nn, hw3nn]
-  · simp [w, Fin.sum_univ_three]
-    linarith [hsum]
-  · intro i
-    fin_cases i <;> simp [z]
+  refine mem_convexHull_triple x (pt (-1/2) (-c1)) (pt (1/2) (-c1)) (pt 0 (-c2))
+    ((1 + Real.sqrt 3 * x.ofLp 1) - x.ofLp 0) ((1 + Real.sqrt 3 * x.ofLp 1) + x.ofLp 0)
+    (-2 * (Real.sqrt 3 * x.ofLp 1) - 1)
+    (by linarith [hXpair.2]) (by linarith [hXpair.1]) (by linarith) (by ring) ?_ ?_
+  · simp only [pt_ofLp0]
+    ring
+  · simp only [pt_ofLp1]
+    linear_combination two_c1_mul_S (x.ofLp 1) +
+      (2 * (Real.sqrt 3 * x.ofLp 1) + 1) * c2_eq_two_c1
 
 /-- The hexagon is covered by the four triangles. -/
 private lemma palHex_subset_union : palHex ⊆ tri1 ∪ tri2 ∪ triTop ∪ triBot := by
@@ -518,49 +420,30 @@ private lemma toReal_triBot : (volume triBot).toReal = c1 / 2 := by
     ring
   exact hdet
 
+/-- If the convex hull of three points `a`, `b`, `c` has real-valued area `r`, then its volume is
+`ENNReal.ofReal r`; the hull is compact, so its volume is finite. -/
+private lemma volume_convexHull_triple_eq_ofReal {a b c : Plane} {r : ℝ}
+    (h : (volume (convexHull ℝ ({a, b, c} : Set Plane))).toReal = r) :
+    volume (convexHull ℝ ({a, b, c} : Set Plane)) = ENNReal.ofReal r := by
+  have hcompact : IsCompact (convexHull ℝ ({a, b, c} : Set Plane)) :=
+    (Set.toFinite ({a, b, c} : Set Plane)).isCompact_convexHull ℝ
+  rw [← h, ENNReal.ofReal_toReal hcompact.measure_lt_top.ne]
+
 /-- Area of the first covering triangle. -/
-private lemma vol_tri1 : volume tri1 = ENNReal.ofReal c1 := by
-  have hcompact : IsCompact tri1 := by
-    unfold tri1
-    exact (by simp : Set.Finite
-      ({pt (-1/2) (-c1), pt (1/2) (-c1), pt (1/2) c1} : Set Plane)).isCompact_convexHull ℝ
-  have hne : volume tri1 ≠ ⊤ := ne_of_lt hcompact.measure_lt_top
-  have h := ENNReal.ofReal_toReal hne
-  rw [toReal_tri1] at h
-  exact h.symm
+private lemma vol_tri1 : volume tri1 = ENNReal.ofReal c1 :=
+  volume_convexHull_triple_eq_ofReal toReal_tri1
 
 /-- Area of the second covering triangle. -/
-private lemma vol_tri2 : volume tri2 = ENNReal.ofReal c1 := by
-  have hcompact : IsCompact tri2 := by
-    unfold tri2
-    exact (by simp : Set.Finite
-      ({pt (-1/2) (-c1), pt (1/2) c1, pt (-1/2) c1} : Set Plane)).isCompact_convexHull ℝ
-  have hne : volume tri2 ≠ ⊤ := ne_of_lt hcompact.measure_lt_top
-  have h := ENNReal.ofReal_toReal hne
-  rw [toReal_tri2] at h
-  exact h.symm
+private lemma vol_tri2 : volume tri2 = ENNReal.ofReal c1 :=
+  volume_convexHull_triple_eq_ofReal toReal_tri2
 
 /-- Area of the top covering triangle. -/
-private lemma vol_triTop : volume triTop = ENNReal.ofReal (c1 / 2) := by
-  have hcompact : IsCompact triTop := by
-    unfold triTop
-    exact (by simp : Set.Finite
-      ({pt (-1/2) c1, pt (1/2) c1, pt 0 c2} : Set Plane)).isCompact_convexHull ℝ
-  have hne : volume triTop ≠ ⊤ := ne_of_lt hcompact.measure_lt_top
-  have h := ENNReal.ofReal_toReal hne
-  rw [toReal_triTop] at h
-  exact h.symm
+private lemma vol_triTop : volume triTop = ENNReal.ofReal (c1 / 2) :=
+  volume_convexHull_triple_eq_ofReal toReal_triTop
 
 /-- Area of the bottom covering triangle. -/
-private lemma vol_triBot : volume triBot = ENNReal.ofReal (c1 / 2) := by
-  have hcompact : IsCompact triBot := by
-    unfold triBot
-    exact (by simp : Set.Finite
-      ({pt (-1/2) (-c1), pt (1/2) (-c1), pt 0 (-c2)} : Set Plane)).isCompact_convexHull ℝ
-  have hne : volume triBot ≠ ⊤ := ne_of_lt hcompact.measure_lt_top
-  have h := ENNReal.ofReal_toReal hne
-  rw [toReal_triBot] at h
-  exact h.symm
+private lemma vol_triBot : volume triBot = ENNReal.ofReal (c1 / 2) :=
+  volume_convexHull_triple_eq_ofReal toReal_triBot
 
 /-- The hexagon has area at most $\sqrt{3}/2$. -/
 private lemma palHex_area_le : planarArea palHex ≤ ENNReal.ofReal (Real.sqrt 3 / 2) := by

@@ -286,8 +286,8 @@ private theorem witness_no_bs {n : ℕ} (hn : 1 < n) (f : BS1 n →* witness) :
   simpa [g] using relation_forces_one hn h
 
 /--
-**Kourovka Problem 16.2 has a negative answer.** There is a finitely generated solvable group $G$
-for which the following two conditions are not equivalent: $G$ is locally subgroup-separable;
+**Negation of Kourovka Problem 16.2, as a statement.** There is a finitely generated solvable group
+$G$ for which the following two conditions are not equivalent: $G$ is locally subgroup-separable;
 there is no $n > 1$ such that $G$ has a subgroup isomorphic to the Baumslag–Solitar group
 $\mathrm{BS}(1, n)$.
 

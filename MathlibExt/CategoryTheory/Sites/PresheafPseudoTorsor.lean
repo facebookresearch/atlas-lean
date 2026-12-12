@@ -272,8 +272,8 @@ lemma bijective_sheafifyActHom (U : Cᵒᵖ) (s : (sheafify J T.Q).obj U) :
     exact ⟨x.2, by rw [← h₂, ← h₁]; rfl⟩
 
 /-- The **sheafification of a locally nonempty pseudo-torsor**: the sheaf `sheafify Q`, with the
-unique action of `M` for which the sheafification map `Q ⟶ sheafify Q` is equivariant
-(`toSheafify_act`), is an `M`-torsor. -/
+action of `M` for which the sheafification map `Q ⟶ sheafify Q` is equivariant (`toSheafify_act`),
+is an `M`-torsor. -/
 noncomputable def sheafify : SheafTorsor M where
   P := (presheafToSheaf J (Type (max u v))).obj T.Q
   act U s m := T.sheafifyActHom.app U (s, m)

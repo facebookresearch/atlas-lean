@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/Recurrences/LucasAlternatingSquaredBinomialSum.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "91a2259611066d207e658e6133297d48d4a18647bf8275aa60557f60970fbe05", "rationale": "Moved from WantedExt/NumberTheory/Recurrences/SecondOrderBinomialSumsWanted.lean when the wanted statement was proved; same name and statement. Also: Move and prove the squared-binomial Lucas convolution in Campbell and Kılıç, Proposition 2.3, reusing the symmetric-weight sum and Vandermonde's identity. Also: Make the existing symmetric-weight Lucas convolution public for reuse in the binomial-Catalan convolution, retaining its statement and proof. Also: Publish the helper as `MetaMathlibExt.sum_mul_lucasU_mul_lucasV_of_symm` in the subject namespace, with a full docstring and module references for its sources. Also: Derive the integer symmetric-weight sum from the generalized symmetric Lucas sum with cast weights."}
-  ]
-}
