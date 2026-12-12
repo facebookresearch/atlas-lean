@@ -34,7 +34,8 @@ theorem submatrix_mulVec_of_support_subset {M M' R K : Type*} [NonUnitalNonAssoc
     (S.submatrix rows (Subtype.val : A → R)).mulVec (v ∘ Subtype.val) = S.mulVec v ∘ rows := by
   funext i
   change (∑ j : A, S (rows i) j * v j) = ∑ j : R, S (rows i) j * v j
-  apply Fintype.sum_of_injective Subtype.val Subtype.val_injective _ _ ?_ (fun _ => rfl)
+  refine Fintype.sum_of_injective (Subtype.val : A → R) Subtype.val_injective
+    (fun j : A => S (rows i) j * v j) (fun j : R => S (rows i) j * v j) ?_ (fun _ => rfl)
   intro j hj
   have hjA : j ∉ A := fun h => hj ⟨⟨j, h⟩, rfl⟩
   rw [Function.support_subset_iff'.mp hv j hjA, mul_zero]
