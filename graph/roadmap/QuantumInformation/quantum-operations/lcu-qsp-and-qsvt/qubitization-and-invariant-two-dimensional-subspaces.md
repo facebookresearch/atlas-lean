@@ -1,6 +1,6 @@
 # Qubitization and invariant two-dimensional walk subspaces
 
-For a Hermitian block-encoding $U$ of $H/\alpha$ with $U^2 = I$, the walk operator $W = (2\Pi - I) U$ ($\Pi = |0^a\rangle\langle 0^a| \otimes I$) decomposes an invariant subspace containing $\operatorname{ran}(\Pi)$ into $2\mathrm{D}$ blocks $\mathcal{B}_\lambda$ acting as rotations by $\arccos(\lambda/\alpha)$ with eigenvalues $e^{\pm i\arccos(\lambda/\alpha)}$.
+For a Hermitian block-encoding $U$ of $H/\alpha$ with $U^2 = I$, the walk operator $W = (2\Pi - I) U$ ($\Pi = |0^a\rangle\langle 0^a| \otimes I$) decomposes an invariant subspace containing $\operatorname{ran}(\Pi)$ into blocks $\mathcal{B}_\lambda$ of dimension at most two acting as rotations by $\arccos(\lambda/\alpha)$ with eigenvalues $e^{\pm i\arccos(\lambda/\alpha)}$.
 
 Let $H \in \mathcal{L}(\mathcal{H})$ be a Hermitian operator with eigenstates $\{|\lambda\rangle\}$ and eigenvalues $\lambda \in [-\alpha, \alpha]$ ($\alpha > 0$), let $\Pi = |0^a\rangle\langle 0^a| \otimes I_{\mathcal{H}}$ on $\mathcal{H}_A \otimes \mathcal{H}$, and let $U \in U(\mathcal{H}_A \otimes \mathcal{H})$ be a unitary $(\alpha, a, 0)$-block-encoding of $H$ satisfying $\Pi U \Pi = |0^a\rangle\langle 0^a| \otimes (H/\alpha)$ and $U^2 = I$ (achieved from any block-encoding using one extra ancilla qubit controlling $U$ and $U^\dagger$). Define the *qubitized quantum walk operator*
 
@@ -26,11 +26,13 @@ with eigenvalues $e^{\pm i \arccos(\lambda/\alpha)}$ and $k$-th power $\langle 0
 
 Since $U |0_\lambda\rangle = \Pi U |0_\lambda\rangle + (I - \Pi) U |0_\lambda\rangle = a_\lambda |0_\lambda\rangle + \sqrt{1 - a_\lambda^2} |0_\lambda^\perp\rangle$ and $\Pi |0_\lambda\rangle = |0_\lambda\rangle$, $\Pi |0_\lambda^\perp\rangle = 0$, applying $2\Pi - I$ gives $W|0_\lambda\rangle = a_\lambda |0_\lambda\rangle - \sqrt{1 - a_\lambda^2} |0_\lambda^\perp\rangle$. Next, because $U^2 = I$, $U|0_\lambda^\perp\rangle = \frac{1}{\sqrt{1-a_\lambda^2}}(|0_\lambda\rangle - a_\lambda U|0_\lambda\rangle) = \sqrt{1 - a_\lambda^2} |0_\lambda\rangle - a_\lambda |0_\lambda^\perp\rangle$; applying $2\Pi - I$ yields $W|0_\lambda^\perp\rangle = \sqrt{1 - a_\lambda^2} |0_\lambda\rangle + a_\lambda |0_\lambda^\perp\rangle$. Hence the column matrix in $(|0_\lambda\rangle, |0_\lambda^\perp\rangle)$ is $\begin{pmatrix} a_\lambda & \sqrt{1-a_\lambda^2} \\ -\sqrt{1-a_\lambda^2} & a_\lambda \end{pmatrix}$, a planar rotation by $-\arccos(a_\lambda)$ whose $k$-th power has top-left entry $\cos(k\arccos(a_\lambda)) = T_k(a_\lambda)$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Block encoding](../../../ComputerScience/quantum-algorithms/shor-s-order-finding-algorithm/fourier-transforms-block-encodings-and-error-budgets/block-encodings-and-their-products/is-block-encoding.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Block encoding](../../../ComputerScience/quantum-algorithms/shor-s-order-finding-algorithm/fourier-transforms-block-encodings-and-error-budgets/block-encodings-and-their-products/is-block-encoding.md)
 

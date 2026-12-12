@@ -2603,6 +2603,7 @@
   "WantedExt/Probability/GaussianEigenvalueDensityWanted": {"to": "Probability/high-dimensional-probability", "title": "Wigner's semicircle law"},
   "MathlibExt/Analysis/Matrix/MatrixExponentialApproximateEigenpairs": {"to": "Probability/markov-chains", "title": "Finite continuous-time Markov chains"},
   "WantedExt/Probability/TailRatioWanted": {"to": "Probability/infinite-divisibility-regular-variation", "title": "Normal tail comparisons"},
+  "WantedExt/QuantumInformation/QubitizationWanted": {"to": "QuantumInformation/quantum-operations", "title": "LCU, quantum signal processing and QSVT", "folder": "lcu-qsp-and-qsvt"},
   "WantedExt/QuantumInformation/RFilterIdealDecoderWanted": {"to": "QuantumInformation/quantum-error-correction", "title": "Fault tolerance and threshold"},
   "WantedExt/QuantumInformation/StabilizerNormalizerOrderWanted": {"to": "QuantumInformation/quantum-error-correction", "title": "Stabilizer formalism"},
   "WantedExt/QuantumInformation/StabilizerStateCountWanted": {"to": "QuantumInformation/quantum-error-correction", "title": "Stabilizer formalism"},
