@@ -118,6 +118,6 @@ example : IsRENETFit series ⟨1, by norm_num⟩ false false 1
       | succ n =>
         exact hmin _ _ (NNReal.coe_nonneg _) (NNReal.coe_nonneg _) _ (weight_pos _ _).le j
     · simp [emptyFit, reported]
-  · simp [hsum, retainedScore]
+  · simp only [retainedScore, hsum, WithTop.coe_ne_top, ite_false, not_false_eq_true]
   · intro k; simp [hsum, retainedScore]
   · exact (hm _).symm
