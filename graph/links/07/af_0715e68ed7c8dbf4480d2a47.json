@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/equivalence-of-models/partial-recursive-functions.md"}], "id": "af_0715e68ed7c8dbf4480d2a47", "extensions": {"org.atlas-wiki": {"kind": "def", "counterpart": [{"mathlib": "Nat.Partrec'", "relation": "variant"}]}}}
