@@ -7,5 +7,5 @@ Finite sets of matrices over a semiring with a nonempty product that has exactly
 - [The ternary word matrices multiply like the words](ternary-word-matrices-multiply-like-words.md)
 - [The column of a product through B that ends with C](column-of-a-product-through-b-ending-in-c.md)
 - [A synchronizable set of the six-by-six matrices has a synchronizing product beginning with B and ending with C](synchronizing-products-through-b-and-c.md)
-- [Synchronizability of weighted automata over ℕ is undecidable](natural-number-synchronizability-is-undecidable.md)
+- [Iván's claim that synchronizability of weighted automata over ℕ is undecidable](natural-number-synchronizability-is-undecidable.md)
 - [Synchronizing matrices over a semiring](synchronizing-matrices-over-a-semiring.md)
