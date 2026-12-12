@@ -46,7 +46,8 @@ homologous positions on `S`).
 
 ## Main results
 
-* `exists_isOptimalChain`: optimal chains exist.
+* `finite_setOf_isChain`, `exists_isOptimalChain`: there are finitely many chains, and optimal
+  chains exist.
 * `recoverability_nonneg`, `recoverability_le_one`: `0 ≤ R(C) ≤ 1`.
 * `isProbabilityMeasure_law`, `integral_law`: for `σ ≥ 2` and `0 ≤ θ ≤ 1`, the law is a
   probability measure, and expectations are finite weighted sums.
@@ -316,6 +317,17 @@ private theorem IsChain.length_le {k : ℕ} {s t : List α} {c : List (ℕ × �
   have := isAnchor_lt (hc.1 a ha)
   simp [Finset.mem_product, this]
 
+/-- **There are finitely many chains.** For every `k` and strings `s`, `t`, the set of chains of
+anchors of `s` and `t` is finite: the entries of a chain are distinct anchor positions.
+
+Source: derived here from the chaining model of J. Shaw and Y. W. Yu, "Proving sequence aligners
+can guarantee accuracy in almost O(m log n) time through an average-case analysis of the
+seed-chain-extend heuristic", Genome Research 33(7) (2023), Results, "Chaining". -/
+theorem finite_setOf_isChain (k : ℕ) (s t : List α) : {c | IsChain k s t c}.Finite := by
+  set F := Finset.range (kmers k s).length ×ˢ Finset.range (kmers k t).length
+  exact (finite_lists F F.card).subset fun c hc =>
+    ⟨fun a ha => by have := isAnchor_lt (hc.1 a ha); simp [F, this], hc.length_le⟩
+
 /-- **Optimal chains exist.** For every `k`, strings `s`, `t` and gap parameter `ζ`, some chain of
 anchors of `s` and `t` is optimal: there are finitely many chains, and the empty chain is one.
 
@@ -324,10 +336,8 @@ time through an average-case analysis of the seed-chain-extend heuristic", Genom
 (2023), Results, "Chaining". -/
 theorem exists_isOptimalChain (k : ℕ) (s t : List α) (ζ : ℝ) :
     ∃ c, IsOptimalChain k s t ζ c := by
-  set F := Finset.range (kmers k s).length ×ˢ Finset.range (kmers k t).length
-  have hfin : {c | IsChain k s t c}.Finite := (finite_lists F F.card).subset fun c hc =>
-    ⟨fun a ha => by have := isAnchor_lt (hc.1 a ha); simp [F, this], hc.length_le⟩
-  obtain ⟨c, hc, hmax⟩ := Set.exists_max_image _ (score ζ) hfin ⟨[], by simp [IsChain]⟩
+  obtain ⟨c, hc, hmax⟩ :=
+    Set.exists_max_image _ (score ζ) (finite_setOf_isChain k s t) ⟨[], by simp [IsChain]⟩
   exact ⟨c, hc, hmax⟩
 
 /-- **Recoverability is nonnegative.** `0 ≤ recoverability k p L c` for every chain `c`.
