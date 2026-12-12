@@ -92,6 +92,7 @@ example : IsStandardized X ∧ (∀ b, (∑ k, R b k) = 0 ∧ (∑ k, R b k ^ 2)
         (1 - 0 : ℝ) • (Xᵀ * X)
       ext i j
       norm_num [Matrix.mul_apply, Function.swap, hC, X, v, Fin.sum_univ_succ,
-        Real.mul_self_sqrt] <;> nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
+        Real.mul_self_sqrt]
+      nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
 
 end CenteredBlockTest
