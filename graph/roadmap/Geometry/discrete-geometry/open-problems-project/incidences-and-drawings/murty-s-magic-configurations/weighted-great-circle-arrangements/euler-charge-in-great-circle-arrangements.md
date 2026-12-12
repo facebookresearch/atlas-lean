@@ -13,10 +13,27 @@ This is the total charge when a face of size $k$ and a vertex incident to $k$ ci
 ## Proof depends on
 
 - [Euler's formula for graphs drawn on the sphere](euler-formula-for-spherical-multigraphs.md)
+- [Incidence counts in a spherical great-circle arrangement](incidence-counts-in-great-circle-arrangements.md)
 
-## Expansion
+## Proof sketch
 
-Record the edge counts with the correct multiplicity conventions: the face-side count counts each boundary edge from both sides, whereas a vertex on $k$ circles has $2k$ incident edge ends. Link the incidence counts that let Euler's formula yield the stated total charge.
+If every blue circle passes through one antipodal pair of points, the arrangement of $n\ge2$ blue circles has two vertices, each on all $n$ circles, $2n$ edges and $2n$ digons, so the charge is $-2n + 2(n-3) = -6$. Otherwise the blue circles form a spherical great-circle arrangement not of that kind, so the
+[incidence counts in a spherical great-circle arrangement](incidence-counts-in-great-circle-arrangements.md)
+apply to it: with $v$, $e$ and $f$ its numbers of vertices, edges and faces,
+$\sum_k t_k = v$, $\sum_k k\,t_k = e$, $\sum_k f_k = f$ and $\sum_k k\,f_k = 2e$. Hence
+
+$$
+\sum_{k\ge2}(k-3)f_k+\sum_{k\ge2}(k-3)t_k = (2e - 3f) + (e - 3v) = -3\,(v - e + f) = -6 ,
+$$
+
+by [Euler's formula for graphs drawn on the sphere](euler-formula-for-spherical-multigraphs.md),
+applied to the arrangement's vertices and edges, which form a connected crossing-free drawing
+once there are at least two blue circles.
+
+## Remarks
+
+Compare [Melchior's charge identity](melchior-charge-identity-for-projective-lines.md) for
+projective arrangements.
 
 ## Sources
 
