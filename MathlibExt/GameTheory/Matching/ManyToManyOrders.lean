@@ -79,7 +79,9 @@ section Relations
 variable {α : Type*}
 
 -- Helper: the linear order of a strict preference `P` over sets, in which `A < D` when `P`
--- prefers `A` to `D`: Mathlib's `linearOrderOfSTO`, used as a local instance.
+-- prefers `A` to `D`: Mathlib's `linearOrderOfSTO`, used as a local instance. It has the body of
+-- `SlotSpecificPriorities.linearOrderOf`, which is not imported here, as its module brings in the
+-- model of matching with slot-specific priorities.
 @[nolint docBlame]
 noncomputable abbrev prefOrder (P : StrictTotalOrder (Finset α)) : LinearOrder (Finset α) :=
   haveI := Classical.decRel P.lt
