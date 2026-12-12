@@ -1,8 +1,8 @@
 # Euclidean Voronoi diagram of lines in space
 
-Let the *sites* be a finite set of $n$ lines in $\mathbb{R}^3$. The distance from a point $x$ to a site $\ell$ is the Euclidean distance to the whole line, $d(x, \ell) = \min_{y \in \ell} \lVert x - y \rVert$.
+Let the *sites* be a finite set of $n$ lines in $\mathbb{R}^3$. The distance from a point $x$ to a site $\ell$ is the Euclidean distance to the whole line, $d(x, \ell) = \min\{\lVert x - y \rVert : y \in \ell\}$.
 
-For $x \in \mathbb{R}^3$ let $N(x)$ be the set of sites nearest to $x$, those minimizing $d(x, \cdot)$. The *Voronoi diagram* of the sites partitions $\mathbb{R}^3$ into its *faces*: the connected components of the sets $\{x \in \mathbb{R}^3 : N(x) = T\}$, for nonempty sets $T$ of sites. Its *combinatorial complexity* is the number of its faces of all dimensions: its vertices, edges, two-dimensional faces and connected three-dimensional cells.
+The *Voronoi diagram* of the sites partitions $\mathbb{R}^3$ into maximal regions such that all points within one region have the same nearest site. It is a three-dimensional cell complex whose features are vertices, edges, two-dimensional faces and three-dimensional cells, and its *combinatorial complexity* is the total number of its cells of all dimensions.
 
 Distance to a closed segment is a different model, with [its own page](voronoi-diagram-of-segments-in-space.md).
 
@@ -12,5 +12,6 @@ Distance to a closed segment is a different model, with [its own page](voronoi-d
 
 ## Sources
 
-- E. Park and K. Han, "Quadratic Complexity of Voronoi Diagrams in $\mathbb{R}^3$ for Lines from One Ruling of a Regulus", arXiv:2608.27114v3, 2026, <https://arxiv.org/abs/2608.27114v3>: Section 1 (each line a site, the Euclidean distance $d(x, \ell)$ from a point to a site, the nearest Voronoi diagram partitioning space by the sites minimizing it, and its combinatorial complexity, "the total number of vertices, edges, two-dimensional faces, and connected three-dimensional cells").
-- [The Open Problems Project, problem 3](https://topp.openproblem.net/p3), source file `Problems/P.000003` at revision [e82a6ed](https://github.com/edemaine/topp/tree/e82a6ed90c6e5ee6f6b8b3ad16b356f570864d4d/Problems): Statement (the Voronoi diagram of a set of lines in three dimensions).
+- E. Papadopoulou and Z. Wang, "The Voronoi Diagram of Four Lines in $\mathbb{R}^3$", *42nd International Symposium on Computational Geometry* (SoCG 2026), LIPIcs 367, Article 84, doi:[10.4230/LIPIcs.SoCG.2026.84](https://doi.org/10.4230/LIPIcs.SoCG.2026.84), Section 2: "The distance d(x, ℓ) from a point x ∈ R³ to a line ℓ ∈ L is defined as d(x, ℓ) = min{d(x, y) | y ∈ ℓ}"; "The nearest Voronoi diagram of L, denoted NVD(L), subdivides R³ into maximal regions, each consisting of points closer to one line than to any other line"; "Each diagram is a 3D cell complex, whose features are vertices, edges, faces (2D), and cells (3D)."
+- G. Barequet, E. Papadopoulou and M. Suderland, "Unbounded Regions of High-Order Voronoi Diagrams of Lines and Segments in Higher Dimensions", *30th International Symposium on Algorithms and Computation* (ISAAC 2019), LIPIcs 149, Article 62, doi:[10.4230/LIPIcs.ISAAC.2019.62](https://doi.org/10.4230/LIPIcs.ISAAC.2019.62), Section 1 (the nearest Voronoi diagram "partitions the underlying space into maximal regions such that all points within one region have the same nearest site") and Section 2.4: "Let M be a cell complex in Rᵈ. The complexity of M is the total number of its cells of all dimensions."
+- E. Park and K. Han, "Quadratic Complexity of Voronoi Diagrams in $\mathbb{R}^3$ for Lines from One Ruling of a Regulus", arXiv:2608.27114v3, 2026, <https://arxiv.org/abs/2608.27114v3>, Section 1 (the same measure, "the total number of vertices, edges, two-dimensional faces, and connected three-dimensional cells"). The source is an unrefereed preprint.
