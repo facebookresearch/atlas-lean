@@ -388,19 +388,6 @@ private theorem singleton_total {A : Type*} [Countable A] [MeasurableSpace A]
   rw [← ENNReal.tsum_toReal_eq (fun x : A => measure_ne_top Q {x}), h, ENNReal.toReal_one] at hh
   exact hh
 
-private theorem measure_ext_singletons {A : Type*} [Countable A] [MeasurableSpace A]
-    [MeasurableSingletonClass A] {Q P : Measure A} [IsFiniteMeasure Q] [IsFiniteMeasure P]
-    (h : ∀ x : A, Q.real {x} = P.real {x}) : Q = P := by
-  ext s _
-  have hs : (⋃ x : s, ({x.val} : Set A)) = s := by ext x; simp
-  have disj : Pairwise (fun a b : s => Disjoint ({a.val} : Set A) {b.val}) :=
-    fun _ _ hab => Set.disjoint_singleton.mpr (fun e => hab (Subtype.ext e))
-  calc Q s = ∑' x : s, Q {x.val} := by
-         rw [← measure_iUnion disj (fun x => measurableSet_singleton x.val), hs]
-       _ = ∑' x : s, P {x.val} := tsum_congr fun x =>
-         (measureReal_eq_measureReal_iff (measure_ne_top Q _) (measure_ne_top P _)).mp (h x.val)
-       _ = P s := by rw [← measure_iUnion disj (fun x => measurableSet_singleton x.val), hs]
-
 /-- **Uniqueness of the stationary Poisson product in a draining transport network.** On a
 finite set of sites, assume all immigration, death and transfer rates are nonnegative and that
 every site has a (possibly empty) directed path of strictly positive transfer rates to a site
@@ -462,7 +449,7 @@ theorem eq_poisson_pi_of_transport_balance (c : I → ℝ≥0) (b d : I → ℝ)
   have sumU : HasSum u (p 0) := by simpa only [mul_one] using sq.mul_left (p 0)
   have sumV : HasSum v (q 0) := by simpa only [mul_one] using sp.mul_left (q 0)
   have roots : p 0 = q 0 := (sumU.congr_fun (fun x => (same x).symm)).unique sumV
-  apply measure_ext_singletons
+  apply MeasureTheory.ext_iff_measureReal_singleton.mpr
   intro x
   have h := same x
   change p 0 * q x = q 0 * p x at h
