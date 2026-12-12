@@ -46,7 +46,7 @@ graphs, and over simple graphs with $4$-bounded abelian color classes" (Section 
 ## Proof depends on
 
 - [TREEWIDTH ON CUBIC GRAPHS is NP-complete](../../np-completeness/graph-coloring-and-partitioning/treewidth/treewidth-cubic-np-complete.md)
-- The two Cai–Fürer–Immerman graphs of a graph $G$, which are computable in polynomial time when $G$ is cubic and which $k$-dimensional Weisfeiler–Leman refinement distinguishes exactly when $G$ has treewidth at most $k$ (Lichter, Raßmann and Schweitzer, Section 5, p. 13:13).
+- [Even and odd CFI graphs are k-WL equivalent exactly when the treewidth exceeds k](cfi-graphs-wl-equivalence-treewidth.md)
 
 ## Sources
 

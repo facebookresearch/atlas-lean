@@ -4,6 +4,7 @@
 - [Is unrestricted variable-dimension WL equivalence EXPTIME-complete?](variable-dimension-wl-equivalence-exptime-completeness.md)
 - [Is the Weisfeiler–Leman identification dimension EXPTIME-complete?](wl-graph-identification-exptime-complete.md)
 - [Deciding Weisfeiler–Leman equivalence with the dimension in the input is coNP-hard](wl-equivalence-conp-hard.md)
+- [Even and odd CFI graphs are k-WL equivalent exactly when the treewidth exceeds k](cfi-graphs-wl-equivalence-treewidth.md)
 - [Finite simple graphs on `Fin n`](graph.md)
 - [Tuple colors of `k`-dimensional Weisfeiler–Leman refinement](tuple-color.md)
 - [`k`-dimensional Weisfeiler–Leman tuple coloring](tuple-color-2.md)
