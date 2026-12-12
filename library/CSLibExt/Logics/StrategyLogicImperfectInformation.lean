@@ -7,9 +7,27 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import CSLibExt.Logics.StrategyLogic
 public import Mathlib.Data.List.Forall2
+
+/-!
+# Strategy logic with imperfect information
+
+Strategy logic with imperfect information annotates each strategy quantifier with an observation
+and ranges it only over strategies that are uniform for that observation, under synchronous
+perfect recall.
+
+## Main definitions
+
+* `strategy_logic_with_imperfect_information`: its semantics on a finite concurrent game with
+  observations, defined by recursion on formulas. On formulas without strategy quantifiers it
+  agrees with strategy logic, `Cslib.Logic.StrategyLogic.Formula.Satisfies`.
+
+## References
+
+* R. Berthon, B. Maubert, A. Murano, S. Rubin and M. Y. Vardi, *Strategy logic with imperfect
+  information*, LICS 2017; arXiv:1805.12592v2, Section II.
+-/
 
 @[expose] public section
 
@@ -43,9 +61,12 @@ def toSL {Atom Agent Var Obs Atom' Agent' : Type} (atoms : Atom → Atom')
   | .someStrategy x _ φ => .someStrategy x (toSL atoms agents φ)
   | .bind a x φ => .bind (agents a) x (toSL atoms agents φ)
 
+-- `forget` and `lifted` stay undocumented, as in the placeholder module.
+@[nolint docBlame]
 def forget {Atom Agent Var Obs : Type} (φ : Formula Atom Agent Var Obs) :
     StrategyLogic.Formula Atom Agent Var := φ.toSL id id
 
+@[nolint docBlame]
 def lifted {Atom Agent Var Obs : Type} (φ : Formula Atom Agent Var Obs) :
     StrategyLogic.Formula (Option Atom) (Option Agent) Var := φ.toSL some some
 
@@ -185,6 +206,10 @@ structure Semantics {Atom Agent Obs Action State : Type}
         (StrategyLogic.Assignment.empty : StrategyLogic.Assignment M.game M.initial Var)
       χ.Covers Φ.val.lifted.free ∧ eval (.singleton : M.game.Track M.initial M.initial) χ Φ.val
 
+-- The data fields of `Model` and `Semantics` stay undocumented, as in the placeholder module.
+attribute [nolint docBlame] Model.initial Model.labels Model.step Model.observations
+  Semantics.eval Semantics.modelCheck
+
 /-- Satisfaction requires an assignment of the free names, as in strategy logic. -/
 noncomputable def Semantics.Satisfies {Atom Agent Var Obs Action State : Type}
     {M : Model Atom Agent Obs Action State} (S : Semantics M Var) {s t : State}
@@ -199,6 +224,103 @@ noncomputable def Semantics.TrueIn {Atom Agent Var Obs Action State : Type}
   φ.forget.IsSentence ∧ S.Satisfies (.singleton : M.game.Track M.initial M.initial)
     (StrategyLogic.Assignment.empty : StrategyLogic.Assignment M.game M.initial Var) φ
 
+open Classical in
+-- The evaluation relation, by recursion on the formula, with the defining clauses of `Semantics`.
+private def evalRec {Atom Agent Var Obs Action State : Type}
+    (M : Model Atom Agent Obs Action State) :
+    Formula Atom Agent Var Obs → ∀ {s t : State}, M.game.Track s t →
+      StrategyLogic.Assignment M.game t Var → Prop
+  | .atom a, _, t, _, _ => a ∈ M.labels t
+  | .not φ, _, _, ρ, χ => ¬ evalRec M φ ρ χ
+  | .or φ ψ, _, _, ρ, χ => evalRec M φ ρ χ ∨ evalRec M ψ ρ χ
+  | .next φ, _, _, ρ, χ => ∃ p, χ.HasProfile p ∧
+      evalRec M φ (ρ.append (StrategyLogic.ConcurrentGame.playPrefix p 1).2)
+        (χ.shift (StrategyLogic.ConcurrentGame.playPrefix p 1).2)
+  | .until φ ψ, _, _, ρ, χ => ∃ p, χ.HasProfile p ∧ ∃ i,
+      evalRec M ψ (ρ.append (StrategyLogic.ConcurrentGame.playPrefix p i).2)
+        (χ.shift (StrategyLogic.ConcurrentGame.playPrefix p i).2) ∧
+      ∀ j < i, evalRec M φ (ρ.append (StrategyLogic.ConcurrentGame.playPrefix p j).2)
+        (χ.shift (StrategyLogic.ConcurrentGame.playPrefix p j).2)
+  | .someStrategy x o φ, s, _, ρ, χ => ∃ σ : GlobalStrategy M, Uniform M o σ ∧
+      evalRec M φ ρ (χ.set (.inr x) ((σ s).shift ρ))
+  | .bind a x φ, _, _, ρ, χ =>
+      if Sum.inl a ∈ φ.forget.free then
+        ∃ f, χ (.inr x) = some f ∧ evalRec M φ ρ (χ.set (.inl (some a)) f)
+      else evalRec M φ ρ χ
+
+-- Erasing observations, and lifting atoms and agents by `some`, give the same free names, up to
+-- `some` on agents.
+private theorem map_mem_free_lifted_iff {Atom Agent Var Obs : Type}
+    (φ : Formula Atom Agent Var Obs) (k : Agent ⊕ Var) :
+    Sum.map some id k ∈ φ.lifted.free ↔ k ∈ φ.forget.free := by
+  induction φ generalizing k with
+  | atom a => simp [Formula.lifted, Formula.forget, Formula.toSL, StrategyLogic.Formula.free]
+  | not φ ih => exact ih k
+  | or φ ψ ihφ ihψ => exact or_congr (ihφ k) (ihψ k)
+  | next φ ih =>
+    cases k with
+    | inl a => simp [Formula.lifted, Formula.forget, Formula.toSL, StrategyLogic.Formula.free]
+    | inr x =>
+      simpa [Formula.lifted, Formula.forget, Formula.toSL, StrategyLogic.Formula.free] using
+        ih (.inr x)
+  | «until» φ ψ ihφ ihψ =>
+    cases k with
+    | inl a => simp [Formula.lifted, Formula.forget, Formula.toSL, StrategyLogic.Formula.free]
+    | inr x =>
+      have h₁ := ihφ (.inr x)
+      have h₂ := ihψ (.inr x)
+      simp only [Formula.lifted, Formula.forget, Formula.toSL, Sum.map_inr, id_eq] at h₁ h₂ ⊢
+      simp only [StrategyLogic.Formula.free, Set.mem_union, Set.mem_range, reduceCtorEq,
+        exists_false, false_or]
+      rw [h₁, h₂]
+  | someStrategy x o φ ih =>
+    have h := ih k
+    simp only [Formula.lifted, Formula.forget, Formula.toSL] at h ⊢
+    simp only [StrategyLogic.Formula.free, Set.mem_sdiff, Set.mem_singleton_iff, h]
+    cases k <;> simp
+  | bind a x φ ih =>
+    have h := ih (.inl a)
+    have hk := ih k
+    simp only [Formula.lifted, Formula.forget, Formula.toSL, Sum.map_inl, id_eq] at h hk ⊢
+    simp only [StrategyLogic.Formula.free]
+    by_cases ha : Sum.inl a ∈ (φ.toSL id id).free
+    · rw [ite_eq_left (h.mpr ha), ite_eq_left ha, Set.mem_insert_iff, Set.mem_insert_iff,
+        Set.mem_sdiff, Set.mem_sdiff, hk]
+      cases k <;> simp
+    · rw [ite_eq_right (mt h.mp ha), ite_eq_right ha, hk]
+
+-- On quantifier-free formulas, the evaluation along any track agrees with the strategy-logic
+-- evaluation of the lifted formula.
+private theorem evalRec_iff_eval_lifted {Atom Agent Var Obs Action State : Type}
+    (M : Model Atom Agent Obs Action State) :
+    ∀ (φ : Formula Atom Agent Var Obs), φ.QuantifierFree → ∀ {s t : State}
+      (ρ : M.game.Track s t) (χ : StrategyLogic.Assignment M.game t Var),
+      evalRec M φ ρ χ ↔ φ.lifted.eval χ
+  | .atom a, _, _, t, _, _ => by
+    change a ∈ M.labels t ↔ ∃ p, some a = some p ∧ p ∈ M.labels t
+    exact ⟨fun h => ⟨a, rfl, h⟩, fun ⟨_, hp, h⟩ => Option.some.inj hp ▸ h⟩
+  | .not φ, hφ, _, _, ρ, χ => not_congr (evalRec_iff_eval_lifted M φ hφ ρ χ)
+  | .or φ ψ, hφ, _, _, ρ, χ =>
+    or_congr (evalRec_iff_eval_lifted M φ hφ.1 ρ χ) (evalRec_iff_eval_lifted M ψ hφ.2 ρ χ)
+  | .next φ, hφ, _, _, ρ, χ =>
+    exists_congr fun _ => and_congr_right fun _ => evalRec_iff_eval_lifted M φ hφ _ _
+  | .until φ ψ, hφ, _, _, ρ, χ =>
+    exists_congr fun _ => and_congr_right fun _ => exists_congr fun _ =>
+      and_congr (evalRec_iff_eval_lifted M ψ hφ.2 _ _)
+        (forall₂_congr fun _ _ => evalRec_iff_eval_lifted M φ hφ.1 _ _)
+  | .someStrategy _ _ _, hφ, _, _, _, _ => (hφ : False).elim
+  | .bind a x φ, hφ, _, _, ρ, χ => by
+    have h : Sum.inl (some a) ∈ φ.lifted.free ↔ Sum.inl a ∈ φ.forget.free :=
+      map_mem_free_lifted_iff φ (.inl a)
+    rw [show (Formula.bind a x φ).lifted = .bind (some a) x φ.lifted from rfl]
+    simp only [evalRec, StrategyLogic.Formula.eval]
+    by_cases ha : Sum.inl a ∈ φ.forget.free
+    · rw [ite_eq_left ha, ite_eq_left (h.mpr ha)]
+      exact exists_congr fun _ => and_congr_right fun _ => evalRec_iff_eval_lifted M φ hφ ρ _
+    · rw [ite_eq_right ha, ite_eq_right (mt h.mp ha)]
+      exact evalRec_iff_eval_lifted M φ hφ ρ χ
+
+-- The name is the placeholder's, kept so that its page stays linked.
 /-- Strategy logic with imperfect information: observation-annotated syntax, finite games,
 synchronous perfect recall, uniform strategy quantification, bindings and temporal evaluation
 on assigned outcomes, and sentence model checking at the initial singleton history. The types
@@ -206,11 +328,29 @@ of atoms, agents, variables and observations are part of the input. Only actions
 are required to be nonempty; `Model.game` encodes the prerequisite's additional nonemptiness
 conventions without restricting the source symbol sets. The model-checking component is a
 truth predicate with its defining equivalence, with no decidability assertion.
+The finiteness of the set $\mathrm{Var}$ of strategy variables is part of the setting; the
+semantics does not use it.
 Source: R. Berthon, B. Maubert, A. Murano, S. Rubin and M. Y. Vardi, "Strategy logic with
 imperfect information", LICS 2017, pp. 1–12, doi:10.1109/LICS.2017.8005136;
 extended version https://arxiv.org/abs/1805.12592v2, Section II. -/
-public def_wanted strategy_logic_with_imperfect_information
-    (Atom Agent Var Obs Action State : Type) [Finite Var]
-    (M : Model Atom Agent Obs Action State) : Semantics M Var
+@[no_expose, nolint defsWithUnderscore] public def strategy_logic_with_imperfect_information
+    (Atom Agent Var Obs Action State : Type) [_hVar : Finite Var]
+    (M : Model Atom Agent Obs Action State) : Semantics M Var where
+  eval ρ χ φ := evalRec M φ ρ χ
+  atom_iff _ _ _ := Iff.rfl
+  not_iff _ _ _ := Iff.rfl
+  or_iff _ _ _ _ := Iff.rfl
+  next_iff _ _ _ := Iff.rfl
+  until_iff _ _ _ _ := Iff.rfl
+  someStrategy_iff _ _ _ _ _ := Iff.rfl
+  bind_iff _ _ _ _ _ := Iff.rfl
+  agrees_with_strategy_logic ρ χ φ hφ :=
+    and_congr_right fun _ => evalRec_iff_eval_lifted M φ hφ ρ χ
+  modelCheck Φ :=
+    let χ := normalize M
+      (StrategyLogic.Assignment.empty : StrategyLogic.Assignment M.game M.initial Var)
+    χ.Covers Φ.val.lifted.free ∧
+      evalRec M Φ.val (.singleton : M.game.Track M.initial M.initial) χ
+  modelCheck_iff _ := Iff.rfl
 
 end Cslib.Logic.StrategyLogicImperfectInformationWanted
