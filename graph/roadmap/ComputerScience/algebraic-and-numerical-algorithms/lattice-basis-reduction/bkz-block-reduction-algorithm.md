@@ -24,15 +24,10 @@ The index updates and the counter are those of Algorithm 1; step 3 follows the d
 
 The algorithm is due to Schnorr and Euchner (1994); BKZ 2.0 keeps this loop and adds early abort, pruned enumeration and preprocessing of local blocks. Step 3 uses the variant of LLL that accepts a linearly dependent generating set and removes the dependency, which is more than LLL on a basis. This page asserts no bound on the number of loop iterations. The cost of each subroutine call depends on the instance and the method; no per-call bound is claimed here.
 
-## Expansion
-
-A good expansion adds pages for:
-
-- LLL applied to a linearly dependent generating set, returning an LLL-reduced basis of the lattice it generates (the insertion step).
-
 ## Depends on
 
 - [The Lenstra–Lenstra–Lovász algorithm](the-lenstralenstralovasz-algorithm.md)
+- [LLL on a generating set with one dependent vector](lll-on-a-generating-set.md)
 - [Shortest vector, independent vectors and guaranteed distance decoding problems](../../cryptography/public-key/lattice-and-code-based-cryptography/lattice-gaussians-and-smoothing-parameter/svp-sivp-givp-and-gdd.md)
 
 ## Proof depends on
