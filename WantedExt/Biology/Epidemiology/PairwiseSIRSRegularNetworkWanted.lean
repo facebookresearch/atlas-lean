@@ -28,13 +28,15 @@ namespace WantedExt.Biology.Epidemiology.PairwiseSIRSRegularNetworkWanted
 open Filter Set
 open scoped Topology
 
-/-- Parameters of the pairwise SIRS model on a regular network. `degree` is the common node degree,
-`transmission` is the infection rate along an `S`–`I` edge, `recovery` is the recovery rate and
-`waning` is the rate at which immunity is lost. -/
+/-- Parameters of the pairwise SIRS model on a regular network. -/
 structure Params where
+  /-- The common node degree. -/
   degree : ℕ
+  /-- The infection rate along an `S`–`I` edge. -/
   transmission : ℝ
+  /-- The recovery rate of infected nodes. -/
   recovery : ℝ
+  /-- The rate at which recovered nodes lose immunity. -/
   waning : ℝ
 
 namespace Params
@@ -156,8 +158,8 @@ closed pairwise system is globally well posed on its forward-invariant convex fe
 
 As the immunity-loss rate tends to zero from above, the edge reproduction number tends to the SIR
 quantity `β(n - 1) / (β + γ)`. Its comparison with one agrees both with
-`R₀ = β(n - 2) / γ` and with the comparison of `β(n - 2)` and `γ`. For a positive immunity-loss
-rate its value is `β(n - 1)(γ + ε) / (γ(γ + β + ε))`.
+`R₀ = β(n - 2) / γ` and with the comparison of `β(n - 2)` and `γ`. For every nonnegative
+immunity-loss rate its value is `β(n - 1)(γ + ε) / (γ(γ + β + ε))`.
 
 If `R₀ > 1`, then for every sufficiently small positive immunity-loss rate there are exactly two
 feasible equilibria: the disease-free state, which is unstable, and one endemic state. Uniformly
@@ -167,8 +169,8 @@ for those rates, the endemic susceptible coordinate is its displayed leading con
 
 Source: H. Jardón-Kojakhmetov, C. Kuehn, A. Pugliese and M. Sensi, "A geometric analysis of the
 SIRS epidemiological model on a homogeneous network", Journal of Mathematical Biology 83 (2021),
-equations (1)–(12), Lemmas 1–2, Propositions 1 and 4 and equation (31),
-https://doi.org/10.1007/s00285-021-01664-5. -/
+equations (1)–(12), Remark 1, Proposition 1, Lemma 2, Proposition 4 with equation (31), and
+Remark 6, https://doi.org/10.1007/s00285-021-01664-5. -/
 public theorem_wanted pairwise_sirs_equations_and_edge_reproduction_number
     (p : Params) (hp : p.Admissible) :
     Convex ℝ (stateSpace p) ∧
