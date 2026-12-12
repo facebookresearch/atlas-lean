@@ -631,8 +631,6 @@ open MathlibExt.GameTheory.Regret
 open MathlibExt.GameTheory.CorrelatedEquilibrium (pureCost)
 open MathlibExt.GameTheory.OptimisticHedgeSmoothness
 
--- The statement keeps the wanted definition's hypotheses; the run does not use `hη`.
-set_option linter.unusedVariables false in
 /-- **Optimistic Hedge in a repeated normal-form game.** For finitely many players with
 nonempty finite action sets, pure-profile losses in `[0, 1]`, and step size `η > 0`, construct
 the mixed-play trajectory and expected-loss feedback. Play starts uniformly, previous losses
@@ -644,7 +642,8 @@ External regret is the maximum cumulative excess loss over a fixed pure action.
 Here `x t` is the page's play in round `t + 1`, whereas `loss (t + 1)` is that round's
 expected loss vector against the opponents' independent mixed strategies. Thus `loss 0 = 0`
 and the first update uses twice the first loss. `NeZero (n i)` supplies nonempty action sets.
-The requested subtype constrains both sequences; it records a construction to be supplied.
+The subtype constrains both sequences. The construction does not use `η > 0`, which the
+statement keeps from the page.
 
 Sources: ATLAS, *Optimistic Hedge in a repeated normal-form game*;
 A. Rakhlin and K. Sridharan, *Optimization, Learning, and Games with Predictable Sequences*,
@@ -653,10 +652,9 @@ V. Syrgkanis, A. Agarwal, H. Luo and R. E. Schapire, *Fast Convergence of Regula
 in Games*, NeurIPS 2015, https://arxiv.org/abs/1507.00407;
 C. Daskalakis, M. Fishelson and N. Golowich, *Near-Optimal No-Regret Learning in General Games*,
 NeurIPS 2021, https://arxiv.org/abs/2108.06924. -/
-@[nolint unusedArguments]
 noncomputable def optimisticHedge (m : ℕ) (n : Fin m → ℕ) [∀ i, NeZero (n i)]
     (cost : Fin m → (∀ i, Fin (n i)) → ℝ)
-    (hcost : ∀ i s, 0 ≤ cost i s ∧ cost i s ≤ 1) (η : ℝ) (hη : 0 < η) :
+    (hcost : ∀ i s, 0 ≤ cost i s ∧ cost i s ≤ 1) (η : ℝ) (_hη : 0 < η) :
     {run : (ℕ → ∀ i, Fin (n i) → ℝ) × (ℕ → ∀ i, Fin (n i) → ℝ) //
       let x := run.1
       let loss := run.2
