@@ -306,28 +306,67 @@ private lemma BlockSupply.below_union {H : AddSubgroup (Vec ι)} (S : BlockSuppl
   classical
   exact filter_union _ _ _
 
+/-- Given a block supply `S` for a subgroup `H` of finitely supported `ZMod 3` vectors over a
+linearly ordered index type and a finite set `F` of indices, there is a sequence `p` in `H` whose
+supports increase strictly and are all disjoint from `F`. Every coordinate in each support is
+greater than every coordinate in `S.below F`, and the `n`-th support contains at least `n`
+coordinates below the cut. -/
+private lemma BlockSupply.prefixes_card {H : AddSubgroup (Vec ι)} (S : BlockSupply H)
+    (F : Finset ι) :
+    ∃ p : ℕ → Vec ι, (∀ n, p n ∈ H) ∧ (∀ n, Disjoint F (p n).support) ∧
+      StrictMono (fun n ↦ (p n).support) ∧ (∀ n, n ≤ (S.below (p n).support).card) ∧
+      ∀ n, ∀ a ∈ S.below F, ∀ b ∈ (p n).support, a < b := by
+  classical
+  choose z hz hd hn ho using S.next
+  let p : ℕ → Vec ι := Nat.rec 0 (fun _ y ↦ y + z (F ∪ y.support))
+  have hdF (n : ℕ) := (Finset.disjoint_union_left.1 (hd (F ∪ (p n).support))).1
+  have hdP (n : ℕ) := (Finset.disjoint_union_left.1 (hd (F ∪ (p n).support))).2
+  have hstep (n : ℕ) : (p (n + 1)).support = (p n).support ∪ (z (F ∪ (p n).support)).support :=
+    Finsupp.support_add_eq (hdP n)
+  have hmono : StrictMono (fun n ↦ (p n).support) := by
+    apply strictMono_nat_of_lt_succ
+    intro n
+    rw [hstep]
+    refine Finset.ssubset_iff_subset_ne.2 ⟨subset_union_left, ?_⟩
+    obtain ⟨a, ha, _⟩ := hn (F ∪ (p n).support)
+    intro he
+    exact Finset.disjoint_left.1 (hdP n) (he ▸ mem_union_right (p n).support ha) ha
+  refine ⟨p, ?_, ?_, hmono, ?_, ?_⟩
+  · intro n
+    induction n with
+    | zero => exact H.zero_mem
+    | succ n ih => exact H.add_mem ih (hz _)
+  · intro n
+    induction n with
+    | zero => simp [p]
+    | succ n ih => rw [hstep, Finset.disjoint_union_right]; exact ⟨ih, hdF n⟩
+  · intro n
+    induction n with
+    | zero => exact Nat.zero_le _
+    | succ n ih =>
+      obtain ⟨c, hc, hl⟩ := hn (F ∪ (p n).support)
+      rw [hstep, S.below_union, card_union_of_disjoint
+        ((hdP n).mono (S.below_subset _) (S.below_subset _))]
+      have := card_pos.2 (show (S.below (z (F ∪ (p n).support)).support).Nonempty from
+        ⟨c, S.mem_below.2 ⟨hc, hl⟩⟩)
+      omega
+  · intro n
+    induction n with
+    | zero => simp [p]
+    | succ n ih =>
+      intro a ha b hb
+      rw [hstep] at hb
+      rcases mem_union.1 hb with hb | hb
+      · exact ih a ha b hb
+      · exact ho _ a (mem_union_left _ (S.mem_below.1 ha).1) (S.mem_below.1 ha).2 b hb
+
 /-- Accumulate a block with at least `n` coordinates below the cut, all above the old lower
 coordinates, and with its entire support disjoint from the old support. -/
 private lemma BlockSupply.grow {H : AddSubgroup (Vec ι)} (S : BlockSupply H)
     (F : Finset ι) (n : ℕ) : ∃ z ∈ H, Disjoint F z.support ∧ n ≤ (S.below z.support).card ∧
       ∀ a ∈ S.below F, ∀ b ∈ z.support, a < b := by
-  classical
-  induction n with
-  | zero => exact ⟨0, H.zero_mem, by simp, Nat.zero_le _, by simp⟩
-  | succ n ih =>
-    obtain ⟨y, hy, hdy, hcy, hoy⟩ := ih
-    obtain ⟨z, hz, hdz, ⟨c, hc, hl⟩, hoz⟩ := S.next (F ∪ y.support)
-    obtain ⟨hdF, hdY⟩ := Finset.disjoint_union_left.1 hdz
-    refine ⟨y + z, H.add_mem hy hz, ?_, ?_, ?_⟩ <;> rw [Finsupp.support_add_eq hdY]
-    · exact Finset.disjoint_union_right.2 ⟨hdy, hdF⟩
-    · rw [S.below_union, card_union_of_disjoint
-        (hdY.mono (S.below_subset _) (S.below_subset _))]
-      have := card_pos.2 (show (S.below z.support).Nonempty from ⟨c, S.mem_below.2 ⟨hc, hl⟩⟩)
-      omega
-    · intro a ha b hb
-      rcases mem_union.1 hb with hb | hb
-      · exact hoy a ha b hb
-      · exact hoz a (mem_union_left _ (S.mem_below.1 ha).1) (S.mem_below.1 ha).2 b hb
+  obtain ⟨p, hp, hdis, -, hcard, hord⟩ := S.prefixes_card F
+  exact ⟨p n, hp n, hdis n, hcard n, hord n⟩
 
 end DisjointBlocks
 
@@ -378,39 +417,8 @@ private lemma BlockSupply.prefixes (S : BlockSupply H) (F : Finset ι) :
     ∃ p : ℕ → Vec ι, (∀ n, p n ∈ H) ∧ (∀ n, Disjoint F (p n).support) ∧
       StrictMono (fun n ↦ (p n).support) ∧
       ∀ n, ∀ a ∈ S.below F, ∀ b ∈ (p n).support, a < b := by
-  classical
-  choose z hz hd hn ho using S.next
-  let p : ℕ → Vec ι := Nat.rec 0 (fun _ y ↦ y + z (F ∪ y.support))
-  have hdF (n : ℕ) := (Finset.disjoint_union_left.1 (hd (F ∪ (p n).support))).1
-  have hdP (n : ℕ) := (Finset.disjoint_union_left.1 (hd (F ∪ (p n).support))).2
-  have hstep (n : ℕ) : (p (n + 1)).support = (p n).support ∪ (z (F ∪ (p n).support)).support :=
-    Finsupp.support_add_eq (hdP n)
-  have hmono : StrictMono (fun n ↦ (p n).support) := by
-    apply strictMono_nat_of_lt_succ
-    intro n
-    rw [hstep]
-    refine Finset.ssubset_iff_subset_ne.2 ⟨subset_union_left, ?_⟩
-    obtain ⟨a, ha, _⟩ := hn (F ∪ (p n).support)
-    intro he
-    exact Finset.disjoint_left.1 (hdP n) (he ▸ mem_union_right (p n).support ha) ha
-  refine ⟨p, ?_, ?_, hmono, ?_⟩
-  · intro n
-    induction n with
-    | zero => exact H.zero_mem
-    | succ n ih => exact H.add_mem ih (hz _)
-  · intro n
-    induction n with
-    | zero => simp [p]
-    | succ n ih => rw [hstep, Finset.disjoint_union_right]; exact ⟨ih, hdF n⟩
-  · intro n
-    induction n with
-    | zero => simp [p]
-    | succ n ih =>
-      intro a ha b hb
-      rw [hstep] at hb
-      rcases mem_union.1 hb with hb | hb
-      · exact ih a ha b hb
-      · exact ho _ a (mem_union_left _ (S.mem_below.1 ha).1) (S.mem_below.1 ha).2 b hb
+  obtain ⟨p, hp, hdis, hmono, -, hord⟩ := S.prefixes_card F
+  exact ⟨p, hp, hdis, hmono, hord⟩
 
 /-- A forbidden point of large rank can appear in at most one of closely spaced nested supports.
 With one more candidate than forbidden points, some support avoids them all. -/
@@ -707,36 +715,19 @@ private lemma exists_color_in_coset [WellFoundedLT ι] (H : AddSubgroup (Vec ι)
     change a ∈ M ↔ a ∈ _
     simp only [L₀, L₁, L₂, L₃, mem_union, mem_inter, ← and_or_left]
     exact ⟨fun h ↦ ⟨h, by simpa only [T, A₂, A₁, A₀, mem_union] using hfwd h⟩, And.left⟩
-  have hsort₀₁ : (L₀ ∪ L₁).sort = L₀.sort ++ L₁.sort := by
+  have hsplit {A B : Finset ι} (hA : A ⊆ A₂) (hord : ∀ a ∈ S.below A, ∀ b ∈ B, a < b) :
+      (M ∩ A ∪ M ∩ B).sort = (M ∩ A).sort ++ (M ∩ B).sort := by
     apply sort_union_of_lt
     intro a ha b hb
-    have ⟨ham, hax⟩ := mem_inter.1 ha
-    exact hyo a (S.mem_below.2 ⟨hax, hupper a (h₁₂ (h₀₁ hax)) ham⟩) b (mem_inter.1 hb).2
+    have ⟨haM, haA⟩ := mem_inter.1 ha
+    exact hord a (S.mem_below.2 ⟨haA, hupper a (hA haA) haM⟩) b (mem_inter.1 hb).2
+  have hL₁ : L₀ ∪ L₁ = M ∩ A₁ := (inter_union_distrib_left _ _ _).symm
+  have hL₂ : (L₀ ∪ L₁) ∪ L₂ = M ∩ A₂ := by rw [hL₁]; exact (inter_union_distrib_left _ _ _).symm
+  have hsort₀₁ : (L₀ ∪ L₁).sort = L₀.sort ++ L₁.sort := hsplit (h₀₁.trans h₁₂) hyo
   have hsort₁₂ : ((L₀ ∪ L₁) ∪ L₂).sort = (L₀ ∪ L₁).sort ++ L₂.sort := by
-    apply sort_union_of_lt
-    intro a ha b hb
-    have ha₁ : a ∈ A₁ := by
-      rcases mem_union.1 ha with ha | ha
-      · exact mem_union_left _ (mem_inter.1 ha).2
-      · exact mem_union_right _ (mem_inter.1 ha).2
-    have haM : a ∈ M := by
-      rcases mem_union.1 ha with ha | ha <;> exact (mem_inter.1 ha).1
-    exact hzo a (S.mem_below.2 ⟨ha₁, hupper a (h₁₂ ha₁) haM⟩) b (mem_inter.1 hb).2
+    rw [hL₁]; exact hsplit h₁₂ hzo
   have hsort₂₃ : (((L₀ ∪ L₁) ∪ L₂) ∪ L₃).sort = ((L₀ ∪ L₁) ∪ L₂).sort ++ L₃.sort := by
-    apply sort_union_of_lt
-    intro a ha b hb
-    have ha₂ : a ∈ A₂ := by
-      rcases mem_union.1 ha with ha | ha
-      · apply mem_union_left
-        rcases mem_union.1 ha with ha | ha
-        · exact mem_union_left _ (mem_inter.1 ha).2
-        · exact mem_union_right _ (mem_inter.1 ha).2
-      · exact mem_union_right _ (mem_inter.1 ha).2
-    have haM : a ∈ M := by
-      rcases mem_union.1 ha with ha | ha
-      · rcases mem_union.1 ha with ha | ha <;> exact (mem_inter.1 ha).1
-      · exact (mem_inter.1 ha).1
-    exact hwo a (S.mem_below.2 ⟨ha₂, hupper a ha₂ haM⟩) b (mem_inter.1 hb).2
+    rw [hL₂]; exact hsplit Subset.rfl hwo
   have hsort : M.sort = ((L₀.sort ++ L₁.sort) ++ L₂.sort) ++ L₃.sort := by
     rw [hM, hsort₂₃, hsort₁₂, hsort₀₁]
   let l := L₀.sort.map x ++ L₁.sort.map y

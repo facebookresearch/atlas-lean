@@ -352,16 +352,24 @@ private theorem simple_g : IsSimpleGroup groupG := by
 private def boundedOrder {M : Type*} [Monoid M] [DecidableEq M] (x : M) (bound : ℕ) : ℕ :=
   ((List.range' 1 bound).find? fun k => decide (x ^ k = 1)).getD 0
 
-private theorem boundedOrder_spec {M : Type*} [Monoid M] [DecidableEq M] (x : M) (bound : ℕ)
-    (h : boundedOrder x bound ≠ 0) : orderOf x = boundedOrder x bound := by
-  unfold boundedOrder at *
-  cases he : (List.range' 1 bound).find? (fun k => decide (x ^ k = 1)) with
+/-- For an element `x` of a monoid and a Boolean test `P` with `P k = true ↔ x ^ k = 1` for
+every `k`: if the search of `1, …, bound` for `P` succeeds (its `getD 0` result is nonzero),
+then the first `n` found is the order of `x`. -/
+private theorem orderOf_eq_find?_range' {M : Type*} [Monoid M] (x : M) (P : ℕ → Bool) (bound : ℕ)
+    (hP : ∀ k, P k = true ↔ x ^ k = 1) (h : ((List.range' 1 bound).find? P).getD 0 ≠ 0) :
+    orderOf x = ((List.range' 1 bound).find? P).getD 0 := by
+  cases he : (List.range' 1 bound).find? P with
   | none => simp [he] at h
   | some n =>
     obtain ⟨hp, hn, hmin⟩ := List.find?_range'_eq_some.mp he
     simp only [List.mem_range'_1] at hn
-    exact (orderOf_eq_iff hn.1).mpr ⟨of_decide_eq_true hp, fun m hmn hm => by
-      simpa using hmin m hm hmn⟩
+    refine (orderOf_eq_iff hn.1).mpr ⟨(hP n).mp hp, fun m hmn hpos hm => ?_⟩
+    simpa [(hP m).mpr hm] using hmin m hpos hmn
+
+private theorem boundedOrder_spec {M : Type*} [Monoid M] [DecidableEq M] (x : M) (bound : ℕ)
+    (h : boundedOrder x bound ≠ 0) : orderOf x = boundedOrder x bound := by
+  exact orderOf_eq_find?_range' x (fun k => decide (x ^ k = 1)) bound
+    (fun k => decide_eq_true_iff) h
 
 -- The three coordinates recovered by coords show that 27, 0 and 3 form a base:
 -- only the identity in the group fixes all three points.
@@ -394,18 +402,8 @@ private theorem order_short (flip : Bool) (i : Fin 27) (j : Fin 8) :
     · exact w_mem
   have hg : g ∈ groupG := groupG.mul_mem hflip (groupG.mul_mem (u_mem _) (t_mem _))
   have h : shortOrder flip i j ≠ 0 := (by decide +kernel : ∀ f i j, shortOrder f i j ≠ 0) flip i j
-  unfold shortOrder at h ⊢
-  change orderOf g = ((List.range' 1 12).find? fun n => fixesBase (g ^ n)).getD 0
-  cases he : (List.range' 1 12).find? (fun n => fixesBase (g ^ n)) with
-  | none => exact (h (by exact congrArg (·.getD 0) he)).elim
-  | some n =>
-    obtain ⟨hp, hn, hmin⟩ := List.find?_range'_eq_some.mp he
-    simp only [List.mem_range'_1] at hn
-    apply (orderOf_eq_iff hn.1).mpr
-    refine ⟨(fixesBase_iff (groupG.pow_mem hg n)).mp hp, ?_⟩
-    intro m hm hpos hpow
-    have hf := (fixesBase_iff (groupG.pow_mem hg m)).mpr hpow
-    simpa [hf] using hmin m hpos hm
+  exact orderOf_eq_find?_range' g (fun n => fixesBase (g ^ n)) 12
+    (fun k => fixesBase_iff (groupG.pow_mem hg k)) h
 
 private def formOrder (c : Coord) : ℕ :=
   if h : c.1.val < 27 then shortOrder true (uProd c.2.1 (tAct c.2.2 ⟨c.1.val, h⟩)) c.2.2
