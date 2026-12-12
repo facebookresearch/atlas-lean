@@ -27,11 +27,22 @@ import Mathlib.Tactic.Ring
 
 Virus-to-cell and cell-to-cell transmission with logistic proliferation.
 
-This module defines the model parameters (`Params`), the admissibility predicate
-(`Admissible`), the age-dependent infectivity, the threshold quantities `P` and `Q`,
-the total and infectivity-weighted infected loads, and the (positive) equilibrium
-predicates. The main result is `exists_unique_positive_equilibrium_iff_Q_pos`: for
-admissible parameters, with `P = N β₁ + c β₂` and `Q = K P (Λ P + c (r - μ)) - c² r`,
+The model is defined by the following declarations:
+
+- `WantedExt.Biology.InfectionAgeHIVEquilibriumWanted.Params`
+- `WantedExt.Biology.InfectionAgeHIVEquilibriumWanted.Params.Admissible`
+- `WantedExt.Biology.InfectionAgeHIVEquilibriumWanted.Params.infectivity`
+- `WantedExt.Biology.InfectionAgeHIVEquilibriumWanted.Params.P`
+- `WantedExt.Biology.InfectionAgeHIVEquilibriumWanted.Params.Q`
+- `WantedExt.Biology.InfectionAgeHIVEquilibriumWanted.Params.totalLoad`
+- `WantedExt.Biology.InfectionAgeHIVEquilibriumWanted.Params.weightedLoad`
+- `WantedExt.Biology.InfectionAgeHIVEquilibriumWanted.Params.IsEquilibrium`
+- `WantedExt.Biology.InfectionAgeHIVEquilibriumWanted.Params.IsPositiveEquilibrium`
+
+## Main results
+
+`WantedExt.Biology.InfectionAgeHIVEquilibriumWanted.exists_unique_positive_equilibrium_iff_Q_pos`:
+For admissible parameters, with `P = N β₁ + c β₂` and `Q = K P (Λ P + c (r - μ)) - c² r`,
 a positive equilibrium exists if and only if `Q > 0`; it is then unique, with
 `T̄ = c / P`, `∫ ī = Q / (P (K (N σ β₁ + c β₂) + c r))`, `V̄ = N σ / c · ∫ ī`, and an
 age profile proportional to `e^{-σa}` on `[0, ∞)`. Uniqueness of the age profile is on
@@ -39,7 +50,16 @@ the physical age domain `[0, ∞)`; the profile is unconstrained at negative age
 proof shows the age profile is exponential from the steady transport equation,
 evaluates the total load from the exponential integral and the weighted load with the
 infectivity normalization `β⋆ = σ e^{στ}`, and solves the stationary `T` and `V`
-equations.
+equations. The private proof lemmas are
+`WantedExt.Biology.InfectionAgeHIVEquilibriumWanted.P_pos`,
+`WantedExt.Biology.InfectionAgeHIVEquilibriumWanted.denomA_pos`,
+`WantedExt.Biology.InfectionAgeHIVEquilibriumWanted.expForm_of_hasDerivAt`,
+`WantedExt.Biology.InfectionAgeHIVEquilibriumWanted.aeEq_infectivity`,
+`WantedExt.Biology.InfectionAgeHIVEquilibriumWanted.totalLoad_of_expForm`,
+`WantedExt.Biology.InfectionAgeHIVEquilibriumWanted.weightedLoad_of_expForm`,
+`WantedExt.Biology.InfectionAgeHIVEquilibriumWanted.values_of_posEq`,
+`WantedExt.Biology.InfectionAgeHIVEquilibriumWanted.mkPosEq`, and
+`WantedExt.Biology.InfectionAgeHIVEquilibriumWanted.exists_of_Q_pos`.
 
 Sources: X. Zhang, Z. Liu, "Bifurcation Analysis of an Age Structured HIV Infection Model
 with Both Virus-to-Cell and Cell-to-Cell Transmissions", Int. J. Bifurcation Chaos 28
@@ -129,12 +149,14 @@ end Params
 
 open Params
 
-/-- The combined transmission rate `P = N β₁ + c β₂` is positive for admissible
+/-- `WantedExt.Biology.InfectionAgeHIVEquilibriumWanted.P_pos`.
+The combined transmission rate `P = N β₁ + c β₂` is positive for admissible
 parameters. -/
 private theorem P_pos (q : Params) (hq : q.Admissible) : 0 < P q :=
   add_pos (mul_pos hq.burst_pos hq.betaV_pos) (mul_pos hq.clear_pos hq.betaC_pos)
 
-/-- The denominator factor `K (N σ β₁ + c β₂) + c r` is positive for admissible
+/-- `WantedExt.Biology.InfectionAgeHIVEquilibriumWanted.denomA_pos`.
+The denominator factor `K (N σ β₁ + c β₂) + c r` is positive for admissible
 parameters. -/
 private theorem denomA_pos (q : Params) (hq : q.Admissible) :
     0 < q.capacity * (q.burst * q.deathI * q.betaV + q.clear * q.betaC) +
@@ -143,7 +165,8 @@ private theorem denomA_pos (q : Params) (hq : q.Admissible) :
     (mul_pos (mul_pos hq.burst_pos hq.deathI_pos) hq.betaV_pos)
     (mul_pos hq.clear_pos hq.betaC_pos))) (mul_pos hq.clear_pos hq.prolif_pos)
 
-/-- Solutions of `i' = -σ i` on `(0, ∞)` that are continuous on `[0, ∞)` are
+/-- `WantedExt.Biology.InfectionAgeHIVEquilibriumWanted.expForm_of_hasDerivAt`.
+Solutions of `i' = -σ i` on `(0, ∞)` that are continuous on `[0, ∞)` are
 exponential: `i a = i 0 * e^{-σa}` for `a ≥ 0`. The weighted profile
 `i(a) e^{σa}` has zero derivative on `(0, ∞)`, hence is constant there, and the
 exponential form extends to `a = 0` by continuity. -/
@@ -202,7 +225,8 @@ private theorem expForm_of_hasDerivAt (q : Params) (i : ℝ → ℝ)
   intro a ha
   rw [hEqIci a ha, hg1]
 
-/-- If `i a = C e^{-σa}` for `a ≥ 0`, then on `(0, ∞)` the weighted profile `β(a) * i(a)`
+/-- `WantedExt.Biology.InfectionAgeHIVEquilibriumWanted.aeEq_infectivity`.
+If `i a = C e^{-σa}` for `a ≥ 0`, then on `(0, ∞)` the weighted profile `β(a) * i(a)`
 agrees almost everywhere with the indicator of `(τ, ∞)` times `β⋆ C e^{-σa}`
 (they differ at most at `a = τ`). -/
 private theorem aeEq_infectivity (q : Params) (C : ℝ) (i : ℝ → ℝ)
@@ -231,7 +255,8 @@ private theorem aeEq_infectivity (q : Params) (C : ℝ) (i : ℝ → ℝ)
       Set.indicator_of_notMem hmem _
     rw [hβ, hG, zero_mul]
 
-/-- For `σ > 0` and an exponential profile `i a = C * e^{-σa}` on `[0, ∞)`, the total
+/-- `WantedExt.Biology.InfectionAgeHIVEquilibriumWanted.totalLoad_of_expForm`.
+For `σ > 0` and an exponential profile `i a = C * e^{-σa}` on `[0, ∞)`, the total
 infected load is `C / σ`. -/
 private theorem totalLoad_of_expForm (q : Params) (C : ℝ) (i : ℝ → ℝ)
     (hσ : 0 < q.deathI) (hform : ∀ a, 0 ≤ a → i a = C * Real.exp (-q.deathI * a)) :
@@ -247,7 +272,8 @@ private theorem totalLoad_of_expForm (q : Params) (C : ℝ) (i : ℝ → ℝ)
   rw [setIntegral_congr_ae measurableSet_Ioi hcongr, integral_const_mul, hbase, hval]
   ring
 
-/-- For admissible parameters (so `σ > 0`, `τ > 0` and `β⋆ = σ e^{στ}`) and a profile
+/-- `WantedExt.Biology.InfectionAgeHIVEquilibriumWanted.weightedLoad_of_expForm`.
+For admissible parameters (so `σ > 0`, `τ > 0` and `β⋆ = σ e^{στ}`) and a profile
 `i a = C e^{-σa}` on `[0, ∞)`, the infectivity-weighted load equals `C`. -/
 private theorem weightedLoad_of_expForm (q : Params) (hq : q.Admissible) (C : ℝ)
     (i : ℝ → ℝ)
@@ -273,7 +299,8 @@ private theorem weightedLoad_of_expForm (q : Params) (hq : q.Admissible) (C : �
   rw [setIntegral_congr_ae measurableSet_Ioi hFG, setIntegral_indicator measurableSet_Ioi,
     hinter, integral_const_mul, hbase, hβ, hfin, hexp, mul_one]
 
-/-- For admissible parameters, every positive equilibrium takes the stated values:
+/-- `WantedExt.Biology.InfectionAgeHIVEquilibriumWanted.values_of_posEq`.
+For admissible parameters, every positive equilibrium takes the stated values:
 `T = c / P`, the total load `Q / (P (K (N σ β₁ + c β₂) + c r))`, `V = N σ / c` times
 that load, and an exponential age profile. -/
 private theorem values_of_posEq (q : Params) (hq : q.Admissible) (T V : ℝ) (i : ℝ → ℝ)
@@ -340,7 +367,8 @@ private theorem values_of_posEq (q : Params) (hq : q.Admissible) (T V : ℝ) (i 
     exact (mul_div_cancel_right₀ _ hden).symm
   exact ⟨hTval, hLformula, hVval, i 0, hCpos, hformC⟩
 
-/-- For admissible parameters with `Q > 0`, the stated values form a positive
+/-- `WantedExt.Biology.InfectionAgeHIVEquilibriumWanted.mkPosEq`.
+For admissible parameters with `Q > 0`, the stated values form a positive
 equilibrium, with the exponential profile `C₀ e^{-σa}`. -/
 private theorem mkPosEq (q : Params) (hq : q.Admissible) (L₀ C₀ : ℝ)
     (hL₀ : L₀ = Q q / (P q * (q.capacity *
@@ -446,7 +474,8 @@ private theorem mkPosEq (q : Params) (hq : q.Admissible) (L₀ C₀ : ℝ)
   · rw [hload]
     exact hL₀pos
 
-/-- A positive equilibrium exists when `Q > 0`. -/
+/-- `WantedExt.Biology.InfectionAgeHIVEquilibriumWanted.exists_of_Q_pos`.
+A positive equilibrium exists when `Q > 0`. -/
 private theorem exists_of_Q_pos (q : Params) (hq : q.Admissible) (hQ : Q q > 0) :
     ∃ T V i, IsPositiveEquilibrium q T V i :=
   ⟨_, _, _, mkPosEq q hq _ _ rfl rfl hQ⟩
