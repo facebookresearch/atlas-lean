@@ -82,8 +82,9 @@ private theorem unique_solution {E : Type*} [NormedAddCommGroup E] [NormedSpace 
 has a flow for all positive and negative times. Each trajectory starts at its given point,
 has the prescribed velocity, and the time maps satisfy the additive flow law.
 
-Sources: G. Teschl, *Ordinary Differential Equations and Dynamical Systems*, §2.4
-(continuation of a solution that stays in a compact set over a finite time interval). -/
+Sources: G. Teschl, *Ordinary Differential Equations and Dynamical Systems*, Graduate Studies
+in Mathematics 140, American Mathematical Society (2012), §2.6, Corollary 2.15 (continuation
+of a solution that stays in a compact set over a finite time interval). -/
 theorem exists_global_flow_of_bounded {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [FiniteDimensional ℝ E] {F : E → E} (hF : LocallyLipschitz F) {B : ℝ}
     (hbound : ∀ x, ‖F x‖ ≤ B) : ∃ φ : ℝ → E → E, (∀ x, φ 0 x = x) ∧
