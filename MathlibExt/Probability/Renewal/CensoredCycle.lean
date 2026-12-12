@@ -37,13 +37,13 @@ noncomputable def markedTotal {Ω : Type*} (X : ℕ → Ω → ℝ) (z : ℕ × 
 private theorem mark_mean {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} (X : ℕ → Ω → ℝ)
     (h : ∀ i, Integrable (X i) μ) (hid : ∀ i, IdentDistrib (X (i + 1)) (X 1) μ μ) (n : ℕ) :
     (∫ ω, markedTotal X (n, ω) ∂μ) = (n : ℝ) * μ[X 1] + μ[X 0] := by
-  unfold markedTotal
+  change (∫ ω, ∑ i ∈ range (n + 1), X i ω ∂μ) = _
   rw [integral_finsetSum _ (fun i _ ↦ h i), sum_range_succ']
   simp only [fun i ↦ (hid i).integral_eq, sum_const, card_range, nsmul_eq_mul]
 
 private theorem mark_square {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
     (X : ℕ → Ω → ℝ) (h : ∀ i, MemLp (X i) 2 μ)
-    (hi : ∀ i j, i ≠ j → IndepFun (X i) (X j) μ) (hd : ∀ i, IdentDistrib (X (i+1)) (X 1) μ μ)
+    (hi : ∀ i j, i ≠ j → IndepFun (X i) (X j) μ) (hd : ∀ i, IdentDistrib (X (i + 1)) (X 1) μ μ)
     (hc : μ[X 1] = 0) (n : ℕ) :
     (∫ ω, (markedTotal X (n, ω)) ^ 2 ∂μ) = n * Var[X 1; μ] + (∫ ω, (X 0 ω) ^ 2 ∂μ) := by
   let s := range (n + 1)
@@ -97,6 +97,7 @@ private theorem tail_ratio {ν : Measure ℕ} [IsProbabilityMeasure ν]
     simpa using (tendsto_const_nhds (x := a)).add (hz.mul_const b)
   refine ((H a b).div (H c d) hc).congr fun k ↦ ?_
   rw [law, law]
+  change (a + W k / U k * b) / (c + W k / U k * d) = _
   have hu := (pos k).ne'
   rw [show a + W k / U k * b = (U k * a + W k * b) / U k by field_simp [hu]; ring,
     show c + W k / U k * d = (U k * c + W k * d) / U k by field_simp [hu]; ring]
@@ -135,15 +136,15 @@ theorem censored_transport {Ω : Type*} [MeasurableSpace Ω] {ν : Measure ℕ} 
       (2 * ∫ z in {z : ℕ × Ω | k < z.1}, markedTotal T z ∂ν.prod μ)) atTop
       (𝓝 (Var[R 1; μ] / (2 * μ[T 1]))) := by
   intro T M v R it im ir
-  have dt (i) : IdentDistrib (T (i+1)) (T 1) μ μ := (hD i).comp measurable_fst
-  have dm (i) : IdentDistrib (M (i+1)) (M 1) μ μ := (hD i).comp measurable_snd
+  have dt (i) : IdentDistrib (T (i + 1)) (T 1) μ μ := (hD i).comp measurable_fst
+  have dm (i) : IdentDistrib (M (i + 1)) (M 1) μ μ := (hD i).comp measurable_snd
   have mt := mark_mean T (fun i ↦ (ht i).integrable (by norm_num)) dt
   have mm := mark_mean M (fun i ↦ (hm i).integrable (by norm_num)) dm
   have rg : Measurable (fun z : ℝ × ℝ ↦ z.2 - v * z.1) := by fun_prop
   have r₀ : μ[R 1] = 0 := by
     change (∫ ω, M 1 ω - v * T 1 ω ∂μ) = 0
-    rw [integral_sub ((hm 1).integrable (by norm_num)) (((ht 1).integrable (by norm_num)).const_mul v),
-      integral_const_mul]
+    rw [integral_sub ((hm 1).integrable (by norm_num))
+      (((ht 1).integrable (by norm_num)).const_mul v), integral_const_mul]
     exact sub_eq_zero.mpr (div_mul_cancel₀ _ hp.ne').symm
   have mr := mark_square R (fun i ↦ (hm i).sub ((ht i).const_mul v))
     (fun i j hij ↦ (hI i j hij).comp rg rg) (fun i ↦ (hD i).comp rg) r₀
@@ -156,7 +157,8 @@ theorem censored_transport {Ω : Type*} [MeasurableSpace Ω] {ν : Measure ℕ} 
       μ[T 1] μ[T 0] hp.ne').div_const 2
     convert h using 1
     · funext k
-      simp only [integrated_tail ir, integrated_tail it, er, mr, mt]
+      rw [integrated_tail ir k, integrated_tail it k]
+      simp only [er, mr, mt]
       ring
     · congr 1
       ring

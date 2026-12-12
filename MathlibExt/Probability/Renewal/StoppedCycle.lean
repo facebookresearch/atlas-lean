@@ -33,8 +33,7 @@ Sources:
 noncomputable def total {Ω : Type*} (K : Ω → ℕ) (X : ℕ → Ω → ℝ) (ω : Ω) : ℝ :=
   ∑ i ∈ Finset.range (K ω), X i ω
 
-/-- For a constant speed `v` and square-integrable time `T` and reward `M` on a probability
-space, the variance of `M - v T` is `v² Var(T) + Var(M) - 2 v Cov(T,M)`.
+/-- For a constant speed `v` and square-integrable time `T` and reward `M` under a finite measure, the variance of `M - v T` is `v² Var(T) + Var(M) - 2 v Cov(T,M)`.
 
 Sources:
 - Klobusicky, Fricks and Kramer, [§5.2, (77), (79)](https://arxiv.org/abs/2007.02169). -/
