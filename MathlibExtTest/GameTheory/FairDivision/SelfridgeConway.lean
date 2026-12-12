@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.GameTheory.FairDivision.SelfridgeConway
+import MathlibExt.GameTheory.FairDivision.SelfridgeConwayIntervals
 public import MathlibExtTest.GameTheory.FairDivision.CutAndChoose
 import MathlibExtTest.GameTheory.FairDivision.SelfridgeConwayCuts
 import MathlibExtTest.GameTheory.FairDivision.SelfridgeConwayTrim
@@ -507,5 +508,117 @@ theorem run_cut_provenance (V : Fin 3 → RWValuation) (ρ : Run) (h : ρ.IsLega
   exact ⟨hc1, hc2,
     fun hT => trimPoint_eq_cut_of_lt (V 1) (cutterPieces_isOrdered V) le_rfl le_rfl hk hT,
     fun hT => trimPoint_of_not_lt (V 1) _ _ hT, hs1, hs2⟩
+
+/-! ### Actual cut calls and shared interval ownership -/
+
+-- A trimmer tie issues precisely the two initial calls, not three more
+-- queries with repeated answers. The empty scrap slots do not count as cells.
+example : ((canonicalRun profileA).cutTrace profileA).map CutCall.agent = [0, 0] ∧
+    ((canonicalRun profileA).cutTrace profileA).length = 2 ∧
+    ((canonicalRun profileA).nonemptySegments profileA).card ≤ 3 := by
+  have hn : ¬ Trims profileA (canonicalRun profileA).top := not_trims_profileA _
+  refine ⟨?_, ?_, ?_⟩
+  · simp [Run.cutTrace, hn, trisectCalls]
+  · rw [Run.length_cutTrace, ite_eq_right hn]
+  · simpa only [ite_eq_right hn] using (canonicalRun_isLegal profileA).card_nonemptySegments_le
+
+-- The trimmer receives the trimmed piece. The chooser makes the final
+-- pair of calls and the trim itself is counted separately in its position.
+example : (runB.cutTrace profileB).map CutCall.agent = [0, 0, 1, 2, 2] ∧
+    (runB.cutTrace profileB).map CutCall.answer = [1 / 3, 2 / 3, 5 / 6, 8 / 9, 17 / 18] ∧
+    (scraps profileB runB.top).Nonempty := by
+  have hT : Trims profileB runB.top := trims_profileB
+  have hL := canonicalRun_isLegal profileB
+  rw [canonicalRun_profileB] at hL
+  refine ⟨?_, ?_, hL.trims_iff_scraps_nonempty.mp hT⟩
+  · simp [Run.cutTrace, hT, trisectCalls]
+    rfl
+  · rw [runB.cutTrace_answers, ite_eq_left hT]
+    change [(cutterPieces profileB).x₁, (cutterPieces profileB).x₂, trimCut profileB 2,
+      (scrapPieces profileB 2 0).x₁, (scrapPieces profileB 2 0).x₂] = _
+    rw [cutterPieces_profileB, trimCut_profileB, scrapPieces_profileB]
+    rfl
+
+-- A full strict-trim trace distinguishes starting the second query at the
+-- first answer from restarting at the left endpoint.
+example : (runB.cutTrace profileB).map CutCall.start = [0, 1 / 3, 2 / 3, 5 / 6, 8 / 9] ∧
+    (runB.cutTrace profileB).map CutCall.target = [1 / 3, 1 / 3, 1 / 3, 1 / 18, 1 / 18] := by
+  have hT : Trims profileB runB.top := trims_profileB
+  simp only [Run.cutTrace, ite_eq_left hT, List.map_append, List.map_cons]
+  change [0, (cutterPieces profileB).x₁, (cutterPieces profileB).left 2, trimCut profileB 2,
+    (scrapPieces profileB 2 0).x₁] = _ ∧
+    [(profileB 0).eval 0 1 / 3, (profileB 0).eval 0 1 / 3,
+     runnerUp (trimmerValues profileB) 2, unif.eval (trimCut profileB 2) 1 / 3,
+     unif.eval (trimCut profileB 2) 1 / 3] = _
+  rw [cutterPieces_profileB, trimCut_profileB, scrapPieces_profileB, trimmerValues_profileB,
+    (profileB 0).eval_zero_one, unif_eval (by norm_num : (0 : ℝ) ≤ 5 / 6) (by norm_num) le_rfl]
+  constructor
+  · rfl
+  · norm_num [runnerUp]
+
+-- All six slots in the strict-trim fixture are nonempty, so this example
+-- attains the interval-cell bound before any optional merging.
+example : (runB.nonemptySegments profileB).card = 6 := by
+  classical
+  have hfull : runB.nonemptySegments profileB = Finset.univ := by
+    ext j
+    simp only [Run.nonemptySegments, Finset.mem_filter, Finset.mem_univ, true_and, iff_true]
+    rcases j with m | n
+    · change (stagePiece profileB 2 m).Nonempty
+      rw [stagePiece_profileB]
+      fin_cases m <;> norm_num [Set.nonempty_Ioc, Set.nonempty_Icc]
+    · change (runB.scrapPiece profileB n).Nonempty
+      rw [runB_scrapPiece]
+      fin_cases n <;> norm_num [Set.nonempty_Ioc]
+  rw [hfull]
+  simp
+
+-- The chooser receives the trimmed piece in this profile, so the trimmer
+-- makes both scrap cuts. The trim target is the runner-up value 1/6, not
+-- the discarded value 1/2. The cutter envies a scrap, not its owner's share.
+example : (runC.cutTrace profileC).map CutCall.agent = [0, 0, 1, 1, 1] ∧
+    ((runC.cutTrace profileC)[2]?).map CutCall.target = some (1 / 6) ∧
+    IsEnvyFree profileC (runC.allocation profileC) ∧
+    rightHalf.measure.real (runC.scrapPiece profileC (runC.scrapPick 0)) <
+      rightHalf.measure.real (runC.scrapPiece profileC (runC.scrapPick runC.recipient)) := by
+  have hT : Trims profileC runC.top := by
+    change Trims profileC 0
+    unfold Trims
+    rw [trimmerValues_profileC]
+    norm_num [runnerUp]
+  obtain ⟨hr, h0, _, _⟩ := runC_cutter_envies_scrap_only
+  refine ⟨?_, ?_, runC_isLegal.isEnvyFree_allocation, by rw [hr, h0]; norm_num⟩
+  · simp [Run.cutTrace, hT, trisectCalls]
+    rfl
+  · rw [Run.cutTrace, ite_eq_left hT]
+    change some (runnerUp (trimmerValues profileC) 0) = _
+    rw [trimmerValues_profileC]
+    norm_num [runnerUp]
+
+-- The last scrap is a genuine interval owned only by player 2. Assigning it
+-- to the scrap cutter instead would not satisfy the shared-partition theorem.
+example (i : Fin 3) : Ioc (1 / 2 : ℝ) (2 / 3) ⊆ runC.allocation profileC i ↔ i = 2 := by
+  classical
+  let s : Fin 3 ⊕ Fin 3 := .inr 2
+  have hcell : runC.segment profileC s = Ioc (1 / 2) (2 / 3) := by
+    change runC.scrapPiece profileC 2 = _
+    rw [runC_scrapPiece]
+    rfl
+  have hs : s ∈ runC.nonemptySegments profileC := by
+    apply Finset.mem_filter.mpr
+    exact ⟨Finset.mem_univ _, by rw [hcell]; exact nonempty_Ioc.mpr (by norm_num)⟩
+  have h2 : runC.segment profileC s ⊆ runC.allocation profileC 2 := subset_union_right
+  obtain ⟨j, _, hj⟩ := runC_isLegal.segment_existsUnique_owner ⟨s, hs⟩
+  rw [← hcell]
+  exact ⟨fun hi => (hj i hi).trans (hj 2 h2).symm, fun hi => hi.symm ▸ h2⟩
+
+-- Two queries can share exactly the same answer. For the right-half
+-- valuation, this nonempty interval is worthless and both calls return zero.
+example : trisectCalls profileC 0 0 (1 / 2) =
+    [⟨0, 0, 1 / 2, 0, 0⟩, ⟨0, 0, 1 / 2, 0, 0⟩] := by
+  apply trisectCalls_of_eval_zero profileC 0 (by norm_num : (0 : ℝ) ∈ Icc 0 1)
+  change rightHalf.eval 0 (1 / 2) = 0
+  rw [rightHalf_eval le_rfl (by norm_num) (by norm_num)]
+  norm_num
 
 end MathlibExtTest.GameTheory.FairDivision.SelfridgeConway
