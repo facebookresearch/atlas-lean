@@ -15,12 +15,13 @@ The same holds for $k$ pairs of binary words, and the matrix case follows from i
 
 - [Freeness of 13 pairs of words is undecidable](freeness-of-13-pairs-of-words-is-undecidable.md)
 - [Pairs of binary words embed into 3×3 natural matrices](embedding-pairs-of-words-into-natural-matrices.md)
+- The source's Theorem 7.21: an injective morphism from one semigroup to another gives a one-one reduction from $\mathrm{Free}(k)$ for the first to $\mathrm{Free}(k)$ for the second, which is what turns the embedding into the corollary. It has no page yet.
 
 ## Expansion
 
-In higher dimension fewer matrices suffice: the source's Corollary 8.3, which its published version numbers 8.6, states that $\mathrm{Free}(7+h)[\mathbb{N}^{6 \times 6}]$, $\mathrm{Free}(5+h)[\mathbb{N}^{9 \times 9}]$, $\mathrm{Free}(4+h)[\mathbb{N}^{12 \times 12}]$, $\mathrm{Free}(3+h)[\mathbb{N}^{18 \times 18}]$ and $\mathrm{Free}(2+h)[\mathbb{N}^{36 \times 36}]$ are undecidable for every $h \in \mathbb{N}$; it follows from this corollary and the dimension-trading theorem, and deserves its own page.
+The gap this breakdown leaves is on the page for the undecidability for pairs of words: the source's Corollary 7.9, that the correspondence problem is undecidable for seven pairs on Claus instances in the sense of its Definition 7.7, has no page, and the Claus page in the graph uses a different normal form. A page for the source's Theorem 7.21, which carries freeness along an injective morphism, is also missing, and is listed as a prose prerequisite above.
 
-Two steps behind the reduction are also unstated here: that accessibility in semi-Thue systems with three rules is undecidable, which the source takes from Matiyasevich and Sénizergues, and that the mixed modification of the correspondence problem is undecidable on Claus instances with seven pairs, which it takes from Halava, Harju and Hirvensalo. The Claus instances of the source's Definition 7.7 should also be related to the form used on the correspondence page linked above.
+Beyond the statement: in higher dimension fewer matrices suffice, by the source's Corollary 8.3, which its published version numbers 8.6, and which follows from that corollary and the dimension-trading theorem; it deserves its own page.
 
 ## Sources
 

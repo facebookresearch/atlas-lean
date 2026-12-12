@@ -4,7 +4,7 @@ An injective morphism carries the direct product of two free monoids into the mu
 
 **Lemma.** There exists an injective morphism from $\mathbb{W} \times \mathbb{W}$ to $\mathbb{N}^{3 \times 3}$, where $\mathbb{W} = \{0,1\}^*$.
 
-The source builds it from the binary-value map $\beta$ with $\beta(0) = 0$, $\beta(1) = 1$ and $\beta(uv) = \beta(u) + 2^{|u|}\beta(v)$, which reads a word as a binary expansion, and sends a pair $(u, v)$ to an upper triangular matrix whose diagonal carries the lengths as powers of two and whose remaining entries carry $\beta(u)$ and $\beta(v)$. A morphism here is a map preserving the product, so a set of pairs is a code exactly when its image is.
+The source builds it from the binary-value map $\beta$ with $\beta(0) = 0$, $\beta(1) = 1$ and $\beta(uv) = \beta(u) + 2^{|u|}\beta(v)$, which reads a word right to left as a binary numeral, and sends a pair $(u, v)$ to an upper triangular matrix whose diagonal carries the lengths as powers of two and whose remaining entries carry $\beta(u)$ and $\beta(v)$. A morphism here is a map preserving the product, so a set of pairs is a code exactly when its image is.
 
 ## Depends on
 
