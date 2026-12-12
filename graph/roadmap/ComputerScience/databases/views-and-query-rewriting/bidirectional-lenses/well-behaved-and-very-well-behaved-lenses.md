@@ -2,33 +2,27 @@
 
 A lens pairs a function extracting an abstract view from a concrete source with a function putting an edited view back into the source; the round-trip laws say that unchanged views change nothing and that edits are stored faithfully.
 
-Let $V$ be a set of views. A **lens** $l$ consists of a partial *get* function $l{\nearrow} : V \rightharpoonup V$ and a partial *putback* function $l{\searrow} : V \times V \rightharpoonup V$. Write $f(x) \sqsubseteq y$ when $f(x)$ is undefined or equals $y$. For $C, A \subseteq V$, $l$ is a **well-behaved lens from $C$ to $A$**, written $l \in C \rightleftharpoons A$, if $l{\nearrow}(C) \subseteq A$, $l{\searrow}(A \times C) \subseteq C$, and
+Let $S$ be a type of sources and $V$ a type of views. A **partial lens** $l$ from $S$ to $V$ consists of a partial *get* function $l{\nearrow} : S \rightharpoonup V$ and a partial *putback* function $l{\searrow}$, which takes a view $a \in V$ and a source $c \in S$ and may return a source $l{\searrow}(a, c) \in S$. No law or totality condition is imposed on the two operations. For partial values $x$ and $y$, write $x \sqsubseteq y$ when $x$ is undefined, or $x$ and $y$ are both defined and equal; when $y$ is defined this says that $x$ is undefined or equals $y$. A composite such as $l{\searrow}(l{\nearrow} c, c)$ is defined only when both of its steps are.
 
-$$l{\searrow}(l{\nearrow} c,\, c) \sqsubseteq c \quad (c \in C) \qquad \text{(GetPut)}$$
+For $C \subseteq S$ and $A \subseteq V$, $l$ is a **well-behaved lens from $C$ to $A$** if
 
-$$l{\nearrow}(l{\searrow}(a, c)) \sqsubseteq a \quad ((a, c) \in A \times C) \qquad \text{(PutGet)}$$
+- (Get) for every $c \in C$, if $l{\nearrow} c$ is defined then $l{\nearrow} c \in A$;
+- (Put) for every $a \in A$ and $c \in C$, if $l{\searrow}(a, c)$ is defined then $l{\searrow}(a, c) \in C$;
+- (GetPut) $l{\searrow}(l{\nearrow} c,\, c) \sqsubseteq c$ for every $c \in C$;
+- (PutGet) $l{\nearrow}(l{\searrow}(a, c)) \sqsubseteq a$ for every $a \in A$ and $c \in C$.
 
-It is **very well behaved** if moreover
+It is **very well behaved from $C$ to $A$** if it is well behaved from $C$ to $A$ and moreover
 
-$$l{\searrow}(a',\, l{\searrow}(a, c)) \sqsubseteq l{\searrow}(a', c) \quad (a, a' \in A,\ c \in C) \qquad \text{(PutPut)}$$
+- (PutPut) $l{\searrow}(a',\, l{\searrow}(a, c)) \sqsubseteq l{\searrow}(a', c)$ for all $a, a' \in A$ and $c \in C$: if both successive putbacks are defined, then putting just $a'$ into $c$ is defined with the same result. The reverse implication is not required.
 
-and **total**, written $l \in C \Leftrightarrow A$, if $C \subseteq \operatorname{dom}(l{\nearrow})$ and $A \times C \subseteq \operatorname{dom}(l{\searrow})$. For total functions $\mathit{get} : S \to V$ and $\mathit{put} : S \to V \to S$ the laws read $\mathit{put}\,s\,(\mathit{get}\,s) = s$, $\mathit{get}\,(\mathit{put}\,s\,v) = v$ and $\mathit{put}\,(\mathit{put}\,s\,v')\,v = \mathit{put}\,s\,v$.
+## Remarks
 
-Without totality the laws are weak: for any get function mapping $C$ into $A$, a putback that is undefined everywhere, or defined only by $l{\searrow}(l{\nearrow} c, c) = c$ for $c \in C$, gives a lens in $C \rightleftharpoons A$.
+The source's claims beyond the statement above.
 
-Examples, with $C = \text{string} \times \text{int}$ and $A = \text{string}$:
-
-- $l{\nearrow}(s, n) = s$ and $l{\searrow}(s', (s, n)) = (s', 0)$ satisfies PutGet but not GetPut, since putting back the unchanged view resets the number.
-- $l{\nearrow}(s, n) = s$, with $l{\searrow}(s, (s', n)) = (s, n)$ if $s = s'$ and $(s, n+1)$ otherwise (a version counter), is well behaved but not very well behaved: two successive changes add $2$ to the counter, one direct change adds $1$.
-- With $C = \text{string}$ and $A = \text{string} \times \text{int}$, $l{\nearrow} s = (s, 0)$ and $l{\searrow}((s', n), s) = s'$ satisfies GetPut but not PutGet, since the number in the view is lost.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
+- Of the trivial cases: "every $l$ is trivially a well-behaved lens from $\emptyset$ to $\emptyset$, while the everywhere-undefined lens belongs to $C \rightleftharpoons A$ for every $C$ and $A$" (Foster et al., Definition 3.2 and the text after it).
+- Of totality: "A lens $l \in C \rightleftharpoons A$ is said to be total, written $l \in C \Longleftrightarrow A$, if $C \subseteq \operatorname{dom}(l{\nearrow})$ and $A \times C \subseteq \operatorname{dom}(l{\searrow})$" (Definition 3.3), and "well-behavedness is rather trivial in the absence of totality: for any function $l{\nearrow}$ from $C$ to $A$, we can obtain a well-behaved lens by taking $l{\searrow}$ to be undefined on all inputs—or, slightly less trivially, to be defined only on inputs of the form $(l{\nearrow} c, c)$" (footnote 3).
+- Of the examples, with $C = \text{string} \times \text{int}$ and $A = \text{string}$: the lens with "$l{\nearrow}(s, n) = s$ $\quad l{\searrow}(s', (s, n)) = (s', 0)$" is "a lens satisfying PutGet but not GetPut", and the version-number lens with $l{\nearrow}(s, n) = s$ and $l{\searrow}(s, (s', n))$ equal to $(s, n)$ if $s = s'$ and to $(s, n+1)$ if $s \ne s'$ "satisfies both GetPut and PutGet but not PutPut". With $C = \text{string}$ and $A = \text{string} \times \text{int}$, the lens with "$l{\nearrow} s = (s, 0)$ $\quad l{\searrow}((s', n), s) = s'$" is "a lens satisfying GetPut but not PutGet" (text after Definition 3.2).
+- For total functions $\mathit{get}$ and $\mathit{put}$ on the whole types, well-behavedness is [exactly the two round-trip equations](../of-total-well-behaved-on-iff.md) $\mathit{put}\,(\mathit{get}\,s)\,s = s$ and $\mathit{get}\,(\mathit{put}\,v\,s) = v$, and very well-behavedness [adds the last-write-wins equation](../of-total-very-well-behaved-on-iff.md) $\mathit{put}\,v'\,(\mathit{put}\,v\,s) = \mathit{put}\,v'\,s$ (Fischer, Hu and Pacheco, Section 1).
 
 ## Sources
 
