@@ -33,6 +33,12 @@ for every output variable $o_i^x$.
 
 None.
 
+## Expansion
+
+This node still needs the proof of Lemma 18 split into its pruning and pumping components. Section 5 orders the variables topologically by the acyclic dependency relation and constructs a sequence of satisfying extended assignments. The base case pumps down a Chomsky-normal-form parse tree for the first variable. At an inductive step, Claim 19 replaces a subword-of-shuffle witness by one witnessing subword in each shuffled output; the proof marks the input positions and transducer-run blocks needed by those witnesses, annotates the membership parse tree by the boundary-state tuples of all transducer runs, and pumps down only between equal annotations away from marked nodes. It then removes loops from the remaining $\varepsilon$-input parts of each transducer run while preserving every marked transition. The resulting parse-tree and run bounds give $B$ for each original value and $2ctB$ for every output witness.
+
+A proof expansion should make the witnessing-subword equivalence, the annotated-parse-tree pruning bound and the transducer-run pruning bound separate lemmas before deriving the extended-assignment bound.
+
 ## Sources
 
-- C. Aiswarya, S. Mal and P. Saivasan, "Satisfiability of context-free string constraints with subword-ordering and transducers", 41st International Symposium on Theoretical Aspects of Computer Science (STACS 2024), LIPIcs 289, Article 5, 2024, doi:[10.4230/LIPIcs.STACS.2024.5](https://doi.org/10.4230/LIPIcs.STACS.2024.5): Section 5, the definition of extended assignments preceding Lemma 18, Lemma 18, and its proof through the end of Section 5.
+- C. Aiswarya, S. Mal and P. Saivasan, "Satisfiability of context-free string constraints with subword-ordering and transducers", 41st International Symposium on Theoretical Aspects of Computer Science (STACS 2024), LIPIcs 289, Article 5, 2024, doi:[10.4230/LIPIcs.STACS.2024.5](https://doi.org/10.4230/LIPIcs.STACS.2024.5): Section 5, the definition of extended assignments preceding Lemma 18, Lemma 18, Claim 19, and the proof of Lemma 18 through the end of Section 5.
