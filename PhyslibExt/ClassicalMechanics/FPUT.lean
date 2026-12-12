@@ -199,7 +199,7 @@ theorem sum_modeEnergy {n : ℕ} (q p : Fin n → ℝ) : ∑ k, modeEnergy q p k
   simp only [dotProduct, ← sq] at hk
   simp_rw [show ∀ k, normal q k * (-frequency k ^ 2 * normal q k) =
     -(frequency k ^ 2 * normal q k ^ 2) from fun k ↦ by ring] at hv
-  simp only [← Finset.sum_neg_distrib, neg_inj, ← sq] at hv
+  simp only [Finset.sum_neg_distrib, neg_inj, ← sq] at hv
   simp only [modeEnergy, hamiltonian, potential, zero_mul, zero_div, add_zero,
     ← Finset.sum_div, Finset.sum_add_distrib, hk, hv, add_div]
 
