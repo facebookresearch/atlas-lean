@@ -78,16 +78,19 @@ chromosome (`none`) or of a one marker followed by a `t+1`-bit word (`some w`).
 Sources: Duitama et al., Theorem 1, https://doi.org/10.1186/1471-2105-12-S1-S53. -/
 noncomputable def chromosome {S : Type*} [Fintype S] (h : HMM S Bool ℝ) (t : ℕ)
     (a : Option (Fin (t + 1) → Bool)) : ℝ :=
-  likelihood (fairPrefix h) (Stream'.cons a.isSome (a.elim (fun _ => false) (extend t))) (t + 1)
+  likelihood (fairPrefix h)
+    (Stream'.cons a.isSome (a.elim (fun _ => false) (fun w i => extend t w i))).get (t + 1)
 
 private theorem chromosome_none {S : Type*} [Fintype S] (h : HMM S Bool ℝ) (t : ℕ) :
     chromosome h t none = 1 / 2 := by
-  simp [chromosome, likelihood_fairPrefix]
+  change likelihood (fairPrefix h) (Stream'.cons false (fun _ => false)).get (t + 1) = _
+  rw [likelihood_fairPrefix]
+  simp [Stream'.get]
 
 private theorem chromosome_some {S : Type*} [Fintype S] (h : HMM S Bool ℝ) (t : ℕ)
     (w : Fin (t + 1) → Bool) :
     chromosome h t (some w) = likelihood h (extend t w) t / 2 := by
-  simpa [chromosome] using likelihood_fairPrefix h true (extend t w) t
+  exact likelihood_fairPrefix h true (fun i => extend t w i) t
 
 /-- **Read-weighted genotype sum.** For a finite-state binary HMM `h` with arbitrary real
 weights, a suffix of length `t+1`, and a real function on dosages, sum over ordered parental

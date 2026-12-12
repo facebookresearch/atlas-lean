@@ -16,9 +16,9 @@ private noncomputable def ones : HMM Unit Bool ℝ where
   trans _ _ := 1
   emit _ b := if b then 1 else 0
 
-example : likelihood (fairPrefix ones) (Stream'.cons false (fun _ => true)) 1 = 0 := by
-  simpa using likelihood_fairPrefix ones false (fun _ => true) 0
+example : likelihood (fairPrefix ones) (Stream'.cons false (fun _ => true)).get 1 = 0 := by
+  simpa [Stream'.get] using likelihood_fairPrefix ones false (fun _ => true) 0
 
-example : likelihood (fairPrefix ones) (Stream'.cons true (fun _ => true)) 1 = 1 / 2 := by
-  simpa [likelihood_eq_sum_forward, forward, ones] using
+example : likelihood (fairPrefix ones) (Stream'.cons true (fun _ => true)).get 1 = 1 / 2 := by
+  simpa [likelihood_eq_sum_forward, forward, ones, Stream'.get] using
     likelihood_fairPrefix ones true (fun _ => true) 0
