@@ -245,9 +245,9 @@ theorem tendsto_average_periodic {f : ℝ → ℝ} (hf : Continuous f)
       show (1 / (2 * Real.pi) : ℂ) = ((1 / (2 * Real.pi) : ℝ) : ℂ) by push_cast; ring,
       ← ofReal_mul, ofReal_re]
 
-/-- **Irrationality of $\gamma$ alone is not enough.** For $\gamma=2\pi$, which is irrational, and
-the continuous $2\pi$-periodic function $\cos$, the averages $\frac1n\sum_{j=1}^n\cos(j\gamma)$ do
-not tend to $\frac1{2\pi}\int_0^{2\pi}\cos$.
+/-- **Irrationality of $\gamma$ alone is not enough.** There is an irrational $\gamma$ (the proof
+takes $\gamma=2\pi$) such that, for the continuous $2\pi$-periodic function $\cos$, the averages
+$\frac1n\sum_{j=1}^n\cos(j\gamma)$ do not tend to $\frac1{2\pi}\int_0^{2\pi}\cos$.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, Exercise
 19.9, p. 215. -/
