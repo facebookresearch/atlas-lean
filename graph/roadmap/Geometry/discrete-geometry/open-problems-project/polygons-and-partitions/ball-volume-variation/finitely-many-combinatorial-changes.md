@@ -19,4 +19,4 @@ For each site $i$, each sign and each label set $S$, the face $C_i^{\pm}(c(t))\c
 
 ## Remarks
 
-"If, for $i\neq j$ and for infinitely many values of $t$ in the interval $[0,1]$, $p_i(t)=p_j(t)$, then they are the same point for all $t$, and those points may be identified." (§6, p. 229)
+The source's claims beyond the statement above. "If, for $i\neq j$ and for infinitely many values of $t$ in the interval $[0,1]$, $p_i(t)=p_j(t)$, then they are the same point for all $t$, and those points may be identified." (§6, p. 229)
