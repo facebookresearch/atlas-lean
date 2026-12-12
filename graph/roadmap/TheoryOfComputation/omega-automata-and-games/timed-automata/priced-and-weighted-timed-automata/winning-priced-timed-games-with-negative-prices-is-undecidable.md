@@ -10,10 +10,12 @@ for Player 1 is undecidable for each of the following objectives:
 2. $\mathrm{BReach}(K, T)$, for priced timed games with five or more clocks, location price rates in $\{0, 1\}$ and label prices $0$;
 3. $\mathrm{RReach}(\eta)$, for priced timed games with three or more clocks and arbitrary prices.
 
-Undecidability for $\mathrm{Reach}({\le} K)$ with two clocks and arbitrary price rates had been shown earlier; the source
-extends it to the other comparison operators. The bounded-time case is notable because bounding time recovers decidability for many related problems.
-For one-clock games whose location prices take only two values in $\{-1, 0, 1\}$, the source shows that the value of the
-reachability-cost game is computable.
+## Remarks
+
+The source's claims beyond the statement above.
+
+- Section 3: “This result is particularly surprising for bounded-time reachability objective, since bounded-time restriction has been shown to recover decidability in many related problems [19,12].”
+- Section 3: “In this subclass, the set of clocks $X$ is a singleton $\{x\}$, and price-rates of the locations come from a doubleton set $\{p^-, p^+\}$ with $p^- < p^+$ two distinct elements of $\{-1, 0, 1\}$ (no condition is made on the prices $\omega(a)$ of labels $a \in \Sigma$). We call these restricted games one-clock bi-valued priced timed games, abbreviated as 1PTG($p^-$, $p^+$), or 1BPTG if $p^-$ and $p^+$ do not matter.” Theorem 3: “We have the following results: 1. 1BPTGs are determined. 2. The value of a 1BPTG can be computed in pseudo-polynomial time. 3. Given that a 1BPTG has a finite value, an $\varepsilon$-optimal strategy for Player 1 can be computed in pseudo-polynomial time. 4. Aforementioned complexities drop to polynomial time for 1PTG(0, 1) with prices of labels taken from $\mathbb{N}$.”
 
 ## Depends on
 
@@ -23,15 +25,7 @@ reachability-cost game is computable.
 ## Proof depends on
 
 - [Two-counter machines are universal](../../../equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
-
-## Expansion
-
-Each proof reduces the halting problem for two-counter machines: Player 1 simulates the machine by choosing delays that adjust the
-clocks to the counter values, and Player 2 may interrupt and enter a checking widget whose accumulated price detects a wrong delay.
-For $\mathrm{Reach}({=} 1)$ two clocks suffice: on entry to the module of an instruction, $x_1 = 1 / (5^{c_1} 7^{c_2})$ and $x_2 = 0$, where
-$c_1, c_2$ are the counter values. For $\mathrm{BReach}(K, T)$ with five clocks, one of $x_1, x_2$ holds $1 / (2^{k + c_1} 3^{k + c_2})$
-before the $(k+1)$-th instruction and a clock $z$ tracks the elapsed time $1 - 2^{-k}$, so the whole simulation fits in bounded time.
-For $\mathrm{RReach}(\eta)$ three clocks encode $1 / (5^{c_1} 7^{c_2})$ as for the first case.
+- [Halting is undecidable](../../../computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
 
 ## Sources
 

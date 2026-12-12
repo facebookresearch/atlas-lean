@@ -10,4 +10,4 @@ Timed automata and timed games whose runs accumulate costs or weights, and the u
 - [The minus-infinity value problem for weighted timed games is undecidable](minus-infinity-value-of-weighted-timed-games.md)
 - [The value problem for two-clock weighted timed games is undecidable](value-problem-for-two-clock-weighted-timed-games.md)
 - [Weighted timed games](weighted-timed-games.md)
-- [Winning priced timed games with negative prices is undecidable](winning-priced-timed-games-with-negative-prices.md)
+- [Winning priced timed games with negative prices is undecidable](winning-priced-timed-games-with-negative-prices-is-undecidable.md)
