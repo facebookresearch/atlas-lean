@@ -148,12 +148,19 @@ theorem_wanted whitePlusRoot_mode_and_drift (kind : Interpretation) {R q : ℝ}
     ∃ d, HasDerivAt (whitePlusRoot kind R) d q ∧
       (0 < d ↔ 1 / 2 < x) ∧ (d < 0 ↔ x < 1 / 2)
 
-/-- The closed-form OU law is stationary for the approximate forward equation with
-the explicit closure coefficient (A16) and `a=tau*(lam-gamma)`. This is neither a
-claim of moment self-consistency for the nonlinear closure nor a stationary law claim
-for the exact coupled process with colored excitation.
+/-- The closed-form OU law is weakly stationary for the approximate forward equation
+with the explicit coefficient (A16) and `a=tau*(lam-gamma)`. Formula (A8) gives the
+zero-current interior solution; weak stationarity also requires endpoint control.
 
-Source: Mamis and Farazmand, <https://arxiv.org/abs/2307.06866v1>, (17)–(19), (A4), and (A16). -/
+Derived here: dividing by the drift `h` in (A13) and (A15) introduces a pole at
+`x* = 1 - gamma / lam`, where the diffusion and exponential weight are regular and
+positive. The displayed reciprocal-square integrals diverge there. Splitting at
+`x*` and dropping the internal boundary terms does not justify (A11). This does not
+refute stationarity for the fixed equation. Neither moment self-consistency nor
+stationarity of the exact coupled colored-noise process is asserted.
+
+Source: Mamis and Farazmand, <https://arxiv.org/abs/2307.06866v1>, (17)–(19), (A4),
+(A8), (A13), (A15), and (A16). -/
 theorem_wanted ou_density_stationary_approximation {lam gamma sigma tau : ℝ}
     (hg : 0 < gamma) (hl : gamma < lam) (hs : 0 < sigma) (ht : 0 < tau) :
     let R := lam / gamma

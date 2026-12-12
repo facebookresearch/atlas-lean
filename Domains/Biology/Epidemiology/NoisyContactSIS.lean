@@ -75,11 +75,12 @@ theorem reproductionNumber_eq {lam gamma : ℝ} (hl : 0 ≤ lam) (hg : 0 < gamma
     MathlibExt.Biology.Epidemiology.NextGenerationMatrix.R0 !![lam] !![gamma] = lam / gamma :=
   MathlibExt.Biology.Epidemiology.SIS.R0_eq hl hg
 
-/-- The endemic equilibrium of the deterministic infected-fraction drift is `1-gamma/lam`,
-and its linearization has slope `-(lam-gamma)` when `lam ≠ 0`.
+/-- For `lam ≠ 0`, `1 - gamma / lam` is an algebraic zero of the deterministic
+infected-fraction drift. The derivative of the drift there is `-(lam - gamma)`.
 
-Derived here by differentiating (12); the reciprocal of the positive decay rate for
-`lam > gamma` is the relaxation time.
+Derived here by differentiating (12). When `0 < gamma < lam`, the root lies in `(0,1)`
+and gives the endemic equilibrium. In that range the linear decay rate is `lam - gamma`,
+and its reciprocal is the relaxation time.
 
 Source: Mamis and Farazmand, <https://arxiv.org/abs/2307.06866v1>, §3 and equation (12). -/
 theorem drift_endemic_linearization {lam gamma : ℝ} (hl : lam ≠ 0) :
