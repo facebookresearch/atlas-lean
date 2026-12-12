@@ -1,6 +1,6 @@
 # Level 0 of the Straubing–Thérien hierarchy and trivial syntactic monoids
 
-Let $A$ be a finite alphabet. Level $0$ of the [The Straubing–Thérien hierarchy is strict](the-straubing-therien-hierarchy-is-infinite.md) consists of the two languages $\emptyset$ and $A^*$. A language of $A^*$ is of level $0$ if and only if its [syntactic monoid](../syntactic-monoid/syntactic-monoid.md) is trivial, that is, has exactly one element.
+Let $A$ be a finite alphabet. Level $0$ of the [Straubing–Thérien hierarchy](the-straubing-therien-hierarchy-is-infinite.md) consists of the two languages $\emptyset$ and $A^*$. A language of $A^*$ is of level $0$ if and only if its [syntactic monoid](../syntactic-monoid/syntactic-monoid.md) is trivial, that is, has exactly one element.
 
 ## Depends on
 

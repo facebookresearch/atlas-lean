@@ -1,6 +1,6 @@
 # Deciding level 1/2 in polynomial time
 
-Let $A$ be a finite alphabet. Level $1/2$ of the [The Straubing–Thérien hierarchy is strict](the-straubing-therien-hierarchy-is-infinite.md) consists of the finite unions of languages of the form $A^*a_1A^*a_2 \cdots a_kA^*$, where $k \ge 0$ and the $a_i$ are letters of $A$; for $k = 0$ this product is $A^*$ itself. Given a complete deterministic automaton with $n$ states over $A$, one can decide in polynomial time whether the language of $A^*$ it accepts is of level $1/2$.
+Let $A$ be a finite alphabet. Level $1/2$ of the [Straubing–Thérien hierarchy](the-straubing-therien-hierarchy-is-infinite.md) consists of the finite unions of languages of the form $A^*a_1A^*a_2 \cdots a_kA^*$, where $k \ge 0$ and the $a_i$ are letters of $A$; for $k = 0$ this product is $A^*$ itself. Given a complete deterministic automaton with $n$ states over $A$, one can decide in polynomial time whether the language of $A^*$ it accepts is of level $1/2$.
 
 ## Depends on
 

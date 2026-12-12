@@ -1,6 +1,6 @@
 # Deciding the levels of the Straubing–Thérien hierarchy
 
-Let $A$ be a finite alphabet. The [The Straubing–Thérien hierarchy is strict](the-straubing-therien-hierarchy-is-infinite.md) classifies the star-free languages of $A^*$ by half-integer levels. The main question the cited chapter poses about this hierarchy is the decidability of each level: given a level $n$ or $n + 1/2$ and a recognizable language $L$ of $A^*$, decide whether $L$ is of that level. The language may be given by a finite automaton, by a finite semigroup or by a rational expression, since there are standard algorithms to pass from one of these representations to another.
+Let $A$ be a finite alphabet. The [Straubing–Thérien hierarchy](the-straubing-therien-hierarchy-is-infinite.md) classifies the star-free languages of $A^*$ by half-integer levels. The main question the cited chapter poses about this hierarchy is the decidability of each level: given a level $n$ or $n + 1/2$ and a recognizable language $L$ of $A^*$, decide whether $L$ is of that level. The language may be given by a finite automaton, by a finite semigroup or by a rational expression, since there are standard algorithms to pass from one of these representations to another.
 
 The chapter answers the question for the first four levels:
 
