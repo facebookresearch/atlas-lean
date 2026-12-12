@@ -10,7 +10,6 @@ module
 
 public import Domains.Biology.ComputationalBiology.SeedChainExtend
 public import CSLibExt.Bioinformatics.LocalKmerSelectionDensity
-import Mathlib.Data.Set.Finite.List
 
 /-!
 # Open syncmer sketching in the random-string model of seed-chain-extend
@@ -27,7 +26,8 @@ their score, extension and recoverability are those of
 In the model the order is uniformly random and independent of the strings and of the mutations.
 It is given by a permutation `π` of the enumeration indices of the `σ^s` words of length `s`,
 read through `randomRank` as in `CSLibExt.Bioinformatics.LocalKmerSelectionDensity`, and
-expectations average over `π` uniformly.
+expectations average over `π` uniformly. That module's `syncmer` takes the leftmost smallest
+`s`-mer, so the open syncmer rule with rightmost ties is defined here.
 
 Positions are counted from `0`, as in `SeedChainExtend`: the `⌈w/2⌉`-th of the `w` positions
 (one-indexed) is the index `⌈w/2⌉ - 1`, which is `(w - 1)/2` when `w` is odd.
@@ -47,9 +47,13 @@ Positions are counted from `0`, as in `SeedChainExtend`: the `⌈w/2⌉`-th of t
 
 * `isSelected_iff_of_isAnchor`, `isSketchedAnchor_iff`: the two `k`-mers of an anchor are selected
   together, so `J′(j)` repeats `J(i)` in a sketched anchor.
+* `isSketchedChain_iff`: chains of sketched anchors are the chains whose entries are all sketched
+  anchors.
 * `smerRank_injective`: distinct strings of length `s` have distinct ranks.
 * `isOpenSyncmer_of_length_eq`: a `k`-mer with `k = s` has one `s`-mer and is selected.
 * `exists_isOptimalSketchedChain`: optimal sketched chains exist.
+* `hasDensity_openSyncmerDensity`: `ρ` is the limiting expected fraction of selected `k`-mers of
+  long uniformly random strings (`HasDensity`).
 * `openSyncmerDensity_nonneg`, `openSyncmerDensity_le_one`, `openSyncmerDensity_self`:
   `0 ≤ ρ ≤ 1`, and `ρ = 1` when `k = s`.
 
@@ -70,7 +74,8 @@ namespace Domains.Biology.ComputationalBiology.OpenSyncmerSeedChainExtend
 
 open Domains.Biology.ComputationalBiology.SeedChainExtend
 open Cslib.Bioinformatics.Assembly.DeBruijn
-open Cslib.Bioinformatics.LocalKmerSelectionDensity (randomRank)
+open Cslib.Bioinformatics.LocalKmerSelectionDensity (HasDensity hasDensity_pointwise pointwise
+  randomRank)
 open scoped BigOperators
 
 section Selection
@@ -82,7 +87,8 @@ syncmer when, among its `w = k - s + 1` overlapping `s`-mers (`kmers s x`), the 
 least rank starts at the `⌈w/2⌉`-th position (one-indexed), that is, at the index `⌈w/2⌉ - 1`
 counted from `0`: that `s`-mer has rank at most that of every `s`-mer of `x`, and strictly less
 than that of every `s`-mer starting to its right. A string shorter than `s` has no `s`-mer and is
-not selected.
+not selected. Ties go to the rightmost smallest `s`-mer, as in the source, whereas
+`Cslib.Bioinformatics.LocalKmerSelectionDensity.syncmer` takes the leftmost one.
 
 Source: J. Shaw and Y. W. Yu, "Proving sequence aligners can guarantee accuracy in almost O(m log n)
 time through an average-case analysis of the seed-chain-extend heuristic", Genome Research 33(7)
@@ -142,15 +148,20 @@ instance [DecidableEq α] (k s : ℕ) (rank : List α → β) (x y : List α) (i
     Decidable (IsSketchedAnchor k s rank x y i j) := by
   unfold IsSketchedAnchor; infer_instance
 
-/-- **Chain of sketched anchors.** `IsSketchedChain k s rank x y c` holds when every entry `(i, j)`
-of `c` is a sketched anchor (`IsSketchedAnchor`) and consecutive entries increase strictly in both
-coordinates; consecutive anchors may overlap.
+/-- **Chain of sketched anchors.** `IsSketchedChain k s rank x y c` holds when `c` is a chain of
+anchors of `x` and `y` (`IsChain`: consecutive entries increase strictly in both coordinates and may
+overlap) and, for every entry `(i, j)`, the `k`-mers of `x` at `i` and of `y` at `j` are selected
+(`IsSelected`), so that every entry is a sketched anchor (`isSketchedChain_iff`).
 
 Source: J. Shaw and Y. W. Yu, "Proving sequence aligners can guarantee accuracy in almost O(m log n)
 time through an average-case analysis of the seed-chain-extend heuristic", Genome Research 33(7)
 (2023), Results, "Chaining", and Methods, "Sketching and local k-mer selection". -/
 def IsSketchedChain (k s : ℕ) (rank : List α → β) (x y : List α) (c : List (ℕ × ℕ)) : Prop :=
-  (∀ a ∈ c, IsSketchedAnchor k s rank x y a.1 a.2) ∧ c.IsChain fun a b => a.1 < b.1 ∧ a.2 < b.2
+  IsChain k x y c ∧ ∀ a ∈ c, IsSelected k s rank x a.1 ∧ IsSelected k s rank y a.2
+
+instance [DecidableEq α] (k s : ℕ) (rank : List α → β) (x y : List α) (c : List (ℕ × ℕ)) :
+    Decidable (IsSketchedChain k s rank x y c) := by
+  unfold IsSketchedChain; infer_instance
 
 /-- **Optimal chain of sketched anchors.** `IsOptimalSketchedChain k s rank x y ζ c` holds when `c`
 is a chain of sketched anchors whose linear-gap score `score ζ` is at least that of every chain of
@@ -225,9 +236,10 @@ theorem isSelected_iff_of_isAnchor {k s : ℕ} {rank : List α → β} {x y : Li
 /-- **A sketched anchor needs one selection.** `(i, j)` is a sketched anchor of `x` and `y` exactly
 when it is an anchor and the `k`-mer of `x` at `i` is selected.
 
-Source: J. Shaw and Y. W. Yu, "Proving sequence aligners can guarantee accuracy in almost O(m log n)
-time through an average-case analysis of the seed-chain-extend heuristic", Genome Research 33(7)
-(2023), Methods, "Sketching and local k-mer selection", proof of Lemma 10. -/
+Source: derived here from the proof of Lemma 10 of J. Shaw and Y. W. Yu, "Proving sequence aligners
+can guarantee accuracy in almost O(m log n) time through an average-case analysis of the
+seed-chain-extend heuristic", Genome Research 33(7) (2023), Methods, "Sketching and local k-mer
+selection". -/
 theorem isSketchedAnchor_iff {k s : ℕ} {rank : List α → β} {x y : List α} {i j : ℕ} :
     IsSketchedAnchor k s rank x y i j ↔ IsAnchor k x y i j ∧ IsSelected k s rank x i :=
   ⟨fun h => ⟨h.1, h.2.1⟩, fun h => ⟨h.1, h.2, (isSelected_iff_of_isAnchor h.1).1 h.2⟩⟩
@@ -241,7 +253,21 @@ seed-chain-extend heuristic", Genome Research 33(7) (2023), Methods, "Sketching 
 selection". -/
 theorem IsSketchedChain.isChain {k s : ℕ} {rank : List α → β} {x y : List α} {c : List (ℕ × ℕ)}
     (h : IsSketchedChain k s rank x y c) : IsChain k x y c :=
-  ⟨fun a ha => (h.1 a ha).1, h.2⟩
+  h.1
+
+/-- **Chains of sketched anchors.** `c` is a chain of sketched anchors of `x` and `y` exactly when
+every entry `(i, j)` of `c` is a sketched anchor (`IsSketchedAnchor`) and consecutive entries
+increase strictly in both coordinates.
+
+Source: derived here from Definition 5 of J. Shaw and Y. W. Yu, "Proving sequence aligners can
+guarantee accuracy in almost O(m log n) time through an average-case analysis of the
+seed-chain-extend heuristic", Genome Research 33(7) (2023), Methods, "Sketching and local k-mer
+selection". -/
+theorem isSketchedChain_iff {k s : ℕ} {rank : List α → β} {x y : List α} {c : List (ℕ × ℕ)} :
+    IsSketchedChain k s rank x y c ↔ (∀ a ∈ c, IsSketchedAnchor k s rank x y a.1 a.2) ∧
+      c.IsChain fun a b => a.1 < b.1 ∧ a.2 < b.2 :=
+  ⟨fun h => ⟨fun a ha => ⟨h.1.1 a ha, h.2 a ha⟩, h.1.2⟩,
+    fun h => ⟨⟨fun a ha => (h.1 a ha).1, h.2⟩, fun a ha => (h.1 a ha).2⟩⟩
 
 /-- **Distinct s-mers have distinct ranks.** For strings `u` and `v` of length `s`, the ranks
 `smerRank σ s π u` and `smerRank σ s π v` agree only when `u = v`: each permutation `π` orders the
@@ -280,36 +306,6 @@ theorem isOpenSyncmer_of_length_eq {s : ℕ} (rank : List α → β) {x : List �
   obtain rfl : j = 0 := by omega
   exact ⟨le_rfl, fun h => absurd h (lt_irrefl 0)⟩
 
-private theorem isAnchor_lt {k : ℕ} {x y : List α} {i j : ℕ} (h : IsAnchor k x y i j) :
-    i < (kmers k x).length ∧ j < (kmers k y).length := by
-  obtain ⟨h1, h2⟩ := h
-  constructor
-  · by_contra hc
-    exact h1 (List.getElem?_eq_none (by omega))
-  · by_contra hc
-    rw [List.getElem?_eq_none (by omega : (kmers k y).length ≤ j)] at h2
-    exact h1 h2
-
-private theorem finite_lists (F : Finset (ℕ × ℕ)) (N : ℕ) :
-    {c : List (ℕ × ℕ) | (∀ a ∈ c, a ∈ F) ∧ c.length ≤ N}.Finite := by
-  refine ((List.finite_length_le F N).image fun l => l.map Subtype.val).subset ?_
-  rintro c ⟨hc, hlen⟩
-  exact ⟨c.pmap Subtype.mk hc, by simpa using hlen, by simp [List.map_pmap]⟩
-
-private theorem IsSketchedChain.length_le {k s : ℕ} {rank : List α → β} {x y : List α}
-    {c : List (ℕ × ℕ)} (hc : IsSketchedChain k s rank x y c) :
-    c.length ≤ (Finset.range (kmers k x).length ×ˢ Finset.range (kmers k y).length).card := by
-  have : IsTrans (ℕ × ℕ) fun a b => a.1 < b.1 ∧ a.2 < b.2 :=
-    ⟨fun _ _ _ h1 h2 => ⟨h1.1.trans h2.1, h1.2.trans h2.2⟩⟩
-  have hp : c.Pairwise fun a b => a.1 < b.1 ∧ a.2 < b.2 := List.isChain_iff_pairwise.1 hc.2
-  have hnd : c.Nodup := hp.imp fun h e => by subst e; exact lt_irrefl _ h.1
-  rw [← List.toFinset_card_of_nodup hnd]
-  apply Finset.card_le_card
-  intro a ha
-  rw [List.mem_toFinset] at ha
-  have := isAnchor_lt (hc.1 a ha).1
-  simp [Finset.mem_product, this]
-
 /-- **Optimal sketched chains exist.** For all `k`, `s`, rank functions, strings `x`, `y` and gap
 parameter `ζ`, some chain of sketched anchors is optimal: there are finitely many such chains, and
 the empty chain is one.
@@ -319,11 +315,10 @@ can guarantee accuracy in almost O(m log n) time through an average-case analysi
 seed-chain-extend heuristic", Genome Research 33(7) (2023), Results, "Chaining". -/
 theorem exists_isOptimalSketchedChain (k s : ℕ) (rank : List α → β) (x y : List α) (ζ : ℝ) :
     ∃ c, IsOptimalSketchedChain k s rank x y ζ c := by
-  set F := Finset.range (kmers k x).length ×ˢ Finset.range (kmers k y).length
   have hfin : {c | IsSketchedChain k s rank x y c}.Finite :=
-    (finite_lists F F.card).subset fun c hc =>
-      ⟨fun a ha => by have := isAnchor_lt (hc.1 a ha).1; simp [F, this], hc.length_le⟩
-  obtain ⟨c, hc, hmax⟩ := Set.exists_max_image _ (score ζ) hfin ⟨[], by simp [IsSketchedChain]⟩
+    (finite_setOf_isChain k x y).subset fun _ hc => hc.1
+  obtain ⟨c, hc, hmax⟩ := Set.exists_max_image _ (score ζ) hfin
+    ⟨[], by simp [IsSketchedChain, SeedChainExtend.IsChain]⟩
   exact ⟨c, hc, hmax⟩
 
 /-- **The density is nonnegative.** `0 ≤ openSyncmerDensity σ s k`.
@@ -361,6 +356,23 @@ theorem openSyncmerDensity_self (σ s : ℕ) [NeZero σ] : openSyncmerDensity σ
   unfold openSyncmerDensity
   simp only [isOpenSyncmer_of_length_eq _ (List.length_ofFn (f := _)), ite_true]
   rw [Finset.expect_const Finset.univ_nonempty, Finset.expect_const Finset.univ_nonempty]
+
+/-- **The density is the limiting selected fraction.** For `k > 0`, the one-local method
+(`pointwise`) that selects a `k`-mer `W : Fin k → Fin σ` of a word when `List.ofFn W` is an open
+syncmer under `smerRank σ s π`, with `π` averaged uniformly, has density `openSyncmerDensity σ s k`
+(`HasDensity`): the expected fraction of selected `k`-mers of a uniformly random word of length `n`,
+averaged also over `π`, tends to `ρ` as `n` grows.
+
+Source: derived here from `hasDensity_pointwise`; J. Shaw and Y. W. Yu, "Proving sequence aligners
+can guarantee accuracy in almost O(m log n) time through an average-case analysis of the
+seed-chain-extend heuristic", Genome Research 33(7) (2023), Methods, "Sketching and local k-mer
+selection", define the density as the expected fraction of selected `k`-mers over a string of
+i.i.d. uniform letters. -/
+theorem hasDensity_openSyncmerDensity (σ s : ℕ) [NeZero σ] {k : ℕ} (hk : 0 < k) :
+    HasDensity (fun π : Equiv.Perm (Fin (Fintype.card (Fin s → Fin σ))) =>
+      pointwise hk fun W : Fin k → Fin σ => IsOpenSyncmer s (smerRank σ s π) (List.ofFn W))
+      (openSyncmerDensity σ s k) :=
+  hasDensity_pointwise hk _
 
 end Lemmas
 

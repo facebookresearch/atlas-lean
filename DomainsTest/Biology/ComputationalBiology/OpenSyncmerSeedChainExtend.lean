@@ -22,6 +22,7 @@ namespace DomainsTest.Biology.ComputationalBiology.OpenSyncmerSeedChainExtend
 open Domains.Biology.ComputationalBiology.SeedChainExtend
 open Domains.Biology.ComputationalBiology.OpenSyncmerSeedChainExtend
 open Cslib.Bioinformatics.Assembly.DeBruijn
+open Cslib.Bioinformatics.LocalKmerSelectionDensity (HasDensity pointwise syncmer)
 open scoped BigOperators
 
 /-- Rank a `1`-mer by its letter. -/
@@ -38,6 +39,17 @@ example : IsOpenSyncmer 1 letterRank [5, 1, 7] ∧ ¬ IsOpenSyncmer 1 letterRank
 `3`-mer is selected, while in `311` it is last, so the `3`-mer is not. A leftmost rule would decide
 both the other way. -/
 example : IsOpenSyncmer 1 letterRank [1, 1, 3] ∧ ¬ IsOpenSyncmer 1 letterRank [3, 1, 1] := by
+  decide
+
+/-- Rank a `1`-mer word by its letter. -/
+def letterRank₁ (u : Fin 1 → ℕ) : ℕ := u 0
+
+/-- The leftmost-tie `syncmer` of `LocalKmerSelectionDensity`, at the middle offset `1` of
+`w = 3`, decides `113` and `311` the other way from `IsOpenSyncmer`. -/
+example : 0 ∉ (syncmer (s := 1) (d := 2) (by norm_num) (by norm_num) letterRank₁ {1}).positions
+      (![1, 1, 3] : Fin (1 + 2) → ℕ) ∧
+    0 ∈ (syncmer (s := 1) (d := 2) (by norm_num) (by norm_num) letterRank₁ {1}).positions
+      (![3, 1, 1] : Fin (1 + 2) → ℕ) := by
   decide
 
 /-- A constant `k`-mer has its rightmost smallest `s`-mer last, so it is not selected when
@@ -79,13 +91,35 @@ example : numAnchors 3 [1, 5, 7, 5, 1, 7] [1, 5, 7, 5, 1, 7] = 4 ∧
     numSketchedAnchors 3 1 letterRank [1, 5, 7, 5, 1, 7] [1, 5, 7, 5, 1, 7] = 1 := by
   decide
 
+/-- Repeated smallest `s`-mers under the rightmost rule: the anchor on `113` is sketched, the
+anchor on `311` is not. -/
+example : IsSketchedAnchor 3 1 letterRank [9, 1, 1, 3] [1, 1, 3] 1 0 ∧
+    IsAnchor 3 [9, 3, 1, 1] [3, 1, 1] 1 0 ∧
+    ¬ IsSketchedAnchor 3 1 letterRank [9, 3, 1, 1] [3, 1, 1] 1 0 := by
+  decide
+
+/-- In `113113` with itself, `113` is selected at positions `0` and `3`, while `131` and `311`
+are not, so sketching keeps `4` of the `6` anchors. -/
+example : numAnchors 3 [1, 1, 3, 1, 1, 3] [1, 1, 3, 1, 1, 3] = 6 ∧
+    numSketchedAnchors 3 1 letterRank [1, 1, 3, 1, 1, 3] [1, 1, 3, 1, 1, 3] = 4 := by
+  decide
+
 /-- A chain of sketched anchors uses selected `k`-mers only; the chain `[(0, 0)]` of anchors is not
 one. -/
 example : IsSketchedChain 3 1 letterRank [1, 5, 7, 5, 1, 7] [1, 5, 7, 5, 1, 7] [(3, 3)] ∧
     IsChain 3 [1, 5, 7, 5, 1, 7] [1, 5, 7, 5, 1, 7] [(0, 0)] ∧
     ¬ IsSketchedChain 3 1 letterRank [1, 5, 7, 5, 1, 7] [1, 5, 7, 5, 1, 7] [(0, 0)] := by
-  unfold IsSketchedChain
   decide
+
+/-- The sketched anchors on `113` at positions `0` and `3` of `113113` form a chain. -/
+example : IsSketchedChain 3 1 letterRank [1, 1, 3, 1, 1, 3] [1, 1, 3, 1, 1, 3] [(0, 0), (3, 3)] ∧
+    ¬ IsSketchedChain 3 1 letterRank [1, 1, 3, 1, 1, 3] [1, 1, 3, 1, 1, 3] [(0, 0), (1, 1)] := by
+  decide
+
+/-- `isSketchedChain_iff` with the entries' sketched anchors. -/
+example (c : List (ℕ × ℕ)) (h : IsSketchedChain 3 1 letterRank [9, 5, 1, 7] [5, 1, 7] c) :
+    ∀ a ∈ c, IsSketchedAnchor 3 1 letterRank [9, 5, 1, 7] [5, 1, 7] a.1 a.2 :=
+  (isSketchedChain_iff.1 h).1
 
 /-- The second selection of a sketched anchor is redundant (`isSketchedAnchor_iff`). -/
 example {x y : List ℕ} {i j : ℕ} (h : IsAnchor 3 x y i j) (hx : IsSelected 3 1 letterRank x i) :
@@ -113,7 +147,6 @@ example (π : Equiv.Perm (Fin (Fintype.card (Fin 2 → Fin 4)))) :
 example : 0 ≤ openSyncmerDensity 4 5 9 ∧ openSyncmerDensity 4 5 9 ≤ 1 ∧
     openSyncmerDensity 4 3 3 = 1 :=
   ⟨openSyncmerDensity_nonneg 4 5 9, openSyncmerDensity_le_one 4 5 9, openSyncmerDensity_self 4 3⟩
-
 
 private theorem kmers_one_three (a b c : Fin 2) : kmers 1 [a, b, c] = [[a], [b], [c]] := rfl
 
@@ -169,6 +202,13 @@ example : openSyncmerDensity 2 1 3 = 1 / 4 := by
       norm_num
   simp_rw [key]
   rw [Finset.expect_const Finset.univ_nonempty]
+
+/-- `ρ` is the density of open syncmer selection in the sense of `HasDensity`. -/
+example : HasDensity (fun π : Equiv.Perm (Fin (Fintype.card (Fin 2 → Fin 4))) =>
+      pointwise (by norm_num : 0 < 5) fun W : Fin 5 → Fin 4 =>
+        IsOpenSyncmer 2 (smerRank 4 2 π) (List.ofFn W))
+      (openSyncmerDensity 4 2 5) :=
+  hasDensity_openSyncmerDensity 4 2 (by norm_num)
 
 /-- The sketched gap parameter is `1 / (6 g′(n))`. -/
 example (C θ : ℝ) (n : ℕ) : sketchedGapParameter C θ n * (6 * sketchedGapBound C θ n) =
