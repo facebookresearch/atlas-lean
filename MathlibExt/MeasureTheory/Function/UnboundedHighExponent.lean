@@ -76,7 +76,7 @@ theorem tendsto_eLpNorm_top_of_infinite_essSup {X E : Type*} [MeasurableSpace X]
 
 /-- **On finite measure spaces high-exponent norms converge even for unbounded functions.**
 Let $\mu$ be finite and let $f$ be almost everywhere strongly measurable with values in a normed
-additive group. Its extended $L^p$ norms tend to its extended $L^\infty$ norm as the finite
+abelian group. Its extended $L^p$ norms tend to its extended $L^\infty$ norm as the finite
 exponent tends to infinity. In particular the norms tend to infinity if $f$ is not essentially
 bounded; no finite moment is required.
 
