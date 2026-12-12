@@ -8,6 +8,10 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+import all Domains.Biology.PopulationGenetics.YuleObservableWindows
+import all Domains.Biology.PopulationGenetics.YuleFisherWindows
+import all Domains.Biology.PopulationGenetics.YuleSizeCounts
+import all Domains.Biology.PopulationGenetics.YuleObservationSets
 import all Domains.Biology.PopulationGenetics.YuleHistogram
 import all Domains.Biology.PopulationGenetics.YuleMarkedFamilies
 import all Domains.Biology.PopulationGenetics.YuleAvoidance
@@ -37,15 +41,27 @@ example (h : IsYuleImmigration θ T E P) (hr : 0 < θ) :
     HasLaw (observableCount T E 0 1) (poissonMeasure θ) P := by
   simpa using h.hasLaw_observableCount_zero_left hr 1
 
+-- Adjacent open windows share no time point but their total family counts correlate positively.
+example (h : IsYuleImmigration θ T E P) (hr : 0 < θ) :
+    0 < cov[fun ω ↦ (observableCount T E 0 1 ω : ℝ),
+      fun ω ↦ (observableCount T E 1 2 ω : ℝ); P] :=
+  (h.two_windows hr (a := 0) (b := 1) (c := 1) (d := 2)
+    le_rfl (by norm_num) le_rfl (by norm_num)).2.2.2.2.2
+
 end
 
+#print axioms WantedExt.Biology.PopulationGenetics.YuleImmigrationWanted.hasLaw_observableCount
+#lint only unusedArguments in Domains.Biology.PopulationGenetics.YuleObservableWindows
+#lint only unusedArguments in Domains.Biology.PopulationGenetics.YuleFisherWindows
+#lint only unusedArguments in Domains.Biology.PopulationGenetics.YuleSizeCounts
+#lint only unusedArguments in Domains.Biology.PopulationGenetics.YuleObservationSets
 #print axioms IsYuleImmigration.prob_familySize
 #print axioms IsYuleImmigration.prob_familySize_eq_familySize
 #print axioms lintegral_prefixWeight
 #print axioms IsYuleImmigration.hasLaw_observableCount_zero_left
 
 #print axioms prob_no_descendant_birth
-#print axioms hasLaw_pi_poisson_of_exp
+#print axioms IsYuleImmigration.hasLaw_familyMarkCount
 #lint only unusedArguments in Domains.Biology.PopulationGenetics.YuleHistogram
 #print axioms IsYuleImmigration.lintegral_marked_arrivals
 #lint only unusedArguments in Domains.Biology.PopulationGenetics.YuleMarkedFamilies

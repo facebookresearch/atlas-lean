@@ -41,7 +41,8 @@ private instance exp_rate_prob (j : ℕ) : IsProbabilityMeasure (expMeasure ((j:
 /-- The product of the exponentially distributed Yule holding times is a probability law.
 
 Sources: da Silva, Jamshidpey and Tavaré, arXiv:2210.07307v2, §2 (the Yule model). -/
-public instance : IsProbabilityMeasure familyHoldingLaw := by
+public instance instIsProbabilityMeasureFamilyHoldingLaw :
+    IsProbabilityMeasure familyHoldingLaw := by
   unfold familyHoldingLaw
   infer_instance
 

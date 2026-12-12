@@ -58,7 +58,7 @@ with rates `r i` if every real exponential moment is the exponential of
 
 Sources: derived here by characteristic-function uniqueness to identify the marked-count laws of
 da Silva, Jamshidpey and Tavaré, arXiv:2210.07307v2, §3, Theorem 1. -/
-public theorem hasLaw_pi_poisson_of_exp {ι Ω : Type*} [Fintype ι] [MeasurableSpace Ω]
+private theorem hasLaw_pi_poisson_of_exp {ι Ω : Type*} [Fintype ι] [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P] {X : ι → Ω → ℕ} (hm : ∀ i, AEMeasurable (X i) P)
     (r : ι → ℝ≥0) (h : ∀ c : ι → ℝ,
       (∫⁻ ω, ENNReal.ofReal (exp (∑ i, c i * (X i ω : ℝ))) ∂P) =
