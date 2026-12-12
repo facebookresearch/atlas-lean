@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/Recurrences/MStepFibonacciConvolution.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2d05f62f9b2d7802d7e759103eddaf311916fab27564e58e7ee21a4f88570732", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #973). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "3365318181ee09da9d514850994c817a9e389b0dd44721cee28a42919ddfc934"}
-  ]
-}

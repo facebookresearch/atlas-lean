@@ -180,6 +180,14 @@ lemma ecz_eventWeight_factorization (p q : Real)
       Finset.sum_const, Finset.card_univ, nsmul_eq_mul, hcard]
     push_cast
     rfl
+  have hleft : ∀ omega : ecz_ClosedOff G,
+      edgeConfig (fun e : {e // P e} => omega.1 e.1) = omega := by
+    intro omega
+    calc edgeConfig (fun e : {e // P e} => omega.1 e.1)
+        = ecz_closeOff G ((Equiv.piEquivPiSubtypeProd P (fun _ => Bool)).symm
+            (Equiv.piEquivPiSubtypeProd P (fun _ => Bool) omega.1)) :=
+          (hclose _ _).symm
+      _ = omega := by rw [Equiv.symm_apply_apply, ecz_closeOff_val]
   rw [Finset.sum_congr rfl (fun eta _ => hinner eta), ← Finset.mul_sum]
   congr 1
   unfold ecz_eventWeight
@@ -190,24 +198,12 @@ lemma ecz_eventWeight_factorization (p q : Real)
     (j := edgeConfig)
     (fun _ _ => Finset.mem_univ _) (fun _ _ => Finset.mem_univ _) ?_ ?_ ?_
   · intro omega _
-    apply Subtype.ext
-    funext e
-    by_cases he : P e
-    · simp [edgeConfig, he, Equiv.piEquivPiSubtypeProd_symm_apply]
-    · simp [edgeConfig, he, Equiv.piEquivPiSubtypeProd_symm_apply,
-        omega.2 e he]
+    exact hleft omega
   · intro eta _
     funext e
     simp [edgeConfig, e.2, Equiv.piEquivPiSubtypeProd_symm_apply]
   · intro omega _
-    have hj : edgeConfig (fun e : {e // P e} => omega.1 e.1) = omega := by
-      apply Subtype.ext
-      funext e
-      by_cases he : P e
-      · simp [edgeConfig, he, Equiv.piEquivPiSubtypeProd_symm_apply]
-      · simp [edgeConfig, he, Equiv.piEquivPiSubtypeProd_symm_apply,
-          omega.2 e he]
-    rw [hj]
+    rw [hleft omega]
 
 /-- The FK probability of an event determined by the edges of `G` is its closed-off weight divided
 by the edge partition function. -/

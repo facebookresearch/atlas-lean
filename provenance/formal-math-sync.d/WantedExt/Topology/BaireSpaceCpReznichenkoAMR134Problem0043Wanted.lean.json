@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Topology/BaireSpaceCpReznichenkoAMR134Problem0043Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "279e585bb45e4f98ca992d29739ef007e1d22c3fe487a790999f3556c7961936", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "3749413c8d037d917afde5b747b3e79de2f406a743ba180c89d49dff3cbef6ce"}
-  ]
-}

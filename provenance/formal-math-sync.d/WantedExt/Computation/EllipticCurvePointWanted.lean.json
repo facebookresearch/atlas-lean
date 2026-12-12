@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Computation/EllipticCurvePointWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c3bc01c7ba733a2497ab3102fbd6a3c1e76a440fb905558e610addebea729be7", "rationale": "Complete the dataset credit (UnsolvedMath, CC BY 4.0) in the source-record comment (Atlas credit completion)", "upstream_sha256": "b19796982b52dddfe96dbe44c9d8f53904c0e8b4b87454fe12cfa1d695181e33"}
-  ]
-}

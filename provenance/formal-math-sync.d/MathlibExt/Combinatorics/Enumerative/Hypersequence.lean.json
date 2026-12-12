@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/Hypersequence.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "970b187c1f9c8e550a20bf32ee8dc30ca7794399b864aca9967e1efe33fc6b11", "rationale": "Moved the hypersequence definition and its lemmas hypersequence_succ and hypersequence_one_zero from WantedExt/Combinatorics/Enumerative/HypersequenceWeightedSumsWanted.lean, which keeps its other wanted statements and imports this module, when a statement using the definition was proved: same names, statements, bodies and docstrings. The moved docstrings keep the Atlas wiki audit restatement recorded for that wanted file, still pending backport. Also: Expose the generation-zero equation for the proof and its clients. Also: Document the pointwise generation-zero lemma in the module overview."}
-  ]
-}

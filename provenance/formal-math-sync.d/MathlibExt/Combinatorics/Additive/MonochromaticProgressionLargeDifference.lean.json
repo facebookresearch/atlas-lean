@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Additive/MonochromaticProgressionLargeDifference.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "bd6e0bc78ef9b172ca276684c042e3325e924508b8f5282cea1b616f35f96b0a", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #979). Also: moved from WantedExt/Combinatorics/MonochromaticProgressionLargeDifferenceErdosProblem645Wanted.lean when the wanted statement was proved, with the same names and statements. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
-  ]
-}

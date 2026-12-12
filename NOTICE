@@ -1,9 +1,9 @@
 Retained source attribution notices
 ===================================
 
-The following notice reproduces the authorship line from the Formal-Math
-source headers for the listed ATLAS modules. It does not replace or extend
-any applicable license terms.
+The following notice reproduces the authorship line from the original source
+headers for the listed ATLAS modules. It does not replace or extend any
+applicable license terms.
 
 Files:
   MathlibExt/CategoryTheory/Limits/Shapes/IteratedProducts.lean
@@ -15,7 +15,7 @@ Files:
   MathlibExtTest/CategoryTheory/Waldhausen/SConstruction/FiniteStageTests.lean
   MathlibExtTest/KTheory/Waldhausen/K0/WaldhausenExactFunctorTests.lean
 
-Author: @toskua, Avocado
+Author: @toskua, Muse Spark (Meta)
 
 Additional source notices
 -------------------------
@@ -25,8 +25,102 @@ Additional source notices
 - `MathlibExt/CategoryTheory/TrivialBundleWithFiberTerminal.lean`: adapts
   Mathlib's `Mathlib/CategoryTheory/MorphismProperty/TrivialBundles.lean`,
   copyright (c) 2026 Joël Riou, released under Apache 2.0. Author: Joël Riou.
-  See `BACKPORTS.md` for the immutable source and removal condition.
-- `scripts/pipeline_health.py`: adapts code of TauCetiTools
+  See `MathlibExt/BACKPORTS.md` for the immutable source and removal condition.
+- The CDIS probability modules of `MathlibExt`, the modules that declare
+  `namespace CDIS` under `MathlibExt/Probability/`: they formalize statements of
+  the probability chapters of CDIS, *Calcul Différentiel, Intégral et
+  Stochastique*, the Mines Paris course by Sébastien Boisgérault, Thomas Romary,
+  Emilie Chautru and Pauline Bernard (https://github.com/boisgera/CDIS, commit
+  afa15a2, licensed under CC BY-NC-SA 4.0). The selection of the statements and
+  the statement ids that the docstrings cite come from the course; no course
+  prose or proof is reproduced, and the Lean code is original.
+- `CSLibExt/Algorithms/Lean/Sort/CPythonListsort/`: ported from
+  https://github.com/neelsomani/cpython-listsort-lean, commit
+  7a5f47de2501d41980fafa0a363c61c2a2fa688c, and last kept in this repository as
+  `Atlas/CPythonListsort/` at revision
+  257af1d307d1ca9a6b5fe7c96b20d70592305014. It models the list sort of CPython
+  commit 67e6be72be9c0b75a31795ed42f9afb5eb431d47 (`Objects/listobject.c` and
+  `Objects/listsort.txt`). Each `Code/<path>.lean` there is `<path>.lean` here,
+  except `Assembly/PowerSortCostRegression.lean`, whose theorem is now in
+  `CSLibExtTest/Algorithms/Lean/Sort/CPythonListsort/KernelRegressionsTests.lean`.
+- *UnsolvedMath: A Curated Collection of Open Mathematics Problems*, by
+  UnsolvedMath Contributors, published on Hugging Face as `ulamai/UnsolvedMath`
+  (https://huggingface.co/datasets/ulamai/UnsolvedMath, version 1.8.0,
+  revision d371ee917ac9647fbb06cd6fc529deec6f3dda82). Its curation and original
+  metadata are released under CC BY 4.0
+  (https://creativecommons.org/licenses/by/4.0/). Its card adds: "Linked source
+  material remains subject to its own terms; recent open-access Oberwolfach
+  Reports identify CC BY-SA 4.0 on their article pages, and those source terms
+  are not superseded by this dataset card." On 10 December 2026, more than 1,400
+  modules of `WantedExt`, `MathlibExt` and `CSLibExt` named it. A module that
+  uses one of its problem records names the record in its documentation by id
+  (`UM-` followed by eight digits), by source label (such as `KOU-14.4` or
+  `OWR-2489-003`) or by both, and formalizes the recorded problem in Lean; the
+  graph pages of its declarations restate that statement. The pages under
+  `graph/roadmap/Analysis/operator-algebras/` that cite the dataset take
+  only cross-references from it.
+- `openai/ten-proofs` (https://github.com/openai/ten-proofs, commit
+  94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6), the Lean companion to OpenAI's
+  *Ten Advances in Mathematics and Theoretical Computer Science*, by OpenAI,
+  released under Apache 2.0 (https://www.apache.org/licenses/LICENSE-2.0); its
+  license names no copyright holder. These modules adapt or copy parts of it:
+  - `MathlibExt/Analysis/Asymptotics/LogCardinalityRate.lean`
+  - `MathlibExt/Combinatorics/Coding/AsymptoticBinaryRate.lean`
+  - `MathlibExt/Combinatorics/ErdosProblem146.lean`
+  - `MathlibExt/Combinatorics/SimpleGraph/ExtremalSampledOrders.lean`
+  - `MathlibExt/Combinatorics/SimpleGraph/FreeMapNoIsolated.lean`
+  - `MathlibExt/Combinatorics/SimpleGraph/MulticolorTriangleRamsey.lean`
+  - `MathlibExt/Combinatorics/SimpleGraph/PairLayer.lean`
+  - `MathlibExt/Geometry/Convex/CenteredSimplex.lean`
+  - `MathlibExt/Geometry/Convex/LatticeCenteredBody.lean`
+  - `MathlibExt/Geometry/Spherical/CohnElkiesAdmissible.lean`
+  - `MathlibExt/Geometry/Spherical/CohnElkiesLinearProgram.lean`
+  - `MathlibExt/Geometry/Spherical/EuclideanPackingDensity.lean`
+  - `MathlibExt/Geometry/Spherical/SphericalCodeHierarchy.lean`
+  - `MathlibExt/Geometry/Spherical/SphericalCodeMaximumAndRate.lean`
+  - `MathlibExt/Geometry/Spherical/SphericalCodeObjectives.lean`
+  - `WantedExt/InformationTheory/SecondMRRWRateWanted.lean`
+- `openai/math` (https://github.com/openai/math, commit
+  3344da59991ed94f9ba711217b29c1d760badfa6), OpenAI's collection of
+  mathematical manuscripts and supporting proof artifacts, released under
+  Apache 2.0 (https://www.apache.org/licenses/LICENSE-2.0); its license names
+  no copyright holder. The modules whose header says that they adapt parts of
+  it at that commit, about 90 on 10 December 2026, carry those parts, and each
+  header names the source file it adapts;
+  `WantedExt/Probability/ComplementaryPermutationCosetCapsWanted.lean` does the
+  same at commit fd4aeeb2ee4fc729c18d98444fed42fd0529eeeb, under the same
+  license.
+- `google-deepmind/formal-conjectures`
+  (https://github.com/google-deepmind/formal-conjectures), copyright 2025 and
+  2026 The Formal Conjectures Authors, released under Apache 2.0
+  (https://www.apache.org/licenses/LICENSE-2.0). Modules adapted from it either
+  keep its Apache 2.0 header or name, in their header, the file they draw on.
+  The header of `MathlibExt/NumberTheory/OeisA113254.lean` records that it
+  draws on the fork https://github.com/mo271/formal-conjectures.
+- `MathlibExt/NumberTheory/ErdosProblem1.lean`: its header records that it
+  adapts `Erdos1/Resolutions/Erdos1_219usd_38h.lean` of tadamcz/erdos1
+  (https://github.com/tadamcz/erdos1) at commit
+  0e395153306f34b3829d118b85bdd704136f2843, copyright 2026 Tom Adamczewski /
+  Epoch AI; the repository is released under Apache 2.0
+  (https://www.apache.org/licenses/LICENSE-2.0). As the module's header
+  records, the upstream NOTICE also credits the statement copied from Formal
+  Conjectures (`FormalConjectures/ErdosProblems/1.lean` at
+  488aade228ec37880b8fec178c173c07d279bb53,
+  https://github.com/google-deepmind/formal-conjectures), copyright 2025 The
+  Formal Conjectures Authors, licensed under the Apache License, Version 2.0.
+- `KitaKen1/oeis-a113249-family-square-terms-lean`
+  (https://github.com/KitaKen1/oeis-a113249-family-square-terms-lean, revision
+  9b999db08344184285e8050c2722c845fd5f5309) and
+  `KitaKen1/oeis-a114831-asymptotic`
+  (https://github.com/KitaKen1/oeis-a114831-asymptotic, revision
+  54cdeeed2ef5838e3aa61a3a228e6867802d20df), by KitaKen1, which their module
+  headers record as released under Apache 2.0
+  (https://www.apache.org/licenses/LICENSE-2.0); the adapted files name no
+  copyright holder. `MathlibExt/NumberTheory/OeisA113255.lean` adapts
+  `lean/OeisA113249FamilyFC.lean` of the first, and
+  `MathlibExt/NumberTheory/OeisA114831.lean` adapts `lean/OeisA114831FC.lean`
+  of the second.
+- `scripts/metrics/pipeline_health.py`: adapts code of TauCetiTools
   (https://github.com/TauCetiProject/TauCetiTools, commit
   79da710195758fad12dfe815cc2c3b5a8e455b3c), copyright (c) 2026 its authors,
   released under Apache 2.0:
@@ -38,7 +132,7 @@ Additional source notices
   - `tauceti_tools/assets/scripts/pr_stats_graphs.py`: `percentile`. Authors:
     Kim Morrison and David Roe.
 
-A02: enriched categories, functors, and Reedy structures
+Enriched categories, functors, and Reedy structures
 
 Files:
   MathlibExt/CategoryTheory/Enriched/CotensorCoefficientAction.lean
@@ -148,14 +242,14 @@ Files:
   MathlibExtTest/CategoryTheory/Functor/OriginalArrowBounds.lean
   MathlibExtTest/CategoryTheory/Functor/SmallIndex.lean
 
-Authors: Tsutomu Okano, Avocado
+Authors: Tsutomu Okano, Muse Spark (Meta)
 
 Files:
   MathlibExt/CategoryTheory/Enriched/ScalarCorners.lean
   MathlibExt/CategoryTheory/Enriched/ScalarFreeTensor.lean
   MathlibExt/CategoryTheory/Enriched/ScalarLeibniz.lean
 
-Authors: Tsutomu Okano, Avocado, Tsutomu Okano
+Authors: Tsutomu Okano, Muse Spark (Meta), Tsutomu Okano
 
 Files:
   MathlibExt/AlgebraicTopology/ModelCategory/FramingCoefficientFactory.lean
@@ -184,7 +278,7 @@ Files:
 
 Authors: Tsutomu Okano, Codex
 
-A02 source tests
+Tests of these modules
 
 Files:
   MathlibExtTest/CategoryTheory/Enriched/FreeHomTransportClients.lean
@@ -245,7 +339,7 @@ Files:
   MathlibExtTest/CategoryTheory/Functor/KanExtension/RightIndexAdjunctionPropertiesTests.lean
   MathlibExtTest/CategoryTheory/MorphismProperty/PushoutProductTests.lean
 
-Authors: Tsutomu Okano, Avocado
+Authors: Tsutomu Okano, Muse Spark (Meta)
 
 Files:
   MathlibExtTest/CategoryTheory/Enriched/PointwiseLimitReflection.lean
@@ -259,20 +353,20 @@ Files:
   MathlibExt/AlgebraicTopology/SimplicialObject/AugmentedWhiskering.lean
   MathlibExt/AlgebraicTopology/SimplicialObject/EilenbergZilber/ChainMap.lean
 
-Author: @toskua, Avocado
+Author: @toskua, Muse Spark (Meta)
 
 Files:
   MathlibExt/AlgebraicTopology/SimplicialObject/EilenbergZilber/ShuffleAlternating.lean
   MathlibExt/AlgebraicTopology/SimplicialObject/EilenbergZilber/ShuffleUnit.lean
 
-Authors: Avocado
+Authors: Muse Spark (Meta)
 
 Homological algebra source notices
 ----------------------------------
 
-The following authorship lines are retained from the Formal-Math source
-headers of the contributed general MathlibExt modules. Copyright and
-third-party license notices remain in the source files.
+The following authorship lines are retained from the original source headers
+of the contributed general MathlibExt modules. Copyright and third-party
+license notices remain in the source files.
 
 Author: @toskua
 
@@ -389,7 +483,7 @@ Files:
   MathlibExt/LinearAlgebra/TensorProduct/Balanced.lean
   MathlibExt/LinearAlgebra/TensorProduct/Balanced/Actions.lean
 
-Author: @toskua, Avocado
+Author: @toskua, Muse Spark (Meta)
 
 Files:
   MathlibExt/Algebra/Category/Grp/AddCommGrpProduct.lean
@@ -430,7 +524,6 @@ Files:
 Stable matrix module source attributions
 ---------------------------------------
 
-Source snapshot: fairinternal/formal-math at 9a495da20622876d4a72852b4de7e0921e976bc0.
 The source authorship notice for the following modules and tests is reproduced
 below. This attribution does not change applicable license terms.
 
@@ -449,7 +542,6 @@ Author: @toskua
 Stable matrix algebra source attributions
 ----------------------------------------
 
-Source snapshot: fairinternal/formal-math at 9a495da20622876d4a72852b4de7e0921e976bc0.
 The source authorship notice for the following module and test is reproduced
 below. This attribution does not change applicable license terms.
 
@@ -467,7 +559,6 @@ Nonunital commutator Lie source attribution
 -----------------------------------------
 
 The original source authorship notice is retained for this contributed module.
-Its source revision and original fingerprint remain in the module's source record.
 This attribution does not change applicable license terms.
 
 Files:

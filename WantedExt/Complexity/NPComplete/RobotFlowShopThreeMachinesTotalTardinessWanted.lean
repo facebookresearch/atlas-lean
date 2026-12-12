@@ -25,17 +25,11 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.RobotFlowShopThreeMachinesWeightedTardinessWanted
+public import CSLibExt.Complexity.NPComplete.RobotFlowShopThreeMachinesTotalTardinessDefs
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.RobotFlowShopThreeMachinesTotalTardiness
-
-open RobotFlowShopThreeMachinesWeightedTardiness
-  (RobotFlowShopThreeMachinesWeightedTardinessInstance
-    RobotFlowShopThreeMachinesWeightedTardinessFeasible)
 
 /-!
 # ROBOT FLOW SHOP, TOTAL TARDINESS `F3;R1|p_ij=1;t_ik|ΣT_i` is NP-complete
@@ -67,19 +61,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- Well-formedness of an instance: every job has weight `1`. -/
-def WellFormed (i : RobotFlowShopThreeMachinesWeightedTardinessInstance) : Prop :=
-  ∀ x ∈ i.1, x.2.2.2 = 1
-
-open Classical in
-/-- `F3;R1|p_ij=1;t_ik|ΣT_i` as a decision problem over bitstrings. -/
-noncomputable def robotFlowShopThreeMachinesTotalTardinessDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := RobotFlowShopThreeMachinesWeightedTardinessInstance) x with
-  | some i => decide (WellFormed i ∧ RobotFlowShopThreeMachinesWeightedTardinessFeasible i)
-  | none => false
 
 /-- **ROBOT FLOW SHOP, TOTAL TARDINESS `F3;R1|p_ij=1;t_ik|ΣT_i` belongs to NP.** A yes-instance
 has a polynomially bounded certificate checkable in polynomial time. -/

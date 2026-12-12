@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/NumberTheory/PowerOfTwoPlusFewPrimeFactorsErdosProblem205Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "17f7ac438415deab6671a0b52542b59bde65627b826a4411ad948c9cf7961a71", "rationale": "ATLAS-side docstring edit not in formal-math: the three _refuted docstrings state their propositions and cite the AI-assisted argument and forum discussion recorded on erdosproblems.com/205 as claiming a negative answer to the problem, with the bound c (log n / log log n)^{1/2}, instead of stating the resolutions as established; the link to an external formal proof on an unpinned branch is dropped. No statement changes. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "095b93747f90632551cacde3fb55c596460b89282f271e759e22082e5a124a0c"}
-  ]
-}

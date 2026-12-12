@@ -97,6 +97,29 @@ private theorem tendsto_primeGap_bracket (c ε L : ℝ) :
   have hC := hT1.sub hT2
   exact Filter.Tendsto.congr' (Filter.Eventually.of_forall fun x => rfl) hC
 
+/-- If `f : ℝ → ℕ` tends to infinity, then eventually `0 < f x / log (f x)`. -/
+private theorem eventually_pos_nat_div_log {f : ℝ → ℕ}
+    (hf : Filter.Tendsto f Filter.atTop Filter.atTop) :
+    ∀ᶠ x : ℝ in Filter.atTop, (0 : ℝ) < (f x : ℝ) / Real.log (f x) := by
+  filter_upwards [hf.eventually (Filter.eventually_ge_atTop 3)] with x hx
+  have hpos : (0 : ℝ) < (f x : ℝ) := by exact_mod_cast (by omega : 0 < f x)
+  have h1 : (1 : ℝ) < (f x : ℝ) := by exact_mod_cast (by omega : 1 < f x)
+  exact div_pos hpos (Real.log_pos h1)
+
+/-- The prime number theorem along any `f : ℝ → ℕ` tending to infinity:
+`π(f x) / (f x / log (f x)) → 1`. -/
+private theorem tendsto_primeCounting_div_of_tendsto {f : ℝ → ℕ}
+    (hf : Filter.Tendsto f Filter.atTop Filter.atTop) :
+    Filter.Tendsto
+      (fun x : ℝ => (Nat.primeCounting (f x) : ℝ) / ((f x : ℝ) / Real.log (f x)))
+      Filter.atTop (𝓝 1) := by
+  have hP :=
+    MathlibExt.NumberTheory.PrimeNumberTheoremWanted.prime_number_theorem.comp_tendsto hf
+  have hne : ∀ᶠ x : ℝ in Filter.atTop,
+      (((fun n : ℕ => (n : ℝ) / Real.log n) ∘ f) x) ≠ 0 :=
+    (eventually_pos_nat_div_log hf).mono fun x hx => hx.ne'
+  exact (Asymptotics.isEquivalent_iff_tendsto_one hne).mp hP
+
 /-- The prime number theorem gives a prime in every `[x, (1+c)x]` for large `x`. -/
 private theorem exists_prime_Icc_mul_self_of_large (c : ℝ) (hc : 0 < c) :
     ∃ X₀ : ℝ, ∀ x : ℝ, X₀ ≤ x →
@@ -125,50 +148,16 @@ private theorem exists_prime_Icc_mul_self_of_large (c : ℝ) (hc : 0 < c) :
     exact h
   have hk_top : Filter.Tendsto k Filter.atTop Filter.atTop :=
     tendsto_nat_floor_atTop.comp Filter.tendsto_id
-  have hPm :=
-    MathlibExt.NumberTheory.PrimeNumberTheoremWanted.prime_number_theorem.comp_tendsto hm_top
-  have hPk :=
-    MathlibExt.NumberTheory.PrimeNumberTheoremWanted.prime_number_theorem.comp_tendsto hk_top
-  have hne_m : ∀ᶠ x : ℝ in Filter.atTop,
-      (((fun n : ℕ => (n : ℝ) / Real.log n) ∘ m) x) ≠ 0 := by
-    filter_upwards [hm_top.eventually (Filter.eventually_ge_atTop 3)] with x hx
-    have hpos : (0 : ℝ) < (m x : ℝ) := by exact_mod_cast (by omega : 0 < m x)
-    have hm1 : (1 : ℝ) < (m x : ℝ) := by exact_mod_cast (by omega : 1 < m x)
-    simp only [Function.comp_apply]
-    exact ne_of_gt (div_pos hpos (Real.log_pos hm1))
-  have hne_k : ∀ᶠ x : ℝ in Filter.atTop,
-      (((fun n : ℕ => (n : ℝ) / Real.log n) ∘ k) x) ≠ 0 := by
-    filter_upwards [hk_top.eventually (Filter.eventually_ge_atTop 3)] with x hx
-    have hpos : (0 : ℝ) < (k x : ℝ) := by exact_mod_cast (by omega : 0 < k x)
-    have hk1 : (1 : ℝ) < (k x : ℝ) := by exact_mod_cast (by omega : 1 < k x)
-    simp only [Function.comp_apply]
-    exact ne_of_gt (div_pos hpos (Real.log_pos hk1))
-  have hRm : Filter.Tendsto
-      (fun x : ℝ => (Nat.primeCounting (m x) : ℝ) / ((m x : ℝ) / Real.log (m x)))
-      Filter.atTop (𝓝 1) :=
-    Filter.Tendsto.congr' (Filter.Eventually.of_forall fun x => rfl)
-      ((Asymptotics.isEquivalent_iff_tendsto_one hne_m).mp hPm)
-  have hRk : Filter.Tendsto
-      (fun x : ℝ => (Nat.primeCounting (k x) : ℝ) / ((k x : ℝ) / Real.log (k x)))
-      Filter.atTop (𝓝 1) :=
-    Filter.Tendsto.congr' (Filter.Eventually.of_forall fun x => rfl)
-      ((Asymptotics.isEquivalent_iff_tendsto_one hne_k).mp hPk)
+  have hRm := tendsto_primeCounting_div_of_tendsto hm_top
+  have hRk := tendsto_primeCounting_div_of_tendsto hk_top
   have hb_m_lo : ∀ᶠ x : ℝ in Filter.atTop,
       (1 - ε) < (Nat.primeCounting (m x) : ℝ) / ((m x : ℝ) / Real.log (m x)) :=
     hRm.eventually (lt_mem_nhds (by linarith : (1 : ℝ) - ε < 1))
   have hb_k_hi : ∀ᶠ x : ℝ in Filter.atTop,
       (Nat.primeCounting (k x) : ℝ) / ((k x : ℝ) / Real.log (k x)) < (1 + ε) :=
     hRk.eventually (gt_mem_nhds (by linarith : (1 : ℝ) < 1 + ε))
-  have hDpos_m : ∀ᶠ x : ℝ in Filter.atTop, (0 : ℝ) < (m x : ℝ) / Real.log (m x) := by
-    filter_upwards [hm_top.eventually (Filter.eventually_ge_atTop 3)] with x hx
-    have hpos : (0 : ℝ) < (m x : ℝ) := by exact_mod_cast (by omega : 0 < m x)
-    have hm1 : (1 : ℝ) < (m x : ℝ) := by exact_mod_cast (by omega : 1 < m x)
-    exact div_pos hpos (Real.log_pos hm1)
-  have hDpos_k : ∀ᶠ x : ℝ in Filter.atTop, (0 : ℝ) < (k x : ℝ) / Real.log (k x) := by
-    filter_upwards [hk_top.eventually (Filter.eventually_ge_atTop 3)] with x hx
-    have hpos : (0 : ℝ) < (k x : ℝ) := by exact_mod_cast (by omega : 0 < k x)
-    have hk1 : (1 : ℝ) < (k x : ℝ) := by exact_mod_cast (by omega : 1 < k x)
-    exact div_pos hpos (Real.log_pos hk1)
+  have hDpos_m := eventually_pos_nat_div_log hm_top
+  have hDpos_k := eventually_pos_nat_div_log hk_top
   have hC : Filter.Tendsto (fun x : ℝ => (1 - ε) * ((1 + c) - 1 / x) / (1 + L / Real.log x)
       - (1 + ε) / (1 - Real.log 2 / Real.log x)) Filter.atTop (𝓝 (c / 2)) := by
     have h := tendsto_primeGap_bracket c ε L

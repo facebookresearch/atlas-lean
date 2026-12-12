@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Analysis/Complex/Bloch.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "78206d89920577a97a74f9022605a4b5d28899a47b4c4be703bbf76e654c569d", "rationale": "Record the ATLAS-side changes already merged in 59e4f9950d98b221258e28b261726b9733f68317 (Restate complex analysis docstrings flagged by the Atlas wiki audit); the previous published hash predates those changes. Also adapted to the v4.36.0 toolchain bump. Also: use the successors of deprecated Mathlib declarations (Measure.smul_apply, Measure.add_apply, Set.mem_setOf_eq, enorm lemmas and others). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "0a5c39bc407ce05bdaccb55fe23289ec74a504b7f910851bcb109c3d14a67f3a"}
-  ]
-}

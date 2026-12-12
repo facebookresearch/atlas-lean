@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/NumberTheory/BoundedGapUnitSumErdosProblem299Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "cc5ce88d232327fca266cda5c1d699ea5ff155939f2da32d8a3871162f1b29d0", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "879597e36f8a4efc3e054e00eb6b99437bf69d6c840fd9acc7e45eeb405971da"}
-  ]
-}

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Order/ErdosSzekeres.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a8ee1630a4f546b0ed8d4aa87adb082c050fe2d521fdc5a81216174b3f438c83", "rationale": "ATLAS-side visibility change: open an exposed public section so the documented Erdos-Szekeres declarations are public and the wiki can link them; proofs and statements unchanged. Restate docstrings to match the Lean statements (Atlas wiki audit, #971). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "44e79da6d4c88c99014a8b8e6f3bc8a82602e1918432758f6f27bfd36f8d9b85"}
-  ]
-}

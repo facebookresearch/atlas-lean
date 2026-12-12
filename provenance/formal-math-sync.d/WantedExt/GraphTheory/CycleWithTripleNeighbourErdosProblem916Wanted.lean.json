@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GraphTheory/CycleWithTripleNeighbourErdosProblem916Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1722423f01d31f464c18d57456544434638ea6b32a85836da5715a8b50f5d7e2", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "2d139ea07516e5d3489baceb0ce5b6002095bdfd57a21feeca7d104fec49f195"}
-  ]
-}

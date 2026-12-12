@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/SeparatesCyclicSubgroupsKourovka8Problem73Wanted.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "094f03872e346dc33b4c03bdb386903fa21ae20ac0fd08852ad3db422f26947b", "rationale": "Re-exports the proved refutation and its moved definitions from MathlibExt. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "d25bc45b3d2d731288046bf85d2ec02a62afaf52f1d6d6d454d9b487e9b6d04c"}
-  ]
-}
