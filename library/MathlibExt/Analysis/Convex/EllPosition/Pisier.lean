@@ -32,7 +32,8 @@ Let `N` be a norm on a finite-dimensional real inner product space `E` and `H` a
 
 where `gaussPair ψ F = ∫ ⟪ψ x, gaussProj F x⟫ dγ(x)` pairs `ψ` with the Gaussian projection of
 `F`. This is G. Pisier's estimate of the norm of the Gaussian projection on `L²(γ; (E, N))`
-(Pisier 1982); with `r = π / (4 log d)` it gives the bound `(4 e / π) log d`.
+(Pisier 1982); when `log d ≥ π / 4`, the choice `r = π / (4 log d)` gives the bound
+`(4 e / π) log d`.
 
 The proof: for trigonometric polynomials the pairing is the derivative at `0` of the entire
 function `TrigPoly.pair ψ G`, which is bounded by `m = ‖ψ‖ ‖G‖` on `[-1, 1]` (Mehler averages
@@ -50,7 +51,7 @@ polynomials extends it to `L²`.
 
 @[expose] public section
 
-namespace MathlibExt.ConvexBody
+namespace MathlibExt.ConvexGeometry
 
 set_option autoImplicit false
 
@@ -110,7 +111,8 @@ variable {α : Type*} [MeasurableSpace α] {μ : Measure α}
 
 /-- The Cauchy–Schwarz inequality `∫ f g ≤ √(∫ f²) √(∫ g²)` for nonnegative square-integrable
 `f, g`. -/
-theorem integral_mul_le_sqrt_mul_sqrt {f g : α → ℝ} (hf0 : ∀ x, 0 ≤ f x) (hg0 : ∀ x, 0 ≤ g x)
+private theorem integral_mul_le_sqrt_mul_sqrt {f g : α → ℝ} (hf0 : ∀ x, 0 ≤ f x)
+    (hg0 : ∀ x, 0 ≤ g x)
     (hfm : AEStronglyMeasurable f μ) (hgm : AEStronglyMeasurable g μ)
     (hf : Integrable (fun x ↦ f x ^ 2) μ) (hg : Integrable (fun x ↦ g x ^ 2) μ) :
     ∫ x, f x * g x ∂μ ≤ √(∫ x, f x ^ 2 ∂μ) * √(∫ x, g x ^ 2 ∂μ) := by
@@ -119,7 +121,7 @@ theorem integral_mul_le_sqrt_mul_sqrt {f g : α → ℝ} (hf0 : ∀ x, 0 ≤ f x
     rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (hf0 x) (hg0 x))]
     simp only [Pi.add_apply]
     nlinarith [sq_nonneg (f x - g x)]
-  refine le_sqrt_mul_sqrt_of_forall (integral_nonneg fun x ↦ sq_nonneg _)
+  refine Real.le_sqrt_mul_sqrt_of_forall (integral_nonneg fun x ↦ sq_nonneg _)
     (integral_nonneg fun x ↦ sq_nonneg _) fun l hl ↦ ?_
   rw [← integral_const_mul, ← integral_const_mul, ← integral_add (hf.const_mul _)
     (hg.const_mul _), ← integral_div]
@@ -298,4 +300,4 @@ theorem abs_gaussPair_eval_le (S : E ≃L[ℝ] E) {d : ℝ} (hd : 1 ≤ d)
 
 end DualGauges
 
-end MathlibExt.ConvexBody
+end MathlibExt.ConvexGeometry

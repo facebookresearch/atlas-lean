@@ -32,7 +32,7 @@ Figiel–Tomczak-Jaegermann inequality.
 
 @[expose] public section
 
-namespace MathlibExt.ConvexBody
+namespace MathlibExt.ConvexGeometry
 
 set_option autoImplicit false
 
@@ -114,4 +114,4 @@ theorem gaussPair_eq_integral {ψ : E → E} (hψ : MemLp ψ 2 (stdGaussian E)) 
   rw [integral_const_mul, mul_comm]
   rfl
 
-end MathlibExt.ConvexBody
+end MathlibExt.ConvexGeometry

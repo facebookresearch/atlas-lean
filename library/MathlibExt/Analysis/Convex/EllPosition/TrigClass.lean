@@ -44,7 +44,7 @@ square-integrable `ψ`.
 
 @[expose] public section
 
-namespace MathlibExt.ConvexBody
+namespace MathlibExt.ConvexGeometry
 
 set_option autoImplicit false
 
@@ -68,11 +68,6 @@ theorem integrable_trig_mul_trig {f g : ℝ → ℝ} (hf : Continuous f) (hg : C
           · exact hf1 _
           · exact hg1 _
       _ = |c| := by ring
-
-/-- `|cos u| ≤ 1`. -/
-theorem abs_cos_le_one' (u : ℝ) : |Real.cos u| ≤ 1 := Real.abs_cos_le_one u
-/-- `|sin u| ≤ 1`. -/
-theorem abs_sin_le_one' (u : ℝ) : |Real.sin u| ≤ 1 := Real.abs_sin_le_one u
 
 /-- A trigonometric function of a linear form times a linear form is integrable. -/
 theorem integrable_trig_mul_inner {f : ℝ → ℝ} (hf : Continuous f) (hf1 : ∀ u, |f u| ≤ 1)
@@ -149,7 +144,7 @@ noncomputable def inner2 (ψ G : TrigPoly E) : ℝ :=
 
 omit [InnerProductSpace ℝ E] in
 /-- `exp (-(‖s‖² + ‖t‖²) / 2) = exp (-‖s‖² / 2) exp (-‖t‖² / 2)`. -/
-theorem exp_neg_sum_sq (s t : E) :
+private theorem exp_neg_sum_sq (s t : E) :
     Real.exp (-((‖s‖ ^ 2 + ‖t‖ ^ 2) / 2)) =
       Real.exp (-(‖s‖ ^ 2 / 2)) * Real.exp (-(‖t‖ ^ 2 / 2)) := by
   rw [← Real.exp_add]; ring_nf
@@ -262,13 +257,13 @@ theorem integral_inner_eval (ψ G : TrigPoly E) :
     simp only [inner_add_left, inner_add_right, real_inner_smul_left, real_inner_smul_right]
     ring
   have hcc := integrable_trig_mul_trig (E := E) Real.continuous_cos Real.continuous_cos
-    abs_cos_le_one' abs_cos_le_one'
+    Real.abs_cos_le_one Real.abs_cos_le_one
   have hcs := integrable_trig_mul_trig (E := E) Real.continuous_cos Real.continuous_sin
-    abs_cos_le_one' abs_sin_le_one'
+    Real.abs_cos_le_one Real.abs_sin_le_one
   have hsc := integrable_trig_mul_trig (E := E) Real.continuous_sin Real.continuous_cos
-    abs_sin_le_one' abs_cos_le_one'
+    Real.abs_sin_le_one Real.abs_cos_le_one
   have hss := integrable_trig_mul_trig (E := E) Real.continuous_sin Real.continuous_sin
-    abs_sin_le_one' abs_sin_le_one'
+    Real.abs_sin_le_one Real.abs_sin_le_one
   have hterm : ∀ l j, Integrable (fun x : E ↦
       Real.cos ⟪x, ψ.freq l⟫ * Real.cos ⟪x, G.freq j⟫ * ⟪ψ.cosCoef l, G.cosCoef j⟫ +
         Real.cos ⟪x, ψ.freq l⟫ * Real.sin ⟪x, G.freq j⟫ * ⟪ψ.cosCoef l, G.sinCoef j⟫ +
@@ -335,7 +330,7 @@ end Measure
 end TrigPoly
 
 /-- Reordering a quadruple finite sum. -/
-theorem sum_sum_sum_sum_comm {α β γ δ M : Type*} [Fintype α] [Fintype β] [Fintype γ]
+private theorem sum_sum_sum_sum_comm {α β γ δ M : Type*} [Fintype α] [Fintype β] [Fintype γ]
     [Fintype δ] [AddCommMonoid M] (F : α → β → γ → δ → M) :
     ∑ a, ∑ b, ∑ c, ∑ d, F a b c d = ∑ c, ∑ d, ∑ a, ∑ b, F a b c d := by
   calc ∑ a, ∑ b, ∑ c, ∑ d, F a b c d = ∑ a, ∑ c, ∑ b, ∑ d, F a b c d :=
@@ -355,8 +350,9 @@ noncomputable def gaussCoef (F : E → E) (i k : Fin (finrank ℝ E)) : ℝ :=
   ∫ y, ⟪y, stdOrthonormalBasis ℝ E i⟫ * ⟪stdOrthonormalBasis ℝ E k, F y⟫ ∂(stdGaussian E)
 
 /-- The **Gaussian projection** of `F : E → E`: the linear map
-`x ↦ ∑ᵢₖ ⟪eᵢ, x⟫ (gaussCoef F i k) eₖ`, which equals `x ↦ ∫ ⟪y, x⟫ F y dγ(y)` when this
-integral exists. -/
+`x ↦ ∑ᵢₖ ⟪eᵢ, x⟫ (gaussCoef F i k) eₖ`, where `e` is the standard orthonormal basis. The
+definition is modelled on the map `x ↦ ∫ ⟪y, x⟫ F y dγ(y)`, whose coefficients in the basis `e`
+are formally the integrals `gaussCoef F i k`. -/
 noncomputable def gaussProj (F : E → E) : E →L[ℝ] E :=
   ∑ i, ∑ k, gaussCoef F i k •
     (innerSL ℝ (stdOrthonormalBasis ℝ E i)).smulRight (stdOrthonormalBasis ℝ E k)
@@ -387,8 +383,8 @@ theorem gaussCoef_eval (G : TrigPoly E) (i k : Fin (finrank ℝ E)) :
     refine Finset.sum_congr rfl fun j _ ↦ ?_
     rw [inner_add_right, real_inner_smul_right, real_inner_smul_right]
     ring
-  have hc := integrable_trig_mul_inner (E := E) Real.continuous_cos abs_cos_le_one'
-  have hs := integrable_trig_mul_inner (E := E) Real.continuous_sin abs_sin_le_one'
+  have hc := integrable_trig_mul_inner (E := E) Real.continuous_cos Real.abs_cos_le_one
+  have hs := integrable_trig_mul_inner (E := E) Real.continuous_sin Real.abs_sin_le_one
   simp_rw [hexp]
   rw [integral_finsetSum _ fun j _ ↦ (hc _ _ _).fun_add (hs _ _ _)]
   refine Finset.sum_congr rfl fun j _ ↦ ?_
@@ -429,4 +425,4 @@ theorem deriv_pair_zero_eq_gaussPair (ψ G : TrigPoly E) :
 
 end GaussProj
 
-end MathlibExt.ConvexBody
+end MathlibExt.ConvexGeometry

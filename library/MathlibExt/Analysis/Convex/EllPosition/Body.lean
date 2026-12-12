@@ -28,7 +28,7 @@ absolute homogeneity, subadditivity and continuity.
 
 @[expose] public section
 
-namespace MathlibExt.ConvexBody
+namespace MathlibExt.ConvexGeometry
 
 set_option autoImplicit false
 
@@ -43,6 +43,12 @@ structure IsSymmBody (K : Set E) : Prop where
   isCompact : IsCompact K
   symm : ∀ x ∈ K, -x ∈ K
   zero_mem_interior : (0 : E) ∈ interior K
+
+/-- If the ball of radius `r` about the origin lies in `K`, then `gauge K y ≤ ‖y‖ / r`. -/
+theorem gauge_le_norm_div {K : Set E} {r : ℝ} (hr : 0 < r) (hball : ball (0 : E) r ⊆ K) (y : E) :
+    gauge K y ≤ ‖y‖ / r := by
+  rw [← gauge_ball hr.le y]
+  exact gauge_mono (absorbent_ball_zero hr) hball y
 
 namespace IsSymmBody
 
@@ -67,13 +73,6 @@ theorem exists_subset_closedBall : ∃ R > 0, K ⊆ closedBall (0 : E) R := by
   obtain ⟨R, hR⟩ := hK.isCompact.isBounded.subset_closedBall 0
   exact ⟨max R 1, lt_of_lt_of_le one_pos (le_max_right _ _),
     hR.trans (closedBall_subset_closedBall (le_max_left _ _))⟩
-
-omit hK in
-/-- If the ball of radius `r` about the origin lies in `K`, then `gauge K y ≤ ‖y‖ / r`. -/
-theorem gauge_le_norm_div {r : ℝ} (hr : 0 < r) (hball : ball (0 : E) r ⊆ K) (y : E) :
-    gauge K y ≤ ‖y‖ / r := by
-  rw [← gauge_ball hr.le y]
-  exact gauge_mono (absorbent_ball_zero hr) hball y
 
 /-- If `K` lies in the closed ball of radius `R` about the origin, then `‖y‖ / R ≤ gauge K y`. -/
 theorem norm_div_le_gauge {R : ℝ} (hR : 0 < R) (hsub : K ⊆ closedBall (0 : E) R) (y : E) :
@@ -106,11 +105,6 @@ theorem gauge_sub_le (x y : E) : gauge K (x - y) ≤ gauge K x + gauge K y := by
 theorem continuous_gauge : Continuous (gauge K) :=
   _root_.continuous_gauge hK.convex hK.mem_nhds_zero
 
-omit hK in
-/-- A point of `K` has gauge at most one. -/
-theorem gauge_le_one_of_mem {x : E} (hx : x ∈ K) : gauge K x ≤ 1 :=
-  _root_.gauge_le_one_of_mem hx
-
 /-- A point with gauge at most one lies in `K` (`K` is closed). -/
 theorem mem_of_gauge_le_one {x : E} (hx : gauge K x ≤ 1) : x ∈ K := by
   have h := (gauge_le_one_iff_mem_closure hK.convex hK.mem_nhds_zero).1 hx
@@ -118,4 +112,4 @@ theorem mem_of_gauge_le_one {x : E} (hx : gauge K x ≤ 1) : x ∈ K := by
 
 end IsSymmBody
 
-end MathlibExt.ConvexBody
+end MathlibExt.ConvexGeometry
