@@ -2,9 +2,9 @@
 
 Two orders on words: the lexicographic one, and the order on convolutions of pairs that orders by the first component first.
 
-**Definition.** Let $(\Sigma; \le)$ be a finite linearly ordered alphabet and $u, v \in \Sigma^*$. Then $u \le_{\mathrm{lex}} v$ if $u$ is a prefix of $v$, or $u = xay$ and $v = xbz$ for some word $x$, letters $a < b$ and words $y, z$. For convolutions of pairs of words, $u \otimes v \le^2_{\mathrm{lex}} u' \otimes v'$ if $u <_{\mathrm{lex}} u'$, or $u = u'$ and $v \le_{\mathrm{lex}} v'$.
+**Definition.** Let $(\Sigma; \le)$ be a linearly ordered set and $u, v \in \Sigma^*$. Then $u \le_{\mathrm{lex}} v$ if $u$ is a prefix of $v$, or $u = xay$ and $v = xbz$ for some word $x$, letters $a < b$ and words $y, z$. For convolutions of pairs of words, $u \otimes v \le^2_{\mathrm{lex}} u' \otimes v'$ if $u <_{\mathrm{lex}} u'$, or $u = u'$ and $v \le_{\mathrm{lex}} v'$.
 
-So $\le^2_{\mathrm{lex}}$ orders a pair by its first component and breaks ties by the second, which is not the lexicographic order on the convolution read as a single word.
+So $\le^2_{\mathrm{lex}}$ orders a pair by its first component and breaks ties by the second.
 
 ## Depends on
 
