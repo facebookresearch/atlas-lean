@@ -116,6 +116,82 @@ example : coeff 1 (gapSurvivalSeries (fun _ : Unit => 1) (fun _ _ => 1) (fun _ :
     show coeff 1 M = 1 from unit_gap_one, coeff_one, ite_eq_right (by decide : (1 : ℕ) ≠ 0)] at h₁
   linarith only [h₁]
 
+private theorem asymmetric_stationary : IsStationaryChain marginal transition := by
+  constructor
+  · rw [Matrix.mem_rowStochastic_iff_sum]
+    constructor
+    · intro a b
+      cases a <;> cases b <;> norm_num [transition]
+    · intro a
+      cases a <;> norm_num [transition, Fintype.sum_bool]
+  · intro a
+    cases a <;> norm_num [marginal]
+  · norm_num [marginal, Fintype.sum_bool]
+  · intro b
+    cases b <;> norm_num [marginal, transition, Fintype.sum_bool]
+
+private theorem hh_mass : markovProb marginal transition hh = 1 / 2 := by
+  norm_num [markovProb, marginal, transition, hh, Fin.prod_univ_one]
+
+private def hhh : Fin 3 → Bool := ![false, false, false]
+
+private theorem next_hit_iff (w : Fin 3 → Bool) :
+    (matchAt hh w 0 ∧ matchAt hh w 1 ∧ occurrences hh w = 2) ↔ w = hhh := by
+  constructor
+  · intro hw
+    have h0 : w 0 = false := hw.1.2 0 (by decide)
+    have h1 : w 1 = false := hw.1.2 1 (by decide)
+    have h2 : w 2 = false := hw.2.1.2 1 (by decide)
+    funext j
+    have hj : ∀ i : Fin 3, i = 0 ∨ i = 1 ∨ i = 2 := by decide
+    rcases hj j with rfl | rfl | rfl
+    · exact h0
+    · exact h1
+    · exact h2
+  · rintro rfl
+    unfold matchAt
+    decide
+
+private theorem asymmetric_gap_one : coeff 1 (gapSeries marginal transition hh) = 3 / 4 := by
+  classical
+  have hmass : wordMass marginal transition (fun w : Fin 3 → Bool =>
+      matchAt hh w 0 ∧ matchAt hh w 1 ∧ occurrences hh w = 2) = 3 / 8 := by
+    unfold wordMass
+    simp only [next_hit_iff]
+    rw [Finset.sum_eq_single hhh]
+    · norm_num [markovProb, marginal, transition, hhh, Fin.prod_univ_two]
+    · intro w _ hw
+      simp [hw]
+    · simp
+  simp only [gapSeries, coeff_mk, one_ne_zero, ite_false, hmass, hh_mass]
+  norm_num
+
+-- The mass of a hit at lag one is 3/8, but the conditional probability is 3/4.
+example : coeff 1 (gapSeries marginal transition hh) = 3 / 4 := asymmetric_gap_one
+
+-- A different next letter leaves positive survival probability: 1/4, not its raw mass 1/8.
+example : coeff 1 (gapSurvivalSeries marginal transition hh) = 1 / 4 := by
+  let U := gapSurvivalSeries marginal transition hh
+  let M := gapSeries marginal transition hh
+  have h : U * (1 - X) = 1 - M :=
+    gap_survival_relation asymmetric_stationary _ (by rw [hh_mass]; norm_num)
+  have h₀ := congrArg constantCoeff h
+  have hc : coeff 0 U = 1 := by
+    simpa [coeff_zero_eq_constantCoeff_apply, M, gapSeries] using h₀
+  have h₁ := congrArg (coeff 1) h
+  rw [mul_comm U, sub_mul, one_mul, map_sub, map_sub, coeff_succ_X_mul, hc,
+    show coeff 1 M = 3 / 4 from asymmetric_gap_one, coeff_one,
+    ite_eq_right (by decide : (1 : ℕ) ≠ 0)] at h₁
+  linarith only [h₁]
+
+-- One intervening letter requires two bridge transitions, not one, nor a stationary restart.
+example : coeff 1 (geom 1 + correction marginal transition ht) *
+    markovProb marginal transition ht = 5 / 32 := by
+  have hp : 0 < markovProb marginal transition ht := by
+    norm_num [markovProb, marginal, transition, ht, Fin.prod_univ_one]
+  rw [nonoverlap_coefficient asymmetric_stationary ht hp 1, pow_two]
+  norm_num [Matrix.mul_apply, Fintype.sum_bool, transition, ht, Fin.prod_univ_one]
+
 -- The event with a positive count has no coefficient below the pattern length.
 example : coeff 1 (countSeries marginal transition ht 1) = 0 :=
   count_before_length marginal transition ht (by decide) (by decide)
