@@ -36,8 +36,9 @@ categories.
 
 ## Main results
 
-* `MathlibExt.DGSource.eHom_tensor_eq`, `MathlibExt.DGSource.eId_tensor_eq` and `MathlibExt.DGSource.eComp_tensor_eq`: Hom objects,
-  identities and composition of the tensor product, in terms of those of the two factors.
+* `MathlibExt.DGSource.eHom_tensor_eq`, `MathlibExt.DGSource.eId_tensor_eq` and
+  `MathlibExt.DGSource.eComp_tensor_eq`: Hom objects, identities and composition of the tensor
+  product, in terms of those of the two factors.
 
 ## References
 
@@ -97,9 +98,9 @@ variable (V : Type u₁) [Category.{v₁} V] [MonoidalCategory V] [BraidedCatego
 
 /-- The **tensor product** of two categories enriched in a braided monoidal category `V`. The Hom
 object from `(X, Y)` to `(X', Y')` is `(X ⟶[V] X') ⊗ (Y ⟶[V] Y')`; identities and composition are
-described by `MathlibExt.DGSource.eId_tensor_eq` and `MathlibExt.DGSource.eComp_tensor_eq`. It is the `V × V`-enrichment
-`MathlibExt.DGSource.prodEnrichedCategory` transported along the monoidal functor
-`MonoidalCategory.tensor V`. -/
+described by `MathlibExt.DGSource.eId_tensor_eq` and `MathlibExt.DGSource.eComp_tensor_eq`.
+It is the `V × V`-enrichment `MathlibExt.DGSource.prodEnrichedCategory` transported along
+the monoidal functor `MonoidalCategory.tensor V`. -/
 instance tensorEnrichedCategory : EnrichedCategory V (C × D) :=
   inferInstanceAs (EnrichedCategory V (TransportEnrichment (tensor V) (C × D)))
 

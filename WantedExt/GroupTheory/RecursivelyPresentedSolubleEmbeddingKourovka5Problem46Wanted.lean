@@ -28,7 +28,8 @@ namespace MathlibExt.GroupTheory.RecursivelyPresentedSolubleEmbeddingKourovka5Pr
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 5.46 (V. N.
-Remeslennikov). UnsolvedMath record UM-00700327 (`KOU-5.46`), dataset ulamai/UnsolvedMath v1.8.0.
+Remeslennikov). UnsolvedMath record UM-00700327 (`KOU-5.46`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 A recursively presented group is taken finitely generated: `G` is the image of `φ : FreeGroup (Fin
 m) →* G` whose set of relator words (lists of letters mapping to `1`) is recursively enumerable,
@@ -49,7 +50,7 @@ def recursivelyPresentedSolubleEmbeds : Prop :=
       ∃ (n k : ℕ) (R : List (List (Fin k × Bool))) (H : Type) (_ : Group H)
         (ψ : FreeGroup (Fin k) →* H), Function.Surjective ψ ∧
         ψ.ker = Subgroup.normalClosure {w | ∃ l ∈ R, w = FreeGroup.mk l} ⊔
-          derivedSeries (FreeGroup (Fin k)) n ∧
+          Subgroup.derivedSeries (FreeGroup (Fin k)) n ∧
         ∃ f : G →* H, Function.Injective f
 
 /--

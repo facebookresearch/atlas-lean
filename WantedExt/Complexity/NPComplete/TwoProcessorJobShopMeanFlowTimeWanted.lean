@@ -24,17 +24,13 @@ http://www2.informatik.uni-osnabrueck.de/knust/class/, class `j_nop`, entry `J2|
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
-public import WantedExt.Complexity.NPComplete.JobShopSchedulingWanted
+public import CSLibExt.Complexity.NPComplete.TwoProcessorJobShopMeanFlowTimeDefs
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.TwoProcessorJobShopMeanFlowTime
-
-open JobShopScheduling (JobShopSchedulingInstance taskLength taskProcessor)
 
 /-!
 # TWO-PROCESSOR JOB-SHOP MEAN FLOW TIME (J2||ΣC_i) is NP-complete
@@ -47,7 +43,7 @@ completion time `∑_{j ∈ J} C_j` is at most `K`, `C_j = σ(t_{n_j}[j]) + l(t_
 time the last task of `j` finishes? (The mean flow time is that sum divided by `|J|`.)
 
 This is `J2||ΣC_i` in the Brucker-Knust classification: JOB-SHOP SCHEDULING ([SS18],
-`JobShopSchedulingWanted`) with `m = 2` and the deadline replaced by a bound `K` on the sum of
+`JobShopSchedulingDefs`) with `m = 2` and the deadline replaced by a bound `K` on the sum of
 the completion times. The instance type `JobShopScheduling.JobShopSchedulingInstance`,
 `JobShopScheduling.WellFormed` (which includes `n_j ≥ 1`), the tasks and their lengths and
 processors are the parent's; the last component of the instance is the bound `K ∈ ℤ⁺` in place
@@ -72,52 +68,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- Well-formedness of an instance: the parent's (`0 < m`, `1 ≤ n_j`, processors in
-`{1, …, m}`, consecutive tasks of a job on different processors, `0 < K` in the place of the
-deadline) and `m = 2`. -/
-def WellFormed (i : JobShopSchedulingInstance) : Prop :=
-  JobShopScheduling.WellFormed i ∧ i.1 = 2
+/-- **TWO-PROCESSOR JOB-SHOP MEAN FLOW TIME (`J2||ΣC_i`) belongs to NP.** A yes-instance has a
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted twoProcessorJobShopMeanFlowTime_mem_NP :
+    twoProcessorJobShopMeanFlowTimeDec ∈ Cslib.Complexity.NP
 
-/-- There is a job-shop schedule with total completion time at most `K`: start times `σ` that
-are one-to-one on the tasks of each processor, such that a task of a processor starting after
-another task `t'` of that processor starts no earlier than `t'` finishes, each task of a job
-starts no earlier than the previous task of that job finishes, and the completion times `C j`
-(the finishing times of the last tasks) sum to at most `K`. -/
-def TwoProcessorJobShopMeanFlowTimeFeasible (i : JobShopSchedulingInstance) : Prop :=
-  ∃ σ : JobShopScheduling.Task i → ℕ,
-    (∀ t t', taskProcessor i t = taskProcessor i t' → σ t = σ t' → t = t') ∧
-    (∀ t t', taskProcessor i t = taskProcessor i t' → σ t' < σ t →
-      σ t' + taskLength i t' ≤ σ t) ∧
-    (∀ j (k k' : Fin (i.2.1.get j).length), k'.1 = k.1 + 1 →
-      σ ⟨j, k⟩ + taskLength i ⟨j, k⟩ ≤ σ ⟨j, k'⟩) ∧
-    ∃ C : Fin i.2.1.length → ℕ,
-      (∀ j (k : Fin (i.2.1.get j).length), k.1 + 1 = (i.2.1.get j).length →
-        C j = σ ⟨j, k⟩ + taskLength i ⟨j, k⟩) ∧
-      ∑ j, C j ≤ i.2.2
+/-- **SAT reduces to TWO-PROCESSOR JOB-SHOP MEAN FLOW TIME (`J2||ΣC_i`).** The reduction is
+polynomial-time and preserves the decision on every bit string.
 
-open Classical in
-/-- TWO-PROCESSOR JOB-SHOP MEAN FLOW TIME as a decision problem over bitstrings. -/
-noncomputable def twoProcessorJobShopMeanFlowTimeDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := JobShopSchedulingInstance) x with
-  | some i => decide (WellFormed i ∧ TwoProcessorJobShopMeanFlowTimeFeasible i)
-  | none => false
-
-/-- **TWO-PROCESSOR JOB-SHOP MEAN FLOW TIME (`J2||ΣC_i`) is NP-complete.** Source: Garey and
-Johnson (1979), [SS18] and [SS15], comment; Garey, Johnson and Sethi (1976); Brucker and
-Knust's classification. -/
-public theorem_wanted twoProcessorJobShopMeanFlowTime_npComplete :
-    twoProcessorJobShopMeanFlowTimeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L twoProcessorJobShopMeanFlowTimeDec
+For the underlying NP-hardness result: Garey and Johnson (1979), [SS18] and [SS15], comment;
+Garey, Johnson and Sethi (1976); Brucker and Knust's classification. -/
+public theorem_wanted satDec_polyManyOneRed_twoProcessorJobShopMeanFlowTime :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec twoProcessorJobShopMeanFlowTimeDec
 
 end MetaMathlibExt.Complexity.NPComplete.TwoProcessorJobShopMeanFlowTime
