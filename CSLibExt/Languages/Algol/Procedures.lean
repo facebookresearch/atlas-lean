@@ -7,6 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
+public import Mathlib.Computability.RE
 public import Mathlib.ModelTheory.Complexity
 
 /-!
@@ -83,7 +84,7 @@ address spaces. -/
 inductive Location where
   | global (x : ℕ)
   | local (slot : ℕ)
-  deriving DecidableEq, BEq
+  deriving DecidableEq
 
 /-- The captured variable and procedure bindings of a declaration, before the declaration's
 own name is added for recursion. -/
@@ -119,40 +120,36 @@ def Store.write {D : Type*} (s : Store D) (x : Location) (d : D) : Store D :=
 def Store.drop {D : Type*} (s : Store D) (x : Location) : Store D :=
   {s with values := s.values.eraseP (fun p => p.1 == x)}
 
-/-- Values of the identifiers read by an expression must be present in the store. -/
-def Store.Readable {L : Language} {D : Type*} (s : Store D) (b : Bindings L) (xs : Finset ℕ) :
-    Prop := ∀ x ∈ xs, (s.values.lookup (b.variable x)).isSome
-
-/-- Read the lexical environment as a first-order valuation. The fallback value is immaterial
-when the free variables of the term or formula are readable. -/
+/-- Read the first binding of a lexical location; an unbound global identifier still has its
+initial value `init` (Clarke's $a_0$). Programs cannot test whether a binding has been stored. -/
 def Store.valuation {L : Language} {D : Type*} (s : Store D) (b : Bindings L) (init : D) : ℕ → D :=
   fun x => (s.values.lookup (b.variable x)).getD init
 
 variable {L : Language} {D : Type*} [L.Structure D]
 
 /-- Terminating big-step execution with Clarke's assignment, block, conditional, loop and call
-rules. Entering a variable block allocates a fresh location initialized to `init` and removes it
-on exit. Entering a procedure block captures the current bindings, with the new procedure in scope
-in the continuation and recursively in its own body. A call checks both arities, then binds the
-formals to the supplied variable locations and procedure closures. An execution that diverges or
-gets stuck has no output in this relation. -/
+rules. Missing variable bindings read as `init`. A variable block allocates a fresh location
+initialized to `init` and removes it on exit. A procedure block captures the current bindings,
+with the new procedure in scope in the continuation and recursively in its own body. A call
+requires that the callee and procedure actuals resolve, both arities match, and each list of
+formals has distinct names so that simultaneous substitution is defined. The formals bind to
+variable locations and procedure closures, respectively. A diverging or stuck execution has no
+output in this relation. -/
 inductive Exec (init : D) (e : Environment L) : Bindings L → Stmt L → Store D → Store D → Prop
   | skip {b s} : Exec init e b .skip s s
   | seq {b first second s t r} (h₁ : Exec init e b first s t)
       (h₂ : Exec init e b second t r) : Exec init e b (.seq first second) s r
-  | assign {b x term s} (h : s.Readable b term.varFinset) :
+  | assign {b x term s} :
       Exec init e b (.assign x term) s (s.write (b.variable x) (term.realize (s.valuation b init)))
-  | iteTrue {b guard yes no s t} (hr : s.Readable b guard.1.freeVarFinset)
-      (hg : guard.1.Realize (s.valuation b init)) (h : Exec init e b yes s t) :
-      Exec init e b (.ite guard yes no) s t
-  | iteFalse {b guard yes no s t} (hr : s.Readable b guard.1.freeVarFinset)
-      (hg : ¬ guard.1.Realize (s.valuation b init)) (h : Exec init e b no s t) :
-      Exec init e b (.ite guard yes no) s t
-  | whileFalse {b guard body s} (hr : s.Readable b guard.1.freeVarFinset)
-      (hg : ¬ guard.1.Realize (s.valuation b init)) : Exec init e b (.while guard body) s s
-  | whileTrue {b guard body s t r} (hr : s.Readable b guard.1.freeVarFinset)
-      (hg : guard.1.Realize (s.valuation b init)) (h₁ : Exec init e b body s t)
-      (h₂ : Exec init e b (.while guard body) t r) : Exec init e b (.while guard body) s r
+  | iteTrue {b guard yes no s t} (hg : guard.1.Realize (s.valuation b init))
+      (h : Exec init e b yes s t) : Exec init e b (.ite guard yes no) s t
+  | iteFalse {b guard yes no s t} (hg : ¬ guard.1.Realize (s.valuation b init))
+      (h : Exec init e b no s t) : Exec init e b (.ite guard yes no) s t
+  | whileFalse {b guard body s} (hg : ¬ guard.1.Realize (s.valuation b init)) :
+      Exec init e b (.while guard body) s s
+  | whileTrue {b guard body s t r} (hg : guard.1.Realize (s.valuation b init))
+      (h₁ : Exec init e b body s t) (h₂ : Exec init e b (.while guard body) t r) :
+      Exec init e b (.while guard body) s r
   | localVar {b x body s t}
       (h : Exec init e {b with varBindings := (x, .local s.next) :: b.varBindings} body
         ⟨(.local s.next, init) :: s.values, s.next + 1⟩ t) :
@@ -191,11 +188,11 @@ def Environment.Covers (e : Environment L) (c : Stmt L) : Prop :=
 
 variable {A : Language} [A.Structure D]
 
-/-- The set of states satisfying an assertion in the given first-order interpretation. Its free
-variables have their first bindings in that state; quantifiers range over the interpretation's
-whole domain. -/
+/-- Truth of an assertion in an ordered state. A free identifier takes the value of its first
+binding, or `init` if the identifier still has its initial value. Quantifiers range over the
+whole interpretation domain. -/
 def Holds (init : D) (P : A.Formula ℕ) (s : State D) : Prop :=
-  (∀ x ∈ P.freeVarFinset, (s.lookup x).isSome) ∧ P.Realize (fun x => (s.lookup x).getD init)
+  P.Realize (fun x => (s.lookup x).getD init)
 
 /-- A Hoare assertion with an expression language `L`, an assertion language `A`, and an
 explicit environment for its program. -/
@@ -224,23 +221,47 @@ def Expressive (L A : Language) {D : Type*} [L.Structure D] [A.Structure D] (ini
   ∀ (c : Stmt L) (e : Environment L) (Q : A.Formula ℕ),
     ∃ P : A.Formula ℕ, ∀ s, Holds init P s ↔ s ∈ WeakestPrecondition init e c Q
 
-/-- Derivability of partial-correctness assertions from an assertion theory `T`, parametrized by
-both first-order languages and their common interpretation. -/
-abbrev HoareSystem (L A : Language) (D : Type*) :=
-  (L →ᴸ A) → D → (A.Formula ℕ → Prop) → Triple L A → Prop
+/-- A line of a proof is either a Hoare assertion or a formula of the assertion language. -/
+abbrev ProofLine (L A : Language) := Triple L A ⊕ A.Formula ℕ
 
-/-- Cook soundness and relative completeness: in every interpretation where `A` extends `L`,
-`A` is expressive, and `T` derives exactly the true assertion formulas, derivability in `H`
-from `T` is equivalent to validity. This is the property of a derivability relation, not a
-claim that a calculus having the property exists. Clarke (1979), Definition 2.3. -/
+/-- The syntactic inference rules of a Hoare system, including axioms as rules with no premises.
+The rules inspect only proof lines, never a domain or interpretation. -/
+structure HoareSystem (L A : Language) where
+  rule : List (ProofLine L A) → ProofLine L A → Prop
+
+/-- Finite proofs from a Hoare system and an assertion theory. Any theorem of `T` can occur as
+an assertion-language line; an inference requires a proof of every one of its premises. -/
+inductive HoareSystem.Derives {L A : Language} (H : HoareSystem L A) (T : A.Formula ℕ → Prop) :
+    ProofLine L A → Prop
+  | theory {P : A.Formula ℕ} (h : T P) : Derives H T (.inr P)
+  | inference {premises conclusion} (h : H.rule premises conclusion)
+      (proofs : ∀ p ∈ premises, Derives H T p) : Derives H T conclusion
+
+/-- An effective calculus: under a fixed coding of its syntax, the relation between finite
+premise lists and conclusions of a rule is recursively enumerable. -/
+structure EffectiveHoareSystem (L A : Language) [Primcodable (ProofLine L A)]
+    extends HoareSystem L A where
+  rulesRE : REPred (fun p : List (ProofLine L A) × ProofLine L A => rule p.1 p.2)
+
+/-- Truth in an interpretation means truth under every valuation of the free variables. -/
+def TrueIn {A : Language} (D : Type*) [A.Structure D] (P : A.Formula ℕ) : Prop :=
+  ∀ valuation : ℕ → D, P.Realize valuation
+
+/-- Cook soundness and relative completeness: whenever the assertion signature extends the
+expression signature and its interpretation is expressive, derivability from an exact theory
+of the interpretation is equivalent to validity. The calculus gets only syntax and theorems of
+that theory. The initial value is the interpretation of a designated constant of the expression
+language, so the assertion theory can talk about it. Clarke (1979), Definition 2.3. -/
 def CookSoundComplete
-    (H : ∀ {L A : Language.{u, v}} {D : Type w} [L.Structure D] [A.Structure D],
-      HoareSystem L A D) : Prop :=
+    (H : ∀ {L A : Language.{u, v}} [Primcodable (ProofLine L A)],
+      (L →ᴸ A) → L.Constants → EffectiveHoareSystem L A) : Prop :=
   ∀ {L A : Language.{u, v}} {D : Type w} [L.Structure D] [A.Structure D]
-    (inclusion : L →ᴸ A) (init : D) (T : A.Formula ℕ → Prop),
+    [Primcodable (ProofLine L A)] (inclusion : L →ᴸ A) (initial : L.Constants)
+    (T : A.Formula ℕ → Prop),
+    let init : D := ↑initial
     (∀ n, Function.Injective (inclusion.onFunction (n := n))) →
     (∀ n, Function.Injective (inclusion.onRelation (n := n))) → inclusion.IsExpansionOn D →
-    Expressive L A init → (∀ P, T P ↔ ∀ valuation : ℕ → D, P.Realize valuation) →
-    ∀ tr, H inclusion init T tr ↔ tr.Valid init
+    Expressive L A init → (∀ P, T P ↔ TrueIn D P) →
+    ∀ tr, (H inclusion initial).toHoareSystem.Derives T (.inl tr) ↔ tr.Valid init
 
 end Cslib.Algol
