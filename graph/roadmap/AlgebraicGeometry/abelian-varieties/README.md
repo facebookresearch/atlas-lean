@@ -16,6 +16,7 @@ Abelian varieties over fields: duals and polarizations, Zarhin's trick, the Nér
 - [Line bundles on abelian varieties](line-bundles-on-abelian-varieties.md)
 - [Zarhin's trick](zarhin-trick.md)
 - [Néron model of an abelian variety](neron-model.md)
+- [Néron–Ogg–Shafarevich criterion for abelian varieties, easy direction: ℓ-power torsion](good-reduction-l-power-torsion-unramified.md)
 - [Semistable reduction theorem for abelian varieties](semistable-reduction-theorem.md)
 - [Deformations and p-divisible groups](deformations-and-p-divisible-groups/README.md)
 - [Moduli of abelian varieties and their compactifications](moduli-and-compactifications/README.md)
