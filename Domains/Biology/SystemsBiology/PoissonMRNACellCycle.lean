@@ -406,7 +406,7 @@ theorem protein_moments_before_replication (c : ReplicatingCellCycle) (k : ℝ�
       change (t.toNNReal : ℝ) < (c.division : ℝ)
       rw [Real.coe_toNNReal _ ht.1]
       exact htR.trans (by exact_mod_cast c.replication_lt_division)
-    have hh := (equilibrium_mrna c).2 μ hμ ⟨t.toNNReal, zero_le _, htd⟩
+    have hh := (equilibrium_mrna c).2 μ hμ ⟨t.toNNReal, bot_le, htd⟩
     rw [hmarg t ht]
     rw [← show c.mrnaMean t.toNNReal = x t from mean_before c ht.1 htR]
     exact ⟨hh.1, hh.2.1⟩
@@ -441,8 +441,10 @@ theorem protein_moments_before_replication (c : ReplicatingCellCycle) (k : ℝ�
     have h1 := (hP.integrable (by norm_num : (1 : ENNReal) ≤ 2)).const_mul (c.transcription : ℝ)
     have h2 := (hM.integrable_mul hP).const_mul (c.degradation : ℝ)
     have h3 := hM.integrable_sq.const_mul (k : ℝ)
-    rw [hF, integral_add (h1.sub h2) h3, integral_sub h1 h2, integral_const_mul,
-      integral_const_mul, integral_const_mul]
+    rw [hF]
+    calc
+      _ = _ + _ := integral_add (h1.sub h2) h3
+      _ = _ := by simp only [Pi.sub_apply, integral_sub h1 h2, integral_const_mul, Pi.pow_apply]
   have hpp (t : ℝ) (ht : t ∈ Icc 0 s) : HasDerivWithinAt (fun u => (J u)[Pᵣ ^ 2])
       ((k : ℝ) * (2 * (J t)[Mᵣ * Pᵣ] + (J t)[Mᵣ])) (Icc 0 s) t := by
     apply (hgen (Pᵣ ^ 2) (by simp) t ht).congr_deriv
@@ -455,7 +457,7 @@ theorem protein_moments_before_replication (c : ReplicatingCellCycle) (k : ℝ�
   have dx (t : ℝ) : HasDerivAt x (c.transcription - c.degradation * x t) t := by
     refine (((((hasDerivAt_id t).mul_const (c.degradation : ℝ)).neg.exp).const_mul
       (c.mrnaMean 0 - b)).const_add b).congr_deriv ?_
-    simp only [id_eq, x, b]
+    simp only [Pi.neg_apply, id_eq, x, b]
     field_simp; ring
   have dp (t : ℝ) (ht : t ∈ Icc 0 s) : HasDerivWithinAt p ((k : ℝ) * x t) (Icc 0 s) t := by
     simpa only [p, (moment t ht).1] using hp t ht
