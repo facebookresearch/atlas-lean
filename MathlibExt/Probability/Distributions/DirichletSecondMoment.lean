@@ -22,7 +22,14 @@ where $[j = i]$ is $1$ if $j = i$ and $0$ otherwise (`lintegral_mul_dirichletMea
 
 The moment is the Dirichlet integral of $\theta_i\theta_j$, `lintegral_prod_pow_dirichletMeasure`
 with the counts $e_i + e_j$, and two Pólya updates of the marginal likelihood
-(`dirichletMarginal_add_indicator`) evaluate it.
+(`dirichletMarginal_add_indicator`) evaluate it. Its diagonal case is the private
+`lintegral_sq_dirichletMeasure` of `MathlibExt.Probability.Distributions.DirichletMultinomial`.
+
+## References
+
+* L. Cecconi, A. Gandolfi and C. C. A. Sastri, "A new estimator for the number of species in a
+  population", arXiv:0804.1030v1 (2008), Appendix 1, Lemmas 7.1–7.2: the case
+  $\alpha_i = m_i + \lambda$ with natural numbers $m_i$ and $\lambda \ge 1$.
 -/
 
 @[expose] public section
@@ -46,10 +53,10 @@ Formally the left side is the integral of $\max(\theta_i, 0)\max(\theta_j, 0)$ w
 $\mathrm{Dir}(\alpha)$, which is the mean of $\theta_i\theta_j$ as $\theta_i > 0$ and $\theta_j > 0$
 almost surely.
 
-Source: derived here, from the Dirichlet integral `lintegral_prod_pow_dirichletMeasure`; L.
-Cecconi, A. Gandolfi and C. C. A. Sastri, "A new estimator for the number of species in a
-population", arXiv:0804.1030v1 (2008), Appendix 1, Lemmas 7.1–7.2, state the case of the parameters
-$m_i + \lambda$ with natural $m_i$ and $\lambda \ge 1$. -/
+Source: derived here from the Dirichlet integral. L. Cecconi, A. Gandolfi and C. C. A. Sastri, "A
+new estimator for the number of species in a population", arXiv:0804.1030v1 (2008), Appendix 1,
+Lemmas 7.1–7.2, state the case $\alpha_i = m_i + \lambda$ with natural numbers $m_i$ and
+$\lambda \ge 1$. -/
 theorem lintegral_mul_dirichletMeasure {n : ℕ} {α : Fin (n + 1) → ℝ} (hα : ∀ i, 0 < α i)
     (i j : Fin (n + 1)) :
     ∫⁻ θ, ENNReal.ofReal (θ i) * ENNReal.ofReal (θ j) ∂dirichletMeasure α =
