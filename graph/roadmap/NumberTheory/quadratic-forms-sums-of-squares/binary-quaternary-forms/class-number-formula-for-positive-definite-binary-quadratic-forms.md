@@ -1,4 +1,4 @@
-# Class number formula for imaginary quadratic orders
+# Class number formula for positive definite binary quadratic forms
 
 Let $D < 0$ be a fundamental discriminant and let $f \ge 1$ be an integer. Then
 
@@ -16,13 +16,6 @@ number $h(f^2 D)$ counts one reduced form in each proper equivalence class of pr
 definite forms of discriminant $f^2 D$, and these classes correspond to the proper ideal classes of
 $\mathcal{O}$, so $h(f^2 D)$ is the class number of $\mathcal{O}$, as in the source.
 
-## Expansion
-
-A good expansion has pages for $\mathcal{O}^\times = \{\pm 1\}$ when $f \ge 2$, which with the unit
-groups of $\mathcal{O}_K$ gives the index $e$, and for the steps of Cox's proof of Theorem 7.24, which compares the class groups of $\mathcal{O}$ and
-$\mathcal{O}_K$ through $(\mathcal{O}_K / f\mathcal{O}_K)^\times$ and $(\mathbb{Z}/f\mathbb{Z})^\times$.
-Each page states its result precisely, with its locator in Cox.
-
 ## Depends on
 
 - [Gauss class number of a discriminant](kronecker-s-class-number-sums/gauss-class-number.md)
@@ -32,7 +25,15 @@ Each page states its result precisely, with its locator in Cox.
 
 ## Proof depends on
 
-- [Form classes and proper ideal classes of an imaginary quadratic order](form-classes-and-proper-ideal-classes/form-classes-equiv-proper-ideal-classes.md), for $h(f^2 D) = h(\mathcal{O})$ and $h(D) = h(\mathcal{O}_K)$ (Cox, Theorem 7.7)
+- [Cox's Theorem 7.24 for imaginary quadratic orders, with the unit index evaluated](../../algebraic-number-theory/quadratic-fields/quadratic-orders-over-the-integers/nat-card-class-group-order-of-conductor-2.md), for $h(\mathcal{O})\, e = h(\mathcal{O}_K)\, f \prod_{p \mid f} (1 - \chi(p)/p)$ with $\chi(p)$ the splitting sign of $p$ in $K$, for some $e \in \{1, 2, 3\}$ with $e = 1$ if $f = 1$ and $2e = \#\mathcal{O}_K^\times$ if $f \ge 2$
+- [The class number of the order $\mathbb{Z} + f\mathcal{O}_K$ is the Gauss class number $h(f^2D)$](form-classes-and-proper-ideal-classes/nat-card-class-group-order-of-conductor.md), for $h(\mathcal{O}) = h(f^2 D)$
+- [The class number of an imaginary quadratic field is the Gauss class number $h(D)$](form-classes-and-proper-ideal-classes/nat-card-class-group-integral-closure-eq.md), for $h(\mathcal{O}_K) = h(D)$
+- [A fundamental discriminant that is a square in a quadratic field is its discriminant](../../algebraic-number-theory/quadratic-fields/quadratic-orders-over-the-integers/discr-eq-of-sq-eq-fundamental.md), for $\operatorname{disc} K = D$
+- [The ring of integers in terms of the discriminant](../../algebraic-number-theory/quadratic-fields/quadratic-orders-over-the-integers/mem-integral-closure-iff-of-sq-eq-discr.md), for $\mathcal{O}_K = \mathbb{Z} + \mathbb{Z}\, \frac{D + \delta}{2}$ with $\delta^2 = D$, which the two pages above assume
+- [Decomposition of rational primes in a quadratic field](../../algebraic-number-theory/quadratic-fields/quadratic-field-prime-decomposition.md), for $p$ splitting, being inert or ramifying in $K$ as $\left(\frac{D}{p}\right) = 1$, $-1$ or $0$
+- [Sign $1$ means $p$ splits](../../algebraic-number-theory/quadratic-fields/quadratic-orders-over-the-integers/quadratic-splitting-sign-eq-one-iff.md), with the two pages below, for $\chi(p) = \left(\frac{D}{p}\right)$
+- [Sign $-1$ means $p$ is inert](../../algebraic-number-theory/quadratic-fields/quadratic-orders-over-the-integers/quadratic-splitting-sign-eq-neg-one-iff.md)
+- [Sign $0$ means $p$ ramifies](../../algebraic-number-theory/quadratic-fields/quadratic-orders-over-the-integers/quadratic-splitting-sign-eq-zero-iff.md)
 - [Unit groups of imaginary quadratic fields](../../algebraic-number-theory/quadratic-fields/schatunowsky-type-theorems/imag-quadratic-units-is-cyclic-card.md), for the $6$, $4$ or $2$ units of $\mathcal{O}_K$ as $D = -3$, $D = -4$ or $D < -4$, which give $e$
 
 ## Sources
