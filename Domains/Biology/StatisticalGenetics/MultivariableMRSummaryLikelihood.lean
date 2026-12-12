@@ -102,10 +102,13 @@ def summaryMean {K : ℕ} (ξ β : Fin K → ℝ) : Option (Fin K) → ℝ
 
 /-- For `J` independent instruments, `K` exposures, observed association vectors `z j` and
 known nonsingular sampling errors `e j`, the likelihood is the product of the normalized
-Gaussian densities with means `(ξ[j,·], ξ[j,·]ᵀβ)` and covariance entries `σ[a]ρ[a,b]σ[b]`.
-Both the `J × K` latent associations and the `K` direct effects are parameters.
+Gaussian densities with means `(ξ[j,·], ξ[j,·]ᵀβ)` and covariance entries
+`σ[j,a]ρ[j,a,b]σ[j,b]`. Both the `J × K` latent associations and the `K` direct effects are
+parameters. Equation (1) has one correlation per trait pair shared across variants, with
+variant-specific standard errors; this definition also allows the correlations to vary by variant.
 
-Sources: Burgess and Thompson (2015), Methods, equation (1), doi:10.1093/aje/kwu283. -/
+Sources: Burgess and Thompson (2015), Methods, equation (1), for the shared-correlation
+specialization; the variant-specific generalization is derived here. doi:10.1093/aje/kwu283. -/
 noncomputable def summaryLikelihood {J K : ℕ} (e : Fin J → SamplingErrors (Option (Fin K)))
     (z : Fin J → Option (Fin K) → ℝ) (ξ : Matrix (Fin J) (Fin K) ℝ) (β : Fin K → ℝ) : ℝ :=
   ∏ j, multivariateGaussianPDFReal (toLp 2 (summaryMean (ξ j) β)) (e j).covariance (toLp 2 (z j))
@@ -189,8 +192,10 @@ private theorem likelihood_lt_profile {J K : ℕ} (e : Fin J → SamplingErrors 
 summaries `z`, a pair `(ξ, β)` is a joint likelihood maximizer exactly when `ξ` is the unique
 per-variant GLS fit at `β` and `β` maximizes the resulting profile likelihood. This equivalence
 does not assert that a finite maximizer in `β` exists, or replace the latent `ξ` by observations.
+Unlike equation (1), this profiling result permits variant-specific trait correlations.
 
-Sources: Derived here from Burgess and Thompson (2015), equation (1), doi:10.1093/aje/kwu283. -/
+Sources: Derived here from the shared-correlation model of Burgess and Thompson (2015),
+equation (1), doi:10.1093/aje/kwu283. -/
 theorem joint_mle_iff_profile {J K : ℕ} (e : Fin J → SamplingErrors (Option (Fin K)))
     (z : Fin J → Option (Fin K) → ℝ) (ξ : Matrix (Fin J) (Fin K) ℝ) (β : Fin K → ℝ) :
     (∀ η b, summaryLikelihood e z η b ≤ summaryLikelihood e z ξ β) ↔
@@ -304,15 +309,5 @@ theorem linkedLikelihood_lt_fixedAssociationsFit {J K : ℕ} (e : LinkedErrors J
   simpa only [linkedLikelihood, fixedAssociationsFit, effectDesign_mean] using
     gaussianPDF_lt_at_glsEstimator (effectDesign ξ) e.toSamplingErrors.covariance_posDef hd
       (effectOffset ξ) z hβ
-
-/-- In the three-risk-factor linear structural equation, change exposure 3 by `δ`, let
-exposure 1 change by `αδ`, and leave exposure 2 and the additive background fixed. The outcome
-change is `(β₃ + αβ₁)δ`, whereas holding exposure 1 fixed would retain just the direct part `β₃δ`.
-
-Sources: Burgess and Thompson (2015), Simulation Study, equation (2) and Table 2,
-doi:10.1093/aje/kwu283. -/
-theorem mediated_outcome_change (β₁ β₂ β₃ α x₁ x₂ x₃ u δ : ℝ) :
-    (β₁ * (x₁ + α * δ) + β₂ * x₂ + β₃ * (x₃ + δ) + u) -
-      (β₁ * x₁ + β₂ * x₂ + β₃ * x₃ + u) = (β₃ + α * β₁) * δ := by ring
 
 end Domains.Biology.StatisticalGenetics.MultivariableMR
