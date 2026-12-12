@@ -41,7 +41,7 @@ namespace Phylogenetics.EdgeMu
  parallel undirected links, since either would admit a cyclic orientation. The conditions for
  this data to form a leaf-labelled semidirected network are imposed by `IsLNetwork`.
 Sources: Maxfield, Xu and Ané, Definitions 1–4. -/
-structure Diagram (l : ℕ) (V : Type*) where
+@[ext] structure Diagram (l : ℕ) (V : Type*) where
   /-- Nonnegative multiplicity of each ordered pair of vertices as a directed arc.
 Sources: Maxfield, Xu and Ané, Definition 1 and §II on parallel edges. -/
   arcs : Matrix V V ℕ
@@ -171,7 +171,11 @@ def linkTerm (N : Diagram l V) (u v : V) : Multiset (Finset ((Fin l → ℕ) × 
 Sources: Maxfield, Xu and Ané, Definition 13. -/
 def linkContribution (N : Diagram l V) : Sym2 V → Multiset (Finset ((Fin l → ℕ) × Tag)) :=
   Sym2.lift ⟨N.linkTerm, fun u v => by
-    simp only [linkTerm, N.links.adj_comm u v, Finset.union_comm (N.direction u v)]⟩
+    classical
+    by_cases h : N.links.Adj u v
+    · simp [linkTerm, h, h.symm, Finset.union_comm]
+    · have hv : ¬ N.links.Adj v u := fun hv => h hv.symm
+      simp [linkTerm, h, hv]⟩
 
 /-- A finite vertex set is a root component when it is the full undirected component of some
  vertex and no directed edge enters any vertex of the set.
@@ -236,7 +240,11 @@ omit [Fintype V] [Fintype W] in
 private theorem oriented_congr {N : Diagram l V} {M : Diagram l W} {e : V ≃ W}
     (h : N.Relabels M e) (s : V → V → Bool) (u v : V) :
     N.oriented s u v = M.oriented (rename e s) (e u) (e v) := by
-  simp only [oriented, h.1, h.2.1, rename, Equiv.symm_apply_apply]
+  classical
+  by_cases ha : N.links.Adj u v
+  · simp [oriented, ha, (h.2.1 u v).mp ha, rename, h.1]
+  · have hb : ¬ M.links.Adj (e u) (e v) := fun hb => ha ((h.2.1 u v).mpr hb)
+    simp [oriented, ha, hb, h.1]
 
 private theorem rooting_map {N : Diagram l V} {M : Diagram l W} {e : V ≃ W}
     (h : N.Relabels M e) {s : V → V → Bool} (hs : N.IsRooting s) : M.IsRooting (rename e s) := by
@@ -250,11 +258,14 @@ private theorem rooting_map {N : Diagram l V} {M : Diagram l W} {e : V ≃ W}
     obtain ⟨v, rfl⟩ := e.surjective y
     have hd : s u v = true := by simpa only [rename, Equiv.symm_apply_apply] using hdir
     have hsum := Fintype.sum_equiv e (fun w => N.oriented s w v)
-    (fun w => M.oriented (rename e s) w (e v)) (fun w => oriented_congr h s w v)
+      (fun w => M.oriented (rename e s) w (e v)) (fun w => oriented_congr h s w v)
     exact hsum ▸ hs.2 u v ((h.2.1 u v).mpr hxy) hd
 
 omit [Fintype V] [Fintype W] in
-private theorem relabels_symm {N : Diagram l V} {M : Diagram l W} {e : V ≃ W}
+/-- A bijection preserving the arc multiplicities, undirected adjacencies and leaf labels of
+ two diagrams has an inverse preserving the same data. No finiteness assumption is needed.
+Sources: Maxfield, Xu and Ané, Definition 9. -/
+theorem relabels_symm {N : Diagram l V} {M : Diagram l W} {e : V ≃ W}
     (h : N.Relabels M e) : M.Relabels N e.symm := by
   refine ⟨fun x y => ?_, fun x y => ?_, fun i => ?_⟩
   · simpa using (h.1 (e.symm x) (e.symm y)).symm
@@ -292,7 +303,8 @@ private theorem reach_congr {N : Diagram l V} {M : Diagram l W} {e : V ≃ W}
     (h : N.Relabels M e) (u v : V) : Relation.ReflTransGen N.links.Adj u v ↔
       Relation.ReflTransGen M.links.Adj (e u) (e v) := by
   refine ⟨Relation.ReflTransGen.lift e (fun a b => (h.2.1 a b).mp) u v, fun p => ?_⟩
-  simpa [Function.onFun] using Relation.ReflTransGen.lift e.symm (fun a b => ((relabels_symm h).2.1 a b).mp)
+  simpa [Function.onFun] using Relation.ReflTransGen.lift e.symm
+    (fun a b => ((relabels_symm h).2.1 a b).mp)
     (e u) (e v) p
 
 omit [Fintype V] [Fintype W] in

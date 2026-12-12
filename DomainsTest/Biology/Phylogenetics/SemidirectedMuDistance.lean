@@ -32,6 +32,61 @@ example : isolated.StronglyTreeChild := by
   · rintro s _ u ⟨v, hv⟩
     simpa [hz] using hv
 
+private theorem isolated_rootComponent (T : Finset (Fin 1)) :
+    isolated.RootComponent T ↔ T = Finset.univ := by
+  constructor
+  · rintro ⟨⟨u, hu⟩, _⟩
+    apply Finset.eq_univ_of_forall
+    intro v
+    apply (hu v).mpr
+    rw [Subsingleton.elim u v]
+    exact .refl
+  · rintro rfl
+    refine ⟨⟨0, fun v => ⟨fun _ => ?_, fun _ => Finset.mem_univ _⟩⟩, fun _ _ _ => rfl⟩
+    rw [Subsingleton.elim (0 : Fin 1) v]
+    exact .refl
+
+example : isolated.edgeRepresentation = {{((fun _ => 1), Diagram.Tag.root)}} := by
+  classical
+  have hc : isolated.completion = isolated := by
+    apply Diagram.ext
+    · ext u v
+      simp [Diagram.completion, isolated]
+    · ext u v
+      simp [Diagram.completion, isolated]
+    · rfl
+  have hz (s : Fin 1 → Fin 1 → Bool) (u v : Fin 1) : isolated.oriented s u v = 0 := by
+    simp [Diagram.oriented, isolated]
+  have hp (s : Fin 1 → Fin 1 → Bool) (v : Fin 1) :
+      (fun i => (isolated.oriented s).shortWalkCount v (isolated.leaf i)) = fun _ => 1 := by
+    funext i
+    simp [Matrix.shortWalkCount, isolated, Matrix.one_apply, Subsingleton.elim v i]
+  have hl (a : Sym2 (Fin 1)) : isolated.linkContribution a = 0 := by
+    refine Sym2.inductionOn a fun u v => ?_
+    simp [Diagram.linkContribution, Diagram.linkTerm, isolated]
+  have hr : isolated.rootTerm Finset.univ = {{((fun _ => 1), Diagram.Tag.root)}} := by
+    rw [Diagram.rootTerm, if_pos ((isolated_rootComponent _).mpr rfl)]
+    congr 1
+    ext x
+    constructor
+    · intro hx
+      obtain ⟨⟨s, v⟩, _, rfl⟩ := Finset.mem_image.mp hx
+      simpa only [Finset.mem_singleton, hp]
+    · intro hx
+      obtain rfl := Finset.mem_singleton.mp hx
+      let s : Fin 1 → Fin 1 → Bool := fun _ _ => false
+      refine Finset.mem_image.mpr ⟨(s, 0), ?_, ?_⟩
+      · simp [Diagram.IsRooting, Diagram.IsOrientation, isolated, Diagram.oriented]
+      · exact congrArg (fun z => (z, Diagram.Tag.root)) (hp s 0)
+  rw [Diagram.edgeRepresentation, hc, Diagram.entries]
+  have hd (u v : Fin 1) : isolated.arcs u v = 0 := rfl
+  simp only [hd, Multiset.replicate_zero, Finset.sum_const_zero, hl, zero_add]
+  rw [Finset.sum_eq_single Finset.univ]
+  · exact hr
+  · intro T _ hT
+    exact if_neg fun h => hT ((isolated_rootComponent T).mp h)
+  · simp
+
 private def parallelArcs : Diagram 1 (Fin 2) :=
   ⟨fun u v => if u = 0 ∧ v = 1 then 2 else 0, ⊥, fun _ => 1⟩
 
