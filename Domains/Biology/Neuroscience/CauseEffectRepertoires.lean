@@ -10,7 +10,6 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
 public import Mathlib.Data.Fintype.BigOperators
 
-public section
 
 /-!
 # Cause and effect repertoires under causal marginalization
