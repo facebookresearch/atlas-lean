@@ -130,6 +130,20 @@ private lemma continuous_weight (f : LaurentPoly K n) (u : Fin n → ℤ) :
   unfold weight
   fun_prop
 
+/-- A point `w` lies on the tropical hypersurface of `f` iff the minimum of the real weights
+`weight v f u w` over the exponents `u` in the support of `f` is attained at two distinct
+exponents. -/
+private lemma mem_tropicalHypersurface_iff_weight (f : LaurentPoly K n) (w : Fin n → ℝ) :
+    w ∈ tropicalHypersurface v f ↔ ∃ a ∈ f.coeff.support, ∃ b ∈ f.coeff.support, a ≠ b ∧
+      weight v f a w = weight v f b w ∧
+      ∀ c ∈ f.coeff.support, weight v f a w ≤ weight v f c w := by
+  rw [tropicalHypersurface, Set.mem_ofPred_eq]
+  refine exists_congr fun a ↦ and_congr_right fun ha ↦ exists_congr fun b ↦
+    and_congr_right fun hb ↦ and_congr_right' ?_
+  rw [← coe_weight v f ha, ← coe_weight v f hb, WithTop.coe_inj]
+  refine and_congr_right' (forall₂_congr fun c hc ↦ ?_)
+  rw [← coe_weight v f hc, WithTop.coe_le_coe]
+
 private lemma hypersurface_closed (f : LaurentPoly K n) : IsClosed (tropicalHypersurface v f) := by
   classical
   let S := f.coeff.support
@@ -137,21 +151,7 @@ private lemma hypersurface_closed (f : LaurentPoly K n) : IsClosed (tropicalHype
       ⋃ a : S, ⋃ b : S, {w | a ≠ b} ∩ {w | weight v f a w = weight v f b w} ∩
         ⋂ c : S, {w | weight v f a w ≤ weight v f c w} := by
     ext w
-    simp only [Set.mem_iUnion, Set.mem_inter_iff, Set.mem_iInter, Set.mem_ofPred_eq]
-    constructor
-    · rintro ⟨a, ha, b, hb, hab, he, hm⟩
-      refine ⟨⟨a, ha⟩, ⟨b, hb⟩, ⟨fun e ↦ hab (congrArg Subtype.val e), ?_⟩, ?_⟩
-      · exact WithTop.coe_injective
-          ((coe_weight v f ha w).trans (he.trans (coe_weight v f hb w).symm))
-      · intro c
-        exact WithTop.coe_le_coe.mp (by
-          simpa only [coe_weight v f ha, coe_weight v f c.2] using hm c c.2)
-    · rintro ⟨a, b, ⟨hab, he⟩, hm⟩
-      refine ⟨a, a.2, b, b.2, fun h ↦ hab (Subtype.ext h), ?_, ?_⟩
-      · rw [← coe_weight v f a.2, ← coe_weight v f b.2, he]
-      · intro c hc
-        rw [← coe_weight v f a.2, ← coe_weight v f hc]
-        exact WithTop.coe_le_coe.mpr (hm ⟨c, hc⟩)
+    simp [mem_tropicalHypersurface_iff_weight, S, and_assoc]
   rw [heq]
   exact isClosed_iUnion_of_finite fun a ↦ isClosed_iUnion_of_finite fun b ↦
     ((isClosed_const).inter (isClosed_eq (continuous_weight ..) (continuous_weight ..))).inter
@@ -444,7 +444,8 @@ private lemma weight_map [IsAlgClosed K] (A : ℝ →ₗ[ℚ] ℝ)
 private lemma approx_zero [IsAlgClosed K] (hv : ∃ x : K, x ≠ 0 ∧ v x ≠ 0)
     (f : LaurentPoly K n) : tropicalHypersurface v f ⊆ closure (valuationsOfZeros v f) := by
   classical
-  rintro w ⟨a, ha, b, hb, hab, he, hm⟩
+  rintro w hw₀
+  obtain ⟨a, ha, b, hb, hab, he, hm⟩ := (mem_tropicalHypersurface_iff_weight v f w).mp hw₀
   obtain ⟨A, hmem, hfix, hlim⟩ := linear_approx (valueSpace v) (valueSpace_dense v hv)
   have hconv : Tendsto (fun j i ↦ A j (w i)) atTop (𝓝 w) :=
     tendsto_pi_nhds.mpr fun i ↦ hlim (w i)
@@ -453,24 +454,18 @@ private lemma approx_zero [IsAlgClosed K] (hv : ∃ x : K, x ≠ 0 ∧ v x ≠ 0
       A j (weight v f a w) ≤ A j (weight v f c w) := by
     apply (eventually_all_finset _).mpr
     intro c hc
-    have h : weight v f a w ≤ weight v f c w := WithTop.coe_le_coe.mp (by
-      simpa only [coe_weight v f ha, coe_weight v f hc] using hm c hc)
-    rcases h.eq_or_lt with h | h
+    rcases (hm c hc).eq_or_lt with h | h
     · simp [h]
     · exact ((hlim _).eventually_lt (hlim _) h).mono fun _ h ↦ h.le
   filter_upwards [hmin] with j hj
   choose y hy using fun i ↦
     (show ∃ z : Kˣ, (unitVal v z).toAdd = A j (w i) from hmem j _)
-  have he' : weight v f a w = weight v f b w := WithTop.coe_injective (by
-    simpa only [coe_weight v f ha, coe_weight v f hb] using he)
   have hw : (fun i ↦ A j (w i)) ∈ tropicalHypersurface v f := by
-    refine ⟨a, ha, b, hb, hab, ?_, ?_⟩
-    · rw [← coe_weight v f ha, ← coe_weight v f hb, ← weight_map v _ (hfix j) f ha,
-        ← weight_map v _ (hfix j) f hb, he']
+    refine (mem_tropicalHypersurface_iff_weight v f _).mpr ⟨a, ha, b, hb, hab, ?_, ?_⟩
+    · rw [← weight_map v _ (hfix j) f ha, ← weight_map v _ (hfix j) f hb, he]
     · intro c hc
-      rw [← coe_weight v f ha, ← coe_weight v f hc, ← weight_map v _ (hfix j) f ha,
-        ← weight_map v _ (hfix j) f hc]
-      exact WithTop.coe_le_coe.mpr (hj c hc)
+      rw [← weight_map v _ (hfix j) f ha, ← weight_map v _ (hfix j) f hc]
+      exact hj c hc
   rw [← funext hy] at hw ⊢
   exact monomial_curve v f y hw
 

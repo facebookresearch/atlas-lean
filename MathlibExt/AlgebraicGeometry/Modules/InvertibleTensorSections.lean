@@ -897,33 +897,14 @@ private theorem theta_bijective_of_isFrameOn {s : Γ(L, D)} {t : Γ(M, D)}
     (hs : Scheme.Modules.IsFrameOn s D) (ht : Scheme.Modules.IsFrameOn t D) :
     Function.Bijective (theta L M D) := by
   have hst := bijective_smul_of_isFrameOn (hs.tensorSections ht)
-  let σ : Γ(X, D) ≃ₗ[Γ(X, D)] Γ(L, D) :=
-    LinearEquiv.ofBijective (LinearMap.toSpanSingleton Γ(X, D) Γ(L, D) s)
-      (bijective_smul_of_isFrameOn hs)
-  let τ : Γ(X, D) ≃ₗ[Γ(X, D)] Γ(M, D) :=
-    LinearEquiv.ofBijective (LinearMap.toSpanSingleton Γ(X, D) Γ(M, D) t)
-      (bijective_smul_of_isFrameOn ht)
-  let ρ : Γ(X, D) ≃ₗ[Γ(X, D)] Γ(L ⊗ M, D) :=
-    LinearEquiv.ofBijective (LinearMap.toSpanSingleton Γ(X, D) Γ(L ⊗ M, D)
-      (Scheme.Modules.tensorSections s t))
-      hst
-  have key : theta L M D ∘ₗ (TensorProduct.congr σ τ).toLinearMap =
-      ρ.toLinearMap ∘ₗ (TensorProduct.lid Γ(X, D) Γ(X, D)).toLinearMap := by
-    refine TensorProduct.ext' fun g h => ?_
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, TensorProduct.congr_tmul,
-      TensorProduct.lid_tmul,
-      σ, τ, ρ, LinearEquiv.ofBijective_apply, LinearMap.toSpanSingleton_apply, theta_tmul,
-      Scheme.Modules.tensorSections_smul_left, Scheme.Modules.tensorSections_smul_right,
-        smul_eq_mul, mul_smul]
-    exact smul_comm _ _ _
-  have hθ : theta L M D = (ρ.toLinearMap ∘ₗ (TensorProduct.lid Γ(X, D) Γ(X, D)).toLinearMap) ∘ₗ
-      (TensorProduct.congr σ τ).symm.toLinearMap := by
-    rw [← key, LinearMap.comp_assoc]
-    refine LinearMap.ext fun z => ?_
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.apply_symm_apply]
-  rw [hθ]
-  exact (ρ.bijective.comp (TensorProduct.lid Γ(X, D) Γ(X, D)).bijective).comp
-    (TensorProduct.congr σ τ).symm.bijective
+  have hφ := FrameTensor.bijective_smul_tmul (R := Γ(X, D)) s t
+    (bijective_smul_of_isFrameOn hs) (bijective_smul_of_isFrameOn ht)
+  have hcomp : theta L M D ∘ (fun r : Γ(X, D) => r • (s ⊗ₜ[Γ(X, D)] t)) =
+      fun r => r • Scheme.Modules.tensorSections s t := by
+    funext r
+    rw [Function.comp_apply, _root_.map_smul, theta_tmul]
+  rw [← hcomp] at hst
+  exact (Function.Bijective.of_comp_iff _ hφ).1 hst
 
 private theorem exists_basicOpen_isFrameOn (hL : IsLineBundle L) (hM : IsLineBundle M)
     (U : X.Opens) (hU : IsAffineOpen U) {x : X} (hx : x ∈ U) :

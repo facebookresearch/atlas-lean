@@ -41,12 +41,8 @@ def cochainTensor (X : Scheme) : (Cochains X × Cochains X) ⥤ Cochains X :=
   let P := PresheafOfModulesOfCommRing X.sheaf.obj
   let U := SheafOfModules.forget X.ringCatSheaf
   let A := PresheafOfModules.sheafification (𝟙 X.ringCatSheaf.obj)
-  letI : (curriedTensor P).PreservesZeroMorphisms := by
-    constructor
-    intro M N
-    apply NatTrans.ext
-    funext L
-    exact Functor.map_zero (tensorRight L) M N
+  letI : (curriedTensor P).PreservesZeroMorphisms :=
+    inferInstanceAs (curriedTensor P).flip.flip.PreservesZeroMorphisms
   (U.mapHomologicalComplex (.up ℤ)).prod (U.mapHomologicalComplex (.up ℤ)) ⋙
     Functor.uncurry.obj ((curriedTensor P).map₂CochainComplex) ⋙
       A.mapHomologicalComplex (.up ℤ)
@@ -65,12 +61,8 @@ def tensorCounit [HasDerivedTensors.{0}] (X : Scheme.{0}) (K L : Cochains X) :
 def tensorInsertion {X : Scheme} (K L : Cochains X) (i j n : ℤ) (h : i + j = n) :
     moduleTensor X (K.X i) (L.X j) ⟶ ((cochainTensor X).obj (K,L)).X n := by
   let P := PresheafOfModulesOfCommRing X.sheaf.obj
-  letI : (curriedTensor P).PreservesZeroMorphisms := by
-    constructor
-    intro M N
-    apply NatTrans.ext
-    funext A
-    exact Functor.map_zero (tensorRight A) M N
+  letI : (curriedTensor P).PreservesZeroMorphisms :=
+    inferInstanceAs (curriedTensor P).flip.flip.PreservesZeroMorphisms
   letI : ∀ M : P, ((curriedTensor P).obj M).PreservesZeroMorphisms :=
     fun M => inferInstanceAs (tensorLeft M).PreservesZeroMorphisms
   exact (sheafifyModules X).map
