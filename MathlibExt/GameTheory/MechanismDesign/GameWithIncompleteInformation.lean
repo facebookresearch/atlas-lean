@@ -18,8 +18,8 @@ An indirect mechanism maps each action profile to an outcome and one real paymen
 With private-value utilities $u_i(t_i, \cdot)$ on outcomes and payments, it induces at every type
 profile $t$ a complete-information game whose payoff to player $i$ at an action profile $x$ is
 $u_i(t_i, (g(x), p(x)))$. Dominant-strategy profiles and ex-post Nash equilibria of the game with
-strict incomplete information are main's `IsDominantStrategyProfile` and `IsExPostNash`, applied to
-the indirect mechanism.
+strict incomplete information are `IsDominantStrategyProfile` and `IsExPostNash`, applied to the
+indirect mechanism.
 
 ## Main definitions
 
@@ -29,11 +29,10 @@ the indirect mechanism.
 
 ## Implementation notes
 
-The two declarations keep the full names, statements and docstrings of the statements that
-`WantedExt/GameTheory/GameWithIncompleteInformationWanted.lean` posed, so their pages stay linked
-(`WantedExt/README.md`). The game at a type profile is a `StrategicGame`; the payoff identity holds
-by definition, and the two equivalences are the definitions of `IsDominantStrategyProfile` and
-`IsExPostNash`.
+The two declarations keep the full names and statements of the `WantedExt` statements they
+realize, so their pages stay linked (`WantedExt/README.md`); the game's docstring is unchanged. The
+game at a type profile is a `StrategicGame`; the payoff identity holds by definition, and the two
+equivalences are the definitions of `IsDominantStrategyProfile` and `IsExPostNash`.
 
 ## References
 
@@ -50,7 +49,7 @@ namespace WantedExt.GameTheory
 open MathlibExt.GameTheory MathlibExt.GameTheory.MechanismDesign
 
 /-- An indirect mechanism records an outcome and one real payment per player for each
-action profile (Nisan 2007, Definition 9.22). -/
+action profile (Nisan 2007, Definition 9.24). -/
 def indirectMechanism {ι : Type*} {X : ι → Type*} {O : Type*}
     (g : (∀ i, X i) → O) (p : (∀ i, X i) → (ι → ℝ)) :
     (∀ i, X i) → O × (ι → ℝ) :=
