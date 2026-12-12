@@ -181672,6 +181672,7 @@
 "SimpleGraph.EdgeIndexedMultigraph.lineWeight_inl_inl": "d4b4f59e9527ea08",
 "SimpleGraph.EdgeIndexedMultigraph.lineWeight_inl_inr": "6ef3b7f65499f14f",
 "SimpleGraph.EdgeIndexedMultigraph.lineWeight_inr_inl": "97162dd6e4f3a562",
+"SimpleGraph.EdgeIndexedMultigraph.listChromaticIndex": "84c76747822ec297",
 "SimpleGraph.EdgeIndexedMultigraph.maxDegree": "bc3a777b9e9c59e4",
 "SimpleGraph.EdgeIndexedMultigraph.not_lineGraph_subdivideTwice_adj_inr_inr": "ad5a82a21e86f5ec",
 "SimpleGraph.EdgeIndexedMultigraph.spanningTreePolytope": "1c5e7f9728b32d60",
