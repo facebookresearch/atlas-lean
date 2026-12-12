@@ -45,8 +45,8 @@ $f_n\to f$ and $f_n'\to f'$ uniformly on $[a,b]$.
 
 Source: Jiří Lebl, [*Basic Analysis I*, v6.3](https://www.jirka.org/ra/realanal.pdf), Exercise
 6.2.7, p. 243, asks for uniform convergence to a continuously differentiable limit under the
-Cauchy condition for the norm $\|g\|_{[a,b]}+\|g'\|_{[a,b]}$. The equivalent pair of bounds
-uniform in $x$ and the uniform convergence of $f_n'$ to $f'$ are derived here. -/
+Cauchy condition for the norm $\|g\|_{[a,b]}+\|g'\|_{[a,b]}$. The two bounds uniform in $x$ are
+assumed here; the uniform convergence of $f_n'$ to $f'$ is proved here. -/
 theorem exists_contDiffOn_tendstoUniformlyOn_of_cauchy {a b : ℝ} (hab : a < b)
     {f : ℕ → ℝ → ℝ} (hf : ∀ n, ContDiffOn ℝ 1 (f n) (Icc a b))
     (hc : ∀ ε > 0, ∃ M : ℕ, ∀ n ≥ M, ∀ k ≥ M, ∀ x ∈ Icc a b, |f n x - f k x| < ε ∧
