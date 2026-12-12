@@ -122,11 +122,15 @@ private lemma card_lt_nine (hG : G.CliqueFree 3) (hI : Gᶜ.CliqueFree 4) :
     smul_eq_mul] at hsum
   omega
 
+/-- The Ramsey property for `(s, t)` holds at `n` exactly when no graph `G` on `n` vertices has
+both `G` free of `s`-cliques and `Gᶜ` free of `t`-cliques. -/
+private lemma classicalRamsey_iff_not_cliqueFree {s t n : ℕ} :
+    classicalRamsey s t n ↔ ∀ G : SimpleGraph (Fin n), ¬ (G.CliqueFree s ∧ Gᶜ.CliqueFree t) := by
+  simp only [classicalRamsey, ← not_cliqueFree_iff_top_isContained, not_and_or]
+
 private lemma ramsey_at_fourteen : classicalRamsey 3 5 14 := by
   classical
-  intro G
-  rw [← not_cliqueFree_iff_top_isContained, ← not_cliqueFree_iff_top_isContained]
-  by_contra! h
+  refine classicalRamsey_iff_not_cliqueFree.2 fun G h => ?_
   have hd := degree_lt_of_no_indepSet h.1 h.2 0
   obtain ⟨ht, hi⟩ := nonneighbors (v := 0) h.1 h.2
   have hc := card_lt_nine ht hi
@@ -155,27 +159,29 @@ private lemma not_ramsey_at_thirteen : ¬ classicalRamsey 3 5 13 := by
   let G := circulantGraph ({1, 5} : Set (Fin 13))
   have ht : G.CliqueFree 3 := cliqueFree_of_sublists G (by decide +kernel)
   have hi : Gᶜ.CliqueFree 5 := cliqueFree_of_sublists Gᶜ (by decide +kernel)
-  intro h
-  exact (h G).elim (fun hc => hc.not_cliqueFree ht) (fun hc => hc.not_cliqueFree hi)
+  exact fun h => classicalRamsey_iff_not_cliqueFree.1 h G ⟨ht, hi⟩
+
+/-- If the Ramsey property for `(s, t)` holds at `n + 1` but fails at `n`, then
+`graphRamsey s t = n + 1`. -/
+private lemma graphRamsey_eq_succ {s t n : ℕ} (h : classicalRamsey s t (n + 1))
+    (h' : ¬ classicalRamsey s t n) : graphRamsey s t = n + 1 := by
+  rw [graphRamsey_eq_sInf]
+  exact (Nat.sInf_upward_closed_eq_succ_iff (s := {m : ℕ | classicalRamsey s t m})
+    (fun _ _ hle hm => classicalRamsey_mono hle hm) n).2 ⟨h, h'⟩
 
 /-- **The value of $R(3, 5)$.** The classical Ramsey number $R(3, 5)$ equals $14$.
 
 Source: Greenwood and Gleason (1955), op. cit.; Radziszowski, DS1;
 OEIS A000791; listed in SqueezeBench `SqueezeBench/Problems/Ramsey3/README.md`. -/
-public theorem graphRamsey_three_five : graphRamsey 3 5 = 14 := by
-  rw [graphRamsey_eq_sInf]
-  apply le_antisymm (Nat.sInf_le ramsey_at_fourteen)
-  refine le_csInf ⟨14, ramsey_at_fourteen⟩ fun n hn => ?_
-  by_contra! h
-  exact not_ramsey_at_thirteen (classicalRamsey_mono (by omega : n ≤ 13) hn)
+public theorem graphRamsey_three_five : graphRamsey 3 5 = 14 :=
+  graphRamsey_eq_succ ramsey_at_fourteen not_ramsey_at_thirteen
 
 end MathlibExt.Combinatorics.SimpleGraph.SmallRamseyNumbersWanted
 
 namespace SimpleGraph
 
 open MathlibExt.Combinatorics.SimpleGraph.SmallRamseyNumbersWanted
-  (card_lt_six cliqueFree_of_sublists)
-open MathlibExt.Combinatorics.RamseyErdosLowerBound (classicalRamsey_mono)
+  (card_lt_six cliqueFree_of_sublists classicalRamsey_iff_not_cliqueFree graphRamsey_eq_succ)
 
 /-- **The triangle–triangle Ramsey number is six.** Every graph on six vertices contains a
 triangle or has a triangle in its complement. Five vertices do not suffice, as the cycle on
@@ -184,20 +190,12 @@ of the cycle–clique Ramsey formula, since the cycle on three vertices is the c
 
 Source: [cycle–clique Ramsey numbers, exceptional $(3,3)$ case](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/CycleCliqueRamsey.lean#L23-L27). -/
 public theorem graphRamsey_three_three : graphRamsey 3 3 = 6 := by
-  have h₆ : classicalRamsey 3 3 6 := by
-    intro G
-    rw [← not_cliqueFree_iff_top_isContained, ← not_cliqueFree_iff_top_isContained]
-    by_contra! h
-    exact (Nat.lt_irrefl 6) (by simpa only [Fintype.card_fin] using card_lt_six h.1 h.2)
+  have h₆ : classicalRamsey 3 3 6 := classicalRamsey_iff_not_cliqueFree.2 fun G h =>
+    (Nat.lt_irrefl 6) (by simpa only [Fintype.card_fin] using card_lt_six h.1 h.2)
   have h₅ : ¬ classicalRamsey 3 3 5 := by
-    intro h
     have ht : (cycleGraph 5).CliqueFree 3 := cliqueFree_of_sublists _ (by decide +kernel)
     have hc : (cycleGraph 5)ᶜ.CliqueFree 3 := cliqueFree_of_sublists _ (by decide +kernel)
-    exact (h (cycleGraph 5)).elim (fun h => h.not_cliqueFree ht) (fun h => h.not_cliqueFree hc)
-  rw [graphRamsey_eq_sInf]
-  apply le_antisymm (Nat.sInf_le h₆)
-  refine le_csInf ⟨6, h₆⟩ fun n hn => ?_
-  by_contra! h
-  exact h₅ (classicalRamsey_mono (by omega : n ≤ 5) hn)
+    exact fun h => classicalRamsey_iff_not_cliqueFree.1 h (cycleGraph 5) ⟨ht, hc⟩
+  exact graphRamsey_eq_succ h₆ h₅
 
 end SimpleGraph
