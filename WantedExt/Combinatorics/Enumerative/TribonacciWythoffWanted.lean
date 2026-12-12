@@ -18,6 +18,7 @@ public import MathlibExt.Combinatorics.Enumerative.ExtraTribReversal
 public import MathlibExt.Combinatorics.Enumerative.FibternarySums
 public import MathlibExt.Combinatorics.Enumerative.TribDigitMultiples
 public import MathlibExt.Combinatorics.Enumerative.TribonacciCanonization
+public import MathlibExt.Combinatorics.Enumerative.TribonacciCanonizationTermination
 public import MathlibExt.Combinatorics.Enumerative.TribonacciRootError
 public import MathlibExt.Combinatorics.Enumerative.TribonacciSuccessorRecordIndices
 public import MathlibExt.Combinatorics.Enumerative.TribonacciWordDigits
@@ -217,20 +218,6 @@ Section 6.1. -/
 public theorem tribonacciImproperWeight_example : tribonacciImproperWeight [0, 1, 0, 1, 1,
     3] = 5 := by
   decide
-
-/-- **Termination of the canonization procedure.** Words are written most significant digit
-first. Let $w$ be a word of natural numbers with some digit at least $2$, let $m$ be its
-improper weight, and let $k \ge 3m$. Then there is an $n$ such that running at most $n$ steps
-of the canonization procedure on $w 0^k$ ($w$ followed by $k$ zeros) yields a word whose
-digits are all $0$ or $1$ and which has no three consecutive $1$s.
-
-Source: E. Chen et al., *Generalizing the Wythoff Array and Other Fibonacci Facts to
-Tribonacci Numbers*, Journal of Integer Sequences 28 (2025), Article 25.5.4,
-Theorem 16 (`jis-2025-25.5.4-thm-16`). -/
-public theorem_wanted tribonacciCanonizationRun_terminates (w : List ℕ) (hw : ∃ d ∈ w, 2 ≤ d)
-    (k : ℕ) (hk : 3 * tribonacciImproperWeight w ≤ k) :
-    ∃ n v, tribonacciCanonizationRun n (w ++ List.replicate k 0) = some v ∧
-      (∀ d ∈ v, d ≤ 1) ∧ ¬ [1, 1, 1] <:+: v
 
 end
 
