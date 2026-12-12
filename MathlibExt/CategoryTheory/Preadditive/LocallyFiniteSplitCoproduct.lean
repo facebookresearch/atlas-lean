@@ -50,18 +50,18 @@ theorem finiteSplitCoproduct_support_of_sum (F : ℕ → C) {X : C}
     omega
   rw [Category.assoc, hcross k.val j hkj, comp_zero]
 
-/-- The finite-sum map into a countable coproduct.
-
-For maps `p_j : X → F_j` and cutoff `N`, sum `p_j` followed by the coproduct inclusion over `0
-≤ j ≤ N`. -/
+/-- Let $C$ be a preadditive category, $F_j\in C$ a family indexed by $j\in\mathbb N$, and $X\in C$.
+Suppose $P=\coprod_jF_j$ exists with inclusions $\kappa_j:F_j\to P$. For morphisms $p_j:X\to F_j$
+and a cutoff $N\in\mathbb N$, the finite-sum map $X\to P$ is $\sum_{j=0}^{N}\kappa_j\circ p_j$. -/
 def finiteSplitCoproductInverse (F : ℕ → C) [HasCoproduct F] {X : C}
     (p : ∀ i : ℕ, X ⟶ F i) (N : ℕ) : X ⟶ ∐ F :=
   ∑ j : Fin (N + 1), p j.val ≫ Sigma.ι F j.val
 
-/-- The finite projector-sum identity for coproduct descent.
-
-If `∑_(j=0)^N p_j ≫ i_j = id_X`, the finite-sum map into the coproduct followed by the descent
-of the `i_j` is the identity on `X`. -/
+/-- Let $C$ be a preadditive category, $F_j\in C$ a family indexed by $j\in\mathbb N$, and $X\in C$.
+Suppose $P=\coprod_jF_j$ exists with inclusions $\kappa_j:F_j\to P$. Let $i_j:F_j\to X$, $p_j:X\to
+F_j$ be morphisms and $N\in\mathbb N$. Write $D:P\to X$ for the descent of the $i_j$ and
+$V=\sum_{j=0}^{N}\kappa_j\circ p_j$. Assume $\sum_{j=0}^{N}i_j\circ p_j=\operatorname{id}_X$. The
+finite-sum map is a right inverse of the coproduct descent: $D\circ V=\operatorname{id}_X$. -/
 @[reassoc]
 theorem finiteSplitCoproductInverse_desc (F : ℕ → C) [HasCoproduct F] {X : C}
     (i : ∀ j : ℕ, F j ⟶ X) (p : ∀ j : ℕ, X ⟶ F j) (N : ℕ)
@@ -71,11 +71,12 @@ theorem finiteSplitCoproductInverse_desc (F : ℕ → C) [HasCoproduct F] {X : C
   simp only [Category.assoc, Sigma.ι_comp_desc]
   exact hsum
 
-/-- The coproduct inverse identity from split orthogonal projections.
-
-If each `i_j` splits `p_j`, cross terms vanish for distinct indices, and all `p_j` above `N`
-are zero, the inclusion descent followed by the finite-sum inverse is the identity on the
-coproduct. -/
+/-- Let $C$ be a preadditive category, $F_j\in C$ a family indexed by $j\in\mathbb N$, and $X\in C$.
+Suppose $P=\coprod_jF_j$ exists with inclusions $\kappa_j:F_j\to P$. Let $i_j:F_j\to X$, $p_j:X\to
+F_j$ be morphisms and $N\in\mathbb N$. Write $D:P\to X$ for the descent of the $i_j$ and
+$V=\sum_{j=0}^{N}\kappa_j\circ p_j$. Assume $p_j\circ i_j=\operatorname{id}_{F_j}$ and $p_k\circ
+i_j=0$ for $j\ne k$. Assume also $p_j=0$ for $j>N$. The finite-sum map is a left inverse of
+descent: $V\circ D=\operatorname{id}_P$. -/
 @[reassoc]
 theorem desc_finiteSplitCoproductInverse (F : ℕ → C) [HasCoproduct F] {X : C}
     (i : ∀ j : ℕ, F j ⟶ X) (p : ∀ j : ℕ, X ⟶ F j) (N : ℕ)
@@ -104,11 +105,12 @@ theorem desc_finiteSplitCoproductInverse (F : ℕ → C) [HasCoproduct F] {X : C
     have hjk : j ≠ k.val := by have hkn := k.isLt; omega
     rw [← Category.assoc, hcross j k.val hjk, zero_comp]
 
-/-- The isomorphism given by finitely supported split coproduct data.
-
-The split, cross-vanishing and projector-sum equations identify `∐ F` with `X`, with
-forward map the inclusion descent and inverse the finite sum of projections into coproduct
-inclusions. -/
+/-- Let $C$ be a preadditive category, $F_j\in C$ a family indexed by $j\in\mathbb N$, and $X\in C$.
+Suppose $P=\coprod_jF_j$ exists with inclusions $\kappa_j:F_j\to P$. Let $i_j:F_j\to X$, $p_j:X\to
+F_j$ be morphisms and $N\in\mathbb N$. Write $D:P\to X$ for the descent of the $i_j$ and
+$V=\sum_{j=0}^{N}\kappa_j\circ p_j$. Assume $p_j\circ i_j=\operatorname{id}_{F_j}$ and $p_k\circ
+i_j=0$ for $j\ne k$. Assume $\sum_{j=0}^{N}i_j\circ p_j=\operatorname{id}_X$. These maps give an
+isomorphism $P\cong X$ with forward map $D$ and inverse $V$. -/
 def finiteSplitCoproductIso (F : ℕ → C) [HasCoproduct F] {X : C}
     (i : ∀ j : ℕ, F j ⟶ X) (p : ∀ j : ℕ, X ⟶ F j) (N : ℕ)
     (hsplit : ∀ j : ℕ, i j ≫ p j = 𝟙 (F j))

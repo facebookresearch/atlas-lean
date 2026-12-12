@@ -35,10 +35,10 @@ namespace CategoryTheory.ComonObj
 
 variable {C : Type u} [Category.{v} C] [MonoidalCategory C]
 
-/-- The comonoid structure transported by an isomorphism.
-
-For `e : M ≅ X`, use counit `e.inv ≫ ε_M` and comultiplication `e.inv ≫ Δ_M ≫ (e.hom ⊗ e.hom)`
-on `X`. -/
+/-- Let $C$ be a monoidal category, $M$ a comonoid with comultiplication $\Delta_M$ and counit
+$\varepsilon_M$, $X\in C$, and $e:M\cong X$ an isomorphism. Transport gives the comonoid structure
+on $X$ with counit $\varepsilon_M\circ e^{-1}$ and comultiplication $(e\otimes e)\circ\Delta_M\circ
+e^{-1}$. -/
 @[simps! -isSimp, instance_reducible]
 noncomputable def ofIso {M X : C} [ComonObj M] (e : M ≅ X) : ComonObj X where
   counit := e.inv ≫ ε[M]

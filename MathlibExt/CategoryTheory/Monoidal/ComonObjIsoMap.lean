@@ -30,10 +30,9 @@ namespace CategoryTheory.ComonObj
 
 variable {C : Type*} [Category* C] [MonoidalCategory C]
 
-/-- The forward comonoid map of an isomorphism transport.
-
-With `X` equipped by `ComonObj.ofIso e`, the forward isomorphism map `e.hom` is a comonoid
-homomorphism. -/
+/-- Let $C$ be a monoidal category, $M$ a comonoid, $X\in C$, and $e:M\cong X$ an isomorphism. Equip
+$X$ with the comonoid structure `ComonObj.ofIso e` transported from $M$. The forward map $e:M\to X$
+is a comonoid morphism, preserving the counit and comultiplication. -/
 theorem isComonHom_ofIso {M X : C} [ComonObj M] (e : M ≅ X) :
     let : ComonObj X := ComonObj.ofIso e
     IsComonHom e.hom := by

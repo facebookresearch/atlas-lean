@@ -34,10 +34,10 @@ namespace CategoryTheory.ComonObj
 variable {C : Type u} [Category.{v} C] [MonoidalCategory C]
 variable {X Y : C} [ComonObj X]
 
-/-- The comonoid structure descended along an epimorphism.
-
-For an epic `q : X → Y` from a comonoid, target comultiplication and counit maps commuting
-with `q` inherit both counit laws and coassociativity. -/
+/-- Let $C$ be a monoidal category, $X$ a comonoid with maps $\Delta_X:X\to X\otimes X$ and
+$\varepsilon_X:X\to\mathbf1$, and $q:X\to Y$ an epimorphism. Suppose $\delta:Y\to Y\otimes Y$ and
+$\varepsilon:Y\to\mathbf1$ satisfy $\delta\circ q=(q\otimes q)\circ\Delta_X$ and $\varepsilon\circ
+q=\varepsilon_X$. These specified maps give a comonoid structure on $Y$. -/
 @[instance_reducible]
 def ofEpi (q : X ⟶ Y) [Epi q] (delta : Y ⟶ Y ⊗ Y) (epsilon : Y ⟶ 𝟙_ C)
     (hδ : q ≫ delta = (ComonObj.comul (X := X)) ≫ (q ⊗ₘ q))

@@ -31,9 +31,10 @@ namespace List
 
 variable {α : Type u}
 
-/-- For `v : Fin (n + 1) → α`, deleting list position `i.val` from `List.ofFn v`
-gives `List.ofFn (i.removeNth v)`, preserving the order of the other entries.
-No structure on the entry type `α` is required. -/
+/-- Let $\alpha$ be any type, $n\in\mathbb N$, $v:\{0,\ldots,n\}\to\alpha$ a finite tuple, and
+$i\in\{0,\ldots,n\}$. Writing $L(v)=[v(0),\ldots,v(n)]$ and $\operatorname{remove}_i(v)$ for the
+tuple with entry $i$ omitted, deleting list position $i$ gives
+$\operatorname{erase}_i(L(v))=L(\operatorname{remove}_i(v))$, in the original order. -/
 theorem eraseIdx_ofFn {n : ℕ} (v : Fin (n + 1) → α) (i : Fin (n + 1)) :
     (List.ofFn v).eraseIdx i.val = List.ofFn (i.removeNth v) := by
   apply List.ext_getElem

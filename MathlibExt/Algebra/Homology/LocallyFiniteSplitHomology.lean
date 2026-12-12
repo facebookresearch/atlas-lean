@@ -22,7 +22,7 @@ Let C be an abelian category, K and F_j complexes of arbitrary common
 shape, and i_j : F_j → K, p_j : K → F_j chain maps with
 p_j i_j = id_(F_j) and p_k i_j = 0 for j ≠ k.
 Fix a degree n and N ∈ ℕ with ∑_(j=0)^N (i_j)_n(p_j)_n = id_(K_n).
-Cross vanishing and this completeness equation force the projections above N to vanish.
+Cross vanishing and this completeness equation force $H_n(p_j)=0$ for $j>N$.
 
 If the coproduct of the selected objects H_n(F_j) exists, their homology
 inclusions give ⨁_j H_n(F_j) ≅ H_n(K). The inverse is the finite sum
@@ -54,11 +54,12 @@ variable {C : Type u} [Category.{v} C] [Abelian C]
 
 omit [HasCoproduct (fun j : ℕ => (F j).homology n)] in
 include hsum in
-/-- For complexes F_j,K of any common shape in an abelian
-category C, let i_j : F_j → K and p_j : K → F_j be chain maps.
-If ∑_(j=0)^N (i_j)_n(p_j)_n = id_(K_n), then
-∑_(j=0)^N H_n(i_j) ∘ H_n(p_j) = id_(H_n(K)).
-This conclusion uses only the finite sum identity in degree n. -/
+/-- Let $C$ be an abelian category, $\iota$ an index type, $c$ a complex shape on $\iota$, and $K,F_j$
+complexes of shape $c$ with chain maps $i_j:F_j\to K$ and $p_j:K\to F_j$ for $j\in\mathbb N$. Fix
+$n\in\iota$ and $N\in\mathbb N$. Assume
+$\sum_{j=0}^{N}(i_j)_n\circ(p_j)_n=\operatorname{id}_{K_n}$. The induced homology endomorphisms
+satisfy $\sum_{j=0}^{N}H_n(i_j)\circ H_n(p_j)=\operatorname{id}_{H_n(K)}$. Only completeness in the
+selected degree is assumed. -/
 theorem finiteSplitHomology_projector_sum :
     (∑ j : Fin (N + 1), homologyMap (p j.val) n ≫ homologyMap (i j.val) n) = 𝟙 (K.homology n) := by
   classical
@@ -80,7 +81,11 @@ theorem finiteSplitHomology_projector_sum :
 
 omit [HasCoproduct (fun j : ℕ => (F j).homology n)] in
 include hcross hsum in
-/-- The complete finite projector sum forces all higher homology projections to vanish. -/
+/-- Let $C$ be an abelian category, $K$ and $F_j$ complexes of a common shape on an index type
+$\iota$, and $i_j:F_j\to K$, $p_j:K\to F_j$ chain maps. Fix $n\in\iota$ and $N\in\mathbb N$.
+If $p_k\circ i_j=0$ for $j\ne k$ and
+$\sum_{j=0}^{N}(i_j)_n\circ(p_j)_n=\operatorname{id}_{K_n}$, then
+$H_n(p_j)=0$ for every $j>N$. -/
 theorem finiteSplitHomology_support_of_sum (j : ℕ) (hj : N < j) :
     homologyMap (p j) n = 0 :=
   finiteSplitCoproduct_support_of_sum (fun k : ℕ => (F k).homology n)
@@ -91,11 +96,13 @@ theorem finiteSplitHomology_support_of_sum (j : ℕ) (hj : N < j) :
     (finiteSplitHomology_projector_sum K F i p n N hsum) j hj
 
 include hsplit hcross hsum in
-/-- In an abelian category C, let chain maps i_j : F_j → K
-and p_j : K → F_j split orthogonally. At a fixed degree n assume
-∑_(j=0)^N (i_j)_n(p_j)_n = id_(K_n), and assume the coproduct
-of H_n(F_j) exists. Then ⨁_j H_n(F_j) ≅ H_n(K), with forward
-components H_n(i_j) and inverse ∑_(j=0)^N ι_j ∘ H_n(p_j). -/
+/-- Let $C$ be an abelian category, $\iota$ an index type, $c$ a complex shape on $\iota$, and $K,F_j$
+complexes of shape $c$ with chain maps $i_j:F_j\to K$ and $p_j:K\to F_j$ for $j\in\mathbb N$. Fix
+$n\in\iota$ and $N\in\mathbb N$. Assume $p_j\circ i_j=\operatorname{id}_{F_j}$ and $p_k\circ i_j=0$
+for $j\ne k$. Assume $\sum_{j=0}^{N}(i_j)_n\circ(p_j)_n=\operatorname{id}_{K_n}$. Suppose
+$P=\coprod_{j\in\mathbb N}H_n(F_j)$ exists, with inclusions $\kappa_j:H_n(F_j)\to P$. The homology
+inclusions give $P\cong H_n(K)$ with forward components $H_n(i_j)$ and inverse
+$\sum_{j=0}^{N}\kappa_j\circ H_n(p_j)$. -/
 def finiteSplitHomologyCoproductIso : (∐ (fun j : ℕ => (F j).homology n)) ≅ K.homology n :=
   finiteSplitCoproductIso (fun j : ℕ => (F j).homology n)
     (fun j => homologyMap (i j) n) (fun j => homologyMap (p j) n) N
@@ -108,11 +115,13 @@ def finiteSplitHomologyCoproductIso : (∐ (fun j : ℕ => (F j).homology n)) �
     (finiteSplitHomology_projector_sum K F i p n N hsum)
 
 include hsplit hcross hsum in
-/-- For the finite splitting data on complexes F_j,K in an
-abelian category, with a complete finite projector sum
-in degree n, the forward map ⨁_j H_n(F_j) → H_n(K) has jth
-component H_n(i_j). The assumed coproduct is only that of the
-selected homology objects H_n(F_j). -/
+/-- Let $C$ be an abelian category, $\iota$ an index type, $c$ a complex shape on $\iota$, and $K,F_j$
+complexes of shape $c$ with chain maps $i_j:F_j\to K$ and $p_j:K\to F_j$ for $j\in\mathbb N$. Fix
+$n\in\iota$ and $N\in\mathbb N$. Assume $p_j\circ i_j=\operatorname{id}_{F_j}$ and $p_k\circ i_j=0$
+for $j\ne k$. Assume $\sum_{j=0}^{N}(i_j)_n\circ(p_j)_n=\operatorname{id}_{K_n}$. Suppose
+$P=\coprod_{j\in\mathbb N}H_n(F_j)$ exists, with inclusions $\kappa_j:H_n(F_j)\to P$. The forward
+map $P\to H_n(K)$ of the finite-splitting isomorphism is exactly the coproduct descent of the maps
+$H_n(i_j)$. -/
 theorem finiteSplitHomologyCoproductIso_hom :
     (finiteSplitHomologyCoproductIso K F i p hsplit hcross n N hsum).hom =
       Sigma.desc (fun j => homologyMap (i j) n) := rfl

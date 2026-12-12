@@ -40,18 +40,20 @@ namespace NonUnitalSubalgebra
 variable {k : Type u} [CommRing k] {A : Type v} [NonUnitalRing A] [Module k A]
   (I : NonUnitalSubalgebra k A) [I.IsTwoSided]
 
-/-- A linear splitting of a nonunital ideal quotient.
-
-For `q : A → A/I`, this consists of a `k`-linear section `s : A/I → A` satisfying `q ∘ s =
-id`. The datum imposes no multiplicative equation on `s`. -/
+/-- Let $k$ be a commutative ring, $A$ a nonunital ring with a $k$-module structure, and $I$ a
+nonunital $k$-subalgebra of $A$. Write $q:A\to A/I$ for the linear quotient map. A linear quotient
+splitting consists of a $k$-linear map $s:A/I\to A$ with $q\circ s=\operatorname{id}_{A/I}$; no
+multiplicative equation on $s$ is part of this datum. -/
 structure KSplit where
-  /-- The section in a linear ideal splitting.
-
-This `k`-linear map sends each residue class in `A/I` to a chosen representative in `A`. -/
+  /-- Let $k$ be a commutative ring, $A$ a nonunital ring with a $k$-module structure, and $I$ a
+nonunital $k$-subalgebra of $A$. Write $q:A\to A/I$ for the linear quotient map. Let $s:A/I\to A$
+be a $k$-linear section satisfying $q\circ s=\operatorname{id}_{A/I}$. The section component is the
+map $s:A/I\to A$ assigning a representative to each quotient class. -/
   sectionMap : I.Quotient →ₗ[k] A
-  /-- The retraction equation for a linear ideal splitting.
-
-The chosen section `s` satisfies `q ∘ s = id` as a `k`-linear map on `A/I`. -/
+  /-- Let $k$ be a commutative ring, $A$ a nonunital ring with a $k$-module structure, and $I$ a
+nonunital $k$-subalgebra of $A$. Write $q:A\to A/I$ for the linear quotient map. Let $s:A/I\to A$
+be a $k$-linear section satisfying $q\circ s=\operatorname{id}_{A/I}$. The section equation is
+$q\circ s=\operatorname{id}_{A/I}$ as an equality of $k$-linear maps. -/
   section_spec : (Quotient.mkL I).comp sectionMap = LinearMap.id
 
 namespace KSplit
@@ -59,9 +61,10 @@ namespace KSplit
 variable {I} (s : I.KSplit)
 
 omit [I.IsTwoSided] in
-/-- The quotient of a section value.
-
-For a linear splitting `s` and a class `x ∈ A/I`, one has `q(s(x)) = x`. -/
+/-- Let $k$ be a commutative ring, $A$ a nonunital ring with a $k$-module structure, and $I$ a
+nonunital $k$-subalgebra of $A$. Write $q:A\to A/I$ for the linear quotient map. Let $s:A/I\to A$
+be a $k$-linear section satisfying $q\circ s=\operatorname{id}_{A/I}$. For each $x\in A/I$, the
+quotient of its section value is $q(s(x))=x$. -/
 theorem quotient_section (x : I.Quotient) : (Quotient.mkL I) (s.sectionMap x) = x :=
   DFunLike.congr_fun s.section_spec x
 
@@ -73,10 +76,11 @@ variable {I} {B : Type w} [NonUnitalRing B] [Module k B]
   (J : NonUnitalSubalgebra k B) [J.IsTwoSided] (f : A →ₙₐ[k] B)
   (hf : ∀ a ∈ I.toSubmodule, f a ∈ J.toSubmodule)
 
-/-- The quotient homomorphism induced by an ideal-preserving map.
-
-Let `f : A →ₙₐ[k] B` send `I` into a two-sided subalgebra `J`. The induced map `A/I →ₙₐ[k]
-B/J` sends the class of `a` to the class of `f(a)`. -/
+/-- Let $k$ be a commutative ring and $A,B$ nonunital rings with $k$-module structures. Let $I\subseteq
+A$ and $J\subseteq B$ be nonunital $k$-subalgebras, and $f:A\to B$ an additive, multiplicative and
+$k$-linear map with $f(I)\subseteq J$. Assume both $I$ and $J$ are two-sided. The induced additive,
+multiplicative and $k$-linear map $\bar f:A/I\to B/J$ takes the class of $a\in A$ to the class of
+$f(a)$. -/
 def mapQuotient : I.Quotient →ₙₐ[k] J.Quotient := by
   let F : I.Quotient →ₗ[k] J.Quotient := I.toSubmodule.liftQ
     ((Quotient.mkL J).comp (f : A →ₗ[k] B)) (fun a ha => by
@@ -95,26 +99,29 @@ def mapQuotient : I.Quotient →ₙₐ[k] J.Quotient := by
         rw [map_mul f]
         exact map_mul (Quotient.mk J) (f a) (f b) }
 
-/-- The residue-class formula for an induced quotient map.
-
-If `f(I) ⊆ J`, then the induced quotient homomorphism satisfies `f̄(q_I(a)) = q_J(f(a))` for
-every `a ∈ A`. -/
+/-- Let $k$ be a commutative ring and $A,B$ nonunital rings with $k$-module structures. Let $I\subseteq
+A$ and $J\subseteq B$ be nonunital $k$-subalgebras, and $f:A\to B$ an additive, multiplicative and
+$k$-linear map with $f(I)\subseteq J$. Assume both $I$ and $J$ are two-sided, and denote their
+quotient maps by $q_I,q_J$. For every $a\in A$, the induced quotient map satisfies $\bar
+f(q_I(a))=q_J(f(a))$. -/
 theorem mapQuotient_quotientMap (a : A) :
     mapQuotient J f hf ((Quotient.mk I) a) = (Quotient.mk J) (f a) := rfl
 
-/-- The ideal homomorphism induced by a preserving map.
-
-For `f : A →ₙₐ[k] B` with `f(I) ⊆ J`, the induced map `I →ₙₐ[k] J` sends `x` to the element
-with value `f(x.val)`. The two carrier universes may be independent. -/
+/-- Let $k$ be a commutative ring and $A,B$ nonunital rings with $k$-module structures. Let $I\subseteq
+A$ and $J\subseteq B$ be nonunital $k$-subalgebras, and $f:A\to B$ an additive, multiplicative and
+$k$-linear map with $f(I)\subseteq J$. Assume both $I$ and $J$ are two-sided. Restriction of $f$
+gives an additive, multiplicative and $k$-linear map $f_I:I\to J$, with $f_I(x)$ having value
+$f(x)$ in $B$. -/
 def mapIdeal : ↥I →ₙₐ[k] ↥J :=
   NonUnitalAlgHom.codRestrict (f.comp (NonUnitalSubalgebraClass.subtype I)) J
     (fun x => hf x.1 x.2)
 
 omit [I.IsTwoSided] [J.IsTwoSided] in
-/-- Compatibility of an induced ideal map with inclusion.
-
-For `x ∈ I`, including its image in `J` gives `f` applied to its inclusion in `A`. The formula
-requires ideal preservation and does not require two-sidedness. -/
+/-- Let $k$ be a commutative ring and $A,B$ nonunital rings with $k$-module structures. Let $I\subseteq
+A$ and $J\subseteq B$ be nonunital $k$-subalgebras, and $f:A\to B$ an additive, multiplicative and
+$k$-linear map with $f(I)\subseteq J$. Write $\iota_I:I\to A$ and $\iota_J:J\to B$ for inclusion
+and $f_I:I\to J$ for restriction. For every $x\in I$, $\iota_J(f_I(x))=f(\iota_I(x))$.
+Two-sidedness is not required here. -/
 theorem inclusion_mapIdeal (x : ↥I) :
     NonUnitalSubalgebraClass.subtype J (mapIdeal J f hf x) =
       f (NonUnitalSubalgebraClass.subtype I x) := rfl

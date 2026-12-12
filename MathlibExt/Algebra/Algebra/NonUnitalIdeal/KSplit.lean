@@ -35,10 +35,11 @@ namespace NonUnitalSubalgebra.KSplit
 variable {k : Type u} [CommRing k] {A : Type v} [NonUnitalRing A] [Module k A]
   {I : NonUnitalSubalgebra k A} [I.IsTwoSided] (s : I.KSplit)
 
-/-- The ideal projection associated to a quotient section.
-
-For `q : A → A/I` and a `k`-linear section `s`, the projection sends `a` to `a - s(q(a))`,
-which belongs to `I` because `q ∘ s = id`. -/
+/-- Let $k$ be a commutative ring, $A$ a nonunital ring with a $k$-module structure, and $I$ a
+nonunital $k$-subalgebra of $A$. Write $q:A\to A/I$ for the linear quotient map. Let $s:A/I\to A$
+be a $k$-linear section satisfying $q\circ s=\operatorname{id}_{A/I}$. Denote the ideal component
+by $\pi(a)=a-s(q(a))\in I$. Assume $I$ is two-sided. The associated $k$-linear ideal projection is
+the map $A\to I$ sending $a$ to $\pi(a)$. -/
 def projection : A →ₗ[k] I.toSubmodule :=
   (LinearMap.id - s.sectionMap.comp (Quotient.mkL I)).codRestrict I.toSubmodule (fun a => by
     apply (Submodule.Quotient.mk_eq_zero I.toSubmodule).mp
@@ -46,17 +47,21 @@ def projection : A →ₗ[k] I.toSubmodule :=
     rw [map_sub, s.quotient_section, sub_self])
 
 omit [I.IsTwoSided] in
-/-- The value of the split ideal projection.
-
-The underlying element of `π(a) ∈ I` is `a - s(q(a))`. -/
+/-- Let $k$ be a commutative ring, $A$ a nonunital ring with a $k$-module structure, and $I$ a
+nonunital $k$-subalgebra of $A$. Write $q:A\to A/I$ for the linear quotient map. Let $s:A/I\to A$
+be a $k$-linear section satisfying $q\circ s=\operatorname{id}_{A/I}$. Denote the ideal component
+by $\pi(a)=a-s(q(a))\in I$. For every $a\in A$, the value in $A$ of the ideal projection is
+$\pi(a)=a-s(q(a))$. -/
 @[simp]
 theorem projection_val (a : A) :
     (s.projection a : A) = a - s.sectionMap ((Quotient.mkL I) a) := rfl
 
 omit [I.IsTwoSided] in
-/-- The split projection on the ideal.
-
-For `x ∈ I`, applying the projection to its value in `A` returns `x`. -/
+/-- Let $k$ be a commutative ring, $A$ a nonunital ring with a $k$-module structure, and $I$ a
+nonunital $k$-subalgebra of $A$. Write $q:A\to A/I$ for the linear quotient map. Let $s:A/I\to A$
+be a $k$-linear section satisfying $q\circ s=\operatorname{id}_{A/I}$. Denote the ideal component
+by $\pi(a)=a-s(q(a))\in I$. For every $x\in I$, the projection of its inclusion in $A$ satisfies
+$\pi(x)=x$. -/
 @[simp]
 theorem projection_subtype (x : I.toSubmodule) : s.projection x.val = x := by
   apply Subtype.ext
@@ -66,9 +71,11 @@ theorem projection_subtype (x : I.toSubmodule) : s.projection x.val = x := by
   rw [hx, map_zero, sub_zero]
 
 omit [I.IsTwoSided] in
-/-- The split projection vanishes on the section image.
-
-For a class `x ∈ A/I`, one has `π(s(x)) = 0`. -/
+/-- Let $k$ be a commutative ring, $A$ a nonunital ring with a $k$-module structure, and $I$ a
+nonunital $k$-subalgebra of $A$. Write $q:A\to A/I$ for the linear quotient map. Let $s:A/I\to A$
+be a $k$-linear section satisfying $q\circ s=\operatorname{id}_{A/I}$. Denote the ideal component
+by $\pi(a)=a-s(q(a))\in I$. For every $x\in A/I$, the ideal projection kills the section value:
+$\pi(s(x))=0$. -/
 @[simp]
 theorem projection_section (x : I.Quotient) : s.projection (s.sectionMap x) = 0 := by
   apply Subtype.ext
@@ -76,56 +83,66 @@ theorem projection_section (x : I.Quotient) : s.projection (s.sectionMap x) = 0 
   rfl
 
 omit [I.IsTwoSided] in
-/-- Reconstruction from ideal and quotient components.
-
-For every `a ∈ A`, the inclusion of `π(a)` plus `s(q(a))` equals `a`. -/
+/-- Let $k$ be a commutative ring, $A$ a nonunital ring with a $k$-module structure, and $I$ a
+nonunital $k$-subalgebra of $A$. Write $q:A\to A/I$ for the linear quotient map. Let $s:A/I\to A$
+be a $k$-linear section satisfying $q\circ s=\operatorname{id}_{A/I}$. Denote the ideal component
+by $\pi(a)=a-s(q(a))\in I$. Every $a\in A$ is reconstructed by $\pi(a)+s(q(a))=a$, with the ideal
+component included in $A$. -/
 theorem reconstruct (a : A) :
     (s.projection a : A) + s.sectionMap ((Quotient.mkL I) a) = a := by
   rw [s.projection_val, sub_add_cancel]
 
-/-- The component map of a split ideal sequence.
-
-The `k`-linear map `A → I × (A/I)` sends `a` to `(π(a), q(a))`. -/
+/-- Let $k$ be a commutative ring, $A$ a nonunital ring with a $k$-module structure, and $I$ a
+nonunital $k$-subalgebra of $A$. Write $q:A\to A/I$ for the linear quotient map. Let $s:A/I\to A$
+be a $k$-linear section satisfying $q\circ s=\operatorname{id}_{A/I}$. Denote the ideal component
+by $\pi(a)=a-s(q(a))\in I$. Assume $I$ is two-sided. The $k$-linear component map $A\to
+I\times(A/I)$ sends $a$ to $(\pi(a),q(a))$. -/
 def toProduct : A →ₗ[k] I.toSubmodule × I.Quotient :=
   s.projection.prod (Quotient.mkL I)
 
-/-- The reconstruction map of a split ideal sequence.
-
-The `k`-linear map `I × (A/I) → A` sends `(x, y)` to `x.val + s(y)`. -/
+/-- Let $k$ be a commutative ring, $A$ a nonunital ring with a $k$-module structure, and $I$ a
+nonunital $k$-subalgebra of $A$. Write $q:A\to A/I$ for the linear quotient map. Let $s:A/I\to A$
+be a $k$-linear section satisfying $q\circ s=\operatorname{id}_{A/I}$. Assume $I$ is two-sided. The
+$k$-linear reconstruction map $I\times(A/I)\to A$ sends $(x,y)$ to $x+s(y)$, using the inclusion of
+$I$ in $A$. -/
 def fromProduct : I.toSubmodule × I.Quotient →ₗ[k] A :=
   I.toSubmodule.subtype.comp (LinearMap.fst k I.toSubmodule I.Quotient) +
     s.sectionMap.comp (LinearMap.snd k I.toSubmodule I.Quotient)
 
 omit [I.IsTwoSided] in
-/-- The formula for split ideal reconstruction.
-
-For an ideal element `x` and quotient class `y`, the reconstruction map has value `x.val +
-s(y)`. -/
+/-- Let $k$ be a commutative ring, $A$ a nonunital ring with a $k$-module structure, and $I$ a
+nonunital $k$-subalgebra of $A$. Write $q:A\to A/I$ for the linear quotient map. Let $s:A/I\to A$
+be a $k$-linear section satisfying $q\circ s=\operatorname{id}_{A/I}$. For $x\in I$ and $y\in A/I$,
+the reconstruction map has value $x+s(y)\in A$. -/
 @[simp]
 theorem fromProduct_apply (x : I.toSubmodule) (q : I.Quotient) :
     s.fromProduct (x, q) = x.val + s.sectionMap q := rfl
 
-/-- The linear product decomposition of a split ideal sequence.
-
-A `k`-linear section of `A → A/I` gives `I × (A/I) ≃ₗ[k] A`, with forward map `(x, y) ↦ x.val
-+ s(y)` and inverse `a ↦ (π(a), q(a))`. -/
+/-- Let $k$ be a commutative ring, $A$ a nonunital ring with a $k$-module structure, and $I$ a
+nonunital $k$-subalgebra of $A$. Write $q:A\to A/I$ for the linear quotient map. Let $s:A/I\to A$
+be a $k$-linear section satisfying $q\circ s=\operatorname{id}_{A/I}$. Denote the ideal component
+by $\pi(a)=a-s(q(a))\in I$. Assume $I$ is two-sided. The linear decomposition $I\times(A/I)\simeq_k
+A$ sends $(x,y)$ to $x+s(y)$; its inverse is $a\mapsto(\pi(a),q(a))$ by `productEquiv_symm_apply`. -/
 def productEquiv : (I.toSubmodule × I.Quotient) ≃ₗ[k] A :=
   ((Function.Exact.splitSurjectiveEquiv
     (LinearMap.exact_subtype_mkQ I.toSubmodule) I.toSubmodule.injective_subtype)
       ⟨s.sectionMap, s.section_spec⟩).1.symm
 
 omit [I.IsTwoSided] in
-/-- The forward formula for the split ideal equivalence.
-
-The product equivalence sends `(x, y)` to `x.val + s(y)`. -/
+/-- Let $k$ be a commutative ring, $A$ a nonunital ring with a $k$-module structure, and $I$ a
+nonunital $k$-subalgebra of $A$. Write $q:A\to A/I$ for the linear quotient map. Let $s:A/I\to A$
+be a $k$-linear section satisfying $q\circ s=\operatorname{id}_{A/I}$. The linear product
+equivalence sends $x\in I$ and $y\in A/I$ to $x+s(y)\in A$. -/
 @[simp]
 theorem productEquiv_apply (x : I.toSubmodule) (q : I.Quotient) :
     s.productEquiv (x, q) = x.val + s.sectionMap q := rfl
 
 omit [I.IsTwoSided] in
-/-- The inverse formula for the split ideal equivalence.
-
-The inverse product equivalence sends `a ∈ A` to `(π(a), q(a))`. -/
+/-- Let $k$ be a commutative ring, $A$ a nonunital ring with a $k$-module structure, and $I$ a
+nonunital $k$-subalgebra of $A$. Write $q:A\to A/I$ for the linear quotient map. Let $s:A/I\to A$
+be a $k$-linear section satisfying $q\circ s=\operatorname{id}_{A/I}$. Denote the ideal component
+by $\pi(a)=a-s(q(a))\in I$. For every $a\in A$, the inverse linear product equivalence has value
+$(\pi(a),q(a))$. -/
 @[simp]
 theorem productEquiv_symm_apply (a : A) :
     s.productEquiv.symm a = (s.projection a, (Quotient.mkL I) a) := by

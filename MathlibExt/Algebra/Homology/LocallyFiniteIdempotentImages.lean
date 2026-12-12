@@ -91,12 +91,11 @@ theorem idempotentImage_cross (j k : ℕ) (hjk : j ≠ k) :
 
 include hsupport in
 omit [HasColimitsOfShape (Discrete ℕ) C] in
-/-- Let K be a complex of any shape in an abelian category C,
-let e_j : K → K be chain endomorphisms and N : ι → ℕ a bound.
-If (e_j)_n = 0 for j > N(n), then the degree-n component of
-K → Im(e_j) is zero for those j.
-This conclusion uses the support condition, without an
-orthogonality or coproduct assumption. -/
+/-- Let $C$ be an abelian category, $\iota$ an index type, $c$ a complex shape on $\iota$, and $K$ a
+complex of shape $c$. Let $e_j:K\to K$, indexed by $j\in\mathbb N$, be chain endomorphisms and
+$N:\iota\to\mathbb N$ a cutoff. Write $I_j=\operatorname{Im}(e_j)$, $i_j:I_j\to K$ for the image
+inclusion, and $p_j:K\to I_j$ for the image factor. Assume $(e_j)_n=0$ whenever $j>N(n)$. For
+$n\in\iota$ and $j>N(n)$, the image factor satisfies $(p_j)_n=0$. -/
 theorem idempotentImage_factor_support (n : ι) (j : ℕ) (hj : N n < j) :
     (factorThruImage (e j)).f n = 0 := by
   apply (cancel_mono ((image.ι (e j)).f n)).mp
@@ -105,12 +104,12 @@ theorem idempotentImage_factor_support (n : ι) (j : ℕ) (hj : N n < j) :
 
 include hsum in
 omit [HasColimitsOfShape (Discrete ℕ) C] in
-/-- For a complex K in an abelian category C and chain
-endomorphisms e_j, suppose
-∑_(j=0)^(N(n)) (e_j)_n = id_(K_n) in every degree n.
-Writing i_j,p_j for the image inclusion and factor gives
-∑_(j=0)^(N(n)) (i_j)_n ∘ (p_j)_n = id_(K_n).
-No orthogonality premise is required for this factorization equality. -/
+/-- Let $C$ be an abelian category, $\iota$ an index type, $c$ a complex shape on $\iota$, and $K$ a
+complex of shape $c$. Let $e_j:K\to K$, indexed by $j\in\mathbb N$, be chain endomorphisms and
+$N:\iota\to\mathbb N$ a cutoff. Write $I_j=\operatorname{Im}(e_j)$, $i_j:I_j\to K$ for the image
+inclusion, and $p_j:K\to I_j$ for the image factor. Assume
+$\sum_{j=0}^{N(n)}(e_j)_n=\operatorname{id}_{K_n}$ in every degree. For every $n\in\iota$, the
+image factorizations satisfy $\sum_{j=0}^{N(n)}(i_j)_n\circ(p_j)_n=\operatorname{id}_{K_n}$. -/
 theorem idempotentImage_projector_sum (n : ι) :
     (∑ j : Fin (N n + 1), (factorThruImage (e j.val)).f n ≫ (image.ι (e j.val)).f n) =
       𝟙 (K.X n) := by
@@ -118,12 +117,13 @@ theorem idempotentImage_projector_sum (n : ι) :
   exact hsum n
 
 include he hsum in
-/-- Let C be an abelian category with countable coproducts and
-K a complex of arbitrary shape. Suppose orthogonal idempotents e_j
-have components up to N(n)
-summing to id_(K_n). The image inclusions induce the complex isomorphism
-⨁_(j∈ℕ) Im(e_j) ≅ K. Its degreewise inverse is the finite sum of
-the image factors followed by coproduct inclusions. -/
+/-- Let $C$ be an abelian category, $\iota$ an index type, $c$ a complex shape on $\iota$, and $K$ a
+complex of shape $c$. Let $e_j:K\to K$, indexed by $j\in\mathbb N$, be chain endomorphisms and
+$N:\iota\to\mathbb N$ a cutoff. Write $I_j=\operatorname{Im}(e_j)$, $i_j:I_j\to K$ for the image
+inclusion, and $p_j:K\to I_j$ for the image factor. Assume $e_k\circ e_j=e_j$ for $j=k$ and
+$e_k\circ e_j=0$ for $j\ne k$, and $\sum_{j=0}^{N(n)}(e_j)_n=\operatorname{id}_{K_n}$ in every
+degree. Suppose $C$ has countable coproducts. The image inclusions give an isomorphism of complexes
+$\coprod_{j\in\mathbb N}I_j\cong K$. -/
 def locallyFiniteIdempotentImageComplexIso : (∐ (fun j : ℕ => image (e j))) ≅ K :=
   locallyFiniteSplitComplexCoproductIso K (fun j : ℕ => image (e j))
     (fun j => image.ι (e j)) (fun j => factorThruImage (e j))
@@ -131,12 +131,14 @@ def locallyFiniteIdempotentImageComplexIso : (∐ (fun j : ℕ => image (e j))) 
     (idempotentImage_projector_sum K e N hsum)
 
 include he hsum in
-/-- Let C be an abelian category with countable coproducts and
-K a complex of arbitrary shape with orthogonal idempotents e_j.
-Assume
-∑_(j=0)^(N(n)) (e_j)_n = id_(K_n) in every degree.
-Then ⨁_j H_n(Im(e_j)) ≅ H_n(K), with forward map induced by image
-inclusions and inverse ∑_(j=0)^(N(n)) ι_j ∘ H_n(p_j). -/
+/-- Let $C$ be an abelian category, $\iota$ an index type, $c$ a complex shape on $\iota$, and $K$ a
+complex of shape $c$. Let $e_j:K\to K$, indexed by $j\in\mathbb N$, be chain endomorphisms and
+$N:\iota\to\mathbb N$ a cutoff. Write $I_j=\operatorname{Im}(e_j)$, $i_j:I_j\to K$ for the image
+inclusion, and $p_j:K\to I_j$ for the image factor. Assume $e_k\circ e_j=e_j$ for $j=k$ and
+$e_k\circ e_j=0$ for $j\ne k$, and $\sum_{j=0}^{N(n)}(e_j)_n=\operatorname{id}_{K_n}$ in every
+degree. Suppose $C$ has countable coproducts, and fix $n\in\iota$. The homology inclusions give
+$\coprod_jH_n(I_j)\cong H_n(K)$, with forward components $H_n(i_j)$ and inverse
+$\sum_{j=0}^{N(n)}\kappa_j\circ H_n(p_j)$, where $\kappa_j$ are the homology-coproduct inclusions. -/
 def locallyFiniteIdempotentImageHomologyIso (n : ι) :
     (∐ (fun j : ℕ => (image (e j)).homology n)) ≅ K.homology n :=
   finiteSplitHomologyCoproductIso K (fun j : ℕ => image (e j))

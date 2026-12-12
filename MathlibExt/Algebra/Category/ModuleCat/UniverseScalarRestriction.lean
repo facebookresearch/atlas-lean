@@ -43,130 +43,139 @@ namespace ModuleCat.UniverseScalarRestriction
 
 variable (R : Type u) [CommRing R]
 
-/-- The scalar ring lifted to the coefficient universe.
-
-For `R : Type u`, this ring is `ULift.{v} R`, with carrier universe `max u v` and ring
-operations induced from `R`. -/
+/-- Let $R$ be a commutative ring of carrier universe $u$ and $v$ any universe. Set $w=\max(u,v)$,
+$R'=\operatorname{ULift}_v(R)$ and $\mathcal M_R=\operatorname{Mod}^{w}_R$. The lifted scalar ring
+is $R'$, with its ring operations induced from $R$ and carrier universe $w$. -/
 abbrev LiftedRing : Type (max u v) := ULift.{v} R
 
-/-- The scalar-module category with a lifted tensor unit.
-
-This is `ModuleCat.{max u v} R`, equipped here with the universe tensor structure whose unit
-carrier is `ULift.{v} R`. -/
+/-- Let $R$ be a commutative ring of carrier universe $u$ and $v$ any universe. Set $w=\max(u,v)$,
+$R'=\operatorname{ULift}_v(R)$ and $\mathcal M_R=\operatorname{Mod}^{w}_R$. The type $\mathcal M_R$
+consists of $R$-modules whose coefficient carriers lie in universe $w$. -/
 def Modules := ModuleCat.{max u v} R
 
 
-/-- The category structure on the universe scalar modules.
-
-Objects are `R`-modules of carrier universe `max u v`, and morphisms are their `R`-linear
-maps. -/
+/-- Let $R$ be a commutative ring of carrier universe $u$ and $v$ any universe. Set $w=\max(u,v)$,
+$R'=\operatorname{ULift}_v(R)$ and $\mathcal M_R=\operatorname{Mod}^{w}_R$. The category $\mathcal
+M_R$ has morphisms $\operatorname{Hom}_R(M,N)$ for objects $M,N\in\mathcal M_R$, with ordinary
+linear-map composition. -/
 instance category : Category (Modules.{u, v} R) :=
   inferInstanceAs (Category (ModuleCat.{max u v} R))
-/-- The carrier coercion for universe scalar modules.
-
-An object is regarded as its coefficient type in universe `max u v`. -/
+/-- Let $R$ be a commutative ring of carrier universe $u$ and $v$ any universe. Set $w=\max(u,v)$,
+$R'=\operatorname{ULift}_v(R)$ and $\mathcal M_R=\operatorname{Mod}^{w}_R$. Each object
+$M\in\mathcal M_R$ is coerced to its coefficient carrier in universe $w$. -/
 instance coeSort : CoeSort (Modules.{u, v} R) (Type (max u v)) :=
   ⟨fun M => (show ModuleCat.{max u v} R from M).carrier⟩
-/-- The additive group of a universe scalar module.
-
-Each coefficient carrier has the additive commutative group structure of its underlying
-`R`-module. -/
+/-- Let $R$ be a commutative ring of carrier universe $u$ and $v$ any universe. Set $w=\max(u,v)$,
+$R'=\operatorname{ULift}_v(R)$ and $\mathcal M_R=\operatorname{Mod}^{w}_R$. Each object
+$M\in\mathcal M_R$ carries the additive commutative group of its underlying $R$-module. -/
 instance addCommGroup (M : Modules.{u, v} R) : AddCommGroup M :=
   (show ModuleCat.{max u v} R from M).isAddCommGroup
-/-- The ground action on a universe scalar module.
-
-Each coefficient carrier has its given module structure over `R`. -/
+/-- Let $R$ be a commutative ring of carrier universe $u$ and $v$ any universe. Set $w=\max(u,v)$,
+$R'=\operatorname{ULift}_v(R)$ and $\mathcal M_R=\operatorname{Mod}^{w}_R$. Each coefficient
+carrier $M\in\mathcal M_R$ has its original $R$-module action. -/
 instance module (M : Modules.{u, v} R) : Module R M :=
   (show ModuleCat.{max u v} R from M).isModule
-/-- The concrete structure of the universe scalar-module category.
-
-Categorical morphisms are the underlying `R`-linear maps between coefficient carriers. -/
+/-- Let $R$ be a commutative ring of carrier universe $u$ and $v$ any universe. Set $w=\max(u,v)$,
+$R'=\operatorname{ULift}_v(R)$ and $\mathcal M_R=\operatorname{Mod}^{w}_R$. The concrete category
+structure identifies a morphism between $M,N\in\mathcal M_R$ with its $R$-linear map on coefficient
+carriers. -/
 instance concreteCategory : ConcreteCategory (Modules.{u, v} R) (fun M N => M →ₗ[R] N) :=
   inferInstanceAs (ConcreteCategory (ModuleCat.{max u v} R) (fun M N => M →ₗ[R] N))
-/-- The preadditive structure of universe scalar modules.
-
-Morphism spaces have pointwise addition, and composition is additive in both variables. -/
+/-- Let $R$ be a commutative ring of carrier universe $u$ and $v$ any universe. Set $w=\max(u,v)$,
+$R'=\operatorname{ULift}_v(R)$ and $\mathcal M_R=\operatorname{Mod}^{w}_R$. Pointwise addition on
+morphisms makes $\mathcal M_R$ preadditive; composition is additive in both variables. -/
 instance preadditive : Preadditive (Modules.{u, v} R) :=
   inferInstanceAs (Preadditive (ModuleCat.{max u v} R))
-/-- The abelian category of universe scalar modules.
-
-The category inherits kernels, cokernels, and the abelian category structure of
-`ModuleCat.{max u v} R`. -/
+/-- Let $R$ be a commutative ring of carrier universe $u$ and $v$ any universe. Set $w=\max(u,v)$,
+$R'=\operatorname{ULift}_v(R)$ and $\mathcal M_R=\operatorname{Mod}^{w}_R$. The category $\mathcal
+M_R$ has the abelian structure of $R$-modules, including its native kernels and cokernels. -/
 instance abelian : Abelian (Modules.{u, v} R) := inferInstanceAs (Abelian (ModuleCat.{max u v} R))
-/-- The ground-linear structure of universe scalar modules.
-
-Each morphism space is an `R`-module, and composition is `R`-linear in both variables. -/
+/-- Let $R$ be a commutative ring of carrier universe $u$ and $v$ any universe. Set $w=\max(u,v)$,
+$R'=\operatorname{ULift}_v(R)$ and $\mathcal M_R=\operatorname{Mod}^{w}_R$. Each morphism space in
+$\mathcal M_R$ is an $R$-module and composition is $R$-linear in both variables. -/
 instance linear : Linear R (Modules.{u, v} R) :=
   inferInstanceAs (Linear R (ModuleCat.{max u v} R))
-/-- The tensor structure with a lifted regular unit.
-
-The tensor of two coefficient modules is their balanced tensor over `R`, and the unit is the
-lifted regular module `ULift.{v} R`. -/
+/-- Let $R$ be a commutative ring of carrier universe $u$ and $v$ any universe. Set $w=\max(u,v)$,
+$R'=\operatorname{ULift}_v(R)$ and $\mathcal M_R=\operatorname{Mod}^{w}_R$. For $M,N\in\mathcal
+M_R$, the tensor object is $M\otimes_RN$, and the tensor unit is the lifted regular $R$-module
+$R'$. -/
 instance tensorStructure : MonoidalCategoryStruct (Modules.{u, v} R) :=
   ModuleCat.UniverseTensor.tensorStructure.{u, v} (R := R)
-/-- The monoidal structure on universe scalar modules.
-
-Balanced tensor products over `R`, the lifted regular unit, and their associator and unitors
-form the universe tensor monoidal category. -/
+/-- Let $R$ be a commutative ring of carrier universe $u$ and $v$ any universe. Set $w=\max(u,v)$,
+$R'=\operatorname{ULift}_v(R)$ and $\mathcal M_R=\operatorname{Mod}^{w}_R$. Balanced tensor over
+$R$, the lifted regular unit $R'$, and the native associator and unitors give the monoidal
+structure on $\mathcal M_R$. -/
 instance monoidalCategory : MonoidalCategory (Modules.{u, v} R) :=
   ModuleCat.UniverseTensor.monoidalCategory.{u, v} (R := R)
-/-- Additivity of the universe tensor product.
-
-Tensoring morphisms is additive in each variable for the universe scalar-module category. -/
+/-- Let $R$ be a commutative ring of carrier universe $u$ and $v$ any universe. Set $w=\max(u,v)$,
+$R'=\operatorname{ULift}_v(R)$ and $\mathcal M_R=\operatorname{Mod}^{w}_R$. The monoidal structure
+on $\mathcal M_R$, with balanced tensor over $R$ and unit $R'$, is additive in each tensor
+variable. -/
 instance monoidalPreadditive : MonoidalPreadditive (Modules.{u, v} R) :=
   ModuleCat.UniverseTensor.monoidalPreadditive.{u, v} (R := R)
-/-- Scalar linearity of the universe tensor product.
-
-Tensoring morphisms is `R`-linear in each variable for the universe scalar-module category. -/
+/-- Let $R$ be a commutative ring of carrier universe $u$ and $v$ any universe. Set $w=\max(u,v)$,
+$R'=\operatorname{ULift}_v(R)$ and $\mathcal M_R=\operatorname{Mod}^{w}_R$. The monoidal structure
+on $\mathcal M_R$, with balanced tensor over $R$ and unit $R'$, is $R$-linear in each tensor
+variable. -/
 instance monoidalLinear : MonoidalLinear R (Modules.{u, v} R) :=
   ModuleCat.UniverseTensor.monoidalLinear.{u, v} (R := R)
-/-- The symmetric structure on universe scalar tensors.
-
-The braiding interchanges the factors of a pure tensor: `m ⊗ n ↦ n ⊗ m`. -/
+/-- Let $R$ be a commutative ring of carrier universe $u$ and $v$ any universe. Set $w=\max(u,v)$,
+$R'=\operatorname{ULift}_v(R)$ and $\mathcal M_R=\operatorname{Mod}^{w}_R$. The monoidal category
+$\mathcal M_R$ is symmetric: for $m\in M$, $n\in N$ and $M,N\in\mathcal M_R$, the braiding sends
+$m\otimes n$ to $n\otimes m$. -/
 instance symmetricCategory : SymmetricCategory (Modules.{u, v} R) :=
   ModuleCat.UniverseTensor.symmetricCategory.{u, v} (R := R)
 
-/-- The ring equivalence from scalars to lifted scalars.
-
-The equivalence `R ≃+* ULift.{v} R` sends `r` to `ULift.up r` and has inverse `x ↦ x.down`. -/
+/-- Let $R$ be a commutative ring of carrier universe $u$ and $v$ any universe. Set $w=\max(u,v)$,
+$R'=\operatorname{ULift}_v(R)$ and $\mathcal M_R=\operatorname{Mod}^{w}_R$. The ring equivalence
+$R\cong R'$ sends $r\in R$ to $\operatorname{up}(r)$, with inverse $x\mapsto\operatorname{down}(x)$
+for $x\in R'$. -/
 def scalarEquiv : R ≃+* (LiftedRing.{u, v} R) :=
   (ULift.ringEquiv : (LiftedRing.{u, v} R) ≃+* R).symm
 
-/-- Restriction from lifted scalars to the ground ring.
-
-An `ULift.{v} R`-module becomes an `R`-module by `r • m = (ULift.up r) • m`, retaining its
-coefficient carrier and module-map values. -/
+/-- Let $R$ be a commutative ring of carrier universe $u$ and $v$ any universe. Set $w=\max(u,v)$,
+$R'=\operatorname{ULift}_v(R)$ and $\mathcal M_R=\operatorname{Mod}^{w}_R$. Let
+$F:\operatorname{Mod}^{w}_{R'}\to\mathcal M_R$ be restriction along $r\mapsto\operatorname{up}(r)$.
+Equip $\mathcal M_R$ with balanced tensor over $R$ and unit $R'$. For
+$M\in\operatorname{Mod}^{w}_{R'}$, $F(M)$ has action $r\cdot m=\operatorname{up}(r)\cdot m$ for
+$r\in R$, $m\in M$, with the same coefficient carrier and map values. -/
 def toOriginal : ModuleCat.{max u v} (LiftedRing.{u, v} R) ⥤ (Modules.{u, v} R) :=
   ModuleCat.restrictScalars (scalarEquiv.{u, v} R).toRingHom
 
-/-- Additivity of lifted-scalar restriction.
-
-Restriction from `ULift.{v} R` to `R` preserves addition of module morphisms. -/
+/-- Let $R$ be a commutative ring of carrier universe $u$ and $v$ any universe. Set $w=\max(u,v)$,
+$R'=\operatorname{ULift}_v(R)$ and $\mathcal M_R=\operatorname{Mod}^{w}_R$. Let
+$F:\operatorname{Mod}^{w}_{R'}\to\mathcal M_R$ be restriction along $r\mapsto\operatorname{up}(r)$.
+Equip $\mathcal M_R$ with balanced tensor over $R$ and unit $R'$. The functor $F$ preserves
+addition of module morphisms. -/
 instance toOriginal_additive : (toOriginal.{u, v} R).Additive where
   map_add := by intros; rfl
 
-/-- The equivalence property of lifted-scalar restriction.
-
-Restriction along `R ≃+* ULift.{v} R` is an equivalence between their module categories in the
-common coefficient universe. -/
+/-- Let $R$ be a commutative ring of carrier universe $u$ and $v$ any universe. Set $w=\max(u,v)$,
+$R'=\operatorname{ULift}_v(R)$ and $\mathcal M_R=\operatorname{Mod}^{w}_R$. Let
+$F:\operatorname{Mod}^{w}_{R'}\to\mathcal M_R$ be restriction along $r\mapsto\operatorname{up}(r)$.
+Equip $\mathcal M_R$ with balanced tensor over $R$ and unit $R'$. The functor $F$ is an equivalence
+of the two module categories in the common coefficient universe $w$. -/
 instance toOriginal_isEquivalence : (toOriginal.{u, v} R).IsEquivalence := by
   unfold toOriginal
   exact ModuleCat.restrictScalars_isEquivalence_of_ringEquiv (scalarEquiv.{u, v} R)
 
-/-- Homology preservation by lifted-scalar restriction.
-
-The additive equivalence from lifted-scalar modules to ground-scalar modules preserves
-homology of short complexes. -/
+/-- Let $R$ be a commutative ring of carrier universe $u$ and $v$ any universe. Set $w=\max(u,v)$,
+$R'=\operatorname{ULift}_v(R)$ and $\mathcal M_R=\operatorname{Mod}^{w}_R$. Let
+$F:\operatorname{Mod}^{w}_{R'}\to\mathcal M_R$ be restriction along $r\mapsto\operatorname{up}(r)$.
+Equip $\mathcal M_R$ with balanced tensor over $R$ and unit $R'$. The additive equivalence $F$
+preserves homology of short complexes of $R'$-modules. -/
 instance toOriginal_preservesHomology : (toOriginal.{u, v} R).PreservesHomology := by
   change (ModuleCat.restrictScalars.{max u v}
     (scalarEquiv.{u, v} R).toRingHom).PreservesHomology
   infer_instance
 
 
-/-- The unit comparison for lifted-scalar restriction.
-
-The lifted regular unit of the ground-scalar tensor category is isomorphic to the restriction
-of the regular unit over `ULift.{v} R`. Both maps retain the lifted scalar value. -/
+/-- Let $R$ be a commutative ring of carrier universe $u$ and $v$ any universe. Set $w=\max(u,v)$,
+$R'=\operatorname{ULift}_v(R)$ and $\mathcal M_R=\operatorname{Mod}^{w}_R$. Let
+$F:\operatorname{Mod}^{w}_{R'}\to\mathcal M_R$ be restriction along $r\mapsto\operatorname{up}(r)$.
+Equip $\mathcal M_R$ with balanced tensor over $R$ and unit $R'$. The unit comparison is $\mathbf
+1_{\mathcal M_R}\cong F(\mathbf 1_{\operatorname{Mod}^{w}_{R'}})$; its forward and inverse maps fix
+each lifted scalar in $R'$. -/
 def unitIso : 𝟙_ (Modules.{u, v} R) ≅
     (toOriginal.{u, v} R).obj (𝟙_ (ModuleCat.{max u v} (LiftedRing.{u, v} R))) := by
   let X : Modules.{u, v} R := 𝟙_ (Modules.{u, v} R)
@@ -181,39 +190,50 @@ def unitIso : 𝟙_ (Modules.{u, v} R) ≅
       map_smul' := fun r x => by cases x; rfl }
   exact e.toModuleIso
 
-/-- The forward value of the lifted-scalar unit comparison.
-
-For `x ∈ ULift.{v} R`, the forward unit comparison sends `x` to itself. -/
+/-- Let $R$ be a commutative ring of carrier universe $u$ and $v$ any universe. Set $w=\max(u,v)$,
+$R'=\operatorname{ULift}_v(R)$ and $\mathcal M_R=\operatorname{Mod}^{w}_R$. Let
+$F:\operatorname{Mod}^{w}_{R'}\to\mathcal M_R$ be restriction along $r\mapsto\operatorname{up}(r)$.
+Equip $\mathcal M_R$ with balanced tensor over $R$ and unit $R'$. For $x\in R'$, the forward
+unit-comparison map has value $x$. -/
 @[simp]
 theorem unitIso_hom_value (x : ULift.{v} R) : (unitIso.{u, v} R).hom x = x := rfl
 
-/-- The inverse value of the lifted-scalar unit comparison.
-
-For `x ∈ ULift.{v} R`, the inverse unit comparison sends `x` to itself. -/
+/-- Let $R$ be a commutative ring of carrier universe $u$ and $v$ any universe. Set $w=\max(u,v)$,
+$R'=\operatorname{ULift}_v(R)$ and $\mathcal M_R=\operatorname{Mod}^{w}_R$. Let
+$F:\operatorname{Mod}^{w}_{R'}\to\mathcal M_R$ be restriction along $r\mapsto\operatorname{up}(r)$.
+Equip $\mathcal M_R$ with balanced tensor over $R$ and unit $R'$. For $x\in R'$, the inverse
+unit-comparison map has value $x$. -/
 @[simp]
 theorem unitIso_inv_value (x : ULift.{v} R) : (unitIso.{u, v} R).inv x = x := rfl
 
-/-- The tensor comparison for lifted-scalar restriction.
-
-For modules `M, N` over `R' = ULift.{v} R`, this identifies `Res(M) ⊗[R] Res(N)` with `Res(M
-⊗[R'] N)` by retaining both pure-tensor values. -/
+/-- Let $R$ be a commutative ring of carrier universe $u$ and $v$ any universe. Set $w=\max(u,v)$,
+$R'=\operatorname{ULift}_v(R)$ and $\mathcal M_R=\operatorname{Mod}^{w}_R$. Let
+$F:\operatorname{Mod}^{w}_{R'}\to\mathcal M_R$ be restriction along $r\mapsto\operatorname{up}(r)$.
+Equip $\mathcal M_R$ with balanced tensor over $R$ and unit $R'$. For $R'$-modules $M,N$ of carrier
+universe $w$, the balanced-tensor comparison is $\theta_{M,N}:F(M)\otimes_RF(N)\cong
+F(M\otimes_{R'}N)$. -/
 def tensorIso (M N : ModuleCat.{max u v} (LiftedRing.{u, v} R)) : (toOriginal.{u, v} R).obj M ⊗
   (toOriginal.{u, v} R).obj N ≅ (toOriginal.{u, v} R).obj (M ⊗ N) :=
   ModuleCat.RingEquivUniverse.tensorIso.{u,max u v,0} (scalarEquiv.{u, v} R) M N
 
-/-- The forward tensor value under lifted-scalar restriction.
-
-The tensor comparison sends `m ⊗ₜ[R] n` to `m ⊗ₜ[ULift.{v} R] n`. -/
+/-- Let $R$ be a commutative ring of carrier universe $u$ and $v$ any universe. Set $w=\max(u,v)$,
+$R'=\operatorname{ULift}_v(R)$ and $\mathcal M_R=\operatorname{Mod}^{w}_R$. Let
+$F:\operatorname{Mod}^{w}_{R'}\to\mathcal M_R$ be restriction along $r\mapsto\operatorname{up}(r)$.
+Equip $\mathcal M_R$ with balanced tensor over $R$ and unit $R'$. For $R'$-modules $M,N$ of carrier
+universe $w$ and coefficients $m\in M$, $n\in N$, the forward tensor comparison sends $m\otimes_R
+n$ to $m\otimes_{R'}n$. -/
 @[simp]
 theorem tensorIso_hom_tmul (M N : ModuleCat.{max u v} (LiftedRing.{u, v} R))
     (m : (toOriginal.{u, v} R).obj M) (n : (toOriginal.{u, v} R).obj N) :
     (tensorIso.{u, v} R M N).hom (m ⊗ₜ[R] n) = m ⊗ₜ[(LiftedRing.{u, v} R)] n :=
   ModuleCat.RingEquivUniverse.tensorIso_hom_tmul (scalarEquiv.{u, v} R) M N m n
 
-/-- The inverse tensor value under lifted-scalar restriction.
-
-The inverse tensor comparison sends `m ⊗ₜ[ULift.{v} R] n` to the pure `R`-tensor of the same
-coefficient elements. -/
+/-- Let $R$ be a commutative ring of carrier universe $u$ and $v$ any universe. Set $w=\max(u,v)$,
+$R'=\operatorname{ULift}_v(R)$ and $\mathcal M_R=\operatorname{Mod}^{w}_R$. Let
+$F:\operatorname{Mod}^{w}_{R'}\to\mathcal M_R$ be restriction along $r\mapsto\operatorname{up}(r)$.
+Equip $\mathcal M_R$ with balanced tensor over $R$ and unit $R'$. For $R'$-modules $M,N$ of carrier
+universe $w$ and coefficients $m\in M$, $n\in N$, the inverse tensor comparison sends
+$m\otimes_{R'}n$ to $m\otimes_R n$ in $F(M)\otimes_RF(N)$. -/
 @[simp]
 theorem tensorIso_inv_tmul (M N : ModuleCat.{max u v} (LiftedRing.{u, v} R)) (m : M) (n : N) :
     (tensorIso.{u, v} R M N).inv (m ⊗ₜ[(LiftedRing.{u, v} R)] n) =
@@ -221,10 +241,12 @@ theorem tensorIso_inv_tmul (M N : ModuleCat.{max u v} (LiftedRing.{u, v} R)) (m 
         (show (toOriginal.{u, v} R).obj N from n) :=
   ModuleCat.RingEquivUniverse.tensorIso_inv_tmul (scalarEquiv.{u, v} R) M N m n
 
-/-- Naturality of the lifted-scalar tensor comparison.
-
-For module maps `f` and `g` over the lifted ring, tensoring their restrictions over `R` and
-then comparing equals comparing first and restricting their tensor map over the lifted ring. -/
+/-- Let $R$ be a commutative ring of carrier universe $u$ and $v$ any universe. Set $w=\max(u,v)$,
+$R'=\operatorname{ULift}_v(R)$ and $\mathcal M_R=\operatorname{Mod}^{w}_R$. Let
+$F:\operatorname{Mod}^{w}_{R'}\to\mathcal M_R$ be restriction along $r\mapsto\operatorname{up}(r)$.
+Equip $\mathcal M_R$ with balanced tensor over $R$ and unit $R'$. For morphisms $f:M\to M'$ and
+$g:N\to N'$ of $R'$-modules of carrier universe $w$, the tensor comparisons satisfy
+$\theta_{M',N'}\circ(F(f)\otimes F(g))=F(f\otimes g)\circ\theta_{M,N}$. -/
 @[reassoc]
 theorem tensorIso_naturality {M N M' N' : ModuleCat.{max u v} (LiftedRing.{u, v} R)}
     (f : M ⟶ M') (g : N ⟶ N') :
@@ -232,10 +254,12 @@ theorem tensorIso_naturality {M N M' N' : ModuleCat.{max u v} (LiftedRing.{u, v}
       (tensorIso.{u, v} R M N).hom ≫ (toOriginal.{u, v} R).map (f ⊗ₘ g) :=
   ModuleCat.RingEquivUniverse.tensorIso_naturality (scalarEquiv.{u, v} R) f g
 
-/-- The strong monoidal structure on lifted-scalar restriction.
-
-The unit and balanced-tensor comparisons make restriction from `ULift.{v} R` to `R` a monoidal
-functor between the specified module tensor categories. -/
+/-- Let $R$ be a commutative ring of carrier universe $u$ and $v$ any universe. Set $w=\max(u,v)$,
+$R'=\operatorname{ULift}_v(R)$ and $\mathcal M_R=\operatorname{Mod}^{w}_R$. Let
+$F:\operatorname{Mod}^{w}_{R'}\to\mathcal M_R$ be restriction along $r\mapsto\operatorname{up}(r)$.
+Equip $\mathcal M_R$ with balanced tensor over $R$ and unit $R'$. The unit comparison and
+balanced-tensor comparisons equip $F$ with a strong monoidal structure between the specified module
+tensor categories. -/
 @[instance_reducible]
 def monoidal : (toOriginal.{u, v} R).Monoidal :=
   (show (toOriginal.{u, v} R).CoreMonoidal from
@@ -273,10 +297,12 @@ def monoidal : (toOriginal.{u, v} R).Monoidal :=
         cases r
         rfl }).toMonoidal
 
-/-- Compatibility of lifted-scalar restriction with tensor interchange.
-
-The tensor comparison commutes with the braidings of the lifted-ring and ground-ring module
-tensor categories. -/
+/-- Let $R$ be a commutative ring of carrier universe $u$ and $v$ any universe. Set $w=\max(u,v)$,
+$R'=\operatorname{ULift}_v(R)$ and $\mathcal M_R=\operatorname{Mod}^{w}_R$. Let
+$F:\operatorname{Mod}^{w}_{R'}\to\mathcal M_R$ be restriction along $r\mapsto\operatorname{up}(r)$.
+Equip $\mathcal M_R$ with balanced tensor over $R$ and unit $R'$. For $R'$-modules $M,N$ of carrier
+universe $w$, let $\theta$ be the tensor comparison and $\beta$ the symmetric braidings. They
+satisfy $F(\beta_{M,N})\circ\theta_{M,N}=\theta_{N,M}\circ\beta_{F(M),F(N)}$. -/
 @[reassoc]
 theorem tensorIso_braiding (M N : ModuleCat.{max u v} (LiftedRing.{u, v} R)) :
     (tensorIso.{u, v} R M N).hom ≫ (toOriginal.{u, v} R).map (β_ M N).hom =
