@@ -34,8 +34,10 @@ stochastic growth rate `a = lim (1/m) log |Aₘ ⋯ A₁ ζ|` itself, and the
 page's warning that it is not a function of the mean and the variance of the
 fluctuating vital rate — in the page's example a fertility of standard
 deviation `1` concentrated near a value slightly below its mean, with a rare
-large value, beats the two-point fertility of standard deviation `1/2` with
-the same mean, the reverse of what the small-noise expression gives.
+large value, beats both the two-point fertility of standard deviation `1/2`
+with the same mean, the reverse of what the small-noise expression gives,
+and the two-point fertility with the same mean and the same standard
+deviation.
 
 `stochasticGrowthRate` is that limit, along the orbit of a measure-preserving
 transformation, with the product taken in the source's order through
@@ -86,11 +88,14 @@ def shift (ω : ℕ → ℝ) : ℕ → ℝ := fun k => ω (k + 1)
 
 /-- **The exact growth rate is not a function of the mean and the variance.**
 For the two-class Leslie matrix of the page, with serially independent
-fertilities, there is a law of mean `3/2` and variance `1` whose stochastic
-growth rate is larger than that of the two-point law with equal chances of
-`1` and `2`, which has the same mean and the smaller variance `1/4`. So the
-exact rate reverses the order that the small-noise expression gives, and is
-not determined by the mean and the variance alone.
+nonnegative fertilities, there is a law `μ` of mean `3/2` and variance `1`
+whose stochastic growth rate is larger both than that of the two-point law
+with equal chances of `1` and `2` — same mean, the smaller variance `1/4`, so
+the exact rate is not decreasing in the variance, as the small-noise
+expression is — and than that of the two-point law with equal chances of
+`1/2` and `5/2`, which has the same mean and the same variance as `μ`, so the
+exact rate is not a function of the mean and the variance alone. The three
+rates are the limits `a`, `a₁` and `a₂`.
 
 The source does not prove this; the page states it as a counterexample to
 reading the small-noise expression as a law about the exact rate.
@@ -98,14 +103,24 @@ reading the small-noise expression as a law about the exact rate.
 Source: the page, against M. H. Price and J. H. Jones, "Fitness-maximizers
 employ pessimistic probability weighting for decisions under risk", Evol.
 Hum. Sci. 2 (2020), e28, Section 5 with Table 1. -/
-theorem_wanted exists_growthRate_gt_of_variance_gt :
-    ∃ μ : Measure ℝ, IsProbabilityMeasure μ ∧
+theorem_wanted exists_growthRate_gt_of_same_mean :
+    ∃ μ : Measure ℝ, IsProbabilityMeasure μ ∧ (∀ᵐ x ∂μ, 0 ≤ x) ∧
       (∫ x, x ∂μ) = 3 / 2 ∧ (∫ x, (x - 3 / 2) ^ 2 ∂μ) = 1 ∧
       ∃ ζ : Fin 2 → ℝ, (∀ i, 0 < ζ i) ∧
-        ∀ᵐ ω ∂(Measure.infinitePi fun _ : ℕ => μ),
-          ∀ᵐ ω' ∂(Measure.infinitePi fun _ : ℕ =>
-            (2 : ℝ≥0∞)⁻¹ • (Measure.dirac (1 : ℝ) + Measure.dirac 2)),
-            stochasticGrowthRate shift (fun η => exampleLeslie (η 0)) ζ ω' <
-              stochasticGrowthRate shift (fun η => exampleLeslie (η 0)) ζ ω
+        ∃ a a₁ a₂ : ℝ, a₁ < a ∧ a₂ < a ∧
+          (∀ᵐ ω ∂(Measure.infinitePi fun _ : ℕ => μ),
+            Tendsto (fun m : ℕ => (m : ℝ)⁻¹ *
+              Real.log (∑ i, (orbitProduct shift
+                (fun η => exampleLeslie (η 0)) m ω *ᵥ ζ) i)) atTop (𝓝 a)) ∧
+          (∀ᵐ ω ∂(Measure.infinitePi fun _ : ℕ =>
+              (2 : ℝ≥0∞)⁻¹ • (Measure.dirac (1 : ℝ) + Measure.dirac 2)),
+            Tendsto (fun m : ℕ => (m : ℝ)⁻¹ *
+              Real.log (∑ i, (orbitProduct shift
+                (fun η => exampleLeslie (η 0)) m ω *ᵥ ζ) i)) atTop (𝓝 a₁)) ∧
+          ∀ᵐ ω ∂(Measure.infinitePi fun _ : ℕ =>
+              (2 : ℝ≥0∞)⁻¹ • (Measure.dirac (1 / 2 : ℝ) + Measure.dirac (5 / 2))),
+            Tendsto (fun m : ℕ => (m : ℝ)⁻¹ *
+              Real.log (∑ i, (orbitProduct shift
+                (fun η => exampleLeslie (η 0)) m ω *ᵥ ζ) i)) atTop (𝓝 a₂)
 
 end WantedExt.Biology.PopulationDynamics.SmallNoiseGrowthWanted
