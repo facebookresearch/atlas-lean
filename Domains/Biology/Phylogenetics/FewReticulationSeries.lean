@@ -30,7 +30,9 @@ open PowerSeries
 
 /-- In increasing degree order, the integer coefficients of the first numerator `a` for
 `k = j+1` reticulations (`j=0,1,2`); `normal = false` selects tree-child networks and
-`normal = true` normal networks. The numerator variable is `z²`.
+`normal = true` normal networks. The numerator variable is `x=z²`. In order of `k`, the
+tree-child polynomials are `x`, `-x⁴+8x³`, `-35x⁶+175x⁵`; the normal polynomials are
+`2-3x`, `11x⁴-66x³+50x²-8x`, `877x⁶-3065x⁵+2392x⁴-628x³+64x²`.
 
 Sources: Fuchs, Gittenberger and Mansouri, Australas. J. Combin. 81 (2021), p. 260,
 Theorems 1.1–1.2, https://ajc.maths.uq.edu.au/v81.p257. -/
@@ -40,7 +42,9 @@ def numeratorA (normal : Bool) (j : Fin 3) : List ℤ :=
 
 /-- In increasing degree order, the integer coefficients of the second numerator `b` for
 `k = j+1` reticulations (`j=0,1,2`), with `false` for tree-child and `true` for normal
-networks. The numerator variable is `z²`; this term enters with a minus sign.
+networks. The numerator variable is `x=z²`; this term enters with a minus sign. In order
+of `k`, the tree-child polynomials are `x`, `8x³`, `34x⁶+175x⁵`; the normal polynomials
+are `2-x`, `-28x³+42x²-8x`, `110x⁶-1455x⁵+1860x⁴-564x³+64x²`.
 
 Sources: Fuchs, Gittenberger and Mansouri, Australas. J. Combin. 81 (2021), p. 260,
 Theorems 1.1–1.2, https://ajc.maths.uq.edu.au/v81.p257. -/
@@ -50,7 +54,10 @@ def numeratorB (normal : Bool) (j : Fin 3) : List ℤ :=
 
 /-- The rational factor `r(x)` for `k=j+1` (`j=0,1,2`), with
 `false` for tree-child, `true` for normal. Input `x` is rational; division is totalized
-as usual in Lean. The count formulas use natural indices ≥1, so `2x-1` never vanishes.
+as usual in Lean. With `d=3(2x-1)`, the tree-child factors are `x`,
+`x(x-1)(x-2)(3x-1)/d`, `x²(x-1)(x-2)(x-3)(x-4)/d`; the normal factors are `x+2`,
+`x(3x-7)(x²+9x-4)/d`, `x(x-1)(x⁴+15x³-158x²+324x+40)/d`. The count formulas use
+natural indices at least one, so `d` does not vanish there.
 
 Sources: Fuchs, Gittenberger and Mansouri, Australas. J. Combin. 81 (2021), p. 262,
 Theorems 2.1–2.2, https://ajc.maths.uq.edu.au/v81.p257. -/
@@ -62,7 +69,9 @@ def rationalFactor (normal : Bool) (j : Fin 3) (x : ℚ) : ℚ :=
 
 /-- The polynomial part `p(x)` at a rational argument for `k=j+1` (`j=0,1,2`), with
 `false` for tree-child, `true` for normal. It is multiplied by `-2^n` in the odd
-coefficient at index `n`.
+coefficient at index `n`. In order of `k`, the tree-child factors are `1/2`,
+`(x-1)(x-2)/2`, `(x-2)(x-3)(x-4)(48x-65)/192`; the normal factors are `3/2`,
+`(x+1)(3x-7)/2`, `(144x⁴-751x³-1089x²+9106x-7080)/192`.
 
 Sources: Fuchs, Gittenberger and Mansouri, Australas. J. Combin. 81 (2021), p. 262,
 Theorems 2.1–2.2, https://ajc.maths.uq.edu.au/v81.p257. -/

@@ -21,3 +21,12 @@ example : 6 * coeff 7 (fewReticulationSeries false 0) = 21 := by
 example : 6 * coeff 7 (fewReticulationSeries true 0) = 3 := by
   rw [coeff_fewReticulationSeries_odd true 0 3 (by decide) (by decide)]
   norm_num [rationalFactor, polynomialFactor, Nat.centralBinom, Nat.choose]
+
+-- The first nonzero normal entry printed for k=3 (five leaves, fifteen vertices).
+example : 120 * coeff 15 (fewReticulationSeries true 2) = 1920 := by
+  rw [coeff_fewReticulationSeries_odd true 2 7 (by decide) (by decide)]
+  norm_num [rationalFactor, polynomialFactor, Nat.centralBinom, Nat.choose]
+
+-- Outside its stated range the k=3 normal expression would give a negative coefficient.
+example : rationalFactor true 2 1 - 2 * polynomialFactor true 2 1 = -(55/16) := by
+  norm_num [rationalFactor, polynomialFactor]
