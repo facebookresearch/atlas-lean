@@ -4,11 +4,11 @@ Fix a transition system on configurations $m$ (for instance the configurations $
 
 $$m \approx_\zeta m' \wedge m \Downarrow T \wedge m' \Downarrow T' \implies T \approx_\zeta T'$$
 
-for all runs from initial configurations: every execution looks the same to the low observer, however the scheduler resolves nondeterminism. Unlike possibilistic definitions, the condition is [preserved by refinement of the scheduler](restrict.md), that is, by removing transitions.
+for all runs from initial configurations: every execution looks the same to the low observer, however the scheduler resolves nondeterminism. The condition is [preserved by refinement of the scheduler](restrict.md), that is, by removing transitions.
 
 ## Remarks
 
-The source's claims beyond the statement above. On the relation on traces: "this decision implies that the $\approx_\zeta$ relation on traces is not an equivalence relation (transitivity fails). To see why, consider the three traces $T_1 = [v_0, v_1]$, $T_2 = [v_0, v_1, v_2]$, $T_3 = [v_0, v_1, v_3]$, we have $T_2 \approx_\zeta T_1$ and $T_1 \approx_\zeta T_3$ but $T_2 \not\approx_\zeta T_3$." (Section 2.4.)
+The source's claims beyond the statement above. On possibilistic conditions: "However, a system that satisfies the possibilistic security condition may have a refinement that does not." (Section 2.2.) "This definition has the advantage over possibilistic security properties that it is immune to refinement attacks, eliminating covert channels based on the observation of the probabilities of possible results." (Section 7.) On the relation on traces: "this decision implies that the $\approx_\zeta$ relation on traces is not an equivalence relation (transitivity fails). To see why, consider the three traces $T_1 = [v_0, v_1]$, $T_2 = [v_0, v_1, v_2]$, $T_3 = [v_0, v_1, v_3]$, we have $T_2 \approx_\zeta T_1$ and $T_1 \approx_\zeta T_3$ but $T_2 \not\approx_\zeta T_3$." (Section 2.4.)
 
 ## Sources
 
