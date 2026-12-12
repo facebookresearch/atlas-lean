@@ -438,17 +438,43 @@ def quartetFrequency {N : ℕ} (genes : Fin N → Observation) (X : Finset ℕ)
   let covered := univ.filter fun i => X ⊆ (genes i).1
   ((covered.filter fun i => displays (genes i) X ρ).card : ℝ) / covered.card
 
-/-- Failure of QuartetPlurality on `N` independent gene topologies: some maximum-frequency
-resolution of a four-set of extant taxa is not displayed by the extant species tree. Counting
-any such tie as failure makes the success guarantee independent of tie-breaking. Each gene
-uses the indicated radius (`none` for unrestricted) and sampling probability `p`.
+/-- Reindex a sample's quartet frequency by the type of extant labels `Fin n`: forget the
+index bounds on the quartet and on each of its two sides before counting observations.
+
+Sources: Roch and Snir, arXiv:1206.3520, §3.1, Figure 2 (label coordinates). -/
+def voteScore {N n : ℕ} (genes : Fin N → Observation) (X : Finset (Fin n))
+    (ρ : Finset (Finset (Fin n))) : ℝ :=
+  quartetFrequency genes (X.image Fin.val) (ρ.image fun A => A.image Fin.val)
+
+/-- The observation represented by a candidate unrooted binary species tree on the first
+`n` labels: all of those labels and both sides of each edge split, with their original labels.
+
+Sources: Roch and Snir, arXiv:1206.3520, §3.1, Definition 5 (split coordinates). -/
+def treeObservation (S : UnrootedBinaryTree (Fin n)) : Observation :=
+  (range n, (edgeSplits S).image fun A => A.image Fin.val)
+
+/-- For a choice of one resolution per four-set, take the split systems of *all* binary
+`n`-taxon trees displaying the choices. An empty set means incompatibility (the estimator
+aborts). Using split systems identifies differently presented isomorphic trees.
+
+Sources: Roch and Snir, arXiv:1206.3520, §3.1, Definition 5 and Figure 2. -/
+def compatibleOutputs (pick : Finset (Fin n) → Finset (Finset (Fin n))) : Set Observation :=
+  {out | ∃ U : UnrootedBinaryTree (Fin n), treeObservation U = out ∧
+    ∀ q ∈ quartets, Induces U q (pick q)}
+
+/-- Failure of QuartetPlurality on `N` independent gene topologies: for some choice of a
+maximum-frequency resolution on every four-set, the set of compatible binary-tree topologies
+is not the singleton containing the extant species topology. This counts aborted reconstructions
+and incorrect resolutions of ties; success therefore does not depend on tie-breaking. Each
+gene uses the indicated radius (`none` for unrestricted) and sampling probability `p`.
 
 Sources: Roch and Snir, arXiv:1206.3520, §3.1, Figure 2 and proof of Theorem 1. -/
 def SpeciesTree.failure (T : SpeciesTree n m) (N : ℕ) (R : Option ℝ≥0) (p : I) : ℝ≥0∞ :=
-  (Measure.pi fun _ : Fin N => T.seedLaw) {z | ∃ X ∈ (range n).powersetCard 4,
-    ∃ ρ ∈ resolutions X, ¬ displays T.extantTopology X ρ ∧
-      ∀ alt ∈ resolutions X, quartetFrequency (fun i => T.gene R p (z i)) X alt ≤
-        quartetFrequency (fun i => T.gene R p (z i)) X ρ}
+  (Measure.pi fun _ : Fin N => T.seedLaw) {z |
+    let f := voteScore (n := n) (fun i => T.gene R p (z i))
+    ∃ pick, (∀ q ∈ quartets, pick q ∈ resolutions q ∧
+      ∀ alt ∈ resolutions q, f q alt ≤ f q (pick q)) ∧
+      compatibleOutputs pick ≠ {T.extantTopology}}
 
 /-- Failure probability of an estimator given only the `N` independent, unrooted gene
 observations (unrestricted donors, taxon sampling probability `p`). The true extant split
@@ -501,17 +527,19 @@ def yuleGeometry (n : ℕ) (ν : ℝ≥0) (u : ℕ → I) : List (Finset ℕ × 
 that admit a dated species tree, and on which *every* assignment of transfer rates between
 `rRate L` and `L`, for some `L > 0`, satisfying the extant weight budget `b`, has conditional
 QuartetPlurality failure probability at most `ε` for `N` genes, radius `R` and sampling `p`.
-There are no extinct lineages; the probability over genes is inside the one over trees.
+There are no extinct lineages; the probability over genes is inside the one over trees. Use
+one minus the outer probability of the bad geometries, so a lower bound certifies inner mass.
 
 Sources: Roch and Snir, arXiv:1206.3520, §2.2, Theorems 3–4. -/
 def yuleGoodProbability (n N : ℕ) (ν rRate : ℝ≥0) (R : Option ℝ≥0) (p : I) (b ε : ℝ) : ℝ≥0∞ :=
-  (Measure.infinitePi fun _ : ℕ => (volume : Measure I)) {u |
+  let good : Set (ℕ → I) := {u |
     let g := yuleGeometry n ν u
     let realizes := fun (T : SpeciesTree n 0) =>
       T.nodes = (g.map Prod.fst).toFinset ∧ ∀ a ∈ g, T.time a.1 = a.2
     (∃ T, realizes T) ∧ ∀ (T : SpeciesTree n 0), realizes T →
       (∃ L : ℝ≥0, 0 < L ∧ ∀ C ∈ T.edges, rRate * L ≤ T.rate C ∧ T.rate C ≤ L) →
       (T.spanWeight (range n) : ℝ) ≤ b → T.failure N R p ≤ ENNReal.ofReal ε}
+  1 - (Measure.infinitePi fun _ : ℕ => (volume : Measure I)) goodᶜ
 
 /-- On a nonempty finite taxon type, suppose each chosen quartet resolution maximizes its
 score among the resolutions of that four-set (with any tie-breaking). If each species
@@ -543,6 +571,31 @@ theorem recover_of_quartet_plurality {X : Type} [Fintype X] [DecidableEq X] [Non
   · intro h
     rw [induces_unique S hq hr hc h (good q hq)]
     exact hT q hq
+
+/-- On a nonempty set of `n` taxa, let each picked resolution maximize the observed frequency
+for that four-set and assume the resolution of a binary tree `S` is a strict plurality on
+each four-set. Then the actual compatibility step has exactly one output: the split system
+of `S`, independent of tie-breaking or how its internal vertices are named.
+
+Sources: Roch and Snir, arXiv:1206.3520, §3.1, Figure 2; split-system form derived here. -/
+theorem compatibleOutputs_eq_singleton [Nonempty (Fin n)] {N : ℕ}
+    (genes : Fin N → Observation) (S : UnrootedBinaryTree (Fin n))
+    (pick : Finset (Fin n) → Finset (Finset (Fin n)))
+    (h : ∀ q ∈ quartets, pick q ∈ resolutions q ∧
+      ∀ ρ ∈ resolutions q, voteScore genes q ρ ≤ voteScore genes q (pick q))
+    (hS : IsStrictPlurality (voteScore genes) S) :
+    compatibleOutputs pick = {treeObservation S} := by
+  obtain ⟨good, unique⟩ := recover_of_quartet_plurality S _ pick h hS
+  ext out
+  constructor
+  · rintro ⟨V, rfl, hV⟩
+    obtain ⟨a⟩ := ‹Nonempty (Fin n)›
+    have he : edgeSplits V = edgeSplits S := by
+      rw [← splitSet_eq_edgeSplits V a, ← splitSet_eq_edgeSplits S a]
+      simp only [splitSet, clusterSet_eq_of_iso (unique V hV) a]
+    simp only [Set.mem_singleton_iff, treeObservation, he]
+  · rintro rfl
+    exact ⟨S, rfl, good⟩
 
 end
 

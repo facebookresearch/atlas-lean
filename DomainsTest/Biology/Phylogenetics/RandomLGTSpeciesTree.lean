@@ -13,6 +13,35 @@ import Mathlib.Tactic.NormNum
 open Finset Domains.Biology.Phylogenetics.RandomLGT
 open scoped NNReal
 
+-- The balanced four-leaf species hierarchy is an actual instance of the timed model.
+private def fourNodes : Finset (Finset ℕ) :=
+  {{0}, {1}, {2}, {3}, {0, 1}, {2, 3}, range 4}
+
+private theorem fourBinary :
+    MathlibExt.Biology.Phylogenetics.UnrootedTreeCount.IsBinaryHierarchy (range 4) fourNodes := by
+  unfold MathlibExt.Biology.Phylogenetics.UnrootedTreeCount.IsBinaryHierarchy
+  decide
+
+private noncomputable def four : SpeciesTree 4 0 where
+  nodes := fourNodes
+  binary := fourBinary
+  bifurcating := by decide
+  extant_pos := by decide
+  time C := (4 - C.card : ℕ)
+  root_time := by simp
+  increasing := by
+    intro A _ B hb hlt
+    have h1 := card_lt_card hlt
+    have h2 := card_le_card (fourBinary.2.1 B hb).2
+    rw [Finset.card_range] at h2
+    exact_mod_cast (show 4 - B.card < 4 - A.card by omega)
+  contemporaneous := by simp
+  rate _ := 1
+  rate_pos := by simp
+
+example : displays four.extantTopology (range 4) {{0, 1}, {2, 3}} = true ∧
+    displays four.extantTopology (range 4) {{0, 2}, {1, 3}} = false := by decide
+
 -- No observed genes: the frequency is zero, not a uniform allocation to all resolutions.
 example (g : Fin 0 → Observation) (X : Finset ℕ) (ρ : Finset (Finset ℕ)) :
     quartetFrequency g X ρ = 0 := by simp [quartetFrequency]
