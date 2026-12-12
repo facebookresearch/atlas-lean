@@ -46,8 +46,8 @@ theorem lemma_4_4_exact : Lemma44ExactStatement := by
     simp [UErestrict]
   · exact_mod_cast hcardW
 
-/-- **Lemma 4.4** (Kang–Kelly–Kühn–Methuku–Osthus): `Lemma44Statement` holds, for all
-$C \ge 1$ and $D \ge 4r$ and every $N$. -/
+/-- **Lemma 4.4** (Kang–Kelly–Kühn–Methuku–Osthus): `Lemma44Statement` holds; the proof
+shows that $C \ge 1$ and $D \ge 4r$ suffice, for every $N$. -/
 theorem lemma_4_4 : Lemma44Statement := by
   intro r hr
   have hev : ∀ᶠ p : ℕ × ℝ × ℝ in atTop ×ˢ atTop ×ˢ atTop, 1 ≤ p.2.1 ∧ (4 * r : ℝ) ≤ p.2.2 :=
