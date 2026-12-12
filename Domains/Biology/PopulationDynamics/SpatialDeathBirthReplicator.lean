@@ -149,9 +149,12 @@ theorem gameGenerator_density [DecidableEq E] [DecidableEq S] (q : E → E → �
 
 /-- For a finite game, the product defect `L(pᵢpⱼ)-pᵢ Lpⱼ-pⱼ Lpᵢ` is the finite bracket rate:
 for each copy or mutation add its rate times `π(x)²` times the product of the two indicator
-increments at the updated site. This covers both diagonal and cross terms, without assuming
-independence of densities or a sign for the payoffs.
-Sources: Yu-Ting Chen, arXiv:2010.06025v3, (2.3)–(2.5), (3.17)–(3.19); jump-product form. -/
+increments at the updated site. This covers both diagonal and cross terms without a sign
+assumption on the payoffs. For distinct `i,j`, mutation from `i` to `j` changes their indicators
+by `-1,+1` and contributes `-π(x)² μ j`; the reverse change contributes `-π(x)² μ i`.
+Sources: derived here from Yu-Ting Chen, arXiv:2010.06025v3, generator (2.3) and density (2.4).
+The mutation cross term is not the one printed in (3.19): the two indicators multiplied in
+each of its mutation terms refer to a strategy and its complement at the same site and time. -/
 theorem density_bracket_rate [DecidableEq E] [DecidableEq S] (q : E → E → ℝ)
     (P : S → S → ℝ) (w : ℝ) (μ : S → ℝ) (π : E → ℝ) (ξ : E → S) (i j : S) :
     let d := fun (x : E) (s k : S) => (if s = k then 1 else 0 : ℝ) - (if ξ x = k then 1 else 0)
@@ -529,14 +532,15 @@ def IntermediateScaling {size : ℕ → ℕ} (G : (n : ℕ) → Habitat (size n)
     (2 * (G n).meetingScale * (G n).collisionMass)) atTop (𝓝 wLim) ∧
   ∃ B : ℝ, ∀ᶠ n in atTop, w n * θ n ≤ B
 
-/-- On some slow scale `s=o(θ)`, for every positive time multiplier the three scaled lineage
-event probabilities converge to `a,b,c`: respectively `U₀` separate from `U₂,U₃`, `U₂`
-separate from `U₀,U₃`, and all three separate. Each probability is multiplied by `2γν(1)`.
-Lineage coordinates `0,1,2` stand for the discrete-walk positions `U₀,U₂,U₃` in that order.
-Sources: Yu-Ting Chen, arXiv:2010.06025v3, (4.6), (5.1), (5.27), (5.30)–(5.31). -/
-def LineageLimits {size : ℕ → ℕ} (G : (n : ℕ) → Habitat (size n)) (θ : ℕ → ℝ) (a b c : ℝ) :
-    Prop := ∃ s : ℕ → ℝ, SlowScale G s ∧ Tendsto (fun n => s n / θ n) atTop (𝓝 0) ∧
-  ∀ t : ℝ, 0 < t →
+/-- On some slow spatial scale `s` (Definition 4.1), for every positive time multiplier the
+three scaled lineage-event probabilities converge to `a,b,c`: respectively `U₀` separate from
+`U₂,U₃`, `U₂` separate from `U₀,U₃`, and all three separate. Each probability is multiplied by
+`2γν(1)`. Lineage coordinates `0,1,2` denote the walk positions `U₀,U₂,U₃`. The limits depend
+only on the habitats; there is no comparison with the time change of the game.
+Sources: Yu-Ting Chen, arXiv:2010.06025v3, Theorem 2.2(c), Definition 4.1, (4.5)–(4.6),
+with the two pair-separation events as displayed in (5.30)–(5.31). -/
+def LineageLimits {size : ℕ → ℕ} (G : (n : ℕ) → Habitat (size n)) (a b c : ℝ) : Prop :=
+  ∃ s : ℕ → ℝ, SlowScale G s ∧ ∀ t : ℝ, 0 < t →
     let V := fun n (f : (Fin 3 → Fin (size n)) → ℝ) =>
       2 * (G n).meetingScale * (G n).collisionMass * (G n).stationaryTripleMean (s n * t) f
     Tendsto (fun n => V n fun u => if u 0 ≠ u 1 ∧ u 0 ≠ u 2 then 1 else 0) atTop (𝓝 a) ∧

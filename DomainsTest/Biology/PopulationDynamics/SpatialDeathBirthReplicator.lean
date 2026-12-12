@@ -42,3 +42,15 @@ example (a e : ℝ) :
     funext i; cases i <;> norm_num
   simp only [hp, sub_self, zero_mul] at hd
   exact (hd 6).trans (hd 9).symm
+
+-- Both sites initially hold `false`. Copying cannot change either density. Each site mutates
+-- to `true` at rate one, changing the two densities by -1/2 and +1/2, respectively.
+example :
+    let q : Bool → Bool → ℝ := fun x y => if x = y then 0 else 1
+    let ξ : Bool → Bool := fun _ => false
+    let μ : Bool → ℝ := fun s => if s then 1 else 0
+    let p := density (fun _ : Bool => (1 : ℝ) / 2)
+    let L := fun H => gameGenerator q (fun _ _ => 0) 0 μ H ξ
+    L (fun η => p η false * p η true) - p ξ false * L (fun η => p η true) -
+      p ξ true * L (fun η => p η false) = -(1 / 2 : ℝ) := by
+  norm_num [gameGenerator, density, Function.update, parentRate, fitness]
