@@ -8,7 +8,7 @@ No algorithm decides whether a labeled timed automaton has some infinite behavio
 
 An automaton with $L^\omega = \varnothing$ counts as weakly detectable and weakly periodically detectable (Definitions 12 and 13 of the source).
 
-**Theorem (Zhang).** Weak detectability and weak periodic detectability of labeled timed automata are undecidable (Theorem 17 of the source). This holds already for automata with two states, both initial, one event, which is observable, and clock constants $0$ and $1$: the proof reduces from the universality problem for timed automata with a single state, a single event and clock constants $0$ and $1$, which Adams, Ouaknine and Worrell showed undecidable, a restricted variant of the universality problem of Alur and Dill.
+**Theorem (Zhang).** Weak detectability and weak periodic detectability of labeled timed automata are undecidable (Theorem 17 of the source). This holds already for automata with two states, both initial, one event, which is observable, and clock constants $0$ and $1$: the proof reduces from the [universality problem for timed automata with a single state, a single event and clock constants $0$ and $1$](universality-of-one-state-one-event-timed-automata.md), which Adams, Ouaknine and Worrell showed undecidable, a restricted variant of the universality problem of Alur and Dill.
 
 Deterministic timed automata satisfy every detectability notion; the same paper characterizes strong detectability by region automata (Theorem 15) and shows its verification PSPACE-complete (Theorem 16).
 
@@ -19,11 +19,11 @@ Deterministic timed automata satisfy every detectability notion; the same paper 
 
 ## Proof depends on
 
-None.
+- [Universality of one-state, one-event timed automata with clock constants 0 and 1 is undecidable](universality-of-one-state-one-event-timed-automata.md)
 
-## Expansion
+## Proof sketch
 
-The proof reduces universality of timed automata with a single state, a single event and clock constants $0$ and $1$ only, which is undecidable (Adams, Ouaknine and Worrell). One adds to such an automaton a new initial state with an unconstrained self-loop on the event, which yields a deterministic automaton accepting all timed words, and takes the disjoint union of this automaton with the given one, the event being observable. If some timed word $w$ is rejected by the given automaton, then along $w$ followed by further events the current-state estimate eventually becomes the new initial state alone; hence the union is not weakly (periodically) detectable exactly when the given automaton accepts every timed word. A good expansion links a page for the undecidability of universality of one-state, one-event timed automata with clock constants $0$ and $1$ (Adams, Ouaknine and Worrell).
+Zhang reduces universality of timed automata with a single state, a single event and clock constants $0$ and $1$ only, which is undecidable (Adams, Ouaknine and Worrell). One adds to such an automaton a new initial state with an unconstrained self-loop on the event, which yields a deterministic automaton accepting all timed words, and takes the disjoint union of this automaton with the given one, the event being observable. If some timed word $w$ is rejected by the given automaton, then along $w$ followed by further events the current-state estimate eventually becomes the new initial state alone; hence the union is not weakly (periodically) detectable exactly when the given automaton accepts every timed word.
 
 ## Sources
 
