@@ -3,8 +3,8 @@
 For $N = n + 1$ individuals, let $M$ hold fixed variance components $\sigma_g^2 \ge 0$ and
 $\sigma_\epsilon^2 > 0$ with a positive semidefinite relatedness matrix $K$, and write
 $V = \sigma_g^2 K + \sigma_\epsilon^2 I$ for the marginal covariance. Let $\hat\beta$ be the
-generalized least-squares estimate, $\tilde y = y - X\hat\beta$ the covariate residuals, and
-$H = \sigma_g^2 K V^{-1}$.
+generalized least-squares estimate with $X$ of full column rank, $\tilde y = y - X\hat\beta$
+the covariate residuals, and $H = \sigma_g^2 K V^{-1}$.
 
 The in-sample genetic BLUP is $y_{\mathrm{BLUP}} = H\tilde y$. The left-out prediction of
 individual $k$ is $\sigma_g^2 \sum_{j \ne k} K_{kj} [(V_{-k})^{-1} \tilde y_{-k}]_j$, where
@@ -12,10 +12,6 @@ $V_{-k}$ is $V$ without row and column $k$ and $\tilde y_{-k}$ is $\tilde y$ wit
 For every $k$ and every $y$, $1 - H_{kk} > 0$ and
 
 $$y_{k,\,\mathrm{cvBLUP}} = \frac{y_{k,\,\mathrm{BLUP}} - H_{kk}\,\tilde y_k}{1 - H_{kk}}.$$
-
-In the source's Gaussian linear mixed model with REML estimates, $y = X\beta + Zb + \epsilon$
-with Gaussian SNP effects $b$ and noise $\epsilon$, $K = ZZ^{\mathsf T}/M$ for a standardized
-genotype matrix $Z$, this is the cross-validated BLUP from a single model fit.
 
 ## Remarks
 
