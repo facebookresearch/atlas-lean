@@ -22,7 +22,7 @@ This decidability concerns straight-line constraints only: for unrestricted word
 
 ## Proof depends on
 
-- [Straight-line transducer constraints are EXPSPACE-complete](straight-line-transducer-constraints-are-expspace-complete.md)
+- [Straight-line transducer constraints are EXPSPACE-complete](straight-line-transducer-expspace/expspace-completeness.md)
 - [Acyclic transducer constraints are PSPACE-complete](acyclic-transducer-constraints-are-pspace-complete.md)
 - [Savitch's theorem](../../complexity-classes/savitch.md)
 
@@ -36,7 +36,7 @@ Bounded models for the concatenation-free core (Lemma 13, stated in Section 5.1.
 
 Decision (Section 5.1.3). For $\varphi'$, guess the characters and the integer values (polynomially many bits), check the integer and character constraints, and then guess the solution tuple letter by letter on the fly through the multi-track transducer, keeping a binary counter for each length and letter count and checking, when the track of $x$ reaches each guessed position, that the letter read there is the guessed character, until a final state is reached with the guessed counts. This is nondeterministic polynomial space in $|\varphi'|$, hence deterministic by Savitch's theorem; since $|\varphi'|$ is exponential in $|\psi|$, the whole procedure runs in exponential space. Part 2 follows from Lemma 13 as Theorem 6 follows from the acyclic bound.
 
-The source states only the upper bound for $\mathrm{SL}_e$. Since $\mathrm{SL}_e$ contains the straight-line string constraints, which are [EXPSPACE-complete](straight-line-transducer-constraints-are-expspace-complete.md), satisfiability of $\mathrm{SL}_e$ is also EXPSPACE-hard; this is a direct consequence, not a separately cited result.
+The source states only the upper bound for $\mathrm{SL}_e$. Since $\mathrm{SL}_e$ contains the straight-line string constraints, which are [EXPSPACE-complete](straight-line-transducer-expspace/expspace-completeness.md), satisfiability of $\mathrm{SL}_e$ is also EXPSPACE-hard; this is a direct consequence, not a separately cited result.
 
 ## Sources
 
