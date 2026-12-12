@@ -78,6 +78,18 @@ private lemma sign_integral_on {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω
     rw [integral_neg] at h
     exact sign_neg (neg_pos.mp h)
 
+private lemma sign_integral_guard {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    {w f : Ω → ℝ} {s : SignType} {q : Prop} (hw : 0 < P (Function.support w))
+    (hi : Integrable f P) (hz : ∀ x, w x = 0 → f x = 0)
+    (hs : ∀ x, w x ≠ 0 → (f x ≠ 0 ∨ q) → sign (f x) = s)
+    (h : (∫ x, f x ∂P) ≠ 0 ∨ q) : sign (∫ x, f x ∂P) = s := by
+  rcases h with hn | hq
+  · have hp : 0 < P (Function.support f) := pos_iff_ne_zero.mpr fun h₀ =>
+      hn (integral_eq_zero_of_ae (P.measure_support_eq_zero_iff.mp h₀))
+    exact sign_integral_on hp hi (fun _ h => h) fun x hx =>
+      hs x (fun h => hx (hz x h)) (Or.inl hx)
+  · exact sign_integral_on hw hi hz fun x hx => hs x hx (Or.inr hq)
+
 private lemma sign_expectation {ρ : Measure ℝ} [IsProbabilityMeasure ρ] {f : ℝ → ℝ}
     {s : SignType} (hi : Integrable f ρ) (hs : ∀ x, sign (f x) = s) :
     sign (∫ x, f x ∂ρ) = s :=
@@ -97,31 +109,44 @@ private lemma mainDifference {ρ : Measure ℝ} [IsProbabilityMeasure ρ] {φ : 
   · exact (sign_pos (sub_pos.mpr (hm (by linarith)))).trans (sign_pos h).symm
 
 private lemma interactionDifference {ρ : Measure ℝ} [IsProbabilityMeasure ρ] {φ : ℝ → ℝ}
-    {k : SignType} (hc : (k = 1 ∧ StrictConvexOn ℝ univ φ) ∨ (k = -1 ∧ StrictConcaveOn ℝ univ φ))
+    {k : SignType} (hc : (k = 1 ∧ ConvexOn ℝ univ φ) ∨ (k = -1 ∧ ConcaveOn ℝ univ φ))
     (hi : ∀ x, Integrable (fun r => φ (x + r)) ρ) (u v : ℝ) :
-    sign (residualMean ρ φ (u + v) - residualMean ρ φ u - residualMean ρ φ v +
-      residualMean ρ φ 0) = k * sign u * sign v := by
+    let d := residualMean ρ φ (u + v) - residualMean ρ φ u - residualMean ρ φ v
+      + residualMean ρ φ 0
+    (d ≠ 0 ∨ (k = 1 ∧ StrictConvexOn ℝ univ φ) ∨ (k = -1 ∧ StrictConcaveOn ℝ univ φ)) →
+      sign d = k * sign u * sign v := by
+  dsimp only
   unfold residualMean
   have h₁ : Integrable (fun r => φ (u + v + r) - φ (u + r)) ρ := (hi _).sub (hi _)
   have h₂ : Integrable (fun r => φ (u + v + r) - φ (u + r) - φ (v + r)) ρ := h₁.sub (hi _)
   rw [← integral_sub (hi (u + v)) (hi u), ← integral_sub h₁ (hi v), ← integral_add h₂ (hi 0)]
-  apply sign_expectation (h₂.add (hi 0))
-  intro r
+  apply sign_integral_guard (w := fun _ => 1) (by simp [Function.support]) (h₂.add (hi 0)) (by simp)
+  intro r _ hn
   change sign (φ (u + v + r) - φ (u + r) - φ (v + r) + φ (0 + r)) = _
-  rw [zero_add, show u + v + r = r + u + v by ring, add_comm u r, add_comm v r]
+  change (φ (u + v + r) - φ (u + r) - φ (v + r) + φ (0 + r) ≠ 0 ∨ _) at hn
+  rw [zero_add, show u + v + r = r + u + v by ring, add_comm u r, add_comm v r] at hn ⊢
+  let D := fun f : ℝ → ℝ => f (r + u + v) - f (r + u) - f (r + v) + f r
+  have hneg : D (-φ) = -D φ := by dsimp [D]; ring
   rcases hc with ⟨rfl, hc⟩ | ⟨rfl, hc⟩
-  · simpa only [one_mul] using hc.sign_mixedDifference r u v
-  · have h := hc.neg.sign_mixedDifference r u v
-    simp only [Pi.neg_apply] at h
-    rw [show -φ (r + u + v) - -φ (r + u) - -φ (r + v) + -φ r =
-      -(φ (r + u + v) - φ (r + u) - φ (r + v) + φ r) by ring, Left.sign_neg] at h
-    simpa using congrArg Neg.neg h
+  · simp only [one_mul]
+    rcases hn with hd | ⟨_, hs⟩ | ⟨hx, _⟩
+    · exact hc.sign_mixedDifference_of_ne_zero r u v hd
+    · exact hs.sign_mixedDifference r u v
+    · contradiction
+  · have h : sign (D (-φ)) = sign u * sign v := by
+      rcases hn with hd | ⟨hx, _⟩ | ⟨_, hs⟩
+      · exact hc.neg.sign_mixedDifference_of_ne_zero r u v (hneg ▸ neg_ne_zero.mpr hd)
+      · contradiction
+      · exact hs.neg.sign_mixedDifference r u v
+    rw [hneg, Left.sign_neg] at h
+    simpa [D] using congrArg Neg.neg h
 
 private lemma sign_projection {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
-    {X Y C : Ω → ℝ} {s : SignType} (hv : 0 < ∫ z, X z ^ 2 ∂P)
+    {X Y C : Ω → ℝ} {s : SignType} {q : Prop} (hv : 0 < ∫ z, X z ^ 2 ∂P)
     (hy : Integrable (fun z => X z * Y z) P) (hc : Integrable (fun z => X z * C z) P)
     (hzero : ∫ z, X z * C z ∂P = 0)
-    (hs : ∀ z, X z ≠ 0 → sign (X z * (Y z - C z)) = s) : sign (projectionSlope P X Y) = s := by
+    (hs : ∀ z, X z ≠ 0 → (X z * (Y z - C z) ≠ 0 ∨ q) → sign (X z * (Y z - C z)) = s)
+    (hguard : projectionSlope P X Y ≠ 0 ∨ q) : sign (projectionSlope P X Y) = s := by
   have hi : Integrable (fun z => X z ^ 2) P := by
     by_contra h
     rw [integral_undef h] at hv
@@ -129,8 +154,13 @@ private lemma sign_projection {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
   have hw := (integral_pos_iff_support_of_nonneg (f := fun z => X z ^ 2)
     (fun z => sq_nonneg _) hi).1 hv
   have hw' : 0 < P (Function.support X) := by simpa [Function.support] using hw
-  have h := sign_integral_on hw' (hy.sub hc) (fun z hz => by simp [hz])
-    (fun z hz => by simpa only [Pi.sub_apply, mul_sub] using hs z hz)
+  have hguard' : (∫ z, X z * Y z - X z * C z ∂P) ≠ 0 ∨ q := by
+    rw [integral_sub hy hc, hzero, sub_zero]
+    exact hguard.imp_left fun hn h0 => hn (by simp [projectionSlope, h0])
+  have h := sign_integral_guard (f := fun z => X z * Y z - X z * C z) hw' (hy.sub hc)
+    (fun z hz => by simp [hz])
+    (fun z hz hn => by
+      simpa only [mul_sub] using hs z hz (by simpa only [mul_sub] using hn)) hguard'
   change sign (∫ z, X z * Y z - X z * C z ∂P) = s at h
   rw [integral_sub hy hc, hzero, sub_zero] at h
   simpa [projectionSlope, div_eq_mul_inv, sign_mul, sign_pos (inv_pos.mpr hv)] using h
@@ -144,18 +174,18 @@ positive finite second moments, transform the additive signal `a e + b g + r` by
 increasing `φ`. The residual has one common probability law `ρ` independent of both predictors;
 any intercept may be absorbed into that law. Suppose every translate of `φ` is residual-integrable,
 and each of `e`, `g` and `eg` times the residual mean is integrable for the full signal and the
-three signals obtained by zeroing one or both effects. For strict convexity take `k = +1`; for
-strict concavity take `k = -1`. The two main projection slopes have signs `sgn a`, `sgn b`; the
-interaction slope has sign `k` times the product of the two observed main-effect signs. Zero
-main effects are included. These are population moment ratios, not sample estimates.
+three signals obtained by zeroing one or both effects. For convexity take `k = +1`; for concavity
+take `k = -1`. The two main slopes have signs `sgn a`, `sgn b`. A nonzero interaction has sign `k`
+times their product; with strict curvature this sign identity also holds without any nonzero
+hypothesis. Zero main effects are included. These are population moment ratios, not estimates.
 
 Sources: Sadowski, Dahl, Zaitlen and Border, *The geometry of G × E*, Theorem 1 and S1 Appendix,
 A1–A4 and Eqs. (1)–(2), https://doi.org/10.1371/journal.pgen.1012073. The exact statement with
-strict curvature and explicit moment conditions is derived here without a Taylor approximation. -/
+explicit moment conditions is derived here without a Taylor approximation. -/
 theorem commonResidual_signRule (μ ν ρ : Measure ℝ) [IsProbabilityMeasure μ]
     [IsProbabilityMeasure ν] [IsProbabilityMeasure ρ] (φ : ℝ → ℝ) (a b : ℝ) (k : SignType)
     (hm : StrictMono φ)
-    (hk : (k = 1 ∧ StrictConvexOn ℝ univ φ) ∨ (k = -1 ∧ StrictConcaveOn ℝ univ φ))
+    (hk : (k = 1 ∧ ConvexOn ℝ univ φ) ∨ (k = -1 ∧ ConcaveOn ℝ univ φ))
     (hr : ∀ x, Integrable (fun r => φ (x + r)) ρ)
     (he : ∫ e, e ∂μ = 0) (hg : ∫ g, g ∂ν = 0)
     (ve : 0 < ∫ e, e ^ 2 ∂μ) (vg : 0 < ∫ g, g ^ 2 ∂ν)
@@ -166,7 +196,9 @@ theorem commonResidual_signRule (μ ν ρ : Measure ℝ) [IsProbabilityMeasure �
     let A := projectionSlope (μ.prod ν) Prod.fst Y
     let B := projectionSlope (μ.prod ν) Prod.snd Y
     let I := projectionSlope (μ.prod ν) (fun z => z.1 * z.2) Y
-    sign A = sign a ∧ sign B = sign b ∧ sign I = k * sign A * sign B := by
+    sign A = sign a ∧ sign B = sign b ∧
+      ((I ≠ 0 ∨ (k = 1 ∧ StrictConvexOn ℝ univ φ) ∨ (k = -1 ∧ StrictConcaveOn ℝ univ φ)) →
+        sign I = k * sign A * sign B) := by
   let F := residualMean ρ φ
   let W := fun z : ℝ × ℝ => z.1 * z.2
   have iE := hi Prod.fst (by simp)
@@ -184,22 +216,25 @@ theorem commonResidual_signRule (μ ν ρ : Measure ℝ) [IsProbabilityMeasure �
     exact mul_pos ve vg
   have hA : sign (projectionSlope (μ.prod ν) Prod.fst
       (fun z => F (a * z.1 + b * z.2))) = sign a := by
-    apply sign_projection (C := fun z => F (b * z.2)) vE (iE a (by simp) b (by simp))
+    apply sign_projection (q := True) (C := fun z => F (b * z.2)) vE (iE a (by simp) b (by simp))
     · simpa [F] using iE 0 (by simp) b (by simp)
     · rw [integral_prod_mul (fun e : ℝ => e) (fun g => F (b * g)), he, zero_mul]
-    · intro z hz
+    · intro z hz _
       rw [sign_mul, add_comm (a * z.1), mainDifference hm hr, sign_mul]
       exact cancel_orientation z.1 hz _
+    · exact Or.inr trivial
   have hB : sign (projectionSlope (μ.prod ν) Prod.snd
       (fun z => F (a * z.1 + b * z.2))) = sign b := by
-    apply sign_projection (C := fun z => F (a * z.1)) vG (iG a (by simp) b (by simp))
+    apply sign_projection (q := True) (C := fun z => F (a * z.1)) vG (iG a (by simp) b (by simp))
     · simpa [F] using iG a (by simp) 0 (by simp)
     · simp_rw [mul_comm (Prod.snd _)]
       rw [integral_prod_mul (fun e => F (a * e)) (fun g : ℝ => g), hg, mul_zero]
-    · intro z hz
+    · intro z hz _
       rw [sign_mul, mainDifference hm hr, sign_mul]
       exact cancel_orientation z.2 hz _
+    · exact Or.inr trivial
   refine ⟨hA, hB, ?_⟩
+  intro hguard
   change sign (projectionSlope (μ.prod ν) W (fun z => F (a * z.1 + b * z.2))) = _
   rw [hA, hB]
   let C := fun z : ℝ × ℝ => F (a * z.1) + F (b * z.2) - F 0
@@ -210,7 +245,7 @@ theorem commonResidual_signRule (μ ν ρ : Measure ℝ) [IsProbabilityMeasure �
   have i₀ : Integrable (fun z => W z * F 0) (μ.prod ν) := by
     simpa [W, F] using iW 0 (by simp) 0 (by simp)
   have i₁₂ : Integrable (fun z => W z * F (a * z.1) + W z * F (b * z.2)) (μ.prod ν) := i₁.add i₂
-  apply sign_projection (X := W) (C := C) vW (iW a (by simp) b (by simp))
+  apply sign_projection (X := W) (C := C) vW (iW a (by simp) b (by simp)) _ _ _ hguard
   · simp only [C, mul_sub, mul_add]
     exact i₁₂.sub i₀
   · simp only [C, mul_sub, mul_add]
@@ -223,20 +258,16 @@ theorem commonResidual_signRule (μ ν ρ : Measure ℝ) [IsProbabilityMeasure �
       integral_prod_mul (fun e : ℝ => e) (fun g => g * F (b * g)),
       integral_prod_mul (fun e : ℝ => e) (fun g : ℝ => g * F 0), he, hg]
     ring
-  · intro z hz
+  · intro z hz hn
     have hE : z.1 ≠ 0 := (mul_ne_zero_iff.mp hz).1
     have hG : z.2 ≠ 0 := (mul_ne_zero_iff.mp hz).2
     change sign (W z * (F (a * z.1 + b * z.2) - C z)) = _
     rw [show F (a * z.1 + b * z.2) - C z =
-      F (a * z.1 + b * z.2) - F (a * z.1) - F (b * z.2) + F 0 by dsimp [C]; ring]
-    rw [sign_mul, interactionDifference hk hr]
+      F (a * z.1 + b * z.2) - F (a * z.1) - F (b * z.2) + F 0 by dsimp [C]; ring] at hn ⊢
+    rw [sign_mul, interactionDifference hk hr _ _ (hn.imp_left fun h => (mul_ne_zero_iff.mp h).2)]
     simp only [W, sign_mul]
     rcases hE.lt_or_gt with he' | he' <;> rcases hG.lt_or_gt with hg' | hg' <;>
       simp [he', hg', sign_neg, sign_pos, mul_assoc]
-
-end StatisticalGenetics
-
-namespace StatisticalGenetics
 
 /-- The centered level of a fair binary predictor: `false` is `-1/2` and `true` is `1/2`.
 
