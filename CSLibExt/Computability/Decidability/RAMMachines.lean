@@ -260,4 +260,23 @@ Source: Aho–Hopcroft–Ullman, *The Design and Analysis of Computer Algorithms
 def RAMDecidable (P : ℕ → Prop) : Prop :=
   ∃ prog : List RAMInstr, ∀ n, ramEval prog [n] = charFun P n
 
+/-- **Deciding a predicate on words with a RAM within a time bound.** Let $e : T \to \mathbb{N}$
+code letters by natural numbers, $P$ a RAM program, $L$ a predicate on words over $T$ and
+$B$ a function from words to $\mathbb{N}$. The program $P$ decides $L$ within $B$ for the coding
+$e$ when for every word $w = w_1 \cdots w_n$ there is $t \in \mathbb{N}$ with $t \le B(w)$ such
+that, after $t$ steps of $P$ from the initial state on the inputs
+$n, e(w_1), \dots, e(w_n)$ (register $0$ holds $n$, register $j$ holds $e(w_j)$ for
+$1 \le j \le n$, and every other register, the accumulator and the program counter hold $0$),
+the program counter is at least the length of $P$, so that $P$ has halted, and the accumulator
+is $1$ if $L(w)$ holds and $0$ if it does not.
+
+Source: Aho–Hopcroft–Ullman, *The Design and Analysis of Computer Algorithms*, 1974, §1.2, for the
+machine. -/
+def RAMDecidesWithin {T : Type*} (e : T → ℕ) (prog : List RAMInstr) (L : List T → Prop)
+    (B : List T → ℕ) : Prop :=
+  ∀ w : List T, ∃ t ≤ B w,
+    prog.length ≤ (ramExecN prog t (ramInit (w.length :: w.map e))).pc ∧
+      (L w ∧ (ramExecN prog t (ramInit (w.length :: w.map e))).acc = 1 ∨
+        ¬ L w ∧ (ramExecN prog t (ramInit (w.length :: w.map e))).acc = 0)
+
 end Cslib.Decidability
