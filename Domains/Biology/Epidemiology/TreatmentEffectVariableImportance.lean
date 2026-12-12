@@ -349,41 +349,30 @@ private lemma general_parts [IsProbabilityMeasure μ] (hms : ms ≤ m) (hm : m �
 
 end Lemmas
 
-/-- **Treatment-effect variable importance (TE-VIM).** Let `Y` be a real outcome,
-`A` a binary (`0`/`1`) treatment, `X` covariates in `ℝ ^ p`, and `Y₁, Y₀`
-potential outcomes on a standard Borel probability space. Assume consistency
-(`Y = observed {A = 1} Y₀ Y₁` a.e.: `Y₁` where `A = 1`, `Y₀` elsewhere), conditional exchangeability
-(`Y₁, Y₀` each conditionally independent of `A` given `X`), positivity
-(`0 < π(X) < 1` a.e. with `π ∘ X = E[A | X]`), square-integrable potential
-outcomes, and that `oreg a` and the propensity regression recover the
-corresponding conditional expectations. Then the CATE `τ(X) = E[Y₁ - Y₀ | X]`
-equals `oreg 1 - oreg 0` a.e. (identified); the subgroup effect
-`τ_s(X) = E[Y₁ - Y₀ | X_{-s}]` equals `E[τ(X) | X_{-s}]`; every
-square-integrable `f` satisfies the risk decomposition
-`L{f} = E[(τ(X) - f(X)) ^ 2] + E[var(Y₁ - Y₀ | X)]` with an `f`-free second
-term; `Θ_s = E[(τ(X) - τ_s(X)) ^ 2] = Var[τ(X)] - Var[τ_s(X)] ≥ 0` and equals its
-observable regression functional (identified); `Θ_univ = Var[τ(X)]`; when
-`Var[τ(X)] > 0` the scaled share is defined with `Ψ_s ∈ [0, 1]` (as `some v`);
-when `Var[τ(X)] = 0` the scaled `Ψ_s` is undefined (`none`) while the unscaled
-`Θ_s = 0` with no extra hypothesis; and the doubly robust pseudo-outcome, the AIPW score
-`φ = aipwScore {A = 1} X Y π μ(0, ·) μ(1, ·)`, satisfies `E[φ | X] = τ(X)` and
-`E[φ | X_{-s}] = τ_s(X)` a.e., so both effects can be learned by regressing `φ` on `X` and
-`X_{-s}`.
-
-Standard Borel sample space, measurability, and the `X_{-s}` masking are
-formalization choices backing the source conditions.
+/-- **Treatment-effect variable importance without measurability of the outcome.** Let `A` be
+a binary (`0`/`1`) treatment, `X` covariates in `ℝ ^ p`, `Y₁, Y₀` measurable potential outcomes
+and `Y` an outcome on a standard Borel probability space, with no measurability assumed of `Y`.
+Under consistency (`Y = observed {A = 1} Y₀ Y₁` a.e.), conditional exchangeability (`Y₁, Y₀`
+each conditionally independent of `A` given `X`), positivity (`0 < π(X) < 1` a.e. with
+`π ∘ X = E[A | X]`), square-integrable potential outcomes, and `oreg (A, X) = E[Y | A, X]` a.e.,
+the twelve conclusions of `treatmentEffectVariableImportance` hold: the CATE equals
+`oreg 1 - oreg 0` a.e. and `τ_s = E[τ(X) | X_{-s}]`; the risk decomposition of every
+square-integrable `f`; `Θ_s = E[(τ(X) - τ_s(X)) ^ 2] = Var[τ(X)] - Var[τ_s(X)] ≥ 0`, its
+expression in the outcome regressions and `Θ_univ = Var[τ(X)]`; the scaled share is `some v`
+with `v ∈ [0, 1]` when `Var[τ(X)] > 0`, and `none` with `Θ_s = 0` when `Var[τ(X)] = 0`; and the
+AIPW score has conditional means `τ(X)` given `X` and `τ_s(X)` given `X_{-s}`. Consistency makes
+`Y` almost everywhere equal to a measurable function, which is all the proof needs of `Y`.
 
 Source: O. Hines, K. Diaz-Ordaz and S. Vansteelandt, "Variable importance
 measures for heterogeneous causal effects", Biometrics 81(4) (2025), ujaf140,
-https://doi.org/10.1093/biomtc/ujaf140. Section 1 (decomposition of `L{f}` and
-definition of `Θ_s`), Section 2 (identification, DR-learner identities). -/
-theorem treatmentEffectVariableImportance
+https://doi.org/10.1093/biomtc/ujaf140, Sections 1 and 2. -/
+theorem treatmentEffectVariableImportance_general
     {Ω : Type*} [MeasurableSpace Ω] [StandardBorelSpace Ω]
     {p : ℕ} (μ : Measure Ω) [IsProbabilityMeasure μ]
     (X : Ω → Fin p → ℝ) (A Y Y₁ Y₀ : Ω → ℝ)
     (pscore : (Fin p → ℝ) → ℝ) (oreg : ℝ → (Fin p → ℝ) → ℝ)
     (s : Finset (Fin p))
-    (hX : Measurable X) (hA : Measurable A) (hY : Measurable Y)
+    (hX : Measurable X) (hA : Measurable A)
     (hY₁ : Measurable Y₁) (hY₀ : Measurable Y₀)
     (hAbin : ∀ᵐ ω ∂μ, A ω = 0 ∨ A ω = 1)
     (hcons : Y =ᵐ[μ] observed {ω | A ω = 1} Y₀ Y₁)
@@ -462,8 +451,7 @@ theorem treatmentEffectVariableImportance
   have hY₁i : Integrable Y₁ μ := hY₁₂.integrable one_le_two
   have hY₀i : Integrable Y₀ μ := hY₀₂.integrable one_le_two
   have hYi : Integrable Y μ :=
-    ⟨hY.aestronglyMeasurable,
-      (((hY₁i.indicator hTm).add (hY₀i.indicator hTm.compl)).congr hcons.symm).2⟩
+    ((hY₁i.indicator hTm).add (hY₀i.indicator hTm.compl)).congr hcons.symm
   -- propensities of the two arms
   have hT1 : T.indicator (1 : Ω → ℝ) =ᵐ[μ] A := hAbin.mono fun ω h => by
     rcases h with h | h <;> simp [T, h]
@@ -626,5 +614,93 @@ theorem treatmentEffectVariableImportance
   · filter_upwards [(condExp_condExp_of_le (hmsle s) hX.comap_le).symm.trans
       (condExp_congr_ae hP11), g1] with ω h₁ h₂
     exact h₁.trans h₂.symm
+
+/-- **Treatment-effect variable importance (TE-VIM).** Let `Y` be a real outcome,
+`A` a binary (`0`/`1`) treatment, `X` covariates in `ℝ ^ p`, and `Y₁, Y₀`
+potential outcomes on a standard Borel probability space. Assume consistency
+(`Y = observed {A = 1} Y₀ Y₁` a.e.: `Y₁` where `A = 1`, `Y₀` elsewhere), conditional exchangeability
+(`Y₁, Y₀` each conditionally independent of `A` given `X`), positivity
+(`0 < π(X) < 1` a.e. with `π ∘ X = E[A | X]`), square-integrable potential
+outcomes, and that `oreg a` and the propensity regression recover the
+corresponding conditional expectations. Then the CATE `τ(X) = E[Y₁ - Y₀ | X]`
+equals `oreg 1 - oreg 0` a.e. (identified); the subgroup effect
+`τ_s(X) = E[Y₁ - Y₀ | X_{-s}]` equals `E[τ(X) | X_{-s}]`; every
+square-integrable `f` satisfies the risk decomposition
+`L{f} = E[(τ(X) - f(X)) ^ 2] + E[var(Y₁ - Y₀ | X)]` with an `f`-free second
+term; `Θ_s = E[(τ(X) - τ_s(X)) ^ 2] = Var[τ(X)] - Var[τ_s(X)] ≥ 0` and equals its
+observable regression functional (identified); `Θ_univ = Var[τ(X)]`; when
+`Var[τ(X)] > 0` the scaled share is defined with `Ψ_s ∈ [0, 1]` (as `some v`);
+when `Var[τ(X)] = 0` the scaled `Ψ_s` is undefined (`none`) while the unscaled
+`Θ_s = 0` with no extra hypothesis; and the doubly robust pseudo-outcome, the AIPW score
+`φ = aipwScore {A = 1} X Y π μ(0, ·) μ(1, ·)`, satisfies `E[φ | X] = τ(X)` and
+`E[φ | X_{-s}] = τ_s(X)` a.e., so both effects can be learned by regressing `φ` on `X` and
+`X_{-s}`.
+
+Standard Borel sample space, measurability, and the `X_{-s}` masking are
+formalization choices backing the source conditions. The hypothesis `_hY` that `Y` is
+measurable restates the source's setting, and the proof does not use it.
+
+Source: O. Hines, K. Diaz-Ordaz and S. Vansteelandt, "Variable importance
+measures for heterogeneous causal effects", Biometrics 81(4) (2025), ujaf140,
+https://doi.org/10.1093/biomtc/ujaf140. Section 1 (decomposition of `L{f}` and
+definition of `Θ_s`), Section 2 (identification, DR-learner identities). -/
+theorem treatmentEffectVariableImportance
+    {Ω : Type*} [MeasurableSpace Ω] [StandardBorelSpace Ω]
+    {p : ℕ} (μ : Measure Ω) [IsProbabilityMeasure μ]
+    (X : Ω → Fin p → ℝ) (A Y Y₁ Y₀ : Ω → ℝ)
+    (pscore : (Fin p → ℝ) → ℝ) (oreg : ℝ → (Fin p → ℝ) → ℝ)
+    (s : Finset (Fin p))
+    (hX : Measurable X) (hA : Measurable A) (_hY : Measurable Y)
+    (hY₁ : Measurable Y₁) (hY₀ : Measurable Y₀)
+    (hAbin : ∀ᵐ ω ∂μ, A ω = 0 ∨ A ω = 1)
+    (hcons : Y =ᵐ[μ] observed {ω | A ω = 1} Y₀ Y₁)
+    (hexch₁ : CondIndepFun (MeasurableSpace.comap X inferInstance) hX.comap_le
+      Y₁ A μ)
+    (hexch₀ : CondIndepFun (MeasurableSpace.comap X inferInstance) hX.comap_le
+      Y₀ A μ)
+    (hY₁₂ : MemLp Y₁ 2 μ) (hY₀₂ : MemLp Y₀ 2 μ)
+    (hpscore : Measurable pscore)
+    (hπdef : (fun ω => pscore (X ω)) =ᵐ[μ]
+      μ[A | MeasurableSpace.comap X inferInstance])
+    (hpos : ∀ᵐ ω ∂μ, 0 < pscore (X ω) ∧ pscore (X ω) < 1)
+    (horeg : ∀ a, Measurable (oreg a))
+    (hμdef : (fun ω => oreg (A ω) (X ω)) =ᵐ[μ]
+      μ[Y | MeasurableSpace.comap (fun ω => (A ω, X ω)) inferInstance]) :
+    (cateRV μ Y₁ Y₀ X =ᵐ[μ] fun ω => oreg 1 (X ω) - oreg 0 (X ω)) ∧
+    (cateSubRV μ Y₁ Y₀ X s =ᵐ[μ]
+      μ[cateRV μ Y₁ Y₀ X |
+        MeasurableSpace.comap
+          (fun ω : Ω => fun i : Fin p => if i ∈ s then (0 : ℝ) else X ω i)
+          inferInstance]) ∧
+    (∀ f : (Fin p → ℝ) → ℝ, Measurable f → MemLp (fun ω => f (X ω)) 2 μ →
+      predRisk μ (Y₁ - Y₀) (fun ω => f (X ω)) =
+        (∫ ω, (cateRV μ Y₁ Y₀ X ω - f (X ω)) ^ 2 ∂μ) +
+          μ[Var[Y₁ - Y₀; μ | MeasurableSpace.comap X inferInstance]]) ∧
+    (teVIM μ Y₁ Y₀ X s =
+      ∫ ω, (cateRV μ Y₁ Y₀ X ω - cateSubRV μ Y₁ Y₀ X s ω) ^ 2 ∂μ) ∧
+    (teVIM μ Y₁ Y₀ X s =
+      Var[cateRV μ Y₁ Y₀ X; μ] - Var[cateSubRV μ Y₁ Y₀ X s; μ]) ∧
+    (0 ≤ teVIM μ Y₁ Y₀ X s) ∧
+    (teVIM μ Y₁ Y₀ X s =
+      Var[fun ω => oreg 1 (X ω) - oreg 0 (X ω); μ] -
+        Var[μ[fun ω => oreg 1 (X ω) - oreg 0 (X ω) |
+          MeasurableSpace.comap
+            (fun ω : Ω => fun i : Fin p => if i ∈ s then (0 : ℝ) else X ω i)
+            inferInstance]; μ]) ∧
+    (teVIM μ Y₁ Y₀ X Finset.univ = Var[cateRV μ Y₁ Y₀ X; μ]) ∧
+    (0 < Var[cateRV μ Y₁ Y₀ X; μ] →
+      ∃ v : ℝ, teVIMscaled μ Y₁ Y₀ X s = some v ∧ 0 ≤ v ∧ v ≤ 1) ∧
+    (Var[cateRV μ Y₁ Y₀ X; μ] = 0 →
+      teVIMscaled μ Y₁ Y₀ X s = none ∧ teVIM μ Y₁ Y₀ X s = 0) ∧
+    (μ[aipwScore {ω | A ω = 1} X Y pscore (oreg 0) (oreg 1) |
+        MeasurableSpace.comap X inferInstance] =ᵐ[μ]
+      cateRV μ Y₁ Y₀ X) ∧
+      (μ[aipwScore {ω | A ω = 1} X Y pscore (oreg 0) (oreg 1) |
+        MeasurableSpace.comap
+          (fun ω : Ω => fun i : Fin p => if i ∈ s then (0 : ℝ) else X ω i)
+          inferInstance] =ᵐ[μ]
+      cateSubRV μ Y₁ Y₀ X s) :=
+  treatmentEffectVariableImportance_general μ X A Y Y₁ Y₀ pscore oreg s hX hA hY₁ hY₀ hAbin hcons
+    hexch₁ hexch₀ hY₁₂ hY₀₂ hpscore hπdef hpos horeg hμdef
 
 end WantedExt.Biology.TreatmentEffectVariableImportanceWanted
