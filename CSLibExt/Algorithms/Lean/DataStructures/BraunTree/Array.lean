@@ -546,7 +546,8 @@ theorem ofListAux_spec {t : BinaryTree α} (h : braun t) (xs : List α) :
   adds_spec_gen xs t h (numNodes t) rfl
 
 /-- `ofList xs`: the Braun tree with list `xs`, built by the book's `adds`
-starting from the leaf (the book's `array xs`, Fig. 11.3). -/
+starting from the leaf (the book's `array xs`, Fig. 11.3). It is only the tree
+component of the book's `array xs` (Fig. 11.3). -/
 def ofList : List α → BinaryTree α
   | xs => adds xs 0 (Leaf : BinaryTree α)
 
@@ -570,7 +571,7 @@ theorem ofListAux_eq_adds {t : BinaryTree α} (xs : List α) :
   rfl
 
 /-- `ofList xs = adds xs 0 ⟨⟩`: the book's `array xs`
-(`adds xs 0 ⟨⟩, |xs|`). -/
+(`adds xs 0 ⟨⟩, |xs|`). It is only the tree component of the book's `array xs` (Fig. 11.3). -/
 theorem ofList_eq_adds (xs : List α) : ofList xs = adds xs 0 (Leaf : BinaryTree α) :=
   rfl
 
