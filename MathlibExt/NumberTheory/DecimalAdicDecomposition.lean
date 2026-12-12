@@ -121,7 +121,7 @@ public theorem decimalAdicEquiv_residues (x : decimalAdicIntegers) (n : ℕ) :
 
 /-- **A nontrivial decimal-adic idempotent.**
 In the decimal-adic integers there is an element $e$ other than zero and one such that
-$e^2=e$ and $e(1-e)=0$. In particular the ring is not an integral domain.
+$e^2=e$ and $e(1-e)=0$.
 
 Source: posed as an exercise in K. Kedlaya, Math 204A, fall 2022, problem set 6, problem 6(b), p. 1.
 The idempotent witness is constructed and checked here. -/
