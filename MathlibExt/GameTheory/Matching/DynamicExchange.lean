@@ -8,16 +8,32 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import MathlibExt.Probability.Process.PoissonProcess
 public import Mathlib.MeasureTheory.Function.ConditionalExpectation.Basic
 public import Mathlib.Data.List.Zip
 
 /-!
-# Wanted: dynamic exchange pools and dynamically efficient mechanisms
+# Dynamic exchange pools and dynamically efficient mechanisms
 
 The stochastic exchange model and the efficiency definition of Ünver's dynamic kidney exchange.
 Compatibility is read as `Y ≤ X`: an object of type `Y` can serve an agent requiring type `X`.
+
+## Main definitions
+
+* `dynamicallyEfficient`: the efficiency predicate on admissible mechanisms, with its defining
+  equivalence.
+
+## Implementation notes
+
+The definitions were stated in `WantedExt` with the efficiency predicate wanted; they keep their
+namespace, so that every declaration keeps its full name and its page stays linked, and those
+without a docstring there stay without one (`nolint docBlame`). The predicate is the right-hand
+side of its defining equivalence.
+
+## References
+
+* M. U. Ünver, *Dynamic kidney exchange*, Review of Economic Studies 77 (2010), 372–414,
+  §§2.1–2.3.
 -/
 
 @[expose] public section
@@ -30,6 +46,7 @@ namespace MathlibExt.GameTheory.DynamicExchangeWanted
 /-- Pair types record the agent's requirement first and her object's type second. -/
 abbrev PairType (T : Type*) := T × T
 
+@[nolint docBlame]
 def reciprocal {T : Type*} (q : PairType T) : PairType T := (q.2, q.1)
 
 /-- For all types `X`, `Y`, and `Z`, if `Y` and `Z` are each incomparable with `X`, then
@@ -37,6 +54,7 @@ def reciprocal {T : Type*} (q : PairType T) : PairType T := (q.2, q.1)
 def NearlyTotal (T : Type*) [PartialOrder T] : Prop :=
   ∀ X Y Z : T, (¬ X ≤ Y ∧ ¬ Y ≤ X) → (¬ X ≤ Z ∧ ¬ Z ≤ X) → Y = Z
 
+@[nolint docBlame]
 noncomputable def typeCount {T Ω : Type*} (pairType : ℕ → Ω → PairType T)
     (arrived : ℝ≥0 → Ω → Finset ℕ) (q : PairType T) (t : ℝ≥0) (ω : Ω) : ℕ := by
   classical
@@ -66,6 +84,8 @@ structure ArrivalFlow (T Ω : Type*) [Fintype T] [MeasurableSpace T] [Measurable
   total_poisson : IsPoissonProcess (fun t ω => (arrived t ω).card) rate P
   type_poisson : ∀ q, IsPoissonProcess (typeCount pairType arrived q) (p q * rate) P
 
+attribute [nolint docBlame] ArrivalFlow.arrival ArrivalFlow.pairType ArrivalFlow.arrived
+
 /-- The observation at a time `t` gives, for each index, the pair's arrival time and pair type
 when it has arrived by `t`, and only that it has not arrived otherwise. -/
 noncomputable def observation {T Ω : Type*} [Fintype T] [MeasurableSpace T]
@@ -75,6 +95,7 @@ noncomputable def observation {T Ω : Type*} [Fintype T] [MeasurableSpace T]
   classical
   exact fun i => if A.arrival i ω ≤ t then .inr (A.arrival i ω, A.pairType i ω) else .inl ()
 
+@[nolint docBlame]
 noncomputable abbrev history {T Ω : Type*} [Fintype T] [MeasurableSpace T] [MeasurableSpace Ω]
     {P : Measure Ω} {p : PairType T → ℝ≥0} {rate : ℝ≥0}
     (A : ArrivalFlow T Ω P p rate) (t : ℝ≥0) : MeasurableSpace Ω :=
@@ -89,15 +110,18 @@ def IsExchange {T : Type*} [PartialOrder T] (pairType : ℕ → PairType T)
     ∀ edge ∈ cycle.zip (cycle.tail ++ cycle.take 1),
       (pairType edge.1).2 ≤ (pairType edge.2).1
 
+@[nolint docBlame]
 def IsMatching {T : Type*} [PartialOrder T] (pairType : ℕ → PairType T)
     (M : Finset (List ℕ)) : Prop :=
   (∀ cycle ∈ M, IsExchange pairType cycle) ∧
     ∀ cycle ∈ M, ∀ other ∈ M, cycle ≠ other → Disjoint cycle.toFinset other.toFinset
 
+@[nolint docBlame]
 def IsTwoWayMatching {T : Type*} [PartialOrder T] (pairType : ℕ → PairType T)
     (M : Finset (List ℕ)) : Prop :=
   IsMatching pairType M ∧ ∀ cycle ∈ M, cycle.length = 2
 
+@[nolint docBlame]
 def participants (M : Finset (List ℕ)) : Finset ℕ := M.biUnion List.toFinset
 
 /-- Raw data consisting of `choice`, a finite set of index lists at each time and outcome,
@@ -107,25 +131,32 @@ structure Mechanism (Ω : Type*) where
   choice : ℝ≥0 → Ω → Finset (List ℕ)
   matched : ℝ≥0 → Ω → Finset ℕ
 
+attribute [nolint docBlame] Mechanism.choice Mechanism.matched
+
+@[nolint docBlame]
 noncomputable def poolBefore {T Ω : Type*} [Fintype T] [MeasurableSpace T]
     [MeasurableSpace Ω] {P : Measure Ω} {p : PairType T → ℝ≥0} {rate : ℝ≥0}
     (A : ArrivalFlow T Ω P p rate) (φ : Mechanism Ω) (t : ℝ≥0) (ω : Ω) : Finset ℕ := by
   classical
   exact (A.arrived t ω).filter (fun i => ¬ ∃ s < t, i ∈ participants (φ.choice s ω))
 
+@[nolint docBlame]
 def pool {T Ω : Type*} [Fintype T] [MeasurableSpace T] [MeasurableSpace Ω]
     {P : Measure Ω} {p : PairType T → ℝ≥0} {rate : ℝ≥0}
     (A : ArrivalFlow T Ω P p rate) (φ : Mechanism Ω) (t : ℝ≥0) (ω : Ω) : Finset ℕ :=
   A.arrived t ω \ φ.matched t ω
 
+@[nolint docBlame]
 def matchedNow {Ω : Type*} (φ : Mechanism Ω) (t : ℝ≥0) (ω : Ω) : ℕ :=
   (participants (φ.choice t ω)).card
 
+@[nolint docBlame]
 noncomputable def futureIntegrand {Ω : Type*} (c ρ : ℝ) (φ : Mechanism Ω)
     (t : ℝ≥0) (ω : Ω) (τ : ℝ) : ℝ :=
   c * (((φ.matched τ.toNNReal ω).card : ℝ) - ((φ.matched t ω).card : ℝ)) *
     Real.exp (-ρ * (τ - t))
 
+@[nolint docBlame]
 noncomputable def discountedFutureIntegral {Ω : Type*} (c ρ : ℝ) (φ : Mechanism Ω)
     (t : ℝ≥0) (ω : Ω) : ℝ :=
   ∫ τ in Ioi (t : ℝ), futureIntegrand c ρ φ t ω τ
@@ -180,7 +211,7 @@ make the same choice at every time before `t`. Their choices at `t` and later ma
 def SamePast {Ω : Type*} (φ ψ : Mechanism Ω) (t : ℝ≥0) (ω : Ω) : Prop :=
   ∀ s < t, φ.choice s ω = ψ.choice s ω
 
-/-- **Dynamic exchange pools and dynamically efficient mechanisms.** The wanted data are
+/-- **Dynamic exchange pools and dynamically efficient mechanisms.** The data are
 the efficiency predicate on admissible mechanisms: at every nonnegative time it maximizes
 present and future exchange surplus against every admissible continuation agreeing with
 the actual past choices. This records a definition, not existence of an optimizer.
@@ -201,18 +232,26 @@ surely for each fixed time. Alternatives share the actual past, so they face the
 before the current decision. These regularity conventions make
 the surplus meaningful and do not assert existence of an efficient mechanism.
 
+The predicate does not use the nonemptiness of the types, their nearly total order, measurable
+singletons, the normalization of the pair-type probabilities, that `P` is a probability measure,
+or the positivity of the rate, of `c` and of `ρ`, which the statement keeps from the page.
+
 Source: M. Utku Ünver, “Dynamic kidney exchange”, Review of Economic Studies 77 (2010),
 372–414, §§2.1–2.3 and equations (1)–(6). https://doi.org/10.1111/j.1467-937X.2009.00575.x -/
-def_wanted dynamicallyEfficient
-    (T Ω : Type*) [Fintype T] [Nonempty T] [PartialOrder T]
-    [MeasurableSpace T] [MeasurableSingletonClass T] [MeasurableSpace Ω]
-    (P : Measure Ω) [IsProbabilityMeasure P]
-    (hcompatibility : NearlyTotal T) (p : PairType T → ℝ≥0)
-    (hp : ∑ q, p q = 1) (rate : ℝ≥0) (hRate : 0 < rate)
-    (A : ArrivalFlow T Ω P p rate) (c ρ : ℝ) (hc : 0 < c) (hρ : 0 < ρ) :
+def dynamicallyEfficient
+    (T Ω : Type*) [Fintype T] [_hT : Nonempty T] [PartialOrder T]
+    [MeasurableSpace T] [_hS : MeasurableSingletonClass T] [MeasurableSpace Ω]
+    (P : Measure Ω) [_hP : IsProbabilityMeasure P]
+    (_hcompatibility : NearlyTotal T) (p : PairType T → ℝ≥0)
+    (_hp : ∑ q, p q = 1) (rate : ℝ≥0) (_hRate : 0 < rate)
+    (A : ArrivalFlow T Ω P p rate) (c ρ : ℝ) (_hc : 0 < c) (_hρ : 0 < ρ) :
     {efficient : Mechanism Ω → Prop // ∀ φ, efficient φ ↔
       IsAdmissible A c ρ φ ∧ ∀ ψ, IsAdmissible A c ρ ψ →
         ∀ t : ℝ≥0, ∀ᵐ ω ∂P, SamePast φ ψ t ω →
-          exchangeSurplus A c ρ ψ t ω ≤ exchangeSurplus A c ρ φ t ω}
+          exchangeSurplus A c ρ ψ t ω ≤ exchangeSurplus A c ρ φ t ω} :=
+  ⟨fun φ => IsAdmissible A c ρ φ ∧ ∀ ψ, IsAdmissible A c ρ ψ →
+      ∀ t : ℝ≥0, ∀ᵐ ω ∂P, SamePast φ ψ t ω →
+        exchangeSurplus A c ρ ψ t ω ≤ exchangeSurplus A c ρ φ t ω,
+    fun _ => Iff.rfl⟩
 
 end MathlibExt.GameTheory.DynamicExchangeWanted
