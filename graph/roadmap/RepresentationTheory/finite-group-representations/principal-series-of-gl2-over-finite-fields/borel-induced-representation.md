@@ -19,4 +19,5 @@ Here $\mathbb C_\lambda$ is the line on which $h\in B$ acts by multiplication by
 
 ## Sources
 
-- P. Etingof et al., [*Introduction to representation theory*](https://math.mit.edu/~etingof/reprbook.pdf), §5.25.3, definition of $V_{\lambda_1,\lambda_2}$ before Theorem 5.25.2, pp. 138–139.
+- P. Etingof et al., *Introduction to representation theory*, §5.25.3, before Theorem 5.25.2, pp. 138–139.
+- A. Prasad, [*Representations of $\mathrm{GL}_2(\mathbb F_q)$ and $\mathrm{SL}_2(\mathbb F_q)$, and some remarks about $\mathrm{GL}_n(\mathbb F_q)$*](https://arxiv.org/pdf/0712.4051v1), §2.3, (2.2), p. 8, and the definition preceding Proposition 2.6, p. 9.
