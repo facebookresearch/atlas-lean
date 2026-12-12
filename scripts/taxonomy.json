@@ -26470,6 +26470,7 @@
   "WantedExt/Biology/KilledAncestralSelectionGraphWanted": {"to": "Biology/population-genetics/diffusion-theory", "title": "Selection duality and general one-dimensional diffusions"},
   "WantedExt/Biology/KilledBirthDeathSpectrumWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Ecological, stochastic and evolutionary models"},
   "WantedExt/Biology/KmerCompositionalDiversityWanted": {"to": "Biology/molecular-evolution", "title": "Origination–fixation dynamics"},
+  "WantedExt/Biology/KmerPositionalAccessibilityWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "$k$-mer positional models of accessibility"},
   "WantedExt/Biology/KronReductionWanted": {"to": "Biology/systems-biology/reaction-network-structure", "title": "Common species embedded networks"},
   "Domains/Biology/StatisticalGenetics/LDResidualGRM": {"to": "Biology/quantitative-genetics", "title": "Genomic relationship matrices"},
   "WantedExt/Biology/LckBogdanovTakensWanted": {"to": "Biology/systems-biology", "title": "Autophosphorylation dynamics of Lck"},

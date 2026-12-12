@@ -204292,6 +204292,7 @@
 "WantedExt.Biology.KmerCompositionalDiversityWanted.maxKmerEntropy": "f0a107d5ced183d0",
 "WantedExt.Biology.KmerCompositionalDiversityWanted.poolEntropy": "c02703b9e979fe11",
 "WantedExt.Biology.KmerCompositionalDiversityWanted.relativeDiversity": "59b440fd387ff00b",
+"WantedExt.Biology.KmerPositionalAccessibilityWanted.poisson_kmer_positional_model": "b9c61e09dc72df07",
 "WantedExt.Biology.KolmogorovSmirnovBettiWanted.kolmogorov_smirnov_betti_distance": "19232fffb88ee817",
 "WantedExt.Biology.KolmogorovSmirnovBettiWanted.ksDiff": "69b2627557726010",
 "WantedExt.Biology.KolmogorovSmirnovBettiWanted.ksDistance": "2369380bd2c0746a",
