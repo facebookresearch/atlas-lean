@@ -8,9 +8,10 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Analysis.Convex.BarycentricSimplexMesh
-public import MathlibExt.Analysis.Convex.StdSimplexWeights
+public import Mathlib.Geometry.Convex.ConvexSpace.Defs
 public import Mathlib.LinearAlgebra.StdBasis
 public import Mathlib.Data.Fintype.Perm
+import Mathlib.GroupTheory.Perm.DomMulAct
 import Mathlib.Data.Fin.Tuple.Sort
 import Mathlib.Tactic
 
@@ -78,6 +79,8 @@ Order the parent vertices by $p$, and write $u_j=w_{p(j)}$ for parent coordinate
 of total one. Give the centroid of the first $j+1$ vertices the coefficient
 $(j+1)(u_j-u_{j+1})$, taking the coordinate after the last to be zero. These child
 coefficients sum to one and give the same affine point, even for signed parent weights.
+The mesh construction already proves the underlying signed weight and mass identities
+privately for arbitrary weights; sorting is used only in its coverage argument.
 
 Source: Derived here for the problem posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
@@ -256,15 +259,6 @@ theorem intersection_hull (S : Simplex ℝ E n) (p q : Equiv.Perm (Fin (n + 1)))
   rw [shared_vertices, intersection_face, commonFace, ← Simplex.convexHull_eq_closedInterior,
     Simplex.range_face_points]
 
-private def fiberShuffles {α β : Type*} (f : α → β) :
-    {g : Equiv.Perm α // f ∘ g = f} ≃ (∀ t : β, Equiv.Perm {i // f i = t}) where
-  toFun g t := g.val.subtypePerm (fun i ↦ by rw [show f (g.val i) = f i from congrFun g.2 i])
-  invFun k := ⟨(Equiv.sigmaFiberEquiv f).symm.trans ((Equiv.sigmaCongrRight k).trans
-    (Equiv.sigmaFiberEquiv f)), funext fun i ↦ (k (f i) ⟨i, rfl⟩).property⟩
-  left_inv _ := by apply Subtype.ext; ext i; rfl
-  right_inv k := by
-    funext t; apply Equiv.ext; rintro ⟨i, rfl⟩; rfl
-
 private def orders (S : Simplex ℝ E n) {w : Fin (n + 1) → ℝ} (hw : ∑ i, w i = 1)
     (hn : ∀ i, 0 ≤ w i) :
     {p : Equiv.Perm (Fin (n + 1)) //
@@ -301,9 +295,9 @@ theorem incident_count (S : Simplex ℝ E n) {w : Fin (n + 1) → ℝ} (hw : ∑
       ∏ t : range w, (Nat.card {i // w i = t.val}).factorial := by
   classical
   let f := rangeFactorization w
-  rw [Nat.card_congr ((orders S hw hn).trans (fiberShuffles f)), Nat.card_eq_fintype_card,
-    Fintype.card_pi]; apply Finset.prod_congr rfl; intro t _
-  rw [Fintype.card_perm, ← Nat.card_eq_fintype_card]; congr 1
+  rw [Nat.card_congr (orders S hw hn), Nat.card_eq_fintype_card, DomMulAct.stabilizer_card f]
+  apply Finset.prod_congr rfl; intro t _
+  rw [← Nat.card_eq_fintype_card]; congr 1
   exact Nat.card_congr (Equiv.subtypeEquivRight (fun i ↦ Subtype.ext_iff))
 
 /-- **A chamber of the standard simplex is cut out by adjacent inequalities.**
