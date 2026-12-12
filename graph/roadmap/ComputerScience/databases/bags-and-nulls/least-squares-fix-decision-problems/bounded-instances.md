@@ -4,7 +4,7 @@ Let $D$ be a finite database satisfying its key constraints, with fixable intege
 
 ## Proof sketch
 
-In the proof of Proposition 1, Bertossi, Bravo, Franconi and Lopatenko observe that the absolute values of all the fixable entries within this distance are bounded in terms of $\rho$ and the fixable values in $D$. The [integer interval for each position is finite](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Int/Interval.lean#L99 "Int.card_Icc"), and the [product of finite sets over finitely many positions is finite](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Fintype/Pi.lean#L199 "Set.Finite.pi"). Thus there are only finitely many instances within the given distance.
+In the proof of Proposition 1, Bertossi, Bravo, Franconi and Lopatenko observe that the absolute values of all the fixable entries within this distance are bounded in terms of $\rho$ and the fixable values in $D$. The [integer interval for each position is finite](integer-interval-cardinality.md), and the [product of these finite choices over finitely many positions is finite](finite-dependent-product.md). Thus there are only finitely many instances within the given distance.
 
 ## Depends on
 
@@ -13,7 +13,9 @@ In the proof of Proposition 1, Bertossi, Bravo, Franconi and Lopatenko observe t
 
 ## Proof depends on
 
-The finite integer intervals and the finiteness of their finite product are linked in the proof sketch.
+- [Cardinality of a closed integer interval](integer-interval-cardinality.md)
+- [A finite dependent product of finite sets is finite](finite-dependent-product.md)
+- [Every subset of a finite set is finite](../../../../SetTheory/finite-sets/finiteness-of-subsets-and-ranges/finite-subset-finite.md)
 
 ## Sources
 

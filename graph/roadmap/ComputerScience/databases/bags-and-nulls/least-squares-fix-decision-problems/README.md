@@ -4,7 +4,7 @@ When both the database and its integrity constraints are input, no algorithm dec
 
 ## Idea
 
-A sum of products can express an equation between monomials. The authors’ reduction uses denials to make occurrences of the same variable agree. The aggregation constraint tests the equation, and the existence of any fix suffices for the existence of a distance-minimizing fix. The two query results instead use ground queries whose truth does not change when the rigid key values are preserved.
+A sum of products can express an equation between monomials. The authors’ reduction uses denials to make occurrences of the same variable agree. The aggregation constraint tests the equation, and the existence of any fix suffices for the existence of a distance-minimizing fix. The two query results instead use fixed Boolean queries, one always false and one always true on the given schema.
 
 The starting problem is [Hilbert’s tenth problem over the integers](../../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/hilbert-s-tenth-problem-over-a-ring.md). For its arithmetic background, the [halting set of a multi-stack machine is recursively enumerable](../../../../TheoryOfComputation/equivalence-of-models/equivalence-of-turing-machines-and-recursive-fun/re-pred-tm2-halts-on.md), and [one such set is undecidable](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/exists-not-tm2-decidable-tm2-halts-on.md). The [Davis–Putnam–Robinson–Matiyasevich theorem](../../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md) gives a polynomial representation over the natural numbers. Koenigsmann explains the passage to integer unknowns using [Lagrange’s four-square theorem](../../../../NumberTheory/quadratic-forms-sums-of-squares/sums-of-squares/lagrange-four-square-theorem.md).
 
@@ -17,6 +17,9 @@ The fixed-constraint results in the DBPL paper are different. Without aggregatio
 - [The reduction from integer Diophantine solvability](diophantine-reduction.md)
 - [Finitely many instances within the distance of a fix](bounded-instances.md)
 - [A fix implies the existence of a least-squares fix](minimum-fix.md)
+- [Cardinality of a closed integer interval](integer-interval-cardinality.md), bounding the choices for one entry.
+- [A finite dependent product of finite sets is finite](finite-dependent-product.md), combining the choices for all entries.
+- [A function on a nonempty finite set attains a minimum](finite-minimum.md), applied to square distance.
 - [The skeptical ground-query reduction](skeptical-reduction.md)
 - [The majority ground-query reduction](majority-reduction.md)
 - [Undecidability of skeptical consistent query answering](skeptical-cqa.md)

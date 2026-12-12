@@ -4,7 +4,7 @@ Let $D$ be a finite database satisfying its key constraints, with rigid primary 
 
 ## Proof sketch
 
-Start with one fix and use its square distance from $D$ as a bound. There are only finitely many instances within that bound with the same rigid data. At least one of them is a fix, so [the distance attains a minimum on that nonempty finite set of fixes](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Set/Finite/Lemmas.lean#L75 "Set.exists_min_image"); fixes outside the bound are no closer.
+Start with one fix and use its square distance from $D$ as a bound. There are only finitely many instances within that bound with the same rigid data. At least one of them is a fix, so [the distance attains a minimum on that nonempty finite set of fixes](finite-minimum.md); fixes outside the bound are no closer.
 
 ## Depends on
 
@@ -13,6 +13,7 @@ Start with one fix and use its square distance from $D$ as a bound. There are on
 ## Proof depends on
 
 - [Finitely many instances within the distance of a fix](bounded-instances.md)
+- [A function on a nonempty finite set attains a minimum](finite-minimum.md)
 
 ## Sources
 

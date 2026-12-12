@@ -4,7 +4,7 @@ Consistent query answering for least-squares fixes under skeptical semantics is 
 
 ## Proof sketch
 
-Theorem 1 invokes Proposition 2 for the skeptical ground query $\mathit{False}$. The claimed reduction is to the complement of consistent-answer membership. The linked reduction records the answer-label obligation in the printed proof.
+Theorem 1 invokes Proposition 2 for the fixed, always-false ground query $\mathit{False}$. The stated reduction is to the complement of consistent-answer membership.
 
 ## Expansion
 

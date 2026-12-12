@@ -1,10 +1,10 @@
 # The skeptical ground-query reduction
 
-For fixed flexible integrity constraints $IC$, let $\mathit{NE}(IC)$ be the databases with at least one least-squares fix. Let $\mathit{False}$ be a ground query false in every instance sharing the input database’s key values. Proposition 2 states a polynomial-time reduction from $\mathit{NE}(IC)$ to the complement of $\mathit{CQA}(\mathit{False},IC,\mathrm{Skeptical})$. Here a ground-query instance consists of a database and a proposed answer label, not just the database. Under skeptical semantics, $\mathrm{yes}$ is consistent when every least-squares fix satisfies the query; otherwise $\mathrm{no}$ is the consistent label.
+Fix a database schema, flexible integrity constraints $IC$, and a ground Boolean query $\mathit{False}$ that is false on every instance of the schema. The query is fixed independently of the input database. Let $\mathit{NE}(IC)$ be the databases with at least one least-squares fix. Proposition 2 states a polynomial-time reduction from $\mathit{NE}(IC)$ to the complement of $\mathit{CQA}(\mathit{False},IC,\mathrm{Skeptical})$. A target instance consists of a database and a proposed answer label. Under skeptical semantics, $\mathrm{yes}$ is consistent when every least-squares fix satisfies the query; otherwise $\mathrm{no}$ is the consistent label.
 
 ## Expansion
 
-The paragraph after Proposition 2 illustrates $\mathit{False}$ by testing for a key absent from the input. Appendix A.1 of the extended version uses the instance $(D,\mathrm{no})$ and asks whether there is a fix not satisfying $\mathit{False}$, but says that the answer is affirmative when the class of fixes is empty. The answer label in a proof of the reduction must be reconciled with Definition 4 and with the complement in Proposition 2. No corrected map is asserted here.
+For a relation $R$ with a numerical attribute, the authors give a fixed Boolean query whose body contains $R(\ldots,x,\ldots)$ at that attribute and the two conditions $x=1$ and $x=2$. This query is false on every instance. A proof of the displayed reduction must specify the proposed answer label and establish membership in the complement in both directions.
 
 ## Depends on
 
@@ -13,8 +13,9 @@ The paragraph after Proposition 2 illustrates $\mathit{False}$ by testing for a 
 
 ## Proof depends on
 
-The remaining proof obligation is to identify the answer label for the reduction to the complement, as described above.
+The answer-label obligation is described above.
 
 ## Sources
 
-- L. Bertossi, L. Bravo, E. Franconi and A. Lopatenko, [DBPL 2005](https://doi.org/10.1007/11601524_17), §4, Definitions 3(c) and 4, Proposition 2 and the paragraph after it, pp. 268–269; [arXiv:cs/0503032v3](https://arxiv.org/abs/cs/0503032v3), Appendix A.1, first part of the proof of Proposition 2.
+- L. Bertossi, L. Bravo, E. Franconi and A. Lopatenko, [DBPL 2005](https://doi.org/10.1007/11601524_17), §4, Definitions 3(c) and 4 and Proposition 2, pp. 268–269; [arXiv:cs/0503032v3](https://arxiv.org/abs/cs/0503032v3), Appendix A.1, proof of Proposition 2.
+- The same authors, [*The complexity and approximation of fixing numerical attributes in databases under integrity constraints*](https://doi.org/10.1016/j.is.2008.01.005), *Information Systems* (2008), §4; [authors’ text](https://www.scs.carleton.ca/~bertossi/papers/longIS07.pdf), Proposition 2 and the paragraph following its proof (the fixed false query).
