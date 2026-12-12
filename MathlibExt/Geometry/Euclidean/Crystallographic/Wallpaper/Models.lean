@@ -174,7 +174,7 @@ theorem exists_isCrystallographicGroup_conjBy {Γ : Subgroup (AffineGroup 2)}
       rw [Subgroup.mem_comap, mem_conjBy]
       change T.toAffineEquiv⁻¹ * AffineEquiv.constVAdd ℝ (E 2) (T (EuclideanSpace.single i 1)) *
         T.toAffineEquiv ∈ Γ
-      rw [inv_mul_constVAdd_mul]
+      rw [AffineEquiv.inv_mul_constVAdd_mul]
       change AffineEquiv.constVAdd ℝ (E 2) (T.symm (T (EuclideanSpace.single i 1))) ∈ Γ
       rw [LinearEquiv.symm_apply_apply]
       exact (hΓ.constVAdd_mem_iff _).2 (single_mem_intLattice i)

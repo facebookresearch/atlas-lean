@@ -17,14 +17,18 @@ This file attaches to a group `Γ` of affine maps of the plane a few properties 
 invariant under conjugation by an affine automorphism, and evaluates them on the integral models
 `MathlibExt.Geometry.Wallpaper.WallpaperType.intModel`. Together they separate the 17 models:
 
-* `HasNegLinear`, `HasOrderFourLinear`, `HasOrderThreeLinear`, `HasReflLinear`: some element has
-  linear part `-1`, of order `4`, of order `3`, or a linear reflection. These separate the point
-  groups up to the arithmetic class (`d1p`/`d1c`, `d2p`/`d2c` and `d3a`/`d3b` remain).
+* `HasLinear Q`: some element has a linear part satisfying `Q`. Taking for `Q` the point
+  reflection `IsNegId`, a map of order `4`, a map of order `3`, or a linear reflection `IsRefl`
+  separates the point groups up to the arithmetic class (`d1p`/`d1c`, `d2p`/`d2c` and `d3a`/`d3b`
+  remain).
 * `HasTrueRefl`: some element with reflection linear part is an involution (a true reflection).
 * `HasGlideOnlyRefl`: some reflection linear part is realized by no involution of `Γ`.
 * `HasPrimitiveRefl`: for some reflection linear part `A`, every translation `v` has
   `v + A v ∈ 2 Λ`, where `Λ` is the translation lattice.
 * `HasProperCoinvariantSubgroup`: all `A v - v` lie in a subgroup that misses some translation.
+
+Each property is shown to be invariant (`MathlibExt.Geometry.Wallpaper.IsConjInvariant`), and is
+evaluated on the models by explicit computations with their matrices, kept private to this file.
 
 The main result is `MathlibExt.Geometry.Wallpaper.WallpaperType.eq_of_affConj_intModel`: two
 integral models that are conjugate by an affine automorphism have the same wallpaper type.
@@ -40,24 +44,29 @@ namespace MathlibExt.Geometry.Wallpaper
 
 /-! ### Conjugation -/
 
-theorem linear_conj (φ g : AffineGroup 2) :
+/-- The linear part of a conjugate. -/
+private theorem linear_conj (φ g : AffineGroup 2) :
     (φ * g * φ⁻¹).linear = φ.linear * g.linear * φ.linear⁻¹ := by
   change AffineEquiv.linearHom (φ * g * φ⁻¹) = _
   rw [map_mul, map_mul, map_inv]
   rfl
 
-theorem linear_conj' (φ g : AffineGroup 2) :
+/-- The linear part of a conjugate, with the inverse on the left. -/
+private theorem linear_conj' (φ g : AffineGroup 2) :
     (φ⁻¹ * g * φ).linear = φ.linear⁻¹ * g.linear * φ.linear := by
   change AffineEquiv.linearHom (φ⁻¹ * g * φ) = _
   rw [map_mul, map_mul, map_inv]
   rfl
 
-theorem constVAdd_mem_conjBy {φ : AffineGroup 2} {Γ : Subgroup (AffineGroup 2)} {v : E 2} :
+/-- A translation lies in a conjugate group when the translation by the preimage of its vector
+lies in the group. -/
+private theorem constVAdd_mem_conjBy {φ : AffineGroup 2} {Γ : Subgroup (AffineGroup 2)} {v : E 2} :
     AffineEquiv.constVAdd ℝ (E 2) v ∈ conjBy φ Γ ↔
       AffineEquiv.constVAdd ℝ (E 2) (φ.linear.symm v) ∈ Γ := by
-  rw [mem_conjBy, inv_mul_constVAdd_mul]
+  rw [mem_conjBy, AffineEquiv.inv_mul_constVAdd_mul]
 
-theorem conj_mem_conjBy {φ g : AffineGroup 2} {Γ : Subgroup (AffineGroup 2)} (hg : g ∈ Γ) :
+/-- A conjugate of an element lies in the conjugate group. -/
+private theorem conj_mem_conjBy {φ g : AffineGroup 2} {Γ : Subgroup (AffineGroup 2)} (hg : g ∈ Γ) :
     φ * g * φ⁻¹ ∈ conjBy φ Γ := by
   rw [mem_conjBy]
   convert hg using 1
@@ -73,30 +82,36 @@ def IsNegId (L : E 2 ≃ₗ[ℝ] E 2) : Prop :=
 def IsRefl (L : E 2 ≃ₗ[ℝ] E 2) : Prop :=
   L ^ 2 = 1 ∧ L ≠ 1 ∧ ¬IsNegId L
 
-theorem IsNegId.conj {L : E 2 ≃ₗ[ℝ] E 2} (h : IsNegId L) (M : E 2 ≃ₗ[ℝ] E 2) :
+/-- A conjugate of `-1` is `-1`. -/
+private theorem IsNegId.conj {L : E 2 ≃ₗ[ℝ] E 2} (h : IsNegId L) (M : E 2 ≃ₗ[ℝ] E 2) :
     IsNegId (M * L * M⁻¹) := by
   intro x
   rw [mul_apply_eq_comp, mul_apply_eq_comp, h, map_neg, LinearEquiv.coe_inv,
     LinearEquiv.apply_symm_apply]
 
-theorem isNegId_conj_iff (M L : E 2 ≃ₗ[ℝ] E 2) : IsNegId (M * L * M⁻¹) ↔ IsNegId L := by
+/-- Being `-1` is invariant under conjugation. -/
+private theorem isNegId_conj_iff (M L : E 2 ≃ₗ[ℝ] E 2) : IsNegId (M * L * M⁻¹) ↔ IsNegId L := by
   refine ⟨fun h ↦ ?_, fun h ↦ h.conj M⟩
   have := h.conj M⁻¹
   rwa [show M⁻¹ * (M * L * M⁻¹) * M⁻¹⁻¹ = L by group] at this
 
-theorem isRefl_conj_iff (M L : E 2 ≃ₗ[ℝ] E 2) : IsRefl (M * L * M⁻¹) ↔ IsRefl L := by
+/-- Being a linear reflection is invariant under conjugation. -/
+private theorem isRefl_conj_iff (M L : E 2 ≃ₗ[ℝ] E 2) : IsRefl (M * L * M⁻¹) ↔ IsRefl L := by
   rw [IsRefl, IsRefl, conj_pow, conj_eq_one_iff, Ne, Ne, conj_eq_one_iff, isNegId_conj_iff]
 
-theorem intLinear_eq_one_iff (A : GL (Fin 2) ℤ) :
+/-- `intLinear A = 1` exactly when `A = 1`. -/
+private theorem intLinear_eq_one_iff (A : GL (Fin 2) ℤ) :
     intLinear A = 1 ↔ (A : Matrix (Fin 2) (Fin 2) ℤ) = 1 := by
   rw [← intLinearHom_apply, map_eq_one_iff _ intLinearHom_injective, Units.val_eq_one]
 
-theorem intLinear_pow_eq_one_iff (A : GL (Fin 2) ℤ) (k : ℕ) :
+/-- `intLinear A ^ k = 1` exactly when `A ^ k = 1`. -/
+private theorem intLinear_pow_eq_one_iff (A : GL (Fin 2) ℤ) (k : ℕ) :
     intLinear A ^ k = 1 ↔ (A : Matrix (Fin 2) (Fin 2) ℤ) ^ k = 1 := by
   rw [← intLinearHom_apply, ← map_pow, map_eq_one_iff _ intLinearHom_injective,
     ← Units.val_pow_eq_pow_val, Units.val_eq_one]
 
-theorem isNegId_intLinear_iff (A : GL (Fin 2) ℤ) :
+/-- `intLinear A` is `-1` exactly when `A = -1`. -/
+private theorem isNegId_intLinear_iff (A : GL (Fin 2) ℤ) :
     IsNegId (intLinear A) ↔ (A : Matrix (Fin 2) (Fin 2) ℤ) = -1 := by
   constructor
   · intro h
@@ -110,7 +125,8 @@ theorem isNegId_intLinear_iff (A : GL (Fin 2) ℤ) :
     rw [intLinear_apply, hA]
     fin_cases i <;> simp [Matrix.one_apply]
 
-theorem isRefl_intLinear_iff (A : GL (Fin 2) ℤ) :
+/-- `intLinear A` is a linear reflection exactly when `A` is an involution other than `±1`. -/
+private theorem isRefl_intLinear_iff (A : GL (Fin 2) ℤ) :
     IsRefl (intLinear A) ↔ (A : Matrix (Fin 2) (Fin 2) ℤ) ^ 2 = 1 ∧
       (A : Matrix (Fin 2) (Fin 2) ℤ) ≠ 1 ∧ (A : Matrix (Fin 2) (Fin 2) ℤ) ≠ -1 := by
   rw [IsRefl, intLinear_pow_eq_one_iff, Ne, intLinear_eq_one_iff, isNegId_intLinear_iff]
@@ -121,6 +137,8 @@ theorem isRefl_intLinear_iff (A : GL (Fin 2) ℤ) :
 def IsConjInvariant (I : Subgroup (AffineGroup 2) → Prop) : Prop :=
   ∀ φ Γ, I Γ → I (conjBy φ Γ)
 
+/-- A conjugation-invariant property holds for one of two affinely conjugate groups exactly when
+it holds for the other. -/
 theorem IsConjInvariant.iff {I : Subgroup (AffineGroup 2) → Prop} (hI : IsConjInvariant I)
     {Γ₁ Γ₂ : Subgroup (AffineGroup 2)} (h : AffConj Γ₁ Γ₂) : I Γ₁ ↔ I Γ₂ := by
   obtain ⟨φ, rfl⟩ := h
@@ -132,32 +150,36 @@ theorem IsConjInvariant.iff {I : Subgroup (AffineGroup 2) → Prop} (hI : IsConj
 def HasLinear (Q : (E 2 ≃ₗ[ℝ] E 2) → Prop) (Γ : Subgroup (AffineGroup 2)) : Prop :=
   ∃ g ∈ Γ, Q g.linear
 
+/-- `HasLinear Q` is invariant under conjugation when `Q` is invariant under conjugation of
+linear maps. -/
 theorem isConjInvariant_hasLinear {Q : (E 2 ≃ₗ[ℝ] E 2) → Prop}
     (hQ : ∀ M L, Q L → Q (M * L * M⁻¹)) : IsConjInvariant (HasLinear Q) := by
   rintro φ Γ ⟨g, hg, hQg⟩
   exact ⟨φ * g * φ⁻¹, conj_mem_conjBy hg, by rw [linear_conj]; exact hQ _ _ hQg⟩
 
 /-- The linear predicates used to separate the point groups. -/
-def linPred : Fin 4 → (E 2 ≃ₗ[ℝ] E 2) → Prop
+private def linPred : Fin 4 → (E 2 ≃ₗ[ℝ] E 2) → Prop
   | 0 => IsNegId
   | 1 => fun L ↦ L ^ 4 = 1 ∧ L ^ 2 ≠ 1
   | 2 => fun L ↦ L ^ 3 = 1 ∧ L ≠ 1
   | 3 => IsRefl
 
 /-- The matrix counterparts of `linPred`. -/
-def matPred : Fin 4 → Matrix (Fin 2) (Fin 2) ℤ → Prop
+private def matPred : Fin 4 → Matrix (Fin 2) (Fin 2) ℤ → Prop
   | 0 => fun M ↦ M = -1
   | 1 => fun M ↦ M ^ 4 = 1 ∧ M ^ 2 ≠ 1
   | 2 => fun M ↦ M ^ 3 = 1 ∧ M ≠ 1
   | 3 => fun M ↦ M ^ 2 = 1 ∧ M ≠ 1 ∧ M ≠ -1
 
-instance decidablePred_matPred : ∀ k, DecidablePred (matPred k)
+/-- The matrix predicates are decidable. -/
+private instance : ∀ k, DecidablePred (matPred k)
   | 0 => fun M ↦ inferInstanceAs (Decidable (M = -1))
   | 1 => fun M ↦ inferInstanceAs (Decidable (M ^ 4 = 1 ∧ M ^ 2 ≠ 1))
   | 2 => fun M ↦ inferInstanceAs (Decidable (M ^ 3 = 1 ∧ M ≠ 1))
   | 3 => fun M ↦ inferInstanceAs (Decidable (M ^ 2 = 1 ∧ M ≠ 1 ∧ M ≠ -1))
 
-theorem linPred_conj :
+/-- The predicates `linPred k` are invariant under conjugation. -/
+private theorem linPred_conj :
     ∀ (k : Fin 4) (M L : E 2 ≃ₗ[ℝ] E 2), linPred k L → linPred k (M * L * M⁻¹)
   | 0, M, _, h => IsNegId.conj h M
   | 1, M, L, h => ⟨(by rw [conj_pow, h.1, mul_one, mul_inv_cancel]),
@@ -166,7 +188,8 @@ theorem linPred_conj :
       (by rw [Ne, conj_eq_one_iff]; exact h.2)⟩
   | 3, M, L, h => (isRefl_conj_iff M L).2 h
 
-theorem linPred_intLinear : ∀ (k : Fin 4) (A : GL (Fin 2) ℤ),
+/-- `linPred k` holds for `intLinear A` exactly when `matPred k` holds for `A`. -/
+private theorem linPred_intLinear : ∀ (k : Fin 4) (A : GL (Fin 2) ℤ),
     linPred k (intLinear A) ↔ matPred k A
   | 0, A => isNegId_intLinear_iff A
   | 1, A => and_congr (intLinear_pow_eq_one_iff A 4) (not_congr (intLinear_pow_eq_one_iff A 2))
@@ -192,12 +215,14 @@ def HasProperCoinvariantSubgroup (Γ : Subgroup (AffineGroup 2)) : Prop :=
   ∃ K : AddSubgroup (E 2), (∀ g ∈ Γ, ∀ v, AffineEquiv.constVAdd ℝ (E 2) v ∈ Γ →
     g.linear v - v ∈ K) ∧ ∃ v, AffineEquiv.constVAdd ℝ (E 2) v ∈ Γ ∧ v ∉ K
 
+/-- `HasTrueRefl` is invariant under affine conjugation. -/
 theorem isConjInvariant_hasTrueRefl : IsConjInvariant HasTrueRefl := by
   rintro φ Γ ⟨g, hg, hr, hgg⟩
   refine ⟨φ * g * φ⁻¹, conj_mem_conjBy hg, by rw [linear_conj, isRefl_conj_iff]; exact hr, ?_⟩
   rw [show φ * g * φ⁻¹ * (φ * g * φ⁻¹) = φ * (g * g) * φ⁻¹ by group, hgg, mul_one,
     mul_inv_cancel]
 
+/-- `HasGlideOnlyRefl` is invariant under affine conjugation. -/
 theorem isConjInvariant_hasGlideOnlyRefl : IsConjInvariant HasGlideOnlyRefl := by
   rintro φ Γ ⟨g, hg, hr, hall⟩
   refine ⟨φ * g * φ⁻¹, conj_mem_conjBy hg, by rw [linear_conj, isRefl_conj_iff]; exact hr,
@@ -209,6 +234,7 @@ theorem isConjInvariant_hasGlideOnlyRefl : IsConjInvariant HasGlideOnlyRefl := b
   · rw [show φ⁻¹ * h * φ * (φ⁻¹ * h * φ) = φ⁻¹ * (h * h) * φ by group, hsq, mul_one,
       inv_mul_cancel]
 
+/-- `HasPrimitiveRefl` is invariant under affine conjugation. -/
 theorem isConjInvariant_hasPrimitiveRefl : IsConjInvariant HasPrimitiveRefl := by
   rintro φ Γ ⟨g, hg, hr, hall⟩
   refine ⟨φ * g * φ⁻¹, conj_mem_conjBy hg, by rw [linear_conj, isRefl_conj_iff]; exact hr,
@@ -219,6 +245,7 @@ theorem isConjInvariant_hasPrimitiveRefl : IsConjInvariant HasPrimitiveRefl := b
   rw [linear_conj, mul_apply_eq_comp, mul_apply_eq_comp, LinearEquiv.coe_inv, ← map_add,
     ← huv, map_add, LinearEquiv.apply_symm_apply]
 
+/-- `HasProperCoinvariantSubgroup` is invariant under affine conjugation. -/
 theorem isConjInvariant_hasProperCoinvariantSubgroup :
     IsConjInvariant HasProperCoinvariantSubgroup := by
   rintro φ Γ ⟨K, hK, v, hv, hvK⟩
@@ -240,56 +267,34 @@ namespace WallpaperType
 
 /-- The doubled translation part of the cocycle of `w` at a matrix: `w.glide` in determinant
 `-1` and `(0, 0)` otherwise. -/
-def glideAt (w : WallpaperType) (M : Matrix (Fin 2) (Fin 2) ℤ) : ℤ × ℤ :=
+private def glideAt (w : WallpaperType) (M : Matrix (Fin 2) (Fin 2) ℤ) : ℤ × ℤ :=
   if M 0 0 * M 1 1 - M 0 1 * M 1 0 = -1 then w.glide else (0, 0)
 
-theorem halfVec_zero : halfVec 0 0 = 0 := by
-  refine PiLp.ext (Fin.forall_fin_two.2 ⟨?_, ?_⟩) <;> simp [halfVec_apply_zero, halfVec_apply_one]
-
-theorem halfVec_eq_zero_iff {a b : ℤ} : halfVec a b = 0 ↔ a = 0 ∧ b = 0 := by
-  constructor
-  · intro h
-    have h0 := congrArg (· 0) h
-    have h1 := congrArg (· 1) h
-    exact ⟨by simpa [halfVec_apply_zero] using h0, by simpa [halfVec_apply_one] using h1⟩
-  · rintro ⟨rfl, rfl⟩
-    exact halfVec_zero
-
-theorem halfVec_inj {a b c d : ℤ} : halfVec a b = halfVec c d ↔ a = c ∧ b = d := by
-  rw [← sub_eq_zero, halfVec_sub, halfVec_eq_zero_iff, sub_eq_zero, sub_eq_zero]
-
-theorem eq_halfVec_of_mem {v : E 2} (hv : v ∈ intLattice) :
-    ∃ a b : ℤ, v = halfVec (2 * a) (2 * b) := by
-  obtain ⟨a, ha⟩ := hv 0
-  obtain ⟨b, hb⟩ := hv 1
-  refine ⟨a, b, PiLp.ext (Fin.forall_fin_two.2 ⟨?_, ?_⟩)⟩
-  · rw [halfVec_apply_zero, ha]
-    push_cast
-    ring
-  · rw [halfVec_apply_one, hb]
-    push_cast
-    ring
-
-theorem cocycle_eq (w : WallpaperType) (A : GL (Fin 2) ℤ) :
+/-- The cocycle of `w` in terms of `glideAt`. -/
+private theorem cocycle_eq (w : WallpaperType) (A : GL (Fin 2) ℤ) :
     w.cocycle A = halfVec (w.glideAt A).1 (w.glideAt A).2 := by
   rw [cocycle, glideCocycle, glideAt, Matrix.det_fin_two]
   split_ifs
   · rfl
   · exact halfVec_zero.symm
 
-theorem exists_gl_of_sq_eq_one {M : Matrix (Fin 2) (Fin 2) ℤ} (h : M ^ 2 = 1) :
+/-- An integer involution is invertible. -/
+private theorem exists_gl_of_sq_eq_one {M : Matrix (Fin 2) (Fin 2) ℤ} (h : M ^ 2 = 1) :
     ∃ A : GL (Fin 2) ℤ, (A : Matrix (Fin 2) (Fin 2) ℤ) = M := by
   rw [sq] at h
   exact ⟨⟨M, M, h, h⟩, rfl⟩
 
-theorem affOfInt_halfVec_mem (w : WallpaperType) {A : GL (Fin 2) ℤ}
+/-- The elements of an integral model with a given matrix of its point group. -/
+private theorem affOfInt_halfVec_mem (w : WallpaperType) {A : GL (Fin 2) ℤ}
     (hA : (A : Matrix (Fin 2) (Fin 2) ℤ) ∈ w.pointGroupClass.elements) (i j : ℤ) :
     affOfInt A (halfVec ((w.glideAt A).1 + 2 * i) ((w.glideAt A).2 + 2 * j)) ∈ w.intModel :=
   affOfInt_mem_cocycleGroup.2 ⟨hA, by
     rw [cocycle_eq, halfVec_sub]
     exact halfVec_mem_intLattice ⟨i, by ring⟩ ⟨j, by ring⟩⟩
 
-theorem exists_of_mem_intModel {w : WallpaperType} {g : AffineGroup 2} (hg : g ∈ w.intModel) :
+/-- Every element of an integral model has the form of `affOfInt_halfVec_mem`. -/
+private theorem exists_of_mem_intModel {w : WallpaperType} {g : AffineGroup 2}
+    (hg : g ∈ w.intModel) :
     ∃ A : GL (Fin 2) ℤ, (A : Matrix (Fin 2) (Fin 2) ℤ) ∈ w.pointGroupClass.elements ∧
       ∃ i j : ℤ,
         g = affOfInt A (halfVec ((w.glideAt A).1 + 2 * i) ((w.glideAt A).2 + 2 * j)) := by
@@ -298,7 +303,8 @@ theorem exists_of_mem_intModel {w : WallpaperType} {g : AffineGroup 2} (hg : g �
   refine ⟨A, hA, i, j, ?_⟩
   rw [cocycle_eq, halfVec_add]
 
-theorem affOfInt_mul_self_eq_one {A : GL (Fin 2) ℤ} {p q : ℤ} :
+/-- When an integral affine map with half-integer translation part is an involution. -/
+private theorem affOfInt_mul_self_eq_one {A : GL (Fin 2) ℤ} {p q : ℤ} :
     affOfInt A (halfVec p q) * affOfInt A (halfVec p q) = 1 ↔ A * A = 1 ∧
       (p + ((A : Matrix (Fin 2) (Fin 2) ℤ) 0 0 * p +
           (A : Matrix (Fin 2) (Fin 2) ℤ) 0 1 * q) = 0 ∧
@@ -312,13 +318,15 @@ theorem affOfInt_mul_self_eq_one {A : GL (Fin 2) ℤ} {p q : ℤ} :
   · rintro ⟨hA, hv⟩
     rw [hA, halfVec_eq_zero_iff.2 hv]
 
-theorem constVAdd_mem_intModel_iff (w : WallpaperType) (v : E 2) :
+/-- The translations of an integral model are exactly `ℤ²`. -/
+private theorem constVAdd_mem_intModel_iff (w : WallpaperType) (v : E 2) :
     AffineEquiv.constVAdd ℝ (E 2) v ∈ w.intModel ↔ v ∈ intLattice :=
   w.isIntegralGroup_intModel.constVAdd_mem_iff v
 
 /-! ### Values of the invariants -/
 
-theorem hasLinear_intModel_iff (w : WallpaperType) (k : Fin 4) :
+/-- `HasLinear (linPred k)` on an integral model, read off its matrices. -/
+private theorem hasLinear_intModel_iff (w : WallpaperType) (k : Fin 4) :
     HasLinear (linPred k) w.intModel ↔ ∃ M ∈ w.pointGroupClass.elements, matPred k M := by
   constructor
   · rintro ⟨g, hg, hQ⟩
@@ -339,12 +347,13 @@ theorem hasLinear_intModel_iff (w : WallpaperType) (k : Fin 4) :
     exact hQ
 
 /-- The point-group signature of a class: which of the four linear predicates it realizes. -/
-def _root_.MathlibExt.Geometry.Wallpaper.PointGroupClass.sig (c : PointGroupClass) :
+private def _root_.MathlibExt.Geometry.Wallpaper.PointGroupClass.sig (c : PointGroupClass) :
     Bool × Bool × Bool × Bool :=
   (decide (∃ M ∈ c.elements, matPred 0 M), decide (∃ M ∈ c.elements, matPred 1 M),
     decide (∃ M ∈ c.elements, matPred 2 M), decide (∃ M ∈ c.elements, matPred 3 M))
 
-theorem sig_eq_of_affConj {w w' : WallpaperType} (h : AffConj w.intModel w'.intModel) :
+/-- Affinely conjugate integral models have the same point-group signature. -/
+private theorem sig_eq_of_affConj {w w' : WallpaperType} (h : AffConj w.intModel w'.intModel) :
     w.pointGroupClass.sig = w'.pointGroupClass.sig := by
   have H : ∀ k, (∃ M ∈ w.pointGroupClass.elements, matPred k M) ↔
       ∃ M ∈ w'.pointGroupClass.elements, matPred k M := fun k ↦ by
@@ -353,7 +362,8 @@ theorem sig_eq_of_affConj {w w' : WallpaperType} (h : AffConj w.intModel w'.intM
   simp only [PointGroupClass.sig, Prod.mk.injEq, decide_eq_decide]
   exact ⟨H 0, H 1, H 2, H 3⟩
 
-theorem hasTrueRefl_of (w : WallpaperType) (M : Matrix (Fin 2) (Fin 2) ℤ)
+/-- A criterion for `HasTrueRefl` on an integral model. -/
+private theorem hasTrueRefl_of (w : WallpaperType) (M : Matrix (Fin 2) (Fin 2) ℤ)
     (hM : M ∈ w.pointGroupClass.elements) (h2 : M ^ 2 = 1) (h1 : M ≠ 1) (hn : M ≠ -1) (i j : ℤ)
     (h : ((w.glideAt M).1 + 2 * i) + (M 0 0 * ((w.glideAt M).1 + 2 * i) +
         M 0 1 * ((w.glideAt M).2 + 2 * j)) = 0 ∧
@@ -367,7 +377,8 @@ theorem hasTrueRefl_of (w : WallpaperType) (M : Matrix (Fin 2) (Fin 2) ℤ)
   · rw [affOfInt_mul_self_eq_one]
     exact ⟨Units.ext (by rw [Units.val_mul, Units.val_one, ← sq]; exact h2), h⟩
 
-theorem not_hasTrueRefl_of (w : WallpaperType) (L : List (Matrix (Fin 2) (Fin 2) ℤ))
+/-- A criterion for the failure of `HasTrueRefl` on an integral model. -/
+private theorem not_hasTrueRefl_of (w : WallpaperType) (L : List (Matrix (Fin 2) (Fin 2) ℤ))
     (hL : ∀ M ∈ w.pointGroupClass.elements, M ^ 2 = 1 → M ≠ 1 → M ≠ -1 → M ∈ L)
     (h : ∀ M ∈ L, ∀ i j : ℤ, ¬(((w.glideAt M).1 + 2 * i) + (M 0 0 * ((w.glideAt M).1 + 2 * i) +
         M 0 1 * ((w.glideAt M).2 + 2 * j)) = 0 ∧
@@ -380,7 +391,8 @@ theorem not_hasTrueRefl_of (w : WallpaperType) (L : List (Matrix (Fin 2) (Fin 2)
   rw [affOfInt_mul_self_eq_one] at hsq
   exact h _ (hL _ hA hr.1 hr.2.1 hr.2.2) i j hsq.2
 
-theorem hasGlideOnlyRefl_of (w : WallpaperType) (M : Matrix (Fin 2) (Fin 2) ℤ)
+/-- A criterion for `HasGlideOnlyRefl` on an integral model. -/
+private theorem hasGlideOnlyRefl_of (w : WallpaperType) (M : Matrix (Fin 2) (Fin 2) ℤ)
     (hM : M ∈ w.pointGroupClass.elements) (h2 : M ^ 2 = 1) (h1 : M ≠ 1) (hn : M ≠ -1)
     (h : ∀ i j : ℤ, ¬(((w.glideAt M).1 + 2 * i) + (M 0 0 * ((w.glideAt M).1 + 2 * i) +
         M 0 1 * ((w.glideAt M).2 + 2 * j)) = 0 ∧
@@ -397,7 +409,8 @@ theorem hasGlideOnlyRefl_of (w : WallpaperType) (M : Matrix (Fin 2) (Fin 2) ℤ)
     rw [affOfInt_mul_self_eq_one] at hsq
     exact h i j hsq.2
 
-theorem not_hasGlideOnlyRefl_of (w : WallpaperType) (hw : w.glide = (0, 0)) :
+/-- A split integral model has no glide-only reflection. -/
+private theorem not_hasGlideOnlyRefl_of (w : WallpaperType) (hw : w.glide = (0, 0)) :
     ¬HasGlideOnlyRefl w.intModel := by
   rintro ⟨g, hg, hr, hall⟩
   obtain ⟨A, hA, n, -, rfl⟩ := mem_cocycleGroup.1 hg
@@ -412,7 +425,8 @@ theorem not_hasGlideOnlyRefl_of (w : WallpaperType) (hw : w.glide = (0, 0)) :
     exact zero_mem _
   · rw [affOfInt_mul, hAA, map_zero, add_zero, affOfInt_one_zero]
 
-theorem hasPrimitiveRefl_of (w : WallpaperType) (M : Matrix (Fin 2) (Fin 2) ℤ)
+/-- A criterion for `HasPrimitiveRefl` on an integral model. -/
+private theorem hasPrimitiveRefl_of (w : WallpaperType) (M : Matrix (Fin 2) (Fin 2) ℤ)
     (hM : M ∈ w.pointGroupClass.elements) (h2 : M ^ 2 = 1) (h1 : M ≠ 1) (hn : M ≠ -1)
     (he : Even (1 + M 0 0) ∧ Even (M 0 1) ∧ Even (M 1 0) ∧ Even (1 + M 1 1)) :
     HasPrimitiveRefl w.intModel := by
@@ -431,7 +445,8 @@ theorem hasPrimitiveRefl_of (w : WallpaperType) (M : Matrix (Fin 2) (Fin 2) ℤ)
       · linear_combination (2 * a) * hr₁ + (2 * b) * hr₂
       · linear_combination (2 * a) * hr₃ + (2 * b) * hr₄
 
-theorem not_hasPrimitiveRefl_of (w : WallpaperType)
+/-- A criterion for the failure of `HasPrimitiveRefl` on an integral model. -/
+private theorem not_hasPrimitiveRefl_of (w : WallpaperType)
     (h : ∀ M ∈ w.pointGroupClass.elements, M ^ 2 = 1 → M ≠ 1 → M ≠ -1 →
       ¬(Even (1 + M 0 0) ∧ Even (M 1 0))) :
     ¬HasPrimitiveRefl w.intModel := by
@@ -447,7 +462,7 @@ theorem not_hasPrimitiveRefl_of (w : WallpaperType)
   exact h _ hA hr.1 hr.2.1 hr.2.2 ⟨⟨a, by omega⟩, ⟨b, by omega⟩⟩
 
 /-- The integer vectors `(a, b)` with `3 ∣ a + b`. -/
-def triLattice : AddSubgroup (E 2) where
+private def triLattice : AddSubgroup (E 2) where
   carrier := {v | v ∈ intLattice ∧ ∃ k : ℤ, v 0 + v 1 = 3 * k}
   add_mem' := by
     rintro v w ⟨hv, k, hk⟩ ⟨hw, l, hl⟩
@@ -463,7 +478,8 @@ def triLattice : AddSubgroup (E 2) where
     push_cast
     linarith
 
-theorem halfVec_two_mul_mem_triLattice {x y : ℤ} (h : 3 ∣ x + y) :
+/-- `(x, y)` lies in `triLattice` when `3 ∣ x + y`. -/
+private theorem halfVec_two_mul_mem_triLattice {x y : ℤ} (h : 3 ∣ x + y) :
     halfVec (2 * x) (2 * y) ∈ triLattice := by
   obtain ⟨k, hk⟩ := h
   refine ⟨halfVec_mem_intLattice (even_two_mul _) (even_two_mul _), k, ?_⟩
@@ -472,7 +488,8 @@ theorem halfVec_two_mul_mem_triLattice {x y : ℤ} (h : 3 ∣ x + y) :
   push_cast at this ⊢
   linarith
 
-theorem hasProperCoinvariantSubgroup_of (w : WallpaperType)
+/-- A criterion for `HasProperCoinvariantSubgroup` on an integral model. -/
+private theorem hasProperCoinvariantSubgroup_of (w : WallpaperType)
     (h : ∀ M ∈ w.pointGroupClass.elements, 3 ∣ M 0 0 + M 1 0 - 1 ∧ 3 ∣ M 0 1 + M 1 1 - 1) :
     HasProperCoinvariantSubgroup w.intModel := by
   refine ⟨triLattice, fun g hg v hv ↦ ?_, halfVec 2 0, ?_, ?_⟩
@@ -501,7 +518,9 @@ theorem hasProperCoinvariantSubgroup_of (w : WallpaperType)
     have h1 : (1 : ℤ) = 3 * k := by exact_mod_cast this
     omega
 
-theorem not_hasProperCoinvariantSubgroup_of (w : WallpaperType) {A B : GL (Fin 2) ℤ}
+/-- An integral model containing `[[0, -1], [-1, 0]]` and `[[0, -1], [1, -1]]` has no proper
+coinvariant subgroup. -/
+private theorem not_hasProperCoinvariantSubgroup_of (w : WallpaperType) {A B : GL (Fin 2) ℤ}
     (hA : (A : Matrix (Fin 2) (Fin 2) ℤ) = !![0, -1; -1, 0])
     (hB : (B : Matrix (Fin 2) (Fin 2) ℤ) = !![0, -1; 1, -1])
     (hAm : (A : Matrix (Fin 2) (Fin 2) ℤ) ∈ w.pointGroupClass.elements)

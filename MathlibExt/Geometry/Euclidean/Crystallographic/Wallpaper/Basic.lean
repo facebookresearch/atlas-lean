@@ -25,7 +25,8 @@ groups.
 * `isCrystallographicGroup_iff`: `IsCrystallographicGroup G` holds if and only if `G` is
   crystallographic in the sense of `AffineIsometryEquiv.IsCrystallographic`.
 * `affinelyEquivalent_iff_image_eq`: two groups of isometries are affinely equivalent exactly when
-  conjugation by an affine automorphism maps the affine maps of one onto those of the other;
+  conjugation by an affine automorphism maps the affine maps of one
+  (`MathlibExt.Geometry.Wallpaper.toAff`) onto those of the other;
   hence `AffinelyEquivalent` is reflexive, symmetric and transitive
   (`affinelyEquivalent_equivalence`).
 * `crystallographicCount_eq_of_classification`: if finitely many crystallographic groups are
@@ -94,30 +95,60 @@ theorem isCrystallographicGroup_iff (G : Subgroup (EuclideanIsom d)) :
 
 /-! ### Affine equivalence -/
 
-/-- The affine maps of a group of isometries. -/
-def affineMaps (G : Subgroup (EuclideanIsom d)) : Set (AffineGroup d) :=
-  {h | ∃ g ∈ G, h = g.toAffineEquiv}
+end MathlibExt.Geometry.CrystallographicShared
+
+namespace MathlibExt.Geometry.Wallpaper
+
+open MathlibExt.Geometry.CrystallographicShared
+
+variable {d : ℕ}
+
+/-- The affine map of an isometry, as a group homomorphism. -/
+def toAffHom : EuclideanIsom d →* AffineGroup d where
+  toFun g := g.toAffineEquiv
+  map_one' := rfl
+  map_mul' _ _ := rfl
+
+/-- The group of affine maps of a group of isometries. -/
+noncomputable def toAff (G : Subgroup (EuclideanIsom d)) : Subgroup (AffineGroup d) :=
+  G.map toAffHom
+
+end MathlibExt.Geometry.Wallpaper
+
+namespace MathlibExt.Geometry.CrystallographicShared
+
+variable {d : ℕ}
 
 /-- Two groups of isometries are affinely equivalent exactly when conjugation by some affine
 automorphism maps the affine maps of the first onto those of the second. -/
 theorem affinelyEquivalent_iff_image_eq {G₁ G₂ : Subgroup (EuclideanIsom d)} :
     AffinelyEquivalent G₁ G₂ ↔
-      ∃ φ : AffineGroup d, (fun h ↦ φ * h * φ⁻¹) '' affineMaps G₁ = affineMaps G₂ := by
+      ∃ φ : AffineGroup d, (fun h ↦ φ * h * φ⁻¹) '' (Wallpaper.toAff G₁ : Set (AffineGroup d)) =
+        Wallpaper.toAff G₂ := by
   refine exists_congr fun φ ↦ ?_
   have : {h : AffineGroup d | ∃ g ∈ G₁, h = φ * g.toAffineEquiv * φ⁻¹} =
-      (fun h ↦ φ * h * φ⁻¹) '' affineMaps G₁ := by
+      (fun h ↦ φ * h * φ⁻¹) '' (Wallpaper.toAff G₁ : Set (AffineGroup d)) := by
     ext h
     constructor
     · rintro ⟨g, hg, rfl⟩
       exact ⟨g.toAffineEquiv, ⟨g, hg, rfl⟩, rfl⟩
     · rintro ⟨_, ⟨g, hg, rfl⟩, rfl⟩
       exact ⟨g, hg, rfl⟩
-  rw [this]
-  rfl
+  have h₂ : {h : AffineGroup d | ∃ g ∈ G₂, h = g.toAffineEquiv} =
+      (Wallpaper.toAff G₂ : Set (AffineGroup d)) := by
+    ext h
+    constructor
+    · rintro ⟨g, hg, rfl⟩
+      exact ⟨g, hg, rfl⟩
+    · rintro ⟨g, hg, rfl⟩
+      exact ⟨g, hg, rfl⟩
+  rw [this, ← h₂]
 
+/-- Affine equivalence is reflexive. -/
 theorem affinelyEquivalent_refl (G : Subgroup (EuclideanIsom d)) : AffinelyEquivalent G G :=
   affinelyEquivalent_iff_image_eq.2 ⟨1, by simp⟩
 
+/-- Affine equivalence is symmetric. -/
 theorem AffinelyEquivalent.symm {G₁ G₂ : Subgroup (EuclideanIsom d)}
     (h : AffinelyEquivalent G₁ G₂) : AffinelyEquivalent G₂ G₁ := by
   obtain ⟨φ, hφ⟩ := affinelyEquivalent_iff_image_eq.1 h
@@ -125,6 +156,7 @@ theorem AffinelyEquivalent.symm {G₁ G₂ : Subgroup (EuclideanIsom d)}
   rw [← hφ, Set.image_image]
   simp [mul_assoc]
 
+/-- Affine equivalence is transitive. -/
 theorem AffinelyEquivalent.trans {G₁ G₂ G₃ : Subgroup (EuclideanIsom d)}
     (h₁₂ : AffinelyEquivalent G₁ G₂) (h₂₃ : AffinelyEquivalent G₂ G₃) :
     AffinelyEquivalent G₁ G₃ := by
