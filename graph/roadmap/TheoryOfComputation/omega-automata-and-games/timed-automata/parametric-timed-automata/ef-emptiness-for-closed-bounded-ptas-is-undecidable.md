@@ -2,9 +2,13 @@
 
 Requiring every guard and invariant to be non-strict does not recover decidability.
 
-**Theorem.** The EF-emptiness problem is undecidable for closed bounded PTAs. Automata, valuations and EF-emptiness are as in [parametric timed automata](parametric-timed-automata.md).
+**Theorem.** The EF-emptiness problem is undecidable for bounded PTAs whose guards and invariants use only non-strict inequalities, with the single parameter ranging over $[0, 1]$. Automata, valuations and EF-emptiness are as in [parametric timed automata](parametric-timed-automata.md).
 
-The encoding behind the bounded case uses non-strict inequalities almost everywhere; the source replaces its two strict ones by constructions whose extra behaviour at the boundary valuations cannot reach a target location.
+This is the source's "closed bounded PTA" in the sense of its Section 3, a parametric timed automaton using only non-strict inequalities, which differs from the folder page's Definition 2.7, where a bounded automaton is one whose parameters range over closed intervals. The source's proof ends by observing that all its gadgets use non-strict inequalities.
+
+## Expansion
+
+The source's proof is a new construction, not a corollary of the bounded case: the initial guard is dropped, the strict test on one clock becomes a non-strict test on another under an equality, and a final gadget excludes the degenerate parameter value $0$ without any strict inequality, which the source calls the cornerstone of the proof. Those gadgets are in the source's figures, so this breakdown does not state them; a page for the rewritten gadgets, and a page for the argument excluding the degenerate value, are what this result needs to rest on fully.
 
 ## Depends on
 
