@@ -23,8 +23,9 @@ different lifts are retained even when projection to the subspace is many-to-one
 ## References
 
 * A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's
-  online edition, §1.3, Exercise 32, printed p. 82. For the motivating surjection from a CW
-  one-skeleton, see §1.1, Exercise 18(b), printed p. 39.
+  online edition, §1.3, Exercise 32, printed p. 82: connected CW complexes with each open cell
+  upstairs projecting homeomorphically onto a cell downstairs. For the motivating surjection
+  from a CW one-skeleton, see §1.1, Exercise 18(b), printed p. 39.
 -/
 
 noncomputable section
@@ -85,8 +86,9 @@ group at one chosen point of $A$. Then the full inverse image $p^{-1}(A)$ is pat
 
 Source: Posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition,
-§1.3, Exercise 32, printed p. 82, for restriction to the one-skeleton of cellular coverings.
-This preimage criterion with an explicit fundamental-group surjection is derived here. -/
+§1.3, Exercise 32, printed p. 82, for connected CW covers whose open cells project
+homeomorphically onto base cells. The full-preimage criterion under an explicit surjection
+on fundamental groups is derived here. -/
 public theorem pathConnected_preimage [PreconnectedSpace X] [PathConnectedSpace A]
     [PathConnectedSpace E] : PathConnectedSpace (p ⁻¹' A) := by
   obtain ⟨m, hm⟩ := hp.surjective a.val
@@ -235,8 +237,9 @@ the deck group of the full preimage over $A$. The original cover need not be reg
 
 Source: Posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition,
-§1.3, Exercise 32(c), printed p. 82, for cellular coverings restricted to the one-skeleton.
-The criterion for an arbitrary subspace under the stated hypotheses is derived here. -/
+§1.3, Exercise 32(c), printed p. 82, for restriction to the one-skeleton of a connected CW
+cover whose open cells project homeomorphically onto base cells. The criterion for the full
+preimage of an arbitrary subspace under the stated hypotheses is derived here. -/
 public def deckEquiv : deck p ≃* deck (A.restrictPreimage p) :=
   MulEquiv.ofBijective (restrictDeck A p) (deckBij a hs hp)
 
@@ -291,8 +294,9 @@ the restriction is transitive on each restricted fiber.
 
 Source: Posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition,
-§1.3, Exercise 32(b), printed p. 82, for cellular coverings over the one-skeleton. The detection
-criterion under an explicit fundamental-group surjectivity assumption is derived here. -/
+§1.3, Exercise 32(b), printed p. 82, for the one-skeleton of a connected CW cover whose open
+cells project homeomorphically onto base cells. The detection criterion under an explicit
+fundamental-group surjectivity assumption is derived here. -/
 public theorem regular_iff : (∀ v w : E, p v = p w → ∃ d : deck p, d • v = w) ↔
     ∀ v w : p ⁻¹' A, A.restrictPreimage p v = A.restrictPreimage p w →
       ∃ d : deck (A.restrictPreimage p), d • v = w := by
