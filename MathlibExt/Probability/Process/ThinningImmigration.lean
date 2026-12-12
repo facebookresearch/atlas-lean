@@ -9,6 +9,7 @@ module
 
 public import MathlibExt.Probability.Distributions.BinomialThinning
 public import MathlibExt.Probability.ProbabilityGeneratingFunction
+public import MathlibExt.Probability.Process.ImmigrationDeath
 import MathlibExt.Analysis.SpecificLimits.PowerSeriesCoeffEqOfAgreeOnReciprocals
 import Mathlib.Probability.Kernel.Composition.IntegralCompProd
 import Mathlib.Analysis.SpecificLimits.Normed
@@ -109,18 +110,19 @@ theorem pgf_thinPoissonImmigration (p : I) (a : ℝ≥0) (μ : Measure ℕ) [IsP
 private theorem mul_mem {x y : ℝ} (hx : x ∈ Icc 0 1) (hy : y ∈ Icc 0 1) : x * y ∈ Icc 0 1 :=
   ⟨mul_nonneg hx.1 hy.1, (mul_le_mul_of_nonneg_right hx.2 hy.1).trans (by simpa using hy.2)⟩
 
+private theorem summable_mass_pow (ρ : Measure ℕ) [IsProbabilityMeasure ρ] (x : ℝ) (hx : |x| < 1) :
+    Summable (fun n : ℕ => ρ.real {n} * x ^ n) := by
+  apply Summable.of_norm_bounded (summable_geometric_of_lt_one (abs_nonneg x) hx)
+  intro n
+  rw [Real.norm_eq_abs, abs_mul, abs_pow, abs_of_nonneg measureReal_nonneg]
+  exact mul_le_of_le_one_left (by positivity) (by simp)
+
 open MathlibExt.Analysis.SpecificLimits.PowerSeriesCoeffEqOfAgreeOnReciprocalsWanted in
 private theorem measure_eq_of_pgf (μ ν : Measure ℕ) [IsProbabilityMeasure μ]
     [IsProbabilityMeasure ν] (h : ∀ u ∈ Icc (0 : ℝ) 1, pgf id μ (1 - u) = pgf id ν (1 - u)) :
     μ = ν := by
-  have hs (ρ : Measure ℕ) [IsProbabilityMeasure ρ] (x : ℝ) (hx : |x| < 1) :
-      Summable (fun n : ℕ => ρ.real {n} * x ^ n) := by
-    apply Summable.of_norm_bounded (summable_geometric_of_lt_one (abs_nonneg x) hx)
-    intro n
-    rw [Real.norm_eq_abs, abs_mul, abs_pow, abs_of_nonneg measureReal_nonneg]
-    exact mul_le_of_le_one_left (by positivity) (by simp)
   have he := coeff_eq_of_tsum_eq_on_inv_nat_add_two
-    (fun n => μ.real {n}) (fun n => ν.real {n}) (hs μ) (hs ν) (fun n => by
+    (fun n => μ.real {n}) (fun n => ν.real {n}) (summable_mass_pow μ) (summable_mass_pow ν) (fun n => by
       let x : ℝ := 1 / (n + 2)
       have hx : x ∈ Icc (0 : ℝ) 1 := ⟨by dsimp [x]; positivity, by
         dsimp [x]; rw [div_le_one (by positivity)]; linarith [Nat.cast_nonneg (α := ℝ) n]⟩
@@ -202,5 +204,45 @@ theorem thinPoissonImmigration_fixed_iff (p : I) (a r : ℝ≥0) (μ : Measure �
   rw [poisson_pgf, Real.exp_neg]
   apply (eq_div_iff (Real.exp_ne_zero _)).2 at hf
   simpa using hf
+
+open MathlibExt.Analysis.SpecificLimits.PowerSeriesCoeffEqOfAgreeOnReciprocalsWanted in
+/-- In the constant-rate immigration–death transition from a deterministic count `m`, binomial
+survival and independent Poisson immigration give exactly the transition weights solving the
+forward equations. Here `κ,γ,t ≥ 0`, the retention probability is `p = exp(-γt)`, and the
+immigrant mean is `a = (κ/γ)(1-p)`. At `γ = 0` the equality concerns the totalized weights
+(`κ/0 = 0`); the immigration–death interpretation uses `γ > 0`.
+
+Sources: derived here from the generating function of the immigration–death transition weights;
+Cloez et al., §4.1, https://doi.org/10.1051/proc/201760225. -/
+theorem thinPoissonImmigration_dirac_real_singleton (κ γ t : ℝ≥0) (m n : ℕ) (p : I) (a : ℝ≥0)
+    (hp : (p : ℝ) = exp (-(γ * t : ℝ))) (ha : (a : ℝ) = κ / (γ : ℝ) * (1 - (p : ℝ))) :
+    (thinPoissonImmigration p a (Measure.dirac m)).real {n} = immigrationDeathLaw κ γ m t n := by
+  let μ := thinPoissonImmigration p a (Measure.dirac m)
+  have hw (x : ℝ) : HasSum (fun j => immigrationDeathLaw κ γ m t j * x ^ j)
+      ((1 + (x - 1) * exp (-(γ * t : ℝ))) ^ m *
+        exp (κ / (γ : ℝ) * (x - 1) * (1 - exp (-(γ * t : ℝ))))) := by
+    rw [← Complex.hasSum_ofReal]
+    convert hasSum_immigrationDeathLaw_mul_pow κ γ m t x using 1
+    · funext j; push_cast; ring
+    · push_cast; ring
+  refine coeff_eq_of_tsum_eq_on_inv_nat_add_two
+    (fun j => μ.real {j}) (immigrationDeathLaw κ γ m t) (summable_mass_pow μ)
+    (fun x _ => (hw x).summable) ?_ n
+  intro j
+  let x : ℝ := 1 / (j + 2)
+  have hx : x ∈ Icc (0 : ℝ) 1 := ⟨by dsimp [x]; positivity, by
+    dsimp [x]; rw [div_le_one (by positivity)]; linarith [Nat.cast_nonneg (α := ℝ) j]⟩
+  have hG := pgf_thinPoissonImmigration p a (Measure.dirac m)
+    (u := 1 - x) ⟨sub_nonneg.mpr hx.2, by linarith [hx.1]⟩
+  rw [sub_sub_cancel] at hG
+  change (∑' k, μ.real {k} * x ^ k) = _
+  have hi := integrable_pow_of_abs_le_one (μ := μ) measurable_id
+    ((abs_of_nonneg hx.1).trans_le hx.2)
+  have he : pgf id μ x = ∑' k, μ.real {k} * x ^ k := integral_countable hi
+  rw [← he, (hw x).tsum_eq]
+  change pgf id (thinPoissonImmigration p a (Measure.dirac m)) x = _
+  rw [hG, pgf, integral_dirac (by fun_prop)]
+  simp only [id_eq, ha, hp]
+  congr 2 <;> ring
 
 end ProbabilityTheory

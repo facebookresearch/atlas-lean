@@ -72,7 +72,8 @@ positive degradation rate `σ` of the cycle.
 
 Sources: Cloez et al., §4.1, https://doi.org/10.1051/proc/201760225. -/
 noncomputable def survival (c : ReplicatingCellCycle) (t : ℝ≥0) : I :=
-  ⟨exp (-(t * c.degradation : ℝ)), (exp_pos _).le, exp_le_one_iff.mpr (neg_nonpos.mpr (by positivity))⟩
+  ⟨exp (-(t * c.degradation : ℝ)), (exp_pos _).le,
+    exp_le_one_iff.mpr (neg_nonpos.mpr (by positivity))⟩
 
 /-- Mean number `(k/σ)(1-exp(-tσ))` of surviving immigrants from constant-rate transcription
 at `k ≥ 0` over `t ≥ 0` with independent degradation of rate `σ > 0`.
@@ -143,7 +144,8 @@ private theorem law_eq (c : ReplicatingCellCycle) (s : ℝ≥0) (μ : Measure �
 private theorem daughter_eq (c : ReplicatingCellCycle) (μ : Measure ℕ) [IsProbabilityMeasure μ] :
     c.daughterLaw μ = thinPoissonImmigration (halfRetention * survival c c.division)
       (unitInterval.toNNReal halfRetention * arrivals c c.division) μ := by
-  rw [daughterLaw, law_eq, ← add_zero (unitInterval.toNNReal halfRetention * _), ← thinPoissonImmigration_comp]
+  rw [daughterLaw, law_eq, ← add_zero (unitInterval.toNNReal halfRetention * _),
+    ← thinPoissonImmigration_comp]
   unfold thinPoissonImmigration
   rw [poissonMeasure_zero]
   unfold binomialThinning
@@ -197,14 +199,17 @@ private theorem parameter_eq (c : ReplicatingCellCycle) (s : ℝ≥0) :
     rw [← he]; linarith [(survival c c.division).2.2]
   simp only [NNReal.coe_add, NNReal.coe_mul, unitInterval.coe_toNNReal, coe_newborn, arrivals,
     recruits, NNReal.coe_div, unitInterval.coe_symm_eq, mrnaMean, he, NNReal.coe_sub hd, hv]
+  have alg (b u v w z : ℝ) (h : 2 - v ≠ 0) :
+      u * ((b * (1 - v) + b * (1 - w)) / (2 - v)) + (b * (1 - u) + b * (1 - z)) =
+        b * (1 - u * w / (2 - v) + (1 - z)) := by
+    field_simp
+    ring
   by_cases h : c.replication ≤ s
   · rw [ite_eq_left h, NNReal.coe_sub h]
-    field_simp [den.ne', (ne_of_gt (by exact_mod_cast c.degradation_pos : 0 < (c.degradation : ℝ)))]
-    ring
+    exact alg _ _ _ _ _ den.ne'
   · simp only [ite_eq_right h, tsub_eq_zero_of_le (le_of_not_ge h), NNReal.coe_zero, zero_mul,
       neg_zero, exp_zero]
-    field_simp [den.ne', (ne_of_gt (by exact_mod_cast c.degradation_pos : 0 < (c.degradation : ℝ)))]
-    ring
+    simpa only [sub_self, mul_zero, add_zero] using alg _ _ _ _ 1 den.ne'
 
 /-- **Poisson mRNA number across the cell cycle.** For per-copy transcription `λ ≥ 0`,
 independent degradation `σ > 0` and `0 < R < D`, there exists a unique invariant newborn count
@@ -243,7 +248,8 @@ private theorem mean_before (c : ReplicatingCellCycle) {t : ℝ} (ht : 0 ≤ t)
   have he : exp (-((t + c.division - c.replication) * c.degradation)) =
       exp (-(((c.division : ℝ) - c.replication) * c.degradation)) * exp (-(t * c.degradation)) := by
     rw [← exp_add]; congr 1; ring
-  simp only [mrnaMean, ite_eq_right ht'.not_ge, ite_eq_right c.replication_pos.not_ge, NNReal.coe_zero,
+  simp only [mrnaMean, ite_eq_right ht'.not_ge, ite_eq_right c.replication_pos.not_ge,
+    NNReal.coe_zero,
     zero_add, Real.coe_toNNReal _ ht, he, add_zero]
   ring
 
@@ -272,20 +278,21 @@ private theorem protein_balances {k g b x₀ s : ℝ} (hg : 0 < g) (hs : 0 ≤ s
       k * (b * (s - d s) / g + (x₀ - b) * (d s - s * q s) / g)) := by
   intro q x d hp hC hV
   have hq (t : ℝ) : HasDerivAt q (-g * q t) t := by
-    convert (((hasDerivAt_id t).mul_const g).neg.exp) using 1 <;> simp [q] <;> ring
+    convert (((hasDerivAt_id t).mul_const g).neg.exp) using 1 <;> simp [q]; ring
   have hd (t : ℝ) : HasDerivAt d (q t) t := by
     refine (((hq t).const_sub 1).div_const g).congr_deriv ?_
     field_simp
   let A (t : ℝ) := k * (b * t + (x₀ - b) * d t)
   have hA (t : ℝ) : HasDerivAt A (k * x t) t := by
-    refine ((((hasDerivAt_id t).const_mul b).add ((hd t).const_mul (x₀ - b))).const_mul k).congr_deriv ?_
+    refine ((((hasDerivAt_id t).const_mul b).add
+      ((hd t).const_mul (x₀ - b))).const_mul k).congr_deriv ?_
     simp [x]
   let B (t : ℝ) := C 0 * q t + k * (b * d t + (x₀ - b) * (t * q t))
   have hB (t : ℝ) : HasDerivAt B (k * x t - g * B t) t := by
     refine (((hq t).const_mul (C 0)).add ((((hd t).const_mul b).add
       (((hasDerivAt_id t).mul (hq t)).const_mul (x₀ - b))).const_mul k)).congr_deriv ?_
     simp only [x, B, d, id_eq]
-    field_simp <;> ring
+    field_simp; ring
   have heq (t : ℝ) (ht : t ∈ Icc 0 s) : C t = B t := by
     have hder (u : ℝ) (hu : u ∈ Icc 0 t) :
         HasDerivWithinAt (fun v => (C v - B v) / q v) 0 (Icc 0 t) u := by
@@ -296,24 +303,31 @@ private theorem protein_balances {k g b x₀ s : ℝ} (hg : 0 < g) (hs : 0 ≤ s
       ring
     have hh := same_increment (g := fun _ => (0:ℝ)) ht.1 hder
       (fun u _ => (hasDerivAt_const u (0:ℝ)).hasDerivWithinAt)
-    simp [B, q, d] at hh
-    exact sub_eq_zero.mp hh
-  let H (t : ℝ) := A t + 2 * k * (C 0 * d t + k * (b * (t - d t) / g + (x₀ - b) * (d t - t * q t) / g))
+    apply sub_eq_zero.mp
+    simpa [B, q, d] using hh
+  let H (t : ℝ) := A t + 2 * k * (C 0 * d t +
+    k * (b * (t - d t) / g + (x₀ - b) * (d t - t * q t) / g))
   have hH (t : ℝ) : HasDerivAt H (k * x t + 2 * k * B t) t := by
     refine ((hA t).add ((((hd t).const_mul (C 0)).add
       ((((((hasDerivAt_id t).sub (hd t)).const_mul b).div_const g).add
         ((((hd t).sub ((hasDerivAt_id t).mul (hq t))).const_mul (x₀ - b)).div_const g)).const_mul k)
       ).const_mul (2 * k))).congr_deriv ?_
     simp only [B, d, id_eq]
-    field_simp <;> ring
+    field_simp; ring
   have hm := same_increment hs hp (fun t _ => (hA t).hasDerivWithinAt)
   have hv := same_increment hs hV (fun t ht => by rw [heq t ht]; exact (hH t).hasDerivWithinAt)
-  simp [A, H, d, q] at hm hv ⊢
-  exact ⟨by linarith, by linarith⟩
+  have hA0 : A 0 = 0 := by simp [A, d, q]
+  have hH0 : H 0 = 0 := by simp [H, hA0, d, q]
+  rw [hA0, sub_zero] at hm
+  rw [hH0, sub_zero] at hv
+  exact ⟨by change p s = p 0 + A s; linarith, by
+    change V s = V 0 + A s + _
+    dsimp only [H] at hv
+    linarith⟩
 
 -- Coordinate counts, cast to the reals for taking moments of the joint law.
-local notation "Mᵣ" => (fun z : ℕ × ℕ => (z.1 : ℝ))
-local notation "Pᵣ" => (fun z : ℕ × ℕ => (z.2 : ℝ))
+local notation "Mᵣ" => (fun z : ℕ × ℕ => (Prod.fst z : ℝ))
+local notation "Pᵣ" => (fun z : ℕ × ℕ => (Prod.snd z : ℝ))
 
 /-- **Protein moments before replication.** Let `λ ≥ 0`, `σ > 0`, `0 < R < D`, and `0 ≤ s < R`.
 Let the joint count laws on `[0,s]` have finite protein second moments and mRNA marginals given
@@ -334,20 +348,20 @@ theorem protein_moments_before_replication (c : ReplicatingCellCycle) (k : ℝ�
     (hmarg : ∀ t ∈ Icc 0 s, (J t).map Prod.fst = c.mrnaLaw t.toNNReal μ)
     (h₂ : ∀ t ∈ Icc 0 s, MemLp Pᵣ 2 (J t))
     (hp : ∀ t ∈ Icc 0 s, HasDerivWithinAt (fun u => (J u)[Pᵣ])
-      (k * (J t)[Mᵣ]) (Icc 0 s) t)
+      ((k : ℝ) * (J t)[Mᵣ]) (Icc 0 s) t)
     (hmp : ∀ t ∈ Icc 0 s, HasDerivWithinAt (fun u => (J u)[Mᵣ * Pᵣ])
-      (c.transcription * (J t)[Pᵣ] - c.degradation * (J t)[Mᵣ * Pᵣ] + k * (J t)[Mᵣ ^ 2])
+      ((c.transcription : ℝ) * (J t)[Pᵣ] - (c.degradation : ℝ) * (J t)[Mᵣ * Pᵣ] + (k : ℝ) * (J t)[Mᵣ ^ 2])
       (Icc 0 s) t)
     (hpp : ∀ t ∈ Icc 0 s, HasDerivWithinAt (fun u => (J u)[Pᵣ ^ 2])
-      (k * (2 * (J t)[Mᵣ * Pᵣ] + (J t)[Mᵣ])) (Icc 0 s) t) :
+      ((k : ℝ) * (2 * (J t)[Mᵣ * Pᵣ] + (J t)[Mᵣ])) (Icc 0 s) t) :
     let b := (c.transcription : ℝ) / c.degradation
     let q := exp (-(s * c.degradation))
     let d := (1 - q) / c.degradation
     let x₀ := c.mrnaMean 0
-    let gain := k * (b * s + (x₀ - b) * d)
+    let gain := (k : ℝ) * (b * s + (x₀ - b) * d)
     (J s)[Pᵣ] = (J 0)[Pᵣ] + gain ∧
-      Var[Pᵣ; J s] = Var[Pᵣ; J 0] + gain + 2 * k * (cov[Mᵣ, Pᵣ; J 0]*d +
-        k * (b * (s - d) / c.degradation + (x₀ - b) * (d - s * q) / c.degradation)) := by
+      Var[Pᵣ; J s] = Var[Pᵣ; J 0] + gain + 2 * (k : ℝ) * (cov[Mᵣ, Pᵣ; J 0]*d +
+        (k : ℝ) * (b * (s - d) / c.degradation + (x₀ - b) * (d - s * q) / c.degradation)) := by
   let b := (c.transcription : ℝ) / c.degradation
   let x (t : ℝ) := b + (c.mrnaMean 0 - b) * exp (-(t * c.degradation))
   let p (t : ℝ) := (J t)[Pᵣ]
@@ -382,17 +396,17 @@ theorem protein_moments_before_replication (c : ReplicatingCellCycle) (k : ℝ�
     refine (((((hasDerivAt_id t).mul_const (c.degradation : ℝ)).neg.exp).const_mul
       (c.mrnaMean 0 - b)).const_add b).congr_deriv ?_
     simp only [id_eq, x, b]
-    field_simp <;> ring
-  have dp (t : ℝ) (ht : t ∈ Icc 0 s) : HasDerivWithinAt p (k * x t) (Icc 0 s) t := by
+    field_simp; ring
+  have dp (t : ℝ) (ht : t ∈ Icc 0 s) : HasDerivWithinAt p ((k : ℝ) * x t) (Icc 0 s) t := by
     simpa only [p, (moment t ht).1] using hp t ht
   have dC (t : ℝ) (ht : t ∈ Icc 0 s) :
-      HasDerivWithinAt C (k * x t - c.degradation * C t) (Icc 0 s) t := by
+      HasDerivWithinAt C ((k : ℝ) * x t - c.degradation * C t) (Icc 0 s) t := by
     refine ((hmp t ht).sub ((dx t).hasDerivWithinAt.mul (dp t ht))).congr_deriv ?_
     rw [(moment t ht).2.1]
     dsimp only [C, p]
     ring
   have dV (t : ℝ) (ht : t ∈ Icc 0 s) :
-      HasDerivWithinAt V (k * x t + 2 * k * C t) (Icc 0 s) t := by
+      HasDerivWithinAt V ((k : ℝ) * x t + 2 * (k : ℝ) * C t) (Icc 0 s) t := by
     refine ((hpp t ht).sub ((dp t ht).pow 2)).congr_deriv ?_
     rw [(moment t ht).1]
     dsimp only [C, p]
