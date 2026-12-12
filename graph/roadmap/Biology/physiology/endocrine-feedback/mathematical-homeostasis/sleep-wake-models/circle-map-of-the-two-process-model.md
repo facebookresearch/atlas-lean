@@ -1,12 +1,12 @@
 # Circle map of the two-process model
 
-Let $T_d,T_u:\mathbb R\to\mathbb R$ be the down and up maps of the [two-process model of sleep regulation](two-process-circle-map.md). The *sleep map* is $T_s=T_u\circ T_d$: the next sleep onset follows the down map and then the up map. The *circle map of the two-process model* is the sleep map modulo one, that is, the map
+For functions $T_d,T_u:\mathbb R\to\mathbb R$, the *sleep map* is $T_s=T_u\circ T_d$ (see [Sleep Map](sleep-map.md)): the next sleep onset follows the down map and then the up map. The *circle map* of $T_d$ and $T_u$ is the sleep map modulo one, that is, the map
 
 $$t_0\mapsto T_s(t_0)\bmod 1=T_s(t_0)-\lfloor T_s(t_0)\rfloor,\qquad t_0\in[0,1),$$
 
-of $[0,1)$, identified with the circle $\mathbb R/\mathbb Z$, into itself.
+of $[0,1)$, identified with the circle $\mathbb R/\mathbb Z$, into itself. The circle map of the two-process model is this map for the down and up maps $T_d,T_u$ of the [two-process model of sleep regulation](two-process-circle-map.md).
 
-## Remarks
+## Related topics
 
 The down and up maps of the model are defined from the [thresholds](threshold.md), the [sleep pressure](sleep-pressure.md) and the [wake pressure](wake-pressure.md), with their parameter constraints, on the page on the [down and up maps](two-process-circle-map.md). A periodic orbit of the sleep map with $p$ sleeps in $q$ days is on the page [Is Periodic Orbit](is-periodic-orbit.md).
 
