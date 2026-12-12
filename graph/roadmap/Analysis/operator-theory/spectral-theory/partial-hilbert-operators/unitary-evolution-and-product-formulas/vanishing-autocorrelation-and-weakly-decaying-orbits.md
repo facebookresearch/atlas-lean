@@ -19,4 +19,4 @@ The vectors satisfying these conditions form a norm-closed complex linear subspa
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, second edition](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=167), AMS Graduate Studies in Mathematics 157 (2014), §5.2, (5.12), p. 150 (Fourier transform of a coefficient measure), and Problem 5.9, (5.26)–(5.27), p. 155. Closedness and invariance are posed as an exercise in Problem 5.9; its hint explicitly asks for equivalence with testing against every vector. The argument above supplies the proof.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, second edition](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=167), AMS Graduate Studies in Mathematics 157 (2014), §5.2, (5.12), p. 150 (Fourier transform of a coefficient measure), and Problem 5.9, (5.26)–(5.27), p. 155. The equivalence with weak decay and the claim that these vectors form a closed subspace invariant under every $U(s)$ are posed as an exercise in Problem 5.9, p. 155 (the equivalence in its hint), and are proved on this page.
