@@ -16,7 +16,7 @@ Seidel's randomized incremental algorithm inserts $h_{d+1}, \dots, h_n$ in unifo
 
 ## Informally uses
 
-- [Seidel's randomized algorithm for two-variable linear programming](../polygons-and-triangulations/seidel-s-randomized-incremental-algorithm-for.md)
+- [Randomized linear programming in two dimensions](../polygons-and-triangulations/randomized-linear-programming-in-two-dimensions.md)
 
 ## Sources
 
