@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Batteries.Util.ProofWanted
+public import MathlibExt.Combinatorics.Additive.LevIteratedSumsetGrowth
 public import Mathlib.Algebra.GCDMonoid.Finset
 public import Mathlib.Algebra.GCDMonoid.Nat
 public import Mathlib.Algebra.Group.Pointwise.Finset.Basic
@@ -97,19 +98,6 @@ public theorem_wanted atLeastDistinctSumset_inverse_zmod {p : ℕ} (hp : p.Prime
     (hcard : (atLeastDistinctSumset h r A).card = h * (A.card - 1) - r * (r - 1) + 1)
     (hsmall : h * (A.card - 1) - r * (r - 1) + 1 ≤ p - 2) :
     (A : Set (ZMod p)).IsAPOfLength A.card
-
-/-- **Lev's lower bound for iterated sumsets.** Let $A$ be a finite set of integers with
-$k = |A| \ge 3$ elements, smallest element $\min A = 0$ and $\gcd(A) = 1$. For $n \ge 1$ let
-$nA = \{a_1 + \dots + a_n : a_1, \dots, a_n \in A\}$ be the $n$-fold sumset of $A$. Then for
-every integer $h \ge 2$,
-$$|hA| \ge |(h - 1)A| + \min\{\max A,\ h(k - 2) + 1\}.$$
-
-Source: Jagannath Bhanja, *Sumsets with a Minimum Number of Distinct Terms*, INTEGERS 25 (2025),
-Article A12, Theorem 13 (Lev) (`integers-2025-A12-thm-13`). -/
-public theorem_wanted lev_nsmul_card_ge (A : Finset ℤ) (hk : 3 ≤ A.card) (h0 : 0 ∈ A)
-    (hnonneg : ∀ a ∈ A, 0 ≤ a) (hgcd : A.gcd id = 1) (h : ℕ) (hh : 2 ≤ h) :
-    (((h - 1) • A).card : ℤ) + min (A.max' ⟨0, h0⟩) ((h : ℤ) * (A.card - 2) + 1) ≤
-      ((h • A).card : ℤ)
 
 end
 
