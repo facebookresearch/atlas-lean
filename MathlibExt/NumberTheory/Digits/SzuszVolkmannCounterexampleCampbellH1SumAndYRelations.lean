@@ -200,18 +200,6 @@ private theorem block_sum_eq (m : ℕ) (hm : 1 ≤ m) :
     exact h1_of_mem_block hm le_rfl (by omega)
   rw [← hsplit, htop, sum_pred_eq m hm]
 
--- The geometric partial sums stay below the next power of `100`.
-private theorem geom_bound (t : ℕ) :
-    (∑ j ∈ Finset.range t, 900 * 100 ^ j) < 100 ^ (t + 1) := by
-  induction t with
-  | zero => decide
-  | succ t ih =>
-    rw [Finset.sum_range_succ]
-    have hX : 0 < (100 : ℕ) ^ t := pow_pos (by norm_num : (0 : ℕ) < 100) _
-    have e1 : (100 : ℕ) ^ (t + 1) = 100 * 100 ^ t := pow_succ' _ _
-    have e2 : (100 : ℕ) ^ (t + 1 + 1) = 100 * 100 ^ (t + 1) := pow_succ' _ _
-    omega
-
 -- The geometric partial sums stay below ten times the current power of `100`.
 private theorem geom_bound10 (t : ℕ) :
     (∑ j ∈ Finset.range t, 900 * 100 ^ j) < 10 * 100 ^ t := by
@@ -223,59 +211,66 @@ private theorem geom_bound10 (t : ℕ) :
     have e1 : (100 : ℕ) ^ (t + 1) = 100 * 100 ^ t := pow_succ' _ _
     omega
 
+-- The geometric partial sums stay below the next power of `100`.
+private theorem geom_bound (t : ℕ) :
+    (∑ j ∈ Finset.range t, 900 * 100 ^ j) < 100 ^ (t + 1) := by
+  have h := geom_bound10 t
+  have e1 : (100 : ℕ) ^ (t + 1) = 100 * 100 ^ t := pow_succ' _ _
+  omega
+
+/-- Let `c ≤ m`. If `M` divides `900 * 100 ^ j` for every `j ≥ c`, and
+`∑ j ∈ Finset.range c, 900 * 100 ^ j < M`, then `∑ j ∈ Finset.range m, 900 * 100 ^ j` reduced
+modulo `M` equals `∑ j ∈ Finset.range c, 900 * 100 ^ j`. -/
+private theorem geom_mod_of_dvd (M c m : ℕ) (hcm : c ≤ m)
+    (hdvd : ∀ j, c ≤ j → M ∣ 900 * 100 ^ j)
+    (hlt : (∑ j ∈ Finset.range c, 900 * 100 ^ j) < M) :
+    (∑ j ∈ Finset.range m, 900 * 100 ^ j) % M = ∑ j ∈ Finset.range c, 900 * 100 ^ j := by
+  have hsplit := Finset.sum_range_add_sum_Ico (fun j => 900 * 100 ^ j) hcm
+  obtain ⟨t, ht⟩ : M ∣ ∑ j ∈ Finset.Ico c m, 900 * 100 ^ j :=
+    Finset.dvd_sum fun j hj => hdvd j (Finset.mem_Ico.mp hj).1
+  rw [← hsplit, ht, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hlt]
+
 -- High terms of the geometric sum vanish modulo a power of `100`.
 private theorem geom_mod_pow (s m : ℕ) (hs : 1 ≤ s) (hm : s - 1 ≤ m) :
     (∑ j ∈ Finset.range m, 900 * 100 ^ j) % 100 ^ s =
       ∑ j ∈ Finset.range (s - 1), 900 * 100 ^ j := by
-  have hsplit := Finset.sum_range_add_sum_Ico (fun j => 900 * 100 ^ j) hm
-  have hdvd : 100 ^ s ∣ ∑ j ∈ Finset.Ico (s - 1) m, 900 * 100 ^ j := by
-    apply Finset.dvd_sum
-    intro j hj
-    have hjs : s - 1 ≤ j := (Finset.mem_Ico.mp hj).1
-    have hle : s ≤ j + 1 := by omega
-    have h100 : (100 : ℕ) ^ s ∣ 100 ^ (j + 1) := pow_dvd_pow _ hle
-    have heq : 900 * 100 ^ j = 9 * 100 ^ (j + 1) := by
-      rw [pow_succ']
-      ring
-    rw [heq]
-    exact h100.trans (dvd_mul_left _ _)
-  obtain ⟨t, ht⟩ := hdvd
   have hbound : (∑ j ∈ Finset.range (s - 1), 900 * 100 ^ j) < 100 ^ s := by
     have hb := geom_bound (s - 1)
     have hs1 : s - 1 + 1 = s := by omega
     rw [hs1] at hb
     exact hb
-  have hmod : (∑ j ∈ Finset.range m, 900 * 100 ^ j) =
-      (∑ j ∈ Finset.range (s - 1), 900 * 100 ^ j) + 100 ^ s * t := by
-    rw [← hsplit, ht]
-  rw [hmod, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hbound]
+  refine geom_mod_of_dvd (100 ^ s) (s - 1) m hm (fun j hjs => ?_) hbound
+  have hle : s ≤ j + 1 := by omega
+  have h100 : (100 : ℕ) ^ s ∣ 100 ^ (j + 1) := pow_dvd_pow _ hle
+  have heq : 900 * 100 ^ j = 9 * 100 ^ (j + 1) := by
+    rw [pow_succ']
+    ring
+  rw [heq]
+  exact h100.trans (dvd_mul_left _ _)
 
 -- High terms of the geometric sum vanish modulo ten times a power of `100`.
 private theorem geom_mod10_pow (s m : ℕ) (hm : s ≤ m) :
     (∑ j ∈ Finset.range m, 900 * 100 ^ j) % (10 * 100 ^ s) =
       ∑ j ∈ Finset.range s, 900 * 100 ^ j := by
-  have hsplit := Finset.sum_range_add_sum_Ico (fun j => 900 * 100 ^ j) hm
-  have hdvd : 10 * 100 ^ s ∣ ∑ j ∈ Finset.Ico s m, 900 * 100 ^ j := by
-    apply Finset.dvd_sum
-    intro j hj
-    have hjs : s ≤ j := (Finset.mem_Ico.mp hj).1
-    have hexp : j + 1 = (s + 1) + (j - s) := by omega
-    have h100 : (100 : ℕ) ^ (j + 1) = 100 ^ (s + 1) * 100 ^ (j - s) := by
-      rw [← pow_add, hexp]
-    refine ⟨90 * 100 ^ (j - s), ?_⟩
-    calc 900 * 100 ^ j = 9 * 100 ^ (j + 1) := by
-            rw [pow_succ']
-            ring
-      _ = 9 * (100 ^ (s + 1) * 100 ^ (j - s)) := by rw [h100]
-      _ = (10 * 100 ^ s) * (90 * 100 ^ (j - s)) := by
-            rw [pow_succ']
-            ring
-  obtain ⟨t, ht⟩ := hdvd
-  have hbound := geom_bound10 s
-  have hmod : (∑ j ∈ Finset.range m, 900 * 100 ^ j) =
-      (∑ j ∈ Finset.range s, 900 * 100 ^ j) + (10 * 100 ^ s) * t := by
-    rw [← hsplit, ht]
-  rw [hmod, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hbound]
+  refine geom_mod_of_dvd (10 * 100 ^ s) s m hm (fun j hjs => ?_) (geom_bound10 s)
+  have hexp : j + 1 = (s + 1) + (j - s) := by omega
+  have h100 : (100 : ℕ) ^ (j + 1) = 100 ^ (s + 1) * 100 ^ (j - s) := by
+    rw [← pow_add, hexp]
+  refine ⟨90 * 100 ^ (j - s), ?_⟩
+  calc 900 * 100 ^ j = 9 * 100 ^ (j + 1) := by
+          rw [pow_succ']
+          ring
+    _ = 9 * (100 ^ (s + 1) * 100 ^ (j - s)) := by rw [h100]
+    _ = (10 * 100 ^ s) * (90 * 100 ^ (j - s)) := by
+          rw [pow_succ']
+          ring
+
+/-- For `m ≥ 1`, `h₂ (10 ^ m)` plus the residue of `∑ j ∈ Finset.range (m - 1), 900 * 100 ^ j`
+modulo `10 ^ m` equals the sum of `h₁` over `1, …, 10 ^ m`. -/
+private theorem h2_at_pow_add_mod (m : ℕ) (hm : 1 ≤ m) :
+    campbellH2 (10 ^ m) + (∑ j ∈ Finset.range (m - 1), 900 * 100 ^ j) % 10 ^ m =
+      ∑ i ∈ Finset.Icc 1 (10 ^ m), campbellH1 i := by
+  rw [h2_at_pow, block_sum_eq m hm, ← Nat.add_mod_right _ (10 ^ m), Nat.div_add_mod]
 
 -- The jump of `h₂` at `10 ^ ℓ` in terms of `ℓ / 2`.
 private theorem h2_jump (ℓ : ℕ) (hℓ : 2 ≤ ℓ) :
@@ -285,10 +280,10 @@ private theorem h2_jump (ℓ : ℕ) (hℓ : 2 ≤ ℓ) :
     have hs : 1 ≤ s := by omega
     have hdiv : (s + s) / 2 = s := by omega
     rw [hdiv]
-    have hF := h2_at_pow (s + s)
+    have hF1 := h2_at_pow_add_mod (s + s) (by omega)
+    have hF0 := h2_at_pow_add_mod (s + s - 1) (by omega)
     have hG := h2_at_pred (s + s) (by omega)
-    have hJ1 := block_sum_eq (s + s) (by omega)
-    have hJ0 := block_sum_eq (s + s - 1) (by omega)
+    rw [← h2_at_pow (s + s - 1)] at hG
     have hH := sum_block_step (s + s - 1) (by omega)
     have hexpH : s + s - 1 + 1 = s + s := by omega
     rw [hexpH] at hH
@@ -299,32 +294,19 @@ private theorem h2_jump (ℓ : ℕ) (hℓ : 2 ≤ ℓ) :
     have hexp10 : s + s - 1 = 2 * (s - 1) + 1 := by omega
     have e10 : (10 : ℕ) ^ (s + s - 1) = 10 * 100 ^ (s - 1) := by
       rw [hexp10, pow_succ', pow_mul, h102]
-    have hR1 : (∑ i ∈ Finset.Icc 1 (10 ^ (s + s)), campbellH1 i) % 10 ^ (s + s) =
-        ∑ j ∈ Finset.range (s - 1), 900 * 100 ^ j := by
-      rw [hJ1, Nat.add_mod_right, e100]
-      exact geom_mod_pow s (s + s - 1) hs (by omega)
-    have hR0 : (∑ i ∈ Finset.Icc 1 (10 ^ (s + s - 1)), campbellH1 i) %
-          10 ^ (s + s - 1) =
-        ∑ j ∈ Finset.range (s - 1), 900 * 100 ^ j := by
-      rw [hJ0, Nat.add_mod_right, e10]
-      exact geom_mod10_pow (s - 1) (s + s - 1 - 1) (by omega)
-    have hD1 := Nat.div_add_mod (∑ i ∈ Finset.Icc 1 (10 ^ (s + s)), campbellH1 i)
-      (10 ^ (s + s))
-    have hD0 := Nat.div_add_mod (∑ i ∈ Finset.Icc 1 (10 ^ (s + s - 1)), campbellH1 i)
-      (10 ^ (s + s - 1))
-    rw [hR1] at hD1
-    rw [hR0] at hD0
+    rw [e100, geom_mod_pow s (s + s - 1) hs (by omega), ← e100] at hF1
+    rw [e10, geom_mod10_pow (s - 1) (s + s - 1 - 1) (by omega), ← e10] at hF0
     have h10e : (10 : ℕ) ^ (2 * s) = 10 ^ (s + s) := by rw [hss]
-    rw [hF, hG, h10e]
+    rw [h10e]
     omega
   · obtain ⟨s, rfl⟩ := ho
     have hs : 1 ≤ s := by omega
     have hdiv : (2 * s + 1) / 2 = s := by omega
     rw [hdiv]
-    have hF := h2_at_pow (2 * s + 1)
+    have hF1 := h2_at_pow_add_mod (2 * s + 1) (by omega)
+    have hF0 := h2_at_pow_add_mod (2 * s + 1 - 1) (by omega)
     have hG := h2_at_pred (2 * s + 1) (by omega)
-    have hJ1 := block_sum_eq (2 * s + 1) (by omega)
-    have hJ0 := block_sum_eq (2 * s + 1 - 1) (by omega)
+    rw [← h2_at_pow (2 * s + 1 - 1)] at hG
     have hH := sum_block_step (2 * s + 1 - 1) (by omega)
     have hexpH : 2 * s + 1 - 1 + 1 = 2 * s + 1 := by omega
     rw [hexpH] at hH
@@ -336,16 +318,8 @@ private theorem h2_jump (ℓ : ℕ) (hℓ : 2 ≤ ℓ) :
       rw [hexp0, pow_mul, h102]
     have h10o : (10 : ℕ) ^ (2 * s) = 100 ^ s := by
       rw [pow_mul, h102]
-    have hR1 : (∑ i ∈ Finset.Icc 1 (10 ^ (2 * s + 1)), campbellH1 i) %
-          10 ^ (2 * s + 1) =
-        ∑ j ∈ Finset.range s, 900 * 100 ^ j := by
-      rw [hJ1, Nat.add_mod_right, eP]
-      exact geom_mod10_pow s (2 * s + 1 - 1) (by omega)
-    have hR0 : (∑ i ∈ Finset.Icc 1 (10 ^ (2 * s + 1 - 1)), campbellH1 i) %
-          10 ^ (2 * s + 1 - 1) =
-        ∑ j ∈ Finset.range (s - 1), 900 * 100 ^ j := by
-      rw [hJ0, Nat.add_mod_right, ep]
-      exact geom_mod_pow s (2 * s + 1 - 1 - 1) hs (by omega)
+    rw [eP, geom_mod10_pow s (2 * s + 1 - 1) (by omega), ← eP] at hF1
+    rw [ep, geom_mod_pow s (2 * s + 1 - 1 - 1) hs (by omega), ← ep] at hF0
     have hs1 : s - 1 + 1 = s := by omega
     have hGs : (∑ j ∈ Finset.range s, 900 * 100 ^ j) =
         (∑ j ∈ Finset.range (s - 1), 900 * 100 ^ j) + 900 * 100 ^ (s - 1) := by
@@ -354,13 +328,7 @@ private theorem h2_jump (ℓ : ℕ) (hℓ : 2 ≤ ℓ) :
     have hps : (100 : ℕ) ^ s = 100 * 100 ^ (s - 1) := by
       conv_lhs => rw [← hs1]
       rw [pow_succ']
-    have hD1 := Nat.div_add_mod (∑ i ∈ Finset.Icc 1 (10 ^ (2 * s + 1)), campbellH1 i)
-      (10 ^ (2 * s + 1))
-    have hD0 := Nat.div_add_mod (∑ i ∈ Finset.Icc 1 (10 ^ (2 * s + 1 - 1)), campbellH1 i)
-      (10 ^ (2 * s + 1 - 1))
-    rw [hR1] at hD1
-    rw [hR0] at hD0
-    rw [hF, hG, h10o]
+    rw [h10o]
     omega
 
 -- The slope of `h₂` across a decimal block.
