@@ -18,11 +18,11 @@ None.
 
 ## Expansion
 
-This page is still a high-level node for the proof of the connection. A good expansion should split the reduction from a finite bound on one-variable solution sets to strictly independent one-variable systems (Lemma 12 and Theorem 13 of the second source), the classification and certificate-counting lemmas for nonperiodic solutions of three-variable equations (in particular Lemmas 17, 20, 23 and 25), and the final counting argument (Theorem 26).
+This page is still a high-level node for the proof of the connection. A good expansion should split the reduction from a finite bound on one-variable solution sets to decreasing chains of one-variable equations (Lemma 12 and Theorem 14 of the second source), the three-generator classification (Theorem 17), the certificate-counting lemmas for nonperiodic solutions of three-variable equations (Lemmas 19–26), and the final count (Theorem 28).
 
 That connection rests on the description of three-generator subsemigroups of a free semigroup by L. G. Budkina and Al. A. Markov, or on the similar result of J.-C. Spehner cited by the sources. A breakdown should add source-backed pages for that characterization and for the intermediate solution classes before this implication becomes ready to formalize.
 
 ## Sources
 
 - Dirk Nowotka and Aleksi Saarela, "An Optimal Bound on the Solution Sets of One-Variable Word Equations and its Consequences", ICALP 2018, LIPIcs 107, Article 136 (2018), <https://doi.org/10.4230/LIPIcs.ICALP.2018.136>, Theorem 8, which states this implication as the relevant special case of the second source; Section 8 for the three-generator-subsemigroup basis.
-- Dirk Nowotka and Aleksi Saarela, "One-Variable Word Equations and Three-Variable Constant-Free Word Equations", International Journal of Foundations of Computer Science 29(5) (2018), 935–950, <https://doi.org/10.1142/S0129054118420121>, Theorem 13, Lemmas 17, 20, 23 and 25, and Theorem 26; the page states the three-solution special case identified explicitly by the first source's Theorem 8.
+- Dirk Nowotka and Aleksi Saarela, "One-Variable Word Equations and Three-Variable Constant-Free Word Equations", International Journal of Foundations of Computer Science 29(5) (2018), 935–950, <https://doi.org/10.1142/S0129054118420121>, Lemma 12, Theorems 14 and 17, Lemmas 19–26, and Theorem 28; the page states the three-solution special case identified explicitly by the first source's Theorem 8.
