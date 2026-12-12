@@ -99,40 +99,52 @@ def endemicSusceptible (P : Params) : ℝ :=
 def endemicTotal (P : Params) : ℝ :=
   P.β / (P.β - P.γ) * P.endemicInfected
 
-/-- The Caputo–Fabrizio derivative with lower terminal `0`. -/
+/-- The Caputo–Fabrizio derivative with lower terminal `0`, using the right derivative at the
+initial endpoint. -/
 def cfDeriv (P : Params) (u : ℝ → ℝ) (t : ℝ) : ℝ :=
   P.m / (1 - P.α) *
-    ∫ τ in 0..t, deriv u τ * Real.exp (-(P.α / (1 - P.α)) * (t - τ))
+    ∫ τ in 0..t, derivWithin u (Ici 0) τ * Real.exp (-(P.α / (1 - P.α)) * (t - τ))
 
 /-- Nonnegative solutions of the differentiated first-order system (18), with the source's initial
-conditions. -/
+conditions and derivatives taken within the forward-time domain `[0, ∞)`. -/
 def IsFirstOrderSolution (P : Params) (S I : ℝ → ℝ) : Prop :=
   S 0 = P.S₀ ∧ I 0 = P.I₀ ∧
     ∀ t, 0 ≤ t →
       0 ≤ S t ∧ 0 ≤ I t ∧
-      HasDerivAt I (P.infectedField (S t) (I t)) t ∧
-      DifferentiableAt ℝ S t ∧
-      DifferentiableAt ℝ (fun s => P.infectedField (S s) (I s)) t ∧
-      P.m * deriv S t =
-        -(1 - P.α) * deriv (fun s => P.infectedField (S s) (I s)) t -
+      HasDerivWithinAt I (P.infectedField (S t) (I t)) (Ici 0) t ∧
+      DifferentiableWithinAt ℝ S (Ici 0) t ∧
+      DifferentiableWithinAt ℝ (fun s => P.infectedField (S s) (I s)) (Ici 0) t ∧
+      P.m * derivWithin S (Ici 0) t =
+        -(1 - P.α) * derivWithin (fun s => P.infectedField (S s) (I s)) (Ici 0) t -
           P.α * P.infectedField (S t) (I t)
 
 /-- The reduced formulation: `S = gα(I)` and `I' = reducedField(I)`, with the same initial and
-nonnegativity conditions. -/
+nonnegativity conditions and the derivative taken within forward time. -/
 def IsReducedSolution (P : Params) (S I : ℝ → ℝ) : Prop :=
   S 0 = P.S₀ ∧ I 0 = P.I₀ ∧
     ∀ t, 0 ≤ t →
-      0 ≤ S t ∧ 0 ≤ I t ∧ S t = P.g (I t) ∧ HasDerivAt I (P.reducedField (I t)) t
+      0 ≤ S t ∧ 0 ≤ I t ∧ S t = P.g (I t) ∧
+        HasDerivWithinAt I (P.reducedField (I t)) (Ici 0) t
 
-/-- Nonnegative solutions of the original Caputo–Fabrizio SIS system (12). -/
+/-- Nonnegative solutions of the original Caputo–Fabrizio SIS system (12), on the forward-time
+domain `[0, ∞)`. -/
 def IsCaputoFabrizioSolution (P : Params) (S I : ℝ → ℝ) : Prop :=
   S 0 = P.S₀ ∧ I 0 = P.I₀ ∧
     ∀ t, 0 ≤ t →
       0 ≤ S t ∧ 0 ≤ I t ∧ P.cfDeriv S t = -P.infectedField (S t) (I t) ∧
-        HasDerivAt I (P.infectedField (S t) (I t)) t
+        HasDerivWithinAt I (P.infectedField (S t) (I t)) (Ici 0) t
 
 /-- The total population along a trajectory. -/
 def total (S I : ℝ → ℝ) (t : ℝ) : ℝ := S t + I t
+
+/-- The fractional order recovered from a supercritical limiting population when `M ≡ 1`.
+The `β² I₀ S₀` term is obtained by solving the limit equation, correcting the source's printed
+single factor of `β`. -/
+def recoveredOrder (P : Params) (Ninf : ℝ) : ℝ :=
+  1 - ((Ninf - (P.S₀ + P.I₀)) * (P.S₀ + P.I₀) * P.β) /
+    (P.β ^ 2 * P.I₀ * P.S₀ -
+      P.β * (P.S₀ + P.I₀) * (P.I₀ + P.γ * P.I₀ - Ninf) -
+      P.γ * (P.S₀ + P.I₀) * Ninf)
 
 /-- **Reduction, equilibria, global stability, population monotonicity, and inverse formula for the
 mixed-order Caputo–Fabrizio SIS model.** Under the assumptions of Section 3.1:
@@ -143,17 +155,20 @@ mixed-order Caputo–Fabrizio SIS model.** Under the assumptions of Section 3.1:
   the endemic equilibrium, while at or below threshold it converges to `(Pα / M(α), 0)`;
 * for positive initial data the total population is strictly monotone toward its stated limit, with
   the direction determined by the location of `I₀` relative to `Eα`;
-* when `M ≡ 1`, the limiting total population determines `α` by the displayed formula.
+* when `M ≡ 1` and the positive initial state is not already endemic, the limiting total
+  population determines `α` by the displayed formula.
 
-Three clauses are derived here rather than credited to the source's printed statements.  A
+Four clauses are derived here rather than credited to the source's printed statements.  A
 first-order solution satisfies the original fractional equation exactly when
 `F(S₀,I₀) I₀ = 0`, because the residual is the displayed exponential.  The subcritical susceptible
 limit is `Pα / M(α)`, not the source's printed `Pα`.  Solving the limiting-population equation puts
-`β² I₀ S₀`, not the source's printed `β I₀ S₀`, in the inverse formula's denominator. -/
+`β² I₀ S₀`, not the source's printed `β I₀ S₀`, in the inverse formula's denominator.  Finally, the
+inverse statement excludes `I₀ = 0` and `I₀ = Eα`: in either stationary case the total population is
+constant and does not identify `α`; the source and page do not state this necessary restriction. -/
 theorem_wanted reduction_stability_monotonicity_and_inverse (P : Params) (hP : P.Valid) :
     (∀ Q : Params, Q.α = 1 → Q.m = 1 → 0 ≤ Q.S₀ → 0 ≤ Q.I₀ →
       ∀ x : ℝ, Q.g x = Q.S₀ + Q.I₀ - x) ∧
-    (∀ x, 0 ≤ x → P.reducedField x = 0 ↔ x = 0 ∨ x = P.endemicInfected) ∧
+    (∀ x, 0 ≤ x → (P.reducedField x = 0 ↔ x = 0 ∨ x = P.endemicInfected)) ∧
     (∀ S I : ℝ → ℝ, P.IsFirstOrderSolution S I ↔ P.IsReducedSolution S I) ∧
     ∀ S I : ℝ → ℝ, P.IsFirstOrderSolution S I →
       (∀ t, 0 ≤ t →
@@ -174,14 +189,11 @@ theorem_wanted reduction_stability_monotonicity_and_inverse (P : Params) (hP : P
       (0 < P.S₀ → 0 < P.I₀ → P.β / P.γ ≤ 1 →
         StrictAntiOn (total S I) (Ici 0) ∧
           Tendsto (total S I) atTop (𝓝 (P.conservedLevel / P.m))) ∧
-      (P.m = 1 → 1 < P.β / P.γ → ∀ Ninf : ℝ,
-        Tendsto (total S I) atTop (𝓝 Ninf) →
-          P.α = 1 -
-            ((Ninf - (P.S₀ + P.I₀)) * (P.S₀ + P.I₀) * P.β) /
-              (P.β ^ 2 * P.I₀ * P.S₀ -
-                P.β * (P.S₀ + P.I₀) * (P.I₀ + P.γ * P.I₀ - Ninf) -
-                P.γ * (P.S₀ + P.I₀) * Ninf) ∧
-          (P.α = 1 ↔ Ninf = P.S₀ + P.I₀))
+      (0 < P.S₀ → 0 < P.I₀ → P.I₀ ≠ P.endemicInfected →
+        P.m = 1 → 1 < P.β / P.γ → ∀ Ninf : ℝ,
+          Tendsto (total S I) atTop (𝓝 Ninf) →
+            P.α = P.recoveredOrder Ninf ∧
+              (P.recoveredOrder Ninf = 1 ↔ Ninf = P.S₀ + P.I₀))
 
 end Params
 
