@@ -13,6 +13,9 @@ import MathlibExt.Probability.Diffusion.RankOneLyapunov
 open ProbabilityTheory MeasureTheory
 open scoped NNReal
 
+-- Without a probability law, even a zero measure is not an admissible argument for stability.
+#check_failure StableInProbabilityAtZero (0 : Measure ℝ) (fun (_ : ℝ) (_ : ℝ≥0 → ℝ → ℝ) => True)
+
 -- Zero drift and zero diffusion give a solution from every real initial value, not just zero.
 example {Ω : Type*} {m : MeasurableSpace Ω} (F : Filtration ℝ≥0 m) (μ : Measure Ω)
     [IsProbabilityMeasure μ] (x : ℝ) :
