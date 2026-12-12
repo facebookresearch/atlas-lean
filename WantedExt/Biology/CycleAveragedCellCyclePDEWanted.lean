@@ -69,8 +69,11 @@ proof_wanted firstPhaseProportion_periodic (p : ℝ → ℝ → ℝ) (v : ℝ �
 noncomputable def cycleAveragedRate (v₁ u : ℝ) : ℝ := Real.log 2 / cycleLength v₁ u
 
 /-- In the two-phase speed the cycle-averaged rate is `2 u v₁ log 2 / (u + v₁)`. -/
-proof_wanted cycleAveragedRate_eq (v₁ u : ℝ) (hv₁ : 0 < v₁) (hu : 0 < u) :
-    cycleAveragedRate v₁ u = 2 * u * v₁ * Real.log 2 / (u + v₁)
+theorem cycleAveragedRate_eq (v₁ u : ℝ) (hv₁ : 0 < v₁) (hu : 0 < u) :
+    cycleAveragedRate v₁ u = 2 * u * v₁ * Real.log 2 / (u + v₁) := by
+  have hsum : u + v₁ ≠ 0 := by positivity
+  rw [cycleAveragedRate, cycleLength]
+  field_simp
 
 /-- The population grows at the cycle-averaged rate: its logarithm, divided by time, tends to
 `β̄`. The instantaneous growth rate itself is periodic, not constant. -/
@@ -108,9 +111,20 @@ proof_wanted tendsto_twoCompartment_proportion (G₁ G₂ : ℝ → ℝ) (k₁ k
 matched rates depend on the initial phase ratio `s` through `k₁`, while the growth rate `λ₊` does
 not, so the two are tied by `k₂ = λ₊ (1 + 2 k₁) / (2 (k₁ - λ₊))`; hence two initial ratios that
 give the same `k₁` give the same `k₂`. -/
-proof_wanted secondRate_eq_of_firstRate_eq (k₁ k₂ : ℝ → ℝ) (lam : ℝ)
+theorem secondRate_eq_of_firstRate_eq (k₁ k₂ : ℝ → ℝ) (lam : ℝ)
     (hmatch : ∀ s : ℝ, k₂ s = lam * (1 + 2 * k₁ s) / (2 * (k₁ s - lam)))
     (s₁ s₂ : ℝ) (hs : k₁ s₁ = k₁ s₂) :
-    k₂ s₁ = k₂ s₂
+    k₂ s₁ = k₂ s₂ := by
+  rw [hmatch s₁, hmatch s₂, hs]
+
+/-- The dominant eigenvalue is a root of the characteristic polynomial of the two-compartment rate
+matrix, `λ² + (k₁ + k₂) λ - k₁ k₂ = 0`. -/
+theorem dominantEigenvalue_isRoot (k₁ k₂ : ℝ) (hk₁ : 0 < k₁) (hk₂ : 0 < k₂) :
+    dominantEigenvalue k₁ k₂ ^ 2 + (k₁ + k₂) * dominantEigenvalue k₁ k₂ - k₁ * k₂ = 0 := by
+  have hdisc : (0 : ℝ) ≤ k₁ ^ 2 + 6 * k₁ * k₂ + k₂ ^ 2 := by positivity
+  have hsq : Real.sqrt (k₁ ^ 2 + 6 * k₁ * k₂ + k₂ ^ 2) ^ 2 = k₁ ^ 2 + 6 * k₁ * k₂ + k₂ ^ 2 :=
+    Real.sq_sqrt hdisc
+  rw [dominantEigenvalue]
+  nlinarith [hsq]
 
 end WantedExt.Biology.CycleAveragedCellCyclePDEWanted
