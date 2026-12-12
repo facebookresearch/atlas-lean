@@ -8,7 +8,7 @@ $$\mathrm{width}(k)=\max\bigl(1,\operatorname{bitlength}(|W_k|-1)\bigr),$$
 
 where $|W_k|-1$ is truncated at $0$, so a tape whose alphabet has at most one symbol still has width $1$. This is the number of bits one symbol of $W_k$ occupies.
 
-**Windows.** A *window* for $N$ assigns to each $k\in K$ two natural numbers $l_k$ and $h_k$. A configuration *lies in* the window when the head of its work tape $k$ is in the interval $[-l_k,h_k]$ of $\mathbb Z$ for every $k\in K$; the initial configuration, whose heads are all at $0$, lies in every window. The *bit cost* of the window is
+**Windows.** A *window* for $N$ assigns to each $k\in K$ two natural numbers $l_k$ and $h_k$. A configuration *lies in* the window when the head of its work tape $k$ is in the interval $[-l_k,h_k]$ of $\mathbb Z$ for every $k\in K$. The *bit cost* of the window is
 
 $$\sum_{k\in K}(l_k+h_k+1)\,\mathrm{width}(k),$$
 

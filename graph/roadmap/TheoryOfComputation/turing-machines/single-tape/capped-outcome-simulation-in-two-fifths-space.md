@@ -2,7 +2,7 @@
 
 Fix a finite input alphabet $X$, a source $M$ over $X$ with state set $Q$ and halting predicate $\mathrm{halted}$, an accessor $\mathcal A$ for $M$, and real numbers $p\ge1$ and $q\ge1$.
 
-**Theorem.** There are a machine $N$ with input alphabet $X$, one binary argument word and outputs in $Q\times\{\mathrm{false},\mathrm{true}\}$, a natural number $e$ and a real number $C>0$ such that the following holds for every word $x$ over $X$ and every $T\in\mathbb N$ with $T\ge2$ at which $\mathcal A$ meets the access condition at $(x,T)$ with parameters $p,q$: there is a natural number $b$ such that $N$, run on the public word $x$ with the binary digits of $T$ as its one argument word, reaches the outcome of $M$ on $x$ after exactly $T$ steps within $b$ work bits, and
+**Theorem, as the source states it.** There are a machine $N$ with input alphabet $X$, one binary argument word and outputs in $Q\times\{\mathrm{false},\mathrm{true}\}$, a natural number $e$ and a real number $C>0$ such that the following holds for every word $x$ over $X$ and every $T\in\mathbb N$ with $T\ge2$ at which $\mathcal A$ meets the access condition at $(x,T)$ with parameters $p,q$: there is a natural number $b$ such that $N$, run on the public word $x$ with the binary digits of $T$ as its one argument word, reaches the outcome of $M$ on $x$ after exactly $T$ steps within $b$ work bits, and
 
 $$b\le C\,T^{2/5}\bigl(\log_2(T+2)\bigr)^{e}.$$
 
