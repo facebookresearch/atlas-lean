@@ -12,6 +12,7 @@ public import MathlibExt.Probability.Distributions.ChiSquare
 public import MathlibExt.Probability.Distributions.GaussianCdf
 public import MathlibExt.Probability.Median
 
+import MathlibExt.Probability.Distributions.ChiSquareCriticalValue
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
@@ -27,6 +28,8 @@ is at most `c ≥ 0` exactly when `|Z| ≤ √c`. With `Φ` the standard normal 
 * `strictMonoOn_cdf_chiSquareMeasure_one`: `P(χ²₁ ≤ c)` is strictly increasing in `c ≥ 0`.
 * `cdf_chiSquareMeasure_one_sq_cdfQuantile`: `P(χ²₁ ≤ (Φ⁻¹(3/4))²) = 1/2`.
 * `isMedian_chiSquareMeasure_one_iff`: `(Φ⁻¹(3/4))²` is the unique median of `χ²₁`.
+* `isMedian_chiSquareMeasure_cdfQuantile_half`: for every `p > 0`, the `1/2`-quantile of `χ²_p`
+  is a median of `χ²_p`.
 * `cdfQuantile_three_quarters_sq_mem_Ioo`: `0.4549 < (Φ⁻¹(3/4))² < 0.4550`.
 -/
 
@@ -129,6 +132,21 @@ theorem isMedian_chiSquareMeasure_one_iff {m : ℝ} :
     · rw [← cdf_eq_real, hF]
     · rw [hIci, hF]
       norm_num
+
+/-- **A median of a chi-square law.** For every natural number `p > 0`, the `1/2`-quantile
+`m = cdfQuantile (chiSquareMeasure p) (1 / 2)` of `χ²_p` is a median of `χ²_p`: each of
+`(-∞, m]` and `[m, ∞)` has probability at least `1/2`. -/
+theorem isMedian_chiSquareMeasure_cdfQuantile_half {p : ℕ} (hp : 0 < p) :
+    IsMedian (chiSquareMeasure p) (cdfQuantile (chiSquareMeasure p) (1 / 2)) := by
+  have := isProbabilityMeasure_chiSquareMeasure hp
+  have hF : cdf (chiSquareMeasure p) (cdfQuantile (chiSquareMeasure p) (1 / 2)) = 1 / 2 :=
+    cdf_cdfQuantile_eq_of_continuous _ (continuous_cdf_chiSquareMeasure hp)
+      ⟨by norm_num, by norm_num⟩
+  refine ⟨?_, ?_⟩
+  · rw [← cdf_eq_real, hF]
+  · rw [← compl_Iio, probReal_compl_eq_one_sub measurableSet_Iio, measureReal_congr Iio_ae_eq_Iic,
+      ← cdf_eq_real, hF]
+    norm_num
 
 /-! ### A numerical enclosure of the median -/
 
