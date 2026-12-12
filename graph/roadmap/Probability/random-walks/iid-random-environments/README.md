@@ -1,10 +1,18 @@
 # IID random environments
 
-- [Almost-sure directional transience implies ballisticity](directional-transience-implies-ballisticity.md)
+- [Almost-sure directional transience implies ballisticity](ballisticity-from-almost-sure-directional-transience.md)
+- [I.i.d. regeneration words under the no-drop law](iid-regeneration-words.md)
+- [Integrable height gain and radius of a regeneration word](regeneration-word-height-and-radius.md)
+- [A signed coordinate direction of transience](signed-coordinate-direction-of-transience.md)
+- [Small quenched crossing probabilities are rare](small-quenched-crossing-probabilities-are-rare.md)
+- [Finite mean duration of a coordinate regeneration word](finite-mean-coordinate-regeneration-duration.md)
+- [Velocity from regeneration words of finite mean duration](regeneration-law-of-large-numbers.md)
+- [Positive projection of the velocity on the direction of transience](velocity-projection-on-direction-of-transience.md)
 - [A directional zero–one law under strict ellipticity](directional-zero-one.md)
 - [Positive-probability transience and the velocity hemisphere, as a statement](velocity-and-escape-hemisphere.md)
 
 - [IID nearest-neighbor environments and the annealed path law](nearest-neighbor-environment-law.md)
+- [Directional regeneration words](directional-regeneration-words.md)
 - [Site](site.md)
 - [Step](step.md)
 - [Displacement](displacement.md)
