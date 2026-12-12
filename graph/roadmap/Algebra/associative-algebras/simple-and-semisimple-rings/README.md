@@ -25,6 +25,10 @@ work over an algebraically closed field.
 - [A simple Artinian ring is a full matrix ring](simple-artinian.md)
 - [Artin–Wedderburn decomposition of a semisimple algebra](artin-wedderburn.md)
 
+## Division rings and their centers
+
+- [A separable element outside the center of a division ring](noncentral-separable-element.md)
+
 ## Finite group algebras
 
 For a field $k$ and a finite group $G$, Maschke’s theorem gives semisimplicity of
