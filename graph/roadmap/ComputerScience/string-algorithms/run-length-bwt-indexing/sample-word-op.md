@@ -1,3 +1,4 @@
 # Sample Word Op
 
-Word operations for a static, read-only RAM index; subtraction saturates at zero.
+Word-operation tags for a static, read-only RAM index: `add`, `sub`, `mul`, `div`, `mod`,
+`shiftLeft`, `shiftRight`, `and`, `or` and `xor`. Their semantics is `SampleWordOp.eval`.
