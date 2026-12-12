@@ -12,7 +12,7 @@ $$\kappa_m = \frac{\sqrt{h_m^2 s^2 + 4h_m s} - h_m s}{2h_m}, \qquad e(h_m, s) = 
 
 ([$\kappa$](kappa.md), [error variance](error-variance.md) and [mean factor](mean-factor.md)).
 
-**Theorem (Hsieh and Shanechi).** In the averaged model, for every learning rate $s > 0$:
+**Theorem** (the exact averaged-model form of Hsieh and Shanechi's Theorems 1–2). In the averaged model, for every learning rate $s > 0$:
 
 1. The covariance of $g_t$ tends, as $t \to \infty$, to the [steady-state error covariance](steady-error-covariance.md) $\Sigma^*_\infty(s) = U\,\mathrm{diag}\big(e(h_1, s), \dots, e(h_n, s)\big)\,U^\top$, and each $e(h_m, \cdot)$ is strictly increasing on $(0, \infty)$.
 2. The mean error contracts as $\mathbb{E}[g_{t+1}] = U\,\mathrm{diag}\big(\rho(h_1, s), \dots, \rho(h_n, s)\big)\,U^\top\,\mathbb{E}[g_t]$, where $\rho(h_m, s) = 1 - \big(\sqrt{h_m^2 s^2 + 4h_m s} - h_m s\big)/2 \in (0, 1)$, each $\rho(h_m, \cdot)$ is strictly decreasing on $(0, \infty)$, and $\rho(h_m, s) \le \rho(h_1, s)$. The slowest mode governs convergence: the contraction map has operator norm $\rho(h_1, s)$, and $\|\mathbb{E}[g_t]\| \le \rho(h_1, s)^t\,\|\psi - \mu_0\|$.
@@ -28,8 +28,8 @@ Here $C/\Delta$ may be any positive real number. When it is an integer, $\rho(h_
 
 The source's claims beyond the statement above.
 
-- Methods: "By solving this recursive equation and taking the limit as t → ∞ with some approximations, we express $\Sigma_\infty$ as a function of the learning rate s. Similarly, by finding a recursive equation for E[g_t] as a function of s and solving it using an approximation, we express the convergence time of E[g_t] as a function of the learning rate s."
-- Theorem 1: "Assume that the encoded state v_t in (1) is periodic with period T."
+- Methods: "By solving this recursive equation and taking the limit as $t \to \infty$ with some approximations, we express $\mathbf{S}^*_+$ as a function of the learning rate $s$. Similarly, by finding a recursive equation for $E[\mathbf{g}_t]$ as a function of $s$ and solving it using an approximation, we express the convergence time of $\mathrm{E}[\mathbf{g}_t]$ as a function of the learning rate $s$."
+- Theorem 1: "Assume that the encoded state $\mathbf{v}_t$ in (1) is periodic with period $T$."
 
 ## Sources
 
