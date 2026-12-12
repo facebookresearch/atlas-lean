@@ -214,27 +214,41 @@ lemma continuousAt_u_zero (beta Vds : ℝ) (hbeta : 0 < beta)
   rw [hval]
   exact hsqueeze
 
+/-- Let `X` be a pseudometric space and let `beta : ℝ` be fixed.
+If `U, V : X → ℝ` are continuous at `x`, with `0 < U x` and
+`V x = U x` (a point of the active boundary), then
+`y ↦ current beta (U y) (V y)` is continuous at `x`. -/
+private lemma continuousAt_current_of_boundary {X : Type*} [PseudoMetricSpace X]
+    (beta : ℝ) (U V : X → ℝ) (x : X) (hU : ContinuousAt U x)
+    (hV : ContinuousAt V x) (hxU : 0 < U x) (hxeq : V x = U x) :
+    ContinuousAt (fun y => current beta (U y) (V y)) x := by
+  have htri : ContinuousAt (fun y => triodeCurrent beta (U y) (V y)) x := by
+    unfold triodeCurrent
+    fun_prop
+  have hsat : ContinuousAt (fun y => saturationCurrent beta (U y)) x := by
+    unfold saturationCurrent
+    fun_prop
+  have hagree : triodeCurrent beta (U x) (V x) = saturationCurrent beta (U x) := by
+    rw [hxeq]
+    exact triode_eq_saturation_at_boundary beta (U x)
+  have hgcont : ContinuousAt (fun y => if V y ≤ U y then triodeCurrent beta (U y) (V y) else saturationCurrent beta (U y)) x :=
+    continuousAt_ite_of_agree _ _ (fun y => V y ≤ U y) x htri hsat hagree
+  have heq : (fun y => current beta (U y) (V y)) =ᶠ[nhds x]
+      (fun y => if V y ≤ U y then triodeCurrent beta (U y) (V y) else saturationCurrent beta (U y)) := by
+    filter_upwards [hU.eventually (Ioi_mem_nhds hxU)] with y hy
+    have h1 : ¬ U y ≤ 0 := not_le.mpr hy
+    unfold current
+    simp [h1]
+  exact hgcont.congr_of_eventuallyEq heq
+
 /-- Continuity in Vds across the active boundary Vds = u, for
 beta > 0 and u > 0 fixed. -/
 lemma continuousAt_vds_boundary (beta u : ℝ) (hbeta : 0 < beta)
     (hu : 0 < u) :
     ContinuousAt (fun Vds : ℝ => current beta u Vds) u := by
   have _ : 0 < beta := hbeta
-  have h1 : ¬ u ≤ 0 := by linarith
-  have htri : ContinuousAt (fun V : ℝ => triodeCurrent beta u V) u := by
-    unfold triodeCurrent
-    fun_prop
-  have hsat : ContinuousAt (fun _ : ℝ => saturationCurrent beta u) u :=
-    continuousAt_const
-  have hagree : triodeCurrent beta u u = saturationCurrent beta u :=
-    triode_eq_saturation_at_boundary beta u
-  have heq : (fun Vds' : ℝ => current beta u Vds') =
-      (fun Vds' : ℝ => if Vds' ≤ u then triodeCurrent beta u Vds' else saturationCurrent beta u) := by
-    funext V
-    unfold current
-    simp [h1]
-  rw [heq]
-  exact continuousAt_ite_of_agree _ _ (fun V => V ≤ u) _ htri hsat hagree
+  exact continuousAt_current_of_boundary beta (fun _ => u) id u
+    continuousAt_const continuousAt_id hu rfl
 
 /-- Continuity in u across the active boundary u = Vds, for beta > 0
 and Vds > 0 fixed. -/
@@ -242,25 +256,8 @@ lemma continuousAt_u_boundary (beta Vds : ℝ) (hbeta : 0 < beta)
     (hV : 0 < Vds) :
     ContinuousAt (fun u : ℝ => current beta u Vds) Vds := by
   have _ : 0 < beta := hbeta
-  have htri : ContinuousAt (fun u' : ℝ => triodeCurrent beta u' Vds) Vds := by
-    unfold triodeCurrent
-    fun_prop
-  have hsat : ContinuousAt (fun u' : ℝ => saturationCurrent beta u') Vds := by
-    unfold saturationCurrent
-    fun_prop
-  have hagree : triodeCurrent beta Vds Vds = saturationCurrent beta Vds :=
-    triode_eq_saturation_at_boundary beta Vds
-  have hgcont : ContinuousAt (fun u' : ℝ => if Vds ≤ u' then triodeCurrent beta u' Vds else saturationCurrent beta u') Vds :=
-    continuousAt_ite_of_agree _ _ (fun u' => Vds ≤ u') _ htri hsat hagree
-  have hmem : Set.Ioi (0 : ℝ) ∈ nhds Vds := Ioi_mem_nhds hV
-  have heq : (fun u' : ℝ => current beta u' Vds) =ᶠ[nhds Vds]
-      (fun u' : ℝ => if Vds ≤ u' then triodeCurrent beta u' Vds else saturationCurrent beta u') := by
-    filter_upwards [hmem] with u' hu'
-    have hu0 : (0 : ℝ) < u' := hu'
-    have h1 : ¬ u' ≤ 0 := by linarith
-    unfold current
-    simp [h1]
-  exact hgcont.congr_of_eventuallyEq heq
+  exact continuousAt_current_of_boundary beta id (fun _ => Vds) Vds
+    continuousAt_id continuousAt_const hV rfl
 
 /-- Joint continuity in (u, Vds) across the active boundary at (u, u),
 for beta > 0 and u > 0. -/
@@ -268,29 +265,8 @@ lemma continuousAt_joint_boundary (beta u : ℝ) (hbeta : 0 < beta)
     (hu : 0 < u) :
     ContinuousAt (fun p : ℝ × ℝ => current beta p.1 p.2) (u, u) := by
   have _ : 0 < beta := hbeta
-  have htri : ContinuousAt (fun p : ℝ × ℝ => triodeCurrent beta p.1 p.2) (u, u) := by
-    unfold triodeCurrent
-    fun_prop
-  have hsat : ContinuousAt (fun p : ℝ × ℝ => saturationCurrent beta p.1) (u, u) := by
-    unfold saturationCurrent
-    fun_prop
-  have hagree : triodeCurrent beta u u = saturationCurrent beta u :=
-    triode_eq_saturation_at_boundary beta u
-  have hgcont : ContinuousAt (fun p : ℝ × ℝ => if p.2 ≤ p.1 then triodeCurrent beta p.1 p.2 else saturationCurrent beta p.1) (u, u) :=
-    continuousAt_ite_of_agree _ _ (fun p : ℝ × ℝ => p.2 ≤ p.1) _ htri hsat hagree
-  have hfst : Filter.Tendsto (fun p : ℝ × ℝ => p.1) (nhds (u, u)) (nhds u) :=
-    continuous_fst.tendsto (u, u)
-  have hmem : Set.Ioi (0 : ℝ) ∈ nhds u := Ioi_mem_nhds hu
-  have hev : ∀ᶠ p : ℝ × ℝ in nhds (u, u), p.1 ∈ Set.Ioi (0 : ℝ) :=
-    hfst.eventually (Filter.eventually_of_mem hmem (fun y hy => hy))
-  have heq : (fun p : ℝ × ℝ => current beta p.1 p.2) =ᶠ[nhds (u, u)]
-      (fun p : ℝ × ℝ => if p.2 ≤ p.1 then triodeCurrent beta p.1 p.2 else saturationCurrent beta p.1) := by
-    filter_upwards [hev] with p hp
-    have hp0 : (0 : ℝ) < p.1 := hp
-    have h1 : ¬ p.1 ≤ 0 := by linarith
-    unfold current
-    simp [h1]
-  exact hgcont.congr_of_eventuallyEq heq
+  exact continuousAt_current_of_boundary beta Prod.fst Prod.snd (u, u)
+    continuousAt_fst continuousAt_snd hu rfl
 
 /-- Cutoff interior, gm: derivative in u is 0 for u < 0. -/
 lemma hasDerivAt_u_cutoff (beta u Vds : ℝ) (hu : u < 0) :
@@ -331,6 +307,13 @@ lemma hasDerivAt_u_triode (beta u Vds : ℝ) (hV : 0 < Vds)
     simpa [triodeCurrent] using h3
   exact htri.congr_of_eventuallyEq heq
 
+/-- The derivative of `y ↦ y ^ 2 / 2` at `x` is `x`. -/
+private lemma hasDerivAt_sq_div_two (x : ℝ) :
+    HasDerivAt (fun y : ℝ => y ^ 2 / 2) x x := by
+  have hpow : HasDerivAt (fun y : ℝ => y ^ 2) (2 * x) x := by
+    simpa using hasDerivAt_pow 2 x
+  simpa using hpow.div_const (2 : ℝ)
+
 /-- Triode interior, gds: derivative in Vds is beta*(u - Vds)
 for 0 < Vds < u. -/
 lemma hasDerivAt_vds_triode (beta u Vds : ℝ) (hV : 0 < Vds)
@@ -346,12 +329,8 @@ lemma hasDerivAt_vds_triode (beta u Vds : ℝ) (hV : 0 < Vds)
     exact current_of_triode beta u V hu_pos h0V.le hVu'.le
   have h1 : HasDerivAt (fun V : ℝ => u * V) u Vds := by
     simpa using (hasDerivAt_id Vds).const_mul u
-  have hpow : HasDerivAt (fun V : ℝ => V ^ 2) (2 * Vds) Vds := by
-    have hp := hasDerivAt_pow 2 Vds
-    simpa using hp
-  have h2 : HasDerivAt (fun V : ℝ => V ^ 2 / 2) Vds Vds := by
-    have hd := hpow.div_const (2 : ℝ)
-    simpa using hd
+  have h2 : HasDerivAt (fun V : ℝ => V ^ 2 / 2) Vds Vds :=
+    hasDerivAt_sq_div_two Vds
   have hsub : HasDerivAt (fun V : ℝ => u * V - V ^ 2 / 2) (u - Vds) Vds := by
     have hs := h1.sub h2
     simpa [Pi.sub_def] using hs
@@ -373,12 +352,8 @@ lemma hasDerivAt_u_saturation (beta u Vds : ℝ) (hu : 0 < u)
     have h0u : 0 < u' := hu'.1
     have huV : u' < Vds := hu'.2
     exact current_of_saturation beta u' Vds h0u huV.le
-  have hpow : HasDerivAt (fun u' : ℝ => u' ^ 2) (2 * u) u := by
-    have hp := hasDerivAt_pow 2 u
-    simpa using hp
-  have hdiv : HasDerivAt (fun u' : ℝ => u' ^ 2 / 2) u u := by
-    have hd := hpow.div_const (2 : ℝ)
-    simpa using hd
+  have hdiv : HasDerivAt (fun u' : ℝ => u' ^ 2 / 2) u u :=
+    hasDerivAt_sq_div_two u
   have h3 : HasDerivAt (fun u' : ℝ => beta * (u' ^ 2 / 2)) (beta * u) u :=
     hdiv.const_mul beta
   have hsat : HasDerivAt (fun u' : ℝ => saturationCurrent beta u') (beta * u) u := by

@@ -55,8 +55,15 @@ noncomputable def H (n : ℕ) : ℕ :=
   sInf {m | ∃ f : ℕ → ℕ → ℤ, (∀ x y, f x y = 1 ∨ f x y = -1) ∧
     ∀ X ⊆ Finset.Icc 1 n, imbalance f X ≤ (m : ℤ)}
 
-/-- The growth `H =Θ n ^ (3 / 2)`: there are constants `0 < c ≤ C` with
-`c * n ^ (3 / 2) ≤ H n ≤ C * n ^ (3 / 2)` for all large `n`. -/
+/-- **Order of growth of the minimal largest imbalance of a two-colouring, as a statement.**
+For $n \ge 1$, let $H(n)$ be the minimum, over all colourings $f$ of the pairs $x < y$ of
+$\{1,\dots,n\}$ with values $f(x,y) \in \{-1, 1\}$, of the largest imbalance
+$\bigl|\sum_{x,y \in X,\ x<y} f(x,y)\bigr|$ of a subset $X \subseteq \{1,\dots,n\}$.
+The statement is that $H(n) = \Theta(n^{3/2})$ as $n \to \infty$: there are constants $C$ and $C'$
+with $H(n) \le C\,n^{3/2}$ and $n^{3/2} \le C'\,H(n)$ for all sufficiently large $n$.
+
+This page records the statement as a proposition. Its resolution: [Theta Growth
+holds](theta-growth-holds.md). -/
 def thetaGrowth : Prop :=
   (fun n => (H n : ℝ)) =Θ[atTop]
     fun n : ℕ => (n : ℝ) ^ (3 / 2 : ℝ)

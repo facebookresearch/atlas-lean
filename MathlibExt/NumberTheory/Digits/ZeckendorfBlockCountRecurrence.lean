@@ -163,25 +163,42 @@ private lemma exists_head (L : List ℕ) (he : L.getD 0 0 ≠ 0) {n : ℕ} (hn :
     refine ⟨0, hn, by simp, ?_, fun p hp _ => hpos p hp⟩
     simpa [hε, maxLStarBlock] using Nat.pos_of_ne_zero he
 
+/-- **Translating proper blocks.** Suppose `ε' (i + d) = ε i` for every `i`. Then the intervals
+of `shift d '' I` (both endpoints increased by `d`) have ordered endpoints, are pairwise disjoint
+and carry the digits of proper $L^*$-blocks in `ε'` if and only if the intervals of `I` do so
+in `ε`. -/
+private lemma shift_blocks_iff (L : List ℕ) (d : ℕ) (I : Set (ℕ × ℕ)) {ε ε' : ℕ → ℕ}
+    (hε : ∀ i, ε' (i + d) = ε i) :
+    ((∀ p ∈ shift d '' I, p.1 ≤ p.2) ∧
+      (shift d '' I).PairwiseDisjoint (fun p => Set.Icc p.1 p.2) ∧
+      ∀ p ∈ shift d '' I, (∀ i, p.1 ≤ i → i < p.2 → ε' i = maxLStarBlock L p.1 i) ∧
+        ε' p.2 < maxLStarBlock L p.1 p.2) ↔
+    ((∀ p ∈ I, p.1 ≤ p.2) ∧ I.PairwiseDisjoint (fun p => Set.Icc p.1 p.2) ∧
+      ∀ p ∈ I, (∀ i, p.1 ≤ i → i < p.2 → ε i = maxLStarBlock L p.1 i) ∧
+        ε p.2 < maxLStarBlock L p.1 p.2) := by
+  have hdisj : (shift d '' I).PairwiseDisjoint (fun p => Set.Icc p.1 p.2) ↔
+      I.PairwiseDisjoint (fun p => Set.Icc p.1 p.2) := by
+    rw [(shift_injective d).injOn.pairwiseDisjoint_image]
+    simp only [Set.PairwiseDisjoint, Set.Pairwise, Function.onFun, Function.comp_apply, shift,
+      ← Set.image_add_const_Icc, Set.disjoint_image_iff (add_left_injective d)]
+  have hprefix (s k : ℕ) : (∀ i, s + d ≤ i → i < k + d → ε' i = maxLStarBlock L (s + d) i) ↔
+      ∀ i, s ≤ i → i < k → ε i = maxLStarBlock L s i := by
+    simpa only [Set.mem_Ico, and_imp, hε, maxLStarBlock_shift] using
+      (Set.Ico_add_bij s k d).forall (p := fun i => ε' i = maxLStarBlock L (s + d) i)
+  simp only [Set.forall_mem_image, shift, hdisj, hprefix, hε, maxLStarBlock_shift,
+    Nat.add_le_add_iff_right]
+
 private lemma tail_mem (L : List ℕ) {n j : ℕ} {I : Set (ℕ × ℕ)} {ε : ℕ → ℕ}
     (h : IsLStarBlockSum L I ε) (hbound : ∀ p ∈ I, p.2 < n)
     (hrest : ∀ p ∈ I, p ≠ (0, j) → j < p.1) :
     (fun i => ε (i + (j + 1))) ∈ blockWords L (n - (j + 1)) := by
   let d := j + 1
   let J := shift d ⁻¹' I
-  have lower (p : ℕ × ℕ) (hp : p ∈ J) : p.1 ≤ p.2 := by
-    simpa [shift] using h.1 (shift d p) hp
-  refine ⟨J, ⟨lower, ?_, ?_, ?_⟩, ?_⟩
-  · intro p hp q hq hpq
-    refine Set.disjoint_left.mpr fun i hi hj => ?_
-    exact Set.disjoint_left.mp (h.2.1 hp hq ((shift_injective d).ne hpq))
-      ((mem_shift_Icc d i p).mpr hi) ((mem_shift_Icc d i q).mpr hj)
-  · intro p hp
-    obtain ⟨hprefix, hdigit⟩ := h.2.2.1 (shift d p) hp
-    refine ⟨fun i hsi hik => ?_, ?_⟩
-    · simpa [shift, maxLStarBlock_shift] using
-        hprefix (i + d) (Nat.add_le_add_right hsi d) (Nat.add_lt_add_right hik d)
-    · simpa [shift, maxLStarBlock_shift] using hdigit
+  have hJ : shift d '' J ⊆ I := Set.image_preimage_subset _ _
+  obtain ⟨horder, hdisj, hdigit⟩ :=
+    (shift_blocks_iff L d J (ε := fun i => ε (i + d)) fun _ => rfl).mp
+    ⟨fun p hp => h.1 p (hJ hp), h.2.1.subset hJ, fun p hp => h.2.2.1 p (hJ hp)⟩
+  refine ⟨J, ⟨horder, hdisj, hdigit, ?_⟩, ?_⟩
   · intro i hi
     apply h.2.2.2
     intro p hp hpi
@@ -222,41 +239,15 @@ private lemma graft_mem (L : List ℕ) {n j a : ℕ} (hj : j < n)
     obtain ⟨q, _, rfl⟩ := hp
     dsimp [shift, d]
     omega
-  have unshift (p : ℕ × ℕ) (i : ℕ) (hi : i ∈ Set.Icc (shift d p).1 (shift d p).2) :
-      i - d ∈ Set.Icc p.1 p.2 := by
-    have hdi : d ≤ i := le_trans (Nat.le_add_left d p.1) hi.1
-    apply (mem_shift_Icc d _ p).mp
-    rwa [Nat.sub_add_cancel hdi]
+  obtain ⟨horder, hdisj, hdigit⟩ :=
+    (shift_blocks_iff L d I fun i => graft_at_tail L j a ε i).mpr ⟨h.1, h.2.1, h.2.2.1⟩
   refine ⟨insert (0, j) J, ⟨?_, ?_, ?_, ?_⟩, ?_⟩
-  · intro p hp
-    rw [Set.mem_insert_iff] at hp
-    rcases hp with rfl | ⟨q, hq, rfl⟩
-    · exact Nat.zero_le _
-    · exact Nat.add_le_add_right (h.1 _ hq) d
+  · exact Set.forall_mem_insert.mpr ⟨Nat.zero_le _, horder⟩
   · rw [Set.pairwiseDisjoint_insert]
-    constructor
-    · rintro _ ⟨p, hp, rfl⟩ _ ⟨q, hq, rfl⟩ hpq
-      refine Set.disjoint_left.mpr fun i hi hqi => ?_
-      exact Set.disjoint_left.mp (h.2.1 hp hq (ne_of_apply_ne _ hpq))
-        (unshift p i hi) (unshift q i hqi)
-    · intro p hp _
-      exact Set.disjoint_left.mpr fun i hi hpi => (not_le_of_gt (later p hp)) (hpi.1.trans hi.2)
-  · intro p hp
-    rw [Set.mem_insert_iff] at hp
-    rcases hp with rfl | ⟨q, hq, rfl⟩
-    · exact ⟨fun i _ hi => by simp [graft, hi], by rwa [graft_at_head]⟩
-    · obtain ⟨hprefix, hdigit⟩ := h.2.2.1 _ hq
-      constructor
-      · intro i hsi hik
-        have hdi : d ≤ i := le_trans (Nat.le_add_left d q.1) hsi
-        obtain ⟨t, rfl⟩ := Nat.exists_eq_add_of_le hdi
-        rw [Nat.add_comm d t] at hsi hik ⊢
-        change graft L j a ε (t + d) = maxLStarBlock L (q.1 + d) (t + d)
-        rw [graft_at_tail, maxLStarBlock_shift]
-        apply hprefix
-        · exact Nat.le_of_add_le_add_right hsi
-        · exact Nat.lt_of_add_lt_add_right hik
-      · simpa [shift, d, graft_at_tail, maxLStarBlock_shift] using hdigit
+    refine ⟨hdisj, fun p hp _ => ?_⟩
+    exact Set.disjoint_left.mpr fun i hi hpi => (not_le_of_gt (later p hp)) (hpi.1.trans hi.2)
+  · exact Set.forall_mem_insert.mpr
+      ⟨⟨fun i _ hi => by simp [graft, hi], by rwa [graft_at_head]⟩, hdigit⟩
   · intro i hi
     have hji : j < i := by
       by_contra! hle
@@ -269,13 +260,11 @@ private lemma graft_mem (L : List ℕ) {n j a : ℕ} (hj : j < n)
     intro p hp hpi
     exact hi (shift d p) (Set.mem_insert_of_mem _ (Set.mem_image_of_mem _ hp))
       ((mem_shift_Icc d t p).mpr hpi)
-  · intro p hp
-    rw [Set.mem_insert_iff] at hp
-    rcases hp with rfl | ⟨q, hq, rfl⟩
-    · exact hj
-    · have := hbound _ hq
-      dsimp [shift, d]
-      omega
+  · refine Set.forall_mem_insert.mpr ⟨hj, ?_⟩
+    rintro _ ⟨q, hq, rfl⟩
+    have := hbound _ hq
+    dsimp [shift, d]
+    omega
 
 private lemma maxLStarBlock_start (L : List ℕ) (j : ℕ) :
     maxLStarBlock L 0 j = L.getD (j % L.length) 0 := by
@@ -427,6 +416,19 @@ public theorem lStarBlockSumCount_zero (L : List ℕ) : lStarBlockSumCount L 0 =
 private def blockCountWeight (L : List ℕ) (j : ℕ) : ℕ :=
   if j = L.length then 1 + L.getD (j - 1) 0 else L.getD (j - 1) 0
 
+/-- **Splitting off the top weight.** Let $L = (e_1, \dots, e_N)$ with $N \ge 1$, let $w_j$ be
+`blockCountWeight L j`, and let $f : \mathbb N \to R$ take values in a semiring. Then
+$\sum_{j=1}^{N} w_j f(j) = \sum_{j=1}^{N-1} e_j f(j) + (1 + e_N) f(N)$. -/
+private lemma sum_blockCountWeight_mul {R : Type*} [Semiring R] (L : List ℕ) (hN : 1 ≤ L.length)
+    (f : ℕ → R) :
+    ∑ j ∈ Finset.Icc 1 L.length, (blockCountWeight L j : R) * f j =
+      ∑ j ∈ Finset.Ico 1 L.length, (L.getD (j - 1) 0 : R) * f j +
+        (1 + (L.getD (L.length - 1) 0 : R)) * f L.length := by
+  rw [← Finset.Ico_add_one_right_eq_Icc, Finset.sum_Ico_succ_top hN]
+  simp only [blockCountWeight, ite_true, Nat.cast_add, Nat.cast_one]
+  congr 1
+  exact Finset.sum_congr rfl fun j hj => by rw [ite_eq_right (Finset.mem_Ico.mp hj).2.ne]
+
 -- One recurrence for all degrees, with the two exceptional coefficients made explicit.
 private theorem blockCount_weighted_recurrence (L : List ℕ) (hL : 2 ≤ L.length)
     (he : L.getD 0 0 ≠ 0) (n : ℕ) :
@@ -434,9 +436,6 @@ private theorem blockCount_weighted_recurrence (L : List ℕ) (hL : 2 ≤ L.leng
       (if n = 0 then 1 else 0) + ∑ j ∈ Finset.Icc 1 L.length,
         if j ≤ n then blockCountWeight L j * lStarBlockSumCount L (n - j) else 0 := by
   have hN : 1 ≤ L.length := by omega
-  have hsplit (f : ℕ → ℕ) :
-      ∑ j ∈ Finset.Icc 1 L.length, f j = (∑ j ∈ Finset.Ico 1 L.length, f j) + f L.length := by
-    simpa only [Finset.Ico_add_one_right_eq_Icc] using Finset.sum_Ico_succ_top hN f
   have hshort (hn : n < L.length) :
       (∑ j ∈ Finset.Icc 1 L.length,
         if j ≤ n then blockCountWeight L j * lStarBlockSumCount L (n - j) else 0) =
@@ -457,12 +456,8 @@ private theorem blockCount_weighted_recurrence (L : List ℕ) (hL : 2 ≤ L.leng
         if j ≤ n then blockCountWeight L j * lStarBlockSumCount L (n - j) else 0) =
       (∑ j ∈ Finset.Ico 1 L.length, L.getD (j - 1) 0 * lStarBlockSumCount L (n - j)) +
         (1 + L.getD (L.length - 1) 0) * lStarBlockSumCount L (n - L.length) := by
-    rw [hsplit, ite_eq_left hn, blockCountWeight, ite_eq_left rfl]
-    congr 1
-    apply Finset.sum_congr rfl
-    intro j hj
-    have hjN := (Finset.mem_Ico.mp hj).2
-    rw [ite_eq_left (hjN.le.trans hn), blockCountWeight, ite_eq_right hjN.ne]
+    refine (Finset.sum_congr rfl fun j hj => ite_eq_left ((Finset.mem_Icc.mp hj).2.trans hn)).trans
+      (sum_blockCountWeight_mul L hN fun j => lStarBlockSumCount L (n - j))
   by_cases h0 : n = 0
   · subst n
     rw [hshort (by omega), Finset.Icc_eq_empty_of_lt (by decide : 0 < 1)]
@@ -472,7 +467,7 @@ private theorem blockCount_weighted_recurrence (L : List ℕ) (hL : 2 ≤ L.leng
   rcases lt_trichotomy n L.length with hlt | rfl | hgt
   · simpa only [hlt.ne, h0, ite_false, add_zero, zero_add, hshort hlt] using hrec.1 n hn hlt.le
   · have h := hrec.1 L.length hN le_rfl
-    rw [hsplit] at h
+    rw [← Finset.Ico_add_one_right_eq_Icc, Finset.sum_Ico_succ_top hN] at h
     rw [hlong le_rfl, ite_eq_left rfl, ite_eq_right h0, zero_add]
     simp only [Nat.sub_self, lStarBlockSumCount_zero, mul_one] at h ⊢
     omega
@@ -581,14 +576,8 @@ public theorem hasSum_lStarBlockSumCount (L : List ℕ) (hL : 2 ≤ L.length)
       (((hasSum_ite_eq 0 (1 : ℝ)).sub (hasSum_ite_eq L.length (x ^ L.length))).congr_fun hcoeff)
   have hw : ∑ j ∈ s, (w j : ℝ) * x ^ j =
       (∑ j ∈ Finset.Ico 1 L.length, (L.getD (j - 1) 0 : ℝ) * x ^ j) +
-        (1 + (L.getD (L.length - 1) 0 : ℝ)) * x ^ L.length := by
-    dsimp only [s]
-    rw [← Finset.Ico_add_one_right_eq_Icc, Finset.sum_Ico_succ_top (by omega)]
-    simp only [w, blockCountWeight, ite_true, Nat.cast_add, Nat.cast_one]
-    congr 1
-    apply Finset.sum_congr rfl
-    intro j hj
-    rw [ite_eq_right (Finset.mem_Ico.mp hj).2.ne]
+        (1 + (L.getD (L.length - 1) 0 : ℝ)) * x ^ L.length :=
+    sum_blockCountWeight_mul L hN fun j => x ^ j
   rw [← Finset.sum_mul, hw] at hprod
   let d := 1 - (∑ j ∈ Finset.Ico 1 L.length, (L.getD (j - 1) 0 : ℝ) * x ^ j) -
     (1 + (L.getD (L.length - 1) 0 : ℝ)) * x ^ L.length

@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import MathlibExt.Probability.GaussianBetaEnsemble
 public import MathlibExt.Probability.LDPSpeed
 public import MathlibExt.Probability.SampleEmpiricalMeasure
 public import MathlibExt.Probability.Distributions.Semicircle
@@ -39,6 +40,9 @@ kernel `g = f - c₀` (set to `∞` on the diagonal, where `log |x - y|⁻¹ = +
 subtraction loses nothing because `I_β ≥ 0`, and `I_β(μ) = ∞` exactly when `∫∫ g = ∞`, for instance
 when `μ` has an atom or infinite second moment.
 
+The ensemble, the empirical spectral measure, the kernel and the rate function are defined in
+`MathlibExt.Probability.GaussianBetaEnsemble`.
+
 ## Source
 
 * A. Guionnet, "Large deviations and stochastic calculus for large random matrices", *Probability
@@ -58,40 +62,6 @@ open scoped ENNReal
 open MathlibExt.Probability.LargeDeviationPrinciple MathlibExt.Probability.SampleEmpiricalMeasure
 
 namespace MathlibExt.Probability.BenArousGuionnetWanted
-
-/-- The unnormalised density `∏_{i<j} |λᵢ - λⱼ|^β exp(-(β N / 4) ∑ λᵢ²)` of the Gaussian
-`β`-ensemble on `ℝ^N` (Guionnet's survey, the law `Q^N_β` before Theorem 3.1). -/
-noncomputable def betaEnsembleWeight (β : ℝ) (N : ℕ) (x : Fin N → ℝ) : ℝ≥0∞ :=
-  ENNReal.ofReal ((∏ i, ∏ j ∈ Finset.univ.filter (fun j => i < j), |x i - x j| ^ β) *
-    Real.exp (-(β * N / 4) * ∑ i, x i ^ 2))
-
-/-- **The Gaussian `β`-ensemble**: for `β > 0`, the probability law on `ℝ^N` with density
-proportional to `∏_{i<j} |λᵢ - λⱼ|^β exp(-(β N / 4) ∑ λᵢ²)`. For `β = 1, 2, 4` it is the joint law
-of the eigenvalues of the Gaussian orthogonal, unitary and symplectic ensembles (Guionnet,
-*Probability Surveys* 1 (2004), formula (3.1.1) and the law `Q^N_β`). The condition `β > 0`
-makes the normalising integral finite and positive: for `β ≤ 0` and `N ≥ 1` it is infinite, and
-the normalised measure would be zero. -/
-noncomputable def betaEnsemble (β : ℝ) (_hβ : 0 < β) (N : ℕ) : Measure (Fin N → ℝ) :=
-  (∫⁻ x, betaEnsembleWeight β N x)⁻¹ • volume.withDensity (betaEnsembleWeight β N)
-
-/-- **Empirical spectral measure** `L_N = N⁻¹ ∑_{i<N} δ_{λᵢ}` of a point `λ ∈ ℝ^N`, as a probability
-measure on `ℝ` (for `N = 0` it is `δ₀`, a convention irrelevant to asymptotics). -/
-noncomputable def spectralEmpiricalMeasure (N : ℕ) (x : Fin N → ℝ) : ProbabilityMeasure ℝ :=
-  sampleEmpiricalMeasure (fun i => if h : i < N then x ⟨i, h⟩ else 0) N
-
-/-- The logarithmic-energy kernel `log |x - y|⁻¹ + (x² + y²)/4 - (1/2 - log 2) ≥ 0`, equal to `∞`
-on the diagonal. -/
-noncomputable def logEnergyKernel (x y : ℝ) : ℝ≥0∞ :=
-  if x = y then ⊤ else
-    ENNReal.ofReal (Real.log |x - y|⁻¹ + (x ^ 2 + y ^ 2) / 4 - (1 / 2 - Real.log 2))
-
-/-- **The Ben Arous–Guionnet rate function**
-`I_β(μ) = (β/4) ∫ x² dμ - (β/2) ∫∫ log |x - y| dμ dμ - 3β/8`, written as
-`(β/2) ∫∫ g dμ dμ - (β/8 + (β/2) log 2)` with the nonnegative kernel `g = logEnergyKernel` (see the
-module docstring for the derivation). -/
-noncomputable def benArousGuionnetRate (β : ℝ) (μ : ProbabilityMeasure ℝ) : ℝ≥0∞ :=
-  ENNReal.ofReal (β / 2) * ∫⁻ x, ∫⁻ y, logEnergyKernel x y ∂(μ : Measure ℝ) ∂(μ : Measure ℝ) -
-    ENNReal.ofReal (β / 8 + β / 2 * Real.log 2)
 
 /-- **Ben Arous–Guionnet large deviation principle** (Guionnet, "Large deviations and stochastic
 calculus for large random matrices", *Probability Surveys* 1 (2004), Theorem 3.1(1c) and (2), for

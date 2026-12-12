@@ -26,6 +26,19 @@ namespace Cslib.Algorithms.Lean.MatrixChain
 open Cslib.Algorithms.Lean
 open Internal
 
+/-- For $n \ge 1$, the full interval $[0, n - 1]$ has length $n$, and the table built on the
+dimensions $p_0, \dots, p_n$ stores at this interval a cell that is optimal for it. -/
+private theorem fullInterval_cell {n : Nat} (dimensions : Vector Nat (n + 1)) (hn : 0 < n) :
+    intervalLength (⟨0, hn⟩ : Fin n) ⟨n - 1, by omega⟩ = n ∧
+      ∃ cell, tableGet (buildTable dimensions hn).ret ⟨0, hn⟩ ⟨n - 1, by omega⟩ = some cell ∧
+        CellOptimal dimensions ⟨0, hn⟩ ⟨n - 1, by omega⟩ cell := by
+  have hInterval : intervalLength (⟨0, hn⟩ : Fin n) ⟨n - 1, by omega⟩ = n := by
+    simp only [intervalLength]
+    omega
+  obtain ⟨cell, hCell, hOptimal, -⟩ :=
+    buildTable_correct dimensions hn ⟨0, hn⟩ ⟨n - 1, by omega⟩ (by simp) hInterval.le
+  exact ⟨hInterval, cell, hCell, hOptimal⟩
+
 private theorem matrixChainOrderRaw_spec {n : Nat} (dimensions : Vector Nat (n + 1))
     (hn : 0 < n) :
     ∃ (cell : Cell n) (tree : Parenthesization n),
@@ -33,33 +46,22 @@ private theorem matrixChainOrderRaw_spec {n : Nat} (dimensions : Vector Nat (n +
           some { optimalCost := cell.cost, parenthesization := tree } ∧
         CellOptimal dimensions ⟨0, hn⟩ ⟨n - 1, by omega⟩ cell ∧
         IsInterval 0 n tree ∧ scalarMultiplicationCost dimensions tree = cell.cost := by
-  let table := (buildTable dimensions hn).ret
-  let first : Fin n := ⟨0, hn⟩
-  let last : Fin n := ⟨n - 1, by omega⟩
-  have hTable := buildTable_correct dimensions hn
-  have hInterval : intervalLength first last = n := by
-    simp only [intervalLength, first, last]
-    omega
-  have hFirstLast : first.val ≤ last.val := by
-    simp only [first, last]
-    omega
-  obtain ⟨cell, hCell, hOptimal, hSplit, hFirst⟩ :=
-    hTable first last (by simp [first, last]) (by simp [hInterval])
+  obtain ⟨hInterval, cell, hCell, hOptimal⟩ := fullInterval_cell dimensions hn
   obtain ⟨tree, hTree, hTreeInterval, hTreeCost⟩ :=
-    reconstruct_correct dimensions table n hTable n first last
-      hFirstLast (by simp [hInterval]) (by simp [hInterval]) cell hCell
-  refine ⟨cell, tree, ?_, ?_, ?_, hTreeCost⟩
+    reconstruct_correct dimensions (buildTable dimensions hn).ret n
+      (buildTable_correct dimensions hn) n ⟨0, hn⟩ ⟨n - 1, by omega⟩
+      (Nat.zero_le _) hInterval.le hInterval.le cell hCell
+  refine ⟨cell, tree, ?_, hOptimal, ?_, hTreeCost⟩
   · unfold matrixChainOrderRaw
     simp only [TimeM.ret_bind]
-    dsimp only [tableGet, tableSet, buildTable, fillLengths, initialTable, first, last] at hCell
+    dsimp only [tableGet, tableSet, buildTable, fillLengths, initialTable] at hCell
     rw [hCell]
     simp only [TimeM.ret_bind]
-    dsimp only [reconstruct?, tableGet, tableSet, table, buildTable, fillLengths,
-      initialTable, first, last] at hTree
+    dsimp only [reconstruct?, tableGet, tableSet, buildTable, fillLengths,
+      initialTable] at hTree
     rw [hTree]
     rfl
-  · simpa only [first, last] using hOptimal
-  · simpa only [hInterval, first] using hTreeInterval
+  · simpa only [hInterval] using hTreeInterval
 
 /-- **Matrix-chain ordering.** Given $n \ge 1$ and natural numbers $p_0, \dots, p_n$, where matrix
 $i$ of the chain ($0 \le i < n$) has $p_i$ rows and $p_{i+1}$ columns, the algorithm computes,
@@ -95,6 +97,14 @@ private theorem matrixChainOrder_spec {n : Nat} (dimensions : Vector Nat (n + 1)
   apply Option.some_injective _
   exact (Option.some_get _).trans hResult
 
+/-- A parenthesization of $n$ matrices is an interval starting at $0$ of length $n$ exactly when
+its leaves, read left to right, are the matrices $0, 1, \dots, n - 1$. -/
+private theorem isInterval_zero_iff {n : Nat} (tree : Parenthesization n) :
+    IsInterval 0 n tree ↔ tree.matrixIndices = List.finRange n := by
+  rw [← (List.map_injective_iff.mpr Fin.val_injective).eq_iff, List.map_coe_finRange_eq_range,
+    List.range_eq_range']
+  exact ⟨IsInterval.indices, isInterval_of_indices tree⟩
+
 /-- **Matrix-chain ordering returns a valid parenthesization.** For every $n \ge 1$ and all
 natural numbers $p_0, \dots, p_n$, the parenthesization returned by the matrix-chain ordering
 algorithm on the dimensions $p_0, \dots, p_n$ is valid: its leaves are the matrices
@@ -109,13 +119,7 @@ public theorem matrixChainOrder_parenthesization_valid {n : Nat}
     matrixChainOrder_spec dimensions hn
   simp only [hResult]
   constructor
-  · apply (List.map_injective_iff.mpr Fin.val_injective)
-    calc
-      tree.matrixIndices.map (fun index => index.val) = List.range' 0 n :=
-        hInterval.indices
-      _ = List.range n := List.range_eq_range'.symm
-      _ = (List.finRange n).map (fun index => index.val) :=
-        List.map_coe_finRange_eq_range.symm
+  · exact (isInterval_zero_iff tree).mp hInterval
   · exact hInterval.compatible dimensions
 
 /-- **Matrix-chain ordering reports the cost of its parenthesization.** For every $n \ge 1$ and
@@ -142,37 +146,17 @@ public theorem matrixChainOrder_minimal {n : Nat} (dimensions : Vector Nat (n + 
     matrixChainOrder_spec dimensions hn
   rw [hResult]
   apply hOptimal.2.2
-  have hCandidate : IsInterval 0 n tree := by
-    apply isInterval_of_indices (start := 0) (length := n) tree
-    calc
-      tree.matrixIndices.map (fun index => index.val) =
-          (List.finRange n).map (fun index => index.val) := congrArg _ hTree.1
-      _ = List.range n := List.map_coe_finRange_eq_range
-      _ = List.range' 0 n := List.range_eq_range'
-  have hFinalLength : intervalLength (⟨0, hn⟩ : Fin n) ⟨n - 1, by omega⟩ = n := by
-    simp only [intervalLength]
-    omega
-  simpa only [hFinalLength] using hCandidate
+  simpa only [(fullInterval_cell dimensions hn).1] using (isInterval_zero_iff tree).mpr hTree.1
 
 private theorem matrixChainOrder_time_fields {n : Nat}
     (dimensions : Vector Nat (n + 1)) (hn : 0 < n) :
     (matrixChainOrder dimensions hn).time.candidateEvaluations =
         Nat.choose (n + 1) 3 ∧
       (matrixChainOrder dimensions hn).time.reconstructionNodes = 2 * n - 1 := by
-  let table := (buildTable dimensions hn).ret
-  let first : Fin n := ⟨0, hn⟩
-  let last : Fin n := ⟨n - 1, by omega⟩
-  have hTable := buildTable_correct dimensions hn
-  have hInterval : intervalLength first last = n := by
-    simp only [intervalLength, first, last]
-    omega
-  have hFirstLast : first.val ≤ last.val := by
-    simp only [first, last]
-    omega
-  obtain ⟨cell, hCell, hOptimal, hSplit, hFirst⟩ :=
-    hTable first last (by simp [first, last]) (by simp [hInterval])
-  have hReconstruct := reconstruct_time dimensions table n hTable n first last hFirstLast
-    (by simp [hInterval]) (by simp [hInterval]) cell hCell
+  obtain ⟨hInterval, cell, hCell, -⟩ := fullInterval_cell dimensions hn
+  have hReconstruct := reconstruct_time dimensions (buildTable dimensions hn).ret n
+    (buildTable_correct dimensions hn) n ⟨0, hn⟩ ⟨n - 1, by omega⟩
+    (Nat.zero_le _) hInterval.le hInterval.le cell hCell
   have hBuildCandidates :
       (buildTable dimensions hn).time.candidateEvaluations = Nat.choose (n + 1) 3 := by
     rw [buildTable, fillLengths_candidateEvaluations, candidateCountFor_full,
@@ -182,17 +166,17 @@ private theorem matrixChainOrder_time_fields {n : Nat}
     rw [buildTable, fillLengths_reconstructionNodes]
   unfold matrixChainOrder matrixChainOrderRaw
   simp only [TimeM.time_bind]
-  dsimp only [tableGet, tableSet, buildTable, fillLengths, initialTable, first, last] at hCell
+  dsimp only [tableGet, tableSet, buildTable, fillLengths, initialTable] at hCell
   rw [hCell]
   simp only [TimeM.time_bind]
-  dsimp only [reconstruct?, tableGet, tableSet, table, buildTable, fillLengths,
-    initialTable, first, last] at hReconstruct
+  dsimp only [reconstruct?, tableGet, tableSet, buildTable, fillLengths,
+    initialTable] at hReconstruct
   dsimp only [buildTable, fillLengths] at hBuildCandidates hBuildReconstruction
   constructor
   · simp only [add_candidateEvaluations, hBuildCandidates, hReconstruct.1, zero_add]
     split <;> rfl
   · simp only [add_reconstructionNodes, hBuildReconstruction, hReconstruct.2, zero_add]
-    split <;> simp [hInterval, first, last]
+    split <;> simp [hInterval]
 
 /-- **Split candidates evaluated by matrix-chain ordering.** For every $n \ge 1$ and all natural
 numbers $p_0, \dots, p_n$, the matrix-chain ordering algorithm run on the dimensions

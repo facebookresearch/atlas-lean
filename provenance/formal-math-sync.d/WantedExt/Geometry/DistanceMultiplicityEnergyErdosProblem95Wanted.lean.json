@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Geometry/DistanceMultiplicityEnergyErdosProblem95Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f385fe84f95c69655b64d3cb945707cb74428d2603f59d4a0080dc62b382ec77", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "23fb45e98687c96790cde2e43a457c46aa071cd6a65d2585428245c4bcbe3cb6"}
-  ]
-}

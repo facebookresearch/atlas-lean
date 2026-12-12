@@ -152,6 +152,12 @@ unimodular for $1\leq k\leq 3$ and is not unimodular for $4\leq k\leq 20$." For 
 $d_4(13) = 31/5005 > d_4(17) = 206/36465 < d_4(19) = 1308/230945$ (from the proof of Cambie's
 Theorem 5, read in arXiv:2501.10333v1).
 
+As of 7 December 2026, the Lean statement `conjecture_refuted` is proved in this library (Lean 4,
+Mathlib commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842; axiom check: only `propext`,
+`Classical.choice`, `Quot.sound`, as verified at commit 398e3c3677d0b7ad804cbe247d1529e838b1a9ee).
+Its refereed source, in the form quoted above, is S. Cambie, J. Number Theory 280 (2026), 271–277,
+Theorem 5 (numbering of arXiv:2501.10333v1), https://doi.org/10.1016/j.jnt.2025.08.014.
+
 Source: S. Cambie, Resolution of Erdős' problems about unimodularity, J. Number Theory 280 (2026),
 271–277, https://doi.org/10.1016/j.jnt.2025.08.014, Theorem 5 (numbering of arXiv:2501.10333v1); T.
 F. Bloom, Erdős Problems, Problem #690, https://www.erdosproblems.com/690 (status record:

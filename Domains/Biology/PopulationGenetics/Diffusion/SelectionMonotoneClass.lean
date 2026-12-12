@@ -597,6 +597,23 @@ private theorem setIntegral_dyadic [IsFiniteMeasure μ] {P : ℝ≥0 → C(I, �
         (setIntegral_congr_fun (hS k) fun ω hω => by
           simp only [dyadicUp_of_mem_dyadicSet hω.2]).symm
 
+/-- Let `μ` be a finite measure, `X` a process with continuous paths that is strongly adapted
+to `ℱ`, `τ` an `ℱ`-stopping time, `B` an arbitrary set, `c ≥ 0` a shift and `h` a continuous
+real-valued function on `[0, 1]`. Then, as `n → ∞`, the integral over `B` of
+`h (toI (X (dyadicUp n (τ ω).untopA + c) ω))` tends to that of
+`h (toI (X ((τ ω).untopA + c) ω))`; both times apply `untopA` to `τ ω` before adding `c`. -/
+private theorem tendsto_setIntegral_dyadicUp [IsFiniteMeasure μ]
+    (hcont : ∀ ω, Continuous fun t => X t ω) (hadapt : StronglyAdapted ℱ X)
+    (hτ : IsStoppingTime ℱ τ) (B : Set Ω) (c : ℝ≥0) (h : C(I, ℝ)) :
+    Tendsto (fun n => ∫ ω in B, h (toI (X (dyadicUp n (τ ω).untopA + c) ω)) ∂μ) atTop
+      (𝓝 (∫ ω in B, h (toI (X ((τ ω).untopA + c) ω)) ∂μ)) :=
+  tendsto_integral_of_dominated_convergence (fun _ => ‖h‖)
+    (fun n => (measurable_comp_time (measurable_uncurry hcont hadapt)
+      (((measurable_dyadicUp n).comp hτ.measurable'.untopA).add_const c) h).aestronglyMeasurable)
+    (integrable_const _) (fun _ => Eventually.of_forall fun _ => h.norm_coe_le_norm _)
+    (Eventually.of_forall fun ω => ((h.continuous.comp continuous_projIcc).tendsto _).comp
+      (((hcont ω).tendsto _).comp ((tendsto_dyadicUp _).add_const c)))
+
 /-- The integrated strong Markov identity for an arbitrary operator family `P`. -/
 private theorem setIntegral_stoppedValue_add_eq_op [IsFiniteMeasure μ]
     {P : ℝ≥0 → C(I, ℝ) → C(I, ℝ)}
@@ -607,8 +624,6 @@ private theorem setIntegral_stoppedValue_add_eq_op [IsFiniteMeasure μ]
     (hA : MeasurableSet[hτ.measurableSpace] A) :
     ∫ ω in A ∩ {ω | τ ω ≠ ⊤}, g (toI (stoppedValue X (fun ω => τ ω + t) ω)) ∂μ =
       ∫ ω in A ∩ {ω | τ ω ≠ ⊤}, P t g (toI (stoppedValue X τ ω)) ∂μ := by
-  have hX := measurable_uncurry hcont hadapt
-  have hτm : Measurable fun ω => (τ ω).untopA := hτ.measurable'.untopA
   have hB : MeasurableSet (A ∩ {ω | τ ω ≠ ⊤}) :=
     (hτ.measurableSpace_le _ hA).inter hτ.measurableSet_eq_top.compl
   have hcongr : ∫ ω in A ∩ {ω | τ ω ≠ ⊤}, g (toI (stoppedValue X (fun ω => τ ω + t) ω)) ∂μ =
@@ -616,26 +631,9 @@ private theorem setIntegral_stoppedValue_add_eq_op [IsFiniteMeasure μ]
     setIntegral_congr_fun hB fun ω hω => by simp only [stoppedValue_add_of_ne_top hω.2]
   rw [hcongr]
   simp only [stoppedValue]
-  have hL : Tendsto (fun n => ∫ ω in A ∩ {ω | τ ω ≠ ⊤},
-      g (toI (X (dyadicUp n (τ ω).untopA + t) ω)) ∂μ) atTop
-      (𝓝 (∫ ω in A ∩ {ω | τ ω ≠ ⊤}, g (toI (X ((τ ω).untopA + t) ω)) ∂μ)) :=
-    tendsto_integral_of_dominated_convergence (fun _ => ‖g‖)
-      (fun n => (measurable_comp_time hX
-        (((measurable_dyadicUp n).comp hτm).add_const t) g).aestronglyMeasurable)
-      (integrable_const _) (fun _ => Eventually.of_forall fun _ => g.norm_coe_le_norm _)
-      (Eventually.of_forall fun ω => ((g.continuous.comp continuous_projIcc).tendsto _).comp
-        (((hcont ω).tendsto _).comp ((tendsto_dyadicUp _).add_const t)))
-  have hR : Tendsto (fun n => ∫ ω in A ∩ {ω | τ ω ≠ ⊤},
-      P t g (toI (X (dyadicUp n (τ ω).untopA) ω)) ∂μ) atTop
-      (𝓝 (∫ ω in A ∩ {ω | τ ω ≠ ⊤}, P t g (toI (X (τ ω).untopA ω)) ∂μ)) :=
-    tendsto_integral_of_dominated_convergence (fun _ => ‖P t g‖)
-      (fun n => (measurable_comp_time hX ((measurable_dyadicUp n).comp hτm)
-        (P t g)).aestronglyMeasurable)
-      (integrable_const _)
-      (fun _ => Eventually.of_forall fun _ => (P t g).norm_coe_le_norm _)
-      (Eventually.of_forall fun ω =>
-        (((P t g).continuous.comp continuous_projIcc).tendsto _).comp
-          (((hcont ω).tendsto _).comp (tendsto_dyadicUp _)))
+  have hL := tendsto_setIntegral_dyadicUp (μ := μ) hcont hadapt hτ (A ∩ {ω | τ ω ≠ ⊤}) t g
+  have hR := tendsto_setIntegral_dyadicUp (μ := μ) hcont hadapt hτ (A ∩ {ω | τ ω ≠ ⊤}) 0 (P t g)
+  simp only [add_zero] at hR
   exact tendsto_nhds_unique
     (hL.congr fun n => setIntegral_dyadic hcont hadapt hmarkov hτ hA t g n) hR
 

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Algebra/DomainNotEmbeddableSkewFieldKourovka1Problem4Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "250a6316f6fac1d5641692e5c489ce29492680a075bd1c5cdd98570b3b210f47", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "7a059259b47f8ffd1ca2a2e8aad1586f938daf9f259fd6465affdb55770920f1"}
-  ]
-}

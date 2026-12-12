@@ -18,7 +18,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.GroupTheory.Finiteness
-public import WantedExt.GroupTheory.UniqueProductNotLeftOrderableKourovka15Problem49Wanted
+public import MathlibExt.GroupTheory.LeftOrderable
 
 @[expose] public section
 

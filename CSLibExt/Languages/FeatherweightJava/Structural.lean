@@ -123,8 +123,18 @@ theorem Typing.weaken_update {ct : ClassTable} {Γ : Ctx} {x : VName}
   · rw [Function.update_of_ne hyx]
     exact hy
 
+/-- A cast of a well-typed expression to any class `C` is typeable at `C`: by
+T-UCAST, T-DCAST or T-SCAST according to how `C` relates to the operand type. -/
+private theorem Typing.cast_any {ct : ClassTable} {Γ : Ctx} {d : Expr} {C0 : CName}
+    (C : CName) (h : Typing ct Γ d C0) : Typing ct Γ (.cast C d) C := by
+  by_cases hup : Subtype ct C0 C
+  · exact .ucast h hup
+  · by_cases hdown : Subtype ct C C0
+    · exact .dcast h hdown (fun hc => hup (hc ▸ Relation.ReflTransGen.refl))
+    · exact .scast h hdown hup
+
 mutual
-  /-- Term substitution preserves typing up to subtyping
+  /-- For a well-formed class table, term substitution preserves typing up to subtyping
   (TOPLAS Lemma A.1.2; AFP `A-1-2`), in agreement form: every variable the
   source context binds is replaced by a term typed at a subtype. -/
   theorem Typing.subst {ct : ClassTable} (hwf : WellFormed ct) {Γ Δ : Ctx}
@@ -144,26 +154,14 @@ mutual
       exact ⟨_, .invk hC0 (mtype_of_subtype hwf hsub hm) (ArgsTyping.subst hwf hagr ha),
         Relation.ReflTransGen.refl⟩
     | .new hf ha => ⟨_, .new hf (ArgsTyping.subst hwf hagr ha), Relation.ReflTransGen.refl⟩
-    | .ucast he hs => by
-      obtain ⟨C0, hC0, hsub⟩ := Typing.subst hwf hagr he
-      exact ⟨_, .ucast hC0 (Relation.ReflTransGen.trans hsub hs), Relation.ReflTransGen.refl⟩
-    | @Typing.dcast _ _ _ _ C he _ _ => by
-      obtain ⟨C0, hC0, hsub⟩ := Typing.subst hwf hagr he
-      refine ⟨C, ?_, Relation.ReflTransGen.refl⟩
-      by_cases hup : Subtype ct C0 C
-      · exact .ucast hC0 hup
-      · by_cases hdown : Subtype ct C C0
-        · exact .dcast hC0 hdown (fun hc => hup (hc ▸ Relation.ReflTransGen.refl))
-        · exact .scast hC0 hdown hup
-    | @Typing.scast _ _ _ _ C he h1 _ => by
-      obtain ⟨C0, hC0, hsub⟩ := Typing.subst hwf hagr he
-      refine ⟨C, ?_, Relation.ReflTransGen.refl⟩
-      by_cases hup : Subtype ct C0 C
-      · exact .ucast hC0 hup
-      · exact .scast hC0 (fun hc => h1 (Relation.ReflTransGen.trans hc hsub)) hup
+    | @Typing.ucast _ _ _ _ C he _ | @Typing.dcast _ _ _ _ C he _ _
+    | @Typing.scast _ _ _ _ C he _ _ => by
+      obtain ⟨C0, hC0, _⟩ := Typing.subst hwf hagr he
+      exact ⟨C, Typing.cast_any C hC0, Relation.ReflTransGen.refl⟩
 
-  /-- Substitution for argument typing keeps the expected type list
-  (TOPLAS Lemma A.1.2; AFP `A-1-2`). -/
+  /-- For a well-formed class table, substitution for argument typing keeps the expected type list
+  (TOPLAS Lemma A.1.2; AFP `A-1-2`), in agreement form: every variable the source context binds is
+  replaced by a term typed at a subtype. -/
   theorem ArgsTyping.subst {ct : ClassTable} (hwf : WellFormed ct) {Γ Δ : Ctx}
       {s : List (VName × Expr)} {args : Expr.Args} {Bs : List CName}
       (hagr : ∀ x B, Δ x = some B →

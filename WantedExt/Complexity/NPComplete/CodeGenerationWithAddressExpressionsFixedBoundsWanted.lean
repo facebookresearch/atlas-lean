@@ -22,16 +22,11 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.CodeGenerationWithAddressExpressionsWanted
+public import CSLibExt.Complexity.NPComplete.CodeGenerationWithAddressExpressionsFixedBoundsDefs
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.CodeGenerationWithAddressExpressionsFixedBounds
-
-open MetaMathlibExt.Complexity.NPComplete.CodeGenerationWithAddressExpressions
-  (CodeGenerationWithAddressExpressionsFeasible)
 
 /-!
 # CODE GENERATION WITH ADDRESS EXPRESSIONS with B = 128 and C = 127 is NP-complete
@@ -58,36 +53,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- An instance: the expressions `g(I₁), …, g(Iₙ)` (encoded as in [PO7]) and the memory bound
-`M`. -/
-abbrev CodeGenerationWithAddressExpressionsFixedBoundsInstance := List (ℕ × ℕ × ℕ) × ℕ
-
-/-- The [PO7] instance with `B = 128` and `C = 127`. -/
-def withBounds (i : CodeGenerationWithAddressExpressionsFixedBoundsInstance) :
-    CodeGenerationWithAddressExpressions.CodeGenerationWithAddressExpressionsInstance :=
-  (i.1, 128, 127, i.2)
-
-/-- Well-formedness of an instance: the [PO7] instance with `B = 128` and `C = 127` is well
-formed (every `g(Iᵢ)` is an expression `Iⱼ`, `Iⱼ + k`, `Iⱼ - k` or `k` with `Iⱼ ∈ I` and
-`k ∈ Z⁺`, and `M` is positive). -/
-def WellFormed (i : CodeGenerationWithAddressExpressionsFixedBoundsInstance) : Prop :=
-  CodeGenerationWithAddressExpressions.WellFormed (withBounds i)
-
-/-- The [PO7] question with `B = 128` and `C = 127`. -/
-def CodeGenerationWithAddressExpressionsFixedBoundsFeasible
-    (i : CodeGenerationWithAddressExpressionsFixedBoundsInstance) : Prop :=
-  CodeGenerationWithAddressExpressionsFeasible (withBounds i)
-
-open Classical in
-/-- CODE GENERATION WITH ADDRESS EXPRESSIONS with `B = 128` and `C = 127` as a decision problem
-over bitstrings. -/
-noncomputable def codeGenerationWithAddressExpressionsFixedBoundsDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := CodeGenerationWithAddressExpressionsFixedBoundsInstance) x with
-  | some i => decide (WellFormed i ∧ CodeGenerationWithAddressExpressionsFixedBoundsFeasible i)
-  | none => false
 
 /-- **CODE GENERATION WITH ADDRESS EXPRESSIONS with `B = 128` and `C = 127` belongs to NP.** A
 yes-instance has a polynomially bounded certificate checkable in polynomial time. -/

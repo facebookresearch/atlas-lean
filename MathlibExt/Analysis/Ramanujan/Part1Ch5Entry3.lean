@@ -865,6 +865,18 @@ private theorem aux_Rec_of_coeff (p : ℂ) (hp : p ≠ -1) :
   · rw [hM k (by omega), mul_zero]
     simp only [hk0, ite_false]
 
+/-- Let `f : ℕ → M` take values in an additive commutative monoid, and let `c ≤ N` be natural
+numbers. The sum of `f i` over `range (N + 1)`, with terms set to zero when `c + i > N`, equals
+the sum of `f i` over `range (N - c + 1)`. -/
+private theorem sum_range_ite_add_le {M : Type*} [AddCommMonoid M] (f : ℕ → M) {c N : ℕ}
+    (hc : c ≤ N) :
+    ∑ i ∈ range (N + 1), (if c + i ≤ N then f i else 0) = ∑ i ∈ range (N - c + 1), f i := by
+  rw [← Finset.sum_filter]
+  congr 1
+  ext i
+  simp only [Finset.mem_filter, Finset.mem_range]
+  omega
+
 /-- Operator identity on monomials assuming the recurrence.
 Double-sum binomial computation using `ha`. -/
 private theorem aux_Op_X_pow_of_Rec (p : ℂ) (a : ℕ → ℂ) (ha : auxRec p a) (h : ℂ) (m : ℕ) :
@@ -912,27 +924,9 @@ private theorem aux_Op_X_pow_of_Rec (p : ℂ) (a : ℕ → ℂ) (ha : auxRec p a
             (x ^ j * h ^ (m - n - j) * ↑(Nat.choose (m - n) j)) else 0) := by
     intro n hn
     have hnm : n ≤ m := Nat.le_of_lt_succ (Finset.mem_range.mp hn)
-    rw [add_pow, Finset.mul_sum]
-    trans ∑ j ∈ range (m - n + 1),
-      (if n + j ≤ m then
-        a n * h ^ n * ↑(Nat.descFactorial m n) *
-          (x ^ j * h ^ (m - n - j) * ↑(Nat.choose (m - n) j)) else 0)
-    · apply Finset.sum_congr rfl
-      intro j hj
-      have hjle : j ≤ m - n := Nat.le_of_lt_succ (Finset.mem_range.mp hj)
-      have hnij : n + j ≤ m := by omega
-      simp only [hnij, ite_true]
-    · refine Finset.sum_subset ?_ ?_
-      · intro j hj
-        simp only [Finset.mem_range] at hj ⊢
-        omega
-      · intro j hj hjmem
-        have hnij : ¬ n + j ≤ m := by
-          intro hle
-          apply hjmem
-          simp only [Finset.mem_range]
-          omega
-        simp only [hnij, ite_false]
+    rw [add_pow, Finset.mul_sum, sum_range_ite_add_le (fun j =>
+      a n * h ^ n * ↑(Nat.descFactorial m n) *
+        (x ^ j * h ^ (m - n - j) * ↑(Nat.choose (m - n) j))) hnm]
   have hGj : ∀ j ∈ range (m + 1),
       (∑ n ∈ range (m - j + 1),
         a n * h ^ n * ↑(Nat.descFactorial m n) *
@@ -965,35 +959,13 @@ private theorem aux_Op_X_pow_of_Rec (p : ℂ) (a : ℕ → ℂ) (ha : auxRec p a
     · rw [Finset.sum_comm]
       apply Finset.sum_congr rfl
       intro j hj
-      trans ∑ n ∈ range (m - j + 1),
+      have hjm : j ≤ m := Nat.le_of_lt_succ (Finset.mem_range.mp hj)
+      -- put the guard `n + j ≤ m` in the form `j + n ≤ m` used by `sum_range_ite_add_le`
+      simp_rw [Nat.add_comm _ j]
+      rw [sum_range_ite_add_le (fun n =>
         a n * h ^ n * ↑(Nat.descFactorial m n) *
-          (x ^ j * h ^ (m - n - j) * ↑(Nat.choose (m - n) j))
-      · symm
-        trans ∑ n ∈ range (m - j + 1),
-          (if n + j ≤ m then
-            a n * h ^ n * ↑(Nat.descFactorial m n) *
-              (x ^ j * h ^ (m - n - j) * ↑(Nat.choose (m - n) j)) else 0)
-        · apply Finset.sum_congr rfl
-          intro n hn
-          have hnj : n + j ≤ m := by
-            have h1 : n ≤ m - j := Nat.le_of_lt_succ (Finset.mem_range.mp hn)
-            have h2 : j ≤ m := Nat.le_of_lt_succ (Finset.mem_range.mp hj)
-            omega
-          simp only [hnj, ite_true]
-        · refine Finset.sum_subset ?_ ?_
-          · intro n hn
-            simp only [Finset.mem_range] at hn ⊢
-            have h2 : j ≤ m := Nat.le_of_lt_succ (Finset.mem_range.mp hj)
-            omega
-          · intro n hn hnmem
-            have hnj : ¬ n + j ≤ m := by
-              intro hle
-              apply hnmem
-              simp only [Finset.mem_range]
-              have h2 : j ≤ m := Nat.le_of_lt_succ (Finset.mem_range.mp hj)
-              omega
-            simp only [hnj, ite_false]
-      · exact hGj j hj
+          (x ^ j * h ^ (m - n - j) * ↑(Nat.choose (m - n) j))) hjm]
+      exact hGj j hj
   have hpterm : p * (∑ n ∈ range (m + 1), a n * h ^ n * ↑(Nat.descFactorial m n) * x ^ (m - n))
       = ∑ j ∈ range (m + 1),
         x ^ j * (p * a (m - j) * h ^ (m - j) * ↑(Nat.descFactorial m (m - j))) := by
@@ -1065,50 +1037,15 @@ private theorem aux_Op_eq_of_monomials (p : ℂ) (a : ℕ → ℂ)
       Polynomial.taylor h (chapter5DerivativeExpansion a h phi) +
         Polynomial.C p * chapter5DerivativeExpansion a h phi = phi := by
   intro h phi
-  have Hadd : ∀ (n : ℕ) (u v : Polynomial ℂ),
-      (Polynomial.derivative^[n]) (u + v)
-        = (Polynomial.derivative^[n]) u + (Polynomial.derivative^[n]) v := by
-    intro n
-    induction n with
-    | zero => intro u v; simp
-    | succ n ih =>
-      intro u v
-      simp only [Function.iterate_succ_apply']
-      rw [ih, Polynomial.derivative_add]
-  have Hscalar : ∀ (n : ℕ) (c : ℂ) (u : Polynomial ℂ),
-      (Polynomial.derivative^[n]) (Polynomial.C c * u)
-        = Polynomial.C c * (Polynomial.derivative^[n]) u := by
-    intro n
-    induction n with
-    | zero => intro c u; simp
-    | succ n ih =>
-      intro c u
-      simp only [Function.iterate_succ_apply']
-      rw [ih, Polynomial.derivative_C_mul]
-  have Hzero : ∀ (n : ℕ), (Polynomial.derivative^[n]) (0 : Polynomial ℂ) = 0 := by
-    intro n
-    induction n with
-    | zero => simp
-    | succ n ih =>
-      simp only [Function.iterate_succ_apply']
-      rw [ih, Polynomial.derivative_zero]
-  have Hsum : ∀ (n : ℕ) (s : Finset ℕ) (f : ℕ → Polynomial ℂ),
-      (Polynomial.derivative^[n]) (∑ i ∈ s, f i)
-        = ∑ i ∈ s, (Polynomial.derivative^[n]) (f i) := by
-    intro n s
-    refine Finset.induction_on s ?_ ?_
-    · intro f
-      simp [Hzero]
-    · intro b s hb ih f
-      rw [Finset.sum_insert hb, Finset.sum_insert hb, Hadd _ _ _, ih f]
   have H1 : ∀ (n : ℕ) (y : ℂ), ((Polynomial.derivative^[n]) phi).eval y =
       ∑ m ∈ range (phi.natDegree + 1),
         phi.coeff m * (((Polynomial.derivative^[n]) (Polynomial.X ^ m : ℂ[X])).eval y) := by
     intro n y
-    conv_lhs => rw [Polynomial.as_sum_range_C_mul_X_pow phi, Hsum, Polynomial.eval_finsetSum]
+    conv_lhs => rw [Polynomial.as_sum_range_C_mul_X_pow phi, Polynomial.iterate_derivative_sum,
+      Polynomial.eval_finsetSum]
     apply Finset.sum_congr rfl
     intro m hm
-    rw [Hscalar, Polynomial.eval_mul, Polynomial.eval_C]
+    rw [Polynomial.iterate_derivative_C_mul, Polynomial.eval_mul, Polynomial.eval_C]
   have HD : ∀ (y : ℂ), (chapter5DerivativeExpansion a h phi).eval y =
       ∑ m ∈ range (phi.natDegree + 1),
         phi.coeff m * ((chapter5DerivativeExpansion a h (Polynomial.X ^ m : ℂ[X])).eval y) := by

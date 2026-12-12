@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/CountablyManyRightOrdersKourovka16Problem51Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5dec149d3d91b3579acca52a1019740258435ac197eae8c0ee8e3d693ceb5d43", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #981). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "4af03bc7bc5ac477607b4c504ece10c7861ed15aea8cd99f9bfc88dd326f6146"}
-  ]
-}

@@ -44,8 +44,8 @@ in `v` for `B > 0` and `v_max ≥ 0`.
 
 ## Main results
 
-* `hamiltonian_pointwise_minimizers` (Proposition 1 of the source): let `A, B > 0` and
-  `u_max, v_max ≥ 0`. At every state and costate, and whatever the immunotherapy dose, the
+* `hamiltonian_pointwise_minimizers` (a variant of Proposition 1 of the source): let `A, B > 0`
+  and `u_max, v_max ≥ 0`. At every state and costate, and whatever the immunotherapy dose, the
   Hamiltonian is minimized over `u ∈ [0, u_max]` exactly at `u* = 0` if `Φ_u ≥ -A`, at
   `u* = -1 + √(-Φ_u / A)` if `-A (1 + u_max)² < Φ_u < -A`, and at `u* = u_max` if
   `Φ_u ≤ -A (1 + u_max)²`, and `u*` is also its only local minimizer there; likewise in `v` with
@@ -215,7 +215,8 @@ theorem deriv_deriv_hamiltonian_immuno (P : Params) (ℓ : (Fin 3 → ℝ) → �
       -2 * switchingPotentialV P w p / (1 + v) ^ 3 := by
   rw [hamiltonian_immuno_eq, deriv_const_add', Real.deriv_deriv_saturating _ _ hv]
 
-/-- **Pointwise minimizers of the Hamiltonian, in three regimes** (source, Proposition 1). Let
+/-- **Pointwise minimizers of the model Hamiltonian, in iff form** (a variant of Proposition 1 of
+the source). Let
 `A, B > 0` and `u_max, v_max ≥ 0`, fix a state `w` and a costate `p`, and let `Φ_u`, `Φ_v` be the
 switching potentials there. Let `u* = saturatingArgmin A Φ_u u_max`, that is `u* = 0` if
 `Φ_u ≥ -A`, `u* = u_max` if `Φ_u ≤ -A (1 + u_max)²`, and `u* = -1 + √(-Φ_u / A)` if
@@ -227,7 +228,9 @@ switching potentials there. Let `u* = saturatingArgmin A Φ_u u_max`, that is `u
   `[0, u_max] × [0, v_max]` exactly when `u = u*` and `v = v*`;
 * if `-A (1 + u_max)² < Φ_u < -A`, then for every `v`: `0 < u* < u_max`, `∂H/∂u = 0` at `u*`,
   and `∂²H/∂u² > 0` at every `u ∈ [0, u_max]` (the strict Legendre condition);
-* if `-B (1 + v_max)² < Φ_v < -B`, then likewise for every `u` in the immunotherapy channel. -/
+* if `-B (1 + v_max)² < Φ_v < -B`, then likewise for every `u` in the immunotherapy channel.
+
+Compare `three_regime_pointwise_minimizers`, which states Proposition 1 itself. -/
 theorem hamiltonian_pointwise_minimizers (P : Params) (ℓ : (Fin 3 → ℝ) → ℝ) {A B uMax vMax : ℝ}
     (hA : 0 < A) (hB : 0 < B) (huMax : 0 ≤ uMax) (hvMax : 0 ≤ vMax) (w p : Fin 3 → ℝ) :
     (∀ v, ∀ u ∈ Icc 0 uMax,

@@ -107,10 +107,11 @@ variable [TopologicalSpace α]
 
 instance : TopologicalSpace (MatrixSum p q α) := inferInstanceAs (TopologicalSpace (Matrix ..))
 
-instance [T1Space α] : T1Space (MatrixSum p q α) := inferInstanceAs (T1Space (_ → _))
+instance [T1Space α] : T1Space (MatrixSum p q α) :=
+  (inferInstance : T1Space (p ⊕ q → p ⊕ q → α))
 
 instance [LocallyCompactSpace α] : LocallyCompactSpace (MatrixSum p q α) :=
-  inferInstanceAs (LocallyCompactSpace (_ → _))
+  (inferInstance : LocallyCompactSpace (p ⊕ q → p ⊕ q → α))
 
 @[fun_prop] theorem MatrixSum.continuous_ofMatrix : Continuous (@ofMatrix p q α _ _ _ _ _) :=
   continuous_id
@@ -121,7 +122,7 @@ instance [LocallyCompactSpace α] : LocallyCompactSpace (MatrixSum p q α) :=
 variable [IsTopologicalRing α]
 
 instance [Star α] [ContinuousStar α] : IsTopologicalRing (MatrixSum p q α) :=
-  inferInstanceAs (IsTopologicalRing (Matrix ..))
+  (inferInstance : IsTopologicalRing (Matrix (p ⊕ q) (p ⊕ q) α))
 
 variable [StarRing α] [ContinuousStar α]
 

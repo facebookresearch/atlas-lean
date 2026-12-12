@@ -279,4 +279,21 @@ example : DirectlyBefore backward 2 1 ∧ ¬ HappensBefore backward 2 1 :=
   ⟨⟨_, _, rfl, rfl, rfl, rfl, 0, by decide, _, rfl, rfl, Or.inr rfl⟩,
     fun h => absurd h.lt (by decide)⟩
 
+/-- Replica `2` of `conc` delivers the update issued at `1` and then the update issued at `0`. -/
+example : replicaUpdates conc 2 = [1, 0] := by decide
+
+/-- Replica `2` of `relay` issues the update at `3`; its receipt from the delivery at `1` carries no
+update. -/
+example : replicaUpdates relay 2 = [3] := by decide
+
+/-- The empty list is a valid update prefix. -/
+example : validUpdatePrefix tr () (fun _ s => s) (fun _ _ => True) [] :=
+  ⟨List.nodup_nil, fun _ h => by simp at h, fun _ _ _ h => by simp at h⟩
+
+/-- The update issued at `2` is not a valid update prefix alone: its causal predecessor, the update
+issued at `0`, is missing. -/
+example : ¬ validUpdatePrefix tr () (fun _ s => s) (fun _ _ => True) [2] := by
+  rintro ⟨-, -, h⟩
+  simpa using (h [] 2 [] rfl).1 0 (.single db02)
+
 end Cslib.Distributed.Replication.CausalDeliveryTests

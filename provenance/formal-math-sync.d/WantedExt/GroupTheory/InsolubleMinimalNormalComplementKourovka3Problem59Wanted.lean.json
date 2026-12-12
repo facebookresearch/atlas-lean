@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/InsolubleMinimalNormalComplementKourovka3Problem59Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "daae4fd67b1d27512ff38d3ec3294b77ce1742f69aa0ba01ba47bf6c5b6e4ab3", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "bb2e2d366fe1bcdd66fdbb376b7d76d876277e132c21f7890ae041402c9c1c56"}
-  ]
-}

@@ -1,0 +1,39 @@
+# IK birelational models
+
+In the birelational semantics of IK, a frame is a nonempty set $W$ of worlds with an intuitionistic partial order $\le$ and a modal relation $R$. The frame satisfies both conditions below (all the universally quantified variables are worlds):
+
+$$
+\begin{aligned}
+\text{(F1)}\quad &w\le w'\ \text{and}\ wRv\quad\Longrightarrow\quad \exists v'\ (w'Rv'\ \text{and}\ v\le v'),\\
+\text{(F2)}\quad &wRv\ \text{and}\ v\le v'\quad\Longrightarrow\quad \exists w'\ (w\le w'\ \text{and}\ w'Rv').
+\end{aligned}
+$$
+
+A model $M=(W,\le,R,V)$ adds a valuation $V$ assigning each letter an upset of $\le$. There is no distinguished exploding world. Use the [intuitionistic forcing clauses](../../propositional-logic/intuitionistic-propositional-logic/kripke-models-for-ipc.md) for atoms and propositional connectives (in particular, no world forces $\bot$), and use
+
+$$
+\begin{aligned}
+M,w\Vdash\Box\varphi &\iff \forall u,v\ (w\le u\ \text{and}\ uRv\ \Longrightarrow\ M,v\Vdash\varphi),\\
+M,w\Vdash\Diamond\varphi &\iff \exists v\ (wRv\ \text{and}\ M,v\Vdash\varphi).
+\end{aligned}
+$$
+
+A model validates a formula if every world forces it.
+
+## Remarks
+
+Condition (F1) ensures persistence for the existential diamond clause (Simpson, Lemma 3.3.1). In the same model, the diamond clause is equivalent to requiring that every $u\ge w$ have an $R$-successor forcing $\varphi$ (Simpson, printed p. 49, comparison of (3.3) and (3.5)). Simpson uses axiom 5, $I_{\Diamond\Box}$, to establish (F2) in the canonical model (printed p. 53).
+
+## Depends on
+
+- [Intuitionistic modal formulas](formula.md)
+- [Kripke models for intuitionistic propositional logic](../../propositional-logic/intuitionistic-propositional-logic/kripke-models-for-ipc.md)
+
+## Proof depends on
+
+None.
+
+## Sources
+
+- A. K. Simpson, [*The Proof Theory and Semantics of Intuitionistic Modal Logic*](https://www.cs.cmu.edu/afs/cs.cmu.edu/Web/People/fp/courses/15816-s10/papers/Simpson94.pdf), PhD thesis, University of Edinburgh, 1994, §2.2, printed p. 22 (intuitionistic forcing); §3.3, printed p. 46 (clause (3.2)) and pp. 47–53 (clauses (3.3) and (3.5), the birelation model definition, (F1), (F2), Lemma 3.3.1 and Figure 3–6); see in particular pp. 51 and 53 for (F2) and the canonical-model argument.
+- G. Plotkin and C. Stirling, [*A Framework for Intuitionistic Modal Logics*](https://doi.org/10.1016/B978-0-934613-04-0.50032-6), TARK 1986, §1, pp. 400–402 (frame conditions 1 and 3 and the forcing clauses).

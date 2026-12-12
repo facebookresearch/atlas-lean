@@ -65,55 +65,42 @@ private theorem map_lowerUnit_eq_of_map_eq
     Matrix.fromBlocks_map]
   rw [h]
 
+/-- Let `I` be a finite type with decidable equality, `R` a topological ring, and
+`X` a topological space. A map `f : Matrix I I R → GL (I ⊕ I) R` sends a
+continuous family `A x` to a continuous family of units, provided
+`x ↦ (f (B x) : Matrix (I ⊕ I) (I ⊕ I) R)` is continuous for every continuous `B`
+and `(f B)⁻¹ = f (-B)` for every `B`. -/
+private theorem continuous_units_of_inv_eq_neg
+    {R : Type uR} [Ring R] [TopologicalSpace R] [IsTopologicalRing R]
+    {X : Type uX} [TopologicalSpace X]
+    (f : Matrix I I R → GL (I ⊕ I) R)
+    (hf : ∀ B : X → Matrix I I R, Continuous B →
+      Continuous fun x => (↑(f (B x)) : Matrix (I ⊕ I) (I ⊕ I) R))
+    (hinv : ∀ B, (f B)⁻¹ = f (-B))
+    (A : X → Matrix I I R) (hA : Continuous A) :
+    Continuous fun x => f (A x) := by
+  refine Units.continuous_iff.mpr ⟨hf A hA, ?_⟩
+  simpa only [hinv] using hf (fun x => -A x) hA.neg
+
 private theorem continuous_upperUnit
     {R : Type uR} [Ring R] [TopologicalSpace R] [IsTopologicalRing R]
     {X : Type uX} [TopologicalSpace X]
     (A : X → Matrix I I R) (hA : Continuous A) :
     Continuous fun x => BlockElementary.upperUnit (A x) := by
-  have hval : Continuous fun x =>
-      (↑(BlockElementary.upperUnit (A x)) : Matrix (I ⊕ I) (I ⊕ I) R) := by
-    refine continuous_matrix fun i j => ?_
-    rcases i with i | i <;> rcases j with j | j <;>
-      simp only [BlockElementary.coe_upperUnit,
-        Matrix.fromBlocks_apply₁₁, Matrix.fromBlocks_apply₁₂,
-        Matrix.fromBlocks_apply₂₁, Matrix.fromBlocks_apply₂₂] <;>
-      fun_prop
-  have hneg : Continuous fun x =>
-      (↑(BlockElementary.upperUnit (-A x)) : Matrix (I ⊕ I) (I ⊕ I) R) := by
-    refine continuous_matrix fun i j => ?_
-    rcases i with i | i <;> rcases j with j | j <;>
-      simp only [BlockElementary.coe_upperUnit,
-        Matrix.fromBlocks_apply₁₁, Matrix.fromBlocks_apply₁₂,
-        Matrix.fromBlocks_apply₂₁, Matrix.fromBlocks_apply₂₂] <;>
-      fun_prop
-  apply Units.continuous_iff.mpr
-  refine ⟨hval, ?_⟩
-  simpa only [BlockElementary.upperUnit_inv] using hneg
+  refine continuous_units_of_inv_eq_neg BlockElementary.upperUnit (fun B hB => ?_)
+    BlockElementary.upperUnit_inv A hA
+  simpa only [BlockElementary.coe_upperUnit] using
+    continuous_const.matrix_fromBlocks hB continuous_const continuous_const
 
 private theorem continuous_lowerUnit
     {R : Type uR} [Ring R] [TopologicalSpace R] [IsTopologicalRing R]
     {X : Type uX} [TopologicalSpace X]
     (A : X → Matrix I I R) (hA : Continuous A) :
     Continuous fun x => BlockElementary.lowerUnit (A x) := by
-  have hval : Continuous fun x =>
-      (↑(BlockElementary.lowerUnit (A x)) : Matrix (I ⊕ I) (I ⊕ I) R) := by
-    refine continuous_matrix fun i j => ?_
-    rcases i with i | i <;> rcases j with j | j <;>
-      simp only [BlockElementary.coe_lowerUnit,
-        Matrix.fromBlocks_apply₁₁, Matrix.fromBlocks_apply₁₂,
-        Matrix.fromBlocks_apply₂₁, Matrix.fromBlocks_apply₂₂] <;>
-      fun_prop
-  have hneg : Continuous fun x =>
-      (↑(BlockElementary.lowerUnit (-A x)) : Matrix (I ⊕ I) (I ⊕ I) R) := by
-    refine continuous_matrix fun i j => ?_
-    rcases i with i | i <;> rcases j with j | j <;>
-      simp only [BlockElementary.coe_lowerUnit,
-        Matrix.fromBlocks_apply₁₁, Matrix.fromBlocks_apply₁₂,
-        Matrix.fromBlocks_apply₂₁, Matrix.fromBlocks_apply₂₂] <;>
-      fun_prop
-  apply Units.continuous_iff.mpr
-  refine ⟨hval, ?_⟩
-  simpa only [BlockElementary.lowerUnit_inv] using hneg
+  refine continuous_units_of_inv_eq_neg BlockElementary.lowerUnit (fun B hB => ?_)
+    BlockElementary.lowerUnit_inv A hA
+  simpa only [BlockElementary.coe_lowerUnit] using
+    continuous_const.matrix_fromBlocks continuous_const hB continuous_const
 
 private def scalarMatrixPath
     {R : Type uR} [Ring R] [Module ℝ R]

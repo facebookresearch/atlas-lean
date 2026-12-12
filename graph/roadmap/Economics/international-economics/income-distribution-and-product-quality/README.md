@@ -1,0 +1,29 @@
+# Income distribution and product quality
+
+Fajgelbaum, Grossman and Helpman model nonhomothetic demand for quality: each consumer buys one unit of a differentiated good, with nested-logit tastes over quality levels and varieties, and spends the rest of income on a homogeneous good; the fraction of consumers who buy the higher quality rises with income.
+
+## Idea
+
+Utility multiplies the quantity $z$ of the homogeneous good by the quality $q$ of the differentiated good, so the utility gain from a unit of quality is $z$, which is larger for richer consumers at given prices. The paper combines this with costly trade to study how a country's income distribution shapes the qualities it produces and exports.
+
+## Statements
+
+- [Fajgelbaum–Grossman–Helpman model of income distribution and product quality](nested-logit-quality-model.md)
+- [Share of a quality rises with income above the average quality](quality-share-rises-with-income.md)
+- [Convexity of the high-quality share in income](convexity-of-the-high-quality-share.md)
+- [Optimal mark-up under nested-logit demand for quality](markup-pricing-under-nested-logit-demand.md)
+- [Unique autarky equilibrium with two quality levels](unique-autarky-equilibrium-with-two-qualities.md)
+- [Demand for an entrant into an empty quality segment is unbounded](empty-segment-entrant-demand.md)
+- [Upward shift in incomes and the numbers of varieties in autarky](income-shift-and-autarky-varieties.md)
+- [Scale and composition decomposition of the welfare index](welfare-index-decomposition.md)
+- [Trade equilibrium with incomplete specialization and two quality levels](trade-equilibrium-with-incomplete-specialization.md)
+- [Incomplete specialization when trade costs are high](incomplete-specialization-for-high-trade-costs.md)
+- [Larger country exports high quality in the two-quality trade equilibrium](larger-country-exports-high-quality.md)
+- [Richer country exports high quality in the two-quality trade equilibrium](richer-country-exports-high-quality.md)
+- [A mean-preserving spread in a poor economy shifts variety toward high quality](mean-preserving-spread-in-a-poor-economy.md)
+- [Effects of lower trade costs in the two-quality trade equilibrium](effects-of-lower-trade-costs.md)
+- [Trade with incomplete specialization benefits some income group](trade-benefits-some-income-group.md)
+
+## Sources
+
+- P. Fajgelbaum, G. M. Grossman and E. Helpman, "Income distribution, product quality, and international trade", *Journal of Political Economy* 119(4):721–765, 2011, <https://doi.org/10.1086/662628>

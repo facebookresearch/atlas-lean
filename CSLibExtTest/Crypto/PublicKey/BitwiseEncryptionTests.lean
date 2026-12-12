@@ -24,6 +24,9 @@ import Mathlib.Tactic.FinCases
   advantage at least `1/8` against the bit scheme. The bound is not vacuous.
 * Schemes with explicit uniform coins (`PKEWithCoins.toPKEScheme`) meet the coin hypothesis by
   definition.
+* The direct reduction on three-bit words: at the middle coordinate it challenges on the two
+  words' middle bits, and the word it hands back takes its prefix from the second word and its
+  suffix from the first.
 * The asymptotic clause applies to a family whose ciphertexts do not depend on the message, for
   word lengths `ℓ n = n`, with the class of all adversary families on both sides.
 -/
@@ -104,6 +107,24 @@ example {PK SK C R Rnd : Type*} [Fintype Rnd] [Nonempty Rnd] (S : PKEWithCoins B
     ∃ b, pubCpaAdvantage (bitwiseScheme S.toPKEScheme ℓ) A ≤
       2 * ℓ * pubCpaAdvantage S.toPKEScheme (bitwiseReduction S.enc (uniformOfFintype Rnd) A b) :=
   exists_pubCpaAdvantage_bitwiseScheme_le (fun _ _ => rfl) A
+
+/-! ### The direct reduction -/
+
+private noncomputable def directWitness : PubCPAAdversary (Fin 3 → Bool) Unit (Fin 3 → Bool) Unit where
+  coins := PMF.pure ()
+  choose _ _ := (fun _ => true, fun _ => false)
+  guess _ w _ := decide (w = ![false, true, true])
+
+-- At the middle coordinate the challenge pair is bit 1 of the first and the second word.
+example : (directBitwiseReduction (fun _ m (_ : Unit) => m) (PMF.pure ()) directWitness).choose
+    () ((), 1, fun _ => ()) = (true, false) := by
+  decide
+
+-- The reconstructed word is `![false, c, true]`: prefix from the second word, the challenge
+-- ciphertext `c = true` at coordinate 1, suffix from the first word.
+example : (directBitwiseReduction (fun _ m (_ : Unit) => m) (PMF.pure ()) directWitness).guess
+    () true ((), 1, fun _ => ()) = true := by
+  decide
 
 /-! ### The asymptotic clause -/
 

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/CountableAbelianCenterFinitelyPresentedKourovka5Problem47Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6bb1b59bf396484899c893cc10ebf619d1fda3534a32d589d34fe2ef1bed18d4", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "8b973b4814bb0539873cef67cba2d365ca5602c31047549744ecb99d4ceb4ecf"}
-  ]
-}

@@ -110,40 +110,20 @@ def wedgeElement (U : Y.Opensᵒᵖ) (a b : (differentials pi).obj U) :
 
 def presheafWedge :
     formsPresheaf pi 1 ⊗ formsPresheaf pi 1 ⟶ formsPresheaf pi 2 :=
+  let wedgeBilinear (U : Y.Opensᵒᵖ) :
+      (differentials pi).obj U →ₗ[Y.ringCatSheaf.obj.obj U]
+        (differentials pi).obj U →ₗ[Y.ringCatSheaf.obj.obj U] (formsPresheaf pi 2).obj U :=
+    let e := (exteriorPower.oneEquiv (Y.ringCatSheaf.obj.obj U)
+      (PresheafOfModules.obj (differentials pi) U)).symm.toLinearMap
+    (DirectSum.gMulLHom (Y.ringCatSheaf.obj.obj U)
+      (fun i : ℕ ↦ ⋀[Y.ringCatSheaf.obj.obj U]^i ((differentials pi).obj U))
+      (i := 1) (j := 1)).compl₁₂ e e
   PresheafOfModules.tensorMk
     (fun U x y ↦ wedgeElement pi U x y)
-    (by
-      intro U a b c
-      apply (PresheafOfModules.extPowSections 2 (differentials pi) U).injective
-      simp only [map_add]
-      apply Subtype.ext
-      simp [PresheafOfModules.extPowSections, wedgeElement,
-        AlgebraicDifferentialTensor.exteriorMultiply, map_add, add_mul]
-      rfl)
-    (by
-      intro U r a b
-      apply (PresheafOfModules.extPowSections 2 (differentials pi) U).injective
-      simp only [map_smul]
-      apply Subtype.ext
-      simp [PresheafOfModules.extPowSections, wedgeElement,
-        AlgebraicDifferentialTensor.exteriorMultiply, map_smul]
-      rfl)
-    (by
-      intro U a b c
-      apply (PresheafOfModules.extPowSections 2 (differentials pi) U).injective
-      simp only [map_add]
-      apply Subtype.ext
-      simp [PresheafOfModules.extPowSections, wedgeElement,
-        AlgebraicDifferentialTensor.exteriorMultiply, map_add, mul_add]
-      rfl)
-    (by
-      intro U r a b
-      apply (PresheafOfModules.extPowSections 2 (differentials pi) U).injective
-      simp only [map_smul]
-      apply Subtype.ext
-      simp [PresheafOfModules.extPowSections, wedgeElement,
-        AlgebraicDifferentialTensor.exteriorMultiply, map_smul]
-      rfl)
+    (fun U a b c ↦ ((wedgeBilinear U).flip c).map_add a b)
+    (fun U r a b ↦ ((wedgeBilinear U).flip b).map_smul r a)
+    (fun U a b c ↦ (wedgeBilinear U a).map_add b c)
+    (fun U r a b ↦ (wedgeBilinear U a).map_smul r b)
     (by
       intro U V f a b
       apply Subtype.ext

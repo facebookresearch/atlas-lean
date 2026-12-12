@@ -100,24 +100,14 @@ theorem inner_pow_wandering (V : H →ₗᵢ[𝕜] H) {k l : ℕ} (hkl : k < l) 
   obtain ⟨d, hd, hd1⟩ : ∃ d, l = k + d ∧ 1 ≤ d := ⟨l - k, by omega, by omega⟩
   subst hd
   rw [inner_pow_pullback V k d a b]
-  have hmem : (V ^ d) b ∈ LinearMap.range (V : H →ₗ[𝕜] H) :=
-    pow_mem_range V (by omega) b
-  have h0 := (Submodule.mem_orthogonal _ _).mp ha _ hmem
-  have hs : ⟪a, (V ^ d) b⟫_𝕜 = (starRingEnd 𝕜) ⟪(V ^ d) b, a⟫_𝕜 :=
-    (inner_conj_symm _ _).symm
-  rw [hs, h0]
-  exact map_zero _
+  exact Submodule.inner_left_of_mem_orthogonal (pow_mem_range V (by omega) b) ha
 
 /-- The symmetric form of `inner_pow_wandering`. -/
 theorem inner_pow_wandering' (V : H →ₗᵢ[𝕜] H) {k l : ℕ} (hkl : k < l) (a : H)
     (ha : a ∈ wanderingSub V) (b : H) :
     ⟪(V ^ l) b, (V ^ k) a⟫_𝕜 = 0 := by
-  have h0 := inner_pow_wandering V hkl a ha b
-  have hs : ⟪(V ^ l) b, (V ^ k) a⟫_𝕜 =
-      (starRingEnd 𝕜) ⟪(V ^ k) a, (V ^ l) b⟫_𝕜 :=
-    (inner_conj_symm _ _).symm
-  rw [hs, h0]
-  exact map_zero _
+  rw [inner_eq_zero_symm]
+  exact inner_pow_wandering V hkl a ha b
 
 end Basic
 
@@ -154,6 +144,16 @@ theorem exists_wandering_add_range (V : H →ₗᵢ[𝕜] H) (x : H) :
   exact ⟨w, hw, y', by calc x = w + y := hxy.symm
                             _ = w + V y' := by rw [hy'']⟩
 
+omit [CompleteSpace H] in
+/-- Regrouping a level-`n + 1` Wold sum as a level-`n` one:
+`∑_{k < n + 1} V^k (w k) + V^(n+1) y = ∑_{k < n} V^k (w k) + V^n (w n + V y)`. -/
+private theorem sum_range_succ_add_pow_succ (V : H →ₗᵢ[𝕜] H) (n : ℕ) (w : ℕ → H)
+    (y : H) :
+    (∑ k ∈ Finset.range (n + 1), (V ^ k) (w k)) + (V ^ (n + 1)) y =
+      (∑ k ∈ Finset.range n, (V ^ k) (w k)) + (V ^ n) (w n + V y) := by
+  rw [Finset.sum_range_succ, map_add, pow_succ, LinearIsometry.coe_mul,
+    Function.comp_apply, add_assoc]
+
 /-- Finite Wold decomposition: every vector is a finite sum of pushed-forward
 wandering vectors plus a remainder in the range of `V ^ n`. The wandering
 coefficients vanish at and beyond `n`. -/
@@ -187,15 +187,12 @@ theorem exists_wold_decomposition (V : H →ₗᵢ[𝕜] H) (x : H) (n : ℕ) :
       rw [Function.update_of_ne (by omega : k ≠ n) wn w]
       exact hwsupp k (by omega)
     · calc x = (∑ k ∈ Finset.range n, (V ^ k) (w k)) + (V ^ n) y := hy
-        _ = (∑ k ∈ Finset.range n, (V ^ k) (w k)) +
-              ((V ^ n) wn + (V ^ (n + 1)) y') := by
-            rw [hy', map_add, pow_succ, LinearIsometry.coe_mul,
-              Function.comp_apply]
-        _ = ((∑ k ∈ Finset.range n, (V ^ k) (w k)) + (V ^ n) wn) +
-              (V ^ (n + 1)) y' := by rw [add_assoc]
+        _ = (∑ k ∈ Finset.range n, (V ^ k) (Function.update w n wn k)) +
+              (V ^ n) (Function.update w n wn n + V y') := by
+            rw [hsum, Function.update_self, hy']
         _ = (∑ k ∈ Finset.range (n + 1), (V ^ k) (Function.update w n wn k)) +
-              (V ^ (n + 1)) y' := by
-            rw [Finset.sum_range_succ, Function.update_self, hsum]
+              (V ^ (n + 1)) y' :=
+            (sum_range_succ_add_pow_succ V n (Function.update w n wn) y').symm
 
 omit [CompleteSpace H] in
 /-- Pythagoras for a Wold decomposition: the squared norm of a vector is the sum
@@ -211,18 +208,12 @@ theorem wold_norm_sq (V : H →ₗᵢ[𝕜] H) (n : ℕ) (w : ℕ → H)
     simp
   | succ n ih =>
     have hgroup : x = (∑ k ∈ Finset.range n, (V ^ k) (w k)) +
-        (V ^ n) (w n + V y) := by
-      rw [hx, Finset.sum_range_succ, map_add, pow_succ, LinearIsometry.coe_mul,
-        Function.comp_apply, add_assoc]
+        (V ^ n) (w n + V y) :=
+      hx.trans (sum_range_succ_add_pow_succ V n w y)
     have hstep := ih w hw (w n + V y) x hgroup
     have hpyth : ‖w n + V y‖ ^ 2 = ‖w n‖ ^ 2 + ‖y‖ ^ 2 := by
-      have hmem : V y ∈ LinearMap.range (V : H →ₗ[𝕜] H) := ⟨y, rfl⟩
-      have h0 := (Submodule.mem_orthogonal _ _).mp (hw n) _ hmem
-      have hs : ⟪w n, V y⟫_𝕜 = (starRingEnd 𝕜) ⟪V y, w n⟫_𝕜 :=
-        (inner_conj_symm _ _).symm
-      have hinner : ⟪w n, V y⟫_𝕜 = 0 := by
-        rw [hs, h0]
-        exact map_zero _
+      have hinner : ⟪w n, V y⟫_𝕜 = 0 :=
+        Submodule.inner_left_of_mem_orthogonal (LinearMap.mem_range_self _ y) (hw n)
       calc ‖w n + V y‖ ^ 2 = ‖w n‖ ^ 2 + ‖V y‖ ^ 2 := by
             simpa only [pow_two] using
               norm_add_sq_eq_norm_sq_add_norm_sq_of_inner_eq_zero _ _ hinner

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Probability/ExpanderLimitPercolationThresholdAMR99Problem0027Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e431098e21abb8dad53b014d644233f57b2915ce157465927c506790a46f8d89", "rationale": "ATLAS-side docstring edit not in formal-math: the ball and ConvergesLocally docstrings state that unreachable vertices have distance 0, and the walkProb and spectralRadius docstrings say that they are random-walk quantities only when the root has positive degree. Also: the spectralRadius docstring says that it sees only the component of the root. Also: the spectralRadius docstring no longer claims root independence, which no declaration proves, and the ConvergesLocally docstring cites Hutchcroft's definition instead of naming Benjamini's d_loc; no statement or proof changes. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "fe42cf6e036a9dc3ae3e0faaaf190fc8bbcd267478c22ba8a8aeb9b9498f33e5"}
-  ]
-}

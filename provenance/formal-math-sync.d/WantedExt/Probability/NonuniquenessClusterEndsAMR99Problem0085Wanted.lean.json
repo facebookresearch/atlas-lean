@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Probability/NonuniquenessClusterEndsAMR99Problem0085Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5e49bcc3ad6981a125deadd080c28deaf0510ea48ab7c28d7d137c9874eb584f", "rationale": "ATLAS-side docstring edit not in formal-math: the bondUniquenessThreshold docstring says that the bond law is applied as an outer measure and that the uniqueness event need not be measurable for an uncountable vertex type. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "c49d8453598974ad988ccd501ab76eda25a1400923bcbc9a3303990e110b258e"}
-  ]
-}

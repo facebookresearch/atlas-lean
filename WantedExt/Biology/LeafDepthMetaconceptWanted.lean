@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import Domains.Biology.Phylogenetics.LeafDepthMetaconcept
 public import MathlibExt.Combinatorics.Digraph.FiniteDAG
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Basic.NNReal.Defs
@@ -22,29 +23,16 @@ namespace WantedExt.Biology.LeafDepthMetaconceptWanted
 
 open scoped BigOperators NNReal
 
-/-- The least number of edges in a directed path from the root to a vertex.
-In a rooted tree, the root-to-vertex path exists and is unique. -/
-noncomputable def leafDepth {V : Type*} (G : Digraph V) (r x : V) : ℕ :=
-  sInf {d | ∃ p : List V, p ∈ G.paths ∧ p.head? = some r ∧
-    p.getLast? = some x ∧ p.length = d + 1}
-
 /-- The ascending list of all leaf depths, retaining repeated depths. -/
 noncomputable def leafDepthSequence {V : Type*} [Fintype V] (G : Digraph V)
     [DecidableRel G.Adj] (r : V) : List ℕ :=
   (G.leaves.val.map (leafDepth G r)).sort (· ≤ ·)
 
-/-- **First-order leaf depth metaconcept.**
-The first-order leaf depth metaconcept of `G` rooted at `r`: the sum, over all leaves `x` of
-`G`, of `f` evaluated at the depth of `x` from `r` (`f : ℝ≥0 → ℝ`). -/
-noncomputable def leafDepthMetaconcept {V : Type*} [Fintype V] (G : Digraph V)
-    [DecidableRel G.Adj] (r : V) (f : ℝ≥0 → ℝ) : ℝ :=
-  ∑ x ∈ G.leaves, f (leafDepth G r x : ℝ≥0)
-
-/-- For a finite rooted tree with `n ≥ 1` leaves and no vertex with exactly one child,
-the leaf depth sequence is ascending, has `n` entries with multiplicities, and the
-first-order leaf depth metaconcept is both the sum over leaves and the sum over this
-sequence. It is unchanged by any root-preserving digraph isomorphism, so defines a
-statistic on tree shapes, including its restriction to binary tree shapes. When
+/-- **Leaf depth sequence and the leaf depth metaconcept on tree shapes.** For a finite rooted tree
+with `n ≥ 1` leaves and no vertex with exactly one child, the leaf depth sequence is ascending, has
+`n` entries with multiplicities, and the first-order leaf depth metaconcept is both the sum over
+leaves and the sum over this sequence. It is unchanged by any root-preserving digraph isomorphism,
+so defines a statistic on tree shapes, including its restriction to binary tree shapes. When
 `n = 1`, its value is `f 0`; when `n ≥ 2`, all leaf depths are at least one.
 
 Finite vertex types represent the finite rooted trees in the source. Depth counts

@@ -61,7 +61,7 @@ noncomputable def CoCircuit.eval {n : ℕ} (D : CoCircuit n) (w : List Bool) : B
   decide (∀ z : Fin D.witnesses → Bool,
     D.circuit.eval interpretation
       (fun i => if h : i.val < n then w.getD i.val false
-        else z ⟨i.val - n, by have := i.isLt; omega⟩) 0 = true)
+        else z ⟨i.val - n, Nat.sub_lt_left_of_lt_add (Nat.le_of_not_lt h) i.isLt⟩) 0 = true)
 
 /-- A wire is encoded by an input/gate tag and a delimited binary index. -/
 def encodeWire {inputs gates : ℕ} : Wire inputs gates → List Bool

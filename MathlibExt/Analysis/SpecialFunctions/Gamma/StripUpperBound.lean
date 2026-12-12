@@ -209,14 +209,15 @@ private theorem exists_norm_Gamma_le_upper (n : ℕ) (hn : 0 < n) :
         mul_le_mul_of_nonneg_right hs (by positivity)
     _ = _ := by ring
 
-/-- **An upper bound for the Gamma function in vertical strips.** For `1/2 ≤ σ₁` there are
-`C, A ≥ 0` such that `‖Γ(s)‖ ≤ C |Im s|^A exp (-(π / 2) |Im s|)` whenever
-`σ₁ ≤ Re s ≤ σ₂` and `|Im s| ≥ 1`.
+/-- **An upper bound for the Gamma function in vertical strips.** For real $\sigma_1, \sigma_2$ with
+$1/2 \le \sigma_1$ there are $C, A \ge 0$ such that
+$\|\Gamma(s)\| \le C\,|\operatorname{Im} s|^A \exp(-(\pi/2)\,|\operatorname{Im} s|)$ for every complex
+$s$ with $\sigma_1 \le \operatorname{Re} s \le \sigma_2$ and $|\operatorname{Im} s| \ge 1$.
 
 Source: E. C. Titchmarsh, *The theory of functions*, 2nd ed., Oxford (1939), §4.42, for the
-asymptotic `|Γ(σ + it)| ~ √(2π) |t|^(σ - 1/2) e^(-π|t|/2)`, of which this is the upper half with a
-non-optimal exponent; the proof here goes through the reflection formula and the
-Phragmén–Lindelöf principle instead. -/
+asymptotic $|\Gamma(\sigma + it)| \sim \sqrt{2\pi}\,|t|^{\sigma - 1/2} e^{-\pi|t|/2}$, of which this
+is the upper half with a non-optimal exponent; the proof here goes through the reflection formula
+and the Phragmén–Lindelöf principle instead. -/
 theorem exists_norm_Gamma_le_mul_rpow_mul_exp (σ₁ σ₂ : ℝ) (h : 1 / 2 ≤ σ₁) :
     ∃ C A : ℝ, 0 ≤ C ∧ 0 ≤ A ∧ ∀ s : ℂ, σ₁ ≤ s.re → s.re ≤ σ₂ → 1 ≤ |s.im| →
       ‖Gamma s‖ ≤ C * |s.im| ^ A * Real.exp (-(Real.pi / 2) * |s.im|) := by

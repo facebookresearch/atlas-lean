@@ -20,6 +20,8 @@ public import Physlib.Relativity.Fermions.Weyl.Metric
 
 open Matrix
 
+@[expose] public section
+
 namespace WantedExt.Physics
 
 /-- First partial derivative of a complex field `φ` on Minkowski space `Fin 4 → ℝ` along

@@ -40,6 +40,23 @@ private theorem choose_step (a b : ℕ) (ha : 3 ≤ a) :
     show a + b - 2 = n + 1 - b by dsimp [n]; omega, ← Nat.choose_mul_succ_eq]
   ac_rfl
 
+/-- `Nat.succ_mul_centralBinom_succ` with both sides multiplied by `m`:
+`m * (k + 1) * (k + 1).centralBinom = m * (2 * (2 * k + 1)) * k.centralBinom`. -/
+private theorem mul_succ_mul_centralBinom_succ (m k : ℕ) :
+    m * (k + 1) * (k + 1).centralBinom = m * (2 * (2 * k + 1)) * k.centralBinom := by
+  rw [mul_assoc, Nat.succ_mul_centralBinom_succ, ← mul_assoc]
+
+/-- `choose_step` with both sides multiplied by `(a + b + 1) * a.centralBinom`, for `3 ≤ a`. -/
+private theorem choose_scale (a b : ℕ) (ha : 3 ≤ a) :
+    (b + 1) * (a + b - 2) * (a + b + 1) *
+        (a.centralBinom * (a + 2 * (b + 1) - 3).choose (b + 1)) =
+      (a + b + 1) * ((a + 2 * b - 2) * (a + 2 * b - 1)) *
+        (a.centralBinom * (a + 2 * b - 3).choose b) := by
+  calc
+    _ = ((a + b + 1) * a.centralBinom) *
+        ((a + 2 * (b + 1) - 3).choose (b + 1) * ((b + 1) * (a + b - 2))) := by ac_rfl
+    _ = _ := by rw [choose_step a b ha]; ac_rfl
+
 private theorem lt_step (a b : ℕ) (ha : 3 ≤ a)
     (hg : (b + 1) * (a + b - 2) * (2 * (2 * (a + b) + 1)) <
       (a + b + 1) * ((a + 2 * b - 2) * (a + 2 * b - 1)))
@@ -47,18 +64,8 @@ private theorem lt_step (a b : ℕ) (ha : 3 ≤ a)
     (a + (b + 1)).centralBinom < a.centralBinom * (a + 2 * (b + 1) - 3).choose (b + 1) := by
   rw [show a + (b + 1) = a + b + 1 by omega]
   apply Nat.lt_of_mul_lt_mul_left (a := (b + 1) * (a + b - 2) * (a + b + 1))
-  calc
-    _ = ((b + 1) * (a + b - 2) * (2 * (2 * (a + b) + 1))) *
-        (a + b).centralBinom := by
-      rw [mul_assoc, Nat.succ_mul_centralBinom_succ]
-      ac_rfl
-    _ < ((a + b + 1) * ((a + 2 * b - 2) * (a + 2 * b - 1))) *
-        (a + b).centralBinom := Nat.mul_lt_mul_of_pos_right hg (Nat.centralBinom_pos _)
-    _ ≤ ((a + b + 1) * ((a + 2 * b - 2) * (a + 2 * b - 1))) *
-        (a.centralBinom * (a + 2 * b - 3).choose b) := Nat.mul_le_mul_left _ h
-    _ = ((a + b + 1) * a.centralBinom) *
-        ((a + 2 * b - 3).choose b * ((a + 2 * b - 2) * (a + 2 * b - 1))) := by ac_rfl
-    _ = _ := by rw [← choose_step a b ha]; ac_rfl
+  rw [mul_succ_mul_centralBinom_succ, choose_scale a b ha]
+  exact Nat.mul_lt_mul_of_lt_of_le' hg h (Nat.centralBinom_pos _)
 
 private theorem gt_step (a b : ℕ) (ha : 3 ≤ a)
     (hg : (a + b + 1) * ((a + 2 * b - 2) * (a + 2 * b - 1)) <
@@ -67,18 +74,8 @@ private theorem gt_step (a b : ℕ) (ha : 3 ≤ a)
     a.centralBinom * (a + 2 * (b + 1) - 3).choose (b + 1) < (a + (b + 1)).centralBinom := by
   rw [show a + (b + 1) = a + b + 1 by omega]
   apply Nat.lt_of_mul_lt_mul_left (a := (b + 1) * (a + b - 2) * (a + b + 1))
-  calc
-    _ = ((a + b + 1) * a.centralBinom) *
-        ((a + 2 * (b + 1) - 3).choose (b + 1) * ((b + 1) * (a + b - 2))) := by ac_rfl
-    _ = ((a + b + 1) * ((a + 2 * b - 2) * (a + 2 * b - 1))) *
-        (a.centralBinom * (a + 2 * b - 3).choose b) := by rw [choose_step a b ha]; ac_rfl
-    _ ≤ ((a + b + 1) * ((a + 2 * b - 2) * (a + 2 * b - 1))) *
-        (a + b).centralBinom := Nat.mul_le_mul_left _ h
-    _ < ((b + 1) * (a + b - 2) * (2 * (2 * (a + b) + 1))) *
-        (a + b).centralBinom := Nat.mul_lt_mul_of_pos_right hg (Nat.centralBinom_pos _)
-    _ = _ := by
-      rw [mul_assoc, ← Nat.succ_mul_centralBinom_succ]
-      ac_rfl
+  rw [mul_succ_mul_centralBinom_succ, choose_scale a b ha]
+  exact Nat.mul_lt_mul_of_lt_of_le hg h (Nat.centralBinom_pos _)
 
 private theorem a_step (a b : ℕ) (ha : 3 ≤ a) (hb : 0 < b)
     (h : (a + b).centralBinom ≤ a.centralBinom * (a + 2 * b - 3).choose b) :
@@ -100,9 +97,8 @@ private theorem a_step (a b : ℕ) (ha : 3 ≤ a) (hb : 0 < b)
     omega
   apply Nat.lt_of_mul_lt_mul_left (a := (a + 1) * (k - 2) * (k + 1))
   calc
-    _ = ((a + 1) * (k - 2) * (2 * (2 * k + 1))) * k.centralBinom := by
-      rw [mul_assoc, Nat.succ_mul_centralBinom_succ]
-      ac_rfl
+    _ = ((a + 1) * (k - 2) * (2 * (2 * k + 1))) * k.centralBinom :=
+      mul_succ_mul_centralBinom_succ ((a + 1) * (k - 2)) k
     _ < ((2 * (2 * a + 1)) * (n + 1) * (k + 1)) * k.centralBinom :=
       Nat.mul_lt_mul_of_pos_right hg (Nat.centralBinom_pos _)
     _ ≤ ((2 * (2 * a + 1)) * (n + 1) * (k + 1)) * (a.centralBinom * n.choose b) :=

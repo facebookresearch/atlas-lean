@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Combinatorics/SumsetPartitionErdosProblem741Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3348edacf3e5bd332aa03e104d339f5314c2f04c3188d960a95076558553d334", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #979). Also: move the upper-density proposition and its proof to MathlibExt and re-export them here. Also: Move the proved `basisWithoutBoundedGapSplit_holds` to MathlibExt/Combinatorics/SumsetPartitionErdosProblem741.lean and re-export it here. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "f68d0deb8bd65e44a0fbac57e9223452de0fe2e8cbf36cd28f96ca520c6c75b9"}
-  ]
-}

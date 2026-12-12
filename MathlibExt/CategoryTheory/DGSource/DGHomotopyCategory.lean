@@ -221,14 +221,11 @@ theorem exists_dgHomotopyClass_eq {X Y : C} (c : DGHomotopyClass R X Y) :
   let g := (dgCyclesConcreteEquiv R X Y).symm f
   refine ⟨g, g.2, ?_⟩
   apply e.toLinearEquiv.injective
-  have hclass := dgHomotopyClass_moduleCatHomologyIso_hom R (g : DGHom R 0 X Y) g.2
   -- The function underlying `e.toLinearEquiv` is `e.hom`; spelling that out lets the
   -- representative compatibility lemma rewrite the transported class.
   change e.hom (dgHomotopyClass R g g.2) = e.hom c
-  rw [show e.hom (dgHomotopyClass R g g.2) =
-    S.moduleCatLeftHomologyData.π (dgCyclesConcreteEquiv R X Y g) by
-      simpa only [e, S] using hclass]
-  simpa only [g, LinearEquiv.apply_symm_apply] using hf
+  rw [dgHomotopyClass_moduleCatHomologyIso_hom R (g : DGHom R 0 X Y) g.2]
+  simpa only [g, S, Subtype.coe_eta, LinearEquiv.apply_symm_apply] using hf
 
 /-- Two closed degree-zero morphisms represent the same homotopy class exactly when their
 difference is a coboundary. -/
@@ -238,52 +235,13 @@ theorem dgHomotopyClass_eq_iff {X Y : C} {f g : DGHom R 0 X Y}
     dgHomotopyClass R f hf = dgHomotopyClass R g hg ↔
       f - g ∈ dgBoundaries R X Y := by
   let e := dgHomologyIso R X Y
-  constructor
-  · intro h
-    have h' := congrArg e.hom h
-    have hf' := dgHomotopyClass_moduleCatHomologyIso_hom R f hf
-    have hg' := dgHomotopyClass_moduleCatHomologyIso_hom R g hg
-    -- Applying the bundled isomorphism is definitionally application of its forward map.
-    -- The following rewrites then use the explicit representative compatibility lemma.
-    change e.hom (dgHomotopyClass R f hf) = e.hom (dgHomotopyClass R g hg) at h'
-    rw [show e.hom (dgHomotopyClass R f hf) =
-        ((dgHomComplex R X Y).sc' (-1) 0 1).moduleCatLeftHomologyData.π
-          (dgCyclesConcreteEquiv R X Y ⟨f, hf⟩) by
-          simpa only [e] using hf',
-      show e.hom (dgHomotopyClass R g hg) =
-        ((dgHomComplex R X Y).sc' (-1) 0 1).moduleCatLeftHomologyData.π
-          (dgCyclesConcreteEquiv R X Y ⟨g, hg⟩) by
-          simpa only [e] using hg'] at h'
-    let fg : dgCycles R X Y := ⟨f, hf⟩ - ⟨g, hg⟩
-    have hzero : ((dgHomComplex R X Y).sc' (-1) 0 1).moduleCatLeftHomologyData.π
-        (dgCyclesConcreteEquiv R X Y fg) = 0 := by
-      rw [show dgCyclesConcreteEquiv R X Y fg =
-        dgCyclesConcreteEquiv R X Y ⟨f, hf⟩ -
-          dgCyclesConcreteEquiv R X Y ⟨g, hg⟩ by simp only [fg, map_sub],
-        map_sub, h', sub_self]
-    have hrange := (moduleCatπ_eq_zero_iff R _).1 hzero
-    simpa only [fg, Submodule.coe_sub] using
-      (mem_moduleCatToCycles_range R fg).1 hrange
-  · intro h
-    apply e.toLinearEquiv.injective
-    have hf' := dgHomotopyClass_moduleCatHomologyIso_hom R f hf
-    have hg' := dgHomotopyClass_moduleCatHomologyIso_hom R g hg
-    -- As above, expose the forward map of the concrete homology isomorphism before using
-    -- `dgHomotopyClass_moduleCatHomologyIso_hom`.
-    change e.hom (dgHomotopyClass R f hf) = e.hom (dgHomotopyClass R g hg)
-    rw [show e.hom (dgHomotopyClass R f hf) =
-        ((dgHomComplex R X Y).sc' (-1) 0 1).moduleCatLeftHomologyData.π
-          (dgCyclesConcreteEquiv R X Y ⟨f, hf⟩) by
-          simpa only [e] using hf',
-      show e.hom (dgHomotopyClass R g hg) =
-        ((dgHomComplex R X Y).sc' (-1) 0 1).moduleCatLeftHomologyData.π
-          (dgCyclesConcreteEquiv R X Y ⟨g, hg⟩) by
-          simpa only [e] using hg']
-    rw [← sub_eq_zero, ← map_sub]
-    let fg : dgCycles R X Y := ⟨f, hf⟩ - ⟨g, hg⟩
-    apply (moduleCatπ_eq_zero_iff R _).2
-    apply (mem_moduleCatToCycles_range R fg).2
-    simpa only [fg, Submodule.coe_sub] using h
+  rw [← e.toLinearEquiv.injective.eq_iff]
+  -- Applying the bundled isomorphism is definitionally application of its forward map.
+  -- The following rewrites then use the explicit representative compatibility lemma.
+  change e.hom (dgHomotopyClass R f hf) = e.hom (dgHomotopyClass R g hg) ↔ _
+  rw [dgHomotopyClass_moduleCatHomologyIso_hom R f hf,
+    dgHomotopyClass_moduleCatHomologyIso_hom R g hg, ← sub_eq_zero, ← map_sub, ← map_sub,
+    moduleCatπ_eq_zero_iff, mem_moduleCatToCycles_range, Submodule.coe_sub]
 
 /-- A closed degree-zero morphism represents zero exactly when it is a coboundary. -/
 @[simp]
@@ -475,10 +433,7 @@ private def dgConcreteHomotopyComp (X Y Z : C) :
           (dgConcreteCyclesComp R X Y Z f g))).2
       simp only [dgConcreteCyclesComp]
       exact dgCompZero_mem_dgBoundaries_of_left R
-        (by
-          obtain ⟨h, hh⟩ := hf
-          refine ⟨h, ?_⟩
-          exact congrArg Subtype.val hh)
+        ((mem_moduleCatToCycles_range R ((dgCyclesConcreteEquiv R X Y).symm f)).1 hf)
         ((dgCyclesConcreteEquiv R Y Z).symm g).2)
     (fun g hg ↦ LinearMap.ext fun f ↦ (moduleCatπ_eq_zero_iff R _).2 <| by
       apply (mem_moduleCatToCycles_range R
@@ -487,10 +442,7 @@ private def dgConcreteHomotopyComp (X Y Z : C) :
       simp only [dgConcreteCyclesComp]
       exact dgCompZero_mem_dgBoundaries_of_right R
         ((dgCyclesConcreteEquiv R X Y).symm f).2
-        (by
-          obtain ⟨h, hh⟩ := hg
-          refine ⟨h, ?_⟩
-          exact congrArg Subtype.val hh))
+        ((mem_moduleCatToCycles_range R ((dgCyclesConcreteEquiv R Y Z).symm g)).1 hg))
 
 /-- The bilinear composition of homotopy classes induced by DG composition. -/
 noncomputable def dgHomotopyComp (X Y Z : C) :
@@ -515,10 +467,6 @@ theorem dgHomotopyComp_dgHomotopyClass {X Y Z : C}
   let eXY := dgHomologyIso R X Y
   let eYZ := dgHomologyIso R Y Z
   let eXZ := dgHomologyIso R X Z
-  have hf' := dgHomotopyClass_moduleCatHomologyIso_hom R f hf
-  have hg' := dgHomotopyClass_moduleCatHomologyIso_hom R g hg
-  have hfg' := dgHomotopyClass_moduleCatHomologyIso_hom R (dgCompZero R f g)
-    (dgCompZero_mem_dgCycles R hf hg)
   apply eXZ.toLinearEquiv.injective
   -- Unfolding `dgHomotopyComp` exposes its construction by transporting the concrete
   -- quotient composition along `eXY`, `eYZ`, and `eXZ`.
@@ -528,17 +476,10 @@ theorem dgHomotopyComp_dgHomotopyClass {X Y Z : C}
         (eYZ.hom (dgHomotopyClass R g hg)))) =
     eXZ.hom (dgHomotopyClass R (dgCompZero R f g) _)
   rw [eXZ.inv_hom_id_apply]
-  rw [show eXY.hom (dgHomotopyClass R f hf) =
-      ((dgHomComplex R X Y).sc' (-1) 0 1).moduleCatLeftHomologyData.π
-        (dgCyclesConcreteEquiv R X Y ⟨f, hf⟩) by simpa only [eXY] using hf',
-    show eYZ.hom (dgHomotopyClass R g hg) =
-      ((dgHomComplex R Y Z).sc' (-1) 0 1).moduleCatLeftHomologyData.π
-        (dgCyclesConcreteEquiv R Y Z ⟨g, hg⟩) by simpa only [eYZ] using hg',
-    show eXZ.hom (dgHomotopyClass R (dgCompZero R f g) _) =
-      ((dgHomComplex R X Z).sc' (-1) 0 1).moduleCatLeftHomologyData.π
-        (dgCyclesConcreteEquiv R X Z
-          ⟨dgCompZero R f g, dgCompZero_mem_dgCycles R hf hg⟩) by
-            simpa only [eXZ] using hfg']
+  rw [dgHomotopyClass_moduleCatHomologyIso_hom R f hf,
+    dgHomotopyClass_moduleCatHomologyIso_hom R g hg,
+    dgHomotopyClass_moduleCatHomologyIso_hom R (dgCompZero R f g)
+      (dgCompZero_mem_dgCycles R hf hg)]
   rfl
 
 /-- Composition of homotopy classes is associative. -/

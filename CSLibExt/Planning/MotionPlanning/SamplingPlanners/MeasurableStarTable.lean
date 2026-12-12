@@ -30,31 +30,11 @@ private theorem measurable_costToCome_cons {S : Type} [DecidableEq S]
     [MeasurableSpace S] [MeasurableEq S] :
     Measurable (fun q : S × (S × (Int × Nat)) × List (S × (Int × Nat)) ×
       (Int × Nat) => if q.2.1.1 = q.1 then q.2.1.2 else q.2.2.2) := by
-  have hFst : Measurable
-      (fun q : S × (S × (Int × Nat)) × List (S × (Int × Nat)) × (Int × Nat) =>
-        (q.2.1.1, q.1)) :=
-    (measurable_fst.comp (measurable_fst.comp measurable_snd)).prodMk
-      measurable_fst
-  have hEq : Measurable
-      (fun q : S × (S × (Int × Nat)) × List (S × (Int × Nat)) × (Int × Nat) =>
-        decide (q.2.1.1 = q.1)) :=
-    measurable_decide_eq.comp hFst
   have hSet : MeasurableSet
       {q : S × (S × (Int × Nat)) × List (S × (Int × Nat)) × (Int × Nat) |
-        q.2.1.1 = q.1} := by
-    have hPre : MeasurableSet ((fun q :
-        S × (S × (Int × Nat)) × List (S × (Int × Nat)) × (Int × Nat) =>
-        decide (q.2.1.1 = q.1)) ⁻¹' {true}) :=
-      MeasurableSet.preimage (measurableSet_singleton true) hEq
-    have hEqSet : {q :
-        S × (S × (Int × Nat)) × List (S × (Int × Nat)) × (Int × Nat) |
-        q.2.1.1 = q.1} =
-        (fun q : S × (S × (Int × Nat)) × List (S × (Int × Nat)) × (Int × Nat) =>
-          decide (q.2.1.1 = q.1)) ⁻¹' {true} := by
-      ext q
-      simp
-    rw [hEqSet]
-    exact hPre
+        q.2.1.1 = q.1} :=
+    measurableSet_eq_fun (measurable_fst.comp (measurable_fst.comp measurable_snd))
+      measurable_fst
   have hThen : Measurable
       (fun q : S × (S × (Int × Nat)) × List (S × (Int × Nat)) × (Int × Nat) =>
         q.2.1.2) :=
@@ -65,45 +45,33 @@ private theorem measurable_costToCome_cons {S : Type} [DecidableEq S]
     measurable_snd.comp (measurable_snd.comp measurable_snd)
   exact Measurable.ite hSet hThen hElse
 
+/-- Let `δ`, `α` and `β` carry measurable spaces. A function `F : δ → List α → β` is jointly
+measurable when it satisfies the equations `F d [] = nil d` and
+`F d (a :: l) = cons (d, a, l, F d l)` of a structural recursion with a measurable base `nil`
+and a measurable step `cons`. -/
+private theorem measurable_of_list_rec_eq {α β δ : Type*} [MeasurableSpace α]
+    [MeasurableSpace β] [MeasurableSpace δ] (F : δ → List α → β) {nil : δ → β}
+    {cons : δ × α × List α × β → β} (hnil : Measurable nil) (hcons : Measurable cons)
+    (hF0 : ∀ d, F d [] = nil d) (hFs : ∀ d a l, F d (a :: l) = cons (d, a, l, F d l)) :
+    Measurable (fun p : δ × List α => F p.1 p.2) := by
+  have hEq : (fun p : δ × List α => F p.1 p.2) = fun p =>
+      List.rec (motive := fun _ => β) (nil p.1) (fun a l ih => cons (p.1, a, l, ih)) p.2 := by
+    funext ⟨d, l⟩
+    induction l with
+    | nil => exact hF0 d
+    | cons a l ih => rw [hFs, ih]
+  rw [hEq]
+  exact measurable_list_rec hnil hcons
+
 /-- Cost-table lookup is jointly measurable in the table and the queried vertex. -/
 theorem measurable_costToCome {S : Type} [DecidableEq S] [MeasurableSpace S]
     [MeasurableEq S] :
     Measurable (fun p : List (S × (Int × Nat)) × S => costToCome p.1 p.2) := by
   have hNil : Measurable (fun _ : S => ((0, 1) : Int × Nat)) := measurable_const
-  have hRec : Measurable (fun p : S × List (S × (Int × Nat)) =>
-      List.rec (motive := fun _ => Int × Nat)
-        ((fun _ : S => ((0, 1) : Int × Nat)) p.1)
-        (fun a l ih =>
-          (fun q : S × (S × (Int × Nat)) × List (S × (Int × Nat)) ×
-            (Int × Nat) => if q.2.1.1 = q.1 then q.2.1.2 else q.2.2.2)
-            (p.1, a, l, ih)) p.2) :=
-    measurable_list_rec hNil measurable_costToCome_cons
-  have hEqRec : ∀ (l : List (S × (Int × Nat))) (w : S),
-      List.rec (motive := fun _ => Int × Nat)
-        ((fun _ : S => ((0, 1) : Int × Nat)) w)
-        (fun a tl ih =>
-          (fun q : S × (S × (Int × Nat)) × List (S × (Int × Nat)) ×
-            (Int × Nat) => if q.2.1.1 = q.1 then q.2.1.2 else q.2.2.2)
-            (w, a, tl, ih)) l =
-        costToCome l w := by
-    intro l w
-    induction l with
-    | nil => simp [costToCome]
-    | cons hd tl ih => simp [costToCome, ih]
   have hMeas : Measurable (fun p : S × List (S × (Int × Nat)) =>
-      costToCome p.2 p.1) := by
-    have hEqFun : (fun p : S × List (S × (Int × Nat)) => costToCome p.2 p.1) =
-        (fun p : S × List (S × (Int × Nat)) =>
-          List.rec (motive := fun _ => Int × Nat)
-            ((fun _ : S => ((0, 1) : Int × Nat)) p.1)
-            (fun a l ih =>
-              (fun q : S × (S × (Int × Nat)) × List (S × (Int × Nat)) ×
-                (Int × Nat) => if q.2.1.1 = q.1 then q.2.1.2 else q.2.2.2)
-                (p.1, a, l, ih)) p.2) := by
-      funext p
-      exact (hEqRec p.2 p.1).symm
-    rw [hEqFun]
-    exact hRec
+      costToCome p.2 p.1) :=
+    measurable_of_list_rec_eq (fun w l => costToCome l w) hNil measurable_costToCome_cons
+      (fun w => by simp [costToCome]) (fun w a l => by simp [costToCome])
   have hSwap : Measurable
       (fun p : List (S × (Int × Nat)) × S => (p.2, p.1)) :=
     measurable_snd.prodMk measurable_fst
@@ -315,21 +283,8 @@ private theorem measurable_treeCostsAux_fuel {S : Type} [DecidableEq S]
           {q : (List (S × S) × List (S × (Int × Nat))) × (S × (Int × Nat)) ×
             List (S × (Int × Nat)) × List (S × (Int × Nat)) |
             q.2.1.1 ∈ (q.1.2).map Prod.fst} := by
-        have hPre : MeasurableSet
-            ((fun q : (List (S × S) × List (S × (Int × Nat))) × (S × (Int × Nat)) ×
-              List (S × (Int × Nat)) × List (S × (Int × Nat)) =>
-              decide (q.2.1.1 ∈ (q.1.2).map Prod.fst)) ⁻¹' {true}) :=
-          MeasurableSet.preimage (measurableSet_singleton true) hDecMem
-        have hEqSet : {q : (List (S × S) × List (S × (Int × Nat))) ×
-              (S × (Int × Nat)) × List (S × (Int × Nat)) × List (S × (Int × Nat)) |
-            q.2.1.1 ∈ (q.1.2).map Prod.fst} =
-            (fun q : (List (S × S) × List (S × (Int × Nat))) × (S × (Int × Nat)) ×
-              List (S × (Int × Nat)) × List (S × (Int × Nat)) =>
-              decide (q.2.1.1 ∈ (q.1.2).map Prod.fst)) ⁻¹' {true} := by
-          ext q
-          simp
-        rw [hEqSet]
-        exact hPre
+        simpa only [decide_eq_true_eq] using
+          (measurableSet_eq_fun hDecMem (measurable_const (a := true)))
       have hEdges : Measurable
           (fun q : (List (S × S) × List (S × (Int × Nat))) × (S × (Int × Nat)) ×
             List (S × (Int × Nat)) × List (S × (Int × Nat)) => q.1.1) :=
@@ -424,69 +379,13 @@ private theorem measurable_treeCostsAux_fuel {S : Type} [DecidableEq S]
               (q.2.1 :: q.1.2)) :=
         ih.comp hMapElse
       exact Measurable.ite hSet hThen hElse
-    have hRec : Measurable
-        (fun p : (List (S × S) × List (S × (Int × Nat))) × List (S × (Int × Nat)) =>
-          List.rec (motive := fun _ => List (S × (Int × Nat)))
-            ((fun d : List (S × S) × List (S × (Int × Nat)) => d.2) p.1)
-            (fun a l ihRec =>
-              (fun q : (List (S × S) × List (S × (Int × Nat))) ×
-                (S × (Int × Nat)) × List (S × (Int × Nat)) × List (S × (Int × Nat)) =>
-                if q.2.1.1 ∈ (q.1.2).map Prod.fst then
-                  treeCostsAux O q.1.1 n q.2.2.1 q.1.2
-                else treeCostsAux O q.1.1 n
-                  (q.2.2.1 ++ ((q.1.1.filter (fun e =>
-                    decide (e.1 = q.2.1.1 ∧
-                      e.2 ∉ ((q.2.1 :: q.1.2).map Prod.fst)))).map
-                    (fun e => (e.2, ccAdd q.2.1.2 (O.cost q.2.1.1 e.2)))))
-                  (q.2.1 :: q.1.2)) (p.1, a, l, ihRec)) p.2) :=
-      measurable_list_rec hNil hCons
-    have hEqRec : ∀ (edges : List (S × S)) (queue : List (S × (Int × Nat)))
-        (acc : List (S × (Int × Nat))),
-        List.rec (motive := fun _ => List (S × (Int × Nat)))
-          ((fun d : List (S × S) × List (S × (Int × Nat)) => d.2) (edges, acc))
-          (fun a l ihRec =>
-            (fun q : (List (S × S) × List (S × (Int × Nat))) ×
-              (S × (Int × Nat)) × List (S × (Int × Nat)) × List (S × (Int × Nat)) =>
-              if q.2.1.1 ∈ (q.1.2).map Prod.fst then
-                treeCostsAux O q.1.1 n q.2.2.1 q.1.2
-              else treeCostsAux O q.1.1 n
-                (q.2.2.1 ++ ((q.1.1.filter (fun e =>
-                  decide (e.1 = q.2.1.1 ∧
-                    e.2 ∉ ((q.2.1 :: q.1.2).map Prod.fst)))).map
-                  (fun e => (e.2, ccAdd q.2.1.2 (O.cost q.2.1.1 e.2)))))
-                (q.2.1 :: q.1.2)) ((edges, acc), a, l, ihRec)) queue =
-          treeCostsAux O edges (n + 1) queue acc := by
-      intro edges queue acc
-      cases queue with
-      | nil => simp [treeCostsAux]
-      | cons hd tl =>
-        have hChildEq := filterMap_eq_filter_map (O := O) edges hd.1 hd.2
-          (hd :: acc)
-        simp [treeCostsAux, hChildEq]
     have hMeasParams : Measurable
         (fun p : (List (S × S) × List (S × (Int × Nat))) ×
-          List (S × (Int × Nat)) => treeCostsAux O p.1.1 (n + 1) p.2 p.1.2) := by
-      have hEqFun : (fun p : (List (S × S) × List (S × (Int × Nat))) ×
-          List (S × (Int × Nat)) => treeCostsAux O p.1.1 (n + 1) p.2 p.1.2) =
-          (fun p : (List (S × S) × List (S × (Int × Nat))) ×
-            List (S × (Int × Nat)) =>
-            List.rec (motive := fun _ => List (S × (Int × Nat)))
-              ((fun d : List (S × S) × List (S × (Int × Nat)) => d.2) p.1)
-              (fun a l ihRec =>
-                (fun q : (List (S × S) × List (S × (Int × Nat))) ×
-                  (S × (Int × Nat)) × List (S × (Int × Nat)) × List (S × (Int × Nat)) =>
-                  if q.2.1.1 ∈ (q.1.2).map Prod.fst then
-                    treeCostsAux O q.1.1 n q.2.2.1 q.1.2
-                  else treeCostsAux O q.1.1 n
-                    (q.2.2.1 ++ ((q.1.1.filter (fun e =>
-                      decide (e.1 = q.2.1.1 ∧
-                        e.2 ∉ ((q.2.1 :: q.1.2).map Prod.fst)))).map
-                      (fun e => (e.2, ccAdd q.2.1.2 (O.cost q.2.1.1 e.2)))))
-                    (q.2.1 :: q.1.2)) (p.1, a, l, ihRec)) p.2) := by
-        funext p
-        exact (hEqRec p.1.1 p.2 p.1.2).symm
-      rw [hEqFun]
-      exact hRec
+          List (S × (Int × Nat)) => treeCostsAux O p.1.1 (n + 1) p.2 p.1.2) :=
+      measurable_of_list_rec_eq (fun d queue => treeCostsAux O d.1 (n + 1) queue d.2)
+        hNil hCons (fun d => by simp [treeCostsAux])
+        (fun d a l => by
+          simp [treeCostsAux, filterMap_eq_filter_map (O := O) d.1 a.1 a.2 (a :: d.2)])
     have hSwap : Measurable
         (fun p : List (S × S) × List (S × (Int × Nat)) × List (S × (Int × Nat)) =>
           ((p.1, p.2.2), p.2.1)) :=
@@ -598,22 +497,9 @@ private theorem measurable_replaceParent_elem {S : Type} [DecidableEq S]
     [MeasurableSpace S] [MeasurableEq S] :
     Measurable (fun q : (S × S) × (S × S) =>
       if q.2.2 = q.1.2 then q.1 else q.2) := by
-  have hProj : Measurable (fun q : (S × S) × (S × S) => (q.2.2, q.1.2)) :=
-    (measurable_snd.comp measurable_snd).prodMk
+  have hSet : MeasurableSet {q : (S × S) × (S × S) | q.2.2 = q.1.2} :=
+    measurableSet_eq_fun (measurable_snd.comp measurable_snd)
       (measurable_snd.comp measurable_fst)
-  have hEq : Measurable (fun q : (S × S) × (S × S) =>
-      decide (q.2.2 = q.1.2)) :=
-    measurable_decide_eq.comp hProj
-  have hSet : MeasurableSet {q : (S × S) × (S × S) | q.2.2 = q.1.2} := by
-    have hPre : MeasurableSet
-        ((fun q : (S × S) × (S × S) => decide (q.2.2 = q.1.2)) ⁻¹' {true}) :=
-      MeasurableSet.preimage (measurableSet_singleton true) hEq
-    have hEqSet : {q : (S × S) × (S × S) | q.2.2 = q.1.2} =
-        (fun q : (S × S) × (S × S) => decide (q.2.2 = q.1.2)) ⁻¹' {true} := by
-      ext q
-      simp
-    rw [hEqSet]
-    exact hPre
   exact Measurable.ite hSet measurable_fst measurable_snd
 
 /-- Parent replacement is jointly measurable. -/
@@ -644,26 +530,10 @@ private theorem measurable_findIsSome_cons {S : Type} [DecidableEq S]
     [MeasurableSpace S] [MeasurableEq S] :
     Measurable (fun q : S × (S × S) × List (S × S) × Bool =>
       if q.2.1.2 = q.1 then true else q.2.2.2) := by
-  have hProj : Measurable (fun q : S × (S × S) × List (S × S) × Bool =>
-      (q.2.1.2, q.1)) :=
-    (measurable_snd.comp (measurable_fst.comp measurable_snd)).prodMk
-      measurable_fst
-  have hEq : Measurable (fun q : S × (S × S) × List (S × S) × Bool =>
-      decide (q.2.1.2 = q.1)) :=
-    measurable_decide_eq.comp hProj
   have hSet : MeasurableSet
-      {q : S × (S × S) × List (S × S) × Bool | q.2.1.2 = q.1} := by
-    have hPre : MeasurableSet ((fun q :
-        S × (S × S) × List (S × S) × Bool =>
-        decide (q.2.1.2 = q.1)) ⁻¹' {true}) :=
-      MeasurableSet.preimage (measurableSet_singleton true) hEq
-    have hEqSet : {q : S × (S × S) × List (S × S) × Bool | q.2.1.2 = q.1} =
-        (fun q : S × (S × S) × List (S × S) × Bool =>
-          decide (q.2.1.2 = q.1)) ⁻¹' {true} := by
-      ext q
-      simp
-    rw [hEqSet]
-    exact hPre
+      {q : S × (S × S) × List (S × S) × Bool | q.2.1.2 = q.1} :=
+    measurableSet_eq_fun (measurable_snd.comp (measurable_fst.comp measurable_snd))
+      measurable_fst
   have hThen : Measurable
       (fun _ : S × (S × S) × List (S × S) × Bool => true) :=
     measurable_const
@@ -678,71 +548,19 @@ private theorem measurable_findIsSome_aux {S : Type} [DecidableEq S]
     Measurable (fun p : S × List (S × S) =>
       (findParent p.2 p.1).isSome) := by
   have hNil : Measurable (fun _ : S => false) := measurable_const
-  have hRec : Measurable (fun p : S × List (S × S) =>
-      List.rec (motive := fun _ => Bool)
-        ((fun _ : S => false) p.1)
-        (fun a l ih =>
-          (fun q : S × (S × S) × List (S × S) × Bool =>
-            if q.2.1.2 = q.1 then true else q.2.2.2) (p.1, a, l, ih)) p.2) :=
-    measurable_list_rec hNil measurable_findIsSome_cons
-  have hEqRec : ∀ (e : List (S × S)) (v : S),
-      List.rec (motive := fun _ => Bool)
-        ((fun _ : S => false) v)
-        (fun a l ih =>
-          (fun q : S × (S × S) × List (S × S) × Bool =>
-            if q.2.1.2 = q.1 then true else q.2.2.2) (v, a, l, ih)) e =
-        (findParent e v).isSome := by
-    intro e v
-    induction e with
-    | nil => simp [findParent]
-    | cons hd tl ih =>
-      show (if hd.2 = v then true
-        else List.rec (motive := fun _ => Bool) false
-          (fun a l2 ih2 =>
-            (fun q : S × (S × S) × List (S × S) × Bool =>
-              if q.2.1.2 = q.1 then true else q.2.2.2) (v, a, l2, ih2))
-          tl) = (findParent (hd :: tl) v).isSome
-      simp only [findParent]
-      by_cases h : hd.2 = v
-      · simp only [ite_eq_left h, Option.isSome_some]
-      · simp only [ite_eq_right h, ih]
-  have hEqFun : (fun p : S × List (S × S) => (findParent p.2 p.1).isSome) =
-      (fun p : S × List (S × S) =>
-        List.rec (motive := fun _ => Bool)
-          ((fun _ : S => false) p.1)
-          (fun a l ih =>
-            (fun q : S × (S × S) × List (S × S) × Bool =>
-              if q.2.1.2 = q.1 then true else q.2.2.2) (p.1, a, l, ih)) p.2) := by
-    funext p
-    exact (hEqRec p.2 p.1).symm
-  rw [hEqFun]
-  exact hRec
+  exact measurable_of_list_rec_eq (fun v e => (findParent e v).isSome) hNil
+    measurable_findIsSome_cons (fun v => by simp [findParent])
+    (fun v a l => by by_cases h : a.2 = v <;> simp [findParent, h])
 
 /-- The parent-search default step function is measurable. -/
 private theorem measurable_findGetD_cons {S : Type} [DecidableEq S]
     [MeasurableSpace S] [MeasurableEq S] :
     Measurable (fun q : S × (S × S) × List (S × S) × S =>
       if q.2.1.2 = q.1 then q.2.1.1 else q.2.2.2) := by
-  have hProj : Measurable (fun q : S × (S × S) × List (S × S) × S =>
-      (q.2.1.2, q.1)) :=
-    (measurable_snd.comp (measurable_fst.comp measurable_snd)).prodMk
-      measurable_fst
-  have hEq : Measurable (fun q : S × (S × S) × List (S × S) × S =>
-      decide (q.2.1.2 = q.1)) :=
-    measurable_decide_eq.comp hProj
   have hSet : MeasurableSet
-      {q : S × (S × S) × List (S × S) × S | q.2.1.2 = q.1} := by
-    have hPre : MeasurableSet ((fun q :
-        S × (S × S) × List (S × S) × S =>
-        decide (q.2.1.2 = q.1)) ⁻¹' {true}) :=
-      MeasurableSet.preimage (measurableSet_singleton true) hEq
-    have hEqSet : {q : S × (S × S) × List (S × S) × S | q.2.1.2 = q.1} =
-        (fun q : S × (S × S) × List (S × S) × S =>
-          decide (q.2.1.2 = q.1)) ⁻¹' {true} := by
-      ext q
-      simp
-    rw [hEqSet]
-    exact hPre
+      {q : S × (S × S) × List (S × S) × S | q.2.1.2 = q.1} :=
+    measurableSet_eq_fun (measurable_snd.comp (measurable_fst.comp measurable_snd))
+      measurable_fst
   have hThen : Measurable
       (fun q : S × (S × S) × List (S × S) × S => q.2.1.1) :=
     measurable_fst.comp (measurable_fst.comp measurable_snd)
@@ -757,37 +575,9 @@ private theorem measurable_findGetD_aux {S : Type} [DecidableEq S]
     Measurable (fun p : S × List (S × S) =>
       (findParent p.2 p.1).getD p.1) := by
   have hNil : Measurable (fun v : S => v) := measurable_id
-  have hRec : Measurable (fun p : S × List (S × S) =>
-      List.rec (motive := fun _ => S)
-        ((fun v : S => v) p.1)
-        (fun a l ih =>
-          (fun q : S × (S × S) × List (S × S) × S =>
-            if q.2.1.2 = q.1 then q.2.1.1 else q.2.2.2) (p.1, a, l, ih))
-        p.2) :=
-    measurable_list_rec hNil measurable_findGetD_cons
-  have hEqRec : ∀ (e : List (S × S)) (v : S),
-      List.rec (motive := fun _ => S)
-        ((fun v0 : S => v0) v)
-        (fun a l ih =>
-          (fun q : S × (S × S) × List (S × S) × S =>
-            if q.2.1.2 = q.1 then q.2.1.1 else q.2.2.2) (v, a, l, ih)) e =
-        (findParent e v).getD v := by
-    intro e v
-    induction e with
-    | nil => simp [findParent]
-    | cons hd tl ih => by_cases h : hd.2 = v <;> simp [findParent, h, ih]
-  have hEqFun : (fun p : S × List (S × S) => (findParent p.2 p.1).getD p.1) =
-      (fun p : S × List (S × S) =>
-        List.rec (motive := fun _ => S)
-          ((fun v : S => v) p.1)
-          (fun a l ih =>
-            (fun q : S × (S × S) × List (S × S) × S =>
-              if q.2.1.2 = q.1 then q.2.1.1 else q.2.2.2) (p.1, a, l, ih))
-          p.2) := by
-    funext p
-    exact (hEqRec p.2 p.1).symm
-  rw [hEqFun]
-  exact hRec
+  exact measurable_of_list_rec_eq (fun v e => (findParent e v).getD v) hNil
+    measurable_findGetD_cons (fun v => by simp [findParent])
+    (fun v a l => by by_cases h : a.2 = v <;> simp [findParent, h])
 
 /-- Singleton lists depend measurably on their element. -/
 private theorem measurable_singleton_list {S : Type} [MeasurableSpace S] :
@@ -833,35 +623,12 @@ theorem measurable_parentChain {S : Type} [DecidableEq S] [MeasurableSpace S]
         (fun p : List (S × S) × S × S =>
           (findParent p.1 p.2.2).getD p.2.2) :=
       measurable_findGetD_aux.comp hSwap
-    have hProjEq : Measurable (fun p : List (S × S) × S × S => (p.2.2, p.2.1)) :=
-      (measurable_snd.comp measurable_snd).prodMk
+    have hSetEq : MeasurableSet {p : List (S × S) × S × S | p.2.2 = p.2.1} :=
+      measurableSet_eq_fun (measurable_snd.comp measurable_snd)
         (measurable_fst.comp measurable_snd)
-    have hDecEq : Measurable
-        (fun p : List (S × S) × S × S => decide (p.2.2 = p.2.1)) :=
-      measurable_decide_eq.comp hProjEq
-    have hSetEq : MeasurableSet {p : List (S × S) × S × S | p.2.2 = p.2.1} := by
-      have hPre : MeasurableSet
-          ((fun p : List (S × S) × S × S => decide (p.2.2 = p.2.1)) ⁻¹' {true}) :=
-        MeasurableSet.preimage (measurableSet_singleton true) hDecEq
-      have hEqSet : {p : List (S × S) × S × S | p.2.2 = p.2.1} =
-          (fun p : List (S × S) × S × S => decide (p.2.2 = p.2.1)) ⁻¹' {true} := by
-        ext p
-        simp
-      rw [hEqSet]
-      exact hPre
     have hSetSome : MeasurableSet
-        {p : List (S × S) × S × S | (findParent p.1 p.2.2).isSome = true} := by
-      have hPre : MeasurableSet
-          ((fun p : List (S × S) × S × S =>
-            (findParent p.1 p.2.2).isSome) ⁻¹' {true}) :=
-        MeasurableSet.preimage (measurableSet_singleton true) hIsSome
-      have hEqSet : {p : List (S × S) × S × S |
-          (findParent p.1 p.2.2).isSome = true} =
-          (fun p : List (S × S) × S × S =>
-            (findParent p.1 p.2.2).isSome) ⁻¹' {true} := by
-        rfl
-      rw [hEqSet]
-      exact hPre
+        {p : List (S × S) × S × S | (findParent p.1 p.2.2).isSome = true} :=
+      hIsSome (measurableSet_singleton true)
     have hMapRec : Measurable
         (fun p : List (S × S) × S × S =>
           (p.1, p.2.1, (findParent p.1 p.2.2).getD p.2.2)) :=
@@ -956,18 +723,8 @@ private theorem measurable_shift_elem {S : Type} [DecidableEq S]
   have hSet : MeasurableSet
       {q : (List (S × S) × S × S × (Int × Nat)) × (S × (Int × Nat)) |
         q.1.2.2.1 ∈ parentChain q.1.1 q.1.2.1 q.2.1 n} := by
-    have hPre : MeasurableSet
-        ((fun q : (List (S × S) × S × S × (Int × Nat)) × (S × (Int × Nat)) =>
-          decide (q.1.2.2.1 ∈ parentChain q.1.1 q.1.2.1 q.2.1 n)) ⁻¹' {true}) :=
-      MeasurableSet.preimage (measurableSet_singleton true) hDecMem
-    have hEqSet : {q : (List (S × S) × S × S × (Int × Nat)) × (S × (Int × Nat)) |
-        q.1.2.2.1 ∈ parentChain q.1.1 q.1.2.1 q.2.1 n} =
-        (fun q : (List (S × S) × S × S × (Int × Nat)) × (S × (Int × Nat)) =>
-          decide (q.1.2.2.1 ∈ parentChain q.1.1 q.1.2.1 q.2.1 n)) ⁻¹' {true} := by
-      ext q
-      simp
-    rw [hEqSet]
-    exact hPre
+    simpa only [decide_eq_true_eq] using
+      (measurableSet_eq_fun hDecMem (measurable_const (a := true)))
   have hE1 : Measurable
       (fun q : (List (S × S) × S × S × (Int × Nat)) × (S × (Int × Nat)) =>
         q.2.1) :=

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/GroupTheory/SimpleGroupPrimeSpectrumSubgroupKourovka11Problem64.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6a6a104390303242386d013d28a067353212238d899e2a3c842702be0c40afa8", "rationale": "Moved from WantedExt/GroupTheory/SimpleGroupPrimeSpectrumSubgroupKourovka11Problem64Wanted.lean when the wanted statement was proved, with the same names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/GroupTheory/SimpleGroupPrimeSpectrumSubgroupKourovka11Problem64Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Comment-only: removes or marks unproved bounded-order equivalence remarks. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
-  ]
-}

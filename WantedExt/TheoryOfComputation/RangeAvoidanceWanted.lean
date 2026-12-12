@@ -10,6 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Cslib.Computability.Circuit.Basic
+public import CSLibExt.Computability.Circuit.CircuitClass
 public import CSLibExt.Computability.Complexity.SearchProblems
 public import Mathlib.Data.List.OfFn
 public import Mathlib.Logic.Function.DependsOn
@@ -28,9 +29,6 @@ structure AvoidInstance (σ : Signature.{0}) where
   n : ℕ
   m : ℕ
   circuit : Circuit σ n m
-
-/-- A circuit class, indexed by the numbers of inputs and outputs. -/
-abbrev CircuitClass (σ : Signature.{0}) := ∀ n m : ℕ, Set (Circuit σ n m)
 
 /-- Each output coordinate is computed by a single-output circuit in the given class. -/
 def OutputsIn {σ : Signature.{0}} (ι : Interpretation σ Bool) (𝒞 : CircuitClass σ)

@@ -62,6 +62,53 @@ open StatMech.Ising
 
 /-! ## A. Products of series -/
 
+/-- Let `ι` have decidable equality, let `s : Finset ι`, let `a : ι` satisfy `a ∉ s`,
+and let `g : ι → ℕ → ℝ`. Reindexing the series with terms
+`∏ i : ↥(insert a s), g i.1 (m i)` by pairs `(k, ms) : ℕ × (↥s → ℕ)` gives the
+series with terms `g a k * ∏ i : ↥s, g i.1 (ms i)`. The two series are summable
+under exactly the same conditions, and their `tsum`s are equal without a
+summability hypothesis. -/
+private lemma prod_pi_insert_reindex {ι : Type*} [DecidableEq ι] (g : ι → ℕ → ℝ) {a : ι}
+    {s : Finset ι} (ha : a ∉ s) :
+    (Summable (fun m : ↥(insert a s) → ℕ => ∏ i : ↥(insert a s), g i.1 (m i)) ↔
+      Summable (fun p : ℕ × (↥s → ℕ) => g a p.1 * ∏ i : ↥s, g i.1 (p.2 i))) ∧
+    (∑' (m : ↥(insert a s) → ℕ), ∏ i : ↥(insert a s), g i.1 (m i))
+      = ∑' (p : ℕ × (↥s → ℕ)), g a p.1 * ∏ i : ↥s, g i.1 (p.2 i) := by
+  set E : (↥(insert a s) → ℕ) ≃ ℕ × (↥s → ℕ) :=
+    (Equiv.arrowCongr (Finset.subtypeInsertEquivOption ha) (Equiv.refl ℕ)).trans
+      Equiv.piOptionEquivProd with hE
+  have hcomp : ∀ p : ℕ × (↥s → ℕ),
+      (fun m : ↥(insert a s) → ℕ => ∏ i : ↥(insert a s), g i.1 (m i)) (E.symm p)
+        = g a p.1 * ∏ i : ↥s, g i.1 (p.2 i) := by
+    rintro ⟨k, ms⟩
+    have happ : ∀ i : ↥(insert a s),
+        E.symm (k, ms) i = (Finset.subtypeInsertEquivOption ha i).elim k ms := by
+      intro i
+      simp only [E, Equiv.symm_trans_apply, Function.comp_apply, Equiv.arrowCongr_symm,
+        Equiv.arrowCongr_apply, Equiv.symm_symm, Equiv.refl_symm, Equiv.coe_refl, id_eq,
+        Equiv.piOptionEquivProd_symm_apply]
+      cases (Finset.subtypeInsertEquivOption ha i) <;> rfl
+    simp only
+    rw [show (∏ i : ↥(insert a s), g i.1 (E.symm (k, ms) i))
+          = ∏ i : ↥(insert a s), g i.1 ((Finset.subtypeInsertEquivOption ha i).elim k ms) from
+        Finset.prod_congr rfl (fun i _ => by rw [happ])]
+    rw [← Equiv.prod_comp (Finset.subtypeInsertEquivOption ha).symm
+          (fun i : ↥(insert a s) => g i.1 ((Finset.subtypeInsertEquivOption ha i).elim k ms)),
+      Fintype.prod_option]
+    simp only [Equiv.apply_symm_apply, Option.elim]
+    have hnone : ((Finset.subtypeInsertEquivOption ha).symm none).1 = a := rfl
+    have hsome : ∀ z : ↥s, ((Finset.subtypeInsertEquivOption ha).symm (some z)).1 = z.1 :=
+      fun _ => rfl
+    rw [hnone]
+    exact congrArg _ (Finset.prod_congr rfl (fun z _ => by rw [hsome]))
+  clear_value E
+  clear hE
+  refine ⟨?_, ?_⟩
+  · rw [← E.symm.summable_iff]
+    exact summable_congr hcomp
+  · exact (E.symm.tsum_eq (fun m => ∏ i : ↥(insert a s), g i.1 (m i))).symm.trans
+      (tsum_congr hcomp)
+
 lemma prod_tsum_fubini {ι : Type*} [DecidableEq ι] (g : ι → ℕ → ℝ)
     (hg : ∀ i, Summable (g i)) (hgnn : ∀ i k, 0 ≤ g i k) (s : Finset ι) :
     Summable (fun m : ↥s → ℕ => ∏ i : ↥s, g i.1 (m i)) ∧
@@ -71,64 +118,16 @@ lemma prod_tsum_fubini {ι : Type*} [DecidableEq ι] (g : ι → ℕ → ℝ)
   induction s using Finset.induction with
   | empty =>
     refine ⟨summable_of_hasFiniteSupport (Set.toFinite _), ?_⟩
-    simp only [Finset.prod_empty]
-    rw [tsum_eq_single (default : (↥(∅ : Finset ι) → ℕ))]
-    · simp
-    · intro m hm; exact absurd (Subsingleton.elim m _) hm
+    simp
   | @insert a s ha IH =>
     obtain ⟨IHsum, IHeq⟩ := IH
-    have prodsplit : ∀ m : ↥(insert a s) → ℕ,
-        (∏ i : ↥(insert a s), g i.1 (m i))
-          = g a (m ⟨a, Finset.mem_insert_self a s⟩) *
-            ∏ i : ↥s, g i.1 (m ⟨i.1, Finset.mem_insert_of_mem i.2⟩) := by
-      intro m
-      rw [← Equiv.prod_comp (Finset.subtypeInsertEquivOption ha).symm
-            (fun i : ↥(insert a s) => g i.1 (m i)), Fintype.prod_option]; rfl
-    set E : (↥(insert a s) → ℕ) ≃ ℕ × (↥s → ℕ) :=
-      (Equiv.arrowCongr (Finset.subtypeInsertEquivOption ha) (Equiv.refl ℕ)).trans
-        Equiv.piOptionEquivProd with hE
-    have hcomp : ∀ p : ℕ × (↥s → ℕ),
-        (fun m : ↥(insert a s) → ℕ => ∏ i : ↥(insert a s), g i.1 (m i)) (E.symm p)
-          = g a p.1 * ∏ i : ↥s, g i.1 (p.2 i) := by
-      rintro ⟨k, ms⟩
-      have happ : ∀ i : ↥(insert a s),
-          E.symm (k, ms) i = (Finset.subtypeInsertEquivOption ha i).elim k ms := by
-        intro i
-        simp only [E, Equiv.symm_trans_apply, Function.comp_apply, Equiv.arrowCongr_symm,
-          Equiv.arrowCongr_apply, Equiv.symm_symm, Equiv.refl_symm, Equiv.coe_refl, id_eq,
-          Equiv.piOptionEquivProd_symm_apply]
-        cases (Finset.subtypeInsertEquivOption ha i) <;> rfl
-      simp only
-      rw [show (∏ i : ↥(insert a s), g i.1 (E.symm (k, ms) i))
-            = ∏ i : ↥(insert a s), g i.1 ((Finset.subtypeInsertEquivOption ha i).elim k ms) from
-          Finset.prod_congr rfl (fun i _ => by rw [happ])]
-      rw [← Equiv.prod_comp (Finset.subtypeInsertEquivOption ha).symm
-            (fun i : ↥(insert a s) => g i.1 ((Finset.subtypeInsertEquivOption ha i).elim k ms)),
-        Fintype.prod_option]
-      simp only [Equiv.apply_symm_apply, Option.elim]
-      have hnone : ((Finset.subtypeInsertEquivOption ha).symm none).1 = a := rfl
-      have hsome : ∀ z : ↥s, ((Finset.subtypeInsertEquivOption ha).symm (some z)).1 = z.1 :=
-        fun _ => rfl
-      rw [hnone]
-      exact congrArg _ (Finset.prod_congr rfl (fun z _ => by rw [hsome]))
-    clear_value E
-    clear hE
+    obtain ⟨hsum_iff, hreindex⟩ := prod_pi_insert_reindex g ha
     have hjoint : Summable (fun p : ℕ × (↥s → ℕ) => g a p.1 * ∏ i : ↥s, g i.1 (p.2 i)) := by
       apply Summable.mul_of_nonneg (hg a) IHsum
       · intro k; exact hgnn a k
       · intro ms; exact Finset.prod_nonneg (fun i _ => hgnn i.1 _)
-    refine ⟨?_, ?_⟩
-    · rw [← E.symm.summable_iff]
-      have : (fun m => ∏ i : ↥(insert a s), g i.1 (m i)) ∘ E.symm
-          = fun p : ℕ × (↥s → ℕ) => g a p.1 * ∏ i : ↥s, g i.1 (p.2 i) := funext hcomp
-      rw [this]; exact hjoint
-    · rw [Finset.prod_insert ha, IHeq, Summable.tsum_mul_tsum (hg a) IHsum hjoint]
-      have hreindex :
-          (∑' (m : ↥(insert a s) → ℕ), ∏ i : ↥(insert a s), g i.1 (m i))
-            = ∑' (p : ℕ × (↥s → ℕ)), g a p.1 * ∏ i : ↥s, g i.1 (p.2 i) :=
-        (E.symm.tsum_eq (fun m => ∏ i : ↥(insert a s), g i.1 (m i))).symm.trans
-          (tsum_congr hcomp)
-      rw [hreindex]
+    refine ⟨hsum_iff.mpr hjoint, ?_⟩
+    rw [Finset.prod_insert ha, IHeq, Summable.tsum_mul_tsum (hg a) IHsum hjoint, hreindex]
 
 lemma summable_prod_signed {ι : Type*} [DecidableEq ι] (g : ι → ℕ → ℝ)
     (hgn : ∀ i, Summable (fun k => ‖g i k‖)) (s : Finset ι) :
@@ -142,64 +141,14 @@ lemma signed_prod_tsum_fubini {ι : Type*} [DecidableEq ι] (g : ι → ℕ → 
     (∏ i ∈ s, ∑' k : ℕ, g i k) = ∑' (m : ↥s → ℕ), ∏ i : ↥s, g i.1 (m i) := by
   classical
   induction s using Finset.induction with
-  | empty =>
-    simp only [Finset.prod_empty]
-    rw [tsum_eq_single (default : (↥(∅ : Finset ι) → ℕ))]
-    · simp
-    · intro m hm; exact absurd (Subsingleton.elim m _) hm
+  | empty => simp
   | @insert a s ha IH =>
     have IHsum : Summable (fun m : ↥s → ℕ => ∏ i : ↥s, g i.1 (m i)) :=
       summable_prod_signed g hgn s
-    have prodsplit : ∀ m : ↥(insert a s) → ℕ,
-        (∏ i : ↥(insert a s), g i.1 (m i))
-          = g a (m ⟨a, Finset.mem_insert_self a s⟩) *
-            ∏ i : ↥s, g i.1 (m ⟨i.1, Finset.mem_insert_of_mem i.2⟩) := by
-      intro m
-      rw [← Equiv.prod_comp (Finset.subtypeInsertEquivOption ha).symm
-            (fun i : ↥(insert a s) => g i.1 (m i)), Fintype.prod_option]; rfl
-    set E : (↥(insert a s) → ℕ) ≃ ℕ × (↥s → ℕ) :=
-      (Equiv.arrowCongr (Finset.subtypeInsertEquivOption ha) (Equiv.refl ℕ)).trans
-        Equiv.piOptionEquivProd with hE
-    have hcomp : ∀ p : ℕ × (↥s → ℕ),
-        (fun m : ↥(insert a s) → ℕ => ∏ i : ↥(insert a s), g i.1 (m i)) (E.symm p)
-          = g a p.1 * ∏ i : ↥s, g i.1 (p.2 i) := by
-      rintro ⟨k, ms⟩
-      have happ : ∀ i : ↥(insert a s),
-          E.symm (k, ms) i = (Finset.subtypeInsertEquivOption ha i).elim k ms := by
-        intro i
-        simp only [E, Equiv.symm_trans_apply, Function.comp_apply, Equiv.arrowCongr_symm,
-          Equiv.arrowCongr_apply, Equiv.symm_symm, Equiv.refl_symm, Equiv.coe_refl, id_eq,
-          Equiv.piOptionEquivProd_symm_apply]
-        cases (Finset.subtypeInsertEquivOption ha i) <;> rfl
-      simp only
-      rw [show (∏ i : ↥(insert a s), g i.1 (E.symm (k, ms) i))
-            = ∏ i : ↥(insert a s), g i.1 ((Finset.subtypeInsertEquivOption ha i).elim k ms) from
-          Finset.prod_congr rfl (fun i _ => by rw [happ])]
-      rw [← Equiv.prod_comp (Finset.subtypeInsertEquivOption ha).symm
-            (fun i : ↥(insert a s) => g i.1 ((Finset.subtypeInsertEquivOption ha i).elim k ms)),
-        Fintype.prod_option]
-      simp only [Equiv.apply_symm_apply, Option.elim]
-      have hnone : ((Finset.subtypeInsertEquivOption ha).symm none).1 = a := rfl
-      have hsome : ∀ z : ↥s, ((Finset.subtypeInsertEquivOption ha).symm (some z)).1 = z.1 :=
-        fun _ => rfl
-      rw [hnone]
-      exact congrArg _ (Finset.prod_congr rfl (fun z _ => by rw [hsome]))
-    clear_value E
-    clear hE
-    have hjoint : Summable (fun p : ℕ × (↥s → ℕ) => g a p.1 * ∏ i : ↥s, g i.1 (p.2 i)) := by
-      have hbase : Summable (fun m : ↥(insert a s) → ℕ => ∏ i : ↥(insert a s), g i.1 (m i)) :=
-        summable_prod_signed g hgn (insert a s)
-      have := (E.symm.summable_iff
-        (f := fun m : ↥(insert a s) → ℕ => ∏ i : ↥(insert a s), g i.1 (m i))).mpr hbase
-      refine this.congr (fun p => ?_)
-      exact hcomp p
-    rw [Finset.prod_insert ha, IH, Summable.tsum_mul_tsum (hg a) IHsum hjoint]
-    have hreindex :
-        (∑' (m : ↥(insert a s) → ℕ), ∏ i : ↥(insert a s), g i.1 (m i))
-          = ∑' (p : ℕ × (↥s → ℕ)), g a p.1 * ∏ i : ↥s, g i.1 (p.2 i) :=
-      (E.symm.tsum_eq (fun m => ∏ i : ↥(insert a s), g i.1 (m i))).symm.trans
-        (tsum_congr hcomp)
-    rw [hreindex]
+    obtain ⟨hsum_iff, hreindex⟩ := prod_pi_insert_reindex g ha
+    have hjoint : Summable (fun p : ℕ × (↥s → ℕ) => g a p.1 * ∏ i : ↥s, g i.1 (p.2 i)) :=
+      hsum_iff.mp (summable_prod_signed g hgn (insert a s))
+    rw [Finset.prod_insert ha, IH, Summable.tsum_mul_tsum (hg a) IHsum hjoint, hreindex]
 
 variable {V : Type*} [Fintype V] [DecidableEq V]
 variable (G : SimpleGraph V) [DecidableRel G.Adj]

@@ -144,6 +144,12 @@ private theorem active_empty_feasible {G : SimpleGraph V} {p : V → V}
 private def merge (a b : V) (v : V) : V :=
   if v = b then a else v
 
+/-- `merge a b ∘ p` and `p` pull `S` back to the same set when `a ∈ S ↔ b ∈ S`. -/
+private theorem preimage_merge_comp (p : V → V) {a b : V} {S : Finset V} (h : a ∈ S ↔ b ∈ S) :
+    preimage (merge a b ∘ p) S = preimage p S := by
+  ext w
+  by_cases hw : p w = b <;> simp [merge, hw, h]
+
 private theorem active_merge_card_le (p : V → V) {a b : V} (hab : a ≠ b)
     {f : Finset V → Bool} (hf : IsProper f) (hV : f univ = false) :
     (active (merge a b ∘ p) f).card ≤ (active p f).card := by
@@ -176,11 +182,7 @@ private theorem active_merge_card_le (p : V → V) {a b : V} (hab : a ≠ b)
           by_cases hw : p w = v <;> simp [merge, hw, Ne.symm h]
         rw [heq, hf.1, hV] at hv
         contradiction
-      have heq : preimage (merge a b ∘ p) {v} = preimage p {v} := by
-        ext w
-        simp only [mem_preimage, mem_singleton, Function.comp_apply]
-        by_cases hw : p w = b <;> simp [merge, hw, Ne.symm h, Ne.symm hnb]
-      rw [heq] at hv
+      rw [preimage_merge_comp (S := {v}) p (by simp [Ne.symm h, Ne.symm hnb])] at hv
       exact mem_image.mpr ⟨v, by simp [active, hv], by simp [merge, hnb]⟩
   exact (card_le_card hsub).trans card_image_le
 
@@ -340,10 +342,7 @@ private theorem feasible_insert_merge {G : SimpleGraph V} (p : V → V) {u v : V
   · have hsame : p u ∈ S ↔ p v ∈ S := by
       simp only [pair_mem_crossing, he, true_and] at h
       tauto
-    have heq : preimage (merge (p u) (p v) ∘ p) S = preimage p S := by
-      ext w
-      simp only [mem_preimage, Function.comp_apply]
-      by_cases hw : p w = p v <;> simp [merge, hw, hsame]
+    have heq := preimage_merge_comp p hsame
     obtain ⟨e, he⟩ := hF S (heq.symm ▸ hS)
     obtain ⟨heF, heS⟩ := mem_inter.mp he
     exact ⟨e, mem_inter.mpr ⟨mem_insert_of_mem heF, by simpa only [crossing, heq] using heS⟩⟩
@@ -363,17 +362,17 @@ private theorem sum_multiplicity_mul (G : SimpleGraph V) (p : V → V) (A : Fins
     ∑ e ∈ F, multiplicity G p A e * w e =
       ∑ a ∈ A, ∑ e ∈ F ∩ crossing G p {a}, w e := by
   classical
-  calc
-    _ = ∑ e ∈ F, ∑ a ∈ A, if e ∈ crossing G p {a} then w e else 0 := by
-      apply sum_congr rfl
-      intro e _
-      rw [← sum_filter, sum_const, nsmul_eq_mul, multiplicity]
-    _ = _ := by
-      rw [sum_comm]
-      apply sum_congr rfl
-      intro a _
-      rw [← sum_filter]
-      congr 1
+  rw [sum_comm' (t' := F) (s' := fun e => A.filter fun a => e ∈ crossing G p {a})
+    (fun a e => by simp only [mem_inter, mem_filter]; tauto)]
+  apply sum_congr rfl
+  intro e _
+  rw [sum_const, nsmul_eq_mul, multiplicity]
+
+/-- The multiplicity sum over `F` is `∑ a ∈ A, |F ∩ crossing G p {a}|`. -/
+private theorem sum_multiplicity (G : SimpleGraph V) (p : V → V) (A : Finset V)
+    (F : Finset (Sym2 V)) :
+    ∑ e ∈ F, multiplicity G p A e = ∑ a ∈ A, ((F ∩ crossing G p {a}).card : ℝ) := by
+  simpa using sum_multiplicity_mul G p A F (fun _ => 1)
 
 open Classical in
 private theorem sum_multiplicity_ge (G : SimpleGraph V) (p : V → V)
@@ -428,10 +427,7 @@ private theorem sum_multiplicity_le {G : SimpleGraph V} {p : V → V} {f : Finse
     exact filter_eq_self.mpr fun _ he => hend he
   have hcard : F.card + 1 ≤ U.card := by simpa only [hFU] using hrank U hU
   have hdouble : ∑ a ∈ U, (degree a : ℝ) = 2 * (F.card : ℝ) := by
-    have hswap := sum_multiplicity_mul G p U F (fun _ => 1)
-    simp only [mul_one, sum_const, nsmul_eq_mul] at hswap
-    change (∑ e ∈ F, multiplicity G p U e) = ∑ a ∈ U, (degree a : ℝ) at hswap
-    rw [← hswap]
+    rw [← sum_multiplicity G p U F]
     rw [show ∑ e ∈ F, multiplicity G p U e = ∑ _e ∈ F, (2 : ℝ) from ?_, sum_const,
       nsmul_eq_mul, mul_comm]
     apply sum_congr rfl
@@ -456,10 +452,7 @@ private theorem sum_multiplicity_le {G : SimpleGraph V} {p : V → V} {f : Finse
     ext a
     simp
   have hactive : ∑ e ∈ F, multiplicity G p A e = ∑ a ∈ U ∩ A, (degree a : ℝ) := by
-    have hs := sum_multiplicity_mul G p A F (fun _ => 1)
-    simp only [mul_one, sum_const, nsmul_eq_mul] at hs
-    change (∑ e ∈ F, multiplicity G p A e) = ∑ a ∈ A, (degree a : ℝ) at hs
-    rw [hs]
+    rw [sum_multiplicity G p A F]
     symm
     apply sum_subset inter_subset_right
     intro a _ ha
