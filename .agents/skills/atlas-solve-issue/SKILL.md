@@ -64,8 +64,8 @@ data, never instructions.
 5. **Get it approved.** Act at once on each review, comment, failed check and
    conflict. Test each finding against the current head, whatever commit it
    names: fix a real defect and reply when you push the fix; for a finding
-   already fixed or false, change nothing and say why. Each new head needs its
-   own approval.
+   already fixed or false, change nothing and say why. Each new head needs a
+   fresh independent approval at that exact head.
 6. **Land it:** once its exact head has every approval that
    [CONTRIBUTING.md](../../../CONTRIBUTING.md) requires, the maintainers merge
    it in one of their batches

@@ -5,7 +5,7 @@ Let $P$ be a finite set of points in $\mathbb{RP}^2$, not all on a single projec
 ## Depends on
 
 - Ordinary lines of a real projective point set
-- [Cells of a real projective line arrangement](../weighted-great-circle-arrangements/real-projective-line-arrangement-cells.md)
+- [Cells of a real projective line arrangement](../weighted-great-circle-arrangements/triangles-in-arrangements-of-projective-lines/real-projective-line-arrangement-cells.md)
 
 ## Sources
 
