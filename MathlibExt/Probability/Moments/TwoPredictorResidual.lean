@@ -27,8 +27,8 @@ namespace ProbabilityTheory
 fixed real slopes `a, b`, the variance of `Y − (aX + bZ)` is the sum of the three diagonal
 variance terms and the three cross terms. No independence is assumed.
 
-Sources: derived here by variance and covariance bilinearity; the two-sample specialization
-is the denominator of Sanderson, Davey Smith, Windmeijer and Bowden (2019), Eq. (13),
+Sources: derived here by covariance bilinearity and `Var(X) = Cov(X, X)`; the two-sample
+specialization is the denominator of Sanderson, Davey Smith, Windmeijer and Bowden (2019), Eq. (13),
 https://doi.org/10.1093/ije/dyy262. -/
 theorem variance_two_predictor_residual {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {μ : Measure Ω} [IsFiniteMeasure μ] {Y X Z : Ω → ℝ}

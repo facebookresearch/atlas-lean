@@ -30,8 +30,9 @@ namespace MendelianRandomization
 /-- For one variant and fixed real direct effects `a, b`, the adjusted residual variance is
 `vy + a² v₁ + b² v₂ + 2ab c₁₂`, where `vy, v₁, v₂` are the sampling variances of the outcome
 and the two exposure associations, and `c₁₂` is the covariance of the two exposure estimates
-(not their correlation). The polynomial is defined for all real inputs; its two-sample
-variance interpretation is proved in `variance_residual_eq_adjustedVariance`.
+(not their correlation). The polynomial is defined for all real inputs. For square-integrable
+estimates on a probability space, it equals the residual variance when the outcome estimate is
+independent of each exposure estimate; the two exposure estimates may be correlated.
 
 Sources: Sanderson, Davey Smith, Windmeijer and Bowden (2019), Eq. (13) and the following
 variance formula, https://doi.org/10.1093/ije/dyy262. -/
