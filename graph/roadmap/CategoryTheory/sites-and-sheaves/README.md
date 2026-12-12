@@ -7,6 +7,7 @@ canonical topologies, hypercovers, points of sites and sheaf cohomology.
 - [The topology induced on an over category](topology-on-an-over-category.md)
 - [The sheaf of morphisms between two sheaves](sheaf-of-morphisms-of-sheaves.md)
 - [The Čech complex of a presheaf](cech-complex-of-a-presheaf.md)
+- [Ext¹ of the constant sheaf and first cohomology](ext-one-of-the-constant-sheaf-and-first-cohomology.md)
 
 - [Sites and sheaves: a graduate reading guide](curriculum/README.md)
 - [Derived sheaf and diagram methods](derived-sheaf-and-diagram-methods.md)

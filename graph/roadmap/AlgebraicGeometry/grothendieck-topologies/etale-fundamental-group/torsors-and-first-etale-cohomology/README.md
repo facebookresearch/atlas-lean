@@ -23,6 +23,7 @@ concern inverse images and change of group.
 - [The extension attached to a torsor](extension-attached-to-a-torsor.md)
 - [The class of a torsor](class-of-a-torsor.md)
 - [Torsors and first cohomology](torsors-and-first-cohomology.md)
+- [Torsors and first cohomology: the first cohomology form](torsors-and-first-cohomology-h1.md)
 - [Torsors trivialized by a covering and Čech cohomology](torsors-trivialized-by-a-covering.md)
 - [The small étale site is subcanonical](small-etale-site-is-subcanonical.md)
 - [The constant sheaf on the small étale site](constant-sheaf-on-the-small-etale-site.md)

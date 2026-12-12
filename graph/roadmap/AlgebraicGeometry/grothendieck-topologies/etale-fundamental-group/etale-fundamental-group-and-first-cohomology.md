@@ -42,7 +42,7 @@ For 2, the classes in $H^1(X_{\mathrm{et}}, M)$ are the isomorphism classes of $
 represented by a finite étale covering with an action of $M$ that is simply transitive on the
 geometric fibres, and the change of group along a homomorphism $f \colon M \to M'$ sends $P$ to
 $P \times^M M'$
-([Torsors and first cohomology](torsors-and-first-etale-cohomology/torsors-and-first-cohomology.md),
+([Torsors and first cohomology](torsors-and-first-etale-cohomology/torsors-and-first-cohomology-h1.md),
 [Torsors under a finite group are represented by Galois coverings](torsors-and-first-etale-cohomology/torsors-are-represented-by-galois-coverings.md)
 and [Change of group for torsor classes](torsors-and-first-etale-cohomology/change-of-group-for-torsor-classes.md)).
 Under 1, an $M$-torsor $P$ is the same as the finite set $F(P)$ with a continuous left action of
@@ -69,7 +69,7 @@ naturality in $M$.
   for the $M$-torsor of a finite étale covering with an action of $M$
 - [The class of a torsor](torsors-and-first-etale-cohomology/class-of-a-torsor.md), for the classes
   of $M$-torsors
-- [Torsors and first cohomology](torsors-and-first-etale-cohomology/torsors-and-first-cohomology.md),
+- [Torsors and first cohomology](torsors-and-first-etale-cohomology/torsors-and-first-cohomology-h1.md),
   for the classes in $H^1(X_{\mathrm{et}}, M)$ as the isomorphism classes of torsors
 
 ## Proof depends on

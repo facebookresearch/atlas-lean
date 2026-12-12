@@ -51,7 +51,7 @@ item 2, and [Inverse image of torsor classes](../../etale-fundamental-group/tors
   for the classes of torsors and their inverse images
 - [The class of a torsor](../../etale-fundamental-group/torsors-and-first-etale-cohomology/class-of-a-torsor.md),
   for the maps $(s^{-1})_*$ and the class of a twisted torsor (its item 2)
-- [Torsors and first cohomology](../../etale-fundamental-group/torsors-and-first-etale-cohomology/torsors-and-first-cohomology.md),
+- [Torsors and first cohomology](../../etale-fundamental-group/torsors-and-first-etale-cohomology/torsors-and-first-cohomology-h1.md),
   for $c_n$ as an element of $H^1(A_{K, \mathrm{et}}, A_n(K))$
 
 ## Proof depends on
