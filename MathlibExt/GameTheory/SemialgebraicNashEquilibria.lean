@@ -129,10 +129,12 @@ expected cost when she plays the pure action $a$ (`costPolynomial`).
 
 Source's version: Datta observes that the set of Nash equilibria of a game is a semialgebraic
 variety, the solutions of a finite system of polynomial equations and inequalities in the mixed
-strategies, and writes the conditions for a totally mixed Nash equilibrium as the polynomial
-equations $u_i(s_{ij}, \sigma_{-i}) = u_i(s_{i0}, \sigma_{-i})$, for payoffs, together with
-$0 < \sigma_i(s_i) < 1$. The explicit system for mixed equilibria, from pure deviations, is derived
-here.
+strategies. For payoffs $u_i$, with $s_{i0}, s_{i1}, \dots$ the pure strategies of player $i$,
+$\sigma_i$ her mixed strategy and $\sigma_{-i}$ the mixed profile of the others, he writes the
+conditions for a totally mixed Nash equilibrium as the polynomial equations
+$u_i(s_{ij}, \sigma_{-i}) = u_i(s_{i0}, \sigma_{-i})$ together with $0 < \sigma_i(s_i) < 1$ for
+every pure strategy $s_i$ of player $i$. The explicit system for mixed equilibria, from pure
+deviations, is derived here.
 
 Source: Ruchira S. Datta, *Universality of Nash Equilibria*, Mathematics of Operations Research
 28(3) (2003), 424–432; numbering of arXiv:math/0301001 (the version read), §1 and §2, equation
