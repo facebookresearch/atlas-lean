@@ -60,10 +60,8 @@ private theorem norm_trunc_sq (a : ℕ → ℝ) (N : ℕ) :
 sequence of positive real numbers such that $\sum_n a_n|b_n|<\infty$ whenever
 $\sum_n b_n^2<\infty$. Then $\sum_n a_n^2<\infty$.
 
-Source: posed as an exercise in Richard F. Bass, *Real Analysis for Graduate Students*, version
-5.0, Exercise 19.6, p. 215, https://bass.math.uconn.edu/; the hint on p. 452 applies the uniform
-boundedness principle to the functionals $L_n(x)=\sum_{i\le n}a_ix_i$ on $\ell^2$. The Lean proof
-is derived here. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, Exercise
+19.6, p. 215, hint p. 452. -/
 theorem summable_sq_of_forall_summable_mul_abs {a : ℕ → ℝ} (ha : ∀ n, 0 < a n)
     (h : ∀ b : ℕ → ℝ, Summable (fun n ↦ b n ^ 2) → Summable fun n ↦ a n * |b n|) :
     Summable fun n ↦ a n ^ 2 := by
