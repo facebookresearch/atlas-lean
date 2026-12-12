@@ -4,7 +4,7 @@ For a natural
 number $n$ and $A \subseteq \mathbb{Z}/n\mathbb{Z}$, let $D_A(n)$ denote the least positive
 integer $k$ such that every sequence $(x_1, \dots, x_k)$ in $\mathbb{Z}/n\mathbb{Z}$ has a
 nonempty set $J$ of indices and weights $a_i \in A$ for $i \in J$ with
-$\sum_{i \in J} a_i x_i = 0$. Let $m$ and $q$ be natural numbers and let
+$\sum_{i \in J} a_i x_i = 0$. Let $m$ and $q$ be positive integers and let
 $A \subseteq \mathbb{Z}/mq\mathbb{Z}$, $B \subseteq \mathbb{Z}/m\mathbb{Z}$ and
 $C \subseteq \mathbb{Z}/q\mathbb{Z}$ be such that the reduction map
 $\mathbb{Z}/mq\mathbb{Z} \to \mathbb{Z}/m\mathbb{Z}$ sends $A$ into $B$ and the reduction map
