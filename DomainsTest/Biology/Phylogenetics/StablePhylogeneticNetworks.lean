@@ -88,7 +88,7 @@ private theorem diamond_terminal : ∀ t : Fin 6, diamond.HasTerminal t ↔ t = 
 
 private theorem diamond_port (u t : Fin 6) :
     diamond.Adj (.inl u) (diamond.portVertex ⟨t, none⟩) ↔ t ∈ diamond.dag.next u := by
-  have pos {V X : Type*} (B : Branching V X) (a b : V) :
+  have pos {V X : Type} (B : Branching V X) (a b : V) :
       0 < multiplicity B a b ↔ b ∈ B.next a := by classical exact Multiset.count_pos
   rw [diamond.adj_port_iff]
   constructor
