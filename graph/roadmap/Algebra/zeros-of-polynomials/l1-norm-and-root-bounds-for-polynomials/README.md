@@ -1,5 +1,6 @@
 # L1 norm and root bounds for polynomials
 
+- [Angular discrepancy of polynomial zeros](angular-discrepancy-of-polynomial-zeros/README.md)
 - [L1 norm of a polynomial](l1-norm.md)
 - [L1 norm as a sum over the support](l1-norm-def.md)
 - [L1 norm of the zero polynomial](l1-norm-zero.md)
