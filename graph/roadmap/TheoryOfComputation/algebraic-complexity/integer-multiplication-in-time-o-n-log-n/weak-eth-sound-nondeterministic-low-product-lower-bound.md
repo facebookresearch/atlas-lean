@@ -14,12 +14,14 @@ There are a real $c>0$ and natural $n_0$ such that for every $n\ge n_0$ and dead
 
 ## Proof depends on
 
-- A sound-witness version of the quantitative reduction to the forbidden power-saving 3SAT algorithm; an input-dependent schedule test does not follow from an input-independent coin law alone.
+- [Successful low-product tape runs compress into small block relation networks](low-product-tape-runs-compress-to-relation-networks.md), in its second case: soundness supplies a unique output for each input pair that has a timely accepting schedule, which may depend on the pair.
+- [Weak ETH implies a size lower bound for block relation networks of the low product bits](weak-eth-relation-network-size-lower-bound.md)
 
-## Expansion
+## Proof outline
 
-Prove the density estimate with a schedule witness for each successful input and separate it from the global soundness condition. Preserve the soundness quantifiers at small sizes and arbitrary deadlines even though the lower bound itself is eventual.
+Take $D$ and $A$ from the compression theorem and, for that $D$, $c$ and $m_0$ from the network bound. If $T>n\sqrt{\log_2 n}$ there is nothing to prove, so let $T\le n\sqrt{\log_2 n}$, $b=\lfloor\sqrt n\rfloor+1$ and $m=\lceil n/b\rceil$, so that $\lfloor\sqrt n\rfloor\le m$, $n\le bm$ and $n\le m^4$. For large $n$ the loss $A(1+T/b)$ is at most $n/1000$, so the network from the compression theorem has good density at least $2^{-11n/1000}$ and at least $c\,m\sqrt{\log_2 m}$ vertices. With $|V|\,b\le A(b+T+n)$, $b\le 2n$ and $\sqrt{\log_2 n}\le 2\sqrt{\log_2 m}$ this gives $c\,n\sqrt{\log_2 n}\le 4AT$ for large $n$, and the theorem holds with the constant $\min(1,c/(4A))$. Soundness is used for every size and deadline; only the conclusion is eventual.
 
 ## Sources
 
 - OpenAI, [finite multitape SAT and Weak ETH](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/MultitapeWeakETH.lean#L19-L173), [machine definitions, soundness and endpoint](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/MultitapeWeakETH.lean#L177-L383).
+- OpenAI, complete Lean proofs [`retained_lower_bound` and `main_of_tables`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Computability/MultitapeWeakETH/Reduction.lean#L69-L133) and [`main_of_weakETH`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Computability/MultitapeWeakETH/Main.lean#L25-L32), whose second conjunct is this statement; the repository's [formalization catalogue](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/formalization.yaml#L1599-L1601) and [Comparator configuration](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/MultitapeWeakETH.json) check `main_of_weakETH` against the challenge statement with only the axioms `propext`, `Quot.sound` and `Classical.choice`.
