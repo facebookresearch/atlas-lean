@@ -26,14 +26,14 @@ A good expansion has pages for:
 ## Sources
 
 - J. S. Milne, *Arithmetic Duality Theorems*, 2nd ed., 2006, <https://www.jmilne.org/math/Books/ADTnot.pdf>:
-  Chapter I, §3, Lemma 3.3 and its proof, p. 41 ("In the situation of the theorem, $A(K)$ contains an open subgroup of
-  finite index isomorphic to $R^{\dim(A)}$; therefore $A(K) = A(K)^\wedge$ (completion for the profinite topology), and
-  $[A(K)^{(n)}]/[A(K)_n] = (R : nR)^{\dim(A)}$"), in the situation of Theorem 3.2, p. 41 ($K$ of characteristic zero); §2,
+  Chapter I, §3, Lemma 3.3 and its proof, p. 41 (that $A(K)$ has an open subgroup of finite index isomorphic to
+  $R^{\dim(A)}$, so that $A(K)$ equals its completion $A(K)^\wedge$ for the profinite topology, and the resulting formula
+  for $[A(K)^{(n)}]/[A(K)_n]$ as $(R : nR)^{\dim(A)}$), in the situation of Theorem 3.2, p. 41 ($K$ of characteristic zero); §2,
   p. 26, where $K$ is a nonarchimedean local field with finite residue field and ring of integers $R$, and the completion
   $N^\wedge$ of a group with a topology induced from that of $K$ uses only its open subgroups of finite index; Notations
   and Conventions, p. vii, that such a local field is a finite extension of $\mathbb{Q}_p$ or of $\mathbb{F}_p((T))$, and the
   notations $M_m$, $M^{(m)}$ and $[M]$. Page numbers are those of the electronic version at that address (SHA-256
-  2c6195ec76a974f3f336c77cb71cc3845b018aad2d43136716b3477a3bc5fb31), whose history ends "01.07.2006. Minor corrections;
-  reformatted for reprinting."; the BookSurge paperback was not read.
+  2c6195ec76a974f3f336c77cb71cc3845b018aad2d43136716b3477a3bc5fb31), whose version history ends with the entry of
+  1 July 2006 (minor corrections and reformatting for reprinting); the BookSurge paperback was not read.
 - Milne attributes the logarithm to A. Mattuck, *Abelian varieties over p-adic ground fields*, Ann. of Math. 62 (1955),
   and to J. Tate, 1967b, pp. 168–169 (ADT p. 41).
