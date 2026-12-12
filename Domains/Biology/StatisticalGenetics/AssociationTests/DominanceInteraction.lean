@@ -20,7 +20,7 @@ heterozygosity term for each allele; interaction instead adds a product for each
 On diploid hard calls, collecting both endpoints of each pair recovers the dominance term.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 namespace WantedExt.Biology.DominanceInteractionWanted
 
@@ -40,13 +40,13 @@ abbrev AllelePair (m : ℕ) := {p : Fin m × Fin m // p.1 < p.2}
 /-- The heterozygosity coding `1 - |1 - x|`, defined for real `x` and used on dosages in `[0,2]`.
 
 Sources: Lenz et al., doi:10.1038/ng.3379, Online Methods, text following equation (3). -/
-def heterozygosity (x : ℝ) : ℝ := 1 - |1 - x|
+@[expose] def heterozygosity (x : ℝ) : ℝ := 1 - |1 - x|
 
 /-- For real additive effect `a`, dominance effect `d` and dosage `x`, the allele's contribution
 on the log-odds scale is `a * x + d * (1 - |1 - x|)`. The reference allele has `a = 0`.
 
 Sources: Lenz et al., doi:10.1038/ng.3379, Online Methods, equation (3). -/
-def alleleContribution (a d x : ℝ) : ℝ := a * x + d * heterozygosity x
+@[expose] def alleleContribution (a d x : ℝ) : ℝ := a * x + d * heterozygosity x
 
 /-- Probability functions for the additive, dominance and interaction models on `m` alleles,
 together with a positive-degree comparison rule. Each model takes an intercept, `m - 1`
@@ -122,7 +122,8 @@ private theorem pair_effects {m : ℕ} (d : Fin m → ℝ) (x : Dosage m)
       _ = d i * (x i : ℝ) * 2 - d i * x i * x i := by
         simp [Finset.sum_sub_distrib, u, ← Finset.mul_sum, total]
       _ = _ := by
-        rcases hard i with h | h | h <;> rw [h] <;> norm_num [heterozygosity] <;> ring
+        rcases hard i with h | h | h <;> rw [h] <;> norm_num [heterozygosity]
+        ring
   calc
     _ = ∑ p : AllelePair m, (u p.val.1 p.val.2 + u p.val.2 p.val.1) := by
       apply Finset.sum_congr rfl
@@ -180,7 +181,8 @@ def dominanceAndInteractionModels (m : ℕ) (hm : 0 < m) :
       (∀ (k : ℕ) (hk : 0 < k) (ℓ₀ ℓ₁ : ℝ),
         M.calibration k hk ℓ₀ ℓ₁ = ProbabilityTheory.chiSquareSurvival k (-2 * (ℓ₀ - ℓ₁)))} := by
   have pairs : Fintype.card (AllelePair m) = m * (m - 1) / 2 := by
-    rw [AllelePair, Fintype.card_subtype, Fintype.card_product_filter_lt, Fintype.card_fin,
+    change Fintype.card {p : Fin m × Fin m // p.1 < p.2} = _
+    rw [Fintype.card_subtype, Fintype.card_product_filter_lt, Fintype.card_fin,
       Nat.choose_two_right]
   refine ⟨models m, (fun _ _ _ _ => logOdds_logistic _), (fun _ _ _ _ _ => logOdds_logistic _),
     (fun _ _ _ _ _ => logOdds_logistic _), ?_, ?_, ?_, ?_, pairs, ?_, ?_, fun _ _ _ _ => rfl⟩
@@ -189,9 +191,13 @@ def dominanceAndInteractionModels (m : ℕ) (hm : 0 < m) :
   · intro θ a d C x hard total
     simp only [models, pair_effects d x hard total]
   · intro x
-    simp [heterozygosity, sub_eq_self, sub_eq_zero]
+    change 1 - |1 - (x : ℝ)| = 1 ↔ (x : ℝ) = 1
+    rw [sub_eq_self, abs_eq_zero, sub_eq_zero, eq_comm]
   · intro a d
-    constructor <;> norm_num [alleleContribution, heterozygosity] <;> ring
+    constructor
+    · norm_num [alleleContribution, heterozygosity]
+    · norm_num [alleleContribution, heterozygosity]
+      ring
   · simp
   · simp only [pairs, Fintype.card_fin, Nat.cast_add, Int.natCast_ediv, Nat.cast_mul,
       Nat.cast_sub hm, Nat.cast_one, Nat.cast_ofNat]
