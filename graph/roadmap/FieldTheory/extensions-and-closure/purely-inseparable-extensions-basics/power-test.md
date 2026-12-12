@@ -4,5 +4,5 @@ Let $F$ be a field of exponential characteristic $q$, where $q=1$ in characteris
 
 ## Sources
 
-- The Stacks Project, revision `58aa52616ac4dd2abbe09658e4f090f126371076`, [Tag 09HE](https://stacks.math.columbia.edu/tag/09HE), Definition 9.14.1, for a field as the top algebra; its characteristic-zero case is the trivial extension.
+- The Stacks Project, [pinned Fields source](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/fields.tex#L1580-L1593), [Tag 09HE](https://stacks.math.columbia.edu/tag/09HE), Definition 9.14.1, for a field as the top algebra; its characteristic-zero case is the trivial extension.
 - Mathlib, revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`: [isPurelyInseparable_iff_pow_mem](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/FieldTheory/PurelyInseparable/Basic.lean#L209 "isPurelyInseparable_iff_pow_mem"), [ExpChar](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/CharP/Defs.lean#L330 "ExpChar").
