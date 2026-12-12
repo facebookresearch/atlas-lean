@@ -24,7 +24,7 @@ A good expansion adds pages for:
 
 - Micciancio's Theorem 3.1 with its Claims 3.2 and 3.3, in the quantitative form with the conditions of Gupte–Vafa–Vaikuntanathan's Remark 2;
 - the reduction from vector-secret to matrix-secret LWE with its advantage loss (Micciancio, Lemma 2.9);
-- the lemmas Theorem 3.1 uses: the bound on primitive vectors (Micciancio, Lemma 2.2), the Gaussian projection lemma (his Lemma 2.6) and the gadget matrix (his Lemma 2.7), which the expansion of [Hardness of LWE with sign secrets from standard LWE](../../cryptography/public-key/lattice-and-code-based-cryptography/small-and-sparse-secret-lwe/binary-secret-lwe-hardness.md) also needs.
+- the lemmas Theorem 3.1 uses: the Leftover Hash Lemma (Micciancio, Lemma 2.1, used for Claim 3.3), the bound on primitive vectors (his Lemma 2.2), the convolution lemma, by which an integer combination of independent discrete Gaussians is close to one discrete Gaussian (his Lemma 2.5, used in Claim 3.2 to obtain the width $2\sigma\sqrt{n+1}$), the Gaussian projection lemma (his Lemma 2.6) and the gadget matrix (his Lemma 2.7), which the expansion of [Hardness of LWE with sign secrets from standard LWE](../../cryptography/public-key/lattice-and-code-based-cryptography/small-and-sparse-secret-lwe/binary-secret-lwe-hardness.md) also needs.
 
 ## Depends on
 
@@ -40,4 +40,4 @@ None.
 ## Sources
 
 - Aparna Gupte, Neekon Vafa, Vinod Vaikuntanathan, "Continuous LWE is as Hard as LWE & Applications to Learning Gaussian Mixtures", IEEE FOCS 2022; numbers from arXiv:2204.02550v3: Section 3 (notation, p. 9), Section 3.2, Definition 5 (p. 11), and Section 5.1, Theorem 7 and Remark 2 (p. 25).
-- Daniele Micciancio, "On the Hardness of Learning With Errors with Binary Secrets", Theory of Computing 14(13):1–17, 2018, https://doi.org/10.4086/toc.2018.v014a013, Lemmas 2.2, 2.6, 2.7 and 2.9, Theorem 3.1 and Claims 3.2 and 3.3.
+- Daniele Micciancio, "On the Hardness of Learning With Errors with Binary Secrets", Theory of Computing 14(13):1–17, 2018, https://doi.org/10.4086/toc.2018.v014a013, Lemmas 2.1, 2.2, 2.5, 2.6, 2.7 and 2.9, Theorem 3.1 and Claims 3.2 and 3.3.

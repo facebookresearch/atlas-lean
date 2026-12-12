@@ -31,4 +31,4 @@ None.
 ## Sources
 
 - Aparna Gupte, Neekon Vafa, Vinod Vaikuntanathan, "Continuous LWE is as Hard as LWE & Applications to Learning Gaussian Mixtures", IEEE FOCS 2022; numbers from arXiv:2204.02550v3: Section 3 (notation, pp. 9–10), Section 3.1 (Gaussians, p. 10) and Section 3.2, Definition 6 (p. 11).
-- Joan Bruna, Oded Regev, Min Jae Song, Yi Tang, "Continuous LWE", ACM STOC 2021; numbers from arXiv:2005.09595v2, Section 2.3, Definitions 2.18 and 2.20 (p. 9).
+- Joan Bruna, Oded Regev, Min Jae Song, Yi Tang, "Continuous LWE", ACM STOC 2021; numbers from arXiv:2005.09595v2, Section 2.3, Definitions 2.18 (p. 9) and 2.20 (p. 10).

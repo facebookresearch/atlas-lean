@@ -49,4 +49,4 @@ A good expansion adds pages for:
 
 ## Sources
 
-- Aparna Gupte, Neekon Vafa, Vinod Vaikuntanathan, "Continuous LWE is as Hard as LWE & Applications to Learning Gaussian Mixtures", IEEE FOCS 2022; numbers from arXiv:2204.02550v3: Section 3 (notation and Lemmas 2–5, pp. 9–11), Section 5, Theorem 6 with its parameter setting (p. 20), Lemmas 15–18 (pp. 20–23) and the proof of Theorem 6 (p. 24).
+- Aparna Gupte, Neekon Vafa, Vinod Vaikuntanathan, "Continuous LWE is as Hard as LWE & Applications to Learning Gaussian Mixtures", IEEE FOCS 2022; numbers from arXiv:2204.02550v3: Section 3 (notation and Lemmas 2–5, pp. 9–11), Section 5, Theorem 6 with its parameter setting (p. 20), Lemmas 15–18 (pp. 21–23) and the proof of Theorem 6 (p. 24).
