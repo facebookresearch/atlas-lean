@@ -9,9 +9,9 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib.Combinatorics.Digraph.Basic
+public import Domains.Biology.Ecology.MoranAmplifierBounds
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import Mathlib.LinearAlgebra.Matrix.Trace
 public import Mathlib.Order.Filter.AtTopBot.Basic
 
 @[expose] public section
@@ -36,17 +36,16 @@ the `i`-th block of `a` consecutive `w`s to `vᵢ`, so it has `k(a + 1)`
 vertices. Vertices are `Fin (k * a) ⊕ Fin k`, the `i`-th block is
 `{j // j / a = i}`, and the cycle and block arcs are as the page writes them.
 
-The process is defined here for digraphs in the style of the repository's
-undirected `BirthDeathMoran`: `dispersal` spreads an offspring uniformly over
-the out-neighbours, a vertex with no out-neighbour keeping its own offspring;
-`transitionMatrix` is the step on mutant sets; `fixationProbFrom` is the limit
-of the entry at the all-mutant state, and `fixationProb` averages it over the
-single-mutant starts.
+The process is the repository's: `BdDbMoran.bdMatrix` on the weight matrix
+`MoranAmplifierBounds.adjWeight G.Adj`, which is the birth-death step in which
+a vertex is chosen with probability proportional to its fitness and its
+offspring replaces a uniformly chosen out-neighbour. `fixationProb` averages
+`BdDbMoran.fixationProbFrom` over the single-mutant starts.
 
 Sources: Leslie Ann Goldberg, John Lapinskas and David Richerby, "Phase
 transitions of the Moran process and algorithmic consequences", Random
 Structures & Algorithms 56 (2020), 597-647,
-https://doi.org/10.1002/rsa.20890; read in arXiv:1804.02293, whose numbering
+https://doi.org/10.1002/rsa.20890; read in arXiv:1804.02293v4, whose numbering
 the page uses: Theorem 3 of Section 1 and Theorems 60 and 61 of Section 7,
 https://doi.org/10.48550/arXiv.1804.02293.
 -/
@@ -57,40 +56,13 @@ open Finset Filter
 
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
-/-- The weight with which the offspring of the individual at `u` is placed at
-`v`: the uniform weight over the out-neighbours of `u`, and `1` at `u` itself
-when `u` has no out-neighbour. -/
-noncomputable def dispersal (G : Digraph V) [DecidableRel G.Adj] (u v : V) : ℝ :=
-  if #{w | G.Adj u w} = 0 then (if u = v then 1 else 0)
-  else if G.Adj u v then ((#{w | G.Adj u w} : ℝ))⁻¹ else 0
-
-/-- The fitness at `u` in the state `S`: `r` for a mutant, `1` for a
-resident. -/
-def fitness (r : ℝ) (S : Finset V) (u : V) : ℝ := if u ∈ S then r else 1
-
-/-- The state after the individual at `u` places its offspring at `v`. -/
-def replace (S : Finset V) (u v : V) : Finset V :=
-  if u ∈ S then insert v S else S.erase v
-
-/-- The transition matrix of the Moran process on the digraph `G` with mutant
-fitness `r`: a step picks `u` with weight proportional to its fitness and `v`
-with weight `dispersal G u v`, and the state becomes `replace S u v`. -/
-noncomputable def transitionMatrix (G : Digraph V) [DecidableRel G.Adj] (r : ℝ) :
-    Matrix (Finset V) (Finset V) ℝ :=
-  Matrix.of fun S T => ∑ u, ∑ v,
-    fitness r S u / (∑ w, fitness r S w) * dispersal G u v *
-      if replace S u v = T then 1 else 0
-
-/-- The fixation probability from the mutant set `S`: the limit of the entry
-of the `n`-th power of the transition matrix at the all-mutant state. -/
-noncomputable def fixationProbFrom (G : Digraph V) [DecidableRel G.Adj] (r : ℝ)
-    (S : Finset V) : ℝ :=
-  limUnder atTop fun n => (transitionMatrix G r ^ n) S univ
-
 /-- The fixation probability of a single mutant of fitness `r` placed at a
 uniformly random vertex. -/
 noncomputable def fixationProb (G : Digraph V) [DecidableRel G.Adj] (r : ℝ) : ℝ :=
-  (∑ v, fixationProbFrom G r {v}) / Fintype.card V
+  (∑ v, Domains.Biology.Ecology.BdDbMoran.fixationProbFrom
+    (Domains.Biology.Ecology.BdDbMoran.bdMatrix
+      (Domains.Biology.Ecology.MoranAmplifierBounds.adjWeight G.Adj) r) {v}) /
+    Fintype.card V
 
 /-- The source's digraph `G_{k,a}` on `w₁, …, w_{ka}, v₁, …, v_k`: the
 directed cycle `w₁ → ⋯ → w_{ka} → v_k → ⋯ → v₁ → w₁`, and an arc from each
@@ -103,17 +75,20 @@ def suppressor (k a : ℕ) : Digraph (Fin (k * a) ⊕ Fin k) where
     | .inr m, .inl j => (m : ℕ) = 0 ∧ (j : ℕ) = 0
     | .inr m, .inr m' => (m : ℕ) = (m' : ℕ) + 1
 
-instance (k a : ℕ) : DecidableRel (suppressor k a).Adj := by
-  intro u v
-  cases u <;> cases v <;> simp [suppressor] <;> infer_instance
+instance (k a : ℕ) : DecidableRel (suppressor k a).Adj :=
+  fun u v => by cases u <;> cases v <;> unfold suppressor <;> infer_instance
 
 /-- **The suppressor family is strongly connected** (Goldberg, Lapinskas and
 Richerby, Section 7). Every vertex of `G_{k,a}` reaches every other along the
 arcs, for `k, a ≥ 1`.
 
+The source asserts strong connectivity only of the class of its Theorem 3;
+here it is immediate from the directed cycle through all `k (a + 1)`
+vertices.
+
 Source: L. A. Goldberg, J. Lapinskas and D. Richerby, "Phase transitions of
 the Moran process and algorithmic consequences", Random Struct. Algorithms 56
-(2020), 597-647, Section 7 (arXiv:1804.02293). -/
+(2020), 597-647, Section 7 (arXiv:1804.02293v4). -/
 theorem_wanted suppressor_stronglyConnected (k a : ℕ) (hk : 1 ≤ k) (ha : 1 ≤ a)
     (u v : Fin (k * a) ⊕ Fin k) :
     Relation.ReflTransGen (suppressor k a).Adj u v
@@ -125,7 +100,7 @@ least two blocks, a mutant of fitness `r` fixates with probability at most
 
 Source: L. A. Goldberg, J. Lapinskas and D. Richerby, "Phase transitions of
 the Moran process and algorithmic consequences", Random Struct. Algorithms 56
-(2020), 597-647, Theorem 60 (Section 7 of arXiv:1804.02293). -/
+(2020), 597-647, Theorem 60 (Section 7 of arXiv:1804.02293v4). -/
 theorem_wanted fixationProb_suppressor_le (r : ℝ) (hr : 1 < r) (k : ℕ)
     (hk : 2 ≤ k) :
     fixationProb (suppressor k ⌈4 * r⌉₊) r ≤
@@ -138,24 +113,32 @@ probability at least `1 / (n (9r)^(60 r²))`, where `n = k(a + 1)`.
 
 Source: L. A. Goldberg, J. Lapinskas and D. Richerby, "Phase transitions of
 the Moran process and algorithmic consequences", Random Struct. Algorithms 56
-(2020), 597-647, Theorem 61 (Section 7 of arXiv:1804.02293). -/
+(2020), 597-647, Theorem 61 (Section 7 of arXiv:1804.02293v4). -/
 theorem_wanted le_fixationProb_suppressor (r : ℝ) (hr : 1 < r) (k : ℕ)
     (hk : 7 + ⌈Real.logb 2 (5 * r ^ 2)⌉₊ ≤ k) :
     1 / ((k * (⌈4 * r⌉₊ + 1) : ℝ) * (9 * r) ^ (60 * r ^ 2)) ≤
       fixationProb (suppressor k ⌈4 * r⌉₊) (1 / r)
 
-/-- **No fixation phase transition** (Goldberg, Lapinskas and Richerby,
-Theorem 3). There is a family of strongly connected digraphs and a positive
-function `C` such that for every fitness `r > 0` the fixation probability on
-every large enough member is between `1 / (C r · n)` and `C r / n`: the
-family suppresses selection so completely that advantageous and
-disadvantageous mutants fixate with the same order of probability.
+/-- **A block size with two-sided bounds, for each fitness** (from Goldberg,
+Lapinskas and Richerby, Theorems 60 and 61). For every `r > 0` there are a
+block size `a r ≥ 1` and a positive constant `C r` such that on every large
+enough member of the family the fixation probability lies between
+`1 / (C r · n)` and `C r / n`, where `n = k (a r + 1)`: the quantifiers are
+`∀ r, ∃ a r, ∃ C r, ∃ K, ∀ k ≥ K`, so the block size and the constant may
+depend on the fitness.
+
+The source does not prove this form. It follows from Theorems 60 and 61 with
+the monotonicity of the fixation probability in `r` and its neutral value
+`1/n`. The source's Theorem 3 asserts one class of digraphs that works for
+every `r` at once, which this statement does not; the page states Theorem 3
+in that stronger form, and the gap is recorded in the page-problem issue the
+pull request links.
 
 Source: L. A. Goldberg, J. Lapinskas and D. Richerby, "Phase transitions of
 the Moran process and algorithmic consequences", Random Struct. Algorithms 56
-(2020), 597-647, Theorem 3 (Section 1 of arXiv:1804.02293). -/
-theorem_wanted exists_no_phase_transition :
-    ∃ (a : ℝ → ℕ) (C : ℝ → ℝ), (∀ r > 0, 0 < C r) ∧
+(2020), 597-647, Theorems 60 and 61 (Section 7 of arXiv:1804.02293v4). -/
+theorem_wanted exists_blockSize_fixationProb_bounds :
+    ∃ (a : ℝ → ℕ) (C : ℝ → ℝ), (∀ r > 0, 1 ≤ a r) ∧ (∀ r > 0, 0 < C r) ∧
       ∀ r > 0, ∃ K : ℕ, ∀ k ≥ K,
         1 / (C r * (k * (a r + 1) : ℝ)) ≤ fixationProb (suppressor k (a r)) r ∧
           fixationProb (suppressor k (a r)) r ≤ C r / (k * (a r + 1) : ℝ)
