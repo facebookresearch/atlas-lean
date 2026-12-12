@@ -8,7 +8,9 @@ $$
 
 The subgroup $H$ is isomorphic to the additive group of integers. Its conjugate $dHd^{-1}$ lies strictly inside $H$, whereas $d^{-1}Hd$ is not contained in $H$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Subgroup](../subgroup.md)
 - [Conjugate Subgroups](../../conjugacy-classes/conjugation-and-the-class-equation/conjugate-subgroups.md)
