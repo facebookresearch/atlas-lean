@@ -2,13 +2,12 @@
 
 Let $U\subseteq\mathbb C^n$ be a domain, and let $u:U\to\mathbb R\cup\{-\infty\}$ be plurisubharmonic. If there is a point $p\in U$ such that $u(z)\le u(p)$ for every $z\in U$, then $u(z)=u(p)$ throughout $U$.
 
-Here plurisubharmonicity means that $u$ is upper semicontinuous and its restriction to every complex affine line is subharmonic on the part of the line lying in $U$. The maximum is over the whole domain, not merely over a neighborhood of $p$.
+Here plurisubharmonicity means that $u$ is upper semicontinuous and, on every complex affine line, its restriction $f$ to the open part of the line lying in $U$ is subharmonic: for every closed disc $\overline D$ in that part and every $g$ continuous on $\overline D$ and harmonic on $D$ with $f\le g$ on $\partial D$, one has $f\le g$ on $D$ (Lebl, Definition 2.4.1, p. 78, and Definition 2.4.8, p. 84). The maximum is over the whole domain, not merely over a neighborhood of $p$.
 
 ## Depends on
 
 - [Connected space](../../../Topology/general-topology/connectedness/connected-space.md): a domain is a nonempty connected open set.
 - [Interior of a subset](../../../Topology/topological-spaces/open-and-closed-sets/interior-of-subset.md): upper semicontinuity says that for every real $a$ each point of $\{u<a\}$ is interior to this set relative to $U$.
-- [Is Continuous Subharmonic On](../subharmonic-functions/is-continuous-subharmonic-on.md): use the disc comparison test on each line: any harmonic function continuous up to the circle and majorizing the slice there majorizes it inside. The slice itself need not be continuous or finite-valued.
 
 ## Proof depends on
 
@@ -19,8 +18,9 @@ Here plurisubharmonicity means that $u$ is upper semicontinuous and its restrict
 
 ## Related topics
 
+- [Is Continuous Subharmonic On](../subharmonic-functions/is-continuous-subharmonic-on.md): the same disc comparison test, restricted to continuous real-valued functions.
 - [Strong maximum principle, local form](../subharmonic-functions/exists-ball-eq-of-is-max-on.md): the planar continuous case gives constancy on a ball around the point; here the conclusion is global on the connected domain and the data may take minus infinity.
 
 ## Sources
 
-- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf#page=84), v4.5 (December 9, 2026), §2.4, printed p. 84, the line-restriction definition and the paragraph immediately before Exercise 2.4.18. The paragraph explicitly extends the maximum principle to plurisubharmonic functions; its proof is posed in Exercise 2.4.21 on that page. See also [Propositions 2.4.3–4, p. 81](https://www.jirka.org/scv/scv.pdf#page=81), for the planar submean and maximum principles. The disc-comparison argument above independently verifies the line step.
+- Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf#page=84), v4.5 (December 9, 2026), §2.4, printed p. 84, the line-restriction definition and the paragraph immediately before Exercise 2.4.18. The paragraph explicitly extends the maximum principle to plurisubharmonic functions; its proof is posed as an exercise in Exercise 2.4.21, p. 84. See also [Propositions 2.4.3–4, p. 81](https://www.jirka.org/scv/scv.pdf#page=81), for the planar submean and maximum principles. The disc-comparison argument above independently verifies the line step.
