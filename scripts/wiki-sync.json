@@ -135077,7 +135077,7 @@
 "MathlibExt.Probability.AbsoluteSpectralGap.l2ContractionFactor_eq_sSup": "f1fd610f2468cf43",
 "MathlibExt.Probability.AbsoluteSpectralGap.lazyTransition": "d5211a36031642b3",
 "MathlibExt.Probability.AbsoluteSpectralGap.lazyTransition_eq": "4b46ecda30278be3",
-"MathlibExt.Probability.AbsoluteSpectralGap.meanZero_eigenvalues_iff_of_irreducible": "ded0a5f7fb47cc29",
+"MathlibExt.Probability.AbsoluteSpectralGap.meanZero_eigenvalues_iff_of_irreducible": "7d5d99b503310234",
 "MathlibExt.Probability.AbsoluteSpectralGap.relaxationTime": "fe944c9b45ad9e81",
 "MathlibExt.Probability.AbsoluteSpectralGap.relaxationTime_eq_inv": "f4af8a66133267f4",
 "MathlibExt.Probability.AbsoluteSpectralGap.relaxationTime_eq_top_of_gap_eq_zero": "fd666a4f741f26cb",

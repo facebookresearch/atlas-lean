@@ -31,7 +31,7 @@
 - [Abs Rayleigh lazy Transition eq](abs-rayleigh-lazy-transition-eq.md)
 - [Absolute Gap nonneg](absolute-gap-nonneg.md)
 - [Contraction Factor spec](contraction-factor-spec.md)
-- [Mean Zero eigenvalues iff of irreducible](mean-zero-eigenvalues-iff-of-irreducible.md)
+- [Mean-zero eigenvalues of an irreducible reversible chain](mean-zero-eigenvalues-iff-of-irreducible.md)
 - [Spectral Gap eq and lazy](spectral-gap-eq-and-lazy.md)
 - [Matching](matching.md)
 - [Graph](graph.md)
