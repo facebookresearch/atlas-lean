@@ -18,11 +18,11 @@ Deciding whether such an equation has a solution is in P.
 
 None.
 
-## Expansion
+## Proof outline
 
-The source states the theorem for one repeated variable. With no repeated variable the equation is regular and variable disjoint (no variable occurs on both sides), and the source notes that solvability then reduces to the emptiness of the intersection of the pattern languages of the two sides, which are regular languages. The DLT 2016 author preprint gives no proof of the theorem; the journal version of the paper states the same result in its abstract.
+The source states the theorem for one repeated variable. With no repeated variable the equation is regular and variable disjoint (no variable occurs on both sides), and the source notes that solvability then reduces to the emptiness of the intersection of the pattern languages of the two sides, which are regular languages.
 
 ## Sources
 
-- Florin Manea, Dirk Nowotka and Markus L. Schmid, "On the Solvability Problem for Restricted Classes of Word Equations", Developments in Language Theory (DLT 2016), LNCS 9840, pp. 306–318, 2016, <https://doi.org/10.1007/978-3-662-53132-7_25>; read as the author preprint <http://www.mlschmid.de/preprints/conferences/2016_DLT_preprint.pdf>, Section 2 (word equations over nonempty sides, erasing substitutions), Section 3, Theorem 2 and the paragraph before it (variable-disjoint regular equations).
-- Florin Manea, Dirk Nowotka and Markus L. Schmid, "On the Complexity of Solving Restricted Word Equations", *International Journal of Foundations of Computer Science* 29(5):893–909, 2018, <https://doi.org/10.1142/S0129054118420108>, abstract.
+- Florin Manea, Dirk Nowotka and Markus L. Schmid, "On the Solvability Problem for Restricted Classes of Word Equations", Developments in Language Theory (DLT 2016), LNCS 9840, pp. 306–318, 2016, <https://doi.org/10.1007/978-3-662-53132-7_25>; read as the author preprint <http://www.mlschmid.de/preprints/conferences/2016_DLT_preprint.pdf>, Section 2 (word equations over nonempty sides, erasing substitutions), Section 3, Theorem 2 and the paragraph before it (variable-disjoint regular equations). The preprint gives no proof of Theorem 2.
+- Florin Manea, Dirk Nowotka and Markus L. Schmid, "On the Complexity of Solving Restricted Word Equations", *International Journal of Foundations of Computer Science* 29(5):893–909, 2018, <https://doi.org/10.1142/S0129054118420108>, the abstract, which states the same result; only the abstract was read.

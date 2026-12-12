@@ -12,7 +12,7 @@ Let $\Sigma$ be an alphabet of constants and $x$ a variable. For a word $\gamma 
 
 - [Non-cross equations with one repeated variable are in P](non-cross-one-repeated-variable-satisfiability-in-p.md)
 
-## Expansion
+## Proof outline
 
 Let $x_2, x_3$ be variables other than $x$. A word $w$ as required exists exactly when the word equation $x_2\, \alpha\, x_3 = \beta$ has a solution: a solution $h$ gives $w = h(x)$ with $\beta[x := w] = h(x_2)\, \alpha[x := w]\, h(x_3)$, and conversely a factorisation $\beta[x := w] = p\, \alpha[x := w]\, q$ gives the solution $x \mapsto w$, $x_2 \mapsto p$, $x_3 \mapsto q$. Both sides of this equation are non-cross, since between two occurrences of $x$ only constants occur, and $x_2, x_3$ occur once each, so the equation lies in the class that the theorem on non-cross equations with one repeated variable decides in polynomial time; the equation is computed from $\alpha$ and $\beta$ in linear time.
 
