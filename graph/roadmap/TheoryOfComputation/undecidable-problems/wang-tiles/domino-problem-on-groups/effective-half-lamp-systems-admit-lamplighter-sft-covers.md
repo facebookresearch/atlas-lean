@@ -2,7 +2,7 @@
 
 Let $\mathcal L=(\mathbb Z/2)\wr\mathbb Z$, let $\mathcal S=(\mathbb Z/2)^{(\mathbb Z+1/2)}$ be its lamp subgroup, and decompose $\mathcal S=\mathcal H\times\mathcal V$ into lamps at negative and positive half-integers. Write $\eta:\mathcal S\to\mathcal H$ for projection and $\iota:\mathcal S\hookrightarrow\mathcal L$ for inclusion. If $X$ is an effective dynamical system over $\mathcal H$, let $\eta^*(X)$ be its pullback to $\mathcal S$ and $\iota_*(\eta^*(X))$ its induction to $\mathcal L$.
 
-**Theorem (Bartholdi and Salo, Theorem 6.1 / Theorem C).** Every effective $\mathcal H$-system $X$ gives an induced $\mathcal L$-system $\iota_*\eta^*(X)$ with an SFT cover. The covering SFT and block map are effectively computable from $X$. If $X$ is a subshift, $\iota_*\eta^*(X)$ is therefore a sofic $\mathcal L$-subshift. Moreover, after taking the product with the lamp action, the constructed cover is almost $9$-to-$1$ and can be chosen with the same entropy as $X$.
+**Theorem (Bartholdi and Salo, Theorem 6.1 / Theorem C).** Every effective $\mathcal H$-system $X$ gives an induced $\mathcal L$-system $\iota_*\eta^*(X)$ with an SFT cover. The covering SFT and block map are effectively computable from $X$. If $X$ is a subshift, $\iota_*\eta^*(X)$ is therefore a sofic $\mathcal L$-subshift, and its SFT cover can be chosen with the same entropy as $X$. Moreover, after taking the product with the lamp action, the constructed system is almost $9$-to-$1$.
 
 ## Depends on
 

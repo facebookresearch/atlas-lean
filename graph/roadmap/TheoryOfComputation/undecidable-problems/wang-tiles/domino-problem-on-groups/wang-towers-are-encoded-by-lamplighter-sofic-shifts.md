@@ -13,7 +13,7 @@ For a finite Wang tileset $B\subseteq D^{\{N,E,S,W\}}$, a *Wang tower* is a colo
 
 ## Proof depends on
 
-- [The tiling problem is undecidable](../the-tiling-problem-is-undecidable.md)
+None.
 
 ## Expansion
 

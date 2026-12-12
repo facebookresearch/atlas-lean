@@ -14,7 +14,7 @@ The tiles realize unions of discrete hyperbolic planes inside $\mathcal L$. Valu
 
 ## Proof depends on
 
-- [The tiling problem is undecidable](../the-tiling-problem-is-undecidable.md)
+- [Mortality of rational piecewise-affine maps is undecidable](mortality-of-rational-piecewise-affine-maps-is-undecidable.md)
 
 ## Expansion
 
