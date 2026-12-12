@@ -189,6 +189,20 @@ theorem matchStart_eq_intervalMax (sites : List (Fin M → Bool)) {i j : Fin M} 
   have hpos : 0 < r.val := by have := (Finset.mem_Ioc.mp hr).1; omega
   simp [divergence, Nat.ne_of_gt hpos, prev]
 
+/-- In a binary panel prefix, for any ranks `i ≤ a ≤ b ≤ j`, the rows at the inner ranks
+start matching no later than the outer rows. In particular, moving toward a focal row on
+either side cannot shorten the match: a strongest match on that side occurs at its neighbor.
+
+Sources: R. Durbin, §2.1, interval-maximum identity, https://doi.org/10.1093/bioinformatics/btu014;
+the nested-interval inequality is derived here. -/
+theorem matchStart_le_of_nested (sites : List (Fin M → Bool)) {i a b j : Fin M}
+    (hia : i ≤ a) (hab : a ≤ b) (hbj : b ≤ j) :
+    matchStart sites (prefixArray sites a) (prefixArray sites b) ≤
+      matchStart sites (prefixArray sites i) (prefixArray sites j) := by
+  rw [matchStart_eq_intervalMax sites hab,
+    matchStart_eq_intervalMax sites (hia.trans (hab.trans hbj))]
+  exact Finset.sup_mono (Finset.Ioc_subset_Ioc hia hbj)
+
 /-- On appending one binary column, rows with different new alleles have empty common suffix;
 rows with the same allele keep their old start. In old PBWT rank order `i ≤ j` this retained
 start is the maximum divergence on `(i,j]`, in particular for consecutive rows of one allele.

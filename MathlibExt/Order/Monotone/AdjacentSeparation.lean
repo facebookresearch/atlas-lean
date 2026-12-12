@@ -49,7 +49,7 @@ theorem separation_eq_sup_adjacent {n : ℕ} {α : Type*} [PartialOrder α]
       have walk (b : ℕ) (hb : b < n) (lo : i.val ≤ b) (hi : b ≤ j.val) :
           key t i = key t ⟨b, hb⟩ := by
         induction b with
-        | zero => exact congrArg (key t) (Fin.ext (by omega))
+        | zero => exact congrArg (key t) (Fin.ext (show i.val = 0 by omega))
         | succ b ih =>
           by_cases h : i.val = b + 1
           · exact congrArg (key t) (Fin.ext h)
