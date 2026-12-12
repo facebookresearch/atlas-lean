@@ -4,11 +4,11 @@ The timed words in which some two occurrences of one letter are separated by exa
 
 **Definition.** Let $\Sigma$ be a finite alphabet and $a \in \Sigma$. Let $A \subseteq (\mathcal{R} \times \{a\})^\star$, read as a language over $\Sigma$, be the set of finite timed words $t_1.a\,t_2.a \cdots t_n.a$ with each $t_i \in \mathcal{R}$, the positive reals, for which there are indices $i < j$ in $[1, n]$ with $t_{i+1} + t_{i+2} + \cdots + t_j = 1$: the timed words over the single letter $a$ in which some pair of occurrences of $a$ is separated by time distance $1$.
 
-A [timed automaton](timed-automata-over-finite-timed-words.md) with one clock $x$ accepts $A$: on some occurrence of $a$ it resets $x$, and it accepts on a later occurrence of $a$ guarded by $x = 1$. The construction uses no zero delays and no two events at the same time, so it reads the same under strongly and weakly monotonic time.
+A [timed automaton](timed-automata-over-finite-timed-words.md) with one clock $x$ accepts $A$: on some occurrence of $a$ it resets $x$, and it accepts on a later occurrence of $a$ guarded by $x = 1$. The construction uses no zero delays and no two events at the same time, so it accepts $A$ in either semantics.
 
 ## Remarks
 
-The source's claims beyond the statement above. "The timed language $A$ is regular but its complement can not be accepted by any timed automaton because such an automaton should have an unbounded number of clocks to check that no pair of $a$'s is separated by a time distance 1, [AD94]." (Finkel, proof of Theorem 1). Ouaknine and Worrell say the same of the same automaton, in weakly monotonic time, and attribute the formal proof to Herrmann (Section 3, Example 6).
+The source's claims beyond the statement above. "The timed language $A$ is regular but its complement can not be accepted by any timed automaton because such an automaton should have an unbounded number of clocks to check that no pair of $a$'s is separated by a time distance 1, [AD94]." (Finkel, proof of Theorem 1). Ouaknine and Worrell write of the same automaton, in weakly monotonic time, "any timed automaton capturing the complement of $L(A)$ would require an unbounded number of clocks to keep track of the times of all the $a$'s within the past one time unit", and attribute the formal proof to Herrmann (Section 3, Example 6). No source read here proves it for finite timed words with positive delays.
 
 ## Depends on
 
