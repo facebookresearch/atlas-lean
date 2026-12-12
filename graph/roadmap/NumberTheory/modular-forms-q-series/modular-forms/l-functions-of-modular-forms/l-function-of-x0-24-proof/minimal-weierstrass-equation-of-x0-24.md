@@ -48,10 +48,15 @@ minimal equations (§§4.1–4.2, pp. 41–45):
 
 - G. Ligozat, *Courbes modulaires de genre 1*, Mémoires de la Société Mathématique de France 43 (1975),
   <https://doi.org/10.24033/msmf.178>, [https://www.numdam.org/item/MSMF_1975__43__5_0/](https://www.numdam.org/item/MSMF_1975__43__5_0/):
-  p. 12 (« c'est l'unique courbe projective et lisse sur $\mathbb{Q}$ dont le corps des fonctions est $\mathbb{Q}(j,j_N)$ »; « Les images des points $z = 0$, $z = i\infty$ de $\mathfrak{H}^*$ dans $X_N$ sont des points $P_1$ et $P_N$ rationnels sur $\mathbb{Q}$ ([15, 2.1]). »);
+  p. 12 ($X_N$, the unique projective smooth curve over $\mathbb{Q}$ with function field $\mathbb{Q}(j, j_N)$; the images
+  $P_1$, $P_N$ of the cusps $z = 0$, $z = i\infty$, rational over $\mathbb{Q}$, citing [15, 2.1]);
   p. 13 ($24 \in \mathfrak{M}_1$, the levels of genus $1$);
   p. 40, the table (3.3.1) of the order of $P_1 - P_N$ for $N \in \mathfrak{M}_1 \cup \mathfrak{M}_2$, column $24$: $4$;
-  p. 41, §4.1 (for $N = 24$: « $\sigma(z) = 6 + O(q)$, $\tau(z) = 12\,q + O(q^2)$ » as $q \to 0$; and $\tau$ « tendant vers $0^+$ lorsque $\mathrm{Im}(z)$ tend vers $+\infty$ et vers $+\infty$ lorsque $\mathrm{Im}(z)$ tend vers $0^+$ », $\sigma$ « tendant vers $+\infty$ lorsque $\mathrm{Im}(z)$ tend vers $0^+$ »);
-  p. 42, the Corollaire of Lemme 4.1.1 (« La normalisée de $F_N$ est isomorphe sur $\mathbb{Q}$ à $X_N$. ») and §4.2, the equations (4.2.0), « l'élément neutre de la loi de groupe étant le point $(0,1,0)$ », and their preorder by the absolute value of the discriminant;
+  p. 41, §4.1 (for $N = 24$, the expansions $\sigma(z) = 6 + O(q)$ and $\tau(z) = 12q + O(q^2)$ as $q \to 0$; $\tau$ positive
+  and decreasing in $\mathrm{Im}(z)$, tending to $0^+$ as $\mathrm{Im}(z) \to +\infty$ and to $+\infty$ as
+  $\mathrm{Im}(z) \to 0^+$, and $\sigma$ tending to $+\infty$ as $\mathrm{Im}(z) \to 0^+$);
+  p. 42, the Corollaire of Lemme 4.1.1 (the normalization of $F_N$ is isomorphic over $\mathbb{Q}$ to $X_N$) and §4.2, the
+  equations (4.2.0), with neutral element of the group law the point $(0,1,0)$, preordered by the absolute value of the
+  discriminant;
   p. 43, Définition 4.2.1 of a minimal equation, and the table (4.2.4) of Fricke's equations $\sigma^2 = a\tau^4 + b\tau^3 + c\tau^2 + d\tau + e$ of $F_N$, row $24$: $a = 0$, $b = 1$, $c = 11$, $d = 36$, $e = 36$ (p. 44);
-  p. 45, the passage (4.2.5) to a minimal equation for $N = 24$: « $\sigma = y$, $\tau = x - 4$ », and the table (4.2.6), column $24$: $\lambda = 0$, $\mu = 0$, $\alpha = -1$, $\beta = -4$, $\gamma = 4$.
+  p. 45, the passage (4.2.5) to a minimal equation for $N = 24$, $\sigma = y$, $\tau = x - 4$, and the table (4.2.6), column $24$: $\lambda = 0$, $\mu = 0$, $\alpha = -1$, $\beta = -4$, $\gamma = 4$.

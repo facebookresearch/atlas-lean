@@ -25,6 +25,8 @@ coefficient is $1$.
 
 - G. Ligozat, *Courbes modulaires de genre 1*, Mémoires de la Société Mathématique de France 43 (1975),
   <https://doi.org/10.24033/msmf.178>, [https://www.numdam.org/item/MSMF_1975__43__5_0/](https://www.numdam.org/item/MSMF_1975__43__5_0/):
-  p. 30, Corollaire of Proposition 3.1.1 (« Les formes paraboliques normalisées associées à $\Gamma_0(N)$, pour $N = 11, 14, 15, 20, 24, 27, 32, 36$ sont données par le tableau (3.1.2) »), table (3.1.2), row $24$: « $\eta(2z)\eta(4z)\eta(6z)\eta(12z)$ », and the expansions that follow it, row $24$: « $q - q^3 - 2q^5 + q^9 + 4q^{11} - 2q^{13} + O(q^{14})$ ».
+  p. 30, the Corollaire of Proposition 3.1.1: the normalized cusp forms on $\Gamma_0(N)$ for $N = 11, 14, 15, 20, 24, 27, 32, 36$
+  in the table (3.1.2), whose row $24$ is $\eta(2z)\eta(4z)\eta(6z)\eta(12z)$, and the expansions that follow it, whose row
+  $24$ is $q - q^3 - 2q^5 + q^9 + 4q^{11} - 2q^{13} + O(q^{14})$.
 - Y. Martin and K. Ono, *Eta-quotients and elliptic curves*, Proc. Amer. Math. Soc. 125 (1997), Theorem 1; cited for
   attribution only, not read for this page.

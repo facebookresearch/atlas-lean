@@ -44,8 +44,12 @@ This node is still to be broken down. A good expansion states and links:
 
 - G. Ligozat, *Courbes modulaires de genre 1*, Mémoires de la Société Mathématique de France 43 (1975),
   <https://doi.org/10.24033/msmf.178>, [https://www.numdam.org/item/MSMF_1975__43__5_0/](https://www.numdam.org/item/MSMF_1975__43__5_0/):
-  p. 12 (« c'est l'unique courbe projective et lisse sur $\mathbb{Q}$ dont le corps des fonctions est $\mathbb{Q}(j,j_N)$ » and « On dira qu'un $\mathbb{Z}$-schéma $\mathcal{X}_N$, plat et surjectif sur $\mathbb{Z}$, est un $\mathbb{Z}$-modèle de $X_N$, si la fibre générique de $\mathcal{X}_N$ est isomorphe à $X_N$. »);
-  p. 13, Proposition 1.4.1 (Igusa: « Il existe un $\mathbb{Z}$-modèle normal de $X_N$ projectif sur $\mathbb{Z}$ et lisse sur $\mathbb{Z}[\frac{1}{N}]$. »);
-  p. 16, §2.2 (the zeta function $Z(\mathcal{X}_p,u) = P(u).(1-u)^{-1}.(1-pu)^{-1}$ of a smooth fibre);
-  p. 17, Proposition 2.2.1 (« Le facteur local de la fonction L de la courbe modulaire $X_N$ en $p$ premier de bonne réduction est donné par : (2.2.1.1) $L_p(X_N,s) = (\det(1-T(p).p^{-s}+p^{1-2s}))^{-1}$. ») and Proposition 2.2.2 (« Soit $N \in \mathfrak{M}_1$, et soit $p$ un nombre premier ne divisant pas $N$. Alors le facteur local en $p$ de la fonction L de la courbe modulaire elliptique $X_N$ coïncide avec celui de la série de Dirichlet normalisée associée à $\Gamma_0(N)$. »);
+  p. 12 ($X_N$, the unique projective smooth curve over $\mathbb{Q}$ with function field $\mathbb{Q}(j, j_N)$, and its
+  $\mathbb{Z}$-models: flat surjective $\mathbb{Z}$-schemes whose generic fibre is isomorphic to $X_N$);
+  p. 13, Proposition 1.4.1 (Igusa: a normal $\mathbb{Z}$-model of $X_N$, projective over $\mathbb{Z}$ and smooth over
+  $\mathbb{Z}[1/N]$);
+  p. 16, §2.2 (the zeta function $Z(\mathcal{X}_p, u) = P(u)(1-u)^{-1}(1-pu)^{-1}$ of a smooth fibre);
+  p. 17, Proposition 2.2.1 (the local factor $(\det(1 - T(p) p^{-s} + p^{1-2s}))^{-1}$ (2.2.1.1) of the $L$-function of $X_N$
+  at a prime of good reduction) and Proposition 2.2.2 (for $N \in \mathfrak{M}_1$ and $p \nmid N$, the local factor of the
+  $L$-function of $X_N$ at $p$ is that of the normalized Dirichlet series of $\Gamma_0(N)$);
   p. 16, Proposition 2.1.3, (2.1.3.1).

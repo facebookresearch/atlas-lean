@@ -43,7 +43,12 @@ This node is still to be broken down. A good expansion states and links, followi
 - G. Ligozat, *Courbes modulaires de genre 1*, Mémoires de la Société Mathématique de France 43 (1975),
   <https://doi.org/10.24033/msmf.178>, [https://www.numdam.org/item/MSMF_1975__43__5_0/](https://www.numdam.org/item/MSMF_1975__43__5_0/):
   pp. 16–17, §2.2, the local factors at the primes of bad reduction, defined from the Néron model in the weak sense;
-  p. 13, Théorème 1.4.2 (« Le conducteur de la courbe modulaire elliptique $X_N$ est égal à $N$. »), and p. 17 (« Lorsque $N \in \mathfrak{M}_1$, les nombres premiers $p$ de mauvaise réduction sont exactement les diviseurs premiers de $N$, d'après (1.4.2). »);
-  p. 31, table (3.1.3), column $24$: $\lambda(p_1) = 0$, $\lambda(p_2) = -1$, and (« On a ainsi entièrement déterminé les facteurs locaux de la série de Dirichlet associée à $\Gamma_0(N)$, pour $p$ divisant $N$, $N \in \mathfrak{M}_1$ (cf. (2.1.3)). »), with the factors $(1 - \lambda(p).p^{-s})^{-1}$ of (2.1.3.1) at the $p$ dividing $N$ (p. 16);
-  p. 46, Théorème 4.3.2 (Ogg: « L'exposant en $p$ du conducteur de $X$ est donné par : $e_p(X) = \mathrm{ord}_p(X) - \ell_p(X) + 1$. ») and (4.3.4) (« On vérifie de même, à l'aide des équations (4.2.6), que les facteurs locaux de la fonction L de la courbe modulaire elliptique $X_N$, aux nombres premiers $p$ divisant $N$ (cf. (2.2)), coïncident avec les facteurs locaux correspondants de la série de Dirichlet associée à $\Gamma_0(N)$ tels qu'ils ont été déterminés en (3.1.3). »);
+  p. 13, Théorème 1.4.2 (the conductor of the modular elliptic curve $X_N$ is $N$), and p. 17 (for $N \in \mathfrak{M}_1$,
+  the primes of bad reduction are exactly the prime divisors of $N$, by (1.4.2));
+  p. 31, table (3.1.3), column $24$: $\lambda(p_1) = 0$, $\lambda(p_2) = -1$, which determines the factors at the $p \mid N$
+  of the Dirichlet series of $\Gamma_0(N)$ for $N \in \mathfrak{M}_1$, the factors $(1 - \lambda(p) p^{-s})^{-1}$ of (2.1.3.1)
+  (p. 16);
+  p. 46, Théorème 4.3.2 (Ogg's formula for the exponent at $p$ of the conductor, $e_p(X) = \mathrm{ord}_p(X) - \ell_p(X) + 1$)
+  and (4.3.4) (the check, with the equations (4.2.6), that the local factors of the $L$-function of $X_N$ at the $p \mid N$
+  agree with those of the Dirichlet series from (3.1.3));
   p. 71, table (6.3.4), row $24$: $\Delta = 2^8 3^2$, type of reduction $(c\,5_1)$ at $p_1 = 2$ and $(b_2)$ at $p_2 = 3$, $c_{p_1} = 4$, $c_{p_2} = 2$.

@@ -30,17 +30,19 @@ $X_0(M)$ for the proper divisors $M = 1, 2, 3, 4, 6, 8, 12$ of $24$ (all in $\ma
 
 ## Remarks
 
-The source's claims beyond the statement above. Ligozat's Hecke operators $T(n)$, pp. 15–16: « On suppose maintenant que $G = \Gamma_0(N)$. On renvoie à Ogg [27] pour la définition des opérateurs de
-Hecke $T(n)$ ($n \geqslant 1$) et leurs propriétés. $T(n)$ est un opérateur sur l'espace vectoriel
-$\langle\Gamma_0(N),2\rangle$. On utilisera la PROPOSITION 2.1.2 : Les opérateurs de Hecke vérifient l'identité
-formelle : $\sum_{n=1}^{\infty} T(n).n^{-s} = \prod_{p \text{ premier}} (1-T(p).p^{-s}+\varepsilon'(p).p^{1-2s})^{-1}$
-où $\varepsilon'(p) = 0$ si $p$ divise $N$, $\varepsilon'(p) = 1$ sinon. »
+The source's claims beyond the statement above. Ligozat, pp. 15–16, takes $G = \Gamma_0(N)$, refers to Ogg [27] for the
+definition and properties of the Hecke operators $T(n)$, $n \ge 1$, acting on $\langle\Gamma_0(N), 2\rangle$, and uses
+Proposition 2.1.2: the formal identity
+$\sum_{n \ge 1} T(n) n^{-s} = \prod_p (1 - T(p) p^{-s} + \varepsilon'(p) p^{1-2s})^{-1}$, with $\varepsilon'(p) = 0$ for
+$p \mid N$ and $\varepsilon'(p) = 1$ otherwise.
 
 ## Sources
 
 - G. Ligozat, *Courbes modulaires de genre 1*, Mémoires de la Société Mathématique de France 43 (1975),
   <https://doi.org/10.24033/msmf.178>, [https://www.numdam.org/item/MSMF_1975__43__5_0/](https://www.numdam.org/item/MSMF_1975__43__5_0/):
-  p. 16 (« Lorsque $N \in \mathfrak{M}_1$, l'espace vectoriel $\langle\Gamma_0(N),2\rangle_0$ est de dimension 1 sur $\mathbb{C}$, et toute forme parabolique $f$ non nulle est vecteur propre de $T(n)$ pour tout $n$. »);
-  p. 12, §1.3 (« Désignons par $p_0(N)$ le genre de $X_N$. ») and « On désigne par $\mathfrak{M}_k$ l'ensemble des entiers $N$ tels que $p_0(N) = k$. »;
-  p. 13 (« $\mathfrak{M}_0 = \{1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 16, 18, 25\}$ », « $\mathfrak{M}_1 = \{11, 14, 15, 17, 19, 20, 21, 24, 27, 32, 36, 49\}$ »);
-  pp. 15–16 (the Hecke operators $T(n)$ and Proposition 2.1.2, quoted under Remarks).
+  p. 16 (for $N \in \mathfrak{M}_1$, $\langle\Gamma_0(N), 2\rangle_0$ has dimension $1$ over $\mathbb{C}$ and every nonzero
+  cusp form in it is an eigenvector of $T(n)$ for every $n$);
+  p. 12, §1.3 (the genus $p_0(N)$ of $X_N$, and the set $\mathfrak{M}_k$ of levels $N$ with $p_0(N) = k$);
+  p. 13 (the lists $\mathfrak{M}_0 = \{1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 16, 18, 25\}$ and
+  $\mathfrak{M}_1 = \{11, 14, 15, 17, 19, 20, 21, 24, 27, 32, 36, 49\}$);
+  pp. 15–16 (the Hecke operators $T(n)$ and Proposition 2.1.2, as under Remarks).
