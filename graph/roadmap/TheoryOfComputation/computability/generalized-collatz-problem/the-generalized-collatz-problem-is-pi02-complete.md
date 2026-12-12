@@ -18,7 +18,7 @@ Endrullis, Grabmayer and Hendriks obtain the hardness half as an immediate conse
 
 ## Proof depends on
 
-- [Uniform halting of Fractran programs is Π⁰₂-complete](uniform-halting-of-fractran-programs-is-pi02.md)
+- [Uniform halting of Fractran programs is Π⁰₂-complete](fractran-uniform-halting-completeness.md)
 - [Fractran programs](fractran-programs.md)
 
 
