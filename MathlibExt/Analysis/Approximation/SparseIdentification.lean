@@ -31,7 +31,7 @@ namespace SparseIdentification
 private lemma sum_smul_col {m ι : Type*} [Fintype ι] (A : Matrix m ι ℝ) (q : ι → ℝ) :
     ∑ j, q j • A.col j = A *ᵥ q := by
   funext t
-  simp [sum_apply, Matrix.mulVec, dotProduct, Matrix.col, mul_comm]
+  simp [Matrix.mulVec, dotProduct, Matrix.col, mul_comm]
 
 /-- For a finite real dictionary `A` with at least `2s` columns, suppose every set of exactly
 `2s` columns is linearly independent. Two coefficient vectors with at most `s` nonzero entries
@@ -128,7 +128,7 @@ theorem restrictedNullspace_normalizeColumns {m : ℕ} {ι : Type*} [Fintype ι]
   have hL : L ≤ 2 * H := by
     have ht : ∑ j ∈ Sᶜ, |v j| ≤ H := by
       simpa only [MathlibExt.Probability.Statistics.LassoRestrictedEigenvalue.cone,
-        Set.mem_setOf_eq, one_mul] using hcone
+        Set.mem_ofPred_eq, one_mul] using hcone
     dsimp only [L, H] at *
     linarith only [sum_add_sum_compl S (fun j => |v j|), ht]
   have hL0 : L = 0 := by
