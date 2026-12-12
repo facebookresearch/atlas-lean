@@ -29,7 +29,7 @@ colors against the octant instance.
 
 ## Proof depends on
 
-- [The domino problem on Schreier graphs](domino-problem-on-schreier-graphs.md)
+None.
 
 ## Sources
 

@@ -29,7 +29,10 @@ line in each direction, and has an *isthmus* if there is one flexible line in on
 disjoint flexible lines in another.
 
 **Theorem (Bartholdi).** If $s$ contains an isthmus, then the $s$-domino problem is undecidable. This answers the
-case left open by Barbieri and Sablik, who settled the bounded-connectivity and grid cases.
+case left open by Barbieri and Sablik, who settled the grid case. The source disputes their claim that bounded
+connectivity as they define it gives decidability, calling the definition "a bit too wide for this to hold" and
+exhibiting a substitution that meets it and simulates the hyperbolic grid; what it records as holding is that a
+bounded transducer $\Phi$ gives a decidable problem.
 
 The proof uses that the colorings of a substitution with an isthmus contain, densely, a possibly deformed copy of
 the substitution whose graph is the [Barbieri–Sablik $H$-graph](barbieri-sablik-h-graph.md), which local rules

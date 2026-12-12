@@ -25,7 +25,7 @@ be dropped by the route that works on the [long range graph](sunny-side-up-is-so
 
 ## Proof depends on
 
-- [The domino problem on Schreier graphs](domino-problem-on-schreier-graphs.md)
+None.
 
 ## Sources
 

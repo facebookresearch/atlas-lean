@@ -24,7 +24,7 @@ by combining a seeded instance with a tileset whose tilings project onto $S_v$.
 
 ## Proof depends on
 
-- [The domino problem on Schreier graphs](domino-problem-on-schreier-graphs.md)
+None.
 
 ## Sources
 
