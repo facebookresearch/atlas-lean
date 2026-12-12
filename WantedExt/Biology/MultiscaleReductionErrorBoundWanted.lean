@@ -40,9 +40,12 @@ that constrain only the low-copy coordinates, by `c max {1, T ^ 2} / N ^ ν`.
   operator, and a reaction with zero jump contributes its inflow and its outflow at the same state.
 * Low-copy states are counts whose high-copy coordinates vanish (`lowPart`), rather than functions
   on a subtype, and the event of the theorem is the cylinder `{x | lowPart x ∈ A}`.
-* The statement is for general kinetics satisfying the source's (CD1)–(CD3) (`SatisfiesCD`), with
-  a separate clause that mass-action kinetics satisfies them (its Remark 4.1). The source states
-  the theorem for mass action in Section 3 and extends it in Section 4.
+* The theorem has two conjuncts, as the source has two statements: mass-action kinetics on its
+  own, which is the theorem of Section 3, and every kinetics satisfying the source's (CD1)–(CD3)
+  (`SatisfiesCD`), which is its extension in Section 4. Under (CD1)–(CD3) the reduced rate
+  constant of a reaction is `κ k * λ̄_{H,k}(z₀)`, the source's `κ̄_u`, which vanishes exactly for
+  the reactions whose scaled intensity vanishes in the limit; the mass-action order `β k + y k ⬝ α`
+  plays no part there, since (CD1)–(CD3) do not tie the kinetics' scale to `β`.
 
 ## What is and is not claimed
 
@@ -251,9 +254,10 @@ structure SatisfiesCD [Fintype S] [Fintype ρ] (M : Multiscale S ρ)
   lamL_low : ∀ k, DependsOnLow M.high (lamL k)
   /-- (CD1): the high-copy factor depends only on the high-copy coordinates. -/
   lamH_high : ∀ n k, DependsOnHigh M.high (lamH n k)
-  /-- (CD2): the low-copy factor grows at most polynomially in the sup norm. -/
-  poly : ∃ c₁ : ℝ, 0 < c₁ ∧ ∃ c₂ : ℕ, ∀ k, ∀ x : S → ℕ,
-    lamL k (fun i => (x i : ℝ)) ≤ c₁ * (Finset.univ.sup fun i => x i : ℕ) ^ c₂
+  /-- (CD2): each low-copy factor grows at most polynomially in the sup norm, with its own
+  constants. -/
+  poly : ∀ k, ∃ c₁ : ℝ, 0 < c₁ ∧ ∃ c₂ : ℕ, ∀ x : S → ℕ,
+    lamL k (fun i => (x i : ℝ)) ≤ c₁ * (max 1 (Finset.univ.sup fun i => x i) : ℕ) ^ c₂
   /-- (CD3): the high-copy factors converge pointwise to `λ̄_H,k`. -/
   tendsto : ∀ k z, Filter.Tendsto (fun n => lamH n k z) Filter.atTop (nhds (lamHbar k z))
   /-- (CD3): the convergence is at rate `1 / N` over the states within `M / N` of `z₀`. -/
@@ -337,7 +341,6 @@ theorem_wanted multiscale_short_time_reduction_error_bound
     ∀ (lam : ℕ → ρ → (S → ℝ) → ℝ) (lamL : ρ → (S → ℝ) → ℝ) (lamH : ℕ → ρ → (S → ℝ) → ℝ)
       (lamHbar : ρ → (S → ℝ) → ℝ),
       SatisfiesCD M lam lamL lamH lamHbar →
-      ReductionAccurate M lam lamL
-        (fun k => if M.Fast θ₀ k then M.κ k * lamHbar k M.z₀ else 0)
+      ReductionAccurate M lam lamL (fun k => M.κ k * lamHbar k M.z₀)
 
 end WantedExt.Biology.MultiscaleReductionErrorBoundWanted
