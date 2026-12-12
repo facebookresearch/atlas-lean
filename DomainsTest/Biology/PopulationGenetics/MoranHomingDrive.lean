@@ -57,7 +57,7 @@ theorem offspring_WW_DD (P : ℝ) :
       offspring P Genotype.WW Genotype.DD Genotype.WW = 0 ∧
       offspring P Genotype.WW Genotype.DD Genotype.DD = 0 := by
   refine ⟨?_, ?_, ?_⟩ <;>
-    norm_num [offspring, gamete, Genotype.alleles, Genotype.IsHomozygote,
+    norm_num [offspring, gamete, Genotype.alleles, Genotype.isHomozygote,
       Allele.W, Allele.D, Allele.R, Genotype.WW, Genotype.WD, Genotype.WR,
       Genotype.DD, Genotype.DR, Genotype.RR, Matrix.cons_val_succ, Matrix.cons_val_zero,
       Matrix.cons_val_one, Matrix.head_cons]
@@ -69,7 +69,7 @@ theorem sum_offspring_WW_DD (P : ℝ) : ∑ γ, offspring P Genotype.WW Genotype
 /-- Two drive heterozygotes produce a drive homozygote with probability `((1+P)/2)²`. -/
 theorem offspring_WD_WD (P : ℝ) :
     offspring P Genotype.WD Genotype.WD Genotype.DD = ((1 + P) / 2) ^ 2 := by
-  norm_num [offspring, gamete, Genotype.alleles, Genotype.IsHomozygote,
+  norm_num [offspring, gamete, Genotype.alleles, Genotype.isHomozygote,
       Allele.W, Allele.D, Allele.R, Genotype.WW, Genotype.WD, Genotype.WR,
       Genotype.DD, Genotype.DR, Genotype.RR, Matrix.cons_val_succ, Matrix.cons_val_zero,
       Matrix.cons_val_one, Matrix.head_cons]

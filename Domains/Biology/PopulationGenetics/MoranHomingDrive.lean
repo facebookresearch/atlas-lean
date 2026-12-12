@@ -10,7 +10,8 @@ module
 
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Data.Fintype.BigOperators
-public import Mathlib.Data.Real.Basic
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+public import Mathlib.Data.Matrix.Mul
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
@@ -41,8 +42,10 @@ offspring probabilities, the state of the chain and its one-step law.
   as finite index types, with their allele pairs.
 * `gamete P α A`: the probability that genotype `α` transmits allele `A`.
 * `offspring P α β γ`: the probability that parents `α`, `β` produce genotype `γ`.
-* `Counts`, `parentProb`, `OneStep`: the genotype counts of the population, the parental
-  sampling probability, and the one-step law of the chain.
+* `Counts`, `succCount`, `parentProb`, `stepProb`, `transitionMatrix`, `fixedStates`: the
+  genotype counts of the population (a finite type), the counts after a birth and a death,
+  the parental sampling probability, the probability of a birth–death pair, the transition
+  matrix of the chain, and the states in which an allele is fixed.
 * `alleleCount`, `IsFixed`: the allele counts of a state and the fixation of an allele.
 
 ## Main results
@@ -109,7 +112,7 @@ def alleles : Genotype → Allele × Allele :=
     (Allele.D, Allele.D), (Allele.D, Allele.R), (Allele.R, Allele.R)]
 
 /-- Whether a genotype is homozygous. -/
-def IsHomozygote (γ : Genotype) : Bool := γ.alleles.1 = γ.alleles.2
+def isHomozygote (γ : Genotype) : Bool := γ.alleles.1 = γ.alleles.2
 
 /-- The number of copies of an allele in a genotype. -/
 def count (γ : Genotype) (A : Allele) : ℕ :=
@@ -123,7 +126,7 @@ because a failed conversion leaves a resistant allele; every other heterozygote 
 each of its alleles with probability `1/2`.
 
 Source: C. Noble, B. Adlam, G. M. Church, K. M. Esvelt and M. A. Nowak, *eLife* 7 (2018),
-e33423, Materials and methods, equation (1). -/
+e33423, Materials and methods, the transmission table displayed after equation (2). -/
 noncomputable def gamete (P : ℝ) : Genotype → Allele → ℝ :=
   ![![1, 0, 0],
     ![0, (1 + P) / 2, (1 - P) / 2],
@@ -141,7 +144,7 @@ e33423, Materials and methods, equation (2). -/
 noncomputable def offspring (P : ℝ) (α β γ : Genotype) : ℝ :=
   (gamete P α γ.alleles.1 * gamete P β γ.alleles.2 +
       gamete P α γ.alleles.2 * gamete P β γ.alleles.1) /
-    (if γ.IsHomozygote then 2 else 1)
+    (if γ.isHomozygote then 2 else 1)
 
 /-- **The genotype counts** of a population of size `N`. -/
 structure Counts (N : ℕ) where
@@ -149,6 +152,38 @@ structure Counts (N : ℕ) where
   count : Genotype → ℕ
   /-- The counts sum to the population size. -/
   sum_eq : ∑ γ, count γ = N
+
+namespace Counts
+
+variable {N : ℕ}
+
+/-- Two states with the same counts are equal. -/
+@[ext] theorem ext {c c' : Counts N} (h : c.count = c'.count) : c = c' := by
+  cases c; cases c'; simpa using h
+
+/-- No genotype is more frequent than the population size. -/
+theorem count_le (c : Counts N) (γ : Genotype) : c.count γ ≤ N := by
+  calc c.count γ ≤ ∑ β, c.count β := Finset.single_le_sum (fun _ _ => Nat.zero_le _)
+        (Finset.mem_univ γ)
+    _ = N := c.sum_eq
+
+noncomputable instance : Fintype (Counts N) :=
+  Fintype.ofInjective
+    (fun c : Counts N => fun γ => (⟨c.count γ, Nat.lt_succ_of_le (c.count_le γ)⟩ : Fin (N + 1)))
+    (fun c c' h => by
+      refine Counts.ext (funext fun γ => ?_)
+      have := congrFun h γ
+      simpa using congrArg Fin.val this)
+
+instance : DecidableEq (Counts N) := fun c c' =>
+  decidable_of_iff (c.count = c'.count) ⟨fun h => Counts.ext h, fun h => by rw [h]⟩
+
+end Counts
+
+/-- **The counts after a birth of genotype `γ` and a death of genotype `δ`**: one more of
+`γ` and one fewer of `δ`, which is the original state when `γ = δ`. -/
+def succCount (cnt : Genotype → ℕ) (γ δ : Genotype) : Genotype → ℕ :=
+  fun x => cnt x + (if x = γ then 1 else 0) - (if x = δ then 1 else 0)
 
 /-- **The number of copies of an allele** in a population. -/
 def alleleCount {N : ℕ} (c : Counts N) (A : Allele) : ℕ :=
@@ -161,14 +196,15 @@ def IsFixed {N : ℕ} (c : Counts N) (A : Allele) : Prop := alleleCount c A = 2 
 proportional to its total reproductive rate.
 
 Source: C. Noble, B. Adlam, G. M. Church, K. M. Esvelt and M. A. Nowak, *eLife* 7 (2018),
-e33423, Materials and methods, the mating step. -/
+e33423, Materials and methods, equation (1). -/
 noncomputable def parentProb {N : ℕ} (f : Genotype → ℝ) (c : Counts N) (α : Genotype) : ℝ :=
   f α * c.count α / ∑ β, f β * c.count β
 
 /-- **One step of the chain**: a pair of parents is drawn without replacement with
 probability proportional to the reproductive rates, their offspring has genotype `γ` with
 probability `offspring P α β γ`, and an individual of genotype `δ` dies with probability
-`c.count δ / N`. The state `c'` is the result.
+`c.count δ / N`. It is `0` when `N ≤ 1`, where no two parents can be drawn without
+replacement.
 
 Source: C. Noble, B. Adlam, G. M. Church, K. M. Esvelt and M. A. Nowak, *eLife* 7 (2018),
 e33423, Materials and methods, the three events of a step. -/
@@ -178,6 +214,20 @@ noncomputable def stepProb {N : ℕ} (P : ℝ) (f : Genotype → ℝ) (c : Count
       (f β * c.count β - (if α = β then f β else 0)) /
         (∑ ε, f ε * c.count ε - f α) * offspring P α β γ) *
     (c.count δ / N)
+
+/-- **The transition matrix of the chain** on the finite state space: the probability of
+moving from `c` to `c'` is the total probability of the birth–death pairs that take `c` to
+`c'`.
+
+Source: C. Noble, B. Adlam, G. M. Church, K. M. Esvelt and M. A. Nowak, *eLife* 7 (2018),
+e33423, Materials and methods, the three events of a step. -/
+noncomputable def transitionMatrix {N : ℕ} (P : ℝ) (f : Genotype → ℝ) :
+    Matrix (Counts N) (Counts N) ℝ :=
+  fun c c' => ∑ γ, ∑ δ, if succCount c.count γ δ = c'.count then stepProb P f c γ δ else 0
+
+/-- **The states in which an allele is fixed.** -/
+noncomputable def fixedStates (N : ℕ) : Finset (Counts N) :=
+  open Classical in Finset.univ.filter fun c => ∃ A : Allele, IsFixed c A
 
 variable {P : ℝ}
 
@@ -190,11 +240,12 @@ theorem gamete_nonneg (hP : P ∈ Set.Icc (0 : ℝ) 1) (α : Genotype) (A : Alle
 /-- **The transmission probabilities of a genotype sum to `1`.**
 
 Source: C. Noble, B. Adlam, G. M. Church, K. M. Esvelt and M. A. Nowak, *eLife* 7 (2018),
-e33423, Materials and methods, equation (1). -/
+e33423, Materials and methods, the transmission table displayed after equation (2). -/
 theorem sum_gamete (α : Genotype) : ∑ A, gamete P α A = 1 := by
   fin_cases α <;>
     norm_num [gamete, Fin.sum_univ_three, Matrix.cons_val_zero, Matrix.cons_val_one,
-      Matrix.head_cons, Matrix.cons_val_succ, Allele.W, Allele.D, Allele.R] <;> ring
+      Matrix.head_cons, Matrix.cons_val_succ, Allele.W, Allele.D, Allele.R]
+  ring_nf
 
 /-- **The offspring probabilities are nonnegative** for a homing parameter in `[0,1]`. -/
 theorem offspring_nonneg (hP : P ∈ Set.Icc (0 : ℝ) 1) (α β γ : Genotype) :
@@ -208,6 +259,18 @@ theorem offspring_nonneg (hP : P ∈ Set.Icc (0 : ℝ) 1) (α β γ : Genotype) 
   · exact div_nonneg (by nlinarith) (by norm_num)
   · exact div_nonneg (by nlinarith) (by norm_num)
 
+/-- **A genotype transmits only its own alleles**, except that the drive heterozygote also
+transmits the resistant allele, which a failed conversion creates.
+
+Source: C. Noble, B. Adlam, G. M. Church, K. M. Esvelt and M. A. Nowak, *eLife* 7 (2018),
+e33423, Materials and methods, the transmission table displayed after equation (2); derived
+here. -/
+theorem gamete_eq_zero_of_not_mem {α : Genotype} {A : Allele} (hA : A ≠ Allele.R)
+    (h1 : α.alleles.1 ≠ A) (h2 : α.alleles.2 ≠ A) : gamete P α A = 0 := by
+  fin_cases α <;> fin_cases A <;>
+    simp_all [gamete, Genotype.alleles, Allele.W, Allele.D, Allele.R, Matrix.cons_val_zero,
+      Matrix.cons_val_one]
+
 /-- **The offspring probabilities of a pair of parents sum to `1`**: the symmetrization and
 the factor for homozygotes make the six values a probability distribution, which is the
 page's remark about the offspring formula.
@@ -216,7 +279,7 @@ Source: C. Noble, B. Adlam, G. M. Church, K. M. Esvelt and M. A. Nowak, *eLife* 
 e33423, Materials and methods, equation (2). -/
 theorem sum_offspring (α β : Genotype) : ∑ γ, offspring P α β γ = 1 := by
   fin_cases α <;> fin_cases β <;>
-    norm_num [offspring, gamete, Genotype.alleles, Genotype.IsHomozygote, Fin.sum_univ_six,
+    norm_num [offspring, gamete, Genotype.alleles, Genotype.isHomozygote, Fin.sum_univ_six,
       Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons, Matrix.cons_val_succ,
       Allele.W, Allele.D, Allele.R] <;>
     ring
