@@ -33,9 +33,8 @@ private noncomputable def halfSign (u : I) : ℝ := if u ≤ halfPoint then 1 el
 On $[0,1]^2$, the function is one if both coordinates belong to $[0,1/2]$ or both belong to
 $(1/2,1]$. It is minus one otherwise.
 
-Source: the example is posed as an exercise in Richard F. Bass, *Real Analysis for Graduate
-Students*, version 5.0, §11.4, Exercise 11.12, p. 99, https://bass.math.uconn.edu/.
-The hint on p. 434 specifies these four squares, their signs, and the endpoint convention. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §11.4,
+Exercise 11.12, p. 99, hint p. 434. -/
 @[expose] noncomputable def unitSquareCheckerboard (p : I × I) : ℝ :=
   (if (p.1 : ℝ) ≤ 1 / 2 then 1 else -1) * (if (p.2 : ℝ) ≤ 1 / 2 then 1 else -1)
 
@@ -64,10 +63,8 @@ For $a,b\in[0,1]$, integrating the checkerboard over $[0,a]\times[0,b]$, first i
 coordinate, yields $\min(a,1-a)\min(b,1-b)$. In particular the lower-left quarter has integral
 $1/4$ although rectangles that fill either side of the unit square have integral zero.
 
-Source: derived here for the example posed as an exercise in Richard F. Bass, *Real Analysis
-for Graduate Students*, version 5.0, §11.4, Exercise 11.12, p. 99, https://bass.math.uconn.edu/.
-The hint on p. 434 gives the signed checkerboard; the formula for every initial rectangle is
-not stated there. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §11.4,
+Exercise 11.12, p. 99, hint p. 434. -/
 theorem integral_unitSquareCheckerboard_rectangle (a b : I) :
     (∫ x in Iic a, ∫ y in Iic b, unitSquareCheckerboard (x, y)) =
       min (a : ℝ) (1 - a) * min (b : ℝ) (1 - b) := by
@@ -79,9 +76,8 @@ There exists a real integrable function on the Lebesgue unit square that is not 
 everywhere zero. For all $a,b\in[0,1]$, its iterated integrals over $[0,a]\times[0,1]$ and
 $[0,1]\times[0,b]$, integrating in the second coordinate first, are both zero.
 
-Source: posed as an exercise in Richard F. Bass, *Real Analysis for Graduate Students*,
-version 5.0, §11.4, Exercise 11.12, p. 99, https://bass.math.uconn.edu/. The hint on p. 434
-supplies the signed checkerboard used here. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §11.4,
+Exercise 11.12, p. 99, hint p. 434. -/
 theorem exists_integrable_nonzero_zero_marginal_rectangles :
     ∃ f : I × I → ℝ, Integrable f (volume.prod volume) ∧ ¬(f =ᵐ[volume.prod volume] 0) ∧
       (∀ a : I, (∫ x in Iic a, ∫ y : I, f (x, y)) = 0) ∧
