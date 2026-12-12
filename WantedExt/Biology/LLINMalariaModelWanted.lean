@@ -18,9 +18,9 @@ public import Mathlib.Data.Set.Card
 Tchoumi, Kouakep, Fotsa Mbogne, Kamgang and Tchuenche model malaria transmission between humans
 (susceptible, infectious, immune) and female mosquitoes that alternate between a questing state
 and a resting state. A fraction `w` of the people owns a long-lasting insecticidal net (LLIN) and
-uses it correctly; this lowers the biting rate and the vector recruitment, shortens the loss of
-immunity and raises the death rate of questing mosquitoes. A mosquito is infected through seven
-resting and six questing latent stages. This file states the source's results on the invariance
+uses it correctly; this lowers the biting rate and the vector recruitment, raises the rate of
+loss of immunity and raises the death rate of questing mosquitoes. A mosquito is infected
+through seven resting and six questing latent stages. This file states the source's results on the invariance
 and absorbing set of the system, the global stability of the disease-free equilibrium and the
 number of endemic equilibria.
 
@@ -41,7 +41,8 @@ The state `x : Fin 19 → ℝ` has the coordinates (`Params.field` lists the equ
   nonnegative cone and of `Ω`, and attraction of the populations to the bounds of `Ω`.
 * `dfe_isGloballyAsymptoticallyStableOn`: the disease-free equilibrium is globally asymptotically
   stable on `Ω` when `ℛ₀ < ζ = μ_h / (μ_h + μ_d)`.
-* `exists_endemic_equilibria_count`: the number of endemic equilibria as a function of `ℛ₀`.
+* `diseaseFree_isEquilibrium`, `endemic_equilibria_count`: the disease-free equilibrium, and the
+  number of endemic equilibria as a function of `ℛ₀`.
 
 ## Reference
 
@@ -63,10 +64,10 @@ open MathlibExt.Analysis.ODE (IsForwardSolution)
 maximal vector recruitment `Λ_v^max` and its reduction `ΔΛ_v` by nets, the minimal rate
 `γ_h^min` of loss of immunity and its increase `Δγ_h` by nets, the human death rate `μ_h`, the
 disease-induced death rate `μ_d`, the recovery rate `δ_h`, the maximal biting rate `a_max` and its
-reduction `Δ_a`, the vector-to-human ratio `m`, the infectivity `c` of infectious humans and
-`c̃` of immune humans, the resting-to-questing rate `χ`, the questing-to-resting rate `β`, the
-vector death rate `μ_v` and the extra death rate `Δμ_v` of questing vectors in the presence of
-nets. -/
+reduction `Δ_a`, the infectivity coefficient `m` of hosts due to a bite of an infectious vector,
+the infectivity `c` of infectious humans and `c̃` of immune humans, the resting-to-questing
+rate `χ`, the questing-to-resting rate `β`, the vector death rate `μ_v` and the extra death
+rate `Δμ_v` of questing vectors in the presence of nets. -/
 structure Params where
   /-- The human recruitment rate `Λ_h`. -/
   Λh : ℝ
@@ -88,7 +89,7 @@ structure Params where
   aMax : ℝ
   /-- The reduction `Δ_a` of the biting rate by nets. -/
   Δa : ℝ
-  /-- The ratio `m` of vectors to humans. -/
+  /-- The infectivity coefficient `m` of hosts due to a bite of an infectious vector. -/
   m : ℝ
   /-- The infectivity `c` of an infectious human. -/
   c : ℝ
@@ -109,13 +110,13 @@ namespace Params
 
 variable (P : Params)
 
-/-- The parameters are admissible: `w ∈ [0, 1]`, the rates `Λ_h, μ_h, δ_h, m, c, c̃, χ, β, μ_v`
-are positive, `μ_d`, `Δγ`, `Δμ_v` and `ΔΛ_v` are nonnegative, `γ_h^min > 0`, and the reduced
+/-- The parameters are admissible: `w ∈ [0, 1]`, the rates `Λ_h, μ_h, μ_d, δ_h, m, c, c̃, χ, β, μ_v`
+are positive, `Δγ`, `Δμ_v` and `ΔΛ_v` are nonnegative, `γ_h^min > 0`, and the reduced
 biting rate and vector recruitment stay positive: `Δ_a < a_max` and `ΔΛ_v < Λ_v^max` with
 `Δ_a ≥ 0`. -/
 def Valid : Prop :=
   0 ≤ P.w ∧ P.w ≤ 1 ∧ 0 < P.Λh ∧ 0 < P.ΛvMax ∧ 0 ≤ P.ΔΛv ∧ P.ΔΛv < P.ΛvMax ∧ 0 < P.γMin ∧
-    0 ≤ P.Δγ ∧ 0 < P.μh ∧ 0 ≤ P.μd ∧ 0 < P.δh ∧ 0 < P.aMax ∧ 0 ≤ P.Δa ∧ P.Δa < P.aMax ∧
+    0 ≤ P.Δγ ∧ 0 < P.μh ∧ 0 < P.μd ∧ 0 < P.δh ∧ 0 < P.aMax ∧ 0 ≤ P.Δa ∧ P.Δa < P.aMax ∧
     0 < P.m ∧ 0 < P.c ∧ 0 < P.cTilde ∧ 0 < P.χ ∧ 0 < P.β ∧ 0 < P.μv ∧ 0 ≤ P.Δμv
 
 /-- The biting rate `a(w) = a_max - w Δ_a`. -/
@@ -196,6 +197,45 @@ noncomputable def reproductionNumber : ℝ :=
     (P.biting * (P.c * (P.immunityLoss + P.μh) + P.cTilde * P.δh) /
       ((P.Λh / P.μh) * (P.δh + P.μh + P.μd) * (P.immunityLoss + P.μh)))
 
+/-- The exit rate `D = δ_h + μ_h + μ_d` of the infectious humans. -/
+def infectiousExit : ℝ := P.δh + P.μh + P.μd
+
+/-- The ratio `C = δ_h / (γ_h(w) + μ_h)` of immune to infectious humans at an endemic
+equilibrium. -/
+noncomputable def immuneRatio : ℝ := P.δh / (P.immunityLoss + P.μh)
+
+/-- The vector infection coefficient `A = a(w) (c + c̃ C)`. -/
+noncomputable def infection : ℝ := P.biting * (P.c + P.cTilde * P.immuneRatio)
+
+/-- The coefficient `b₂ = Λ_h (1 + C) (A + (μ_v + w Δμ_v)(1 + C))`. -/
+noncomputable def endemicB2 : ℝ :=
+  P.Λh * (1 + P.immuneRatio) * (P.infection + P.questingDeath * (1 + P.immuneRatio))
+
+/-- The coefficient `b₁ = Λ_h D (μ_v + w Δμ_v)(D - γ_h(w) C) / μ_h`. -/
+noncomputable def endemicB1 : ℝ :=
+  P.Λh * P.infectiousExit * P.questingDeath *
+    (P.infectiousExit - P.immunityLoss * P.immuneRatio) / P.μh
+
+/-- The coefficient `b₀ = Λ_h D² (μ_v + w Δμ_v)`. -/
+noncomputable def endemicB0 : ℝ := P.Λh * P.infectiousExit ^ 2 * P.questingDeath
+
+/-- The number `ℛ_c = μ_h (A + 2 (μ_v + w Δμ_v)(1 + C)) / ((μ_v + w Δμ_v)(D - γ_h(w) C))`. -/
+noncomputable def criticalR : ℝ :=
+  P.μh * (P.infection + 2 * P.questingDeath * (1 + P.immuneRatio)) /
+    (P.questingDeath * (P.infectiousExit - P.immunityLoss * P.immuneRatio))
+
+/-- The number `ℛ₋ = ℛ_c - 2 b₀ b₂ / b₁² - 2 √(b₀ b₂ (b₀ b₂ + b₁² (1 - ℛ_c))) / b₁²`. -/
+noncomputable def criticalRMinus : ℝ :=
+  P.criticalR - 2 * P.endemicB0 * P.endemicB2 / P.endemicB1 ^ 2 -
+    2 * Real.sqrt (P.endemicB0 * P.endemicB2 *
+      (P.endemicB0 * P.endemicB2 + P.endemicB1 ^ 2 * (1 - P.criticalR))) / P.endemicB1 ^ 2
+
+/-- The number `ℛ₊ = ℛ_c - 2 b₀ b₂ / b₁² + 2 √(b₀ b₂ (b₀ b₂ + b₁² (1 - ℛ_c))) / b₁²`. -/
+noncomputable def criticalRPlus : ℝ :=
+  P.criticalR - 2 * P.endemicB0 * P.endemicB2 / P.endemicB1 ^ 2 +
+    2 * Real.sqrt (P.endemicB0 * P.endemicB2 *
+      (P.endemicB0 * P.endemicB2 + P.endemicB1 ^ 2 * (1 - P.criticalR))) / P.endemicB1 ^ 2
+
 /-- An endemic equilibrium: an equilibrium of the system with all 19 coordinates positive. -/
 def IsEndemic (x : Fin 19 → ℝ) : Prop := (∀ i, 0 < x i) ∧ P.field x = 0
 
@@ -248,23 +288,42 @@ theorem_wanted dfe_isGloballyAsymptoticallyStableOn (P : Params) (hP : P.Valid)
     (h : P.reproductionNumber < P.μh / (P.μh + P.μd)) :
     IsGloballyAsymptoticallyStableOn P.field P.region P.diseaseFree
 
-/-- **Endemic equilibria.** For admissible parameters there are numbers `ℛ₋`, `ℛ_c` and `ℛ₊` such
-that the system has exactly one endemic equilibrium if `ℛ₀ > 1`; exactly one if `ℛ₀ = 1` and
-`ℛ_c < 1`; exactly two if `ℛ_c < ℛ₀ < min {1, ℛ₋}` or `max {ℛ_c, ℛ₊} < ℛ₀ < 1`; and none in all
-other cases. An endemic equilibrium is an equilibrium with all coordinates positive.
+/-- **The disease-free equilibrium.** For admissible parameters, `Params.diseaseFree` is an
+equilibrium of the system.
 
-Source: Tchoumi et al., arXiv:2006.12536v2, Theorem 2.4. -/
-theorem_wanted exists_endemic_equilibria_count (P : Params) (hP : P.Valid) :
-    ∃ Rminus Rc Rplus : ℝ,
-      (1 < P.reproductionNumber → {x | P.IsEndemic x}.encard = 1) ∧
-      (P.reproductionNumber = 1 ∧ Rc < 1 → {x | P.IsEndemic x}.encard = 1) ∧
-      ((Rc < P.reproductionNumber ∧ P.reproductionNumber < min 1 Rminus) ∨
-          (max Rc Rplus < P.reproductionNumber ∧ P.reproductionNumber < 1) →
+Source: Tchoumi et al., arXiv:2006.12536v2, Theorem 2.1. -/
+theorem_wanted diseaseFree_isEquilibrium (P : Params) (hP : P.Valid) :
+    P.field P.diseaseFree = 0
+
+/-- **Endemic equilibria.** For admissible parameters, an endemic equilibrium (an equilibrium
+with all coordinates positive) corresponds to a positive root `α_h` of the quadratic
+`-b₂ α² + b₁ (ℛ₀ - ℛ_c) α + b₀ (ℛ₀ - 1) = 0`, whose discriminant
+`b₁² (ℛ₀ - ℛ_c)² + 4 b₀ b₂ (ℛ₀ - 1)` vanishes at `ℛ₋` and `ℛ₊`, with `ℛ₋ < ℛ_c < ℛ₊` when
+`ℛ_c < 1`. The system has exactly one endemic equilibrium if `ℛ₀ > 1`, and if `ℛ₀ = 1` and
+`ℛ_c < 1`; exactly two if `ℛ_c < ℛ₀ < min {1, ℛ₋}` or `max {ℛ_c, ℛ₊} < ℛ₀ < 1`; exactly one if
+`ℛ₀ ∈ {ℛ₋, ℛ₊}` and `ℛ_c < ℛ₀ < 1`; and none otherwise. The source's Theorem 2.4 lists the first
+three cases and says that there is no endemic equilibrium elsewhere, which leaves out the case
+`ℛ₀ = ℛ₊ < 1`, with a double root. The source's Eq. (15) prints the number `ℛ_c` with
+`A + μ (1 + C)` where the quadratic computed from system (1) has `A + 2 μ (1 + C)`, with
+`μ = μ_v + w Δμ_v`; this statement uses the latter.
+
+Source: Tchoumi et al., arXiv:2006.12536v2, Theorem 2.4 and its proof, Eqs. (14)–(15). -/
+theorem_wanted endemic_equilibria_count (P : Params) (hP : P.Valid) :
+    (1 < P.reproductionNumber → {x | P.IsEndemic x}.encard = 1) ∧
+    (P.reproductionNumber = 1 → P.criticalR < 1 → {x | P.IsEndemic x}.encard = 1) ∧
+    ((P.criticalR < P.reproductionNumber ∧
+        P.reproductionNumber < min 1 P.criticalRMinus) ∨
+      (max P.criticalR P.criticalRPlus < P.reproductionNumber ∧ P.reproductionNumber < 1) →
         {x | P.IsEndemic x}.encard = 2) ∧
-      (¬ (1 < P.reproductionNumber) →
-        ¬ (P.reproductionNumber = 1 ∧ Rc < 1) →
-        ¬ ((Rc < P.reproductionNumber ∧ P.reproductionNumber < min 1 Rminus) ∨
-          (max Rc Rplus < P.reproductionNumber ∧ P.reproductionNumber < 1)) →
-        {x | P.IsEndemic x}.encard = 0)
+    ((P.reproductionNumber = P.criticalRMinus ∨ P.reproductionNumber = P.criticalRPlus) →
+      P.criticalR < P.reproductionNumber → P.reproductionNumber < 1 →
+        {x | P.IsEndemic x}.encard = 1) ∧
+    (¬ (1 < P.reproductionNumber) →
+      ¬ (P.reproductionNumber = 1 ∧ P.criticalR < 1) →
+      ¬ ((P.criticalR < P.reproductionNumber ∧ P.reproductionNumber < min 1 P.criticalRMinus) ∨
+        (max P.criticalR P.criticalRPlus < P.reproductionNumber ∧ P.reproductionNumber < 1)) →
+      ¬ ((P.reproductionNumber = P.criticalRMinus ∨ P.reproductionNumber = P.criticalRPlus) ∧
+        P.criticalR < P.reproductionNumber ∧ P.reproductionNumber < 1) →
+      {x | P.IsEndemic x}.encard = 0)
 
 end WantedExt.Biology.LLINMalariaModelWanted
