@@ -1,0 +1,24 @@
+# Interlacing zeros of rational Herglotz transforms vanishing at infinity
+
+Let $F$ be a rational function with $F(\bar z)=\overline{F(z)}$ wherever defined. Suppose it is holomorphic on $\mathbb C_+=\{z:\operatorname{Im}z>0\}$, satisfies $\operatorname{Im}F(z)\ge0$ there, and obeys $\lim_{|z|\to\infty}|zF(z)|=M<\infty$. For $M=0$ the only solution is $F\equiv0$. For $M>0$ the solutions are exactly
+
+$$F(z)=\sum_{j=1}^{N}\frac{c_j}{t_j-z},\qquad N\ge1,\quad t_1<\cdots<t_N\text{ real},\quad c_j>0,\quad \sum_{j=1}^{N}c_j=M.$$
+
+For every nonzero solution, each pole is simple. There is one simple zero in each open gap $(t_j,t_{j+1})$ and no other finite zeros. In the coordinate $w=1/z$ the function also has a simple zero at infinity. In particular the one-pole case has no finite zero. These multiplicity statements do not apply to the identically zero function.
+
+## Depends on
+
+- [Rational Functions](../../../../AlgebraicGeometry/not-yet-classified/regular-singular-connections/rational-functions.md): $F$ is a quotient of complex polynomials, considered after cancellation.
+- [Holomorphic function](../cauchy-riemann-equations/holomorphic-function.md) and [Closed upper half-plane](../../geometric-function-theory/loewner-equation/basic-objects-of-the-chordal-loewner-equation/closed-upper-half-plane.md): holomorphy is required on the open upper half-plane; the imaginary part of the value is allowed to be zero.
+- [Meromorphic Order At eval div](meromorphic-order-at-eval-div.md): use the quotient of polynomials after canceling common factors; zeros and poles refer to this reduced function.
+- [Meromorphic Order At eval div comp inv](meromorphic-order-at-eval-div-comp-inv.md): the order at infinity is the order at zero after substituting the reciprocal coordinate.
+
+## Proof depends on
+
+- [Laurent expansion on an annulus](../laurent-expansion.md): the finite poles are among the roots of the nonzero reduced denominator, so there are only finitely many. Holomorphy rules out poles above the real axis, and reflection rules them out below. At a real pole $t$ of order $m$, the nonzero leading coefficient $C$ is real by reflection. Along $t+re^{i\theta}$ the leading term is $Cr^{-m}e^{-im\theta}$, with error $O(r^{1-m})$. If $m\ge2$, the angles $\pi/(2m)$ and $3\pi/(2m)$ both lie in $(0,\pi)$ and give opposite leading imaginary parts, one negative for small $r$. Thus $m=1$. On the vertical ray the leading imaginary part is $-C/r$, so $C<0$. The principal part is $c/(t-z)$ with $c=-C>0$.
+- [An entire function of sublinear growth is constant](../../entire-functions/liouville-type-theorems/exists-const-of-differentiable-of-tendst.md): subtract the finite sum of all the principal parts, using the empty sum if there are no poles. The difference extends to an entire function. The decay hypothesis makes $F(z)\to0$, and each subtracted term tends to zero, so the difference tends to zero. It is constant by the linked criterion and hence vanishes. With no poles this gives $F\equiv0$, which conversely satisfies every hypothesis with $M=0$. Otherwise each listed term respects reflection and has imaginary part $c_jy/|t_j-z|^2>0$ for $z=x+iy$, $y>0$; at $t_j$ no other term cancels its pole. Writing $w=1/z$ gives $F(1/w)=-w\sum_j c_j/(1-t_jw)=-w\sum_j c_j+O(w^2)$. The nonzero coefficient gives a simple zero at infinity and $zF(z)\to-\sum_jc_j$, so $M=\sum_jc_j>0$.
+- [Intermediate value theorem](../../../real-functions/continuity-and-functional-equations/intermediate-value-theorem.md) and [Mean value theorem for real functions](../../../real-functions/differential-calculus/mean-value-theorem.md): between two consecutive poles the derivative is $\sum_j c_j/(t_j-x)^2>0$. By the mean value theorem, $F$ is strictly increasing on this gap. From the right of the left pole the value tends to $-\infty$; from the left of the right pole it tends to $+\infty$. Choose two interior points of opposite signs; the intermediate value theorem gives a zero between them. Strict increase makes it unique and the positive derivative makes it simple. To the left of all poles every term is positive; to the right every term is negative. Strict positivity of the imaginary part of the nonempty sum above the axis, and reflection below it, exclude any nonreal zero.
+
+## Sources
+
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, second edition](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=140), AMS Graduate Studies in Mathematics 157 (2014), §3.4. The rational classification and zero question are posed as an exercise in Problem 3.26, printed p. 128. On p. 119 the domain is the open upper half-plane and the target is its closure. The classification, including the zero case, and the order at infinity for a nonzero solution are proved here. Interlacing for a discrete representing measure is separately posed as an exercise in Problem 3.28, p. 128.
