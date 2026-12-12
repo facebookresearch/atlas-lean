@@ -31,16 +31,20 @@ The root word is drawn from $\Pi$, with its sites identified by their positions.
 6. If $\lambda < \mu$, then for every ultrametric tree:
    - the joint law of the root word and the driving randomness is a probability law;
    - the edges' driving randomness is mutually independent and independent of the root word;
-   - at every point the observed word is measurable and has law $\Pi$;
+   - at every point the decorated sequence is measurable, and its word has law $\Pi$;
    - almost surely, at every point the sites have distinct identities;
    - almost surely, two sites at any two points are homologous exactly when they have the same identity;
    - almost surely, for every $n \ge 1$ and points $p_1, \dots, p_n$, an alignment of the decorated sequences at $p_1, \dots, p_n$ is true exactly when two sites of different sequences share a column exactly when they are homologous.
 
+## Remarks
+
+The source's claims beyond the statement above. Legried and Roch's Definition 1 runs the process on "$\mathcal{S} := \text{“}\bullet\text{”} \otimes \bigcup_{M\geq 1} \{0,1\}^M$", and their equation (1) gives the stationary length law "$\gamma_{M} = \left(1 - \frac{\lambda}{\mu}\right)\left(\frac{\lambda}{\mu}\right)^{M}, \qquad M \in \mathbb{Z}_+$" (both Section 2.1).
+
 ## Expansion
 
-Ignoring substitutions, the length performs a linear birth–death chain with birth rate $\lambda(M+1)$ (the immortal link keeps the empty sequence from being absorbing) and death rate $\mu M$. Detailed balance $\gamma_{M+1}\mu(M+1)=\gamma_M\lambda(M+1)$ gives the geometric law, which is normalizable exactly when $\lambda<\mu$. The exit rate counts $|\sigma|+1$ possible insertion points, $|\sigma|$ deletions, and only the substitutions that change a digit ($0\to1$ at rate $\eta\pi_1$, $1\to0$ at rate $\eta\pi_0$). The geometric length tail is what lets alignment analyses truncate sequence lengths at $O(\log(1/\delta))$ with failure probability $\delta^2$.
+Ignoring substitutions, the length performs a linear birth–death chain with birth rate $\lambda(M+1)$ (the immortal link keeps the empty sequence from being absorbing) and death rate $\mu M$. Detailed balance $\mathbb P(M=m+1)\,\mu(m+1)=\mathbb P(M=m)\,\lambda(m+1)$ gives the geometric law, which is normalizable exactly when $\lambda<\mu$. The exit rate counts $|\sigma|+1$ possible insertion points, $|\sigma|$ deletions, and only the substitutions that change a digit ($0\to1$ at rate $\eta\pi_1$, $1\to0$ at rate $\eta\pi_0$). The geometric length tail is what lets alignment analyses truncate sequence lengths at $O(\log(1/\delta))$ with failure probability $\delta^2$.
 
 ## Sources
 
-- Brandon Legried and Sebastien Roch, "Pairwise sequence alignment at arbitrarily large evolutionary distance", The Annals of Applied Probability 34 (2024), 2714–2732, <https://doi.org/10.1214/23-aap2009>; numbering as in arXiv:2207.12543: Section 2.1: Definition 1, the stationary length distribution in equation (1), and the exit-rate formula, Lemma 6 in the appendix; Section 2.2: site identities within runs of equal digits, homology and true alignment.
+- Brandon Legried and Sebastien Roch, "Pairwise sequence alignment at arbitrarily large evolutionary distance", The Annals of Applied Probability 34 (2024), 2714–2732, <https://doi.org/10.1214/23-aap2009>; numbering as in arXiv:2207.12543: Section 2.1: Definition 1, the stationary length distribution in equation (1), and the exit-rate formula, equation (2), derived in Lemma 6 of the appendix; Section 2.2: site identities within runs of equal digits, homology and true alignment.
 - J. L. Thorne, H. Kishino, J. Felsenstein, "An evolutionary model for maximum likelihood alignment of DNA sequences", Journal of Molecular Evolution 33 (1991) 114–124, <https://doi.org/10.1007/BF02193625>.
