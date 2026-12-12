@@ -10,13 +10,16 @@ with $A_0 \ne \varepsilon$ and exactly one of $A_{n_{\mathcal A}}$, $B_{n_{\math
 
 1. for every solution $S$, the first letter of $S(X)$ is the first letter of $A_0$, and the last letter of $S(X)$ is the last letter of whichever of $A_{n_{\mathcal A}}$, $B_{n_{\mathcal B}}$ is nonempty;
 2. if $A_0 \in a^+$, then $S(X) \in a^+$ for every solution $S$;
-3. if the first letter of $A_0$ is $a$ and $A_0 \notin a^+$, then at most one solution has $S(X) \in a^+$, and whether it exists, together with its length, is computed in time $O(|\mathcal A| + |\mathcal B|)$;
+3. if the first letter of $A_0$ is $a$ and $A_0 \notin a^+$, then at most one solution has $S(X) \in a^+$, and whether it exists, together with its length, is computed in $O(|\mathcal A| + |\mathcal B|)$ word-RAM steps;
 4. in that case, every solution with $S(X) \notin a^+$ has an $a$-prefix of the same length as the $a$-prefix of $A_0$.
+
+The source states the bound of item 3 without naming a machine model.
 
 ## Depends on
 
 - [Normal form of a one-variable word equation](normal-form.md)
 - [Solution of a word equation](../../string-constraints-and-word-equations/ordinary-word-equations/satisfies.md)
+- [The word-RAM model](../../../fine-grained-complexity/fine-grained-hypotheses/the-word-ram-model.md)
 
 ## Proof depends on
 

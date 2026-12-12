@@ -9,13 +9,16 @@ $$O(|\mathcal A| + |\mathcal B|).$$
 ## Depends on
 
 - [Normal form of a one-variable word equation](normal-form.md)
-- [One-variable solutions are powers of the first word](solutions-are-powers-of-the-first-word.md)
 - [All solutions of a one-variable word equation in near-linear time](all-solutions-in-near-linear-time.md)
 - [Solution of a word equation](../../string-constraints-and-word-equations/ordinary-word-equations/satisfies.md)
 - [The word-RAM model](../../../fine-grained-complexity/fine-grained-hypotheses/the-word-ram-model.md)
 
 ## Proof depends on
 
+- [One-variable solutions are powers of the first word](solutions-are-powers-of-the-first-word.md)
+- [First and last letters of one-variable solutions](first-and-last-letters-of-a-solution.md)
+- [Solutions that are powers of a single letter](single-letter-solutions-in-linear-time.md)
+- [Cost bound for radix sort](../../../../ComputerScience/sorting-and-searching/radix-sort/radix-sort-time.md)
 - [Suffix array](../../../../ComputerScience/data-structures/tries-and-integer-dictionaries/suffix-array/suffix-array.md)
 - [Longest common prefix length](../../../../ComputerScience/data-structures/tries-and-integer-dictionaries/suffix-array/lcp.md)
 

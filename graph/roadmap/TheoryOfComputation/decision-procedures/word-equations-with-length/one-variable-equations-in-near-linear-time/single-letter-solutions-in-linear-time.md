@@ -12,12 +12,13 @@ with $A_0 \ne \varepsilon$ and exactly one of $A_{n_{\mathcal A}}$, $B_{n_{\math
 - exactly one $\ell \ge 1$ gives a solution $S(X) = a^\ell$;
 - every $\ell \ge 1$ gives a solution $S(X) = a^\ell$.
 
-Which case holds, and the length $\ell$ in the second case, is computed in time $O(|\mathcal A| + |\mathcal B|)$. Neither the first word nor the last word is assumed to be a power of $a$.
+Which case holds, and the length $\ell$ in the second case, is computed in $O(|\mathcal A| + |\mathcal B|)$ word-RAM steps. Neither the first word nor the last word is assumed to be a power of $a$. The source states the bound without naming a machine model.
 
 ## Depends on
 
 - [Normal form of a one-variable word equation](normal-form.md)
 - [Solution of a word equation](../../string-constraints-and-word-equations/ordinary-word-equations/satisfies.md)
+- [The word-RAM model](../../../fine-grained-complexity/fine-grained-hypotheses/the-word-ram-model.md)
 
 ## Proof depends on
 
