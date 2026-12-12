@@ -38,6 +38,7 @@ Kripke models of knowledge for several agents and their formulas, common knowled
 - [Epistemic checkerboard model of a Wang tiling](wang-tiling-checkerboard-model.md)
 - [A Wang tiling satisfies the epistemic tile-matching formula](wang-tiling-model-satisfies-local-formula.md)
 - [Quadrant tiling reduces to quantified announcement satisfiability](quadrant-tiling-reduces-to-announcement-satisfiability.md)
+- [Proof that quadrant tiling reduces to quantified announcement satisfiability](quadrant-tiling-reduction-proof/README.md)
 - [Multi-agent quantified announcement satisfiability is undecidable](multi-agent-quantified-satisfiability.md)
 - [Single-agent quantified announcement satisfiability is decidable](single-agent-quantified-satisfiability.md)
 
