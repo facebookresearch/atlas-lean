@@ -48,7 +48,8 @@ does not contain; they are left as follow-up work and are not stated here.
 ## References
 
 * A. Kraut and A. Bovier, "From adaptive dynamics to adaptive walks", J. Math. Biol. 79 (2019)
-  1699–1747 (preprint arXiv:1810.13188), Section 2 (invasion times and exponents).
+  1699–1747 (preprint arXiv:1810.13188v1), §3.1 Definition 3.4 and §3.2 Eqs. (3.14)–(3.18)
+  (the invasion fitness, the invasion times and the exponents).
 -/
 
 open Finset
@@ -78,9 +79,11 @@ noncomputable def invasionStep (ρ f : V → ℝ) (hne : (univ.filter fun y => 0
 /-- The exponent update `ρ'_y = min_z (ρ z + d z y − Δ f z)` after an invasion step `Δ`, with
 type distance `d`.
 
+With `Δ = 0` the same expression is the initial envelope of Eq. (3.14); that specialization is
+derived here.
+
 Source: A. Kraut and A. Bovier, J. Math. Biol. 79 (2019) 1699–1747, arXiv:1810.13188v1 §3.2,
-Eq. (3.18) (the recursion for the exponents `ρ^i_y`); with `Δ = 0` and `f = 0` the same expression
-is the initial envelope of Eq. (3.14). -/
+Eq. (3.18) (the recursion for the exponents `ρ^i_y`). -/
 noncomputable def exponentStep [Nonempty V] (d : V → V → ℕ) (ρ f : V → ℝ) (Δ : ℝ) (y : V) : ℝ :=
   univ.inf' univ_nonempty fun z => ρ z + d z y - Δ * f z
 
