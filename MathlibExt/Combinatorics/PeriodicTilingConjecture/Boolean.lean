@@ -688,7 +688,7 @@ end BooleanLib
 
 /-- The normalization of a compatible boolean tuple is unique up to the global reflection
 `β ↦ ¬β`. -/
-theorem CompatibleBooleanRep.eq_or_eq_not [Nonempty W] (hM : 2 ≤ M)
+theorem CompatibleBooleanRep.eq_or_eq_not (hM : 2 ≤ M)
     {α : BGroup → W → ZMod (2 ^ M)} {a a' : W → ZMod (2 ^ M)} {b b' : ZMod (2 ^ M)}
     {β β' : BGroup → W → Bool} (h : CompatibleBooleanRep α a b β)
     (h' : CompatibleBooleanRep α a' b' β') : β' = β ∨ β' = fun x i => !β x i := by
