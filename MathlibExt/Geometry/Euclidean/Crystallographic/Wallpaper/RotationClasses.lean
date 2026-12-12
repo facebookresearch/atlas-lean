@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.Geometry.Euclidean.Crystallographic.Wallpaper.RotationCocycle
+public import MathlibExt.Geometry.Euclidean.Crystallographic.Wallpaper.CocycleReduction
 
 /-!
 # Integral plane groups with a cyclic point group
