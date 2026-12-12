@@ -53,3 +53,7 @@ Comparisons between an online stopping rule and a prophet who sees all values in
 - [Matroid secretary selection with a uniform observation prefix, as a statement](uniform-prefix-matroid-secretary.md)
 
 - [Irrevocable matroid prefix rules](online-matroid-prefix-rule.md)
+
+- [Geometric rounding of weights and the matroid optimum](geometric-rounding-matroid-optimum.md)
+- [Single-choice maximum branch of hidden-vector matroid selection](hidden-vector-maximum-branch.md)
+- [Main branch of hidden-vector matroid selection](hidden-vector-main-branch.md)
