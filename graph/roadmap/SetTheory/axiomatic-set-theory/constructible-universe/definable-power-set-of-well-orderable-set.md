@@ -14,11 +14,9 @@ defines it over $X$.
 
 ## Proof depends on
 
-The construction in Miquel, Proposition 2.13, requires a fixed well-order of the countable set of formula codes and the lexicographic well-orders on finite powers of the parameter set.
-
-## Expansion
-
-The construction in Miquel, Proposition 2.13, requires a fixed well-order of the countable set of formula codes and the lexicographic well-orders on finite powers of the parameter set. State the missing prerequisites in the same foundational theory before using this node as a proof task.
+- [Definable power set](definable-power-set.md)
+- [A well-ordering of the formula codes](../transitive-models-and-absoluteness/well-ordering-of-formula-codes.md), for the fixed well-ordering of the codes.
+- [Lexicographic product of two well-orders](../../../Order/ordered-sets/lexicographic-product-of-well-orders.md): iterating it over $n$ gives the lexicographic well-ordering of $X^n$ induced by $\le_X$, uniformly in $n$; the triples are then ordered by $n$, the code and the tuple in turn.
 
 ## Sources
 
