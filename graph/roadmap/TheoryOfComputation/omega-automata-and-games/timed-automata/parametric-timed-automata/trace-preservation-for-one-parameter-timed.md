@@ -26,7 +26,7 @@ cycles.
 
 ## Proof depends on
 
-- [Language preservation for one-parameter timed automata is undecidable](language-preservation-for-one-parameter-timed.md)
+- [Language preservation for one-parameter timed automata is undecidable](language-preservation-for-one-parameter-timed-automata-is-undecidable.md)
 
 ## Expansion
 
