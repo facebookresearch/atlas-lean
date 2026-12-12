@@ -18,7 +18,7 @@ The calculus $\mathfrak{NK}_{\beta\mathfrak{fb}}$ derives judgments $\Phi \Vdash
 - (f) from $\Phi \Vdash \forall X_\alpha\, (G X \doteq^\beta H X)$ infer $\Phi \Vdash G \doteq^{\alpha \to \beta} H$;
 - (b) from $\Phi * A \Vdash B$ and $\Phi * B \Vdash A$ infer $\Phi \Vdash A \doteq^o B$.
 
-The first nine rules form the calculus $\mathfrak{NK}_\beta$; adding (f) and (b) gives $\mathfrak{NK}_{\beta\mathfrak{fb}}$.
+The first nine rules form the calculus $\mathfrak{NK}_\beta$; adding (f) and (b) gives $\mathfrak{NK}_{\beta\mathfrak{fb}}$. There is no weakening rule: a larger $\Phi$ can use up the parameters that (ΠI) needs, so a judgment derivable from $\Phi$ need not be derivable from every larger set. The consistency of a set of sentences is therefore defined through its finite subsets.
 
 ## Depends on
 
