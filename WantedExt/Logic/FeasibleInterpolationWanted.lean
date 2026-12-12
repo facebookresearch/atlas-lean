@@ -31,8 +31,9 @@ always yield polynomial-size circuits computing interpolation functions.
 
 Conventions: formulas are `Cslib.Logic.LegacyPL.Proposition` over atoms `WithBot ℕ`
 (natural-number variables together with the constant `⊥` read as false); a
-refutation of `F` is a proof of `¬F`; formula size is the length of the system's
-own encoding and refutation size counts proof-alphabet symbols, as in
+refutation of `F` is a proof of `¬F`; formula size counts symbols
+(`symbolCount`: each atom and each binary connective counts 1) and refutation
+size counts proof-alphabet symbols, as in
 `CookReckhowSystem.PolynomiallyBounded`; circuits use the De Morgan basis
 (`Boolean.signature` with `Boolean.interpretation`: NOT, binary AND/OR and the
 constants false and true) with fan-in at most two, and size counts gates
@@ -79,11 +80,13 @@ def SplitData.zvar (D : SplitData) (i : Fin D.m) : WithBot ℕ :=
 
 -- **Split formulas.** Split-formula data is split when its variable sets `X`, `Y`
 -- and `Z` are pairwise disjoint, every atom of `A₀` is `⊥` or a variable of `X ∪ Z`,
--- and every atom of `A₁` is `⊥` or a variable of `Y ∪ Z`.
+-- every atom of `A₁` is `⊥` or a variable of `Y ∪ Z`, and every shared variable
+-- occurs as an atom of `A₀` or `A₁`.
 def IsSplit (D : SplitData) : Prop :=
   Disjoint D.X D.Y ∧ Disjoint D.X D.Z ∧ Disjoint D.Y D.Z ∧
   (∀ a ∈ D.A₀.atoms, a = ⊥ ∨ ∃ n : ℕ, (n : WithBot ℕ) = a ∧ (n ∈ D.X ∨ n ∈ D.Z)) ∧
-  (∀ a ∈ D.A₁.atoms, a = ⊥ ∨ ∃ n : ℕ, (n : WithBot ℕ) = a ∧ (n ∈ D.Y ∨ n ∈ D.Z))
+  (∀ a ∈ D.A₁.atoms, a = ⊥ ∨ ∃ n : ℕ, (n : WithBot ℕ) = a ∧ (n ∈ D.Y ∨ n ∈ D.Z)) ∧
+  (∀ n ∈ D.Z, (n : WithBot ℕ) ∈ D.A₀.atoms ∪ D.A₁.atoms)
 
 -- **Interpolation functions.** For split-formula data with formulas `A₀` and `A₁`,
 -- a Boolean function `f` of an assignment `α` to the shared variables is an
@@ -102,15 +105,29 @@ def IsInterpolationFunction (D : SplitData) (f : (Fin D.m → Bool) → Bool) : 
     ∀ v : WithBot ℕ → Bool, v ⊥ = false → (∀ i, v (D.zvar i) = α i) →
       D.A₁.evalBool v = false)
 
+/-- **Symbol count of a propositional formula.** The number of symbols in the
+formula: each atom counts 1, and each binary connective (`∧`, `∨`, `→`)
+counts 1. -/
+def symbolCount {Atom : Type*} : Proposition Atom → ℕ
+  | .atom _ => 1
+  | .and A B => symbolCount A + symbolCount B + 1
+  | .or A B => symbolCount A + symbolCount B + 1
+  | .imp A B => symbolCount A + symbolCount B + 1
+
 /-- **Feasible interpolation.** A propositional proof system admits feasible
-interpolation when, for every family of split unsatisfiable formulas with
-refutations whose symbol lengths are bounded by one polynomial in the encoded
-formula lengths, interpolation functions are computed by Boolean circuits whose
-gate counts are bounded by one (further) polynomial in the encoded formula
-lengths. A refutation of a formula `F` is a proof of `¬F`; circuits use the De
-Morgan basis (NOT, binary AND/OR and the constants false and true) with fan-in at
-most two,
-so the empty-shared-variable case is satisfiable by a constant gate.
+interpolation when the following holds: for every family `D` of split
+unsatisfiable formulas, if one polynomial `p` bounds the refutation symbol
+lengths in the formulas' symbol counts, then a further polynomial `q` bounds
+the gate counts of Boolean circuits computing interpolation functions for the
+`D n` in the symbol counts. Split means the variable sets `X`, `Y` and `Z` are
+pairwise disjoint, every atom of `A₀` is `⊥` or a variable of `X ∪ Z`, every
+atom of `A₁` is `⊥` or a variable of `Y ∪ Z`, and every shared variable occurs
+in `A₀` or `A₁`. An interpolation function `f` of a shared assignment `α`
+satisfies both implications: `f α = false` only if `A₀` is unsatisfiable under
+`α`, and `f α = true` only if `A₁` is unsatisfiable under `α`. A refutation of
+a formula `F` is a proof of `¬F`; circuits use the De Morgan basis (NOT, binary
+AND/OR and the constants false and true) with fan-in at most two, so the
+empty-shared-variable case is satisfiable by a constant gate.
 
 Source: M. L. Bonet, T. Pitassi and R. Raz, "On interpolation and automatization
 for Frege systems", SIAM Journal on Computing 29(6) (2000) 1939–1967,
@@ -124,18 +141,24 @@ def AdmitsFeasibleInterpolation {Γ Δ : Type} [Fintype Γ] [Fintype Δ]
     (∀ n, ¬ BoolSatisfiable ({(D n).A₀ ∧ (D n).A₁} : Set (Proposition (WithBot ℕ)))) →
     ∀ p : Polynomial ℕ,
       (∀ n, ∃ x : List Γ, S.prove x = e.encode (¬((D n).A₀ ∧ (D n).A₁)) ∧
-        x.length ≤ p.eval (e.encode ((D n).A₀ ∧ (D n).A₁)).length) →
+        x.length ≤ p.eval (symbolCount ((D n).A₀ ∧ (D n).A₁))) →
       ∃ q : Polynomial ℕ, ∀ n,
         ∃ (f : (Fin (D n).m → Bool) → Bool) (C : Circuit Boolean.signature (D n).m 1),
           IsInterpolationFunction (D n) f ∧
           C.Computes Boolean.interpretation (single f) ∧
           C.FanInAtMost 2 ∧
-          C.size ≤ q.eval (e.encode ((D n).A₀ ∧ (D n).A₁)).length
+          C.size ≤ q.eval (symbolCount ((D n).A₀ ∧ (D n).A₁))
 
 /-- **Feasible interpolation for Cook–Reckhow propositional proof systems.** The
-predicate recording when a proof system admits feasible interpolation: whenever
-it has polynomial-size refutations of split unsatisfiable formulas, some
-interpolation functions for those formulas have polynomial-size circuits.
+predicate recording when a proof system admits feasible interpolation: for every
+family of split unsatisfiable formulas, if one polynomial bounds all refutation
+lengths in the formulas' symbol counts, then a further polynomial bounds the
+gate counts of Boolean circuits computing interpolation functions. Split means
+pairwise-disjoint `X`, `Y` and `Z`, atoms of `A₀` in `{⊥} ∪ X ∪ Z` and of `A₁`
+in `{⊥} ∪ Y ∪ Z`, with every shared variable occurring in `A₀` or `A₁`; an
+interpolation function outputs false only when `A₀` is unsatisfiable under the
+shared assignment and true only when `A₁` is. Circuits use the De Morgan basis
+with fan-in at most two.
 
 Source: M. L. Bonet, T. Pitassi and R. Raz, "On interpolation and automatization
 for Frege systems", SIAM Journal on Computing 29(6) (2000) 1939–1967,
