@@ -18,7 +18,7 @@ open LinearERK
 example (t : ℝ) : (concentrations (1, 1, 0) t).2.1 = 5 * t * Real.exp (-t) := by
   simp [concentrations]
 
--- Off the diagonal the difference of exponentials has the opposite sign to the rate gap here.
+-- Checks the distinct-rate formula at k = 2, l = 1.
 example (t : ℝ) : (concentrations (2, 1, 0) t).2.1 =
     10 * (Real.exp (-t) - Real.exp (-2 * t)) := by
   norm_num [concentrations]
