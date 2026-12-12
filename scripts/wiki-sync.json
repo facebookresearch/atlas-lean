@@ -86811,6 +86811,7 @@
 "Ideal.hasDerivWithinAt_herbrandFunction_Ici": "1407553708d583bb",
 "Ideal.hasDerivWithinAt_herbrandFunction_Ici_intCast": "2cceae5011200ff7",
 "Ideal.hasDerivWithinAt_herbrandFunction_Iic": "3c6bc52d44aa3b70",
+"Ideal.height_eq_one_of_mem_minimalPrimes_span_singleton": "2ff4f4aac13e55a1",
 "Ideal.height_map_quotientMk_span_singleton_add_one": "681103a6802e290c",
 "Ideal.herbrandDensity": "764f42c71ddee770",
 "Ideal.herbrandDensity_antitone": "1ed8e5ae0c8e434a",
