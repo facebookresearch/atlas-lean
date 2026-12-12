@@ -21,6 +21,7 @@ public import Batteries.Util.ProofWanted
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Basic.Sign.Defs
 public import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
+public import MathlibExt.LinearAlgebra.Matrix.TyaglovNilpotent
 
 @[expose] public section
 
@@ -40,17 +41,6 @@ excluded: the single diagonal entry would have to be both positive and negative.
 negative transpose `-T_nᵀ` of the pattern `T_n` of Drew, Johnson, Olesky and van den Driessche (`-`
 in positions `(1, 1)` and `(j + 1, j)`, `+` in positions `(n, n)` and `(j, j + 1)`).
 -/
-
-/-- Tyaglov's tridiagonal sign pattern `S_n` (AimPL, Stability and hyperbolicity, Problem 2.4), as
-a matrix of signs indexed by `Fin n`: `+` on the superdiagonal and in the first diagonal position,
-`-` on the subdiagonal and in the last diagonal position, `0` elsewhere. For `n ≥ 2` the two
-diagonal corners `0` and `n - 1` are distinct. -/
-def tyaglovPattern (n : ℕ) (i j : Fin n) : SignType :=
-  if (j : ℕ) = i + 1 then 1
-  else if (i : ℕ) = j + 1 then -1
-  else if i = j ∧ (i : ℕ) = 0 then 1
-  else if i = j ∧ (i : ℕ) + 1 = n then -1
-  else 0
 
 /-- Tyaglov's assertion (AimPL hyperbolicpoly Problem 2.4) in its normalized form: for every
 `n ≥ 2` the sign pattern `S_n` is spectrally arbitrary, i.e. every monic real polynomial of degree
