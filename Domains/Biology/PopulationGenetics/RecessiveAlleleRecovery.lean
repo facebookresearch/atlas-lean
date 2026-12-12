@@ -31,14 +31,17 @@ time scales of that result:
 * `deathRate`, `monoEq`: the phenotype death rates and the monomorphic equilibrium densities
   `(f − D_u)/c`, with `monoEq_isEquilibrium` (each solves the monomorphic logistic equation) and
   `monoEq_pos_ordered` (all three are positive and ordered `a < A < B` when `f > D + Δ`).
-* `erosion_exponent`: with `Σ = ε (1 + t)^(−Δ)` at the leading order `t = ε^(−1/(1 − Δ))`, the
-  remaining amount of `a` is `ε^(1 + Δ/(1 − Δ))`; and `printed_exponent_lt` shows the printed
-  exponent `1 + Δ/(1 + Δ)` is strictly smaller for `0 < Δ < 1`.
-* `bracket_le` and `bracket_lt`: the two exponents of the second-phase duration bracket satisfy
-  `ε^(−1/(1 + η n̄ − Δ)) ≤ ε^(−1/(1 + η n̄/4 − Δ))` for `0 < ε < 1`, strictly when `η n̄ > 0`, so
-  they coincide only when `η = 0`.
-* `growth_threshold_iff`: the lower growth rate `η n̄/4 − Δ` of the allele-`a` sum is positive iff
-  `η > 4Δ/n̄`.
+* `erosion_exponent`: an exact power identity for the leading-order proxy `ε · t^(−Δ)` at
+  `t = ε^(−1/(1 − Δ))`, which equals `ε^(1 + Δ/(1 − Δ))`; it is not an equality for the remaining
+  amount of allele `a`. `printed_exponent_lt` shows the exponent `1 + Δ/(1 + Δ)` printed in
+  Theorem 3.1(1) is strictly smaller than the `1 + Δ/(1 − Δ)` the proof reports, for `0 < Δ < 1`.
+* `bracket_le` and `bracket_lt`: for `0 < ε < 1`, `η n̄ ≥ 0` and a positive smaller denominator,
+  the endpoint powers `ε^(−1/(1 + η n̄ − Δ)) ≤ ε^(−1/(1 + η n̄/4 − Δ))` of the second-phase
+  bracket, strictly when `η n̄ > 0`. They agree iff `η n̄ = 0`, so for `η > 0` the bracket alone
+  does not imply the single printed `Θ` (a sharper argument is not ruled out).
+* `growth_threshold_iff`: the nominal lower-margin expression `η n̄/4 − Δ` is positive iff
+  `η > 4Δ/n̄`. It is the margin used to absorb a small error term, not the exact lower bound on
+  the derivative nor a per-capita growth rate of the allele-`a` sum.
 
 The ordinary differential equation with its Mendelian birth rates, the four-phase convergence to
 the coexistence state, the time bracket itself and the non-hyperbolic stability of that state need
@@ -76,8 +79,9 @@ def deathRate (D Δ : ℝ) : Phenotype → ℝ
   | .A => D
   | .B => D - Δ
 
-/-- The monomorphic equilibrium density `(f − D_u)/c` of a population consisting only of the
-homozygote of phenotype `u`.
+/-- The candidate monomorphic equilibrium density `(f − D_u)/c` of a population consisting only of
+the homozygote of phenotype `u`: an equilibrium when `c ≠ 0` (`monoEq_isEquilibrium`), and a
+biological density when the rates make it positive.
 
 Source: A. Bovier, L. Coquille and R. Neukirch, J. Math. Biol. 77 (2018) 971–1033,
 arXiv:1703.02459v3 Section 2 (the monomorphic equilibrium `n̄_u`). -/
@@ -107,9 +111,12 @@ theorem monoEq_pos_ordered {f D Δ c : ℝ} (hc : 0 < c) (hΔ : 0 < Δ) (hf : D 
 
 /-! ### Exponents -/
 
-/-- **The erosion exponent.** For `ε > 0` and `0 < Δ < 1`, the leading-order remaining amount
-`ε · t^(−Δ)` of allele `a` at the leading-order end `t = ε^(−1/(1 − Δ))` of the second phase is
-`ε^(1 + Δ/(1 − Δ))`.
+/-- **The erosion exponent.** For `ε > 0` and `Δ < 1`, the exact power identity
+`ε · t^(−Δ) = ε^(1 + Δ/(1 − Δ))` at `t = ε^(−1/(1 − Δ))`, for the leading-order proxy of the
+remaining amount of allele `a` at the end of the second phase. It is not an equality for that
+amount: for `0 < Δ < 1`, `(1 + t)^(−Δ)/t^(−Δ) = (1 + 1/t)^(−Δ) → 1`, which makes the leading-order
+substitution honest, and replacing a time known only up to `Θ` preserves the power, not its
+prefactor.
 
 Derived here, as the leading-order computation in the proof of Theorem 4.19.
 
@@ -124,7 +131,9 @@ theorem erosion_exponent {ε Δ : ℝ} (hε : 0 < ε) (hΔ1 : Δ < 1) :
   field_simp
 
 /-- **The printed exponent is smaller.** For `0 < Δ < 1`, the exponent `1 + Δ/(1 + Δ)` printed in
-Theorem 3.1(1) is strictly smaller than the exponent `1 + Δ/(1 − Δ)` that its proof establishes.
+Theorem 3.1(1) is strictly smaller than the exponent `1 + Δ/(1 − Δ)` that the proof of Theorem 4.19
+reports. This compares the two printed powers; it does not independently validate the sharp
+asymptotics of the system.
 
 Derived here.
 
@@ -154,8 +163,9 @@ theorem bracket_le {ε η n Δ : ℝ} (hε : 0 < ε) (hε1 : ε < 1) (hηn : 0 �
   have := one_div_le_one_div_of_le hpos hle
   linarith
 
-/-- The two ends of the bracket differ when `η n̄ > 0`: the lower end is then strictly smaller, so a
-single `Θ` time scale does not follow for `η > 0`.
+/-- The two ends of the bracket differ when `η n̄ > 0`: the lower end is then strictly smaller, so
+for `η > 0` the bracket alone does not imply the single `Θ` time scale printed in Theorem 3.1 (a
+sharper argument is not ruled out).
 
 Derived here.
 
@@ -169,13 +179,17 @@ theorem bracket_lt {ε η n Δ : ℝ} (hε : 0 < ε) (hε1 : ε < 1) (hηn : 0 <
   have := one_div_lt_one_div_of_lt hpos hlt
   linarith
 
-/-- **The growth threshold.** For `n̄ > 0`, the lower bound `η n̄/4 − Δ` on the growth rate of the
-allele-`a` sum, obtained from `n_BB ≥ n̄/4`, is positive iff `η > 4Δ/n̄`.
+/-- **The growth threshold.** For `n̄ > 0`, the nominal lower-margin expression `η n̄/4 − Δ`,
+obtained from `n_BB ≥ n̄/4`, is positive iff `η > 4Δ/n̄`. The source's estimate is
+`Σ′ ≥ n_aA (η n_BB − Δ − Θ(δ))`; a positive margin lets one absorb the small-`δ` error for the
+relevant late part of the second phase. This expression is not the exact lower bound on the
+derivative, nor a per-capita growth rate of the whole allele-`a` sum.
 
 Derived here.
 
 Source: A. Bovier, L. Coquille and R. Neukirch, J. Math. Biol. 77 (2018) 971–1033,
-arXiv:1703.02459v3 Theorem 3.1(2) and the proof of Theorem 4.19, Eq. (4.216). -/
+arXiv:1703.02459v3 Theorem 3.1(2) (the announced threshold), and Proposition 4.17(2),
+Corollary 4.18 and Eqs. (4.214)–(4.216) (the estimate and its margin). -/
 theorem growth_threshold_iff {η n Δ : ℝ} (hn : 0 < n) :
     0 < η * n / 4 - Δ ↔ 4 * Δ / n < η := by
   rw [div_lt_iff₀ hn]
