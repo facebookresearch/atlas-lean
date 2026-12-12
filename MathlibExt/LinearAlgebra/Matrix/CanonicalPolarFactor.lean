@@ -179,16 +179,16 @@ The factor $P$ is semi-orthogonal exactly when $r=\min(m,n)$, and $P(cG)=P(G)$ f
 For an invertible square $G$, the pair $(P,H)$ is the unique factorization into an orthogonal
 factor followed by a symmetric positive definite factor. In a thin SVD with $\min(m,n)$ slots,
 the product of the two singular frames is always semi-orthogonal. It agrees with $P$ precisely
-at full rank; otherwise different choices on the zero slots give different products even with
-all positive slots fixed. In Frobenius norm $P$ is the unique nearest semi-orthogonal matrix
+at full rank; otherwise some choices on the zero slots give different products with all positive
+slots fixed. In Frobenius norm $P$ is the unique nearest semi-orthogonal matrix
 at full rank; below full rank no such minimizer is unique.
 
-Source: N. Amsel, D. Persson, C. Musco and R. M. Gower, *The Polar Express*, ICLR 2026,
-§1.1, (1), p. 2, and the notation for a rank-reduced SVD on p. 4
-(https://arxiv.org/pdf/2505.16932v5). These give the singular-vector product convention.
-The remaining claims are derived here: both pseudo-inverse formulas, reconstruction and
-projections, the rank and null-slot distinctions, the invertible-square characterization,
-positive rescaling, and the Frobenius nearest-matrix qualification. -/
+Source: N. Amsel, D. Persson, C. Musco and R. M. Gower, *The Polar Express*, ICLR 2026, [§1.1,
+(1), p. 2](https://arxiv.org/pdf/2505.16932v5#page=2), for the singular-vector product
+convention. The notation on p. 4 uses a rank-reduced SVD for odd polynomial evaluation. Both
+pseudoinverse formulas, reconstruction and projections, the rank and null-slot distinctions, the
+invertible-square characterization, positive rescaling, and the Frobenius nearest-matrix
+qualification are derived here. -/
 theorem canonical_polar_factor_properties {m n r : ℕ} (G : Matrix (Fin m) (Fin n) ℝ)
     (U : Matrix (Fin m) (Fin r) ℝ) (V : Matrix (Fin n) (Fin r) ℝ) (s : Fin r → ℝ)
     (hr : G.rank = r) (hU : Uᵀ * U = 1) (hV : Vᵀ * V = 1) (hs : ∀ i, 0 < s i)

@@ -16,10 +16,6 @@ The quotient $U/Z(U)$ is abelian, and $U$ has nilpotency class two.
 - [Abelian group](../../../group-basics/abelian-group.md)
 - [Nilpotent group](../../../commutators-and-engel-conditions/nilpotent-group.md)
 
-## Proof depends on
-
-Milne states the center and quotient in Example 6.12(b) without a separate proof.
-
 ## Sources
 
-Source: J. S. Milne, [*Group Theory*](https://www.jmilne.org/math/CourseNotes/GT.pdf), v4.01 (2025), Chapter 6, Example 6.12(b), p. 93.
+Source: J. S. Milne, [*Group Theory*](https://www.jmilne.org/math/CourseNotes/GT.pdf), v4.01 (2025), Chapter 6, Example 6.12(b), p. 93 (center and quotient stated without a separate proof); the paragraph before Example 6.12 gives the class-two terminology.

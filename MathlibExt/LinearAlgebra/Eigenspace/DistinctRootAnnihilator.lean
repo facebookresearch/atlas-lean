@@ -35,9 +35,9 @@ space over a field, and suppose its characteristic polynomial splits. Let $S$ be
 $k$ distinct eigenvalues and let $q(X)=\prod_{a\in S}(X-a)$. Then $q(T)^{n+1-k}=0$.
 
 Source: posed as an exercise in S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
-[§5B, Exercise 24, p. 153](https://linear.axler.net/LADR4e.pdf#page=167), for a complex operator
-whose eigenvalues are $5$ and $6$. The uniform bound for any split characteristic polynomial
-and any number of distinct eigenvalues is derived here. -/
+[§5B, Exercise 24, p. 153](https://linear.axler.net/LADR4e.pdf#page=167), for an operator on a
+finite-dimensional complex vector space whose eigenvalues are $5$ and $6$. The uniform bound for
+any split characteristic polynomial and any number of distinct eigenvalues is derived here. -/
 theorem aeval_pow_prod_distinct_roots_eq_zero {K V : Type*} [Field K] [DecidableEq K]
     [AddCommGroup V] [Module K V] [FiniteDimensional K V] (T : End K V) (hs : T.charpoly.Splits) :
     aeval T ((∏ a ∈ T.charpoly.roots.toFinset, (X - C a)) ^
