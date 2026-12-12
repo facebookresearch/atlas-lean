@@ -29,6 +29,21 @@ $\{\infty, 0\}$. The Fricke involution comes from $z \mapsto -1/(Nz)$, which sen
 
 The rest of its proof is that of the sources below.
 
+## Remarks
+
+- the finite order of the class of the rational divisor $(0) - (\infty)$, through the Hecke operators $T_p$,
+  $p \nmid N$, which fix each of the two rational cusps with multiplicity $p + 1$, so act on that class by $p + 1$ (the
+  theorem of Manin and Drinfeld covers every cuspidal divisor class of degree zero, but at nonsquarefree level not all
+  cusps are rational, and for those the same argument needs $p \equiv 1 \pmod N$);
+- the step of Manin and Drinfeld that turns this into finite order: for $p \nmid N$, the endomorphism $T_p - (p + 1)$ of
+  $J_0(N)$ is an isogeny, that is, has finite kernel, which then contains the class of $(0) - (\infty)$. Its action on the
+  cotangent space of $J_0(N)$ at the origin, the space $S_2(\Gamma_0(N))$ of differentials $f(z)\,dz$, has the
+  eigenvalues $\lambda - (p + 1)$ for the eigenvalues $\lambda$ of $T_p$, which are nonzero as
+  $\lvert \lambda \rvert \le 2\sqrt{p} < p + 1$ by the [Ramanujan bound](../../modular-forms-q-series/modular-forms/hecke-eigenvalues-of-weight-two-normalized-eigen/ramanujan-bound-for-weight-two-hecke-eigenvalues.md)
+  (Eichler–Shimura with the Hasse–Weil bound); an endomorphism of an abelian variety that is invertible on the
+  tangent space has finite kernel (worked out here; Darmon uses $T_p - (p + 1)$ in this way in the proof of Theorem 2.20,
+  p. 24, citing Manin);
+
 ## Sources
 
 - J. E. Cremona, *Algorithms for Modular Elliptic Curves*, 2nd ed., Cambridge University Press, 1997; online
