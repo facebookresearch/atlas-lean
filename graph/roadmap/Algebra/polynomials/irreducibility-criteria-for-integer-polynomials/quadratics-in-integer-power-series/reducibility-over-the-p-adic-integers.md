@@ -15,9 +15,12 @@ Then $f$ is reducible in $\mathbb Z[[X]]$ **if and only if** it is reducible in 
 ## Proof depends on
 
 - The coefficient of $X^k$ in a product of two formal series is $\sum_{i=0}^k a_i b_{k-i}$ (`PowerSeries.coeff_mul` at the Mathlib pin). Birmajer–Gil–Weiner use these equations to construct integer factors in Proposition 3.1(i), pp. 5–6.
-- [Approximations as sums of p-adic digits](../../../../NumberTheory/p-adic-numbers/p-adic-expansions/appr-eq-sum-padic-digit.md), for an integer representative of a $p$-adic root modulo $p^m$ in Proposition 3.1(i), p. 6. Bézout's identity (`Int.gcd_eq_gcd_ab`) solves the ensuing integer linear equations with coprime coefficients.
+- [Approximations as sums of p-adic digits](../../../../NumberTheory/p-adic-numbers/p-adic-expansions/appr-eq-sum-padic-digit.md), for an integer representative of a $p$-adic root modulo $p^m$ in Proposition 3.1(i), p. 6.
+- [Bézout’s identity for a greatest common divisor](../../../../RingTheory/factorization-domains/euclidean-domains/bezout.md), over $\mathbb Z$, for solvability of the coprime linear equations in the coefficient recursion (v1, Proposition 3.1(i), p. 6).
 - Birmajer–Gil–Weiner, Theorem 3.11, p. 10: for odd $p$, Propositions 3.1–3.2 compare the $p$-adic discriminant test with the coefficient equations for integer series factors.
+- [Units of $\mathbb{Z}_p$ with square residues are squares, for odd $p$](../../../../NumberTheory/p-adic-numbers/hilbert-symbol/odd-formula/is-square-of-is-square-to-zmod.md), for the unit part of the discriminant in the odd-prime comparison (v1, Proposition 3.1(i), p. 5; Theorem 3.11, p. 10).
 - Birmajer–Gil–Weiner, Theorem 4.5, p. 14: for $p=2$, Propositions 4.1–4.4 supply the separate comparison using the square conditions in $\mathbb Z_2$.
+- [Squares among the units of $\mathbb{Z}_2$](../../../../NumberTheory/p-adic-numbers/hilbert-symbol/two-formula/is-square-unit-iff-to-zmod-pow-three-eq.md), for the congruence modulo $8$ used in the dyadic comparison (v1, Propositions 4.1–4.4, pp. 11–14; Theorem 4.5, p. 14).
 
 ## Expansion
 
