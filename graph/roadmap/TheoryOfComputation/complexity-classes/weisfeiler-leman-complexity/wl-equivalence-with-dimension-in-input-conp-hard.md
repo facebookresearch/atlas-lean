@@ -1,6 +1,6 @@
 # Weisfeiler–Leman equivalence with the dimension in the input is coNP-hard
 
-The problem of deciding, given finite simple uncolored graphs $G$ and $H$ and a natural number $k\ge1$, whether $G$ and $H$ are [Weisfeiler–Leman equivalent](equivalent.md) in dimension $k$ is [coNP](../the-classes-p-np-and-conp/co-np.md)-hard under [polynomial-time many-one reductions](../../np-completeness/cook-levin/binary-encoding-of-cnf-formulas/poly-many-one-red.md): every decision problem in coNP has a polynomial-time many-one reduction to it. In dimension $1$ the equivalence compares colour refinement from uniform initial colours, and in dimension $k\ge2$ it compares the histograms of $k$-tuple colors at every round, as on the linked page.
+The problem of deciding, given finite simple uncolored graphs $G$ and $H$ and a natural number $k\ge1$, whether $G$ and $H$ are [Weisfeiler–Leman equivalent](equivalent.md) in dimension $k$ is [coNP](../the-classes-p-np-and-conp/co-np.md)-hard under [polynomial-time many-one reductions](../../np-completeness/cook-levin/binary-encoding-of-cnf-formulas/poly-many-one-red.md): every decision problem in coNP has a polynomial-time many-one reduction to it. In dimension $1$ the equivalence compares color refinement from uniform initial colors, and in dimension $k\ge2$ it compares the histograms of $k$-tuple colors at every round, as on the linked page.
 
 ## Depends on
 
