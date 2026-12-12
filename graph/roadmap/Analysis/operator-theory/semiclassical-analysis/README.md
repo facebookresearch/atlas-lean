@@ -20,3 +20,4 @@ Semiclassical symbol classes and Weyl quantization, Moyal commutator calculus, s
 - [Meromorphic continuation of the cutoff resolvent](meromorphic-continuation-of-cutoff-resolvent.md)
 - [Scattering resonances and resonance multiplicity](scattering-resonances-and-multiplicity.md)
 - [Semiclassical resonance-free regions and fractal Weyl laws](resonance-free-strips-and-fractal-weyl-laws.md)
+- [Dirichlet and Neumann counts on boxes](dirichlet-and-neumann-counts-on-boxes/README.md)
