@@ -9,7 +9,7 @@ Let $P\subseteq\mathbb{R}^2$ be a finite set of $n\ge 2$ points. Assume $P$ is a
 
 ## Proof depends on
 
-- [Kelly–Moser lower bound for ordinary lines](kelly-moser-ordinary-lines-bound.md), applied to $P\setminus\{p\}$ and $P$.
+- [Kelly–Moser lower bound for ordinary lines](kelly-moser-affine-ordinary-line-bound.md), applied to $P\setminus\{p\}$ and $P$.
 
 ## Expansion
 

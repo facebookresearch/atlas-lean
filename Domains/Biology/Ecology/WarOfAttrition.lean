@@ -127,16 +127,19 @@ private lemma integral_Ioc_eq_intervalIntegral_of_eqOn_Ioo {m : ℝ} (hm : 0 ≤
   rw [integral_Ioc_eq_integral_Ioo, setIntegral_congr_fun measurableSet_Ioo heq,
     ← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le hm]
 
+/-- The derivative of `t ↦ exp (-(v⁻¹ * t))` at `x` is `exp (-(v⁻¹ * x)) * (-v⁻¹)`. -/
+private lemma hasDerivAt_exp_neg_inv_mul (v x : ℝ) :
+    HasDerivAt (fun t : ℝ => Real.exp (-(v⁻¹ * t))) (Real.exp (-(v⁻¹ * x)) * (-v⁻¹)) x := by
+  have h : HasDerivAt (fun t : ℝ => -(-Real.exp (-(v⁻¹ * t))))
+      (-(v⁻¹ * Real.exp (-(v⁻¹ * x)))) x :=
+    (ProbabilityTheory.hasDerivAt_neg_exp_mul_exp (r := v⁻¹) (x := x)).neg
+  simpa only [neg_neg, neg_mul, mul_neg, mul_comm] using h
+
 private lemma hasDerivAt_against_anti {v : ℝ} (hv : 0 < v) (x : ℝ) :
     HasDerivAt (fun t : ℝ => t * Real.exp (-(v⁻¹ * t)))
       ((v⁻¹ * Real.exp (-(v⁻¹ * x))) * (v - x)) x := by
   have h1 : HasDerivAt (fun t : ℝ => t) 1 x := hasDerivAt_id' x
-  have h2 : HasDerivAt (fun t : ℝ => Real.exp (-(v⁻¹ * t)))
-      (Real.exp (-(v⁻¹ * x)) * (-v⁻¹)) x := by
-    have hlin : HasDerivAt (fun t : ℝ => -(v⁻¹ * t)) (-v⁻¹) x := by
-      simpa only [mul_one, neg_mul] using (hasDerivAt_id' x).const_mul (-v⁻¹)
-    simpa only [mul_comm] using hlin.exp
-  convert h1.mul h2 using 1
+  convert h1.mul (hasDerivAt_exp_neg_inv_mul v x) using 1
   field_simp [hv.ne']
   ring
 
@@ -144,14 +147,37 @@ private lemma hasDerivAt_of_anti {v : ℝ} (hv : 0 < v) (x : ℝ) :
     HasDerivAt (fun t : ℝ => (t + v) * Real.exp (-(v⁻¹ * t)))
       ((v⁻¹ * Real.exp (-(v⁻¹ * x))) * (-x)) x := by
   have h1 : HasDerivAt (fun t : ℝ => t + v) 1 x := (hasDerivAt_id' x).add_const v
-  have h2 : HasDerivAt (fun t : ℝ => Real.exp (-(v⁻¹ * t)))
-      (Real.exp (-(v⁻¹ * x)) * (-v⁻¹)) x := by
-    have hlin : HasDerivAt (fun t : ℝ => -(v⁻¹ * t)) (-v⁻¹) x := by
-      simpa only [mul_one, neg_mul] using (hasDerivAt_id' x).const_mul (-v⁻¹)
-    simpa only [mul_comm] using hlin.exp
-  convert h1.mul h2 using 1
+  convert h1.mul (hasDerivAt_exp_neg_inv_mul v x) using 1
   field_simp [hv.ne']
   ring
+
+/-- **Integral of a piecewise function against `expMeasure r`.** For `r > 0` and `m ≥ 0`, let `f`
+agree on `(0, m)` with a continuous `g` and equal the constant `c` on `(m, ∞)`. If `F` has
+derivative `r * exp (-(r * x)) * g x` at every `x`, then
+`∫ f ∂(expMeasure r) = F m - F 0 + c * exp (-(r * m))`. -/
+private lemma integral_expMeasure_piecewise {r : ℝ} (hr : 0 < r) {m : ℝ} (hm : 0 ≤ m)
+    {f g F : ℝ → ℝ} (c : ℝ) (hg : Continuous g)
+    (hF : ∀ x, HasDerivAt F ((r * Real.exp (-(r * x))) * g x) x)
+    (hIoo : ∀ x ∈ Ioo 0 m, f x = g x) (hIoi : ∀ x ∈ Ioi m, f x = c) :
+    ∫ x, f x ∂(ProbabilityTheory.expMeasure r) = F m - F 0 + c * Real.exp (-(r * m)) := by
+  rw [integral_expMeasure hr]
+  have hdens_cont : Continuous fun x => (r * Real.exp (-(r * x))) * g x := by fun_prop
+  have heq_Ioo : ∀ x ∈ Ioo 0 m,
+      (r * Real.exp (-(r * x))) * f x = (r * Real.exp (-(r * x))) * g x :=
+    fun x hx => by rw [hIoo x hx]
+  have heq_Ioi : ∀ x ∈ Ioi m,
+      (r * Real.exp (-(r * x))) * f x = (r * Real.exp (-(r * x))) * c :=
+    fun x hx => by rw [hIoi x hx]
+  have hint_Ioc : IntegrableOn (fun x => (r * Real.exp (-(r * x))) * f x) (Ioc 0 m) :=
+    integrableOn_Ioc_of_eqOn_Ioo hdens_cont heq_Ioo
+  have hint_Ioi : IntegrableOn (fun x => (r * Real.exp (-(r * x))) * f x) (Ioi m) :=
+    (integrableOn_exp_tail hr m c).congr_fun (fun x hx => (heq_Ioi x hx).symm) measurableSet_Ioi
+  rw [← Ioc_union_Ioi_eq_Ioi hm,
+    setIntegral_union Ioc_disjoint_Ioi_same measurableSet_Ioi hint_Ioc hint_Ioi,
+    integral_Ioc_eq_intervalIntegral_of_eqOn_Ioo hm heq_Ioo,
+    intervalIntegral.integral_eq_sub_of_hasDerivAt (fun x _ => hF x)
+      (hdens_cont.intervalIntegrable 0 m),
+    setIntegral_congr_fun measurableSet_Ioi heq_Ioi, integral_exp_tail hr m c]
 
 /-- **No pure ESS** (Maynard Smith 1974, §3): for every resource value `v > 0` and pure strategy
 `m ≥ 0`, there is a pure mutant `m' ≥ 0` with `m' ≠ m` that earns strictly more against `m` than
@@ -173,37 +199,17 @@ Source: Maynard Smith (1974), §3. -/
 theorem payoffAgainst_exponential (v : ℝ) (hv : 0 < v) :
     ∀ m : ℝ, 0 ≤ m → payoffAgainst v m (exponentialStrategy v) = 0 := by
   intro m hm
-  have hr : 0 < v⁻¹ := inv_pos.mpr hv
-  rw [payoffAgainst, exponentialStrategy, integral_expMeasure hr]
-  let g1 : ℝ → ℝ := fun x => (v⁻¹ * Real.exp (-(v⁻¹ * x))) * (v - x)
-  let g2 : ℝ → ℝ := fun x => (v⁻¹ * Real.exp (-(v⁻¹ * x))) * (-m)
-  have hg1_cont : Continuous g1 := by fun_prop
-  have heq_Ioo : ∀ x ∈ Ioo 0 m, (v⁻¹ * Real.exp (-(v⁻¹ * x))) * payoff v m x = g1 x := by
+  have heq_Ioo : ∀ x ∈ Ioo 0 m, payoff v m x = v - x := by
     intro x hx
-    simp only [g1, payoff, hx.2, ↓reduceIte]
-  have heq_Ioi : ∀ x ∈ Ioi m, (v⁻¹ * Real.exp (-(v⁻¹ * x))) * payoff v m x = g2 x := by
+    simp only [payoff, hx.2, ↓reduceIte]
+  have heq_Ioi : ∀ x ∈ Ioi m, payoff v m x = -m := by
     intro x hx
     have hnot : ¬ x < m := not_lt.mpr (le_of_lt hx)
-    simp only [g2, payoff, hnot, mem_Ioi.mp hx, ↓reduceIte]
-  have hint_Ioc : IntegrableOn (fun x => (v⁻¹ * Real.exp (-(v⁻¹ * x))) * payoff v m x)
-      (Ioc 0 m) :=
-    integrableOn_Ioc_of_eqOn_Ioo hg1_cont heq_Ioo
-  have hint_Ioi : IntegrableOn (fun x => (v⁻¹ * Real.exp (-(v⁻¹ * x))) * payoff v m x)
-      (Ioi m) :=
-    (integrableOn_exp_tail hr m (-m)).congr_fun (fun x hx => (heq_Ioi x hx).symm) measurableSet_Ioi
-  rw [← Ioc_union_Ioi_eq_Ioi hm,
-    setIntegral_union Ioc_disjoint_Ioi_same measurableSet_Ioi hint_Ioc hint_Ioi]
-  have hIoc_val : ∫ x in Ioc 0 m, (v⁻¹ * Real.exp (-(v⁻¹ * x))) * payoff v m x =
-      m * Real.exp (-(v⁻¹ * m)) := by
-    rw [integral_Ioc_eq_intervalIntegral_of_eqOn_Ioo hm heq_Ioo,
-      intervalIntegral.integral_eq_sub_of_hasDerivAt (fun x _ => hasDerivAt_against_anti hv x)
-        (hg1_cont.intervalIntegrable 0 m)]
-    simp
-  have hIoi_val : ∫ x in Ioi m, (v⁻¹ * Real.exp (-(v⁻¹ * x))) * payoff v m x =
-      (-m) * Real.exp (-(v⁻¹ * m)) := by
-    rw [setIntegral_congr_fun measurableSet_Ioi heq_Ioi]
-    exact integral_exp_tail hr m (-m)
-  rw [hIoc_val, hIoi_val]
+    simp only [payoff, hnot, mem_Ioi.mp hx, ↓reduceIte]
+  rw [payoffAgainst, exponentialStrategy,
+    integral_expMeasure_piecewise (inv_pos.mpr hv) hm (g := fun x => v - x)
+      (F := fun t => t * Real.exp (-(v⁻¹ * t))) (-m) (by fun_prop) (hasDerivAt_against_anti hv)
+      heq_Ioo heq_Ioi]
   ring
 
 /-- **Stability against pure mutants** (Maynard Smith 1974, §3): for every resource value `v > 0`
@@ -219,37 +225,18 @@ theorem stable_against_pure (v : ℝ) (hv : 0 < v) (m : ℝ) (hm : 0 < m) :
     simp [payoff]
   have hpayoff_of : payoffOf v (exponentialStrategy v) m =
       2 * v * Real.exp (-(v⁻¹ * m)) - v := by
-    rw [payoffOf, exponentialStrategy, integral_expMeasure hr]
-    let g1 : ℝ → ℝ := fun x => (v⁻¹ * Real.exp (-(v⁻¹ * x))) * (-x)
-    let g2 : ℝ → ℝ := fun x => (v⁻¹ * Real.exp (-(v⁻¹ * x))) * (v - m)
-    have hg1_cont : Continuous g1 := by fun_prop
-    have heq_Ioo : ∀ x ∈ Ioo 0 m, (v⁻¹ * Real.exp (-(v⁻¹ * x))) * payoff v x m = g1 x := by
+    have heq_Ioo : ∀ x ∈ Ioo 0 m, payoff v x m = -x := by
       intro x hx
       have hnot : ¬ m < x := not_lt.mpr (le_of_lt hx.2)
-      simp only [g1, payoff, hnot, hx.2, ↓reduceIte]
-    have heq_Ioi : ∀ x ∈ Ioi m, (v⁻¹ * Real.exp (-(v⁻¹ * x))) * payoff v x m = g2 x := by
+      simp only [payoff, hnot, hx.2, ↓reduceIte]
+    have heq_Ioi : ∀ x ∈ Ioi m, payoff v x m = v - m := by
       intro x hx
-      simp only [g2, payoff, mem_Ioi.mp hx, ↓reduceIte]
-    have hint_Ioc : IntegrableOn (fun x => (v⁻¹ * Real.exp (-(v⁻¹ * x))) * payoff v x m)
-        (Ioc 0 m) :=
-      integrableOn_Ioc_of_eqOn_Ioo hg1_cont heq_Ioo
-    have hint_Ioi : IntegrableOn (fun x => (v⁻¹ * Real.exp (-(v⁻¹ * x))) * payoff v x m)
-        (Ioi m) :=
-      (integrableOn_exp_tail hr m (v - m)).congr_fun
-        (fun x hx => (heq_Ioi x hx).symm) measurableSet_Ioi
-    rw [← Ioc_union_Ioi_eq_Ioi hm.le,
-      setIntegral_union Ioc_disjoint_Ioi_same measurableSet_Ioi hint_Ioc hint_Ioi]
-    have hIoc_val : ∫ x in Ioc 0 m, (v⁻¹ * Real.exp (-(v⁻¹ * x))) * payoff v x m =
-        (m + v) * Real.exp (-(v⁻¹ * m)) - v := by
-      rw [integral_Ioc_eq_intervalIntegral_of_eqOn_Ioo hm.le heq_Ioo,
-        intervalIntegral.integral_eq_sub_of_hasDerivAt (fun x _ => hasDerivAt_of_anti hv x)
-          (hg1_cont.intervalIntegrable 0 m)]
-      simp
-    have hIoi_val : ∫ x in Ioi m, (v⁻¹ * Real.exp (-(v⁻¹ * x))) * payoff v x m =
-        (v - m) * Real.exp (-(v⁻¹ * m)) := by
-      rw [setIntegral_congr_fun measurableSet_Ioi heq_Ioi]
-      exact integral_exp_tail hr m (v - m)
-    rw [hIoc_val, hIoi_val]
+      simp only [payoff, mem_Ioi.mp hx, ↓reduceIte]
+    rw [payoffOf, exponentialStrategy,
+      integral_expMeasure_piecewise hr hm.le (g := fun x => -x)
+        (F := fun t => (t + v) * Real.exp (-(v⁻¹ * t))) (v - m) (by fun_prop)
+        (hasDerivAt_of_anti hv) heq_Ioo heq_Ioi]
+    simp
     ring
   rw [hpayoff_mm, hpayoff_of]
   let u : ℝ := v⁻¹ * m
