@@ -43,7 +43,7 @@ example : calibratedPrevalence θ₁ 1 (25 / 24) = 1 / 2 := by
 example : calibratedImportation θ₁ 1 (25 / 24) (3 / 25) = 1 / 4 := by
   norm_num [calibratedImportation, calibratedPrevalence, θ₁]
 
--- The equilibrium's transmission rate is a root of the cubic, checked directly.
+-- The equilibrium's transmission rate is a root of the polynomial, checked directly.
 example : (calibrationPoly θ₁ (1 / 2) (1 / 4)).eval (5 / 3) = 0 := by
   norm_num [calibrationPoly, θ₁]
 
@@ -86,10 +86,10 @@ example : (calibrationPoly θ₃ 2 (-2)).eval (1 / 2) = 0 ∧
     (calibrationPoly θ₃ 2 (-2)).eval 1 = 0 := by
   norm_num [calibrationPoly, θ₃]
 
-/-! ### The sign conditions on $\gamma_L$, $f$ and $\alpha\beta$ are needed
+/-! ### The sign conditions on $\gamma_L$, $f$, $\beta$ and $\alpha$ are needed
 
-With $\rho = 1$, $p = 0$ (so $\delta = 0$) and $I^* = 1/4$, the cubic has two positive roots in
-each case below. -/
+With $\rho = 1$ and $p = 0$ (so $\delta = 0$), the polynomial has two positive roots in each
+case below. -/
 
 -- $r = 1$, $\gamma_L = -1/2$, $f = \alpha = \beta = 0$, $h = 1/4$: roots $2$ and $4/3$.
 example : calibratedPrevalence ⟨1, -1 / 2, 0, 0, 0⟩ 1 (1 / 4) = 1 / 4 ∧
@@ -110,11 +110,18 @@ example : calibratedPrevalence ⟨2, 0, 1 / 2, 3 / 4, -1⟩ 1 2 = 1 / 4 ∧
     (calibrationPoly ⟨2, 0, 1 / 2, 3 / 4, -1⟩ (1 / 4) 0).eval (8 / 3) = 0 := by
   norm_num [calibratedPrevalence, calibrationPoly]
 
-/-! ### Uniqueness fails for nonnegative rates without sign conditions on the state
+-- $r = 3$, $\gamma_L = 0$, $f = 1/2$, $\alpha = -1/2$, $\beta = 1$, $h = 1$ (so $I^* = 1/2$):
+-- roots $1$ and $2$.
+example : calibratedPrevalence ⟨3, 0, 1 / 2, -1 / 2, 1⟩ 1 1 = 1 / 2 ∧
+    (calibrationPoly ⟨3, 0, 1 / 2, -1 / 2, 1⟩ (1 / 2) 0).eval 1 = 0 ∧
+    (calibrationPoly ⟨3, 0, 1 / 2, -1 / 2, 1⟩ (1 / 2) 0).eval 2 = 0 := by
+  norm_num [calibratedPrevalence, calibrationPoly]
+
+/-! ### Uniqueness over nonnegative rates needs nonnegative states
 
 With $r = f = \rho = 1$, $\gamma_L = \alpha = \beta = 0$, $h = 3/4$ and $p = 0$, both
-$\lambda = 0$ with the state $(3/4, 0, 3/4, -1/2)$ and $\lambda = 8/3$ with the state
-$(3/4, 0, 1/4, 0)$ are calibrated equilibria. -/
+$\lambda = 0$ with the state $(3/4, 0, 3/4, -1/2)$, where $S_0 < 0$, and $\lambda = 8/3$ with the
+state $(3/4, 0, 1/4, 0)$ are calibrated equilibria. -/
 
 private noncomputable def θ₄ : Params := ⟨1, 0, 1, 0, 0⟩
 
@@ -133,6 +140,40 @@ example : IsCalibratedEquilibrium θ₄ 1 (3 / 4) 0 (8 / 3) 0 ⟨3 / 4, 0, 1 / 4
   total_eq_one := by norm_num [State.total]
   observedIncidence_eq := by norm_num [observedIncidence, force, State.infected, θ₄]
   imported_eq := by norm_num
+
+/-! ### A calibrated equilibrium with transmission rate $0$ and positive proportions
+
+With $r = \gamma_L = f = 1$, $\alpha = \beta = \rho = 1/2$ and $\delta = 1$, the state
+$(12, 6, 7, 22)/47$ is an equilibrium at $\lambda = 0$, with $h = 18/47$ and $p = 29/36$. -/
+
+private noncomputable def θ₅ : Params := ⟨1, 1, 1, 1 / 2, 1 / 2⟩
+
+example : IsCalibratedEquilibrium θ₅ (1 / 2) (18 / 47) (29 / 36) 0 1
+    ⟨12 / 47, 6 / 47, 7 / 47, 22 / 47⟩ where
+  isEquilibrium := by
+    simp only [IsEquilibrium, field, force, State.infected, θ₅, State.mk.injEq]
+    norm_num
+  total_eq_one := by norm_num [State.total]
+  observedIncidence_eq := by norm_num [observedIncidence, force, State.infected, θ₅]
+  imported_eq := by norm_num [State.infected]
+
+/-! ### The uniqueness of the calibrated rate follows from the two clauses of Theorem 1 -/
+
+example (θ : Params) {ρ h p : ℝ} (hr : 0 < θ.r) (hα : θ.α < 1) (hf : 0 ≤ θ.f) (hh : 0 < h)
+    (hhρ : h < ρ * θ.r / (1 - θ.α))
+    (hP₁ : ((calibrationPoly θ (calibratedPrevalence θ ρ h)
+      (calibratedImportation θ ρ h p)).roots.filter (0 < ·)).card ≤ 1)
+    (hP₂ : 2 ≤ ((calibrationPoly θ (calibratedPrevalence θ ρ h)
+        (calibratedImportation θ ρ h p)).roots.filter (0 ≤ ·)).card →
+      θ.α * θ.β * θ.f = 0 ∧ θ.γL = 0 ∧ calibratedImportation θ ρ h p = 0) :
+    ∀ (lam₁ lam₂ δ₁ δ₂ : ℝ) (x₁ x₂ : State), IsCalibratedEquilibrium θ ρ h p lam₁ δ₁ x₁ →
+      IsCalibratedEquilibrium θ ρ h p lam₂ δ₂ x₂ →
+        (0 ≤ lam₁ → 0 ≤ lam₂ → x₁.Nonneg → x₂.Nonneg → lam₁ = lam₂) ∧
+          (0 < lam₁ → 0 < lam₂ → lam₁ = lam₂) :=
+  fun _ _ _ _ _ _ h₁ h₂ =>
+    ⟨fun hl₁ hl₂ hx₁ hx₂ =>
+      h₁.lam_eq_of_nonneg hr hα hf hh hhρ hP₁ hP₂ h₂ hl₁ hl₂ hx₁.2.2.2 hx₂.2.2.2,
+      fun hl₁ hl₂ => h₁.lam_eq_of_pos hr hα hh hhρ hP₁ h₂ hl₁ hl₂⟩
 
 /-! ### The next-generation matrices linearize the model at the disease-free state
 
