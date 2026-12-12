@@ -8,6 +8,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Biology.StatisticalGenetics.SumHer
+public import Mathlib.Probability.Distributions.Gaussian.Real
+public import Mathlib.Probability.Moments.Variance
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 
@@ -43,6 +45,7 @@ on the page.
 * `ridgeVariance`, `boltVariances`, `boltWeights`, `bayesRVariances`, `bayesRWeights`,
   `bayesRScale`: the per-family variances and weights.
 * `mixtureSecondMoment`: the second moment `∑ i, w i * v i` of a centred Gaussian mixture.
+* `boltPrior`, `bayesRPrior`: the two- and four-component mixtures as measures.
 
 ## Main results
 
@@ -52,6 +55,13 @@ on the page.
 * `bolt_half_eq_ridge`: the ridge prior is the Bolt prior at `p = f² = 1/2`.
 * `relativeShrinkage`: all three variances scale linearly in `e j`, so their ratios between
   SNPs are the ratios of the `e j`.
+* `ridgePrior_variance`, `boltPrior_variance`, `bayesRPrior_variance`: the three priors, as
+  actual measures, have second moment `e j` — the Gaussian second moment is its variance and
+  the mixtures integrate componentwise.
+
+Everything the page states about the priors is proved here; there is no wanted statement. The
+page's fitting procedures are algorithmic and carry no mathematical statement, as the note
+above records.
 
 ## References
 
@@ -192,5 +202,116 @@ Methods ("New prediction tools"), the remark that the GCTA Model recovers the st
 tools. -/
 theorem ridgeVariance_const {m : ℕ} (v c : ℝ) (j : Fin m) :
     ridgeVariance v (fun _ => c) j = v * c := rfl
+
+/-! ### The priors as laws -/
+
+/-- **The second moment of a centred Gaussian** is its variance. -/
+theorem integral_sq_gaussianReal (v : NNReal) :
+    ∫ x : ℝ, x ^ 2 ∂(ProbabilityTheory.gaussianReal 0 v) = (v : ℝ) := by
+  have hm : MeasureTheory.MemLp id 2 (ProbabilityTheory.gaussianReal 0 v) :=
+    ProbabilityTheory.memLp_id_gaussianReal' 2 (by simp)
+  have hvar := ProbabilityTheory.variance_id_gaussianReal (μ := 0) (v := v)
+  rw [ProbabilityTheory.variance_eq_sub hm] at hvar
+  simp only [Pi.pow_apply, id_eq, ProbabilityTheory.integral_id_gaussianReal] at hvar
+  simpa using hvar
+
+/-- The square is integrable against a centred Gaussian. -/
+private theorem integrable_sq_gaussianReal (v : NNReal) :
+    MeasureTheory.Integrable (fun x : ℝ => x ^ 2)
+      (ProbabilityTheory.gaussianReal 0 v) := by
+  have hm : MeasureTheory.MemLp id 2 (ProbabilityTheory.gaussianReal 0 v) :=
+    ProbabilityTheory.memLp_id_gaussianReal' 2 (by simp)
+  simpa [← MeasureTheory.memLp_one_iff_integrable] using hm.integrable_sq
+
+/-- **The ridge prior is the centred Gaussian of variance `v · e j`**, whose second moment is
+`ridgeVariance v e j`.
+
+Source: Q. Zhang, F. Privé, B. Vilhjálmsson and D. Speed, *Nat. Commun.* 12 (2021), 4192,
+Methods ("New prediction tools"), equation (1). -/
+theorem ridgePrior_variance {m : ℕ} {v : ℝ} (e : Fin m → ℝ) (j : Fin m) (σ2 : NNReal)
+    (hσ2 : (σ2 : ℝ) = ridgeVariance v e j) :
+    ∫ x : ℝ, x ^ 2 ∂(ProbabilityTheory.gaussianReal 0 σ2) = ridgeVariance v e j := by
+  rw [integral_sq_gaussianReal, hσ2]
+
+/-- **The Bolt prior**: the two-Gaussian mixture with weights `p`, `1 − p` and the component
+variances of `boltVariances`.
+
+Source: Q. Zhang, F. Privé, B. Vilhjálmsson and D. Speed, *Nat. Commun.* 12 (2021), 4192,
+Methods ("New prediction tools"), equation (1). -/
+noncomputable def boltPrior (p : ℝ) (σ0 σ1 : NNReal) : MeasureTheory.Measure ℝ :=
+  (ENNReal.ofReal p) • ProbabilityTheory.gaussianReal 0 σ0 +
+    (ENNReal.ofReal (1 - p)) • ProbabilityTheory.gaussianReal 0 σ1
+
+/-- **The Bolt prior's second moment is `e j`**: it is the mixture second moment the
+weights and variances give, which `bolt_secondMoment` computes.
+
+Source: Q. Zhang, F. Privé, B. Vilhjálmsson and D. Speed, *Nat. Commun.* 12 (2021), 4192,
+Methods ("New prediction tools"), equation (1). -/
+theorem boltPrior_variance {m : ℕ} {p f2 : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (hpne : p ≠ 0)
+    (hp1ne : p ≠ 1) (e : Fin m → ℝ) (j : Fin m) (σ0 σ1 : NNReal)
+    (hσ0 : (σ0 : ℝ) = boltVariances p f2 e j 0)
+    (hσ1 : (σ1 : ℝ) = boltVariances p f2 e j 1) :
+    ∫ x : ℝ, x ^ 2 ∂(boltPrior p σ0 σ1) = e j := by
+  have h1p : (0 : ℝ) ≤ 1 - p := by linarith
+  have hs0 := (integrable_sq_gaussianReal σ0).smul_measure
+    (show ENNReal.ofReal p ≠ ⊤ by simp)
+  have hs1 := (integrable_sq_gaussianReal σ1).smul_measure
+    (show ENNReal.ofReal (1 - p) ≠ ⊤ by simp)
+  rw [boltPrior, MeasureTheory.integral_add_measure hs0 hs1,
+    MeasureTheory.integral_smul_measure, MeasureTheory.integral_smul_measure,
+    integral_sq_gaussianReal, integral_sq_gaussianReal, smul_eq_mul, smul_eq_mul,
+    ENNReal.toReal_ofReal hp0, ENNReal.toReal_ofReal h1p, hσ0, hσ1]
+  have hmix := bolt_secondMoment (p := p) (f2 := f2) hpne hp1ne e j
+  rw [mixtureSecondMoment, boltWeights, Fin.sum_univ_two] at hmix
+  simpa using hmix
+
+/-- **The BayesR prior**: the four-component mixture of a point mass at `0` and three centred
+Gaussians, with weights `π`.
+
+Source: Q. Zhang, F. Privé, B. Vilhjálmsson and D. Speed, *Nat. Commun.* 12 (2021), 4192,
+Methods ("New prediction tools"), equation (4). -/
+noncomputable def bayesRPrior (π : Fin 4 → ℝ) (σ1 σ2 σ3 : NNReal) :
+    MeasureTheory.Measure ℝ :=
+  (ENNReal.ofReal (π 0)) • MeasureTheory.Measure.dirac 0 +
+    ((ENNReal.ofReal (π 1)) • ProbabilityTheory.gaussianReal 0 σ1 +
+      ((ENNReal.ofReal (π 2)) • ProbabilityTheory.gaussianReal 0 σ2 +
+        (ENNReal.ofReal (π 3)) • ProbabilityTheory.gaussianReal 0 σ3))
+
+/-- **The BayesR prior's second moment is `e j`**, the value `bayesR_secondMoment` computes:
+the point mass contributes nothing and the three Gaussians contribute their variances.
+
+Source: Q. Zhang, F. Privé, B. Vilhjálmsson and D. Speed, *Nat. Commun.* 12 (2021), 4192,
+Methods ("New prediction tools"), equation (4). -/
+theorem bayesRPrior_variance {m : ℕ} {π : Fin 4 → ℝ} (hπ0 : ∀ i, 0 ≤ π i)
+    (hπ : π 1 / 100 + π 2 / 10 + π 3 ≠ 0) (e : Fin m → ℝ) (j : Fin m)
+    (σ1 σ2 σ3 : NNReal)
+    (hσ1 : (σ1 : ℝ) = bayesRVariances π e j 1)
+    (hσ2 : (σ2 : ℝ) = bayesRVariances π e j 2)
+    (hσ3 : (σ3 : ℝ) = bayesRVariances π e j 3) :
+    ∫ x : ℝ, x ^ 2 ∂(bayesRPrior π σ1 σ2 σ3) = e j := by
+  have hd : MeasureTheory.Integrable (fun x : ℝ => x ^ 2)
+      ((ENNReal.ofReal (π 0)) • MeasureTheory.Measure.dirac (0 : ℝ)) :=
+    (MeasureTheory.integrable_dirac (f := fun x : ℝ => x ^ 2) (a := (0:ℝ))
+      (by simp)).smul_measure (by simp)
+  have hs : ∀ (c : ℝ) (σ : NNReal), MeasureTheory.Integrable (fun x : ℝ => x ^ 2)
+      ((ENNReal.ofReal c) • ProbabilityTheory.gaussianReal 0 σ) := fun c σ =>
+    (integrable_sq_gaussianReal σ).smul_measure (by simp)
+  rw [bayesRPrior, MeasureTheory.integral_add_measure hd
+      (((hs (π 1) σ1).add_measure ((hs (π 2) σ2).add_measure (hs (π 3) σ3)))),
+    MeasureTheory.integral_add_measure (hs (π 1) σ1)
+      ((hs (π 2) σ2).add_measure (hs (π 3) σ3)),
+    MeasureTheory.integral_add_measure (hs (π 2) σ2) (hs (π 3) σ3)]
+  rw [MeasureTheory.integral_smul_measure, MeasureTheory.integral_smul_measure,
+    MeasureTheory.integral_smul_measure, MeasureTheory.integral_smul_measure,
+    MeasureTheory.integral_dirac, integral_sq_gaussianReal, integral_sq_gaussianReal,
+    integral_sq_gaussianReal]
+  rw [smul_eq_mul, smul_eq_mul, smul_eq_mul, smul_eq_mul,
+    ENNReal.toReal_ofReal (hπ0 1), ENNReal.toReal_ofReal (hπ0 2),
+    ENNReal.toReal_ofReal (hπ0 3), hσ1, hσ2, hσ3]
+  have hmix := bayesR_secondMoment (π := π) hπ e j
+  rw [mixtureSecondMoment, bayesRWeights, Fin.sum_univ_four] at hmix
+  simp only [bayesRVariances, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons,
+    Matrix.cons_val_two, Matrix.cons_val_three, Matrix.tail_cons] at hmix ⊢
+  linarith [hmix]
 
 end Domains.Biology.StatisticalGenetics.HeritabilityInformedPriors
