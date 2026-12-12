@@ -11,18 +11,13 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+public import MathlibExt.InformationTheory.SpectralConcentrationMatrix
 
 @[expose] public section
 
 namespace InformationTheory
 
 open scoped BigOperators
-
-noncomputable def spectralConcentrationMatrix (N : ℕ) (W : ℝ) :
-    Matrix (Fin N) (Fin N) ℝ :=
-  fun m n => if m = n then 2 * W else
-    Real.sin (2 * Real.pi * W * ((m.val : ℝ) - (n.val : ℝ))) /
-      (Real.pi * ((m.val : ℝ) - (n.val : ℝ)))
 
 /-- **Slepian discrete prolate spheroidal sequences (DPSS)**, or Slepian tapers.
 For `N ≥ 1` and `0 < W < 1/2`, these are a complete real orthonormal eigenbasis
