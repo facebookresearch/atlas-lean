@@ -13,11 +13,13 @@ Let $G$ be an unrestricted grammar with finite nonterminal alphabet $V$, finite 
 
 - [Acceptance by a nondeterministic two-tape machine](nondeterministic-two-tape-acceptance.md)
 - [Acceptance of a word by a one-tape Turing machine](turing-machine-word-acceptance.md)
-- [Searching for an unrestricted grammar derivation on two tapes](two-tape-derivation-search.md)
+- [One rewriting step of a grammar](../context-sensitive-grammars/rewrites.md)
 
 ## Expansion
 
-Proposition 6 uses a nondeterministic machine with two tapes. To conclude recognizability in the [ordinary one-tape model](turing-machine-word-acceptance.md), the simulation must preserve the existence of an accepting run on each input. Lecture 19 gives the grammar search but does not give this change of machine model.
+Proposition 6 sketches a search: keep the input on one tape and guess successive grammar rewrites on the other, starting from the start symbol. The sketch compares a terminal word with the input and rejects on a mismatch. Under the unrestricted production convention, a terminal word can itself be rewritten. The sketch therefore does not establish that the search accepts every derivable input.
+
+A proof still needs a recognizer that accepts exactly the derivable terminal words. If it uses a nondeterministic two-tape machine, it must also justify recognition in the ordinary one-tape model.
 
 ## Sources
 

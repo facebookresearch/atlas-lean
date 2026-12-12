@@ -1,6 +1,6 @@
 # Acceptance by a nondeterministic two-tape machine
 
-In the two-tape machine used for the grammar search, the input word is on the first tape and the second is a work tape. Each tape has its own head. At a step the machine reads the scanned symbols and chooses among the permitted changes of state, symbols and head positions. The word is accepted when **some** finite sequence of choices leads from the initial configuration to the accepting state. Other choices need not accept or halt.
+The first tape initially contains the input word and the second, the work tape, is blank. Both heads start at cell 1 of their respective tapes. At a step the machine reads the scanned symbols and chooses among the permitted changes of state, symbols and head positions. The word is accepted when **some** finite sequence of choices leads from the initial configuration to the accepting state. Other choices need not accept or halt.
 
 ## Depends on
 

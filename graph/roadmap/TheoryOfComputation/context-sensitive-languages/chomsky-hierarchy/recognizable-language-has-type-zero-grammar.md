@@ -11,15 +11,15 @@ Let $\Sigma$ be a finite alphabet and $L\subseteq\Sigma^*$ a recursively enumera
 ## Proof depends on
 
 - [Acceptance of a word by a Turing machine](turing-machine-word-acceptance.md)
-- [The reverse-computation grammar](reverse-computation-grammar.md)
+- [One rewriting step of a grammar](../context-sensitive-grammars/rewrites.md)
 - [Derivation in an unrestricted grammar](../context-sensitive-grammars/derives.md)
 
 ## Expansion
 
-Proposition 7 starts with a machine recognizing $L$. Its grammar guesses an accepting configuration between two markers, works backwards toward the start configuration on $w$, then erases the markers, the start state and trailing blanks to leave $w$.
+Proposition 7 sketches a grammar that guesses an accepting configuration between two markers, reverses machine steps, and erases the markers, the start state and trailing blanks. Its displayed reverse rule for a left move uses the tape symbol to the left of the head. It does not cover the first cell, where a left move leaves the head in place.
 
-The notes call for induction on the computation length in one direction and on the derivation length in the other. The remaining obligation is the correspondence in both directions: every accepting computation must be represented, including steps at the tape boundary, and every terminal derivation must give an accepting computation, not just those in which the rules were applied in the intended order. The displayed productions and the induction claim on p. 4 are the sketch, not a separate proof of those obligations.
+A proof still needs a grammar whose terminal derivations correspond to accepting computations in both directions. The induction claim at the end of the sketch does not supply the missing boundary case.
 
 ## Sources
 
-- G. Agha and M. Viswanathan, *Theory of Computation*, Illinois CS 373, Fall 2010, [Lecture 19, §1.2, Proposition 7 and its final induction claim, p. 4](https://courses.grainger.illinois.edu/cs373/fa2010/lectures/notes19.pdf#page=4).
+- G. Agha and M. Viswanathan, *Theory of Computation*, Illinois CS 373, Fall 2010, [Lecture 19, §1.2, Proposition 7 and its final induction claim, p. 4](https://courses.grainger.illinois.edu/cs373/fa2010/lectures/notes19.pdf#page=4); [Lecture 13, Definition 1, pp. 5–6](https://courses.grainger.illinois.edu/cs373/fa2010/lectures/notes13.pdf#page=6) (left moves at the first cell).
