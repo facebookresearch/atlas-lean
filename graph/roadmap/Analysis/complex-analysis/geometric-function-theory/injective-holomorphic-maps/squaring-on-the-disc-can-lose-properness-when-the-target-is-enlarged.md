@@ -5,6 +5,7 @@ Write $D=\{z\in\mathbb C:|z|<1\}$. The holomorphic map $z\mapsto z^2$ from $D$ t
 ## Depends on
 
 - [Open unit disc](../riemann-mapping-theorem/unit-disk.md): both maps have the open disc as their source; only the first has it as target.
+- [Holomorphic function](../../cauchy-theory/cauchy-riemann-equations/holomorphic-function.md): squaring is complex differentiable throughout the open disc.
 - [Compact subset](../../../../Topology/compactness/compact-subsets/compact-subset.md): compactness of the preimage is taken in the source disc.
 - [Bijective function](../../../../SetTheory/sets-functions-relations/functions-composition-and-inverses/bijective-function.md): the first map is not injective: $1/2$ and $-1/2$ have the same image.
 
@@ -16,6 +17,7 @@ Write $D=\{z\in\mathbb C:|z|<1\}$. The holomorphic map $z\mapsto z^2$ from $D$ t
 
 ## Related topics
 
+- [No proper holomorphic map from the unit disc to the complex plane](../not-exists-differentiable-on-ball-is-com.md): this gives the nonproperness assertion for every holomorphic map with the enlarged target. It does not address properness of squaring as a disc self-map.
 - [An injective holomorphic map is biholomorphic onto its image](is-biholomorphic-on-image-of-inj-on.md): injectivity gives a holomorphic inverse on the image; properness of a holomorphic self-map of the disc does not give injectivity.
 
 ## Sources
