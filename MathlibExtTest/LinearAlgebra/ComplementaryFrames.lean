@@ -36,10 +36,12 @@ example : ((diagonal.coprod horizontal).inverse ((3, 7) : ℝ × ℝ)).1 = 7 := 
       apply Prod.ext <;> simp [back, diagonal, horizontal]
   let L := (2 : ℝ) • snd ℝ ℝ ℝ
   have hL : Function.Surjective L := fun y => ⟨(0, y / 2), by simp [L]; ring⟩
-  have hLP : L ∘L horizontal = 0 := by ext x; simp [L, horizontal]
+  have hLP : L ∘L horizontal = 0 := by
+    apply ContinuousLinearMap.ext
+    intro x
+    simp [L, horizontal]
   obtain ⟨hi, hrow⟩ := inverse_comp_annihilator_of_coprod h L hL hLP
-  have he := DFunLike.congr_fun hrow ((3, 7) : ℝ × ℝ)
-  change (L ∘L diagonal).inverse (L (3, 7)) = _ at he
-  rw [← he]
-  apply hi.inverse_apply_eq.mpr
-  rfl
+  calc
+    ((diagonal.coprod horizontal).inverse ((3, 7) : ℝ × ℝ)).1 =
+        (L ∘L diagonal).inverse (L (3, 7)) := (DFunLike.congr_fun hrow (3, 7)).symm
+    _ = 7 := hi.inverse_apply_eq.mpr rfl
