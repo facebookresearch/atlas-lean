@@ -227,6 +227,58 @@ theorem IND.fdHoldsIn_pullback {I : S.Instance V} (d : IND S) (P Q : Finset (Fin
   rw [← hts p, ← hus p]
   exact hagree (d.lhs p) (Finset.mem_map_of_mem _ hp)
 
+/-- For a fixed value type, finite and unrestricted implication are equivalent when every
+premise and the conclusion are functional dependencies on the schema. Compare Abiteboul, Hull
+and Vianu, *Foundations of Databases*, §9.2, Theorem 9.2.3, p. 199; the formulation for an
+arbitrary fixed value type is derived here. -/
+theorem Dependency.finitelyImplies_iff_implies_functional
+    (F : Set (Dependency S)) (R : S.Name) (f : FD (S.Attr R))
+    (hF : ∀ d ∈ F, ∃ Q : S.Name, ∃ g : FD (S.Attr Q), d = .functional Q g) :
+    Dependency.FinitelyImplies V F (.functional R f) ↔
+      Dependency.Implies V F (.functional R f) := by
+  classical
+  constructor
+  · intro h I hI
+    change f.HoldsIn (I R)
+    intro t ht u hu hagree a ha
+    let J : S.Instance V := fun Q =>
+      if hQR : Q = R then hQR.symm ▸ ({t, u} : Set (S.Attr R → V)) else ∅
+    have hJR : J R = {t, u} := by simp [J]
+    have hsub : ∀ Q, J Q ⊆ I Q := by
+      intro Q
+      by_cases hQR : Q = R
+      · subst Q
+        intro v hv
+        rw [hJR] at hv
+        simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hv
+        rcases hv with rfl | rfl
+        · exact ht
+        · exact hu
+      · simp [J, hQR]
+    have hfin : J.IsFinite := by
+      intro Q
+      by_cases hQR : Q = R
+      · subst Q
+        rw [hJR]
+        exact (Set.finite_singleton u).insert t
+      · simp [J, hQR]
+    have hholds : ∀ d ∈ F, d.HoldsIn J := by
+      intro d hd
+      obtain ⟨Q, g, rfl⟩ := hF d hd
+      change g.HoldsIn (J Q)
+      have hg : g.HoldsIn (I Q) := hI _ hd
+      intro v hv w hw hsame b hb
+      exact hg v (hsub Q hv) w (hsub Q hw) hsame b hb
+    have hfJ : f.HoldsIn (J R) := h J hfin hholds
+    have htJ : t ∈ J R := by
+      rw [hJR]
+      exact Set.mem_insert_iff.mpr (Or.inl rfl)
+    have huJ : u ∈ J R := by
+      rw [hJR]
+      exact Set.mem_insert_iff.mpr (Or.inr (Set.mem_singleton u))
+    exact hfJ t htJ u huJ hagree a ha
+  · exact Dependency.finitelyImplies_of_implies
+
 /-! ### Over the natural numbers, finite implication is strictly weaker -/
 
 namespace FiniteImplication
