@@ -52,8 +52,8 @@ $\psi(p)(B) = p(\varphi^{-1}(B))$ for every Borel set $B \subseteq Y$, is an emb
 injective and a homeomorphism of $\mathcal P(X)$ onto its image. The separability and
 metrizability of $X$ are part of the setting; the proof does not use them.
 Source: D. P. Bertsekas and S. E. Shreve, *Stochastic Optimal Control: The Discrete Time Case*,
-Academic Press, 1978, Section 7.4, Lemma 7.10, https://web.mit.edu/dimitrib/www/soc.html (the
-version read), stated there with sequences. -/
+Academic Press, 1978, Section 7.4, Lemma 7.10 (p. 131), https://web.mit.edu/dimitrib/www/soc.html
+(the version read). -/
 theorem isEmbedding_map {X Y : Type*} [TopologicalSpace X] [_hXsep : SeparableSpace X]
     [_hXmet : MetrizableSpace X] [MeasurableSpace X] [BorelSpace X]
     [TopologicalSpace Y] [SeparableSpace Y] [MetrizableSpace Y] [MeasurableSpace Y] [BorelSpace Y]
