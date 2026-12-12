@@ -4,10 +4,9 @@ Rigid-body spatial inertia, Lie-algebraic Newton–Euler equations, Euler–Lagr
 
 ## Rigid-body and open-chain manipulator dynamics
 
-- [Spatial inertia matrix and rigid-body kinetic energy](spatial-inertia-matrix-and-rigid-body-kinetic-energy.md)
+- [Spatial inertia matrix](spatial-inertia-matrix.md)
 - [Spatial momentum](spatial-momentum.md)
-- [Kinetic energy as a quadratic form](half-dot-product-spatial-inertia-matrix.md)
-- [The spatial inertia matrix is symmetric positive definite](pos-def-spatial-inertia-matrix.md)
+- [Spatial inertia matrix and rigid-body kinetic energy](spatial-inertia-matrix-and-rigid-body-kinetic-energy.md)
 - [Spatial inertia in another body frame](spatial-inertia-in-another-body-frame.md)
 - [Lie-algebraic Newton–Euler equations of a rigid body](lie-algebraic-newton-euler-equations-of-a-rigid-body.md)
 - [Newton–Euler equations of a rigid body in another body frame](newton-euler-equations-of-a-rigid-body-in-another-body-frame.md)

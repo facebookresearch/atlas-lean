@@ -19,7 +19,8 @@ For a rigid body of mass `m` with rotational inertia tensor `I` about its center
 spatial inertia matrix in a body frame at the center of mass is the block-diagonal matrix
 `diag(I, m • 1)`, indexed by `Fin 3 ⊕ Fin 3` (angular block first, then linear). It is
 positive definite when `I` is and `m > 0`, and its quadratic form on a body twist `(ω, v)` is
-twice the kinetic energy `ω ⬝ᵥ I ω / 2 + m (v ⬝ᵥ v) / 2`.
+twice the kinetic energy `ω ⬝ᵥ I ω / 2 + m (v ⬝ᵥ v) / 2`. The single statement is
+`Mechanics.spatialInertiaMatrix_spatialMomentum_kineticEnergy`.
 
 ## References
 
@@ -56,9 +57,7 @@ def spatialMomentum (I : Matrix (Fin 3) (Fin 3) ℝ) (m : ℝ) (V : Fin 3 ⊕ Fi
     Fin 3 ⊕ Fin 3 → ℝ :=
   spatialInertiaMatrix I m *ᵥ V
 
-/-- **Kinetic energy as a quadratic form.** For a body twist `(ω, v)`, half the quadratic form
-of the spatial inertia matrix is the rigid-body kinetic energy
-`ω ⬝ᵥ I ω / 2 + m ‖v‖² / 2`, written with `v ⬝ᵥ v = ‖v‖²`. -/
+-- Half the quadratic form of `𝒢_b` on `(ω, v)` is `ω ⬝ᵥ I ω / 2 + m (v ⬝ᵥ v) / 2`.
 theorem half_dotProduct_spatialInertiaMatrix_mulVec (I : Matrix (Fin 3) (Fin 3) ℝ) (m : ℝ)
     (ω v : Fin 3 → ℝ) :
     1 / 2 * (Sum.elim ω v ⬝ᵥ spatialInertiaMatrix I m *ᵥ Sum.elim ω v) =
@@ -73,8 +72,7 @@ theorem half_dotProduct_spatialInertiaMatrix_mulVec (I : Matrix (Fin 3) (Fin 3) 
   rw [hv]
   ring
 
-/-- **The spatial inertia matrix is symmetric positive definite** when the rotational inertia
-tensor `I` is symmetric positive definite and the mass `m` is positive. -/
+-- `𝒢_b` is positive definite when `I` is and `m > 0`.
 theorem posDef_spatialInertiaMatrix {I : Matrix (Fin 3) (Fin 3) ℝ} {m : ℝ} (hI : I.PosDef)
     (hm : 0 < m) : (spatialInertiaMatrix I m).PosDef := by
   refine PosDef.of_dotProduct_mulVec_pos
@@ -99,5 +97,35 @@ theorem posDef_spatialInertiaMatrix {I : Matrix (Fin 3) (Fin 3) ℝ} {m : ℝ} (
       have := (PosDef.one (n := Fin 3) (R := ℝ)).posSemidef.dotProduct_mulVec_nonneg (x ∘ Sum.inr)
       simpa using this
     nlinarith [mul_nonneg hm.le hvv]
+
+/-- **Spatial inertia matrix and rigid-body kinetic energy.** Let a rigid body have mass `m > 0`
+and symmetric positive-definite rotational inertia tensor `I : Matrix (Fin 3) (Fin 3) ℝ`
+(`I.PosDef`), expressed in a body frame `{b}` whose origin is the center of mass. Its `6 × 6`
+spatial inertia matrix in `{b}` is `𝒢_b = spatialInertiaMatrix I m`, the block-diagonal matrix
+`[[I, 0], [0, m • 1]]`, and the spatial momentum of a body twist `𝒱_b` is
+`𝒫_b = spatialMomentum I m 𝒱_b = 𝒢_b 𝒱_b`. Then `𝒢_b` is symmetric positive definite, and for
+every body twist `𝒱_b = (ω_b, v_b)` the kinetic energy `½ ω_bᵀ I ω_b + ½ m ‖v_b‖₂²` equals
+`½ 𝒱_bᵀ 𝒢_b 𝒱_b`.
+
+Rows and columns are indexed by `Fin 3 ⊕ Fin 3`, angular components first, so
+`𝒱_b = Sum.elim ω_b v_b`; `‖v_b‖₂²` is written `v_b ⬝ᵥ v_b`. `Matrix.PosDef` includes symmetry.
+The data are a bare matrix and mass, not a rigid-body motion; for a rigid-body motion with centre
+of mass at the origin, `WantedExt.Physics.spatialInertia_kineticEnergy` also equates this form
+with the body's kinetic energy.
+
+Source: K. M. Lynch and F. C. Park, *Modern Robotics: Mechanics, Planning, and Control*,
+Cambridge University Press (2017), §8.2.2, Eqs. (8.32)–(8.33); R. M. Murray, Z. Li and
+S. S. Sastry, *A Mathematical Introduction to Robotic Manipulation*, CRC Press (1994),
+Chapter 4, §4.2.2, pp. 160–164. -/
+theorem spatialInertiaMatrix_spatialMomentum_kineticEnergy {I : Matrix (Fin 3) (Fin 3) ℝ}
+    {m : ℝ} (hI : I.PosDef) (hm : 0 < m) :
+    spatialInertiaMatrix I m = fromBlocks I 0 0 (m • 1) ∧
+      (∀ V : Fin 3 ⊕ Fin 3 → ℝ, spatialMomentum I m V = spatialInertiaMatrix I m *ᵥ V) ∧
+      (spatialInertiaMatrix I m).PosDef ∧
+      ∀ ω v : Fin 3 → ℝ,
+        1 / 2 * (ω ⬝ᵥ I *ᵥ ω) + 1 / 2 * m * (v ⬝ᵥ v) =
+          1 / 2 * (Sum.elim ω v ⬝ᵥ spatialInertiaMatrix I m *ᵥ Sum.elim ω v) :=
+  ⟨rfl, fun _ => rfl, posDef_spatialInertiaMatrix hI hm,
+    fun ω v => (half_dotProduct_spatialInertiaMatrix_mulVec I m ω v).symm⟩
 
 end Mechanics
