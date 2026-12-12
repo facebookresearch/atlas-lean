@@ -25,6 +25,7 @@ import Mathlib.Tactic.Ring
 import MathlibExt.Analysis.ODE.BarrierDissipation
 import MathlibExt.Analysis.ODE.CompactSublevelLaSalle
 import MathlibExt.Analysis.ODE.LaSalle
+import MathlibExt.LinearAlgebra.Matrix.QuadraticFormCongruence
 
 /-!
 # Global attraction in logistic resource–consumer systems
@@ -57,7 +58,9 @@ with the growth vector `growth` and the interaction matrix `interaction`.
   has derivative $-(r/K)(x - e_x)^2 - u^\top L_c(M)\, u$, where $u_i = y_i - e_{y_i}$: the
   capture and conversion terms cancel. When $L_c(M)$ is positive definite, this derivative is
   negative away from $e$.
-* The sublevel sets of $V$ in the open positive orthant are compact, so
+* The sublevel sets of $V$ in the open positive orthant are compact, as
+  `MathlibExt.Biology.Epidemiology.SEIRVital.le_of_volterra_le` and
+  `MathlibExt.Biology.Epidemiology.SEIRVital.le_two_mul_of_volterra_le` bound each coordinate, so
   `MathlibExt.Analysis.ODE.CompactSublevelLaSalle.compact_sublevel_forward_invariance_lasalle`
   gives solutions on $[0, \infty)$ that stay in them. A solution from a positive state stays
   positive (`MathlibExt.Analysis.ODE.BarrierDissipation.pos_of_hasDerivWithinAt_eq_mul`) and in
@@ -65,7 +68,8 @@ with the growth vector `growth` and the interaction matrix `interaction`.
   (`MathlibExt.Analysis.ODE.tendsto_of_lasalle`) gives its convergence to $e$.
 * In the two-consumer case, $L_c(M)$ is a $2 \times 2$ matrix with positive diagonal entries
   $a, d$ and off-diagonal entry $b$; squaring the square-root inequality gives $b^2 < ad$, so it
-  is positive definite.
+  is positive definite
+  (`MathlibExt.LinearAlgebra.Matrix.QuadraticFormCongruence.posDef_two_by_two_of_pos`).
 * The proof does not use the positivity of the $q_i$ or of the $\mu_i$.
 -/
 
@@ -101,7 +105,9 @@ noncomputable def weightedCompetition {n : ℕ} (c : Fin n → ℝ)
 
 open Matrix Set
 open MathlibExt.Biology.Epidemiology.SEIRVital
-  (volterra volterra_nonneg hasDerivAt_volterra le_of_volterra_le)
+  (volterra volterra_nonneg hasDerivAt_volterra le_of_volterra_le le_two_mul_of_volterra_le)
+open MathlibExt.LinearAlgebra.Matrix.QuadraticFormCongruence
+  (posDef_two_by_two_of_pos quadForm_two_by_two)
 
 /-! ### The weighted interaction form -/
 
@@ -220,22 +226,15 @@ private theorem posDef_of_two_consumers {n : ℕ} {c : Fin n → ℝ} {M : Matri
     simp only [a, b, d]
     ring
   rw [hq]
-  by_cases hy : x j = 0
-  · have hxi : x i ≠ 0 := hxij.resolve_right (not_not.2 hy)
-    rw [hy]
-    have := mul_pos ha (pow_pos (abs_pos.2 hxi) 2)
-    rw [sq_abs] at this
-    linarith
-  · have key : a * (a * x i ^ 2 + 2 * b * x i * x j + d * x j ^ 2) =
-        (a * x i + b * x j) ^ 2 + (a * d - b ^ 2) * x j ^ 2 := by ring
-    have h1 : 0 < (a * d - b ^ 2) * x j ^ 2 := by
-      have := pow_pos (abs_pos.2 hy) 2
-      rw [sq_abs] at this
-      exact mul_pos (sub_pos.2 hdisc) this
-    have h2 : 0 < a * (a * x i ^ 2 + 2 * b * x i * x j + d * x j ^ 2) := by
-      rw [key]
-      nlinarith [sq_nonneg (a * x i + b * x j)]
-    exact pos_of_mul_pos_right h2 ha.le
+  have hv : (![x i, x j] : Fin 2 → ℝ) ≠ 0 := by
+    intro h0
+    rcases hxij with h | h
+    · exact h (by simpa using congrFun h0 0)
+    · exact h (by simpa using congrFun h0 1)
+  have h2 := (posDef_two_by_two_of_pos a b d ha (sub_pos.2 hdisc)).dotProduct_mulVec_pos hv
+  rw [star_trivial] at h2
+  rw [← quadForm_two_by_two]
+  exact h2
 
 /-! ### The Lyapunov function -/
 
@@ -299,30 +298,12 @@ private theorem contDiffOn_volterraSum {w e : ι → ℝ} (he : ∀ k, 0 < e k) 
     (hproj.contDiffOn.div_const (e k)).log fun z hz => (div_pos (hz k) (he k)).ne'
   exact (hproj.contDiffOn.sub contDiffOn_const).sub (contDiffOn_const.mul hlog)
 
-/-- An upper bound from a sublevel bound: for $a, s > 0$, $g(a, s) \le C$ gives
-$s \le 2 (C + a \log 2)$. -/
-private theorem le_of_volterra_le_const {a s C : ℝ} (ha : 0 < a) (hs : 0 < s)
-    (h : volterra a s ≤ C) : s ≤ 2 * (C + a * Real.log 2) := by
-  have h1 := Real.log_le_sub_one_of_pos (show 0 < s / (2 * a) by positivity)
-  have h2 : Real.log (s / a) = Real.log (s / (2 * a)) + Real.log 2 := by
-    rw [← Real.log_mul (by positivity) (by norm_num)]
-    congr 1
-    field_simp
-  have h3 : a * Real.log (s / a) ≤ s / 2 - a + a * Real.log 2 := by
-    rw [h2, mul_add]
-    have : a * Real.log (s / (2 * a)) ≤ a * (s / (2 * a) - 1) :=
-      mul_le_mul_of_nonneg_left h1 ha.le
-    have e : a * (s / (2 * a) - 1) = s / 2 - a := by field_simp
-    linarith
-  unfold volterra at h
-  linarith
-
 /-- For positive $w$ and $e$, the sublevel sets of `volterraSum` in the open positive orthant are
 compact. -/
 private theorem isCompact_volterraSum_le {w e : ι → ℝ} (hw : ∀ k, 0 < w k) (he : ∀ k, 0 < e k)
     (c : ℝ) : IsCompact {z : ι → ℝ | (∀ k, 0 < z k) ∧ volterraSum w e z ≤ c} := by
   set lo : ι → ℝ := fun k => e k * Real.exp (-(c / w k + e k) / e k)
-  set hi : ι → ℝ := fun k => 2 * (c / w k + e k * Real.log 2)
+  set hi : ι → ℝ := fun k => 2 * (c / w k + e k)
   have hlo : ∀ k, 0 < lo k := fun k => mul_pos (he k) (Real.exp_pos _)
   have hterm : ∀ z : ι → ℝ, (∀ k, 0 < z k) → volterraSum w e z ≤ c →
       ∀ k, volterra (e k) (z k) ≤ c / w k := fun z hz hc k => by
@@ -339,7 +320,7 @@ private theorem isCompact_volterraSum_le {w e : ι → ℝ} (hw : ∀ k, 0 < w k
     constructor
     · rintro ⟨hz, hc⟩
       exact ⟨fun k => ⟨le_of_volterra_le (he k) (hz k) (hterm z hz hc k),
-        le_of_volterra_le_const (he k) (hz k) (hterm z hz hc k)⟩, hc⟩
+        le_two_mul_of_volterra_le (he k) (hz k) (hterm z hz hc k)⟩, hc⟩
     · rintro ⟨hb, hc⟩
       exact ⟨fun k => lt_of_lt_of_le (hlo k) (hb k).1, hc⟩
   rw [hset]
