@@ -8,7 +8,7 @@ Average the incentive inequalities over the support. For the separation, combine
 
 ## Depends on
 
-- [Universally truthful and truthful-in-expectation randomized mechanisms](universally-truthful-and-truthful-in-expectation-randomized-mechanisms.md)
+- [Universally truthful randomized mechanisms](universally-truthful-and-truthful-in-expectation-randomized-mechanisms.md)
 
 ## Sources
 
