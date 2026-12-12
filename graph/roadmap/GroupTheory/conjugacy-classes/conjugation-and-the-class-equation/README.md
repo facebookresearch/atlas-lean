@@ -5,6 +5,10 @@ Centralizers and normalizers, and the conjugates of a subgroup. The conjugacy cl
 - [Centralizer of a subset of a group](centralizer.md)
 - [Normalizer of a subset of a group](normalizer.md)
 - [The conjugates of a subgroup correspond to the cosets of its normalizer](number-of-conjugates-of-a-subgroup.md)
+- [The fixed points of conjugation form the center](conjugation-fixed-points-and-the-center.md)
+- [Commuting representatives modulo a central subgroup](commuting-representatives-modulo-a-central-subgroup.md)
+- [Counting a finite set by the indices of its point stabilizers](finite-action-sum-of-stabilizer-indices.md)
+- [The class equation in terms of centralizer indices](class-equation-by-centralizer-indices.md)
 
 ## In Mathlib
 
