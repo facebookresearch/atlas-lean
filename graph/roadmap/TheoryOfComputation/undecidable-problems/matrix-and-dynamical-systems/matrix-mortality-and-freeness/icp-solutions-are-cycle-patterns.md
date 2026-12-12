@@ -12,7 +12,7 @@ None.
 
 ## Proof sketch
 
-The border letters fix the order of the factors: they cancel only along a traversal of the sets $W_t, W_{t+1}, \dots$ in cyclic order, the odd-indexed sets being used any number of times (Figure 1 of the source), and every traversal that is started must be completed for its border letters to cancel; a new traversal may start at any point. For odd $y$ no nonempty product of elements of $W_y$ is $(\varepsilon, \varepsilon)$, since the border letters of each of its words enclose a nonempty word over an alphabet without inverse letters.
+The border letters fix the order of the factors: they cancel only along a traversal of the sets $W_t, W_{t+1}, \dots$ in cyclic order, the odd-indexed sets being used any number of times (Figure 1 of the source), and every traversal that is started must be completed for its border letters to cancel; a new traversal may start at any point. For odd $y$ no nonempty product of elements of $W_y$ is $(\varepsilon, \varepsilon)$, since the border letters of each of its second words enclose a nonempty word ($\varphi_i(j)$ or $\psi_i(j)$) over an alphabet without inverse letters, respectively without positive letters.
 
 ## Sources
 
