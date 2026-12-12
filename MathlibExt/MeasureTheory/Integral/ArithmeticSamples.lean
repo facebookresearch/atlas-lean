@@ -33,11 +33,8 @@ commutative group. Fix $a\in\mathbb R$ and a spacing $h>0$. Integrating the sum 
 $\|f(x+kh)\|$, $k\in\mathbb Z$, over $(a,a+h]$ gives the integral of $\|f\|$ over the
 line. For almost every $x$ in that cell the series of norms is summable.
 
-Source: derived here. Unit-spaced decay is posed as an exercise in Richard F. Bass,
-*Real Analysis for Graduate Students*, version 5.0, §15.5, Exercise 15.32, p. 160,
-https://bass.math.uconn.edu/. The hint on p. 446 integrates the sum of absolute values of
-one-sided translates on bounded windows. The two-sided identity for arbitrary spacings
-and the group-valued formulation are proved here. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §15.5,
+Exercise 15.32, p. 160, hint p. 446. -/
 theorem arithmetic_sample_mass_and_summability {E : Type*} [NormedAddCommGroup E] {f : ℝ → E}
     (hf : Integrable f) (a : ℝ) {h : ℝ} (hh : 0 < h) :
     (∫⁻ x in Ioc a (a + h), ∑' k : ℤ, ‖f (x + k * h)‖ₑ) = (∫⁻ x, ‖f x‖ₑ) ∧
@@ -66,10 +63,8 @@ theorem arithmetic_sample_mass_and_summability {E : Type*} [NormedAddCommGroup E
 For a Lebesgue integrable real-valued function $f$ on $\mathbb R$, the sequence $f(x+n)$
 tends to zero for almost every $x$ in the closed unit interval.
 
-Source: posed as an exercise in Richard F. Bass, *Real Analysis for Graduate Students*,
-version 5.0, §15.5, Exercise 15.32, p. 160, https://bass.math.uconn.edu/. The hint on p. 446
-obtains summability almost everywhere by integrating the absolute values over bounded windows.
-The real-valued formulation is used here. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §15.5,
+Exercise 15.32, p. 160, hint p. 446. -/
 theorem ae_tendsto_unit_interval_nat_samples_zero {f : ℝ → ℝ} (hf : Integrable f) :
     ∀ᵐ x ∂volume.restrict (Icc (0 : ℝ) 1), Tendsto (fun n : ℕ ↦ f (x + n)) atTop (𝓝 0) := by
   rw [← Measure.restrict_congr_set Ioc_ae_eq_Icc]
@@ -85,10 +80,8 @@ For each Borel null set $B$ in the real line there is a measurable integrable re
 is zero almost everywhere on the line. For every $x\in[0,1)$ its values at $x+n$, for all
 natural $n$, are identically one if $x\in B$ and identically zero otherwise.
 
-Source: derived here to test the exceptional set in the question posed as an exercise in
-Richard F. Bass, *Real Analysis for Graduate Students*, version 5.0, §15.5, Exercise 15.32,
-p. 160, https://bass.math.uconn.edu/. The hint on p. 446 proves decay almost everywhere;
-it does not prescribe exceptional starting points. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §15.5,
+Exercise 15.32, p. 160, hint p. 446. -/
 theorem exists_ae_zero_with_prescribed_arithmetic_samples {B : Set ℝ} (hB : MeasurableSet B)
     (hnull : volume B = 0) : ∃ f : ℝ → ℝ, Measurable f ∧ Integrable f ∧ f =ᵐ[volume] 0 ∧
       ∀ x ∈ Ico (0 : ℝ) 1, ∀ n : ℕ, f (x + n) = B.indicator (fun _ ↦ (1 : ℝ)) x := by
