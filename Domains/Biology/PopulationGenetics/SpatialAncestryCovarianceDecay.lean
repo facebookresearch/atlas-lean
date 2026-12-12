@@ -330,15 +330,21 @@ Sources:
 abbrev diploidLaw (q : unitInterval) : Measure (Fin 3) :=
   (binomial 2 q).map (fun k ↦ (⟨k % 3, Nat.mod_lt k (by decide)⟩ : Fin 3))
 
-private instance diploidProbability (q : unitInterval) : IsProbabilityMeasure (diploidLaw q) :=
-  (Measure.isProbabilityMeasure_map_iff
-    (measurable_of_countable (fun k ↦ (⟨k % 3, Nat.mod_lt k (by decide)⟩ : Fin 3))).aemeasurable).2 inferInstance
+/-- For any frequency `q ∈ [0,1]`, the diploid count distribution has total mass one.
+
+Sources:
+- Bhaskar, Javanmard, Courtade and Tse, doi:10.1093/bioinformatics/btw720, binomial sampling
+  model in the Supplementary Information. -/
+instance diploidProbability (q : unitInterval) : IsProbabilityMeasure (diploidLaw q) := by
+  apply (Measure.isProbabilityMeasure_map_iff (measurable_of_countable _).aemeasurable).2
+  infer_instance
 
 private lemma diploidIntegral (q : unitInterval) (f : Fin 3 → ℝ) :
     (∫ x, f x ∂diploidLaw q) = (1-q:ℝ)^2 * f 0 + 2*q*(1-q)*f 1 + (q:ℝ)^2*f 2 := by
   rw [diploidLaw, integral_map_of_stronglyMeasurable (measurable_of_countable _)
     (measurable_of_countable f).stronglyMeasurable, integral_binomial]
-  norm_num [show Finset.Iic 2 = ({0,1,2} : Finset ℕ) by decide, Nat.choose, smul_eq_mul] <;> ring
+  norm_num [show Finset.Iic 2 = ({0,1,2} : Finset ℕ) by decide, Nat.choose, smul_eq_mul]
+  ring
 
 private lemma single_integral {n : ℕ} (q : Fin n → unitInterval) (i : Fin n) (f : Fin 3 → ℝ) :
     (∫ x, f (x i) ∂Measure.pi (fun j ↦ diploidLaw (q j))) = ∫ a, f a ∂diploidLaw (q i) := by
@@ -352,14 +358,18 @@ private lemma diploid_pair {n : ℕ} (q : Fin n → unitInterval) (i j : Fin n) 
       if i = j then ((q i : ℝ)^2 + q i)/2 else (q i : ℝ)*q j := by
   by_cases h : i = j
   · subst j; simp only [ite_true]; rw [single_integral q i (fun x ↦ halfDose x * halfDose x),
-      diploidIntegral]; norm_num [halfDose] <;> ring
+      diploidIntegral]
+    norm_num [halfDose]
+    ring
   · have hm := (measurable_of_countable halfDose)
     have hi := (iIndepFun_pi (μ := fun k ↦ diploidLaw (q k)) (X := fun _ ↦ halfDose)
       (fun _ ↦ hm.aemeasurable)).indepFun h
     simp only [h, ite_false]; rw [hi.integral_fun_mul_eq_mul_integral
       ((hm.comp (measurable_pi_apply i)).aestronglyMeasurable)
       ((hm.comp (measurable_pi_apply j)).aestronglyMeasurable), single_integral, single_integral,
-      diploidIntegral, diploidIntegral]; norm_num [halfDose] <;> ring
+      diploidIntegral, diploidIntegral]
+    norm_num [halfDose]
+    ring
 
 /-- **Concentration under conditionally independent binomial sampling.** Let `n,p > 0` and
 fix locations in the plane. At each locus the measurable `[0,1]`-valued allele-frequency field

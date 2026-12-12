@@ -22,6 +22,6 @@ example : originEstimate (n := 1) (p := 1) (fun _ _ ↦ 1) = -1/4 := by
 example : cov[gridFrequency 0, gridFrequency (-(1/2),0); gridLaw] = 1/32 := by
   rw [(stationaryGridMoments _ _).2]; norm_num
 
--- Diagonally adjacent grid cells cannot share a color label at this separation.
+-- At a full grid step the points have independent cell labels, hence covariance zero.
 example : cov[gridFrequency (3,4), gridFrequency (4,5); gridLaw] = 0 := by
   rw [(stationaryGridMoments _ _).2]; norm_num

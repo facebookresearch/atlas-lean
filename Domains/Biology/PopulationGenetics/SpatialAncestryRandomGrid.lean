@@ -59,7 +59,13 @@ private abbrev shade (b : Bool) : ℝ := if b then 3/4 else 1/4
 private abbrev cell (u z : ℝ × ℝ) : ℤ × ℤ := (⌊u.1 + z.1⌋, ⌊u.2 + z.2⌋)
 
 private instance : IsProbabilityMeasure U := ⟨by simp [U, Real.volume_Ico]⟩
-private instance : IsProbabilityMeasure gridLaw := by
+
+/-- The product of the two uniform shifts and the independent fair cell labels has mass one.
+
+Sources:
+- Product-measure construction given here for the counterexample to deriving the local
+  approximation in Bhaskar et al., doi:10.1093/bioinformatics/btw720, from stationarity alone. -/
+instance gridProbability : IsProbabilityMeasure gridLaw := by
   change IsProbabilityMeasure ((U.prod U).prod colors)
   infer_instance
 
@@ -212,7 +218,7 @@ theorem stationaryGridNotQuadratic (a : ℝ) :
   have hsmall : t*(32*(C+|a|+1)) ≤ 1 := (le_div_iff₀ (by positivity)).mp (min_le_right ..)
   have H := hd (y := t) (by simpa [Real.dist_eq, abs_of_pos ht] using htδ)
   rw [stationaryGridLoss (by rwa [abs_of_pos ht])] at H
-  simp only [Real.norm_eq_abs, abs_pow, abs_abs, abs_of_pos ht] at H
+  simp only [Real.norm_eq_abs, abs_pow, abs_of_pos ht] at H
   have HH := (le_abs_self _).trans H
   have hcube : C*t^3 ≤ C*t^2 := by
     nlinarith only [mul_nonneg (mul_nonneg hC.le (sq_nonneg t)) (sub_nonneg.mpr ht1)]
