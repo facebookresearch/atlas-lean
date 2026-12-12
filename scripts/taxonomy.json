@@ -26873,6 +26873,7 @@
   "WantedExt/Biology/OpioidUseDisorderReproductionWanted": {"to": "Biology/epidemiology/chronic-disease-and-social-contagion", "title": "Opioid use disorder transmission models"},
   "WantedExt/Biology/OptimalDetectionBoundaryWanted": {"to": "Biology/bioinformatics/networks-gene-sets-and-microbial-communities", "title": "Statistical and combinatorial analysis of genomic data", "folder": "statistical-and-combinatorial-genomic-data-analysis"},
   "WantedExt/Biology/OrchardNetworksWanted": {"to": "Biology/phylogenetics/phylogenetic-networks", "title": "Orchard phylogenetic networks"},
+  "WantedExt/Biology/OrthotropicActiveStrainWanted": {"to": "Biology/physiology/muscle", "title": "Mathematical biomechanics of muscle and soft tissue", "folder": "mathematical-biomechanics"},
   "WantedExt/Biology/POMDPFreeEnergyWanted": {"to": "Biology/mathematical-neuroscience", "title": "Neural dynamics, connectivity inference and network statistics"},
   "WantedExt/Biology/PRSCSxWanted": {"to": "Biology/statistical-genetics", "title": "Genomic prediction from summary statistics"},
   "WantedExt/Biology/PRSFamilyHistoryLiabilityWanted": {"to": "Biology/statistical-genetics/ld-score-regression-and-summary-statistics", "title": "Liability-scale heritability from LD-score regression"},

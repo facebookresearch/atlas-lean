@@ -14,20 +14,6 @@ $$\gamma_n = \kappa \, \xi_f, \qquad \gamma_s = \frac{1}{(1 + \gamma_f)(1 + \gam
 where $\kappa > 0$ is a constant linking the cellular shortening to the macroscopic cross-fibre active strain. On this page
 $(1 + \gamma_f)(1 + \gamma_n) > 0$.
 
-## Remarks
-
-These remarks are background from the source; they are not part of the definition.
-
-The model is motivated by measurements in which cross-fibre shortening in the left ventricular wall exceeds fibre
-shortening, and by the hypothesis that layers of cardiomyocytes, held in an inextensible collagen network, slide over one
-another during contraction. The source takes $\kappa$ constant, with value $4$.
-
-The formula for $\gamma_s$ follows from the volume-conservation condition $\det \mathbf{F}_A = 1$.
-
-## Depends on
-
-## Proof depends on
-
 ## Sources
 
 - S. Rossi, T. Lassila, R. Ruiz-Baier, A. Sequeira and A. Quarteroni, "Thermodynamically consistent orthotropic activation model capturing ventricular systolic wall thickening in cardiac electromechanics", *European Journal of Mechanics A/Solids* 48 (2014), 129–142, <https://doi.org/10.1016/j.euromechsol.2013.10.009>, pp. 131–133:
