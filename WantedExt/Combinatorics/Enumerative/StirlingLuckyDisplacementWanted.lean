@@ -19,7 +19,16 @@ public import Mathlib.SetTheory.Cardinal.Finite
 public import MathlibExt.Combinatorics.Enumerative.StirlingFirstUnluckyRun
 public import MathlibExt.Combinatorics.Enumerative.StirlingLuckyDisplacement
 public import MathlibExt.Combinatorics.Enumerative.StirlingLuckyPairs
-public import WantedExt.Combinatorics.Enumerative.LuckyCarsWanted
+public import Mathlib.Algebra.Polynomial.Derivative
+public import Mathlib.Data.Nat.Choose.Basic
+public import MathlibExt.Combinatorics.Enumerative.LuckyCarBoundaryCounts
+public import MathlibExt.Combinatorics.Enumerative.LuckyCarCountByCar
+public import MathlibExt.Combinatorics.Enumerative.LuckyCarFactorialMoments
+public import MathlibExt.Combinatorics.Enumerative.LuckyCarPrescriptions
+public import MathlibExt.Combinatorics.Enumerative.LuckyCarSecondSpot
+public import MathlibExt.Combinatorics.Enumerative.LuckyCars
+public import MathlibExt.Combinatorics.Enumerative.LuckyCarsDecreasing
+public import MathlibExt.Combinatorics.Enumerative.LuckyCarsIncreasing
 public import MathlibExt.Combinatorics.Enumerative.StirlingLuckyBounds
 public import MathlibExt.Combinatorics.Enumerative.StirlingExtremelyUnlucky
 public import MathlibExt.Combinatorics.Enumerative.StirlingLuckyDisplacementCardExtremelyLuckyStirling

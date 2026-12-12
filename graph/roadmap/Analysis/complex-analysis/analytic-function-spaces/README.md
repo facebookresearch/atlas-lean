@@ -2,6 +2,7 @@
 
 Hardy, Bergman, Dirichlet and Fock spaces and their reproducing kernels, H^∞, boundary behaviour (Fatou, F. and M. Riesz), cyclicity and polynomial density.
 
+- [Analytic continuation and monodromy](analytic-continuation-and-monodromy/README.md)
 - [Bergman space](bergman-space/README.md)
 - [Dirichlet space](dirichlet-space/README.md)
 - [Fibers of infinite Blaschke products](fibers-of-infinite-blaschke-products/README.md)

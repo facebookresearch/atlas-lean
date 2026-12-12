@@ -53,6 +53,8 @@ sofic [KOU-21.86]. -/
 def conjecture : Prop :=
   ∀ (G : Type*) [Group G], IsSofic G
 
+-- Not read; unverified: the claims and sources in the docstring below were not checked by this
+-- library's maintainers.
 /--
 **Not every group is sofic.** The soficity problem (Kourovka Notebook Problem 21.86) has a
 negative answer: there exists a group that is not sofic.
