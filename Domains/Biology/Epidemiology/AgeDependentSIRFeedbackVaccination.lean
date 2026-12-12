@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Biology.Epidemiology.McKendrickVonFoerster
-public import Mathlib.Analysis.Calculus.Deriv.Basic
 
 /-!
 # Positive state-feedback vaccination for the age-dependent SIR model
@@ -25,23 +24,11 @@ with the constant birth inflow `S(t, 0) = B`, no inflow `I(t, 0) = R(t, 0) = 0` 
 recovered hosts, age-dependent mortality `μ`, recovery rate `γ` and transmission rate `β`, and
 the vaccination rate `Θ(t, a)` as the control (their model (1), with aging speed `1`).
 
-`vaccinationLaw` is their nonlinear state-feedback vaccination law (their (26)), obtained as the
-continuous-age limit of a feedback for the age-discretized model, with tuning functions `α̃₁` and
-`α̃₂`. For the tuning functions of their (45) and (46) (`tunedGain₂`, `tunedGain₁`) the law is
-nonnegative (`Model.vaccinationLaw_nonneg`), so that it is a vaccination rate.
-
-In the coordinates `Ī = I` and `S̄ = -(γ + μ) I + β S ∫₀ᴸ I` (`Model.barSusceptible`, their (27))
-the closed loop is the linear transport system (their (31))
-
-* `(∂ₜ + ∂ₐ) Ī = S̄`,
-* `(∂ₜ + ∂ₐ) S̄ = G(a) Ī + H(a) S̄`,  with  `G = -α̃₁ + g`  and  `H = -α̃₂ + h`,
-
-for the coefficients `g` and `h` of their (32) and (33) (`Model.removalDrift`,
-`Model.transmissionLogDeriv`), with `Ī(t, 0) = 0` and a boundary term for `S̄` at age `0` that
-carries a Dirac mass `δ₀`. Replacing `δ₀` by a term `dₖ` of a Dirac sequence on `[0, L]`
-(`Model.IsDiracSequenceTerm`), a bounded perturbation, gives the approximated closed loop of
-their (37) (`Model.IsApproxClosedLoopSolution`), for which the source proves exponential decay of
-the infected population.
+`Model.vaccinationLaw` is their nonlinear state-feedback vaccination law (their (26)), obtained
+as the continuous-age limit of a feedback for the age-discretized model, with tuning functions
+`α̃₁` and `α̃₂`. For the tuning functions of their (45) and (46) (`Model.tunedGain₂`,
+`Model.tunedGain₁`) the law is nonnegative (`Model.vaccinationLaw_nonneg`), so that it is a
+vaccination rate.
 
 ## Conventions
 
@@ -49,9 +36,10 @@ the infected population.
   `McKendrickVonFoerster.IsSolution` on `[0, T] × [0, ∞)`, with the rates read and the integrals
   taken on the age interval `[0, L]`, as in
   `Domains.Biology.Epidemiology.TimeSinceImmunizationSIR`.
-* The source puts `ν = sup μ`, `Γ = sup γ` and takes `N` to be the total population; the
-  statements here use any upper bounds `ν` of `μ` and `Γ` of `γ` on `[0, L]` and any `N` with
-  `∫₀ᴸ I(t, b) db ≤ N`, the source's values being the least such.
+* The source puts `ν = sup μ` and `Γ = sup γ` and takes `N` to be the total population; the
+  statements here use any upper bounds `ν` of `μ` and `Γ` of `γ` on `[0, L]`, of which the
+  source's suprema are the least, and any `N` with `∫₀ᴸ I(t, b) db ≤ N`, which the source's
+  total population is whenever the susceptible and recovered densities are nonnegative.
 * The vaccination law divides by `∫₀ᴸ I(t, b) db`, so `Model.vaccinationLaw_nonneg` reads that
   integral as positive; the source switches the law off once prevalence is small.
 
@@ -61,15 +49,22 @@ the infected population.
   characteristics for a given vaccination rate.
 * `Model.vaccinationLaw`, `Model.tunedGain₁`, `Model.tunedGain₂`: the state-feedback law and the
   tuning functions of the source's positivity theorem.
-* `Model.barSusceptible`, `Model.removalDrift`, `Model.transmissionLogDeriv`,
-  `Model.closedLoopG`, `Model.closedLoopH`, `Model.IsDiracSequenceTerm`,
-  `Model.IsApproxClosedLoopSolution`: the linearizing change of variables, the coefficients of
-  the closed loop, and its approximation by a term of a Dirac sequence.
 
 ## Main results
 
 * `Model.vaccinationLaw_nonneg`: with the tuning functions of the source's (45) and (46), the
   vaccination law is nonnegative at nonnegative states.
+
+## Not formalized
+
+The source's Section 5 also puts the closed loop in linearizing coordinates and asserts that the
+infected population of an approximated closed loop, in which a Dirac mass is replaced by a term
+of a Dirac sequence, decays exponentially (its Lemma 4, Lemma 5, Theorem 5 and the stability
+half of its Theorem 6). Those assertions are left out here;
+<https://github.com/facebookresearch/atlas-lean/issues/40311> records a counterexample to them
+and what the page of this model then needs. The threshold `R(0)` of the source's Corollary 1,
+for a vaccination rate that does not depend on time, concerns the limiting normalized model of
+its Section 3 and is left out too.
 
 ## References
 
@@ -167,9 +162,8 @@ theorem tunedGain₁_add_eq_zero (m : Model) (ν Γ N a : ℝ) :
 /-- **The tuned vaccination law is nonnegative** (Sonveaux and Winkin 2022, Theorem 6). Let `ν`
 and `Γ` bound `μ` and `γ` on `[0, L]`, let `N` bound the total infected population
 `∫₀ᴸ I(t, b) db`, which is positive, and let `β`, `S(t, ·)` and `I(t, ·)` be nonnegative on
-`[0, L]`, with `β S(t, ·)`, `I(t, ·)` and `(μ + γ) I(t, ·)` integrable there. Then the
-vaccination law with the tuning functions of the source's (45) and (46) is nonnegative at every
-age `a ∈ [0, L]`. -/
+`[0, L]`, with `I(t, ·)` and `(μ + γ) I(t, ·)` integrable there. Then the vaccination law with
+the tuning functions of the source's (45) and (46) is nonnegative at every age `a ∈ [0, L]`. -/
 theorem vaccinationLaw_nonneg (m : Model) {ν Γ N : ℝ} {S I : ℝ → ℝ → ℝ} {t a : ℝ}
     (ha : a ∈ Icc 0 m.maxAge)
     (hβ : ∀ x ∈ Icc 0 m.maxAge, 0 ≤ m.transmission x)
@@ -207,62 +201,6 @@ theorem vaccinationLaw_nonneg (m : Model) {ν Γ N : ℝ} {S I : ℝ → ℝ →
   have hγa : m.recovery a ≤ Γ := hΓ a ha
   rw [vaccinationLaw]
   linarith [hlast, hmean, hβS₀, hβa, htuned, hμa, hγa]
-
-/-! ### The linearizing coordinates and the closed loop -/
-
-/-- **Second coordinate of the linearizing change of variables** of Sonveaux and Winkin (2022,
-(27)): `S̄(t, a) = -(γ(a) + μ(a)) I(t, a) + β(a) S(t, a) ∫₀ᴸ I(t, b) db`. The first coordinate is
-`Ī = I`. -/
-noncomputable def barSusceptible (m : Model) (S I : ℝ → ℝ → ℝ) (t a : ℝ) : ℝ :=
-  -(m.recovery a + m.mortality a) * I t a + m.transmission a * S t a * m.totalInfected I t
-
-/-- **Logarithmic derivative of the transmission rate**, `h(a) = β'(a) / β(a)` (Sonveaux and
-Winkin 2022, (33)). -/
-noncomputable def transmissionLogDeriv (m : Model) (a : ℝ) : ℝ :=
-  deriv m.transmission a / m.transmission a
-
-/-- **Drift of the removal rate relative to the transmission rate**,
-`g(a) = -β(a) d/da ((γ(a) + μ(a)) / β(a))` (Sonveaux and Winkin 2022, (32)). -/
-noncomputable def removalDrift (m : Model) (a : ℝ) : ℝ :=
-  -m.transmission a * deriv (fun x => (m.recovery x + m.mortality x) / m.transmission x) a
-
-/-- **Coefficient of `Ī` in the closed loop**, `G(a) = -α̃₁(a) + g(a)` (Sonveaux and Winkin 2022,
-Section 5.1). -/
-noncomputable def closedLoopG (m : Model) (α₁ : ℝ → ℝ) (a : ℝ) : ℝ := -α₁ a + m.removalDrift a
-
-/-- **Coefficient of `S̄` in the closed loop**, `H(a) = -α̃₂(a) + h(a)` (Sonveaux and Winkin 2022,
-Section 5.1). -/
-noncomputable def closedLoopH (m : Model) (α₂ : ℝ → ℝ) (a : ℝ) : ℝ :=
-  -α₂ a + m.transmissionLogDeriv a
-
-/-- **Term of a Dirac sequence on `[0, L]`**, in the properties that the source's bound
-`‖D̄ₖ‖ ≤ β(0) B` uses: `d` is nonnegative on `[0, L]`, integrable there, and of unit mass
-`∫₀ᴸ d(a) da = 1` (Sonveaux and Winkin 2022, Section 5.1). -/
-def IsDiracSequenceTerm (m : Model) (d : ℝ → ℝ) : Prop :=
-  (∀ a ∈ Icc 0 m.maxAge, 0 ≤ d a) ∧ IntervalIntegrable d volume 0 m.maxAge ∧
-    ∫ a in (0 : ℝ)..m.maxAge, d a = 1
-
-/-- **Solution of the approximated closed-loop system** of Sonveaux and Winkin (2022, (37)) on
-`[0, T]`: in the coordinates `Ī = I` and `S̄` of their (27), with the Dirac mass `δ₀` of the
-boundary term at age `0` replaced by a term `d` of a Dirac sequence,
-
-* `(∂ₜ + ∂ₐ) Ī = S̄`,  `Ī(t, 0) = 0`,
-* `(∂ₜ + ∂ₐ) S̄ = G(a) Ī + H(a) S̄ + d(a) β(0) B ∫₀ᴸ Ī(t, b) db`,  `S̄(t, 0) = 0`,
-
-along characteristics (`McKendrickVonFoerster.IsSolution`) on `[0, T] × [0, ∞)`, with initial age
-profiles `Ī₀` and `S̄₀`, and with both sections in `L¹(0, L)` at every time of `[0, T]`, the state
-space of the source. -/
-structure IsApproxClosedLoopSolution (m : Model) (α₁ α₂ d : ℝ → ℝ) (T : ℝ) (Ibar₀ Sbar₀ : ℝ → ℝ)
-    (Ibar Sbar : ℝ → ℝ → ℝ) : Prop where
-  /-- The equation of the infected. -/
-  infected : McKendrickVonFoerster.IsSolution T Sbar Ibar₀ (fun _ => 0) Ibar
-  /-- The equation of the second coordinate, with the approximated boundary term. -/
-  bar : McKendrickVonFoerster.IsSolution T
-    (fun t a => m.closedLoopG α₁ a * Ibar t a + m.closedLoopH α₂ a * Sbar t a
-      + d a * (m.transmission 0 * m.birth * m.totalInfected Ibar t)) Sbar₀ (fun _ => 0) Sbar
-  /-- The state stays in `L¹(0, L) × L¹(0, L)`. -/
-  integrable : ∀ t ∈ Icc 0 T, IntervalIntegrable (Ibar t) volume 0 m.maxAge ∧
-    IntervalIntegrable (Sbar t) volume 0 m.maxAge
 
 end Model
 

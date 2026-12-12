@@ -12,9 +12,8 @@ import Domains.Biology.Epidemiology.AgeDependentSIRFeedbackVaccination
 /-!
 # Tests for the age-dependent SIR model with state-feedback vaccination
 
-Non-vacuity witnesses for the two solution notions and for a term of a Dirac sequence, the
-cancellation of the last term of the vaccination law by the tuning functions, and the
-nonnegativity of the tuned law at a unit state.
+A non-vacuity witness for the model's solutions, the cancellation of the last term of the
+vaccination law by the tuning functions, and the nonnegativity of the tuned law at a unit state.
 -/
 
 namespace DomainsTest.Biology.Epidemiology.AgeDependentSIRFeedbackVaccination
@@ -34,8 +33,6 @@ def unitModel : Model := ⟨1, 1, fun _ => 1, fun _ => 1, fun _ => 1⟩
 theorem unitModel_totalInfected (t : ℝ) : unitModel.totalInfected (fun _ _ => 1) t = 1 := by
   simp [Model.totalInfected, unitModel]
 
-/-! ### Non-vacuity witnesses -/
-
 /-- The zero state solves the model with zero rates, no births and no vaccination. -/
 example : nullModel.IsSolution 1 (fun _ _ => 0) (fun _ => 0) (fun _ => 0) (fun _ => 0)
     (fun _ _ => 0) (fun _ _ => 0) (fun _ _ => 0) := by
@@ -45,22 +42,6 @@ example : nullModel.IsSolution 1 (fun _ _ => 0) (fun _ => 0) (fun _ => 0) (fun _
         boundary := fun _ _ _ => rfl
         integrable := fun _ _ _ _ _ => by simp [nullModel]
         characteristic := fun _ _ _ _ _ _ _ _ => by simp [charIntegral, nullModel] }
-
-/-- The zero state solves the approximated closed-loop system of the model with zero rates. -/
-example : nullModel.IsApproxClosedLoopSolution (fun _ => 0) (fun _ => 0) (fun _ => 1) 1
-    (fun _ => 0) (fun _ => 0) (fun _ _ => 0) (fun _ _ => 0) := by
-  refine ⟨?_, ?_, fun _ _ => ⟨intervalIntegrable_const, intervalIntegrable_const⟩⟩ <;>
-    exact
-      { initial := fun _ _ => rfl
-        boundary := fun _ _ _ => rfl
-        integrable := fun _ _ _ _ _ => by simp [nullModel]
-        characteristic := fun _ _ _ _ _ _ _ _ => by simp [charIntegral, nullModel] }
-
-/-- The unit density on `[0, 1]` is a term of a Dirac sequence there. -/
-example : nullModel.IsDiracSequenceTerm (fun _ => 1) :=
-  ⟨fun _ _ => zero_le_one, intervalIntegrable_const, by simp [nullModel]⟩
-
-/-! ### The tuned vaccination law -/
 
 -- With the tuning functions of the source, the last term of the vaccination law vanishes.
 example (ν Γ N a : ℝ) :
