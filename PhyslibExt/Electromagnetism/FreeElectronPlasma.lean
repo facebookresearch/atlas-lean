@@ -112,9 +112,9 @@ lemma slab_field_of_gauss (G : Gas) {s E : ℝ → ℝ} (hs : Differentiable ℝ
     (x : ℝ) : E x = G.density.val * G.charge.val * s x / G.permittivity.val := by
   let residual := fun y => G.permittivity.val * E y - (G.density.val * G.charge.val) * s y
   have h y : HasDerivAt residual 0 y := by
-    have d := ((hE y).hasDerivAt.const_mul G.permittivity.val).sub
+    have d := ((hE y).hasDerivAt.const_mul G.permittivity.val).fun_sub
       ((hs y).hasDerivAt.const_mul (G.density.val * G.charge.val))
-    simpa only [hρ, sub_self] using d
+    simpa only [residual, hρ, sub_self] using! d
   have eq := is_const_of_deriv_eq_zero (fun y => (h y).differentiableAt) (fun y => (h y).deriv) x x₀
   apply (eq_div_iff G.permittivity.property.ne').2
   simpa [residual, hE₀, hs₀, sub_eq_zero, mul_comm] using eq
@@ -342,9 +342,10 @@ lemma imaginary_wave (ν b : ℝ) (a : ℂ) (t z : ℝ) :
   have hi : -I * (I * (b : ℂ)) = b := by rw [neg_mul, ← mul_assoc, I_mul_I]; simp
   have hz : exp ((b : ℂ) * z) = (Real.exp (b * z) : ℂ) := by
     rw [← Complex.ofReal_mul, ← Complex.ofReal_exp]
-  simp only [wave, hi, mul_zero, add_zero]
+  simp only [wave, hi, mul_zero]
   rw [Complex.exp_add, hz, ← mul_assoc, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
     mul_zero, sub_zero, mul_comm]
+  simp
 
 private lemma origin_bound (ν : ℝ) (a : ℂ) (t : ℝ) : |wave ν 0 a t 0| ≤ ‖a‖ := by
   apply (Complex.abs_re_le_norm _).trans
