@@ -10,6 +10,7 @@ module
 public import Mathlib.Data.Multiset.Basic
 public import Mathlib.Data.Multiset.MapFold
 public import Mathlib.Logic.Relation
+public import Mathlib.Data.Set.Finite.Lattice
 
 /-!
 # Unordered pendant trees of a well-founded multigraph
@@ -319,5 +320,49 @@ theorem Shape.unfold_foldedBranching {L : Type*} (r : Shape L) (p : {s // r.Belo
         rw [← r.subChildren_val p, Multiset.map_map]
         exact Multiset.map_congr rfl fun q hq => ih q hq
       _ = p.val.normalize := ((Shape.rawTrees L).unfold_eq p.val).symm
+
+/-- For a finite tree `r` the set of its distinct pendant-tree shapes (including `r`) is finite.
+Sources: Derived here from finite pendant trees in Huber et al. (2016), §§2–3,
+https://doi.org/10.1007/s00285-016-0993-5. -/
+theorem Shape.finite_below {L : Type*} (r : Shape L) : Set.Finite {s | r.Below s} := by
+  induction r using (Shape.rawTrees L).wf.induction with
+  | h r ih =>
+    have h := r.children.finite_toSet.biUnion (t := fun a => {s | a.Below s})
+      (fun a ha => ih a ha)
+    apply (h.insert r).subset
+    intro v hv
+    rcases Relation.ReflTransGen.cases_head hv with he | ⟨c, hc, hcv⟩
+    · exact Or.inl he.symm
+    · exact Or.inr (Set.mem_iUnion₂.mpr ⟨c, hc, hcv⟩)
+
+/-- The pendant-type multigraph is connected from its root, and its root has no parent. This
+holds for every finite labelled tree; siblings may be repeated.
+Sources: Derived here from Huber et al. (2016), §3, https://doi.org/10.1007/s00285-016-0993-5. -/
+theorem Shape.rooted_foldedBranching {L : Type*} (r : Shape L) :
+    (∀ p : {s // r.Below s}, Relation.ReflTransGen (fun a b => b ∈ r.subChildren a)
+      (⟨r, .refl⟩ : {s // r.Below s}) p) ∧
+    (∀ p, (⟨r, .refl⟩ : {s // r.Below s}) ∉ r.subChildren p) := by
+  have mem (p q : {s // r.Below s}) : q ∈ r.subChildren p ↔ q.val ∈ p.val.children := by
+    rw [← r.subChildren_val p, Multiset.mem_map_of_injective Subtype.val_injective]
+  constructor
+  · rintro ⟨s, hs⟩
+    induction hs with
+    | refl => exact .refl
+    | tail path step ih => exact ih.tail ((mem _ _).2 step)
+  · rintro ⟨s, hs⟩ hp
+    have lt := Shape.sizeOf_lt_of_mem_children ((mem _ _).1 hp)
+    have le : sizeOf s ≤ sizeOf r := by
+      induction hs with
+      | refl => exact le_rfl
+      | tail _ h ih => exact le_trans (Shape.sizeOf_lt_of_mem_children h).le ih
+    exact (Nat.not_lt_of_ge le) lt
+
+/-- Normalizing a finite ordered tree retains its root label and maps its multiset of children
+to their individual normalizations; in particular normalization preserves the out-degree.
+Sources: Derived here from labelled tree isomorphism in Huber et al. (2016), §2,
+https://doi.org/10.1007/s00285-016-0993-5. -/
+theorem Shape.normalize_node {L : Type*} (s : Shape L) :
+    s.normalize = unorderedNode s.rootLabel (s.children.map Shape.normalize) :=
+  (Shape.rawTrees L).unfold_eq s
 
 end DAGUnfolding

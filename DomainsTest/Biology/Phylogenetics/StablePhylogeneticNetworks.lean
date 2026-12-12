@@ -13,12 +13,6 @@ import Mathlib.Tactic.FinCases
 
 open DAGUnfolding StablePhylogenetics
 
--- The two reticulations in the four-taxon drawing are exactly those immediately above b and c.
-example : ∀ t : Fin 7, fourTaxonNetwork.HasTerminal t ↔ t = 4 ∨ t = 5 := by
-  have empty (t : Fin 7) : ¬Nonempty (fourTaxonNetwork.stack t) := by rintro ⟨h⟩; cases h
-  simp only [Network.HasTerminal, empty, false_or]
-  decide
-
 -- Two different tree vertices feed exactly the same two reticulations. This is a compressed
 -- binary network but is unstable: its path tree repeats the same labelled cherry at both forks.
 private def twinForks : Network (Fin 5) Bool :=
@@ -32,8 +26,7 @@ private def twinForks : Network (Fin 5) Bool :=
         a ∈ (![{1, 2}, {3, 4}, {3, 4}, 0, 0] b : Multiset (Fin 5)) →
         5 - a.val < 5 - b.val) a b } 0
 
-example : twinForks.Compressed ∧ ¬twinForks.Stable := by
-  refine ⟨fun _ => ⟨PEmpty.elim⟩, ?_⟩
+example : ∃ h : twinForks.SemiResolved, twinForks.Compressed ∧ ¬twinForks.Stable h := by
   have rooted : twinForks.Rooted := by
     intro v
     have p : Relation.ReflTransGen (fun a b => b ∈ twinForks.dag.next a) twinForks.root 1 :=
@@ -44,8 +37,13 @@ example : twinForks.Compressed ∧ ¬twinForks.Stable := by
     · exact .single (by decide)
     · exact p.tail (by decide)
     · exact p.tail (by decide)
+  have hp : twinForks.IsPhylogenetic :=
+    Network.flat_phylogenetic twinForks.dag 0 rooted (by decide) (by decide) (by decide)
+      (by decide) (by unfold ExistsUnique; decide) (by decide)
+  have h : twinForks.SemiResolved := ⟨hp, by decide⟩
+  refine ⟨h, fun _ => ⟨PEmpty.elim⟩, ?_⟩
   intro hs
-  have irr := ((twinForks.stable_iff_compressed_irreducible rooted).1 hs).2
+  have irr := ((twinForks.stable_iff_compressed_irreducible h).1 hs).2
   have eqv : twinForks.dag.unfold 1 = twinForks.dag.unfold 2 :=
     (twinForks.dag.unfold_eq_iff 1 2).2 ⟨rfl, rfl⟩
   have iso := (Shape.isomorphic_iff_normalize_eq ..).2 (congrArg Shape.normalize eqv)

@@ -24,8 +24,8 @@ reticulation here. All other reticulations with this endpoint feed another retic
 are stored in `stack t`. This also represents non-compressed networks, with arbitrarily many
 levels of reticulation above a tree vertex.
 
-The vertices of the folded tree skeleton are the different pendant-tree shapes. The outgoing
-arcs of a shape are its children, with multiplicity, and a multiply entered shape has one
+For semi-resolved inputs, the vertices of the folded skeleton are the distinct pendant shapes. Its
+outgoing arcs of a shape are its children, with multiplicity, and a multiply entered shape has one
 terminal reticulation above it. Equivalently, subdivide incoming arcs before identifying equal
 pendant trees: a subdivision vertex with only one remaining incoming arc is suppressed, while a
 multiply entered one survives. The construction allows parallel arcs in the fold-up. For the
@@ -77,8 +77,9 @@ Sources: Huber et al. (2016), §§2–4, https://doi.org/10.1007/s00285-016-0993
 
 namespace Network
 
-/-- Reachability of all tree vertices by a (possibly length-zero) path from the root; tracing
-intervening reticulation chains does not change the tree endpoints reachable along a path.
+/-- Every vertex of the reduced graph `dag` is reachable from `root` by zero or more arcs.
+For `IsPhylogenetic` presentations, in which the intervening reticulation chains terminate, this
+also expresses reachability of the tree vertices of the expanded network.
 Sources: Huber et al. (2016), §§2–3, https://doi.org/10.1007/s00285-016-0993-5. -/
 def Rooted {V X : Type*} (N : Network V X)
     : Prop := ∀ v, Relation.ReflTransGen (fun a b => b ∈ N.dag.next a) N.root v
@@ -153,8 +154,9 @@ precisely the nonterminal (stacked) reticulations are absent.
 Sources: Huber et al. (2016), §4, https://doi.org/10.1007/s00285-016-0993-5. -/
 def Compressed {V X : Type*} (N : Network V X) : Prop := ∀ t, IsEmpty (N.stack t)
 
-/-- The unfolding is the path tree rooted at the root, with unary reticulation chains suppressed
-and leaves retaining their taxon labels. Each outgoing arc, not just each endpoint, is unrolled.
+/-- The unordered tree of paths in the reduced graph `dag` starting at `root`. It inherits each
+endpoint's label and follows each arc with its multiplicity. For `IsPhylogenetic` presentations
+its expanded-network interpretation suppresses the terminating unary reticulation chains.
 Sources: Huber et al. (2016), §3, https://doi.org/10.1007/s00285-016-0993-5. -/
 noncomputable def unfolding {V X : Type*} (N : Network V X)
     : Shape (Option X) := N.dag.unfold N.root
@@ -296,39 +298,91 @@ def flat {V X : Type*} (B : Branching V (Option X)) (r : V) : Network V X where
 
 end Network
 
-/-- The fold-up of a canonically ordered MUL-tree `r` (in particular an `unfolding`). The tree
-vertices are the distinct pendant shapes occurring below `r`. From each shape, retain exactly
-one outgoing arc per child, with its multiplicity; insert one terminal reticulation above each
-multiply entered shape. Leaf labels and the root are inherited. No binary assumption is needed.
-Sources: Huber et al. (2016), §3, quotient and subdivision description of `F`,
-https://doi.org/10.1007/s00285-016-0993-5. -/
-noncomputable def foldCanonical {X : Type*} (r : Shape (Option X)) : Network {s // r.Below s} X :=
-  Network.flat r.foldedBranching ⟨r, .refl⟩
-
-/-- Fold an arbitrarily ordered presentation of a MUL-tree: first give isomorphic unordered
-labelled subtrees identical representatives, then form their multiplicity-preserving quotient
-and put a terminal reticulation above each multiply entered shape. Parallel arcs are retained.
+/-- A semi-resolved MUL-tree in its unordered canonical representation. Its root branches at
+least twice; every other internal vertex has exactly two children; all and only leaves carry
+labels, and every taxon occurs, possibly more than once. The taxon type has at least two values.
+Canonicalization discards sibling order but not multiplicity (`Shape.isomorphic_iff_normalize_eq`).
+Sources: Huber et al. (2016), §§2–4, https://doi.org/10.1007/s00285-016-0993-5. -/
+structure ResolvedMUL (X : Type*) where
+  /-- The unordered tree, including the labels and all occurrences of its children.
+Sources: Huber et al. (2016), §2, https://doi.org/10.1007/s00285-016-0993-5. -/
+  tree : Shape (Option X)
+  /-- All child orders represent their unordered normalization.
+Sources: Derived here from Huber et al. (2016), §2, https://doi.org/10.1007/s00285-016-0993-5. -/
+  canonical : tree.normalize = tree
+  /-- The root has at least two children.
+Sources: Huber et al. (2016), §§2–3, https://doi.org/10.1007/s00285-016-0993-5. -/
+  rootFork : 2 ≤ tree.children.card
+  /-- Each non-root, non-leaf vertex has two children.
 Sources: Huber et al. (2016), §3, https://doi.org/10.1007/s00285-016-0993-5. -/
-noncomputable def fold {X : Type*} (r : Shape (Option X)) :
-    Network {s // r.normalize.Below s} X := foldCanonical r.normalize
+  binaryBelow : ∀ s, tree.Below s → s ≠ tree → s.children ≠ 0 → s.children.card = 2
+  /-- Interior vertices are precisely the unlabelled vertices.
+Sources: Huber et al. (2016), §2, https://doi.org/10.1007/s00285-016-0993-5. -/
+  interior : ∀ s, tree.Below s → (s.rootLabel = none ↔ s.children ≠ 0)
+  /-- Every taxon occurs as a leaf label.
+Sources: Huber et al. (2016), §2, https://doi.org/10.1007/s00285-016-0993-5. -/
+  covers : ∀ x, ∃ s, tree.Below s ∧ s.rootLabel = some x
+  /-- The label set has at least two elements.
+Sources: Huber et al. (2016), §2, https://doi.org/10.1007/s00285-016-0993-5. -/
+  twoTaxa : Nontrivial X
 
-/-- For any finite MUL-tree presented with arbitrary sibling orders, unfolding its fold-up recovers
-its unordered normalization; equivalently, the recovered MUL-tree is label-preserving isomorphic
-to the original. The fold-up need not be free of parallel arcs.
-Sources: Huber et al. (2016), §3, `U(F(T))` is isomorphic to `T`,
-https://doi.org/10.1007/s00285-016-0993-5. -/
-theorem unfolding_fold {X : Type*} (t : Shape (Option X)) :
-    (fold t).unfolding = t.normalize := by
-  change t.normalize.foldedBranching.unfold ⟨t.normalize, .refl⟩ = t.normalize
-  rw [Shape.unfold_foldedBranching]
-  exact (Shape.rawTrees _).normalize_unfold t
+/-- A binary MUL-tree is a semi-resolved MUL-tree whose root also has exactly two children.
+Sources: Huber et al. (2016), §3, Proposition 1, https://doi.org/10.1007/s00285-016-0993-5. -/
+structure BinaryMUL (X : Type*) extends ResolvedMUL X where
+  /-- The root is bifurcating, as are all the other internal vertices.
+Sources: Huber et al. (2016), §3, https://doi.org/10.1007/s00285-016-0993-5. -/
+  rootBinary : tree.children.card = 2
+
+private theorem unfold_label {V X : Type*} (N : Network V X) (v : V) :
+    (N.dag.unfold v).rootLabel = N.dag.label v := by rw [N.dag.unfold_eq]; rfl
+
+/-- The unfolding of a semi-resolved phylogenetic network as a semi-resolved MUL-tree. Each path
+ending at `v` inherits the label and out-degree of `v`; repeated labels are allowed. The root
+has at least two children and all other non-leaf tree vertices have exactly two.
+Sources: Huber et al. (2016), §§2–4, https://doi.org/10.1007/s00285-016-0993-5. -/
+noncomputable def Network.resolvedUnfolding {V X : Type*} (N : Network V X) (h : N.SemiResolved) :
+    ResolvedMUL X where
+  tree := N.unfolding
+  canonical := N.dag.normalize_unfold N.root
+  rootFork := by simpa only [unfolding, N.dag.children_unfold, Multiset.card_map] using h.rootFork
+  binaryBelow := by
+    intro s hs hn hc
+    obtain ⟨v, _, rfl⟩ := (N.dag.below_unfold_iff _ _).1 hs
+    rw [N.dag.children_unfold, Multiset.card_map]
+    apply h.binaryFork v (fun hv => hn (congrArg N.dag.unfold hv))
+    apply (h.interior v).2
+    simpa only [N.dag.children_unfold, ne_eq, Multiset.map_eq_zero] using hc
+  interior := by
+    intro s hs
+    obtain ⟨v, _, rfl⟩ := (N.dag.below_unfold_iff _ _).1 hs
+    simpa only [unfold_label, N.dag.children_unfold, ne_eq, Multiset.map_eq_zero] using h.interior v
+  covers := by
+    intro x
+    obtain ⟨v, hv, _⟩ := h.taxa x
+    exact ⟨_, (N.dag.below_unfold_iff _ _).2 ⟨v, h.rooted v, rfl⟩, (unfold_label N v).trans hv⟩
+  twoTaxa := h.twoTaxa
+
+/-- The fold-up of a semi-resolved MUL-tree on at least two taxa. Tree vertices are the distinct
+pendant shapes. Each shape retains one outgoing arc per child occurrence, and a multiply entered
+shape receives a terminal reticulation. Parallel arcs are retained. The input type excludes
+multifurcating non-root vertices; no general non-binary folding algorithm is asserted.
+Sources: Huber et al. (2016), §3, https://doi.org/10.1007/s00285-016-0993-5. -/
+noncomputable def fold {X : Type*} (T : ResolvedMUL X) : Network {s // T.tree.Below s} X :=
+  Network.flat T.tree.foldedBranching ⟨T.tree, .refl⟩
+
+/-- Unfolding the fold-up of a semi-resolved MUL-tree recovers the original unordered labelled
+tree. The fold-up itself need not be free of parallel arcs.
+Sources: Huber et al. (2016), §3, https://doi.org/10.1007/s00285-016-0993-5. -/
+theorem unfolding_fold {X : Type*} (T : ResolvedMUL X) : (fold T).unfolding = T.tree :=
+  (T.tree.unfold_foldedBranching ⟨T.tree, .refl⟩).trans T.canonical
 
 namespace Network
 
-/-- A network is stable when it is isomorphic, preserving root, leaf labels and arc
-multiplicities, to the fold-up of its own unordered unfolding.
+/-- A semi-resolved phylogenetic network is stable when it is isomorphic, preserving root,
+labels and arc multiplicities, to the fold-up of its own unordered unfolding.
 Sources: Huber et al. (2016), §4, https://doi.org/10.1007/s00285-016-0993-5. -/
-def Stable {V X : Type*} (N : Network V X) : Prop := N.Isomorphic (fold N.unfolding)
+def Stable {V X : Type*} (N : Network V X) (h : N.SemiResolved) : Prop :=
+  N.Isomorphic (fold (N.resolvedUnfolding h))
 
 private noncomputable def project {V X : Type*} (N : Network V X)
     (hr : N.Rooted) (v : V) : {s // N.unfolding.Below s} :=
@@ -358,20 +412,15 @@ private theorem inj_iff_irreducible {V X : Type*} (N : Network V X)
     apply (Shape.isomorphic_iff_normalize_eq ..).2
     simpa only [Branching.normalize_unfold] using he
 
-/-- For a finite rooted routed network (all tree vertices reachable), fold-up of its unfolding
-recovers it up to isomorphism exactly when it is compressed and irreducible. This direction of
-the characterization does not need binary tree degrees. Surjectivity onto pendant shapes comes
-from lifting paths; in the forward direction finiteness rules out an isomorphism to a smaller
-quotient. In the reverse direction the pendant-shape projection gives the isomorphism.
-Sources: Huber et al. (2016), Theorem 1(i)–(ii), https://doi.org/10.1007/s00285-016-0993-5;
-statement for rooted routed presentations derived here. -/
-theorem stable_iff_compressed_irreducible {V X : Type*} (N : Network V X)
-    [Finite V] (hr : N.Rooted) :
-    N.Stable ↔ N.Compressed ∧ N.Irreducible := by
-  have hn := N.dag.normalize_unfold N.root
-  have fix : N.Stable ↔ N.Isomorphic (foldCanonical N.unfolding) :=
-    Iff.of_eq (congrArg (fun t => N.Isomorphic (foldCanonical t)) hn)
-  rw [fix]
+/-- For a semi-resolved phylogenetic network, folding its unfolding recovers it up to
+isomorphism exactly when it is compressed and irreducible. The projection maps each tree vertex
+to its pendant shape. It is surjective by path lifting, and bijective exactly in the irreducible
+case. No assertion about multifurcating non-root tree vertices is made.
+Sources: Huber et al. (2016), Theorem 1(i)–(ii), https://doi.org/10.1007/s00285-016-0993-5. -/
+theorem stable_iff_compressed_irreducible {V X : Type*} (N : Network V X) (h : N.SemiResolved) :
+    N.Stable h ↔ N.Compressed ∧ N.Irreducible := by
+  let _ := h.finiteTree
+  have hr := h.rooted
   constructor
   · rintro ⟨e, g, _⟩
     refine ⟨fun t => ⟨fun h => PEmpty.elim (g t h)⟩, (N.inj_iff_irreducible hr).1 ?_⟩
@@ -475,9 +524,8 @@ Sources: Huber, Moulton, Steel and Wu, *Folding and unfolding phylogenetic trees
 (2016), Theorem 1, https://doi.org/10.1007/s00285-016-0993-5. Clause (iii) makes the non-leaf
 qualification used by the published proof explicit. -/
 theorem stable_characterization {V X : Type*} (N : Network V X) (h : N.SemiResolved) :
-    (N.Stable ↔ N.Compressed ∧ N.Irreducible) ∧ (N.Stable ↔ N.Compressed ∧ N.Separated) := by
-  let _ := h.finiteTree
-  have first := N.stable_iff_compressed_irreducible h.rooted
+    (N.Stable h ↔ N.Compressed ∧ N.Irreducible) ∧ (N.Stable h ↔ N.Compressed ∧ N.Separated) := by
+  have first := N.stable_iff_compressed_irreducible h
   exact ⟨first, first.trans ⟨fun ⟨c, i⟩ => ⟨c, (N.separated_iff h.toIsPhylogenetic c).1 i⟩,
     fun ⟨c, s⟩ => ⟨c, (N.separated_iff h.toIsPhylogenetic c).2 s⟩⟩⟩
 
@@ -497,21 +545,6 @@ def twoLeafTree : Network (Fin 3) (Fin 2) :=
       exact (by decide : ∀ a b : Fin 3, a ∈ (![{1, 2}, 0, 0] b : Multiset (Fin 3)) →
         3 - a.val < 3 - b.val) a b } 0
 
-/-- The network drawn in Figure 4(iii): root `0` branches to `1,2`; their downstream leaf
-lists are `a,b,c` and `b,c,d`, with leaf vertices `3,4,5,6` labelled `0,1,2,3`. Each of `b,c`
-has a terminal reticulation with parents `1,2`; there are no stacked reticulations.
-Sources: Huber et al. (2016), Figure 4(iii), https://doi.org/10.1007/s00285-016-0993-5. -/
-def fourTaxonNetwork : Network (Fin 7) (Fin 4) :=
-  Network.flat {
-    label := ![none, none, none, some 0, some 1, some 2, some 3]
-    next := ![{1, 2}, {3, 4, 5}, {4, 5, 6}, 0, 0, 0, 0]
-    wf := by
-      apply Subrelation.wf _ (measure (fun i : Fin 7 => 7 - i.val)).wf
-      intro a b
-      exact (by decide : ∀ a b : Fin 7,
-        a ∈ (![{1, 2}, {3, 4, 5}, {4, 5, 6}, 0, 0, 0, 0] b : Multiset (Fin 7)) →
-        7 - a.val < 7 - b.val) a b } 0
-
 private theorem rooted_of_numbering {n : ℕ} {X : Type*} (N : Network (Fin n) X)
     (pred : ∀ v, v ≠ N.root → ∃ u : Fin n, u.val < v.val ∧ v ∈ N.dag.next u) : N.Rooted := by
   intro v
@@ -522,7 +555,11 @@ private theorem rooted_of_numbering {n : ℕ} {X : Type*} (N : Network (Fin n) X
     obtain ⟨u, hu, he⟩ := pred v e
     exact (ih u hu).tail he
 
-private theorem flat_phylogenetic {V X : Type*} [Finite V] [Nontrivial X]
+/-- A finite rooted labelled skeleton, without multiple arcs, gives a phylogenetic network by
+flat routing if the root has in-degree zero and out-degree at least two, there are no unary tree
+vertices, and labels are a bijection from the leaves to a set of at least two taxa.
+Sources: Derived from Huber et al. (2016), §§2–3, https://doi.org/10.1007/s00285-016-0993-5. -/
+theorem Network.flat_phylogenetic {V X : Type*} [Finite V] [Nontrivial X]
     (B : Branching V (Option X)) (r : V) (hr : (Network.flat B r).Rooted)
     (src : ∀ u, r ∉ B.next u) (fork : 2 ≤ (B.next r).card) (arity : ∀ v, (B.next v).card ≠ 1)
     (lab : ∀ v, B.label v = none ↔ B.next v ≠ 0) (bij : ∀ x, ∃! v, B.label v = some x)
@@ -542,72 +579,26 @@ private theorem flat_phylogenetic {V X : Type*} [Finite V] [Nontrivial X]
   · intro _ z; exact nomatch z
   · rintro _ ⟨z⟩; exact nomatch z
 
-private theorem stable_of_local_signature {V X : Type*} [Finite V]
-    (N : Network V X) (hr : N.Rooted) (hc : N.Compressed)
-    (signature : ∀ v w, N.dag.label v = N.dag.label w →
-      (∀ x, x ∈ N.dag.next v ↔ x ∈ N.dag.next w) → v = w) : N.Stable := by
-  refine (N.stable_iff_compressed_irreducible hr).2 ⟨hc, (N.inj_iff_irreducible hr).1 ?_⟩
-  exact N.dag.unfold_injective_of_local fun v w he =>
-    signature v w ((N.dag.unfold_eq_iff v w).1 he).1
-
 /-- The two-leaf tree is semi-resolved and stable, yet its distinct non-root vertices `1` and `2`
 are leaves of different labels with identical (empty) sets of children. Thus clause (iii) of
 Theorem 1 cannot include leaves, which §2 includes among tree vertices.
 Sources: Counterexample derived here to the literal wording of Huber et al. (2016), Theorem 1(iii),
 https://doi.org/10.1007/s00285-016-0993-5. -/
-theorem twoLeafTree_requires_nonleaf : twoLeafTree.SemiResolved ∧ twoLeafTree.Stable ∧
+theorem twoLeafTree_requires_nonleaf : ∃ h : twoLeafTree.SemiResolved, twoLeafTree.Stable h ∧
     (1 : Fin 3) ≠ 2 ∧ (1 : Fin 3) ≠ twoLeafTree.root ∧ (2 : Fin 3) ≠ twoLeafTree.root ∧
     twoLeafTree.dag.label 1 = some 0 ∧ twoLeafTree.dag.label 2 = some 1 ∧
     twoLeafTree.dag.next 1 = 0 ∧ twoLeafTree.dag.next 2 = 0 ∧ twoLeafTree.SameChildren 1 2 := by
   have hr := rooted_of_numbering twoLeafTree (by decide)
   have hc : twoLeafTree.Compressed := fun _ => ⟨PEmpty.elim⟩
   have ok : twoLeafTree.IsPhylogenetic :=
-    flat_phylogenetic twoLeafTree.dag 0 hr (by decide) (by decide) (by decide) (by decide)
+    Network.flat_phylogenetic twoLeafTree.dag 0 hr (by decide) (by decide) (by decide) (by decide)
       (by unfold ExistsUnique; decide) (by decide)
-  exact ⟨⟨ok, by decide⟩, stable_of_local_signature _ hr hc (by decide), by decide, by decide,
+  have h : twoLeafTree.SemiResolved := ⟨ok, by decide⟩
+  have sep : twoLeafTree.Separated := by
+    intro v w hv hw lv lw _
+    have impossible : ∀ a, a ≠ twoLeafTree.root → twoLeafTree.dag.label a ≠ none := by decide
+    exact (impossible v hv lv).elim
+  exact ⟨h, (twoLeafTree.stable_characterization h).2.mpr ⟨hc, sep⟩, by decide, by decide,
     by decide, rfl, rfl, rfl, rfl, (twoLeafTree.sameChildren_compressed hc 1 2).2 (by decide)⟩
-
-/-- On a phylogenetic network this is the tree-child condition: every reticulation has a tree
-child (compression) and every non-leaf tree vertex, including the root, has a child of tree type.
-In a compressed simple network such a child is exactly a reduced destination with no other parent.
-Sources: Huber et al. (2016), §4, https://doi.org/10.1007/s00285-016-0993-5. -/
-def Network.TreeChild {V X : Type*} (N : Network V X) : Prop := N.Compressed ∧
-  ∀ u, N.dag.next u ≠ 0 → ∃ t, t ∈ N.dag.next u ∧ ∀ w, t ∈ N.dag.next w → w = u
-
-/-- The singleton MUL-tree with taxon `x` at its root and no arcs.
-Sources: Huber et al. (2016), §2, https://doi.org/10.1007/s00285-016-0993-5. -/
-noncomputable def taxonLeaf {X : Type*} (x : X) : Shape (Option X) := unorderedNode (some x) 0
-
-/-- Figure 4(iii) is a non-semi-resolved, tree-child phylogenetic network on four taxa.
-Its unfolding has branches `(a,b,c)` and `(b,c,d)`, and its fold-up is isomorphic to the original
-network. Thus this particular diagram does not witness a non-binary tree-child network that fails
-stability. No assertion is made here about other examples.
-Sources: Huber et al. (2016), Figure 4(iii), https://doi.org/10.1007/s00285-016-0993-5;
-fold-up and unfolding of the diagram derived here from the definitions in §3. -/
-theorem fourTaxonNetwork_folds_back : fourTaxonNetwork.IsPhylogenetic ∧
-    fourTaxonNetwork.TreeChild ∧ ¬fourTaxonNetwork.SemiResolved ∧
-    fourTaxonNetwork.unfolding = unorderedNode none
-      {unorderedNode none {taxonLeaf 0, taxonLeaf 1, taxonLeaf 2},
-       unorderedNode none {taxonLeaf 1, taxonLeaf 2, taxonLeaf 3}} ∧ fourTaxonNetwork.Stable := by
-  have hr := rooted_of_numbering fourTaxonNetwork (by decide)
-  have hc : fourTaxonNetwork.Compressed := fun _ => ⟨PEmpty.elim⟩
-  refine ⟨flat_phylogenetic fourTaxonNetwork.dag 0 hr (by decide) (by decide) (by decide)
-    (by decide) (by unfold ExistsUnique; decide) (by decide), ⟨hc, by decide⟩, ?_, ?_,
-    stable_of_local_signature _ hr hc (by decide)⟩
-  · intro h
-    have bad := h.binaryFork 1 (by decide) rfl
-    exact (by decide : (3 : ℕ) ≠ 2) bad
-  · let U := fourTaxonNetwork.dag.unfold
-    have tip (v : Fin 7) (x : Fin 4) (l : fourTaxonNetwork.dag.label v = some x)
-        (h : fourTaxonNetwork.dag.next v = 0) : U v = taxonLeaf x := by
-      simpa only [l, h, Multiset.map_zero, taxonLeaf] using fourTaxonNetwork.dag.unfold_eq v
-    have root := fourTaxonNetwork.dag.unfold_eq 0
-    have left := fourTaxonNetwork.dag.unfold_eq 1
-    have right := fourTaxonNetwork.dag.unfold_eq 2
-    change U 0 = unorderedNode none {U 1, U 2} at root
-    change U 1 = unorderedNode none {U 3, U 4, U 5} at left
-    change U 2 = unorderedNode none {U 4, U 5, U 6} at right
-    change U 0 = _
-    rw [root, left, right, tip 3 0 rfl rfl, tip 4 1 rfl rfl, tip 5 2 rfl rfl, tip 6 3 rfl rfl]
 
 end StablePhylogenetics
