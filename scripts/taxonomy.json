@@ -26331,6 +26331,7 @@
   "WantedExt/Biology/DynamicalCompensationWanted": {"to": "Biology/physiology/endocrine-feedback", "title": "Mathematical models of endocrine and metabolic homeostasis"},
   "WantedExt/Biology/Dynamics/AllelopathicPhytoplanktonFearWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Ecological, stochastic and evolutionary models"},
   "WantedExt/Biology/Dynamics/QuasispeciesLongGenomeWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Evolutionary dynamics"},
+  "WantedExt/Biology/EWeightedBenjaminiHochbergWanted": {"to": "Biology/statistical-genetics/multiple-testing", "title": "Multiple testing with e-value weights"},
   "WantedExt/Biology/Ecology/AdditionalFoodPredatorPestCompetitionWanted": {"to": "Biology/population-dynamics/evolutionary-games-graphs-and-within-host-models", "title": "Ecological, stochastic and evolutionary models"},
   "WantedExt/Biology/EnzymeConstraintsWanted": {"to": "Biology/systems-biology/metabolic-networks", "title": "Elementary flux modes"},
   "WantedExt/Biology/Epidemiology/AgeOfInfectionFinalSizeWanted": {"to": "Biology/epidemiology/sir-seir-and-sis-models", "title": "Compartmental models, interventions and reproduction numbers", "folder": "compartmental-models-and-reproduction-numbers"},
