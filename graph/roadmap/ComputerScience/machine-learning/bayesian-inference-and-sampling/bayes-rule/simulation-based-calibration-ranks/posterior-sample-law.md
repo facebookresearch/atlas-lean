@@ -15,8 +15,11 @@ For $L=0$ the sample consists only of the generating parameter. Here $K_y^{\otim
 ## Proof depends on
 
 - [Joint law of independent random variables](../../../../../Probability/foundations/independent-events-and-random-variables/joint-distribution-of-independent-variables/map-fun-eq-pi-map.md)
+- [Tower property for the nested conditioning fields](../../../../../Probability/foundations/conditional-expectation/tower-property/tower-property.md)
 
 ## Sources
+
+- O. Kallenberg, [*Foundations of Modern Probability*](https://doi.org/10.1007/b98838), 1st ed. (1997), Chapter 5, Theorems 5.3–5.4 (almost-everywhere uniqueness of a regular conditional law on a Borel space and disintegration) and Proposition 5.6 (conditional independence when further conditioning leaves a conditional law unchanged). Here the law of the resampled block given $(\theta_0,Y)$ depends only on $Y$.
 
 - M. Modrák et al., [*Simulation-Based Calibration Checking for Bayesian Computation: The Choice of Test Quantities Shapes Sensitivity*](https://doi.org/10.1214/23-BA1404), *Bayesian Analysis* 20 (2025), §1.1, equations (2)–(4): the joint factorization for the generating parameter and a posterior draw, and the posterior sampling experiment.
 - S. Talts et al., [*Validating Bayesian Inference Algorithms with Simulation-Based Calibration*](https://arxiv.org/abs/1804.06788v2), §4.1, equation (2), and Appendix B (independent posterior draws given the data).

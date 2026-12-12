@@ -14,6 +14,7 @@ $$
 ## Proof depends on
 
 - [Rank counts of distinct coordinates form a permutation](../../../../../Probability/hypothesis-testing/split-conformal-prediction/card-filter-rank-count-lt-of-injective.md)
+- [Averaging over an invariant finite group](../../../../../Probability/hypothesis-testing/permutation-tests/measure-eq-card-div-of-ae-card-filter-sm.md)
 
 ## Sources
 
