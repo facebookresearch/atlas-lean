@@ -1,0 +1,9 @@
+# Number-in-hand blackboard protocols
+
+Let $k \ge 1$, let $B_1, \dots, B_k$ be sets and let $f : B_1 \times \dots \times B_k \to \{0, 1\}$. In the *number-in-hand* model, $k$ players compute $f(x_1, \dots, x_k)$, player $i$ knowing only the argument $x_i$. They communicate by writing bits to a blackboard that all players see. A *protocol* fixes, from what is on the blackboard, whether the run has ended and, if not, which player writes next; that player's bit depends on her own input and on the blackboard. The run ends when the value of the protocol can be read off the blackboard; the final contents of the blackboard are the *transcript* $M(x_1, \dots, x_k)$.
+
+In a *randomized* protocol each player also has a private source of unbiased independent random bits, on which her bits may depend. A randomized protocol is an *$\varepsilon$-error protocol for $f$* when, on every input, its output differs from the value of $f$ with probability at most $\varepsilon$. Its communication is the largest number of bits written on the blackboard in a run. The *$\varepsilon$-error randomized communication complexity* $R_\varepsilon(f)$ is the least communication of a randomized $\varepsilon$-error protocol for $f$. For a promise problem, $f$ is given only on the inputs that satisfy the promise, and the protocol may output anything on the others.
+
+## Sources
+
+- A. Gronemeier, "Asymptotically optimal lower bounds on the NIH-multi-party information complexity of the AND-function and disjointness", *Proceedings of STACS 2009*, LIPIcs 3, pp. 505–516, 2009, <https://doi.org/10.4230/LIPIcs.STACS.2009.1846>: Section 1 (the number-in-hand blackboard model, randomized $\varepsilon$-error protocols and their communication complexity), which refers to E. Kushilevitz and N. Nisan, *Communication Complexity*, Cambridge University Press, 1997, for the formal definition of $k$-party protocols.
