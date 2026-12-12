@@ -5,7 +5,6 @@
 - [The rendering equation as a fixed-point equation](the-rendering-equation-as-a-fixed-point-equation.md)
 - [Unbiasedness of the Russian-roulette path estimator](unbiasedness-of-the-russian-roulette-path.md)
 - [Endpoint interpolation and convex-hull property of Bézier curves](bezier-curves-and-the-bernstein-basis.md)
-- [Subdivision of Bézier curves](subdivision-of-bezier-curves.md)
 - [The de Casteljau algorithm](the-de-casteljau-algorithm.md)
 - [Homogeneous coordinates and perspective projection](homogeneous-coordinates-and-perspective.md)
 - [Curve](curve.md)
@@ -19,3 +18,10 @@
 - [Convex-hull property](curve-mem-convex-hull.md)
 - [Subdivision, left part](curve-de-casteljau-left.md)
 - [Subdivision, right part](curve-de-casteljau-right.md)
+
+## Sources
+
+For [Subdivision, left part](curve-de-casteljau-left.md) and [Subdivision, right part](curve-de-casteljau-right.md):
+
+- M. S. Floater, [*Lecture 8: Bézier curves*](https://www.uio.no/studier/emner/matnat/math/MAT3110/h26/undervisningsmateriale/bezier1.pdf), University of Oslo, October 8, 2018, §4 (the de Casteljau triangle and its intermediate points).
+- G. Farin, [*Curves and Surfaces for Computer Aided Geometric Design: A Practical Guide*](https://s3-us-west-1.amazonaws.com/ptab-filings%2FIPR2022-01591%2F1025), Academic Press, 1988, §§7.1–7.2, pp. 74–76 (public scan: PTAB exhibit EX-1025).
