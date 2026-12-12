@@ -12,7 +12,12 @@ $$a_n(i)=\begin{cases}\lfloor n/i\rfloor & i=2^{k_i}\text{ and }\big(n\bmod i=0\
 
 ## Depends on
 
-- [GFB trees minimize concave subtree-size indices](gfb-trees-minimize-concave-subtree-size-indices.md)
+- [GFB tree minimizes concave subtree-size sums](gfb-tree-minimizes-concave-subtree-size-sums.md)
+- [Caterpillar maximizes subtree-size sums](caterpillar-maximizes-subtree-size-sums.md)
+- [GFB tree minimizes subtree-size products](gfb-tree-minimizes-subtree-size-products.md)
+- [s-hat and Q statistics are imbalance indices](s-hat-and-q-statistics-are-imbalance-indices.md)
+- [Product indices with distinct c disagree](product-indices-with-distinct-c-disagree.md)
+- [Product indices rank as concave subtree sums](product-indices-rank-as-concave-subtree-sums.md)
 
 ## Expansion
 
