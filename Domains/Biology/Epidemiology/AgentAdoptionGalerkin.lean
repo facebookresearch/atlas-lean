@@ -10,7 +10,6 @@ module
 
 public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
-public import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
 
 /-!
 # Galerkin projection of an agent-based adoption model onto a metapopulation model
@@ -35,23 +34,24 @@ that exactly `N_i^{(k)}` agents lie in `A_k` with status `i`. With the inner pro
 
 ## Main definitions
 
-* `Counts`, `unitCount`, `states`: count matrices, the unit matrices `E_i^{(k)}` and the set of
-  count matrices of total `n_a`;
+* `Counts`, `unitCount`, `total`, `states`: count matrices, the unit matrices `E_i^{(k)}`, the total
+  number of agents of a count matrix and the set of count matrices of total `n_a`;
 * `IsPartition`: a measurable partition of the domain into sets of positive measure;
-* `ansatz`, `pairing`: the functions `Φ_N` and the inner product;
+* `AgentState`, `ansatz`, `pairing`: the state `(X, S)` of `n_a` agents, the functions `Φ_N` and the
+  inner product;
 * `motionOp`, `adoptionOp`, `firstOrderRate`, `secondOrderRate`: the agent-based operators and
   adoption rates;
 * `migrationRate`, `firstOrderCoarse`, `contactProbability`: the coarse rates `λ_i^{(kl)}`,
   `γ_{ij}^{(k)}` and `b_{kl}`;
-* `migrationMatrix`, `firstOrderMatrix`, `secondOrderMatrix`: the matrices `L̂` and `Ĝ` of the
-  statements;
+* `migrationMatrix`, `adoptionMatrix`: the matrices `L̂` and `Ĝ` of the statements, the latter of
+  the propensities `firstOrderPropensity`, `withinPropensity` and `crossPropensity`;
 * `masterRhs`: the right-hand side of the master equation of the metapopulation model.
 
 ## References
 
 * S. Winkelmann, J. Zonker, C. Schütte and N. Djurdjevac Conrad, *Mathematical modeling of
   spatio-temporal population dynamics and application to epidemic spreading*, Mathematical
-  Biosciences 336 (2021) 108619, doi:10.1016/j.mbs.2021.108619: Sections 2 and 3.
+  Biosciences 336 (2021) 108619, doi:10.1016/j.mbs.2021.108619: Sections 2.1 and 2.2.
 -/
 
 @[expose] public section
@@ -156,7 +156,8 @@ noncomputable def firstOrderCoarse (μ : Measure 𝕏) (γ : Fin ns → Fin ns �
   (∫ x in A k, γ i j x ∂μ) / (μ (A k)).toReal
 
 /-- **The contact probability** `b_{kl}`: the probability that two agents, independent and uniform
-in `A_k` and `A_l`, are at distance at most `r`. -/
+in `A_k` and `A_l`, are at distance at most `r` (a probability when `A_k` and `A_l` have positive
+finite measure). -/
 noncomputable def contactProbability [PseudoMetricSpace 𝕏] (μ : Measure 𝕏) (r : ℝ)
     (A : Fin m → Set 𝕏) (k l : Fin m) : ℝ :=
   ((μ.prod μ) {p | p.1 ∈ A k ∧ p.2 ∈ A l ∧ dist p.1 p.2 ≤ r}).toReal /
@@ -167,16 +168,19 @@ end Operators
 section Matrices
 
 /-- **The matrix `L̂` of the projected motion operator** from the coarse rates `λ_i^{(kl)}`:
-`L̂_{N M} = λ_i^{(kl)} N_i^{(k)}` if `M = N + E_i^{(l)} - E_i^{(k)}` with `k ≠ l`, and the diagonal
-entries make the rows sum to zero. -/
+`L̂_{N M} = λ_i^{(kl)} N_i^{(k)}` if `M = N + E_i^{(l)} - E_i^{(k)}` with `k ≠ l`, the diagonal
+entry is `L̂_{N N} = -∑_i ∑_k ∑_{l ≠ k} λ_i^{(kl)} N_i^{(k)}` and the other entries vanish. The rows
+sum to zero. -/
 noncomputable def migrationMatrix (lam : Fin ns → Fin m → Fin m → ℝ) (N M : Counts ns m) : ℝ :=
   (∑ i, ∑ k, ∑ l, if k ≠ l ∧ M + unitCount i k = N + unitCount i l then lam i k l * N i k else 0) -
     if M = N then ∑ i, ∑ k, ∑ l, if k ≠ l then lam i k l * N i k else 0 else 0
 
 /-- **The matrix `Ĝ` of a projected adoption operator** from the propensities `f_{ij}^{(k)}(N)` of
 the adoption `i → j` in the region `k`: `Ĝ_{N M} = f_{ij}^{(k)}(N)` if
-`M = N - E_i^{(k)} + E_j^{(k)}` with `i ≠ j`, and the diagonal entries make the rows sum to
-zero. -/
+`M = N - E_i^{(k)} + E_j^{(k)}` with `i ≠ j`, the diagonal entry is
+`Ĝ_{N N} = -∑_k ∑_{i ≠ j} f_{ij}^{(k)}(N)` and the other entries vanish. The row of `N` sums to
+zero when `f_{ij}^{(k)}(N) = 0` whenever `N_i^{(k)} = 0` (no agent can adopt), as for the three
+propensities below. -/
 noncomputable def adoptionMatrix (f : Fin ns → Fin ns → Fin m → Counts ns m → ℝ)
     (N M : Counts ns m) : ℝ :=
   (∑ i, ∑ j, ∑ k, if i ≠ j ∧ M + unitCount i k = N + unitCount j k then f i j k N else 0) -
@@ -204,8 +208,8 @@ def crossPropensity (c : Fin ns → Fin ns → ℝ) (b : Fin m → Fin m → ℝ
 `∑_{k ≠ l} ∑_i λ_i^{(kl)} [(N_i^{(k)} + 1) P(N + E_i^{(k)} - E_i^{(l)}) - N_i^{(k)} P(N)] +
 ∑_k ∑_{i ≠ j} [f̂_{ij}^{(k)}(N') P(N') - f̂_{ij}^{(k)}(N) P(N)]` with
 `N' = N + E_i^{(k)} - E_j^{(k)}`.
-The subtractions are truncated, which only produces count matrices of total larger than `n_a`,
-on which `P` is `0`. -/
+The subtractions are truncated, which only produces count matrices of total larger than `n_a`:
+`P` is meant to vanish on them, as `masterRhs_eq_sum` assumes. -/
 noncomputable def masterRhs (lam : Fin ns → Fin m → Fin m → ℝ)
     (f : Fin ns → Fin ns → Fin m → Counts ns m → ℝ) (P : Counts ns m → ℝ) (N : Counts ns m) :
     ℝ :=

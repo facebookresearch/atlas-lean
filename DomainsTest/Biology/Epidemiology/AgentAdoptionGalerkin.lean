@@ -70,4 +70,34 @@ example (f : Fin 2 → Fin 2 → Fin 1 → Counts 2 1 → ℝ) :
   have e3 : unitCount (ns := 2) (m := 1) 1 0 ≠ unitCount 0 0 := by decide
   simp [adoptionMatrix, Fin.sum_univ_two, e1, e2, e3]
 
+/-- The master equation for agents of one status in two regions, without adoptions, at the count
+matrix with one agent in region `1`: the inflow from the state with the agent in region `0` at
+rate `λ^{(01)}`, and the exchange with the states with two agents in region `1` at rate `λ^{(10)}`
+(the term of the state with no agent in region `1` has a truncated count matrix). -/
+example (lam : Fin 1 → Fin 2 → Fin 2 → ℝ) (P : Counts 1 2 → ℝ) :
+    masterRhs lam (fun _ _ _ _ => 0) P (unitCount 0 1) =
+      lam 0 0 1 * P (unitCount 0 0) +
+        lam 0 1 0 * (2 * P (unitCount 0 1 + unitCount 0 1) - P (unitCount 0 1)) := by
+  have e1 : unitCount (ns := 1) (m := 2) 0 1 + unitCount 0 0 - unitCount 0 1 = unitCount 0 0 := by
+    decide
+  have e2 : unitCount (ns := 1) (m := 2) 0 1 + unitCount 0 1 - unitCount 0 0 =
+      unitCount 0 1 + unitCount 0 1 := by decide
+  simp [masterRhs, Fin.sum_univ_two, e1, e2, unitCount]
+  norm_num
+
+/-- A first-order adoption rate vanishes unless the agent has the status `i`. -/
+example {𝕏 : Type*} {ns na : ℕ} (γ : Fin ns → Fin ns → 𝕏 → ℝ) (a : Fin na) (i j : Fin ns)
+    (y : AgentState 𝕏 na ns) (h : y.2 a ≠ i) : firstOrderRate γ a i j y = 0 := by
+  simp [firstOrderRate, h]
+
+/-- The adoption operator for one agent of two statuses in the state `(x, status 0)`:
+`(𝒢 f)(x, 0) = -γ_{01}(x) f(x, 0) + γ_{10}(x) f(x, 1)`. -/
+example {𝕏 : Type*} [MeasurableSpace 𝕏] (γ : Fin 2 → Fin 2 → 𝕏 → ℝ)
+    (f : AgentState 𝕏 1 2 → ℝ) (x : Fin 1 → 𝕏) :
+    adoptionOp (firstOrderRate γ) f (x, fun _ => 0) =
+      -(γ 0 1 (x 0) * f (x, fun _ => 0)) + γ 1 0 (x 0) * f (x, fun _ => 1) := by
+  have h : Function.update (fun _ : Fin 1 => (0 : Fin 2)) 0 1 = fun _ => 1 := by
+    funext a; fin_cases a; simp
+  simp [adoptionOp, firstOrderRate, Fin.sum_univ_two, h]
+
 end DomainsTest.Biology.Epidemiology.AgentAdoptionGalerkin
