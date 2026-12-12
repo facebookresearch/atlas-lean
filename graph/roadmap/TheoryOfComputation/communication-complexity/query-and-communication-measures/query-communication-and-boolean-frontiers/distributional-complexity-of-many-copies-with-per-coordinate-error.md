@@ -12,7 +12,7 @@ when the limit exists.
 
 ## Remarks
 
-The source's claims beyond the statement above. Braverman and Rao write: "Note that computing $n$ copies of $f$ with error $\rho$ in each coordinate is in general an easier task than computing $n$ copies of $f$ with probability of success $1 - \rho$ for all copies." and "It is trivial to see in this case that $D^\mu_{\rho,n}(f) \le n \cdot D^\mu_\rho(f)$." (Section 6.2), where $D^\mu_\rho(f)$ is the [distributional communication complexity](../../randomized-communication-protocols/dist-complexity.md) of one copy (Definition 3.11).
+The source's claims beyond the statement above. Braverman and Rao write: "Note that computing $n$ copies of $f$ with error $\rho$ in each coordinate is in general an easier task than computing $n$ copies of $f$ with probability of success $1 - \rho$ for all copies." and "It is trivial to see in this case that $D^\mu_{\rho,n}(f) \le n \cdot D^\mu_\rho(f)$." (Section 6.2), where $D^\mu_\rho(f)$ is the least communication of a deterministic protocol computing one copy with error $\rho$ under $\mu$ (Definition 3.11); for Boolean $f$ it is the [distributional communication complexity](../../randomized-communication-protocols/dist-complexity.md).
 
 ## Sources
 
