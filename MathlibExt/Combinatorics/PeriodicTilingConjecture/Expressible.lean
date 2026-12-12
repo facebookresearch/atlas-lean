@@ -256,7 +256,7 @@ theorem Expressible.translate {P : (G → H) → Prop} (hP : Expressible P) {α 
 /-- **Pullback along an injective homomorphism** (Lemma 4.22(ii), where `G'` is a subgroup of
 `G`): if `P` is weakly expressible on `G'` and `ι : G' →+ G` is injective, then the property
 "`x' ↦ α (x₀ + ι x')` has `P` for every base point `x₀`" is weakly expressible on `G`. -/
-theorem WeaklyExpressible.pullback_of_injective {G' : Type*} [AddCommGroup G']
+theorem WeaklyExpressible.pullback {G' : Type*} [AddCommGroup G']
     {P : (G' → H) → Prop} (hP : WeaklyExpressible P) (ι : G' →+ G)
     (hι : Function.Injective ι) :
     WeaklyExpressible (fun α : G → H => ∀ x₀ : G, P (fun x' => α (x₀ + ι x'))) := by
@@ -287,13 +287,6 @@ theorem WeaklyExpressible.pullback_of_injective {G' : Type*} [AddCommGroup G']
   congr 2
   conv_lhs => rw [hx₀]
   abel
-
-/-- **Pullback** (Lemma 4.22(ii)): a property of functions on `G'` holding at every base point
-along a homomorphism `ι : G' →+ G`. -/
-theorem WeaklyExpressible.pullback {G' : Type*} [AddCommGroup G'] {P : (G' → H) → Prop}
-    (hP : WeaklyExpressible P) (ι : G' →+ G) :
-    WeaklyExpressible (fun α : G → H => ∀ x₀ : G, P (fun x' => α (x₀ + ι x'))) := by
-  sorry
 
 /-! ### A library of expressible properties (Section 5) -/
 
