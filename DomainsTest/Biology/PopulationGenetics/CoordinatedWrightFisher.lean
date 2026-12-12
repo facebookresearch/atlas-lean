@@ -10,6 +10,7 @@ module
 
 import Domains.Biology.PopulationGenetics.Diffusion.CoordinatedWrightFisher.Algebra
 import Domains.Biology.PopulationGenetics.Diffusion.CoordinatedWrightFisher.Laws
+import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Data.Fin.VecNotation
 import Mathlib.Tactic.NormNum
 
@@ -149,6 +150,32 @@ example : forwardGenerator individualOnly id (1 / 4) = 3 / 4 ∧
   · rw [dualGenerator, show (linear 0 1).1 = 1 by rfl, hE]
     norm_num [eventRate, applyEvent, signedRate, individualOnly, evaluate_linear,
       linear_force_duality, Finset.sum_insert]
+
+-- With two lines, the individual mutation rates are doubled. Using θ alone would give 3/16.
+example : eventRate individualOnly 2 (Event.force true 1) = 4 ∧
+    eventRate individualOnly 2 (Event.force false 1) = 6 ∧
+    forwardGenerator individualOnly (fun x => x ^ 2) (1 / 4) = 3 / 8 ∧
+    dualGenerator individualOnly (evaluate (1 / 4)) (momentVector 2) = 3 / 8 := by
+  have hE : events individualOnly 2 =
+      {Event.coal 2, Event.select 2,
+        Event.force true 1, Event.force true 2, Event.force false 1, Event.force false 2,
+        Event.pair true 1, Event.pair true 2, Event.pair false 1, Event.pair false 2} := by decide
+  have hm (b : Bool) : evaluate (1 / 4) (mutate b 1 (momentVector 2)) =
+      if b then 1 / 4 else 0 := by
+    have hd : (mutate b 1 (momentVector 2)).1 = 1 := rfl
+    have h0 : entry (mutate b 1 (momentVector 2)) 0 = 0 := by cases b <;> rfl
+    have h1 : entry (mutate b 1 (momentVector 2)) 1 = if b then 1 else 0 := by
+      cases b <;> rfl
+    simp only [evaluate, hd, Finset.sum_range_succ, Finset.sum_range_zero, zero_add, h0, h1]
+    cases b <;> norm_num [basis]
+  have hderiv : deriv (fun x : ℝ => x ^ 2) (1 / 4) = 1 / 2 := by
+    norm_num [deriv_pow_field]
+  refine ⟨by norm_num [eventRate, signedRate, individualOnly],
+    by norm_num [eventRate, signedRate, individualOnly], ?_, ?_⟩
+  · norm_num [forwardGenerator, selectionDrift, individualOnly, hderiv]
+  · rw [dualGenerator, show (momentVector 2).1 = 2 by rfl, hE]
+    norm_num [eventRate, applyEvent, signedRate, individualOnly, evaluate_momentVector,
+      hm, mergerRate_of_le, Finset.sum_insert]
 
 -- The stationary recursion sees the squared-parent rule, not a single copied lineage.
 example : eventMoment individualOnly (fun n => (1 / 4 : ℝ) ^ n) 2 (Event.pair true 1) = 7 / 64 ∧
