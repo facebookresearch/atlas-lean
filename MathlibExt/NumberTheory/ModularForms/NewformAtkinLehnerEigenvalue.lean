@@ -74,7 +74,7 @@ attached to an elliptic curve over `ℚ` of conductor `N` (p. 110), and p. 114, 
 Source: H. Darmon, *Rational points on modular
 elliptic curves*, CBMS Regional Conference Series in Mathematics 101, AMS, 2004, author's
 version, (2.12) and (2.13), pp. 17–18, for the case `Q = N` and every newform of level `N`
-("`w_N(f) = εf`, where `ε = ±1`"). Beyond these cases (for `Q ≠ N`, a newform not attached to an
+(`w_N(f) = εf` with `ε = ±1`). Beyond these cases (for `Q ≠ N`, a newform not attached to an
 elliptic curve; for every `Q`, a form asked to be an eigenvector of the `T_ℓ`, `ℓ ∤ N`, only) the
 statement is derived here. No source cited here states this step. -/
 theorem IsGamma0Newform.atkinLehner_eigenvalue [NeZero N] {f : CuspForm (Gamma0 N) 2}
