@@ -14,12 +14,15 @@ public import Mathlib.MeasureTheory.VectorMeasure.Integral
 /-!
 # Fourier transforms determine finite signed measures
 
-For a signed Borel measure $s$ of finite variation, write
+Let $E$ be a complete second-countable real inner product space with its Borel σ-algebra. For a
+finite signed measure $s$ on $E$, write
 $\hat s(u)=\int e^{i\langle u,x\rangle}\,ds^+(x)-\int e^{i\langle u,x\rangle}\,ds^-(x)$, the
 difference of the characteristic functions of the two parts of its Jordan decomposition. If
-$\mu_1-\mu_2$ and $\nu_1-\nu_2$ (finite measures) have the same Fourier transform, then the finite
-measures $\mu_1+\nu_2$ and $\nu_1+\mu_2$ have the same characteristic function, so they are equal
-by Mathlib's uniqueness theorem `Measure.ext_of_charFun`.
+finite measures $\mu_1,\mu_2,\nu_1,\nu_2$ on $E$ satisfy
+$\varphi_{\mu_1}-\varphi_{\mu_2}=\varphi_{\nu_1}-\varphi_{\nu_2}$, where
+$\varphi_\mu(u)=\int e^{i\langle u,x\rangle}\,d\mu(x)$ is the characteristic function, then the
+finite measures $\mu_1+\nu_2$ and $\nu_1+\mu_2$ have the same characteristic function, so they are
+equal by Mathlib's uniqueness theorem `Measure.ext_of_charFun`.
 -/
 
 public section
