@@ -12,9 +12,9 @@ In a deteriorating environment the wild-type fitness decays, for instance as the
 
     $$p_{\mathrm{fix}}(t_0) = \frac{1}{1 + g_M \int_{t_0}^{\infty} e^{\rho(t)}\, dt}, \qquad \rho(t) = \int_{t_0}^{t} \Bigl[g_M - f_M(u)\Bigl(1 - \frac{N_W(u)}{K}\Bigr)\Bigr] du ,$$
 
-    read as $0$ when $g_M > 0$ and the integral diverges.
+    read as $0$ when $g_M > 0$ and the integral diverges, and as $1$ when $g_M = 0$.
 
-2. If $f_W(t) \to 0$ as $t \to \infty$ while $g_W > 0$, then $N_W(t) > 0$ for all $t$ and $N_W(t) \to 0$, and for a mutant of constant fitness $f_M = c$ with $0 < c$ and $g_M \le c$, $p_{\mathrm{fix}}(t_0) \to 1 - g_M/c$ as $t_0 \to \infty$.
+2. If $f_W(t) \to 0$ as $t \to \infty$ and $g_W > 0$, then for a mutant of constant fitness $f_M = c$ with $0 < c$ and $g_M \le c$, $p_{\mathrm{fix}}(t_0) \to 1 - g_M/c$ as $t_0 \to \infty$.
 
 ## Remarks
 
