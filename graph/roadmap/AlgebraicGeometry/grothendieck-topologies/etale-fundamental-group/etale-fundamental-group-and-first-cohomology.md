@@ -63,7 +63,7 @@ naturality in $M$.
   for $\pi_1(X, \bar x)$ as the automorphism group of the fibre functor
 - [Fibre Automorphism Topology](../../not-yet-classified/etale-fibre-frobenius/fibre-automorphism-topology.md),
   for the profinite topology on $\pi_1(X, \bar x)$
-- [Torsors under a sheaf of modules](torsors-and-first-etale-cohomology/torsors-under-a-sheaf-of-modules.md),
+- [Sheaf Torsor](../../../CategoryTheory/sites-and-sheaves/torsors-under-a-sheaf-of-modules/sheaf-torsor.md),
   for $M$-torsors
 - [The torsor of a Galois covering](torsors-and-first-etale-cohomology/torsor-of-a-galois-covering.md),
   for the $M$-torsor of a finite étale covering with an action of $M$
