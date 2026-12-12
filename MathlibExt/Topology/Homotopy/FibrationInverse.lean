@@ -115,8 +115,9 @@ forward map is unchanged.
 
 Source: J. P. May, *A Concise Course in Algebraic Topology*,
 [author's revised edition](https://www.math.uchicago.edu/~may/CONCISE/ConciseRevised.pdf),
-Chapter 7, §5, first proposition, p. 52; proof posed as problem (1), p. 55. The one-sided
-statement for arbitrary spaces and not necessarily surjective fibrations is derived here. -/
+Chapter 7, §5, first proposition, p. 52; its proof is posed as an exercise in problem (1),
+p. 55. The one-sided statement for arbitrary spaces and not necessarily surjective fibrations
+is derived here. -/
 theorem rectify_right_inverse (p : D ⟶ B) (q : E ⟶ B)
     (hp : ∀ W : TopCat.{u}, HasLiftingProperty (ι₀ (X := W)) p)
     (hq : ∀ W : TopCat.{u}, HasLiftingProperty (ι₀ (X := W)) q)
@@ -155,8 +156,8 @@ every time. The original forward map does not change.
 
 Source: J. P. May, *A Concise Course in Algebraic Topology*,
 [author's revised edition](https://www.math.uchicago.edu/~may/CONCISE/ConciseRevised.pdf),
-Chapter 7, §5, first proposition, p. 52; its proof is posed as problem (1), p. 55.
-The version for arbitrary topological spaces, without surjectivity of either projection
+Chapter 7, §5, first proposition, p. 52; its proof is posed as an exercise in problem (1),
+p. 55. The version for arbitrary topological spaces, without surjectivity of either projection
 and retaining the homotopy class of a prescribed inverse, is derived here. -/
 theorem rectify_inverse (p : D ⟶ B) (q : E ⟶ B)
     (hp : ∀ W : TopCat.{u}, HasLiftingProperty (ι₀ (X := W)) p)
