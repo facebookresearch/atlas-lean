@@ -19455,6 +19455,7 @@
   "MathlibExt/GameTheory/NimPassIndicator": {"to": "GameTheory/combinatorial-games", "title": "Chocolate bar games"},
   "MathlibExt/GameTheory/NimSumLastPile": {"to": "GameTheory/combinatorial-games", "title": "Nim"},
   "MathlibExt/GameTheory/NoRegretDynamics": {"to": "GameTheory/noncooperative-games", "title": "No-regret dynamics"},
+  "MathlibExt/GameTheory/PebblingCompleteEven": {"to": "GameTheory/combinatorial-games", "title": "Impartial pebbling games"},
   "MathlibExt/GameTheory/NontransferableUtility": {"to": "GameTheory/cooperative-games", "title": "Nucleolus and NTU Games"},
   "MathlibExt/GameTheory/NormalForm": {"to": "GameTheory/noncooperative-games", "title": "Nash's theorem"},
   "MathlibExt/GameTheory/Nucleolus": {"to": "GameTheory/cooperative-games", "title": "Nucleolus and NTU Games"},
