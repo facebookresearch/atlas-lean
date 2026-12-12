@@ -139,7 +139,11 @@ theorem orderSum_counterexample {L : Type*} [Field L] [CharZero L] {b c : L}
     have hagree : Set.EqOn d e ({b, x, s, h} : Set L) := by
       intro a ha
       simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ha
-      rcases ha with rfl | rfl | rfl | rfl <;> simp_all
+      rcases ha with rfl | rfl | rfl | rfl
+      · exact db.trans eb.symm
+      · exact dx.trans ex.symm
+      · exact ds.trans es.symm
+      · exact dh'.trans eh'.symm
     have heq := d.eq_on_separable_over_adjoin e hagree
       (PerfectField.separable_of_irreducible (minpoly.irreducible hw.isIntegral))
     rw [dw', ew'] at heq

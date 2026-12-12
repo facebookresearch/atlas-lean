@@ -87,8 +87,9 @@ theorem exists_embedding_of_observable_jets {k W Ω I A : Type*} [Field k] [Char
   obtain ⟨f, hf⟩ := IsAlgClosed.surjective_domRestrict_of_isAlgebraic (E := W) g
   have hj (i : I) : f (j i) = y i :=
     (DFunLike.congr_fun hf (⟨j i, IntermediateField.subset_adjoin _ _ ⟨i, rfl⟩⟩ : J)).trans (hg i)
-  letI : Algebra W Ω := f.toRingHom.toAlgebra
-  letI : IsScalarTower k W Ω := IsScalarTower.of_algebraMap_eq (fun c => (f.commutes c).symm)
+  let : Algebra W Ω := f.toRingHom.toAlgebra
+  let : IsScalarTower k W Ω := IsScalarTower.of_algebraMap_eq (fun c => (f.commutes c).symm)
+  let : CharZero W := charZero_of_injective_algebraMap (algebraMap k W).injective
   refine ⟨f, hj, fun a w => ?_⟩
   let D := (Algebra.linearMap W Ω).compDer (d a)
   let E := (e a).compAlgebraMap W
