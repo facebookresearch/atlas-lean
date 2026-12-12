@@ -92,7 +92,11 @@ the within-branch coalescence times satisfy `0 ≤ V₁ ≤ T₁` and `0 ≤ V�
 lies between zero and the split time), and the seven polymorphic probabilities `prob` add up to
 at most one, so that `1 − ∑ prob`, the probability of the two monomorphic configurations
 `O₀,₀` and `O₂,₂` together, is nonnegative. The source does not list these ranges; this is the
-natural reading of the model's parameters, used where a likelihood is maximized. -/
+natural reading of the model's parameters, used where a likelihood is maximized.
+
+Source: Sjödin, McKenna and Jakobsson, *Genetics* 217 (2021), iyab008, section “Assuming a
+constant ancestral population size (“TT”)”, for the parameters; the ranges are not from the
+source. -/
 def TwoTwoParams.Admissible (q : TwoTwoParams) : Prop :=
   0 ≤ q.α₁ ∧ q.α₁ ≤ 1 ∧ 0 ≤ q.α₂ ∧ q.α₂ ≤ 1 ∧ 0 ≤ q.θ ∧ 0 ≤ q.V₁ ∧ q.V₁ ≤ q.T₁ ∧ 0 ≤ q.V₂ ∧
     q.V₂ ≤ q.T₂ ∧ ∑ p, q.prob p ≤ 1

@@ -46,9 +46,11 @@ coalescence ages (the integrals of the daughter ages), so the parameters are `θ
 configuration probabilities, not their exact finite-rate values. No positivity of `N` is assumed:
 the holding times are nonnegative, which forces `N ≥ 0`.
 
-Source claims: “Then the probabilities in equations (2) simplify as:” followed by the formulas for
-`p₁,₀, p₀,₁, p₂,₀, p₀,₂, p₁,₁, p₂,₁, p₁,₂` in the section “Assuming a constant ancestral population
-size (“TT”)”. -/
+Source claims: in the section “Assuming a constant ancestral population size (“TT”)”, “Then the
+probabilities in equations (2) simplify as:”, followed by the displayed formulas for
+`p₁,₀, p₀,₁, p₂,₀, p₀,₂, p₁,₁, p₂,₁, p₁,₂`. The source prints the constants as `τ₂ = θ, τ₃ = θ/3`
+and `θ = τ₄/6`; the last is read as `τ₄ = θ/6`, which is what `E[T₄₄] = N/6` gives and what the
+displayed formulas use. -/
 theorem_wanted observed_eq_prob_add_littleO {Ω : Type*} [MeasurableSpace Ω] {e : Experiment Ω}
     {P : Measure Ω} [IsProbabilityMeasure P] (h : e.Regular P) (K : ℝ → Scoring Ω) {N : ℝ}
     (hN : ∀ k ∈ Finset.Icc 2 4, ∫ ω, e.T k ω ∂P = 2 * N / ((k : ℝ) * ((k : ℝ) - 1)))
@@ -67,9 +69,9 @@ exactly when `q` is `TwoTwoParams.ofCounts m mtot`: the equations have the uniqu
 `θ̂ = (3/(8m_tot))(2m₂,₁ + m₁,₁)(2m₁,₂ + m₁,₁)/m₁,₁`, `T̂₁, V̂₁, T̂₂, V̂₂` as defined there. No
 constraint on the range of the parameters `q` is imposed.
 
-Source claims: “We set `m_{i,j}/m_tot = p_{i,j}` and solve for the parameters” (section “Assuming a
-constant ancestral population size (“TT”)”, before equation (3)), with the solution as equation
-(3). -/
+Source claims: “We set … and solve for the parameters” (section “Assuming a constant ancestral
+population size (“TT”)”, before equation (3)), where the omitted formula equates `mᵢ,ⱼ/m_tot` with
+`pᵢ,ⱼ`; the solution is equation (3). -/
 theorem_wanted prob_eq_div_iff_eq_ofCounts {m : Pattern → ℕ} {mtot : ℕ}
     (hsum : ∑ p, m p ≤ mtot) (h11 : m .p11 ≠ 0) (h21 : 2 * m .p21 ≠ m .p11)
     (h12 : 2 * m .p12 ≠ m .p11) (q : TwoTwoParams) :
