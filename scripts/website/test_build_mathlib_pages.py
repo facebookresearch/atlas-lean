@@ -662,6 +662,96 @@ class MoveRecordTests(unittest.TestCase):
     def verdicts(self, record: pages.MoveRecord) -> dict[str, pages.Verdict]:
         return {verdict.row.where: verdict for verdict in record.verdicts}
 
+    def variant(self, line: str) -> bytes:
+        """This planner with ``line`` appended: a version of it with other bytes, as a pull request may make."""
+        return (ROOT / pages.PLANNER).read_bytes() + f"\n{line}\n".encode()
+
+    def test_a_pull_request_s_planner_is_never_run_whatever_its_universe(self):
+        # The planner is no universe input, so a pull request that changes only it has the run's universe; its copy,
+        # in the checkout or at its head, is refused before it runs, with origin/main or a --base giving main's chain.
+        c0 = self.repo.commit(START)
+        changed = self.variant("raise RuntimeError('the pull request planner ran')")
+        self.repo.files[pages.PLANNER] = changed
+        head = self.repo.commit(START)
+        for origin in (True, False):
+            with self.subTest(origin=origin):
+                if origin:
+                    self.repo.git("update-ref", "refs/remotes/origin/main", c0)
+                else:
+                    self.repo.git("update-ref", "-d", "refs/remotes/origin/main")
+                for base in (None, c0) if origin else (c0,):
+                    record = self.repo.judge(base=base)
+                    self.assertEqual(record.head.planner, changed)
+                    self.assertEqual(record.head.universe, record.snapshot(c0).universe)
+                    self.assertIsInstance(record.live, str)
+                    self.assertIn("refused to run", record.live)
+                    self.assertNotIn("planner ran", record.live)
+                    self.assertNotIn(hashlib.sha256(changed).hexdigest(), pages.PLANNERS)
+                    at_head = record.plan(record.snapshot(head), frozenset())
+                    self.assertIn("refused to run", at_head)
+        with self.assertRaises(pages.PlannerRefused):
+            pages.planner(changed)
+
+    def test_versions_main_s_first_parent_chain_had_still_run(self):
+        # A version of the planner that a commit of main's first-parent chain had runs as before, main's chain read
+        # from origin/main, else from the run's --base; the running version needs neither.
+        variant = self.variant("VARIANT_ON_MAIN = True")
+        self.repo.commit(START)
+        self.repo.files[pages.PLANNER] = variant
+        c1 = self.repo.commit(START)
+        self.repo.files[pages.PLANNER] = (ROOT / pages.PLANNER).read_bytes()
+        c2 = self.repo.commit(START)
+        for origin in (True, False):
+            with self.subTest(origin=origin):
+                if origin:
+                    self.repo.git("update-ref", "refs/remotes/origin/main", c2)
+                else:
+                    self.repo.git("update-ref", "-d", "refs/remotes/origin/main")
+                record = self.repo.judge(base=None if origin else c2)
+                self.assertIsInstance(record.live, dict, record.live)
+                found = record.plan(record.snapshot(c1), frozenset())
+                self.assertIsInstance(found, dict, found)
+                self.assertTrue(pages.PLANNERS[hashlib.sha256(variant).hexdigest()].VARIANT_ON_MAIN)
+                self.assertIn(pages.blob_id(variant), record.trusted_planners())
+
+    def test_a_version_only_a_merged_branch_had_is_not_run(self):
+        # A merged pull request's own commits are ancestors of main but not on its first-parent chain: a version of
+        # the planner that only they had, not main's merge, is no version main had, and is not run.
+        c0 = self.repo.commit(START)
+        self.repo.git("checkout", "-q", "-b", "side")
+        side = self.variant("raise RuntimeError('the side planner ran')")
+        self.repo.files[pages.PLANNER] = side
+        s1 = self.repo.commit(START)
+        self.repo.git("checkout", "-q", "main")
+        self.repo.git("merge", "-q", "--no-ff", "-s", "ours", "-m", "merge", "side")
+        tip = self.repo.git("rev-parse", "HEAD")
+        self.repo.files[pages.PLANNER] = (ROOT / pages.PLANNER).read_bytes()
+        self.repo.git("update-ref", "refs/remotes/origin/main", tip)
+        self.assertEqual(self.repo.git("merge-base", "--is-ancestor", s1, tip), "")
+        record = self.repo.judge()
+        self.assertNotIn(pages.blob_id(side), record.trusted_planners())
+        found = record.plan(record.snapshot(s1), frozenset())
+        self.assertIn("refused to run", found)
+        self.assertNotIn("side planner ran", found)
+        self.assertEqual(record.plan(record.snapshot(c0), frozenset()), record.live)
+
+    def test_without_main_s_chain_or_with_an_unknown_commit_nothing_else_runs(self):
+        # With neither origin/main nor a --base, main's chain is unknown, so only the running version runs, and a
+        # warning says why; an unknown commit gives no plan; main's chain from an unknown tip cannot be read.
+        variant = self.variant("VARIANT_UNTRUSTED = True")
+        self.repo.files[pages.PLANNER] = variant
+        c0 = self.repo.commit(START)
+        self.repo.files[pages.PLANNER] = (ROOT / pages.PLANNER).read_bytes()
+        self.repo.commit(START)
+        record = self.repo.judge()
+        self.assertIsInstance(record.live, dict, record.live)
+        self.assertIn("refused to run", record.plan(record.snapshot(c0), frozenset()))
+        self.assertEqual(record.trusted_planners(), frozenset())
+        self.assertTrue(any(pages.MAIN_REF in warning for warning in record.warnings), record.warnings)
+        self.assertIn("f" * 12, record.plan(record.snapshot("f" * 40), frozenset()))
+        with self.assertRaises(pages.Unavailable):
+            pages.main_planner_blobs(self.repo.root, "f" * 40)
+
     def test_a_row_for_an_unchanged_topic_is_refused_and_a_truly_delayed_one_reserves_its_route(self):
         # Alpha is where it was, so a row cannot say it moved, on main or in a pull request.
         repo = self.repo

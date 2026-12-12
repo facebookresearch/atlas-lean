@@ -36,7 +36,7 @@ None.
 
 ## Expansion
 
-A complete proof should separate the paper's reduction into its constituent results. Definition 4.1 supplies basic equations; Lemma 4.2 and Corollaries 4.3–4.4 reduce a decomposable component to its shortest balanced prefixes; Definition 4.5 and Remark 4.6 control isolated path compression; and Lemma 4.7 analyzes the projection of an indecomposable equation. The proof of Lemma 4.7 must itself split the cases $|\operatorname{qv}(E)|=0$, $|\operatorname{qv}(E)|=1$ and $|\operatorname{qv}(E)|\ge2$, with the one-variable cycle stated as the second alternative above rather than as an isomorphism. Theorem 4.8 then combines Corollary 4.4 with that corrected lemma.
+A complete proof should separate the paper's reduction into its constituent results. Definition 4.1 supplies basic equations; Lemma 4.2 and Corollaries 4.3–4.4 reduce a decomposable component to its shortest balanced prefixes; Definition 4.5 controls isolated path compression; and Lemma 4.7 analyzes the projection of an indecomposable equation. The diameter inequality in Remark 4.6 is also false: expanding both edges of a directed two-cycle with $n$ internal vertices gives diameter $2n+1$, which exceeds the claimed $(n+1)\operatorname{diam}(G_1)=n+1$. The corrected bound $(n+1)(\operatorname{diam}(G_1)+2)$ is sufficient for the same asymptotic argument. The proof of Lemma 4.7 must itself split the cases $|\operatorname{qv}(E)|=0$, $|\operatorname{qv}(E)|=1$ and $|\operatorname{qv}(E)|\ge2$, with the one-variable cycle stated as the second alternative above rather than as an isomorphism. Theorem 4.8 then combines Corollary 4.4 with that corrected lemma.
 
 ## Remarks
 

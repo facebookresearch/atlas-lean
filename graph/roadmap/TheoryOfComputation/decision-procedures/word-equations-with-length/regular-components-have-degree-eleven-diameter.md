@@ -13,7 +13,7 @@ $$
 m\in O(|E|^{11}),
 $$
 
-with a constant independent of $E$. Every reachable $E'$ is regular and has $|E'|\le |E|$. Its length-preserving component either reduces to a basic component with at most one linear factor of path expansion, or is the exceptional one-variable directed cycle of length less than $|E'|$; both alternatives give the asserted bound.
+with a constant independent of $E$. Every reachable $E'$ is regular and has $|E'|\le |E|$. If one side of $E'$ is empty, its length-preserving component is a single vertex of diameter zero. Otherwise the component either reduces to a basic component with at most one linear factor of path expansion, or is the exceptional one-variable directed cycle of length less than $|E'|$; all three cases give the asserted bound.
 
 ## Depends on
 
