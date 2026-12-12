@@ -7,8 +7,8 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import WantedExt.ComputerScience.BinarySearchTreePointSetsWanted
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Data.Fintype.Fin
 public import Mathlib.Data.Finset.Sort
 import Mathlib.Tactic.Linarith
 
@@ -24,9 +24,12 @@ whose closed rectangle with `(x t, t)` contains no other point of the set.
 Ordering the funnel by `τ a` and counting the alternations between keys below `x t` and keys
 above it gives `κ t`, and the funnel bound is `W2(X) = ∑ t, κ t`.
 
-Keys and times are the zero-based list indices here; the page's one-based picture is the
-`+ 1` embedding of
-`Cslib.Algorithms.Lean.BinarySearchTree.AccessModel.pointSet`, which this module reuses.
+Keys and times are the zero-based list indices here. The page's one-based picture is the
+`+ 1` embedding used by the access-point-set page, whose `pointSet` sends the access at time
+`i` to `(key + 1, i + 1)`; `InClosedRect` below is stated on those same shifted coordinates,
+so the rectangle condition matches the page's geometry. That page's own definitions live in
+a `WantedExt` module, which a `Domains` module may not import, so the shift is written out
+here rather than taken from it.
 
 ## Main definitions
 
