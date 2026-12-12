@@ -7,10 +7,12 @@ In the language EAL+C, both event preconditions and formulas evaluated after act
 - [Action-model formulas with common knowledge](common-knowledge-formula.md)
 - [Satisfaction of action-model formulas with common knowledge](common-knowledge-satisfaction.md)
 - [Reduction axioms for epistemic action logic](reduction-axioms.md)
+- [The action-model calculus with common knowledge](eal-c-calculus.md)
+- [Soundness and completeness of action-model logic with common knowledge](soundness-and-completeness-with-common-knowledge.md)
 
-## Expansion
+## Remarks
 
-State a source-verified calculus for a specified class of models and its soundness and completeness theorem, with separate pages for the action/common-knowledge rule and its soundness and the completeness proof's prerequisites. Keep the exact scope of the source's proof system: the calculus for ordinary common knowledge in action-model logic is distinct from a reduction into epistemic PDL. For the latter route, state the update language and the program transformation separately before linking the reduction theorem.
+Keep the exact scope of the source's proof system: the calculus for ordinary common knowledge in action-model logic is distinct from a reduction into epistemic PDL. For the latter route, state the update language and the program transformation separately before linking the reduction theorem.
 
 ## Sources
 
