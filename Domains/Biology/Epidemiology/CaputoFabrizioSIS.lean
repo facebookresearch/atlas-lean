@@ -190,9 +190,11 @@ structure IsFirstOrderSolution (M α β γ S₀ I₀ : ℝ) (S I : ℝ → ℝ) 
         M * s = -(1 - α) * w - α * (netRate β γ (S t) (I t) * I t)
 
 /-- **Solution of the scalar equation.** `I` solves `I' = f(I)`, `I(0) = I₀`, for `t ≥ 0`, where
-`f(x) = (β - γ - β x / (g(x) + x)) x` is the reduced vector field for the value `P` of the
-quantity `P(S, I)`, with the quotient `0` where `g(x) + x = 0` by Lean's convention `x / 0 = 0`:
-`I` is absolutely continuous on `[0, T]` for every `T ≥ 0` and the equation holds at almost every
+`f(x) = (β - γ - β x / (g(x) + x)) x` is the reduced vector field, with
+`g(x) = (-B x + P / 2 + √((B x - P / 2)² - C x² + M P x)) / M`, `B = (α + M + (1 - α) (β - γ)) / 2`
+and `C = M (α - (1 - α) γ)`, for the value `P` of the quantity `P(S, I)`; by Lean's conventions
+`√y = 0` for `y < 0` and `x / 0 = 0`, the quotient is `0` where `g(x) + x = 0`. Here `I` is
+absolutely continuous on `[0, T]` for every `T ≥ 0` and the equation holds at almost every
 `t ≥ 0`, with a two-sided derivative.
 
 Source: Balzotti, D'Ovidio, Lai and Loreti (2021), arXiv:2107.02877, equation (17). -/
@@ -277,9 +279,11 @@ theorem div_mul_endemicLevel {M α β γ : ℝ} (P : ℝ) (hβγ : β ≠ γ) :
   · simp [hD]
   · field_simp
 
-/-- **The case `α = 1`.** With `α = 1` and the scaling factor `M(1) = 1`, the function `g` built
-from the value `P(S₀, I₀)` of the quantity `P(S, I)` is `g(x) = N - x` for every real `x`, where
-`N = S₀ + I₀ ≥ 0`; so `S = g(I)` reads `S = N - I`.
+/-- **The case `α = 1`.** Let `g(x) = (-B x + P / 2 + √((B x - P / 2)² - C x² + M P x)) / M`, with
+`B = (α + M + (1 - α) (β - γ)) / 2`, `C = M (α - (1 - α) γ)` and
+`P = M S₀ + α I₀ + (1 - α) (β - γ - β I₀ / (S₀ + I₀)) I₀`. For `α = 1` and the scaling factor
+`M(1) = 1`, if `N = S₀ + I₀ ≥ 0`, then `g(x) = N - x` for every real `x`; so `S = g(I)` reads
+`S = N - I`.
 
 Source: Balzotti, D'Ovidio, Lai and Loreti (2021), arXiv:2107.02877, proof of Theorem 2. -/
 theorem susceptibleOfInfected_one (β γ : ℝ) {S₀ I₀ : ℝ} (hN : 0 ≤ S₀ + I₀) (x : ℝ) :
