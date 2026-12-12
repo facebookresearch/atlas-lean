@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/NumberTheory/DisjointUnitSumsCountErdosProblem296Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1fc5c8b7bd14c4c5d48f999d03276e512086a3ea14e7b3f0cf6405d79efe572f", "rationale": "Corrects docstrings to match their declarations; declarations and proofs are unchanged. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "32517eebc05db01bcf5a6dee895e6c17e46be1131966399abc4a611b872c3e08"}
-  ]
-}

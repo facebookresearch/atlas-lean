@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/ModelTheory/DefinableEndomorphismOrderedAbelianKourovka18Problem16Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "14cd374a42e2af753bddfd1f00b47398d77d02082c99b445669b44cc8dba7ca0", "rationale": "Comment-only: removes docstring and module-note remarks that no declaration proves. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "9f83342cdb77fc0e37f14a868b986a03c82e6b529ec438e6635a9ab6e8717970"}
-  ]
-}

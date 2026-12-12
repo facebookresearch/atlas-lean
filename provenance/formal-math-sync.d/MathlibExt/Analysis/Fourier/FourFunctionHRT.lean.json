@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Analysis/Fourier/FourFunctionHRT.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9f3408be6d67571b7c6cf238ba3076dca2d11d2cebb28efb45e3698351d98529", "rationale": "Moved from WantedExt/Analysis/FourFunctionHRTWanted.lean when the four-function HRT statement was proved, preserving its declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/Analysis/FourFunctionHRTWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: a dated status line records that the Lean statement is proved in this library."}
-  ]
-}

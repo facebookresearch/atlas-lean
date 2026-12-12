@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/ReverseLittlewoodOffordErdosProblem395.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "25218ca31c73ec5391f773921a5a260e475714e58a0b2efcd7733ec22eabe007", "rationale": "Moved from WantedExt/Combinatorics/ReverseLittlewoodOffordErdosProblem395Wanted.lean (retired row) when its theorem_wanted reverseLittlewoodOffordSqrtTwo_holds was proved: same declaration names, statements and docstrings for smallSignedSumCount, reverseLittlewoodOffordSqrtTwo and reverseLittlewoodOffordSqrtTwo_holds, narrower Mathlib imports instead of Batteries.Util.ProofWanted, the module documentation carried into the header with a proof outline, and the proof. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: give the docstring of `reverseLittlewoodOffordSqrtTwo_holds` a neutral bold title naming the statement."}
-  ]
-}

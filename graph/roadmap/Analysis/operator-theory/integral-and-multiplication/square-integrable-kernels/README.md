@@ -1,0 +1,18 @@
+# Square-integrable kernels
+
+A measurable kernel on a product of two σ-finite measure spaces need not have a value that is meaningful at any chosen point. Its square integral nevertheless controls an operator between the two complex $L^2$ spaces. The Hilbert–Schmidt norm recovers the kernel norm exactly, so the operator determines the kernel up to a product null set. For three σ-finite measure spaces, composition can be described directly on kernels: integrate the product of a row and a column over their common measure space. Neither continuity of the kernels nor a choice of coordinates in the $L^2$ spaces is needed.
+
+- [Operators determined by square-integrable kernels](operators-and-kernel-norms.md): construction on classes, compactness, and the two operator norms.
+- [Composition through the shared measure space](composition-through-the-shared-space.md): the product kernel, its norm estimate, and its action on an input function.
+
+## The radial logarithmic kernel
+
+Let $\mu$ be the measure on $[0,1]$ given by $d\mu(t)=t\,dt$, and $H=L^2([0,1],\mu)$, a complex Hilbert space. For $f\in H$ and $s\in\,]0,1]$, put
+
+$$
+Tf(s)=\ln(s)\int_0^s f(t)\,d\mu(t)+\int_s^1\ln(t)\,f(t)\,d\mu(t).
+$$
+
+This is the operator of the real, symmetric, square-integrable kernel $k(s,t)=\ln(\max\{s,t\})$ away from $(0,0)$, with $k(0,0)=0$. The [square-integrable kernel theorem](operators-and-kernel-norms.md) gives continuity and compactness of the linear operator $T$ on $H$; Paulin’s solution to E.31(1), p. 163, gives its self-adjointness. For every $f\in H$, the function $Tf$ is continuous on $]0,1]$, satisfies $Tf(1)=0$ and extends continuously to $s=0$; if $Tf=\lambda f$ with $\lambda\neq0$, then the class of $f$ has a smooth representative. Zero is not an eigenvalue of $T$, and each eigenvalue has multiplicity one. There are a Hilbert basis $(e_n)_{n\in\mathbb N}$ of $H$ and pairwise distinct nonzero real numbers $(\lambda_n)_{n\in\mathbb N}$ with $Te_n=\lambda_ne_n$.
+
+Source: Frédéric Paulin, [*Compléments de théorie spectrale et d’analyse harmonique* (2018–19), E.31, p. 139](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_magistere2.pdf#page=139), and its [solution, pp. 163–164](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_magistere2.pdf#page=163), which shows the injectivity and the multiplicity one.

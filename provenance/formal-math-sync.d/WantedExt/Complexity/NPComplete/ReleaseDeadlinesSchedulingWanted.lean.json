@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Complexity/NPComplete/ReleaseDeadlinesSchedulingWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4260364a16a69a92aecac00c44e3a3077e789cb93c633b057b4c97ca0d223f7c", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #980). Also: ATLAS-side edit: imports `CSLibExt.Computability.Complexity.Defs`, which declares `Cslib.CookLevin.PolyManyOneRed`, instead of `CSLibExt.Computability.CookLevin` (#6754). Also: Split the combined wanted into membership in NP and a reduction from a proved NP-complete source, preserving the decision language. Also: Move the definitions `ReleaseDeadlinesSchedulingInstance`, `ReleaseDeadlinesSchedulingFeasible`, `releaseDeadlinesSchedulingDec` to CSLibExt/Complexity/NPComplete/ReleaseDeadlinesSchedulingDefs.lean and import them here.", "upstream_commit": "89178bdc9f4b21d1e09149726192071fa2e14b12", "upstream_sha256": "31ae96ad2d3a5dbcedf2f954bc9524a1dc3a84af8fd96d01e2e38459bc9a8579"}
-  ]
-}

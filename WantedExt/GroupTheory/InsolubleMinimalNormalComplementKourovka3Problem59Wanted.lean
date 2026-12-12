@@ -20,7 +20,8 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.GroupTheory.Complement
 public import Mathlib.GroupTheory.Sylow
-public import WantedExt.GroupTheory.CentralizerDimensionSocleQuotientKourovka19Problem101Wanted
+public import Mathlib.GroupTheory.Solvable
+public import MathlibExt.GroupTheory.MinimalNormal
 
 @[expose] public section
 

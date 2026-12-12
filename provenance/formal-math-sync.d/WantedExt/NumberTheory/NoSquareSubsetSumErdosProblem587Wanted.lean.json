@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/NumberTheory/NoSquareSubsetSumErdosProblem587Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "436c9932e0f585cd2be3e79de91c7661e18e068f4486b70f5b896a3b25dddf51", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "2b9d09e6b83f960241203bb7ffe32f74c6ee004a5a78658cdcf87969f8234fce"}
-  ]
-}
