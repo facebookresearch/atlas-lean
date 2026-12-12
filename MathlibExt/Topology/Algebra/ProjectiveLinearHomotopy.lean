@@ -161,8 +161,9 @@ value at each time is induced by the linear map at that same parameter.
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author's online edition at Hatcher's Cornell page, retrieved 12 Dec 2026,
 §3.2, proof of Theorem 3.19, p. 221, for passing a homogeneous
-coordinate deformation to projective space. The construction for paths of injective linear
-maps with finite-dimensional source is derived here. -/
+coordinate deformation to projective space. The construction for paths
+$t\mapsto(1-p(t))f+p(t)g$ of injective linear maps in the pencil of $f$ and $g$, along a path
+$p$ from $0$ to $1$ in $\mathbb C$, with finite-dimensional source, is derived here. -/
 def projectivePath (f g : E →ₗ[ℂ] F) (hf : Injective f) (hg : Injective g)
     (p : Path (0 : ℂ) 1) (h : ∀ t, Injective (AffineMap.lineMap f g (p t))) :
     (projectiveMap f hf).Homotopy (projectiveMap g hg) := by
