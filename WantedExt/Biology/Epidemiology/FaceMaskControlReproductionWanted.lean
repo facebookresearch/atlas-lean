@@ -111,7 +111,9 @@ def infectedState (s₀ : ℝ) (y : Fin 6 → ℝ) : State where
 /-- The new infections `ℱ` in the infected compartments `(E_u, E_q, I_u, I_h, I_a, I_icu)` at the
 non-quarantined susceptible level `s₀`: infection moves susceptible individuals into `E_u` at the
 rate `(1 - q) p λ s₀` and into `E_q` at the rate `q p λ s₀`, where `λ` is the force of infection
-`forceOfInfection` of the model, and creates no one in the other four compartments.
+`forceOfInfection` of the model at the state `infectedState s₀ y`, which has no quarantined
+susceptible and no recovered individuals, so that the term `θ_j λ S_q` of Eq. (2.1) does not
+appear, and creates no one in the other four compartments.
 
 Source: Ngonghala et al. (2020), Section 3.1, the new infection terms of Eq. (2.1) from which `F`
 is formed. -/
@@ -156,8 +158,9 @@ def newInfectionMatrix (P : Params) : Matrix (Fin 6) (Fin 6) ℝ :=
     0, 0, 0, 0, 0, 0]
 
 /-- The next-generation matrix `V` of transitions in `(E_u, E_q, I_u, I_h, I_a, I_icu)`: the exit
-rates `K₁`, `σ_q`, `K₂`, `K₃`, `K₄`, `K₅` on the diagonal, and the negated rates of progression
-between infected compartments below it, in the order in which the compartments are reached.
+rates `K₁`, `σ_q`, `K₂`, `K₃`, `K₄`, `K₅` on the diagonal, and, off the diagonal, the negated
+rates of progression between infected compartments. All of them lie below the diagonal except the
+`(I_h, I_a)` entry `-σ_a`, because `I_a` is listed after `I_h`.
 
 Source: Ngonghala et al. (2020), Section 3.1, the matrix `V`, whose `(I_a, E_u)` entry
 `-(1 - f₁ - f₂) σ_u` of Eq. (2.1) is printed there as `-(1 - f₁ - f₂)`. -/
@@ -243,8 +246,9 @@ other transitions (`transfers`), `F` and `V` for the matrices `newInfectionMatri
    equilibrium is asymptotically stable, exactly when `R_c < 1`, and `F - V` has an eigenvalue of
    positive real part exactly when `R_c > 1`;
 5. `R_c = (1 - ε_M c_M) R_c⁰`, where `R_c⁰` is the value of `R_c` at zero mask efficacy, the
-   value without masks, and when `R_c⁰ > 1` the linearization at the disease-free equilibrium is
-   asymptotically stable exactly when `ε_M c_M > 1 - 1 / R_c⁰`.
+   value without masks, and when `R_c⁰ > 1` the linearization of the infected compartments at the
+   disease-free equilibrium, `F - V`, is asymptotically stable (Hurwitz) exactly when
+   `ε_M c_M > 1 - 1 / R_c⁰`.
 
 Source: C. N. Ngonghala, E. Iboi, S. Eikenberry, M. Scotch, C. R. MacIntyre, M. H. Bonds and
 A. B. Gumel, "Mathematical assessment of the impact of non-pharmaceutical interventions on
@@ -255,7 +259,7 @@ stability of the disease-free equilibrium when `R_c < 1` and instability when `R
 the model's disease-free states form a line of equilibria, item 4 states the threshold for the
 linearized infected compartments, which is what the next-generation method of van den
 Driessche–Watmough gives. Item 5 is derived here; the source does not state it. -/
-theorem_wanted control_reproduction_number_and_faceMask_threshold (P : Params)
+theorem_wanted control_reproduction_number_and_face_mask_threshold (P : Params)
     (hP : P.Admissible) (hK1 : 0 < K1 P) (hK2 : 0 < K2 P) (hK3 : 0 < K3 P) (hK4 : 0 < K4 P)
     (hK5 : 0 < K5 P) (hσq : 0 < P.σq) :
     (∀ (s₀ : ℝ) (y : Fin 6 → ℝ),
