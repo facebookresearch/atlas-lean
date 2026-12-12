@@ -17,7 +17,9 @@ open SelfRegulatingGene
 
 -- The upper occupancy bound at zero production while bound is one, not a division by zero.
 example {p : ℝ} {u b : ℕ → ℝ} (h : Stationary 2 0 1 1 1 p u b) : 1 / 3 ≤ p ∧ p ≤ 1 := by
-  simpa using occupancy_bounds h
+  have hb := occupancy_bounds h
+  norm_num at hb
+  exact hb
 
 -- A genuine stationary law has a protected molecule and mean total count 3/2.
 example : ∃ u b : ℕ → ℝ, Stationary 1 1 1 1 1 (1 / 2) u b ∧ b 0 = 0 ∧
