@@ -13,6 +13,7 @@ public import MathlibExt.CategoryTheory.Abelian.Ext.FiniteCyclic
 public import Mathlib.RingTheory.Finiteness.Defs
 public import Mathlib.GroupTheory.Torsion
 public import Mathlib.Algebra.Category.Grp.Abelian
+import MathlibExt.GroupTheory.FiniteAbelian.Torsion
 import MathlibExt.Algebra.Module.PIDProjectiveSubmodule
 import MathlibExt.Algebra.Homology.ShortComplex.CyclesImage
 import Mathlib.Algebra.Homology.ShortComplex.Ab
@@ -48,12 +49,9 @@ private lemma in_tor {M : Type} [AddCommGroup M] (x : M) : x ∈ tor M ↔ IsOfF
   rw [Submodule.torsion_int]
   rfl
 
-private lemma ft_tors_finite (M : Type) [AddCommGroup M] [Module.Finite ℤ M] : Finite (tor M) := by
-  let _ : AddGroup.FG (tor M) := Module.Finite.iff_addGroup_fg.mp inferInstance
-  apply AddCommGroup.finite_of_fg_isAddTorsion
-  intro x
-  obtain ⟨k, hk, he⟩ := isOfFinAddOrder_iff_nsmul_eq_zero.mp ((in_tor x.val).mp x.property)
-  exact isOfFinAddOrder_iff_nsmul_eq_zero.mpr ⟨k, hk, Subtype.ext he⟩
+private instance ftTor (A : Type) [AddCommGroup A] [Module.Finite ℤ A] : Finite (torA A) := by
+  let _ := Module.Finite.iff_addGroup_fg.mp (inferInstance : Module.Finite ℤ A)
+  exact AddCommGroup.finite_torsion_of_fg A
 
 private def dualFreeModel (M : AddCommGrpCat.{0}) [Module.Finite ℤ M] : (M ⟶ Z) ≃+ (M ⧸ tor M) := by
   classical
@@ -61,11 +59,7 @@ private def dualFreeModel (M : AddCommGrpCat.{0}) [Module.Finite ℤ M] : (M ⟶
   let f := P.mkQ.dualMap
   have hf : Function.Bijective f := by
     constructor
-    · intro a b h
-      apply LinearMap.ext
-      intro x
-      obtain ⟨y, rfl⟩ := P.mkQ_surjective x
-      exact DFunLike.congr_fun h y
+    · exact LinearMap.dualMap_injective_of_surjective P.mkQ_surjective
     · intro g
       have hk : P ≤ g.ker := fun x hx ↦
         (isOfFinAddOrder_iff_eq_zero (g x)).mp
@@ -140,7 +134,8 @@ private def extTorsModel (M : AddCommGrpCat.{0}) [Module.Finite ℤ M] : Ext.{w}
       rw [Ext.eq_zero_of_projective y, Ext.comp_zero]
     · intro x
       exact Ext.contravariant_sequence_exact₁ (torsSES M) Z x rfl (Ext.eq_zero_of_projective _)
-  have := ft_tors_finite M
+  letI : Finite (tor M) := Finite.of_equiv _
+    (AddEquiv.addSubgroupCongr (@Submodule.torsion_int M _)).symm.toEquiv
   exact (AddEquiv.ofBijective f hf).trans (finiteExt.{w} (tor M))
 
 /-- **Integral extensions of a finitely generated group.**
@@ -381,10 +376,6 @@ private instance tfHom (A : AddCommGrpCat.{0}) : IsAddTorsionFree (A ⟶ Z) := b
   exact Function.Injective.isAddTorsionFree (homAddEquiv (M := A) (N := Z)).toAddMonoidHom
     homAddEquiv.injective
 
-private instance ftTor (A : AddCommGrpCat.{0}) [Module.Finite ℤ A] : Finite (torA A) := by
-  have := ft_tors_finite A
-  exact Finite.of_equiv _ (AddEquiv.addSubgroupCongr (@Submodule.torsion_int A _)).toEquiv
-
 private def onTors {A B : Type*} [AddCommGroup A] [AddCommGroup B] (e : A ≃+ B) :
     torA A ≃+ torA B :=
   (e.addSubgroupMap (torA A)).trans (AddEquiv.addSubgroupCongr e.map_torsion)
@@ -404,8 +395,9 @@ private def kernelTors {A B : Type*} [AddCommGroup A] [AddCommGroup B]
 
 /-- **Torsion shifts up one degree in integral cohomology.**
 
-The torsion subgroup of integral cohomology in degree $n + 1$ is isomorphic to the torsion
-subgroup of homology in degree $n$. Only the latter homology group must be finitely generated.
+For a nonnegative complex of projective abelian groups, the torsion subgroup of integral
+cohomology in degree $n + 1$ is isomorphic to the torsion subgroup of homology in degree $n$
+if that lower homology group is finitely generated.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author’s online edition, §3.1, derived from Theorem 3.2 and the discussion before
@@ -417,8 +409,9 @@ public def torsionShift (K : ChainComplex AddCommGrpCat.{0} ℕ) [∀ i, Project
 
 /-- **Cohomology modulo torsion evaluates on integral homology.**
 
-Evaluation identifies cohomology modulo torsion in degree $n + 1$ with the full integral
-dual of homology in that degree, assuming finite generation only in degree $n$.
+For a nonnegative complex of projective abelian groups, evaluation identifies integral
+cohomology modulo torsion in degree $n + 1$ with the full integral dual of homology in
+that degree, assuming finite generation only in degree $n$.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author’s online edition, §3.1, Theorem 3.2, printed p. 195, and the computation of the
@@ -453,8 +446,9 @@ private lemma eval_read (K : ChainComplex AddCommGrpCat.{0} ℕ) [∀ i, Project
 
 /-- **Evaluation modulo torsion on a cocycle and a cycle.**
 
-Evaluating a cohomology class modulo torsion on a homology class gives the value of the
-representing integer-valued cocycle on the representing cycle.
+For a nonnegative complex of projective abelian groups with finitely generated homology in
+degree $n$, the quotient isomorphism in degree $n + 1$ evaluates a class on a homology
+class by applying its representing integer-valued cocycle to the representing cycle.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author’s online edition, §3.1, evaluation map preceding Theorem 3.2, printed pp. 191–192;
