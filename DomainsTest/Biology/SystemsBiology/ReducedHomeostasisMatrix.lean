@@ -62,36 +62,41 @@ private def birthDeath : RealExponentNetwork (Fin 1) Bool where
 
 private noncomputable def kinetic : ConservationReduction birthDeath where
   rows := ∅
-  law i := False.elim (by simpa using i.property)
+  law i := False.elim (Finset.notMem_empty i.val i.property)
   mem_iff v := by
     constructor
     · intro _ i
-      exact False.elim (by simpa using i.property)
+      exact False.elim (Finset.notMem_empty i.val i.property)
     · intro _
       have he : (1 : Fin 1 → ℝ) ∈ birthDeath.stoichiometricSubspace := by
         apply Submodule.subset_span
         exact ⟨false, by simp [birthDeath, RealExponentNetwork.reactionVector]⟩
       convert birthDeath.stoichiometricSubspace.smul_mem (v 0) he using 1
       ext j
-      rw [Subsingleton.elim j 0]
+      rw [Fin.eq_zero j]
       simp
   detects _ hv := funext fun j => hv j (by simp)
 
 private theorem kinetic_map : kinetic.equilibriumMap (fun _ => 1) = fun x => 1 - x := by
   funext x j
-  simp [ConservationReduction.equilibriumMap, kinetic, birthDeath, RealExponentNetwork.massActionField,
-    RealExponentNetwork.reactionVector, Fin.prod_univ_one, Subsingleton.elim j 0, sub_eq_add_neg]
+  rw [Fin.eq_zero j]
+  simp [ConservationReduction.equilibriumMap, kinetic, birthDeath,
+    RealExponentNetwork.massActionField, RealExponentNetwork.reactionVector, sub_eq_add_neg,
+    add_comm]
 
 example : ∃ g : ℝ → Fin 1 → ℝ, g 1 = 1 ∧ deriv (fun t => g t 0) 1 ≠ 0 := by
   have hJ : (kinetic.reducedJacobian (fun _ => 1) 1).det ≠ 0 := by
-    simp [ConservationReduction.reducedJacobian, kinetic_map, fderiv_const_sub, det_fin_one]
+    have hd : HasFDerivAt (fun y : Fin 1 → ℝ => 1 - y) (-ContinuousLinearMap.id ℝ _) 1 :=
+      (hasFDerivAt_id _).const_sub _
+    rw [ConservationReduction.reducedJacobian, kinetic_map, hd.fderiv, det_fin_one]
+    simp [LinearMap.toMatrix'_apply]
   have heq : birthDeath.massActionField (fun _ => 1) 1 = 0 := by
     have h := congrFun kinetic_map (1 : Fin 1 → ℝ)
     simpa [kinetic, ConservationReduction.equilibriumMap] using h
   obtain ⟨g, hg, hiff⟩ := kinetic.rate_homeostasis_iff (fun _ => 1) 1 (fun _ => one_pos)
     heq false 0 (by simp [kinetic]) (c := 1) one_ne_zero (by
       ext j
-      rw [Subsingleton.elim j 0]
+      rw [Fin.eq_zero j]
       simp [birthDeath, RealExponentNetwork.reactionVector]) hJ
   exact ⟨g, hg.1, fun hz => one_ne_zero (by simpa only [det_fin_zero] using hiff.mp hz)⟩
 
