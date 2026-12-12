@@ -14,6 +14,10 @@ public import Mathlib.Analysis.SpecialFunctions.Exponential
 public import Mathlib.Basic.ENNReal.Real
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.MeasureTheory.Measure.WithDensityFinite
+public import Mathlib.Probability.Distributions.Exponential
+public import Mathlib.Probability.HasLaw
+public import Mathlib.Probability.Independence.Basic
+public import Mathlib.Probability.ProductMeasure
 
 /-!
 # Sampled epidemic trees with age-dependent removal
@@ -24,25 +28,31 @@ and lifetime law `V1`, or is removed and sampled, with probability `c2` and life
 The lifetime laws live on `ℝ≥0∞`, so they can put mass at `∞`; their support condition excludes
 only `0`.
 
-For a scale function `W` characterized by the Laplace transform of the unsampled contour process,
-`C` and `U` are the convolution and its primitive used by Lambert, Alexander and Stadler. The
-wanted theorem states their Theorem 6.3 as the existence of the subprobability law of the first
-sampling time and a sub-Markov transition law for each preceding sampling time. The missing mass
-is exactly the killing probability. The law of `(R,S)` is characterized by every tail rectangle
-`{R > y, S ∈ A}`; when `V2` has a density, the first and transition laws have the source's
-explicit densities. The two products below are the likelihood conditional on at least one sample
-and its version with every transition conditioned on continuation.
+The plane splitting tree is represented explicitly by its jumping chronological contour process.
+An input is an i.i.d. sequence of contour waiting times, outcome marks and lifetimes. The contour
+drifts downward at unit speed between events, jumps by the next lifetime, is reflected below the
+observation horizon and is killed when it reaches zero. A sampled tip is a marked jump ending at
+or below the horizon. Its sampling time is the post-jump height, and the coalescence time of two
+successive sampled tips is the smallest pre-jump height between them. Thus `contourSampleTime`
+and `contourCoalescenceTime` are the source's `Sᵢ` and `Rᵢ`, not abstract state variables.
+
+For the scale function `W` of the unmarked contour, `C` and `U` are the convolution and its
+primitive used by Lambert, Alexander and Stadler. The wanted theorem says that the actual
+contour-derived finite-dimensional laws factor through a killed Markov kernel, and gives the
+initial law, transition tails, killing probability and densities. The two products below are the
+likelihood conditional on at least one sample and its version with every transition conditioned
+on continuation.
 
 Source: A. Lambert, H. K. Alexander and T. Stadler, "Phylogenetic analysis accounting for
 age-dependent death and sampling with applications to epidemics", arXiv:1306.3427 (2013),
-Theorem 6.3 and Corollary 6.4, https://doi.org/10.48550/arXiv.1306.3427.
+Sections 3–6, Theorem 6.3 and Corollary 6.4, https://doi.org/10.48550/arXiv.1306.3427.
 -/
 
 @[expose] public section
 
 namespace WantedExt.Biology.Epidemiology.AgeDependentRemovalSampledTreeWanted
 
-open MeasureTheory Set
+open MeasureTheory ProbabilityTheory Set
 open scoped BigOperators ENNReal NNReal
 
 /-- Parameters of the age-dependent removal model. The probability laws `V1` and `V2` are
@@ -97,13 +107,110 @@ is precisely the atom at `∞`. -/
 noncomputable def finiteLifetimeLaw (V : Measure ℝ≥0∞) : Measure ℝ :=
   (V.restrict (Ioo 0 ⊤)).map ENNReal.toReal
 
-/-- `W` is the `q`-scale function of the unsampled contour process: it vanishes before zero, is
-nonnegative, and its Laplace transform is `1 / (ψ₁(λ) - q)` whenever the denominator is positive. -/
+/-- `W` is the `q`-scale function of the unsampled contour process (Lambert, Alexander and Stadler,
+Section 5, equation (5)): it is nonnegative, nondecreasing and differentiable on `(0,∞)`, satisfies
+`W(0)=1`, and its Laplace transform is `1 / (ψ₁(λ)-q)` for positive `λ` above the inverse root
+`φ(q)`, equivalently for `0 < λ` and `q < ψ₁(λ)`. Continuity on `[0,∞)` fixes the pointwise version
+needed for convolution against lifetime laws with atoms. -/
 def IsScaleFunction (M : Model) (W : ℝ → ℝ) : Prop :=
-  Measurable W ∧ (∀ x < 0, W x = 0) ∧ (∀ x, 0 ≤ W x) ∧
-    ∀ lam, q M < psi1 M lam →
-      IntegrableOn (fun x => Real.exp (-lam * x) * W x) (Ioi 0) ∧
-        ∫ x in Ioi 0, Real.exp (-lam * x) * W x = 1 / (psi1 M lam - q M)
+  Measurable W ∧ (∀ x < 0, W x = 0) ∧ (∀ x, 0 ≤ W x) ∧ Monotone W ∧ W 0 = 1 ∧
+    ContinuousOn W (Ici 0) ∧ DifferentiableOn ℝ W (Ioi 0) ∧
+      ∀ lam, 0 < lam → q M < psi1 M lam →
+        IntegrableOn (fun x => Real.exp (-lam * x) * W x) (Ioi 0) ∧
+          ∫ x in Ioi 0, Real.exp (-lam * x) * W x = 1 / (psi1 M lam - q M)
+
+/-- One event of the contour construction: exploration waiting time, sampled-outcome mark and
+infectious lifetime. -/
+abbrev ContourEvent := ℝ × (Bool × ℝ≥0∞)
+
+/-- The i.i.d. event stream from which the jumping chronological contour is constructed. Coordinate
+zero supplies the progenitor's outcome and lifetime; its otherwise unused waiting time has the
+same exponential law as the later inter-event waiting times. -/
+abbrev ContourInput := ℕ → ContourEvent
+
+/-- The joint law of outcome and lifetime: unsampled recovery with mass `c₁` and law `V₁`, or
+sampled removal with mass `c₂` and law `V₂`. -/
+noncomputable def markedLifetimeLaw (M : Model) : Measure (Bool × ℝ≥0∞) :=
+  ENNReal.ofReal M.c1 • (Measure.dirac false).prod M.V1 +
+    ENNReal.ofReal M.c2 • (Measure.dirac true).prod M.V2
+
+/-- The law of one contour event: an exponential waiting time of rate `b`, independent of the
+outcome and its lifetime. Thinning its marks gives the two independent jump rates `bc₁` and
+`bc₂` of the source. -/
+noncomputable def contourEventLaw (M : Model) : Measure ContourEvent :=
+  (expMeasure M.b).prod (markedLifetimeLaw M)
+
+/-- Waiting time before contour event `n`. Coordinate zero is unused. -/
+def contourWait (ω : ContourInput) (n : ℕ) : ℝ := (ω n).1
+
+/-- Whether event `n` is removal with sampling. -/
+def contourMarked (ω : ContourInput) (n : ℕ) : Bool := (ω n).2.1
+
+/-- Infectious lifetime carried by contour event `n`. -/
+def contourLifetime (ω : ContourInput) (n : ℕ) : ℝ≥0∞ := (ω n).2.2
+
+/-- The raw post-jump height. An infinite lifetime necessarily overshoots the finite horizon. -/
+noncomputable def rawJumpEnd (M : Model) (pre : ℝ) (life : ℝ≥0∞) : ℝ :=
+  if life = ⊤ then M.t + 1 else pre + life.toReal
+
+/-- Pre- and post-jump heights of the reflected, killed jumping chronological contour. The
+progenitor is event zero. Later events occur after their waiting time only if downward unit drift
+has not yet reached zero; jump endpoints above `t` are reflected to `t`. -/
+noncomputable def contourHeights (M : Model) (ω : ContourInput) : ℕ → ℝ × ℝ
+  | 0 => (0, min M.t (rawJumpEnd M 0 (contourLifetime ω 0)))
+  | n + 1 =>
+      let pre := max 0 ((contourHeights M ω n).2 - contourWait ω (n + 1))
+      let post := if pre = 0 then 0 else min M.t (rawJumpEnd M pre (contourLifetime ω (n + 1)))
+      (pre, post)
+
+/-- Event `k` is a sampled tip before the horizon: its marked jump occurs before killing and ends
+at or below `t` (marked jumps overshooting `t` are reflections, not observed samples). -/
+def IsAcceptedSample (M : Model) (ω : ContourInput) (k : ℕ) : Prop :=
+  contourMarked ω k = true ∧ rawJumpEnd M (contourHeights M ω k).1 (contourLifetime ω k) ≤ M.t ∧
+    (k = 0 ∨ 0 < (contourHeights M ω k).1)
+
+/-- Event `k` is the `i`-th sampled tip in left-to-right contour order (zero-indexed). -/
+noncomputable def IsSampleIndex (M : Model) (ω : ContourInput) (i k : ℕ) : Prop := by
+  classical
+  exact IsAcceptedSample M ω k ∧
+    ((Finset.range k).filter fun j => IsAcceptedSample M ω j).card = i
+
+/-- Index of the `i`-th sampled tip, if it exists. -/
+noncomputable def contourSampleIndex (M : Model) (ω : ContourInput) (i : ℕ) : Option ℕ := by
+  classical
+  exact if h : ∃ k, IsSampleIndex M ω i k then some (Nat.find h) else none
+
+/-- Sampling time `Sᵢ`: the post-jump contour height of the `i`-th sampled tip. -/
+noncomputable def contourSampleTime (M : Model) (ω : ContourInput) (i : ℕ) : Option ℝ :=
+  (contourSampleIndex M ω i).map fun k => (contourHeights M ω k).2
+
+/-- The smallest contour height between accepted event indices `i < j`, computed from the pre-jump
+heights at events `i+1,…,j`. -/
+noncomputable def contourMinimumBetween (M : Model) (ω : ContourInput) (i j : ℕ) : ℝ :=
+  if h : (Finset.Ioc i j).Nonempty then
+    (Finset.Ioc i j).inf' h fun k => (contourHeights M ω k).1
+  else 0
+
+/-- Coalescence time `Rᵢ₊₁`: the infimum of the contour between sampled tips `i` and `i+1`. -/
+noncomputable def contourCoalescenceTime (M : Model) (ω : ContourInput) (i : ℕ) : Option ℝ :=
+  match contourSampleIndex M ω i, contourSampleIndex M ω (i + 1) with
+  | some k, some l => some (contourMinimumBetween M ω k l)
+  | _, _ => none
+
+/-- A path of `n+1` sampled tips: their sampling times and the `n` intervening coalescence times. -/
+abbrev SampledPath (n : ℕ) := (Fin (n + 1) → ℝ) × (Fin n → ℝ)
+
+/-- The first `n+1` sampling times and `n` coalescence times extracted from one contour input.
+Values after killing are filled with zero, but are removed by `contourPathLaw` before mapping. -/
+noncomputable def contourPath (M : Model) (n : ℕ) (ω : ContourInput) : SampledPath n :=
+  (fun i => (contourSampleTime M ω i).getD 0,
+    fun i => (contourCoalescenceTime M ω i).getD 0)
+
+/-- The subprobability law of the first `n+1` sampled tips of the epidemic contour. Its mass is the
+probability that those samples exist. -/
+noncomputable def contourPathLaw (M : Model) (P : Measure ContourInput) (n : ℕ) :
+    Measure (SampledPath n) :=
+  (P.restrict {ω | (contourSampleTime M ω n).isSome}).map (contourPath M n)
 
 /-- `C₁⁽q⁾(z) = q ∫₀ᶻ W₁⁽q⁾(z-u) P(V₂ ∈ du)`. -/
 noncomputable def C (M : Model) (W : ℝ → ℝ) (z : ℝ) : ℝ :=
@@ -153,8 +260,9 @@ noncomputable def transitionDensity (M : Model) (W : ℝ → ℝ)
 noncomputable def firstDensity (M : Model) (W : ℝ → ℝ) (z : ℝ) : ℝ :=
   (deriv (C M W) z - C M W z * C M W M.t / U M W M.t) / M.b
 
-/-- A sub-Markov law for sampled trees: `first` is the defective law of `S₁`, and `step x` is the
-defective law of the next pair `(R,S)` after a sample at time `x`. -/
+/-- A sub-Markov law for the actual contour-derived sampled tree: `first` is the defective law of
+`S₁`, and `step x` is the defective conditional law of the next pair `(R,S)` after a sample at
+`x`. -/
 structure SampledTreeLaw where
   /-- Defective law of the first sampling time. -/
   first : Measure ℝ
@@ -166,6 +274,20 @@ structure SampledTreeLaw where
   step_subprob : ∀ x, step x univ ≤ 1
   /-- Transition probabilities are measurable in the preceding sampling time. -/
   measurable_step : ∀ A, MeasurableSet A → Measurable fun x => step x A
+
+/-- The finite-dimensional law generated by a first law and its sub-Markov transition. -/
+noncomputable def sampledChainPathLaw (L : SampledTreeLaw) :
+    (n : ℕ) → Measure (SampledPath n)
+  | 0 => L.first.map fun z => (fun _ => z, fun i => i.elim0)
+  | n + 1 => (sampledChainPathLaw L n).bind fun p =>
+      (L.step (p.1 (Fin.last n))).map fun rs =>
+        (Fin.snoc (α := fun _ => ℝ) p.1 rs.2, Fin.snoc (α := fun _ => ℝ) p.2 rs.1)
+
+/-- The transition law `L` is the law of the sampled epidemic contour when every finite path law
+extracted from the contour equals the law generated by `L.first` and `L.step`. This equality is
+the killed Markov property for `S₁,(R₂,S₂),(R₃,S₃),…`, including its random lifetime. -/
+def IsLawOfSampledContour (M : Model) (P : Measure ContourInput) (L : SampledTreeLaw) : Prop :=
+  ∀ n, contourPathLaw M P n = sampledChainPathLaw L n
 
 /-- The transition law conditioned on the chain not being killed after state `x`. -/
 noncomputable def conditionedStep (L : SampledTreeLaw) (M : Model) (W : ℝ → ℝ)
@@ -199,19 +321,25 @@ noncomputable def sampleCountConditionedLikelihood (M : Model) (W : ℝ → ℝ)
     ∏ i, transitionDensity M W (z i.castSucc) (y i) (z i.succ) /
       (1 - killProb M W (z i.castSucc))
 
-/-- **Coalescence and sampling times form a killed Markov chain** (Lambert, Alexander and Stadler
-2013, Theorem 6.3 and Corollary 6.4). For the age-dependent removal model and its scale function,
-there is a sub-Markov sampled-tree law whose first mass is the probability of any sample, whose
-missing transition mass is the killing probability, and whose tail transitions have the displayed
-scale-function density. Conditioned on continuation, each transition is normalized by `1-k(x)`.
-If the finite part of `V₂` has a density, the first and transition laws have densities `g` and `f`;
-the products `sampledTreeLikelihood` and `sampleCountConditionedLikelihood` are therefore the
-source's two oriented-tree likelihoods.
+/-- **Coalescence and sampling times of the sampled epidemic tree form a killed Markov chain**
+(Lambert, Alexander and Stadler 2013, Theorem 6.3 and Corollary 6.4). Let `P` carry the i.i.d.
+contour events of the age-dependent splitting-tree model. Then the actual times
+`contourSampleTime` and `contourCoalescenceTime` extracted from the reflected, killed jumping
+chronological contour have finite-dimensional laws generated by a sub-Markov sampled-tree law.
+Its first mass is the probability of any sample, its missing transition mass is the killing
+probability, and its tail transitions have the displayed scale-function density. If the finite
+part of `V₂` has a density, the first and transition laws have densities `g` and `f`; hence
+`sampledTreeLikelihood` and `sampleCountConditionedLikelihood` are the source's two oriented-tree
+likelihoods.
 
-Source: Lambert, Alexander and Stadler (2013), Theorem 6.3 and Corollary 6.4. -/
-public theorem_wanted exists_sampledTreeLaw (M : Model) (W : ℝ → ℝ)
-    (hW : IsScaleFunction M W) :
+Source: Lambert, Alexander and Stadler (2013), Sections 3–6, Theorem 6.3 and Corollary 6.4. -/
+public theorem_wanted exists_sampledTreeLaw (M : Model) (P : Measure ContourInput)
+    [IsProbabilityMeasure P]
+    (hcoord : ∀ i, HasLaw (fun ω : ContourInput => ω i) (contourEventLaw M) P)
+    (hindep : iIndepFun (fun i (ω : ContourInput) => ω i) P)
+    (W : ℝ → ℝ) (hW : IsScaleFunction M W) :
     ∃ L : SampledTreeLaw,
+      IsLawOfSampledContour M P L ∧
       L.first = firstLaw M W ∧
       L.first univ = ENNReal.ofReal (nonemptyProb M W) ∧
       (∀ x ∈ Ioc 0 M.t,
@@ -219,8 +347,6 @@ public theorem_wanted exists_sampledTreeLaw (M : Model) (W : ℝ → ℝ)
       (∀ x ∈ Ioc 0 M.t, ∀ y ∈ Ico 0 x, ∀ A : Set ℝ, MeasurableSet A → A ⊆ Ioo y M.t →
         L.step x (Ioi y ×ˢ A) =
           ∫⁻ z in A, ENNReal.ofReal (transitionTailDensity M W x y z) ∂volume) ∧
-      (∀ x ∈ Ioc 0 M.t, killProb M W x < 1 →
-        conditionedStep L M W x univ = 1) ∧
       ∀ v2 : ℝ → ℝ, Measurable v2 → (∀ z, 0 ≤ v2 z) →
         finiteLifetimeLaw M.V2 = volume.withDensity (fun z => ENNReal.ofReal (v2 z)) →
           L.first = firstDensityLaw M W ∧
