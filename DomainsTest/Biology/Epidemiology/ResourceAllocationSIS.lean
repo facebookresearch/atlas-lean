@@ -41,11 +41,11 @@ example : ¬ treatedEndemic demo < untreatedEndemic demo / 2 := by
   norm_num [demo]
 
 -- The saturating cost peaks at `I₀ = C₀/2 = 1/4`, with value `β C₀²/(4η) = 1/4`.
-example : saturatingCost demo (1 / 4) = 1 / 4 := by
-  norm_num [saturatingCost, untreatedEndemic, demo]
+example : quadraticThresholdBranch demo (1 / 4) = 1 / 4 := by
+  norm_num [quadraticThresholdBranch, untreatedEndemic, demo]
 
-example : saturatingCost demo (1 / 10) ≤ 1 / 4 := by
-  have := saturatingCost_le demo_admissible (1 / 10)
+example : quadraticThresholdBranch demo (1 / 10) ≤ 1 / 4 := by
+  have := quadraticThresholdBranch_le demo_admissible (1 / 10)
   norm_num [untreatedEndemic, demo] at this ⊢
   linarith
 

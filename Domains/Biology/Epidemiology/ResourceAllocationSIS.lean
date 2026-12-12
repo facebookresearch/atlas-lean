@@ -32,19 +32,36 @@ critical point of the objective with the sign that rules it out as a minimum.
 * `Params`: one sub-population's transmission rate, treatment rate, size and per-host cost.
 * `untreatedEndemic`, `treatedEndemic`: the levels `C₀ = 1 - 1/β` and `C_T = 1 - (1+η)/β`.
 * `unsaturatedEquilibrium`: the attracting equilibrium `½(C₀ + √(C₀² - 4ηγ/β))`.
-* `saturatingCost`: the minimal saturating treated fraction in the bistable regime.
+* `quadraticThresholdBranch`: the quadratic branch `(β/η) I₀ (C₀ - I₀)` of the minimal
+  saturating treatment (Table 2, middle row), not the full piecewise threshold.
 * `knapsackValue`, `knapsackWeight`: the hosts saved by saturating a sub-population and its cost.
+
+## What is not stated here
+
+The convergence of trajectories to the saturated level, the structure of every optimal
+allocation, the bound on the knapsack approximation and the paper's numerical comparisons need a
+dynamical and optimization development this module does not contain, and are left as follow-up
+work.
 
 ## Main results
 
-* `unsaturatedEquilibrium_isRoot`: that equilibrium is a zero of the constant-treatment field.
-* `untreatedEndemic_sub_treatedEndemic`: `C₀ - C_T = η/β`, the hosts saved per host treated.
+* `unsaturatedEquilibrium_isRoot`: that expression is a zero of the constant-treatment field
+  `β I (1 - I) - I - η γ`, which is the model's field only where `γ ≤ I`. Nothing here proves that
+  trajectories converge to it.
+* `untreatedEndemic_sub_treatedEndemic`: `C₀ - C_T = η/β`, the prevalence reduction achieved by
+  saturating; the knapsack value is `N (C₀ - C_T)`.
 * `treatedEndemic_lt_half_iff`: the bistability condition `η > (β-1)/2` is `C_T < C₀/2`.
-* `concaveOn_unsaturatedEquilibrium`: the unsaturated burden is concave in the budget share.
-* `saturatingCost_le`, `saturatingCost_eq_max_iff`: the bistable saturating cost is largest at
+* `concaveOn_unsaturatedEquilibrium`: for `N ≥ 0` the unsaturated burden is concave in the budget
+  share. Concavity is the reason the source gives for focusing treatment; the optimization
+  conclusion itself is not proved here.
+* `quadraticThresholdBranch_le`, `quadraticThresholdBranch_eq_max_iff`: the quadratic branch is at
+  most `β C₀²/(4η)`, the value of the third row of Table 2, with equality exactly at its vertex
   `I₀ = C₀/2`.
-* `not_posSemidef_of_diag_neg`: a Hessian with a negative diagonal entry is not positive
-  semidefinite, so the interior critical point is not a local minimum.
+* `not_posSemidef_of_diag_neg`: a real matrix with a negative diagonal entry is not positive
+  semidefinite. This is the matrix fact the source's Hessian argument uses; the Hessian of the
+  objective is not constructed here.
+* `sum_interiorCritical`: the shares of Eq. (18) sum to one. That they are a critical point of the
+  objective is not proved here.
 
 ## References
 
@@ -91,13 +108,15 @@ structure Params.Admissible (p : Params) : Prop where
 /-- The untreated endemic level `C₀ = 1 - 1/β`.
 
 Source: C. E. Dangerfield, M. Vyska and C. A. Gilligan, Bulletin of Mathematical Biology 81
-(2019) 1731–1759, Eq. (2). -/
+(2019) 1731–1759, Sect. 2, around Eq. (5), and Table 1. -/
 noncomputable def untreatedEndemic (p : Params) : ℝ := 1 - 1 / p.beta
 
-/-- The fully treated endemic level `C_T = 1 - (1+η)/β`.
+/-- The fully treated endemic level `C_T = 1 - (1+η)/β`, the algebraic root of the fully treated
+equation. It is a positive prevalence only when `η < β - 1`; admissibility allows `η ≥ β - 1`,
+where the expression is nonpositive and carries no epidemiological reading.
 
 Source: C. E. Dangerfield, M. Vyska and C. A. Gilligan, Bulletin of Mathematical Biology 81
-(2019) 1731–1759, Eq. (2). -/
+(2019) 1731–1759, Sect. 2, around Eq. (5), and Table 1. -/
 noncomputable def treatedEndemic (p : Params) : ℝ := 1 - (1 + p.eta) / p.beta
 
 /-- The right-hand side `β I (1 - I) - I - η min (I, γ)` of the treated SIS equation.
@@ -107,45 +126,52 @@ Source: C. E. Dangerfield, M. Vyska and C. A. Gilligan, Bulletin of Mathematical
 noncomputable def field (p : Params) (gamma I : ℝ) : ℝ :=
   p.beta * I * (1 - I) - I - p.eta * min I gamma
 
-/-- The attracting equilibrium `½(C₀ + √(C₀² - 4ηγ/β))` of the treated equation while the
-treated fraction `γ` is below the prevalence.
+/-- The larger root `½(C₀ + √(C₀² - 4ηγ/β))` of the constant-treatment equation, which is the
+model's field only where the treated fraction `γ` is at most the prevalence. The source
+identifies it as the attracting equilibrium there; attraction is not proved here.
 
 Source: C. E. Dangerfield, M. Vyska and C. A. Gilligan, Bulletin of Mathematical Biology 81
-(2019) 1731–1759, Eq. (3). -/
+(2019) 1731–1759, Appendix A, Eqs. (33) and (35). -/
 noncomputable def unsaturatedEquilibrium (p : Params) (gamma : ℝ) : ℝ :=
   (untreatedEndemic p + √(untreatedEndemic p ^ 2 - 4 * p.eta * gamma / p.beta)) / 2
 
-/-- The treated fraction `(β/η) I₀ (C₀ - I₀)` that makes the initial prevalence `I₀` an
-equilibrium, which in the bistable regime is the minimal saturating treatment for
-`C_T < I₀ ≤ C₀/2`; at `I₀ > C₀/2` the minimal saturating treatment is its value at `C₀/2`, namely
-`β C₀²/(4η)`.
+/-- The quadratic branch `(β/η) I₀ (C₀ - I₀)` of the minimal saturating treatment: the treated
+fraction at which `I₀` is the smaller (unstable) root of the constant-treatment equation.
+
+This is one row of the source's Table 2, the regime `η > (β-1)/2` with `C_T < I₀ ≤ C₀/2`. It is
+not the full threshold `γ_C`: below `C_T`, and whenever `η < (β-1)/2`, the source's threshold is
+`C_T`, and for `I₀ > C₀/2` it is the constant `β C₀²/(4η)`. Outside its row this expression
+disagrees with `γ_C` (for `β = 2`, `η = 3/4`, `I₀ = 3/8` it gives `1/8` while the source's
+threshold is `1/6`).
 
 Source: C. E. Dangerfield, M. Vyska and C. A. Gilligan, Bulletin of Mathematical Biology 81
-(2019) 1731–1759, Eqs. (8)–(9). -/
-noncomputable def saturatingCost (p : Params) (I₀ : ℝ) : ℝ :=
+(2019) 1731–1759, Sect. 3.1, Eq. (7) and Table 2. -/
+noncomputable def quadraticThresholdBranch (p : Params) (I₀ : ℝ) : ℝ :=
   p.beta / p.eta * I₀ * (untreatedEndemic p - I₀)
 
-/-- The hosts saved by saturating the sub-population, `(C₀ - C_T) N`: the value of the knapsack
-item.
+/-- The value of the knapsack item: the prevalence reduction `C₀ - C_T` achieved by saturating,
+multiplied by the number of hosts.
 
 Source: C. E. Dangerfield, M. Vyska and C. A. Gilligan, Bulletin of Mathematical Biology 81
-(2019) 1731–1759, Eq. (25). -/
+(2019) 1731–1759, Eq. (24). -/
 noncomputable def knapsackValue (p : Params) : ℝ :=
   (untreatedEndemic p - treatedEndemic p) * p.size
 
-/-- The budget needed to saturate the sub-population, `k γ_C N`: the weight of the knapsack item.
+/-- The weight of the knapsack item: the budget `k γ_C N` needed to saturate the sub-population,
+where `γ_C` is the threshold of Table 2.
 
 Source: C. E. Dangerfield, M. Vyska and C. A. Gilligan, Bulletin of Mathematical Biology 81
 (2019) 1731–1759, Eq. (25). -/
 noncomputable def knapsackWeight (p : Params) (gammaC : ℝ) : ℝ :=
   p.cost * gammaC * p.size
 
-/-- **The unsaturated equilibrium is an equilibrium.** While the prevalence stays above the
-treated fraction `γ`, the field is `β I (1 - I) - I - η γ`, and `unsaturatedEquilibrium` is its
-larger zero whenever the discriminant is nonnegative.
+/-- **The larger root is a zero of the constant-treatment field.** Where the prevalence stays
+above the treated fraction `γ`, the model's field is `β I (1 - I) - I - η γ`, and
+`unsaturatedEquilibrium` is its larger zero whenever the discriminant is nonnegative. This says
+nothing about the field with the `min`, nor about convergence to this root.
 
 Source: C. E. Dangerfield, M. Vyska and C. A. Gilligan, Bulletin of Mathematical Biology 81
-(2019) 1731–1759, Eq. (3). -/
+(2019) 1731–1759, Appendix A, Eqs. (33) and (35). -/
 theorem unsaturatedEquilibrium_isRoot {p : Params} (hp : p.Admissible) {gamma : ℝ}
     (hd : 0 ≤ untreatedEndemic p ^ 2 - 4 * p.eta * gamma / p.beta) :
     letI I := unsaturatedEquilibrium p gamma
@@ -169,10 +195,11 @@ theorem unsaturatedEquilibrium_isRoot {p : Params} (hp : p.Admissible) {gamma : 
   field_simp
   ring
 
-/-- **Hosts saved by saturating.** `C₀ - C_T = η/β`.
+/-- **Prevalence reduction from saturating.** `C₀ - C_T = η/β`. Multiplied by the number of
+hosts this is the knapsack value.
 
 Source: C. E. Dangerfield, M. Vyska and C. A. Gilligan, Bulletin of Mathematical Biology 81
-(2019) 1731–1759, Eq. (2). -/
+(2019) 1731–1759, Sect. 2 around Eq. (5), Table 1, and Eq. (24). -/
 theorem untreatedEndemic_sub_treatedEndemic (p : Params) :
     untreatedEndemic p - treatedEndemic p = p.eta / p.beta := by
   rw [untreatedEndemic, treatedEndemic]
@@ -185,7 +212,7 @@ Derived here: the source states the bistability condition as `η > (β - 1)/2` a
 threshold `C₀/2` separately; their equivalence is proved here.
 
 Source: C. E. Dangerfield, M. Vyska and C. A. Gilligan, Bulletin of Mathematical Biology 81
-(2019) 1731–1759, Sect. 3.1 and Eq. (8). -/
+(2019) 1731–1759, Sect. 3.1 and Table 2. -/
 theorem treatedEndemic_lt_half_iff {p : Params} (hp : p.Admissible) :
     treatedEndemic p < untreatedEndemic p / 2 ↔ (p.beta - 1) / 2 < p.eta := by
   have hβ : 0 < p.beta := lt_trans zero_lt_one hp.one_lt_beta
@@ -198,12 +225,13 @@ theorem treatedEndemic_lt_half_iff {p : Params} (hp : p.Admissible) :
     div_div, div_lt_div_iff₀ hβ h2β]
   constructor <;> intro h <;> nlinarith [h, hβ, hp.eta_pos]
 
-/-- **Spreading the budget is never optimal.** The unsaturated burden
-`½ N (C₀ + √(C₀² - c x))` is a concave function of the budget share `x` on the set where the
-discriminant is nonnegative, for every `c ≥ 0` and `N ≥ 0`.
+/-- **The unsaturated burden is concave in the budget share.** For every real `c` and every
+`N ≥ 0`, the function `x ↦ ½ N (C₀ + √(C₀² - c x))` is concave on the set where the discriminant
+is nonnegative. The source uses this concavity to argue that treatment should be focused rather
+than spread; that optimization conclusion is not proved here.
 
-Derived here: the source argues from the concavity of the square root (Appendix A); this states
-that concavity for the burden itself.
+Derived here: the source argues from the concavity of the square root; this states the concavity
+of the burden itself.
 
 Source: C. E. Dangerfield, M. Vyska and C. A. Gilligan, Bulletin of Mathematical Biology 81
 (2019) 1731–1759, Sect. 3.2 and Appendix A. -/
@@ -250,16 +278,20 @@ theorem concaveOn_unsaturatedEquilibrium {C c N : ℝ} (hN : 0 ≤ N) :
   rw [e1, e2, hab, one_mul]
   exact mul_le_mul_of_nonneg_left (by linarith [hs]) (by positivity)
 
-/-- **The saturating cost is largest at half the untreated level.** For every initial prevalence
-`I₀`, `saturatingCost p I₀ ≤ β C₀²/(4η)`, with equality exactly at `I₀ = C₀/2`.
+/-- **The quadratic branch is capped by the third row of Table 2.** For every `I₀`,
+`quadraticThresholdBranch p I₀ ≤ β C₀²/(4η)`, the constant threshold the source gives for
+`I₀ > C₀/2`.
+
+Derived here: the bound and its equality case are the vertex of the quadratic; the source states
+the two values separately.
 
 Source: C. E. Dangerfield, M. Vyska and C. A. Gilligan, Bulletin of Mathematical Biology 81
-(2019) 1731–1759, Eqs. (8)–(9). -/
-theorem saturatingCost_le {p : Params} (hp : p.Admissible) (I₀ : ℝ) :
-    saturatingCost p I₀ ≤ p.beta * untreatedEndemic p ^ 2 / (4 * p.eta) := by
+(2019) 1731–1759, Sect. 3.1, Eq. (7), Table 2 and Appendix A, Eq. (36). -/
+theorem quadraticThresholdBranch_le {p : Params} (hp : p.Admissible) (I₀ : ℝ) :
+    quadraticThresholdBranch p I₀ ≤ p.beta * untreatedEndemic p ^ 2 / (4 * p.eta) := by
   have hβ : 0 < p.beta := lt_trans zero_lt_one hp.one_lt_beta
   have hη := hp.eta_pos
-  rw [saturatingCost, le_div_iff₀ (by positivity : (0:ℝ) < 4 * p.eta)]
+  rw [quadraticThresholdBranch, le_div_iff₀ (by positivity : (0:ℝ) < 4 * p.eta)]
   have hclear : p.beta / p.eta * I₀ * (untreatedEndemic p - I₀) * (4 * p.eta)
       = 4 * p.beta * (I₀ * (untreatedEndemic p - I₀)) := by
     field_simp
@@ -267,16 +299,19 @@ theorem saturatingCost_le {p : Params} (hp : p.Admissible) (I₀ : ℝ) :
   nlinarith [mul_nonneg hβ.le (sq_nonneg (2 * I₀ - untreatedEndemic p))]
 
 
-/-- Equality in `saturatingCost_le` holds exactly at `I₀ = C₀/2`.
+/-- Equality in `quadraticThresholdBranch_le` holds exactly at the vertex `I₀ = C₀/2`, where the
+source's two bistable branches meet.
+
+Derived here, as the vertex of the quadratic.
 
 Source: C. E. Dangerfield, M. Vyska and C. A. Gilligan, Bulletin of Mathematical Biology 81
-(2019) 1731–1759, Eqs. (8)–(9). -/
-theorem saturatingCost_eq_max_iff {p : Params} (hp : p.Admissible) (I₀ : ℝ) :
-    saturatingCost p I₀ = p.beta * untreatedEndemic p ^ 2 / (4 * p.eta) ↔
+(2019) 1731–1759, Sect. 3.1, Eq. (7), Table 2 and Appendix A, Eq. (36). -/
+theorem quadraticThresholdBranch_eq_max_iff {p : Params} (hp : p.Admissible) (I₀ : ℝ) :
+    quadraticThresholdBranch p I₀ = p.beta * untreatedEndemic p ^ 2 / (4 * p.eta) ↔
       I₀ = untreatedEndemic p / 2 := by
   have hβ : 0 < p.beta := lt_trans zero_lt_one hp.one_lt_beta
   have hη := hp.eta_pos
-  rw [saturatingCost]
+  rw [quadraticThresholdBranch]
   constructor
   · intro h
     have h' : 4 * p.beta * (I₀ * (untreatedEndemic p - I₀)) = p.beta * untreatedEndemic p ^ 2 := by
@@ -297,20 +332,25 @@ theorem saturatingCost_eq_max_iff {p : Params} (hp : p.Admissible) (I₀ : ℝ) 
 symmetric matrix with a negative diagonal entry is not positive semidefinite, since its quadratic
 form is negative on the corresponding basis vector.
 
-Derived here: the source argues that the interior critical point `x⋆` of Eq. (12) is not a
-minimum because the matrix of second derivatives of Eq. (16) has a negative eigenvalue; this is
-the matrix fact behind that step, applied to a negative diagonal entry.
+Derived here: the source argues that the interior critical point is not a minimum because the
+matrix of second derivatives has a negative eigenvalue; this is the matrix fact behind that step,
+applied to a negative diagonal entry. The Hessian of the objective is not constructed here, so
+this does not by itself rule the critical point out.
 
 Source: C. E. Dangerfield, M. Vyska and C. A. Gilligan, Bulletin of Mathematical Biology 81
-(2019) 1731–1759, Eqs. (12)–(17). -/
+(2019) 1731–1759, Sect. 3.2 and its matrix of second derivatives. -/
 theorem not_posSemidef_of_diag_neg {n : ℕ} {M : Matrix (Fin n) (Fin n) ℝ} {i : Fin n}
     (hi : M i i < 0) : ¬ M.PosSemidef := fun h => absurd h.diag_nonneg (not_le.mpr hi)
 
-/-- **The interior critical point exhausts the budget.** With `a i` and `b i` as in Eqs. (13)
-and (14), the shares `x⋆ i = a i - b i (∑ a - 1)/∑ b` sum to `1` whenever `∑ b ≠ 0`.
+/-- **The printed shares exhaust the budget.** For any `a` and `b` with `∑ b ≠ 0`, the shares
+`x⋆ i = a i - b i (∑ a - 1)/∑ b` sum to `1`. That these shares are a critical point of the
+objective is not proved here.
+
+Derived here: the source constructs the shares so that they satisfy the budget constraint; this
+is that algebraic verification.
 
 Source: C. E. Dangerfield, M. Vyska and C. A. Gilligan, Bulletin of Mathematical Biology 81
-(2019) 1731–1759, Eq. (12). -/
+(2019) 1731–1759, Sect. 3.2, the interior critical point and its coefficients. -/
 theorem sum_interiorCritical {n : ℕ} (a b : Fin n → ℝ) (hb : ∑ j, b j ≠ 0) :
     ∑ i, (a i - b i * ((∑ j, a j) - 1) / ∑ j, b j) = 1 := by
   simp only [div_eq_mul_inv, Finset.sum_sub_distrib, ← Finset.sum_mul]
