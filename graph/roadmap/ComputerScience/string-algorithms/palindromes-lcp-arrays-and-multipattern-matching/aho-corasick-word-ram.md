@@ -8,7 +8,7 @@ Trie construction and table filling cost $O(\|P\|\sigma)$; breadth-first failure
 
 ## Depends on
 
-- [Aho–Corasick automaton construction and scanning time](../string-matching-specifications/the-ahocorasick-algorithm.md)
+- [Construction and scanning time of the Aho–Corasick pattern matching machine](../string-matching-specifications/construction-and-scanning-time-of-the-aho-corasick-pattern-matching-machine.md)
 - [The word-RAM model](../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/the-word-ram-model.md)
 
 ## Proof depends on
