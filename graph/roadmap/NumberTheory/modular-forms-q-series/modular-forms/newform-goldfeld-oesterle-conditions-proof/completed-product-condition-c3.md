@@ -14,10 +14,10 @@ vertical strips, invariant under $s \mapsto 2 - s$, with a zero of order at leas
 of Oesterlé's form of Goldfeld's criterion.
 
 The identity: $\Psi G = L(f, s) L(f \otimes \chi, s)$, the level of $f \otimes \chi$ is $N d^2$ by the
-[twist](../quadratic-twist-of-newform.md), and $N^{s/2} (N d^2)^{s/2} (2\pi)^{-2s} = d^s (N / 4\pi^2)^s = d^s M^s$. Write
+[twist](../quadratic-twists-of-newforms/sign-of-a-quadratic-twist-of-conductor-prime-to-the-level.md), and $N^{s/2} (N d^2)^{s/2} (2\pi)^{-2s} = d^s (N / 4\pi^2)^s = d^s M^s$. Write
 $\varepsilon(g)$ for the [Fricke eigenvalue](../../../zeta-l-functions/root-number-and-parity/fricke-eigenvalue-of-a-newform.md) of a newform $g$ of level $Q$,
 $g \mid_2 W_Q = \varepsilon(g) g$; this page writes the sign with that convention, in which the twist relation
-$\varepsilon(f \otimes \chi) = \chi(-N) \varepsilon(f)$ of the [twist](../quadratic-twist-of-newform.md) page also holds, as changing the convention changes both
+$\varepsilon(f \otimes \chi) = \chi(-N) \varepsilon(f)$ of the [twist](../quadratic-twists-of-newforms/sign-of-a-quadratic-twist-of-conductor-prime-to-the-level.md) page also holds, as changing the convention changes both
 signs. By the [functional equation](../../../zeta-l-functions/root-number-and-parity/functional-equation-of-the-l-function-of-a-newform.md)
 $\Lambda(g, 2 - s) = -\varepsilon(g) \Lambda(g, s)$, for $g = f$ and $g = f \otimes \chi$, and the
 [rapid decay](../the-fricke-involution-on-modular-forms-of-level/rapid-decay-in-strips-completed-lfunctio.md) of both in vertical strips (for $f$ on $\Gamma_0(N)$ and $f \otimes \chi$ on $\Gamma_0(N d^2)$), the product is entire, of rapid decay, and satisfies
@@ -28,7 +28,7 @@ $\Lambda(f \otimes \chi, s)$ is entire.
 
 ## Depends on
 
-- [Twists of weight-two newforms by quadratic characters](../quadratic-twist-of-newform.md), for $f \otimes \chi$
+- [The twist of a weight-two newform by a quadratic character](../quadratic-twists-of-newforms/twist-of-a-newform-by-a-quadratic-character.md), for $f \otimes \chi$
 - [Kronecker symbol](../../../congruences/power-residues-reciprocity/kronecker-symbol-and-quadratic-characters/kronecker-sym.md), for $\chi$
 
 ## Proof depends on
@@ -36,7 +36,7 @@ $\Lambda(f \otimes \chi, s)$ is entire.
 - [Functional equation of the $L$-function of a newform](../../../zeta-l-functions/root-number-and-parity/functional-equation-of-the-l-function-of-a-newform.md), for the continuation and functional equation of $\Lambda(f, s)$ and $\Lambda(f \otimes \chi, s)$
 - [Fricke eigenvalue of a newform](../../../zeta-l-functions/root-number-and-parity/fricke-eigenvalue-of-a-newform.md), for $\varepsilon(f)$ and $\varepsilon(f \otimes \chi)$
 - [Rapid decay of `Λ(f, ·)` in vertical strips](../the-fricke-involution-on-modular-forms-of-level/rapid-decay-in-strips-completed-lfunctio.md), for the rapid decay of $\Lambda(f, s)$ and $\Lambda(f \otimes \chi, s)$ in vertical strips
-- [Twists of weight-two newforms by quadratic characters](../quadratic-twist-of-newform.md), for the level $N d^2$ and the sign $\chi(-N) \varepsilon(f)$ of $f \otimes \chi$
+- [Level, coefficients and sign of a quadratic twist of conductor prime to the level](../quadratic-twists-of-newforms/sign-of-a-quadratic-twist-of-conductor-prime-to-the-level.md), for the level $N d^2$ and the sign $\chi(-N) \varepsilon(f)$ of $f \otimes \chi$
 
 ## Sources
 

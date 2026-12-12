@@ -74,7 +74,7 @@ Modular and cusp forms, congruence subgroups, cusps, Eisenstein series congruenc
 - [Sturm bound for arithmetic subgroups](sturm-bound-of-is-arithmetic.md)
 - [Sturm bound for Γ₀(N)](sturm-bound-gamma0.md)
 - [Modular parametrization of an elliptic curve over $\mathbb{Q}$](modular-parametrization-of-an-elliptic-curve.md)
-- [Twists of weight-two newforms by quadratic characters](quadratic-twist-of-newform.md)
+- [Quadratic twists of newforms](quadratic-twists-of-newforms/README.md)
 - [Newforms whose $L$-function vanishes to order at least three satisfy Goldfeld's conditions](newform-goldfeld-oesterle-conditions.md)
 - [Peaked exponents for Siegel units](exists-peaked-exponent.md)
 - [The trace from Γ₀(p) to level one](exists-level-one-coe-eq-zpow-smul-add-he.md)
