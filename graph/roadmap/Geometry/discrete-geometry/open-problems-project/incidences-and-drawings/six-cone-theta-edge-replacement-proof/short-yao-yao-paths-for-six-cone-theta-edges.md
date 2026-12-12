@@ -19,8 +19,9 @@ A good expansion adds a page stating the stretch bound $2$ for the six-cone Thet
 
 ## Status
 
-As of 12 December 2026 the version of Bonichon et al. read states the stretch bound $2$ only for non-degenerate point sets and for the graph with every closest arc (issue #43915); for the graph with ties broken and every finite point set the bound is known here only as Bauer and Damian quote it.
+As of 12 December 2026, Bonichon, Gavoille, Hanusse and Ilcinkas (WG 2010, LNCS 6410, pp. 266–278, and the HAL report hal-00454565v1) state the stretch bound $2$ only for non-degenerate point sets and for the graph with every closest arc (issue #43915); for the graph with ties broken and every finite point set the bound is known only as Bauer and Damian (SODA 2013, read as arXiv:1206.3628v1) quote it as their Theorem 1.
 
 ## Sources
 
 - M. Bauer and M. Damian, *An Infinite Class of Sparse-Yao Spanners*, SODA 2013, pp. 184–196 ([author version, arXiv:1206.3628v1](https://arxiv.org/abs/1206.3628v1), the version read), §1–1.1, Theorem 1, Lemmas 3–6, and §3, Theorem 7 and equation (3).
+- N. Bonichon, C. Gavoille, N. Hanusse and D. Ilcinkas, *Connections between Theta-Graphs, Delaunay Triangulations, and Orthogonal Surfaces*, WG 2010, LNCS 6410, pp. 266–278 ([doi:10.1007/978-3-642-16926-7_25](https://doi.org/10.1007/978-3-642-16926-7_25)) and the [HAL report hal-00454565v1](https://inria.hal.science/hal-00454565/document), for the stretch bound in the status line.
