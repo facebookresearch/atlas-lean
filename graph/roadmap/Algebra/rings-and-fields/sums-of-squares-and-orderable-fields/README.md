@@ -19,6 +19,7 @@ A square is nonnegative in every order compatible with field arithmetic. The thr
 ## Field orders
 
 - [Maximal proper preorderings of a field](maximal-preorderings.md)
+- [Real closures of a prescribed ordered field](real-closures-of-an-ordered-field/README.md)
 - [A proper preordering of a field is the intersection of its extending order cones](extension-and-intersection.md)
 - [When a field admits an order](field-orderability.md)
 - [Extending a prescribed order to a field extension](order-extension-to-a-field.md)
