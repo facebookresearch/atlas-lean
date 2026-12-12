@@ -18,6 +18,7 @@ where $\varphi\colon \{1, \tau\} \to \operatorname{Aut}(A_n)$ is conjugation, $\
 - [Conjugation homomorphism from a group to its automorphism group](../../automorphisms/inner-automorphisms-and-characteristic-subgroups/conjugation-homomorphism-to-the-automorphism-group.md)
 - [Automorphism group](../../automorphisms/inner-automorphisms-and-characteristic-subgroups/automorphism-group.md), for the target of the restricted action on $A_n$
 - [Isomorphism of groups](../../group-basics/homomorphisms-and-isomorphism-theorems/group-isomorphism.md), for the isomorphism onto $S_n$
+- [Transposition](../../permutation-groups/symmetric-groups/cycles-and-transpositions/transposition.md), for $\tau$
 
 ## Proof depends on
 
