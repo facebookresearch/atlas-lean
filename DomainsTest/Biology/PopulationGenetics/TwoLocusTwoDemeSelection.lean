@@ -32,3 +32,10 @@ example : let v := field uniformLandscape 1 1 (fun _ _ => 1/4) false
 example : field uniformLandscape 1 2 (fun k g => if g = (k, k) then 1 else 0)
     false (true, true) = 2 := by
   norm_num [field, localField, linkageDiseq]
+
+-- Complete migrant replacement swaps the fixed demes after neutral selection and recombination.
+example : generation (fun _ _ => 1) (1/2) 1
+    (fun k g => if g = (k, k) then 1 else 0) false (true, true) = 1 := by
+  norm_num [generation, recombine, MathlibExt.Biology.PopulationGenetics.Selection.select,
+    MathlibExt.Biology.PopulationGenetics.Selection.meanFitness, sum_four, alleleFreqFst,
+    alleleFreqSnd, Fintype.sum_bool]

@@ -14,6 +14,7 @@ public import MathlibExt.Probability.BinaryTableCoordinates
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 import MathlibExt.Analysis.ODE.PolyhedralInvariant
 import Mathlib.Analysis.Calculus.ContDiff.Operations
+import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Tactic.FunProp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -190,6 +191,28 @@ theorem field_reflect (L : Landscape) (r m : ℝ≥0) (x : Population) (k : Bool
   obtain ⟨u, v⟩ := g
   cases u <;> cases v <;> simp
 
+/-- On a mirrored pair of demes (`x_β(g) = x_α(g*)`, where `g*` complements both alleles),
+the model reduces to the α field with migration `m (x_α(g*) - x_α(g))`; the β derivative is
+the same reduced field at the complementary gamete. Valid for every real table `y=x_α`,
+quadratic landscape with opposite optima, and rates `r,m ≥ 0`.
+Sources: derived here from Geroldinger and Bürger (2014), doi:10.1016/j.tpb.2014.03.002,
+(2.7), (5.6), (6.14). -/
+theorem field_mirrored_demes (L : Landscape) (r m : ℝ≥0) (y : Bool × Bool → ℝ) :
+    let x : Population := fun k g => if k then y (!g.1, !g.2) else y g
+    let v g := localField (fitness L false) r y g + m * (y (!g.1, !g.2) - y g)
+    field L r m x = fun k g => if k then v (!g.1, !g.2) else v g := by
+  let x : Population := fun k g => if k then y (!g.1, !g.2) else y g
+  have hx : (fun j h => x (!j) (!h.1, !h.2)) = x := by
+    funext j ⟨a, b⟩
+    cases j <;> simp [x]
+  funext k g
+  cases k with
+  | false => rfl
+  | true =>
+    have h := field_reflect L r m x true g
+    rw [hx] at h
+    exact h
+
 /-- In a population on the product of simplices, the gamete field sums to zero in each deme
 for every quadratic landscape and nonnegative recombination and migration rates.
 Sources: derived here from Geroldinger and Bürger (2014), doi:10.1016/j.tpb.2014.03.002, (2.7). -/
@@ -257,8 +280,8 @@ theorem simplex_invariant (L : Landscape) (r m : ℝ≥0) {a b : ℝ} {u : ℝ �
   rw [space_poly] at h₀ ⊢
   apply mapsTo_polyhedron hs.locallyLipschitz ?_ hu h₀
   rintro x hx ⟨k, g | b⟩ hk
-  rw [← space_poly] at hx
-  · apply neg_nonpos.mpr
+  · rw [← space_poly] at hx
+    apply neg_nonpos.mpr
     exact field_nonneg_of_zero L r m hx k g (neg_eq_zero.mp hk)
   · have hz := sum_field L r m (space_poly.symm ▸ hx) k
     cases b <;> simp [face, coord, hz]
@@ -338,8 +361,9 @@ private theorem selected_deriv {x : Bool × Bool → ℝ} (hx : ∑ g, x g = 1)
   have hd := HasDerivAt.fun_sum (u := Finset.univ) fun i _ => hn i
   have h₀ : (∑ i, x i * (1 + (0 : ℝ) * w i)) = 1 := by simpa using hx
   convert (hn g).fun_div hd (by rw [h₀]; exact one_ne_zero) using 1
-  rw [h₀]
-  simp [Selection.meanFitness, mul_sub]
+  · rfl
+  · rw [h₀]
+    simp [Selection.meanFitness, mul_sub]
 
 private theorem mix_deriv (c : ℝ) {a b : ℝ → ℝ} {da : ℝ}
     (ha : HasDerivAt a da 0) (hb : DifferentiableAt ℝ b 0) :
@@ -380,14 +404,16 @@ theorem generation_deriv (L : Landscape) (r m : ℝ≥0) (x : Population)
     have hrec := recombine_eq_sub (hx k) 1 g
     simp only [recombine, sub_self, zero_mul, zero_add, one_mul, mul_one] at hrec
     convert h using 1
-    change localField (fitness L k) r (x k) g =
-      x k g * (fitness L k g - Selection.meanFitness (x k) (fitness L k)) +
-      r * (alleleFreqFst (y 0 k) g.1 * alleleFreqSnd (y 0 k) g.2 - y 0 k g)
-    rw [hy₀, hrec, localField]
-    ring
+    · rfl
+    · change localField (fitness L k) r (x k) g =
+        x k g * (fitness L k g - Selection.meanFitness (x k) (fitness L k)) +
+        r * (alleleFreqFst (y 0 k) g.1 * alleleFreqSnd (y 0 k) g.2 - y 0 k g)
+      rw [hy₀, hrec, localField]
+      ring
   refine hasDerivAt_pi.2 fun k => hasDerivAt_pi.2 fun g => ?_
   convert mix_deriv (m : ℝ) (hz k g) (hz (!k) g).differentiableAt using 1
-  simp only [field, hz₀]
+  · rfl
+  · simp only [field, hz₀]
 
 /-- Under uniform selection (`P=0`) and strictly positive recombination, put
 `A=r/(16sab)` where `a+b=1` and `a ≥ b > 0` are the locus effects. In the absence of migration,
