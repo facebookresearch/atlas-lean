@@ -14,4 +14,4 @@ https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lea
 
 ## Sources
 
-- M. Talagrand, *The Parisi formula*, Ann. of Math. 163 (2006), 221–263, Section 1, (1.1) and (1.14), for the model on $\{-1, 1\}^N$ and its Gibbs weights $\exp H_N(\sigma)$, written, as he says, without "the convention of physics to put a minus sign in front of the Hamiltonian".
+- M. Talagrand, *The Parisi formula*, Ann. of Math. 163 (2006).

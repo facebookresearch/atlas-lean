@@ -49,6 +49,8 @@ semistable representations are de Rham, since $B_{\mathrm{dR}}$-admissibility ov
   transcendental); §8.1, Definition 8.1 ($B_{\mathrm{st}} = B_{\mathrm{cris}}[u]$, $u = \log[\varpi]$), Theorems 8.3 and 8.4, (8.1), Definition 8.5 ($N$), Proposition 8.6, Proposition 8.7,
   Definition 8.9, Proposition 8.10; §8.3, Definition 8.46, Remark 8.47, Proposition 8.48 and Definition 8.49
   (potentially semistable representations, which are de Rham).
-- Provenance: L. Alpöge's Lean library (<https://alpo.ge/remark.pdf>; source mirror
-  <https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>)
+- Provenance: L. Alpöge's Lean code in the repository leanprover-community/riemann-hypothesis, commit
+  79c751e0b0a5ea3bbfc20198c852fa85f28661e6
+  (<https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>),
+  whose README (read on 11 December 2026, at commit f2af39bd) says that the proof was originally published without a license and that the repository uses the Apache License 2.0,
   uses potentially semistable representations as `GlobalTheory.Pst.IsPstAt`.

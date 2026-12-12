@@ -163,8 +163,10 @@ formula applies.
   through generic resolutions and their independence).
 - X. Yuan, "Big line bundles over arithmetic varieties", Invent. Math. 173 (2008), 603–649,
   arXiv:math/0612424 (version 2), <https://arxiv.org/abs/math/0612424v2>: Section 2.1, p. 8.
-- Provenance: Alpöge's Lean library (<https://alpo.ge/remark.pdf>; source mirror
-  <https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>)
+- Provenance: Alpöge's Lean code in the repository leanprover-community/riemann-hypothesis, commit
+  79c751e0b0a5ea3bbfc20198c852fa85f28661e6
+  (<https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>),
+  whose README (read on 11 December 2026, at commit f2af39bd) says that the proof was originally published without a license and that the repository uses the Apache License 2.0,
   uses these numbers, with their existence, recursion, change of metric, constant rescaling and
   projection formula, as `GlobalTheory.Published.ArCalc`, and their invariance under birational
   morphisms of generically smooth arithmetic varieties, together with the expression of geometric

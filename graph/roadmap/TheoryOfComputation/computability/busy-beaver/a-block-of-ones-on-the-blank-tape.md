@@ -1,7 +1,9 @@
 # A block of ones on the blank tape
 
-**Theorem.** For every $x \ge 1$ there is a Busy Beaver machine with $x + 1$ working states that, started on the blank tape, halts with
+This is the statement that for every $x \ge 1$ there is a Busy Beaver machine with $x + 1$ working states that, started on the blank tape, halts with
 exactly $x + 1$ ones on its tape, in consecutive cells, and with its head on the rightmost of them.
+
+Write $M_x^0$ for such a machine.
 
 ## Expansion
 

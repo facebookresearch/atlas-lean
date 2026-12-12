@@ -51,3 +51,7 @@
 - [Embedded chain on the monomorphic states](embedded-chain.md)
 - [Payoff difference of a two-strategy group game](group-advantage.md)
 - [Payoff difference of two strategies of a matrix game](matrix-advantage.md)
+
+## Fixed points of the collective growth map
+
+- [Collective growth map](growth-map.md)

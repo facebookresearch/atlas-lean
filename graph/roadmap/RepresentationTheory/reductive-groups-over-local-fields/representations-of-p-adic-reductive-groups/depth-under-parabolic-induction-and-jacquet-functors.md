@@ -85,7 +85,9 @@ nonzero $K_1$-fixed vectors, so does every member $\rho_a$ of its support.
   Ann. Sci. École Norm. Sup. (4) 10 (1977), 441–472,
   <http://www.numdam.org/item?id=ASENS_1977_4_10_4_441_0>: §1.7 ("any positive character of a
   compact $l$-group equals 1").
-- Provenance: Alpöge's Lean library (<https://alpo.ge/remark.pdf>; source mirror
-  <https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>)
+- Provenance: Alpöge's Lean code in the repository leanprover-community/riemann-hypothesis, commit
+  79c751e0b0a5ea3bbfc20198c852fa85f28661e6
+  (<https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>),
+  whose README (read on 11 December 2026, at commit f2af39bd) says that the proof was originally published without a license and that the repository uses the Apache License 2.0,
   states the consequence of the last paragraph, for $\mathrm{GL}_n$ and the principal congruence
   subgroups, as `GlobalTheory.Published.DepthZeroSupport`.

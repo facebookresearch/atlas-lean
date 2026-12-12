@@ -46,8 +46,10 @@ H^0(k, \mathbb{Q}_\ell/\mathbb{Z}_\ell(1-i))^\vee$, which is finite of order $w_
   before (7.3.10); (7.3.10) Proposition (i)–(iii) and the Remark after it
   ($H^j_{\mathrm{cts}}(G_k, \mathbb{Z}_\ell(i)) \cong H^{2-j}(G_k, \mathbb{Q}_\ell/\mathbb{Z}_\ell(1-i))^\vee$),
   with its proof using (7.2.6) and (7.3.8), pp. 399–401.
-- Provenance: L. Alpöge's Lean library (<https://alpo.ge/remark.pdf>; source mirror
-  <https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>)
+- Provenance: L. Alpöge's Lean code in the repository leanprover-community/riemann-hypothesis, commit
+  79c751e0b0a5ea3bbfc20198c852fa85f28661e6
+  (<https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>),
+  whose README (read on 11 December 2026, at commit f2af39bd) says that the proof was originally published without a license and that the repository uses the Apache License 2.0,
   uses the equality of the $\mathbb{Z}_\ell$-lengths of $H^2(\mathbb{Z}_\ell(e+1))$ and
   $H^0(\mathbb{Q}_\ell/\mathbb{Z}_\ell(-e))$ at the places above $\ell$ as
   `Formalism.GaloisCohomology.TateLocalDualityH2Hypothesis`.

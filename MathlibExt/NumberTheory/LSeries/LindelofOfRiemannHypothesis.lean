@@ -1280,6 +1280,12 @@ public theorem norm_riemannZeta_le_of_re_pos {s : ℂ} (hs : 0 < s.re) (hs1 : s 
     ‖riemannZeta s‖ ≤ 1 / ‖s - 1‖ + 1 + ‖s‖ / s.re :=
   norm_riemannZeta_le hs hs1
 
+-- `‖Γ(s)‖ ≤ Γ(re s)` for `re s > 0`, from the Euler integral: the bound proved privately above
+-- for the Lindelöf bound, stated publicly for reuse.
+public theorem norm_Gamma_le_Gamma_re {s : ℂ} (hs : 0 < s.re) :
+    ‖Complex.Gamma s‖ ≤ Real.Gamma s.re :=
+  zeta_le_rpow_of_riemannHypothesis.norm_Gamma_le_Gamma_re hs
+
 open zeta_le_rpow_of_riemannHypothesis in
 /-- **Lindelöf bound from the Riemann hypothesis.** Assume the Riemann hypothesis, and let
 $\varepsilon > 0$ be real. Then there are real constants $C$ and $t_0$ such that

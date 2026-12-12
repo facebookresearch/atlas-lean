@@ -8,7 +8,7 @@ $i_x$ extended to isometric isomorphisms on $\mathcal{A}$ by the
 [cubist isometries on a Moret-Bailly model](cubist-extension-of-the-level-r-isomorphisms.md) and
 that page. Let $\Gamma$ be a set of representatives of $A_{r^2} / A_r$, and let the maps
 $\varphi_x$, $x \in \Gamma$, and $\varphi = \sum_{x \in \Gamma} \varphi_x$ be built from $j$ and
-the $i_x$ as for the [theta embedding of level $r$](../theta-structure.md). Then:
+the $i_x$ as for the [maps defined by a good choice](../theta-embeddings/maps-defined-by-a-good-choice.md). Then:
 
 1. $\varphi_x$ and $\varphi$ extend to maps of $\mathcal{O}_K$-modules $\varphi_x \colon \pi_*
    \mathcal{L} \to \pi_* \mathcal{L}^{\otimes r^2}$ and $\varphi \colon (\pi_*
@@ -33,7 +33,7 @@ This node is still to be broken down. A good expansion states and links item 3, 
 of the images of the $\varphi_{x, \sigma}$, from the orthogonality of the theta functions with
 characteristics $\theta_{(m_1, m_2)}(\tau, z) = \sum_{n \in \mathbb{Z}^g} \exp\bigl( i\pi \,
 {}^t(n + m_1) \, \tau \, (n + m_1) + 2 i \pi \, {}^t(n + m_1) (z + m_2) \bigr)$, $m_1, m_2 \in
-\mathbb{R}^g$, which for $(m_1, m_2) = (0, 0)$ is the
+\mathbb{R}^g$ and $\tau$ in the Siegel upper half space, which for $(m_1, m_2) = (0, 0)$ is the
 [Riemann theta function](../../../algebraic-curves/javanpeykar-s-bound-for-belyi-curves/riemann-theta.md)
 $\vartheta(z; \tau)$ (Pazuki, §2.1, arXiv:0907.1458v2, p. 5; in the proof of his
 Proposition 5.1 Pazuki cites David–Philippon, *Minorations des hauteurs normalisées des
@@ -41,25 +41,20 @@ sous-variétés de variétés abéliennes II*, Comment. Math. Helv. 77 (2002), 6
 
 ## Depends on
 
-- [A good choice of isomorphisms extends isometrically](good-choices-extend-isometrically.md), for
-  the setting and the extended $i_x$
-- [The cubist isometries on a Moret-Bailly model](cubist-extension-of-the-level-r-isomorphisms.md),
-  for the extended $j$
-- [Theta structures of level r and theta embeddings](../theta-structure.md), for $\Gamma$,
-  $\varphi_x$ and $\varphi$
-- [Moret-Bailly models and MB number fields](../moret-bailly-models/moret-bailly-model.md), for
-  $\pi_* \overline{\mathcal{L}}$ and $\pi_* \overline{\mathcal{L}}^{\otimes r^2}$
+- [A good choice of isomorphisms extends isometrically](good-choices-extend-isometrically.md)
+- [The cubist isometries on a Moret-Bailly model](cubist-extension-of-the-level-r-isomorphisms.md)
+- [Maps from the sections of L to the sections of $L^{\otimes r^2}$ defined by a good choice](../theta-embeddings/maps-defined-by-a-good-choice.md)
+- [Moret-Bailly models and MB number fields](../moret-bailly-models/moret-bailly-model.md)
 
 ## Proof depends on
 
-- [Riemann Theta](../../../algebraic-curves/javanpeykar-s-bound-for-belyi-curves/riemann-theta.md),
-  for the theta functions with characteristics and the orthogonality of the images
+- [Riemann Theta](../../../algebraic-curves/javanpeykar-s-bound-for-belyi-curves/riemann-theta.md)
 
 ## Sources
 
 - F. Pazuki, *Theta height and Faltings height*, Bull. Soc. Math. France 140 (2012), 19–49,
   <https://doi.org/10.24033/bsmf.2623>, read in arXiv:0907.1458v2,
   <https://arxiv.org/pdf/0907.1458v2>: Proposition 5.1 (ii), p. 16, and its proof, p. 17; §2.1,
-  p. 5 (the theta functions with characteristics).
+  p. 5 (the theta functions with characteristics). (not read; unverified)
 - S. David and P. Philippon, *Minorations des hauteurs normalisées des sous-variétés de variétés
   abéliennes II*, Comment. Math. Helv. 77 (2002), 639–700, p. 656, as cited by Pazuki.

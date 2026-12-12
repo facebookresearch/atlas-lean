@@ -17,8 +17,15 @@ constructions. Every module using either command must directly import
 axioms, or `native_decide` here. Modules may import `MathlibExt`, `CSLibExt`,
 `PhyslibExt`, and `Domains`, but not any test library. Reuse the proved models'
 definitions rather than duplicating them here. No proved library or test
-library may import `WantedExt`. Move completed results to the matching proved
-library.
+library may import `WantedExt`.
+
+Proved results leave WantedExt. A pull request that proves a wanted statement,
+under any name, deletes the `theorem_wanted` and puts a theorem with the same
+full name, statement and docstring in the proving module, so its page stays
+linked. A module that no wanted statement needs is deleted, after what it
+proves moves to a proved library. `scripts/checks/check_wanted_modules.py`
+flags a WantedExt module that declares nothing, and a `theorem_wanted` whose
+full name is also a proved theorem.
 
 ## Splitting an NP-completeness proof
 

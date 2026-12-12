@@ -2,7 +2,7 @@
 
 Tumour purity is the fraction of cells in a specimen that are malignant. The ESTIMATE calibration predicts that fraction from an expression score for the same specimen; it does not count the cells.
 
-**Definition.** For one bulk tumour expression profile, let $E$ be the sum of the reported stromal and immune [single-sample enrichment scores](single-sample-gene-set-enrichment-score.md) in the published Affymetrix calibration. The two signatures have 141 genes each; the scoring background consists of the study's 10,412 common genes. Given $E$ on that scale, the fitted rule predicts
+**Definition.** For one bulk tumour expression profile, let $E$ be the combined score of the reported stromal and immune [single-sample enrichment scores](single-sample-gene-set-enrichment-score.md) in the published Affymetrix calibration. The two signatures have 141 genes each; the scoring background consists of the study's 10,412 common genes. Given $E$ on that scale, the fitted rule predicts
 
 $$
 \widehat p(E)=\cos(0.6049872018+0.0001467884\,E),

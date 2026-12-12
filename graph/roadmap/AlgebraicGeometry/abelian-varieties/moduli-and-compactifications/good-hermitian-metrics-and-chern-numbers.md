@@ -101,8 +101,10 @@ the moduli application, which is the concern of 3 and of the pages it uses.
   (version 4): §1.2 and Theorem 1.1 (push-forward from flag bundles).
 - F. Hörmann, "Generalized automorphic sheaves and the proportionality principle of
   Hirzebruch–Mumford", preprint (5 June 2019): introduction, p. 1 (neat groups), and Theorem 4.2.1.
-- Provenance: Alpöge's Lean library (<https://alpo.ge/remark.pdf>; source mirror
-  <https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>)
+- Provenance: Alpöge's Lean code in the repository leanprover-community/riemann-hypothesis, commit
+  79c751e0b0a5ea3bbfc20198c852fa85f28661e6
+  (<https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>),
+  whose README (read on 11 December 2026, at commit f2af39bd) says that the proof was originally published without a license and that the repository uses the Apache License 2.0,
   states 1 and 2 as `GlobalTheory.Published.GoodChernWeil`, the conjunction of `GoodChernNumbers`
   (the integral of $R$ for a good metric equals $\langle \mathrm{cr}(R) \cdot \mathrm{fp} \rangle_Y$
   on a flag refinement $Y \to \bar X$ as in 2) and `FlagPushForward` (the implication of 2, with

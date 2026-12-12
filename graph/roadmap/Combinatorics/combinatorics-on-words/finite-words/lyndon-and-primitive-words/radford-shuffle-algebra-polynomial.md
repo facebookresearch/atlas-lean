@@ -39,6 +39,8 @@ the leading term of the standard bracketing of a Lyndon word (Lothaire, Lemma 5.
   shuffle product in Section 3; the lexicographic order in Section 2.
 - D. E. Radford, *A natural ring basis for the shuffle algebra and an application to group schemes*,
   J. Algebra 58 (1979), 432–454, the original source, as cited by Melançon and Reutenauer.
-- Provenance: Alpöge's Lean library (<https://alpo.ge/remark.pdf>; source mirror
-  <https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>) uses this result, over a field of characteristic $0$, as
+- Provenance: Alpöge's Lean code in the repository leanprover-community/riemann-hypothesis, commit
+  79c751e0b0a5ea3bbfc20198c852fa85f28661e6
+  (<https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>),
+  whose README (read on 11 December 2026, at commit f2af39bd) says that the proof was originally published without a license and that the repository uses the Apache License 2.0, uses this result, over a field of characteristic $0$, as
   `GlobalTheory.Published.RadfordShufflePolynomial`.

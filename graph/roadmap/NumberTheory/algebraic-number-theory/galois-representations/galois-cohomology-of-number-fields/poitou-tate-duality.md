@@ -33,7 +33,9 @@ $\# \text{Ш}^1(G_S, A) = \# \text{Ш}^2(G_S, A')$.
   the paragraph after (8.6.8) (for finite $A$, $A$ and $A'$ may be interchanged), p. 488.
 - J. S. Milne, *Arithmetic Duality Theorems*, 2nd ed., 2006, <https://www.jmilne.org/math/Books/ADTnot.pdf>:
   Chapter I, Theorem 4.10 (a) (finite $M$).
-- Provenance: L. Alpöge's Lean library (<https://alpo.ge/remark.pdf>; source mirror
-  <https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>)
+- Provenance: L. Alpöge's Lean code in the repository leanprover-community/riemann-hypothesis, commit
+  79c751e0b0a5ea3bbfc20198c852fa85f28661e6
+  (<https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>),
+  whose README (read on 11 December 2026, at commit f2af39bd) says that the proof was originally published without a license and that the repository uses the Apache License 2.0,
   uses the equality of orders, for finite $S$ containing the places above $\ell \ne 2$, as
   `ReciprocityTheory.Gal.ShaDuality`, and inside `GlobalTheory.Published.PoitouTateNormalised`.

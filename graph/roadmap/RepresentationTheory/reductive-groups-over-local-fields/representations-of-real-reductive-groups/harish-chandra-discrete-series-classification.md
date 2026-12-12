@@ -110,8 +110,10 @@ parameter $\lambda \in \mathbb{R}^0$, and its only $K$-type has the empty highes
   (Harish-Chandra's criterion and character formula), and p. 72, after Theorem (3.11) ("both
   numerator and denominator should be multiplied through by $e^\rho$, or $e^{-\rho}$. As the formula
   stands, the exponential terms need not be well-defined").
-- Provenance: Alpöge's Lean library (<https://alpo.ge/remark.pdf>; source mirror
-  <https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>)
+- Provenance: Alpöge's Lean code in the repository leanprover-community/riemann-hypothesis, commit
+  79c751e0b0a5ea3bbfc20198c852fa85f28661e6
+  (<https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>),
+  whose README (read on 11 December 2026, at commit f2af39bd) says that the proof was originally published without a license and that the repository uses the Apache License 2.0,
   states the existence part for $\mathrm{U}(p, q)$, with the lowest $K$-type of item 3, as
   `GlobalTheory.Published.DiscreteSeriesUpqExists`: for every strictly decreasing
   $\lambda \in \mathbb{R}^n$ with $\lambda_a - \tfrac{n-1}{2} \in \mathbb{Z}$ there is an irreducible

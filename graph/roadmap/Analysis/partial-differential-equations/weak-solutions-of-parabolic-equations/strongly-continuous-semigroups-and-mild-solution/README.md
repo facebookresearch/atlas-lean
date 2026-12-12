@@ -1,5 +1,7 @@
 # Strongly continuous semigroups and mild solutions
 
+- [Forced heat evolution in a Hilbert space](forced-heat-evolution-in-a-hilbert-space/README.md)
+
 ## Semilinear Flow
 
 - [Generator of an operator family at a vector](has-generator-at.md)
@@ -16,3 +18,9 @@
 
 - [Lipschitz on every ball implies continuous](continuous-of-lipschitz-on-with-closed-b.md)
 - [A mild solution starts at its initial value](apply-zero.md)
+
+## Spectral heat and Poisson semigroups
+
+- [Heat evolution for a nonpositive self-adjoint operator](spectral-heat-evolution.md)
+- [Smoothing bound for the spectral heat semigroup](smoothing-bound-for-the-spectral-heat-semigroup.md)
+- [Heat semigroup representation of the Poisson semigroup](subordination-formula-for-the-poisson-semigroup.md)

@@ -72,8 +72,10 @@ and birational transforms, and his conclusion $\operatorname{max\text{-}ord} I_r
   admissible blowings-up and transforms), pp. 7–8; the proof of Theorem 1.3 in §§5–7, pp. 14–24.
 - J. Kollár, "Resolution of singularities – Seattle lecture", arXiv:math/0508332 (version 3),
   <https://arxiv.org/abs/math/0508332v3>: Notation 64, Definitions 65–66 and Theorem 69, pp. 39–41.
-- Provenance: Alpöge's Lean library (<https://alpo.ge/remark.pdf>; source mirror
-  <https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>)
+- Provenance: Alpöge's Lean code in the repository leanprover-community/riemann-hypothesis, commit
+  79c751e0b0a5ea3bbfc20198c852fa85f28661e6
+  (<https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>),
+  whose README (read on 11 December 2026, at commit f2af39bd) says that the proof was originally published without a license and that the repository uses the Apache License 2.0,
   states the algebraic case, for $M$ smooth of pure dimension, quasi-compact and separated over a
   field of characteristic zero and an ideal $I$ whose cosupport $\operatorname{Supp}(\mathcal{O}_M /
   I)$ contains no irreducible component of $M$, with centres that are smooth over the field and have

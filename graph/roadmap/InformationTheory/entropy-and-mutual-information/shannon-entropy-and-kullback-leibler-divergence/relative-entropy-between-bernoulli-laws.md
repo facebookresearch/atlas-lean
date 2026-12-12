@@ -21,7 +21,7 @@ of two laws with finite support reduces to the finite sum (14.4).
 ## Depends on
 
 - [Relative entropy of measures](kl-div.md)
-- [Binary relative entropy](binary-relative-entropy.md)
+- [Binary Relative Entropy](binary-relative-entropy-2.md)
 - [Probability measure](../../../Probability/foundations/probability-measures/is-probability-measure.md)
 - [Borel σ-algebra](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
 - [σ-algebra](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/measurable-space.md)

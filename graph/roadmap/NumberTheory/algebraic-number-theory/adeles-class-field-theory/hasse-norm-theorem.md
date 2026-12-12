@@ -27,6 +27,8 @@ Proposition VII.2.5).
 - J. S. Milne, *Class Field Theory*, version 4.03 (2020),
   <https://www.jmilne.org/math/CourseNotes/CFT.pdf>: Theorem VIII.3.1 (Hasse norm theorem) with its
   proof, and Remark VIII.3.2.
-- Provenance: Alpöge's Lean library (<https://alpo.ge/remark.pdf>; source mirror
-  <https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>) uses this result, as `GroundTheory.Global.mem_range_norm_iff_forall_local`, and its
+- Provenance: Alpöge's Lean code in the repository leanprover-community/riemann-hypothesis, commit
+  79c751e0b0a5ea3bbfc20198c852fa85f28661e6
+  (<https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>),
+  whose README (read on 11 December 2026, at commit f2af39bd) says that the proof was originally published without a license and that the repository uses the Apache License 2.0, uses this result, as `GroundTheory.Global.mem_range_norm_iff_forall_local`, and its
   quadratic case as `GroundTheory.Global.mem_range_norm_iff_forall_local_of_finrank_eq_two`.

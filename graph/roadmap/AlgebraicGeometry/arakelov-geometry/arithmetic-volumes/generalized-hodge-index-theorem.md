@@ -71,5 +71,7 @@ arithmetic intersection numbers.
 - J.-M. Bismut and E. Vasserot, "The asymptotics of the Ray–Singer analytic torsion associated with
   high powers of a positive line bundle", Comm. Math. Phys. 125 (1989), 355–367, as cited by
   Moriwaki.
-- Provenance: Alpöge's Lean library (<https://alpo.ge/remark.pdf>; source mirror
-  <https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>) uses the corollary, for hermitian line bundles nef on the fibres with semipositive curvature, as `GlobalTheory.Published.VolGe`.
+- Provenance: Alpöge's Lean code in the repository leanprover-community/riemann-hypothesis, commit
+  79c751e0b0a5ea3bbfc20198c852fa85f28661e6
+  (<https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>),
+  whose README (read on 11 December 2026, at commit f2af39bd) says that the proof was originally published without a license and that the repository uses the Apache License 2.0, uses the corollary, for hermitian line bundles nef on the fibres with semipositive curvature, as `GlobalTheory.Published.VolGe`.

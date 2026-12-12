@@ -14,7 +14,7 @@ $$
 ## Proof depends on
 
 - [A vertex-minimal counterexample is 2-connected](vertex-minimal-counterexample.md).
-- [Generalized thrackles and parity embeddings](../generalized-thrackles-and-parity-embeddings.md): when G is bipartite the proof uses a plane embedding; otherwise Corollary 1 supplies a parity embedding in the projective plane (as in the source's proof, p. 162).
+- [Generalized thrackles and parity embeddings](../thrackle-parity-embeddings/fulek-pach-equivalence.md): Corollary 1 supplies a plane embedding when $G$ is bipartite and a projective-plane parity embedding otherwise (p. 162).
 - [Final face charges in the thrackle edge bound](final-face-charge.md): the lower bound on each final face charge and total charge $2m$.
 - [Euler’s inequality for the parity embedding](projective-plane-euler-inequality.md).
 
