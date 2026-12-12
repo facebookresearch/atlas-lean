@@ -144996,6 +144996,7 @@
 "Matrix.SignConditionNumber.conditionNumber_one_order_one": "c285df23c943ae1f",
 "Matrix.SignConditionNumber.conditionNumber_zero": "89ec7106dc2de27b",
 "Matrix.SignConditionNumber.decayExponent": "06b015d274b6ecec",
+"Matrix.SignConditionNumber.exists_log_lower_bound_minimumConditionNumber": "e9b9eac5a6b0feb8",
 "Matrix.SignConditionNumber.exists_realize_iff": "6e6470a66c8161f9",
 "Matrix.SignConditionNumber.minimumConditionNumber": "34b437c8a208e29e",
 "Matrix.SignConditionNumber.minimumConditionNumber_attained": "9a0a76134d5cf915",
