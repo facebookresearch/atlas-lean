@@ -11,6 +11,8 @@ When the behavior and reference policies have the same support, the result is ab
 - [Convexity of the IPO loss in logits](convex-in-logits.md)
 - [The flat directions of the IPO quadratic](flat-directions.md)
 - [Constant shifts preserve the softmax policy](constant-shifts.md)
+- [Continuity of the fixed-support softmax](softmax-continuous.md)
+- [Surjectivity of the fixed-support softmax](softmax-surjective.md)
 - [Lifting a local IPO minimum to logits](lift-local-minimum.md)
 - [The unique local and global IPO minimizer](unique-minimizer.md)
 

@@ -17,7 +17,8 @@ is nonempty and consists only of local minimizers of $F$ on $\mathbb R^J$.
 
 ## Proof depends on
 
-The softmax parametrization is continuous and maps onto the policies with support $J$.
+- [Continuity of the fixed-support softmax](softmax-continuous.md)
+- [Surjectivity of the fixed-support softmax](softmax-surjective.md)
 
 ## Sources
 
