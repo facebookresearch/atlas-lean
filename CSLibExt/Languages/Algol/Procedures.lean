@@ -261,6 +261,20 @@ structure CodedLanguage where
   signature : Language.{u, v}
   symbols : SymbolCoding signature
 
+/-- A language map is computable when both arity-preserving symbol translations are computable
+with respect to the fixed source and target presentations. -/
+@[expose] def CodedLanguage.ComputableMap (E F : CodedLanguage)
+    (φ : E.signature →ᴸ F.signature) : Prop :=
+  (@Computable _ _ E.symbols.functions F.symbols.functions
+    (fun s => ⟨s.1, φ.onFunction s.2⟩)) ∧
+  (@Computable _ _ E.symbols.relations F.symbols.relations
+    (fun s => ⟨s.1, φ.onRelation s.2⟩))
+
+/-- A signature includes itself computably in its own presentation. -/
+theorem CodedLanguage.computableMap_id (E : CodedLanguage) :
+    E.ComputableMap E (LHom.id E.signature) :=
+  ⟨@Computable.id _ E.symbols.functions, @Computable.id _ E.symbols.relations⟩
+
 section Coding
 
 open Encodable (encode)
@@ -369,17 +383,21 @@ end Coding
   ∀ valuation : ℕ → D, P.Realize valuation
 
 /-- Cook soundness and relative completeness for syntactic calculi over effectively presented
-signatures. Each calculus must have recursively enumerable rule codes under the structural coding.
-Whenever the assertion signature extends the expression signature and its interpretation is
-expressive, derivability from an exact theory is equivalent to validity. The initial value is the
-interpretation of a designated expression-language constant, so the assertion theory can talk
-about it. Clarke (1979), Definition 2.3. -/
+signatures. Clarke's assertion language contains the expression symbols; between coded signatures
+this requires a computable symbol translation. For such an inclusion the calculus must have
+recursively enumerable rule codes under the structural coding. Whenever the assertion signature
+extends the expression signature and its interpretation is expressive, derivability from an exact
+theory is equivalent to validity. The initial value is the interpretation of a designated
+expression-language constant, so the assertion theory can talk about it. Clarke (1979),
+Definition 2.3. -/
 @[expose] def CookSoundComplete
     (H : ∀ {E F : CodedLanguage.{u, v}}, (E.signature →ᴸ F.signature) →
       E.signature.Constants → HoareSystem E.signature F.signature) : Prop :=
   ∀ {E F : CodedLanguage.{u, v}} (inclusion : E.signature →ᴸ F.signature)
     (initial : E.signature.Constants),
-    (letI := E.symbols; letI := F.symbols; (H (E := E) (F := F) inclusion initial).Effective) ∧
+    E.ComputableMap F inclusion →
+    (@HoareSystem.Effective E.signature F.signature E.symbols F.symbols
+      (H (E := E) (F := F) inclusion initial)) ∧
       ∀ {D : Type w} [E.signature.Structure D] [F.signature.Structure D]
         (T : F.signature.Formula ℕ → Prop),
         let init : D := ↑initial
