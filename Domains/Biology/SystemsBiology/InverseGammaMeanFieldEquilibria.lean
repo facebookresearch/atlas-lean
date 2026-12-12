@@ -131,9 +131,9 @@ theorem equilibriumDensity_stationary {β σ : Population → ℝ} {γM γC s : 
   refine ⟨profile normal _ _ _ _ ?_ ?_ ?_ ?_, profile damaged _ _ _ _ ?_ ?_ ?_ ?_,
     profile macrophage _ _ _ _ ?_ ?_ ?_ ?_, profile cytotoxic _ _ _ _ ?_ ?_ ?_ ?_⟩
   all_goals try dsimp [equilibriumScale, equilibriumMean]
-  all_goals first
-    | positivity
-    | field_simp [bn.ne', bd.ne', bm.ne', bc.ne', sn.ne', sd.ne', sm.ne', sc.ne', hC.ne', hu.ne']
-      all_goals ring
+  all_goals try positivity
+  all_goals field_simp [bn.ne', bd.ne', bm.ne', bc.ne', sn.ne', sd.ne', sm.ne', sc.ne', hC.ne',
+    hu.ne']
+  all_goals ring
 
 end Biology.MuscularDystrophy
