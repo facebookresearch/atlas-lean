@@ -10,14 +10,6 @@ $$
 
 At $t=0$ the derivative is from the right. Equivalently, it is the limit as $h$ decreases to zero of the expected number of transformations in $(t,t+h]$ divided by $h$. Differentiating the mean survival curve gives the stated rate; differentiating an individual step-shaped count record does not.
 
-## Depends on
-
-- [Binomial survival of independently decaying atoms](../radioactive-change/binomial-survival-of-independently-decaying-atoms.md)
-
-## Proof depends on
-
-- [Binomial survival of independently decaying atoms](../radioactive-change/binomial-survival-of-independently-decaying-atoms.md)
-
 ## Sources
 
 - S. J. Ling, J. Sanny and W. Moebs, [*University Physics*, volume 3, §10.3](https://openstax.org/books/university-physics-volume-3/pages/10-3-radioactive-decay), OpenStax (2016), equations (10.17)–(10.18).
