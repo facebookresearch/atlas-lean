@@ -83,6 +83,38 @@ Their degree and coefficient action must be derived from the specified problem
 and transitivity triangle. They are separate results, rather than consequences
 of the phrase “cotangent obstruction.”
 
+### Framed morphism spaces and derivation coordinates
+
+Develop the elementary morphism interface before applying the cotangent
+classification. Work with square-zero extensions framed by a specified
+coefficient module, and with actual morphisms inducing a fixed coefficient
+linear map. Translate these morphisms by target-valued derivations using
+postcomposition with the corresponding extension automorphism. Recover the
+derivation difference from the difference of the actual images in the framed
+kernel.
+
+Construct coordinates only after supplying an actual reference morphism, or
+proving that the morphism space is nonempty. For a general coefficient map,
+use its coefficient pushout and universal factorization to obtain the
+relative morphism space. This construction retains arbitrary coefficient maps
+and modules. Its hypotheses must not include flatness, a splitting, an inverse
+to a relative morphism, or an algebra structure over the residue algebra on
+the extension ring.
+
+Prove affine composition with the correct linear part: composing translations
+$d_1$ and $d_2$ along a second coefficient map $\psi$ yields
+$\psi\circ d_1+d_2$. Include identity coefficients, changes of reference
+morphism, coefficient transport and algebra base pullback. Coefficient
+transport is affine over the residue algebra; base pullback has its affine
+structure over the fixed ground ring. Derive each naturality square from the
+actual universal maps and coefficient actions.
+
+Use split extensions and a nonflat integral coefficient example to exercise
+the morphism, composition and transport interfaces. Then connect these
+nonempty morphism spaces with the specified splitting or lifting problems in
+the cotangent interpretation, retaining their obstruction and existence
+hypotheses.
+
 ### Exit criteria
 
 - Polynomial model comparison gives a functorial cotangent object and a
