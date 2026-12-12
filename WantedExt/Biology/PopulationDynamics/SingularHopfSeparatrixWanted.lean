@@ -132,6 +132,19 @@ noncomputable def vStar (α F13 F111 δ lam : ℝ) : ℝ :=
   sSup {vlam : ℝ | 0 < vlam ∧ ∀ (U : ℝ) (q : ℝ → ℝ), IsFirstArc α F13 F111 δ lam vlam U q →
     ∀ u ∈ Ioo 0 U, deriv (deriv q) u < 0}
 
+/-- The singular canard `Γ⁰`: the level `k = 0` of the first integral
+`(u² + 2v - 2)e^v = -k` of the layer problem, that is the parabola `v = 1 - u²/2`. -/
+def SingularCanard : Set (ℝ × ℝ) := {p | p.2 = 1 - p.1 ^ 2 / 2}
+
+/-- The unfolding values at most `αs` whose frozen planar solutions from small initial data
+never meet the singular canard, at every slow level of `(λ_H(α), 0]`. The source's `α_c` is the
+supremum of this set. -/
+def CanardFree (F13 F111 δ αs : ℝ) : Set ℝ :=
+  {α | 0 < α ∧ α ≤ αs ∧ ∀ lam ∈ Ioc (lamH α F13) 0, ∃ ρ > 0, ∀ z : ℝ → ℝ × ℝ,
+    IsIntegralCurveOn z (fun _ => planarField α F13 F111 δ lam) (Ici 0) →
+    (z 0).1 ≠ 0 → |(z 0).1| < ρ → (z 0).2 ≠ 0 → |(z 0).2| < ρ →
+    ∀ τ > 0, z τ ∉ SingularCanard}
+
 /-- The region `Ω(α) = {(a, b, c) : b ≤ 1 - a²/2, c ∈ [λ_H, 0]}` that a large-amplitude
 oscillation leaves. -/
 def Omega (α F13 : ℝ) : Set (ℝ × ℝ × ℝ) :=
@@ -169,15 +182,18 @@ theorem_wanted separatrix_tangent_inflection (α F13 F111 : ℝ) (hF13 : 0 < F13
 /-- **The threshold falls as the slow level and the unfolding rise** (Sadhu, Lemma 3.2). For
 `F₁₃ > 0` and `F₁₁₁ < 0`, the critical threshold `v*_α(λ)` is strictly decreasing in `λ` on
 `(λ_H(α), 0]` for each `α > 0` and every `δ > 0` small enough for that `α`, and strictly
-decreasing in `α` on the unfolding values whose interval contains `λ`, for every `δ > 0` small
-enough for that `λ`.
+decreasing in `α` on the unfolding values at most `α_max` whose interval contains `λ`, for
+every `δ > 0` small enough for that `λ` and that bound. The `α` direction is the source's
+Remark 3.1, which keeps Section 3.3's standing bound `α ≤ α_s`; without a bound on `α` the
+perturbative picture is lost, and the threshold is no longer decreasing.
 
 Source: Sadhu (2021), Lemma 3.2. -/
 theorem_wanted vStar_strictAntiOn (F13 F111 : ℝ) (hF13 : 0 < F13) (hF111 : F111 < 0) :
     (∀ α > 0, ∃ δ₀ > 0, ∀ δ ∈ Ioo 0 δ₀,
         StrictAntiOn (vStar α F13 F111 δ) (Ioc (lamH α F13) 0)) ∧
-      ∀ lam ≤ 0, ∃ δ₀ > 0, ∀ δ ∈ Ioo 0 δ₀,
-        StrictAntiOn (fun α => vStar α F13 F111 δ lam) {α | 0 < α ∧ lamH α F13 < lam}
+      ∀ lam ≤ 0, ∀ αmax > 0, ∃ δ₀ > 0, ∀ δ ∈ Ioo 0 δ₀,
+        StrictAntiOn (fun α => vStar α F13 F111 δ lam)
+          {α | 0 < α ∧ α ≤ αmax ∧ lamH α F13 < lam}
 
 /-- **The early-warning criterion** (Sadhu, Theorem 3.3). Let `F₁₃ > 0`, `F₁₁₁ < 0`, `H₃ < 0`
 and `H₁₁ < 0`. For every small enough `δ > 0` — the thresholds depend on `δ`, as the source's
@@ -190,16 +206,18 @@ whose `w(0)` lies in `(λ_c(α), 0)`, the solution makes a Type II oscillation i
 some time `τ⁺ > 0` it crosses the half-plane `u = 0` at a level `w(τ⁺) ∈ (λ_c(α), 0)` with
 `v(τ⁺) > v*_α(w(τ⁺))`.
 
-The level `λ_c(α)` is pinned by that defining property. The two bounds on `α` are not: the
-page describes `α_c` as the largest unfolding value whose planar orbits miss the singular
-canard and `α_s` as the bound below which the Hopf cycle of the three-dimensional system stays
-the unique attractor, neither of which this module defines, so the statement asserts their
-existence, with `α_c < α_s` keeping the range of `α` nonempty.
+The lower bound `α_c` is the supremum of the unfolding values at most `α_s` whose frozen
+planar solutions from small initial data never meet the singular canard, `CanardFree`, and the
+level `λ_c(α)` is pinned by the property above. The upper bound `α_s` is not pinned: the page
+describes it as the bound below which the Hopf cycle of the three-dimensional system stays the
+unique attractor, which this module does not define, so the statement asserts its existence,
+with `α_c < α_s` keeping the range of `α` nonempty.
 
 Source: Sadhu (2021), Theorem 3.3. -/
 theorem_wanted isTypeIIOscillation_iff (F13 F111 H3 H11 : ℝ) (hF13 : 0 < F13)
     (hF111 : F111 < 0) (hH3 : H3 < 0) (hH11 : H11 < 0) :
-    ∃ δ₀ > 0, ∀ δ ∈ Ioo 0 δ₀, ∃ αc αs : ℝ, 0 < αc ∧ αc < αs ∧ ∃ lamC : ℝ → ℝ,
+    ∃ δ₀ > 0, ∀ δ ∈ Ioo 0 δ₀, ∃ αc αs : ℝ,
+      αc = sSup (CanardFree F13 F111 δ αs) ∧ 0 < αc ∧ αc < αs ∧ ∃ lamC : ℝ → ℝ,
       (∀ α ∈ Ioc αc αs, lamH α F13 < lamC α ∧ lamC α ≤ 0 ∧
         IsFrozenCycleCrossing α F13 F111 δ (lamC α) (vStar α F13 F111 δ (lamC α))) ∧
       ∀ α ∈ Ioc αc αs, ∃ ρ > 0, ∀ γ : ℝ → ℝ × ℝ × ℝ,
