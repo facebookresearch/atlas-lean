@@ -8,8 +8,11 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
+
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
 
 /-! # Decadic absorbance -/
 
@@ -35,7 +38,7 @@ and `Aₑ = -Real.log τᵢ`. The definition applies independently at each waven
 Source: E. R. Cohen et al., *Quantities, Units and Symbols in Physical Chemistry*
 (IUPAC Green Book), third edition, RSC Publishing (2007), §2.7, p. 36,
 and notes 17–19, pp. 36–37. -/
-public def_wanted decadic_absorbance
+public noncomputable def decadic_absorbance
     (αᵢ : ℝ) (h_nonneg : 0 ≤ αᵢ) (h_lt_one : αᵢ < 1) :
     { A₁₀ : ℝ //
       let Aₑ := -Real.log (1 - αᵢ)
@@ -47,6 +50,15 @@ public def_wanted decadic_absorbance
         τᵢ + αᵢ = 1 ∧
         A₁₀ = -Real.logb 10 τᵢ ∧
         A₁₀ = Real.logb 10 (P₀ / Pₜᵣ) ∧
-        Aₑ = -Real.log τᵢ) }
+        Aₑ = -Real.log τᵢ) } := by
+  refine ⟨-Real.logb 10 (1 - αᵢ), rfl, fun h ↦ ?_,
+    fun P₀ Pₜᵣ h_incident h_transmitted h_balance ↦ ?_⟩
+  · subst h
+    simp
+  · have hτ : Pₜᵣ / P₀ = 1 - αᵢ := by
+      field_simp
+      linarith
+    refine ⟨by rw [hτ]; ring, by rw [hτ], ?_, by rw [hτ]⟩
+    rw [← Real.logb_inv, ← hτ, inv_div]
 
 end WantedExt.Chemistry.DecadicAbsorbanceWanted
