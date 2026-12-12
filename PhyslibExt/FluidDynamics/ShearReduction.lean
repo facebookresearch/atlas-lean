@@ -500,7 +500,7 @@ lemma singleModeProfile_walls {L : ℝ} (hL : L ≠ 0) (A ν t : ℝ) :
   · simp only [singleModeProfile]
     rw [show Real.pi * L / L = Real.pi by field_simp, Real.sin_pi]
     field_simp
-    try ring
+    ring
 
 /-- With `ν = μ / ρ` and `ρ > 0` the single-mode flow satisfies Physlib's Navier-Stokes
 equations. -/
@@ -546,7 +546,7 @@ lemma singleModeProfile_energy_balance {ρ L : ℝ} (hρ : 0 < ρ) (hL : 0 < L) 
       refine htot.congr_deriv ?_
       rw [Real.cos_two_mul]
       field_simp
-      try ring
+      ring
     have hint : IntervalIntegrable (fun y => (A / L - A / L * s * Real.cos (Real.pi * y / L)) ^ 2)
         MeasureTheory.volume 0 L := by
       apply Continuous.intervalIntegrable
@@ -555,13 +555,13 @@ lemma singleModeProfile_energy_balance {ρ L : ℝ} (hρ : 0 < ρ) (hL : 0 < L) 
     rw [show Real.pi * L / L = Real.pi by field_simp, show 2 * Real.pi = 2 * Real.pi from rfl]
     simp only [mul_zero, zero_div, Real.sin_zero, Real.sin_pi, Real.sin_two_pi]
     field_simp
-    try ring
+    ring
   have hwall : deriv (singleModeProfile A L (μ / ρ) t) L = A * (1 + s) / L := by
     rw [hdx]
     simp only
     rw [show Real.pi * L / L = Real.pi by field_simp, Real.cos_pi]
     field_simp
-    try ring
+    ring
   have hwalls := singleModeProfile_walls hL0 A (μ / ρ) t
   have hK := shearFlow_kineticEnergy_hasDerivAt hρ hL.le μ 0 (fun _ => 0)
     (singleModeProfile_contDiff A L (μ / ρ)) (singleModeFlow_navierStokes hρ A L μ 0 (fun _ => 0)) t
@@ -571,17 +571,22 @@ lemma singleModeProfile_energy_balance {ρ L : ℝ} (hρ : 0 < ρ) (hL : 0 < L) 
   field_simp
   ring
 
+/-- For `ρ, μ > 0` and `t ≥ 0` the decay factor `exp(-(μ / ρ) (π / L)² t)` of the single-mode
+profile is at most `1`. -/
+private lemma singleModeDecay_le_one {ρ μ L t : ℝ} (hρ : 0 < ρ) (hμ : 0 < μ) (ht : 0 ≤ t) :
+    Real.exp (-(μ / ρ) * (Real.pi / L) ^ 2 * t) ≤ 1 := by
+  rw [Real.exp_le_one_iff]
+  have hν : 0 ≤ μ / ρ := (div_pos hμ hρ).le
+  have : 0 ≤ μ / ρ * (Real.pi / L) ^ 2 * t := by positivity
+  linarith
+
 /-- Nonzero kinetic energy: for `ρ, μ, L > 0`, `A ≠ 0` and `t ≥ 0` the single-mode flow has
 positive kinetic energy. -/
 lemma singleModeProfile_energy_pos {ρ μ L A t : ℝ} (hρ : 0 < ρ) (hμ : 0 < μ) (hL : 0 < L)
     (hA : A ≠ 0) (ht : 0 ≤ t) :
     0 < shearKineticEnergy ρ L (singleModeProfile A L (μ / ρ)) t := by
   have hπ : 0 < Real.pi := Real.pi_pos
-  have hν : 0 ≤ μ / ρ := (div_pos hμ hρ).le
-  have hs1 : Real.exp (-(μ / ρ) * (Real.pi / L) ^ 2 * t) ≤ 1 := by
-    rw [Real.exp_le_one_iff]
-    have : 0 ≤ μ / ρ * (Real.pi / L) ^ 2 * t := by positivity
-    linarith
+  have hs1 := singleModeDecay_le_one (L := L) hρ hμ ht
   have hs0 := Real.exp_pos (-(μ / ρ) * (Real.pi / L) ^ 2 * t)
   unfold shearKineticEnergy
   apply intervalIntegral.intervalIntegral_pos_of_pos_on _ _ hL
@@ -611,6 +616,17 @@ lemma singleModeProfile_energy_pos {ρ μ L A t : ℝ} (hρ : 0 < ρ) (hμ : 0 <
     rw [sq_abs] at this
     positivity
 
+/-- For `ρ, μ, L > 0`, `A ≠ 0` and `t ≥ 0`, set `s = exp(-(μ / ρ) (π / L)² t)`. Then
+`μ A² s (2 - s) / (2 L)` is positive. -/
+private lemma singleModeProfile_energyDeriv_pos {ρ μ L A t : ℝ} (hρ : 0 < ρ) (hμ : 0 < μ)
+    (hL : 0 < L) (hA : A ≠ 0) (ht : 0 ≤ t) :
+    0 < μ * A ^ 2 * Real.exp (-(μ / ρ) * (Real.pi / L) ^ 2 * t) *
+      (2 - Real.exp (-(μ / ρ) * (Real.pi / L) ^ 2 * t)) / (2 * L) := by
+  have hs1 := singleModeDecay_le_one (L := L) hρ hμ ht
+  have h2 : 0 < 2 - Real.exp (-(μ / ρ) * (Real.pi / L) ^ 2 * t) := by linarith
+  have hA2 : 0 < A ^ 2 := by positivity
+  positivity
+
 /-- Increasing kinetic energy despite viscous dissipation: for `ρ, μ, L > 0` and `A ≠ 0` the
 kinetic energy of the single-mode flow is strictly increasing on `t ≥ 0`. -/
 lemma singleModeProfile_energy_strictMonoOn {ρ μ L A : ℝ} (hρ : 0 < ρ) (hμ : 0 < μ) (hL : 0 < L)
@@ -625,18 +641,7 @@ lemma singleModeProfile_energy_strictMonoOn {ρ μ L A : ℝ} (hρ : 0 < ρ) (h�
   · intro t ht
     rw [interior_Ici, Set.mem_Ioi] at ht
     rw [(hd t).deriv]
-    have hν : 0 < μ / ρ := div_pos hμ hρ
-    have hs1 : Real.exp (-(μ / ρ) * (Real.pi / L) ^ 2 * t) < 1 := by
-      have : 0 < μ / ρ * (Real.pi / L) ^ 2 * t := by
-        have := Real.pi_pos
-        positivity
-      calc Real.exp (-(μ / ρ) * (Real.pi / L) ^ 2 * t) < Real.exp 0 :=
-            Real.exp_lt_exp.mpr (by linarith)
-        _ = 1 := Real.exp_zero
-    have hs0 := Real.exp_pos (-(μ / ρ) * (Real.pi / L) ^ 2 * t)
-    have h2 : 0 < 2 - Real.exp (-(μ / ρ) * (Real.pi / L) ^ 2 * t) := by linarith
-    have hA2 : 0 < A ^ 2 := by positivity
-    positivity
+    exact singleModeProfile_energyDeriv_pos hρ hμ hL hA ht.le
 
 /-- Dropping the moving-wall term falsely predicts decay: for `ρ, μ, L > 0`, `A ≠ 0` and
 `t ≥ 0` the kinetic energy of the single-mode flow does not have the derivative
@@ -648,19 +653,8 @@ lemma singleModeProfile_no_wall_work {ρ μ L A t : ℝ} (hρ : 0 < ρ) (hμ : 0
   intro h
   obtain ⟨hdiss, -, hK⟩ := singleModeProfile_energy_balance hρ hL A μ t
   have heq := h.unique hK
-  have hs0 := Real.exp_pos (-(μ / ρ) * (Real.pi / L) ^ 2 * t)
-  have hs1 : Real.exp (-(μ / ρ) * (Real.pi / L) ^ 2 * t) ≤ 1 := by
-    rw [Real.exp_le_one_iff]
-    have : 0 ≤ μ / ρ * (Real.pi / L) ^ 2 * t := by
-      have := Real.pi_pos
-      have := div_pos hμ hρ
-      positivity
-    linarith
+  have hpos := singleModeProfile_energyDeriv_pos hρ hμ hL hA ht
   have hA2 : 0 < A ^ 2 := by positivity
-  have hpos : 0 < μ * A ^ 2 * Real.exp (-(μ / ρ) * (Real.pi / L) ^ 2 * t) *
-      (2 - Real.exp (-(μ / ρ) * (Real.pi / L) ^ 2 * t)) / (2 * L) := by
-    have h2 : 0 < 2 - Real.exp (-(μ / ρ) * (Real.pi / L) ^ 2 * t) := by linarith
-    positivity
   have hneg : -μ * (∫ y in (0 : ℝ)..L, deriv (singleModeProfile A L (μ / ρ) t) y ^ 2) < 0 := by
     rw [neg_mul, hdiss]
     have : 0 < μ * A ^ 2 * (1 + Real.exp (-(μ / ρ) * (Real.pi / L) ^ 2 * t) ^ 2 / 2) / L := by

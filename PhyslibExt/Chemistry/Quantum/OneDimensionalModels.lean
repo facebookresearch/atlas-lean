@@ -223,10 +223,8 @@ private lemma hasDerivAt_affine (c L : ℝ) (x : ℝ) :
   have h0 := ((hasDerivAt_const x c).mul (hasDerivAt_id x)).div_const L
   convert h0 using 1
   all_goals try funext y
-  all_goals try simp only [Pi.mul_apply, id_eq, zero_mul, mul_zero, mul_one, one_mul,
+  all_goals simp only [Pi.mul_apply, id_eq, zero_mul, mul_zero, mul_one, one_mul,
     zero_add, add_zero, sub_zero, zero_sub, sub_self, neg_zero]
-  all_goals try field_simp
-  all_goals try ring
 
 /-- Derivative of `sin` of the affine inner function
 (Mathlib `HasDerivAt.sin`). -/
@@ -235,10 +233,6 @@ private lemma hasDerivAt_sin_affine (c L : ℝ) (x : ℝ) :
       (Real.cos (c * x / L) * (c / L)) x := by
   have h0 := (hasDerivAt_affine c L x).sin
   convert h0 using 1
-  all_goals try funext y
-  all_goals try simp only [Pi.mul_apply, id_eq]
-  all_goals try field_simp
-  all_goals try ring
 
 /-- Derivative of `cos` of the affine inner function
 (Mathlib `HasDerivAt.cos`). -/
@@ -247,10 +241,6 @@ private lemma hasDerivAt_cos_affine (c L : ℝ) (x : ℝ) :
       (-Real.sin (c * x / L) * (c / L)) x := by
   have h0 := (hasDerivAt_affine c L x).cos
   convert h0 using 1
-  all_goals try funext y
-  all_goals try simp only [Pi.mul_apply, id_eq]
-  all_goals try field_simp
-  all_goals try ring
 
 /-- First derivative of the box function (pointwise). -/
 private lemma box_deriv_first (n : ℕ) (L : ℝ) (x : ℝ) :
@@ -264,10 +254,6 @@ private lemma box_deriv_first (n : ℕ) (L : ℝ) (x : ℝ) :
     have h1 := ((hasDerivAt_affine (↑n * Real.pi) L x).sin.const_mul
       (Real.sqrt (2 / L)))
     convert h1 using 1
-    all_goals try funext y
-    all_goals try simp only [Pi.mul_apply, id_eq]
-    all_goals try field_simp
-    all_goals try ring
   have h := h0.deriv
   rw [show boxFunction n L
     = (fun x => Real.sqrt (2 / L) * Real.sin (↑n * Real.pi * x / L)) from rfl]
@@ -292,10 +278,6 @@ private lemma box_deriv_second (n : ℕ) (L : ℝ) (x : ℝ) :
     have h1 := (((hasDerivAt_affine (↑n * Real.pi) L x).cos.const_mul
       (↑n * Real.pi / L)).const_mul (Real.sqrt (2 / L)))
     convert h1 using 1
-    all_goals try funext y
-    all_goals try simp only [Pi.mul_apply, id_eq]
-    all_goals try field_simp
-    all_goals try ring
   have h := h0.deriv
   exact h.trans (by ring)
 
@@ -342,7 +324,6 @@ lemma box_dirichlet_right (n : ℕ) (L : ℝ) (hn : 1 ≤ n) (hL : 0 < L) :
   have hL' : L ≠ 0 := ne_of_gt hL
   have harg : ↑n * Real.pi * L / L = ↑n * Real.pi := by
     field_simp
-    try ring
   rw [harg, Real.sin_nat_mul_pi n, mul_zero]
 
 /-- Smooth Dirichlet carrier for the box states: real-valued `C²` functions on `ℝ` vanishing
@@ -405,10 +386,9 @@ lemma cos_integral_pos (m : ℕ) (L : ℝ) (hm : 1 ≤ m) (hL : 0 < L) :
     have h0 := (hasDerivAt_sin_affine (↑m * Real.pi) L x).const_mul
       (L / (↑m * Real.pi))
     convert h0 using 1
-    all_goals try funext y
-    all_goals try simp only [Pi.mul_apply, id_eq]
-    all_goals try field_simp
-    all_goals try ring
+    try funext y
+    try simp only [Pi.mul_apply, id_eq]
+    try field_simp
   have hint : IntervalIntegrable
       (fun x => Real.cos (↑m * Real.pi * x / L)) MeasureTheory.volume 0 L := by
     have hc : Continuous (fun x => Real.cos (↑m * Real.pi * x / L)) := by
@@ -420,10 +400,27 @@ lemma cos_integral_pos (m : ℕ) (L : ℝ) (hm : 1 ≤ m) (hL : 0 < L) :
     intervalIntegral.integral_eq_sub_of_hasDerivAt (fun x _ => hF x) hint
   have hargL : ↑m * Real.pi * L / L = ↑m * Real.pi := by
     field_simp
-    try ring
   have harg0 : ↑m * Real.pi * 0 / L = 0 := by ring
   rw [hFTC, hargL, harg0, Real.sin_nat_mul_pi m, Real.sin_zero, mul_zero,
     sub_zero]
+
+/-- Box density as a cosine: for `L > 0` and every `x`,
+`boxFunction n L x * boxFunction n L x = 1 / L - (1 / L) * cos (2 * (n * π * x / L))`,
+from `√(2 / L) ^ 2 = 2 / L` and `sin^2 θ = 1/2 - cos 2θ / 2` (Mathlib `Real.sq_sqrt`,
+`Real.sin_sq_eq_half_sub`). -/
+private lemma box_sq (n : ℕ) (L x : ℝ) (hL : 0 < L) :
+    boxFunction n L x * boxFunction n L x
+      = 1 / L - (1 / L) * Real.cos (2 * (↑n * Real.pi * x / L)) := by
+  have hA2 : Real.sqrt (2 / L) ^ 2 = 2 / L :=
+    Real.sq_sqrt (div_nonneg (by norm_num) (le_of_lt hL))
+  have hraw : boxFunction n L x * boxFunction n L x
+      = (Real.sqrt (2 / L) ^ 2) * ((Real.sin (↑n * Real.pi * x / L)) ^ 2) := by
+    have hpt0 : boxFunction n L x
+        = Real.sqrt (2 / L) * Real.sin (↑n * Real.pi * x / L) := rfl
+    rw [hpt0]
+    ring
+  rw [hraw, hA2, Real.sin_sq_eq_half_sub]
+  ring
 
 /-- Diagonal orthonormality for `n ≥ 1`, `L > 0`:
 `∫ x in 0..L, boxFunction n * boxFunction n = 1`,
@@ -432,31 +429,11 @@ via `sin^2 = (1 - cos 2θ)/2` (Mathlib `Real.cos_two_mul`,
 lemma box_orthonormality_diag (n : ℕ) (L : ℝ) (hn : 1 ≤ n) (hL : 0 < L) :
     ∫ x in (0:ℝ)..L, boxFunction n L x * boxFunction n L x = 1 := by
   have hL' : L ≠ 0 := ne_of_gt hL
-  have h2L : (0:ℝ) ≤ 2 / L := div_nonneg (by norm_num) (le_of_lt hL)
-  have hA2 : Real.sqrt (2 / L) ^ 2 = 2 / L := Real.sq_sqrt h2L
-  have hpt : ∀ x : ℝ, boxFunction n L x * boxFunction n L x
-      = (2 / L) * (Real.sin (↑n * Real.pi * x / L)) ^ 2 := by
-    intro x
-    have hraw : boxFunction n L x * boxFunction n L x
-        = (Real.sqrt (2 / L) ^ 2)
-          * ((Real.sin (↑n * Real.pi * x / L)) ^ 2) := by
-      have hpt0 : boxFunction n L x
-          = Real.sqrt (2 / L) * Real.sin (↑n * Real.pi * x / L) := rfl
-      rw [hpt0]
-      ring
-    rw [hraw, hA2]
-  have hsin2 : ∀ x : ℝ, (Real.sin (↑n * Real.pi * x / L)) ^ 2
-      = (1 - Real.cos (2 * (↑n * Real.pi * x / L))) / 2 := by
-    intro x
-    have h1 := Real.cos_two_mul (↑n * Real.pi * x / L)
-    have h2 := Real.sin_sq_add_cos_sq (↑n * Real.pi * x / L)
-    linarith
   have hfun : (fun x : ℝ => boxFunction n L x * boxFunction n L x)
       = (fun x : ℝ => (1 / L)
         - (1 / L) * Real.cos (2 * (↑n * Real.pi * x / L))) := by
     funext x
-    rw [hpt x, hsin2 x]
-    ring
+    exact box_sq n L x hL
   rw [hfun]
   have hC : IntervalIntegrable (fun _ : ℝ => (1:ℝ) / L)
       MeasureTheory.volume 0 L :=
@@ -479,7 +456,6 @@ lemma box_orthonormality_diag (n : ℕ) (L : ℝ) (hn : 1 ≤ n) (hL : 0 < L) :
     rw [h]
     simp only [sub_zero, smul_eq_mul]
     field_simp
-    try ring
   have eCos : (∫ x in (0:ℝ)..L, (1 / L)
       * Real.cos (2 * (↑n * Real.pi * x / L))) = 0 := by
     have hfun2 : (fun x : ℝ => (1 / L)
@@ -669,13 +645,12 @@ lemma osc_eigen_0 (x : ℝ) :
     have h0 :=
       (((hasDerivAt_pow 2 y).neg.div_const 2).exp.const_mul oscC0)
     convert h0 using 1
-    all_goals try funext z
-    all_goals try simp only [show (2:ℕ) - 1 = 1 from by decide, pow_one, Nat.cast_ofNat,
+    try funext z
+    try simp only [show (2:ℕ) - 1 = 1 from by decide, pow_one, Nat.cast_ofNat,
       Pi.mul_apply, Pi.add_apply, Pi.sub_apply, Pi.neg_apply, id_eq, zero_mul,
       mul_zero, mul_one, one_mul, zero_add, add_zero, sub_zero, zero_sub,
       sub_self, neg_zero]
-    all_goals try field_simp
-    all_goals try ring
+    try field_simp
   have hg1 : ∀ y : ℝ, HasDerivAt
       (fun x : ℝ => -(x * (oscC0 * Real.exp (-(x ^ 2) / 2))))
       (((y ^ 2 - 1)) * (oscC0 * Real.exp (-(y ^ 2) / 2))) y := by
@@ -684,12 +659,12 @@ lemma osc_eigen_0 (x : ℝ) :
         (((hasDerivAt_pow 2 y).neg.div_const 2).exp.const_mul oscC0)).neg
     convert h0 using 1
     all_goals try funext z
-    all_goals try simp only [show (2:ℕ) - 1 = 1 from by decide, pow_one, Nat.cast_ofNat,
+    all_goals simp only [show (2:ℕ) - 1 = 1 from by decide, pow_one, Nat.cast_ofNat,
       Pi.mul_apply, Pi.add_apply, Pi.sub_apply, Pi.neg_apply, id_eq, zero_mul,
       mul_zero, mul_one, one_mul, zero_add, add_zero, sub_zero, zero_sub,
       sub_self, neg_zero]
-    all_goals try field_simp
-    all_goals try ring
+    try field_simp
+    try ring
   have hF1 : deriv oscFun0
       = fun x : ℝ => ↑(-(x * (oscC0 * Real.exp (-(x ^ 2) / 2)))) := by
     funext y
@@ -727,12 +702,12 @@ lemma osc_eigen_1 (x : ℝ) :
         (Real.sqrt 2 * oscC0))
     convert h0 using 1
     all_goals try funext z
-    all_goals try simp only [show (2:ℕ) - 1 = 1 from by decide, pow_one, Nat.cast_ofNat,
+    all_goals simp only [show (2:ℕ) - 1 = 1 from by decide, pow_one, Nat.cast_ofNat,
       Pi.mul_apply, Pi.add_apply, Pi.sub_apply, Pi.neg_apply, id_eq, zero_mul,
       mul_zero, mul_one, one_mul, zero_add, add_zero, sub_zero, zero_sub,
       sub_self, neg_zero]
-    all_goals try field_simp
-    all_goals try ring
+    try field_simp
+    try ring
   have hg1 : ∀ y : ℝ, HasDerivAt
       (fun x : ℝ => (Real.sqrt 2 * oscC0)
         * ((1 - x ^ 2) * Real.exp (-(x ^ 2) / 2)))
@@ -744,13 +719,13 @@ lemma osc_eigen_1 (x : ℝ) :
         (((hasDerivAt_pow 2 y).neg.div_const 2).exp)).const_mul
         (Real.sqrt 2 * oscC0))
     convert h0 using 1
-    all_goals try funext z
-    all_goals try simp only [show (2:ℕ) - 1 = 1 from by decide, pow_one, Nat.cast_ofNat,
+    try funext z
+    try simp only [show (2:ℕ) - 1 = 1 from by decide, pow_one, Nat.cast_ofNat,
       Pi.mul_apply, Pi.add_apply, Pi.sub_apply, Pi.neg_apply, id_eq, zero_mul,
       mul_zero, mul_one, one_mul, zero_add, add_zero, sub_zero, zero_sub,
       sub_self, neg_zero]
-    all_goals try field_simp
-    all_goals try ring
+    try field_simp
+    try ring
   have hF1 : deriv oscFun1 = fun x : ℝ => ↑(((Real.sqrt 2 * oscC0)
       * ((1 - x ^ 2) * Real.exp (-(x ^ 2) / 2))) : ℝ) := by
     funext y
@@ -768,7 +743,7 @@ lemma osc_eigen_1 (x : ℝ) :
     Complex.ofReal_neg, Complex.ofReal_pow, Complex.ofReal_one,
     Complex.ofReal_zero]
   push_cast
-  try ring
+  ring
 
 /-- Oscillator second excited state `ψ_2` in `ħ = m = ω = 1` units. -/
 noncomputable def oscFun2 (x : ℝ) : ℂ :=
@@ -792,13 +767,13 @@ lemma osc_eigen_2 (x : ℝ) :
         (((hasDerivAt_pow 2 y).neg.div_const 2).exp)).const_mul
         ((1 / Real.sqrt 2) * oscC0))
     convert h0 using 1
-    all_goals try funext z
-    all_goals try simp only [show (2:ℕ) - 1 = 1 from by decide, pow_one, Nat.cast_ofNat,
+    try funext z
+    try simp only [show (2:ℕ) - 1 = 1 from by decide, pow_one, Nat.cast_ofNat,
       Pi.mul_apply, Pi.add_apply, Pi.sub_apply, Pi.neg_apply, id_eq, zero_mul,
       mul_zero, mul_one, one_mul, zero_add, add_zero, sub_zero, zero_sub,
       sub_self, neg_zero]
-    all_goals try field_simp
-    all_goals try ring
+    try field_simp
+    try ring
   have hg1 : ∀ y : ℝ, HasDerivAt
       (fun x : ℝ => ((1 / Real.sqrt 2) * oscC0)
         * ((5 * x - 2 * x ^ 3) * Real.exp (-(x ^ 2) / 2)))
@@ -812,13 +787,13 @@ lemma osc_eigen_2 (x : ℝ) :
         ((1 / Real.sqrt 2) * oscC0))
     convert h0 using 1
     all_goals try funext z
-    all_goals try simp only [show (3:ℕ) - 1 = 2 from by decide,
+    all_goals simp only [show (3:ℕ) - 1 = 2 from by decide,
       show (2:ℕ) - 1 = 1 from by decide, pow_one, Nat.cast_ofNat,
       Pi.mul_apply, Pi.add_apply, Pi.sub_apply, Pi.neg_apply, id_eq, zero_mul,
       mul_zero, mul_one, one_mul, zero_add, add_zero, sub_zero, zero_sub,
       sub_self, neg_zero]
-    all_goals try field_simp
-    all_goals try ring
+    try field_simp
+    try ring
   have hF1 : deriv oscFun2 = fun x : ℝ => ↑((((1 / Real.sqrt 2) * oscC0)
       * ((5 * x - 2 * x ^ 3) * Real.exp (-(x ^ 2) / 2))) : ℝ) := by
     funext y
@@ -836,7 +811,7 @@ lemma osc_eigen_2 (x : ℝ) :
     Complex.ofReal_neg, Complex.ofReal_pow, Complex.ofReal_one,
     Complex.ofReal_zero]
   push_cast
-  try ring
+  ring
 
 /-- Base Gaussian integral `∫ x, exp (-x^2) = √π` (Mathlib
 `integral_gaussian`). -/
@@ -875,7 +850,6 @@ lemma osc_orthonormality_00 : ∫ x : ℝ, oscFun0 x * oscFun0 x = 1 := by
     ne_of_gt (Real.sqrt_pos.mpr Real.pi_pos)
   have hreal : (1 / Real.sqrt Real.pi : ℝ) * Real.sqrt Real.pi = 1 := by
     field_simp
-    try ring
   rw [hfun, integral_complex_ofReal, hcm, gaussian_moment_zero, hreal,
     Complex.ofReal_one]
 
@@ -929,86 +903,80 @@ private lemma gaussian_moment_one :
   rw [h2]
   ring
 
+/-- Gaussian moment recursion: for every `k : ℕ`,
+`∫ x, x^(k+2) * exp (-x^2) = (k+1)/2 * ∫ x, x^k * exp (-x^2)`, by integration
+by parts with `u = x^(k+1)` and `v = -exp (-x^2) / 2` (Mathlib
+`MeasureTheory.integral_mul_deriv_eq_deriv_mul_of_integrable`). -/
+private lemma gaussian_moment_add_two (k : ℕ) :
+    ∫ x : ℝ, x ^ (k + 2) * Real.exp (-x ^ 2)
+      = (k + 1) / 2 * ∫ x : ℝ, x ^ k * Real.exp (-x ^ 2) := by
+  have hv : ∀ x ∈ tsupport (fun x : ℝ => x ^ (k + 1)),
+      HasDerivAt (fun x : ℝ => -Real.exp (-x ^ 2) / 2)
+      (x * Real.exp (-x ^ 2)) x := by
+    intro x _
+    have h0 := ((hasDerivAt_pow 2 x).neg.exp).neg.div_const 2
+    convert h0 using 1
+    simp only [show (2:ℕ) - 1 = 1 from by decide, pow_one,
+      Nat.cast_ofNat, Pi.neg_apply]
+    ring
+  have hu : ∀ x ∈ tsupport (fun x : ℝ => -Real.exp (-x ^ 2) / 2),
+      HasDerivAt (fun x : ℝ => x ^ (k + 1)) ((k + 1) * x ^ k) x := by
+    intro x _
+    simpa using hasDerivAt_pow (k + 1) x
+  have huv' : MeasureTheory.Integrable
+      ((fun x : ℝ => x ^ (k + 1)) * (fun x : ℝ => x * Real.exp (-x ^ 2))) := by
+    have hfun : (fun x : ℝ => x ^ (k + 1)) * (fun x : ℝ => x * Real.exp (-x ^ 2))
+        = fun x : ℝ => x ^ (k + 2) * Real.exp (-x ^ 2) := by
+      funext x
+      simp only [Pi.mul_apply]
+      ring
+    rw [hfun]
+    exact integrable_pow_mul_exp_neg_sq (k + 2)
+  have hu'v : MeasureTheory.Integrable
+      ((fun x : ℝ => (k + 1) * x ^ k) * (fun x : ℝ => -Real.exp (-x ^ 2) / 2)) := by
+    have hfun : (fun x : ℝ => (k + 1) * x ^ k) * (fun x : ℝ => -Real.exp (-x ^ 2) / 2)
+        = fun x : ℝ => (-(k + 1) / 2) * (x ^ k * Real.exp (-x ^ 2)) := by
+      funext x
+      simp only [Pi.mul_apply]
+      ring
+    rw [hfun]
+    exact (integrable_pow_mul_exp_neg_sq k).const_mul _
+  have huv : MeasureTheory.Integrable
+      ((fun x : ℝ => x ^ (k + 1)) * (fun x : ℝ => -Real.exp (-x ^ 2) / 2)) := by
+    have hfun : (fun x : ℝ => x ^ (k + 1)) * (fun x : ℝ => -Real.exp (-x ^ 2) / 2)
+        = fun x : ℝ => (-1 / 2) * (x ^ (k + 1) * Real.exp (-x ^ 2)) := by
+      funext x
+      simp only [Pi.mul_apply]
+      ring
+    rw [hfun]
+    exact (integrable_pow_mul_exp_neg_sq (k + 1)).const_mul _
+  have hibp := MeasureTheory.integral_mul_deriv_eq_deriv_mul_of_integrable
+    (u := fun x : ℝ => x ^ (k + 1)) (u' := fun x : ℝ => (k + 1) * x ^ k)
+    (v := fun x : ℝ => -Real.exp (-x ^ 2) / 2)
+    (v' := fun x : ℝ => x * Real.exp (-x ^ 2)) hu hv huv' hu'v huv
+  have hibp2 : (∫ x : ℝ, x ^ (k + 1) * (x * Real.exp (-x ^ 2)))
+      = -∫ x : ℝ, ((k + 1) * x ^ k) * (-Real.exp (-x ^ 2) / 2) := hibp
+  have hfun_lhs : (fun x : ℝ => x ^ (k + 1) * (x * Real.exp (-x ^ 2)))
+      = fun x : ℝ => x ^ (k + 2) * Real.exp (-x ^ 2) := by
+    funext x
+    ring
+  have hfun_rhs : (fun x : ℝ => ((k + 1) * x ^ k) * (-Real.exp (-x ^ 2) / 2))
+      = fun x : ℝ => (-(k + 1) / 2) * (x ^ k * Real.exp (-x ^ 2)) := by
+    funext x
+    ring
+  rw [hfun_lhs, hfun_rhs, MeasureTheory.integral_const_mul] at hibp2
+  rw [hibp2]
+  ring
+
 /-- Second Gaussian moment `∫ x, x^2 * exp (-x^2) = √π / 2` by
 integration by parts (Mathlib
 `MeasureTheory.integral_mul_deriv_eq_deriv_mul_of_integrable`). -/
 private lemma gaussian_moment_two :
     ∫ x : ℝ, x ^ 2 * Real.exp (-x ^ 2) = Real.sqrt Real.pi / 2 := by
-  have hexp : ∀ y : ℝ, HasDerivAt (fun x : ℝ => Real.exp (-x ^ 2))
-      (Real.exp (-y ^ 2) * (-2 * y)) y := by
-    intro y
-    have h0 := ((hasDerivAt_pow 2 y).neg.exp)
-    convert h0 using 1
-    simp only [show (2:ℕ) - 1 = 1 from by decide, pow_one,
-      Nat.cast_ofNat, Pi.neg_apply]
-    ring
-  have hv : ∀ x ∈ tsupport (fun x : ℝ => x),
-      HasDerivAt (fun x : ℝ => -Real.exp (-x ^ 2) / 2)
-      (x * Real.exp (-x ^ 2)) x := by
-    intro x _
-    have h0 := (hexp x).neg.div_const 2
-    convert h0 using 1
-    ring
-  have hu : ∀ x ∈ tsupport (fun x : ℝ => -Real.exp (-x ^ 2) / 2),
-      HasDerivAt (fun x : ℝ => x) 1 x := by
-    intro x _
-    exact hasDerivAt_id x
-  have huv' : MeasureTheory.Integrable
-      ((fun x : ℝ => x) * (fun x : ℝ => x * Real.exp (-x ^ 2))) := by
-    have hfun : (fun x : ℝ => x) * (fun x : ℝ => x * Real.exp (-x ^ 2))
-        = fun x : ℝ => x ^ 2 * Real.exp (-x ^ 2) := by
-      funext x
-      simp only [Pi.mul_apply]
-      show x * (x * Real.exp (-x ^ 2)) = x ^ 2 * Real.exp (-x ^ 2)
-      ring
-    rw [hfun]
-    exact integrable_pow_mul_exp_neg_sq 2
-  have hu'v : MeasureTheory.Integrable
-      ((fun _ : ℝ => (1:ℝ)) * (fun x : ℝ => -Real.exp (-x ^ 2) / 2)) := by
-    have hfun : (fun _ : ℝ => (1:ℝ)) * (fun x : ℝ => -Real.exp (-x ^ 2) / 2)
-        = fun x : ℝ => (-1 / 2) * Real.exp (-x ^ 2) := by
-      funext x
-      simp only [Pi.mul_apply]
-      show (1:ℝ) * (-Real.exp (-x ^ 2) / 2) = (-1 / 2) * Real.exp (-x ^ 2)
-      ring
-    rw [hfun]
-    exact integrable_exp_neg_sq.const_mul _
-  have huv : MeasureTheory.Integrable
-      ((fun x : ℝ => x) * (fun x : ℝ => -Real.exp (-x ^ 2) / 2)) := by
-    have h1 : MeasureTheory.Integrable fun x : ℝ => x * Real.exp (-x ^ 2) := by
-      have h := integrable_pow_mul_exp_neg_sq 1
-      simpa using h
-    have hfun : (fun x : ℝ => x) * (fun x : ℝ => -Real.exp (-x ^ 2) / 2)
-        = fun x : ℝ => (-1 / 2) * (x * Real.exp (-x ^ 2)) := by
-      funext x
-      simp only [Pi.mul_apply]
-      show x * (-Real.exp (-x ^ 2) / 2) = (-1 / 2) * (x * Real.exp (-x ^ 2))
-      ring
-    rw [hfun]
-    exact h1.const_mul _
-  have hibp := MeasureTheory.integral_mul_deriv_eq_deriv_mul_of_integrable
-    (u := fun x : ℝ => x) (u' := fun _ : ℝ => (1:ℝ))
-    (v := fun x : ℝ => -Real.exp (-x ^ 2) / 2)
-    (v' := fun x : ℝ => x * Real.exp (-x ^ 2)) hu hv huv' hu'v huv
-  have hibp2 : (∫ x : ℝ, x * (x * Real.exp (-x ^ 2)))
-      = -∫ x : ℝ, (1:ℝ) * (-Real.exp (-x ^ 2) / 2) := hibp
-  have hfun_lhs : (fun x : ℝ => x * (x * Real.exp (-x ^ 2)))
-      = fun x : ℝ => x ^ 2 * Real.exp (-x ^ 2) := by
-    funext x
-    ring
-  have hrhs : (∫ x : ℝ, (1:ℝ) * (-Real.exp (-x ^ 2) / 2))
-      = (-1 / 2) * Real.sqrt Real.pi := by
-    have hfun_rhs : (fun x : ℝ => (1:ℝ) * (-Real.exp (-x ^ 2) / 2))
-        = fun x : ℝ => (-1 / 2) * Real.exp (-x ^ 2) := by
-      funext x
-      ring
-    rw [hfun_rhs, MeasureTheory.integral_const_mul, gaussian_moment_zero]
-  rw [hfun_lhs] at hibp2
-  rw [hrhs] at hibp2
-  have hval : -((-1 / 2 : ℝ) * Real.sqrt Real.pi) = Real.sqrt Real.pi / 2 := by
-    ring
-  rw [hval] at hibp2
-  exact hibp2
+  have h := gaussian_moment_add_two 0
+  simp only [zero_add, pow_zero, one_mul, Nat.cast_zero, gaussian_moment_zero] at h
+  rw [h]
+  ring
 
 /-- Third Gaussian moment `∫ x, x^3 * exp (-x^2) = 0` by oddness. -/
 private lemma gaussian_moment_three :
@@ -1024,81 +992,10 @@ private lemma gaussian_moment_three :
 integration by parts from the second moment. -/
 private lemma gaussian_moment_four :
     ∫ x : ℝ, x ^ 4 * Real.exp (-x ^ 2) = 3 * Real.sqrt Real.pi / 4 := by
-  have hexp : ∀ y : ℝ, HasDerivAt (fun x : ℝ => Real.exp (-x ^ 2))
-      (Real.exp (-y ^ 2) * (-2 * y)) y := by
-    intro y
-    have h0 := ((hasDerivAt_pow 2 y).neg.exp)
-    convert h0 using 1
-    simp only [show (2:ℕ) - 1 = 1 from by decide, pow_one,
-      Nat.cast_ofNat, Pi.neg_apply]
-    ring
-  have hv : ∀ x ∈ tsupport (fun x : ℝ => x ^ 3),
-      HasDerivAt (fun x : ℝ => -Real.exp (-x ^ 2) / 2)
-      (x * Real.exp (-x ^ 2)) x := by
-    intro x _
-    have h0 := (hexp x).neg.div_const 2
-    convert h0 using 1
-    ring
-  have hu : ∀ x ∈ tsupport (fun x : ℝ => -Real.exp (-x ^ 2) / 2),
-      HasDerivAt (fun x : ℝ => x ^ 3) (3 * x ^ 2) x := by
-    intro x _
-    exact hasDerivAt_pow 3 x
-  have huv' : MeasureTheory.Integrable
-      ((fun x : ℝ => x ^ 3) * (fun x : ℝ => x * Real.exp (-x ^ 2))) := by
-    have hfun : (fun x : ℝ => x ^ 3) * (fun x : ℝ => x * Real.exp (-x ^ 2))
-        = fun x : ℝ => x ^ 4 * Real.exp (-x ^ 2) := by
-      funext x
-      simp only [Pi.mul_apply]
-      show x ^ 3 * (x * Real.exp (-x ^ 2)) = x ^ 4 * Real.exp (-x ^ 2)
-      ring
-    rw [hfun]
-    exact integrable_pow_mul_exp_neg_sq 4
-  have hu'v : MeasureTheory.Integrable
-      ((fun x : ℝ => 3 * x ^ 2) * (fun x : ℝ => -Real.exp (-x ^ 2) / 2)) := by
-    have hfun : (fun x : ℝ => 3 * x ^ 2) * (fun x : ℝ => -Real.exp (-x ^ 2) / 2)
-        = fun x : ℝ => (-3 / 2) * (x ^ 2 * Real.exp (-x ^ 2)) := by
-      funext x
-      simp only [Pi.mul_apply]
-      show (3 * x ^ 2) * (-Real.exp (-x ^ 2) / 2)
-        = (-3 / 2) * (x ^ 2 * Real.exp (-x ^ 2))
-      ring
-    rw [hfun]
-    exact (integrable_pow_mul_exp_neg_sq 2).const_mul _
-  have huv : MeasureTheory.Integrable
-      ((fun x : ℝ => x ^ 3) * (fun x : ℝ => -Real.exp (-x ^ 2) / 2)) := by
-    have hfun : (fun x : ℝ => x ^ 3) * (fun x : ℝ => -Real.exp (-x ^ 2) / 2)
-        = fun x : ℝ => (-1 / 2) * (x ^ 3 * Real.exp (-x ^ 2)) := by
-      funext x
-      simp only [Pi.mul_apply]
-      show x ^ 3 * (-Real.exp (-x ^ 2) / 2)
-        = (-1 / 2) * (x ^ 3 * Real.exp (-x ^ 2))
-      ring
-    rw [hfun]
-    exact (integrable_pow_mul_exp_neg_sq 3).const_mul _
-  have hibp := MeasureTheory.integral_mul_deriv_eq_deriv_mul_of_integrable
-    (u := fun x : ℝ => x ^ 3) (u' := fun x : ℝ => 3 * x ^ 2)
-    (v := fun x : ℝ => -Real.exp (-x ^ 2) / 2)
-    (v' := fun x : ℝ => x * Real.exp (-x ^ 2)) hu hv huv' hu'v huv
-  have hibp2 : (∫ x : ℝ, x ^ 3 * (x * Real.exp (-x ^ 2)))
-      = -∫ x : ℝ, (3 * x ^ 2) * (-Real.exp (-x ^ 2) / 2) := hibp
-  have hfun_lhs : (fun x : ℝ => x ^ 3 * (x * Real.exp (-x ^ 2)))
-      = fun x : ℝ => x ^ 4 * Real.exp (-x ^ 2) := by
-    funext x
-    ring
-  have hrhs : (∫ x : ℝ, (3 * x ^ 2) * (-Real.exp (-x ^ 2) / 2))
-      = (-3 / 2) * (Real.sqrt Real.pi / 2) := by
-    have hfun_rhs : (fun x : ℝ => (3 * x ^ 2) * (-Real.exp (-x ^ 2) / 2))
-        = fun x : ℝ => (-3 / 2) * (x ^ 2 * Real.exp (-x ^ 2)) := by
-      funext x
-      ring
-    rw [hfun_rhs, MeasureTheory.integral_const_mul, gaussian_moment_two]
-  rw [hfun_lhs] at hibp2
-  rw [hrhs] at hibp2
-  have hval : -((-3 / 2 : ℝ) * (Real.sqrt Real.pi / 2))
-      = 3 * Real.sqrt Real.pi / 4 := by
-    ring
-  rw [hval] at hibp2
-  exact hibp2
+  have h := gaussian_moment_add_two 2
+  norm_num only [gaussian_moment_two] at h
+  rw [h]
+  ring
 
 /-- Oscillator `(0, 1)` orthonormality: the product integrand is odd, so
 the integral vanishes by the first Gaussian moment. -/
@@ -1182,7 +1079,6 @@ lemma osc_orthonormality_11 : ∫ x : ℝ, oscFun1 x * oscFun1 x = 1 := by
     have hpi : Real.sqrt Real.pi ≠ 0 :=
       ne_of_gt (Real.sqrt_pos.mpr Real.pi_pos)
     field_simp
-    try ring
   rw [hfun, integral_complex_ofReal, hcm, gaussian_moment_two, hreal,
     Complex.ofReal_one]
 
@@ -1401,7 +1297,6 @@ lemma osc_orthonormality_22 : ∫ x : ℝ, oscFun2 x * oscFun2 x = 1 := by
     have hpi : Real.sqrt Real.pi ≠ 0 :=
       ne_of_gt (Real.sqrt_pos.mpr Real.pi_pos)
     field_simp
-    try ring
   rw [hfun, integral_complex_ofReal, hcm, hsplit, gaussian_moment_four,
     gaussian_moment_two, gaussian_moment_zero, hS, hreal, Complex.ofReal_one]
 
@@ -1441,28 +1336,20 @@ lemma ladder_commutator_pointwise_of_hasDerivAt (f : ℝ → ℂ) (df ddf : ℂ)
   have hAf : HasDerivAt (fun x : ℝ => ↑x * f x) (1 * f x + ↑x * df) x := by
     have h0 := (hasDerivAt_coe_id x).mul hf
     convert h0 using 1
-    all_goals try funext y
-    all_goals try simp only [Pi.mul_apply]
-    all_goals try field_simp
-    all_goals try ring
   have hCre : HasDerivAt (creFun f)
       ((1 * f x + ↑x * df - ddf) / ↑(Real.sqrt 2)) x := by
     have h0 := (hAf.sub hf').div_const (↑(Real.sqrt 2))
     convert h0 using 1
-    all_goals try funext y
-    all_goals try simp only [creFun, annFun, Pi.mul_apply, Pi.add_apply, Pi.sub_apply,
+    try funext y
+    try simp only [creFun, annFun, Pi.mul_apply, Pi.add_apply, Pi.sub_apply,
       id_eq]
-    all_goals try field_simp
-    all_goals try ring
   have hAnn : HasDerivAt (annFun f)
       ((1 * f x + ↑x * df + ddf) / ↑(Real.sqrt 2)) x := by
     have h0 := (hAf.add hf').div_const (↑(Real.sqrt 2))
     convert h0 using 1
-    all_goals try funext y
-    all_goals try simp only [creFun, annFun, Pi.mul_apply, Pi.add_apply, Pi.sub_apply,
+    try funext y
+    try simp only [creFun, annFun, Pi.mul_apply, Pi.add_apply, Pi.sub_apply,
       id_eq]
-    all_goals try field_simp
-    all_goals try ring
   have hCrev : deriv (creFun f) x
       = (1 * f x + ↑x * df - ddf) / ↑(Real.sqrt 2) := hCre.deriv
   have hAnnv : deriv (annFun f) x
@@ -1559,22 +1446,10 @@ integral vanishes by FTC). -/
 lemma box_moment_x (n : ℕ) (L : ℝ) (hn : 1 ≤ n) (hL : 0 < L) :
     ∫ x in (0:ℝ)..L, x * (boxFunction n L x) ^ 2 = L / 2 := by
   have hL' : L ≠ 0 := ne_of_gt hL
-  have h2L : (0:ℝ) ≤ 2 / L := div_nonneg (by norm_num) (le_of_lt hL)
-  have hA2 : Real.sqrt (2 / L) ^ 2 = 2 / L := Real.sq_sqrt h2L
   have hpt : ∀ x : ℝ, x * (boxFunction n L x) ^ 2
       = (x / L) - (x / L) * Real.cos (2 * (↑n * Real.pi * x / L)) := by
     intro x
-    have hpt0 : boxFunction n L x
-        = Real.sqrt (2 / L) * Real.sin (↑n * Real.pi * x / L) := rfl
-    have h1 := Real.cos_two_mul (↑n * Real.pi * x / L)
-    have h2 := Real.sin_sq_add_cos_sq (↑n * Real.pi * x / L)
-    have hsq : (Real.sin (↑n * Real.pi * x / L)) ^ 2
-        = (1 - Real.cos (2 * (↑n * Real.pi * x / L))) / 2 := by linarith
-    rw [hpt0]
-    have hmid : x * (Real.sqrt (2 / L) * Real.sin (↑n * Real.pi * x / L)) ^ 2
-        = x * ((Real.sqrt (2 / L) ^ 2)
-          * ((Real.sin (↑n * Real.pi * x / L)) ^ 2)) := by ring
-    rw [hmid, hA2, hsq]
+    rw [sq (boxFunction n L x), box_sq n L x hL]
     ring
   have hfun : (fun x : ℝ => x * (boxFunction n L x) ^ 2)
       = (fun x : ℝ => (x / L)
@@ -1607,11 +1482,10 @@ lemma box_moment_x (n : ℕ) (L : ℝ) (hn : 1 ≤ n) (hL : 0 < L) :
       intro x
       have h0 := (hasDerivAt_pow 2 x).div_const 2
       convert h0 using 1
-      all_goals try funext y
-      all_goals try simp only [show (2:ℕ) - 1 = 1 from by decide, pow_one,
+      try funext y
+      try simp only [show (2:ℕ) - 1 = 1 from by decide, pow_one,
         Nat.cast_ofNat, Pi.mul_apply, id_eq]
-      all_goals try field_simp
-      all_goals try ring
+      try field_simp
     have hintX : IntervalIntegrable (fun x : ℝ => x)
         MeasureTheory.volume 0 L :=
       continuous_id.intervalIntegrable 0 L
@@ -1625,7 +1499,6 @@ lemma box_moment_x (n : ℕ) (L : ℝ) (hn : 1 ≤ n) (hL : 0 < L) :
       intervalIntegral.integral_const_mul _ _
     rw [hcm, eX]
     field_simp
-    try ring
   have eK : (∫ x in (0:ℝ)..L, (x / L)
       * Real.cos (2 * (↑n * Real.pi * x / L))) = 0 := by
     have hfunK : (fun x : ℝ => (x / L)
@@ -1661,10 +1534,6 @@ lemma box_moment_x (n : ℕ) (L : ℝ) (hn : 1 ≤ n) (hL : 0 < L) :
         have h0 :=
           ((hasDerivAt_affine (↑n * Real.pi) L x).const_mul 2).sin
         convert h0 using 1
-        all_goals try funext y
-        all_goals try simp only [Pi.mul_apply, id_eq]
-        all_goals try field_simp
-        all_goals try ring
       have hcos2 : HasDerivAt
           (fun x : ℝ => Real.cos (2 * (↑n * Real.pi * x / L)))
           (-Real.sin (2 * (↑n * Real.pi * x / L))
@@ -1672,10 +1541,6 @@ lemma box_moment_x (n : ℕ) (L : ℝ) (hn : 1 ≤ n) (hL : 0 < L) :
         have h0 :=
           ((hasDerivAt_affine (↑n * Real.pi) L x).const_mul 2).cos
         convert h0 using 1
-        all_goals try funext y
-        all_goals try simp only [Pi.mul_apply, id_eq]
-        all_goals try field_simp
-        all_goals try ring
       have h0 : HasDerivAt
           (fun x : ℝ => x * Real.sin (2 * (↑n * Real.pi * x / L))
               / ((2 * ↑n) * Real.pi / L)
@@ -1687,11 +1552,11 @@ lemma box_moment_x (n : ℕ) (L : ℝ) (hn : 1 ≤ n) (hL : 0 < L) :
           (hcos2.div_const (((2 * ↑n) * Real.pi / L) ^ 2))
         convert h00 using 1
         all_goals try funext y
-        all_goals try simp only [Pi.mul_apply, Pi.add_apply, id_eq, zero_mul, mul_zero,
+        all_goals simp only [Pi.mul_apply, Pi.add_apply, id_eq, zero_mul, mul_zero,
           mul_one, one_mul, zero_add, add_zero, sub_zero, zero_sub, sub_self,
           neg_zero]
-        all_goals try field_simp
-        all_goals try ring
+        try field_simp
+        try ring
       exact h0
     have hintG : IntervalIntegrable
         (fun x : ℝ => x * Real.cos (2 * (↑n * Real.pi * x / L)))
@@ -1714,10 +1579,8 @@ lemma box_moment_x (n : ℕ) (L : ℝ) (hn : 1 ≤ n) (hL : 0 < L) :
     have eL : 2 * (↑n * Real.pi * L / L) = ↑(2 * n) * Real.pi := by
       push_cast
       field_simp
-      try ring
     have eL2 : 2 * (↑n * Real.pi * L / L) = 2 * (↑n * Real.pi) := by
       field_simp
-      try ring
     have hcosL : Real.cos (2 * (↑n * Real.pi * L / L)) = 1 := by
       rw [eL2]
       have h1 := Real.cos_two_mul (↑n * Real.pi)
@@ -1740,23 +1603,10 @@ lemma box_moment_x2 (n : ℕ) (L : ℝ) (hn : 1 ≤ n) (hL : 0 < L) :
     ∫ x in (0:ℝ)..L, x ^ 2 * (boxFunction n L x) ^ 2
       = L ^ 2 * (1 / 3 - 1 / (2 * ↑n ^ 2 * Real.pi ^ 2)) := by
   have hL' : L ≠ 0 := ne_of_gt hL
-  have h2L : (0:ℝ) ≤ 2 / L := div_nonneg (by norm_num) (le_of_lt hL)
-  have hA2 : Real.sqrt (2 / L) ^ 2 = 2 / L := Real.sq_sqrt h2L
   have hpt : ∀ x : ℝ, x ^ 2 * (boxFunction n L x) ^ 2
       = (x ^ 2 / L) - (x ^ 2 / L) * Real.cos (2 * (↑n * Real.pi * x / L)) := by
     intro x
-    have hpt0 : boxFunction n L x
-        = Real.sqrt (2 / L) * Real.sin (↑n * Real.pi * x / L) := rfl
-    have h1 := Real.cos_two_mul (↑n * Real.pi * x / L)
-    have h2 := Real.sin_sq_add_cos_sq (↑n * Real.pi * x / L)
-    have hsq : (Real.sin (↑n * Real.pi * x / L)) ^ 2
-        = (1 - Real.cos (2 * (↑n * Real.pi * x / L))) / 2 := by linarith
-    rw [hpt0]
-    have hmid : x ^ 2
-          * (Real.sqrt (2 / L) * Real.sin (↑n * Real.pi * x / L)) ^ 2
-        = x ^ 2 * ((Real.sqrt (2 / L) ^ 2)
-          * ((Real.sin (↑n * Real.pi * x / L)) ^ 2)) := by ring
-    rw [hmid, hA2, hsq]
+    rw [sq (boxFunction n L x), box_sq n L x hL]
     ring
   have hfun : (fun x : ℝ => x ^ 2 * (boxFunction n L x) ^ 2)
       = (fun x : ℝ => (x ^ 2 / L)
@@ -1791,11 +1641,10 @@ lemma box_moment_x2 (n : ℕ) (L : ℝ) (hn : 1 ≤ n) (hL : 0 < L) :
       intro x
       have h0 := (hasDerivAt_pow 3 x).div_const 3
       convert h0 using 1
-      all_goals try funext y
-      all_goals try simp only [show (3:ℕ) - 1 = 2 from by decide, Nat.cast_ofNat,
+      try funext y
+      try simp only [show (3:ℕ) - 1 = 2 from by decide, Nat.cast_ofNat,
         Pi.mul_apply, id_eq]
-      all_goals try field_simp
-      all_goals try ring
+      try field_simp
     have hintX : IntervalIntegrable (fun x : ℝ => x ^ 2)
         MeasureTheory.volume 0 L := by
       have hcX : Continuous (fun x : ℝ => x ^ 2) := by
@@ -1811,7 +1660,6 @@ lemma box_moment_x2 (n : ℕ) (L : ℝ) (hn : 1 ≤ n) (hL : 0 < L) :
       intervalIntegral.integral_const_mul _ _
     rw [hcm, eX]
     field_simp
-    try ring
   have eK : (∫ x in (0:ℝ)..L, (x ^ 2 / L)
       * Real.cos (2 * (↑n * Real.pi * x / L)))
       = (1 / L) * (2 * L / (((2 * ↑n) * Real.pi / L) ^ 2)) := by
@@ -1851,10 +1699,6 @@ lemma box_moment_x2 (n : ℕ) (L : ℝ) (hn : 1 ≤ n) (hL : 0 < L) :
         have h0 :=
           ((hasDerivAt_affine (↑n * Real.pi) L x).const_mul 2).sin
         convert h0 using 1
-        all_goals try funext y
-        all_goals try simp only [Pi.mul_apply, id_eq]
-        all_goals try field_simp
-        all_goals try ring
       have hcos2 : HasDerivAt
           (fun x : ℝ => Real.cos (2 * (↑n * Real.pi * x / L)))
           (-Real.sin (2 * (↑n * Real.pi * x / L))
@@ -1862,10 +1706,6 @@ lemma box_moment_x2 (n : ℕ) (L : ℝ) (hn : 1 ≤ n) (hL : 0 < L) :
         have h0 :=
           ((hasDerivAt_affine (↑n * Real.pi) L x).const_mul 2).cos
         convert h0 using 1
-        all_goals try funext y
-        all_goals try simp only [Pi.mul_apply, id_eq]
-        all_goals try field_simp
-        all_goals try ring
       have h0 : HasDerivAt
           (fun x : ℝ => x ^ 2 * Real.sin (2 * (↑n * Real.pi * x / L))
               / ((2 * ↑n) * Real.pi / L)
@@ -1881,12 +1721,12 @@ lemma box_moment_x2 (n : ℕ) (L : ℝ) (hn : 1 ≤ n) (hL : 0 < L) :
           ((hsin2.const_mul 2).div_const (((2 * ↑n) * Real.pi / L) ^ 3))
         convert h00 using 1
         all_goals try funext y
-        all_goals try simp only [show (2:ℕ) - 1 = 1 from by decide, pow_one,
+        all_goals simp only [show (2:ℕ) - 1 = 1 from by decide, pow_one,
           Nat.cast_ofNat, Pi.mul_apply, Pi.add_apply, Pi.sub_apply, id_eq,
           zero_mul, mul_zero, mul_one, one_mul, zero_add, add_zero, sub_zero,
           zero_sub, sub_self, neg_zero]
-        all_goals try field_simp
-        all_goals try ring
+        try field_simp
+        try ring
       exact h0
     have hintH : IntervalIntegrable
         (fun x : ℝ => x ^ 2 * Real.cos (2 * (↑n * Real.pi * x / L)))
@@ -1913,10 +1753,8 @@ lemma box_moment_x2 (n : ℕ) (L : ℝ) (hn : 1 ≤ n) (hL : 0 < L) :
     have eL : 2 * (↑n * Real.pi * L / L) = ↑(2 * n) * Real.pi := by
       push_cast
       field_simp
-      try ring
     have eL2 : 2 * (↑n * Real.pi * L / L) = 2 * (↑n * Real.pi) := by
       field_simp
-      try ring
     have hcosL : Real.cos (2 * (↑n * Real.pi * L / L)) = 1 := by
       rw [eL2]
       have h1 := Real.cos_two_mul (↑n * Real.pi)
@@ -1932,7 +1770,6 @@ lemma box_moment_x2 (n : ℕ) (L : ℝ) (hn : 1 ≤ n) (hL : 0 < L) :
     ring
   rw [hsub, eC, eK]
   field_simp
-  try ring
 
 /-! ## Section D: free-electron polyene model. -/
 
@@ -1992,7 +1829,6 @@ lemma polyene_wavelength_closed_form (k : ℕ) (a m ħ c : ℝ) (hk : 1 ≤ k)
   unfold polyeneWavelength
   rw [hgap_eq, hHπ]
   field_simp
-  try ring
 
 /-! ## Section E: explicit deferrals (visible; never silent).
 
