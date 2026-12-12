@@ -6,4 +6,5 @@
 - [Order of the root of a primitive polynomial](root-order-of.md)
 - [Defining characterization of primitive polynomials](iff.md)
 - [Primitive polynomials via primitive roots of unity](iff-is-primitive-root.md)
+- [Three consecutive primitive elements in a finite field](three-consecutive-primitive-elements.md)
 - [Primitive polynomials over $\mathbb{Z}/p\mathbb{Z}$](zmod-iff.md)
