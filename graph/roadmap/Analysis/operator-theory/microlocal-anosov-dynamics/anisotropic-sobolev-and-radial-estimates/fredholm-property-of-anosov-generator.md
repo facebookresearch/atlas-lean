@@ -13,13 +13,13 @@ $$
 R(\lambda) f = (\mathbf{P} - \lambda)^{-1} f = i \int_0^\infty e^{i \lambda t} \varphi_{-t}^* f\,dt \qquad (\operatorname{Im}\lambda > C_1).
 $$
 
-- **Meromorphic resolvent on $\Omega_{C_0}$:** By the Analytic Fredholm Theorem, $(\mathbf{P} - \lambda)^{-1} : H^{sG}(M; \mathcal{E}) \to \mathcal{D}_{sG}$ extends from $\{\operatorname{Im}\lambda > C_1\}$ to a meromorphic family of bounded operators on $\Omega_{C_0}$ whose poles are discrete with finite-rank Laurent principal parts.
+- **Meromorphic resolvent on $\Omega_{C_0}$:** $(\mathbf{P} - \lambda)^{-1} : H^{sG}(M; \mathcal{E}) \to \mathcal{D}_{sG}$ extends from $\{\operatorname{Im}\lambda > C_1\}$ to a meromorphic family of bounded operators on $\Omega_{C_0}$ whose poles are discrete with finite-rank Laurent principal parts.
 
 ## Expansion
 
 A complete expansion of this theorem should supply:
 
-- **Semigroup bound on $H^{sG}$:** prove that $\varphi_{-t}^*$ ($t \ge 0$) forms a strongly continuous semigroup on $H^{sG}(M; \mathcal{E})$ with exponential norm bound $\|\varphi_{-t}^*\|_{H^{sG}} \le C e^{C_1 t}$ via Egorov conjugation and $H_p G \le 0$, giving invertibility for $\operatorname{Im}\lambda > C_1$.
+- **Semigroup bound on $H^{sG}$:** prove that $\varphi_{-t}^*$ ($t \ge 0$) forms a strongly continuous semigroup on $H^{sG}(M; \mathcal{E})$ with exponential norm bound $\|\varphi_{-t}^*\|_{H^{sG}} \le C e^{C_1 t}$ via Egorov conjugation using that $H_p G$ is bounded above on $\{|\xi| \ge 1\}$ (from $H_p m \le 0$ and boundedness of $H_p \log|\xi|$), giving invertibility for $\operatorname{Im}\lambda > C_1$.
 - **Closed range and finite-dimensional kernel/cokernel:** apply the global a priori estimate for $\mathbf{P} - \lambda$ and $\mathbf{P}^* - \bar{\lambda}$ together with compact embedding $H^{sG} \hookrightarrow H^{-N}$ to establish Fredholmness and index $0$ on $\Omega_{C_0}$.
 - **Analytic Fredholm Theorem:** apply the Analytic Fredholm Theorem to the holomorphic index-$0$ Fredholm family $\mathbf{P} - \lambda$ on the connected domain $\Omega_{C_0}$ to obtain the meromorphic inverse with finite-rank poles.
 
@@ -38,4 +38,4 @@ A complete expansion of this theorem should supply:
 ## Sources
 
 - F. Faure and J. Sjöstrand, *Upper bound on the density of Ruelle resonances for Anosov flows*, Comm. Math. Phys. 308 (2011), no. 2, 325–364, Theorem 1.4, [DOI: 10.1007/s00220-011-1349-z](https://doi.org/10.1007/s00220-011-1349-z).
-- S. Dyatlov and M. Zworski, *Dynamical zeta functions for Anosov flows via microlocal analysis*, Ann. Sci. Éc. Norm. Supér. (4) 49 (2016), no. 3, 543–577, Proposition 3.2, [DOI: 10.24033/asens.2290](https://doi.org/10.24033/asens.2290).
+- S. Dyatlov and M. Zworski, *Dynamical zeta functions for Anosov flows via microlocal analysis*, Ann. Sci. Éc. Norm. Supér. (4) 49 (2016), no. 3, 543–577, Propositions 3.1 and 3.2, [DOI: 10.24033/asens.2290](https://doi.org/10.24033/asens.2290).
