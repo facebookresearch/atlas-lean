@@ -13,6 +13,7 @@ public import Mathlib.Probability.ConditionalExpectation
 public import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Def
 public import Mathlib.Probability.Distributions.Gaussian.Real
 public import MathlibExt.Probability.Statistics.LinearModel.AffineMMSE
+public import MathlibExt.Probability.Statistics.LinearModel.AffineMMSEGaussianSquare
 
 /-! # Gaussian identification of the affine minimum mean-square-error estimator -/
 
@@ -46,17 +47,5 @@ public theorem_wanted affineMinimumMeanSquareError {Ω : Type*} [MeasurableSpace
       fun ω => K *ᵥ Y ω + b₀) ∧
     ∀ f : Vec p → Vec n, Measurable f → MemLp (f ∘ Y) 2 μ →
       meanSquare μ R₀ ≤ meanSquare μ (fun ω => X ω - f (Y ω))
-
-/-- With standard normal observation `Y` and target `X = Y²`, the best scalar affine predictor
-is the constant `1`, whereas the conditional mean given `Y` is `Y²`. The displayed quadratic
-risk identity makes the affine minimizer unique. This illustrates the need for the joint
-Gaussian hypothesis in `affineMinimumMeanSquareError`. -/
-public theorem_wanted gaussianSquareAffineCounterexample :
-    let μ := gaussianReal 0 1
-    let Y : ℝ → ℝ := id
-    let X : ℝ → ℝ := fun y => y ^ 2
-    (∀ a b : ℝ, (∫ y, (X y - (a * Y y + b)) ^ 2 ∂μ) = 2 + a ^ 2 + (b - 1) ^ 2) ∧
-    (condExp (MeasurableSpace.comap Y inferInstance) μ X =ᵐ[μ] X) ∧
-    ¬ (X =ᵐ[μ] fun _ => (1 : ℝ))
 
 end WantedExt.Probability.AffineMinimumMeanSquareError
