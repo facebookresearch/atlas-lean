@@ -22,7 +22,7 @@ This hypothesis concerns the weighted integral, not a pointwise exponential boun
 
 ## Related topics
 
-- [The Fourier–Laplace transform of an integrable compactly supported function is entire](differentiable-fourier-laplace.md): compactly supported integrable inputs give an entire transform; compact support is not assumed for the strip statement.
+- [The Fourier–Laplace transform of an integrable compactly supported function is entire](differentiable-fourier-laplace.md): a compactly supported integrable input satisfies the weighted hypothesis for every $a>0$, so the strips cover the plane and the same integral is entire.
 
 ## Sources
 
