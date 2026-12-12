@@ -46,8 +46,10 @@ def negatedUnits (C : CNFClause) : CNF := C.map fun l => [complement l]
 assignment trails `τ` when `S.input ++ S.learned ++ negatedUnits C` is 1-inconsistent and every
 literal of `C` is false on `τ`.
 
-The trail condition is essential: unit resolution can derive both polarities at the final
-inconsistent level, while a trail stopped at its first conflict assigns only one of them.
+The source's second condition is unit derivability of each complementary literal. Here, as on the
+page, falsity is instead read from one trail. This distinction matters at the final inconsistent
+level, where unit resolution may derive both polarities while a trail stopped at its first conflict
+assigns only one of them.
 
 Source: Pipatsrisawat and Darwiche (2009), Section 3.1, Definition 3. -/
 structure SATState.IsConflictClause (S : SATState) (τ : Trail) (C : CNFClause) : Prop where
@@ -68,6 +70,8 @@ def SATState.ConflictClause (S : SATState) (τ : Trail) :=
 
 /-- A conflict clause is asserting when the state has a decision and exactly one distinct literal
 of the clause is false at the current decision level. That unique literal is the asserted literal.
+The source uses implication levels and states the definition for every 1-inconsistent state; here,
+as on the page, levels come from one trail and asserting clauses require `|D| > 0`.
 
 Source: Pipatsrisawat and Darwiche (2009), Section 3.1, Definition 4. -/
 structure SATState.IsAssertingClause (S : SATState) (τ : Trail) (C : CNFClause) : Prop
@@ -80,6 +84,7 @@ structure SATState.IsAssertingClause (S : SATState) (τ : Trail) (C : CNFClause)
 /-- The assertion level of a clause is the greatest recorded level strictly below `currentLevel`,
 or zero if there is no such literal. For an asserting clause at the current decision level this is
 the largest level of its other literals; in particular, a unit clause has assertion level zero.
+The source uses implication levels; here, as on the page, levels are read from one trail.
 
 Source: Pipatsrisawat and Darwiche (2009), Section 3.1, Definition 4. -/
 def assertionLevel (C : CNFClause) (τ : Trail) (currentLevel : Nat) : Nat :=
@@ -148,10 +153,10 @@ theorem TrivialResolutionDerivation.pivots_nodup {F : CNF} {pivots : List Nat}
   | resolvePos _ _ _ hfresh _ _ _ ih => exact ih.cons hfresh
   | resolveNeg _ _ _ hfresh _ _ _ ih => exact ih.cons hfresh
 
-/-- The clause `p ∨ ¬a` from the source's example. -/
+/-- The clause `p ∨ ¬a` from the page's example. -/
 def absorbedClause : CNFClause := [(0, true), (1, false)]
 
-/-- In the source's example, `p ∨ ¬a` is not a conflict clause on the positive trail: `p` is true
+/-- In the page's example, `p ∨ ¬a` is not a conflict clause on the positive trail: `p` is true
 on that trail. This distinguishes trail falsity from derivability at an inconsistent final level. -/
 theorem absorbedClause_not_conflict :
     ¬ conflictState.IsConflictClause positiveTrail absorbedClause := by
@@ -166,7 +171,7 @@ theorem not_isAssertingClause_of_decisions_eq_nil (S : SATState) (τ : Trail) (C
   intro h
   simpa [hdecisions] using h.hasDecision
 
-/-- The level-zero state from the source's example: input clauses `p`, `q`, and `¬p ∨ ¬q`, with no
+/-- The level-zero state from the page's example: input clauses `p`, `q`, and `¬p ∨ ¬q`, with no
 learned clauses and no decisions. -/
 def levelZeroState : SATState where
   input := [[(0, true)], [(1, true)], [(0, false), (1, false)]]
@@ -174,23 +179,76 @@ def levelZeroState : SATState where
   decisions := []
   entails := fun v _ => CNF.satisfies_nil v
 
-/-- The level-zero trail that assigns `p`, then `q`, and stops at the conflict. -/
+/-- The level-zero trail from the page's example that assigns `p`, then `q`, and stops at the
+conflict. -/
 def levelZeroTrail : Trail := [⟨(0, true), 0⟩, ⟨(1, true), 0⟩]
 
-/-- The unit clause `¬p` is a conflict clause at the source's level-zero example, but it is not
+/-- In the page's level-zero example, the unit clause `¬p` is a conflict clause but is not
 asserting. Hence clause learning reports unsatisfiability at level zero rather than learning and
-backjumping.
-
-Source: Pipatsrisawat and Darwiche (2009), Section 3.1. -/
-public theorem_wanted levelZeroConflictExample :
+backjumping. The source's Algorithm 1, lines 5–6, gives the general level-zero behavior. -/
+public theorem levelZeroConflictExample :
     levelZeroState.IsConflictClause levelZeroTrail [(0, false)] ∧
-      ¬ levelZeroState.IsAssertingClause levelZeroTrail [(0, false)]
+      ¬ levelZeroState.IsAssertingClause levelZeroTrail [(0, false)] := by
+  have inconsistent_of_mem (F : CNF) (hp : [(0, true)] ∈ F) (hq : [(1, true)] ∈ F)
+      (hc : [(0, false), (1, false)] ∈ F) : OneInconsistent F := by
+    have hp' : UnitDerivable F [(0, true)] := by
+      simpa only [show [(0, true)].eraseDups = [(0, true)] by decide] using
+        UnitDerivable.initial [(0, true)] hp
+    have hq' : UnitDerivable F [(1, true)] := by
+      simpa only [show [(1, true)].eraseDups = [(1, true)] by decide] using
+        UnitDerivable.initial [(1, true)] hq
+    have hc' : UnitDerivable F [(0, false), (1, false)] := by
+      simpa only [show [(0, false), (1, false)].eraseDups = [(0, false), (1, false)] by decide]
+        using UnitDerivable.initial [(0, false), (1, false)] hc
+    have hnq : UnitDerivable F [(1, false)] := by
+      simpa only [show (CNFClause.resolvent 0 [(0, true)]
+          [(0, false), (1, false)]).eraseDups = [(1, false)] by decide] using
+        UnitDerivable.resolve 0 [(0, true)] [(0, false), (1, false)] hp' hc'
+          (by simp) (by simp) (by simp)
+    simpa only [OneInconsistent, show (CNFClause.resolvent 1 [(1, true)]
+      [(1, false)]).eraseDups = [] by decide] using
+      UnitDerivable.resolve 1 [(1, true)] [(1, false)] hq' hnq (by simp) (by simp) (by simp)
+  have hinconsistent : OneInconsistent levelZeroState.formula := by
+    apply inconsistent_of_mem
+    all_goals simp [SATState.formula, levelZeroState]
+  have hderivable : OneInconsistent
+      (levelZeroState.input ++ levelZeroState.learned ++ negatedUnits [(0, false)]) := by
+    apply inconsistent_of_mem
+    all_goals simp [levelZeroState, negatedUnits, complement]
+  have hreachP : Reaches levelZeroState 0 [⟨(0, true), 0⟩] := by
+    apply Reaches.propagate 0 [] (0, true) (.start)
+    · rintro ⟨C, hC, hfalse⟩
+      change C ∈ [[(0, true)], [(1, true)], [(0, false), (1, false)]] at hC
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at hC
+      rcases hC with rfl | rfl | rfl
+      · simpa [Trail.falseOn, Trail.trueOn] using hfalse (0, true) (by simp)
+      · simpa [Trail.falseOn, Trail.trueOn] using hfalse (1, true) (by simp)
+      · simpa [Trail.falseOn, Trail.trueOn] using hfalse (0, false) (by simp)
+    · simp [Propagates, levelZeroState, Trail.unassigned, Trail.falseOn, Trail.trueOn, complement]
+  have hreachQ : Reaches levelZeroState 0 levelZeroTrail := by
+    rw [show levelZeroTrail = [⟨(0, true), 0⟩] ++ [⟨(1, true), 0⟩] by rfl]
+    apply Reaches.propagate 0 [⟨(0, true), 0⟩] (1, true) hreachP
+    · simp [Conflict, levelZeroState, Trail.falseOn, Trail.trueOn, complement]
+    · simp [Propagates, levelZeroState, Trail.unassigned, Trail.falseOn, Trail.trueOn, complement]
+  have htrail : AssignmentTrail levelZeroState 0 levelZeroTrail := by
+    refine ⟨hreachQ, Or.inl ?_⟩
+    refine ⟨[(0, false), (1, false)], by simp [levelZeroState], ?_⟩
+    simp [levelZeroTrail, Trail.falseOn, Trail.trueOn, complement]
+  have hconflict : levelZeroState.IsConflictClause levelZeroTrail [(0, false)] := by
+    refine ⟨?_, hinconsistent, ?_, hderivable, ?_⟩
+    · intro i
+      exact Fin.elim0 i
+    · simpa [levelZeroState] using htrail
+    · simp [levelZeroTrail, Trail.falseOn, Trail.trueOn, complement]
+  exact ⟨hconflict,
+    not_isAssertingClause_of_decisions_eq_nil levelZeroState levelZeroTrail [(0, false)] rfl⟩
 
 /-- There exists an asserting learning scheme. The first-UIP scheme is the standard witness used by
 the source; this statement records only the asserting property needed here, independently of an
 implication-graph representation.
 
-Source: Pipatsrisawat and Darwiche (2009), Sections 3.2 and 5, Corollary 1. -/
+Source: Pipatsrisawat and Darwiche (2009), Section 3.1, after Definition 4 (p. 5), and
+Section 3.2. -/
 public theorem_wanted exists_assertingLearningScheme :
     ∃ L : LearningScheme, L.IsAsserting
 
