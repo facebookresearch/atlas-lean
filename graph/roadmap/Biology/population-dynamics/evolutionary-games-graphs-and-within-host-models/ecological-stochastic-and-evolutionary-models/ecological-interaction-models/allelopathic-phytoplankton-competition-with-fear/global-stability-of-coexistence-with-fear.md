@@ -14,6 +14,12 @@ where $b$ is the ratio of the intrinsic growth rate of $x$ to that of $y$, $c$ a
 
 The Dulac function $1/(xy)$ excludes periodic orbits, so permanence plus a unique locally stable interior equilibrium gives global stability.
 
+## Proof depends on
+
+- [No limit cycles in allelopathic fear model](no-limit-cycles-in-allelopathic-fear-model.md), for the absence of limit cycles in the open positive quadrant
+- [Positive equilibria of allelopathic fear model](positive-equilibria-of-allelopathic-fear-model.md), for the unique positive equilibrium $E_{2*}$ when $0 < c < 1$ and $0 < k < k^*$
+- [Boundary equilibria of allelopathic fear model](boundary-equilibria-of-allelopathic-fear-model.md), for the instability of the boundary equilibria when $0 < c < 1$ and $0 < k < k^*$
+
 ## Sources
 
 - Shangming Chen, Fengde Chen, Vaibhava Srivastava and Rana D. Parshad, "Dynamical Analysis of an Allelopathic Phytoplankton Model with Fear Effect", Qualitative Theory of Dynamical Systems 23 (2024), 189, <https://doi.org/10.1007/s12346-024-01047-3>; numbering as in arXiv:2309.08383: Theorem 7 (Section 5).
