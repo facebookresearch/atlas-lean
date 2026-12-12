@@ -1,9 +1,13 @@
 # Character formula for a little-group representation
 
-Let $A$ be finite abelian, let the finite group $H$ act on $A$ by automorphisms, and let $x:A\to\mathbb C^\times$ be a character. Write $H_x$ for its stabilizer under $(t\cdot x)(a)=x(t^{-1}(a))$. Let $U$ be an irreducible complex representation of $H_x$ with character $\chi_U$. For $a\in A$ and $h\in H$, the character of the little-group representation $V(x,U)$ of $A\rtimes H$ is
+Let $A$ be a finite abelian group and let a finite group $H$ act on $A$ by automorphisms. For a character $x:A\to\mathbb C^\times$, let $H_x$ be its stabilizer under $(t\cdot x)(a)=x(t^{-1}(a))$. Put $G=A\rtimes H$ and $K=A\rtimes H_x$. For an irreducible complex representation $U$ of $H_x$, let $\theta$ be the character of the representation $(b,s)\mapsto x(b)U(s)$ of $K$. Inducing this representation to $G$ gives the little-group representation $V(x,U)$.
+
+Choose a set $T$ consisting of one representative for each left coset of $K$ in $G$. At $g=(a,h)\in G$ the induced character is
 
 $$
-\chi_{V(x,U)}(a,h)=\frac{1}{|H_x|}\sum_{\substack{t\in H\\tht^{-1}\in H_x}} x(t(a))\,\chi_U(tht^{-1}).
+\chi_{V(x,U)}(g)
+=\sum_{\substack{t\in T\\t^{-1}gt\in K}}\theta(t^{-1}gt)
+=\frac{1}{|K|}\sum_{\substack{t\in G\\t^{-1}gt\in K}}\theta(t^{-1}gt).
 $$
 
 ## Depends on
