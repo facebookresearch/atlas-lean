@@ -6,5 +6,6 @@ Direct sums of groups and modules, internal direct sum decompositions, and grade
 - [Associated-graded pieces of an ideal](associated-graded-pieces-of-an-ideal/README.md)
 - [Degree-one presentations from generators of an ideal](degree-one-presentations-from-generators-of-an-i/README.md)
 - [Integer-graded modules and degree-zero homogeneous fractions](integer-graded-modules-and-degree-zero-homogeneo/README.md)
+- [Scalar extension of graded algebras](scalar-extension-of-graded-algebras/README.md)
 - [Superalgebras and parity gradings](superalgebras-and-parity-gradings/README.md)
 - [The quotient coefficient algebra of an associated graded ring](the-quotient-coefficient-algebra-of-an-associate/README.md)
