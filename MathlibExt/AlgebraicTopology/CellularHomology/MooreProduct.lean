@@ -12,6 +12,8 @@ public import MathlibExt.Algebra.Homology.TensorDifferentialDownNat
 public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
 public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
 public import MathlibExt.Algebra.Homology.HomologicalComplex.ConcreteCycleClass
+import MathlibExt.Algebra.Homology.CyclicModuleHomology
+import MathlibExt.Algebra.Homology.TensorComponentProjection
 import Mathlib.LinearAlgebra.Isomorphisms
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.IntervalCases
@@ -111,27 +113,41 @@ private abbrev col {k : ℕ} (a : Fin (width k)) := k - row a
 private lemma bounds {k : ℕ} (a : Fin (width k)) : row a ≤ 2 ∧ col a ≤ 2 ∧ row a + col a = k := by
   have h := a.isLt; have := width_eq k; dsimp [row, col]; omega
 
-private def read (k : ℕ) (a : Fin (width k)) : (product m n).X k ⟶ ModuleCat.of R R :=
-  mapBifunctorDesc (K₁ := factor m) (K₂ := factor n) (F := curriedTensor (ModuleCat R))
-    (c := .down ℕ) (fun i j _ => ModuleCat.ofHom (if i = row a then
-      (TensorProduct.lid R R).toLinearMap.comp (TensorProduct.map (coeff R i) (coeff R j)) else 0))
+private def readAt (p q k : ℕ) (h : p + q = k) : (product m n).X k ⟶ ModuleCat.of R R := by
+  subst k
+  exact tensorComponentProjection (factor m) (factor n) p q ≫ ModuleCat.ofHom
+    ((TensorProduct.lid R R).toLinearMap.comp (TensorProduct.map (coeff R p) (coeff R q)))
+
+private lemma readAt_tmul (p q i j k : ℕ) (h : p + q = k) (e : i + j = k)
+    (x : term R i) (y : term R j) :
+    readAt m n p q k h (ιTensorObj (factor m) (factor n) i j k e (x ⊗ₜ[R] y)) =
+      if i = p then coeff R i x * coeff R j y else 0 := by
+  subst k
+  change ((ιTensorObj (factor m) (factor n) i j (p + q) e ≫
+    readAt m n p q (p + q) rfl).hom (x ⊗ₜ[R] y)) = _
+  unfold readAt
+  by_cases hi : i = p
+  · subst i; obtain rfl := Nat.add_left_cancel e
+    rw [← Category.assoc, tensorComponentProjection_ι, Category.id_comp, ite_eq_left rfl]
+    rfl
+  · rw [← Category.assoc, tensorComponentProjection_other _ _ _ _ _ _ e (.inl hi),
+      zero_comp, ite_eq_right hi]; rfl
+
+private abbrev read (k : ℕ) (a : Fin (width k)) := readAt m n (row a) (col a) k (bounds a).2.2
 
 private lemma read_tmul (i j k : ℕ) (h : i + j = k) (a : Fin (width k))
     (x : term R i) (y : term R j) :
     read m n k a (ιTensorObj (factor m) (factor n) i j k h (x ⊗ₜ[R] y)) =
-      if i = row a then coeff R i x * coeff R j y else 0 := by
-  change ((ιTensorObj (factor m) (factor n) i j k h ≫ read m n k a).hom) _ = _
-  unfold read; rw [ι_mapBifunctorDesc]; split_ifs <;> rfl
+      if i = row a then coeff R i x * coeff R j y else 0 := readAt_tmul ..
 
 private def encode (k : ℕ) : (product m n).X k →ₗ[R] (Fin (width k) → R) :=
   LinearMap.pi (fun a => (read m n k a).hom)
 
 private def decode (k : ℕ) : (Fin (width k) → R) →ₗ[R] (product m n).X k :=
-  ∑ a : Fin (width k), (LinearMap.proj a).smulRight (cell m n (row a) (col a) k (bounds a).2.2)
+  Fintype.linearCombination R (fun a : Fin (width k) => cell m n (row a) (col a) k (bounds a).2.2)
 
 private lemma decode_apply (k : ℕ) (x : Fin (width k) → R) : decode m n k x =
-    ∑ a : Fin (width k), x a • cell m n (row a) (col a) k (bounds a).2.2 := by
-  simp [decode, LinearMap.sum_apply]
+    ∑ a : Fin (width k), x a • cell m n (row a) (col a) k (bounds a).2.2 := rfl
 
 private lemma encode_cell {i j k : ℕ} (h : i + j = k) (hi : i ≤ 2) (hj : j ≤ 2)
     (a : Fin (width k)) : encode m n k (cell m n i j k h) a = if i = row a then 1 else 0 := by
@@ -341,33 +357,28 @@ abbrev rowComplex (k : ℕ) := ShortComplex.moduleCatMk (matrix m n k) (outgoing
   | zero => exact LinearMap.zero_comp _
   | succ k => exact matrix_sq m n k)
 
-private def shortIso (k : ℕ) :
-    (coordinateComplex m n).sc' (k + 1) k (k - 1) ≅ rowComplex m n k := by
-  refine ShortComplex.isoMk (Iso.refl _) (Iso.refl _) (Iso.refl _) ?_ ?_
-  · change 𝟙 _ ≫ ModuleCat.ofHom (matrix m n k) = (coordinateComplex m n).d (k + 1) k ≫ 𝟙 _
-    rw [Category.id_comp, Category.comp_id]
-    exact (ChainComplex.of_d (fun j : ℕ => ModuleCat.of R (V (R := R) j))
-      (fun j => ModuleCat.ofHom (matrix m n j)) k).symm
-  · change 𝟙 _ ≫ ModuleCat.ofHom (outgoing m n k) = (coordinateComplex m n).d k (k - 1) ≫ 𝟙 _
-    rw [Category.id_comp, Category.comp_id]
-    cases k with
-    | zero => exact ((coordinateComplex m n).shape 0 0 (by decide)).symm
-    | succ k => exact (ChainComplex.of_d (fun j : ℕ => ModuleCat.of R (V (R := R) j))
-        (fun j => ModuleCat.ofHom (matrix m n j)) k).symm
+private lemma coord_out (k : ℕ) (x : (product m n).X k) :
+    coordinates m n (k - 1) ((product m n).d k (k - 1) x) =
+      outgoing m n k (coordinates m n k x) := by
+  cases k with
+  | zero => rw [(product m n).shape 0 0 (by decide)]; exact map_zero _
+  | succ k => exact coordinates_boundary m n k x
 
-private def cycleComparison (k : ℕ) : (product m n).sc k ≅ rowComplex m n k :=
-  (shortComplexFunctor _ (.down ℕ) k).mapIso (modelIso m n) ≪≫
-    (coordinateComplex m n).isoSc' (k + 1) k (k - 1) (by simp) (by cases k <;> simp) ≪≫
-    shortIso m n k
+private lemma assembled_d (k : ℕ) (v : cycleModule m n k) :
+    (product m n).d k (k - 1) ((coordinates m n k).symm v.val) = 0 := by
+  apply (coordinates m n (k - 1)).injective
+  change coordinates _ _ _ ((product m n).d k (k - 1) _) = _
+  rw [coord_out, LinearEquiv.apply_symm_apply, map_zero]; exact v.property
 
-private lemma comparison_mid (k : ℕ) : (cycleComparison m n k).hom.τ₂ =
-    (coordinates m n k).toModuleIso.hom := by
-  simp [cycleComparison, shortIso, modelIso, HomologicalComplex.isoSc']
+private lemma next_eq (k : ℕ) : (ComplexShape.down ℕ).next k = k - 1 := by cases k <;> simp
 
-private def quotientIso (k : ℕ) : (product m n).homology k ≃ₗ[R]
-    (rowComplex m n k).moduleCatLeftHomologyData.H :=
-  (ShortComplex.homologyMapIso (cycleComparison m n k) ≪≫
-    (rowComplex m n k).moduleCatHomologyIso).toLinearEquiv
+lemma assembled_cycle (k : ℕ) (v : cycleModule m n k) :
+    ((product m n).sc k).g ((coordinates m n k).symm v.val) = 0 := by
+  change (product m n).d k ((ComplexShape.down ℕ).next k) _ = 0
+  rw [next_eq]; exact assembled_d m n k v
+
+private abbrev assemble (k : ℕ) :=
+  (coordinates m n k).symm.toLinearMap.comp (outgoing m n k).ker.subtype
 
 /-- **Class of a product cycle in cell coordinates.** A vector in the kernel of the outgoing
 cellular matrix determines a class in the homology of the tensor complex, by assembling the
@@ -377,21 +388,8 @@ Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatch
 author's online edition, §3.B, Example 3B.4, printed p. 272, for integral cycles in this
 cell model. The coordinate map with general scalar coefficients is derived here. -/
 def classOf (k : ℕ) : cycleModule m n k →ₗ[R] (product m n).homology k :=
-  (quotientIso m n k).symm.toLinearMap.comp (rowComplex m n k).moduleCatToCycles.range.mkQ
-
-lemma assembled_cycle (k : ℕ) (v : cycleModule m n k) :
-    ((product m n).sc k).g ((coordinates m n k).symm v.val) = 0 := by
-  let e := cycleComparison m n k
-  have comm := ConcreteCategory.congr_hom e.inv.comm₂₃ v.val
-  change ((product m n).sc k).g (e.inv.τ₂ v.val) = e.inv.τ₃ ((rowComplex m n k).g v.val) at comm
-  have he : e.inv.τ₂ v.val = (coordinates m n k).symm v.val := by
-    apply (coordinates m n k).injective
-    rw [LinearEquiv.apply_symm_apply]
-    have h := ConcreteCategory.congr_hom (congrArg ShortComplex.Hom.τ₂ e.inv_hom_id) v.val
-    change (cycleComparison m n k).hom.τ₂ (e.inv.τ₂ v.val) = v.val at h
-    rw [comparison_mid] at h; exact h
-  rw [he, show (rowComplex m n k).g v.val = 0 from v.property, map_zero] at comm
-  exact comm
+  (product m n).moduleCatHomologyClass (n := k) (m := k - 1) (next_eq k)
+    (assemble m n k) (assembled_d m n k)
 
 /-- **The cell coordinates give the class of the actual tensor cycle.** In the product of
 the two three-cell complexes, let $z$ be a tensor chain killed by the outgoing differential.
@@ -404,61 +402,50 @@ representatives. The comparison for arbitrary scalar coefficients is derived her
 theorem native_class (k : ℕ) (z : (product m n).X k) (hz : ((product m n).sc k).g z = 0)
     (v : cycleModule m n k) (hv : coordinates m n k z = v.val) :
     (product m n).moduleCatCycleClass k z hz = classOf m n k v := by
-  let S := (product m n).sc k
-  let T := rowComplex m n k
-  let e := (cycleComparison m n k).hom
-  let c := S.cyclesMk z hz
-  have hc : T.moduleCatCyclesIso.hom (ShortComplex.cyclesMap e c) = v := by
-    apply Subtype.ext
-    have h₁ := ConcreteCategory.congr_hom T.moduleCatCyclesIso_hom_i (ShortComplex.cyclesMap e c)
-    have h₂ := ConcreteCategory.congr_hom (ShortComplex.cyclesMap_i e) c
-    change _ = T.iCycles (ShortComplex.cyclesMap e c) at h₁
-    change T.iCycles (ShortComplex.cyclesMap e c) = e.τ₂ (S.iCycles c) at h₂
-    refine h₁.trans (h₂.trans ?_)
-    change (cycleComparison m n k).hom.τ₂ (S.iCycles c) = _
-    rw [comparison_mid, show S.iCycles c = z from (product m n).moduleCat_iCycles_cyclesMk k z hz]
-    exact hv
-  apply (quotientIso m n k).injective
-  change T.moduleCatHomologyIso.hom (ShortComplex.homologyMap e (S.homologyπ c)) =
-    (quotientIso m n k) ((quotientIso m n k).symm (Submodule.Quotient.mk v))
-  rw [LinearEquiv.apply_symm_apply]
-  have h₁ := ConcreteCategory.congr_hom (ShortComplex.homologyπ_naturality e) c
-  have h₂ := ConcreteCategory.congr_hom T.π_moduleCatCyclesIso_hom (ShortComplex.cyclesMap e c)
-  change ShortComplex.homologyMap e (S.homologyπ c) = T.homologyπ (ShortComplex.cyclesMap e c) at h₁
-  change T.moduleCatHomologyIso.hom (T.homologyπ (ShortComplex.cyclesMap e c)) =
-    Submodule.Quotient.mk (T.moduleCatCyclesIso.hom (ShortComplex.cyclesMap e c)) at h₂
-  rw [h₁, h₂, hc]
+  change (product m n).homologyπ k _ = _
+  rw [classOf, moduleCatHomologyClass_apply]
+  congr 1
+  apply (product m n).moduleCat_iCycles_injective k
+  rw [iCycles_moduleCatCyclesMk]
+  exact ((product m n).moduleCat_iCycles_cyclesMk k z hz).trans
+    ((coordinates m n k).eq_symm_apply.mpr hv)
 
-lemma classOf_surjective (k : ℕ) : Function.Surjective (classOf m n k) :=
-  (quotientIso m n k).symm.surjective.comp (Submodule.mkQ_surjective _)
+lemma classOf_surjective (k : ℕ) : Function.Surjective (classOf m n k) := by
+  apply (product m n).moduleCatHomologyClass_surjective (next_eq k)
+    (assemble m n k) (assembled_d m n k)
+  intro x hx
+  exact ⟨⟨coordinates m n k x, by rw [LinearMap.mem_ker, ← coord_out, hx, map_zero]⟩,
+    (coordinates m n k).symm_apply_apply x⟩
 
 lemma classOf_eq_zero (k : ℕ) (v : cycleModule m n k) : classOf m n k v = 0 ↔
     ∃ y : V (R := R) (k + 1), matrix m n k y = v.val := by
-  change (quotientIso m n k).symm (Submodule.Quotient.mk v) = 0 ↔ _
-  rw [EmbeddingLike.map_eq_zero_iff, Submodule.Quotient.mk_eq_zero]
-  exact ⟨fun ⟨y, hy⟩ => ⟨y, congrArg Subtype.val hy⟩, fun ⟨y, hy⟩ => ⟨y, Subtype.ext hy⟩⟩
+  rw [classOf, moduleCatHomologyClass_eq_zero_iff (p := k + 1) _ _ _ _ (by simp)]
+  constructor
+  · rintro ⟨y, hy⟩
+    exact ⟨coordinates _ _ _ y, (coordinates_boundary m n k y).symm.trans
+      ((congrArg (coordinates m n k) hy).trans ((coordinates m n k).apply_symm_apply _))⟩
+  · rintro ⟨y, hy⟩
+    use (coordinates m n (k + 1)).symm y; apply (coordinates m n k).injective
+    rw [coordinates_boundary, LinearEquiv.apply_symm_apply, hy]
+    exact ((coordinates m n k).apply_symm_apply _).symm
 
 private lemma classifier_ker {k : ℕ} {H : Type u} [AddCommGroup H] [Module R H]
     (f : cycleModule m n k →ₗ[R] H)
     (hk : ∀ v, f v = 0 ↔ ∃ y : V (R := R) (k + 1), matrix m n k y = v.val) :
-    (rowComplex m n k).moduleCatToCycles.range = f.ker := by
-  ext v
-  constructor
-  · rintro ⟨y, hy⟩; exact (hk v).mpr ⟨y, congrArg Subtype.val hy⟩
-  · intro h; obtain ⟨y, hy⟩ := (hk v).mp h; exact ⟨y, Subtype.ext hy⟩
+    (classOf m n k).ker = f.ker :=
+  Submodule.ext fun x ↦ (classOf_eq_zero m n k x).trans (hk x).symm
 
 def classify {k : ℕ} {H : Type u} [AddCommGroup H] [Module R H] (f : cycleModule m n k →ₗ[R] H)
     (hs : Function.Surjective f)
     (hk : ∀ v, f v = 0 ↔ ∃ y : V (R := R) (k + 1), matrix m n k y = v.val) :
     (product m n).homology k ≃ₗ[R] H :=
-  (quotientIso m n k).trans ((Submodule.quotEquivOfEq _ _ (classifier_ker m n f hk)).trans
-    (f.quotKerEquivOfSurjective hs))
+  ((classOf m n k).quotKerEquivOfSurjective (classOf_surjective m n k)).symm.trans
+    ((Submodule.quotEquivOfEq _ _ (classifier_ker m n f hk)).trans
+      (f.quotKerEquivOfSurjective hs))
 
 lemma classify_classOf {k : ℕ} {H : Type u} [AddCommGroup H] [Module R H]
     (f : cycleModule m n k →ₗ[R] H) (hs hk) (v : cycleModule m n k) :
     classify m n f hs hk (classOf m n k v) = f v := by
-  change f.quotKerEquivOfSurjective hs ((Submodule.quotEquivOfEq _ _ _)
-    ((quotientIso m n k) ((quotientIso m n k).symm (Submodule.Quotient.mk v)))) = _
-  rw [LinearEquiv.apply_symm_apply, Submodule.quotEquivOfEq_mk]; rfl
+  simp [classify, LinearMap.quotKerEquivOfSurjective_symm_apply]
 
 end ChainComplex.MooreProduct
