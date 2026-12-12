@@ -164,5 +164,6 @@ def FullGroupCStarAlgebra (G : Type*) [Group G] := (FullGroupCStarAlgebra.fullSe
 structure induced by the separated completion for the universal group-ring seminorm.
 
 Sources: Brown and Ozawa, *C*-Algebras and Finite-Dimensional Approximations*, §2.5. -/
-instance (G : Type*) [Group G] : CStarAlgebra (FullGroupCStarAlgebra G) :=
+instance FullGroupCStarAlgebra.instCStarAlgebra (G : Type*) [Group G] :
+    CStarAlgebra (FullGroupCStarAlgebra G) :=
   (FullGroupCStarAlgebra.fullSeminorm G).completionCStarAlgebra

@@ -41,8 +41,10 @@ This defines the proposition; it does not assert it.
 
 Sources: E. Kirchberg, “On non-semisplit extensions, tensor products and exactness of group
 C*-algebras”, *Invent. Math.* 112 (1993), 449–489; N. Ozawa, “Tsirelson's problem and
-asymptotically commuting unitary matrices”, §4 (rank two); G. Pisier, *Tensor Products of
-C*-Algebras and Operator Spaces*, Introduction (unique-norm formulation). -/
+asymptotically commuting unitary matrices”, [§4](https://arxiv.org/pdf/1211.2712) (rank two);
+G. Pisier, *Tensor Products of C*-Algebras and Operator Spaces*,
+[Introduction](https://assets.cambridge.org/97811084/79011/excerpt/9781108479011_excerpt.pdf),
+p. 1 (the unique-norm formulation for countably many generators). -/
 def KirchbergConjecture : Prop :=
   let A := FullGroupCStarAlgebra (FreeGroup (Fin 2))
   ∃ p, IsLeast (tensorNorms A A) p ∧ IsGreatest (tensorNorms A A) p
