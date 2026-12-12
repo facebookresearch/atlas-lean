@@ -1,6 +1,6 @@
 # Probabilistic oracle program and its semantics against a stateful handler
 
-Fix an *oracle interface*: a set $Q$ of queries and, for each $q \in Q$, a set $R(q)$ of possible responses. Fix also a *sampling family*: a set $I$ of sampling operations and, for each $i \in I$, a set $B(i)$ of outcomes with a probability distribution $\mu_i$ on $B(i)$. A *probabilistic oracle program* returning values in $X$ is a well-founded tree built from three constructors:
+Fix an *oracle interface*: a set $Q$ of queries and, for each $q \in Q$, a set $R(q)$ of possible responses. Fix also a *sampling family*: a set $I$ of sampling operations and, for each $i \in I$, a set $B(i)$ of outcomes with a discrete probability distribution (probability mass function) $\mu_i$ on $B(i)$. A *probabilistic oracle program* returning values in $X$ is a well-founded tree built from three constructors:
 
 - $\mathsf{return}(x)$, for $x \in X$;
 - $\mathsf{query}(q, k)$, which asks $q \in Q$ and continues with the program $k(r)$ on response $r \in R(q)$;
@@ -8,7 +8,7 @@ Fix an *oracle interface*: a set $Q$ of queries and, for each $q \in Q$, a set $
 
 These are the programs of the free monad on the operations $I \sqcup Q$, with sequential composition as its bind.
 
-Let $\Sigma$ be a set of states. A *stateful probabilistic handler* $h$ assigns to each state $\sigma \in \Sigma$ and query $q \in Q$ a probability distribution $h(\sigma, q)$ on $R(q) \times \Sigma$. The **run** of a program from a state is the probability distribution on $X \times \Sigma$ defined by recursion on the program:
+Let $\Sigma$ be a set of states. A *stateful probabilistic handler* $h$ assigns to each state $\sigma \in \Sigma$ and query $q \in Q$ a discrete distribution $h(\sigma, q)$ on $R(q) \times \Sigma$. The **run** of a program from a state is the discrete distribution on $X \times \Sigma$ defined by recursion on the program:
 
 - the run of $\mathsf{return}(x)$ from $\sigma$ is the point mass at $(x, \sigma)$;
 - the run of $\mathsf{sample}(i, k)$ from $\sigma$ draws $b$ from $\mu_i$ and then runs $k(b)$ from $\sigma$, the state being unchanged;
