@@ -23,12 +23,12 @@ Thus in characteristic two, radicality holds precisely when the vertices can be 
 
 ## Proof depends on
 
-- Outside characteristic two, Kahle–Sarmiento–Windisch use Proposition 5.4 (v3, pp. 16–17). It writes $I_G$ as an intersection of its saturation by the product of all variables and the ideals $I_G+(x_i,y_i)$, one per vertex. Proposition 4.2 (v3, p. 11) supplies radicality of the saturation; setting $x_i=y_i=0$ leaves the ideal for the graph with vertex $i$ deleted. This yields the induction in Theorem 5.5.
-- In characteristic two, use [Bipartite graphs are the graphs without odd cycles](../../../../GraphTheory/social-networks/balance-of-signed-graphs/is-bipartite-iff-forall-is-cycle-even.md). For bipartite graphs the authors note radicality after the proof of Theorem 3.6 (v3, p. 10). For a graph with an odd cycle, Lemma 2.4 and the binomial reductions in Remark 5.1 exhibit a polynomial outside $I_G$ whose square lies in $I_G$.
+- In characteristic different from two, Theorem 5.5 uses radicality of the saturation by the product of all variables (Proposition 4.2, v3, p. 11), the intersection formula of Proposition 5.4 (pp. 16–17) and induction on the number of vertices.
+- [Bipartite graphs are the graphs without odd cycles](../../../../GraphTheory/social-networks/balance-of-signed-graphs/is-bipartite-iff-forall-is-cycle-even.md), for the two cases in characteristic two. See the bipartite case following the proof of Theorem 3.6 (v3, p. 10), and the odd-cycle witness and its nonmembership in $I_G$ in Remark 5.1 (p. 16).
 
 ## Expansion
 
-An odd cycle gives the obstruction only in characteristic two. If its consecutive vertices are $i_1,\ldots,i_r,i_1$, the witness in Remark 5.1 is $(x_{i_1}-y_{i_1})\prod_{s=2}^r y_{i_s}$. Its nonmembership, not just the membership of its square, is needed to disprove radicality.
+Formalize the radicality statement for $I_G$ in characteristic different from two and the bipartiteness equivalence in characteristic two, distinguishing $I_G$ from its saturation.
 
 ## Sources
 
