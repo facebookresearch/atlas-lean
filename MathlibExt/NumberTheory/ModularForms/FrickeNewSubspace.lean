@@ -38,9 +38,9 @@ For `N ≥ 1` and the Fricke operator `W_N` (`CuspForm.fricke`), this file shows
   doi:10.1007/BF01359701 (open copy:
   https://gdz.sub.uni-goettingen.de/download/pdf/PPN235181684_0185/LOG_0035.pdf). Lemma 11,
   p. 139: if `(p, m) = 1`, `q ∣ m` and `f` is on `Γ₀(m)`, then
-  `(f | T_p*) | W_q = (f | W_q) | T_p*`, for cusp forms of weight `2k ≥ 2` (their "weight `k`",
-  p. 135) and the operator `W_q` of a prime power `q^α ∥ m` ((2.3), Lemma 9, p. 139). By p. 141
-  the lemma holds for their `T_p`, which in weight `2k` is the `T_ℓ` here. The note after
+  `(f | T_p*) | W_q = (f | W_q) | T_p*`, for cusp forms of weight `2k ≥ 2` (which they call
+  weight `k`, p. 135) and the operator `W_q` of a prime power `q^α ∥ m` ((2.3), Lemma 9, p. 139).
+  By p. 141 the lemma holds for their `T_p`, which in weight `2k` is the `T_ℓ` here. The note after
   Lemma 9, p. 139, says that `∏_{j=1}^{i} W_{q_j}` differs from `(0, -1; m, 0)` by a factor in
   `Γ₀(m)`, the matrix of `W_N`. Lemma 26, p. 148, with (5.1) and (5.2), p. 149: the action of
   each `W_q` on the oldclasses, the classes `{g | B_d}` of p. 146 for a newform `g` on `Γ₀(m')`,
@@ -200,8 +200,8 @@ Source: H. Darmon, *Rational points on modular elliptic curves*
 
 Source: A. O. L. Atkin and J. Lehner, *Hecke operators on `Γ₀(m)`*, Math. Ann. 185 (1970),
 134–160, p. 139: Lemma 11, `(f | T_p*) | W_q = (f | W_q) | T_p*` for `(p, m) = 1`, `q ∣ m` and
-`f` on `Γ₀(m)`, for cusp forms of weight `2k ≥ 2` (their "weight `k`", p. 135) and each `W_q`
-of (2.3), which by p. 141 holds for their `T_p`, the `T_ℓ` here in weight `2k`; and the note
+`f` on `Γ₀(m)`, for cusp forms of weight `2k ≥ 2` (which they call weight `k`, p. 135) and each
+`W_q` of (2.3), which by p. 141 holds for their `T_p`, the `T_ℓ` here in weight `2k`; and the note
 after Lemma 9, that `∏_{j=1}^{i} W_{q_j}` differs from `(0, -1; m, 0)` by a factor in `Γ₀(m)`,
 the matrix of `W_N`. The composition of Lemma 11 over the `W_q` into the commutation for `W_N`,
 the passage from their stroke, which carries `(ad - bc)^k`, to Mathlib's weight-`2k` slash,
@@ -314,7 +314,7 @@ cusp form `f` of weight `k` on `Γ₀(N)` lies in the old subspace of `S_k(Γ₀
 
 Source: A. O. L. Atkin and J. Lehner, *Hecke operators on `Γ₀(m)`*, Math. Ann. 185 (1970),
 134–160, Lemma 26, p. 148, and (5.1) and (5.2), p. 149, for the action of each `W_q` on the
-oldclasses, for cusp forms of weight `2k ≥ 2` (their "weight `k`", p. 135) and `W_q` as in
+oldclasses, for cusp forms of weight `2k ≥ 2` (which they call weight `k`, p. 135) and `W_q` as in
 (2.3), Lemma 9, p. 139. Lemma 26: for `g` on `Γ₀(m')`, `m' ∣ m`, `d ∣ (m/m')` and a prime
 `q ∣ m` with `q^α ∥ m`, `q^(α-β) ∥ m'`, `q^γ ∥ d` and `γ ≤ β/2`,
 `(g | A_d) | W_q = (g | W'_q) | A_{d'}` with `d' = q^(β-2γ) d`. For a newform `g` on `Γ₀(m')`,
