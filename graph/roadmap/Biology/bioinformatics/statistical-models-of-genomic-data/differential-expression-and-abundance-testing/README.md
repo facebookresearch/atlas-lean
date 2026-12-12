@@ -2,9 +2,10 @@
 
 Statistics that detect and rank genes or taxa differing between conditions: differential expression and abundance tests, rank-based statistics, and tissue-specificity scores.
 
+The recursive independence test for multivariate differential expression of R. Nilsson, J. M. Peña, J. Björkegren and J. Tegnér, "Detecting multivariate differentially expressed genes", BMC Bioinformatics 8 (2007), 150, <https://doi.org/10.1186/1471-2105-8-150>, is under [Recursive independence testing](../../../../Probability/hypothesis-testing/recursive-independence-testing/README.md).
+
 - [Jensen–Shannon expression-specificity score](jensen-shannon-expression-specificity-score/README.md)
 - [Binomial thinning of RNA-seq counts](binomial-thinning-of-rna-seq-counts/README.md)
-- [Multivariate differential expression](multivariate-differential-expression/README.md)
 - [Rank product statistic](rank-product-statistic/README.md)
 - [Relevant iff marginal path](relevant-iff-marginal-path.md)
 - [Tendsto relevance error](tendsto-relevance-error.md)
