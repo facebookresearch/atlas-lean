@@ -21,7 +21,7 @@ locally nameless terms translate to the untyped de Bruijn terms
 `DeBruijn.Untyped.LocallyNamelessBridge.ofLocallyNameless`. This file
 adds what the adequacy of the three representations still needs and states it in one theorem
 (A. Charguéraud, *The locally nameless representation*, Journal of Automated Reasoning 49(3),
-2012, Sections 2.2 to 2.4 and 3):
+2012, Sections 2.1, 2.3, 2.4 and 3):
 
 * `toLocallyNamelessIn ℓ t`: the translation `⌜t⌝_ℓ` in a list `ℓ` of enclosing binders,
   innermost first, sending a name to the index of its first occurrence in `ℓ` and to a free
@@ -135,8 +135,8 @@ named term `u`, replacing the index of the outermost binder by it, gives the tra
 `t[x := u]`, CSLib's capture-avoiding substitution of `u` for `x` in `t`.
 
 Source: A. Charguéraud, *The locally nameless representation*, Journal of Automated Reasoning
-49(3), 2012, Section 3, on opening and substitution; derived here from
-`toLocallyNameless_subst`. -/
+49(3), 2012, Section 3.7, the lemma subst intro: `t^u = [x → u](t^x)` when `x` is not free in
+`t`; derived here from `toLocallyNameless_subst`. -/
 theorem open_toLocallyNameless_abs {Var : Type u} [DecidableEq Var] [HasFresh Var] {x : Var}
     {m u : Term Var} {s : LocallyNameless.Untyped.Term Var}
     (h : toLocallyNameless (.abs x m) = .abs s) :
@@ -222,7 +222,7 @@ names misses some name. Write `⌜t⌝` for the locally nameless form of a named
    relates closed named terms and closed de Bruijn terms.
 
 Source: A. Charguéraud, *The locally nameless representation*, Journal of Automated Reasoning
-49(3), 2012, Sections 2.2 to 2.4 and 3; the theorem is that of the planned page "Named, de Bruijn
+49(3), 2012, Sections 2.1, 2.3, 2.4 and 3; the theorem is that of the planned page "Named, de Bruijn
 and locally nameless lambda terms", which writes it out, and is derived here from the
 translations' results. -/
 theorem named_deBruijn_locallyNameless_adequacy {Var : Type u} [DecidableEq Var]
