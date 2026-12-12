@@ -19,8 +19,11 @@ import Mathlib.Analysis.Asymptotics.Defs
 /-!
 # Erdős Problem 1028: the linear lower bound
 
-Defines the subset imbalance and its optimal bound `H`, and proves the eventual
-linear lower bound using signed degrees and the equality case of the degree estimate.
+States the eventual linear lower bound `linearLowerBound` on `H` (defined, with `imbalance`, in
+`MathlibExt.Combinatorics.ErdosProblem1028ThetaGrowthHolds`) and proves it using signed degrees.
+If every subset of a set `S` has imbalance at most `m`, the absolute signed degrees sum to at
+most `4 m`, and each is at least `1` when `|S|` is even, so `|S| ≤ 4 m`; for odd `|S|` the
+equality case `|S| = 4 m + 1` forces every degree to vanish, which is impossible when `m ≥ 2`.
 
 Source: Erdos Problems #1028 (T. F. Bloom), accessed 2026-11-26,
 https://www.erdosproblems.com/1028; formal-conjectures ErdosProblems/1028.lean,
