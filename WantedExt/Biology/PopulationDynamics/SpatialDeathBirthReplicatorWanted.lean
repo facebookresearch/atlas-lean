@@ -18,9 +18,9 @@ public import Mathlib.Probability.Distributions.Gaussian.IsGaussianProcess.Def
 # Process limits of the spatial death-birth game
 
 The lineage events are specified by Chen's explicit decomposition (5.27), (5.30)–(5.31).
-The law of large numbers allows random initial densities. The Gaussian assertion below is the
-deterministic-initial-density case: mixing over different initial states need not preserve
-Gaussianity. These are limit targets, not inputs to the finite generator calculation.
+Both process limits allow random initial densities, including a random bracket for fluctuations.
+The Gaussian assertion is for deterministic initial density: mixing over initial states need
+not preserve Gaussianity. These are limit targets, not inputs to the finite generator calculation.
 -/
 
 @[expose] public section
@@ -86,41 +86,50 @@ theorem_wanted donation_replicator_limit
         (wLim * (b*r-c) * X t * (1-X t) + μLim true * (1-X t) - μLim false * X t) (Set.Ici 0) t) ∧
       HasContinuousPathLimit law (fun n t ω => density (G n).π (ξ n ((θ n).toNNReal * t) ω) true) ν
 
-/-- Suppose the hypotheses of the density limit hold with deterministic limiting initial state
-`p₀`, and additionally `γν(1)/θ → 0`. Let `X` be a continuous solution of the limiting ODE
-with `X(0)=p₀`. Subtract the initial density and the integrated finite generator from the density
-at time `θt`, then multiply by `√(γ/θ)`. These martingales converge in path law to a centered
-continuous Gaussian martingale with bracket `∫₀ᵗ Xᵢ(s)(δᵢⱼ-Xⱼ(s)) ds`. The bracket is expressed
-by the compensated-product martingale identity. Gaussianity here is asserted only for a fixed
-limiting initial density, not after mixing different initial densities.
-Sources: Yu-Ting Chen, arXiv:2010.06025v3, Theorem 2.2(2), (2.5) and §5.2, specialized to
-point-mass initial density laws in the limit. -/
-theorem_wanted deterministicInitial_fluctuation_limit
+/-- In the setting of the density law of large numbers, including arbitrary convergent initial
+laws, assume also `γν(1)/θ → 0`. Subtract the initial density and the integrated finite generator
+from the density at `θt`, then multiply by `√(γ/θ)`. The joint density and fluctuation limit
+has continuous paths. The density solves the limiting ODE with the specified initial law. The
+fluctuation starts at zero, is a centered martingale, and has bracket
+`∫₀ᵗ Xᵢ(s)(δᵢⱼ-Xⱼ(s)) ds`, expressed by the compensated-product martingale identity. Both
+coordinates are adapted to the same filtration. For a deterministic limiting initial density
+the fluctuation is a Gaussian process; no unconditional Gaussian assertion is made for an
+arbitrary mixture of initial states.
+
+The finite habitats are nonempty, irreducible, reversible and loopless, grow to infinity and
+have stationary masses comparable to `1/N`; there are at least two finite strategies. Selection,
+mutation and the slow scale satisfy Definition 2.1 and `θ/γ → 0`; the three scaled lineage-event
+limits are those of (5.27), and the finite processes solve the càdlàg game martingale problems.
+Sources: Yu-Ting Chen, arXiv:2010.06025v3, (2.5), Theorem 2.2 and §5.2, especially the bracket
+identification on p. 32. The Gaussian clause is restricted to deterministic initial density. -/
+theorem_wanted density_fluctuation_limit
     (G : (n : ℕ) → Habitat (size n)) (P : S → S → ℝ) (θ w : ℕ → ℝ) (μ : ℕ → S → ℝ)
-    (wLim a b c : ℝ) (μLim p₀ : S → ℝ) (law : (n : ℕ) → ProbabilityMeasure (Ω n))
+    (wLim a b c : ℝ) (μLim : S → ℝ) (law : (n : ℕ) → ProbabilityMeasure (Ω n))
     (ℱ : (n : ℕ) → Filtration ℝ≥0 (inferInstance : MeasurableSpace (Ω n)))
-    (ξ : (n : ℕ) → ℝ≥0 → Ω n → Fin (size n) → S) (X : C(ℝ≥0, S → ℝ))
+    (ξ : (n : ℕ) → ℝ≥0 → Ω n → Fin (size n) → S) (ρ : ProbabilityMeasure (S → ℝ))
     (hS : 2 ≤ Fintype.card S) (hsc : IntermediateScaling G P θ w μ wLim μLim)
     (hk : LineageLimits G θ a b c) (hgame : ∀ n, IsGameLaw (G n) P (w n) (μ n) (ℱ n) (law n) (ξ n))
-    (hinit : Tendsto (fun n => (law n).map (fun ω => density (G n).π (ξ n 0 ω))) atTop
-      (𝓝 (diracProba p₀))) (hX₀ : X 0 = p₀)
-    (hX : ∀ (t : ℝ≥0) i, HasDerivWithinAt (fun s : ℝ => X s.toNNReal i)
-      (replicatorDrift P a b c wLim μLim (X t) i) (Set.Ici 0) t)
+    (hinit : Tendsto (fun n => (law n).map (fun ω => density (G n).π (ξ n 0 ω))) atTop (𝓝 ρ))
     (hnoise : Tendsto (fun n => (G n).meetingScale * (G n).collisionMass / θ n) atTop (𝓝 0)) :
-    ∃ ν : ProbabilityMeasure C(ℝ≥0, S → ℝ),
-      IsGaussianProcess (fun t (Z : C(ℝ≥0, S → ℝ)) => Z t) (ν : Measure C(ℝ≥0, S → ℝ)) ∧
-      (∀ t i, ∫ Z, Z t i ∂(ν : Measure C(ℝ≥0, S → ℝ)) = 0) ∧
-      (∃ ℋ : Filtration ℝ≥0 (inferInstance : MeasurableSpace C(ℝ≥0, S → ℝ)),
-        (∀ i, Martingale (fun t (Z : C(ℝ≥0, S → ℝ)) => Z t i) ℋ ν.toMeasure) ∧
-        ∀ i j, Martingale (fun t (Z : C(ℝ≥0, S → ℝ)) => Z t i * Z t j -
-          ∫ s in (0 : ℝ)..(t : ℝ), X s.toNNReal i * ((if i = j then 1 else 0) - X s.toNNReal j))
-          ℋ ν.toMeasure) ∧
-      HasContinuousPathLimit law (fun n t ω i =>
+    let Path := C(ℝ≥0, (S → ℝ) × (S → ℝ))
+    ∃ ν : ProbabilityMeasure Path,
+      ν.map (fun z => (z 0).1) = ρ ∧ (∀ᵐ z ∂ν.toMeasure, (z 0).2 = 0) ∧
+      (∀ᵐ z ∂ν.toMeasure, ∀ (t : ℝ≥0) i, HasDerivWithinAt (fun s : ℝ => (z s.toNNReal).1 i)
+        (replicatorDrift P a b c wLim μLim (z t).1 i) (Set.Ici 0) t) ∧
+      (∀ t i, ∫ z, (z t).2 i ∂ν.toMeasure = 0) ∧
+      (∃ ℋ : Filtration ℝ≥0 (inferInstance : MeasurableSpace Path),
+        StronglyAdapted ℋ (fun t (z : Path) => (z t).1) ∧
+        (∀ i, Martingale (fun t (z : Path) => (z t).2 i) ℋ ν.toMeasure) ∧
+        ∀ i j, Martingale (fun t (z : Path) => (z t).2 i * (z t).2 j -
+          ∫ s in (0 : ℝ)..(t : ℝ), (z s.toNNReal).1 i * ((if i = j then 1 else 0) -
+            (z s.toNNReal).1 j)) ℋ ν.toMeasure) ∧
+      (∀ p₀, ρ = diracProba p₀ → IsGaussianProcess (fun t (z : Path) => (z t).2) ν.toMeasure) ∧
+      HasContinuousPathLimit law (fun n t ω =>
         let u := (θ n).toNNReal * t
-        Real.sqrt ((G n).meetingScale / θ n) * (density (G n).π (ξ n u ω) i -
-          density (G n).π (ξ n 0 ω) i - ∫ s in (0 : ℝ)..(u : ℝ),
+        (density (G n).π (ξ n u ω), fun i => Real.sqrt ((G n).meetingScale / θ n) *
+          (density (G n).π (ξ n u ω) i - density (G n).π (ξ n 0 ω) i - ∫ s in (0 : ℝ)..(u : ℝ),
             gameGenerator (G n).q P (w n) (μ n) (fun η => density (G n).π η i)
-              (ξ n s.toNNReal ω))) ν
+              (ξ n s.toNNReal ω)))) ν
 
 end
 

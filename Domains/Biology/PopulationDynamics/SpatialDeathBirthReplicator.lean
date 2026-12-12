@@ -367,6 +367,21 @@ Sources: Yu-Ting Chen, arXiv:2010.06025v3, §2, preceding (2.1). -/
 
 variable {N : ℕ}
 
+/-- For a finite habitat with a symmetric transition matrix whose nonzero row entries at `x`
+are `1/k`, the two-step return probability at `x` is `1/k`. In particular this applies to the
+simple random walk on a positive-degree `k`-regular undirected graph.
+Sources: Yu-Ting Chen, arXiv:2010.06025v3, discussion following Corollary 2.3, (2.17);
+finite row calculation derived here. -/
+theorem twoStepReturn_regular (G : Habitat N) (x : Fin N) (k : ℕ) (hs : G.q.IsSymm)
+    (hrow : ∀ y, G.q x y = 0 ∨ G.q x y = (k : ℝ)⁻¹) :
+    (G.q ^ 2) x x = (k : ℝ)⁻¹ := by
+  rw [pow_two, Matrix.mul_apply]
+  calc (∑ y, G.q x y * G.q y x) = ∑ y, G.q x y * (k : ℝ)⁻¹ := by
+          refine Finset.sum_congr rfl fun y _ => ?_
+          rw [hs.apply x y]
+          rcases hrow y with h | h <;> simp [h]
+    _ = _ := by rw [← Finset.sum_mul, G.row, one_mul]
+
 /-- At zero selection the copying drift of every weighted density vanishes by detailed
 balance; only `μᵢ-(∑ μ)pᵢ` remains. This holds for every finite reversible habitat, finite
 strategy set, payoff matrix, real mutation weights, configuration and strategy.
