@@ -20,7 +20,7 @@ $$
 
 ## Expansion
 
-In episodes, $\sqrt{H^4SAT} = \sqrt{H^5SAK}$. The bound holds for every $K$ without a burn-in term: the proof first gives $O(H^2SA + \sqrt{H^4SAT\iota})$ and removes $H^2SA$ by comparing with the trivial bound $\mathrm{Regret}(K) \le HK = T$. Against the [stage-dependent lower bound](episodic-minimax-regret-lower-bound.md) of order $\sqrt{H^2SAT}$ it loses a factor $H$.
+In episodes, $\sqrt{H^4SAT} = \sqrt{H^5SAK}$. The bound holds for every $K$ without a burn-in term: the proof first gives $O(H^2SA + \sqrt{H^4SAT\iota})$ and removes $H^2SA$ by comparing with the trivial bound $\mathrm{Regret}(K) \le HK = T$. Against the [stage-dependent lower bound](episodic-regret-lower-bound/minimax-regret-lower-bound-with-stage-dependent-transitions.md) of order $\sqrt{H^2SAT}$ it loses a factor $H$.
 
 The proof has three steps. First, unrolling the update gives $(Q_h^k - Q_h^\star)(x, a) = \alpha_t^0(H - Q_h^\star(x, a)) + \sum_{i=1}^t \alpha_t^i[(V_{h+1}^{k_i} - V_{h+1}^\star)(x_{h+1}^{k_i}) + ((\hat P_h^{k_i} - P_h)V_{h+1}^\star)(x, a) + b_i]$, where $\hat P_h^{k_i}V(x, a) = V(x_{h+1}^{k_i})$ is the one-sample estimate. Second, the Azuma–Hoeffding inequality at the stopping times of the visits, with a union bound over $(x, a, h)$ and the number of visits, bounds the weighted noise by $c\sqrt{H^3\iota/t}$, which the accumulated bonus dominates; backward induction on $h$ then gives optimism $Q_h^k \ge Q_h^\star$ and an upper bound on $Q_h^k - Q_h^\star$. Third, with $\delta_h^k = (V_h^k - V_h^{\pi_k})(x_h^k)$, regrouping the weighted sums with item 3 of the learning-rate lemma yields
 

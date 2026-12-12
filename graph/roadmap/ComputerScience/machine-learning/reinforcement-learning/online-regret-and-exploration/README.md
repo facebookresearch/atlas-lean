@@ -13,7 +13,7 @@ Learning to act in an unknown finite MDP from the learner's own trajectories: re
 - [Learning-rate weights of optimistic Q-learning](learning-rate-weights-of-optimistic-q-learning.md)
 - [Regret bound for Q-learning with Hoeffding bonuses](optimistic-q-learning-hoeffding-regret-bound.md)
 - [Regret bound for Q-learning with Bernstein bonuses](optimistic-q-learning-bernstein-regret-bound.md)
-- [Minimax regret lower bound for episodic MDPs with stage-dependent transitions](episodic-minimax-regret-lower-bound.md)
+- [Episodic regret lower bound](episodic-regret-lower-bound/README.md)
 - [Minimax-optimal episodic regret without burn-in](minimax-regret-without-burn-in.md)
 - [Horizon-free sample complexity for stationary episodic MDPs](horizon-free-sample-complexity.md)
 - [Diameter of a Markov decision process](diameter-of-an-mdp.md)
