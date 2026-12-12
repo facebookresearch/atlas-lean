@@ -5,6 +5,7 @@ All rights reserved.
 This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
+
 module
 
 public import Batteries.Util.ProofWanted
@@ -20,21 +21,23 @@ Sk, Bal, Biswas and Sardar derive a host–vector model of dengue in which the w
 transmission and recovery have power-law (Mittag-Leffler type) tails. Its mean-field equations
 carry tempered Riemann–Liouville derivatives `e^{-μ t} D^{1-γ}[e^{μ t} X(t)]` of orders `1-α`,
 `1-β` and `1-p`, with `0 < α ≤ 1` and `0 < β ≤ p ≤ 1`. For nonnegative continuous `F` and
-`μ > 0` the paper replaces such a derivative by `μ^γ F(t)` (its Theorem 2.1 and Eqs. (4.10),
-(5.20)), so that the tempered memory terms act as constant effective rates. This file states the
-paper's results for the resulting reduced system with these effective rates; the fractional
-derivatives themselves do not occur in it.
+`μ > 0` the paper replaces such a derivative by `μ^γ F(t)` (its Theorem 2.1, Eqs. (4.10), (5.20)
+and (5.42)), so that the tempered memory terms act as constant effective rates, and the
+modified system (5.43) is a system of ordinary differential equations. The source states its
+Propositions 5.1–5.4 and Theorem 6.1 for the fractional model, and its proofs work with the
+effective-rate system. This file states the results for the effective-rate system; the
+fractional derivatives themselves do not occur in it.
 
 * `Params`: the model parameters `N_H, Π_V, μ_H, μ_V, b, C, α, β, p, β_V^H, β_H^V`;
   `Params.Valid`: they are positive, `α ≤ 1` and `β ≤ p ≤ 1`.
-* `Params.field`: the reduced system for `(S_H, I_H, I_V)`, with effective human infection
-  rate `b^α β_V^H μ_V^{1-α} / N_H` per susceptible human and infected vector, effective
-  recovery rate `μ_H^{1-β} / C^β`, and effective vector infection rate
+* `Params.field`: the effective-rate system (the source's (5.43)) for `(S_H, I_H, I_V)`, with
+  effective human infection rate `b^α β_V^H μ_V^{1-α} / N_H` per susceptible human and infected
+  vector, effective recovery rate `μ_H^{1-β} / C^β`, and effective vector infection rate
   `b^p β_H^V μ_H^{1-p} / (N_H C^p)`.
 * `Params.reproductionNumber`: the number `R₀` of the paper's Eq. (4.18).
 * `Params.attractingRegion`: the region `T` of Eq. (4.9), with `Params.interiorRegion` its interior.
-* `Params.controlledField`, `Params.cost`: the controlled five-compartment system of
-  Section 6 with effective rates, and the cost functional of its Eq. (6.2).
+* `Params.controlledField`, `cost`: the controlled five-compartment system of Section 6 with
+  effective rates, and the cost functional of its Eq. (6.2).
 
 ## Main statements
 
@@ -54,7 +57,7 @@ derivatives themselves do not occur in it.
 
 * Tahajuddin Sk, Kaushik Bal, Santosh Biswas and Tridip Sardar, *Global stability and optimal
   control in a single-strain dengue model with fractional-order transmission and recovery
-  process*, arXiv:2402.11974 (2024), Sections 2–6,
+  process*, arXiv:2402.11974v2 (2024), Sections 2–6,
   <https://doi.org/10.48550/arXiv.2402.11974>; published in Mathematical Methods in the Applied
   Sciences 48 (15) (2025), 14459–14487, <https://doi.org/10.1002/mma.11191>.
 -/
@@ -116,7 +119,9 @@ susceptible vector. -/
 noncomputable def vectorInfectionRate : ℝ :=
   P.b ^ P.p * P.βHV * P.μH ^ (1 - P.p) / (P.NH * P.C ^ P.p)
 
-/-- **The reduced dengue system** for `x = (S_H, I_H, I_V)`: with `a` the effective human
+/-- **The effective-rate dengue system** for `x = (S_H, I_H, I_V)`, the source's modified system
+(5.43), obtained from its reduced fractional system (4.8) by replacing each tempered derivative
+by its effective rate (5.42): with `a` the effective human
 infection rate, `r` the effective recovery rate and `c` the effective vector infection rate,
 
 `S_H' = μ_H N_H - a S_H I_V - μ_H S_H`,
@@ -141,7 +146,8 @@ def diseaseFree : Fin 3 → ℝ := ![P.NH, 0, 0]
 def attractingRegion : Set (Fin 3 → ℝ) :=
   {x | (∀ i, 0 ≤ x i) ∧ x 0 + x 1 ≤ P.NH ∧ x 2 ≤ P.PiV / P.μV}
 
-/-- The interior of the region `T`: `S_H, I_H, I_V > 0`, `S_H + I_H < N_H`, `I_V < Π_V / μ_V`. -/
+/-- The topological interior of the region `T`, which the source's (4.9) calls the interior of `T`:
+`S_H, I_H, I_V > 0`, `S_H + I_H < N_H`, `I_V < Π_V / μ_V`. -/
 def interiorRegion : Set (Fin 3 → ℝ) :=
   {x | (∀ i, 0 < x i) ∧ x 0 + x 1 < P.NH ∧ x 2 < P.PiV / P.μV}
 
@@ -173,43 +179,47 @@ def IsGloballyAsymptoticallyStableOn {E : Type*} [NormedAddCommGroup E] [NormedS
   ∀ x : ℝ → E, IsForwardSolution f x → x 0 ∈ A → Tendsto x atTop (𝓝 xs)
 
 /-- **Local stability of the disease-free equilibrium.** For admissible parameters with
-`R₀ < 1` the disease-free equilibrium `(N_H, 0, 0)` of the reduced system is asymptotically
+`R₀ < 1` the disease-free equilibrium `(N_H, 0, 0)` of the effective-rate system is asymptotically
 stable.
 
-Source: Sk, Bal, Biswas and Sardar, arXiv:2402.11974, Proposition 5.1. -/
+Source: Sk, Bal, Biswas and Sardar, arXiv:2402.11974v2, Proposition 5.1, stated there for the
+fractional model; the proof works with the effective rates (5.42). -/
 theorem_wanted dfe_isAsymptoticallyStable (P : Params) (hP : P.Valid)
     (h : P.reproductionNumber < 1) : IsAsymptoticallyStable P.field P.diseaseFree
 
 /-- **Instability of the disease-free equilibrium.** For admissible parameters with `R₀ > 1`
-the disease-free equilibrium of the reduced system is not Lyapunov stable.
+the disease-free equilibrium of the effective-rate system is not Lyapunov stable.
 
-Source: Sk, Bal, Biswas and Sardar, arXiv:2402.11974, Proposition 5.1. -/
+Source: Sk, Bal, Biswas and Sardar, arXiv:2402.11974v2, Proposition 5.1, stated there for the
+fractional model; the proof works with the effective rates (5.42). -/
 theorem_wanted dfe_not_isLyapunovStable (P : Params) (hP : P.Valid)
     (h : 1 < P.reproductionNumber) : ¬ IsLyapunovStable P.field P.diseaseFree
 
 /-- **Global stability of the disease-free equilibrium.** For admissible parameters with
 `R₀ < 1` the disease-free equilibrium is globally asymptotically stable on the region `T`.
 
-Source: Sk, Bal, Biswas and Sardar, arXiv:2402.11974, Proposition 5.2. -/
+Source: Sk, Bal, Biswas and Sardar, arXiv:2402.11974v2, Proposition 5.2, stated there for the
+fractional model; the proof works with the modified system (5.43). -/
 theorem_wanted dfe_isGloballyAsymptoticallyStableOn (P : Params) (hP : P.Valid)
     (h : P.reproductionNumber < 1) :
     IsGloballyAsymptoticallyStableOn P.field P.attractingRegion P.diseaseFree
 
-/-- **Existence of an endemic equilibrium.** For admissible parameters, the reduced system has
-an equilibrium with all three coordinates positive if and only if `R₀ > 1`, and then it is
-unique.
+/-- **Existence of an endemic equilibrium.** For admissible parameters, the effective-rate
+system has an equilibrium with all three coordinates positive if and only if `R₀ > 1`;
+`positive_equilibrium_eq` gives its uniqueness.
 
-Source: Sk, Bal, Biswas and Sardar, arXiv:2402.11974, Section 5.4, Eq. (5.23) and the
-paragraph after it. -/
+Source: Sk, Bal, Biswas and Sardar, arXiv:2402.11974v2, Section 5.4, Eq. (5.23) and the
+paragraph after it, for the effective rates (5.42). -/
 theorem_wanted exists_positive_equilibrium_iff (P : Params) (hP : P.Valid) :
     (∃ x : Fin 3 → ℝ, (∀ i, 0 < x i) ∧ P.field x = 0) ↔ 1 < P.reproductionNumber
 
 /-- **Uniqueness and closed form of the endemic equilibrium.** For admissible parameters with
-`R₀ > 1`, every equilibrium of the reduced system with all three coordinates positive has
+`R₀ > 1`, every equilibrium of the effective-rate system with all three coordinates positive has
 `I_V = μ_H (R₀² - 1) / A`, with `A` the constant `Params.endemicConstant`, and any two such
 equilibria are equal.
 
-Source: Sk, Bal, Biswas and Sardar, arXiv:2402.11974, Section 5.4, Eqs. (5.22)–(5.24). -/
+Source: Sk, Bal, Biswas and Sardar, arXiv:2402.11974v2, Section 5.4, Eqs. (5.22)–(5.24), for
+the effective rates (5.42). -/
 theorem_wanted positive_equilibrium_eq (P : Params) (hP : P.Valid)
     (h : 1 < P.reproductionNumber) :
     (∀ x : Fin 3 → ℝ, (∀ i, 0 < x i) → P.field x = 0 →
@@ -217,18 +227,20 @@ theorem_wanted positive_equilibrium_eq (P : Params) (hP : P.Valid)
     ∀ x y : Fin 3 → ℝ, (∀ i, 0 < x i) → P.field x = 0 → (∀ i, 0 < y i) → P.field y = 0 → x = y
 
 /-- **Local stability of the endemic equilibrium.** For admissible parameters with `R₀ > 1`,
-every equilibrium of the reduced system with positive coordinates is asymptotically stable.
+every equilibrium of the effective-rate system with positive coordinates is asymptotically stable.
 
-Source: Sk, Bal, Biswas and Sardar, arXiv:2402.11974, Proposition 5.3. -/
+Source: Sk, Bal, Biswas and Sardar, arXiv:2402.11974v2, Proposition 5.3, stated there for the
+fractional model; the proof works with the effective rates (5.42). -/
 theorem_wanted endemic_isAsymptoticallyStable (P : Params) (hP : P.Valid)
     (h : 1 < P.reproductionNumber) :
     ∀ x : Fin 3 → ℝ, (∀ i, 0 < x i) → P.field x = 0 → IsAsymptoticallyStable P.field x
 
 /-- **Global stability of the endemic equilibrium.** For admissible parameters with `R₀ > 1`,
-every equilibrium of the reduced system with positive coordinates is globally asymptotically
+every equilibrium of the effective-rate system with positive coordinates is globally asymptotically
 stable on the interior of the region `T`.
 
-Source: Sk, Bal, Biswas and Sardar, arXiv:2402.11974, Proposition 5.4. -/
+Source: Sk, Bal, Biswas and Sardar, arXiv:2402.11974v2, Proposition 5.4, stated there for the
+fractional model; the proof works with the modified system (5.43). -/
 theorem_wanted endemic_isGloballyAsymptoticallyStableOn (P : Params) (hP : P.Valid)
     (h : 1 < P.reproductionNumber) :
     ∀ x : Fin 3 → ℝ, (∀ i, 0 < x i) → P.field x = 0 →
@@ -238,7 +250,8 @@ namespace Params
 
 variable (P : Params)
 
-/-- The vector field of the controlled reduced system for
+/-- The vector field of the controlled effective-rate system, the source's control system (6.1)
+with the tempered derivatives replaced by the effective rates (5.42), for
 `x = (S_H, I_H, R_H, S_V, I_V)`, with the controls `ψ` (personal protection), `ζ` (larvicide) and
 `κ` (adulticide) and the adulticide mortality coefficient `c_m`: with `a`, `r`, `c` the effective
 rates,
@@ -307,11 +320,12 @@ noncomputable def cost (P : Params) (W : CostWeights) (T : ℝ) (ψ ζ κ : ℝ 
 /-- **Existence of an optimal control.** Let the parameters and the weights be admissible, let
 `c_m > 0`, `T > 0` and let the initial state `x₀` of `(S_H, I_H, R_H, S_V, I_V)` be nonnegative.
 Among all triples of controls `(ψ, ζ, κ)` on `[0, T]` with values in `[0, 1]`, together with the
-states of the controlled reduced system that they produce, there is an admissible pair whose
+states of the controlled effective-rate system that they produce, there is an admissible pair whose
 cost is at most the cost of every admissible pair.
 
-Source: Sk, Bal, Biswas and Sardar, arXiv:2402.11974, Section 6, Eqs. (6.1)–(6.4) and
-Theorem 6.1. -/
+Source: Sk, Bal, Biswas and Sardar, arXiv:2402.11974v2, Section 6, Eqs. (6.1)–(6.4) and
+Theorem 6.1, stated there for the fractional control system (6.1); this statement is for (6.1)
+with the tempered derivatives replaced by the effective rates (5.42). -/
 theorem_wanted exists_optimal_control (P : Params) (hP : P.Valid) (W : CostWeights)
     (hW : W.Valid) (cm T : ℝ) (hcm : 0 < cm) (hT : 0 < T) (x₀ : Fin 5 → ℝ)
     (hx₀ : ∀ i, 0 ≤ x₀ i) :
