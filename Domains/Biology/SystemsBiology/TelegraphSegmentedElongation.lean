@@ -639,12 +639,76 @@ theorem stoichiometry_noise (L : ℕ) (x : ℕ → ℝ) (i j : Fin (L + 2)) :
   rcases i with ⟨i, hi⟩
   rcases j with ⟨j, hj⟩
   cases i <;> cases j <;>
-    simp [intensity, stoichiometry, noiseAt, shot, loss, g0, g2, Fin.lt_def]
+    simp [intensity, stoichiometry, noiseAt, shot, loss, g0, g2, -Fin.val_pos_iff]
   all_goals try split_ifs
   all_goals try omega
   all_goals subst_vars
-  all_goals simp_all [g0, g2, Fin.lt_def]
+  all_goals simp_all [g2, -Fin.val_pos_iff]
   all_goals ring
+
+/-- **Jacobian of the mean drift.** In row `i`, the diagonal is `-loss i` and the entry at the
+predecessor is `gain i`. Truncated natural subtraction at the promoter selects the promoter
+itself, but the gain there is zero. All other entries are zero.
+
+Sources: Filatova, Popović and Grima (2021), §2.2, Eq. (6). -/
+noncomputable def jacobian (L : ℕ) : Matrix (Fin (L + 2)) (Fin (L + 2)) ℝ :=
+  Matrix.of fun i j => (if j = ⟨i.val - 1, by have := i.isLt; omega⟩ then P.gain i.val else 0) -
+    (if j = i then P.loss L i.val else 0)
+
+private theorem jac_row {L : ℕ} (i : Fin (L + 2)) (v : Fin (L + 2) → ℝ) :
+    (∑ j, P.jacobian L i j * v j) =
+      P.gain i.val * v ⟨i.val - 1, by have := i.isLt; omega⟩ - P.loss L i.val * v i := by
+  simp [jacobian, sub_mul, ite_mul, sum_sub_distrib]
+
+/-- **The exact Lyapunov equation has precisely the stated covariance matrix as its solution.**
+For a positive number `L` of segments, a square real matrix `C` of size `L+2` satisfies
+`J C + C Jᵀ + S diag(f) Sᵀ = 0`, where `f` is the vector of reaction intensities at the
+stationary mean profile and `S` and `J` are the given stoichiometry and Jacobian, if and only if
+it equals the explicit covariance profile entry by entry. Symmetry is not a hypothesis.
+
+Sources: Filatova, Popović and Grima (2021), Proposition 2, Eqs. (4)–(7) and Appendix B. -/
+theorem lyapunov_iff {L : ℕ} (hL : 0 < L) (C : Matrix (Fin (L + 2)) (Fin (L + 2)) ℝ) :
+    let J := P.jacobian L
+    let S := stoichiometry L
+    let D := S * Matrix.diagonal (P.intensity L (P.profile L)) * S.transpose
+    J * C + C * J.transpose + D = 0 ↔ C = Matrix.of fun i j => P.covProfile L i.val j.val := by
+  let E (a b : ℕ) := if ha : a < L + 2 then
+    if hb : b < L + 2 then C ⟨a, ha⟩ ⟨b, hb⟩ else 0 else 0
+  have hc (i j : Fin (L + 2)) : C i j = E i.val j.val := by simp [E, i.isLt, j.isLt]
+  let J := P.jacobian L
+  let S := stoichiometry L
+  let D := S * Matrix.diagonal (P.intensity L (P.profile L)) * S.transpose
+  have entry (i j : Fin (L + 2)) : (J * C + C * J.transpose + D) i j =
+      P.gain i.val * E (i.val - 1) j.val + P.gain j.val * E i.val (j.val - 1) +
+      P.jumpNoise L i.val j.val - (P.loss L i.val + P.loss L j.val) * E i.val j.val := by
+    change (J * C) i j + (C * J.transpose) i j + D i j = _
+    simp only [J, Matrix.mul_apply, Matrix.transpose_apply]
+    rw [show (∑ k, C i k * P.jacobian L j k) = ∑ k, P.jacobian L j k * C i k from
+      sum_congr rfl fun k _ => mul_comm .., P.jac_row, P.jac_row]
+    rw [show D i j = P.jumpNoise L i.val j.val from P.stoichiometry_noise ..]
+    simp_rw [hc]
+    ring
+  constructor
+  · intro h
+    have b := (P.balance_iff_covProfile hL E).1 (by
+      intro i j hi hj
+      let a : Fin (L + 2) := ⟨i, by omega⟩
+      let b : Fin (L + 2) := ⟨j, by omega⟩
+      have e := entry a b
+      change J * C + C * J.transpose + D = 0 at h
+      rw [h, Matrix.zero_apply] at e
+      exact (sub_eq_zero.mp e.symm).symm)
+    ext i j
+    exact (hc i j).trans (b _ _ (by have := i.isLt; omega) (by have := j.isLt; omega))
+  · rintro rfl
+    ext i j
+    rw [entry]
+    have b := P.cov_balance hL i.val j.val (by have := i.isLt; omega) (by have := j.isLt; omega)
+    have hi := i.isLt
+    have hj := j.isLt
+    simp only [E, dite_eq_left hi, dite_eq_left hj, dite_eq_left (show i.val - 1 < L + 2 by omega),
+      dite_eq_left (show j.val - 1 < L + 2 by omega), Matrix.of_apply, Matrix.zero_apply]
+    linarith only [b]
 
 private theorem quad_jump (L : ℕ) (x : ℕ → ℝ) (i j : Fin (L + 2)) (u v : ℝ) :
     (∑ e, P.intensity L x e * ((u + stoichiometry L i e) * (v + stoichiometry L j e) - u * v)) =
@@ -652,7 +716,7 @@ private theorem quad_jump (L : ℕ) (x : ℕ → ℝ) (i j : Fin (L + 2)) (u v :
   rw [← P.stoichiometry_drift L x i, ← P.stoichiometry_drift L x j, ← P.stoichiometry_noise L x i j,
     Matrix.mul_apply]
   simp only [Matrix.mul_diagonal, Matrix.transpose_apply, Matrix.mulVec_apply, dotProduct,
-    mul_sum, ← sum_add_distrib]
+    Matrix.row, mul_sum, ← sum_add_distrib]
   apply sum_congr rfl
   intro e _
   ring
