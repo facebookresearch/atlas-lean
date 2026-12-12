@@ -20,18 +20,19 @@ noncomputable section
 
 variable (F : FrameTheory 1)
 
-local notation "U₁" => (@scalingParameterTheory F).units
-local notation "σ₁" => (@scalingParameterTheory F).action.smul
-
 -- The inverse point dictionary realizes any prescribed unit in the actual matrix entry.
 example (S : ComplexScheme) (u : Γ(S.left, ⊤)ˣ) :
-    ((U₁ S).symm u).left.appTop.hom (coordinate 1 0 0) = u.val := by
+    let T := @scalingParameterTheory F
+    ((T.units S).symm u).left.appTop.hom (coordinate 1 0 0) = u.val := by
+  dsimp only
   rw [(@scalingParameterTheory F).coordinate, Equiv.apply_symm_apply]
 
 -- Scaling by a unit and then its inverse recovers the original parameter section.
 example (S : ComplexScheme) (u : Γ(S.left, ⊤)ˣ) (t : S ⟶ parameterLine) :
-    (lift ((U₁ S).symm u⁻¹) (lift ((U₁ S).symm u) t ≫ σ₁) ≫ σ₁).left.appTop.hom
-      parameterCoordinate = t.left.appTop.hom parameterCoordinate := by
+    let T := @scalingParameterTheory F
+    (lift ((T.units S).symm u⁻¹) (lift ((T.units S).symm u) t ≫ T.action.smul) ≫
+      T.action.smul).left.appTop.hom parameterCoordinate = t.left.appTop.hom parameterCoordinate := by
+  dsimp only
   rw [(@scalingParameterTheory F).multiply, (@scalingParameterTheory F).multiply,
     Equiv.apply_symm_apply, Equiv.apply_symm_apply]
   simp [← mul_assoc]
