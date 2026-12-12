@@ -47,3 +47,30 @@ example {J : Type*} [Fintype J] (H : Bool → J → Bool) :
   apply eq_univ_of_card
   simpa using (topUp_spec H (a := {false}) (b := {true}) (M := 2)
     (by decide) (by decide) (by decide)).2
+
+-- Only the second copy of the other individual matches the target's second word.
+private def window (p : Fin 2 × Bool) (j : Fin 2) : Bool :=
+  if p.1 = 0 then p.2 else p.2 || decide (j = 0)
+
+example : divisiveConditioningHaplotypes window 4 (by decide) (by decide) 0 ∅ 1 = {(1, true)} := by
+  let T := divisiveTable window univ 4 (by decide) (by decide)
+  change conditioningSet window T 0 ∅ 1 = _
+  have hfull (b : Bool) : (T.row (0, b)).2 = univ :=
+    eq_univ_of_card ((T.valid (0, b) (mem_univ _)).2.2.2.2.trans (by decide))
+  have he : candidates T 0 ∅ = {(1, false), (1, true)} := by
+    unfold candidates
+    rw [hfull, hfull]
+    decide
+  obtain ⟨hsub, hc, hr⟩ := conditioningSet_spec window T 0 ∅ 1
+  rw [he] at hsub hc hr
+  obtain ⟨p, hp⟩ := card_eq_one.mp (hc.trans (by decide))
+  rw [hp] at hsub hr ⊢
+  have hm := hsub (mem_singleton_self p)
+  simp only [mem_insert, mem_singleton] at hm
+  rcases hm with rfl | rfl
+  · have h := hr (1, false) (by simp) (1, true) (by simp) (by simp)
+    exact False.elim ((by decide : ¬ min (hammingDist (window (1, false)) (window (0, false)))
+      (hammingDist (window (1, false)) (window (0, true))) ≤
+      min (hammingDist (window (1, true)) (window (0, false)))
+        (hammingDist (window (1, true)) (window (0, true)))) h)
+  · rfl

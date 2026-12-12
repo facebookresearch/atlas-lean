@@ -11,6 +11,7 @@ module
 public import CSLibExt.MachineLearning.KMeans
 public import MathlibExt.InformationTheory.HammingCubeEuclidean
 public import MathlibExt.Order.LowestScores
+public import Mathlib.Data.Nat.Log
 import Mathlib.Tactic.Linarith
 
 /-!
@@ -33,15 +34,14 @@ namespace DivisiveHaplotypes
 
 open Finset HammingCube Cslib.MachineLearning.KMeans
 
-variable {I J : Type*} [DecidableEq I] [Fintype J]
-
 /-- Given a panel of binary words indexed by `I` on finitely many sites, a finite node `s`,
 left members `a ⊆ s` and centers `u,v`, sum the squared Euclidean residuals on `a` about `u`
 and on `s ∖ a` about `v`. As a formula this is also defined without `a ⊆ s`.
 Sources:
 O'Connell et al., Online Methods, “Divisive K-Means clustering to partition the data”,
 https://doi.org/10.1038/ng.3583. -/
-noncomputable def twoMeansCost (H : I → J → Bool) (s a : Finset I)
+noncomputable def twoMeansCost {I J : Type*} [DecidableEq I] [Fintype J]
+    (H : I → J → Bool) (s a : Finset I)
     (u v : EuclideanSpace ℝ J) : ℝ :=
   (∑ i ∈ a, ‖vertex (H i) - u‖ ^ 2) + ∑ i ∈ s \ a, ‖vertex (H i) - v‖ ^ 2
 
@@ -51,7 +51,8 @@ of each class times the squared displacement of its center. An empty class contr
 Sources:
 Derived here using the centroid identity for the objective in O'Connell et al.,
 Online Methods, https://doi.org/10.1038/ng.3583. -/
-theorem twoMeansCost_eq_variance_add (H : I → J → Bool) (s a : Finset I)
+theorem twoMeansCost_eq_variance_add {I J : Type*} [DecidableEq I] [Fintype J]
+    (H : I → J → Bool) (s a : Finset I)
     (u v : EuclideanSpace ℝ J) :
     let X := fun i => vertex (H i)
     let b := s \ a
@@ -62,8 +63,7 @@ theorem twoMeansCost_eq_variance_add (H : I → J → Bool) (s a : Finset I)
   linarith only [sum_sq_eq (fun i => vertex (H i)) a u,
     sum_sq_eq (fun i => vertex (H i)) (s \ a) v]
 
-omit [DecidableEq I] in
-private theorem exists_nearer {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+private theorem exists_nearer {I E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     (X : I → E) {a : Finset I} (ha : a.Nonempty) {v : E} (hv : centroid X a ≠ v) :
     ∃ i ∈ a, ‖X i - centroid X a‖ < ‖X i - v‖ := by
   by_contra! h
@@ -73,9 +73,11 @@ private theorem exists_nearer {E : Type*} [NormedAddCommGroup E] [InnerProductSp
     mul_pos (Nat.cast_pos.mpr ha.card_pos) (sq_pos_of_pos (norm_pos_iff.mpr (sub_ne_zero.mpr hv)))
   linarith only [hl, hp, sum_sq_eq X a v]
 
-private abbrev Proper (s : Finset I) := {a : Finset I // a ⊆ s ∧ a.Nonempty ∧ (s \ a).Nonempty}
+private abbrev Proper {I : Type*} [DecidableEq I] (s : Finset I) :=
+  {a : Finset I // a ⊆ s ∧ a.Nonempty ∧ (s \ a).Nonempty}
 
-private noncomputable def round (H : I → J → Bool) (s : Finset I) (a : Proper s) : Proper s := by
+private noncomputable def round {I J : Type*} [DecidableEq I] [Fintype J]
+    (H : I → J → Bool) (s : Finset I) (a : Proper s) : Proper s := by
   classical
   let X := fun i => vertex (H i)
   let u := centroid X a.val
@@ -95,7 +97,8 @@ private noncomputable def round (H : I → J → Bool) (s : Finset I) (a : Prope
       obtain ⟨his, hia⟩ := mem_sdiff.mp hi
       exact ⟨i, mem_sdiff.mpr ⟨his, by simpa [left, his, hia] using hlt.asymm⟩⟩
 
-private noncomputable def rounds (H : I → J → Bool) (s : Finset I) : ℕ → Proper s → Proper s
+private noncomputable def rounds {I J : Type*} [DecidableEq I] [Fintype J]
+    (H : I → J → Bool) (s : Finset I) : ℕ → Proper s → Proper s
   | 0, a => a
   | t + 1, a =>
     let b := round H s a
@@ -108,21 +111,24 @@ rounds. Return the left child, a nonempty subset with nonempty complement in `s`
 Sources:
 O'Connell et al., Online Methods and Supplementary Algorithm 1,
 https://doi.org/10.1038/ng.3583; singleton initialization and tie convention specified here. -/
-@[no_expose] noncomputable def splitLeft (H : I → J → Bool) (s : Finset I) (hs : 2 ≤ s.card) :
+@[no_expose] noncomputable def splitLeft {I J : Type*} [DecidableEq I] [Fintype J]
+    (H : I → J → Bool) (s : Finset I) (hs : 2 ≤ s.card) :
     {a : Finset I // a ⊆ s ∧ a.Nonempty ∧ (s \ a).Nonempty} := by
   classical
   have hn : s.Nonempty := card_pos.mp (by omega)
   let i := hn.choose
   have hi : i ∈ s := hn.choose_spec
   exact rounds H s 10 ⟨{i}, singleton_subset_iff.mpr hi, singleton_nonempty _,
-    sdiff_nonempty_of_card_lt_card (by simpa using hs : ({i} : Finset I).card < s.card)⟩
+    sdiff_nonempty_of_card_lt_card (by simpa only [card_singleton] using
+      (show 1 < s.card by omega) : ({i} : Finset I).card < s.card)⟩
 
 /-- Both children of a ten-round divisive split of a finite node with at least two binary
 words have strictly smaller cardinality than the node: its cardinality is a termination measure.
 Sources:
 Derived here for O'Connell et al., Supplementary Algorithm 1,
 https://doi.org/10.1038/ng.3583. -/
-theorem splitLeft_card_lt (H : I → J → Bool) (s : Finset I) (hs : 2 ≤ s.card) :
+theorem splitLeft_card_lt {I J : Type*} [DecidableEq I] [Fintype J]
+    (H : I → J → Bool) (s : Finset I) (hs : 2 ≤ s.card) :
     let a := (splitLeft H s hs).val
     a.card < s.card ∧ (s \ a).card < s.card := by
   let a := splitLeft H s hs
@@ -138,7 +144,8 @@ vectors. At a cutoff tie take only as many as needed; if `|a| ≥ M` add none.
 Sources:
 O'Connell et al., Supplementary Note, Algorithm 1 (`terminate`),
 https://doi.org/10.1038/ng.3583; ties resolved to implement the Online Methods' exact quota. -/
-noncomputable def topUp (H : I → J → Bool) (a b : Finset I) (M : ℕ) : Finset I :=
+noncomputable def topUp {I J : Type*} [DecidableEq I] [Fintype J]
+    (H : I → J → Bool) (a b : Finset I) (M : ℕ) : Finset I :=
   a ∪ b.lowestScores (fun i => ‖vertex (H i) - centroid (fun j => vertex (H j)) a‖) (M - a.card)
 
 /-- If the finite leaf and sibling are disjoint, the leaf has at most `M` members and their
@@ -146,7 +153,8 @@ combined size is at least `M`, the topped-up set contains the leaf and has exact
 Sources:
 Derived here for the fixed-size convention in O'Connell et al., Online Methods and
 Supplementary Algorithm 1, https://doi.org/10.1038/ng.3583. -/
-theorem topUp_spec (H : I → J → Bool) {a b : Finset I} {M : ℕ} (hd : Disjoint a b)
+theorem topUp_spec {I J : Type*} [DecidableEq I] [Fintype J]
+    (H : I → J → Bool) {a b : Finset I} {M : ℕ} (hd : Disjoint a b)
     (ha : a.card ≤ M) (hab : M ≤ a.card + b.card) :
     a ⊆ topUp H a b M ∧ (topUp H a b M).card = M := by
   unfold topUp
@@ -177,7 +185,8 @@ Sources:
 O'Connell et al., Supplementary Algorithm 1, https://doi.org/10.1038/ng.3583. -/
   same : ∀ i ∈ s, ∀ j ∈ (row i).1, row j = row i
 
-private def join {s a : Finset I} {M : ℕ} (ha : a ⊆ s) (l : ClusterTable I a M)
+private def join {I : Type*} [DecidableEq I] {s a : Finset I} {M : ℕ} (ha : a ⊆ s)
+    (l : ClusterTable I a M)
     (r : ClusterTable I (s \ a) M) : ClusterTable I s M where
   row i := if i ∈ a then l.row i else r.row i
   valid i hi := by
@@ -198,7 +207,8 @@ private def join {s a : Finset I} {M : ℕ} (ha : a ⊆ s) (l : ClusterTable I a
       rw [ite_eq_right (mem_sdiff.mp ((r.valid i hb).2.1 hj)).2]
       exact r.same i hb j hj
 
-private noncomputable def build (H : I → J → Bool) (M : ℕ) (hM : 2 ≤ M)
+private noncomputable def build {I J : Type*} [DecidableEq I] [Fintype J]
+    (H : I → J → Bool) (M : ℕ) (hM : 2 ≤ M)
     (s b : Finset I) (hd : Disjoint s b) (hsize : M ≤ s.card + b.card) : ClusterTable I s M :=
   if small : s.card < M then
     { row := fun _ => (s, topUp H s b M)
@@ -221,17 +231,18 @@ each index a unique primary leaf and a (possibly overlapping) secondary set of s
 Sources:
 O'Connell et al., Online Methods and Supplementary Algorithm 1,
 https://doi.org/10.1038/ng.3583; ties resolved as in `splitLeft` and `topUp`. -/
-@[no_expose] noncomputable def divisiveTable (H : I → J → Bool) (s : Finset I) (M : ℕ) (hM : 2 ≤ M)
+@[no_expose] noncomputable def divisiveTable {I J : Type*} [DecidableEq I] [Fintype J]
+    (H : I → J → Bool) (s : Finset I) (M : ℕ) (hM : 2 ≤ M)
     (hs : M ≤ s.card) : ClusterTable I s M :=
   build H M hM s ∅ (by simp) (by simpa using hs)
 
-omit [DecidableEq I] in
 /-- For a cluster table on a finite panel, the primary leaves of any two panel members are
 equal or disjoint. The secondary sets need not be disjoint.
 Sources:
 Derived here for O'Connell et al., Online Methods and Supplementary Algorithm 1,
 https://doi.org/10.1038/ng.3583. -/
-theorem ClusterTable.primary_eq_or_disjoint {s : Finset I} {M : ℕ} (T : ClusterTable I s M)
+theorem ClusterTable.primary_eq_or_disjoint {I : Type*} {s : Finset I} {M : ℕ}
+    (T : ClusterTable I s M)
     {i j : I} (hi : i ∈ s) (hj : j ∈ s) :
     (T.row i).1 = (T.row j).1 ∨ Disjoint (T.row i).1 (T.row j).1 := by
   classical
@@ -281,7 +292,8 @@ Ties at the cutoff are broken by the enumeration used by `Finset.lowestScores`.
 Sources:
 O'Connell et al., Online Methods, “Divisive K-Means clustering to partition the data”,
 https://doi.org/10.1038/ng.3583. -/
-noncomputable def conditioningSet {n M : ℕ} (H : Fin n × Bool → J → Bool)
+noncomputable def conditioningSet {J : Type*} [Fintype J] {n M : ℕ}
+    (H : Fin n × Bool → J → Bool)
     (T : ClusterTable (Fin n × Bool) univ M) (i : Fin n) (ibd : Finset (Fin n)) (K : ℕ) :=
   (candidates T i ibd).lowestScores (fun j =>
     min (hammingDist (H j) (H (i, false))) (hammingDist (H j) (H (i, true)))) K
@@ -292,7 +304,8 @@ Every selected index is eligible and ranks no farther from the target pair than 
 eligible index, including when distances tie.
 Sources:
 Derived here for O'Connell et al., Online Methods, https://doi.org/10.1038/ng.3583. -/
-theorem conditioningSet_spec {n M : ℕ} (H : Fin n × Bool → J → Bool)
+theorem conditioningSet_spec {J : Type*} [Fintype J] {n M : ℕ}
+    (H : Fin n × Bool → J → Bool)
     (T : ClusterTable (Fin n × Bool) univ M) (i : Fin n) (ibd : Finset (Fin n)) (K : ℕ) :
     let S := conditioningSet H T i ibd K
     let E := candidates T i ibd
@@ -309,5 +322,50 @@ https://doi.org/10.1038/ng.3583; finite-level identity derived here. -/
 theorem balancedLevelWork (N L D : ℕ) :
     (∑ d ∈ range D, (2 : ℝ) ^ d * (4 * N * L / (2 : ℝ) ^ d)) = 4 * N * L * D := by
   simp [mul_div_cancel₀, mul_comm, mul_left_comm]
+
+/-- **Divisive two-means selection of conditioning haplotypes.** For a panel of `n`
+diploid individuals' binary words at finitely many sites, a cluster size `2 ≤ M ≤ 2n`,
+individual `i`, regional IBD2 exclusions and quota `K`, construct the primary and secondary
+clusters on this very panel, then select from the two secondary clusters of `i`. Exclude the
+target and IBD2 individuals, and retain up to `K` indices by minimum Hamming distance to either
+copy. Splits use at most ten Euclidean Lloyd rounds; top-up takes the nearest sibling donors
+with a fixed-size cutoff. Identical sequences at different indices are not identified.
+Sources:
+O'Connell et al., *Haplotype estimation for biobank-scale data sets*, Online Methods and
+Supplementary Algorithm 1, https://doi.org/10.1038/ng.3583. -/
+noncomputable def divisiveConditioningHaplotypes {J : Type*} [Fintype J] {n : ℕ}
+    (H : Fin n × Bool → J → Bool) (M : ℕ) (hM : 2 ≤ M) (hs : M ≤ n * 2) (i : Fin n)
+    (ibd : Finset (Fin n)) (K : ℕ) : Finset (Fin n × Bool) :=
+  conditioningSet H (divisiveTable H univ M hM (by simpa using hs)) i ibd K
+
+/-- In the integer halving model, for `0 < M ≤ N` and any depth `d`, the cluster size
+`⌊N/2^d⌋` is strictly below `M` exactly when `d > ⌊log₂(⌊N/M⌋)⌋`. Thus a level at size
+exactly `M` still splits.
+Sources:
+Derived here for the strict stopping rule and balanced approximation of O'Connell et al.,
+Online Methods, https://doi.org/10.1038/ng.3583. -/
+theorem balanced_stop_iff {N M : ℕ} (hM : 0 < M) (hs : M ≤ N) (d : ℕ) :
+    N / 2 ^ d < M ↔ Nat.log 2 (N / M) < d := by
+  rw [Nat.log_lt_iff_lt_pow (by decide : 1 < 2) (Nat.div_pos hs hM).ne',
+    Nat.div_lt_iff_lt_mul (by positivity : 0 < 2 ^ d), Nat.div_lt_iff_lt_mul hM, Nat.mul_comm]
+
+/-- For `N ≥ 2`, fixed window length `L` and threshold `M`, charging `4NL/2^d` per cluster
+at each of `2^d` clusters through level `⌊log₂(⌊N/M⌋)⌋` costs at most `8LN⌊log₂ N⌋`.
+The bound is for the balanced cost model, per Lloyd iteration, not for an arbitrary tree.
+Natural division and logarithm are total, including `M = 0` (not an algorithmic threshold).
+Sources:
+Derived here from O'Connell et al., Online Methods, balanced complexity estimate,
+https://doi.org/10.1038/ng.3583. -/
+theorem balancedWork_le (N L M : ℕ) (hN : 2 ≤ N) :
+    (∑ d ∈ range (Nat.log 2 (N / M) + 1), (2 : ℝ) ^ d * (4 * N * L / (2 : ℝ) ^ d)) ≤
+      8 * L * N * (Nat.log 2 N : ℝ) := by
+  rw [balancedLevelWork]
+  have hp := Nat.log_pos (by decide : 1 < 2) hN
+  have hm := Nat.log_mono_right (b := 2) (Nat.div_le_self N M)
+  have hc : ((Nat.log 2 (N / M) + 1 : ℕ) : ℝ) ≤ 2 * (Nat.log 2 N : ℝ) := by
+    exact_mod_cast (show Nat.log 2 (N / M) + 1 ≤ 2 * Nat.log 2 N by omega)
+  calc
+    _ ≤ (4 * N * L : ℝ) * (2 * (Nat.log 2 N : ℝ)) := mul_le_mul_of_nonneg_left hc (by positivity)
+    _ = _ := by ring
 
 end DivisiveHaplotypes
