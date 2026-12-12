@@ -51,16 +51,16 @@ equations (2.11)–(2.14) of
 with homogeneous Neumann conditions, where `F(s) = (1 + s) ln(1 + s) + (1 - s) ln(1 - s) - c₀ s²`.
 Then:
 
-1. (Theorem 2.1) For every `M > 0` there are `K₁` and `δ₀ ∈ (0, 1)` such that for every
-   `u ∈ L^∞(Q)` with `‖u‖_{L^∞(Q)} ≤ M` a solution exists, any two agree almost everywhere in `Q`
-   in `φ`, `μ` and `σ`, and every solution satisfies the stability estimate (2.15) with bound `K₁`
-   (`Model.StateClass` with `K₁`) and the separation property `|φ| ≤ 1 - δ₀` almost everywhere in
-   `Q`.
-2. (Theorem 2.2) For every `M > 0` there is `K₂` such that for all `u₁, u₂ ∈ L^∞(Q)` with
-   `‖uᵢ‖_{L^∞(Q)} ≤ M` and solutions `S₁`, `S₂` for them, the norms (2.17) of `S₁ - S₂` are at
-   most `K₂ ‖u₁ - u₂‖_{L²(Q)}` (`ContDepBound`).
+1. (Theorem 2.1) For every bound `K > 0` (the source's `M`) there are `K₁` and `δ₀ ∈ (0, 1)`
+   such that for every `u ∈ L^∞(Q)` with `‖u‖_{L^∞(Q)} ≤ K` a solution exists, any two agree
+   almost everywhere in `Q` in `φ`, `μ` and `σ`, and every solution satisfies the stability
+   estimate (2.15) with bound `K₁` (`Model.StateClass` with `K₁`) and the separation property
+   `|φ| ≤ 1 - δ₀` almost everywhere in `Q`.
+2. (Theorem 2.2) For every bound `K > 0` (the source's `M`) there is `K₂` such that for all
+   `u₁, u₂ ∈ L^∞(Q)` with `‖uᵢ‖_{L^∞(Q)} ≤ K` and solutions `S₁`, `S₂` for them, the norms
+   (2.17) of `S₁ - S₂` are at most `K₂ ‖u₁ - u₂‖_{L²(Q)}` (`ContDepBound`).
 
-The constants are chosen before the controls, so they depend only on the model and `M`. Moreover,
+The constants are chosen before the controls, so they depend only on the model and `K`. Moreover,
 for all cost data with `α₁, …, α₅ ≥ 0`, `φ_Q, σ_Q ∈ L²(Q)`, `φ_Ω, σ_Ω ∈ L²(Ω)`
 (`CostData.Assumptions`), cost
 `J = α₁/2 ∫_Q (φ - φ_Q)² + α₂/2 ∫_Ω (φ(T) - φ_Ω)² + α₃/2 ∫_Q (σ - σ_Q)² + α₄/2 ∫_Ω (σ(T) - σ_Ω)²
@@ -71,28 +71,29 @@ admissible set `U_ad = {u ∈ L^∞(Q) : u_min ≤ u ≤ u_max}`:
 3. (Theorem 4.1) Some `u* ∈ U_ad` with a solution `S*` is optimal (`Model.IsOptimal`).
 4. (Lemma 4.2 and Theorem 4.3) For every `u ∈ U_R` (`Model.controlBall`, with
    `R = max(‖u_min‖_∞, ‖u_max‖_∞) + 1`) with solution `S`: for every `h ∈ L^∞(Q)` the linearized
-   system (4.6)–(4.9) (`Model.IsLinearizedSolution`) has a solution `L(h) ∈ 𝒴`, unique almost
-   everywhere in `Q`; there is `C` with `‖L(h)‖_𝒴 ≤ C ‖h‖_{L^∞(Q)}` for all such `h` and `L(h)`;
-   and for every `ε > 0` there is `δ > 0` such that for every `h ∈ L^∞(Q)` with
-   `‖h‖_{L^∞(Q)} < δ`, every solution `Ŝ` for `u + h` and every solution `L(h)`,
-   `‖Ŝ - S - L(h)‖_𝒴 ≤ ε ‖h‖_{L^∞(Q)}` (`YBound` on the differences of the witnesses,
+   system (4.6)–(4.9), with the coefficients (4.5) (`Model.IsLinearizedSolution`), has a solution
+   `L(h) ∈ 𝒴`, unique almost everywhere in `Q`; there is `C` with `‖L(h)‖_𝒴 ≤ C ‖h‖_{L^∞(Q)}`
+   for all such `h` and `L(h)`; and for every `ε > 0` there is `δ > 0` such that for every
+   `h ∈ L^∞(Q)` with `‖h‖_{L^∞(Q)} < δ`, every solution `Ŝ` for `u + h` and every solution
+   `L(h)`, `‖Ŝ - S - L(h)‖_𝒴 ≤ ε ‖h‖_{L^∞(Q)}` (`YBound` on the differences of the witnesses,
    `fieldSub`). That is, the control-to-state map is Fréchet differentiable at `u` from `L^∞(Q)`
    into `𝒴`, its derivative mapping `h` to the solution of the linearized system.
 5. (Theorems 4.4 and 4.5) For every optimal `u* ∈ U_ad` with solution `S*`, the adjoint problem
-   (4.21)–(4.26) (`Model.IsAdjointSolution`) has a solution `(p, q, r)`, unique almost everywhere
-   in `Q`; and for every such solution, `∫_Q (r + α₅ u*)(u - u*) ≥ 0` for every `u ∈ U_ad`, and, if
-   `α₅ > 0`, `u*` is the `L²(Q)` projection of `-r/α₅` onto `U_ad`
-   (`∫_Q (u* + r/α₅)² ≤ ∫_Q (u + r/α₅)²` for every `u ∈ U_ad`) and
-   `u* = max(u_min, min(u_max, -r/α₅))` almost everywhere in `Q`.
+   (4.22)–(4.26), with the coefficients (4.20) and the data (4.21) (`Model.IsAdjointSolution`),
+   has a solution `(p, q, r)`, unique almost everywhere in `Q`; and for every such solution,
+   `∫_Q (r + α₅ u*)(u - u*) ≥ 0` for every `u ∈ U_ad`, and, if `α₅ > 0`, `u*` is the `L²(Q)`
+   projection of `-r/α₅` onto `U_ad` (`∫_Q (u* + r/α₅)² ≤ ∫_Q (u + r/α₅)²` for every
+   `u ∈ U_ad`) and `u* = max(u_min, min(u_max, -r/α₅))` almost everywhere in `Q`.
 
 The source's (4.21) prints the weights of `g₂` and `g₃` swapped; the adjoint problem here follows
 its cost (2.18) and condition (4.19) (`Model.IsAdjointSolution`). The source does not prove the
 pointwise formula for `u*`; it states the projection.
 
 Source: G. Gilardi, A. Signori and J. Sprekels, arXiv:2309.09052v1 (2023), Theorems 2.1 and 2.2
-((2.8)–(2.17)), Theorem 4.1 ((2.23)), Lemma 4.2 and Theorem 4.3 ((4.1)–(4.9)), Theorems 4.4 and
-4.5 ((4.20)–(4.26), (4.49)); published in Discrete Contin. Dyn. Syst. Ser. S 16 (2023),
-3552–3572. -/
+((2.8)–(2.17)), Theorem 4.1 ((2.23)), Lemma 4.2 and Theorem 4.3 (the space `𝒴` (4.1), `U_R` (4.2)
+and the linearized system (4.6)–(4.9) with the coefficients (4.5)), Theorems 4.4 and 4.5 (the
+adjoint problem (4.22)–(4.26) with the coefficients (4.20) and the data (4.21), and (4.49));
+published in Discrete Contin. Dyn. Syst. Ser. S 16 (2023), 3552–3572. -/
 public theorem_wanted wellPosed_and_optimalNutrientControl (M : Model) (hM : M.Assumptions) :
     (∀ K : ℝ, 0 < K → ∃ K₁ : ℝ, ∃ δ₀ ∈ Ioo (0 : ℝ) 1, ∀ u : ℝ × E 2 → ℝ,
       MemLp u ⊤ (volume.restrict M.Q) → eLpNorm u ⊤ (volume.restrict M.Q) ≤ ENNReal.ofReal K →

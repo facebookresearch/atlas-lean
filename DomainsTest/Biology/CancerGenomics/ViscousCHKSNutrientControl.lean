@@ -9,6 +9,10 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Biology.CancerGenomics.ViscousCHKSNutrientControl
+import Mathlib.Analysis.Calculus.ContDiff.Basic
+import Mathlib.Analysis.Calculus.Deriv.Shift
+import Mathlib.Analysis.Convex.PathConnected
+import Mathlib.Analysis.Normed.Module.Convex
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
@@ -20,6 +24,10 @@ import Mathlib.Tactic.Ring
 * Both bounds of a control box are admissible controls, and the cost is nonnegative under
   `CostData.Assumptions`.
 * `fieldSub` subtracts every witness.
+* Non-vacuity. The model on the unit disc with `T = τ = m = 1`, `γ = 0`, `c₀ = 2` and
+  `φ₀ = σ₀ = 0` satisfies `Model.Assumptions`, and the zero state is a solution for the control
+  `u = 0` (`Model.IsSolution`): the hypotheses of the wanted theorem hold together and its
+  solution notion is inhabited. The witness is degenerate: data, control and state are `0`.
 -/
 
 @[expose] public section
@@ -27,8 +35,10 @@ import Mathlib.Tactic.Ring
 namespace DomainsTest.Biology.CancerGenomics.ViscousCHKSNutrientControl
 
 open MeasureTheory Set
+open scoped ENNReal
 open MathlibExt.Analysis.SobolevMorreyWanted.Analysis.SobolevMorreyProblem (E)
-open Domains.Biology.CancerGenomics.MultispeciesCHKS (CylField)
+open Domains.Biology.CancerGenomics.MultispeciesCHKS (CylField IsSmoothBoundedDomain cyl
+  isSmoothBoundedDomain_ball linfL2Norm memSobolev_const memW_const volume_cyl_lt_top)
 open Domains.Biology.CancerGenomics.ViscousCHKSNutrientControl
 
 theorem logPotential_zero (c₀ : ℝ) : logPotential c₀ 0 = 0 := by
@@ -61,5 +71,76 @@ theorem fieldSub_witnesses (w w' : CylField) :
     (fieldSub w w').val = w.val - w'.val ∧ (fieldSub w w').dx = w.dx - w'.dx ∧
       (fieldSub w w').dt = w.dt - w'.dt ∧ (fieldSub w w').dtdx = w.dtdx - w'.dtdx :=
   ⟨rfl, rfl, rfl, rfl⟩
+
+theorem deriv_logPotential_zero (c₀ : ℝ) : deriv (logPotential c₀) 0 = 0 := by
+  have h : (fun r => logPotential c₀ (-r)) = logPotential c₀ := funext (logPotential_neg c₀)
+  have h2 := deriv_comp_neg (f := logPotential c₀) (x := 0)
+  rw [h, neg_zero] at h2
+  linarith
+
+/-- The test model: the unit disc, `T = τ = m = 1`, `γ = 0`, `c₀ = 2` and `φ₀ = σ₀ = 0`. -/
+noncomputable def testModel : Model where
+  Ω := Metric.ball 0 1
+  T := 1
+  τ := 1
+  m := 1
+  γ := fun _ => 0
+  c₀ := 2
+  φ₀ := fun _ => 0
+  σ₀ := fun _ => 0
+
+/-- The zero state `(φ, μ, σ) = (0, 0, 0)`. -/
+noncomputable def zeroState : State where
+  φ := CylField.const 0
+  μ := CylField.const 0
+  σ := CylField.const 0
+
+theorem testModel_assumptions : testModel.Assumptions where
+  domain := isSmoothBoundedDomain_ball 0 one_pos
+  connected := (convex_ball (0 : E 2) 1).isConnected (Metric.nonempty_ball.2 one_pos)
+  T_pos := one_pos
+  τ_pos := one_pos
+  m_pos := one_pos
+  γ_contDiff := contDiff_const
+  γ_sup_lt := ⟨0, one_pos, fun _ => by simp [testModel]⟩
+  fderiv_γ_bounded := ⟨0, fun _ => by simp [testModel]⟩
+  iteratedFDeriv_γ_bounded := ⟨0, fun _ => by
+    simp [testModel, iteratedFDeriv_const_of_ne (n := 2) two_ne_zero]⟩
+  c₀_gt := by norm_num [testModel]
+  φ₀_memH3 := memSobolev_const Metric.isBounded_ball 3 2 0
+  φ₀_memW := memW_const Metric.isBounded_ball 0
+  φ₀_lt_one := by simp [testModel]
+  σ₀_memV := memSobolev_const Metric.isBounded_ball 1 2 0
+  σ₀_memLinfty := MemLp.zero'
+  σ₀_nonneg := ae_of_all _ fun _ => le_rfl
+
+theorem linfL2Norm_zero (Ω : Set (E 2)) (T : ℝ) : linfL2Norm Ω T (fun _ => 0) = 0 := by
+  simpa [linfL2Norm] using
+    (essSup_const_bot : essSup (fun _ : ℝ => (⊥ : ℝ≥0∞)) (volume.restrict (Ioo 0 T)) = ⊥)
+
+theorem zeroState_isSolution : testModel.IsSolution (fun _ => 0) zeroState := by
+  have hΩ : Bornology.IsBounded testModel.Ω := Metric.isBounded_ball
+  have : IsFiniteMeasure (volume.restrict (cyl testModel.Ω testModel.T)) :=
+    isFiniteMeasure_restrict.2 (volume_cyl_lt_top hΩ _).ne
+  have hlinf : LinfL2Bound testModel.Ω testModel.T ⊤ (fun _ => 0) :=
+    ⟨aestronglyMeasurable_const, by simp [linfL2Norm_zero], le_top⟩
+  refine ⟨⟨?_, ?_, ?_⟩, ?_, ae_of_all _ fun _ => le_rfl, ?_⟩
+  · exact ⟨CylField.const_hasSpaceDerivs 3 0, CylField.const_spaceLinfL2 hΩ 3 0,
+      CylField.const_neumannOn 0, CylField.const_spaceLp hΩ 2 2 0,
+      CylField.const_hasTimeDeriv hΩ 0, CylField.const_timeSpaceL2 hΩ 2 0,
+      fun _ _ => by simp [dtField, zeroState, CylField.const], hlinf, fun _ _ => hlinf⟩
+  · exact ⟨CylField.const_hasSpaceDerivs 2 0, CylField.const_spaceLinfL2 hΩ 2 0,
+      CylField.const_neumannOn 0⟩
+  · refine ⟨CylField.const_hasTimeDeriv hΩ 0, ⟨MemLp.zero', le_top⟩, ?_,
+      CylField.const_hasSpaceDerivs 2 0, CylField.const_spaceLp hΩ 2 2 0,
+      CylField.const_neumannOn 0, MemLp.zero', le_top⟩
+    intro m _ t _
+    simp only [zeroState, CylField.const, ite_self, sub_self]
+    exact ⟨MemLp.zero', le_top, by simpa using tendsto_const_nhds⟩
+  · simp [zeroState, CylField.const]
+  · intro v Dv _
+    refine ae_of_all _ fun t => ?_
+    simp [zeroState, testModel, CylField.const, CylField.gradDot, Model.F,
+      deriv_logPotential_zero]
 
 end DomainsTest.Biology.CancerGenomics.ViscousCHKSNutrientControl

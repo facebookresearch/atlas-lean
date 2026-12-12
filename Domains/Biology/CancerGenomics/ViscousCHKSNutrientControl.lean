@@ -36,8 +36,9 @@ with homogeneous Neumann conditions, initial data `φ₀`, `σ₀`, and the loga
   `Model.controlBall`: the cost (2.18), the hypotheses (2.19), (2.20) and (2.22), the set `U_ad` of
   (2.21), the control problem (2.23) and the set `U_R` of (4.2);
 * `YBound` and `Model.IsLinearizedSolution`: the norm of the space `𝒴` of (4.1) and the linearized
-  system (4.6)–(4.9);
-* `Adjoint` and `Model.IsAdjointSolution`: the adjoint problem (4.21)–(4.26).
+  system (4.6)–(4.9), with the coefficients (4.5);
+* `Adjoint` and `Model.IsAdjointSolution`: the adjoint problem (4.22)–(4.26), with the coefficients
+  (4.20) and the data (4.21).
 
 ## Conventions
 
@@ -65,8 +66,10 @@ with homogeneous Neumann conditions, initial data `φ₀`, `σ₀`, and the loga
   model with logistic source describing tumor growth*, Discrete Contin. Dyn. Syst. Ser. S 16
   (2023), no. 12, 3552–3572, <https://doi.org/10.3934/dcdss.2023123>. Equation and theorem
   numbers refer to the preprint, arXiv:2309.09052v1 (2023): Section 1 (the system (1.6)–(1.10)),
-  Section 2 ((2.1)–(2.23), Theorems 2.1 and 2.2) and Section 4 ((4.1)–(4.9), Lemma 4.2,
-  Theorem 4.3, (4.19)–(4.26)).
+  Section 2 ((2.1)–(2.23), Theorems 2.1 and 2.2) and Section 4 (the space `𝒴` (4.1), `U_R` (4.2),
+  the linearized system (4.6)–(4.9) with the coefficients (4.5), Lemma 4.2, Theorem 4.3, the
+  condition (4.19), and the adjoint problem (4.22)–(4.26) with the coefficients (4.20) and the data
+  (4.21)).
 -/
 
 @[expose] public section
@@ -567,7 +570,8 @@ noncomputable def lam (S : State) (z : ℝ × E 2) : ℝ := iteratedDeriv 2 M.F 
   `-∫_Q ζ ∂ₜϑ + ∫_Q ∇ζ · ∇ϑ - ∫_Q (ζ ∇φ · ∇ϑ + σ ∇ψ · ∇ϑ) = ∫_Q (ζ - 2σζ + h) ϑ`.
 This weak form is (4.8)–(4.9) integrated by parts in time.
 
-Source: G. Gilardi, A. Signori and J. Sprekels, arXiv:2309.09052v1 (2023), (4.1) and (4.5)–(4.9). -/
+Source: G. Gilardi, A. Signori and J. Sprekels, arXiv:2309.09052v1 (2023), (4.1), and the
+linearized system (4.6)–(4.9) with the coefficients (4.5). -/
 def IsLinearizedSolution (S : State) (h : ℝ × E 2 → ℝ) (L : State) : Prop :=
   L.φ.HasSpaceDerivs M.Ω M.T 1 ∧ L.φ.SpaceLinfL2 M.Ω M.T 1 ⊤ ∧ L.φ.HasTimeDeriv M.Ω M.T 0 ∧
     L.μ.HasSpaceDerivs M.Ω M.T 1 ∧ L.μ.SpaceLp M.Ω M.T 2 1 ⊤ ∧
@@ -627,7 +631,8 @@ with `λ₁, λ₂, λ` the coefficients `lam₁`, `lam₂`, `lam` at `S`, `g₁
 `g₂ = α₂ (σ* - ς^Q)` and `g₃ = α₃ (φ*(T) - φ^Ω)`, while its cost (2.18) and its condition (4.19)
 give `α₂` to `φ(T)` and `α₃` to `σ`; the weights here follow (2.18) and (4.19).
 
-Source: G. Gilardi, A. Signori and J. Sprekels, arXiv:2309.09052v1 (2023), (2.18), (4.19)–(4.26)
+Source: G. Gilardi, A. Signori and J. Sprekels, arXiv:2309.09052v1 (2023), the adjoint problem
+(4.22)–(4.26) with the coefficients (4.20) and the data (4.21), the weights of (2.18) and (4.19),
 and Theorem 4.4. -/
 def IsAdjointSolution (c : CostData) (S : State) (A : Adjoint) : Prop :=
   A.p.HasSpaceDerivs M.Ω M.T 1 ∧ A.p.SpaceLp M.Ω M.T 2 1 ⊤ ∧
