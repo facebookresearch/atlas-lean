@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Domains.Biology.StatisticalGenetics.GREML
 public import Domains.Biology.PopulationGenetics.LogitLinearMixedModel
 public import Mathlib.Analysis.Real.Sqrt
@@ -21,6 +20,9 @@ Diploid genotypes are centered at twice the allele frequency and scaled by the
 Hardy–Weinberg standard deviation. SNP weights are supplied: the qualitative LD rule
 down-weights redundant markers in high-LD regions and up-weights markers in low-LD regions.
 It specifies no unique algorithm for computing these weights.
+
+The declarations keep the full names under which they were stated with the wanted definition
+`ldakGRM`, so their pages stay linked.
 -/
 
 @[expose] public section
@@ -84,7 +86,8 @@ L. M. Evans, R. Tahmasbi, S. I. Vrieze, et al., "Comparison of methods that use 
 genome data to estimate the heritability and genetic architecture of complex traits",
 Nature Genetics 50 (2018), https://doi.org/10.1038/s41588-018-0108-x,
 Online Methods, "Single- and multi-component LD-Adjusted Kinships (LDAK-SC and LDAK-MS)". -/
-def_wanted ldakGRM {N M : ℕ} (x : Matrix (Fin N) (Fin M) ℝ) (p w : Fin M → ℝ)
+@[nolint unusedArguments]
+noncomputable def ldakGRM {N M : ℕ} (x : Matrix (Fin N) (Fin M) ℝ) (p w : Fin M → ℝ)
     (hx : ∀ i k, x i k = 0 ∨ x i k = 1 ∨ x i k = 2)
     (hp : ∀ k, 0 < p k ∧ p k < 1) (hw : ∀ k, 0 ≤ w k) (hwne : ∃ k, w k ≠ 0) :
     {K : Matrix (Fin N) (Fin N) ℝ //
@@ -93,6 +96,17 @@ def_wanted ldakGRM {N M : ℕ} (x : Matrix (Fin N) (Fin M) ℝ) (p w : Fin M →
           (2 * p k * (1 - p k)))) / (∑ k, w k)) ∧
       ((∀ k, w k = 1) →
         K = MathlibExt.Biology.StatisticalGenetics.GREML.grm
-          (Domains.Biology.PopulationGenetics.LogitLinearMixedModel.standardizedGenotype x p))}
+          (Domains.Biology.PopulationGenetics.LogitLinearMixedModel.standardizedGenotype x p))} := by
+  refine ⟨fun i j => (∑ k, w k * ((x i k - 2 * p k) * (x j k - 2 * p k) /
+    (2 * p k * (1 - p k)))) / (∑ k, w k), fun _ _ => rfl, fun h1 => ?_⟩
+  funext i j
+  simp only [h1, one_mul, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
+    mul_one, MathlibExt.Biology.StatisticalGenetics.GREML.grm,
+    Domains.Biology.PopulationGenetics.LogitLinearMixedModel.standardizedGenotype]
+  congr 1
+  refine Finset.sum_congr rfl fun k _ => ?_
+  have hc : 0 ≤ 2 * p k * (1 - p k) :=
+    mul_nonneg (mul_nonneg zero_le_two (hp k).1.le) (sub_nonneg.2 (hp k).2.le)
+  rw [div_mul_div_comm, Real.mul_self_sqrt hc]
 
 end WantedExt.Biology.LDAKWanted
