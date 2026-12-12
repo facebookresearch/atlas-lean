@@ -82,12 +82,13 @@ structure Model (n : ℕ) where
   /-- The profile `σ` of the chemoattractant source. -/
   σ : E n → ℝ
 
-/-- The **setting** of the stationary problem: `Ω` is open, bounded and connected, the constants
-`γ`, `D`, `K`, `χ` are positive, and `R`, `δ` and `σ` are in `L²(Ω)`.
+/-- The **setting** of the stationary problem: `Ω` is a domain (open, bounded and connected), the
+constants `γ`, `D`, `K`, `χ` are positive, and `R`, `δ` and `σ` are in `L²(Ω)`.
 
-Source: Atsou–Khou–Anjuère–Braud–Goudon (2022), Section 2 (the constants `γ`, `χ`, `D` are
-positive); the connectedness of `Ω` and the integrability of `R`, `δ`, `σ` are assumptions added
-here. -/
+Source: Atsou–Khou–Anjuère–Braud–Goudon (2022), Section 1.1 (the constants) and Theorem 2.1 (`R` is
+in `L²`). That `δ` and `σ` are in `L²(Ω)` and that `Ω` is connected are assumptions added here; the
+connectedness is needed for the nondegeneracy (on a disconnected set the source can vanish on a
+component). -/
 def Model.Setting (m : Model n) : Prop :=
   IsOpen m.Ω ∧ Bornology.IsBounded m.Ω ∧ IsConnected m.Ω ∧
     0 < m.γ ∧ 0 < m.D ∧ 0 < m.χ ∧ 0 < m.K ∧
