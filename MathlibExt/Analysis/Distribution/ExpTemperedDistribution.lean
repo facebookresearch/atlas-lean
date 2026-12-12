@@ -42,8 +42,8 @@ tempered distribution $T$ on $\mathbb R$ with
 $T(\varphi)=\int e^x\cos(e^x)\,\varphi(x)\,dx$ for every compactly supported Schwartz function
 $\varphi$.
 
-Source: posed as an exercise in Richard F. Bass, *Real Analysis for Graduate Students*, version
-5.0, Exercise 26.7, p. 413, https://bass.math.uconn.edu/. The proof is derived here. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, Exercise
+26.7, p. 413. -/
 theorem exists_temperedDistribution_exp_mul_cos_exp :
     ∃ T : 𝓢'(ℝ, ℂ), ∀ φ : 𝓢(ℝ, ℂ), HasCompactSupport φ →
       T φ = ∫ x, ((Real.exp x * Real.cos (Real.exp x) : ℝ) : ℂ) * φ x := by
@@ -91,8 +91,8 @@ theorem exists_temperedDistribution_exp_mul_cos_exp :
 $\mathbb R$ with $T(\varphi)=\int e^x\varphi(x)\,dx$ for every compactly supported Schwartz function
 $\varphi$.
 
-Source: posed as an exercise in Richard F. Bass, *Real Analysis for Graduate Students*, version
-5.0, Exercise 26.7, p. 413, https://bass.math.uconn.edu/. The proof is derived here. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, Exercise
+26.7, p. 413. -/
 theorem not_exists_temperedDistribution_exp :
     ¬ ∃ T : 𝓢'(ℝ, ℂ), ∀ φ : 𝓢(ℝ, ℂ), HasCompactSupport φ →
       T φ = ∫ x, ((Real.exp x : ℝ) : ℂ) * φ x := by
