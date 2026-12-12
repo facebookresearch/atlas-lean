@@ -24,7 +24,7 @@ of ridge regression.
 
 * T. Hastie, A. Montanari, S. Rosset and R. J. Tibshirani, *Surprises in high-dimensional
   ridgeless least squares interpolation*, Ann. Statist. 50(2) (2022), 949–986, Section 2.2,
-  Equation (4), <https://doi.org/10.1214/21-AOS2133>.
+  Equation (6), p. 958, <https://doi.org/10.1214/21-AOS2133>.
 -/
 
 @[expose] public section
@@ -47,7 +47,7 @@ Moore–Penrose inverse. For `n, p ≥ 1`, it is the source's estimator
 The definition also covers a zero-dimensional row or parameter space, where the same formula is
 well-defined.
 
-Source: Hastie, Montanari, Rosset and Tibshirani (2022), Section 2.2, Equation (4). -/
+Source: Hastie, Montanari, Rosset and Tibshirani (2022), Section 2.2, Equation (6), p. 958. -/
 def minimumNormEstimator {n p : ℕ} (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ) :
     Fin p → ℝ :=
   X.moorePenrose *ᵥ y
@@ -109,7 +109,7 @@ For `n, p ≥ 1`, this is the source's identity
 `X⁺ y = argmin {‖b‖₂ : b minimizes ‖y - X b‖₂²}`. The hypotheses `_hn` and `_hp` record
 that stated parameter range; their proof terms do not enter the formula.
 
-Source: Hastie, Montanari, Rosset and Tibshirani (2022), Section 2.2, Equation (4). -/
+Source: Hastie, Montanari, Rosset and Tibshirani (2022), Section 2.2, Equation (6), p. 958. -/
 theorem minimumNormEstimator_spec {n p : ℕ} (_hn : 0 < n) (_hp : 0 < p)
     (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ) :
     let bhat := minimumNormEstimator X y
@@ -152,25 +152,29 @@ theorem minimumNormEstimator_spec {n p : ℕ} (_hn : 0 < n) (_hp : 0 < p)
   change b - bhat = 0 at hvzero
   exact sub_eq_zero.mp hvzero
 
-/-- **Ridgeless limits of ridge regression.** As `ε` tends to zero through positive values, both
-`(Xᵀ X + ε I)⁻¹ Xᵀ y` and `Xᵀ (X Xᵀ + ε I)⁻¹ y` converge to the minimum-norm estimator `X⁺ y`.
-Each identity matrix has the size of the Gram matrix to which it is added.
+/-- **Ridgeless limits of ridge regression.** As `ε` tends to zero through positive values, both the
+ridge estimate `(Xᵀ X + ε I)⁻¹ Xᵀ y` and `Xᵀ (X Xᵀ + ε I)⁻¹ y` converge to the minimum-norm
+estimator `X⁺ y`. Each identity matrix has the size of the Gram matrix to which it is added.
 
 For `n, p ≥ 1`, these are the two limits stated on the planned page. The hypotheses `_hn` and
 `_hp` record that stated parameter range; their proof terms do not enter the formulas.
 
-Source: Hastie, Montanari, Rosset and Tibshirani (2022), Sections 1 and 2.2, Equations (4)–(5); the
-second displayed form is their Equation (47). Their ridge objective uses `n * ε`; for `n ≥ 1`, this
-positive reparameterization has the same limit at zero as the page's parameter `ε`. -/
+Source: Hastie, Montanari, Rosset and Tibshirani (2022), the zero-ridge limit in Section 1,
+p. 950; the minimum-norm estimator and ridge objective in Section 2.2, Equations (6)–(7), p. 958;
+and the second displayed ridge form in Section 7.2, Equation (53), p. 978. Their ridge objective
+uses `n * ε`; for `n ≥ 1`, this positive reparameterization has the same limit at zero as the
+page's parameter `ε`. -/
 theorem tendsto_ridgeFormulas_minimumNormEstimator {n p : ℕ} (_hn : 0 < n) (_hp : 0 < p)
     (X : Matrix (Fin n) (Fin p) ℝ) (y : Fin n → ℝ) :
-    Tendsto (fun ε : ℝ => ((Xᵀ * X + ε • 1)⁻¹ * Xᵀ) *ᵥ y) (𝓝[>] 0)
+    Tendsto (fun ε : ℝ => ridgeEstimate X y ε) (𝓝[>] 0)
       (𝓝 (minimumNormEstimator X y)) ∧
     Tendsto (fun ε : ℝ => (Xᵀ * (X * Xᵀ + ε • 1)⁻¹) *ᵥ y) (𝓝[>] 0)
       (𝓝 (minimumNormEstimator X y)) := by
   have hcont : Continuous (fun A : Matrix (Fin p) (Fin n) ℝ => A *ᵥ y) :=
     continuous_id.matrix_mulVec continuous_const
-  exact And.imp (hcont.continuousAt.tendsto.comp ·) (hcont.continuousAt.tendsto.comp ·)
+  have h := And.imp (hcont.continuousAt.tendsto.comp ·) (hcont.continuousAt.tendsto.comp ·)
     X.tendsto_regularized_gram_inverses_moorePenrose
+  refine ⟨h.1.congr fun ε => ?_, h.2⟩
+  simp [ridgeEstimate, Matrix.mulVec_mulVec]
 
 end Cslib.MachineLearning.LeastSquares

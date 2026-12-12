@@ -23,6 +23,13 @@ open Matrix
 private noncomputable def design : Matrix (Fin 2) (Fin 2) ℝ := !![1, 1; 0, 0]
 private noncomputable def response : Fin 2 → ℝ := ![3, 5]
 private noncomputable def firstMinimizer : Fin 2 → ℝ := ![3, 0]
+private noncomputable def designPseudo : Matrix (Fin 2) (Fin 2) ℝ :=
+  !![(1 / 2 : ℝ), 0; (1 / 2 : ℝ), 0]
+
+private theorem designPseudo_isMoorePenrose : IsMoorePenroseInverse design designPseudo := by
+  refine ⟨?_, ?_, ?_, ?_⟩ <;>
+    ext i j <;> fin_cases i <;> fin_cases j <;>
+      norm_num [design, designPseudo, Matrix.mul_apply, Fin.sum_univ_two]
 
 private theorem firstMinimizer_normal :
     designᵀ *ᵥ (design *ᵥ firstMinimizer) = designᵀ *ᵥ response := by
@@ -38,6 +45,16 @@ example :
   have hfirst : firstMinimizer ∈ rssMinimizers design response :=
     rss_le_of_normal firstMinimizer_normal
   exact (minimumNormEstimator_spec (by omega) (by omega) design response).1.2 _ hfirst
+
+-- For the rank-deficient design, the Moore–Penrose estimator splits the fitted coefficient equally
+-- between the two identical columns.
+example : minimumNormEstimator design response = ![(3 / 2 : ℝ), (3 / 2 : ℝ)] := by
+  have hpseudo : designPseudo = design.moorePenrose :=
+    designPseudo_isMoorePenrose.eq_moorePenrose
+  rw [minimumNormEstimator, ← hpseudo]
+  funext i
+  fin_cases i <;>
+    norm_num [designPseudo, response, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
 
 -- The estimator of a zero design is the zero coefficient vector, for every response.
 example (y : Fin 2 → ℝ) :
