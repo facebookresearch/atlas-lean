@@ -13,8 +13,9 @@ public import MathlibExt.Analysis.FlatLittlewood.Cosine.Runs
 /-!
 # The cosine part of the flat Littlewood construction
 
-We prove `exists_cosine_part` (Balister, Bollobás, Morris, Sahasrabudhe and Tiba, Theorem 2.3
-with Lemmas 3.2 and 3.3), using the divided-difference mean value theorem.
+We prove `exists_cosine_part`, a form of Theorem 2.3 with Lemma 3.3 of Balister, Bollobás, Morris,
+Sahasrabudhe and Tiba in which the parameter $G$ is derived here, using the divided-difference
+mean value theorem.
 
 For an odd $t$ with $2^{t+G+13} \le n < 2^{t+G+15}$ and $T = 2^{t+10}$, the cosine polynomial is
 $c(\theta) = \operatorname{Re}(z^T P_t(z) + z^{2T} Q_t(z))$ with $z = e^{2i\theta}$, supported on
@@ -512,10 +513,10 @@ private theorem cosine_data {G n t : ℕ} (hG : 40 ≤ G)
           field_simp; ring
       _ ≤ σ * (η ^ 3 / 128) := by gcongr
 
-/-- **Cosine part (Balister et al., Theorem 2.3 and Lemmas 3.2 and 3.3).** For every $G \ge 40$
-there are $n_0$ and $\delta > 0$ such that for every $n \ge n_0$ there are a set $C$ of even
-frequencies in $[1, 2n]$, signs $e_k = \pm 1$ on all even $k \in [1, 2n]$ and a bad family of at
-most $2^{-G} n$ intervals such that the cosine polynomial
+/-- **Cosine part (a form of Balister et al., Theorem 2.3, with Lemma 3.3; the parameter $G$ is
+derived here).** For every $G \ge 40$ there are $n_0$ and $\delta > 0$ such that for every
+$n \ge n_0$ there are a set $C$ of even frequencies in $[1, 2n]$, signs $e_k = \pm 1$ on all even
+$k \in [1, 2n]$ and a bad family of at most $2^{-G} n$ intervals such that the cosine polynomial
 $c(\theta) = \sum_{k \in C} e_k \cos k\theta$ satisfies $|c| \le \sqrt n$ everywhere and
 $|c(\theta)| \ge \delta\sqrt n$ on $[0, \pi/2]$ off the family, and the even sine polynomial
 $\sum_{k \notin C} e_k \sin k\theta$ over the other even frequencies is at most $6\sqrt n$ in

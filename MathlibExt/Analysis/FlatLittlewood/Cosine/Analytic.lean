@@ -174,8 +174,8 @@ private theorem numeric_bound (m : ℕ) (hm : m ≤ 4) :
       ≤ 1 / 8 := by
   interval_cases m <;> norm_num [Finset.sum_range_succ, Nat.choose]
 
-/-- **$H^{(m)}$ is close to its main term (Balister et al., Lemma 3.7).** For $m \le 4$,
-$|H^{(m)}(x) - (i^m e^{ix}\alpha(x) + (2i)^m e^{2ix}\beta(x))| \le 1/8$. -/
+/-- **$H^{(m)}$ is close to its main term (Balister et al., Lemma 3.7, first bound).** For
+$m \le 4$, $|H^{(m)}(x) - (i^m e^{ix}\alpha(x) + (2i)^m e^{2ix}\beta(x))| \le 1/8$. -/
 private theorem norm_hFun_sub_main (t m : ℕ) (x : ℝ) (hm : m ≤ 4) :
     ‖hFun t m x - mainTerm t m x‖ ≤ 1 / 8 := by
   set σ := rsNorm t with hσdef
@@ -196,8 +196,8 @@ private theorem norm_hFun_sub_main (t m : ℕ) (x : ℝ) (hm : m ≤ 4) :
         (2 * I) ^ (m - (l + 1)) * Complex.exp (((2 * x : ℝ) : ℂ) * I) * rsDQ t (l + 1) w)‖ ≤
       (m.choose (l + 1) : ℝ) * ((1024 : ℝ) ^ (l + 1))⁻¹ * (1 + 2 ^ (m - (l + 1))) * σ := by
     intro l _
-    have hP : ‖rsDP t (l + 1) w‖ ≤ 2 ^ ((l + 1) * t) * σ := norm_rsDP_le_deriv t (l + 1) hw
-    have hQ : ‖rsDQ t (l + 1) w‖ ≤ 2 ^ ((l + 1) * t) * σ := norm_rsDQ_le_deriv t (l + 1) hw
+    have hP : ‖rsDP t (l + 1) w‖ ≤ 2 ^ ((l + 1) * t) * σ := norm_rsDP_le_pow t (l + 1) hw
+    have hQ : ‖rsDQ t (l + 1) w‖ ≤ 2 ^ ((l + 1) * t) * σ := norm_rsDQ_le_pow t (l + 1) hw
     have hsum : ‖I ^ (m - (l + 1)) * Complex.exp (x * I) * rsDP t (l + 1) w +
         (2 * I) ^ (m - (l + 1)) * Complex.exp (((2 * x : ℝ) : ℂ) * I) * rsDQ t (l + 1) w‖ ≤
         (1 + 2 ^ (m - (l + 1))) * (2 ^ ((l + 1) * t) * σ) := by
@@ -243,8 +243,8 @@ private theorem norm_beta_le (t : ℕ) (x : ℝ) : ‖((rsNorm t : ℂ))⁻¹ * 
   rw [inv_mul_le_iff₀ (rsNorm_pos t), mul_one]
   exact norm_rsDQ_le t (norm_wPt t x)
 
-/-- **Upper bound for $H^{(m)}$ (Balister et al., Lemma 3.7).** $|H^{(m)}(x)| \le 2^m + 2$ for
-$m \le 4$. -/
+/-- **Upper bound for $H^{(m)}$ (Balister et al., Lemma 3.7, second bound).**
+$|H^{(m)}(x)| \le 2^m + 2$ for $m \le 4$. -/
 theorem norm_hFun_le (t m : ℕ) (x : ℝ) (hm : m ≤ 4) : ‖hFun t m x‖ ≤ 2 ^ m + 2 := by
   have h1 := norm_hFun_sub_main t m x hm
   have h2 : ‖mainTerm t m x‖ ≤ 1 + 2 ^ m := by
@@ -447,7 +447,8 @@ private theorem hFun_zero_eq (t : ℕ) (x : ℝ) : hFun t 0 x = ((rsNorm t : ℂ
   rw [hFun_eq]
   simp
 
-/-- **Value at $0$ (Balister et al., Lemma 3.9).** For odd $t$, $\operatorname{Re} H(0) = 1$. -/
+/-- **Value at $0$ (cf. the proof of Balister et al., Lemma 3.9).** For odd $t$,
+$\operatorname{Re} H(0) = 1$. -/
 private theorem fRe_zero_at_zero {t : ℕ} (ht : Odd t) : fRe t 0 0 = 1 := by
   obtain ⟨u, rfl⟩ := ht
   obtain ⟨h1, h2, -, -⟩ := rs_values_odd u
@@ -457,7 +458,7 @@ private theorem fRe_zero_at_zero {t : ℕ} (ht : Odd t) : fRe t 0 0 = 1 := by
   push_cast
   simp [h2u]
 
-/-- **Value at $T\pi$ (Balister et al., Lemma 3.9).** For odd $t$,
+/-- **Value at $T\pi$ (cf. the proof of Balister et al., Lemma 3.9).** For odd $t$,
 $\operatorname{Re} H(T\pi) = 1$. -/
 private theorem fRe_zero_at_Tpi {t : ℕ} (ht : Odd t) : fRe t 0 (rsShift t * Real.pi) = 1 := by
   obtain ⟨u, rfl⟩ := ht

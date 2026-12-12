@@ -56,9 +56,10 @@ theorem sum_oddRange {M : Type*} [AddCommMonoid M] (n : ℕ) (f : ℕ → M) :
 = 2\sum_{j<n} \cos((2j+1)\varphi)$. -/
 noncomputable def oddKernel (n : ℕ) (φ : ℝ) : ℝ := ∑ k ∈ oddRange n, 2 * cos (k * φ)
 
-/-- **Product of odd sines (cf. Balister et al., Observation 5.7).**
-$4\sum_{k} \sin(k\theta_0)\sin(k\theta) = D_n(\theta - \theta_0) - D_n(\theta + \theta_0)$,
-the sum over the odd $k < 2n$. -/
+/-- **Product of odd sines (a form of Balister et al., Observation 5.7, written with the kernel
+$D_n$).**
+$4\sum_{k} \sin(k\theta_0)\sin(k\theta) = D_n(\theta - \theta_0) - D_n(\theta + \theta_0)$, the sum
+over the odd $k < 2n$. -/
 theorem four_sum_sin_mul_sin (n : ℕ) (θ θ₀ : ℝ) :
     4 * ∑ k ∈ oddRange n, sin (k * θ₀) * sin (k * θ) =
       oddKernel n (θ - θ₀) - oddKernel n (θ + θ₀) := by
@@ -123,8 +124,8 @@ private theorem abs_inv_sin_sub_inv_le {φ : ℝ} (hφ : |φ| ≤ π / 2) :
     constructor <;> linarith [h'.1, h'.2]
 
 /-- **Odd kernel against the sine integral kernel (cf. Claim 2 in the proof of Balister et al.,
-Lemma 5.6).**
-For $|\varphi| \le \pi/2$, $|D_n(\varphi) - 2n\,\mathrm{sinc}(2n\varphi)| \le 1$. -/
+Lemma 5.6; this pointwise bound is derived here).** For $|\varphi| \le \pi/2$,
+$|D_n(\varphi) - 2n\,\mathrm{sinc}(2n\varphi)| \le 1$. -/
 theorem abs_oddKernel_sub_sinc (n : ℕ) {φ : ℝ} (hφ : |φ| ≤ π / 2) :
     |oddKernel n φ - 2 * n * sinc (2 * n * φ)| ≤ 1 := by
   rcases eq_or_ne φ 0 with rfl | hφ0
@@ -156,8 +157,9 @@ private theorem abs_inv_sin_sub_inv_sub_le {ψ : ℝ} (h0 : 0 < ψ) (h1 : ψ ≤
   rw [abs_le]
   constructor <;> linarith [h.1, h.2]
 
-/-- **Odd kernel against its two poles (cf. Claim 1 in the proof of Balister et al., Lemma 5.6).**
-For $0 < \psi < \pi$, $|D_n(\psi) - (\psi^{-1} + (\pi - \psi)^{-1})\sin(2n\psi)| \le 1$. -/
+/-- **Odd kernel against its two poles (cf. Claim 1 in the proof of Balister et al., Lemma 5.6; this
+pointwise bound is derived here).** For $0 < \psi < \pi$,
+$|D_n(\psi) - (\psi^{-1} + (\pi - \psi)^{-1})\sin(2n\psi)| \le 1$. -/
 theorem abs_oddKernel_sub_inv (n : ℕ) {ψ : ℝ} (h0 : 0 < ψ) (h1 : ψ < π) :
     |oddKernel n ψ - (ψ⁻¹ + (π - ψ)⁻¹) * sin (2 * n * ψ)| ≤ 1 := by
   have hs : 0 < sin ψ := sin_pos_of_pos_of_lt_pi h0 h1
@@ -190,8 +192,9 @@ private theorem hasDerivAt_neg_cos_div (n : ℕ) (c x : ℝ) (hn : 0 < n) :
   convert h2 using 1
   rw [neg_mul, neg_neg, mul_div_assoc, div_self (mul_ne_zero two_ne_zero hn'), mul_one]
 
-/-- **Integration by parts against a fast sine (a form of Balister et al., Lemma 5.9).** If $h$
-has a continuous derivative $h' \le 0$ on $[p, q]$ with $q = p + m\pi/n$, then
+/-- **Integration by parts against a fast sine (a form of Balister et al., Lemma 5.9, for a
+continuously differentiable antitone $h$ and a phase $c$, derived here).** If $h$ has a continuous
+derivative $h' \le 0$ on $[p, q]$ with $q = p + m\pi/n$, then
 $\left|\int_p^q h(x)\sin(2nx + c)\,dx\right| \le (h(p) - h(q))/n$. -/
 theorem abs_integral_mul_sin_le {h h' : ℝ → ℝ} {p c : ℝ} {n m : ℕ} (hn : 0 < n)
     (hd : ∀ x ∈ Set.uIcc p (p + m * π / n), HasDerivAt h (h' x) x)
@@ -280,8 +283,9 @@ theorem abs_integral_mul_sin_le' {h h' : ℝ → ℝ} {p c : ℝ} {n m : ℕ} (h
   refine H.trans (le_of_eq ?_)
   ring
 
-/-- **Telescoping over sorted intervals.** If $g$ is antitone on $[L, U]$ and the intervals
-$[p_i, q_i] \subseteq [L, U]$, $i \in S$, are sorted ($q_i \le p_j$ for $i < j$), then
+/-- **Telescoping over sorted intervals.** Let $L \le U$ and let $g$ be antitone on $[L, U]$.
+If $p_i \le q_i$ for every index $i$ and $q_i \le p_j$ for all indices $i < j$, then every set $S$
+of indices with $L \le p_i$ and $q_i \le U$ for all $i \in S$ satisfies
 $\sum_{i \in S} (g(p_i) - g(q_i)) \le g(L) - g(U)$. -/
 theorem sum_sub_le_of_antitoneOn {N : ℕ} {g : ℝ → ℝ} {L U : ℝ} {p q : Fin N → ℝ}
     (hg : AntitoneOn g (Set.Icc L U)) (hpq : ∀ i, p i ≤ q i)
@@ -407,8 +411,9 @@ private theorem integral_sinc_nonneg {t : ℝ} (ht : 0 ≤ t) : 0 ≤ ∫ x in (
   · exact intervalIntegral.integral_nonneg ht fun x hx => sinc_nonneg_of_mem hx.1 (hx.2.trans h)
   · linarith [integral_sinc_ge_of_pi_le h.le]
 
-/-- **Sine integral over a long window (cf. Balister et al., Lemma 5.8(a)).** If $u, v \ge 0$ and
-$u + v \ge 2\pi$, then $\int_{-v}^{u} \mathrm{sinc}\,x\,dx \ge 3/4$. -/
+/-- **Sine integral over a long window (cf. Balister et al., Lemma 5.8(a); the weaker lower bound
+$3/4$ is derived here).** If $u, v \ge 0$ and $u + v \ge 2\pi$, then
+$\int_{-v}^{u} \mathrm{sinc}\,x\,dx \ge 3/4$. -/
 theorem integral_sinc_ge {u v : ℝ} (hu : 0 ≤ u) (hv : 0 ≤ v) (huv : 2 * π ≤ u + v) :
     3 / 4 ≤ ∫ x in -v..u, sinc x := by
   rw [← intervalIntegral.integral_add_adjacent_intervals (b := 0)

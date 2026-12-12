@@ -92,11 +92,12 @@ private theorem target_eq (n : ℕ) (F : BadFamily n) (K : ℝ) (α : Fin F.N �
   rw [sum_comm]
   exact sum_congr rfl fun j _ => sum_congr rfl fun i _ => by ring
 
-/-- **Odd sine part (a form of Balister et al., Theorem 2.4).** There are $\gamma > 0$, $n_0$ and
-$\Delta$ such that for every $n \ge n_0$ and every bad family of at most $\gamma n$ intervals there
-are signs $e_k = \pm 1$ on the odd $k < 2n$ whose sine polynomial
-$s(\theta) = \sum_k e_k \sin k\theta$ satisfies $|s| \le \Delta\sqrt n$ everywhere and
-$|s(\theta)| \ge 7\sqrt n$ for every $\theta \in [0, \pi/2]$ in the family. -/
+/-- **Odd sine part (a form of Balister et al., Theorem 2.4; the bad-family form with the lower
+bound $7\sqrt n$ is derived here).** There are $\gamma > 0$, $n_0$ and $\Delta$ such that for every
+$n \ge n_0$ and every bad family of at most $\gamma n$ intervals there are signs $e_k = \pm 1$ on
+the odd $k < 2n$ whose sine polynomial $s(\theta) = \sum_k e_k \sin k\theta$ satisfies
+$|s| \le \Delta\sqrt n$ everywhere and $|s(\theta)| \ge 7\sqrt n$ for every $\theta \in [0, \pi/2]$
+in the family. -/
 theorem exists_odd_sine_part :
     ∃ γ : ℝ, 0 < γ ∧ ∃ n₀ : ℕ, ∃ Δ : ℝ, ∀ n ≥ n₀, ∀ F : BadFamily n, (F.N : ℝ) ≤ γ * n →
       ∃ e : ℕ → ℤ, (∀ k ∈ oddRange n, e k = 1 ∨ e k = -1) ∧

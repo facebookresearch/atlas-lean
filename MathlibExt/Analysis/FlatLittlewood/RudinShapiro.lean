@@ -325,7 +325,7 @@ theorem rs_deriv_sq_le (s : ℕ) : ∀ (j : ℕ) {z : ℂ}, ‖z‖ = 1 →
     nlinarith
 
 /-- **Derivative bound for $D^j P_s$.** $|D^j P_s(z)| \le 2^{js} \sqrt{2^{s+1}}$ for $|z| = 1$. -/
-theorem norm_rsDP_le_deriv (s j : ℕ) {z : ℂ} (hz : ‖z‖ = 1) :
+theorem norm_rsDP_le_pow (s j : ℕ) {z : ℂ} (hz : ‖z‖ = 1) :
     ‖rsDP s j z‖ ≤ 2 ^ (j * s) * √(2 ^ (s + 1)) := by
   have h := rs_deriv_sq_le s j hz
   have h2 : ‖rsDP s j z‖ ^ 2 ≤ ((2 : ℝ) ^ (j * s)) ^ 2 * 2 ^ (s + 1) := by
@@ -335,7 +335,7 @@ theorem norm_rsDP_le_deriv (s j : ℕ) {z : ℂ} (hz : ‖z‖ = 1) :
     _ = _ := by rw [Real.sqrt_mul (by positivity), Real.sqrt_sq (by positivity)]
 
 /-- **Derivative bound for $D^j Q_s$.** $|D^j Q_s(z)| \le 2^{js} \sqrt{2^{s+1}}$ for $|z| = 1$. -/
-theorem norm_rsDQ_le_deriv (s j : ℕ) {z : ℂ} (hz : ‖z‖ = 1) :
+theorem norm_rsDQ_le_pow (s j : ℕ) {z : ℂ} (hz : ‖z‖ = 1) :
     ‖rsDQ s j z‖ ≤ 2 ^ (j * s) * √(2 ^ (s + 1)) := by
   have h := rs_deriv_sq_le s j hz
   have h2 : ‖rsDQ s j z‖ ^ 2 ≤ ((2 : ℝ) ^ (j * s)) ^ 2 * 2 ^ (s + 1) := by

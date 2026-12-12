@@ -19,7 +19,8 @@ Balister, Bollobás, Morris, Sahasrabudhe and Tiba (*Flat Littlewood polynomials
 Ann. of Math. 192 (2020), Lemma 5.3) choose a sign $\alpha_i$ for every interval of a bad family
 so that the target coefficients
 $\hat\varepsilon_j = 4K\sqrt n \sum_i \alpha_i \int_{I_i} \sin((2j + 1)\theta)\,d\theta$ all lie
-in $[-1, 1]$, provided the family has at most $\gamma n$ intervals for a small $\gamma$.
+in $[-1, 1]$, provided the family has at most $\gamma n$ intervals for a small $\gamma$. The form
+for an arbitrary $K > 0$ (`exists_signs_small`) is derived here.
 -/
 
 @[expose] public section
@@ -29,9 +30,9 @@ namespace MathlibExt.Analysis.FlatLittlewood
 open Real Finset
 open MathlibExt.Combinatorics.Discrepancy
 
-/-- **Signing the bad intervals (Balister et al., Lemma 5.3).** For every $K > 0$ there is
-$\gamma \in (0, 1/1000]$ such that every bad family of at most $\gamma n$ intervals
-$I_i = [a_i\pi/n, b_i\pi/n]$ has signs $\alpha_i = \pm 1$ with
+/-- **Signing the bad intervals (a form of Balister et al., Lemma 5.3; arbitrary $K$ derived
+here).** For every $K > 0$ there is $\gamma \in (0, 1/1000]$ such that every bad family of at most
+$\gamma n$ intervals $I_i = [a_i\pi/n, b_i\pi/n]$ has signs $\alpha_i = \pm 1$ with
 $\left|4K\sqrt n \sum_i \alpha_i \int_{I_i} \sin((2j+1)\theta)\,d\theta\right| \le 1$ for every
 $j < n$. -/
 theorem exists_signs_small {K : ℝ} (hK : 0 < K) :
