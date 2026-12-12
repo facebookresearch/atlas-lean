@@ -16,11 +16,11 @@ Four processes do not suffice for this construction: the distributed control pro
 
 ## Proof depends on
 
-- [The Post correspondence problem is undecidable](../../undecidable-problems/post-correspondence-problem/exists-not-tm2-decidable-pcp.md)
+- [The bipartite coloring problem is undecidable](the-bipartite-coloring-problem-is-undecidable.md)
 
-## Expansion
+## Proof sketch
 
-The proof passes through the *bipartite coloring problem*: given finite sets of colors and of initial, final, square and triangle patterns, decide whether some finite grid coloring $f \colon [n] \times [m] \to C$ realizes only allowed patterns. The Post correspondence problem reduces effectively to it, so it is undecidable. A second effective reduction turns an instance of the coloring problem into a six-process distributed game that has a winning strategy if and only if the instance has a solution: its six processes form a top pool and a bottom pool of three processes each, controllable increment actions synchronize neighboring processes of the same pool, and the game checks that the colors the processes choose form only allowed patterns.
+The proof passes through the [bipartite coloring problem](the-bipartite-coloring-problem-is-undecidable.md): given finite sets of colors and of initial, final, square and triangle patterns, decide whether some finite grid coloring $f \colon [n] \times [m] \to C$ realizes only allowed patterns. The Post correspondence problem reduces effectively to it, so it is undecidable. A second effective reduction turns an instance of the coloring problem into a six-process distributed game that has a winning strategy if and only if the instance has a solution: its six processes form a top pool and a bottom pool of three processes each, controllable increment actions synchronize neighboring processes of the same pool, and the game checks that the colors the processes choose form only allowed patterns.
 
 ## Sources
 
