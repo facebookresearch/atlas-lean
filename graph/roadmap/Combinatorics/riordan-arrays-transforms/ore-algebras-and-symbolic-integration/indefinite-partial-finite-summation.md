@@ -29,3 +29,4 @@ The algorithm reduces the problem to a first-order linear system over $F$ for th
 ## Sources
 
 - F. Chyzak, "An extension of Zeilberger's fast algorithm to general holonomic functions", *Discrete Mathematics* 217 (2000), 115–134, doi:[10.1016/S0012-365X(99)00259-9](https://doi.org/10.1016/S0012-365X(99)00259-9); the published article was read, in the author's copy of the publisher's typeset version at [specfun.inria.fr](https://specfun.inria.fr/chyzak/Publications/Chyzak-2000-EZF.pdf): Section 2, Algorithm 1 (p. 120) and the theorem of Section 2.1 (p. 121), with Eq. (4) (p. 122) for the general right-hand side and pp. 121–122 for the uncoupling.
+- D. Zeilberger, "A holonomic systems approach to special functions identities", *Journal of Computational and Applied Mathematics* 32 (1990), 321–368, doi:[10.1016/0377-0427(90)90042-X](https://doi.org/10.1016/0377-0427(90)90042-X), Lemma 4.1, cited by the source for existence in the holonomic case; not read here

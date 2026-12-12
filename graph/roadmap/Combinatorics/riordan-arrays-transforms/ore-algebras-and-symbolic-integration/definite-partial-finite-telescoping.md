@@ -32,3 +32,4 @@ The theorem is conditional: the search terminates when a pair exists, and existe
 ## Sources
 
 - F. Chyzak, "An extension of Zeilberger's fast algorithm to general holonomic functions", *Discrete Mathematics* 217 (2000), 115–134, doi:[10.1016/S0012-365X(99)00259-9](https://doi.org/10.1016/S0012-365X(99)00259-9); the published article was read, in the author's copy of the publisher's typeset version at [specfun.inria.fr](https://specfun.inria.fr/chyzak/Publications/Chyzak-2000-EZF.pdf): Section 3, Algorithm 2 (p. 125) and the theorem of Section 3.1 (p. 126), with p. 126 for the simultaneous solution and for the quoted remarks.
+- D. Zeilberger, "A holonomic systems approach to special functions identities", *Journal of Computational and Applied Mathematics* 32 (1990), 321–368, doi:[10.1016/0377-0427(90)90042-X](https://doi.org/10.1016/0377-0427(90)90042-X), Lemma 4.1, cited by the source for existence in the holonomic case; not read here
