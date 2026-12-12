@@ -18,8 +18,6 @@ scheme, and its identity homomorphism is an isogeny. Over a field this gives an 
 
 @[expose] public noncomputable section
 
-set_option backward.isDefEq.respectTransparency false
-
 namespace MathlibExtTest.AlgebraicGeometry.AbelianSchemeCat
 
 open CategoryTheory
