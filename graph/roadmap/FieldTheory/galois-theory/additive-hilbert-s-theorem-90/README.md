@@ -8,6 +8,7 @@
 - [The Artin–Schreier map](artin-schreier-map.md)
 - [The roots of $X^p-X$ are the prime subfield](roots-of-x-p-minus-x.md)
 - [The translates of an Artin–Schreier root](roots-of-an-artin-schreier-polynomial.md)
+- [A trace test for irreducibility after Artin–Schreier substitution](irreducibility-after-artin-schreier-substitution.md)
 
 ## Cyclic extensions in characteristic $p$
 
