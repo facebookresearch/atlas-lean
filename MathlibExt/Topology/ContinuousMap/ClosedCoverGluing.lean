@@ -64,7 +64,7 @@ Sierpiński-valued functions exactly when every compact set is a finite union of
 subsets taken from the pieces. Closedness and local finiteness of the pieces need not
 be assumed for this characterization.
 
-Source: O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
+Source: Posed as an exercise in O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
 [*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
 25.Qx–25.Rx, p. 137, for the finite closed cover and generalization problems. The exact
 Sierpiński-valued criterion is derived here. -/
@@ -99,9 +99,9 @@ Restricting a continuous map to each member of a locally finite closed cover giv
 embedding into the product of the pieces' ordinary compact-open mapping spaces. Neither
 the source nor the target needs a separation axiom.
 
-Source: O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
+Source: Posed as an exercise in O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
 [*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-25.Qx, p. 137, posed for finite closed covers; 25.Rx asks about generalizations.
+25.Qx, p. 137, for finite closed covers; 25.Rx asks about generalizations.
 The locally finite version is derived here. -/
 theorem isEmbedding_restrictions (hc : ∀ i, IsClosed (S i)) (hf : LocallyFinite S)
     (cov : ⋃ i, S i = univ) : IsEmbedding (fun (f : C(X, Y)) i => f.restrict (S i)) :=
@@ -112,9 +112,9 @@ theorem isEmbedding_restrictions (hc : ∀ i, IsClosed (S i)) (hf : LocallyFinit
 The compact-open topology on maps from the whole source is the topology induced by
 restriction to a finite closed cover, and the restrictions determine the original map.
 
-Source: O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
+Source: Posed as an exercise in O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
 [*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-25.Qx, p. 137, posed. -/
+25.Qx, p. 137. -/
 theorem isEmbedding_restrictions_finite [Finite ι] (hc : ∀ i, IsClosed (S i))
     (cov : ⋃ i, S i = univ) : IsEmbedding (fun (f : C(X, Y)) i => f.restrict (S i)) :=
   isEmbedding_restrictions S hc (locallyFinite_of_finite _) cov
@@ -123,9 +123,9 @@ theorem isEmbedding_restrictions_finite [Finite ι] (hc : ∀ i, IsClosed (S i))
 A family of continuous maps is matching if two pieces containing the same point assign
 it the same value. Empty pieces, repeated pieces and infinite families are allowed.
 
-Source: O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
+Source: Posed as an exercise in O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
 [*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-25.Qx, p. 137, poses the finite-cover embedding. These equations describe the families
+25.Qx, p. 137, for the finite-cover embedding. These equations describe the families
 needed for the image calculation here. -/
 @[expose] def Matching (g : ∀ i, C(S i, Y)) : Prop :=
   ∀ i j x (a : x ∈ S i) (b : x ∈ S j), g i ⟨x, a⟩ = g j ⟨x, b⟩
@@ -135,7 +135,7 @@ A continuous map corresponds homeomorphically to its family of restrictions with
 values on overlaps. The matching families have the subspace topology from the product
 of compact-open spaces. The inverse pastes the family to a continuous map.
 
-Source: O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
+Source: Posed as an exercise in O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
 [*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
 25.Qx–25.Rx, p. 137, for the finite-cover embedding problem and generalization question.
 The description of the image and inverse for locally finite closed covers is derived here. -/
@@ -169,7 +169,7 @@ For any collection of subsets and a Hausdorff target, equality of values on ever
 overlap cuts out a closed subset of the product of compact-open mapping spaces.
 The family need not cover the source or be locally finite for this closedness assertion.
 
-Source: O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
+Source: Posed as an exercise in O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
 [*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
 25.Qx, p. 137, for the finite-cover embedding problem. Closedness of the matching locus
 for Hausdorff targets is derived here. -/

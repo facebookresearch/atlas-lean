@@ -35,9 +35,9 @@ Suppose every compact subset of the range space is the exact image of some compa
 subset of the source of a continuous map. Pulling back maps to any target then embeds
 their compact-open mapping space. No separation or quotient hypothesis is needed.
 
-Source: O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
+Source: Posed as an exercise in O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
 [*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-25.Tx, p. 137, poses the closed-partition assertion for a compact Hausdorff space.
+25.Tx, p. 137, for a closed partition of a compact Hausdorff space.
 The compact-lifting criterion is derived here. -/
 theorem isEmbedding_precomp (q : C(E, X))
     (liftK : ∀ K : Set X, IsCompact K → ∃ L : Set E, IsCompact L ∧ q '' L = K) :
@@ -59,7 +59,7 @@ For a continuous map into a Hausdorff space, compact subsets lift as exact image
 and only if precomposition induces the compact-open topology for just the Sierpiński
 target. In particular surjectivity need not be assumed in the test.
 
-Source: O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
+Source: Posed as an exercise in O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
 [*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
 25.Tx, p. 137, for the compact Hausdorff closed-partition question. The converse test
 using the Sierpiński space is derived here. -/
@@ -95,7 +95,7 @@ Maps out of the quotient correspond homeomorphically to the subspace of continuo
 upstairs that agree on every fiber. The topology on the subspace is inherited from the
 ordinary compact-open topology, and the inverse is quotient descent.
 
-Source: O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
+Source: Posed as an exercise in O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
 [*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
 25.Tx, p. 137, for the embedding question in the compact Hausdorff case. The image and
 homeomorphism for compact-covering quotient maps are derived here. -/
@@ -117,13 +117,13 @@ def quotientHomeomorph (q : C(E, X)) (hq : IsQuotientMap q)
   let e := quotientHomeomorph (Y := Y) q hq liftK
   exact (congrArg (fun v : {g : C(E, Y) // FactorsThrough g q} => v.val a) (e.apply_symm_apply g))
 
-/-- **A closed quotient of a compact Hausdorff space embeds its compact-open mapping space.**
+/-- **A closed quotient of a compact space embeds its compact-open mapping space.**
 Precomposition by a surjective closed continuous map out of a compact space with closed
 points embeds the mapping space out of the quotient, for every value space.
 
-Source: O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
+Source: Posed as an exercise in O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
 [*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-25.Tx, p. 137, posed for a closed partition of a compact Hausdorff space. The weaker
+25.Tx, p. 137, for a closed partition of a compact Hausdorff space. The weaker
 closed-point hypothesis and formulation by the projection are derived here. -/
 theorem isEmbedding_closed_quotient [CompactSpace E] [T1Space E] (q : C(E, X))
     (hs : Surjective q) (hc : IsClosedMap q) : IsEmbedding (fun f : C(X, Y) => f.comp q) := by
@@ -136,13 +136,14 @@ theorem isEmbedding_closed_quotient [CompactSpace E] [T1Space E] (q : C(E, X))
     ⟨q ⁻¹' K, proper.isCompact_preimage hK, image_preimage_eq _ hs⟩
 
 /-- **A closed partition embeds maps from its quotient by precomposition.**
-Let an equivalence relation partition a compact Hausdorff space. If the saturation of
-every closed set is closed, the projection embeds the compact-open space of maps from
-the quotient into the compact-open space of maps from the original space.
+Let an equivalence relation partition a compact space whose points are closed. If the
+saturation of every closed set is closed, the projection embeds the compact-open space
+of maps from the quotient into the compact-open space of maps from the original space.
 
-Source: O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
+Source: Posed as an exercise in O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
 [*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-25.Tx and footnote 2, p. 137, posed. The conclusion here only needs closed points. -/
+25.Tx and footnote 2, p. 137, for a compact Hausdorff space. The version for a compact space
+whose points are closed is derived here. -/
 theorem isEmbedding_partition [CompactSpace E] [T1Space E] (r : Setoid E)
     (sat : ∀ F : Set E, IsClosed F → IsClosed (Quotient.mk r ⁻¹' (Quotient.mk r '' F))) :
     IsEmbedding (fun f : C(Quotient r, Y) => f.comp ⟨Quotient.mk r, continuous_quotient_mk'⟩) :=
