@@ -6,7 +6,7 @@ $$\dot S = -\tilde\beta\,S\big(1 + \rho - S + \tilde{\mathcal R}^{-1}\log S\big)
 
 with $\tilde\beta = \mu\beta$, $\tilde\gamma = \beta + \gamma$ and the network reproduction number $\tilde{\mathcal R} = \tilde\beta/\tilde\gamma = \mu\beta/(\beta + \gamma)$.
 
-The classical SIR model $\dot S = -bSI$, $\dot I = bSI - cI$, $\dot R = cI$ with $S(0) = 1$, $I(0) = d$, $R(0) = 0$ satisfies
+For $b, c > 0$, the classical SIR model $\dot S = -bSI$, $\dot I = bSI - cI$, $\dot R = cI$ with $S(0) = 1$, $I(0) = d$, $R(0) = 0$ satisfies
 
 $$\dot S = -b\,S\big(1 + d - S + \mathcal{R}_0^{-1}\log S\big), \qquad \dot I = -\dot S - cI, \qquad \mathcal{R}_0 = b/c .$$
 
