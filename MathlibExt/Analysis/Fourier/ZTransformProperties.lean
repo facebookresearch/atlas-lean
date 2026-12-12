@@ -109,7 +109,9 @@ boundary circle. Moreover:
 
 Source: M. Vetterli, J. Kovačević and V. K. Goyal, *Foundations of Signal Processing*, free
 version v1.1 (2014), §3.5: Definition 3.12 (p. 235), (3.128a)–(3.128b) (pp. 236–237), (3.137)
-(p. 241), Example 3.23 and the table of properties (pp. 242–243). -/
+(p. 241), Example 3.23 and the table of properties (pp. 242–243); the one-sided transform of
+part 4 and the classification of the region of convergence with its boundary circles are derived
+here. -/
 theorem zTransform_roc_geom_shift_conv :
     (∀ (x : ℤ → ℂ) (z : ℂ), z ∈ roc x ↔ ‖z‖ ∈ rocRadii x) ∧
     (∀ (x : ℤ → ℂ) (z w : ℂ), ‖z‖ = ‖w‖ → (z ∈ roc x ↔ w ∈ roc x)) ∧
