@@ -6,7 +6,7 @@
 - [Unbiasedness of the Russian-roulette path estimator](unbiasedness-of-the-russian-roulette-path.md)
 - [Endpoint interpolation and convex-hull property of Bézier curves](bezier-curves-and-the-bernstein-basis.md)
 - [Subdivision of Bézier curves](subdivision-of-bezier-curves.md)
-- [The de Casteljau algorithm](the-de-casteljau-algorithm.md)
+- [The de Casteljau algorithm for Bézier curves](de-casteljau-algorithm-for-bezier-curves.md)
 - [Homogeneous coordinates and perspective projection](homogeneous-coordinates-and-perspective.md)
 - [Curve](curve.md)
 - [De Casteljau](de-casteljau.md)
