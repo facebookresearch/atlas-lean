@@ -153,19 +153,26 @@ An Algorithm to Compute the Distribution and Mixing Properties*, Journal of Inte
 public theorem zeckOdometer_eq_update {x : ℕ → Bool} (hx : x ∈ zeckAdic) (h2 : x 2 = false)
     (h3 : x 3 = false) : zeckOdometer x = Function.update x 2 true := by
   have hP : ∃ k, 2 ≤ k ∧ x k = false ∧ x (k + 1) = false := ⟨2, le_rfl, h2, h3⟩
+  have hfind : Nat.find hP = 2 :=
+    (Nat.find_eq_iff hP).2
+      ⟨⟨le_rfl, h2, h3⟩, fun _ hn h => absurd (lt_of_lt_of_le hn h.1) (lt_irrefl _)⟩
+  obtain ⟨h0, h1, -⟩ := hx
   unfold zeckOdometer
-  split
-  · rename_i hP'
-    have hfind : Nat.find hP' = 2 :=
-      (Nat.find_eq_iff hP').2 ⟨⟨le_rfl, h2, h3⟩, fun n hn h => by omega⟩
-    funext j
-    rw [hfind]
-    rcases hx with ⟨h0, h1, -⟩
-    rcases Nat.lt_trichotomy j 2 with hj | rfl | hj
-    · interval_cases j <;> simp [h0, h1]
-    · simp
-    · simp [Function.update, show ¬ j < 2 by omega, show j ≠ 2 by omega]
-  · exact absurd hP ‹_›
+  rw [dite_eq_left hP, hfind]
+  funext j
+  rcases j with _ | _ | _ | j
+  · rw [ite_eq_left Nat.zero_lt_two, Function.update_of_ne (by decide : (0 : ℕ) ≠ 2)]
+    exact h0.symm
+  · rw [ite_eq_left Nat.one_lt_two, Function.update_of_ne (by decide : (1 : ℕ) ≠ 2)]
+    exact h1.symm
+  · change (if (2 : ℕ) < 2 then false else if (2 : ℕ) = 2 then true else x 2) =
+      Function.update x 2 true 2
+    rw [ite_eq_right (lt_irrefl _), ite_eq_left rfl, Function.update_self]
+  · have hlt : 2 < j + 1 + 2 := Nat.lt_add_of_pos_left (Nat.succ_pos j)
+    change (if j + 1 + 2 < 2 then false else if j + 1 + 2 = 2 then true else x (j + 1 + 2)) =
+      Function.update x 2 true (j + 1 + 2)
+    rw [ite_eq_right (Nat.not_lt.mpr hlt.le), ite_eq_right (Nat.ne_of_gt hlt),
+      Function.update_of_ne (Nat.ne_of_gt hlt)]
 
 /-- **The odometer on sequences without two consecutive zeros.** Let $T$ be the Zeckendorf
 odometer and let $x = (x_k)_{k \in \mathbb{N}}$ be a digit sequence with $x_k \in \{0, 1\}$ such
@@ -343,13 +350,17 @@ Source: Yohan Hosten, *On the Variation of the Sum of Digits in the Zeckendorf R
 An Algorithm to Compute the Distribution and Mixing Properties*, Journal of Integer Sequences 27
 (2024), Article 24.3.2, Section 5.1 ("We observe `CST_1 = ∅`"). -/
 public theorem zeckCST_one {r : ℕ} (hr : 1 ≤ r) : zeckCST r 1 = ∅ := by
-  ext x
   have h2 : Nat.fib (1 + 1) = 1 := rfl
   have h3 : Nat.fib (1 + 2) = 2 := rfl
-  simp only [zeckCST, Set.mem_empty_iff_false, iff_false]
-  show ¬(_ ∨ _)
-  rw [h2, h3]
-  omega
+  ext x
+  constructor
+  · rintro (h | ⟨hle, hlt⟩)
+    · rw [h2] at h
+      exact absurd h (Nat.not_lt.mpr (Nat.le_trans hr (Nat.le_add_left r _)))
+    · rw [h2] at hle
+      rw [h3] at hlt
+      exact absurd hlt (Nat.not_lt.mpr (Nat.add_le_add hle hr))
+  · exact False.elim
 
 /-- **New-information zones lie in $\mathrm{CST}_k$.** For all $r, k \in \mathbb{N}$, the
 new-information zone $\mathrm{NIZ}_k$ of order $k$ for the shift $r$ is contained in the set

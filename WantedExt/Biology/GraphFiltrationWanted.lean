@@ -13,7 +13,7 @@ public import MathlibExt.Topology.TDA.SimplicialPersistence
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 public import Mathlib.Combinatorics.SimpleGraph.DeleteEdges
 public import Mathlib.Topology.Instances.Nat
-public import Domains.Biology.GraphFiltrationDefs
+public import Domains.Biology.Neuroscience.GraphFiltrationDefs
 
 @[expose] public section
 
