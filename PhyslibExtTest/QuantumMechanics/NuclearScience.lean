@@ -16,9 +16,9 @@ import Mathlib.Tactic.NormNum
 /-!
 # Tests for nuclear composition, binding energy and volume activity concentration
 
-Nucleon bookkeeping and the isotope criterion (carbon-12 and carbon-13, deuterium and
-tritium), the mass defect, binding energy and binding energy per nucleon (helium-4 and
-deuterium), and the activity of a subregion under a uniform volume density.
+Nucleon bookkeeping (carbon-12 and carbon-13, deuterium and tritium), the mass defect, binding
+energy and binding energy per nucleon (helium-4 and deuterium), and the activity of a subregion
+under a uniform volume density.
 -/
 
 open MeasureTheory Set PhyslibExt.NuclearScience
@@ -32,39 +32,45 @@ def deuterium : Nuclide := ⟨1, 1, by norm_num⟩
 /-- Tritium: one proton and two neutrons. -/
 def tritium : Nuclide := ⟨1, 2, by norm_num⟩
 
--- Every nuclide has positive atomic number and positive mass number `A = Z + N`.
-example (X : Nuclide) :
-    0 < X.atomicNumber ∧ X.massNumber = X.atomicNumber + X.neutronNumber ∧ 0 < X.massNumber :=
-  ⟨X.atomicNumber_pos, rfl, Nat.add_pos_left X.atomicNumber_pos _⟩
+-- Every nuclide has a positive mass number `A = Z + N`.
+example (X : Nuclide) : 0 < X.atomicNumber + X.neutronNumber :=
+  Nat.add_pos_left X.atomicNumber_pos _
 
--- Carbon-12 and carbon-13 are distinct isotopes of carbon with mass numbers `12` and `13`.
+-- Carbon-12 and carbon-13 share `Z = 6` and differ in `N`, with mass numbers `12` and `13`.
 example :
-    (⟨6, 6, by norm_num⟩ : Nuclide).AreIsotopes ⟨6, 7, by norm_num⟩ ∧
-      (⟨6, 6, by norm_num⟩ : Nuclide).massNumber = 12 ∧
-      (⟨6, 7, by norm_num⟩ : Nuclide).massNumber = 13 :=
-  ⟨⟨rfl, by decide⟩, rfl, rfl⟩
+    let C12 : Nuclide := ⟨6, 6, by norm_num⟩
+    let C13 : Nuclide := ⟨6, 7, by norm_num⟩
+    C12.atomicNumber = C13.atomicNumber ∧ C12.neutronNumber ≠ C13.neutronNumber ∧
+      C12.atomicNumber + C12.neutronNumber = 12 ∧ C13.atomicNumber + C13.neutronNumber = 13 :=
+  ⟨rfl, by decide, rfl, rfl⟩
 
--- Deuterium and tritium are distinct isotopes of hydrogen, with mass numbers `2` and `3`.
-example : deuterium.AreIsotopes tritium ∧ deuterium.massNumber = 2 ∧ tritium.massNumber = 3 :=
-  ⟨⟨rfl, by decide⟩, rfl, rfl⟩
+-- Deuterium and tritium share `Z = 1` and differ in `N`.
+example :
+    deuterium.atomicNumber = tritium.atomicNumber ∧
+      deuterium.neutronNumber ≠ tritium.neutronNumber :=
+  ⟨rfl, by decide⟩
 
--- No nuclide is a distinct isotope of itself.
-example (X : Nuclide) : ¬ X.AreIsotopes X :=
-  fun h => h.2 rfl
+-- The three components are `Δm = Z mp + N mn - M`, `B = Δm c²` and `b = B / A`.
+example (X : Nuclide) (mp mn M c : ℝ) :
+    (X.massDefectAndBindingEnergy mp mn M c).1 =
+        X.atomicNumber * mp + X.neutronNumber * mn - M ∧
+      (X.massDefectAndBindingEnergy mp mn M c).2.1 =
+        (X.massDefectAndBindingEnergy mp mn M c).1 * c ^ 2 ∧
+      (X.massDefectAndBindingEnergy mp mn M c).2.2 =
+        (X.massDefectAndBindingEnergy mp mn M c).2.1 /
+          (X.atomicNumber + X.neutronNumber : ℕ) :=
+  ⟨rfl, rfl, rfl⟩
 
 -- For helium-4 the free-nucleon mass in the mass defect is `2 mp + 2 mn`.
-example (mp mn M : ℝ) :
-    (⟨2, 2, by norm_num⟩ : Nuclide).massDefect mp mn M = 2 * mp + 2 * mn - M := by
-  norm_num [Nuclide.massDefect]
+example (mp mn M c : ℝ) :
+    ((⟨2, 2, by norm_num⟩ : Nuclide).massDefectAndBindingEnergy mp mn M c).1 =
+      2 * mp + 2 * mn - M := by
+  norm_num [Nuclide.massDefectAndBindingEnergy]
 
 -- With unit free nucleon masses, nuclear mass `3 / 2` and light speed `2`, deuterium has mass
 -- defect `1 / 2`, binding energy `2` and binding energy per nucleon `1`.
-example :
-    deuterium.massDefect 1 1 (3 / 2) = 1 / 2 ∧
-      deuterium.bindingEnergy 1 1 (3 / 2) 2 = 2 ∧
-      deuterium.bindingEnergyPerNucleon 1 1 (3 / 2) 2 = 1 := by
-  norm_num [Nuclide.massDefect, Nuclide.bindingEnergy, Nuclide.bindingEnergyPerNucleon,
-    Nuclide.massNumber, deuterium]
+example : deuterium.massDefectAndBindingEnergy 1 1 (3 / 2) 2 = (1 / 2, 2, 1) := by
+  norm_num [Nuclide.massDefectAndBindingEnergy, deuterium]
 
 -- For a uniform density `k` on a region `R` of positive finite volume, the total activity is
 -- the integral, and a measurable subregion `S ⊆ R` of volume `v` holds activity `v c̄`.
