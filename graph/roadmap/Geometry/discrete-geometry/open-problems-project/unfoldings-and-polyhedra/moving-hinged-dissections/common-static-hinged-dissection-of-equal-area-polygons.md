@@ -17,4 +17,4 @@ The pieces come from a common polygonal dissection of the family. For each targe
 
 ## Sources
 
-- Abbott, Abel, Charlton, Demaine, Demaine and Kominers, [*Hinged Dissections Exist*](https://erikdemaine.org/papers/HingedDissections_DCG/), *Discrete & Computational Geometry* **47** (2012), 150–186, read in the authors' version linked from that page, whose numbering these locators follow: §3.2, Corollary 7 and its proof.
+- Abbott, Abel, Charlton, Demaine, Demaine and Kominers, [*Hinged Dissections Exist*](https://erikdemaine.org/papers/HingedDissections_DCG/), *Discrete & Computational Geometry* **47** (2012), no. 1, 150–186, <https://doi.org/10.1007/s00454-010-9305-9>, read in the authors' version linked from that page, whose numbering these locators follow: §3.2, Corollary 7 and its proof.

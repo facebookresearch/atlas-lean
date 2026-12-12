@@ -16,4 +16,4 @@ The construction is by induction on $n$: given a common refinement $C'$ of $F_1,
 
 ## Sources
 
-- Abbott, Abel, Charlton, Demaine, Demaine and Kominers, [*Hinged Dissections Exist*](https://erikdemaine.org/papers/HingedDissections_DCG/), *Discrete & Computational Geometry* **47** (2012), 150–186, read in the authors' version linked from that page, whose numbering these locators follow: §3.2, Theorem 6 and its proof from Lemmas 3 to 5.
+- Abbott, Abel, Charlton, Demaine, Demaine and Kominers, [*Hinged Dissections Exist*](https://erikdemaine.org/papers/HingedDissections_DCG/), *Discrete & Computational Geometry* **47** (2012), no. 1, 150–186, <https://doi.org/10.1007/s00454-010-9305-9>, read in the authors' version linked from that page, whose numbering these locators follow: §3.2, Theorem 6 and its proof from Lemmas 3 to 5.
