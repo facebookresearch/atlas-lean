@@ -177,7 +177,7 @@ example {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDime
     Tendsto (fun t => ‖gdGenFrom (fun s => Real.exp s / (1 + Real.exp s)) z η w₀ t‖⁻¹ •
       gdGenFrom (fun s => Real.exp s / (1 + Real.exp s)) z η w₀ t) atTop (𝓝 u₀) :=
   (eventually_ne_zero_and_tendsto_normalize_gdGenFrom z isSmoothTailLoss_logistic hsep hL w₀
-    hη (by linarith) hu₀).2
+    hη (by linarith) hu₀).2.2
 
 end CSLibExtTest.MachineLearning.ImplicitBias
 
