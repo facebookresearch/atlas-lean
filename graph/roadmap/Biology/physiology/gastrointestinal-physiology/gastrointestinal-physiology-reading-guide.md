@@ -6,8 +6,8 @@ Buist, Corrias and Poh address frequency entrainment with coupled electrical cab
 
 ## Depends on
 
-- [Vessel resistance under Poiseuille's law scales as the inverse fourth power of the radius](circulation/vessel-resistance-under-poiseuille-s-law.md)
-- [Coupled biological oscillators](../mathematical-neuroscience/coupled-oscillators/README.md)
+- [Vessel resistance under Poiseuille's law scales as the inverse fourth power of the radius](../circulation/vessel-resistance-under-poiseuille-s-law.md)
+- [Coupled biological oscillators](../../mathematical-neuroscience/coupled-oscillators/README.md)
 
 ## Sources
 

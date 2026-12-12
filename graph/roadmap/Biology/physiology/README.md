@@ -1,32 +1,20 @@
 # Physiology
 
-Models and quantitative relations of human physiology: how muscle shortens and develops force, how the heart and
-vessels set flow and pressure, how ventilation sets alveolar gas tensions and how hemoglobin carries oxygen, how kidneys
-transport ions and water, and how endocrine feedback and cellular maturation shape physiological dynamics. The precise
-pages state model definitions and results with their hypotheses. Qualitative physiological relations retain their
-experimental scope rather than being asserted as universal mathematical theorems.
+Models and quantitative relations of human physiology: how excitable cells and cardiac tissue conduct, how muscle shortens and develops force, how blood cells mature and are kept in balance, how the heart and vessels set flow and pressure, how ventilation sets alveolar gas tensions and how hemoglobin carries oxygen, how kidneys transport ions and water, how the gut moves and empties, and how endocrine feedback shapes physiological dynamics. The precise pages state model definitions and results with their hypotheses. Qualitative physiological relations retain their experimental scope rather than being asserted as universal mathematical theorems.
 
-- [Muscle and tissue biomechanics](muscle/README.md)
-- [Circulation](circulation/README.md)
-- [Respiration and gas transport](respiration/README.md)
-- [Endocrine feedback](endocrine-feedback/README.md)
-- [Hematopoietic and cellular homeostasis](hematopoietic-and-cellular-homeostasis/README.md): age-structured maturation, distributed delays and their qualitative properties under explicit model assumptions.
-- [Gastrointestinal physiology](gastrointestinal-physiology/README.md): electrical coupling, enteric modulation, neural control of peristalsis, gastric source reconstruction and emptying feedback.
-- [Cellular and cardiac electrophysiology](electrophysiology/README.md): tissue bidomain equations, calcium-cycling maps, folded singularities and response-function drift forces.
-- [Renal and epithelial transport](renal-and-epithelial-transport/README.md): neuronal ion balances with prescribed volume, nephron geometry, potassium homeostasis and compliant-tubule feedback models.
+## Reading order
 
-- [Health science and technology: undergraduate curriculum](health-science-and-technology/README.md)
+The subfields run in course order: cellular and cardiac electrophysiology, then muscle, blood and cellular homeostasis, the circulation, respiration, renal and epithelial transport, gastrointestinal physiology and endocrine feedback; further topics on physiological measurement come last.
 
-## Further mathematical reading
-
-- [Ion-channel populations and electrical waves in tissue](cellular-and-cardiac-electrophysiology-reading-guide.md)
-- [From a pressure–flow law to a distributed vessel model](circulatory-and-microvascular-hemodynamics-reading-guide.md)
-- [Adaptation of an equilibrium versus compensation of a trajectory](endocrine-and-metabolic-homeostasis-reading-guide.md)
-- [Peristaltic flow and entrainment of electrical rhythms](gastrointestinal-physiology-reading-guide.md)
-- [From age-structured populations to delay and renewal equations](hematopoietic-and-cellular-homeostasis-reading-guide.md)
-- [Microstructural transport and macroscopic stress](muscle-and-tissue-biomechanics-reading-guide.md)
-- [Renal transport: forward balances and inverse spectral estimation](renal-and-epithelial-transport-reading-guide.md)
-- [Bulk ventilation versus flow heterogeneity](respiratory-physiology-reading-guide.md)
+- [Cellular and cardiac electrophysiology](electrophysiology/README.md): cardiac membrane and tissue models, alternans, spiral waves, monodomain conduction and reentry.
+- [Muscle and tissue biomechanics](muscle/README.md): sarcomere shortening and the length–tension relation, crossbridge kinetics, active contraction and soft-tissue mechanics.
+- [Hematopoietic and cellular homeostasis](hematopoietic-and-cellular-homeostasis/README.md): age-structured maturation and distributed delays, lymphocyte clonal selection and memory, and within-host drug resistance.
+- [Circulation](circulation/README.md): stroke volume, cardiac output and arterial pressure, Poiseuille and Bernoulli flow, the Frank–Starling mechanism, hemodynamic models and Windkessel pulse waves.
+- [Respiration and gas transport](respiration/README.md): ventilation and dead space, the alveolar gas equations, hemoglobin and blood oxygen content, the bicarbonate buffer, ventilation–perfusion and respiratory models.
+- [Renal and epithelial transport](renal-and-epithelial-transport/README.md): body fluid and blood pressure regulation, cell volume and pump–leak models, nephron transport, tubuloglomerular feedback, clearance and countercurrent multiplication.
+- [Gastrointestinal physiology](gastrointestinal-physiology/README.md): esophageal peristalsis, pacemaker cells and slow waves, entrainment, bioelectric fields, and digestion, transit and emptying.
+- [Endocrine feedback](endocrine-feedback/README.md): hypothalamic–pituitary–adrenal, glucose and menstrual-cycle feedback, the Bergman minimal model, and models of endocrine and metabolic homeostasis.
+- [Further topics](further-topics/README.md): physiological measurement and its evidence: spirometry, pulse-echo depth, acoustic reflectance and device agreement.
 
 ## Related topics
 
