@@ -5,6 +5,7 @@ On the $d$-cube with $d>0$, independently choose a fair bit for each pair of wor
 ## Depends on
 
 - [Tabloid Specht modules and all-copy subgroups on occupied boards](occupied-board-specht-model.md)
+- [Relabel](../../../../RepresentationTheory/finite-group-representations/tabloid-specht-modules-on-occupied-boards/relabel.md)
 
 ## Sources
 
