@@ -19,31 +19,27 @@ open scoped BigOperators
 
 namespace Cslib.MachineLearning.PolyakLojasiewicz
 
-def globalMinimizers (d : ℕ) (f : EuclideanSpace ℝ (Fin d) → ℝ) :
-    Set (EuclideanSpace ℝ (Fin d)) :=
-  {x | ∀ y, f x ≤ f y}
-
 def SatisfiesPolyakLojasiewicz (d : ℕ) (f : EuclideanSpace ℝ (Fin d) → ℝ)
     (μ : ℝ) : Prop :=
-  Differentiable ℝ f ∧ 0 < μ ∧ (globalMinimizers d f).Nonempty ∧
+  Differentiable ℝ f ∧ 0 < μ ∧ {x | IsMinOn f Set.univ x}.Nonempty ∧
     ∀ x, μ * (f x - ⨅ y, f y) ≤ 1 / 2 * ‖gradient f x‖ ^ 2
 
 def SatisfiesPolyakLojasiewiczOn (d : ℕ) (f : EuclideanSpace ℝ (Fin d) → ℝ)
     (μ : ℝ) (U : Set (EuclideanSpace ℝ (Fin d))) : Prop :=
-  Differentiable ℝ f ∧ 0 < μ ∧ (globalMinimizers d f).Nonempty ∧
+  Differentiable ℝ f ∧ 0 < μ ∧ {x | IsMinOn f Set.univ x}.Nonempty ∧
     U.Nonempty ∧ sInf (f '' U) = ⨅ y, f y ∧
     ∀ x ∈ U, μ * (f x - ⨅ y, f y) ≤ 1 / 2 * ‖gradient f x‖ ^ 2
 
 def HasQuadraticGrowth (d : ℕ) (f : EuclideanSpace ℝ (Fin d) → ℝ)
     (μ : ℝ) : Prop :=
-  Differentiable ℝ f ∧ 0 < μ ∧ (globalMinimizers d f).Nonempty ∧
-    ∀ x, μ / 2 * (Metric.infDist x (globalMinimizers d f)) ^ 2 ≤
+  Differentiable ℝ f ∧ 0 < μ ∧ {x | IsMinOn f Set.univ x}.Nonempty ∧
+    ∀ x, μ / 2 * (Metric.infDist x {z | IsMinOn f Set.univ z}) ^ 2 ≤
       f x - ⨅ y, f y
 
 /-- **Polyak–Łojasiewicz and quadratic-growth conditions.** The missing data are
 three predicates on functions `f : ℝ^d → ℝ`, with the defining conditions below.
-Write `X* = globalMinimizers d f = {x | ∀ y, f x ≤ f y}` and
-`f* = ⨅ y, f y` for the global minimizer set and optimal value.
+Write `X* = {x | IsMinOn f Set.univ x}`, the set of `x` with `f x ≤ f y` for
+every `y`, and `f* = ⨅ y, f y` for the global minimizer set and optimal value.
 
 * **Global `μ`-PL condition:** `f` is differentiable, `μ > 0`, `X*` is
   nonempty, and `μ * (f x - f*) ≤ 1 / 2 * ‖gradient f x‖ ^ 2` for every `x`.
@@ -60,6 +56,10 @@ The three equivalences identify these predicates with
 `HasQuadraticGrowth`, respectively. No convexity is required. The local
 condition requires `U.Nonempty` to exclude the empty set, whose real-valued
 infimum in Mathlib is zero.
+
+Polyak is cited for global PL, and Karimi, Nutini and Schmidt for global PL and
+quadratic growth; the restriction to a nonempty set `U` with `inf_U f = f*` is an
+adaptation here.
 
 Sources: B. T. Polyak, *Gradient methods for the minimisation of functionals*,
 USSR Computational Mathematics and Mathematical Physics 3(4) (1963), 864–878,

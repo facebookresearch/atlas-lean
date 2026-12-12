@@ -28,5 +28,7 @@ Neither condition requires $f$ to be convex.
 
 ## Sources
 
+Polyak is cited for global PL, and Karimi, Nutini and Schmidt for global PL and quadratic growth; the restriction to a nonempty set `U` with `inf_U f = f*` is an adaptation here.
+
 - B. T. Polyak, *Gradient methods for the minimisation of functionals*, USSR Computational Mathematics and Mathematical Physics 3(4) (1963), 864–878, Section 2. <https://doi.org/10.1016/0041-5553(63)90382-3>
 - H. Karimi, J. Nutini, and M. Schmidt, *Linear convergence of gradient and proximal-gradient methods under the Polyak–Łojasiewicz condition*, ECML PKDD 2016, LNCS 9851, 795–811, Section 2 and Appendix A. <https://doi.org/10.1007/978-3-319-46128-1_50>
