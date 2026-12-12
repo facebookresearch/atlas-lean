@@ -285,11 +285,14 @@ public noncomputable def universalWittPDResidue
     obtain ⟨a, rfl⟩ := Ideal.Quotient.mk_surjective x
     exact congrArg (fun m : PDHom A.algebra (zeroTarget (p := p) back) ↦ m.hom a) hk
 
+-- Keep the original argument name for named applications. Semiperfectness is needed for
+-- `universalWittPDResidue`, not for the initial PD algebra itself.
+set_option linter.unusedVariables false in
 /-- Construct the universal PD hull of the full original Witt kernel. -/
+@[nolint unusedArguments]
 public noncomputable def universalWittPDEnvelope
     (p : ℕ) [Fact p.Prime] (R : Type) [CommRing R] [CharP R p]
     (hR : IsSemiperfect p R) : UniversalEnvelope p R :=
-  (show (A : UniversalEnvelope p R) × ResidueIdentification A from
-    ⟨envelope, universalWittPDResidue p R hR envelope⟩).1
+  envelope
 
 end WantedExt.RingTheory.SemiperfectCrystallinePeriodRings
