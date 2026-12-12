@@ -15,7 +15,7 @@ Then:
 2. Path feasibility of $\mathrm{SL}[\circ, \mathrm{sreplaceAll}, \mathrm{reverse}, \mathrm{FT}]$ is EXPSPACE-complete.
 3. Path feasibility of $\mathrm{SL}[\circ, \mathrm{sreplaceAll}, \mathrm{reverse}, \mathrm{FT}]$ extended with length assertions is EXPSPACE-complete.
 
-Length assertions cannot be added to the first fragment: with a variable replacement, replaceAll and one length equation are [undecidable](replaceall-with-length-constraints-is-undecidable.md).
+Length assertions cannot be added to the first fragment: with a variable replacement, replaceAll and one length equation are [undecidable](replaceall-with-one-length-equation-is-undecidable.md).
 
 ## Depends on
 
