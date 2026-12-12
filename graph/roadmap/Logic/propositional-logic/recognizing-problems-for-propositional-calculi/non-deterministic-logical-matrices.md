@@ -13,14 +13,6 @@ A non-deterministic matrix interprets each connective as a multi-function on tru
 
 The consequence problem, deciding $\Gamma \vdash_{\mathbb{M}} A$ for finite $\Gamma$, is decidable (in coNP) for finite Nmatrices, and equivalence of finite deterministic matrices is decidable.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - Carlos Caleiro, Pedro Filipe and Sérgio Marcelino, "Equivalence of finite non-deterministic logical matrices is undecidable", *Studia Logica*, 2025, doi:[10.1007/s11225-025-10212-x](https://doi.org/10.1007/s11225-025-10212-x). Numbering of the version read, arXiv:2412.14057v1: Section 2.2 (matrices and Nmatrices) and Section 2.3 (computational problems).
