@@ -3,6 +3,7 @@
 The unit-speed wave equation on Euclidean space: its spherical means, the sphere and disk formulas for the Cauchy problem, and the support of the wave kernel. The final page treats forcing in three space dimensions.
 
 - [Classical wave Cauchy problem in Euclidean space](classical-wave-cauchy-problem.md)
+- [Tension balance for a small-slope membrane](tension-balance-for-a-small-slope-membrane.md)
 - [Spherical mean](spherical-mean.md)
 - [Sine and cosine propagators for the free wave equation](sine-and-cosine-wave-propagators.md)
 - [Euler–Poisson–Darboux equation for spherical means of waves](euler-poisson-darboux-equation.md)
