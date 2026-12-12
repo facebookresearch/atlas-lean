@@ -67,7 +67,7 @@ example : ¬(fold twinTree.toResolvedMUL).IsPhylogenetic := by
     (twinForks.dag.unfold_eq_iff 1 2).2 ⟨rfl, rfl⟩
   change (Shape.normalize (twinForks.dag.unfold 1) ::ₘ
     {Shape.normalize (twinForks.dag.unfold 2)}).Nodup at nodup
-  simpa [clash] using nodup
+  simp [clash] at nodup
 
 -- The shared leaf in this three-taxon diamond has a genuine reticulation parent. Both other
 -- children of its two parents are ordinary leaves, so tree-sibling is not vacuous here.
@@ -88,12 +88,14 @@ private theorem diamond_terminal : ∀ t : Fin 6, diamond.HasTerminal t ↔ t = 
 
 private theorem diamond_port (u t : Fin 6) :
     diamond.Adj (.inl u) (diamond.portVertex ⟨t, none⟩) ↔ t ∈ diamond.dag.next u := by
+  have pos {V X : Type*} (B : Branching V X) (a b : V) :
+      0 < multiplicity B a b ↔ b ∈ B.next a := by classical exact Multiset.count_pos
   rw [diamond.adj_port_iff]
   constructor
   · rintro ⟨i, _⟩
-    exact Multiset.count_pos.mp (Nat.zero_lt_of_lt i.isLt)
+    exact (pos diamond.dag u t).mp (Nat.zero_lt_of_lt i.isLt)
   · intro h
-    exact ⟨⟨0, Multiset.count_pos.mpr h⟩, rfl⟩
+    exact ⟨⟨0, (pos diamond.dag u t).mpr h⟩, rfl⟩
 
 example : ∃ h : diamond.Binary, diamond.HasTerminal 5 ∧ diamond.TreeSibling ∧
     diamond.Stable h.toSemiResolved := by
