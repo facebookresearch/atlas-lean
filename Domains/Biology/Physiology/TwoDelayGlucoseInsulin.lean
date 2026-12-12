@@ -8,9 +8,16 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Calculus.Deriv.Basic
+
+/-!
+# Two-delay glucose–insulin model
+
+The solution predicate of the two-delay glucose–insulin model of Li and Kuang: constant
+histories, the prescribed initial values, and the two delay differential equations for
+nonnegative time.
+-/
 
 @[expose] public section
 
@@ -38,7 +45,8 @@ initial conditions and conditions (i)–(iv), https://doi.org/10.1137/050634001.
 The model was proposed in J. Li, Y. Kuang and C. C. Mason, "Modeling the glucose–insulin regulatory
 system and ultradian insulin secretory oscillations with two explicit time delays", Journal of
 Theoretical Biology 242(3) (2006), 722–735, https://doi.org/10.1016/j.jtbi.2006.04.002. -/
-public def_wanted twoDelayGlucoseInsulinModel
+@[nolint unusedArguments]
+public def twoDelayGlucoseInsulinModel
     (f₁ f₂ f₃ f₄ f₅ : ℝ → ℝ)
     (G_in d_i τ₁ τ₂ G₀ I₀ : ℝ)
     (m₁ M₁ M₁' M₂ M₂' k₃ m₄ M₄ M₄' M₅ M₅' : ℝ)
@@ -84,6 +92,15 @@ public def_wanted twoDelayGlucoseInsulinModel
         (∀ t : ℝ, 0 ≤ t →
           HasDerivWithinAt G
             (G_in - f₂ (G t) - f₃ (G t) * f₄ (I t) + f₅ (I (t - τ₂))) (Ici 0) t ∧
-          HasDerivWithinAt I (f₁ (G (t - τ₁)) - d_i * I t) (Ici 0) t) }
+          HasDerivWithinAt I (f₁ (G (t - τ₁)) - d_i * I t) (Ici 0) t) } :=
+  ⟨fun G I =>
+      G 0 = G₀ ∧ I 0 = I₀ ∧
+        (∀ t : ℝ, t ∈ Icc (-τ₁) 0 → G t = G₀) ∧
+        (∀ t : ℝ, t ∈ Icc (-τ₂) 0 → I t = I₀) ∧
+        (∀ t : ℝ, 0 ≤ t →
+          HasDerivWithinAt G
+            (G_in - f₂ (G t) - f₃ (G t) * f₄ (I t) + f₅ (I (t - τ₂))) (Ici 0) t ∧
+          HasDerivWithinAt I (f₁ (G (t - τ₁)) - d_i * I t) (Ici 0) t),
+    fun _ _ => Iff.rfl⟩
 
 end WantedExt.Biology.TwoDelayGlucoseInsulinWanted
