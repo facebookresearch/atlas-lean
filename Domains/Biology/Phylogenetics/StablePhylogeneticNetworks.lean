@@ -794,13 +794,13 @@ end Network
 
 private theorem adj_retic {V X : Type*} (N : Network V X) (hc : N.Compressed)
     (u t : V) (ht : N.HasTerminal t) : N.Adj (.inl u) (.inr (.inl ⟨t, ht⟩)) ↔ t ∈ N.dag.next u := by
-  simpa [Network.portVertex, ht] using final_membership N hc u t
+  simpa [Network.portVertex, ht] using N.final_membership hc u t
 
 private theorem adj_tree {V X : Type*} (N : Network V X) (hc : N.Compressed) (u s : V) :
     N.Adj (.inl u) (.inl s) ↔ s ∈ N.dag.next u ∧ ¬N.HasTerminal s := by
   refine ⟨N.direct_tree_child, ?_⟩
   rintro ⟨h, ht⟩
-  simpa [Network.portVertex, ht] using (final_membership N hc u s).2 h
+  simpa [Network.portVertex, ht] using (N.final_membership hc u s).2 h
 
 private theorem sibling_rows {V X : Type*} (N : Network V X) (hc : N.Compressed) :
     N.TreeSibling ↔ ∀ t, N.HasTerminal t → ∃ u s,
@@ -965,7 +965,7 @@ theorem serialHybridNetwork_treeSibling_not_stable : ∃ h : serialHybridNetwork
   have above (p : N.Vertex) : N.Adj p (.inr high) ↔ p = .inl 1 ∨ p = .inl 2 := by
     rcases p with u | k
     · change N.Adj (.inl u) (N.portVertex ⟨6, some ⟨rfl⟩⟩) ↔ _
-      rw [port_membership N u 6 (route u) _ (entry u), dest]
+      rw [N.port_membership u 6 (route u) _ (entry u), dest]
       by_cases e : u = 0 <;> simp [route, e]
     · rcases cover k with rfl | rfl
       · simp [Network.Adj, low, high]
@@ -973,7 +973,7 @@ theorem serialHybridNetwork_treeSibling_not_stable : ∃ h : serialHybridNetwork
         rw [port]; simp [low, high]
   have below (p : N.Vertex) : N.Adj p (.inr low) ↔ p = .inl 0 ∨ p = .inr high := by
     rcases p with u | k
-    · rw [← port, port_membership N u 6 (route u) _ (entry u), dest]
+    · rw [← port, N.port_membership u 6 (route u) _ (entry u), dest]
       by_cases e : u = 0 <;> simp [route, e]
     · rcases cover k with rfl | rfl
       · simp [Network.Adj, low, high]
