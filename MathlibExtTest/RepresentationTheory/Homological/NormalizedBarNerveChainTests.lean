@@ -282,6 +282,7 @@ private theorem chain_boundary_two :
   rw [chain_boundary]
   simp only [sub_eq_add_neg]
   rw [add_right_comm, ← Finsupp.single_add]
+  norm_num
 
 private theorem boundary_coefficient :
     ((C.d 2 1).hom chainSymbol) (fun _ : Fin 1 => g) = (2 : ℤ) := by
