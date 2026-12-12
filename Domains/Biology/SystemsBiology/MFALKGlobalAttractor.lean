@@ -307,7 +307,7 @@ private theorem dual_hop (r : Rates n) (i j : Fin n) : r.dual.hop i j = r.hop j 
   · by_cases b : j.val + 1 = i.val
     · have e : j.succ = i.castSucc := Fin.ext b
       simp [hop, dual, a, b, e]
-    · simp [hop, dual, a, b]
+    · simp [hop, a, b]
 
 private theorem dual_field (r : Rates n) (x : Fin n → ℝ) (i : Fin n) :
     r.dual.field (1 - x) i = -r.field x i := by
@@ -370,7 +370,7 @@ private theorem interior_test {m : ℕ} (r : Rates (m + 1)) (hP : r.PersistentRa
       unfold supply
       simp only [Fin.val_zero, ite_true]
       apply add_pos_of_pos_of_nonneg (by linarith only [h0])
-      split <;> positivity
+      exact ite_nonneg (fun _ => (r.backward _).2) (fun _ => le_rfl)
     · intro j ih
       have ha := h.1 j.succ
       by_cases hb : 0 < (r.attach j.succ : ℝ)
@@ -467,7 +467,7 @@ theorem persistence {m : ℕ} (r : Rates (m + 1)) (hP : r.PersistentRates) {τ :
   let b : C := ⟨x t, r.cube_at hx ha ht⟩
   let y (u : ℝ) := x (t + u)
   have hy (u : ℝ) (hu : 0 ≤ u) : HasDerivAt y (r.field (y u)) u := by
-    simpa [y] using (hx (t + u) (add_nonneg ht hu)).comp u ((hasDerivAt_id u).const_add t)
+    simpa [y] using (hx (t + u) (add_nonneg ht hu)).scomp u ((hasDerivAt_id u).const_add t)
   have hy₀ : y 0 = b := by simp [y, b]
   have h := (r.l1_contraction hy (hODE b) (by rw [hy₀]; exact b.property) (hC b 0 le_rfl) hτ.le).2
   rw [hy₀, h0 b] at h

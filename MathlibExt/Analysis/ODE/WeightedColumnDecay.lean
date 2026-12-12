@@ -124,4 +124,72 @@ theorem weighted_l1_le_exp_of_column_sum {ι : Type*} [Fintype ι]
     hc hder le_rfl (fun _ _ => by simp) b ⟨hab, le_rfl⟩
   simpa only [gronwallBound_ε0, mul_comm (V a)] using h
 
+/-- **Strict weighted column bound on a finite chain.** Fix `m+1` indices, nonnegative losses
+`c` with positive loss at zero, a positive column-sum bound `M` and a positive backward transfer
+bound `δ`. For every `ε>0` there are weights `1 ≤ wᵢ ≤ 1+ε` and `k<0` such that every nonnegative
+transfer array `Q` with sums `∑ᵢ Qᵢⱼ ≤ M` and `Qⱼ,ⱼ₊₁ ≥ δ` satisfies
+`∑ᵢ (wᵢ−wⱼ)Qᵢⱼ − wⱼcⱼ ≤ kwⱼ` for every column. Other transfers need not be nearest-neighbor.
+
+Sources: Zarai, Margaliot and Tuller (2017), doi:10.1371/journal.pone.0182178, supplement,
+proof of Proposition 3; the geometric choice of weight increments and the extension to arbitrary
+additional nonnegative transfers are derived here. -/
+theorem exists_chain_weights {m : ℕ} {c : Fin (m + 1) → ℝ} (hc : ∀ j, 0 ≤ c j)
+    (hc₀ : 0 < c 0) {M δ ε : ℝ} (hM : 0 < M) (hδ : 0 < δ) (hε : 0 < ε) :
+    ∃ w : Fin (m + 1) → ℝ, (∀ i, w i ∈ Icc 1 (1 + ε)) ∧ ∃ k < 0,
+      ∀ Q : Fin (m + 1) → Fin (m + 1) → ℝ, (∀ i j, 0 ≤ Q i j) →
+      (∀ j, ∑ i, Q i j ≤ M) → (∀ j : Fin m, δ ≤ Q j.castSucc j.succ) →
+      ∀ j, (∑ i, (w i - w j) * Q i j) - w j * c j ≤ k * w j := by
+  classical
+  let h := min ε (c 0 / (2 * M))
+  have hh : 0 < h := lt_min hε (by positivity)
+  have hsmall : h * M < c 0 := by
+    have H := (le_div_iff₀ (by positivity : 0 < 2 * M)).mp (min_le_right ε (c 0 / (2 * M)))
+    dsimp only [h]; linarith
+  let q := δ / (M + δ)
+  have hq : 0 < q := div_pos hδ (add_pos hM hδ)
+  have hq₁ : q < 1 := (div_lt_one (add_pos hM hδ)).mpr (by linarith)
+  have hqM : q * M < δ := by
+    have H : q * (M + δ) = δ := div_mul_cancel₀ _ (add_pos hM hδ).ne'
+    nlinarith [mul_pos hq hδ]
+  let w (j : Fin (m + 1)) := 1 + h * (1 - q ^ j.val)
+  have hw (j) : w j ∈ Icc 1 (1 + ε) := by
+    have hu : q ^ (j : Fin (m + 1)).val ≤ 1 := pow_le_one₀ hq.le hq₁.le
+    have hh' : h ≤ ε := min_le_left _ _
+    constructor
+    · exact le_add_of_nonneg_right (mul_nonneg hh.le (sub_nonneg.mpr hu))
+    · exact add_le_add_right ((mul_le_of_le_one_right hh.le
+        (sub_le_self _ (pow_nonneg hq.le _))).trans hh') _
+  have hw₀ (j) : 0 < w j := lt_of_lt_of_le zero_lt_one (hw j).1
+  let B : Fin (m + 1) → ℝ := Fin.cases (h * M - c 0) (fun j => h * q ^ j.val * (q * M - δ))
+  have hB (j) : B j < 0 := by
+    refine Fin.cases (sub_neg.mpr hsmall) (fun i => ?_) j
+    exact mul_neg_of_pos_of_neg (mul_pos hh (pow_pos hq _)) (sub_neg.mpr hqM)
+  let k := Finset.univ.sup' Finset.univ_nonempty (fun j => B j / w j)
+  refine ⟨w, hw, k, (Finset.sup'_lt_iff _).mpr (fun i _ => div_neg_of_neg_of_pos (hB i) (hw₀ i)), ?_⟩
+  intro Q hQ hsum hstep j
+  have hratio : B j ≤ k * w j := (div_le_iff₀ (hw₀ j)).mp
+    (Finset.le_sup' (fun i => B i / w i) (Finset.mem_univ j))
+  apply le_trans _ hratio
+  have hid (j) : (∑ i, (w i - w j) * Q i j) =
+      h * (q ^ j.val * (∑ i, Q i j) - ∑ i, q ^ i.val * Q i j) := by
+    simp only [mul_sub, Finset.mul_sum, ← Finset.sum_sub_distrib]
+    apply Finset.sum_congr rfl
+    intro i _; dsimp [w]; ring
+  rw [hid]
+  refine Fin.cases ?_ (fun i => ?_) j
+  · change h * (q ^ (0 : Fin (m + 1)).val * _ - _) - w 0 * c 0 ≤ h * M - c 0
+    simp only [w, Fin.val_zero, pow_zero, sub_self, mul_zero, add_zero, one_mul]
+    have H := Finset.sum_nonneg (s := Finset.univ) (fun i _ =>
+      mul_nonneg (pow_nonneg hq.le i.val) (hQ i 0))
+    exact sub_le_sub_right (mul_le_mul_of_nonneg_left ((sub_le_self _ H).trans (hsum 0)) hh.le) _
+  · change h * (q ^ (i.val + 1) * _ - _) - w i.succ * c i.succ ≤ h * q ^ i.val * (q * M - δ)
+    have Hl := (mul_le_mul_of_nonneg_left (hstep i) (pow_nonneg hq.le i.val)).trans
+      (Finset.single_le_sum (f := fun l => q ^ l.val * Q l i.succ)
+        (fun l _ => mul_nonneg (pow_nonneg hq.le _) (hQ _ _)) (Finset.mem_univ i.castSucc))
+    calc _ ≤ h * (q ^ (i.val + 1) * M - q ^ i.val * δ) := by
+            apply (sub_le_self _ (mul_nonneg (hw₀ _).le (hc _))).trans
+            exact mul_le_mul_of_nonneg_left (sub_le_sub
+              (mul_le_mul_of_nonneg_left (hsum _) (pow_nonneg hq.le _)) Hl) hh.le
+      _ = _ := by rw [pow_succ]; ring
+
 end MathlibExt.Analysis.ODE
