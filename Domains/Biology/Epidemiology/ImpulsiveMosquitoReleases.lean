@@ -1411,37 +1411,30 @@ end Convergence
 
 end Impl
 
-set_option linter.unusedVariables false in
-/-- **Impulsive limit of short mosquito releases.** Let `f` and `g` be `C¹` on `[0, 1]`, with
-`g > 0` on `[0, 1)`, `f(0) ≥ 0` and `f(1) = g(1) = 0`, and let `p₀ ∈ [0, 1)`. For nonnegative doses
-at ordered release times `tᵢ ≥ 0`, solutions of `p' = f(p) + uε g(p)` converge pointwise as `ε → 0⁺`
-to the impulsive solution.
-The reciprocal-integral coordinate maps `[0, 1)` bijectively onto `[0, ∞)`; its inverse gives
-`p(tᵢ⁺) = G⁻¹(G(p(tᵢ⁻)) + cᵢ)`. Between releases the equation is `p' = f(p)`.
-
-Pointwise convergence at a pulse's starting time uses the pre-release value, since every
-finite-width solution is continuous there. Equal release times are combined by summing their
-doses. The integral solution formulation includes the initial condition and the state constraint
-`[0, 1]`; the conclusion strengthens the latter to `[0, 1)`. Uniqueness concerns `t ≥ 0`.
-The integral Gronwall estimate is supplied by
-`MathlibExt.Analysis.ODE.le_mul_exp_of_le_add_integral`.
+/-- **Impulsive limit of short mosquito releases, for release times in any order.** Let `f`
+and `g` be `C¹` on `[0, 1]`, with `g > 0` on `[0, 1)`, `f(0) ≥ 0` and `f(1) = g(1) = 0`, and let
+`p₀ ∈ [0, 1)`. Take nonnegative doses at release times `tᵢ ≥ 0`, listed in any order and possibly
+repeated, and for every `ε > 0` a solution `pε ε` of `p' = f(p) + uε g(p)`, `p(0) = p₀`, in the
+sense of `IsPulseSolution`. Then the release coordinate `G` maps `[0, 1)` bijectively onto
+`[0, ∞)`, and there are an inverse `Ginv` of `G` mapping `[0, ∞)` into `[0, 1)` and an impulsive
+solution `p` (`IsImpulsiveSolution`) such that every `pε ε` stays in `[0, 1)` on `t ≥ 0`,
+`pε ε t → p t` as `ε → 0⁺` for every `t ≥ 0`, and every impulsive solution with this `Ginv` agrees
+with `p` on `[0, ∞)`. Equal release times are combined by summing their doses.
 
 Source: L. Almeida, J. Bellver-Arnau, Y. Privat and C. Rebelo,
 *Vector-borne disease outbreak control via instant releases*, Journal of Mathematical Biology
 89:63 (2024), Section 3, Proposition 1 and equations (8)–(12),
-https://doi.org/10.1007/s00285-024-02159-9. The additive-control and sterile-male examples,
-and the Wolbachia coefficients and bistability threshold, provide model context. The source does not
-prove that `G` maps `[0, 1)` onto `[0, ∞)`, that the solutions stay below `1`, or the uniqueness
-clause. -/
-@[nolint unusedArguments]
-public theorem tendsto_pulse_solution (f g : ℝ → ℝ) {n : ℕ}
+https://doi.org/10.1007/s00285-024-02159-9, for ordered release times. The source does not prove
+that `G` maps `[0, 1)` onto `[0, ∞)`, that the solutions stay below `1`, or the uniqueness clause;
+these, and the extension to release times in any order, are derived here. -/
+public theorem tendsto_pulse_solution_of_unordered (f g : ℝ → ℝ) {n : ℕ}
     (times doses : Fin n → ℝ) (p₀ : ℝ)
     (hf : ContDiffOn ℝ 1 f (Icc (0 : ℝ) 1))
     (hg : ContDiffOn ℝ 1 g (Icc (0 : ℝ) 1))
     (hg_pos : ∀ p ∈ Ico (0 : ℝ) 1, 0 < g p)
     (hf_zero : 0 ≤ f 0) (hf_one : f 1 = 0) (hg_one : g 1 = 0)
     (hp₀ : p₀ ∈ Ico (0 : ℝ) 1)
-    (htimes_nonneg : ∀ i, 0 ≤ times i) (htimes_ordered : Monotone times)
+    (htimes_nonneg : ∀ i, 0 ≤ times i)
     (hdoses : ∀ i, 0 ≤ doses i)
     (pε : ℝ → ℝ → ℝ)
     (hsolutions : ∀ ε, 0 < ε → IsPulseSolution f g times doses p₀ ε (pε ε)) :
@@ -1499,5 +1492,51 @@ public theorem tendsto_pulse_solution (f g : ℝ → ℝ) {n : ℕ}
       hsolutions,
     fun q hq => Impl.eqOn_impSol hf.continuousOn hL0 hL hmono hrel0 hrel htimes hφ hGinv hG0 hamt
       hp₀ hq⟩
+
+/-- **Impulsive limit of short mosquito releases.** Let `f` and `g` be `C¹` on `[0, 1]`, with
+`g > 0` on `[0, 1)`, `f(0) ≥ 0` and `f(1) = g(1) = 0`, and let `p₀ ∈ [0, 1)`. For nonnegative doses
+at ordered release times `tᵢ ≥ 0`, solutions of `p' = f(p) + uε g(p)` converge pointwise as `ε → 0⁺`
+to the impulsive solution.
+The reciprocal-integral coordinate maps `[0, 1)` bijectively onto `[0, ∞)`; its inverse gives
+`p(tᵢ⁺) = G⁻¹(G(p(tᵢ⁻)) + cᵢ)`. Between releases the equation is `p' = f(p)`.
+
+Pointwise convergence at a pulse's starting time uses the pre-release value, since every
+finite-width solution is continuous there. Equal release times are combined by summing their
+doses. The integral solution formulation includes the initial condition and the state constraint
+`[0, 1]`; the conclusion strengthens the latter to `[0, 1)`. Uniqueness concerns `t ≥ 0`.
+The integral Gronwall estimate is supplied by
+`MathlibExt.Analysis.ODE.le_mul_exp_of_le_add_integral`. The hypothesis that the release times are
+ordered restates the source's setting; the proof does not use it, because it sorts the release
+times itself.
+
+Source: L. Almeida, J. Bellver-Arnau, Y. Privat and C. Rebelo,
+*Vector-borne disease outbreak control via instant releases*, Journal of Mathematical Biology
+89:63 (2024), Section 3, Proposition 1 and equations (8)–(12),
+https://doi.org/10.1007/s00285-024-02159-9. The additive-control and sterile-male examples,
+and the Wolbachia coefficients and bistability threshold, provide model context. The source does not
+prove that `G` maps `[0, 1)` onto `[0, ∞)`, that the solutions stay below `1`, or the uniqueness
+clause. -/
+public theorem tendsto_pulse_solution (f g : ℝ → ℝ) {n : ℕ}
+    (times doses : Fin n → ℝ) (p₀ : ℝ)
+    (hf : ContDiffOn ℝ 1 f (Icc (0 : ℝ) 1))
+    (hg : ContDiffOn ℝ 1 g (Icc (0 : ℝ) 1))
+    (hg_pos : ∀ p ∈ Ico (0 : ℝ) 1, 0 < g p)
+    (hf_zero : 0 ≤ f 0) (hf_one : f 1 = 0) (hg_one : g 1 = 0)
+    (hp₀ : p₀ ∈ Ico (0 : ℝ) 1)
+    (htimes_nonneg : ∀ i, 0 ≤ times i) (_htimes_ordered : Monotone times)
+    (hdoses : ∀ i, 0 ≤ doses i)
+    (pε : ℝ → ℝ → ℝ)
+    (hsolutions : ∀ ε, 0 < ε → IsPulseSolution f g times doses p₀ ε (pε ε)) :
+    BijOn (releaseCoordinate g) (Ico (0 : ℝ) 1) (Ici (0 : ℝ)) ∧
+      ∃ Ginv p : ℝ → ℝ,
+        MapsTo Ginv (Ici (0 : ℝ)) (Ico (0 : ℝ) 1) ∧
+        InvOn Ginv (releaseCoordinate g) (Ico (0 : ℝ) 1) (Ici (0 : ℝ)) ∧
+        IsImpulsiveSolution f g times doses p₀ Ginv p ∧
+        (∀ ε, 0 < ε → ∀ t ∈ Ici (0 : ℝ), pε ε t ∈ Ico (0 : ℝ) 1) ∧
+        (∀ t ∈ Ici (0 : ℝ), Tendsto (fun ε => pε ε t) (𝓝[>] (0 : ℝ)) (𝓝 (p t))) ∧
+        ∀ q : ℝ → ℝ, IsImpulsiveSolution f g times doses p₀ Ginv q →
+          EqOn q p (Ici (0 : ℝ)) :=
+  tendsto_pulse_solution_of_unordered f g times doses p₀ hf hg hg_pos hf_zero hf_one hg_one hp₀
+    htimes_nonneg hdoses pε hsolutions
 
 end WantedExt.Biology.ImpulsiveMosquitoReleasesWanted
