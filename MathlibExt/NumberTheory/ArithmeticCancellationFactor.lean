@@ -7,7 +7,6 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Algebra.Ring.Periodic
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic
@@ -15,7 +14,19 @@ public import Mathlib.Order.Interval.Finset.Nat
 public import Mathlib.Data.Nat.Prime.Basic
 public import Mathlib.Topology.Instances.Nat
 
-set_option autoImplicit false
+/-!
+# The arithmetic cancellation factor
+
+The arithmetic cancellation factor of hypergeometric constructions of linear forms in zeta values
+is a product of prime powers over the primes in a range $\sqrt{m_0 n} < p \le m_3 n$, the exponent
+of $p$ being a periodic step function evaluated at $n/p$.
+
+## Main definitions
+
+`MathlibExt.NumberTheory.ArithmeticCancellationFactorWanted.arithmeticCancellationFactor`: the
+factor $\Phi_n$, given with the proof that it is a positive integer equal to its defining product.
+Each factor is a power of a prime, so the product is positive.
+-/
 
 @[expose] public section
 
@@ -47,17 +58,22 @@ minimum over pole indices. The definition above abstracts the choice of exponent
 Source: G. Rhin and C. Viola, *The group structure for $\zeta(3)$*,
 Acta Arithmetica 97 (2001), no. 3, pp. 269–293, §5,
 <https://doi.org/10.4064/aa97-3-6>. -/
-def_wanted arithmeticCancellationFactor (m₀ m₃ : ℝ) (φ : ℝ → ℕ) (n : ℕ)
-    (hm₀ : 0 < m₀) (hm₃ : 1 ≤ m₃) (hn : 0 < n)
-    (hperiodic : Function.Periodic φ 1)
-    (hright : ∀ x : ℝ, ContinuousWithinAt φ (Set.Ici x) x)
-    (hstep : ∃ k : ℕ, ∃ a : Fin (k + 1) → ℝ,
+@[nolint unusedArguments]
+noncomputable def arithmeticCancellationFactor (m₀ m₃ : ℝ) (φ : ℝ → ℕ) (n : ℕ)
+    (_hm₀ : 0 < m₀) (_hm₃ : 1 ≤ m₃) (_hn : 0 < n)
+    (_hperiodic : Function.Periodic φ 1)
+    (_hright : ∀ x : ℝ, ContinuousWithinAt φ (Set.Ici x) x)
+    (_hstep : ∃ k : ℕ, ∃ a : Fin (k + 1) → ℝ,
       StrictMono a ∧ a 0 = 0 ∧ a (Fin.last k) = 1 ∧
         ∀ i : Fin k, ∀ x ∈ Set.Ico (a i.castSucc) (a i.succ), φ x = φ (a i.castSucc))
-    (hzero : ∃ δ : ℝ, 0 < δ ∧ ∀ x ∈ Set.Ico 0 δ, φ x = 0) :
+    (_hzero : ∃ δ : ℝ, 0 < δ ∧ ∀ x ∈ Set.Ico 0 δ, φ x = 0) :
     {Φ : ℕ // 0 < Φ ∧
       Φ = ∏ p ∈ (Finset.Icc 0 ⌊m₃ * (n : ℝ)⌋₊).filter
         (fun p : ℕ => p.Prime ∧ Real.sqrt (m₀ * (n : ℝ)) < (p : ℝ)),
-        p ^ φ ((n : ℝ) / (p : ℝ))}
+        p ^ φ ((n : ℝ) / (p : ℝ))} :=
+  ⟨∏ p ∈ (Finset.Icc 0 ⌊m₃ * (n : ℝ)⌋₊).filter
+      (fun p : ℕ => p.Prime ∧ Real.sqrt (m₀ * (n : ℝ)) < (p : ℝ)),
+      p ^ φ ((n : ℝ) / (p : ℝ)),
+    Finset.prod_pos fun _ hp => pow_pos (Finset.mem_filter.1 hp).2.1.pos _, rfl⟩
 
 end MathlibExt.NumberTheory.ArithmeticCancellationFactorWanted
