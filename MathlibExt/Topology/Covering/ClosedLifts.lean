@@ -16,7 +16,8 @@ import MathlibExt.AlgebraicTopology.FundamentalGroupoid.PathTransportNaturality
 
 /-! # Closed lifts and the normal core of a covering subgroup
 
-For a marked lift `e`, the sheets correspond to left cosets of the image subgroup at `e`.
+The left cosets of the based image subgroup at a marked sheet label its monodromy orbit.
+When the total space is path-connected, this orbit is the entire fiber.
 Monodromy transports a coset by left multiplication. This convention gives an explicit test
 for closure at a specified sheet, as distinct from closure at all sheets. No regularity is
 assumed in computing the kernel. A closed lift below is an actual parametrized lift, not a
