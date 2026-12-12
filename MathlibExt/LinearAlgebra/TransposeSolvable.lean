@@ -57,6 +57,7 @@ theorem exists_transpose_mulVec_eq (A : Matrix n n ℝ) (v : EuclideanSpace ℝ 
   rw [hadj]
   exact hmem
 
+
 /-- Two solutions of the transposed system differ by an element of the kernel of the
 transpose. -/
 theorem sub_mem_ker_of_transpose_mulVec_eq (A : Matrix n n ℝ) (v ζ ξ : EuclideanSpace ℝ n)
