@@ -6,7 +6,7 @@ A forest $s$ is a *piece* of a forest $t$, written $s \preceq t$, if there is an
 
 In a forest algebra $(H, V)$, write $v \preceq w$ for $v, w \in V$ if there are a morphism $\alpha \colon A^\Delta \to (H, V)$ and contexts $p \preceq q$ with $\alpha(p) = v$ and $\alpha(q) = w$. In a finite monoid let $\omega$ be a positive integer such that $m^\omega$ is idempotent for every element $m$.
 
-**Theorem.** A forest language $L$ is piecewise testable if and only if its [syntactic forest algebra](syntactic-forest-algebra.md) satisfies
+**Theorem.** A forest language $L$ is piecewise testable if and only if its [syntactic forest algebra](syntactic-forest-quotient.md) satisfies
 
 $$u^\omega v = u^\omega = v u^\omega \quad \text{for all } u, v \in V_L \text{ with } v \preceq u.$$
 
@@ -16,12 +16,12 @@ The identity is strictly stronger than $\mathcal{J}$-triviality of $V_L$. For th
 
 ## Depends on
 
-- [Syntactic forest algebra of a forest language](syntactic-forest-algebra.md)
+- [The syntactic quotient and its projection](syntactic-forest-quotient.md)
 - [Piecewise testable languages](../syntactic-monoids/varieties-and-algebraic-characterizations/piecewise-testable-languages.md)
 
 ## Proof depends on
 
-- [Syntactic forest algebra of a forest language](syntactic-forest-algebra.md)
+- [The syntactic forest morphism recognizes its language](syntactic-morphism-recognizes.md)
 - [Piecewise testable languages](../syntactic-monoids/varieties-and-algebraic-characterizations/piecewise-testable-languages.md)
 
 ## Expansion
