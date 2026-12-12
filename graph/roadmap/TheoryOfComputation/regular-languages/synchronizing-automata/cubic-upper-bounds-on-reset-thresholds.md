@@ -14,7 +14,8 @@ This page becomes ready once:
 ## Depends on
 
 - [Synchronizing automata and reset words](synchronizing-automata-and-reset-words.md)
-
+- [Reset threshold](reset-threshold.md)
+- [Černý function](cerny-function.md)
 ## Sources
 
 - M. V. Volkov, "List of results on the Černý conjecture and reset thresholds for synchronizing automata", arXiv:2508.15655v4, January 2026: Section 1.2, the Pin–Frankl bound (crediting J.-É. Pin and P. Frankl), the bound of M. Szykuła and the bound of Y. Shitov.
