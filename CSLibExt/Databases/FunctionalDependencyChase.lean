@@ -28,9 +28,11 @@ A step checks row agreement on the left side and disagreement at **one** right-s
 This implements the singleton decomposition of arbitrary right sides, including the vacuous empty
 right side. A replacement acts on every row of every relation; failure is not an empty instance.
 Finite runs may stop early, while `Sequence` must end at failure or at a state with no applicable
-step. `InfiniteRun` describes a candidate infinite run without asserting one exists. A successful
-sequence gives its own composition of replacements. A canonical result requires existence and
-uniqueness of a completed outcome; termination and uniqueness are not used to define the chase.
+step. `InfiniteRun` describes a candidate infinite run, and `not_infiniteRun` shows that none
+exists: each non-failing step removes its replaced variable from the finite active domain and
+adds no term (`Step.activeDomain_ssubset`). A successful sequence gives its own composition of
+replacements. A canonical result requires existence and uniqueness of a completed outcome;
+termination and uniqueness are not used to define the chase.
 
 ## References
 
@@ -39,6 +41,8 @@ uniqueness of a completed outcome; termination and uniqueness are not used to de
   <https://github.com/pdm-book/community>, Definitions 10.2 and 10.3 (p. 70),
   Definition 10.5 and the definition of the chase homomorphism (pp. 71–73).
   We use the singleton-right-side form of their step.
+* S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*, Addison-Wesley, 1995,
+  Section 8.4, Lemma 8.4.4 (p. 176), for comparison with `not_infiniteRun`.
 -/
 
 @[expose] public section
@@ -256,5 +260,122 @@ theorem result_eq_outcome
     (h : ∃! outcome, ∃ s : Sequence deps I, s.outcome = outcome) (s : Sequence deps I) :
     result h = s.outcome :=
   ((Classical.choose_spec h).2 _ ⟨s, rfl⟩).symm
+
+/-! ### Termination -/
+
+omit [LinearOrder V] in
+/-- **Atom sets have a finite active domain.** The terms occurring in some row of some relation
+of an atom set form a finite set. -/
+theorem AtomSet.finite_activeDomain (I : AtomSet S C V) :
+    (RelationalSchema.Instance.activeDomain (S := S) I.val).Finite :=
+  (RelationalSchema.Instance.isFinite_iff_finite_activeDomain I.val).1 I.property
+
+omit [LinearOrder V] in
+private theorem mem_activeDomain {I : AtomSet S C V} {R : S.Name} {t : S.Attr R → C ⊕ V}
+    (ht : t ∈ I.val R) (a : S.Attr R) :
+    t a ∈ RelationalSchema.Instance.activeDomain (S := S) I.val :=
+  Set.mem_iUnion.mpr ⟨R, Set.mem_iUnion₂.mpr ⟨t, ht, a, rfl⟩⟩
+
+/- A non-failing label of two unequal entries replaces one of them by the other. -/
+private theorem replacementOf_spec {a b : C ⊕ V} {p : V × (C ⊕ V)} (hne : a ≠ b)
+    (hp : some p = replacementOf a b) :
+    (Sum.inr p.1 = a ∨ Sum.inr p.1 = b) ∧ (p.2 = a ∨ p.2 = b) ∧ p.2 ≠ Sum.inr p.1 := by
+  cases a with
+  | inl c =>
+    cases b with
+    | inl d =>
+      rw [replacementOf_inl_inl] at hp
+      exact absurd hp (Option.some_ne_none p)
+    | inr y =>
+      rw [replacementOf_inl_inr] at hp
+      cases hp
+      exact ⟨Or.inr rfl, Or.inl rfl, Sum.inl_ne_inr⟩
+  | inr x =>
+    cases b with
+    | inl d =>
+      rw [replacementOf_inr_inl] at hp
+      cases hp
+      exact ⟨Or.inl rfl, Or.inr rfl, Sum.inl_ne_inr⟩
+    | inr y =>
+      rw [replacementOf_inr_inr] at hp
+      cases hp
+      have hxy : x ≠ y := fun h => hne (congrArg Sum.inr h)
+      rcases le_total x y with hle | hle
+      · rw [max_eq_right hle, min_eq_left hle]
+        exact ⟨Or.inr rfl, Or.inl rfl, fun h => hxy (Sum.inr_injective h)⟩
+      · rw [max_eq_left hle, min_eq_right hle]
+        exact ⟨Or.inl rfl, Or.inr rfl, fun h => hxy (Sum.inr_injective h).symm⟩
+
+/-- **A non-failing step shrinks the active domain.** If the replacement `p = (x, t)` is an
+applicable non-failing step on a finite atom set `I`, then the active domain of the image of `I`
+under the replacement is a proper subset of the active domain of `I`. -/
+theorem Step.activeDomain_ssubset {I : AtomSet S C V} {p : V × (C ⊕ V)}
+    (h : Step deps I (some p)) :
+    RelationalSchema.Instance.activeDomain (S := S) (mapTerms (replace p) I).val ⊂
+      RelationalSchema.Instance.activeDomain (S := S) I.val := by
+  obtain ⟨R, f, -, i, -, u, hu, v, hv, -, hne, hp⟩ := h
+  obtain ⟨hx, ht, hxt⟩ := replacementOf_spec hne hp
+  have hxmem : (Sum.inr p.1 : C ⊕ V) ∈
+      RelationalSchema.Instance.activeDomain (S := S) I.val := by
+    rcases hx with hx | hx
+    · rw [hx]
+      exact mem_activeDomain hu i
+    · rw [hx]
+      exact mem_activeDomain hv i
+  have htmem : p.2 ∈ RelationalSchema.Instance.activeDomain (S := S) I.val := by
+    rcases ht with ht | ht
+    · rw [ht]
+      exact mem_activeDomain hu i
+    · rw [ht]
+      exact mem_activeDomain hv i
+  have hsub : RelationalSchema.Instance.activeDomain (S := S) (mapTerms (replace p) I).val ⊆
+      RelationalSchema.Instance.activeDomain (S := S) I.val \ {Sum.inr p.1} := by
+    intro w hw
+    obtain ⟨R', hw⟩ := Set.mem_iUnion.mp hw
+    obtain ⟨t, ht', a, rfl⟩ := Set.mem_iUnion₂.mp hw
+    rw [mapTerms_val] at ht'
+    obtain ⟨t₀, ht₀, rfl⟩ := ht'
+    change replace p (t₀ a) ∈ _
+    have h₀ := mem_activeDomain ht₀ a
+    cases hta : t₀ a with
+    | inl c =>
+      rw [hta] at h₀
+      rw [replace_inl]
+      exact ⟨h₀, fun hc => Sum.inl_ne_inr (Set.mem_singleton_iff.mp hc)⟩
+    | inr z =>
+      rw [hta] at h₀
+      rw [replace_inr]
+      split_ifs with hz
+      · exact ⟨htmem, fun hc => hxt (Set.mem_singleton_iff.mp hc)⟩
+      · exact ⟨h₀, fun hc => hz (Sum.inr_injective (Set.mem_singleton_iff.mp hc))⟩
+  refine (Set.ssubset_iff_of_subset fun w hw => (hsub hw).1).2 ⟨Sum.inr p.1, hxmem, ?_⟩
+  exact fun hmem => (hsub hmem).2 (Set.mem_singleton _)
+
+/-- **The functional-dependency chase terminates.** From a finite atom set, with linearly
+ordered variables and any dependencies, there is no infinite run of non-failing chase steps.
+A failing step (two distinct constants) ends a finite run, so it never occurs in an infinite one.
+
+Compare Abiteboul, Hull and Vianu, *Foundations of Databases*, Lemma 8.4.4 (p. 176), first
+clause, stated for the tableau chase. The extension to this FD-only atom-set chase, which allows
+constants and several relations, is derived here. -/
+theorem not_infiniteRun (states : ℕ → AtomSet S C V) (replacements : ℕ → V × (C ⊕ V)) :
+    ¬ InfiniteRun deps I states replacements := by
+  intro h
+  have hlt : ∀ n, (states (n + 1)).finite_activeDomain.toFinset.card <
+      (states n).finite_activeDomain.toFinset.card := by
+    intro n
+    have hs := (h.step n).activeDomain_ssubset
+    rw [← (h.2 n).2] at hs
+    exact Finset.card_lt_card (Set.Finite.toFinset_ssubset_toFinset.mpr hs)
+  have hle : ∀ n, (states n).finite_activeDomain.toFinset.card + n ≤
+      (states 0).finite_activeDomain.toFinset.card := by
+    intro n
+    induction n with
+    | zero => exact le_rfl
+    | succ n ih =>
+      have := hlt n
+      omega
+  have := hle ((states 0).finite_activeDomain.toFinset.card + 1)
+  omega
 
 end Cslib.Databases.FDChase
