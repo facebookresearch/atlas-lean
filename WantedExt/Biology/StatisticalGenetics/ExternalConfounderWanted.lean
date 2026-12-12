@@ -47,20 +47,9 @@ with `Z`. The kernel independence `h_strong_null` is the stronger null in Eq. 8,
 `Y ⟂ X_g | (X_{-g}, A, Z)`. If `pValue` is valid whenever the parent-conditioned local null
 `Y ⟂ X_g | (X_{-g}, A)` holds, then it remains a valid p-value under that stronger null.
 
-This is the statistical content of the source's causal interpretation. The further conclusion
-that rejection identifies a causal variant uses the source's structural-equation assumptions:
-`A` causes `X` and not conversely, `X` may cause `Y` and not conversely, and `Z` may affect
-`A` and `Y` but, as an external confounder, does not affect transmission from `A` to `X`.
-That causal conclusion is not asserted without those assumptions. Conditioning on `outside`
-localizes the null to `g`; a whole-chromosome transmission-disequilibrium test does not provide
-that localization when long-range linkage disequilibrium remains. The declaration is for the
-trio model; the source separately gives a fixed-unobserved-parent-haplotype analogue for duos.
-
 Source: S. Bates, M. Sesia, C. Sabatti and E. Candès, “Causal inference in genetic trio
-studies”, PNAS 117(39) (2020), 24117–24126, Definition 1 (Eq. 7), Theorem 2 (Eq. 8),
-“Connection to Structural Equation Modeling”, “Parent–Offspring Duos and Other Pedigrees”,
-and “Linkage Disequilibrium in the Trio Design”,
-https://doi.org/10.1073/pnas.2007743117. -/
+studies”, PNAS 117(39) (2020), 24117–24126, Eq. 1, Definition 1 (Eq. 7), and Theorem 2
+(Eq. 8), https://doi.org/10.1073/pnas.2007743117. -/
 public theorem_wanted isValidPValue_of_externalConfounder
     (n c : ℕ) (p : Fin c → ℕ) (g : Finset (Sites c p))
     {Ω Φ Ψ : Type*} [MeasurableSpace Ω] [MeasurableSpace Φ] [MeasurableSpace Ψ]
