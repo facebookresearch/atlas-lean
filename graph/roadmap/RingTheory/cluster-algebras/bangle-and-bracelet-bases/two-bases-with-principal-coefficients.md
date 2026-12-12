@@ -2,7 +2,7 @@
 
 Let $S$ be a connected oriented Riemann surface with nonempty boundary. Let $M$ consist of finitely many marked points, all on the boundary, with at least one on each boundary component and **at least two in total**. Exclude disks with one, two or three marked points. Choose a triangulation $T$ and let $\mathcal A$ be the associated cluster algebra with principal coefficients at $T$. If $n$ is the number of arcs of $T$ (not counting boundary segments), then the coefficient semifield is $\mathbb P=\operatorname{Trop}(y_1,\ldots,y_n)$, the initial coefficient tuple is $(y_1,\ldots,y_n)$, and the ground ring is $\mathbb Z\mathbb P=\mathbb Z[y_1^{\pm1},\ldots,y_n^{\pm1}]$.
 
-For each curve $c$ in one of the compatible collections, write $x_c$ for its surface Laurent polynomial. For an arc this is the corresponding cluster variable. For a closed curve in these collections, the numerator sums $x(P)y(P)$ over **good** matchings $P$ of the band graph, where $x(P)$ is the edge weight and $y(P)$ the height monomial. The denominator is the crossing monomial, the product of the variables of arcs of $T$ crossed by $c$, with multiplicity (§3.2 of the source). Write $x_C=\prod_{c\in C}x_c$, counting occurrences, with empty product $1$.
+For each curve $c$ in one of the compatible collections, write $x_c$ for its surface Laurent polynomial. For an arc this is the corresponding cluster variable. For a closed curve in these collections, the numerator sums $x(P)y(P)$ over **good** matchings $P$ of the band graph, where $x(P)$ is the product of the variables labeling the edges selected by $P$ (a boundary-segment label contributes $1$) and $y(P)$ is its height monomial. The denominator is the crossing monomial, the product of the variables of arcs of $T$ crossed by $c$, with multiplicity (§3.2 of the source). Write $x_C=\prod_{c\in C}x_c$, counting occurrences, with empty product $1$.
 
 The two sets
 
@@ -18,12 +18,12 @@ are each a basis of $\mathcal A$ as a module over $\mathbb Z\mathbb P$. Moreover
 - [Bangles, bracelets and compatible curve collections](compatible-curve-collections.md), for the two index sets, the marked surface and its triangulation.
 - [Cluster variables of a seed pattern](../seed-mutation-and-the-laurent-phenomenon/cluster-variables.md) and Musiker–Schiffler–Williams, Definitions 2.7 and 2.19 (v2, pp. 8, 10), for the principal coefficients and the signed adjacency matrix of $T$.
 - [Laurent polynomials in the initial cluster](../seed-mutation-and-the-laurent-phenomenon/laurent-subalgebra.md), for integer exponents in the cluster variables; here their coefficients lie in $\mathbb Z\mathbb P$, not just in $\mathbb Z$.
-- Musiker–Schiffler–Williams, Definitions 3.4–3.6, 3.8 and 3.11–3.14 (v2, pp. 18–21), for the band graph, the crossing monomial, matching weights and the assignment $c\mapsto x_c$. A good matching is one that descends from a perfect matching before the band is glued (Remark 3.9).
+- Musiker–Schiffler–Williams, Definitions 3.4–3.6, 3.8 and 3.11–3.14 (v2, pp. 18–21), for the band graph, the crossing monomial, matching weights and the assignment $c\mapsto x_c$. [Is Labelled Perfect Matching](../../../GraphTheory/matchings-and-flows/matching-polytope/is-labelled-perfect-matching.md) gives the underlying condition that each vertex is incident to exactly one selected edge. Definition 3.8 imposes the additional condition at the cut edge; see Remark 3.9 for the description before gluing.
 - [Free module](../../../LinearAlgebra/bases-and-dimension/free-module.md), for the unique finite expansion of an algebra element in either basis over the ground ring.
 
 ## Proof depends on
 
-- Definitions 3.8 and 3.11–3.14 (v2, pp. 19–21) give the matching weights in the arc and loop Laurent formulas. These formulas give positivity in cluster coordinates.
+- Definitions 3.8 and 3.11–3.14 (v2, pp. 19–21) give the matching weights in the arc and loop Laurent formulas. The arc–variable and triangulation–seed correspondences (Theorem 2.20, v2, p. 10) identify the triangulations indexing the expansions with the clusters in Theorem 1.1.
 - Proposition 4.5 (v2, pp. 24–26) establishes membership in $\mathcal A$; Lemma 4.7 (pp. 27–28) proves spanning by smoothing intersections and passing between the two loop constructions.
 - Theorems 5.1 and 6.13 and Corollary 6.14 (v2, pp. 28, 40) give the leading-term and $g$-vector arguments for linear independence over the ground ring.
 
