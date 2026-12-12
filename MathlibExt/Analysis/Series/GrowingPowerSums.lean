@@ -15,7 +15,7 @@ import Mathlib.Analysis.Normed.Group.Tannery
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 
-/-! # Power sums with an exponent varying with the mesh -/
+/-! # Power sums with an exponent varying with the number of subintervals -/
 
 public section
 
@@ -55,8 +55,9 @@ integral $1/(m_n+1)$, tends to one:
 $\frac{m_n+1}{n}\sum_{k=1}^n(k/n)^{m_n}\to1$.
 
 Source: proved here. Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/), v6.3, §5.3,
-Exercise 5.3.13, p. 206, asks for the limit for each fixed natural exponent. The relative
-approximation for a varying sublinear exponent is derived here. -/
+Exercise 5.3.13, p. 206, asks to prove existence and find the limit for each fixed positive integer
+exponent (Example 0.3.3(i), p. 9). The zero-exponent case and the relative approximation for
+varying sublinear exponents are derived here. -/
 theorem tendsto_power_grid_sublinear {m : ℕ → ℕ}
     (hm : Tendsto (fun n : ℕ => (m n : ℝ) / n) atTop (𝓝 0)) :
     Tendsto (fun n : ℕ => ((m n : ℝ) + 1) / n *
@@ -93,12 +94,11 @@ private lemma edge_sum (m : ℕ → ℕ) (n : ℕ) :
 
 /-- **Geometric limit for power sums at the linear exponent scale.** Let $m_n$ be natural
 numbers and suppose $m_n/n\to\lambda>0$. Then $\sum_{k=1}^n(k/n)^{m_n}$ tends to
-$1/(1-e^{-\lambda})$. The sum here is not divided by $n$: the last few grid points carry
-nonvanishing weight in this regime.
+$1/(1-e^{-\lambda})$. This is the limit of the sum without division by $n$.
 
 Source: proved here. Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/), v6.3, §5.3,
-Exercise 5.3.13, p. 206, treats a fixed exponent and a sum divided by $n$ after rescaling
-the grid. The positive linear-scale geometric limit is derived here. -/
+Exercise 5.3.13, p. 206, treats a fixed positive integer exponent and a sum divided by $n$ after
+rescaling the grid. The positive linear-scale geometric limit is derived here. -/
 theorem tendsto_power_grid_linear {m : ℕ → ℕ} {L : ℝ} (hL : 0 < L)
     (hm : Tendsto (fun n : ℕ => (m n : ℝ) / n) atTop (𝓝 L)) :
     Tendsto (fun n : ℕ => ∑ j ∈ range n, (((j : ℝ) + 1) / n) ^ m n) atTop (𝓝 (1 - exp (-L))⁻¹) := by

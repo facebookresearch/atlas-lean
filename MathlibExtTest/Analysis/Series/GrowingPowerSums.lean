@@ -17,7 +17,7 @@ import Mathlib.Tactic.Linarith
 open Filter Finset Real
 open scoped Topology
 
--- Lebl's original scaling and indexing, with k=0 allowed.
+-- Lebl asks for the limit at each fixed positive integer exponent; exponent zero is derived here.
 example (k : ℕ) : Tendsto (fun n : ℕ => (∑ j ∈ range n, ((j : ℝ) + 1) ^ k) /
     (n : ℝ) ^ (k + 1)) atTop (𝓝 (1 / ((k : ℝ) + 1))) := by
   have h := Real.tendsto_power_grid_sublinear (m := fun _ => k)
@@ -30,7 +30,7 @@ example (k : ℕ) : Tendsto (fun n : ℕ => (∑ j ∈ range n, ((j : ℝ) + 1) 
   field_simp
 
 -- Even an unbounded exponent, such as the integer square root, admits the relative integral
--- approximation when it grows more slowly than the mesh size n.
+-- approximation when it grows more slowly than the number n of subintervals (mesh width 1/n).
 example : Tendsto (fun n : ℕ => ((n.sqrt : ℝ) + 1) / n *
     ∑ j ∈ range n, (((j : ℝ) + 1) / n) ^ n.sqrt) atTop (𝓝 1) := by
   apply Real.tendsto_power_grid_sublinear (m := Nat.sqrt)
