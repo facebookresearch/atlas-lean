@@ -1,13 +1,12 @@
 # Finite path query determinacy
 
-The ICDT paper states undecidability of determinacy when every view and the target are finite unions of conjunctive path queries. “Finite” describes the languages here. The paper states the result both for unrestricted databases and for finite databases. The theorem page records the published statement and the outstanding reduction obligations.
+Głuch, Marcinkowski and Ostropolski-Nalewaja state in Theorem 1.1 that, given a finite alphabet $\Sigma$, a finite set of finite regular path queries $\mathcal Q$ over $\Sigma$ and a further such query $Q_0$, no algorithm decides whether $\mathcal Q$ [determines](../determinacy-of-a-query-by-views.md) $Q_0$. They state this for two different questions: agreement on every view must imply agreement on $Q_0$ for every pair of structures, or only for pairs of finite structures. In both questions “finite regular path query” refers to the language of the query, not to the size of a structure.
 
 The authors note that their constructed graphs are acyclic and give the same statement for simple-path and all-paths semantics. The finite languages use union and concatenation without Kleene star, placing this case inside positive first-order queries. The stated result would strengthen [undecidability for arbitrary regular path queries](../determinacy-of-regular-path-queries-is-undecidable.md). By contrast, Afrati's decidability result applies when the target and every view are single-word queries.
 
 ## The decision problem
 
 - [Regular path queries and finite path languages](path-queries.md)
-- [Determinacy of finite regular path queries is undecidable](undecidability.md)
 
 ## Counterexamples as a game
 
@@ -24,11 +23,14 @@ The authors note that their constructed graphs are acyclic and give the same sta
 
 ## The proposed reduction
 
+For a finite-palette instance $I$ and the output $(\mathcal Q,Q_0)=R(I)$ of their [grid-to-query map](grid-to-query-map.md), the authors state in Lemma 5.7(i) that a proper shading of some finite square implies that $\mathcal Q$ does not finitely determine $Q_0$. Section 14 proposes copying the shades to the [marked grid](grid-gadgets.md). A witness for this implication must give two finite structures that agree on every view but differ on the target.
+
+The paper's proposed proof of Theorem 1.1 would use a decider to separate the [two shading classes](tiling-inseparability.md). That route requires both a finite witness for the first class and unrestricted determinacy for the second. The marked-grid argument does not establish the former, and the printed map does not establish the latter. Theorem 1.1 and Lemma 5.7(i) are therefore recorded here as attributed statements, not as settled results.
+
 - [The map from grid instances to finite path queries](grid-to-query-map.md)
 - [The two red–green grid structures](grid-gadgets.md)
 - [Crocodile can force one of two grid structures](forcing-a-grid.md)
 - [A bound on grid size when no proper shading exists](grid-size-obstruction.md)
-- [The finite-shading implication of the grid-to-query reduction](reduction-correctness.md)
 
 ## Sources
 
