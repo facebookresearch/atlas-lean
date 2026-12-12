@@ -8,10 +8,18 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.Sigmoid
 public import Mathlib.Algebra.Order.Floor.Ring
+import Mathlib.Analysis.Calculus.Deriv.Inv
+
+/-!
+# Minimal model of heart period and vagal tone
+
+The solution predicate of the minimal model of heart period and integrated cardiac vagal tone of
+Ben-Tal, Shamailov and Paton, with the respiratory gate, the sigmoidal baroreflex and its
+linearization at normal mean arterial pressure.
+-/
 
 @[expose] public section
 
@@ -82,7 +90,7 @@ the appearance of respiratory sinus arrhythmia: New insights from mathematical m
 Mathematical Biosciences 255 (2014), 71–82, https://doi.org/10.1016/j.mbs.2014.06.015;
 accepted manuscript https://pmc.ncbi.nlm.nih.gov/articles/PMC4146737/, Section 3,
 Equations (1)–(5), and Table 3 (`k₃ = 0.5`). -/
-public def_wanted minimalModel
+public def minimalModel
     (S₁ S₂ c₀ c₁ c₂ c₃ k₂ a γ δ V_c R_s T_L0 C_VN0 S_M : ℝ)
     (hV_c : 0 < V_c) (hR_s : 0 < R_s) (hδ : 0 < δ)
     (linearized : Bool) (A V_A q : ℝ → ℝ) (I : Set ℝ) :
@@ -108,6 +116,55 @@ public def_wanted minimalModel
         (γ * δ ^ 2 / (4 * (V_c * R_s))) (V_c * R_s / δ) ∧
       (∀ T : ℝ, linearBaroreflex γ δ V_c R_s T =
         sigmoidBaroreflex γ δ V_c R_s (V_c * R_s / δ) +
-          (γ * δ ^ 2 / (4 * (V_c * R_s))) * (T - V_c * R_s / δ)) }
+          (γ * δ ^ 2 / (4 * (V_c * R_s))) * (T - V_c * R_s / δ)) } :=
+  have hmap : meanArterialPressure V_c R_s (V_c * R_s / δ) = δ := by
+    rw [meanArterialPressure]
+    field_simp
+  have hzero : sigmoidBaroreflex γ δ V_c R_s (V_c * R_s / δ) = 0 := by
+    rw [sigmoidBaroreflex, hmap, sub_self, mul_zero, neg_zero, Real.sigmoid_zero]
+    norm_num
+  ⟨fun T_L C_VN =>
+      IsSquareWave A ∧
+        (∀ t ∈ I, 0 < T_L t) ∧
+        ContinuousOn T_L I ∧ ContinuousOn C_VN I ∧
+        ∀ t ∈ interior I, ContinuousAt A t →
+          HasDerivAt T_L
+            (-S₁ * (T_L t - T_L0) + c₀ * C_VN t - S_M) t ∧
+          HasDerivAt C_VN
+            (-S₂ * (C_VN t - C_VN0) - c₁ * A t + c₂ * (k₂ - V_A t) +
+              c₃ * respiratoryGate a (q t * A t) *
+                baroreflex linearized γ δ V_c R_s (T_L t)) t,
+    fun _ _ => Iff.rfl,
+    fun x => by rw [respiratoryGate, Real.sigmoid_def, neg_neg, one_div],
+    fun T _ => by
+      simp only [sigmoidBaroreflex, Real.sigmoid_def, neg_neg, one_div, meanArterialPressure],
+    hmap,
+    hzero,
+    by
+      have hc : 0 < V_c * R_s := mul_pos hV_c hR_s
+      set c := V_c * R_s with hc_def
+      have hT : c / δ ≠ 0 := (div_pos hc hδ).ne'
+      have hu : HasDerivAt (fun T => -(γ * (c / T - δ))) (γ * c / (c / δ) ^ 2) (c / δ) := by
+        have h1 : HasDerivAt (fun T => c / T) (-(c / (c / δ) ^ 2)) (c / δ) := by
+          have := (hasDerivAt_inv hT).const_mul c
+          simpa [div_eq_mul_inv, neg_div, mul_neg] using this
+        have h2 := ((h1.sub_const δ).const_mul γ).neg
+        convert h2 using 1
+        ring
+      have hval : -(γ * (c / (c / δ) - δ)) = 0 := by
+        field_simp
+        ring
+      have hs := (Real.hasDerivAt_sigmoid (-(γ * (c / (c / δ) - δ)))).comp (c / δ) hu
+      rw [hval, Real.sigmoid_zero] at hs
+      have hs2 := hs.sub_const (1 / 2 : ℝ)
+      convert hs2 using 1
+      · funext T
+        simp [sigmoidBaroreflex, meanArterialPressure, Function.comp, hc_def]
+      · field_simp
+        ring,
+    fun T => by
+      rw [hzero, zero_add, linearBaroreflex]
+      have hc : V_c * R_s ≠ 0 := (mul_pos hV_c hR_s).ne'
+      field_simp⟩
 
 end WantedExt.Biology.HeartPeriodVagalToneWanted
