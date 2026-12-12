@@ -23,7 +23,9 @@ $$\mathcal U(F(s_1); s_1) = \max_{f \in F(s_1)} \Big\{ \int_{S_2} u(f)\, dp(\cdo
 
 **Theorem.** $\succsim$ satisfies Axioms 1–8 if and only if it admits such a representation.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None beyond the definitions on this page.
 
