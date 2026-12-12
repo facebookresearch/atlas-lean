@@ -54,6 +54,12 @@ $\lambda$ of every equilibrium consistent with them is a root of an explicit cub
 The uniqueness of the calibrated transmission rate, the source's Theorem 1, is stated in
 `WantedExt.Biology.Epidemiology.VivaxTransmissionCalibrationWanted`.
 
+## Implementation notes
+
+The source computes $R_c$ symbolically. Here $F = u w^{\mathsf T}$ has rank one, so the spectrum
+of $F V^{-1} = u (w^{\mathsf T} V^{-1})$ over $\mathbb C$ is $\{0, w^{\mathsf T} V^{-1} u\}$, and
+$V^{-1} u$ is computed by solving $V y = u$.
+
 ## References
 
 * C. Champagne, M. Gerhards, J. Lana, B. García Espinosa, C. Bradley, O. González,
@@ -307,7 +313,9 @@ theorem calibratedImportation_eq (θ : Params) {ρ : ℝ} (h p : ℝ) (hρ : ρ 
     show ρ * (ρ * θ.r - h * (1 - θ.α)) = ρ * (θ.r * ρ - h * (1 - θ.α)) by ring,
     mul_div_mul_left _ _ hρ]
 
-/-- For $h > 0$, $\rho > 0$, $r > 0$ and $\alpha < 1$, the calibrated prevalence is positive. -/
+/-- For $h > 0$, $\rho > 0$, $r > 0$ and $\alpha < 1$, the calibrated prevalence is positive.
+
+Source: Champagne et al. (2022), Appendix A, first sentence of the proof of Theorem 1. -/
 theorem calibratedPrevalence_pos (θ : Params) {ρ h : ℝ} (hh : 0 < h) (hρ : 0 < ρ)
     (hr : 0 < θ.r) (hα : θ.α < 1) : 0 < calibratedPrevalence θ ρ h := by
   unfold calibratedPrevalence
@@ -413,9 +421,9 @@ def nextGenV (θ : Params) : Matrix (Fin 3) (Fin 3) ℝ :=
     -θ.γL, θ.r, 0;
     -θ.r, 0, (1 - θ.α * (1 - θ.β)) * θ.f + θ.γL]
 
-/-- The reproduction number under control $R_c$, without importation: the spectral radius of
-the next-generation matrix $F V^{-1}$ (`nextGenF`, `nextGenV`). Lean's inverse gives
-$V^{-1} = 0$, hence $R_c = 0$, when $V$ is singular.
+/-- The reproduction number under control $R_c$, without importation: the spectral radius (the
+largest modulus of a complex eigenvalue) of the next-generation matrix $F V^{-1}$ (`nextGenF`,
+`nextGenV`). Lean's inverse gives $V^{-1} = 0$, hence $R_c = 0$, when $V$ is singular.
 
 Source: Champagne et al. (2022), Section 2.2. -/
 noncomputable def reproductionNumberControl (θ : Params) (lam : ℝ) : ℝ :=
@@ -453,8 +461,6 @@ invertible), the reproduction number under control is
 
 $$R_c = \frac{\lambda(1 - \alpha)(\gamma_L + r)(f + \gamma_L)}{r\,[\gamma_L(f + \gamma_L + r)
   + \alpha f(\beta(r + \gamma_L) - \gamma_L)]}.$$
-
-The next-generation matrix has rank at most one, with eigenvalues $0, 0$ and $R_c$.
 
 Source: Champagne et al. (2022), Eq. (5). -/
 theorem reproductionNumberControl_eq (θ : Params) {lam : ℝ} (hlam : 0 ≤ lam) (hα : θ.α ≤ 1)
