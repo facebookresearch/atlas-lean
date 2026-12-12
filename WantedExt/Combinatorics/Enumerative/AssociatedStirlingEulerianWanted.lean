@@ -12,6 +12,7 @@ import Batteries.Util.ProofWanted
 public import Mathlib.Algebra.Polynomial.Eval.Defs
 public import Mathlib.RingTheory.PowerSeries.Derivative
 public import Mathlib.RingTheory.PowerSeries.Exp
+public import MathlibExt.Combinatorics.Enumerative.DerangementMinusTwo
 public import Mathlib.RingTheory.PowerSeries.Substitution
 public import MathlibExt.Combinatorics.AssociatedStirlingEulerian
 public import MathlibExt.Combinatorics.FixedPointFreeInvolutionWeights
@@ -55,24 +56,6 @@ public theorem_wanted rAssociatedStirlingEulerian_recurrence (r n m : ℕ)
         (n - 1).choose r *
           ∑ s ∈ Finset.range (m + 1),
             circularEulerian (r + 1) s * rAssociatedStirlingEulerian r (n - r - 1) (m - s)
-
-/-- **Derangements weighted by excedances and cycle weight $-2$.** Let $n \ge 1$. For a
-permutation $\sigma$ let $e(\sigma)$ be its number of excedances (indices $i$ with
-$\sigma(i) > i$) and $c(\sigma)$ its number of cycles. Summing over the derangements $\sigma$ of
-$n$ objects (permutations without fixed points), the polynomial
-$(x - 1)^2 \sum_{\sigma} x^{e(\sigma)} (-2)^{c(\sigma)}$ equals
-$-2x\,\big(-2^{n-1} x - 2^{n-1} x^{n-1} + (x+1)^n\big)$ in $\mathbb{Z}[x]$; that is,
-$\sum_{\sigma} x^{e(\sigma)} (-2)^{c(\sigma)} = -2x(-2^{n-1}x - 2^{n-1}x^{n-1} + (x+1)^n)/(x-1)^2$
-with the denominator cleared.
-
-Source: Imboa-Navalona Manjaka Rakotoson and Fanja Rakotondrajao, *Associated
-Stirling Eulerian Numbers and Their q-Analogues*, Journal of Integer Sequences 28
-(2025), Article 25.5.7, Corollary 55 (`jis-2025-25.5.7-cor-55`). -/
-public theorem_wanted derangement_excedance_cycle_sum_neg_two (n : ℕ) (hn : 1 ≤ n) :
-    (X - 1) ^ 2 *
-        ∑ σ ∈ Finset.univ.filter (fun σ : Equiv.Perm (Fin n) => ∀ i, σ i ≠ i),
-          (X ^ excedanceCount n σ * (-2) ^ σ.cycleType.card : ℤ[X]) =
-      -2 * X * (-(2 ^ (n - 1)) * X - 2 ^ (n - 1) * X ^ (n - 1) + (X + 1) ^ n)
 
 
 /-! ### Exponential generating functions (Theorems 6-35, Corollaries 12-44)
