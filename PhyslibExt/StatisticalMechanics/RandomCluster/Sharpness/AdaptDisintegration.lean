@@ -275,6 +275,16 @@ lemma adsD_abs_adapt_step_eq_four_terms {μ : ConfigSpace E → ℝ} (hpos : ∀
   exact tt_algebra (f Yt) (f Ys) (Lindeberg.coord e Yt) (Lindeberg.coord e Ys)
     (coord_eq01 e Yt) (coord_eq01 e Ys) hcmp (fun h => by rw [hdet h])
 
+/-- For real functions `a`, `b`, `c`, `d` integrable with respect to `ν`, the integral of
+  `a + b - c - d` is `∫ a + ∫ b - ∫ c - ∫ d`. -/
+private lemma integral_add_add_sub_sub {α : Type*} [MeasurableSpace α] {ν : Measure α}
+    {a b c d : α → ℝ} (ha : Integrable a ν) (hb : Integrable b ν) (hc : Integrable c ν)
+    (hd : Integrable d ν) :
+    ∫ x, (a x + b x - c x - d x) ∂ν
+      = (∫ x, a x ∂ν) + (∫ x, b x ∂ν) - (∫ x, c x ∂ν) - ∫ x, d x ∂ν := by
+  rw [integral_sub (f := fun x => a x + b x - c x) ((ha.add hb).sub hc) hd,
+    integral_sub (f := fun x => a x + b x) (ha.add hb) hc, integral_add ha hb]
+
 lemma adsD_abs_adapt_step_integral_fiber {μ : ConfigSpace E → ℝ} (hpos : ∀ ω, 0 < μ ω)
     (hmono : IsMonotonicMeasure μ) {n : ℕ} (σ : Fin n ≃ E) {f : ConfigSpace E → ℝ}
     (hf : Monotone f) {Cf : ℝ} (hfC : ∀ ω, |f ω| ≤ Cf)
@@ -312,13 +322,7 @@ lemma adsD_abs_adapt_step_integral_fiber {μ : ConfigSpace E → ℝ} (hpos : �
     apply integral_congr_ae; apply Filter.Eventually.of_forall; intro V
     exact adsD_abs_adapt_step_eq_four_terms hpos hmono σ hf t m ht htm htn U V
   rw [hcongr]
-  have esplit : (fun V => D1 V + D2 V - C1 V - C2 V) = (D1 + D2 - C1) - C2 := by
-    funext V; simp only [Pi.add_apply, Pi.sub_apply]
-  rw [show (∫ V, (D1 V + D2 V - C1 V - C2 V) ∂(Vcube n))
-        = ∫ V, ((D1 + D2 - C1) - C2) V ∂(Vcube n) from by rw [esplit]]
-  rw [integral_sub' ((hI1.add hI2).sub hIc1) hIc2]
-  rw [show (∫ V, (D1 + D2 - C1) V ∂(Vcube n)) = ∫ V, ((D1 + D2) - C1) V ∂(Vcube n) from rfl]
-  rw [integral_sub' (hI1.add hI2) hIc1, integral_add' hI1 hI2]
+  exact integral_add_add_sub_sub hI1 hI2 hIc1 hIc2
 
 lemma adsD_adapt_fkg_cross_fiber {μ : ConfigSpace E → ℝ} (hpos : ∀ ω, 0 < μ ω)
     (hmono : IsMonotonicMeasure μ) {n : ℕ} (σ : Fin n ≃ E) {f : ConfigSpace E → ℝ}
@@ -441,14 +445,20 @@ lemma adsD_fubini_lhs (μ : ConfigSpace E → ℝ) {n : ℕ} (σ : Fin n ≃ E)
   simp only
   rw [integral_mul_const]; rfl
 
+/-- If `(U, V) ↦ h U V * T U` is integrable on `Vcube n × Vcube n`, then the fiber integral
+  `U ↦ (∫ V, h U V) * T U` is integrable on `Vcube n`. -/
+private lemma integrable_fiber_mul_of_prod {n : ℕ} {h : (Fin n → ℝ) → (Fin n → ℝ) → ℝ}
+    {T : (Fin n → ℝ) → ℝ}
+    (hint : Integrable (fun p : (Fin n → ℝ) × (Fin n → ℝ) => h p.1 p.2 * T p.1)
+      ((Vcube n).prod (Vcube n))) :
+    Integrable (fun U => (∫ V, h U V ∂(Vcube n)) * T U) (Vcube n) :=
+  hint.integral_prod_left.congr
+    (Filter.Eventually.of_forall fun U => integral_mul_const (T U) (h U))
+
 lemma adsD_integrable_fiberStep (μ : ConfigSpace E → ℝ) {n : ℕ} (σ : Fin n ≃ E)
     {f : ConfigSpace E → ℝ} (hfC : ∀ ω, |f ω| ≤ 1) (t : ℕ) :
-    Integrable (fun U => fiberStep μ σ f t U * truncInd μ σ f U (t+1)) (Vcube n) := by
-  have hint := (integrable_abs_adapt_step_trunc μ σ hfC t).integral_prod_left
-  simp only at hint
-  refine hint.congr (Filter.Eventually.of_forall (fun U => ?_))
-  change (∫ V, _ * _ ∂(Vcube n)) = fiberStep μ σ f t U * truncInd μ σ f U (t+1)
-  rw [integral_mul_const]; rfl
+    Integrable (fun U => fiberStep μ σ f t U * truncInd μ σ f U (t+1)) (Vcube n) :=
+  integrable_fiber_mul_of_prod (integrable_abs_adapt_step_trunc μ σ hfC t)
 
 lemma adsD_integrable_fiberDiag (μ : ConfigSpace E → ℝ) {n : ℕ} (σ : Fin n ≃ E)
     {f : ConfigSpace E → ℝ} (hfC : ∀ ω, |f ω| ≤ 1) (e : E) (s : ℕ) (t : ℕ) :
@@ -464,11 +474,7 @@ lemma adsD_integrable_fiberDiag (μ : ConfigSpace E → ℝ) {n : ℕ} (σ : Fin
     refine mul_le_mul (mul_le_mul (hfC _) (GrandCoupling.abs_coord_le_one e _) (abs_nonneg _) (by
         norm_num))
       (truncInd_le_one μ σ f p.1 (t+1)) (abs_nonneg _) (by positivity)
-  have hm := hint.integral_prod_left
-  simp only at hm
-  refine hm.congr (Filter.Eventually.of_forall (fun U => ?_))
-  change (∫ V, _ * _ ∂(Vcube n)) = fiberDiag μ σ f e s U * truncInd μ σ f U (t+1)
-  rw [integral_mul_const]; rfl
+  exact integrable_fiber_mul_of_prod hint
 
 lemma adsD_integrable_fiberCross (μ : ConfigSpace E → ℝ) {n : ℕ} (σ : Fin n ≃ E)
     {f : ConfigSpace E → ℝ} (hfC : ∀ ω, |f ω| ≤ 1) (e : E) (s₁ s₂ : ℕ) (t : ℕ) :
@@ -481,38 +487,17 @@ lemma adsD_integrable_fiberCross (μ : ConfigSpace E → ℝ) {n : ℕ} (σ : Fi
           n)) :=
     ((measurable_g_adaptWt μ σ f (Lindeberg.coord e)
         s₂).stronglyMeasurable.integral_prod_right').measurable
-  have hbf : ∀ U, |∫ V, f (codeMap μ (σ : Fin n → E) (adaptWt U V (stopVal μ σ f U) s₁)) ∂(Vcube
-      n)| ≤ 1 := by
-    intro U
-    calc |∫ V, f (codeMap μ (σ : Fin n → E) (adaptWt U V (stopVal μ σ f U) s₁)) ∂(Vcube n)|
-        ≤ ∫ V, |f (codeMap μ (σ : Fin n → E) (adaptWt U V (stopVal μ σ f U) s₁))| ∂(Vcube n) :=
-          abs_integral_le_integral_abs
-      _ ≤ ∫ V, (1:ℝ) ∂(Vcube n) :=
-          integral_mono (ContinuousFKG.integrable_of_bdd _
-            (((measurable_g_adaptWt μ σ f f s₁).comp (measurable_const.prodMk measurable_id)).abs)
-            (fun V => by rw [abs_abs]; exact hfC _))
-            (integrable_const 1) (fun V => hfC _)
-      _ = 1 := by simp
-  have hbg : ∀ U, |∫ V, Lindeberg.coord e (codeMap μ (σ : Fin n → E) (adaptWt U V (stopVal μ σ f U)
-      s₂)) ∂(Vcube n)| ≤ 1 := by
-    intro U
-    calc |∫ V, Lindeberg.coord e (codeMap μ (σ : Fin n → E) (adaptWt U V (stopVal μ σ f U) s₂))
-        ∂(Vcube n)|
-        ≤ ∫ V, |Lindeberg.coord e (codeMap μ (σ : Fin n → E) (adaptWt U V (stopVal μ σ f U) s₂))|
-            ∂(Vcube n) :=
-          abs_integral_le_integral_abs
-      _ ≤ ∫ V, (1:ℝ) ∂(Vcube n) :=
-          integral_mono (ContinuousFKG.integrable_of_bdd _
-            (((measurable_g_adaptWt μ σ f (Lindeberg.coord e) s₂).comp (measurable_const.prodMk
-                measurable_id)).abs)
-              (fun V => by rw [abs_abs]; exact GrandCoupling.abs_coord_le_one e _))
-            (integrable_const 1) (fun V => GrandCoupling.abs_coord_le_one e _)
-      _ = 1 := by simp
+  have hb : ∀ {g : (Fin n → ℝ) → ℝ}, (∀ V, |g V| ≤ 1) → |∫ V, g V ∂(Vcube n)| ≤ 1 :=
+    fun {g} hg => by
+      simpa using norm_integral_le_of_norm_le_const (μ := Vcube n) (C := 1)
+        (Filter.Eventually.of_forall fun V => (Real.norm_eq_abs (g V)).trans_le (hg V))
   refine ContinuousFKG.integrable_of_bdd _
     ((hmf.mul hmg).mul (measurable_truncInd μ σ f (t+1))) (C := (1*1)*1) (fun U => ?_)
   unfold fiberCross
   rw [abs_mul, abs_mul]
-  exact mul_le_mul (mul_le_mul (hbf U) (hbg U) (abs_nonneg _) (by norm_num))
+  exact mul_le_mul
+    (mul_le_mul (hb fun V => hfC _) (hb fun V => GrandCoupling.abs_coord_le_one e _)
+      (abs_nonneg _) (by norm_num))
     (truncInd_le_one μ σ f U (t+1)) (abs_nonneg _) (by positivity)
 
 /-! ## D. OSSS from the conditional hypothesis -/
@@ -538,43 +523,23 @@ lemma adsD_adaptStepCovBound_of_condBBB {μ : ConfigSpace E → ℝ} (hpos : ∀
       unfold fiberStep fiberDiag fiberCross
       convert hbound using 2 <;> simp [he]
     · rw [ite_eq_right hev, mul_zero, mul_zero]
+  set A1 := fun U => fiberDiag μ σ f e t U * truncInd μ σ f U (t+1) with hA1
+  set A2 := fun U => fiberDiag μ σ f e (t+1) U * truncInd μ σ f U (t+1) with hA2
+  set B1 := fun U => fiberCross μ σ f e t (t+1) U * truncInd μ σ f U (t+1) with hB1
+  set B2 := fun U => fiberCross μ σ f e (t+1) t U * truncInd μ σ f U (t+1) with hB2
+  have h1 : Integrable A1 (Vcube n) := adsD_integrable_fiberDiag μ σ hfC e t t
+  have h2 : Integrable A2 (Vcube n) := adsD_integrable_fiberDiag μ σ hfC e (t+1) t
+  have h3 : Integrable B1 (Vcube n) := adsD_integrable_fiberCross μ σ hfC e t (t+1) t
+  have h4 : Integrable B2 (Vcube n) := adsD_integrable_fiberCross μ σ hfC e (t+1) t t
+  have hcomb : (fun U => (fiberDiag μ σ f e t U + fiberDiag μ σ f e (t+1) U
+        - fiberCross μ σ f e t (t+1) U - fiberCross μ σ f e (t+1) t U)
+      * truncInd μ σ f U (t+1)) = fun U => A1 U + A2 U - B1 U - B2 U := by
+    funext U; simp only [hA1, hA2, hB1, hB2]; ring
   refine (integral_mono (adsD_integrable_fiberStep μ σ hfC t) ?_ hpt).trans ?_
-  · have h1 := adsD_integrable_fiberDiag μ σ hfC e t t
-    have h2 := adsD_integrable_fiberDiag μ σ hfC e (t+1) t
-    have h3 := adsD_integrable_fiberCross μ σ hfC e t (t+1) t
-    have h4 := adsD_integrable_fiberCross μ σ hfC e (t+1) t t
-    have hcomb : (fun U => (fiberDiag μ σ f e t U + fiberDiag μ σ f e (t+1) U
-          - fiberCross μ σ f e t (t+1) U - fiberCross μ σ f e (t+1) t U)
-        * truncInd μ σ f U (t+1))
-        = (fun U => fiberDiag μ σ f e t U * truncInd μ σ f U (t+1)
-            + fiberDiag μ σ f e (t+1) U * truncInd μ σ f U (t+1)
-            - fiberCross μ σ f e t (t+1) U * truncInd μ σ f U (t+1)
-            - fiberCross μ σ f e (t+1) t U * truncInd μ σ f U (t+1)) := by
-      funext U; ring
-    rw [hcomb]
+  · rw [hcomb]
     exact ((h1.add h2).sub h3).sub h4
   · obtain ⟨hD1, hD2, hC1, hC2⟩ := hBBB t htn
-    set A1 := fun U => fiberDiag μ σ f e t U * truncInd μ σ f U (t+1) with hA1
-    set A2 := fun U => fiberDiag μ σ f e (t+1) U * truncInd μ σ f U (t+1) with hA2
-    set B1 := fun U => fiberCross μ σ f e t (t+1) U * truncInd μ σ f U (t+1) with hB1
-    set B2 := fun U => fiberCross μ σ f e (t+1) t U * truncInd μ σ f U (t+1) with hB2
-    have h1 : Integrable A1 (Vcube n) := adsD_integrable_fiberDiag μ σ hfC e t t
-    have h2 : Integrable A2 (Vcube n) := adsD_integrable_fiberDiag μ σ hfC e (t+1) t
-    have h3 : Integrable B1 (Vcube n) := adsD_integrable_fiberCross μ σ hfC e t (t+1) t
-    have h4 : Integrable B2 (Vcube n) := adsD_integrable_fiberCross μ σ hfC e (t+1) t t
-    have hsplit : (∫ U, (fiberDiag μ σ f e t U + fiberDiag μ σ f e (t+1) U
-          - fiberCross μ σ f e t (t+1) U - fiberCross μ σ f e (t+1) t U)
-        * truncInd μ σ f U (t+1) ∂(Vcube n))
-      = (∫ U, A1 U ∂(Vcube n)) + (∫ U, A2 U ∂(Vcube n))
-        - (∫ U, B1 U ∂(Vcube n)) - (∫ U, B2 U ∂(Vcube n)) := by
-      rw [show (fun U => (fiberDiag μ σ f e t U + fiberDiag μ σ f e (t+1) U
-            - fiberCross μ σ f e t (t+1) U - fiberCross μ σ f e (t+1) t U)
-          * truncInd μ σ f U (t+1)) = (A1 + A2 - B1) - B2 from by
-        funext U; simp only [Pi.add_apply, Pi.sub_apply, hA1, hA2, hB1, hB2]; ring]
-      rw [integral_sub' ((h1.add h2).sub h3) h4]
-      rw [show (∫ U, (A1 + A2 - B1) U ∂(Vcube n)) = ∫ U, ((A1 + A2) - B1) U ∂(Vcube n) from rfl]
-      rw [integral_sub' (h1.add h2) h3, integral_add' h1 h2]
-    rw [hsplit]
+    rw [hcomb, integral_add_add_sub_sub h1 h2 h3 h4]
     set δ := ∫ U, truncInd μ σ f U (t+1) ∂(Vcube n) with hδ
     set Mfe := Lindeberg.mean μ (fun ω => f ω * Lindeberg.coord e ω) with hMfe
     set Mf := Lindeberg.mean μ f with hMf
