@@ -42,12 +42,12 @@ Break this Brownian multiplicative chaos theorem into intermediate results:
 ## Depends on
 
 - [Jego's Brownian multiplicative chaos approximations](jego-brownian-multiplicative-chaos-measure.md)
-- [Dembo–Peres–Rosen–Zeitouni Hausdorff dimension of planar Brownian thick points](dembo-peres-rosen-zeitouni-brownian-thick-points-dimension.md)
+- [Hausdorff dimension and maximum of planar Brownian thick points](planar-brownian-occupation-thick-point-spectrum.md)
 
 ## Proof depends on
 
 - [Jego's Brownian multiplicative chaos approximations](jego-brownian-multiplicative-chaos-measure.md)
-- [Dembo–Peres–Rosen–Zeitouni Hausdorff dimension of planar Brownian thick points](dembo-peres-rosen-zeitouni-brownian-thick-points-dimension.md)
+- [Hausdorff dimension and maximum of planar Brownian thick points](planar-brownian-occupation-thick-point-spectrum.md)
 
 ## Sources
 
