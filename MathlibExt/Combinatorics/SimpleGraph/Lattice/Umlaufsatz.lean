@@ -130,19 +130,15 @@ theorem ucFace3 : dartFace ucDart3 = ![-1, 0] := by
 
 theorem unitCell_orbitFace_injOn :
     Set.InjOn (fun k => dartFace ((dartNext unitCell)^[k] ucDart0)) (Set.Iio 4) := by
-  have e0 : dartFace ((dartNext unitCell)^[0] ucDart0) = ![0, 0] := by
-    rw [Function.iterate_zero_apply]; exact ucFace0
-  have e1 : dartFace ((dartNext unitCell)^[1] ucDart0) = ![0, -1] := by
-    rw [iterate_ucDart_1]; exact ucFace1
-  have e2 : dartFace ((dartNext unitCell)^[2] ucDart0) = ![-1, -1] := by
-    rw [iterate_ucDart_2]; exact ucFace2
-  have e3 : dartFace ((dartNext unitCell)^[3] ucDart0) = ![-1, 0] := by
-    rw [iterate_ucDart_3]; exact ucFace3
-  intro a ha b hb hab
-  simp only [Set.mem_Iio] at ha hb
-  interval_cases a <;> interval_cases b <;>
-    simp only [e0, e1, e2, e3] at hab ⊢ <;>
-    (exfalso; rw [funext_iff, Fin.forall_fin_two] at hab; simp at hab)
+  have hfaces : (List.range 4).map (fun k => dartFace ((dartNext unitCell)^[k] ucDart0)) =
+      [![0, 0], ![0, -1], ![-1, -1], ![-1, 0]] := by
+    rw [show List.range 4 = [0, 1, 2, 3] by decide]
+    simp [-Function.iterate_one, ucFace0, ucFace1, ucFace2, ucFace3, iterate_ucDart_1,
+      iterate_ucDart_2, iterate_ucDart_3]
+  have hnodup :
+      ((List.range 4).map fun k => dartFace ((dartNext unitCell)^[k] ucDart0)).Nodup := by
+    rw [hfaces]; decide
+  simpa only [Set.InjOn, Set.mem_Iio, List.mem_range] using List.inj_on_of_nodup_map hnodup
 
 /-- The closed walk of faces around the unit cell, of length four. -/
 noncomputable def unitCellFaceLoop :
@@ -173,23 +169,14 @@ theorem dmFace5 : dartFace dmD5 = ![1, -1] := by
 
 theorem domino_orbitFace_injOn :
     Set.InjOn (fun k => dartFace ((dartNext domino)^[k] dmD0)) (Set.Iio 6) := by
-  have e0 : dartFace ((dartNext domino)^[0] dmD0) = ![0, -1] := by
-    rw [Function.iterate_zero_apply]; exact dmFace0
-  have e1 : dartFace ((dartNext domino)^[1] dmD0) = ![-1, -1] := by
-    rw [iterate_dmD_1]; exact dmFace1
-  have e2 : dartFace ((dartNext domino)^[2] dmD0) = ![-1, 0] := by
-    rw [iterate_dmD_2]; exact dmFace2
-  have e3 : dartFace ((dartNext domino)^[3] dmD0) = ![0, 0] := by
-    rw [iterate_dmD_3]; exact dmFace3
-  have e4 : dartFace ((dartNext domino)^[4] dmD0) = ![1, 0] := by
-    rw [iterate_dmD_4]; exact dmFace4
-  have e5 : dartFace ((dartNext domino)^[5] dmD0) = ![1, -1] := by
-    rw [iterate_dmD_5]; exact dmFace5
-  intro a ha b hb hab
-  simp only [Set.mem_Iio] at ha hb
-  interval_cases a <;> interval_cases b <;>
-    simp only [e0, e1, e2, e3, e4, e5] at hab ⊢ <;>
-    (exfalso; rw [funext_iff, Fin.forall_fin_two] at hab; simp at hab)
+  have hfaces : (List.range 6).map (fun k => dartFace ((dartNext domino)^[k] dmD0)) =
+      [![0, -1], ![-1, -1], ![-1, 0], ![0, 0], ![1, 0], ![1, -1]] := by
+    rw [show List.range 6 = [0, 1, 2, 3, 4, 5] by decide]
+    simp [-Function.iterate_one, dmFace0, dmFace1, dmFace2, dmFace3, dmFace4, dmFace5,
+      iterate_dmD_1, iterate_dmD_2, iterate_dmD_3, iterate_dmD_4, iterate_dmD_5]
+  have hnodup : ((List.range 6).map fun k => dartFace ((dartNext domino)^[k] dmD0)).Nodup := by
+    rw [hfaces]; decide
+  simpa only [Set.InjOn, Set.mem_Iio, List.mem_range] using List.inj_on_of_nodup_map hnodup
 
 /-- The closed walk of faces around the domino, of length six. -/
 noncomputable def dominoFaceLoop :
