@@ -22,6 +22,9 @@ Queries over a binary relation `R` (relation `0`) and a binary relation `S` (rel
 * Heads must be preserved: `Q(x) :- R(x, y)` is not contained in `Q(y) :- R(x, y)`.
 * Body atoms must be mapped to body atoms: `Q(x) :- R(x, y)` is not contained in
   `Q(x) :- S(x, y)`.
+* Containment is decidable: the examples above also follow by `decide`, including a Boolean
+  query with no variables on one side, and a homomorphism test is unaffected by a variable the
+  query does not use.
 -/
 
 @[expose] public section
@@ -104,5 +107,34 @@ example : ¬ Contained headX overS := by
   rintro ⟨h, -, hbody⟩
   have h₁ := hbody (1, [0, 1]) (by simp [overS])
   simp [headX] at h₁
+
+/-! ### Deciding containment -/
+
+/-- The examples above, now by `decide`. -/
+example : Contained path2 edge := by decide
+
+example : ¬ Contained edge path2 := by decide
+
+example : ¬ Contained headX headY := by decide
+
+example : ¬ Contained headX overS := by decide
+
+/-- The Boolean query with empty head and body, true on every database. -/
+def truthQ : CQ := ⟨[], []⟩
+
+/-- `Q() :- R(x, y)`: is relation `R` nonempty? -/
+def nonemptyR : CQ := ⟨[], [(0, [0, 1])]⟩
+
+/-- The query with empty head and body contains every query with empty head; any map is a
+homomorphism, the empty search included. -/
+example : Contained nonemptyR truthQ := by decide
+
+/-- With no variables in the contained query there is nothing to map the variables of
+`nonemptyR` to; it is false on the empty database, where `truthQ` is true. -/
+example : ¬ Contained truthQ nonemptyR := by decide
+
+/-- A variable the query does not use does not matter: changing the identity at `7` still gives a
+homomorphism from `headX` to itself. -/
+example : Hom headX headX (fun v => if v = 7 then 3 else v) := by decide
 
 end Cslib.Databases.ConjunctiveQueriesTests
