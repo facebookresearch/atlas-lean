@@ -1,6 +1,6 @@
 # The two star queries of the polynomial encoding
 
-For a polynomial input, take a binary relation $S_i$ for each monomial, a binary relation $R_j$ for each position $1\le j\le d$, and a binary relation $X$. The Boolean queries $\pi_s$ and $\pi_b$ have a central variable $u$. For $t=s,b$ and each $i$, the query $\pi_t$ contains the loop $S_i(u,u)$ and this directed $S_i$-path, with its own variables, of length $c_{t,i}$:
+For a polynomial input, take a binary relation $S_i$ for each monomial, a binary relation $R_j$ for each position $1\le j\le d$, and a binary relation $X$. The Boolean queries $\pi_s$ and $\pi_b$ displayed in §4.3 have a central variable $u$. For $t=s,b$ and each $i$, the query $\pi_t$ contains the loop $S_i(u,u)$ and this directed $S_i$-path, with its own variables, of length $c_{t,i}$:
 
 $$
 u\longrightarrow u^i_{c_{t,i}}\longrightarrow u^i_{c_{t,i}-1}\longrightarrow\cdots\longrightarrow u^i_1.

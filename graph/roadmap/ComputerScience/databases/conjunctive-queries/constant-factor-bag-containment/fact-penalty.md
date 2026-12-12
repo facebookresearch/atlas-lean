@@ -2,7 +2,7 @@
 
 Let $\mathcal R$ be the set of binary relation symbols $S_i$ and $R_j$ of the polynomial encoding; it contains neither $E$ nor $X$. For $P\in\mathcal R$ let $J_P$ be its number of facts in the arena and let $J=\max_{P\in\mathcal R}J_P$. Given the input multiplier $A\ge2$, take the least natural number $k$ for which $((J+1)/J)^k\ge A$.
 
-For each $P$ let $\zeta_P$ be the $k$-fold disjoint conjunction of $P(w,v)$, then take the disjoint conjunction over $P\in\mathcal R$. Call the resulting Boolean query $\zeta_b$. Define $c_1=\zeta_b(D_{\mathrm{Arena}})$ and $c=A c_1$. It is $c$, not $A$, that multiplies the small query in the output of the reduction.
+For each $P$ let $\zeta_P$ be the $k$-fold disjoint conjunction of $P(w,v)$, then take the disjoint conjunction over $P\in\mathcal R$. Call the resulting Boolean query $\zeta_b$. Define $c_1=\zeta_b(D_{\mathrm{Arena}})$ and $c=A c_1$. In the comparison proposed in §4.7, $c$ multiplies the small query; $A$ is the input multiplier of the polynomial comparison.
 
 ## Depends on
 

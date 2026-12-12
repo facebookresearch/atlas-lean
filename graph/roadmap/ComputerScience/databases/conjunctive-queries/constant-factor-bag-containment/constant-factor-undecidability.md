@@ -8,11 +8,9 @@ $$
 
 hold for every non-trivial finite database $D$? Here $\phi(D)$ counts homomorphisms from the canonical structure of $\phi$ to $D$, and non-triviality means that the designated constants $\mathfrak m,\mathfrak v$ have distinct interpretations. The factor $c$ is an input, not a fixed constant common to all instances.
 
-## Proof sketch
+## Expansion
 
-Marcinkowski and Orda reduce a universal polynomial comparison to the displayed inequality. Their small query is the disjoint conjunction of $\mathrm{Arena}$ with $\pi_s$; their big query is the disjoint conjunction of $\pi_b$, the relation-count penalty $\zeta_b$, and the cycle penalty $\delta_b$. The output multiplier is $c=A\,\zeta_b(D_{\mathrm{Arena}})$, where $A$ is the input multiplier of the polynomial comparison.
-
-A database failing the ground arena gives zero for the small query. On correct databases, §4.7 uses polynomial evaluation and realization of every valuation to carry witnesses across. On incorrect non-trivial databases, it uses $\pi_s(D)\le\pi_b(D)$ and argues that the penalties absorb $c$, without introducing inequality atoms. The coefficient calculation for correct databases and the extra-fact argument for slightly incorrect ones are recorded as obligations on the monomial-arm and extra-relation-fact pages below.
+The unresolved proof obligation is a reduction from the restricted polynomial comparison to this decision problem. The route proposed in §4 needs both a faithful count of the entire polynomial on correct databases and a bound covering every incorrect non-trivial database. The linked variable-arm count and the penalty estimate for a relation that gains a fact do not by themselves establish that reduction.
 
 ## Depends on
 

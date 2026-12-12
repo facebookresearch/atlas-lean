@@ -4,7 +4,7 @@ Can one Boolean conjunctive query return at least $c$ times as many matches as a
 
 The restriction on the constants matters. On the one-element database in which all atoms hold, every inequality-free Boolean conjunctive query has exactly one match. For $c>1$ the comparison therefore fails on this database regardless of the queries. For $c=1$ and unrestricted databases the comparison is ordinary bag containment of Boolean conjunctive queries, whose decidability the authors describe as open in §1.1.
 
-Theorem 2 of the same paper states a different result: for inequality-free Boolean conjunctive queries $q_s,q_b$ and natural inputs $c,c'$, it is undecidable whether $c\,q_s(D)\le q_b(D)+c'$ for **all** databases $D$. The additive allowance replaces the restriction to non-trivial databases. The cited version defers the proof of Theorem 2; the reduction below is for Theorem 1.
+Theorem 2 of the same paper states a different result: for inequality-free Boolean conjunctive queries $q_s,q_b$ and natural inputs $c,c'$, it is undecidable whether $c\,q_s(D)\le q_b(D)+c'$ for **all** databases $D$. The additive allowance replaces the restriction to non-trivial databases. The cited version defers the proof of Theorem 2. The construction below is the one proposed for Theorem 1; a proof of the full reduction remains an obligation.
 
 ## Reading the decision problem
 
