@@ -168,7 +168,7 @@ private lemma anyLabel [PathConnectedSpace E] [PathConnectedSpace F]
   rw [hu, ← hk] at hpair
   exact ⟨fromPath k, (ZerothHomotopy.sound (s.cast rfl hpair.symm)).symm⟩
 
-/-- **Components of a fiber product of two covers are indexed by double cosets.**
+/-- **Path components of a fiber product of two covers are indexed by double cosets.**
 
 Let $p:E\to X$ and $q:F\to X$ be coverings with path-connected total spaces, marked above
 $x$. Write $G=\pi_1(X,x)$, and let $H,K$ be their respective based image subgroups. The set
@@ -194,10 +194,10 @@ public def componentsEquiv [PathConnectedSpace E] [PathConnectedSpace F]
     obtain ⟨a, ha⟩ := anyLabel hp hq e f c
     exact ⟨DoubleCoset.mk _ _ a, ha⟩
 
-/-- **A representative for each component keeps the first sheet marked.**
+/-- **A representative for each path component keeps the first sheet marked.**
 
 For two marked path-connected covering spaces, the double coset $HgK$ corresponds to the
-component containing the first mark paired with the result of transporting the second mark
+path component containing the first mark paired with the result of transporting the second mark
 along $g$. At the identity this is the component containing the original marked pair.
 
 Source: O. Ya. Viro, O. A. Ivanov, N. Yu. Netsvetaev and V. M. Kharlamov,
@@ -213,7 +213,7 @@ public theorem componentsEquiv_mk [PathConnectedSpace E] [PathConnectedSpace F]
 
 Let $H,K$ be the based image subgroups of two marked path-connected covers. Transport the
 first mark by $g$ and the second by $k$, using forward monodromy with $gk$ traversing $k$
-first. The component of the resulting pair has label $Hg^{-1}kK$.
+first. The path component of the resulting pair has label $Hg^{-1}kK$.
 
 Source: O. Ya. Viro, O. A. Ivanov, N. Yu. Netsvetaev and V. M. Kharlamov,
 [*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
@@ -341,10 +341,10 @@ private def normalDouble {G : Type*} [Group G] (K : Subgroup G) [K.Normal] :
       simpa [mul_assoc] using h
     · intro hh; exact ⟨1, K.one_mem, g⁻¹ * b, hh, by simp⟩
 
-/-- **The components of a regular cover paired with itself correspond to its sheets.**
+/-- **Path components of a self-product with normal marked subgroup correspond to sheets.**
 
 For a covering with path-connected total space, choose a lift $e$ of a base point. If its
-based image subgroup $H$ is normal, the components of the fiber product of the cover with
+based image subgroup $H$ is normal, the path components of the fiber product of the cover with
 itself are in bijection with the fiber over that point. This counts components, not points of
 the entire product.
 
@@ -358,11 +358,11 @@ public def selfEquivFiber [PathConnectedSpace E] (e : p ⁻¹' {x})
   ((componentsEquiv hp hp e e).symm.trans (normalDouble (H hp e))).trans
     (hp.quotientRangeEquivFiber e)
 
-/-- **The sheet labeling a component of a regular self-product is relative transport.**
+/-- **The sheet labeling a path component of a normal self-product is relative transport.**
 
 In the fiber product of a path-connected cover with itself, assume the marked covering subgroup
 is normal. If forward transport along $g$ and $k$ gives the two coordinates of a pair, its
-component is labeled by the sheet reached from the mark along $g^{-1}k$.
+path component is labeled by the sheet reached from the mark along $g^{-1}k$.
 
 Source: O. Ya. Viro, O. A. Ivanov, N. Yu. Netsvetaev and V. M. Kharlamov,
 [*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
