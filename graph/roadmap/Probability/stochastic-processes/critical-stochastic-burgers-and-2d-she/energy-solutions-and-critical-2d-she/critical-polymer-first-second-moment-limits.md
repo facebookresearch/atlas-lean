@@ -15,12 +15,26 @@ g_t(\varphi,\psi):=\iint \varphi(x)g_t(y-x)\psi(y)\,dx\,dy,
 \|\varphi\|_{G_t}^2:=\iint \varphi(x)G_t^{\mathrm{heat}}(x-x')\varphi(x')\,dx\,dx'.
 $$
 
-With $\gamma$ the Euler–Mascheroni constant, define for $r>0$
+Let $Y=(Y_s)_{s\ge0}$ be the Dickman subordinator, the pure-jump Lévy process with Lévy measure
 
 $$
-G^\vartheta(r):=\int_0^\infty
-\frac{e^{(\vartheta-\gamma)s}s\,r^{s-1}}{\Gamma(s+1)}\,ds.
+\frac{\mathbf{1}_{(0,1)}(u)}{u}\,du,
 $$
+
+and let $f_s(r)$ be the density of $Y_s$. For every $r>0$, define its exponentially weighted Green function by
+
+$$
+G^\vartheta(r):=\int_0^\infty e^{\vartheta s}f_s(r)\,ds.
+$$
+
+For $0<r\le1$, equation (3.39) evaluates this Green function explicitly as
+
+$$
+G^\vartheta(r)=\int_0^\infty
+\frac{e^{(\vartheta-\gamma)s}s\,r^{s-1}}{\Gamma(s+1)}\,ds,
+$$
+
+where $\gamma$ is the Euler–Mascheroni constant.
 
 For $t>0$ define
 
@@ -59,8 +73,7 @@ $$
 ## Proof depends on
 
 - [Critical-window rescaled partition flow for the 2D directed polymer](critical-window-rescaled-polymer-partition-flow.md)
-- [Wiener chaos series of the multiplicative SHE started from a point](../../stochastic-heat-equation-and-kpz/she-chaos-series-from-a-point.md)
 
 ## Sources
 
-- F. Caravenna, R. Sun, and N. Zygouras, *The critical 2d Stochastic Heat Flow*, *Inventiones Mathematicae* 233 (2023), 325–460, Proposition 3.6 and equations (3.39), (3.52)–(3.56). Read in the authors' submitted-final manuscript dated 2023-01-31, whose numbering these locators follow; the published *Inventiones Mathematicae* numbering and text were not checked.
+- F. Caravenna, R. Sun, and N. Zygouras, *The critical 2d Stochastic Heat Flow*, *Inventiones Mathematicae* 233 (2023), 325–460, Proposition 3.6 and equations (3.37)–(3.39), (3.52)–(3.56). Read in the authors' submitted-final manuscript dated 2023-01-31, whose numbering these locators follow; the published *Inventiones Mathematicae* numbering and text were not checked.

@@ -26,7 +26,7 @@ e^{\lambda(2\beta_N)-2\lambda(\beta_N)}-1
 =\frac{1}{R_N}\left(1+\frac{\vartheta+o(1)}{\log N}\right).
 $$
 
-For $0\le s<t$, its rescaled partition measure is
+For $0\le s\le t$, its rescaled partition measure is
 
 $$
 \mathcal{Z}^{(N)}_{s,t}(dx,dy)

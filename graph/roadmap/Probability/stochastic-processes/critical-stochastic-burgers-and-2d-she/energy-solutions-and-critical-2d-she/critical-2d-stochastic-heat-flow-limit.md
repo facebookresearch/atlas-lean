@@ -4,12 +4,12 @@ Let $\mathcal{Z}^{(N)}$ be the rescaled partition flow associated with any disor
 
 $$
 \mathscr{Z}^{\vartheta}
-=\bigl(\mathscr{Z}^{\vartheta}_{s,t}(dx,dy)\bigr)_{0\le s<t}
+=\bigl(\mathscr{Z}^{\vartheta}_{s,t}(dx,dy)\bigr)_{0\le s\le t}
 $$
 
 such that $\mathcal{Z}^{(N)}$ converges to $\mathscr{Z}^{\vartheta}$ in finite-dimensional distributions, with every component carrying the vague topology on locally finite positive measures on $\mathbb{R}^2\times\mathbb{R}^2$.
 
-Explicitly, for every $k\ge1$, times $0\le s_i<t_i$, compactly supported continuous functions $\varphi_i\in C_c(\mathbb{R}^2)$, and bounded continuous functions $\psi_i\in C_b(\mathbb{R}^2)$,
+Explicitly, for every $k\ge1$, times $0\le s_i\le t_i$, compactly supported continuous functions $\varphi_i\in C_c(\mathbb{R}^2)$, and bounded continuous functions $\psi_i\in C_b(\mathbb{R}^2)$,
 
 $$
 \left(

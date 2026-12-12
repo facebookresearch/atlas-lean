@@ -3,17 +3,17 @@
 Let $\mathscr{Z}^{\vartheta}$ be the universal Critical 2D Stochastic Heat Flow. It is translation invariant in space and time: for every $a\ge0$ and $b\in\mathbb{R}^2$,
 
 $$
-\bigl(\mathscr{Z}^{\vartheta}_{s+a,t+a}(d(x+b),d(y+b))\bigr)_{0\le s<t}
+\bigl(\mathscr{Z}^{\vartheta}_{s+a,t+a}(d(x+b),d(y+b))\bigr)_{0\le s\le t}
 \stackrel{d}{=}
-\bigl(\mathscr{Z}^{\vartheta}_{s,t}(dx,dy)\bigr)_{0\le s<t}.
+\bigl(\mathscr{Z}^{\vartheta}_{s,t}(dx,dy)\bigr)_{0\le s\le t}.
 $$
 
 It satisfies the scaling covariance: for every $c>0$,
 
 $$
-\bigl(\mathscr{Z}^{\vartheta}_{cs,ct}(\sqrt c\,dx,\sqrt c\,dy)\bigr)_{0\le s<t}
+\bigl(\mathscr{Z}^{\vartheta}_{cs,ct}(\sqrt c\,dx,\sqrt c\,dy)\bigr)_{0\le s\le t}
 \stackrel{d}{=}
-\bigl(c\,\mathscr{Z}^{\vartheta+\log c}_{s,t}(dx,dy)\bigr)_{0\le s<t}.
+\bigl(c\,\mathscr{Z}^{\vartheta+\log c}_{s,t}(dx,dy)\bigr)_{0\le s\le t}.
 $$
 
 With $g_t(z)=(2\pi t)^{-1}e^{-|z|^2/(2t)}$ and $K_t^\vartheta$ the kernel defined on [the first- and second-moment page](critical-polymer-first-second-moment-limits.md),
