@@ -147,7 +147,8 @@ theorem meanExtinctionTime_lower {N L j : ℕ} {m ρ : ℝ} (hj : 0 < j) (hjL : 
     calc death N m n = (n : ℝ) * ((1 - n / (N : ℝ)) / 2 + m) := rfl
          _ ≤ (n : ℝ) * 1 := mul_le_mul_of_nonneg_left (by linarith) (Nat.cast_nonneg _)
          _ = _ := mul_one _
-  · have hc : (i : ℝ) / N ≤ 1 - ρ := (div_le_iff₀ hNr).2 ((by exact_mod_cast hiL).trans hL)
+  · have hile : (i : ℝ) ≤ L := by exact_mod_cast hiL
+    have hc : (i : ℝ) / N ≤ 1 - ρ := (div_le_iff₀ hNr).2 (hile.trans hL)
     apply sub_nonneg.mp
     rw [drift hρ.ne']
     exact mul_nonneg (mul_nonneg (Nat.cast_nonneg _) (div_nonneg hm.le hρ.le)) (sub_nonneg.mpr hc)
@@ -201,6 +202,43 @@ theorem equilibrium_one_ratio_tendsto_zero {m : ℕ → ℝ} (hm : ∀ᶠ N in a
   filter_upwards [eventually_ge_atTop 2, hm] with N hN hmN
   rw [meanVisits_equilibrium_one hN hmN (by omega) le_rfl]
   simp [div_eq_mul_inv]
+
+/-- With `m = 1/√N`, `ρ = 1−1/N` and start `j = N`, the hypotheses of the polynomial
+regime hold: `m → 0`, `Nm → ∞`, `Nm(1−ρ)² → 0`, and eventually `1/2 ≤ ρ < 1`. The center
+is then exactly one, strictly below the starting count. The expected number of visits divided
+by `1/(m(1−ρ))` tends to zero. Thus it cannot tend to one even without any rounding ambiguity.
+Sources: Counterexample derived here from Igelbrink, González Casanova, Smadi and Wakolbinger,
+arXiv:2306.00471v3, (3.1), (3.2) and Lemma 4.1; compare Theorem 3.4(a), last paragraph. -/
+theorem polynomial_return_counterexample :
+    let m (N : ℕ) := (Real.sqrt (N : ℝ))⁻¹
+    let ρ (N : ℕ) := 1 - 1 / (N : ℝ)
+    Tendsto m atTop (𝓝 0) ∧ Tendsto (fun N => N * m N) atTop atTop ∧
+      Tendsto (fun N => N * m N * (1 - ρ N) ^ 2) atTop (𝓝 0) ∧
+      (∀ᶠ N in atTop, 0 < m N ∧ ρ N ∈ Set.Ico (1 / 2) 1 ∧ (1 - ρ N) * N = 1 ∧ 1 < N) ∧
+      Tendsto (fun N => meanVisits N (m N) (ρ N) N 1 / (1 / (m N * (1 - ρ N)))) atTop (𝓝 0) := by
+  intro m ρ
+  have hN := tendsto_natCast_atTop_atTop (R := ℝ)
+  have hs := Real.tendsto_sqrt_atTop.comp hN
+  have hm : Tendsto m atTop (𝓝 0) := tendsto_inv_atTop_zero.comp hs
+  have hp : ∀ᶠ N : ℕ in atTop, 0 < m N := by
+    filter_upwards [eventually_ge_atTop 1] with N hn
+    have : (0 : ℝ) < N := by exact_mod_cast (show 0 < N by omega)
+    exact inv_pos.mpr (Real.sqrt_pos.mpr this)
+  refine ⟨hm, ?_, ?_, ?_, equilibrium_one_ratio_tendsto_zero hp hm⟩
+  · simpa only [m, ← div_eq_mul_inv, Real.div_sqrt] using hs
+  · apply Tendsto.congr' (f₁ := fun N : ℕ => m N * (N : ℝ)⁻¹) _
+        (by simpa using hm.mul (tendsto_inv_atTop_zero.comp hN))
+    filter_upwards [eventually_ge_atTop 1] with N hn
+    have hNr : (0 : ℝ) < N := by exact_mod_cast (show 0 < N by omega)
+    simp only [ρ, sub_sub_cancel]
+    field_simp
+  · filter_upwards [eventually_ge_atTop 2, hp] with N hn hmN
+    have hNr : (2 : ℝ) ≤ N := by exact_mod_cast hn
+    have hpos : (0 : ℝ) < N := by linarith
+    have hhalf : 1 / (N : ℝ) ≤ 1 / 2 := one_div_le_one_div_of_le (by norm_num) hNr
+    have hone : 0 < 1 / (N : ℝ) := by positivity
+    exact ⟨hmN, ⟨by dsimp [ρ]; linarith, by dsimp [ρ]; linarith⟩,
+      by simp [ρ, hpos.ne'], by omega⟩
 
 /-- The exponent correction `η(m,ρ)` is minus `1/(2m)` times the sum of
 `log((1+2m)/(1+2m/ρ))/(1−ρ)` and the series with term
@@ -312,7 +350,7 @@ theorem extinctionScale_le (N j : ℕ) {m ρ : ℝ} (hm : 0 < m) (hρ : 1 / 2 �
     _ = (2 * j * (Real.sqrt (Real.pi / (m * N)) / (1 - ρ))) *
         Real.exp (2 * N * m * (1 - ρ) ^ 2 * eta m ρ) := by
       have hne := hp.ne'
-      field_simp [hne] <;> ring
+      field_simp [hne]
     _ ≤ _ := mul_le_mul_of_nonneg_left h₂ (mul_nonneg (by positivity) hf)
 
 end TournamentRatchet
