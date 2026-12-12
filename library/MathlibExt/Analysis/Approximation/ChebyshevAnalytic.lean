@@ -15,6 +15,8 @@ import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Complex.CauchyIntegral
 import Mathlib.Analysis.Complex.RealDeriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.RootsExtrema
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Complex
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 import Mathlib.Analysis.SpecificLimits.Normed
 
 /-!
@@ -297,5 +299,111 @@ public theorem norm_sub_chebInterp_le_of_analytic {ρ M : ℝ} (hρ : 1 < ρ) {f
         gcongr
         exact (tsum_norm_chebCoeff_tail_le hρ hf hM n).2
     _ = 4 * M * (ρ ^ n)⁻¹ / (ρ - 1) := by ring
+
+private theorem cos_focal_sum (z : ℂ) :
+    ‖Complex.cos z - 1‖ + ‖Complex.cos z + 1‖ = 2 * Real.cosh z.im := by
+  have h := joukowski_norm_sum (Complex.exp_ne_zero (z * Complex.I))
+  have he : (Complex.exp (z * Complex.I) + (Complex.exp (z * Complex.I))⁻¹) / 2 =
+      Complex.cos z := by rw [← Complex.exp_neg, Complex.cos]; ring_nf
+  rw [he, Complex.norm_exp, Complex.mul_I_re, Real.exp_neg, inv_inv] at h
+  rw [Real.cosh_eq, Real.exp_neg]; linarith
+
+private theorem cos_upper_rep (z : ℂ) : ∃ w : ℂ, w.re ∈ Ico 0 (2 * Real.pi) ∧
+    w.im = |z.im| ∧ Complex.cos w = Complex.cos z := by
+  let v := if 0 ≤ z.im then z else -z
+  have hv : v.im = |z.im| := by
+    by_cases h : 0 ≤ z.im
+    · simp [v, h, abs_of_nonneg h]
+    · simp [v, h, abs_of_neg (lt_of_not_ge h)]
+  have hc : Complex.cos v = Complex.cos z := by unfold v; split <;> simp
+  let k := ⌊v.re / (2 * Real.pi)⌋
+  let w := v + ((-k : ℤ) : ℂ) * (2 * (Real.pi : ℂ))
+  have hr : w.re = v.re - k * (2 * Real.pi) := by simp [w, sub_eq_add_neg]
+  have hp : 0 < 2 * Real.pi := by positivity
+  exact ⟨w, hr ▸ ⟨Int.sub_floor_div_mul_nonneg _ hp, Int.sub_floor_div_mul_lt _ hp⟩,
+    by simpa [w] using hv, (Complex.cos_add_int_mul_two_pi v (-k)).trans hc⟩
+
+private theorem cos_inj_upper {z w : ℂ} (hz : z.re ∈ Ico 0 (2 * Real.pi))
+    (hw : w.re ∈ Ico 0 (2 * Real.pi)) (hz' : 0 < z.im) (hw' : 0 < w.im)
+    (he : Complex.cos z = Complex.cos w) : z = w := by
+  obtain ⟨k, hk | hk⟩ := Complex.cos_eq_cos_iff.mp he
+  · have h := congrArg Complex.re hk
+    simp at h
+    have hzero : k = 0 := by
+      rcases lt_trichotomy k 0 with hn | h₀ | hp
+      · have hl : (k : ℝ) ≤ -1 := by exact_mod_cast (show k ≤ -1 by omega)
+        nlinarith [mul_le_mul_of_nonneg_right hl Real.pi_pos.le, hz.2, hw.1]
+      · exact h₀
+      · have hl : (1 : ℝ) ≤ k := by exact_mod_cast (show 1 ≤ k by omega)
+        nlinarith [mul_le_mul_of_nonneg_right hl Real.pi_pos.le, hw.2, hz.1]
+    simpa [hzero] using hk.symm
+  · have hi := congrArg Complex.im hk
+    simp at hi; linarith
+
+private theorem cos_mem_real_segment (z : ℂ) :
+    Complex.cos z ∈ (fun x : ℝ => (x : ℂ)) '' Icc (-1) 1 ↔ z.im = 0 := by
+  constructor
+  · rintro ⟨x, hx, he⟩
+    have h := cos_focal_sum z
+    rw [← he, ← Complex.ofReal_one, ← Complex.ofReal_sub, ← Complex.ofReal_add,
+      Complex.norm_real, Complex.norm_real, Real.norm_eq_abs, Real.norm_eq_abs,
+      abs_of_nonpos (sub_nonpos.mpr hx.2), abs_of_nonneg (by linarith [hx.1])] at h
+    have hh : Real.cosh z.im ≤ Real.cosh 0 := by rw [Real.cosh_zero]; linarith
+    simpa using Real.cosh_le_cosh.mp hh
+  · intro hi
+    have hz : (z.re : ℂ) = z := Complex.ext (by simp) (by simp [hi])
+    refine ⟨Real.cos z.re, ⟨Real.neg_one_le_cos _, Real.cos_le_one _⟩, ?_⟩
+    exact (Complex.ofReal_cos _).trans (congrArg Complex.cos hz)
+
+/-- **One period of complex cosine parametrizes a focal ellipse without repetition.**
+For $h>0$, cosine maps $\{x+ih:0\le x<2\pi\}$ bijectively onto the ellipse of points $w$
+whose distances to $1$ and $-1$ sum to $2\cosh h$.
+
+Source: proved here using the Joukowski focal-distance identity. Jiří Lebl,
+[*Basic Analysis II*](https://www.jirka.org/ra/realanal2.pdf), v6.3, §11.4, Exercise 11.4.3,
+p. 168, asks to complete the unit-circle parametrization by $e^{ix}$, using rotation by $\pi$
+or $-\pi$ for the left half. The positive-height cosine bijection is derived here. -/
+public theorem bijOn_cos_horizontal_ellipse {h : ℝ} (hh : 0 < h) :
+    BijOn Complex.cos {z : ℂ | z.re ∈ Ico 0 (2 * Real.pi) ∧ z.im = h}
+      {w : ℂ | ‖w - 1‖ + ‖w + 1‖ = 2 * Real.cosh h} := by
+  refine ⟨fun z hz => (cos_focal_sum z).trans (by rw [hz.2]), ?_, ?_⟩
+  · intro z hz w hw he
+    exact cos_inj_upper hz.1 hw.1 (hz.2 ▸ hh) (hw.2 ▸ hh) he
+  · intro w hw
+    obtain ⟨z, rfl⟩ := Complex.cos_surjective w
+    obtain ⟨v, hv, hi, he⟩ := cos_upper_rep z
+    have hq : Real.cosh z.im = Real.cosh h := by
+      change ‖Complex.cos z - 1‖ + ‖Complex.cos z + 1‖ = 2 * Real.cosh h at hw
+      linarith [cos_focal_sum z]
+    have habs := le_antisymm (Real.cosh_le_cosh.mp hq.le) (Real.cosh_le_cosh.mp hq.ge)
+    exact ⟨v, ⟨hv, hi.trans (by simpa [abs_of_pos hh] using habs)⟩, he⟩
+
+/-- **Cosine bijects a half-open period strip onto a slit Bernstein ellipse.** For $h>0$ the
+rectangle $0\le\Re z<2\pi$, $0<\Im z<h$ maps bijectively under cosine onto the open Bernstein
+ellipse of parameter $e^h$ with the closed real segment $[-1,1]$ removed.
+
+Source: proved here. Jiří Lebl, [*Basic Analysis II*](https://www.jirka.org/ra/realanal2.pdf),
+v6.3, §11.4, Exercise 11.4.3, p. 168, asks for surjectivity of the unit-circle parametrization
+and suggests rotations by $\pm\pi$. The slit ellipse, imaginary-height bound and uniqueness
+on a half-open period are derived here. -/
+public theorem bijOn_cos_strip_slit_bernsteinEllipse {h : ℝ} (hh : 0 < h) :
+    BijOn Complex.cos {z : ℂ | z.re ∈ Ico 0 (2 * Real.pi) ∧ z.im ∈ Ioo 0 h}
+      (bernsteinEllipse (Real.exp h) \ ((fun x : ℝ => (x : ℂ)) '' Icc (-1) 1)) := by
+  have hmem (z : ℂ) : Complex.cos z ∈ bernsteinEllipse (Real.exp h) ↔ |z.im| < h := by
+    change ‖Complex.cos z - 1‖ + ‖Complex.cos z + 1‖ < _ ↔ _
+    have hh' : Real.exp h + (Real.exp h)⁻¹ = 2 * Real.cosh h := by
+      rw [Real.cosh_eq, Real.exp_neg]; ring
+    rw [cos_focal_sum, hh', mul_lt_mul_iff_right₀ (by norm_num : (0 : ℝ) < 2),
+      Real.cosh_lt_cosh, abs_of_pos hh]
+  refine ⟨?_, ?_, ?_⟩
+  · intro z hz
+    exact ⟨(hmem z).mpr (by simpa [abs_of_pos hz.2.1] using hz.2.2),
+      fun hm => hz.2.1.ne' ((cos_mem_real_segment z).mp hm)⟩
+  · intro z hz w hw he; exact cos_inj_upper hz.1 hw.1 hz.2.1 hw.2.1 he
+  · intro w hw
+    obtain ⟨z, rfl⟩ := Complex.cos_surjective w
+    obtain ⟨v, hv, hi, he⟩ := cos_upper_rep z
+    exact ⟨v, ⟨hv, hi ▸ ⟨abs_pos.mpr (fun hz => hw.2 ((cos_mem_real_segment z).mpr hz)),
+      (hmem z).mp hw.1⟩⟩, he⟩
 
 end MathlibExt.Analysis.Approximation.ChebyshevInterpolationWanted
