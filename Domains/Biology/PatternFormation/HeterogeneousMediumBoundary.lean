@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.Analysis.PDE.CylinderSobolev
 public import MathlibExt.Analysis.PDE.NeumannCylinder
+public import MathlibExt.Analysis.PDE.PoissonDirichlet
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 
@@ -25,8 +26,8 @@ layer and `ρ` is large, their formal asymptotic reduction replaces the heteroge
 boundary conditions on `Γ`: the Dirichlet condition `u = R` and the no-flux condition
 `∇v · n = 0`.
 
-This module states the reduced steady-state problem and proves the two boundary-layer
-computations the reduction rests on: in the layer the activator solves
+This module states the heterogeneous and reduced steady-state problems and proves the
+boundary-layer computations the source's reduction rests on: in the layer the activator solves
 `u'' + η² ρ (R - u) = 0`, whose solutions are `R + A cosh(√ρ η (F - ζ))` and which stay within
 `|A| cosh(√ρ η (F - ζ))` of `R`, and the inhibitor solves `v'' = 0` with no flux at the outer
 wall, so its transverse derivative vanishes across the layer and in particular at `Γ`.
@@ -46,8 +47,8 @@ wall, so its transverse derivative vanishes across the layer and in particular a
 
 * `exteriorActivator_ode`: the layer profile solves `u'' = c² (u - R)`, which is the exterior
   activator equation with `c = √ρ η`.
-* `abs_exteriorActivator_sub_le`: it stays within `|A| cosh(c (F - ζ))` of `R`, so a layer
-  amplitude `A → 0` leaves `u = R` to leading order.
+* `abs_exteriorActivator_sub_le`: it stays within `|A| cosh(c (F - ζ))` of `R`, so when
+  `|A| cosh(c F) = o(1)`, as the source's bound on `A` gives, `u = R` to leading order.
 * `transverse_deriv_eq_zero_of_no_flux`: a transversally harmonic inhibitor with no flux at the
   outer wall has vanishing transverse derivative throughout the layer, in particular at `Γ`.
 
@@ -64,6 +65,7 @@ open MeasureTheory Real Set
 open MathlibExt.Analysis.SobolevMorreyWanted.Analysis.SobolevMorreyProblem (E)
 open MathlibExt.Analysis.PDE.CylinderSobolev (IsWeakLaplacianOn)
 open MathlibExt.Analysis.PDE.NeumannCylinder (MemNeumannH2 IsSmoothBoundedDomain)
+open MathlibExt.Analysis.PDE.EllipticRegularityWanted (MemH10On)
 
 @[expose] public section
 
@@ -82,7 +84,7 @@ def IsReducedSteadyState (f g : ℝ → ℝ → ℝ) (D R : ℝ) (Ω : Set (E 2)
       ∀ᵐ x ∂volume.restrict Ω, Lu x + f (u x) (v x) = 0) ∧
     (∃ Lv : E 2 → ℝ, IsWeakLaplacianOn Ω v Lv ∧
       ∀ᵐ x ∂volume.restrict Ω, D * Lv x + g (u x) (v x) = 0) ∧
-    (∀ x ∈ frontier Ω, u x = R) ∧
+    MemH10On Ω (fun x => u x - R) ∧
     MemNeumannH2 Ω v
 
 /-- **Steady state of the heterogeneous problem.** On the larger domain `Ω̃`, the activator
@@ -141,8 +143,9 @@ theorem exteriorActivator_ode (R A c F ζ : ℝ) :
   have h2 := (Real.hasDerivAt_sinh (c * (F - ζ))).comp ζ h1
   simpa [Function.comp] using h2.const_mul (-(A * c))
 
-/-- **The layer profile stays near the exterior level.** `|u(ζ) - R| ≤ |A| cosh(c (F - ζ))`, so
-an amplitude `A` of order `ρ^{-1/2}` leaves `u = R` to leading order across the layer.
+/-- **The layer profile stays near the exterior level.** `|u(ζ) - R| ≤ |A| cosh(c (F - ζ))`,
+which leaves `u = R` to leading order across the layer exactly when
+`|A| cosh(c F) = o(1)`, as the source's bound on the amplitude gives.
 
 Source: A. L. Krause, V. Klika, P. K. Maini, D. Headon and E. A. Gaffney, *Bull. Math. Biol.*
 83 (2021), 82, Section 2.1 (the bound on `A` from bounded flux at `Γ`). -/
@@ -198,9 +201,10 @@ theorem interface_sub_eq (R A : ℝ) {c F : ℝ} (hc : c ≠ 0) (hF : sinh (c * 
   ring
 
 /-- **A bounded interface flux pins the activator to the exterior level.** If the flux at the
-interface is at most `M` in absolute value then `|u(0) - R| ≤ M / (c tanh(c F))`, which is
-`O(ρ^{-1/2})` for `c = √ρ η`: to leading order the activator takes the value `R` on `Γ`, the
-page's Dirichlet condition.
+interface is at most `M` in absolute value then `|u(0) - R| ≤ M / (c tanh(c F))`. With
+`c = √ρ η` this is `O(1 / (√ρ η))`, and `O(ρ^{-1/2})` when the rescaled interface flux is
+itself `M = O(η)`: to leading order the activator takes the value `R` on `Γ`, the page's
+Dirichlet condition.
 
 Source: A. L. Krause, V. Klika, P. K. Maini, D. Headon and E. A. Gaffney, *Bull. Math. Biol.*
 83 (2021), 82, Section 2.1. -/
