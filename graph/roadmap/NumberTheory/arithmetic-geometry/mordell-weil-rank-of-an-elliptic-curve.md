@@ -1,34 +1,35 @@
 # Mordell–Weil rank of an elliptic curve
 
-For an elliptic curve $E$ over a number field $K$, the group $E(K)$ of $K$-rational points is a finitely generated abelian group by the Mordell–Weil theorem; its rank $\operatorname{rk} E(K)$ is the number of infinite cyclic factors in a decomposition of $E(K)$.
+For an elliptic curve $E$ over a field $K$, the Mordell–Weil rank $\operatorname{rk} E(K)$ is the dimension over $\mathbb{Q}$ of the group $E(K)$ of $K$-rational points tensored with $\mathbb{Q}$.
 
-Let $K$ be a number field and let $E$ be an elliptic curve over $K$: a smooth projective curve of genus one over $K$ with a distinguished $K$-rational point $O$, for example the projective closure of a nonsingular Weierstrass equation with $O$ the point at infinity. The set $E(K)$ of points of $E$ with coordinates in $K$ is an abelian group, written additively, under the chord-and-tangent law with identity $O$. The *Mordell–Weil rank* of $E$ over $K$ is
-
-$$
-\operatorname{rk} E(K) = \dim_{\mathbb{Q}} \bigl( E(K) \otimes_{\mathbb{Z}} \mathbb{Q} \bigr) .
-$$
-
-Background (as recalled in the sources, not part of this definition): by the Mordell–Weil theorem $E(K)$ is finitely generated, so
+Let $K$ be a field and let $E$ be an elliptic curve over $K$ given by a Weierstrass equation
 
 $$
-E(K) \cong E(K)_{\mathrm{tors}} \oplus \mathbb{Z}^{r}
+y^2 + a_1 x y + a_3 y = x^3 + a_2 x^2 + a_4 x + a_6 , \qquad a_1, a_2, a_3, a_4, a_6 \in K ,
 $$
 
-with $E(K)_{\mathrm{tors}}$ the finite torsion subgroup and a unique integer $r \ge 0$, and $\operatorname{rk} E(K) = r$ is finite.
+with nonzero discriminant. The set $E(K)$ of the points of $E$ with coordinates in $K$, together with the point at infinity $O$, is an abelian group, written additively, under the chord-and-tangent law with identity $O$. The *Mordell–Weil rank* of $E$ over $K$ is the dimension of the $\mathbb{Q}$-vector space $\mathbb{Q} \otimes_{\mathbb{Z}} E(K)$, with $\mathbb{Q}$ acting on the left factor,
+
+$$
+\operatorname{rk} E(K) = \dim_{\mathbb{Q}} \bigl( \mathbb{Q} \otimes_{\mathbb{Z}} E(K) \bigr) ,
+$$
+
+a cardinal number, as no finite generation of $E(K)$ is assumed. Exchanging the two factors identifies this space with $E(K) \otimes_{\mathbb{Z}} \mathbb{Q}$, so $\operatorname{rk} E(K) = \dim_{\mathbb{Q}} ( E(K) \otimes_{\mathbb{Z}} \mathbb{Q} )$. The sources take $K$ to be a number field and $E$ an elliptic curve over $K$ (in Koenigsmann's Theorem 5.1, an elliptic curve over $\mathbb{Q}$, with its points over a number field $K$).
 
 Conventions:
 
-- The rank depends on the field: for a finite extension $K'/K$ the inclusion $E(K) \subseteq E(K')$ gives $\operatorname{rk} E(K) \le \operatorname{rk} E(K')$.
-- $\operatorname{rk} E(K) = 0$ exactly when $E(K)$ is a torsion group, which by the background above means finite, and $\operatorname{rk} E(K) \ge 1$ exactly when $E(K)$ contains a point of infinite order.
+- The rank depends on the field: for a finite extension $K'/K$ the inclusion $E(K) \subseteq E(K')$ gives $\operatorname{rk} E(K) \le \operatorname{rk} E(K')$ ([for every field extension](mordell-weil-rank/lift-mordell-weil-rank-le-base-change.md)).
+- $\operatorname{rk} E(K) = 0$ exactly when $E(K)$ is a torsion group ([rank zero](mordell-weil-rank/mordell-weil-rank-eq-zero-iff.md)), and $\operatorname{rk} E(K) \ge 1$ exactly when $E(K)$ contains a point of infinite order ([positive rank](mordell-weil-rank/one-le-mordell-weil-rank-iff.md)).
 - For an elliptic curve $E$ over a subfield $F \subseteq K$, $\operatorname{rk} E(K)$ means the rank of the base change of $E$ to $K$.
 
-## Depends on
+## Remarks
 
-- [Abelian group](../../GroupTheory/group-basics/abelian-group.md)
+Over a number field $K$, the group $E(K)$ is finitely generated: this is the [Mordell–Weil theorem](../../AlgebraicGeometry/not-yet-classified/mordell-weil.md).
 
-## Proof depends on
+The source's claims beyond the statement above.
 
-- [Fundamental theorem of finitely generated abelian groups, invariant factor form](../../GroupTheory/abelian-groups/structure-of-finitely-generated-abelian-groups/equiv-free-prod-direct-sum-invariant-fac.md)
+- Poonen, arXiv:math/0204001v1, Section 2, p. 3: "Before stating our theorem, let us recall the Mordell-Weil Theorem, which states that if E is an elliptic curve over a number field F, then the abelian group E(F) is finitely generated. Let rk E(F) denote the rank of E(F)."
+- Koenigsmann, arXiv:1309.0441v1, Section 5.1, p. 38, footnote 6 to Theorem 5.1: "The set E(K) of K-rational points of E is a finitely generated abelian group isomorphic to the direct product of its torsion subgroup $E_{\mathrm{tor}}(K)$ and a free abelian group of rank ‘rk(E(K))’."
 
 ## Expansion
 
