@@ -27,7 +27,6 @@ Kashiwara--Schapira, Ind-sheaves and Categories and Sheaves.
 -/
 
 set_option autoImplicit false
-set_option backward.isDefEq.respectTransparency false
 @[expose] public noncomputable section
 
 namespace WantedExt.AlgebraicGeometry.IndSheafDerivedSourceRequests
@@ -40,6 +39,7 @@ open MathlibExt.AlgebraicGeometry.IndSheafBoundedTensorModels
 local instance sourceAbelianPreadditive (k : Type) [Field k] (X : TopCat.{0})
     [CompactSheafSource k X] : Preadditive (IndSheaf k X) := Abelian.toPreadditive
 
+attribute [local instance] tensorAbelianPreadditive
 
 /-- A zero Ind object stays zero after applying the curried tensor on the left. -/
 private theorem tensorApp_isZero_of_left_isZero (k : Type) [Field k] (X : TopCat.{0})
