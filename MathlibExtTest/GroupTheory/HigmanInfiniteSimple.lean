@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.GroupTheory.HigmanInfiniteSimple.Faithful
+import MathlibExt.GroupTheory.HigmanInfiniteSimple
 
 /-! # Tests for the finite presentation of Thompson's group `V` -/
 
@@ -47,5 +47,33 @@ example : (PresentedGroup.of 0 : Pres) * PresentedGroup.of 2 ≠
   simp only [map_mul, toModel_of, Equiv.Perm.mul_apply] at h'
   change x0 (t0 _) = t0 (x0 _) at h'
   simp [cons_inj] at h'
+
+-- Trees: leaves, splitting, vines, complete trees and joins.
+example : (PrefixTree.vine 2).leaves = [[false], [true, false], [true, true]] := rfl
+example : ((PrefixTree.vine 1).split 0).leaves = [[false, false], [false, true], [true]] := rfl
+example : (PrefixTree.full 2).size = 4 := rfl
+example : PrefixTree.join (PrefixTree.vine 1) ((PrefixTree.vine 1).split 0) =
+    (PrefixTree.vine 1).split 0 := rfl
+
+-- Splitting a position of a code of three words.
+example : Gens.ins (k := 3) 1 1 false = 1 ∧ Gens.ins (k := 3) 1 1 true = 2 ∧
+    Gens.ins (k := 3) 1 2 false = 3 := by decide
+
+-- Membership in the model, and the identification with the presented group.
+example : x0 ∈ V := x0_mem
+example : swapCones [false] [true, true] ∈ V := swapCones_mem _ _
+example (w : Pres) : (presEquivV w : Equiv.Perm Cantor) = toModel w := rfl
+example : (presEquivV (PresentedGroup.of 2) : Equiv.Perm Cantor) = t0 := toModel_of 2
+
+-- The model is simple and infinite, and so is the presented group.
+example : IsSimpleGroup V := isSimpleGroup_V
+example : Infinite V := inferInstance
+example : Infinite Pres := Infinite.of_injective _ presEquivV.symm.injective
+
+-- `Phi0` is trivial on right vines, and `S` sends an adjacent transposition to a generator.
+example {G : Type*} [Group G] (g : Gens G) : Phi0 g (PrefixTree.vine 3) = 1 := Phi0_vine g 3
+example {G : Type*} [Group G] (g : Gens G) (hg : g.Families) :
+    g.S hg 4 (Equiv.swap 0 1) = g.t 0 := by
+  simpa using g.S_swap hg 4 0 (by omega)
 
 end ThompsonVTest

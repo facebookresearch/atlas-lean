@@ -10,7 +10,7 @@ module
 
 public import MathlibExt.GroupTheory.HigmanInfiniteSimple.Tree
 public import MathlibExt.GroupTheory.HigmanInfiniteSimple.Words
-public import Mathlib.Tactic.Group
+import Mathlib.Tactic.Group
 
 /-!
 # The element attached to a finite binary tree
@@ -37,7 +37,7 @@ resulting products agree by the relations of `F`.
 
 namespace ThompsonV
 
-open Tree
+open PrefixTree
 
 variable {G : Type*} [Group G]
 
@@ -46,8 +46,8 @@ open scoped Classical in
 `Phi0 g leaf = 1`, and if `T` arises from a tree `S` by splitting its `i`-th leaf, then
 `Phi0 g T = Phi0 g S * g.E S.size i` for a chosen such pair `(S, i)`. Under the relations of
 Thompson's group `F` the value does not depend on the choice (`ThompsonV.Phi0_split`). -/
-noncomputable def Phi0 (g : Gens G) (T : Tree) : G :=
-  if h : ∃ p : Tree × ℕ, p.2 < p.1.size ∧ p.1.split p.2 = T then
+noncomputable def Phi0 (g : Gens G) (T : PrefixTree) : G :=
+  if h : ∃ p : PrefixTree × ℕ, p.2 < p.1.size ∧ p.1.split p.2 = T then
     Phi0 g h.choose.1 * g.E h.choose.1.size h.choose.2
   else 1
 termination_by T.size
@@ -61,8 +61,8 @@ variable (g : Gens G)
 
 /-- Unfolding `Phi0` at a tree that arises from another tree by splitting a leaf: the value is
 computed from some such splitting. -/
-private theorem exists_Phi0_eq {T : Tree}
-    (h : ∃ p : Tree × ℕ, p.2 < p.1.size ∧ p.1.split p.2 = T) :
+private theorem exists_Phi0_eq {T : PrefixTree}
+    (h : ∃ p : PrefixTree × ℕ, p.2 < p.1.size ∧ p.1.split p.2 = T) :
     ∃ S j, j < S.size ∧ S.split j = T ∧ Phi0 g T = Phi0 g S * g.E S.size j := by
   refine ⟨h.choose.1, h.choose.2, h.choose_spec.1, h.choose_spec.2, ?_⟩
   rw [Phi0, dite_eq_left h]
@@ -74,7 +74,7 @@ theorem Phi0_leaf : Phi0 g .leaf = 1 := by
   exact split_ne_leaf hi h
 
 /-- The element attached to a right vine is trivial. -/
-theorem Phi0_vine (c : ℕ) : Phi0 g (Tree.vine c) = 1 := by
+theorem Phi0_vine (c : ℕ) : Phi0 g (PrefixTree.vine c) = 1 := by
   induction c with
   | zero => exact Phi0_leaf g
   | succ c ih =>
@@ -100,7 +100,7 @@ private theorem E_comm (hF : ∀ j n, j < n → g.x j * g.x n * (g.x j)⁻¹ = g
 variable {g}
 
 private theorem Phi0_split_aux (hF : ∀ j n, j < n → g.x j * g.x n * (g.x j)⁻¹ = g.x (n + 1))
-    (n : ℕ) : ∀ (T : Tree) (i : ℕ), T.size = n → i < T.size →
+    (n : ℕ) : ∀ (T : PrefixTree) (i : ℕ), T.size = n → i < T.size →
       Phi0 g (T.split i) = Phi0 g T * g.E T.size i := by
   induction n using Nat.strong_induction_on with
   | _ n ih =>
@@ -124,7 +124,7 @@ private theorem Phi0_split_aux (hF : ∀ j n, j < n → g.x j * g.x n * (g.x j)�
 `g.E T.size i`, provided the elements `g.x n` satisfy the relations
 `x j x n x j⁻¹ = x (n + 1)` for `j < n`. -/
 theorem Phi0_split (hF : ∀ j n, j < n → g.x j * g.x n * (g.x j)⁻¹ = g.x (n + 1))
-    (T : Tree) (i : ℕ) (hi : i < T.size) : Phi0 g (T.split i) = Phi0 g T * g.E T.size i :=
+    (T : PrefixTree) (i : ℕ) (hi : i < T.size) : Phi0 g (T.split i) = Phi0 g T * g.E T.size i :=
   Phi0_split_aux hF T.size T i rfl hi
 
 end ThompsonV

@@ -23,22 +23,23 @@ least common refinements.
 
 ## Main definitions
 
-* `ThompsonV.Tree`: finite rooted binary trees.
-* `ThompsonV.Tree.leaves`: the addresses of the leaves, from left to right.
-* `ThompsonV.Tree.split T i`: the tree `T` with its `i`-th leaf replaced by a caret.
-* `ThompsonV.Tree.vine c`: the right vine with `c + 1` leaves.
-* `ThompsonV.Tree.full d`: the complete binary tree of depth `d`.
-* `ThompsonV.Tree.Refines`, `ThompsonV.Tree.join`: refinement of trees and the least common
-  refinement of two trees.
-* `ThompsonV.Tree.SplitReach`: reachability by a finite sequence of leaf splits.
+* `ThompsonV.PrefixTree`: finite rooted binary trees.
+* `ThompsonV.PrefixTree.leaves`: the addresses of the leaves, from left to right.
+* `ThompsonV.PrefixTree.split T i`: the tree `T` with its `i`-th leaf replaced by a caret.
+* `ThompsonV.PrefixTree.vine c`: the right vine with `c + 1` leaves.
+* `ThompsonV.PrefixTree.full d`: the complete binary tree of depth `d`.
+* `ThompsonV.PrefixTree.Refines`, `ThompsonV.PrefixTree.join`: refinement of trees and the least
+  common refinement of two trees.
+* `ThompsonV.PrefixTree.SplitReach`: reachability by a finite sequence of leaf splits.
 
 ## Main results
 
-* `ThompsonV.Tree.leaves_split`: the leaves of `T.split i`.
-* `ThompsonV.Tree.split_inj`, `ThompsonV.Tree.split_eq_split_succ`: a tree arises from at most one
-  tree by splitting a given leaf, and two different splittings producing the same tree commute.
-* `ThompsonV.Tree.SplitReach.of_refines`: every refinement of a tree is reached from it by leaf
-  splits.
+* `ThompsonV.PrefixTree.leaves_split`: the leaves of `T.split i`.
+* `ThompsonV.PrefixTree.split_inj`, `ThompsonV.PrefixTree.split_eq_split_succ`: a tree arises
+  from at most one tree by splitting a given leaf, and two different splittings producing the same
+  tree commute.
+* `ThompsonV.PrefixTree.SplitReach.of_refines`: every refinement of a tree is reached from it by
+  leaf splits.
 -/
 
 @[expose] public section
@@ -47,55 +48,55 @@ namespace ThompsonV
 
 /-- A finite rooted binary tree: either a single leaf or a node with a left and a right
 subtree. -/
-inductive Tree
+inductive PrefixTree
   /-- The tree with a single leaf. -/
   | leaf
   /-- The tree with left subtree `l` and right subtree `r`. -/
-  | node (l r : Tree)
+  | node (l r : PrefixTree)
   deriving DecidableEq
 
-namespace Tree
+namespace PrefixTree
 
 /-- The number of leaves of a tree. -/
-def size : Tree → ℕ
+def size : PrefixTree → ℕ
   | leaf => 1
   | node l r => l.size + r.size
 
 /-- The addresses of the leaves of a tree in lexicographic (left-to-right) order. The address of
 a leaf is the list of directions from the root to it, `false` for left and `true` for right. -/
-def leaves : Tree → List (List Bool)
+def leaves : PrefixTree → List (List Bool)
   | leaf => [[]]
   | node l r => l.leaves.map (false :: ·) ++ r.leaves.map (true :: ·)
 
 @[simp] theorem size_leaf : leaf.size = 1 := rfl
 
-@[simp] theorem size_node (l r : Tree) : (node l r).size = l.size + r.size := rfl
+@[simp] theorem size_node (l r : PrefixTree) : (node l r).size = l.size + r.size := rfl
 
 @[simp] theorem leaves_leaf : leaf.leaves = [[]] := rfl
 
-@[simp] theorem leaves_node (l r : Tree) :
+@[simp] theorem leaves_node (l r : PrefixTree) :
     (node l r).leaves = l.leaves.map (false :: ·) ++ r.leaves.map (true :: ·) := rfl
 
 /-- A tree has as many leaves as leaf addresses. -/
-@[simp] theorem length_leaves (T : Tree) : T.leaves.length = T.size := by
+@[simp] theorem length_leaves (T : PrefixTree) : T.leaves.length = T.size := by
   induction T with
   | leaf => rfl
   | node l r ihl ihr => simp [ihl, ihr]
 
 /-- Every tree has a leaf. -/
-theorem size_pos (T : Tree) : 0 < T.size := by
+theorem size_pos (T : PrefixTree) : 0 < T.size := by
   induction T with
   | leaf => simp
   | node l r ihl ihr => simp; omega
 
 /-- The only tree with one leaf is `leaf`. -/
-theorem size_eq_one {T : Tree} : T.size = 1 ↔ T = leaf := by
+theorem size_eq_one {T : PrefixTree} : T.size = 1 ↔ T = leaf := by
   cases T with
   | leaf => simp
   | node l r => have := l.size_pos; have := r.size_pos; simp; omega
 
 /-- The leaf addresses of a tree are distinct. -/
-theorem leaves_nodup (T : Tree) : T.leaves.Nodup := by
+theorem leaves_nodup (T : PrefixTree) : T.leaves.Nodup := by
   induction T with
   | leaf => simp
   | node l r ihl ihr =>
@@ -105,7 +106,7 @@ theorem leaves_nodup (T : Tree) : T.leaves.Nodup := by
     simp
 
 /-- No leaf address of a tree is a prefix of another one. -/
-theorem leaves_pairwise (T : Tree) :
+theorem leaves_pairwise (T : PrefixTree) :
     T.leaves.Pairwise fun v w => ¬v <+: w ∧ ¬w <+: v := by
   induction T with
   | leaf => simp
@@ -120,23 +121,23 @@ theorem leaves_pairwise (T : Tree) :
 
 /-- Split the `i`-th leaf of `T` (counted from the left, starting at `0`) into a caret, that is,
 replace it by a node with two leaves. If `T` has at most `i` leaves, `T` is unchanged. -/
-def split : Tree → ℕ → Tree
+def split : PrefixTree → ℕ → PrefixTree
   | leaf, 0 => node leaf leaf
   | leaf, _ + 1 => leaf
   | node l r, i => if i < l.size then node (l.split i) r else node l (r.split (i - l.size))
 
 @[simp] theorem split_leaf_zero : leaf.split 0 = node leaf leaf := rfl
 
-theorem split_node_of_lt {l r : Tree} {i : ℕ} (h : i < l.size) :
+theorem split_node_of_lt {l r : PrefixTree} {i : ℕ} (h : i < l.size) :
     (node l r).split i = node (l.split i) r := by
   simp [split, h]
 
-theorem split_node_of_le {l r : Tree} {i : ℕ} (h : l.size ≤ i) :
+theorem split_node_of_le {l r : PrefixTree} {i : ℕ} (h : l.size ≤ i) :
     (node l r).split i = node l (r.split (i - l.size)) := by
   simp [split, Nat.not_lt.2 h]
 
 /-- Splitting a nonexistent leaf does nothing. -/
-theorem split_of_size_le {T : Tree} {i : ℕ} (h : T.size ≤ i) : T.split i = T := by
+theorem split_of_size_le {T : PrefixTree} {i : ℕ} (h : T.size ≤ i) : T.split i = T := by
   induction T generalizing i with
   | leaf => cases i with
     | zero => simp at h
@@ -146,7 +147,7 @@ theorem split_of_size_le {T : Tree} {i : ℕ} (h : T.size ≤ i) : T.split i = T
     rw [split_node_of_le (by omega), ihr (by omega)]
 
 /-- Splitting a leaf adds one leaf. -/
-theorem size_split {T : Tree} {i : ℕ} (h : i < T.size) : (T.split i).size = T.size + 1 := by
+theorem size_split {T : PrefixTree} {i : ℕ} (h : i < T.size) : (T.split i).size = T.size + 1 := by
   induction T generalizing i with
   | leaf => obtain rfl : i = 0 := by simpa using h
             rfl
@@ -156,7 +157,7 @@ theorem size_split {T : Tree} {i : ℕ} (h : i < T.size) : (T.split i).size = T.
     · rw [split_node_of_lt hi, size_node, size_node, ihl hi]; omega
     · rw [split_node_of_le (by omega), size_node, size_node, ihr (by omega)]; omega
 
-theorem split_ne_leaf {T : Tree} {i : ℕ} (h : i < T.size) : T.split i ≠ leaf := by
+theorem split_ne_leaf {T : PrefixTree} {i : ℕ} (h : i < T.size) : T.split i ≠ leaf := by
   intro e
   have := size_split h
   rw [e, size_leaf] at this
@@ -165,7 +166,7 @@ theorem split_ne_leaf {T : Tree} {i : ℕ} (h : i < T.size) : T.split i ≠ leaf
 
 /-- Splitting the `i`-th leaf, with address `w`, replaces `w` by `w ++ [false], w ++ [true]` in
 the list of leaf addresses. -/
-theorem leaves_split {T : Tree} {i : ℕ} (h : i < T.size) :
+theorem leaves_split {T : PrefixTree} {i : ℕ} (h : i < T.size) :
     (T.split i).leaves = T.leaves.take i ++
       [T.leaves[i]'(by simpa using h) ++ [false], T.leaves[i]'(by simpa using h) ++ [true]] ++
       T.leaves.drop (i + 1) := by
@@ -188,7 +189,7 @@ theorem leaves_split {T : Tree} {i : ℕ} (h : i < T.size) :
         List.drop_of_length_le, Nat.add_assoc]
 
 /-- A tree arises from at most one tree by splitting its `i`-th leaf. -/
-theorem split_inj {S S' : Tree} {i : ℕ} (h : S.split i = S'.split i) (hi : i < S.size)
+theorem split_inj {S S' : PrefixTree} {i : ℕ} (h : S.split i = S'.split i) (hi : i < S.size)
     (hi' : i < S'.size) : S = S' := by
   induction S generalizing S' i with
   | leaf =>
@@ -223,9 +224,9 @@ theorem split_inj {S S' : Tree} {i : ℕ} (h : S.split i = S'.split i) (hi : i <
 /-- If splitting leaf `i` of `S` and leaf `j + 1 > i` of `S'` give the same tree, then the two
 carets are disjoint, `i < j`, and both `S` and `S'` arise from a common tree `R` by splitting
 the other leaf. -/
-theorem split_eq_split_succ {S S' : Tree} {i j : ℕ} (h : S.split i = S'.split (j + 1))
+theorem split_eq_split_succ {S S' : PrefixTree} {i j : ℕ} (h : S.split i = S'.split (j + 1))
     (hi : i < S.size) (hj : j + 1 < S'.size) (hij : i ≤ j) :
-    i < j ∧ ∃ R : Tree, i < R.size ∧ j < R.size ∧ S = R.split j ∧ S' = R.split i := by
+    i < j ∧ ∃ R : PrefixTree, i < R.size ∧ j < R.size ∧ S = R.split j ∧ S' = R.split i := by
   induction S generalizing S' i j with
   | leaf =>
     have := congrArg size h
@@ -270,7 +271,7 @@ theorem split_eq_split_succ {S S' : Tree} {i j : ℕ} (h : S.split i = S'.split 
 /-! ### Right vines and complete trees -/
 
 /-- The right vine with `c + 1` leaves, whose leaf addresses are `0, 10, …, 1ᶜ⁻¹0, 1ᶜ`. -/
-def vine : ℕ → Tree
+def vine : ℕ → PrefixTree
   | 0 => leaf
   | c + 1 => node leaf (vine c)
 
@@ -292,7 +293,8 @@ theorem split_vine_last (c : ℕ) : (vine c).split c = vine (c + 1) := by
 
 /-- The right vine `vine (c + 1)` arises from a tree by splitting a leaf only as `vine c` split at
 its last leaf. -/
-theorem eq_vine_of_split_eq {S : Tree} {j c : ℕ} (h : S.split j = vine (c + 1)) (hj : j < S.size) :
+theorem eq_vine_of_split_eq {S : PrefixTree} {j c : ℕ} (h : S.split j = vine (c + 1))
+    (hj : j < S.size) :
     j = c ∧ S = vine c := by
   induction c generalizing S j with
   | zero =>
@@ -330,7 +332,7 @@ theorem leaves_vine (c : ℕ) :
     simp [List.replicate_succ, Function.comp_def]
 
 /-- The complete binary tree of depth `d`, with `2 ^ d` leaves. -/
-def full : ℕ → Tree
+def full : ℕ → PrefixTree
   | 0 => leaf
   | d + 1 => node (full d) (full d)
 
@@ -346,25 +348,25 @@ theorem mem_leaves_full {w : List Bool} {d : ℕ} : w ∈ (full d).leaves ↔ w.
 /-! ### Refinement and joins -/
 
 /-- `U.Refines T` means that `U` arises from `T` by grafting a tree at each leaf. -/
-def Refines : Tree → Tree → Prop
+def Refines : PrefixTree → PrefixTree → Prop
   | _, leaf => True
   | leaf, node _ _ => False
   | node a b, node c d => a.Refines c ∧ b.Refines d
 
-@[simp] theorem refines_leaf (U : Tree) : U.Refines leaf := by
+@[simp] theorem refines_leaf (U : PrefixTree) : U.Refines leaf := by
   cases U <;> trivial
 
-@[simp] theorem not_leaf_refines_node (c d : Tree) : ¬leaf.Refines (node c d) := id
+@[simp] theorem not_leaf_refines_node (c d : PrefixTree) : ¬leaf.Refines (node c d) := id
 
-@[simp] theorem node_refines_node {a b c d : Tree} :
+@[simp] theorem node_refines_node {a b c d : PrefixTree} :
     (node a b).Refines (node c d) ↔ a.Refines c ∧ b.Refines d := Iff.rfl
 
-@[refl] theorem Refines.refl (T : Tree) : T.Refines T := by
+@[refl] theorem Refines.refl (T : PrefixTree) : T.Refines T := by
   induction T with
   | leaf => trivial
   | node a b iha ihb => exact ⟨iha, ihb⟩
 
-theorem Refines.trans {T U V : Tree} (h₁ : V.Refines U) (h₂ : U.Refines T) : V.Refines T := by
+theorem Refines.trans {T U V : PrefixTree} (h₁ : V.Refines U) (h₂ : U.Refines T) : V.Refines T := by
   induction T generalizing U V with
   | leaf => exact refines_leaf V
   | node c d ihc ihd =>
@@ -377,21 +379,21 @@ theorem Refines.trans {T U V : Tree} (h₁ : V.Refines U) (h₂ : U.Refines T) :
 
 /-- The least common refinement of two trees: the union of the two trees, viewed as sets of
 vertices. -/
-def join : Tree → Tree → Tree
+def join : PrefixTree → PrefixTree → PrefixTree
   | leaf, T => T
   | node a b, leaf => node a b
   | node a b, node c d => node (join a c) (join b d)
 
-@[simp] theorem join_leaf_left (T : Tree) : join leaf T = T := rfl
+@[simp] theorem join_leaf_left (T : PrefixTree) : join leaf T = T := rfl
 
-@[simp] theorem join_leaf_right (T : Tree) : join T leaf = T := by
+@[simp] theorem join_leaf_right (T : PrefixTree) : join T leaf = T := by
   cases T <;> rfl
 
-@[simp] theorem join_node_node (a b c d : Tree) :
+@[simp] theorem join_node_node (a b c d : PrefixTree) :
     join (node a b) (node c d) = node (join a c) (join b d) := rfl
 
 /-- The join of two trees refines the first one. -/
-theorem join_refines_left (T U : Tree) : (join T U).Refines T := by
+theorem join_refines_left (T U : PrefixTree) : (join T U).Refines T := by
   induction T generalizing U with
   | leaf => simp
   | node a b iha ihb =>
@@ -400,7 +402,7 @@ theorem join_refines_left (T U : Tree) : (join T U).Refines T := by
     | node c d => exact ⟨iha c, ihb d⟩
 
 /-- The join of two trees refines the second one. -/
-theorem join_refines_right (T U : Tree) : (join T U).Refines U := by
+theorem join_refines_right (T U : PrefixTree) : (join T U).Refines U := by
   induction T generalizing U with
   | leaf => exact Refines.refl _
   | node a b iha ihb =>
@@ -408,7 +410,15 @@ theorem join_refines_right (T U : Tree) : (join T U).Refines U := by
     | leaf => simp
     | node c d => exact ⟨iha c, ihb d⟩
 
-theorem leaves_ne_nil (T : Tree) : T.leaves ≠ [] := by
+/-- A tree that refines both `T` and `U` refines `join T U`, so `join T U` is the least common
+refinement of `T` and `U`. -/
+theorem refines_join : ∀ {T U W : PrefixTree}, W.Refines T → W.Refines U → W.Refines (join T U)
+  | .leaf, _, _, _, h => by simpa using h
+  | .node _ _, .leaf, _, h, _ => by simpa using h
+  | .node _ _, .node _ _, .leaf, h, _ => h.elim
+  | .node _ _, .node _ _, .node _ _, h, h' => ⟨refines_join h.1 h'.1, refines_join h.2 h'.2⟩
+
+theorem leaves_ne_nil (T : PrefixTree) : T.leaves ≠ [] := by
   intro h
   have := congrArg List.length h
   rw [length_leaves] at this
@@ -416,7 +426,7 @@ theorem leaves_ne_nil (T : Tree) : T.leaves ≠ [] := by
   simp_all
 
 /-- The complete tree of depth `d` refines every tree whose leaves have depth at most `d`. -/
-theorem refines_full (T : Tree) (d : ℕ) (h : ∀ w ∈ T.leaves, w.length ≤ d) :
+theorem refines_full (T : PrefixTree) (d : ℕ) (h : ∀ w ∈ T.leaves, w.length ≤ d) :
     (full d).Refines T := by
   induction T generalizing d with
   | leaf => simp
@@ -429,7 +439,7 @@ theorem refines_full (T : Tree) (d : ℕ) (h : ∀ w ∈ T.leaves, w.length ≤ 
     · simpa using h (true :: v) (by simp [hv])
 
 /-- Each leaf address of a refinement of `T` extends a leaf address of `T`. -/
-theorem Refines.leaves {T U : Tree} (h : U.Refines T) :
+theorem Refines.leaves {T U : PrefixTree} (h : U.Refines T) :
     ∀ v ∈ U.leaves, ∃ w ∈ T.leaves, w <+: v := by
   induction T generalizing U with
   | leaf => intro v _; exact ⟨[], by simp, List.nil_prefix⟩
@@ -448,19 +458,20 @@ theorem Refines.leaves {T U : Tree} (h : U.Refines T) :
 /-! ### Reachability by leaf splits -/
 
 /-- `SplitReach T U` means that `U` arises from `T` by a finite sequence of leaf splits. -/
-inductive SplitReach : Tree → Tree → Prop
+inductive SplitReach : PrefixTree → PrefixTree → Prop
   /-- Every tree is reached from itself by no splits. -/
-  | refl (T : Tree) : SplitReach T T
+  | refl (T : PrefixTree) : SplitReach T T
   /-- Splitting a leaf of a reached tree gives a reached tree. -/
-  | step {T U : Tree} (h : SplitReach T U) (i : ℕ) (hi : i < U.size) : SplitReach T (U.split i)
+  | step {T U : PrefixTree} (h : SplitReach T U) (i : ℕ) (hi : i < U.size) :
+      SplitReach T (U.split i)
 
-theorem SplitReach.trans {T U V : Tree} (h₁ : SplitReach T U) (h₂ : SplitReach U V) :
+theorem SplitReach.trans {T U V : PrefixTree} (h₁ : SplitReach T U) (h₂ : SplitReach U V) :
     SplitReach T V := by
   induction h₂ with
   | refl => exact h₁
   | step _ i hi ih => exact ih.step i hi
 
-private theorem SplitReach.node_left {a a' : Tree} (h : SplitReach a a') (b : Tree) :
+private theorem SplitReach.node_left {a a' : PrefixTree} (h : SplitReach a a') (b : PrefixTree) :
     SplitReach (node a b) (node a' b) := by
   induction h with
   | refl => exact .refl _
@@ -468,7 +479,7 @@ private theorem SplitReach.node_left {a a' : Tree} (h : SplitReach a a') (b : Tr
     have := ih.step i (by simp; omega)
     rwa [split_node_of_lt hi] at this
 
-private theorem SplitReach.node_right (a : Tree) {b b' : Tree} (h : SplitReach b b') :
+private theorem SplitReach.node_right (a : PrefixTree) {b b' : PrefixTree} (h : SplitReach b b') :
     SplitReach (node a b) (node a b') := by
   induction h with
   | refl => exact .refl _
@@ -476,7 +487,7 @@ private theorem SplitReach.node_right (a : Tree) {b b' : Tree} (h : SplitReach b
     have := ih.step (a.size + i) (by simp; omega)
     rwa [split_node_of_le (by omega), Nat.add_sub_cancel_left] at this
 
-private theorem SplitReach.leaf_left (U : Tree) : SplitReach leaf U := by
+private theorem SplitReach.leaf_left (U : PrefixTree) : SplitReach leaf U := by
   induction U with
   | leaf => exact .refl _
   | node a b iha ihb =>
@@ -484,7 +495,7 @@ private theorem SplitReach.leaf_left (U : Tree) : SplitReach leaf U := by
     exact (h₀.trans (iha.node_left leaf)).trans (ihb.node_right a)
 
 /-- Every refinement of a tree is reached from it by leaf splits. -/
-theorem SplitReach.of_refines {T U : Tree} (h : U.Refines T) : SplitReach T U := by
+theorem SplitReach.of_refines {T U : PrefixTree} (h : U.Refines T) : SplitReach T U := by
   induction T generalizing U with
   | leaf => exact SplitReach.leaf_left U
   | node c d ihc ihd =>
@@ -492,6 +503,6 @@ theorem SplitReach.of_refines {T U : Tree} (h : U.Refines T) : SplitReach T U :=
     | leaf => exact h.elim
     | node a b => exact ((ihc h.1).node_left d).trans ((ihd h.2).node_right a)
 
-end Tree
+end PrefixTree
 
 end ThompsonV

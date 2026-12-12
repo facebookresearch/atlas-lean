@@ -120,7 +120,8 @@ theorem pre_eq_pre {v w : List Bool} {p q : Cantor} (h : v.length = w.length) :
   · rintro ⟨rfl, rfl⟩
     rfl
 
-/-- If `pre v p = pre w q` and `v` is not longer than `w`, then `v` is a prefix of `w`. -/
+/-- If `pre v p = pre w q` and `v` is not longer than `w`, then `w = v ++ r` and `p = pre r q`
+for some word `r`. -/
 theorem pre_eq_pre_of_le {v w : List Bool} {p q : Cantor} (h : v.length ≤ w.length)
     (e : pre v p = pre w q) : ∃ r, w = v ++ r ∧ p = pre r q := by
   refine ⟨w.drop v.length, ?_, ?_⟩
@@ -234,7 +235,11 @@ private theorem Uniform.inv {f : Equiv.Perm Cantor} {n : ℕ} (hf : Uniform f n)
 
 /-- **Thompson's group $V$.** The group of permutations $f$ of the Cantor space $\{0,1\}^ℕ$ for
 which there is a depth $n$ such that, for every word $w$ of length $n$, there is a word $v$ with
-$f(wq) = vq$ for every sequence $q$. -/
+$f(wq) = vq$ for every sequence $q$.
+
+Source: Thompson's group $V$ acting on the Cantor set by prefix replacement, as in
+J. W. Cannon, W. J. Floyd and W. R. Parry, *Introductory notes on Richard Thompson's
+groups*, L'Enseignement Math. 42 (1996), 215–256, Section 6. -/
 def V : Subgroup (Equiv.Perm Cantor) where
   carrier := {f | ∃ n, Uniform f n}
   one_mem' := ⟨0, fun w _ => ⟨w, fun _ => rfl⟩⟩

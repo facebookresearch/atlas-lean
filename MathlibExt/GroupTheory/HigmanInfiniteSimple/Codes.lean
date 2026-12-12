@@ -27,7 +27,7 @@ maps the leaf addresses of `T` to another complete prefix code.
 
 ## Main definitions
 
-* `ThompsonV.Tree.addr T i`: the address of the `i`-th leaf of `T`.
+* `ThompsonV.PrefixTree.addr T i`: the address of the `i`-th leaf of `T`.
 * `ThompsonV.IsCode L`: `L` is a complete prefix code.
 * `ThompsonV.Orders L R σ`: `L` lists the leaf addresses of `R` in the order given by `σ`.
 * `ThompsonV.splitAt L i`: replace the `i`-th word of `L` by its two one-bit extensions.
@@ -67,22 +67,22 @@ private theorem filterMap_strip_map (b c : Bool) (l : List (List Bool)) :
   | nil => simp
   | cons w l ih => by_cases h : c = b <;> simp_all [strip]
 
-namespace Tree
+namespace PrefixTree
 
 /-- The address of the `i`-th leaf of `T`, counted from the left. -/
-def addr (T : Tree) (i : Fin T.size) : List Bool :=
+def addr (T : PrefixTree) (i : Fin T.size) : List Bool :=
   T.leaves[(i : ℕ)]'(by rw [length_leaves]; exact i.2)
 
-theorem getD_leaves (T : Tree) (i : Fin T.size) : T.leaves.getD i [] = T.addr i := by
+theorem getD_leaves (T : PrefixTree) (i : Fin T.size) : T.leaves.getD i [] = T.addr i := by
   rw [List.getD_eq_getElem _ _ (by simp)]
   rfl
 
-theorem ofFn_addr (T : Tree) : List.ofFn T.addr = T.leaves := by
+theorem ofFn_addr (T : PrefixTree) : List.ofFn T.addr = T.leaves := by
   apply List.ext_getElem (by simp)
   intro n h1 h2
   simp [addr]
 
-theorem mem_leaves_iff {T : Tree} {w : List Bool} : w ∈ T.leaves ↔ ∃ i, T.addr i = w := by
+theorem mem_leaves_iff {T : PrefixTree} {w : List Bool} : w ∈ T.leaves ↔ ∃ i, T.addr i = w := by
   rw [List.mem_iff_getElem]
   constructor
   · rintro ⟨n, hn, rfl⟩
@@ -90,11 +90,11 @@ theorem mem_leaves_iff {T : Tree} {w : List Bool} : w ∈ T.leaves ↔ ∃ i, T.
   · rintro ⟨i, rfl⟩
     exact ⟨i, _, rfl⟩
 
-theorem addr_mem (T : Tree) (i : Fin T.size) : T.addr i ∈ T.leaves :=
+theorem addr_mem (T : PrefixTree) (i : Fin T.size) : T.addr i ∈ T.leaves :=
   mem_leaves_iff.2 ⟨i, rfl⟩
 
 /-- Every sequence begins with a leaf address of `T`. -/
-theorem exists_mem_leaves (T : Tree) (p : Cantor) : ∃ w ∈ T.leaves, ∃ q, p = pre w q := by
+theorem exists_mem_leaves (T : PrefixTree) (p : Cantor) : ∃ w ∈ T.leaves, ∃ q, p = pre w q := by
   induction T generalizing p with
   | leaf => exact ⟨[], by simp, p, rfl⟩
   | node l r ihl ihr =>
@@ -109,25 +109,26 @@ theorem exists_mem_leaves (T : Tree) (p : Cantor) : ∃ w ∈ T.leaves, ∃ q, p
       rw [pre_cons, ← hq, ← hp, cons_tail]
 
 /-- Every sequence begins with the address of some leaf of `T`. -/
-theorem cover (T : Tree) (p : Cantor) : ∃ i : Fin T.size, ∃ q, p = pre (T.addr i) q := by
+theorem cover (T : PrefixTree) (p : Cantor) : ∃ i : Fin T.size, ∃ q, p = pre (T.addr i) q := by
   obtain ⟨w, hw, q, rfl⟩ := T.exists_mem_leaves p
   obtain ⟨i, rfl⟩ := mem_leaves_iff.1 hw
   exact ⟨i, q, rfl⟩
 
 /-- Different leaves have different addresses. -/
-theorem addr_injective (T : Tree) : Function.Injective T.addr := by
+theorem addr_injective (T : PrefixTree) : Function.Injective T.addr := by
   intro i j h
   exact Fin.ext ((T.leaves_nodup.getElem_inj_iff).1 h)
 
 /-- The addresses of two different leaves are incomparable. -/
-theorem incomp_addr {T : Tree} {i j : Fin T.size} (h : i ≠ j) : Incomp (T.addr i) (T.addr j) := by
+theorem incomp_addr {T : PrefixTree} {i j : Fin T.size} (h : i ≠ j) :
+    Incomp (T.addr i) (T.addr j) := by
   have hp := List.pairwise_iff_getElem.1 T.leaves_pairwise
   rcases lt_or_gt_of_ne h with h | h
   · exact hp _ _ _ _ h
   · exact Incomp.symm (hp _ _ _ _ h)
 
 /-- A tree is determined by its leaf addresses, in any order. -/
-theorem eq_of_perm {T U : Tree} (h : T.leaves.Perm U.leaves) : T = U := by
+theorem eq_of_perm {T U : PrefixTree} (h : T.leaves.Perm U.leaves) : T = U := by
   induction T generalizing U with
   | leaf =>
     cases U with
@@ -148,7 +149,7 @@ theorem eq_of_perm {T U : Tree} (h : T.leaves.Perm U.leaves) : T = U := by
         List.nil_append] at h0 h1
       rw [iha h0, ihb h1]
 
-end Tree
+end PrefixTree
 
 /-! ### Complete prefix codes -/
 
@@ -178,7 +179,7 @@ theorem perm (h : IsCode L) (hL : L.Perm L') : IsCode L' where
 end IsCode
 
 /-- The leaf addresses of a tree form a complete prefix code. -/
-theorem Tree.isCode (T : Tree) : IsCode T.leaves :=
+theorem PrefixTree.isCode (T : PrefixTree) : IsCode T.leaves :=
   ⟨T.exists_mem_leaves, T.leaves_pairwise⟩
 
 private theorem eq_of_nil_mem {L : List (List Bool)} (hp : L.Pairwise Incomp) (h : [] ∈ L) :
@@ -228,7 +229,7 @@ private theorem IsCode.tails {L : List (List Bool)} (hL : IsCode L) (h0 : [] ∉
       fun h => hab.2 (List.cons_prefix_cons.2 ⟨rfl, h⟩)⟩
 
 private theorem exists_tree_of_le : ∀ (n : ℕ) (L : List (List Bool)), IsCode L →
-    (∀ w ∈ L, w.length ≤ n) → ∃ R : Tree, L.Perm R.leaves
+    (∀ w ∈ L, w.length ≤ n) → ∃ R : PrefixTree, L.Perm R.leaves
   | 0, L, hL, hn => by
     obtain ⟨w, hw, -⟩ := hL.cover fun _ => false
     obtain rfl : w = [] := List.eq_nil_of_length_eq_zero (Nat.le_zero.1 (hn w hw))
@@ -248,28 +249,29 @@ private theorem exists_tree_of_le : ∀ (n : ℕ) (L : List (List Bool)), IsCode
       exact ⟨.node R0 R1, (perm_split h0).trans ((h0'.map _).append (h1'.map _))⟩
 
 /-- Every complete prefix code lists the leaf addresses of some tree. -/
-theorem IsCode.exists_tree {L : List (List Bool)} (h : IsCode L) : ∃ R : Tree, L.Perm R.leaves :=
+theorem IsCode.exists_tree {L : List (List Bool)} (h : IsCode L) :
+    ∃ R : PrefixTree, L.Perm R.leaves :=
   exists_tree_of_le _ L h fun _ hw => List.le_sum_of_mem (List.mem_map_of_mem hw)
 
 /-! ### Ordered codes -/
 
 /-- `L` lists the leaf addresses of `R` in the order `σ`: its `p`-th word is the address of the
 leaf `σ p`. -/
-def Orders (L : List (List Bool)) (R : Tree) (σ : Equiv.Perm (Fin R.size)) : Prop :=
+def Orders (L : List (List Bool)) (R : PrefixTree) (σ : Equiv.Perm (Fin R.size)) : Prop :=
   L = List.ofFn (fun p => R.addr (σ p))
 
 /-- The leaf addresses of `R`, from left to right, list the leaves of `R` in the identity
 order. -/
-theorem orders_leaves (R : Tree) : Orders R.leaves R 1 :=
+theorem orders_leaves (R : PrefixTree) : Orders R.leaves R 1 :=
   R.ofFn_addr.symm
 
-theorem orders_ofFn (R : Tree) (σ : Equiv.Perm (Fin R.size)) :
+theorem orders_ofFn (R : PrefixTree) (σ : Equiv.Perm (Fin R.size)) :
     Orders (List.ofFn fun p => R.addr (σ p)) R σ :=
   rfl
 
 namespace Orders
 
-variable {L : List (List Bool)} {R : Tree} {σ : Equiv.Perm (Fin R.size)}
+variable {L : List (List Bool)} {R : PrefixTree} {σ : Equiv.Perm (Fin R.size)}
 
 theorem length_eq (h : Orders L R σ) : L.length = R.size := by
   rw [h, List.length_ofFn]
@@ -287,9 +289,9 @@ theorem isCode (h : Orders L R σ) : IsCode L :=
   R.isCode.perm h.perm.symm
 
 /-- A code lists the leaves of at most one tree, in at most one order. -/
-theorem unique {R' : Tree} {σ' : Equiv.Perm (Fin R'.size)} (h : Orders L R σ)
+theorem unique {R' : PrefixTree} {σ' : Equiv.Perm (Fin R'.size)} (h : Orders L R σ)
     (h' : Orders L R' σ') : R = R' ∧ HEq σ σ' := by
-  obtain rfl : R = R' := Tree.eq_of_perm (h.perm.symm.trans h'.perm)
+  obtain rfl : R = R' := PrefixTree.eq_of_perm (h.perm.symm.trans h'.perm)
   refine ⟨rfl, heq_of_eq ?_⟩
   have := h.symm.trans h'
   rw [List.ofFn_inj] at this
@@ -308,11 +310,11 @@ end Orders
 
 /-- A list without repetitions that is a rearrangement of the leaf addresses of `R` lists them in
 some order. -/
-theorem exists_orders_of_perm {L : List (List Bool)} {R : Tree} (hL : L.Nodup)
+theorem exists_orders_of_perm {L : List (List Bool)} {R : PrefixTree} (hL : L.Nodup)
     (h : L.Perm R.leaves) : ∃ σ, Orders L R σ := by
-  have hlen : L.length = R.size := by rw [h.length_eq, Tree.length_leaves]
+  have hlen : L.length = R.size := by rw [h.length_eq, PrefixTree.length_leaves]
   have hmem : ∀ p : Fin R.size, ∃ j : Fin R.size, R.addr j = L[(p : ℕ)]'(by omega) :=
-    fun p => Tree.mem_leaves_iff.1 (h.subset (List.getElem_mem _))
+    fun p => PrefixTree.mem_leaves_iff.1 (h.subset (List.getElem_mem _))
   choose f hf using hmem
   have hinj : Function.Injective f := fun p p' e => by
     have : L[(p : ℕ)]'(by omega) = L[(p' : ℕ)]'(by omega) := by rw [← hf p, ← hf p', e]
@@ -339,7 +341,7 @@ theorem length_splitAt {L : List (List Bool)} {i : ℕ} (h : i < L.length) :
   omega
 
 /-- Splitting the `i`-th leaf of a tree splits the `i`-th word of its list of leaf addresses. -/
-theorem Tree.leaves_split_eq (T : Tree) (i : ℕ) (h : i < T.size) :
+theorem PrefixTree.leaves_split_eq (T : PrefixTree) (i : ℕ) (h : i < T.size) :
     (T.split i).leaves = splitAt T.leaves i := by
   rw [leaves_split h, splitAt, List.getD_eq_getElem _ _ (by simpa using h)]
 
@@ -398,10 +400,10 @@ private theorem getElem?_splitAt_ins {L : List (List Bool)} {k : ℕ} (hk : L.le
 
 /-- Splitting the `p`-th word of a code that lists the leaves of `R` in the order `σ` gives a code
 that lists the leaves of `R.split (σ p)` in the order `dbl σ p`. -/
-theorem Orders.split {L : List (List Bool)} {R : Tree} {σ : Equiv.Perm (Fin R.size)}
+theorem Orders.split {L : List (List Bool)} {R : PrefixTree} {σ : Equiv.Perm (Fin R.size)}
     (h : Orders L R σ) (p : Fin R.size) :
     Orders (splitAt L p) (R.split (σ p))
-      (Equiv.permCongr (finCongr (Tree.size_split (σ p).2).symm) (dbl σ p)) := by
+      (Equiv.permCongr (finCongr (PrefixTree.size_split (σ p).2).symm) (dbl σ p)) := by
   have hL := h.length_eq
   unfold Orders
   apply List.ext_getElem?
@@ -409,31 +411,33 @@ theorem Orders.split {L : List (List Bool)} {R : Tree} {σ : Equiv.Perm (Fin R.s
   rw [List.getElem?_ofFn]
   by_cases hn : n < (R.split (σ p)).size
   · simp only [hn, ↓reduceDIte]
-    have hn' : n < R.size + 1 := by rwa [Tree.size_split (σ p).2] at hn
+    have hn' : n < R.size + 1 := by rwa [PrefixTree.size_split (σ p).2] at hn
     obtain ⟨l, b, hq⟩ := ins_surjective p ⟨n, hn'⟩
     have e : (ins p l b : ℕ) = n := congrArg Fin.val hq
-    have rhs : Equiv.permCongr (finCongr (Tree.size_split (σ p).2).symm) (dbl σ p) ⟨n, hn⟩ =
-        finCongr (Tree.size_split (σ p).2).symm (ins (σ p) (σ l) b) := by
+    have rhs : Equiv.permCongr (finCongr (PrefixTree.size_split (σ p).2).symm) (dbl σ p) ⟨n, hn⟩ =
+        finCongr (PrefixTree.size_split (σ p).2).symm (ins (σ p) (σ l) b) := by
       rw [Equiv.permCongr_apply, ← dbl_ins σ p l b]
       congr 2
       exact Fin.ext (by simp [e])
     rw [rhs]
-    have : some ((R.split (σ p)).addr (finCongr (Tree.size_split (σ p).2).symm (ins (σ p) (σ l) b)))
+    have : some ((R.split (σ p)).addr
+        (finCongr (PrefixTree.size_split (σ p).2).symm (ins (σ p) (σ l) b)))
         = (R.split (σ p)).leaves[(ins (σ p) (σ l) b : ℕ)]? := by
-      simp [Tree.addr]
-    rw [this, Tree.leaves_split_eq _ _ (σ p).2, getElem?_splitAt_ins (Tree.length_leaves R), ← e,
-      getElem?_splitAt_ins hL, h.getD_eq, h.getD_eq, Tree.getD_leaves, Tree.getD_leaves]
+      simp [PrefixTree.addr]
+    rw [this, PrefixTree.leaves_split_eq _ _ (σ p).2,
+      getElem?_splitAt_ins (PrefixTree.length_leaves R), ← e,
+      getElem?_splitAt_ins hL, h.getD_eq, h.getD_eq, PrefixTree.getD_leaves, PrefixTree.getD_leaves]
     simp only [σ.injective.eq_iff]
   · simp only [hn, ↓reduceDIte]
     rw [List.getElem?_eq_none]
     rw [length_splitAt (by omega)]
-    rw [Tree.size_split (σ p).2] at hn
+    rw [PrefixTree.size_split (σ p).2] at hn
     omega
 
 /-! ### Images of trees -/
 
 /-- `g` follows a prefix rule on the cone of every leaf of `T`. -/
-def Fine (g : Cantor → Cantor) (T : Tree) : Prop :=
+def Fine (g : Cantor → Cantor) (T : PrefixTree) : Prop :=
   ∀ w ∈ T.leaves, ∃ v, Rule g w v
 
 private theorem eq_nil_of_pre {r : List Bool} (h : ∀ q, q = pre r q) : r = [] := by
@@ -479,11 +483,11 @@ theorem img_append {g : Cantor → Cantor} {w : List Bool} (h : ∃ v, Rule g w 
     img g (w ++ r) = img g w ++ r :=
   img_eq ((rule_img h).append r)
 
-theorem Fine.split {g : Cantor → Cantor} {T : Tree} (h : Fine g T) (i : ℕ) :
+theorem Fine.split {g : Cantor → Cantor} {T : PrefixTree} (h : Fine g T) (i : ℕ) :
     Fine g (T.split i) := by
   by_cases hi : i < T.size
   · intro w hw
-    rw [Tree.leaves_split hi] at hw
+    rw [PrefixTree.leaves_split hi] at hw
     simp only [List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at hw
     rcases hw with (hw | rfl | rfl) | hw
     · exact h w (List.mem_of_mem_take hw)
@@ -492,23 +496,23 @@ theorem Fine.split {g : Cantor → Cantor} {T : Tree} (h : Fine g T) (i : ℕ) :
     · obtain ⟨v, hv⟩ := h _ (List.getElem_mem _)
       exact ⟨_, hv.append _⟩
     · exact h w (List.mem_of_mem_drop hw)
-  · rwa [Tree.split_of_size_le (not_lt.1 hi)]
+  · rwa [PrefixTree.split_of_size_le (not_lt.1 hi)]
 
-theorem Fine.of_refines {g : Cantor → Cantor} {T U : Tree} (h : Fine g T) (hU : U.Refines T) :
+theorem Fine.of_refines {g : Cantor → Cantor} {T U : PrefixTree} (h : Fine g T) (hU : U.Refines T) :
     Fine g U := by
   intro v hv
   obtain ⟨w, hw, r, rfl⟩ := hU.leaves v hv
   obtain ⟨z, hz⟩ := h w hw
   exact ⟨z ++ r, hz.append r⟩
 
-theorem Fine.of_splitReach {g : Cantor → Cantor} {T U : Tree} (h : Fine g T)
-    (hU : Tree.SplitReach T U) : Fine g U := by
+theorem Fine.of_splitReach {g : Cantor → Cantor} {T U : PrefixTree} (h : Fine g T)
+    (hU : PrefixTree.SplitReach T U) : Fine g U := by
   induction hU with
   | refl => exact h
   | step _ i _ ih => exact ih.split i
 
-theorem fine_full {g : Cantor → Cantor} {n : ℕ} (h : Uniform g n) : Fine g (Tree.full n) :=
-  fun w hw => h w (Tree.mem_leaves_full.1 hw)
+theorem fine_full {g : Cantor → Cantor} {n : ℕ} (h : Uniform g n) : Fine g (PrefixTree.full n) :=
+  fun w hw => h w (PrefixTree.mem_leaves_full.1 hw)
 
 private theorem not_prefix_img {s : Equiv.Perm Cantor} {a b : List Bool} (ha : ∃ v, Rule s a v)
     (hb : ∃ v, Rule s b v) (h : Incomp a b) : ¬ img s a <+: img s b := by
@@ -540,16 +544,18 @@ theorem isCode_map {s : Equiv.Perm Cantor} {L : List (List Bool)} (hL : IsCode L
 
 /-- The image of the leaves of a tree under a permutation that follows a prefix rule on each leaf
 is a complete prefix code. -/
-theorem isCode_image {g : Equiv.Perm Cantor} {T : Tree} (h : Fine g T) :
+theorem isCode_image {g : Equiv.Perm Cantor} {T : PrefixTree} (h : Fine g T) :
     IsCode (T.leaves.map (img g)) :=
   isCode_map T.isCode h
 
-/-- Splitting a leaf commutes with taking images. -/
-theorem image_split {g : Cantor → Cantor} {T : Tree} {i : ℕ} (h : Fine g T) (hi : i < T.size) :
+/-- If `g` acts by prefix replacement on the leaf cones of `T` and `i < T.size`, then the images
+of the leaves of `T.split i` are the images of the leaves of `T` with the `i`-th one split. -/
+theorem image_split {g : Cantor → Cantor} {T : PrefixTree} {i : ℕ} (h : Fine g T)
+    (hi : i < T.size) :
     (T.split i).leaves.map (img g) = splitAt (T.leaves.map (img g)) i := by
   have hi' : i < T.leaves.length := by simpa using hi
   have hw := h _ (List.getElem_mem hi')
-  rw [Tree.leaves_split_eq T i hi]
+  rw [PrefixTree.leaves_split_eq T i hi]
   simp only [splitAt, List.map_append, List.map_take, List.map_drop, List.map_cons, List.map_nil,
     List.getD_eq_getElem T.leaves [] hi',
     List.getD_eq_getElem (T.leaves.map (img g)) [] (by simpa using hi), List.getElem_map,
@@ -558,7 +564,7 @@ theorem image_split {g : Cantor → Cantor} {T : Tree} {i : ℕ} (h : Fine g T) 
 /-- If `g` follows a rule on every leaf of `T` and so does `s * g`, then `s` follows a rule on
 every image word, and the images under `s * g` are the images under `s` of the images under
 `g`. -/
-theorem img_mul {s g : Equiv.Perm Cantor} {T : Tree} (hg : Fine g T) (hsg : Fine ⇑(s * g) T) :
+theorem img_mul {s g : Equiv.Perm Cantor} {T : PrefixTree} (hg : Fine g T) (hsg : Fine ⇑(s * g) T) :
     (∀ w ∈ T.leaves, ∃ v, Rule s (img g w) v) ∧
       T.leaves.map (img ⇑(s * g)) = (T.leaves.map (img g)).map (img s) := by
   have key : ∀ w ∈ T.leaves, Rule s (img g w) (img ⇑(s * g) w) := by
@@ -579,10 +585,10 @@ theorem IsCode.eq_of_rules {f g : Equiv.Perm Cantor} {L : List (List Bool)} (hL 
   rw [hf, hg]
 
 /-- Two permutations that follow the same rule on the cone of every leaf of a tree are equal. -/
-theorem eq_of_rules {f g : Equiv.Perm Cantor} {T : Tree}
+theorem eq_of_rules {f g : Equiv.Perm Cantor} {T : PrefixTree}
     (h : ∀ i, ∃ v, Rule f (T.addr i) v ∧ Rule g (T.addr i) v) : f = g :=
   T.isCode.eq_of_rules fun w hw => by
-    obtain ⟨i, rfl⟩ := Tree.mem_leaves_iff.1 hw
+    obtain ⟨i, rfl⟩ := PrefixTree.mem_leaves_iff.1 hw
     exact h i
 
 end ThompsonV
