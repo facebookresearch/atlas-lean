@@ -4,3 +4,4 @@
 - [Vectors with the same inner product against every vector are equal](inner-product-nondegenerate.md)
 - [Cauchy–Schwarz inequality in an inner product space](cauchy-schwarz.md)
 - [Hilbert space](hilbert-space.md)
+- [Generalized parallelogram law for a finite family](generalized-parallelogram-law-for-a-finite-family.md)
