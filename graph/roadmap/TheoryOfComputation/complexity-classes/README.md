@@ -17,6 +17,7 @@ Definitions of time and space complexity on machine models (P, NP, PSPACE, EXP, 
 - [Polynomial hierarchy](polynomial-hierarchy/README.md)
 - [Time- and resource-bounded runs of abstract machines](time-and-resource-bounded-runs-of-abstract-machi/README.md)
 - [Immerman-Szelepcsenyi theorem: NL = coNL](immerman-szelepcsenyi.md)
+- [Nondeterministic space is closed under complementation](nondeterministic-space-is-closed-under-complementation.md)
 - [Karp-Lipton theorem: NP in P/poly collapses PH](karp-lipton.md)
 - [Ladner's theorem: NP-intermediate languages exist](ladner.md)
 - [Savitch's theorem: NPSPACE = PSPACE](savitch.md)

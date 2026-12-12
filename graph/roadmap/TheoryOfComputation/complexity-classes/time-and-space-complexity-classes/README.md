@@ -13,6 +13,7 @@
 - [Nondeterministic decision in bounded space](ntmdecides-in-space.md)
 - [Nondeterministic time classes](ntime.md)
 - [Nondeterministic space classes](nspace.md)
+- [Nondeterministic space over a finite alphabet](nondeterministic-space-over-a-finite-alphabet.md)
 - [The complexity class NL](nl.md)
 - [The complexity class NPSPACE](npspace.md)
 - [The complexity class NEXP](nexp.md)
