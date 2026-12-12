@@ -35,3 +35,12 @@ example : ¬ IsMedian (chiSquareMeasure 1) 0 := by
 /-- The median of `χ²₁` is below `0.456`, the value Mägi and Morris (2010) divide by. -/
 example : cdfQuantile (gaussianReal 0 1) (3 / 4) ^ 2 < 0.456 :=
   cdfQuantile_three_quarters_sq_mem_Ioo.2.trans (by norm_num)
+
+/-- The `1/2`-quantile of `χ²₄`, the reference law of a test with four degrees of freedom, is a
+median of `χ²₄`. -/
+example : IsMedian (chiSquareMeasure 4) (cdfQuantile (chiSquareMeasure 4) (1 / 2)) :=
+  isMedian_chiSquareMeasure_cdfQuantile_half (by norm_num)
+
+/-- With one degree of freedom the `1/2`-quantile is the unique median `(Φ⁻¹(3/4))²`. -/
+example : cdfQuantile (chiSquareMeasure 1) (1 / 2) = cdfQuantile (gaussianReal 0 1) (3 / 4) ^ 2 :=
+  isMedian_chiSquareMeasure_one_iff.1 (isMedian_chiSquareMeasure_cdfQuantile_half one_pos)
