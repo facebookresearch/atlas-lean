@@ -71,6 +71,7 @@ public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionCompProdSum
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionCompProdSumPellFibTrib
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionCompProdSumPellFibTribCompProdSumPellFibTrib
 public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionCompProdSumPellFibStep
+public import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSumPellMulFib
 
 set_option autoImplicit false
 
@@ -97,20 +98,5 @@ theorem_wanted sum_trib_mul_tetra_eq (n : ℕ) :
       ∑ j ∈ Finset.range (n + 1), 2 ^ j *
         (fibStep 3 (n + 1 - j) - fibStep 4 (n - j))
 
-/-- **Convolution of the Pell numbers with the Fibonacci numbers.** Let $\mathcal{P}_j$ be the
-Pell numbers ($\mathcal{P}_0 = 0$, $\mathcal{P}_1 = 1$,
-$\mathcal{P}_{j+2} = 2\mathcal{P}_{j+1} + \mathcal{P}_j$) and $F_j$ the Fibonacci numbers
-($F_0 = 0$, $F_1 = 1$, $F_{j+2} = F_{j+1} + F_j$), that is, the Fibonacci $2$-step numbers. For
-every natural number $n$,
-
-$$\sum_{j=0}^{n} \mathcal{P}_j \, F_{n-j} = \mathcal{P}_n - F_n.$$
-
-Source: Robert Frontczak and Karol Gryszka, "General
-Convolution Sums Involving Fibonacci `m`-Step Numbers",
-Corollary 22. -/
-theorem_wanted sum_pell_mul_fib (n : ℕ) :
-    ∑ j ∈ Finset.range (n + 1),
-        (MetaMathlibExt.pellNumber j : ℤ) * fibStep 2 (n - j) =
-      (MetaMathlibExt.pellNumber n : ℤ) - fibStep 2 n
 
 end MathlibExt.Combinatorics.Enumerative.FibStepConvolutionWanted
