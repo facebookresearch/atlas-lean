@@ -21,12 +21,12 @@ A detailed breakdown of Wegschaider's algorithm separates four components:
 
 ## Depends on
 
-- [Wilf–Zeilberger fundamental theorem for multivariate hypergeometric sums](multivariate-wz-fundamental-theorem.md)
+- [Wilf–Zeilberger fundamental theorem for multivariate hypergeometric sums](multivariate-wz-fundamental-theorem-statement.md)
 - [Zeilberger's fast creative telescoping algorithm and termination](../wilf-zeilberger-creative-telescoping/zeilberger-fast-creative-telescoping.md)
 
 ## Proof depends on
 
-- [Wilf–Zeilberger fundamental theorem for multivariate hypergeometric sums](multivariate-wz-fundamental-theorem.md)
+- [Wilf–Zeilberger fundamental theorem for multivariate hypergeometric sums](multivariate-wz-fundamental-theorem-statement.md)
 - [Zeilberger's fast creative telescoping algorithm and termination](../wilf-zeilberger-creative-telescoping/zeilberger-fast-creative-telescoping.md)
 
 ## Sources
