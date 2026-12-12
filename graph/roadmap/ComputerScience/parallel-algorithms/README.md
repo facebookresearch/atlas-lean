@@ -16,3 +16,5 @@ Work-span models, Brent's theorem and greedy scheduling, parallel prefix sums (B
 - [PRAM and work stealing](pram-and-work-stealing/README.md)
 - [Precedence-Constrained List Scheduling](precedence-constrained-list-scheduling/README.md)
 - [Massively Parallel Computation for Graph Problems](massively-parallel-computation-graph-algorithms/README.md)
+- [Leighton–Maggs–Rao packet routing theorem: O(C + D) schedules with constant buffers](leighton-maggs-rao-packet-routing.md)
+- [Valiant's theorem: O(log N) randomized oblivious permutation routing on the hypercube](valiant-hypercube-oblivious-routing.md)

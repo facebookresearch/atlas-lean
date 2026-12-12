@@ -7,3 +7,4 @@ Comparator networks that sort: the bubble network, Batcher's bitonic and odd–e
 - [Bubble sorting network](bubble-sorting-network/README.md)
 - [Depth of sorting networks](depth-of-sorting-networks/README.md)
 - [Batcher odd–even mergesort](batcher-odd-even-mergesort/README.md)
+- [Ajtai–Komlós–Szemerédi (AKS) theorem: O(log n)-depth and O(n log n)-size sorting networks](aks-logarithmic-depth-sorting-network.md)

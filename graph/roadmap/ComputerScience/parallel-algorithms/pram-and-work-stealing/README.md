@@ -21,3 +21,4 @@
 - [Space bound for work-stealing schedules of fully strict computations](space-bound-for-work-stealing.md)
 - [Cache-miss upper bound for work stealing on nested-parallel computations](cache-complexity-of-randomized-work-stealing.md)
 - [Expected cache misses of randomized work stealing](expected-cache-misses-of-randomized-work-stealing.md)
+- [Cole's theorem: O(log n)-time deterministic EREW PRAM parallel merge sort](cole-parallel-merge-sort.md)

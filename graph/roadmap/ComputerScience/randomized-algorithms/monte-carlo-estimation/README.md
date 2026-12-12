@@ -13,3 +13,4 @@
 - [Sample Law](sample-law.md)
 - [Estimator](estimator.md)
 - [Plain Mean](plain-mean.md)
+- [Dyer–Frieze–Kannan theorem: polynomial-time randomized volume approximation of convex bodies](dyer-frieze-kannan-convex-volume.md)

@@ -22,3 +22,5 @@ Simple models that explain measured performance of scientific codes: speedup and
 - [Compute roof at and above the ridge](roofline-model-of-ridge-le.md)
 - [Roofline from measured traffic](roofline-model-of-traffic.md)
 - [Roofline bound](roofline-bound.md)
+- [Cook–Dwork–Reischuk theorem: Ω(log n) lower bound for computing OR on a CREW PRAM](cook-dwork-reischuk-crew-pram.md)
+- [Beame–Håstad theorem: Ω(log n / log log n) Priority CRCW PRAM lower bound for Parity](beame-hastad-crcw-pram-parity.md)

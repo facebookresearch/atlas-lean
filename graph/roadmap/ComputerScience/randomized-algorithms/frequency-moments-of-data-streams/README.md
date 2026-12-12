@@ -56,6 +56,7 @@ the public coin of a communication protocol (see [the model](streaming-algorithm
 - [Signed sketch of a bag's key histogram](ams-sketch.md)
 - [Polynomial space for approximating $F_k$, $k \ge 6$](space-lower-bound-freq-moment.md)
 - [Join-size estimation from shared-sign AMS sketches](join-size-estimation-from-shared-sign-ams-sketches.md)
+- [Indyk–Woodruff theorem: optimal Õ(n^{1 − 2/k}) space streaming for higher frequency moments](indyk-woodruff-frequency-moments.md)
 
 ## Related topics
 
