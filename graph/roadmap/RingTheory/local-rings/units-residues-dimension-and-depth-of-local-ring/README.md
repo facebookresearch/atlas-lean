@@ -19,6 +19,7 @@
 - [Elements of powers of the maximal ideal as shifted principal units](exists-mem-principal-units-coe-sub-one-e.md)
 - [First principal units as a kernel](principal-units-one-eq-ker-map-residue.md)
 - [Index of the first principal units](index-principal-units-one.md)
+- [Realizing unit groups in local Artinian rings](realizing-unit-groups-in-local-artinian-rings/README.md)
 - [Ring automorphisms preserve powers of the maximal ideal](map-ring-equiv-mem-maximal-ideal-pow-iff.md)
 - [Ring automorphisms preserve the principal unit filtration](map-ring-equiv-mem-principal-units-iff.md)
 - [p-th powers of principal units](pow-mem-principal-units.md)
