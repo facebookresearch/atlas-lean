@@ -8,12 +8,18 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Convex.SimplicialComplex.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Geometry.Euclidean.Angle.Unoriented.CrossProduct
 public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
+
+/-!
+# WLC–POW red-cell membrane energy
+
+The four energy components and the spring equilibrium-length predicate of the WLC–POW
+triangulated red blood cell membrane model.
+-/
 
 @[expose] public section
 
@@ -157,6 +163,15 @@ structure Energy where
   area : ℝ
   volume : ℝ
 
+attribute [nolint docBlame] Membrane.position Membrane.triangle Membrane.edge
+  Membrane.adjacent Membrane.inside Membrane.triangleVertices Membrane.edgeVertices
+  Membrane.length Membrane.triangleArea Membrane.area Membrane.enclosedVolume
+  Springs Springs.lm Springs.p Springs.kp
+  Parameters Parameters.kBT Parameters.n Parameters.kb Parameters.theta0 Parameters.ka
+  Parameters.kd Parameters.kv Parameters.totalArea0 Parameters.triangleArea0
+  Parameters.totalVolume0 wlcEnergy powEnergy
+  Energy Energy.inPlane Energy.bending Energy.area Energy.volume
+
 /-- Total potential energy `V = V_in-plane + V_bending + V_area + V_volume`, the sum of the four
 energy components; the volume term is the volume-constraint energy, not the enclosed geometric
 volume. -/
@@ -183,7 +198,8 @@ Source: D. A. Fedosov, B. Caswell and G. E. Karniadakis, "A multiscale red blood
 accurate mechanics, rheology, and dynamics", Biophysical Journal 98(10) (2010), 2215–2225,
 https://doi.org/10.1016/j.bpj.2010.02.002, Model framework, equations (1)–(5) and the stress-free
 model paragraph. -/
-def_wanted membraneEnergy {nv ns nt : ℕ} (M : Membrane nv ns nt) (hM : M.Valid)
+@[nolint unusedArguments]
+public noncomputable def membraneEnergy {nv ns nt : ℕ} (M : Membrane nv ns nt) (hM : M.Valid)
     (P : Parameters) (hP : P.Valid) (S : Springs ns) (hS : S.Valid M)
     (hModel : S.Uniform ∨ S.StressFree M) :
     {result : Energy × (Fin ns → ℝ → Prop) //
@@ -194,6 +210,14 @@ def_wanted membraneEnergy {nv ns nt : ℕ} (M : Membrane nv ns nt) (hM : M.Valid
       E.area = P.ka * (M.area - P.totalArea0) ^ 2 / (2 * P.totalArea0) +
         ∑ t, P.kd * (M.triangleArea t - P.triangleArea0) ^ 2 / (2 * P.triangleArea0) ∧
       E.volume = P.kv * (M.enclosedVolume - P.totalVolume0) ^ 2 / (2 * P.totalVolume0) ∧
-      ∀ i l0, result.2 i l0 ↔ IsEquilibrium P.kBT (S.lm i) (S.p i) (S.kp i) P.n l0}
+      ∀ i l0, result.2 i l0 ↔ IsEquilibrium P.kBT (S.lm i) (S.p i) (S.kp i) P.n l0} :=
+  ⟨(⟨∑ i, (wlcEnergy P.kBT (S.lm i) (S.p i) (M.length i) +
+        powEnergy (S.kp i) P.n (M.length i)),
+      ∑ i, P.kb * (1 - Real.cos (M.angle i - P.theta0)),
+      P.ka * (M.area - P.totalArea0) ^ 2 / (2 * P.totalArea0) +
+        ∑ t, P.kd * (M.triangleArea t - P.triangleArea0) ^ 2 / (2 * P.triangleArea0),
+      P.kv * (M.enclosedVolume - P.totalVolume0) ^ 2 / (2 * P.totalVolume0)⟩,
+    fun i l0 => IsEquilibrium P.kBT (S.lm i) (S.p i) (S.kp i) P.n l0),
+    rfl, rfl, rfl, rfl, fun _ _ => Iff.rfl⟩
 
 end WantedExt.Biology.WLCPowMembraneEnergyWanted
