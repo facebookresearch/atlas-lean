@@ -1,0 +1,25 @@
+# Epistemic and global game theorems
+
+Flagship mathematical results and companion definitions in epistemic and global game theorems.
+
+- [Interim correlated rationalizability](interim-correlated-rationalizability.md)
+- [p-dominant equilibrium](p-dominant-equilibrium.md)
+- [Common p-belief](common-p-belief.md)
+- [Aumann: common knowledge of rationality implies backward induction](aumann-backward-induction-ckr.md)
+- [Brandenburger-Dekel: rationalizability equals a posteriori equilibrium](brandenburger-dekel-a-posteriori.md)
+- [Tan-Werlang epistemic characterization of rationalizability](tan-werlang-bayesian-foundations.md)
+- [Aumann-Brandenburger epistemic conditions for Nash equilibrium](aumann-brandenburger-epistemic-nash.md)
+- [Rubinstein's electronic mail game](rubinstein-electronic-mail-game.md)
+- [Kajii-Morris robustness to incomplete information](kajii-morris-robust-equilibria.md)
+- [Morris-Shin unique equilibrium in continuum global games](morris-shin-unique-continuum-equilibrium.md)
+- [Frankel-Morris-Pauzner equilibrium selection in global games](frankel-morris-pauzner-selection.md)
+- [Morris-Rob-Shin p-dominance and belief potential](morris-rob-shin-p-dominance.md)
+- [Dekel-Fudenberg-Morris interim correlated rationalizability](dekel-fudenberg-morris-icr.md)
+- [Dekel-Fudenberg-Morris strategic topology on types](dekel-fudenberg-morris-strategic-topology.md)
+- [Weinstein-Yildiz structure theorem for rationalizable predictions](weinstein-yildiz-rationalizable-structure.md)
+- [Heifetz-Samet topology-free universal type space](heifetz-samet-topology-free-types.md)
+- [Monderer-Samet approximating common knowledge with common beliefs](monderer-samet-common-p-belief.md)
+- [Battigalli-Siniscalchi strong belief and forward induction](battigalli-siniscalchi-strong-belief.md)
+- [Brandenburger-Friedenberg-Keisler admissibility in games](brandenburger-friedenberg-keisler.md)
+- [Ben-Porath common certainty of rationality in perfect-information games](ben-porath-perfect-information-cb.md)
+- [Samet's characterization of common priors](samet-common-prior-separation.md)

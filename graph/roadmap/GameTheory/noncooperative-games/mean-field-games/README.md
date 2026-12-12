@@ -12,6 +12,7 @@ This topic covers the one-shot equilibrium on a finite state space, its characte
 - [The Lasry–Lions identity](lasry-lions-identity.md)
 - [Uniqueness for the mean field game system](mean-field-game-system-uniqueness.md)
 - [Points of the standard simplex are probability vectors](weights-is-prob.md)
+- [Repeated, stochastic and differential games](repeated-stochastic-and-differential-games/README.md)
 
 ## Related topics
 

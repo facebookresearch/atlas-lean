@@ -67,3 +67,4 @@
 - [Entropy perturbation](entropy-perturbation.md)
 - [The entropy perturbation is admissible](is-admissible-perturbation-entropy.md)
 - [The logit rule](choice-entropy.md)
+- [Evolutionary and learning dynamics](evolutionary-and-learning-dynamics/README.md)
