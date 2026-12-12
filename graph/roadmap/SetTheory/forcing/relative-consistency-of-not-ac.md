@@ -26,19 +26,8 @@ model of ZF containing $A$, and $A$ has no well-ordering in $N$, so AC fails in 
 - [Relativizing derivations to a nonempty class](../axiomatic-set-theory/transitive-models-and-absoluteness/relativizing-derivations.md)
 - [Cohen forcing Fn(I, 2, ℵ₀)](generic-extensions/cohen-forcing-conditions.md)
 - [The generic model theorem](generic-extensions/generic-model-theorem.md)
-
-## Expansion
-
-A sound expansion adds separate pages for: the classes $\mathrm{OD}(s)$ and $\mathrm{HOD}(s)$ of
-sets (hereditarily) ordinal definable from parameters in $s$, and the theorem that
-$\mathrm{HOD}(s)$ is a transitive model of ZF when $s$ is the transitive closure of a singleton
-(Koepke, Definition 115, Lemma 116, Theorem 117); the action of permutations of $\omega$ on
-$\mathrm{Fn}(\omega \times \omega, 2, \aleph_0)$, which preserves density and genericity and fixes
-$M[G]$ (Lemmas 119 and 121); the symmetry lemma that a condition forces a statement about ordinals,
-finitely many $\dot a_i$ and $\dot A$ exactly when its image forces the permuted statement
-(Lemma 122); and the theorem that $A$ has no well-ordering in $N$ (Lemma 123). The relative
-consistency then follows as for $\lnot$CH, using first that the consistency of ZF gives that of
-ZFC. Symmetric submodels of generic extensions are an alternative route to the same result.
+- [The Cohen model N is a transitive model of ZF containing A](cohen-model-of-not-ac/cohen-model-is-a-model-of-zf.md)
+- [The set of Cohen reals has no well-ordering in the Cohen model](cohen-model-of-not-ac/no-well-ordering-of-the-cohen-reals.md)
 
 ## Sources
 

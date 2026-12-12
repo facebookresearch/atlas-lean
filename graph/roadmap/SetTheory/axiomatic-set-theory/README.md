@@ -6,6 +6,7 @@ Models of Zermelo–Fraenkel set theory, sets and classes, transitive sets, von 
 - [Rank and the von Neumann hierarchy](rank-and-the-von-neumann-hierarchy/README.md)
 - [Transitive models and absoluteness](transitive-models-and-absoluteness/README.md)
 - [The constructible universe](constructible-universe/README.md)
+- [Ordinal definable sets](ordinal-definable-sets/README.md)
 - [The union of a set of transitive sets is transitive](union-of-transitive-sets-transitive.md)
 - [Transitive sets and von Neumann ordinals](transitive-sets-and-von-neumann-ordinals/README.md)
 - [Ordered pair of sets](ordered-pair.md)
