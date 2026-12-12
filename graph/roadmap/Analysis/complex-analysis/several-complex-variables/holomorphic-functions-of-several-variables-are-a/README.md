@@ -22,3 +22,7 @@
 - [Cauchy estimates along a complex line](norm-iterated-fderiv-apply-diag-le.md)
 - [Cauchy estimates on a polydisc, along complex lines](norm-iterated-fderiv-apply-diag-le-of-po.md)
 - [Cauchy estimates on a polydisc, for mixed derivatives](norm-iterated-fderiv-apply-le-of-polydis.md)
+
+## Complexified defining equations
+
+- [The Segre germ of a factored real hypersurface](the-segre-germ-of-a-factored-real-hypersurface.md)
