@@ -23,14 +23,14 @@ and $\mathcal{H}_{-1}$ is the completion of $\{V \in L^2_0(\mu) : \|V\|_{-1} < \
 
 - [Dirichlet form](../../../markov-chains/dirichlet-forms/is-dirichlet-form.md)
 - [Beurling–Deny: the unit contraction operates on a closed form iff its resolvent is Markovian](../../../markov-chains/dirichlet-forms/unit-contraction-operates-iff-resolvent.md)
-- [Hille–Yosida generation theorem](../../../markov-chains/markov-processes-from-transition-semigroups/hille-yosida-generation-theorem.md)
+- [Hille–Yosida generation theorem](../../../markov-chains/markov-processes-from-transition-semigroups/hille-yosida-contraction-generation.md)
 - [Spectral theorem for bounded self-adjoint operators, multiplication form](../../../../Analysis/operator-theory/spectral-theory/spectral-theorem-for-bounded-self-adjoint-operat/bounded-self-adjoint-spectral-multiplica.md)
 
 ## Proof depends on
 
 - [Dirichlet form](../../../markov-chains/dirichlet-forms/is-dirichlet-form.md)
 - [Beurling–Deny: the unit contraction operates on a closed form iff its resolvent is Markovian](../../../markov-chains/dirichlet-forms/unit-contraction-operates-iff-resolvent.md)
-- [Hille–Yosida generation theorem](../../../markov-chains/markov-processes-from-transition-semigroups/hille-yosida-generation-theorem.md)
+- [Hille–Yosida generation theorem](../../../markov-chains/markov-processes-from-transition-semigroups/hille-yosida-contraction-generation.md)
 - [Spectral theorem for bounded self-adjoint operators, multiplication form](../../../../Analysis/operator-theory/spectral-theory/spectral-theorem-for-bounded-self-adjoint-operat/bounded-self-adjoint-spectral-multiplica.md)
 
 ## Sources
