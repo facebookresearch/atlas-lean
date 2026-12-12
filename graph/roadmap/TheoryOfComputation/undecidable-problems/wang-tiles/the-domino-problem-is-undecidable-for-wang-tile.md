@@ -20,7 +20,8 @@ instances. This improves the color deficiency $43$ of Jeandel and Rolin (Theorem
 
 ## Proof depends on
 
-- [The tiling problem for 29 Wang bars is undecidable](the-tiling-problem-for-29-wang-bars-is-undecidab.md)
+- [Wang-tile tilings reduce to tilings by 29 Wang-bar types](wang-tile-tilings-reduce-to-29-wang-bars.md)
+- [Tiling with 29 Wang-bar types is undecidable](tiling-with-29-wang-bar-types-is-undecidable.md)
 
 ## Expansion
 
