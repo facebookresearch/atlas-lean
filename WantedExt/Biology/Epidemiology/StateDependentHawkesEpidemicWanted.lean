@@ -24,7 +24,8 @@ number of infections `C` is a self-exciting counting process with stochastic int
 `Λ_t = λ^∞(I_t, R_t) + ∫₀ᵗ Q_s e^{-r(t-s)} dC_s`,  `λ^∞(i, ρ) = λ₀ + i log α + ρ log β`,
 
 where `I_t` is the number of currently infected individuals, `R_t` the number of recovered ones,
-`α > 1`, `λ₀, r > 0`, and the quarantine levels `Q_n` are i.i.d. with `P(Q ≤ 0) = 0`. Each
+`α > 1`, `β ≥ 1`, `λ₀, r > 0`, and the quarantine levels `Q_n` are i.i.d. with `P(Q ≤ 0) = 0`.
+Each
 infected individual recovers after an independent `Exp(μ)` time. The joint transform
 `φ(t, z, w, s) = E[z^{I_t} w^{R_t} e^{-sΛ_t}]` then solves the first-order linear PDE
 
@@ -52,6 +53,13 @@ The dynamics are the two compensator hypotheses, both for one filtration `𝓕`:
 * `hrec`: `R_t - μ ∫₀ᵗ I` is a martingale, which is the exponential recovery assumption (A3) in
   the form the source uses it, its Equation (10): recoveries have intensity `μ I_t`.
 
+An infection and a recovery never fall at the same instant (`hTS`), an event of probability zero
+in the source's model, where the two kinds of event are driven by independent exponential clocks.
+The hypothesis is needed: the two compensators above constrain the infections and the recoveries
+separately, so without it a process that lets a recovery happen exactly at an infection time
+keeps both compensators while changing the generator, and the PDE fails for it. With no common
+jumps the two are the compensators of the two-type marked point process and determine its law.
+
 ## Scope and conventions
 
 * The source *assumes* that `(I, R, Λ)` is Markov, and notes that assumptions (A3) (exponential
@@ -63,11 +71,16 @@ The dynamics are the two compensator hypotheses, both for one filtration `𝓕`:
   at `s = 0` and `t = 0` only one-sided derivatives exist. The conclusion asserts the existence of
   the four derivatives together with the identity they satisfy, rather than using `deriv`, whose
   junk value would make the identity vacuous where a derivative fails to exist.
-* `hbase` is the source's proviso that the baseline must not become negative. It is automatic when
-  `β ≥ 1` (with `α > 1` and `λ₀ > 0`), and it is what stopping the process achieves when
-  `0 < β < 1`.
-* `hQmgf` is the source's mild restriction that the moment generating function of `Q` exists on a
-  neighbourhood of `0`.
+* `β ≥ 1` is assumed, so the baseline `λ^∞` is never negative, as the source requires. The
+  source's other case, `0 < β < 1` with the process stopped before the baseline turns negative,
+  is a different process — after the stopping time its dynamics are not those of `hmark` and
+  `hrec` — and is not covered here.
+* The parameter positivity `0 < λ₀`, `0 < r`, `0 < μ` and the finiteness of the moment generating
+  function of `Q` near `0` are the source's standing assumptions, which the identity itself does
+  not need: for `s > 0`, `M_Q(s) = E[e^{-sQ}] ≤ 1` already because `Q > 0`. They are kept as the
+  source states them, with a leading underscore: `_hlam0`, `_hr`, `_hmu`, `_hQmgf`. `α > 1` and
+  `β ≥ 1` are used, since `α^{-s}` and `(α/β)^s` are the real powers `e^{-s log α}` and
+  `e^{s (log α - log β)}` of the jumps of `Λ`.
 
 ## Sources
 
@@ -113,16 +126,17 @@ noncomputable def jointTransform {m0 : MeasurableSpace Ω} (P : Measure Ω) (I R
   ∫ ω, z ^ I t ω * w ^ R t ω * Complex.exp (-(s : ℂ) * (Λ t ω : ℂ)) ∂P
 
 /-- **Generating-function PDE for a state-dependent Hawkes epidemic** (Chávez Casillas,
-Theorem 4). Let `λ₀, r, μ > 0`, `α > 1` and `β > 0`, let the quarantine levels have law `Qlaw`
+Theorem 4). Let `λ₀, r, μ > 0`, `α > 1` and `β ≥ 1`, let the quarantine levels have law `Qlaw`
 with `Qlaw {q | q ≤ 0} = 0` and a moment generating function finite near `0`, and let `i₀` be the
 number of individuals infected at time `0`. Let `T` and `S` be the infection and recovery times:
-strictly increasing positive sequences tending to infinity. Let `R = eventCount S` be the
-recovered count, let the infected count `I` satisfy `I = i₀ + eventCount T - R`, let the intensity
-be `Λ_t = λ^∞(I_t, R_t) + ∑_{n : T_n ≤ t} Q_n e^{-r(t - T_n)}` with the baseline never negative,
-and let `𝓕` be a filtration for which the marked infection process has compensator
-`Λ_t dt ⊗ Qlaw` (`hmark`: for every bounded measurable `g`, `∑_{n : T_n ≤ t} g(Q_n) -
-E[g(Q)] ∫₀ᵗ Λ` is a martingale) and the recoveries have intensity `μ I_t` (`hrec`). Then the joint
-transform `φ(t, z, w, s) = E[z^{I_t} w^{R_t} e^{-sΛ_t}]` satisfies
+strictly increasing positive sequences tending to infinity, with no time common to both (`hTS`).
+Let `R = eventCount S` be the recovered count, let the infected count `I` satisfy
+`I = i₀ + eventCount T - R`, let the intensity be
+`Λ_t = λ^∞(I_t, R_t) + ∑_{n : T_n ≤ t} Q_n e^{-r(t - T_n)}`, and let `𝓕` be a filtration for which
+the marked infection process has compensator `Λ_t dt ⊗ Qlaw` (`hmark`: for every bounded
+measurable `g`, `∑_{n : T_n ≤ t} g(Q_n) - E[g(Q)] ∫₀ᵗ Λ` is a martingale) and the recoveries have
+intensity `μ I_t` (`hrec`). Then the joint transform
+`φ(t, z, w, s) = E[z^{I_t} w^{R_t} e^{-sΛ_t}]` satisfies
 `φ(0, z, w, s) = z^{i₀} e^{-s(λ₀ + i₀ log α)}`, and for `t > 0`, `‖z‖ < 1`, `‖w‖ < 1` and `s > 0`
 it has partial derivatives `∂_t φ`, `∂_s φ`, `∂_z φ` and `∂_w φ` at `(t, z, w, s)` with
 
@@ -131,7 +145,10 @@ it has partial derivatives `∂_t φ`, `∂_s φ`, `∂_z φ` and `∂_w φ` at 
 
 where `M_Q(s) = E[e^{-sQ}]`. The source does not prove the restriction of the domain: it states
 the PDE for `|z| ≤ 1` and `|w| ≤ 1`, and the derivatives in `z` and `w` are taken here on the open
-unit disc, those in `t` and `s` at positive times and positive `s`, where they are two-sided.
+unit disc, those in `t` and `s` at positive times and positive `s`, where they are two-sided. The
+source also allows `0 < β < 1` with the process stopped before the baseline becomes negative,
+which is a different process and is not covered. `_hlam0`, `_hr`, `_hmu` and `_hQmgf` are the
+source's assumptions on the parameters and on the law of `Q`, which the identity does not need.
 
 Source: Jonathan A. Chávez Casillas, "A stochastic model for the early stages of highly
 contagious epidemics by using a state-dependent point process", Communications in Nonlinear
@@ -140,17 +157,17 @@ and Theorem 4). -/
 theorem_wanted jointTransform_pde_stateDependentHawkes {m0 : MeasurableSpace Ω} (P : Measure Ω)
     [IsProbabilityMeasure P] (𝓕 : Filtration ℝ m0) (Qlaw : Measure ℝ) [IsProbabilityMeasure Qlaw]
     (lam0 r mu α β : ℝ) (i₀ : ℕ) (T S Qm : ℕ → Ω → ℝ) (I R : ℝ → Ω → ℕ) (Λ : ℝ → Ω → ℝ)
-    (hlam0 : 0 < lam0) (hr : 0 < r) (hmu : 0 < mu) (hα : 1 < α) (hβ : 0 < β)
+    (_hlam0 : 0 < lam0) (_hr : 0 < r) (_hmu : 0 < mu) (hα : 1 < α) (hβ : 1 ≤ β)
     (hQ0 : Qlaw {q : ℝ | q ≤ 0} = 0)
-    (hQmgf : ∃ ε > 0, ∀ u ∈ Ioo (-ε) ε, Integrable (fun q => Real.exp (u * q)) Qlaw)
+    (_hQmgf : ∃ ε > 0, ∀ u ∈ Ioo (-ε) ε, Integrable (fun q => Real.exp (u * q)) Qlaw)
     (hTmono : ∀ ω, StrictMono fun n => T n ω) (hTpos : ∀ n ω, 0 < T n ω)
     (hTtop : ∀ ω, Tendsto (fun n => T n ω) atTop atTop)
     (hSmono : ∀ ω, StrictMono fun n => S n ω) (hSpos : ∀ n ω, 0 < S n ω)
     (hStop : ∀ ω, Tendsto (fun n => S n ω) atTop atTop)
+    (hTS : ∀ n k ω, T n ω ≠ S k ω)
     (hR : ∀ t ω, R t ω = eventCount S t ω)
     (hI : ∀ t ω, (I t ω : ℤ) = i₀ + eventCount T t ω - R t ω)
     (hΛ : ∀ t ω, Λ t ω = baselineIntensity lam0 α β (I t ω) (R t ω) + selfExcitation r T Qm t ω)
-    (hbase : ∀ t ω, 0 ≤ baselineIntensity lam0 α β (I t ω) (R t ω))
     (hmark : ∀ (g : ℝ → ℝ) (Cg : ℝ), Measurable g → (∀ q, |g q| ≤ Cg) →
       Martingale (fun t ω => (∑' n, if T n ω ≤ t then g (Qm n ω) else 0) -
         (∫ q, g q ∂Qlaw) * ∫ u in Ioc 0 t, Λ u ω ∂volume) 𝓕 P)
