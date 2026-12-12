@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import MathlibExt.Probability.Distributions.GaussianDensity
 public import Mathlib.LinearAlgebra.Matrix.Kronecker
 public import Mathlib.LinearAlgebra.Matrix.PosDef
 public import Mathlib.Probability.Distributions.Gamma
@@ -21,12 +22,12 @@ intercept vector, `B j` the effect vector of marker `j`, and `R` the residual co
 `jointDensity` is the unnormalized joint density of the data and the parameters under the priors
 of Gianola and Fernando: flat in `mu` and Jeffreys in `R`, the multivariate Laplace prior on each
 `B j` in its normal scale-mixture form with scale matrix `Sig` and mixing variances `v j`, and an
-inverse-Wishart kernel on `Sig`. The priors on `mu` and `R` are improper, so the model carries no
-joint probability measure and each full conditional is stated as a density kernel: the joint
-density equals one positive constant times that kernel, for every value of the parameter the
-kernel describes. The pinned Mathlib has the multivariate Gaussian law as a measure
-(`ProbabilityTheory.multivariateGaussian`) but not its density, so `gaussianDensity` supplies the
-density that the likelihood, the marker-effect prior and the location kernel are written with.
+inverse-Wishart kernel on `Sig`. Its Gaussian factors are
+`MetaMathlibExt.multivariateGaussianPDFReal`, the density of Mathlib's multivariate Gaussian law
+(`MetaMathlibExt.multivariateGaussian_eq_withDensity`). The priors on `mu` and `R` are improper, so
+the model carries no joint probability measure and each full conditional is stated as a density
+kernel: the joint density equals one positive constant times that kernel, for every value of the
+parameter the kernel describes.
 
 ## Main results
 
@@ -46,14 +47,8 @@ density that the likelihood, the marker-effect prior and the location kernel are
 
 namespace WantedExt.Biology.MultiTraitBayesianLassoWanted
 
-open Matrix ProbabilityTheory
+open Matrix MetaMathlibExt ProbabilityTheory WithLp
 open scoped Kronecker
-
-/-- The density at `z` of the zero-mean Gaussian law with covariance matrix `S`. -/
-noncomputable def gaussianDensity {ι : Type*} [Fintype ι] [DecidableEq ι]
-    (S : Matrix ι ι ℝ) (z : ι → ℝ) : ℝ :=
-  (2 * Real.pi) ^ (-(Fintype.card ι : ℝ) / 2) * S.det ^ (-(1 : ℝ) / 2) *
-    Real.exp (-(z ⬝ᵥ S⁻¹ *ᵥ z) / 2)
 
 /-- The residual `y i - mu - ∑ j, X i j • B j` of individual `i`, at trait `t`. -/
 def residual {N T p : ℕ} (y : Fin N → Fin T → ℝ) (X : Matrix (Fin N) (Fin p) ℝ)
@@ -89,8 +84,9 @@ noncomputable def jointDensity {N T p : ℕ} (y : Fin N → Fin T → ℝ)
     (X : Matrix (Fin N) (Fin p) ℝ) (nub : ℝ) (Om : Matrix (Fin T) (Fin T) ℝ)
     (mu : Fin T → ℝ) (B : Fin p → Fin T → ℝ) (R Sig : Matrix (Fin T) (Fin T) ℝ)
     (v : Fin p → ℝ) : ℝ :=
-  (∏ i, gaussianDensity R (residual y X mu B i)) * R.det ^ (-((T : ℝ) + 1) / 2) *
-    (∏ j, gaussianDensity (v j • Sig) (B j)) *
+  (∏ i, multivariateGaussianPDFReal 0 R (toLp 2 (residual y X mu B i))) *
+    R.det ^ (-((T : ℝ) + 1) / 2) *
+    (∏ j, multivariateGaussianPDFReal 0 (v j • Sig) (toLp 2 (B j))) *
     (∏ j, gammaPDFReal (((T : ℝ) + 1) / 2) (1 / 8) (v j)) * iwKernel nub Om Sig
 
 /-- The residuals stacked by columns: the `N` residuals of trait `1`, then those of trait `2`,
@@ -173,10 +169,11 @@ public theorem_wanted multiTraitBayesianLasso_fullConditionals (N T p : ℕ) (hN
         c * ∏ j, gigKernel (B j ⬝ᵥ Sig⁻¹ *ᵥ B j) (v' j)) ∧
     (N < T → (residualScatter y X mu B).det = 0) ∧
     (effectScatter B v Om).PosDef ∧
-    (∏ i, gaussianDensity R (residual y X mu B i)) =
-      gaussianDensity (R ⊗ₖ (1 : Matrix (Fin N) (Fin N) ℝ)) (stackedResidual y X mu B) ∧
-    (∏ j, gaussianDensity (v j • Sig) (B j)) =
-      gaussianDensity (Sig ⊗ₖ diagonal v) (stackedEffects B) ∧
+    (∏ i, multivariateGaussianPDFReal 0 R (toLp 2 (residual y X mu B i))) =
+      multivariateGaussianPDFReal 0 (R ⊗ₖ (1 : Matrix (Fin N) (Fin N) ℝ))
+        (toLp 2 (stackedResidual y X mu B)) ∧
+    (∏ j, multivariateGaussianPDFReal 0 (v j • Sig) (toLp 2 (B j))) =
+      multivariateGaussianPDFReal 0 (Sig ⊗ₖ diagonal v) (toLp 2 (stackedEffects B)) ∧
     (locationPrecision X R Sig v).PosDef ∧
     (∃ c : ℝ, 0 < c ∧ ∀ (mu' : Fin T → ℝ) (B' : Fin p → Fin T → ℝ),
       jointDensity y X nub Om mu' B' R Sig v =
