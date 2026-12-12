@@ -26,7 +26,7 @@ threshold.
 
 Source: G. Lobinska, Y. Pilpel, M. A. Nowak, "Evolutionary safety of lethal mutagenesis driven
 by antiviral treatment", PLoS Biology 21 (2023), e3002214, equations (23A)–(23C), (24) and
-(25A)–(25C), and Results, "Treatment begins at (or near) peak virus load", for the error
+(25A)–(25C), and Introduction, "Treatment begins at (or near) peak virus load", for the error
 threshold, https://doi.org/10.1371/journal.pbio.3002214.
 -/
 
@@ -335,10 +335,10 @@ wild-type and mutant abundances and `v(t) = x(t) + y(t)` the total virus.
 
 Source: G. Lobinska, Y. Pilpel, M. A. Nowak, "Evolutionary safety of lethal mutagenesis driven
 by antiviral treatment", PLoS Biology 21 (2023), e3002214, Methods, "Evolutionary safety in a
-simplified setting", equations (23C), (24) and (25A), and Results, "Treatment begins at (or
-near) peak virus load", which defines the error threshold `u_e` by `b (1 - u_e)^m = a₀`, with
-`a₀` the clearance rate of the growth phase, and states that above it the population cannot
-grow, https://doi.org/10.1371/journal.pbio.3002214. The source states (24) as the condition
+simplified setting", equations (23C), (24) and (25A), and Introduction, "Treatment begins at
+(or near) peak virus load", which defines the error threshold `u_e` by `b (1 - u_e)^m = a₀`,
+with `a₀` the clearance rate of the growth phase, and states that above it the population
+cannot grow, https://doi.org/10.1371/journal.pbio.3002214. The source states (24) as the condition
 `u₁ > log (b / a) / m`; the exact equivalence and the two bounds in 2, and in 3 the formula for
 `u_e`, its range, its uniqueness and the converse that `b (1 - u)^m < a` forces `u > u_e`, are
 derived here. -/
