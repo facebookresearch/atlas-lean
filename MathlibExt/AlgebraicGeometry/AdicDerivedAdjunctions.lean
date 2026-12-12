@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.AlgebraicGeometry.AdicDerivedCompactSupports
+public import MathlibExt.AlgebraicGeometry.AdicDerivedSectionsDirectImage
 public import Mathlib.CategoryTheory.Functor.Derived.Adjunction
 
 /-!
@@ -24,8 +25,14 @@ open immersion $j$ along which restriction and extension by zero (its left adjoi
 exact, it likewise constructs
 `WantedExt.AlgebraicGeometry.AdicDerivedCompactSupportsWanted.openDerivedAdjunction`: an
 adjunction between derived extension by zero and derived restriction along $j$ whose unit is
-`normalizedExtensionUnit` (`OpenDerivedAdjunction`). Both keep the full names of the wanted
-statements they prove.
+`normalizedExtensionUnit` (`OpenDerivedAdjunction`). For sheaves of modules over a commutative
+ring $R$ and a morphism of schemes $f$, it constructs
+`WantedExt.AlgebraicGeometry.AdicDerivedComparisonsWanted.derivedAdjunction`: the adjunction
+$Lf^* ⊣ Rf_*$ whose unit is `AdicDerivedContracts.normalizedDerivedUnit`
+(`AdicDerivedContracts.DerivedAdjunction`). All three keep the full names of the wanted statements
+they prove. The deprecated alias
+`WantedExt.AlgebraicGeometry.AdicDerivedComparisonsWanted.globalSectionsPushforward` moves here
+unchanged from the wanted module it lived in, which no wanted statement needs any longer.
 
 The adjunctions are Mathlib's derived adjunction `Adjunction.derived'` for the degreewise
 adjunction on bounded-below cochain complexes. Since the left adjoint is exact, its derived unit is
@@ -34,6 +41,11 @@ the composite of the two derived functors is a right derived functor by the inje
 structure (`LocalizerMorphism.Derives.isRightDerivedFunctor_of_isIso`). The unit is then read off
 `Adjunction.derivedη_fac_app`. These steps are stated for any adjunction between abelian
 categories whose left adjoint preserves finite limits, as private declarations of this module.
+
+References (moved verbatim from the deleted `AdicDerivedComparisonsWanted` module):
+
+References: Stacks Project, Tag 07A6 (the derived adjunction for ringed topoi);
+Bhatt–Scholze, *The pro-étale topology for schemes*, §5.
 -/
 
 @[expose] public noncomputable section
@@ -180,5 +192,20 @@ def _root_.WantedExt.AlgebraicGeometry.AdicDerivedCompactSupportsWanted.openDeri
     OpenDerivedAdjunction E j where
   adjunction := derivedAdjunction (extensionAdjunction E j)
   unit_normalization K := derivedAdjunction_unit_app (extensionAdjunction E j) K
+
+/-- The adjunction `Lf^* ⊣ Rf_*` with the expected unit. -/
+@[instance_reducible, no_expose]
+def _root_.WantedExt.AlgebraicGeometry.AdicDerivedComparisonsWanted.derivedAdjunction (R : Type)
+    [CommRing R] {Y X : Scheme.{0}} (f : Y ⟶ X) : AdicDerivedContracts.DerivedAdjunction R f where
+  adjunction := MathlibExt.AlgebraicGeometry.AdicDerivedAdjunctions.derivedAdjunction
+    (ProEtaleCohomologyFunctoriality.pullbackAdjunction R f)
+  unit_normalization K :=
+    MathlibExt.AlgebraicGeometry.AdicDerivedAdjunctions.derivedAdjunction_unit_app
+      (ProEtaleCohomologyFunctoriality.pullbackAdjunction R f) K
+
+@[deprecated MathlibExt.AlgebraicGeometry.AdicDerivedSectionsDirectImage.globalSectionsPushforward
+  (since := "2026-12-03")]
+alias _root_.WantedExt.AlgebraicGeometry.AdicDerivedComparisonsWanted.globalSectionsPushforward :=
+  MathlibExt.AlgebraicGeometry.AdicDerivedSectionsDirectImage.globalSectionsPushforward
 
 end MathlibExt.AlgebraicGeometry.AdicDerivedAdjunctions

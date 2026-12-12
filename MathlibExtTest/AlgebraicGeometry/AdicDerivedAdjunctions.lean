@@ -50,3 +50,11 @@ noncomputable example (E : Type) [CommRing E] [TopologicalSpace E] [IsTopologica
     (K : Derived E X) (L : Derived E Y) :
     ((derivedExtensionByZero E j).obj K ⟶ L) ≃ (K ⟶ (derivedPullback E j).obj L) :=
   (openDerivedAdjunction E j).adjunction.homEquiv K L
+
+-- For sheaves of `R`-modules, the unit of `Lf^* ⊣ Rf_*` on every complex is the expected unit.
+open WantedExt.AlgebraicGeometry.AdicDerivedComparisonsWanted in
+example (R : Type) [CommRing R] {Y X : Scheme.{0}} (f : Y ⟶ X)
+    (K : AdicDerivedContracts.Cochains R X) :
+    (derivedAdjunction R f).adjunction.unit.app (DerivedCategory.Plus.Q.obj K) =
+      AdicDerivedContracts.normalizedDerivedUnit R f K :=
+  (derivedAdjunction R f).unit_normalization K
