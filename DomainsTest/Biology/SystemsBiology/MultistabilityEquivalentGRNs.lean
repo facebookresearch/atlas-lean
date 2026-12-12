@@ -41,6 +41,7 @@ private noncomputable def sample : Extension 1 1 where
 
 private theorem sampleLow : sample.low = (1 : Matrix (Fin 1) (Fin 1) ℝ).mulVec := by
   funext z i
+  rw [Matrix.one_mulVec]
   fin_cases i
   simp [low, sample, Matrix.mulVec, dotProduct]
   ring
@@ -85,7 +86,7 @@ example : sample.IsMultistabilityEquivalent !![1, 0; 1, 0] := by
       simp [h] at hz
     · intro z hz he
       have h : z = -1 := by simpa [add_eq_zero_iff_eq_neg] using he
-      simp [h] at hz
+      norm_num [h] at hz
 
 -- Making the opposing input small never gives positivity on the entire quadrant.
 example (K ε : ℝ) (hK : 0 < K) (hε : 0 < ε) :
