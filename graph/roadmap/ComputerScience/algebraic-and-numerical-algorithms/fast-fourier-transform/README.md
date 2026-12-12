@@ -93,6 +93,15 @@
 - [Inverse FFT after FFT at the positive root is the identity](ifft-fft-std-add-char-one.md)
 - [FFT after inverse FFT at the positive root is the identity](fft-ifft-std-add-char-one.md)
 
+## Polynomial multiplication by evaluation and interpolation
+
+A polynomial of degree less than $d$ over a field is determined by its values at any $d$ distinct points. So two polynomials of degree less than $n$ can be multiplied by evaluating both at $2n - 1$ distinct points, multiplying the values and interpolating. At the powers of a primitive $N$-th root of unity, with $N$ a power of two at least $2n$, evaluation and interpolation are the discrete Fourier transform and its inverse, which the fast Fourier transform computes with $O(N \log N)$ field operations.
+
+- [Inverting the discrete Fourier transform at a primitive root of unity in a field](dft-inversion-at-a-primitive-root-of-unity.md)
+- [The coefficients of a product are the inverse DFT of the product of the DFTs](polynomial-product-from-dfts-over-a-field.md)
+- [The radix-two FFT computes the DFT over a field with O(N log N) field operations](fft-circuit-for-the-dft-over-a-field.md)
+- [Polynomial multiplication in O(n log n) field operations by evaluation and interpolation at roots of unity](fft-polynomial-multiplication-over-a-field.md)
+
 ## Planned results
 
 - [Exact complex DFT circuits below every fixed n log n bound at arbitrarily large orders](complex-dft-sub-nlogn-on-arbitrarily-large-orders.md)
@@ -104,5 +113,4 @@
 ## Related topics
 
 - [Quantum Fourier transform](../../../QuantumInformation/quantum-operations/quantum-fourier-transform/README.md): the normalised discrete Fourier transform acting on quantum amplitudes, which Shor implements for $q = 2^l$ by a circuit of Hadamard and controlled phase gates.
-- [Polynomial multiplication by evaluation and interpolation](polynomial-multiplication-by-evaluation-and.md)
 - [Typed scalar and index RAM for exact Fourier algorithms](typed-scalar-and-index-ram.md)
