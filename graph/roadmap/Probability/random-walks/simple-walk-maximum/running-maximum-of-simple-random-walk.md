@@ -1,80 +1,22 @@
 # Running maximum of a fair simple random walk
 
-The fair simple random walk moves one unit up or down with equal probability at each step. This page defines the walk, its running maximum $M_n$, and its first passage time $T_a$ to a positive level $a$. It also records that every path of fixed length $n$ is equally likely. That uniformity lets later pages compute laws of $M_n$ by counting lattice paths.
-
-## Definition
-
-Let $(\Omega,\mathcal{F},\mathbb{P})$ be a probability space carrying an infinite sequence $\xi_1,\xi_2,\dots$ of independent random variables taking values in $\{-1,+1\}$, with
+Let $\Omega$ be a set and $X_0, X_1, X_2, \dots$ integer-valued functions on $\Omega$, the steps of the walk; $X_{i-1}$ is the source's step $\xi_i$. For the fair simple random walk they are independent random variables equal to $+1$ or $-1$ with probability $\tfrac12$ each, but the definition uses no assumption on them. For $\omega \in \Omega$ and an integer $k \ge 0$, let $S_k(\omega) = X_0(\omega) + \dots + X_{k-1}(\omega)$ be the [position after $k$ steps](walk-position.md), with $S_0(\omega) = 0$ (the empty sum). For every integer $n \ge 0$, the running maximum is
 
 $$
-\mathbb{P}(\xi_i = +1) = \mathbb{P}(\xi_i = -1) = \tfrac12, \qquad i \ge 1.
-$$
-
-**Fair simple random walk.** Set $S_0 = 0$ and, for every integer $n \ge 1$,
-
-$$
-S_n = \xi_1 + \xi_2 + \dots + \xi_n .
-$$
-
-**Running maximum.** For every integer $n \ge 0$,
-
-$$
-M_n = \max_{0 \le k \le n} S_k .
+M_n(\omega) = \max_{0 \le k \le n} S_k(\omega).
 $$
 
 The index range includes $k = 0$, so $M_0 = 0$.
 
-**First passage time.** For an integer level $a \ge 1$,
-
-$$
-T_a = \min\{k \ge 0 : S_k = a\},
-$$
-
-with the convention $\min \emptyset = +\infty$. Then $T_a$ takes values in $\{1,2,\dots\} \cup \{+\infty\}$. Since $S_0 = 0 < a$, the value $T_a = 0$ never occurs. This page does not claim that $T_a < \infty$ almost surely; that recurrence statement is a separate result.
-
 ## Remarks
 
-These facts follow directly from the definitions, for each integer $n \ge 0$ and each integer $a \ge 1$.
+The source's claims beyond the statement above. Siegrist, for the simple symmetric random walk $X$ with maximum position $Y_n$: "Note that $Y_n$ takes values in the set $\{0, 1, \ldots, n\}$." and "Note first that $Y_n \ge y$ if and only if $X_i = y$ for some $i \in \{0, 1, \ldots, n\}$." (The Simple Random Walk, section *The Maximum Position*, and the proof of its maximum-position distribution).
 
-**Range and parity.** $|S_k - S_{k-1}| = 1$ for $k \ge 1$, so $S_k \equiv k \pmod 2$ and $|S_k| \le k$. The maximum $M_n$ is an integer with
+## Related topics
 
-$$
-\max(0, S_n) \le M_n \le n .
-$$
-
-It is nondecreasing in $n$ and increases by at most one per step: $M_{n+1} - M_n \in \{0,1\}$.
-
-**Passage time and maximum.** Steps have size one, so the walk cannot jump over level $a$. Hence
-
-$$
-\{T_a \le n\} = \{M_n \ge a\}.
-$$
-
-In particular, $\{T_a \le n\}$ depends only on $\xi_1,\dots,\xi_n$, so $T_a$ is a stopping time for the natural filtration $\mathcal{F}_n = \sigma(\xi_1,\dots,\xi_n)$. A finite value of $T_a$ satisfies $T_a \ge a$ and $T_a \equiv a \pmod 2$.
-
-**Uniform law on paths.** Fix $n \ge 1$. Each step pattern $\varepsilon = (\varepsilon_1,\dots,\varepsilon_n) \in \{-1,+1\}^n$ satisfies
-
-$$
-\mathbb{P}(\xi_1 = \varepsilon_1,\dots,\xi_n = \varepsilon_n) = \prod_{i=1}^{n} \tfrac12 = 2^{-n}.
-$$
-
-The map from $\varepsilon$ to the lattice path $(0, \varepsilon_1, \varepsilon_1+\varepsilon_2, \dots, \varepsilon_1+\dots+\varepsilon_n)$ is a bijection onto the paths of length $n$ with steps $\pm 1$ that start at $0$. So $(S_k)_{0 \le k \le n}$ is uniformly distributed on these $2^n$ paths. Every event $A$ that depends only on $(S_0,\dots,S_n)$, such as $\{M_n \ge a\}$ or $\{M_n \ge a,\ S_n = b\}$, has probability
-
-$$
-\mathbb{P}(A) = \frac{\#\{\text{paths of length } n \text{ in } A\}}{2^n}.
-$$
-
-The denominator $2^n$ is never zero. For $n = 0$ there is one path, and $\mathbb{P}(M_0 = 0) = 1$.
-
-The uniform law on paths explains the reflection argument. Reflecting a path after $T_a$ is a bijection between path sets, so it preserves probabilities exactly. The distribution of $M_n$ that comes out of this argument belongs on a separate theorem page. The walk is fair; with unequal step probabilities, paths that have different endpoints no longer have equal weight, and the counting identity fails.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-- [Joint law of a finite independent family](../../foundations/independent-events-and-random-variables/joint-distribution-of-independent-variables/map-fun-eq-pi-map.md)
+- [First Passage Time](first-passage-time.md): for an integer level $a \ge 1$, the first time $k \ge 0$ with $S_k = a$, and $+\infty$ if there is none.
+- [Step pattern probability](step-pattern-probability.md): for independent fair $\pm 1$ steps, every step pattern of length $n$ has probability $2^{-n}$.
+- [Finite path counting](finite-path-counting.md): for independent fair $\pm 1$ steps, every event determined by $(S_0, \dots, S_n)$ has probability equal to its number of lattice paths divided by $2^n$.
 
 ## Sources
 

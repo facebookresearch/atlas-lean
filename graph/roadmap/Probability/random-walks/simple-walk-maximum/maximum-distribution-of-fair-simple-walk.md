@@ -73,6 +73,7 @@ $\blacksquare$
 
 - [Running maximum of a fair simple walk](running-maximum-of-simple-random-walk.md)
 - [Discrete reflection principle](discrete-reflection-principle.md)
+- [Finite path counting](finite-path-counting.md)
 
 ## Sources
 

@@ -65,6 +65,7 @@ Explicitly, the common value is $2^{-n}\binom{n}{(n + 2a - b)/2}$ when $n + b$ i
 ## Proof depends on
 
 - [Running maximum of a fair simple walk](running-maximum-of-simple-random-walk.md)
+- [Finite path counting](finite-path-counting.md)
 
 ## Sources
 

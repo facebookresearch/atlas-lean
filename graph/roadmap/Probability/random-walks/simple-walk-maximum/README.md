@@ -14,8 +14,6 @@
 
 - [Position Path](position-path.md)
 
-- [Running Maximum](running-maximum.md)
-
 - [Step pattern probability](step-pattern-probability.md)
 
 - [Walk Position](walk-position.md)
