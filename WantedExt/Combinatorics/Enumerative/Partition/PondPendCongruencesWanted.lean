@@ -18,6 +18,7 @@ public import MathlibExt.Combinatorics.Enumerative.Partition.PondPendCongruences
 public import MathlibExt.Combinatorics.Enumerative.Partition.PondPendCongruencesF2SqDivF1Dissection
 public import MathlibExt.Combinatorics.Enumerative.Partition.PondPendCongruencesF2DivF1SqDissection
 public import MathlibExt.Combinatorics.Enumerative.Partition.PondPendCongruencesF2DivF1F4Dissection
+public import MathlibExt.Combinatorics.Enumerative.Partition.FourthEulerThreeDissection
 public import MathlibExt.Combinatorics.Enumerative.Partition.PondPendCongruencesOneDivF1F2Dissection
 public import MathlibExt.Combinatorics.Enumerative.Partition.PondPendCongruencesF3CubeDivF1Sub
 
@@ -62,24 +63,6 @@ Source: James A. Sellers, *Elementary Proofs of Congruences for POND and PEND Pa
 Journal of Integer Sequences 27 (2024), Article 24.4.7, Theorem 6 (`jis-2024-24.4.7-thm-6`). -/
 public theorem_wanted pendCount_infinite_family (α n : ℕ) (hα : 1 ≤ α) :
     pendCount (3 ^ (2 * α + 1) * n + (17 * 3 ^ (2 * α) - 1) / 8) ≡ 0 [MOD 3]
-
-/-- **3-dissection of $f_4 / f_1$.** Let $f_k = \prod_{m \ge 1} (1 - q^{km})$ denote the
-Euler products in $\mathbb{Z}[[q]]$. Then
-$f_3^4 f_4 f_{18}^2 f_{36}^2 = f_1 f_3 f_{12} f_{18}^6 + q f_1 f_6^2 f_9^3 f_{36}^3 +
-2 q^2 f_1 f_3 f_6 f_{18}^3 f_{36}^3$.
-
-Since each $f_k$ with $k \ge 1$ has constant term $1$, dividing both sides by
-$f_1 f_3^4 f_{18}^2 f_{36}^2$ shows that this is equivalent to
-$f_4 / f_1 = f_{12} f_{18}^4 / (f_3^3 f_{36}^2) + q f_6^2 f_9^3 f_{36} / (f_3^4 f_{18}^2) +
-2 q^2 f_6 f_{18} f_{36} / f_3^3$.
-
-Source: James A. Sellers, *Elementary Proofs of Congruences for POND and PEND Partitions*,
-Journal of Integer Sequences 27 (2024), Article 24.4.7, Lemma 13 (`jis-2024-24.4.7-lem-13`). -/
-public theorem_wanted f4_div_f1_dissection :
-    𝔣 3 ^ 4 * 𝔣 4 * 𝔣 18 ^ 2 * 𝔣 36 ^ 2 =
-      𝔣 1 * 𝔣 3 * 𝔣 12 * 𝔣 18 ^ 6
-      + X * 𝔣 1 * 𝔣 6 ^ 2 * 𝔣 9 ^ 3 * 𝔣 36 ^ 3
-      + 2 * X ^ 2 * 𝔣 1 * 𝔣 3 * 𝔣 6 * 𝔣 18 ^ 3 * 𝔣 36 ^ 3
 
 end
 
