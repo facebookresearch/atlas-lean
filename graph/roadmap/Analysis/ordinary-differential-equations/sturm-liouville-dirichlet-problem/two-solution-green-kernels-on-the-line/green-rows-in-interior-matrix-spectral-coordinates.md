@@ -22,7 +22,7 @@ Here $G_x^{[1]}$ is the first-coordinate quasi-derivative on either side of $y=x
 
 ## Expansion
 
-Attach the interior-pair spectral transform (9.97)–(9.101), pp. 245–246, and its tested resolvent pairing in the proof of Lemma 9.29, p. 247, including the fixed-point continuity and first-coordinate quasi-derivative passage referred to Lemma 9.15, (9.59), p. 236.
+Attach the interior-pair spectral transform of Lemma 9.28, (9.97)–(9.101), pp. 245–246, built from the spectral mapping of Lemma 9.13, p. 232, together with a proof that it intertwines the operator with multiplication by $\lambda$ and has the inverse (9.101), which are posed as an exercise in the proof of Lemma 9.28, p. 246. Also attach the tested resolvent pairing in the proof of Lemma 9.29, p. 247, including the fixed-point continuity and first-coordinate quasi-derivative passage referred to Lemma 9.15, (9.59), p. 236.
 
 ## Sources
 
