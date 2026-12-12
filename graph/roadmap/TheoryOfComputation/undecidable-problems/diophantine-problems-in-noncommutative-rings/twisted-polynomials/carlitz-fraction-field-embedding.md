@@ -15,6 +15,10 @@ $$
 
 Injectivity of the Carlitz homomorphism on polynomials (Eggink, proof of Theorem 6.1.5).
 
+## Expansion
+
+Isolate the polynomial injectivity used to extend the map: for $f\in\mathbb F_q[T]$, $\phi(f)=0$ implies $f=0$. This is the prerequisite used before passing to fractions (Eggink, §6.2; thesis, Lemma 7.2.9).
+
 ## Sources
 
 - A. Eggink, [*Hilbert’s Tenth Problem for some Noncommutative Rings*](https://arxiv.org/abs/2410.03485v1), arXiv:2410.03485v1, Definition 1.2.1, opening of §6.2 and first sentence of the proof of Theorem 6.2.6 (extension and injectivity).

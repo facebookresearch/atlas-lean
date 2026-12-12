@@ -14,6 +14,10 @@ Let $q=p^e$ for a prime $p$ and an integer $e\geq 1$. In the ordinary polynomial
 
 Denef’s Diophantine interpretation of arithmetic in positive-characteristic polynomial rings (Denef, cited below).
 
+## Expansion
+
+Isolate Denef’s Diophantine interpretation of arithmetic in polynomial rings of positive characteristic, the input beyond undecidability over the natural numbers (Denef, cited below).
+
 ## Sources
 
 - A. Eggink, [*Hilbert’s Tenth Problem for some Noncommutative Rings*](https://arxiv.org/abs/2410.03485v1), arXiv:2410.03485v1, §1.1 and the proof of Theorem 6.1.7, which invokes Denef for precisely $(\mathbb F_q[T],L_T)$.

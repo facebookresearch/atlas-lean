@@ -14,6 +14,10 @@ Let $q=p^e$ for a prime $p$ and an integer $e\geq1$, and let $F=\mathbb F_q(T)$ 
 
 The interpretations of arithmetic over rational function fields in the cited papers of Pheidas and Videla.
 
+## Expansion
+
+Separate the proof prerequisites for the two characteristic cases: Pheidas’s interpretation over odd-characteristic rational function fields and Videla’s characteristic-two reduction (Eggink, proof of Theorem 6.2.8).
+
 ## Sources
 
 - A. Eggink, [*Hilbert’s Tenth Problem for some Noncommutative Rings*](https://arxiv.org/abs/2410.03485v1), arXiv:2410.03485v1, §1.1 and the proof of Theorem 6.2.8 (Pheidas for odd characteristic; Videla for characteristic two).

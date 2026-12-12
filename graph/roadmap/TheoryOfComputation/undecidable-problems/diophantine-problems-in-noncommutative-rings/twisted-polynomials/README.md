@@ -29,7 +29,7 @@ Here $K(\tau)$ is the [left division ring of fractions](../../../../Combinatoric
 
 ## Related results in the source
 
-Eggink also states that recursively enumerable and Diophantine sets coincide over $\mathbb F_{q^n}\{\tau\}$ when coefficients from the whole ring are allowed (§1.2 and Theorem 6.3.4). The commutative input is [Demeyer’s theorem for ordinary polynomials](../../../../NumberTheory/function-fields/undecidability-in-function-fields/recursively-enumerable-sets-over-fq-t-diophantine.md). For twisted power series and Laurent series, Theorem 1.2.2(3)–(4) gives conditional transfers from the corresponding commutative series rings: a negative answer over $\mathbb F_q[[T]]$ or $\mathbb F_q((T))$ to the twisted case over $K$, and a positive answer over $\mathbb F_p[[T]]$ or $\mathbb F_p((T))$ to the twisted case over $\mathbb F_{q^n}$. These are implications, not unconditional decidability statements.
+Eggink also states that recursively enumerable and Diophantine sets coincide over $\mathbb F_{q^n}\{\tau\}$ when coefficients from the whole ring are allowed (§1.2 and Theorem 6.3.4). The commutative input is [Demeyer’s theorem for ordinary polynomials](../../../../NumberTheory/function-fields/undecidability-in-function-fields/recursively-enumerable-sets-over-fq-t-diophantine.md). For the conditional transfers involving twisted power series and twisted Laurent series, with the coefficient rings specified separately in each direction, see Eggink, Theorem 1.2.2(3)–(4).
 
 ## Sources
 

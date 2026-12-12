@@ -19,6 +19,10 @@ $$
 
 The finite-language criterion for an injective map to be effective Diophantine (Eggink, Theorem 5.0.6).
 
+## Expansion
+
+Separate the finite-language criterion of Eggink’s Theorem 5.0.6 as a proof prerequisite: it gives effectivity from explicit Diophantine descriptions of the image, the images of the constants and relations, and the graphs of the operations on the image.
+
 ## Sources
 
 - A. Eggink, [*Hilbert’s Tenth Problem for some Noncommutative Rings*](https://arxiv.org/abs/2410.03485v1), arXiv:2410.03485v1, Definitions 5.0.1 and 5.0.3, Theorem 5.0.6 and Theorem 6.1.5.

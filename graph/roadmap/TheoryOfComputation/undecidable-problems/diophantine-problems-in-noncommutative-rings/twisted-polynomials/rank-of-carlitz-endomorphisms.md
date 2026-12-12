@@ -17,6 +17,10 @@ With scalar action $a\cdot u=\phi(a)u$ for $a\in A$, the endomorphism module $E$
 
 The bound on the rank of the endomorphism module of a Drinfeld module (Papikian, Theorem 3.4.1).
 
+## Expansion
+
+Isolate the endomorphism-module rank bound used in the rank-one case (Papikian, Theorem 3.4.1; Eggink, proof of Lemma 6.1.2).
+
 ## Sources
 
 - A. Eggink, [*Hilbert’s Tenth Problem for some Noncommutative Rings*](https://arxiv.org/abs/2410.03485v1), arXiv:2410.03485v1, Definition 6.1.1 and proof of Lemma 6.1.2 (rank and scalar action).
