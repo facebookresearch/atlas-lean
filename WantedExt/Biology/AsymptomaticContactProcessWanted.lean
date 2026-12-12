@@ -118,8 +118,8 @@ noncomputable def boxInfectedCount (d : ℕ) (ξ : Configuration d) (n : ℕ) : 
 noncomputable def boxDensity (d : ℕ) (ξ : Configuration d) (n : ℕ) : ℝ :=
   (boxInfectedCount d ξ n : ℝ) / (boxCard d n : ℝ)
 
-/-- **Positive density of infected sites.** The box densities of a configuration do not tend to
-`0` as the box grows: their `liminf` is positive. -/
+/-- **Positive density of infected sites.** The box densities of a configuration stay bounded
+away from `0` as the box grows: their `liminf` is positive. -/
 def PositiveDensity (d : ℕ) (ξ₀ : Configuration d) : Prop :=
   0 < liminf (fun n => boxDensity d ξ₀ n) atTop
 
@@ -162,7 +162,8 @@ def HasInfinitelyManyEach (d : ℕ) (ν : ProbabilityMeasure (Configuration d)) 
 /-- One-time probability laws of the finite-rate process started from the initial law `ν`,
 specified by its Kolmogorov forward equations on all finite-site observables: as
 `IsFiniteRateProcess`, but from a general initial distribution rather than a fixed starting
-configuration. -/
+configuration (`IsFiniteRateProcess d lambda1 lambda2 γ ξ₀ μ` holds iff
+`IsFiniteRateProcessFromLaw d lambda1 lambda2 γ (diracProba ξ₀) μ` does). -/
 def IsFiniteRateProcessFromLaw (d : ℕ) (lambda1 lambda2 γ : ℝ≥0)
     (ν : ProbabilityMeasure (Configuration d)) (μ : ℝ → ProbabilityMeasure (Configuration d)) :
     Prop :=
@@ -184,9 +185,10 @@ def SurvivesLocallyFromLaw (d : ℕ) (lambda1 lambda2 γ : ℝ≥0)
 
 /-- **Local survival**, starting from every translation-invariant initial law under which there
 are almost surely infinitely many asymptomatic and symptomatic sites, matching the source's own
-class of initial laws (§1): a positive density of infected sites alone, with no guarantee that
-either state is present, does not force survival (the all-symptomatic configuration, which has
-positive density, always dies out: no site ever reaches state `1`, so only recoveries occur). -/
+class of initial laws (§1). A positive density of infected sites alone, with no guarantee that
+either state is present, does not force survival: at `lambda2 = 0`, the all-symptomatic
+configuration has positive density but always dies out, since no site ever reaches state `1` and
+only recoveries occur. -/
 def SurvivesLocally (d : ℕ) (lambda1 lambda2 γ : ℝ≥0) : Prop :=
   ∀ ν : ProbabilityMeasure (Configuration d), IsTranslationInvariant d ν →
     HasInfinitelyManyEach d ν → SurvivesLocallyFromLaw d lambda1 lambda2 γ ν
@@ -225,10 +227,12 @@ critical infection rate of the basic contact process on `ℤ^d`.
 2. If `β2 < βc < β1`, the infection survives locally for every sufficiently small `γ > 0`, and
    dies out locally for every sufficiently large `γ`.
 
-`SurvivesLocally`/`DiesOutLocally` use an existential/universal process respectively because the
-Kolmogorov forward equations defining the process need not pin down a unique solution: survival
-asks that some solution have the stated property, extinction asks it of every solution, matching
-the asymmetry of `exists_pos_forall_tendsto_infectedDensity` above.
+Survival (`SurvivesLocally`) is from every translation-invariant initial law with almost surely
+infinitely many asymptomatic and symptomatic sites; extinction (`DiesOutLocally`) is from every
+deterministic initial configuration with a positive density of infected sites.
+`SurvivesLocally`/`DiesOutLocally` use an existential/universal process respectively because
+uniqueness of solutions to the Kolmogorov forward equations defining the process is not assumed:
+survival asks that some solution have the stated property, extinction asks it of every solution.
 
 Source: Lamia Belhadji, Nicolas Lanchier and Max Mercer, "The contact process with an
 asymptomatic state", Stochastic Processes and their Applications 176 (2024), 104417,
