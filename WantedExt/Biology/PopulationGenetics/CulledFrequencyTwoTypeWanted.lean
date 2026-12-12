@@ -1,0 +1,139 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import Batteries.Util.ProofWanted
+public import Domains.Biology.PopulationGenetics.CulledFrequencyTwoType
+public import MathlibExt.Probability.Martingale.FunctionalCLT
+
+/-!
+# The culled frequency process and its limits
+
+The page's three theorems for the model of
+`Domains.Biology.PopulationGenetics.CulledFrequencyTwoType`: the frozen-mass frequency
+process exists, is unique and Feller and is the limit of the culling chains; under polynomial
+interaction terms it is moment dual to the block-counting chain; and as the total mass grows
+it converges to the solution of a deterministic ODE.
+
+## References
+
+* I. Nuñez and J. L. Pérez, "The Frequency Process in a Non-neutral Two-Type Continuous-State
+  Branching Process with Competition and Its Genealogy", in *XIV Symposium on Probability and
+  Stochastic Processes*, Progress in Probability, Springer (2025), 241–275,
+  <https://doi.org/10.1007/978-3-031-96118-2_11>; numbering of the preprint
+  arXiv:2406.04255v1: Section 3 (Propositions 3.1–3.3, Theorem 3.1), Section 4 (Theorem 4.1)
+  and Section 5 (Theorem 5.1).
+-/
+
+open Filter MeasureTheory ProbabilityTheory Set
+open scoped ENNReal NNReal Topology
+
+open Domains.Biology.PopulationGenetics.CulledFrequencyTwoType
+open MathlibExt.Probability.Martingale (SkorokhodSpace)
+
+@[expose] public section
+
+namespace WantedExt.Biology.PopulationGenetics.CulledFrequencyTwoTypeWanted
+
+variable {Ω : Type*} {mΩ : MeasurableSpace Ω}
+
+/-- **The culled frequency process exists, is unique and is the limit of the culling
+chains.** For a fixed total mass `z > 0` the martingale problem for `freqGenerator` has a
+solution from every initial frequency, its law is unique, the expected distance between two
+solutions is Lipschitz in the initial frequencies, and the culling chains of parameter `n`,
+whose jump kernels are the ones of the page, converge in law in the Skorokhod space to it
+whenever their initial frequencies converge.
+
+Source: I. Nuñez and J. L. Pérez, arXiv:2406.04255v1, Section 3, Propositions 3.1–3.3 and
+Theorem 3.1. -/
+theorem_wanted exists_unique_culledFrequency {M : Model} (hM : M.IsAdmissible) {z ε L : ℝ}
+    (hz : 0 < z) (hε : 0 < ε) (hεz : ε < z) (hzL : z < L) (prob : Measure Ω)
+    [IsProbabilityMeasure prob] (ℱ : Filtration ℝ≥0 mΩ) {T : ℝ} (hT : 0 < T) :
+    (∀ r ∈ Icc (0 : ℝ) 1, ∃ R : ℝ≥0 → Ω → ℝ,
+        IsCulledFrequency M z ℱ prob R ∧ ∀ᵐ ω ∂prob, R 0 ω = r) ∧
+      (∀ R R' : ℝ≥0 → Ω → ℝ, IsCulledFrequency M z ℱ prob R →
+        IsCulledFrequency M z ℱ prob R' →
+        (∀ᵐ ω ∂prob, R 0 ω = R' 0 ω) →
+        ∀ t : ℝ≥0, prob.map (R t) = prob.map (R' t)) ∧
+      (∃ C : ℝ, 0 < C ∧ ∀ R R' : ℝ≥0 → Ω → ℝ, IsCulledFrequency M z ℱ prob R →
+        IsCulledFrequency M z ℱ prob R' →
+        ∀ t : ℝ≥0, (∫ ω, |R t ω - R' t ω| ∂prob) ≤ C * ∫ ω, |R 0 ω - R' 0 ω| ∂prob) ∧
+      ∀ ρ : ℕ → ℝ → Measure ℝ, (∀ n, IsCullKernel M z ε L n (ρ n)) →
+        ∀ Rbar : ℕ → ℝ≥0 → Ω → ℝ, ∀ R : ℝ≥0 → Ω → ℝ,
+          IsCulledFrequency M z ℱ prob R →
+          (∀ n, Adapted ℱ (Rbar n) ∧
+            ∀ f : ℝ → ℝ, Continuous f → (∃ c : ℝ, ∀ y, |f y| ≤ c) →
+              Martingale (fun t ω => f (Rbar n t ω) - f (Rbar n 0 ω) -
+                ∫ s in (0 : ℝ)..(t : ℝ), (n : ℝ) *
+                  ∫ y, (f y - f (Rbar n (Real.toNNReal s) ω))
+                    ∂(ρ n (Rbar n (Real.toNNReal s) ω))) ℱ prob) →
+          ∀ pathN : ℕ → Ω → SkorokhodSpace T, ∀ pathR : Ω → SkorokhodSpace T,
+            (∀ n ω (t : Icc (0 : ℝ) T), pathN n ω t = Rbar n (Real.toNNReal (t : ℝ)) ω) →
+            (∀ ω (t : Icc (0 : ℝ) T), pathR ω t = R (Real.toNNReal (t : ℝ)) ω) →
+            (∀ G : ℝ → ℝ, Continuous G → (∃ c : ℝ, ∀ y, |G y| ≤ c) →
+              Tendsto (fun n => ∫ ω, G (Rbar n 0 ω) ∂prob) atTop
+                (𝓝 (∫ ω, G (R 0 ω) ∂prob))) →
+            ∀ G : SkorokhodSpace T → ℝ, Continuous G → (∃ c : ℝ, ∀ x, |G x| ≤ c) →
+              Tendsto (fun n => ∫ ω, G (pathN n ω) ∂prob) atTop (𝓝 (∫ ω, G (pathR ω) ∂prob))
+
+/-- **The moment duality.** Under polynomial interaction terms and nonnegativity of the
+off-diagonal rates, the moments of the culled frequency process are the generating function
+of the block-counting chain: `E_r[(R_t)^n] = E_n[r^{N_t}]`, with `r^† = 0`.
+
+The chain lives on `ℕ ∪ {†}`, encoded as `Option ℕ` with `none` the cemetery; `0` and `†` are
+absorbing, and the rates are `rateDown`, `rateUp` — with the upward range the page corrects —
+and `rateDagger`.
+
+Source: I. Nuñez and J. L. Pérez, arXiv:2406.04255v1, Section 4, Theorem 4.1 with its
+equation (4.5). -/
+theorem_wanted duality_moment_blockCounting {M : Model} (hM : M.IsAdmissible)
+    {a : Fin 2 → Fin 2 → ℕ → ℝ} {deg : Fin 2 → Fin 2 → ℕ}
+    (hpoly : IsPolynomialInteraction M a deg) {z : ℝ} (hz : 0 < z)
+    (hdown : ∀ n m : ℕ, m < n → 0 ≤ rateDown M a z n m)
+    (hup : ∀ n m : ℕ, n < m → m ≤ n + max (deg 0 0 ⊔ deg 0 1 ⊔ deg 1 0 ⊔ deg 1 1) 1 →
+      0 ≤ rateUp M a deg z n m)
+    (hdagger : ∀ n : ℕ, 0 ≤ rateDagger M a z n)
+    {probR probN : Measure Ω} [IsProbabilityMeasure probR] [IsProbabilityMeasure probN]
+    {ℱR ℱN : Filtration ℝ≥0 mΩ} {R : ℝ≥0 → Ω → ℝ} {N : ℝ≥0 → Ω → Option ℕ}
+    (hR : IsCulledFrequency M z ℱR probR R)
+    (hN : Adapted ℱN (fun t ω => ((N t ω).getD 0 : ℝ)) ∧
+      ∀ h : Option ℕ → ℝ, (∃ c : ℝ, ∀ k, |h k| ≤ c) →
+        Martingale (fun t ω => h (N t ω) - h (N 0 ω) -
+          ∫ s in (0 : ℝ)..(t : ℝ),
+            (match N (Real.toNNReal s) ω with
+              | none => 0
+              | some 0 => 0
+              | some n =>
+                (∑' m : ℕ, rateDown M a z n m * (h (some m) - h (some n))) +
+                  (∑' m : ℕ, rateUp M a deg z n m * (h (some m) - h (some n))) +
+                  rateDagger M a z n * (h none - h (some n)))) ℱN probN)
+    {r : ℝ} (hr : r ∈ Icc (0 : ℝ) 1) {n : ℕ}
+    (hR0 : ∀ᵐ ω ∂probR, R 0 ω = r) (hN0 : ∀ᵐ ω ∂probN, N 0 ω = some n) (t : ℝ≥0) :
+    ∫ ω, (R t ω) ^ n ∂probR =
+      ∫ ω, (match N t ω with | none => 0 | some k => r ^ k) ∂probN
+
+/-- **The large-population limit.** If the rescaled interaction terms converge uniformly on
+`[0,1]` to Lipschitz limits, the culled frequency processes converge to the solution of the
+limiting ODE, uniformly on compact time intervals in `L²`.
+
+Source: I. Nuñez and J. L. Pérez, arXiv:2406.04255v1, Section 5, Theorem 5.1. -/
+theorem_wanted tendsto_limitSolution {Mz : ℝ → Model} {β : Fin 2 → Fin 2 → ℝ → ℝ}
+    (hM : ∀ z, 0 < z → (Mz z).IsAdmissible)
+    (hβ : ∀ i j, ∃ K : ℝ≥0, LipschitzWith K (β i j))
+    (hconv : ∀ i j, TendstoUniformlyOn
+      (fun z r => (Mz z).b i j (r * z) / z) (β i j) atTop (Icc (0 : ℝ) 1))
+    {T : ℝ} (hT : 0 < T) {r : ℝ} (hr : r ∈ Icc (0 : ℝ) 1)
+    (prob : Measure Ω) [IsProbabilityMeasure prob] (ℱ : Filtration ℝ≥0 mΩ)
+    {R : ℝ → ℝ≥0 → Ω → ℝ} (hR : ∀ z, 0 < z → IsCulledFrequency (Mz z) z ℱ prob (R z) ∧
+      ∀ᵐ ω ∂prob, R z 0 ω = r)
+    {Rinf : ℝ → ℝ} (hRinf : IsLimitSolution (Mz 1) β r Rinf) :
+    Tendsto (fun z => ∫ ω, (⨆ t ∈ Icc (0 : ℝ) T,
+      |R z (Real.toNNReal t) ω - Rinf t| ^ 2) ∂prob) atTop (𝓝 0)
+
+end WantedExt.Biology.PopulationGenetics.CulledFrequencyTwoTypeWanted
