@@ -21,8 +21,8 @@ A *Boolean query* on a class $\mathcal K$ of finite $\sigma$-structures is a sub
 
 ## Expansion
 
-The invariance of satisfaction under isomorphisms and the first facts on definable queries have pages, listed above. It remains to compare the conventions with L. Libkin, *Elements of Finite Model Theory* (Springer, 2004) (not read; unverified).
+The definitions are those of Libkin for finite relational vocabularies. He also allows constant symbols: the terms are then the variables and the constant symbols, a structure interprets each constant symbol as an element, and an isomorphism preserves these elements. The invariance of satisfaction under isomorphisms and the first facts on definable queries have pages, listed above.
 
 ## Sources
 
-- These standard notions are defined here.
+- L. Libkin, *Elements of Finite Model Theory*, Springer, 2004 (author copy), <https://www.cs.utoronto.ca/~libkin/fmt/fmt.pdf>: Definition 2.1 (vocabularies and structures, pp. 13–14), Definition 2.2 (terms, formulas, free variables and the semantics, pp. 14–15), Definition 2.7 (queries, closure under isomorphism, Boolean queries and definability, p. 17), and Section 6.1 (p. 87), where an order relation belongs to the vocabulary of some structures and not of others.
