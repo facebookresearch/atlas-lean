@@ -1,0 +1,456 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import MathlibExt.LinearAlgebra.Matrix.Hankel
+public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+public import Mathlib.SetTheory.Cardinal.Finite
+import Mathlib.Algebra.LinearRecurrence
+import Mathlib.LinearAlgebra.Matrix.Block
+import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+import Mathlib.Data.Nat.Find
+import Mathlib.Tactic.Ring
+
+/-!
+# Counting nonsingular Hankel matrices
+
+Group finite moment sequences by the size of their last nonsingular leading Hankel block.
+Before the next such block appears, the moments obey the unique recurrence fixed by the
+previous block. Counting these prefixes and their free tails yields the nonsingular count.
+-/
+
+namespace Matrix.HankelCount
+
+private def residual {K : Type*} [Field K] {k : ℕ} (s : ℕ → K) (c : Fin k → K) (i : ℕ) :=
+  s (k + i) - ∑ j : Fin k, s (i + j.val) * c j
+
+/-- An entry in the correction for column `j` comes from a strictly earlier column. -/
+private def shiftIndex {k t : ℕ} (j : Fin t) (hj : k ≤ j.val) (a : Fin k) : Fin t :=
+  ⟨j.val - k + a.val, by have := a.isLt; have := j.isLt; omega⟩
+
+private def correction {K : Type*} [Field K] {k t : ℕ} (c : Fin k → K)
+    (j : Fin t) (hj : k ≤ j.val) : Fin t → K :=
+  ∑ a : Fin k, Pi.single (shiftIndex j hj a) (c a)
+
+private theorem correction_zero {K : Type*} [Field K] {k t : ℕ} (c : Fin k → K)
+    {i j : Fin t} (hj : k ≤ j.val) (hij : j ≤ i) : correction c j hj i = 0 := by
+  rw [correction, Finset.sum_apply]
+  apply Finset.sum_eq_zero
+  intro a _
+  apply Pi.single_eq_of_ne
+  apply Fin.ne_of_val_ne
+  change i.val ≠ j.val - k + a.val
+  have := a.isLt
+  change j.val ≤ i.val at hij
+  omega
+
+/-- The simultaneous column operations are given by an upper unitriangular matrix. -/
+private def elimCol {K : Type*} [Field K] {k t : ℕ} (c : Fin k → K) (j : Fin t) : Fin t → K :=
+  if hj : k ≤ j.val then Pi.single j 1 - correction c j hj else Pi.single j 1
+
+private theorem det_elim {K : Type*} [Field K] {k t : ℕ} (c : Fin k → K) :
+    Matrix.det (fun i j : Fin t => elimCol c j i) = 1 := by
+  let U : Matrix (Fin t) (Fin t) K := fun i j => elimCol c j i
+  change U.det = 1
+  have hu : U.IsUpperTriangular := by
+    intro i j h
+    change j < i at h
+    by_cases hj : k ≤ j.val <;>
+      simp [U, elimCol, hj, Pi.single_eq_of_ne h.ne', correction_zero c _ h.le]
+  rw [det_of_isUpperTriangular hu]
+  apply Finset.prod_eq_one
+  intro i _
+  by_cases hi : k ≤ i.val <;> simp [U, elimCol, hi, correction_zero c _ (le_refl i)]
+
+/-- Reverse the rows of the residual block. It becomes triangular, with constant diagonal. -/
+private theorem residualBlock_det_iff {K : Type*} [Field K] {k d : ℕ} (r : ℕ → K)
+    (hz : ∀ i, i < k + d → r i = 0) :
+    Matrix.det (fun i j : Fin (d + 1) => r (k + i.val + j.val)) ≠ 0 ↔ r (k + d) ≠ 0 := by
+  let D : Matrix (Fin (d + 1)) (Fin (d + 1)) K := fun i j => r (k + i.val + j.val)
+  let R := D.submatrix Fin.revPerm id
+  have hu : R.IsUpperTriangular := by
+    intro i j h
+    change j.val < i.val at h
+    change r (k + (i.rev).val + j.val) = 0
+    apply hz
+    rw [Fin.val_rev]
+    omega
+  have hd (i : Fin (d + 1)) : R.diag i = r (k + d) := by
+    change r (k + i.rev.val + i.val) = _
+    rw [Fin.val_rev]
+    congr 1
+    omega
+  have he : R.det ≠ 0 ↔ D.det ≠ 0 := by
+    change (D.submatrix Fin.revPerm id).det ≠ 0 ↔ _
+    rw [det_permute]
+    have hs := ((Equiv.Perm.sign (Fin.revPerm : Equiv.Perm (Fin (d + 1)))).isUnit.map
+      (Int.castRingHom K)).ne_zero
+    exact mul_ne_zero_iff_left hs
+  change D.det ≠ 0 ↔ _
+  rw [← he, hu.det_ne_zero_iff]
+  simp only [hd, forall_const]
+
+private theorem next_det_iff {K : Type*} [Field K] {k t : ℕ} (hkt : k < t)
+    (s : ℕ → K) (c : Fin k → K) (hk : (Matrix.hankelFin k s).det ≠ 0)
+    (hz : ∀ i, i < t - 1 → residual s c i = 0) :
+    (Matrix.hankelFin t s).det ≠ 0 ↔ residual s c (t - 1) ≠ 0 := by
+  obtain ⟨d, rfl⟩ : ∃ d, t = k + (d + 1) := ⟨t - k - 1, by omega⟩
+  let H := hankelFin (k + (d + 1)) s
+  let U : Matrix (Fin (k + (d + 1))) (Fin (k + (d + 1))) K := fun i j => elimCol c j i
+  have hleft (i : Fin (k + (d + 1))) (j : Fin k) :
+      (H * U) i (Fin.castAdd (d + 1) j) = s (i.val + j.val) := by
+    change H i ⬝ᵥ elimCol c (Fin.castAdd (d + 1) j) = _
+    have hj : ¬ k ≤ (Fin.castAdd (d + 1) j).val := Nat.not_le_of_lt j.isLt
+    rw [elimCol, dite_eq_right hj, dotProduct_single_one]
+    rfl
+  have hright (i : Fin (k + (d + 1))) (j : Fin (d + 1)) :
+      (H * U) i (Fin.natAdd k j) = residual s c (i.val + j.val) := by
+    change H i ⬝ᵥ elimCol c (Fin.natAdd k j) = _
+    have hj : k ≤ (Fin.natAdd k j).val := by change k ≤ k + j.val; omega
+    rw [elimCol, dite_eq_left hj]
+    simp only [dotProduct_sub, correction, dotProduct_sum,
+      dotProduct_single, mul_one, H, hankelFin_apply, shiftIndex, Fin.val_natAdd,
+      Nat.add_sub_cancel_left, residual, Nat.add_assoc]
+    congr 2
+    omega
+  let C : Matrix (Fin (d + 1)) (Fin k) K := fun i j => s (k + i.val + j.val)
+  let D : Matrix (Fin (d + 1)) (Fin (d + 1)) K := fun i j => residual s c (k + i.val + j.val)
+  have he : (H * U).submatrix finSumFinEquiv finSumFinEquiv =
+      fromBlocks (hankelFin k s) 0 C D := by
+    ext (i | i) (j | j)
+    · exact hleft _ _
+    · change (H * U) (i.castAdd (d + 1)) (Fin.natAdd k j) = 0
+      rw [hright]
+      apply hz
+      change i.val + j.val < k + (d + 1) - 1
+      omega
+    · exact hleft _ _
+    · exact hright _ _
+  have hdet := congrArg Matrix.det he
+  rw [det_submatrix_equiv_self, det_mul, det_elim c, mul_one, det_fromBlocks_zero₁₂] at hdet
+  change H.det ≠ 0 ↔ _
+  rw [hdet, mul_ne_zero_iff_left hk]
+  simpa [D, Nat.add_assoc] using (residualBlock_det_iff (k := k) (d := d) (residual s c)
+    (by intro i hi; apply hz; omega))
+
+private def moment {K : Type*} [Zero K] {l : ℕ} (v : Fin l → K) (i : ℕ) : K :=
+  if h : i < l then v ⟨i, h⟩ else 0
+
+section Prefixes
+
+variable {K : Type*} [Field K] {n k : ℕ}
+
+omit [Field K] in
+private theorem hankel_congr_prefix {s t : ℕ → K} (h : ∀ a < 2 * k, s a = t a) :
+    Matrix.hankelFin k s = Matrix.hankelFin k t := by
+  ext i j
+  exact h (i.val + j.val) (by omega)
+
+private theorem residual_congr_prefix {s t : ℕ → K} (c : Fin k → K) (i : ℕ)
+    (h : ∀ a ≤ k + i, s a = t a) : residual s c i = residual t c i := by
+  unfold residual
+  rw [h _ le_rfl]
+  congr 1
+  exact Finset.sum_congr rfl fun j _ ↦ by rw [h (i + j.val) (by omega)]
+
+/-- The first `k` residual equations form one nonsingular Hankel system. -/
+private theorem unique_coeff (s : ℕ → K) (hd : (Matrix.hankelFin k s).det ≠ 0) :
+    ∃! c : Fin k → K, ∀ i < k, residual s c i = 0 := by
+  let A := Matrix.hankelFin k s
+  let b : Fin k → K := fun i ↦ s (k + i.val)
+  have hu : IsUnit A := A.isUnit_iff_isUnit_det.mpr (isUnit_iff_ne_zero.mpr hd)
+  have he (c : Fin k → K) : (∀ i < k, residual s c i = 0) ↔ A.mulVec c = b := by
+    constructor
+    · intro h
+      funext i
+      exact (sub_eq_zero.mp (h i.val i.isLt)).symm
+    · intro h i hi
+      exact sub_eq_zero.mpr (congrFun h ⟨i, hi⟩).symm
+  obtain ⟨c, hc⟩ := Matrix.mulVec_surjective_iff_isUnit.mpr hu b
+  exact ⟨c, (he c).mpr hc, fun d hd' ↦
+    Matrix.mulVec_injective_iff_isUnit.mpr hu (((he d).mp hd').trans hc.symm)⟩
+
+/-- Agreement propagates from `k` initial values across any finite run of equations. -/
+private theorem agree_until {s t : ℕ → K} {m : ℕ} (c : Fin k → K)
+    (h₀ : ∀ a < k, s a = t a) (hs : ∀ i < m, residual s c i = 0)
+    (ht : ∀ i < m, residual t c i = 0) : ∀ a < k + m, s a = t a := by
+  intro a
+  induction a using Nat.strong_induction_on with
+  | ind a ih =>
+    intro ha
+    by_cases h : a < k
+    · exact h₀ a h
+    · let i := a - k
+      have hi : i < m := by dsimp [i]; omega
+      have hai : k + i = a := by dsimp [i]; omega
+      have es := sub_eq_zero.mp (hs i hi)
+      have et := sub_eq_zero.mp (ht i hi)
+      rw [← hai, es, et]
+      exact Finset.sum_congr rfl fun j _ ↦ by rw [ih (i + j.val) (by omega) (by omega)]
+
+private abbrev Prefix (K : Type*) [Field K] (k : ℕ) :=
+  {w : Fin (2 * k) → K // (Matrix.hankelFin k (moment w)).det ≠ 0}
+
+private abbrev Fiber (K : Type*) [Field K] (n k : ℕ) :=
+  {v : Fin (2 * n) → K // (Matrix.hankelFin k (moment v)).det ≠ 0 ∧
+    ∃ c : Fin k → K, ∀ i, i < n → residual (moment v) c i = 0}
+
+private def takePrefix (hkn : k < n) (v : Fin (2 * n) → K) : Fin (2 * k) → K :=
+  fun a ↦ v ⟨a.val, by omega⟩
+
+private theorem moment_takePrefix (hkn : k < n) (v : Fin (2 * n) → K) (a : ℕ)
+    (ha : a < 2 * k) : moment (takePrefix hkn v) a = moment v a := by
+  simp [moment, takePrefix, ha, show a < 2 * n by omega]
+
+private def splitMoments (hkn : k < n) (v : Fiber K n k) : Prefix K k × (Fin (n - k) → K) :=
+  (⟨takePrefix hkn v.val, by
+    rw [hankel_congr_prefix (moment_takePrefix hkn v.val)]
+    exact v.property.1⟩, fun j ↦ v.val ⟨k + n + j.val, by omega⟩)
+
+private theorem splitMoments_injective (hkn : k < n) :
+    Function.Injective (splitMoments (K := K) hkn) := by
+  intro v w h
+  have hp : takePrefix hkn v.val = takePrefix hkn w.val := congrArg (fun x ↦ x.1.val) h
+  have ht : (splitMoments hkn v).2 = (splitMoments hkn w).2 := congrArg Prod.snd h
+  have hp' (a : ℕ) (ha : a < 2 * k) : moment v.val a = moment w.val a := by
+    rw [← moment_takePrefix hkn v.val a ha, hp, moment_takePrefix hkn w.val a ha]
+  obtain ⟨c, hc⟩ := v.property.2
+  obtain ⟨d, hd⟩ := w.property.2
+  obtain ⟨e, _, he⟩ := unique_coeff _ v.property.1
+  have hce := he c fun i hi ↦ hc i (by omega)
+  have hde := he d fun i hi ↦ by
+    rw [residual_congr_prefix d i (fun a ha ↦ hp' a (by omega))]
+    exact hd i (by omega)
+  have hcd : c = d := hce.trans hde.symm
+  rw [← hcd] at hd
+  have hrun := agree_until c (fun a ha ↦ hp' a (by omega)) hc hd
+  apply Subtype.ext
+  funext a
+  by_cases ha : a.val < k + n
+  · simpa [moment, a.isLt] using hrun a.val ha
+  · let j : Fin (n - k) := ⟨a.val - (k + n), by omega⟩
+    have hj : k + n + j.val = a.val := by dsimp [j]; omega
+    simpa [splitMoments, hj] using congrFun ht j
+
+private theorem splitMoments_surjective (hkn : k < n) :
+    Function.Surjective (splitMoments (K := K) hkn) := by
+  rintro ⟨w, tail⟩
+  obtain ⟨c, hc, _⟩ := unique_coeff _ w.property
+  let E : LinearRecurrence K := ⟨k, c⟩
+  let init : Fin k → K := fun i ↦ moment w.val i.val
+  let s := E.mkSol init
+  have hs (i : ℕ) : residual s c i = 0 := by
+    apply sub_eq_zero.mpr
+    simpa only [E, Nat.add_comm i k, mul_comm] using E.is_sol_mkSol init i
+  have h₀ (a : ℕ) (ha : a < k) : s a = moment w.val a :=
+    E.mkSol_eq_init init ⟨a, ha⟩
+  have hpre (a : ℕ) (ha : a < 2 * k) : s a = moment w.val a :=
+    agree_until c h₀ (fun i _ ↦ hs i) hc a (by omega)
+  let v : Fin (2 * n) → K := fun a ↦
+    if h : a.val < k + n then s a.val else tail ⟨a.val - (k + n), by omega⟩
+  have hv (a : ℕ) (ha : a < k + n) : moment v a = s a := by
+    simp [moment, v, show a < 2 * n by omega, ha]
+  have hvw (a : ℕ) (ha : a < 2 * k) : moment v a = moment w.val a :=
+    (hv a (by omega)).trans (hpre a ha)
+  have hdet : (Matrix.hankelFin k (moment v)).det ≠ 0 := by
+    rw [hankel_congr_prefix hvw]
+    exact w.property
+  have hrec (i : ℕ) (hi : i < n) : residual (moment v) c i = 0 := by
+    rw [residual_congr_prefix c i (fun a ha ↦ hv a (by omega)), hs]
+  refine ⟨⟨v, hdet, c, hrec⟩, Prod.ext ?_ ?_⟩
+  · apply Subtype.ext
+    funext a
+    simpa [moment, takePrefix, a.isLt, show a.val < 2 * n by omega, splitMoments] using
+      hvw a.val a.isLt
+  · funext j
+    change v ⟨k + n + j.val, _⟩ = tail j
+    simp [v, Nat.not_lt_of_ge (Nat.le_add_right (k + n) j.val)]
+
+private noncomputable def recurrenceEquiv (hkn : k < n) :
+    Fiber K n k ≃ Prefix K k × (Fin (n - k) → K) :=
+  Equiv.ofBijective (splitMoments hkn) ⟨splitMoments_injective hkn, splitMoments_surjective hkn⟩
+
+private theorem recurrence_fiber (K : Type*) [Field K] (n k : ℕ) (hkn : k < n) :
+    Nat.card {v : Fin (2 * n) → K // (Matrix.hankelFin k (moment v)).det ≠ 0 ∧
+      ∃ c : Fin k → K, ∀ i, i < n → residual (moment v) c i = 0} =
+      Nat.card {w : Fin (2 * k) → K // (Matrix.hankelFin k (moment w)).det ≠ 0} *
+        Nat.card K ^ (n - k) := by
+  simpa only [Nat.card_prod, Nat.card_fun, Nat.card_fin] using
+    Nat.card_congr (recurrenceEquiv (K := K) hkn)
+
+end Prefixes
+
+private def level {K : Type*} [Field K] (s : ℕ → K) (n k : ℕ) : Prop :=
+  (hankelFin k s).det ≠ 0 ∧ ∀ t, k < t → t ≤ n → (hankelFin t s).det = 0
+
+private theorem level_iff {K : Type*} [Field K]
+    (s : ℕ → K) {n k : ℕ} (hkn : k < n) : level s n k ↔
+      (hankelFin k s).det ≠ 0 ∧ ∃ c : Fin k → K, ∀ i, i < n → residual s c i = 0 := by
+  constructor
+  · rintro ⟨hk, hmax⟩
+    obtain ⟨c, hc, _⟩ := unique_coeff s hk
+    refine ⟨hk, c, ?_⟩
+    intro i
+    induction i using Nat.strong_induction_on with
+    | ind i ih =>
+      intro hin
+      by_cases hik : i < k
+      · exact hc i hik
+      · have hkt : k < i + 1 := by omega
+        have step := next_det_iff hkt s c hk (fun j hj ↦ ih j (by omega) (by omega))
+        by_contra hne
+        exact (step.mpr (by simpa using hne)) (hmax _ hkt (by omega))
+  · rintro ⟨hk, c, hc⟩
+    refine ⟨hk, ?_⟩
+    intro t hkt htn
+    have hlast : t - 1 < n := (Nat.sub_le_sub_right htn 1).trans_lt (Nat.sub_one_lt_of_lt hkn)
+    have step := next_det_iff hkt s c hk (fun j hj ↦ hc j (hj.trans hlast))
+    by_contra hne
+    exact (step.mp hne) (hc _ hlast)
+
+private theorem hankelFin_eq_iff {K : Type*} {n : ℕ} (hn : 0 < n) {s u : ℕ → K} :
+    Matrix.hankelFin n s = Matrix.hankelFin n u ↔ ∀ t < 2 * n - 1, s t = u t := by
+  constructor
+  · intro h t ht
+    let i : Fin n := ⟨min t (n - 1), by omega⟩
+    let j : Fin n := ⟨t - i.val, by dsimp [i]; omega⟩
+    have hij : i.val + j.val = t := by dsimp [i, j]; omega
+    simpa only [Matrix.hankelFin_apply, hij] using congrArg (fun A => A i j) h
+  · intro h
+    ext i j
+    exact h (i.val + j.val) (by have := i.isLt; have := j.isLt; omega)
+
+private theorem prefix_vs_matrix (K : Type*) [Field K] (n : ℕ) (hn : 0 < n)
+    (P : Matrix (Fin n) (Fin n) K → Prop) :
+    Nat.card {v : Fin (2 * n) → K // P (Matrix.hankelFin n (moment v))} =
+      Nat.card {A : Matrix (Fin n) (Fin n) K // (∃ s : ℕ → K, A = Matrix.hankelFin n s) ∧ P A} *
+        Nat.card K := by
+  let last : Fin (2 * n) := ⟨2 * n - 1, by omega⟩
+  rw [← Nat.card_prod]
+  apply Nat.card_eq_of_bijective (fun v =>
+    (⟨Matrix.hankelFin n (moment v.val), ⟨moment v.val, rfl⟩, v.property⟩, v.val last))
+  constructor
+  · intro v w h
+    apply Subtype.ext
+    funext t
+    by_cases ht : t.val < 2 * n - 1
+    · have hm : Matrix.hankelFin n (moment v.val) = Matrix.hankelFin n (moment w.val) :=
+        congrArg (fun p => p.1.val) h
+      have he := (hankelFin_eq_iff hn).mp hm t ht
+      simpa [moment, t.isLt] using he
+    · have e : t = last := Fin.ext (by dsimp [last]; omega)
+      exact e ▸ congrArg Prod.snd h
+  · rintro ⟨⟨A, ⟨s, rfl⟩, hP⟩, x⟩
+    let v (t : Fin (2 * n)) : K := if t.val < 2 * n - 1 then s t.val else x
+    have he : Matrix.hankelFin n (moment v) = Matrix.hankelFin n s := by
+      apply (hankelFin_eq_iff hn).mpr
+      intro t ht
+      simp [moment, v, ht, show t < 2 * n by omega]
+    refine ⟨⟨v, he.symm ▸ hP⟩, Prod.ext (Subtype.ext he) ?_⟩
+    simp [v, last]
+
+private theorem total_hankel (K : Type*) [Field K] [Finite K] (n : ℕ) (hn : 0 < n) :
+    Nat.card {A : Matrix (Fin n) (Fin n) K // ∃ s : ℕ → K, A = Matrix.hankelFin n s} =
+      Nat.card K ^ (2 * n - 1) := by
+  have h := prefix_vs_matrix K n hn (fun _ => True)
+  simp only [Nat.card_subtype_true, Nat.card_fun, Nat.card_fin, and_true] at h
+  have e : 2 * n = (2 * n - 1) + 1 := by omega
+  apply Nat.eq_of_mul_eq_mul_right (Nat.card_pos (α := K))
+  exact h.symm.trans (by conv_lhs => rw [e, pow_succ])
+
+private theorem prefix_sum (K : Type*) [Field K] [Finite K] (n : ℕ) :
+    Nat.card K ^ (2 * n) = ∑ k ∈ Finset.range (n + 1),
+      Nat.card (Prefix K k) * Nat.card K ^ (n - k) := by
+  classical
+  let M := Fin (2 * n) → K
+  let good (v : M) (k : ℕ) := (hankelFin k (moment v)).det ≠ 0
+  let last (v : M) : Fin (n + 1) :=
+    ⟨Nat.findGreatest (good v) n, Nat.lt_succ_of_le (Nat.findGreatest_le _)⟩
+  have hlast (v : M) (k : Fin (n + 1)) : last v = k ↔ level (moment v) n k := by
+    have h₀ : good v 0 := by simp [good]
+    have hl : good v (last v) := Nat.findGreatest_spec (Nat.zero_le n) h₀
+    constructor
+    · rintro rfl
+      exact ⟨hl, fun t ht htn => not_not.mp (Nat.findGreatest_is_greatest ht htn)⟩
+    · rintro ⟨hk, ht⟩
+      have hle : k.val ≤ (last v).val := Nat.le_findGreatest (Nat.le_of_lt_succ k.isLt) hk
+      apply Fin.ext
+      by_contra! h
+      exact hl (ht _ (by omega) (Nat.findGreatest_le _))
+  have hf (k : Fin (n + 1)) : Nat.card {v : M // last v = k} =
+      Nat.card (Prefix K k) * Nat.card K ^ (n - k) := by
+    rw [Nat.card_congr (Equiv.subtypeEquivRight fun v : M => hlast v k)]
+    by_cases hk : k.val = n
+    · rw [hk, Nat.sub_self, pow_zero, mul_one]
+      apply Nat.card_congr (Equiv.subtypeEquivRight _)
+      intro v
+      exact ⟨And.left, fun h => ⟨h, fun t ht htn => False.elim (by omega)⟩⟩
+    · have hkn : k.val < n := by omega
+      rw [Nat.card_congr (Equiv.subtypeEquivRight fun v : M => level_iff (moment v) hkn)]
+      exact recurrence_fiber K n k hkn
+  calc
+    Nat.card K ^ (2 * n) = Nat.card M := by simp [M, Nat.card_fun]
+    _ = Nat.card (Σ k : Fin (n + 1), {v : M // last v = k}) :=
+      Nat.card_congr (Equiv.sigmaFiberEquiv last).symm
+    _ = _ := by
+      rw [Nat.card_sigma]
+      simp_rw [hf]
+      exact Fin.sum_univ_eq_sum_range (fun k => Nat.card (Prefix K k) * Nat.card K ^ (n - k)) _
+
+/-- Multiplying the sum at `n` by `q` cancels every proper-prefix contribution at `n + 1`. -/
+private theorem prefix_card_succ (K : Type*) [Field K] [Finite K] (n : ℕ) :
+    Nat.card (Prefix K (n + 1)) = Nat.card K ^ (2 * n) * (Nat.card K - 1) * Nat.card K := by
+  let q := Nat.card K
+  have hn := prefix_sum K n
+  have hs := prefix_sum K (n + 1)
+  change q ^ (2 * n) = _ at hn
+  change q ^ (2 * (n + 1)) = _ at hs
+  rw [Finset.sum_range_succ, Nat.sub_self, pow_zero, mul_one] at hs
+  have hsum : (∑ k ∈ Finset.range (n + 1), Nat.card (Prefix K k) * q ^ (n + 1 - k)) =
+      q ^ (2 * n) * q := by
+    rw [hn, Finset.sum_mul]
+    apply Finset.sum_congr rfl
+    intro k hk
+    have hle := Finset.mem_range.mp hk
+    rw [show n + 1 - k = n - k + 1 by omega, pow_succ, mul_assoc]
+  rw [hsum, show 2 * (n + 1) = 2 * n + 1 + 1 by omega, pow_succ, pow_succ] at hs
+  have hq : 1 ≤ q := Nat.card_pos (α := K)
+  have h : q ^ (2 * n) * q * q = q ^ (2 * n) * q + q ^ (2 * n) * (q - 1) * q := by
+    conv_lhs => rhs; rw [show q = (q - 1) + 1 by omega]
+    ring
+  exact Nat.add_left_cancel (hs.symm.trans h)
+
+end Matrix.HankelCount
+
+namespace Matrix
+
+/-- **Nonsingular Hankel matrices over a finite field.** For $n \ge 1$, a finite field of
+order $q$ has $q^{2n-1}$ distinct $n\times n$ Hankel matrices, of which exactly
+$q^{2n-2}(q-1)$ are nonsingular. Thus a uniformly chosen Hankel matrix is nonsingular with
+probability $1-1/q$. The counts are of matrices, not of infinite generating sequences.
+
+Source: M. García-Armas, S. R. Ghorpade and S. Ram, *Relatively Prime Polynomials and
+Nonsingular Hankel Matrices over Finite Fields*, Journal of Combinatorial Theory, Series A
+118 (2011), 819–828, [DOI](https://doi.org/10.1016/j.jcta.2010.11.005), read in
+[arXiv:1011.1760v1](https://arxiv.org/pdf/1011.1760v1), §1, (2), and §2, p. 2;
+§5, Theorem 5.1, (9), p. 6, and Corollary 5.4, p. 8. In §1, p. 1, they attribute the
+Toeplitz probability to Kaltofen and Lobo [8] and trace the Hankel result to Daykin [3]. -/
+public theorem natCard_nonsingular_hankel {K : Type*} [Field K] [Finite K] {n : ℕ} (hn : 0 < n) :
+    Nat.card {A : Matrix (Fin n) (Fin n) K // ∃ s : ℕ → K, A = hankelFin n s} =
+        Nat.card K ^ (2 * n - 1) ∧
+      Nat.card {A : Matrix (Fin n) (Fin n) K // (∃ s : ℕ → K, A = hankelFin n s) ∧ A.det ≠ 0} =
+        Nat.card K ^ (2 * n - 2) * (Nat.card K - 1) := by
+  refine ⟨HankelCount.total_hankel K n hn, ?_⟩
+  obtain ⟨d, rfl⟩ : ∃ d, n = d + 1 := ⟨n - 1, by omega⟩
+  have e := HankelCount.prefix_vs_matrix K (d + 1) (by omega) (fun A => A.det ≠ 0)
+  apply Nat.eq_of_mul_eq_mul_right (Nat.card_pos (α := K))
+  rw [← e, show 2 * (d + 1) - 2 = 2 * d by omega]
+  exact HankelCount.prefix_card_succ K d
+
+end Matrix
