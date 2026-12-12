@@ -26,6 +26,20 @@ positive semidefinite order. The number of equations is independent of the lift 
 
 namespace Matrix
 
+/-- If `Z` and `X` are positive semidefinite real square matrices on the same finite index
+set, then `tr(ZX) ≥ 0`. The matrices need not commute.
+
+Sources: L. Vandenberghe and S. Boyd, *Semidefinite Programming*, SIAM Review 38 (1996),
+§3.1, duality gap (32), https://doi.org/10.1137/1038003. -/
+theorem PosSemidef.trace_mul_nonneg {ι : Type*} [Fintype ι] {Z X : Matrix ι ι ℝ}
+    (hZ : Z.PosSemidef) (hX : X.PosSemidef) : 0 ≤ (Z * X).trace := by
+  obtain ⟨m, v, rfl⟩ := posSemidef_iff_eq_sum_vecMulVec.mp hX
+  rw [Matrix.mul_sum, trace_sum]
+  apply Finset.sum_nonneg
+  intro i _
+  rw [mul_vecMulVec, trace_vecMulVec, star_trivial, dotProduct_comm]
+  simpa only [star_trivial] using hZ.dotProduct_mulVec_nonneg (v i)
+
 /-- For real quadratic equation matrices `Qᵢ`, a matrix of inequalities `B`, a normalization
 vector `e` and a real square matrix `X`, the lifted constraints are: `X` is positive
 semidefinite, `tr(QᵢX) = 0` for each equation, `eᵀXe = 1`, and both `BXe` and `BXBᵀ` are
@@ -104,12 +118,7 @@ theorem QuadraticLiftFeasible.dualValue_nonpos {ι ρ σ : Type*} [Fintype ι] [
         Matrix.mul_assoc T (B * X) Bᵀ]
     rw [hcycle]
     exact Finset.sum_nonneg fun j _ => Finset.sum_nonneg fun k _ => mul_nonneg (hT j k) (hbb k j)
-  have hcone : 0 ≤ (Z * X).trace := by
-    obtain ⟨m, v, rfl⟩ := posSemidef_iff_eq_sum_vecMulVec.mp hZ
-    rw [Finset.sum_mul, trace_sum]
-    apply Finset.sum_nonneg
-    intro i _
-    simpa only [pair, star_trivial] using hpsd.dotProduct_mulVec_nonneg (v i)
+  have hcone := hZ.trace_mul_nonneg hpsd
   have ht := congrArg (fun M : Matrix ι ι ℝ => (M * X).trace) hcert
   simp only [add_mul, trace_add, Finset.sum_mul, trace_sum, smul_mul, trace_smul, smul_eq_mul,
     hq, mul_zero, Finset.sum_const_zero, add_zero, pair, hcross, he, mul_one, zero_mul,
