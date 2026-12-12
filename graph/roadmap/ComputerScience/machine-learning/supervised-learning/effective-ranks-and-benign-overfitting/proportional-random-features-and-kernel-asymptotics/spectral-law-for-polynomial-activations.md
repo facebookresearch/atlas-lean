@@ -1,7 +1,7 @@
 # Limiting spectral law of nonlinear random-feature matrices with polynomial activations
 
 In the setting of the [expected spectral moments](expected-spectral-moments-for-polynomial-activations.md), with a
-polynomial activation $f$ of degree $K = O(\log n_1 / \log \log n_1)$ and zero Gaussian mean, put
+fixed polynomial activation $f$, not depending on $n_1$, with zero Gaussian mean, put
 
 $$\mathfrak m_q = \sum_{I_i, I_j = 0}^{q} \sum_{b=0}^{I_i + I_j + 1} \mathcal{A}(q, I_i, I_j, b)\, \theta_1(f)^b\,
 \theta_2(f)^{q-b}\, \psi^{I_i + 1 - q}\, \phi^{I_j} \qquad (q \ge 1).$$
@@ -37,8 +37,10 @@ source deduces it from the asymptotic count of unlabelled cactus graphs of Ford 
 Carleman's condition, uniqueness and compact support. Second, the fixed-point equation: writing $-G(z) = \frac1z +
 \sum_{q \ge 1} \mathfrak m_q z^{-q-1}$ near infinity, the generating function $H$ of the cactus counts satisfies a
 recursion obtained by fixing a vertex and the cycle through it, which gives the equation with
-$-z G(z) = 1 - \psi + \psi H(z)$ and $-z \tilde G(z) = 1 - \phi + \phi H(z)$. The weak convergence combines the
-expected moments with their concentration.
+$-z G(z) = 1 - \psi + \psi H(z)$ and $-z \tilde G(z) = 1 - \phi + \phi H(z)$. The almost sure weak convergence
+combines the expected moments with their concentration: Lemma 3.10 states only convergence in probability, but its
+bound $\operatorname{Var} m_q = O(n_1^{-2})$ is summable, so Chebyshev's inequality and the Borel–Cantelli lemma give
+$m_q - \mathbb E m_q \to 0$ almost surely for each $q$, and the moments then determine the limit.
 
 ## Sources
 

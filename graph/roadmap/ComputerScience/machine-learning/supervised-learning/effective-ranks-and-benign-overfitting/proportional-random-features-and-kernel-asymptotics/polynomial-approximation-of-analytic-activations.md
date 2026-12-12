@@ -34,7 +34,9 @@ A good expansion adds pages for the Taylor bound
 $\sup_{x \in [-A, A]} |(f(x) - a_{k-1}) - P_{k-1}(x)| \le C_f A^{(1 + c_f) k} / k!$, the resulting bound
 $\rho(E) \le C_f \sqrt m\, (\log n_1)^{k(\frac12 + \delta_1)(1 + c_f)} / k!$ on the event that every entry of
 $W X / \sqrt{n_0}$ is at most $(\log n_1)^{1/2 + \delta_1}$ in absolute value, the tail bound for that event, and the
-rank inequality that lets the constant shift $a_k$ change $Y$ only by a rank-one matrix.
+rank inequality that lets the constant shift $a_k$ change $Y$ only by a rank-one matrix. The Taylor bound (4.2) is
+stated for $(f - a_{k-1}) - P_{k-1}$, while $E$ uses $Y^{(a_{k-1})} - Y_k$; the difference is the term
+$f^{(k)}(0) (x^k - k!!) / k!$, which obeys the same bound up to a constant factor.
 
 ## Sources
 

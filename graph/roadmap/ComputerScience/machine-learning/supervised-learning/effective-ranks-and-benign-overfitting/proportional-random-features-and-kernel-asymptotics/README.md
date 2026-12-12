@@ -12,6 +12,7 @@ Precise high-dimensional asymptotics for random-features ridge regression and ke
 - [Expected spectral moments of nonlinear random-feature matrices with polynomial activations](expected-spectral-moments-for-polynomial-activations.md)
 - [Concentration of spectral moments of nonlinear random-feature matrices](concentration-of-spectral-moments-for-polynomial-activations.md)
 - [Limiting spectral law of nonlinear random-feature matrices with polynomial activations](spectral-law-for-polynomial-activations.md)
+- [Limiting spectral law for polynomial activations of growing degree](spectral-law-for-polynomial-activations-of-growing-degree.md)
 - [Polynomial approximation of analytic activations in nonlinear random-feature matrices](polynomial-approximation-of-analytic-activations.md)
 - [Universality of the Gaussian equivalence principle for random features](gaussian-equivalence-principle-universality.md)
 - [Mei–Montanari proportional-limit risk for nonlinear Gaussian-process targets](mei-montanari-nonlinear-target-risk-asymptotics.md)
