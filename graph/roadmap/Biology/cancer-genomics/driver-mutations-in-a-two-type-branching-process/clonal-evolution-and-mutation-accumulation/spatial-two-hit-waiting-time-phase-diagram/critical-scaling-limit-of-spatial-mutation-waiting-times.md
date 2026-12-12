@@ -1,22 +1,26 @@
 # Critical scaling limit of spatial mutation waiting times
 
-**Model.** On the $d$-dimensional torus of volume $N$, type-$(i-1)$ points acquire an $i$-th mutation as a space–time Poisson process of rate $\mu_i$ per unit volume, and every mutation spreads as a ball of radius growing at speed $\alpha$, overtaking points of lower type. Let $\sigma_k$ be the first time some point has type $k$. For $c_1, \dots, c_k > 0$, let $Z_{d,k}(c_1, \dots, c_k)$ denote the same waiting time for the process on the unit torus $[0,1]^d$ with speed $1$ and rates $c_1, \dots, c_k$; let $\gamma_d$ be the volume of the unit ball.
+**Model.** Let $d \ge 1$ and $k \ge 1$, let $L > 0$, and let $\mathbb{T}_L^d = (\mathbb{R}/L\mathbb{Z})^d$ be the flat torus of side $L$ and volume $L^d$, with its Euclidean distance $|x - y|$. For $i = 1, \dots, k$, the opportunities for an $i$-th mutation are the points of a Poisson point process $\Pi_i$ on $\mathbb{T}_L^d \times [0, \infty)$ of rate $\mu_i > 0$ per unit volume and unit time, the processes $\Pi_1, \dots, \Pi_k$ being independent. At time $0$ every site has type $0$. A point $(y, s)$ of $\Pi_i$ at a site $y$ of type at least $i - 1$ at time $s$ starts a mutant region that grows at speed $\alpha > 0$: at each time $t \ge s$ it is the closed ball of radius $\alpha (t - s)$ around $y$, and its sites have type at least $i$. A site has type at least $i$ at time $t$ exactly when such a ball, from a point of $\Pi_i$, contains it. The waiting time $\sigma_k \in [0, \infty]$ for $k$ mutations is the first time some site has type $k$: the infimum of the times $s$ of the points $(y, s)$ of $\Pi_k$ with $y$ of type at least $k - 1$ at time $s$, and $\infty$ when there is none. For $c_1, \dots, c_k > 0$, $Z_{d,k}(c_1, \dots, c_k)$ denotes this waiting time for the model on the unit torus $\mathbb{T}_1^d$ with speed $1$ and rates $c_1, \dots, c_k$.
 
-**Theorem (critical regime).** Fix $k \ge 2$. If $\mu_iN^{(d+1)/d}/\alpha \to c_i \in (0,\infty)$ for every $i \le k$, then
+**Theorem (critical regime).** Let $d \ge 1$, $k \ge 2$ and $c_1, \dots, c_k > 0$. For each $n$, let $N_n > 0$, $\alpha_n > 0$ and $\mu_{n,1}, \dots, \mu_{n,k} > 0$, and let $\sigma_k^{(n)}$ be the waiting time for $k$ mutations of the model on the torus of side $N_n^{1/d}$, of volume $N_n$, with speed $\alpha_n$ and rates $\mu_{n,1}, \dots, \mu_{n,k}$, under a probability measure that may depend on $n$. If $N_n \to \infty$ and
 
-$$\frac{\alpha\,\sigma_k}{N^{1/d}} \Rightarrow Z_{d,k}(c_1, \dots, c_k).$$
+$$
+\frac{\mu_{n,i} N_n^{(d+1)/d}}{\alpha_n} \to c_i \qquad \text{for every } i \le k ,
+$$
 
-For $k = 2$, if $\mu_1N^{(d+1)/d}/\alpha \to c_1$ and $\mu_2\alpha^d/(N\mu_1)^{d+1} \to c_2$, then $\alpha\sigma_2/N^{1/d} \Rightarrow Z_{d,2}(c_1, c_2c_1^{d+1})$. In this regime the arrival of a mutation, its spread over a macroscopic fraction of the space, and the next arrival all occur on the same time scale, so the limit is a nondegenerate law that depends on the full geometry of overlapping balls.
+then the rescaled waiting times converge in distribution, as random variables with values in $[0, \infty]$,
 
-**Proposition (bounds on the limit law).** With $W_1, \dots, W_k$ independent and $W_i \sim \mathrm{Exp}(c_i)$,
+$$
+\frac{\alpha_n\,\sigma_k^{(n)}}{N_n^{1/d}} \Rightarrow Z_{d,k}(c_1, \dots, c_k) ;
+$$
 
-$$\sum_{i=1}^kW_i \preceq Z_{d,k}(c_1, \dots, c_k) \preceq \frac{(k-1)\sqrt{d}}{2} + \sum_{i=1}^kW_i$$
+in particular each of them, and the limit, is almost everywhere measurable.
 
-in the stochastic order.
+## Remarks
 
-**Proposition (small-time behavior).** For all $d, k \ge 1$ and $c_1, \dots, c_k > 0$,
+The source's claims beyond the statement above. Foo, Leder and Schweinsberg, Section 3, Case 3: "In this case the time at which the first mutation appears, the time at which the regions with one mutation spread to a significant fraction of the space, the time at which a second mutation appears, the time at which the regions with two mutations spread to a significant fraction of the space, and the time at which a third mutation appears are all the same order of magnitude." and "We have $N\mu\sigma_k \Rightarrow X$, (7) where $X$ is a nondegenerate random variable." There Section 3 takes $k \ge 3$ and $\mu_i = \mu$ for every $i$. The source is an unrefereed preprint, and the first passage is a heuristic.
 
-$$\lim_{t \to 0}t^{-((k-1)d+k)}\,\mathbb{P}\big(Z_{d,k}(c_1, \dots, c_k) \le t\big) = \frac{(d!)^{k-1}\gamma_d^{k-1}c_1\cdots c_k}{((k-1)d+k)!}.$$
+The source's Corollary 13, the case $k = 2$ with $\mu_1 N^{(d+1)/d}/\alpha \to c_1$ and $\mu_2 \alpha^d/(N\mu_1)^{d+1} \to c_2$, in which $\alpha\sigma_2/N^{1/d} \Rightarrow Z_{d,2}(c_1, c_2c_1^{d+1})$, is [the critical scaling limit for two mutations](../../tendsto-in-distribution-waiting-time-two.md). Its Proposition 14, $\sum_{i=1}^k W_i \preceq Z_{d,k}(c_1, \dots, c_k) \preceq (k-1)\sqrt{d}/2 + \sum_{i=1}^k W_i$ in the stochastic order for independent $W_i \sim \mathrm{Exp}(c_i)$, is [the stochastic bounds on the unit-torus waiting time](../../waiting-time-stochastic-bounds.md). Its Proposition 15, $t^{-((k-1)d+k)}\,\mathbb{P}(Z_{d,k}(c_1, \dots, c_k) \le t) \to (d!)^{k-1}\gamma_d^{k-1}c_1\cdots c_k/((k-1)d+k)!$ as $t \to 0$ with $t > 0$, with $\gamma_d$ the volume of the unit ball of $\mathbb{R}^d$, is [the small-time asymptotics of the unit-torus waiting time](../../tendsto-waiting-time-cdf-div-pow.md).
 
 ## Expansion
 

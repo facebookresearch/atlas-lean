@@ -617,7 +617,6 @@ Discrete-time branching models of a tumour that acquires one additional driver m
 
 ## Critical scaling limit of spatial mutation waiting times
 
-- [Critical scaling limit of the waiting time for `k` mutations](tendsto-in-distribution-waiting-time-cri.md)
 - [Critical scaling limit of the waiting time for two mutations](tendsto-in-distribution-waiting-time-two.md)
 - [Stochastic bounds on the unit-torus waiting time](waiting-time-stochastic-bounds.md)
 - [Small-time asymptotics of the unit-torus waiting time](tendsto-waiting-time-cdf-div-pow.md)
