@@ -55,3 +55,25 @@ example (U : Set (ℝ × ℝ)) (ρ : ℝ × ℝ → ℝ) :
 example : (2 : ℝ) / 10 / 3 = (2 / 10 / 2) * Real.log (1 / Real.exp (-(2 / 3 : ℝ))) := by
   convert (linearResponse 1 1).leadingOrder_energySpeedAccuracy
     (ε₀ := 1) (κ := 2) (by norm_num) (by norm_num) using 1 <;> norm_num [linearResponse]
+
+open scoped NNReal
+
+-- A measurable event read from the current state cannot already reveal a nontrivial event
+-- of the *joint* future increment path (in particular, at time zero).
+example {Ω : Type*} [mΩ : MeasurableSpace Ω] (μ : Measure Ω) (𝓕 : Filtration ℝ≥0 mΩ)
+    (p : Model) (Bₐ Bₘ : ℝ≥0 → Ω → ℝ) (X : ℝ≥0 → Ω → ℝ × ℝ) (t : ℝ≥0)
+    {A : Set (ℝ × ℝ)} (hA : MeasurableSet A) {E : Set (ℝ≥0 → ℝ × ℝ)} (hE : MeasurableSet E)
+    (hprob : μ (X t ⁻¹' A) ≠ μ (X t ⁻¹' A) * μ (X t ⁻¹' A))
+    (hreveal : X t ⁻¹' A = (fun ω u ↦ (Bₐ (t + u) ω - Bₐ t ω, Bₘ (t + u) ω - Bₘ t ω)) ⁻¹' E) :
+    ¬ p.IsLangevinSolution μ 𝓕 Bₐ Bₘ X := by
+  rintro ⟨_, _, _, hX, _, _, hind, _⟩
+  have hi := (ProbabilityTheory.Indep_iff _ _ μ).mp (hind t) _ _ (hX t hA) ⟨E, hE, rfl⟩
+  rw [← hreveal, Set.inter_self] at hi
+  exact hprob hi
+
+-- Even a positive-volume region cannot support a classical density evolution if its interior
+-- is empty: the spatial PDE cannot be satisfied by an empty quantifier.
+example (p : Model) {U : Set (ℝ × ℝ)} (hmass : volume U ≠ 0) (hempty : interior U = ∅)
+    (P : ℝ → ℝ × ℝ → ℝ) : ¬ p.IsDensityEvolution U P := by
+  intro h
+  exact hmass (by simpa [hempty] using h.1)
