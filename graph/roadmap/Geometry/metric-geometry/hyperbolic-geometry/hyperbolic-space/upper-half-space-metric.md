@@ -6,4 +6,4 @@ $$
 g_{(u,h)}(v,w)=\frac{\langle v,w\rangle}{h^2}.
 $$
 
-Source: Bruno Martelli, [*An Introduction to Geometric Topology*](https://arxiv.org/pdf/1610.02592v1#page=59), §2.1.8, Proposition 2.1.22.
+Source: Bruno Martelli, [*An Introduction to Geometric Topology*](https://people.dm.unipi.it/martelli/Geometric_topology.pdf#page=62), version 4 (September 2025), §2.1.8, Proposition 2.1.23, p. 54.

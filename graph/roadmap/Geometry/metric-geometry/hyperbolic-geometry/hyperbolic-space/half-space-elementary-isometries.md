@@ -6,7 +6,7 @@ In the upper half-space model of dimension $n\ge 2$, write a point as $x=(u,h)$,
 - A dilation $x\mapsto\lambda x$ about the origin, for any $\lambda>0$.
 - Inversion in any Euclidean sphere perpendicular to the boundary plane: for a sphere of radius $r>0$ with centre $a$ on that plane, the map is $x\mapsto a+r^2(x-a)/\|x-a\|^2$, with the Euclidean norm.
 
-Source: Bruno Martelli, [*An Introduction to Geometric Topology*](https://arxiv.org/pdf/1610.02592v1#page=62), §2.1.10, Proposition 2.1.26; §2.1.7, Definition 2.1.19, for the inversion formula.
+Source: Bruno Martelli, [*An Introduction to Geometric Topology*](https://people.dm.unipi.it/martelli/Geometric_topology.pdf#page=64), version 4 (September 2025), §2.1.10, Proposition 2.1.27, p. 56; §2.1.7, Definition 2.1.19, p. 52, for the inversion formula.
 
 ## Depends on
 
