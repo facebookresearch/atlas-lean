@@ -33,7 +33,7 @@ says that a pair `(u, s)` solves this initial value problem on `[0, ∞)`.
   regression identifies only `γ̃`; and `β = γ / γ̃`.
 * `splicing_labelling`: the pulse solutions (labelled species starting from zero, transcription
   rate `ρ α`) and the chase solutions (no labelled synthesis), and, for a pulse of duration
-  `t > 0` with `ρ = 1`, the transcription rate `α = β u_l / (1 - e^{-βt})` and the unspliced
+  `t ≠ 0` with `ρ = 1`, the transcription rate `α = β u_l / (1 - e^{-βt})` and the unspliced
   velocity `α - β u = β u_l / (1 - e^{-βt}) - β u`.
 
 ## References
