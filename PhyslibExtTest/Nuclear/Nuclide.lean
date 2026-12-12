@@ -48,7 +48,7 @@ example : carbon12.IsDistinctIsotopeOf carbon13 := by
 
 example : carbon12.atomicNumber = carbon13.atomicNumber ∧
     carbon12.massNumber ≠ carbon13.massNumber :=
-  (Nuclide.isDistinctIsotopeOf_iff_atomicNumber_eq_massNumber_ne carbon12 carbon13).mp (by
+  (Nuclide.isDistinctIsotopeOf_iff_atomicNumber_eq_and_massNumber_ne carbon12 carbon13).mp (by
     norm_num [carbon12, carbon13, Nuclide.IsDistinctIsotopeOf])
 
 end PhyslibExt.Nuclear.Nuclide.Test
