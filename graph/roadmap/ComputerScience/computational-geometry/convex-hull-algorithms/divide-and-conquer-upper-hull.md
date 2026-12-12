@@ -13,7 +13,7 @@ Write $\mathrm{Orient}(p, q, r)$ for twice the signed area of the triangle $p, q
 Statement prerequisites:
 
 - [Convex hull of a finite planar point set](convex-hull-of-a-finite-planar-point-set.md)
-- [Direction of three points](../orientation-and-segment-intersection-tests/direction.md)
+- [Planar Turn](planar-turn.md)
 
 ## Remarks
 
