@@ -4,6 +4,7 @@ Arithmetic of polynomials in one indeterminate: coefficients and monomials, degr
 
 - [Critical values of polynomials](critical-values-of-polynomials/README.md)
 - [A polynomial annihilating a matrix family for all positive parameters annihilates its constant term](aeval-eq-zero-of-forall-pos-aeval-sum-po.md)
+- [Scaling the roots of a polynomial](scaling-the-roots-of-a-polynomial/README.md)
 - [Composition of rational functions preserves coprimality and a nonzero Wronskian](is-coprime-and-wronskian-ne-zero-comp-of.md)
 - [No pair of polynomial-ring identifications swaps a variable and its power](false-of-apply-eq-x-pow-of-apply-eq-x.md)
 - [Polynomials in one variable over a semiring](polynomial-ring.md)
