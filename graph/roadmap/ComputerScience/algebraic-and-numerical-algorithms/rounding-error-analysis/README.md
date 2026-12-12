@@ -47,9 +47,17 @@ A sum of $n$ rounded products is accurate to $\gamma_n = nu/(1 - nu)$ relative t
 ## Compensated summation and iterative refinement
 
 - [Mixed-precision iterative refinement: error recursion and limiting accuracy](mixed-precision-iterative-refinement-convergence-contract.md)
-- [Accurate summation and dot product (Sum2 / Dot2 / DotK)](accurate-summation-and-dot-product.md)
+- [Floating-point summation error bound in any order](floating-point-summation-error-bound-in-any-order.md)
+- [Sum2: summation as if in twice the working precision](sum2-summation-as-if-in-twice-the-working-precision.md)
+- [Dot2: dot product as if in twice the working precision](dot2-dot-product-as-if-in-twice-the-working-precision.md)
+- [DotK: dot product as if in K-fold working precision](dotk-dot-product-as-if-in-k-fold-working-precision.md)
 - [Kahan compensated summation error bound](kahan-compensated-summation-error-bound.md)
 - [Pairwise (tree) summation and reduction-order contracts](pairwise-summation-and-reduction-order-contracts.md)
+
+Sum2, Dot2 and DotK are the accurate summation and dot-product algorithms of Ogita, Rump and Oishi, each with its exact
+error bound, in binary floating-point arithmetic with round-to-nearest, no overflow, and the underflow conventions of the
+source. "As if computed in $K$-fold precision" describes the form of these bounds; it does not mean bitwise agreement with
+a higher-precision computation.
 
 ## Probabilistic error analysis
 
