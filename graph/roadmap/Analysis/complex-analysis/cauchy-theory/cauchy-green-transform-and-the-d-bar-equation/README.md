@@ -16,6 +16,7 @@
 
 - [The Cauchy–Pompeiu formula at the origin](integral-inv-mul-bar-deriv.md)
 - [The Cauchy–Pompeiu formula](cauchy-green-transform-bar-deriv.md)
+- [The Cauchy–Pompeiu formula on the winding-one region](the-cauchy-pompeiu-formula-on-the-winding-one-region.md)
 
 ## Solving the `∂̄`-equation
 
