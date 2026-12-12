@@ -2605,6 +2605,7 @@
   "WantedExt/RepresentationTheory/TateShapiroWanted": {"to": "RepresentationTheory/group-cohomology", "title": "Profinite group cohomology"},
   "WantedExt/StatisticalMechanics/MicrocanonicalLawWanted": {"to": "StatisticalMechanics/spin-models", "title": "Lattice spin models"},
   "WantedExt/StatisticalMechanics/MonotoneTrialCDFsWanted": {"to": "StatisticalMechanics/spin-glasses", "title": "Random perceptrons"},
+  "WantedExt/StatisticalMechanics/NishimoriIdentityWanted": {"to": "StatisticalMechanics/spin-glasses", "title": "Approximate message passing, adaptive interpolation, and Bayes-optimal inference", "folder": "amp-and-bayes-optimal-inference"},
   "WantedExt/StatisticalMechanics/PinnedIsingContractedFKWanted": {"to": "StatisticalMechanics/correlation-inequalities", "title": "Pinned Ising conditionals and the contracted FK law"},
   "WantedExt/StatisticalMechanics/RuellePairPotentialWanted": {"to": "StatisticalMechanics/ensembles-and-thermodynamic-limit", "title": "Ruelle's thermodynamic limit and pressure"},
   "WantedExt/StatisticalMechanics/SKHighTemperatureWanted": {"to": "StatisticalMechanics/spin-glasses", "title": "Sherrington–Kirkpatrick model"},

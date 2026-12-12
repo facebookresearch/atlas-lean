@@ -36,12 +36,14 @@ $$
 
 Because $X^*$ and $X^{(1)}$ are exchangeable given $Y$, Bayes-optimal inference operates on the *Nishimori line*, where signal–replica overlaps have the exact same joint moments as replica–replica overlaps; combined with side-channel perturbation and overlap concentration (as in Barbier–Macris adaptive interpolation), this symmetry enables replica-symmetric free-entropy proofs.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [The conditional distribution kernel is a regular conditional distribution](../../../Probability/foundations/regular-conditional-distributions/cond-distrib-is-regular-conditional-dist.md): regular conditional distribution kernel $P_{X \mid Y}$
 - [The conditional mean minimizes the expected squared error](../../../Probability/foundations/conditional-expectation-as-the-best-predictor/integral-sq-sub-cond-exp-le.md): conditional expectation as the minimum mean-square-error predictor
 
-## Proof depends on
+Proof prerequisites:
 
 - [The conditional distribution kernel is a regular conditional distribution](../../../Probability/foundations/regular-conditional-distributions/cond-distrib-is-regular-conditional-dist.md): disintegration of the joint law of $(Y, X^*, X^{(1)}, \dots, X^{(k)})$ into the marginal law of $Y$ times $P_{X \mid Y}^{\otimes (k+1)}$
 - [The conditional mean minimizes the expected squared error](../../../Probability/foundations/conditional-expectation-as-the-best-predictor/integral-sq-sub-cond-exp-le.md): orthogonality of $\phi(X^*) - \hat{\phi}(Y)$ to $\hat{\phi}(Y)$

@@ -209322,6 +209322,7 @@
 "WantedExt.StatisticalMechanics.latticeGas_ising_correspondence": "d0535bc3ba402574",
 "WantedExt.StatisticalMechanics.microcanonicalLaw": "91a532522631ea49",
 "WantedExt.StatisticalMechanics.monotoneTrial_cdfs_entropy": "cd5a3bc4c212406b",
+"WantedExt.StatisticalMechanics.nishimori_identity": "99bc3a090187c452",
 "WantedExt.StatisticalMechanics.numExcitedSites": "c1559590de19b3df",
 "WantedExt.StatisticalMechanics.occ": "45c7d684fdc99820",
 "WantedExt.StatisticalMechanics.occBond": "df285212550642fa",
