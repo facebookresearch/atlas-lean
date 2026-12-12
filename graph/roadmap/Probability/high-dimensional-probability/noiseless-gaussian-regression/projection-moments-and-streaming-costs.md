@@ -32,6 +32,11 @@ All these integrals are nonnegative lower integrals. The order is part of the de
 ## Depends on
 
 - [Finite kernel learner and terminal-tagged success](models/kernel-learner-terminal-law.md)
+- [Seeded Success](seeded-success.md)
+- [Seeded Fixed Success](seeded-fixed-success.md)
+- [Seeded Pointwise Success](seeded-pointwise-success.md)
+- [Joint Success Measurable](joint-success-measurable.md)
+- [Completed Rules](completed-rules.md)
 
 - [Noiseless Gaussian row and label density models](gaussian-projection-density-model.md)
 - [Seeded finite-state noiseless Gaussian learner](seeded-noiseless-gaussian-learner.md)

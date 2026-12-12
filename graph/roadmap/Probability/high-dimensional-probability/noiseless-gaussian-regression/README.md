@@ -86,7 +86,6 @@
 - [Tag](tag.md)
 - [Run State](run-state.md)
 - [Result](result.md)
-- [Finite Kernel Learner](finite-kernel-learner.md)
 - [Labelled Rows](labelled-rows.md)
 - [Labelled Rows apply](labelled-rows-apply.md)
 - [Destination](destination.md)
