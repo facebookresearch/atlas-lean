@@ -5,5 +5,6 @@
 - [Restriction to the orthogonal complement of the kernel is injective](injective-comp-subtype-l-orthogonal-comp.md)
 - [Closed range passes to the adjoint](is-closed-range-adjoint-of-is-closed-ran.md)
 - [Closed range theorem for adjoints](is-closed-range-adjoint-iff.md)
+- [A sharp gap bound for the nonreal shifted ranges of a symmetric operator](sharp-gap-between-nonreal-shifted-ranges.md)
 - [Closed range from a Fredholm $T^*T$](is-closed-range-of-is-fredholm-adjoint-c.md)
 - [Closed range passes to the Hilbert space adjoint](is-closed-range-adjoint-of-is-closed-ran-2.md)
