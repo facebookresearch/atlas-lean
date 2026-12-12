@@ -163,7 +163,7 @@ theorem density_bracket_rate [DecidableEq E] [DecidableEq S] (q : E → E → �
   intro d L
   have upd (x : E) (s k : S) : density π (Function.update ξ x s) k =
       density π ξ k + π x * d x s k := by
-    have h := FiniteJump.weighted_sum_update π (fun u => if u = k then 1 else 0 : ℝ) ξ x s
+    have h := FiniteJump.weighted_sum_update π (fun u => if u = k then (1 : ℝ) else 0) ξ x s
     change density π (Function.update ξ x s) k - density π ξ k = π x * d x s k at h
     linarith
   dsimp only [L, gameGenerator]
@@ -255,7 +255,7 @@ theorem closed_pattern_drift [DecidableEq S] (P : S → S → ℝ) (a b c : ℝ)
             rw [Finset.mul_sum]
             apply Finset.sum_congr rfl
             intro k _
-            by_cases hy : k = y <;> by_cases hx : k = x <;> simp [Q, hy, hx] <;> ring
+            by_cases hy : k = y <;> by_cases hx : k = x <;> subst_vars <;> simp_all [Q] <;> ring
       _ = _ := by simp [Finset.sum_add_distrib, ← Finset.mul_sum, basePayoff]
   simp_rw [row]
   have hr (j : S) : p j * p i * ((a-c) * P i i + (b-c) * P i j + basePayoff P c p i) -
@@ -379,13 +379,15 @@ theorem neutral_density_drift [DecidableEq S] (G : Habitat N) (P : S → S → �
       G.π y * G.q y x * f y - G.π x * G.q x y * f x := by
     rw [← G.balance x y]
     ring
-  rw [gameGenerator_density _ _ _ _ _ G.mass]
+  change gameGenerator (fun x y => G.q x y) P 0 μ (fun η => density G.π η i) ξ = _
+  rw [gameGenerator_density (fun x y => G.q x y) P 0 μ G.π G.mass ξ i]
   suffices h : (∑ x, ∑ y, G.q x y * (G.π x * (f y-f x))) = 0 by
-    simp_rw [fun x y => parentRate_zero G.q P ξ x y (G.row x)]
+    simp_rw [fun x y => parentRate_zero (fun x y => G.q x y) P ξ x y (G.row x)]
     exact (congrArg (fun z => z + (μ i - (∑ j, μ j) * density G.π ξ i)) h).trans (zero_add _)
   simp_rw [flip, Finset.sum_sub_distrib]
   exact sub_eq_zero.mpr Finset.sum_comm
 
+omit [Fintype S] in
 /-- With normalized kernel rows, let `B(y)=1-∑ q(y,z)Π(ξy,ξz)` and `A(x)=∑ q(x,y)B(y)`.
 At any intensity with `1-w A(x)≠0`, the perturbed parent rate is exactly the neutral rate plus
 `w q(x,y)(A(x)-B(y))` and the explicit rational second-order remainder.
@@ -401,7 +403,8 @@ theorem parentRate_expansion (G : Habitat N) (P : S → S → ℝ) (ξ : Fin N �
     calc (∑ z, G.q x z * fitness G.q P w ξ z) = ∑ z, (G.q x z - w * (G.q x z * B z)) :=
           Finset.sum_congr rfl fun z _ => by rw [hf]; ring
       _ = _ := by rw [Finset.sum_sub_distrib, ← Finset.mul_sum, G.row]
-  rw [parentRate, hden, hf]
+  change G.q x y * fitness G.q P w ξ y / (∑ z, G.q x z * fitness G.q P w ξ z) = _
+  rw [hden, hf]
   exact FiniteJump.tilted_ratio_expansion _ _ _ _ h
 
 /-- For a finite habitat, `ν(1)` is the sum of the squared stationary masses.
