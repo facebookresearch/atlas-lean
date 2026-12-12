@@ -29,7 +29,7 @@ Known unstated proof prerequisites needed before this node is ready for formaliz
 
 ## Proof depends on
 
-- [Dense KT-random oracles invert polynomial-time functions](kt-random-oracles-invert-polynomial-time-functions.md)
+- [Dense KT-random oracles invert polynomial-time functions](dense-kt-random-oracles-invert-polynomial-time-functions.md)
 - [Natural property](../../../hierarchy-theorems-and-barriers/natural-proofs-barrier/natural-property.md)
 - [Razborov-Rudich: the natural proofs barrier](../../../hierarchy-theorems-and-barriers/natural-proofs-barrier/razborov-rudich-natural-proofs.md)
 - [Shannon: most Boolean functions need exponential circuits](../../shannon-s-circuit-size-lower-bound/shannon-hard-function.md)
