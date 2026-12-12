@@ -8,7 +8,7 @@ Douc, Moulines and Rydén (2004) consider autoregressive models with Markov regi
 2. Forgetting of the initial condition: the deterministic geometric bounds of Lemma 1 and Corollary 1, from the uniform minorization (A1)(a).
 3. Strong consistency (Theorem 1): convergence of the normalized conditional log likelihood to a limit uniquely maximized at $\theta^*$ under (A5).
 4. Asymptotic normality (Theorem 4) for $\theta^* \in \operatorname{int}(\Theta)$: the central limit theorem for the score (Theorem 2) and convergence of the observed information (Theorem 3).
-5. The finite-alphabet case of Baum and Petrie as a specialization, and identifiability results for finite hidden Markov models ([generic identifiability of latent structure models](generic-identifiability-of-latent-structure-models-via-kruskals-theore.md)).
+5. The finite-alphabet case of Baum and Petrie as a specialization, and identifiability results for finite hidden Markov models ([generic identifiability of hidden Markov models](generic-identifiability-of-hidden-markov-models.md)).
 
 ## Sources
 

@@ -19,6 +19,8 @@ observed variables along the partition.
 ## Proof depends on
 
 - [Kruskal's theorem](kruskal-theorem.md)
+- [Kruskal-rank identifiability of three-variable latent class models](kruskal-rank-identifiability-three-variables.md)
+- [Generic rank of row-wise tensor products of matrices](../../../../../LinearAlgebra/matrix-algebra/tensor-contractions-and-kronecker-products/generic-rank-of-row-wise-tensor-products.md)
 
 ## Sources
 
