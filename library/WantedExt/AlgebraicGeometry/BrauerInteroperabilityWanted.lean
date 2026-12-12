@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+import MathlibExt.AlgebraicGeometry.AbsoluteGaloisGroupCompact
 public import MathlibExt.AlgebraicGeometry.BrauerFieldCoefficientPair
 public import MathlibExt.AlgebraicGeometry.BrauerFiniteFieldPair
 public import MathlibExt.AlgebraicGeometry.BrauerResidueTransfer
@@ -48,10 +49,6 @@ open _root_.CategoryTheory _root_.AlgebraicGeometry
 open BrauerCoefficients BrauerEvaluation BrauerInteroperability
 open BrauerCorestriction BrauerLocalInvariant BrauerZeroCycles IntegerSchemeChow
 open DiscreteGModules
-
-/-- The absolute Galois group of every field $K$, with its Krull topology, is compact. -/
-public def_wanted source_absolute_galois_compact (K : Type) [Field K] :
-    CompactSpace (Field.absoluteGaloisGroup K)
 
 
 /-- Construct the field comparison normalized on the fixed geometric Ext roof
@@ -259,8 +256,8 @@ public theorem_wanted completed_evaluation_on_cycles
   rw [BrauerArithmeticCompletion.completedEvaluation_unit]
   exact (❰zero_cycle_descent❱ k X a).property c
 
-private def check_source_absolute_galois_compact (K : Type) [Field K] :
-    DefWanted (CompactSpace (Field.absoluteGaloisGroup K)) := source_absolute_galois_compact K
+private theorem check_source_absolute_galois_compact (K : Type) [Field K] :
+    CompactSpace (Field.absoluteGaloisGroup K) := source_absolute_galois_compact K
 
 
 private def check_source_field_gm_comparison (K : Type) [Field K] :
