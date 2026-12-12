@@ -53,26 +53,21 @@ private lemma collapse_eq {v w : Disk E} : collapse v = collapse w ↔
 private lemma collapse_rim {v : Disk E} (h : ‖v.val‖ = 1) : collapse v = ∞ :=
   diskBoundaryQuotientOnePoint_boundary E v h
 
-omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] [Nontrivial E]
-  [NormedSpace ℝ F] [FiniteDimensional ℝ F] [Nontrivial F] in
-private lemma le_fst (v : Disk (E × F)) : ‖v.val.1‖ ≤ 1 :=
-  (le_max_left ..).trans (mem_closedBall_zero_iff.mp v.2)
-omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] [Nontrivial E]
-  [NormedSpace ℝ F] [FiniteDimensional ℝ F] [Nontrivial F] in
-private lemma le_snd (v : Disk (E × F)) : ‖v.val.2‖ ≤ 1 :=
-  (le_max_right ..).trans (mem_closedBall_zero_iff.mp v.2)
-private def fstD (v : Disk (E × F)) : Disk E := ⟨v.val.1, mem_closedBall_zero_iff.mpr (le_fst v)⟩
-private def sndD (v : Disk (E × F)) : Disk F := ⟨v.val.2, mem_closedBall_zero_iff.mpr (le_snd v)⟩
-private def pairD (e : Disk E) (d : Disk F) : Disk (E × F) := ⟨(e.val, d.val),
-  mem_closedBall_zero_iff.mpr (max_le (mem_closedBall_zero_iff.mp e.2)
-    (mem_closedBall_zero_iff.mp d.2))⟩
+private def diskProd : Disk (E × F) ≃ₜ Disk E × Disk F :=
+  (Homeomorph.setCongr (closedBall_prod_same (0 : E) (0 : F) 1).symm).trans
+    (Homeomorph.Set.prod _ _)
+
+private abbrev fstD (v : Disk (E × F)) : Disk E := (diskProd v).1
+private abbrev sndD (v : Disk (E × F)) : Disk F := (diskProd v).2
+private abbrev pairD (e : Disk E) (d : Disk F) : Disk (E × F) := diskProd.symm (e, d)
+
 omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] [Nontrivial E]
   [NormedSpace ℝ F] [FiniteDimensional ℝ F] [Nontrivial F] in
 private lemma rim_cases (v : Rim (E × F)) : ‖v.val.val.1‖ = 1 ∨ ‖v.val.val.2‖ = 1 := by
-  have h : max ‖v.val.val.1‖ ‖v.val.val.2‖ = 1 := v.property
-  rcases le_total ‖v.val.val.1‖ ‖v.val.val.2‖ with he | he
-  · exact Or.inr ((max_eq_right he).symm.trans h)
-  · exact Or.inl ((max_eq_left he).symm.trans h)
+  have h : v.val.val ∈ sphere (0 : E × F) 1 := mem_sphere_zero_iff_norm.mpr v.2
+  rw [sphere_prod] at h
+  exact h.elim (fun p ↦ Or.inl (mem_sphere_zero_iff_norm.mp p.1))
+    (fun p ↦ Or.inr (mem_sphere_zero_iff_norm.mp p.2))
 
 /-- **The product cell of two pointed spheres.** Let $E,F$ be nonzero finite-dimensional
 real normed spaces. In each closed unit disk collapse its boundary to infinity in the
@@ -84,10 +79,9 @@ Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/
 author's online edition, Example 4.52, p. 381, for the product cell of the two spheres.
 The normed disk coordinates are chosen here. -/
 def cell : C(Disk (E × F), OnePoint E × OnePoint F) :=
-  ⟨fun v ↦ (collapse (fstD v), collapse (sndD v)), by
-    have h₁ : Continuous (fstD (E := E) (F := F)) := by apply Continuous.subtype_mk; fun_prop
-    have h₂ : Continuous (sndD (E := E) (F := F)) := by apply Continuous.subtype_mk; fun_prop
-    exact (quotient_collapse.continuous.comp h₁).prodMk (quotient_collapse.continuous.comp h₂)⟩
+  ⟨fun v ↦ (collapse (fstD v), collapse (sndD v)),
+    (quotient_collapse.continuous.comp diskProd.continuous.fst).prodMk
+      (quotient_collapse.continuous.comp diskProd.continuous.snd)⟩
 
 private lemma cell_quotient : IsQuotientMap (cell (E := E) (F := F)) := by
   apply IsQuotientMap.of_surjective_continuous _ cell.continuous
@@ -95,6 +89,15 @@ private lemma cell_quotient : IsQuotientMap (cell (E := E) (F := F)) := by
   obtain ⟨v, rfl⟩ := quotient_collapse.surjective x
   obtain ⟨w, rfl⟩ := quotient_collapse.surjective y
   exact ⟨pairD v w, rfl⟩
+
+theorem cell_coordinates (v : Disk (E × F)) (e : Disk E) (d : Disk F)
+    (hv : v.val = (e.val, d.val)) :
+    cell v = (diskBoundaryQuotientOnePoint E (Quotient.mk _ e),
+      diskBoundaryQuotientOnePoint F (Quotient.mk _ d)) := by
+  have he : fstD v = e := Subtype.ext (congrArg Prod.fst hv)
+  have hd : sndD v = d := Subtype.ext (congrArg Prod.snd hv)
+  change (collapse (fstD v), collapse (sndD v)) = _
+  rw [he, hd]; rfl
 
 /-- **The wedge as the axes of a product of pointed spheres.** For spheres presented as
 one-point compactifications, the wedge is the subspace of $E^+\times F^+$ consisting of
@@ -116,6 +119,9 @@ The two explicit face formulas use the chosen disk models. -/
 def attach : C(Rim (E × F), Axes E F) := ⟨fun v ↦ ⟨cell v.val, (rim_cases v).imp
   (fun h ↦ collapse_rim (v := fstD v.val) h) (fun h ↦ collapse_rim (v := sndD v.val) h)⟩, by
     apply Continuous.subtype_mk; exact cell.continuous.comp continuous_subtype_val⟩
+
+theorem attach_val (v : Rim (E × F)) : (attach v).val = cell v.val := by
+  unfold attach; rfl
 
 -- Glue two families over any common parameter space. This same pasting also handles homotopies.
 private def glue {T : Type*} [TopologicalSpace T] (f : C(T × OnePoint E, X))
@@ -171,24 +177,20 @@ theorem bracket_second (f : C(OnePoint E, X)) (g : C(OnePoint F, X)) (h)
     (v : Rim (E × F)) (hv : ‖v.val.val.1‖ = 1) : bracket f g h v = g (cell v.val).2 :=
   glue_right _ _ (fun _ ↦ h) () (attach v) (collapse_rim (v := fstD v.val) hv)
 
-private def boundaryPoint (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E] [Nontrivial E] :
-    Disk E := ⟨(exists_norm_eq E (zero_le_one : (0 : ℝ) ≤ 1)).choose,
-  mem_closedBall_zero_iff.mpr (exists_norm_eq E (zero_le_one : (0 : ℝ) ≤ 1)).choose_spec.le⟩
-omit [FiniteDimensional ℝ E] in
-private lemma boundaryPoint_norm : ‖(boundaryPoint E).val‖ = 1 :=
-  (exists_norm_eq E (zero_le_one : (0 : ℝ) ≤ 1)).choose_spec
 private lemma collapse_infty (v : Disk E) : collapse v = ∞ ↔ ‖v.val‖ = 1 := by
-  refine ⟨fun eq ↦ ?_, collapse_rim⟩
-  have r := collapse_eq.mp (eq.trans (collapse_rim (v := boundaryPoint E) boundaryPoint_norm).symm)
-  exact r.elim (fun h ↦ h ▸ boundaryPoint_norm) And.left
+  refine ⟨fun h ↦ ?_, collapse_rim⟩
+  by_contra! hn
+  have hlt := lt_of_le_of_ne (mem_closedBall_zero_iff.mp v.2) hn
+  exact OnePoint.coe_ne_infty _ ((diskBoundaryQuotientOnePoint_interior E v hlt).symm.trans h)
+
 omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] [Nontrivial E]
   [NormedSpace ℝ F] [FiniteDimensional ℝ F] [Nontrivial F] in
 private lemma rim_of_first {z : Disk (E × F)} (h : ‖z.val.1‖ = 1) : ‖z.val‖ = 1 :=
-  (max_eq_left ((le_snd z).trans h.ge)).trans h
+  (max_eq_left ((mem_closedBall_zero_iff.mp (sndD z).2).trans h.ge)).trans h
 omit [NormedSpace ℝ E] [FiniteDimensional ℝ E] [Nontrivial E]
   [NormedSpace ℝ F] [FiniteDimensional ℝ F] [Nontrivial F] in
 private lemma rim_of_second {z : Disk (E × F)} (h : ‖z.val.2‖ = 1) : ‖z.val‖ = 1 :=
-  (max_eq_right ((le_fst z).trans h.ge)).trans h
+  (max_eq_right ((mem_closedBall_zero_iff.mp (fstD z).2).trans h.ge)).trans h
 
 private lemma attach_onto : Surjective (attach (E := E) (F := F)) := by
   intro w; obtain ⟨z, hz⟩ := cell_quotient.surjective w.val
@@ -250,7 +252,7 @@ private lemma filler_iff {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V] 
 Let $f:E^+\to X$ and $g:F^+\to X$ agree at infinity. There is a continuous map on
 $E^+\times F^+$ restricting *exactly* to $f$ and $g$ on the two axes if and only if
 the Whitehead attaching representative on the product-disk boundary is nullhomotopic.
-The nullhomotopy may end at any constant; no connectivity hypothesis on $X$ is needed.
+The homotopy need only end at some constant map; no connectivity hypothesis on $X$ is needed.
 
 Source: This extension criterion is derived here from the Whitehead product construction
 in A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
@@ -355,10 +357,7 @@ theorem bracket_comp (k : C(X, Y)) (f : C(OnePoint E, X)) (g : C(OnePoint F, X))
 private def preUnit {A : Type*} [TopologicalSpace A] {a : A} {e : X} {l : C(X, X)}
     (U : l.HomotopyRel (.id X) {e}) (f : C(A, X)) (hf : f a = e) :
     (l.comp f).HomotopyRel f {a} where
-  toFun z := U (z.1, f z.2)
-  continuous_toFun := U.continuous.comp (continuous_fst.prodMk (f.continuous.comp continuous_snd))
-  map_zero_left z := U.apply_zero (f z)
-  map_one_left z := U.apply_one (f z)
+  toHomotopy := U.toHomotopy.compContinuousMap f
   prop' t _ hz := U.eq_fst t ((congrArg f hz).trans hf)
 
 /-- **Whitehead products vanish at the unit of an H-space.** If the sphere maps send
@@ -390,19 +389,14 @@ section Square
 
 -- In degree one use the oriented interval from -1 to 1, and traverse the boundary
 -- counterclockwise starting at (-1,-1).
-private def segment : I ≃ₜ Disk ℝ where
-  toFun t := ⟨2 * t.val - 1, mem_closedBall_zero_iff.mpr (by
-    rw [Real.norm_eq_abs, abs_le]; constructor <;> linarith [t.2.1, t.2.2])⟩
-  invFun d := ⟨(d.val + 1) / 2, by
-    have h := abs_le.mp (mem_closedBall_zero_iff.mp d.property : |d.val| ≤ 1)
-    constructor <;> linarith [h.1, h.2]⟩
-  left_inv t := Subtype.ext (by dsimp; ring)
-  right_inv d := Subtype.ext (by dsimp; ring)
-  continuous_toFun := by apply Continuous.subtype_mk; fun_prop
-  continuous_invFun := by apply Continuous.subtype_mk; fun_prop
+private def segment : I ≃ₜ Disk ℝ :=
+  (iccHomeoI (-1 : ℝ) 1 (by norm_num)).symm.trans
+    (Homeomorph.setCongr (Real.closedBall_zero_eq_Icc 1).symm)
 
-private lemma negEnd : ‖(segment 0).val‖ = 1 := by change |2 * (0 : ℝ) - 1| = 1; norm_num
-private lemma posEnd : ‖(segment 1).val‖ = 1 := by change |2 * (1 : ℝ) - 1| = 1; norm_num
+private lemma segment_val (t : I) : (segment t).val = 2 * t.val - 1 := by
+  change (1 - (-1) : ℝ) * t.val + (-1) = _; ring
+private lemma negEnd : ‖(segment 0).val‖ = 1 := by rw [segment_val]; norm_num
+private lemma posEnd : ‖(segment 1).val‖ = 1 := by rw [segment_val]; norm_num
 
 /-- **An oriented traversal of the one-point circle.** Identify the endpoints of
 $[-1,1]$ to infinity and follow the interval from $-1$ to $1$. This gives a loop in
@@ -420,7 +414,7 @@ def traversal : Path (∞ : OnePoint ℝ) ∞ where
 private lemma traversal_quotient : IsQuotientMap traversal :=
   quotient_collapse.comp segment.isQuotientMap
 private lemma at_end {t : I} (h : ‖(segment t).val‖ = 1) : t = 0 ∨ t = 1 := by
-  change |2 * t.val - 1| = 1 at h
+  rw [segment_val, Real.norm_eq_abs] at h
   rcases le_or_gt 0 (2 * t.val - 1) with hp | hn
   · rw [abs_of_nonneg hp] at h; right; apply Subtype.ext; change t.val = 1; linarith
   · rw [abs_of_neg hn] at h; left; apply Subtype.ext; change t.val = 0; linarith
