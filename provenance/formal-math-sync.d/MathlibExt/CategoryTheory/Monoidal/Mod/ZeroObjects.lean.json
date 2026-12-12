@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/CategoryTheory/Monoidal/Mod/ZeroObjects.lean",
+      "disposition": "diverged",
+      "published_sha256": "35b40fd6cd4605a9ba2adfe7db58b6c91066d411fdec8565c112a6e61fc87240",
+      "rationale": "New zero-module constructor and its unique maps for monoid objects in closed monoidal categories; added locally rather than by an upstream sync.",
+      "backport": "pending"
+    }
+  ]
+}
