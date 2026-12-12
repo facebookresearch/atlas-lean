@@ -6,7 +6,7 @@ $$
 \gamma(t)=(u,e^t),\qquad t\in\mathbb R.
 $$
 
-Source: Bruno Martelli, [*An Introduction to Geometric Topology*](https://arxiv.org/pdf/1610.02592v1#page=61), §2.1.9, Proposition 2.1.23.
+Source: Bruno Martelli, [*An Introduction to Geometric Topology*](https://people.dm.unipi.it/martelli/Geometric_topology.pdf#page=63), version 4 (September 2025), §2.1.9, Proposition 2.1.24, p. 55.
 
 ## Depends on
 

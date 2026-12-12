@@ -8,7 +8,7 @@ $$
 
 where the norm is Euclidean.
 
-Source: Bruno Martelli, [*An Introduction to Geometric Topology*](https://arxiv.org/pdf/1610.02592v1#page=59), §2.1.8, Figure 2.6 and the metric transport in the proof of Proposition 2.1.22, pp. 53–55.
+Source: Bruno Martelli, [*An Introduction to Geometric Topology*](https://people.dm.unipi.it/martelli/Geometric_topology.pdf#page=61), version 4 (September 2025), §2.1.8, Figure 2.6 and the metric transport in the proof of Proposition 2.1.23, pp. 53–55.
 
 ## Depends on
 
