@@ -4,7 +4,7 @@ Kohlberg and Mertens (1986) showed that the graph of the Nash equilibrium corres
 
 ## Statement
 
-Fix a finite player set $N$ and finite pure strategy sets $S_i$, and let $\mathcal{G}=\mathbb{R}^{N\times S}$ be the space of games and $\Sigma=\prod_i\Delta(S_i)$ the space of mixed strategy profiles. The equilibrium graph is
+Fix a finite player set $N$ and nonempty finite pure strategy sets $S_i$, and let $\mathcal{G}=\mathbb{R}^{N\times S}$ be the space of games and $\Sigma=\prod_i\Delta(S_i)$ the space of mixed strategy profiles. The equilibrium graph is
 
 $$
 E=\lbrace (G,\sigma)\in\mathcal{G}\times\Sigma : \sigma\text{ is a Nash equilibrium of } G\rbrace ,

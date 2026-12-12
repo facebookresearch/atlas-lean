@@ -9,7 +9,7 @@ Let $G=(N,(S_i)_{i\in N},(u_i)_{i\in N})$ be a strategic game with finitely many
 **Graph continuity.** The payoff $u_i$ is graph continuous if for every $\bar s\in S$ there is a function $F_i\colon S_{-i}\to S_i$ with $F_i(\bar s_{-i})=\bar s_i$ such that $s_{-i}\mapsto u_i(F_i(s_{-i}),s_{-i})$ is continuous at $\bar s_{-i}$.
 
 1. **Pure strategies.** Suppose every $S_i$ is a nonempty compact convex subset of a Euclidean space, and every $u_i$ is upper semicontinuous on $S$, quasiconcave in $s_i$, and graph continuous. Then $G$ has a pure Nash equilibrium.
-2. **Mixed strategies.** Suppose every $S_i\subseteq\mathbb{R}$ is a closed bounded interval and every $u_i$ is bounded. For each player $i$ let finitely many one-to-one continuous functions $f^d_{ij}\colon\mathbb{R}\to\mathbb{R}$, for $j\ne i$ and $d=1,\dots,D(i)$, be given, and suppose $u_i$ is continuous at every point outside the set
+2. **Mixed strategies.** Suppose every $S_i=[a_i,b_i]\subseteq\mathbb{R}$ is a closed bounded interval of positive length ($a_i\lt b_i$) and every $u_i$ is bounded. For each player $i$ let finitely many one-to-one continuous functions $f^d_{ij}\colon\mathbb{R}\to\mathbb{R}$, for $j\ne i$ and $d=1,\dots,D(i)$, be given, and suppose $u_i$ is continuous at every point outside the set
 
     $$
     S^{\ast}(i)=\lbrace s\in S : s_j=f^d_{ij}(s_i)\text{ for some } j\ne i \text{ and some } d\rbrace .
