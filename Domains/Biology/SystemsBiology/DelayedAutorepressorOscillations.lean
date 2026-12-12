@@ -38,7 +38,8 @@ namespace DelayedAutorepressor
 is `-h qʰ/(1+qʰ)`, for real `h`.
 
 Sources: Likhoshvai, Golubyatnikov and Khlebodarova, “Limit cycles in models of circular gene
-networks regulated by negative feedback loops” (2020), doi:10.1186/s12859-020-03598-z, Eq. (1). -/
+networks regulated by negative feedback loops” (2020), doi:10.1186/s12859-020-03598-z,
+Eq. (1) for `h > 0`; the derivative formula for arbitrary real `h` is derived here. -/
 theorem feedback_derivative {q α h : ℝ} (hq : 0 < q) (he : q * (1 + q ^ h) = α) :
     HasDerivAt (fun x : ℝ => α / (1 + x ^ h)) (-(h * q ^ h / (1 + q ^ h))) q := by
   have hn : 1 + q ^ h ≠ 0 := by positivity
@@ -92,8 +93,9 @@ private theorem critical_angles {w : ℝ} (hw : 1 < w) :
   exact ⟨Real.sqrt_pos.2 h, by rw [cos_pi_sub, cos_arctan, he],
     by rw [sin_pi_sub, sin_arctan, he]⟩
 
-/-- For feedback gain `w > 1`, put `u = √(w²−1)`. The least nonnegative delay admitting a
-positive-frequency imaginary characteristic root is `(π−arctan u)/u`, and `iu` is a root there.
+/-- For feedback gain `w > 1`, put `u = √(w²−1)`. The least nonnegative delay `τ` for which
+`λ + 1 = -w exp(-τ λ)` has a purely imaginary root of positive frequency is `(π−arctan u)/u`.
+At that delay, `λ = iu` is a root.
 
 Sources: Likhoshvai, Golubyatnikov and Khlebodarova (2020), doi:10.1186/s12859-020-03598-z,
 section “Analysis of limit cycles in a model of the simplest autorepressilator”, after Eq. (1).
@@ -135,8 +137,8 @@ theorem critical_delay {w : ℝ} (hw : 1 < w) :
     linarith
   linarith
 
-/-- For `w > 1` and `u = √(w²−1)` the cosine mode solves the linearized equation at
-`τ₀ = (π−arctan u)/u`; its least positive period is exactly `2π/u`.
+/-- For `w > 1`, put `u = √(w²−1)` and `τ₀ = (π−arctan u)/u`. The mode `y(t) = cos(u t)`
+satisfies `y'(t) = -y(t) - w y(t - τ₀)` for every real `t`. Its least positive period is `2π/u`.
 
 Sources: Likhoshvai, Golubyatnikov and Khlebodarova (2020), doi:10.1186/s12859-020-03598-z,
 Eq. (1) and the formula for the period at onset; asserted here for the linear mode only. -/
@@ -302,8 +304,8 @@ private theorem normalized_bound {P τ : ℝ} {v : ℝ → ℝ} (hP : 0 < P)
   rw [div_lt_iff₀ hP] at hf
   exact (div_lt_iff₀ (by positivity)).2 (by linarith [mul_comm P (√3)])
 
-/-- For `q = (2/3)^(1/5)`, Hill exponent five, and production rate `5q/3`, the positive
-equilibrium is `q`, the gain there is two, and the linearized angular frequency is `√3`.
+/-- For `q = (2/3)^(1/5)`, Hill exponent five, and production rate `5q/3`, `q` is a positive
+equilibrium. The gain there is two and the linearized angular frequency is `√3`.
 
 Sources: Derived here by substitution into the equilibrium, gain and frequency formulas after
 Eq. (1) of Likhoshvai, Golubyatnikov and Khlebodarova (2020), doi:10.1186/s12859-020-03598-z. -/
