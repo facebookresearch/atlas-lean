@@ -1,14 +1,16 @@
 # Self-correction of Reed-Muller codes by interpolation along lines
 
-Let $\mathbb{F}_q$ be a finite field, $d < q - 1$, and $\mathrm{RM}_q(m, d)$ the Reed-Muller code of evaluation tables on $\mathbb{F}_q^m$ of polynomials of total degree at most $d$. Fix a set $S \subseteq \mathbb{F}_q \setminus \{0\}$ of $d + 1$ nodes. Consider the interpolation decoder that, given a received word $w$ and a point $x \in \mathbb{F}_q^m$, picks $v \in \mathbb{F}_q^m$ uniformly at random, queries $w$ at the $d + 1$ points $x + \lambda v$, $\lambda \in S$, and outputs $h(0)$ for the unique univariate polynomial $h$ of degree at most $d$ with $h(\lambda) = w(x + \lambda v)$ for all $\lambda \in S$. If $w$ differs from a codeword $p \in \mathrm{RM}_q(m, d)$ on at most a $\delta$ fraction of the points of $\mathbb{F}_q^m$, then for every $x$ the decoder outputs $p(x)$ with probability at least $1 - (d + 1)\delta$.
+Let $F$ be a field, let $m, d$ be natural numbers, and let $\nu_0, \dots, \nu_d$ be distinct nonzero elements of $F$, with Lagrange basis polynomials $\ell_0, \dots, \ell_d$ for these nodes. For a word $w : F^m \to F$ and $x, v \in F^m$, let $h_{x,v}$ be the Lagrange interpolant of the values $w(x + \nu_i v)$ at the nodes $\nu_i$; the *line decoder* outputs $h_{x,v}(0)$. Let $\mathrm{RM}(m, d)$ be the Reed–Muller code of evaluation tables on $F^m$ of polynomials of total degree at most $d$. Then:
 
-## Proof sketch
+1. $h_{x,v}$ has degree at most $d$ and satisfies $h_{x,v}(\nu_i) = w(x + \nu_i v)$ for every $i$, every polynomial of degree at most $d$ with these values equals $h_{x,v}$, and the decoder outputs $\sum_i \ell_i(0)\, w(x + \nu_i v)$;
+2. every $p \in \mathrm{RM}(m, d)$ satisfies $p(x) = \sum_i \ell_i(0)\, p(x + \nu_i v)$ for all $x, v \in F^m$;
+3. if $F$ is finite with $q$ elements and $d < q - 1$, then for every $p \in \mathrm{RM}(m, d)$ and every word $w$: each map $v \mapsto x + \nu_i v$ is a bijection of $F^m$; for every $x$, at most $(d + 1)$ times the number of points where $w$ and $p$ differ of the directions $v \in F^m$ make the decoder output a value other than $p(x)$; and if $w$ differs from $p$ on at most a $\delta$ fraction of the points of $F^m$, then for every $x$ the decoder outputs $p(x)$ for at least a $1 - (d + 1)\delta$ fraction of the directions $v \in F^m$.
 
-If all queries go to uncorrupted points, $h$ is the restriction of $p$ to the line $\{x + \lambda v\}$, which has degree at most $d$, so $h(0) = p(x)$. Each individual query $x + \lambda v$ with $\lambda \ne 0$ is uniformly distributed on $\mathbb{F}_q^m$, so by a union bound over the $d + 1$ queries the decoder errs with probability at most $(d + 1)\delta$.
+Items 1, 2 and the counting bound of item 3 are refinements derived here; the sources state the final bound of item 3.
 
-The following forms are derived here and are not stated in the cited sources. With $\lambda_0, \dots, \lambda_d$ the Lagrange weights at $0$ for the nodes $\nu_0, \dots, \nu_d$ of $S$, the decoder outputs $\sum_i \lambda_i w(x + \nu_i v)$, and $p(x) = \sum_i \lambda_i\, p(x + \nu_i v)$ holds for all $x, v$ (over any field with distinct nonzero nodes). Counting instead of averaging: for a fixed node $\nu_i \ne 0$ the point $x + \nu_i v$ ranges bijectively over $\mathbb{F}_q^m$ as $v$ does, so at most $(d + 1)\cdot|\{y : w(y) \ne p(y)\}|$ directions $v \in \mathbb{F}_q^m$ make the decoder err at $x$.
+## Expansion
 
-## Depends on
+Statement prerequisites:
 
 - [Minimum distance of q-ary Reed-Muller codes](minimum-distance-of-q-ary-reed-muller-codes.md)
 - [Lagrange interpolant](../../../Analysis/approximation-theory/lagrange-interpolation/eval-interpolant.md)
