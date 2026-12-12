@@ -12,3 +12,4 @@
 - [Maximum principle as a sequence in infinite dimension](exists-ordered-eigenvalue-sequence.md)
 - [Orthogonal complement of the nonzero-eigenvalue eigenspaces](orthogonal-i-sup-eigenspaces-ne-zero-eq.md)
 - [Spectral theorem for compact self-adjoint operators (range decomposition form)](spectral-theorem-range-decomposition.md)
+- [Taylor coefficients of simple eigenpairs](taylor-coefficients-of-simple-eigenpairs/README.md)
