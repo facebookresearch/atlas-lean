@@ -25,16 +25,16 @@ private def A : Fin 3 → ℕ
   | 1 => 1
   | 2 => 2
 
--- Lower bound max(2, 0, 1) = 2.
+-- Lower quantity max(2, 0, 1) = 2.
 example : transferLower A = 2 := by decide
 
--- Upper bound 2 + 0 + 1 = 3.
+-- Upper quantity 2 + 0 + 1 = 3.
 example : transferUpper A = 3 := by decide
 
--- The factor-|C| approximation: upper ≤ 3 · lower.
+-- The factor-|C| ratio: upper ≤ 3 · lower.
 example : transferUpper A ≤ Fintype.card (Fin 3) • transferLower A :=
   transferUpper_le_card_nsmul_transferLower A
 
--- A single first appearance per character needs no transfer edges.
+-- A single first appearance per character makes both quantities zero.
 example : transferLower (fun _ : Fin 3 => 1) = 0 ∧ transferUpper (fun _ : Fin 3 => 1) = 0 :=
   transfer_bounds_eq_zero_of_single (fun _ => rfl)
