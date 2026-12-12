@@ -103,7 +103,7 @@ theorem exact_noisy_abc {Θ Y : Type*} [MeasurableSpace Θ] [MeasurableSpace Y]
   have ha : Measurable a := by dsimp [a]; fun_prop
   let r := (c : ℝ≥0∞)⁻¹
   have hr₀ : r ≠ 0 := ENNReal.inv_ne_zero.mpr ENNReal.coe_ne_top
-  have hr∞ : r ≠ ∞ := ENNReal.inv_ne_top.mpr (by exact_mod_cast hc.ne')
+  have hrfin : r ≠ ∞ := ENNReal.inv_ne_top.mpr (by exact_mod_cast hc.ne')
   have hw : (fun x ↦ ENNReal.ofReal (a x : ℝ)) = r • (fun x ↦ (L x : ℝ≥0∞)) := by
     funext x
     change ENNReal.ofReal ((L x / c : ℝ≥0) : ℝ) = r * (L x : ℝ≥0∞)
@@ -119,12 +119,15 @@ theorem exact_noisy_abc {Θ Y : Type*} [MeasurableSpace Θ] [MeasurableSpace Y]
       P A = (P.restrict A).fst.fst univ := by
         simp only [Measure.fst_univ, Measure.restrict_apply_univ]
       _ = _ := by
-        rw [hparam, Measure.smul_apply, smul_eq_mul, withDensity_apply _ .univ, Measure.restrict_univ]
-  have hpos : P A ≠ 0 := hmass ▸ mul_ne_zero hr₀ hZ.ne'
+        rw [hparam, Measure.smul_apply, smul_eq_mul, withDensity_apply _ .univ,
+          Measure.restrict_univ]
+  have hpos : P A ≠ 0 := by
+    rw [hmass]
+    exact mul_ne_zero hr₀ hZ.ne'
   letI : IsProbabilityMeasure (P[|A]) := cond_isProbabilityMeasure hpos
   refine ⟨inferInstance, ?_⟩
   rw [cond, fst_smul_measure, fst_smul_measure, hparam, smul_smul, hmass,
-    ENNReal.mul_inv (Or.inl hr₀) (Or.inl hr∞), mul_comm r⁻¹ _,
-    ENNReal.inv_mul_cancel_right hr₀ hr∞]
+    ENNReal.mul_inv (Or.inl hr₀) (Or.inl hrfin), mul_comm r⁻¹ _,
+    ENNReal.inv_mul_cancel_right hr₀ hrfin]
 
 end ProbabilityTheory
