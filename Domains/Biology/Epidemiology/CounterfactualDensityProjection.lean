@@ -34,13 +34,16 @@ marginal density is `p_a(y) = ∫ η_a(y | x) dP(x)` (`adjustedDensity`, eq. (3)
   `integral_comp_counterfactual` gives `E h(Y^a) = ∫ h p_a`.
 * `integral_adjustedDensity`: `p_a` is integrable with integral one (no causal assumption).
 * `counterfactualProjectionSet` and `counterfactualProjectionParameter`: the projection of `p_a`
-  onto a model `{g(·; β) : β ∈ ℝᵏ}` by a discrepancy `D_f`, eq. (6) (the general definitions are in
+  onto a model `{g(·; β) : β ∈ Θ}` by a discrepancy `D_f` over a set `Θ` of admissible parameters,
+  eq. (6), for a reference measure `μ` on the outcome space (the general definitions are in
   `MathlibExt.Probability.Statistics.DensityProjection`).
-* `moment_eq_zero_of_mem_counterfactualProjectionSet`: Proposition 1, the moment condition
-  `m(β₀) = 0` of eq. (8) for the projection of `p_a`.
+* `projectionMoment_eq_zero_of_mem_counterfactualProjectionSet`: Proposition 1, the moment
+  condition `m(β₀) = 0` of eq. (8) for a minimizer of the distance from `p_a`, in the interior
+  of `Θ`.
+* `truncatedSeries_counterfactual_orthogonality`: Example 1b with the squared `L²(μ)` distance.
 * `expFamily_counterfactual_moment_matching`, `expFamily_counterfactual_moment_matching_causal`:
-  Example 1a with the Kullback–Leibler divergence, `∫ b(y) g(y; β₀) dy = E[E{b(Y) | X, A = a}]`,
-  and, under the causal assumptions, `= E b(Y^a)`.
+  Example 1a with the Kullback–Leibler divergence over the support `S` of the outcome,
+  `∫_S b(y) g(y; β₀) dy = E[E{b(Y) | X, A = a}]`, and, under the causal assumptions, `= E b(Y^a)`.
 
 The general statements about the projection, Corollary 1 for the squared `L²` distance and the
 Kullback–Leibler divergence, and Example 1b are in
@@ -53,7 +56,11 @@ only the single level `a` is used. Consistency is assumed almost surely. The pro
 measurable version of `P(A = a | X)` with values in `[0, 1]` at every point.
 The hypotheses "differentiation under the integral sign is justified" of Proposition 1 and
 Example 1a are stated as the explicit domination conditions `MomentRegularity` and
-`NormalizationRegularity` of the generic module.
+`NormalizationRegularity` of the generic module. The minimization is over an explicit set `Θ` of
+admissible parameters and a minimizer in the interior of `Θ` (a neighbourhood) is assumed; the
+normalization of the exponential family is assumed only near the minimizer, and the reference
+measure is Lebesgue measure restricted to a set `S` carrying the outcome (for Lebesgue measure on
+all of `ℝ` the member `β = 0` of an exponential family is not a density).
 
 Source: E. H. Kennedy, S. Balakrishnan and L. Wasserman, "Semiparametric counterfactual density
 estimation", Biometrika (2023), https://doi.org/10.1093/biomet/asad017, Section 2 (eqs. (1)–(3),

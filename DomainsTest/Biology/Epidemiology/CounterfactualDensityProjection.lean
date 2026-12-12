@@ -26,6 +26,7 @@ namespace DomainsTest.Biology.Epidemiology.CounterfactualDensityProjection
 
 open MeasureTheory
 open Domains.Biology.Epidemiology.CounterfactualDensityProjection
+open MathlibExt.Probability.Statistics.DensityProjection
 
 /-- The uniform law on `[0, 1]`, as a measure on `ℝ`. -/
 noncomputable abbrev P : Measure ℝ := volume.restrict (Set.Icc (0 : ℝ) 1)
@@ -85,7 +86,7 @@ lemma adjustedDensity_model (y : ℝ) :
 
 /-- The adjusted density integrates to one (here `∫ 1_[0,1] = 1`), consistent with
 `integral_adjustedDensity`. -/
-example : ∫ y, adjustedDensity model y = 1 := integral_adjustedDensity model measurable_X
+example : ∫ y, adjustedDensity model y = 1 := integral_adjustedDensity model
 
 /-- With `Y^a = Y` and constant treatment, the assumptions of the identification theorem hold
 (positivity with `ε = 1`, consistency, and exchangeability because `A` is constant), and the law
@@ -105,5 +106,58 @@ example : ∫ ω, (id ω : ℝ) ∂P = ∫ y, id y * adjustedDensity model y :=
     (Filter.Eventually.of_forall fun _ => le_rfl)
     (Filter.Eventually.of_forall fun _ _ => rfl)
     (ProbabilityTheory.condIndepFun_const_left true id) measurable_id
+
+/-! ### Inhabiting the hypotheses of Example 1a for the counterfactual density
+
+The reference measure is Lebesgue measure on `S = [0, 1]`, the support of the outcome; the basis
+function is `b = 0`, so every member of the exponential family is the uniform density, which is
+also the adjusted density of the model. Every hypothesis of
+`expFamily_counterfactual_moment_matching` is discharged, in particular the normalization of the
+members (which fails for Lebesgue measure on all of `ℝ` at `β = 0`). -/
+
+/-- The basis function `b = 0`. -/
+def zeroBasis : Fin 1 → ℝ → ℝ := fun _ _ => 0
+
+lemma logPartition_zeroBasis (β : Fin 1 → ℝ) :
+    expFamilyLogPartition P zeroBasis β = 0 := by
+  simp [expFamilyLogPartition, zeroBasis]
+
+lemma expFamily_zeroBasis : expFamily P zeroBasis = fun _ _ => 1 := by
+  funext β y
+  simp [expFamily, zeroBasis, logPartition_zeroBasis]
+
+lemma klDiscrepancy_adjustedDensity_model (y : ℝ) :
+    klDiscrepancy (adjustedDensity model y) 1 = 0 := by
+  by_cases h : y ∈ Set.Icc (0 : ℝ) 1 <;> simp [klDiscrepancy, adjustedDensity_model, h]
+
+example (j : Fin 1) :
+    ∫ y in Set.Icc (0 : ℝ) 1, zeroBasis j y * expFamily P zeroBasis 0 y =
+      ∫ x, (∫ y, zeroBasis j y * model.density x y) ∂(P.map X) := by
+  refine expFamily_counterfactual_moment_matching model (S := Set.Icc (0 : ℝ) 1)
+    (by simp) (fun x y hy => by simp [model, hy]) Set.univ zeroBasis (s := Set.univ) (β₀ := 0)
+    Filter.univ_mem Filter.univ_mem ?_ ?_ ?_ ?_ ?_ ?_ j
+  · intro β _
+    rw [show expFamilyLogPartition P zeroBasis = fun _ => 0 from funext logPartition_zeroBasis]
+    exact differentiableAt_const _
+  · intro β _
+    simp [zeroBasis]
+  · rw [expFamily_zeroBasis]
+    refine ⟨?_, ?_, ?_, ?_, ?_⟩
+    · exact Filter.Eventually.of_forall fun y β _ => by simp
+    · exact ⟨fun _ => 0, integrable_zero _ _ _, Filter.Eventually.of_forall fun y β _ => by simp⟩
+    · exact Filter.Eventually.of_forall fun β => aestronglyMeasurable_const
+    · exact integrable_const 1
+    · simpa using aestronglyMeasurable_const
+  · rw [expFamily_zeroBasis]
+    refine ⟨⟨fun _ => 0, integrable_zero _ _ _, Filter.Eventually.of_forall fun y β _ => by simp⟩,
+      Filter.Eventually.of_forall fun β => ?_, ?_⟩
+    · simp [klDiscrepancy_adjustedDensity_model]
+    · have h0 : fderiv ℝ (fun _ : Fin 1 → ℝ => (1 : ℝ)) 0 = 0 := by simp
+      simp only [momentBracket, h0, smul_zero]
+      exact aestronglyMeasurable_const
+  · refine ⟨Set.mem_univ _, fun β _ => ?_⟩
+    rw [expFamily_zeroBasis]
+  · intro j
+    simp [zeroBasis]
 
 end DomainsTest.Biology.Epidemiology.CounterfactualDensityProjection
