@@ -88,6 +88,8 @@
 - [The conjugate Post correspondence problem is undecidable](conjugate-post-correspondence-problem-is-undecidable.md)
 - [The reverse Post correspondence problem with a regular filter is undecidable](the-reverse-post-correspondence-problem-with-a-r.md)
 - [Non-ultimately periodic infinite solutions of size-6 PCP instances are undecidable](non-ultimately-periodic-infinite-solutions-of-si.md)
+- [Uniform fixed-shift bi-infinite PCP is in Π⁰₁](fixed-shift-bi-infinite-pcp-is-in-pi01.md)
+- [The bi-infinite Post correspondence problem is Σ⁰₁-hard](bi-infinite-pcp-is-sigma01-hard.md)
 - [The bi-infinite Post correspondence problem is in Σ⁰₂ but not in Π⁰₁](bi-infinite-pcp-is-in-sigma02-not-pi01.md)
 - [The infinite PCP in a regular ω-language is Σ¹₁-complete](infinite-pcp-in-a-regular-omega-language-is.md)
 - [The infinite Post correspondence problem](the-infinite-post-correspondence-problem.md)
