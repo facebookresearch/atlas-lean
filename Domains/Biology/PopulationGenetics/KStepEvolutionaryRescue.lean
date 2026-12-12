@@ -199,7 +199,7 @@ theorem MutationModel.stepRate_spec (D : MutationModel) (k : ℕ) :
     simp_rw [integral_mutantLaw]
     apply measurable_const.mul
     have hd : Measurable fun p : ℝ × ℝ => (D.density p.1 p.2 : ℝ) :=
-      continuous_subtype_val.measurable.comp D.measurable_density
+      D.measurable_density.coe_nnreal_real
     exact ((hd.mul (hg.comp measurable_snd)).stronglyMeasurable.integral_prod_right').measurable
   have he : Measurable establishment := by unfold establishment; fun_prop
   induction k with
