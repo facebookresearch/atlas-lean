@@ -69,7 +69,7 @@ theorem map_deriv_eval_multiplicative_noise {ι : Type*} [Fintype ι]
     funext z
     rw [(hasDerivAt_eval_multiplicative_noise p x z).deriv]
     change _ = inner ℝ w z
-    simp [PiLp.inner_apply, w, mul_comm, mul_left_comm, mul_assoc]
+    simp [PiLp.inner_apply, w, mul_comm, mul_left_comm]
   rw [he, IsGaussian.map_eq_gaussianReal, integral_strongDual_stdGaussian,
     variance_dual_stdGaussian]
   simp [L]

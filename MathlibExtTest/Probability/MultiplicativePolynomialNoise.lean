@@ -14,8 +14,9 @@ import MathlibExt.Probability.MultiplicativePolynomialNoise
 
 open MvPolynomial ProbabilityTheory
 
--- Multiplicative perturbations have zero first-order variance at the zero input, even for X.
-example : (stdGaussian (EuclideanSpace ℝ (Fin 1))).map (fun z =>
-    deriv (fun ε : ℝ => eval (fun i => (1 + ε * z i) * (0 : Fin 1 → ℝ) i) (X 0)) 0) =
-      gaussianReal 0 0 := by
-  simpa using map_deriv_eval_multiplicative_noise (X (0 : Fin 1)) (0 : Fin 1 → ℝ)
+-- For a measured coordinate X, the first-order scale is |a|, including zero at a = 0.
+example (a : ℝ) : (stdGaussian (EuclideanSpace ℝ (Fin 1))).map (fun z =>
+    deriv (fun ε : ℝ => eval (fun i => (1 + ε * z i) * a) (X 0)) 0) =
+      gaussianReal 0 (a ^ 2).toNNReal := by
+  rw [map_deriv_eval_multiplicative_noise (X (0 : Fin 1)) (fun _ => a)]
+  simp [EuclideanSpace.norm_sq_eq]
