@@ -4,7 +4,9 @@ Let the somatic substitutions of a genome be listed in genomic order at position
 
 $$d_i = p_i - p_{i-1}, \qquad i \ge 2,$$
 
-the distance to the substitution immediately before it. The same difference is defined for any sequence of positions in a type with subtraction; in the natural numbers the subtraction is truncated, which changes nothing for increasing positions. A rainfall plot displays $\log_{10} d_i$ against $p_i$, coloured by substitution class (the [rainfall-plot point](../rainfall-point.md)); runs of many consecutive small $d_i$ are the signature of localized hypermutation (kataegis), and the laws of the distances under uniform mutation have pages of their own, such as [the independent geometric distances of the Bernoulli model](../i-indep-fun-intermutation-distance.md) and [the interarrival times of a Poisson process](../intermutation-distance-poisson-mutation.md).
+the distance to the substitution immediately before it. The Lean declaration takes the positions as a sequence $p_0, p_1, \dots$ numbered from $0$ and sets $d(i) = p_{i+1} - p_i$ for every $i \ge 0$, which is $d_{i+2}$ above. The difference is defined for any sequence of positions in a type with subtraction; in the natural numbers the subtraction is truncated, which changes nothing for increasing positions.
+
+The [rainfall-plot point](../rainfall-point.md) and the laws of the distances under uniform mutation have pages of their own, such as [the independent geometric distances of the Bernoulli model](../i-indep-fun-intermutation-distance.md) and [the interarrival times of a Poisson process](../intermutation-distance-poisson-mutation.md).
 
 ## Sources
 
