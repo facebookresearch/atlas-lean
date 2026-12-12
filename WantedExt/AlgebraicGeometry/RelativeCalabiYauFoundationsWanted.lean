@@ -64,16 +64,6 @@ def_wanted dg_category_negative_trace (k : Type u) [Field k] (C : DGCat k)
 def_wanted dg_category_trace_map (k : Type u) [Field k] (C D : DGCat k) (f : C ⟶ D)
     (M : TraceMixedModel C) (N : TraceMixedModel D) : TraceMapModel f M N
 
-/-- Complete the corresponding native map on every negative-cyclic coefficient. -/
-def_wanted dg_category_negative_trace_map (k : Type u) [Field k] (C D : DGCat k)
-    (f : C ⟶ D) (M : TraceMixedModel C) (N : TraceMixedModel D)
-    (F : TraceMapModel f M N) (P : NegativeTraceModel M) (Q : NegativeTraceModel N) :
-  NegativeTraceMapModel F P Q
-
-/-- The source forgetful cochain map is the fixed u^0 coefficient projection. -/
-def_wanted dg_category_negative_projection (k : Type u) [Field k] (C : DGCat k)
-    (M : TraceMixedModel C) (N : NegativeTraceModel M) : NegativeProjectionModel N
-
 /-- Assemble the actual trace/product maps as a coherent coefficient functor. -/
 def_wanted dg_category_negative_trace_system (k : Type u) [Field k] : NegativeTraceSystem k
 
