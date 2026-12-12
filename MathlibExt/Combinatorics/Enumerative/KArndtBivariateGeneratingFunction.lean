@@ -10,9 +10,7 @@ module
 
 public import MathlibExt.Combinatorics.Enumerative.BlockArndtGeneratingFunction
 public import MathlibExt.Combinatorics.Enumerative.KArndtRecurrence
-import all MathlibExt.Combinatorics.Enumerative.KArndtRecurrence
 import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Ring
 
 /-!
 # Bivariate generating functions of generalized Arndt compositions
@@ -25,9 +23,6 @@ series denominator gives the two cases of Checa and Ramírez, Theorem 11 (p. 15)
 namespace MetaMathlibExt
 
 open PowerSeries
-
--- Reuse the first-pair decomposition and the univariate pair identity from the total-count proof.
-open kArndtTotalCount_recurrence (pairCount count_pair count_of_lt pairSeries pair_mul)
 
 namespace KArndtBivariateGeneratingFunction
 
@@ -57,18 +52,18 @@ private lemma coeff_count (k : ℤ) (n m : ℕ) :
     Finset.sum_ite_eq, Finset.mem_range]
   split_ifs with h
   · rfl
-  · simp [count_of_lt k (by omega : n < m)]
+  · simp [kArndtCompositionCount_eq_zero_of_lt k (by omega : n < m)]
 
 private lemma coeff_pair_product (k : ℤ) (n m : ℕ) :
-    (coeff n (countSeries k * liftSeries (pairSeries k))).coeff m =
+    (coeff n (countSeries k * liftSeries (kArndtPairSeries k))).coeff m =
       (kArndtCompositionCount k n (m + 2) : ℤ) := by
-  rw [mul_comm (countSeries k), count_pair, Nat.cast_sum]
-  simp only [coeff_mul, Polynomial.finsetSum_coeff, liftSeries, coeff_map, pairSeries, coeff_mk,
-    Polynomial.coeff_C_mul, coeff_count, Nat.cast_mul]
+  rw [mul_comm (countSeries k), kArndtCompositionCount_add_two, Nat.cast_sum]
+  simp only [coeff_mul, Polynomial.finsetSum_coeff, liftSeries, coeff_map, kArndtPairSeries,
+    coeff_mk, Polynomial.coeff_C_mul, coeff_count, Nat.cast_mul]
 
 private lemma decompose (k : ℤ) :
     countSeries k = 1 + liftSeries singletons * mark 1 +
-      countSeries k * liftSeries (pairSeries k) * mark 2 := by
+      countSeries k * liftSeries (kArndtPairSeries k) * mark 2 := by
   apply PowerSeries.ext
   intro n
   apply AddMonoidAlgebra.ext
@@ -86,7 +81,7 @@ private lemma singletons_mul : singletons * (1 - X) = X := by
   rcases n with _ | _ | n <;> simp [singletons, mul_sub, coeff_X, coeff_succ_mul_X]
 
 private lemma clear_denominator (k : ℤ) (P : PowerSeries ℤ)
-    (hP : pairSeries k * ((1 - X) * (1 - X ^ 2)) = P) :
+    (hP : kArndtPairSeries k * ((1 - X) * (1 - X ^ 2)) = P) :
     countSeries k * ((1 - X) * (1 - X ^ 2) - mark 2 * liftSeries P) =
       (1 - X ^ 2) * (1 - X + C Polynomial.X * X) := by
   have hpair := congrArg liftSeries hP
@@ -119,8 +114,8 @@ public theorem bivariateCountGF_kArndt_nonneg (k : ℕ) :
           PowerSeries.C (Polynomial.X ^ 2) * PowerSeries.X ^ (3 + k)) =
       (1 - PowerSeries.X ^ 2) *
         (1 - PowerSeries.X + PowerSeries.C Polynomial.X * PowerSeries.X) := by
-  have hp : pairSeries (k : ℤ) * ((1 - X) * (1 - X ^ 2)) = X ^ (3 + k) := by
-    simpa [Nat.add_comm k 3] using pair_mul (k : ℤ)
+  have hp : kArndtPairSeries (k : ℤ) * ((1 - X) * (1 - X ^ 2)) = X ^ (3 + k) := by
+    simpa [Nat.add_comm k 3] using kArndtPairSeries_mul (k : ℤ)
   have h := clear_denominator (k : ℤ) _ hp
   rw [show liftSeries (X ^ (3 + k)) = X ^ (3 + k) by
     simp only [liftSeries, map_pow, PowerSeries.map_X]] at h
@@ -137,6 +132,7 @@ $A_k(x, y) = (1 - x^2)(1 - x(1 - y))/(1 - x - x^2(1 + y^2) + x^3(1 - y^2) + y^2x
 Source: Daniel F. Checa and José L. Ramírez, *Arndt Compositions: A Generating Functions
 Approach*, INTEGERS 24 (2024), Article A35, Theorem 11, case `k < 0`
 (`integers-2024-A35-thm-11`). -/
+@[nolint unusedArguments]
 public theorem bivariateCountGF_kArndt_neg (k' : ℕ) (hk' : 0 < k') :
     bivariateCountGF (kArndtCompositionCount (-(k' : ℤ))) *
         (1 - PowerSeries.X - PowerSeries.C (1 + Polynomial.X ^ 2) * PowerSeries.X ^ 2 +
@@ -144,9 +140,9 @@ public theorem bivariateCountGF_kArndt_neg (k' : ℕ) (hk' : 0 < k') :
             PowerSeries.C (Polynomial.X ^ 2) * PowerSeries.X ^ (2 + k')) =
       (1 - PowerSeries.X ^ 2) *
         (1 - PowerSeries.X + PowerSeries.C Polynomial.X * PowerSeries.X) := by
-  have hp : pairSeries (-(k' : ℤ)) * ((1 - X) * (1 - X ^ 2)) =
+  have hp : kArndtPairSeries (-(k' : ℤ)) * ((1 - X) * (1 - X ^ 2)) =
       X ^ 2 + X ^ 3 - X ^ (2 + k') := by
-    rw [pair_mul, ite_eq_right (by omega), neg_neg, Int.toNat_natCast, Nat.add_comm k' 2]
+    rw [kArndtPairSeries_neg_mul, Nat.add_comm k' 2]
   have h := clear_denominator (-(k' : ℤ)) _ hp
   rw [show liftSeries (X ^ 2 + X ^ 3 - X ^ (2 + k')) =
       X ^ 2 + X ^ 3 - X ^ (2 + k') by

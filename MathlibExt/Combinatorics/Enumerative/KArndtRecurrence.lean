@@ -9,8 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Data.Fin.Tuple.NatAntidiagonal
+public import Mathlib.RingTheory.PowerSeries.Basic
 import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
-import Mathlib.RingTheory.PowerSeries.Basic
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 
@@ -19,7 +19,10 @@ import Mathlib.Tactic.Ring
 
 Removing the first pair of parts gives a convolution for the generalized Arndt counts.
 The generating series of admissible pairs gives the two recurrences in
-`kArndtTotalCount_recurrence`.
+`kArndtTotalCount_recurrence`. The pair count `kArndtPairCount`, the first-pair convolution
+`kArndtCompositionCount_add_two`, the vanishing `kArndtCompositionCount_eq_zero_of_lt` and the
+pair-series identities `kArndtPairSeries_mul` and `kArndtPairSeries_neg_mul` are public, for
+reuse in the bivariate generating functions.
 -/
 
 namespace MetaMathlibExt
@@ -101,21 +104,27 @@ private lemma valid_cons (k : ℤ) {m a b : ℕ} {c : Fin m → ℕ} :
         exact hd i j (by simp only [Fin.val_succ] at hi; omega)
           (by simp only [Fin.val_succ] at hj; omega)
 
--- For a pair of weight s, the second part b satisfies 1 ≤ b < s and 2b < s - k.
-private def pairCount (k : ℤ) (s : ℕ) : ℕ :=
+/-- **Admissible first pairs of a $k$-Arndt composition.** For an integer $k$ and $s \ge 0$,
+`kArndtPairCount k s` is the number of pairs $(a, b)$ of positive integers with $a + b = s$ and
+$a > b + k$, that is, the number of second parts $b$ with $1 \le b < s$ and $2b < s - k$. -/
+def _root_.MetaMathlibExt.kArndtPairCount (k : ℤ) (s : ℕ) : ℕ :=
   min (s - 1) (((s : ℤ) - k - 1) / 2).toNat
 
-private lemma lt_pairCount (k : ℤ) (s j : ℕ) :
-    j < pairCount k s ↔ j + 1 < s ∧ ((j + 1 : ℕ) : ℤ) + k < (s - (j + 1) : ℕ) := by
-  unfold pairCount
+private lemma lt_kArndtPairCount (k : ℤ) (s j : ℕ) :
+    j < kArndtPairCount k s ↔ j + 1 < s ∧ ((j + 1 : ℕ) : ℤ) + k < (s - (j + 1) : ℕ) := by
+  unfold kArndtPairCount
   omega
 
-private lemma count_pair (k : ℤ) (n m : ℕ) :
+/-- **First-pair decomposition of $k$-Arndt compositions.** For an integer $k$ and $n, m \ge 0$,
+removing the first pair of parts gives
+$a_k(n, m + 2) = \sum_{s + t = n} p_k(s)\, a_k(t, m)$, where $a_k(n, m)$ is
+`kArndtCompositionCount k n m` and $p_k(s)$ is `kArndtPairCount k s`. -/
+theorem _root_.MetaMathlibExt.kArndtCompositionCount_add_two (k : ℤ) (n m : ℕ) :
     kArndtCompositionCount k n (m + 2) =
-      ∑ p ∈ antidiagonal n, pairCount k p.1 * kArndtCompositionCount k p.2 m := by
+      ∑ p ∈ antidiagonal n, kArndtPairCount k p.1 * kArndtCompositionCount k p.2 m := by
   classical
   let tails (t : ℕ) := (Nat.antidiagonalTuple m t).filter (valid k)
-  let pieces := (antidiagonal n).sigma fun p ↦ range (pairCount k p.1) ×ˢ tails p.2
+  let pieces := (antidiagonal n).sigma fun p ↦ range (kArndtPairCount k p.1) ×ˢ tails p.2
   let join (z : Σ _ : ℕ × ℕ, ℕ × (Fin m → ℕ)) : Fin (m + 2) → ℕ :=
     Fin.cons (z.1.1 - (z.2.1 + 1)) (Fin.cons (z.2.1 + 1) z.2.2)
   let split (c : Fin (m + 2) → ℕ) : Σ _ : ℕ × ℕ, ℕ × (Fin m → ℕ) :=
@@ -123,7 +132,7 @@ private lemma count_pair (k : ℤ) (n m : ℕ) :
       c (Fin.succ 0) - 1, fun i ↦ c i.succ.succ⟩
   have mem_pieces (p : ℕ × ℕ) (j : ℕ) (c : Fin m → ℕ) :
       (⟨p, j, c⟩ : Σ _ : ℕ × ℕ, ℕ × (Fin m → ℕ)) ∈ pieces ↔
-        p.1 + p.2 = n ∧ j < pairCount k p.1 ∧ (∑ i, c i) = p.2 ∧ valid k c := by
+        p.1 + p.2 = n ∧ j < kArndtPairCount k p.1 ∧ (∑ i, c i) = p.2 ∧ valid k c := by
     simp [pieces, tails, Nat.mem_antidiagonalTuple]
   symm
   calc
@@ -133,7 +142,7 @@ private lemma count_pair (k : ℤ) (n m : ℕ) :
       apply card_nbij' join split
       · rintro ⟨⟨s, t⟩, j, c⟩ hz
         obtain ⟨hst, hj, ht, hc⟩ := (mem_pieces _ _ _).mp hz
-        obtain ⟨hj, hk⟩ := (lt_pairCount k s j).mp hj
+        obtain ⟨hj, hk⟩ := (lt_kArndtPairCount k s j).mp hj
         apply mem_filter.mpr
         simp only [Nat.mem_antidiagonalTuple, join, Fin.sum_cons, valid_cons]
         exact ⟨by dsimp at *; omega, by omega, by omega, hk, hc⟩
@@ -147,7 +156,7 @@ private lemma count_pair (k : ℤ) (n m : ℕ) :
         change (c 1 : ℤ) + k < c 0 at hba
         change c 0 + (c 1 + ∑ i : Fin m, c i.succ.succ) = n at hs
         apply (mem_pieces _ _ _).mpr
-        refine ⟨by dsimp; omega, (lt_pairCount _ _ _).mpr ?_, rfl, ?_⟩
+        refine ⟨by dsimp; omega, (lt_kArndtPairCount _ _ _).mpr ?_, rfl, ?_⟩
         · change c 1 - 1 + 1 < c 0 + c 1 ∧ _
           dsimp [split]
           omega
@@ -155,7 +164,7 @@ private lemma count_pair (k : ℤ) (n m : ℕ) :
             hv.2 i.succ.succ j.succ.succ (by simp; omega) (by simp; omega)⟩
       · rintro ⟨⟨s, t⟩, j, c⟩ hz
         obtain ⟨_, hj, ht, _⟩ := (mem_pieces _ _ _).mp hz
-        have hj := ((lt_pairCount k s j).mp hj).1
+        have hj := ((lt_kArndtPairCount k s j).mp hj).1
         simp [split, join, ht, hj.le]
       · intro c hc
         have hb := (mem_filter.mp hc).2.1 (Fin.succ 0)
@@ -164,7 +173,10 @@ private lemma count_pair (k : ℤ) (n m : ℕ) :
         refine Fin.cases ?_ (fun i ↦ Fin.cases ?_ (fun _ ↦ rfl) i) i <;>
           simp [join, split] <;> omega
 
-private lemma count_of_lt (k : ℤ) {n m : ℕ} (h : n < m) :
+/-- **No $k$-Arndt compositions with more parts than weight.** For an integer $k$ and
+$n < m$, $a_k(n, m) = 0$, since every part is positive. -/
+theorem _root_.MetaMathlibExt.kArndtCompositionCount_eq_zero_of_lt (k : ℤ) {n m : ℕ}
+    (h : n < m) :
     kArndtCompositionCount k n m = 0 := by
   apply card_eq_zero.mpr
   apply eq_empty_iff_forall_notMem.mpr
@@ -178,16 +190,17 @@ private lemma total_eq_sum (k : ℤ) {n N : ℕ} (h : n ≤ N) :
     kArndtTotalCount k n = ∑ m ∈ range (N + 1), kArndtCompositionCount k n m := by
   apply sum_subset (range_mono (by omega))
   intro m _ hm
-  exact count_of_lt k (by simpa using hm)
+  exact kArndtCompositionCount_eq_zero_of_lt k (by simpa using hm)
 
 private lemma total_pair (k : ℤ) (n : ℕ) :
-    kArndtTotalCount k n = 1 + ∑ p ∈ antidiagonal n, pairCount k p.1 * kArndtTotalCount k p.2 := by
+    kArndtTotalCount k n =
+      1 + ∑ p ∈ antidiagonal n, kArndtPairCount k p.1 * kArndtTotalCount k p.2 := by
   have short : kArndtCompositionCount k n 0 + kArndtCompositionCount k n 1 = 1 := by
     cases n <;> simp [kArndtCompositionCount, Fin.forall_fin_one, filter_singleton]
   rw [total_eq_sum k (N := n + 2) (by omega), show n + 2 + 1 = 2 + (n + 1) by omega,
     sum_range_add, sum_range_succ, sum_range_succ, sum_range_zero, zero_add, short]
   congr 1
-  simp_rw [Nat.add_comm 2, count_pair]
+  simp_rw [Nat.add_comm 2, kArndtCompositionCount_add_two]
   rw [sum_comm]
   apply sum_congr rfl
   intro p hp
@@ -198,18 +211,21 @@ open PowerSeries
 private noncomputable def totalSeries (k : ℤ) : PowerSeries ℤ :=
   mk fun n ↦ (kArndtTotalCount k n : ℤ)
 
-private noncomputable def pairSeries (k : ℤ) : PowerSeries ℤ :=
-  mk fun n ↦ (pairCount k n : ℤ)
+/-- **Generating series of admissible pairs.** For an integer $k$, the power series
+$P_k(x) = \sum_{s \ge 0} p_k(s)\, x^s \in \mathbb{Z}[[x]]$, where $p_k(s)$ is
+`kArndtPairCount k s`. -/
+noncomputable def _root_.MetaMathlibExt.kArndtPairSeries (k : ℤ) : PowerSeries ℤ :=
+  mk fun n ↦ (kArndtPairCount k n : ℤ)
 
 -- The empty composition and the singletons together contribute one at every weight.
 private noncomputable def shortSeries : PowerSeries ℤ := mk fun _ ↦ 1
 
 private lemma decompose (k : ℤ) :
-    totalSeries k = shortSeries + totalSeries k * pairSeries k := by
+    totalSeries k = shortSeries + totalSeries k * kArndtPairSeries k := by
   apply PowerSeries.ext
   intro n
   rw [mul_comm]
-  simpa [totalSeries, shortSeries, pairSeries, coeff_mul] using
+  simpa [totalSeries, shortSeries, kArndtPairSeries, coeff_mul] using
     congrArg (fun a : ℕ ↦ (a : ℤ)) (total_pair k n)
 
 private lemma short_mul : shortSeries * (1 - X) = 1 := by
@@ -219,53 +235,62 @@ private lemma short_mul : shortSeries * (1 - X) = 1 := by
 -- Removing one from both parts cancels the pairs whose two parts exceed one.
 -- At weight n+2 the boundary pairs are (n+1,1) and, when n>0, (1,n+1).
 private lemma pair_diff (k : ℤ) (n : ℕ) :
-    (pairCount k (n + 2) : ℤ) - pairCount k n =
+    (kArndtPairCount k (n + 2) : ℤ) - kArndtPairCount k n =
       (if k < (n : ℤ) then 1 else 0) + (if 0 < n ∧ (n : ℤ) + k < 0 then 1 else 0) := by
-  unfold pairCount
+  unfold kArndtPairCount
   split_ifs <;> omega
 
-private lemma pair_mul (k : ℤ) :
-    pairSeries k * ((1 - X) * (1 - X ^ 2)) =
+/-- **The pair series times $(1 - x)(1 - x^2)$.** For an integer $k$, the generating series
+$P_k(x)$ of admissible pairs (`kArndtPairSeries k`) satisfies $P_k(x)(1 - x)(1 - x^2) = x^{k+3}$
+if $k \ge 0$, and $P_k(x)(1 - x)(1 - x^2) = x^2 + x^3 - x^{2-k}$ if $k < 0$. -/
+theorem _root_.MetaMathlibExt.kArndtPairSeries_mul (k : ℤ) :
+    kArndtPairSeries k * ((1 - X) * (1 - X ^ 2)) =
       if 0 ≤ k then X ^ (k.toNat + 3)
       else X ^ 2 + X ^ 3 - X ^ ((-k).toNat + 2) := by
-  rw [show pairSeries k * ((1 - X) * (1 - X ^ 2)) = (pairSeries k - pairSeries k * X ^ 2) -
-    (pairSeries k - pairSeries k * X ^ 2) * X by ring]
+  rw [show kArndtPairSeries k * ((1 - X) * (1 - X ^ 2)) =
+    (kArndtPairSeries k - kArndtPairSeries k * X ^ 2) -
+      (kArndtPairSeries k - kArndtPairSeries k * X ^ 2) * X by ring]
   apply PowerSeries.ext
   intro n
   rcases n with _ | _ | _ | n
-  · split_ifs <;> simp [map_sub, coeff_mul_X_pow', coeff_X_pow, pairSeries, pairCount]
+  · split_ifs <;> simp [map_sub, coeff_mul_X_pow', coeff_X_pow, kArndtPairSeries,
+      kArndtPairCount]
   · split_ifs <;> simp [map_sub, coeff_succ_mul_X, coeff_mul_X_pow', coeff_X_pow,
-      pairSeries, pairCount]
+      kArndtPairSeries, kArndtPairCount]
   · split_ifs <;> simp [map_sub, coeff_succ_mul_X, coeff_mul_X_pow', coeff_X_pow,
-      pairSeries, pairCount] <;> omega
+      kArndtPairSeries, kArndtPairCount] <;> omega
   · simp only [map_sub, coeff_succ_mul_X]
-    rw [coeff_mul_X_pow (pairSeries k) 2 (n + 1), coeff_mul_X_pow (pairSeries k) 2 n]
-    simp only [pairSeries, coeff_mk]
-    change (pairCount k (n + 1 + 2) : ℤ) - pairCount k (n + 1) -
-      ((pairCount k (n + 2) : ℤ) - pairCount k n) = _
+    rw [coeff_mul_X_pow (kArndtPairSeries k) 2 (n + 1),
+      coeff_mul_X_pow (kArndtPairSeries k) 2 n]
+    simp only [kArndtPairSeries, coeff_mk]
+    change (kArndtPairCount k (n + 1 + 2) : ℤ) - kArndtPairCount k (n + 1) -
+      ((kArndtPairCount k (n + 2) : ℤ) - kArndtPairCount k n) = _
     rw [pair_diff, pair_diff]
     split_ifs <;> simp only [map_sub, map_add, coeff_X_pow] <;> split_ifs <;> omega
 
 -- Clear the denominator of the first-pair decomposition before extracting coefficients.
 private lemma total_mul (k : ℤ) :
     totalSeries k - totalSeries k * X ^ 1 - totalSeries k * X ^ 2 + totalSeries k * X ^ 3 =
-      1 - X ^ 2 + totalSeries k * (pairSeries k * ((1 - X) * (1 - X ^ 2))) := by
+      1 - X ^ 2 + totalSeries k * (kArndtPairSeries k * ((1 - X) * (1 - X ^ 2))) := by
   linear_combination ((1 - X) * (1 - X ^ 2)) * decompose k + (1 - X ^ 2) * short_mul
 
 private lemma coeff_total_mul (k : ℤ) (n : ℕ) (hn : 3 ≤ n) :
     (kArndtTotalCount k n : ℤ) - kArndtTotalCount k (n - 1) - kArndtTotalCount k (n - 2) +
       kArndtTotalCount k (n - 3) =
-        coeff n (totalSeries k * (pairSeries k * ((1 - X) * (1 - X ^ 2)))) := by
+        coeff n (totalSeries k * (kArndtPairSeries k * ((1 - X) * (1 - X ^ 2)))) := by
   have e := congrArg (coeff (R := ℤ) n) (total_mul k)
   simpa only [map_sub, map_add, coeff_mul_X_pow', coeff_one, coeff_X_pow, totalSeries,
     coeff_mk, ite_eq_left hn, ite_eq_left (show 1 ≤ n by omega), ite_eq_left (show 2 ≤ n by omega),
     ite_eq_right (show n ≠ 0 by omega), ite_eq_right (show n ≠ 2 by omega), sub_zero,
     zero_add] using e
 
-private lemma pair_mul_neg (j : ℕ) :
-    pairSeries (-(j : ℤ)) * ((1 - X) * (1 - X ^ 2)) =
+/-- **The pair series times $(1 - x)(1 - x^2)$ for nonpositive shifts.** For every natural
+number $j$, the generating series $P_{-j}(x)$ of admissible pairs (`kArndtPairSeries (-j)`)
+satisfies $P_{-j}(x)(1 - x)(1 - x^2) = x^2 + x^3 - x^{j+2}$. -/
+theorem _root_.MetaMathlibExt.kArndtPairSeries_neg_mul (j : ℕ) :
+    kArndtPairSeries (-(j : ℤ)) * ((1 - X) * (1 - X ^ 2)) =
       X ^ 2 + X ^ 3 - X ^ (j + 2) := by
-  rw [pair_mul]
+  rw [kArndtPairSeries_mul]
   cases j with
   | zero => simp
   | succ j => rw [ite_eq_right (by omega), neg_neg, Int.toNat_natCast]
@@ -299,14 +324,14 @@ theorem kArndtTotalCount_recurrence :
   constructor
   · intro j n hn
     have h := coeff_total_mul (-(j : ℤ)) n hn
-    rw [pair_mul_neg, mul_sub, mul_add, map_sub, map_add] at h
+    rw [kArndtPairSeries_neg_mul, mul_sub, mul_add, map_sub, map_add] at h
     simp only [coeff_mul_X_pow', ite_eq_left hn, ite_eq_left (show 2 ≤ n by omega), totalSeries,
       coeff_mk] at h
     rw [Nat.sub_sub, Nat.add_comm 2 j]
     omega
   · intro k n hn
     have h := coeff_total_mul (k : ℤ) n hn
-    rw [pair_mul, ite_eq_left (by omega), Int.toNat_natCast, coeff_mul_X_pow'] at h
+    rw [kArndtPairSeries_mul, ite_eq_left (by omega), Int.toNat_natCast, coeff_mul_X_pow'] at h
     simp only [totalSeries, coeff_mk] at h
     rw [Nat.sub_sub, Nat.add_comm 3 k]
     omega

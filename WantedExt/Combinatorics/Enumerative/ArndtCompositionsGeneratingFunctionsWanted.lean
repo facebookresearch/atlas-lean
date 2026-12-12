@@ -32,7 +32,6 @@ public import MathlibExt.Combinatorics.Enumerative.ArndtLastPartGeneratingFuncti
 public import MathlibExt.Combinatorics.Enumerative.ArndtPositiveSum
 public import MathlibExt.Combinatorics.Enumerative.ArndtReducedAntiPalindromic
 public import MathlibExt.Combinatorics.Enumerative.BlockArndtGeneratingFunction
-public import MathlibExt.Combinatorics.Enumerative.KArndtBivariateGeneratingFunction
 public import MathlibExt.Combinatorics.Enumerative.KArndtTotalGFNeg
 public import MathlibExt.Combinatorics.Enumerative.KArndtTotalGFNonneg
 public import MathlibExt.Combinatorics.Enumerative.ReducedAntiPalindromicGeneratingFunction
