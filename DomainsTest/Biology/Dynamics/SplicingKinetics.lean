@@ -47,7 +47,7 @@ example (u s : ℝ → ℝ) (h : IsSplicingSolution 2 1 2 2 1 u s) (t : ℝ) (ht
     u t = 2 ∧ s t = 1 := by
   have hsol := splicing_solution (α := 2) (β := 1) 2 1 two_ne_zero
   obtain ⟨hu, hs⟩ := hsol.2.1 u s h t ht
-  rw [hu, hs, hsol.2.2 one_ne_zero t]
+  rw [hu, hs, hsol.2.2.1 one_ne_zero t]
   constructor
   · ring
   · simp only [spliced, show (1 : ℝ) ≠ 2 by norm_num, ite_false]
@@ -66,6 +66,15 @@ example : steadyStates 1 2 ≠ steadyStates 1 3 := fun h =>
 -- A pulse with `ρ = 1` recovers its transcription rate from labelled unspliced RNA.
 example (u s : ℝ → ℝ) (h : IsSplicingSolution 2 1 2 0 0 u s) (t : ℝ) (ht : 0 < t) :
     (2 : ℝ) = 1 * u t / (1 - Real.exp (-1 * t)) :=
-  ((splicing_labelling one_ne_zero two_ne_zero (by norm_num)).2.2 2 u s h t ht 0).1
+  ((splicing_labelling one_ne_zero two_ne_zero).2.2 2 u s h t ht).1
+
+-- A chase with `β = 1`, `γ = 2` from `(u₀, s₀) = (1, 0)`.
+example (u s : ℝ → ℝ) (h : IsSplicingSolution 0 1 2 1 0 u s) (t : ℝ) (ht : 0 ≤ t) :
+    u t = Real.exp (-1 * t) ∧ s t = Real.exp (-1 * t) - Real.exp (-2 * t) := by
+  obtain ⟨hu, hs⟩ := (splicing_labelling one_ne_zero two_ne_zero).2.1 (by norm_num) 1 0 u s h t ht
+  rw [hu, hs]
+  constructor
+  · ring
+  · ring
 
 end DomainsTest.Biology.Dynamics.SplicingKinetics

@@ -10,8 +10,8 @@ module
 
 public import MathlibExt.Analysis.ODE.ConstantInputRelaxation
 
-import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import MathlibExt.Analysis.ODE.ScalarLinearIntegratingFactor
 
 /-!
 # Splicing kinetics and RNA velocity
@@ -34,11 +34,11 @@ Unspliced RNA is the constant-input relaxation `amount β α u₀` of
   `s* = α / γ`; as `α ≥ 0` varies the steady states fill the half-line `u = γ̃ s`, `s ≥ 0`, with
   `γ̃ = γ / β`; two pairs `(β, γ)` give the same set of steady states exactly when they have the
   same ratio `γ̃`; and `β = γ / γ̃`.
-* `splicing_labelling` (for `β ≠ 0`, `γ ≠ 0`, `β ≠ γ`): every solution of a pulse (labelled
+* `splicing_labelling` (for `β ≠ 0`, `γ ≠ 0`): when `β ≠ γ`, every solution of a pulse (labelled
   species starting from zero, transcription rate `ρ α`) or a chase (no labelled synthesis) is
-  given by the pulse or chase formulas, and for a pulse with `ρ = 1` and `t > 0` the
-  transcription rate is `α = β u_l(t) / (1 - e^{-βt})`, so the unspliced velocity is
-  `α - β u = β u_l(t) / (1 - e^{-βt}) - β u`.
+  given by the pulse or chase formulas; and for a pulse with `ρ = 1` and `t > 0` the
+  transcription rate is `α = β u_l(t) / (1 - e^{-βt})`, so the unspliced velocity of any
+  solution `u` is `u̇(t) = β u_l(t) / (1 - e^{-βt}) - β u(t)`.
 
 ## References
 
@@ -165,38 +165,17 @@ private theorem hasDerivAt_spliced {α β γ : ℝ} (u₀ s₀ t : ℝ) (hγ : �
     field_simp
     ring
 
-/-- A function that vanishes at `0` and has derivative `-k w(t)` within `[0, ∞)` at every
-`t ≥ 0` vanishes on `[0, ∞)`: `e^{kt} w(t)` has derivative `0` there. -/
-private theorem eq_zero_of_hasDerivWithinAt {w : ℝ → ℝ} {k : ℝ} (h0 : w 0 = 0)
-    (hw : ∀ t, 0 ≤ t → HasDerivWithinAt w (-k * w t) (Ici 0) t) :
-    ∀ t, 0 ≤ t → w t = 0 := by
-  have hg : ∀ t, 0 ≤ t →
-      HasDerivWithinAt (fun t => Real.exp (k * t) * w t) 0 (Ici 0) t := by
-    intro t ht
-    have he : HasDerivAt (fun t => Real.exp (k * t)) (Real.exp (k * t) * k) t := by
-      simpa using ((hasDerivAt_id t).const_mul k).exp
-    convert he.hasDerivWithinAt.mul (hw t ht) using 1
-    ring
-  intro t ht
-  have hcont : ContinuousOn (fun t => Real.exp (k * t) * w t) (Icc 0 t) := fun x hx =>
-    (hg x hx.1).continuousWithinAt.mono Icc_subset_Ici_self
-  have hder : ∀ x ∈ Ico 0 t,
-      HasDerivWithinAt (fun t => Real.exp (k * t) * w t) 0 (Ici x) x := fun x hx =>
-    (hg x hx.1).mono (Ici_subset_Ici.mpr hx.1)
-  have hconst := constant_of_has_deriv_right_zero hcont hder t ⟨ht, le_rfl⟩
-  simp only [mul_zero, Real.exp_zero, h0] at hconst
-  exact (mul_eq_zero.mp hconst).resolve_left (Real.exp_pos _).ne'
-
 /-- **Solution of the splicing model.** Let `α, β, γ, u₀, s₀` be real numbers with `γ ≠ 0`, and
 consider `u̇ = α - β u`, `ṡ = β u - γ s` with `u(0) = u₀`, `s(0) = s₀`, on `[0, ∞)` with
 derivatives taken within `[0, ∞)`. Let `u` be the solution of `u̇ = α - β u`, `u(0) = u₀` on
-the whole real line (`u(t) = u₀ + α t` when `β = 0`), and let
+the whole real line, and let
 `s(t) = s₀ e^{-γt} + (α / γ)(1 - e^{-γt}) + ((α - β u₀) / (γ - β))(e^{-γt} - e^{-βt})` when
 `β ≠ γ`, and `s(t) = s₀ e^{-γt} + (α / γ)(1 - e^{-γt}) + (β u₀ - α) t e^{-γt}` when `β = γ`.
 
 * The pair `(u, s)` solves the problem.
 * Every pair that solves the problem equals `(u, s)` at every `t ≥ 0`.
-* When `β ≠ 0`, `u(t) = u₀ e^{-βt} + (α / β)(1 - e^{-βt})` for every real `t`.
+* When `β ≠ 0`, `u(t) = u₀ e^{-βt} + (α / β)(1 - e^{-βt})` for every real `t`; when `β = 0`,
+  `u(t) = u₀ + α t`.
 
 Source: X. Qiu, Y. Zhang, J. D. Martin-Rufino, et al., "Mapping transcriptomic vector fields of
 single cells", Cell 185 (2022), https://doi.org/10.1016/j.cell.2021.12.045, STAR Methods,
@@ -210,25 +189,31 @@ theorem splicing_solution {α β γ : ℝ} (u₀ s₀ : ℝ) (hγ : γ ≠ 0) :
     IsSplicingSolution α β γ u₀ s₀ (amount β α u₀) (spliced α β γ u₀ s₀) ∧
     (∀ u s : ℝ → ℝ, IsSplicingSolution α β γ u₀ s₀ u s →
       ∀ t, 0 ≤ t → u t = amount β α u₀ t ∧ s t = spliced α β γ u₀ s₀ t) ∧
-    (β ≠ 0 → ∀ t, amount β α u₀ t = u₀ * Real.exp (-β * t) + α / β * (1 - Real.exp (-β * t))) := by
+    (β ≠ 0 → ∀ t, amount β α u₀ t = u₀ * Real.exp (-β * t) + α / β * (1 - Real.exp (-β * t))) ∧
+    (β = 0 → ∀ t, amount β α u₀ t = u₀ + α * t) := by
   have hs0 : spliced α β γ u₀ s₀ 0 = s₀ := by unfold spliced; split_ifs <;> simp
   refine ⟨⟨amount_zero β α u₀, hs0, fun t _ => ⟨(hasDerivAt_amount β α u₀ t).hasDerivWithinAt,
-    (hasDerivAt_spliced u₀ s₀ t hγ).hasDerivWithinAt⟩⟩, ?_, fun hβ t => ?_⟩
-  · rintro u s ⟨hu, hs, hd⟩
-    have hU : ∀ t, 0 ≤ t → u t = amount β α u₀ t := by
-      have := eq_zero_of_hasDerivWithinAt (w := fun t => u t - amount β α u₀ t) (k := β)
-        (by simp [hu]) (fun t ht => by
-          convert (hd t ht).1.sub (hasDerivAt_amount β α u₀ t).hasDerivWithinAt using 1
-          ring)
-      exact fun t ht => sub_eq_zero.mp (this t ht)
-    have hS := eq_zero_of_hasDerivWithinAt (w := fun t => s t - spliced α β γ u₀ s₀ t) (k := γ)
-      (by simp [hs, hs0]) (fun t ht => by
-        convert (hd t ht).2.sub (hasDerivAt_spliced u₀ s₀ t hγ).hasDerivWithinAt using 1
-        simp only [rnaVelocity, hU t ht]
-        ring)
-    exact fun t ht => ⟨hU t ht, sub_eq_zero.mp (hS t ht)⟩
+    (hasDerivAt_spliced u₀ s₀ t hγ).hasDerivWithinAt⟩⟩, ?_, fun hβ t => ?_, fun hβ t => ?_⟩
+  · rintro u s ⟨hu, hs, hd⟩ t ht
+    have sub : Icc 0 t ⊆ Ici 0 := Icc_subset_Ici_self
+    have hlin (c : ℝ) : ∀ x ∈ Icc 0 t, HasDerivWithinAt (fun y => c * y) c (Icc 0 t) x :=
+      fun x _ => by simpa using ((hasDerivAt_id x).const_mul c).hasDerivWithinAt
+    have hU : EqOn u (amount β α u₀) (Icc 0 t) :=
+      MathlibExt.Analysis.ODE.eqOn_Icc_of_hasDerivWithinAt_linear (A := fun y => β * y)
+        (k := fun _ => α) (hlin β) (fun x hx => ((hd x hx.1).1).mono sub)
+        (fun x _ => (hasDerivAt_amount β α u₀ x).hasDerivWithinAt) (by rw [hu, amount_zero])
+    have hS : EqOn s (spliced α β γ u₀ s₀) (Icc 0 t) :=
+      MathlibExt.Analysis.ODE.eqOn_Icc_of_hasDerivWithinAt_linear (A := fun y => γ * y)
+        (k := fun x => β * amount β α u₀ x) (hlin γ)
+        (fun x hx => by simpa [rnaVelocity, hU hx] using ((hd x hx.1).2).mono sub)
+        (fun x _ => by
+          simpa [rnaVelocity] using (hasDerivAt_spliced u₀ s₀ x hγ).hasDerivWithinAt)
+        (by rw [hs, hs0])
+    exact ⟨hU ⟨ht, le_rfl⟩, hS ⟨ht, le_rfl⟩⟩
   · rw [amount_eq_of_ne_zero hβ]
     ring
+  · subst hβ
+    exact amount_rate_zero α u₀ t
 
 /-- **Steady state of the splicing model and the ratio it identifies.** Let
 `β ≠ 0` be the splicing rate and `γ > 0` the degradation rate, and write `γ̃ = γ / β`.
@@ -291,42 +276,47 @@ theorem splicing_steady_state {β γ : ℝ} (hβ : β ≠ 0) (hγ : 0 < γ) :
     · intro h
       rw [h]
 
-/-- The pulse and chase formulas and the pulse estimate, as identities of the explicit solution. -/
+/-- The pulse and chase formulas, as identities of the explicit solution. -/
 private theorem labelling_formulas {β γ : ℝ} (hβ : β ≠ 0) (hβγ : β ≠ γ) (t : ℝ) :
     (∀ ρ α : ℝ, amount β (ρ * α) 0 t = ρ * α / β * (1 - Real.exp (-β * t)) ∧
       spliced (ρ * α) β γ 0 0 t = ρ * α / γ * (1 - Real.exp (-γ * t)) +
         ρ * α / (γ - β) * (Real.exp (-γ * t) - Real.exp (-β * t))) ∧
     (∀ u₀ s₀ : ℝ, amount β 0 u₀ t = u₀ * Real.exp (-β * t) ∧
       spliced 0 β γ u₀ s₀ t = s₀ * Real.exp (-γ * t) -
-        β * u₀ / (γ - β) * (Real.exp (-γ * t) - Real.exp (-β * t))) ∧
-    (0 < t → ∀ α : ℝ, α = β * amount β α 0 t / (1 - Real.exp (-β * t))) := by
+        β * u₀ / (γ - β) * (Real.exp (-γ * t) - Real.exp (-β * t))) := by
   have hγβ : γ - β ≠ 0 := sub_ne_zero.mpr (Ne.symm hβγ)
-  refine ⟨fun ρ α => ⟨?_, by simp [spliced, hβγ]⟩, fun u₀ s₀ => ⟨amount_bolus β u₀ t, ?_⟩,
-    fun ht α => ?_⟩
+  refine ⟨fun ρ α => ⟨?_, by simp [spliced, hβγ]⟩, fun u₀ s₀ => ⟨amount_bolus β u₀ t, ?_⟩⟩
   · rw [amount_eq_of_ne_zero hβ]
     ring
   · simp only [spliced, hβγ, ite_false]
     field_simp
     ring
-  · have hden : 1 - Real.exp (-β * t) ≠ 0 := by
-      rw [sub_ne_zero, ne_comm, Ne, Real.exp_eq_one_iff]
-      exact mul_ne_zero (neg_ne_zero.mpr hβ) ht.ne'
-    rw [eq_div_iff hden, mul_amount]
-    ring
+
+/-- The pulse estimate of the transcription rate from the explicit labelled unspliced RNA. -/
+private theorem pulse_alpha {β t : ℝ} (hβ : β ≠ 0) (ht : 0 < t) (α : ℝ) :
+    α = β * amount β α 0 t / (1 - Real.exp (-β * t)) := by
+  have hden : 1 - Real.exp (-β * t) ≠ 0 := by
+    rw [sub_ne_zero, ne_comm, Ne, Real.exp_eq_one_iff]
+    exact mul_ne_zero (neg_ne_zero.mpr hβ) ht.ne'
+  rw [eq_div_iff hden, mul_amount]
+  ring
 
 /-- **Labelling experiments in the splicing model.** Let `β ≠ 0` be the splicing rate and
-`γ ≠ 0` the degradation rate, with `β ≠ γ`. Let labelled unspliced and spliced RNA
-`u_l, s_l : ℝ → ℝ` solve `u̇_l = a - β u_l`, `ṡ_l = β u_l - γ s_l` on `[0, ∞)`, with derivatives
-taken within `[0, ∞)`, for a constant labelled transcription rate `a`.
+`γ ≠ 0` the degradation rate. Let labelled unspliced and spliced RNA `u_l, s_l : ℝ → ℝ` solve
+`u̇_l = a - β u_l`, `ṡ_l = β u_l - γ s_l` on `[0, ∞)`, with derivatives taken within `[0, ∞)`,
+for a constant labelled transcription rate `a`.
 
-* Pulse: if `a = ρ α` (`ρ` a labelling-efficiency factor) and `u_l(0) = s_l(0) = 0`, then for
-  every `t ≥ 0`, `u_l(t) = (ρα / β)(1 - e^{-βt})` and
+* Pulse, for `β ≠ γ`: if `a = ρ α` (`ρ` a labelling-efficiency factor) and
+  `u_l(0) = s_l(0) = 0`, then for every `t ≥ 0`, `u_l(t) = (ρα / β)(1 - e^{-βt})` and
   `s_l(t) = (ρα / γ)(1 - e^{-γt}) + (ρα / (γ - β))(e^{-γt} - e^{-βt})`.
-* Chase: if `a = 0`, `u_l(0) = u_{l,0}` and `s_l(0) = s_{l,0}`, then for every `t ≥ 0`,
-  `u_l(t) = u_{l,0} e^{-βt}` and
+* Chase, for `β ≠ γ`: if `a = 0`, `u_l(0) = u_{l,0}` and `s_l(0) = s_{l,0}`, then for every
+  `t ≥ 0`, `u_l(t) = u_{l,0} e^{-βt}` and
   `s_l(t) = s_{l,0} e^{-γt} - (β u_{l,0} / (γ - β))(e^{-γt} - e^{-βt})`.
 * Pulse with `ρ = 1`: if `a = α` and `u_l(0) = s_l(0) = 0`, then for every `t > 0`,
-  `α = β u_l(t) / (1 - e^{-βt})`, and for every `u`, `α - β u = β u_l(t) / (1 - e^{-βt}) - β u`.
+  `α = β u_l(t) / (1 - e^{-βt})`; and if total unspliced and spliced RNA `u, s` solve
+  `u̇ = α - β u`, `ṡ = β u - γ s` on `[0, ∞)` from any initial values, with derivatives taken
+  within `[0, ∞)`, then the unspliced velocity at `t` is
+  `u̇(t) = β u_l(t) / (1 - e^{-βt}) - β u(t)`.
 
 Source: X. Qiu, Y. Zhang, J. D. Martin-Rufino, et al., "Mapping transcriptomic vector fields of
 single cells", Cell 185 (2022), https://doi.org/10.1016/j.cell.2021.12.045, STAR Methods,
@@ -335,30 +325,34 @@ various labeling strategies" (the Model 3 solutions with transcription rate `ρ�
 (pulse) experiment" (the pulse solutions for `ρ = 1` and the unspliced velocity
 `u̇ = α - βu = βu_l / (1 - e^{-βt}) - βu`) and "Degradation (chase) experiments" (the chase
 solutions); derived here: the pulse solutions with `ρ`, the formula for `α`, that every solution
-of the labelled problem is given by these formulas, and the statement for any nonzero `β`, `γ`
-with `β ≠ γ`. -/
-theorem splicing_labelling {β γ : ℝ} (hβ : β ≠ 0) (hγ : γ ≠ 0) (hβγ : β ≠ γ) :
-    (∀ ρ α : ℝ, ∀ u s : ℝ → ℝ, IsSplicingSolution (ρ * α) β γ 0 0 u s → ∀ t, 0 ≤ t →
+of the labelled problem is given by these formulas, and the statement for any nonzero `β`, `γ`,
+with `β ≠ γ` for the pulse and chase formulas. -/
+theorem splicing_labelling {β γ : ℝ} (hβ : β ≠ 0) (hγ : γ ≠ 0) :
+    (β ≠ γ → ∀ ρ α : ℝ, ∀ u s : ℝ → ℝ, IsSplicingSolution (ρ * α) β γ 0 0 u s → ∀ t, 0 ≤ t →
       u t = ρ * α / β * (1 - Real.exp (-β * t)) ∧
       s t = ρ * α / γ * (1 - Real.exp (-γ * t)) +
         ρ * α / (γ - β) * (Real.exp (-γ * t) - Real.exp (-β * t))) ∧
-    (∀ u₀ s₀ : ℝ, ∀ u s : ℝ → ℝ, IsSplicingSolution 0 β γ u₀ s₀ u s → ∀ t, 0 ≤ t →
+    (β ≠ γ → ∀ u₀ s₀ : ℝ, ∀ u s : ℝ → ℝ, IsSplicingSolution 0 β γ u₀ s₀ u s → ∀ t, 0 ≤ t →
       u t = u₀ * Real.exp (-β * t) ∧
       s t = s₀ * Real.exp (-γ * t) -
         β * u₀ / (γ - β) * (Real.exp (-γ * t) - Real.exp (-β * t))) ∧
-    (∀ α : ℝ, ∀ u s : ℝ → ℝ, IsSplicingSolution α β γ 0 0 u s → ∀ t, 0 < t → ∀ v : ℝ,
+    (∀ α : ℝ, ∀ u s : ℝ → ℝ, IsSplicingSolution α β γ 0 0 u s → ∀ t, 0 < t →
       α = β * u t / (1 - Real.exp (-β * t)) ∧
-      α - β * v = β * u t / (1 - Real.exp (-β * t)) - β * v) := by
-  refine ⟨fun ρ α u s h t ht => ?_, fun u₀ s₀ u s h t ht => ?_, fun α u s h t ht v => ?_⟩
+      ∀ U₀ S₀ : ℝ, ∀ U S : ℝ → ℝ, IsSplicingSolution α β γ U₀ S₀ U S →
+        HasDerivWithinAt U (β * u t / (1 - Real.exp (-β * t)) - β * U t) (Ici 0) t) := by
+  refine ⟨fun hβγ ρ α u s h t ht => ?_, fun hβγ u₀ s₀ u s h t ht => ?_,
+    fun α u s h t ht => ?_⟩
   · obtain ⟨hu, hs⟩ := (splicing_solution 0 0 hγ).2.1 u s h t ht
     rw [hu, hs]
     exact (labelling_formulas hβ hβγ t).1 ρ α
   · obtain ⟨hu, hs⟩ := (splicing_solution u₀ s₀ hγ).2.1 u s h t ht
     rw [hu, hs]
-    exact (labelling_formulas hβ hβγ t).2.1 u₀ s₀
+    exact (labelling_formulas hβ hβγ t).2 u₀ s₀
   · obtain ⟨hu, -⟩ := (splicing_solution 0 0 hγ).2.1 u s h t ht.le
-    have hα := (labelling_formulas hβ hβγ t).2.2 ht α
+    have hα := pulse_alpha hβ ht α
     rw [hu]
-    exact ⟨hα, by rw [← hα]⟩
+    refine ⟨hα, fun U₀ S₀ U S hU => ?_⟩
+    rw [← hα]
+    exact (hU.2.2 t ht.le).1
 
 end Domains.Biology.Dynamics.SplicingKinetics
