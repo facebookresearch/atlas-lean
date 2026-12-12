@@ -16,7 +16,7 @@ A convex surface in three-space is understood here as a boundary: it is the **so
 - [Strict convexity and the compact-body convention](../ulam-s-floating-body-problem/is-strictly-convex-body.md)
 - [The compact convex-boundary condition for an embedding in three-space](../../../differential-geometry/curves-and-surfaces/surfaces-and-hypersurfaces/wente-s-shadow-problem/is-convex-embedding.md)
 - [Local graphs of regular level sets](../../../differential-geometry/differentiable-manifolds/differential-topology/regular-level-sets/regular-level-set-local-graph.md)
-- [The second form of a regular level on tangent arguments](../../../differential-geometry/curves-and-surfaces/surfaces-and-hypersurfaces/curvature-of-hypersurfaces/level-set-second-fundamental-form.md)
+- [The second form of a regular level on tangent arguments](../../../differential-geometry/curves-and-surfaces/surfaces-and-hypersurfaces/curvature-of-hypersurfaces/curvature-of-regular-level-sets/level-set-second-fundamental-form.md)
 
 ## Sources
 

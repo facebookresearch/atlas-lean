@@ -32,7 +32,7 @@ Thus the waist $\theta\mapsto f(\theta,0)$ is a geodesic of $M$, and the height 
 
 ## Depends on
 
-- [Regular local defining equations](../curvature-of-hypersurfaces/is-local-defining-function.md)
+- [Regular local defining equations](../curvature-of-hypersurfaces/curvature-of-regular-level-sets/is-local-defining-function.md)
 - [The metric, torsion-free connection](../../../differentiable-manifolds/riemannian-geometry/levi-civita-connection/levi-civita-exists-unique.md)
 - [Pointwise covariant differentiation along a curve](../../../differentiable-manifolds/riemannian-geometry/covariant-derivatives-along-curves-jacobi-fields/has-covariant-deriv-along.md)
 
