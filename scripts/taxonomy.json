@@ -26795,6 +26795,7 @@
   "WantedExt/Biology/TreeBalanceAxiomsWanted": {"to": "Biology/phylogenetics/tree-shape-and-balance", "title": "Tree balance indices"},
   "WantedExt/Biology/TreeChildHybridizationWanted": {"to": "Biology/phylogenetics", "title": "Combinatorial phylogenetics"},
   "WantedExt/Biology/TreeChildNetworkGrowthWanted": {"to": "Biology/phylogenetics/phylogenetic-networks", "title": "Enumeration of level-k phylogenetic networks"},
+  "WantedExt/Biology/TreeChildNetworksWanted": {"to": "Biology/phylogenetics/phylogenetic-networks", "title": "Classes of phylogenetic networks"},
   "WantedExt/Biology/SwitchingLotkaVolterraWanted": {"to": "Biology/population-dynamics", "title": "Matrix population models"},
   "WantedExt/Biology/SynapticKernelWanted": {"to": "Biology/mathematical-neuroscience", "title": "Learning, connectivity and behaviour"},
   "Domains/Biology/Neuroscience/SynapticNormalization": {"to": "Biology/mathematical-neuroscience", "title": "Learning, connectivity and behaviour"},
