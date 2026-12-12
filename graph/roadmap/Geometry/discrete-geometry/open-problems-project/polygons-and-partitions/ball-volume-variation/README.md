@@ -11,6 +11,8 @@
 - [Wall balance for a truncated Dirichlet–Voronoi cell](wall-balance-for-a-truncated-dirichlet-voronoi-cell.md)
 - [Time variation of a moving-ball union](time-variation-of-moving-ball-volumes.md)
 - [Time variation of a moving-ball intersection](time-variation-of-moving-ball-intersection.md)
+- [Power cells do not depend on a common squared-radius increment](power-cells-under-a-common-squared-radius-increment.md)
+- [Radius derivatives of ball volumes as weighted boundary measures](radius-derivatives-as-boundary-measures.md)
 - [Regularity under common squared-radius variation](regularity-under-squared-radius-variation.md)
 - [Interchanging partials of moving-ball volumes](interchanging-partials-of-moving-ball-volumes.md)
 - [Mixed time and radius partials of the moving-ball volumes](mixed-radius-time-partials-of-ball-volumes.md)
