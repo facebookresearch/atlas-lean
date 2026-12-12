@@ -9,8 +9,8 @@ module
 
 import Domains.Biology.Epidemiology.TestingTemporalMonotonicity
 import MathlibExt.Probability.Statistics.ProbabilityRaising
-import Mathlib.Probability.Independence.Basic
-import Mathlib.MeasureTheory.Measure.Real
+import Domains.Biology.Epidemiology.SelectiveTestingInfectionBounds
+import Mathlib.Order.ConditionallyCompleteLattice.Basic
 
 /-!
 # Tests for testing and temporal monotonicity bounds
