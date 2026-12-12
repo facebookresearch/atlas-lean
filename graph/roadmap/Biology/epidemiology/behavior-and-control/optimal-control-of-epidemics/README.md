@@ -58,7 +58,6 @@ Optimal control of epidemic models: the timing, strength and duration of lockdow
 - [The herd-immunity equilibrium set is stable](is-stable-set-stable-equilibria.md)
 - [Each herd-immunity equilibrium is stable](is-stable-set-singleton.md)
 - [The herd-immunity equilibrium set attracts](is-attractive-set-stable-equilibria.md)
-- [The herd-immunity equilibrium set is asymptotically stable](is-asymptotically-stable-set-stable-equi.md)
 - [Disease-free states beyond herd immunity are unstable](not-is-stable-set-singleton-of-mem-unsta.md)
 - [Uniqueness of the asymptotically stable equilibrium set](is-asymptotically-stable-set-iff.md)
 - [No herd-immunity equilibrium attracts on its own](not-is-attractive-set-singleton.md)
