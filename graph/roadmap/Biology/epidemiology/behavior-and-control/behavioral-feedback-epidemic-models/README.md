@@ -81,7 +81,6 @@ Epidemic models in which contact and transmission rates respond endogenously to 
 - [Convergence of each solution of the SIRS epidemic population game with dynamic payoffs](convergence-of-is-solution.md)
 - [Dynamic payoffs steer an SIRS epidemic population game to the optimal endemic equilibrium](convergence-to-optimal-endemic-equilibri.md)
 - [Feasible designs for the optimal endemic transmission rate](is-feasible.md)
-- [SIRS epidemic population game with perturbed best responses: convergence and local rate](convergence-and-local-rate.md)
 - [Parameters of the SIRS epidemic population game with a dynamic payoff mechanism](parameters-4.md)
 - [Removal rate of the SIRS model](untitled-2.md)
 - [Rate of return to susceptibility in the SIRS model](untitled-2-2.md)
