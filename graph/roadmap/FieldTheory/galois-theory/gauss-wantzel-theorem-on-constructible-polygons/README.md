@@ -21,6 +21,6 @@
 
 ## Classical impossibility results
 
-- [Doubling the cube is impossible](../../../Geometry/euclidean-geometry/foundations-and-constructions/doubling-the-cube-is-impossible.md)
-- [Impossibility of angle trisection](../../../Geometry/euclidean-geometry/foundations-and-constructions/angle-trisection-impossible.md)
-- [Squaring the circle is impossible](../../../Geometry/euclidean-geometry/foundations-and-constructions/squaring-the-circle-is-impossible.md)
+- [Doubling the cube is impossible](../../../Geometry/euclidean-geometry/foundations-and-constructions/impossible-constructions/doubling-the-cube-is-impossible.md)
+- [Impossibility of angle trisection](../../../Geometry/euclidean-geometry/foundations-and-constructions/impossible-constructions/angle-trisection-impossible.md)
+- [Squaring the circle is impossible](../../../Geometry/euclidean-geometry/foundations-and-constructions/impossible-constructions/squaring-the-circle-is-impossible.md)
