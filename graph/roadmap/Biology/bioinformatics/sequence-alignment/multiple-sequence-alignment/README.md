@@ -33,3 +33,9 @@
 - [First match](first-match.md)
 - [Counterexample](counterexample.md)
 - [No optimum without initial gap](no-optimum-without-initial-gap.md)
+
+## POA gap heuristic A*
+
+## POAGap Heuristic AStar
+
+- [Consistent](consistent.md)

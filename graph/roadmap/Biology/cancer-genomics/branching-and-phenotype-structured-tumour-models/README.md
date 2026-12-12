@@ -6,3 +6,4 @@ Stochastic and integro-differential models of tumour cell populations: age-struc
 - [Immune extinction threshold models](immune-extinction-threshold-models/README.md)
 - [Phenotype-structured models of tumour evolution](phenotype-structured-models-of-tumour-evolution/README.md)
 - [Phenotypic switching in tumours](phenotypic-switching-in-tumours/README.md)
+- [Passenger Mutation Fixation](passenger-mutation-fixation/README.md)

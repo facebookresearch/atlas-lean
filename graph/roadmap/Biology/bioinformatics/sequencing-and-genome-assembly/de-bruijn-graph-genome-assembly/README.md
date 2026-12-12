@@ -80,3 +80,10 @@
 - [Rank of a symbol](to-nat.md)
 - [Rows ending with `$` are alone in their node](is-sentinel-exclusive.md)
 - [Row of a `(K + 1)`-mer](kmer-row.md)
+
+## Compacted de Bruijn unitigs
+
+- [Unitig compaction of a set of DNA $k$-mers: partition, spelling and vertex savings](dna-unitig-accounting.md)
+- [A forced edge is one whose overlap has a unique left and a unique right extension](forced-iff-unique-extensions.md)
+- [Strings spelled by the compacted graph, each by exactly one walk with offsets](unique-compacted-spelling-iff.md)
+- [Two DNA words have the same canonical form iff they are equal or reverse complements](same-bidirected-vertex-iff.md)
