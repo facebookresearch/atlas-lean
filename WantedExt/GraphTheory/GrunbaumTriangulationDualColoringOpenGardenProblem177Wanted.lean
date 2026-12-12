@@ -27,7 +27,7 @@ namespace MathlibExt.GraphTheory.GrunbaumTriangulationDualColoringOpenGardenProb
 /-!
 Source: Open Problem Garden, Grunbaum's Conjecture (node 177; B. Grünbaum),
 http://www.openproblemgarden.org/op/grunbaums_conjecture. UnsolvedMath record UM-00003314
-(`OPG-177`), dataset ulamai/UnsolvedMath v1.8.0.
+(`OPG-177`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 A triangulation of a closed orientable surface is an oriented combinatorial map `(D, α, σ)`: a
 finite dart set `D`, a fixed-point-free involution `α` (the two darts of an edge) and a permutation

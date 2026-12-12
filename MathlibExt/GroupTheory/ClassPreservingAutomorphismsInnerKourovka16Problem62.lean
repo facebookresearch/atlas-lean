@@ -27,7 +27,8 @@ simultaneous dilation in infinitely many coordinates induces an outer automorphi
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 16.62 (D.
-MacHale). UnsolvedMath record UM-00701254 (`KOU-16.62`), dataset ulamai/UnsolvedMath v1.8.0.
+MacHale). UnsolvedMath record UM-00701254 (`KOU-16.62`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `α` fixes every conjugacy class setwise exactly when `α(g)` is conjugate to `g` for every `g`. The
 hypothesis concerns all automorphisms of `G` at once, so this refutation is stronger than that of
@@ -97,35 +98,34 @@ private theorem map_shift {H : Type*} [Group H] (f : G →* H) (i : ℕ) (u : K 
     f (shift i u) = f (shift i 1) ^ u.val := by
   rw [← map_pow, shift_pow, ZMod.natCast_zmod_val, mul_one]
 
+/-- If `x i * a = b * x i` in `Aff i`, then `x * single i a = single i b * x`. -/
+private theorem mul_single {x : G} {i : ℕ} {a b : Aff i} (h : x i * a = b * x i) :
+    x * single i a = single i b * x := by
+  ext1 j
+  rcases eq_or_ne j i with rfl | hj
+  · simpa [single] using h
+  · simp [single, hj]
+
 -- Conjugation by an affine map multiplies a translation by its slope.
 private theorem mul_shift (x : G) (i : ℕ) (u : K i) :
     x * shift i u = shift i (slope (x i) * u) * x := by
-  apply RestrictedProduct.ext
-  intro j
-  rcases eq_or_ne j i with rfl | h
-  · simp only [RestrictedProduct.mul_apply, shift, single,
-      RestrictedProduct.mulSingleMonoidHom_apply, RestrictedProduct.mulSingle_eq_same]
-    apply affine_ext
-    · change offset (x j) + slope (x j) * u = slope (x j) * u + 1 * offset (x j)
-      ring
-    · change slope (x j) * 1 = 1 * slope (x j)
-      simp
-  · simp [shift, single, h]
+  apply mul_single
+  apply affine_ext
+  · change offset (x i) + slope (x i) * u = slope (x i) * u + 1 * offset (x i)
+    ring
+  · change slope (x i) * 1 = 1 * slope (x i)
+    simp
 
 -- The commutator with doubling recovers the offset at the same coordinate.
 private theorem mul_doubleAt (x : G) (i : ℕ) :
     x * doubleAt i = shift i (-offset (x i)) * doubleAt i * x := by
-  apply RestrictedProduct.ext
-  intro j
-  rcases eq_or_ne j i with rfl | h
-  · simp only [RestrictedProduct.mul_apply, shift, doubleAt, single,
-      RestrictedProduct.mulSingleMonoidHom_apply, RestrictedProduct.mulSingle_eq_same]
-    apply affine_ext
-    · change offset (x j) + slope (x j) * 0 = -offset (x j) + 1 * 0 + 1 * 2 * offset (x j)
-      ring
-    · change slope (x j) * 2 = 1 * 2 * slope (x j)
-      ring
-  · simp [shift, doubleAt, single, h]
+  rw [shift, doubleAt, ← map_mul]
+  apply mul_single
+  apply affine_ext
+  · change offset (x i) + slope (x i) * 0 = -offset (x i) + 1 * 0 + 1 * 2 * offset (x i)
+    ring
+  · change slope (x i) * 2 = 1 * 2 * slope (x i)
+    ring
 
 private abbrev project (f : MulAut G) (j : ℕ) : G →* Aff j :=
   (RestrictedProduct.evalMonoidHom Aff j).comp f.toMonoidHom
@@ -279,7 +279,7 @@ def classPreservingAutomorphismsInner : Prop :=
     ∀ α : MulAut G, ∃ h : G, α = MulAut.conj h
 
 /--
-**Groups whose automorphisms all preserve conjugacy classes can have outer automorphisms.** The
+**Negation of innerness of automorphisms when all preserve conjugacy classes, as a statement.** The
 claim of Kourovka Problem 16.62 is false: there is a group $G$ such that every automorphism of $G$
 sends each element $g \in G$ to a conjugate of $g$, but some automorphism of $G$ is not inner,
 that is, not of the form $x \mapsto h x h^{-1}$ for any $h \in G$.

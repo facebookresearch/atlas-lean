@@ -1,0 +1,18 @@
+# CISNim
+
+- [Triple](triple.md)
+- [Triple swap](triple-swap.md)
+- [Triple swap last](triple-swap-last.md)
+- [Position](position.md)
+- [Moves](moves.md)
+- [Mem moves](mem-moves.md)
+- [Game](game.md)
+- [Game rank](game-rank.md)
+- [Game start](game-start.md)
+- [Is P iff forall reductions](is-p-iff-forall-reductions.md)
+- [Losing Count](losing-count.md)
+- [Losing Count eq card](losing-count-eq-card.md)
+- [Is P swap](is-p-swap.md)
+- [Is P swap last](is-p-swap-last.md)
+- [Exists tendsto losing Count div sq ge](exists-tendsto-losing-count-div-sq-ge.md)
+- [Exists tendsto losing Count div sq ne zero](exists-tendsto-losing-count-div-sq-ne-ze.md)

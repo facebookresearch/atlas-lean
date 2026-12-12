@@ -31,8 +31,10 @@ and place parts of their level sets in separated intervals to meet every progres
 
 From `WantedExt/Combinatorics/ThreeAPFreeComplementProgressionErdosProblem199Wanted.lean`:
 
-Source: T. F. Bloom, Erdős Problems, Problem #199, https://www.erdosproblems.com/199 (status
-DISPROVED (LEAN)). UnsolvedMath record UM-30006761 (`EP-199`), dataset ulamai/UnsolvedMath v1.8.0.
+Source: T. F. Bloom, Erdős Problems, Problem #199, https://www.erdosproblems.com/199.
+
+Problem record from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0,
+record `EP-199`), CC BY 4.0.
 
 Three-term progressions use Mathlib's `ThreeAPFree`. An infinite progression is one-sided, `a, a +
 d, a + 2d, …` with `d ≠ 0`; a two-sided progression contains a one-sided one, so this is the
@@ -182,20 +184,27 @@ private lemma exists_scale (d : ℝ) (hd : d ≠ 0) : ∃ q : ℚ, 5 < q * d ∧
     exact ⟨q, (div_lt_iff₀ hpos).mp hlo, (lt_div_iff₀ hpos).mp hhi⟩
 
 /--
-**Erdős Problem 199 is false.** There is a set $A \subseteq \mathbb{R}$ containing no three-term
-arithmetic progression (no $x, y, z \in A$ with $x + z = 2y$ and $x \ne y$) such that for all reals
-$a$ and $d \ne 0$ some term $a + nd$, with $n$ a natural number, lies in $A$: the complement
-$\mathbb{R} \setminus A$ contains no infinite arithmetic progression $a, a + d, a + 2d, \dots$
-with $d \ne 0$.
+**Negation of Erdős Problem 199, as a statement.** There is a set $A \subseteq \mathbb{R}$
+containing no three-term arithmetic progression (no $x, y, z \in A$ with $x + z = 2y$ and $x \ne y$)
+such that for all reals $a$ and $d \ne 0$ some term $a + nd$, with $n$ a natural number, lies in
+$A$: the complement $\mathbb{R} \setminus A$ contains no infinite arithmetic progression
+$a, a + d, a + 2d, \dots$ with $d \ne 0$.
 
-Baumgartner constructed such a set with the axiom of choice, from a basis of $\mathbb{R}$ over
-$\mathbb{Q}$.
+erdosproblems.com/199 states: "The answer is no, as shown by Baumgartner [Ba75] (whose construction
+uses the axiom of choice to provide a basis for $\mathbb{R}$ over $\mathbb{Q}$)."
 
-Source: T. F. Bloom, Erdős Problems, Problem #199,
-https://www.erdosproblems.com/199 (status DISPROVED (LEAN)); resolution: J. E. Baumgartner,
-Partitioning vector spaces, J. Combin. Theory Ser. A 18 (1975), 231-233; formal proof
-plby/lean-proofs, src/v4.29.1/ErdosProblems/Erdos199.lean, erdosproblems.com/199: answered no by
-Baumgartner (construction using a Hamel basis), https://doi.org/10.1016/0097-3165(75)90011-8.
+As of 7 December 2026, the Lean statement `threeAPFreeComplementContainsProgression_refuted` is
+proved in this library (Lean 4, Mathlib commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842; axiom
+check: only `propext`, `Classical.choice`, `Quot.sound`, as verified at commit
+398e3c3677d0b7ad804cbe247d1529e838b1a9ee). Its refereed source, as erdosproblems.com/199 states in
+the sentence quoted above, is J. E. Baumgartner, J. Combin. Theory Ser. A 18(2) (1975), 231–233,
+https://doi.org/10.1016/0097-3165(75)90016-3.
+
+Source: T. F. Bloom, Erdős Problems, Problem #199, https://www.erdosproblems.com/199 (status record:
+teorth/erdosproblems at commit 7d339eaf336c38d06859b3eb533efacc4b9e7cc3, data/problems.yaml, lines
+3710–3714, informal status "disproved", last update 2026-02-24); J. E. Baumgartner, Partitioning
+vector spaces, J. Combin. Theory Ser. A 18(2) (1975), 231–233,
+https://doi.org/10.1016/0097-3165(75)90016-3.
 -/
 public theorem threeAPFreeComplementContainsProgression_refuted :
     ¬ threeAPFreeComplementContainsProgression := by

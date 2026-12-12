@@ -434,6 +434,13 @@ private lemma aux_antidiag_inv_mul (n : ℕ) :
 private def arctanTerm (t : ℝ) (i : ℕ) : ℝ :=
   (-1) ^ i * t ^ (2 * i + 1) / ((2 * i + 1 : ℕ) : ℝ)
 
+/-- If `|c| ≤ 1` and `0 < D`, then `‖r ^ m * c / D‖ ≤ |r| ^ m / D`. -/
+private lemma aux_pow_mul_div_norm_le {r c D : ℝ} {m : ℕ} (hc : |c| ≤ 1) (hD : 0 < D) :
+    ‖r ^ m * c / D‖ ≤ |r| ^ m / D := by
+  rw [norm_div, Real.norm_eq_abs, Real.norm_eq_abs, abs_mul, abs_pow, abs_of_pos hD]
+  exact div_le_div_of_nonneg_right
+    (mul_le_of_le_one_right (pow_nonneg (abs_nonneg r) m) hc) hD.le
+
 private lemma aux_arctanTerm_norm_le (t : ℝ) (i : ℕ) :
     ‖arctanTerm t i‖ ≤ |t| ^ (2 * i + 1) := by
   have hDpos : (0 : ℝ) < ((((2 * i + 1 : ℕ))) : ℝ) :=
@@ -441,45 +448,29 @@ private lemma aux_arctanTerm_norm_le (t : ℝ) (i : ℕ) :
   have hD1 : (1 : ℝ) ≤ ((((2 * i + 1 : ℕ))) : ℝ) := by
     have h : (1 : ℕ) ≤ 2 * i + 1 := by omega
     exact_mod_cast h
-  have hnorm : ‖arctanTerm t i‖ = |t| ^ (2 * i + 1) / ((((2 * i + 1 : ℕ))) : ℝ) := by
-    unfold arctanTerm
-    rw [norm_div, Real.norm_eq_abs, Real.norm_eq_abs]
-    have hnum : |(-1 : ℝ) ^ i * t ^ (2 * i + 1)| = |t| ^ (2 * i + 1) := by
-      rw [abs_mul, abs_pow, abs_neg, abs_one, one_pow, one_mul, abs_pow]
-    have hden : |((((2 * i + 1 : ℕ))) : ℝ)| = ((((2 * i + 1 : ℕ))) : ℝ) :=
-      abs_of_pos hDpos
-    rw [hnum, hden]
-  rw [hnorm]
-  have hnn : (0 : ℝ) ≤ |t| ^ (2 * i + 1) := pow_nonneg (abs_nonneg _) _
-  calc |t| ^ (2 * i + 1) / ((((2 * i + 1 : ℕ))) : ℝ)
-      ≤ |t| ^ (2 * i + 1) / 1 := by
-        apply div_le_div_of_nonneg_left hnn (by norm_num) hD1
-    _ = |t| ^ (2 * i + 1) := div_one _
+  have hc : |(-1 : ℝ) ^ i| ≤ 1 := by
+    rw [abs_pow, abs_neg, abs_one, one_pow]
+  calc ‖arctanTerm t i‖
+      = ‖t ^ (2 * i + 1) * (-1 : ℝ) ^ i / ((2 * i + 1 : ℕ) : ℝ)‖ := by
+        rw [arctanTerm, mul_comm ((-1 : ℝ) ^ i) (t ^ (2 * i + 1))]
+    _ ≤ |t| ^ (2 * i + 1) / ((2 * i + 1 : ℕ) : ℝ) :=
+        aux_pow_mul_div_norm_le (r := t) (m := 2 * i + 1) (c := (-1 : ℝ) ^ i) hc hDpos
+    _ ≤ |t| ^ (2 * i + 1) := div_le_self (pow_nonneg (abs_nonneg t) _) hD1
 
 private lemma aux_abs_pow_split (t : ℝ) (i : ℕ) :
     |t| ^ (2 * i + 1) = |t| * (|t| ^ 2) ^ i := by
   rw [pow_add, pow_one, pow_mul, mul_comm]
 
+/-- For `0 ≤ q < 1`, the odd powers `q ^ (2 * j + 1)` form a summable sequence. -/
+private lemma aux_odd_pow_summable {q : ℝ} (hq0 : 0 ≤ q) (hq : q < 1) :
+    Summable (fun j : ℕ => q ^ (2 * j + 1)) :=
+  (summable_geometric_of_lt_one hq0 hq).comp_injective
+    (fun i j h => by simpa using h)
+
 private lemma aux_arctan_norm_summable (t : ℝ) (ht : |t| < 1) :
-    Summable (fun i => ‖arctanTerm t i‖) := by
-  have hr0 : (0 : ℝ) ≤ |t| ^ 2 := sq_nonneg _
-  have hr1 : |t| ^ 2 < 1 := by
-    have h1 : (0 : ℝ) < 1 - |t| := by linarith
-    have h2 : (0 : ℝ) < 1 + |t| := by
-      have hnn := abs_nonneg t
-      linarith
-    have hmul : (0 : ℝ) < (1 - |t|) * (1 + |t|) := mul_pos h1 h2
-    have hexpand : (1 - |t|) * (1 + |t|) = 1 - |t| ^ 2 := by ring
-    linarith
-  have hgeom : Summable (fun i : ℕ => |t| * (|t| ^ 2) ^ i) :=
-    (summable_geometric_of_lt_one hr0 hr1).mul_left _
-  refine Summable.of_nonneg_of_le
-    (f := fun i : ℕ => |t| * (|t| ^ 2) ^ i) ?_ ?_ hgeom
-  · intro i
-    exact norm_nonneg _
-  · intro i
-    calc ‖arctanTerm t i‖ ≤ |t| ^ (2 * i + 1) := aux_arctanTerm_norm_le t i
-      _ = |t| * (|t| ^ 2) ^ i := aux_abs_pow_split t i
+    Summable (fun i => ‖arctanTerm t i‖) :=
+  (aux_odd_pow_summable (abs_nonneg t) ht).of_nonneg_of_le
+    (fun _ => norm_nonneg _) (aux_arctanTerm_norm_le t)
 
 private lemma aux_hasSum_arctan (t : ℝ) (ht : |t| < 1) :
     HasSum (arctanTerm t) (Real.arctan t) := by
@@ -751,26 +742,7 @@ private lemma aux_tan_pow_split (b : ℝ) (j : ℕ) :
 private lemma aux_majorant_summable (b : ℝ) (hb0 : 0 ≤ b) (hb : b < Real.pi / 4) :
     Summable (fun j => (1 / (2 * Real.cos b ^ 2)) * Real.tan b ^ (2 * j + 1)) := by
   have htan := aux_tan_b_bounds b hb0 hb
-  have hnn := htan.1
-  have hlt := htan.2
-  have hr0 : (0 : ℝ) ≤ Real.tan b ^ 2 := sq_nonneg _
-  have hr1 : Real.tan b ^ 2 < 1 := by
-    have h1 : (0 : ℝ) < 1 - Real.tan b := by linarith
-    have h2 : (0 : ℝ) < 1 + Real.tan b := by linarith
-    have hmul : (0 : ℝ) < (1 - Real.tan b) * (1 + Real.tan b) := mul_pos h1 h2
-    have hexpand : (1 - Real.tan b) * (1 + Real.tan b) = 1 - Real.tan b ^ 2 := by
-      ring
-    linarith
-  have hgeom : Summable (fun j : ℕ => (Real.tan b ^ 2) ^ j) :=
-    summable_geometric_of_lt_one hr0 hr1
-  have hcongr : (fun j => (1 / (2 * Real.cos b ^ 2)) * Real.tan b ^ (2 * j + 1)) =
-      (fun j => ((1 / (2 * Real.cos b ^ 2)) * Real.tan b) *
-        (Real.tan b ^ 2) ^ j) := by
-    funext j
-    rw [aux_tan_pow_split]
-    ring
-  rw [hcongr]
-  exact hgeom.mul_left _
+  exact (aux_odd_pow_summable htan.1 htan.2).mul_left (1 / (2 * Real.cos b ^ 2))
 
 private lemma aux_left_hasDerivAt_tsum (b x : ℝ) (hb0 : 0 < b)
     (hb : b < Real.pi / 4) (hx : x ∈ Set.Ioo (-b) b) :
@@ -1115,149 +1087,49 @@ private def ArTerm (r x : ℝ) (j : ℕ) : ℝ :=
 
 private lemma aux_SrTerm_norm_le (r x : ℝ) (j : ℕ) :
     ‖SrTerm r x j‖ ≤ |r| ^ (2 * j + 1) := by
-  have hD1 : (1 : ℝ) ≤ (((2 * j + 1 : ℕ) : ℝ) ^ 2) := by
-    have h1 : (1 : ℝ) ≤ ((2 * j + 1 : ℕ) : ℝ) := by
-      have h : (1 : ℕ) ≤ 2 * j + 1 := by omega
-      exact_mod_cast h
-    calc (1 : ℝ) = 1 ^ 2 := (one_pow 2).symm
-      _ ≤ (((2 * j + 1 : ℕ) : ℝ) ^ 2) :=
-        pow_le_pow_left₀ (by norm_num) h1 2
-  have hDpos : (0 : ℝ) < (((2 * j + 1 : ℕ) : ℝ) ^ 2) :=
-    pow_pos (Nat.cast_pos.mpr (by omega)) 2
-  have hnorm : ‖SrTerm r x j‖ =
-      |r| ^ (2 * j + 1) *
-        (|Real.sin (((4 * j + 2 : ℕ) : ℝ) * x)| /
-          (((2 * j + 1 : ℕ) : ℝ) ^ 2)) := by
-    unfold SrTerm
-    rw [norm_div, Real.norm_eq_abs, Real.norm_eq_abs, abs_mul, abs_pow,
-      abs_of_pos hDpos]
-    ring
-  have htrig : |Real.sin (((4 * j + 2 : ℕ) : ℝ) * x)| /
-      (((2 * j + 1 : ℕ) : ℝ) ^ 2) ≤ 1 := by
-    have hle : |Real.sin (((4 * j + 2 : ℕ) : ℝ) * x)| ≤
-        (((2 * j + 1 : ℕ) : ℝ) ^ 2) :=
-      le_trans (Real.abs_sin_le_one _) hD1
-    calc |Real.sin (((4 * j + 2 : ℕ) : ℝ) * x)| / (((2 * j + 1 : ℕ) : ℝ) ^ 2)
-        ≤ (((2 * j + 1 : ℕ) : ℝ) ^ 2) / (((2 * j + 1 : ℕ) : ℝ) ^ 2) :=
-          div_le_div_of_nonneg_right hle (le_of_lt hDpos)
-      _ = 1 := div_self (ne_of_gt hDpos)
+  have hD1 : (1 : ℝ) ≤ (((2 * j + 1 : ℕ) : ℝ) ^ 2) :=
+    one_le_pow₀ (by exact_mod_cast Nat.le_add_left 1 (2 * j))
   calc ‖SrTerm r x j‖
-      = |r| ^ (2 * j + 1) *
-          (|Real.sin (((4 * j + 2 : ℕ) : ℝ) * x)| /
-            (((2 * j + 1 : ℕ) : ℝ) ^ 2)) := hnorm
-    _ ≤ |r| ^ (2 * j + 1) * 1 :=
-        mul_le_mul_of_nonneg_left htrig (pow_nonneg (abs_nonneg _) _)
-    _ = |r| ^ (2 * j + 1) := mul_one _
+      ≤ |r| ^ (2 * j + 1) / (((2 * j + 1 : ℕ) : ℝ) ^ 2) :=
+        aux_pow_mul_div_norm_le (Real.abs_sin_le_one _) (by positivity)
+    _ ≤ |r| ^ (2 * j + 1) := div_le_self (by positivity) hD1
 
 private lemma aux_CrTerm_norm_le (r x : ℝ) (j : ℕ) :
     ‖CrTerm r x j‖ ≤ |r| ^ (2 * j + 1) := by
-  have hD1 : (1 : ℝ) ≤ (((2 * j + 1 : ℕ) : ℝ) ^ 3) := by
-    have h1 : (1 : ℝ) ≤ ((2 * j + 1 : ℕ) : ℝ) := by
-      have h : (1 : ℕ) ≤ 2 * j + 1 := by omega
-      exact_mod_cast h
-    calc (1 : ℝ) = 1 ^ 3 := (one_pow 3).symm
-      _ ≤ (((2 * j + 1 : ℕ) : ℝ) ^ 3) :=
-        pow_le_pow_left₀ (by norm_num) h1 3
-  have hDpos : (0 : ℝ) < (((2 * j + 1 : ℕ) : ℝ) ^ 3) :=
-    pow_pos (Nat.cast_pos.mpr (by omega)) 3
-  have hnorm : ‖CrTerm r x j‖ =
-      |r| ^ (2 * j + 1) *
-        (|Real.cos (((4 * j + 2 : ℕ) : ℝ) * x)| /
-          (((2 * j + 1 : ℕ) : ℝ) ^ 3)) := by
-    unfold CrTerm
-    rw [norm_div, Real.norm_eq_abs, Real.norm_eq_abs, abs_mul, abs_pow,
-      abs_of_pos hDpos]
-    ring
-  have htrig : |Real.cos (((4 * j + 2 : ℕ) : ℝ) * x)| /
-      (((2 * j + 1 : ℕ) : ℝ) ^ 3) ≤ 1 := by
-    have hle : |Real.cos (((4 * j + 2 : ℕ) : ℝ) * x)| ≤
-        (((2 * j + 1 : ℕ) : ℝ) ^ 3) :=
-      le_trans (Real.abs_cos_le_one _) hD1
-    calc |Real.cos (((4 * j + 2 : ℕ) : ℝ) * x)| / (((2 * j + 1 : ℕ) : ℝ) ^ 3)
-        ≤ (((2 * j + 1 : ℕ) : ℝ) ^ 3) / (((2 * j + 1 : ℕ) : ℝ) ^ 3) :=
-          div_le_div_of_nonneg_right hle (le_of_lt hDpos)
-      _ = 1 := div_self (ne_of_gt hDpos)
+  have hD1 : (1 : ℝ) ≤ (((2 * j + 1 : ℕ) : ℝ) ^ 3) :=
+    one_le_pow₀ (by exact_mod_cast Nat.le_add_left 1 (2 * j))
   calc ‖CrTerm r x j‖
-      = |r| ^ (2 * j + 1) *
-          (|Real.cos (((4 * j + 2 : ℕ) : ℝ) * x)| /
-            (((2 * j + 1 : ℕ) : ℝ) ^ 3)) := hnorm
-    _ ≤ |r| ^ (2 * j + 1) * 1 :=
-        mul_le_mul_of_nonneg_left htrig (pow_nonneg (abs_nonneg _) _)
-    _ = |r| ^ (2 * j + 1) := mul_one _
+      ≤ |r| ^ (2 * j + 1) / (((2 * j + 1 : ℕ) : ℝ) ^ 3) :=
+        aux_pow_mul_div_norm_le (Real.abs_cos_le_one _) (by positivity)
+    _ ≤ |r| ^ (2 * j + 1) := div_le_self (by positivity) hD1
 
 private lemma aux_ArTerm_norm_le (r x : ℝ) (j : ℕ) :
     ‖ArTerm r x j‖ ≤ |r| ^ (2 * j + 1) := by
   have hD1 : (1 : ℝ) ≤ ((2 * j + 1 : ℕ) : ℝ) := by
-    have h : (1 : ℕ) ≤ 2 * j + 1 := by omega
-    exact_mod_cast h
-  have hDpos : (0 : ℝ) < ((2 * j + 1 : ℕ) : ℝ) :=
-    Nat.cast_pos.mpr (by omega)
-  have hnorm : ‖ArTerm r x j‖ =
-      |r| ^ (2 * j + 1) *
-        (|Real.cos (((4 * j + 2 : ℕ) : ℝ) * x)| / ((2 * j + 1 : ℕ) : ℝ)) := by
-    unfold ArTerm
-    rw [norm_div, Real.norm_eq_abs, Real.norm_eq_abs, abs_mul, abs_pow,
-      abs_of_pos hDpos]
-    ring
-  have htrig : |Real.cos (((4 * j + 2 : ℕ) : ℝ) * x)| /
-      ((2 * j + 1 : ℕ) : ℝ) ≤ 1 := by
-    have hle : |Real.cos (((4 * j + 2 : ℕ) : ℝ) * x)| ≤
-        ((2 * j + 1 : ℕ) : ℝ) :=
-      le_trans (Real.abs_cos_le_one _) hD1
-    calc |Real.cos (((4 * j + 2 : ℕ) : ℝ) * x)| / ((2 * j + 1 : ℕ) : ℝ)
-        ≤ ((2 * j + 1 : ℕ) : ℝ) / ((2 * j + 1 : ℕ) : ℝ) :=
-          div_le_div_of_nonneg_right hle (le_of_lt hDpos)
-      _ = 1 := div_self (ne_of_gt hDpos)
+    exact_mod_cast Nat.le_add_left 1 (2 * j)
   calc ‖ArTerm r x j‖
-      = |r| ^ (2 * j + 1) *
-          (|Real.cos (((4 * j + 2 : ℕ) : ℝ) * x)| / ((2 * j + 1 : ℕ) : ℝ)) :=
-        hnorm
-    _ ≤ |r| ^ (2 * j + 1) * 1 :=
-        mul_le_mul_of_nonneg_left htrig (pow_nonneg (abs_nonneg _) _)
-    _ = |r| ^ (2 * j + 1) := mul_one _
+      ≤ |r| ^ (2 * j + 1) / ((2 * j + 1 : ℕ) : ℝ) :=
+        aux_pow_mul_div_norm_le (Real.abs_cos_le_one _) (by positivity)
+    _ ≤ |r| ^ (2 * j + 1) := div_le_self (by positivity) hD1
 
 private lemma aux_rpow_geom_summable (r : ℝ) (hr : |r| < 1) :
     Summable (fun j : ℕ => |r| * (|r| ^ 2) ^ j) := by
-  have hr0 : (0 : ℝ) ≤ |r| ^ 2 := sq_nonneg _
-  have hr1 : |r| ^ 2 < 1 := by
-    have h1 : (0 : ℝ) < 1 - |r| := by linarith
-    have h2 : (0 : ℝ) < 1 + |r| := by
-      have hnn := abs_nonneg r
-      linarith
-    have hmul : (0 : ℝ) < (1 - |r|) * (1 + |r|) := mul_pos h1 h2
-    have hexpand : (1 - |r|) * (1 + |r|) = 1 - |r| ^ 2 := by ring
-    linarith
-  exact (summable_geometric_of_lt_one hr0 hr1).mul_left _
+  simpa only [aux_abs_pow_split] using aux_odd_pow_summable (abs_nonneg r) hr
 
 private lemma aux_Sr_summable (r x : ℝ) (hr : |r| < 1) :
-    Summable (SrTerm r x) := by
-  apply Summable.of_norm
-  have hgeom := aux_rpow_geom_summable r hr
-  refine Summable.of_nonneg_of_le (f := fun j : ℕ => |r| * (|r| ^ 2) ^ j)
-    (fun j => norm_nonneg _) ?_ hgeom
-  intro j
-  calc ‖SrTerm r x j‖ ≤ |r| ^ (2 * j + 1) := aux_SrTerm_norm_le r x j
-    _ = |r| * (|r| ^ 2) ^ j := aux_abs_pow_split r j
+    Summable (SrTerm r x) :=
+  Summable.of_norm ((aux_odd_pow_summable (abs_nonneg r) hr).of_nonneg_of_le
+    (fun _ => norm_nonneg _) (aux_SrTerm_norm_le r x))
 
 private lemma aux_Cr_summable (r x : ℝ) (hr : |r| < 1) :
-    Summable (CrTerm r x) := by
-  apply Summable.of_norm
-  have hgeom := aux_rpow_geom_summable r hr
-  refine Summable.of_nonneg_of_le (f := fun j : ℕ => |r| * (|r| ^ 2) ^ j)
-    (fun j => norm_nonneg _) ?_ hgeom
-  intro j
-  calc ‖CrTerm r x j‖ ≤ |r| ^ (2 * j + 1) := aux_CrTerm_norm_le r x j
-    _ = |r| * (|r| ^ 2) ^ j := aux_abs_pow_split r j
+    Summable (CrTerm r x) :=
+  Summable.of_norm ((aux_odd_pow_summable (abs_nonneg r) hr).of_nonneg_of_le
+    (fun _ => norm_nonneg _) (aux_CrTerm_norm_le r x))
 
 private lemma aux_Ar_summable (r x : ℝ) (hr : |r| < 1) :
-    Summable (ArTerm r x) := by
-  apply Summable.of_norm
-  have hgeom := aux_rpow_geom_summable r hr
-  refine Summable.of_nonneg_of_le (f := fun j : ℕ => |r| * (|r| ^ 2) ^ j)
-    (fun j => norm_nonneg _) ?_ hgeom
-  intro j
-  calc ‖ArTerm r x j‖ ≤ |r| ^ (2 * j + 1) := aux_ArTerm_norm_le r x j
-    _ = |r| * (|r| ^ 2) ^ j := aux_abs_pow_split r j
+    Summable (ArTerm r x) :=
+  Summable.of_norm ((aux_odd_pow_summable (abs_nonneg r) hr).of_nonneg_of_le
+    (fun _ => norm_nonneg _) (aux_ArTerm_norm_le r x))
 
 private def abelW (r x : ℝ) : ℂ :=
   (r : ℂ) * Complex.exp ((2 * x : ℝ) * Complex.I)
@@ -1520,14 +1392,8 @@ private lemma aux_CrTerm_hasDerivAt (r x : ℝ) (j : ℕ) :
   rwa [hval] at hK
 
 private lemma aux_geom2_summable (r : ℝ) (hr : |r| < 1) :
-    Summable (fun j : ℕ => 2 * |r| ^ (2 * j + 1)) := by
-  have hgeom := aux_rpow_geom_summable r hr
-  have hcongr : (fun j : ℕ => 2 * |r| ^ (2 * j + 1)) =
-      (fun j : ℕ => (2 : ℝ) * (|r| * (|r| ^ 2) ^ j)) := by
-    funext j
-    rw [aux_abs_pow_split]
-  rw [hcongr]
-  exact hgeom.mul_left _
+    Summable (fun j : ℕ => 2 * |r| ^ (2 * j + 1)) :=
+  (aux_odd_pow_summable (abs_nonneg r) hr).mul_left 2
 
 private lemma aux_Sr_hasDerivAt_tsum (r x : ℝ) (hr : |r| < 1) :
     HasDerivAt (fun y => ∑' j, SrTerm r y j) (∑' j, 2 * ArTerm r x j) x := by
@@ -1786,58 +1652,30 @@ private lemma aux_CrTerm_contOn_r (x : ℝ) (j : ℕ) :
 private lemma aux_SrTerm_norm_le_r (x : ℝ) (j : ℕ) (r : ℝ)
     (hr : r ∈ Set.Icc (0 : ℝ) 1) :
     ‖SrTerm r x j‖ ≤ 1 / (((j : ℝ) + 1) ^ 2) := by
-  have hr0 : (0 : ℝ) ≤ r := hr.1
-  have hr1 : r ≤ 1 := hr.2
-  have habs : |r| ≤ 1 := by
-    rw [abs_of_nonneg hr0]
-    exact hr1
-  have hpow : |r| ^ (2 * j + 1) ≤ 1 := pow_le_one₀ (abs_nonneg _) habs
-  have hDpos : (0 : ℝ) < ((((2 * j + 1 : ℕ))) : ℝ) ^ 2 :=
-    pow_pos (Nat.cast_pos.mpr (by omega)) 2
-  have hnorm : ‖SrTerm r x j‖ =
-      |r| ^ (2 * j + 1) * |Real.sin ((((4 * j + 2 : ℕ)) : ℝ) * x)| /
-        ((((2 * j + 1 : ℕ))) : ℝ) ^ 2 := by
-    unfold SrTerm
-    rw [norm_div, Real.norm_eq_abs, Real.norm_eq_abs, abs_mul, abs_pow,
-      abs_of_pos hDpos]
-  have hnum : |r| ^ (2 * j + 1) * |Real.sin ((((4 * j + 2 : ℕ)) : ℝ) * x)| ≤ 1 :=
-    (mul_le_of_le_one_left (abs_nonneg _) hpow).trans (Real.abs_sin_le_one _)
-  have hle1 : |r| ^ (2 * j + 1) * |Real.sin ((((4 * j + 2 : ℕ)) : ℝ) * x)| /
-      ((((2 * j + 1 : ℕ))) : ℝ) ^ 2 ≤ 1 / ((((2 * j + 1 : ℕ))) : ℝ) ^ 2 :=
-    div_le_div_of_nonneg_right hnum (le_of_lt hDpos)
-  have hle2 : (1 : ℝ) / ((((2 * j + 1 : ℕ))) : ℝ) ^ 2 ≤ 1 / (((j : ℝ) + 1) ^ 2) :=
-    one_div_le_one_div_of_le (by positivity)
-      (pow_le_pow_left₀ (by positivity) (aux_base_le j) 2)
-  rw [hnorm]
-  exact le_trans hle1 hle2
+  have hpow : |r| ^ (2 * j + 1) ≤ 1 :=
+    pow_le_one₀ (abs_nonneg r) (by rw [abs_of_nonneg hr.1]; exact hr.2)
+  calc ‖SrTerm r x j‖
+      ≤ |r| ^ (2 * j + 1) / (((2 * j + 1 : ℕ) : ℝ) ^ 2) :=
+        aux_pow_mul_div_norm_le (Real.abs_sin_le_one _) (by positivity)
+    _ ≤ 1 / (((2 * j + 1 : ℕ) : ℝ) ^ 2) :=
+        div_le_div_of_nonneg_right hpow (by positivity)
+    _ ≤ 1 / (((j : ℝ) + 1) ^ 2) :=
+        one_div_le_one_div_of_le (by positivity)
+          (pow_le_pow_left₀ (by positivity) (aux_base_le j) 2)
 
 private lemma aux_CrTerm_norm_le_r (x : ℝ) (j : ℕ) (r : ℝ)
     (hr : r ∈ Set.Icc (0 : ℝ) 1) :
     ‖CrTerm r x j‖ ≤ 1 / (((j : ℝ) + 1) ^ 3) := by
-  have hr0 : (0 : ℝ) ≤ r := hr.1
-  have hr1 : r ≤ 1 := hr.2
-  have habs : |r| ≤ 1 := by
-    rw [abs_of_nonneg hr0]
-    exact hr1
-  have hpow : |r| ^ (2 * j + 1) ≤ 1 := pow_le_one₀ (abs_nonneg _) habs
-  have hDpos : (0 : ℝ) < ((((2 * j + 1 : ℕ))) : ℝ) ^ 3 :=
-    pow_pos (Nat.cast_pos.mpr (by omega)) 3
-  have hnorm : ‖CrTerm r x j‖ =
-      |r| ^ (2 * j + 1) * |Real.cos ((((4 * j + 2 : ℕ)) : ℝ) * x)| /
-        ((((2 * j + 1 : ℕ))) : ℝ) ^ 3 := by
-    unfold CrTerm
-    rw [norm_div, Real.norm_eq_abs, Real.norm_eq_abs, abs_mul, abs_pow,
-      abs_of_pos hDpos]
-  have hnum : |r| ^ (2 * j + 1) * |Real.cos ((((4 * j + 2 : ℕ)) : ℝ) * x)| ≤ 1 :=
-    (mul_le_of_le_one_left (abs_nonneg _) hpow).trans (Real.abs_cos_le_one _)
-  have hle1 : |r| ^ (2 * j + 1) * |Real.cos ((((4 * j + 2 : ℕ)) : ℝ) * x)| /
-      ((((2 * j + 1 : ℕ))) : ℝ) ^ 3 ≤ 1 / ((((2 * j + 1 : ℕ))) : ℝ) ^ 3 :=
-    div_le_div_of_nonneg_right hnum (le_of_lt hDpos)
-  have hle2 : (1 : ℝ) / ((((2 * j + 1 : ℕ))) : ℝ) ^ 3 ≤ 1 / (((j : ℝ) + 1) ^ 3) :=
-    one_div_le_one_div_of_le (by positivity)
-      (pow_le_pow_left₀ (by positivity) (aux_base_le j) 3)
-  rw [hnorm]
-  exact le_trans hle1 hle2
+  have hpow : |r| ^ (2 * j + 1) ≤ 1 :=
+    pow_le_one₀ (abs_nonneg r) (by rw [abs_of_nonneg hr.1]; exact hr.2)
+  calc ‖CrTerm r x j‖
+      ≤ |r| ^ (2 * j + 1) / (((2 * j + 1 : ℕ) : ℝ) ^ 3) :=
+        aux_pow_mul_div_norm_le (Real.abs_cos_le_one _) (by positivity)
+    _ ≤ 1 / (((2 * j + 1 : ℕ) : ℝ) ^ 3) :=
+        div_le_div_of_nonneg_right hpow (by positivity)
+    _ ≤ 1 / (((j : ℝ) + 1) ^ 3) :=
+        one_div_le_one_div_of_le (by positivity)
+          (pow_le_pow_left₀ (by positivity) (aux_base_le j) 3)
 
 private lemma aux_Sr_contOn_r (x : ℝ) :
     ContinuousOn (fun r : ℝ => ∑' j, SrTerm r x j) (Set.Icc 0 1) :=

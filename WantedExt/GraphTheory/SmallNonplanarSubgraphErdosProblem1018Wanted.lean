@@ -27,7 +27,8 @@ namespace MathlibExt.GraphTheory.SmallNonplanarSubgraphErdosProblem1018Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #1018, https://www.erdosproblems.com/1018 (status
-SOLVED (LEAN)). UnsolvedMath record UM-30007127 (`EP-1018`), dataset ulamai/UnsolvedMath v1.8.0.
+SOLVED (LEAN)). UnsolvedMath record UM-30007127 (`EP-1018`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Planarity is `MathlibExt`'s `SimpleGraph.IsPlanar` (a crossing-free straight-line drawing), which
 for finite graphs is planarity by Fáry's theorem. Subgraphs are taken induced: a graph with a

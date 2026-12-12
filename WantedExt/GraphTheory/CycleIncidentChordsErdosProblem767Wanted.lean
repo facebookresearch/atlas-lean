@@ -26,7 +26,7 @@ namespace MathlibExt.GraphTheory.CycleIncidentChordsErdosProblem767Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #767, https://www.erdosproblems.com/767 (status
-PROVED). UnsolvedMath record UM-30007024 (`EP-767`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30007024 (`EP-767`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 A chord of a cycle at a cycle vertex `v` is an edge `v w` of the graph with `w` on the cycle that is
 not an edge of the cycle; the cycle has `k` chords at `v` when `k` distinct such `w` exist

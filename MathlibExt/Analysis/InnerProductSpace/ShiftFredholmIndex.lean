@@ -116,27 +116,25 @@ theorem backwardFun_iterate_apply (n : ℕ) (x : ℕ → 𝕜) (i : ℕ) :
       congr 1
       omega
 
+/-- If a continuous linear map `T` on `ℓ²(ℕ, 𝕜)` acts on coefficients as
+the function `f`, then `T ^ n` acts on coefficients as the `n`-fold
+iterate `f^[n]`. -/
+private theorem coe_pow_eq_iterate {T : ℓ²(ℕ, 𝕜) →L[𝕜] ℓ²(ℕ, 𝕜)} {f : (ℕ → 𝕜) → ℕ → 𝕜}
+    (h : ∀ x : ℓ²(ℕ, 𝕜), (T x : ℕ → 𝕜) = f x) (n : ℕ) (x : ℓ²(ℕ, 𝕜)) :
+    ((T ^ n) x : ℕ → 𝕜) = (f^[n]) (x : ℕ → 𝕜) := by
+  have hsem : Function.Semiconj (fun y : ℓ²(ℕ, 𝕜) => (y : ℕ → 𝕜)) (⇑T) f := h
+  rw [pow_apply_eq_iterate T n x]
+  exact hsem.iterate_right n x
+
 /-- The coercion of `S ^ n` is the `n`-fold iterate of `shiftFun`. -/
 theorem shiftCLM_pow_coe (n : ℕ) (x : ℓ²(ℕ, 𝕜)) :
-    ((shiftCLM (𝕜 := 𝕜) ^ n) x : ℕ → 𝕜) = (shiftFun^[n]) (x : ℕ → 𝕜) := by
-  induction n generalizing x with
-  | zero => rfl
-  | succ n ih =>
-      rw [pow_succ, mul_apply_eq_comp, ih]
-      have hcoe : ((shiftCLM x : ℓ²(ℕ, 𝕜)) : ℕ → 𝕜) = shiftFun (x : ℕ → 𝕜) :=
-        funext fun i => shiftCLM_apply x i
-      rw [hcoe, Function.iterate_succ_apply]
+    ((shiftCLM (𝕜 := 𝕜) ^ n) x : ℕ → 𝕜) = (shiftFun^[n]) (x : ℕ → 𝕜) :=
+  coe_pow_eq_iterate (fun x => funext fun i => shiftCLM_apply x i) n x
 
 /-- The coercion of `B ^ n` is the `n`-fold iterate of `backwardFun`. -/
 theorem backwardCLM_pow_coe (n : ℕ) (x : ℓ²(ℕ, 𝕜)) :
-    ((backwardCLM (𝕜 := 𝕜) ^ n) x : ℕ → 𝕜) = (backwardFun^[n]) (x : ℕ → 𝕜) := by
-  induction n generalizing x with
-  | zero => rfl
-  | succ n ih =>
-      rw [pow_succ, mul_apply_eq_comp, ih]
-      have hcoe : ((backwardCLM x : ℓ²(ℕ, 𝕜)) : ℕ → 𝕜) = backwardFun (x : ℕ → 𝕜) :=
-        funext fun i => backwardCLM_apply x i
-      rw [hcoe, Function.iterate_succ_apply]
+    ((backwardCLM (𝕜 := 𝕜) ^ n) x : ℕ → 𝕜) = (backwardFun^[n]) (x : ℕ → 𝕜) :=
+  coe_pow_eq_iterate (fun x => funext fun i => backwardCLM_apply x i) n x
 
 /-- Pointwise action of `S ^ n`: it inserts `n` zeroes in front. -/
 theorem shiftCLM_pow_apply (n : ℕ) (x : ℓ²(ℕ, 𝕜)) (i : ℕ) :
@@ -161,19 +159,22 @@ theorem backwardCLM_pow_comp_shiftCLM_pow (n : ℕ) :
     one_apply_eq_self]
   rw [ite_eq_right (by omega : ¬ i + n < n), Nat.add_sub_cancel]
 
+/-- Pointwise form of `B ^ n ∘L S ^ n = 1`: `B ^ n (S ^ n x) = x`. -/
+private theorem backwardCLM_pow_shiftCLM_pow_apply (n : ℕ) (x : ℓ²(ℕ, 𝕜)) :
+    (backwardCLM (𝕜 := 𝕜) ^ n) ((shiftCLM (𝕜 := 𝕜) ^ n) x) = x := by
+  exact ContinuousLinearMap.leftInverse_of_comp (backwardCLM_pow_comp_shiftCLM_pow n) x
+
 /-- The unilateral shift power is injective. -/
 theorem injective_shiftCLM_pow (n : ℕ) :
     Function.Injective ⇑(shiftCLM (𝕜 := 𝕜) ^ n) := by
   apply Function.LeftInverse.injective (g := ⇑(backwardCLM (𝕜 := 𝕜) ^ n))
-  intro x
-  simpa using DFunLike.congr_fun (backwardCLM_pow_comp_shiftCLM_pow n) x
+  exact backwardCLM_pow_shiftCLM_pow_apply n
 
 /-- The backward shift power is surjective. -/
 theorem surjective_backwardCLM_pow (n : ℕ) :
     Function.Surjective ⇑(backwardCLM (𝕜 := 𝕜) ^ n) := by
   intro y
-  exact ⟨(shiftCLM (𝕜 := 𝕜) ^ n) y,
-    by simpa using DFunLike.congr_fun (backwardCLM_pow_comp_shiftCLM_pow n) y⟩
+  exact ⟨(shiftCLM (𝕜 := 𝕜) ^ n) y, backwardCLM_pow_shiftCLM_pow_apply n y⟩
 
 /-- A vector is in the kernel of `B ^ n` iff its coordinates from `n`
 onwards all vanish. -/
@@ -325,27 +326,10 @@ theorem ker_firstCoords_eq_range_shiftCLM_pow (n : ℕ) :
     (firstCoords n).ker = (↑(shiftCLM (𝕜 := 𝕜) ^ n) : ℓ²(ℕ, 𝕜) →ₗ[𝕜] ℓ²(ℕ, 𝕜)).range := by
   ext x
   rw [LinearMap.mem_ker, LinearMap.mem_range]
-  constructor
-  · intro h
-    have hx : ∀ i < n, x i = 0 := by
-      intro i hi
-      have h' := congr_fun h ⟨i, hi⟩
-      rw [show (firstCoords n x) ⟨i, hi⟩ = (x : ℕ → 𝕜) i from rfl] at h'
-      simpa using h'
-    refine ⟨(backwardCLM (𝕜 := 𝕜) ^ n) x, ?_⟩
-    apply lp.ext
-    funext i
-    show (shiftCLM (𝕜 := 𝕜) ^ n) ((backwardCLM (𝕜 := 𝕜) ^ n) x) i = x i
-    rw [shiftCLM_pow_apply, backwardCLM_pow_apply]
-    by_cases hi : i < n
-    · rw [ite_eq_left hi]
-      exact (hx i hi).symm
-    · rw [ite_eq_right hi, Nat.sub_add_cancel (show n ≤ i by omega)]
-  · rintro ⟨y, rfl⟩
-    funext i
-    show (shiftCLM (𝕜 := 𝕜) ^ n) y (i : ℕ) = (0 : Fin n → 𝕜) i
-    rw [shiftCLM_pow_apply, ite_eq_left i.isLt]
-    rfl
+  refine Iff.trans ?_ (mem_range_shiftCLM_pow n x).symm
+  -- `firstCoords n x = 0` says exactly that the first `n` coordinates of `x` vanish.
+  rw [funext_iff, Fin.forall_iff]
+  rfl
 
 /-- The cokernel of `S ^ n` has dimension `n`: the quotient of `ℓ²`
 by the range of `S ^ n` is equivalent to `Fin n → 𝕜` via the first
@@ -370,11 +354,8 @@ theorem approx_backward_comp_shift (n : ℕ) :
       LinearMap.id := by
   rw [LinearMap.FiniteRangeSetoid.equiv_iff_hasFiniteRange]
   have hcomp : (↑(backwardCLM (𝕜 := 𝕜) ^ n) : ℓ²(ℕ, 𝕜) →ₗ[𝕜] ℓ²(ℕ, 𝕜)) ∘ₗ ↑(shiftCLM (𝕜 := 𝕜) ^ n) =
-      LinearMap.id := by
-    refine LinearMap.ext fun x => ?_
-    show (backwardCLM (𝕜 := 𝕜) ^ n) ((shiftCLM (𝕜 := 𝕜) ^ n) x) = x
-    have h := DFunLike.congr_fun (backwardCLM_pow_comp_shiftCLM_pow n) x
-    simpa using h
+      LinearMap.id :=
+    LinearMap.ext fun x => backwardCLM_pow_shiftCLM_pow_apply n x
   rw [hcomp, sub_self]
   exact LinearMap.HasFiniteRange.zero
 
@@ -393,13 +374,7 @@ theorem approx_shift_comp_backward (n : ℕ) :
     obtain ⟨x, rfl⟩ := hy
     rw [LinearMap.mem_ker]
     show (backwardCLM (𝕜 := 𝕜) ^ n) ((shiftCLM (𝕜 := 𝕜) ^ n) ((backwardCLM (𝕜 := 𝕜) ^ n) x) - x) = 0
-    rw [map_sub]
-    have hB : (backwardCLM (𝕜 := 𝕜) ^ n) ((shiftCLM (𝕜 := 𝕜) ^ n) ((backwardCLM (𝕜 := 𝕜) ^ n) x)) =
-        (backwardCLM (𝕜 := 𝕜) ^ n) x := by
-      have h := DFunLike.congr_fun (backwardCLM_pow_comp_shiftCLM_pow n)
-        ((backwardCLM (𝕜 := 𝕜) ^ n) x)
-      simpa using h
-    rw [hB]
+    rw [map_sub, backwardCLM_pow_shiftCLM_pow_apply n ((backwardCLM (𝕜 := 𝕜) ^ n) x)]
     exact sub_self _
   have hfin : FiniteDimensional 𝕜 (↑(backwardCLM (𝕜 := 𝕜) ^ n) : ℓ²(ℕ, 𝕜) →ₗ[𝕜] ℓ²(ℕ, 𝕜)).ker :=
     finiteDimensional_ker_backwardCLM_pow n

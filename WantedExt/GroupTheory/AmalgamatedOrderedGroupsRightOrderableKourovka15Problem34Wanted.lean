@@ -25,7 +25,8 @@ namespace MathlibExt.GroupTheory.AmalgamatedOrderedGroupsRightOrderableKourovka1
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 15.34 (V. V.
-Bludov). UnsolvedMath record UM-00701122 (`KOU-15.34`), dataset ulamai/UnsolvedMath v1.8.0.
+Bludov). UnsolvedMath record UM-00701122 (`KOU-15.34`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Linearly ordered groups are two-sided ordered (`MulLeftMono` and `MulRightMono` for a
 `LinearOrder`). The amalgamated subgroup carries the order induced from each factor: it is a

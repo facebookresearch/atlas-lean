@@ -29,7 +29,9 @@ private theorem cast_zmod_two_eq_one {z : ℤ} (hz : ¬ (2 : ℤ) ∣ z) : (z : 
   rw [ZMod.val_one'' (by decide : (2 : ℕ) ≠ 1)]
   omega
 
-/-- **Lemma 2.2 (v).** If `b` is odd and `w₀, w₁` are not both even, then `w` is `2`-irregular
+/-- **Lemma 2.2 (v).** Let `a, b` be integers and let the integer sequence `w` satisfy
+`w (n + 2) = a * w (n + 1) + b * w n` for every natural `n`, and put `D = a ^ 2 + 4 * b`.
+If `b` is odd and `w₀, w₁` are not both even, then `w` is `2`-irregular
 iff `a` is even, `b` is odd and `w₀, w₁` are odd; in that case `2 ∣ D` and every `w_n` is odd.
 
 Source: Somer and Křížek, *Generalization of a Theorem of Vélez on
