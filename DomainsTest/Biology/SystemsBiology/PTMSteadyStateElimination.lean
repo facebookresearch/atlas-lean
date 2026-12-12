@@ -24,6 +24,22 @@ example : reversibleNetwork.massActionField (fun _ => 1) ![1, 1, 1, 1, 1] = 0 :=
   apply (reversibleBalances 1 1 1 1 1).1.mpr
   norm_num [Balanced, threePairRates, Fin.forall_fin_succ, Fin.sum_univ_succ]
 
+-- At core (2,2) and cut total four, the reconstruction forces Y=2.
+example (a : Fin 2 → ℝ) (y : ℝ)
+    (h : Balanced threePairRates threePairRates a ![2, 2] y)
+    (ht : (∑ i, a i) + y = 4) (hn : ∀ i, 0 ≤ a i) (hy : 0 ≤ y) : y = 2 := by
+  have hr (i j : Fin 2) : 0 ≤ threePairRates i j := by
+    unfold threePairRates
+    split <;> norm_num
+  have hb (j : Fin 2) : 0 < (![2, 2] : Fin 2 → ℝ) j := by fin_cases j <;> norm_num
+  have hp := positiveCoreParametrization threePairRates threePairRates hr hr
+    positiveTotalsBoundaryCounterexample.2.2.1 a ![2, 2] hb y 4 ((∑ j, ![2, 2] j) + y)
+    (by norm_num)
+  have he := (hp.2.mp ⟨h, ht, rfl, hn, hy⟩).2.1
+  norm_num [cutWeight, threePairRates, Finset.univ_fin2, Fin.sum_univ_two,
+    Fin.prod_univ_two] at he
+  exact he
+
 -- On the face b₁=0 a previously nonzero symbolic forward cut edge vanishes.
 example : reversibleNetwork.massActionField (fun _ => 1) ![1, 0, 1, 0, 0] 0 = 0 := by
   exact congrFun positiveTotalsBoundaryCounterexample.2.2.2.1 0

@@ -9,6 +9,7 @@ module
 
 public import MathlibExt.Dynamics.PolynomialNetworks.Deficiency
 public import Mathlib.LinearAlgebra.Matrix.Notation
+import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
@@ -61,6 +62,39 @@ core these are precisely the positive off-diagonal transfer rates after solving 
 Sources: Feliu–Wiuf, arXiv:1107.3531, Lemma 3.9 and equation (3.7), specialized here. -/
 def StrongCut (k d : I → J → ℝ) : Prop := ∀ i h,
   Relation.ReflTransGen (fun i h => i ≠ h ∧ (∃ j, 0 < k i j) ∧ ∃ j, 0 < d h j) i h
+
+/-- Eliminating the intermediate in the finite network `Aᵢ + Bⱼ ⇌ Y` with arbitrary real
+rates `k,d` and real concentrations `a,b,y`: if total release `D = ∑ᵢ rᵢ` is nonzero,
+the `A` balances are equivalent to `y = (∑ᵢ aᵢ sᵢ)/D` and the homogeneous cut balances
+`∑ₕ (aₕ sₕ rᵢ − aᵢ sᵢ rₕ) = 0`, where `sᵢ = ∑ⱼ kᵢⱼ bⱼ` and `rᵢ = ∑ⱼ dᵢⱼ`.
+Thus the off-diagonal transfer from `h` to `i` in the reduced field is `sₕ rᵢ / D`.
+Sources: Feliu–Wiuf, arXiv:1107.3531, (3.2) and (3.7); specialization derived here. -/
+theorem eliminateSingleIntermediate (k d : I → J → ℝ) (a : I → ℝ) (b : J → ℝ) (y : ℝ)
+    (hD : (∑ i, ∑ j, d i j) ≠ 0) :
+    let s := fun i => ∑ j, k i j * b j
+    let r := fun i => ∑ j, d i j
+    let D := ∑ i, r i
+    let t := ∑ i, a i * s i
+    (∀ i, a i * s i = y * r i) ↔
+      y = t / D ∧ ∀ i, (∑ h, (a h * s h * r i - a i * s i * r h)) = 0 := by
+  intro s r D t
+  have hflux (i : I) : (∑ h, (a h * s h * r i - a i * s i * r h)) =
+      t * r i - a i * s i * D := by
+    rw [Finset.sum_sub_distrib, ← Finset.sum_mul, ← Finset.mul_sum]
+  constructor
+  · intro h
+    have hy : t = y * D := by
+      dsimp only [t, D]
+      rw [Finset.mul_sum]
+      exact Finset.sum_congr rfl fun i _ => h i
+    refine ⟨(eq_div_iff hD).2 hy.symm, fun i => ?_⟩
+    rw [hflux, hy, h i]; ring
+  · rintro ⟨hy, h⟩ i
+    have hi := h i
+    rw [hflux] at hi
+    have hyp := (eq_div_iff hD).1 hy
+    apply mul_right_cancel₀ hD
+    linear_combination -hi - r i * hyp
 
 /-- For finite cut indices `I` and fixed association sums `sᵢ` and release sums `rᵢ`,
 the numerator weight of `Aᵢ` is `rᵢ` times the product of all `sₕ` with `h ≠ i`.
@@ -137,8 +171,8 @@ theorem positiveCoreParametrization [Nontrivial I] (k d : I → J → ℝ)
     · intro j
       calc
         (∑ i, T * w i * k i j) * b j = ((∑ i, a i * k i j) * Z) * b j := by
-          rw [Finset.sum_mul]
           apply congrArg (· * b j)
+          rw [Finset.sum_mul]
           apply Finset.sum_congr rfl
           intro i _
           rw [← hax i]; ring
@@ -216,14 +250,7 @@ theorem reversibleBalances (a c b e y : ℝ) :
       v 0 + v 1 + v 4 = 0 ∧ v 2 + v 3 + v 4 = 0 := by
   dsimp only
   rw [reversibleField]
-  simp [Balanced, threePairRates, funext_iff, Fin.forall_fin_succ, Fin.sum_univ_succ]
-  constructor
-  · constructor
-    · rintro ⟨h₁, h₂, h₃, h₄, _⟩
-      constructor <;> constructor <;> linarith only [h₁, h₂, h₃, h₄]
-    · rintro ⟨⟨h₁, h₂⟩, h₃, h₄⟩
-      refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> linarith only [h₁, h₂, h₃, h₄]
-  · constructor <;> ring
+  simp [Balanced, threePairRates, funext_iff, Fin.forall_fin_succ, Fin.sum_univ_succ] <;> grind
 
 /-- At arbitrary real complementary concentrations `(u,v)` and cut concentrations `(p,q)`,
 substituting the unique intermediate balance `Y = (p v + q v + q u)/3` yields
@@ -238,7 +265,10 @@ theorem reversibleCutElimination (p q u v y : ℝ) :
         3*g 2 = (u+v)*q - 2*v*p ∧ 3*g 3 = 2*v*p - (u+v)*q) := by
   dsimp only
   rw [reversibleField, reversibleField]
-  simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_succ]
+  change (p*v + q*v + q*u - 3*y = 0 ↔ _) ∧
+    (u*q + v*q + v*p - 3*y = 0 ↔ p*v + q*v + q*u - 3*y = 0) ∧
+    (p*v + q*v + q*u - 3*y = 0 → 3*(y-p*v) = _ ∧ 3*(2*y-q*(v+u)) = _ ∧
+      3*(y-v*p) = _ ∧ 3*(2*y-(u+v)*q) = _)
   refine ⟨⟨fun h => ?_, fun h => ?_⟩, ⟨fun h => ?_, fun h => ?_⟩, fun h => ?_⟩
   · linarith only [h]
   · linarith only [h]
