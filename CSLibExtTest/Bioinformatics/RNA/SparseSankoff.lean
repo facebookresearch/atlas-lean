@@ -606,23 +606,36 @@ example : tripleScore lightweightScore sA.length sB.length P₂ T₂ Al₁ = 25 
 
 example : tripleScore lightweightScore 0 0 ∅ ∅ ∅ = 0 := by decide +kernel
 
-/-- The all-zero score, used to check all four recurrence families at once. -/
+/-- The all-zero score, used to check the sparse optimization target. -/
 def zeroScore : ScoreModel ℤ where
   pairA _ := 0
   pairB _ := 0
   baseSimilarity _ _ := 0
   gap := 0
 
-/-- Four all-zero recurrence tables. -/
-def zeroTables : RecurrenceTables ℤ where
+/-- Recurrence data with impossible insertion states at every index. -/
+def bottomTables : RecurrenceTables ℤ where
   d _ _ := 0
-  m _ _ _ _ := 0
-  insertA _ _ _ := 0
-  insertB _ _ _ := 0
+  insertA _ _ _ := ⊥
+  insertB _ _ _ := ⊥
 
-example : SatisfiesRecurrence EA EB 0 zeroScore zeroTables := by
-  simp [SatisfiesRecurrence, zeroScore, zeroTables, IsGreatest, upperBounds]
-  aesop
+example (a b : ℕ × ℕ) :
+    bottomTables.insertA a b 0 = ⊥ ∧ bottomTables.insertB a b 0 = ⊥ := by
+  simp [bottomTables]
+
+example (a b : ℕ × ℕ) :
+    wholeLoopDeleteValue EA 2 2 2 zeroScore bottomTables a b 0 = ⊥ ∧
+      wholeLoopInsertValue EB 2 2 2 zeroScore bottomTables a b 0 = ⊥ := by
+  simp [wholeLoopDeleteValue, wholeLoopInsertValue, predecessor, bottomTables, zeroScore]
+
+example (a b : ℕ × ℕ) :
+    recurrenceLoopTable EA EB 2 2 2 zeroScore bottomTables a b 0 0 = 0 := by
+  simp [recurrenceLoopTable, sparseLoopTable, loopTable]
+
+example :
+    externalLoopTable EA EB 2 lightweightScore.baseSimilarity lightweightScore.gap
+      (pairMatchScore lightweightScore bottomTables) 1 1 = 2 := by
+  decide +kernel
 
 /-- The concrete structure-alignment result. -/
 def result₁ : Result where
@@ -630,9 +643,31 @@ def result₁ : Result where
   structureB := T₂
   alignment := Al₁
 
-/-- The concrete result packaged with the recurrence tables. -/
+/-- The empty result, optimal for the all-zero score whenever it is sparse. -/
+def emptyResult : Result where
+  structureA := ∅
+  structureB := ∅
+  alignment := ∅
+
+example : IsBestSparse EA EB 2 2 2 zeroScore emptyResult := by
+  constructor
+  · constructor
+    · exact ⟨⟨by simp [emptyResult], by simp [emptyResult], by simp [emptyResult],
+          by simp [emptyResult]⟩,
+        ⟨by simp [emptyResult], by simp [emptyResult], by simp [emptyResult],
+          by simp [emptyResult]⟩,
+        by simp [IsAlignment, emptyResult], by simp [emptyResult], by simp [emptyResult]⟩
+    · simp [emptyResult]
+    · simp [emptyResult]
+    · simp [emptyResult]
+    · simp [emptyResult]
+    · simp [emptyResult]
+  · intro S T Al _
+    simp [tripleScore, zeroScore]
+
+/-- The concrete result packaged with recurrence data. -/
 def computation₁ : Computation ℤ where
-  tables := zeroTables
+  tables := bottomTables
   result := result₁
 
 example : computation₁.tables.d (0, 6) (0, 5) = 0 := rfl
