@@ -84069,6 +84069,7 @@
 "HilbertBasis.traceMass_of_nonneg_diagonal": "2fe18a1691daf044",
 "HilbertBasis.traceMass_one_of_infinite": "f9b22590e1ddf57d",
 "HilbertBasis.traceMass_rankOne": "e320e322fa8649db",
+"HilbertNullstellensatz.exists_eq_span_sub_algebraMap_of_isMaximal": "f789b7919ae7cf60",
 "HilbertNullstellensatz.isMaximal_iff_eq_ker_aeval": "ff9b4e36452d9c02",
 "HilbertNullstellensatz.isMaximal_quotient_iff_exists_common_zero": "0638c965afd306ac",
 "HilbertNullstellensatz.vanishingIdeal_singleton_eq_ker_aeval": "160db65cda0e8dc9",
