@@ -13,6 +13,7 @@ public import Mathlib.Data.Matrix.Mul
 public import Mathlib.LinearAlgebra.Matrix.Notation
 public import MathlibExt.Analysis.ODE.LaSalle
 public import MathlibExt.Analysis.ODE.PolyhedralInvariant
+import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FinCases
@@ -466,5 +467,280 @@ theorem lipschitzOnWith_field (n : ℕ) (β γ ε : ℝ) :
   · exact abs_field_sub_le_two hx hy
   · exact abs_field_sub_le_three hx hy
   · exact abs_field_sub_le_four hx hy
+
+
+/-! ### The two regions as polyhedra, and forward invariance -/
+
+/-- The linear functional `x ↦ ∑ i, a i * x i` on `ℝ⁵`. -/
+private noncomputable def lin (a : Fin 5 → ℝ) : (Fin 5 → ℝ) →L[ℝ] ℝ :=
+  ∑ i, a i • ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 5 => ℝ) i
+
+private theorem lin_apply (a x : Fin 5 → ℝ) :
+    lin a x = a 0 * x 0 + a 1 * x 1 + a 2 * x 2 + a 3 * x 3 + a 4 * x 4 := by
+  simp [lin, Fin.sum_univ_five]
+
+/-- The eight inequalities `ℓ_k x ≤ c_k` that cut out the region of Lemma 2. -/
+private noncomputable def omegaForms (n : ℕ) : Fin 8 → (Fin 5 → ℝ) →L[ℝ] ℝ :=
+  ![lin ![-1, 0, 0, 0, 0], lin ![0, -1, 0, 0, 0], lin ![0, 0, -1, 0, 0], lin ![0, 0, 0, -1, 0],
+    lin ![0, 0, 0, 0, -1], lin ![1, 1, 0, 0, 0], lin ![-n, 0, 1, 1, 0], lin ![0, -n, 0, 1, 1]]
+
+private def omegaBounds : Fin 8 → ℝ := ![0, 0, 0, 0, 0, 1, 0, 0]
+
+/-- The nine inequalities that cut out the state space: those of the region of Lemma 2 and
+`2n[S] + 2n[I] - [SS] - 2[SI] - [II] ≤ n`, that is `[RR] ≥ 0`. -/
+private noncomputable def stateForms (n : ℕ) : Fin 9 → (Fin 5 → ℝ) →L[ℝ] ℝ :=
+  Fin.snoc (omegaForms n) (lin ![2 * n, 2 * n, -1, -2, -1])
+
+private noncomputable def stateBounds (n : ℕ) : Fin 9 → ℝ := Fin.snoc omegaBounds (n : ℝ)
+
+private theorem omega_eq_polyhedron (n : ℕ) : omega n = polyhedron (omegaForms n) omegaBounds := by
+  ext x
+  simp only [omega, polyhedron, mem_ofPred_eq]
+  constructor
+  · rintro ⟨h0, h1, h2, h3⟩ k
+    have := h0 0; have := h0 1; have := h0 2; have := h0 3; have := h0 4
+    fin_cases k <;> simp [omegaForms, omegaBounds, lin_apply] <;> linarith
+  · intro h
+    have h0 := h 0; have h1 := h 1; have h2 := h 2; have h3 := h 3; have h4 := h 4
+    have h5 := h 5; have h6 := h 6; have h7 := h 7
+    simp [omegaForms, omegaBounds, lin_apply] at h0 h1 h2 h3 h4 h5 h6 h7
+    refine ⟨fun i => ?_, by linarith, by linarith, by linarith⟩
+    fin_cases i <;> simp <;> linarith
+
+private theorem stateSpace_eq_polyhedron (n : ℕ) :
+    stateSpace n = polyhedron (stateForms n) (stateBounds n) := by
+  ext x
+  have hO := Set.ext_iff.1 (omega_eq_polyhedron n) x
+  simp only [polyhedron, mem_ofPred_eq] at hO
+  simp only [stateSpace, polyhedron, mem_ofPred_eq, Fin.forall_fin_succ', stateForms,
+    stateBounds, Fin.snoc_castSucc, Fin.snoc_last, hO, lin_apply]
+  simp only [Matrix.cons_val]
+  constructor <;> rintro ⟨h1, h2⟩ <;> exact ⟨h1, by linarith⟩
+
+/-- The region of Lemma 2 is convex. -/
+theorem convex_omega (n : ℕ) : Convex ℝ (omega n) := by
+  rw [omega_eq_polyhedron]; exact convex_polyhedron _ _
+
+/-- The state space is convex. -/
+theorem convex_stateSpace (n : ℕ) : Convex ℝ (stateSpace n) := by
+  rw [stateSpace_eq_polyhedron]; exact convex_polyhedron _ _
+
+/-- The region of Lemma 2 is bounded: every entry lies in `[0, n + 1]`. -/
+private theorem isBounded_omega (n : ℕ) : Bornology.IsBounded (omega n) := by
+  refine (Metric.isBounded_closedBall (x := (0 : Fin 5 → ℝ)) (r := n + 1)).subset fun x hx => ?_
+  obtain ⟨h0, h1, h2, h3⟩ := hx
+  have hn0 : (0 : ℝ) ≤ n := Nat.cast_nonneg n
+  have hx0 : x 0 ≤ 1 := by linarith [h0 1]
+  have hx1 : x 1 ≤ 1 := by linarith [h0 0]
+  rw [Metric.mem_closedBall, dist_zero_right, pi_norm_le_iff_of_nonneg (by positivity)]
+  intro i
+  rw [Real.norm_eq_abs, abs_of_nonneg (h0 i)]
+  fin_cases i
+  · simp; linarith
+  · simp; linarith
+  · simp; nlinarith [h0 3, h0 0]
+  · simp; nlinarith [h0 2, h0 0]
+  · simp; nlinarith [h0 3, h0 1]
+
+/-- Forward invariance of a bounded polyhedron for a field that is Lipschitz on it and points
+into it on its active faces. -/
+private theorem isForwardInvariant_polyhedron {ι : Type*} [Finite ι]
+    {ℓ : ι → (Fin 5 → ℝ) →L[ℝ] ℝ} {c : ι → ℝ} {f : (Fin 5 → ℝ) → Fin 5 → ℝ} {L : ℝ≥0}
+    (hf : LipschitzOnWith L f (polyhedron ℓ c)) (hP : Bornology.IsBounded (polyhedron ℓ c))
+    (hbd : ∀ x ∈ polyhedron ℓ c, ∀ k, ℓ k x = c k → ℓ k (f x) ≤ 0) :
+    IsForwardInvariant f (polyhedron ℓ c) := by
+  obtain ⟨g, hg, hfg⟩ := hf.extend_pi
+  intro x₀ hx₀
+  obtain ⟨x, hx0, hx⟩ := exists_forward_solution_polyhedron hg.locallyLipschitz hP
+    (fun y hy k hk => by rw [← hfg hy]; exact hbd y hy k hk) 0 hx₀
+  refine ⟨x, fun t ht => ?_, hx0, fun t ht => (hx t ht).1⟩
+  have h := (hx t ht).2.hasDerivWithinAt (s := Ici 0)
+  rw [← hfg (hx t ht).1] at h
+  exact h
+
+/-- On the face `[SS] + [SI] = n[S]` of the region of Lemma 2 (`n > 0`),
+`((n - 1)/n)([SS][SI]/[S] + [SI]²/[S]) = (n - 1)[SI]`. -/
+private theorem pairFactor_quot_eq {n : ℕ} (hn : 0 < n) {x : Fin 5 → ℝ} (hx : x ∈ omega n)
+    (hface : x 2 + x 3 = n * x 0) :
+    ((n : ℝ) - 1) / n * (x 2 * x 3 / x 0) + ((n : ℝ) - 1) / n * (x 3 ^ 2 / x 0) =
+      ((n : ℝ) - 1) * x 3 := by
+  obtain ⟨h0, -, -, -⟩ := hx
+  have hn' : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.2 hn.ne'
+  rcases eq_or_ne (x 0) 0 with hx0 | hx0
+  · have h3 : x 3 = 0 := by
+      have := h0 2; have := h0 3; rw [hx0, mul_zero] at hface; linarith
+    simp [hx0, h3]
+  · rw [← mul_add, ← add_div, show x 2 * x 3 + x 3 ^ 2 = x 3 * (x 2 + x 3) by ring, hface]
+    field_simp
+
+/-- In the region of Lemma 2 (`n > 0`),
+`((n - 1)/n)([SS][SI]/[S] + [SI]²/[S]) ≤ (n - 1)[SI]`. -/
+private theorem pairFactor_quot_le {n : ℕ} (hn : 0 < n) {x : Fin 5 → ℝ} (hx : x ∈ omega n) :
+    ((n : ℝ) - 1) / n * (x 2 * x 3 / x 0) + ((n : ℝ) - 1) / n * (x 3 ^ 2 / x 0) ≤
+      ((n : ℝ) - 1) * x 3 := by
+  obtain ⟨h0, -, h2, -⟩ := hx
+  have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hn
+  rcases (h0 0).eq_or_lt with hx0 | hx0
+  · have h3 : x 3 = 0 := by
+      have := h0 2; have := h0 3; rw [← hx0, mul_zero] at h2; linarith
+    simp [← hx0, h3]
+  · rw [← mul_add, ← add_div, show x 2 * x 3 + x 3 ^ 2 = x 3 * (x 2 + x 3) by ring]
+    have hq : x 3 * (x 2 + x 3) / x 0 ≤ x 3 * n := by
+      rw [div_le_iff₀ hx0]; nlinarith [h0 3]
+    calc ((n : ℝ) - 1) / n * (x 3 * (x 2 + x 3) / x 0) ≤ ((n : ℝ) - 1) / n * (x 3 * n) :=
+          mul_le_mul_of_nonneg_left hq (div_nonneg (by linarith) (by linarith))
+      _ = ((n : ℝ) - 1) * x 3 := by field_simp
+
+/-- The vector field points into the region of Lemma 2 on each of its active faces, provided
+`ε [RR] ≥ 0` (with `β, γ, ε ≥ 0`, `n > 0`). -/
+private theorem omega_faces {n : ℕ} (hn : 0 < n) {β γ ε : ℝ} (hβ : 0 ≤ β) (hγ : 0 ≤ γ)
+    (hε : 0 ≤ ε) {x : Fin 5 → ℝ} (hx : x ∈ omega n)
+    (hRR : 0 ≤ ε * (n * (1 - x 0 - x 1) - (n * x 0 - x 2 - x 3) - (n * x 1 - x 3 - x 4))) :
+    ∀ k, omegaForms n k x = omegaBounds k → omegaForms n k (field n β γ ε x) ≤ 0 := by
+  obtain ⟨hκ0, -⟩ := pairFactor_mem n
+  have hx' := hx
+  obtain ⟨h0, h1, h2, h3⟩ := hx'
+  have hx0 := h0 0; have hx1 := h0 1; have hx2 := h0 2; have hx3 := h0 3; have hx4 := h0 4
+  have hn0 : (0 : ℝ) ≤ n := Nat.cast_nonneg n
+  intro k hk
+  fin_cases k <;>
+    simp only [Fin.reduceFinMk, Fin.isValue, omegaForms, omegaBounds, Matrix.cons_val, lin_apply,
+      field] at hk ⊢
+  · -- `[S] = 0`
+    have hS : x 0 = 0 := by linarith
+    have hSI : x 3 = 0 := by rw [hS, mul_zero] at h2; linarith
+    rw [hSI]
+    nlinarith [mul_nonneg hε (show 0 ≤ 1 - x 0 - x 1 by linarith)]
+  · -- `[I] = 0`
+    nlinarith [mul_nonneg hβ hx3]
+  · -- `[SS] = 0`
+    have hSS : x 2 = 0 := by linarith
+    rw [hSS]
+    simp only [zero_mul, zero_div, mul_zero, sub_zero]
+    nlinarith [mul_nonneg hε (show 0 ≤ n * x 0 - x 3 by linarith)]
+  · -- `[SI] = 0`
+    have hSI : x 3 = 0 := by linarith
+    rw [hSI]
+    simp only [mul_zero, zero_pow two_ne_zero, sub_zero, zero_div, add_zero, zero_add, neg_mul]
+    nlinarith [mul_nonneg hε (show 0 ≤ n * x 1 - x 4 by linarith)]
+  · -- `[II] = 0`
+    have hq : 0 ≤ ((n : ℝ) - 1) / n * (x 3 ^ 2 / x 0) := by positivity
+    nlinarith [mul_nonneg hβ hx3, mul_nonneg hβ hq]
+  · -- `[S] + [I] = 1`
+    have hz : ε * (1 - x 0 - x 1) = 0 := by rw [show 1 - x 0 - x 1 = 0 by linarith, mul_zero]
+    nlinarith [mul_nonneg hγ hx1]
+  · -- `[SS] + [SI] = n[S]`
+    have hface : x 2 + x 3 = n * x 0 := by linarith
+    have hq := pairFactor_quot_eq hn hx hface
+    have hSR : ε * (n * x 0 - x 2 - x 3) = 0 := by
+      rw [show (n : ℝ) * x 0 - x 2 - x 3 = 0 by linarith, mul_zero]
+    have hsub : (x 2 * x 3 - x 3 ^ 2) / x 0 = x 2 * x 3 / x 0 - x 3 ^ 2 / x 0 := sub_div _ _ _
+    rw [hsub]
+    have hβq : β * (((n : ℝ) - 1) / n * (x 2 * x 3 / x 0)) +
+        β * (((n : ℝ) - 1) / n * (x 3 ^ 2 / x 0)) = β * (((n : ℝ) - 1) * x 3) := by
+      rw [← mul_add, hq]
+    nlinarith [mul_nonneg hγ hx3]
+  · -- `[SI] + [II] = n[I]`
+    have hIR : ε * (n * x 1 - x 3 - x 4) = 0 := by
+      rw [show (n : ℝ) * x 1 - x 3 - x 4 = 0 by linarith, mul_zero]
+    have hIRγ : γ * (n * x 1 - x 3 - x 4) = 0 := by
+      rw [show (n : ℝ) * x 1 - x 3 - x 4 = 0 by linarith, mul_zero]
+    have hsub : (x 2 * x 3 - x 3 ^ 2) / x 0 = x 2 * x 3 / x 0 - x 3 ^ 2 / x 0 := sub_div _ _ _
+    rw [hsub]
+    have hβq : β * (((n : ℝ) - 1) / n * (x 2 * x 3 / x 0)) +
+        β * (((n : ℝ) - 1) / n * (x 3 ^ 2 / x 0)) ≤ β * (((n : ℝ) - 1) * x 3) := by
+      rw [← mul_add]; exact mul_le_mul_of_nonneg_left (pairFactor_quot_le hn hx) hβ
+    nlinarith [mul_nonneg hγ hx4]
+
+/-- **Forward invariance of the state space.** For `n > 0` and `β, γ, ε ≥ 0`, through every
+state of the state space there is a solution of the pairwise SIRS equations on `[0, ∞)` that
+stays in it. -/
+theorem isForwardInvariant_stateSpace {n : ℕ} (hn : 0 < n) {β γ ε : ℝ} (hβ : 0 ≤ β)
+    (hγ : 0 ≤ γ) (hε : 0 ≤ ε) : IsForwardInvariant (field n β γ ε) (stateSpace n) := by
+  obtain ⟨L, hL⟩ := lipschitzOnWith_field n β γ ε
+  have hsub := stateSpace_subset_omega n
+  rw [stateSpace_eq_polyhedron] at hsub ⊢
+  refine isForwardInvariant_polyhedron (hL.mono hsub) ((isBounded_omega n).subset hsub) ?_
+  intro x hx k hk
+  have hxS : x ∈ stateSpace n := by rw [stateSpace_eq_polyhedron]; exact hx
+  obtain ⟨hxO, hRR⟩ := hxS
+  have hRR' : 0 ≤ n * (1 - x 0 - x 1) - (n * x 0 - x 2 - x 3) - (n * x 1 - x 3 - x 4) := by
+    linarith
+  induction k using Fin.lastCases with
+  | last =>
+    simp only [stateForms, stateBounds, Fin.snoc_last, lin_apply, field] at hk ⊢
+    simp only [Matrix.cons_val] at hk ⊢
+    obtain ⟨h0, -, -, h3⟩ := hxO
+    have hz : ε * (n * (1 - x 0 - x 1) - (n * x 0 - x 2 - x 3) - (n * x 1 - x 3 - x 4)) = 0 := by
+      rw [show (n : ℝ) * (1 - x 0 - x 1) - (n * x 0 - x 2 - x 3) - (n * x 1 - x 3 - x 4) = 0 by
+        linarith, mul_zero]
+    have hIR : 0 ≤ γ * (n * x 1 - x 3 - x 4) := mul_nonneg hγ (by linarith)
+    have hsub : (x 2 * x 3 - x 3 ^ 2) / x 0 = x 2 * x 3 / x 0 - x 3 ^ 2 / x 0 := sub_div _ _ _
+    rw [hsub]
+    nlinarith
+  | cast j =>
+    simp only [stateForms, stateBounds, Fin.snoc_castSucc] at hk ⊢
+    exact omega_faces hn hβ hγ hε hxO (mul_nonneg hε hRR') j hk
+
+/-- **Forward invariance of the region of Lemma 2 without waning.** For `n > 0`, `β, γ ≥ 0`
+and `ε = 0`, through every state of the region of Lemma 2 there is a solution of the pairwise
+SIRS equations on `[0, ∞)` that stays in it. -/
+theorem isForwardInvariant_omega_zero {n : ℕ} (hn : 0 < n) {β γ : ℝ} (hβ : 0 ≤ β)
+    (hγ : 0 ≤ γ) : IsForwardInvariant (field n β γ 0) (omega n) := by
+  obtain ⟨L, hL⟩ := lipschitzOnWith_field n β γ 0
+  rw [omega_eq_polyhedron] at hL ⊢
+  refine isForwardInvariant_polyhedron hL (omega_eq_polyhedron n ▸ isBounded_omega n) ?_
+  intro x hx k hk
+  have hxO : x ∈ omega n := by rw [omega_eq_polyhedron]; exact hx
+  exact omega_faces hn hβ hγ le_rfl hxO (by simp) k hk
+
+/-- **Lipschitz dependence on initial states.** If the pairwise SIRS vector field is
+`L`-Lipschitz on a set `K`, two solutions `x`, `y` on `[0, ∞)` that stay in `K` satisfy
+`d(x(t), y(t)) ≤ d(x(0), y(0)) e^{Lt}` for all `t ≥ 0` (sup norm). -/
+theorem dist_le_of_isIntegralCurveOn {n : ℕ} {β γ ε : ℝ} {K : Set (Fin 5 → ℝ)} {L : ℝ≥0}
+    (hL : LipschitzOnWith L (field n β γ ε) K) {x y : ℝ → Fin 5 → ℝ}
+    (hx : IsIntegralCurveOn x (fun _ => field n β γ ε) (Ici 0)) (hxK : ∀ t, 0 ≤ t → x t ∈ K)
+    (hy : IsIntegralCurveOn y (fun _ => field n β γ ε) (Ici 0)) (hyK : ∀ t, 0 ≤ t → y t ∈ K)
+    {t : ℝ} (ht : 0 ≤ t) : dist (x t) (y t) ≤ dist (x 0) (y 0) * Real.exp (L * t) := by
+  simpa using dist_shift_le hL hx hxK hy hyK le_rfl ht
+
+/-- **The region of Lemma 2 is not forward invariant when immunity wanes.** For `n > 0` and
+`ε > 0`, no solution of the pairwise SIRS equations through `(1/2, 1/2, n/2, 0, 0)` stays in the
+region of Lemma 2 on `[0, ∞)`: there `n[S] - [SS] - [SI] = 0` and its derivative is
+`-εn/2 < 0`. -/
+theorem not_isForwardInvariant_omega {n : ℕ} (hn : 0 < n) (β γ : ℝ) {ε : ℝ} (hε : 0 < ε) :
+    ¬ IsForwardInvariant (field n β γ ε) (omega n) := by
+  intro h
+  have hn0 : (0 : ℝ) < n := Nat.cast_pos.2 hn
+  set p : Fin 5 → ℝ := ![1 / 2, 1 / 2, n / 2, 0, 0] with hp
+  have hpO : p ∈ omega n := by
+    refine ⟨fun i => ?_, ?_, ?_, ?_⟩
+    · fin_cases i <;> simp only [p, Fin.reduceFinMk, Matrix.cons_val] <;> positivity
+    · norm_num [p]
+    · simp [p]; linarith
+    · simp [p]
+  obtain ⟨φ, hφ, hφ0, hφK⟩ := h p hpO
+  set ℓ := lin ![(n : ℝ), 0, -1, -1, 0] with hℓ
+  have hd : HasDerivWithinAt (fun t => ℓ (φ t)) (ℓ (field n β γ ε p)) (Ici 0) 0 := by
+    have h0 := hφ 0 (mem_Ici.2 le_rfl)
+    rw [hφ0] at h0
+    exact HasFDerivAt.comp_hasDerivWithinAt 0 ℓ.hasFDerivAt h0
+  have hval : ℓ (field n β γ ε p) = -(ε * n / 2) := by
+    simp [ℓ, lin_apply, field, p]; ring
+  have hg0 : ℓ (φ 0) = 0 := by
+    rw [hφ0]; simp [ℓ, lin_apply, p]; ring
+  have hgnn : ∀ t, 0 ≤ t → 0 ≤ ℓ (φ t) := fun t ht => by
+    obtain ⟨-, -, h2, -⟩ := hφK t ht
+    simp only [ℓ, lin_apply]; simp only [Matrix.cons_val]; linarith
+  have hIoi := hd.Ioi_of_Ici
+  rw [hasDerivWithinAt_iff_tendsto_slope' (lt_irrefl 0), hval] at hIoi
+  have hneg : ∀ᶠ t in 𝓝[>] (0 : ℝ), slope (fun t => ℓ (φ t)) 0 t < 0 :=
+    hIoi (Iio_mem_nhds (by linarith [mul_pos hε hn0]))
+  obtain ⟨t, ht, ht0⟩ := (hneg.and self_mem_nhdsWithin).exists
+  rw [slope_def_field, hg0, sub_zero, sub_zero] at ht
+  have ht0' : (0 : ℝ) < t := ht0
+  have := hgnn t ht0'.le
+  have : ℓ (φ t) / t ≥ 0 := div_nonneg this ht0'.le
+  linarith
 
 end Domains.Biology.Epidemiology.PairwiseSIRS
