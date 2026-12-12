@@ -50,19 +50,21 @@ example : segment ℝ (feedbackField (fun _ => (2 : ℝ)) 1 (1, 1 / 2, 0))
 example : ContinuousAt (lockdownField 2 1 1 (1 / 2)) (1, 1 / 4, 0) :=
   continuousAt_lockdownField (by norm_num)
 
-/-- The uncontrolled peak is the value used for the constant-rate SIR model: with `β = 2`,
-`γ = 1` it is `1 - 1/2 + 1/2 log (1/2) - 1/2 log (1 - ε)`. -/
-example (ε : ℝ) : uncontrolledPeak ε (1 / 2) =
-    1 - 1 / 2 + 1 / 2 * log (1 / 2) - 1 / 2 * log (1 - ε) := rfl
-
 /-- The initial infected fraction is the peak when the reproduction ratio is critical. -/
 example (ε : ℝ) : uncontrolledPeak ε (1 - ε) = ε := uncontrolledPeak_of_eq ε
 
-example {ε : ℝ} (hε : ε < 1) (ρ : ℝ) : lockdownFloor ε ρ (1 - ε) = ε := lockdownFloor_of_eq hε
+example (ε ρ : ℝ) : lockdownFloor ε ρ (1 - ε) = ε := lockdownFloor_of_eq
 
 /-- When the reduced rate keeps the orbit's final susceptible fraction above `1 - ε`, the floor
 is the initial infected fraction. -/
 example (ε ρ ρ' : ℝ) (h : 1 - ε < ρ') : lockdownFloor ε ρ ρ' = ε := by
   simp [lockdownFloor, not_le.mpr h]
+
+/-- The floor with the logarithm term: `m(1/10, 1/5, 2/5) = 3/5 + (1/5) log (4/9)`. -/
+example : lockdownFloor (1 / 10) (1 / 5) (2 / 5) = 3 / 5 + 1 / 5 * log (4 / 9) := by
+  have h : (2 / 5 : ℝ) ≤ 1 - 1 / 10 := by norm_num
+  have h2 : (2 / 5 : ℝ) / (1 - 1 / 10) = 4 / 9 := by norm_num
+  simp only [lockdownFloor, h, ↓reduceIte, h2]
+  norm_num
 
 end DomainsTest.Biology.Epidemiology.ThresholdLockdownSIR

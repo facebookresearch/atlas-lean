@@ -50,20 +50,18 @@ solution on `[0, ∞)` (`IsFilippovSolution`) of the SIR system `x' = -x y f(y)`
 3. If `ρ̄ < 1 - ε` and `ε ≤ k ≤ m`, the infection curve has a single peak at some `t₁ > 0`
    followed by monotone decay to `0`, and its maximum is
    `M(ε, ρ̄) + (ρ̄ - ρ) ln ((1 - ε) / x(k))`, where `x(k) ∈ (ρ, 1 - ε]` is the root of
-   `x - ρ ln x + ρ ln (1 - ε) + k - 1 = 0` (the susceptible fraction at which the uncontrolled
-   orbit first crosses `y = k`; it equals `1 - ε` exactly when `k = ε`). The root equation has the
-   signs of the two logarithmic terms as the page states them, not as in equation (10) of the
-   source.
+   `x - ρ ln x + ρ ln (1 - ε) + k - 1 = 0`, the susceptible fraction at which the uncontrolled
+   orbit first crosses `y = k`.
 4. If `1 - ε < ρ̄` and `k = ε` (so `k = m`), the solution slides along `y = ε` from `t = 0` until
    `x` reaches `ρ`, then `y` decreases to `0`, and the maximum of `y` is `ε` (a plateau, not a
-   single peak); the source's Theorem 2(c) applies the formula of item 3 to this case too, which
-   would give `M(ε, ρ̄) > ε`.
+   single peak).
 
 Source: M. Alutto, G. Como and F. Fagnani, "On SIR epidemic models with feedback-controlled
 interactions and network effects", arXiv:2105.01538, Section 3, Theorem 2 and Remark 2,
 https://doi.org/10.48550/arXiv.2105.01538; published in CDC 2021, pp. 5562–5567,
-https://doi.org/10.1109/CDC45484.2021.9683007. The corrections to equation (10) and to item 4 are
-derived on the page, not in the source. -/
+https://doi.org/10.1109/CDC45484.2021.9683007. The source does not prove the root equation in
+this form (its equation (10) has the signs of both logarithmic terms reversed), nor item 4 (its
+Theorem 2(c) gives that case the formula of item 3). -/
 theorem_wanted threshold_triggered_lockdown_in_the_sir_model
     {β β' γ ε k ρ ρ' : ℝ} {x y z : ℝ → ℝ}
     (hγ : 0 < γ) (hβ' : 0 < β') (hββ' : β' < β) (hε : 0 < ε)
