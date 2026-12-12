@@ -19,4 +19,8 @@ How information and incentives shape economic outcomes when parties are asymmetr
 - [Relational contracts](relational-contracts/README.md)
 - [Incomplete contracts and renegotiation](incomplete-contracts/README.md)
 - [Delegation](delegation/README.md)
+- [Agency and Contract Foundations](agency-and-contract-foundations/README.md)
+- [Signaling, Screening and Durable Goods](signaling-screening-and-durable-goods/README.md)
+- [Dynamic Bargaining and Repeated Monitoring](dynamic-bargaining-and-repeated-monitoring/README.md)
+- [Affiliated Auctions and Linkage](affiliated-auctions-and-linkage/README.md)
 - [Bibliography 2001–2026: information economics and contracts](bibliography-2001-2026-information-contracts.md)

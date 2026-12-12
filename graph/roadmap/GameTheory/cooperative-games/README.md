@@ -30,6 +30,7 @@ The [Shapley value](shapley-value/shapley-formula.md) assigns each person their 
 *Compare bids:* with value $3/2$ and rival bid $1$, bidding $3/2$ and bidding $2$ both yield $1/2$ in this auction. No distribution of rival bids entered the proof. In the [first-price exercise](../noncooperative-games/extensive-form-repeated-and-bayesian-games/README.md#timing-and-information-what-can-the-player-observe) your own bid sets your payment when you win, and changing the prior reverses a best response. The private-value, quasilinear and payment-rule assumptions explain the difference.
 
 Reading: Osborne and Rubinstein (1994), §§13.1–13.2 and 14.4; Vickrey, [Counterspeculation, Auctions, and Competitive Sealed Tenders](https://ranger.uta.edu/~weems/NOTES6319/PAPERSTWO/vickrey.pdf) (1961).
+- [Non-Atomic Continuum Games](non-atomic-continuum-games/README.md)
 
 ## Related topics
 
