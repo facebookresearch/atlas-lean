@@ -68,11 +68,9 @@ continuously differentiable with compact support, and let $v,x\in E$. Then
 $\int_{\varepsilon<\|y\|<N}f(x-y)\,\frac{\langle v,y\rangle}{\|y\|^{d+1}}\,dy$ converges as
 $\varepsilon\to0^+$ and $N\to\infty$.
 
-Source: posed as an exercise in Richard F. Bass, *Real Analysis for Graduate Students*, version
-5.0, Exercise 24.9, p. 367, https://bass.math.uconn.edu/. Bass uses the coordinate kernel
-without a normalization constant on $\mathbb R^n$. The cutoffs here are on the integration
-variable $y$; the printed display uses $x$ in the cutoff instead. The arbitrary direction,
-real inner product space, Haar measure and proof are derived here. -/
+Source: proved here. The kernel carries no normalizing constant, and the cutoffs are on the
+integration variable $y$. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0,
+Exercise 24.9, p. 367. -/
 theorem exists_tendsto_integral_riesz {f : E → ℝ} (hf : ContDiff ℝ 1 f)
     (hsupp : HasCompactSupport f) (v x : E) :
     ∃ L : ℝ, Tendsto (fun p : ℝ × ℝ ↦ ∫ y in {y : E | p.1 < ‖y‖ ∧ ‖y‖ < p.2},
