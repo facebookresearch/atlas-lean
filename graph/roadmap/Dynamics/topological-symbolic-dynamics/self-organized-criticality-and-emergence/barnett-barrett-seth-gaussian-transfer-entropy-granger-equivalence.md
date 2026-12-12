@@ -38,12 +38,14 @@ $$
 \mathrm{TE}_{Y \to X}^{(k, \ell)} = \frac{1}{2}\ln\bigl((2\pi e)^{d_X} \det\Sigma_{\mathrm{red}}\bigr) - \frac{1}{2}\ln\bigl((2\pi e)^{d_X} \det\Sigma_{\mathrm{full}}\bigr) = \frac{1}{2}\ln\frac{\det\Sigma_{\mathrm{red}}}{\det\Sigma_{\mathrm{full}}} = \frac{1}{2}\mathcal{F}_{Y \to X}^{(k, \ell)}.
 $$
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Conditional mutual information of a finite joint law](../../../InformationTheory/entropy-and-mutual-information/conditional-mutual-information/finite-conditional-mutual-information.md)
 - [Transfer entropy](../../../Biology/mathematical-neuroscience/neural-coding/neural-data-analysis-and-model-fitting/transfer-entropy-connectivity-inference/transfer-entropy.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Conditional mutual information of a finite joint law](../../../InformationTheory/entropy-and-mutual-information/conditional-mutual-information/finite-conditional-mutual-information.md)
 - [Transfer entropy](../../../Biology/mathematical-neuroscience/neural-coding/neural-data-analysis-and-model-fitting/transfer-entropy-connectivity-inference/transfer-entropy.md)
