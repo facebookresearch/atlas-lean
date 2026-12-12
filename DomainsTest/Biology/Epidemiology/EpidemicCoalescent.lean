@@ -13,7 +13,8 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 /-! Tests for the coalescent rate under SIR epidemic dynamics: numerical values of the pair
 count, the exact and large-prevalence coalescence rates and the effective population size, the
-ratio between the two rates, and a non-vacuity witness for the bundled theorem. -/
+ratio between the two rates, and an epidemic with nonzero transmission on which the bundled
+theorem applies. -/
 
 open Real
 
@@ -57,18 +58,46 @@ theorem approxCoalescenceRate_sir_value :
   · norm_num [approxCoalescenceRate, pairCount]
   · norm_num [effectivePopulationSize, pairCount]
 
-/-- **Non-vacuity witness.** The decaying solution `S = 1`, `I(t) = e^{-t}`,
-`R(t) = 1 - e^{-t}` of the SIR system with `β = 0`, `γ = 1`, `N = 1`. -/
-theorem isSolution_decay :
-    IsSolution 0 1 1 (fun _ => 1) (fun t => exp (-t)) (fun t => 1 - exp (-t)) where
-  hasDerivAt_susceptible t _ := by simpa using hasDerivAt_const t (1 : ℝ)
-  hasDerivAt_infected t _ := by simpa using (hasDerivAt_neg t).exp
-  hasDerivAt_removed t _ := by simpa using ((hasDerivAt_neg t).exp).const_sub 1
+/-- Susceptible hosts of the logistic SI epidemic in a population of `4`. -/
+noncomputable def logisticSusceptible (t : ℝ) : ℝ := 4 / (1 + exp (4 * t))
 
-/-- `hasDerivAt_susceptible_unit` on that witness: with `β = 0` the incidence `β S I` vanishes,
-so the susceptible fraction has zero derivative. -/
-theorem hasDerivAt_susceptible_unit_decay :
-    HasDerivAt (fun _ : ℝ => (1 : ℝ)) (-(0 * (1 : ℝ) * exp (-(0 : ℝ)))) 0 :=
-  hasDerivAt_susceptible_unit isSolution_decay le_rfl
+/-- Infected hosts of the logistic SI epidemic in a population of `4`. -/
+noncomputable def logisticInfected (t : ℝ) : ℝ := 4 * exp (4 * t) / (1 + exp (4 * t))
+
+/-- **An epidemic with nonzero transmission.** The logistic SI curve solves the
+Kermack–McKendrick system with `β = 4`, `γ = 0` and population size `N = 4`, read as host
+counts: `X + I = 4` throughout. -/
+theorem isSolution_logistic :
+    IsSolution 4 0 4 logisticSusceptible logisticInfected (fun _ => 0) := by
+  have hu : ∀ t : ℝ, HasDerivAt (fun s : ℝ => exp (4 * s)) (4 * exp (4 * t)) t := fun t => by
+    simpa [mul_comm] using (((hasDerivAt_id t).const_mul (4 : ℝ)).exp)
+  have hd : ∀ t : ℝ, (1 : ℝ) + exp (4 * t) ≠ 0 := fun t => by positivity
+  have hden : ∀ t : ℝ, HasDerivAt (fun s : ℝ => 1 + exp (4 * s)) (4 * exp (4 * t)) t :=
+    fun t => (hu t).const_add 1
+  refine ⟨fun t _ => ?_, fun t _ => ?_, fun t _ => ?_⟩
+  · have h := (hasDerivAt_const t (4 : ℝ)).div (hden t) (hd t)
+    unfold logisticSusceptible logisticInfected
+    convert h using 1
+    field_simp
+    ring
+  · have h := ((hu t).const_mul (4 : ℝ)).div (hden t) (hd t)
+    unfold logisticSusceptible logisticInfected
+    convert h using 1
+    field_simp
+    ring
+  · simpa using hasDerivAt_const t (0 : ℝ)
+
+/-- **The bundled theorem applies to that epidemic.** At `t = 0` the susceptible fraction is
+`1/2` and the prevalence is `2`, so `coalescence_rate_under_sir_dynamics` gives the Kingman
+form of the large-prevalence rate there. -/
+theorem approxCoalescenceRate_logistic :
+    approxCoalescenceRate (4 * (logisticSusceptible 0 / 4) * logisticInfected 0) 3
+        (logisticInfected 0) =
+      pairCount 3 / effectivePopulationSize 4 (logisticSusceptible 0 / 4)
+        (logisticInfected 0) :=
+  (coalescence_rate_under_sir_dynamics (A := 3) (N₀ := 1) (r := 1) (D := 1)
+    isSolution_logistic le_rfl (by norm_num [logisticInfected])
+    (by norm_num [logisticInfected]) (by norm_num) (by norm_num [logisticSusceptible])
+    (by norm_num [pairCount]) (by norm_num) (by norm_num) (by norm_num)).2.2.2.2.1
 
 end DomainsTest.Biology.Epidemiology.EpidemicCoalescent
