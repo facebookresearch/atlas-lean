@@ -22,13 +22,13 @@ If all tips have the same date, then every $u_i$ equals that date, $D = 0$ and t
 
 Generic linear algebra would cost $O(n^3)$. For an unrooted tree, repeating the computation for a root on each branch (optimizing the root position on that branch) gives a rooting by the clock criterion in $O(n^2)$ time.
 
-## Depends on
-
-- [Weighted least-squares dating criterion](weighted-least-squares-dating-criterion.md)
-
 ## Expansion
 
 Item 1 is $\partial\varphi/\partial t_i = 0$ rearranged; node $i$ appears in the terms of its own branch and of its two child branches. At a lowest internal node both children are tips, so item 1 gives $t_i$ affine in $t_{a(i)}$ and $1/\omega$. Inductively, if each child's date is affine in $t_i$ and $1/\omega$, item 1 can be solved for $t_i$ in terms of $t_{a(i)}$ and $1/\omega$; at the root no parent term remains, so $t_1 = u_1 + v_1/\omega$, and back-substitution propagates this form downward. Each step uses constant work per node, hence $O(n)$ overall. Because the dates are affine in $1/\omega$, each residual $b_i - \omega(t_i - t_{a(i)})$ is affine in $\omega$, which makes the profile quadratic. For fixed $\omega$ the criterion is a strictly convex quadratic in the internal dates (the tree is connected and the tip dates are fixed), so $t(\omega)$ is its minimizer and the profile is $\min_t \varphi(\omega, t)$; minimizing the profile over $\omega \ge \omega_{\min}$ therefore minimizes $\varphi$ over the constrained domain, and a convex quadratic in one variable with positive leading coefficient is minimized over $[\omega_{\min}, \infty)$ at $\max(\omega_0, \omega_{\min})$. The coefficients $u_i$ do not depend on the branch lengths: they are the minimizing internal dates of $\sum_i w_i (t_i - t_{a(i)})^2$, so $D$ is the minimum of that sum, which vanishes only when every date equals a common value, impossible when two tip dates differ. The source writes the intermediate forms as its Equations (6) and (7) and proves optimality of the floor step in its online appendix. The same machinery, applied to trees with active precedence constraints collapsed, makes each active-set iteration of the constrained problem linear, so trees with more than 10,000 tips are dated easily.
+
+Statement prerequisites:
+
+- [Weighted least-squares dating criterion](weighted-least-squares-dating-criterion.md)
 
 ## Sources
 
