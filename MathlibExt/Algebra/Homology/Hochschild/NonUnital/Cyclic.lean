@@ -661,7 +661,8 @@ Splitting off the last face gives
 b_{n+1} = b′_{n+1} + (−1)^{n+1} δ_{n+1}. -/
 theorem bComplex_d_eq_bPrime_add_last (n : ℕ) :
     (bComplex k A).d (n + 1) n =
-      (bPrimeComplex k A).d (n + 1) n +
+      ((bPrimeComplex k A).d (n + 1) n :
+        chainLevel k A A (n + 1) ⟶ chainLevel k A A n) +
         (-1 : ℤ) ^ (n + 1) • regularFace k A n (Fin.last (n + 1)) := by
   let d : chainLevel k A A (n + 1) ⟶ chainLevel k A A n := (bComplex k A).d (n + 1) n
   let d' : chainLevel k A A (n + 1) ⟶ chainLevel k A A n := (bPrimeComplex k A).d (n + 1) n
@@ -679,7 +680,8 @@ The cyclic translate of the full boundary is
 b_{n+1} t_{n+1} = t_n b′_{n+1} + (−1)^{n+1} δ_{n+1}. -/
 theorem cyclicMap_comp_bComplex_d (n : ℕ) :
     cyclicMap k A (n + 1) ≫ (bComplex k A).d (n + 1) n =
-      (bPrimeComplex k A).d (n + 1) n ≫ cyclicMap k A n +
+      ((bPrimeComplex k A).d (n + 1) n :
+        chainLevel k A A (n + 1) ⟶ chainLevel k A A n) ≫ cyclicMap k A n +
         (-1 : ℤ) ^ (n + 1) • regularFace k A n (Fin.last (n + 1)) := by
   let d : chainLevel k A A (n + 1) ⟶ chainLevel k A A n := (bComplex k A).d (n + 1) n
   let d' : chainLevel k A A (n + 1) ⟶ chainLevel k A A n := (bPrimeComplex k A).d (n + 1) n
