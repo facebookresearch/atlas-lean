@@ -1,14 +1,22 @@
 # SIR structured coalescent likelihood for serially sampled genealogies
 
-Let an epidemic in a closed population of known size $N$ follow the SIR Markov jump process for $X(t) = (S(t), I(t))$, with infection events $(S,I) \to (S-1, I+1)$ at rate $\beta(t) S I$ and removals $I \to I-1$ at rate $\gamma(t) I$. A genealogy $\mathbf{g}$ of pathogen sequences sampled at times $s_1 < \dots < s_m$ has coalescent times $c_1 < \dots < c_{n-1}$, and we set $c_n := s_m$, the most recent sampling time; let $l(t)$ be the number of lineages at time $t$. Under the structured-coalescent approximation for the SIR model the coalescent rate is
+Under the structured-coalescent approximation for an SIR epidemic, a serially sampled genealogy has the density of an inhomogeneous pure-death process with coalescent rate $\binom{l(t)}{2}\, 2\beta(t)S(t)/I(t)$. With piecewise constant trajectories its integrals have closed forms, and replacing $S$ by $N$ and $\beta$ by a constant gives Kingman's coalescent.
 
-$$ \lambda(t) = \binom{l(t)}{2}\, \frac{2\beta(t) S(t)}{I(t)} . $$
+**Setting.** Fix a population size $N > 0$. The SIR Markov jump process for $X(t) = (S(t), I(t))$ has [jump intensities](sir-jump-rate.md) $\beta(t) S I$ for an infection $(S, I) \to (S-1, I+1)$ when $S > 0$ and $\gamma(t) I$ for a removal $I \to I-1$ when $I > 0$. A [serially sampled genealogy](serial-genealogy.md) $\mathbf{g}$ has $n \ge 2$ sequences sampled at times $s_1 < \dots < s_m$ and coalescent times $c_1 < \dots < c_{n-1}$, with $c_1 < s_1$ and no coalescent time equal to a sampling time; set $c_n := s_m$. Its lineage count is $l(t)$. Each interval $[c_{k-1}, c_k]$, $2 \le k \le n$, is cut at the sampling times strictly inside it into pieces $\mathcal{I}_{0,k}, \dots, \mathcal{I}_{i_k-1,k}$, on whose interiors $l$ equals $l_{i,k}$. Fix a time grid $c_1 = t_0 < t_1 < \dots < t_J = c_n$ with $J > 0$. The [coalescent rate](coalescent-rate.md) is $\lambda(t) = \binom{l(t)}{2}$ times the [pair intensity](pair-rate.md), twice the infection intensity divided by $I(t)^2$.
 
-Partition each inter-coalescent interval $[c_{k-1}, c_k)$ by the sampling times into subintervals $\mathcal{I}_{0,k}, \dots, \mathcal{I}_{i_k-1,k}$ with constant lineage counts $l_{i,k}$. With $X$ and $\theta = (\beta, \gamma)$ piecewise constant on a time grid, the genealogy density is
+**Theorem.** Take a family of trajectories $S, I$ (counts) and rates $\beta, \gamma$ such that, for every $t \in [c_1, c_n]$, $S(t) + I(t) \le N$, $I(t) > 0$, $\beta(t) \ge 0$ and $\gamma(t) \ge 0$, and $S, I, \beta, \gamma$ are constant on each cell $[t_j, t_{j+1})$. For each $2 \le k \le n$, let $q_k$ be the [no-event survival](is-pure-death-survival.md) on $[c_{k-1}, c_k]$: $q_k$ is continuous there, $\lambda q_k$ is integrable, and $q_k(t) = 1 - \int_{c_{k-1}}^{t} \lambda(u) q_k(u)\, du$. Suppose the genealogy density is $C \prod_{k=2}^{n} \lambda(c_{k-1})\, q_k(c_k)$ (the [pure-death likelihood](pure-death-likelihood.md)) for one constant $C > 0$ that does not depend on the trajectory. Then:
 
-$$ \Pr(\mathbf{g} \mid X, \theta) \propto \prod_{k=2}^{n} \binom{l(c_{k-1})}{2}\frac{2\beta(c_{k-1})S(c_{k-1})}{I(c_{k-1})}\, \exp\Big(-\sum_{i=0}^{i_k - 1} \int_{\mathcal{I}_{i,k}} \binom{l_{i,k}}{2}\frac{2\beta(u)S(u)}{I(u)}\, du\Big) , $$
+1. for every $t \in [c_1, c_n]$, $\lambda(t) = \binom{l(t)}{2}\, 2\beta(t) S(t)/I(t)$;
+2. for one constant $C' > 0$ that does not depend on the trajectory,
 
-an inhomogeneous pure-death likelihood whose integrals are available in closed form. When $S(t) \approx N$ and $\beta$ is constant it reduces to Kingman's coalescent with effective population size $I(t)/(2\beta N)$.
+    $$ \Pr(\mathbf{g} \mid X, \theta) = C' \prod_{k=2}^{n} \binom{l(c_{k-1})}{2}\frac{2\beta(c_{k-1})S(c_{k-1})}{I(c_{k-1})}\, \exp\Big(-\sum_{i=0}^{i_k - 1} \int_{\mathcal{I}_{i,k}} \binom{l_{i,k}}{2}\frac{2\beta(u)S(u)}{I(u)}\, du\Big) ; $$
+
+3. each of these integrals equals $\sum_{j < J} |\mathcal{I}_{i,k} \cap [t_j, t_{j+1}]| \cdot \binom{l_{i,k}}{2}\, 2\beta(t_j) S(t_j)/I(t_j)$, with the [overlap lengths](overlap-length.md) of the pieces and the grid cells;
+4. for every constant $b > 0$ and every $t \in [c_1, c_n]$, $N_e(t) = I(t)/(2bN)$ is positive, and the coalescent rate with $S$ replaced by $N$ and $\beta$ by $b$ is Kingman's rate $\binom{l(t)}{2}/N_e(t)$.
+
+## Remarks
+
+The source's claims beyond the statement above. Tang, Dudas, Bedford and Minin state the density up to proportionality on a "regular grid $t_0<t_1<\cdots<t_T$ ($t_0 < c_1$ and $t_T> s_m$)", and write (Section 2.1): "Note that when the number of susceptibles is not changing significantly relative to the total population size (i.e., $S(t) \approx N$) and infection rate is constant (i.e., $\beta(t) = \beta$), the structured coalescent reduces to the classical Kingman's coalescent, where we interpret $I(t)/(2 \beta N)$ as the effective population size trajectory."
 
 ## Expansion
 
