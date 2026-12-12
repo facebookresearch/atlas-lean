@@ -11,6 +11,7 @@ module
 public import Batteries.Util.ProofWanted
 public import MathlibExt.Combinatorics.Digraph.ReadabilityBounds
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Combinatorics.SimpleGraph.Finite
 public import Mathlib.Order.Filter.AtTopBot.Defs
 public import Mathlib.Topology.Instances.Real.Lemmas
 public import MathlibExt.Combinatorics.Digraph.ReadabilityBoundsBipReadabilityLeStrictP4NumberOfIsC4Free
@@ -20,11 +21,13 @@ public import MathlibExt.Combinatorics.Digraph.ReadabilityBoundsTendstoCardReada
 public import MathlibExt.Combinatorics.Digraph.ReadabilityBoundsTendstoCardBipReadabilityLtDivLog
 
 /-!
-# Readability of trees, `C₄`-free graphs and almost all graphs
+# Readability and the HUB number of overlap graphs
 
 Statements of Chikhi, Medvedev, Milanič and Raskhodnikova, *On the readability of overlap
 digraphs*, arXiv:1504.04616 (2015), about the readability of bipartite graphs and digraphs.
 
+* For a finite bipartite graph, `hub R ≤ (bipGraph R).maxDegree` (Section 3.2, after
+  Lemma 3.4).
 * For a tree `T` (the graph `bipGraph R` on `S ⊕ P` is a tree, `S` and `P` finite),
   `bipReadability R ≤ p4Number R` (the inequality `r(T) ≤ t` of Theorem 3.1; the other
   inequality is `p4Number_le_bipReadability`).
@@ -64,5 +67,16 @@ digraphs*, arXiv:1504.04616 (2015), Theorem 3.1 and Lemma 3.3. -/
 public theorem_wanted bipReadability_le_p4Number_of_isTree {S P : Type u} [Finite S]
     [Finite P] (R : S → P → Prop) (hT : (bipGraph R).IsTree) :
     bipReadability R ≤ p4Number R
+
+/-- **The HUB number is at most the maximum degree.** Let `R : S → P → Prop` be a finite
+bipartite graph on the two parts `S` and `P`, with decidable adjacency on the associated simple
+graph `bipGraph R`. Then `hub R` is at most the maximum degree of `bipGraph R`, including when
+the graph has no edges.
+
+Source: R. Chikhi, P. Medvedev, M. Milanič, S. Raskhodnikova, *On the readability of overlap
+digraphs*, arXiv:1504.04616v1 (2015), Section 3.2, the paragraph after Lemma 3.4. -/
+public theorem_wanted hub_le_maxDegree {S P : Type u} [Fintype S] [Fintype P]
+    (R : S → P → Prop) [DecidableRel (bipGraph R).Adj] :
+    hub R ≤ (bipGraph R).maxDegree
 
 end MathlibExt.Combinatorics.Digraph.OverlapReadability
