@@ -31,8 +31,9 @@ enter it in proportion to the total viral load.
 them. `HasWeakGradientOn` is the distributional gradient in the interior of the domain, and
 `IsWeakSolution` the weak formulation of the system in space and time: the test functions are
 not asked to vanish on the boundary, which is how the identity carries the Neumann condition,
-and the solution is asked to lie in the class the source's definition names, with the
-integrability its integrals need.
+and the solution is asked for the regularity the source's definition names, at almost every
+positive time, with the integrability its integrals need. The initial data are asked only to be
+integrable, as the source leaves them.
 
 The wanted statements are the source's bounds: the solution stays between `0` and `1` in `u` and
 nonnegative in `v`, a solution starting above `1` falls below it, the totals stay in the
@@ -143,7 +144,11 @@ variable {d : ℕ} (p : Params d)
 /-- The growth rate `w(u) = (1 - u)(u - u_min)/(u + κ)` of the virus: logistic with a strong
 Allee effect, so that it vanishes at `u_min` and at the capacity `1` and is negative above it.
 
-Source: Reisch and Langemann, arXiv:2008.01435, Section 2, equation (2). -/
+The model is used for nonnegative densities, where the denominator is positive; at the negative
+value `-κ` this takes Lean's junk value `0`, which no statement here reaches.
+
+Source: Reisch and Langemann, arXiv:2008.01435, Section 2, equation (2), and the remark
+following it that the model is suitable only for `u ≤ 1`. -/
 noncomputable def growth (u : ℝ) : ℝ := (1 - u) * (u - p.umin) / (u + p.κ)
 
 /-- The total viral load `U(t) = ∫_Ω u`.
@@ -176,12 +181,18 @@ def trapezoid : Set (ℝ × ℝ) :=
   {q | 0 ≤ q.1 ∧ q.1 ≤ (volume p.Ω).toReal ∧ 0 ≤ q.2 ∧ q.2 ≤ p.vUp - p.η / p.γ * q.1}
 
 /-- `(u, v)` is a weak solution of the system on `[0, T)` started from `u₀` and `v₀`, with
-spatial gradients `gu` and `gv`: each slice has a weak gradient on the domain, the solution and
-its gradients are square integrable in space and time, as the source's definition asks, and the
-two identities hold against every test function `ζ(t) ψ(z)` whose time factor is continuously
-differentiable and compactly supported in `(-∞, T)` and whose spatial factor has a weak
-gradient on the domain, each identity carrying the initial datum as its boundary term at time
-zero.
+spatial gradients `gu` and `gv`: each slice at almost every positive time has a weak gradient
+on the domain and finite energy, every slice is square integrable, the solution and its
+gradients are square integrable in space and time, as the source's definition asks, and the
+two identities hold against every test
+function `ζ(t) ψ(z)` whose time factor is continuously differentiable and compactly supported in
+`(-∞, T)` and whose spatial factor has a weak gradient on the domain, each identity carrying the
+initial datum as its boundary term at time zero.
+
+The gradient is asked for at almost every positive time rather than at every time, as the
+source's `L²([0, T); H¹(Ω))` asks: requiring it at time zero as well would force the initial
+data into `H¹(Ω)`, through the identity, and the source takes them merely bounded, so an
+initial datum as ordinary as the indicator of an infected subregion would be excluded.
 
 The spatial test functions range over the functions with a weak gradient on the domain, which
 is the source's `H¹(Ω)`, not over the restrictions of smooth functions: that is how the
@@ -198,11 +209,12 @@ Source: Reisch and Langemann, arXiv:2008.01435, Section 3.1, Definition 5 of a w
 equation (1), with the Neumann conditions and the initial conditions of (1). -/
 def IsWeakSolution (T : ℝ) (u₀ v₀ : Point d → ℝ) (u v : ℝ → Point d → ℝ)
     (gu gv : ℝ → Point d → Point d) : Prop :=
-  (∀ t ∈ Set.Ico (0 : ℝ) T,
-      HasWeakGradientOn p.Ω (u t) (gu t) ∧ HasWeakGradientOn p.Ω (v t) (gv t)) ∧
-    (∀ t ∈ Set.Ico (0 : ℝ) T,
+  (∀ᵐ t ∂volume.restrict (Set.Ioo 0 T),
+      (HasWeakGradientOn p.Ω (u t) (gu t) ∧ HasWeakGradientOn p.Ω (v t) (gv t)) ∧
       IntegrableOn (fun z => u t z ^ 2 + pairing (gu t z) (gu t z)) p.Ω ∧
       IntegrableOn (fun z => v t z ^ 2 + pairing (gv t z) (gv t z)) p.Ω) ∧
+    (∀ t ∈ Set.Ico (0 : ℝ) T,
+      IntegrableOn (fun z => u t z ^ 2) p.Ω ∧ IntegrableOn (fun z => v t z ^ 2) p.Ω) ∧
     IntegrableOn (fun t => ∫ z in p.Ω, (u t z ^ 2 + pairing (gu t z) (gu t z) +
       v t z ^ 2 + pairing (gv t z) (gv t z))) (Set.Ico 0 T) ∧
     IntegrableOn u₀ p.Ω ∧ IntegrableOn v₀ p.Ω ∧
