@@ -22,6 +22,7 @@ A square is nonnegative in every order compatible with field arithmetic. The thr
 - [A proper preordering of a field is the intersection of its extending order cones](extension-and-intersection.md)
 - [When a field admits an order](field-orderability.md)
 - [Extending a prescribed order to a field extension](order-extension-to-a-field.md)
+- [Extending a prescribed field order through algebraic extensions](extending-orders-to-algebraic-fields/README.md)
 
 For instance, the complex field has no field order: $-1$ is already a single square (Schweighofer, Example 1.2.13, p. 10). For the behaviour of sums of squares under homomorphisms, see [Mapping sums of squares](../map.md).
 
