@@ -47,14 +47,21 @@ namespace MetaMathlibExt
 
 namespace generating_function_term_extraction
 
-private theorem self_cancel (c n : ℕ) (hc : 8 ≤ c) :
-    (c : ℝ) ^ (n ^ 2) * (((c : ℝ) ^ n)⁻¹) ^ n = 1 := by
+/-- For `c ≥ 8` and `k ≤ n`, multiplying the `k`-th power of `(c ^ n)⁻¹` by `c ^ (n ^ 2)`
+gives `c ^ (n * (n - k))`. -/
+private theorem scale_inv_pow_of_le (c n k : ℕ) (hc : 8 ≤ c) (hkn : k ≤ n) :
+    (c : ℝ) ^ (n ^ 2) * (((c : ℝ) ^ n)⁻¹) ^ k = (c : ℝ) ^ (n * (n - k)) := by
   have hxc0 : (c : ℝ) ≠ 0 := by
     have hcR : (8 : ℝ) ≤ (c : ℝ) := by exact_mod_cast hc
     have hc0 : (0 : ℝ) < (c : ℝ) := by linarith
     exact ne_of_gt hc0
-  rw [inv_pow, pow_two n, pow_mul]
-  exact mul_inv_cancel₀ (pow_ne_zero _ (pow_ne_zero _ hxc0))
+  simpa only [pow_two n, pow_mul, inv_pow] using
+    (pow_sub₀ ((c : ℝ) ^ n) (pow_ne_zero n hxc0) hkn).symm
+
+private theorem self_cancel (c n : ℕ) (hc : 8 ≤ c) :
+    (c : ℝ) ^ (n ^ 2) * (((c : ℝ) ^ n)⁻¹) ^ n = 1 := by
+  have h := scale_inv_pow_of_le c n n hc le_rfl
+  rwa [Nat.sub_self, mul_zero, pow_zero] at h
 
 private theorem summable_shifted (t : ℕ → ℕ) (c n : ℕ) (hc : 8 ≤ c) (hn : 1 ≤ n)
     (hconv : Summable (fun k : ℕ => (t k : ℝ) * ((c : ℝ)⁻¹) ^ k)) :
@@ -170,31 +177,13 @@ private theorem tail_term_lt (t : ℕ → ℕ) (c n i : ℕ) (hc : 8 ≤ c) (hn 
 private theorem head_term_eq (t : ℕ → ℕ) (c n k : ℕ) (hc : 8 ≤ c) (hkn : k ≤ n) :
     (c : ℝ) ^ (n ^ 2) * ((t k : ℝ) * (((c : ℝ) ^ n)⁻¹) ^ k)
       = ((t k * c ^ (n * (n - k)) : ℕ) : ℝ) := by
-  have hx0 : (0 : ℝ) < (c : ℝ) := by
-    have hcR : (8 : ℝ) ≤ (c : ℝ) := by exact_mod_cast hc
-    linarith
-  have hxc0 : (c : ℝ) ≠ 0 := ne_of_gt hx0
-  have hle : n * k ≤ n ^ 2 := by
-    rw [pow_two]
-    exact Nat.mul_le_mul le_rfl hkn
-  have hsplit : (c : ℝ) ^ (n ^ 2) = (c : ℝ) ^ (n * k) * (c : ℝ) ^ (n ^ 2 - n * k) := by
-    conv_lhs => rw [← Nat.add_sub_cancel' hle, pow_add]
-  have hcancel : (c : ℝ) ^ (n * k) * ((c : ℝ) ^ (n * k))⁻¹ = 1 :=
-    mul_inv_cancel₀ (pow_ne_zero _ hxc0)
-  have hexp : n ^ 2 - n * k = n * (n - k) := by
-    rw [pow_two, mul_tsub]
-  rw [inv_pow, ← pow_mul, hsplit, hexp, Nat.cast_mul, Nat.cast_pow]
-  calc ((c : ℝ) ^ (n * k) * (c : ℝ) ^ (n * (n - k))) * ((t k : ℝ) * ((c : ℝ) ^ (n * k))⁻¹)
-        = (t k : ℝ) * (c : ℝ) ^ (n * (n - k))
-          * ((c : ℝ) ^ (n * k) * ((c : ℝ) ^ (n * k))⁻¹) := by ring
-    _ = (t k : ℝ) * (c : ℝ) ^ (n * (n - k)) := by rw [hcancel, mul_one]
+  rw [Nat.cast_mul, Nat.cast_pow, mul_left_comm ((c : ℝ) ^ (n ^ 2)),
+    scale_inv_pow_of_le c n k hc hkn]
 
 private theorem mid_term_eq (t : ℕ → ℕ) (c n : ℕ) (hc : 8 ≤ c) :
     (c : ℝ) ^ (n ^ 2) * ((t n : ℝ) * (((c : ℝ) ^ n)⁻¹) ^ n) = (t n : ℝ) := by
-  have hcancel := self_cancel c n hc
-  calc (c : ℝ) ^ (n ^ 2) * ((t n : ℝ) * (((c : ℝ) ^ n)⁻¹) ^ n)
-        = (t n : ℝ) * ((c : ℝ) ^ (n ^ 2) * (((c : ℝ) ^ n)⁻¹) ^ n) := by ring
-    _ = (t n : ℝ) := by rw [hcancel, mul_one]
+  have h := head_term_eq t c n n hc le_rfl
+  rwa [Nat.sub_self, mul_zero, pow_zero, mul_one] at h
 
 private theorem term_lt_pow (t : ℕ → ℕ) (c n : ℕ) (hc : 8 ≤ c) (hn : 1 ≤ n)
     (hbound : ∀ m, 1 ≤ m → (t m : ℝ) < (c : ℝ) ^ ((m : ℝ) / 3)) :

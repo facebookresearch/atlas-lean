@@ -20,6 +20,13 @@ namespace MetaMathlibExt
 /-! # Kaneko formula for poly-Bernoulli numbers, Bernoulli case
 -/
 
+/-- Index shift: if `f (n + 1) = 0`, then
+`∑_{i < n + 1} f (i + 1) = ∑_{i < n + 1} f i - f 0`. -/
+private lemma sum_range_succ_shift (f : ℕ → ℚ) (n : ℕ) (h : f (n + 1) = 0) :
+    ∑ i ∈ Finset.range (n + 1), f (i + 1) = ∑ i ∈ Finset.range (n + 1), f i - f 0 := by
+  rw [eq_sub_iff_add_eq, ← Finset.sum_range_succ' f (n + 1), Finset.sum_range_succ, h,
+    add_zero]
+
 -- Lemma L1: binomial-Stirling identity
 private lemma stirling_binom_full (n m : ℕ) :
     ∑ k ∈ Finset.range (n + 1), (n.choose k : ℚ) * (Nat.stirlingSecond k m : ℚ)
@@ -85,17 +92,12 @@ private lemma stirling_binom_full (n m : ℕ) :
             * (Nat.stirlingSecond (k + 1) (m + 1) : ℚ)
           = ∑ k ∈ Finset.range (n + 1), (n.choose k : ℚ)
             * (Nat.stirlingSecond k (m + 1) : ℚ) := by
-        have h1 := Finset.sum_range_succ'
-          (fun k => (n.choose k : ℚ) * (Nat.stirlingSecond k (m + 1) : ℚ)) (n + 1)
-        have h2 := Finset.sum_range_succ
-          (fun k => (n.choose k : ℚ) * (Nat.stirlingSecond k (m + 1) : ℚ)) (n + 1)
-        have f0 : (n.choose 0 : ℚ) * (Nat.stirlingSecond 0 (m + 1) : ℚ) = 0 := by simp
         have fn : (n.choose (n + 1) : ℚ) * (Nat.stirlingSecond (n + 1) (m + 1) : ℚ) = 0 := by
           have hc : n.choose (n + 1) = 0 := Nat.choose_eq_zero_of_lt (Nat.lt_succ_self n)
           rw [hc, Nat.cast_zero, zero_mul]
-        have h3 := h1.symm.trans h2
-        rw [f0, fn, add_zero, add_zero] at h3
-        exact h3
+        rw [sum_range_succ_shift
+          (fun k => (n.choose k : ℚ) * (Nat.stirlingSecond k (m + 1) : ℚ)) n fn]
+        simp
       have second : ∑ k ∈ Finset.range (n + 1), (n.choose (k + 1) : ℚ)
             * ((m + 1 : ℚ) * (Nat.stirlingSecond k (m + 1) : ℚ)
               + (Nat.stirlingSecond k m : ℚ))
@@ -170,49 +172,34 @@ private lemma kanekoU_eq (n : ℕ) :
       cases n with
       | zero => simp
       | succ n => simp [Nat.stirlingSecond_succ_zero]
+    have hgn : (-1 : ℚ) ^ (n + 1) * ((((n + 1).factorial) : ℕ) : ℚ)
+        * (Nat.stirlingSecond n (n + 1) : ℚ) = 0 := by
+      rw [hStop, mul_zero]
     have hQ : (∑ j ∈ Finset.range (n + 1 + 1), (-1 : ℚ) ^ j * (j.factorial : ℚ)
           * (Nat.stirlingSecond n j : ℚ))
         = ∑ j ∈ Finset.range (n + 1), (-1 : ℚ) ^ j * (j.factorial : ℚ)
           * (Nat.stirlingSecond n j : ℚ) := by
-      rw [Finset.sum_range_succ]
-      have hz : (-1 : ℚ) ^ (n + 1) * (((n + 1).factorial : ℕ) : ℚ)
-          * (Nat.stirlingSecond n (n + 1) : ℚ) = 0 := by
-        rw [hStop, mul_zero]
-      rw [hz, add_zero]
+      rw [Finset.sum_range_succ, hgn, add_zero]
     have hP1 : (∑ j ∈ Finset.range (n + 1 + 1), (-1 : ℚ) ^ j * ((((j + 1).factorial) : ℕ) : ℚ)
           * (Nat.stirlingSecond n (j + 1) : ℚ))
         = ∑ j ∈ Finset.range (n + 1), (-1 : ℚ) ^ j * ((((j + 1).factorial) : ℕ) : ℚ)
           * (Nat.stirlingSecond n (j + 1) : ℚ) := by
-      rw [Finset.sum_range_succ]
-      have hz : (-1 : ℚ) ^ (n + 1) * (((((n + 1) + 1).factorial) : ℕ) : ℚ)
-          * (Nat.stirlingSecond n ((n + 1) + 1) : ℚ) = 0 := by
-        have h0 : Nat.stirlingSecond n ((n + 1) + 1) = 0 :=
-          Nat.stirlingSecond_eq_zero_of_lt (by omega)
-        rw [h0, Nat.cast_zero, mul_zero]
-      rw [hz, add_zero]
+      rw [Finset.sum_range_succ, hStopp, mul_zero, add_zero]
     have neg : ∀ j : ℕ, (-1 : ℚ) ^ j * ((((j + 1).factorial) : ℕ) : ℚ)
           * (Nat.stirlingSecond n (j + 1) : ℚ)
         = -((-1 : ℚ) ^ (j + 1) * ((((j + 1).factorial) : ℕ) : ℚ)
           * (Nat.stirlingSecond n (j + 1) : ℚ)) := by
       intro j
       ring
-    have hG1 := Finset.sum_range_succ'
-      (fun i => (-1 : ℚ) ^ i * (((i.factorial) : ℕ) : ℚ) * (Nat.stirlingSecond n i : ℚ)) (n + 1)
-    have hG2 := Finset.sum_range_succ
-      (fun i => (-1 : ℚ) ^ i * (((i.factorial) : ℕ) : ℚ) * (Nat.stirlingSecond n i : ℚ)) (n + 1)
     have hg0 : (-1 : ℚ) ^ (0 : ℕ) * ((((0).factorial) : ℕ) : ℚ)
         * (Nat.stirlingSecond n 0 : ℚ) = (if n = 0 then (1 : ℚ) else 0) := by
       simp [hS0]
-    have hgn : (-1 : ℚ) ^ (n + 1) * ((((n + 1).factorial) : ℕ) : ℚ)
-        * (Nat.stirlingSecond n (n + 1) : ℚ) = 0 := by
-      rw [hStop, mul_zero]
     have hShift : (∑ j ∈ Finset.range (n + 1), (-1 : ℚ) ^ (j + 1)
           * ((((j + 1).factorial) : ℕ) : ℚ) * (Nat.stirlingSecond n (j + 1) : ℚ))
         = (∑ j ∈ Finset.range (n + 1), (-1 : ℚ) ^ j * (j.factorial : ℚ)
             * (Nat.stirlingSecond n j : ℚ)) - (if n = 0 then (1 : ℚ) else 0) := by
-      have h3 := hG1.symm.trans hG2
-      simp only [hg0, hgn, add_zero] at h3
-      exact (eq_sub_iff_add_eq).mpr h3
+      rw [sum_range_succ_shift (fun i => (-1 : ℚ) ^ i * (((i.factorial) : ℕ) : ℚ)
+        * (Nat.stirlingSecond n i : ℚ)) n hgn, hg0]
     have hP : (∑ j ∈ Finset.range (n + 1 + 1), (-1 : ℚ) ^ j * ((((j + 1).factorial) : ℕ) : ℚ)
           * (Nat.stirlingSecond n (j + 1) : ℚ))
         = (if n = 0 then (1 : ℚ) else 0) - ∑ j ∈ Finset.range (n + 1),
