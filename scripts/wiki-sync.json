@@ -139636,6 +139636,7 @@
 "MathlibExt.Probability.Statistics.DifferenceInDifferences.didEstimand_observed_eq_attPost": "646f5d48e4675d88",
 "MathlibExt.Probability.Statistics.DifferenceInDifferences.didEstimand_observed_eq_attPost_add": "6fd8e6ff83227104",
 "MathlibExt.Probability.Statistics.DifferenceInDifferences.parallelTrends_counterexamples": "6e4d85a95e9cd2e2",
+"MathlibExt.Probability.Statistics.EfficiencyWanted.anderson_lemma_gaussian_convolution": "65bb3c7287dce5ad",
 "MathlibExt.Probability.Statistics.EfficiencyWanted.exists_adaptive_location_estimator": "4aba1915a30e386a",
 "MathlibExt.Probability.Statistics.EfficiencyWanted.hajek_convolution": "cdcac9bd81b4be2f",
 "MathlibExt.Probability.Statistics.ElasticNet.convexOn_elasticNetObjective": "8c417b957d96f350",
