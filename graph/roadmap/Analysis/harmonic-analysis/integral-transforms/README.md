@@ -13,6 +13,7 @@ Laplace, Mellin and Radon transforms (Ramanujan's master theorem, Fourier slice 
 - [The rotation group of the plane and its weight-one character](the-rotation-group-of-the-plane-and-its-weight-o/README.md)
 - [Uniqueness of Laplace and Mellin transforms](uniqueness-of-laplace-and-mellin-transforms/README.md)
 - [Ramanujan's master theorem](ramanujan-master-theorem.md)
+- [The height-scaled real part of a Herglotz transform vanishes everywhere on the boundary](vanishing-scaled-real-part-of-a-herglotz-transform.md)
 - [The z-transform: region of convergence, shifts and convolution](z-transform-region-of-convergence-shift-and-convolution.md)
 
 - [Meromorphic continuation of the Gaussian Laplace Mellin transform](meromorphic-continuation-of-the-gaussian-laplace/README.md)
