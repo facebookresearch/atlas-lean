@@ -21,6 +21,19 @@ example {X : Type*} (c : X → ℝ) (f : X →ᵤ ℝ) :
   intro ε hε
   exact ⟨ε, hε, fun x y hy ↦ by simpa only [Real.dist_eq, add_sub_add_right_eq_sub] using hy⟩
 
+-- Every map y ↦ x * y is continuous at zero, but no positive radius works for all x.
+example : ¬ContinuousAt (fun h : ℝ →ᵤ ℝ ↦ UniformFun.ofFun (fun x ↦ x * h x))
+    (UniformFun.ofFun (fun _ : ℝ ↦ (0 : ℝ))) := by
+  intro hc
+  obtain ⟨δ, hδ, h⟩ := (continuousAt_coordinatewise_iff (fun x y : ℝ ↦ x * y) _).mp hc 1 zero_lt_one
+  have near : dist (0 : ℝ) (δ / 2) < δ := by
+    rw [Real.dist_eq, zero_sub, abs_neg, abs_of_pos (half_pos hδ)]
+    exact half_lt_self hδ
+  have far := h (δ / 2)⁻¹ (δ / 2) near
+  change dist ((δ / 2)⁻¹ * 0) ((δ / 2)⁻¹ * (δ / 2)) < 1 at far
+  rw [mul_zero, inv_mul_cancel₀ (half_pos hδ).ne'] at far
+  norm_num [Real.dist_eq] at far
+
 -- Any two constant factors give a continuity point, on an arbitrary set including the empty set.
 example {X : Type*} (a b : ℝ) :
     ContinuousAt (fun p : (X →ᵤ ℝ) × (X →ᵤ ℝ) ↦ UniformFun.ofFun (fun x ↦ p.1 x * p.2 x))
