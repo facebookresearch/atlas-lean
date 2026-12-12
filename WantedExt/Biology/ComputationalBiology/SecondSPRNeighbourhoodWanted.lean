@@ -26,9 +26,9 @@ cut edge and `f` the join edge. Two trees are first SPR neighbours when one SPR 
 one to the other, `δ_SPR` is the distance in the graph on `UB(n)` whose edges join first SPR
 neighbours, and `N²_SPR(T)` is the set of trees at distance exactly two from `T`.
 
-The size `2 (n - 3) (2 n - 7)` of the first SPR neighbourhood depends only on `n`, and so do the
-sizes of the Robinson–Foulds and the nearest-neighbour-interchange neighbourhoods at distance
-two, through `n` and the number of cherries. The results stated here show that the second SPR
+The first SPR neighbourhood has size `2 (n - 3) (2 n - 7)`, a function of `n` alone, and the
+second Robinson–Foulds and nearest-neighbour-interchange neighbourhoods have sizes that are
+functions of `n` and the number of cherries. The results stated here show that the second SPR
 neighbourhood behaves differently: already its leading term depends on finer features of the
 shape of `T`.
 
@@ -54,7 +54,7 @@ numbers, since balanced trees, and the Type I and Type II trees, exist only for 
   <https://doi.org/10.48550/arXiv.1508.03774>. Published version: SIAM Journal on Discrete
   Mathematics 30 (2016) 2265–2287, <https://doi.org/10.1137/15m1035070>.
 * B. L. Allen and M. Steel, *Subtree transfer operations and their induced metrics on
-  evolutionary trees*, Annals of Combinatorics 5 (2001), 1–13 (the size of the first SPR
+  evolutionary trees*, Annals of Combinatorics 5 (2001), 1–15 (the size of the first SPR
   neighbourhood).
 -/
 
@@ -141,9 +141,9 @@ def StrictlyBetween (T : UnrootedBinaryTree X) (s t z : T.V) : Prop :=
   z ≠ s ∧ z ≠ t ∧ T.G.dist s z + T.G.dist z t = T.G.dist s t
 
 /-- A **Type I** tree on `n = 3 m` leaves (Figure 6.2 of the source): the parents `a`, `b` and
-`d` of its three cherries and the internal vertex `c` adjacent to no leaf satisfy `a` and `b`
-are adjacent to `c`, and `c` is joined to `d` by a path of `n - 5` edges whose `n - 6` interior
-vertices each carry one pendant leaf. -/
+`d` of its three cherries and the internal vertex `c` adjacent to no leaf satisfy that `a` and
+`b` are adjacent to `c`, and that `c` is joined to `d` by a path of `n - 5` edges whose `n - 6`
+interior vertices each carry one pendant leaf. -/
 def IsTypeI (m : ℕ) (T : UnrootedBinaryTree X) : Prop :=
   Nat.card X = 3 * m ∧ ∃ a b c d : T.V,
     a ≠ b ∧ leafDegree T a = 2 ∧ leafDegree T b = 2 ∧ leafDegree T d = 2 ∧
@@ -165,8 +165,6 @@ def IsTypeII (m : ℕ) (T : UnrootedBinaryTree X) : Prop :=
 /-! ### The theorems -/
 
 /-- **The second SPR neighbourhood has at most `4 (n - 3)² (2 n - 7)²` trees (Corollary 6.3).**
-Every tree on `n ≥ 3` leaves has `2 (n - 3) (2 n - 7)` first SPR neighbours (Allen and Steel),
-so at most that number squared lies at SPR distance two.
 
 Source: J. V. de Jong, J. C. McLeod and M. Steel, *Neighbourhoods of phylogenetic trees: exact
 and asymptotic counts*, arXiv:1508.03774 (2015), Corollary 6.3. -/
@@ -208,10 +206,7 @@ public theorem_wanted secondSPRCard_typeI (M : ℕ → ℕ) (hM : StrictMono M) 
 
 /-- **The second SPR neighbourhood of a Type II tree has `23 n⁴ / 54 + O(n³)` trees
 (Theorem 6.2, second half).** Stated along an arbitrary strictly increasing sequence `M` of
-values `m ≥ 3` and Type II trees `T i` on `n = 3 M i` leaves. Type I and Type II trees have the
-same number of leaves and the same number of cherries, namely three, so with
-`secondSPRCard_typeI` this shows that the leading term of `|N²_SPR(T)|` is not determined by
-those two numbers.
+values `m ≥ 3` and Type II trees `T i` on `n = 3 M i` leaves.
 
 Source: J. V. de Jong, J. C. McLeod and M. Steel, *Neighbourhoods of phylogenetic trees: exact
 and asymptotic counts*, arXiv:1508.03774 (2015), Theorem 6.2. -/
