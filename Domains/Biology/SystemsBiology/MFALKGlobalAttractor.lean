@@ -28,6 +28,12 @@ import Mathlib.Tactic.Positivity
 Sites are numbered from zero in the code. Bond `0` is the left reservoir and bond `n` the
 right reservoir. The boundary exchange rates belong to the environment terms, not to bonds
 between occupied sites.
+
+The difference of two vector fields is exactly a cooperative linear field whose coefficients
+are evaluated at the coordinate midpoints. Compactness and propagation from the reservoirs
+give a uniform interior strip after any positive time. On this strip, every internal bond
+transfers uniformly toward the dissipative first site. A small change of weights then yields
+a strictly negative column bound, even when the unweighted bound is zero.
 -/
 
 @[expose] public section
@@ -48,53 +54,51 @@ Sources: Zarai, Margaliot and Tuller, PLoS ONE 12 (2017), doi:10.1371/journal.po
 §1, Eq. (1). -/
 structure Rates (n : ℕ) where
   /-- Forward rates `λ` on the two reservoir bonds and all internal bonds, each nonnegative.
-Sources: Zarai, Margaliot and Tuller (2017), §1, Eq. (1). -/
+Sources: Zarai, Margaliot and Tuller (2017), doi:10.1371/journal.pone.0182178, §1, Eq. (1). -/
   forward : Fin (n + 1) → ℝ≥0
   /-- Backward rates `γ` on the two reservoir bonds and all internal bonds, each nonnegative.
-Sources: Zarai, Margaliot and Tuller (2017), §1, Eq. (1). -/
+Sources: Zarai, Margaliot and Tuller (2017), doi:10.1371/journal.pone.0182178, §1, Eq. (1). -/
   backward : Fin (n + 1) → ℝ≥0
   /-- Attachment rate `β` from the environment at each site, nonnegative.
-Sources: Zarai, Margaliot and Tuller (2017), §1, Eq. (1). -/
+Sources: Zarai, Margaliot and Tuller (2017), doi:10.1371/journal.pone.0182178, §1, Eq. (1). -/
   attach : Fin n → ℝ≥0
   /-- Detachment rate `α` to the environment at each site, nonnegative.
-Sources: Zarai, Margaliot and Tuller (2017), §1, Eq. (1). -/
+Sources: Zarai, Margaliot and Tuller (2017), doi:10.1371/journal.pone.0182178, §1, Eq. (1). -/
   detach : Fin n → ℝ≥0
 
 namespace Rates
 
-variable {n : ℕ}
-
 /-- **Environmental supply at a site.** With nonnegative rates this is attachment, plus entry
 from the left reservoir at the first site and from the right reservoir at the last.
-Sources: Zarai, Margaliot and Tuller (2017), Eqs. (1)–(2). -/
-def supply (r : Rates n) (i : Fin n) : ℝ :=
+Sources: Zarai, Margaliot and Tuller (2017), doi:10.1371/journal.pone.0182178, Eqs. (1)–(2). -/
+def supply {n : ℕ} (r : Rates n) (i : Fin n) : ℝ :=
   (r.attach i : ℝ) + (if i.val = 0 then (r.forward i.castSucc : ℝ) else 0) +
     (if i.val + 1 = n then (r.backward i.succ : ℝ) else 0)
 
 /-- **Environmental loss at a site.** With nonnegative rates this is detachment, plus backward
 exit at the first site and forward exit at the last.
-Sources: Zarai, Margaliot and Tuller (2017), Eqs. (1)–(2). -/
-def loss (r : Rates n) (i : Fin n) : ℝ :=
+Sources: Zarai, Margaliot and Tuller (2017), doi:10.1371/journal.pone.0182178, Eqs. (1)–(2). -/
+def loss {n : ℕ} (r : Rates n) (i : Fin n) : ℝ :=
   (r.detach i : ℝ) + (if i.val = 0 then (r.backward i.castSucc : ℝ) else 0) +
     (if i.val + 1 = n then (r.forward i.succ : ℝ) else 0)
 
 /-- **Internal directed hopping rate.** For nonnegative rates a hop to the next site has its
 bond's forward rate, a hop to the preceding site its backward rate, and any other hop rate zero.
-Sources: Zarai, Margaliot and Tuller (2017), Eq. (1). -/
-def hop (r : Rates n) (i j : Fin n) : ℝ :=
+Sources: Zarai, Margaliot and Tuller (2017), doi:10.1371/journal.pone.0182178, Eq. (1). -/
+def hop {n : ℕ} (r : Rates n) (i j : Fin n) : ℝ :=
   if i.val + 1 = j.val then (r.forward i.succ : ℝ)
   else if j.val + 1 = i.val then (r.backward i.castSucc : ℝ) else 0
 
 /-- **Entry rate per vacancy.** For nonnegative rates the environmental supply plus the sum of
 incoming hop rates times their source occupancies is the entry rate per vacancy at a site.
-Sources: Zarai, Margaliot and Tuller (2017), Eq. (1). -/
-def inflow (r : Rates n) (x : Fin n → ℝ) (i : Fin n) : ℝ :=
+Sources: Zarai, Margaliot and Tuller (2017), doi:10.1371/journal.pone.0182178, Eq. (1). -/
+def inflow {n : ℕ} (r : Rates n) (x : Fin n → ℝ) (i : Fin n) : ℝ :=
   r.supply i + ∑ j, r.hop j i * x j
 
 /-- **Exit rate per occupant.** For nonnegative rates the environmental loss plus the sum of
 outgoing hop rates times the target vacancies is the exit rate per occupant at a site.
-Sources: Zarai, Margaliot and Tuller (2017), Eq. (1). -/
-def outflow (r : Rates n) (x : Fin n → ℝ) (i : Fin n) : ℝ :=
+Sources: Zarai, Margaliot and Tuller (2017), doi:10.1371/journal.pone.0182178, Eq. (1). -/
+def outflow {n : ℕ} (r : Rates n) (x : Fin n → ℝ) (i : Fin n) : ℝ :=
   r.loss i + ∑ j, r.hop i j * (1 - x j)
 
 /-- **MFALK vector field.** For nonnegative rates and occupancies `x` the derivative at a
@@ -106,7 +110,7 @@ physical cube; when there is only one site, both reservoirs act there.
 
 Sources: Zarai, Margaliot and Tuller (2017), doi:10.1371/journal.pone.0182178, Eqs. (1), (11)–(12).
 -/
-def field (r : Rates n) (x : Fin n → ℝ) (i : Fin n) : ℝ :=
+def field {n : ℕ} (r : Rates n) (x : Fin n → ℝ) (i : Fin n) : ℝ :=
   (1 - x i) * r.inflow x i - x i * r.outflow x i
 
 /-- **Right-end output.** On a nonempty chain of `m+1` sites with nonnegative rates and state
@@ -118,32 +122,32 @@ def output {m : ℕ} (r : Rates (m + 1)) (x : Fin (m + 1) → ℝ) : ℝ :=
   ((r.forward (Fin.last (m + 1)) : ℝ) + r.detach (Fin.last m)) * x (Fin.last m) -
     ((r.backward (Fin.last (m + 1)) : ℝ) + r.attach (Fin.last m)) * (1 - x (Fin.last m))
 
-private theorem hop_nonneg (r : Rates n) (i j : Fin n) : 0 ≤ r.hop i j := by
+private theorem hop_nonneg {n : ℕ} (r : Rates n) (i j : Fin n) : 0 ≤ r.hop i j := by
   unfold hop
   split_ifs <;> positivity
 
-private theorem supply_nonneg (r : Rates n) (i : Fin n) : 0 ≤ r.supply i := by
+private theorem supply_nonneg {n : ℕ} (r : Rates n) (i : Fin n) : 0 ≤ r.supply i := by
   unfold supply
   split_ifs <;> positivity
 
-private theorem loss_nonneg (r : Rates n) (i : Fin n) : 0 ≤ r.loss i := by
+private theorem loss_nonneg {n : ℕ} (r : Rates n) (i : Fin n) : 0 ≤ r.loss i := by
   unfold loss
   split_ifs <;> positivity
 
-private theorem flow_nonneg (r : Rates n) {x : Fin n → ℝ} (hx : x ∈ Icc 0 1) (i : Fin n) :
+private theorem flow_nonneg {n : ℕ} (r : Rates n) {x : Fin n → ℝ} (hx : x ∈ Icc 0 1) (i : Fin n) :
     0 ≤ r.inflow x i ∧ 0 ≤ r.outflow x i := by
   exact ⟨add_nonneg (r.supply_nonneg _) (Finset.sum_nonneg fun j _ =>
     mul_nonneg (r.hop_nonneg _ _) (hx.1 j)),
     add_nonneg (r.loss_nonneg _) (Finset.sum_nonneg fun j _ =>
     mul_nonneg (r.hop_nonneg _ _) (sub_nonneg.mpr (hx.2 j)))⟩
 
-private theorem smooth_field (r : Rates n) : ContDiff ℝ 1 r.field := by
+private theorem smooth_field {n : ℕ} (r : Rates n) : ContDiff ℝ 1 r.field := by
   apply contDiff_pi.2
   intro i
   unfold field inflow outflow
   fun_prop
 
-private theorem inward (r : Rates n) (x : Fin n → ℝ) (hx : x ∈ Icc 0 1) (i : Fin n) :
+private theorem inward {n : ℕ} (r : Rates n) (x : Fin n → ℝ) (hx : x ∈ Icc 0 1) (i : Fin n) :
     (x i = 0 → 0 ≤ r.field x i) ∧ (x i = 1 → r.field x i ≤ 0) := by
   obtain ⟨ha, hb⟩ := r.flow_nonneg hx i
   constructor <;> intro hi <;> simp [field, hi, ha, hb]
@@ -153,7 +157,7 @@ private theorem inward (r : Rates n) (x : Fin n → ℝ) (hx : x ∈ Icc 0 1) (i
 cube, including at time zero.
 
 Sources: Zarai, Margaliot and Tuller (2017), doi:10.1371/journal.pone.0182178, §§1, 2.1. -/
-theorem exists_solution (r : Rates n) {a : Fin n → ℝ} (ha : a ∈ Icc 0 1) :
+theorem exists_solution {n : ℕ} (r : Rates n) {a : Fin n → ℝ} (ha : a ∈ Icc 0 1) :
     ∃ x : ℝ → Fin n → ℝ, x 0 = a ∧ (∀ t ∈ Ici 0, x t ∈ Icc 0 1) ∧
       ∀ t ∈ Ici 0, HasDerivAt x (r.field (x t)) t := by
   obtain ⟨K, hK⟩ := LocallyLipschitzOn.exists_lipschitzOnWith_of_compact
@@ -165,7 +169,7 @@ theorem exists_solution (r : Rates n) {a : Fin n → ℝ} (ha : a ∈ Icc 0 1) :
 interval `[s,t]` whose state at `s` lies in the closed unit cube stays there throughout `[s,t]`.
 
 Sources: Zarai, Margaliot and Tuller (2017), doi:10.1371/journal.pone.0182178, §2.1. -/
-theorem mapsTo_cube (r : Rates n) {s t : ℝ} {x : ℝ → Fin n → ℝ}
+theorem mapsTo_cube {n : ℕ} (r : Rates n) {s t : ℝ} {x : ℝ → Fin n → ℝ}
     (hx : IsIntegralCurveOn x (fun _ => r.field) (Icc s t)) (hs : x s ∈ Icc 0 1) :
     MapsTo x (Icc s t) (Icc 0 1) :=
   MathlibExt.Analysis.ODE.mapsTo_Icc_of_inward zero_le_one
@@ -177,7 +181,7 @@ not assert interiority or uniqueness without hypotheses on the rates.
 
 Sources: Zarai, Margaliot and Tuller (2017), doi:10.1371/journal.pone.0182178, §2.3;
 the normalized fixed-point map used in the proof is derived here. -/
-theorem exists_steadyState (r : Rates n) : ∃ e ∈ Icc (0 : Fin n → ℝ) 1, r.field e = 0 := by
+theorem exists_steadyState {n : ℕ} (r : Rates n) : ∃ e ∈ Icc (0 : Fin n → ℝ) 1, r.field e = 0 := by
   let T (x : Fin n → ℝ) (i : Fin n) := (x i + r.inflow x i) / (1 + r.inflow x i + r.outflow x i)
   have hd {x : Fin n → ℝ} (hx : x ∈ Icc 0 1) (i : Fin n) :
       0 < 1 + r.inflow x i + r.outflow x i := by linarith [(r.flow_nonneg hx i).1,
@@ -209,7 +213,7 @@ theorem exists_steadyState (r : Rates n) : ∃ e ∈ Icc (0 : Fin n → ℝ) 1, 
 
 -- A solution with the right derivative at time zero has the same forward values as an ambient
 -- differentiable representative. No behavior before time zero is imposed on the input curve.
-private theorem extension (r : Rates n) {x : ℝ → Fin n → ℝ}
+private theorem extension {n : ℕ} (r : Rates n) {x : ℝ → Fin n → ℝ}
     (hx : IsIntegralCurveOn x (fun _ => r.field) (Ici 0)) (ha : x 0 ∈ Icc 0 1) :
     ∃ y : ℝ → Fin n → ℝ, EqOn y x (Ici 0) ∧ ∀ t ∈ Ici 0, HasDerivAt y (r.field (y t)) t := by
   obtain ⟨y, hy₀, hyC, hy⟩ := r.exists_solution ha
@@ -228,13 +232,13 @@ private theorem extension (r : Rates n) {x : ℝ → Fin n → ℝ}
     (fun u hu => hB (Ico_subset_Icc_self hu)) hy₀
   exact heq ⟨ht, le_rfl⟩
 
-private def transfer (r : Rates n) (x y : Fin n → ℝ) (i j : Fin n) : ℝ :=
+private def transfer {n : ℕ} (r : Rates n) (x y : Fin n → ℝ) (i j : Fin n) : ℝ :=
   r.hop j i * (1 - (x i + y i) / 2) + r.hop i j * ((x i + y i) / 2)
 
-private def secant (r : Rates n) (x y : Fin n → ℝ) (i j : Fin n) : ℝ :=
+private def secant {n : ℕ} (r : Rates n) (x y : Fin n → ℝ) (i j : Fin n) : ℝ :=
   r.transfer x y i j - if i = j then r.supply i + r.loss i + ∑ k, r.transfer x y k i else 0
 
-private theorem transfer_nonneg (r : Rates n) {x y : Fin n → ℝ}
+private theorem transfer_nonneg {n : ℕ} (r : Rates n) {x y : Fin n → ℝ}
     (hx : x ∈ Icc 0 1) (hy : y ∈ Icc 0 1) (i j : Fin n) : 0 ≤ r.transfer x y i j := by
   have hxi : x i ≤ 1 := hx.2 i
   have hyi : y i ≤ 1 := hy.2 i
@@ -242,7 +246,7 @@ private theorem transfer_nonneg (r : Rates n) {x y : Fin n → ℝ}
     (mul_nonneg (r.hop_nonneg _ _) (by
       linarith [show 0 ≤ x i from hx.1 i, show 0 ≤ y i from hy.1 i]))
 
-private theorem secant_apply (r : Rates n) (x y : Fin n → ℝ) (i : Fin n) :
+private theorem secant_apply {n : ℕ} (r : Rates n) (x y : Fin n → ℝ) (i : Fin n) :
     r.field x i - r.field y i = ∑ j, r.secant x y i j * (x j - y j) := by
   let H (v : Fin n → ℝ) (j : Fin n) := (1 - v i) * (r.hop j i * v j) -
     v i * (r.hop i j * (1 - v j))
@@ -259,7 +263,7 @@ private theorem secant_apply (r : Rates n) (x y : Fin n → ℝ) (i : Fin n) :
     Finset.sum_ite_eq, Finset.mem_univ, ite_true]
   linarith only [hsum]
 
-private theorem secant_column (r : Rates n) (x y w : Fin n → ℝ) (j : Fin n) :
+private theorem secant_column {n : ℕ} (r : Rates n) (x y w : Fin n → ℝ) (j : Fin n) :
     (∑ i, w i * r.secant x y i j) =
       (∑ i, (w i - w j) * r.transfer x y i j) - w j * (r.supply j + r.loss j) := by
   simp only [secant, mul_sub, Finset.sum_sub_distrib, mul_ite, mul_zero,
@@ -267,12 +271,12 @@ private theorem secant_column (r : Rates n) (x y w : Fin n → ℝ) (j : Fin n) 
     mul_add, Finset.mul_sum]
   ring
 
-private theorem cube_at (r : Rates n) {x : ℝ → Fin n → ℝ}
+private theorem cube_at {n : ℕ} (r : Rates n) {x : ℝ → Fin n → ℝ}
     (hx : ∀ t ∈ Ici 0, HasDerivAt x (r.field (x t)) t) (ha : x 0 ∈ Icc 0 1)
     {t : ℝ} (ht : 0 ≤ t) : x t ∈ Icc 0 1 :=
   r.mapsTo_cube (s := 0) (t := t) (fun u hu => (hx u hu.1).hasDerivWithinAt) ha ⟨ht, le_rfl⟩
 
-private theorem weighted_estimate (r : Rates n) {w : Fin n → ℝ} (hw : ∀ i, 0 < w i)
+private theorem weighted_estimate {n : ℕ} (r : Rates n) {w : Fin n → ℝ} (hw : ∀ i, 0 < w i)
     {s t k : ℝ} (hst : s ≤ t) {x y : ℝ → Fin n → ℝ}
     (hx : ∀ u ∈ Icc s t, HasDerivAt x (r.field (x u)) u)
     (hy : ∀ u ∈ Icc s t, HasDerivAt y (r.field (y u)) u)
@@ -315,9 +319,9 @@ private theorem l1_contraction_aux {m : ℕ} (r : Rates (m + 1)) {x y : ℝ → 
           using Finset.le_sup' (fun i => -(r.supply i + r.loss i)) (Finset.mem_univ j))
     simpa using h
 
-private def dual (r : Rates n) : Rates n := ⟨r.backward, r.forward, r.detach, r.attach⟩
+private def dual {n : ℕ} (r : Rates n) : Rates n := ⟨r.backward, r.forward, r.detach, r.attach⟩
 
-private theorem dual_hop (r : Rates n) (i j : Fin n) : r.dual.hop i j = r.hop j i := by
+private theorem dual_hop {n : ℕ} (r : Rates n) (i j : Fin n) : r.dual.hop i j = r.hop j i := by
   by_cases a : i.val + 1 = j.val
   · have b : j.val + 1 ≠ i.val := by omega
     have e : i.succ = j.castSucc := Fin.ext a
@@ -327,35 +331,36 @@ private theorem dual_hop (r : Rates n) (i j : Fin n) : r.dual.hop i j = r.hop j 
       simp [hop, dual, a, b, e]
     · simp [hop, a, b]
 
-private theorem dual_field (r : Rates n) (x : Fin n → ℝ) (i : Fin n) :
+private theorem dual_field {n : ℕ} (r : Rates n) (x : Fin n → ℝ) (i : Fin n) :
     r.dual.field (1 - x) i = -r.field x i := by
   simp only [field, inflow, outflow, Pi.sub_apply, Pi.one_apply, sub_sub_cancel,
     dual_hop, show r.dual.supply i = r.loss i from rfl,
     show r.dual.loss i = r.supply i from rfl]
   ring
 
-private def leftEnabled (r : Rates n) : Prop :=
+private def leftEnabled {n : ℕ} (r : Rates n) : Prop :=
   (∀ i : Fin n, 0 < (r.forward i.castSucc : ℝ) + r.attach i) ∧ 0 < r.forward (Fin.last n)
 
-private def allForward (r : Rates n) : Prop := ∀ j, 0 < r.forward j
+private def allForward {n : ℕ} (r : Rates n) : Prop := ∀ j, 0 < r.forward j
 
-/-- **Two-sided persistence_aux hypothesis.** All rates are nonnegative. Either both
+/-- **Two-sided persistence hypothesis.** All rates are nonnegative. Either both
 `λᵢ + βᵢ₊₁ > 0` and `γᵢ + αᵢ₊₁ > 0` hold at every bond `0 ≤ i ≤ n`, using zero for the two
 site rates at `n+1`, or all forward rates are positive, or all backward rates are positive.
 
 Sources: Zarai, Margaliot and Tuller (2017), doi:10.1371/journal.pone.0182178, Proposition 1,
 Eqs. (4)–(6); the two-sided sufficient hypothesis is a correction, not the printed disjunction.
 -/
-def PersistentRates (r : Rates n) : Prop :=
+def PersistentRates {n : ℕ} (r : Rates n) : Prop :=
   (((∀ i : Fin n, 0 < (r.forward i.castSucc : ℝ) + r.attach i) ∧ 0 < r.forward (Fin.last n)) ∧
     ((∀ i : Fin n, 0 < (r.backward i.castSucc : ℝ) + r.detach i) ∧ 0 < r.backward (Fin.last n))) ∨
     (∀ j, 0 < r.forward j) ∨ (∀ j, 0 < r.backward j)
 
-private theorem forward_left (r : Rates n) (h : r.allForward) : r.leftEnabled :=
+private theorem forward_left {n : ℕ} (r : Rates n) (h : r.allForward) : r.leftEnabled :=
   ⟨fun i => add_pos_of_pos_of_nonneg (show 0 < (r.forward i.castSucc : ℝ) from h _) (r.attach i).2,
     h _⟩
 
-private theorem persistent_dual (r : Rates n) (h : r.PersistentRates) : r.dual.PersistentRates := by
+private theorem persistent_dual {n : ℕ} (r : Rates n)
+    (h : r.PersistentRates) : r.dual.PersistentRates := by
   rcases h with h | h | h
   · exact Or.inl ⟨h.2, h.1⟩
   · exact Or.inr (Or.inr h)
@@ -444,7 +449,8 @@ private theorem interior_at {m : ℕ} (r : Rates (m + 1)) (hP : r.PersistentRate
       exact (r.cube_at hx ha (le_of_lt hu)).2 i
     exact hmax.hasDerivAt_eq_zero (hasDerivAt_pi.mp (hx t ht.le) i)
 
-private theorem persistence_aux {m : ℕ} (r : Rates (m + 1)) (hP : r.PersistentRates) {τ : ℝ} (hτ : 0 < τ) :
+private theorem persistence_aux {m : ℕ} (r : Rates (m + 1)) (hP : r.PersistentRates)
+    {τ : ℝ} (hτ : 0 < τ) :
     ∃ d ∈ Ioc (0 : ℝ) (1 / 2), ∀ x : ℝ → Fin (m + 1) → ℝ,
       (∀ u ∈ Ici 0, HasDerivAt x (r.field (x u)) u) → x 0 ∈ Icc 0 1 →
       ∀ t ∈ Ici 0, ∀ i, x (t + τ) i ∈ Icc d (1 - d) := by
@@ -483,7 +489,8 @@ private theorem persistence_aux {m : ℕ} (r : Rates (m + 1)) (hP : r.Persistent
     simpa [y, Function.comp_def] using
       (hasDerivAt_pi.mp (hx (t + u) (add_nonneg ht hu)) i).comp u ((hasDerivAt_id u).const_add t)
   have hy₀ : y 0 = b := by simp [y, b]
-  have h := (r.l1_contraction_aux hy (hODE b) (by rw [hy₀]; exact b.property) (hC b 0 le_rfl) hτ.le).2
+  have h := (r.l1_contraction_aux hy (hODE b) (by rw [hy₀]; exact b.property)
+    (hC b 0 le_rfl) hτ.le).2
   rw [hy₀, h0 b] at h
   simp only [sub_self, abs_zero, Finset.sum_const_zero, mul_zero] at h
   have heq := (Finset.single_le_sum (f := fun j => |y τ j - X b τ j|)
@@ -514,7 +521,7 @@ private theorem positive_boundary_loss {m : ℕ} (r : Rates (m + 1)) (hP : r.Per
     exact add_pos_of_pos_of_nonneg (add_pos_of_nonneg_of_pos (r.detach _).2 h)
       (ite_nonneg (r.forward _).2 le_rfl)
 
-private theorem transfer_le (r : Rates n) {x y : Fin n → ℝ} (hx : x ∈ Icc 0 1)
+private theorem transfer_le {n : ℕ} (r : Rates n) {x y : Fin n → ℝ} (hx : x ∈ Icc 0 1)
     (hy : y ∈ Icc 0 1) (i j : Fin n) : r.transfer x y i j ≤ r.hop j i + r.hop i j := by
   have hl : 0 ≤ (x i + y i) / 2 := by linarith [show 0 ≤ x i from hx.1 i, show 0 ≤ y i from hy.1 i]
   have hu : (x i + y i) / 2 ≤ 1 := by linarith [show x i ≤ 1 from hx.2 i, show y i ≤ 1 from hy.2 i]
@@ -639,11 +646,13 @@ theorem l1_contraction {m : ℕ} (r : Rates (m + 1)) {x y : ℝ → Fin (m + 1) 
   obtain ⟨v, hv, hdv⟩ := r.extension hy hb
   have hu₀ := hu (show 0 ∈ Ici (0 : ℝ) from le_rfl)
   have hv₀ := hv (show 0 ∈ Ici (0 : ℝ) from le_rfl)
-  simpa only [hu ht, hv ht, hu₀, hv₀] using r.l1_contraction_aux hdu hdv (by rwa [hu le_rfl]) (by rwa [hv le_rfl]) ht
+  simpa only [hu ht, hv ht, hu₀, hv₀] using
+    r.l1_contraction_aux hdu hdv (by rwa [hu₀]) (by rwa [hv₀]) ht
 
-/-- **Uniform persistence.** For a nonempty MFALK chain with nonnegative rates satisfying the
-two-sided persistence hypothesis (or all forward rates positive, or all backward rates positive),
-after every positive time `τ` there is a common `0 < d ≤ 1/2` such that every occupancy of every
+/-- **Uniform persistence.** For a nonempty MFALK chain with nonnegative rates, assume one of the
+following conditions: at every bond both `λᵢ+βᵢ₊₁` and `γᵢ+αᵢ₊₁` are positive (with the final
+site-rate padding zero), or all forward rates are positive, or all backward rates are positive.
+After every positive time `τ` there is a common `0 < d ≤ 1/2` such that every occupancy of every
 solution starting in the cube belongs to `[d,1−d]` at every time `t+τ` for `t ≥ 0`.
 
 Sources: Zarai, Margaliot and Tuller (2017), doi:10.1371/journal.pone.0182178, Proposition 1;
@@ -660,13 +669,14 @@ theorem persistence {m : ℕ} (r : Rates (m + 1)) (hP : r.PersistentRates) {τ :
     H u hdv (by rwa [hu le_rfl]) t ht i
 
 /-- **Contraction after arbitrarily small overshoot.** For `m+1` sites, assume nonnegative
-rates, the two-sided persistence_aux hypothesis (or all forward rates positive, or all backward
-rates positive), and positive total hopping rate on every internal bond. For every `ε>0` there
+rates and positive total hopping rate on every internal bond. Assume also that at every bond
+both `λᵢ+βᵢ₊₁` and `γᵢ+αᵢ₊₁` are positive (with final site-rate padding zero), or all forward
+rates are positive, or all backward rates are positive. For every `ε>0` there
 is `ℓ>0`, independent of the solutions and time, such that two MFALK solutions starting in the
 cube satisfy `‖x(t)−y(t)‖₁ ≤ (1+ε) exp(−ℓt) ‖x(0)−y(0)‖₁` at every `t ≥ 0`.
 
 Sources: Zarai, Margaliot and Tuller (2017), doi:10.1371/journal.pone.0182178, Proposition 3,
-Eq. (10); proved here using the corrected persistence_aux assumption. -/
+Eq. (10); proved here using the corrected persistence assumption. -/
 theorem contraction_after_overshoot {m : ℕ} (r : Rates (m + 1)) (hP : r.PersistentRates)
     (hconn : ∀ j : Fin m, 0 < (r.forward j.castSucc.succ : ℝ) + r.backward j.castSucc.succ)
     {ε : ℝ} (hε : 0 < ε) : ∃ ℓ > 0, ∀ x y : ℝ → Fin (m + 1) → ℝ,
@@ -685,13 +695,14 @@ theorem contraction_after_overshoot {m : ℕ} (r : Rates (m + 1)) (hP : r.Persis
     H u v hdu hdv (by rwa [hu₀]) (by rwa [hv₀]) t ht
 
 /-- **Unique globally attracting interior steady state.** In a nonempty chain with nonnegative
-rates, assume the two-sided persistence_aux hypothesis (or all forward rates positive, or all
-backward rates positive) and positive total hopping rate on each internal bond. There is an
+rates, assume positive total hopping rate on each internal bond. Assume also that at every bond
+both `λᵢ+βᵢ₊₁` and `γᵢ+αᵢ₊₁` are positive (with final site-rate padding zero), or all forward
+rates are positive, or all backward rates are positive. There is an
 interior zero of the MFALK field. It is the only zero in the closed cube, and every solution
 starting anywhere in that cube converges to it as time tends to infinity.
 
 Sources: Zarai, Margaliot and Tuller (2017), doi:10.1371/journal.pone.0182178, Corollary 1;
-proved here with the corrected persistence_aux hypothesis. -/
+proved here with the corrected persistence hypothesis. -/
 theorem globally_attracting_steadyState {m : ℕ} (r : Rates (m + 1)) (hP : r.PersistentRates)
     (hconn : ∀ j : Fin m, 0 < (r.forward j.castSucc.succ : ℝ) + r.backward j.castSucc.succ) :
     ∃ e : Fin (m + 1) → ℝ, (∀ i, e i ∈ Ioo (0 : ℝ) 1) ∧ r.field e = 0 ∧
