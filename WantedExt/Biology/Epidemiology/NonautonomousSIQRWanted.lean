@@ -15,11 +15,32 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.Order.LiminfLimsup
 public import Mathlib.Topology.Algebra.Order.LiminfLimsup
+public import Mathlib.Topology.MetricSpace.Lipschitz
+public import Mathlib.Topology.UniformSpace.UniformConvergenceTopology
 
 @[expose] public section
 
 open Filter Set
 open scoped Topology
+
+/-!
+# Permanence and extinction thresholds of the nonautonomous SIQR model
+
+A SIQR model whose recruitment, mortality, recovery, quarantine, disease-death and release rates
+are arbitrary bounded nonnegative functions of time, with a general incidence `φ` of all four
+compartments. Threshold numbers built from time averages of the per-infective incidence along a
+solution of the disease-free total-population equation replace the basic reproduction number and
+decide permanence or extinction of the infectives.
+
+## Source
+
+C. M. Silva, "A nonautonomous epidemic model with general incidence and isolation",
+*Mathematical Methods in the Applied Sciences* 37(13) (2014), 1974–1991,
+doi:10.1002/mma.2950; read in arXiv:1205.5740v3 (the version whose incidence formulas the page
+follows; v1 states different hypotheses, among them `inf d > 0`), Section 2 (the model, the
+hypotheses (H1)–(H4) and Propositions 1–2), Lemma 1, and Theorems 1, 2, 4 and 5. The published
+version was not compared.
+-/
 
 namespace WantedExt.Biology.Epidemiology.NonautonomousSIQRWanted
 
@@ -41,8 +62,24 @@ structure IsSolution (Λ d γ σ α₁ α₂ ε : ℝ → ℝ) (φ : ℝ → ℝ
   hQ : ∀ t ∈ Ici (0 : ℝ), HasDerivWithinAt Q (σ t * I t - (d t + α₂ t + ε t) * Q t) (Ici t) t
   hR : ∀ t ∈ Ici (0 : ℝ), HasDerivWithinAt R (γ t * I t + ε t * Q t - d t * R t) (Ici t) t
 
+/-- The right-hand side of the model at time `t`, on states `(S, I, Q, R)`. -/
+noncomputable def rhs (Λ d γ σ α₁ α₂ ε : ℝ → ℝ) (φ : ℝ → ℝ → ℝ → ℝ → ℝ → ℝ) (t : ℝ)
+    (z : ℝ × ℝ × ℝ × ℝ) : ℝ × ℝ × ℝ × ℝ :=
+  (Λ t - φ t z.1 z.2.2.2 z.2.2.1 z.2.1 - d t * z.1,
+    φ t z.1 z.2.2.2 z.2.2.1 z.2.1 - (γ t + σ t + d t + α₁ t) * z.2.1,
+    σ t * z.2.1 - (d t + α₂ t + ε t) * z.2.2.1,
+    γ t * z.2.1 + ε t * z.2.2.1 - d t * z.2.2.2)
+
+/-- The right-hand side of an autonomous model with constant rates and incidence `φ₀`. -/
+noncomputable def rhsConst (cΛ cd cγ cσ cα₁ cα₂ cε : ℝ) (φ₀ : ℝ → ℝ → ℝ → ℝ → ℝ)
+    (z : ℝ × ℝ × ℝ × ℝ) : ℝ × ℝ × ℝ × ℝ :=
+  (cΛ - φ₀ z.1 z.2.2.2 z.2.2.1 z.2.1 - cd * z.1,
+    φ₀ z.1 z.2.2.2 z.2.2.1 z.2.1 - (cγ + cσ + cd + cα₁) * z.2.1,
+    cσ * z.2.1 - (cd + cα₂ + cε) * z.2.2.1,
+    cγ * z.2.1 + cε * z.2.2.1 - cd * z.2.2.2)
+
 /-- The rates are continuous, bounded and nonnegative on `[0, ∞)`, and the averages of `d` and
-`Λ` over windows of some fixed lengths `ω_d, ω_Λ > 0` are eventually bounded away from zero. -/
+`Λ` over windows of some fixed lengths are eventually bounded away from zero. -/
 structure RateConditions (Λ d γ σ α₁ α₂ ε : ℝ → ℝ) : Prop where
   continuous : ∀ f ∈ [Λ, d, γ, σ, α₁, α₂, ε], ContinuousOn f (Ici 0)
   bounded : ∀ f ∈ [Λ, d, γ, σ, α₁, α₂, ε], Bornology.IsBounded (f '' Ici 0)
@@ -50,34 +87,43 @@ structure RateConditions (Λ d γ σ α₁ α₂ ε : ℝ → ℝ) : Prop where
   death : ∃ ω > 0, 0 < liminf (fun t => ∫ s in t..(t + ω), d s) atTop
   recruitment : ∃ ω > 0, 0 < liminf (fun t => ∫ s in t..(t + ω), Λ s) atTop
 
-/-- The absorbing region at level `δ`: nonnegative states `(S, R, Q, I)` whose total is at most
-`Λsup / dinf + δ`, which every solution enters (Proposition 1 of the source). The page names
-this region without repeating its definition. -/
-def absorbing (Λsup dinf δ : ℝ) : Set (ℝ × ℝ × ℝ × ℝ) :=
-  {z | 0 ≤ z.1 ∧ 0 ≤ z.2.1 ∧ 0 ≤ z.2.2.1 ∧ 0 ≤ z.2.2.2 ∧
-    z.1 + z.2.1 + z.2.2.1 + z.2.2.2 ≤ Λsup / dinf + δ}
+/-- Every solution with nonnegative initial data has its total population eventually at most
+`K`; Proposition 1(iii) of the source provides such a `K`. -/
+def TotalEventuallyBounded (Λ d γ σ α₁ α₂ ε : ℝ → ℝ) (φ : ℝ → ℝ → ℝ → ℝ → ℝ → ℝ)
+    (K : ℝ) : Prop :=
+  ∀ S I Q R : ℝ → ℝ, IsSolution Λ d γ σ α₁ α₂ ε φ S I Q R →
+    0 ≤ S 0 → 0 ≤ I 0 → 0 ≤ Q 0 → 0 ≤ R 0 →
+      limsup (fun t => S t + I t + Q t + R t) atTop ≤ K
 
-/-- The incidence hypotheses (H1)–(H4) of the page, for an incidence `φ` continuous and
-nonnegative, with the absorbing region taken at level `δ₀` and the thresholds of (H3) at
-level `δ₁`. -/
-structure IncidenceHypotheses (φ : ℝ → ℝ → ℝ → ℝ → ℝ → ℝ) (Λsup dinf δ₀ δ₁ : ℝ) : Prop where
-  nonneg : ∀ t S R Q I, 0 ≤ φ t S R Q I
-  /-- (H1) `S ↦ φ(t, S, R, Q, I)` is nondecreasing. -/
-  h1mono : ∀ t R Q I, Monotone (fun S => φ t S R Q I)
+/-- The region `Δ_{θ,K} = {θ ≤ S ≤ K, 0 ≤ R, Q, I ≤ K}` of the source, on which the incidence is
+Lipschitz in the susceptibles, for states written `(S, R, Q, I)`. -/
+def region (θ K : ℝ) : Set (ℝ × ℝ × ℝ × ℝ) :=
+  {z | θ ≤ z.1 ∧ z.1 ≤ K ∧ 0 ≤ z.2.1 ∧ z.2.1 ≤ K ∧ 0 ≤ z.2.2.1 ∧ z.2.2.1 ≤ K ∧
+    0 ≤ z.2.2.2 ∧ z.2.2.2 ≤ K}
+
+/-- The incidence hypotheses (H1)–(H4) of the page, for a continuous nonnegative incidence on
+nonnegative states, with the bound `K` of `TotalEventuallyBounded`. -/
+structure IncidenceHypotheses (φ : ℝ → ℝ → ℝ → ℝ → ℝ → ℝ) (K : ℝ) : Prop where
+  continuous : Continuous fun z : ℝ × ℝ × ℝ × ℝ × ℝ => φ z.1 z.2.1 z.2.2.1 z.2.2.2.1 z.2.2.2.2
+  nonneg : ∀ t ∈ Ici (0 : ℝ), ∀ S R Q I, 0 ≤ S → 0 ≤ R → 0 ≤ Q → 0 ≤ I → 0 ≤ φ t S R Q I
+  /-- (H1) `S ↦ φ(t, S, R, Q, I)` is nondecreasing on the nonnegative susceptibles. -/
+  h1mono : ∀ t ∈ Ici (0 : ℝ), ∀ R Q I, 0 ≤ R → 0 ≤ Q → 0 ≤ I →
+    ∀ S₁ S₂, 0 ≤ S₁ → S₁ ≤ S₂ → φ t S₁ R Q I ≤ φ t S₂ R Q I
   /-- (H1) `φ(t, 0, R, Q, I) = 0`. -/
-  h1zero : ∀ t R Q I, φ t 0 R Q I = 0
-  /-- (H2) on the absorbing region, `φ` is Lipschitz in `S` with constant `K_θ I` where
-  `S ≥ θ`. -/
-  h2 : ∀ θ > 0, ∃ K, ∀ t, ∀ S₁ S₂ R Q I, θ ≤ S₁ → θ ≤ S₂ →
-    (S₁, R, Q, I) ∈ absorbing Λsup dinf δ₀ → (S₂, R, Q, I) ∈ absorbing Λsup dinf δ₀ →
-    |φ t S₁ R Q I - φ t S₂ R Q I| ≤ K * |S₁ - S₂| * I
-  /-- (H3) `⨅_{0 < τ < 3δ₁} φ(t, S, 0, 0, τ)/τ ≤ φ(t, S, R, Q, I)/I < N` for `R, Q, I ∈ (0, δ₁)`. -/
-  h3 : ∃ N > 0, ∀ t S R Q I, R ∈ Ioo 0 δ₁ → Q ∈ Ioo 0 δ₁ → I ∈ Ioo 0 δ₁ →
-    (⨅ τ : Ioo (0 : ℝ) (3 * δ₁), φ t S 0 0 (τ : ℝ) / (τ : ℝ)) ≤ φ t S R Q I / I ∧
-      φ t S R Q I / I < N
-  /-- (H4) `φ(t, S, R, Q, I)/I ≤ limsup_{δ → 0} φ(t, S, 0, 0, δ)/δ < ∞`. -/
-  h4 : ∀ t S R Q I, 0 < I →
-    φ t S R Q I / I ≤ limsup (fun δ => φ t S 0 0 δ / δ) (𝓝[>] (0 : ℝ))
+  h1zero : ∀ t ∈ Ici (0 : ℝ), ∀ R Q I, 0 ≤ R → 0 ≤ Q → 0 ≤ I → φ t 0 R Q I = 0
+  /-- (H2) on `Δ_{θ,K}`, `φ` is Lipschitz in `S` with a constant times `I`. -/
+  h2 : ∀ θ > 0, ∃ C, ∀ t ∈ Ici (0 : ℝ), ∀ S₁ S₂ R Q I, (S₁, R, Q, I) ∈ region θ K →
+    (S₂, R, Q, I) ∈ region θ K → |φ t S₁ R Q I - φ t S₂ R Q I| ≤ C * |S₁ - S₂| * I
+  /-- (H3) one bound `N` serves every `0 < δ ≤ K`. -/
+  h3 : ∃ N > 0, ∀ δ ∈ Ioc (0 : ℝ) K, ∀ t ∈ Ici (0 : ℝ), ∀ S ∈ Icc (0 : ℝ) K, ∀ R Q I,
+    R ∈ Ioo 0 δ → Q ∈ Ioo 0 δ → I ∈ Ioo 0 δ →
+      (⨅ τ : Ioo (0 : ℝ) (3 * δ), φ t S 0 0 (τ : ℝ) / (τ : ℝ)) ≤ φ t S R Q I / I ∧
+        φ t S R Q I / I < N
+  /-- (H4) the per-infective incidence is at most the limit superior at zero, which is finite. -/
+  h4 : ∀ t ∈ Ici (0 : ℝ), ∀ S ∈ Icc (0 : ℝ) K, ∀ R Q I, R ∈ Ioo 0 K → Q ∈ Ioo 0 K →
+    I ∈ Ioo 0 K → φ t S R Q I / I ≤ limsup (fun δ => φ t S 0 0 δ / δ) (𝓝[>] (0 : ℝ))
+  h4finite : ∀ t ∈ Ici (0 : ℝ), ∀ S ∈ Icc (0 : ℝ) K,
+    IsBoundedUnder (· ≤ ·) (𝓝[>] (0 : ℝ)) fun δ => φ t S 0 0 δ / δ
 
 /-- The total-population equation `x' = Λ(t) - d(t) x` of the model without disease. -/
 def IsTotalSolution (Λ d : ℝ → ℝ) (x : ℝ → ℝ) : Prop :=
@@ -118,94 +164,112 @@ def DiseaseFreeGloballyAttractive (Λ d γ σ α₁ α₂ ε : ℝ → ℝ)
       0 ≤ S 0 → 0 ≤ I 0 → 0 ≤ Q 0 → 0 ≤ R 0 →
         Tendsto (fun t => (S t - x t, I t, Q t, R t)) atTop (𝓝 (0, 0, 0, 0))
 
-/-- **Permanence and extinction thresholds of the nonautonomous SIQR model.**
+/-- The autonomous threshold built from a liminf (`R_p^AUT`) or a limsup (`R_e^AUT`). -/
+noncomputable def autThreshold (cΛ cd cγ cσ cα₁ : ℝ) (φ₀ : ℝ → ℝ → ℝ → ℝ → ℝ)
+    (L : (ℝ → ℝ) → Filter ℝ → ℝ) : ℝ :=
+  L (fun δ => φ₀ (cΛ / cd) 0 0 δ / (δ * (cγ + cσ + cd + cα₁))) (𝓝[>] (0 : ℝ))
 
-For rates satisfying `RateConditions`, an incidence satisfying `IncidenceHypotheses`, any
-solution `x` of the total-population equation `x' = Λ(t) - d(t) x` with `x(0) > 0` and any
-`λ > 0`, put `R_p(λ) = exp (r_p(λ))` and `R_e(λ) = exp (r_e(λ))` for the averaged growth rates
-`r_p` and `r_e` of `rP` and `rE`. These numbers do not depend on the solution `x` chosen. Then:
+/-- **Permanence and extinction thresholds of the nonautonomous SIQR model** (Lemma 1(2) and
+Theorem 1 of the source).
+
+For rates satisfying `RateConditions`, a bound `K > 0` as in `TotalEventuallyBounded`, an
+incidence satisfying `IncidenceHypotheses φ K`, any solution `x` of the total-population
+equation with `x(0) > 0` and any `λ > 0`, put `R_p(λ) = exp (r_p(λ))` and
+`R_e(λ) = exp (r_e(λ))`. Then the thresholds do not depend on the solution `x` chosen, and:
 
 1. if `R_p(λ) > 1` for some `λ > 0`, the infectives are permanent;
 2. if `R_e(λ) < 1` for some `λ > 0`, the infectives go extinct and every disease-free solution
-   `(x(t), 0, 0, 0)` is globally attractive.
-
-**Autonomous rates.** With constant rates and an incidence `φ(t, S, R, Q, I) = φ₀(S, R, Q, I)`,
-the thresholds are `R_p^AUT = liminf_{δ → 0} φ₀(Λ/d, 0, 0, δ) / (δ (γ + σ + d + α₁))` and
-`R_e^AUT` with `limsup`: the infectives are permanent if `R_p^AUT > 1` and go extinct if
-`R_e^AUT < 1`. For mass-action incidence `φ₀ = β S I` both equal `β Λ / (d (γ + σ + d + α₁))`;
-for standard incidence `β S I / (S + I + Q + R)` and for quarantine-adjusted incidence
-`β S I / (S + I + R)` both equal `β / (γ + σ + d + α₁)`. For `φ₀ = S I^p / (1 + a I^q)` with
-`p < 1`, `a ≥ 0` and `q > 0` the infectives are permanent whatever the rates are.
-
-**Asymptotically autonomous rates.** If the rates converge to constants and
-`φ(t, S, R, Q, I) → φ₀(S, R, Q, I)` for every state, with `φ₀` continuous, the right-hand sides
-converging uniformly on every compact subset of `[0, ∞)⁴` and both locally Lipschitz in
-`(S, R, Q, I)`, then the autonomous thresholds of the limit system decide: permanence if
-`R_p^AUT > 1`, extinction if `R_e^AUT < 1`.
-
-**Periodic rates.** If `Λ` and `d` are constant and the other rates and `φ` are `T`-periodic in
-`t`, then the infectives are permanent if
-`(1/T) ∫_0^T liminf_{δ → 0} φ(s, Λ/d, 0, 0, δ)/δ ds > γ̄ + σ̄ + d + ᾱ₁` and go extinct if the
-inequality with `limsup` in place of `liminf` is reversed, where `f̄ = (1/T) ∫_0^T f`. -/
+   `(x(t), 0, 0, 0)` is globally attractive. -/
 theorem_wanted nonautonomous_siqr_permanence_extinction
-    (Λ d γ σ α₁ α₂ ε : ℝ → ℝ) (φ : ℝ → ℝ → ℝ → ℝ → ℝ → ℝ)
-    (Λsup dinf δ₀ δ₁ : ℝ) (hδ₀ : 0 < δ₀) (hδ₁ : 0 < δ₁)
+    (Λ d γ σ α₁ α₂ ε : ℝ → ℝ) (φ : ℝ → ℝ → ℝ → ℝ → ℝ → ℝ) (K : ℝ) (hK : 0 < K)
     (hrates : RateConditions Λ d γ σ α₁ α₂ ε)
-    (hφ : IncidenceHypotheses φ Λsup dinf δ₀ δ₁)
-    (hΛsup : IsLUB (Λ '' Ici 0) Λsup) (hdinf : IsGLB (d '' Ici 0) dinf) :
+    (hbound : TotalEventuallyBounded Λ d γ σ α₁ α₂ ε φ K)
+    (hφ : IncidenceHypotheses φ K) :
     (∀ x y : ℝ → ℝ, IsTotalSolution Λ d x → IsTotalSolution Λ d y → 0 < x 0 → 0 < y 0 →
         ∀ lam > 0, rP d γ σ α₁ φ x lam = rP d γ σ α₁ φ y lam ∧
           rE d γ σ α₁ φ x lam = rE d γ σ α₁ φ y lam) ∧
-      (∀ x : ℝ → ℝ, IsTotalSolution Λ d x → 0 < x 0 →
-        ((∃ lam > 0, 1 < Real.exp (rP d γ σ α₁ φ x lam)) →
-            Permanent Λ d γ σ α₁ α₂ ε φ) ∧
+      ∀ x : ℝ → ℝ, IsTotalSolution Λ d x → 0 < x 0 →
+        ((∃ lam > 0, 1 < Real.exp (rP d γ σ α₁ φ x lam)) → Permanent Λ d γ σ α₁ α₂ ε φ) ∧
           ((∃ lam > 0, Real.exp (rE d γ σ α₁ φ x lam) < 1) →
-            Extinct Λ d γ σ α₁ α₂ ε φ ∧
-              DiseaseFreeGloballyAttractive Λ d γ σ α₁ α₂ ε φ)) ∧
-      (∀ cΛ cd cγ cσ cα₁ cα₂ cε : ℝ, ∀ φ₀ : ℝ → ℝ → ℝ → ℝ → ℝ,
-        Λ = Function.const ℝ cΛ → d = Function.const ℝ cd → γ = Function.const ℝ cγ →
-        σ = Function.const ℝ cσ → α₁ = Function.const ℝ cα₁ → α₂ = Function.const ℝ cα₂ →
-        ε = Function.const ℝ cε → (∀ t S R Q I, φ t S R Q I = φ₀ S R Q I) →
-        (1 < liminf (fun δ => φ₀ (cΛ / cd) 0 0 δ / (δ * (cγ + cσ + cd + cα₁))) (𝓝[>] (0 : ℝ)) →
-            Permanent Λ d γ σ α₁ α₂ ε φ) ∧
-          (limsup (fun δ => φ₀ (cΛ / cd) 0 0 δ / (δ * (cγ + cσ + cd + cα₁))) (𝓝[>] (0 : ℝ)) < 1 →
-            Extinct Λ d γ σ α₁ α₂ ε φ ∧ DiseaseFreeGloballyAttractive Λ d γ σ α₁ α₂ ε φ) ∧
-          (∀ β : ℝ, (∀ S R Q I, φ₀ S R Q I = β * S * I) →
-            liminf (fun δ => φ₀ (cΛ / cd) 0 0 δ / (δ * (cγ + cσ + cd + cα₁))) (𝓝[>] (0 : ℝ)) =
-              β * cΛ / (cd * (cγ + cσ + cd + cα₁)) ∧
-            limsup (fun δ => φ₀ (cΛ / cd) 0 0 δ / (δ * (cγ + cσ + cd + cα₁))) (𝓝[>] (0 : ℝ)) =
-              β * cΛ / (cd * (cγ + cσ + cd + cα₁))) ∧
-          (∀ β : ℝ, ((∀ S R Q I, φ₀ S R Q I = β * S * I / (S + I + Q + R)) ∨
-              (∀ S R Q I, φ₀ S R Q I = β * S * I / (S + I + R))) →
-            liminf (fun δ => φ₀ (cΛ / cd) 0 0 δ / (δ * (cγ + cσ + cd + cα₁))) (𝓝[>] (0 : ℝ)) =
-              β / (cγ + cσ + cd + cα₁) ∧
-            limsup (fun δ => φ₀ (cΛ / cd) 0 0 δ / (δ * (cγ + cσ + cd + cα₁))) (𝓝[>] (0 : ℝ)) =
-              β / (cγ + cσ + cd + cα₁)) ∧
-          (∀ p a q : ℝ, p < 1 → 0 ≤ a → 0 < q →
-            (∀ S R Q I, φ₀ S R Q I = S * I ^ p / (1 + a * I ^ q)) →
-            Permanent Λ d γ σ α₁ α₂ ε φ)) ∧
-      (∀ φ₀ : ℝ → ℝ → ℝ → ℝ → ℝ, ∀ cΛ cd cγ cσ cα₁ cα₂ cε : ℝ,
-        Tendsto Λ atTop (𝓝 cΛ) → Tendsto d atTop (𝓝 cd) → Tendsto γ atTop (𝓝 cγ) →
-        Tendsto σ atTop (𝓝 cσ) → Tendsto α₁ atTop (𝓝 cα₁) → Tendsto α₂ atTop (𝓝 cα₂) →
-        Tendsto ε atTop (𝓝 cε) →
-        (∀ S R Q I, Tendsto (fun t => φ t S R Q I) atTop (𝓝 (φ₀ S R Q I))) →
-        Continuous (fun z : ℝ × ℝ × ℝ × ℝ => φ₀ z.1 z.2.1 z.2.2.1 z.2.2.2) →
-        (∀ K ⊆ (Ici (0 : ℝ) ×ˢ Ici (0 : ℝ) ×ˢ Ici (0 : ℝ) ×ˢ Ici (0 : ℝ)), IsCompact K →
-          TendstoUniformlyOn (fun t z => φ t z.1 z.2.1 z.2.2.1 z.2.2.2)
-            (fun z : ℝ × ℝ × ℝ × ℝ => φ₀ z.1 z.2.1 z.2.2.1 z.2.2.2) atTop K) →
-        (1 < liminf (fun δ => φ₀ (cΛ / cd) 0 0 δ / (δ * (cγ + cσ + cd + cα₁))) (𝓝[>] (0 : ℝ)) →
-            Permanent Λ d γ σ α₁ α₂ ε φ) ∧
-          (limsup (fun δ => φ₀ (cΛ / cd) 0 0 δ / (δ * (cγ + cσ + cd + cα₁))) (𝓝[>] (0 : ℝ)) < 1 →
-            Extinct Λ d γ σ α₁ α₂ ε φ ∧ DiseaseFreeGloballyAttractive Λ d γ σ α₁ α₂ ε φ)) ∧
-      (∀ T cΛ cd : ℝ, 0 < T → Λ = Function.const ℝ cΛ → d = Function.const ℝ cd →
-        (∀ t, γ (t + T) = γ t) → (∀ t, σ (t + T) = σ t) → (∀ t, α₁ (t + T) = α₁ t) →
-        (∀ t, α₂ (t + T) = α₂ t) → (∀ t, ε (t + T) = ε t) →
-        (∀ t S R Q I, φ (t + T) S R Q I = φ t S R Q I) →
-        ((∫ s in (0 : ℝ)..T, liminf (fun δ => φ s (cΛ / cd) 0 0 δ / δ) (𝓝[>] (0 : ℝ))) / T >
-            (∫ s in (0 : ℝ)..T, (γ s + σ s + α₁ s)) / T + cd →
-          Permanent Λ d γ σ α₁ α₂ ε φ) ∧
-          ((∫ s in (0 : ℝ)..T, limsup (fun δ => φ s (cΛ / cd) 0 0 δ / δ) (𝓝[>] (0 : ℝ))) / T <
-              (∫ s in (0 : ℝ)..T, (γ s + σ s + α₁ s)) / T + cd →
-            Extinct Λ d γ σ α₁ α₂ ε φ ∧ DiseaseFreeGloballyAttractive Λ d γ σ α₁ α₂ ε φ))
+            Extinct Λ d γ σ α₁ α₂ ε φ ∧ DiseaseFreeGloballyAttractive Λ d γ σ α₁ α₂ ε φ)
+
+/-- **The autonomous case** (Theorem 2 of the source, with the three incidences of its
+Theorems 6–7). With constant rates and an incidence `φ(t, S, R, Q, I) = φ₀(S, R, Q, I)`, the
+thresholds are `R_p^AUT = liminf_{δ → 0} φ₀(Λ/d, 0, 0, δ) / (δ (γ + σ + d + α₁))` and `R_e^AUT`
+with `limsup`: the infectives are permanent if `R_p^AUT > 1` and go extinct, with every
+disease-free solution globally attractive, if `R_e^AUT < 1`. For mass-action incidence
+`φ₀ = β S I` both thresholds equal `β Λ / (d (γ + σ + d + α₁))`, and for standard incidence
+`β S I / (S + I + Q + R)` and quarantine-adjusted incidence `β S I / (S + I + R)` both equal
+`β / (γ + σ + d + α₁)`. -/
+theorem_wanted nonautonomous_siqr_autonomous
+    (cΛ cd cγ cσ cα₁ cα₂ cε : ℝ) (φ₀ : ℝ → ℝ → ℝ → ℝ → ℝ) (K : ℝ) (hK : 0 < K)
+    (Λ d γ σ α₁ α₂ ε : ℝ → ℝ) (φ : ℝ → ℝ → ℝ → ℝ → ℝ → ℝ)
+    (hΛ : Λ = Function.const ℝ cΛ) (hd : d = Function.const ℝ cd)
+    (hγ : γ = Function.const ℝ cγ) (hσ : σ = Function.const ℝ cσ)
+    (hα₁ : α₁ = Function.const ℝ cα₁) (hα₂ : α₂ = Function.const ℝ cα₂)
+    (hε : ε = Function.const ℝ cε) (hφ₀ : ∀ t S R Q I, φ t S R Q I = φ₀ S R Q I)
+    (hrates : RateConditions Λ d γ σ α₁ α₂ ε)
+    (hbound : TotalEventuallyBounded Λ d γ σ α₁ α₂ ε φ K)
+    (hyp : IncidenceHypotheses φ K) :
+    ((1 < autThreshold cΛ cd cγ cσ cα₁ φ₀ liminf → Permanent Λ d γ σ α₁ α₂ ε φ) ∧
+        (autThreshold cΛ cd cγ cσ cα₁ φ₀ limsup < 1 →
+          Extinct Λ d γ σ α₁ α₂ ε φ ∧ DiseaseFreeGloballyAttractive Λ d γ σ α₁ α₂ ε φ)) ∧
+      (∀ β : ℝ, (∀ S R Q I, 0 ≤ S → 0 ≤ R → 0 ≤ Q → 0 ≤ I → φ₀ S R Q I = β * S * I) →
+          autThreshold cΛ cd cγ cσ cα₁ φ₀ liminf = β * cΛ / (cd * (cγ + cσ + cd + cα₁)) ∧
+            autThreshold cΛ cd cγ cσ cα₁ φ₀ limsup = β * cΛ / (cd * (cγ + cσ + cd + cα₁))) ∧
+      (∀ β : ℝ,
+        ((∀ S R Q I, 0 ≤ S → 0 ≤ R → 0 ≤ Q → 0 ≤ I →
+            φ₀ S R Q I = β * S * I / (S + I + Q + R)) ∨
+          (∀ S R Q I, 0 ≤ S → 0 ≤ R → 0 ≤ Q → 0 ≤ I → φ₀ S R Q I = β * S * I / (S + I + R))) →
+          autThreshold cΛ cd cγ cσ cα₁ φ₀ liminf = β / (cγ + cσ + cd + cα₁) ∧
+            autThreshold cΛ cd cγ cσ cα₁ φ₀ limsup = β / (cγ + cσ + cd + cα₁))
+
+/-- **The asymptotically autonomous case** (Theorem 4 of the source). If the rates converge to
+constants and `φ(t, S, R, Q, I) → φ₀(S, R, Q, I)` for every state, with `φ₀` continuous, the
+right-hand sides converging uniformly on every compact subset of `[0, ∞)⁴` and `rhs t` and
+`rhsConst` locally Lipschitz in the state, then the autonomous thresholds of the limit system
+decide permanence and extinction. -/
+theorem_wanted nonautonomous_siqr_asymptotically_autonomous
+    (Λ d γ σ α₁ α₂ ε : ℝ → ℝ) (φ : ℝ → ℝ → ℝ → ℝ → ℝ → ℝ)
+    (cΛ cd cγ cσ cα₁ cα₂ cε : ℝ) (φ₀ : ℝ → ℝ → ℝ → ℝ → ℝ) (K : ℝ) (hK : 0 < K)
+    (hrates : RateConditions Λ d γ σ α₁ α₂ ε)
+    (hbound : TotalEventuallyBounded Λ d γ σ α₁ α₂ ε φ K)
+    (hyp : IncidenceHypotheses φ K)
+    (hΛ : Tendsto Λ atTop (𝓝 cΛ)) (hd : Tendsto d atTop (𝓝 cd))
+    (hγ : Tendsto γ atTop (𝓝 cγ)) (hσ : Tendsto σ atTop (𝓝 cσ))
+    (hα₁ : Tendsto α₁ atTop (𝓝 cα₁)) (hα₂ : Tendsto α₂ atTop (𝓝 cα₂))
+    (hε : Tendsto ε atTop (𝓝 cε))
+    (hφ : ∀ S R Q I, Tendsto (fun t => φ t S R Q I) atTop (𝓝 (φ₀ S R Q I)))
+    (hφ₀cont : Continuous fun z : ℝ × ℝ × ℝ × ℝ => φ₀ z.1 z.2.1 z.2.2.1 z.2.2.2)
+    (hunif : ∀ C ⊆ Ici (0 : ℝ) ×ˢ Ici (0 : ℝ) ×ˢ Ici (0 : ℝ) ×ˢ Ici (0 : ℝ), IsCompact C →
+      TendstoUniformlyOn (fun t z => rhs Λ d γ σ α₁ α₂ ε φ t z)
+        (rhsConst cΛ cd cγ cσ cα₁ cα₂ cε φ₀) atTop C)
+    (hlip : ∀ t ∈ Ici (0 : ℝ), LocallyLipschitz (rhs Λ d γ σ α₁ α₂ ε φ t))
+    (hlip₀ : LocallyLipschitz (rhsConst cΛ cd cγ cσ cα₁ cα₂ cε φ₀)) :
+    (1 < autThreshold cΛ cd cγ cσ cα₁ φ₀ liminf → Permanent Λ d γ σ α₁ α₂ ε φ) ∧
+      (autThreshold cΛ cd cγ cσ cα₁ φ₀ limsup < 1 →
+        Extinct Λ d γ σ α₁ α₂ ε φ ∧ DiseaseFreeGloballyAttractive Λ d γ σ α₁ α₂ ε φ)
+
+/-- **The periodic case** (Theorem 5 of the source). If `Λ` and `d` are constant and the other
+rates and the incidence are `T`-periodic, the infectives are permanent when
+`(1/T) ∫_0^T liminf_{δ → 0} φ(s, Λ/d, 0, 0, δ)/δ ds > γ̄ + σ̄ + d + ᾱ₁`, and go extinct, with
+every disease-free solution globally attractive, when the same inequality with `limsup` is
+reversed, where `f̄ = (1/T) ∫_0^T f`. -/
+theorem_wanted nonautonomous_siqr_periodic
+    (Λ d γ σ α₁ α₂ ε : ℝ → ℝ) (φ : ℝ → ℝ → ℝ → ℝ → ℝ → ℝ) (K : ℝ) (hK : 0 < K)
+    (T cΛ cd : ℝ) (hT : 0 < T)
+    (hrates : RateConditions Λ d γ σ α₁ α₂ ε)
+    (hbound : TotalEventuallyBounded Λ d γ σ α₁ α₂ ε φ K)
+    (hyp : IncidenceHypotheses φ K)
+    (hΛ : Λ = Function.const ℝ cΛ) (hd : d = Function.const ℝ cd)
+    (hγ : ∀ t, γ (t + T) = γ t) (hσ : ∀ t, σ (t + T) = σ t) (hα₁ : ∀ t, α₁ (t + T) = α₁ t)
+    (hα₂ : ∀ t, α₂ (t + T) = α₂ t) (hε : ∀ t, ε (t + T) = ε t)
+    (hper : ∀ t S R Q I, φ (t + T) S R Q I = φ t S R Q I) :
+    (((∫ s in (0 : ℝ)..T, liminf (fun δ => φ s (cΛ / cd) 0 0 δ / δ) (𝓝[>] (0 : ℝ))) / T >
+          (∫ s in (0 : ℝ)..T, (γ s + σ s + α₁ s)) / T + cd) →
+        Permanent Λ d γ σ α₁ α₂ ε φ) ∧
+      (((∫ s in (0 : ℝ)..T, limsup (fun δ => φ s (cΛ / cd) 0 0 δ / δ) (𝓝[>] (0 : ℝ))) / T <
+          (∫ s in (0 : ℝ)..T, (γ s + σ s + α₁ s)) / T + cd) →
+        Extinct Λ d γ σ α₁ α₂ ε φ ∧ DiseaseFreeGloballyAttractive Λ d γ σ α₁ α₂ ε φ)
 
 end WantedExt.Biology.Epidemiology.NonautonomousSIQRWanted
