@@ -8,13 +8,15 @@ and a set $E \in \mathcal U_X$ is called *universally measurable*.
 
 If $Y$ is another Polish space, $D \in \mathcal U_X$ and $f : D \to Y$, then $f$ is *universally measurable* if $f^{-1}(B) \in \mathcal U_X$ for every $B \in \mathcal B_Y$. The same definition applies to functions with values in $[-\infty, \infty]$, with the Borel σ-algebra of its order topology.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Borel σ-algebra](../../measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
 - [Probability measure](../../../Probability/foundations/probability-measures/is-probability-measure.md)
 - [Separable space](../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md)
 
-## Proof depends on
+Proof prerequisites:
 
 This page gives a definition; there is no proof.
 
