@@ -22923,6 +22923,7 @@
   "MathlibExt/NumberTheory/RamificationInertia/UnramifiedMonogenicDerivative": {"to": "NumberTheory/algebraic-number-theory/discriminants-ramification", "title": "Maximal unramified subextension"},
   "MathlibExt/NumberTheory/RamificationInertia/UnramifiedOfResidueExtension": {"to": "NumberTheory/algebraic-number-theory/discriminants-ramification", "title": "Maximal unramified subextension"},
   "MathlibExt/NumberTheory/RamirezAlfonsinSkalba": {"to": "NumberTheory/numerical-semigroups", "title": "Primes in numerical semigroups with two generators"},
+  "MathlibExt/NumberTheory/RankinSmoothReciprocal": {"to": "NumberTheory/arithmetic-functions/special-integer-classes", "title": "Rankin’s bound for smooth numbers"},
   "MathlibExt/NumberTheory/Rat/HasseMinkowski": {"to": "NumberTheory/quadratic-forms-sums-of-squares", "title": "Hasse–Minkowski"},
   "MathlibExt/NumberTheory/Rat/HasseMinkowskiBinary": {"to": "NumberTheory/quadratic-forms-sums-of-squares", "title": "Hasse–Minkowski"},
   "MathlibExt/NumberTheory/Rat/HasseMinkowskiQuaternary": {"to": "NumberTheory/quadratic-forms-sums-of-squares", "title": "Hasse–Minkowski"},

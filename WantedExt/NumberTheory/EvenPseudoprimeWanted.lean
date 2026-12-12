@@ -16,6 +16,7 @@ public import MathlibExt.NumberTheory.EvenPseudoprime
 public import MathlibExt.NumberTheory.EvenPseudoprimeResidueSixteen
 public import MathlibExt.NumberTheory.EvenPseudoprimeWieferich
 public import MathlibExt.NumberTheory.EvenPseudoprimeModSixteenReciprocals
+public import MathlibExt.NumberTheory.RankinSmoothReciprocal
 
 /-!
 # The reciprocal sum of even pseudoprimes
@@ -57,24 +58,6 @@ public theorem_wanted sum_inv_modEq_orderOf_le {p : ℕ} (hp : p.Prime) (hp2 : p
         Real.exp k < N ∧ N ≡ p [MOD p * orderOf (2 : ZMod p)] ∧ p < N), (1 : ℝ) / N ≤
       2 / (p * orderOf (2 : ZMod p))
 
-
-/-- **Rankin's bound for reciprocal sums of smooth numbers.** Let $x, y, s$ be real numbers with
-$2 \le y < x$ and $0 < s < 1$. Call a positive integer $y$-smooth if all its prime factors are
-at most $y$ (so $1$ is $y$-smooth). Let $S(x, y)$ be the sum of $1/n$ over the $y$-smooth
-integers $n > x$, and let $\zeta(\sigma, y)$ be the sum of $n^{-\sigma}$ over all $y$-smooth
-integers $n$. Then $S(x, y) \le x^{-s} \zeta(1 - s, y)$.
-
-Both sums are unconditional sums of real numbers, which take the value $0$ for a family that is
-not summable; the statement asserts only the inequality between these values, not that the
-series converge.
-
-Source: Cheng, Kinlaw and Nguyen, *The Reciprocal Sum of Even Pseudoprimes*, Journal of
-Integer Sequences 29 (2026), Article 26.1.3, Lemma 8, display (smooth1)
-(`jis-2026-26.1.3-lem-8`). -/
-public theorem_wanted smoothReciprocalTail_le_rpow_mul_smoothZeta {x y s : ℝ} (hy : 2 ≤ y)
-    (hyx : y < x) (hs0 : 0 < s) (hs1 : s < 1) :
-    ∑' n : {n : ℕ // n ∈ Nat.smoothNumbers (⌊y⌋₊ + 1) ∧ x < n}, (1 : ℝ) / n ≤
-      x ^ (-s) * ∑' n : Nat.smoothNumbers (⌊y⌋₊ + 1), (n : ℝ) ^ (-(1 - s))
 
 /-- **Nguyen–Pomerance bound for reciprocal sums of smooth numbers.** Let $x, y$ be real numbers
 with $2 \le y < x$. Call a positive integer $y$-smooth if all its prime factors are at most $y$,
