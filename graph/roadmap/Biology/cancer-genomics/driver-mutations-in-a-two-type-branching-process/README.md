@@ -603,7 +603,6 @@ Discrete-time branching models of a tumour that acquires one additional driver m
 
 ## Site-wise Luria–Delbrück limits of mutant cell counts
 
-- [Site-wise Luria–Delbrück limit of mutant cell counts](tendsto-integral-mutant-count.md)
 - [Law of large numbers for the site frequency spectrum](tendsto-site-frequency-spectrum.md)
 
 ## Limit theorems for the spatial mutation model with increasing rates
