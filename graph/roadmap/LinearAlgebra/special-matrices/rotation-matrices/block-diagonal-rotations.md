@@ -11,14 +11,6 @@ $R_{\Theta}(m)^{\mathsf{T}} R_{\Theta}(n)$ is block-diagonal with the blocks
 $R(m \theta_j)^{\mathsf{T}} R(n \theta_j) = R((n - m) \theta_j)$, by the
 [identities of planar rotation matrices](rotation-matrix-identities.md); with $n = m$ this is the identity matrix.
 
-## Depends on
-
-- [Real planar rotation matrices](real-planar-rotation-matrices.md)
-
-## Proof depends on
-
-- [Identities of planar rotation matrices](rotation-matrix-identities.md)
-
 ## Sources
 
 - J. Su, Y. Lu, S. Pan, A. Murtadha, B. Wen and Y. Liu, "RoFormer: Enhanced Transformer with Rotary Position Embedding", arXiv:2104.09864 (version 5), Section 3.2.2, equations (15)–(16) and the sentence after them: the block-diagonal rotary matrix $R^d_{\Theta, m}$, the identity $R^d_{\Theta, n - m} = (R^d_{\Theta, m})^{\mathsf{T}} R^d_{\Theta, n}$ and its orthogonality, with $\theta_i = 10000^{-2(i-1)/d}$ and integer positions.
