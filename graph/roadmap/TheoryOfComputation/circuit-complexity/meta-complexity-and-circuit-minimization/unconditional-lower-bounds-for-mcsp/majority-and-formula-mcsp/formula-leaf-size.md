@@ -1,0 +1,17 @@
+# Minimum leaf size of a depth-bounded formula
+
+Fix an integer $d\ge 2$. A depth-$d$ formula is a tree of unbounded fan-in AND and OR gates of depth at most $d$. Its input leaves are literals: input bits or their negations. A gate's output is not shared between subformulas. The size $|\varphi|$ counts input-leaf occurrences, so several occurrences of the same literal count separately.
+
+For a Boolean function $f$, let $L_d(f)$ be the least size of a depth-$d$ formula computing $f$. Write $L_d^{\wedge}(f)$ or $L_d^{\vee}(f)$ for the same minimum restricted to formulas whose output gate is AND or OR, respectively.
+
+## Depends on
+
+- [Boolean functions, circuits, and leaf size](../../../minimum-circuit-size-problem/circuit-complexity-of-a-boolean-function.md)
+
+## Proof depends on
+
+None (definition).
+
+## Sources
+
+- Rahul Ilango, [*Approaching MCSP from Above and Below*](https://doi.org/10.4230/LIPIcs.ITCS.2020.34), ITCS 2020, §2, p. 34:12, before and after Definition 2.1.
