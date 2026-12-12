@@ -304,6 +304,12 @@ lemma receiver_objective_endpoints {Ta G α U K Tstag : ℝ} (hG : G ≠ 0)
 noncomputable def betzPower (ρ A U : ℝ) : ℝ :=
   16 / 27 * FluidDynamics.RotorPorts.powerNormalization ρ A U
 
+/-- The Betz power is nonnegative for nonnegative density `ρ`, swept area `A` and speed `U`. -/
+private lemma betzPower_nonneg {ρ A U : ℝ} (hρ : 0 ≤ ρ) (hA : 0 ≤ A) (hU : 0 ≤ U) :
+    0 ≤ betzPower ρ A U := by
+  unfold betzPower FluidDynamics.RotorPorts.powerNormalization
+  positivity
+
 /-- A supplied wind-turbine power curve. The cut-in, rated and cut-out speeds are nominal regime
 thresholds with `0 ≤ U_ci < U_r < U_co`, the rated power is positive, and the air density and the
 swept area of the Betz cap are nonnegative. The operating curve is the supplied partial-load curve,
@@ -383,12 +389,8 @@ lemma power_eq_of_rated (c : WindPowerCurve) {U : ℝ} (hU : U ∈ Set.Icc c.uRa
   have hpow : c.power U = c.clip U c.pRated := by
     unfold power
     rw [ite_eq_right hlt1, ite_eq_right hlt2, ite_eq_left hhi]
-  have hU0 : 0 ≤ U := le_trans (le_trans c.cutIn_nonneg c.cutIn_lt_rated.le) hlo
-  have hbz : 0 ≤ betzPower c.ρ c.A U := by
-    unfold betzPower FluidDynamics.RotorPorts.powerNormalization
-    have hρ := c.ρ_nonneg
-    have hA := c.A_nonneg
-    positivity
+  have hRated0 : 0 ≤ c.uRated := c.cutIn_nonneg.trans c.cutIn_lt_rated.le
+  have hbz := betzPower_nonneg c.ρ_nonneg c.A_nonneg (hRated0.trans hlo)
   have hmin : min c.pRated (min c.pRated (betzPower c.ρ c.A U)) =
       min c.pRated (betzPower c.ρ c.A U) := by
     rw [← min_assoc, min_eq_left le_rfl]
@@ -399,7 +401,7 @@ lemma power_eq_of_rated (c : WindPowerCurve) {U : ℝ} (hU : U ∈ Set.Icc c.uRa
   refine ⟨hmain, fun hle => ?_⟩
   rw [hmain]
   have hmono : c.uRated ^ 3 ≤ U ^ 3 :=
-    pow_le_pow_left₀ (le_trans c.cutIn_nonneg c.cutIn_lt_rated.le) hlo 3
+    pow_le_pow_left₀ hRated0 hlo 3
   have hleU : c.pRated ≤ betzPower c.ρ c.A U := by
     have hρA : 0 ≤ c.ρ * c.A := mul_nonneg c.ρ_nonneg c.A_nonneg
     have h := mul_nonneg hρA (sub_nonneg.mpr hmono)
@@ -422,12 +424,7 @@ every `U ≥ 0` it is at most the Betz power: `0 ≤ P(U) ≤ min P_r (betzPower
 Speeds below the nonnegative cut-in speed give zero. -/
 lemma power_nonneg_le (c : WindPowerCurve) (U : ℝ) :
     0 ≤ c.power U ∧ c.power U ≤ c.pRated ∧ (0 ≤ U → c.power U ≤ betzPower c.ρ c.A U) := by
-  have hbz : 0 ≤ U → 0 ≤ betzPower c.ρ c.A U := by
-    intro hU
-    unfold betzPower FluidDynamics.RotorPorts.powerNormalization
-    have hρ := c.ρ_nonneg
-    have hA := c.A_nonneg
-    positivity
+  have hbz := betzPower_nonneg (U := U) c.ρ_nonneg c.A_nonneg
   have hclip : ∀ x : ℝ, 0 ≤ c.clip U x ∧ c.clip U x ≤ c.pRated ∧
       (0 ≤ U → c.clip U x ≤ betzPower c.ρ c.A U) := by
     intro x
@@ -445,7 +442,7 @@ lemma power_nonneg_le (c : WindPowerCurve) (U : ℝ) :
       exact hclip _
     · have h2' : c.uRated ≤ U := not_lt.mp h2
       by_cases h3 : U ≤ c.uCutOut
-      · have hU0 : 0 ≤ U := le_trans (le_trans c.cutIn_nonneg c.cutIn_lt_rated.le) h2'
+      · have hU0 : 0 ≤ U := c.cutIn_nonneg.trans h1'
         rw [(c.power_eq_of_rated ⟨h2', h3⟩).1]
         exact ⟨le_min c.pRated_pos.le (hbz hU0), min_le_left _ _, fun _ => min_le_right _ _⟩
       · have h3' : c.uCutOut < U := lt_of_not_ge h3
