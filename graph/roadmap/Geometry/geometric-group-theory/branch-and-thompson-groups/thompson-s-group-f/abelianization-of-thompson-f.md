@@ -8,6 +8,7 @@ Source: As stated in James M. Belk, *Thompson's Group F* (Cornell PhD thesis, 20
 
 - [Thompson's group $F$ by its standard presentation](thompson-f.md)
 - [Abelianization of a group](../../../../GroupTheory/commutators-and-engel-conditions/abelianization.md)
+- [Isomorphism of groups](../../../../GroupTheory/group-basics/homomorphisms-and-isomorphism-theorems/group-isomorphism.md)
 
 ## Proof depends on
 
