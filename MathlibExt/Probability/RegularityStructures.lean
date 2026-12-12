@@ -33,6 +33,8 @@ degree, and $G$ is the group of translations of the variables.
 * M. Hairer, *A theory of regularity structures*, arXiv:1303.5113v1 (2013), Definition 2.1
   and Section 2.2.
 * M. Hairer, *A theory of regularity structures*, Invent. Math. 198 (2014), 269–504 (not read).
+* P. K. Friz and M. Hairer, *A Course on Rough Paths: With an Introduction to Regularity
+  Structures*, 2nd ed., Universitext, Springer (2020), Chapter 13 (not read).
 -/
 
 @[expose] public section
@@ -103,6 +105,7 @@ def scaledDegree (𝔰 : Fin d → ℕ) (k : Fin d → ℕ) : ℕ :=
 def multiIndices (𝔰 : Fin d → ℕ) (n : ℕ) : Finset (Fin d → ℕ) :=
   (Fintype.piFinset fun _ => Finset.range (n + 1)).filter fun k => scaledDegree 𝔰 k = n
 
+-- The finite set `multiIndices 𝔰 n` holds exactly the multi-indices of scaled degree `n`.
 theorem mem_multiIndices (h𝔰 : ∀ i, 0 < 𝔰 i) {n : ℕ} {k : Fin d → ℕ} :
     k ∈ multiIndices 𝔰 n ↔ scaledDegree 𝔰 k = n := by
   simp only [multiIndices, Finset.mem_filter, Fintype.mem_piFinset, Finset.mem_range]
@@ -113,11 +116,11 @@ theorem mem_multiIndices (h𝔰 : ∀ i, 0 < 𝔰 i) {n : ℕ} {k : Fin d → �
       (Finset.mem_univ i)
   omega
 
-theorem scaledDegree_add (k l : Fin d → ℕ) :
+private theorem scaledDegree_add (k l : Fin d → ℕ) :
     scaledDegree 𝔰 (k + l) = scaledDegree 𝔰 k + scaledDegree 𝔰 l := by
   simp [scaledDegree, mul_add, Finset.sum_add_distrib]
 
-theorem scaledDegree_single (i : Fin d) :
+private theorem scaledDegree_single (i : Fin d) :
     scaledDegree 𝔰 ⇑(Finsupp.single i 1) = 𝔰 i := by
   simp [scaledDegree, Finsupp.single_apply]
 
@@ -126,7 +129,7 @@ theorem scaledDegree_single (i : Fin d) :
 def natIndices : Set ℝ :=
   Set.range ((↑) : ℕ → ℝ)
 
-theorem natCast_floor_eq (α : natIndices) : ((⌊(α : ℝ)⌋₊ : ℕ) : ℝ) = α := by
+private theorem natCast_floor_eq (α : natIndices) : ((⌊(α : ℝ)⌋₊ : ℕ) : ℝ) = α := by
   obtain ⟨n, hn⟩ := α.2
   rw [← hn, Nat.floor_natCast]
 
@@ -143,7 +146,7 @@ noncomputable def toPoly (𝔰 : Fin d → ℕ) : (⨁ α, PolyPiece 𝔰 α) �
     Fintype.linearCombination ℝ fun k : ↥(multiIndices 𝔰 ⌊(α : ℝ)⌋₊) =>
       monomial (Finsupp.equivFunOnFinite.symm k.1) 1
 
-theorem toPoly_of (α : natIndices) (x : PolyPiece 𝔰 α) :
+private theorem toPoly_of (α : natIndices) (x : PolyPiece 𝔰 α) :
     toPoly 𝔰 (DirectSum.of (PolyPiece 𝔰) α x) =
       ∑ k, x k • monomial (Finsupp.equivFunOnFinite.symm k.1) 1 := by
   rw [← DirectSum.lof_eq_of ℝ, toPoly, DirectSum.toModule_lof, Fintype.linearCombination_apply]
@@ -153,6 +156,7 @@ theorem toPoly_of (α : natIndices) (x : PolyPiece 𝔰 α) :
 def degreeIndex (𝔰 : Fin d → ℕ) (m : Fin d →₀ ℕ) : natIndices :=
   ⟨(scaledDegree 𝔰 ⇑m : ℝ), _, rfl⟩
 
+-- The exponent of the monomial `X ^ m` is a multi-index of the piece `degreeIndex 𝔰 m`.
 theorem mem_multiIndices_degreeIndex (h𝔰 : ∀ i, 0 < 𝔰 i) (m : Fin d →₀ ℕ) :
     ⇑m ∈ multiIndices 𝔰 ⌊((degreeIndex 𝔰 m : natIndices) : ℝ)⌋₊ := by
   simp only [degreeIndex, Nat.floor_natCast]
@@ -170,18 +174,20 @@ noncomputable def ofPoly (h𝔰 : ∀ i, 0 < 𝔰 i) :
     MvPolynomial (Fin d) ℝ →ₗ[ℝ] ⨁ α, PolyPiece 𝔰 α :=
   Finsupp.linearCombination ℝ (monomialVec h𝔰) ∘ₗ (basisMonomials (Fin d) ℝ).repr.toLinearMap
 
+-- `ofPoly` sends the monomial `X ^ m` to its coefficient vector.
 theorem ofPoly_monomial (h𝔰 : ∀ i, 0 < 𝔰 i) (m : Fin d →₀ ℕ) :
     ofPoly h𝔰 (monomial m 1) = monomialVec h𝔰 m := by
   have : (monomial m 1 : MvPolynomial (Fin d) ℝ) = basisMonomials (Fin d) ℝ m := by simp
   rw [this, ofPoly, LinearMap.comp_apply, LinearEquiv.coe_coe, Module.Basis.repr_self,
     Finsupp.linearCombination_single, one_smul]
 
+-- `toPoly` sends the coefficient vector of `X ^ m` back to `X ^ m`.
 theorem toPoly_monomialVec (h𝔰 : ∀ i, 0 < 𝔰 i) (m : Fin d →₀ ℕ) :
     toPoly 𝔰 (monomialVec h𝔰 m) = monomial m 1 := by
   rw [monomialVec, ← DirectSum.lof_eq_of ℝ, toPoly, DirectSum.toModule_lof,
     Fintype.linearCombination_apply_single, one_smul, Finsupp.equivFunOnFinite_symm_coe]
 
-theorem of_single_congr {α β : natIndices} (h : α = β) (k : ↥(multiIndices 𝔰 ⌊(α : ℝ)⌋₊))
+private theorem of_single_congr {α β : natIndices} (h : α = β) (k : ↥(multiIndices 𝔰 ⌊(α : ℝ)⌋₊))
     (k' : ↥(multiIndices 𝔰 ⌊(β : ℝ)⌋₊)) (hk : k.1 = k'.1) (c : ℝ) :
     DirectSum.of (PolyPiece 𝔰) α (Pi.single k c) =
       DirectSum.of (PolyPiece 𝔰) β (Pi.single k' c) := by
@@ -189,12 +195,14 @@ theorem of_single_congr {α β : natIndices} (h : α = β) (k : ↥(multiIndices
   obtain rfl : k = k' := Subtype.ext hk
   rfl
 
+-- `toPoly` is a left inverse of `ofPoly`.
 theorem toPoly_comp_ofPoly (h𝔰 : ∀ i, 0 < 𝔰 i) :
     toPoly 𝔰 ∘ₗ ofPoly h𝔰 = LinearMap.id :=
   (basisMonomials (Fin d) ℝ).ext fun m => by
     simp only [coe_basisMonomials, LinearMap.comp_apply, ofPoly_monomial, toPoly_monomialVec,
       LinearMap.id_apply]
 
+-- `ofPoly` is a left inverse of `toPoly`.
 theorem ofPoly_comp_toPoly (h𝔰 : ∀ i, 0 < 𝔰 i) :
     ofPoly h𝔰 ∘ₗ toPoly 𝔰 = LinearMap.id := by
   refine DirectSum.linearMap_ext ℝ fun α => LinearMap.pi_ext fun k c => ?_
@@ -225,20 +233,21 @@ noncomputable def translate (h : Fin d → ℝ) : MvPolynomial (Fin d) ℝ ≃�
   AlgEquiv.ofAlgHom (aeval fun i => X i + C (h i)) (aeval fun i => X i - C (h i))
     (algHom_ext fun i => by simp) (algHom_ext fun i => by simp)
 
+-- `translate h` sends the variable `X i` to `X i + h i`.
 theorem translate_X (h : Fin d → ℝ) (i : Fin d) : translate h (X i) = X i + C (h i) := by
   simp [translate]
 
-theorem translate_C (h : Fin d → ℝ) (c : ℝ) : translate h (C c) = C c := by
+private theorem translate_C (h : Fin d → ℝ) (c : ℝ) : translate h (C c) = C c := by
   rw [← algebraMap_eq]
   exact (translate h).commutes c
 
-theorem translate_zero_apply (p : MvPolynomial (Fin d) ℝ) : translate 0 p = p := by
+private theorem translate_zero_apply (p : MvPolynomial (Fin d) ℝ) : translate 0 p = p := by
   have : ((translate 0 : MvPolynomial (Fin d) ℝ ≃ₐ[ℝ] MvPolynomial (Fin d) ℝ) :
       MvPolynomial (Fin d) ℝ →ₐ[ℝ] MvPolynomial (Fin d) ℝ) = AlgHom.id ℝ _ :=
     algHom_ext fun i => by simp [translate_X]
   exact congrArg (fun f : MvPolynomial (Fin d) ℝ →ₐ[ℝ] MvPolynomial (Fin d) ℝ => f p) this
 
-theorem translate_add_apply (h g : Fin d → ℝ) (p : MvPolynomial (Fin d) ℝ) :
+private theorem translate_add_apply (h g : Fin d → ℝ) (p : MvPolynomial (Fin d) ℝ) :
     translate (h + g) p = translate h (translate g p) := by
   have : ((translate (h + g) : MvPolynomial (Fin d) ℝ ≃ₐ[ℝ] MvPolynomial (Fin d) ℝ) :
       MvPolynomial (Fin d) ℝ →ₐ[ℝ] MvPolynomial (Fin d) ℝ) =
@@ -253,6 +262,7 @@ noncomputable def translationOp (h𝔰 : ∀ i, 0 < 𝔰 i) (h : Fin d → ℝ) 
     (⨁ α, PolyPiece 𝔰 α) ≃ₗ[ℝ] ⨁ α, PolyPiece 𝔰 α :=
   (polyEquiv h𝔰).trans ((translate h).toLinearEquiv.trans (polyEquiv h𝔰).symm)
 
+-- `Γ_h` is the translation `translate h` read through `polyEquiv`.
 theorem translationOp_apply (h𝔰 : ∀ i, 0 < 𝔰 i) (h : Fin d → ℝ) (x : ⨁ α, PolyPiece 𝔰 α) :
     translationOp h𝔰 h x = (polyEquiv h𝔰).symm (translate h (polyEquiv h𝔰 x)) :=
   rfl
@@ -268,27 +278,26 @@ noncomputable def translationHom (h𝔰 : ∀ i, 0 < 𝔰 i) :
     simp [translationOp_apply, translate_add_apply, LinearEquiv.mul_eq_trans]
 
 -- All monomials of `p` have scaled degree less than `n`.
-@[nolint docBlame]
-def IsLower (𝔰 : Fin d → ℕ) (n : ℕ) (p : MvPolynomial (Fin d) ℝ) : Prop :=
+private def IsLower (𝔰 : Fin d → ℕ) (n : ℕ) (p : MvPolynomial (Fin d) ℝ) : Prop :=
   ∀ m : Fin d →₀ ℕ, n ≤ scaledDegree 𝔰 ⇑m → p.coeff m = 0
 
-theorem IsLower.add {n : ℕ} {p q : MvPolynomial (Fin d) ℝ} (hp : IsLower 𝔰 n p)
+private theorem IsLower.add {n : ℕ} {p q : MvPolynomial (Fin d) ℝ} (hp : IsLower 𝔰 n p)
     (hq : IsLower 𝔰 n q) : IsLower 𝔰 n (p + q) := fun m hm => by
   simp [hp m hm, hq m hm]
 
-theorem IsLower.smul {n : ℕ} {p : MvPolynomial (Fin d) ℝ} (hp : IsLower 𝔰 n p) (c : ℝ) :
+private theorem IsLower.smul {n : ℕ} {p : MvPolynomial (Fin d) ℝ} (hp : IsLower 𝔰 n p) (c : ℝ) :
     IsLower 𝔰 n (c • p) := fun m hm => by
   simp [hp m hm]
 
-theorem IsLower.mono {n n' : ℕ} {p : MvPolynomial (Fin d) ℝ} (hp : IsLower 𝔰 n p)
+private theorem IsLower.mono {n n' : ℕ} {p : MvPolynomial (Fin d) ℝ} (hp : IsLower 𝔰 n p)
     (hn : n ≤ n') : IsLower 𝔰 n' p := fun m hm => hp m (hn.trans hm)
 
-theorem isLower_sum {ι : Type*} (s : Finset ι) {n : ℕ} (f : ι → MvPolynomial (Fin d) ℝ)
+private theorem isLower_sum {ι : Type*} (s : Finset ι) {n : ℕ} (f : ι → MvPolynomial (Fin d) ℝ)
     (hf : ∀ i ∈ s, IsLower 𝔰 n (f i)) : IsLower 𝔰 n (∑ i ∈ s, f i) := fun m hm => by
   rw [coeff_sum]
   exact Finset.sum_eq_zero fun i hi => hf i hi m hm
 
-theorem isLower_monomial {n : ℕ} {m : Fin d →₀ ℕ} (hm : scaledDegree 𝔰 ⇑m < n) (c : ℝ) :
+private theorem isLower_monomial {n : ℕ} {m : Fin d →₀ ℕ} (hm : scaledDegree 𝔰 ⇑m < n) (c : ℝ) :
     IsLower 𝔰 n (monomial m c) := fun m' hm' => by
   rw [coeff_monomial]
   split_ifs with h
@@ -296,7 +305,8 @@ theorem isLower_monomial {n : ℕ} {m : Fin d →₀ ℕ} (hm : scaledDegree �
     omega
   · rfl
 
-theorem IsLower.X_mul {n : ℕ} {p : MvPolynomial (Fin d) ℝ} (hp : IsLower 𝔰 n p) (i : Fin d) :
+private theorem IsLower.X_mul {n : ℕ} {p : MvPolynomial (Fin d) ℝ} (hp : IsLower 𝔰 n p)
+    (i : Fin d) :
     IsLower 𝔰 (n + 𝔰 i) (X i * p) := fun m hm => by
   classical
   rw [coeff_X_mul']
@@ -311,7 +321,8 @@ theorem IsLower.X_mul {n : ℕ} {p : MvPolynomial (Fin d) ℝ} (hp : IsLower �
     omega
   · rfl
 
-theorem isLower_translate_monomial_sub (h𝔰 : ∀ i, 0 < 𝔰 i) (h : Fin d → ℝ) (m : Fin d →₀ ℕ) :
+private theorem isLower_translate_monomial_sub (h𝔰 : ∀ i, 0 < 𝔰 i) (h : Fin d → ℝ)
+    (m : Fin d →₀ ℕ) :
     IsLower 𝔰 (scaledDegree 𝔰 ⇑m) (translate h (monomial m 1) - monomial m 1) := by
   -- The step from `m` to `single i 1 + m`.
   have step : ∀ (i : Fin d) (m : Fin d →₀ ℕ),
@@ -345,13 +356,14 @@ theorem isLower_translate_monomial_sub (h𝔰 : ∀ i, 0 < 𝔰 i) (h : Fin d �
       rw [heq]
       exact step a _ ihb
 
+-- `polyEquiv` sends a vector of one piece to the polynomial with those coefficients.
 theorem polyEquiv_of (h𝔰 : ∀ i, 0 < 𝔰 i) (α : natIndices) (x : PolyPiece 𝔰 α) :
     polyEquiv h𝔰 (DirectSum.of (PolyPiece 𝔰) α x) =
       ∑ k, x k • monomial (Finsupp.equivFunOnFinite.symm k.1) 1 :=
   toPoly_of α x
 
-theorem polyEquiv_symm_apply_eq_zero (h𝔰 : ∀ i, 0 < 𝔰 i) {n : ℕ} {q : MvPolynomial (Fin d) ℝ}
-    (hq : IsLower 𝔰 n q) (β : natIndices) (hβ : (n : ℝ) ≤ β) :
+private theorem polyEquiv_symm_apply_eq_zero (h𝔰 : ∀ i, 0 < 𝔰 i) {n : ℕ}
+    {q : MvPolynomial (Fin d) ℝ} (hq : IsLower 𝔰 n q) (β : natIndices) (hβ : (n : ℝ) ≤ β) :
     (polyEquiv h𝔰).symm q β = 0 := by
   rw [polyEquiv, LinearEquiv.symm_ofLinearMap, LinearEquiv.coe_ofLinearMap, ofPoly,
     LinearMap.comp_apply,
@@ -368,10 +380,10 @@ theorem polyEquiv_symm_apply_eq_zero (h𝔰 : ∀ i, 0 < 𝔰 i) {n : ℕ} {q : 
   have hlt' : (scaledDegree 𝔰 ⇑m : ℝ) < n := by exact_mod_cast hlt
   linarith
 
-theorem zero_mem_multiIndices (h𝔰 : ∀ i, 0 < 𝔰 i) : (0 : Fin d → ℕ) ∈ multiIndices 𝔰 0 :=
+private theorem zero_mem_multiIndices (h𝔰 : ∀ i, 0 < 𝔰 i) : (0 : Fin d → ℕ) ∈ multiIndices 𝔰 0 :=
   (mem_multiIndices h𝔰).2 (by simp [scaledDegree])
 
-theorem eq_zero_of_mem_multiIndices_zero (h𝔰 : ∀ i, 0 < 𝔰 i) {k : Fin d → ℕ}
+private theorem eq_zero_of_mem_multiIndices_zero (h𝔰 : ∀ i, 0 < 𝔰 i) {k : Fin d → ℕ}
     (hk : k ∈ multiIndices 𝔰 0) : k = 0 := by
   have hsum := (mem_multiIndices h𝔰).1 hk
   simp only [scaledDegree, Finset.sum_eq_zero_iff, Finset.mem_univ, true_implies,
@@ -379,6 +391,7 @@ theorem eq_zero_of_mem_multiIndices_zero (h𝔰 : ∀ i, 0 < 𝔰 i) {k : Fin d 
   funext i
   exact (hsum i).resolve_left (h𝔰 i).ne'
 
+-- `polyEquiv` sends the unit of the polynomial model space to the constant polynomial `1`.
 theorem polyEquiv_unit (h𝔰 : ∀ i, 0 < 𝔰 i) :
     polyEquiv h𝔰 (DirectSum.of (PolyPiece 𝔰) ⟨0, 0, Nat.cast_zero⟩ fun _ => 1) = 1 := by
   have h0 : (0 : Fin d → ℕ) ∈ multiIndices 𝔰 ⌊((⟨0, 0, Nat.cast_zero⟩ : natIndices) : ℝ)⌋₊ := by
@@ -401,8 +414,8 @@ $X^k = X_1^{k_1} \cdots X_d^{k_d}$. The polynomial regularity structure $(A, T, 
    coefficient vectors $(c_k)_{|k|_{\mathfrak{s}} = n}$ and normed by $\max_k |c_k|$, with unit
    $\mathbf{1} = X^0$;
 3. the structure group $G = \{\Gamma_h : h \in \mathbb{R}^d\}$, where $\Gamma_h$ is the
-   translation of the variables, $\Gamma_h P(X) = P(X + h)$, so that
-   $\Gamma_h X^k = (X + h)^k$.
+   translation of the variables: $\Gamma_h P(X) = P(X + h)$ for every polynomial $P$, and in
+   particular $\Gamma_h X^k = (X + h)^k$.
 
 The source fixes no norm on $T_n$; the one used here is the largest absolute value of the
 coefficients.
