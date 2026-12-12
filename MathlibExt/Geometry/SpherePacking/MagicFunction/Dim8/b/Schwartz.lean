@@ -69,12 +69,17 @@ noncomputable section
 
 open Complex Real Set MeasureTheory Filter
 
-/-- The `n`-th `x`-derivative integrand appearing in `J₆'`-type formulas. -/
+/-- For $f : \mathbb{R} \to \mathbb{C}$, $n \in \mathbb{N}$ and real $x$, the function
+$t \mapsto (-\pi t)^n\, i\, f(t)\, e^{-\pi x t}$: the $n$-th $x$-derivative of the integrand
+$i\,f(t)\,e^{-\pi x t}$ of $J_6'$-type integrals. -/
 @[expose] public def gN_J6_integrand (f : ℝ → ℂ) (n : ℕ) (x : ℝ) : ℝ → ℂ :=
   fun t : ℝ ↦ ((-Real.pi * t : ℂ) ^ n) *
     ((Complex.I : ℂ) * (f t * cexp ((x : ℂ) * (-Real.pi * t : ℂ))))
 
-/-- Integrability of `gN_J6_integrand` on `Ici 1` under an exponential bound on `f`. -/
+/-- Let $f : \mathbb{R} \to \mathbb{C}$ satisfy $\lvert f(t)\rvert \le C e^{-\pi t}$ for some $C$
+and all $t \ge 1$, let $n \in \mathbb{N}$ and $x > -1$, and suppose `gN_J6_integrand f n x` is a.e.
+strongly measurable on $[1, \infty)$. Then $t \mapsto (-\pi t)^n\, i\, f(t)\, e^{-\pi x t}$ is
+integrable on $[1, \infty)$. -/
 public lemma integrable_gN_J6 (f : ℝ → ℂ)
     (hBound : ∃ C : ℝ, ∀ t : ℝ, 1 ≤ t → ‖f t‖ ≤ C * Real.exp (-Real.pi * t))
     (n : ℕ) (x : ℝ) (hx : -1 < x)
@@ -188,7 +193,7 @@ private lemma J₆'_eq_G0 (x : ℝ) : RealIntegrals.J₆' x = G 0 x := by
   simpa [G, F, gN, SmoothIntegralIciOne.gN, g, RealIntegrals.J₆', mul_assoc, mul_left_comm,
     mul_comm] using congrArg (fun J : ℂ => (-2 : ℂ) * J) hint
 
-/-- Smoothness of `RealIntegrals.J₆'` on the open half-line `Ioi (-1)`. -/
+/-- The integral $J_6'$ (`RealIntegrals.J₆'`) is $C^\infty$ on the open half-line $(-1, \infty)$. -/
 public theorem contDiffOn_J₆'_Ioi_neg1 :
     ContDiffOn ℝ ∞ RealIntegrals.J₆' (Ioi (-1 : ℝ)) :=
   (by exact contDiffOn_const.mul (by simpa using
@@ -256,7 +261,9 @@ private lemma decay_J₆'_G_norm_bound (n : ℕ) {x : ℝ} (hx : 0 ≤ x) {Cψ :
           mul_le_mul_of_nonneg_left hFn (by positivity : (0 : ℝ) ≤ 2)
     _ = 2 * (∫ t, bound t ∂μIciOne) * Real.exp (-Real.pi * x) := by ring
 
-/-- Schwartz-type decay bounds for `RealIntegrals.J₆'` and its iterated derivatives on `0 ≤ x`. -/
+/-- Schwartz-type decay of the integral $J_6'$ (`RealIntegrals.J₆'`) on $[0, \infty)$: for all
+$k, n \in \mathbb{N}$ there is $C$ with $x^k\,\lVert D^n J_6'(x)\rVert \le C$ for all real
+$x \ge 0$, where $D^n$ is the $n$-th iterated Fréchet derivative. -/
 public theorem decay_J₆' : ∀ (k n : ℕ),
     ∃ C, ∀ x : ℝ, 0 ≤ x → ‖x‖ ^ k * ‖iteratedFDeriv ℝ n RealIntegrals.J₆' x‖ ≤ C := fun k n => by
   obtain ⟨B, hB⟩ :=
@@ -304,46 +311,59 @@ open MathlibExt.Geometry.SpherePacking.MagicFunction.Parametrisations
   MathlibExt.Geometry.SpherePacking.Integration.DifferentiationUnderIntegral
   MathlibExt.RadialSchwartz
 
-/-- Generic `(π * I) * z t` coefficient used by both `J₁'` and `J₅'`. -/
+/-- For $z : \mathbb{R} \to \mathbb{C}$, the function $t \mapsto \pi i\, z(t)$, the coefficient of
+$x$ in the exponent of the $J_1'$ and $J_5'$ integrands $i\,\psi(z(t))\,e^{\pi i x z(t)}$. -/
 @[expose] public def coeff (z : ℝ → ℂ) : ℝ → ℂ := fun t : ℝ ↦ ((π : ℂ) * Complex.I) * z t
 
-/-- Generic `I * ψ (z t)` integrand used by both `J₁'` and `J₅'`. -/
+/-- For $\psi : \mathbb{C} \to \mathbb{C}$ and $z : \mathbb{R} \to \mathbb{C}$, the function
+$t \mapsto i\,\psi(z(t))$, the factor of the $J_1'$ and $J_5'$ integrands that does not depend on
+$x$. -/
 @[expose] public def hf (ψ : ℂ → ℂ) (z : ℝ → ℂ) : ℝ → ℂ :=
   fun t : ℝ ↦ (Complex.I : ℂ) * ψ (z t)
 
-/-- The `n`-th `x`-derivative integrand for the `J₁'/J₅'` family. -/
+/-- For $\psi : \mathbb{C} \to \mathbb{C}$, $z : \mathbb{R} \to \mathbb{C}$, $n \in \mathbb{N}$ and
+real $x$, $t$, the value $(\pi i\, z(t))^n\, i\,\psi(z(t))\, e^{\pi i x z(t)}$: the $n$-th
+$x$-derivative of the integrand $i\,\psi(z(t))\,e^{\pi i x z(t)}$ of the $J_1'$/$J_5'$ family. -/
 @[expose] public def gN (ψ : ℂ → ℂ) (z : ℝ → ℂ) (n : ℕ) (x t : ℝ) : ℂ :=
   DifferentiationUnderIntegral.gN (coeff := coeff z) (hf := hf ψ z) n x t
 
-/-- The `n`-th derivative integral for the `J₁'/J₅'` family. -/
+/-- For $\psi : \mathbb{C} \to \mathbb{C}$, $z : \mathbb{R} \to \mathbb{C}$, $n \in \mathbb{N}$ and
+real $x$, the integral over $(0, 1)$ of
+$t \mapsto (\pi i\, z(t))^n\, i\,\psi(z(t))\, e^{\pi i x z(t)}$ (a Bochner integral, so $0$ when the
+integrand is not integrable). -/
 @[expose] public def I (ψ : ℂ → ℂ) (z : ℝ → ℂ) (n : ℕ) (x : ℝ) : ℂ :=
   ∫ t, gN ψ z n x t ∂μIoo01
 
-/-- If `‖z t‖ ≤ 2` for all `t`, then `‖coeff z t‖ ≤ 2π`. -/
+/-- If $\lvert z(t)\rvert \le 2$ for all real $t$, then $\lvert \pi i\, z(t)\rvert \le 2\pi$ for all
+real $t$. -/
 public lemma coeff_norm_le {z : ℝ → ℂ} (hnorm : ∀ t : ℝ, ‖z t‖ ≤ 2) (t : ℝ) :
     ‖coeff z t‖ ≤ 2 * π := by
   simpa [coeff, mul_assoc, abs_of_nonneg Real.pi_pos.le, mul_comm] using
     mul_le_mul_of_nonneg_left (hnorm t) Real.pi_pos.le
 
-/-- If `z` is continuous, then so is `coeff z`. -/
+/-- If $z : \mathbb{R} \to \mathbb{C}$ is continuous, then so is $t \mapsto \pi i\, z(t)$. -/
 public lemma continuous_coeff {z : ℝ → ℂ} (hz : Continuous z) : Continuous (coeff z) := by
   unfold coeff; fun_prop
 
-/-- If `t ↦ ψ (z t)` is continuous on `(0, 1)`, then so is `hf ψ z`. -/
+/-- If $t \mapsto \psi(z(t))$ is continuous on $(0, 1)$, then so is $t \mapsto i\,\psi(z(t))$. -/
 public lemma continuousOn_hf {ψ : ℂ → ℂ} {z : ℝ → ℂ}
     (hψz : ContinuousOn (fun t : ℝ => ψ (z t)) (Ioo (0 : ℝ) 1)) :
     ContinuousOn (hf ψ z) (Ioo (0 : ℝ) 1) := by
   exact continuousOn_const.mul hψz
 
-/-- A bound on `‖ψ (z t)‖` on `(0, 1)` is a bound on `‖hf ψ z t‖` there. -/
+/-- If $\lvert \psi(z(t))\rvert \le M$ for some $M$ and all $t \in (0, 1)$, then there is $M'$ with
+$\lvert i\,\psi(z(t))\rvert \le M'$ for all $t \in (0, 1)$. -/
 public lemma exists_bound_norm_hf {ψ : ℂ → ℂ} {z : ℝ → ℂ}
     (hBound : ∃ M, ∀ t ∈ Ioo (0 : ℝ) 1, ‖ψ (z t)‖ ≤ M) :
     ∃ M, ∀ t ∈ Ioo (0 : ℝ) 1, ‖hf ψ z t‖ ≤ M :=
   hBound.imp fun _ hM t ht => by simpa [hf] using hM t ht
 
-/-- Differentiation under the integral sign: if `t ↦ ψ (z t)` is continuous and bounded on
-`(0, 1)`, `z` is continuous and `‖z t‖ ≤ 2`, then `x ↦ I ψ z n x` has derivative
-`I ψ z (n + 1) x₀` at every `x₀`. -/
+/-- Differentiation under the integral sign: let $\psi : \mathbb{C} \to \mathbb{C}$ and
+$z : \mathbb{R} \to \mathbb{C}$, with $t \mapsto \psi(z(t))$ continuous and bounded on $(0, 1)$, $z$
+continuous and $\lvert z(t)\rvert \le 2$ for all real $t$. Write
+$I_n(x) = \int_{(0, 1)} (\pi i\, z(t))^n\, i\,\psi(z(t))\, e^{\pi i x z(t)}\,dt$ (`I ψ z n x`). Then
+for every $n \in \mathbb{N}$ and real $x_0$, $x \mapsto I_n(x)$ has derivative $I_{n+1}(x_0)$ at
+$x_0$. -/
 public lemma hasDerivAt_integral_gN {ψ : ℂ → ℂ} {z : ℝ → ℂ}
     (hψz : ContinuousOn (fun t : ℝ => ψ (z t)) (Ioo (0 : ℝ) 1)) (hz : Continuous z)
     (hBound : ∃ M, ∀ t ∈ Ioo (0 : ℝ) 1, ‖ψ (z t)‖ ≤ M) (hnorm : ∀ t : ℝ, ‖z t‖ ≤ 2)
@@ -387,7 +407,11 @@ lemma decay_norm_gN_bound {ψ : ℂ → ℂ} {z : ℝ → ℂ} (hnorm : ∀ t : 
         Real.exp (-2 * Real.pi * Real.sqrt x))
     (by positivity [hCψ0])
 
-/-- Smoothness packaging: if `f = c • (I 0)`, then `f` is `C^∞`. -/
+/-- Let $\psi : \mathbb{C} \to \mathbb{C}$ and $z : \mathbb{R} \to \mathbb{C}$, with
+$t \mapsto \psi(z(t))$ continuous and bounded on $(0, 1)$, $z$ continuous and
+$\lvert z(t)\rvert \le 2$ for all real $t$. If
+$f(x) = c \int_{(0, 1)} i\,\psi(z(t))\, e^{\pi i x z(t)}\,dt$ for all real $x$, with
+$c \in \mathbb{C}$, then $f : \mathbb{R} \to \mathbb{C}$ is $C^\infty$. -/
 public theorem contDiff_of_eq_I0_smul {ψ : ℂ → ℂ} {z : ℝ → ℂ} {c : ℂ} {f : ℝ → ℂ}
     (hψz : ContinuousOn (fun t : ℝ => ψ (z t)) (Ioo (0 : ℝ) 1)) (hz : Continuous z)
     (hBound : ∃ M, ∀ t ∈ Ioo (0 : ℝ) 1, ‖ψ (z t)‖ ≤ M) (hnorm : ∀ t : ℝ, ‖z t‖ ≤ 2)
@@ -397,8 +421,14 @@ public theorem contDiff_of_eq_I0_smul {ψ : ℂ → ℂ} {z : ℝ → ℂ} {c : 
   exact contDiff_const.mul (contDiff_of_hasDerivAt_succ (I := I ψ z) (fun n x => by
     simpa using hasDerivAt_integral_gN hψz hz hBound hnorm (n := n) (x₀ := x)))
 
-/-- Decay packaging: if `f = c • (I 0)`, then `f` has Schwartz-type polynomial-times-exponential
-decay on `0 ≤ x`. -/
+/-- Let $\psi : \mathbb{C} \to \mathbb{C}$ and $z : \mathbb{R} \to \mathbb{C}$, with
+$t \mapsto \psi(z(t))$ continuous and bounded on $(0, 1)$, $z$ continuous, $\lvert z(t)\rvert \le 2$
+for all real $t$, $\operatorname{Im} z(t) = t$ for $t \in (0, 1)$, and
+$\psi(z(t)) = \psi_S(i/t)\,(it)^2$ for $t \in (0, 1]$, with $\psi_S$ the function `ψS`. If
+$f(x) = c \int_{(0, 1)} i\,\psi(z(t))\, e^{\pi i x z(t)}\,dt$ for all real $x$, with
+$c \in \mathbb{C}$, then for all $k, n \in \mathbb{N}$ there is $C$ with
+$x^k\,\lVert D^n f(x)\rVert \le C$ for all real $x \ge 0$, where $D^n$ is the $n$-th iterated
+Fréchet derivative. -/
 public theorem decay_of_eq_I0_smul {ψ : ℂ → ℂ} {z : ℝ → ℂ} (c : ℂ) {f : ℝ → ℂ}
     (hψz : ContinuousOn (fun t : ℝ => ψ (z t)) (Ioo (0 : ℝ) 1)) (hz : Continuous z)
     (hBound : ∃ M, ∀ t ∈ Ioo (0 : ℝ) 1, ‖ψ (z t)‖ ≤ M) (hnorm : ∀ t : ℝ, ‖z t‖ ≤ 2)
@@ -462,7 +492,8 @@ open Matrix ModularGroup ModularForm MathlibExt.Geometry.SpherePacking.Integrati
   MathlibExt.Geometry.SpherePacking.Integration.DifferentiationUnderIntegral
   MathlibExt.RadialSchwartz
 
-/-- Modular rewrite for `ψT' (z₁' t)`, used to control the integrand near `t = 0`. -/
+/-- For $t \in (0, 1]$, $\psi_T'(-1 + it) = \psi_S(i/t)\,(it)^2$, where $-1 + it = z_1'(t)$ and
+$\psi_T'$ is the extension of $\psi_T$ to $\mathbb{C}$ by $0$ off $\mathbb{H}$. -/
 public lemma ψT'_z₁'_eq (t : ℝ) (ht : t ∈ Ioc (0 : ℝ) 1) :
     ψT' (z₁' t) = ψS.resToImagAxis (1 / t) * ((Complex.I : ℂ) * (t : ℂ)) ^ (2 : ℕ) := by
   have ht0 : 0 < t := ht.1; have hz_im : 0 < (z₁' t).im := im_z₁'_pos (t := t) ht
@@ -499,12 +530,14 @@ private lemma hfEq_J₁' : J₁' = fun x : ℝ ↦ (1 : ℂ) * SmoothJ15Common.I
     mul_assoc, mul_left_comm, mul_comm,
     intervalIntegral_eq_integral_uIoc, zero_le_one, uIoc_of_le, integral_Ioc_eq_integral_Ioo]
 
-/-- Smoothness of `J₁'` (the primed radial profile). -/
+/-- The integral $J_1'$ is $C^\infty$ on $\mathbb{R}$. -/
 @[fun_prop] public theorem contDiff_J₁' : ContDiff ℝ (⊤ : ℕ∞) J₁' :=
   SmoothJ15Common.contDiff_of_eq_I0_smul (ψ := ψT') (z := z₁') (c := (1 : ℂ))
     continuousOn_ψT'_z₁' continuous_z₁' exists_bound_norm_ψT'_z₁' norm_z₁'_le_two hfEq_J₁'
 
-/-- Schwartz-type decay bounds for `J₁'` and its iterated derivatives on `0 ≤ x`. -/
+/-- Schwartz-type decay of the integral $J_1'$ on $[0, \infty)$: for all $k, n \in \mathbb{N}$ there
+is $C$ with $x^k\,\lVert D^n J_1'(x)\rVert \le C$ for all real $x \ge 0$, where $D^n$ is the $n$-th
+iterated Fréchet derivative. -/
 public theorem decay_J₁' :
     ∀ (k n : ℕ), ∃ C, ∀ x : ℝ, 0 ≤ x → ‖x‖ ^ k * ‖iteratedFDeriv ℝ n J₁' x‖ ≤ C :=
   SmoothJ15Common.decay_of_eq_I0_smul (ψ := ψT') (z := z₁') (c := (1 : ℂ))
@@ -543,7 +576,8 @@ lemma continuousOn_ψI'_z₅' : ContinuousOn (fun t : ℝ => ψI' (z₅' t)) (Io
     MagicFunction.b.PsiBounds.continuous_ψI (z := fun t : Ioo (0 : ℝ) 1 => z₅' (t : ℝ))
     (continuous_z₅'.comp continuous_subtype_val) him (fun t => by simp [ψI', him t])
 
-/-- Modular rewrite for `ψI' (z₅' t)` in terms of `ψS.resToImagAxis (1 / t)`. -/
+/-- For $t \in (0, 1]$, $\psi_I'(it) = \psi_S(i/t)\,(it)^2$, where $it = z_5'(t)$ and $\psi_I'$ is
+the extension of $\psi_I$ to $\mathbb{C}$ by $0$ off $\mathbb{H}$. -/
 public lemma ψI'_z₅'_eq (t : ℝ) (ht : t ∈ Ioc (0 : ℝ) 1) :
     ψI' (z₅' t) = ψS.resToImagAxis (1 / t) * ((Complex.I : ℂ) * (t : ℂ)) ^ (2 : ℕ) := by
   have ht0 : 0 < t := ht.1
@@ -590,13 +624,15 @@ private lemma hfEq_J₅' : J₅' = fun x : ℝ ↦ (-2 : ℂ) * SmoothJ15Common.
     intervalIntegral_eq_integral_uIoc, zero_le_one, uIoc_of_le, integral_Ioc_eq_integral_Ioo,
     mul_assoc, mul_left_comm, mul_comm]
 
-/-- Smoothness of `J₅'`. -/
+/-- The integral $J_5'$ is $C^\infty$ on $\mathbb{R}$. -/
 @[fun_prop] public theorem contDiff_J₅' : ContDiff ℝ (⊤ : ℕ∞) J₅' :=
   SmoothJ15Common.contDiff_of_eq_I0_smul (ψ := ψI') (z := z₅') (c := (-2 : ℂ))
     continuousOn_ψI'_z₅' continuous_z₅' exists_bound_norm_ψI'_z₅'
     (fun t => (norm_z₅'_le_one t).trans (by norm_num)) hfEq_J₅'
 
-/-- Schwartz-type decay bounds for `J₅'` and its iterated derivatives on `0 ≤ x`. -/
+/-- Schwartz-type decay of the integral $J_5'$ on $[0, \infty)$: for all $k, n \in \mathbb{N}$ there
+is $C$ with $x^k\,\lVert D^n J_5'(x)\rVert \le C$ for all real $x \ge 0$, where $D^n$ is the $n$-th
+iterated Fréchet derivative. -/
 public theorem decay_J₅' :
     ∀ (k n : ℕ), ∃ C, ∀ x : ℝ, 0 ≤ x → ‖x‖ ^ k * ‖iteratedFDeriv ℝ n J₅' x‖ ≤ C :=
   SmoothJ15Common.decay_of_eq_I0_smul (ψ := ψI') (z := z₅') (c := (-2 : ℂ))
@@ -620,11 +656,15 @@ open MathlibExt.Geometry.SpherePacking.Integration.DifferentiationUnderIntegral
 
 variable {coeff hf : ℝ → ℂ}
 
-/-- The basic family of interval integrals, with the `n`-th derivative integrand `gN n`. -/
+/-- For functions $c, h : \mathbb{R} \to \mathbb{C}$ (the implicit arguments `coeff` and `hf`),
+$n \in \mathbb{N}$ and real $x$, the interval integral $\int_0^1 c(t)^n\, h(t)\, e^{x\,c(t)}\,dt$
+(which is $0$ when the integrand is not integrable). -/
 @[expose] public def I (n : ℕ) (x : ℝ) : ℂ :=
   ∫ t in (0 : ℝ)..1, gN (coeff := coeff) (hf := hf) n x t
 
-/-- Smoothness of `x ↦ I 0 x` under the hypotheses needed for dominated differentiation. -/
+/-- If $c, h : \mathbb{R} \to \mathbb{C}$ are continuous, $\lvert h(t)\rvert \le M$ for some $M$ and
+all $t \in (0, 1]$, and $\lvert c(t)\rvert \le 2\pi$ for all real $t$, then
+$x \mapsto \int_0^1 h(t)\, e^{x\,c(t)}\,dt$ is $C^\infty$ on $\mathbb{R}$. -/
 public theorem contDiff_integral
     (continuous_hf : Continuous hf)
     (continuous_coeff : Continuous coeff)
@@ -671,7 +711,11 @@ private lemma norm_I_le_of_coeff_re
         simpa [mul_assoc, Complex.norm_exp, Complex.mul_re, coeff_re t, mul_comm] using
           mul_le_mul_of_nonneg_right hmul (norm_nonneg (cexp ((x : ℂ) * coeff t)))
 
-/-- One-sided decay for `I 0 x`, specialized when `Re (coeff t) = -π` for all `t`. -/
+/-- Let $c, h : \mathbb{R} \to \mathbb{C}$ be continuous, with $\lvert h(t)\rvert \le M$ for some
+$M$ and all $t \in (0, 1]$, $\lvert c(t)\rvert \le 2\pi$ and $\operatorname{Re} c(t) = -\pi$ for all
+real $t$. Then $f(x) = \int_0^1 h(t)\, e^{x\,c(t)}\,dt$ satisfies: for all $k, n \in \mathbb{N}$
+there is $C$ with $x^k\,\lVert D^n f(x)\rVert \le C$ for all real $x \ge 0$, where $D^n$ is the
+$n$-th iterated Fréchet derivative. -/
 public theorem decay_integral_of_coeff_re (continuous_hf : Continuous hf)
     (continuous_coeff : Continuous coeff)
     (exists_bound_norm_h : ∃ M, ∀ t ∈ (Ι (0 : ℝ) 1), ‖hf t‖ ≤ M)
@@ -706,7 +750,8 @@ open Complex Real Set MeasureTheory Filter intervalIntegral
 open MathlibExt.Geometry.SpherePacking.MagicFunction.b.PsiBounds
     MathlibExt.RadialSchwartz
 
-/-- The coefficient function `t ↦ (π * I) * z t` used for smooth integral kernels. -/
+/-- For $z : \mathbb{R} \to \mathbb{C}$, the function $t \mapsto \pi i\, z(t)$, the coefficient of
+$x$ in the exponent of the $J_2'$ and $J_4'$ integrands. -/
 @[expose] public def coeff (z : ℝ → ℂ) : ℝ → ℂ := fun t : ℝ ↦ ((π : ℂ) * I) * z t
 
 private lemma continuous_ψT'_comp {z : ℝ → ℂ} (hz : Continuous z) (him : ∀ t : ℝ, 0 < (z t).im) :
@@ -715,7 +760,8 @@ private lemma continuous_ψT'_comp {z : ℝ → ℂ} (hz : Continuous z) (him : 
     (ψT := ψT) (ψT' := ψT') (MagicFunction.b.PsiBounds.continuous_ψT)
     (z := z) hz him (fun t => by simp [ψT', him t])
 
-/-- If `‖z t‖ ≤ 2` for all `t`, then `‖coeff z t‖ ≤ 2π`. -/
+/-- If $\lvert z(t)\rvert \le 2$ for all real $t$, then $\lvert \pi i\, z(t)\rvert \le 2\pi$ for all
+real $t$. -/
 public lemma coeff_norm_le {z : ℝ → ℂ} (hnorm : ∀ t : ℝ, ‖z t‖ ≤ 2) (t : ℝ) :
     ‖coeff z t‖ ≤ 2 * π := by
   simpa [coeff, mul_assoc, abs_of_nonneg Real.pi_pos.le, mul_comm] using
@@ -727,7 +773,10 @@ private lemma exists_bound_norm_hf_mul {z : ℝ → ℂ} (c : ℂ) (hz : Continu
   simpa using Integration.exists_bound_norm_uIoc_zero_one_of_continuous
     (f := fun t : ℝ => c * ψT' (z t)) (continuous_const.mul (continuous_ψT'_comp (z := z) hz him))
 
-/-- `ContDiff` for a function defined as `SmoothIntegralCommon.I` with `coeff t = (π * I) * z t`. -/
+/-- Let $z : \mathbb{R} \to \mathbb{C}$ be continuous with $\operatorname{Im} z(t) > 0$ and
+$\lvert z(t)\rvert \le 2$ for all real $t$, and $c \in \mathbb{C}$. If
+$f(x) = \int_0^1 c\,\psi_T'(z(t))\, e^{\pi i x z(t)}\,dt$ for all real $x$, then
+$f : \mathbb{R} \to \mathbb{C}$ is $C^\infty$. -/
 public theorem contDiff_of_eq_I0_mul {z : ℝ → ℂ} {c : ℂ} {f : ℝ → ℂ}
     (hfEq :
       ∀ x : ℝ,
@@ -743,7 +792,11 @@ public theorem contDiff_of_eq_I0_mul {z : ℝ → ℂ} {c : ℂ} {f : ℝ → �
       (continuous_const.mul hz)
       (exists_bound_norm_hf_mul (z := z) (c := c) hz him) (coeff_norm_le (z := z) hnorm))
 
-/-- Polynomial decay bounds for iterated derivatives of `f`, assuming `im (z t) = 1`. -/
+/-- Let $z : \mathbb{R} \to \mathbb{C}$ be continuous with $\operatorname{Im} z(t) > 0$,
+$\lvert z(t)\rvert \le 2$ and $\operatorname{Im} z(t) = 1$ for all real $t$, and $c \in \mathbb{C}$.
+If $f(x) = \int_0^1 c\,\psi_T'(z(t))\, e^{\pi i x z(t)}\,dt$ for all real $x$, then for all
+$k, n \in \mathbb{N}$ there is $C$ with $x^k\,\lVert D^n f(x)\rVert \le C$ for all real $x \ge 0$,
+where $D^n$ is the $n$-th iterated Fréchet derivative. -/
 public theorem decay_of_eq_I0_of_coeff_re_mul {z : ℝ → ℂ} {c : ℂ} {f : ℝ → ℂ}
     (hfEq :
       ∀ x : ℝ,
@@ -780,12 +833,14 @@ private lemma hfEq_J₂' (x : ℝ) :
     MathlibExt.Geometry.SpherePacking.Integration.DifferentiationUnderIntegral.gN,
     Integration.DifferentiationUnderIntegral.g, mul_assoc, mul_left_comm, mul_comm]
 
-/-- Smoothness of `J₂'` (the primed radial profile used to define the Schwartz kernel `J₂`). -/
+/-- The integral $J_2'$ is $C^\infty$ on $\mathbb{R}$. -/
 @[fun_prop] public theorem contDiff_J₂' : ContDiff ℝ (⊤ : ℕ∞) J₂' :=
   SmoothJ24Common.contDiff_of_eq_I0_mul (z := z₂') (c := (1 : ℂ)) hfEq_J₂'
     continuous_z₂' (fun t => by simp) norm_z₂'_le_two
 
-/-- Schwartz-type decay bounds for `J₂'` and its iterated derivatives on `0 ≤ x`. -/
+/-- Schwartz-type decay of the integral $J_2'$ on $[0, \infty)$: for all $k, n \in \mathbb{N}$ there
+is $C$ with $x^k\,\lVert D^n J_2'(x)\rVert \le C$ for all real $x \ge 0$, where $D^n$ is the $n$-th
+iterated Fréchet derivative. -/
 public theorem decay_J₂' :
     ∀ (k n : ℕ), ∃ C, ∀ x : ℝ, 0 ≤ x → ‖x‖ ^ k * ‖iteratedFDeriv ℝ n J₂' x‖ ≤ C :=
   SmoothJ24Common.decay_of_eq_I0_of_coeff_re_mul (z := z₂') (c := (1 : ℂ)) hfEq_J₂'
@@ -809,12 +864,14 @@ private lemma hfEq_J₄' (x : ℝ) :
     MathlibExt.Geometry.SpherePacking.Integration.DifferentiationUnderIntegral.gN,
     Integration.DifferentiationUnderIntegral.g, mul_assoc, mul_left_comm, mul_comm]
 
-/-- Smoothness of `J₄'` (the primed radial profile). -/
+/-- The integral $J_4'$ is $C^\infty$ on $\mathbb{R}$. -/
 @[fun_prop] public theorem contDiff_J₄' : ContDiff ℝ (⊤ : ℕ∞) J₄' :=
   SmoothJ24Common.contDiff_of_eq_I0_mul (z := z₄') (c := (-1 : ℂ)) hfEq_J₄'
     continuous_z₄' (fun t => by simp) norm_z₄'_le_two
 
-/-- Schwartz-type decay bounds for `J₄'` and its iterated derivatives on `0 ≤ x`. -/
+/-- Schwartz-type decay of the integral $J_4'$ on $[0, \infty)$: for all $k, n \in \mathbb{N}$ there
+is $C$ with $x^k\,\lVert D^n J_4'(x)\rVert \le C$ for all real $x \ge 0$, where $D^n$ is the $n$-th
+iterated Fréchet derivative. -/
 public theorem decay_J₄' :
     ∀ (k n : ℕ), ∃ C, ∀ x : ℝ, 0 ≤ x → ‖x‖ ^ k * ‖iteratedFDeriv ℝ n J₄' x‖ ≤ C :=
   SmoothJ24Common.decay_of_eq_I0_of_coeff_re_mul (z := z₄') (c := (-1 : ℂ)) hfEq_J₄'
@@ -831,7 +888,9 @@ open MathlibExt.Geometry.SpherePacking.MagicFunction.Parametrisations
       MathlibExt.RadialSchwartz
 open Matrix ModularGroup ModularForm
 
-/-- Compatibility of `ψT'` and `ψI'` along the parametrisations `z₃'`/`z₅'`. -/
+/-- For $t \in [0, 1]$, $\psi_T'(1 + it) = \psi_I'(it)$, that is,
+$\psi_T'(z_3'(t)) = \psi_I'(z_5'(t))$, where $\psi_T'$ and $\psi_I'$ are the extensions of $\psi_T$
+and $\psi_I$ to $\mathbb{C}$ by $0$ off $\mathbb{H}$ (at $t = 0$ both sides are $0$). -/
 public lemma ψT'_z₃'_eq_ψI'_z₅' (t : ℝ) (ht : t ∈ Icc (0 : ℝ) 1) :
     ψT' (z₃' t) = ψI' (z₅' t) := by
   simpa using MagicFunction.b.PsiParamRelations.ψT'_z₃'_eq_ψI'_z₅' (t := t) ht
@@ -877,7 +936,7 @@ lemma J₃'_eq (x : ℝ) :
     J₃' x = ((-1 / 2 : ℂ) * J₅' x) * cexp (π * (Complex.I : ℂ) * x) := by simpa [hK] using hJ3
     _ = (-1 / 2 : ℂ) * cexp ((π : ℂ) * Complex.I * (x : ℂ)) * J₅' x := by ring_nf
 
-/-- Smoothness of `J₃'`. -/
+/-- The integral $J_3'$ is $C^\infty$ on $\mathbb{R}$. -/
 @[fun_prop] public theorem contDiff_J₃' : ContDiff ℝ (⊤ : ℕ∞) J₃' := by
   have hExp : ContDiff ℝ (⊤ : ℕ∞) (fun x : ℝ ↦ cexp ((π : ℂ) * Complex.I * (x : ℂ))) :=
     ((contDiff_const.mul contDiff_const).mul ofRealCLM.contDiff).cexp
@@ -889,7 +948,9 @@ lemma J₃'_eq (x : ℝ) :
       simpa [mul_assoc, mul_left_comm, mul_comm] using (J₃'_eq (x := x)).symm
   simpa [hEq] using hmul
 
-/-- Schwartz-type decay bounds for `J₃'` and its iterated derivatives on `0 ≤ x`. -/
+/-- Schwartz-type decay of the integral $J_3'$ on $[0, \infty)$: for all $k, n \in \mathbb{N}$ there
+is $C$ with $x^k\,\lVert D^n J_3'(x)\rVert \le C$ for all real $x \ge 0$, where $D^n$ is the $n$-th
+iterated Fréchet derivative. -/
 public theorem decay_J₃' :
     ∀ (k n : ℕ), ∃ C, ∀ x : ℝ, 0 ≤ x → ‖x‖ ^ k * ‖iteratedFDeriv ℝ n J₃' x‖ ≤ C := fun k n => by
   let f : ℝ → ℂ := fun x ↦ (-1 / 2 : ℂ) • cexp ((x : ℂ) * ((Real.pi : ℂ) * Complex.I))
@@ -915,19 +976,34 @@ open MathlibExt.Geometry.SpherePacking.MagicFunction
   MathlibExt.Geometry.SpherePacking.MagicFunction.b.RealIntegrals
 open Set Complex Real SchwartzMap MathlibExt.RadialSchwartz
 
-/-- The Schwartz function on `ℝ` that agrees with the radial integral `J₁'` on `[0, ∞)`. -/
+/-- The Schwartz function $r \mapsto \chi(r)\,J_1'(r)$ on $\mathbb{R}$, where $J_1'$ is the integral
+`RealIntegrals.J₁'` and $\chi$ is the smooth cutoff `cutoffC`, $\chi(r) = \sigma(2r + 1)$ with
+Mathlib's `Real.smoothTransition` $\sigma$, so that $\chi(r) = 0$ for $r \le -1/2$ and $\chi(r) = 1$
+for $r \ge 0$; it agrees with $J_1'$ on $[0, \infty)$. -/
 public def J₁' : 𝓢(ℝ, ℂ) := MathlibExt.RadialSchwartz.fCutSchwartz (f := RealIntegrals.J₁')
   MagicFunction.b.Schwartz.J1Smooth.contDiff_J₁' MagicFunction.b.Schwartz.J1Smooth.decay_J₁'
-/-- The Schwartz function on `ℝ` that agrees with the radial integral `J₂'` on `[0, ∞)`. -/
+/-- The Schwartz function $r \mapsto \chi(r)\,J_2'(r)$ on $\mathbb{R}$, where $J_2'$ is the integral
+`RealIntegrals.J₂'` and $\chi$ is the smooth cutoff `cutoffC`, $\chi(r) = \sigma(2r + 1)$ with
+Mathlib's `Real.smoothTransition` $\sigma$, so that $\chi(r) = 0$ for $r \le -1/2$ and $\chi(r) = 1$
+for $r \ge 0$; it agrees with $J_2'$ on $[0, \infty)$. -/
 public def J₂' : 𝓢(ℝ, ℂ) := MathlibExt.RadialSchwartz.fCutSchwartz (f := RealIntegrals.J₂')
   MagicFunction.b.Schwartz.J2Smooth.contDiff_J₂' MagicFunction.b.Schwartz.J2Smooth.decay_J₂'
-/-- The Schwartz function on `ℝ` that agrees with the radial integral `J₃'` on `[0, ∞)`. -/
+/-- The Schwartz function $r \mapsto \chi(r)\,J_3'(r)$ on $\mathbb{R}$, where $J_3'$ is the integral
+`RealIntegrals.J₃'` and $\chi$ is the smooth cutoff `cutoffC`, $\chi(r) = \sigma(2r + 1)$ with
+Mathlib's `Real.smoothTransition` $\sigma$, so that $\chi(r) = 0$ for $r \le -1/2$ and $\chi(r) = 1$
+for $r \ge 0$; it agrees with $J_3'$ on $[0, \infty)$. -/
 public def J₃' : 𝓢(ℝ, ℂ) := MathlibExt.RadialSchwartz.fCutSchwartz (f := RealIntegrals.J₃')
   MagicFunction.b.Schwartz.J3Smooth.contDiff_J₃' MagicFunction.b.Schwartz.J3Smooth.decay_J₃'
-/-- The Schwartz function on `ℝ` that agrees with the radial integral `J₄'` on `[0, ∞)`. -/
+/-- The Schwartz function $r \mapsto \chi(r)\,J_4'(r)$ on $\mathbb{R}$, where $J_4'$ is the integral
+`RealIntegrals.J₄'` and $\chi$ is the smooth cutoff `cutoffC`, $\chi(r) = \sigma(2r + 1)$ with
+Mathlib's `Real.smoothTransition` $\sigma$, so that $\chi(r) = 0$ for $r \le -1/2$ and $\chi(r) = 1$
+for $r \ge 0$; it agrees with $J_4'$ on $[0, \infty)$. -/
 public def J₄' : 𝓢(ℝ, ℂ) := MathlibExt.RadialSchwartz.fCutSchwartz (f := RealIntegrals.J₄')
   MagicFunction.b.Schwartz.J4Smooth.contDiff_J₄' MagicFunction.b.Schwartz.J4Smooth.decay_J₄'
-/-- The Schwartz function on `ℝ` that agrees with the radial integral `J₅'` on `[0, ∞)`. -/
+/-- The Schwartz function $r \mapsto \chi(r)\,J_5'(r)$ on $\mathbb{R}$, where $J_5'$ is the integral
+`RealIntegrals.J₅'` and $\chi$ is the smooth cutoff `cutoffC`, $\chi(r) = \sigma(2r + 1)$ with
+Mathlib's `Real.smoothTransition` $\sigma$, so that $\chi(r) = 0$ for $r \le -1/2$ and $\chi(r) = 1$
+for $r \ge 0$; it agrees with $J_5'$ on $[0, \infty)$. -/
 public def J₅' : 𝓢(ℝ, ℂ) := MathlibExt.RadialSchwartz.fCutSchwartz (f := RealIntegrals.J₅')
   MagicFunction.b.Schwartz.J5Smooth.contDiff_J₅' MagicFunction.b.Schwartz.J5Smooth.decay_J₅'
 
@@ -936,7 +1012,10 @@ private theorem J₆'_smooth_aux :
   simpa using (MathlibExt.RadialSchwartz.contDiff_cutoffC_mul_of_contDiffOn_Ioi_neg1
     (f := RealIntegrals.J₆') MagicFunction.b.Schwartz.J6Smooth.contDiffOn_J₆'_Ioi_neg1)
 
-/-- 1-D Schwartz function from the primed radial integral `J₆'`. -/
+/-- The Schwartz function $r \mapsto \chi(r)\,J_6'(r)$ on $\mathbb{R}$, where $J_6'$ is the integral
+`RealIntegrals.J₆'` and $\chi$ is the smooth cutoff `cutoffC`, $\chi(r) = \sigma(2r + 1)$ with
+Mathlib's `Real.smoothTransition` $\sigma$, so that $\chi(r) = 0$ for $r \le -1/2$ and $\chi(r) = 1$
+for $r \ge 0$; it agrees with $J_6'$ on $[0, \infty)$. -/
 public def J₆' : 𝓢(ℝ, ℂ) where
   toFun := MathlibExt.RadialSchwartz.fCut MagicFunction.b.RealIntegrals.J₆'
   smooth' := J₆'_smooth_aux
@@ -945,46 +1024,58 @@ public def J₆' : 𝓢(ℝ, ℂ) where
       (f := MagicFunction.b.RealIntegrals.J₆') (hg_smooth := J₆'_smooth_aux)
       MagicFunction.b.Schwartz.J6Smooth.decay_J₆')
 
-/-- The Schwartz function `x ↦ J₁' (‖x‖ ^ 2)` on `ℝ⁸`. -/
+/-- The Schwartz function $x \mapsto J_1'(\lVert x\rVert^2)$ on $\mathbb{R}^8$, where $J_1'$ is the
+Schwartz function `SchwartzIntegrals.J₁'`; it equals the integral `RealIntegrals.J₁'` at
+$\lVert x\rVert^2$. -/
 @[expose] public def J₁ : 𝓢(EuclideanSpace ℝ (Fin 8), ℂ) :=
   schwartzMap_multidimensional_of_schwartzMap_real _ J₁'
-/-- The Schwartz function `x ↦ J₂' (‖x‖ ^ 2)` on `ℝ⁸`. -/
+/-- The Schwartz function $x \mapsto J_2'(\lVert x\rVert^2)$ on $\mathbb{R}^8$, where $J_2'$ is the
+Schwartz function `SchwartzIntegrals.J₂'`; it equals the integral `RealIntegrals.J₂'` at
+$\lVert x\rVert^2$. -/
 @[expose] public def J₂ : 𝓢(EuclideanSpace ℝ (Fin 8), ℂ) :=
   schwartzMap_multidimensional_of_schwartzMap_real _ J₂'
-/-- The Schwartz function `x ↦ J₃' (‖x‖ ^ 2)` on `ℝ⁸`. -/
+/-- The Schwartz function $x \mapsto J_3'(\lVert x\rVert^2)$ on $\mathbb{R}^8$, where $J_3'$ is the
+Schwartz function `SchwartzIntegrals.J₃'`; it equals the integral `RealIntegrals.J₃'` at
+$\lVert x\rVert^2$. -/
 @[expose] public def J₃ : 𝓢(EuclideanSpace ℝ (Fin 8), ℂ) :=
   schwartzMap_multidimensional_of_schwartzMap_real _ J₃'
-/-- The Schwartz function `x ↦ J₄' (‖x‖ ^ 2)` on `ℝ⁸`. -/
+/-- The Schwartz function $x \mapsto J_4'(\lVert x\rVert^2)$ on $\mathbb{R}^8$, where $J_4'$ is the
+Schwartz function `SchwartzIntegrals.J₄'`; it equals the integral `RealIntegrals.J₄'` at
+$\lVert x\rVert^2$. -/
 @[expose] public def J₄ : 𝓢(EuclideanSpace ℝ (Fin 8), ℂ) :=
   schwartzMap_multidimensional_of_schwartzMap_real _ J₄'
-/-- The Schwartz function `x ↦ J₅' (‖x‖ ^ 2)` on `ℝ⁸`. -/
+/-- The Schwartz function $x \mapsto J_5'(\lVert x\rVert^2)$ on $\mathbb{R}^8$, where $J_5'$ is the
+Schwartz function `SchwartzIntegrals.J₅'`; it equals the integral `RealIntegrals.J₅'` at
+$\lVert x\rVert^2$. -/
 @[expose] public def J₅ : 𝓢(EuclideanSpace ℝ (Fin 8), ℂ) :=
   schwartzMap_multidimensional_of_schwartzMap_real _ J₅'
-/-- The Schwartz function `x ↦ J₆' (‖x‖ ^ 2)` on `ℝ⁸`. -/
+/-- The Schwartz function $x \mapsto J_6'(\lVert x\rVert^2)$ on $\mathbb{R}^8$, where $J_6'$ is the
+Schwartz function `SchwartzIntegrals.J₆'`; it equals the integral `RealIntegrals.J₆'` at
+$\lVert x\rVert^2$. -/
 @[expose] public def J₆ : 𝓢(EuclideanSpace ℝ (Fin 8), ℂ) :=
   schwartzMap_multidimensional_of_schwartzMap_real _ J₆'
 
-/-- On `[0, ∞)` the Schwartz function `J₁'` equals the radial integral
+/-- For real $r \ge 0$, the Schwartz function `J₁'` takes the value $J_1'(r)$ of the integral
 `RealIntegrals.J₁'`. -/
 @[simp] public lemma J₁'_apply_of_nonneg (r : ℝ) (hr : 0 ≤ r) :
     (J₁' : ℝ → ℂ) r = RealIntegrals.J₁' r := fCut_apply_of_nonneg _ hr
-/-- On `[0, ∞)` the Schwartz function `J₂'` equals the radial integral
+/-- For real $r \ge 0$, the Schwartz function `J₂'` takes the value $J_2'(r)$ of the integral
 `RealIntegrals.J₂'`. -/
 @[simp] public lemma J₂'_apply_of_nonneg (r : ℝ) (hr : 0 ≤ r) :
     (J₂' : ℝ → ℂ) r = RealIntegrals.J₂' r := fCut_apply_of_nonneg _ hr
-/-- On `[0, ∞)` the Schwartz function `J₃'` equals the radial integral
+/-- For real $r \ge 0$, the Schwartz function `J₃'` takes the value $J_3'(r)$ of the integral
 `RealIntegrals.J₃'`. -/
 @[simp] public lemma J₃'_apply_of_nonneg (r : ℝ) (hr : 0 ≤ r) :
     (J₃' : ℝ → ℂ) r = RealIntegrals.J₃' r := fCut_apply_of_nonneg _ hr
-/-- On `[0, ∞)` the Schwartz function `J₄'` equals the radial integral
+/-- For real $r \ge 0$, the Schwartz function `J₄'` takes the value $J_4'(r)$ of the integral
 `RealIntegrals.J₄'`. -/
 @[simp] public lemma J₄'_apply_of_nonneg (r : ℝ) (hr : 0 ≤ r) :
     (J₄' : ℝ → ℂ) r = RealIntegrals.J₄' r := fCut_apply_of_nonneg _ hr
-/-- On `[0, ∞)` the Schwartz function `J₅'` equals the radial integral
+/-- For real $r \ge 0$, the Schwartz function `J₅'` takes the value $J_5'(r)$ of the integral
 `RealIntegrals.J₅'`. -/
 @[simp] public lemma J₅'_apply_of_nonneg (r : ℝ) (hr : 0 ≤ r) :
     (J₅' : ℝ → ℂ) r = RealIntegrals.J₅' r := fCut_apply_of_nonneg _ hr
-/-- On `[0, ∞)` the Schwartz function `J₆'` equals the radial integral
+/-- For real $r \ge 0$, the Schwartz function `J₆'` takes the value $J_6'(r)$ of the integral
 `RealIntegrals.J₆'`. -/
 @[simp] public lemma J₆'_apply_of_nonneg (r : ℝ) (hr : 0 ≤ r) :
     (J₆' : ℝ → ℂ) r = RealIntegrals.J₆' r := fCut_apply_of_nonneg _ hr
@@ -995,11 +1086,15 @@ namespace MathlibExt.Geometry.SpherePacking.MagicFunction.FourierEigenfunctions
 open SchwartzMap MathlibExt.RadialSchwartz
   MathlibExt.Geometry.SpherePacking.MagicFunction.b.SchwartzIntegrals
 
-/-- The radial profile `J₁' + ⋯ + J₆'` of the `-1` Fourier eigenfunction `b` [Via, (52)]. -/
+/-- The Schwartz function $J_1' + J_2' + J_3' + J_4' + J_5' + J_6'$ on $\mathbb{R}$ (the Schwartz
+functions `SchwartzIntegrals.J₁'`, …, `SchwartzIntegrals.J₆'`), the radial profile of the $-1$
+Fourier eigenfunction $b$ [Via, (52)]; on $[0, \infty)$ it agrees with the sum of the integrals
+`RealIntegrals.J₁'`, …, `RealIntegrals.J₆'`. -/
 @[expose] public def b' : 𝓢(ℝ, ℂ) :=
   J₁' + J₂' + J₃' + J₄' + J₅' + J₆'
 
-/-- The `-1` Fourier eigenfunction `b` of [Via, (52)], as a radial Schwartz function on `ℝ⁸`. -/
+/-- The $-1$ Fourier eigenfunction $b$ of [Via, (52)], as a radial Schwartz function on
+$\mathbb{R}^8$: $b(x) = b'(\lVert x\rVert^2)$ with $b'$ the Schwartz function `b'`. -/
 @[expose] public def b : 𝓢(EuclideanSpace ℝ (Fin 8), ℂ) :=
   schwartzMap_multidimensional_of_schwartzMap_real (EuclideanSpace ℝ (Fin 8)) b'
 
@@ -1229,7 +1324,7 @@ namespace MathlibExt.Geometry.SpherePacking.MagicFunction.b.SpecialValues
 
 open MathlibExt.Geometry.SpherePacking.MagicFunction.FourierEigenfunctions
 
-/-- The magic function `b` vanishes at the origin [Via, Proposition 8, (61)]. -/
+/-- The magic function $b$ vanishes at the origin: $b(0) = 0$ [Via, Proposition 8, (61)]. -/
 public theorem b_zero : b 0 = 0 := by
   simpa using MagicFunction.b.SpecialValuesProof.b_zero
 

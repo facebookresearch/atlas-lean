@@ -85,8 +85,13 @@ local notation "ℝ⁸" => EuclideanSpace ℝ (Fin 8)
 
 section Zero
 
-/-- A second-order finite difference identity for `φ₀` obtained from its modular transformation
-under `S`, together with periodicity. -/
+/-- For $z \in \mathbb{H}$,
+
+$$\varphi_0(-1/(z+1))\,(z+1)^2 - 2\,\varphi_0(-1/z)\,z^2
+  + \varphi_0(-1/(z-1))\,(z-1)^2 = 2\,\varphi_0(z),$$
+
+where $\varphi_0 = (E_2 E_4 - E_6)^2/\Delta$. Lean writes $-1/w$ as $S w$ for the generator $S$
+of $\mathrm{SL}(2, \mathbb{Z})$, and $z \pm 1$ as the translates of $z$ by $\pm 1$. -/
 public theorem φ₀_finite_difference (z : ℍ) :
     φ₀ (S • ((1 : ℝ) +ᵥ z)) * (((1 : ℝ) +ᵥ z : ℍ) : ℂ) ^ (2 : ℕ)
       - 2 * (φ₀ (S • z) * (z : ℂ) ^ (2 : ℕ))
@@ -204,7 +209,8 @@ lemma f0_norm_bound_on_strip :
 private lemma vadd_one_eq (z : ℂ) (hz : 0 < z.im) (hz1 : 0 < (z + 1).im) :
     ((1 : ℝ) +ᵥ (⟨z, hz⟩ : ℍ) : ℍ) = ⟨z + 1, hz1⟩ := by ext1; simp [add_comm]
 
-/-- Periodicity of `φ₀''` under translation by `1`. -/
+/-- For $z \in \mathbb{C}$ with $\operatorname{Im} z > 0$, $\varphi_0''(z + 1) = \varphi_0''(z)$,
+where $\varphi_0''$ is $\varphi_0$ extended by $0$ off $\mathbb{H}$ (`φ₀''`). -/
 public lemma φ₀''_add_one (z : ℂ) (hz : 0 < z.im) : φ₀'' (z + 1) = φ₀'' z := by
   rw [φ₀''_def (z := z + 1) (by simpa using hz), φ₀''_def (z := z) hz,
     ← vadd_one_eq z hz (by simpa using hz), φ₀_periodic]
@@ -516,7 +522,8 @@ private lemma hI246_eq :
 
 end StripContour
 
-/-- The special value at the origin: `a 0 = -8640 * I / π` [Via, Proposition 4, (41)]. -/
+/-- The value of the function $a$ (`FourierEigenfunctions.a`) at the origin of $\mathbb{R}^8$:
+$a(0) = -8640\,i/\pi$ [Via, Proposition 4, (41)]. -/
 public theorem a_zero :
     FourierEigenfunctions.a (0 : ℝ⁸) = -8640 * Complex.I / π := by
   have h135 : (I₁' (0 : ℝ) + I₃' 0 + I₅' 0 : ℂ) = 0 := by

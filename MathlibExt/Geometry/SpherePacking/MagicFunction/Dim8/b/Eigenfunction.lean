@@ -66,10 +66,16 @@ noncomputable section
 open scoped FourierTransform RealInnerProductSpace Topology Real Interval
 open Set Complex Real MeasureTheory Filter MathlibExt.Geometry.SpherePacking
 
-/-- The integrand for the primed real integrals `J₁'` and `J₂'`. -/
+/-- For real $r$, the function $\Psi_1'(r, z) = \psi_T'(z)\,e^{\pi i r z}$ of $z \in \mathbb{C}$,
+where $\psi_T'$ is `ψT'`, Viazovska's $\psi_T$ on $\mathbb{H}$ extended by $0$ to $\mathbb{C}$. It
+is the integrand, against $dz$, of the contour integrals `J₁'`, `J₂'`, `J₃'` and `J₄'` defining $b$.
+-/
 @[expose] public def Ψ₁' (r : ℝ) (z : ℂ) : ℂ := ψT' z * cexp ((π : ℂ) * I * (r : ℂ) * z)
 
-/-- The Fourier-side integrand: `Ψ₁'` after Gaussian Fourier transform and `z ↦ -1 / z`. -/
+/-- For real $r$, the function $\Psi_1^{F}(r, z) = \psi_T'(z)\,(i/z)^4\,e^{\pi i r (-1/z)}$ of
+$z \in \mathbb{C}$, where $\psi_T'$ is `ψT'`, Viazovska's $\psi_T$ on $\mathbb{H}$ extended by $0$
+to $\mathbb{C}$. It is the integrand of the curve integrals giving the Fourier transforms of `J₁`
+and `J₂` (`fourier_J₁_eq_curveIntegral`, `fourier_J₂_eq_curveIntegral`). -/
 @[expose] public def Ψ₁_fourier (r : ℝ) (z : ℂ) : ℂ :=
   ψT' z * (((I : ℂ) / z) ^ (4 : ℕ)) * cexp ((π : ℂ) * I * (r : ℂ) * (-1 / z))
 
@@ -94,8 +100,9 @@ private lemma ψT'_mobiusInv_eq_div (z : ℂ) (hz : 0 < z.im) :
     _ = (-ψT zH) / (zH : ℂ) ^ (2 : ℕ) := hdiv
     _ = -(ψT' z) / z ^ (2 : ℕ) := by simp [ψT', hz, zH, div_eq_mul_inv]
 
-/-- Express `Ψ₁_fourier` as the pullback of `Ψ₁'` under Mobius inversion, including the Jacobian
-factor `-deriv mobiusInv`. -/
+/-- For real $r$ and $z \in \mathbb{C}$ with $\operatorname{Im} z > 0$,
+$\Psi_1^{F}(r, z) = -\mu'(z)\,\Psi_1'(r, \mu(z))$, where $\mu(z) = -1/z$ is `mobiusInv`,
+$\Psi_1^{F}$ is `Ψ₁_fourier` and $\Psi_1'$ is `Ψ₁'`. -/
 public lemma Ψ₁_fourier_eq_neg_deriv_mul (r : ℝ) (z : ℂ) (hz : 0 < z.im) :
     Ψ₁_fourier r z = -(deriv mobiusInv z) * Ψ₁' r (mobiusInv z) := by
   have hz0 : z ≠ 0 := fun hz0 => (ne_of_gt hz) (by simp [hz0])
@@ -124,21 +131,30 @@ open MeasureTheory Set Complex Real
 open Filter
 open scoped Interval
 
-/-- Rewrite the segment integral on `1 → 1 + I` as an interval integral in the parameter `t`. -/
+/-- For every $f : \mathbb{C} \to \mathbb{C}$, the curve integral of $f(z)\,dz$ along the segment
+from $1$ to $1 + i$ equals $\int_0^1 i\,f(z_3'(t))\,dt$, where $z_3'(t) = 1 + it$ for $t \in [0, 1]$
+(`z₃'`). Both sides follow Lean's convention that a non-integrable integral is $0$. -/
 public lemma curveIntegral_segment_z₃ (f : ℂ → ℂ) :
     (∫ᶜ z in Path.segment (1 : ℂ) ((1 : ℂ) + Complex.I), scalarOneForm f z) =
       ∫ t in (0 : ℝ)..1, (Complex.I : ℂ) * f (z₃' t) := by
   simpa using curveIntegral_segment_eq_intervalIntegral (1 : ℂ) ((1 : ℂ) + Complex.I) f z₃'
     lineMap_z₃_eq_z₃'
 
-/-- Rewrite the segment integral on `1 + I → I` as an interval integral in the parameter `t`. -/
+/-- For every $f : \mathbb{C} \to \mathbb{C}$, the curve integral of $f(z)\,dz$ along the segment
+from $1 + i$ to $i$ equals $\int_0^1 -f(z_4'(t))\,dt$, where $z_4'(t) = 1 - t + i$ for
+$t \in [0, 1]$ (`z₄'`). Both sides follow Lean's convention that a non-integrable integral is $0$.
+-/
 public lemma curveIntegral_segment_z₄ (f : ℂ → ℂ) :
     (∫ᶜ z in Path.segment ((1 : ℂ) + Complex.I) Complex.I, scalarOneForm f z) =
       ∫ t in (0 : ℝ)..1, (-1 : ℂ) * f (z₄' t) := by
   simpa using curveIntegral_segment_eq_intervalIntegral ((1 : ℂ) + Complex.I) Complex.I f z₄'
     lineMap_z₄_eq_z₄'
 
-/-- Combine the segment formulas for `J₃'` and `J₄'` into a single identity. -/
+/-- For real $r$,
+$J_3'(r) + J_4'(r) = \int_{[1, 1+i]} \Psi_1'(r, z)\,dz + \int_{[1+i, i]} \Psi_1'(r, z)\,dz$, where
+$J_3'$ and $J_4'$ are the contour integrals `RealIntegrals.J₃'` and `RealIntegrals.J₄'`, $\Psi_1'$
+is `Ψ₁'`, and $\int_{[a,b]} F(z)\,dz$ denotes the curve integral of $F$ along the segment from $a$
+to $b$. -/
 public lemma J₃'_add_J₄'_eq_curveIntegral_segments (r : ℝ) :
     MagicFunction.b.RealIntegrals.J₃' r + MagicFunction.b.RealIntegrals.J₄' r =
       (∫ᶜ z in Path.segment (1 : ℂ) ((1 : ℂ) + Complex.I),
@@ -150,7 +166,9 @@ public lemma J₃'_add_J₄'_eq_curveIntegral_segments (r : ℝ) :
       (curveIntegral_segment_z₃ (f := Ψ₁' r)).symm
       (curveIntegral_segment_z₄ (f := Ψ₁' r)).symm
 
-/-- Rewrite `J₁'` as a set integral over `Ioc (0, 1)`. -/
+/-- For real $r$, $J_1'(r) = \int_{(0, 1]} i\,\psi_T'(z_1'(t))\,e^{\pi i r z_1'(t)}\,dt$, where
+$J_1'$ is `RealIntegrals.J₁'`, $z_1'(t) = -1 + it$ for $t \in [0, 1]$ (`z₁'`), and where $\psi_T'$
+is `ψT'`, Viazovska's $\psi_T$ on $\mathbb{H}$ extended by $0$ to $\mathbb{C}$. -/
 public lemma J₁'_eq_Ioc (r : ℝ) :
     MagicFunction.b.RealIntegrals.J₁' r =
       ∫ t in Ioc (0 : ℝ) 1,
@@ -175,7 +193,9 @@ private lemma continuousOn_ψT'_z₁line :
         MagicFunction.b.PsiBounds.continuous_ψS)
       (fun t ht => by simpa using ψT'_z₁line_eq (t := t) ht)
 
-/-- Rewrite `J₂'` as a set integral over `Ioc (0, 1)`. -/
+/-- For real $r$, $J_2'(r) = \int_{(0, 1]} \psi_T'(z_2'(t))\,e^{\pi i r z_2'(t)}\,dt$, where $J_2'$
+is `RealIntegrals.J₂'`, $z_2'(t) = -1 + t + i$ for $t \in [0, 1]$ (`z₂'`), and where $\psi_T'$ is
+`ψT'`, Viazovska's $\psi_T$ on $\mathbb{H}$ extended by $0$ to $\mathbb{C}$. -/
 public lemma J₂'_eq_Ioc (r : ℝ) :
     MagicFunction.b.RealIntegrals.J₂' r =
       ∫ t in Ioc (0 : ℝ) 1,
@@ -249,8 +269,11 @@ private lemma norm_mul_one_div_pow_le_const_one_div_sq_mul_exp
           rw [pow_mul_one_div_pow_add_two ht0 k]
     _ = (Cψ : ℝ) * ((1 / t ^ (2 : ℕ)) * rexp (-Real.pi / t)) := by ac_rfl
 
-/-- Integrability on `μIoc01` of `t ↦ ‖ψT' (z₁line t)‖ * (1 / t)^(k+2)`, given the standard modular
-bound by `exp(-π/t) * t^k`. -/
+/-- Let $\psi : \mathbb{C} \to \mathbb{C}$, $k \in \mathbb{N}$ and $C \in \mathbb{R}$, and let
+$\ell_1(t) = -1 + it$ (`Contour.z₁line`). If $t \mapsto \psi(\ell_1(t))$ is continuous on $(0, 1]$
+and $\lVert \psi(\ell_1(t))\rVert \le C\,e^{-\pi/t}\,t^k$ for all $t \in (0, 1]$, then
+$t \mapsto \lVert \psi(\ell_1(t))\rVert\,(1/t)^{k+2}$ is integrable for Lebesgue measure restricted
+to $(0, 1]$ (`μIoc01`). -/
 public lemma integrable_norm_ψT'_z₁line_mul_one_div_pow_add_two
     (ψT' : ℂ → ℂ) (k : ℕ) (Cψ : ℝ)
     (hcont : ContinuousOn (fun t : ℝ => ψT' (Contour.z₁line t)) (Ioc (0 : ℝ) 1))
@@ -285,7 +308,9 @@ open MathlibExt.RadialSchwartz
   MathlibExt.Geometry.SpherePacking.Contour
 open scoped FourierTransform RealInnerProductSpace Topology Real Interval
 
-/-- Rewrite `J₁'` using the explicit line parametrisation `z₁line`. -/
+/-- For real $r$, $J_1'(r) = \int_{(0, 1]} i\,\psi_T'(\ell_1(t))\,e^{\pi i r \ell_1(t)}\,dt$, where
+$J_1'$ is `RealIntegrals.J₁'`, $\ell_1(t) = -1 + it$ for real $t$ (`z₁line`), and where $\psi_T'$ is
+`ψT'`, Viazovska's $\psi_T$ on $\mathbb{H}$ extended by $0$ to $\mathbb{C}$. -/
 public lemma J₁'_eq_integral_z₁line (r : ℝ) :
     MagicFunction.b.RealIntegrals.J₁' r =
       ∫ t in Ioc (0 : ℝ) 1,
@@ -298,7 +323,14 @@ public lemma J₁'_eq_integral_z₁line (r : ℝ) :
         congrArg (fun z : ℂ => (Complex.I : ℂ) * ψT' z * cexp ((π : ℂ) * I * (r : ℂ) * z))
           (z₁'_eq_of_mem (t := t) (mem_Icc_of_Ioc ht))
 
-/-- The `(x,t)`-kernel used in the `J₁` Fourier-transform calculation. -/
+/-- For $w \in \mathbb{R}^8$, the function on $\mathbb{R}^8 \times \mathbb{R}$
+
+$$K_w(x, t) = e^{-2\pi i \langle x, w\rangle}\,i\,\psi_T'(\ell_1(t))\,
+  e^{\pi i \lVert x\rVert^2 \ell_1(t)},$$
+
+where $\ell_1(t) = -1 + it$ (`z₁line`) and where $\psi_T'$ is `ψT'`, Viazovska's $\psi_T$ on
+$\mathbb{H}$ extended by $0$ to $\mathbb{C}$. Its integral over $t \in (0, 1]$ is the Fourier
+integrand of `J₁` (`phase_mul_J₁'_eq_integral_permJ1Kernel`). -/
 @[expose] public def permJ1Kernel (w : EuclideanSpace ℝ (Fin 8)) :
     EuclideanSpace ℝ (Fin 8) × ℝ → ℂ :=
   fun p =>
@@ -306,7 +338,9 @@ public lemma J₁'_eq_integral_z₁line (r : ℝ) :
       ((Complex.I : ℂ) * ψT' (z₁line p.2) *
         cexp ((π : ℂ) * I * ((‖p.1‖ ^ 2 : ℝ) : ℂ) * (z₁line p.2)))
 
-/-- Move the Fourier phase inside the `t`-integral, rewriting `J₁'` using `permJ1Kernel`. -/
+/-- For $w, x \in \mathbb{R}^8$,
+$e^{-2\pi i \langle x, w\rangle}\,J_1'(\lVert x\rVert^2) = \int_{(0, 1]} K_w(x, t)\,dt$, where
+$J_1'$ is `RealIntegrals.J₁'` and $K_w$ is `permJ1Kernel w`. -/
 public lemma phase_mul_J₁'_eq_integral_permJ1Kernel (w x : EuclideanSpace ℝ (Fin 8)) :
     cexp (↑(-2 * Real.pi * ⟪x, w⟫) * Complex.I) *
         MagicFunction.b.RealIntegrals.J₁' (‖x‖ ^ (2 : ℕ)) =
@@ -374,7 +408,8 @@ lemma integrable_permJ1Kernel_slice (w : EuclideanSpace ℝ (Fin 8))
       (c := (1 : ℝ)) (by fun_prop)
       (.of_forall fun x ↦ (Complex.norm_exp_ofReal_mul_I (-2 * (π * ⟪x, w⟫))).le)
 
-/-- Almost-everywhere integrability of the `x`-slices of `permJ1Kernel` over `μIoc01`. -/
+/-- For $w \in \mathbb{R}^8$ and almost every $t \in (0, 1]$, the function $x \mapsto K_w(x, t)$ is
+integrable on $\mathbb{R}^8$, where $K_w$ is `permJ1Kernel w`. -/
 public lemma ae_integrable_permJ1Kernel_slice (w : EuclideanSpace ℝ (Fin 8)) :
     (∀ᵐ t : ℝ ∂μIoc01,
       Integrable (fun x : EuclideanSpace ℝ (Fin 8) ↦ permJ1Kernel w (x, t))
@@ -382,7 +417,9 @@ public lemma ae_integrable_permJ1Kernel_slice (w : EuclideanSpace ℝ (Fin 8)) :
   (ae_restrict_iff' measurableSet_Ioc).2 <| .of_forall fun t ht => by
     simpa using integrable_permJ1Kernel_slice (w := w) (t := t) ht
 
-/-- Integrability of `t ↦ ∫ ‖permJ1Kernel w (x,t)‖ dx` over `μIoc01`. -/
+/-- For $w \in \mathbb{R}^8$, the function
+$t \mapsto \int_{\mathbb{R}^8} \lVert K_w(x, t)\rVert\,dx$ is integrable for Lebesgue measure
+restricted to $(0, 1]$ (`μIoc01`), where $K_w$ is `permJ1Kernel w`. -/
 public lemma integrable_integral_norm_permJ1Kernel (w : EuclideanSpace ℝ (Fin 8)) :
     Integrable (fun t : ℝ ↦ ∫ x : EuclideanSpace ℝ (Fin 8), ‖permJ1Kernel w (x, t)‖) μIoc01 := by
   rcases MagicFunction.b.PsiBounds.PsiExpBounds.exists_bound_norm_ψS_resToImagAxis_exp_Ici_one with
@@ -413,7 +450,19 @@ open Set Filter MeasureTheory
 open MathlibExt.Geometry.SpherePacking.MagicFunction
 open scoped Topology Complex FourierTransform RealInnerProductSpace
 
-/-- Fubini-based curve-integral formula for the Fourier transform of a radial Schwartz map. -/
+/-- Let $V$ be a finite-dimensional real inner product space with its Borel $\sigma$-algebra, $\mu$
+an s-finite measure on $\mathbb{R}$, $a, b \in \mathbb{C}$,
+$\Psi : \mathbb{R} \to \mathbb{C} \to \mathbb{C}$, and $J$ a Schwartz function on $V$ with
+$J(x) = J'(\lVert x\rVert^2)$ for all $x$, for a function $J' : \mathbb{R} \to \mathbb{C}$. Suppose
+that for every $w \in V$ there are $K_w : V \times \mathbb{R} \to \mathbb{C}$ and
+$g_w : \mathbb{R} \to \mathbb{C}$ such that
+$e^{-2\pi i \langle x, w\rangle}\,J'(\lVert x\rVert^2) = \int K_w(x, t)\,d\mu(t)$ for every
+$x \in V$, $K_w$ is integrable for the product of Lebesgue measure and $\mu$,
+$\int_V K_w(x, t)\,dx = g_w(t)$ for $\mu$-almost every $t$, and
+$\int g_w\,d\mu = \int_{[a,b]} \Psi(\lVert w\rVert^2, z)\,dz$. Then
+$\mathcal{F} J(w) = \int_{[a,b]} \Psi(\lVert w\rVert^2, z)\,dz$ for $w \in V$. Here
+$\mathcal{F} J(w) = \int_V e^{-2\pi i \langle x, w\rangle}\,J(x)\,dx$ and $\int_{[a,b]} F(z)\,dz$
+denotes the curve integral of $F$ along the segment from $a$ to $b$. -/
 public theorem fourier_J_eq_curveIntegral_of
     {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
     [MeasurableSpace V] [BorelSpace V]
@@ -508,7 +557,8 @@ private lemma differentiableOn_ψT_ofComplex :
   exact hExpr.congr fun z _ =>
     congrArg (fun f : UpperHalfPlane → ℂ => f (UpperHalfPlane.ofComplex z)) ψT_eq
 
-/-- Holomorphicity of `Ψ₁' r` on the upper half-plane. -/
+/-- For real $r$, the function $z \mapsto \Psi_1'(r, z)$ (`Ψ₁'`) is holomorphic on the upper
+half-plane $\{z \in \mathbb{C} : \operatorname{Im} z > 0\}$. -/
 public lemma differentiableOn_Ψ₁'_upper (r : ℝ) :
     DifferentiableOn ℂ (Ψ₁' r) UpperHalfPlane.upperHalfPlaneSet :=
   (differentiableOn_ψT_ofComplex.congr fun z hz => by
@@ -520,7 +570,10 @@ public lemma differentiableOn_Ψ₁'_upper (r : ℝ) :
 open UpperHalfPlane Complex ModularGroup MatrixGroups ModularForm SlashAction Matrix
 open scoped Real ModularForm MatrixGroups
 
-/-- `Ψ₁' r` tends to `0` at the cusp `1` when restricted to `closure wedgeSet`. -/
+/-- For real $r$, $\Psi_1'(r, z) \to 0$ as $z \to 1$ within the closure of the wedge $W$
+(`wedgeSet`) of the points $z \in \mathbb{C}$ with $\operatorname{Im} z > 0$,
+$\operatorname{Re} z - 1 < \operatorname{Im} z$ and $1 - \operatorname{Re} z < \operatorname{Im} z$,
+where $\Psi_1'$ is `Ψ₁'`. -/
 public lemma tendsto_Ψ₁'_one_within_closure_wedgeSet (r : ℝ) :
     Tendsto (Ψ₁' r) (𝓝[closure wedgeSet] (1 : ℂ)) (𝓝 0) := by
   let g : Matrix.SpecialLinearGroup (Fin 2) ℤ :=
@@ -659,8 +712,11 @@ lemma integrable_permJ2Kernel (w : EuclideanSpace ℝ (Fin 8)) :
           simpa [Real.norm_eq_abs, abs_of_nonneg
             (MeasureTheory.integral_nonneg fun x => norm_nonneg _ : (0 : ℝ) ≤ _)] using ht)⟩
 
-/-- Fourier transform of `J₂` as a curve integral of `Ψ₁_fourier` along the segment
-`Path.segment (-1 + I) I`. -/
+/-- For $w \in \mathbb{R}^8$,
+$\mathcal{F} J_2(w) = \int_{[-1+i, i]} \Psi_1^{F}(\lVert w\rVert^2, z)\,dz$, where $J_2$ is the
+Schwartz function `J₂`, $x \mapsto J_2'(\lVert x\rVert^2)$, $\Psi_1^{F}$ is `Ψ₁_fourier`,
+$\mathcal{F} J(w) = \int e^{-2\pi i \langle x, w\rangle}\,J(x)\,dx$, and $\int_{[a,b]} F(z)\,dz$
+denotes the curve integral of $F$ along the segment from $a$ to $b$. -/
 public lemma fourier_J₂_eq_curveIntegral (w : EuclideanSpace ℝ (Fin 8)) :
     (𝓕 (J₂ : EuclideanSpace ℝ (Fin 8) → ℂ)) w =
       (∫ᶜ z in Path.segment ((-1 : ℂ) + I) I,
@@ -752,8 +808,11 @@ lemma integral_permJ1Kernel_x (w : EuclideanSpace ℝ (Fin 8))
     _ = (Complex.I : ℂ) * Ψ₁_fourier (‖w‖ ^ 2) (z₁line t) := by
           simp [c, Ψ₁_fourier, mul_assoc, mul_left_comm, mul_comm]
 
-/-- Fourier transform of `J₁` as a curve integral of `Ψ₁_fourier` along the segment
-`Path.segment (-1) (-1 + I)`. -/
+/-- For $w \in \mathbb{R}^8$,
+$\mathcal{F} J_1(w) = \int_{[-1, -1+i]} \Psi_1^{F}(\lVert w\rVert^2, z)\,dz$, where $J_1$ is the
+Schwartz function `J₁`, $x \mapsto J_1'(\lVert x\rVert^2)$, $\Psi_1^{F}$ is `Ψ₁_fourier`,
+$\mathcal{F} J(w) = \int e^{-2\pi i \langle x, w\rangle}\,J(x)\,dx$, and $\int_{[a,b]} F(z)\,dz$
+denotes the curve integral of $F$ along the segment from $a$ to $b$. -/
 public lemma fourier_J₁_eq_curveIntegral (w : EuclideanSpace ℝ (Fin 8)) :
     𝓕 (J₁ : EuclideanSpace ℝ (Fin 8) → ℂ) w =
       (∫ᶜ z in Path.segment (-1 : ℂ) ((-1 : ℂ) + I),
@@ -784,10 +843,18 @@ namespace MathlibExt.Geometry.SpherePacking.Contour
 open scoped FourierTransform
 open MeasureTheory MathlibExt.Geometry.SpherePacking.MagicFunction
 
-/-- Fourier permutation: if a contour deformation identifies the `Ψ₁_fourier` segment integrals
-from `-1` to `-1 + i` to `i` with minus the `Ψ₁'` segment integrals from `1` to `1 + i` to `i`,
-and `𝓕 J₁`, `𝓕 J₂` and `J₃ + J₄` are these segment integrals at `r = ‖w‖²`, then
-`𝓕 (J₁ + J₂) = -(J₃ + J₄)`. -/
+/-- Let $V$ be a finite-dimensional real inner product space with its Borel $\sigma$-algebra,
+$J_1, J_2, J_3, J_4$ Schwartz functions on $V$, and
+$\Psi^{F}, \Psi : \mathbb{R} \to \mathbb{C} \to \mathbb{C}$. Suppose that for every real $r$
+
+$$\int_{[-1, -1+i]} \Psi^{F}(r, z)\,dz + \int_{[-1+i, i]} \Psi^{F}(r, z)\,dz
+  = -\Big(\int_{[1, 1+i]} \Psi(r, z)\,dz + \int_{[1+i, i]} \Psi(r, z)\,dz\Big),$$
+
+and that for every $w \in V$, $\mathcal{F} J_1(w)$ and $\mathcal{F} J_2(w)$ are the first and second
+integrals on the left at $r = \lVert w\rVert^2$, and $J_3(w) + J_4(w)$ is the sum of the two
+integrals on the right at $r = \lVert w\rVert^2$. Then $\mathcal{F}(J_1 + J_2) = -(J_3 + J_4)$, for
+the Fourier transform $\mathcal{F}$ on Schwartz functions on $V$. Here $\int_{[a,b]} F(z)\,dz$
+denotes the curve integral of $F$ along the segment from $a$ to $b$. -/
 public theorem perm_J₁_J₂_of
     {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
     [MeasurableSpace V] [BorelSpace V]
@@ -836,19 +903,23 @@ open Set Complex Real MeasureTheory MathlibExt.Geometry.SpherePacking.MagicFunct
 
 open MathlibExt.Geometry.SpherePacking MathlibExt.RadialSchwartz
 
-/-- Unfold `J₃` as the radial profile `J₃'` evaluated at `‖x‖^2`. -/
+/-- For $x \in \mathbb{R}^8$, the Schwartz function `J₃` takes the value $J_3'(\lVert x\rVert^2)$ at
+$x$, where $J_3'$ is the contour integral `RealIntegrals.J₃'`. -/
 public lemma J₃_apply (x : EuclideanSpace ℝ (Fin 8)) :
     (J₃ : EuclideanSpace ℝ (Fin 8) → ℂ) x = MagicFunction.b.RealIntegrals.J₃' (‖x‖ ^ 2) := by
   simp [J₃]
-/-- Unfold `J₄` as the radial profile `J₄'` evaluated at `‖x‖^2`. -/
+/-- For $x \in \mathbb{R}^8$, the Schwartz function `J₄` takes the value $J_4'(\lVert x\rVert^2)$ at
+$x$, where $J_4'$ is the contour integral `RealIntegrals.J₄'`. -/
 public lemma J₄_apply (x : EuclideanSpace ℝ (Fin 8)) :
     (J₄ : EuclideanSpace ℝ (Fin 8) → ℂ) x = MagicFunction.b.RealIntegrals.J₄' (‖x‖ ^ 2) := by
   simp [J₄]
-/-- Unfold `J₅` as the radial profile `J₅'` evaluated at `‖x‖^2`. -/
+/-- For $x \in \mathbb{R}^8$, the Schwartz function `J₅` takes the value $J_5'(\lVert x\rVert^2)$ at
+$x$, where $J_5'$ is the contour integral `RealIntegrals.J₅'`. -/
 public lemma J₅_apply (x : EuclideanSpace ℝ (Fin 8)) :
     (J₅ : EuclideanSpace ℝ (Fin 8) → ℂ) x = MagicFunction.b.RealIntegrals.J₅' (‖x‖ ^ 2) := by
   simp [J₅]
-/-- Unfold `J₆` as the radial profile `J₆'` evaluated at `‖x‖^2`. -/
+/-- For $x \in \mathbb{R}^8$, the Schwartz function `J₆` takes the value $J_6'(\lVert x\rVert^2)$ at
+$x$, where $J_6'$ is the contour integral `RealIntegrals.J₆'`. -/
 public lemma J₆_apply (x : EuclideanSpace ℝ (Fin 8)) :
     (J₆ : EuclideanSpace ℝ (Fin 8) → ℂ) x = MagicFunction.b.RealIntegrals.J₆' (‖x‖ ^ 2) := by
   simp [J₆]
@@ -860,7 +931,9 @@ open MathlibExt.Geometry.SpherePacking.Integration.InvChangeOfVariables
 def f : ℝ → ℝ := fun t ↦ 1 / t
 def f' : ℝ → ℝ := fun t ↦ -1 / t ^ 2
 
-/-- The integrand appearing after the `t ↦ 1 / t` substitution in `J₅'`. -/
+/-- For real $r$ and $s$, $g(r, s) = -i\,\psi_S'(is)\,s^{-4}\,e^{-\pi r/s}$, where $\psi_S'$ is
+`ψS'`, Viazovska's $\psi_S$ on $\mathbb{H}$ extended by $0$ to $\mathbb{C}$. It is the integrand of
+`J₅'` after the substitution $t \mapsto 1/t$. -/
 @[expose] public def g : ℝ → ℝ → ℂ := fun r s ↦ -I
   * ψS' ((Complex.I : ℂ) * (s : ℂ))
   * (s ^ (-4 : ℤ))
@@ -922,8 +995,13 @@ open MeasureTheory Set Complex Real
 open Filter
 open scoped Interval ModularForm
 
-/-- Sum of the two `Ψ₁_fourier` curve integrals on the left boundary equals minus the corresponding
-sum of `Ψ₁'` curve integrals on the right boundary. -/
+/-- For real $r$,
+
+$$\int_{[-1, -1+i]} \Psi_1^{F}(r, z)\,dz + \int_{[-1+i, i]} \Psi_1^{F}(r, z)\,dz
+  = -\Big(\int_{[1, 1+i]} \Psi_1'(r, z)\,dz + \int_{[1+i, i]} \Psi_1'(r, z)\,dz\Big),$$
+
+where $\Psi_1^{F}$ is `Ψ₁_fourier`, $\Psi_1'$ is `Ψ₁'`, and $\int_{[a,b]} F(z)\,dz$ denotes the
+curve integral of $F$ along the segment from $a$ to $b$. -/
 public lemma perm_J12_contour (r : ℝ) :
     (∫ᶜ z in Path.segment (-1 : ℂ) ((-1 : ℂ) + I),
           scalarOneForm (Ψ₁_fourier r) z) +
@@ -960,8 +1038,9 @@ theorem perm_J₁_J₂ :
       simpa [J₃_apply, J₄_apply, add_assoc, add_left_comm, add_comm] using
         (J₃'_add_J₄'_eq_curveIntegral_segments (r := ‖w‖ ^ (2 : ℕ))).symm)
 
-/-- Rewrite `J₆'` as an integral over `Ici (1 : ℝ)`, using
-`z₆' s = (Complex.I : ℂ) * (s : ℂ)`. -/
+/-- For real $r$, $J_6'(r) = -2 \int_{[1, \infty)} i\,\psi_S'(is)\,e^{-\pi r s}\,ds$, where $J_6'$
+is `RealIntegrals.J₆'` and $\psi_S'$ is `ψS'`, Viazovska's $\psi_S$ on $\mathbb{H}$ extended by $0$
+to $\mathbb{C}$. -/
 public lemma J₆'_eq (r : ℝ) :
     MagicFunction.b.RealIntegrals.J₆' r =
       (-2 : ℂ) * ∫ s in Ici (1 : ℝ),
@@ -1003,7 +1082,9 @@ lemma continuousOn_J₅_g :
         fun_prop (disch := exact hp2))).congr fun p _ => ?_
   simp [J5Change.g, div_eq_mul_inv, mul_assoc, mul_left_comm, mul_comm]
 
-/-- The `(x,s)`-kernel used in the `J₅`/`J₆` Fourier permutation argument. -/
+/-- For $w \in \mathbb{R}^8$, the function
+$(x, s) \mapsto e^{-2\pi i \langle x, w\rangle}\,g(\lVert x\rVert^2, s)$ on
+$\mathbb{R}^8 \times \mathbb{R}$, where $g$ is `J5Change.g`. -/
 @[expose] public def kernel (w : ℝ⁸) : ℝ⁸ × ℝ → ℂ := fun p =>
   cexp (↑(-2 * (π * ⟪p.1, w⟫)) * I) * J5Change.g (‖p.1‖ ^ 2) p.2
 
@@ -1076,7 +1157,8 @@ private lemma integral_kernel_norm_le (w : ℝ⁸) {s : ℝ} (hs : s ∈ Ici (1 
     _ = ‖ψS.resToImagAxis s‖ :=
         congrArg norm (by simp [ψS', Function.resToImagAxis, hs0, mul_comm])
 
-/-- The exponential majorant `C * rexp (-π * s)` is integrable on `μIciOne`. -/
+/-- For real $C$, the function $s \mapsto C\,e^{-\pi s}$ is integrable on $[1, \infty)$ (for
+`μIciOne`, Lebesgue measure restricted to $[1, \infty)$). -/
 public lemma integrable_const_exp_neg_pi_mul (C : ℝ) :
     Integrable (fun s : ℝ ↦ C * rexp (-π * s)) μIciOne := by
   simpa [μIciOne, IntegrableOn, mul_assoc, mul_left_comm, mul_comm] using
@@ -1085,7 +1167,8 @@ public lemma integrable_const_exp_neg_pi_mul (C : ℝ) :
         MathlibExt.RadialSchwartz.integrableOn_pow_mul_exp_neg_mul_Ici (n := 0) (b := (π : ℝ))
           Real.pi_pos).const_mul C)
 
-/-- Integrability of `kernel w` for the product measure `volume × μIciOne`. -/
+/-- For $w \in \mathbb{R}^8$, `kernel w` is integrable on $\mathbb{R}^8 \times \mathbb{R}$ for the
+product of Lebesgue measure and Lebesgue measure restricted to $[1, \infty)$. -/
 public lemma integrable_kernel (w : ℝ⁸) :
     Integrable (kernel w) ((volume : Measure ℝ⁸).prod μIciOne) := by
   refine (MeasureTheory.integrable_prod_iff' (μ := (volume : Measure ℝ⁸)) (ν := μIciOne)
@@ -1157,7 +1240,9 @@ private lemma fourier_J₅_inner_eq (w : EuclideanSpace ℝ (Fin 8)) :
   have hs0 : 0 < s := lt_of_lt_of_le (by norm_num) hs
   simpa [f] using integral_permJ5Kernel_x_eq w s hs0
 
-/-- Fourier permutation identity: `𝓕 J₅ = -J₆`. -/
+/-- The Fourier transform on Schwartz functions on $\mathbb{R}^8$ sends $J_5$ to $-J_6$, where $J_5$
+and $J_6$ are the Schwartz functions `J₅` and `J₆`, $x \mapsto J_5'(\lVert x\rVert^2)$ and
+$x \mapsto J_6'(\lVert x\rVert^2)$. -/
 public theorem perm_J₅ : FourierTransform.fourierCLE ℂ (SchwartzMap ℝ⁸ ℂ) J₅ = -J₆ := by
   ext w
   simp only [FourierTransform.fourierCLE_apply, neg_apply]
@@ -1178,7 +1263,9 @@ public theorem perm_J₅ : FourierTransform.fourierCLE ℂ (SchwartzMap ℝ⁸ �
       exact integral_congr_ae <| .of_forall fun _ ↦ by ring]
   simp [mul_assoc]
 
-/-- Fourier permutation identity: `𝓕 J₆ = -J₅`. -/
+/-- The Fourier transform on Schwartz functions on $\mathbb{R}^8$ sends $J_6$ to $-J_5$, where $J_5$
+and $J_6$ are the Schwartz functions `J₅` and `J₆`, $x \mapsto J_5'(\lVert x\rVert^2)$ and
+$x \mapsto J_6'(\lVert x\rVert^2)$. -/
 public theorem perm_J₆ : FourierTransform.fourierCLE ℂ (SchwartzMap ℝ⁸ ℂ) J₆ = -J₅ := by
   have h := congrArg (FourierTransform.fourierCLE ℂ (SchwartzMap ℝ⁸ ℂ)) perm_J₅
   rw [SchwartzMap.fourierCLE_fourierCLE_of_even J₅ (fun x => by
@@ -1197,8 +1284,8 @@ end Integral_Permutations
 
 section Eigenfunction
 
-/-- The Schwartz function `b` is a `(-1)`-eigenfunction of the Fourier transform on `ℝ⁸`
-[Via, Proposition 5]. -/
+/-- The Schwartz function $b$ on $\mathbb{R}^8$ (`b`) is an eigenfunction of the Fourier transform
+with eigenvalue $-1$: $\mathcal{F} b = -b$ [Via, Proposition 5]. -/
 public theorem eig_b : FourierTransform.fourierCLE ℂ (SchwartzMap ℝ⁸ ℂ) b = -b := by
   rw [show b = J₁ + J₂ + J₃ + J₄ + J₅ + J₆ from rfl,
     show J₁ + J₂ + J₃ + J₄ + J₅ + J₆ = (J₁ + J₂) + (J₃ + J₄) + J₅ + J₆ by ac_rfl,

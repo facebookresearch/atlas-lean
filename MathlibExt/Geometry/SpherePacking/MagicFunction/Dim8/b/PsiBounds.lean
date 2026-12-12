@@ -67,26 +67,35 @@ namespace MathlibExt.Geometry.SpherePacking.MagicFunction.b
 
 noncomputable section defs
 
-/-- The function `h = 128 (H₃ + H₄) / H₂²` of [Via, (42)], from which the `ψ`-functions are
-built by slash actions. -/
+/-- The function $h = 128\,(H_3 + H_4)/H_2^2$ on $\mathbb{H}$ of [Via, (42)], where
+$H_2 = \Theta_2^4$, $H_3 = \Theta_3^4$ and $H_4 = \Theta_4^4$; the $\psi$-functions are built from
+it by slash actions. -/
 @[expose] public def h : ℍ → ℂ := 128 • (H₃_MF + H₄_MF) / (H₂_MF ^ 2)
 
-/-- The function `ψI = h - h ∣[-2] (S * T)` [Via, (43)]. -/
+/-- The function $\psi_I = h - h|_{-2}(ST)$ on $\mathbb{H}$ [Via, (43)], where $|_{-2}$ is the
+weight $-2$ slash action, $(f|_{-2}\gamma)(z) = (cz + d)^2 f(\gamma z)$ for
+$\gamma \in \mathrm{SL}(2, \mathbb{Z})$ with bottom row $(c, d)$, and $S$, $T$ are the elements of
+$\mathrm{SL}(2, \mathbb{Z})$ acting by $Sz = -1/z$ and $Tz = z + 1$. -/
 @[expose] public def ψI : ℍ → ℂ := h - h ∣[-2] (S * T)
 
-/-- The function `ψT = ψI ∣[-2] T` [Via, (44)]. -/
+/-- The function $\psi_T = \psi_I|_{-2}T$ on $\mathbb{H}$ [Via, (44)], where $|_{-2}$ is the weight
+$-2$ slash action and $T \in \mathrm{SL}(2, \mathbb{Z})$ acts by $Tz = z + 1$. -/
 @[expose] public def ψT : ℍ → ℂ := ψI ∣[-2] T
 
-/-- The function `ψS = ψI ∣[-2] S` [Via, (45)]. -/
+/-- The function $\psi_S = \psi_I|_{-2}S$ on $\mathbb{H}$ [Via, (45)], where $|_{-2}$ is the weight
+$-2$ slash action and $S \in \mathrm{SL}(2, \mathbb{Z})$ acts by $Sz = -1/z$. -/
 @[expose] public def ψS : ℍ → ℂ := ψI ∣[-2] S
 
-/-- Extend `ψI` to `ℂ`, defined as `0` outside the upper half-plane. -/
+/-- The extension $\psi_I'$ of $\psi_I$ to $\mathbb{C}$: $\psi_I'(z) = \psi_I(z)$ if
+$\operatorname{Im} z > 0$ and $\psi_I'(z) = 0$ otherwise. -/
 @[expose] public def ψI' (z : ℂ) : ℂ := if hz : 0 < z.im then ψI ⟨z, hz⟩ else 0
 
-/-- Extend `ψS` to `ℂ`, defined as `0` outside the upper half-plane. -/
+/-- The extension $\psi_S'$ of $\psi_S$ to $\mathbb{C}$: $\psi_S'(z) = \psi_S(z)$ if
+$\operatorname{Im} z > 0$ and $\psi_S'(z) = 0$ otherwise. -/
 @[expose] public def ψS' (z : ℂ) : ℂ := if hz : 0 < z.im then ψS ⟨z, hz⟩ else 0
 
-/-- Extend `ψT` to `ℂ`, defined as `0` outside the upper half-plane. -/
+/-- The extension $\psi_T'$ of $\psi_T$ to $\mathbb{C}$: $\psi_T'(z) = \psi_T(z)$ if
+$\operatorname{Im} z > 0$ and $\psi_T'(z) = 0$ otherwise. -/
 @[expose] public def ψT' (z : ℂ) : ℂ := if hz : 0 < z.im then ψT ⟨z, hz⟩ else 0
 end defs
 
@@ -97,7 +106,8 @@ section aux
 lemma z_plus_one_nonzero (z : ℍ) : (z + 1 : ℂ) ≠ 0 := fun hz =>
   lt_irrefl (0 : ℝ) (by simpa [hz] using (by simpa using z.2 : 0 < (z + 1 : ℂ).im))
 
-/-- Slash-action formula for `S` in weight `-2`. -/
+/-- For $z \in \mathbb{H}$ and $F : \mathbb{H} \to \mathbb{C}$, the weight $-2$ slash action of
+$S$ satisfies $(F|_{-2}S)(z) = F(Sz)\,z^2$, where $Sz = -1/z$. -/
 public lemma slashS' (z : ℍ) (F : ℍ → ℂ) :
     (F ∣[(-2 : ℤ)] (S)) (z) = F (S • z) * (z : ℂ) ^ (2 : ℕ) := by
   simp [SL_slash_apply, S, denom, pow_two]
@@ -112,7 +122,8 @@ lemma slashT (z : ℍ) (F : ℍ → ℂ) : (F ∣[(2 : ℤ)] T) z = F (T • z) 
 lemma slashT' (z : ℍ) (F : ℍ → ℂ) : (F ∣[(-2 : ℤ)] T) z = F (T • z) := by
   simp [SL_slash_apply, T, denom]
 
-/-- Slash-action formula for `S * T` in weight `-2`. -/
+/-- For $z \in \mathbb{H}$ and $F : \mathbb{H} \to \mathbb{C}$, the weight $-2$ slash action of
+$ST$ satisfies $(F|_{-2}ST)(z) = F(STz)\,(z + 1)^2$, where $STz = -1/(z + 1)$. -/
 public lemma slashST' (z : ℍ) (F : ℍ → ℂ) :
     (F ∣[(-2 : ℤ)] (S * T)) z = F ((S * T) • z) * (z + 1 : ℂ) ^ (2 : ℕ) := by
   rw [SL_slash_apply, ModularGroup.denom_apply]
@@ -125,16 +136,20 @@ lemma slashST'' (z : ℍ) (F : ℍ → ℂ) :
 
 end aux
 
-/-- The modular form `H₂_MF` has underlying function `H₂`. -/
+/-- The modular form `H₂_MF` of level $\Gamma(2)$ and weight $2$ has underlying function
+$H_2 = \Theta_2^4$. -/
 @[simp] public lemma coe_H₂_MF : (H₂_MF : ℍ → ℂ) = H₂ := rfl
 
-/-- The modular form `H₃_MF` has underlying function `H₃`. -/
+/-- The modular form `H₃_MF` of level $\Gamma(2)$ and weight $2$ has underlying function
+$H_3 = \Theta_3^4$. -/
 @[simp] public lemma coe_H₃_MF : (H₃_MF : ℍ → ℂ) = H₃ := rfl
 
-/-- The modular form `H₄_MF` has underlying function `H₄`. -/
+/-- The modular form `H₄_MF` of level $\Gamma(2)$ and weight $2$ has underlying function
+$H_4 = \Theta_4^4$. -/
 @[simp] public lemma coe_H₄_MF : (H₄_MF : ℍ → ℂ) = H₄ := rfl
 
-/-- Explicit formula for `ψI` in terms of `H₂`, `H₃`, `H₄`. -/
+/-- As functions on $\mathbb{H}$,
+$\psi_I = 128\,\big((H_3 + H_4)/H_2^2 + (H_4 - H_2)/H_3^2\big)$. -/
 public lemma ψI_eq :
     ψI = 128 • ((H₃_MF + H₄_MF) / (H₂_MF ^ 2) + (H₄_MF - H₂_MF) / H₃_MF ^ 2) := by
   rw [ψI, h]
@@ -162,7 +177,8 @@ public lemma ψI_eq :
     OfNat.ofNat_ne_zero, or_false]
   rw [sub_eq_add_neg]
 
-/-- Explicit formula for `ψT` in terms of the Jacobi theta functions `H₂`, `H₃`, and `H₄`. -/
+/-- As functions on $\mathbb{H}$,
+$\psi_T = 128\,\big((H_3 + H_4)/H_2^2 + (H_2 + H_3)/H_4^2\big)$. -/
 public lemma ψT_eq :
     ψT = 128 * ((H₃_MF + H₄_MF) / (H₂_MF ^ 2) + (H₂_MF + H₃_MF) / H₄_MF ^ 2) := by
   rw [ψT, ψI_eq]
@@ -174,7 +190,8 @@ public lemma ψT_eq :
     coe_H₂_MF, coe_H₃_MF, coe_H₄_MF, H₂_T_action, H₃_T_action, H₄_T_action]
   simp [← mul_add, add_comm (H₄ z) (H₃ z), add_comm (H₃ z) (H₂ z)]
 
-/-- A first explicit formula for `ψS` in terms of `H₂`, `H₃`, and `H₄`. -/
+/-- As functions on $\mathbb{H}$,
+$\psi_S = 128\,\big((H_4 - H_2)/H_3^2 - (H_2 + H_3)/H_4^2\big)$. -/
 public lemma ψS_eq' :
     ψS = 128 * ((H₄_MF - H₂_MF) / (H₃_MF ^ 2) - (H₂_MF + H₃_MF) / H₄_MF ^ 2) := by
   rw [ψS, ψI_eq]
@@ -192,7 +209,7 @@ private lemma ψS_eq :
     ψS = 128 * (- ((H₂_MF + H₃_MF) / H₄_MF ^ 2) - (H₂_MF - H₄_MF) / (H₃_MF ^ 2)) := by
   rw [ψS_eq']; ext z; simp [sub_eq_add_neg]; ring
 
-/-- Decomposition of `ψI` as the sum `ψT + ψS`. -/
+/-- $\psi_I = \psi_T + \psi_S$ as functions on $\mathbb{H}$. -/
 public lemma ψI_eq_add_ψT_ψS : ψI = ψT + ψS := by
   ext z; simp [ψI_eq, ψT_eq, ψS_eq, sub_eq_add_neg]; ring
 
@@ -200,7 +217,7 @@ end eq
 
 section rels
 
-/-- Modular relation: `ψT ∣[-2] T = ψI`. -/
+/-- $\psi_T|_{-2}T = \psi_I$, where $|_{-2}$ is the weight $-2$ slash action. -/
 public lemma ψT_slash_T : ψT ∣[-2] T = ψI := by
   ext z
   rw [ψT_eq, ψI_eq, slashT']
@@ -210,17 +227,17 @@ public lemma ψT_slash_T : ψT ∣[-2] T = ψI := by
     coe_H₂_MF, coe_H₃_MF, coe_H₄_MF, H₂_T_action, H₃_T_action, H₄_T_action]
   simp [← mul_add, add_comm (H₄ z) (H₃ z), add_comm (-H₂ z) (H₄ z), sub_eq_add_neg]
 
-/-- Modular relation: `ψS ∣[-2] S = ψI`. -/
+/-- $\psi_S|_{-2}S = \psi_I$, where $|_{-2}$ is the weight $-2$ slash action. -/
 public lemma ψS_slash_S : ψS ∣[-2] S = ψI := by
   rw [ψS, ← slash_mul, ModularGroup.S_mul_S_eq]; norm_num
 
-/-- Modular relation: `ψS ∣[-2] (S * T) = ψT`. -/
+/-- $\psi_S|_{-2}(ST) = \psi_T$, where $|_{-2}$ is the weight $-2$ slash action. -/
 public lemma ψS_slash_ST : ψS ∣[-2] (S * T) = ψT := by
   rw [ψS, ψT, ← slash_mul, ← mul_assoc, ModularGroup.S_mul_S_eq]
   simp [show Even (-2 : ℤ) from ⟨-1, by ring⟩]
 
-/-- Modular relation: `ψS ∣[-2] T = -ψS`, matching the half-integral powers of `q` in the expansion
-of `ψS` [Via, (51)]. -/
+/-- $\psi_S|_{-2}T = -\psi_S$, where $|_{-2}$ is the weight $-2$ slash action; this matches the
+half-integral powers of $q$ in the expansion of $\psi_S$ [Via, (51)]. -/
 public lemma ψS_slash_T : ψS ∣[-2] T = -ψS := by
   ext z
   rw [ψS_eq', slashT']
@@ -229,7 +246,7 @@ public lemma ψS_slash_T : ψS ∣[-2] T = -ψS := by
     coe_H₂_MF, coe_H₃_MF, coe_H₄_MF, H₂_T_action, H₃_T_action, H₄_T_action]
   simp [sub_eq_add_neg, add_comm]; ring
 
-/-- Modular relation: `ψT ∣[-2] S = -ψT`. -/
+/-- $\psi_T|_{-2}S = -\psi_T$, where $|_{-2}$ is the weight $-2$ slash action. -/
 public lemma ψT_slash_S : ψT ∣[-2] S = -ψT := by
   ext z
   rw [ψT_eq, slashS']
@@ -239,7 +256,7 @@ public lemma ψT_slash_S : ψT ∣[-2] S = -ψT := by
   simp only [Pi.neg_apply, neg_mul, even_two, Even.neg_pow]
   field_simp [show (z : ℂ) ≠ 0 from ne_zero z]; ring
 
-/-- Modular relation: `ψS ∣[-2] (S * T * S) = -ψT`. -/
+/-- $\psi_S|_{-2}(STS) = -\psi_T$, where $|_{-2}$ is the weight $-2$ slash action. -/
 public lemma ψS_slash_STS : ψS ∣[-2] (S * T * S) = -ψT := by
   ext z
   rw [slash_mul, slash_mul, ψS_slash_S]
@@ -257,10 +274,10 @@ private lemma ψT'_eq_ψI'_of_ψT_eq_ψI {z w : ℂ} (hz : 0 < z.im) (hw : 0 < w
     (h : ψT ⟨z, hz⟩ = ψI ⟨w, hw⟩) : ψT' z = ψI' w := by
   simpa [ψT', ψI', hz, hw] using h
 
-/-- Compatibility of the primed extensions `ψT'` and `ψI'` along the parametrisations `z₁'`/`z₅'`.
-
-The primes indicate the extensions to `ℂ` defined by `ψT'`/`ψI'` and the parametrisations
-`z₁'`/`z₅'`. -/
+/-- For $t \in [0, 1]$, $\psi_T'(-1 + it) = \psi_I'(it)$, that is,
+$\psi_T'(z_1'(t)) = \psi_I'(z_5'(t))$ for the parametrisations `z₁'` and `z₅'`, where $\psi_T'$ and
+$\psi_I'$ are the extensions of $\psi_T$ and $\psi_I$ to $\mathbb{C}$ by $0$ off $\mathbb{H}$ (at
+$t = 0$ both sides are $0$). -/
 public lemma ψT'_z₁'_eq_ψI'_z₅' (t : ℝ) (ht : t ∈ Icc (0 : ℝ) 1) :
     ψT' (z₁' t) = ψI' (z₅' t) := by
   by_cases ht0 : t = 0
@@ -275,10 +292,10 @@ public lemma ψT'_z₁'_eq_ψI'_z₅' (t : ℝ) (ht : t ∈ Icc (0 : ℝ) 1) :
     simpa [heq] using (show ψT (⟨z₁' t, hz1⟩ : ℍ) = ψI ((1 : ℝ) +ᵥ ⟨z₁' t, hz1⟩) by
       simp [ψT, modular_slash_T_apply])
 
-/-- Compatibility of the primed extensions `ψT'` and `ψI'` along the parametrisations `z₃'`/`z₅'`.
-
-The primes indicate the extensions to `ℂ` defined by `ψT'`/`ψI'` and the parametrisations
-`z₃'`/`z₅'`. -/
+/-- For $t \in [0, 1]$, $\psi_T'(1 + it) = \psi_I'(it)$, that is,
+$\psi_T'(z_3'(t)) = \psi_I'(z_5'(t))$ for the parametrisations `z₃'` and `z₅'`, where $\psi_T'$ and
+$\psi_I'$ are the extensions of $\psi_T$ and $\psi_I$ to $\mathbb{C}$ by $0$ off $\mathbb{H}$ (at
+$t = 0$ both sides are $0$). -/
 public lemma ψT'_z₃'_eq_ψI'_z₅' (t : ℝ) (ht : t ∈ Icc (0 : ℝ) 1) :
     ψT' (z₃' t) = ψI' (z₅' t) := by
   by_cases ht0 : t = 0
@@ -302,32 +319,39 @@ open Set Complex Real MathlibExt.Geometry.SpherePacking.MagicFunction.Parametris
 
 namespace MathlibExt.Geometry.SpherePacking.MagicFunction.b.RealIntegrals
 
-/-- The first of the six contour integrals defining the radial profile of `b`: the integral of
-`I * ψT' (z₁' t) * exp (π I x z₁' t)` over `t ∈ [0, 1]`. -/
+/-- The first of the six contour integrals defining the radial profile of $b$: for real $x$,
+$J_1'(x) = \int_0^1 i\,\psi_T'(z)\,e^{\pi i x z}\,dt$ with $z = z_1'(t) = -1 + it$, the vertical
+segment from $-1$ to $-1 + i$. -/
 @[expose] public def J₁' (x : ℝ) : ℂ :=
   ∫ t in (0 : ℝ)..1, I * ψT' (z₁' t) * cexp (π * I * x * (z₁' t))
-/-- The contour integral `J₂'` in the radial profile of `b`: the integral of
-`ψT' (z₂' t) * exp (π I x z₂' t)` over `t ∈ [0, 1]`. -/
+/-- The contour integral $J_2'$ in the radial profile of $b$: for real $x$,
+$J_2'(x) = \int_0^1 \psi_T'(z)\,e^{\pi i x z}\,dt$ with $z = z_2'(t) = -1 + t + i$, the horizontal
+segment from $-1 + i$ to $i$. -/
 @[expose] public def J₂' (x : ℝ) : ℂ :=
   ∫ t in (0 : ℝ)..1, ψT' (z₂' t) * cexp (π * I * x * (z₂' t))
-/-- The contour integral `J₃'` in the radial profile of `b`: the integral of
-`I * ψT' (z₃' t) * exp (π I x z₃' t)` over `t ∈ [0, 1]`. -/
+/-- The contour integral $J_3'$ in the radial profile of $b$: for real $x$,
+$J_3'(x) = \int_0^1 i\,\psi_T'(z)\,e^{\pi i x z}\,dt$ with $z = z_3'(t) = 1 + it$, the vertical
+segment from $1$ to $1 + i$. -/
 @[expose] public def J₃' (x : ℝ) : ℂ :=
   ∫ t in (0 : ℝ)..1, I * ψT' (z₃' t) * cexp (π * I * x * (z₃' t))
-/-- The contour integral `J₄'` in the radial profile of `b`: the integral of
-`-ψT' (z₄' t) * exp (π I x z₄' t)` over `t ∈ [0, 1]`. -/
+/-- The contour integral $J_4'$ in the radial profile of $b$: for real $x$,
+$J_4'(x) = \int_0^1 -\psi_T'(z)\,e^{\pi i x z}\,dt$ with $z = z_4'(t) = 1 - t + i$, the horizontal
+segment from $1 + i$ to $i$. -/
 @[expose] public def J₄' (x : ℝ) : ℂ :=
   ∫ t in (0 : ℝ)..1, -1 * ψT' (z₄' t) * cexp (π * I * x * (z₄' t))
-/-- The contour integral `J₅'` in the radial profile of `b`: the integral of
-`I * ψI' (z₅' t) * exp (π I x z₅' t)` over `t ∈ [0, 1]`, times `-2`. -/
+/-- The contour integral $J_5'$ in the radial profile of $b$: for real $x$,
+$J_5'(x) = -2 \int_0^1 i\,\psi_I'(z)\,e^{\pi i x z}\,dt$ with $z = z_5'(t) = it$, the vertical
+segment from $0$ to $i$. -/
 @[expose] public def J₅' (x : ℝ) : ℂ :=
   -2 * ∫ t in (0 : ℝ)..1, I * ψI' (z₅' t) * cexp (π * I * x * (z₅' t))
-/-- The contour integral `J₆'` in the radial profile of `b`: the integral of
-`I * ψS' (z₆' t) * exp (π I x z₆' t)` over `t ∈ [1, ∞)`, times `-2`. -/
+/-- The contour integral $J_6'$ in the radial profile of $b$: for real $x$,
+$J_6'(x) = -2 \int_{[1, \infty)} i\,\psi_S'(it)\,e^{-\pi x t}\,dt$, along the ray $z_6'(t) = it$,
+$t \ge 1$ (a Bochner integral, so $J_6'(x) = 0$ when the integrand is not integrable). -/
 @[expose] public def J₆' (x : ℝ) : ℂ :=
   -2 * ∫ t in Ici (1 : ℝ), I * ψS' (z₆' t) * cexp (π * I * x * (z₆' t))
 
-/-- The radial profile defining the magic function `b` as a function of `x = ‖v‖^2`. -/
+/-- The function $b'(x) = J_1'(x) + J_2'(x) + J_3'(x) + J_4'(x) + J_5'(x) + J_6'(x)$ of real $x$,
+the radial profile of the magic function $b$ in the variable $x = \lVert v\rVert^2$. -/
 @[expose] public def b' (x : ℝ) := J₁' x + J₂' x + J₃' x + J₄' x + J₅' x + J₆' x
 
 end MathlibExt.Geometry.SpherePacking.MagicFunction.b.RealIntegrals
@@ -335,17 +359,17 @@ open MathlibExt.Geometry.SpherePacking.MagicFunction.b.RealIntegrals
 
 namespace MathlibExt.Geometry.SpherePacking.MagicFunction.b.RadialFunctions
 
-/-- The radial function `x ↦ J₁' (‖x‖ ^ 2)` on `V`. -/
+/-- The radial function $x \mapsto J_1'(\lVert x\rVert^2)$ on $\mathbb{R}^8$. -/
 @[expose] public def J₁ (x : V) : ℂ := J₁' (‖x‖ ^ 2)
-/-- The radial function `x ↦ J₂' (‖x‖ ^ 2)` on `V`. -/
+/-- The radial function $x \mapsto J_2'(\lVert x\rVert^2)$ on $\mathbb{R}^8$. -/
 @[expose] public def J₂ (x : V) : ℂ := J₂' (‖x‖ ^ 2)
-/-- The radial function `x ↦ J₃' (‖x‖ ^ 2)` on `V`. -/
+/-- The radial function $x \mapsto J_3'(\lVert x\rVert^2)$ on $\mathbb{R}^8$. -/
 @[expose] public def J₃ (x : V) : ℂ := J₃' (‖x‖ ^ 2)
-/-- The radial function `x ↦ J₄' (‖x‖ ^ 2)` on `V`. -/
+/-- The radial function $x \mapsto J_4'(\lVert x\rVert^2)$ on $\mathbb{R}^8$. -/
 @[expose] public def J₄ (x : V) : ℂ := J₄' (‖x‖ ^ 2)
-/-- The radial function `x ↦ J₅' (‖x‖ ^ 2)` on `V`. -/
+/-- The radial function $x \mapsto J_5'(\lVert x\rVert^2)$ on $\mathbb{R}^8$. -/
 @[expose] public def J₅ (x : V) : ℂ := J₅' (‖x‖ ^ 2)
-/-- The radial function `x ↦ J₆' (‖x‖ ^ 2)` on `V`. -/
+/-- The radial function $x \mapsto J_6'(\lVert x\rVert^2)$ on $\mathbb{R}^8$. -/
 @[expose] public def J₆ (x : V) : ℂ := J₆' (‖x‖ ^ 2)
 
 end MathlibExt.Geometry.SpherePacking.MagicFunction.b.RadialFunctions
@@ -357,7 +381,11 @@ namespace MathlibExt.Geometry.SpherePacking.MagicFunction.b.PsiBounds
 open scoped Topology UpperHalfPlane Manifold
 open Complex Real Filter Topology UpperHalfPlane Set
 
-/-- Factorization of `ψS` in terms of the Jacobi theta functions `H₂`, `H₃`, and `H₄`. -/
+/-- For $z \in \mathbb{H}$,
+
+$$\psi_S(z) = \frac{-128\,H_2\,(2H_2^2 + 5H_2 H_4 + 5H_4^2)}{H_3^2\,H_4^2},$$
+
+where $H_j$ stands for $H_j(z)$. -/
 public lemma ψS_apply_eq_factor (z : ℍ) :
     ψS z =
       (-128 : ℂ) *
@@ -372,7 +400,7 @@ public lemma ψS_apply_eq_factor (z : ℍ) :
   field_simp [H₃_ne_zero z, H₄_ne_zero z]
   simp [hJ]; ring_nf
 
-/-- Continuity of the modular function `ψS`. -/
+/-- $\psi_S$ is continuous on $\mathbb{H}$. -/
 public lemma continuous_ψS : Continuous ψS := by
   have hH2 := mdifferentiable_H₂.continuous; have hH3 := mdifferentiable_H₃.continuous
   have hH4 := mdifferentiable_H₄.continuous
@@ -381,7 +409,7 @@ public lemma continuous_ψS : Continuous ψS := by
     (((hH4.sub hH2).div (hH3.pow 2) (fun z => pow_ne_zero 2 (H₃_ne_zero z))).sub
       ((hH2.add hH3).div (hH4.pow 2) (fun z => pow_ne_zero 2 (H₄_ne_zero z))))
 
-/-- Continuity of the modular function `ψT`. -/
+/-- $\psi_T$ is continuous on $\mathbb{H}$. -/
 public lemma continuous_ψT : Continuous ψT := by
   have hH2 := mdifferentiable_H₂.continuous; have hH3 := mdifferentiable_H₃.continuous
   have hH4 := mdifferentiable_H₄.continuous
@@ -390,7 +418,7 @@ public lemma continuous_ψT : Continuous ψT := by
     (((hH3.add hH4).div (hH2.pow 2) (fun z => pow_ne_zero 2 (H₂_ne_zero z))).add
       ((hH2.add hH3).div (hH4.pow 2) (fun z => pow_ne_zero 2 (H₄_ne_zero z))))
 
-/-- Continuity of the modular function `ψI`. -/
+/-- $\psi_I$ is continuous on $\mathbb{H}$. -/
 public lemma continuous_ψI : Continuous ψI := by
   have hH2 := mdifferentiable_H₂.continuous; have hH3 := mdifferentiable_H₃.continuous
   have hH4 := mdifferentiable_H₄.continuous
@@ -404,7 +432,7 @@ public lemma continuous_ψI : Continuous ψI := by
     (continuous_const.mul
       ((hH4.sub hH2).div (hH3.pow 2) (fun z => pow_ne_zero 2 (H₃_ne_zero z))))
 
-/-- `ψS` tends to `0` at `Im z → ∞`. -/
+/-- $\psi_S(z) \to 0$ as $\operatorname{Im} z \to \infty$. -/
 public theorem tendsto_ψS_atImInfty : Tendsto ψS atImInfty (𝓝 (0 : ℂ)) := by
   have hH2 := H₂_tendsto_atImInfty; have hH4 := H₄_tendsto_atImInfty
   have hpoly :
@@ -426,7 +454,7 @@ public theorem tendsto_ψS_atImInfty : Tendsto ψS atImInfty (𝓝 (0 : ℂ)) :=
     using 2
   simp
 
-/-- Uniform bound for `‖ψS.resToImagAxis t‖` on `Ici (1 : ℝ)`. -/
+/-- There is $M$ with $\lvert \psi_S(it)\rvert \le M$ for all real $t \ge 1$. -/
 public lemma exists_bound_norm_ψS_resToImagAxis_Ici_one :
     ∃ M, ∀ t : ℝ, 1 ≤ t → ‖ψS.resToImagAxis t‖ ≤ M := by
   rcases eventually_atTop.1 <|
@@ -452,7 +480,11 @@ open scoped Interval
 open Complex Real Set
 open MathlibExt.Geometry.SpherePacking.MagicFunction.Parametrisations UpperHalfPlane
 
-/-- A generic continuity lemma for a modular rewrite on `Ioc 0 1`. -/
+/-- Let $k \in \mathbb{N}$, $\psi_S : \mathbb{H} \to \mathbb{C}$,
+$\psi_T' : \mathbb{C} \to \mathbb{C}$ and $z : \mathbb{R} \to \mathbb{C}$ be arbitrary (here `ψS`
+and `ψT'` are arguments, not the functions of those names). If $t \mapsto \psi_S(it)$ is continuous
+on $[1, \infty)$ and $\psi_T'(z(t)) = \psi_S(i/t)\,(it)^k$ for all $t \in (0, 1]$, then
+$t \mapsto \psi_T'(z(t))$ is continuous on $(0, 1]$. -/
 public lemma continuousOn_ψT'_Ioc_of (k : ℕ) (ψS : ℍ → ℂ) (ψT' : ℂ → ℂ) (z : ℝ → ℂ)
     (hψS : ContinuousOn ψS.resToImagAxis (Ici (1 : ℝ)))
     (hEq : ∀ t : ℝ, t ∈ Ioc (0 : ℝ) 1 →
@@ -463,7 +495,11 @@ public lemma continuousOn_ψT'_Ioc_of (k : ℕ) (ψS : ℍ → ℂ) (ψT' : ℂ 
   exact ((hψS.comp hcont_one_div (fun t ht => one_le_one_div ht.1 ht.2)).mul
     (by fun_prop : Continuous fun t : ℝ => ((Complex.I : ℂ) * (t : ℂ)) ^ k).continuousOn).congr hEq
 
-/-- Continuity of the modular rewrite along `t ↦ z₁' t` on `(0, 1)`. -/
+/-- Let $k \in \mathbb{N}$, $\psi_S : \mathbb{H} \to \mathbb{C}$ and
+$\psi_T' : \mathbb{C} \to \mathbb{C}$ be arbitrary (here `ψS` and `ψT'` are arguments, not the
+functions of those names). If $t \mapsto \psi_S(it)$ is continuous on $[1, \infty)$ and
+$\psi_T'(z_1'(t)) = \psi_S(i/t)\,(it)^k$ for all $t \in (0, 1]$, where $z_1'(t) = -1 + it$, then
+$t \mapsto \psi_T'(z_1'(t))$ is continuous on $(0, 1)$. -/
 public lemma continuousOn_ψT'_z₁'_of (k : ℕ) (ψS : ℍ → ℂ) (ψT' : ℂ → ℂ)
     (hψS : ContinuousOn ψS.resToImagAxis (Ici (1 : ℝ)))
     (hEq : ∀ t : ℝ, t ∈ Ioc (0 : ℝ) 1 →
@@ -472,7 +508,11 @@ public lemma continuousOn_ψT'_z₁'_of (k : ℕ) (ψS : ℍ → ℂ) (ψT' : �
   (continuousOn_ψT'_Ioc_of (k := k) (ψS := ψS) (ψT' := ψT') (z := z₁') hψS hEq).mono
     fun _ ht => ⟨ht.1, le_of_lt ht.2⟩
 
-/-- A uniform bound for `‖ψT' (z₁' t)‖` on `(0, 1)`, given a bound for `ψS` on `Ici 1`. -/
+/-- Let $k \in \mathbb{N}$, $\psi_S : \mathbb{H} \to \mathbb{C}$ and
+$\psi_T' : \mathbb{C} \to \mathbb{C}$ be arbitrary (here `ψS` and `ψT'` are arguments, not the
+functions of those names). If $\lvert \psi_S(it)\rvert \le M$ for some $M$ and all $t \ge 1$, and
+$\psi_T'(z_1'(t)) = \psi_S(i/t)\,(it)^k$ for all $t \in (0, 1]$, where $z_1'(t) = -1 + it$, then
+there is $M'$ with $\lvert \psi_T'(z_1'(t))\rvert \le M'$ for all $t \in (0, 1)$. -/
 public lemma exists_bound_norm_ψT'_z₁'_of (k : ℕ) (ψS : ℍ → ℂ) (ψT' : ℂ → ℂ)
     (hBound : ∃ M : ℝ, ∀ t : ℝ, 1 ≤ t → ‖ψS.resToImagAxis t‖ ≤ M)
     (hEq : ∀ t : ℝ, t ∈ Ioc (0 : ℝ) 1 →
@@ -491,7 +531,10 @@ public lemma exists_bound_norm_ψT'_z₁'_of (k : ℕ) (ψS : ℍ → ℂ) (ψT'
         (by simpa using pow_le_one₀ (n := k) ht.1.le ht.2.le) ((norm_nonneg _).trans hψS)
     _ = M := mul_one M
 
-/-- Pointwise bound for a modular rewrite on `Ioc 0 1`. -/
+/-- Let $k \in \mathbb{N}$, $\psi_S : \mathbb{H} \to \mathbb{C}$,
+$\psi_Z : \mathbb{C} \to \mathbb{C}$ and $z : \mathbb{R} \to \mathbb{C}$ be arbitrary, with
+$\psi_Z(z(s)) = \psi_S(i/s)\,(is)^k$ for all $s \in (0, 1]$. If $t \in (0, 1]$ and
+$\lvert \psi_S(i/t)\rvert \le B$, then $\lvert \psi_Z(z(t))\rvert \le B\,t^k$. -/
 public lemma norm_modular_rewrite_Ioc_bound (k : ℕ) (ψS : ℍ → ℂ) (ψZ : ℂ → ℂ) (z : ℝ → ℂ)
     (hEq : ∀ t : ℝ, t ∈ Ioc (0 : ℝ) 1 →
       ψZ (z t) = ψS.resToImagAxis (1 / t) * ((Complex.I : ℂ) * (t : ℂ)) ^ k)
@@ -504,7 +547,11 @@ public lemma norm_modular_rewrite_Ioc_bound (k : ℕ) (ψS : ℍ → ℂ) (ψZ :
       simp [norm_pow, Complex.norm_real, abs_of_nonneg ht.1.le]
     _ ≤ B * t ^ k := mul_le_mul_of_nonneg_right hB (pow_nonneg ht.1.le k)
 
-/-- Pointwise bound for a modular rewrite on `Ioc 0 1` with exponential decay. -/
+/-- Let $k \in \mathbb{N}$, $C \in \mathbb{R}$, $\psi_S : \mathbb{H} \to \mathbb{C}$,
+$\psi_Z : \mathbb{C} \to \mathbb{C}$ and $z : \mathbb{R} \to \mathbb{C}$ be arbitrary, with
+$\lvert \psi_S(iy)\rvert \le C e^{-\pi y}$ for all $y \ge 1$ and
+$\psi_Z(z(s)) = \psi_S(i/s)\,(is)^k$ for all $s \in (0, 1]$. Then
+$\lvert \psi_Z(z(t))\rvert \le C e^{-\pi/t}\,t^k$ for every $t \in (0, 1]$. -/
 public lemma norm_modular_rewrite_Ioc_exp_bound (k : ℕ) (Cψ : ℝ) (ψS : ℍ → ℂ) (ψZ : ℂ → ℂ)
     (z : ℝ → ℂ)
     (hCψ : ∀ y : ℝ, 1 ≤ y → ‖ψS.resToImagAxis y‖ ≤ Cψ * Real.exp (-Real.pi * y))
@@ -709,7 +756,7 @@ private lemma norm_ψS_bound_pointwise {t CH2' P c3 c4 : ℝ} (hP0 : 0 ≤ P)
       grind only
     _ = ((128 : ℝ) * P * (c3 ^ 2 * c4 ^ 2)⁻¹ * CH2') * rexp (-π * t) := by ring
 
-/-- Exponential decay bound for `ψS.resToImagAxis` on `Ici (1 : ℝ)`. -/
+/-- There is $C$ with $\lvert \psi_S(it)\rvert \le C e^{-\pi t}$ for all real $t \ge 1$. -/
 public theorem exists_bound_norm_ψS_resToImagAxis_exp_Ici_one :
     ∃ C : ℝ, ∀ t : ℝ, 1 ≤ t → ‖ψS.resToImagAxis t‖ ≤ C * rexp (-π * t) := by
   obtain ⟨CH2, hH2⟩ := exists_bound_norm_H₂_resToImagAxis_exp_Ici_one

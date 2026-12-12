@@ -84,7 +84,7 @@ private theorem summable_real_norm_mul_geometric_of_norm_lt_one {k : ℕ} {r : �
   · simpa [norm_mul, Real.norm_eq_abs, Complex.norm_real, Nat.cast_pow] using
       (hu.norm_left.mul (Asymptotics.isBigO_refl (fun n : ℕ ↦ ‖r ^ n‖) atTop))
 
-/-- Summability of `(n+s)^k * exp(-2π n)` on `ℕ`, used to justify `q`-series limits. -/
+/-- For $k, s \in \mathbb{N}$, the series $\sum_{n \ge 0} (n + s)^k e^{-2\pi n}$ is summable. -/
 public theorem summable_pow_shift_mul_exp (k s : ℕ) :
     Summable (fun n : ℕ => ((n + s : ℝ) ^ k) * Real.exp (-2 * Real.pi * n)) := by
   have hs : Summable (fun n : ℕ => ((n + s : ℝ) ^ k) * Real.exp (-2 * Real.pi * (n + s : ℝ))) := by
@@ -461,7 +461,9 @@ private lemma A_E_sq_fourierCoeff_hf (x : ℍ) :
         (by simp [funext hodd_term] : Summable (fun m : ℕ => f (2 * m + 1)))).symm]
   exact A_E_sq_eq_tsum x
 
-/-- Exponential decay for the magic function `φ₀` in the upper half-plane. -/
+/-- Exponential decay of Viazovska's function $\varphi_0 = (E_2 E_4 - E_6)^2 / \Delta$ (`φ₀`): there
+is $C_0 > 0$ such that $\lvert \varphi_0(z) \rvert \le C_0\, e^{-2\pi \operatorname{Im} z}$ for
+every $z \in \mathbb{H}$ with $\operatorname{Im} z > 1/2$. -/
 public theorem norm_φ₀_le : ∃ C₀ > 0, ∀ z : ℍ, 1 / 2 < z.im →
     norm (φ₀ z) ≤ C₀ * rexp (-2 * π * z.im) := by
   refine ⟨divDiscBound A_E_sq_fourierCoeff 4, ?_, ?_⟩
@@ -479,7 +481,11 @@ public theorem norm_φ₀_le : ∃ C₀ > 0, ∀ z : ℍ, 1 / 2 < z.im →
     have hrexp : rexp (-(π * (4 - 2) * z.im)) = rexp (-(2 * π * z.im)) := by congr 1; ring
     simpa [φ₀, A_E, hrexp] using hmain
 
-/-- Uniform bound for `φ₀''` on `Im z > 1/2`, specialising `norm_φ₀_le`. -/
+/-- Let $C_0 > 0$ be such that $\lvert \varphi_0(z) \rvert \le C_0\, e^{-2\pi \operatorname{Im} z}$
+for all $z \in \mathbb{H}$ with $\operatorname{Im} z > 1/2$. Then
+$\lvert \varphi_0''(z) \rvert \le C_0\, e^{-\pi}$ for every $z \in \mathbb{H}$ with
+$\operatorname{Im} z > 1/2$, where `φ₀''` is $\varphi_0$ extended to $\mathbb{C}$ by $0$ outside
+$\mathbb{H}$. -/
 public lemma norm_φ₀''_le_mul_exp_neg_pi_of_one_half_lt_im {C₀ : ℝ} (hC₀_pos : 0 < C₀)
     (hC₀ : ∀ z : ℍ, 1 / 2 < z.im → ‖φ₀ z‖ ≤ C₀ * rexp (-2 * π * z.im)) (z : ℍ)
     (hz : 1 / 2 < z.im) : ‖φ₀'' (z : ℂ)‖ ≤ C₀ * rexp (-π) := by

@@ -107,17 +107,19 @@ open SchwartzMap Complex Real FourierEigenfunctions a.SpecialValues b.SpecialVal
 
 noncomputable section
 
-/-- The magic function `g = (π i / 8640) a - (i / (240 π)) b` of [Via, Theorem 4]; the sign of the
-`b` term matches the normalization of `b` in [Via, (53)]. -/
+/-- The magic function $g = \frac{\pi i}{8640}\,a - \frac{i}{240\pi}\,b$ of [Via, Theorem 4], a
+Schwartz function on $\mathbb{R}^8$, where $a$ and $b$ are the Fourier eigenfunctions `a` and `b`;
+the sign of the $b$ term matches the normalization of $b$ in [Via, (53)]. -/
 @[expose] public def g : 𝓢(ℝ⁸, ℂ) := ((π * I) / 8640) • a - (I / (240 * π)) • b
 
-/-- Normalization of `g` at the origin: `g 0 = 1` [Via, Theorem 3, (5)]. -/
+/-- Normalization of $g$ (`g`) at the origin: $g(0) = 1$ [Via, Theorem 3, (5)]. -/
 public theorem g_zero : g 0 = 1 := by
   simp [g, a_zero, b_zero, sub_eq_add_neg, smul_eq_mul, div_eq_mul_inv]
   field_simp [show (π : ℂ) ≠ 0 by exact_mod_cast pi_ne_zero]; ring_nf; simp [Complex.I_sq]
 
-/-- Normalization of the Fourier transform of `g` at the origin: `𝓕 g 0 = 1`
-[Via, Theorem 3, (5)]. -/
+/-- Normalization of the Fourier transform of $g$ (`g`) at the origin: $\mathcal{F} g(0) = 1$, for
+the Fourier transform $\mathcal{F}$ on Schwartz functions on $\mathbb{R}^8$ [Via, Theorem 3, (5)].
+-/
 public theorem fourier_g_zero : FourierTransform.fourierCLE ℂ (SchwartzMap ℝ⁸ ℂ) g 0 = 1 := by
   simp only [g, map_sub, map_smul, MagicFunction.a.Fourier.eig_a, MagicFunction.b.Fourier.eig_b,
     sub_apply, smul_apply, smul_eq_mul]
@@ -134,30 +136,37 @@ open FourierEigenfunctions
 
 noncomputable section
 
-/-- Radial profile of `g` in the variable `‖x‖^2`. -/
+/-- The Schwartz function $\frac{\pi i}{8640}\,a' - \frac{i}{240\pi}\,b'$ on $\mathbb{R}$, where
+$a'$ and $b'$ are the radial profiles `a'` and `b'` of `a` and `b`. It is the radial profile of $g$
+in the variable $\lVert x\rVert^2$ (`g_apply_eq_gRadial_norm_sq`). -/
 @[expose] public def gRadial : 𝓢(ℝ, ℂ) :=
   ((π * I) / 8640) • a' - (I / (240 * π)) • b'
 
-/-- The function `g` is radial, with profile `gRadial` in the variable `‖x‖ ^ 2`. -/
+/-- For $x \in \mathbb{R}^8$, $g(x) = g_{\mathrm{rad}}(\lVert x\rVert^2)$, where $g$ is `g` and
+$g_{\mathrm{rad}}$ is `gRadial`. -/
 public theorem g_apply_eq_gRadial_norm_sq (x : ℝ⁸) : g x = gRadial (‖x‖ ^ 2) := by
   simp [g, gRadial, a, b, schwartzMap_multidimensional_of_schwartzMap_real, compCLM_apply]
 
-/--
-The function `A(t) = -t² φ₀(i/t) - (36/π²) ψI(it)` of [Via, Section 5, proof of Theorem 4], taken
-as the real part of the right-hand side.
+/-- The function of [Via, Section 5, proof of Theorem 4]
 
-We only use `A(t)` for `t > 0`, but define it on all `ℝ`.
--/
+$$A(t) = -t^2 \operatorname{Re} \varphi_0''(i/t) - \frac{36}{\pi^2} \operatorname{Re} \psi_I'(it)$$
+
+for real $t$, where $\varphi_0''$ is `φ₀''`, Viazovska's $\varphi_0 = (E_2 E_4 - E_6)^2/\Delta$ on
+$\mathbb{H}$ extended by $0$ to $\mathbb{C}$ and $\psi_I'$ is `ψI'`, Viazovska's $\psi_I$ on
+$\mathbb{H}$ extended by $0$ to $\mathbb{C}$. It is used only for $t > 0$; for $t \le 0$ its value
+is $0$. -/
 @[expose] public def A (t : ℝ) : ℝ :=
   (-(t ^ 2)) * (φ₀'' ((Complex.I : ℂ) / (t : ℂ))).re -
     (36 / (π ^ (2 : ℕ)) : ℝ) * (ψI' ((Complex.I : ℂ) * (t : ℂ))).re
 
-/--
-The function `B(t) = -t² φ₀(i/t) + (36/π²) ψI(it)` of [Via, Section 5, proof of Theorem 4], taken
-as the real part of the right-hand side.
+/-- The function of [Via, Section 5, proof of Theorem 4]
 
-We only use `B(t)` for `t > 0`, but define it on all `ℝ`.
--/
+$$B(t) = -t^2 \operatorname{Re} \varphi_0''(i/t) + \frac{36}{\pi^2} \operatorname{Re} \psi_I'(it)$$
+
+for real $t$, where $\varphi_0''$ is `φ₀''`, Viazovska's $\varphi_0 = (E_2 E_4 - E_6)^2/\Delta$ on
+$\mathbb{H}$ extended by $0$ to $\mathbb{C}$ and $\psi_I'$ is `ψI'`, Viazovska's $\psi_I$ on
+$\mathbb{H}$ extended by $0$ to $\mathbb{C}$. It is used only for $t > 0$; for $t \le 0$ its value
+is $0$. -/
 @[expose] public def B (t : ℝ) : ℝ :=
   (-(t ^ 2)) * (φ₀'' ((Complex.I : ℂ) / (t : ℂ))).re +
     (36 / (π ^ (2 : ℕ)) : ℝ) * (ψI' ((Complex.I : ℂ) * (t : ℂ))).re
@@ -180,12 +189,12 @@ lemma integral_exp_neg_mul_Ioi {a : ℝ} (ha : 0 < a) :
   simpa [Real.rpow_one, one_add_one_eq_two, gamma_two, Real.rpow_neg_one, one_div] using
     (integral_exp_neg_mul_rpow (p := (1 : ℝ)) (b := a) (hp := by norm_num) (hb := ha))
 
-/-- Evaluate `∫ exp(-π * u * t)` over `t ∈ (0, ∞)` (for `0 < u`). -/
+/-- For real $u > 0$, $\int_0^\infty e^{-\pi u t}\,dt = \frac{1}{\pi u}$. -/
 public lemma integral_exp_neg_pi_mul_Ioi {u : ℝ} (hu : 0 < u) :
     (∫ t in Set.Ioi (0 : ℝ), Real.exp (-π * u * t)) = 1 / (π * u) := by
   simpa [mul_assoc] using (integral_exp_neg_mul_Ioi (a := π * u) (by positivity [Real.pi_pos, hu]))
 
-/-- Evaluate `∫ t * exp(-π * u * t)` over `t ∈ (0, ∞)` (for `0 < u`). -/
+/-- For real $u > 0$, $\int_0^\infty t\,e^{-\pi u t}\,dt = \frac{1}{(\pi u)^2}$. -/
 public lemma integral_mul_exp_neg_pi_mul_Ioi {u : ℝ} (hu : 0 < u) :
     (∫ t in Set.Ioi (0 : ℝ), t * Real.exp (-π * u * t)) = 1 / (π * u) ^ (2 : ℕ) := by
   have ha : 0 < π * u := by positivity [Real.pi_pos, hu]
@@ -193,7 +202,7 @@ public lemma integral_mul_exp_neg_pi_mul_Ioi {u : ℝ} (hu : 0 < u) :
     using (integral_rpow_mul_exp_neg_mul_rpow (p := (1 : ℝ)) (q := (1 : ℝ)) (b := π * u)
       (hp := by norm_num) (hq := by norm_num) (hb := ha))
 
-/-- Algebraic identity: `exp(2πt) · exp(-πut) = exp(-(π(u-2))t)`. -/
+/-- For real $u$ and $t$, $e^{2\pi t}\,e^{-\pi u t} = e^{-\pi (u - 2) t}$. -/
 public lemma exp_two_pi_mul_mul_exp_neg_pi_mul (u t : ℝ) :
     Real.exp (2 * π * t) * Real.exp (-π * u * t) = Real.exp (-(π * (u - 2)) * t) := by
   rw [← Real.exp_add]; congr 1; ring
@@ -210,7 +219,7 @@ private lemma integral_exp_two_pi_mul_exp_neg_pi_mul_Ioi {u : ℝ} (hu : 2 < u) 
 
 namespace Trig
 
-/-- Rewrite `2 - exp(π u i) - exp(-π u i)` as `2 - 2 cos(π u)`. -/
+/-- For real $u$, $2 - e^{\pi i u} - e^{-\pi i u} = 2 - 2\cos(\pi u)$. -/
 public lemma two_sub_exp_pi_mul_I_sub_exp_neg_pi_mul_I (u : ℝ) :
     (2 : ℂ) - Complex.exp (((π * u : ℝ) : ℂ) * Complex.I) -
         Complex.exp (-(((π * u : ℝ) : ℂ) * Complex.I)) =
@@ -231,7 +240,9 @@ namespace MathlibExt.Geometry.SpherePacking.MagicFunction.g.CohnElkies.IntegralR
 open scoped UpperHalfPlane Real
 open UpperHalfPlane Filter
 
-/-- Exponential growth bound for `Δ⁻¹` for `im z` sufficiently large. -/
+/-- There are real $C > 0$ and $A$ such that
+$\lvert \Delta(z)^{-1}\rvert \le C\,e^{2\pi \operatorname{Im} z}$ for every $z \in \mathbb{H}$ with
+$\operatorname{Im} z \ge A$, where $\Delta$ is the modular discriminant. -/
 public lemma exists_inv_Delta_bound_exp :
     ∃ C A : ℝ, 0 < C ∧ ∀ z : ℍ, A ≤ z.im → ‖(Δ z)⁻¹‖ ≤ C * Real.exp (2 * π * z.im) := by
   obtain ⟨c, hcpos, hEvent⟩ := (Asymptotics.isBigO_iff'').1
@@ -265,7 +276,10 @@ open MeasureTheory Real Complex Filter
 
 noncomputable section LaplaceIntegrand
 
-/-- The Laplace integrand appearing in the representation of the radial profile `a'`. -/
+/-- For real $u$ and $t$, the value $t^2\,\varphi_0''(i/t)\,e^{-\pi u t}$, where $\varphi_0''$ is
+`φ₀''`, Viazovska's $\varphi_0 = (E_2 E_4 - E_6)^2/\Delta$ on $\mathbb{H}$ extended by $0$ to
+$\mathbb{C}$. It is the integrand of the Laplace representation of the radial profile `a'`
+(`aRadial_eq_laplace_phi0_main`). -/
 @[expose] public def aLaplaceIntegrand (u t : ℝ) : ℂ :=
   ((t ^ (2 : ℕ) : ℝ) : ℂ) * φ₀'' ((Complex.I : ℂ) / (t : ℂ)) * Real.exp (-π * u * t)
 
@@ -275,7 +289,8 @@ lemma continuousOn_phi0''_div_Ioi :
     (continuousOn_const.div Complex.continuous_ofReal.continuousOn fun _ ht => mod_cast ht.ne')
     fun _ ht => by simp_all
 
-/-- Integrability of `t^2 * exp(-a * t)` on a ray `Set.Ioi A` (for `0 < a`). -/
+/-- For real $A$ and $a > 0$, the function $t \mapsto t^2 e^{-a t}$ is integrable on $(A, \infty)$.
+-/
 public lemma integrableOn_sq_mul_exp_neg (A a : ℝ) (ha : 0 < a) :
     IntegrableOn (fun t : ℝ => t ^ (2 : ℕ) * Real.exp (-a * t)) (Set.Ioi A) :=
   integrable_of_isBigO_exp_neg (a := A) (b := a / 2) (half_pos ha) (by fun_prop)
@@ -463,7 +478,9 @@ private lemma aLaplaceIntegrand_integrableOn_Ioi_one {u : ℝ} (hu : 2 < u) :
       (μ := MeasureTheory.volume)).mono_set Set.Ioc_subset_Icc_self
   rw [← Set.Ioc_union_Ioi_eq_Ioi hA1]; exact hmid.union hbig
 
-/-- Convergence of the Laplace integral defining `a'` (integrability on `(0, ∞)` for `u > 2`). -/
+/-- For real $u > 2$, the function $t \mapsto t^2\,\varphi_0''(i/t)\,e^{-\pi u t}$
+(`aLaplaceIntegrand u`) is integrable on $(0, \infty)$, where $\varphi_0''$ is `φ₀''`, Viazovska's
+$\varphi_0 = (E_2 E_4 - E_6)^2/\Delta$ on $\mathbb{H}$ extended by $0$ to $\mathbb{C}$. -/
 public lemma aLaplaceIntegral_convergent {u : ℝ} (hu : 2 < u) :
     IntegrableOn (fun t : ℝ => aLaplaceIntegrand u t) (Set.Ioi (0 : ℝ)) := by
   rw [← Set.Ioc_union_Ioi_eq_Ioi (a := (0 : ℝ)) (b := 1) zero_le_one]
@@ -831,7 +848,10 @@ private lemma norm_base_k_mul_exp_le {base k : ℝ → ℂ} {Cbase K : ℝ} {u0 
     _ ≤ Cbase * (K * Real.exp ((‖u0‖ + 1) * K)) := by
         gcongr <;> [exact hbase_bound t ht; exact hk_bound t ht]
 
-/-- Differentiability of a parameter-dependent interval integral with an exponential factor. -/
+/-- Let $\beta, k : \mathbb{R} \to \mathbb{C}$ be continuous on $(0, 1]$ with
+$\lVert \beta(t)\rVert \le C$ and $\lVert k(t)\rVert \le K$ for all $t \in (0, 1]$, for real
+constants $C$ and $K$. Then $u \mapsto \int_0^1 \beta(t)\,e^{u\,k(t)}\,dt$ is complex differentiable
+at every $u_0 \in \mathbb{C}$. -/
 public lemma differentiableAt_intervalIntegral_mul_exp
     {base k : ℝ → ℂ} (u0 : ℂ) (Cbase K : ℝ)
     (hbase : ContinuousOn base (Ι (0 : ℝ) 1))
@@ -1323,17 +1343,26 @@ open SlashInvariantFormClass ModularFormClass
 noncomputable section
 
 
-/-- The integrand used in the "another integral" representation of `a'`. -/
+/-- For real $u$ and $t$, the value
+
+$$F(u, t) = \Big(t^2 \varphi_0''(i/t) - \frac{36}{\pi^2} e^{2\pi t} + \frac{8640}{\pi} t
+  - \frac{18144}{\pi^2}\Big) e^{-\pi u t},$$
+
+where $\varphi_0''$ is `φ₀''`, Viazovska's $\varphi_0 = (E_2 E_4 - E_6)^2/\Delta$ on $\mathbb{H}$
+extended by $0$ to $\mathbb{C}$. It is the integrand of the "another integral" representation of the
+radial profile `a'` (`aRadial_eq_another_integral_analytic_continuation_of_gt2`). -/
 @[expose] public def aAnotherIntegrand (u t : ℝ) : ℂ :=
   ((((t ^ (2 : ℕ) : ℝ) : ℂ) * φ₀'' ((Complex.I : ℂ) / (t : ℂ)) -
         ((36 / (π ^ (2 : ℕ)) : ℝ) : ℂ) * Real.exp (2 * π * t) +
         ((8640 / π : ℝ) : ℂ) * t - ((18144 / (π ^ (2 : ℕ)) : ℝ) : ℂ)) *
     Real.exp (-π * u * t))
 
-/-- The "another integral" associated to `a'`, defined as `∫_{t>0} aAnotherIntegrand u t`. -/
+/-- For real $u$, the integral $\int_0^\infty F(u, t)\,dt$ (a set integral over $(0, \infty)$, which
+is $0$ by Lean's convention when $F(u, \cdot)$ is not integrable there), where $F$ is
+`aAnotherIntegrand`. -/
 @[expose] public def aAnotherIntegral (u : ℝ) : ℂ := ∫ t in Set.Ioi (0 : ℝ), aAnotherIntegrand u t
 
-/-- The point `it` in the upper half-plane. -/
+/-- For real $t > 0$, the point $it$ of the upper half-plane $\mathbb{H}$. -/
 @[expose] public def zI (t : ℝ) (ht : 0 < t) : ℍ := ⟨(Complex.I : ℂ) * (t : ℂ), by simpa using ht⟩
 
 /-- The imaginary part of `zI t` is `t`. -/
@@ -2040,7 +2069,8 @@ lemma aAnotherIntegrand_integrableOn_Ioc {u : ℝ} (hu : 0 < u) :
   nlinarith [hmul.trans (norm_cancelExpr_le_on_Ioc ht hφ0''),
     mul_le_mul_of_nonneg_right ht2_le hCφ₀_pos.le]
 
-/-- For `u > 0`, the function `t ↦ aAnotherIntegrand u t` is integrable on `(0, ∞)`. -/
+/-- For real $u > 0$, the function $t \mapsto F(u, t)$ is integrable on $(0, \infty)$, where $F$ is
+`aAnotherIntegrand`. -/
 public lemma aAnotherIntegrand_integrable_of_pos {u : ℝ} (hu : 0 < u) :
     IntegrableOn (fun t : ℝ => aAnotherIntegrand u t) (Set.Ioi (0 : ℝ)) := by
   rw [← Set.Ioc_union_Ici_eq_Ioi (a := (0 : ℝ)) (b := 1) zero_lt_one]
@@ -2356,9 +2386,13 @@ private lemma integral_Φ₅'_eq_neg_aLaplace (u : ℝ) :
     (fun t _ => by simpa using (Φ₅'_imag_axis_eq_neg_aLaplaceIntegrand (u := u) (t := t)))]
   simp [integral_neg]
 
-/-- **Laplace representation of `a'`.** For `u > 2`,
-`a' u = 4i · sin²(πu/2) · ∫_{t>0} t² φ₀(i/t) e^{-πut} dt` [Via, Proposition 2]: this is `(37)`
-with `r² = u` after the substitution `z = it`. -/
+/-- **Laplace representation of $a'$.** For real $u > 2$,
+
+$$a'(u) = 4i \sin^2(\pi u/2) \int_0^\infty t^2 \varphi_0(i/t)\,e^{-\pi u t}\,dt,$$
+
+where $a'$ is the radial profile `a'` of `a` and $\varphi_0$ is Viazovska's
+$\varphi_0 = (E_2 E_4 - E_6)^2/\Delta$ (written `φ₀''`, its extension by $0$ to $\mathbb{C}$). This
+is [Via, Proposition 2], equation (37) with $r^2 = u$, written with $z = it$. -/
 public theorem aRadial_eq_laplace_phi0_main {u : ℝ} (hu : 2 < u) :
     MagicFunction.FourierEigenfunctions.a' u =
       (4 * (Complex.I : ℂ)) *
@@ -2397,7 +2431,8 @@ open MathlibExt.Geometry.SpherePacking
 open MathlibExt.Geometry.SpherePacking.Integration (μIoi0)
 open MathlibExt.Geometry.SpherePacking.MagicFunction.FourierEigenfunctions
 
-/-- The analytic continuation domain `U = {u : ℂ | 0 < re u} \ {2}`. -/
+/-- The punctured right half-plane
+$U = \{u \in \mathbb{C} : \operatorname{Re} u > 0\} \setminus \{2\}$. -/
 @[expose] public def ACDomain : Set ℂ := rightHalfPlane \ {2}
 
 /-- A homeomorphism `(Ioi 0) × ℝ ≃ₜ {u : ℂ // 0 < u.re}` sending `(x, y)` to `x + yi`. -/
@@ -2448,7 +2483,13 @@ private lemma ACDomain_isPreconnected : IsPreconnected ACDomain := by
   simpa [hval] using
     hpre.image (Subtype.val : {u : ℂ // 0 < u.re} → ℂ) continuous_subtype_val.continuousOn
 
-/-- Generic analytic continuation on `ACDomain = {Re u > 0} \ {2}`. -/
+/-- Analytic continuation on $U = \{u \in \mathbb{C} : \operatorname{Re} u > 0\} \setminus \{2\}$
+(`ACDomain`). Let $v, \rho : \mathbb{R} \to \mathbb{C}$ and
+$\rho_{\mathbb{C}} : \mathbb{C} \to \mathbb{C}$. Suppose that some $f : \mathbb{C} \to \mathbb{C}$
+analytic on $U$ satisfies $f(u) = v(u)$ for every real $u > 0$ with $u \ne 2$, that
+$\rho_{\mathbb{C}}$ is analytic on $U$ with $\rho_{\mathbb{C}}(u) = \rho(u)$ for every real $u$, and
+that $v(r) = \rho(r)$ for every real $r > 2$. Then $v(u) = \rho(u)$ for every real $u > 0$ with
+$u \ne 2$. -/
 public theorem analytic_continuation_of_gt2
     {value : ℝ → ℂ} {rhsC : ℂ → ℂ} {rhsR : ℝ → ℂ}
     (h_extension : ∃ f : ℂ → ℂ, AnalyticOnNhd ℂ f ACDomain ∧
@@ -2481,8 +2522,9 @@ public theorem analytic_continuation_of_gt2
       by simpa [ACDomain, Set.mem_singleton_iff] using (show (u : ℂ) ≠ 2 by exact_mod_cast hu2)⟩
   exact (hf_ofReal u hu hu2).symm.trans ((hEqOn hu_mem).trans (h_rhs_ofReal u))
 
-/-- If `inner` is analytic on `ACDomain`, then so is
-`u ↦ sign * (sin (π u / 2))^2 * inner u` for any constant `sign : ℂ`. -/
+/-- If $h : \mathbb{C} \to \mathbb{C}$ is analytic on
+$U = \{u \in \mathbb{C} : \operatorname{Re} u > 0\} \setminus \{2\}$ (`ACDomain`), then so is
+$u \mapsto c\,\sin^2(\pi u/2)\,h(u)$, for every $c \in \mathbb{C}$. -/
 public lemma analyticOnNhd_sinSq_prefactor_mul
     (sign : ℂ) {inner : ℂ → ℂ} (hinner : AnalyticOnNhd ℂ inner ACDomain) :
     AnalyticOnNhd ℂ
@@ -2632,7 +2674,10 @@ private lemma differentiableAt_integral_Ioi_zero_base_exp {base : ℝ → ℂ}
     funext fun _ => by simp [F, μ]
   exact (hμ ▸ hDeriv).differentiableAt
 
-/-- Analyticity of `u ↦ ∫ t ∈ (0, ∞), base(t) * Complex.exp(-π u t)` on the right half-plane. -/
+/-- Let $\beta : \mathbb{R} \to \mathbb{C}$ be continuous on $(0, \infty)$, with
+$t \mapsto \beta(t)\,e^{-\pi u t}$ integrable on $(0, \infty)$ for every real $u > 0$. Then
+$u \mapsto \int_0^\infty \beta(t)\,e^{-\pi u t}\,dt$ is analytic on the right half-plane
+$\{u \in \mathbb{C} : \operatorname{Re} u > 0\}$. -/
 public theorem analyticOnNhd_integral_base_exp
     {base : ℝ → ℂ}
     (hbase_cont : ContinuousOn base (Set.Ioi (0 : ℝ)))
@@ -2702,8 +2747,14 @@ lemma aAnotherRHS_analyticOnNhd :
       (aAnotherIntegralC_analyticOnNhd.mono fun u hu => hu.1)
   exact analyticOnNhd_sinSq_prefactor_mul (sign := 4 * Complex.I) hinner
 
-/-- Analytic-continuation step: extend the "another integral" identity for `a'` from `u > 2`
-to all real `0 < u` with `u ≠ 2`. -/
+/-- Analytic continuation of the "another integral" representation of $a'$: if
+
+$$a'(r) = 4i \sin^2(\pi r/2) \Big(\frac{36}{\pi^3 (r - 2)} - \frac{8640}{\pi^3 r^2}
+  + \frac{18144}{\pi^3 r} + \int_0^\infty F(r, t)\,dt\Big),$$
+
+holds for every real $r > 2$, then it holds for every real $r > 0$ with $r \ne 2$. Here $a'$ is the
+radial profile `a'` of `a`, $F$ is `aAnotherIntegrand`, and $\int_0^\infty$ is the set integral over
+$(0, \infty)$. -/
 public theorem aRadial_eq_another_integral_analytic_continuation_of_gt2
   (h_gt2 :
       ∀ r : ℝ, 2 < r →
@@ -2741,14 +2792,16 @@ public theorem aRadial_eq_another_integral_analytic_continuation_of_gt2
               simp [aAnotherIntegrandC, aAnotherBase, aAnotherIntegrand])])
     h_gt2 hu hu2
 
-/-- `∫_{t > 0} exp (-π u t) dt = 1 / (π u)` as a complex-valued integral, for `u > 0`. -/
+/-- For real $u > 0$, $\int_0^\infty e^{-\pi u t}\,dt = \frac{1}{\pi u}$, with the integrand taken
+complex-valued. -/
 public lemma integral_exp_neg_pi_mul_Ioi_complex {u : ℝ} (hu : 0 < u) :
     (∫ t in Set.Ioi (0 : ℝ), (Real.exp (-π * u * t) : ℂ)) =
       ((1 / (π * u) : ℝ) : ℂ) := by
   rw [← MagicFunction.g.CohnElkies.integral_exp_neg_pi_mul_Ioi (u := u) hu]
   exact integral_ofReal (μ := (volume : Measure ℝ).restrict (Set.Ioi (0 : ℝ))) (𝕜 := ℂ)
 
-/-- `∫_{t > 0} t * exp (-π u t) dt = 1 / (π u)^2` as a complex-valued integral, for `u > 0`. -/
+/-- For real $u > 0$, $\int_0^\infty t\,e^{-\pi u t}\,dt = \frac{1}{(\pi u)^2}$, with the integrand
+taken complex-valued. -/
 public lemma integral_mul_exp_neg_pi_mul_Ioi_complex {u : ℝ} (hu : 0 < u) :
     (∫ t in Set.Ioi (0 : ℝ), (t * Real.exp (-π * u * t) : ℂ)) =
       ((1 / (π * u) ^ (2 : ℕ) : ℝ) : ℂ) := by
@@ -2757,8 +2810,8 @@ public lemma integral_mul_exp_neg_pi_mul_Ioi_complex {u : ℝ} (hu : 0 < u) :
     integral_ofReal (μ := (volume : Measure ℝ).restrict (Set.Ioi (0 : ℝ))) (𝕜 := ℂ)
       (f := fun t : ℝ => t * Real.exp (-π * u * t))
 
-/-- `∫_{t > 0} exp (2π t) * exp (-π u t) dt = 1 / (π (u - 2))` as a complex-valued integral,
-for `u > 2`. -/
+/-- For real $u > 2$, $\int_0^\infty e^{2\pi t}\,e^{-\pi u t}\,dt = \frac{1}{\pi (u - 2)}$, with the
+integrand taken complex-valued. -/
 public lemma integral_exp_two_pi_mul_exp_neg_pi_mul_Ioi_complex {u : ℝ} (hu : 2 < u) :
     (∫ t in Set.Ioi (0 : ℝ), (Real.exp (2 * π * t) * Real.exp (-π * u * t) : ℂ)) =
       ((1 / (π * (u - 2)) : ℝ) : ℂ) := by
@@ -2775,22 +2828,23 @@ private lemma integrableOn_Ioi_of_integral_eq_ne_zero {f : ℝ → ℂ} {c : ℝ
     MeasureTheory.Integrable.of_integral_ne_zero (μ := μIoi0)
       (by rw [heq]; exact_mod_cast hc)
 
-/-- Integrability of `t ↦ exp (-π u t)` on `t > 0` as a complex-valued function, for `u > 0`. -/
+/-- For real $u > 0$, the complex-valued function $t \mapsto e^{-\pi u t}$ is integrable on
+$(0, \infty)$. -/
 public lemma integrableOn_exp_neg_pi_mul_Ioi_complex {u : ℝ} (hu : 0 < u) :
     IntegrableOn (fun t : ℝ => (Real.exp (-π * u * t) : ℂ)) (Set.Ioi (0 : ℝ)) :=
   integrableOn_Ioi_of_integral_eq_ne_zero (one_div_ne_zero (mul_ne_zero Real.pi_ne_zero hu.ne'))
     (by simpa [μIoi0] using integral_exp_neg_pi_mul_Ioi_complex (u := u) hu)
 
-/-- Integrability of `t ↦ t * exp (-π u t)` on `t > 0` as a complex-valued function, for
-`u > 0`. -/
+/-- For real $u > 0$, the complex-valued function $t \mapsto t\,e^{-\pi u t}$ is integrable on
+$(0, \infty)$. -/
 public lemma integrableOn_mul_exp_neg_pi_mul_Ioi_complex {u : ℝ} (hu : 0 < u) :
     IntegrableOn (fun t : ℝ => (t * Real.exp (-π * u * t) : ℂ)) (Set.Ioi (0 : ℝ)) :=
   integrableOn_Ioi_of_integral_eq_ne_zero
     (one_div_ne_zero (pow_ne_zero 2 (mul_ne_zero Real.pi_ne_zero hu.ne')))
     (by simpa [μIoi0] using integral_mul_exp_neg_pi_mul_Ioi_complex (u := u) hu)
 
-/-- Integrability of `t ↦ exp (2π t) * exp (-π u t)` on `t > 0` as a complex-valued function, for
-`u > 2`. -/
+/-- For real $u > 2$, the complex-valued function $t \mapsto e^{2\pi t}\,e^{-\pi u t}$ is integrable
+on $(0, \infty)$. -/
 public lemma integrableOn_exp_two_pi_mul_exp_neg_pi_mul_Ioi_complex {u : ℝ} (hu : 2 < u) :
     IntegrableOn (fun t : ℝ => (Real.exp (2 * π * t) * Real.exp (-π * u * t) : ℂ))
       (Set.Ioi (0 : ℝ)) :=

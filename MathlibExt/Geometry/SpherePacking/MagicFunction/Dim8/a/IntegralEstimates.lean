@@ -148,8 +148,13 @@ private lemma hasDerivAt_integral_pow_mul_of_uniform_bound_ball_one
         MathlibExt.RadialSchwartz.hasDerivAt_pow_mul_mul_cexp_ofReal_mul_const
           (a := A t) (c := coeff t) (n := n) (x := x)).2
 
-/-- Express `iteratedDeriv n I` as a set integral of `(coeff t) ^ n * g r t` under suitable
-uniform bounds. -/
+/-- Differentiation under the integral sign over $(0,1)$. Let $I, c, A : \mathbb{R} \to \mathbb{C}$
+and $g : \mathbb{R} \times \mathbb{R} \to \mathbb{C}$, with $c$ (`coeff`) continuous,
+$g(r, t) = A(t)\, e^{r c(t)}$ and $I(r) = \int_{(0,1)} g(r, t)\,dt$ for all real $r$ and $t$, each
+$g(r, \cdot)$ continuous on $(0,1)$, $\lvert c(t) \rvert \le 2\pi$ for $t \in (0,1)$, and some
+$C_0 > 0$ with $\lvert g(r, t) \rvert \le 2 C_0 e^{-\pi} e^{-\pi r}$ for all real $r$ and
+$t \in (0,1)$. Then for every $n \in \mathbb{N}$ the $n$-th derivative of $I$ is
+$I^{(n)}(r) = \int_{(0,1)} c(t)^n\, g(r, t)\,dt$ for all real $r$. -/
 public lemma iteratedDeriv_eq_setIntegral_pow_mul_of_uniform_bound_ball_one
     {I : ℝ → ℂ} {coeff : ℝ → ℂ} {g : ℝ → ℝ → ℂ} {A : ℝ → ℂ}
     (hI : ∀ r : ℝ, I r = ∫ t in Ioo (0 : ℝ) 1, g r t)
@@ -177,8 +182,11 @@ public lemma iteratedDeriv_eq_setIntegral_pow_mul_of_uniform_bound_ball_one
         simpa [μ] using hasDerivAt_integral_pow_mul_of_uniform_bound_ball_one (μ := μ)
           (n := n) (x₀ := r) rfl hg_bound hcoeff hg_repr hmeas hint).deriv]
 
-/-- Variant for iterated derivatives: a uniform exponential bound on `‖iteratedDeriv n I x‖`
-implies Schwartz inverse-power decay. -/
+/-- Let $I : \mathbb{R} \to \mathbb{C}$ and $n \in \mathbb{N}$, and suppose there is $C_1 > 0$ with
+$\lvert I^{(n)}(x) \rvert \le C_1 e^{-\pi x}$ for all $x \ge 0$. Then for every $k \in \mathbb{N}$
+there is $C$ with $\lvert x \rvert^k \lVert D^n I(x) \rVert \le C$ for all $x \ge 0$, where $D^n$ is
+the $n$-th Fréchet derivative (`iteratedFDeriv`). No smoothness of $I$ is assumed: Lean takes a
+derivative that does not exist to be $0$. -/
 public lemma decay_of_bounding_uniform_norm_iteratedDeriv {I : ℝ → ℂ} (n : ℕ)
     (hI : ∃ C₁ > 0, ∀ x : ℝ, 0 ≤ x → ‖iteratedDeriv n I x‖ ≤ C₁ * rexp (-π * x)) (k : ℕ) :
     ∃ C, ∀ x : ℝ, 0 ≤ x → ‖x‖ ^ k * ‖iteratedFDeriv ℝ n I x‖ ≤ C := by
@@ -196,7 +204,13 @@ public lemma decay_of_bounding_uniform_norm_iteratedDeriv {I : ℝ → ℂ} (n :
       simp [Real.norm_of_nonneg hx, mul_left_comm, mul_comm]
     _ ≤ C₁ * Cpow := by gcongr; exact hCpow x hx
 
-/-- Schwartz decay from `iteratedDeriv n I = ∫ t ∈ (0,1), coeff t ^ n * g r t`. -/
+/-- Let $I, c : \mathbb{R} \to \mathbb{C}$ and $g : \mathbb{R} \times \mathbb{R} \to \mathbb{C}$,
+with $\lvert c(t) \rvert \le 2\pi$ for $t \in (0,1)$, some $C_0 > 0$ with
+$\lvert g(r, t) \rvert \le 2 C_0 e^{-\pi} e^{-\pi r}$ for all real $r$ and $t \in (0,1)$, and
+$I^{(m)}(r) = \int_{(0,1)} c(t)^m\, g(r, t)\,dt$ for all $m \in \mathbb{N}$ and real $r$ (Lean's
+integral, which is $0$ for a non-integrable integrand). Then for all $k, n \in \mathbb{N}$ there is
+$C$ with $\lvert x \rvert^k \lVert D^n I(x) \rVert \le C$ for all $x \ge 0$, where $D^n$ is the
+$n$-th Fréchet derivative (`iteratedFDeriv`). -/
 public lemma decay_of_iteratedDeriv_eq_integral_pow_mul
     {I : ℝ → ℂ} {coeff : ℝ → ℂ} {g : ℝ → ℝ → ℂ}
     (hg_bound :
@@ -219,15 +233,18 @@ open scoped Function UpperHalfPlane Topology Real Complex
 open Complex Real Set MeasureTheory MeasureTheory.Measure Filter intervalIntegral
 open MagicFunction.PolyFourierCoeffBound MagicFunction.a.ComplexIntegrands
 
-/-- The common coefficient pattern `coeff t = (-π) + (π * I) * shift t`. -/
+/-- For $s : \mathbb{R} \to \mathbb{C}$ (`shift`), the function $t \mapsto -\pi + \pi i\, s(t)$ on
+$\mathbb{R}$. -/
 @[expose] public def coeff (shift : ℝ → ℂ) : ℝ → ℂ :=
   fun t : ℝ ↦ (-π : ℂ) + (π * I) * shift t
 
-/-- If `shift` is continuous, then so is `coeff shift`. -/
+/-- If $s : \mathbb{R} \to \mathbb{C}$ is continuous, then so is $t \mapsto -\pi + \pi i\, s(t)$
+(`coeff s`). -/
 public lemma continuous_coeff {shift : ℝ → ℂ} (hshift : Continuous shift) :
     Continuous (coeff shift) := by unfold coeff; fun_prop
 
-/-- Uniform bound `‖coeff t‖ ≤ 2π` on `Ioo (0, 1)` given `‖shift t‖ ≤ 1` there. -/
+/-- If $s : \mathbb{R} \to \mathbb{C}$ satisfies $\lvert s(t) \rvert \le 1$ for all $t \in (0,1)$,
+then $\lvert -\pi + \pi i\, s(t) \rvert \le 2\pi$ for every $t \in (0,1)$. -/
 public lemma coeff_norm_le {shift : ℝ → ℂ} (hshift : ∀ t ∈ Ioo (0 : ℝ) 1, ‖shift t‖ ≤ 1) (t : ℝ)
     (ht : t ∈ Ioo (0 : ℝ) 1) : ‖coeff shift t‖ ≤ 2 * π := by
   have hnorm : ‖(π * I : ℂ)‖ = π := by simp [abs_of_nonneg Real.pi_pos.le]
@@ -237,7 +254,12 @@ public lemma coeff_norm_le {shift : ℝ → ℂ} (hshift : ∀ t ∈ Ioo (0 : �
     _ = π + π * ‖shift t‖ := by rw [norm_mul, hnorm]; simp [abs_of_nonneg Real.pi_pos.le]
     _ ≤ 2 * π := by nlinarith [hshift t ht, Real.pi_pos]
 
-/-- Uniform `‖g r t‖ ≤ C₀ * exp(-π) * 2 * exp(-π * r)` bound on `Ioo (0, 1)`. -/
+/-- Let $g : \mathbb{R} \times \mathbb{R} \to \mathbb{C}$ and $m : \mathbb{R} \to \mathbb{C}$
+satisfy $\operatorname{Im} m(t) > 1/2$ and
+$\lvert g(r, t) \rvert \le 2 \lvert \varphi_0''(m(t)) \rvert e^{-\pi r}$ for all real $r$ and
+$t \in (0,1)$, where `φ₀''` is $\varphi_0$ extended to $\mathbb{C}$ by $0$ outside $\mathbb{H}$.
+Then there is $C_0 > 0$ with $\lvert g(r, t) \rvert \le 2 C_0 e^{-\pi} e^{-\pi r}$ for all real $r$
+and $t \in (0,1)$. -/
 public lemma g_norm_bound_uniform_of {g : ℝ → ℝ → ℂ} {mob : ℝ → ℂ}
     (haux : ∀ r : ℝ, ∀ t ∈ Ioo (0 : ℝ) 1, ‖g r t‖ ≤ ‖φ₀'' (mob t)‖ * 2 * rexp (-π * r))
     (hmob_im : ∀ t ∈ Ioo (0 : ℝ) 1, (1 / 2 : ℝ) < (mob t).im) :
@@ -266,7 +288,13 @@ open Complex Real Set MeasureTheory MeasureTheory.Measure Filter intervalIntegra
 
 variable (r : ℝ)
 
-/-- The integrand on `Ioo (0, 1)` whose set integral is `I₂'`. -/
+/-- For real $r$ and $t$,
+
+$$g(r, t) = \varphi_0''\big(-1/(t + i)\big)\,(t + i)^2
+  \cdot e^{-\pi i r}\, e^{\pi i r t}\, e^{-\pi r},$$
+
+where `φ₀''` is $\varphi_0$ extended to $\mathbb{C}$ by $0$ outside $\mathbb{H}$; $I_2'(r)$ (`I₂'`)
+is the integral of $g(r, \cdot)$ over $(0,1)$. -/
 @[expose] public noncomputable def g (r t : ℝ) : ℂ :=
   φ₀'' (-1 / (t + I)) * (t + I) ^ 2 * cexp (-π * I * r) * cexp (π * I * r * t) * cexp (-π * r)
 
@@ -274,14 +302,15 @@ variable (r : ℝ)
 private lemma I₂'_eq_integral_g_Ioo (r : ℝ) : I₂' r = ∫ t in Ioo (0 : ℝ) 1, g r t := by
   simp [I₂'_eq, intervalIntegral.integral_of_le zero_le_one, g, integral_Ioc_eq_integral_Ioo]
 
-/-- A uniform lower bound on the imaginary part of the parametrisation `t ↦ -1 / (t + I)`. -/
+/-- For every $t \in (0,1)$, $\operatorname{Im}\big(-1/(t + i)\big) > 1/2$. -/
 public lemma im_parametrisation_lower : ∀ t ∈ Ioo (0 : ℝ) 1, 1 / 2 < (-1 / (↑t + I)).im :=
   fun t ht => by
     simpa [show (-1 / (↑t + I)).im = 1 / (t ^ 2 + 1) by
         simpa using SpherePacking.Integration.im_neg_one_div_ofReal_add_I (t := t)] using
       SpherePacking.Integration.one_half_lt_one_div_sq_add_one_of_mem_Ioo01 ht
 
-/-- A uniform-in-`r` bound on the integrand `g r t` on `Ioo (0, 1)`. -/
+/-- There is $C_0 > 0$ such that the integrand $g$ of `I₂'` (`g` above) satisfies
+$\lvert g(r, t) \rvert \le 2 C_0 e^{-\pi} e^{-\pi r}$ for all real $r$ and $t \in (0,1)$. -/
 public lemma g_norm_bound_uniform :
     ∃ C₀ > 0, ∀ r : ℝ, ∀ t ∈ Ioo (0 : ℝ) 1, ‖g r t‖ ≤ C₀ * rexp (-π) * 2 * rexp (-π * r) :=
   I24Common.g_norm_bound_uniform_of (fun r t ht => by
@@ -300,10 +329,11 @@ noncomputable section Schwartz_Decay
 
 open SchwartzMap
 
-/-- Specialization of `I24Common.coeff` to `shift = fun t => (t : ℂ) - 1`. -/
+/-- The function $c(t) = -\pi + \pi i\,(t - 1)$ on $\mathbb{R}$: `I24Common.coeff` with
+$s(t) = t - 1$. -/
 @[expose] public def coeff : ℝ → ℂ := I24Common.coeff (fun t => (t : ℂ) - 1)
 
-/-- `coeff` is continuous. -/
+/-- The function $c(t) = -\pi + \pi i\,(t - 1)$ (`coeff`) is continuous. -/
 public lemma continuous_coeff : Continuous coeff :=
   I24Common.continuous_coeff (Complex.continuous_ofReal.sub continuous_const)
 
@@ -312,10 +342,11 @@ private lemma coeff_eq_sum (t : ℝ) :
     coeff t = (-π * I : ℂ) + (π * I * (t : ℂ)) + (-π : ℂ) := by
   simp [coeff, I24Common.coeff, sub_eq_add_neg, mul_add, mul_assoc, add_left_comm, add_comm]
 
-/-- The integrand for the `n`-th derivative, obtained by multiplying `g` by `(coeff t) ^ n`. -/
+/-- For $n \in \mathbb{N}$ and real $r$ and $t$, $g_n(r, t) = c(t)^n\, g(r, t)$, where
+$c(t) = -\pi + \pi i\,(t - 1)$ (`coeff`) and $g$ is the integrand `g` of `I₂'`. -/
 @[expose] public def gN (n : ℕ) (r t : ℝ) : ℂ := (coeff t) ^ n * g r t
 
-/-- On `Ioo 0 1`, `‖coeff t‖ ≤ 2π`. -/
+/-- For $t \in (0,1)$, $\lvert -\pi + \pi i\,(t - 1) \rvert \le 2\pi$. -/
 public lemma coeff_norm_le (t : ℝ) (ht : t ∈ Ioo (0 : ℝ) 1) :
     ‖coeff t‖ ≤ 2 * π :=
   I24Common.coeff_norm_le (shift := fun t => (t : ℂ) - 1)
@@ -323,13 +354,17 @@ public lemma coeff_norm_le (t : ℝ) (ht : t ∈ Ioo (0 : ℝ) 1) :
       rw [show ((t : ℂ) - 1) = ((t - 1 : ℝ) : ℂ) by push_cast; ring, Complex.norm_real]
       exact (by grind only [= mem_Ioo, = abs.eq_1, = max_def] : |t - 1| ≤ 1)) t ht
 
-/-- `exp (r * coeff t) = exp (-π i r) * exp (π i r t) * exp (-π r)`. -/
+/-- For real $r$ and $t$, $e^{r c(t)} = e^{-\pi i r}\, e^{\pi i r t}\, e^{-\pi r}$, where
+$c(t) = -\pi + \pi i\,(t - 1)$ (`coeff`). -/
 public lemma exp_r_mul_coeff (r t : ℝ) :
     cexp ((r : ℂ) * coeff t) =
       cexp (-π * I * r) * cexp (π * I * r * t) * cexp (-π * r : ℂ) := by
   simp [coeff_eq_sum, Complex.exp_add, add_assoc, mul_assoc, mul_add, mul_left_comm, mul_comm]
 
-/-- Schwartz-style decay estimate for the auxiliary integral `I₂'`. -/
+/-- Schwartz-type decay of $I_2'(r) = \int_0^1 g(r, t)\,dt$ (`I₂'`, with $g$ the integrand `g`
+above) on $[0, \infty)$: for all $k, n \in \mathbb{N}$ there is $C$ with
+$\lvert x \rvert^k \lVert D^n I_2'(x) \rVert \le C$ for all $x \ge 0$, where $D^n$ is the $n$-th
+Fréchet derivative (`iteratedFDeriv`). -/
 public theorem decay' : ∀ (k n : ℕ), ∃ C, ∀ (x : ℝ), 0 ≤ x →
     ‖x‖ ^ k * ‖iteratedFDeriv ℝ n I₂' x‖ ≤ C :=
   MagicFunction.a.IntegralEstimates.decay_of_iteratedDeriv_eq_integral_pow_mul
@@ -367,7 +402,13 @@ open Complex Real Set MeasureTheory MeasureTheory.Measure Filter intervalIntegra
 
 variable (r : ℝ)
 
-/-- The integrand on `Ioo (0, 1)` whose set integral is `I₄'`. -/
+/-- For real $r$ and $t$,
+
+$$g(r, t) = -\varphi_0''\big(-1/(-t + i)\big)\,(-t + i)^2
+  \cdot e^{\pi i r}\, e^{-\pi i r t}\, e^{-\pi r},$$
+
+where `φ₀''` is $\varphi_0$ extended to $\mathbb{C}$ by $0$ outside $\mathbb{H}$; $I_4'(r)$ (`I₄'`)
+is the integral of $g(r, \cdot)$ over $(0,1)$. -/
 @[expose] public noncomputable def g : ℝ → ℝ → ℂ := fun r t ↦
   -1 * φ₀'' (-1 / (-t + I)) * (-t + I) ^ 2 * cexp (π * I * r) * cexp (-π * I * r * t) *
     cexp (-π * r)
@@ -376,14 +417,15 @@ variable (r : ℝ)
 private lemma I₄'_eq_integral_g_Ioo (r : ℝ) : I₄' r = ∫ t in Ioo (0 : ℝ) 1, g r t := by
   simp [I₄'_eq, intervalIntegral.integral_of_le zero_le_one, g, integral_Ioc_eq_integral_Ioo]
 
-/-- A uniform lower bound on the imaginary part of the parametrisation `t ↦ -1 / (-t + I)`. -/
+/-- For every $t \in (0,1)$, $\operatorname{Im}\big(-1/(-t + i)\big) > 1/2$. -/
 public lemma im_parametrisation_lower : ∀ t ∈ Ioo (0 : ℝ) 1, 1 / 2 < (-1 / (-↑t + I)).im :=
   fun t ht => by
     simpa [show (-1 / (-↑t + I)).im = 1 / (t ^ 2 + 1) from by
       simpa using SpherePacking.Integration.im_neg_one_div_neg_ofReal_add_I (t := t)]
       using SpherePacking.Integration.one_half_lt_one_div_sq_add_one_of_mem_Ioo01 ht
 
-/-- A uniform-in-`r` bound on the integrand `g r t` on `Ioo (0, 1)`. -/
+/-- There is $C_0 > 0$ such that the integrand $g$ of `I₄'` (`g` above) satisfies
+$\lvert g(r, t) \rvert \le 2 C_0 e^{-\pi} e^{-\pi r}$ for all real $r$ and $t \in (0,1)$. -/
 public lemma g_norm_bound_uniform :
     ∃ C₀ > 0, ∀ r : ℝ, ∀ t ∈ Ioo (0 : ℝ) 1, ‖g r t‖ ≤ C₀ * rexp (-π) * 2 * rexp (-π * r) :=
   I24Common.g_norm_bound_uniform_of (fun r t ht => by
@@ -403,19 +445,22 @@ noncomputable section Schwartz_Decay
 
 open SchwartzMap
 
-/-- Specialization of `I24Common.coeff` to `shift = fun t => (1 : ℂ) - (t : ℂ)`. -/
+/-- The function $c(t) = -\pi + \pi i\,(1 - t)$ on $\mathbb{R}$: `I24Common.coeff` with
+$s(t) = 1 - t$. -/
 @[expose] public def coeff : ℝ → ℂ := I24Common.coeff (fun t => (1 : ℂ) - (t : ℂ))
 
-/-- The integrand for the `n`-th derivative, obtained by multiplying `g` by `(coeff t) ^ n`. -/
+/-- For $n \in \mathbb{N}$ and real $r$ and $t$, $g_n(r, t) = c(t)^n\, g(r, t)$, where
+$c(t) = -\pi + \pi i\,(1 - t)$ (`coeff`) and $g$ is the integrand `g` of `I₄'`. -/
 @[expose] public def gN (n : ℕ) (r t : ℝ) : ℂ := (coeff t) ^ n * g r t
 
-/-- Uniform bound `‖coeff t‖ ≤ 2 * π` for `t ∈ Ioo (0, 1)`. -/
+/-- For $t \in (0,1)$, $\lvert -\pi + \pi i\,(1 - t) \rvert \le 2\pi$. -/
 public lemma coeff_norm_le (t : ℝ) (ht : t ∈ Ioo (0 : ℝ) 1) : ‖coeff t‖ ≤ 2 * π :=
   I24Common.coeff_norm_le (shift := fun t => (1 : ℂ) - (t : ℂ)) (fun t ht => by
     rw [show ((1 : ℂ) - (t : ℂ)) = ((1 - t : ℝ) : ℂ) by push_cast; ring, Complex.norm_real]
     exact (by grind only [= mem_Ioo, = abs.eq_1, = max_def] : |1 - t| ≤ 1)) t ht
 
-/-- Expand `cexp ((r : ℂ) * coeff t)` into the product of exponentials used in `g`. -/
+/-- For real $r$ and $t$, $e^{r c(t)} = e^{\pi i r}\, e^{-\pi i r t}\, e^{-\pi r}$, where
+$c(t) = -\pi + \pi i\,(1 - t)$ (`coeff`). -/
 public lemma exp_r_mul_coeff (r t : ℝ) :
     cexp ((r : ℂ) * coeff t) =
       cexp (π * I * r) * cexp (-π * I * r * t) * cexp (-π * r : ℂ) := by
@@ -423,7 +468,10 @@ public lemma exp_r_mul_coeff (r t : ℝ) :
     simp [coeff, I24Common.coeff, sub_eq_add_neg, mul_add, mul_assoc, add_left_comm, add_comm],
     Complex.exp_add, add_assoc, mul_add, mul_left_comm, mul_comm]
 
-/-- Schwartz-style decay estimate for the auxiliary integral `I₄'`. -/
+/-- Schwartz-type decay of $I_4'(r) = \int_0^1 g(r, t)\,dt$ (`I₄'`, with $g$ the integrand `g`
+above) on $[0, \infty)$: for all $k, n \in \mathbb{N}$ there is $C$ with
+$\lvert x \rvert^k \lVert D^n I_4'(x) \rVert \le C$ for all $x \ge 0$, where $D^n$ is the $n$-th
+Fréchet derivative (`iteratedFDeriv`). -/
 public theorem decay' : ∀ (k n : ℕ), ∃ C, ∀ (x : ℝ), 0 ≤ x →
     ‖x‖ ^ k * ‖iteratedFDeriv ℝ n I₄' x‖ ≤ C :=
   MagicFunction.a.IntegralEstimates.decay_of_iteratedDeriv_eq_integral_pow_mul
@@ -464,11 +512,22 @@ noncomputable section
 
 variable (r : ℝ)
 
-/-- The integrand on `Ici 1` obtained from `I₃'` after an inversion change of variables. -/
+/-- For real $r$ and $s$, $g(r, s) = -i\,\varphi_0''(is)\, s^{-4}\, e^{\pi i r}\, e^{-\pi r/s}$, the
+integrand of `I₃'` after the substitution $t = 1/s$. Here `φ₀''` is $\varphi_0$ extended to
+$\mathbb{C}$ by $0$ outside $\mathbb{H}$, and at $s = 0$ Lean's conventions $0^{-4} = 0$ and
+$x/0 = 0$ apply. -/
 @[expose] public def g : ℝ → ℝ → ℂ := fun r s ↦ -I
   * φ₀'' (I * s) * (s ^ (-4 : ℤ)) * cexp (π * I * r) * cexp (-π * r / s)
 
-/-- Algebraic identity relating the `I₃'` integrand under the inversion `t ↦ 1 / t`. -/
+/-- The substitution $s = 1/t$ at the level of integrands: for $t > 0$, real $r$ and
+$p \in \mathbb{C}$,
+
+$$-i\,\varphi_0''\big(-1/(it)\big)\, t^2\, p\, e^{-\pi r t}
+  = \left\lvert -1/t^2 \right\rvert \cdot \Big(-i\,\varphi_0''\big(i \cdot (1/t)\big)\,
+  (1/t)^{-4}\, p\, e^{-\pi r/(1/t)}\Big),$$
+
+where `φ₀''` is $\varphi_0$ extended to $\mathbb{C}$ by $0$ outside $\mathbb{H}$, and $-1/t^2$ is
+the derivative of $t \mapsto 1/t$. -/
 public lemma inv_integrand_eq_integrand {t : ℝ} (ht₀ : 0 < t) (r : ℝ) (phase : ℂ) :
     (-I : ℂ) * φ₀'' (-1 / (I * t)) * t ^ 2 * phase * cexp (-π * r * t) =
       |(-1 / t ^ 2)| •
@@ -481,7 +540,8 @@ public lemma inv_integrand_eq_integrand {t : ℝ} (ht₀ : 0 < t) (r : ℝ) (pha
   rw [eq_div_iff (pow_ne_zero 2 (mod_cast ht₀.ne')), neg_mul, neg_inj]
   ring_nf; ac_rfl
 
-/-- Pointwise bound on `‖g r s‖` on `Ici 1` in terms of `‖φ₀'' (I * s)‖`. -/
+/-- For real $r$ and $s \ge 1$, the integrand $g$ above satisfies
+$\lvert g(r, s) \rvert \le \lvert \varphi_0''(is) \rvert\, e^{-\pi r/s}$. -/
 public lemma norm_g_le (r : ℝ) :
     ∀ x ∈ Ici 1, ‖g r x‖ ≤ ‖φ₀'' (I * ↑x)‖ * rexp (-π * r / x) := fun s hs => by
   simp only [g, neg_mul, Int.reduceNeg, zpow_neg, norm_neg, norm_mul, norm_I, one_mul, norm_inv,
@@ -493,7 +553,8 @@ public lemma norm_g_le (r : ℝ) :
   simpa [abs_of_nonneg (zero_le_one.trans hs1)] using
     inv_le_one_of_one_le₀ (one_le_zpow₀ hs1 <| Int.zero_le_ofNat 4)
 
-/-- The model bound integrand is integrable on `Ici 1`. -/
+/-- For real $r$ and $C_0$, the function $s \mapsto C_0\, e^{-2\pi s}\, e^{-\pi r/s}$ is integrable
+on $[1, \infty)$. -/
 public lemma integrableOn_mul_exp_neg_two_pi_mul_exp_neg_pi_div (r C₀ : ℝ) :
     IntegrableOn (fun s ↦ C₀ * rexp (-2 * π * s) * rexp (-π * r / s)) (Ici 1) volume := by
   set μ := volume.restrict (Ici (1 : ℝ))
@@ -524,7 +585,10 @@ open Complex Real Set MeasureTheory MeasureTheory.Measure Filter intervalIntegra
 
 variable (r : ℝ)
 
-/-- The integrand on `Ici 1` obtained from `I₁'` after an inversion change of variables. -/
+/-- For real $r$ and $s$, $g(r, s) = -i\,\varphi_0''(is)\, s^{-4}\, e^{-\pi i r}\, e^{-\pi r/s}$,
+the integrand of `I₁'` after the substitution $t = 1/s$. Here `φ₀''` is $\varphi_0$ extended to
+$\mathbb{C}$ by $0$ outside $\mathbb{H}$, and at $s = 0$ Lean's conventions $0^{-4} = 0$ and
+$x/0 = 0$ apply. -/
 @[expose] public def g : ℝ → ℝ → ℂ := fun r s ↦
   -I * φ₀'' (I * s) * (s ^ (-4 : ℤ)) * cexp (-π * I * r) * cexp (-π * r / s)
 
@@ -560,19 +624,25 @@ open MagicFunction.a.RealIntegrals
 open MagicFunction.a.IntegralEstimates.I₁
 
 
-/-- The factor `-π (I + 1 / s)` produced by differentiating the `I₁'` integrand in `r`. -/
+/-- The function $c(s) = -\pi\,(i + 1/s)$ on $\mathbb{R}$ (with Lean's $1/0 = 0$), the factor
+produced by differentiating the integrand `I₁.g` in $r$. -/
 @[expose] public def coeff (s : ℝ) : ℂ := (-π : ℂ) * (I + (1 / (s : ℂ)))
 
-/-- The integrand `coeff s ^ n * g r s` of the `n`-th derivative of `I₁'`. -/
+/-- For $n \in \mathbb{N}$ and real $r$ and $s$, $g_n(r, s) = c(s)^n\, g(r, s)$, where
+$c(s) = -\pi\,(i + 1/s)$ (`coeff`) and $g$ is the integrand `I₁.g`. -/
 @[expose] public def gN (n : ℕ) (r s : ℝ) : ℂ := (coeff s) ^ n * g r s
 
-/-- Constant bounding `‖φ₀ z‖` for `im z ≥ 1 / 2`, from `PolyFourierCoeffBound.norm_φ₀_le`. -/
+/-- A constant $C_\varphi > 0$ with
+$\lvert \varphi_0(z) \rvert \le C_\varphi\, e^{-2\pi \operatorname{Im} z}$ for every
+$z \in \mathbb{H}$ with $\operatorname{Im} z > 1/2$: the constant that
+`PolyFourierCoeffBound.norm_φ₀_le` provides, picked by choice. -/
 public noncomputable def Cφ : ℝ := MagicFunction.PolyFourierCoeffBound.norm_φ₀_le.choose
 
-/-- `Cφ` is positive. -/
+/-- The constant $C_\varphi$ (`Cφ`) is positive. -/
 public lemma Cφ_pos : 0 < Cφ := MagicFunction.PolyFourierCoeffBound.norm_φ₀_le.choose_spec.1
 
-/-- Bound `‖φ₀'' (I * s)‖` for `s ≥ 1`. -/
+/-- For real $s \ge 1$, $\lvert \varphi_0''(is) \rvert \le C_\varphi\, e^{-2\pi s}$, where `φ₀''` is
+$\varphi_0$ extended to $\mathbb{C}$ by $0$ outside $\mathbb{H}$. -/
 public lemma norm_φ₀''_le (s : ℝ) (hs : 1 ≤ s) :
     ‖φ₀'' (I * (s : ℂ))‖ ≤ Cφ * rexp (-2 * π * s) := by
   have hpos : 0 < (I * (s : ℂ)).im := by simpa using lt_of_lt_of_le (by norm_num) hs
@@ -598,7 +668,7 @@ lemma g_norm_bound (r s : ℝ) (hs : s ∈ Ici (1 : ℝ)) :
     ‖g r s‖ ≤ ‖φ₀'' (I * (s : ℂ))‖ * rexp (-π * r / s))).trans ?_
   gcongr; exact norm_φ₀''_le (s := s) hs
 
-/-- On `Ici 1`, `‖coeff s‖ ≤ 2π`. -/
+/-- For real $s \ge 1$, $\lvert -\pi\,(i + 1/s) \rvert \le 2\pi$. -/
 public lemma coeff_norm_le (s : ℝ) (hs : s ∈ Ici (1 : ℝ)) : ‖coeff s‖ ≤ 2 * π := by
   have hs1 : (1 : ℝ) ≤ s := hs
   calc ‖coeff s‖ ≤ (π : ℝ) * (‖I‖ + ‖(1 / (s : ℂ))‖) := by
@@ -616,7 +686,8 @@ lemma gN_norm_bound (n : ℕ) (r s : ℝ) (hs : s ∈ Ici (1 : ℝ)) :
     mul_le_mul (pow_le_pow_left₀ (norm_nonneg _) (coeff_norm_le (s := s) hs) n)
       (g_norm_bound (r := r) (s := s) hs) (norm_nonneg _) (by positivity)
 
-/-- Continuity of `s ↦ φ₀'' (I * s)` on `Ici 1`. -/
+/-- The function $s \mapsto \varphi_0''(is)$ is continuous on $[1, \infty)$, where `φ₀''` is
+$\varphi_0$ extended to $\mathbb{C}$ by $0$ outside $\mathbb{H}$. -/
 public lemma φ₀''_I_mul_continuousOn :
     ContinuousOn (fun s : ℝ ↦ φ₀'' (I * (s : ℂ))) (Ici (1 : ℝ)) :=
   (continuousOn_const.mul
@@ -626,13 +697,15 @@ public lemma φ₀''_I_mul_continuousOn :
     simp [MagicFunction.a.ComplexIntegrands.Φ₆',
       MagicFunction.Parametrisations.z₆'_eq_of_mem hs, ← mul_assoc, mul_comm]
 
-/-- Continuity of `s ↦ (s : ℂ) ^ (-4 : ℤ)` on `Ici 1`. -/
+/-- The function $s \mapsto s^{-4}$, from $\mathbb{R}$ to $\mathbb{C}$, is continuous on
+$[1, \infty)$. -/
 public lemma zpow_neg_four_continuousOn :
     ContinuousOn (fun s : ℝ ↦ (s : ℂ) ^ (-4 : ℤ)) (Ici (1 : ℝ)) :=
   Complex.continuous_ofReal.continuousOn.zpow₀ (-4 : ℤ) fun s hs =>
     Or.inl (by exact_mod_cast (lt_of_lt_of_le (by norm_num) hs).ne')
 
-/-- The integrand `gN n r` is a.e. strongly measurable for `μIciOne`. -/
+/-- For $n \in \mathbb{N}$ and real $r$, the function $s \mapsto g_n(r, s)$ (`gN n r`) is almost
+everywhere strongly measurable for `μIciOne`, Lebesgue measure restricted to $[1, \infty)$. -/
 public lemma gN_measurable (n : ℕ) (r : ℝ) : AEStronglyMeasurable (gN n r) μIciOne := by
   have hinv : ContinuousOn (fun s : ℝ ↦ (s : ℂ)⁻¹) (Ici (1 : ℝ)) :=
     Complex.continuous_ofReal.continuousOn.inv₀ fun s hs => by
@@ -651,14 +724,15 @@ public lemma gN_measurable (n : ℕ) (r : ℝ) : AEStronglyMeasurable (gN n r) �
     ((by simpa [gN, Pi.mul_def, Pi.pow_def] using (hcoeff.pow n).mul hg :
       ContinuousOn (fun s : ℝ ↦ gN n r s) (Ici (1 : ℝ))).aestronglyMeasurable measurableSet_Ici)
 
-/-- `s ↦ exp (-2πs)` is integrable for `μIciOne`, Lebesgue measure restricted to `Ici 1`. -/
+/-- The function $s \mapsto e^{-2\pi s}$ is integrable for `μIciOne`, Lebesgue measure restricted to
+$[1, \infty)$. -/
 public lemma integrable_exp_neg_two_pi : Integrable (fun s : ℝ ↦ rexp (-(2 * π) * s)) μIciOne := by
   simpa [IntegrableOn, SpherePacking.Integration.μIciOne, mul_assoc, mul_left_comm, mul_comm]
     using
     (MagicFunction.a.IntegralEstimates.I₃.integrableOn_mul_exp_neg_two_pi_mul_exp_neg_pi_div
       (r := (0 : ℝ)) (C₀ := (1 : ℝ)))
 
-/-- For `s ≥ 1`, `exp (-π r / s) ≤ exp (π |r|)`. -/
+/-- For real $r$ and $s \ge 1$, $e^{-\pi r/s} \le e^{\pi \lvert r \rvert}$. -/
 public lemma exp_neg_pi_mul_div_le_exp_pi_abs (r s : ℝ) (hs : 1 ≤ s) :
     rexp (-π * r / s) ≤ rexp (π * |r|) :=
   Real.exp_le_exp.2 <| by
@@ -667,7 +741,8 @@ public lemma exp_neg_pi_mul_div_le_exp_pi_abs (r s : ℝ) (hs : 1 ≤ s) :
     simpa [mul_assoc, mul_left_comm, mul_comm, div_eq_mul_inv] using
       mul_le_mul_of_nonneg_left (this.trans (div_le_self (abs_nonneg r) hs)) Real.pi_pos.le
 
-/-- The integrand `gN n r` is integrable for `μIciOne`. -/
+/-- For $n \in \mathbb{N}$ and real $r$, the function $s \mapsto g_n(r, s)$ (`gN n r`) is integrable
+for `μIciOne`, Lebesgue measure restricted to $[1, \infty)$. -/
 public lemma integrable_gN (n : ℕ) (r : ℝ) : Integrable (gN n r) μIciOne := by
   refine (integrable_exp_neg_two_pi.const_mul ((2 * π) ^ n * (Cφ * rexp (π * |r|)))).mono'
     (gN_measurable (n := n) (r := r)) ?_
@@ -679,7 +754,8 @@ public lemma integrable_gN (n : ℕ) (r : ℝ) : Integrable (gN n r) μIciOne :=
     mul_nonneg (by positivity) (mul_nonneg Cφ_pos.le (Real.exp_pos _).le))
   grind only
 
-/-- The derivative in `r` of `∫ gN n r ∂μIciOne` is `∫ gN (n + 1) r ∂μIciOne`. -/
+/-- For $n \in \mathbb{N}$ and real $r_0$, the function $r \mapsto \int_{[1, \infty)} g_n(r, s)\,ds$
+has derivative $\int_{[1, \infty)} g_{n+1}(r_0, s)\,ds$ at $r_0$, where $g_n$ is `gN n`. -/
 public lemma hasDerivAt_integral_gN (n : ℕ) (r₀ : ℝ) :
     HasDerivAt (fun r : ℝ ↦ ∫ s, gN n r s ∂μIciOne) (∫ s, gN (n + 1) r₀ s ∂μIciOne) r₀ := by
   let R : ℝ := |r₀| + 1
@@ -737,8 +813,12 @@ lemma norm_iteratedDeriv_le (n : ℕ) (x : ℝ) :
             (r := x) (C₀ := Cφ)).const_mul ((2 * π) ^ n)))
         measurableSet_Ici fun s hs => gN_norm_bound (n := n) (r := x) (s := s) hs
 
-/-- If `u ^ k * exp (-u) ≤ Cpow` for all `u ≥ 0`, then for `x ≥ 0`,
-`x ^ k * ∫_{s ≥ 1} exp (-2πs) exp (-πx/s) ≤ (π ^ k)⁻¹ * Cpow * ∫_{s ≥ 1} s ^ k exp (-2πs)`. -/
+/-- Let $k \in \mathbb{N}$ and $C \in \mathbb{R}$ with $u^k e^{-u} \le C$ for all $u \ge 0$. Then
+for every $x \ge 0$,
+
+$$x^k \int_{[1, \infty)} e^{-2\pi s}\, e^{-\pi x/s}\,ds
+  \le \pi^{-k}\, C \int_{[1, \infty)} s^k e^{-2\pi s}\,ds.$$
+-/
 public lemma xpow_integral_le_of_Cpow (k : ℕ) {Cpow : ℝ}
     (hCpow : ∀ u : ℝ, 0 ≤ u → u ^ k * rexp (-u) ≤ Cpow) :
     ∀ x : ℝ, 0 ≤ x →
@@ -783,7 +863,12 @@ public lemma xpow_integral_le_of_Cpow (k : ℕ) {Cpow : ℝ}
     mul_assoc, mul_left_comm, mul_comm] using
     setIntegral_mono_on hf_int hg_int measurableSet_Ici hmono
 
-/-- Schwartz-style decay estimate for `RealIntegrals.I₁'`. -/
+/-- Schwartz-type decay of
+$I_1'(r) = \int_0^1 -i\,\varphi_0''\big(-1/(it)\big)\, t^2\, e^{-\pi i r}\, e^{-\pi r t}\,dt$
+(`RealIntegrals.I₁'`) on $[0, \infty)$: for all $k, n \in \mathbb{N}$ there is $C$ with
+$\lvert x \rvert^k \lVert D^n I_1'(x) \rVert \le C$ for all $x \ge 0$, where $D^n$ is the $n$-th
+Fréchet derivative (`iteratedFDeriv`) and `φ₀''` is $\varphi_0$ extended to $\mathbb{C}$ by $0$
+outside $\mathbb{H}$. -/
 public theorem decay' : ∀ (k n : ℕ), ∃ C, ∀ (x : ℝ), 0 ≤ x →
     ‖x‖ ^ k * ‖iteratedFDeriv ℝ n I₁' x‖ ≤ C := fun k n => by
   obtain ⟨Cpow, hCpow⟩ :=
@@ -822,10 +907,13 @@ open Complex Real Set MeasureTheory MeasureTheory.Measure Filter intervalIntegra
 
 variable (r : ℝ)
 
-/-- The integrand on `Ici 1` whose set integral is `I₆'`. -/
+/-- For real $r$ and $t$, $g(r, t) = i\,\varphi_0''(it)\, e^{-\pi r t}$, where `φ₀''` is $\varphi_0$
+extended to $\mathbb{C}$ by $0$ outside $\mathbb{H}$; $I_6'(r) = 2 \int_{[1, \infty)} g(r, t)\,dt$.
+-/
 @[expose] public noncomputable def g : ℝ → ℝ → ℂ := fun r t ↦ I * φ₀'' (I * t) * cexp (-π * r * t)
 
-/-- Rewrite `I₆' r` as a set integral of `g r` over `Ici 1` (up to the factor `2`). -/
+/-- For real $r$, $I_6'(r) = 2 \int_{[1, \infty)} g(r, t)\,dt$, where
+$g(r, t) = i\,\varphi_0''(it)\, e^{-\pi r t}$ (`g`). -/
 public lemma I₆'_eq_integral_g_Ioo (r : ℝ) : I₆' r = 2 * ∫ t in Ici (1 : ℝ), g r t := by
   simp [I₆'_eq, g]
 
@@ -835,16 +923,20 @@ open SchwartzMap
 open scoped Topology
 open SpherePacking.Integration (μIciOne)
 
-/-- The factor `-π t` produced by differentiating the `I₆'` integrand in `r`. -/
+/-- The function $c(t) = -\pi t$ on $\mathbb{R}$, the factor produced by differentiating the
+integrand `g` in $r$. -/
 @[expose] public def coeff (t : ℝ) : ℂ := (-π * t : ℂ)
 
-/-- The integrand `coeff t ^ n * g r t` of the `n`-th derivative of `I₆'`. -/
+/-- For $n \in \mathbb{N}$ and real $r$ and $t$, $g_n(r, t) = (-\pi t)^n\, g(r, t)$, where
+$g(r, t) = i\,\varphi_0''(it)\, e^{-\pi r t}$ (`g`). -/
 @[expose] public def gN (n : ℕ) (r t : ℝ) : ℂ := (coeff t) ^ n * g r t
 
-/-- The `hf` specialising `SmoothIntegralIciOne.gN` to the a-side `gN`. -/
+/-- The function $t \mapsto \varphi_0''(it)$ on $\mathbb{R}$, the argument `hf` that specializes the
+shared integrand `SmoothIntegralIciOne.gN` to `gN`. -/
 public abbrev hφ : ℝ → ℂ := fun t : ℝ ↦ φ₀'' (I * t)
 
-/-- `gN` agrees with the shared integrand `SmoothIntegralIciOne.gN` for `hφ`. -/
+/-- For all $n$, $r$ and $t$, `gN n r t` equals the shared integrand `SmoothIntegralIciOne.gN` for
+`hφ`; both are $(-\pi t)^n\, i\,\varphi_0''(it)\, e^{-\pi r t}$. -/
 public lemma gN_eq_sharedGN (n : ℕ) (r t : ℝ) :
     gN n r t = SpherePacking.Integration.SmoothIntegralIciOne.gN (hf := hφ) n r t := by
   simp [gN, coeff, SpherePacking.Integration.SmoothIntegralIciOne.gN,
@@ -855,7 +947,8 @@ public lemma gN_eq_sharedGN (n : ℕ) (r t : ℝ) :
 lemma coeff_norm_pow_of_nonneg (n : ℕ) {t : ℝ} (ht : 0 ≤ t) : ‖coeff t‖ ^ n = (π * t) ^ n := by
   simp [coeff, abs_of_nonneg Real.pi_pos.le, abs_of_nonneg ht]
 
-/-- The integrand `gN n r` is a.e. strongly measurable on `Ici 1`. -/
+/-- For $n \in \mathbb{N}$ and real $r$, the function $t \mapsto g_n(r, t)$ (`gN n r`) is almost
+everywhere strongly measurable for `μIciOne`, Lebesgue measure restricted to $[1, \infty)$. -/
 public lemma aestronglyMeasurable_gN (n : ℕ) (r : ℝ) :
     AEStronglyMeasurable (gN n r) μIciOne := by
   simpa [gN.eq_unfold, μIciOne, Pi.mul_def, Pi.pow_def] using ContinuousOn.aestronglyMeasurable
@@ -866,7 +959,8 @@ public lemma aestronglyMeasurable_gN (n : ℕ) (r : ℝ) :
           ring_nf; simp [I_sq]]; ac_rfl))
     measurableSet_Ici
 
-/-- A uniform-in-`r` bound on the integrand `g r t` on `Ici 1`. -/
+/-- There is $C_0 > 0$ such that $\lvert g(r, t) \rvert \le C_0\, e^{-2\pi t}\, e^{-\pi r t}$ for
+all real $r$ and $t \ge 1$, where $g(r, t) = i\,\varphi_0''(it)\, e^{-\pi r t}$ (`g`). -/
 public lemma g_norm_bound_uniform :
     ∃ C₀ > 0, ∀ r : ℝ, ∀ t ∈ Ici (1 : ℝ),
       ‖g r t‖ ≤ C₀ * rexp (-2 * π * t) * rexp (-π * r * t) := by
@@ -878,7 +972,8 @@ public lemma g_norm_bound_uniform :
   gcongr
   simpa [φ₀'', hpos, one_pos.trans_le ht1] using hC₀ ⟨I * t, hpos⟩ (by simpa using by linarith)
 
-/-- For `r > -2`, the integrand `gN n r` is integrable on `Ici 1`. -/
+/-- For $n \in \mathbb{N}$ and real $r > -2$, the function $t \mapsto g_n(r, t)$ (`gN n r`) is
+integrable for `μIciOne`, Lebesgue measure restricted to $[1, \infty)$. -/
 public lemma integrable_gN (n : ℕ) (r : ℝ) (hr : -2 < r) : Integrable (gN n r) μIciOne := by
   obtain ⟨C₀, -, hC₀⟩ := g_norm_bound_uniform
   let bound : ℝ → ℝ := fun t ↦ (π ^ n) * (t ^ n * rexp (-(π * (r + 2)) * t)) * C₀
@@ -975,7 +1070,8 @@ private lemma gN_norm_le_B_mul_exp {n : ℕ} {C₀ : ℝ} (hC₀_pos : 0 < C₀)
     _ = (C₀ * (π ^ n) * (t ^ n * rexp (-(2 * π) * t))) * rexp (-π * r) := by
       simp [mul_assoc, mul_left_comm, mul_comm]
 
-/-- The majorant `t ↦ C₀ * π^n * t^n * rexp(-2π t)` is integrable on `Ici 1`. -/
+/-- For $n \in \mathbb{N}$ and real $C_0$, the function $t \mapsto C_0\, \pi^n t^n e^{-2\pi t}$ is
+integrable on $[1, \infty)$. -/
 public lemma integrableOn_B_const (n : ℕ) (C₀ : ℝ) :
     IntegrableOn (fun t : ℝ ↦ C₀ * (π ^ n) * (t ^ n * rexp (-(2 * π) * t)))
       (Ici (1 : ℝ)) volume := by
@@ -1007,7 +1103,10 @@ lemma iteratedDeriv_bound (n : ℕ) :
       rw [MeasureTheory.integral_mul_const (μ := volume.restrict (Ici (1 : ℝ)))]
     _ ≤ (2 * (A + 1)) * rexp (-π * r) := by nlinarith [hA_nonneg, Real.exp_pos (-π * r)]
 
-/-- Schwartz-style decay estimate for `I₆'`. -/
+/-- Schwartz-type decay of $I_6'(r) = 2 \int_{[1, \infty)} i\,\varphi_0''(it)\, e^{-\pi r t}\,dt$
+(`I₆'`) on $[0, \infty)$: for all $k, n \in \mathbb{N}$ there is $C$ with
+$\lvert x \rvert^k \lVert D^n I_6'(x) \rVert \le C$ for all $x \ge 0$, where $D^n$ is the $n$-th
+Fréchet derivative (`iteratedFDeriv`). -/
 public theorem decay' : ∀ (k n : ℕ), ∃ C, ∀ (x : ℝ), 0 ≤ x →
     ‖x‖ ^ k * ‖iteratedFDeriv ℝ n I₆' x‖ ≤ C := fun k n ↦ by
   simpa using MagicFunction.a.IntegralEstimates.decay_of_bounding_uniform_norm_iteratedDeriv

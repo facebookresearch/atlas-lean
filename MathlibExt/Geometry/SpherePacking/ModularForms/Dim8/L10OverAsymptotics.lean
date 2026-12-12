@@ -536,7 +536,9 @@ private lemma L₁₀_eventuallyPos_of_over
     ⟨hL10_eval, hover_real⟩
   exact L₁₀_resToImagAxis_re_pos_of_mul t z _ ha_im hover_real hL10_eval ha_pos hpos_over
 
-/-- `L₁₀` is eventually positive on the imaginary axis. -/
+/-- $L_{10} = (DF)\,G - F\,(DG)$, with $D = \frac{1}{2\pi i}\frac{d}{dz}$, is real on the imaginary
+axis and eventually positive there: $L_{10}(it)$ is real for every $t > 0$, and there is
+$t_0 > 0$ such that $L_{10}(it) > 0$ for all $t \ge t_0$. -/
 public lemma L₁₀_eventuallyPos : ResToImagAxis.EventuallyPos L₁₀ :=
   L₁₀_eventuallyPos_of_over L₁₀_real_resToImagAxis
     (L₁₀_over_eventuallyPos_re L₁₀_over_tendsto_atImInfty)

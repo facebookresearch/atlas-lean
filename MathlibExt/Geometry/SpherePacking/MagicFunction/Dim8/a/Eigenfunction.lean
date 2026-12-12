@@ -73,7 +73,9 @@ open SpherePacking.Integration.InvChangeOfVariables
 
 noncomputable section Change_of_Variables
 
-/-- The integrand on `Ici 1` obtained from `I₅'` after an inversion change of variables. -/
+/-- For real $r$ and $s$, $g(r, s) = -i\,\varphi_0''(is)\, s^{-4}\, e^{-\pi r/s}$, the integrand of
+`I₅'` after the substitution $t = 1/s$. Here `φ₀''` is $\varphi_0$ extended to $\mathbb{C}$ by $0$
+outside $\mathbb{H}$, and at $s = 0$ Lean's conventions $0^{-4} = 0$ and $x/0 = 0$ apply. -/
 @[expose] public def g : ℝ → ℝ → ℂ := fun r s ↦
   -I * φ₀'' (I * s) * (s ^ (-4 : ℤ)) * cexp (-π * r / s)
 
@@ -106,7 +108,8 @@ local notation "ℝ⁸" => EuclideanSpace ℝ (Fin 8)
 
 open MeasureTheory Set Complex Real
 
-/-- Continuity of the integrand `I₅.g` on the domain `univ ×ˢ Ici 1`. -/
+/-- The function $(x, s) \mapsto g(\lVert x \rVert^2, s)$, with $g$ = `I₅.g`, is continuous on
+$\mathbb{R}^8 \times [1, \infty)$. -/
 public lemma continuousOn_I₅_g :
     ContinuousOn (fun p : ℝ⁸ × ℝ ↦ I₅.g (‖p.1‖ ^ 2) p.2) (univ ×ˢ Ici (1 : ℝ)) := by
   have hφ' : ContinuousOn (fun p : ℝ⁸ × ℝ ↦ φ₀'' (I * (p.2 : ℂ))) (univ ×ˢ Ici (1 : ℝ)) :=
@@ -122,15 +125,20 @@ public lemma continuousOn_I₅_g :
           fun_prop (disch := exact hp2))).congr fun p _ ↦ ?_
   simp [I₅.g, div_eq_mul_inv, mul_assoc, mul_left_comm, mul_comm]
 
-/-- The phase factor `v ↦ exp(-2π i ⟪v, w⟫)` used in the kernel for `perm_I₅`. -/
+/-- For $w \in \mathbb{R}^8$, the phase $v \mapsto e^{-2\pi i \langle v, w \rangle}$ on
+$\mathbb{R}^8$. -/
 @[expose] public def permI5Phase (w : ℝ⁸) : ℝ⁸ → ℂ :=
   fun v ↦ cexp ((↑(-2 * (π * ⟪v, w⟫)) : ℂ) * I)
 
-/-- The product kernel used to rewrite the Fourier transform of `I₅` as an iterated integral. -/
+/-- For $w \in \mathbb{R}^8$, the kernel
+$(x, s) \mapsto e^{-2\pi i \langle x, w \rangle}\, g(\lVert x \rVert^2, s)$ on
+$\mathbb{R}^8 \times \mathbb{R}$, with $g$ = `I₅.g`; it rewrites the Fourier transform of `I₅` as an
+iterated integral. -/
 @[expose] public def permI5Kernel (w : ℝ⁸) : ℝ⁸ × ℝ → ℂ :=
   fun p ↦ permI5Phase w p.1 * I₅.g (‖p.1‖ ^ 2) p.2
 
-/-- Measurability of `permI5Kernel` w.r.t. `volume × (volume.restrict (Ici 1))`. -/
+/-- For $w \in \mathbb{R}^8$, `permI5Kernel w` is almost everywhere strongly measurable for the
+product of Lebesgue measure on $\mathbb{R}^8$ and Lebesgue measure restricted to $[1, \infty)$. -/
 public lemma aestronglyMeasurable_perm_I₅_kernel (w : ℝ⁸) :
     AEStronglyMeasurable
       (permI5Kernel w)
@@ -145,22 +153,28 @@ public lemma aestronglyMeasurable_perm_I₅_kernel (w : ℝ⁸) :
         (s := univ) (t := Ici (1 : ℝ))
   simpa [hμ] using hkernel.aestronglyMeasurable (MeasurableSet.univ.prod measurableSet_Ici)
 
-/-- `I₁ x = RealIntegrals.I₁' (‖x‖ ^ 2)`. -/
+/-- For $x \in \mathbb{R}^8$, the Schwartz function `I₁` takes the value $I_1'(\lVert x \rVert^2)$
+at $x$, where `RealIntegrals.I₁'` is the scalar contour integral. -/
 public lemma I₁_apply (x : ℝ⁸) :
     (I₁ : ℝ⁸ → ℂ) x = MagicFunction.a.RealIntegrals.I₁' (‖x‖ ^ 2) := by simp [I₁]
-/-- `I₂ x = RealIntegrals.I₂' (‖x‖ ^ 2)`. -/
+/-- For $x \in \mathbb{R}^8$, the Schwartz function `I₂` takes the value $I_2'(\lVert x \rVert^2)$
+at $x$, where `RealIntegrals.I₂'` is the scalar contour integral. -/
 public lemma I₂_apply (x : ℝ⁸) :
     (I₂ : ℝ⁸ → ℂ) x = MagicFunction.a.RealIntegrals.I₂' (‖x‖ ^ 2) := by simp [I₂]
-/-- `I₃ x = RealIntegrals.I₃' (‖x‖ ^ 2)`. -/
+/-- For $x \in \mathbb{R}^8$, the Schwartz function `I₃` takes the value $I_3'(\lVert x \rVert^2)$
+at $x$, where `RealIntegrals.I₃'` is the scalar contour integral. -/
 public lemma I₃_apply (x : ℝ⁸) :
     (I₃ : ℝ⁸ → ℂ) x = MagicFunction.a.RealIntegrals.I₃' (‖x‖ ^ 2) := by simp [I₃]
-/-- `I₄ x = RealIntegrals.I₄' (‖x‖ ^ 2)`. -/
+/-- For $x \in \mathbb{R}^8$, the Schwartz function `I₄` takes the value $I_4'(\lVert x \rVert^2)$
+at $x$, where `RealIntegrals.I₄'` is the scalar contour integral. -/
 public lemma I₄_apply (x : ℝ⁸) :
     (I₄ : ℝ⁸ → ℂ) x = MagicFunction.a.RealIntegrals.I₄' (‖x‖ ^ 2) := by simp [I₄]
-/-- `I₅ x = RealIntegrals.I₅' (‖x‖ ^ 2)`. -/
+/-- For $x \in \mathbb{R}^8$, the Schwartz function `I₅` takes the value $I_5'(\lVert x \rVert^2)$
+at $x$, where `RealIntegrals.I₅'` is the scalar contour integral. -/
 public lemma I₅_apply (x : ℝ⁸) :
     (I₅ : ℝ⁸ → ℂ) x = MagicFunction.a.RealIntegrals.I₅' (‖x‖ ^ 2) := by simp [I₅]
-/-- `I₆ x = RealIntegrals.I₆' (‖x‖ ^ 2)`. -/
+/-- For $x \in \mathbb{R}^8$, the Schwartz function `I₆` takes the value $I_6'(\lVert x \rVert^2)$
+at $x$, where `RealIntegrals.I₆'` is the scalar contour integral. -/
 public lemma I₆_apply (x : ℝ⁸) :
     (I₆ : ℝ⁸ → ℂ) x = MagicFunction.a.RealIntegrals.I₆' (‖x‖ ^ 2) := by simp [I₆]
 
@@ -227,7 +241,8 @@ lemma integrable_integral_norm_permI5Kernel (w : ℝ⁸) :
     mul_le_mul_of_nonneg_right (MagicFunction.a.Schwartz.I1Decay.norm_φ₀''_le (s := s) hs)
       (pow_nonneg (le_trans (by norm_num) hs) 4)]
 
-/-- Integrability of `permI5Kernel` on the product measure `volume × μIciOne`. -/
+/-- For $w \in \mathbb{R}^8$, `permI5Kernel w` is integrable for the product of Lebesgue measure on
+$\mathbb{R}^8$ and `μIciOne`, Lebesgue measure restricted to $[1, \infty)$. -/
 public lemma integrable_perm_I₅_kernel (w : ℝ⁸) :
     Integrable (permI5Kernel w) ((volume : Measure ℝ⁸).prod μIciOne) :=
   (MeasureTheory.integrable_prod_iff' (ν := μIciOne)
@@ -268,7 +283,10 @@ private lemma integral_permI5Kernel_x_eq (w : ℝ⁸) (s : ℝ) (hs0 : 0 < s) :
     (by simpa using zpow_neg_mul_zpow_self (a := (s : ℂ)) (n := (4 : ℤ)) (mod_cast hs0.ne') :
       ((s : ℂ) ^ (-4 : ℤ)) * (s ^ 4 : ℂ) = 1), mul_one]
 
-/-- Fourier transform of `I₅` is `I₆`. -/
+/-- The Fourier transform
+$\hat f(w) = \int_{\mathbb{R}^8} f(x)\, e^{-2\pi i \langle x, w \rangle}\,dx$ of Schwartz functions
+on $\mathbb{R}^8$ maps `I₅` to `I₆`, the Schwartz functions $x \mapsto I_5'(\lVert x \rVert^2)$ and
+$x \mapsto I_6'(\lVert x \rVert^2)$. -/
 public theorem perm_I₅ : FourierTransform.fourierCLE ℂ (SchwartzMap ℝ⁸ ℂ) I₅ = I₆ := by
   ext w
   simp only [FourierTransform.fourierCLE_apply, I₆_apply]
@@ -393,13 +411,22 @@ private lemma I₃'_add_I₄'_eq_curveIntegral_segments (r : ℝ) :
       lineMap_z₄_eq_z₄' t (by rwa [Set.uIcc_of_le zero_le_one] at ht)]
     simp [Φ₄_def, scalarOneForm_apply, Φ₄']
 
-/-- The Fourier-side integrand corresponding to `Φ₁'`, including the Mobius inversion Jacobian. -/
+/-- The Fourier-side counterpart of the integrand `Φ₁'`: for real $r$ and $z \in \mathbb{C}$,
+
+$$\Phi_1^{\mathcal{F}}(r, z) = \varphi_0''\big(-1/(z + 1)\big)\,(z + 1)^2
+  \cdot (i/z)^4\, e^{\pi i r \cdot (-1/z)},$$
+
+where `φ₀''` is $\varphi_0$ extended to $\mathbb{C}$ by $0$ outside $\mathbb{H}$, and Lean's
+$x/0 = 0$ applies at $z = 0$ and $z = -1$. -/
 @[expose] public def Φ₁_fourier (r : ℝ) (z : ℂ) : ℂ :=
   φ₀'' (-1 / (z + 1)) * (z + 1) ^ 2 *
     (((Complex.I : ℂ) / z) ^ (4 : ℕ)) *
       cexp ((Real.pi : ℂ) * Complex.I * (r : ℂ) * (-1 / z))
 
-/-- Modular identity relating `Φ₁_fourier` to `Φ₃'` via `mobiusInv` and its derivative. -/
+/-- For real $r$ and $z \in \mathbb{C}$ with $\operatorname{Im} z > 0$,
+$\Phi_1^{\mathcal{F}}(r, z) = m'(z)\, \Phi_3'(r, m(z))$, where $\Phi_1^{\mathcal{F}}$ =
+`Φ₁_fourier`, $m(z) = -1/z$ (`mobiusInv`) and
+$\Phi_3'(r, w) = \varphi_0''\big(-1/(w - 1)\big)\,(w - 1)^2\, e^{\pi i r w}$ (`Φ₃'`). -/
 public lemma Φ₁_fourier_eq_deriv_mobiusInv_mul_Φ₃' (r : ℝ) (z : ℂ) (hz : 0 < z.im) :
     Φ₁_fourier r z = (deriv SpherePacking.mobiusInv z) * Φ₃' r (SpherePacking.mobiusInv z) := by
   have hz0 : z ≠ 0 := fun h => absurd (show z.im = 0 by simp [h]) hz.ne'
@@ -436,12 +463,21 @@ open scoped Interval
 
 /-! ## Kernels and measurability -/
 
-/-- The kernel used to rewrite `𝓕 I₁` as an integral over `x` and the segment parameter `t`. -/
+/-- For $w \in \mathbb{R}^8$, the kernel
+$(x, t) \mapsto e^{-2\pi i \langle x, w \rangle}\, i\, \Phi_1'(\lVert x \rVert^2, -1 + it)$ on
+$\mathbb{R}^8 \times \mathbb{R}$, where
+$\Phi_1'(r, z) = \varphi_0''\big(-1/(z + 1)\big)\,(z + 1)^2\, e^{\pi i r z}$ (`Φ₁'`) and $-1 + it$
+is `z₁line t`; it rewrites the Fourier transform of `I₁` as an integral over $x$ and $t$. -/
 @[expose] public def permI1Kernel (w : EuclideanSpace ℝ (Fin 8)) :
     (EuclideanSpace ℝ (Fin 8)) × ℝ → ℂ := fun p =>
   cexp (↑(-2 * (π * ⟪p.1, w⟫)) * I) * ((I : ℂ) * Φ₁' (‖p.1‖ ^ 2) (z₁line p.2))
 
-/-- The kernel used to rewrite `𝓕 I₂` as an integral over `x` and the segment parameter `t`. -/
+/-- For $w \in \mathbb{R}^8$, the kernel
+$(x, t) \mapsto e^{-2\pi i \langle x, w \rangle}\, \Phi_1'(\lVert x \rVert^2, -1 + t + i)$ on
+$\mathbb{R}^8 \times \mathbb{R}$, where
+$\Phi_1'(r, z) = \varphi_0''\big(-1/(z + 1)\big)\,(z + 1)^2\, e^{\pi i r z}$ (`Φ₁'`) and
+$-1 + t + i$ is `z₂line t`; it rewrites the Fourier transform of `I₂` as an integral over $x$ and
+$t$. -/
 @[expose] public def permI2Kernel (w : EuclideanSpace ℝ (Fin 8)) :
     (EuclideanSpace ℝ (Fin 8)) × ℝ → ℂ := fun p =>
   cexp (↑(-2 * (π * ⟪p.1, w⟫)) * I) * Φ₁' (‖p.1‖ ^ 2) (z₂line p.2)
@@ -486,7 +522,9 @@ private lemma aestronglyMeasurable_of_continuousOn_univ_prod_Ioc01
     simpa using prod_muIoc01_eq_restrict (μ := (volume : Measure (EuclideanSpace ℝ (Fin 8))))
   simpa [hμ] using hcont.aestronglyMeasurable (MeasurableSet.univ.prod measurableSet_Ioc)
 
-/-- Measurability of `permI1Kernel` with respect to the product measure `volume × μIoc01`. -/
+/-- For $w \in \mathbb{R}^8$, `permI1Kernel w` is almost everywhere strongly measurable for the
+product of Lebesgue measure on $\mathbb{R}^8$ and `μIoc01`, Lebesgue measure restricted to $(0, 1]$.
+-/
 public lemma permI1Kernel_measurable (w : EuclideanSpace ℝ (Fin 8)) :
     AEStronglyMeasurable (permI1Kernel w)
       ((volume : Measure (EuclideanSpace ℝ (Fin 8))).prod (μIoc01)) := by
@@ -497,7 +535,9 @@ public lemma permI1Kernel_measurable (w : EuclideanSpace ℝ (Fin 8)) :
   exact (hphase.mul (continuousAt_const.mul
     (continuousAt_Φ₁'_comp continuous_z₁line hpos))).continuousWithinAt
 
-/-- Measurability of `permI2Kernel` with respect to the product measure `volume × μIoc01`. -/
+/-- For $w \in \mathbb{R}^8$, `permI2Kernel w` is almost everywhere strongly measurable for the
+product of Lebesgue measure on $\mathbb{R}^8$ and `μIoc01`, Lebesgue measure restricted to $(0, 1]$.
+-/
 public lemma permI2Kernel_measurable (w : EuclideanSpace ℝ (Fin 8)) :
     AEStronglyMeasurable (permI2Kernel w)
       ((volume : Measure (EuclideanSpace ℝ (Fin 8))).prod (μIoc01)) := by
@@ -529,7 +569,9 @@ open MathlibExt.RadialSchwartz SpherePacking.Contour
     SpherePacking.Integration
 open MagicFunction.a.ComplexIntegrands
 
-/-- For almost every `t ∈ Ioc 0 1`, the slice `x ↦ permI2Kernel w (x, t)` is integrable. -/
+/-- For $w \in \mathbb{R}^8$ and almost every $t \in (0, 1]$ (for `μIoc01`, Lebesgue measure
+restricted to $(0, 1]$), the function $x \mapsto$ `permI2Kernel w (x, t)` is integrable on
+$\mathbb{R}^8$. -/
 public lemma ae_integrable_permI2Kernel_slice (w : ℝ⁸) :
     (∀ᵐ t : ℝ ∂μIoc01, Integrable (fun x : ℝ⁸ ↦ permI2Kernel w (x, t)) (volume : Measure ℝ⁸)) :=
   (ae_restrict_iff' measurableSet_Ioc).2 <| .of_forall fun t _ => by
@@ -620,7 +662,8 @@ lemma integrable_integral_norm_permI1Kernel (w : ℝ⁸) :
     (integral_norm_permI1Kernel_bound (w := w) (t := t) ht).trans
       (mul_le_mul_of_nonneg_right hφ_bound (by positivity))
 
-/-- Integrability of `permI1Kernel` on the product measure `volume × μIoc01`. -/
+/-- For $w \in \mathbb{R}^8$, `permI1Kernel w` is integrable for the product of Lebesgue measure on
+$\mathbb{R}^8$ and `μIoc01`, Lebesgue measure restricted to $(0, 1]$. -/
 public lemma integrable_perm_I₁_kernel (w : ℝ⁸) :
     Integrable (permI1Kernel w) ((volume : Measure ℝ⁸).prod μIoc01) :=
   (integrable_prod_iff' (μ := (volume : Measure ℝ⁸)) (ν := μIoc01) (permI1Kernel_measurable w)).2
@@ -653,7 +696,9 @@ open MeasureTheory Set Complex Real SpherePacking.Integration SpherePacking.Cont
 open MagicFunction.a.RealIntegrals MagicFunction.a.ComplexIntegrands
 open scoped Interval RealInnerProductSpace
 
-/-- The `x`-integral of `permI1Kernel` is `Φ₁_fourier` evaluated at `z₁line t`. -/
+/-- For $w \in \mathbb{R}^8$ and $t \in (0, 1]$, the integral over $x \in \mathbb{R}^8$ of
+`permI1Kernel w (x, t)` is $i\, \Phi_1^{\mathcal{F}}(\lVert w \rVert^2, -1 + it)$, where
+$\Phi_1^{\mathcal{F}}$ = `Φ₁_fourier`. -/
 public lemma integral_permI1Kernel_x (w : ℝ⁸) (t : ℝ) (ht : t ∈ Ioc (0 : ℝ) 1) :
     (∫ x : ℝ⁸, permI1Kernel w (x, t)) =
       (I : ℂ) * Φ₁_fourier (‖w‖ ^ 2) (z₁line t) := by
@@ -673,7 +718,9 @@ public lemma integral_permI1Kernel_x (w : ℝ⁸) (t : ℝ) (ht : t ∈ Ioc (0 :
     _ = (I : ℂ) * Φ₁_fourier (‖w‖ ^ 2) (z₁line t) := by
       simp only [c, Φ₁_fourier]; ring
 
-/-- The `x`-integral of `permI2Kernel` is `Φ₁_fourier` evaluated at `z₂line t`. -/
+/-- For $w \in \mathbb{R}^8$ and real $t$, the integral over $x \in \mathbb{R}^8$ of
+`permI2Kernel w (x, t)` is $\Phi_1^{\mathcal{F}}(\lVert w \rVert^2, -1 + t + i)$, where
+$\Phi_1^{\mathcal{F}}$ = `Φ₁_fourier`. -/
 public lemma integral_permI2Kernel_x (w : ℝ⁸) (t : ℝ) :
     (∫ x : ℝ⁸, permI2Kernel w (x, t)) =
       Φ₁_fourier (‖w‖ ^ 2) (z₂line t) := by
@@ -775,7 +822,8 @@ lemma integrable_integral_norm_permI2Kernel (w : ℝ⁸) :
   rw [Real.norm_of_nonneg (MeasureTheory.integral_nonneg fun _ => norm_nonneg _)]
   linarith [integral_norm_permI2Kernel_bound (w := w) (t := t) ht]
 
-/-- Integrability of `permI2Kernel` on the product measure `volume × μIoc01`. -/
+/-- For $w \in \mathbb{R}^8$, `permI2Kernel w` is integrable for the product of Lebesgue measure on
+$\mathbb{R}^8$ and `μIoc01`, Lebesgue measure restricted to $(0, 1]$. -/
 public lemma integrable_perm_I₂_kernel (w : ℝ⁸) :
     Integrable (permI2Kernel w) ((volume : Measure ℝ⁸).prod μIoc01) :=
   (MeasureTheory.integrable_prod_iff' (μ := (volume : Measure ℝ⁸)) (ν := μIoc01)
@@ -843,8 +891,11 @@ private lemma fourier_eq_curveIntegral_segment_of
         (curveIntegral_segment_scalarOneForm_eq_intervalIntegral (Φ_fourier (‖w‖ ^ 2))
           zline a b hzline).symm
 
-/-- Fourier transform of `I₁`, rewritten as a curve integral of `Φ₁_fourier` along the first
-vertical segment. -/
+/-- For $w \in \mathbb{R}^8$, the Fourier transform
+$\widehat{I_1}(w) = \int_{\mathbb{R}^8} I_1(x)\, e^{-2\pi i \langle x, w \rangle}\,dx$ of the
+Schwartz function `I₁` is the complex line integral
+$\int \Phi_1^{\mathcal{F}}(\lVert w \rVert^2, z)\,dz$ along the vertical segment from $-1$ to
+$-1 + i$, where $\Phi_1^{\mathcal{F}}$ = `Φ₁_fourier`. -/
 public lemma fourier_I₁_eq_curveIntegral (w : ℝ⁸) :
     (𝓕 (I₁ : ℝ⁸ → ℂ)) w =
       (∫ᶜ z in Path.segment (-1 : ℂ) ((-1 : ℂ) + I),
@@ -866,8 +917,11 @@ public lemma fourier_I₁_eq_curveIntegral (w : ℝ⁸) :
     rw [show ((-1 : ℂ) + I) - (-1 : ℂ) = I from by ring, mul_comm]
     simpa using integral_permI1Kernel_x (w := w) (t := t) ht
 
-/-- Fourier transform of `I₂`, rewritten as a curve integral of `Φ₁_fourier` along the second
-segment. -/
+/-- For $w \in \mathbb{R}^8$, the Fourier transform
+$\widehat{I_2}(w) = \int_{\mathbb{R}^8} I_2(x)\, e^{-2\pi i \langle x, w \rangle}\,dx$ of the
+Schwartz function `I₂` is the complex line integral
+$\int \Phi_1^{\mathcal{F}}(\lVert w \rVert^2, z)\,dz$ along the horizontal segment from $-1 + i$ to
+$i$, where $\Phi_1^{\mathcal{F}}$ = `Φ₁_fourier`. -/
 public lemma fourier_I₂_eq_curveIntegral (w : ℝ⁸) :
     (𝓕 (I₂ : ℝ⁸ → ℂ)) w =
       (∫ᶜ z in Path.segment ((-1 : ℂ) + I) I,
@@ -929,7 +983,12 @@ private def negInvSubOne (τ : UpperHalfPlane) : UpperHalfPlane :=
     rw [neg_div, one_div, ← inv_neg]
     exact UpperHalfPlane.im_inv_neg_coe_pos ⟨(τ : ℂ) - 1, by simpa using τ.im_pos⟩⟩
 
-/-- `Φ₃' r` tends to `0` as `z → 1` within `closure wedgeSet`. -/
+/-- For real $r$, $\Phi_3'(r, z) \to 0$ as $z \to 1$ within the closure of the wedge
+$W = \{z \in \mathbb{C} : \operatorname{Im} z > \lvert \operatorname{Re} z - 1 \rvert\}$
+(`wedgeSet`), the point $1$ included, where
+$\Phi_3'(r, z) = \varphi_0''\big(-1/(z - 1)\big)\,(z - 1)^2\, e^{\pi i r z}$ (`Φ₃'`), `φ₀''` is
+$\varphi_0$ extended to $\mathbb{C}$ by $0$ outside $\mathbb{H}$, and Lean's $x/0 = 0$ gives
+$\Phi_3'(r, 1) = 0$. -/
 public lemma tendsto_Φ₃'_one_within_closure_wedgeSet (r : ℝ) :
     Tendsto (Φ₃' r) (𝓝[closure wedgeSet] (1 : ℂ)) (𝓝 0) :=
   MathlibExt.Geometry.SpherePacking.Contour.tendsto_Ψ₁'_one_within_closure_wedgeSet_of
@@ -994,7 +1053,11 @@ end Integral_Permutations
 
 section Eigenfunction
 
-/-- The magic function `a` is invariant under the Fourier transform [Via, Proposition 1]. -/
+/-- The magic function $a$ (`a`), the radial Schwartz function on $\mathbb{R}^8$ with
+$a(x) = I_1'(\lVert x \rVert^2) + \dots + I_6'(\lVert x \rVert^2)$, where $I_1'$, ..., $I_6'$ are
+`RealIntegrals.I₁'`, ..., `RealIntegrals.I₆'`, is invariant under the Fourier transform
+$\hat f(w) = \int_{\mathbb{R}^8} f(x)\, e^{-2\pi i \langle x, w \rangle}\,dx$: $\hat a = a$
+[Via, Proposition 1]. -/
 public theorem eig_a : FourierTransform.fourierCLE ℂ (SchwartzMap ℝ⁸ ℂ) a = a := by
   rw [show a = I₁ + I₂ + I₃ + I₄ + I₅ + I₆ from rfl,
     show I₁ + I₂ + I₃ + I₄ + I₅ + I₆ = (I₁ + I₂) + (I₃ + I₄) + I₅ + I₆ by ac_rfl,

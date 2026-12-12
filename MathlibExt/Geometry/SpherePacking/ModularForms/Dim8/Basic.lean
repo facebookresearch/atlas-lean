@@ -68,26 +68,33 @@ open scoped MathlibExt.FunPropExt
 open Derivative
 open EisensteinSeries
 
-/-- The function `F = (E₂ * E₄ - E₆)^2` on the upper half-plane [Lee, (50)]. -/
+/-- The function $F = (E_2 E_4 - E_6)^2$ on $\mathbb{H}$ [Lee, (50)], where $E_2$, $E_4$, $E_6$
+are the Eisenstein series normalized to constant term $1$. -/
 @[expose] public noncomputable def F := (E2 * E₄.toFun - E₆.toFun) ^ 2
 
-/-- The function `G = H₂³ (2 H₂² + 5 H₂ H₄ + 5 H₄²)` on the upper half-plane [Lee, (51)]. -/
+/-- The function $G = H_2^3\,(2H_2^2 + 5H_2H_4 + 5H_4^2)$ on $\mathbb{H}$ [Lee, (51)], where
+$H_2 = \Theta_2^4$ and $H_4 = \Theta_4^4$. -/
 @[expose] public noncomputable def G := H₂ ^ 3 * (2 * H₂ ^ 2 + 5 * H₂ * H₄ + 5 * H₄ ^ 2)
 
-/-- A convenient abbreviation for `-D E₂`. -/
+/-- The function $-DE_2$ on $\mathbb{H}$, where $D = \frac{1}{2\pi i}\frac{d}{dz}$. -/
 @[expose] public noncomputable def negDE₂ := - (D E2)
 
 
-/-- The combination `L₁₀ = (D F) * G - F * (D G)` of the monotonicity argument [Lee, (55)]. -/
+/-- The function $L_{10} = (DF)\,G - F\,(DG)$ on $\mathbb{H}$ [Lee, (55)], where
+$D = \frac{1}{2\pi i}\frac{d}{dz}$. -/
 @[expose] public noncomputable def L₁₀ := (D F) * G - F * (D G)
 
-/-- The restriction of `F` to the imaginary axis, viewed as a real-valued function. -/
+/-- The real function $t \mapsto \operatorname{Re} F(it)$ for $t > 0$, extended by $0$ to
+$t \le 0$. -/
 @[expose] public noncomputable def FReal (t : ℝ) : ℝ := (F.resToImagAxis t).re
 
-/-- The restriction of `G` to the imaginary axis, viewed as a real-valued function. -/
+/-- The real function $t \mapsto \operatorname{Re} G(it)$ for $t > 0$, extended by $0$ to
+$t \le 0$. -/
 @[expose] public noncomputable def GReal (t : ℝ) : ℝ := (G.resToImagAxis t).re
 
-/-- The ratio `FReal / GReal` on the imaginary axis. -/
+/-- The real function $t \mapsto$ `FReal` $t$ / `GReal` $t$: it is
+$\operatorname{Re} F(it) / \operatorname{Re} G(it)$ for $t > 0$ and $0$ for $t \le 0$, with Lean's
+convention $x / 0 = 0$. -/
 @[expose] public noncomputable def FmodGReal (t : ℝ) : ℝ := (FReal t) / (GReal t)
 
 private theorem resToImagAxis_eq_of_real (F : ℍ → ℂ) (hF : ResToImagAxis.Real F) {t : ℝ}
@@ -97,14 +104,14 @@ private theorem resToImagAxis_eq_of_real (F : ℍ → ℂ) (hF : ResToImagAxis.R
   apply Complex.ext <;> simp [him]
 
 
-/-- On the imaginary axis, `F` takes real values (so it agrees with `FReal`). -/
+/-- For $t > 0$, $F(it)$ is real and equals `FReal` $t = \operatorname{Re} F(it)$. -/
 public theorem F_eq_FReal {t : ℝ} (ht : 0 < t) : F.resToImagAxis t = FReal t := by
   have hbase : ResToImagAxis.Real (E2 * E₄.toFun - E₆.toFun) :=
     .sub (.mul E₂_imag_axis_real E₄_imag_axis_real) E₆_imag_axis_real
   have hF : ResToImagAxis.Real F := by simpa [F, pow_two] using hbase.mul hbase
   simpa [FReal] using resToImagAxis_eq_of_real (F := F) hF ht
 
-/-- On the imaginary axis, `G` takes real values (so it agrees with `GReal`). -/
+/-- For $t > 0$, $G(it)$ is real and equals `GReal` $t = \operatorname{Re} G(it)$. -/
 public theorem G_eq_GReal {t : ℝ} (ht : 0 < t) : G.resToImagAxis t = GReal t := by
   have hconst (c : ℝ) : ResToImagAxis.Real (fun _ : ℍ => (c : ℂ)) := by
     intro u hu; simp [Function.resToImagAxis, hu]
@@ -126,7 +133,8 @@ public theorem G_eq_GReal {t : ℝ} (ht : 0 < t) : G.resToImagAxis t = GReal t :
     simpa [G, mul_assoc] using hH2_cube.mul hpoly
   simpa [GReal] using resToImagAxis_eq_of_real (F := G) hG ht
 
-/-- Relate `FmodGReal` to the complex quotient `F/G` on the imaginary axis. -/
+/-- For $t > 0$, `FmodGReal` $t = F(it) / G(it)$ as complex numbers (with Lean's convention
+$x / 0 = 0$). -/
 public theorem FmodG_eq_FmodGReal {t : ℝ} (ht : 0 < t) :
     FmodGReal t = (F.resToImagAxis t) / (G.resToImagAxis t) := by
   have hF := F_eq_FReal (t := t) ht
@@ -135,29 +143,29 @@ public theorem FmodG_eq_FmodGReal {t : ℝ} (ht : 0 < t) :
   rw [hF, hG]
   simp [FmodGReal, FReal, GReal, Complex.ofReal_div]
 
-/-- The function `F` is holomorphic on the upper half-plane. -/
+/-- $F$ is holomorphic on $\mathbb{H}$. -/
 @[fun_prop] public theorem F_holo : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) F := by
   have h : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) (E2 * E₄.toFun - E₆.toFun) :=
     MDifferentiable.sub (MDifferentiable.mul E2_mdifferentiable E₄.holo') E₆.holo'
   simpa [F, pow_two] using MDifferentiable.mul h h
 
-/-- The function `G` is holomorphic on the upper half-plane. -/
+/-- $G$ is holomorphic on $\mathbb{H}$. -/
 @[fun_prop] public theorem G_holo : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) G := by
   have : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) H₂ := H₂_SIF_MDifferentiable
   have : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) H₄ := H₄_SIF_MDifferentiable
   unfold G; fun_prop
 
-/-- The function `L₁₀` is holomorphic on the upper half-plane. -/
+/-- $L_{10} = (DF)\,G - F\,(DG)$ is holomorphic on $\mathbb{H}$. -/
 @[fun_prop] public theorem L₁₀_holo : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) L₁₀ := by
   simpa [L₁₀] using
     (MDifferentiable.mul (normalizedDerivOfComplex_mdifferentiable F_holo) G_holo).sub
       (MDifferentiable.mul F_holo (normalizedDerivOfComplex_mdifferentiable G_holo))
 
-/-- The restriction `FReal` is differentiable on the positive imaginary axis. -/
+/-- For $t > 0$, `FReal` ($t \mapsto \operatorname{Re} F(it)$) is differentiable at $t$. -/
 public theorem differentiableAt_FReal {t : ℝ} (ht : 0 < t) : DifferentiableAt ℝ FReal t := by
   exact Complex.reCLM.differentiableAt.comp t (differentiableAt_resToImagAxis F F_holo t ht)
 
-/-- The restriction `GReal` is differentiable on the positive imaginary axis. -/
+/-- For $t > 0$, `GReal` ($t \mapsto \operatorname{Re} G(it)$) is differentiable at $t$. -/
 public theorem differentiableAt_GReal {t : ℝ} (ht : 0 < t) : DifferentiableAt ℝ GReal t := by
   exact Complex.reCLM.differentiableAt.comp t (differentiableAt_resToImagAxis G G_holo t ht)
 
@@ -253,8 +261,12 @@ private lemma serre_D_ten_F :
   simp only [hS5, neg_mul, _root_.neg_smul]
   ext z; simp [smul_eq_mul]; ring_nf
 
-/-- The modular linear differential equation
-`∂₁₂ ∂₁₀ F = (5/6) E₄ F + 7200 Δ (-D E₂)` satisfied by `F` [Lee, (56)]. -/
+/-- The modular linear differential equation satisfied by $F$ [Lee, (56)]:
+
+$$\partial_{12}\partial_{10} F = \tfrac56 E_4 F + 7200\,\Delta\,(-DE_2),$$
+
+where $\partial_k \varphi = D\varphi - \tfrac{k}{12} E_2 \varphi$ is the weight-$k$ Serre
+derivative, $D = \frac{1}{2\pi i}\frac{d}{dz}$ and $\Delta$ is the modular discriminant. -/
 public theorem serreDerivative_serreDerivative_F :
     serreDerivative 12 (serreDerivative 10 F) = 5 * 6⁻¹ * E₄.toFun * F + 7200 * Δ * negDE₂ := by
   set A := E2 * E₄.toFun - E₆.toFun with hA
@@ -534,8 +546,13 @@ private lemma serre_D_twelve_serre_D_ten_G_expand :
   rw [serreDerivative_smul (12 : ℂ) (5 : ℂ) (F := (H₂ ^ 4 * H₄ ^ 2)) (hH2_pow4.mul hH4_sq)]
   rw [serreDerivative_smul (12 : ℂ) (10 / 3 : ℂ) (F := (H₂ ^ 3 * H₄ ^ 3)) (hH2_cube.mul hH4_cube)]
 
-/-- The modular linear differential equation `∂₁₂ ∂₁₀ G = (5/6) E₄ G - 640 Δ H₂` satisfied by
-`G` [Lee, (57)]. -/
+/-- The modular linear differential equation satisfied by $G$ [Lee, (57)]:
+
+$$\partial_{12}\partial_{10} G = \tfrac56 E_4 G - 640\,\Delta\,H_2,$$
+
+where $\partial_k \varphi = D\varphi - \tfrac{k}{12} E_2 \varphi$ is the weight-$k$ Serre
+derivative, $D = \frac{1}{2\pi i}\frac{d}{dz}$, $\Delta$ is the modular discriminant and
+$H_2 = \Theta_2^4$. -/
 public theorem serreDerivative_serreDerivative_G :
     serreDerivative 12 (serreDerivative 10 G) = 5 * 6⁻¹ * E₄.toFun * G - 640 * Δ * H₂ := by
   -- The statement is `∂₁₂∂₁₀ G - (5/6)E₄·G = -640·Δ·H₂`.

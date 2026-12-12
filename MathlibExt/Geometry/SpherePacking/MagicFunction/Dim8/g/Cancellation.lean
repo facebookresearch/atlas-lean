@@ -1191,15 +1191,20 @@ open Filter Topology
 
 noncomputable section
 
-/-- The bracket appearing in the "another integral" representation of `b'`. -/
+/-- For real $t$, $B(t) = \psi_I'(it) - 144 - e^{2\pi t}$, where $\psi_I'$ is `ψI'`, Viazovska's
+$\psi_I$ on $\mathbb{H}$ extended by $0$ to $\mathbb{C}$ (so $B(t) = -144 - e^{2\pi t}$ for
+$t \le 0$). It is the bracket in the "another integral" representation of `b'`. -/
 @[expose] public def bAnotherBase (t : ℝ) : ℂ :=
   ψI' (Complex.I * (t : ℂ)) - (144 : ℂ) - (Real.exp (2 * π * t) : ℂ)
 
-/-- Unfold `bAnotherBase t` as `ψI' (i t) - 144 - exp (2 π t)`. -/
+/-- For real $t$, `bAnotherBase` $t = \psi_I'(it) - 144 - e^{2\pi t}$, where $\psi_I'$ is `ψI'`,
+Viazovska's $\psi_I$ on $\mathbb{H}$ extended by $0$ to $\mathbb{C}$. -/
 @[simp] public lemma bAnotherBase_eq (t : ℝ) :
     bAnotherBase t = ψI' (Complex.I * (t : ℂ)) - (144 : ℂ) - (Real.exp (2 * π * t) : ℂ) := rfl
 
-/-- `bAnotherBase` is continuous on `(0, ∞)`. -/
+/-- The function $t \mapsto \psi_I'(it) - 144 - e^{2\pi t}$ (`bAnotherBase`) is continuous on
+$(0, \infty)$, where $\psi_I'$ is `ψI'`, Viazovska's $\psi_I$ on $\mathbb{H}$ extended by $0$ to
+$\mathbb{C}$. -/
 public lemma continuousOn_bAnotherBase : ContinuousOn bAnotherBase (Set.Ioi (0 : ℝ)) := by
   refine (((Function.continuousOn_resToImagAxis_Ioi_of (F := ψI)
     MagicFunction.b.PsiBounds.continuous_ψI).congr fun t ht => ?_).sub continuousOn_const).sub
@@ -1272,7 +1277,9 @@ lemma exists_bound_norm_bAnotherBase_Ioi :
       ‖bAnotherBase t‖ ≤ Csmall).trans (le_max_left _ _)
   · exact (htail t (le_of_not_ge ht1)).trans (le_max_right _ _)
 
-/-- Integrability of `t ↦ bAnotherBase t * exp (-π u t)` on `t > 0`, for `u > 0`. -/
+/-- For real $u > 0$, the function $t \mapsto (\psi_I'(it) - 144 - e^{2\pi t})\,e^{-\pi u t}$ is
+integrable on $(0, \infty)$, where $\psi_I'$ is `ψI'`, Viazovska's $\psi_I$ on $\mathbb{H}$ extended
+by $0$ to $\mathbb{C}$. -/
 public lemma bAnotherBase_integrable_exp {u : ℝ} (hu : 0 < u) :
     IntegrableOn (fun t : ℝ => bAnotherBase t * (Real.exp (-π * u * t) : ℂ)) (Set.Ioi (0 : ℝ)) := by
   obtain ⟨C, hC⟩ := exists_bound_norm_bAnotherBase_Ioi

@@ -128,7 +128,7 @@ private lemma A_E_re_pos_on_imag_axis (t : ℝ) (ht : 0 < t)
     simpa [hre_tsum, Complex.mul_re, mul_assoc] using h
   rw [show (A_E τ).re = A.re from rfl, hA_re]; exact mul_pos (by norm_num) htsum_pos
 
-/-- The function `F` is positive on the imaginary axis. -/
+/-- $F(it)$ is real and positive for every $t > 0$. -/
 public lemma F_pos : ResToImagAxis.Pos F := by
   have hbase : ResToImagAxis.Real (E2 * E₄.toFun - E₆.toFun) :=
     .sub (.mul E₂_imag_axis_real E₄_imag_axis_real) E₆_imag_axis_real
@@ -143,7 +143,7 @@ public lemma F_pos : ResToImagAxis.Pos F := by
   have hF_re : ((A_E τ) ^ 2).re = (A_E τ).re ^ 2 := by simp [pow_two, Complex.mul_re, hA_im]
   simpa [A_E] using (hF_re ▸ pow_pos hA_pos 2 : 0 < ((A_E τ) ^ 2).re)
 
-/-- The function `G` is positive on the imaginary axis. -/
+/-- $G(it)$ is real and positive for every $t > 0$. -/
 public lemma G_pos : ResToImagAxis.Pos G := by
   have hH2 : ResToImagAxis.Pos H₂ := H₂_imag_axis_pos
   have hH4 : ResToImagAxis.Pos H₄ := H₄_imag_axis_pos
@@ -416,7 +416,9 @@ private lemma serreDerivative_L₁₀_form :
   simp [mul_assoc, mul_comm]
   ring_nf
 
-/-- The Serre derivative `∂₂₂ L₁₀` is positive on the imaginary axis [Lee, (58)]. -/
+/-- For every $t > 0$, $(\partial_{22} L_{10})(it)$ is real and positive [Lee, (58)], where
+$L_{10} = (DF)\,G - F\,(DG)$, $\partial_{22} \varphi = D\varphi - \tfrac{22}{12} E_2 \varphi$ is the
+weight-$22$ Serre derivative and $D = \frac{1}{2\pi i}\frac{d}{dz}$. -/
 public lemma serreDerivative_L₁₀_pos : ResToImagAxis.Pos (serreDerivative 22 L₁₀) := by
   have hterm1 : ResToImagAxis.Pos (Δ * negDE₂ * G) :=
     .mul (.mul Delta_imag_axis_pos negDE₂_pos) G_pos

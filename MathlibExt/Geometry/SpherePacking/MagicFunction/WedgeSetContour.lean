@@ -65,44 +65,56 @@ open Set Complex
 open scoped Interval Topology
 open MathlibExt.Geometry.SpherePacking.MagicFunction.Parametrisations
 
-/-- The segment `-1 → -1 + I`, parametrized as `t ↦ -1 + I * t`. -/
+/-- The affine map $\ell_1 : \mathbb{R} \to \mathbb{C}$, $\ell_1(t) = -1 + i t$; on $[0, 1]$ it
+parametrises the segment from $-1$ to $-1 + i$. -/
 @[expose] public def z₁line (t : ℝ) : ℂ := (-1 : ℂ) + (Complex.I : ℂ) * (t : ℂ)
 
-/-- The segment `-1 + I → I`, parametrized as `t ↦ -1 + t + I`. -/
+/-- The affine map $\ell_2 : \mathbb{R} \to \mathbb{C}$, $\ell_2(t) = -1 + t + i$; on $[0, 1]$ it
+parametrises the segment from $-1 + i$ to $i$. -/
 @[expose] public def z₂line (t : ℝ) : ℂ := (-1 : ℂ) + (t : ℂ) + Complex.I
 
-/-- The segment `1 → 1 + I`, parametrized as `t ↦ 1 + I * t`. -/
+/-- The affine map $\ell_3 : \mathbb{R} \to \mathbb{C}$, $\ell_3(t) = 1 + i t$; on $[0, 1]$ it
+parametrises the segment from $1$ to $1 + i$. -/
 @[expose] public def z₃line (t : ℝ) : ℂ := (1 : ℂ) + (Complex.I : ℂ) * (t : ℂ)
 
-/-- The segment `1 + I → I`, parametrized as `t ↦ 1 - t + I`. -/
+/-- The affine map $\ell_4 : \mathbb{R} \to \mathbb{C}$, $\ell_4(t) = 1 - t + i$; on $[0, 1]$ it
+parametrises the segment from $1 + i$ to $i$. -/
 @[expose] public def z₄line (t : ℝ) : ℂ := (1 : ℂ) - (t : ℂ) + Complex.I
 
-/-- The parametrization `z₁line` is continuous. -/
+/-- The map $t \mapsto -1 + i t$ (`z₁line`) from $\mathbb{R}$ to $\mathbb{C}$ is continuous. -/
 public lemma continuous_z₁line : Continuous z₁line := by unfold z₁line; fun_prop
 
-/-- The parametrization `z₂line` is continuous. -/
+/-- The map $t \mapsto -1 + t + i$ (`z₂line`) from $\mathbb{R}$ to $\mathbb{C}$ is continuous. -/
 public lemma continuous_z₂line : Continuous z₂line := by unfold z₂line; fun_prop
 
-/-- The imaginary part of `z₁line t` is `t`. -/
+/-- For every real $t$, $\operatorname{Im} \ell_1(t) = t$, where $\ell_1(t) = -1 + i t$ is `z₁line`.
+-/
 public lemma z₁line_im (t : ℝ) : (z₁line t).im = t := by simp [z₁line]
 
-/-- The imaginary part of `z₂line t` is `1`. -/
+/-- For every real $t$, $\operatorname{Im} \ell_2(t) = 1$, where $\ell_2(t) = -1 + t + i$ is
+`z₂line`. -/
 @[simp] public lemma z₂line_im (t : ℝ) : (z₂line t).im = 1 := by simp [z₂line, add_assoc]
 
-/-- The imaginary part of `z₄line t` is `1`. -/
+/-- For every real $t$, $\operatorname{Im} \ell_4(t) = 1$, where $\ell_4(t) = 1 - t + i$ is
+`z₄line`. -/
 @[simp] public lemma z₄line_im (t : ℝ) : (z₄line t).im = 1 := by
   simp [z₄line, sub_eq_add_neg, add_assoc]
 
-/-- For `t ∈ (0, 1]`, the point `z₁line t` lies in the open upper half-plane. -/
+/-- For $0 < t \le 1$, $\operatorname{Im} \ell_1(t) > 0$, where $\ell_1(t) = -1 + i t$ is `z₁line`.
+-/
 public lemma z₁line_im_pos_Ioc {t : ℝ} (ht : t ∈ Ioc (0 : ℝ) 1) : 0 < (z₁line t).im := by
   simpa [z₁line_im t] using ht.1
 
-/-- The affine map from `-1` to `-1 + I` evaluated at `t` is `z₁line t`. -/
+/-- For every real $t$, the point $a + t\,(b - a)$ of the line through $a = -1$ and $b = -1 + i$
+(Mathlib's `AffineMap.lineMap a b t`) equals $\ell_1(t)$, where $\ell_1(t) = -1 + i t$ is `z₁line`.
+-/
 public lemma lineMap_z₁line (t : ℝ) :
     AffineMap.lineMap (-1 : ℂ) ((-1 : ℂ) + Complex.I) t = z₁line t := by
   simp [AffineMap.lineMap_apply_module', z₁line, Complex.real_smul]; ring
 
-/-- The affine map from `-1 + I` to `I` evaluated at `t` is `z₂line t`. -/
+/-- For every real $t$, the point $a + t\,(b - a)$ of the line through $a = -1 + i$ and $b = i$
+(Mathlib's `AffineMap.lineMap a b t`) equals $\ell_2(t)$, where $\ell_2(t) = -1 + t + i$ is
+`z₂line`. -/
 public lemma lineMap_z₂line (t : ℝ) :
     AffineMap.lineMap ((-1 : ℂ) + Complex.I) Complex.I t = z₂line t := by
   simp [AffineMap.lineMap_apply_module', z₂line, Complex.real_smul]; ring
@@ -117,39 +129,43 @@ private lemma lineMap_z₄line (t : ℝ) :
     AffineMap.lineMap ((1 : ℂ) + Complex.I) Complex.I t = z₄line t := by
   simp [AffineMap.lineMap_apply_module', z₄line, Complex.real_smul]; ring
 
-/-- The direction vector of the segment `-1 → -1 + I` is `I`. -/
+/-- $(-1 + i) - (-1) = i$: the direction vector of the segment from $-1$ to $-1 + i$. -/
 public lemma dir_z₁line : ((-1 : ℂ) + Complex.I) - (-1 : ℂ) = (Complex.I : ℂ) := by ring
 
-/-- The direction vector of the segment `-1 + I → I` is `1`. -/
+/-- $i - (-1 + i) = 1$: the direction vector of the segment from $-1 + i$ to $i$. -/
 public lemma dir_z₂line : Complex.I - ((-1 : ℂ) + Complex.I) = (1 : ℂ) := by ring
 
-/-- On `[0, 1]` the extended parametrization `z₁'` agrees with `z₁line`. -/
+/-- For $0 \le t \le 1$, the extended parametrisation `z₁'` agrees with $\ell_1$:
+$z_1'(t) = \ell_1(t)$, where $\ell_1(t) = -1 + i t$ is `z₁line`. -/
 public lemma z₁'_eq_z₁line (t : ℝ) (ht : t ∈ Icc (0 : ℝ) 1) : z₁' t = z₁line t := by
   simpa [z₁line, mul_assoc, mul_left_comm, mul_comm] using z₁'_eq_of_mem (t := t) ht
 
-/-- On `[0, 1]` the extended parametrization `z₂'` agrees with `z₂line`. -/
+/-- For $0 \le t \le 1$, the extended parametrisation `z₂'` agrees with $\ell_2$:
+$z_2'(t) = \ell_2(t)$, where $\ell_2(t) = -1 + t + i$ is `z₂line`. -/
 public lemma z₂'_eq_z₂line (t : ℝ) (ht : t ∈ Icc (0 : ℝ) 1) : z₂' t = z₂line t := by
   simpa [z₂line, add_assoc] using z₂'_eq_of_mem (t := t) ht
 
-/-- On `[0, 1]` the affine map from `1` to `1 + I` agrees with the extended parametrization
+/-- For $0 \le t \le 1$, the point $a + t\,(b - a)$ of the segment from $a = 1$ to $b = 1 + i$
+(Mathlib's `AffineMap.lineMap a b t`) equals $z_3'(t) = 1 + i t$, the extended parametrisation
 `z₃'`. -/
 public lemma lineMap_z₃_eq_z₃' (t : ℝ) (ht : t ∈ Icc (0 : ℝ) 1) :
     AffineMap.lineMap (1 : ℂ) ((1 : ℂ) + Complex.I) t = z₃' t := by
   simpa [z₃line, lineMap_z₃line (t := t), mul_assoc, mul_left_comm, mul_comm]
     using (z₃'_eq_of_mem (t := t) ht).symm
 
-/-- On `[0, 1]` the affine map from `1 + I` to `I` agrees with the extended parametrization
+/-- For $0 \le t \le 1$, the point $a + t\,(b - a)$ of the segment from $a = 1 + i$ to $b = i$
+(Mathlib's `AffineMap.lineMap a b t`) equals $z_4'(t) = 1 - t + i$, the extended parametrisation
 `z₄'`. -/
 public lemma lineMap_z₄_eq_z₄' (t : ℝ) (ht : t ∈ Icc (0 : ℝ) 1) :
     AffineMap.lineMap ((1 : ℂ) + Complex.I) Complex.I t = z₄' t := by
   simpa [z₄line, lineMap_z₄line (t := t), sub_eq_add_neg, add_assoc]
     using (z₄'_eq_of_mem (t := t) ht).symm
 
-/-- `z₁line t + 1 = I * t`. -/
+/-- For every real $t$, $\ell_1(t) + 1 = i t$, where $\ell_1(t) = -1 + i t$ is `z₁line`. -/
 @[simp] public lemma z₁line_add_one (t : ℝ) : z₁line t + 1 = (Complex.I : ℂ) * (t : ℂ) := by
   simp [z₁line, add_left_comm, add_comm]
 
-/-- `z₂line t + 1 = t + I`. -/
+/-- For every real $t$, $\ell_2(t) + 1 = t + i$, where $\ell_2(t) = -1 + t + i$ is `z₂line`. -/
 @[simp] public lemma z₂line_add_one (t : ℝ) : z₂line t + 1 = (t : ℂ) + Complex.I := by
   simp [z₂line, add_left_comm, add_comm]
 
@@ -173,14 +189,21 @@ private lemma segment_z₂_ne_zero (t : Set.Icc (0 : ℝ) 1) :
     (AffineMap.lineMap ((-1 : ℂ) + Complex.I) Complex.I (t : ℝ)) ≠ 0 := fun hz => by
   simpa [Contour.lineMap_z₂line, Contour.z₂line] using congrArg Complex.im hz
 
-/-- The wedge region used for the contour deformation; closure meets the real axis only at `1`. -/
+/-- The open wedge with vertex $1$ used for the contour deformation: the set of $z \in \mathbb{C}$
+with $\operatorname{Im} z > 0$, $\operatorname{Re} z - 1 < \operatorname{Im} z$ and
+$1 - \operatorname{Re} z < \operatorname{Im} z$, that is,
+$\lvert \operatorname{Re} z - 1\rvert < \operatorname{Im} z$. -/
 public def wedgeSet : Set ℂ := {z : ℂ | 0 < z.im ∧ z.re - 1 < z.im ∧ 1 - z.re < z.im}
 
-/-- Unfolding lemma for `wedgeSet`. -/
+/-- A complex number $z$ lies in `wedgeSet` if and only if $\operatorname{Im} z > 0$,
+$\operatorname{Re} z - 1 < \operatorname{Im} z$ and $1 - \operatorname{Re} z < \operatorname{Im} z$.
+-/
 @[simp] public lemma wedgeSet_iff {z : ℂ} :
     z ∈ wedgeSet ↔ 0 < z.im ∧ z.re - 1 < z.im ∧ 1 - z.re < z.im := Iff.rfl
 
-/-- The wedge set is an open subset of `ℂ`. -/
+/-- The wedge `wedgeSet`
+$= \{z \in \mathbb{C} : \lvert \operatorname{Re} z - 1\rvert < \operatorname{Im} z\}$ is open in
+$\mathbb{C}$. -/
 public lemma isOpen_wedgeSet : IsOpen wedgeSet := by
   simpa [wedgeSet, and_left_comm, and_assoc, and_comm, Set.ofPred_and] using
     (isOpen_lt continuous_const continuous_im).inter
@@ -209,20 +232,23 @@ private lemma convex_wedgeSet : Convex ℝ wedgeSet := by
             change ((c : ℂ) * z).re + ((c : ℂ) * z).im = c • (z.re + z.im)
             simp [Complex.mul_re, Complex.mul_im, smul_eq_mul, mul_add])) (1 : ℝ)))
 
-/-- The wedge set lies in the open upper half-plane. -/
+/-- The wedge `wedgeSet`
+$= \{z \in \mathbb{C} : \lvert \operatorname{Re} z - 1\rvert < \operatorname{Im} z\}$ is contained
+in the upper half-plane $\mathbb{H} = \{z \in \mathbb{C} : \operatorname{Im} z > 0\}$. -/
 public lemma wedgeSet_subset_upperHalfPlaneSet :
     wedgeSet ⊆ UpperHalfPlane.upperHalfPlaneSet := fun _ hz => hz.1
 
-/-- A point in `closure wedgeSet` satisfies `|z.re - 1| ≤ z.im`. -/
+/-- Every $z$ in the closure of `wedgeSet`
+$= \{z \in \mathbb{C} : \lvert \operatorname{Re} z - 1\rvert < \operatorname{Im} z\}$ satisfies
+$\lvert \operatorname{Re} z - 1\rvert \le \operatorname{Im} z$. -/
 public lemma closure_wedgeSet_subset_abs_re_sub_one_le_im :
     closure wedgeSet ⊆ {z : ℂ | |z.re - 1| ≤ z.im} :=
   closure_minimal (fun _ hz => abs_le.2 ⟨by linarith [hz.2.2], le_of_lt hz.2.1⟩)
     (isClosed_le (continuous_abs.comp (continuous_re.sub continuous_const)) continuous_im)
 
-/--
-Geometric wedge inequality: if `|z.re - 1| ≤ z.im` and `z ≠ 1`, then
-`1 / (2 * z.im) ≤ z.im / normSq (z - 1)`.
--/
+/-- For $z \in \mathbb{C}$ with $\operatorname{Im} z > 0$, $z \ne 1$ and
+$\lvert \operatorname{Re} z - 1\rvert \le \operatorname{Im} z$,
+$\frac{1}{2 \operatorname{Im} z} \le \frac{\operatorname{Im} z}{\lvert z - 1\rvert^2}$. -/
 public lemma one_div_two_im_le_im_div_normSq_sub_one
     {z : ℂ} (hz_im_pos : 0 < z.im) (hz1 : z ≠ (1 : ℂ))
     (habs_re : |z.re - 1| ≤ z.im) :
@@ -239,7 +265,9 @@ public lemma one_div_two_im_le_im_div_normSq_sub_one
           (one_div_le_one_div_of_le hnormSq_pos hnormSq_le) hz_im_pos.le
     _ = z.im / Complex.normSq (z - 1) := by simp [div_eq_mul_inv]
 
-/-- If `z ∈ closure wedgeSet` and `z ≠ 1`, then `z` lies in the open upper half-plane. -/
+/-- Every $z \ne 1$ in the closure of `wedgeSet`
+$= \{z \in \mathbb{C} : \lvert \operatorname{Re} z - 1\rvert < \operatorname{Im} z\}$ lies in the
+upper half-plane $\mathbb{H} = \{z \in \mathbb{C} : \operatorname{Im} z > 0\}$. -/
 public lemma mem_upperHalfPlane_of_mem_closure_wedgeSet_ne_one
     {z : ℂ} (hz : z ∈ closure wedgeSet) (hne : z ≠ (1 : ℂ)) :
     z ∈ UpperHalfPlane.upperHalfPlaneSet := by
@@ -269,10 +297,13 @@ private lemma lineMap_z₄line_mem_wedgeSet {t : ℝ} (ht0 : 0 < t) (ht1 : t < 1
   refine wedgeSet_iff.mpr ⟨?_, ?_, ?_⟩ <;>
     simp [re_lineMap_smul, im_lineMap_smul] <;> linarith
 
-/-- The Mobius inversion map `z ↦ -z⁻¹`. -/
+/-- The Möbius inversion $z \mapsto -z^{-1} = -1/z$ on $\mathbb{C}$, with Lean's convention
+$0^{-1} = 0$, so that it sends $0$ to $0$. -/
 @[expose] public def mobiusInv (z : ℂ) : ℂ := -z⁻¹
 
-/-- Complex derivative of `mobiusInv`. -/
+/-- For every $z \in \mathbb{C}$, the complex derivative of `mobiusInv`, $w \mapsto -1/w$, at $z$ is
+$1/z^2$. At $z = 0$ both sides are $0$, by Lean's conventions that the derivative at a point of
+non-differentiability is $0$ and that $1/0 = 0$. -/
 public lemma deriv_mobiusInv (z : ℂ) : deriv mobiusInv z = (1 : ℂ) / z ^ (2 : ℕ) := by
   simp [show mobiusInv = (fun z : ℂ => -z⁻¹) from rfl, deriv_inv, div_eq_mul_inv]
 
@@ -434,16 +465,22 @@ open MathlibExt.Geometry.SpherePacking.MagicFunction
 
 namespace MathlibExt.Geometry.SpherePacking.Contour
 
-/-- `ClosedOneFormOn ω s` packages the hypotheses needed to apply the Poincaré lemma for curve
-integrals on `s`: regularity (`DiffContOnCl`) plus symmetry of the `fderivWithin`. -/
+/-- For a map $\omega$ from $\mathbb{C}$ to the continuous $\mathbb{C}$-linear maps
+$\mathbb{C} \to \mathbb{C}$ and a set $s \subseteq \mathbb{C}$, `ClosedOneFormOn ω s` says: $\omega$
+is real-differentiable on $s$ and continuous on its closure (`DiffContOnCl ℝ ω s`), and for every
+$x \in s$ and all $u$, $v$ in the tangent cone of $s$ at $x$, the real derivative $D\omega(x)$ of
+$\omega$ within $s$ satisfies $D\omega(x)(u)(v) = D\omega(x)(v)(u)$. These are the hypotheses of
+Mathlib's homotopy invariance of curve integrals. -/
 public structure ClosedOneFormOn (ω : ℂ → ℂ →L[ℂ] ℂ) (s : Set ℂ) : Prop where
   diffContOnCl : DiffContOnCl ℝ ω s
   fderivWithin_symm :
     ∀ x ∈ s, ∀ u ∈ tangentConeAt ℝ s x, ∀ v ∈ tangentConeAt ℝ s x,
       fderivWithin ℝ ω s x u v = fderivWithin ℝ ω s x v u
 
-/-- A function holomorphic on the upper half-plane and continuous at `1` within
-`closure wedgeSet` defines a closed scalar one-form on `wedgeSet`. -/
+/-- If $f : \mathbb{C} \to \mathbb{C}$ is holomorphic on the upper half-plane
+$\mathbb{H} = \{z \in \mathbb{C} : \operatorname{Im} z > 0\}$ and continuous at $1$ within the
+closure of `wedgeSet`, then the one-form $f(z)\,dz$ (`scalarOneForm f`) satisfies `ClosedOneFormOn`
+on `wedgeSet`. -/
 public lemma closedOneFormOn_scalarOneForm_wedgeSet {f : ℂ → ℂ}
     (hf : DifferentiableOn ℂ f UpperHalfPlane.upperHalfPlaneSet)
     (hf1 : ContinuousWithinAt f (closure wedgeSet) 1) :
@@ -716,7 +753,19 @@ private lemma perm_12_contour_mobiusInv_wedgeSet_aux
   have := perm_J12_contour_h2_mobiusInv_wedgeSet closed_ω_wedgeSet r
   grind only
 
-/-- Assembled `perm_J12` contour identity for `mobiusInv` and `wedgeSet`. -/
+/-- Let $\Psi, \Psi' : \mathbb{R} \times \mathbb{C} \to \mathbb{C}$ (the variables `Ψ₁_fourier` and
+`Ψ₁'`) and let $m(z) = -1/z$ be `mobiusInv`. Suppose that $\Psi(r, z) = -m'(z)\,\Psi'(r, m(z))$ for
+every real $r$ and every $z$ with $\operatorname{Im} z > 0$, where $m'$ is the complex derivative of
+$m$, and that for every real $r$ the one-form $\Psi'(r, z)\,dz$ satisfies `ClosedOneFormOn` on
+`wedgeSet`. Then for every real $r$,
+
+$$
+\int_{[-1, -1 + i]} \Psi(r, z)\,dz + \int_{[-1 + i, i]} \Psi(r, z)\,dz
+  = -\left(\int_{[1, 1 + i]} \Psi'(r, z)\,dz + \int_{[1 + i, i]} \Psi'(r, z)\,dz\right),
+$$
+
+where $\int_{[a, b]} F(z)\,dz$ is the curve integral of the one-form `scalarOneForm F` along the
+segment path `Path.segment a b` from $a$ to $b$. -/
 public lemma perm_J12_contour_mobiusInv_wedgeSet
     {Ψ₁_fourier Ψ₁' : ℝ → ℂ → ℂ}
     (Ψ₁_fourier_eq_neg_deriv_mul :
@@ -741,7 +790,19 @@ public lemma perm_J12_contour_mobiusInv_wedgeSet
         simpa [neg_one_mul] using MobiusInv.curveIntegral_segment_neg_inv
           (Ψ₁' := Ψ₁') ((-1 : ℂ) + Complex.I) Complex.I Ψ₁_fourier_eq_neg_deriv_mul r)
 
-/-- Assembled `perm_I12` contour identity for `mobiusInv` and `wedgeSet`. -/
+/-- Let $\Psi, \Psi' : \mathbb{R} \times \mathbb{C} \to \mathbb{C}$ (the variables `Ψ₁_fourier` and
+`Ψ₁'`) and let $m(z) = -1/z$ be `mobiusInv`. Suppose that $\Psi(r, z) = m'(z)\,\Psi'(r, m(z))$ for
+every real $r$ and every $z$ with $\operatorname{Im} z > 0$, where $m'$ is the complex derivative of
+$m$, and that for every real $r$ the one-form $\Psi'(r, z)\,dz$ satisfies `ClosedOneFormOn` on
+`wedgeSet`. Then for every real $r$,
+
+$$
+\int_{[-1, -1 + i]} \Psi(r, z)\,dz + \int_{[-1 + i, i]} \Psi(r, z)\,dz
+  = \int_{[1, 1 + i]} \Psi'(r, z)\,dz + \int_{[1 + i, i]} \Psi'(r, z)\,dz,
+$$
+
+where $\int_{[a, b]} F(z)\,dz$ is the curve integral of the one-form `scalarOneForm F` along the
+segment path `Path.segment a b` from $a$ to $b$. -/
 public lemma perm_I12_contour_mobiusInv_wedgeSet
     {Ψ₁_fourier Ψ₁' : ℝ → ℂ → ℂ}
     (Ψ₁_fourier_eq_deriv_mul :
@@ -778,8 +839,10 @@ open Set Filter MeasureTheory
 open MathlibExt.Geometry.SpherePacking.MagicFunction
 open scoped Topology Interval Complex
 
-/-- If the segment from `a` to `b` is parametrized by `g` on `[0, 1]`, then the curve integral of
-`scalarOneForm f` along it is `∫ t in 0..1, (b - a) * f (g t)`. -/
+/-- For $a, b \in \mathbb{C}$, $f : \mathbb{C} \to \mathbb{C}$ and $g : \mathbb{R} \to \mathbb{C}$
+with $g(t) = a + t\,(b - a)$ for every $t \in [0, 1]$ (that is, $g$ agrees there with
+`AffineMap.lineMap a b`), the curve integral of the one-form $f(z)\,dz$ (`scalarOneForm f`) along
+the segment path `Path.segment a b` equals $\int_0^1 (b - a)\,f(g(t))\,dt$. -/
 public lemma curveIntegral_segment_eq_intervalIntegral (a b : ℂ) (f : ℂ → ℂ) (g : ℝ → ℂ)
     (hg : ∀ t : ℝ, t ∈ Set.Icc (0 : ℝ) 1 → AffineMap.lineMap a b t = g t) :
     (∫ᶜ z in Path.segment a b, scalarOneForm f z) = ∫ t in (0 : ℝ)..1, (b - a) * f (g t) := by
@@ -853,11 +916,18 @@ private lemma norm_Ψ₁'_le_of {ψS : UpperHalfPlane → ℂ} {ψT' : ℂ → �
     _ ≤ ‖(z - 1) ^ k‖ * M := mul_le_mul_of_nonneg_left hexpZ (norm_nonneg _)
     _ = (dist z (1 : ℂ)) ^ k * M := by simp [dist_eq_norm, norm_pow]
 
-/-- Let `Ψ₁' r z = ψT' z · exp(π i r z)` with `ψT' 1 = 0`, where
-`ψT' z = -ψS (gAct z) · (z - 1)ᵏ` for some `k ≥ 1` on the upper half-plane, `ψS → 0` at `i∞` and
-`Im (gAct z) = Im z / |z - 1|²`. If every point of `closure W` other than `1` lies in the
-upper half-plane and satisfies `|Re z - 1| ≤ Im z`, then `Ψ₁' r` tends to `0` as `z → 1` within
-`closure W`. -/
+/-- Let $W \subseteq \mathbb{C}$ and let $k \ge 1$ be an integer. Let
+$\psi_S : \mathbb{H} \to \mathbb{C}$ (`ψS`) tend to $0$ as $\operatorname{Im} \tau \to \infty$, let
+$g : \mathbb{H} \to \mathbb{H}$ (`gAct`) satisfy
+$\operatorname{Im} g(z) = \operatorname{Im} z / \lvert z - 1\rvert^2$ for $z \in \mathbb{H}$, and
+let $\psi_T : \mathbb{C} \to \mathbb{C}$ (`ψT'`) satisfy $\psi_T(1) = 0$ and
+$\psi_T(z) = -\psi_S(g(z))\,(z - 1)^k$ for $z \in \mathbb{H}$. Let
+$\Psi : \mathbb{R} \times \mathbb{C} \to \mathbb{C}$ (`Ψ₁'`) be
+$\Psi(r, z) = \psi_T(z)\,e^{\pi i r z}$. If every $z \ne 1$ in the closure $\overline{W}$ lies in
+$\mathbb{H}$, and every $z \in \overline{W}$ satisfies
+$\lvert \operatorname{Re} z - 1\rvert \le \operatorname{Im} z$, then for every real $r$,
+$\Psi(r, z) \to 0$ as $z \to 1$ within $\overline{W}$. Here $\mathbb{H}$ is the upper half-plane
+$\{z \in \mathbb{C} : \operatorname{Im} z > 0\}$. -/
 public lemma tendsto_Ψ₁'_one_within_closure_wedgeSet_of {W : Set ℂ}
     {ψS : UpperHalfPlane → ℂ} {ψT' : ℂ → ℂ} {Ψ₁' : ℝ → ℂ → ℂ}
     {gAct : UpperHalfPlane → UpperHalfPlane} {k : ℕ} (hk : 1 ≤ k)

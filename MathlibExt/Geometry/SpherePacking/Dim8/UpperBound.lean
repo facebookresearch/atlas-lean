@@ -665,8 +665,13 @@ private lemma laplacePsiI_hsum {u : ℝ} (hu : 2 < u) :
     bContourIntegrandI u (I * (t : ℂ))) hintI).symm
   simp only [smul_eq_mul, neg_mul]; grind only
 
-/-- For `u > 2`, `b' u = -4i sin²(πu/2) ∫_{t>0} ψI(it) e^{-πut} dt`: [Via, Proposition 6], that is
-`(53)` with `r² = u` after the substitution `z = it`. -/
+/-- For real $u > 2$,
+
+$$b'(u) = -4i \sin^2(\pi u/2) \int_0^\infty \psi_I(it)\, e^{-\pi u t}\,dt,$$
+
+where $b'$ is the radial profile `b'` of the $-1$ Fourier eigenfunction `b` (so that
+$b(x) = b'(\lVert x\rVert^2)$) and $\psi_I$ is `ψI'`, extended by $0$ off the upper half-plane.
+This is [Via, Proposition 6], formula (53) with $r^2 = u$. -/
 public theorem bRadial_eq_laplace_psiI_main {u : ℝ} (hu : 2 < u) :
     b' u =
       (-4 * (Complex.I : ℂ)) *
@@ -1102,7 +1107,11 @@ private theorem bRadial_eq_another_integral_analytic_continuation_of_gt2
         mul_assoc])
     h_gt2 hu hu2
 
-/-- The integrand used in the "another integral" representation of `b'`. -/
+/-- For real $u$ and $t$, the complex number
+$\big(\psi_I(it) - 144 - e^{2\pi t}\big)\, e^{-\pi u t}$,
+where $\psi_I$ is `ψI'`, extended by $0$ off the upper half-plane (so $\psi_I(it) = 0$ for
+$t \le 0$); it is the integrand of the second integral representation of `b'`
+(`bRadial_eq_another_integral_main`). -/
 @[expose] public def bAnotherIntegrand (u t : ℝ) : ℂ :=
   bAnotherBase t * (Real.exp (-π * u * t) : ℂ)
 
@@ -1168,10 +1177,14 @@ lemma bRadial_eq_another_integral_of_gt2 {u : ℝ} (hu : 2 < u) : b' u =
     bLaplaceIntegral_decomp hu, bCorr_integral_eval hu]
   ring_nf
 
-/-- **Another integral for `b'`.** For `u > 0` with `u ≠ 2`, `b' u` equals `-4i · sin²(πu/2)`
-times `144 / (πu) + 1 / (π(u - 2)) + ∫_{t>0} (ψI(it) - 144 - e^{2πt}) e^{-πut} dt`.
+/-- **Another integral for `b'`.** For real $u > 0$ with $u \ne 2$,
 
-This is the representation of [Via, Proposition 7], with the sign of the prefactor fixed by
+$$b'(u) = -4i \sin^2(\pi u/2) \left(\frac{144}{\pi u} + \frac{1}{\pi (u - 2)}
+  + \int_0^\infty \big(\psi_I(it) - 144 - e^{2\pi t}\big)\, e^{-\pi u t}\,dt\right),$$
+
+where $b'$ is the radial profile `b'` of the $-1$ Fourier eigenfunction `b` and $\psi_I$ is
+`ψI'`, extended by $0$ off the upper half-plane. This is the representation of
+[Via, Proposition 7], with the sign of the prefactor that matches the normalization of `b` in
 `bRadial_eq_laplace_psiI_main`. -/
 public theorem bRadial_eq_another_integral_main {u : ℝ} (hu : 0 < u) (hu2 : u ≠ 2) :
     b' u = (-4 * (Complex.I : ℂ)) * (Real.sin (π * u / 2)) ^ (2 : ℕ) *
@@ -1339,10 +1352,16 @@ lemma aRadial_eq_another_integral_of_gt2 {u : ℝ} (hu : 2 < u) :
       (integrableOn_exp_two_pi_mul_exp_neg_pi_mul_Ioi_complex hu),
     add_assoc, add_left_comm, add_comm] using hLap'
 
-/-- **Another integral for `a'`.** For `u > 0` with `u ≠ 2`, `a' u` equals `4i · sin²(πu/2)`
-times `36 / (π³(u - 2)) - 8640 / (π³u²) + 18144 / (π³u)` plus
-`∫_{t>0} (t² φ₀(i/t) - 36/π² e^{2πt} + 8640/π t - 18144/π²) e^{-πut} dt` [Via, Proposition 3,
-(38)] (with `r² = u`). -/
+/-- **Another integral for `a'`.** For real $u > 0$ with $u \ne 2$, $a'(u)$ equals
+$4i \sin^2(\pi u/2)$ times
+
+$$\frac{36}{\pi^3 (u - 2)} - \frac{8640}{\pi^3 u^2} + \frac{18144}{\pi^3 u}
+  + \int_0^\infty \Big(t^2 \varphi_0(i/t) - \frac{36}{\pi^2} e^{2\pi t} + \frac{8640}{\pi}\, t
+  - \frac{18144}{\pi^2}\Big) e^{-\pi u t}\,dt,$$
+
+where $a'$ is the radial profile `a'` of the $+1$ Fourier eigenfunction `a` (so that
+$a(x) = a'(\lVert x\rVert^2)$) and $\varphi_0$ is `φ₀''`, extended by $0$ off the upper
+half-plane. This is [Via, Proposition 3, (38)] with $r^2 = u$. -/
 public theorem aRadial_eq_another_integral_main {u : ℝ} (hu : 0 < u) (hu2 : u ≠ 2) :
     a' u =
       (4 * (Complex.I : ℂ)) *
@@ -1391,12 +1410,14 @@ private lemma φ₀''_imag_axis_im (t : ℝ) (ht : 0 < t) :
       Discriminant.im_pow_eq_zero_of_im_eq_zero (show ((E2 z) * (E₄ z) - (E₆ z)).im = 0 by
         simp [Complex.sub_im, Complex.mul_im, hE2, hE4, hE6]) 2]
 
-/-- The value `φ₀'' (i / t)` is real for `t > 0`. -/
+/-- For real $t > 0$, the value $\varphi_0(i/t)$ of `φ₀''` is real:
+$\operatorname{Im} \varphi_0(i/t) = 0$. -/
 public lemma φ₀''_imag_axis_div_im (t : ℝ) (ht : 0 < t) :
     (φ₀'' ((Complex.I : ℂ) / (t : ℂ))).im = 0 := by
   simpa [div_eq_mul_inv] using (φ₀''_imag_axis_im (t := (1 / t)) (by positivity))
 
-/-- The value `ψI' (it)` is real for `t > 0`. -/
+/-- For real $t > 0$, the value $\psi_I(it)$ of `ψI'` is real:
+$\operatorname{Im} \psi_I(it) = 0$. -/
 public lemma ψI'_imag_axis_im (t : ℝ) (ht : 0 < t) :
     (ψI' ((Complex.I : ℂ) * (t : ℂ))).im = 0 := by
   set z : ℍ := ⟨Complex.I * t, by simp [ht]⟩
@@ -1615,8 +1636,14 @@ private lemma fourier_g_integral_B_RHS_tendsto_zero {useq : ℕ → ℝ}
     mul_right_comm]
   gcongr; exact B_integral_norm_le (huseq_gt2 n).le
 
-/-- For `0 < ‖x‖ ^ 2`, `𝓕 g x = (π / 2160) sin²(π ‖x‖² / 2) ∫_{t>0} B(t) e^{-π ‖x‖² t} dt`
-[Via, (70)]. -/
+/-- For $x \in \mathbb{R}^8$ with $\lVert x\rVert^2 > 0$, the Fourier transform $\hat g$ of the
+magic function `g` satisfies
+
+$$\hat g(x) = \frac{\pi}{2160} \sin^2\Big(\frac{\pi \lVert x\rVert^2}{2}\Big)
+  \int_0^\infty B(t)\, e^{-\pi \lVert x\rVert^2 t}\,dt,$$
+
+where $B(t) = -t^2 \operatorname{Re} \varphi_0(i/t) + \frac{36}{\pi^2} \operatorname{Re} \psi_I(it)$
+is `B` [Via, (70)]. -/
 public theorem fourier_g_eq_integral_B {x : ℝ⁸} (hx : 0 < ‖x‖ ^ 2) :
     ((𝓕 g : 𝓢(ℝ⁸, ℂ)) x) = (π / 2160 : ℂ) * (Real.sin (π * (‖x‖ ^ 2) / 2)) ^ (2 : ℕ) *
       (∫ t in Set.Ioi (0 : ℝ), (B t : ℂ) * Real.exp (-π * (‖x‖ ^ 2) * t)) := by
@@ -1829,7 +1856,13 @@ private lemma gRadial_coef_combine {u : ℝ} (IA IB : ℂ) :
       field_simp [Real.pi_ne_zero]; norm_num
   grind only
 
-/-- For `u > 2`, `gRadial u = (π / 2160) sin²(πu/2) ∫_{t>0} A(t) e^{-πut} dt` [Via, (62)]. -/
+/-- For real $u > 2$, the radial profile $g_0$ = `gRadial` of the magic function `g` (so that
+$g(x) = g_0(\lVert x\rVert^2)$) satisfies
+
+$$g_0(u) = \frac{\pi}{2160} \sin^2(\pi u/2) \int_0^\infty A(t)\, e^{-\pi u t}\,dt,$$
+
+where $A(t) = -t^2 \operatorname{Re} \varphi_0(i/t) - \frac{36}{\pi^2} \operatorname{Re} \psi_I(it)$
+is `A` [Via, (62)]. -/
 public theorem gRadial_eq_integral_A {u : ℝ} (hu : 2 < u) : gRadial u =
     (π / 2160 : ℂ) * (Real.sin (π * u / 2)) ^ (2 : ℕ) *
     (∫ t in Set.Ioi (0 : ℝ), (A t : ℂ) * Real.exp (-π * u * t)) := by
@@ -1858,7 +1891,8 @@ private lemma integral_Ioi_ofReal_mul_exp (u : ℝ) (f : ℝ → ℝ) :
     (integral_ofReal (μ := (volume : Measure ℝ).restrict (Set.Ioi (0 : ℝ))) (𝕜 := ℂ)
       (f := fun t : ℝ => f t * Real.exp (-π * u * t)))
 
-/-- If `‖x‖ ^ 2 ≥ 2`, then the real part of `g x` is nonpositive [Via, Theorem 3, (3)]. -/
+/-- For $x \in \mathbb{R}^8$ with $\lVert x\rVert^2 \ge 2$, the magic function `g` satisfies
+$\operatorname{Re} g(x) \le 0$ [Via, Theorem 3, (3)]. -/
 public theorem g_nonpos_of_norm_sq_ge_two (x : ℝ⁸) (hx : 2 ≤ ‖x‖ ^ 2) : (g x).re ≤ 0 := by
   rw [g_apply_eq_gRadial_norm_sq]
   refine (isClosed_Iic.preimage
@@ -1880,7 +1914,8 @@ public theorem g_nonpos_of_norm_sq_ge_two (x : ℝ⁸) (hx : 2 ≤ ‖x‖ ^ 2) 
       measurableSet_Ioi fun t ht =>
         mul_nonpos_of_nonpos_of_nonneg (hA_neg ht).le (Real.exp_pos _).le))
 
-/-- The real part of the Fourier transform `𝓕 g` is nonnegative [Via, Theorem 3, (4)]. -/
+/-- For every $x \in \mathbb{R}^8$, the Fourier transform $\hat g$ of the magic function `g`
+satisfies $\operatorname{Re} \hat g(x) \ge 0$ [Via, Theorem 3, (4)]. -/
 public theorem fourier_g_nonneg : ∀ x : ℝ⁸, (𝓕 g x).re ≥ 0 := fun x => by
   by_cases hx : x = 0
   · subst hx

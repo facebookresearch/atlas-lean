@@ -51,15 +51,19 @@ Also includes differentiation-under-the-integral lemmas on `(0, 1)` and `Ici 1`,
 
 namespace MathlibExt.Geometry.SpherePacking.MagicFunction
 
-/-- Interpret a scalar function `F : ℂ → ℂ` as the `ℂ`-linear one-form `v ↦ v * F z`. -/
+/-- For $F : \mathbb{C} \to \mathbb{C}$, the map sending $z \in \mathbb{C}$ to the continuous
+$\mathbb{C}$-linear map $v \mapsto v\,F(z)$; that is, the one-form $F(z)\,dz$. -/
 @[expose] public noncomputable def scalarOneForm (F : ℂ → ℂ) : ℂ → ℂ →L[ℂ] ℂ :=
   fun z ↦ (ContinuousLinearMap.id ℂ ℂ).smulRight (F z)
 
-/-- Evaluate `scalarOneForm` as multiplication by `F z`. -/
+/-- For $F : \mathbb{C} \to \mathbb{C}$ and $z, v \in \mathbb{C}$, the one-form `scalarOneForm` $F$
+at $z$ sends $v$ to $v\,F(z)$. -/
 @[simp] public lemma scalarOneForm_apply (F : ℂ → ℂ) (z v : ℂ) :
     scalarOneForm F z v = v * F z := rfl
 
-/-- If `F` is `DiffContOnCl` on `s`, then so is the associated scalar one-form. -/
+/-- If $F : \mathbb{C} \to \mathbb{C}$ is real-differentiable on a set $s \subseteq \mathbb{C}$ and
+continuous on its closure (`DiffContOnCl ℝ F s`), then so is the one-form `scalarOneForm` $F$, as a
+map from $\mathbb{C}$ to the continuous $\mathbb{C}$-linear maps $\mathbb{C} \to \mathbb{C}$. -/
 public lemma diffContOnCl_scalarOneForm {F : ℂ → ℂ} {s : Set ℂ} (hF : DiffContOnCl ℝ F s) :
     DiffContOnCl ℝ (scalarOneForm F) s := by
   let L : ℂ →L[ℝ] (ℂ →L[ℂ] ℂ) :=
@@ -69,8 +73,10 @@ public lemma diffContOnCl_scalarOneForm {F : ℂ → ℂ} {s : Set ℂ} (hF : Di
   ext
   simp [scalarOneForm, L]
 
-/-- On an open set `s`, at a point `x ∈ s` where `f` is complex differentiable, the derivative
-within `s` of `scalarOneForm f` is symmetric: its values on `(u, v)` and on `(v, u)` agree. -/
+/-- Let $s \subseteq \mathbb{C}$ be open, $x \in s$, and $f : \mathbb{C} \to \mathbb{C}$ complex
+differentiable at $x$. Then the real derivative $D\omega(x)$ within $s$ of the one-form $\omega$ =
+`scalarOneForm` $f$ is symmetric: $D\omega(x)(u)(v) = D\omega(x)(v)(u)$ for all
+$u, v \in \mathbb{C}$. -/
 public lemma fderivWithin_scalarOneForm_symm_of_isOpen
     {f : ℂ → ℂ} {s : Set ℂ} (hs : IsOpen s) {x : ℂ} (hx : x ∈ s)
     {u v : ℂ} (hfdiff : DifferentiableAt ℂ f x) :
@@ -95,44 +101,47 @@ open scoped Interval
 open MeasureTheory Set intervalIntegral
 open MathlibExt.Geometry.SpherePacking.MagicFunction
 
-/-- The restriction of Lebesgue measure to `Ioc (0, 1]`. -/
+/-- Lebesgue measure on $\mathbb{R}$ restricted to the interval $(0, 1]$. -/
 @[expose] public def μIoc01 : Measure ℝ := (volume : Measure ℝ).restrict (Ioc (0 : ℝ) 1)
 
-/-- `μIoc01` is `SFinite`. -/
+/-- The measure `μIoc01`, Lebesgue measure on $\mathbb{R}$ restricted to $(0, 1]$, is s-finite. -/
 public instance instSFiniteμIoc01 : MeasureTheory.SFinite μIoc01 := by unfold μIoc01; infer_instance
 
-/-- `μIoc01` is finite. -/
+/-- The measure `μIoc01`, Lebesgue measure on $\mathbb{R}$ restricted to $(0, 1]$, is finite. -/
 public instance instIsFiniteMeasureμIoc01 : MeasureTheory.IsFiniteMeasure μIoc01 :=
   ⟨by simp [μIoc01]⟩
 
-/-- The restriction of Lebesgue measure to `Ioo (0, 1)`. -/
+/-- Lebesgue measure on $\mathbb{R}$ restricted to the open interval $(0, 1)$. -/
 @[expose] public def μIoo01 : Measure ℝ :=
   (volume : Measure ℝ).restrict (Ioo (0 : ℝ) 1)
 
-/-- `μIoo01` is `SFinite`. -/
+/-- The measure `μIoo01`, Lebesgue measure on $\mathbb{R}$ restricted to $(0, 1)$, is s-finite. -/
 public instance instSFiniteμIoo01 : MeasureTheory.SFinite μIoo01 := by unfold μIoo01; infer_instance
 
-/-- `μIoo01` is finite. -/
+/-- The measure `μIoo01`, Lebesgue measure on $\mathbb{R}$ restricted to $(0, 1)$, is finite. -/
 public instance instIsFiniteMeasureμIoo01 : MeasureTheory.IsFiniteMeasure μIoo01 :=
   ⟨by simp [μIoo01]⟩
 
-/-- The restriction of Lebesgue measure to `Ici 1`. -/
+/-- Lebesgue measure on $\mathbb{R}$ restricted to the half-line $[1, \infty)$. -/
 @[expose] public def μIciOne : Measure ℝ := (volume : Measure ℝ).restrict (Ici (1 : ℝ))
 
-/-- `μIciOne` is `SFinite`. -/
+/-- The measure `μIciOne`, Lebesgue measure on $\mathbb{R}$ restricted to $[1, \infty)$, is
+s-finite. -/
 public instance instSFiniteμIciOne : MeasureTheory.SFinite μIciOne :=
   by unfold μIciOne; infer_instance
 
-/-- The restriction of Lebesgue measure to `Ioi 0`. -/
+/-- Lebesgue measure on $\mathbb{R}$ restricted to the half-line $(0, \infty)$. -/
 @[expose] public def μIoi0 : Measure ℝ := (volume : Measure ℝ).restrict (Ioi (0 : ℝ))
 
 /-! #### `μIoo01` helper lemmas -/
 
-/-- Almost everywhere with respect to `μIoo01`, the variable lies in `Ioo (0, 1)`. -/
+/-- For almost every $t$ with respect to `μIoo01`, Lebesgue measure on $\mathbb{R}$ restricted to
+$(0, 1)$, we have $0 < t < 1$. -/
 public lemma ae_mem_Ioo01_muIoo01 : ∀ᵐ t ∂μIoo01, t ∈ Ioo (0 : ℝ) 1 := by
   simpa [μIoo01] using (ae_restrict_mem (s := Ioo (0 : ℝ) 1) measurableSet_Ioo)
 
-/-- The function `t ↦ A * t ^ p` is integrable with respect to `μIoo01` when `0 ≤ A`. -/
+/-- For real $A \ge 0$ and $p \in \mathbb{N}$, the function $t \mapsto A\,t^p$ is integrable with
+respect to `μIoo01`, Lebesgue measure on $\mathbb{R}$ restricted to $(0, 1)$. -/
 public lemma integrable_const_mul_pow_muIoo01 (A : ℝ) (p : ℕ) (hA : 0 ≤ A) :
     Integrable (fun t : ℝ ↦ A * t ^ p) μIoo01 :=
   MeasureTheory.Integrable.of_mem_Icc (μ := μIoo01) (a := (0 : ℝ)) (b := A)
@@ -143,13 +152,23 @@ public lemma integrable_const_mul_pow_muIoo01 (A : ℝ) (p : ℕ) (hA : 0 ≤ A)
 
 /-! #### `μIoc01` helper lemmas (downstream uses are curve-integral arguments). -/
 
-/-- Product with `μIoc01` agrees with restricting the product measure. -/
+/-- For an s-finite measure $\mu$ on a measurable space $\alpha$, the product of $\mu$ with `μIoc01`
+(Lebesgue measure on $\mathbb{R}$ restricted to $(0, 1]$) equals the product of $\mu$ with Lebesgue
+measure, restricted to $\alpha \times (0, 1]$. -/
 public lemma prod_muIoc01_eq_restrict {α : Type*} [MeasurableSpace α] (μ : Measure α) [SFinite μ] :
     μ.prod μIoc01 = (μ.prod (volume : Measure ℝ)).restrict ((univ : Set α) ×ˢ (Ioc (0 : ℝ) 1)) := by
   simpa [μIoc01] using
     (Measure.prod_restrict (μ := μ) (ν := volume) (s := (univ : Set α)) (t := Ioc (0 : ℝ) 1))
 
-/-- Rewrite a `μIoc01`-integral as a curve integral over a segment, for the scalar one-form. -/
+/-- For $F : \mathbb{C} \to \mathbb{C}$, $a, b \in \mathbb{C}$ and $z : \mathbb{R} \to \mathbb{C}$
+with $z(t) = a + t\,(b - a)$ for every real $t$ (that is, $z$ agrees with `AffineMap.lineMap a b`),
+
+$$
+\int_{(0, 1]} (b - a)\,F(z(t))\,dt = \int_{[a, b]} F(w)\,dw,
+$$
+
+where the right side is the curve integral of the one-form `scalarOneForm` $F$ along the segment
+path `Path.segment a b` from $a$ to $b$. -/
 public lemma integral_dir_mul_muIoc01_eq_curveIntegral_segment (F : ℂ → ℂ) (a b : ℂ)
     (zline : ℝ → ℂ) (hzline : ∀ t : ℝ, AffineMap.lineMap a b t = zline t) :
     (∫ t : ℝ, (b - a) * F (zline t) ∂μIoc01) = (∫ᶜ z in Path.segment a b, scalarOneForm F z) := by
@@ -162,8 +181,9 @@ public lemma integral_dir_mul_muIoc01_eq_curveIntegral_segment (F : ℂ → ℂ)
 
 namespace InvChangeOfVariables
 
-/-- Simplify the Jacobian factor and an inverse power after substituting `t ↦ 1 / t`:
-`(1 / t ^ 2) * (1 / t) ^ (-k) = t ^ (k - 2)` for `2 ≤ k` and `t ≠ 0`. -/
+/-- For $k \in \mathbb{N}$ with $k \ge 2$ and real $t \ne 0$,
+$\frac{1}{t^2} \cdot \left(\frac{1}{t}\right)^{-k} = t^{k - 2}$: the Jacobian factor and the inverse
+power after the substitution $t \mapsto 1/t$. -/
 public lemma one_div_pow_two_mul_one_div_zpow (k : ℕ) (t : ℝ) (hk : 2 ≤ k) (ht : t ≠ 0) :
     (1 / t ^ 2) * ((1 / t : ℝ) ^ (-(k : ℤ))) = t ^ (k - 2) := by
   have hzpow : (1 / t : ℝ) ^ (-(k : ℤ)) = t ^ k := by rw [one_div]; simp [zpow_natCast]
@@ -179,7 +199,14 @@ private lemma Ici_one_eq_image_inv_Ioc :
   · rintro _ ⟨y, hy, rfl⟩
     simpa [one_div, mem_Ici] using one_le_inv_iff₀.2 hy
 
-/-- Change-of-variables formula for `t ↦ 1 / t` from `Ici 1` back to `Ioc (0, 1]`. -/
+/-- Change of variables $s = 1/t$: for every $g : \mathbb{R} \to \mathbb{C}$,
+
+$$
+\int_{[1, \infty)} g(s)\,ds = \int_{(0, 1]} \left\lvert \frac{-1}{t^2} \right\rvert\, g(1/t)\,dt.
+$$
+
+With Lean's convention that the integral of a non-integrable function is $0$, the identity holds
+with no integrability hypothesis. -/
 public lemma integral_Ici_one_eq_integral_abs_deriv_smul (g : ℝ → ℂ) :
     ∫ s in Ici (1 : ℝ), g s = ∫ t in Ioc (0 : ℝ) 1, |(-1 / t ^ 2)| • g (1 / t) := by
   rw [Ici_one_eq_image_inv_Ioc]
@@ -191,8 +218,8 @@ public lemma integral_Ici_one_eq_integral_abs_deriv_smul (g : ℝ → ℂ) :
 
 end InvChangeOfVariables
 
-/-- Integrability of the endpoint weight `(1 / t ^ 2) * exp (-c / t)` on `Ioc (0, 1]` for `c > 0`.
--/
+/-- For real $c > 0$, the function $t \mapsto \frac{1}{t^2}\,e^{-c/t}$ is integrable on $(0, 1]$
+with respect to Lebesgue measure. -/
 public lemma integrableOn_one_div_sq_mul_exp_neg_div (c : ℝ) (hc : 0 < c) :
     IntegrableOn (fun t : ℝ ↦ (1 / t ^ 2) * Real.exp (-c / t)) (Set.Ioc (0 : ℝ) 1) volume := by
   let s : Set ℝ := Set.Ioc (0 : ℝ) 1; let f : ℝ → ℝ := fun t ↦ (1 : ℝ) / t
@@ -228,24 +255,27 @@ namespace MathlibExt.Geometry.SpherePacking.Integration
 open scoped Interval
 open Set
 
-/-- Imaginary part of `-1 / (t + i)` as a real function of `t`. -/
+/-- For real $t$, $\operatorname{Im}\big({-1}/(t + i)\big) = 1/(t^2 + 1)$. -/
 public lemma im_neg_one_div_ofReal_add_I (t : ℝ) :
     (-1 / ((t : ℂ) + Complex.I)).im = 1 / (t ^ 2 + 1) := by
   simp [div_eq_mul_inv, Complex.normSq, pow_two]
 
-/-- Imaginary part of `-1 / (-t + i)` as a real function of `t`. -/
+/-- For real $t$, $\operatorname{Im}\big({-1}/({-t} + i)\big) = 1/(t^2 + 1)$. -/
 public lemma im_neg_one_div_neg_ofReal_add_I (t : ℝ) :
     (-1 / (-(t : ℂ) + Complex.I)).im = 1 / (t ^ 2 + 1) := by
   simpa using im_neg_one_div_ofReal_add_I (t := -t)
 
-/-- For `t ∈ (0,1)`, we have `1/2 < 1 / (t^2 + 1)`. -/
+/-- For real $t$ with $0 < t < 1$, $1/2 < 1/(t^2 + 1)$. -/
 public lemma one_half_lt_one_div_sq_add_one_of_mem_Ioo01 {t : ℝ} (ht : t ∈ Ioo (0 : ℝ) 1) :
     (1 / 2 : ℝ) < 1 / (t ^ 2 + 1) := by
   simpa using one_div_lt_one_div_of_lt (by positivity)
     (by linarith [(sq_lt_one_iff₀ ht.1.le).2 ht.2] : t ^ 2 + 1 < 2)
 
-/-- Continuity helper for expressions that pass through `UpperHalfPlane.mk`, when a function on
-`ℍ` is computed on `ℂ` with an explicit proof of positivity of the imaginary part. -/
+/-- Let $\alpha$ and $\beta$ be topological spaces, $\psi : \mathbb{H} \to \beta$ continuous,
+$z : \alpha \to \mathbb{C}$ continuous with $\operatorname{Im} z(a) > 0$ for every $a \in \alpha$,
+and $\psi' : \mathbb{C} \to \beta$ with $\psi'(z(a)) = \psi(z(a))$ for every $a$, where on the right
+$z(a)$ is read as a point of the upper half-plane $\mathbb{H}$. Then $a \mapsto \psi'(z(a))$ is
+continuous. -/
 public lemma continuous_comp_upperHalfPlane_mk {α β : Type*} [TopologicalSpace α]
     [TopologicalSpace β] {ψT : UpperHalfPlane → β} (hψT : Continuous ψT) {z : α → ℂ}
     (hz : Continuous z) (him : ∀ a : α, 0 < (z a).im) {ψT' : ℂ → β}
@@ -254,7 +284,8 @@ public lemma continuous_comp_upperHalfPlane_mk {α β : Type*} [TopologicalSpace
   simp only [hEq]
   exact hψT.comp (hz.upperHalfPlaneMk him)
 
-/-- A continuous function on `[0,1]` is bounded on `Ι (0,1)`. -/
+/-- For a continuous $f : \mathbb{R} \to \mathbb{C}$ there is a real $M$ with
+$\lvert f(t)\rvert \le M$ for every $t \in (0, 1]$ (the interval `Ι 0 1`). -/
 public lemma exists_bound_norm_uIoc_zero_one_of_continuous (f : ℝ → ℂ) (hf : Continuous f) :
     ∃ M : ℝ, ∀ t ∈ (Ι (0 : ℝ) 1), ‖f t‖ ≤ M :=
   let ⟨C, hC⟩ := (isCompact_Icc (a := (0 : ℝ)) (b := 1)).bddAbove_image
@@ -278,10 +309,13 @@ open MathlibExt.Geometry.SpherePacking.Integration (μIoo01)
 
 variable {coeff hf : ℝ → ℂ}
 
-/-- The basic integrand `t ↦ hf t * exp (x * coeff t)` on `(0, 1)`. -/
+/-- The integrand $g(x, t) = h(t)\,e^{x\,c(t)}$ for functions $h, c : \mathbb{R} \to \mathbb{C}$
+(the variables `hf` and `coeff`), for real $x$ and $t$. -/
 @[expose] public def g (x t : ℝ) : ℂ := hf t * cexp ((x : ℂ) * coeff t)
 
-/-- The auxiliary integrand `gN n`, corresponding to the `n`-th derivative in `x`. -/
+/-- The integrand $g_n(x, t) = c(t)^n\,h(t)\,e^{x\,c(t)}$, the $n$-th partial derivative in $x$ of
+$g(x, t) = h(t)\,e^{x\,c(t)}$ (`g`), for functions $h, c : \mathbb{R} \to \mathbb{C}$ (the variables
+`hf` and `coeff`), $n \in \mathbb{N}$ and real $x$, $t$. -/
 @[expose] public def gN (n : ℕ) (x t : ℝ) : ℂ :=
   (coeff t) ^ n * g (coeff := coeff) (hf := hf) x t
 
@@ -322,7 +356,12 @@ private lemma norm_gN_le_const
             simpa [norm_mul, Complex.norm_real, mul_assoc] using this
           simpa [Complex.norm_exp] using Real.exp_le_exp.2 hre
 
-/-- Differentiate under the integral sign on `(0, 1)` for the integrand `gN n`. -/
+/-- Let $h, c : \mathbb{R} \to \mathbb{C}$ (the variables `hf` and `coeff`) satisfy: $c$ is
+continuous, $\lvert c(t)\rvert \le 2\pi$ for every real $t$, $h$ is continuous on $(0, 1)$, and
+$\lvert h(t)\rvert \le M$ for some $M$ and every $t \in (0, 1)$. Then for every $n \in \mathbb{N}$
+and real $x_0$, the function $x \mapsto \int_{(0, 1)} g_n(x, t)\,dt$ has derivative
+$\int_{(0, 1)} g_{n+1}(x_0, t)\,dt$ at $x_0$, where $g_n(x, t) = c(t)^n\,h(t)\,e^{x\,c(t)}$ is `gN`
+and the integrals are with respect to `μIoo01`, Lebesgue measure restricted to $(0, 1)$. -/
 public lemma hasDerivAt_integral_gN_Ioo
     (continuousOn_hf : ContinuousOn hf (Ioo (0 : ℝ) 1))
     (continuous_coeff : Continuous coeff)
@@ -354,7 +393,10 @@ public lemma hasDerivAt_integral_gN_Ioo
         (MathlibExt.RadialSchwartz.hasDerivAt_mul_cexp_ofReal_mul_const
           (a := hf t) (c := coeff t) x).const_mul ((coeff t) ^ n))).2
 
-/-- Smoothness of `x ↦ ∫_{(0,1)} g(x,t)` packaged from `hasDerivAt_integral_gN_Ioo`. -/
+/-- Let $h, c : \mathbb{R} \to \mathbb{C}$ (the variables `hf` and `coeff`) satisfy: $c$ is
+continuous, $\lvert c(t)\rvert \le 2\pi$ for every real $t$, $h$ is continuous on $(0, 1)$, and
+$\lvert h(t)\rvert \le M$ for some $M$ and every $t \in (0, 1)$. Then
+$x \mapsto \int_{(0, 1)} h(t)\,e^{x\,c(t)}\,dt$ is $C^\infty$ on $\mathbb{R}$. -/
 public theorem contDiff_integral_g_Ioo
     (continuousOn_hf : ContinuousOn hf (Ioo (0 : ℝ) 1))
     (continuous_coeff : Continuous coeff)
@@ -368,7 +410,11 @@ public theorem contDiff_integral_g_Ioo
     simpa [I] using hasDerivAt_integral_gN_Ioo (coeff := coeff) (hf := hf) continuousOn_hf
       continuous_coeff exists_bound_norm_hf coeff_norm_le n x
 
-/-- Differentiate under the integral sign for `∫ t in (0)..1, gN n x t`, assuming continuity. -/
+/-- Let $h, c : \mathbb{R} \to \mathbb{C}$ (the variables `hf` and `coeff`) satisfy: $c$ is
+continuous, $\lvert c(t)\rvert \le 2\pi$ for every real $t$, $h$ is continuous, and
+$\lvert h(t)\rvert \le M$ for some $M$ and every $t \in (0, 1]$. Then for every $n \in \mathbb{N}$
+and real $x_0$, the function $x \mapsto \int_0^1 g_n(x, t)\,dt$ has derivative
+$\int_0^1 g_{n+1}(x_0, t)\,dt$ at $x_0$, where $g_n(x, t) = c(t)^n\,h(t)\,e^{x\,c(t)}$ is `gN`. -/
 public lemma hasDerivAt_integral_gN_of_continuous
     (continuous_hf : Continuous hf)
     (continuous_coeff : Continuous coeff)
@@ -405,13 +451,18 @@ public lemma hasDerivAt_integral_gN_of_continuous
 
 /-! ## Auxiliary inequalities for smooth-integral bounds. -/
 
-/-- Compute `‖exp (x * coeff t)‖` from the real part of `coeff t`. -/
+/-- For $c : \mathbb{R} \to \mathbb{C}$ (the variable `coeff`) and real $x$, $t$: if
+$\operatorname{Re} c(t) = -\pi t$, then $\lvert e^{x\,c(t)}\rvert = e^{-\pi x t}$. -/
 public lemma norm_cexp_ofReal_mul_coeff_of_coeff_re {x t : ℝ}
     (hcoeff_re : (coeff t).re = -Real.pi * t) :
     ‖cexp ((x : ℂ) * coeff t)‖ = Real.exp (-Real.pi * x * t) := by
   simp [Complex.norm_exp, Complex.mul_re, hcoeff_re, mul_left_comm, mul_comm]
 
-/-- Bound the norm of an integral by bounding the integrand almost everywhere. -/
+/-- Let $\mu$ be a measure on $\mathbb{R}$, $f : \mathbb{R} \to \mathbb{C}$,
+$b : \mathbb{R} \to \mathbb{R}$ integrable with respect to $\mu$, and $E$ real. If
+$\lvert f(t)\rvert \le b(t)\,E$ for $\mu$-almost every $t$, then
+$\left\lvert \int f\,d\mu \right\rvert \le \left(\int b\,d\mu\right) E$ (with Lean's convention that
+the integral of a non-integrable function is $0$, $f$ need not be integrable). -/
 public lemma norm_integral_le_integral_bound_mul_const {μ : MeasureTheory.Measure ℝ}
     {f : ℝ → ℂ} {bound : ℝ → ℝ} {E : ℝ}
     (hbound_int : MeasureTheory.Integrable bound μ)
@@ -425,7 +476,12 @@ public lemma norm_integral_le_integral_bound_mul_const {μ : MeasureTheory.Measu
     _ = (∫ t, bound t ∂μ) * E := by
           simpa using MeasureTheory.integral_mul_const (μ := μ) (r := E) (f := bound)
 
-/-- A pointwise bound for `gN` used in dominated differentiation arguments. -/
+/-- Let $c : \mathbb{R} \to \mathbb{C}$ (the variable `coeff`), $\psi : \mathbb{C} \to \mathbb{C}$,
+$z : \mathbb{R} \to \mathbb{C}$, $n \in \mathbb{N}$ and real $C \ge 0$, $x$, $t$. If
+$\lvert c(t)\rvert^n \le (2\pi)^n$, $\lvert \psi(z(t))\rvert \le C\,e^{-\pi/t}\,t^2$ and
+$\lvert e^{x\,c(t)}\rvert = e^{-\pi x t}$, then for $h(s) = i\,\psi(z(s))$ the integrand
+$g_n(x, t) = c(t)^n\,h(t)\,e^{x\,c(t)}$ (`gN`) satisfies
+$\lvert g_n(x, t)\rvert \le (2\pi)^n\,C\,t^2\,e^{-\pi/t}\,e^{-\pi x t}$. -/
 public lemma norm_gN_le_bound_mul_exp {ψ : ℂ → ℂ} {z : ℝ → ℂ}
     {n : ℕ} {Cψ x t : ℝ} (hCψ0 : 0 ≤ Cψ)
     (hcoeff : ‖coeff t‖ ^ n ≤ (2 * Real.pi) ^ n)
@@ -467,23 +523,29 @@ open scoped Topology
 open Complex Real Set MeasureTheory Filter
 open MathlibExt.Geometry.SpherePacking.Integration (μIciOne)
 
-/-- The coefficient function used in the exponential weight. -/
+/-- The coefficient $c(t) = -\pi t$, as a complex number, for real $t$. -/
 @[expose] public def coeff (t : ℝ) : ℂ := (-Real.pi * t : ℂ)
 
-/-- The basic integrand `t ↦ I * (hf t * exp (x * coeff t))`. -/
+/-- For $h : \mathbb{R} \to \mathbb{C}$ and real $x$, $t$, the integrand
+$g(x, t) = i\,h(t)\,e^{x\,c(t)} = i\,h(t)\,e^{-\pi x t}$, where $c(t) = -\pi t$ is `coeff`. -/
 @[expose] public def g (hf : ℝ → ℂ) (x t : ℝ) : ℂ :=
   (Complex.I : ℂ) * (hf t * cexp ((x : ℂ) * coeff t))
 
-/-- The auxiliary integrand `gN n`, corresponding to the `n`-th derivative in `x`. -/
+/-- For $h : \mathbb{R} \to \mathbb{C}$, $n \in \mathbb{N}$ and real $x$, $t$, the integrand
+$g_n(x, t) = c(t)^n\,g(x, t) = (-\pi t)^n\,i\,h(t)\,e^{-\pi x t}$, the $n$-th partial derivative in
+$x$ of $g(x, t) = i\,h(t)\,e^{-\pi x t}$ (`g`). -/
 @[expose] public def gN (hf : ℝ → ℂ) (n : ℕ) (x t : ℝ) : ℂ :=
   (coeff t) ^ n * g (hf := hf) x t
 
-/-- Norm of `coeff t` on `Ici 1`. -/
+/-- For real $t \ge 1$, the coefficient $c(t) = -\pi t$ (`coeff`) has $\lvert c(t)\rvert = \pi t$.
+-/
 public lemma coeff_norm (t : ℝ) (ht : t ∈ Set.Ici (1 : ℝ)) : ‖coeff t‖ = Real.pi * t := by
   simp [coeff, Complex.norm_real, abs_of_nonneg Real.pi_pos.le,
     abs_of_nonneg (zero_le_one.trans (by simpa [Set.mem_Ici] using ht))]
 
-/-- Crude bound on `g` in terms of `‖hf t‖` and `exp (-π * x * t)`. -/
+/-- For $h : \mathbb{R} \to \mathbb{C}$ and real $x$, $t$, the integrand
+$g(x, t) = i\,h(t)\,e^{-\pi x t}$ (`g`) satisfies
+$\lvert g(x, t)\rvert \le \lvert h(t)\rvert\,e^{-\pi x t}$. -/
 public lemma g_norm_bound (hf : ℝ → ℂ) (x t : ℝ) :
     ‖g (hf := hf) x t‖ ≤ ‖hf t‖ * Real.exp (-Real.pi * x * t) := by
   simp [g, coeff, Complex.norm_exp, mul_left_comm, mul_comm]
@@ -519,10 +581,14 @@ private lemma norm_gN_succ_le {hf : ℝ → ℂ} {shift : ℝ} (n : ℕ) {ε : �
         · exact hg.trans (by gcongr)
     _ = _ := by simp [mul_pow, mul_assoc, mul_left_comm, mul_comm]
 
-/-- Differentiate under the integral sign for `∫ t ∈ Ici 1, gN n x t`, under standard bounds.
-
-The `shift` is the decay exponent of `hf` on `Ici 1`; differentiability at `x` only requires
-`-shift < x` so that `x + shift > 0`. -/
+/-- Let $h : \mathbb{R} \to \mathbb{C}$ and real $\sigma$ (the variable `shift`) satisfy: there is
+$C$ with $\lvert h(t)\rvert \le C\,e^{-\pi \sigma t}$ for every $t \ge 1$, and for all
+$n \in \mathbb{N}$ and real $x$ the function $t \mapsto g_n(x, t)$ is almost everywhere strongly
+measurable for Lebesgue measure on $[1, \infty)$, where
+$g_n(x, t) = (-\pi t)^n\,i\,h(t)\,e^{-\pi x t}$ is `gN`. Let $n \in \mathbb{N}$ and $x > -\sigma$ be
+such that $t \mapsto g_n(x, t)$ is integrable on $[1, \infty)$. Then
+$y \mapsto \int_{[1, \infty)} g_n(y, t)\,dt$ has derivative $\int_{[1, \infty)} g_{n+1}(x, t)\,dt$
+at $x$. -/
 public lemma hasDerivAt_integral_gN
     {hf : ℝ → ℂ} {shift : ℝ}
     (exists_bound_norm_hf :
@@ -567,8 +633,9 @@ namespace MathlibExt
 
 open scoped ContDiff
 
-/-- If `F n` satisfies `HasDerivAt (F n) (F (n + 1) x) x` on an open set `s`, then each `F n` is
-`ContDiffOn ℝ ∞` on `s`. -/
+/-- Let $E$ be a real normed space, $s \subseteq \mathbb{R}$ open, and $F_n : \mathbb{R} \to E$ for
+$n \in \mathbb{N}$ such that for every $n$ and every $x \in s$, $F_n$ has derivative $F_{n+1}(x)$ at
+$x$. Then every $F_n$ is $C^\infty$ on $s$. -/
 public theorem contDiffOn_infty_of_hasDerivAt_succ
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {F : ℕ → ℝ → E} {s : Set ℝ} (hs : IsOpen s)

@@ -100,7 +100,8 @@ private lemma deriv_FmodGReal_neg {t : ℝ} (ht : 0 < t) : deriv FmodGReal t < 0
   exact div_neg_of_neg_of_pos (mul_neg_of_neg_of_pos (by nlinarith [Real.pi_pos]) hLpos)
     (by simpa [pow_two] using sq_pos_of_ne_zero hGne)
 
-/-- `t ↦ F(it) / G(it)` is strictly antitone on `(0, ∞)` [Lee, Proposition 5.2]. -/
+/-- The function `FmodGReal`, which is $t \mapsto \operatorname{Re} F(it)/\operatorname{Re} G(it)$
+for $t > 0$, is strictly decreasing on $(0, \infty)$ [Lee, Proposition 5.2]. -/
 public lemma FmodG_strictAntiOn : StrictAntiOn FmodGReal (Set.Ioi (0 : ℝ)) := by
   have hcont : ContinuousOn FmodGReal (Set.Ioi (0 : ℝ)) := fun x hx => by
     have hGne : GReal x ≠ 0 := ne_of_gt (by simpa [GReal] using (G_pos.2 x hx))
@@ -455,7 +456,8 @@ private lemma tendsto_FmodG_resToImagAxis_inv_atTop :
   have hconst : ((36 : ℂ) / (π ^ (2 : ℕ))) / (2 : ℂ) = (18 : ℂ) / (π ^ (2 : ℕ)) := by ring_nf
   simpa [hconst] using hquot
 
-/-- `F(it) / G(it) → 18 / π²` as `t → 0⁺` [Lee, Proposition 5.1]. -/
+/-- The function `FmodGReal`, which is $t \mapsto \operatorname{Re} F(it)/\operatorname{Re} G(it)$
+for $t > 0$, tends to $18/\pi^2$ as $t \to 0^+$ [Lee, Proposition 5.1]. -/
 public theorem tendsto_FmodGReal_nhdsGT_zero :
     Tendsto FmodGReal (𝓝[>] 0) (𝓝 (18 * (π ^ (-2 : ℤ)))) := by
   -- Work in `ℂ` and take real parts at the end.
@@ -483,7 +485,9 @@ public theorem tendsto_FmodGReal_nhdsGT_zero :
     exact h
   simpa [div_eq_mul_inv] using hRe.congr' hEq.symm
 
-/-- For `t > 0`, `F(it) + (18 / π²) G(it) > 0` [Lee, (52)]; both terms are positive. -/
+/-- For $t > 0$, $\operatorname{Re} F(it) + \frac{18}{\pi^2} \operatorname{Re} G(it) > 0$
+[Lee, (52)], where `FReal` $t = \operatorname{Re} F(it)$ and `GReal` $t = \operatorname{Re} G(it)$.
+-/
 public theorem FReal_add_mul_GReal_pos {t : ℝ} (ht : 0 < t) :
     FReal t + 18 * (π ^ (-2 : ℤ)) * GReal t > 0 := by
   have hcoef : 0 < (18 : ℝ) * (π ^ (-2 : ℤ)) := mul_pos (by norm_num) (zpow_pos Real.pi_pos _)
@@ -502,7 +506,9 @@ private lemma FmodGReal_le_rightLimitAt_zero {t : ℝ} (ht : 0 < t) :
   filter_upwards [self_mem_nhdsWithin, hul] with u hu0 hut
   exact FmodG_strictAntiOn.antitoneOn hu0 ht hut
 
-/-- For `t > 0`, `F(it) - (18 / π²) G(it) < 0` [Lee, (53)]. -/
+/-- For $t > 0$, $\operatorname{Re} F(it) - \frac{18}{\pi^2} \operatorname{Re} G(it) < 0$
+[Lee, (53)], where `FReal` $t = \operatorname{Re} F(it)$ and `GReal` $t = \operatorname{Re} G(it)$.
+-/
 public theorem FReal_sub_mul_GReal_neg {t : ℝ} (ht : 0 < t) :
     FReal t - 18 * (π ^ (-2 : ℤ)) * GReal t < 0 := by
   have hGpos : 0 < GReal t := by simpa [GReal] using (G_pos.2 t ht)

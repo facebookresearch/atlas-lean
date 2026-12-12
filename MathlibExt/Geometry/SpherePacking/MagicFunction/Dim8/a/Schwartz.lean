@@ -88,29 +88,38 @@ open MagicFunction.a.ComplexIntegrands
 open SpherePacking.Integration
 open MathlibExt.RadialSchwartz
 
-/-- The coefficient function `t ↦ (π * I) * z t` shared by `I₂'` and `I₄'`. -/
+/-- For $z : \mathbb{R} \to \mathbb{C}$, the function $t \mapsto \pi i\,z(t)$. For a contour piece
+$z$, it is the coefficient of $x$ in the exponent $e^{\pi i x z(t)}$ of the integrands of `I₁'`,
+`I₂'` and `I₄'`. -/
 @[expose] public def coeff (z : ℝ → ℂ) : ℝ → ℂ := fun t : ℝ => ((π : ℂ) * I) * z t
 
-/-- The Mobius argument `t ↦ -1 / (z t + shift)` used to feed `φ₀''`. -/
+/-- For $z : \mathbb{R} \to \mathbb{C}$ and $s \in \mathbb{C}$, the function
+$t \mapsto -1/(z(t) + s)$, with Lean's convention $-1/0 = 0$; it is the argument fed to `φ₀''`. -/
 @[expose] public def arg (z : ℝ → ℂ) (shift : ℂ) : ℝ → ℂ :=
     fun t : ℝ => (-1 : ℂ) / (z t + shift)
 
-/-- The integrand `t ↦ prefactor * (φ₀''(arg t) * (z t + shift)^2)`. -/
+/-- For $z : \mathbb{R} \to \mathbb{C}$ and $s, c \in \mathbb{C}$, the function
+$t \mapsto c\,\varphi_0''(-1/(z(t) + s))\,(z(t) + s)^2$, where $\varphi_0''$ is $\varphi_0$
+extended by $0$ off $\mathbb{H}$ (`φ₀''`) and $-1/0 = 0$. -/
 @[expose] public def hf (z : ℝ → ℂ) (shift prefactor : ℂ) : ℝ → ℂ :=
     fun t : ℝ => prefactor * (φ₀'' (arg z shift t) * (z t + shift) ^ (2 : ℕ))
 
-/-- If `‖z t‖ ≤ 2` for all `t`, then `‖coeff z t‖ ≤ 2π`. -/
+/-- If $z : \mathbb{R} \to \mathbb{C}$ satisfies $\lVert z(t)\rVert \le 2$ for all real $t$, then
+$\lVert \pi i\,z(t)\rVert \le 2\pi$ for every real $t$. -/
 public lemma coeff_norm_le {z : ℝ → ℂ} (hnorm : ∀ t : ℝ, ‖z t‖ ≤ 2) (t : ℝ) :
     ‖coeff z t‖ ≤ 2 * π := by
   simpa [coeff, mul_assoc, abs_of_nonneg Real.pi_pos.le, mul_comm] using
     mul_le_mul_of_nonneg_left (hnorm t) Real.pi_pos.le
 
-/-- If `z` is continuous, then so is `coeff z`. -/
+/-- If $z : \mathbb{R} \to \mathbb{C}$ is continuous, then so is $t \mapsto \pi i\,z(t)$
+(`coeff z`). -/
 public lemma continuous_coeff {z : ℝ → ℂ} (hz : Continuous z) : Continuous (coeff z) := by
   exact continuous_const.fun_mul hz
 
-/-- Continuity of `hf` on `Ioo 0 1` given the continuity of `z`, non-vanishing of
-`z + shift`, and the geometric fact that `arg` lands in the upper half-plane. -/
+/-- Let $z : \mathbb{R} \to \mathbb{C}$ be continuous and $s, c \in \mathbb{C}$, and suppose that
+$z(t) + s \ne 0$ and $\operatorname{Im}(-1/(z(t) + s)) > 0$ for every $t \in (0, 1)$. Then
+$t \mapsto c\,\varphi_0''(-1/(z(t) + s))\,(z(t) + s)^2$ (`hf z s c`) is continuous on $(0, 1)$;
+here $\varphi_0''$ is $\varphi_0$ extended by $0$ off $\mathbb{H}$. -/
 public lemma continuousOn_hf {z : ℝ → ℂ} (shift prefactor : ℂ)
     (hz : Continuous z)
     (hden : ∀ t, t ∈ Ioo (0 : ℝ) 1 → z t + shift ≠ 0)
@@ -122,7 +131,11 @@ public lemma continuousOn_hf {z : ℝ → ℂ} (shift prefactor : ℂ)
     ((φ₀''_holo.continuousOn.comp harg harg_im_pos).fun_mul
       ((hz.fun_add continuous_const).fun_pow 2).continuousOn)
 
-/-- Uniform bound on `hf` over `Ioo 0 1` given `‖z t‖ ≤ 2` and `Im(arg t) > 1/2`. -/
+/-- Let $z : \mathbb{R} \to \mathbb{C}$ and $s, c \in \mathbb{C}$ with $\lVert z(t)\rVert \le 2$ for
+all real $t$, $\lVert s\rVert \le 1$, and $\operatorname{Im}(-1/(z(t) + s)) > 1/2$ for every
+$t \in (0, 1)$. Then there is $M$ with
+$\lVert c\,\varphi_0''(-1/(z(t) + s))\,(z(t) + s)^2\rVert \le M$ (the norm of `hf z s c t`) for
+every $t \in (0, 1)$; here $\varphi_0''$ is $\varphi_0$ extended by $0$ off $\mathbb{H}$. -/
 public lemma exists_bound_norm_hf {z : ℝ → ℂ} (shift prefactor : ℂ)
     (hnorm : ∀ t : ℝ, ‖z t‖ ≤ 2) (hshift : ‖shift‖ ≤ 1)
     (harg_im_half : ∀ t, t ∈ Ioo (0 : ℝ) 1 → (1 / 2 : ℝ) < (arg z shift t).im) :
@@ -141,8 +154,18 @@ public lemma exists_bound_norm_hf {z : ℝ → ℂ} (shift prefactor : ℂ)
       = ‖prefactor‖ * (‖φ₀'' (arg z shift t)‖ * ‖(z t + shift) ^ (2 : ℕ)‖) := by simp [hf]
     _ ≤ ‖prefactor‖ * (C₀ * rexp (-π) * ((3 : ℝ) ^ (2 : ℕ))) := by gcongr
 
-/-- Smoothness of the integral `f` expressed via `DifferentiationUnderIntegral.g`
-with kernel `coeff z` and integrand `hf z shift prefactor`. -/
+/-- Let $z : \mathbb{R} \to \mathbb{C}$ be continuous with $\lVert z(t)\rVert \le 2$ for all real
+$t$, and let $s, c \in \mathbb{C}$ with $\lVert s\rVert \le 1$. Suppose that for every
+$t \in (0, 1)$, $z(t) + s \ne 0$, $\operatorname{Im}(-1/(z(t) + s)) > 0$ and
+$\operatorname{Im}(-1/(z(t) + s)) > 1/2$. If $f : \mathbb{R} \to \mathbb{C}$ satisfies, for
+every real $x$,
+
+$$f(x) =
+  \int_{(0, 1)} c\,\varphi_0''(-1/(z(t) + s))\,(z(t) + s)^2\,e^{\pi i x z(t)}\,dt$$
+
+(a set integral over the open interval $(0, 1)$, of the integrand
+`DifferentiationUnderIntegral.g` built from `coeff z` and `hf z s c`), then $f$ is smooth
+($C^\infty$). Here $\varphi_0''$ is $\varphi_0$ extended by $0$ off $\mathbb{H}$ (`φ₀''`). -/
 public theorem contDiff_of_eq_integral_g_Ioo {z : ℝ → ℂ} {shift prefactor : ℂ} {f : ℝ → ℂ}
     (hfEq :
       ∀ x : ℝ, f x = ∫ t in Ioo (0 : ℝ) 1,
@@ -178,7 +201,8 @@ private lemma arg_z₁'_eq_I_div (t : ℝ) (ht : t ∈ Ioo (0 : ℝ) 1) :
   rw [z₁'_eq_of_mem (mem_Icc_of_Ioo ht)]
   field_simp [show (t : ℂ) ≠ 0 from mod_cast ht.1.ne']; ring_nf; simp [Complex.I_sq]
 
-/-- Smoothness of `RealIntegrals.I₁'` as a function `ℝ → ℂ`. -/
+/-- The integral $I_1'$ (`RealIntegrals.I₁'`), as a function $\mathbb{R} \to \mathbb{C}$, is smooth
+($C^\infty$). -/
 @[fun_prop] public theorem I₁'_contDiff : ContDiff ℝ (⊤ : ℕ∞) I₁' :=
   contDiff_of_eq_integral_g_Ioo (z := z₁') (shift := (1 : ℂ)) (prefactor := I)
     (f := I₁') (fun x => by
@@ -213,7 +237,8 @@ private lemma arg_z₂'_im_eq (t : ℝ) (ht : t ∈ Ioo (0 : ℝ) 1) :
       congrArg (fun z : ℂ => (-1 : ℂ) / (z + 1)) (z₂'_eq_of_mem (t := t) (mem_Icc_of_Ioo ht))
   simpa [harg] using im_neg_one_div_ofReal_add_I (t := t)
 
-/-- Smoothness of `RealIntegrals.I₂'` as a function `ℝ → ℂ`. -/
+/-- The integral $I_2'$ (`RealIntegrals.I₂'`), as a function $\mathbb{R} \to \mathbb{C}$, is smooth
+($C^\infty$). -/
 @[fun_prop] public theorem I₂'_contDiff : ContDiff ℝ (⊤ : ℕ∞) I₂' :=
   contDiff_of_eq_integral_g_Ioo (z := z₂') (shift := (1 : ℂ)) (prefactor := (1 : ℂ))
     (f := I₂') (fun x => by
@@ -250,7 +275,8 @@ private lemma arg_z₄'_im_eq (t : ℝ) (ht : t ∈ Ioo (0 : ℝ) 1) :
       congrArg (fun z : ℂ => (-1 : ℂ) / (z - 1)) (z₄'_eq_of_mem (t := t) (mem_Icc_of_Ioo ht))
   simpa [harg] using im_neg_one_div_neg_ofReal_add_I (t := t)
 
-/-- Smoothness of `RealIntegrals.I₄'` as a function `ℝ → ℂ`. -/
+/-- The integral $I_4'$ (`RealIntegrals.I₄'`), as a function $\mathbb{R} \to \mathbb{C}$, is smooth
+($C^\infty$). -/
 @[fun_prop] public theorem I₄'_contDiff : ContDiff ℝ (⊤ : ℕ∞) I₄' :=
   contDiff_of_eq_integral_g_Ioo (z := z₄') (shift := (-1 : ℂ)) (prefactor := (-1 : ℂ))
     (f := I₄') (fun x => by
@@ -274,11 +300,13 @@ open MagicFunction MagicFunction.a MagicFunction.a.RadialFunctions MagicFunction
   MagicFunction.Parametrisations MagicFunction.a.ComplexIntegrands MagicFunction.a.RealIntegrands
 open Set Complex Real MeasureTheory
 
-/-- `RealIntegrals.I₁'` is smooth. -/
+/-- The integral $I_1'$ (`RealIntegrals.I₁'`), as a function $\mathbb{R} \to \mathbb{C}$, is smooth
+($C^\infty$). -/
 public theorem I₁'_smooth' : ContDiff ℝ ∞ RealIntegrals.I₁' :=
   MagicFunction.a.Schwartz.I1Smooth.I₁'_contDiff
 
-/-- `RealIntegrals.I₂'` is smooth. -/
+/-- The integral $I_2'$ (`RealIntegrals.I₂'`), as a function $\mathbb{R} \to \mathbb{C}$, is smooth
+($C^\infty$). -/
 public theorem I₂'_smooth' : ContDiff ℝ ∞ RealIntegrals.I₂' :=
   MagicFunction.a.Schwartz.I2Smooth.I₂'_contDiff
 
@@ -296,11 +324,13 @@ private lemma I₃'_eq_exp_mul_I₁' :
     rw [show cexp (↑π * I * ↑x) = cexp (2 * ↑π * I * ↑x) * cexp (-↑π * I * ↑x) by
       rw [← Complex.exp_add]; ring_nf]; ring
 
-/-- `RealIntegrals.I₃'` is smooth. -/
+/-- The integral $I_3'$ (`RealIntegrals.I₃'`), as a function $\mathbb{R} \to \mathbb{C}$, is smooth
+($C^\infty$). -/
 public theorem I₃'_smooth' : ContDiff ℝ ∞ RealIntegrals.I₃' :=
   I₃'_eq_exp_mul_I₁' ▸ (contDiff_const.mul ofRealCLM.contDiff).cexp.mul I₁'_smooth'
 
-/-- `RealIntegrals.I₄'` is smooth. -/
+/-- The integral $I_4'$ (`RealIntegrals.I₄'`), as a function $\mathbb{R} \to \mathbb{C}$, is smooth
+($C^\infty$). -/
 public theorem I₄'_smooth' : ContDiff ℝ ∞ RealIntegrals.I₄' :=
   MagicFunction.a.Schwartz.I4Smooth.I₄'_contDiff
 
@@ -316,7 +346,8 @@ private lemma I₅'_eq_mul_exp_mul_I₁' :
   linear_combination (2 * ∫ t in (0 : ℝ)..1, f t) *
     (by simp [← Complex.exp_add] : cexp (π * I * x) * cexp (-π * I * x) = 1)
 
-/-- `RealIntegrals.I₅'` is smooth. -/
+/-- The integral $I_5'$ (`RealIntegrals.I₅'`), as a function $\mathbb{R} \to \mathbb{C}$, is smooth
+($C^\infty$). -/
 public theorem I₅'_smooth' : ContDiff ℝ ∞ RealIntegrals.I₅' := I₅'_eq_mul_exp_mul_I₁' ▸
   (contDiff_const.mul (contDiff_const.mul ofRealCLM.contDiff).cexp).mul I₁'_smooth'
 
@@ -355,7 +386,10 @@ private theorem I₆'_contDiffOn_Ioi_neg2 :
   refine ((contDiff_const (c := (2 : ℂ))).contDiffOn.mul hF0).congr fun r _ ↦ ?_
   simpa [gN, coeff] using MagicFunction.a.IntegralEstimates.I₆.I₆'_eq_integral_g_Ioo (r := r)
 
-/-- Smoothness of the cutoff radial profile `r ↦ cutoffC r * RealIntegrals.I₆' r`. -/
+/-- The function $r \mapsto \chi(r)\,I_6'(r)$ on $\mathbb{R}$ is smooth ($C^\infty$), where $I_6'$ =
+`RealIntegrals.I₆'` and $\chi$ = `cutoffC` is the smooth cutoff $\chi(r) = \psi(2r + 1)$ with
+$\psi$ Mathlib's `Real.smoothTransition`; $\chi$ vanishes for $r \le -1/2$ and equals $1$ for
+$r \ge 0$. -/
 @[fun_prop] public theorem cutoffC_mul_I₆'_contDiff :
     ContDiff ℝ ∞ (fun r : ℝ ↦ cutoffC r * RealIntegrals.I₆' r) :=
   contDiff_cutoffC_mul_of_contDiffOn_Ioi_neg1 <| I₆'_contDiffOn_Ioi_neg2.mono fun x hx => by
@@ -368,25 +402,31 @@ namespace MagicFunction.a.SchwartzProperties
 open MagicFunction MagicFunction.a MagicFunction.a.RadialFunctions MagicFunction.a.RealIntegrals
 open Set Complex Real MeasureTheory
 
-/-- The cutoff profile `r ↦ cutoffC r * RealIntegrals.I₆' r` is smooth. -/
+/-- The function $r \mapsto \chi(r)\,I_6'(r)$ on $\mathbb{R}$ is smooth ($C^\infty$), where $I_6'$ =
+`RealIntegrals.I₆'` and $\chi$ = `cutoffC` is the smooth cutoff $\chi(r) = \psi(2r + 1)$ with
+$\psi$ Mathlib's `Real.smoothTransition`; $\chi$ vanishes for $r \le -1/2$ and equals $1$ for
+$r \ge 0$. -/
 public theorem I₆'_smooth' : ContDiff ℝ ∞ (fun r : ℝ ↦
     RadialSchwartz.cutoffC r * RealIntegrals.I₆' r) :=
   MagicFunction.a.Schwartz.I6Smooth.cutoffC_mul_I₆'_contDiff
 
-/-- Decay of `RealIntegrals.I₁'` on `[0, ∞)`: for all `k n`, `‖x‖ ^ k * ‖iteratedFDeriv ℝ n I₁' x‖`
-is bounded for `x ≥ 0`. -/
+/-- For all $k, n \in \mathbb{N}$ there is $C$ such that
+$\lvert x\rvert^k\,\lVert D^n I_1'(x)\rVert \le C$ for every real $x \ge 0$, where $I_1'$ =
+`RealIntegrals.I₁'` and $D^n$ is the $n$-th iterated Fréchet derivative (`iteratedFDeriv`). -/
 public theorem I₁'_decay' : ∀ (k n : ℕ), ∃ C, ∀ (x : ℝ), 0 ≤ x →
     ‖x‖ ^ k * ‖iteratedFDeriv ℝ n RealIntegrals.I₁' x‖ ≤ C :=
   MagicFunction.a.Schwartz.I1Decay.decay'
 
-/-- Decay of `RealIntegrals.I₂'` on `[0, ∞)`: for all `k n`, `‖x‖ ^ k * ‖iteratedFDeriv ℝ n I₂' x‖`
-is bounded for `x ≥ 0`. -/
+/-- For all $k, n \in \mathbb{N}$ there is $C$ such that
+$\lvert x\rvert^k\,\lVert D^n I_2'(x)\rVert \le C$ for every real $x \ge 0$, where $I_2'$ =
+`RealIntegrals.I₂'` and $D^n$ is the $n$-th iterated Fréchet derivative (`iteratedFDeriv`). -/
 public theorem I₂'_decay' : ∀ (k n : ℕ), ∃ C, ∀ (x : ℝ), 0 ≤ x →
     ‖x‖ ^ k * ‖iteratedFDeriv ℝ n RealIntegrals.I₂' x‖ ≤ C :=
   MagicFunction.a.IntegralEstimates.I₂.decay'
 
-/-- Decay of `RealIntegrals.I₃'` on `[0, ∞)`: for all `k n`, `‖x‖ ^ k * ‖iteratedFDeriv ℝ n I₃' x‖`
-is bounded for `x ≥ 0`. -/
+/-- For all $k, n \in \mathbb{N}$ there is $C$ such that
+$\lvert x\rvert^k\,\lVert D^n I_3'(x)\rVert \le C$ for every real $x \ge 0$, where $I_3'$ =
+`RealIntegrals.I₃'` and $D^n$ is the $n$-th iterated Fréchet derivative (`iteratedFDeriv`). -/
 public theorem I₃'_decay' : ∀ (k n : ℕ), ∃ C, ∀ (x : ℝ), 0 ≤ x →
     ‖x‖ ^ k * ‖iteratedFDeriv ℝ n RealIntegrals.I₃' x‖ ≤ C := fun k n ↦ by
   let g3 : ℝ → ℂ := fun x ↦ cexp ((x : ℂ) * ((2 * π : ℂ) * I))
@@ -398,14 +438,16 @@ public theorem I₃'_decay' : ∀ (k n : ℕ), ∃ C, ∀ (x : ℝ), 0 ≤ x →
     (I₁'_decay' (k := k))
   exact ⟨C, fun x hx => by simpa [I₃'_eq_exp_mul_I₁', g3, mul_comm, mul_left_comm] using hC x hx⟩
 
-/-- Decay of `RealIntegrals.I₄'` on `[0, ∞)`: for all `k n`, `‖x‖ ^ k * ‖iteratedFDeriv ℝ n I₄' x‖`
-is bounded for `x ≥ 0`. -/
+/-- For all $k, n \in \mathbb{N}$ there is $C$ such that
+$\lvert x\rvert^k\,\lVert D^n I_4'(x)\rVert \le C$ for every real $x \ge 0$, where $I_4'$ =
+`RealIntegrals.I₄'` and $D^n$ is the $n$-th iterated Fréchet derivative (`iteratedFDeriv`). -/
 public theorem I₄'_decay' : ∀ (k n : ℕ), ∃ C, ∀ (x : ℝ), 0 ≤ x →
     ‖x‖ ^ k * ‖iteratedFDeriv ℝ n I₄' x‖ ≤ C :=
   MagicFunction.a.IntegralEstimates.I₄.decay'
 
-/-- Decay of `RealIntegrals.I₅'` on `[0, ∞)`: for all `k n`, `‖x‖ ^ k * ‖iteratedFDeriv ℝ n I₅' x‖`
-is bounded for `x ≥ 0`. -/
+/-- For all $k, n \in \mathbb{N}$ there is $C$ such that
+$\lvert x\rvert^k\,\lVert D^n I_5'(x)\rVert \le C$ for every real $x \ge 0$, where $I_5'$ =
+`RealIntegrals.I₅'` and $D^n$ is the $n$-th iterated Fréchet derivative (`iteratedFDeriv`). -/
 public theorem I₅'_decay' : ∀ (k n : ℕ), ∃ C, ∀ (x : ℝ), 0 ≤ x →
     ‖x‖ ^ k * ‖iteratedFDeriv ℝ n I₅' x‖ ≤ C := fun k n ↦ by
   let g5 : ℝ → ℂ := fun x ↦ cexp ((x : ℂ) * ((π : ℂ) * I))
@@ -424,8 +466,9 @@ public theorem I₅'_decay' : ∀ (k n : ℕ), ∃ C, ∀ (x : ℝ), 0 ≤ x →
   exact ⟨C, fun x hx => by
     simpa [I₅'_eq_mul_exp_mul_I₁', f5, g5, mul_comm, mul_left_comm] using hC x hx⟩
 
-/-- Decay of `RealIntegrals.I₆'` on `[0, ∞)`: for all `k n`, `‖x‖ ^ k * ‖iteratedFDeriv ℝ n I₆' x‖`
-is bounded for `x ≥ 0`. -/
+/-- For all $k, n \in \mathbb{N}$ there is $C$ such that
+$\lvert x\rvert^k\,\lVert D^n I_6'(x)\rVert \le C$ for every real $x \ge 0$, where $I_6'$ =
+`RealIntegrals.I₆'` and $D^n$ is the $n$-th iterated Fréchet derivative (`iteratedFDeriv`). -/
 public theorem I₆'_decay' : ∀ (k n : ℕ), ∃ C, ∀ (x : ℝ), 0 ≤ x →
     ‖x‖ ^ k * ‖iteratedFDeriv ℝ n I₆' x‖ ≤ C :=
   MagicFunction.a.IntegralEstimates.I₆.decay'
@@ -437,27 +480,41 @@ namespace MagicFunction.a.SchwartzIntegrals
 open RadialSchwartz (fCut fCutSchwartz fCut_apply_of_nonneg)
 open MagicFunction.a.SchwartzProperties
 
-/-- Schwartz function on `ℝ` from primed radial integral `I₁'`. -/
+/-- The Schwartz function $r \mapsto \chi(r)\,I_1'(r)$ on $\mathbb{R}$ (`fCutSchwartz` applied to
+`RealIntegrals.I₁'`), where $I_1'$ = `RealIntegrals.I₁'` and $\chi$ = `cutoffC` is the smooth
+cutoff $\chi(r) = \psi(2r + 1)$ with $\psi$ Mathlib's `Real.smoothTransition`. It agrees with
+$I_1'$ for $r \ge 0$. -/
 @[expose] public def I₁' : 𝓢(ℝ, ℂ) :=
   fCutSchwartz (f := MagicFunction.a.RealIntegrals.I₁') I₁'_smooth' I₁'_decay'
-/-- The Schwartz function on `ℝ` obtained from `RealIntegrals.I₂'` by the smooth cutoff
-`fCutSchwartz`. -/
+/-- The Schwartz function $r \mapsto \chi(r)\,I_2'(r)$ on $\mathbb{R}$ (`fCutSchwartz` applied to
+`RealIntegrals.I₂'`), where $I_2'$ = `RealIntegrals.I₂'` and $\chi$ = `cutoffC` is the smooth
+cutoff $\chi(r) = \psi(2r + 1)$ with $\psi$ Mathlib's `Real.smoothTransition`. It agrees with
+$I_2'$ for $r \ge 0$. -/
 @[expose] public def I₂' : 𝓢(ℝ, ℂ) :=
   fCutSchwartz (f := MagicFunction.a.RealIntegrals.I₂') I₂'_smooth' I₂'_decay'
-/-- The Schwartz function on `ℝ` obtained from `RealIntegrals.I₃'` by the smooth cutoff
-`fCutSchwartz`. -/
+/-- The Schwartz function $r \mapsto \chi(r)\,I_3'(r)$ on $\mathbb{R}$ (`fCutSchwartz` applied to
+`RealIntegrals.I₃'`), where $I_3'$ = `RealIntegrals.I₃'` and $\chi$ = `cutoffC` is the smooth
+cutoff $\chi(r) = \psi(2r + 1)$ with $\psi$ Mathlib's `Real.smoothTransition`. It agrees with
+$I_3'$ for $r \ge 0$. -/
 @[expose] public def I₃' : 𝓢(ℝ, ℂ) :=
   fCutSchwartz (f := MagicFunction.a.RealIntegrals.I₃') I₃'_smooth' I₃'_decay'
-/-- The Schwartz function on `ℝ` obtained from `RealIntegrals.I₄'` by the smooth cutoff
-`fCutSchwartz`. -/
+/-- The Schwartz function $r \mapsto \chi(r)\,I_4'(r)$ on $\mathbb{R}$ (`fCutSchwartz` applied to
+`RealIntegrals.I₄'`), where $I_4'$ = `RealIntegrals.I₄'` and $\chi$ = `cutoffC` is the smooth
+cutoff $\chi(r) = \psi(2r + 1)$ with $\psi$ Mathlib's `Real.smoothTransition`. It agrees with
+$I_4'$ for $r \ge 0$. -/
 @[expose] public def I₄' : 𝓢(ℝ, ℂ) :=
   fCutSchwartz (f := MagicFunction.a.RealIntegrals.I₄') I₄'_smooth' I₄'_decay'
-/-- The Schwartz function on `ℝ` obtained from `RealIntegrals.I₅'` by the smooth cutoff
-`fCutSchwartz`. -/
+/-- The Schwartz function $r \mapsto \chi(r)\,I_5'(r)$ on $\mathbb{R}$ (`fCutSchwartz` applied to
+`RealIntegrals.I₅'`), where $I_5'$ = `RealIntegrals.I₅'` and $\chi$ = `cutoffC` is the smooth
+cutoff $\chi(r) = \psi(2r + 1)$ with $\psi$ Mathlib's `Real.smoothTransition`. It agrees with
+$I_5'$ for $r \ge 0$. -/
 @[expose] public def I₅' : 𝓢(ℝ, ℂ) :=
   fCutSchwartz (f := MagicFunction.a.RealIntegrals.I₅') I₅'_smooth' I₅'_decay'
 
-/-- Schwartz function on `ℝ` from primed radial integral `I₆'` (cutoff variant). -/
+/-- The Schwartz function $r \mapsto \chi(r)\,I_6'(r)$ on $\mathbb{R}$ (built from `fCut` and
+`RealIntegrals.I₆'`), where $I_6'$ = `RealIntegrals.I₆'` and $\chi$ = `cutoffC` is the smooth
+cutoff $\chi(r) = \psi(2r + 1)$ with $\psi$ Mathlib's `Real.smoothTransition`. It agrees with
+$I_6'$ for $r \ge 0$. -/
 @[expose] public def I₆' : 𝓢(ℝ, ℂ) where
   toFun := RadialSchwartz.fCut MagicFunction.a.RealIntegrals.I₆'
   smooth' := by simpa [RadialSchwartz.fCut.eq_unfold] using I₆'_smooth'
@@ -466,39 +523,58 @@ open MagicFunction.a.SchwartzProperties
       RadialSchwartz.cutoffC_mul_decay_of_nonneg_of_contDiff
       (f := MagicFunction.a.RealIntegrals.I₆') (hg_smooth := I₆'_smooth') I₆'_decay'
 
-/-- The radial Schwartz function `x ↦ f (‖x‖ ^ 2)` on `ℝ⁸` built from `f : 𝓢(ℝ, ℂ)`. -/
+/-- For a Schwartz function $f$ on $\mathbb{R}$, the Schwartz function
+$x \mapsto f(\lVert x\rVert^2)$ on the Euclidean space $\mathbb{R}^8$. -/
 public abbrev liftSchwartz (f : 𝓢(ℝ, ℂ)) : 𝓢(EuclideanSpace ℝ (Fin 8), ℂ) :=
   RadialSchwartz.schwartzMap_multidimensional_of_schwartzMap_real (EuclideanSpace ℝ (Fin 8)) f
 
-/-- The Schwartz function on `ℝ⁸` with radial profile `I₁'`, that is `x ↦ I₁' (‖x‖ ^ 2)`. -/
+/-- The Schwartz function $x \mapsto f(\lVert x\rVert^2)$ on the Euclidean space $\mathbb{R}^8$,
+where $f$ is the Schwartz function `SchwartzIntegrals.I₁'` on $\mathbb{R}$; its value at $x$ is
+$I_1'(\lVert x\rVert^2)$, with $I_1'$ = `RealIntegrals.I₁'`. -/
 @[expose] public def I₁ : 𝓢(EuclideanSpace ℝ (Fin 8), ℂ) := liftSchwartz I₁'
-/-- The Schwartz function on `ℝ⁸` with radial profile `I₂'`, that is `x ↦ I₂' (‖x‖ ^ 2)`. -/
+/-- The Schwartz function $x \mapsto f(\lVert x\rVert^2)$ on the Euclidean space $\mathbb{R}^8$,
+where $f$ is the Schwartz function `SchwartzIntegrals.I₂'` on $\mathbb{R}$; its value at $x$ is
+$I_2'(\lVert x\rVert^2)$, with $I_2'$ = `RealIntegrals.I₂'`. -/
 @[expose] public def I₂ : 𝓢(EuclideanSpace ℝ (Fin 8), ℂ) := liftSchwartz I₂'
-/-- The Schwartz function on `ℝ⁸` with radial profile `I₃'`, that is `x ↦ I₃' (‖x‖ ^ 2)`. -/
+/-- The Schwartz function $x \mapsto f(\lVert x\rVert^2)$ on the Euclidean space $\mathbb{R}^8$,
+where $f$ is the Schwartz function `SchwartzIntegrals.I₃'` on $\mathbb{R}$; its value at $x$ is
+$I_3'(\lVert x\rVert^2)$, with $I_3'$ = `RealIntegrals.I₃'`. -/
 @[expose] public def I₃ : 𝓢(EuclideanSpace ℝ (Fin 8), ℂ) := liftSchwartz I₃'
-/-- The Schwartz function on `ℝ⁸` with radial profile `I₄'`, that is `x ↦ I₄' (‖x‖ ^ 2)`. -/
+/-- The Schwartz function $x \mapsto f(\lVert x\rVert^2)$ on the Euclidean space $\mathbb{R}^8$,
+where $f$ is the Schwartz function `SchwartzIntegrals.I₄'` on $\mathbb{R}$; its value at $x$ is
+$I_4'(\lVert x\rVert^2)$, with $I_4'$ = `RealIntegrals.I₄'`. -/
 @[expose] public def I₄ : 𝓢(EuclideanSpace ℝ (Fin 8), ℂ) := liftSchwartz I₄'
-/-- The Schwartz function on `ℝ⁸` with radial profile `I₅'`, that is `x ↦ I₅' (‖x‖ ^ 2)`. -/
+/-- The Schwartz function $x \mapsto f(\lVert x\rVert^2)$ on the Euclidean space $\mathbb{R}^8$,
+where $f$ is the Schwartz function `SchwartzIntegrals.I₅'` on $\mathbb{R}$; its value at $x$ is
+$I_5'(\lVert x\rVert^2)$, with $I_5'$ = `RealIntegrals.I₅'`. -/
 @[expose] public def I₅ : 𝓢(EuclideanSpace ℝ (Fin 8), ℂ) := liftSchwartz I₅'
-/-- The Schwartz function on `ℝ⁸` with radial profile `I₆'`, that is `x ↦ I₆' (‖x‖ ^ 2)`. -/
+/-- The Schwartz function $x \mapsto f(\lVert x\rVert^2)$ on the Euclidean space $\mathbb{R}^8$,
+where $f$ is the Schwartz function `SchwartzIntegrals.I₆'` on $\mathbb{R}$; its value at $x$ is
+$I_6'(\lVert x\rVert^2)$, with $I_6'$ = `RealIntegrals.I₆'`. -/
 @[expose] public def I₆ : 𝓢(EuclideanSpace ℝ (Fin 8), ℂ) := liftSchwartz I₆'
 
-/-- For `r ≥ 0`, the Schwartz function `I₁'` agrees with `RealIntegrals.I₁'` at `r`. -/
+/-- For real $r \ge 0$, the Schwartz function `SchwartzIntegrals.I₁'` takes the value $I_1'(r)$ at
+$r$, where $I_1'$ = `RealIntegrals.I₁'`. -/
 @[simp] public lemma I₁'_apply_of_nonneg (r : ℝ) (hr : 0 ≤ r) :
     (I₁' : ℝ → ℂ) r = MagicFunction.a.RealIntegrals.I₁' r := fCut_apply_of_nonneg _ hr
-/-- For `r ≥ 0`, the Schwartz function `I₂'` agrees with `RealIntegrals.I₂'` at `r`. -/
+/-- For real $r \ge 0$, the Schwartz function `SchwartzIntegrals.I₂'` takes the value $I_2'(r)$ at
+$r$, where $I_2'$ = `RealIntegrals.I₂'`. -/
 @[simp] public lemma I₂'_apply_of_nonneg (r : ℝ) (hr : 0 ≤ r) :
     (I₂' : ℝ → ℂ) r = MagicFunction.a.RealIntegrals.I₂' r := fCut_apply_of_nonneg _ hr
-/-- For `r ≥ 0`, the Schwartz function `I₃'` agrees with `RealIntegrals.I₃'` at `r`. -/
+/-- For real $r \ge 0$, the Schwartz function `SchwartzIntegrals.I₃'` takes the value $I_3'(r)$ at
+$r$, where $I_3'$ = `RealIntegrals.I₃'`. -/
 @[simp] public lemma I₃'_apply_of_nonneg (r : ℝ) (hr : 0 ≤ r) :
     (I₃' : ℝ → ℂ) r = MagicFunction.a.RealIntegrals.I₃' r := fCut_apply_of_nonneg _ hr
-/-- For `r ≥ 0`, the Schwartz function `I₄'` agrees with `RealIntegrals.I₄'` at `r`. -/
+/-- For real $r \ge 0$, the Schwartz function `SchwartzIntegrals.I₄'` takes the value $I_4'(r)$ at
+$r$, where $I_4'$ = `RealIntegrals.I₄'`. -/
 @[simp] public lemma I₄'_apply_of_nonneg (r : ℝ) (hr : 0 ≤ r) :
     (I₄' : ℝ → ℂ) r = MagicFunction.a.RealIntegrals.I₄' r := fCut_apply_of_nonneg _ hr
-/-- For `r ≥ 0`, the Schwartz function `I₅'` agrees with `RealIntegrals.I₅'` at `r`. -/
+/-- For real $r \ge 0$, the Schwartz function `SchwartzIntegrals.I₅'` takes the value $I_5'(r)$ at
+$r$, where $I_5'$ = `RealIntegrals.I₅'`. -/
 @[simp] public lemma I₅'_apply_of_nonneg (r : ℝ) (hr : 0 ≤ r) :
     (I₅' : ℝ → ℂ) r = MagicFunction.a.RealIntegrals.I₅' r := fCut_apply_of_nonneg _ hr
-/-- For `r ≥ 0`, the Schwartz function `I₆'` agrees with `RealIntegrals.I₆'` at `r`. -/
+/-- For real $r \ge 0$, the Schwartz function `SchwartzIntegrals.I₆'` takes the value $I_6'(r)$ at
+$r$, where $I_6'$ = `RealIntegrals.I₆'`. -/
 @[simp] public lemma I₆'_apply_of_nonneg (r : ℝ) (hr : 0 ≤ r) :
     (I₆' : ℝ → ℂ) r = MagicFunction.a.RealIntegrals.I₆' r := fCut_apply_of_nonneg _ hr
 
@@ -508,7 +584,10 @@ namespace MagicFunction.FourierEigenfunctions
 
 open SchwartzMap
 
-/-- The radial profile `I₁' + ⋯ + I₆'` of the `+1` Fourier eigenfunction `a` [Via, (35)]. -/
+/-- The radial profile of the $+1$ Fourier eigenfunction $a$ [Via, (35)]: the Schwartz function on
+$\mathbb{R}$ that is the sum of `SchwartzIntegrals.I₁'`, ..., `SchwartzIntegrals.I₆'`. For
+$r \ge 0$ its value is $I_1'(r) + \dots + I_6'(r)$, with $I_1'$, ..., $I_6'$ the integrals
+`RealIntegrals.I₁'`, ..., `RealIntegrals.I₆'`. -/
 @[expose] public def a' : 𝓢(ℝ, ℂ) :=
     MagicFunction.a.SchwartzIntegrals.I₁'
   + MagicFunction.a.SchwartzIntegrals.I₂'
@@ -517,11 +596,17 @@ open SchwartzMap
   + MagicFunction.a.SchwartzIntegrals.I₅'
   + MagicFunction.a.SchwartzIntegrals.I₆'
 
-/-- The `+1` Fourier eigenfunction `a` of [Via, (35)], as a radial Schwartz function on `ℝ⁸`. -/
+/-- The $+1$ Fourier eigenfunction $a$ of [Via, (35)], as a radial Schwartz function on the
+Euclidean space $\mathbb{R}^8$: $a(x) = a'(\lVert x\rVert^2)$, with $a'$ =
+`FourierEigenfunctions.a'`. -/
 @[expose] public def a : 𝓢(EuclideanSpace ℝ (Fin 8), ℂ) :=
   RadialSchwartz.schwartzMap_multidimensional_of_schwartzMap_real (EuclideanSpace ℝ (Fin 8)) a'
 
-/-- Expand `a` as the sum of the six defining integrals from `MagicFunction.a.RadialFunctions`. -/
+/-- For every $x \in \mathbb{R}^8$,
+$a(x) = I_1'(\lVert x\rVert^2) + \dots + I_6'(\lVert x\rVert^2)$, with $I_1'$, ..., $I_6'$ the
+integrals `RealIntegrals.I₁'`, ..., `RealIntegrals.I₆'`: as functions on $\mathbb{R}^8$, $a$ is
+the sum of the radial functions `I₁`, ..., `I₆` of `MagicFunction.a.RadialFunctions` (which
+carry no cutoff). -/
 public theorem a_eq_sum_integrals_RadialFunctions :
     a = MagicFunction.a.RadialFunctions.I₁ + MagicFunction.a.RadialFunctions.I₂
       + MagicFunction.a.RadialFunctions.I₃ + MagicFunction.a.RadialFunctions.I₄
