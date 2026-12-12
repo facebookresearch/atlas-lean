@@ -22,4 +22,4 @@ Manageability makes $\lfloor T\rfloor$ computable. The effective convergence hyp
 
 ## Sources
 
-- D. Gajser, "Verifying time complexity of Turing machines", *Theoretical Computer Science* 600:86–97, 2015, doi:[10.1016/j.tcs.2015.07.028](https://doi.org/10.1016/j.tcs.2015.07.028). Numbering and PDF pages of the fixed version read, arXiv:1307.3648v2 (titled "Verifying Time Complexity of Deterministic Turing Machines"): the definition of manageable functions and Propositions 2.2–2.4 (pp. 3–4), Theorem 4.7 (statement on p. 9 and proof on pp. 12–15), and Lemmas 4.13–4.15 (pp. 12–15).
+- D. Gajser, "Verifying time complexity of Turing machines", *Theoretical Computer Science* 600:86–97, 2015, doi:[10.1016/j.tcs.2015.07.028](https://doi.org/10.1016/j.tcs.2015.07.028). Numbering and printed pages of the fixed version read, arXiv:1307.3648v2 (titled "Verifying Time Complexity of Deterministic Turing Machines"): the definition of manageable functions and Propositions 2.2–2.4 (pp. 3–4), Theorem 4.7 (statement on p. 10 and proof on pp. 13–16), Lemma 4.13 (pp. 12–13), Lemma 4.14 (p. 15), and Lemma 4.15 (pp. 15–16).
