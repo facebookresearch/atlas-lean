@@ -407,10 +407,22 @@ noncomputable def ageTraitMeasure (M : MemoryEpidemicModel d) :
   (volume.restrict (Ici (0 : ℝ))).prod M.traitMeasure
 
 /-- The endemic analysis is nondegenerate when infectivity is not zero almost everywhere
-with respect to the age-trait reference measure. -/
+with respect to Lebesgue measure on ages `a ≥ 0` times `ν`. -/
 def HasNontrivialInfectivity (M : MemoryEpidemicModel d) : Prop :=
   ¬ (fun p : IndividualState d => M.infectivity p.1 p.2) =ᵐ[M.ageTraitMeasure]
     (fun _ => 0)
+
+/-- A uniform version of the exponential waiting-time bound near zero: one finite constant bounds
+`x ∫₀∞ exp(-x ∫₀ᵃ γ(s,θ) ds) da` for every `0 < x ≤ 1` and almost every trait. This supplies
+the domination needed when taking `x → 0` in the endemic-equilibrium existence argument.
+
+The source's Lemma 5.4 takes this limit using A2(3), which bounds each fixed `x` but is not
+uniform near zero. The theorem below therefore states this additional hypothesis explicitly. -/
+def HasUniformExponentialWaitingBound (M : MemoryEpidemicModel d) : Prop :=
+  ∃ C : ℝ≥0∞, C < ∞ ∧ ∀ x : ℝ, 0 < x → x ≤ 1 → ∀ᵐ θ ∂M.traitMeasure,
+    ENNReal.ofReal x *
+      (∫⁻ a in Ici (0 : ℝ), ENNReal.ofReal
+        (Real.exp (-x * ∫ s in (0 : ℝ)..a, M.susceptibility s θ)) ∂volume) ≤ C
 
 /-- A stationary solution of the age-structured transport system, represented by its force of
 infection, trait-specific boundary susceptibility, and age-trait density. -/
@@ -520,12 +532,18 @@ boundary condition and force of infection `F(t) = ∫ λ dμ_t` (Theorem 3.1).
 
 Under all of A2 as well, there is a unique positive normalized `S* ∈ L¹(ν)` satisfying
 `S*(θ) = ∫ K(old, θ) S*(old) ν(d old)` and `∫ λ(a, θ) S*(θ) da ν(dθ) = 1`. If
-`∫ S*/γ* dν < 1`, an endemic equilibrium exists and its infected proportion is
+`∫ S*/γ* dν < 1` and `x ∫₀∞ exp(-x ∫₀ᵃ γ) da` has one finite almost-everywhere
+bound for all `0 < x ≤ 1`, an endemic equilibrium exists and its infected proportion is
 `I* = F* ∫ T_I(θ) S*(θ) ν(dθ)`. If susceptibility is at least its running mean, that endemic
 equilibrium is unique; under the same condition, if `∫ S*/γ* dν > 1`, no endemic equilibrium
-exists. The endemic conclusion also assumes that `λ` is not zero almost everywhere under the
-age-trait reference measure. The source leaves this non-degeneracy implicit, although its
-normalization `∫ λ(a, θ) S*(θ) da ν(dθ) = 1` presupposes it.
+exists. The endemic conclusion also assumes that `λ` is not zero almost everywhere with respect
+to Lebesgue measure on ages `a ≥ 0` times `ν`. The source leaves this non-degeneracy implicit,
+although its normalization `∫ λ(a, θ) S*(θ) da ν(dθ) = 1` presupposes it.
+
+The uniform bound is an additional hypothesis. Lemma 5.4 of the source takes `x → 0` under
+A2(3), but A2(3) bounds each fixed `x` separately. Without uniform domination, countably many
+traits with weights proportional to `1/k²` and waning gaps of length `exp(√k)` satisfy the source's
+assumptions while having threshold integral `1/10` and no endemic equilibrium.
 
 Source: H. Guérin and A. B. Zotsa-Ngoufack, "A stochastic epidemic model with memory of the last
 infection and waning immunity", SIAM Journal on Applied Mathematics 86(5) (2026), 2615–2647,
@@ -536,6 +554,7 @@ theorem_wanted endemic_equilibria_with_infection_memory {d : ℕ} (_hd : 0 < d)
     (M : MemoryEpidemicModel d) :
     M.BaseAssumptions →
       M.LawOfLargeNumbers ∧
-        (M.EndemicAssumptions → M.HasNontrivialInfectivity → M.HasEndemicEquilibria)
+        (M.EndemicAssumptions → M.HasNontrivialInfectivity →
+          M.HasUniformExponentialWaitingBound → M.HasEndemicEquilibria)
 
 end WantedExt.Biology.VaryingInfectivityWaningImmunityWanted
