@@ -13,8 +13,10 @@ https://github.com/leanprover-community/mathlib4
 Revision: fc4f59e577feb1a4956671bc04ac18aaaf8cd842
 Copyright (c) 2026 Joël Riou. Authors: Christian Merten, Joël Riou.
 Released under Apache 2.0 license as described in that repository's LICENSE.
-Modifications: the geometric fiber is lifted to the coefficient universe;
-the affine-neighborhood smallness proof is retained at that universe.
+Modifications: the geometric-fiber correspondence and conservativity proof
+for arbitrary covering families use `Scheme.DerivedSections.smallEtaleGeometricPointCommon`
+with fiber values lifted to `Type (max u w)`. Representatives are read
+through `ULift.down`.
 -/
 module
 
@@ -41,8 +43,10 @@ universe u
 
 namespace AlgebraicGeometry.Scheme
 
-/-- At an étale object `V`, the coefficient-point fiber is the `ULift`
-of `(pointSmallEtale s).fiber.obj V`. -/
+/-- For `S : Scheme.{u}`, a geometric point `s : Spec Ω ⟶ S` over a separably
+closed field `Ω : Type u`, and `V : S.Etale`, the fiber
+`(DerivedSections.smallEtaleGeometricPointCommon.{u, w} s).fiber.obj V` is
+`ULift.{w} ((pointSmallEtale s).fiber.obj V)`. -/
 theorem coefficientPointSmallEtale_fiber_obj.{w} {S : Scheme.{u}} {Ω : Type u}
     [Field Ω] [IsSepClosed Ω] (s : Spec (.of Ω) ⟶ S) (V : S.Etale) :
     (DerivedSections.smallEtaleGeometricPointCommon.{u, w} s).fiber.obj V =

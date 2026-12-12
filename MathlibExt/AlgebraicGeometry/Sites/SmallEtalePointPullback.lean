@@ -95,10 +95,10 @@ instance comapCoefficientPoint_initiallySmall.{w}
       (smallEtaleBaseChange f ⋙ (smallEtaleGeometricPointCommon.{u, w} s).fiber).Elements := by
   let E := Cat.equivOfIso
     ((Functor.elementsFunctor).mapIso (smallEtaleCoefficientFiberIso.{u, w} f s))
-  have : InitiallySmall.{max u w}
-      (smallEtaleGeometricPointCommon.{u, w} (s ≫ f)).fiber.Elements :=
+  exact @initiallySmall_of_initial_of_initiallySmall
+    _ _ _ _
     (smallEtaleGeometricPointCommon.{u, w} (s ≫ f)).initiallySmall
-  exact initiallySmall_of_initial_of_initiallySmall E.inverse
+    E.inverse inferInstance
 
 /-- For a scheme morphism `f : X ⟶ Y` and a geometric point
 `s : Spec (.of Ω) ⟶ X` over a separably closed field, this is the point of
@@ -373,21 +373,23 @@ private theorem comapCoefficientStalkIso_toPresheafFiber.{w}
   let b := Φ.skyscraperSheafAdjunction (A := AddCommGrpCat.{max u w})
   let c := Δ.skyscraperSheafAdjunction (A := AddCommGrpCat.{max u w})
   let e := comapCoefficientStalkIso.{u, w} f s
-  have hunit := CategoryTheory.unit_conjugateEquiv_symm c (a.comp b)
-    (Φ.skyscraperSheafFunctorCompSheafPushforwardContinuous (smallEtaleBaseChange f)
+  let q : Φ.skyscraperSheafFunctor ⋙ smallEtaleDirectImageAbelian.{u, w} f ≅
+      Δ.skyscraperSheafFunctor :=
+    Φ.skyscraperSheafFunctorCompSheafPushforwardContinuous (smallEtaleBaseChange f)
       (CoverPreserving.of_isContinuous (F := smallEtaleBaseChange f)
-        (J := Y.smallEtaleTopology) (K := X.smallEtaleTopology))
-      AddCommGrpCat.{max u w}).inv F
+        (J := Y.smallEtaleTopology) (K := X.smallEtaleTopology)) AddCommGrpCat.{max u w}
+  have hunit := CategoryTheory.unit_conjugateEquiv_symm c (a.comp b) q.inv F
   have hu : (a.comp b).unit.app F ≫
       (Φ.skyscraperSheafFunctor ⋙ smallEtaleDirectImageAbelian.{u, w} f).map
-        (e.hom.app F) = c.unit.app F := by
-    change c.unit.app F ≫ (𝟙 _) =
+        (e.hom.app F) = c.unit.app F ≫ q.inv.app (Δ.sheafFiber.obj F) := by
+    change c.unit.app F ≫ q.inv.app (Δ.sheafFiber.obj F) =
       (a.comp b).unit.app F ≫
         (Φ.skyscraperSheafFunctor ⋙ smallEtaleDirectImageAbelian.{u, w} f).map
           (e.hom.app F) at hunit
-    simpa only [Category.comp_id] using hunit.symm
+    exact hunit.symm
   have hh : a.unit.app F ≫ (smallEtaleDirectImageAbelian.{u, w} f).map
-      (b.homEquiv (L.obj F) _ (e.hom.app F)) = c.unit.app F := by
+      (b.homEquiv (L.obj F) _ (e.hom.app F)) =
+        c.unit.app F ≫ q.inv.app (Δ.sheafFiber.obj F) := by
     simpa only [Adjunction.comp_unit_app, Adjunction.homEquiv_apply,
       Functor.comp_map, CategoryTheory.Functor.map_comp, Category.assoc] using hu
   let V' := (smallEtaleBaseChange f).obj V
@@ -397,12 +399,21 @@ private theorem comapCoefficientStalkIso_toPresheafFiber.{w}
   let t : (L.obj F).obj.obj (op V') ⟶ (Φ.skyscraperPresheaf M).obj (op V') :=
     (b.homEquiv (L.obj F) M (e.hom.app F)).hom.app (op V')
   let π : (Φ.skyscraperPresheaf M).obj (op V') ⟶ M := Pi.π _ x
-  have hp : (u ≫ t) ≫ π = (c.unit.app F).hom.app (op V) ≫ π :=
-    congrArg (fun k : F ⟶ Δ.skyscraperSheaf M ↦ k.hom.app (op V) ≫ π) hh
+  have hp : (u ≫ t) ≫ π =
+      ((c.unit.app F).hom.app (op V) ≫ (q.inv.app M).hom.app (op V)) ≫ π :=
+    congrArg (fun k : F ⟶
+      (Φ.skyscraperSheafFunctor ⋙ smallEtaleDirectImageAbelian.{u, w} f).obj M ↦
+        k.hom.app (op V) ≫ π) hh
   have ht : t ≫ π = Φ.toPresheafFiber V' x (L.obj F).obj ≫ e.hom.app F :=
     Φ.skyscraperSheafAdjunction_homEquiv_app_π (e.hom.app F) V' x
-  have hv : (c.unit.app F).hom.app (op V) ≫ π = Δ.toPresheafFiber V x F.obj :=
-    Δ.skyscraperSheafAdjunction_unit_app_π F V x
+  have hq : (q.inv.app M).hom.app (op V) ≫ π =
+      Pi.π (fun (_ : Δ.fiber.obj V) ↦ M) x := by
+    change (𝟙 _) ≫ π = π
+    exact Category.id_comp π
+  have hv : ((c.unit.app F).hom.app (op V) ≫ (q.inv.app M).hom.app (op V)) ≫ π =
+      Δ.toPresheafFiber V x F.obj := by
+    rw [Category.assoc, hq]
+    exact Δ.skyscraperSheafAdjunction_unit_app_π F V x
   change u ≫ (Φ.toPresheafFiber V' x (L.obj F).obj ≫ e.hom.app F) = _
   exact (congrArg (fun k => u ≫ k) ht.symm).trans
     ((Category.assoc u t π).symm.trans (hp.trans hv))
@@ -428,9 +439,7 @@ private theorem comapCoefficientSheafFiberIso_toPresheafFiber.{w}
               (Δ.fiber.map g z) =
             Ψ.fiber.map g
               ((smallEtaleCoefficientFiberIso.{u, w} f s).hom.app W z) := by
-        simpa only [ConcreteCategory.comp_apply] using
-          ConcreteCategory.congr_hom
-            ((smallEtaleCoefficientFiberIso.{u, w} f s).hom.naturality g) z
+        exact (smallEtaleCoefficientFiberIso.{u, w} f s).hom.naturality_apply g z
       exact (Ψ.toPresheafFiber_w g
         ((smallEtaleCoefficientFiberIso.{u, w} f s).hom.app W z) F.obj).trans
           (congrArg (fun y => Ψ.toPresheafFiber W' y F.obj) hindex.symm)) V x
@@ -454,10 +463,27 @@ theorem smallEtaleInverseImageStalkIso_toPresheafFiber.{w}
         ((smallEtaleCoefficientFiberIso.{u, w} f s).hom.app V x) F.obj := by
   have h₁ := comapCoefficientStalkIso_toPresheafFiber.{u, w} f s F V x
   have h₂ := comapCoefficientSheafFiberIso_toPresheafFiber.{u, w} f s F V x
-  have h := (congrArg
-    (fun k => k ≫ (comapCoefficientSheafFiberIso.{u, w} f s).hom.app F) h₁).trans h₂
-  simpa only [smallEtaleInverseImageStalkIso, Iso.trans_hom, NatTrans.comp_app,
-    Category.assoc] using h
+  rw [smallEtaleInverseImageStalkIso, Iso.trans_hom, NatTrans.comp_app]
+  change ((smallEtaleInverseImageAbelianAdj.{u, w} f).unit.app F).hom.app (op V) ≫
+    (smallEtaleGeometricPointCommon.{u, w} s).toPresheafFiber
+      ((smallEtaleBaseChange f).obj V) x
+      ((smallEtaleInverseImageAbelian.{u, w} f).obj F).obj ≫
+    ((comapCoefficientStalkIso.{u, w} f s).hom.app F ≫
+      (comapCoefficientSheafFiberIso.{u, w} f s).hom.app F) = _
+  calc
+    _ = (((smallEtaleInverseImageAbelianAdj.{u, w} f).unit.app F).hom.app (op V) ≫
+        (smallEtaleGeometricPointCommon.{u, w} s).toPresheafFiber
+          ((smallEtaleBaseChange f).obj V) x
+          ((smallEtaleInverseImageAbelian.{u, w} f).obj F).obj ≫
+        (comapCoefficientStalkIso.{u, w} f s).hom.app F) ≫
+          (comapCoefficientSheafFiberIso.{u, w} f s).hom.app F := by
+      simp only [Category.assoc]
+    _ = (comapCoefficientPoint.{u, w} f s).toPresheafFiber V x F.obj ≫
+        (comapCoefficientSheafFiberIso.{u, w} f s).hom.app F :=
+      congrArg (fun k : F.obj.obj (op V) ⟶
+        (comapCoefficientPoint.{u, w} f s).sheafFiber.obj F =>
+          k ≫ (comapCoefficientSheafFiberIso.{u, w} f s).hom.app F) h₁
+    _ = _ := h₂
 
 private theorem smallEtaleInverseImageStalkIso_hom_eq_leftAdjointUniq.{w}
     {X Y : Scheme.{u}} {Ω : Type u} [Field Ω] [IsSepClosed Ω]
@@ -525,15 +551,19 @@ private theorem smallEtaleInverseImageStalkIso_hom_eq_leftAdjointUniq.{w}
       Ψ.toPresheafFiber V ((smallEtaleCoefficientFiberIso.{u, w} f s).hom.app V x) F.obj :=
     Ψ.skyscraperSheafAdjunction_unit_app_π F V
       ((smallEtaleCoefficientFiberIso.{u, w} f s).hom.app V x)
-  have hc := smallEtaleInverseImageStalkIso_toPresheafFiber.{u, w} f s F V x
+  have hc : u ≫ Φ.toPresheafFiber V' x (L.obj F).obj ≫ e.hom.app F =
+      Ψ.toPresheafFiber V
+        ((smallEtaleCoefficientFiberIso.{u, w} f s).hom.app V x) F.obj :=
+    smallEtaleInverseImageStalkIso_toPresheafFiber.{u, w} f s F V x
   change ((u ≫ t) ≫ r) ≫ π = (c.unit.app F).hom.app (op V) ≫ π
   calc
     _ = u ≫ (t ≫ (r ≫ π)) := by simp only [Category.assoc]
     _ = u ≫ (t ≫ p) := congrArg (fun k => u ≫ (t ≫ k)) hr
     _ = u ≫ (Φ.toPresheafFiber V' x (L.obj F).obj ≫ e.hom.app F) :=
       congrArg (fun k => u ≫ k) ht
-    _ = _ := hc
-    _ = _ := hv.symm
+    _ = Ψ.toPresheafFiber V
+        ((smallEtaleCoefficientFiberIso.{u, w} f s).hom.app V x) F.obj := hc
+    _ = (c.unit.app F).hom.app (op V) ≫ π := hv.symm
 
 /-- The stalk comparison is compatible with the units of the
 inverse-image/stalk adjunction and the image-point stalk/skyscraper adjunction. -/
