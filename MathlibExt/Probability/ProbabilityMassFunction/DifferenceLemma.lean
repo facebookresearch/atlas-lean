@@ -56,20 +56,30 @@ private theorem toOuterMeasure_ne_top {Ω : Type*} (μ : PMF Ω) (s : Set Ω) :
       _ = 1 := PMF.tsum_coe μ
   exact (lt_of_le_of_lt hle ENNReal.one_lt_top).ne
 
+/-- Under a probability mass function `μ`, every set `A` has probability at most that of
+`A \ B` plus that of `B`. -/
+private theorem toOuterMeasure_le_sdiff_add {Ω : Type*} (μ : PMF Ω) (A B : Set Ω) :
+    μ.toOuterMeasure A ≤ μ.toOuterMeasure (A \ B) + μ.toOuterMeasure B :=
+  (MeasureTheory.measure_mono (Set.subset_sdiff_union A B)).trans
+    (MeasureTheory.measure_union_le _ _)
+
 /-- The one-sided, `ℝ≥0∞` form of the difference lemma: for a probability mass function `μ`
 on `Ω`, if `W₀ \ Z = W₁ \ Z`, then `Pr[W₀] ≤ Pr[W₁] + Pr[Z]`, probabilities read under
 `μ.toOuterMeasure`. -/
 theorem toOuterMeasure_le_add_of_sdiff_eq {Ω : Type*} (μ : PMF Ω) {W₀ W₁ Z : Set Ω}
     (h : W₀ \ Z = W₁ \ Z) :
     μ.toOuterMeasure W₀ ≤ μ.toOuterMeasure W₁ + μ.toOuterMeasure Z := by
-  calc μ.toOuterMeasure W₀
-      ≤ μ.toOuterMeasure (W₀ ∩ Z) + μ.toOuterMeasure (W₀ \ Z) :=
-        MeasureTheory.measure_le_inter_add_sdiff _ _ _
-    _ ≤ μ.toOuterMeasure Z + μ.toOuterMeasure W₁ := by
-        rw [h]
-        exact add_le_add (MeasureTheory.measure_mono Set.inter_subset_right)
-          (MeasureTheory.measure_mono Set.sdiff_subset)
-    _ = μ.toOuterMeasure W₁ + μ.toOuterMeasure Z := add_comm _ _
+  refine (toOuterMeasure_le_sdiff_add μ W₀ Z).trans ?_
+  rw [h]
+  exact add_le_add_left (MeasureTheory.measure_mono Set.sdiff_subset) _
+
+/-- For finite `a b c : ℝ≥0∞` with `a ≤ b + c` and `b ≤ a + c`, the real numbers satisfy
+`|a.toReal - b.toReal| ≤ c.toReal`. -/
+private theorem abs_toReal_sub_le_of_le_add {a b c : ENNReal} (ha : a ≠ ⊤) (hb : b ≠ ⊤)
+    (hc : c ≠ ⊤) (hab : a ≤ b + c) (hba : b ≤ a + c) : |a.toReal - b.toReal| ≤ c.toReal := by
+  rw [abs_sub_le_iff]
+  exact ⟨sub_le_iff_le_add'.2 (ENNReal.toReal_le_add hab hb hc),
+    sub_le_iff_le_add'.2 (ENNReal.toReal_le_add hba ha hc)⟩
 
 /-- **The difference lemma for events** (Shoup, Lemma 1; Boneh and Shoup, Theorem 4.7). Let
 `W₀`, `W₁` and `Z` be sets of outcomes of a probability mass function `μ` on `Ω` such that
@@ -79,19 +89,9 @@ theorem abs_toReal_toOuterMeasure_sub_le_of_sdiff_eq {Ω : Type*} (μ : PMF Ω) 
     (h : W₀ \ Z = W₁ \ Z) :
     |(μ.toOuterMeasure W₀).toReal - (μ.toOuterMeasure W₁).toReal| ≤
       (μ.toOuterMeasure Z).toReal := by
-  have h01 := toOuterMeasure_le_add_of_sdiff_eq μ h
-  have h10 := toOuterMeasure_le_add_of_sdiff_eq μ h.symm
-  have n0 : μ.toOuterMeasure W₀ ≠ ⊤ := toOuterMeasure_ne_top μ W₀
-  have n1 : μ.toOuterMeasure W₁ ≠ ⊤ := toOuterMeasure_ne_top μ W₁
-  have nZ : μ.toOuterMeasure Z ≠ ⊤ := toOuterMeasure_ne_top μ Z
-  rw [abs_sub_le_iff]
-  constructor
-  · have hle := (ENNReal.toReal_le_toReal n0 (ENNReal.add_ne_top.mpr ⟨n1, nZ⟩)).mpr h01
-    rw [ENNReal.toReal_add n1 nZ] at hle
-    linarith
-  · have hle := (ENNReal.toReal_le_toReal n1 (ENNReal.add_ne_top.mpr ⟨n0, nZ⟩)).mpr h10
-    rw [ENNReal.toReal_add n0 nZ] at hle
-    linarith
+  exact abs_toReal_sub_le_of_le_add (toOuterMeasure_ne_top μ W₀) (toOuterMeasure_ne_top μ W₁)
+    (toOuterMeasure_ne_top μ Z) (toOuterMeasure_le_add_of_sdiff_eq μ h)
+    (toOuterMeasure_le_add_of_sdiff_eq μ h.symm)
 
 /-- **The difference lemma for two experiments on the same random value.** The experiments `X₀`
 and `X₁` compute their outcomes from one value drawn from the PMF `μ` and agree on every
@@ -132,14 +132,9 @@ private theorem toOuterMeasure_le_add_of_eqOn_compl {Ω : Type*} {μ ν : PMF Ω
     μ.toOuterMeasure A ≤ ν.toOuterMeasure A + μ.toOuterMeasure B := by
   have hgood : μ.toOuterMeasure (A \ B) = ν.toOuterMeasure (A \ B) :=
     toOuterMeasure_eq_of_eqOn fun _ hz => h hz.2
-  calc μ.toOuterMeasure A
-      ≤ μ.toOuterMeasure (A ∩ B) + μ.toOuterMeasure (A \ B) :=
-        MeasureTheory.measure_le_inter_add_sdiff _ _ _
-    _ ≤ μ.toOuterMeasure B + ν.toOuterMeasure A := by
-        rw [hgood]
-        exact add_le_add (MeasureTheory.measure_mono Set.inter_subset_right)
-          (MeasureTheory.measure_mono Set.sdiff_subset)
-    _ = ν.toOuterMeasure A + μ.toOuterMeasure B := add_comm _ _
+  refine (toOuterMeasure_le_sdiff_add μ A B).trans ?_
+  rw [hgood]
+  exact add_le_add_left (MeasureTheory.measure_mono Set.sdiff_subset) _
 
 /-- **Two probability mass functions that agree outside a set give it the same probability.**
 If the point masses of `μ` and `ν` on `Ω` agree at every point outside `B`, then their
@@ -168,16 +163,7 @@ theorem abs_toReal_toOuterMeasure_sub_le_of_eqOn_compl {Ω : Type*} {μ ν : PMF
   have hμν := toOuterMeasure_le_add_of_eqOn_compl h E
   have hνμ := toOuterMeasure_le_add_of_eqOn_compl (fun _ hz => (h hz).symm) E
   rw [← toOuterMeasure_eq_of_eqOn_compl h] at hνμ
-  have nμ : μ.toOuterMeasure E ≠ ⊤ := toOuterMeasure_ne_top _ _
-  have nν : ν.toOuterMeasure E ≠ ⊤ := toOuterMeasure_ne_top _ _
-  have nb : μ.toOuterMeasure B ≠ ⊤ := toOuterMeasure_ne_top _ _
-  rw [abs_sub_le_iff]
-  constructor
-  · have hle := (ENNReal.toReal_le_toReal nμ (ENNReal.add_ne_top.mpr ⟨nν, nb⟩)).mpr hμν
-    rw [ENNReal.toReal_add nν nb] at hle
-    linarith
-  · have hle := (ENNReal.toReal_le_toReal nν (ENNReal.add_ne_top.mpr ⟨nμ, nb⟩)).mpr hνμ
-    rw [ENNReal.toReal_add nμ nb] at hle
-    linarith
+  exact abs_toReal_sub_le_of_le_add (toOuterMeasure_ne_top μ E) (toOuterMeasure_ne_top ν E)
+    (toOuterMeasure_ne_top μ B) hμν hνμ
 
 end PMF
