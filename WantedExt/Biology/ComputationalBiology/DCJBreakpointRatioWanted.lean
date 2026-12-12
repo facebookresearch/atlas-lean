@@ -37,33 +37,41 @@ open WantedExt.Biology.ComputationalBiology.DCJDistanceWanted (numCycles)
 open WantedExt.Biology.ComputationalBiology.RandomDCJBorelLawWanted
 open scoped BigOperators
 
-/-- The limiting fraction `1 - exp(-γ)` of broken adjacencies at rate `γ > 0`. -/
+/-- The limiting fraction $1 - e^{-\gamma}$ of broken adjacencies at rate $\gamma > 0$. -/
 noncomputable def breakpointFractionLimit (γ : ℝ) : ℝ := 1 - Real.exp (-γ)
 
-/-- The limiting normalized double-cut-and-join distance `1 - ∑_{ℓ≥1} pℓ/ℓ` at rate `γ > 0`,
-where `pℓ` is the Borel weight for length `ℓ`. -/
+/-- The limiting normalized double-cut-and-join distance $1 - \sum_{\ell \ge 1} p_\ell/\ell$ at
+rate $\gamma > 0$, where $p_\ell$ is the Borel weight for length $\ell$. -/
 noncomputable def distanceFractionLimit (γ : ℝ) : ℝ :=
   1 - ∑' j : ℕ, borelWeight γ (j + 1) / ((j : ℝ) + 1)
 
-/-- The asymptotic ratio of double-cut-and-join distance to breakpoints at rate `γ > 0`,
-with the right-limit value `1/2` at `γ = 0`. -/
+/-- The asymptotic ratio $(1 - \sum_{\ell \ge 1} p_\ell/\ell)/(1 - e^{-\gamma})$ of
+double-cut-and-join distance to breakpoints at rate $\gamma > 0$ (`distanceFractionLimit` over
+`breakpointFractionLimit`), where $p_\ell$ is the Borel weight for length $\ell$.
+The same quotient for $\gamma < 0$; the value at $\gamma = 0$ is the right limit $1/2$. -/
 noncomputable def distanceBreakpointRatio (γ : ℝ) : ℝ :=
   if γ = 0 then 1 / 2 else distanceFractionLimit γ / breakpointFractionLimit γ
 
-/-- The limiting ratio of all broken adjacencies to adjacencies in cycles of lengths `2` through
-`m`, for `γ > 0` and `m ≥ 2`. Division is totalized in Lean at a zero denominator. -/
+/-- The function $f_m(\gamma) = (1 - e^{-\gamma}) / \sum_{\ell=2}^{m} p_\ell$, where $p_\ell$
+is the Borel weight for length $\ell$: for $\gamma > 0$ and $m \ge 2$, the limiting ratio of all
+broken adjacencies to adjacencies in cycles of lengths $2$ through $m$. Division is totalized in
+Lean at a zero denominator. -/
 noncomputable def shortCycleBreakpointRatio (m : ℕ) (γ : ℝ) : ℝ :=
   breakpointFractionLimit γ / ∑ ℓ ∈ Finset.Icc 2 m, borelWeight γ ℓ
 
-/-- Given an observed breakpoint count `b` and a positive rate `γ` found by inverting a ratio,
-the estimated number of fragile regions is `b / (1 - exp(-γ))` and the estimated true number of
-operations is `γ` times that number divided by two. The estimates are real, before any rounding. -/
+/-- Given an observed breakpoint count $b$ and a positive rate $\gamma$ found by inverting a ratio,
+the estimated number of fragile regions $\hat n = b / (1 - e^{-\gamma})$ and the estimated
+true number of operations $\hat k = \gamma \hat n / 2$, as the pair $(\hat n, \hat k)$. The
+estimates are real, before any rounding. -/
 noncomputable def fragileBreakageEstimates (b γ : ℝ) : ℝ × ℝ :=
   let nEst := b / breakpointFractionLimit γ
   (nEst, γ * nEst / 2)
 
-/-- Convergence in probability for a statistic of the uniform DCJ scenario, with possibly
-different finite scenario spaces for different numbers of fragile regions. -/
+/-- Convergence in probability, as $n \to \infty$, of a real statistic $X_n$ of
+$\lfloor \gamma n / 2 \rfloor$ random DCJs from a genome $P_n$ on $n$ solid regions to a real
+number $L$: for every $\varepsilon > 0$, the probability under `randomDCJs` (the uniform
+probability on the DCJ scenarios of length $\lfloor \gamma n / 2 \rfloor$ from $P_n$) that
+$|X_n - L| > \varepsilon$ tends to $0$. The finite scenario spaces may differ for different $n$. -/
 def ConvergesInProbability {P : (n : ℕ) → SimpleGraph (Fin (2 * n))} (γ : ℝ)
     (stat : (n : ℕ) → DCJScenario (P n) ⌊γ * n / 2⌋₊ → ℝ) (lim : ℝ) : Prop :=
   ∀ ε : ℝ, 0 < ε → Tendsto
