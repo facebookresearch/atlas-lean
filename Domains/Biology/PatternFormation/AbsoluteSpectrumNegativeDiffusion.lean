@@ -7,7 +7,6 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import WantedExt.Biology.SignChangingDiffusionWanted
 public import Mathlib.Basic.Complex.Basic
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
@@ -22,40 +21,44 @@ speed `c`, Y. Li, P. van Heijster, R. Marangell and M. J. Simpson desingularise 
 linearisation into a regular operator whose far-field behaviour is governed by the constant
 matrices
 
-`A_±(Λ) = [[0, 1], [D_±(Λ − R'_±), −c]]`,  `(D_+, R'_+) = (D_i, λ)`, `(D_-, R'_-) = (D_g, −λ)`.
+`A_±(Λ) = [[0, 1], [D_±(Λ − R'_±), −c]]`,  `(D_+, R'_+) = (D_i, λ)`, `(D_-, R'_-) = (D_g, −λ)`,
 
-The boundary of the unweighted essential spectrum is the pair of parabolas
-`Λ_±(k) = −D_± k² + i c k + R'_±`, and the absolute spectra are the real half-lines
-`σ⁺_abs = {Λ < λ − c²/(4D_i)}`, `σ⁻_abs = {Λ < −λ − c²/(4D_g)}`. The onset of absolute
-instability is the minimal speed `c* = 2√(λ D_i)`.
+with eigenvalues `μ = (−c ± √(c² + 4 D_±(Λ − R'_±)))/2`. The boundary of the unweighted
+essential spectrum is the set of `Λ` for which some `A_±(Λ)` has a purely imaginary
+eigenvalue, and the absolute spectrum is the set where its two eigenvalues have equal real
+part. Weighted spaces `H¹_ν` shift the dispersion curves; the right edge of the `±` branch in
+`H¹_ν` is `D_± ν² − c ν + R'_±`, and the onset of absolute instability is the minimal speed
+`c* = 2√(λ D_i)`.
 
-This module fixes those quantities and proves the algebraic facts of the page's items 1 and 2;
-the weighted-space results (items 3–5) are stated.
+The identification of these matrix conditions with the essential spectrum of the
+desingularised operator on `H¹_ν` is the standard far-field/Fredholm theory
+(Kapitula–Promislow; Sandstede 2002); it is cited, not formalised. Everything below is stated
+and proved in terms of the matrices `A_±(Λ)` and the dispersion curves they define.
 
 ## Main definitions
 
-* `farFieldMatrix`: the matrices `A_±(Λ)` as `2×2` complex matrices.
-* `essBoundary`: the parabola `Λ_±(k)`.
-* `absSpectrumPlus`, `absSpectrumMinus`: the two absolute-spectrum half-lines.
+* `farFieldMatrix`: the matrices `A_±(Λ)`.
+* `discriminant`, `eigenvalue`: `s² = c² + 4 D_±(Λ − R'_±)` and `μ = (−c ± s)/2`.
+* `essBoundary`: the parabola `Λ_±(k) = −D_± k² + i c k + R'_±` traced by the eigenvalue
+  `i D_± k` (the purely imaginary eigenvalues of `A_±`).
+* `absSpectrum`: the `Λ ∈ ℝ` with equal real parts of the two eigenvalues (the closed
+  half-line `Λ ≤ R'_± − c²/(4 D_±)`).
+* `weightedRightEdge`: `D_± ν² − c ν + R'_±`, the right edge of the `±` dispersion curve in
+  `H¹_ν`.
 * `minimalSpeed`: `c* = 2√(λ D_i)`.
-* `IsWeightedStable`: the right edge of the weighted essential spectrum lies strictly left of
-  the imaginary axis.
 
 ## Main results
 
-* `essBoundary_plus_zero`: `Λ_+(0) = λ > 0`, so every wave is unstable in the unweighted space.
-* `absSpectrumMinus_subset`: `σ⁻_abs` lies in the open left half-line.
-* `absSpectrumPlus_subset_iff`: `σ⁺_abs` lies in the open left half-line iff `c ≥ c*`, and at
-  `c = c*` its supremum is `0`.
-
-The weighted-stability dichotomy of items 3–5 is stated in
-`WantedExt.Biology.PatternFormation.AbsoluteSpectrumNegativeDiffusionWanted`.
+* `eigenvalue_isRoot`: `μ` solves the characteristic equation `μ² + cμ − D_±(Λ − R'_±) = 0`.
+* `absSpectrum_eq`: the equal-real-part set is the closed half-line.
+* `absolutelyUnstable_of_lt_minimalSpeed`, `exists_weight_of_minimalSpeed_lt`,
+  `marginal_at_minimalSpeed`: the page's items 3–5 as dispersion-curve inequalities.
 
 ## References
 
 * Y. Li, P. van Heijster, R. Marangell and M. J. Simpson, "Travelling wave solutions in a
   negative nonlinear diffusion–reaction model", *Journal of Mathematical Biology* 81 (2020),
-  1495–1522, <https://doi.org/10.1007/s00285-020-01547-1>, Section 3, equations (35)–(37).
+  1495–1522, <https://doi.org/10.1007/s00285-020-01547-1>, Section 3, equations (33)–(37).
 -/
 
 open Complex Matrix
@@ -64,9 +67,9 @@ open Complex Matrix
 
 namespace Domains.Biology.PatternFormation.AbsoluteSpectrumNegativeDiffusion
 
-/-- **Parameters of the spectral problem**: the two far-field diffusivities `D_i` (at the
-`+∞` state `0`) and `D_g` (at the `−∞` state `1`), the proliferation rate `λ`, and the wave
-speed `c`, in the regime `D_i > 4 D_g > 0`, `λ > 0`.
+/-- **Parameters of the spectral problem**: the far-field diffusivities `D_i` (at the `+∞`
+state `0`) and `D_g` (at the `−∞` state `1`), the proliferation rate `λ`, and the wave speed
+`c`, in the regime `D_i > 4 D_g > 0`, `λ > 0`.
 
 Source: Y. Li, P. van Heijster, R. Marangell and M. J. Simpson, *J. Math. Biol.* 81 (2020),
 Section 3. -/
@@ -104,28 +107,45 @@ def farR (plus : Bool) : ℝ := if plus then P.lam else -P.lam
 operator.
 
 Source: Y. Li, P. van Heijster, R. Marangell and M. J. Simpson, *J. Math. Biol.* 81 (2020),
-Section 3, the matrices `A_±(Λ)`. -/
+Section 3, equations (33)–(34). -/
 noncomputable def farFieldMatrix (plus : Bool) (Λ : ℂ) : Matrix (Fin 2) (Fin 2) ℂ :=
   !![0, 1; (P.farD plus : ℂ) * (Λ - (P.farR plus : ℂ)), (-P.c : ℂ)]
 
-/-- **The essential-spectrum boundary parabola** `Λ_±(k) = −D_± k² + i c k + R'_±`.
+/-- **The spectral discriminant** `s² = c² + 4 D_±(Λ − R'_±)` of the far-field matrix. -/
+noncomputable def discriminant (plus : Bool) (Λ : ℂ) : ℂ :=
+  (P.c : ℂ) ^ 2 + 4 * (P.farD plus : ℂ) * (Λ - (P.farR plus : ℂ))
+
+/-- **An eigenvalue** `μ = (−c + sign·s)/2` of `A_±(Λ)`, for a chosen square root `s` of the
+discriminant and a sign `sign ∈ {+1, −1}`. -/
+noncomputable def eigenvalue (_plus : Bool) (_Λ s sign : ℂ) : ℂ := (-(P.c : ℂ) + sign * s) / 2
+
+/-- **The essential-spectrum boundary parabola** `Λ_±(k) = −D_± k² + i c k + R'_±`, the values
+of `Λ` at which `A_±(Λ)` has the purely imaginary eigenvalue `i k`.
 
 Source: Y. Li, P. van Heijster, R. Marangell and M. J. Simpson, *J. Math. Biol.* 81 (2020),
-Section 3, equation preceding (35). -/
+Section 3, the dispersion relation preceding (35). -/
 noncomputable def essBoundary (plus : Bool) (k : ℝ) : ℂ :=
   (-(P.farD plus) * k ^ 2 + P.farR plus : ℝ) + (P.c * k : ℝ) * Complex.I
 
-/-- **The absolute spectrum at the leading edge**, the half-line `{Λ < λ − c²/(4 D_i)}`.
+/-- **The absolute spectrum** of the `±` branch: the real `Λ` at which the two eigenvalues of
+`A_±(Λ)` have equal real part, which is the closed half-line `Λ ≤ R'_± − c²/(4 D_±)`.
 
 Source: Y. Li, P. van Heijster, R. Marangell and M. J. Simpson, *J. Math. Biol.* 81 (2020),
-equation (35). -/
-def absSpectrumPlus : Set ℝ := {Λ | Λ < P.lam - P.c ^ 2 / (4 * P.Di)}
+equations (35)–(36) (the source prints the open half-line; equal real parts give the closed
+one, which includes the endpoint). -/
+def absSpectrum (plus : Bool) : Set ℝ := {Λ | Λ ≤ P.farR plus - P.c ^ 2 / (4 * P.farD plus)}
 
-/-- **The absolute spectrum at the trailing edge**, the half-line `{Λ < −λ − c²/(4 D_g)}`.
+/-- **The right edge of the `±` dispersion curve in the weighted space `H¹_ν`**,
+`D_± ν² − c ν + R'_±`.
 
 Source: Y. Li, P. van Heijster, R. Marangell and M. J. Simpson, *J. Math. Biol.* 81 (2020),
-equation (36). -/
-def absSpectrumMinus : Set ℝ := {Λ | Λ < -P.lam - P.c ^ 2 / (4 * P.Dg)}
+Section 3, equation (37) (the weighted far-field curves). -/
+noncomputable def weightedRightEdge (plus : Bool) (ν : ℝ) : ℝ :=
+  P.farD plus * ν ^ 2 - P.c * ν + P.farR plus
+
+/-- **The weighted right edge over both branches**, `max(K₊^ν, K₋^ν)`. -/
+noncomputable def weightedEdge (ν : ℝ) : ℝ :=
+  max (P.weightedRightEdge true ν) (P.weightedRightEdge false ν)
 
 /-- **The minimal speed** `c* = 2√(λ D_i)`.
 
@@ -133,82 +153,183 @@ Source: Y. Li, P. van Heijster, R. Marangell and M. J. Simpson, *J. Math. Biol.*
 Section 3 (`c* = 2√(λ D_i)`). -/
 noncomputable def minimalSpeed : ℝ := 2 * Real.sqrt (P.lam * P.Di)
 
-/-- **The parabola at the leading edge has value `λ` at `k = 0`.** Since `λ > 0`, the
-unweighted essential spectrum reaches the positive real axis and every wave is spectrally
-unstable there.
+/-- **The eigenvalue solves the characteristic equation** `μ² + c μ − D_±(Λ − R'_±) = 0`,
+whenever `s` is a square root of the discriminant.
+
+Source: Y. Li, P. van Heijster, R. Marangell and M. J. Simpson, *J. Math. Biol.* 81 (2020),
+Section 3, the dispersion relation. -/
+theorem eigenvalue_isRoot (plus : Bool) (Λ s sign : ℂ) (hs : s ^ 2 = P.discriminant plus Λ)
+    (hsign : sign ^ 2 = 1) :
+    (P.eigenvalue plus Λ s sign) ^ 2 + (P.c : ℂ) * P.eigenvalue plus Λ s sign
+        - (P.farD plus : ℂ) * (Λ - (P.farR plus : ℂ)) = 0 := by
+  have heq : s ^ 2 = (P.c : ℂ) ^ 2 + 4 * (P.farD plus : ℂ) * (Λ - (P.farR plus : ℂ)) := by
+    rw [hs, discriminant]
+  rw [eigenvalue]
+  linear_combination (s ^ 2 / 4) * hsign + (1 / 4 : ℂ) * heq
+
+/-- **The boundary parabola carries a purely imaginary eigenvalue.** The matrix
+`A_±(Λ_±(k))` has the purely imaginary eigenvalue `i D_± k`:
+`(i D_± k)² + c(i D_± k) − D_±(Λ_±(k) − R'_±) = 0`.
+
+Source: Y. Li, P. van Heijster, R. Marangell and M. J. Simpson, *J. Math. Biol.* 81 (2020),
+Section 3, the dispersion relation. -/
+theorem essBoundary_isRoot (plus : Bool) (k : ℝ) :
+    (Complex.I * (P.farD plus : ℂ) * k) ^ 2 + (P.c : ℂ) * (Complex.I * (P.farD plus : ℂ) * k)
+        - (P.farD plus : ℂ) * (P.essBoundary plus k - (P.farR plus : ℂ)) = 0 := by
+  rw [essBoundary]
+  push_cast
+  ring_nf
+  rw [Complex.I_sq]
+  ring
+
+/-- **The absolute spectrum is the closed half-line** `Λ ≤ R'_± − c²/(4 D_±)`. -/
+theorem absSpectrum_eq (plus : Bool) :
+    P.absSpectrum plus = {Λ | Λ ≤ P.farR plus - P.c ^ 2 / (4 * P.farD plus)} := rfl
+
+/-- **The leading boundary parabola has value `λ` at `k = 0`.**
 
 Source: Y. Li, P. van Heijster, R. Marangell and M. J. Simpson, *J. Math. Biol.* 81 (2020),
 Section 3, item 1. -/
 @[simp] theorem essBoundary_plus_zero : P.essBoundary true 0 = (P.lam : ℂ) := by
   simp [essBoundary, farD, farR]
 
-/-- **The trailing absolute spectrum lies in the open left half-line.** For admissible
-parameters `σ⁻_abs ⊆ (−∞, 0)`.
+/-- **The trailing absolute spectrum lies in the open left half-line** for admissible
+parameters: `σ⁻_abs ⊆ (−∞, 0)`.
 
 Source: Y. Li, P. van Heijster, R. Marangell and M. J. Simpson, *J. Math. Biol.* 81 (2020),
-item 2. -/
-theorem absSpectrumMinus_subset (hP : P.Admissible) :
-    P.absSpectrumMinus ⊆ Set.Iio 0 := by
+item 2 (`σ⁻_abs` always in the open left half-plane). -/
+theorem absSpectrum_false_subset (hP : P.Admissible) :
+    P.absSpectrum false ⊆ Set.Iio 0 := by
   intro Λ hΛ
-  have hc2 : 0 ≤ P.c ^ 2 := sq_nonneg _
   have hDg : 0 < P.Dg := hP.Dg_pos
   have h1 : 0 ≤ P.c ^ 2 / (4 * P.Dg) := by positivity
-  have hmem : Λ < -P.lam - P.c ^ 2 / (4 * P.Dg) := hΛ
-  simp only [Set.mem_Iio]
-  nlinarith [hP.lam_pos, h1, hmem]
+  have hmem : Λ ≤ -P.lam - P.c ^ 2 / (4 * P.Dg) := by
+    simpa [absSpectrum, farD, farR] using hΛ
+  simp only [Set.mem_Iio]; nlinarith [hP.lam_pos, h1, hmem]
 
-/-- **The leading absolute spectrum lies in the open left half-line exactly when its supremum
-is nonpositive**, that is when `λ ≤ c²/(4 D_i)`.
+/-- **The leading (closed) absolute spectrum lies in the closed left half-line exactly when
+`λ ≤ c²/(4 D_i)`.** The source prints the half-line open (`Λ < …`), so its "`σ⁺_abs` in the
+open left half-plane" is the strict version; with the closed equal-real-part set the endpoint
+`λ − c²/(4 D_i)` is included, so the clean characterisation is `⊆ (−∞, 0]`.
 
 Source: Y. Li, P. van Heijster, R. Marangell and M. J. Simpson, *J. Math. Biol.* 81 (2020),
 item 2 and equation (35). -/
-theorem absSpectrumPlus_subset_iff :
-    P.absSpectrumPlus ⊆ Set.Iio 0 ↔ P.lam ≤ P.c ^ 2 / (4 * P.Di) := by
-  have hsup : P.lam - P.c ^ 2 / (4 * P.Di) ≤ 0 ↔ P.lam ≤ P.c ^ 2 / (4 * P.Di) := by
-    rw [sub_nonpos]
-  rw [← hsup]
+theorem absSpectrum_true_subset_iff :
+    P.absSpectrum true ⊆ Set.Iic 0 ↔ P.lam ≤ P.c ^ 2 / (4 * P.Di) := by
+  have hfR : P.farR true = P.lam := rfl
+  have hfD : P.farD true = P.Di := rfl
   constructor
   · intro h
-    by_contra hpos
-    rw [not_le] at hpos
-    have hmid : (P.lam - P.c ^ 2 / (4 * P.Di)) / 2 ∈ P.absSpectrumPlus :=
-      (by linarith : (P.lam - P.c ^ 2 / (4 * P.Di)) / 2 < P.lam - P.c ^ 2 / (4 * P.Di))
-    have := h hmid
-    rw [Set.mem_Iio] at this
-    linarith
+    have hmem : (P.lam - P.c ^ 2 / (4 * P.Di)) ∈ P.absSpectrum true := by
+      change P.lam - P.c ^ 2 / (4 * P.Di) ≤ P.farR true - P.c ^ 2 / (4 * P.farD true)
+      rw [hfR, hfD]
+    have h2 := h hmem
+    rw [Set.mem_Iic] at h2; linarith
   · intro h Λ hΛ
-    have hΛ' : Λ < P.lam - P.c ^ 2 / (4 * P.Di) := hΛ
-    rw [Set.mem_Iio]; linarith
+    have hΛ' : Λ ≤ P.farR true - P.c ^ 2 / (4 * P.farD true) := hΛ
+    rw [hfR, hfD] at hΛ'
+    rw [Set.mem_Iic]; linarith
 
-/-- **At the minimal speed the supremum of the leading absolute spectrum is `0`.** Since
-`c* = 2√(λ D_i)`, `λ − (c*)²/(4 D_i) = 0`.
+/-- **Absolute instability below the minimal speed** (item 3). For `0 < c < c*` the leading
+dispersion curve meets the closed right half-plane in every weighted space: `K₊^ν ≥ 0` for
+every weight `ν`, so `weightedEdge ≥ 0`.
 
-Source: Y. Li, P. van Heijster, R. Marangell and M. J. Simpson, *J. Math. Biol.* 81 (2020),
-item 2 ("at `c = c*` its supremum is `0`"). -/
-theorem absSpectrumPlus_sup_eq_zero_at_minimalSpeed (hP : P.Admissible)
-    (hc : P.c = P.minimalSpeed) : P.lam - P.c ^ 2 / (4 * P.Di) = 0 := by
+The identification of this with absolute instability of the wave is the far-field theory
+(Kapitula–Promislow; Sandstede 2002), cited, not formalised.
+
+Source: Y. Li, P. van Heijster, R. Marangell and M. J. Simpson, "Travelling wave solutions in
+a negative nonlinear diffusion–reaction model", *Journal of Mathematical Biology* 81 (2020),
+1495–1522, https://doi.org/10.1007/s00285-020-01547-1, Section 3, item 3. -/
+theorem absolutelyUnstable_of_lt_minimalSpeed (hP : P.Admissible) (hc : 0 < P.c)
+    (hlt : P.c < P.minimalSpeed) : ∀ ν : ℝ, 0 < P.weightedEdge ν := by
+  intro ν
   have hDi : 0 < P.Di := by linarith [hP.Di_gt, hP.Dg_pos]
-  rw [hc, minimalSpeed, mul_pow, Real.sq_sqrt (by nlinarith [hP.lam_pos, hDi])]
-  field_simp
-  ring
-
-/-- **Above the minimal speed the supremum is strictly negative**, so `σ⁺_abs` lies in the
-open left half-line.
-
-Source: Y. Li, P. van Heijster, R. Marangell and M. J. Simpson, *J. Math. Biol.* 81 (2020),
-item 2. -/
-theorem absSpectrumPlus_subset_of_minimalSpeed_lt (hP : P.Admissible)
-    (hc : P.minimalSpeed < P.c) : P.absSpectrumPlus ⊆ Set.Iio 0 := by
-  have hDi : 0 < P.Di := by linarith [hP.Di_gt, hP.Dg_pos]
-  have hm : 0 ≤ P.minimalSpeed := by
-    rw [minimalSpeed]; positivity
-  rw [P.absSpectrumPlus_subset_iff, le_div_iff₀ (by positivity)]
-  have hsq : P.minimalSpeed ^ 2 < P.c ^ 2 := by nlinarith [hc, hm]
   have hmsq : P.minimalSpeed ^ 2 = 4 * (P.lam * P.Di) := by
-    rw [minimalSpeed, mul_pow, Real.sq_sqrt (by nlinarith [hP.lam_pos, hDi])]; ring
-  nlinarith [hsq, hmsq]
+    rw [minimalSpeed, mul_pow, Real.sq_sqrt (mul_nonneg hP.lam_pos.le hDi.le)]; ring
+  have hcsq : P.c ^ 2 < 4 * P.lam * P.Di := by nlinarith [hlt, hmsq, P.minimalSpeed]
+  -- discriminant of D_i ν² − c ν + λ is c² − 4 λ D_i < 0, so the quadratic is always positive
+  have heplus : P.weightedRightEdge true ν = P.Di * ν ^ 2 - P.c * ν + P.lam := rfl
+  have hpos : 0 < P.weightedRightEdge true ν := by
+    rw [heplus]; nlinarith [sq_nonneg (2 * P.Di * ν - P.c), hcsq, hDi]
+  calc (0:ℝ) < P.weightedRightEdge true ν := hpos
+    _ ≤ P.weightedEdge ν := le_max_left _ _
+
+/-- **Weighted stability above the minimal speed** (item 4). For `c > c*` the weight
+`ν = c/(2 D_i)` moves the leading right edge to `λ − c²/(4 D_i) < 0`, and both edges are then
+negative there, so `weightedEdge < 0`.
+
+The source's interval (37) around this weight is misprinted (its upper endpoint should be
+`(c + √(c² − (c*)²))/(2 D_i)`); the page inherits the misprint, reported as issue #45141. The
+weight `ν = c/(2 D_i)` is interior to the corrected interval and witnesses the strict
+inequality.
+
+The case `c = c*` belongs to `marginal_at_minimalSpeed`, not here: the source's "`c ≥ c*`"
+fails at equality, where the interval is empty.
+
+Source: Y. Li, P. van Heijster, R. Marangell and M. J. Simpson, "Travelling wave solutions in
+a negative nonlinear diffusion–reaction model", *Journal of Mathematical Biology* 81 (2020),
+1495–1522, https://doi.org/10.1007/s00285-020-01547-1, Section 3, equation (37) corrected. -/
+theorem exists_weight_of_minimalSpeed_lt (hP : P.Admissible) (hc : P.minimalSpeed < P.c) :
+    P.weightedEdge (P.c / (2 * P.Di)) < 0 ∧
+      P.weightedRightEdge true (P.c / (2 * P.Di)) = P.lam - P.c ^ 2 / (4 * P.Di) := by
+  have hDi : 0 < P.Di := by linarith [hP.Di_gt, hP.Dg_pos]
+  have hDg : 0 < P.Dg := hP.Dg_pos
+  have hm : 0 ≤ P.minimalSpeed := by rw [minimalSpeed]; positivity
+  have hcpos : 0 < P.c := lt_of_le_of_lt hm hc
+  have hmsq : P.minimalSpeed ^ 2 = 4 * (P.lam * P.Di) := by
+    rw [minimalSpeed, mul_pow, Real.sq_sqrt (mul_nonneg hP.lam_pos.le hDi.le)]; ring
+  have hcsq : 4 * (P.lam * P.Di) < P.c ^ 2 := by nlinarith [hc, hm]
+  have hDine : (P.Di : ℝ) ≠ 0 := ne_of_gt hDi
+  have hval : P.weightedRightEdge true (P.c / (2 * P.Di)) = P.lam - P.c ^ 2 / (4 * P.Di) := by
+    have : P.weightedRightEdge true (P.c / (2 * P.Di))
+        = P.Di * (P.c / (2 * P.Di)) ^ 2 - P.c * (P.c / (2 * P.Di)) + P.lam := rfl
+    rw [this]; field_simp; ring
+  refine ⟨?_, hval⟩
+  have hplus : P.weightedRightEdge true (P.c / (2 * P.Di)) < 0 := by
+    rw [hval, sub_neg, lt_div_iff₀ (by positivity)]; nlinarith [hcsq]
+  have hminus : P.weightedRightEdge false (P.c / (2 * P.Di)) < 0 := by
+    have hval2 : P.weightedRightEdge false (P.c / (2 * P.Di))
+        = P.Dg * (P.c / (2 * P.Di)) ^ 2 - P.c * (P.c / (2 * P.Di)) - P.lam := rfl
+    rw [hval2]
+    have hDgDi : P.Dg < P.Di := by linarith [hP.Di_gt, hP.Dg_pos]
+    have hexp : P.Dg * (P.c / (2 * P.Di)) ^ 2 - P.c * (P.c / (2 * P.Di))
+        = (P.Dg * P.c ^ 2 - 2 * P.Di * P.c ^ 2) / (4 * P.Di ^ 2) := by
+      field_simp
+      ring
+    rw [hexp]
+    have hnum : P.Dg * P.c ^ 2 - 2 * P.Di * P.c ^ 2 < 0 := by
+      nlinarith [hcpos, hDgDi, hDi, hDg, sq_nonneg P.c, mul_pos hcpos hcpos]
+    have hden : (0 : ℝ) < 4 * P.Di ^ 2 := by positivity
+    have hdivneg := div_neg_of_neg_of_pos hnum hden
+    linarith [hP.lam_pos]
+  rw [weightedEdge, max_lt_iff]; exact ⟨hplus, hminus⟩
+
+/-- **Marginal stability at the minimal speed** (item 5). At `c = c*` the leading right edge
+is `0` at the best weight `ν = c*/(2 D_i)`, and no weight makes it negative: for every `ν`,
+`K₊^ν ≥ 0`.
+
+The identification with marginal spectral stability is the far-field theory, cited, not
+formalised.
+
+Source: Y. Li, P. van Heijster, R. Marangell and M. J. Simpson, "Travelling wave solutions in
+a negative nonlinear diffusion–reaction model", *Journal of Mathematical Biology* 81 (2020),
+1495–1522, https://doi.org/10.1007/s00285-020-01547-1, Section 3, item 5. -/
+theorem marginal_at_minimalSpeed (hP : P.Admissible) (hc : P.c = P.minimalSpeed) :
+    (∀ ν : ℝ, 0 ≤ P.weightedRightEdge true ν) ∧
+      P.weightedRightEdge true (P.c / (2 * P.Di)) = 0 := by
+  have hDi : 0 < P.Di := by linarith [hP.Di_gt, hP.Dg_pos]
+  have hDine : (P.Di : ℝ) ≠ 0 := ne_of_gt hDi
+  have hmsq : P.c ^ 2 = 4 * (P.lam * P.Di) := by
+    rw [hc, minimalSpeed, mul_pow, Real.sq_sqrt (mul_nonneg hP.lam_pos.le hDi.le)]; ring
+  constructor
+  · intro ν
+    have : P.weightedRightEdge true ν = P.Di * ν ^ 2 - P.c * ν + P.lam := rfl
+    rw [this]; nlinarith [sq_nonneg (2 * P.Di * ν - P.c), hmsq, hDi]
+  · have : P.weightedRightEdge true (P.c / (2 * P.Di))
+        = P.Di * (P.c / (2 * P.Di)) ^ 2 - P.c * (P.c / (2 * P.Di)) + P.lam := rfl
+    rw [this]; field_simp; nlinarith [hmsq]
+
 
 end Params
 
 end Domains.Biology.PatternFormation.AbsoluteSpectrumNegativeDiffusion
-
