@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.InformationDrivenVaccinationFinalSize
+import Domains.Biology.Epidemiology.InformationDrivenVaccinationFinalSize
 import DomainsTest.Biology.Epidemiology.InformationVaccinationFinalSize
 
 /-!
@@ -29,7 +29,7 @@ https://doi.org/10.48550/arXiv.2404.00365.
 
 public section
 
-namespace DomainsTest.Biology.InformationDrivenVaccinationFinalSize
+namespace DomainsTest.Biology.Epidemiology.InformationDrivenVaccinationFinalSize
 
 open Domains.Biology.Epidemiology.InformationVaccinationFinalSize
 open DomainsTest.Biology.Epidemiology.InformationVaccinationFinalSize
@@ -122,4 +122,4 @@ private theorem unique_level_six_root : ∃! x : ℝ, x ∈ Set.Ioo 0 1 ∧ fina
 private theorem initial_incidence : incidence (1 / 3) susc vacc infd 0 = 1 := by
   simpa only [u_zero] using incidence_eq (t := 0) le_rfl
 
-end DomainsTest.Biology.InformationDrivenVaccinationFinalSize
+end DomainsTest.Biology.Epidemiology.InformationDrivenVaccinationFinalSize
