@@ -1,14 +1,23 @@
 # Using a gate generator in a uniform circuit family
 
-Consider a classical polynomial-time generator for a circuit on $n$ qubits with a polynomial number $m$ of gates. Replace each Hadamard and each controlled phase $\operatorname{diag}(1,1,1,e^{2\pi i/2^k})$, with $0\le k\le n$, by an approximant; any other gate must already have a well-formed encoding that can be copied unchanged. For a positive rational circuit tolerance $\delta$ and $m>0$, request local accuracy $\delta/m$. For an empty circuit there is no such request.
+Let a classical polynomial-time generator describe a circuit with $N$ data qubits, unitary $U$, and a number $m$ of gates polynomial in $N$. Replace each Hadamard and each controlled phase $\operatorname{diag}(1,1,1,e^{2\pi i/2^k})$, with $0\le k\le N$, by an approximant; any other gate must already have a well-formed encoding that can be copied unchanged.
 
-The uniformity obligation is to give one classical algorithm that writes the gates in their original circuit order with valid qubit positions. Specify a spectator wire when a one-qubit gate needs a two-wire encoding. Under the single-gate generator's precision-input convention, bound the total number of bit operations by a polynomial in $n$ and the requested precision, including the cost of preparing the inputs $k$ and $\delta/m$. The encoded circuit should implement the original circuit to within $\delta$ in operator norm on the same register, with identity action on any spectator in the target. To use the circuit error budget, justify the local error bound after each gate is placed on that register.
+For $m=0$, return the empty list on the original $N$ wires. It acts as the identity, needs no spectator, and makes no accuracy request. This includes the circuit on zero wires.
+
+For $m>0$ and a positive rational circuit tolerance $\delta$, request local accuracy $\delta/m$. The encoded width $W$ and the target against which to compare the output are as follows:
+
+- If $N\ge 2$, use $W=N$ wires and compare with $U$.
+- If $N=1$, use $W=2$ wires: the data qubit and one clean spectator. In data–spectator tensor order, compare with $U\otimes I_2$, where $I_2$ is the identity on the spectator.
+
+The uniformity obligation is to give one classical algorithm that writes the replacement gates in the original order, each on positions $i<j<W$. If $V$ is the unitary obtained by applying that list on the $W$ wires, require its operator-norm distance from the indicated target on the **whole** register to be at most $\delta$. To use the circuit error budget, justify that each local error bound still holds after placing the gate on that register. Under the single-gate generator's precision-input convention, bound the total bit cost by a polynomial in $N$ and the requested precision, including the cost of preparing $k$ and $\delta/m$.
 
 ## Depends on
 
 - [Constructing an encoded gate approximant](encoded-gate-approximant.md)
 - [Polynomial-time computable functions](../../../complexity-classes/the-classes-p-np-and-conp/is-poly-time.md)
 - [Well-formed quantum gate](../../../complexity-classes/time-and-space-complexity-classes/qgate-well-formed.md)
+- [Applying a 2-local gate to a state](../../../complexity-classes/time-and-space-complexity-classes/apply-gate.md)
+- [Applying a quantum circuit to a state](../../../complexity-classes/time-and-space-complexity-classes/apply-circuit.md)
 - [Operator-norm distance between quantum gates](operator-norm-gate-distance.md)
 
 ## Proof depends on
