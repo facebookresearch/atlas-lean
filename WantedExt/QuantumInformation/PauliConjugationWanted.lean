@@ -14,5 +14,3 @@ public import CSLibExt.Coding.CliffordGroup
 public import MathlibExt.Quantum.PauliExpansion
 public import Mathlib.Analysis.Complex.Trigonometric
 public import CSLibExt.QuantumInformation.PauliConjugation
-
-@[expose] public section
