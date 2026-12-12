@@ -48,14 +48,14 @@ coefficient cases and, for squarefree `N`, the product formula for the same `ε`
   (statement only).
 * J. E. Cremona, *Algorithms for Modular Elliptic Curves*, 2nd ed., Cambridge University Press,
   1997; online edition (https://johncremona.github.io/book/fulltext/chapter2.pdf), by the page
-  numbers printed there: Chapter II, §2.4, p. 19: "The product of all the `W_q` for `q` dividing
-  `N` is the Fricke involution `W_N`".
+  numbers printed there: Chapter II, §2.4, p. 19: the Fricke involution `W_N` is the product of
+  the `W_q` over the primes `q` dividing `N`.
 * H. Darmon, *Rational points on modular elliptic curves*, CBMS Regional Conference Series in
   Mathematics 101, American Mathematical Society, 2004; author's version
   (https://www.math.mcgill.ca/darmon/pub/Articles/Research/36.NSF-CBMS/chapter.pdf), by the page
   numbers printed there: (2.12), p. 17, the involution `w_N` of `S₂^new(N)`, with the factor
-  `-1/(Nτ²)`, and (2.13), p. 18: "for any newform `f` of level `N`, `w_N(f) = ε f`, where
-  `ε = ±1`".
+  `-1/(Nτ²)`, and (2.13), p. 18: every newform `f` of level `N` satisfies `w_N(f) = ε f` with
+  `ε = ±1`.
 
 Oesterlé states the product formula for the sign; Cremona states that `W_N` is the product of the
 `W_q`, `q ∣ N`; none of these states how the data at the partial products `∏_{p ∈ S} p` act on
@@ -152,9 +152,9 @@ involution `fricke N 2`, $a_p$ is `qCoeff ⇑f p`, and the primes dividing $N$ a
 
 Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki,
 vol. 1983/84, exposé 631, Astérisque 121–122 (1985), 309–323, §2.1, p. 313, for a normalized
-newform `f` of weight `2` and level `N`: "Il existe `ε ∈ {-1, 1}` tel que
-`f(-1/(Nτ)) = -ε N τ² f(τ)`" and "Lorsque `N` est sans facteurs carrés, on a
-`ε = -∏_{p ∣ N} (-a_p)`"; his `ε` is the negative of the `ε` here.
+newform `f` of weight `2` and level `N`: there is `ε ∈ {-1, 1}` with
+`f(-1/(Nτ)) = -ε N τ² f(τ)`, and `ε = -∏_{p ∣ N} (-a_p)` when `N` is squarefree; his `ε` is the
+negative of the `ε` here.
 
 Source: E. M. Baruch and S. Purkait, *Hecke algebras, new vectors and new forms on Γ₀(m)*,
 arXiv:1503.02767v1, §5.1, p. 19, for squarefree `N`: the operator `W_p` given by a matrix
@@ -167,9 +167,8 @@ Source: S. V. Deo and A. Medvedovsky, arXiv:1808.04588v2, §3.3.1(1), p. 6, for
 
 Source: J. E. Cremona, *Algorithms for Modular
 Elliptic Curves*, 2nd ed., CUP, 1997, online edition, §2.4, p. 19, for `W_N` on `S₂(Γ₀(N))` as
-the product of the `W_q`, `q ∣ N`: "The product of all the `W_q` for `q` dividing `N` is the
-Fricke involution `W_N`". Oesterlé states the formula. The proof by induction over the primes
-dividing `N` is derived here. No source cited here states this step. -/
+the product of the `W_q`, `q ∣ N`. Oesterlé states the formula. The proof by induction over the
+primes dividing `N` is derived here. No source cited here states this step. -/
 theorem fricke_eigenvalue_of_squarefree (hf : IsGamma0Newform f) (hN : Squarefree N) :
     ∀ ε : ℂ, (ε = 1 ∨ ε = -1) → fricke N 2 f = ε • f →
       ε = ∏ p ∈ N.primeFactors, -qCoeff ⇑f p := by
@@ -198,10 +197,10 @@ Oesterlé uses the opposite sign.
 
 Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki,
 vol. 1983/84, exposé 631, Astérisque 121–122 (1985), 309–323, §2.1, pp. 312–313, for a
-normalized newform `f` of weight `2` and level `N` (p. 312): "Lorsque `p²` divise `N`, `a_p` est
-nul ; lorsque `N` est multiple de `p` mais pas de `p²`, `a_p` est égal à 1 ou à -1" (p. 313), for
-item 2; "Il existe `ε ∈ {-1, 1}` tel que `f(-1/(Nτ)) = -ε N τ² f(τ)`" and "Lorsque `N` est sans
-facteurs carrés, on a `ε = -∏_{p ∣ N} (-a_p)`" (p. 313), for item 3; his `ε` is the negative of
+normalized newform `f` of weight `2` and level `N` (p. 312): `a_p = 0` when `p²` divides `N`, and
+`a_p` is `1` or `-1` when `p` divides `N` but `p²` does not (p. 313), for item 2; there is
+`ε ∈ {-1, 1}` with `f(-1/(Nτ)) = -ε N τ² f(τ)`, and `ε = -∏_{p ∣ N} (-a_p)` when `N` is
+squarefree (p. 313), for item 3; his `ε` is the negative of
 the `ε` here.
 
 Source: A. O. L. Atkin and J. Lehner, *Hecke operators on `Γ₀(m)`*, Math. Ann. 185 (1970),
