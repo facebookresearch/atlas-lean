@@ -22,16 +22,17 @@ rate is `1`, Dangerfield, Vyska and Gilligan show that a limited budget should s
 of sub-populations instead of being spread over all of them, and that the subset can be chosen by
 a knapsack approximation.
 
-This module states the algebraic skeleton of that argument: the untreated and fully treated
-endemic levels, the attracting equilibrium under constant treatment, the budget share at which a
-sub-population saturates, the concavity that forbids spreading the budget, and the interior
-critical point of the objective with the sign that rules it out as a minimum.
+This module states the algebraic pieces of that argument: the untreated and fully treated levels,
+the larger-root formula of the constant-treatment equation, one branch of the saturation
+threshold, the concavity of the unsaturated burden in the budget share, a sign fact about
+matrices, and the budget identity for the printed shares.
 
 ## Main definitions
 
 * `Params`: one sub-population's transmission rate, treatment rate, size and per-host cost.
 * `untreatedEndemic`, `treatedEndemic`: the levels `C₀ = 1 - 1/β` and `C_T = 1 - (1+η)/β`.
-* `unsaturatedEquilibrium`: the attracting equilibrium `½(C₀ + √(C₀² - 4ηγ/β))`.
+* `unsaturatedEquilibrium`: the formula `½(C₀ + √(C₀² - 4ηγ/β))`, a root of the
+  constant-treatment equation when the discriminant is nonnegative.
 * `quadraticThresholdBranch`: the quadratic branch `(β/η) I₀ (C₀ - I₀)` of the minimal
   saturating treatment (Table 2, middle row), not the full piecewise threshold.
 * `knapsackValue`, `knapsackWeight`: the hosts saved by saturating a sub-population and its cost.
@@ -60,7 +61,7 @@ work.
 * `not_posSemidef_of_diag_neg`: a real matrix with a negative diagonal entry is not positive
   semidefinite. This is the matrix fact the source's Hessian argument uses; the Hessian of the
   objective is not constructed here.
-* `sum_interiorCritical`: the shares of Eq. (18) sum to one. That they are a critical point of the
+* `sum_interiorCritical`: the shares of Eq. (12) sum to one. That they are a critical point of the
   objective is not proved here.
 
 ## References
@@ -126,23 +127,28 @@ Source: C. E. Dangerfield, M. Vyska and C. A. Gilligan, Bulletin of Mathematical
 noncomputable def field (p : Params) (gamma I : ℝ) : ℝ :=
   p.beta * I * (1 - I) - I - p.eta * min I gamma
 
-/-- The larger root `½(C₀ + √(C₀² - 4ηγ/β))` of the constant-treatment equation, which is the
-model's field only where the treated fraction `γ` is at most the prevalence. The source
-identifies it as the attracting equilibrium there; attraction is not proved here.
+/-- The formula `½(C₀ + √(C₀² - 4ηγ/β))`. When `β ≠ 0` and the discriminant `C₀² - 4ηγ/β` is
+nonnegative it is the larger root of the constant-treatment equation, which is the model's
+equation only where the treated fraction `γ` is at most the prevalence; otherwise Lean's totalized
+square root makes it a formula with no such reading. The source identifies the root as the
+attracting equilibrium; attraction is not proved here.
 
 Source: C. E. Dangerfield, M. Vyska and C. A. Gilligan, Bulletin of Mathematical Biology 81
 (2019) 1731–1759, Appendix A, Eqs. (33) and (35). -/
 noncomputable def unsaturatedEquilibrium (p : Params) (gamma : ℝ) : ℝ :=
   (untreatedEndemic p + √(untreatedEndemic p ^ 2 - 4 * p.eta * gamma / p.beta)) / 2
 
-/-- The quadratic branch `(β/η) I₀ (C₀ - I₀)` of the minimal saturating treatment: the treated
-fraction at which `I₀` is the smaller (unstable) root of the constant-treatment equation.
+/-- The quadratic branch `(β/η) I₀ (C₀ - I₀)` of the saturation threshold: the treated fraction
+at which `I₀` solves the constant-treatment equation, the distinct smaller (unstable) root for
+`C_T < I₀ < C₀/2` and the double root at `I₀ = C₀/2`. It is a threshold on the treatment needed,
+not a guarantee of saturation at equality.
 
-This is one row of the source's Table 2, the regime `η > (β-1)/2` with `C_T < I₀ ≤ C₀/2`. It is
-not the full threshold `γ_C`: below `C_T`, and whenever `η < (β-1)/2`, the source's threshold is
-`C_T`, and for `I₀ > C₀/2` it is the constant `β C₀²/(4η)`. Outside its row this expression
-disagrees with `γ_C` (for `β = 2`, `η = 3/4`, `I₀ = 3/8` it gives `1/8` while the source's
-threshold is `1/6`).
+This is one row of the source's Table 2, the regime `η > (β-1)/2` with `C_T < I₀ ≤ C₀/2` (the
+table prints `I₀ < C_T` strictly for the row below it, so the endpoint here is the matching
+algebraic one, not a printed case). It is not the full threshold `γ_C`: for `I₀ ≤ C_T`, and
+whenever `η < (β-1)/2`, the source's threshold is `C_T`, and for `η > (β-1)/2` with `I₀ > C₀/2`
+it is the constant `β C₀²/(4η)`. Outside its row this expression disagrees with `γ_C` (for
+`β = 2`, `η = 3/4`, `I₀ = 3/8` it gives `1/8` while the source's threshold is `1/6`).
 
 Source: C. E. Dangerfield, M. Vyska and C. A. Gilligan, Bulletin of Mathematical Biology 81
 (2019) 1731–1759, Sect. 3.1, Eq. (7) and Table 2. -/

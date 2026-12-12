@@ -40,7 +40,7 @@ example : ¬ treatedEndemic demo < untreatedEndemic demo / 2 := by
   rw [treatedEndemic_lt_half_iff demo_admissible]
   norm_num [demo]
 
--- The saturating cost peaks at `I₀ = C₀/2 = 1/4`, with value `β C₀²/(4η) = 1/4`.
+-- The quadratic expression peaks at `I₀ = C₀/2 = 1/4`, with value `β C₀²/(4η) = 1/4`.
 example : quadraticThresholdBranch demo (1 / 4) = 1 / 4 := by
   norm_num [quadraticThresholdBranch, untreatedEndemic, demo]
 
