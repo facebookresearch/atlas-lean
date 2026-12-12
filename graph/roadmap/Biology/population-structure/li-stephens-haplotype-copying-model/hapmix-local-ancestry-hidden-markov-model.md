@@ -11,14 +11,14 @@ The hidden state at site $s$ is the triple $(i,j,k)$, giving $2(n_1+n_2)$ states
 
 **Diploid extension.** For unphased genotypes $g \in \{0,1,2\}$ the hidden state is a pair of haploid states $(i_1,j_1,k_1,i_2,j_2,k_2)$ evolving independently, with the genotype emitted as the sum of the two haploid emissions; this yields posterior probabilities of carrying $0$, $1$ or $2$ alleles of each ancestry and phases the data with respect to ancestry.
 
-## Depends on
-
-- [The Li–Stephens copying model](hmm.md)
-- [Poisson process](../../../Probability/point-processes/poisson-processes/is-poisson-process.md)
-
 ## Expansion
 
 With $p_1 = p_2 = 0$ and a single panel the model reduces to the Li–Stephens copying model with recombination parameter $\rho_i$ and mutation parameter $\theta_i$. Many transition probabilities coincide: from any state, the probability of moving to $(l,m,n)$ depends on $(l,m)$ and on whether the haplotype is unchanged, so storing one shared sum per pair $(i,j)$ (four in total) reduces a forward–backward pass from order $4S(n_1+n_2)^2$ to order $2S(n_1+n_2)$, and the diploid pass from order $16S(n_1+n_2)^4$ to order $4S(n_1+n_2)^2$. Nonzero miscopying absorbs incomplete lineage sorting and reference-panel mismatch; without it spurious ancestry breaks appear. Comparing likelihoods across $T$ estimates the time since admixture.
+
+Statement prerequisites:
+
+- [The Li–Stephens copying model](hmm.md)
+- [Poisson process](../../../Probability/point-processes/poisson-processes/is-poisson-process.md)
 
 ## Sources
 
