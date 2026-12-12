@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.ThetaSEIHRDReproductionNumber
+import Domains.Biology.Epidemiology.ThetaSEIHRDReproductionNumber
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 
@@ -29,7 +29,7 @@ equilibria for compartmental models of disease transmission", Mathematical Biosc
 (2002), https://doi.org/10.1016/S0025-5564(02)00108-6.
 -/
 
-namespace DomainsTest.Biology.ThetaSEIHRDReproductionNumber
+namespace DomainsTest.Biology.Epidemiology.ThetaSEIHRDReproductionNumber
 
 open WantedExt.Biology.ThetaSEIHRDReproductionNumberWanted
 open MathlibExt.Biology.Epidemiology.NextGenerationMatrix
@@ -92,4 +92,4 @@ private theorem nonuniform_controls (t : ℝ) :
     (by intro s i; fin_cases i <;> norm_num) t
   convert heff using 1; norm_num
 
-end DomainsTest.Biology.ThetaSEIHRDReproductionNumber
+end DomainsTest.Biology.Epidemiology.ThetaSEIHRDReproductionNumber
