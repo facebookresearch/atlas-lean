@@ -30,10 +30,13 @@ example (μ : Measure Bool) [IsProbabilityMeasure μ] :
   have hq (θ : Bool) : (∫⁻ y, (L (θ, y) : ℝ≥0∞) ∂κ θ) = 1 := by
     rw [show κ θ = Measure.dirac θ from Kernel.id_apply θ, lintegral_dirac]
     simp [L]
-  have hZ : 0 < ∫⁻ θ, ∫⁻ y, (L (θ, y) : ℝ≥0∞) ∂κ θ ∂μ := by simp [hq]
+  have hone : (∫⁻ _ : Bool, (1 : ℝ≥0∞) ∂μ) = 1 := by
+    rw [lintegral_const, measure_univ, one_mul]
+  have hZ : 0 < ∫⁻ θ, ∫⁻ y, (L (θ, y) : ℝ≥0∞) ∂κ θ ∂μ := by
+    simpa only [hq, hone] using (zero_lt_one : (0 : ℝ≥0∞) < 1)
   have hbound (x : Bool × Bool) : L x ≤ 2 := by dsimp [L]; split <;> norm_num
   have h := (exact_noisy_abc μ κ L hL (c := 2) (by norm_num) hbound hZ).2
-  simp only [hq] at h
+  simp only [hq, hone, inv_one, one_smul] at h
   simpa [L, apply_ite] using h
 
 -- For a stochastic Boolean simulator, accepting matches weights θ by the probability that
