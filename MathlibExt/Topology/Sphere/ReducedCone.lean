@@ -13,6 +13,7 @@ public import Mathlib.Geometry.Euclidean.Sphere.SecondInter
 public import Mathlib.Analysis.Normed.Module.Convex
 public import Mathlib.Analysis.Normed.Module.FiniteDimension
 public import Mathlib.Topology.UnitInterval
+public import Mathlib.Topology.Category.TopCat.Basic
 
 /-! # The reduced cone of a marked sphere is the disk, relative to the sphere
 
@@ -188,9 +189,14 @@ variable {E : Type} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {o : E} {r 
 private abbrev mk (a : sphere o r) (z : I × sphere o r) :=
   Pointed.smash.mk (X := Pointed.of (0 : I)) (Y := Pointed.of a) z.1 z.2
 
-private def ConeQ (a : sphere o r) := (Pointed.smash (Pointed.of (0 : I)) (Pointed.of a)).X
+-- Bundle the sphere-specific source as an ordinary topological space. Its underlying pointed
+-- type and constructors are unchanged; there is no topology instance on bare pointed sets.
+@[expose] public def coneSpace (a : sphere o r) : TopCat :=
+  @TopCat.of (Pointed.smash (Pointed.of (0 : I)) (Pointed.of a)).X
+    (.coinduced (fun z : I × sphere o r ↦ Pointed.smash.mk (X := Pointed.of (0 : I))
+      (Y := Pointed.of a) z.1 z.2) inferInstance)
 
-private instance (a : sphere o r) : TopologicalSpace (ConeQ a) := .coinduced (mk a) inferInstance
+private abbrev ConeQ (a : sphere o r) := ↑(coneSpace a)
 
 omit [InnerProductSpace ℝ E] in
 private lemma qmap (a : sphere o r) : IsQuotientMap (Y := ConeQ a) (mk a) :=
@@ -226,10 +232,7 @@ Source: J. F. Davis and P. Kirk,
 [*Lecture Notes in Algebraic Topology*](https://pkirk.pages.iu.edu/papers/gsm35.pdf#page=154),
 §6.10, Proposition 6.35, reduced-cone clause, printed p. 137. The chord normalization for an
 arbitrarily centered finite-dimensional ball and marked point is derived here. -/
-public def diskHomeomorph (a : sphere o r) :
-    @Homeomorph (Pointed.smash (Pointed.of (0 : I)) (Pointed.of a)).X (closedBall o r)
-      (.coinduced (fun z : I × sphere o r ↦ Pointed.smash.mk (X := Pointed.of (0 : I))
-        (Y := Pointed.of a) z.1 z.2) inferInstance) inferInstance := by
+public def diskHomeomorph (a : sphere o r) : coneSpace a ≃ₜ closedBall o r := by
   have : CompactSpace (ConeQ a) := (qmap a).surjective.compactSpace (qmap a).continuous
   apply Continuous.homeoOfEquivCompactToT2 (f := equiv a)
   apply (qmap a).continuous_iff.mpr
@@ -289,7 +292,7 @@ Source: J. F. Davis and P. Kirk,
 here using Mathlib’s second-intersection and line-distance results. -/
 public theorem diskHomeomorph_inverse_coords (a : sphere o r) (y : closedBall o r)
     (hy : y.val ≠ a.val) : ∃ (t : I) (x : sphere o r),
-      (diskHomeomorph a).invFun y =
+      (diskHomeomorph a).symm y =
         Pointed.smash.mk (X := Pointed.of (0 : I)) (Y := Pointed.of a) t x ∧
         x.val = (⟨o, r⟩ : EuclideanGeometry.Sphere E).secondInter a.val (y.val -ᵥ a.val) ∧
         t.val = dist a.val y.val / dist a.val x.val := by

@@ -37,7 +37,7 @@ example (t : I) : chordMap topEnd (t, topEnd) = chordMap topEnd (0, otherEnd) :=
 
 -- Recover the uncollapsed pair from a disk point using the public inverse formula: the far
 -- endpoint is 1, at height one half. Both the interval orientation and the marked pole matter.
-example : (diskHomeomorph topEnd).invFun mid = Pointed.smash.mk (X := Pointed.of (0 : I))
+example : (diskHomeomorph topEnd).symm mid = Pointed.smash.mk (X := Pointed.of (0 : I))
     (Y := Pointed.of topEnd) half otherEnd := by
   obtain ⟨t, x, he, hx, ht⟩ := diskHomeomorph_inverse_coords topEnd mid (by norm_num)
   have hx' : x = otherEnd := by
@@ -72,6 +72,11 @@ example : (chordMap (side 0) (half, side 1)).val ∉ sphere (0 : E) 1 := by
 example (x : sphere (0 : E) 1) :
     (diskHomeomorph (side 0) (Pointed.smash.mk (X := Pointed.of (0 : I))
       (Y := Pointed.of (side 0)) 1 x)).val = x.val := diskHomeomorph_top _ _
+
+-- The source topology is inferred in an importing client, for both the inverse and quotient map.
+example : Continuous (diskHomeomorph (side 0)).symm := (diskHomeomorph (side 0)).symm.continuous
+
+example : Topology.IsQuotientMap (diskHomeomorph topEnd) := (diskHomeomorph topEnd).isQuotientMap
 
 -- A zero-radius sphere has a mark but no uncollapsed ray; the construction still works.
 example (t : I) : (chordMap (⟨2, by simp⟩ : sphere (2 : ℝ) 0) (t, ⟨2, by simp⟩)).val = 2 := by
