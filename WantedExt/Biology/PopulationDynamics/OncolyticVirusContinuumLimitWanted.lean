@@ -63,7 +63,7 @@ def IsScaling (c D : ℝ) (τ δ : ℕ → ℝ) : Prop :=
 
 /-- **Continuum limit of the model with undirected movement** (Morselli, Delitala and
 Frascoli, Eq. (5)). Let $u$ and $i$ be twice continuously differentiable functions of time and
-space, let $D > 0$, and let $\tau_n, \delta_n \to 0$ with $\delta_n^2/(2\tau_n) \to D$. Then
+space, and let $\tau_n, \delta_n \to 0$ with $\delta_n^2/(2\tau_n) \to D$. Then
 the one-step update of the lattice model with the unbiased random walk, applied at a point to
 the values of $u$ and $i$ there and at the two neighbouring sites, differs from the value of
 $u$ by $\tau_n$ times a quantity that tends to the right-hand side of
@@ -80,7 +80,7 @@ Source: D. Morselli, M. E. Delitala and F. Frascoli, "Agent-based and continuum 
 spatial dynamics of infection by oncolytic viruses", *Bulletin of Mathematical Biology* 85
 (2023), article 92, Section 2.2, Eqs. (4) and (5), with Appendix A, Eqs. (14) and (15), whose
 Taylor expansions assume $u$ and $i$ of class $C^2$. -/
-theorem_wanted tendsto_undirected_quotient (m : Params) (D : ℝ) (hD : 0 < D)
+theorem_wanted tendsto_undirected_quotient (m : Params) (D : ℝ)
     (τ δ : ℕ → ℝ) (hscale : IsScaling 2 D τ δ)
     (U I : ℝ → ℝ → ℝ) (hU : ContDiff ℝ 2 fun z : ℝ × ℝ => U z.1 z.2)
     (hI : ContDiff ℝ 2 fun z : ℝ × ℝ => I z.1 z.2) (t x : ℝ) :
@@ -112,7 +112,7 @@ Source: D. Morselli, M. E. Delitala and F. Frascoli, "Agent-based and continuum 
 spatial dynamics of infection by oncolytic viruses", *Bulletin of Mathematical Biology* 85
 (2023), article 92, Section 2.3, Eqs. (6) and (7), with Appendix A, the pressure-driven case,
 whose expansion of $(\rho_j - \rho_{j\pm1})_+$ assumes $u$ and $i$ of class $C^2$. -/
-theorem_wanted tendsto_pressure_quotient (m : Params) (D : ℝ) (hD : 0 < D)
+theorem_wanted tendsto_pressure_quotient (m : Params) (D : ℝ)
     (τ δ : ℕ → ℝ) (hscale : IsScaling 2 D τ δ)
     (U I : ℝ → ℝ → ℝ) (hU : ContDiff ℝ 2 fun z : ℝ × ℝ => U z.1 z.2)
     (hI : ContDiff ℝ 2 fun z : ℝ × ℝ => I z.1 z.2) (t x : ℝ) :
@@ -147,7 +147,7 @@ Source: D. Morselli, M. E. Delitala and F. Frascoli, "Agent-based and continuum 
 spatial dynamics of infection by oncolytic viruses", *Bulletin of Mathematical Biology* 85
 (2023), article 92, Remark 1, with Section 2.2 (Eqs. (4) and (5)) and Appendix A for the
 expansions it refers to. -/
-theorem_wanted tendsto_undirected_quotient_2D (m : Params) (D : ℝ) (hD : 0 < D)
+theorem_wanted tendsto_undirected_quotient_2D (m : Params) (D : ℝ)
     (τ δ : ℕ → ℝ) (hscale : IsScaling 4 D τ δ)
     (U I : ℝ → ℝ → ℝ → ℝ)
     (hU : ContDiff ℝ 2 fun z : ℝ × ℝ × ℝ => U z.1 z.2.1 z.2.2)
@@ -181,7 +181,7 @@ Source: D. Morselli, M. E. Delitala and F. Frascoli, "Agent-based and continuum 
 spatial dynamics of infection by oncolytic viruses", *Bulletin of Mathematical Biology* 85
 (2023), article 92, Remark 2, with Section 2.3 (Eqs. (6) and (7)) and Appendix A for the
 expansions it refers to. -/
-theorem_wanted tendsto_pressure_quotient_2D (m : Params) (D : ℝ) (hD : 0 < D)
+theorem_wanted tendsto_pressure_quotient_2D (m : Params) (D : ℝ)
     (τ δ : ℕ → ℝ) (hscale : IsScaling 4 D τ δ)
     (U I : ℝ → ℝ → ℝ → ℝ)
     (hU : ContDiff ℝ 2 fun z : ℝ × ℝ × ℝ => U z.1 z.2.1 z.2.2)

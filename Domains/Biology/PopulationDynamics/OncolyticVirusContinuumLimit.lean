@@ -29,7 +29,9 @@ $k \in \{u, i\}$, with $\bar P = K$ for the logistic growth.
 
 Mass balance gives the one-step update of the densities, `uNext` and `iNext` here. The source
 derives its continuum models from it by Taylor expansion, formally: no convergence theorem is
-proved, and the limits are the systems the scheme is consistent with. This module defines the
+proved, and the limits are the systems the scheme is consistent with. So the limiting systems
+appear here only through their right-hand sides, which the scheme's one-step increments are
+compared with; no time derivative of a solution is involved. This module defines the
 scheme, the two movement rules and the right-hand sides of the two limiting systems; that the
 scheme is consistent with them is stated in
 `WantedExt.Biology.PopulationDynamics.OncolyticVirusContinuumLimitWanted`.
@@ -190,9 +192,6 @@ noncomputable def iReaction (m : Params) (u i : ℝ) : ℝ :=
 
 /-- **The second derivative in space of a function of time and space.** -/
 noncomputable def dxx (U : ℝ → ℝ → ℝ) (t x : ℝ) : ℝ := iteratedDeriv 2 (fun y => U t y) x
-
-/-- **The derivative in time of a function of time and space.** -/
-noncomputable def dt (U : ℝ → ℝ → ℝ) (t x : ℝ) : ℝ := deriv (fun s => U s x) t
 
 /-- **The right-hand side of the reaction-diffusion equation for uninfected cells.**
 $D_u \partial_{xx} u + p u (1 - (u + i)/K) - \beta u i/K$ with $D_u = \theta_u D$.
