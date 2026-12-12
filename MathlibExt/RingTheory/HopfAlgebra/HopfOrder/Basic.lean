@@ -258,24 +258,11 @@ private theorem baseChangeHom_injective : Function.Injective (baseChangeHom (K :
   have hsub : baseChangeHom S (x - y) = 0 := by rw [map_sub, hxy, sub_self]
   exact sub_eq_zero.mp (key _ hsub)
 
-private theorem doubleEval_injective : Function.Injective (doubleEval (K := K) S) := by
-  have : Module.Free K (K ⊗[R] ↥S) := Module.Free.of_divisionRing K _
-  have : Module.Flat K (K ⊗[R] ↥S) := Module.Flat.of_free
-  have : Module.Free K A := Module.Free.of_divisionRing K _
-  have : Module.Flat K A := Module.Flat.of_free
-  have hψ : Function.Injective (baseChangeHom (K := K) S).toLinearMap :=
-    baseChangeHom_injective S
-  have hmap : Function.Injective
-      (TensorProduct.map (baseChangeHom (K := K) S).toLinearMap
-        (baseChangeHom (K := K) S).toLinearMap) := by
-    rw [← LinearMap.rTensor_comp_lTensor]
-    exact (Module.Flat.rTensor_preserves_injective_linearMap _ hψ).comp
-      (Module.Flat.lTensor_preserves_injective_linearMap _ hψ)
-  intro x y hxy
-  apply (TensorProduct.AlgebraTensorModule.distribBaseChange R K ↥S ↥S).injective
-  apply hmap
-  simpa only [doubleEval, LinearMap.comp_apply, LinearEquiv.coe_coe,
-    LinearEquiv.coe_toLinearMap] using hxy
+private theorem doubleEval_injective : Function.Injective (doubleEval (K := K) S) :=
+  (TensorProduct.map_injective_of_flat_flat (baseChangeHom (K := K) S).toLinearMap
+    (baseChangeHom (K := K) S).toLinearMap (baseChangeHom_injective S)
+    (baseChangeHom_injective S)).comp
+      (TensorProduct.AlgebraTensorModule.distribBaseChange R K ↥S ↥S).injective
 
 private theorem doubleCmp_injective [Module.Flat R ↥S] :
     Function.Injective (doubleCmp (K := K) S) := by
@@ -290,24 +277,10 @@ private theorem tensorSqHom_injective [Module.Flat R ↥S] :
   apply doubleCmp_injective (K := K) S
   rw [doubleCmp_eq_tensorSqHom, doubleCmp_eq_tensorSqHom, h]
 
-private theorem tripleEval_injective : Function.Injective (tripleEval (K := K) S) := by
-  have : Module.Free K (K ⊗[R] ↥S) := Module.Free.of_divisionRing K _
-  have : Module.Flat K (K ⊗[R] ↥S) := Module.Flat.of_free
-  have : Module.Free K (A ⊗[K] A) := Module.Free.of_divisionRing K _
-  have : Module.Flat K (A ⊗[K] A) := Module.Flat.of_free
-  have hψ : Function.Injective (baseChangeHom (K := K) S).toLinearMap :=
-    baseChangeHom_injective S
-  have hd : Function.Injective (doubleEval (K := K) S) := doubleEval_injective S
-  have hmap : Function.Injective
-      (TensorProduct.map (baseChangeHom (K := K) S).toLinearMap (doubleEval (K := K) S)) := by
-    rw [← LinearMap.rTensor_comp_lTensor]
-    exact (Module.Flat.rTensor_preserves_injective_linearMap _ hψ).comp
-      (Module.Flat.lTensor_preserves_injective_linearMap _ hd)
-  intro x y hxy
-  apply (TensorProduct.AlgebraTensorModule.distribBaseChange R K ↥S (↥S ⊗[R] ↥S)).injective
-  apply hmap
-  simpa only [tripleEval, LinearMap.comp_apply, LinearEquiv.coe_coe,
-    LinearEquiv.coe_toLinearMap] using hxy
+private theorem tripleEval_injective : Function.Injective (tripleEval (K := K) S) :=
+  (TensorProduct.map_injective_of_flat_flat (baseChangeHom (K := K) S).toLinearMap
+    (doubleEval (K := K) S) (baseChangeHom_injective S) (doubleEval_injective S)).comp
+      (TensorProduct.AlgebraTensorModule.distribBaseChange R K ↥S (↥S ⊗[R] ↥S)).injective
 
 private theorem tripleCmpR_injective [Module.Flat R ↥S] :
     Function.Injective (tripleCmpR (K := K) S) := by
@@ -880,29 +853,7 @@ noncomputable def inclusion
     letI : Bialgebra R ↥S := HopfOrder.bialgebra S hcomul hcounit
     letI : Bialgebra R ↥S' := HopfOrder.bialgebra S' hcomul' hcounit'
     ↥S →ₐc[R] ↥S' :=
-  letI : Bialgebra R ↥S := HopfOrder.bialgebra S hcomul hcounit
-  letI : Bialgebra R ↥S' := HopfOrder.bialgebra S' hcomul' hcounit'
-  have hf : ∀ s : ↥S, ((Subalgebra.inclusion h s : ↥S') : A) = (LinearMap.id : A →ₗ[K] A) (s : A) :=
-    fun _ => rfl
-  BialgHom.ofAlgHom (Subalgebra.inclusion h)
-    (by
-      apply AlgHom.ext
-      intro s
-      apply IsFractionRing.injective R K
-      change algebraMap R K (counitS hcounit' (Subalgebra.inclusion h s))
-        = algebraMap R K (counitS hcounit s)
-      rw [algebraMap_counitS, algebraMap_counitS]
-      rfl)
-    (by
-      apply AlgHom.ext
-      intro s
-      apply tensorSqHom_injective (K := K) S'
-      change tensorSqHom S' (Algebra.TensorProduct.map (Subalgebra.inclusion h)
-          (Subalgebra.inclusion h)
-          (comulS hcomul s)) = tensorSqHom S' (comulS hcomul' (Subalgebra.inclusion h s))
-      rw [← map_tensorSqHom (LinearMap.id : A →ₗ[K] A) (Subalgebra.inclusion h) hf,
-        tensorSqHom_comulS, tensorSqHom_comulS, TensorProduct.map_id, LinearMap.id_apply]
-      rfl)
+  mapBialgHom (BialgHom.id K A) (fun _ hx => h hx) hcomul hcounit hcomul' hcounit'
 
 end Functorial
 
