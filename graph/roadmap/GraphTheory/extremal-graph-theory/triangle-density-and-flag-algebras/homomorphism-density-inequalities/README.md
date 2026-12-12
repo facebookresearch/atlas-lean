@@ -10,4 +10,14 @@ The graph case proceeds from a discrete polynomial sign test to an inequality be
 - [Encoding a polynomial by a quantum graph](polynomial-quantum-graph-encoding.md)
 - [Undecidability of linear graph homomorphism density inequalities](linear-graph-density-undecidability.md)
 - [Validity of linear inequalities in digraph homomorphism densities for tournaments is undecidable](validity-of-tournament-density-inequalities.md)
-- [Validity of linear inequalities in kernel homomorphism densities is undecidable](validity-of-kernel-homomorphism-density-inequal.md)
+
+The kernel case uses ratios of even necklace densities to keep the sign test valid for kernels with negative weights. Boolean step graphons still approximate every tuple of reciprocal points needed for a negative witness.
+
+- [The region bounded by reciprocal parabola secants](reciprocal-parabola-region.md)
+- [Second and third power sums of probability sequences](probability-power-sum-region.md)
+- [Necklace densities as eigenvalue power sums](necklace-density-power-sums.md)
+- [Boolean graphons approximate independent necklace ratios](boolean-necklace-ratio-limits.md)
+- [Convex hull of the joint necklace density profile](necklace-profile-convex-hull.md)
+- [A penalty polynomial for the reciprocal parabola region](reciprocal-parabola-penalty.md)
+- [Encoding a reciprocal-grid sign test by kernel densities](reciprocal-grid-kernel-density-encoding.md)
+- [Undecidability of linear kernel homomorphism density inequalities](linear-kernel-density-undecidability.md)
