@@ -100,6 +100,16 @@ Agents with quasi-linear utilities report valuations over a set of alternatives.
 
 - [Groves utility nonneg iff](groves-utility-nonneg-iff.md)
 - [Is Incentive Compatible add iff](is-incentive-compatible-add-iff.md)
+- [Dobzinski–Nisan–Schapira: universally truthful mechanisms that succeed with high probability](dobzinski-nisan-schapira-truthful-subadditive.md)
+- [Dobzinski: breaking the logarithmic barrier for truthful combinatorial auctions](dobzinski-breaking-the-logarithmic-barrier.md)
+- [Assadi–Singla: universally truthful O((log log m)^3)-approximation for XOS bidders](assadi-singla-improved-truthful-xos-auctions.md)
+- [Mirrokni–Schapira–Vondrák: tight value-query lower bounds for welfare maximization](value-query-lower-bounds-for-welfare.md)
+- [Feige: rounding the welfare LP for subadditive and fractionally subadditive utilities](feige-subadditive-welfare-approximation.md)
+- [Vondrák: continuous greedy gives the optimal 1 − 1/e for submodular welfare with value queries](vondrak-continuous-greedy-submodular-welfare.md)
+- [Khot–Lipton–Markakis–Mehta: NP-hardness of approximating submodular welfare beyond 1 − 1/e](khot-lipton-markakis-mehta-welfare-hardness.md)
+- [Lehmann–Lehmann–Nisan: greedy allocation for submodular bidders](lehmann-lehmann-nisan-greedy-submodular-welfare.md)
+- [Nisan–Segal: efficient allocation requires revealing supporting prices](nisan-segal-communication-of-efficiency.md)
+- [Saks–Yu: weak monotonicity suffices for truthfulness on convex domains](saks-yu-weak-monotonicity-on-convex-domains.md)
 
 ## Related topics
 

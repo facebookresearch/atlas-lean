@@ -64,3 +64,7 @@
 - [Measure Real trisection piece](measure-real-trisection-piece.md)
 - [Trisection whole](trisection-whole.md)
 - [Equal trisection of the cake](measure-real-trisection-cake.md)
+- [Edmonds–Pruhs: Ω(n log n) lower bound for proportional cake cutting in the Robertson–Webb model](edmonds-pruhs-proportional-cake-lower-bound.md)
+- [Deng–Qi–Saberi: complexity of envy-free cake cutting into connected pieces](deng-qi-saberi-envy-free-cake-cutting-complexity.md)
+- [Chen–Lai–Parkes–Procaccia: truthful and fair cake cutting](chen-lai-parkes-procaccia-truthful-cake-cutting.md)
+- [Alon's necklace splitting theorem](alon-necklace-splitting-theorem.md)

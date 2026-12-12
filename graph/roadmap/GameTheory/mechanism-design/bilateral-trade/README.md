@@ -18,3 +18,5 @@
 - [Posted prices are weakly budget-balanced](posted-price-weakly-budget-balanced.md)
 - [Posted prices are not efficient](posted-price-not-efficient.md)
 - [Bilateral trade with probabilities and net transfers](bilateral-trade-with-probabilities-and-net-trans/README.md)
+- [McAfee: the trade-reduction double auction](mcafee-trade-reduction-double-auction.md)
+- [Deng–Mao–Sivan–Wang: constant approximation of first-best gains from trade](constant-approximation-of-gains-from-trade.md)

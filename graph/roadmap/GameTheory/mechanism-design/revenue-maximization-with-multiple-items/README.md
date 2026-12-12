@@ -15,3 +15,5 @@
 - [Hart–Nisan inequality](optimal-revenue-prod-le-two-separate-rev.md)
 - [Separate Revenue le optimal Revenue](separate-revenue-le-optimal-revenue.md)
 - [I Sup expected Revenue prod le two separate Revenue](i-sup-expected-revenue-prod-le-two-separ.md)
+- [Cai–Daskalakis–Weinberg: reduction from revenue to virtual-welfare maximization](cdw-revenue-to-welfare-reduction.md)
+- [Yao: Best-Guess reduction and constant-factor simple auctions for independent items](yao-n-to-1-bidder-reduction.md)

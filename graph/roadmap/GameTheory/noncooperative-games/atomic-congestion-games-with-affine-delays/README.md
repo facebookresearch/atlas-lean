@@ -34,6 +34,7 @@ In an atomic congestion game each player is a unit of traffic. With affine delay
 ## Fair Connection Game
 
 - [The social optimum of a fair connection game](fair-connection-game-optimum-iff-minimum.md)
+- [Kleinberg–Piliouras–Tardos: multiplicative updates in congestion games concentrate on weakly stable equilibria](kpt-multiplicative-weights-in-congestion-games.md)
 
 ## Related topics
 

@@ -37,3 +37,6 @@
 - [Equilibrium classes order the prices of anarchy, with a pure Nash equilibrium](exists-is-price-of-anarchy-chain.md)
 - [Equilibrium classes order the prices of anarchy](equilibrium-classes-order-the-prices-of-anarchy.md)
 - [Robust price of anarchy along the equilibrium chain](exists-is-price-of-anarchy-chain-le.md)
+- [Jin–Lu: the price of anarchy of the first-price auction is 1 − 1/e²](tight-price-of-anarchy-of-first-price-auctions.md)
+- [Christodoulou–Kovács–Schapira: Bayes–Nash equilibria of simultaneous second-price auctions with XOS bidders](christodoulou-kovacs-schapira-item-bidding.md)
+- [Feldman–Fu–Gravin–Lucier: Bayesian price of anarchy of simultaneous auctions with subadditive bidders](feldman-fu-gravin-lucier-simultaneous-auctions.md)

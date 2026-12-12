@@ -19,3 +19,5 @@ Theorems on aggregating many individual inputs into one collective outcome: the 
 - [Agenda](agenda.md)
 - [Atomic Agenda](atomic-agenda.md)
 - [Aggregation Predicates](aggregation-predicates.md)
+- [Alon–Fischer–Procaccia–Tennenholtz: impartial selection of agents from an approval graph](alon-et-al-impartial-selection.md)
+- [Fischer–Klimm: the permutation mechanism is an optimal impartial selection mechanism](fischer-klimm-optimal-impartial-selection.md)

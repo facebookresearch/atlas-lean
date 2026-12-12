@@ -92,6 +92,10 @@ Nonatomic routing games: infinitely many users each control a negligible amount 
 - [Equilibria, Pigouvian taxation and tipping in interdependent security games](equilibria-pigouvian-taxation-tipping.md)
 - [Socially optimal effort profile](is-social-optimum.md)
 - [Exponential reliability](exp-reliability.md)
+- [Roughgarden: Stackelberg scheduling strategies on parallel machines](roughgarden-stackelberg-scheduling.md)
+- [Correa–Schulz–Stier-Moses: price of anarchy of nonatomic congestion games with nonseparable cost maps](correa-schulz-stier-moses-geometric-poa.md)
+- [Fleischer–Jain–Mahdian: tolls for heterogeneous users enforce exactly the minimal edge congestions](tolls-for-heterogeneous-selfish-users.md)
+- [Roughgarden: detecting Braess's paradox is hard, and building the whole network is an optimal approximation](detecting-braess-paradox-is-hard.md)
 
 ## Related topics
 

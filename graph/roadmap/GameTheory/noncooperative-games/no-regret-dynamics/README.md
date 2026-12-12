@@ -118,6 +118,10 @@ When a game is played repeatedly and every player uses a no-regret learning algo
 - [Not every start is fixed](pennies-moves-row.md)
 - [The column player moves the other way](pennies-moves-col.md)
 - [Duality Gap pennies half two Thirds](duality-gap-pennies-half-two-thirds.md)
+- [Dagan–Daskalakis–Fishelson–Golowich and Peng–Rubinstein: distributional swap regret with polylogarithmic dependence on the number of actions](swap-regret-with-polylog-dependence-on-actions.md)
+- [Hart–Mansour: uncoupled Nash equilibrium procedures need exponential communication](hart-mansour-communication-of-uncoupled-dynamics.md)
+- [Mertikopoulos–Papadimitriou–Piliouras: follow-the-regularized-leader is Poincaré recurrent in zero-sum games](poincare-recurrence-of-regularized-learning.md)
+- [Even-Dar–Mansour–Nadav: no-regret play in socially concave games approaches Nash equilibrium](even-dar-mansour-nadav-socially-concave-games.md)
 
 ## Related topics
 

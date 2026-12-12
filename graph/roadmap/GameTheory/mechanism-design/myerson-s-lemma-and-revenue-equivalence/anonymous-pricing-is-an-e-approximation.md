@@ -1,0 +1,29 @@
+# Alaei–Hartline–Niazadeh–Pountourakis–Yuan: anonymous pricing versus the ex ante relaxation
+
+For selling one item to buyers with independent regular values, the best single price posted to all buyers earns at least a $1/\rho$ fraction of the ex ante relaxation, an upper bound on the optimal auction, with $\rho \approx 2.7183865$ (just above $e$) tight against the relaxation; hence anonymous pricing and anonymous reserves approximate the optimal auction within $\rho$.
+
+**Theorem (Alaei, Hartline, Niazadeh, Pountourakis and Yuan, 2019).** An instance consists of $n\ge1$ buyers with independent values $V_i\ge0$ with distribution functions $F_i$. The revenue curve of buyer $i$ is $R_i(q)=q\,P_i(q)$ for $q\in(0,1]$, with $R_i(0)=0$, where $P_i(q)=\sup\{p\ge0:\Pr[V_i\ge p]\ge q\}$ is the highest price at which buyer $i$ buys with probability at least $q$: $R_i(q)$ is the revenue from selling to buyer $i$ with probability exactly $q$ at price $P_i(q)$, randomizing at an atom if necessary. For example, if $V_i$ takes the values $1$ and $2$ with probability $1/2$ each, then $P_i(1/2)=2$ and $P_i(1)=1$, and for a value that is surely $c$ one has $P_i(q)=c$ for all $q$. Atoms are allowed, and the instance is regular if every $R_i$ is concave on $(0,1]$. Posting an anonymous price $p\ge0$ sells to some buyer whose value is at least $p$, if there is one, with revenue $\mathrm{PriceRev}(p)=p\,(1-\prod_i\Pr[V_i<p])$; let $\mathrm{OptPriceRev}=\sup_{p\ge0}\mathrm{PriceRev}(p)$. The ex ante relaxation revenue is $\mathrm{ExAnteRev}=\sup\{\sum_iR_i(q_i):q_i\in[0,1],\ \sum_iq_i\le1\}$. Both quantities are written as suprema, so no maximizing price or quantile vector is assumed to exist. Let $\rho$ be the supremum of $\mathrm{ExAnteRev}/\mathrm{OptPriceRev}$ over all regular instances, of every size $n$, with $\mathrm{OptPriceRev}>0$. With $V(p)=p\ln\frac{p^2}{p^2-1}$ and $Q(p)=\int_p^\infty\frac{-V'(u)}{u}\,du$ for $p>1$, one has $\rho=1+V(Q^{-1}(1))$. With $x=p^{-2}$, $V(p)=-p\ln(1-x)$, and integrating gives the closed form $Q(p)=-\ln(1-x)-\tfrac12\sum_{k\ge1}x^k/k^2$ (the boundary term vanishes as $p\to\infty$); $Q$ decreases from $+\infty$ to $0$ on $(1,\infty)$, so $Q^{-1}(1)$ is well defined. Summing the series through $k=300$ and bounding the omitted part by $x^{301}/(2\cdot301^2(1-x))$ places the root $Q^{-1}(1)$ in $(1.1315666587,\,1.1315666588)$ and $\rho$ in $(2.7183864996,\,2.7183865002)$, so $\rho\approx2.7183865$, strictly larger than $e\approx2.7182818$; the source reports this constant to three decimals as $2.718$. Thus $\mathrm{ExAnteRev}\le\rho\,\mathrm{OptPriceRev}$ for every regular instance, and instances with triangular revenue curves and $n\to\infty$ bring the ratio arbitrarily close to $\rho$. Since the optimal auction's revenue is at most $\mathrm{ExAnteRev}$, and the optimal second-price auction with an anonymous reserve earns at least $\mathrm{OptPriceRev}$, both anonymous pricing and anonymous reserves are $\rho$-approximations to the optimal auction. Tightness holds only against the ex ante relaxation: against the optimal auction, the worst instance exhibited is one on which anonymous pricing is a $2.232$-approximation. Without regularity the worst-case approximation factor of anonymous pricing to the ex ante relaxation is $n$.
+
+## Expansion
+
+Normalize $\mathrm{OptPriceRev}=1$, so the problem is to maximize $\mathrm{ExAnteRev}$ subject to $\mathrm{PriceRev}(p)\le1$ for all $p\ge1$. For fixed $n$ the supremum is approached by triangular instances $\mathrm{Tri}(\bar v_i,\bar q_i)$, whose revenue curves are triangles with apex $(\bar q_i,\bar v_i\bar q_i)$ and which put an atom of mass $\bar q_i$ at $\bar v_i$. For these, $\mathrm{ExAnteRev}=\sum_i\bar v_i\bar q_i$ and $\mathrm{PriceRev}$ has a closed form. Ordering $\bar v_1\ge\dots\ge\bar v_n$, the price constraints may be assumed tight at every $\bar v_k$. A relaxation of these constraints makes the $\bar q_k$ explicit functions of the $\bar v$'s without changing the value. The value of the relaxed program increases with $n$, and in the continuum limit becomes $1+V(p)$ subject to $Q(p)\le1$, maximized where $Q(p)=1$. The lower bound constructs explicit triangular instances, with values on a fine grid and a top buyer whose value tends to infinity, whose ratio approaches $1+V(Q^{-1}(1))$.
+
+Key unstated prerequisites needed before this node is ready for formalization:
+
+- revenue curves of distributions with atoms and regularity as concavity of the revenue curve
+- the ex ante relaxation as an upper bound on the revenue of any Bayesian incentive-compatible single-item auction
+- the functions $V$ and $Q$, the root of $Q(p)=1$, and the evaluation of the resulting constant
+- triangular revenue-curve distributions and their pricing revenue
+
+## Depends on
+
+- [Optimal auctions for regular distributions](../optimal-auctions-and-virtual-valuations/remaining-clauses-of-optimal-auctions-for-regular-distributi.md)
+
+## Proof depends on
+
+- [Optimal auctions for regular distributions](../optimal-auctions-and-virtual-valuations/remaining-clauses-of-optimal-auctions-for-regular-distributi.md)
+
+## Sources
+
+- Saeed Alaei, Jason Hartline, Rad Niazadeh, Emmanouil Pountourakis and Yang Yuan, "Optimal auctions vs. anonymous pricing", Games and Economic Behavior 118, 2019, pp. 494–510, [https://doi.org/10.1016/j.geb.2018.08.003](https://doi.org/10.1016/j.geb.2018.08.003) (main results, stated in the abstract).
+- Saeed Alaei, Jason Hartline, Rad Niazadeh, Emmanouil Pountourakis and Yang Yuan, "Optimal auctions vs. anonymous pricing", preprint, [https://arxiv.org/abs/1507.02615v1](https://arxiv.org/abs/1507.02615v1) ( Theorem 1.1, Section 2 for revenue curves, anonymous pricing and the ex ante relaxation, Section 3 with Lemma 3.1, Lemma 4.1, Section 5 for irregular distributions, Theorem 6.1).

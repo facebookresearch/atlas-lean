@@ -26,6 +26,8 @@ A bimatrix game is a two-player game given by a payoff matrix for each player. T
 - [Correctness of support enumeration for bimatrix games](correctness-of-support-enumeration-for-bimatrix-games.md)
 - [Abstract labeled-vertex graph for complementary pivoting](abstract-labeled-vertex-graph-for-complementary-pivoting.md)
 - [Classification of Nash equilibria of 2×2 games](equilibria-of-two-by-two-games.md)
+- [Goldberg–Papadimitriou–Savani: Lemke–Howson solutions are PSPACE-complete](lemke-howson-solutions-are-pspace-complete.md)
+- [Savani–von Stengel: Lemke–Howson paths can be exponentially long](savani-von-stengel-exponential-lemke-howson.md)
 
 ## Related topics
 

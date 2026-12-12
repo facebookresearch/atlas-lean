@@ -49,6 +49,7 @@ For finite zero-sum matrix games, optimal strategies form a Nash equilibrium, an
 ## Subgame-perfect equilibria of perfect-information games with chance nodes
 
 - [Existence of a pure subgame-perfect equilibrium with chance nodes](exists-is-subgame-perfect.md)
+- [Condon: simple stochastic games are in NP ∩ coNP](condon-simple-stochastic-games.md)
 
 ## Related topics
 
