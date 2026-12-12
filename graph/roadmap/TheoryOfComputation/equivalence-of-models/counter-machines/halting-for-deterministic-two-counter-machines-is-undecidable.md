@@ -1,6 +1,6 @@
 # Halting for deterministic two-counter machines is undecidable
 
-A deterministic two-counter Minsky machine has a finite set of control states with an initial state and a halting sink state, and two counters ranging over $\mathbb{N}$. From every nonhalting state, it either has one transition that increments one counter, or two transitions that respectively decrement a positive counter and test that the counter is zero. Started in the initial state with both counters equal to $0$, it has a unique run. There is no algorithm that decides whether this run reaches the halting state.
+A deterministic two-counter Minsky machine has a finite set of control states with an initial state and a halting sink state, and two counters ranging over $\mathbb{N}$. From every nonhalting state, it either has one transition that increments one counter, or two transitions that respectively decrement a positive counter and test that the counter is zero. Started in the initial state with both counters equal to $0$, it has a unique run. There is no algorithm that, given such a machine, decides whether this run reaches the halting state.
 
 ## Depends on
 
