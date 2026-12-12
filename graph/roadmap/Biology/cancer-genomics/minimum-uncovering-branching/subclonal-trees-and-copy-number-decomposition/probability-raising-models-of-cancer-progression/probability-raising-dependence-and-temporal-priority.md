@@ -35,8 +35,8 @@ Thus, on this nondegenerate positively dependent domain, the direction with the 
 The source's claims beyond the statement above.
 
 - The [probability-raising ratio](../../../../../Probability/foundations/conditioning-on-an-event/raising-ratio.md) is the quotient used in the displayed comparison. The strict outside-mass assumptions exclude totalized division by zero.
-- Proposition 1 says that probability raising is equivalent to positive dependence. A separate formalized theorem proves this equivalence when the conditioning event has probability strictly between zero and one.
-- Proposition 2 says probability raising is mutual. A separate formalized theorem proves the symmetry when both measurable events have probabilities strictly between zero and one, including containment cases.
+- Proposition 1 says that probability raising is equivalent to positive dependence. For a conditioning event whose probability is strictly between zero and one, the equivalence holds without an interior-support assumption on the other event.
+- Proposition 2 says probability raising is mutual. When both measurable events have probabilities strictly between zero and one, probability raising is symmetric, including containment cases.
 - Proposition 3 states that, given probability raising, one event “raises the probability of [the other] more … if and only if [it] is observed more frequently.” The source then says: “if we measure the timing of an event by the rate of its occurrence … this notion of PR subsumes the same notion of temporal priority induced by a tree.” This frequency-as-time interpretation is not part of the theorem above.
 - The source defines a prima facie cause by combining probability raising with greater frequency and notes that probability raising alone does not exclude spurious causes or common ancestors.
 
