@@ -52,15 +52,12 @@ private theorem coeff_pointedParts_succ (N n : ℕ) :
   split_ifs <;> simp
 
 private theorem mul_inverse {P : PowerSeries ℚ} (h : P.constantCoeff = 1) : P * P⁻¹ = 1 := by
-  rw [mul_comm]
-  apply PowerSeries.inv_mul_cancel
-  simp [h]
+  exact PowerSeries.mul_inv_cancel P (by simp [h])
 
 private theorem inverse_of_product {P Q : PowerSeries ℚ} (h : P.constantCoeff = 1)
     (hPQ : P * Q = 1) : P⁻¹ = Q := by
-  calc
-    P⁻¹ = P⁻¹ * (P * Q) := by rw [hPQ, mul_one]
-    _ = Q := by rw [← mul_assoc, mul_comm P⁻¹ P, mul_inverse h, one_mul]
+  apply (PowerSeries.inv_eq_iff_mul_eq_one (by simp [h])).2
+  rw [mul_comm Q P, hPQ]
 
 private theorem coeff_parts_mul (N n : ℕ) (P : PowerSeries ℚ) :
     coeff (n + 1) (parts N * P) = ∑ i ∈ range (min (n + 1) N), coeff (n - i) P := by
@@ -253,13 +250,17 @@ private theorem one_mod_succ_iff {k n : ℕ} (hk : 1 < k) :
   · rw [Nat.mod_eq_of_lt (by omega : n % k + 1 < k)]
     omega
 
+/-- The signed series `(1 + parts N)⁻¹` equals `(1 - X) * multiples (N + 1)`. -/
+private theorem inv_one_add_parts (N : ℕ) :
+    (1 + parts N)⁻¹ = (1 - X) * multiples (N + 1) := by
+  apply inverse_of_product (by simp [coeff_zero_parts])
+  rw [← mul_assoc, mul_comm (1 + parts N) (1 - X), prefix_product,
+    one_sub_X_pow_mul_multiples (Nat.succ_pos N)]
+
 private theorem coeff_signed_linear {N n : ℕ} (hN : 0 < N) (hn : 0 < n) :
     coeff n ((1 + parts N)⁻¹) = if n % (N + 1) = 0 then 1 else
       if n % (N + 1) = 1 then -1 else 0 := by
-  have h : (1 + parts N) * ((1 - X) * multiples (N + 1)) = 1 := by
-    rw [← mul_assoc, mul_comm (1 + parts N), prefix_product,
-      one_sub_X_pow_mul_multiples (Nat.succ_pos N)]
-  rw [inverse_of_product (by simp [coeff_zero_parts]) h]
+  rw [inv_one_add_parts]
   obtain ⟨i, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn.ne'
   change coeff (i + 1) ((1 - X) * multiples (N + 1)) = _
   rw [sub_mul, one_mul, map_sub, coeff_succ_X_mul]
@@ -291,17 +292,13 @@ private theorem pointed_prefix_product (N : ℕ) :
 private theorem coeff_signed_circular {N n : ℕ} (hn : 0 < n) :
     coeff n (pointedParts N * (1 + parts N)⁻¹) =
       if n % (N + 1) = 0 then -(N : ℚ) else 1 := by
-  have hm := one_sub_X_pow_mul_multiples (k := N + 1) (Nat.succ_pos N)
-  have hp : (1 + parts N) * ((1 - X) * multiples (N + 1)) = 1 := by
-    rw [← mul_assoc, mul_comm (1 + parts N), prefix_product, hm]
   have h₁ : (1 + parts N) * multiples (N + 1) = multiples 1 := by
-    have hleft : (1 - X) * ((1 + parts N) * multiples (N + 1)) = 1 := by
-      rw [← mul_assoc, prefix_product, hm]
     have hright : (1 - X) * multiples 1 = 1 := by
       simpa using one_sub_X_pow_mul_multiples (k := 1) Nat.one_pos
-    have hc : (1 - (X : PowerSeries ℚ)).constantCoeff = 1 := by simp
-    exact (inverse_of_product hc hleft).symm.trans (inverse_of_product hc hright)
-  rw [inverse_of_product (by simp [coeff_zero_parts]) hp, ← mul_assoc,
+    apply (IsUnit.of_mul_eq_one _ hright).mul_left_cancel
+    rw [hright, mul_left_comm (1 - X) (1 + parts N), ← inv_one_add_parts,
+      mul_inverse (by simp [coeff_zero_parts])]
+  rw [inv_one_add_parts, ← mul_assoc,
     mul_comm (pointedParts N) (1 - X), pointed_prefix_product, sub_mul, map_sub, mul_assoc X, h₁,
     mul_assoc (C _), coeff_C_mul, coeff_X_pow_mul']
   have hX : coeff n (X * multiples 1) = 1 := by
