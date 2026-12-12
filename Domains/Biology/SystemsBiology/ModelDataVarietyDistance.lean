@@ -186,7 +186,9 @@ theorem squaredDistance_zero_of_inter (M : SteadyStateModel k n m r) (σ : Fin m
     M.squaredDistance σ b = 0 := by
   obtain ⟨z, hz, hb⟩ := h
   change z ∘ Sum.inr = b at hb
-  have hzero : residualSq σ b (z ∘ Sum.inr) = 0 := by simp [hb, residualSq]
+  have hzero : residualSq σ b (z ∘ Sum.inr) = 0 := by
+    rw [hb]
+    simp [residualSq]
   rw [M.squaredDistance_eq_of_isMinOn σ b hz ?_, hzero, WithTop.coe_zero]
   refine isMinOn_iff.mpr fun w _ ↦ ?_
   rw [hzero, ← scaled_dist_sq]

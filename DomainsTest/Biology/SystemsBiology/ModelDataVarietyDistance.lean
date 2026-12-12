@@ -56,7 +56,7 @@ example : ∃ M : SteadyStateModel 1 1 1 1, M.modelVariety = ∅ ∧
     apply Set.eq_empty_iff_forall_notMem.mpr
     intro z hz
     have h := hz.1 (0 : Fin 1)
-    simpa [M] using h
+    simp [M] at h
   have hinf := (M.squaredDistance_eq_top_iff noiseScale (fun _ ↦ 5)).mpr hempty
   refine ⟨M, hempty, hinf, ?_⟩
   rw [positive_score, hinf]
