@@ -38,5 +38,5 @@
 - [Parallel Repetition Count](parallel-repetition-count.md)
 - [Parallel Repetition Threshold](parallel-repetition-threshold.md)
 
-- [Quantum PCP conjecture](quantum-pcp-conjecture.md)
+- [The quantum PCP conjecture](quantum-pcp/README.md)
 - [The NLTS Theorem: Low-Energy States of Code Hamiltonians](no-low-energy-trivial-states/README.md)

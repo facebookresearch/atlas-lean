@@ -16,7 +16,7 @@
 - [Product Basis Vector](product-basis-vector.md)
 - [Product Basis Mass](product-basis-mass.md)
 - [Output distributions of shallow circuits do not concentrate on two distant sets](shallow-circuits-produce-well-spread-distributions.md)
-- [The quantum PCP conjecture together with NP different from QMA implies NLTS](quantum-pcp-and-qma-not-np-imply-nlts.md)
+- [Constant-gap QMA-hardness under classical polynomial-time reductions implies NLTS if NP differs from QMA](quantum-pcp-and-qma-not-np-imply-nlts.md)
 - [Anshu-Nirkhe: circuit lower bounds for low-energy states of code Hamiltonians](circuit-lower-bounds-for-low-error-states.md)
 - [Eldar-Harrow: local Hamiltonians with no low-error trivial states](local-hamiltonians-with-no-low-error-trivial-states.md)
 - [NLTS theorem (Anshu-Breuckmann-Nirkhe)](nlts-hamiltonians-from-good-quantum-codes.md)
