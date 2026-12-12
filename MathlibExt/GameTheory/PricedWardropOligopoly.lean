@@ -152,6 +152,7 @@ section Model
 variable {ι σ : Type*} [Fintype ι]
 
 -- The profit of provider `s`: the payments `x i * p i` on the links `i` it owns.
+@[nolint docBlame]
 noncomputable def oligopolyProfit [DecidableEq σ] (owner : ι → σ) (s : σ) (p x : ι → ℝ) : ℝ :=
   ∑ i ∈ univ.filter (fun i => owner i = s), x i * p i
 
@@ -159,6 +160,7 @@ noncomputable def oligopolyProfit [DecidableEq σ] (owner : ι → σ) (s : σ) 
 -- `x` form a priced Wardrop equilibrium at the prices `p`, and no provider `s` earns more at any
 -- priced Wardrop equilibrium `x'` after changing the prices of its own links, the other prices
 -- staying fixed (a price change outside `[0, ∞)` admits no priced Wardrop equilibrium).
+@[nolint docBlame]
 def IsOligopolyEquilibrium [DecidableEq σ] (owner : ι → σ) (ℓ : ι → ℝ → ℝ) (d R : ℝ)
     (p x : ι → ℝ) : Prop :=
   IsPricedWardrop ℓ p d R x ∧
@@ -1380,15 +1382,18 @@ section Tight
 
 -- The latencies of Acemoglu–Ozdaglar's Example 5.2 on `n` links: zero on the link `0` and
 -- `(3/2) (n - 1) t` on each other link.
+@[nolint docBlame]
 noncomputable def tightLatency (n : ℕ) (i : Fin n) (t : ℝ) : ℝ :=
   if (i : ℕ) = 0 then 0 else 3 / 2 * ((n : ℝ) - 1) * t
 
 -- The equilibrium prices of Example 5.2: `1` on the link `0` and `1/2` on each other link.
+@[nolint docBlame]
 noncomputable def tightPrice (n : ℕ) (i : Fin n) : ℝ :=
   if (i : ℕ) = 0 then 1 else 1 / 2
 
 -- The equilibrium flows of Example 5.2: `2/3` on the link `0` and `1 / (3 (n - 1))` on each
 -- other link.
+@[nolint docBlame]
 noncomputable def tightFlow (n : ℕ) (i : Fin n) : ℝ :=
   if (i : ℕ) = 0 then 2 / 3 else 1 / (3 * ((n : ℝ) - 1))
 
