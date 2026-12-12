@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.NumberTheory.ReverseMinkowski.Defs
+import MathlibExt.NumberTheory.ReverseMinkowski.LatticeDet
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.Data.Int.Order.Units
@@ -176,75 +177,9 @@ private theorem mem_span_wedge (L : Submodule ℤ E) {ι : Type*} [LinearOrder �
   rw [← hr, ← Submodule.map_span, ← wedgeLin_ιMulti L k v]
   exact Submodule.mem_map_of_mem ((e.exteriorPower k).mem_span _)
 
-/-- The Gram determinant of a basis of a `ℤ`-module does not depend on the basis. -/
-private theorem det_gram_basis_eq (L : Submodule ℤ E) {ι ι' : Type*} [Fintype ι] [Fintype ι']
-    [DecidableEq ι] [DecidableEq ι'] (b : Basis ι ℤ L) (b' : Basis ι' ℤ L) :
-    (Matrix.gram ℝ (fun i ↦ (b' i : E))).det = (Matrix.gram ℝ (fun i ↦ (b i : E))).det := by
-  set σ : ι' ≃ ι := b'.indexEquiv b
-  set c := b'.reindex σ with hc_def
-  have hc : (Matrix.gram ℝ (fun i ↦ (b' i : E))).det = (Matrix.gram ℝ (fun i ↦ (c i : E))).det := by
-    have : (fun i ↦ (c i : E)) = (fun i ↦ (b' i : E)) ∘ σ.symm := by
-      funext i
-      simp [hc_def]
-    rw [this, ← Matrix.submatrix_gram, Matrix.det_submatrix_equiv_self]
-  rw [hc]
-  set P := b.toMatrix c with hP_def
-  have hcomb : ∀ j, (c j : E) = ∑ i, (P i j : ℝ) • (b i : E) := by
-    intro j
-    have h := congrArg L.subtype (b.sum_repr (c j))
-    simp only [map_sum, map_zsmul, Submodule.subtype_apply] at h
-    rw [← h]
-    refine Finset.sum_congr rfl fun i _ ↦ ?_
-    rw [hP_def, Basis.toMatrix_apply, Int.cast_smul_eq_zsmul]
-  have hgram : Matrix.gram ℝ (fun i ↦ (c i : E)) =
-      Matrix.transpose (P.map fun x ↦ (x : ℝ)) * Matrix.gram ℝ (fun i ↦ (b i : E)) *
-        P.map fun x ↦ (x : ℝ) := by
-    ext i j
-    simp only [Matrix.gram_apply, hcomb, sum_inner, inner_sum, real_inner_smul_left,
-      real_inner_smul_right, Matrix.mul_apply, Matrix.transpose_apply, Matrix.map_apply,
-      Finset.sum_mul]
-    refine Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ ?_
-    ring
-  have hunit : (P.det : ℝ) ^ 2 = 1 := by
-    have := b.invertibleToMatrix c
-    have h2 := Int.isUnit_sq (Matrix.isUnit_det_of_invertible P)
-    exact_mod_cast h2
-  rw [hgram, Matrix.det_mul, Matrix.det_mul, Matrix.det_transpose, ← Int.cast_det]
-  linear_combination (Matrix.gram ℝ (fun i ↦ (b i : E))).det * hunit
-
 end LinearAlgebra
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
-
-/-- The determinant of a lattice computed from any of its bases. -/
-private theorem latticeDet_eq_of_basis' (L : Submodule ℤ E) [DiscreteTopology L] {ι : Type*}
-    [Fintype ι] [DecidableEq ι] (b : Basis ι ℤ L) :
-    latticeDet L = √(Matrix.gram ℝ (fun i ↦ (b i : E))).det := by
-  rw [latticeDet_eq_sqrt_det_gram, det_gram_basis_eq L b (finBasis ℤ L)]
-
-/-- The rank-one lattice `ℤ y` has determinant `‖y‖`. -/
-private theorem latticeDet_span_unit {y : E} (hy : y ≠ 0)
-    [DiscreteTopology (Submodule.span ℤ (Set.range fun _ : Unit ↦ y))] :
-    latticeDet (Submodule.span ℤ (Set.range fun _ : Unit ↦ y)) = ‖y‖ := by
-  have hli : LinearIndependent ℤ (fun _ : Unit ↦ y) :=
-    LinearIndependent.restrict_scalars' ℤ ((linearIndependent_unique_iff (R := ℝ)).mpr hy)
-  rw [latticeDet_eq_of_basis' _ (Basis.span hli)]
-  simp [Basis.span_apply, Matrix.det_unique, Matrix.gram_apply]
-
-/-- A `ℤ`-basis of a discrete `ℤ`-submodule is linearly independent over `ℝ`. -/
-private theorem linearIndependent_real_of_basis (L : Submodule ℤ E) [DiscreteTopology L]
-    {ι : Type*} [Finite ι] (b : Basis ι ℤ L) :
-    LinearIndependent ℝ (fun i ↦ (b i : E)) := by
-  have := Fintype.ofFinite ι
-  have hspan : Submodule.span ℤ (Set.range fun i ↦ (b i : E)) = L := by
-    have h := congrArg (Submodule.map L.subtype) b.span_eq
-    rw [Submodule.map_span, ← Set.range_comp, Submodule.map_top, Submodule.range_subtype] at h
-    exact h
-  have hd : DiscreteTopology (Submodule.span ℤ (Set.range fun i ↦ (b i : E))) := by
-    rw [hspan]
-    infer_instance
-  rw [linearIndependent_iff_card_eq_finrank_span, Real.finrank_eq_int_finrank_of_discrete hd,
-    Set.finrank, hspan, finrank_eq_card_basis b]
 
 /-- For each `k`, the Gram determinants at most `D²` of `k`-tuples of vectors of a discrete
 `ℤ`-submodule `L` form a finite set. -/
@@ -345,11 +280,10 @@ theorem one_le_norm_of_isStable {L : Submodule ℤ E} (hL : IsStable L) {y : E} 
     by_contra h
     have h0 : latticeDet L = 0 := by simp [latticeDet, h]
     exact zero_ne_one (h0.symm.trans hL.1)
-  have hle : Submodule.span ℤ (Set.range fun _ : Unit ↦ y) ≤ L :=
-    Submodule.span_le.mpr (by rintro _ ⟨_, rfl⟩; exact hyL)
+  have hle : Submodule.span ℤ {y} ≤ L := (Submodule.span_singleton_le_iff_mem y L).2 hyL
   have := discreteTopology_of_le hle
   have h := hL.2 _ hle
-  rwa [latticeDet_span_unit hy] at h
+  rwa [latticeDet_span_singleton hy] at h
 
 end MathlibExt.GeometryOfNumbers
 

@@ -9,6 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.NumberTheory.ReverseMinkowski.DetFinite
+import MathlibExt.NumberTheory.ReverseMinkowski.GaussianWeight
+import MathlibExt.NumberTheory.ReverseMinkowski.LatticeDet
 import MathlibExt.NumberTheory.ReverseMinkowski.LatticeMass
 import MathlibExt.NumberTheory.ReverseMinkowski.Voronoi
 
@@ -37,12 +39,32 @@ example (L : Submodule ℤ E) [DiscreteTopology L] (D : ℝ) :
     ((fun L' : Submodule ℤ E ↦ latticeDet L') '' {L' | L' ≤ L ∧ latticeDet L' ≤ D}).Finite :=
   finite_latticeDet_le L D
 
+-- The lattice spanned by one nonzero vector has determinant its norm.
+example {y : E} (hy : y ≠ 0) [DiscreteTopology (Submodule.span ℤ {y})] :
+    latticeDet (Submodule.span ℤ {y}) = ‖y‖ :=
+  latticeDet_span_singleton hy
+
+-- The polar body of a set in a ball contains a ball.
+example {K : Set E} (hK : K ⊆ Metric.closedBall 0 2) : Metric.ball (0 : E) 2⁻¹ ⊆ innerPolar K :=
+  ball_subset_innerPolar two_pos hK
+
 -- Nonzero vectors of a stable lattice have norm at least one.
 example {L : Submodule ℤ E} (hL : IsStable L) {y : E} (hyL : y ∈ L) (hy : y ≠ 0) :
     1 ≤ ‖y‖ :=
   one_le_norm_of_isStable hL hyL hy
 
 variable [MeasurableSpace E] [BorelSpace E]
+
+-- For `s > 0` the Gaussian measure is a probability measure.
+example {s : ℝ} (hs : 0 < s) : gaussMass s (Set.univ : Set E) = 1 :=
+  gaussMass_univ hs
+
+example {s : ℝ} (hs : 0 < s) (S : Set E) : 0 ≤ gaussMass s S ∧ gaussMass s S ≤ 1 :=
+  ⟨gaussMass_nonneg hs S, gaussMass_le_one hs S⟩
+
+-- The Gaussian weight has integral `sⁿ`.
+example {s : ℝ} (hs : 0 < s) : ∫ x : E, gaussWeight s x = s ^ finrank ℝ E :=
+  integral_gaussWeight hs
 
 -- The Chung–Dadush–Liu–Peikert bound.
 example (L : Submodule ℤ E) {s : ℝ} (hs : 0 < s) :

@@ -282,19 +282,6 @@ theorem volume_voronoiCell_eq_latticeDet (L : Submodule ℤ E) [DiscreteTopology
 
 /-! ### The Gaussian measure -/
 
-omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
-private lemma continuous_gaussWeight (s : ℝ) : Continuous (gaussWeight s : E → ℝ) := by
-  unfold gaussWeight
-  fun_prop
-
-omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
-private lemma gaussWeight_le_of_norm_le (s : ℝ) {x y : E} (h : ‖x‖ ≤ ‖y‖) :
-    gaussWeight s y ≤ gaussWeight s x := by
-  unfold gaussWeight
-  refine Real.exp_le_exp.2 (div_le_div_of_nonneg_right ?_ (sq_nonneg s))
-  have hsq : ‖x‖ ^ 2 ≤ ‖y‖ ^ 2 := pow_le_pow_left₀ (norm_nonneg _) h 2
-  nlinarith [Real.pi_pos]
-
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 private lemma two_mul_gaussWeight_le (s : ℝ) (y t : E) :
     2 * (gaussWeight s y * gaussWeight s t) ≤ gaussWeight s (y + t) + gaussWeight s (y - t) := by
@@ -316,27 +303,6 @@ private lemma two_mul_gaussWeight_le (s : ℝ) (y t : E) :
   have hp := mul_nonneg (mul_pos (Real.exp_pos (-π * ‖y‖ ^ 2 / s ^ 2))
     (Real.exp_pos (-π * ‖t‖ ^ 2 / s ^ 2))).le (sub_nonneg.2 hc)
   nlinarith [hp]
-
-private lemma integral_gaussWeight {s : ℝ} (hs : 0 < s) :
-    ∫ x : E, gaussWeight s x = s ^ finrank ℝ E := by
-  have hb : 0 < π / s ^ 2 := by positivity
-  have hfun : (fun x : E => gaussWeight s x) = fun x : E => rexp (-(π / s ^ 2) * ‖x‖ ^ 2) := by
-    funext x
-    unfold gaussWeight
-    congr 1
-    ring
-  rw [hfun, GaussianFourier.integral_rexp_neg_mul_sq_norm hb]
-  have h : π / (π / s ^ 2) = s ^ 2 := by
-    have := Real.pi_pos.ne'
-    have := hs.ne'
-    field_simp
-  rw [h, ← Real.rpow_two, ← Real.rpow_mul hs.le, ← Real.rpow_natCast]
-  congr 1
-  ring
-
-private lemma integrable_gaussWeight {s : ℝ} (hs : 0 < s) :
-    Integrable (fun x : E => gaussWeight s x) :=
-  Integrable.of_integral_ne_zero (by rw [integral_gaussWeight hs]; positivity)
 
 /-- The density of the Gaussian measure with parameter `s`. -/
 private noncomputable def gDens (s : ℝ) (x : E) : ℝ≥0∞ :=
@@ -365,14 +331,8 @@ private lemma gaussMass_eq_toReal {s : ℝ} (hs : 0 < s) (S : Set E) :
       mul_nonneg (inv_nonneg.2 (pow_nonneg hs.le _)) (gaussWeight_nonneg s x)
   · exact (continuous_const.mul (continuous_gaussWeight s)).aestronglyMeasurable
 
-private lemma gMeas_univ {s : ℝ} (hs : 0 < s) : gMeas s (Set.univ : Set E) = 1 := by
-  rw [gMeas_apply, Measure.restrict_univ]
-  unfold gDens
-  rw [← ofReal_integral_eq_lintegral_ofReal ((integrable_gaussWeight hs).const_mul _)
-    (Filter.Eventually.of_forall fun x =>
-      mul_nonneg (inv_nonneg.2 (pow_nonneg hs.le _)) (gaussWeight_nonneg s x)),
-    integral_const_mul, integral_gaussWeight hs, inv_mul_cancel₀ (pow_ne_zero _ hs.ne'),
-    ENNReal.ofReal_one]
+private lemma gMeas_univ {s : ℝ} (hs : 0 < s) : gMeas s (Set.univ : Set E) = 1 :=
+  (ENNReal.toReal_eq_one_iff _).1 ((gaussMass_eq_toReal hs _).symm.trans (gaussMass_univ hs))
 
 private lemma gMeas_ne_top {s : ℝ} (hs : 0 < s) (S : Set E) : gMeas s S ≠ ⊤ :=
   ne_top_of_le_ne_top (by rw [gMeas_univ hs]; exact ENNReal.one_ne_top)

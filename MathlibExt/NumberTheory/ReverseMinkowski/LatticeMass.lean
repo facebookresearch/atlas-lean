@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.NumberTheory.ReverseMinkowski.Defs
+public import MathlibExt.NumberTheory.ReverseMinkowski.GaussianWeight
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 import MathlibExt.ComputerScience.ShiftedGaussianMass
 import MathlibExt.NumberTheory.ReverseMinkowski.Sublattice
@@ -55,35 +55,6 @@ open scoped RealInnerProductSpace
 section Norm
 
 variable {E : Type*} [NormedAddCommGroup E]
-
-/-! ### The Gaussian weight -/
-
-/-- The Gaussian weight is positive. -/
-theorem gaussWeight_pos (s : ℝ) (x : E) : 0 < gaussWeight s x :=
-  Real.exp_pos _
-
-/-- The Gaussian weight is nonnegative. -/
-theorem gaussWeight_nonneg (s : ℝ) (x : E) : 0 ≤ gaussWeight s x :=
-  (gaussWeight_pos s x).le
-
-/-- The Gaussian weight of the origin is `1`. -/
-@[simp]
-theorem gaussWeight_zero (s : ℝ) : gaussWeight s (0 : E) = 1 := by
-  simp [gaussWeight]
-
-/-- The Gaussian weight is monotone in the parameter: if `0 < s ≤ s'`, then
-`gaussWeight s x ≤ gaussWeight s' x`. -/
-theorem gaussWeight_le_gaussWeight_of_le {s s' : ℝ} (hs : 0 < s) (hss' : s ≤ s') (x : E) :
-    gaussWeight s x ≤ gaussWeight s' x := by
-  unfold gaussWeight
-  apply Real.exp_le_exp.mpr
-  have h1 : 0 ≤ π * ‖x‖ ^ 2 := by positivity
-  have h2 : s ^ 2 ≤ s' ^ 2 := pow_le_pow_left₀ hs.le hss' 2
-  have h3 : π * ‖x‖ ^ 2 / s' ^ 2 ≤ π * ‖x‖ ^ 2 / s ^ 2 :=
-    div_le_div_of_nonneg_left h1 (by positivity) h2
-  have h4 : ∀ t : ℝ, -π * ‖x‖ ^ 2 / t = -(π * ‖x‖ ^ 2 / t) := fun t => by ring
-  rw [h4, h4]
-  exact neg_le_neg h3
 
 /-! ### Basic properties of the lattice mass -/
 
