@@ -271,11 +271,18 @@ theorem_wanted Params.eventually_le_one {d : ℕ} (p : Params d)
     ∃ t₁ : ℝ, 0 ≤ t₁ ∧ ∀ᵐ t ∂volume.restrict (Set.Ioi t₁),
       ∀ᵐ z ∂volume.restrict p.Ω, u t z ≤ 1
 
-/-- **The totals stay in the trapezoid.** For a weak solution whose initial totals satisfy
-`0 ≤ U(0) ≤ |Ω|` and `0 ≤ V(0) < ∞`, the pair of totals `(U(t), V(t))` lies in the trapezoid
-`Σ = {(U, V) : 0 ≤ U ≤ |Ω|, 0 ≤ V ≤ V_up - (η/γ) U}` at almost every time, with
-`V_up = (η + 1 + γδ/η)|Ω|/γ`; so neither the viral load nor the immune response blows up,
-despite the nonlocal feedback.
+/-- **The totals stay in the trapezoid.** For a weak solution started from `0 ≤ u₀ ≤ 1` and
+`v₀ ≥ 0` whose initial totals already lie in the trapezoid
+`Σ = {(U, V) : 0 ≤ U ≤ |Ω|, 0 ≤ V ≤ V_up - (η/γ) U}`, with
+`V_up = (η + 1 + γδ/η)|Ω|/γ`, the pair of totals `(U(t), V(t))` lies in `Σ` at almost every
+time; so neither the viral load nor the immune response blows up, despite the nonlocal
+feedback.
+
+The source states this for any initial totals with `0 ≤ U(0) ≤ |Ω|` and `0 ≤ V(0) < ∞`, but
+with a trapezoid that depends on the data: its proof bounds `Φ = ηU + γV` by
+`max {Φ(0), γ V_up}`, which is `γ V_up` only when the totals start in `Σ`. For an initial `V(0)`
+above `V_up` the totals leave this fixed `Σ` at once, by the continuity of `V`. Hence the
+hypothesis here.
 
 Source: Cordula Reisch and Dirk Langemann, "Longterm existence of solutions of a reaction
 diffusion system with non-local terms modeling an immune response — an interpretation-orientated
@@ -291,9 +298,11 @@ theorem_wanted Params.totals_mem_trapezoid {d : ℕ} (p : Params d) (T : ℝ) (h
     ∀ᵐ t ∂volume.restrict (Set.Ioo 0 T),
       (p.totalVirus (u t), p.totalCells (v t)) ∈ p.trapezoid
 
-/-- **The immune response stays bounded in the mean square.** For such a solution on every time
-interval the `L²` norm of the T-cell density over the domain is bounded by one constant,
-uniformly in time.
+/-- **The immune response stays bounded in the mean square.** For a solution on every time
+interval started from `0 ≤ u₀ ≤ 1` and `v₀ ≥ 0`, the `L²` norm of the T-cell density over the
+domain is bounded by one constant, uniformly in time. Nothing is assumed of the initial totals:
+`u₀ ≤ 1` already bounds `U(0)` by `|Ω|`, and the energy estimate needs only the resulting `L¹`
+bound on `v`.
 
 Source: Cordula Reisch and Dirk Langemann, "Longterm existence of solutions of a reaction
 diffusion system with non-local terms modeling an immune response — an interpretation-orientated
@@ -304,15 +313,14 @@ theorem_wanted Params.exists_l2_bound {d : ℕ} (p : Params d)
     (u₀ v₀ : Point d → ℝ) (u v : ℝ → Point d → ℝ) (gu gv : ℝ → Point d → Point d)
     (hsol : ∀ T : ℝ, 0 < T → p.IsWeakSolution T u₀ v₀ u v gu gv)
     (hu₀ : ∀ᵐ z ∂volume.restrict p.Ω, u₀ z ∈ Set.Icc (0 : ℝ) 1)
-    (hv₀ : ∀ᵐ z ∂volume.restrict p.Ω, 0 ≤ v₀ z)
-    (hstart : (p.totalVirus u₀, p.totalCells v₀) ∈ p.trapezoid) :
+    (hv₀ : ∀ᵐ z ∂volume.restrict p.Ω, 0 ≤ v₀ z) :
     ∃ C : ℝ, ∀ᵐ t ∂volume.restrict (Set.Ioi (0 : ℝ)), ∫ z in p.Ω, v t z ^ 2 ≤ C
 
-/-- **The immune response stays bounded pointwise.** For such a solution on every time interval,
-whose initial T-cell density is also essentially bounded, the T-cell density is bounded by one
-finite `v_max` at almost every time and almost every point. With the bound on the virus this is
-what the source's local existence theorem needs of a solution to continue, so nothing blows
-up.
+/-- **The immune response stays bounded pointwise.** For a solution on every time interval
+started from `0 ≤ u₀ ≤ 1` and a nonnegative, essentially bounded `v₀`, the T-cell density is
+bounded by one finite `v_max` at almost every time and almost every point. With the bound on
+the virus this is what the source's local existence theorem needs of a solution to continue, so
+nothing blows up. Nothing is assumed of the initial totals, for the reason above.
 
 Source: Cordula Reisch and Dirk Langemann, "Longterm existence of solutions of a reaction
 diffusion system with non-local terms modeling an immune response — an interpretation-orientated
@@ -324,8 +332,7 @@ theorem_wanted Params.exists_linfty_bound {d : ℕ} (p : Params d)
     (hsol : ∀ T : ℝ, 0 < T → p.IsWeakSolution T u₀ v₀ u v gu gv)
     (hu₀ : ∀ᵐ z ∂volume.restrict p.Ω, u₀ z ∈ Set.Icc (0 : ℝ) 1)
     (hv₀ : ∀ᵐ z ∂volume.restrict p.Ω, 0 ≤ v₀ z)
-    (hv₀bdd : ∃ C : ℝ, ∀ᵐ z ∂volume.restrict p.Ω, v₀ z ≤ C)
-    (hstart : (p.totalVirus u₀, p.totalCells v₀) ∈ p.trapezoid) :
+    (hv₀bdd : ∃ C : ℝ, ∀ᵐ z ∂volume.restrict p.Ω, v₀ z ≤ C) :
     ∃ vmax : ℝ, ∀ᵐ t ∂volume.restrict (Set.Ioi (0 : ℝ)), ∀ᵐ z ∂volume.restrict p.Ω,
       v t z ≤ vmax
 
