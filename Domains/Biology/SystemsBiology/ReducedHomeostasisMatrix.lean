@@ -255,7 +255,7 @@ theorem total_robustness_iff (k : ρ → ℝ) (x : Fin (n + 1) → ℝ) (hx : �
   exact C.exists_branch (k := fun _ => k) (M := Function.update M i) hx heq (by simp [M])
     (fun _ => contDiffAt_const) (fun j => by
       by_cases h : j = i
-      · subst j; simpa only [Function.update_self] using (contDiffAt_id (x := M i) (𝕜 := ℝ))
+      · subst j; simp only [Function.update_self]; exact contDiffAt_id
       · simp only [Function.update_of_ne h]; exact contDiffAt_const)
     i.val (by norm_num) ht hJ
 
