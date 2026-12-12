@@ -17,6 +17,7 @@ public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 public import MathlibExt.Analysis.Convex.HannerPolytope
 public import MathlibExt.Analysis.Convex.OriginSymmetric
 public import MathlibExt.Analysis.InnerProductSpace.PolarSet
+public import MathlibExt.Geometry.SymmetricMahlerVolume.AmbientSpace
 public import Batteries.Util.ProofWanted
 
 @[expose] public section
@@ -25,9 +26,6 @@ open MeasureTheory
 open scoped ENNReal
 
 namespace MathlibExt.Geometry.SymmetricMahlerVolumeWanted
-
-/-- Euclidean `n`-space. -/
-abbrev AmbientSpace (n : ℕ) := EuclideanSpace ℝ (Fin n)
 
 /-! The polar body of `K` with respect to the origin is the shared
 `MetaMathlibExt.polarSet K = {y | ∀ x ∈ K, ⟪x, y⟫_ℝ ≤ 1}`, and central symmetry about the

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/RegularSuborbitStabilizerOrderKourovka9Problem69Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f4a50b02ead222c23eafae6abea9ea8988dce52c852f9b206b9239d95761d944", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "7d2f0a3962e5103cdd894c5db0be1da0d8aa501d0ef5030e367fa28ff814bf81"}
-  ]
-}

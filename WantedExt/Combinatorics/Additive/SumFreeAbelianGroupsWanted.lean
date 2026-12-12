@@ -14,6 +14,7 @@ public import Mathlib.GroupTheory.Exponent
 public import Mathlib.GroupTheory.Rank
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import MathlibExt.Combinatorics.Additive.DistinctLinkGraph
+public import MathlibExt.Combinatorics.Additive.LargeSumFreeSets
 public import MathlibExt.Combinatorics.Additive.MaximalDistinctSumFreeSets
 public import MathlibExt.Combinatorics.SimpleGraph.MaximalIndependentSets
 public import MathlibExt.GroupTheory.FiniteAbelian.SubgroupCount
@@ -117,20 +118,6 @@ public theorem_wanted exists_distinct_sumFree_containers (δ : ℝ) (hδ : 0 < �
         (𝓕.ncard : ℝ) ≤ (2 : ℝ) ^ (δ * Fintype.card G) ∧
         ∀ F ∈ 𝓕, ∃ A B : Set G, F = A ∪ B ∧ IsSumFreeSet A ∧
           (B.ncard : ℝ) ≤ δ * Fintype.card G
-
-/-- **Green–Ruzsa structure lemma.** Let $G$ be a finite abelian group of type $\mathrm{I}(p)$ and
-let $k$ be a natural number with $p = 3k + 2$. If $A \subseteq G$ is sum-free and
-$|A| > \left(\frac{1}{3} + \frac{1}{3(p + 1)}\right)|G|$, then there is a group homomorphism
-$\psi : G \to \mathbb{Z}_p$ with $\psi(a) \in \{k + 1, \dots, 2k + 1\}$ for every $a \in A$,
-where $\mathbb{Z}_p$ is identified with $\{0, 1, \dots, p - 1\}$.
-
-Source: Nathanaël Hassler and Andrew Treglown, *Notes on Sum-Free Sets in Abelian Groups*,
-INTEGERS 26 (2026), Article A97, Lemma 2 (`integers-2026-A97-lem-2`). -/
-public theorem_wanted exists_addMonoidHom_zmod_of_large_sumFree {G : Type*} [AddCommGroup G]
-    [Fintype G] {p k : ℕ} (hG : IsTypeOneGroup G p) (hpk : p = 3 * k + 2) {A : Set G}
-    (hA : IsSumFreeSet A)
-    (hcard : ((1 : ℝ) / 3 + 1 / (3 * (p + 1))) * Fintype.card G < A.ncard) :
-    ∃ ψ : G →+ ZMod p, ∀ a ∈ A, (ψ a).val ∈ Finset.Icc (k + 1) (2 * k + 1)
 
 /-- **Random sum-free sets.** For a finite abelian group $G$ let $\mu(G)$ be the size of a
 largest sum-free subset of $G$. Let $(G_n)_{n \ge 0}$ be finite abelian groups with

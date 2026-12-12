@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "CSLibExt/Complexity/NPComplete/BicliqueEdgeCoverDefs.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "527d5223ba031f52a1ee4777a0e20b3dcdda4c677b308abfd184f70595d41ab4", "rationale": "Moved `BicliqueEdgeCoverInstance`, `WellFormed`, `BicliqueEdgeCoverFeasible`, `bicliqueEdgeCoverDec` from WantedExt/Complexity/NPComplete/BicliqueEdgeCoverWanted.lean, preserving their names and definitions. Also: add a module docstring naming the wanted module the definitions come from."}
-  ]
-}

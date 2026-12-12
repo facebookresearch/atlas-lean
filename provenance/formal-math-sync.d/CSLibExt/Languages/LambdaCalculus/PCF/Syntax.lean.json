@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "CSLibExt/Languages/LambdaCalculus/PCF/Syntax.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5c6d13107707fab1cc0a81bbef7a502624542ca037319afa4c1392f9abbb82c1", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #988). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "4c83296de343fedd9677e80158c1346cfd227a98d2efaa6a500081a840cc8510"}
-  ]
-}

@@ -19,7 +19,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib.Algebra.CharZero.Defs
-public import WantedExt.GroupTheory.StableSeriesShared
+public import MathlibExt.GroupTheory.StableSeriesShared
 
 @[expose] public section
 

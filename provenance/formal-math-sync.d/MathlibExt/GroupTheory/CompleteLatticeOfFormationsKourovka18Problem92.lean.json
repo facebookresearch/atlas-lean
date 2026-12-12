@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/GroupTheory/CompleteLatticeOfFormationsKourovka18Problem92.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ce69102c41bcd1225ffe49236fc925f9970ba89bc15fb6f13b738314177afd55", "rationale": "Move the formation lattice definitions and the statement of Kourovka Problem 18.92(b) from WantedExt/GroupTheory/CompleteLatticeOfFormationsKourovka18Problem92Wanted.lean when proving it, preserving their names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/GroupTheory/CompleteLatticeOfFormationsKourovka18Problem92Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Give the docstring of nonModularCompleteLatticeOfFormations_holds a neutral bold title naming the statement."}
-  ]
-}
