@@ -19,7 +19,7 @@ sets of firms, and a worker and a firm are matched when each proposed the other.
 
 ## Main definitions
 
-* `Market.IsSubgamePerfectEquilibrium`: a strategy profile of `Γ(P)` is a subgame-perfect Nash
+* `Market.IsProposeAcceptEquilibrium`: a strategy profile of `Γ(P)` is a subgame-perfect Nash
   equilibrium.
 
 ## Implementation notes
@@ -28,8 +28,10 @@ sets of firms, and a worker and a firm are matched when each proposed the other.
   profiles of the firms' proposals to proposals `Finset F`.
 * The outcome is the helper `proposeAcceptOutcome η ξ`, the matching in which `w` and `f` are
   matched exactly when `w ∈ η f` and `f ∈ ξ w η`.
-* Both stages have simultaneous moves, so `MathlibExt.GameTheory.IsSubgamePerfect`, for games of
-  perfect information, does not apply; the definition states the source's two conditions.
+* `MathlibExt.GameTheory.ExtensiveFormGame.IsSubgamePerfect`, for games with information sets,
+  needs finitely many actions at each information set and real payoffs; here `W` and `F` are
+  arbitrary types and agents rank sets of partners by strict orders, so the definition states the
+  source's two conditions.
 * Public helper: `proposeAcceptOutcome`.
 
 ## References
@@ -86,7 +88,7 @@ Echenique and J. Oviedo, *A theory of stability in many-to-many matching markets
 Economics 1 (2006), 233–273, Section 7 on pp. 248–249 (the published version, open access, the
 version read), which are stated there for finite sets of workers and firms with strict preferences
 over sets of partners. -/
-def Market.IsSubgamePerfectEquilibrium (m : Market W F) (η : F → Finset W)
+def Market.IsProposeAcceptEquilibrium (m : Market W F) (η : F → Finset W)
     (ξ : W → (F → Finset W) → Finset F) : Prop :=
   (∀ (ν : F → Finset W) (w : W) (A : Finset F), (∀ f ∈ A, w ∈ ν f) →
       (proposeAcceptOutcome ν ξ).firms w = A ∨

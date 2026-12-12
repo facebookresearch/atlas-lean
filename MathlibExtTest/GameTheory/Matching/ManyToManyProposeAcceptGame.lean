@@ -18,7 +18,9 @@ One worker and one firm, each preferring the other to no partner:
 
 * the profile in which the firm proposes the worker and the worker always proposes the firm is a
   subgame-perfect Nash equilibrium, whose outcome matches the two;
-* the profile in which the worker never proposes is not one: the worker would rather accept.
+* the profile in which the worker never proposes is not one: the worker would rather accept;
+* the profile in which the firm proposes nobody and the worker always proposes meets the workers'
+  condition, but not the firm's: the firm would rather propose the worker.
 -/
 
 open Finset MathlibExt.Order MathlibExt.GameTheory.ManyToManyMatching
@@ -58,9 +60,15 @@ example : (proposeAcceptOutcome η ξ).workers () = {()} ∧
     (proposeAcceptOutcome η ξ).firms () = {()} := by
   decide
 
-theorem isSubgamePerfectEquilibrium : market.IsSubgamePerfectEquilibrium η ξ := by
-  refine ⟨fun ν w A hA => weakly_preferred_of_subset _ A fun f hf =>
-    mem_filter.mpr ⟨mem_singleton.mpr rfl, hA f hf⟩, fun f A => ?_⟩
+-- The worker's strategy `ξ` meets the workers' condition at every profile.
+theorem worker_condition : ∀ (ν : Unit → Finset Unit) (w : Unit) (A : Finset Unit),
+    (∀ f ∈ A, w ∈ ν f) → (proposeAcceptOutcome ν ξ).firms w = A ∨
+      (market.prefW w).lt ((proposeAcceptOutcome ν ξ).firms w) A :=
+  fun _ _ A hA => weakly_preferred_of_subset _ A fun f hf =>
+    mem_filter.mpr ⟨mem_singleton.mpr rfl, hA f hf⟩
+
+theorem isProposeAcceptEquilibrium : market.IsProposeAcceptEquilibrium η ξ := by
+  refine ⟨worker_condition, fun f A => ?_⟩
   have h₁ : (proposeAcceptOutcome η ξ).workers f = {()} := by
     cases f
     decide
@@ -71,7 +79,7 @@ theorem isSubgamePerfectEquilibrium : market.IsSubgamePerfectEquilibrium η ξ :
   exact weakly_preferred_of_subset {()} A fun x _ => mem_singleton.mpr rfl
 
 -- The worker would rather accept the firm's proposal than reject it.
-example : ¬ market.IsSubgamePerfectEquilibrium η ξ₀ := by
+example : ¬ market.IsProposeAcceptEquilibrium η ξ₀ := by
   intro h
   have hA : ∀ f ∈ ({()} : Finset Unit), () ∈ η f := fun f _ => mem_singleton.mpr rfl
   have hfirms : (proposeAcceptOutcome η ξ₀).firms () = ∅ := by decide
@@ -79,6 +87,22 @@ example : ¬ market.IsSubgamePerfectEquilibrium η ξ₀ := by
   · rw [hfirms] at h'
     exact absurd h' (by decide)
   · rw [hfirms] at h'
+    exact absurd h' (by decide : ¬ (({()} : Finset Unit).card < (∅ : Finset Unit).card))
+
+-- The firm proposes nobody.
+def η₀ : Unit → Finset Unit := fun _ => ∅
+
+-- The firm would rather propose the worker, who accepts, than propose nobody.
+example : ¬ market.IsProposeAcceptEquilibrium η₀ ξ := by
+  intro h
+  have h₁ : (proposeAcceptOutcome η₀ ξ).workers () = ∅ := by decide
+  have h₂ : (proposeAcceptOutcome (Function.update η₀ () {()}) ξ).workers () = {()} := by
+    ext x
+    simp [proposeAcceptOutcome, ξ]
+  rcases h.2 () {()} with h' | h'
+  · rw [h₁, h₂] at h'
+    exact absurd h' (by decide)
+  · rw [h₁, h₂] at h'
     exact absurd h' (by decide : ¬ (({()} : Finset Unit).card < (∅ : Finset Unit).card))
 
 end MathlibExtTest.GameTheory.ManyToManyProposeAcceptGame
