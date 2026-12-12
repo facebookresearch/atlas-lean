@@ -1,34 +1,62 @@
 # Reassignment mixture model for multi-mapped fragments
 
-**Setting.** Fragments $f_1, \dots, f_N$ originate from transcripts $t_0, t_1, \dots, t_K$, where $t_1, \dots, t_K$ are annotated (for instance transposable-element loci) and $t_0$ collects fragments from unannotated sequence. For each fragment let $q_{ij} = \Pr(f_i \mid G_i = t_j) \ge 0$ be a mapping quality derived from the alignment score ($q_{ij} = 0$ if $f_i$ does not align to $t_j$), and let $y_i = 1$ if $f_i$ aligns to more than one transcript, $y_i = 0$ otherwise. The parameters are the fragment proportions $\pi = (\pi_0, \dots, \pi_K)$ and the reassignment weights $\theta = (\theta_0, \dots, \theta_K)$, both in the probability simplex. A fragment contributes the likelihood factor
+Telescope's reassignment mixture model for multi-mapped fragments and the expectation-maximization algorithm that fits it comprise the data and likelihood, the E-step and M-step, their basic properties, ascent of the penalized likelihood along the iterates, and reassignment of ambiguous fragments.
 
-$$\Pr(f_i \mid \pi, \theta) \propto \sum_{j=0}^K \pi_j\, \theta_j^{\,y_i}\, q_{ij},$$
+## Model
 
-so $\theta$ reweights only ambiguous fragments. With latent membership weights $x_{ij}$ ($\sum_j x_{ij} = 1$), the complete-data likelihood is $\prod_i \prod_j (\pi_j \theta_j^{y_i} q_{ij})^{x_{ij}}$, and pseudo-count priors $a_j, b_j \ge 0$ are added for $\pi$ and $\theta$. Assume that $N \ge 1$, that every fragment has $q_{ij} > 0$ for at least one $j$, and that $\sum_i y_i + \sum_j b_j > 0$, that is, some fragment is ambiguous or some $b_j$ is positive.
+- [Reassignment data for multi-mapped fragments](reassignment-data.md)
+- [Ambiguity indicator of a fragment](y.md)
+- [Reassignment mixture component weight](weight.md)
+- [Likelihood factor of a fragment](fragment-lik.md)
+- [Complete-data likelihood of the reassignment model](complete-lik.md)
+- [E-step of the reassignment EM](e-step.md)
+- [M-step for the fragment proportions](pi-step.md)
+- [M-step for the reassignment weights](theta-step.md)
+- [One iteration of the reassignment EM](em-step.md)
+- [M-step objective of the reassignment EM](m-objective.md)
+- [Penalized likelihood of the reassignment model](penalized-lik.md)
+- [Penalized log-likelihood of the reassignment model](penalized-log-lik.md)
+- [Number of fragments aligning only to a transcript](unique-count.md)
 
-**Proposition (EM updates).** Starting from any $\pi, \theta$ with positive entries, iterate
+## Basic properties
 
-- E-step: $\displaystyle \hat x_{ij} = \frac{\pi_j\, \theta_j^{y_i}\, q_{ij}}{\sum_{k=0}^K \pi_k\, \theta_k^{y_i}\, q_{ik}}$;
-- M-step: $\displaystyle \pi_j \leftarrow \frac{\sum_i \hat x_{ij} + a_j}{\sum_{i,k} \hat x_{ik} + \sum_k a_k}, \qquad \theta_j \leftarrow \frac{\sum_i \hat x_{ij}\, y_i + b_j}{\sum_i y_i + \sum_k b_k}$.
+- [Unique fragments do not depend on the reassignment weights](fragment-lik-of-y-eq-zero.md)
+- [The complete-data likelihood marginalizes to the observed-data likelihood](sum-complete-lik-indicator.md)
+- [Nonnegativity of the reassignment E-step](e-step-nonneg.md)
+- [The reassignment E-step weights of a fragment sum to one](sum-e-step.md)
+- [No E-step weight off the alignments](e-step-eq-zero-of-not-mem.md)
+- [A uniquely aligned fragment is assigned to its transcript](e-step-eq-one-of-aligned-eq-singleton.md)
+- [The fragment-proportion update is a probability vector](is-dist-pi-step.md)
+- [The reassignment-weight update is a probability vector](is-dist-theta-step.md)
+- [The M-step outputs lie in the simplex](is-dist-em-step.md)
 
-Then:
+## Optimization and iteration
 
-1. The M-step outputs lie in the simplex, and a fragment aligning to a single transcript $t_j$ always has $\hat x_{ij} = 1$.
-2. Each M-step maximizes $\sum_{i,j} \hat x_{ij}\left(\log \pi_j + y_i \log \theta_j\right) + \sum_j a_j \log \pi_j + \sum_j b_j \log \theta_j$ over the simplex, so each iteration does not decrease the penalized objective
+- [The M-step maximizes the M-step objective](m-objective-le.md)
+- [EM ascent for the penalized likelihood](penalized-lik-le-penalized-lik-em-step.md)
+- [Logarithm of the penalized likelihood](log-penalized-lik.md)
+- [EM ascent for the penalized log-likelihood](penalized-log-lik-le-penalized-log-lik-e.md)
+- [Positivity of the penalized likelihood](penalized-lik-pos.md)
+- [The EM iterates stay in the simplex](em-step-iterate-is-dist.md)
+- [A uniquely aligned fragment stays assigned to its transcript](e-step-iterate-eq-one.md)
+- [The penalized likelihood is monotone along the EM iterates](monotone-penalized-lik-iterate.md)
+- [The penalized log-likelihood is monotone along the EM iterates](monotone-penalized-log-lik-iterate.md)
 
-$$\ell(\pi, \theta) = \sum_{i=1}^N \log \sum_{j=0}^K \pi_j\, \theta_j^{y_i}\, q_{ij} + \sum_j a_j \log \pi_j + \sum_j b_j \log \theta_j .$$
+## Reassignment interpretation
 
-3. If $q_{i\cdot}$ is the same for all transcripts an ambiguous fragment hits, its posterior assignment is proportional to $\pi_j \theta_j$, so ambiguous fragments are pulled toward loci that are supported by uniquely aligned fragments.
+- [Equal mapping qualities give E-step weights proportional to πⱼθⱼ](e-step-eq-of-q-eq.md)
+- [Unique fragments pull up the proportion update](unique-count-add-div-le-em-step-fst.md)
 
 ## Remarks
 
-The source's E-step divides by $\sum_k \pi_k \theta_k^{y_i} q_{ik}$, and its M-step by $M + \sum_k a_k$, with $M = \sum_j \sum_i E[x_{ij}]$, and by $\sum_i y_i + \sum_k b_k$ (Methods, "Fragment reassignment mixture model" and "Parameter estimation and fragment reassignment by EM"); it leaves implicit that these sums are nonzero, which the three conditions of the setting give. See the Expansion.
+The source's claims beyond the linked statements. In Methods, “Parameter estimation and fragment reassignment by EM”, it says, “We have found that providing an informative prior for the bj (--theta_prior) is recommended given the repeat content of the human genome, since large values for this parameter prevents convergence to boundary values.” It also says, “Convergence of EM algorithms to local maxima has been shown by Wu[65], and is achieved when the absolute change in parameter estimates is less than a user defined level, typically ϵ<0.001.”
 
-## Expansion
+The same section gives the M-step formulas
 
-(1): the numerators of the M-step are non-negative and sum to the denominators; for a uniquely aligned fragment only one $q_{ij}$ is non-zero. (2): the M-step objective separates into a $\pi$ part and a $\theta$ part, each of the form $\sum_j w_j \log p_j$ on the simplex, maximized by $p_j \propto w_j$ (Gibbs' inequality). The E-step weights are the posterior responsibilities, and Jensen's inequality applied to $\log \sum_j \hat x_{ij} \cdot (\pi_j \theta_j^{y_i} q_{ij}/\hat x_{ij})$ gives the usual minorization, so the standard EM ascent argument applies even though $\pi_j \theta_j$ does not sum to one over $j$. Convergence to a stationary point follows from Wu's conditions; an informative prior $b_j$ keeps $\theta$ away from the boundary in highly repetitive genomes. After convergence each fragment is assigned to its maximum-posterior transcript, or discarded when no posterior exceeds a threshold, which is what lets the method quantify individual proviral loci rather than whole repeat families.
+$$\hat\pi_j = \frac{\sum_{i=1}^N \mathbb E[x_{ij}] + a_j}{M + \sum_{k=0}^K a_k}, \qquad
+\hat\theta_j = \frac{\sum_{i=1}^N \mathbb E[x_{ij}]y_i + b_j}{\sum_{i=1}^N y_i + \sum_{k=0}^K b_k},$$
 
-Derived here, not stated in the source: without the three conditions the updates are undefined. With no ambiguous fragment and $b_j = 0$ for every $j$, the denominator $\sum_i y_i + \sum_k b_k$ of the $\theta$-update is $0$; a fragment that aligns to a single transcript $t_j$ with $q_{ij} = 0$ makes the E-step $0/0$, not $1$; and with $N = 0$ and $a_j = 0$ for every $j$, the denominator $\sum_{i,k} \hat x_{ik} + \sum_k a_k$ of the $\pi$-update is $0$. Under the conditions every denominator stays positive along the iterates: if $\pi$ and $\theta$ have positive entries, each fragment $f_i$ has some $k$ with $q_{ik} > 0$, $\pi_k > 0$ and $\theta_k > 0$, so its E-step denominator is positive and $\hat x_{ik} > 0$; then the $\pi$-update gives $\pi_k > 0$ again, and for an ambiguous fragment the $\theta$-update gives $\theta_k > 0$ again; a $\theta_k$ that becomes $0$ belongs to a transcript that no ambiguous fragment reaches, and enters only the E-steps of uniquely aligned fragments, as $\theta_k^0 = 1$. So, by induction, each fragment keeps a transcript $k$ with $q_{ik} > 0$ and $\pi_k \theta_k^{y_i} > 0$, the M-step denominators are at least $N \ge 1$ and $\sum_i y_i + \sum_k b_k > 0$, and a fragment aligning to a single transcript $t_j$ has $q_{ij} > 0$ and $\hat x_{ij} = 1$ at every step.
+where $M = \sum_{j=0}^K\sum_{i=1}^N \mathbb E[x_{ij}]$. The source states its E-step and M-step formulas without nonzero-denominator conditions. The linked formal normalization theorems assume the corresponding denominators are positive; the linked M-step definition pages record that Lean division gives $0$ when a denominator is $0$.
 
 ## Sources
 
