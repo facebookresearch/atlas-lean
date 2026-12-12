@@ -13,16 +13,14 @@ quantum queries (and $\tilde{O}(n^{2/3})$ time using history-independent quantum
 ## Depends on
 
 - [Johnson graph](../../../GraphTheory/algebraic-graph-theory/part-01/johnson-graphs/johnson-graph-2.md)
-- [Szegedy discriminant spectral mapping theorem](szegedy-spectral-mapping-theorem.md)
 
 ## Proof depends on
 
 - [Johnson graph](../../../GraphTheory/algebraic-graph-theory/part-01/johnson-graphs/johnson-graph-2.md)
-- [Szegedy discriminant spectral mapping theorem](szegedy-spectral-mapping-theorem.md)
 
 ## Expansion
 
-Formalize the Johnson graph $J(n, r)$ whose vertices are $r$-element subsets $S \subseteq [n]$ with edges between subsets differing by one element ($|S \cap S'| = r - 1$), compute its exact spectral gap $\delta = \Theta(1/r)$ and fraction of marked subsets (those containing a colliding pair $(i, j)$) $\varepsilon = \Theta(r^2 / n^2)$ when a collision exists. Instantiate the Ambainis / MNRS quantum walk search framework on $J(n, r)$ storing the queried values $\{(i, x_i) : i \in S\}$ in each vertex register: setup cost is $r$ queries, update cost per walk step is $2$ queries, checking a vertex costs $0$ queries, and the total query cost is $O(r + \frac{1}{\sqrt{\varepsilon}} \cdot \frac{1}{\sqrt{\delta}}) = O(r + \frac{n}{r} \cdot \sqrt{r}) = O(r + n/\sqrt{r})$, which minimizes at $r = \lceil n^{2/3} \rceil$ to yield $O(n^{2/3})$ queries.
+Formalize the Johnson graph $J(n, r)$ whose vertices are $r$-element subsets $S \subseteq [n]$ with edges between subsets differing by one element ($|S \cap S'| = r - 1$), together with Ambainis's quantum walk storing the queried values $\{(i, x_i) : i \in S\}$ in each vertex register. Setup costs $r$ queries; each walk step diffuses over an element in $S$ and an element outside $S$ using $2$ queries; and checking whether $S$ contains a colliding pair costs $0$ queries. Analyze the spectrum of the walk operator on the invariant subspace spanned by subset types (indexed by the number of colliding elements in $S$ and the extra register) to show that $O(\sqrt{r})$ walk steps per reflection and $O(n / r)$ phase-amplification iterations amplify the marked subspace to constant amplitude, giving total query cost $O(r + \frac{n}{r} \cdot \sqrt{r}) = O(r + n/\sqrt{r})$, which minimizes at $r = \lceil n^{2/3} \rceil$ to yield $O(n^{2/3})$ queries.
 
 ## Sources
 
