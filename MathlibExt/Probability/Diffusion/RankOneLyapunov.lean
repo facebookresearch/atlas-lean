@@ -40,9 +40,9 @@ Sources: B.-S. Chen and Y.-C. Wang, *BMC Bioinformatics* 7 (2006), 52, Eq. (8) a
 noncomputable def rankOneDiffusionGenerator (b σ : E → E) (V : E → ℝ) (x : E) : ℝ :=
   fderiv ℝ V x (b x) + (1 / 2) * fderiv ℝ (fderiv ℝ V) x (σ x) (σ x)
 
-/-- A continuous, strongly adapted solution in law from `x` of the **stopped martingale
-problem** for the single-noise generator with drift `b` and diffusion vector `σ`: the initial
-value is `x` on every path, and for every `C²` real observable `f` and every sphere of radius
+/-- A strongly adapted solution in law from `x` of the **stopped martingale problem** for the
+single-noise generator with drift `b` and diffusion vector `σ`: paths are almost surely continuous,
+the initial value is almost surely `x`, and for every `C²` real observable `f` and every sphere of radius
 `r > ‖x‖` about zero, `f(X(t∧τ)) − ∫₀^{t∧τ} Lf(X(s)) ds` is a martingale for `F, μ`.
 Here `τ` is the first time the continuous path reaches that sphere, infinite if it never does.
 The time integrand is required to be integrable on `[0,t∧τ]` almost surely for each `t`;
@@ -53,11 +53,11 @@ Sources: D. W. Stroock and S. R. S. Varadhan, *Multidimensional Diffusion Proces
 B.-S. Chen and Y.-C. Wang, *BMC Bioinformatics* 7 (2006), 52. -/
 def SolvesRankOneMartingaleProblem (b σ : E → E) (F : Filtration ℝ≥0 m) (μ : Measure Ω)
     (x : E) (X : ℝ≥0 → Ω → E) : Prop :=
-  (∀ ω, X 0 ω = x) ∧ (∀ ω, Continuous fun t => X t ω) ∧ StronglyAdapted F X ∧
+  (∀ᵐ ω ∂μ, X 0 ω = x) ∧ (∀ᵐ ω ∂μ, Continuous fun t => X t ω) ∧ StronglyAdapted F X ∧
     ∀ r : ℝ, ‖x‖ < r → ∀ f : E → ℝ, ContDiff ℝ 2 f →
       (∀ T : ℝ≥0, ∀ᵐ ω ∂μ, IntervalIntegrable
         (fun s : ℝ => rankOneDiffusionGenerator b σ f (X s.toNNReal ω)) volume 0
-        (hittingBtwn X (sphere 0 r) 0 T ω : ℝ)) ∧
+        (hittingBtwn X (sphere (0 : E) r) 0 T ω).val) ∧
       Martingale (fun T ω => let τ := hittingBtwn X (sphere 0 r) 0 T ω
         f (X τ ω) - ∫ s in (0 : ℝ)..(τ : ℝ),
           rankOneDiffusionGenerator b σ f (X s.toNNReal ω)) F μ
@@ -122,18 +122,24 @@ theorem stableInProbabilityAtZero_of_generator_nonpos [ProperSpace E]
     simp only [setIntegral_univ] at he
     rw [← he]
     have hτ (ω : Ω) : τ 0 ω = 0 := le_antisymm (hittingBtwn_le _) bot_le
-    simp [Y, hτ, hzero]
+    apply le_of_eq
+    apply integral_eq_const
+    filter_upwards [hzero] with ω hω
+    simp [Y, hτ, hω]
   have hit := mul_measureReal_ever_hits_le_of_stopped_majorant hpath isClosed_sphere ha haV
     hY.integrable (fun T => ae_of_all _ fun ω => (hVnn _).trans (hdom T ω)) hdom hmean
-  have hsub : {ω | ∃ t, r ≤ ‖X t ω‖} ⊆ {ω | ∃ t, X t ω ∈ sphere (0 : E) r} := by
-    rintro ω ⟨t, ht⟩
+  have hsub : {ω | ∃ t, r ≤ ‖X t ω‖} ≤ᵐ[μ] {ω | ∃ t, X t ω ∈ sphere (0 : E) r} := by
+    filter_upwards [hzero, hpath] with ω hinit hcont
+    rintro ⟨t, ht⟩
     obtain ⟨s, _, hs⟩ := intermediate_value_Icc (a := (0 : ℝ≥0)) (b := t) bot_le
-      (hpath ω).norm.continuousOn (show r ∈ Icc ‖X 0 ω‖ ‖X t ω‖ from
-        ⟨by simpa only [hzero ω] using hxr.le, ht⟩)
+      hcont.norm.continuousOn (show r ∈ Icc ‖X 0 ω‖ ‖X t ω‖ from
+        ⟨by simpa only [hinit] using hxr.le, ht⟩)
     exact ⟨s, by simpa only [mem_sphere, dist_zero_right] using hs⟩
+  have hprob : μ.real {ω | ∃ t, r ≤ ‖X t ω‖} ≤ μ.real {ω | ∃ t, X t ω ∈ sphere (0 : E) r} :=
+    ENNReal.toReal_mono (measure_ne_top _ _) (measure_mono_ae hsub)
   have hvsmall := hsmall (x := x) (show dist x 0 < d by simpa using (lt_min_iff.mp hx).2)
   have hvlt : V x < a * ε := by simpa [hV0, Real.dist_eq, abs_of_nonneg (hVnn x)] using hvsmall
-  exact (le_of_mul_le_mul_left ((mul_le_mul_of_nonneg_left (measureReal_mono hsub) ha.le).trans
-    (hit.trans hvlt.le)) ha)
+  exact le_of_mul_le_mul_left ((mul_le_mul_of_nonneg_left hprob ha.le).trans
+    (hit.trans hvlt.le)) ha
 
 end ProbabilityTheory
