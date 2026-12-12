@@ -178,9 +178,9 @@ theorem StructuralTiles.child_cost_le_of_optimal_cover
   exact (Nat.not_lt_of_ge old_le_new) (Nat.add_lt_add_right new_lt_old (tile id).cost)
 
 /-- **Optimal root recurrence for structural tilings.** Every tileable tree has a root tile whose
-holes have least-cost tilings and whose additive cost—the root tile's cost plus the sum of those
-hole costs—is no larger than the corresponding sum for any other matching root tile with tileable
-holes.
+holes have least-cost tilings. Their additive cost—the root tile's cost plus the sum of those hole
+costs—is no larger than the cost of any unrestricted structural tiling of the whole tree, and no
+larger than the corresponding sum for any other matching root tile with tileable holes.
 
 Source: Andrew C. Myers, *Instruction Selection*, Cornell University CS 4120 (2022), “Optimal
 tiling”, <https://courses.cs.cornell.edu/courses/cs4120/2022sp/notes/tiles/index.html>. -/

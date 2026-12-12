@@ -128,7 +128,7 @@ is tileable, some matching root tile has least-cost tilings at all of its holes;
 assemble into a whole-tree tiling whose cost is the sum of those costs and the root tile's cost,
 no larger than the cost of any other whole-tree tiling or than the corresponding sum for any other
 matching root tile with tileable holes. Thus no such root match means no tiling, while a successful
-reconstructs a least-cost tiling from least-cost hole tilings.
+root match reconstructs a least-cost tiling from least-cost hole tilings.
 
 Source: Andrew C. Myers, *Instruction Selection*, Cornell University CS 4120 (2022), “Optimal
 tiling”, <https://courses.cs.cornell.edu/courses/cs4120/2022sp/notes/tiles/index.html>. -/
