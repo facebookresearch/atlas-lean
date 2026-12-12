@@ -9,6 +9,7 @@ Test functions, Schwartz functions, tempered distributions and distributional de
 - [Spaces of test functions](spaces-of-test-functions/README.md)
 - [Existence of the Cauchy principal value of $\varphi(x)/x$](cauchy-principal-value-exists.md)
 - [Smooth partitions of unity subordinate to a finite open cover](test-function-partition-of-unity.md)
+- [Convolution of distributions supported on the same side](convolution-of-distributions-supported-on-the-same-side.md)
 - [The Dirac comb is a tempered distribution](dirac-comb-to-tempered-distribution.md)
 - [Oscillatory integrals and distributional kernels](oscillatory-integrals-and-kernels/README.md)
 - [Wavefront sets and functorial microlocal calculus](wavefront-sets/README.md)
