@@ -6,6 +6,7 @@ Lower bounds for MCSP and MKTP against AC0[p] circuits, De Morgan formulas, one-
 - [Concentration of circuit complexity under product distributions](concentration-of-circuit-complexity.md)
 - [Constant-depth formula minimization is hard for majority](constant-depth-formula-mcsp-is-hard-for-majority.md)
 - [Majority and NC1 reduce to MCSP in AC0](majority-and-nc1-are-in-ac0-with-an-mcsp-oracle.md)
+- [MCSP with a fixed size threshold solves the coin problem with bias N^(-0.49)](fixed-threshold-mcsp-solves-the-coin-problem.md)
 - [Shaltiel–Viola: distinguishers for the coin problem compute majority in AC0](shaltiel-viola-coin-problem-distinguishers-compute-majority.md)
 - [Oliveira–Santhanam: NC1 is contained in TC0 with an MCSP oracle](oliveira-santhanam-nc1-in-tc0-with-mcsp-oracle.md)
 - [Functions in P/poly are approximated by polynomial-size TC0 circuits with MCSP oracle gates](functions-in-p-poly-are-approximated-by-tc0-mcsp-circuits.md)

@@ -39,6 +39,7 @@ Known unstated proof prerequisites needed before this node is ready for formaliz
 - [Functions in P/poly are approximated by polynomial-size TC0 circuits with MCSP oracle gates](functions-in-p-poly-are-approximated-by-tc0-mcsp-circuits.md)
 - [The determinant is complete for GapL under AC0 reductions](determinant-is-complete-for-gapl-under-ac0-reductions.md)
 - [EXP has a complete language that is random-self-reducible via a TC0-computable reduction](exp-has-a-complete-language-random-self-reducible-in-tc0.md)
+- [MCSP with a fixed size threshold solves the coin problem with bias N^(-0.49)](fixed-threshold-mcsp-solves-the-coin-problem.md)
 
 ## Sources
 
