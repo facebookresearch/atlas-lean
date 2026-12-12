@@ -94,9 +94,9 @@ theorem observation_total_mismatch (t : ℝ) : (θ.observationLaw () t 2) (fun _
   θ.observationLaw_apply_of_sum_ne () t (by simp)
 
 /-- A family with one observation without sequenced genomes has log-likelihood zero. -/
-theorem logLikelihood_empty_sample (t : ℝ) :
+theorem logLikelihood_empty_sample (θ₀ : Params Unit (Fin 3) (Fin 2)) (t : ℝ) :
     logLikelihood (⟨fun _ : Fin 1 => (), fun _ => t, fun _ _ => 0⟩ :
-      Data (Fin 1) Unit (Fin 3)) θ = 0 := by
+      Data (Fin 1) Unit (Fin 3)) θ₀ = 0 := by
   have h := Nat.multinomial_spec (Finset.univ : Finset (Fin 3)) (fun _ : Fin 3 => (0 : ℕ))
   have h1 : Nat.multinomial Finset.univ (fun _ : Fin 3 => (0 : ℕ)) = 1 := by simpa using h
   simp [logLikelihood, ProbabilityTheory.multinomialReal, h1]
@@ -119,15 +119,32 @@ theorem log_ratio_relativeFitness (t : ℝ) :
 
 /-- The shrinkage term is maximal at `θ'` and not at `θ`, for the Laplace penalty. -/
 theorem hierarchical_maximal :
-    hierarchicalLogPrior X (laplaceLogPenalty 1) θ' =
-        Fintype.card Unit * (Fintype.card (Fin 3) * laplaceLogPenalty 1 0) ∧
-      hierarchicalLogPrior X (laplaceLogPenalty 1) θ ≠
-        Fintype.card Unit * (Fintype.card (Fin 3) * laplaceLogPenalty 1 0) := by
-  have hρ : ∀ x, x ≠ 0 → laplaceLogPenalty 1 x < laplaceLogPenalty 1 0 :=
-    fun x hx => laplaceLogPenalty_lt one_pos hx
-  refine ⟨(hierarchicalLogPrior_eq_iff X _ hρ θ').2 fun r c => rfl, fun h => ?_⟩
-  have h2 := ((hierarchicalLogPrior_eq_iff X _ hρ θ).1 h) () 2
+    let ρ := ShrinkagePenalty.laplace 1 one_pos
+    hierarchicalLogPrior X ρ θ' =
+        Fintype.card Unit * (Fintype.card (Fin 3) * ρ.penalty 0) ∧
+      hierarchicalLogPrior X ρ θ ≠
+        Fintype.card Unit * (Fintype.card (Fin 3) * ρ.penalty 0) := by
+  intro ρ
+  refine ⟨(hierarchicalLogPrior_eq_iff X ρ θ').2 fun r c => rfl, fun h => ?_⟩
+  have h2 := ((hierarchicalLogPrior_eq_iff X ρ θ).1 h) () 2
   simp [θ, lineageGrowth, mutationGrowth, X, β, Fin.sum_univ_two] at h2
+
+/-- The shrinkage term is bounded by its value at zero deviation, for the Normal penalty. -/
+theorem hierarchical_le :
+    hierarchicalLogPrior X (ShrinkagePenalty.gaussian 2 two_ne_zero) θ ≤
+      Fintype.card Unit * (Fintype.card (Fin 3) * gaussianLogPenalty 2 0) :=
+  hierarchicalLogPrior_le X _ θ
+
+/-- Without sequenced genomes, with the Laplace effect prior and a flat remaining prior,
+`β` enters the posterior only through the shrinkage term and the effect prior. -/
+theorem logPosterior_empty_sample (t : ℝ) :
+    logPosterior X (ShrinkagePenalty.laplace 1 one_pos) (fun _ β' => laplaceEffectLogPrior 1 β')
+      (⟨fun _ : Fin 1 => (), fun _ => t, fun _ _ => 0⟩ : Data (Fin 1) Unit (Fin 3)) θ' =
+      0 + hierarchicalLogPrior X (ShrinkagePenalty.laplace 1 one_pos) θ' +
+        laplaceEffectLogPrior 1 β := by
+  have := logLikelihood_empty_sample θ' t
+  rw [logPosterior, this]
+  rfl
 
 theorem gaussian_penalty_lt : gaussianLogPenalty 2 1 < gaussianLogPenalty 2 0 :=
   gaussianLogPenalty_lt two_ne_zero one_ne_zero

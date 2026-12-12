@@ -27,11 +27,14 @@ substitution `k` on the exponential growth rate. The relative fitness of lineage
 `c'` is the growth-rate difference `b c - b c'`. The page fixes the hierarchical structure and
 calls the prior regularizing, without giving its form. The posterior below therefore keeps the
 structure: the log-prior adds a shrinkage penalty `ρ (b r c - ∑ k, X c k * β k)` for every
-region and lineage, with `ρ` an arbitrary penalty, to an arbitrary remaining log-prior. The
-source's supplement uses a Normal prior around the lineage-level rate (its model without
-substitution features is `b r c ~ Normal (b c, σ₄)`) and a Laplace prior on the substitution
-effects with a fixed scale; `gaussianLogPenalty` and `laplaceLogPenalty` are these penalties up
-to additive constants, and the weak priors on the scales are left to the remaining log-prior.
+region and lineage, where `ρ` is any penalty strictly largest at zero deviation
+(`ShrinkagePenalty`), to a remaining log-prior on the intercepts and the substitution effects.
+The source's supplement places a Normal prior around the lineage-level rate on the region
+slopes (its model without substitution features is `b r c ~ Normal (b' c, σ₄)`, with `b' c` a
+free lineage-level rate there) and a Laplace prior with a fixed scale on the substitution
+effects; `ShrinkagePenalty.gaussian`, `ShrinkagePenalty.laplace` and `laplaceEffectLogPrior` are
+these penalties for fixed scales, up to additive constants. The scales `σ` and `s` are fixed
+numbers here: the source's latent scales `σ₁`, `σ₂`, `σ₄` and their weak priors are not modelled.
 Stochastic variational inference is an algorithm for this posterior and is not modelled here.
 
 ## Main definitions
@@ -41,7 +44,8 @@ Stochastic variational inference is an algorithm for this posterior and is not m
 * `Params`, `Params.share`: region intercepts and growth rates, substitution effects, and the
   multinomial lineage shares.
 * `predictedGrowth`: the predicted growth rate of a not yet observed mutation content.
-* `Params.observationLaw`, `logLikelihood`, `hierarchicalLogPrior`, `logPosterior`: the
+* `Params.observationLaw`, `logLikelihood`, `ShrinkagePenalty`, `hierarchicalLogPrior`,
+  `logPosterior`: the
   multinomial observation law, the log-likelihood of a family of observed region/time count
   vectors, the shrinkage of the region-specific growth rates toward the additive lineage-level
   rates, and the log-posterior.
@@ -54,8 +58,9 @@ Stochastic variational inference is an algorithm for this posterior and is not m
 * `Params.softmax_score_add`, `Params.share_mul_factor`, `Params.share_add_trend`,
   `logLikelihood_add_trend`: a trend shared by all lineages of a region cancels from the shares
   and from the likelihood.
-* `hierarchicalLogPrior_eq_iff`: the shrinkage term is largest exactly when every region-specific
-  growth rate equals the additive lineage-level rate.
+* `hierarchicalLogPrior_le`, `hierarchicalLogPrior_eq_iff`: the shrinkage term is at most its
+  value `#Reg * (#Lin * ρ.penalty 0)` at zero deviation, and attains it exactly when every
+  region-specific growth rate equals the additive lineage-level rate.
 * `mutationGrowth_update_true`: the growth effects of substitutions add.
 
 ## References
@@ -297,36 +302,22 @@ def Params.growthDeviation [Fintype Sub] (θ : Params Reg Lin Sub) (X : Lin → 
     (r : Reg) (c : Lin) : ℝ :=
   θ.growth r c - lineageGrowth X θ.effect c
 
-/-- The log-prior term of the hierarchy: each region-specific growth rate is shrunk toward the
-additive lineage-level rate `∑ k, X c k * β k` by the penalty `ρ` of its deviation. -/
-def hierarchicalLogPrior [Fintype Reg] [Fintype Lin] [Fintype Sub] (X : Lin → Sub → Bool)
-    (ρ : ℝ → ℝ) (θ : Params Reg Lin Sub) : ℝ :=
-  ∑ r, ∑ c, ρ (θ.growthDeviation X r c)
-
-/-- The log-posterior: the log-likelihood, the hierarchical shrinkage of the region-specific
-growth rates toward the additive lineage-level rates, and an arbitrary remaining log-prior
-on the intercepts, the effects and anything else. The substitution effects `β` enter the
-posterior through the shrinkage term. -/
-def logPosterior [Fintype ι] [Fintype Reg] [Fintype Lin] [Fintype Sub] (X : Lin → Sub → Bool)
-    (ρ : ℝ → ℝ) (logPriorRest : Params Reg Lin Sub → ℝ) (D : Data ι Reg Lin)
-    (θ : Params Reg Lin Sub) : ℝ :=
-  logLikelihood D θ + hierarchicalLogPrior X ρ θ + logPriorRest θ
-
-/-- The Normal log-density penalty `-x ^ 2 / (2 σ ^ 2)` for a deviation `x` with scale `σ`, up to an
-additive constant. -/
+/-- The Normal log-density penalty `-x ^ 2 / (2 * σ ^ 2)` for a deviation `x` with fixed
+scale `σ`, up to an additive constant that depends only on `σ`. -/
 def gaussianLogPenalty (σ x : ℝ) : ℝ :=
   -(x ^ 2) / (2 * σ ^ 2)
 
-/-- The Laplace log-density penalty `-|x| / s` with scale `s`, up to an additive constant. -/
+/-- The Laplace log-density penalty `-|x| / s` for a value `x` with fixed scale `s`, up to an
+additive constant that depends only on `s`. -/
 def laplaceLogPenalty (s x : ℝ) : ℝ :=
   -|x| / s
 
-/-- A Laplace prior with scale `s` on the substitution effects, as the sparse regression
-prior of the source, up to an additive constant. -/
-def laplaceEffectLogPrior [Fintype Sub] (s : ℝ) (θ : Params Reg Lin Sub) : ℝ :=
-  ∑ k, laplaceLogPenalty s (θ.effect k)
+/-- A Laplace prior with scale `s` on the substitution effects, as the sparse regression prior
+of the source, up to an additive constant that depends only on `s`. -/
+def laplaceEffectLogPrior {Sub : Type*} [Fintype Sub] (s : ℝ) (β : Sub → ℝ) : ℝ :=
+  ∑ k, laplaceLogPenalty s (β k)
 
-/-- A Normal penalty is largest, and equal to zero, only at zero deviation. -/
+/-- A Normal penalty with nonzero scale is strictly largest at zero deviation. -/
 theorem gaussianLogPenalty_lt {σ x : ℝ} (hσ : σ ≠ 0) (hx : x ≠ 0) :
     gaussianLogPenalty σ x < gaussianLogPenalty σ 0 := by
   unfold gaussianLogPenalty
@@ -335,27 +326,74 @@ theorem gaussianLogPenalty_lt {σ x : ℝ} (hσ : σ ≠ 0) (hx : x ≠ 0) :
   simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, neg_zero, zero_div]
   exact div_neg_of_neg_of_pos (by linarith) h2
 
-/-- A Laplace penalty with positive scale is largest, and equal to zero, only at zero. -/
+/-- A Laplace penalty with positive scale is strictly largest at zero. -/
 theorem laplaceLogPenalty_lt {s x : ℝ} (hs : 0 < s) (hx : x ≠ 0) :
     laplaceLogPenalty s x < laplaceLogPenalty s 0 := by
   unfold laplaceLogPenalty
   simp only [abs_zero, neg_zero, zero_div]
   exact div_neg_of_neg_of_pos (by simpa using abs_pos.2 hx) hs
 
-/-- For a penalty `ρ` strictly maximal at zero, the shrinkage term attains its largest value
-`#Reg * (#Lin * ρ 0)` exactly when every region-specific growth rate equals the additive
-lineage-level rate `∑ k, X c k * β k`. -/
-theorem hierarchicalLogPrior_eq_iff [Fintype Reg] [Fintype Lin] [Fintype Sub]
-    (X : Lin → Sub → Bool) (ρ : ℝ → ℝ) (hρ : ∀ x, x ≠ 0 → ρ x < ρ 0)
-    (θ : Params Reg Lin Sub) :
-    hierarchicalLogPrior X ρ θ = Fintype.card Reg * (Fintype.card Lin * ρ 0) ↔
-      ∀ r c, θ.growth r c = lineageGrowth X θ.effect c := by
-  have hle : ∀ x, ρ x ≤ ρ 0 := fun x => by
+/-- A regularizing penalty on the deviation of a region-specific growth rate from its additive
+lineage-level rate: a function that is strictly largest at zero deviation. A constant function is
+excluded, since it would not shrink anything. -/
+structure ShrinkagePenalty where
+  /-- The log-prior penalty of a deviation. -/
+  penalty : ℝ → ℝ
+  /-- The penalty is strictly largest at zero deviation. -/
+  lt_zero : ∀ x, x ≠ 0 → penalty x < penalty 0
+
+/-- The Normal shrinkage penalty with a nonzero scale. -/
+def ShrinkagePenalty.gaussian (σ : ℝ) (hσ : σ ≠ 0) : ShrinkagePenalty where
+  penalty := gaussianLogPenalty σ
+  lt_zero _ hx := gaussianLogPenalty_lt hσ hx
+
+/-- The Laplace shrinkage penalty with a positive scale. -/
+def ShrinkagePenalty.laplace (s : ℝ) (hs : 0 < s) : ShrinkagePenalty where
+  penalty := laplaceLogPenalty s
+  lt_zero _ hx := laplaceLogPenalty_lt hs hx
+
+/-- The log-prior term of the hierarchy: each region-specific growth rate is shrunk toward the
+additive lineage-level rate `∑ k, X c k * β k` by the penalty `ρ` of its deviation. -/
+def hierarchicalLogPrior [Fintype Reg] [Fintype Lin] [Fintype Sub] (X : Lin → Sub → Bool)
+    (ρ : ShrinkagePenalty) (θ : Params Reg Lin Sub) : ℝ :=
+  ∑ r, ∑ c, ρ.penalty (θ.growthDeviation X r c)
+
+/-- The log-posterior: the log-likelihood, the hierarchical shrinkage of the region-specific
+growth rates toward the additive lineage-level rates, and a remaining log-prior on the
+intercepts and the substitution effects, which cannot see the region-specific growth rates.
+The substitution effects `β` enter the posterior through the shrinkage term, whose penalty is
+strictly largest at zero deviation. -/
+def logPosterior [Fintype ι] [Fintype Reg] [Fintype Lin] [Fintype Sub] (X : Lin → Sub → Bool)
+    (ρ : ShrinkagePenalty) (logPriorRest : (Reg → Lin → ℝ) → (Sub → ℝ) → ℝ)
+    (D : Data ι Reg Lin) (θ : Params Reg Lin Sub) : ℝ :=
+  logLikelihood D θ + hierarchicalLogPrior X ρ θ + logPriorRest θ.intercept θ.effect
+
+/-- The shrinkage term is at most `#Reg * (#Lin * ρ.penalty 0)`. -/
+theorem hierarchicalLogPrior_le [Fintype Reg] [Fintype Lin] [Fintype Sub]
+    (X : Lin → Sub → Bool) (ρ : ShrinkagePenalty) (θ : Params Reg Lin Sub) :
+    hierarchicalLogPrior X ρ θ ≤ Fintype.card Reg * (Fintype.card Lin * ρ.penalty 0) := by
+  have hle : ∀ x, ρ.penalty x ≤ ρ.penalty 0 := fun x => by
     by_cases hx : x = 0
     · rw [hx]
-    · exact (hρ x hx).le
-  have hconst : (Fintype.card Reg : ℝ) * (Fintype.card Lin * ρ 0) =
-      ∑ r : Reg, ∑ c : Lin, ρ 0 := by
+    · exact (ρ.lt_zero x hx).le
+  have hconst : (Fintype.card Reg : ℝ) * (Fintype.card Lin * ρ.penalty 0) =
+      ∑ r : Reg, ∑ c : Lin, ρ.penalty 0 := by
+    simp
+  rw [hconst]
+  exact Finset.sum_le_sum fun r _ => Finset.sum_le_sum fun c _ => hle _
+
+/-- The shrinkage term attains its largest value `#Reg * (#Lin * ρ.penalty 0)` exactly when every
+region-specific growth rate equals the additive lineage-level rate `∑ k, X c k * β k`. -/
+theorem hierarchicalLogPrior_eq_iff [Fintype Reg] [Fintype Lin] [Fintype Sub]
+    (X : Lin → Sub → Bool) (ρ : ShrinkagePenalty) (θ : Params Reg Lin Sub) :
+    hierarchicalLogPrior X ρ θ = Fintype.card Reg * (Fintype.card Lin * ρ.penalty 0) ↔
+      ∀ r c, θ.growth r c = lineageGrowth X θ.effect c := by
+  have hle : ∀ x, ρ.penalty x ≤ ρ.penalty 0 := fun x => by
+    by_cases hx : x = 0
+    · rw [hx]
+    · exact (ρ.lt_zero x hx).le
+  have hconst : (Fintype.card Reg : ℝ) * (Fintype.card Lin * ρ.penalty 0) =
+      ∑ r : Reg, ∑ c : Lin, ρ.penalty 0 := by
     simp
   unfold hierarchicalLogPrior
   rw [hconst, Finset.sum_eq_sum_iff_of_le fun r _ =>
@@ -367,7 +405,7 @@ theorem hierarchicalLogPrior_eq_iff [Fintype Reg] [Fintype Lin] [Fintype Sub]
     have hc := hr c (mem_univ c)
     by_contra hne
     have hne' : θ.growthDeviation X r c ≠ 0 := fun h0 => hne (sub_eq_zero.mp h0)
-    exact (hρ _ hne').ne hc
+    exact (ρ.lt_zero _ hne').ne hc
   · intro h r _
     rw [Finset.sum_eq_sum_iff_of_le fun c _ => hle _]
     intro c _
