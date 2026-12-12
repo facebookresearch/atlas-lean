@@ -126,20 +126,23 @@ theorem orderSum_counterexample {L : Type*} [Field L] [CharZero L] {b c : L}
       (relation ℚ (false, 0)).vars.sup Prod.snd + (relation ℚ (true, 0)).vars.sup Prod.snd = 3 ∧
       ¬HasHiddenState b c x s h := by
   refine ⟨ker_outputJet ℚ, ?_, ?_⟩
-  · simp [relation, vars_sub_of_disjoint, Finset.sup_union]
+  · simp [relation, vars_sub_of_disjoint]
   · rintro ⟨w, hw, D⟩
     let B := IntermediateField.adjoin ℚ ({b} : Set L)
     let t : B := ⟨b, IntermediateField.subset_adjoin _ _ (Set.mem_singleton b)⟩
     obtain ⟨d, db, dx, ds, dh, dw⟩ := D 0 0
     obtain ⟨e, eb, ex, es, eh, ew⟩ := D (-t) 1
-    simp [t] at dh dw eh ew
+    have dh' : d h = 0 := by simpa using dh
+    have dw' : d w = 0 := by simpa using dw
+    have eh' : e h = 0 := by simpa [t] using eh
+    have ew' : e w = -b + c := by simpa [t] using ew
     have hagree : Set.EqOn d e ({b, x, s, h} : Set L) := by
       intro a ha
       simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ha
       rcases ha with rfl | rfl | rfl | rfl <;> simp_all
     have heq := d.eq_on_separable_over_adjoin e hagree
       (PerfectField.separable_of_irreducible (minpoly.irreducible hw.isIntegral))
-    rw [dw, ew] at heq
+    rw [dw', ew'] at heq
     have hbc : b = c := by linear_combination heq
     exact hb (hbc.symm ▸ hc)
 

@@ -13,8 +13,12 @@ import Mathlib.FieldTheory.RatFunc.AsPolynomial
 
 open HiddenInputSystem MvPolynomial
 
-example (x s h : RatFunc ℚ) : ¬HasHiddenState RatFunc.X 1 x s h :=
-  (orderSum_counterexample RatFunc.transcendental_X (isAlgebraic_one (R := ℚ)) x s h).2.2
+example (x s h : RatFunc ℚ) : ¬HasHiddenState RatFunc.X 1 x s h := by
+  apply (orderSum_counterexample (b := RatFunc.X) (c := 1) ?_ (isAlgebraic_one) x s h).2.2
+  have h := RatFunc.transcendental_X (K := ℚ)
+  have eqA : (RatFunc.instAlgebraOfPolynomial ℚ ℚ) =
+      (DivisionRing.toRatAlgebra : Algebra ℚ (RatFunc ℚ)) := Subsingleton.elim _ _
+  rwa [eqA] at h
 
 example : (X (true, 0) - X (false, 0) : MvPolynomial (Bool × ℕ) ℚ) ∉
     Ideal.span (Set.range (relation ℚ)) := by
