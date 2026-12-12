@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.ComputerScience.CoalitionCountsWanted
+public import CSLibExt.Algorithms.Lean.CoalitionalGames.CoalitionCounts
 public import Mathlib.Data.Finset.Powerset
 public import Mathlib.Data.Fintype.Fin
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic

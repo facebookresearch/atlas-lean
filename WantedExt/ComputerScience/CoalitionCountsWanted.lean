@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Algorithms.Lean.CoalitionalGames.CoalitionCounts
 public import Mathlib.Data.Finset.Powerset
 public import Mathlib.Data.Fintype.Fin
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
@@ -16,15 +17,6 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 open scoped BigOperators
 
 namespace CoalitionCounts
-
-/-- Coalitions of the players other than `i` with weight `x` and size `c`. -/
-public def coalitionBin {n : ℕ} (w : Fin n → ℕ) (i : Fin n) (x c : ℕ) :
-    Finset (Finset (Fin n)) :=
-  ((Finset.univ.erase i).powerset).filter (fun S => S.card = c ∧ ∑ j ∈ S, w j = x)
-
-/-- The number of labeled coalitions in the weight-and-size bin `(x, c)`. -/
-public def coalitionCount {n : ℕ} (w : Fin n → ℕ) (i : Fin n) (x c : ℕ) : ℕ :=
-  (coalitionBin w i x c).card
 
 /-- Coalition counts by size and weight excluding one player. The players `Fin n`
 represent the labels `1, …, n`, with natural-number weights, including zero.
