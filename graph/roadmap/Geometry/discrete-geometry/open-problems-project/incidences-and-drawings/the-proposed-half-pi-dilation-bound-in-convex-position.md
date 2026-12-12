@@ -4,7 +4,7 @@
 
 **Published result.** No. Bose, Devroye, Löffler, Snoeyink and Verma construct a finite set in convex position whose Delaunay triangulation has dilation greater than $1.5810$, hence greater than $\pi/2$.
 
-Related Atlas material: [The Delaunay triangulation is a geometric spanner](../../../../ComputerScience/computational-geometry/delaunay-triangulations/the-delaunay-triangulation-is-a-geometric-spanner.md).
+Related Atlas material: [Keil–Gutwin Delaunay spanner bound](../../../../ComputerScience/computational-geometry/delaunay-triangulations/keil-gutwin-delaunay-spanner-bound.md).
 
 ## Depends on
 
