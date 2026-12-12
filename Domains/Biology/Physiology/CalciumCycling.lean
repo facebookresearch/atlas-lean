@@ -50,6 +50,12 @@ structure Parameters where
   halfActivation : ℝ
   background : ℝ
 
+attribute [nolint docBlame] Parameters.totalCRUs Parameters.neighbors Parameters.period
+  Parameters.primaryMax Parameters.recruitmentMax Parameters.primaryThreshold
+  Parameters.recruitmentThreshold Parameters.primarySlope Parameters.recruitmentSlope
+  Parameters.refractoryThreshold Parameters.refractoryTime Parameters.restitutionTime
+  Parameters.nadir Parameters.sercaRate Parameters.halfActivation Parameters.background
+
 @[nolint docBlame]
 def Admissible (p : Parameters) : Prop :=
   1 ≤ p.totalCRUs ∧ 0 < p.period ∧
