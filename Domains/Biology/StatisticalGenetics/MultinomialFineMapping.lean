@@ -35,11 +35,16 @@ For a region of `n` SNPs (`Fin n`) this module formalizes:
 * `coupleWeight κ A B` (`1` for disjoint models, `κ` otherwise) and `sum_coupleWeight`: for a model
   `A` of size `m`, the weights of the size-`l` partners sum to
   `C(n − m, l) + κ (C(n, l) − C(n − m, l))`.
-* `tau n m l κ = C(n, l)/(C(n − m, l) + κ (C(n, l) − C(n − m, l)))`, `tau_one` (`τ = 1` at `κ = 1`),
-  and `size_class_mass`: for every `κ > 0`, with priors that depend on a model only through its
-  size, the coupled prior gives each size class `(m, l)` the same mass as the product prior.
-* `total_mass`: the coupled prior's total mass is the product of the two marginal masses, so it is
-  `1` whenever `π₁` and `π₂` are probability priors.
+* `tau n m l κ = C(n, l)/(C(n − m, l) + κ (C(n, l) − C(n − m, l)))`, `tau_one` (`τ = 1` at `κ = 1`
+  for `l ≤ n`; for `l > n` there are no size-`l` models and Lean's value `τ = 0` is only the
+  totalized quotient), and `size_class_mass`: for every `κ > 0`, with priors that depend on a model
+  only through its size, the coupled prior gives each size class `(m, l)` the same mass as the
+  product prior. The source upweights sharing (`κ ≥ 1`, with `κ = 1` neutral); the algebra also
+  covers downweighting, `0 < κ < 1`.
+* `total_mass`: the coupled prior's total mass is the product of the two marginal masses. This is
+  a real-valued identity with no sign requirement; reading the coupled prior as a probability prior
+  additionally needs nonnegative, normalized `π₁` and `π₂`, and then on actual model sizes
+  `denom > 0`, `τ > 0` and every coupled entry is nonnegative, with total mass `1`.
 
 The multinomial likelihood, the additive Bayes-factor approximation, the marginal posterior
 computation and the calibration of `κ` are not formalized here and are not stated as theorems.
@@ -101,8 +106,8 @@ theorem card_disjoint_pairs (n m l : ℕ) :
 /-- The coupling weight: `1` for disjoint models and `κ` for models sharing a variant.
 
 Source: J. L. Asimit, D. B. Rainbow, M. D. Fortune et al., Nature Communications 10 (2019),
-Supplementary Note 3, Section 3.2, Eq. (13) (the factor `κ` on configurations sharing a causal
-variant). -/
+Supplementary Note 3, Section 3.2 (the prior display preceding Eq. (13), with the factor `κ` on
+configurations sharing a causal variant). -/
 def coupleWeight {n : ℕ} (κ : ℝ) (A B : Finset (Fin n)) : ℝ := if Disjoint A B then 1 else κ
 
 /-- The denominator `C(n − m, l) + κ (C(n, l) − C(n − m, l))` of the normalization.
@@ -136,7 +141,8 @@ Source: J. L. Asimit, D. B. Rainbow, M. D. Fortune et al., Nature Communications
 Supplementary Note 3, Section 3.2, Eq. (14) (the model-size normalization `τ_{ij}`). -/
 noncomputable def tau (n m l : ℕ) (κ : ℝ) : ℝ := (n.choose l : ℝ) / denom n m l κ
 
-/-- Without coupling (`κ = 1`) the normalization is `1`.
+/-- Without coupling (`κ = 1`) the normalization is `1`, for `l ≤ n` (for `l > n` there are no
+size-`l` models).
 
 Derived here. -/
 theorem tau_one {n l : ℕ} (hl : l ≤ n) (m : ℕ) : tau n m l 1 = 1 := by
@@ -183,8 +189,9 @@ theorem size_class_mass (n m l : ℕ) {κ : ℝ} (hκ : 0 < κ) (f g : ℝ) :
   ring
 
 /-- **The total mass.** For `κ > 0` and size-only priors `π₁(A) = f(|A|)`, `π₂(B) = g(|B|)`, the
-coupled prior over all configurations has total mass `(∑ π₁)(∑ π₂)`; in particular it is `1` when
-`π₁` and `π₂` are probability priors.
+coupled prior over all configurations has total mass `(∑ π₁)(∑ π₂)`. This real-valued identity
+needs no sign condition; for nonnegative, normalized `π₁` and `π₂` the coupled prior is a
+probability prior (its entries are then nonnegative and its total mass is `1`).
 
 Derived here, by summing `size_class_mass` over the model sizes.
 

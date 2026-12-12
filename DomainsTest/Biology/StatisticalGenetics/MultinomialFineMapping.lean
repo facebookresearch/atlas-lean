@@ -50,3 +50,13 @@ example : ∑ A ∈ (univ : Finset (Fin 3)).powerset, ∑ B ∈ (univ : Finset (
         tau 3 A.card B.card 5 * coupleWeight 5 A B = 1 := by
   rw [total_mass 3 (by norm_num) (fun _ => (1 / 8 : ℝ)) (fun _ => (1 / 8 : ℝ))]
   simp
+
+-- The actual weight assignment: `κ` on models that share a variant and `1` on disjoint ones.
+example : coupleWeight (n := 4) 2 {0} {0} = 2 := by simp [coupleWeight]
+
+example : coupleWeight (n := 4) 2 {0} {1} = 1 := by simp [coupleWeight]
+
+-- Through `sum_coupleWeight` on a concrete singleton: the size-1 partners of `{0}` in `Fin 4` carry
+-- total weight `3·1 + 1·2 = 5` (swapping the branches would give `7`).
+example : ∑ B ∈ sized 4 1, coupleWeight 2 ({0} : Finset (Fin 4)) B = 5 := by
+  rw [sum_coupleWeight (by rfl) 1 2]; unfold denom; norm_num [Nat.choose]
