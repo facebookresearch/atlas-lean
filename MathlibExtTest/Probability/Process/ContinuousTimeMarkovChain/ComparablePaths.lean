@@ -14,6 +14,8 @@ import Mathlib.Tactic.NormNum
 
 /-! # A one-way jump to an absorbing state -/
 
+@[expose] public section
+
 open Matrix ProbabilityTheory Relation
 
 private def oneWay : Matrix Bool Bool ℝ :=

@@ -10,7 +10,7 @@ module
 
 public import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 public import Mathlib.Logic.Relation
-import Mathlib.Order.Extension.Linear
+public import Mathlib.Order.Extension.Linear
 
 /-!
 # Spectrum of the strongly connected diagonal blocks of a square matrix
@@ -25,7 +25,6 @@ numbering of its components.
 namespace Matrix
 
 open Relation Finset
-open scoped Classical
 
 /-- The predecessors of `i` in the nonzero support graph of a square matrix `M` are the indices
 from which a finite path of nonzero entries reaches `i`; a path of length zero is allowed.
@@ -50,20 +49,19 @@ theorem supportPredecessors_eq_iff {ι R : Type*} [Zero R] (M : Matrix ι ι R) 
 /-- For any finite square matrix over a field, a scalar belongs to its spectrum if and only
 if it belongs to a diagonal block on one strongly connected component of its nonzero support.
 Each block is a fiber of the predecessor-set map, equivalently a mutual-reachability class.
-There are no blocks and no eigenvalues when the index type is empty.
+The linear extension orders these labels without changing their fibers. There are no blocks
+and no eigenvalues when the index type is empty.
 Sources: Kirkilionis and Sbano, arXiv:0803.0635v3, Prop. 2.2; general field form derived here. -/
 theorem mem_spectrum_iff_exists_supportBlock {ι K : Type*} [Fintype ι] [DecidableEq ι]
     [Field K] (M : Matrix ι ι K) (z : K) :
-    z ∈ spectrum K M ↔ ∃ i : ι,
-      z ∈ spectrum K (M.toSquareBlock M.supportPredecessors (M.supportPredecessors i)) := by
-  classical
-  let b : ι → LinearExtension (Set ι) := fun i => toLinearExtension (M.supportPredecessors i)
+    let b := fun i => toLinearExtension (M.supportPredecessors i)
+    z ∈ spectrum K M ↔ ∃ i : ι, z ∈ spectrum K (M.toSquareBlock b (b i)) := by
+  intro b
   have ht : M.BlockTriangular b := by
     intro i j hji
     by_contra hij
     exact (not_le_of_gt hji) (toLinearExtension.monotone (show M.supportPredecessors i ⊆
       M.supportPredecessors j from fun _ hk => hk.tail hij))
-  change z ∈ spectrum K M ↔ ∃ i, z ∈ spectrum K (M.toSquareBlock b (b i))
   simp only [mem_spectrum_iff_isRoot_charpoly, Polynomial.IsRoot.def]
   rw [ht.charpoly, Polynomial.eval_prod]
   simp
