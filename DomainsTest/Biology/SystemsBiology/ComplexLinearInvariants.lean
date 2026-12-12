@@ -56,7 +56,8 @@ private noncomputable def residual (s p : ℝ) : ℝ := (10 - p ^ 2) * s - 2 * p
 
 -- Compute every species balance, not only the invariant under test.
 private theorem balances (s p : ℝ) :
-    rateMatrix.mulVec (monomials (state s p)) = ![residual s p, -residual s p, 0, 0, 0, 0, 0, 0] := by
+    rateMatrix.mulVec (monomials (state s p)) =
+      ![residual s p, -residual s p, 0, 0, 0, 0, 0, 0] := by
   funext i
   fin_cases i <;>
     norm_num [rateMatrix, Matrix.mulVec, dotProduct, Fin.sum_univ_succ, monomials, state,

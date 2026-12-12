@@ -34,7 +34,7 @@ the restricted kernel matrix has entry `B' i j = (b j) (e i)`.
 
 Sources: Karp, Pérez Millán, Dasgupta, Dickenstein and Gunawardena, “Complex-linear invariants
 of biochemical networks”, J. Theor. Biol. 311 (2012), §2.3, doi:10.1016/j.jtbi.2012.07.004. -/
-def restrictedKernelMatrix (e : I ↪ C) (b : Module.Basis J ℝ (LinearMap.ker (sigmaMap y κ))) :
+noncomputable def restrictedKernelMatrix (e : I ↪ C) (b : Module.Basis J ℝ (LinearMap.ker (sigmaMap y κ))) :
     Matrix I J ℝ := Matrix.of fun i j => (b j : C → ℝ) (e i)
 
 /-- For finitely many complexes with exponent vectors `y`, real rate matrix `κ`, a finite
@@ -70,18 +70,23 @@ monomials with coefficients `a` vanishes. Positivity is not needed for this impl
 
 Sources: Karp, Pérez Millán, Dasgupta, Dickenstein and Gunawardena, “Complex-linear invariants
 of biochemical networks”, §2.2–2.3, doi:10.1016/j.jtbi.2012.07.004. -/
-theorem typeOne_vanishes_at_steadyState [Fintype I] [Fintype J] [Fintype S] (e : I ↪ C)
+theorem typeOne_vanishes_at_steadyState [Fintype I] [Finite J] [Fintype S] (e : I ↪ C)
     (b : Module.Basis J ℝ (LinearMap.ker (sigmaMap y κ))) {a : I → ℝ}
     (ha : a ∈ typeOneSpace e b) {x : S → ℝ} (hx : massActionField y κ x = 0) :
     a ⬝ᵥ (fun i => ∏ s, x s ^ y (e i) s) = 0 := by
+  classical
+  letI := Fintype.ofFinite J
   rw [massActionField_eq_sigmaMap, ← LinearMap.mem_ker] at hx
   let w : LinearMap.ker (sigmaMap y κ) := ⟨_, hx⟩
   let B := restrictedKernelMatrix e b
   have he : (fun i => ∏ s, x s ^ y (e i) s) = B *ᵥ (b.repr w) := by
     funext i
     have h := congrArg (fun v : LinearMap.ker (sigmaMap y κ) => (v : C → ℝ) (e i)) (b.sum_repr w)
-    simpa [B, restrictedKernelMatrix, Matrix.mulVec, dotProduct, Submodule.coe_sum,
-      Submodule.coe_smul, Finset.sum_apply, w, mul_comm] using h.symm
+    change (∏ s, x s ^ y (e i) s) = ∑ j, (b j : C → ℝ) (e i) * b.repr w j
+    change ((↑(∑ j, b.repr w j • b j) : C → ℝ) (e i)) = (∏ s, x s ^ y (e i) s) at h
+    simp only [Submodule.coe_sum, Submodule.coe_smul, Finset.sum_apply, Pi.smul_apply,
+      smul_eq_mul] at h
+    simpa only [mul_comm] using h.symm
   change a ᵥ* B = 0 at ha
   rw [he, Matrix.dotProduct_mulVec, ha, zero_dotProduct]
 
