@@ -13,9 +13,10 @@ public import MathlibExt.Topology.Category.TopCat.Subspace
 public import Mathlib.Topology.CWComplex.Classical.Subcomplex
 public import Mathlib.Algebra.Category.Grp.Limits
 import Mathlib.Algebra.Category.Grp.ForgetCorepresentable
+import Mathlib.CategoryTheory.Limits.ConcreteCategory.Basic
 import MathlibExt.AlgebraicTopology.SingularSet.Simplex
 import MathlibExt.Topology.CWComplex.CompactSubset
-import Mathlib.LinearAlgebra.Basis.VectorSpace
+import Mathlib.LinearAlgebra.Dual.Lemmas
 import Mathlib.LinearAlgebra.Finsupp.LinearCombination
 import Mathlib.Tactic
 
@@ -104,18 +105,14 @@ private abbrev O (n : ℕ) := (ComplexShape.up ℕ).next n
 private abbrev coc {X : TopCat.{u}} (n : ℕ) := ((cochains K X).sc n).g.hom.ker
 
 private def cls {X : TopCat.{u}} {n : ℕ} (a : coc K (X := X) n) : cohomology K X n :=
-  ((cochains K X).sc n).abHomologyIso.inv
+  (singularCohomologyQuotientIso (G K) X n).inv
     (QuotientAddGroup.mk (s := ((cochains K X).sc n).abToCycles.range) a)
 
 private lemma cls_surj {X : TopCat.{u}} (n : ℕ) :
-    Function.Surjective (cls K (X := X) (n := n)) := by
-  intro x
-  let S := (cochains K X).sc n
-  obtain ⟨a, ha⟩ := QuotientAddGroup.mk_surjective (S.abHomologyIso.hom x)
-  refine ⟨a, ?_⟩
-  change S.abHomologyIso.inv _ = x
-  rw [ha]
-  exact ConcreteCategory.congr_hom S.abHomologyIso.hom_inv_id x
+    Function.Surjective (cls K (X := X) (n := n)) :=
+  Function.Surjective.comp
+    (ConcreteCategory.bijective_of_isIso (singularCohomologyQuotientIso (G K) X n).inv).surjective
+    QuotientAddGroup.mk_surjective
 
 private lemma eq_cls {X : TopCat.{u}} {n : ℕ} (a b : coc K (X := X) n) : cls K a = cls K b ↔
     ∃ t : (cochains K X).X (I n), (cochains K X).d (I n) n t = a.val - b.val := by
@@ -137,15 +134,7 @@ private def pullCoc {X Y : TopCat.{u}} (f : X ⟶ Y) {n : ℕ} (a : coc K (X := 
 
 private lemma cls_pi {X : TopCat.{u}} {n : ℕ} (a : coc K (X := X) n) :
     cls K a = (cochains K X).homologyπ n (((cochains K X).sc n).abCyclesIso.inv a) := by
-  let S := (cochains K X).sc n
-  apply (ConcreteCategory.bijective_of_isIso S.abHomologyIso.hom).injective
-  change S.abHomologyIso.hom (S.abHomologyIso.inv _) =
-    S.abHomologyIso.hom (S.homologyπ (S.abCyclesIso.inv a))
-  rw [← ConcreteCategory.comp_apply, S.abHomologyIso.inv_hom_id]
-  rw [← ConcreteCategory.comp_apply, ShortComplex.abHomologyIso,
-    S.abLeftHomologyData.homologyπ_comp_homologyIso_hom]
-  change _ = QuotientAddGroup.mk (S.abCyclesIso.hom (S.abCyclesIso.inv a))
-  rw [← ConcreteCategory.comp_apply, S.abCyclesIso.inv_hom_id]; rfl
+  exact ConcreteCategory.congr_hom ((cochains K X).sc n).abLeftHomologyData.π_comp_homologyIso_inv a
 
 private lemma cls_pull {X Y : TopCat.{u}} (f : X ⟶ Y) {n : ℕ} (a : coc K (X := Y) n) :
     (singularCohomologyFunctor (G K) n).map f.op (cls K a) = cls K (pullCoc K f a) := by
@@ -176,15 +165,11 @@ private lemma solveRows {U W : Type*} (row : W → U →₀ K) (rhs : W → K)
     rw [Finsupp.apply_linearCombination, map_zero] at hz
     rw [Finsupp.linearCombination_apply] at hz ⊢
     exact (Finset.sum_congr rfl fun i hi ↦ congrArg (v i • ·) (hx i hi).symm).trans hz
-  let φ := ((LinearMap.ker T).liftQ b ker).comp T.quotKerEquivRange.symm.toLinearMap
-  obtain ⟨g, hg⟩ := φ.exists_extend
+  obtain ⟨g, hg⟩ : b ∈ LinearMap.range T.dualMap := by
+    rw [LinearMap.range_dualMap_eq_dualAnnihilator_ker, Submodule.mem_dualAnnihilator]
+    exact ker
   have eval (w : W) : g (row w) = rhs w := by
-    let v := Finsupp.single w (1 : K)
-    have he := LinearMap.congr_fun hg (⟨T v, ⟨v, rfl⟩⟩ : LinearMap.range T)
-    change g (T v) = (LinearMap.ker T).liftQ b ker (T.quotKerEquivRange.symm ⟨T v, _⟩) at he
-    rw [T.quotKerEquivRange_symm_apply_image v (T.mem_range_self v)] at he
-    change g (T v) = b v at he
-    simpa [v, T, b] using he
+    simpa [T, b] using LinearMap.congr_fun hg (Finsupp.single w 1)
   refine ⟨fun u ↦ g (Finsupp.single u 1), fun w ↦ ?_⟩
   have he : Finsupp.linearCombination K (fun u ↦ g (Finsupp.single u 1)) = g := by
     ext u; simp
@@ -221,14 +206,12 @@ private lemma pull_surj {X : TopCat.{u}} (A : Set X) (n : ℕ) :
     Function.Surjective (pull K (TopCat.subspaceIncl A) n) := by
   intro v
   let f := fx (TopCat.subspaceIncl A) n
-  have hi : Function.Injective f := by
-    intro x y h
-    apply ((TopCat.of A).toSSetObjEquiv _).injective; ext z
-    exact congrArg (fun σ ↦ X.toSSetObjEquiv _ σ z) h
-  let v' := Function.extend f (valC K _ n v) 0
+  have hi : Function.Injective f := (mono_iff_injective _).mp
+    (inferInstanceAs (Mono ((TopCat.toSSet.map (TopCat.subspaceIncl A)).app _)))
+  obtain ⟨v', hv'⟩ := hi.surjective_comp_right (valC K _ n v)
   refine ⟨(valC K X n).symm v', ?_⟩
-  apply (valC K _ n).injective; funext σ; rw [val_pull, AddEquiv.apply_symm_apply]
-  exact hi.extend_apply ..
+  apply (valC K _ n).injective; funext σ
+  rw [val_pull, AddEquiv.apply_symm_apply]; exact congrFun hv' σ
 
 private abbrev st (j : ℕ) := TopCat.of (A j)
 private abbrev inc (j : ℕ) := TopCat.subspaceIncl (X := X) (A j)
@@ -385,9 +368,7 @@ private lemma res_iso (hc : ∀ L : Set X, IsCompact L → ∃ i, L ⊆ A i) (n 
       ConcreteCategory.congr_hom (limit.w F ((homOfLE h).op)) z
     obtain ⟨x, hx⟩ := global_class K A hA hc n a compat
     refine ⟨x, ?_⟩
-    let hF := isLimitOfPreserves (forget AddCommGrpCat) (limit.isLimit F)
-    apply (Types.isLimitEquivSections hF).injective
-    apply Subtype.ext; funext j
+    apply Concrete.limit_ext F; intro j
     change limit.π F j (res K A hA n x) = limit.π F j z
     exact (ConcreteCategory.congr_hom (res_π K A hA n j.unop) x).trans (hx j.unop)
 /-- **Restriction computes field cohomology on a compactly cofinal exhaustion.**
