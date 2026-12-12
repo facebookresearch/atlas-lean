@@ -1,6 +1,6 @@
-# The minimum formula size decision problem
+# Formula MCSP on nonconstant truth tables
 
-Fix an integer $d\ge 2$. The language $(\mathrm{AC}^0_d)\text{-}\mathrm{MCSP}$ consists of the pairs $(T,s)$, with $T$ a binary string and $s$ a natural number, for which $T$ is the truth table of a Boolean function $f$ and $L_d(f)\le s$. Here $L_d$ counts the least number of input leaves in a depth-$d$ formula, with either output-gate type allowed. A string that is not a truth table gives no member of the language.
+Fix an integer $d\ge 2$. Restrict the input to pairs $(T,s)$ where $s$ is a natural number and $T$ is a truth table containing both a zero and a one. Let $f$ be the nonconstant Boolean function represented by $T$. On this domain, $(\mathrm{AC}^0_d)\text{-}\mathrm{MCSP}$ accepts $(T,s)$ exactly when $L_d(f)\le s$: some depth-$d$ formula for $f$, with either output-gate type, has at most $s$ input leaves. This restriction assigns no answer to a constant table.
 
 ## Depends on
 

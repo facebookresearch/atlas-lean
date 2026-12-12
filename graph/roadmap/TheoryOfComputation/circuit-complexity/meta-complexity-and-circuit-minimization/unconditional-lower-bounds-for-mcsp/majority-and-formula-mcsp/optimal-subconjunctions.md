@@ -1,6 +1,6 @@
 # Subconjunctions of a minimum AND-rooted formula
 
-Fix $d\ge 2$. Let $\varphi=\bigwedge_{i=1}^t\varphi_i$ be a minimum-leaf AND-rooted formula of depth at most $d$ for its Boolean function. For a nonempty subset $A\subseteq\{1,\ldots,t\}$, define $f_A$ to be the conjunction of the children $\varphi_i$ with $i\in A$, evaluated on the same input variables. Its AND-rooted minimum leaf size is
+Fix $d\ge 2$. Let $\varphi=\bigwedge_{i=1}^t\varphi_i$ be a minimum-leaf AND-rooted formula of depth at most $d$ for a nonconstant Boolean function. For a nonempty subset $A\subseteq\{1,\ldots,t\}$, define $f_A$ to be the conjunction of the children $\varphi_i$ with $i\in A$, evaluated on the same input variables. When $f_A$ is nonconstant, its AND-rooted minimum leaf size is
 
 $$
 L_d^{\wedge}(f_A)=\sum_{i\in A}|\varphi_i|.

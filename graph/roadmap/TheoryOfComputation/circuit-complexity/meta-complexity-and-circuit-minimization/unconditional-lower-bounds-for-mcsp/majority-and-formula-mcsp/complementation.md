@@ -1,6 +1,6 @@
 # Complementation preserves minimum leaf size
 
-For every integer $d\ge 2$ and every Boolean function $f$, let $\neg f$ be its pointwise complement. The minimum numbers of input leaves needed to compute $f$ and its complement at depth $d$ are equal:
+For every integer $d\ge 2$ and every nonconstant Boolean function $f$, let $\neg f$ be its pointwise complement. The minimum numbers of input leaves needed to compute $f$ and its complement at depth $d$ are equal:
 
 $$
 L_d(f)=L_d(\neg f).

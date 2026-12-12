@@ -1,8 +1,8 @@
-# Minimum leaf size of a depth-bounded formula
+# Minimum leaf size for a nonconstant Boolean function
 
-Fix an integer $d\ge 2$. A depth-$d$ formula is a tree of unbounded fan-in AND and OR gates of depth at most $d$. Its input leaves are literals: input bits or their negations. A gate's output is not shared between subformulas. The size $|\varphi|$ counts input-leaf occurrences, so several occurrences of the same literal count separately.
+Fix an integer $d\ge 2$ and a Boolean function $f$ that takes both values $0$ and $1$. A depth-$d$ formula is a tree of depth at most $d$ whose internal nodes are unbounded fan-in AND or OR gates and whose leaves are input bits or their negations. A gate's output is not shared between subformulas. The size $|\varphi|$ counts input-leaf occurrences, so several occurrences of the same literal count separately.
 
-For a Boolean function $f$, let $L_d(f)$ be the least size of a depth-$d$ formula computing $f$. Write $L_d^{\wedge}(f)$ or $L_d^{\vee}(f)$ for the same minimum restricted to formulas whose output gate is AND or OR, respectively.
+Let $L_d(f)$ be the least size of a depth-$d$ formula computing $f$. Write $L_d^{\wedge}(f)$ or $L_d^{\vee}(f)$ for the same minimum restricted to formulas whose output gate is AND or OR, respectively. These three minima are defined here only for nonconstant functions.
 
 ## Depends on
 

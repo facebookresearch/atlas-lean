@@ -1,8 +1,8 @@
 # Reading Hamming weight from minimum leaf size
 
-Fix $d\ge 2$, and write a minimum AND-rooted depth-$d$ formula as $\varphi=\bigwedge_{i=1}^{t}\varphi_i$. Let $1\le n\le t$, let $p>n$ be prime, and suppose that for some integers $k\ge 0$ and $1\le r<p$ the first $n$ child sizes are all divisible by $p^k$ with $|\varphi_i|/p^k\equiv r\pmod p$.
+Fix $d\ge 2$, and write a minimum AND-rooted depth-$d$ formula for a nonconstant Boolean function as $\varphi=\bigwedge_{i=1}^{t}\varphi_i$. Let $1\le n\le t$, let $p>n$ be prime, and suppose that for some integers $k\ge 0$ and $1\le r<p$ the first $n$ child sizes are all divisible by $p^k$ with $|\varphi_i|/p^k\equiv r\pmod p$.
 
-For a nonzero string $x\in\{0,1\}^{n}$, let $f_x$ be the conjunction of those children $\varphi_i$ for which $x_i=1$. Then $p^k$ divides the minimum AND-rooted leaf size $L_d^{\wedge}(f_x)$, and
+For a nonzero string $x\in\{0,1\}^{n}$, let $f_x$ be the conjunction of those children $\varphi_i$ for which $x_i=1$. Suppose $f_x$ is nonconstant. Then $p^k$ divides the minimum AND-rooted leaf size $L_d^{\wedge}(f_x)$, and
 
 $$
 \frac{L_d^{\wedge}(f_x)}{p^k}\equiv r\,\mathrm{wt}(x)\pmod p.

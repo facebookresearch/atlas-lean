@@ -4,8 +4,10 @@ How much can one learn from the exact minimum number of leaves in a Boolean form
 
 ## The problem
 
-- [Minimum leaf size of a depth-bounded formula](formula-leaf-size.md)
-- [The minimum formula size decision problem](formula-mcsp.md)
+Ilango's Definition 2.1 takes **all** Boolean truth tables, including constant tables: a pair $(T,s)$ belongs to the language if $T$ is the truth table of a Boolean function that has a depth-$d$ formula with at most $s$ input leaves, where $s$ is a natural number. The reduction and lower bound above concern this full language. The two definitions below cover its restriction to functions taking both Boolean values.
+
+- [Minimum leaf size for a nonconstant Boolean function](formula-leaf-size.md)
+- [Formula MCSP on nonconstant truth tables](formula-mcsp.md)
 - [Non-uniform AC0 truth-table reductions](truth-table-reduction.md)
 
 ## The two cases
