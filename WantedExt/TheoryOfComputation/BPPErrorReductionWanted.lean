@@ -48,26 +48,20 @@ def expanderWalkMajority {X : Type*} {r b : ℕ}
   decide (t + 1 ≤ 2 * (univ.filter fun j : Fin (t + 1) =>
     A x (expanderCoinWalk G t ω j) = true).card)
 
-/-- **Randomness-efficient BPP error reduction via expander walks.** There is an absolute
-positive integer `c` such that majority voting on `c * k + 1` visited vertices reduces
-two-sided error at most `1/3` to at most `2⁻ᵏ`. The explicit sampler uses exactly
-`r + b * (c * k) = r + (b * c) * k` uniform bits on a supplied spectral rotation map with
-`2^r` vertices, degree `2^b`, and spectral parameter at most `1/10`. Fixing `b` independently
-of `r` and `k` gives `r + O(k)` random bits. For positive `k` the number of calls to `A` is
-at most `(c + 1) * k`; `k = 0` uses the original algorithm once. Rotation maps allow loops
-and parallel edges, so the formulation also covers the smallest coin spaces. This is the
-exact-instance formulation for any explicitly supplied expander; the walk is computed by
-its rotation function. The error probabilities are counts over uniform Boolean seeds.
+/-- **Majority on a spectral walk reduces the error from one third to an inverse power of two.**
+There is a positive integer `c` such that for all nonnegative integers `b,r` and every rotation map
+on `r`-bit vertices with `b`-bit edge labels and normalized nontrivial spectral norm at most `1/10`,
+the following holds. Let `X` be an input type, `L` a Boolean function on `X`, and `A(x;u)` a Boolean
+function of the input and an `r`-bit seed. Suppose that on every input at most one third of the
+`r`-bit seeds give an answer different from `L(x)`. For every input `x` and nonnegative integer `k`,
+at most a `2⁻ᵏ` fraction of the `r + b(c k)`-bit seeds give a majority different from `L(x)` on the
+`c k + 1` visits, counting repeated visits and resolving ties to true. The initial `r` bits select
+the first vertex and the remaining `c k` blocks select successive edge labels.
 
-For input-dependent coin length, apply the statement separately to inputs of each length
-`n`, with `X` the type of inputs of length `n` and `r = r(n)`. For an expander on `2^r'`
-vertices with `r ≤ r'`, apply it with coin dimension `r'` and the algorithm that reads only
-the first `r` coordinates. Each original seed has `2^(r' - r)` extensions, so the bad-set
-density is unchanged. If `r' ≤ r + a` for an absolute constant `a`, the seed cost is at most
-`r + a + (b * c) * k`, hence `r + O(1) + O(k)` for fixed `b`.
+Source: R. Impagliazzo and D. Zuckerman, "How to recycle random bits", FOCS (1989),
+pp. 248–253, https://doi.org/10.1109/SFCS.1989.63486
 
-Sources: R. Impagliazzo and D. Zuckerman, "How to recycle random bits", FOCS (1989),
-pp. 248–253, https://doi.org/10.1109/SFCS.1989.63486; S. Hoory, N. Linial, and A. Wigderson,
+Source: S. Hoory, N. Linial, and A. Wigderson,
 "Expander graphs and their applications", Bull. Amer. Math. Soc. 43(4) (2006),
 Section 3.3.1, https://doi.org/10.1090/S0273-0979-06-01126-8. -/
 theorem_wanted bpp_error_reduction_via_expander_walks :
