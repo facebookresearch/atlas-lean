@@ -37,7 +37,7 @@ The second congruence is interpreted in the integers.
 
 ## Remarks
 
-The source's claims beyond the statement above. Harvey uses this arithmetic step with a word-size prime $p$ and a twiddle factor that is a power of a primitive root of unity, as the decimation-in-frequency butterfly in a number-theoretic transform. The checked arithmetic statement itself assumes neither primality nor a root of unity.
+The source's claims beyond the statement above. In Harvey's number-theoretic transform the butterfly “computes $(X,Y)\mapsto(X+Y,W(X-Y))$ for some fixed root of unity $W\in\mathbb F_p$” (§2). Harvey calls Algorithm 1 a decimation-in-frequency FFT and describes Algorithm 3 as its modified Shoup butterfly (§§2–3).
 
 ## Sources
 
