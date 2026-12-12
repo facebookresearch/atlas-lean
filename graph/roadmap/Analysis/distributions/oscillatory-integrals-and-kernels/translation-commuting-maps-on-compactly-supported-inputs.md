@@ -13,7 +13,7 @@ The input has compact support; no compact support is required of the convolution
 
 ## Proof depends on
 
-- [Tensor product of distributions](tensor-product-of-distributions.md): when one factor has compact support, convolution pairs the product distribution with a test of the sum of its two variables, using a cutoff equal to one near the compact support. In particular $(g*T)(\varphi)=T(y\mapsto g(\varphi(\cdot+y)))$. The indicated smooth function need not be compactly supported.
+- [Tensor product of distributions](tensor-product-of-distributions.md): choose a smooth compactly supported cutoff $\chi(y)$ equal to one near $\operatorname{supp}T$. Then $\chi(y)\varphi(x+y)$ is a compactly supported smooth test on the product: $y$ and $x+y$ each lie in a fixed compact set on its support. The iterated pairing gives $(g*T)(\varphi)=T(y\mapsto g(\varphi(\cdot+y)))$; $T$ acts on the smooth inner function without requiring it to have compact support.
 - [Weak-star topology on the continuous dual](../../../Topology/topological-modules/weak-star-topology.md): use the topology of pointwise evaluations, here for the indicated dual pairs rather than a normed predual. A continuous linear scalar functional for this topology is a finite linear combination of its generating evaluations. Applied to $T\mapsto (LT)(\varphi)$, this lets translates of the point mass determine the answer on every input.
 
 ## Sources
