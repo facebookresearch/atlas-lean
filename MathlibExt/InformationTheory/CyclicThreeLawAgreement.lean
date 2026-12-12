@@ -23,7 +23,8 @@ best attainable minimum of the three probabilities is $1/3$, although any single
 can agree with probability $1/2$. In each pair of labels the bit `true` selects the second.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §7.3, pp. 122–123 (couplings and total variation).
+of August 16, 2024, §7.3, Theorem 7.7(b), (7.20), p. 122 and proof on p. 123:
+total variation is the least mismatch probability over couplings of two laws.
 Proved here: the three-law compatibility region and the balanced optimum.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem cyclic_three_law_agreement :
