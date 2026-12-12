@@ -100428,6 +100428,8 @@
 "MathlibExt.Analysis.Convex.AffineProductLogConcave.positivitySet": "8816633d43079583",
 "MathlibExt.Analysis.Convex.AffineProductLogConcave.strictConcaveOn_log_affine": "e36b610c8b12ac4e",
 "MathlibExt.Analysis.Convex.AffineProductLogConcave.strictConcaveOn_log_affineProd": "b92f5ca36313fea8",
+"MathlibExt.Analysis.Convex.BarycentricSimplexMesh.affineIndependent_prefix_centroids": "edd86ad09badbd03",
+"MathlibExt.Analysis.Convex.BarycentricSimplexMesh.child": "f52fe0ad3a245775",
 "MathlibExt.Analysis.Convex.BrouwerFixedPoint.KKMProperty": "ade5ea0f9c1a8fd0",
 "MathlibExt.Analysis.Convex.BrouwerFixedPoint.exists_fixedPoint": "7a30f82aa5c6292e",
 "MathlibExt.Analysis.Convex.BrouwerFixedPoint.exists_fixedPoint_of_kkm": "57b445093e070b24",
