@@ -20,4 +20,4 @@ Formalize the specialization of Vishwakarma–Singh, Lemma 2 (p. 3), to the seco
 
 ## Sources
 
-- Chandan Kumar Vishwakarma and Rajesh P. Singh, [*A Congruence Identity on Ordered Partitions Using Permutation Polynomials*](https://math.colgate.edu/~integers/y12/y12.pdf), *INTEGERS* 24 (2024), A12, Lemma 2, p. 3, for the permutation criterion for $X^n$. The identification with $E_n(X;0)$ is the parameter-zero identity linked above, not a claim about Dickson polynomials in that lemma.
+- R. Lidl and H. Niederreiter, *Finite Fields*, 2nd ed., Theorem 7.8, as recalled in Chandan Kumar Vishwakarma and Rajesh P. Singh, [*A Congruence Identity on Ordered Partitions Using Permutation Polynomials*](https://math.colgate.edu/~integers/y12/y12.pdf), *INTEGERS* 24 (2024), A12, Lemma 2, p. 3, for the permutation criterion for $X^n$. The identification with $E_n(X;0)$ is the parameter-zero identity linked above, not a claim about Dickson polynomials in that lemma.
