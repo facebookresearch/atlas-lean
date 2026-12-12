@@ -37,12 +37,14 @@ open scoped Topology ENNReal
 
 namespace WantedExt.Biology.Neuroscience.BalancedNetworkWanted
 
-/-- The two populations of the model. -/
+/-- The two populations of the model: `E` is excitatory, `I` inhibitory. -/
 inductive Pop
-  | /-- The excitatory population. -/ E
-  | /-- The inhibitory population. -/ I
+  | E
+  | I
   deriving DecidableEq
 
+/-- The two populations form a finite type. `deriving Fintype` fails on this inductive with the
+pinned toolchain, so the instance is given by hand. -/
 instance : Fintype Pop := ⟨{Pop.E, Pop.I}, fun x => by cases x <;> decide⟩
 
 /-- The parameters of a sparse balanced network: the sizes of the two populations, the mean
@@ -82,25 +84,19 @@ abbrev State (P : Network) : Type := ∀ β : Pop, Fin (P.N β) → Bool
 noncomputable def activity (P : Network) (σ : State P) (β : Pop) : ℝ :=
   (P.N β : ℝ)⁻¹ * ∑ j : Fin (P.N β), ((σ β j).toNat : ℝ)
 
-/-- The total synaptic input of a neuron: the scaled sum over its synapses plus the external
-drive. -/
-noncomputable def input (P : Network) (c : Connectivity P) (σ : State P) (α : Pop)
-    (i : Fin (P.N α)) : ℝ :=
-  (∑ β : Pop, P.J α β / Real.sqrt P.K *
-      ∑ j : Fin (P.N β), (if c α β i j then (1 : ℝ) else 0) * ((σ β j).toNat : ℝ)) +
-    Real.sqrt P.K * P.Eext α * P.m0
-
-/-- The input of a neuron whose own synapses are given by the row `r`: the same expression as
-`input`, read off one row of the connectivity. -/
+/-- The input of a neuron whose own synapses are given by the row `r`: the scaled sum over its
+synapses plus the external drive. -/
 noncomputable def inputOfRow (P : Network) (r : ∀ β : Pop, Fin (P.N β) → Bool) (σ : State P)
     (α : Pop) : ℝ :=
   (∑ β : Pop, P.J α β / Real.sqrt P.K *
       ∑ j : Fin (P.N β), (if r β j then (1 : ℝ) else 0) * ((σ β j).toNat : ℝ)) +
     Real.sqrt P.K * P.Eext α * P.m0
 
-/-- The input of a neuron depends on the connectivity only through its own row. -/
-theorem input_eq_inputOfRow (P : Network) (c : Connectivity P) (σ : State P) (α : Pop)
-    (i : Fin (P.N α)) : input P c σ α i = inputOfRow P (fun β j => c α β i j) σ α := rfl
+/-- The total synaptic input of a neuron: its own row of the connectivity, read by
+`inputOfRow`. -/
+noncomputable def input (P : Network) (c : Connectivity P) (σ : State P) (α : Pop)
+    (i : Fin (P.N α)) : ℝ :=
+  inputOfRow P (fun β j => c α β i j) σ α
 
 /-- One asynchronous update at a neuron: it turns on exactly when its input exceeds its
 threshold. -/
@@ -123,8 +119,8 @@ noncomputable def rowLaw (P : Network) :
 /-- **The balance of a sparse strongly coupled network** (the model of van Vreeswijk and
 Sompolinsky, with the scaling of its Section 2).
 
-Fix a valid network `P`, a state `σ` with mean activities `m_E` and `m_I`, and a neuron `i` of
-population `α`. Over the sparse random connectivity:
+Fix a valid network `P`, a state `σ` with mean activities `m_E` and `m_I`, and a neuron of
+population `α`, whose synapses are the row `r`. Over the sparse random connectivity:
 
 1. the mean input of the neuron is `√K (J_{αE} m_E + J_{αI} m_I + E_α m_0)`;
 2. its variance is `∑_β J_{αβ}² m_β (1 - K / N_β)`;
@@ -145,16 +141,17 @@ sizes of the populations, and states whose mean activities keep the balance resi
 `δ > 0` in absolute value, the mean input of a neuron diverges in absolute value, while its
 variance stays bounded by a constant that does not depend on the mean in-degree. Only a
 residual of order `1/√K` keeps the input of order one, which is the balance the model rests
-on.
+on. The hypotheses on the drive and on the sparsity are not needed for the conclusion; they
+record the regime of the source.
 
 Source: van Vreeswijk and Sompolinsky, Neural Computation 10 (1998), §3, Eqs. (3.5) and (3.6),
 derived in Eqs. (3.11) and (3.12). -/
 theorem_wanted balanced_network_requires_cancellation
     (P : ℕ → Network) (hP : ∀ n, (P n).Valid)
     (hJ : ∀ n, (P n).J = (P 0).J)
-    (hE : ∀ n, (P n).Eext = (P 0).Eext) (hm : ∀ n, (P n).m0 = (P 0).m0)
+    (_hE : ∀ n, (P n).Eext = (P 0).Eext) (_hm : ∀ n, (P n).m0 = (P 0).m0)
     (hK : Tendsto (fun n => ((P n).K : ℝ)) atTop atTop)
-    (hsparse : ∀ β, Tendsto (fun n => ((P n).K : ℝ) / (P n).N β) atTop (𝓝 0))
+    (_hsparse : ∀ β, Tendsto (fun n => ((P n).K : ℝ) / (P n).N β) atTop (𝓝 0))
     (σ : ∀ n, State (P n)) (α : Pop) (δ : ℝ) (hδ : 0 < δ)
     (hres : ∀ n, δ ≤ |∑ β : Pop, (P n).J α β * activity (P n) (σ n) β +
       (P n).Eext α * (P n).m0|) :
