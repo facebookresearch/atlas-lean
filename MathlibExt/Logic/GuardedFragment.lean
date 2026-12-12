@@ -8,9 +8,18 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.ModelTheory.Complexity
 public import Mathlib.ModelTheory.Semantics
+
+/-!
+# The guarded fragment, its finite-variable fragments and their satisfiability
+
+The guarded fragment is the least family of first-order formulas with named variables that
+contains the atoms and is closed under the Boolean connectives and guarded quantification.
+Every closure condition only asks that certain formulas belong when others do, so the
+intersection of all closed families is closed; that intersection is the fragment.
+Finite-variable fragments, admissible models and satisfiability are defined by their clauses.
+-/
 
 @[expose] public section
 
@@ -90,7 +99,8 @@ Kieroński and Tendera, *Finite satisfiability of the two-variable guarded fragm
 transitive guards and related variants* (2018), Sections 1–2,
 https://arxiv.org/abs/1611.03267v3, doi:10.1145/3174805; and Grädel,
 *On the restraining power of guards* (1999), Section 5.2, doi:10.2307/2586808. -/
-def_wanted guardedFragment (L : Language.{u, v}) [L.IsRelational] :
+@[nolint unusedArguments]
+def guardedFragment (L : Language.{u, v}) [L.IsRelational] :
     { d : GuardedFragmentData.{u, v, w} L //
       (∀ V T guardsOnly singleton,
         guardedClosure L V T guardsOnly singleton (d.fragment V T guardsOnly singleton) ∧
@@ -111,6 +121,45 @@ def_wanted guardedFragment (L : Language.{u, v}) [L.IsRelational] :
           p ∈ S ∧ p.freeVarFinset = ∅ ∧
           ∃ (M : Type w) (inst : L.Structure M),
             Nonempty M ∧ (finite = true → Finite M) ∧ d.admissible T f M inst ∧
-            ∀ a : ℕ → M, @Formula.Realize L M inst ℕ p a) }
+            ∀ a : ℕ → M, @Formula.Realize L M inst ℕ p a) } :=
+  ⟨{ fragment := fun V T guardsOnly singleton =>
+       {p | ∀ S, guardedClosure L V T guardsOnly singleton S → p ∈ S}
+     finiteVariableFragment := fun k T guardsOnly =>
+       {p | ∃ V : Finset ℕ, V.card ≤ k ∧
+         ∀ S, guardedClosure L (↑V : Set ℕ) T guardsOnly (k == 2) S → p ∈ S}
+     admissible := fun T f M inst =>
+       (∀ r ∈ T, @Sentence.Realize L M inst r.transitive) ∧
+       (∀ r, f = some r → ∀ x y z : M,
+         @Structure.RelMap L M inst 2 r ![x, y] →
+         @Structure.RelMap L M inst 2 r ![x, z] → y = z)
+     satisfiable := fun finite S T f p =>
+       p ∈ S ∧ p.freeVarFinset = ∅ ∧
+         ∃ (M : Type w) (inst : L.Structure M),
+           Nonempty M ∧ (finite = true → Finite M) ∧
+           ((∀ r ∈ T, @Sentence.Realize L M inst r.transitive) ∧
+             (∀ r, f = some r → ∀ x y z : M,
+               @Structure.RelMap L M inst 2 r ![x, y] →
+               @Structure.RelMap L M inst 2 r ![x, z] → y = z)) ∧
+           ∀ a : ℕ → M, @Formula.Realize L M inst ℕ p a },
+    fun V T guardsOnly singleton => ⟨by
+      -- The intersection of all closed families is itself closed.
+      refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
+      · intro p hp hV hA S hS
+        exact hS.1 p hp hV hA
+      · intro p hp S hS
+        exact hS.2.1 p (hp S hS)
+      · intro p hp q hq S hS
+        exact hS.2.2.1 p (hp S hS) q (hq S hS)
+      · intro p hp q hq S hS
+        exact hS.2.2.2.1 p (hp S hS) q (hq S hS)
+      · intro p hp q hq S hS
+        exact hS.2.2.2.2.1 p (hp S hS) q (hq S hS)
+      · intro ys g p h₁ h₂ h₃ h₄ h₅ h₆ h₇ hp
+        exact ⟨fun S hS => (hS.2.2.2.2.2 ys g p h₁ h₂ h₃ h₄ h₅ h₆ h₇ (hp S hS)).1,
+          fun S hS => (hS.2.2.2.2.2 ys g p h₁ h₂ h₃ h₄ h₅ h₆ h₇ (hp S hS)).2⟩,
+      fun _ hS _ hp => hp _ hS⟩,
+    fun _ _ _ _ => rfl,
+    fun _ _ _ _ => Iff.rfl,
+    fun _ _ _ _ _ => Iff.rfl⟩
 
 end MathlibExt.Logic.GuardedFragmentWanted
