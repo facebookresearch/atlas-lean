@@ -9,7 +9,7 @@ Let $\mathcal{E}_{qu}$, $\mathcal{S}_{ens}$ and $\mathcal{N}$ be the classes of 
 1. each of $\mathcal{E}_{qu}$, $\mathcal{S}_{ens}$ and $\mathcal{N}$ is neither recursively enumerable nor co-recursively enumerable;
 2. any two of them are recursively inseparable.
 
-For the complexity of sensitivity in dimensions one and three see the page on [sensitivity of three-dimensional cellular automata](sensitivity-of-three-dimensional-cellular-automa.md).
+For the one-dimensional upper bound see [sensitivity is a $\Pi^0_2$ property](one-dimensional-cellular-automata-sensitivity-is-pi02.md); for the three-dimensional lower bound see [sensitivity of three-dimensional cellular automata is $\Sigma^0_3$-hard](three-dimensional-cellular-automata-sensitivity-is-sigma03-hard.md).
 
 ## Depends on
 
