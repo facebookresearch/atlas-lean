@@ -102,7 +102,10 @@ theorem potential_lower {N L j : ℕ} {b d : ℕ → ℝ} (hj : j ≤ L) (hL : L
       exact div_le_div_of_nonneg_right hp (hd _ (by omega) (by omega)).le
     _ = ∑ r ∈ (Icc j L).image (fun n => n - i), F r := by
       rw [sum_image]; intro n hn m hm h
-      have := (mem_Icc.mp hn).1; have := (mem_Icc.mp hm).1; omega
+      change n - i = m - i at h
+      have hn' := (mem_Icc.mp hn).1
+      have hm' := (mem_Icc.mp hm).1
+      omega
     _ ≤ ∑ r ∈ range (N - i + 1), F r := by
       apply sum_le_sum_of_subset_of_nonneg
       · intro r hr; obtain ⟨n, hn, rfl⟩ := mem_image.mp hr
@@ -113,7 +116,7 @@ theorem potential_lower {N L j : ℕ} {b d : ℕ → ℝ} (hj : j ≤ L) (hL : L
         apply prod_nonneg; intro t ht
         have ht' := mem_range.mp ht
         exact div_nonneg (hb _ (by omega) (by omega)) (hd _ (by omega) (by omega)).le
-    _ = _ := by simp [F, div_eq_mul_inv]
+    _ = _ := by simp [F, i, div_eq_mul_inv]
 
 private theorem difference (N : ℕ) (b d f : ℕ → ℝ) (i : ℕ) :
     potential N b d f (i + 1) - potential N b d f i = edgeCost b d f (N - (i + 1)) (i + 1) := by

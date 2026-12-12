@@ -11,7 +11,6 @@ module
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.PopulationGenetics.TournamentRatchetExtinction
 public import Mathlib.Analysis.Asymptotics.AsymptoticEquivalent
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
 /-! # Asymptotic targets for the finite tournament ratchet -/
 

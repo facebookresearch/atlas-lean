@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.Probability.MarkovChain.KilledBirthDeathPotential
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -271,5 +272,47 @@ Sources: Igelbrink, González Casanova, Smadi and Wakolbinger, arXiv:2306.00471v
 Theorem 3.4(b), (3.14). -/
 noncomputable def visitScale (N : ℕ) (m ρ : ℝ) : ℝ :=
   Real.exp (2 * N * m * (1 - ρ) ^ 2 * eta m ρ) / (m * (1 / ρ - 1))
+
+/-- The proposed extinction-time scale in (3.13) at size `N`, mutation rate `m`, ratio `ρ`
+and initial count `j` is `(1−exp(−2m(1/ρ−1)j)) √(π/(mN)) vₙ/(1−ρ)`. This defines the
+right-hand side only; it makes no asymptotic equivalence assertion. The probabilistic range
+is `N ≥ 1`, `m > 0`, `0 < ρ < 1`, and `1 ≤ j ≤ N`.
+Sources: Igelbrink, González Casanova, Smadi and Wakolbinger, arXiv:2306.00471v3,
+Theorem 3.4(b), corrected (3.13) and (3.14). -/
+noncomputable def extinctionScale (N : ℕ) (m ρ : ℝ) (j : ℕ) : ℝ :=
+  (1 - Real.exp (-(2 * m * (1 / ρ - 1) * j))) * (Real.sqrt (Real.pi / (m * N)) / (1 - ρ)) *
+    visitScale N m ρ
+
+/-- For positive `m`, `1/2 ≤ ρ < 1`, and arbitrary natural `N,j`, the right side of (3.13)
+is at most `2 j √(π/(mN)) exp(4Nm(1−ρ)²)/(1−ρ)`. This bound is on the proposed scale,
+not on the extinction time.
+Sources: Derived from Igelbrink, González Casanova, Smadi and Wakolbinger, arXiv:2306.00471v3,
+(3.13)–(3.14), using `1−exp(−x) ≤ x` and `η ≤ 1/ρ`. -/
+theorem extinctionScale_le (N j : ℕ) {m ρ : ℝ} (hm : 0 < m) (hρ : 1 / 2 ≤ ρ) (hρ' : ρ < 1) :
+    extinctionScale N m ρ j ≤ 2 * j * (Real.sqrt (Real.pi / (m * N)) / (1 - ρ)) *
+      Real.exp (4 * N * m * (1 - ρ) ^ 2) := by
+  have hρ₀ : 0 < ρ := by linarith
+  have hp : 0 < m * (1 / ρ - 1) :=
+    mul_pos hm (sub_pos.mpr ((lt_div_iff₀ hρ₀).2 (by linarith)))
+  have hη : eta m ρ ≤ 2 := (eta_le_inv hm hρ₀ hρ').trans ((div_le_iff₀ hρ₀).2 (by linarith))
+  have hf : 0 ≤ Real.sqrt (Real.pi / (m * N)) / (1 - ρ) :=
+    div_nonneg (Real.sqrt_nonneg _) (sub_nonneg.mpr hρ'.le)
+  have h₁ : 1 - Real.exp (-(2 * m * (1 / ρ - 1) * j)) ≤ 2 * m * (1 / ρ - 1) * j := by
+    linarith only [Real.add_one_le_exp (-(2 * m * (1 / ρ - 1) * j))]
+  have h₂ : Real.exp (2 * N * m * (1 - ρ) ^ 2 * eta m ρ) ≤
+      Real.exp (4 * N * m * (1 - ρ) ^ 2) := by
+    apply Real.exp_le_exp.mpr
+    calc _ ≤ (2 * N * m * (1 - ρ) ^ 2) * 2 := mul_le_mul_of_nonneg_left hη (by positivity)
+         _ = _ := by ring
+  unfold extinctionScale visitScale
+  calc
+    _ ≤ (2 * m * (1 / ρ - 1) * j) * _ *
+        (Real.exp (2 * N * m * (1 - ρ) ^ 2 * eta m ρ) / (m * (1 / ρ - 1))) :=
+      mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right h₁ hf) (by positivity)
+    _ = (2 * j * (Real.sqrt (Real.pi / (m * N)) / (1 - ρ))) *
+        Real.exp (2 * N * m * (1 - ρ) ^ 2 * eta m ρ) := by
+      have hne := hp.ne'
+      field_simp [hne] <;> ring
+    _ ≤ _ := mul_le_mul_of_nonneg_left h₂ (mul_nonneg (by positivity) hf)
 
 end TournamentRatchet
