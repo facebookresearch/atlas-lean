@@ -20,6 +20,7 @@ public import Mathlib.Combinatorics.SimpleGraph.Matching
 public import MathlibExt.Combinatorics.Matching.GallaiEdmonds
 public import MathlibExt.Combinatorics.SimpleGraph.VertexTransitive
 public import MathlibExt.Combinatorics.SimpleGraph.CycleGames
+public import MathlibExt.Combinatorics.Matching.VertexGeography
 
 namespace MetaMathlibExt
 
@@ -75,19 +76,6 @@ public theorem_wanted cycleGames_outcome_eq_of_isVertexTransitive {V : Type*} [F
     [DecidableEq V] (G : SimpleGraph V) (hG : G.IsVertexTransitive) (v w : V) :
     (makeACycleWins G {v} none v ↔ makeACycleWins G {w} none w) ∧
       (avoidACycleWins G {v} none v ↔ avoidACycleWins G {w} none w)
-
-/-- Player 1 wins `AAC(G, v)` on a finite simple graph iff every maximum matching of `G`
-saturates `v` (the undirected vertex geography theorem of Fraenkel, Scheinerman and Ullman,
-quoted as Theorem 1.1 of the paper's reference [5]).
-
-Source: Zachary Gates, Drake Hayes, Robert Kelvey, Will Lillis, and Minh Phan,
-*Cycle Games on Graphs*, INTEGERS 24 (2024), Article G4, Theorem 2.8
-(`integers-2024-G4-thm-2-8`). -/
-public theorem_wanted avoidACycleWins_iff_forall_isMaximumMatching {V : Type*} [Fintype V]
-    [DecidableEq V] (G : SimpleGraph V) (v : V) :
-    avoidACycleWins G {v} none v ↔
-      ∀ M : G.Subgraph,
-        MathlibExt.Combinatorics.Matching.IsMaximumMatching G M → v ∈ M.verts
 
 /-- For a finite group `Γ` with generating set `S`, Player 1 wins the Relator Avoidance game
 `RAV(Γ, S)` iff `|Γ|` is even. `RAV(Γ, S)` is read, as the paper identifies it in Section 2, as
