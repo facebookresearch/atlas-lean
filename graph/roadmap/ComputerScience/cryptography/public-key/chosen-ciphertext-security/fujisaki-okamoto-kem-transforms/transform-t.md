@@ -10,7 +10,7 @@ $T$ is *rigid*: every plaintext $m'$ accepted by $\mathrm{Dec}_1$ re-encrypts ex
 
 ## Depends on
 
-- [Public-key encryption with explicit coins, $\delta$-correctness and $\gamma$-spreadness](pke-with-explicit-coins.md)
+- [Public-key encryption with explicit coins](pke-with-explicit-coins.md)
 - [The random oracle model](../../random-oracle-constructions/the-random-oracle-model.md)
 
 ## Sources
