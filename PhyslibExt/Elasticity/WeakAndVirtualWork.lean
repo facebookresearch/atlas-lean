@@ -220,6 +220,13 @@ lemma memLp_scale_ofUnit {L : ℝ} (hL : 0 < L) {g : ℝ → ℝ}
   rw [he]
   exact h3
 
+/-- The substitution `x = L t` on an interval starting at `0`: for all real `L` and `ξ` and every
+`g : ℝ → ℝ`, `∫₀^ξ L * g (L t) dt = ∫₀^(L ξ) g x dx`. -/
+private lemma integral_mul_comp_mul_left (L : ℝ) (g : ℝ → ℝ) (ξ : ℝ) :
+    ∫ t in (0 : ℝ)..ξ, L * g (L * t) = ∫ x in (0 : ℝ)..L * ξ, g x := by
+  simpa only [smul_eq_mul, ← intervalIntegral.integral_const_mul, mul_zero] using
+    (intervalIntegral.smul_integral_comp_mul_left (a := 0) (b := ξ) g L)
+
 /-- For `0 < L`, `x = L ξ` transports the primitive representation to `[0, 1]`: for every
 `v : WeakH10On L` and `ξ ∈ [0, 1]`, `v (L ξ) = ∫₀^ξ L * v' (L t) dt`. -/
 lemma toUnit_primitive {L : ℝ} (hL : 0 < L) (v : WeakH10On L) :
@@ -227,17 +234,21 @@ lemma toUnit_primitive {L : ℝ} (hL : 0 < L) (v : WeakH10On L) :
   intro ξ hξ
   have hLξ : L * ξ ∈ Set.Icc (0 : ℝ) L :=
     ⟨mul_nonneg hL.le hξ.1, mul_le_of_le_one_right hL.le hξ.2⟩
-  rw [v.toFun_eq_integral _ hLξ, intervalIntegral.integral_const_mul,
-    intervalIntegral.integral_comp_mul_left (fun t => v.weakDeriv t) hL.ne', mul_zero,
-    smul_eq_mul, ← mul_assoc, mul_inv_cancel₀ hL.ne', one_mul]
+  rw [v.toFun_eq_integral _ hLξ, integral_mul_comp_mul_left L v.weakDeriv ξ]
 
 /-- For `0 < L`, `x = L ξ` transports the end condition to `[0, 1]`: every `v : WeakH10On L`
 has `∫₀¹ L * v' (L t) dt = 0`. -/
 lemma toUnit_integral_eq_zero {L : ℝ} (hL : 0 < L) (v : WeakH10On L) :
     ∫ t in (0 : ℝ)..1, L * v.weakDeriv (L * t) = 0 := by
-  rw [intervalIntegral.integral_const_mul,
-    intervalIntegral.integral_comp_mul_left (fun t => v.weakDeriv t) hL.ne', mul_zero, mul_one,
-    smul_eq_mul, v.integral_weakDeriv_eq_zero, mul_zero, mul_zero]
+  rw [← toUnit_primitive hL v 1 ⟨zero_le_one, le_rfl⟩, mul_one]
+  exact (v.toFun_zero_and_length hL.le).2
+
+/-- The substitution `ξ = t / L` on an interval starting at `0`: for all real `L` and `x` and
+every `g : ℝ → ℝ`, `∫₀ˣ g (t / L) / L dt = ∫₀^(x / L) g ξ dξ`. -/
+private lemma integral_div_comp_div (L : ℝ) (g : ℝ → ℝ) (x : ℝ) :
+    ∫ t in (0 : ℝ)..x, g (t / L) / L = ∫ ξ in (0 : ℝ)..x / L, g ξ := by
+  simpa only [smul_eq_mul, ← div_eq_inv_mul, ← intervalIntegral.integral_div, zero_div] using
+    (intervalIntegral.inv_smul_integral_comp_div (a := 0) (b := x) g L)
 
 /-- For `0 < L`, `ξ = x / L` transports the primitive representation to `[0, L]`: for every
 `ŵ : WeakH10` and `x ∈ [0, L]`, `ŵ (x / L) = ∫₀ˣ ŵ' (t / L) / L dt`. -/
@@ -245,17 +256,13 @@ lemma ofUnit_primitive {L : ℝ} (hL : 0 < L) (w : WeakH10) :
     ∀ x ∈ Set.Icc (0 : ℝ) L, w.toFun (x / L) = ∫ t in (0 : ℝ)..x, w.weakDeriv (t / L) / L := by
   intro x hx
   have hxL : x / L ∈ Set.Icc (0 : ℝ) 1 := ⟨div_nonneg hx.1 hL.le, (div_le_one hL).2 hx.2⟩
-  rw [w.toFun_eq_integral _ hxL, intervalIntegral.integral_div,
-    intervalIntegral.integral_comp_div (fun t => w.weakDeriv t) hL.ne', zero_div, smul_eq_mul]
-  field_simp
+  rw [w.toFun_eq_integral _ hxL, integral_div_comp_div L w.weakDeriv x]
 
 /-- For `0 < L`, `ξ = x / L` transports the end condition to `[0, L]`: every `ŵ : WeakH10` has
 `∫₀ᴸ ŵ' (t / L) / L dt = 0`. -/
 lemma ofUnit_integral_eq_zero {L : ℝ} (hL : 0 < L) (w : WeakH10) :
     ∫ t in (0 : ℝ)..L, w.weakDeriv (t / L) / L = 0 := by
-  rw [intervalIntegral.integral_div,
-    intervalIntegral.integral_comp_div (fun t => w.weakDeriv t) hL.ne', zero_div, div_self hL.ne',
-    smul_eq_mul, w.integral_weakDeriv_eq_zero, mul_zero, zero_div]
+  rw [integral_div_comp_div L w.weakDeriv L, div_self hL.ne', w.integral_weakDeriv_eq_zero]
 
 /-- For `0 < L`, pull a bar field back to `[0, 1]`: `v̂ ξ = v (L ξ)` and
 `v̂' ξ = L * v' (L ξ)`. -/
@@ -324,9 +331,7 @@ lemma integral_rigidity_toUnit {L : ℝ} (hL : 0 < L) (EA : ℝ → ℝ) (u v : 
     change EA (L * ξ) / L * (L * u.weakDeriv (L * ξ)) * (L * v.weakDeriv (L * ξ)) = _
     field_simp
   simp_rw [h]
-  rw [intervalIntegral.integral_const_mul,
-    intervalIntegral.integral_comp_mul_left (fun x => EA x * u.weakDeriv x * v.weakDeriv x)
-      hL.ne', mul_zero, mul_one, smul_eq_mul, ← mul_assoc, mul_inv_cancel₀ hL.ne', one_mul]
+  rw [integral_mul_comp_mul_left L (fun x => EA x * u.weakDeriv x * v.weakDeriv x) 1, mul_one]
 
 /-- Load integral, bar to unit: for `0 < L`, `∫₀¹ f̂ v̂ = ∫₀ᴸ q v`. -/
 lemma integral_load_toUnit {L : ℝ} (hL : 0 < L) (q : ℝ → ℝ) (v : WeakH10On L) :
@@ -337,9 +342,7 @@ lemma integral_load_toUnit {L : ℝ} (hL : 0 < L) (q : ℝ → ℝ) (v : WeakH10
     change L * q (L * ξ) * v.toFun (L * ξ) = _
     ring
   simp_rw [h]
-  rw [intervalIntegral.integral_const_mul,
-    intervalIntegral.integral_comp_mul_left (fun x => q x * v.toFun x) hL.ne', mul_zero, mul_one,
-    smul_eq_mul, ← mul_assoc, mul_inv_cancel₀ hL.ne', one_mul]
+  rw [integral_mul_comp_mul_left L (fun x => q x * v.toFun x) 1, mul_one]
 
 /-- Energy integral, unit to bar: for `0 < L`, `∫₀ᴸ EA w₁' w₂' = ∫₀¹ κ ŵ₁' ŵ₂'`. -/
 lemma integral_rigidity_ofUnit {L : ℝ} (hL : 0 < L) (EA : ℝ → ℝ) (w₁ w₂ : WeakH10) :
@@ -354,11 +357,8 @@ lemma integral_rigidity_ofUnit {L : ℝ} (hL : 0 < L) (EA : ℝ → ℝ) (w₁ w
     rw [mul_div_cancel₀ x hL.ne']
     ring
   simp_rw [h]
-  rw [intervalIntegral.integral_div,
-    intervalIntegral.integral_comp_div
-      (fun ξ => scaledRigidity EA L ξ * w₁.weakDeriv ξ * w₂.weakDeriv ξ) hL.ne',
-    zero_div, div_self hL.ne', smul_eq_mul]
-  field_simp
+  rw [integral_div_comp_div L
+      (fun ξ => scaledRigidity EA L ξ * w₁.weakDeriv ξ * w₂.weakDeriv ξ) L, div_self hL.ne']
 
 /-- Load integral, unit to bar: for `0 < L`, `∫₀ᴸ q w = ∫₀¹ f̂ ŵ`. -/
 lemma integral_load_ofUnit {L : ℝ} (hL : 0 < L) (q : ℝ → ℝ) (w : WeakH10) :
@@ -371,10 +371,7 @@ lemma integral_load_ofUnit {L : ℝ} (hL : 0 < L) (q : ℝ → ℝ) (w : WeakH10
     rw [mul_div_cancel₀ x hL.ne']
     field_simp
   simp_rw [h]
-  rw [intervalIntegral.integral_div,
-    intervalIntegral.integral_comp_div (fun ξ => scaledLoad q L ξ * w.toFun ξ) hL.ne',
-    zero_div, div_self hL.ne', smul_eq_mul]
-  field_simp
+  rw [integral_div_comp_div L (fun ξ => scaledLoad q L ξ * w.toFun ξ) L, div_self hL.ne']
 
 /-- For `0 < L`, if the rigidity `EA` is a.e. strongly measurable on `[0, L]`, the unit
 diffusivity `κ ξ = EA (L ξ) / L` is a.e. strongly measurable on `[0, 1]`. -/

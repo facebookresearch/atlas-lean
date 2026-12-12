@@ -87,53 +87,44 @@ private theorem phase_hasDerivAt_t (k l ω x y τ : ℝ) :
   rw [hfun] at h
   simpa using h
 
+/-- If `φ` has derivative `c` at `s`, then `d/ds (A cos (φ s)) = -A c sin (φ s)`. -/
+private theorem deriv_const_mul_cos_comp {φ : ℝ → ℝ} {c s : ℝ} (hφ : HasDerivAt φ c s)
+    (A : ℝ) : deriv (fun s' => A * Real.cos (φ s')) s = (-A * c) * Real.sin (φ s) := by
+  have hd := (hφ.cos.const_mul A).deriv
+  simpa using hd.trans (by ring : A * (-Real.sin (φ s) * c) = (-A * c) * Real.sin (φ s))
+
 private theorem deriv_cos_x1 (A k l ω y τ u : ℝ) :
     deriv (fun u' => A * Real.cos (k * u' + l * y - ω * τ)) u =
-      (-A * k) * Real.sin (k * u + l * y - ω * τ) := by
-  have hφ := phase_hasDerivAt_x k l ω y τ u
-  have h := hφ.cos.const_mul A
-  have hd := h.deriv
-  simpa using hd.trans (by ring : A * (-Real.sin (k * u + l * y - ω * τ) * k) =
-    (-A * k) * Real.sin (k * u + l * y - ω * τ))
+      (-A * k) * Real.sin (k * u + l * y - ω * τ) :=
+  deriv_const_mul_cos_comp (phase_hasDerivAt_x k l ω y τ u) A
 
 private theorem deriv_cos_y1 (A k l ω x τ v : ℝ) :
     deriv (fun v' => A * Real.cos (k * x + l * v' - ω * τ)) v =
-      (-A * l) * Real.sin (k * x + l * v - ω * τ) := by
-  have hφ := phase_hasDerivAt_y k l ω x τ v
-  have h := hφ.cos.const_mul A
-  have hd := h.deriv
-  simpa using hd.trans (by ring : A * (-Real.sin (k * x + l * v - ω * τ) * l) =
-    (-A * l) * Real.sin (k * x + l * v - ω * τ))
+      (-A * l) * Real.sin (k * x + l * v - ω * τ) :=
+  deriv_const_mul_cos_comp (phase_hasDerivAt_y k l ω x τ v) A
+
+/-- If `φ` has derivative `c` at every point, then
+`d²/ds² (A cos (φ s)) = -A c² cos (φ s)` at every `s`. -/
+private theorem deriv_deriv_const_mul_cos_comp {φ : ℝ → ℝ} {c : ℝ}
+    (hφ : ∀ s, HasDerivAt φ c s) (A s : ℝ) :
+    deriv (fun s' => deriv (fun s'' => A * Real.cos (φ s'')) s') s =
+      (-A * c ^ 2) * Real.cos (φ s) := by
+  have hfun : (fun s' => deriv (fun s'' => A * Real.cos (φ s'')) s') =
+      (fun s' => (-A * c) * Real.sin (φ s')) :=
+    funext fun s' => deriv_const_mul_cos_comp (hφ s') A
+  rw [hfun]
+  have hd := ((hφ s).sin.const_mul (-A * c)).deriv
+  simpa using hd.trans (by ring : (-A * c) * (Real.cos (φ s) * c) = (-A * c ^ 2) * Real.cos (φ s))
 
 private theorem deriv_cos_x2 (A k l ω y τ x : ℝ) :
     deriv (fun u => deriv (fun u' => A * Real.cos (k * u' + l * y - ω * τ)) u) x =
-      (-A * k ^ 2) * Real.cos (k * x + l * y - ω * τ) := by
-  have h1 : ∀ u, deriv (fun u' => A * Real.cos (k * u' + l * y - ω * τ)) u =
-      (-A * k) * Real.sin (k * u + l * y - ω * τ) :=
-    fun u => deriv_cos_x1 A k l ω y τ u
-  have hfun : (fun u => deriv (fun u' => A * Real.cos (k * u' + l * y - ω * τ)) u) =
-      (fun u => (-A * k) * Real.sin (k * u + l * y - ω * τ)) := funext h1
-  rw [hfun]
-  have hφ := phase_hasDerivAt_x k l ω y τ x
-  have h := hφ.sin.const_mul (-A * k)
-  have hd := h.deriv
-  simpa using hd.trans (by ring : (-A * k) * (Real.cos (k * x + l * y - ω * τ) * k) =
-    (-A * k ^ 2) * Real.cos (k * x + l * y - ω * τ))
+      (-A * k ^ 2) * Real.cos (k * x + l * y - ω * τ) :=
+  deriv_deriv_const_mul_cos_comp (phase_hasDerivAt_x k l ω y τ) A x
 
 private theorem deriv_cos_y2 (A k l ω x τ y : ℝ) :
     deriv (fun v => deriv (fun v' => A * Real.cos (k * x + l * v' - ω * τ)) v) y =
-      (-A * l ^ 2) * Real.cos (k * x + l * y - ω * τ) := by
-  have h1 : ∀ v, deriv (fun v' => A * Real.cos (k * x + l * v' - ω * τ)) v =
-      (-A * l) * Real.sin (k * x + l * v - ω * τ) :=
-    fun v => deriv_cos_y1 A k l ω x τ v
-  have hfun : (fun v => deriv (fun v' => A * Real.cos (k * x + l * v' - ω * τ)) v) =
-      (fun v => (-A * l) * Real.sin (k * x + l * v - ω * τ)) := funext h1
-  rw [hfun]
-  have hφ := phase_hasDerivAt_y k l ω x τ y
-  have h := hφ.sin.const_mul (-A * l)
-  have hd := h.deriv
-  simpa using hd.trans (by ring : (-A * l) * (Real.cos (k * x + l * y - ω * τ) * l) =
-    (-A * l ^ 2) * Real.cos (k * x + l * y - ω * τ))
+      (-A * l ^ 2) * Real.cos (k * x + l * y - ω * τ) :=
+  deriv_deriv_const_mul_cos_comp (phase_hasDerivAt_y k l ω x τ) A y
 
 private theorem deriv_laplacian_t (A k l ω t x y : ℝ) :
     deriv (fun τ => deriv (fun u => deriv (fun u' => A * Real.cos (k * u' + l * y - ω * τ)) u) x +
@@ -149,13 +140,8 @@ private theorem deriv_laplacian_t (A k l ω t x y : ℝ) :
         deriv (fun u' => A * Real.cos (k * u' + l * y - ω * τ)) u) x +
         deriv (fun v => deriv (fun v' => A * Real.cos (k * x + l * v' - ω * τ)) v) y) =
       (fun τ => (-A * (k ^ 2 + l ^ 2)) * Real.cos (k * x + l * y - ω * τ)) := funext hLap
-  rw [hfun]
-  have hφ := phase_hasDerivAt_t k l ω x y t
-  have h := hφ.cos.const_mul (-A * (k ^ 2 + l ^ 2))
-  have hd := h.deriv
-  simpa using hd.trans (by ring : (-A * (k ^ 2 + l ^ 2)) *
-      (-Real.sin (k * x + l * y - ω * t) * -ω) =
-    (-A * (k ^ 2 + l ^ 2) * ω) * Real.sin (k * x + l * y - ω * t))
+  rw [hfun, deriv_const_mul_cos_comp (phase_hasDerivAt_t k l ω x y t)]
+  ring
 
 /-- A linear β-plane Rossby mode `ψ(t, x, y) = A cos(kx + ly - ωt)`:
 the β-plane vorticity residual `∂ₜ∇²ψ + β ∂ₓψ` factorises as
