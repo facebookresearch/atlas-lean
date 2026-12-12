@@ -10,13 +10,15 @@ In both the formula and the term, $[z/x]$ renames the free variable $x$ to $z$, 
 
 Over the integers, from $x=4$ the assignment `x := 3` gives $\exists z.\ z=4\land x=3$, true exactly when $x=3$, and `x := x + 1` gives $\exists z.\ z=4\land x=z+1$, true exactly when $x=5$; from $0\le x\le 3$, `x := x + 1` gives $1\le x\le 4$. Substituting $x+1$ for $x$ in $x=4$ would give $x=3$ instead, and keeping $x=4$ while adding $x=3$ would give no store at all. Freshness is needed too: if $P$ is $z=0$, the formula $\exists z.\ z=0\land x=1$ says only $x=1$, while every final store of `x := 1` from $P$ also has $z=0$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Final-state strongest postcondition](final-image.md)
 - [Renaming free variables of a formula](../../../../Logic/first-order-logic/first-order-syntax/rename.md)
 - [Renaming free variables of a term](../../../../Logic/first-order-logic/first-order-syntax/rename-term.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Truth of a renamed formula](../../../../Logic/first-order-logic/first-order-syntax/realize-rename.md): for a final store $t$ and witness $a$, the truth of $P[z/x]$ at $t[z\mapsto a]$ is the truth of $P$ under the valuation obtained by composing that store with the renaming.
 - [Truth depends only on the free variables](../../../../Logic/first-order-logic/first-order-syntax/realize-congr.md): since $z$ is fresh for $P$, the composed valuation agrees on the free variables of $P$ with the store $t[x\mapsto a]$.
