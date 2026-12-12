@@ -26,31 +26,33 @@ import MathlibExt.Analysis.Calculus.ImplicitSolution
 /-!
 # Subsidy constraints and the terms of trade in the Horn–Maggi–Staiger model
 
-In a Horn–Maggi–Staiger model, with a state `(σ, γ, α)` fixed, Home's welfare under a
-constrained subsidy `s` is written through its import volume `m`, as
-`W(m; s) = Γ(p) + Π(p + s) + (p - P*(m)) m - (s - σ) X(p + s) - γ d(p)` with `p = p(m; s)`.
-`Model.hasDerivAt_importChoice` shows that Home's choice of import volume `M̂(s)` has the
-derivative `0` at the noncooperative subsidy `σ - γ`, so that a constraint on the subsidy near its
-noncooperative level, with the tariff left to Home, leaves the terms of trade `P*(M̂(s))` and
-Foreign's welfare unchanged to first order.
+In a Horn–Maggi–Staiger model, with a state $(\sigma, \gamma, \alpha)$ fixed, Home's welfare under
+a constrained subsidy $s$ is written through its import volume $m$, as
+$W(m; s) = \Gamma(p) + \Pi(p + s) + (p - P^*(m)) m - (s - \sigma) X(p + s) - \gamma d(p)$ with
+$p = p(m; s)$. `Model.hasDerivAt_importChoice` shows that Home's choice of import volume
+$\hat M(s)$ has the derivative $0$ at the noncooperative subsidy $\sigma - \gamma$, so that a
+constraint on the subsidy near its noncooperative level, with the tariff left to Home, leaves the
+terms of trade $P^*(\hat M(s))$ and Foreign's welfare unchanged to first order.
 
 ## Implementation notes
 
-The consumer price `p(m; s)`, which solves `d(p) - X(p + s) = m`, and the world price `P*(m)`,
-which solves `E*(P*(m)) = m` for Foreign's export supply `E* = X* - d*`, are given functions with
-these defining equations for all `m` and `s`. Home's choices range over the import volumes at which
-the consumer, producer and world prices are positive, where the economy's supplies, profits and
-demands are those of maximizing producers and consumers, so that consumer surplus and profit have
-the derivatives `-d` and `X` there, and Foreign's welfare the derivative `E*`.
+The consumer price $p(m; s)$, which solves $d(p) - X(p + s) = m$, and the world price $P^*(m)$,
+which solves $E^*(P^*(m)) = m$ for Foreign's export supply $E^* = X^* - d^*$, are given functions
+with these defining equations for all $m$ and $s$. Home's choices range over the import volumes
+at which the consumer, producer and world prices are positive, where the economy's supplies,
+profits and demands are those of maximizing producers and consumers, so that consumer surplus and
+profit have the derivatives $-d$ and $X$ there, and Foreign's welfare the derivative $E^*$.
 
-The proof follows the source's computation: `∂W/∂m = p - P* - m P*' - γ - (s - σ + γ) X' p_m`,
-whose derivative in `s` vanishes at `s = σ - γ`. The derivative of `M̂` then comes from the
-first-order condition `∂W/∂m (M̂(s); s) = 0` by the mean value theorem in `m`, using the
-continuity of `M̂` at `σ - γ`, the joint continuity of `∂²W/∂m²` and its sign at the
-noncooperative choice. The continuity of `M̂` comes from the model's concavity of Home's welfare
-in the tariff: `W(m; s)` is Home's welfare at the tariff `p(m; s) - P*(m)`, which decreases in
-`m`, and a choice escaping a neighborhood of `M̂(σ - γ)` would make a nearby import volume, worse
-than `M̂(σ - γ)`, at least as good as it.
+The proof follows the source's computation:
+$\partial W / \partial m = p - P^* - m P^{*\prime} - \gamma - (s - \sigma + \gamma) X' p_m$, whose
+derivative in $s$ vanishes at $s = \sigma - \gamma$. The derivative of $\hat M$ then comes from the
+first-order condition $\partial W / \partial m (\hat M(s); s) = 0$ by the mean value theorem in $m$,
+using the continuity of $\hat M$ at $\sigma - \gamma$, the joint continuity of
+$\partial^2 W / \partial m^2$ and its sign at the noncooperative choice. The continuity of $\hat M$
+comes from the model's concavity of Home's welfare in the tariff: $W(m; s)$ is Home's welfare at
+the tariff $p(m; s) - P^*(m)$, which decreases in $m$, and a choice escaping a neighborhood of
+$\hat M(\sigma - \gamma)$ would make a nearby import volume, worse than
+$\hat M(\sigma - \gamma)$, at least as good as it.
 
 ## References
 
@@ -140,24 +142,29 @@ variable (E : Economy)
 /-! ### The model through Home's import volume -/
 
 -- Foreign's export supply `E*(p*) = X*(p*) - d*(p*)`.
+@[nolint docBlame]
 def exportSupply (p : ℝ) : ℝ := E.foreignSupply p - E.foreignDemand p
 
 -- Foreign's welfare `Γ*(p*) + Π*(p*)` at the world price `p*`.
+@[nolint docBlame]
 def foreignWelfareAt (p : ℝ) : ℝ := E.foreignConsumerSurplus p + E.foreignProfit p
 
 -- Home's welfare `W(m; s)` through its import volume `m`, given the Home consumer price
 -- `price m s` and the world price `P m` at which Foreign exports `m`.
+@[nolint docBlame]
 def importWelfare (σ γ α : ℝ) (price : ℝ → ℝ → ℝ) (P : ℝ → ℝ) (m s : ℝ) : ℝ :=
   E.consumerSurplus α (price m s) + E.profit (price m s + s) + (price m s - P m) * m -
     (s - σ) * E.supply (price m s + s) - γ * E.demand α (price m s)
 
 -- The import volumes at which Home's consumer and producer prices and the world price are
 -- positive.
+@[nolint docBlame]
 def IsInteriorImport (price : ℝ → ℝ → ℝ) (P : ℝ → ℝ) (m s : ℝ) : Prop :=
   0 < price m s ∧ 0 < price m s + s ∧ 0 < P m
 
 -- Home's choice of import volume under the subsidy `s`: the unique maximizer of `W(·; s)` among
 -- the import volumes at which the prices are positive.
+@[nolint docBlame]
 def IsImportChoice (σ γ α : ℝ) (price : ℝ → ℝ → ℝ) (P : ℝ → ℝ) (s m : ℝ) : Prop :=
   IsInteriorImport price P m s ∧
     (∀ m', IsInteriorImport price P m' s →
@@ -167,12 +174,14 @@ def IsImportChoice (σ γ α : ℝ) (price : ℝ → ℝ → ℝ) (P : ℝ → �
 
 -- The derivative `∂W/∂m` in the source's form
 -- `p - P* - m P*' - γ - (s - σ + γ) X'(q) / (d'(p) - X'(q))`.
+@[nolint docBlame]
 noncomputable def importWelfareDeriv (σ γ α : ℝ) (price : ℝ → ℝ → ℝ) (P : ℝ → ℝ) (m s : ℝ) : ℝ :=
   price m s - P m - m * (deriv E.exportSupply (P m))⁻¹ - γ -
     (s - σ + γ) * (deriv E.supply (price m s + s) /
       (deriv (E.demand α) (price m s) - deriv E.supply (price m s + s)))
 
 -- The second derivative `∂²W/∂m²` in closed form.
+@[nolint docBlame]
 noncomputable def importWelfareDeriv2 (σ γ α : ℝ) (price : ℝ → ℝ → ℝ) (P : ℝ → ℝ) (m s : ℝ) : ℝ :=
   (deriv (E.demand α) (price m s) - deriv E.supply (price m s + s))⁻¹ -
     2 * (deriv E.exportSupply (P m))⁻¹ +
@@ -230,6 +239,7 @@ theorem hasDerivAt_foreignWelfareAt {p : ℝ} (hp : 0 < p) (hEs : ContinuousAt E
 /-! ### Regularity and the inverse functions -/
 
 -- The page's regularity hypotheses, with the defining equations of `p(m; s)` and `P*(m)`.
+@[nolint docBlame]
 structure Regular (E : Economy) (α : ℝ) (price : ℝ → ℝ → ℝ) (P : ℝ → ℝ) : Prop where
   contDiff_demand : ContDiff ℝ 2 (E.demand α)
   deriv_demand_neg : ∀ p, deriv (E.demand α) p < 0
@@ -671,12 +681,17 @@ end Economy
 namespace Model
 
 /-- **Subsidy constraints leave the terms of trade unchanged to first order.** In a
-Horn–Maggi–Staiger model, fix a state $(\sigma, \gamma, \alpha)$ with $\sigma > 0$ and
-$\gamma > 0$, and suppose that the subsidy is constrained to a value $s$ while Home chooses the
-tariff. Write Home's choice through its import
-volume $m$: let $p(m; s)$ be the Home consumer price with $d(p; \alpha) - X(p + s) = m$, and
-$P^*(m)$ the world price at which Foreign exports $m$, $E^*(P^*(m)) = m$, where $E^* = X^* - d^*$
-is Foreign's export supply, both taken to exist for all $m$ and $s$. Home's welfare is
+Horn–Maggi–Staiger model, Home has the demand $d(p; \alpha)$ at the consumer price $p$, with the
+demand shifter $\alpha$, the supply $X(q)$ at the producer price $q$, the consumer surplus
+$\Gamma(p)$ and the profit $\Pi(q)$; Foreign has the supply $X^*$, the demand $d^*$, the consumer
+surplus $\Gamma^*$ and the profit $\Pi^*$ at the world price. A state $(\sigma, \gamma, \alpha)$
+consists of the production externality $\sigma$, the consumption externality $\gamma$ and the
+demand shifter $\alpha$. Fix a state with $\sigma > 0$ and $\gamma > 0$, and suppose that the
+subsidy is constrained to a value $s$ while Home chooses the tariff. Write Home's choice through
+its import volume $m$: let $p(m; s)$ be the Home consumer price with $d(p; \alpha) - X(p + s) = m$,
+and $P^*(m)$ the world price at which Foreign exports $m$, $E^*(P^*(m)) = m$, where
+$E^* = X^* - d^*$ is Foreign's export supply, both taken to exist for all $m$ and $s$. Home's
+welfare is
 
 $$
 W(m; s) = \Gamma(p) + \Pi(p + s) + \bigl(p - P^*(m)\bigr) m - (s - \sigma) X(p + s) -
