@@ -1,16 +1,10 @@
 # Kosambi's map function is non-decreasing and concave with limit one half
 
-[Kosambi's map function](kosambi.md) $r_K(d) = \frac12\tanh(2d)$, $d \ge 0$, satisfies
+[Kosambi's map function](kosambi.md) $r_K(d) = \frac12\tanh(2d)$, a function of a real number $d$, is differentiable, and so is its derivative $r_K'$, and
 
-$$r_K(0) = 0, \qquad r_K'(d) \ge 0 \ \text{for all } d \ge 0, \qquad r_K'(0) = 1,$$
+$$r_K(0) = 0, \qquad r_K'(d) \ge 0 \ \text{for every real } d, \qquad r_K'(0) = 1,$$
 
-$$r_K''(d) \le 0 \ \text{for all } d \ge 0, \qquad \lim_{d \to \infty} r_K(d) = \tfrac12,$$
-
-the derivatives at $d = 0$ being taken from the right.
-
-## Depends on
-
-- [Kosambi's map function](kosambi.md)
+$$r_K''(d) \le 0 \ \text{for every } d \ge 0, \qquad \lim_{d \to \infty} r_K(d) = \tfrac12.$$
 
 ## Remarks
 
