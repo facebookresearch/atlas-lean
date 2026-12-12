@@ -115,14 +115,20 @@ section Ultrametric
 
 variable [IsUltrametricDist K]
 
-private theorem norm_det_le_one {M : Matrix (Fin 2) (Fin 2) K} (h : ∀ i j, ‖M i j‖ ≤ 1) :
-    ‖M.det‖ ≤ 1 := by
-  rw [Matrix.det_fin_two, sub_eq_add_neg]
-  refine (IsUltrametricDist.norm_add_le_max _ _).trans (max_le ?_ ?_)
+/-- Over an ultrametric field, if every entry of a `2 × 2` matrix `M` has norm at most `1`, then
+`‖det M‖` is at most the max norm `rowMaxNorm M` of the bottom row of `M`. -/
+private theorem norm_det_le_rowMaxNorm {M : Matrix (Fin 2) (Fin 2) K}
+    (h : ∀ i j, ‖M i j‖ ≤ 1) : ‖M.det‖ ≤ rowMaxNorm M := by
+  rw [Matrix.det_fin_two, sub_eq_add_neg, rowMaxNorm, max_comm]
+  refine (IsUltrametricDist.norm_add_le_max _ _).trans (max_le_max ?_ ?_)
   · rw [norm_mul]
-    exact (mul_le_of_le_one_left (norm_nonneg _) (h 0 0)).trans (h 1 1)
+    exact mul_le_of_le_one_left (norm_nonneg _) (h 0 0)
   · rw [norm_neg, norm_mul]
-    exact (mul_le_of_le_one_left (norm_nonneg _) (h 0 1)).trans (h 1 0)
+    exact mul_le_of_le_one_left (norm_nonneg _) (h 0 1)
+
+private theorem norm_det_le_one {M : Matrix (Fin 2) (Fin 2) K} (h : ∀ i j, ‖M i j‖ ≤ 1) :
+    ‖M.det‖ ≤ 1 :=
+  (norm_det_le_rowMaxNorm h).trans (max_le (h 1 0) (h 1 1))
 
 /-- Over an ultrametric field, the finite local height of `g` is `1` when every entry of `g`
 and of `g⁻¹` has norm at most `1`. -/
@@ -144,20 +150,8 @@ theorem finLocalHeight_eq_one (g : GL (Fin 2) K)
     rw [hprod] at this
     exact lt_irrefl _ this
   have hrow_le : rowMaxNorm (g : Matrix (Fin 2) (Fin 2) K) ≤ 1 := max_le (h 1 0) (h 1 1)
-  have hrow_ge : 1 ≤ rowMaxNorm (g : Matrix (Fin 2) (Fin 2) K) := by
-    by_contra hlt
-    push Not at hlt
-    have h10 : ‖(g : Matrix (Fin 2) (Fin 2) K) 1 0‖ < 1 := (le_max_left _ _).trans_lt hlt
-    have h11 : ‖(g : Matrix (Fin 2) (Fin 2) K) 1 1‖ < 1 := (le_max_right _ _).trans_lt hlt
-    have hlt' : ‖(g : Matrix (Fin 2) (Fin 2) K).det‖ < 1 := by
-      rw [Matrix.det_fin_two, sub_eq_add_neg]
-      refine (IsUltrametricDist.norm_add_le_max _ _).trans_lt (max_lt ?_ ?_)
-      · rw [norm_mul]
-        exact (mul_le_of_le_one_left (norm_nonneg _) (h 0 0)).trans_lt h11
-      · rw [norm_neg, norm_mul]
-        exact (mul_le_of_le_one_left (norm_nonneg _) (h 0 1)).trans_lt h10
-    rw [hdet1] at hlt'
-    exact lt_irrefl _ hlt'
+  have hrow_ge : 1 ≤ rowMaxNorm (g : Matrix (Fin 2) (Fin 2) K) :=
+    hdet1.symm.trans_le (norm_det_le_rowMaxNorm h)
   unfold finLocalHeight
   rw [hdet1, le_antisymm hrow_le hrow_ge, one_pow, div_one]
 

@@ -147,6 +147,14 @@ private theorem alpha_one_exists_iff (n : ℕ) :
     have hsq : (k + 1) ^ 2 = k * (k + 1) + (k + 1) := by ring
     rw [hsq, hk]
 
+/-- If nonnegative integers `x` and `y` satisfy `x ^ 2 = 5 * y ^ 2 + 4`, then so do the natural
+numbers `x.toNat` and `y.toNat`. -/
+private theorem toNat_sq_eq_five_mul_sq_add_four {x y : ℤ} (hx : 0 ≤ x) (hy : 0 ≤ y)
+    (h : x ^ 2 = 5 * y ^ 2 + 4) : x.toNat ^ 2 = 5 * y.toNat ^ 2 + 4 := by
+  zify
+  rw [Int.toNat_of_nonneg hx, Int.toNat_of_nonneg hy]
+  exact h
+
 private theorem sq_of_alpha_two_root (n h : ℕ) (hn : 1 ≤ n) (hh : 0 < h)
     (hroot : nicomacheanAlpha n 2 h = 0) :
     ∃ m : ℕ, m ^ 2 = 5 * n ^ 2 + 4 := by
@@ -158,14 +166,8 @@ private theorem sq_of_alpha_two_root (n h : ℕ) (hn : 1 ≤ n) (hh : 0 < h)
     have hnZ : (1 : ℤ) ≤ (n : ℤ) := by exact_mod_cast hn
     linarith
   refine ⟨(2 * (h : ℤ) + (n : ℤ) - 2).toNat, ?_⟩
-  have hnat : ((((2 * (h : ℤ) + (n : ℤ) - 2).toNat : ℕ)) : ℤ)
-      = 2 * (h : ℤ) + (n : ℤ) - 2 :=
-    Int.toNat_of_nonneg hnn
-  have h : ((((2 * (h : ℤ) + (n : ℤ) - 2).toNat : ℕ)) : ℤ) ^ 2
-      = 5 * ((n : ℕ) : ℤ) ^ 2 + 4 := by
-    rw [hnat]
-    exact hsq
-  exact_mod_cast h
+  have hnat := toNat_sq_eq_five_mul_sq_add_four hnn (Int.natCast_nonneg n) hsq
+  rwa [Int.toNat_natCast] at hnat
 
 private theorem alpha_two_root_of_sq (n m : ℕ) (_hn : 1 ≤ n) (hsq : m ^ 2 = 5 * n ^ 2 + 4) :
     ∃ h : ℕ, 0 < h ∧ nicomacheanAlpha n 2 h = 0 := by
@@ -229,18 +231,14 @@ private theorem fib_two_mul_of_sq : ∀ (n : ℕ), 1 ≤ n → ∀ (m : ℕ), m 
       rw [← hM', ← hN']
       linear_combination 4 * hsqZ
     linarith
-  have hM'nat : ((M'.toNat : ℕ) : ℤ) = M' := Int.toNat_of_nonneg (le_of_lt hM'pos)
   have hN'nat : ((N'.toNat : ℕ) : ℤ) = N' := Int.toNat_of_nonneg hN'nn
   have hN'ltN : N'.toNat < n := by
     have h : ((N'.toNat : ℕ) : ℤ) < (n : ℤ) := by
       rw [hN'nat]
       exact hN'lt
     exact_mod_cast h
-  have hsqN : M'.toNat ^ 2 = 5 * N'.toNat ^ 2 + 4 := by
-    have h : ((M'.toNat : ℕ) : ℤ) ^ 2 = 5 * (((N'.toNat : ℕ)) : ℤ) ^ 2 + 4 := by
-      rw [hM'nat, hN'nat]
-      exact hsq'
-    exact_mod_cast h
+  have hsqN : M'.toNat ^ 2 = 5 * N'.toNat ^ 2 + 4 :=
+    toNat_sq_eq_five_mul_sq_add_four hM'pos.le hN'nn hsq'
   by_cases h0 : N'.toNat = 0
   · have hN'0 : N' = 0 := by omega
     have hm3n : (m : ℤ) = 3 * (n : ℤ) := by linarith
@@ -260,13 +258,12 @@ private theorem fib_two_mul_of_sq : ∀ (n : ℕ), 1 ≤ n → ∀ (m : ℕ), m 
     decide
   · have hpos : 1 ≤ N'.toNat := Nat.pos_of_ne_zero h0
     obtain ⟨k', hk'1, hk'eq⟩ := ih N'.toNat hN'ltN hpos M'.toNat hsqN
+    have hNb : (N' : ℤ) = ((Nat.fib (2 * k') : ℕ) : ℤ) := by
+      rw [← hN'nat, hk'eq]
     have hM'eqZ : M' = 2 * (Nat.fib (2 * k' - 1) : ℤ) + (Nat.fib (2 * k') : ℤ) := by
       have hsqM : M' ^ 2
           = (2 * (Nat.fib (2 * k' - 1) : ℤ) + (Nat.fib (2 * k') : ℤ)) ^ 2 := by
-        rw [hsq']
-        have hNb : (N' : ℤ) = ((Nat.fib (2 * k') : ℕ) : ℤ) := by
-          rw [← hN'nat, hk'eq]
-        rw [hNb]
+        rw [hsq', hNb]
         exact (fib_even_sq_identity k' hk'1).symm
       have hposL : (0 : ℤ)
           < 2 * (Nat.fib (2 * k' - 1) : ℤ) + (Nat.fib (2 * k') : ℤ) := by
@@ -286,29 +283,16 @@ private theorem fib_two_mul_of_sq : ∀ (n : ℕ), 1 ≤ n → ∀ (m : ℕ), m 
       · exfalso
         linarith
     have hasc : 2 * (n : ℤ) = M' + 3 * N' := by linarith
-    have e1 : Nat.fib (2 * (k' + 1)) = Nat.fib (2 * k') + Nat.fib (2 * k' + 1) := by
-      have h := Nat.fib_add_two (n := 2 * k')
-      have heq : 2 * (k' + 1) = 2 * k' + 2 := by ring
-      rw [heq]
-      exact h
-    have e2 : Nat.fib (2 * k' + 1) = Nat.fib (2 * k' - 1) + Nat.fib (2 * k') := by
-      have h := Nat.fib_add_two (n := 2 * k' - 1)
-      have heq1 : 2 * k' - 1 + 2 = 2 * k' + 1 := by omega
-      have heq2 : 2 * k' - 1 + 1 = 2 * k' := by omega
-      rw [heq1, heq2] at h
-      exact h
     have hfib2 : ((Nat.fib (2 * (k' + 1)) : ℕ) : ℤ)
         = (Nat.fib (2 * k' - 1) : ℤ) + 2 * (Nat.fib (2 * k') : ℤ) := by
       have e1Z : ((Nat.fib (2 * (k' + 1)) : ℕ) : ℤ)
           = (Nat.fib (2 * k') : ℤ) + (Nat.fib (2 * k' + 1) : ℤ) := by
-        exact_mod_cast e1
-      have e2Z : ((Nat.fib (2 * k' + 1) : ℕ) : ℤ)
-          = (Nat.fib (2 * k' - 1) : ℤ) + (Nat.fib (2 * k') : ℤ) := by
-        exact_mod_cast e2
+        have heq : 2 * (k' + 1) = 2 * k' + 2 := by ring
+        rw [heq]
+        exact_mod_cast Nat.fib_add_two (n := 2 * k')
+      have e2Z := fib_two_mul_add_one_eq k' hk'1
       linarith
     refine ⟨k' + 1, by omega, ?_⟩
-    have hNb : (N' : ℤ) = ((Nat.fib (2 * k') : ℕ) : ℤ) := by
-      rw [← hN'nat, hk'eq]
     have hnZ : (n : ℤ) = ((Nat.fib (2 * (k' + 1)) : ℕ) : ℤ) := by
       linarith
     exact_mod_cast hnZ
