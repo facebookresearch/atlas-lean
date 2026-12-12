@@ -14,6 +14,7 @@ The logics used in descriptive complexity are query languages on finite relation
 
 ## Related topics
 
+- The special cases on finite ordered graphs, [least fixed point definability on ordered graphs](../immerman-vardi-theorem/og-lfpdefinable.md) and [encodings of ordered graphs](../immerman-vardi-theorem/og-encodings.md), are on their own pages.
 - Definability in existential second-order logic and in first-order logic with transitive closure, $\mathrm{FO}(\mathrm{TC})$, has pages of its own: [existential second-order definable graph classes](../fagin-s-theorem/fagin-esodefinable.md) and [transitive closure definability](../transitive-closure-logic-and-nl/tc-definable.md).
 
 ## Sources
