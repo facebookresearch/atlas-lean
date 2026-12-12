@@ -10,6 +10,8 @@ module
 
 public import MathlibExt.Probability.Statistics.Bayesian.SpikeSlab
 public import CSLibExt.MachineLearning.Bayesian.NormalNormal
+import MathlibExt.Probability.Moments.CovarianceMatrix
+public import Mathlib.Data.Fin.Tuple.Sort
 public import Mathlib.Probability.Distributions.Beta
 public import Mathlib.Probability.Distributions.Uniform
 public import Mathlib.Probability.Moments.Variance
@@ -75,8 +77,8 @@ noncomputable def residual {M : ℕ} (R : Matrix (Fin M) (Fin M) ℝ) (b β : Fi
     (j : Fin M) : ℝ := b j - ∑ k ∈ Finset.univ.erase j, β k * R k j
 
 /-- For coordinate residual `z`, prior inclusion weight `p`, standardized slab variance `a` and
-noise variance `v`, the Gibbs draw is zero with probability `1-q` and otherwise Gaussian with
-mean `az/(a+v)` and variance `av/(a+v)`. Here `q` is the Gaussian inclusion weight at `z`.
+noise variance `v`, the unrestricted Gibbs proposal is zero with probability `1-q` and otherwise
+Gaussian with mean `az/(a+v)` and variance `av/(a+v)`. Here `q` is the inclusion weight at `z`.
 The model uses `0 < p ≤ 1`, `a,v > 0`, `a = slabVariance σ2 S α`, `v = 1/n`, and `z = residual`.
 Sources: Privé et al. (2020), §3.5, eqs. (5)–(7), doi:10.1093/bioinformatics/btaa1029;
 Privé et al. (2023), Methods, eq. (2), doi:10.1016/j.ajhg.2023.10.010. -/
@@ -142,16 +144,19 @@ theorem coordinateLaw_bayes {p : ℝ} (hp : 0 < p) (hp' : p ≤ 1) {a v : ℝ≥
 exponent `α`, variance scale `σ2`, prior inclusion probability `p`, LD matrix `R`, current
 standardized effects `β`, and marginal summaries `b`. The next effect has the single-site mixture
 law with residual `bⱼ - ∑_{k ≠ j} βₖ Rₖⱼ`, slab variance `σ2 (S²)^(α+1)` and noise variance
-`1/n`. In the statistical model `0 < p ≤ 1`, `S,σ2 > 0`, and `R` is a correlation matrix.
+`1/n`. This is the unrestricted Gibbs transition (`allow_jump_sign = TRUE`). In no-sign-jump mode
+an opposite-sign proposal is instead set to zero, not resampled. In the statistical model
+`0 < p ≤ 1`, `S,σ2 > 0`, and `R` is the effective correlation matrix used for the residual.
 Sources: Privé et al. (2020), §3.5, eqs. (5)–(7), doi:10.1093/bioinformatics/btaa1029;
-Privé et al. (2023), Methods, eq. (2), doi:10.1016/j.ajhg.2023.10.010. -/
+Privé et al. (2023), Methods, eq. (2) and sign-jump option, doi:10.1016/j.ajhg.2023.10.010. -/
 noncomputable def siteUpdate {M : ℕ} (R : Matrix (Fin M) (Fin M) ℝ) (b β : Fin M → ℝ)
     (j : Fin M) (p : ℝ) (σ2 S : ℝ≥0) (α : ℝ) (n : {s : ℝ≥0 // 0 < s}) : Measure ℝ :=
   coordinateLaw p (slabVariance σ2 S α) n.val⁻¹ (residual R b β j)
 
 /-- If `0 ≤ p ≤ 1`, the prior slab variance `a` and noise variance `v` are positive, and `z` is
-real, the probability of a nonzero effect under the update equals the Gaussian inclusion weight;
-the continuous posterior slab contributes no atom at zero.
+real, the probability of a nonzero effect under the *unrestricted* Gibbs transition equals the
+Gaussian inclusion weight. The continuous posterior slab contributes no atom at zero. This is not
+the probability after no-sign-jump filtering, which moves sign-flipping mass to zero.
 Sources: derived from Privé et al. (2020), §3.5, eqs. (6)–(7),
 doi:10.1093/bioinformatics/btaa1029. -/
 theorem coordinateLaw_nonzero {p : ℝ} (hp : 0 ≤ p) (hp' : p ≤ 1) {a v : ℝ≥0}
@@ -188,9 +193,8 @@ theorem predictor_variance {Ω ι : Type*} [MeasurableSpace Ω] [Fintype ι] {μ
     [IsProbabilityMeasure μ] (X : ι → Ω → ℝ) (hX : ∀ i, MemLp (X i) 2 μ)
     (R : Matrix ι ι ℝ) (hR : ∀ i j, covariance (X i) (X j) μ = R i j) (β : ι → ℝ) :
     variance (fun ω => ∑ i, β i * X i ω) μ = ldProduct R β β := by
-  rw [variance_fun_sum (fun i => (hX i).const_mul (β i)), ldProduct_sum]
-  simp only [covariance_const_mul_left, covariance_const_mul_right, hR]
-  exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
+  have hcov : CDIS.covMatrix X μ = R := Matrix.ext fun i j => hR i j
+  simpa only [ldProduct, hcov] using (CDIS.dotProduct_covMatrix_mulVec hX β).symm
 
 /-- For two finite vectors of square-integrable coordinates under a measure `μ`, suppose each
 coordinate of one is independent of each coordinate of the other, and both coordinate integrals
@@ -217,6 +221,27 @@ theorem expected_cross_chain {Ω ι : Type*} [MeasurableSpace Ω] [Fintype ι] {
   rw [integral_const_mul, (hind i j).integral_fun_mul_eq_mul_integral
     (hU i).aestronglyMeasurable (hW j).aestronglyMeasurable, hmU, hmW]
 
+/-- The equal-tailed empirical 95% predictive interval from `K+1` retained pairs `Uₜ,Wₜ` of
+standardized effect draws on a finite marker set and the effective LD matrix `R`. The inputs
+index the chosen cross-chain pairs (including repetitions), not just a single pair of chains.
+Sort their products `Uₜᵀ R Wₜ`. For `q = 1/40, 39/40`, linearly interpolate at zero-based rank
+`K q` between consecutive order statistics (R type 7). A single pair gives a point interval;
+negative products are retained. This is a posterior summary, not an exact coverage guarantee.
+Sources: Privé et al. (2023), “Inference of predictive performance r²” and Figure 5,
+doi:10.1016/j.ajhg.2023.10.010; accompanying `paper-infer` analysis, `code/run-ldpred2-ukbb.R`,
+lines 121–130 and 185–186 (default `stats::quantile`). -/
+noncomputable def predictiveInterval {ι : Type*} [Fintype ι] {K : ℕ} (R : Matrix ι ι ℝ)
+    (U W : Fin (K + 1) → ι → ℝ) : ℝ × ℝ :=
+  let x := fun t => ldProduct R (U t) (W t)
+  let sorted := x ∘ Tuple.sort x
+  let atRank := fun i : ℕ => sorted ⟨min i K, Nat.lt_succ_of_le (min_le_right _ _)⟩
+  let endpoint := fun k : ℕ =>
+    let h := k * K
+    let i := h / 40
+    let w := ((h % 40 : ℕ) : ℝ) / 40
+    (1 - w) * atRank i + w * atRank (i + 1)
+  (endpoint 1, endpoint 39)
+
 /-- For a vector `β` of `M` standardized effects, put `c = #{j : βⱼ ≠ 0}`. With positive
 average LD score `ℓ`, the next polygenicity draw has the law `Beta(1+c/ℓ, 1+(M-c)/ℓ)`.
 Sources: Privé et al. (2023), Methods, paragraph after eq. (1), doi:10.1016/j.ajhg.2023.10.010. -/
@@ -232,6 +257,39 @@ theorem polygenicityLaw_probability {M : ℕ} (β : Fin M → ℝ) {ℓ : ℝ} (
     IsProbabilityMeasure (polygenicityLaw β ℓ) := by
   unfold polygenicityLaw
   apply isProbabilityMeasureBeta <;> positivity
+
+/-- Mean LD score of the selected `M × M` correlation submatrix `R`: sum every squared entry,
+including the diagonal, and divide by `M` (not `M²`). For `M = 0` this totalized formula is zero.
+Sources: Privé et al. (2023), Methods, after eq. (1), doi:10.1016/j.ajhg.2023.10.010;
+`bigsnpr`, `R/LDpred2.R` and `src/ld-scores-sfbm.cpp` (selected columns and rows). -/
+noncomputable def meanLDScore {M : ℕ} (R : Matrix (Fin M) (Fin M) ℝ) : ℝ :=
+  (∑ j, ∑ k, R k j ^ 2) / M
+
+/-- For a nonempty square real matrix with unit diagonal, its mean LD score is at least one.
+No symmetry or definiteness is necessary for this bound.
+Sources: derived here from the LD-score sum of squares used by Privé et al. (2023), Methods,
+doi:10.1016/j.ajhg.2023.10.010. -/
+theorem one_le_meanLDScore {M : ℕ} (hM : 0 < M) (R : Matrix (Fin M) (Fin M) ℝ)
+    (hR : ∀ j, R j j = 1) : 1 ≤ meanLDScore R := by
+  apply (le_div_iff₀ (Nat.cast_pos.mpr hM : (0 : ℝ) < M)).2
+  rw [one_mul]
+  calc
+    (M : ℝ) = ∑ _ : Fin M, (1 : ℝ) := by simp
+    _ ≤ _ := Finset.sum_le_sum fun j _ => by
+      calc
+        (1 : ℝ) = R j j ^ 2 := by rw [hR]; norm_num
+        _ ≤ ∑ k, R k j ^ 2 := Finset.single_le_sum (fun k _ => sq_nonneg (R k j))
+          (Finset.mem_univ j)
+
+/-- For a nonempty selected correlation submatrix `R`, the unclamped polygenicity draw is
+`Beta(1+c/ℓ, 1+(M-c)/ℓ)`, where `c` counts nonzero effects in `β` and `ℓ` is the mean LD score
+of `R`. This takes the input LD matrix, before any separate shrinkage used in effect updating;
+it specifies the beta draw *before* optional clamping to probability bounds. The expression is
+total for arbitrary real matrices; a nonempty unit diagonal ensures `ℓ ≥ 1`.
+Sources: Privé et al. (2023), Methods, paragraph after eq. (1), doi:10.1016/j.ajhg.2023.10.010;
+`bigsnpr`, `R/LDpred2.R` and `src/ldpred2-auto.cpp` (beta draw and clamping). -/
+noncomputable def polygenicityUpdate {M : ℕ} (R : Matrix (Fin M) (Fin M) ℝ)
+    (β : Fin M → ℝ) : Measure ℝ := polygenicityLaw β (meanLDScore R)
 
 /-- With `C = {j : βⱼ ≠ 0}` among `M` current markers, choose a function `C → C` uniformly
 from all such functions. Its values are the bootstrap resample: one independent uniform choice
@@ -267,5 +325,33 @@ Sources: Privé et al. (2023), Methods and Results on per-variant posterior incl
 doi:10.1016/j.ajhg.2023.10.010; the empirical indicator average is specified here. -/
 noncomputable def inclusionFrequency {K M : ℕ} (β : Fin K → Fin M → ℝ) (j : Fin M) : ℝ :=
   ((Finset.univ.filter (fun t => β t j ≠ 0)).card : ℝ) / K
+
+/-- The reported PIP for one marker across `K+1` post-burn-in iterations: average the Gaussian
+conditional inclusion weights computed from each iteration's prior `pₜ`, standardized slab
+variance `aₜ` and residual `zₜ`, with the marker's noise variance `v`. The model has `pₜ ∈ (0,1]`
+and positive variances. The implementation accumulates every post-burn-in weight *before* the
+optional no-sign-jump rejection, independently of the thinning used to store effect draws.
+This Rao–Blackwellized summary is distinct from the realized nonzero frequency.
+Sources: Privé et al. (2023), doi:10.1016/j.ajhg.2023.10.010; `bigsnpr`, `src/ldpred2-auto.cpp`,
+revision `3585b48e1be4d868a06e093ae22aac5be8a6e291`, lines 121–148 and 194–197 (`postp_est`). -/
+noncomputable def reportedPIP {K : ℕ} (p : Fin (K + 1) → ℝ) (a : Fin (K + 1) → ℝ≥0)
+    (v : ℝ≥0) (z : Fin (K + 1) → ℝ) : ℝ :=
+  (∑ t, SpikeSlab.inclusion (p t) (a t) v (z t)) / ((K + 1 : ℕ) : ℝ)
+
+/-- For any nonempty retained sample and prior weights in `[0,1]`, the reported PIP lies in
+`[0,1]`, for nonnegative variances and arbitrary residuals, even under totalized division.
+Sources: derived here from the per-iteration Gaussian inclusion weights of Privé et al. (2020),
+§3.5, eq. (6), doi:10.1093/bioinformatics/btaa1029, and the `postp_est` average in `bigsnpr`. -/
+theorem reportedPIP_mem_Icc {K : ℕ} (p : Fin (K + 1) → ℝ) (hp : ∀ t, p t ∈ Set.Icc 0 1)
+    (a : Fin (K + 1) → ℝ≥0) (v : ℝ≥0) (z : Fin (K + 1) → ℝ) :
+    reportedPIP p a v z ∈ Set.Icc (0 : ℝ) 1 := by
+  have h t := SpikeSlab.inclusion_mem_Icc (hp t).1 (hp t).2 (a t) v (z t)
+  constructor
+  · exact div_nonneg (Finset.sum_nonneg fun t _ => (h t).1) (by positivity)
+  · apply (div_le_iff₀ (by positivity : (0 : ℝ) < ((K + 1 : ℕ) : ℝ))).2
+    rw [one_mul]
+    calc
+      _ ≤ ∑ _ : Fin (K + 1), (1 : ℝ) := Finset.sum_le_sum fun t _ => (h t).2
+      _ = _ := by simp
 
 end StatisticalGenetics.LDpred2Auto

@@ -10,6 +10,9 @@ module
 
 import Domains.Biology.StatisticalGenetics.LDpred2AutoGibbs
 import Mathlib.LinearAlgebra.Matrix.Notation
+import Mathlib.Data.Fin.Tuple.Sort
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.NormNum.RealSqrt
 
 /-! # Tests: LD correction, the two scales of effects, and draws of the architecture statistics -/
 
@@ -57,3 +60,43 @@ example : IsArchitectureFit (M := 0) (fun _ => 0) (fun _ => ⟨1, by norm_num⟩
 -- Among two retained samples, the first marker is present in just one.
 example : inclusionFrequency (K := 2) ![![(0 : ℝ)], ![3]] 0 = 1 / 2 := by
   norm_num [inclusionFrequency, Finset.univ_fin2, Finset.filter_insert, Finset.filter_singleton]
+
+-- A retained inclusion indicator path (0,1) averages to 1/2, while the retained conditional
+-- weights (1/3,1) reported for the same marker average to 2/3.
+example : reportedPIP (K := 1) ![1 / 2, 1] (fun _ => 3) 1 (fun _ => 0) = 2 / 3 ∧
+    inclusionFrequency (K := 2) ![![(0 : ℝ)], ![3]] 0 = 1 / 2 := by
+  constructor
+  · have h₀ : SpikeSlab.inclusion (1 / 2) 3 1 0 = 1 / 3 := by
+      rw [SpikeSlab.inclusion_eq_inv_one_add_odds (by norm_num) (by norm_num) _ _ one_ne_zero]
+      norm_num
+    have h₁ : SpikeSlab.inclusion 1 3 1 0 = 1 := by
+      rw [SpikeSlab.inclusion_eq_inv_one_add_odds zero_lt_one le_rfl _ _ one_ne_zero]
+      simp
+    norm_num [reportedPIP, Fin.sum_univ_two, h₀, h₁]
+  · norm_num [inclusionFrequency, Finset.univ_fin2, Finset.filter_insert, Finset.filter_singleton]
+
+-- Each column LD score is 1 + (1/2)², not one, and not the mean of its squared entries.
+example : meanLDScore ld = 5 / 4 ∧
+    polygenicityUpdate ld ![(0 : ℝ), 1] = betaMeasure (9 / 5) (9 / 5) := by
+  norm_num [meanLDScore, polygenicityUpdate, polygenicityLaw, ld, Fin.sum_univ_two,
+    Finset.univ_fin2, Finset.filter_insert, Finset.filter_singleton]
+
+-- Reversed products [3,-1] must first be sorted. The type-7 endpoints interpolate, rather
+-- than returning the two observed order statistics or clipping the negative lower endpoint.
+example : predictiveInterval (K := 1) !![(1 : ℝ)] (fun _ => ![1]) ![![3], ![-1]] =
+    (-9 / 10, 29 / 10) := by
+  have hx : (fun t : Fin 2 => ldProduct !![(1 : ℝ)] ![1] (![![3], ![-1]] t)) =
+      ![(3 : ℝ), -1] := by
+    funext t
+    fin_cases t <;> norm_num [ldProduct, Matrix.mulVec, dotProduct, Fin.sum_univ_one]
+  let σ := Equiv.swap (0 : Fin 2) 1
+  have hswap : (![(3 : ℝ), -1] : Fin 2 → ℝ) ∘ σ = ![-1, 3] := by
+    funext i
+    fin_cases i <;> simp [σ]
+  have hmono : Monotone (![(-1 : ℝ), 3] : Fin 2 → ℝ) := by
+    intro i j hij
+    fin_cases i <;> fin_cases j <;> norm_num at *
+  have hs := (Tuple.comp_sort_eq_comp_iff_monotone (f := ![(3 : ℝ), -1]) (σ := σ)).2
+    (hswap.symm ▸ hmono)
+  rw [hswap] at hs
+  norm_num [predictiveInterval, hx, ← hs]
