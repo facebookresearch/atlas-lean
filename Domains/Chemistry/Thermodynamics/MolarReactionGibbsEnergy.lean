@@ -47,6 +47,7 @@ real temperatures.
 Source: H. DeVoe, *Thermodynamics and Chemistry*, 2nd ed., Chemistry LibreTexts edition,
 §11.8.1, Eqs. (11.8.2)–(11.8.3), and §11.7, Eqs. (11.7.1)–(11.7.3) and the definition of
 reaction affinity. -/
+@[nolint defsWithUnderscore]
 noncomputable def molarReaction_gibbsEnergy (ι : Type*) [Fintype ι]
     (μ₀ : ι → ℝ → ℝ) (R : ℝ) (hR : 0 < R) :
     {G : ((ι → ℝ) → ℝ → (ι → ℝ) → ℝ) ×
