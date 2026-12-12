@@ -25,7 +25,7 @@ The source warns that intuition is a poor guide when comparing $\mathrm{MCSP}^A$
 
 ## Proof depends on
 
-- [Sets of random strings are hard for EXP and PSPACE](../reductions-to-mcsp-and-mktp/random-string-oracles-are-hard-for-exp-and-pspace.md)
+- [Sets of random strings are hard for EXP and PSPACE](../reductions-to-mcsp-and-mktp/sets-of-random-strings-are-hard-for-exp-and-pspace.md)
 
 ## Sources
 
