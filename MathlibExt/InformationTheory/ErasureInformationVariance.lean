@@ -1,0 +1,164 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import MathlibExt.InformationTheory.SymmetricChannelCapacity
+public import MathlibExt.InformationTheory.Typical.AEP
+import MathlibExt.Probability.ProbabilityMassFunction.MapBind
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.FunProp
+import Mathlib.Tactic.Ring
+
+public section
+
+open scoped BigOperators ENNReal
+
+namespace InformationTheory
+
+private theorem weighted_factor {A : Type*} [Fintype A]
+    (p f : A → ℝ) (c : ℝ) :
+    (∑ x, p x * (c * f x)) = c * ∑ x, p x * f x := by
+  rw [Finset.mul_sum]
+  exact Finset.sum_congr rfl fun x _ => by ring
+
+variable {A : Type*} [Fintype A] [DecidableEq A]
+
+private theorem erasure_row_eval (ε : ℝ≥0∞) (hε : ε ≤ 1)
+    (x : A) (f : Option A → ℝ) :
+    (∑ y, ((erasureChannel ε hε x) y).toReal * f y) =
+      ε.toReal * f none + (1 - ε.toReal) * f (some x) := by
+  classical
+  rw [Fintype.sum_option, erasureChannel_none, Finset.sum_eq_single x]
+  · simp only [erasureChannel_some, ite_true, ENNReal.toReal_sub_of_le hε ENNReal.one_ne_top,
+      ENNReal.toReal_one]
+  · intro y _ hy
+    simp [erasureChannel_some, hy]
+  · simp
+
+private theorem erasure_out_none (p : PMF A) (ε : ℝ≥0∞) (hε : ε ≤ 1) :
+    ((p.bind (erasureChannel ε hε)) none).toReal = ε.toReal := by
+  have hp : (∑ x, (p x).toReal) = 1 := by
+    rw [← ENNReal.toReal_sum (fun x _ => p.apply_ne_top x),
+      ← tsum_fintype (L := .unconditional A), p.tsum_coe, ENNReal.toReal_one]
+  rw [PMF.toReal_bind_apply_of_fintype]
+  simp only [erasureChannel_none, ← Finset.sum_mul, hp, one_mul]
+
+private theorem erasure_out_some (p : PMF A) (ε : ℝ≥0∞) (hε : ε ≤ 1) (x : A) :
+    ((p.bind (erasureChannel ε hε)) (some x)).toReal =
+      (p x).toReal * (1 - ε.toReal) := by
+  classical
+  rw [PMF.toReal_bind_apply_of_fintype, Finset.sum_eq_single x]
+  · simp only [erasureChannel_some, ite_true, ENNReal.toReal_sub_of_le hε ENNReal.one_ne_top,
+      ENNReal.toReal_one]
+  · intro y _ hy
+    simp [erasureChannel_some, Ne.symm hy]
+  · simp
+
+/-- **Information variance of an erasure channel.**
+Let the input have finite
+law $p$, the erasure probability be $e$, and $r=1-e$. Write $L(x)=-\log p(x)$
+on the support, $H=\mathbb E[L(X)]$, and $i$ for the natural-log information
+density. Given an input of positive probability, its row mean is $rL(x)$
+and its row variance is $erL(x)^2$. The joint mean is $rH$. The mean row
+variance is $er\,\mathbb E[L(X)^2]$, while the joint variance exceeds the
+mean row variance by $r^2\mathbb E[(L(X)-H)^2]$. The likelihood ratio at
+impossible pairs is used only inside zero-weight terms.
+
+Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*,
+author edition of August 16, 2024,
+§22.5, Remark 22.2 and the subsequent BEC display, p. 436, for equality
+of the conditional and joint variances at the unconstrained optimum and
+the binary erasure dispersion. The formulas for arbitrary finite input
+laws and both endpoint erasure probabilities are derived here.
+<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
+theorem erasure_information_variance (p : PMF A) (ε : ℝ≥0∞) (hε : ε ≤ 1) :
+    let e := ε.toReal
+    let r := 1 - e
+    let W := erasureChannel (α := A) ε hε
+    let Q := p.bind W
+    let i := fun x y => Real.log (((W x) y).toReal / (Q y).toReal)
+    let L := selfInformationNatsZeroExtension p
+    let H := shannonEntropyNats p
+    let m := fun x => ∑ y, ((W x) y).toReal * i x y
+    let I := ∑ x, (p x).toReal * m x
+    let v := fun x => ∑ y, ((W x) y).toReal * (i x y - m x)^2
+    let Vrow := ∑ x, (p x).toReal * v x
+    let V := ∑ x, (p x).toReal * ∑ y, ((W x) y).toReal * (i x y - I)^2
+    (∀ x, p x ≠ 0 → m x = r * L x ∧ v x = e * r * (L x)^2) ∧
+    I = r * H ∧
+    Vrow = (e * r) * ∑ x, (p x).toReal * (L x)^2 ∧
+    V = Vrow + r^2 * ∑ x, (p x).toReal * (L x - H)^2 := by
+  classical
+  let e := ε.toReal
+  let r := 1 - e
+  let W := erasureChannel (α := A) ε hε
+  let Q := p.bind W
+  let i := fun (x : A) (y : Option A) => Real.log (((W x) y).toReal / (Q y).toReal)
+  let L := selfInformationNatsZeroExtension p
+  let H := shannonEntropyNats p
+  let m := fun x => ∑ y, ((W x) y).toReal * i x y
+  let I := ∑ x, (p x).toReal * m x
+  let v := fun x => ∑ y, ((W x) y).toReal * (i x y - m x)^2
+  have hnone (x : A) : i x none = 0 := by
+    change Real.log (((erasureChannel ε hε x) none).toReal /
+      ((p.bind (erasureChannel ε hε)) none).toReal) = 0
+    rw [erasureChannel_none, erasure_out_none]
+    by_cases he : ε.toReal = 0 <;> simp [he]
+  have hsome (x : A) (hr : r ≠ 0) : i x (some x) = L x := by
+    change Real.log (((erasureChannel ε hε x) (some x)).toReal /
+      ((p.bind (erasureChannel ε hε)) (some x)).toReal) = _
+    rw [erasureChannel_some, ite_eq_left rfl, ENNReal.toReal_sub_of_le hε ENNReal.one_ne_top,
+      ENNReal.toReal_one, erasure_out_some]
+    change Real.log (r / ((p x).toReal * r)) = L x
+    by_cases hx : (p x).toReal = 0
+    · simp [L, selfInformationNatsZeroExtension, hx]
+    · have hratio : r / ((p x).toReal * r) = (p x).toReal⁻¹ := by
+        field_simp [hx, hr]
+      rw [hratio, Real.log_inv]
+      simp [L, selfInformationNatsZeroExtension, hx]
+  have push (x : A) (f : ℝ → ℝ) :
+      (∑ y, ((W x) y).toReal * f (i x y)) = e * f 0 + r * f (L x) := by
+    calc
+      _ = e * f (i x none) + r * f (i x (some x)) :=
+        erasure_row_eval ε hε x (fun y => f (i x y))
+      _ = _ := by
+        rw [hnone]
+        by_cases hr : r = 0
+        · simp [hr]
+        · rw [hsome x hr]
+  have hm (x : A) : m x = r * L x := by
+    simpa only [m, id_eq, mul_zero, zero_add] using push x id
+  have hI : I = r * H := by
+    change (∑ x, (p x).toReal * m x) = r * shannonEntropyNats p
+    simp_rw [hm]
+    rw [shannonEntropyNats_eq_sum_mul_selfInformation]
+    exact weighted_factor (fun x => (p x).toReal) L r
+  have hv (x : A) : v x = e * r * (L x)^2 := by
+    calc
+      _ = e * (0 - m x)^2 + r * (L x - m x)^2 :=
+        push x (fun z => (z - m x)^2)
+      _ = _ := by rw [hm]; dsimp only [r]; ring
+  have hrow :
+      (∑ x, (p x).toReal * v x) = (e * r) * ∑ x, (p x).toReal * (L x)^2 := by
+    simp_rw [hv]
+    exact weighted_factor (fun x => (p x).toReal) (fun x => (L x)^2) (e * r)
+  have hcenter (x : A) :
+      (∑ y, ((W x) y).toReal * (i x y - I)^2) =
+        v x + r^2 * (L x - H)^2 := by
+    calc
+      _ = e * (0 - I)^2 + r * (L x - I)^2 := push x (fun z => (z - I)^2)
+      _ = _ := by rw [hI, hv]; dsimp only [r]; ring
+  refine ⟨fun x _ => ⟨hm x, hv x⟩, hI, hrow, ?_⟩
+  change (∑ x, (p x).toReal * ∑ y, ((W x) y).toReal * (i x y - I)^2) =
+    (∑ x, (p x).toReal * v x) + r^2 * ∑ x, (p x).toReal * (L x - H)^2
+  simp_rw [hcenter, mul_add, Finset.sum_add_distrib]
+  rw [weighted_factor (fun x => (p x).toReal) (fun x => (L x - H)^2) (r^2)]
+
+end InformationTheory
