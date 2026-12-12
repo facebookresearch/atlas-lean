@@ -18,7 +18,9 @@ the parameters `μ = 1/10`, `γ = 1`, `β = 2`:
 
 * the parameters are in their ranges, `F 0 = 0` and `F 1 = e^{-11/10}`, `α > 1` and so `R₀ > 1`;
 * for a population of size `N = 1` the substochastic matrix is `(e^{-11/10})`, with the
-  quasi-stationary pair `(e^{-11/10}, (1))`.
+  quasi-stationary pair `(e^{-11/10}, (1))`;
+* for `N = 2` the probability of going from `1` to `2` infected is
+  `e^{-11/10} · e^{-1/10} (1 - e^{-1})`.
 -/
 
 open Real Domains.Biology.Epidemiology.DiscreteTimeBinomialSIS
@@ -69,6 +71,11 @@ example : params.IsQuasiStationary 1 (exp (-(11 / 10))) ![1] := by
   fin_cases b
   simp [Matrix.vecMul, dotProduct, Params.substochastic, Params.transitionProb,
     Finset.sum_range_succ, params, bernsteinPolynomial]
+  norm_num
+
+example : params.substochastic 2 0 1 = exp (-(11 / 10)) * (exp (-(1 / 10)) * (1 - exp (-1))) := by
+  simp [Params.substochastic, Params.transitionProb, Finset.sum_range_succ, params,
+    bernsteinPolynomial]
   norm_num
 
 end DomainsTest.Biology.Epidemiology.DiscreteTimeBinomialSIS

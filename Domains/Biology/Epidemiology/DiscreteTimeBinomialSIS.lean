@@ -11,6 +11,7 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.Data.Matrix.Mul
 public import Mathlib.RingTheory.Polynomial.Bernstein
+public import MathlibExt.Dynamics.FixedPointStability
 
 /-!
 # The discrete-time binomial SIS model
@@ -28,7 +29,8 @@ susceptible escapes infection with probability `e^{-β I}`, where `I` is the inf
 **Stochastic model.** In a population of size `N` with `i` infected, the next number of infected is
 `X + Y` with `X ~ Binom(i, e^{-μ-γ})` and `Y ~ Binom(N - i, e^{-μ} (1 - e^{-β i / N}))`
 independent, whose mean is `N F(i / N)`. The state `0` is absorbing; the substochastic matrix of
-the transitions among the states `1, …, N` has all entries positive.
+the transitions among the states `1, …, N` has all entries positive, as the source notes after
+Proposition 3.1.
 
 ## Main definitions
 
@@ -49,8 +51,12 @@ the transitions among the states `1, …, N` has all entries positive.
 ## References
 
 * S. J. Schreiber, S. Huang, J. Jiang and H. Wang, *Extinction and quasi-stationarity for
-  discrete-time, endemic SIS and SIR models*, arXiv:2005.08312,
-  <https://doi.org/10.48550/arXiv.2005.08312>: Sections 2 and 3.
+  discrete-time, endemic SIS and SIR models*, SIAM J. Appl. Math. 81 (2021), no. 5, 2195–2217,
+  <https://doi.org/10.1137/20M1339015>; open copy arXiv:2005.08312v1,
+  <https://doi.org/10.48550/arXiv.2005.08312>, whose numbering is used: Theorem 2.1 (the
+  deterministic map), Proposition 3.1 (almost sure extinction), the paragraph after it (the
+  substochastic matrix is positive, with a dominant eigenvalue in `(0, 1)` and a positive
+  normalised left eigenvector, by Darroch–Seneta), Theorem 3.2 and the text after it.
 -/
 
 @[expose] public section
@@ -94,7 +100,8 @@ noncomputable def Params.R₀ (p : Params) : ℝ :=
 
 /-- For parameters in their ranges, `α > 1` if and only if `R₀ > 1`.
 
-Source: Schreiber–Huang–Jiang–Wang (arXiv:2005.08312), Section 2 (derived here). -/
+Source: Schreiber–Huang–Jiang–Wang (SIAM J. Appl. Math. 81 (2021); numbering of arXiv:2005.08312v1),
+Section 2 (derived here). -/
 theorem Params.one_lt_α_iff {p : Params} (hp : p.IsValid) : 1 < p.α ↔ 1 < p.R₀ := by
   have h0 : 0 < 1 - exp (-p.μ - p.γ) := by
     rw [sub_pos]
@@ -106,15 +113,16 @@ theorem Params.one_lt_α_iff {p : Params} (hp : p.IsValid) : 1 < p.α ↔ 1 < p.
 
 /-- For parameters in their ranges, `α ≤ 1` if and only if `R₀ ≤ 1`.
 
-Source: Schreiber–Huang–Jiang–Wang (arXiv:2005.08312), Section 2 (derived here). -/
+Source: Schreiber–Huang–Jiang–Wang (SIAM J. Appl. Math. 81 (2021); numbering of arXiv:2005.08312v1),
+Section 2 (derived here). -/
 theorem Params.α_le_one_iff {p : Params} (hp : p.IsValid) : p.α ≤ 1 ↔ p.R₀ ≤ 1 := by
   rw [← not_lt, ← not_lt, Params.one_lt_α_iff hp]
 
 /-- The point `x` is **globally asymptotically stable on** the set `S` for the iterates of the map
-`f`: orbits that start in `S` near `x` stay near `x`, and every orbit that starts in `S` tends to
-`x`. -/
+`f`: it is Lyapunov stable relative to `S` (`IsLyapunovStableOn`) and every orbit that starts in `S`
+tends to `x`. -/
 def IsGloballyAsymptoticallyStableOn (f : ℝ → ℝ) (S : Set ℝ) (x : ℝ) : Prop :=
-  (∀ ε > 0, ∃ δ > 0, ∀ y ∈ S, |y - x| < δ → ∀ n : ℕ, |f^[n] y - x| < ε) ∧
+  MathlibExt.Dynamics.FixedPointStability.IsLyapunovStableOn f S x ∧
     ∀ y ∈ S, Tendsto (fun n : ℕ => f^[n] y) atTop (𝓝 x)
 
 /-- The **transition probability** of the stochastic model with population size `N` from `i` to
