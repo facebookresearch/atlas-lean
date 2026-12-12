@@ -91,19 +91,19 @@ private theorem demand_eq (l : ConvenienceRate E) (v : ℝ) (y : E) :
     apply Finset.sum_congr rfl
     intro i _
     simp only [slope, LinearMap.sub_apply, exp_sub]
-    field_simp [hE] <;> ring
+    field_simp [hE]
   have hdrive : exp (l.substrate y) - l.equilibrium * exp (l.product y) =
       exp (l.substrate y) * (1 - l.equilibrium * exp (drive l y)) := by
     simp only [drive, LinearMap.sub_apply, exp_sub]
-    field_simp [hE] <;> ring
+    field_simp [hE]
   rw [ConvenienceRate.rateAtLog, div_div_eq_mul_div, hden, hdrive]
   set D := 1 - l.equilibrium * exp (drive l y)
   calc
-    _ = ((v * relativeDenom l y) * exp (l.substrate y)) / ((l.scale * D) * exp (l.substrate y)) := by
-      congr 1 <;> ring
+    _ = ((v * relativeDenom l y) * exp (l.substrate y)) /
+        ((l.scale * D) * exp (l.substrate y)) := by congr 1 <;> ring
     _ = _ := by rw [mul_div_mul_right _ _ hE]; simp only [div_eq_mul_inv, mul_inv_rev]; ring
 
-variable {R : Type*} [Fintype R] (A : R → ConvenienceRate E) (V : R → ℝ)
+variable {R : Type*} (A : R → ConvenienceRate E) (V : R → ℝ)
 
 private abbrev domain := {y : E | Compatible (fun j => (A j).rateAtLog y) V}
 
@@ -133,12 +133,12 @@ private noncomputable def piece (t : Pieces A) (y : E) : ℝ :=
   (V t.1 / (A t.1).scale * ((A t.1).term t.2).1.val) *
     (exp (slope (A t.1) t.2 y) / (1 - (A t.1).equilibrium * exp (drive (A t.1) y)))
 
-private theorem cost_eq_sum (y : E) : enzymeCost (fun j => (A j).rateAtLog y) V =
+private theorem cost_eq_sum [Fintype R] (y : E) : enzymeCost (fun j => (A j).rateAtLog y) V =
     ∑ t : Pieces A, piece A V t y := by
   rw [Fintype.sum_sigma, enzymeCost]
   apply Finset.sum_congr rfl
   intro j _
-  rw [demand_eq, relativeDenom, Finset.mul_sum, Finset.sum_div]
+  rw [demand_eq, relativeDenom, Finset.mul_sum, div_eq_mul_inv, Finset.sum_mul]
   apply Finset.sum_congr rfl
   intro i _
   simp only [piece, div_eq_mul_inv]
@@ -148,26 +148,67 @@ private theorem convex_piece (hor : ∀ j, V j ≠ 0 → 0 < V j / (A j).scale) 
     ConvexOn ℝ (domain A V) (piece A V t) := by
   have hD := convex_domain A V hor
   by_cases hj : V t.1 = 0
-  · simpa [piece, hj] using (convexOn_const (0 : ℝ) hD)
+  · unfold piece
+    simpa only [hj, zero_div, zero_mul] using (convexOn_const (0 : ℝ) hD)
   · have h := (GeometricExponential.convexOn_exp_div_one_sub_mul_exp
         (slope (A t.1) t.2) (drive (A t.1)) (A t.1).equilibrium.coe_nonneg).subset
         (fun y hy => (mem_domain A V hor y).1 hy t.1 hj) hD
     exact h.smul (mul_nonneg (hor t.1 hj).le ((A t.1).term t.2).1.property.le)
 
-/-- **Convexity of enzyme cost in log concentrations.** For finitely many fixed signed fluxes
-`V` and convenience kinetics at fixed external concentrations, orient every used rate so that
-`Vⱼ / scaleⱼ > 0`. The cost `∑ⱼ Vⱼ/fⱼ(exp y)` is convex on its exact compatibility domain:
-for every used reaction the rate is nonzero and its enzyme demand is positive. Each rate is a
-scaled difference of concentration monomials divided by a nonempty positive-coefficient
-polynomial. The conclusion includes convexity of the domain itself and permits unused reactions
-and zero equilibrium coefficients. No Hessian or convexity hypothesis is needed.
-Sources: Planqué et al., https://doi.org/10.1371/journal.pcbi.1006412, Eq. (9), S1 Text, pp. 1–2. -/
-theorem convexOn_enzymeCost_convenience (hor : ∀ j, V j ≠ 0 → 0 < V j / (A j).scale) :
-    ConvexOn ℝ {y | Compatible (fun j => (A j).rateAtLog y) V}
-      (fun y => enzymeCost (fun j => (A j).rateAtLog y) V) := by
+variable [Fintype R]
+
+private theorem convex_cost_oriented (hor : ∀ j, V j ≠ 0 → 0 < V j / (A j).scale) :
+    ConvexOn ℝ (domain A V) (fun y => enzymeCost (fun j => (A j).rateAtLog y) V) := by
   have hs := MathlibExt.Analysis.Convex.FinsetSum.convexOn_finset_sum (convex_domain A V hor)
     (g := piece A V) Finset.univ (fun i _ => convex_piece A V hor i)
   exact hs.congr fun y _ => (cost_eq_sum A V y).symm
+
+private noncomputable def reverseLaw (l : ConvenienceRate E) : ConvenienceRate E :=
+  { l with scale := -l.scale * l.equilibrium, substrate := l.product, product := l.substrate,
+           equilibrium := l.equilibrium⁻¹ }
+
+private theorem reverseLaw_rate (l : ConvenienceRate E) (hk : (l.equilibrium : ℝ) ≠ 0) (y : E) :
+    (reverseLaw l).rateAtLog y = l.rateAtLog y := by
+  simp only [ConvenienceRate.rateAtLog, reverseLaw, NNReal.coe_inv]
+  congr 1
+  field_simp [hk] <;> ring
+
+/-- **Convexity of enzyme cost in log concentrations.** For finitely many fixed signed fluxes
+and convenience kinetics at fixed external concentrations, the cost `∑ⱼ Vⱼ/fⱼ(exp y)` is convex
+on its exact compatibility domain: every used reaction has a nonzero rate and positive enzyme
+demand. Each rate is a scaled difference of concentration monomials divided by a nonempty
+positive-coefficient polynomial. Reverse fluxes, unused reactions, zero equilibrium coefficients
+and an empty domain are all allowed. No orientation or convexity assumption is needed.
+Sources: Planqué et al., https://doi.org/10.1371/journal.pcbi.1006412, Eq. (9), S1 Text, pp. 1–2. -/
+theorem convexOn_enzymeCost_convenience :
+    ConvexOn ℝ {y | Compatible (fun j => (A j).rateAtLog y) V}
+      (fun y => enzymeCost (fun j => (A j).rateAtLog y) V) := by
+  classical
+  change ConvexOn ℝ (domain A V) _
+  by_cases hne : (domain A V).Nonempty
+  · obtain ⟨x, hx⟩ := hne
+    let flip (j : R) := V j / (A j).scale < 0 ∧ ((A j).equilibrium : ℝ) ≠ 0
+    let A' (j : R) := if flip j then reverseLaw (A j) else A j
+    have heq (j : R) (y : E) : (A' j).rateAtLog y = (A j).rateAtLog y := by
+      by_cases h : flip j
+      · simpa only [A', if_pos h] using reverseLaw_rate (A j) h.2 y
+      · simp only [A', if_neg h]
+    have hor (j : R) (hj : V j ≠ 0) : 0 < V j / (A' j).scale := by
+      have hp := (hx j hj).2
+      rw [demand_eq] at hp
+      rcases div_pos_iff.mp hp with ⟨h, _⟩ | ⟨h, hd⟩
+      · have ht := (mul_pos_iff_of_pos_right (relativeDenom_pos _ _)).mp h
+        have hh : ¬ flip j := fun hh => ht.not_gt hh.1
+        simpa only [A', if_neg hh] using ht
+      · have ht := (mul_neg_iff_of_pos_right (relativeDenom_pos _ _)).mp h
+        have hk : ((A j).equilibrium : ℝ) ≠ 0 := fun hz => by simp [hz] at hd
+        have hh : flip j := ⟨ht, hk⟩
+        simp only [A', if_pos hh, reverseLaw]
+        rw [← div_div, div_neg]
+        exact div_pos (neg_pos.mpr ht) (lt_of_le_of_ne (A j).equilibrium.coe_nonneg hk.symm)
+    simpa only [domain, heq] using convex_cost_oriented A' V hor
+  · rw [Set.not_nonempty_iff_eq_empty.mp hne]
+    exact ⟨convex_empty, by simp⟩
 
 /-- Under the same finite, sign-oriented convenience kinetics, the enzyme cost is strictly convex
 if every pair of different compatible log profiles is distinguished by a positive term of the
@@ -189,7 +230,8 @@ theorem strictConvexOn_enzymeCost_convenience (hor : ∀ j, V j ≠ 0 → 0 < V 
   have ht := GeometricExponential.exp_div_one_sub_mul_exp_lt_chord (slope (A j) i) (drive (A j))
     (A j).equilibrium.coe_nonneg ((mem_domain A V hor x).1 hx j hj)
     ((mem_domain A V hor y).1 hy j hj) ha hb hab hkn hn
-  have hlt : piece A V ⟨j, i⟩ (a • x + b • y) < a * piece A V ⟨j, i⟩ x + b * piece A V ⟨j, i⟩ y := by
+  have hlt : piece A V ⟨j, i⟩ (a • x + b • y) <
+      a * piece A V ⟨j, i⟩ x + b * piece A V ⟨j, i⟩ y := by
     apply lt_of_lt_of_eq (mul_lt_mul_of_pos_left ht (mul_pos (hor j hj) ((A j).term i).1.property))
     simp only [piece]
     ring
@@ -213,7 +255,7 @@ on the log domain, there is exactly one minimizing concentration. Boundedness is
 the original concentrations; neither a bounded log domain nor a closed feasible set is required.
 Sources: Planqué et al., https://doi.org/10.1371/journal.pcbi.1006412, Eq. (9), S1 Text, pp. 1–2;
 attainment with the explicit boundedness and boundary conditions is derived here. -/
-theorem exists_minimizer_enzymeCost {I : Type*} [Fintype I] (f : (I → ℝ) → R → ℝ) (V : R → ℝ)
+theorem exists_minimizer_enzymeCost {I : Type*} [Finite I] (f : (I → ℝ) → R → ℝ) (V : R → ℝ)
     (hb : Bornology.IsBounded (metaboliteDomain f V)) (hne : (metaboliteDomain f V).Nonempty)
     (hf : ∀ j, V j ≠ 0 → ContinuousOn (fun x => f x j) (metaboliteDomain f V))
     (hlim : ∀ z ∈ closure (metaboliteDomain f V) \ metaboliteDomain f V, ∀ u : ℕ → I → ℝ,
@@ -225,8 +267,10 @@ theorem exists_minimizer_enzymeCost {I : Type*} [Fintype I] (f : (I → ℝ) →
     (∃ x ∈ D, IsMinOn O D x) ∧ (StrictConvexOn ℝ (expVec ⁻¹' D) (O ∘ expVec) →
       ∃! x, x ∈ D ∧ IsMinOn O D x) := by
   intro D O expVec
+  letI := Fintype.ofFinite I
   have hc : ContinuousOn O D := by
-    apply continuousOn_finset_sum
+    change ContinuousOn (fun x => ∑ j, V j / f x j) D
+    apply continuousOn_finsetSum
     intro j _
     by_cases h : V j = 0
     · simpa [h] using (continuousOn_const (c := (0 : ℝ)) (s := D))
