@@ -11,7 +11,17 @@ Let $\Sigma$ be the alphabet of the six distinct letters $a$, $b$, $c$, $d$, `@`
 
 ## Proof depends on
 
-None.
+- [Systems of word equations over at least two letters reduce to one equation](../word-equation-algorithms/satisfiability/system-of-word-equations-to-one-equation.md)
+
+## Expansion
+
+The proof adapts the inexpressibility method of Karhumäki, Mignosi and Plandowski, "The expressibility of languages and relations by word equations", *Journal of the ACM* 47(3):483–505, 2000, and compares growth functions. These steps of it have no page yet:
+
+- the normal form of a formula of WE + LEN + REG as a disjunction of clauses, each a single positive word equation together with a quantifier-free Presburger formula in the lengths of the variables and one deterministic finite automaton constraint for each variable, the automata sharing no states, with the same values of the original variables (the source's Lemma 4 and its proof, through its Lemma 3, from Karhumäki, Mignosi and Plandowski). Its conjunction step, turning a conjunction of word equations into one equation, is the page under `## Proof depends on`; its disjunction and negation steps have no page;
+- synchronising factorisation schemes (the source's Definition 6) and the source's Lemma 5, a rephrasing of Theorems 16 and 17 of Karhumäki, Mignosi and Plandowski: the bound on the number of anchored factors of a solution, and the replacement of an unanchored factor;
+- Claims 1–7 in the proof of the source's Theorem 3, on the growth function of the witness language, the regular languages $L_R$ of admissible replacements, the replacement of unanchored factors under length and regular constraints, and the growth of regular languages along infinitely many lengths (Claim 7, whose proof uses the source's Lemma 2).
+
+A good expansion adds a page for each of these, from the source or from Karhumäki, Mignosi and Plandowski, and lists them under `## Proof depends on`.
 
 ## Remarks
 

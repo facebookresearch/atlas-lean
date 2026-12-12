@@ -2,8 +2,6 @@
 
 Restricted classes of word equations, their extensions by length, regular and counting constraints, and the exact complexity and decidability boundaries between them.
 
-Day, Ganesh, Grewal, Konefal and Manea ("A Closer Look at the Expressive Power of Logics Based on Word Equations", *Theory of Computing Systems* 68:322–379, 2024, <https://doi.org/10.1007/s00224-023-10154-8>) assume throughout (Remark 1, p. 328) “that Σ is some fixed, finite alphabet which is “sufficiently large” in the sense that |Σ| > c for some constant c”, and state (Theorem 4, p. 349): “For T ∈ {WE + LEN, WE + REG}, the following strict inclusions hold: L(WE) ⊂ L(T) ⊂ L(WE + LEN + REG) ⊂ RE. Moreover, L(WE + REG) and L(WE + LEN) are incomparable.” Its proof says: “Theorem 3 establishes the strictness of the inclusion L(WE + LEN + REG) ⊂ RE.” The proof of Theorem 3 (p. 339) sets “Σ = {a, b, c, d, @, `$`}”.
-
 - [Word equations with length and regular constraints](length-and-regular-constraints.md)
 - [Quadratic, regular and regular-ordered word equations](restricted-classes-of-word-equations.md)
 - [Commuting words are powers of a common word](commuting-words-are-powers-of-a-common-word.md)

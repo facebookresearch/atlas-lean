@@ -19,6 +19,10 @@ and neither of $\mathcal L_\Sigma(\text{WE + LEN})$ and $\mathcal L_\Sigma(\text
 - [A language with a central letter not expressible by word equations with regular constraints](central-letter-language-not-expressible-with-regular-constraints.md)
 - [A recursively enumerable language not expressible by word equations with length and regular constraints](re-language-not-expressible-with-length-and-regular-constraints.md)
 
+## Remarks
+
+The source's claims beyond the statement above. Day, Ganesh, Grewal, Konefal and Manea (Theorem 4, p. 349): “For T ∈ {WE + LEN, WE + REG}, the following strict inclusions hold: L(WE) ⊂ L(T) ⊂ L(WE + LEN + REG) ⊂ RE. Moreover, L(WE + REG) and L(WE + LEN) are incomparable.” Its proof (p. 349): “Theorem 3 establishes the strictness of the inclusion L(WE + LEN + REG) ⊂ RE.” The proof of Theorem 3 (p. 339) sets “Σ = {a, b, c, d, @, `$`}”.
+
 ## Sources
 
 - Joel D. Day, Vijay Ganesh, Nathan Grewal, Matthew Konefal and Florin Manea, "A Closer Look at the Expressive Power of Logics Based on Word Equations", *Theory of Computing Systems* 68:322–379, 2024, <https://doi.org/10.1007/s00224-023-10154-8>, Remark 1 (a sufficiently large alphabet), Theorem 4 and its proof, Section 3 (opening paragraph, p. 337: every expressed language is recursively enumerable, and the strict inclusions of L(WE) from Karhumäki, Mignosi and Plandowski and from Büchi and Senger; and the paragraph before Lemma 6), Lemma 6, Lemma 8 and Theorem 3.
