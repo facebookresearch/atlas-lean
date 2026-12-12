@@ -285,7 +285,8 @@ For the space of lines in $\mathbb C^N$, the coordinate structure has one $d$-ce
 $d$ is even and $d/2<N$, and zero otherwise.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author's online edition, Example 0.6, pp. 6–7. The empty starting stage has no cells. -/
+author's online edition, Example 0.6, pp. 6–7. That the empty starting stage has no cells is
+derived here. -/
 theorem card_cell (N d : ℕ) : Nat.card (RelCWComplex.cell (univ : Set (lines N)) d) =
     if d % 2 = 0 ∧ d / 2 < N then 1 else 0 := by
   rw [← Nat.card_congr (cellEquiv N d)]
