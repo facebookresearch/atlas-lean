@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Algebra/Homology/HomologicalComplex/SplittingHomologyFunctorCoherence.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6341960394ff11281779214ab943f91978864a5f87c7c9d048f8d3414ddd410b", "rationale": "Retains the canonical cycles and homology comparison maps and their original local preservation hypotheses, with Atlas documentation and legal notice; the earned proof-local epimorphism dictionary uses an ordinary propositional let. Expose the underlying differential/inverse composition in the cycles-retraction functor proof, then apply the generic raw map identity and pinned mapped-object simplification; retain every hypothesis and public equation. Replace the private homology-quotient comparison derivation with Main ShortComplex.homologyπ_comp_mapHomologyIso_hom, which gives the same equation under the more general preservation-of-zero hypotheses; retain every public statement and client.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "058f82b9a256656538a1f6b89384d4dc5842645033e553311738440e0c43964d"}
-  ]
-}

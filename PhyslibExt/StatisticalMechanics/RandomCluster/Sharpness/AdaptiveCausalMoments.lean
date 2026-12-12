@@ -55,6 +55,23 @@ variable {E : Type*} [Fintype E] [DecidableEq E]
 
 /-! ## A. Flipped triple marginals -/
 
+/-- If `R = univ \ F` and `q ∈ R`, then `q ∉ F` and `R.erase q = univ \ insert q F`. -/
+private lemma erase_eq_univ_sdiff_insert {F R : Finset E} {q : E}
+    (hR : R = Finset.univ \ F) (hqR : q ∈ R) :
+    q ∉ F ∧ R.erase q = Finset.univ \ insert q F := by
+  subst hR
+  exact ⟨by simpa using hqR, (Finset.sdiff_insert Finset.univ F q).symm⟩
+
+omit [Fintype E] in
+/-- For `q ∉ F`, a configuration `x` agreeing with `Function.update seed q b` on `insert q F`
+  has `x q = b` and agrees with `seed` on `F`. -/
+private lemma agree_insert_update {F : Finset E} {q : E} (hqF : q ∉ F)
+    {seed x : ConfigSpace E} {b : Bool}
+    (h : Agree (insert q F) (Function.update seed q b) x) : x q = b ∧ Agree F seed x := by
+  refine ⟨by simpa using h q (Finset.mem_insert_self q F), fun y hy => ?_⟩
+  have hyq : y ≠ q := fun hyq => hqF (hyq ▸ hy)
+  simpa [Function.update_of_ne hyq] using h y (Finset.mem_insert_of_mem hy)
+
 lemma flipTripleProb_left_marginal_extendDecisionTreeTriple
     (mu : ConfigSpace E → Real) (hpos : ∀ omega, 0 < mu omega)
     (F : Finset E) (driver leftSeed right : ConfigSpace E) (z : E)
@@ -72,16 +89,7 @@ lemma flipTripleProb_left_marginal_extendDecisionTreeTriple
       rw [extendDecisionTreeTriple]
       by_cases hqR : q ∈ R
       · rw [dite_eq_left hqR]
-        have hqF : q ∉ F := by
-          intro hqF
-          have : q ∈ Finset.univ \ F := by rw [← hR]; exact hqR
-          exact (Finset.mem_sdiff.mp this).2 hqF
-        have hchild : R.erase q = Finset.univ \ insert q F := by
-          rw [hR]
-          ext x
-          simp only [Finset.mem_erase, Finset.mem_sdiff, Finset.mem_univ,
-            true_and, Finset.mem_insert]
-          tauto
+        obtain ⟨hqF, hchild⟩ := erase_eq_univ_sdiff_insert hR hqR
         cases t with
         | zero =>
             by_cases hzq : z = q
@@ -136,20 +144,9 @@ lemma flipTripleProb_left_marginal_extendDecisionTreeTriple
                 apply Finset.sum_congr rfl
                 intro left _
                 by_cases hA : Agree (insert q F) (Function.update leftSeed q b) left
-                · have hbit : left q = b := by
-                    have h := hA q (Finset.mem_insert_self q F)
-                    simpa using h
-                  have hag : Agree F leftSeed left := by
-                    intro x hx
-                    have hxq : x ≠ q := fun hxq => hqF (hxq ▸ hx)
-                    have h := hA x (Finset.mem_insert_of_mem hx)
-                    rw [Function.update_of_ne hxq] at h
-                    exact h
-                  have hl : condProbClosed mu F left q =
-                      condProbClosed mu F leftSeed q :=
-                    condProbClosed_congr mu F left leftSeed q (fun x hx => hag x hx)
+                · obtain ⟨hbit, hag⟩ := agree_insert_update hqF hA
                   simp only [hA, ite_true]
-                  rw [flipTripleProb, hl, hbit]
+                  rw [flipTripleProb, condProbClosed_congr mu F left leftSeed q hag, hbit]
                   simp [tripleWeight, hzq, mul_assoc]
                   ring
                 · simp [hA]
@@ -224,16 +221,7 @@ lemma flipCrossTripleProb_right_marginal_extendDecisionTreeTriple
       rw [extendDecisionTreeTriple]
       by_cases hqR : q ∈ R
       · rw [dite_eq_left hqR]
-        have hqF : q ∉ F := by
-          intro hqF
-          have : q ∈ Finset.univ \ F := by rw [← hR]; exact hqR
-          exact (Finset.mem_sdiff.mp this).2 hqF
-        have hchild : R.erase q = Finset.univ \ insert q F := by
-          rw [hR]
-          ext x
-          simp only [Finset.mem_erase, Finset.mem_sdiff, Finset.mem_univ,
-            true_and, Finset.mem_insert]
-          tauto
+        obtain ⟨hqF, hchild⟩ := erase_eq_univ_sdiff_insert hR hqR
         cases t with
         | zero =>
             by_cases hzq : z = q
@@ -291,21 +279,9 @@ lemma flipCrossTripleProb_right_marginal_extendDecisionTreeTriple
                 apply Finset.sum_congr rfl
                 intro right _
                 by_cases hA : Agree (insert q F) (Function.update rightSeed q b) right
-                · have hbit : right q = b := by
-                    have h := hA q (Finset.mem_insert_self q F)
-                    simpa using h
-                  have hag : Agree F rightSeed right := by
-                    intro x hx
-                    have hxq : x ≠ q := fun hxq => hqF (hxq ▸ hx)
-                    have h := hA x (Finset.mem_insert_of_mem hx)
-                    rw [Function.update_of_ne hxq] at h
-                    exact h
-                  have hr : condProbClosed mu F right q =
-                      condProbClosed mu F rightSeed q :=
-                    condProbClosed_congr mu F right rightSeed q
-                      (fun x hx => hag x hx)
+                · obtain ⟨hbit, hag⟩ := agree_insert_update hqF hA
                   simp only [hA, ite_true]
-                  rw [flipCrossTripleProb, hr, hbit]
+                  rw [flipCrossTripleProb, condProbClosed_congr mu F right rightSeed q hag, hbit]
                   simp [crossTripleWeight, hzq, mul_assoc]
                   ring
                 · simp [hA]
@@ -354,16 +330,7 @@ lemma flipCrossTripleProb_left_marginal_extendDecisionTreeTriple
       rw [extendDecisionTreeTriple]
       by_cases hqR : q ∈ R
       · rw [dite_eq_left hqR]
-        have hqF : q ∉ F := by
-          intro hqF
-          have : q ∈ Finset.univ \ F := by rw [← hR]; exact hqR
-          exact (Finset.mem_sdiff.mp this).2 hqF
-        have hchild : R.erase q = Finset.univ \ insert q F := by
-          rw [hR]
-          ext x
-          simp only [Finset.mem_erase, Finset.mem_sdiff, Finset.mem_univ,
-            true_and, Finset.mem_insert]
-          tauto
+        obtain ⟨hqF, hchild⟩ := erase_eq_univ_sdiff_insert hR hqR
         cases t with
         | zero =>
             by_cases hzq : z = q
@@ -421,21 +388,9 @@ lemma flipCrossTripleProb_left_marginal_extendDecisionTreeTriple
                 apply Finset.sum_congr rfl
                 intro left _
                 by_cases hA : Agree (insert q F) (Function.update leftSeed q b) left
-                · have hbit : left q = b := by
-                    have h := hA q (Finset.mem_insert_self q F)
-                    simpa using h
-                  have hag : Agree F leftSeed left := by
-                    intro x hx
-                    have hxq : x ≠ q := fun hxq => hqF (hxq ▸ hx)
-                    have h := hA x (Finset.mem_insert_of_mem hx)
-                    rw [Function.update_of_ne hxq] at h
-                    exact h
-                  have hl : condProbClosed mu F left q =
-                      condProbClosed mu F leftSeed q :=
-                    condProbClosed_congr mu F left leftSeed q
-                      (fun x hx => hag x hx)
+                · obtain ⟨hbit, hag⟩ := agree_insert_update hqF hA
                   simp only [hA, ite_true]
-                  rw [flipCrossTripleProb, hl, hbit]
+                  rw [flipCrossTripleProb, condProbClosed_congr mu F left leftSeed q hag, hbit]
                   simp [crossTripleWeight, hzq, mul_assoc]
                   ring
                 · simp [hA]

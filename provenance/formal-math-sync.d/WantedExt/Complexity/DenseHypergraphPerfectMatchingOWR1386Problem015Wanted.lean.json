@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Complexity/DenseHypergraphPerfectMatchingOWR1386Problem015Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1c70ff72a4ba08e786ac63da5a1ee05291e532a3891e386601398c1c6dee33e7", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #980). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "ad940a3bceaaf18c7f1ae44b89ab112dbd5f7eeba5a92b00a77230269aa7f7a4"}
-  ]
-}
