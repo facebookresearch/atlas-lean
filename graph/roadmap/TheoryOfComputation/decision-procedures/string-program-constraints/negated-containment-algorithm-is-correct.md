@@ -1,15 +1,15 @@
 # The negated-containment decision procedure is sound and complete
 
-The soundness and completeness claims concern the whole decision procedure, including reconstruction of an assignment to the variables of the original constraint; the assignment returned by the final flat-language solver is only an intermediate assignment for a reduced branch.
+The soundness and completeness claims concern the whole decision procedure. A satisfiable input may be accepted by an early normalization or easy-case return; only a run that reaches the final flat-language solver needs reconstruction of its intermediate assignment to the variables of the original constraint.
 
-**Theorem.** For a [negated string containment constraint](negated-containment-constraints.md) $\varphi$, reconstruct a model from a successful final branch by reversing the reductions:
+**Theorem.** For a [negated string containment constraint](negated-containment-constraints.md) $\varphi$, the procedure may accept immediately when normalization returns true or when an easy-case solver succeeds. Otherwise, reconstruct a model from a successful final branch by reversing the reductions:
 
 1. restore the fixed values of short flat variables;
 2. keep the values chosen from the flat sublanguages for one-sided non-flat variables, since those sublanguages lie inside their original languages;
 3. for every two-sided non-flat variable replaced by a fresh marker, use the backward construction of Theorem 11 to choose a sufficiently long word in its original language and replace that marker;
 4. undo normalization by concatenating, in the recorded order, the fixed words and the values of the fresh decomposed variables that replaced each original variable.
 
-After these lifting steps, every model returned by the procedure satisfies the original $\varphi$. Conversely, if $\varphi$ is satisfiable, some normalized branch, short-value choice, flat restriction and reconstruction produces such a model. If $\varphi$ is unsatisfiable, exhaustive execution terminates with `UNSAT`.
+Every accepting outcome is sound: an early return comes from an equisatisfiable normalization or a correct easy-case solver, while a final-branch assignment satisfies the original $\varphi$ after these lifting steps. Conversely, if $\varphi$ is satisfiable, some nondeterministic execution either succeeds through an early return or reaches a successful final branch whose model reconstructs as above. If $\varphi$ is unsatisfiable, exhaustive execution terminates with `UNSAT`.
 
 ## Depends on
 
@@ -18,7 +18,7 @@ After these lifting steps, every model returned by the procedure satisfies the o
 ## Proof depends on
 
 - [Negated containment constraints normalize to decomposed languages](negated-containment-normalization.md)
-- [Negated containment over flat variable languages is in NEXPTIME](negated-containment-over-flat-languages-is-in-nexptime.md)
+- [Negated containment over flat variable languages is in $\mathsf{\Sigma}^{\mathsf{EXP}}_2$](negated-containment-over-flat-languages-is-in-sigma-2-exp.md)
 - [Two-sided non-flat variables can be replaced by a fresh letter](negated-containment-eliminates-two-sided-non-flat-variables.md)
 - [One-sided non-flat variables reduce to flat sublanguages](negated-containment-flattens-one-sided-non-flat-variables.md)
 
