@@ -46534,7 +46534,7 @@
 "Cslib.Decidability.ArrayInsertionPSystem.terminalLanguage": "5a3877c344df6d1a",
 "Cslib.Decidability.ArrayInsertionPSystem.translate": "816d1ec0129a83ec",
 "Cslib.Decidability.ArrayInsertionPSystem.translationSetoid": "9adda58f5111074c",
-"Cslib.Decidability.BlumClass": "c59faab62dc91478",
+"Cslib.Decidability.BlumClass": "565837f75d74120d",
 "Cslib.Decidability.BlumClass.mono": "debd8384b7f8e7ee",
 "Cslib.Decidability.BlumMeasure": "f1e3942fcfbf8bf1",
 "Cslib.Decidability.ComputablePred.of_turingReducible": "20bd182f91094733",
