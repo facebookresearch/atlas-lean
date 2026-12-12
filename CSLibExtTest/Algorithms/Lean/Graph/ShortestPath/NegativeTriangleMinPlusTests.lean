@@ -102,12 +102,12 @@ example (i j : Fin 2) :
 -- product entry, `(1, 0)` and `(1, 1)`.
 example : (1, 0) ∈ negativeTrianglePairs A B (searchQuery fun _ _ => ((0 : ℤ), 1)) := by
   rw [(minPlusProduct_eq_entryOfCode_minPlusSearch A_bounded B_bounded (R := 3) (by decide)
-    1 0).2.1 _ (by simp [searchMid]), product]
+    1 0).2.1 _, product]
   decide
 
 example : (0, 1) ∉ negativeTrianglePairs A B (searchQuery fun _ _ => ((0 : ℤ), 1)) := by
   rw [(minPlusProduct_eq_entryOfCode_minPlusSearch A_bounded B_bounded (R := 3) (by decide)
-    0 1).2.1 _ (by simp [searchMid]), product]
+    0 1).2.1 _, product]
   decide
 
 /-! ### Absent entries -/
