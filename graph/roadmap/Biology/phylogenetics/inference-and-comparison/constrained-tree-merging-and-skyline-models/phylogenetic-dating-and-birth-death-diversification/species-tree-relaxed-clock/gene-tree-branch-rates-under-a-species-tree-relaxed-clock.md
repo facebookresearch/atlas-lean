@@ -8,8 +8,6 @@ and the rate assigned to the gene-tree branch, the total expected number of subs
 
 $$r = \frac{E}{l} = c\,\frac{\sum_j R_j L_j}{\sum_j L_j}.$$
 
-It satisfies $c \min_j R_j \le r \le c \max_j R_j$, and $r = c R_k$ whenever $L_j = 0$ for every $j \ne k$.
-
 ## Remarks
 
 The source's claims beyond the statement above. For its two-species example the source computes: "The gene tree branch rates for the illustrated example (fig. 1 and table 1) are therefore: $r_a = \frac{\Sigma E(S_a)}{l_a} = \frac{0.00135}{1.5} = 0.0009$ (7) $r_b = \frac{\Sigma E(S_b)}{l_b} = \frac{0.00165}{1.5} = 0.0011$ (8)" (New Approaches, "Species Tree Relaxed Clocks").
