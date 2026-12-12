@@ -135,14 +135,32 @@ def ProductDivisionClosed {s b : Bool} (P : Set (WordQuotient s b)) : Prop :=
     (∀ x y, (∀ i, (U i).val (subst (f i) x) ≤ (U i).val (subst (f i) y)) → T.val x ≤ T.val y) →
     T ∈ P
 
-/-- A language of `s`-words over `A` is recognized by a generated ordered quotient `T` when it
-is the inverse image of a lower set under evaluation of some substitution for the letters.
-A substitution may choose any word representative for each letter's value in `T`.
+/-- Recognition by an arbitrary morphism: `L` is the inverse image of a lower set in `T`
+under the chosen letter substitution followed by `T.val`. Its range can be a proper subalgebra;
+this does not assert recognition by the particular target in Pin's surjective sense.
 
-Sources: J.-É. Pin, “Syntactic semigroups”, §§3.1, 4.2. -/
+Sources: J.-É. Pin, “Syntactic semigroups”, §3.1 (the surjective convention); variant here. -/
+def RecognizedByMorphism {s b : Bool} {A : Type} (T : WordQuotient s b) (L : Set (Word s A)) :
+    Prop := ∃ (f : A → Word s T.Alphabet) (D : Set T.Carrier), IsLowerSet D ∧
+      ∀ x, x ∈ L ↔ T.val (subst f x) ∈ D
+
+/-- Pin's recognition by the specified finite ordered quotient `T`: a morphism from the input
+words is onto the entire carrier of `T`, and `L` is the inverse image of a lower set under that
+same morphism. Surjectivity of `T.val` on words over `T.Alphabet` alone does not suffice.
+
+Sources: J.-É. Pin, “Syntactic semigroups”, §3.1. -/
 def Recognized {s b : Bool} {A : Type} (T : WordQuotient s b) (L : Set (Word s A)) : Prop :=
-  ∃ (f : A → Word s T.Alphabet) (D : Set T.Carrier), IsLowerSet D ∧
-    ∀ x, x ∈ L ↔ T.val (subst f x) ∈ D
+  ∃ (f : A → Word s T.Alphabet) (D : Set T.Carrier),
+    Function.Surjective (fun x : Word s A ↦ T.val (subst f x)) ∧ IsLowerSet D ∧
+      ∀ x, x ∈ L ↔ T.val (subst f x) ∈ D
+
+private theorem forget_onto {s b : Bool} {A : Type} {T : WordQuotient s b} {L : Set (Word s A)} :
+    Recognized T L → RecognizedByMorphism T L :=
+  fun ⟨f, D, _, hd, h⟩ ↦ ⟨f, D, hd, h⟩
+
+private theorem onto_letters {s b : Bool} (T : WordQuotient s b) :
+    Function.Surjective (fun x : Word s T.Alphabet ↦ T.val (subst letter x)) := by
+  simpa only [subst_id] using T.onto
 
 /-- A family over finite alphabets is a language variety if its members are recognizable by
 finite word quotients, it is closed under finite unions and intersections (including empty ones),
@@ -219,7 +237,7 @@ private theorem profiles_equal {s b : Bool} {A : Type} {L : Set (Word s A)} {x y
 
 private theorem finite_profiles {s b : Bool} {A : Type} {L : Set (Word s A)}
     (T : WordQuotient s b) (h : Recognized T L) : Finite (Set.range (profile L)) := by
-  obtain ⟨f, D, hd, h⟩ := h
+  obtain ⟨f, D, _, hd, h⟩ := h
   apply finite_range_factor (fun x ↦ T.val (subst f x))
   intro x y he
   exact profiles_equal (recognizes_comparison T f D hd h he.le)
@@ -269,7 +287,7 @@ private theorem syntactic_recognizes {s b : Bool} {T : WordQuotient s b}
   let D := T.val '' L
   have lower (x y : Word s T.Alphabet) (hxy : T.val x ≤ T.val y) (hy : y ∈ L) : x ∈ L := by
     simpa only [context_empty] using ((hs x y).mp hxy [] []).1 (by simpa only [context_empty])
-  refine ⟨letter, D, ?_, ?_⟩
+  refine ⟨letter, D, onto_letters T, ?_, ?_⟩
   · intro y x hxy hy
     obtain ⟨v, hv, he⟩ := hy
     obtain ⟨w, hw⟩ := T.onto x
@@ -279,11 +297,47 @@ private theorem syntactic_recognizes {s b : Bool} {T : WordQuotient s b}
     exact ⟨fun hx ↦ ⟨x, hx, rfl⟩, fun ⟨w, hw, he⟩ ↦ lower x w he.ge hw⟩
 
 /-- Languages recognized by members of a class of finite ordered word quotients are the inverse
-images of their lower sets under word morphisms. The word domain is selected by `s`.
+images of their lower sets under word morphisms *onto* those members. The word domain is
+selected by `s`.
 
 Sources: J.-É. Pin, “Syntactic semigroups”, §§3.1, 4.2. -/
 def languages {s b : Bool} (P : Set (WordQuotient s b)) (A : Type) : Set (Set (Word s A)) :=
   {L | ∃ T ∈ P, Recognized T L}
+
+private def morphismImage {s b : Bool} {A : Type} [Finite A] (T : WordQuotient s b)
+    (f : A → Word s T.Alphabet) : WordQuotient s b where
+  Alphabet := A
+  Carrier := Set.range (fun x : Word s A ↦ T.val (subst f x))
+  val x := ⟨_, x, rfl⟩
+  onto := by rintro ⟨_, x, rfl⟩; exact ⟨x, rfl⟩
+  stable := by
+    intro u v x y hxy
+    change T.val (subst f (context u v x)) ≤ T.val (subst f (context u v y))
+    rw [subst_context, subst_context]
+    exact T.stable _ _ _ _ hxy
+  eq_of_discrete := by
+    intro hb x y hxy
+    exact Subtype.ext (T.eq_of_discrete hb (show x.val ≤ y.val from hxy))
+
+/-- For a class of finite ordered word quotients closed under divisors of finite products,
+a language over a finite alphabet is recognized by an onto morphism to some member if and
+only if it is recognized by an arbitrary morphism to some member. In the reverse direction
+the target is the image subalgebra, not necessarily the original member.
+
+Sources: J.-É. Pin, “Syntactic semigroups”, §§2.3, 3.1, 4.2; image restriction derived here. -/
+theorem mem_languages_iff_recognizedByMorphism {s b : Bool} {P : Set (WordQuotient s b)}
+    (hP : ProductDivisionClosed P) {A : Type} [Finite A] (L : Set (Word s A)) :
+    L ∈ languages P A ↔ ∃ T ∈ P, RecognizedByMorphism T L := by
+  constructor
+  · exact fun ⟨T, hT, h⟩ ↦ ⟨T, hT, forget_onto h⟩
+  · rintro ⟨T, hT, f, D, hd, h⟩
+    let R := morphismImage T f
+    have hR : R ∈ P := hP R PUnit (fun _ ↦ T) (fun _ ↦ f) (fun _ ↦ hT)
+      (fun _ _ hxy ↦ hxy PUnit.unit)
+    let E : Set R.Carrier := {z | z.val ∈ D}
+    refine ⟨R, hR, letter, E, onto_letters R, fun _ _ hxy hy ↦ hd hxy hy, ?_⟩
+    intro x
+    exact (h x).trans ((congrArg (fun w : Word s A ↦ R.val w ∈ E) (subst_id x)).to_iff.symm)
 
 private theorem languages_of_comparisons {s b : Bool} {P : Set (WordQuotient s b)}
     (hP : ProductDivisionClosed P) {A : Type} [Finite A] {L : Set (Word s A)}
@@ -306,29 +360,30 @@ private theorem languages_variety {s b : Bool} {P : Set (WordQuotient s b)}
   classical
   refine ⟨fun _ _ _ ⟨T, _, hT⟩ ↦ ⟨T, hT⟩, ?_, ?_, ?_, ?_, ?_⟩
   · intro A _ I _ K hK
-    choose U hU f D hd h using hK
+    choose U hU f D _hf hd h using hK
     apply languages_of_comparisons hP U f hU
     intro x y hxy u v
     have hi i := recognizes_comparison (U i) (f i) (D i) (hd i) (h i) (hxy i) u v
     simp only [Set.mem_iUnion]
     exact ⟨fun ⟨i, hh⟩ ↦ ⟨i, (hi i).1 hh⟩, fun hb ⟨i, hh⟩ ↦ ⟨i, (hi i).2 hb hh⟩⟩
   · intro A _ I _ K hK
-    choose U hU f D hd h using hK
+    choose U hU f D _hf hd h using hK
     apply languages_of_comparisons hP U f hU
     intro x y hxy u v
     have hi i := recognizes_comparison (U i) (f i) (D i) (hd i) (h i) (hxy i) u v
     simp only [Set.mem_iInter]
     exact ⟨fun hh i ↦ (hi i).1 (hh i), fun hb hh i ↦ (hi i).2 hb (hh i)⟩
-  · rintro A _ L ⟨T, hT, f, D, hd, h⟩ u v
+  · rintro A _ L ⟨T, hT, f, D, _, hd, h⟩ u v
     apply languages_of_comparisons (I := PUnit) hP (fun _ ↦ T) (fun _ ↦ f) (fun _ ↦ hT)
     intro x y hxy p q
     have hc := recognizes_comparison T f D hd h (hxy PUnit.unit) (u ++ p) (q ++ v)
     simpa only [Set.mem_preimage, context_comp] using hc
-  · rintro A B _ _ L ⟨T, hT, f, D, hd, h⟩ g
+  · rintro A B _ _ L ⟨T, hT, f, D, _, hd, h⟩ g
+    apply (mem_languages_iff_recognizedByMorphism hP _).mpr
     exact ⟨T, hT, fun a ↦ subst f (g a), D, hd, fun x ↦ by
       simpa only [Set.mem_preimage, subst_comp] using h (subst g x)⟩
-  · rintro hb A _ L ⟨T, hT, f, D, _, h⟩
-    exact ⟨T, hT, f, Dᶜ, fun _ _ hxy hy ↦ T.eq_of_discrete hb hxy ▸ hy,
+  · rintro hb A _ L ⟨T, hT, f, D, hf, _, h⟩
+    exact ⟨T, hT, f, Dᶜ, hf, fun _ _ hxy hy ↦ T.eq_of_discrete hb hxy ▸ hy,
       fun x ↦ not_congr (h x)⟩
 
 private theorem languages_univ {s b : Bool} {V : ∀ (A : Type) [Finite A], Set (Set (Word s A))}
@@ -339,7 +394,7 @@ private theorem all_recognized_syntactic {s b : Bool}
     {V : ∀ (A : Type) [Finite A], Set (Set (Word s A))} (hV : LanguageVariety b V)
     {T : WordQuotient s b} {L : Set (Word s T.Alphabet)} (hL : L ∈ V T.Alphabet)
     (hs : IsSyntactic T L) {A : Type} [Finite A] {K : Set (Word s A)}
-    (hr : Recognized T K) : K ∈ V A := by
+    (hr : RecognizedByMorphism T K) : K ∈ V A := by
   classical
   obtain ⟨f, D, hd, h⟩ := hr
   have principal (t : T.Carrier) : {x | T.val x ≤ t} ∈ V T.Alphabet := by
@@ -386,7 +441,7 @@ private theorem all_recognized_syntactic {s b : Bool}
 
 private def admits {s b : Bool} (V : ∀ (A : Type) [Finite A], Set (Set (Word s A))) :
     Set (WordQuotient s b) := {T | ∀ (A : Type) [Finite A] (L : Set (Word s A)),
-      Recognized T L → L ∈ V A}
+      RecognizedByMorphism T L → L ∈ V A}
 
 private theorem admits_closed {s b : Bool} {V : ∀ (A : Type) [Finite A], Set (Set (Word s A))}
     (hV : LanguageVariety b V) : ProductDivisionClosed (admits (b := b) V) := by
@@ -434,7 +489,7 @@ private theorem languages_generated {s b : Bool} {V : ∀ (A : Type) [Finite A],
     have ht : T ∈ admits V := hT _ (admits_closed hV) (by
       intro U K hK hs B _ M hm
       exact all_recognized_syntactic hV hK hs hm)
-    exact ht A L h
+    exact ht A L (forget_onto h)
   · intro hL
     obtain ⟨T, h⟩ := hV.1 A L hL
     have hf := finite_profiles T h
@@ -450,7 +505,7 @@ theorem mem_languages_iff_syntactic {s b : Bool} {P : Set (WordQuotient s b)}
     (hP : ProductDivisionClosed P) (T : WordQuotient s b) (L : Set (Word s T.Alphabet))
     (hs : IsSyntactic T L) : L ∈ languages P T.Alphabet ↔ T ∈ P := by
   constructor
-  · rintro ⟨U, hU, f, D, hd, h⟩
+  · rintro ⟨U, hU, f, D, _, hd, h⟩
     apply hP T PUnit (fun _ ↦ U) (fun _ ↦ f) (fun _ ↦ hU)
     exact fun x y hxy ↦ (hs x y).mpr (recognizes_comparison U f D hd h (hxy PUnit.unit))
   · exact fun ht ↦ ⟨T, ht, syntactic_recognizes hs⟩
@@ -465,7 +520,7 @@ private theorem generated_languages {s b : Bool} {P : Set (WordQuotient s b)}
   · intro hT Q hQ hg
     let K (t : T.Carrier) : Set (Word s T.Alphabet) := {x | T.val x ≤ t}
     have recK (t : T.Carrier) : Recognized T (K t) :=
-      ⟨letter, Set.Iic t, IsLowerSet.Iic _, fun x ↦ by simp [K, subst_id]⟩
+      ⟨letter, Set.Iic t, onto_letters T, IsLowerSet.Iic _, fun x ↦ by simp [K, subst_id]⟩
     let U (t : T.Carrier) := syn b (K t) (finite_profiles T (recK t))
     have hs (t : T.Carrier) : IsSyntactic (U t) (K t) := syn_criterion _ _ _
     have hU t : U t ∈ Q := hg (U t) (K t) ⟨T, hT, recK t⟩ (hs t)
