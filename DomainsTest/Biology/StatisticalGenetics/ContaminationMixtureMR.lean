@@ -38,6 +38,14 @@ example : (0 : ℝ) ∈ singletonFit.estimates := by
   intro j
   simp [singletonFit, sq_nonneg]
 
+-- Ratios 1 and 3 with standard errors 1 and 2 have all-valid IVW mean 7/5, not 2.
+private noncomputable def pairFit : ContaminationMixture Bool :=
+  ⟨fun j => if j then 3 else 1, fun j => if j then 2 else 1,
+    fun j => by cases j <;> norm_num, 1, by norm_num⟩
+
+example : pairFit.assignedIVW (fun _ => true) = 7 / 5 := by
+  norm_num [ContaminationMixture.assignedIVW, ivw, ivwWeight, pairFit, Fintype.sum_bool]
+
 -- With no variants the empty product is one at every candidate, hence every real is a fit.
 example (D : ContaminationMixture (Fin 0)) : D.estimates = Set.univ := by
   ext θ
