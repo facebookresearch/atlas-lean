@@ -25,7 +25,8 @@ example : (dg_cyclic_bar_model k A).simplicial.δ (Fin.last 1) ≫
       (α_ A.X A.X (tensorPower A.X 0)).inv ≫
         (MonObj.mul (X := A.X) ▷ tensorPower A.X 0) := by
   rw [(dg_cyclic_bar_model k A).face_eq]
-  simp only [barFace, Fin.lastCases_last, internalFace, tensorHom_id, Category.assoc]
+  simp only [barFace, Fin.lastCases_last, internalFace, tensorHom_id]
+  rfl
 
 -- Inserting the last unit and then taking the wraparound face fixes the tensor word.
 example (n : ℕ) : barDegeneracy A n (Fin.last n) ≫ barFace A n (Fin.last (n + 1)) = 𝟙 _ := by

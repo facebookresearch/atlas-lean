@@ -402,7 +402,8 @@ private lemma wrapped (A : DGAlgebra k) (n : ℕ) :
   have hs : (splitLast A.X (n + 1)).hom = A.X ◁ (splitLast A.X n).hom ≫
       (α_ A.X (tensorPower A.X n) A.X).inv := rfl
   rw [hs]
-  simp only [Category.assoc, wrap, Mod.tensorLeft_smul] <;> rfl
+  simp only [Category.assoc, wrap, Mod.tensorLeft_smul]
+  rfl
 
 end MathlibExt.Algebra.Homology.DGCyclicBarModels
 
