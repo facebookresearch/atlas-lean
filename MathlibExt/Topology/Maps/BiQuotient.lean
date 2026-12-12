@@ -134,18 +134,10 @@ theorem iff_cluster (hf : Continuous f) (hs : Surjective f) : IsBiQuotientMap f 
   constructor
   · intro h F y hy; obtain ⟨U, hF, hU⟩ := clusterPt_iff_ultrafilter.mp hy
     obtain ⟨x, hx, hl⟩ := h.points y U hU
-    refine ⟨x, hx, clusterPt_iff_nonempty.mpr ?_⟩
-    intro A hA S hS; obtain ⟨B, hB, hBS⟩ := hS
-    obtain ⟨_, ⟨a, ha, rfl⟩, hb⟩ :=
-      Filter.nonempty_of_mem (inter_mem (le_map_iff.mp hl _ hA) (hF hB))
-    exact ⟨a, ha, hBS hb⟩
+    exact ⟨x, hx, neBot_inf_comap_iff_map.mpr (neBot_of_le (le_inf hl hF))⟩
   · intro H; apply (iff_ultrafilter hf hs).mpr; intro y U hu
     obtain ⟨x, hx, hl⟩ := H U y (ClusterPt.of_le_nhds hu)
-    refine ⟨x, hx, le_map_iff.mpr ?_⟩
-    intro A hA; by_contra hn
-    have hc := preimage_mem_comap (m := f) (U.compl_mem_iff_notMem.mpr hn)
-    obtain ⟨a, ha, hn⟩ := clusterPt_iff_nonempty.mp hl hA hc
-    exact hn (mem_image_of_mem _ ha)
+    exact ⟨x, hx, U.le_of_inf_neBot' (neBot_inf_comap_iff_map.mp hl)⟩
 
 theorem quotient (h : IsBiQuotientMap f) : IsQuotientMap f := by
   refine ⟨.of_isOpen_preimage_iff_isOpen (fun s ↦ ⟨?_, fun ho ↦ ho.preimage h.continuous⟩),
@@ -159,13 +151,10 @@ theorem of_open (h : IsOpenQuotientMap f) : IsBiQuotientMap f := by
   obtain ⟨x, rfl⟩ := h.surjective y; exact ⟨x, rfl, hu.trans (h.isOpenMap.nhds_le x)⟩
 
 theorem of_proper (h : IsProperMap f) (hs : Surjective f) : IsBiQuotientMap f := by
-  apply (iff_ultrafilter h.continuous hs).mpr; intro y U hu
-  let V := U.map (surjInv hs)
-  have eq : map f (V : Filter X) = U := by
-    rw [show (V : Filter X) = map (surjInv hs) (U : Filter Y) from rfl, Filter.map_map,
-      comp_surjInv, Filter.map_id]
-  obtain ⟨x, hx, hV⟩ := h.ultrafilter_le_nhds_of_tendsto (𝒰 := V) (eq ▸ hu)
-  exact ⟨x, hx, eq ▸ map_mono hV⟩
+  apply (iff_cluster h.continuous hs).mpr
+  intro F y hy
+  exact h.clusterPt_of_mapClusterPt (ℱ := comap f F) (by
+    rwa [MapClusterPt, map_comap_of_surjective hs])
 
 theorem comp {g : Y → Z} (hg : IsBiQuotientMap g) (hf : IsBiQuotientMap f) :
     IsBiQuotientMap (g ∘ f) := by
@@ -204,9 +193,7 @@ theorem finite_subfamily {I : Type*} (h : IsBiQuotientMap f) (y : Y) (V : I → 
   classical
   choose j hj using fun x : f ⁻¹' {y} ↦ mem_iUnion.mp (hc x.property)
   obtain ⟨s, hs⟩ := h.finite_images y (fun i ↦ V (j i)) (fun i ↦ ho _) hj
-  refine ⟨s.image j, mem_of_superset hs ?_⟩
-  intro a ha; obtain ⟨i, hi⟩ := mem_iUnion.mp ha; obtain ⟨his, hh⟩ := mem_iUnion.mp hi
-  exact mem_iUnion₂.mpr ⟨j i, Finset.mem_image_of_mem j his, hh⟩
+  exact ⟨s.image j, by simpa only [← Finset.mem_coe, Finset.coe_image, Set.biUnion_image] using hs⟩
 
 
 section Probe
@@ -294,7 +281,8 @@ private lemma bad_probe [TopologicalSpace B] [T2Space B] {q : X → B} (hq : Con
   have miss (x : X) : ∃ A ∈ 𝓝 x, q '' A ∉ U := by
     by_contra! H
     have hl := le_map_iff.mpr H
-    exact bad ⟨x, eq_of_nhds_neBot (neBot_of_le (le_inf (hl.trans (hq.tendsto x)) hb)), hl⟩
+    exact bad ⟨x, tendsto_nhds_unique (tendsto_id'.mpr (hl.trans (hq.tendsto x)))
+      (tendsto_id'.mpr hb), hl⟩
   let S : Set (B × Probe U) := {z | z.2 = pt U z.1}
   have nc : ¬ IsClosed S := by
     intro h; have eq : (b, tip U) ∈ S := h.mem_of_tendsto
@@ -339,9 +327,11 @@ theorem exists_bad_factor {B : Type v} [TopologicalSpace B] [T2Space B] {q : X �
   rcases U.le_cofinite_or_eq_pure with hl | ⟨b, rfl⟩
   · refine ⟨Probe U, _, probeHaus U hl, probePara U, tip U, ?_, bad_probe hc hu bad⟩
     rintro (_ | b) hn; exacts [(hn rfl).elim, iso_pt U b]
-  · have eq : b = y := eq_of_nhds_neBot (neBot_of_le (le_inf (pure_le_nhds b) hu))
-    obtain ⟨x, hx⟩ := hs b; apply (bad ⟨x, hx.trans eq, le_map_iff.mpr ?_⟩).elim
-    intro A ha; exact ⟨x, mem_of_mem_nhds ha, hx⟩
+  · have eq : b = y := (specializes_iff_pure.mpr hu).eq
+    obtain ⟨x, hx⟩ := hs b
+    exact (bad ⟨x, hx.trans eq, by
+      change (pure b : Filter B) ≤ map q (𝓝 x)
+      simpa only [map_pure, hx] using map_mono (m := q) (pure_le_nhds x)⟩).elim
 
 /-- **The universal product test for bi-quotient maps.** A continuous surjection onto a
 Hausdorff space is bi-quotient exactly when its product with the identity of every
@@ -351,7 +341,8 @@ of the range.
 
 Source: E. Michael, [*Bi-quotient maps and cartesian products of quotient
 maps*](https://aif.centre-mersenne.org/article/AIF_1968__18_2_287_0.pdf),
-Theorem 1.3, p. 288, proof on pp. 294–295. The ultrafilter probe is derived here. -/
+Theorem 1.3, p. 288, proof on pp. 294–295. Michael credits Hájek’s earlier equivalent
+Proposition 2 in footnote 3, p. 287. The extra-point ultrafilter probe is derived here. -/
 theorem iff_prod_id {B : Type v} [TopologicalSpace B] [T2Space B] {q : X → B}
     (hc : Continuous q) (hs : Surjective q) :
     (IsBiQuotientMap q ↔ ∀ (T : Type v) [TopologicalSpace T], IsQuotientMap (Prod.map q (@id T))) ∧
