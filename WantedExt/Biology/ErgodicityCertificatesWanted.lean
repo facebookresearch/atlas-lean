@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import MathlibExt.Dynamics.PolynomialNetworks.Deficiency
 public import Mathlib.Algebra.Group.Subgroup.Lattice
 public import Mathlib.Data.Nat.Factorial.Basic
 public import Mathlib.Data.Set.Card
@@ -24,16 +25,18 @@ Gupta and Khammash's sufficient conditions, checkable by linear feasibility prob
 irreducibility and ergodicity of the continuous-time Markov chain of a mass-action reaction
 network on a state space of the form `ℕ^{d_u} × E_c`.
 
-* `Network`, `Network.Step`, `Network.level` and `Network.IsExhaustive`: a network with `d`
-  species and `K` reactions, one reaction step, the levels of species produced from nothing, and
-  exhaustiveness.
+* `networkStep`, `networkLevel` and `IsExhaustiveNetwork`: for a reaction network with `d`
+  species and `K` reactions (`MathlibExt.Biology.Dynamics.ComplexBalanced.ReactionNetwork`), one
+  reaction step, the levels of species produced from nothing, and exhaustiveness.
 * `SplitNetwork` and its `Step`, `conservedStep`, `Communicates`, `classCount`, `IsClosedClass`,
   `level` and `IsExhaustive`: the same notions for a network whose species split into `d_u`
   unconserved and `d_c` conserved species, the conserved states ranging over a finite set `E_c`.
 * `SplitNetwork.propensity`, `SplitNetwork.IsTransitionFunction` and `SplitNetwork.IsErgodic`:
   mass-action propensities, the transition functions of the reaction dynamics and ergodicity.
-* `ergodicity_certificates` states Theorems 3.2, 3.4 (with the necessity of `η(D_u) = 1`) and 3.6
-  and the reduction of the drift condition to the feasibility problem `F_3`.
+* `ergodicity_certificates` states Theorem 3.2, the necessity of `η(D_u) = 1` from Section 3.1,
+  Theorem 3.6 and the reduction of the drift condition to the feasibility problem `F_3`. The
+  sufficiency direction of the source's Theorem 3.4 is not stated: it is false (see the
+  docstring of `ergodicity_certificates`).
 
 Source: A. Gupta and M. Khammash, "Determining the long-term behavior of cell populations: A new
 procedure for detecting ergodicity in large stochastic reaction networks", IFAC Proceedings
@@ -50,40 +53,39 @@ open Filter Topology
 
 /-! ### Networks without conservation relations -/
 
-/-- **A reaction network** with species `Fin d` and reactions `Fin K`: reaction `k` consumes
-`reactant k i` and produces `product k i` molecules of species `i` (Gupta and Khammash, (2.2)). -/
-structure Network (d K : ℕ) where
-  /-- Molecules of each species consumed by a reaction (`ν_k`). -/
-  reactant : Fin K → Fin d → ℕ
-  /-- Molecules of each species produced by a reaction (`ν'_k`). -/
-  product : Fin K → Fin d → ℕ
+open MathlibExt.Biology.Dynamics.ComplexBalanced
 
-namespace Network
+/-! The network of species `Fin d` and reactions `Fin K` is
+`MathlibExt.Biology.Dynamics.ComplexBalanced.ReactionNetwork (Fin d) (Fin K)`: reaction `k`
+consumes `src k i` and produces `prod k i` molecules of species `i` (`ν_k`, `ν'_k` of
+Gupta and Khammash, (2.2)). -/
 
-variable {d K : ℕ} (R : Network d K)
+section Unconserved
+
+variable {d K : ℕ} (R : ReactionNetwork (Fin d) (Fin K))
 
 /-- The network with every reaction reversed (`R_inv` of the source). -/
-def inverse : Network d K := ⟨R.product, R.reactant⟩
+def inverseNetwork : ReactionNetwork (Fin d) (Fin K) := ⟨R.prod, R.src⟩
 
 /-- The stoichiometry matrix `M`, whose `k`-th column is `ν'_k - ν_k`. -/
-def stoichiometry : Matrix (Fin d) (Fin K) ℤ := fun i k => (R.product k i : ℤ) - R.reactant k i
+def stoichiometry : Matrix (Fin d) (Fin K) ℤ := fun i k => (R.prod k i : ℤ) - R.src k i
 
 /-- **One reaction step** `x → y`: some reaction `k` can fire at `x` (`ν_k ≤ x`, which is when its
 mass-action propensity is positive) and `y = x - ν_k + ν'_k`. -/
-def Step (x y : Fin d → ℕ) : Prop :=
-  ∃ k, R.reactant k ≤ x ∧ y = x - R.reactant k + R.product k
+def networkStep (x y : Fin d → ℕ) : Prop :=
+  ∃ k, R.src k ≤ x ∧ y = x - R.src k + R.prod k
 
 /-- **The levels** `H_0 = ∅`, `H_{l+1} = H_l ∪ G_{l+1}`, where `G_{l+1}` holds the species produced
 by a reaction all of whose reactants lie in `H_l` (Section 3.1). -/
-def level : ℕ → Finset (Fin d)
+def networkLevel : ℕ → Finset (Fin d)
   | 0 => ∅
-  | l + 1 => level l ∪ Finset.univ.filter fun i =>
-      ∃ k, (∀ j, R.reactant k j ≠ 0 → j ∈ level l) ∧ R.product k i ≠ 0
+  | l + 1 => networkLevel l ∪ Finset.univ.filter fun i =>
+      ∃ k, (∀ j, R.src k j ≠ 0 → j ∈ networkLevel l) ∧ R.prod k i ≠ 0
 
 /-- **Exhaustive network**: some level contains every species. -/
-def IsExhaustive : Prop := ∃ l, R.level l = Finset.univ
+def IsExhaustiveNetwork : Prop := ∃ l, networkLevel R l = Finset.univ
 
-end Network
+end Unconserved
 
 /-- The integer column span of an integer matrix is all of `ℤ^m`. -/
 def IntColspanTop {m K : ℕ} (M : Matrix (Fin m) (Fin K) ℤ) : Prop :=
@@ -255,47 +257,43 @@ and Khammash 2014, Theorems 3.2, 3.4 and 3.6, Lemma 3.5).
    integer column span is `ℤ^d`, the feasibility problem `F_1 = {v : M v = 0, v ≥ 1}` has a
    solution, and the network and its reversed network are exhaustive, then `ℕ^d` is irreducible:
    every state is reachable from every other by reaction steps.
-2. *Conserved species* (Theorem 3.4). For a conservation vector `γ` and
-   `E_c = {e : Σ γ_i e_i = C}`: if `M̄` has rank `d_u`, its integer column span is `ℤ^{d_u}`,
-   `η(D_u) = 1`, `F_2 = {v : M̄ v = 0, v ≥ 1}` has a solution, and the network and its reversed
-   network are exhaustive with respect to `E_c`, then `ℕ^{d_u} × E_c` is irreducible. Conversely,
-   if `ℕ^{d_u} × E_c` is irreducible and `E_c` is nonempty, then `η(D_u) = 1`, so this hypothesis
-   cannot be dropped.
+2. *Conserved species: a necessary condition* (Section 3.1). For a conservation vector `γ` and
+   `E_c = {e : Σ γ_i e_i = C}` nonempty, if `ℕ^{d_u} × E_c` is irreducible then `η(D_u) = 1`.
+   The source's Theorem 3.4, which derives irreducibility from `η(D_u) = 1`, the rank and
+   integer-span conditions on `M̄`, the feasibility of `F_2` and exhaustiveness of the network and
+   its reverse, is false and is not stated: for one unconserved species `X`, conserved species
+   `G₀, G₁` with `γ = (1, 1)`, `C = 1`, and the reactions `G₀ → G₁ + X`, `G₁ → G₀ + X`,
+   `2X → ∅`, all its hypotheses hold, but `x + #G₁ mod 2` is invariant, so `(0, G₀)` does not
+   reach `(0, G₁)`.
 3. *Drift certificate.* A vector `w` with positive unconserved components, `A w < 0` and
    `wᵀ M_q = 0` exists if and only if `F_3` has a solution.
-4. *Ergodicity* (Theorem 3.6). For positive rate constants, if every reaction has at most two
-   reactant molecules, `ℕ^{d_u} × E_c` is irreducible and such a `w` exists, then every transition
-   function of the mass-action reaction dynamics is ergodic on `ℕ^{d_u} × E_c`. With `d_c = 0`
-   (and `C = 0`), `E_c` is the single empty state and the state space is `ℕ^{d_u}`.
+4. *Ergodicity* (Theorem 3.6). For positive rate constants and `E_c` nonempty, if every reaction
+   has at most two reactant molecules, `ℕ^{d_u} × E_c` is irreducible and such a `w` exists, then
+   every transition function of the mass-action reaction dynamics is ergodic on
+   `ℕ^{d_u} × E_c`. With `d_c = 0` and `C = 0`, `E_c` is the single empty state and the state
+   space is `ℕ^{d_u}`.
 
 "Irreducible" is read through reaction steps, which is equivalent to positive transition
 probabilities since a reaction fires with positive rate exactly when its reactants are present
-(Section 3.1). The source states the necessity of `η(D_u) = 1` without proof.
+(Section 3.1). The source states the necessity of `η(D_u) = 1` without proof: every step of the
+whole network moves the conserved part by a step counted in `η(D_u)`.
 
 Source: A. Gupta and M. Khammash, IFAC Proceedings Volumes 47 (2014), 1711–1716; arXiv:1312.2879,
 (2.2)–(2.5) and Sections 3.1–3.2. -/
 theorem_wanted ergodicity_certificates :
-    (∀ {d K : ℕ} (R : Network d K), realRank R.stoichiometry = d →
-      IntColspanTop R.stoichiometry → KernelFeasible R.stoichiometry →
-      R.IsExhaustive → R.inverse.IsExhaustive →
-      ∀ x y : Fin d → ℕ, Relation.ReflTransGen R.Step x y) ∧
+    (∀ {d K : ℕ} (R : ReactionNetwork (Fin d) (Fin K)), realRank (stoichiometry R) = d →
+      IntColspanTop (stoichiometry R) → KernelFeasible (stoichiometry R) →
+      IsExhaustiveNetwork R → IsExhaustiveNetwork (inverseNetwork R) →
+      ∀ x y : Fin d → ℕ, Relation.ReflTransGen (networkStep R) x y) ∧
     (∀ {du dc K : ℕ} (R : SplitNetwork du dc K) (γ : Fin dc → ℝ) (C : ℝ),
-      R.IsConservation γ →
-      ((realRank R.stoichiometryU = du → IntColspanTop R.stoichiometryU →
-        R.classCount (conservedStates γ C) Finset.univ = 1 →
-        KernelFeasible R.stoichiometryU →
-        R.IsExhaustive (conservedStates γ C) →
-        R.inverse.IsExhaustive (conservedStates γ C) →
-        ∀ p q : (Fin du → ℕ) × (Fin dc → ℕ), p.2 ∈ conservedStates γ C →
-          q.2 ∈ conservedStates γ C → Relation.ReflTransGen R.Step p q) ∧
-      ((∀ p q : (Fin du → ℕ) × (Fin dc → ℕ), p.2 ∈ conservedStates γ C →
-          q.2 ∈ conservedStates γ C → Relation.ReflTransGen R.Step p q) →
-        (conservedStates γ C).Nonempty →
-        R.classCount (conservedStates γ C) Finset.univ = 1))) ∧
+      (∀ p q : (Fin du → ℕ) × (Fin dc → ℕ), p.2 ∈ conservedStates γ C →
+        q.2 ∈ conservedStates γ C → Relation.ReflTransGen R.Step p q) →
+      (conservedStates γ C).Nonempty →
+      R.classCount (conservedStates γ C) Finset.univ = 1) ∧
     (∀ {du dc K : ℕ} (R : SplitNetwork du dc K) (θ : Fin K → ℝ),
       R.HasDriftCertificate θ ↔ R.F3Feasible θ) ∧
     (∀ {du dc K : ℕ} (R : SplitNetwork du dc K) (γ : Fin dc → ℝ) (C : ℝ) (θ : Fin K → ℝ),
-      R.IsConservation γ → (∀ k, 0 < θ k) →
+      R.IsConservation γ → (conservedStates γ C).Nonempty → (∀ k, 0 < θ k) →
       (∀ k, ∑ i, R.reactantU k i + ∑ i, R.reactantC k i ≤ 2) →
       (∀ p q : (Fin du → ℕ) × (Fin dc → ℕ), p.2 ∈ conservedStates γ C →
         q.2 ∈ conservedStates γ C → Relation.ReflTransGen R.Step p q) →
