@@ -28845,7 +28845,6 @@
   "WantedExt/ComputerScience/VoronoiDiagramWanted": {"to": "ComputerScience/computational-geometry", "title": "Voronoi diagrams"},
   "WantedExt/ComputerScience/WcagContrastAndTargetSizeWanted": {"to": "ComputerScience/computer-systems", "title": "Human computer interaction"},
   "WantedExt/ComputerScience/WeaklyCorrelatedMomentWanted": {"to": "ComputerScience/machine-learning/generalization-bounds-and-concentration", "title": "Algorithmic stability"},
-  "WantedExt/ComputerScience/WiedemannTowerWanted": {"to": "ComputerScience/cryptography/signatures-and-protocols", "title": "Foldable codes and binary-tower commitments"},
   "WantedExt/ComputerScience/WilberInterleaveWanted": {"to": "ComputerScience/data-structures/search-trees", "title": "Wilber's Interleave and Funnel Lower Bounds", "folder": "wilber-and-funnel-lower-bounds"},
   "CSLibExt/MachineLearning/Winnow1": {"to": "ComputerScience/machine-learning/online-learning-and-boosting", "title": "Mistake bounds and the Littlestone dimension"},
   "WantedExt/ComputerScience/WitnessEncryptionWanted": {"to": "ComputerScience/cryptography/public-key", "title": "Obfuscation and witness encryption"},
