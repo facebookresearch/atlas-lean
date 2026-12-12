@@ -495,6 +495,13 @@ private theorem local_slice (w : Fin m → List (Fin σ)) (g : Fin m → Fin k) 
     · simpa [tie, Prod.Lex.toLex_le_toLex, ea, eb] using ht
   · exact ((groups_perm w g h).filter _).trans (sort_perm _ _).symm
 
+/-- Each source transform is the `preceding` image of that source's slice of the depth-`h`
+groups, flattened in order. -/
+private theorem sourceBWTs_eq_slices (w : Fin m → List (Fin σ)) (g : Fin m → Fin k) (h : Nat) :
+    sourceBWTs w g = fun s => (slice (wordSrc g) s (groups w g h).flatten).map (preceding w) := by
+  funext s
+  exact congrArg (List.map (preceding w)) (local_slice w g h s).symm
+
 private theorem levels_groups (w : Fin m → List (Fin σ)) (g : Fin m → Fin k) (h : Nat) :
     levels (sourceBWTs w g) h = (groups w g h).map (List.map (wordSrc g)) := by
   induction h with
@@ -513,13 +520,8 @@ private theorem levels_groups (w : Fin m → List (Fin σ)) (g : Fin m → Fin k
     rw [e]
     cases (List.finRange k).flatMap (localRows w g) <;> rfl
   | succ h ih =>
-    let bs := groups w g h
-    have inp : sourceBWTs w g = fun s => (slice (wordSrc g) s bs.flatten).map (preceding w) := by
-      funext s
-      rw [local_slice]
-      rfl
-    rw [levels, ih, pass_eq, inp, scanBlocks_spec, projected_blocks]
-    simp [groups, List.map_map, Function.comp_def, wordSrc, leftRow, bs]
+    rw [levels, ih, pass_eq, sourceBWTs_eq_slices w g h, scanBlocks_spec, projected_blocks]
+    simp [groups, List.map_map, Function.comp_def, wordSrc, leftRow]
 
 /-- Mark the first entry of each nonempty raw block and no other entry. Empty blocks
 contribute no cells. -/
@@ -766,14 +768,10 @@ private theorem finish_rows (w : Fin m → List (Fin σ)) (g : Fin m → Fin k) 
 private theorem decode_final (w : Fin m → List (Fin σ)) (g : Fin m → Fin k) (h : Nat)
     (done : (interiorBits (levels (sourceBWTs w g) h)).all id) :
     decode (sourceBWTs w g) (levels (sourceBWTs w g) h) = (fullRows w).map (preceding w) := by
-  let xs := (groups w g h).flatten
-  have inp : sourceBWTs w g = fun s => (slice (wordSrc g) s xs).map (preceding w) := by
-    funext s
-    rw [local_slice]
-    rfl
-  conv_lhs => arg 1; rw [inp]
-  rw [decode_groups (wordSrc g) (preceding w) xs _ (by rw [levels_groups]; exact
-    (List.map_flatten ..).symm), show xs = fullRows w from finish_rows w g h done]
+  conv_lhs => arg 1; rw [sourceBWTs_eq_slices w g h]
+  rw [decode_groups (wordSrc g) (preceding w) (groups w g h).flatten
+    (levels (sourceBWTs w g) h) (by rw [levels_groups, List.map_flatten]),
+    finish_rows w g h done]
 
 /-- Output at the stopping depth: the block state, its decoded symbols, and the accumulated
 interior counters. On genuine subcollection BWTs these give the merged BWT and adjacent LCPs.
