@@ -28,3 +28,4 @@ Transformer encoder and decoder models with explicit numeric regimes, their expr
 - [A ReLU network computes clipped absolute difference](relu-clipped-equality-test.md)
 - [A hardmax attention head selects an affine target position](hardmax-affine-position-selection.md)
 - [A hardmax attention head selects a whole prefix](hardmax-prefix-attention.md)
+- [Expressivity and complexity of transformers](transformer-expressivity-and-complexity/README.md)
