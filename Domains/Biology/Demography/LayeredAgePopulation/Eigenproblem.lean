@@ -98,9 +98,12 @@ theorem leading_isGreatest {growth : Fin (n + 1) → ℝ} {c : Fin (n + 1)}
   · exact le_of_eq (congrArg growth hj)
   · exact (h j hj).le
 
-/-- The multiplicative coefficient of the renormalized mean when starting with a single
-newborn in the first layer. It consists of the leading-layer normalization and the upstream
-product of discounted transitions. The product is one if the first layer leads.
+/-- For the leading, normalized eigenpair under the hypotheses of `first_cell_mean_limit`,
+this is the multiplicative coefficient of the renormalized mean from a single newborn in the
+first layer. It consists of the leading-layer normalization and the upstream product of
+discounted transitions. The product is one if the first layer leads. For arbitrary rates and
+trace vectors this is only a totalized real expression: for example, `v c = 0` makes the
+outer division evaluate to zero, without a mean-limit interpretation.
 
 Source: Clément, Robin and Yvinec, [arXiv:1712.05372v1, (15), (41), (46)–(49)](https://arxiv.org/abs/1712.05372v1).
 

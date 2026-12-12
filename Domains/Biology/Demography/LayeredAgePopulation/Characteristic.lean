@@ -46,8 +46,9 @@ private theorem discounted_density_of_const (j : Fin (n + 1)) {b r a : ℝ}
     _ = b * (Real.exp (-r * a) * Real.exp (-b * a)) := by ring
     _ = _ := by rw [← Real.exp_add]; congr 2; ring
 
-/-- For constant positive division hazard `b`, the finite transform at `r > −b` is
-`b / (b+r)`. This is the exponential generation-interval case of Euler–Lotka.
+/-- For any real constant `b` on the age half-line and any `r > −b`, the transform is
+`b / (b + r)`. When `b > 0`, this is the transform of an exponential lifetime, the
+exponential generation-interval case of Euler–Lotka.
 
 Source: Clément, Robin and Yvinec, [arXiv:1712.05372v1, Definitions 3–4 and Hypothesis 15](https://arxiv.org/abs/1712.05372v1).
 

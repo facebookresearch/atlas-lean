@@ -36,10 +36,12 @@ theorem_wanted intrinsic_rate_sign (hM : Admissible M) (j : Fin (n + 1)) (r : �
 age profile and adjoint. The right profile vanishes strictly upstream of the leading layer,
 and the adjoint vanishes strictly downstream. Uniqueness of the adjoint concerns ages `a ≥ 0`.
 
-Source: Clément, Robin and Yvinec, [arXiv:1712.05372v1, Theorem 11 and (10)–(16)](https://arxiv.org/abs/1712.05372v1).
+Source: Clément, Robin and Yvinec, [arXiv:1712.05372v1, Theorem 11, (P), (D), and the defining recurrences (11) and (13)](https://arxiv.org/abs/1712.05372v1).
 
-The support assertions use the boundary recurrences (11) and (13), rather than the sentence
-after (16) that calls the adjoint's zero layers upstream. -/
+The support assertions follow (11) and (13), not the sentence after (16) that calls the
+adjoint's zero layers upstream. Solving (13) uses `2 p_L^(k) dB_k*(λc)` in the numerator
+and `1 − 2 p_S^(k) dB_k*(λc)` in the denominator for each `k = j,…,c−1`; (14) prints
+the numerator at `k−1` instead. -/
 theorem_wanted leading_eigenTriple (hM : Admissible M) (growth : Fin (n + 1) → ℝ) (c : Fin (n + 1))
     (hgrowth : ∀ j, IsIntrinsicRate M j (growth j)) (hc : IsLeading growth c)
     (htail : TailRegular M growth) :
