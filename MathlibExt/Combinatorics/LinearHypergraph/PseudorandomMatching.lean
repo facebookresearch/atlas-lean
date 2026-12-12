@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.Combinatorics.LinearHypergraph.PseudorandomMatching.Coins
 public import MathlibExt.Combinatorics.LinearHypergraph.PseudorandomMatching.Expectation
+public import MathlibExt.Combinatorics.LinearHypergraph.PseudorandomMatching.Polynomial
 public import MathlibExt.Combinatorics.LinearHypergraph.PseudorandomMatching.Round
 public import MathlibExt.Combinatorics.LinearHypergraph.PseudorandomMatching.RoundLaw
 
@@ -35,4 +36,5 @@ spans two rounds.
   that an edge survives the round or joins its matching.
 * `PseudorandomMatching.Expectation`: the expected weight of the round matching, the expected
   surviving weight and the expected degrees after a round.
+* `PseudorandomMatching.Polynomial`: the Kim–Vu inequality for quadratic polynomials in coins.
 -/
