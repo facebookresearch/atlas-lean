@@ -12,24 +12,38 @@ edges are those the three generators give:
 
 - $z$ joins $(m, n)$ and $(m, n + 1)$, for all $m \in \mathbb{N}$ and $n \in \mathbb{Z}$;
 - $x$, an involution, joins $(2m, n)$ and $(2m + 1, n)$, for all $m \in \mathbb{N}$ and $n \in \mathbb{Z}$;
-- $y$, an involution, joins $(2^s(2m + 1) - 1, 2^{s+1} n)$ and $(2^s(2m + 1), 2^{s+1} n)$, for all $s \ge 0$,
+- $y$, an involution, joins $(2^t(2m + 1) - 1, 2^t n)$ and $(2^t(2m + 1), 2^t n)$, for all $t \ge 1$,
   $m \in \mathbb{N}$ and $n \in \mathbb{Z}$.
 
-So the vertical edges join every pair of vertically adjacent vertices, while a horizontal edge at a first
-coordinate that is an odd multiple of $2^s$ with $s \ge 1$ exists only at heights divisible by $2^{s+1}$; at the
-other heights the generator fixes the vertex, giving a loop. The graph is named after the shape of the black boxes
-of the substitution of Barbieri and Sablik whose self-similar structure it carries, and is a half of that
-structure, which the source uses because its transducer is simpler.
+Writing an edge between $(i - 1, j)$ and $(i, j)$ as an edge *at abscissa $i$*, the two involutions together put a
+horizontal edge at abscissa $i = 2^t(2m + 1)$ exactly at the heights divisible by $2^t$: $x$ gives the odd
+abscissae, at every height, and $y$ the rest. At the other heights the involution fixes the vertex, giving a loop.
+The graph is named after the shape of the black boxes of the substitution of Barbieri and Sablik whose self-similar
+structure it carries, and is a half of that structure, which the source uses because its transducer is simpler.
 
 ## Remarks
 
-The source's claims beyond the statement above. Section 5.2 opens with a different description of the horizontal
-edges: "Consider the graph with vertex set $\mathbb{N} \times \mathbb{Z}$, and two kinds of edges: connecting
-$(m, n)$ with $(m, n \pm 1)$; and connecting $(2^s m - 1, 2^s n)$ and $(2^s m, 2^s n)$ for all $s \ge 0$,
-$m \ge 1$, $n \in \mathbb{Z}$." Taking $s = 0$ there joins $(m - 1, n)$ and $(m, n)$ for every $m \ge 1$ and every
-$n$, that is, every horizontal edge of the half-plane, which is neither what the generators above give nor what
-the section's figure draws: the figure shows, at scale $2^s$, a horizontal edge only where the first coordinate is
-an odd multiple of $2^s$, at heights that are multiples of $2^s$.
+The source's claims beyond the statement above. Two of its descriptions of the horizontal edges are wider than
+what its generators give.
+
+Section 5.2 opens with: "Consider the graph with vertex set $\mathbb{N} \times \mathbb{Z}$, and two kinds of
+edges: connecting $(m, n)$ with $(m, n \pm 1)$; and connecting $(2^s m - 1, 2^s n)$ and $(2^s m, 2^s n)$ for all
+$s \ge 0$, $m \ge 1$, $n \in \mathbb{Z}$." Taking $s = 0$ there joins $(m - 1, n)$ and $(m, n)$ for every
+$m \ge 1$ and every $n$, that is every horizontal edge of the half-plane.
+
+The same section's reading of the generator $y$ ends: "and therefore $(2^s(2m + 1) - 1, 2^{s+1} n)$ with
+$(2^s(2m+1), 2^{s+1}n)$". Its own premise is that $y$ carries
+$(0^s 1 0 u_{s+2} \dots, 0^{s+1} v_{s+2} \dots)$ to $(0^s 1 1 u_{s+2} \dots, 0^{s+1} v_{s+2} \dots)$; under the
+Gray encoding that flip carries $m$ from $2^{s+1}(2k + 1) - 1$ to $2^{s+1}(2k + 1)$, the $t = s + 1$ case of the
+bullet above, and the height condition $v_0 = \dots = v_s = 0$ reads $n \in 2^{s+1}\mathbb{Z}$, as printed. The
+abscissa the sentence prints, $2^s(2m+1)$, would at $s = 0$ repeat the edges of $x$ and would elsewhere place the
+edges at heights $2^{s+1}\mathbb{Z}$ rather than $2^s\mathbb{Z}$.
+
+The bullets above agree with the rest of the source: its figure draws, at scale $2^s$, a horizontal edge only
+where the abscissa is an odd multiple of $2^s$, at heights that are multiples of $2^s$; the proof of Proposition
+5.3 has "this first loop appears at abscissa $2^{s+1} - 1$"; and Section 6.2 has $x$ and $y$ generating "dihedral
+groups of order $2^{s+2}$ on the row at height $2^s(2n + 1)$", which is the order their orbits have when the row
+breaks exactly at the multiples of $2^{s+1}$.
 
 ## Depends on
 
@@ -41,4 +55,4 @@ None.
 
 ## Sources
 
-- L. Bartholdi, "Monadic second-order logic and the domino problem on self-similar graphs", *Groups, Geometry, and Dynamics* 16(4):1423–1459, 2022, doi:[10.4171/GGD/689](https://doi.org/10.4171/GGD/689); read in [arXiv:2011.02735v1](https://arxiv.org/abs/2011.02735v1): Section 5.2, its transducer and the identification of the three generators $x$, $y$, $z$ through the Gray and binary encodings, with the displayed edge set and the figure quoted under Remarks, and Section 6.2 on the graph's relation to the substitution of Barbieri and Sablik.
+- L. Bartholdi, "Monadic second-order logic and the domino problem on self-similar graphs", *Groups, Geometry, and Dynamics* 16(4):1423–1459, 2022, doi:[10.4171/GGD/689](https://doi.org/10.4171/GGD/689); read in [arXiv:2011.02735v1](https://arxiv.org/abs/2011.02735v1): Section 5.2, its transducer, the identification of the three generators $x$, $y$, $z$ through the Gray and binary encodings, the figure of Section 1.2 and the proof of Proposition 5.3, with the two wider descriptions quoted under Remarks; and Section 6.2 on the graph's relation to the substitution of Barbieri and Sablik and on the dihedral groups of its rows.

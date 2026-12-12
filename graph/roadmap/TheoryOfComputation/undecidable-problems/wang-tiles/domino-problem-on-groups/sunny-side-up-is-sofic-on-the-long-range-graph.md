@@ -19,7 +19,7 @@ point $\{0\}$ and the all-$0$ coloring does not belong to $S_0$.
 
 ## Proof depends on
 
-- [The domino problem on Schreier graphs](domino-problem-on-schreier-graphs.md)
+None.
 
 ## Sources
 
