@@ -8,7 +8,7 @@ Combine the two lemmas: $\mathrm{cost}_{\mathrm{WFA}} \le \sum_t \mathrm{ext}_t 
 
 ## Depends on
 
-- [The k-server problem](../paging-and-k-server/the-k-server-problem.md)
+- [The k-server problem](../paging-and-k-server/k-server-problem-on-a-metric-space.md)
 - [Work functions and the work function algorithm](../paging-and-k-server/work-functions-and-the-work-function-algorithm.md)
 
 ## Proof depends on

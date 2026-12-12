@@ -4,7 +4,7 @@ For the $k$-server problem on a metric space with requests $r_1, r_2, \dots$, th
 
 ## Depends on
 
-- [The k-server problem](the-k-server-problem.md)
+- [The k-server problem](k-server-problem-on-a-metric-space.md)
 
 ## Expansion
 

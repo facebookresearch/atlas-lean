@@ -9,7 +9,7 @@ Run continuous-time mirror descent with the shifted multiscale entropy, with shi
 ## Depends on
 
 - [Hierarchically separated trees](../metrical-task-systems-and-hst-embeddings/hierarchically-separated-tree.md)
-- [The k-server problem](../paging-and-k-server/the-k-server-problem.md)
+- [The k-server problem](../paging-and-k-server/k-server-problem-on-a-metric-space.md)
 
 ## Proof depends on
 
