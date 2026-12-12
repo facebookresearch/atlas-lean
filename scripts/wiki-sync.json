@@ -6253,6 +6253,8 @@
 "CSLibExt.Computability.OneTapeMachine.initial": "23d195550fd52b75",
 "CSLibExt.Computability.OneTapeMachine.inputSymbol": "8e73bab8e227f885",
 "CSLibExt.Computability.OneTapeMachine.run": "2d54807a0120e1c4",
+"CSLibExt.Computability.OneTapeMachine.squareWordDecider": "6e7c5d340609ede8",
+"CSLibExt.Computability.OneTapeMachine.squareWordDecider_decidesWithin": "50016c1e452c4674",
 "CSLibExt.Computability.OneTapeMachine.step": "1f10bbb0adc6a6db",
 "CSLibExt.Computability.OneTapeMachine.step_of_halted": "0ddf2f5f77b338e0",
 "CSLibExt.Computability.WLIdentification.Equivalent": "f4d48e400ade3434",
