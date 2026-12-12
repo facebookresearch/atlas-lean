@@ -85,7 +85,7 @@ theorem IsDoomedMarkedDiffusion.prob_ever_marked {Ω : Type*} [MeasurableSpace �
   have hs := Real.sq_sqrt (show 0 ≤ (a : ℝ) ^ 2 + 2 * L by positivity)
   have hu : 0 ≤ u := by
     dsimp [u]
-    have := Real.sqrt_le_sqrt (show (a : ℝ) ^ 2 ≤ a ^ 2 + 2 * (L : ℝ) by positivity)
+    have := Real.sqrt_le_sqrt (show (a : ℝ) ^ 2 ≤ a ^ 2 + 2 * (L : ℝ) by linarith [L.2])
     simpa [Real.sqrt_sq a.2] using sub_nonneg.mpr this
   have hroot : u ^ 2 / 2 + a * u - L = 0 := by dsimp [u]; nlinarith only [hs]
   let F (t : ℝ) := ∫ ω in A t, exp (-(u * (Z t ω : ℝ))) ∂P
@@ -126,7 +126,8 @@ theorem IsDoomedMarkedDiffusion.prob_ever_marked {Ω : Type*} [MeasurableSpace �
     apply ae_of_all
     intro ω
     by_cases hw : ω ∈ A n
-    · simp [g, hw, Real.norm_eq_abs, abs_of_pos, mul_nonneg hu (Z n ω).2]
+    · simp [g, hw, Real.norm_eq_abs]
+      exact mul_nonneg hu (Z n ω).2
     · simp [g, hw]
   have hc := tendsto_integral_of_dominated_convergence (fun _ : Ω => (1 : ℝ)) hg
     (integrable_const _) hbound hlim
@@ -150,7 +151,7 @@ private theorem tendsto_clusterMean {b : ℝ} (hb : 0 < b) (m : ℝ) :
   · have he := tendsto_exp_mul_nat_of_neg hm
     have hd := ((he.sub_const 1).div_const m).const_mul b
     have hne : b * ((0 - 1) / m) ≠ 0 := mul_ne_zero hb.ne' (div_ne_zero (by norm_num) hm.ne)
-    simpa [clusterMean, growth, hm.ne, max_eq_right hm.le] using he.div hd hne
+    simpa [Pi.div_def, clusterMean, growth, hm.ne, max_eq_right hm.le] using he.div hd hne
   · have hi := (tendsto_inv_atTop_zero (𝕜 := ℝ)).comp tendsto_natCast_atTop_atTop
     simpa [clusterMean, growth, div_eq_mul_inv, mul_comm, Function.comp_def] using hi.mul_const b⁻¹
   · have he := tendsto_exp_mul_nat_of_neg (neg_neg_of_pos hm)
@@ -163,6 +164,7 @@ private theorem tendsto_clusterMean {b : ℝ} (hb : 0 < b) (m : ℝ) :
     filter_upwards [eventually_gt_atTop 0] with n hn
     have hn' : 0 < (n : ℝ) := by exact_mod_cast hn
     have he' : exp (m * n) ≠ 1 := (Real.one_lt_exp_iff.mpr (mul_pos hm hn')).ne'
+    change m / (b * (1 - exp (-m * n))) = clusterMean b m n
     simp only [clusterMean, growth, hm.ne', ↓reduceIte, neg_mul, exp_neg]
     field_simp [hb.ne', hm.ne', (exp_pos (m * n)).ne', sub_ne_zero.mpr he'] <;> ring
 
@@ -180,5 +182,36 @@ theorem tendsto_transitionKernel_survival {b : ℝ} (hb : 0 < b) (m : ℝ) (x : 
   rw [measureReal_def, transitionKernel_singleton_zero hb (by exact_mod_cast hn),
     ENNReal.toReal_ofReal (exp_pos _).le]
   rfl
+
+/-- For real growth `m`, the extinction weight of initial mass `y` in the variance-one Feller
+model is `h(y) = exp (-(2 max(m,0)) y)`. For every `u ≥ 0`, the ordinary generator applied to
+`h(y) exp (-u y)` equals `h(y)` times the exponential-test generator with drift `-|m|`.
+Thus extinction conditioning uses the decline magnitude even when the unconditioned drift is
+positive. At `u = 0` this also gives harmonicity of the extinction weight.
+Sources: derived here from the Feller transition generator and its survival limit above;
+Osmond, Otto and Martin (2020), Eq. (3), genotype fated for extinction. -/
+theorem hasPointwiseGenerator_extinctionWeighted {u : ℝ} (hu : 0 ≤ u) (m : ℝ) :
+    HasPointwiseGenerator (1 / 2) m
+      (fun y => exp (-(2 * max m 0 * y)) * exp (-(u * y)))
+      (fun y => exp (-(2 * max m 0 * y)) * (y * (u ^ 2 / 2 + |m| * u) * exp (-(u * y)))) := by
+  let c := 2 * max m 0
+  have hsum (y : ℝ≥0) : exp (-(c * y)) * exp (-(u * y)) = exp (-((c + u) * y)) := by
+    rw [← exp_add]
+    congr 1
+    ring
+  have hquad : (1 / 2 : ℝ) * (c + u) ^ 2 - m * (c + u) = u ^ 2 / 2 + |m| * u := by
+    rcases le_total m 0 with hm | hm
+    · simp [c, max_eq_right hm, abs_of_nonpos hm] <;> ring
+    · simp [c, max_eq_left hm, abs_of_nonneg hm] <;> ring
+  have hg := hasPointwiseGenerator_exp_neg_mul (r := m) (by norm_num : (0 : ℝ) < 1 / 2)
+    (show 0 ≤ c + u by dsimp [c]; positivity)
+  intro y
+  change HasDerivWithinAt (fun t => ∫ z, exp (-(c * z)) * exp (-(u * z))
+    ∂(transitionKernel (1 / 2) m t y)) _ _ _
+  simp_rw [hsum]
+  apply (hg y).congr_deriv
+  rw [hquad, ← hsum]
+  dsimp [c]
+  ring
 
 end MathlibExt.Probability.FellerBranchingDiffusion

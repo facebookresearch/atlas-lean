@@ -208,6 +208,43 @@ theorem MutationModel.stepRate_spec (D : MutationModel) (k : ℕ) :
         exact ⟨mul_nonneg (sub_nonneg.mpr h₁.2) h₂.1,
           (mul_le_of_le_one_right (sub_nonneg.mpr h₁.2) h₂.2).trans (sub_le_self _ h₁.1)⟩
 
+private theorem founder_probability {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {m₀ : ℝ} (hm : m₀ < 0) {L : ℝ≥0}
+    {Z : ℝ → Ω → ℝ≥0} {A : ℝ → Set Ω}
+    (h : IsDoomedMarkedDiffusion P Z A 1 (-m₀).toNNReal L) (N : ℕ) :
+    (Measure.pi fun _ : Fin N => P).real (univ.pi fun _ => ⋂ n : ℕ, A n)ᶜ =
+      1 - (1 - lineageRescue m₀ L) ^ N := by
+  have hmeas : MeasurableSet (⋂ n : ℕ, A n) := MeasurableSet.iInter fun n =>
+    h.measurable_unmarked n (by positivity)
+  have hp := h.prob_ever_marked
+  rw [measureReal_compl hmeas, probReal_univ] at hp
+  simp only [Real.coe_toNNReal _ (neg_nonneg.mpr hm.le), neg_sq, NNReal.coe_one, mul_one] at hp
+  rw [measureReal_compl (MeasurableSet.univ_pi fun _ => hmeas), probReal_univ,
+    measureReal_def, Measure.pi_pi, Finset.prod_const, Finset.card_univ, Fintype.card_fin,
+    ENNReal.toReal_pow]
+  have heq : P.real (⋂ n : ℕ, A n) = 1 - lineageRescue m₀ L := by
+    simp only [lineageRescue, abs_of_neg hm, sub_sub_cancel]
+    have harg : -(√(m₀ ^ 2 + 2 * (L : ℝ)) - -m₀) = -m₀ - √(m₀ ^ 2 + 2 * L) := by ring
+    rw [harg] at hp
+    linarith only [hp]
+  rw [← heq]
+  rfl
+
+/-- For negative wild-type growth `m₀` and `N` independent founders, use only the rate of
+paths of exactly `j+1` mutations to mark the doomed variance-one diffusion started from one
+copy. Under its weak forward equation, measurability, decreasing unmarked events, and
+almost-sure extinction, the probability of such a rescue is `1 - (1 - p(m₀,Λⱼ₊₁(m₀)))^N`.
+This counts a rescue by that route, not the event that it is the first route to succeed.
+Sources: Osmond, Otto and Martin (2020), Eqs. (2)–(7) and Fig. 3. -/
+theorem MutationModel.probability_kStep_rescue {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] (D : MutationModel) {m₀ : ℝ} (hm : m₀ < 0) (j N : ℕ)
+    {Z : ℝ → Ω → ℝ≥0} {A : ℝ → Set Ω} (h : IsDoomedMarkedDiffusion P Z A 1
+      (-m₀).toNNReal (D.stepRate (j + 1) m₀).toNNReal) :
+    (Measure.pi fun _ : Fin N => P).real (univ.pi fun _ => ⋂ n : ℕ, A n)ᶜ =
+      1 - (1 - lineageRescue m₀ (D.stepRate (j + 1) m₀)) ^ N := by
+  simpa only [Real.coe_toNNReal _ ((D.stepRate_spec (j + 1)).2 m₀).1] using
+    founder_probability hm h N
+
 /-- Suppose the wild type has negative growth `m₀`. Let the sum of its positive-index rates
 under a mutation model be the finite nonnegative `L`. On a probability space let one founder's
 mass and unmarked events satisfy the doomed marked diffusion conditions: initial mass one,
@@ -223,21 +260,8 @@ theorem MutationModel.probability_rescue {Ω : Type*} [MeasurableSpace Ω] {P : 
     (h : IsDoomedMarkedDiffusion P Z A 1 (-m₀).toNNReal L) (N : ℕ) :
     (Measure.pi fun _ : Fin N => P).real (univ.pi fun _ => ⋂ n : ℕ, A n)ᶜ =
       1 - (1 - lineageRescue m₀ (∑' k : ℕ, D.stepRate (k + 1) m₀)) ^ N := by
-  have hmeas : MeasurableSet (⋂ n : ℕ, A n) := MeasurableSet.iInter fun n =>
-    h.measurable_unmarked n (by positivity)
-  have hp := h.prob_ever_marked
-  rw [measureReal_compl hmeas, probReal_univ] at hp
-  simp only [Real.coe_toNNReal _ (neg_nonneg.mpr hm.le), neg_sq, NNReal.coe_one, mul_one] at hp
-  rw [hs.tsum_eq, measureReal_compl (MeasurableSet.univ_pi fun _ => hmeas), probReal_univ,
-    measureReal_def, Measure.pi_pi, Finset.prod_const, Finset.card_univ, Fintype.card_fin,
-    ENNReal.toReal_pow]
-  have heq : P.real (⋂ n : ℕ, A n) = 1 - lineageRescue m₀ L := by
-    simp only [lineageRescue, abs_of_neg hm, sub_sub_cancel]
-    have harg : -(√(m₀ ^ 2 + 2 * (L : ℝ)) - -m₀) = -m₀ - √(m₀ ^ 2 + 2 * L) := by ring
-    rw [harg] at hp
-    linarith only [hp]
-  rw [← heq]
-  rfl
+  rw [hs.tsum_eq]
+  exact founder_probability hm h N
 
 /-- If the one-founder success probabilities `pₙ ∈ [0,1]` tend to zero and the natural founder
 counts satisfy `Nₙ pₙ → r ≥ 0`, then the exact independent-founder probabilities tend to
