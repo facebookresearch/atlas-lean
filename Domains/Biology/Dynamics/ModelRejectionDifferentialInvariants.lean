@@ -38,13 +38,13 @@ visibly unsolvable.
   `rank [A, b] = rank A ≤ n`).
 * `singularValue_augment_eq_zero_of_le`: the test is uninformative when `m ≤ n`.
 * `taylor_multiplicative_noise`: for the multiplicative noise `x' = (1 + ε Z) ∘ x` the entry
-  `φ(x')` has the first-order expansion `φ(x) + ε ∑ₖ (∂ₖ φ)(x) xₖ Zₖ + O(ε²)` (the derivative in `ε`
+  `φ(x')` has the first-order expansion `φ(x) + ε ∑ₖ (∂ₖ φ)(x) xₖ Zₖ + o(ε)` (the derivative in `ε`
   at `0`, derived here).
 * `pvalue_bound_of_tail`: the `p`-value bound for `τ = σ_{n+1}([A', b'])` under the null from the
   augmented-matrix test, the union bound and the Gaussian tail bound (derived here).
 * `IsHadamardNoise`: the noise model `A' - A = ε C ∘ Z` with independent standard Gaussian
-  entries `Z_{ij}`, which the source assumes (see below); the Gaussian tail bound for `C ∘ Z` and
-  the additivity formula are in `WantedExt`.
+  entries `Z_{ij}`, which the source assumes (see below); the Gaussian tail bound for `C ∘ Z` is
+  in `WantedExt`, and the additivity formula is `hasLaw_sum_mul_gaussianReal` of `MathlibExt`.
 
 ## Modelling choices
 
@@ -297,8 +297,8 @@ analogue for the column (`gaussian_hadamard_tail` in `WantedExt` for independent
 Then the statistic `τ = σ_{n+1}([A', b'])` satisfies, for every `x ≥ 0`,
 `P (τ ≥ x) ≤ (m + n) exp (−x² / (8 ε² σ²(C))) + (m + 1) exp (−x² / (8 ε² σ²(c)))`.
 The proof is the augmented-matrix test, the union bound over the events `‖A' - A‖ ≥ x / 2` and
-`‖b' - b‖ ≥ x / 2`, and the two tail bounds; the source obtains sharper explicit bounds by
-convolving the two noise terms.
+`‖b' - b‖ ≥ x / 2`, and the two tail bounds. The source's bound `P₁(x) + P₂(x)`, obtained by a
+convolution step that bounds a density by a tail, is not stated.
 
 Source: Harrington, Ho and Meshkat (2019), Section 4.3 (the form of the bound is derived here). -/
 theorem pvalue_bound_of_tail
