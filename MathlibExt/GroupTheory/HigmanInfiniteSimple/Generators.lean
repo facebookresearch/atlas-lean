@@ -210,7 +210,7 @@ private theorem cantor_cases (p : Cantor) : ∃ a b r, p = cons a (cons b r) :=
 /-- **The generator $x_0$ of Thompson's group.** The permutation of Cantor space mapping
 $00q \mapsto 0q$, $01q \mapsto 10q$ and $1q \mapsto 11q$.
 
-Source: the generator $A = x_0$ of Thompson's group $F$ in
+It is the inverse of the generator $A$ of Thompson's group $F$ in
 J. W. Cannon, W. J. Floyd and W. R. Parry, *Introductory notes on Richard Thompson's
 groups*, L'Enseignement Math. 42 (1996), 215–256, Section 1. -/
 def x0 : Equiv.Perm Cantor where
@@ -398,7 +398,7 @@ private theorem u_zero : modelGens.u 0 = u0 := rfl
 
 /-- **The model generators satisfy the base relations.** The six generators
 `x₀, x₁, t₀, t₁, u₀, u₁` of the model of Thompson's group `V` satisfy the thirty-four base
-relations listed in `ThompsonV.Gens.basePairs`. -/
+relations listed in `ThompsonV.Gens.basePairs`. This verification is given here. -/
 theorem modelGens_baseRels : modelGens.BaseRels := by
   have cb := fun n => commute_iota_of_fix b_fix (iota (List.replicate n true) x0)
   have cbt := fun n => commute_iota_of_fix b_fix (iota (List.replicate n true) t0)

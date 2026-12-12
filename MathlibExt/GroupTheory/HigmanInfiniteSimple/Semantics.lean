@@ -87,8 +87,8 @@ private theorem x0_inv_rule_tt (w : List Bool) : Rule ⇑(x0⁻¹) (true :: true
 
 /-- `x₀⁻¹` maps the leaf cones of the right vine with `c + 3` leaves onto those of the right vine
 with `c + 2` leaves split at its first leaf. -/
-private theorem treeRule_x0_inv (c : ℕ) : TreeRule x0⁻¹ (vine (c + 2)) ((vine
-    (c + 1)).split 0) := by
+private theorem treeRule_x0_inv (c : ℕ) :
+    TreeRule x0⁻¹ (vine (c + 2)) ((vine (c + 1)).split 0) := by
   unfold TreeRule
   simp only [vine_succ]
   rw [split_node_of_lt (by simp)]
@@ -144,7 +144,7 @@ theorem treeRule_E (hφ : g.map φ = modelGens) {k j : ℕ} (hj : j < k) :
 /-- **The tree elements in the model.** If `φ` sends `g` to the model generators and `g`
 satisfies the relations `x j * x n * (x j)⁻¹ = x (n + 1)` for `j < n` of Thompson's group `F`, then
 `φ (Phi0 g T)` maps the `i`-th leaf cone of the right vine with as many leaves as `T` onto the
-`i`-th leaf cone of `T`. -/
+`i`-th leaf cone of `T`. This lemma is derived here. -/
 theorem treeRule_Phi0 (hφ : g.map φ = modelGens)
     (hF : ∀ j n, j < n → g.x j * g.x n * (g.x j)⁻¹ = g.x (n + 1)) (T : PrefixTree) :
     TreeRule (φ (Phi0 g T)) (vine (T.size - 1)) T := by
@@ -269,8 +269,9 @@ theorem permRule_swap_u (m : ℕ) :
   exact rule_self_of_incomp (rep_append_incomp (by omega) _ _)
     (rep_append_incomp (by omega) _ _)
 
-/-- **The permutation elements in the model.** If `φ` sends `g` to the model generators, then
-`φ (S σ)` permutes the leaf cones of the right vine with `c + 1` leaves according to `σ`. -/
+/-- **The permutation elements in the model.** If `φ` sends `g` to the model generators and `g`
+satisfies the relation families `ThompsonV.Gens.Families`, then `φ (S σ)` permutes the leaf cones
+of the right vine with `c + 1` leaves according to `σ`. This lemma is derived here. -/
 theorem permRule_S (hφ : g.map φ = modelGens) (hg : g.Families) (c : ℕ)
     (σ : Equiv.Perm (Fin (c + 1))) : PermRule (φ (g.S hg (c + 1) σ)) c σ := by
   have hσ : σ ∈ Submonoid.closure
