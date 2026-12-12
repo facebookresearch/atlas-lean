@@ -20,19 +20,13 @@ doi:10.1007/978-94-011-1192-8.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import CSLibExt.Complexity.NPComplete.SequencingToMinimizeWeightedTardinessDefs
-public import WantedExt.Complexity.NPComplete.SingleMachineChainsTimeLagMakespanWanted
+public import CSLibExt.Complexity.NPComplete.SingleMachineUnitChainsUnitLagWeightedCompletionDefs
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.SingleMachineUnitChainsUnitLagWeightedCompletion
-
-open SequencingToMinimizeWeightedTardiness (IsOneProcessorSchedule)
-open SingleMachineChainsTimeLagMakespan (SingleMachineChainsTimeLagMakespanInstance)
 
 /-!
 # SINGLE-MACHINE SCHEDULING WITH UNIT TIME LAGS `1|chains(1);p_i=1|Σw_iC_i` is NP-complete
@@ -69,47 +63,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- The weight `w_j` of job `j`: the `j`-th listed number. -/
-def weight (i : SingleMachineChainsTimeLagMakespanInstance) (j : ℕ) : ℕ := i.1.getD j 0
+/-- **`1|chains(1);p_i=1|Σw_iC_i` belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted singleMachineUnitChainsUnitLagWeightedCompletion_mem_NP :
+    singleMachineUnitChainsUnitLagWeightedCompletionDec ∈ Cslib.Complexity.NP
 
-/-- Well-formedness of an instance: well-formed for `1|chains(l)|C_max` (the chains consist of
-job indices, and no job occurs twice), and the time lag is `1`. -/
-def WellFormed (i : SingleMachineChainsTimeLagMakespanInstance) : Prop :=
-  SingleMachineChainsTimeLagMakespan.WellFormed i ∧ i.2.2.1 = 1
+/-- **SAT reduces to `1|chains(1);p_i=1|Σw_iC_i`.** The reduction is polynomial-time and preserves
+the decision on every bit string.
 
-/-- Some start times `S` never run two unit jobs at once, start each job in a chain at least the
-lag `1` after its immediate predecessor completes, and have total weighted completion time
-`Σ_j w_j (S j + 1)` at most `K`. -/
-def SingleMachineUnitChainsUnitLagWeightedCompletionFeasible
-    (i : SingleMachineChainsTimeLagMakespanInstance) : Prop :=
-  ∃ S : ℕ → ℕ,
-    IsOneProcessorSchedule (fun _ : Fin i.1.length => 1) (fun j => S j) ∧
-    (∀ c ∈ i.2.1, ∀ k, k + 1 < c.length →
-      S (c.getD k 0) + 1 + i.2.2.1 ≤ S (c.getD (k + 1) 0)) ∧
-    ∑ j ∈ Finset.range i.1.length, weight i j * (S j + 1) ≤ i.2.2.2
-
-open Classical in
-/-- `1|chains(1);p_i=1|Σw_iC_i` as a decision problem over bitstrings. -/
-noncomputable def singleMachineUnitChainsUnitLagWeightedCompletionDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := SingleMachineChainsTimeLagMakespanInstance) x with
-  | some i => decide (WellFormed i ∧ SingleMachineUnitChainsUnitLagWeightedCompletionFeasible i)
-  | none => false
-
-/-- **`1|chains(1);p_i=1|Σw_iC_i` is NP-complete.** Source: Brucker and Knust (classification
-tables), citing Tanaev, Sotskov and Strusevich (1994). -/
-public theorem_wanted singleMachineUnitChainsUnitLagWeightedCompletion_npComplete :
-    singleMachineUnitChainsUnitLagWeightedCompletionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L singleMachineUnitChainsUnitLagWeightedCompletionDec
+For the underlying NP-hardness result: Brucker and Knust (classification tables), citing Tanaev,
+Sotskov and Strusevich (1994). -/
+public theorem_wanted satDec_polyManyOneRed_singleMachineUnitChainsUnitLagWeightedCompletion :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec singleMachineUnitChainsUnitLagWeightedCompletionDec
 
 end MetaMathlibExt.Complexity.NPComplete.SingleMachineUnitChainsUnitLagWeightedCompletion

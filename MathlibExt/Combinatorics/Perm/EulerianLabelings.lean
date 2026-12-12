@@ -25,7 +25,9 @@ such labelings is `choose(N+m-1-d,N)`.
 The stable-sort fiber `sort f = σ` is equivalent to descent labelings by `f ↦ f ∘ σ`, with
 inverse `g ↦ g ∘ σ⁻¹`.
 
-Reference: Stanley, *Enumerative Combinatorics*, Volume 1, Chapter 3.
+Reference: Stanley, *Enumerative Combinatorics*, Volume 1, second edition, Definition
+1.4.10 and Lemmas 1.4.11 and 1.4.12(a). Stanley uses weakly decreasing compatible
+labelings; reversing the finite alphabet gives the weakly increasing convention here.
 -/
 
 @[expose] public section
@@ -138,6 +140,17 @@ theorem descentPrefix_last {n : ℕ} (σ : Perm (Fin (n + 1))) :
   simp only [Fin.val_last]
   omega
 
+/-- Let `n,m : ℕ`, `σ ∈ S_(n+1)`, and `g : DescentLabeling σ m`. For `i : Fin n`, the label
+rises from `i.castSucc` to `i.succ` by at least `1` if `i.castSucc ∈ Des(σ)` and by at least `0`
+otherwise: `(g i.castSucc).val + (if i.castSucc ∈ Des(σ) then 1 else 0) ≤ (g i.succ).val`. -/
+private theorem label_castSucc_add_le_label_succ {n m : ℕ} (σ : Perm (Fin (n + 1)))
+    (g : DescentLabeling σ m) (i : Fin n) :
+    (g.val i.castSucc).val + (if i.castSucc ∈ descentPositions σ then 1 else 0) ≤
+      (g.val i.succ).val := by
+  split_ifs with hd
+  · exact g.property.2 i.castSucc i.succ.isLt hd
+  · exact g.property.1 i.castSucc_le_succ
+
 /-- Let `n,m : ℕ`, `σ ∈ S_(n+1)`, and `g : DescentLabeling σ m`. For every position `i :
 Fin(n+1)`, `descentPrefix σ i ≤ (g i).val`. -/
 theorem descentPrefix_le_label {n m : ℕ} (σ : Perm (Fin (n + 1)))
@@ -146,19 +159,8 @@ theorem descentPrefix_le_label {n m : ℕ} (σ : Perm (Fin (n + 1)))
   | zero => rw [descentPrefix_zero]; exact Nat.zero_le _
   | succ i hi =>
     rw [descentPrefix_succ]
-    by_cases hd : i.castSucc ∈ descentPositions σ
-    · simp only [ite_eq_left hd]
-      have h : (g.val i.castSucc).val < (g.val i.succ).val :=
-        g.property.2 i.castSucc (by
-          change i.val + 1 < n + 1
-          exact i.succ.isLt) hd
-      exact Nat.succ_le_of_lt (lt_of_le_of_lt hi h)
-    · simp only [ite_eq_right hd, Nat.add_zero]
-      have hindex : i.castSucc ≤ i.succ := by
-        change i.val ≤ i.val + 1
-        exact Nat.le_succ _
-      have h : (g.val i.castSucc).val ≤ (g.val i.succ).val := g.property.1 hindex
-      exact hi.trans h
+    have hstep := label_castSucc_add_le_label_succ σ g i
+    split_ifs at hstep ⊢ <;> omega
 
 /-- Let `n,m : ℕ`, `σ ∈ S_(n+1)`, and `g : DescentLabeling σ m`. The natural-number function `i ↦
 (g i).val - descentPrefix σ i` is monotone, with subtraction in `ℕ`. -/
@@ -171,19 +173,8 @@ theorem label_sub_descentPrefix_monotone {n m : ℕ} (σ : Perm (Fin (n + 1)))
   have hp := descentPrefix_le_label σ g i.castSucc
   have hq := descentPrefix_le_label σ g i.succ
   have hprefix := descentPrefix_succ σ i
-  by_cases hd : i.castSucc ∈ descentPositions σ
-  · simp only [ite_eq_left hd] at hprefix
-    have hg : (g.val i.castSucc).val < (g.val i.succ).val :=
-      g.property.2 i.castSucc (by
-        change i.val + 1 < n + 1
-        exact i.succ.isLt) hd
-    omega
-  · simp only [ite_eq_right hd, Nat.add_zero] at hprefix
-    have hindex : i.castSucc ≤ i.succ := by
-      change i.val ≤ i.val + 1
-      exact Nat.le_succ _
-    have hg : (g.val i.castSucc).val ≤ (g.val i.succ).val := g.property.1 hindex
-    omega
+  have hstep := label_castSucc_add_le_label_succ σ g i
+  split_ifs at hprefix hstep <;> omega
 
 /-- For `n,m : ℕ`, `σ ∈ S_(n+1)`, and any `g : DescentLabeling σ m`, `descentNumber σ < m`. The
 positive word length forces room for every required strict rise. -/
@@ -293,10 +284,7 @@ def sortFiberEquivDescentLabeling {n m : ℕ} (σ : Perm (Fin n)) :
           rw [Equiv.symm_apply_apply]
         rw [hgraph, hgraph]
         apply Prod.Lex.toLex_lt_toLex.mpr
-        have hindex : i.castSucc ≤ i.succ := by
-          change i.val ≤ i.val + 1
-          exact Nat.le_succ _
-        obtain hlt | heq := (g.property.1 hindex).lt_or_eq
+        obtain hlt | heq := (g.property.1 i.castSucc_le_succ).lt_or_eq
         · exact Or.inl hlt
         · refine Or.inr ⟨heq, ?_⟩
           have hne : σ i.castSucc ≠ σ i.succ := by
@@ -307,13 +295,10 @@ def sortFiberEquivDescentLabeling {n m : ℕ} (σ : Perm (Fin n)) :
           apply lt_of_le_of_ne (le_of_not_gt ?_) hne
           intro hdesc
           have hd : i.castSucc ∈ descentPositions σ :=
-            Finset.mem_filter.mpr ⟨Finset.mem_univ _, ⟨by
-              change i.val + 1 < n + 1
-              exact i.succ.isLt, hdesc⟩⟩
-          have h : g.val i.castSucc < g.val i.succ := g.property.2 i.castSucc (by
-            change i.val + 1 < n + 1
-            exact i.succ.isLt) hd
-          exact (ne_of_lt (a := g.val i.castSucc) (b := g.val i.succ) h) heq⟩
+            Finset.mem_filter.mpr ⟨Finset.mem_univ _, ⟨i.succ.isLt, hdesc⟩⟩
+          have hstep := label_castSucc_add_le_label_succ σ g i
+          rw [ite_eq_left hd, heq] at hstep
+          omega⟩
   left_inv f := by apply Subtype.ext; funext i; exact congrArg f.val (σ.apply_symm_apply i)
   right_inv g := by
     apply Subtype.ext

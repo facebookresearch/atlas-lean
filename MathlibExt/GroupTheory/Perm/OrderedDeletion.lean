@@ -24,8 +24,9 @@ Their signs are `(-1)^i * sign π` and `(-1)^n * ((-1)^i * sign π)`. Summing ov
 can therefore be grouped by either endpoint value. The case `n=0` gives the identity
 permutation of `Fin 1`.
 
-These endpoint signs occur in Hochschild antisymmetrization; see Loday, *Cyclic Homology*,
-Section 1.1.
+For a positive remaining word length, first insertion is Mathlib's
+`Equiv.Perm.decomposeFin'Symm`. The equivalence here extends
+`Equiv.Perm.decomposeFin'.symm` to the empty remaining word.
 -/
 
 @[expose] public section
@@ -107,10 +108,21 @@ theorem orderedFirst_uncurry_injective (n : ℕ) :
 obtained by deleting that value and reindexing the remaining values in ascending order. -/
 def orderedFirstEquiv (n : ℕ) : Fin (n + 1) × Perm (Fin n) ≃ Perm (Fin (n + 1)) :=
   Equiv.ofBijective (Function.uncurry (orderedFirst (n := n))) (by
-    rw [Nat.bijective_iff_injective_and_card]
-    refine ⟨orderedFirst_uncurry_injective n, ?_⟩
-    simp only [Nat.card_eq_fintype_card, Fintype.card_prod, Fintype.card_perm,
-      Fintype.card_fin, Nat.factorial_succ])
+    cases n with
+    | zero =>
+      refine ⟨orderedFirst_uncurry_injective 0, ?_⟩
+      intro σ
+      refine ⟨(0, 1), ?_⟩
+      apply Equiv.ext
+      intro i
+      exact (Fin.eq_zero _).trans (Fin.eq_zero _).symm
+    | succ n => exact decomposeFin'Symm_uncurry_bijective n)
+
+/-- For a positive remaining word length, first insertion is Mathlib's endpoint
+decomposition equivalence in the reverse direction. The extension to `n = 0` is supplied
+by `orderedFirstEquiv`. -/
+theorem orderedFirstEquiv_succ (n : ℕ) :
+    orderedFirstEquiv (n + 1) = (decomposeFin' (n := n)).symm := rfl
 
 /-- Let `n : ℕ`, `i : Fin(n+1)`, and `π : Equiv.Perm (Fin n)`. Write `ν_i(j) = i.succAbove j` for
 the increasing embedding that omits `i`. `orderedFirstEquiv n (i,π) = orderedFirst i π`. -/

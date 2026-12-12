@@ -23,10 +23,9 @@ Theoretical Computer Science 1(3) (1976), 237-267, doi:10.1016/0304-3975(76)9005
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import Mathlib.Combinatorics.Digraph.Basic
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.MaxDirectedCutDefs
 
 @[expose] public section
 
@@ -58,52 +57,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance: vertex count `n` (vertices `Fin n`), arc list, and the bound `K`. -/
-abbrev MaxDirectedCutInstance := ℕ × List (ℕ × ℕ) × ℕ
+/-- **MAX DIRECTED CUT belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted maxDirectedCut_mem_NP :
+    maxDirectedCutDec ∈ Cslib.Complexity.NP
 
-/-- The directed graph `G = (V, A)` of the instance: an arc from `u` to `v` when `(u, v)` is
-listed. -/
-def Graph (i : MaxDirectedCutInstance) : Digraph (Fin i.1) where
-  Adj u v := ((u : ℕ), (v : ℕ)) ∈ i.2.1
+/-- **SAT reduces to MAX DIRECTED CUT.** The reduction is polynomial-time and preserves the
+decision on every bit string.
 
-/-- Well-formedness of an instance: the arc list has no repeated arcs, no loops, and endpoints
-in range, and `K` is positive. -/
-def WellFormed (i : MaxDirectedCutInstance) : Prop :=
-  (i.2.1.Nodup ∧ ∀ e ∈ i.2.1, e.1 < i.1 ∧ e.2 < i.1 ∧ e.1 ≠ e.2) ∧ 0 < i.2.2
-
-open Classical in
-/-- The number of arcs of `G` with start point in `V₁` and endpoint outside `V₁`. -/
-noncomputable def cutSize (i : MaxDirectedCutInstance) (V₁ : Finset (Fin i.1)) : ℕ :=
-  (Finset.univ.filter fun p : Fin i.1 × Fin i.1 =>
-    (Graph i).Adj p.1 p.2 ∧ p.1 ∈ V₁ ∧ p.2 ∉ V₁).card
-
-/-- Some partition of `V` into `V₁` and `V₂ = V \ V₁` has at least `K` arcs from `V₁` to
-`V₂`. -/
-def MaxDirectedCutFeasible (i : MaxDirectedCutInstance) : Prop :=
-  ∃ V₁ : Finset (Fin i.1), i.2.2 ≤ cutSize i V₁
-
-open Classical in
-/-- MAX DIRECTED CUT as a decision problem over bitstrings. -/
-noncomputable def maxDirectedCutDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := MaxDirectedCutInstance) x with
-  | some i => decide (WellFormed i ∧ MaxDirectedCutFeasible i)
-  | none => false
-
-/-- **MAX DIRECTED CUT is NP-complete.** Source: Crescenzi and Kann, MAXIMUM DIRECTED CUT; Håstad
-(2001); Garey, Johnson and Stockmeyer (1976). -/
-public theorem_wanted maxDirectedCut_npComplete :
-    maxDirectedCutDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L maxDirectedCutDec
+For the underlying NP-hardness result: Crescenzi and Kann, MAXIMUM DIRECTED CUT; Håstad (2001);
+Garey, Johnson and Stockmeyer (1976). -/
+public theorem_wanted satDec_polyManyOneRed_maxDirectedCut :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec maxDirectedCutDec
 
 end MetaMathlibExt.Complexity.NPComplete.MaxDirectedCut

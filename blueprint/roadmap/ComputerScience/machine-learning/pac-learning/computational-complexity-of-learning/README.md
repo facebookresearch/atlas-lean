@@ -1,6 +1,0 @@
-# Computational complexity of PAC learning
-
-Efficient PAC learning of representation classes and cryptographic hardness of learning.
-
-- [Cryptographic hardness of (improper) PAC learning](cryptographic-hardness-of-pac-learning.md)
-- [Efficient PAC learning of representation classes](efficient-pac-learning-of-representation-classes.md)

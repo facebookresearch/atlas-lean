@@ -28,7 +28,8 @@ namespace MathlibExt.GroupTheory.ThreeMaximalSubgroupsInfiniteKourovka17Problem1
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 17.17 (G. M.
-Bergman). UnsolvedMath record UM-00701319 (`KOU-17.17`), dataset ulamai/UnsolvedMath v1.8.0.
+Bergman). UnsolvedMath record UM-00701319 (`KOU-17.17`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Maximal subgroups are the coatoms of the subgroup lattice. The target is the case `n = 3` that the
 problem singles out; its refutation also refutes the general question.

@@ -25,7 +25,6 @@ permutation is `s_f * s_g`, using permutation multiplication `(p*q)(i) = p(q(i))
 For alphabets `Fin a` and `Fin b`, the combined labels flatten to `Fin(b*a)` with value `a *
 g(s_f⁻¹ i) + f i`, and the same sorting product is preserved.
 
-Reference: Knuth, *The Art of Computer Programming*, Volume 3, Chapter 5.
 -/
 
 @[expose] public section

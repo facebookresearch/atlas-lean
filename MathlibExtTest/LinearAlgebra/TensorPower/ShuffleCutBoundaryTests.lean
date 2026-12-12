@@ -57,7 +57,7 @@ example : Fintype.card (TensorPower.CompatibleTwoCuts σ) = 1 ∧
   constructor <;> rw [TensorPower.card_compatibleTwoCuts] <;> norm_num [hd, hi]
 
 private def fixture :
-    Σ z : TensorPower.ShuffleDegreeCut 4,
+    Σ z : DoubleComplex.Diag 4,
       AlgebraicTopology.EilenbergZilber.Shuffle z.1.1 z.1.2 :=
   ⟨⟨(2, 2), rfl⟩, ⟨σ, (TensorPower.isShuffle_iff_descentBoundaries_subset 2 2 σ).2
     (by rw [boundary]; exact le_refl _)⟩⟩

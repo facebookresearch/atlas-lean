@@ -1,5 +1,0 @@
-# Heilbronn triangle problem
-
-- [An explicit power lower bound for Heilbronn triangles along a sequence](explicit-power-lower-bound.md)
-
-- [Refutation of the Heilbronn upper bound with half the explicit saving](almost-quadratic-upper-bound-refuted.md)

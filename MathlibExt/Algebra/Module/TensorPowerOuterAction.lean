@@ -10,6 +10,7 @@ LICENSE file in the root directory of this source tree.
 -- Author: @toskua
 module
 
+public import MathlibExt.Algebra.Module.TensorOuterMiddleAction
 public import MathlibExt.LinearAlgebra.TensorPower.Snoc
 public import MathlibExt.Algebra.Module.AlgHomAction
 public import Mathlib.Algebra.Algebra.Equiv
@@ -43,26 +44,6 @@ variable (k : Type u) [CommSemiring k]
 
 section Coordinates
 variable (A : Type v) [AddCommMonoid A] [Module k A]
-
-/-- Let `k` be a commutative semiring and `A` a `k`-semimodule. For a `k`-semimodule `V`, this is
-the `k`-linear equivalence `A ⊗[k] (V ⊗[k] A) ≃ₗ[k] (A ⊗[k] Aᵐᵒᵖ) ⊗[k] V`, sending `a⊗(x⊗b)`
-to `(a⊗op(b))⊗x`. -/
-def outerTensorCoordinate (V : Type w) [AddCommMonoid V] [Module k V] :
-    A ⊗[k] (V ⊗[k] A) ≃ₗ[k] (A ⊗[k] Aᵐᵒᵖ) ⊗[k] V :=
-  (TensorProduct.assoc k A V A).symm.trans
-    ((TensorProduct.congr (TensorProduct.comm k A V) (MulOpposite.opLinearEquiv k (M := A))).trans
-      ((TensorProduct.assoc k V A Aᵐᵒᵖ).trans
-        (TensorProduct.comm k V (A ⊗[k] Aᵐᵒᵖ))))
-
-/-- Let `k` be a commutative semiring and `A` a `k`-semimodule. For a `k`-semimodule `V`, `a,b :
-A`, and `x : V`, `outerTensorCoordinate k A V (a⊗(x⊗b))=(a⊗op(b))⊗x`. -/
-theorem outerTensorCoordinate_tmul (V : Type w) [AddCommMonoid V] [Module k V]
-    (a b : A) (x : V) :
-    outerTensorCoordinate k A V (a ⊗ₜ[k] (x ⊗ₜ[k] b)) =
-      (a ⊗ₜ[k] op b) ⊗ₜ[k] x := by
-  simp only [outerTensorCoordinate, LinearEquiv.trans_apply, TensorProduct.assoc_symm_tmul,
-    TensorProduct.congr_tmul, TensorProduct.comm_tmul, TensorProduct.assoc_tmul,
-    MulOpposite.coe_opLinearEquiv]
 
 /-- Let `k` be a commutative semiring and `A` a `k`-semimodule. For `n : ℕ`, this is `A ⊗[k]
 TensorPower k (n+1) A ≃ₗ[k] (A ⊗[k] Aᵐᵒᵖ) ⊗[k] TensorPower k n A`, separating the final factor

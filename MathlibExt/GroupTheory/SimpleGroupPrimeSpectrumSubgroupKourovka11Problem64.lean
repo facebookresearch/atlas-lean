@@ -31,11 +31,11 @@ such that `π(H) = π(G)` (`π` the set of prime divisors of the order)?
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 11.64 (V. S.
-Monakhov). UnsolvedMath record UM-00700756 (`KOU-11.64`), dataset ulamai/UnsolvedMath v1.8.0.
+Monakhov). UnsolvedMath record UM-00700756 (`KOU-11.64`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
-"Finitely many" up to isomorphism is a bound on `|G|`, an equivalent form since there are finitely
-many groups of each order. "Different from alternating groups" excludes every `G` isomorphic to some
-`Alt(n)`. `π(X)` is `(Nat.card X).primeFactors`.
+"Finitely many" up to isomorphism is stated as a bound on `|G|`. "Different from alternating
+groups" excludes every `G` isomorphic to some `Alt(n)`. `π(X)` is `(Nat.card X).primeFactors`.
 -/
 
 open LinearMap (BilinForm)
@@ -47,10 +47,7 @@ namespace MathlibExt.GroupTheory.SimpleGroupPrimeSpectrumSubgroupKourovka11Probl
 /-- **Kourovka Problem 11.64 (Monakhov).** The statement that there is a natural number $N$ such
 that every finite simple group $G$ that is not isomorphic to the alternating group $A_n$ for any
 natural number $n$ and has a proper subgroup $H$ with $\pi(H) = \pi(G)$ satisfies $|G| \le N$,
-where $\pi(X)$ denotes the set of prime divisors of the order $|X|$.
-
-Since there are finitely many groups of each order, this says that only finitely many such groups
-$G$ exist up to isomorphism. -/
+where $\pi(X)$ denotes the set of prime divisors of the order $|X|$. -/
 @[expose] public def finitelyManySimpleWithFullSpectrumSubgroup : Prop :=
   ∃ N : ℕ, ∀ (G : Type) [Group G] [Finite G], IsSimpleGroup G →
     (∀ n : ℕ, IsEmpty (G ≃* alternatingGroup (Fin n))) →

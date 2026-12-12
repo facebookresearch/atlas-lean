@@ -55,35 +55,6 @@ variable {k : Type u} [CommRing k]
 
 section TensorActions
 
-/-- Let k be a commutative ring, A a nonunital associative ring with
-a k-module structure, and M a k-module. A left representation
-l : A → End_k(M) or right representation r : Aᵐᵒᵖ → End_k(M)
-is multiplicative and k-linear.
-The left representation induces the k-linear tensor action
-A ⊗[k] M → M, a ⊗ m ↦ l(a)m. -/
-def leftTensor (l : A →ₙₐ[k] Module.End k M) : A ⊗[k] M →ₗ[k] M :=
-  TensorProduct.lift (l : A →ₗ[k] Module.End k M)
-
-/-- Let k be a commutative ring, A a nonunital associative ring with
-a k-module structure, and M a k-module. A left representation
-l : A → End_k(M) or right representation r : Aᵐᵒᵖ → End_k(M)
-is multiplicative and k-linear.
-The right representation induces the k-linear tensor action
-M ⊗[k] A → M, m ⊗ a ↦ r(op a)m. -/
-def rightTensor (r : Aᵐᵒᵖ →ₙₐ[k] Module.End k M) : M ⊗[k] A →ₗ[k] M :=
-  TensorProduct.lift
-    (((r : Aᵐᵒᵖ →ₗ[k] Module.End k M).comp (MulOpposite.opLinearEquiv k).toLinearMap).flip)
-
-omit [IsScalarTower k A A] [SMulCommClass k A A] in
-@[simp]
-theorem leftTensor_tmul (l : A →ₙₐ[k] Module.End k M) (a : A) (m : M) :
-    leftTensor l (a ⊗ₜ[k] m) = l a m := rfl
-
-omit [IsScalarTower k A A] [SMulCommClass k A A] in
-@[simp]
-theorem rightTensor_tmul (r : Aᵐᵒᵖ →ₙₐ[k] Module.End k M) (m : M) (a : A) :
-    rightTensor r (m ⊗ₜ[k] a) = r (MulOpposite.op a) m := rfl
-
 omit [IsScalarTower k A A] [SMulCommClass k A A] in
 /-- Let k be a commutative ring, A a nonunital associative ring with
 a k-module structure, and M a k-module. A left representation
@@ -142,25 +113,6 @@ section Unitization
 /-- Let k be commutative, A a nonunital associative ring with
 k-bilinear multiplication, and M a k-module. Write U(A) = k ⊕ A
 for its unitization.
-A nonunital left representation l : A → End_k(M) extends to
-a unital k-algebra representation U(A) → End_k(M), with
-(λ,a) acting as m ↦ λm + l(a)m. -/
-def unitizationLeft (l : A →ₙₐ[k] Module.End k M) :
-    Unitization k A →ₐ[k] Module.End k M :=
-  Unitization.lift l
-
-@[simp]
-theorem unitizationLeft_apply (l : A →ₙₐ[k] Module.End k M)
-    (a : Unitization k A) (m : M) :
-    unitizationLeft l a m = a.fst • m + l a.snd m := rfl
-
-theorem unitizationLeft_inr (l : A →ₙₐ[k] Module.End k M) (a : A) (m : M) :
-    unitizationLeft l (Unitization.inr a) m = l a m := by
-  rw [unitizationLeft_apply, Unitization.fst_inr, Unitization.snd_inr, zero_smul, zero_add]
-
-/-- Let k be commutative, A a nonunital associative ring with
-k-bilinear multiplication, and M a k-module. Write U(A) = k ⊕ A
-for its unitization.
 The k-algebra map U(A)ᵐᵒᵖ → U(Aᵐᵒᵖ) sends
 op(λ,a) to (λ,op a), keeping the ground-scalar coordinate fixed. -/
 def oppositeUnitization :
@@ -210,9 +162,11 @@ theorem unitization_commute (l : A →ₙₐ[k] Module.End k M)
     (r : Aᵐᵒᵖ →ₙₐ[k] Module.End k M)
     (h : ∀ a b m, l a (r b m) = r b (l a m))
     (a : Unitization k A) (b : (Unitization k A)ᵐᵒᵖ) (m : M) :
-    unitizationLeft l a (unitizationRight r b m) =
-      unitizationRight r b (unitizationLeft l a m) := by
-  simp only [unitizationLeft_apply, unitizationRight_apply, smul_add,
+    Unitization.lift l a (unitizationRight r b m) =
+      unitizationRight r b (Unitization.lift l a m) := by
+  change a.fst • (unitizationRight r b m) + l a.snd (unitizationRight r b m) =
+    unitizationRight r b (a.fst • m + l a.snd m)
+  simp only [unitizationRight_apply, smul_add,
     (l a.snd).map_add, (r (MulOpposite.op b.unop.snd)).map_add,
     (l a.snd).map_smul, (r (MulOpposite.op b.unop.snd)).map_smul, h]
   rw [smul_smul, smul_smul, mul_comm a.fst b.unop.fst]

@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.NumberTheory.Digits.IrwinSeriesMeasuresLocalMass
+import MathlibExt.NumberTheory.Digits.IrwinSeriesMeasuresIntegralIrwinMeasureSucc
 import Mathlib.Tactic.NormNum
 
 /-!
@@ -85,5 +86,24 @@ example : (irwinMeasure 2 1 0 (by norm_num)
     ⟨le_refl 0, by norm_num⟩ ⟨⟨0, by simp⟩, fun q hq => absurd hq (Nat.not_lt_zero q)⟩
     ([] : List (Fin 2)) rfl (by simp [normalizedStringValue, stringValue]) 0 rfl).2 0
     (Nat.zero_le 0) _ hU
+
+-- Independent grid-cell calculation: the zero digit sends the index-one binary measure on
+-- [0, 1/2) to half the total index-zero mass.
+example : (irwinMeasure 2 0 1 (by decide) (Set.Ico (0 : ℝ) (1 / 2))).toReal = 1 := by
+  have h := irwinMeasure_Ico_rescale_digit 2 0 (by decide) (by decide) 0 (by decide)
+    0 1 le_rfl le_rfl 1 le_rfl
+  norm_num [irwinMeasure_Ico_zero_one 2 0 (by decide) (by decide)] at h
+  exact h
+
+-- On the same deeper interval, including its left endpoint, arbitrary subsets rescale too.
+example (U : Set ℝ) (hU : U ⊆ Set.Ico 0 (1 / 2 : ℝ)) :
+    (irwinMeasure 2 0 1 (by decide) U).toReal =
+      1 / 2 * (irwinMeasure 2 0 0 (by decide) (affineScaleSet 2 1 0 U)).toReal := by
+  have hD : HasBaseDepth 2 0 0 := ⟨⟨0, by simp⟩, fun q h => (Nat.not_lt_zero q h).elim⟩
+  have h := irwinMeasure_halfOpen_deeper_local_mass 2 0 (by decide) (by decide) 0 0
+    ⟨le_rfl, zero_lt_one⟩ hD [] rfl (by simp [normalizedStringValue, stringValue]) 0 rfl 1
+    (by decide) 1 (by decide) (by decide) U (by convert hU using 1; norm_num)
+  convert h using 1
+  norm_num
 
 end MathlibExtTest.NumberTheory.Digits.IrwinSeriesMeasuresIrwinMeasureHalfOpenLocalMass

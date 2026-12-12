@@ -65,20 +65,14 @@ private theorem aux_sum_le (P Q a b ε : ℝ) (hP0 : 0 ≤ P)
   have h2sq : (P + Q) ^ 2 ≤ 2 * (P ^ 2 + Q ^ 2) := by
     nlinarith [sq_nonneg (P - Q)]
   have hm0 : 0 ≤ ε * (1 - ε) := mul_nonneg hε0 (by linarith)
-  have hsqrt : (2 * Real.sqrt (ε * (1 - ε))) ^ 2 = 4 * (ε * (1 - ε)) := by
-    rw [mul_pow, Real.sq_sqrt hm0]
-    ring
-  have hfin : (P + Q) ^ 2 ≤ (2 * Real.sqrt (ε * (1 - ε))) ^ 2 := by
-    rw [hsqrt]
-    linarith [h2sq, hsum]
   have hPQ0 : 0 ≤ P + Q := by linarith
-  calc P + Q = Real.sqrt ((P + Q) ^ 2) := (Real.sqrt_sq hPQ0).symm
-    _ ≤ Real.sqrt ((2 * Real.sqrt (ε * (1 - ε))) ^ 2) :=
-        Real.sqrt_le_sqrt hfin
-    _ = 2 * Real.sqrt (ε * (1 - ε)) := Real.sqrt_sq (by positivity)
+  rw [← sq_le_sq₀ hPQ0 (by positivity), mul_pow, Real.sq_sqrt hm0]
+  linarith [h2sq, hsum]
 
-/-- For inputs with different outputs, only the two cross terms between the
-output components survive. -/
+/-- For inputs with different outputs, only the terms with matching component labels survive.
+Let each state decompose as `ψ x = u false x + u true x`, and let components with different
+labels be orthogonal across all pairs of inputs: `⟪u false x, u true y⟫ = 0` for all `x, y`.
+Then for `f x ≠ f y`, `⟪ψ x, ψ y⟫ = ⟪u (f x) x, u (f x) y⟫ + ⟪u (f y) x, u (f y) y⟫`. -/
 theorem inner_eq_cross_terms {X E : Type*}
     [NormedAddCommGroup E] [InnerProductSpace ℂ E]
     (f : X → Bool) (ψ : X → E) (u : Bool → X → E)
@@ -105,6 +99,25 @@ theorem inner_eq_cross_terms {X E : Type*}
   · exact add_comm _ _
   · exact absurd (hfx.trans hfy.symm) hxy
 
+/-- Pythagorean identity for the output components. Let each state decompose as
+`ψ x = u false x + u true x`, let `⟪u false x, u true y⟫ = 0` for all `x, y`, and let every
+`ψ x` be a unit vector. Then `‖u b z‖ ^ 2 + ‖u (!b) z‖ ^ 2 = 1` for every label `b` and
+input `z`. -/
+private theorem norm_sq_add_norm_sq_not_eq_one {X E : Type*}
+    [NormedAddCommGroup E] [InnerProductSpace ℂ E]
+    {ψ : X → E} {u : Bool → X → E}
+    (hdecomp : ∀ x, ψ x = u false x + u true x)
+    (hortho : ∀ x y, inner ℂ (u false x) (u true y) = 0)
+    (hunit : ∀ x, ‖ψ x‖ = 1) (b : Bool) (z : X) :
+    ‖u b z‖ ^ 2 + ‖u (!b) z‖ ^ 2 = 1 := by
+  have h := norm_add_sq_eq_norm_sq_add_norm_sq_of_inner_eq_zero
+    (u false z) (u true z) (hortho z z)
+  rw [← hdecomp z, hunit z, mul_one, ← sq, ← sq] at h
+  cases b
+  · exact h.symm
+  · rw [Bool.not_true, add_comm]
+    exact h.symm
+
 /-- Pairwise form of the output condition. -/
 theorem norm_inner_le_of_ne {X E : Type*}
     [NormedAddCommGroup E] [InnerProductSpace ℂ E]
@@ -116,76 +129,27 @@ theorem norm_inner_le_of_ne {X E : Type*}
     (herr : ∀ x, ‖u (!f x) x‖ ^ 2 ≤ ε)
     {x y : X} (hxy : f x ≠ f y) :
     ‖inner ℂ (ψ x) (ψ y)‖ ≤ 2 * Real.sqrt (ε * (1 - ε)) := by
-  have hpy : ∀ z, ‖u false z‖ ^ 2 + ‖u true z‖ ^ 2 = 1 := by
-    intro z
-    have hns := norm_add_sq (𝕜 := ℂ) (u false z) (u true z)
-    have h0 : RCLike.re (inner ℂ (u false z) (u true z)) = 0 := by
-      rw [hortho z z]
-      simp
-    simp only [h0, mul_zero, zero_mul, add_zero, zero_add] at hns
-    rw [← hdecomp z, hunit z] at hns
-    simpa using hns.symm
-  cases hfx : f x <;> cases hfy : f y
-  · exact absurd (hfx.trans hfy.symm) hxy
-  · have hT := inner_eq_cross_terms f ψ u hdecomp hortho hxy
-    rw [hfx, hfy] at hT
-    rw [hT]
-    have ha : ‖u true x‖ ^ 2 ≤ ε := by
-      have h := herr x
-      rw [hfx] at h
-      simpa using h
-    have hb : ‖u false y‖ ^ 2 ≤ ε := by
-      have h := herr y
-      rw [hfy] at h
-      simpa using h
-    have hc₁ : ‖u false x‖ ^ 2 = 1 - ‖u true x‖ ^ 2 := by
-      linarith [hpy x]
-    have hc₂ : ‖u true y‖ ^ 2 = 1 - ‖u false y‖ ^ 2 := by
-      linarith [hpy y]
-    have hT1 : ‖inner ℂ (u false x) (u false y)‖ ≤
-        ‖u false x‖ * ‖u false y‖ := norm_inner_le_norm _ _
-    have hT2 : ‖inner ℂ (u true x) (u true y)‖ ≤
-        ‖u true x‖ * ‖u true y‖ := norm_inner_le_norm _ _
-    have hP : ‖inner ℂ (u false x) (u false y)‖ ^ 2 ≤
-        (1 - ‖u true x‖ ^ 2) * ‖u false y‖ ^ 2 := by
-      have h := sq_le_sq_of_le_of_nonneg (norm_nonneg _) hT1
-      rwa [mul_pow, hc₁] at h
-    have hQ : ‖inner ℂ (u true x) (u true y)‖ ^ 2 ≤
-        ‖u true x‖ ^ 2 * (1 - ‖u false y‖ ^ 2) := by
-      have h := sq_le_sq_of_le_of_nonneg (norm_nonneg _) hT2
-      rwa [mul_pow, hc₂] at h
-    refine le_trans (norm_add_le _ _)
-      (aux_sum_le _ _ _ _ _ ?_ ?_ hP hQ ?_ ha ?_ hb hε0 hε) <;> positivity
-  · have hT := inner_eq_cross_terms f ψ u hdecomp hortho hxy
-    rw [hfx, hfy] at hT
-    rw [hT]
-    have ha : ‖u false x‖ ^ 2 ≤ ε := by
-      have h := herr x
-      rw [hfx] at h
-      simpa using h
-    have hb : ‖u true y‖ ^ 2 ≤ ε := by
-      have h := herr y
-      rw [hfy] at h
-      simpa using h
-    have hc₁ : ‖u true x‖ ^ 2 = 1 - ‖u false x‖ ^ 2 := by
-      linarith [hpy x]
-    have hc₂ : ‖u false y‖ ^ 2 = 1 - ‖u true y‖ ^ 2 := by
-      linarith [hpy y]
-    have hT1 : ‖inner ℂ (u true x) (u true y)‖ ≤
-        ‖u true x‖ * ‖u true y‖ := norm_inner_le_norm _ _
-    have hT2 : ‖inner ℂ (u false x) (u false y)‖ ≤
-        ‖u false x‖ * ‖u false y‖ := norm_inner_le_norm _ _
-    have hP : ‖inner ℂ (u true x) (u true y)‖ ^ 2 ≤
-        (1 - ‖u false x‖ ^ 2) * ‖u true y‖ ^ 2 := by
-      have h := sq_le_sq_of_le_of_nonneg (norm_nonneg _) hT1
-      rwa [mul_pow, hc₁] at h
-    have hQ : ‖inner ℂ (u false x) (u false y)‖ ^ 2 ≤
-        ‖u false x‖ ^ 2 * (1 - ‖u true y‖ ^ 2) := by
-      have h := sq_le_sq_of_le_of_nonneg (norm_nonneg _) hT2
-      rwa [mul_pow, hc₂] at h
-    refine le_trans (norm_add_le _ _)
-      (aux_sum_le _ _ _ _ _ ?_ ?_ hP hQ ?_ ha ?_ hb hε0 hε) <;> positivity
-  · exact absurd (hfx.trans hfy.symm) hxy
+  have hpy := norm_sq_add_norm_sq_not_eq_one hdecomp hortho hunit
+  have hfy : f y = !f x := Bool.eq_not_of_ne hxy.symm
+  rw [inner_eq_cross_terms f ψ u hdecomp hortho hxy, hfy]
+  have ha : ‖u (!f x) x‖ ^ 2 ≤ ε := herr x
+  have hb : ‖u (f x) y‖ ^ 2 ≤ ε := by simpa [hfy] using herr y
+  have hc₁ : ‖u (f x) x‖ ^ 2 = 1 - ‖u (!f x) x‖ ^ 2 := by
+    linarith [hpy (f x) x]
+  have hc₂ : ‖u (!f x) y‖ ^ 2 = 1 - ‖u (f x) y‖ ^ 2 := by
+    linarith [hpy (f x) y]
+  have hP : ‖inner ℂ (u (f x) x) (u (f x) y)‖ ^ 2 ≤
+      (1 - ‖u (!f x) x‖ ^ 2) * ‖u (f x) y‖ ^ 2 := by
+    have h := sq_le_sq_of_le_of_nonneg (norm_nonneg _)
+      (norm_inner_le_norm (𝕜 := ℂ) (u (f x) x) (u (f x) y))
+    rwa [mul_pow, hc₁] at h
+  have hQ : ‖inner ℂ (u (!f x) x) (u (!f x) y)‖ ^ 2 ≤
+      ‖u (!f x) x‖ ^ 2 * (1 - ‖u (f x) y‖ ^ 2) := by
+    have h := sq_le_sq_of_le_of_nonneg (norm_nonneg _)
+      (norm_inner_le_norm (𝕜 := ℂ) (u (!f x) x) (u (!f x) y))
+    rwa [mul_pow, hc₂] at h
+  refine le_trans (norm_add_le _ _)
+    (aux_sum_le _ _ _ _ _ ?_ ?_ hP hQ ?_ ha ?_ hb hε0 hε) <;> positivity
 
 /-- Bilinear bound for `A ⊗ Id` against two families. -/
 private theorem bilin_le {X E : Type*} [Fintype X] [DecidableEq X]
@@ -197,56 +161,16 @@ private theorem bilin_le {X E : Type*} [Fintype X] [DecidableEq X]
       ∑ x, ‖p x‖ * ‖∑ y, A x y • q y‖ := by
     refine le_trans (norm_sum_le _ _) (Finset.sum_le_sum (fun x _ => ?_))
     exact norm_inner_le_norm _ _
-  have hCS : (∑ x, ‖p x‖ * ‖∑ y, A x y • q y‖) ^ 2 ≤
-      (∑ x, ‖p x‖ ^ 2) * (∑ x, ‖∑ y, A x y • q y‖ ^ 2) :=
-    Finset.sum_mul_sq_le_sq_mul_sq _ _ _
-  have hnn : 0 ≤ ∑ x, ‖p x‖ * ‖∑ y, A x y • q y‖ :=
-    Finset.sum_nonneg (fun x _ => mul_nonneg (norm_nonneg _) (norm_nonneg _))
-  have hP : 0 ≤ ∑ x, ‖p x‖ ^ 2 :=
-    Finset.sum_nonneg (fun x _ => sq_nonneg _)
-  have hB : 0 ≤ ∑ x, ‖∑ y, A x y • q y‖ ^ 2 :=
-    Finset.sum_nonneg (fun x _ => sq_nonneg _)
   have hQ0 : (∑ x, ‖∑ y, A x y • q y‖ ^ 2) ≤ ‖A‖ ^ 2 * ∑ x, ‖q x‖ ^ 2 :=
     MathlibExt.Analysis.InnerProductSpace.SchurGramBound.keyEstimate A q
   have hsqrt : ∑ x, ‖p x‖ * ‖∑ y, A x y • q y‖ ≤
-      Real.sqrt (∑ x, ‖p x‖ ^ 2) * Real.sqrt (∑ x, ‖∑ y, A x y • q y‖ ^ 2) := by
-    have e : (Real.sqrt (∑ x, ‖p x‖ ^ 2) *
-        Real.sqrt (∑ x, ‖∑ y, A x y • q y‖ ^ 2)) ^ 2 =
-        (∑ x, ‖p x‖ ^ 2) * (∑ x, ‖∑ y, A x y • q y‖ ^ 2) := by
-      rw [mul_pow, Real.sq_sqrt hP, Real.sq_sqrt hB]
-    have hle : (∑ x, ‖p x‖ * ‖∑ y, A x y • q y‖) ^ 2 ≤
-        (Real.sqrt (∑ x, ‖p x‖ ^ 2) *
-          Real.sqrt (∑ x, ‖∑ y, A x y • q y‖ ^ 2)) ^ 2 := by
-      rw [e]
-      exact hCS
-    have h0 : 0 ≤ Real.sqrt (∑ x, ‖p x‖ ^ 2) *
-        Real.sqrt (∑ x, ‖∑ y, A x y • q y‖ ^ 2) :=
-      mul_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)
-    calc ∑ x, ‖p x‖ * ‖∑ y, A x y • q y‖
-        = Real.sqrt ((∑ x, ‖p x‖ * ‖∑ y, A x y • q y‖) ^ 2) :=
-          (Real.sqrt_sq hnn).symm
-      _ ≤ Real.sqrt ((Real.sqrt (∑ x, ‖p x‖ ^ 2) *
-          Real.sqrt (∑ x, ‖∑ y, A x y • q y‖ ^ 2)) ^ 2) :=
-          Real.sqrt_le_sqrt hle
-      _ = Real.sqrt (∑ x, ‖p x‖ ^ 2) *
-          Real.sqrt (∑ x, ‖∑ y, A x y • q y‖ ^ 2) := Real.sqrt_sq h0
+      Real.sqrt (∑ x, ‖p x‖ ^ 2) * Real.sqrt (∑ x, ‖∑ y, A x y • q y‖ ^ 2) :=
+    Real.sum_mul_le_sqrt_mul_sqrt Finset.univ (fun x => ‖p x‖)
+      (fun x => ‖∑ y, A x y • q y‖)
   have hBsqrt : Real.sqrt (∑ x, ‖∑ y, A x y • q y‖ ^ 2) ≤
       ‖A‖ * Real.sqrt (∑ x, ‖q x‖ ^ 2) := by
-    have e : (‖A‖ * Real.sqrt (∑ x, ‖q x‖ ^ 2)) ^ 2 =
-        ‖A‖ ^ 2 * ∑ x, ‖q x‖ ^ 2 := by
-      rw [mul_pow, Real.sq_sqrt (Finset.sum_nonneg (fun x _ => sq_nonneg _))]
-    have hle : (Real.sqrt (∑ x, ‖∑ y, A x y • q y‖ ^ 2)) ^ 2 ≤
-        (‖A‖ * Real.sqrt (∑ x, ‖q x‖ ^ 2)) ^ 2 := by
-      rw [Real.sq_sqrt hB, e]
-      exact hQ0
-    have h0 : 0 ≤ ‖A‖ * Real.sqrt (∑ x, ‖q x‖ ^ 2) :=
-      mul_nonneg (norm_nonneg _) (Real.sqrt_nonneg _)
-    calc Real.sqrt (∑ x, ‖∑ y, A x y • q y‖ ^ 2)
-        = Real.sqrt ((Real.sqrt (∑ x, ‖∑ y, A x y • q y‖ ^ 2)) ^ 2) :=
-          (Real.sqrt_sq (Real.sqrt_nonneg _)).symm
-      _ ≤ Real.sqrt ((‖A‖ * Real.sqrt (∑ x, ‖q x‖ ^ 2)) ^ 2) :=
-          Real.sqrt_le_sqrt hle
-      _ = ‖A‖ * Real.sqrt (∑ x, ‖q x‖ ^ 2) := Real.sqrt_sq h0
+    rw [Real.sqrt_le_left (by positivity), mul_pow, Real.sq_sqrt (by positivity)]
+    exact hQ0
   calc ‖∑ x, inner ℂ (p x) (∑ y, A x y • q y)‖
       ≤ Real.sqrt (∑ x, ‖p x‖ ^ 2) *
         Real.sqrt (∑ x, ‖∑ y, A x y • q y‖ ^ 2) := le_trans h1 hsqrt
@@ -273,75 +197,25 @@ private theorem bilin_output_le {X E : Type*} [Fintype X] [DecidableEq X]
       simp only [zero_mul, add_zero]
     · cases hfx : f x <;> cases hfy : f y
       · exact absurd (hfx.trans hfy.symm) hxy
-      · have e1 : a0 x = a x := by simp [ha0, hfx]
-        have e2 : a1 y = a y := by simp [ha1, hfy]
-        have e3 : a1 x = 0 := by simp [ha1, hfx]
-        have e4 : a0 y = 0 := by simp [ha0, hfy]
-        rw [e1, e2, e3, e4]
-        simp
-      · have e1 : a1 x = a x := by simp [ha1, hfx]
-        have e2 : a0 y = a y := by simp [ha0, hfy]
-        have e3 : a0 x = 0 := by simp [ha0, hfx]
-        have e4 : a1 y = 0 := by simp [ha1, hfy]
-        rw [e1, e2, e3, e4]
-        simp
+      · simp [ha0, ha1, hfx, hfy]
+      · simp [ha0, ha1, hfx, hfy]
       · exact absurd (hfx.trans hfy.symm) hxy
   have hSeq : (∑ x, ∑ y, A x y * inner ℂ (a x) (a y)) =
       (∑ x, ∑ y, A x y * inner ℂ (a0 x) (a1 y)) +
       (∑ x, ∑ y, A x y * inner ℂ (a1 x) (a0 y)) := by
-    have hcongr : (∑ x, ∑ y, A x y * inner ℂ (a x) (a y)) =
-        ∑ x, ∑ y, (A x y * inner ℂ (a0 x) (a1 y) +
-          A x y * inner ℂ (a1 x) (a0 y)) := by
-      apply Finset.sum_congr rfl
-      intro x _
-      apply Finset.sum_congr rfl
-      intro y _
-      exact hterm x y
-    have hsplit : (∑ x, ∑ y, (A x y * inner ℂ (a0 x) (a1 y) +
-        A x y * inner ℂ (a1 x) (a0 y))) =
-        (∑ x, ∑ y, A x y * inner ℂ (a0 x) (a1 y)) +
-        (∑ x, ∑ y, A x y * inner ℂ (a1 x) (a0 y)) := by
-      rw [← Finset.sum_add_distrib]
-      apply Finset.sum_congr rfl
-      intro x _
-      exact Finset.sum_add_distrib
-    exact hcongr.trans hsplit
+    simp only [hterm, Finset.sum_add_distrib]
   have hT1 : (∑ x, ∑ y, A x y * inner ℂ (a0 x) (a1 y)) =
       ∑ x, inner ℂ (a0 x) (∑ y, A x y • a1 y) := by
-    apply Finset.sum_congr rfl
-    intro x _
-    rw [inner_sum]
-    apply Finset.sum_congr rfl
-    intro y _
-    exact (inner_smul_right _ _ _).symm
+    simp only [inner_sum, inner_smul_right]
   have hT2 : (∑ x, ∑ y, A x y * inner ℂ (a1 x) (a0 y)) =
       ∑ x, inner ℂ (a1 x) (∑ y, A x y • a0 y) := by
-    apply Finset.sum_congr rfl
-    intro x _
-    rw [inner_sum]
-    apply Finset.sum_congr rfl
-    intro y _
-    exact (inner_smul_right _ _ _).symm
+    simp only [inner_sum, inner_smul_right]
   have n0 : (∑ x, ‖a0 x‖ ^ 2) =
       ∑ x, if f x = false then ‖a x‖ ^ 2 else 0 := by
-    apply Finset.sum_congr rfl
-    intro x _
-    split_ifs with h
-    · simp only [ha0]
-      rw [ite_eq_left h]
-    · simp only [ha0]
-      rw [ite_eq_right h]
-      simp
+    simp [ha0, apply_ite (fun v : E => ‖v‖ ^ 2)]
   have n1 : (∑ x, ‖a1 x‖ ^ 2) =
       ∑ x, if f x = true then ‖a x‖ ^ 2 else 0 := by
-    apply Finset.sum_congr rfl
-    intro x _
-    split_ifs with h
-    · simp only [ha1]
-      rw [ite_eq_left h]
-    · simp only [ha1]
-      rw [ite_eq_right h]
-      simp
+    simp [ha1, apply_ite (fun v : E => ‖v‖ ^ 2)]
   have b1 := bilin_le A a0 a1
   have b2 := bilin_le A a1 a0
   rw [hSeq]
@@ -406,12 +280,7 @@ private theorem adversary_sqrt_add_mul_le {a b c d : ℝ}
       _ ≤ a * b + (a * d + c * b) + c * d :=
           add_le_add (add_le_add (le_of_eq e1) e3) (le_of_eq e2)
       _ = (a + c) * (b + d) := by ring
-  calc Real.sqrt a * Real.sqrt b + Real.sqrt c * Real.sqrt d
-      = Real.sqrt ((Real.sqrt a * Real.sqrt b + Real.sqrt c * Real.sqrt d) ^ 2) := by
-        rw [Real.sqrt_sq hnn]
-    _ ≤ Real.sqrt ((a + c) * (b + d)) := by
-        apply Real.sqrt_le_sqrt
-        exact hsq
+  exact (Real.le_sqrt hnn (mul_nonneg (add_nonneg ha hc) (add_nonneg hb hd))).mpr hsq
 
 private theorem adversary_mul_one_sub_le {q ε : ℝ}
     (_hq0 : 0 ≤ q) (hqε : q ≤ ε) (hε : ε ≤ 1 / 2) :
@@ -484,35 +353,9 @@ theorem adversary_quadForm_le {X E : Type*}
         inner ℂ (ψ x) (ψ y)) =
       (∑ x, ∑ y, A x y * inner ℂ (a0 x) (a0 y)) +
       (∑ x, ∑ y, A x y * inner ℂ (a1 x) (a1 y)) := by
-    have hcongr : (∑ x, ∑ y, ((Γ x y : ℝ) : ℂ) * star (α x) * α y *
-          inner ℂ (ψ x) (ψ y)) =
-        ∑ x, ∑ y, (A x y * inner ℂ (a0 x) (a0 y) +
-          A x y * inner ℂ (a1 x) (a1 y)) := by
-      apply Finset.sum_congr rfl
-      intro x _
-      apply Finset.sum_congr rfl
-      intro y _
-      exact hterm x y
-    have hsplit : (∑ x, ∑ y, (A x y * inner ℂ (a0 x) (a0 y) +
-        A x y * inner ℂ (a1 x) (a1 y))) =
-        (∑ x, ∑ y, A x y * inner ℂ (a0 x) (a0 y)) +
-        (∑ x, ∑ y, A x y * inner ℂ (a1 x) (a1 y)) := by
-      rw [← Finset.sum_add_distrib]
-      apply Finset.sum_congr rfl
-      intro x _
-      exact Finset.sum_add_distrib
-    exact hcongr.trans hsplit
+    simp only [hterm, Finset.sum_add_distrib]
   have b0 := bilin_output_le f A hA0 a0
   have b1 := bilin_output_le f A hA0 a1
-  have pyth : ∀ x, ‖u false x‖ ^ 2 + ‖u true x‖ ^ 2 = 1 := by
-    intro x
-    have h1 := norm_add_sq_eq_norm_sq_add_norm_sq_of_inner_eq_zero
-      (u false x) (u true x) (hortho x x)
-    rw [← hdecomp x] at h1
-    rw [hunit x] at h1
-    simp only [← pow_two] at h1
-    rw [one_pow] at h1
-    exact h1.symm
   have na0 : ∀ x, ‖a0 x‖ ^ 2 = ‖α x‖ ^ 2 * ‖u false x‖ ^ 2 := by
     intro x
     rw [ha0]
@@ -523,36 +366,7 @@ theorem adversary_quadForm_le {X E : Type*}
     rw [ha1]
     simp only []
     rw [norm_smul, mul_pow]
-  have nC0 : (∑ x, if f x = false then ‖a0 x‖ ^ 2 else 0) =
-      ∑ x, if f x = false then ‖α x‖ ^ 2 * ‖u false x‖ ^ 2 else 0 := by
-    apply Finset.sum_congr rfl
-    intro x _
-    split_ifs with h
-    · exact na0 x
-    · rfl
-  have nE1 : (∑ x, if f x = true then ‖a0 x‖ ^ 2 else 0) =
-      ∑ x, if f x = true then ‖α x‖ ^ 2 * ‖u false x‖ ^ 2 else 0 := by
-    apply Finset.sum_congr rfl
-    intro x _
-    split_ifs with h
-    · exact na0 x
-    · rfl
-  have nE0 : (∑ x, if f x = false then ‖a1 x‖ ^ 2 else 0) =
-      ∑ x, if f x = false then ‖α x‖ ^ 2 * ‖u true x‖ ^ 2 else 0 := by
-    apply Finset.sum_congr rfl
-    intro x _
-    split_ifs with h
-    · exact na1 x
-    · rfl
-  have nC1 : (∑ x, if f x = true then ‖a1 x‖ ^ 2 else 0) =
-      ∑ x, if f x = true then ‖α x‖ ^ 2 * ‖u true x‖ ^ 2 else 0 := by
-    apply Finset.sum_congr rfl
-    intro x _
-    split_ifs with h
-    · exact na1 x
-    · rfl
-  rw [nC0, nE1] at b0
-  rw [nE0, nC1] at b1
+  simp only [na0, na1] at b0 b1
   set C0 : ℝ := ∑ x, if f x = false then ‖α x‖ ^ 2 * ‖u false x‖ ^ 2 else 0 with hC0
   set E1 : ℝ := ∑ x, if f x = true then ‖α x‖ ^ 2 * ‖u false x‖ ^ 2 else 0 with hE1
   set E0 : ℝ := ∑ x, if f x = false then ‖α x‖ ^ 2 * ‖u true x‖ ^ 2 else 0 with hE0
@@ -581,13 +395,7 @@ theorem adversary_quadForm_le {X E : Type*}
     have hper : ∀ x, ‖α x‖ ^ 2 * ‖u (f x) x‖ ^ 2 +
         ‖α x‖ ^ 2 * ‖u (!f x) x‖ ^ 2 = ‖α x‖ ^ 2 := by
       intro x
-      have hpy : ‖u (f x) x‖ ^ 2 + ‖u (!f x) x‖ ^ 2 = 1 := by
-        cases _ : f x
-        · simp only [Bool.not_false]
-          exact pyth x
-        · simp only [Bool.not_true]
-          rw [add_comm]
-          exact pyth x
+      have hpy := norm_sq_add_norm_sq_not_eq_one hdecomp hortho hunit (f x) x
       calc ‖α x‖ ^ 2 * ‖u (f x) x‖ ^ 2 + ‖α x‖ ^ 2 * ‖u (!f x) x‖ ^ 2
           = ‖α x‖ ^ 2 * (‖u (f x) x‖ ^ 2 + ‖u (!f x) x‖ ^ 2) := by ring
         _ = ‖α x‖ ^ 2 * 1 := by rw [hpy]
@@ -598,34 +406,10 @@ theorem adversary_quadForm_le {X E : Type*}
       intro x _
       exact hper x
     rw [hcongr, hα]
-  have hC0nn : 0 ≤ C0 := by
-    rw [hC0]
-    apply Finset.sum_nonneg
-    intro x _
-    split_ifs with h
-    · positivity
-    · exact le_rfl
-  have hC1nn : 0 ≤ C1 := by
-    rw [hC1]
-    apply Finset.sum_nonneg
-    intro x _
-    split_ifs with h
-    · positivity
-    · exact le_rfl
-  have hE0nn : 0 ≤ E0 := by
-    rw [hE0]
-    apply Finset.sum_nonneg
-    intro x _
-    split_ifs with h
-    · positivity
-    · exact le_rfl
-  have hE1nn : 0 ≤ E1 := by
-    rw [hE1]
-    apply Finset.sum_nonneg
-    intro x _
-    split_ifs with h
-    · positivity
-    · exact le_rfl
+  have hC0nn : 0 ≤ C0 := by rw [hC0]; positivity
+  have hC1nn : 0 ≤ C1 := by rw [hC1]; positivity
+  have hE0nn : 0 ≤ E0 := by rw [hE0]; positivity
+  have hE1nn : 0 ≤ E1 := by rw [hE1]; positivity
   rw [hSeq]
   refine le_trans (norm_add_le _ _) ?_
   have hsum : ‖∑ x, ∑ y, A x y * inner ℂ (a0 x) (a0 y)‖ +

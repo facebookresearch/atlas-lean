@@ -26,46 +26,29 @@ private theorem aux_pascal_sum (n : ℕ) (f : ℕ → ℚ) :
     ∑ k ∈ Finset.range (n + 2), (-1 : ℚ) ^ k * (Nat.choose (n + 1) k : ℚ) * f k =
       (∑ k ∈ Finset.range (n + 1), (-1 : ℚ) ^ k * (Nat.choose n k : ℚ) * f k) -
       ∑ k ∈ Finset.range (n + 1), (-1 : ℚ) ^ k * (Nat.choose n k : ℚ) * f (k + 1) := by
-  have hfirst : ∀ m : ℕ, (-1 : ℚ) ^ (0 : ℕ) * (Nat.choose m 0 : ℚ) * f 0 = f 0 := by
-    intro m
-    simp
-  have hlast : (-1 : ℚ) ^ (n + 1) * (Nat.choose n (n + 1) : ℚ) * f (n + 1) = 0 := by
-    have hc : Nat.choose n (n + 1) = 0 := Nat.choose_eq_zero_of_lt (by omega)
-    rw [hc, Nat.cast_zero, mul_zero, zero_mul]
-  have hpas : ∀ k : ℕ, (-1 : ℚ) ^ (k + 1) * (Nat.choose (n + 1) (k + 1) : ℚ) * f (k + 1) +
-      (-1 : ℚ) ^ k * (Nat.choose n k : ℚ) * f (k + 1) =
-      (-1 : ℚ) ^ (k + 1) * (Nat.choose n (k + 1) : ℚ) * f (k + 1) := by
-    intro k
-    have hcc : Nat.choose (n + 1) (k + 1) = Nat.choose n k + Nat.choose n (k + 1) := by
-      rw [Nat.choose_succ_succ]
-    have hccQ : ((Nat.choose (n + 1) (k + 1) : ℕ) : ℚ) =
-        ((Nat.choose n k : ℕ) : ℚ) + ((Nat.choose n (k + 1) : ℕ) : ℚ) := by
-      exact_mod_cast hcc
-    have hsign : (-1 : ℚ) ^ (k + 1) = -(-1 : ℚ) ^ k := by
-      rw [pow_succ]
-      ring
-    rw [hccQ, hsign]
-    ring
-  have eL : (∑ k ∈ Finset.range (n + 2), (-1 : ℚ) ^ k * (Nat.choose (n + 1) k : ℚ) * f k) =
-      (∑ k ∈ Finset.range (n + 1), (-1 : ℚ) ^ (k + 1) * (Nat.choose (n + 1) (k + 1) : ℚ) * f (k + 1)) + f 0 := by
-    conv_lhs => rw [Finset.sum_range_succ']
-    simp only [hfirst]
-  have eC : (∑ k ∈ Finset.range (n + 1), (-1 : ℚ) ^ (k + 1) * (Nat.choose (n + 1) (k + 1) : ℚ) * f (k + 1)) +
-      (∑ k ∈ Finset.range (n + 1), (-1 : ℚ) ^ k * (Nat.choose n k : ℚ) * f (k + 1)) =
-      ∑ k ∈ Finset.range (n + 1), (-1 : ℚ) ^ (k + 1) * (Nat.choose n (k + 1) : ℚ) * f (k + 1) := by
-    rw [← Finset.sum_add_distrib]
-    exact Finset.sum_congr rfl (fun k _ => hpas k)
-  have eM : (∑ k ∈ Finset.range (n + 1), (-1 : ℚ) ^ (k + 1) * (Nat.choose n (k + 1) : ℚ) * f (k + 1)) =
-      (∑ k ∈ Finset.range (n + 1), (-1 : ℚ) ^ k * (Nat.choose n k : ℚ) * f k) - f 0 := by
-    have e1 : (∑ k ∈ Finset.range (n + 2), (-1 : ℚ) ^ k * (Nat.choose n k : ℚ) * f k) =
-        (∑ k ∈ Finset.range (n + 1), (-1 : ℚ) ^ (k + 1) * (Nat.choose n (k + 1) : ℚ) * f (k + 1)) + f 0 := by
-      conv_lhs => rw [Finset.sum_range_succ']
-      simp only [hfirst]
-    have e2 : (∑ k ∈ Finset.range (n + 2), (-1 : ℚ) ^ k * (Nat.choose n k : ℚ) * f k) =
-        ∑ k ∈ Finset.range (n + 1), (-1 : ℚ) ^ k * (Nat.choose n k : ℚ) * f k := by
-      rw [Finset.sum_range_succ, hlast, add_zero]
-    linarith
-  linarith
+  rw [sub_eq_add_neg, ← Finset.sum_neg_distrib]
+  calc ∑ k ∈ Finset.range (n + 2), (-1 : ℚ) ^ k * (Nat.choose (n + 1) k : ℚ) * f k
+      = ∑ k ∈ Finset.range (n + 2), (Nat.choose (n + 1) k : ℚ) * ((-1 : ℚ) ^ k * f k) :=
+        Finset.sum_congr rfl fun k _ => by ring
+    _ = (∑ k ∈ Finset.range (n + 1), (Nat.choose n k : ℚ) * ((-1 : ℚ) ^ k * f k)) +
+        ∑ k ∈ Finset.range (n + 1), (Nat.choose n k : ℚ) * ((-1 : ℚ) ^ (k + 1) * f (k + 1)) :=
+        Finset.sum_choose_succ_mul (fun k _ => (-1 : ℚ) ^ k * f k) n
+    _ = (∑ k ∈ Finset.range (n + 1), (-1 : ℚ) ^ k * (Nat.choose n k : ℚ) * f k) +
+        ∑ k ∈ Finset.range (n + 1), -((-1 : ℚ) ^ k * (Nat.choose n k : ℚ) * f (k + 1)) := by
+        congr 1 <;> refine Finset.sum_congr rfl fun k _ => ?_
+        · ring
+        · rw [pow_succ]
+          ring
+
+/-- Pascal's rule turns an alternating binomial sum of row `n + 1` over `k < n + 2` into an
+alternating binomial sum of row `n` over `k < n + 1` of the differences `f k - f (k + 1)`. -/
+private theorem aux_pascal_diff (n : ℕ) (f : ℕ → ℚ) :
+    ∑ k ∈ Finset.range (n + 2), (-1 : ℚ) ^ k * (Nat.choose (n + 1) k : ℚ) * f k =
+      ∑ k ∈ Finset.range (n + 1), (-1 : ℚ) ^ k * (Nat.choose n k : ℚ) * (f k - f (k + 1)) := by
+  rw [aux_pascal_sum, ← Finset.sum_sub_distrib]
+  apply Finset.sum_congr rfl
+  intro k _
+  ring
 
 /-- Vanishing and evaluation of alternating binomial power sums. -/
 private theorem aux_pow_triple : ∀ n : ℕ,
@@ -133,42 +116,26 @@ private theorem aux_pow_triple : ∀ n : ℕ,
         ∑ i ∈ Finset.range j, (Nat.choose j i : ℚ) *
           ∑ k ∈ Finset.range (n + 1), (-1 : ℚ) ^ k * (Nat.choose n k : ℚ) * ((y - 1 - (k : ℚ)) ^ i) := by
       intro j y
-      calc (∑ k ∈ Finset.range (n + 2), (-1 : ℚ) ^ k * (Nat.choose (n + 1) k : ℚ) * (y - (k : ℚ)) ^ j)
-          = ((∑ k ∈ Finset.range (n + 1), (-1 : ℚ) ^ k * (Nat.choose n k : ℚ) * (y - (k : ℚ)) ^ j) -
-            ∑ k ∈ Finset.range (n + 1), (-1 : ℚ) ^ k * (Nat.choose n k : ℚ) * (y - (((k + 1 : ℕ)) : ℚ)) ^ j) :=
-            aux_pascal_sum n (fun k => (y - (k : ℚ)) ^ j)
-        _ = (∑ k ∈ Finset.range (n + 1), (-1 : ℚ) ^ k * (Nat.choose n k : ℚ) *
-            ((y - (k : ℚ)) ^ j - (y - (((k + 1 : ℕ)) : ℚ)) ^ j)) := by
-            rw [← Finset.sum_sub_distrib]
-            apply Finset.sum_congr rfl
-            intro k _
-            ring
-        _ = ∑ i ∈ Finset.range j, (Nat.choose j i : ℚ) *
-            ∑ k ∈ Finset.range (n + 1), (-1 : ℚ) ^ k * (Nat.choose n k : ℚ) * ((y - 1 - (k : ℚ)) ^ i) :=
-            expand j y
-    have hA' : ∀ j : ℕ, j < n + 1 → ∀ y : ℚ,
-        ∑ k ∈ Finset.range (n + 2), (-1 : ℚ) ^ k * (Nat.choose (n + 1) k : ℚ) * (y - (k : ℚ)) ^ j = 0 := by
-      intro j hj y
-      have hE := E' j y
-      rw [hE]
+      rw [← expand j y]
+      exact aux_pascal_diff n (fun k => (y - (k : ℚ)) ^ j)
+    have low : ∀ (m j : ℕ) (y : ℚ), j ≤ n →
+        ∑ i ∈ Finset.range j, (Nat.choose m i : ℚ) *
+          ∑ k ∈ Finset.range (n + 1), (-1 : ℚ) ^ k * (Nat.choose n k : ℚ) * ((y - 1 - (k : ℚ)) ^ i) =
+          0 := by
+      intro m j y hj
       apply Finset.sum_eq_zero
       intro i hi
       rw [Finset.mem_range] at hi
-      have hi2 : i < n := by omega
-      rw [hA i hi2 (y - 1), mul_zero]
+      rw [hA i (by omega) (y - 1), mul_zero]
+    have hA' : ∀ j : ℕ, j < n + 1 → ∀ y : ℚ,
+        ∑ k ∈ Finset.range (n + 2), (-1 : ℚ) ^ k * (Nat.choose (n + 1) k : ℚ) * (y - (k : ℚ)) ^ j = 0 := by
+      intro j hj y
+      rw [E' j y]
+      exact low j j y (by omega)
     have hB' : ∀ y : ℚ, ∑ k ∈ Finset.range (n + 2), (-1 : ℚ) ^ k * (Nat.choose (n + 1) k : ℚ) *
         (y - (k : ℚ)) ^ (n + 1) = (Nat.factorial (n + 1) : ℚ) := by
       intro y
-      have hE := E' (n + 1) y
-      rw [hE, Finset.sum_range_succ]
-      have h0 : (∑ i ∈ Finset.range n, (Nat.choose (n + 1) i : ℚ) *
-          ∑ k ∈ Finset.range (n + 1), (-1 : ℚ) ^ k * (Nat.choose n k : ℚ) * ((y - 1 - (k : ℚ)) ^ i)) = 0 := by
-        apply Finset.sum_eq_zero
-        intro i hi
-        rw [Finset.mem_range] at hi
-        have hi2 : i < n := by omega
-        rw [hA i hi2 (y - 1), mul_zero]
-      rw [h0, zero_add, hB (y - 1)]
+      rw [E' (n + 1) y, Finset.sum_range_succ, low (n + 1) n y le_rfl, zero_add, hB (y - 1)]
       have hcm := Nat.choose_mul_factorial_mul_factorial (show n ≤ n + 1 by omega)
       have hsub : n + 1 - n = 1 := by omega
       rw [hsub, Nat.factorial_one, mul_one] at hcm
@@ -176,16 +143,8 @@ private theorem aux_pow_triple : ∀ n : ℕ,
     have hC' : ∀ y : ℚ, ∑ k ∈ Finset.range (n + 2), (-1 : ℚ) ^ k * (Nat.choose (n + 1) k : ℚ) *
         (y - (k : ℚ)) ^ (n + 2) = (Nat.factorial (n + 2) : ℚ) * (y - ((n + 1 : ℕ) : ℚ) / 2) := by
       intro y
-      have hE := E' (n + 2) y
-      rw [hE, Finset.sum_range_succ, Finset.sum_range_succ]
-      have h0 : (∑ i ∈ Finset.range n, (Nat.choose (n + 2) i : ℚ) *
-          ∑ k ∈ Finset.range (n + 1), (-1 : ℚ) ^ k * (Nat.choose n k : ℚ) * ((y - 1 - (k : ℚ)) ^ i)) = 0 := by
-        apply Finset.sum_eq_zero
-        intro i hi
-        rw [Finset.mem_range] at hi
-        have hi2 : i < n := by omega
-        rw [hA i hi2 (y - 1), mul_zero]
-      rw [h0, zero_add, hB (y - 1), hC (y - 1)]
+      rw [E' (n + 2) y, Finset.sum_range_succ, Finset.sum_range_succ, low (n + 2) n y le_rfl,
+        zero_add, hB (y - 1), hC (y - 1)]
       have hI1 : ((Nat.choose (n + 2) n : ℕ) : ℚ) * (Nat.factorial n : ℚ) =
           (Nat.factorial (n + 2) : ℚ) / 2 := by
         have hcm := Nat.choose_mul_factorial_mul_factorial (show n ≤ n + 2 by omega)
@@ -233,19 +192,14 @@ private theorem aux_main_succ (n : ℕ) (x : ℚ) :
   have hstep := aux_bernoulli_step n x
   calc (∑ k ∈ Finset.range (n + 2), (-1 : ℚ) ^ k * (Nat.choose (n + 1) k : ℚ) *
         (Polynomial.bernoulli (n + 2)).eval (x - (k : ℚ)))
-      = ((∑ k ∈ Finset.range (n + 1), (-1 : ℚ) ^ k * (Nat.choose n k : ℚ) *
-          (Polynomial.bernoulli (n + 2)).eval (x - (k : ℚ))) -
-        ∑ k ∈ Finset.range (n + 1), (-1 : ℚ) ^ k * (Nat.choose n k : ℚ) *
-          (Polynomial.bernoulli (n + 2)).eval (x - (((k + 1 : ℕ)) : ℚ))) :=
-        aux_pascal_sum n (fun k => (Polynomial.bernoulli (n + 2)).eval (x - (k : ℚ)))
-    _ = (∑ k ∈ Finset.range (n + 1), (-1 : ℚ) ^ k * (Nat.choose n k : ℚ) *
+      = (∑ k ∈ Finset.range (n + 1), (-1 : ℚ) ^ k * (Nat.choose n k : ℚ) *
         ((Polynomial.bernoulli (n + 2)).eval (x - (k : ℚ)) -
           (Polynomial.bernoulli (n + 2)).eval (x - 1 - (k : ℚ)))) := by
-        rw [← Finset.sum_sub_distrib]
+        rw [aux_pascal_diff n (fun k => (Polynomial.bernoulli (n + 2)).eval (x - (k : ℚ)))]
         apply Finset.sum_congr rfl
         intro k _
         have hk : x - (((k + 1 : ℕ)) : ℚ) = x - 1 - (k : ℚ) := by push_cast; ring
-        rw [hk, mul_sub]
+        rw [hk]
     _ = ((n + 2 : ℕ) : ℚ) * ∑ k ∈ Finset.range (n + 1), (-1 : ℚ) ^ k * (Nat.choose n k : ℚ) *
         ((x - 1 - (k : ℚ)) ^ (n + 1)) := hstep
     _ = ((n + 2 : ℕ) : ℚ) * ((Nat.factorial (n + 1) : ℚ) * ((x - 1) - (n : ℚ) / 2)) := by

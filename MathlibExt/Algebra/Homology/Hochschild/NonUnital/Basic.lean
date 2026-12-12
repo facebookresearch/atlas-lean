@@ -61,7 +61,7 @@ for its unitization.
 A nonunital left representation l : A → End_k(M) gives the
 U(A)-module structure (λ,a)m = λm + l(a)m. -/
 abbrev leftModule (l : A →ₙₐ[k] Module.End k M) : Module (Unitization k A) M :=
-  Module.compHom M (unitizationLeft l).toRingHom
+  Module.compHom M (Unitization.lift l).toRingHom
 
 /-- Let k be commutative, A a nonunital associative ring with
 k-bilinear multiplication, and M a k-module. Write U(A) = k ⊕ A
@@ -72,28 +72,36 @@ abbrev rightModule (r : Aᵐᵒᵖ →ₙₐ[k] Module.End k M) :
     Module (Unitization k A)ᵐᵒᵖ M :=
   Module.compHom M (unitizationRight r).toRingHom
 
-theorem leftGroundComm (l : A →ₙₐ[k] Module.End k M) :
+/-- For the unitized left module structure leftModule l on M, the ground k-scalars commute with
+the Unitization k A action. -/
+theorem smulCommClass_leftModule (l : A →ₙₐ[k] Module.End k M) :
     letI := leftModule l
     SMulCommClass k (Unitization k A) M := by
   let := leftModule l
-  exact ⟨fun c a m => (unitizationLeft l a).map_smul c m |>.symm⟩
+  exact ⟨fun c a m => (Unitization.lift l a).map_smul c m |>.symm⟩
 
-theorem rightGroundComm (r : Aᵐᵒᵖ →ₙₐ[k] Module.End k M) :
+/-- For the unitized right module structure rightModule r on M, the ground k-scalars commute with
+the opposite Unitization k A action. -/
+theorem smulCommClass_rightModule (r : Aᵐᵒᵖ →ₙₐ[k] Module.End k M) :
     letI := rightModule r
     SMulCommClass k (Unitization k A)ᵐᵒᵖ M := by
   let := rightModule r
   exact ⟨fun c a m => (unitizationRight r a).map_smul c m |>.symm⟩
 
-theorem leftTower (l : A →ₙₐ[k] Module.End k M) :
+/-- The unitized left module structure from l makes the k action and Unitization k A action on M
+an associative scalar tower. -/
+theorem isScalarTower_leftModule (l : A →ₙₐ[k] Module.End k M) :
     letI := leftModule l
     IsScalarTower k (Unitization k A) M := by
   let := leftModule l
   refine ⟨fun c a m => ?_⟩
-  change unitizationLeft l (c • a) m = c • unitizationLeft l a m
+  change Unitization.lift l (c • a) m = c • Unitization.lift l a m
   rw [map_smul]
   rfl
 
-theorem rightTower (r : Aᵐᵒᵖ →ₙₐ[k] Module.End k M) :
+/-- The unitized right module structure from r makes the k action and the opposite Unitization k A
+action on M an associative scalar tower. -/
+theorem isScalarTower_rightModule (r : Aᵐᵒᵖ →ₙₐ[k] Module.End k M) :
     letI := rightModule r
     IsScalarTower k (Unitization k A)ᵐᵒᵖ M := by
   let := rightModule r
@@ -102,7 +110,10 @@ theorem rightTower (r : Aᵐᵒᵖ →ₙₐ[k] Module.End k M) :
   rw [map_smul]
   rfl
 
-theorem actionsComm (l : A →ₙₐ[k] Module.End k M)
+/-- If the nonunital left and right representations commute on M, the unitized leftModule l and
+rightModule r actions commute as well. -/
+theorem smulCommClass_leftModule_rightModule
+    (l : A →ₙₐ[k] Module.End k M)
     (r : Aᵐᵒᵖ →ₙₐ[k] Module.End k M)
     (h : ∀ a b m, l a (r b m) = r b (l a m)) :
     letI := leftModule l
@@ -138,12 +149,10 @@ def inclusion (n : ℕ) : chainLevel k A M n ⟶ unitizedLevel (k := k) (A := A)
   ModuleCat.ofHom (TensorProduct.map LinearMap.id
     (PiTensorProduct.map (fun _ : Fin n => Unitization.inrHom k k A)))
 
-/-- Let k be commutative, A a nonunital associative ring with
-k-bilinear multiplication, and M a k-module. Write U(A) = k ⊕ A
-for its unitization.
-The k-linear map C_n(U(A),M) → C_n(A,M) fixes M and applies
-p(λ,a) = a to every algebra factor. It is a retraction of the
-factorwise inclusion a ↦ (0,a). -/
+/-- Let k be commutative, A a nonunital associative k-algebra and M a k-module. From M ⊗[k]
+U(A)^⊗n to M ⊗[k] A^⊗n, this linear map applies the second-coordinate projection p(λ,a) = a to
+every algebra factor and keeps the coefficient. The separate theorem inclusion_retraction
+proves that it splits the factorwise inclusion. -/
 def retraction (n : ℕ) : unitizedLevel (k := k) (A := A) (M := M) n ⟶ chainLevel k A M n :=
   ModuleCat.ofHom (TensorProduct.map LinearMap.id
     (PiTensorProduct.map (fun _ : Fin n => Unitization.sndHom k k A)))
@@ -178,13 +187,13 @@ theorem inclusion_retraction (n : ℕ) :
   rw [inclusion_tprod, retraction_tprod]
   rfl
 
-omit [IsScalarTower k A A] [SMulCommClass k A A] in
-private theorem inclusion_injective (n : ℕ) :
-    Function.Injective (inclusion (k := k) (A := A) (M := M) n).hom := by
-  apply Function.LeftInverse.injective (g := (retraction n).hom)
-  intro x
-  exact LinearMap.congr_fun
-    (congrArg ModuleCat.Hom.hom (inclusion_retraction (k := k) (A := A) (M := M) n)) x
+private theorem unitization_lift_inr_apply
+    (l : A →ₙₐ[k] Module.End k M) (a : A) (m : M) :
+    Unitization.lift l (Unitization.inr a) m = l a m := by
+  have h := (Unitization.lift (R := k) (A := A) (C := Module.End k M)).symm_apply_apply l
+  have ha := congrArg (fun f : A →ₙₐ[k] Module.End k M => f a) h
+  change Unitization.lift l (Unitization.inr a) = l a at ha
+  exact congrArg (fun f : Module.End k M => f m) ha
 
 section Bar
 
@@ -203,13 +212,13 @@ Hochschild semisimplicial object with degree-n term
 M ⊗[k] U(A)^{⊗n}. -/
 @[implicit_reducible]
 def ambient : SemiSimplicialObject (ModuleCat.{max u v w} k) := by
-  letI := Module.compHom M (unitizationLeft l).toRingHom
+  letI := Module.compHom M (Unitization.lift l).toRingHom
   letI := Module.compHom M (unitizationRight r).toRingHom
-  letI := leftGroundComm l
-  letI := rightGroundComm r
-  letI := leftTower l
-  letI := rightTower r
-  letI := actionsComm l r h
+  letI := smulCommClass_leftModule l
+  letI := smulCommClass_rightModule r
+  letI := isScalarTower_leftModule l
+  letI := isScalarTower_rightModule r
+  letI := smulCommClass_leftModule_rightModule l r h
   let S := SemiSimplexCategory.toSimplexCategory.op ⋙
     ModuleCat.Algebra.Hochschild.coefficientBar k (Unitization k A) M
   let e (a : SemiSimplexCategoryᵒᵖ) : S.obj a ≅ unitizedLevel a.unop.len :=
@@ -230,11 +239,11 @@ private theorem ambient_face_first (n : ℕ) (m : M) (a : Fin (n + 1) → Unitiz
         PiTensorProduct.tprod k (ModuleCat.Algebra.Hochschild.hochschildDropFirst a) := by
   let := leftModule l
   let := rightModule r
-  let := leftGroundComm l
-  let := rightGroundComm r
-  let := leftTower l
-  let := rightTower r
-  let := actionsComm l r h
+  let := smulCommClass_leftModule l
+  let := smulCommClass_rightModule r
+  let := isScalarTower_leftModule l
+  let := isScalarTower_rightModule r
+  let := smulCommClass_leftModule_rightModule l r h
   change (ModuleCat.Algebra.Hochschild.face k (Unitization k A) M n 0).hom
     (m ⊗ₜ[k] PiTensorProduct.tprod k a) = _
   exact ModuleCat.Algebra.Hochschild.face_first_tprod k (Unitization k A) M n m a
@@ -246,11 +255,11 @@ private theorem ambient_face_inner (n : ℕ) (i : Fin n) (m : M)
         (ModuleCat.Algebra.Hochschild.hochschildMulAdjacent i a) := by
   let := leftModule l
   let := rightModule r
-  let := leftGroundComm l
-  let := rightGroundComm r
-  let := leftTower l
-  let := rightTower r
-  let := actionsComm l r h
+  let := smulCommClass_leftModule l
+  let := smulCommClass_rightModule r
+  let := isScalarTower_leftModule l
+  let := isScalarTower_rightModule r
+  let := smulCommClass_leftModule_rightModule l r h
   change (ModuleCat.Algebra.Hochschild.face k (Unitization k A) M n i.castSucc.succ).hom
     (m ⊗ₜ[k] PiTensorProduct.tprod k a) = _
   exact ModuleCat.Algebra.Hochschild.face_inner_tprod k (Unitization k A) M n i m a
@@ -258,29 +267,24 @@ private theorem ambient_face_inner (n : ℕ) (i : Fin n) (m : M)
 private theorem ambient_face_last (n : ℕ) (m : M) (a : Fin (n + 1) → Unitization k A) :
     ((ambient l r h).δ (Fin.last (n + 1))).hom
       (m ⊗ₜ[k] PiTensorProduct.tprod k a) =
-      unitizationLeft l (a (Fin.last n)) m ⊗ₜ[k]
+      Unitization.lift l (a (Fin.last n)) m ⊗ₜ[k]
         PiTensorProduct.tprod k (ModuleCat.Algebra.Hochschild.hochschildDropLast a) := by
   let := leftModule l
   let := rightModule r
-  let := leftGroundComm l
-  let := rightGroundComm r
-  let := leftTower l
-  let := rightTower r
-  let := actionsComm l r h
+  let := smulCommClass_leftModule l
+  let := smulCommClass_rightModule r
+  let := isScalarTower_leftModule l
+  let := isScalarTower_rightModule r
+  let := smulCommClass_leftModule_rightModule l r h
   change (ModuleCat.Algebra.Hochschild.face k (Unitization k A) M n (Fin.last (n + 1))).hom
     (m ⊗ₜ[k] PiTensorProduct.tprod k a) = _
   exact ModuleCat.Algebra.Hochschild.face_last_tprod k (Unitization k A) M n m a
 
-/-- Let k be commutative, A a nonunital associative ring with
-k-bilinear multiplication, and M a k-module. Write U(A) = k ⊕ A
-for its unitization.
-Let l : A → End_k(M) and r : Aᵐᵒᵖ → End_k(M) be nonunital
-k-algebra representations with commuting values:
-l(a)(r(b)m) = r(b)(l(a)m) for every a ∈ A, b ∈ Aᵐᵒᵖ and m ∈ M.
-The face δ_i : C_{n+1}(A,M) → C_n(A,M) is the restriction of
-the corresponding unitized face to the included tensor submodule.
-Its first face uses r(op a_1)m, its interior faces merge a_i a_{i+1},
-and its last face uses l(a_{n+1})m. -/
+/-- For commuting nonunital coefficient representations l and r, this composite is inclusion (n +
+1) ≫ (ambient l r h).δ i ≫ retraction n. The later generator lemmas face_first_tprod,
+face_inner_tprod and face_last_tprod compute its right-action, multiplication and left-action
+values. The subsequent commuting-square proof establishes face i ≫ inclusion n = inclusion (n
++ 1) ≫ ambient.δ i and hence the restriction property. -/
 @[implicit_reducible]
 def face (n : ℕ) (i : Fin (n + 2)) : chainLevel k A M (n + 1) ⟶ chainLevel k A M n :=
   inclusion (n + 1) ≫ (ambient l r h).δ i ≫ retraction n
@@ -320,7 +324,7 @@ theorem face_last_tprod (n : ℕ) (m : M) (a : Fin (n + 1) → A) :
         PiTensorProduct.tprod k (ModuleCat.Algebra.Hochschild.hochschildDropLast a) := by
   simp only [face, ModuleCat.hom_comp, LinearMap.comp_apply]
   rw [inclusion_tprod, ambient_face_last]
-  rw [unitizationLeft_inr]
+  rw [unitization_lift_inr_apply l (a (Fin.last n)) m]
   change (retraction n).hom
       (l (a (Fin.last n)) m ⊗ₜ[k]
         PiTensorProduct.tprod k (fun i => Unitization.inr (a i.castSucc))) = _
@@ -342,7 +346,7 @@ private theorem inclusion_face (n : ℕ) (i : Fin (n + 2)) :
     rfl
   · simp only [Fin.succ_last]
     rw [face_last_tprod, inclusion_tprod, inclusion_tprod, ambient_face_last,
-      unitizationLeft_inr]
+      unitization_lift_inr_apply l (a (Fin.last n)) m]
     rfl
   · rw [face_inner_tprod, inclusion_tprod, inclusion_tprod, ambient_face_inner]
     congr 2
@@ -471,16 +475,9 @@ theorem complex_d (n : ℕ) :
   rw [AlgebraicTopology.semiSimplicialAlternatingFaceMapComplex_obj_d]
   rfl
 
-/-- Let k be commutative, A a nonunital associative ring with
-k-bilinear multiplication, and M a k-module. Write U(A) = k ⊕ A
-for its unitization.
-Let l : A → End_k(M) and r : Aᵐᵒᵖ → End_k(M) be nonunital
-k-algebra representations with commuting values:
-l(a)(r(b)m) = r(b)(l(a)m) for every a ∈ A, b ∈ Aᵐᵒᵖ and m ∈ M.
-For m ∈ M and a : Fin 1 → A, the first boundary has value
-(r(op a_0)m − l(a_0)m) ⊗ tprod(empty).
-Under the empty-tensor identification C_0(A,M) ≃ M this is
-r(op a_0)m − l(a_0)m. -/
+/-- For commuting nonunital coefficient representations l and r, the degree-one boundary of m ⊗ a
+is (r(op(a₀))m) ⊗ tprod(empty) − (l(a₀)m) ⊗ tprod(empty). This equality is in M ⊗[k]
+TensorPower k 0 A; both displayed terms retain their empty tensor tail. -/
 theorem complex_d_one_tprod (m : M) (a : Fin 1 → A) :
     ((complex l r h).d 1 0).hom (m ⊗ₜ[k] PiTensorProduct.tprod k a) =
       r (MulOpposite.op (a 0)) m ⊗ₜ[k] PiTensorProduct.tprod k (fun _ : Fin 0 => a 0) -

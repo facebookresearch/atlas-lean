@@ -33,6 +33,8 @@ for every mean.
   (a corollary of `gammaMeasure_real_Ioi_natCast_add_one` in `GammaMoments`).
 * `poissonCDF_strictAntiOn`, `poissonCDF_lt_poissonCDF_succ`, `tendsto_poissonCDF_atTop`:
   monotonicity in the mean and in `k`, and the limit `0` as the mean grows.
+* `poissonMeasure_real_Ici`, `poissonMeasure_real_Ici_strictMono`: the upper tail
+  `P(K ≥ n) = 1 - ∑_{j < n} e^{-r} r^j / (j!)`, strictly increasing in the mean for `n ≥ 1`.
 * `garwoodUpper`: the bound `u_α(k) = sup {x ≥ 0 | α ≤ F_k(x)}`; `poissonCDF_garwoodUpper`
   (it solves `F_k(u) = α`), `le_garwoodUpper_iff`, `garwoodUpper_strictMono` (strictly
   increasing in `k`), `garwoodUpper_zero` (`u_α(0) = log (1 / α)`).
@@ -151,6 +153,43 @@ theorem poissonCDF_mono {x : ℝ} (hx : 0 ≤ x) : Monotone fun k => poissonCDF 
   exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_subset_range.mpr (by omega))
     fun i _ _ => by positivity
 
+/-- The upper tail of Mathlib's `poissonMeasure r` at `n`:
+`P(K ≥ n) = 1 - ∑_{j < n} e^{-r} r^j / (j!)`. It is `1` at `n = 0` and `1 - F_{n-1}(r)` for
+`n ≥ 1` (`poissonMeasure_real_Ici_succ`). -/
+theorem poissonMeasure_real_Ici (r : ℝ≥0) (n : ℕ) :
+    (poissonMeasure r).real (Set.Ici n) =
+      1 - ∑ j ∈ range n, exp (-(r : ℝ)) * (r : ℝ) ^ j / (j ! : ℝ) := by
+  have hset : Set.Ici n = ((range n : Finset ℕ) : Set ℕ)ᶜ := by
+    ext j
+    simp
+  rw [hset, probReal_compl_eq_one_sub (Finset.measurableSet _), ← sum_measureReal_singleton]
+  simp only [poissonMeasure_real_singleton]
+
+/-- `P(K ≥ k + 1) = 1 - F_k(r)` for `K ~ Poisson(r)`. -/
+theorem poissonMeasure_real_Ici_succ (r : ℝ≥0) (k : ℕ) :
+    (poissonMeasure r).real (Set.Ici (k + 1)) = 1 - poissonCDF r k := by
+  rw [poissonMeasure_real_Ici, poissonCDF]
+
+/-- For `n ≥ 1` the upper tail `P(K ≥ n)` of `K ~ Poisson(r)` is strictly increasing in the
+mean `r`. -/
+theorem poissonMeasure_real_Ici_strictMono {n : ℕ} (hn : n ≠ 0) :
+    StrictMono fun r : ℝ≥0 => (poissonMeasure r).real (Set.Ici n) := by
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn
+  intro r₁ r₂ h
+  simp only [poissonMeasure_real_Ici_succ]
+  have : poissonCDF r₂ k < poissonCDF r₁ k :=
+    poissonCDF_strictAntiOn k (mem_Ici.2 r₁.2) (mem_Ici.2 r₂.2) (NNReal.coe_lt_coe.2 h)
+  linarith
+
+/-- The upper tail `P(K ≥ n)` of `K ~ Poisson(r)` is monotone in the mean `r` (constant `1`
+at `n = 0`). -/
+theorem poissonMeasure_real_Ici_mono (n : ℕ) :
+    Monotone fun r : ℝ≥0 => (poissonMeasure r).real (Set.Ici n) := by
+  rcases eq_or_ne n 0 with rfl | hn
+  · intro r₁ r₂ _
+    simp
+  · exact (poissonMeasure_real_Ici_strictMono hn).monotone
+
 /-- For fixed `k`, `F_k(x) → 0` as the mean `x → ∞`. -/
 theorem tendsto_poissonCDF_atTop (k : ℕ) :
     Tendsto (fun x => poissonCDF x k) atTop (𝓝 0) := by
@@ -191,21 +230,18 @@ private theorem poissonCDF_root_exists (α : ℝ) (hα0 : 0 < α) (hα1 : α < 1
   rw [hu0, poissonCDF_zero_left] at hroot
   linarith
 
+/-- If `0 ≤ u` solves `F_k(u) = α`, then a nonnegative mean `x` satisfies
+`x ≤ u ↔ α ≤ F_k(x)`, since `F_k` is strictly decreasing on `[0, ∞)`. -/
+private theorem le_root_iff_le_poissonCDF {α u x : ℝ} {k : ℕ} (hu : 0 ≤ u) (hx : 0 ≤ x)
+    (hroot : poissonCDF u k = α) : x ≤ u ↔ α ≤ poissonCDF x k := by
+  rw [← hroot]
+  exact ((poissonCDF_strictAntiOn k).le_iff_ge hu hx).symm
+
 private theorem garwoodUpper_eq_root (α : ℝ) (k : ℕ) (u : ℝ) (hu : 0 ≤ u)
     (hroot : poissonCDF u k = α) : garwoodUpper α k = u := by
   have hs : {x : ℝ | 0 ≤ x ∧ α ≤ poissonCDF x k} = Set.Icc 0 u := by
     ext x
-    constructor
-    · intro hx
-      refine ⟨hx.1, ?_⟩
-      by_contra h
-      have hlt := poissonCDF_strictAntiOn k hu hx.1 (lt_of_not_ge h)
-      change poissonCDF x k < poissonCDF u k at hlt
-      rw [hroot] at hlt
-      exact (not_lt_of_ge hx.2) hlt
-    · intro hx
-      refine ⟨hx.1, ?_⟩
-      simpa only [hroot] using (poissonCDF_strictAntiOn k).antitoneOn hx.1 hu hx.2
+    exact and_congr_right fun hx => (le_root_iff_le_poissonCDF hu hx hroot).symm
   rw [garwoodUpper, hs, csSup_Icc hu]
 
 /-- The bound is positive for `0 < α < 1`. -/
@@ -225,18 +261,8 @@ theorem poissonCDF_garwoodUpper {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (k : 
 /-- A nonnegative mean lies below the bound iff it is not rejected: `x ≤ u_α(k) ↔ α ≤ F_k(x)`.
 -/
 theorem le_garwoodUpper_iff {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (k : ℕ) {x : ℝ}
-    (hx : 0 ≤ x) : x ≤ garwoodUpper α k ↔ α ≤ poissonCDF x k := by
-  have hu := (garwoodUpper_pos hα0 hα1 k).le
-  have hr := poissonCDF_garwoodUpper hα0 hα1 k
-  constructor
-  · intro h
-    simpa only [hr] using (poissonCDF_strictAntiOn k).antitoneOn hx hu h
-  · intro h
-    by_contra hle
-    have hlt := poissonCDF_strictAntiOn k hu hx (lt_of_not_ge hle)
-    change poissonCDF x k < poissonCDF (garwoodUpper α k) k at hlt
-    rw [hr] at hlt
-    exact (not_lt_of_ge h) hlt
+    (hx : 0 ≤ x) : x ≤ garwoodUpper α k ↔ α ≤ poissonCDF x k :=
+  le_root_iff_le_poissonCDF (garwoodUpper_pos hα0 hα1 k).le hx (poissonCDF_garwoodUpper hα0 hα1 k)
 
 /-- The bound is strictly increasing in the observed count. -/
 theorem garwoodUpper_strictMono {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1) :
@@ -313,3 +339,16 @@ theorem garwoodUpper_coverage (r : ℝ≥0) {α : ℝ} (hα0 : 0 < α) (hα1 : �
   linarith
 
 end ProbabilityTheory
+
+namespace WantedExt.Biology.CompositeMotifSigWanted
+
+open ProbabilityTheory
+open scoped NNReal
+
+/-- The inclusive Poisson upper tail `P(X ≥ k)` for mean `r`.
+At `k = 0` it is one; at `k + 1` it is `1 - poissonCDF r k`. -/
+noncomputable def poissonTailProbability (r : ℝ≥0) : ℕ → ℝ
+  | 0 => 1
+  | k + 1 => 1 - poissonCDF r k
+
+end WantedExt.Biology.CompositeMotifSigWanted
