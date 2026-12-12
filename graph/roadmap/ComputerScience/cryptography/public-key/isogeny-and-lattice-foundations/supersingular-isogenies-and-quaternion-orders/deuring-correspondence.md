@@ -1,6 +1,6 @@
 # The Deuring correspondence between supersingular curves and maximal orders
 
-For every supersingular elliptic curve $E/\overline{\mathbb{F}}_p$, the endomorphism ring $\mathrm{End}(E)$ is isomorphic to a maximal order in $B_{p,\infty}$. The map $E\mapsto\mathrm{End}(E)$ induces a bijection between supersingular $j$-invariants up to Galois conjugation $j\mapsto j^{p}$ and isomorphism classes (types) of maximal orders in $B_{p,\infty}$. Moreover, fixing $E_0$ with $\mathcal{O}_0=\mathrm{End}(E_0)$, each separable isogeny $\varphi:E_0\to E$ corresponds to the left $\mathcal{O}_0$-ideal $I_\varphi=\{\alpha\in\mathcal{O}_0:\alpha(\ker\varphi)=0\}$, with $\mathrm{nrd}(I_\varphi)=\deg\varphi$ and $\mathcal{O}_R(I_\varphi)\cong\mathrm{End}(E)$; conversely $\ker\varphi_I=\bigcap_{\alpha\in I}\ker\alpha$. Equivalent ideals correspond to isogenies with isomorphic codomains, and composition corresponds to ideal multiplication.
+For every supersingular elliptic curve $E/\overline{\mathbb{F}}_p$, the endomorphism ring $\mathrm{End}(E)$ is isomorphic to a [maximal order](../../../../../Algebra/not-yet-classified/order/is-maximal-order.md) in $B_{p,\infty}$. The map $E\mapsto\mathrm{End}(E)$ induces a bijection between supersingular $j$-invariants up to Galois conjugation $j\mapsto j^{p}$ and isomorphism classes (types) of maximal orders in $B_{p,\infty}$. Moreover, fixing $E_0$ with $\mathcal{O}_0=\mathrm{End}(E_0)$, each separable isogeny $\varphi:E_0\to E$ corresponds to the [left $\mathcal{O}_0$-ideal](is-left-ideal.md) $I_\varphi=\{\alpha\in\mathcal{O}_0:\alpha(\ker\varphi)=0\}$, with [reduced norm](norm-and-equivalence-of-left-ideals.md) $\mathrm{nrd}(I_\varphi)=\deg\varphi$ and [right order](right-order.md) $\mathcal{O}_R(I_\varphi)\cong\mathrm{End}(E)$; conversely $\ker\varphi_I=\bigcap_{\alpha\in I}\ker\alpha$. [Equivalent](norm-and-equivalence-of-left-ideals.md) ideals correspond to isogenies with isomorphic codomains, and composition corresponds to ideal multiplication.
 
 ## Proof sketch
 
@@ -10,6 +10,10 @@ Deuring showed that endomorphism rings of supersingular curves are maximal order
 
 - [Supersingular elliptic curves and isogenies](supersingular-curves.md)
 - [The quaternion algebra ramified at p and infinity and its maximal orders](quaternion-algebra-bp.md)
+- [Is Maximal Order](../../../../../Algebra/not-yet-classified/order/is-maximal-order.md)
+- [Is Left Ideal](is-left-ideal.md)
+- [Right Order](right-order.md)
+- [Reduced norm and equivalence of left ideals of a maximal order](norm-and-equivalence-of-left-ideals.md)
 
 ## Sources
 
