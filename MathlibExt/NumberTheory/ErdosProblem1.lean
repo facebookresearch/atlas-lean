@@ -2368,30 +2368,13 @@ theorem exists_gadget_minor {ι : Type*} [Fintype ι] [DecidableEq ι]
   have hr : 0 < r := by dsimp [r]; omega
   have hcardeq : Fintype.card ι = r + 1 := by dsimp [r]; omega
   let f : ι ≃ Fin (r + 1) := Fintype.equivFinOfCardEq hcardeq
-  let e : Fin (r + 1) ≃ ι := (Equiv.swap (Fin.last r) (f G.anchor)).trans f.symm
-  have he : e (Fin.last r) = G.anchor := by simp [e]
-  let H := G.H.submatrix e e
-  have hdet : H.det = G.H.det := Matrix.det_submatrix_equiv_self e G.H
-  have hsum (x : Fin (r + 1) → ℚ) :
-      ∑ i, (H *ᵥ x) i = G.height * x (Fin.last r) := by
-    dsimp only [H]
-    rw [Matrix.submatrix_mulVec_equiv]
-    change (∑ i, (G.H *ᵥ (x ∘ e.symm)) (e i)) = _
-    rw [e.sum_comp, G.sum_mulVec, Function.comp_apply, ← he, e.symm_apply_apply]
-  have hadm (z : Fin (r + 1) → ℤ)
-      (hz : ∀ i, |(H *ᵥ (fun j => (z j : ℚ))) i| < 1) : z = 0 := by
-    have hzero := G.admissible (z ∘ e.symm) (by
-      intro i
-      have hi := hz (e.symm i)
-      dsimp only [H] at hi
-      rw [Matrix.submatrix_mulVec_equiv] at hi
-      rw [Function.comp_apply, e.apply_symm_apply] at hi
-      exact hi)
-    funext i
-    simpa using congrFun hzero (e i)
-  refine ⟨r, hr, H.submatrix Fin.castSucc Fin.castSucc, ?_⟩
-  simpa only [hdet] using
-    gadget_minor_of_sum_mulVec H G.height G.height_pos (hdet.symm ▸ G.det_pos) hsum hadm
+  let e : ι ≃ Fin (r + 1) := f.trans (Equiv.swap (f G.anchor) (Fin.last r))
+  let G' := G.reindex e
+  have hanchor : G'.anchor = Fin.last r := by simp [G', e, CubeGadget.reindex_anchor]
+  refine ⟨r, hr, G'.H.submatrix Fin.castSucc Fin.castSucc, ?_⟩
+  rw [← G.reindex_det e, ← G.reindex_height e]
+  exact gadget_minor_of_sum_mulVec G'.H G'.height G'.height_pos G'.det_pos
+    (by simpa only [hanchor] using G'.sum_mulVec) G'.admissible
 
 /- # Contradiction to a uniform distinct-subset-sums bound -/
 

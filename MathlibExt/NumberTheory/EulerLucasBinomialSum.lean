@@ -272,6 +272,19 @@ theorem sum_eulerSec_lucas (m : ℕ) :
   rw [show (1 / 2 : ℝ) + 1 / 2 = 1 by norm_num, one_pow, mul_one] at h
   simpa only [one_pow, one_mul] using h
 
+/-- For every natural number $m$ and real number $s$, $2(s\sqrt{5}/2 + 1/2)^m = \sum_{n=0}^{m}
+\sum_{k=0}^{n} s^{m-n} (\sqrt{5}/2)^{k+m-n} \binom{n}{k} \binom{m}{n} E_k L_{n-k}$, where $E_k$
+are the Euler (secant) numbers and $L_j$ the Lucas numbers. -/
+private theorem two_mul_signed_sqrt_five_half_add_half_pow (m : ℕ) (s : ℝ) :
+    2 * (s * (Real.sqrt 5 / 2) + 1 / 2) ^ m =
+      ∑ n ∈ range (m + 1), ∑ k ∈ range (n + 1),
+        s ^ (m - n) * (Real.sqrt 5 / 2) ^ (k + m - n) * (n.choose k : ℝ) * (m.choose n : ℝ) *
+          (eulerSecNumber k : ℝ) * (lucasNumber (n - k) : ℝ) := by
+  rw [add_half_pow_eq_sum, ← mul_assoc, show (2 : ℝ) * (1 / 2) = 1 by norm_num, one_mul]
+  refine sum_congr rfl fun n hn ↦ sum_congr rfl fun k _ ↦ ?_
+  rw [Nat.add_sub_assoc (mem_range_succ_iff.mp hn), pow_add, mul_pow]
+  ring
+
 /-- **Powers of the conjugate golden ratio from Euler and Lucas numbers.** Let
 $\beta = (1 - \sqrt{5})/2$, let $L_n$ be the Lucas numbers, and let $E_k$ be the Euler (secant)
 numbers, given by $2/(e^t + e^{-t}) = \sum_{k \ge 0} E_k t^k / k!$. For every natural number $m$,
@@ -287,18 +300,8 @@ theorem sum_eulerSec_lucas_eq_two_fibBeta_pow (m : ℕ) :
           (Nat.choose n k : ℝ) * (Nat.choose m n : ℝ) *
           (eulerSecNumber k : ℝ) * (lucasNumber (n - k) : ℝ) =
       2 * fibBeta ^ m := by
-  have hβ : -(Real.sqrt 5 / 2) + 1 / 2 = fibBeta := by
-    rw [fibBeta_eq_goldenConj, Real.goldenConj]
-    ring
-  calc
-    _ = 2 * (-(Real.sqrt 5 / 2) + 1 / 2) ^ m := by
-      rw [add_half_pow_eq_sum, ← mul_assoc, show (2 : ℝ) * (1 / 2) = 1 by norm_num, one_mul]
-      refine sum_congr rfl fun n hn ↦ sum_congr rfl fun k _ ↦ ?_
-      have hnm := mem_range_succ_iff.mp hn
-      rw [show k + m - n = k + (m - n) by omega, pow_add,
-        neg_eq_neg_one_mul (Real.sqrt 5 / 2), mul_pow]
-      ring
-    _ = _ := by rw [hβ]
+  rw [← two_mul_signed_sqrt_five_half_add_half_pow, fibBeta_eq_goldenConj, Real.goldenConj]
+  ring
 
 /-- **Powers of the golden ratio from Euler and Lucas numbers.** Let $\alpha = (1 + \sqrt{5})/2$,
 let $L_n$ be the Lucas numbers, and let $E_k$ be the Euler (secant) numbers, given by
@@ -315,15 +318,9 @@ theorem sum_eulerSec_lucas_eq_two_fibAlpha_pow (m : ℕ) :
           (Nat.choose n k : ℝ) * (Nat.choose m n : ℝ) *
           (eulerSecNumber k : ℝ) * (lucasNumber (n - k) : ℝ) =
       2 * fibAlpha ^ m := by
-  have h := add_half_pow_eq_sum m (Real.sqrt 5 / 2)
   have hα : Real.sqrt 5 / 2 + 1 / 2 = fibAlpha := by
     rw [fibAlpha_eq_goldenRatio, Real.goldenRatio]
     ring
-  rw [hα] at h
-  rw [h, ← mul_assoc, show (2 : ℝ) * (1 / 2) = 1 by norm_num, one_mul]
-  refine sum_congr rfl fun n hn ↦ sum_congr rfl fun k _ ↦ ?_
-  have hnm := mem_range_succ_iff.mp hn
-  rw [show k + m - n = k + (m - n) by omega, pow_add]
-  ring
+  simpa only [one_pow, one_mul, hα] using (two_mul_signed_sqrt_five_half_add_half_pow m 1).symm
 
 end MathlibExt.NumberTheory.FiniteSumsFibLucasWanted
