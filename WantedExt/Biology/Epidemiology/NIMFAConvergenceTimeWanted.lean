@@ -24,7 +24,7 @@ effective infection rate is `τ = β / δ`: each node `i` carries an infection p
 `vᵢ(t)` with `vᵢ' = -vᵢ + τ (1 - vᵢ) ∑ⱼ aᵢⱼ vⱼ`, that is the network Levins model
 `LevinsNetwork.IsSolution (τ • A) (fun _ => 1)` for the adjacency matrix `A`.
 
-This module records the lemmas of Persoons, Sensi, Prasse and Van Mieghem on the *upper-transition
+This module records the results of Persoons, Sensi, Prasse and Van Mieghem on the *upper-transition
 time* `T̄(r)`, the first time at which every NIMFA process whose initial infection probabilities
 all lie in `[r, 1]` has prevalence within `r` of the steady-state prevalence `ySteady`:
 
@@ -33,7 +33,9 @@ all lie in `[r, 1]` has prevalence within `r` of the steady-state prevalence `yS
 * above the threshold, starts close to the disease-free state keep the prevalence far from `ySteady`
   for an arbitrarily long time, so no bound on the convergence time holds uniformly in the start;
 * on a regular graph at the threshold the prevalence from the all-infected start is
-  `1 / (1 + t)`, and on a complete graph at the threshold `T̄(r) = (1 - r) / r`.
+  `1 / (1 + t)`; on a complete graph at the threshold `T̄(r) = (1 - r) / r`, an equality the source
+  does not state (it follows from the source's Lemma 8 and monotonicity of NIMFA in the initial
+  infection probabilities; the source gives only `T̄(r) ≤ (1 - r) / r`).
 
 Source: R. Persoons, M. Sensi, B. Prasse and P. Van Mieghem, "Transition from time-variant to
 static networks: Timescale separation in N-intertwined mean-field approximation of
@@ -48,7 +50,7 @@ namespace WantedExt.Biology.Epidemiology.NIMFAConvergenceTimeWanted
 
 open Filter Topology Set MathlibExt.Biology.Ecology
 
-variable {V : Type*} [Fintype V] [DecidableEq V]
+variable {V : Type*} [Fintype V]
 
 open Classical in
 /-- `v` is a NIMFA SIS solution on the graph `G` with effective infection rate `τ` (recovery
@@ -92,7 +94,7 @@ Let `G` be a finite graph, `τ > 0` an effective infection rate below the epidem
 `R₀ = τ λ₁(A) < 1`, and `0 < r < 1` an accuracy tolerance. For a NIMFA process `v` with initial
 infection probabilities in `[0, 1]` and the NIMFA process `w` started from the all-ones vector,
 for every `t ≥ 0` the prevalence satisfies `y(t; v) ≤ y(t; w) ≤ exp ((R₀ - 1) t)`. Consequently the
-upper-transition time `T̄(r)` toward the steady-state prevalence `0` exists and is at most
+upper-transition time `T̄(r)` toward the steady-state prevalence `0` is finite and at most
 `log (1 / r) / (1 - R₀)`: the set `accurateTimes G τ 0 r` is nonempty and its infimum is at most
 this bound. -/
 theorem_wanted nimfa_decay_below_threshold (G : SimpleGraph V) (τ : ℝ) (hτ : 0 < τ)
@@ -110,8 +112,10 @@ epidemic threshold, `R₀ = τ λ₁(A) > 1`. Let `ySteady` be the steady-state 
 limit of the prevalence of every NIMFA process whose initial infection probabilities all lie in
 `(0, 1]`. For every time horizon `horizon` and every accuracy tolerance `r` with
 `0 < r < ySteady`, there is a start `ε • u`, with `0 < ε ≤ 1` and `u` the all-ones vector, for
-which the prevalence stays more than `r` away from `ySteady` at every time `t ∈ [0, horizon]`. -/
-theorem_wanted nimfa_slow_start_above_threshold (G : SimpleGraph V) (τ : ℝ) (hτ : 0 < τ)
+which the prevalence stays more than `r` away from `ySteady` at every time `t ∈ [0, horizon]`.
+The hypotheses `hR` and `hySteady` state the source's setting and give `ySteady` its meaning;
+the conclusion needs only `r < ySteady` and `τ > 0`, which follows from `hR`. -/
+theorem_wanted nimfa_slow_start_above_threshold (G : SimpleGraph V) (τ : ℝ)
     (hR : 1 < basicReproductionNumber G τ) (ySteady : ℝ)
     (hySteady : ∀ v : ℝ → V → ℝ, IsNimfaSolution G τ v → (∀ i, v 0 i ∈ Ioc (0 : ℝ) 1) →
       Tendsto (prevalence v) atTop (𝓝 ySteady))
@@ -123,21 +127,22 @@ open Classical in
 /-- **Prevalence on a regular graph at the epidemic threshold** (Persoons–Sensi–Prasse–Van
 Mieghem, Lemma 8 of the appendix). Let `G` be a `d`-regular graph with `d ≥ 1` on a nonempty
 finite vertex set, so that its NIMFA epidemic threshold is `1 / d`, and let `τ = 1 / d`. Then the
-NIMFA process started from the all-ones vector has the same infection probability at every node,
-and its prevalence is `y(t) = 1 / (1 + t)` for every `t ≥ 0`. -/
+NIMFA process started from the all-ones vector has the same infection probability `1 / (1 + t)`
+at every node, and its prevalence is `y(t) = 1 / (1 + t)`, for every `t ≥ 0`. -/
 theorem_wanted nimfa_prevalence_regular_graph_at_threshold [Nonempty V] (G : SimpleGraph V)
     (d : ℕ) (hd : 1 ≤ d) (hG : G.IsRegularOfDegree d) (τ : ℝ) (hτ : τ = 1 / d)
     (v : ℝ → V → ℝ) (hv : IsNimfaSolution G τ v) (h0 : ∀ i, v 0 i = 1) :
-    ∀ t, 0 ≤ t → ∀ i, v t i = 1 / (1 + t)
+    ∀ t, 0 ≤ t → (∀ i, v t i = 1 / (1 + t)) ∧ prevalence v t = 1 / (1 + t)
 
 /-- **Upper-transition time of the complete graph at the epidemic threshold** (Persoons–Sensi–
 Prasse–Van Mieghem). Let `G` be the complete graph on `N ≥ 2` nodes, with NIMFA epidemic threshold
 `1 / (N - 1)`, let `τ = 1 / (N - 1)`, so `R₀ = 1`, and let `0 < r < 1`. With steady-state
 prevalence `0`, the upper-transition time is finite: `(1 - r) / r` is the least time in
-`accurateTimes G τ 0 r`, so that `T̄(r) = (1 - r) / r`. The source's Lemma 8 gives the
-prevalence `1 / (1 + t)` from the all-ones start and its Eq. (11) only an upper bound
-`T̄(r) ≤ (1 - r) / r`, resting on a conjecture; the equality here is derived from Lemma 8 and the
-monotonicity of NIMFA in the initial infection probabilities, which the source does not prove. -/
+`accurateTimes G τ 0 r`, so that `T̄(r) = (1 - r) / r`. The source does not prove this equality.
+Its Lemma 8 gives the prevalence `1 / (1 + t)` from the all-ones start, and its Eq. (11), derived
+for every graph from its Conjectures 1 and 2, gives only `T̄(r) ≤ (1 - r) / r`. The equality here
+follows from Lemma 8 and the monotonicity of NIMFA in the initial infection probabilities (the
+source's Theorem 1, which it quotes from the literature without proof). -/
 theorem_wanted nimfa_upperTransitionTime_complete_graph (hN : 2 ≤ Fintype.card V)
     (τ : ℝ) (hτ : τ = 1 / ((Fintype.card V : ℝ) - 1)) (r : ℝ) (hr₀ : 0 < r) (hr₁ : r < 1) :
     IsLeast (accurateTimes (⊤ : SimpleGraph V) τ 0 r) ((1 - r) / r) ∧
