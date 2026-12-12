@@ -62,6 +62,51 @@ variable (G : SimpleGraph V) [DecidableRel G.Adj]
 
 /-! ## A. Pair counts -/
 
+/-- Splitting the copies into `S` and `univ \ S` with `∂S = A ∆ B` and `∂(univ \ S) = B`: the
+number of such `S` is `#{K : ∂K = A ∆ B}` if `∂univ = A`, and `0` otherwise. -/
+private lemma gcr_pairCount (m : ↥G.edgeFinset → ℕ) (A B : Finset V) :
+    (∑ S : Finset (Copy G m),
+        (if RandomCurrent.sources (endsM G m) S = A ∆ B then (1 : ℝ) else 0)
+          * (if RandomCurrent.sources (endsM G m) (univ \ S) = B then 1 else 0))
+      = (if RandomCurrent.sources (endsM G m) univ = A then (1 : ℝ) else 0)
+        * (#((univ : Finset (Copy G m)).powerset.filter
+            (fun K => RandomCurrent.sources (endsM G m) K = A ∆ B)) : ℝ) := by
+  classical
+  have hcompl : ∀ S : Finset (Copy G m),
+      (RandomCurrent.sources (endsM G m) (univ \ S) = B)
+        ↔ (RandomCurrent.sources (endsM G m) S
+              = RandomCurrent.sources (endsM G m) univ ∆ B) := by
+    intro S
+    rw [show (univ \ S) = (univ : Finset (Copy G m)) ∆ S from by
+      ext i; simp only [mem_sdiff, Finset.mem_symmDiff, mem_univ, true_and]; tauto,
+      RandomCurrent.sources_symmDiff]
+    constructor
+    · intro h
+      rw [← h, symmDiff_symmDiff_cancel_left]
+    · intro h
+      rw [h, symmDiff_symmDiff_cancel_left]
+  by_cases hAm : RandomCurrent.sources (endsM G m) univ = A
+  · rw [ite_eq_left hAm, one_mul]
+    have hstep : ∀ S : Finset (Copy G m),
+        (if RandomCurrent.sources (endsM G m) S = A ∆ B then (1 : ℝ) else 0)
+            * (if RandomCurrent.sources (endsM G m) (univ \ S) = B then 1 else 0)
+          = (if RandomCurrent.sources (endsM G m) S = A ∆ B then (1 : ℝ) else 0) := by
+      intro S
+      by_cases h : RandomCurrent.sources (endsM G m) S = A ∆ B
+      · rw [ite_eq_left h, ite_eq_left ((hcompl S).mpr (by rw [h, hAm])), one_mul]
+      · rw [ite_eq_right h, zero_mul]
+    simp_rw [hstep]
+    rw [Finset.sum_boole]; congr 2
+  · rw [ite_eq_right hAm, zero_mul]
+    refine Finset.sum_eq_zero (fun S _ => ?_)
+    by_cases hSA : RandomCurrent.sources (endsM G m) S = A ∆ B
+    · have hne : RandomCurrent.sources (endsM G m) (univ \ S) ≠ B := by
+        rw [Ne, hcompl S, hSA]
+        intro h
+        exact hAm (symmDiff_left_inj.mp h).symm
+      rw [ite_eq_right hne, mul_zero]
+    · rw [ite_eq_right hSA, zero_mul]
+
 lemma gcr_pairCount_empty (m : ↥G.edgeFinset → ℕ) (A : Finset V) :
     (∑ S : Finset (Copy G m),
         (if RandomCurrent.sources (endsM G m) S = A then (1 : ℝ) else 0)
@@ -69,39 +114,7 @@ lemma gcr_pairCount_empty (m : ↥G.edgeFinset → ℕ) (A : Finset V) :
       = (if RandomCurrent.sources (endsM G m) univ = A then (1 : ℝ) else 0)
         * (#((univ : Finset (Copy G m)).powerset.filter
             (fun K => RandomCurrent.sources (endsM G m) K = A)) : ℝ) := by
-  classical
-  have hcompl : ∀ S : Finset (Copy G m),
-      (RandomCurrent.sources (endsM G m) (univ \ S) = (∅ : Finset V))
-        ↔ (RandomCurrent.sources (endsM G m) S = RandomCurrent.sources (endsM G m) univ) := by
-    intro S
-    rw [show (univ \ S) = (univ : Finset (Copy G m)) ∆ S from by
-      ext i; simp only [mem_sdiff, Finset.mem_symmDiff, mem_univ, true_and]; tauto,
-      RandomCurrent.sources_symmDiff]
-    constructor
-    · intro h
-      have := symmDiff_eq_bot.mp (by rw [← Finset.bot_eq_empty] at h; exact h)
-      exact this.symm
-    · intro h; rw [h, symmDiff_self, Finset.bot_eq_empty]
-  by_cases hAm : RandomCurrent.sources (endsM G m) univ = A
-  · rw [ite_eq_left hAm, one_mul]
-    have hstep : ∀ S : Finset (Copy G m),
-        (if RandomCurrent.sources (endsM G m) S = A then (1 : ℝ) else 0)
-            * (if RandomCurrent.sources (endsM G m) (univ \ S) = (∅ : Finset V) then 1 else 0)
-          = (if RandomCurrent.sources (endsM G m) S = A then (1 : ℝ) else 0) := by
-      intro S
-      by_cases h : RandomCurrent.sources (endsM G m) S = A
-      · rw [ite_eq_left h, ite_eq_left ((hcompl S).mpr (by rw [h, hAm])), one_mul]
-      · rw [ite_eq_right h, zero_mul]
-    simp_rw [hstep]
-    rw [Finset.sum_boole]; congr 2
-  · rw [ite_eq_right hAm, zero_mul]
-    refine Finset.sum_eq_zero (fun S _ => ?_)
-    by_cases hSA : RandomCurrent.sources (endsM G m) S = A
-    · have hne : RandomCurrent.sources (endsM G m) (univ \ S) ≠ (∅ : Finset V) := by
-        rw [Ne, hcompl S]
-        intro h; exact hAm (by rw [← hSA, h])
-      rw [ite_eq_right hne, mul_zero]
-    · rw [ite_eq_right hSA, zero_mul]
+  simpa only [← Finset.bot_eq_empty, symmDiff_bot] using gcr_pairCount G m A ∅
 
 lemma gcr_pairCount_pair (m : ↥G.edgeFinset → ℕ) (A : Finset V) (u v : V) :
     (∑ S : Finset (Copy G m),
@@ -109,48 +122,8 @@ lemma gcr_pairCount_pair (m : ↥G.edgeFinset → ℕ) (A : Finset V) (u v : V) 
           * (if RandomCurrent.sources (endsM G m) (univ \ S) = ({u, v} : Finset V) then 1 else 0))
       = (if RandomCurrent.sources (endsM G m) univ = A then (1 : ℝ) else 0)
         * (#((univ : Finset (Copy G m)).powerset.filter
-            (fun K => RandomCurrent.sources (endsM G m) K = A ∆ {u, v})) : ℝ) := by
-  classical
-  have hcompl : ∀ S : Finset (Copy G m),
-      (RandomCurrent.sources (endsM G m) (univ \ S) = ({u, v} : Finset V))
-        ↔ (RandomCurrent.sources (endsM G m) S
-              = RandomCurrent.sources (endsM G m) univ ∆ {u, v}) := by
-    intro S
-    rw [show (univ \ S) = (univ : Finset (Copy G m)) ∆ S from by
-      ext i; simp only [mem_sdiff, Finset.mem_symmDiff, mem_univ, true_and]; tauto,
-      RandomCurrent.sources_symmDiff]
-    constructor
-    · intro h
-      have := congrArg (fun X => RandomCurrent.sources (endsM G m) univ ∆ X) h
-      rw [← symmDiff_assoc, symmDiff_self, bot_symmDiff] at this
-      exact this
-    · intro h
-      rw [h, ← symmDiff_assoc, symmDiff_self, bot_symmDiff]
-  by_cases hAm : RandomCurrent.sources (endsM G m) univ = A
-  · rw [ite_eq_left hAm, one_mul]
-    have hstep : ∀ S : Finset (Copy G m),
-        (if RandomCurrent.sources (endsM G m) S = A ∆ {u, v} then (1 : ℝ) else 0)
-            * (if RandomCurrent.sources (endsM G m) (univ \ S) = ({u, v} : Finset V) then 1 else 0)
-          = (if RandomCurrent.sources (endsM G m) S = A ∆ {u, v} then (1 : ℝ) else 0) := by
-      intro S
-      by_cases h : RandomCurrent.sources (endsM G m) S = A ∆ {u, v}
-      · rw [ite_eq_left h, ite_eq_left ((hcompl S).mpr (by rw [h, hAm])), one_mul]
-      · rw [ite_eq_right h, zero_mul]
-    simp_rw [hstep]
-    rw [Finset.sum_boole]; congr 2
-  · rw [ite_eq_right hAm, zero_mul]
-    refine Finset.sum_eq_zero (fun S _ => ?_)
-    by_cases hSA : RandomCurrent.sources (endsM G m) S = A ∆ {u, v}
-    · have hne : RandomCurrent.sources (endsM G m) (univ \ S) ≠ ({u, v} : Finset V) := by
-        rw [Ne, hcompl S]
-        intro h
-        rw [hSA] at h
-        have : A = RandomCurrent.sources (endsM G m) univ := by
-          have h2 := congrArg (fun X => X ∆ ({u, v} : Finset V)) h
-          rwa [symmDiff_symmDiff_cancel_right, symmDiff_symmDiff_cancel_right] at h2
-        exact hAm this.symm
-      rw [ite_eq_right hne, mul_zero]
-    · rw [ite_eq_right hSA, zero_mul]
+            (fun K => RandomCurrent.sources (endsM G m) K = A ∆ {u, v})) : ℝ) :=
+  gcr_pairCount G m A {u, v}
 
 open Classical in
 lemma gcr_pairCount_disconn (m : ↥G.edgeFinset → ℕ) (A : Finset V) (u v : V) :
