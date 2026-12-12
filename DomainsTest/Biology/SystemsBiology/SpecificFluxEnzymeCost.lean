@@ -103,4 +103,11 @@ example : let f : Unit → Fin 3 → ℝ := fun _ _ => 1
         exact (h (show (1 : Fin 3) ∈ Function.support mixed by norm_num [mixed, Function.mem_support]))
           (by norm_num [w])
 
+-- The specific flux is a quotient by invested enzyme: even output zero cannot be achieved
+-- at a zero budget merely because real division in Lean is total.
+example {R X : Type*} [Fintype R] (K : Submodule ℝ (R → ℝ)) (r : R) (f : X → R → ℝ) :
+    specificFluxes K r f 0 = ∅ := by
+  ext q
+  simp [specificFluxes]
+
 end SpecificFluxTest

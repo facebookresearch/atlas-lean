@@ -89,10 +89,11 @@ theorem isLeast_realizing_total {k v : R → ℝ} (h : Compatible k v) :
 /-- With finitely many reactions, output index `r`, allowed flux space `K`, and rate laws `f`
 at fixed external concentrations, the achievable specific fluxes at enzyme budget `B` are
 `(e*f(x))ᵣ/B` for all internal profiles `x` and nonnegative allocations `e` summing to `B`
-with `e*f(x) ∈ K`. For mass balance take `K = ker N`; the optimization theorem assumes `B > 0`.
+with `e*f(x) ∈ K` and `B > 0`. The feasible set is empty for a nonpositive budget.
+For mass balance take `K = ker N`.
 Sources: Planqué et al., https://doi.org/10.1371/journal.pcbi.1006412, Eq. (4). -/
 def specificFluxes (K : Submodule ℝ (R → ℝ)) (r : R) (f : X → R → ℝ) (B : ℝ) : Set ℝ :=
-  {q | ∃ x e, 0 ≤ e ∧ ∑ j, e j = B ∧ e * f x ∈ K ∧ (e * f x) r / B = q}
+  {q | 0 < B ∧ ∃ x e, 0 ≤ e ∧ ∑ j, e j = B ∧ e * f x ∈ K ∧ (e * f x) r / B = q}
 
 /-- With finitely many reactions, output `r`, flux space `K`, and rates `f` at fixed external
 concentrations, these are the totals `∑ j, eⱼ` for internal states `x` and nonnegative `e`
@@ -149,7 +150,7 @@ private theorem unitCost_pos (hc : c ∈ unitEnzymeCosts K r f) : 0 < c := by
 private theorem specific_mem_iff_inv_mem (hB : 0 < B) (hq : 0 < q) :
     q ∈ specificFluxes K r f B ↔ q⁻¹ ∈ unitEnzymeCosts K r f := by
   constructor
-  · rintro ⟨x, e, he, hsum, hv, hr⟩
+  · rintro ⟨_, x, e, he, hsum, hv, hr⟩
     have hvr := (div_eq_iff hB.ne').mp hr
     let a := (q * B)⁻¹
     have ha : 0 ≤ a := (inv_pos.mpr (mul_pos hq hB)).le
@@ -161,7 +162,7 @@ private theorem specific_mem_iff_inv_mem (hB : 0 < B) (hq : 0 < q) :
       field_simp
   · rintro ⟨x, e, he, hv, hr, hsum⟩
     let a := q * B
-    refine ⟨x, a • e, fun j => mul_nonneg (mul_pos hq hB).le (he j), ?_, ?_, ?_⟩
+    refine ⟨hB, x, a • e, fun j => mul_nonneg (mul_pos hq hB).le (he j), ?_, ?_, ?_⟩
     · simp only [Pi.smul_apply, smul_eq_mul, ← Finset.mul_sum, hsum, a]
       field_simp
     · rw [smul_mul_assoc]; exact K.smul_mem a hv
