@@ -24,10 +24,25 @@ extra death `ε` in the second stage, and waning immunity `η`.
 
 All parameters are positive except `u` and `p`, which lie in `[0, 1]` (`Params.Admissible`).
 Incidence is interpreted only at positive total population, so every solution clause starts in
-`Params.Feasible`, the nonnegative orthant with `N > 0`. Stability, attraction and instability
-are conditional on forward integral curves; solution existence is not supplied by these
-clauses. An endemic equilibrium is an equilibrium in `Params.Feasible` other than the
-pneumonia-free equilibrium.
+`Params.Feasible`, the nonnegative orthant with `N > 0`. The invariance, boundedness, stability
+and attraction clauses speak about forward integral curves that are given, and do not assert that
+such curves exist; the instability clause for `R₀ > 1` does assert that, arbitrarily close to the
+pneumonia-free equilibrium, a feasible initial state has a solution on a finite time interval that
+stays feasible and leaves a fixed neighbourhood. An endemic equilibrium is an equilibrium in
+`Params.Feasible` other than the pneumonia-free equilibrium.
+
+What the source proves and what is derived from it: the source's Theorem 1 gives the next-generation
+number `R₀`, Theorem 2 the local stability of the pneumonia-free equilibrium (for `R₀ < 1` under
+an additional coefficient condition on the Routh–Hurwitz polynomial, which the threshold of van den
+Driessche and Watmough (2002, Theorem 2) removes; the source does not state this broader form),
+and Theorems 3 and 4 and Sections 3.1–3.5 its bifurcation analysis by the Castillo-Chavez–Song
+method, which gives a forward bifurcation. The monotonicity of `R₀` in the treatment success
+probability `p` is not proved in the source (Section 4.3 only plots it): it is read off the
+formula for `R₂`, in which `p` enters only through `(1 - p) u δ`. The absence of endemic equilibria
+for every `R₀ ≤ 1` and the uniqueness of the endemic equilibrium are derived from the equilibrium
+equations (at an endemic equilibrium `S / N = 1 / R₀` and `E > 0`), and are stronger than the local
+statement of the source and the page, which only exclude endemic equilibria near the bifurcation
+point.
 
 Source: D. Aldila et al., "Optimal control of pneumonia transmission model with seasonal factor:
 Learning from Jakarta incidence data", *Heliyon* 9 (2023), e18096, Section 2.1 (equations
@@ -190,20 +205,23 @@ parameters:
    have a finite solution segment inside `Feasible` that reaches distance at least `r` from it.
 4. Forward bifurcation at `R₀ = 1`, with `β₂` as the bifurcation parameter: no endemic
    equilibrium exists for `R₀ ≤ 1`, whatever the parameters (backward bifurcation does not
-   occur), and if `R₀ = 1` then, for `β₂` in a neighbourhood of its value, every admissible
-   parameter set with `R₀ > 1` has exactly one endemic equilibrium, and it has positive
-   entries and is locally asymptotically stable.
+   occur; this global form is derived, the source shows it near `R₀ = 1`), and if `R₀ = 1`
+   then, for `β₂` in a neighbourhood of its value, every admissible parameter set with
+   `R₀ > 1` has exactly one endemic equilibrium, and it has positive entries and is locally
+   asymptotically stable.
 5. `R₀` is nonincreasing in the treatment success probability `p`, and strictly decreasing
-   when `β₂ u δ > 0`.
+   when `β₂ u δ > 0` (derived from the formula for `R₂`; the source only plots it).
+6. The pneumonia-free equilibrium is an equilibrium of the vector field.
 
 Source: Aldila et al. (2023), Section 2.1 (equations (1a)–(1e)), Section 2.2 (Theorems 1 and 2)
-and Sections 3.1–3.5 (Theorems 3 and 4), <https://doi.org/10.1016/j.heliyon.2023.e18096>. -/
+and Sections 3.1–3.5 (Theorems 3 and 4), <https://doi.org/10.1016/j.heliyon.2023.e18096>; items
+4 (beyond the local statement), 5 and 6 are derived from the model, not stated there. -/
 theorem_wanted r0_and_forward_bifurcation_of_staged_pneumonia_model (P : Params)
     (hP : P.Admissible) :
     (∀ y : ℝ → Fin 5 → ℝ, IsIntegralCurveOn y (fun _ => P.field) (Ici 0) → y 0 ∈ Feasible →
       (∀ t, 0 ≤ t → y t ∈ Feasible) ∧
       ∀ σ > 0, ∀ᶠ t in atTop, ∑ i, y t i ≤ P.Λ / P.μ + σ) ∧
-    P.R0 = P.R₁ + P.R₂ ∧
+    P.R0 = P.R₁ + P.R₂ ∧ P.field P.diseaseFree = 0 ∧
     (P.R0 < 1 → P.IsLocallyAsymptoticallyStable P.diseaseFree) ∧
     (1 < P.R0 →
       ∃ r > 0, ∀ s > 0, ∃ x₀ ∈ Feasible, dist x₀ P.diseaseFree < s ∧
