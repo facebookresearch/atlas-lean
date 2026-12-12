@@ -49,7 +49,8 @@ theorem transportCost_two_dirac_right {E : Type*} [MetricSpace E] [MeasurableSpa
     rw [hz, edist_dist, ENNReal.ofReal_rpow_of_nonneg dist_nonneg (by norm_num), Real.rpow_two,
       dist_comm]
   apply le_antisymm
-  · exact (transportCost_le_of_isCoupling (isCoupling_prod μ δ)).trans_eq (cost _ (isCoupling_prod μ δ))
+  · exact (transportCost_le_of_isCoupling (isCoupling_prod μ δ)).trans_eq
+      (cost _ (isCoupling_prod μ δ))
   · exact le_iInf₂ fun π h ↦ (cost π h).ge
 
 /-- With a finite family of point masses in a second-countable real inner product space and
@@ -87,8 +88,9 @@ theorem dirac_affineCombination_minimizes {ι E : Type*} [Fintype ι] [NormedAdd
     rw [lintegral_finsetSum Finset.univ (f := fun i y ↦ (w i : ℝ≥0∞) *
       ENNReal.ofReal (dist (x i) y ^ 2)) (fun i _ ↦ by fun_prop)]
     exact Finset.sum_congr rfl fun i _ ↦ (lintegral_const_mul' _ _ ENNReal.coe_ne_top).symm
-  dsimp only
-  rw [eval, eval]
+  let δb : ProbabilityMeasure E := ⟨Measure.dirac b, inferInstance⟩
+  apply (eval δb).le.trans
+  apply LE.le.trans _ (eval η).symm.le
   change (∫⁻ y, ENNReal.ofReal (F y) ∂Measure.dirac b) ≤ _
   rw [lintegral_dirac]
   calc

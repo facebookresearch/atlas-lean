@@ -166,8 +166,10 @@ https://doi.org/10.2140/paa.2020.2.581. -/
 theorem layerwiseCost_sum_le_of_components {X ι : Type*} [PseudoEMetricSpace X] [MeasurableSpace X]
     [StandardBorelSpace X] [Nonempty X] [Fintype ι] (w : ι → ℝ≥0) (ν : ι → AtomlessDepthLaw X)
     (μ η : AtomlessDepthLaw X)
-    (hm : ∀ i, Measurable (fun l ↦ transportCost 2 (horizontalLayer μ l) (horizontalLayer (ν i) l)))
-    (he : ∀ i, Measurable (fun l ↦ transportCost 2 (horizontalLayer η l) (horizontalLayer (ν i) l)))
+    (hm : ∀ i, AEMeasurable (fun l ↦ transportCost 2 (horizontalLayer μ l) (horizontalLayer (ν i) l))
+      (volume.restrict (Icc (0 : ℝ) 1)))
+    (he : ∀ i, AEMeasurable (fun l ↦ transportCost 2 (horizontalLayer η l) (horizontalLayer (ν i) l))
+      (volume.restrict (Icc (0 : ℝ) 1)))
     (hd : ∑ i, (w i : ℝ≥0∞) * transportCost 2 (μ.1.map Prod.fst) ((ν i).1.map Prod.fst) ≤
       ∑ i, (w i : ℝ≥0∞) * transportCost 2 (η.1.map Prod.fst) ((ν i).1.map Prod.fst))
     (hl : ∀ᵐ l ∂volume.restrict (Icc (0 : ℝ) 1),
@@ -176,12 +178,13 @@ theorem layerwiseCost_sum_le_of_components {X ι : Type*} [PseudoEMetricSpace X]
     ∑ i, (w i : ℝ≥0∞) * layerwiseCost μ (ν i) ≤ ∑ i, (w i : ℝ≥0∞) * layerwiseCost η (ν i) := by
   simp only [layerwiseCost, mul_add, Finset.sum_add_distrib]
   apply add_le_add hd
-  have exchange (K : ι → ℝ → ℝ≥0∞) (hK : ∀ i, Measurable (K i)) :
+  have exchange (K : ι → ℝ → ℝ≥0∞)
+      (hK : ∀ i, AEMeasurable (K i) (volume.restrict (Icc (0 : ℝ) 1))) :
       (∫⁻ l in Icc (0 : ℝ) 1, ∑ i, (w i : ℝ≥0∞) * K i l) =
         ∑ i, (w i : ℝ≥0∞) * ∫⁻ l in Icc (0 : ℝ) 1, K i l := by
-    rw [lintegral_finsetSum Finset.univ (f := fun i l ↦ (w i : ℝ≥0∞) * K i l)
-      (fun i _ ↦ measurable_const.mul (hK i))]
-    exact Finset.sum_congr rfl fun i _ ↦ lintegral_const_mul _ (hK i)
+    rw [lintegral_finsetSum' Finset.univ (f := fun i l ↦ (w i : ℝ≥0∞) * K i l)
+      (fun i _ ↦ aemeasurable_const.mul (hK i))]
+    exact Finset.sum_congr rfl fun i _ ↦ lintegral_const_mul'' _ (hK i)
   exact (exchange _ hm).symm.le.trans ((lintegral_mono_ae hl).trans (exchange _ he).le)
 
 /-- Given any atomless real probability depth law `η` and any horizontal Markov kernel `κ` on
