@@ -233,110 +233,15 @@ private theorem reducedSum_modEq (q : ℤ) (a b : ℕ) (hb : 1 ≤ b) :
         Nat.div_div_self hd (by omega)]
       simp [d, Nat.gcd_comm]
 
-end gcd_eq_neg_emod_emod_five_sub_two
-
-open gcd_eq_neg_emod_emod_five_sub_two in
-/-- **Arithmetic term for the gcd in base $5$.** For all natural numbers $a, b \ge 1$,
-$$
-\gcd(a, b) + 1 = \left\lfloor \frac{5^{ab(ab+a+b)}}{(5^{a^2 b} - 1)(5^{a b^2} - 1)} \right\rfloor
-\bmod 5^{ab},
-$$
-that is, $\gcd(a, b)$ is one less than the remainder of this floor modulo $5^{ab}$.
-
-Source: Mihai Prunescu and Joseph M. Shunia, *Arithmetic-Term Representations for the Greatest
-Common Divisor*, INTEGERS 26 (2026), Article A96, Theorem 1. -/
-public theorem gcd_add_one_eq_floor_div_mod_five (a b : ℕ) (ha : 1 ≤ a) (hb : 1 ≤ b) :
-    Nat.gcd a b + 1 =
-      5 ^ (a * b * (a * b + a + b)) / ((5 ^ (a ^ 2 * b) - 1) * (5 ^ (a * b ^ 2) - 1)) %
-        5 ^ (a * b) := by
-  let q := (5 : ℤ) ^ (a * b)
-  let N := q ^ (a * b + a + b)
-  let D := (q ^ a - 1) * (q ^ b - 1)
-  let R := q ^ b + (q ^ a - 1) * reducedSum q a b
-  have hq : 2 * (b + 1 : ℤ) < q := by
-    have h := one_add_mul_le_pow (by norm_num : (-2 : ℤ) ≤ 4) (a * b)
-    have hab := Nat.le_mul_of_pos_left b ha
-    change _ < (1 + 4 : ℤ) ^ (a * b)
-    omega
-  have ⟨hpos, hlt⟩ := remainder_bounds ha hb hq
-  have hrem : N % D = R :=
-    (numerator_modEq q a b).eq.trans (Int.emod_eq_of_lt hpos.le hlt)
-  have hA : q ^ a ≡ 0 [ZMOD q] := Int.modEq_zero_iff_dvd.mpr (dvd_pow_self _ (by omega))
-  have hB : q ^ b ≡ 0 [ZMOD q] := Int.modEq_zero_iff_dvd.mpr (dvd_pow_self _ (by omega))
-  have hN : N ≡ 0 [ZMOD q] := Int.modEq_zero_iff_dvd.mpr (dvd_pow_self _ (by omega))
-  have hD : D ≡ 1 [ZMOD q] := by
-    simpa using (hA.sub_right 1).mul (hB.sub_right 1)
-  have hR : R ≡ -((a.gcd b : ℤ) + 1) [ZMOD q] := by
-    simpa using hB.add ((hA.sub_right 1).mul (reducedSum_modEq q a b hb))
-  -- The Euclidean division identity reduces to N / D + R ≡ 0 modulo q.
-  have hquot : N / D ≡ (a.gcd b : ℤ) + 1 [ZMOD q] := by
-    calc
-      N / D = 1 * (N / D) := (one_mul _).symm
-      _ ≡ D * (N / D) [ZMOD q] := hD.symm.mul_right _
-      _ = N - R := eq_sub_of_add_eq (by rw [← hrem, Int.mul_ediv_add_emod])
-      _ ≡ _ [ZMOD q] := by simpa using hN.sub hR
-  have hsmall : (a.gcd b : ℤ) + 1 < q := by
-    have hg := Nat.gcd_le_right a hb
-    omega
-  have hpowA : a ^ 2 * b = (a * b) * a := by ring
-  have hpowB : a * b ^ 2 = (a * b) * b := by ring
-  have hpow (n : ℕ) : 1 ≤ (5 : ℕ) ^ n := Nat.succ_le_of_lt (by positivity)
-  apply Int.ofNat_inj.mp
-  push_cast [Nat.cast_sub (hpow _), Int.natCast_ediv, Int.natCast_emod]
-  rw [hpowA, hpowB, pow_mul (5 : ℤ) (a * b) a, pow_mul (5 : ℤ) (a * b) b,
-    pow_mul (5 : ℤ) (a * b) (a * b + a + b)]
-  change _ = N / D % q
-  rw [hquot.eq, Int.emod_eq_of_lt (by positivity) hsmall]
-
-open gcd_eq_neg_emod_emod_five_sub_two in
-/-- **Second arithmetic term for the gcd in base $5$.** For all natural numbers $a, b \ge 1$,
-$$
-\gcd(a, b) = \Big( \big( (-5^{ab(ab+a+b)}) \bmod \big( (5^{a^2 b} - 1)(5^{a b^2} - 1) \big) \big)
-\bmod 5^{ab} \Big) - 2
-$$
-in the integers, where $x \bmod m$ is the remainder of $x$ in $\{0, \dots, m - 1\}$ for $m > 0$,
-also when $x < 0$.
-
-Source: Mihai Prunescu and Joseph M. Shunia, *Arithmetic-Term Representations for the Greatest
-Common Divisor*, INTEGERS 26 (2026), Article A96, Corollary 1. -/
-public theorem gcd_eq_neg_emod_emod_five_sub_two (a b : ℕ) (ha : 1 ≤ a) (hb : 1 ≤ b) :
-    (Nat.gcd a b : ℤ) =
-      (-(5 : ℤ) ^ (a * b * (a * b + a + b))) %
-          (((5 : ℤ) ^ (a ^ 2 * b) - 1) * ((5 : ℤ) ^ (a * b ^ 2) - 1)) %
-        (5 : ℤ) ^ (a * b) - 2 := by
-  let q := (5 : ℤ) ^ (a * b)
-  have hq : 2 * (b + 1 : ℤ) < q := by
-    have h := one_add_mul_le_pow (by norm_num : (-2 : ℤ) ≤ 4) (a * b)
-    have hab := Nat.le_mul_of_pos_left b ha
-    change _ < (1 + 4 : ℤ) ^ (a * b)
-    omega
-  let D := (q ^ a - 1) * (q ^ b - 1)
-  let R := q ^ b + (q ^ a - 1) * reducedSum q a b
-  have hnum := numerator_modEq q a b
-  have ⟨hpos, hlt⟩ := remainder_bounds ha hb hq
-  have hfirst : (-q ^ (a * b + a + b)) % D = D - R := by
-    have hneg : -q ^ (a * b + a + b) ≡ D - R [ZMOD D] := by
-      rw [sub_eq_add_neg, Int.modEq_modulus_add_iff]
-      exact hnum.neg
-    rw [hneg.eq, Int.emod_eq_of_lt (by dsimp [D, R]; omega) (by dsimp [D, R]; omega)]
-  have hA : q ^ a ≡ 0 [ZMOD q] := Int.modEq_zero_iff_dvd.mpr (dvd_pow_self _ (by omega))
-  have hB : q ^ b ≡ 0 [ZMOD q] := Int.modEq_zero_iff_dvd.mpr (dvd_pow_self _ (by omega))
-  have hS := reducedSum_modEq q a b hb
-  have hres : D - R ≡ (a.gcd b : ℤ) + 2 [ZMOD q] := by
-    have h := ((hA.sub_right 1).mul (hB.sub_right 1)).sub
-      (hB.add ((hA.sub_right 1).mul hS))
-    convert h using 1
-    ring
-  have hg := Nat.gcd_le_right a hb
-  have hsmall : (a.gcd b : ℤ) + 2 < q := by omega
-  have hpowA : a ^ 2 * b = (a * b) * a := by ring
-  have hpowB : a * b ^ 2 = (a * b) * b := by ring
-  rw [hpowA, hpowB, pow_mul (5 : ℤ) (a * b) a, pow_mul (5 : ℤ) (a * b) b,
-    pow_mul (5 : ℤ) (a * b) (a * b + a + b)]
-  change _ = (-q ^ (a * b + a + b)) % D % q - 2
-  rw [hfirst, hres.eq, Int.emod_eq_of_lt (by positivity) hsmall]
+/-- For natural numbers $a, b \ge 1$, $2(b + 1) < 5^{ab}$. -/
+private theorem two_mul_add_one_lt_five_pow (a b : ℕ) (ha : 1 ≤ a) (hb : 1 ≤ b) :
+    2 * ((b : ℤ) + 1) < 5 ^ (a * b) := by
+  have h := one_add_mul_le_pow (by norm_num : (-2 : ℤ) ≤ 4) (a * b)
+  have hab := Nat.le_mul_of_pos_left b ha
+  change _ < (1 + 4 : ℤ) ^ (a * b)
   omega
 
+end gcd_eq_neg_emod_emod_five_sub_two
 
 namespace gcd_arithmetic_terms_small_bases
 
@@ -439,6 +344,51 @@ private theorem floor_of_bound (c : ℤ) (a b : ℕ) (ha : 1 ≤ a) (hb : 1 ≤ 
   change _ = Q % q - 1
   omega
 
+end gcd_arithmetic_terms_small_bases
+
+open gcd_eq_neg_emod_emod_five_sub_two gcd_arithmetic_terms_small_bases in
+/-- **Arithmetic term for the gcd in base $5$.** For all natural numbers $a, b \ge 1$,
+$$
+\gcd(a, b) + 1 = \left\lfloor \frac{5^{ab(ab+a+b)}}{(5^{a^2 b} - 1)(5^{a b^2} - 1)} \right\rfloor
+\bmod 5^{ab},
+$$
+that is, $\gcd(a, b)$ is one less than the remainder of this floor modulo $5^{ab}$.
+
+Source: Mihai Prunescu and Joseph M. Shunia, *Arithmetic-Term Representations for the Greatest
+Common Divisor*, INTEGERS 26 (2026), Article A96, Theorem 1. -/
+public theorem gcd_add_one_eq_floor_div_mod_five (a b : ℕ) (ha : 1 ≤ a) (hb : 1 ≤ b) :
+    Nat.gcd a b + 1 =
+      5 ^ (a * b * (a * b + a + b)) / ((5 ^ (a ^ 2 * b) - 1) * (5 ^ (a * b ^ 2) - 1)) %
+        5 ^ (a * b) := by
+  have h := floor_of_bound 5 a b ha hb (two_mul_add_one_lt_five_pow a b ha hb)
+  have hpow (n : ℕ) : 1 ≤ (5 : ℕ) ^ n := Nat.succ_le_of_lt (by positivity)
+  apply Int.ofNat_inj.mp
+  push_cast [Nat.cast_sub (hpow _), Int.natCast_ediv, Int.natCast_emod]
+  omega
+
+open gcd_eq_neg_emod_emod_five_sub_two gcd_arithmetic_terms_small_bases in
+/-- **Second arithmetic term for the gcd in base $5$.** For all natural numbers $a, b \ge 1$,
+$$
+\gcd(a, b) = \Big( \big( (-5^{ab(ab+a+b)}) \bmod \big( (5^{a^2 b} - 1)(5^{a b^2} - 1) \big) \big)
+\bmod 5^{ab} \Big) - 2
+$$
+in the integers, where $x \bmod m$ is the remainder of $x$ in $\{0, \dots, m - 1\}$ for $m > 0$,
+also when $x < 0$.
+
+Source: Mihai Prunescu and Joseph M. Shunia, *Arithmetic-Term Representations for the Greatest
+Common Divisor*, INTEGERS 26 (2026), Article A96, Corollary 1. -/
+public theorem gcd_eq_neg_emod_emod_five_sub_two (a b : ℕ) (ha : 1 ≤ a) (hb : 1 ≤ b) :
+    (Nat.gcd a b : ℤ) =
+      (-(5 : ℤ) ^ (a * b * (a * b + a + b))) %
+          (((5 : ℤ) ^ (a ^ 2 * b) - 1) * ((5 : ℤ) ^ (a * b ^ 2) - 1)) %
+        (5 : ℤ) ^ (a * b) - 2 :=
+  emod_of_bound 5 a b ha hb (two_mul_add_one_lt_five_pow a b ha hb)
+
+
+namespace gcd_arithmetic_terms_small_bases
+
+open gcd_eq_neg_emod_emod_five_sub_two
+
 private theorem pow_bound_two_mul (k : ℕ) (hk : 2 ≤ k) :
     2 * ((k : ℤ) + 1) < (2 : ℤ) ^ (2 * k) := by
   induction k, hk using Nat.le_induction with
@@ -469,90 +419,47 @@ private theorem bound_or_base2 (a b : ℕ) (ha : 1 ≤ a) (hb : 1 ≤ b)
     (h11 : (a, b) ≠ (1, 1)) (h12 : (a, b) ≠ (1, 2)) (h21 : (a, b) ≠ (2, 1)) :
     2 * ((a : ℤ) + 1) < (2 : ℤ) ^ (a * b) ∨
       2 * ((b : ℤ) + 1) < (2 : ℤ) ^ (a * b) := by
-  by_cases hle : a ≤ b
-  · left
-    by_cases ha1 : a = 1
-    · subst ha1
-      have hb_ne1 : b ≠ 1 := by simpa using h11
-      have hb_ne2 : b ≠ 2 := by simpa using h12
-      have hb3 : 3 ≤ b := by omega
-      have h4 := pow_bound_four_lt b hb3
-      simpa using h4
-    · have ha2 : 2 ≤ a := by omega
-      have hb2 : 2 ≤ b := le_trans ha2 hle
-      have hab_ge : 2 * a ≤ a * b := by
-        rw [mul_comm 2 a]
-        gcongr
-      have hpow_ge : (2 : ℤ) ^ (2 * a) ≤ (2 : ℤ) ^ (a * b) :=
-        pow_le_pow_right₀ (by norm_num) hab_ge
-      exact lt_of_lt_of_le (pow_bound_two_mul a ha2) hpow_ge
-  · right
-    by_cases hb1 : b = 1
-    · subst hb1
-      have ha_ne1 : a ≠ 1 := by simpa using h11
-      have ha_ne2 : a ≠ 2 := by simpa using h21
-      have ha3 : 3 ≤ a := by omega
-      have h4 := pow_bound_four_lt a ha3
-      simpa using h4
-    · have hb2 : 2 ≤ b := by omega
-      have ha2 : 2 ≤ a := by omega
-      have hab_ge : 2 * b ≤ a * b := by gcongr
-      have hpow_ge : (2 : ℤ) ^ (2 * b) ≤ (2 : ℤ) ^ (a * b) :=
-        pow_le_pow_right₀ (by norm_num) hab_ge
-      exact lt_of_lt_of_le (pow_bound_two_mul b hb2) hpow_ge
+  -- The case `b < a` is the case `a ≤ b` with `a` and `b` swapped.
+  wlog hle : a ≤ b generalizing a b
+  · have h := this b a hb ha (by simpa [and_comm] using h11) (by simpa [and_comm] using h21)
+      (by simpa [and_comm] using h12) (by omega)
+    rw [mul_comm b a] at h
+    exact h.symm
+  left
+  by_cases ha1 : a = 1
+  · subst ha1
+    have hb_ne1 : b ≠ 1 := by simpa using h11
+    have hb_ne2 : b ≠ 2 := by simpa using h12
+    have hb3 : 3 ≤ b := by omega
+    have h4 := pow_bound_four_lt b hb3
+    simpa using h4
+  · have ha2 : 2 ≤ a := by omega
+    have hb2 : 2 ≤ b := le_trans ha2 hle
+    have hab_ge : 2 * a ≤ a * b := by
+      rw [mul_comm 2 a]
+      gcongr
+    have hpow_ge : (2 : ℤ) ^ (2 * a) ≤ (2 : ℤ) ^ (a * b) :=
+      pow_le_pow_right₀ (by norm_num) hab_ge
+    exact lt_of_lt_of_le (pow_bound_two_mul a ha2) hpow_ge
 
 private theorem bound_or_base_ge3 (c : ℤ) (hc : 3 ≤ c) (a b : ℕ) (ha : 1 ≤ a)
     (hb : 1 ≤ b) (h11 : (a, b) ≠ (1, 1)) :
     2 * ((a : ℤ) + 1) < c ^ (a * b) ∨ 2 * ((b : ℤ) + 1) < c ^ (a * b) := by
-  by_cases hle : a ≤ b
-  · left
-    by_cases ha1 : a = 1
-    · subst ha1
-      have hb_ne : b ≠ 1 := by simpa using h11
-      have hb2 : 2 ≤ b := by omega
-      have h9 : (9 : ℤ) ≤ (3 : ℤ) ^ b := by
-        have h : (3 : ℤ) ^ 2 ≤ (3 : ℤ) ^ b := pow_le_pow_right₀ (by norm_num) hb2
-        norm_num at h
-        exact h
-      have hcb : (3 : ℤ) ^ b ≤ c ^ b := pow_le_pow_left₀ (by norm_num) hc b
-      have hab : 1 * b = b := one_mul b
-      rw [hab]
-      norm_num
-      linarith
-    · have ha2 : 2 ≤ a := by omega
-      have hb2 : 2 ≤ b := le_trans ha2 hle
-      have hab_ge : 2 * a ≤ a * b := by
-        rw [mul_comm 2 a]
-        gcongr
-      have h2ge : (2 : ℤ) ^ (2 * a) ≤ (2 : ℤ) ^ (a * b) :=
-        pow_le_pow_right₀ (by norm_num) hab_ge
-      have h2c : (2 : ℤ) ≤ c := by omega
-      have hcb : (2 : ℤ) ^ (a * b) ≤ c ^ (a * b) :=
-        pow_le_pow_left₀ (by norm_num) h2c _
-      exact lt_of_lt_of_le (pow_bound_two_mul a ha2) (le_trans h2ge hcb)
-  · right
-    by_cases hb1 : b = 1
-    · subst hb1
-      have ha_ne : a ≠ 1 := by simpa using h11
-      have ha2 : 2 ≤ a := by omega
-      have h9 : (9 : ℤ) ≤ (3 : ℤ) ^ a := by
-        have h : (3 : ℤ) ^ 2 ≤ (3 : ℤ) ^ a := pow_le_pow_right₀ (by norm_num) ha2
-        norm_num at h
-        exact h
-      have hca : (3 : ℤ) ^ a ≤ c ^ a := pow_le_pow_left₀ (by norm_num) hc a
-      have hab : a * 1 = a := mul_one a
-      rw [hab]
-      norm_num
-      linarith
-    · have hb2 : 2 ≤ b := by omega
-      have ha2 : 2 ≤ a := by omega
-      have hab_ge : 2 * b ≤ a * b := by gcongr
-      have h2ge : (2 : ℤ) ^ (2 * b) ≤ (2 : ℤ) ^ (a * b) :=
-        pow_le_pow_right₀ (by norm_num) hab_ge
-      have h2c : (2 : ℤ) ≤ c := by omega
-      have hcb : (2 : ℤ) ^ (a * b) ≤ c ^ (a * b) :=
-        pow_le_pow_left₀ (by norm_num) h2c _
-      exact lt_of_lt_of_le (pow_bound_two_mul b hb2) (le_trans h2ge hcb)
+  -- Away from `(1, 2)` and `(2, 1)`, the base-two bound carries over to the larger base `c`.
+  by_cases h12 : (a, b) = (1, 2)
+  · obtain ⟨rfl, rfl⟩ : a = 1 ∧ b = 2 := by simpa using h12
+    left
+    norm_num
+    nlinarith
+  by_cases h21 : (a, b) = (2, 1)
+  · obtain ⟨rfl, rfl⟩ : a = 2 ∧ b = 1 := by simpa using h21
+    right
+    norm_num
+    nlinarith
+  have hcb : (2 : ℤ) ^ (a * b) ≤ c ^ (a * b) := pow_le_pow_left₀ (by norm_num) (by omega) _
+  rcases bound_or_base2 a b ha hb h11 h12 h21 with h | h
+  · exact Or.inl (lt_of_lt_of_le h hcb)
+  · exact Or.inr (lt_of_lt_of_le h hcb)
 
 private theorem floor_symm (c : ℤ) (a b : ℕ) :
     ((Nat.gcd a b : ℤ) =
@@ -582,6 +489,25 @@ private theorem emod_symm (c : ℤ) (a b : ℕ) :
   have hab : a * b = b * a := mul_comm _ _
   rw [hgcd, hE, hA, hB, hab, mul_comm ((c ^ (b * a ^ 2) : ℤ) - 1) ((c ^ (b ^ 2 * a) : ℤ) - 1)]
 
+/-- Let $a, b \ge 1$ be natural numbers and $c$ an integer with $2(a + 1) < c^{ab}$ or
+$2(b + 1) < c^{ab}$. Then, with $E$ and $D$ as in `gcd_arithmetic_terms_small_bases`,
+$\gcd(a, b) = (\lfloor c^E / D \rfloor \bmod c^{ab}) - 1$ and
+$\gcd(a, b) = (((-c^E) \bmod D) \bmod c^{ab}) - 2$ in the integers. -/
+private theorem floor_and_emod_of_bound_or (c : ℤ) (a b : ℕ) (ha : 1 ≤ a) (hb : 1 ≤ b)
+    (hbound : 2 * ((a : ℤ) + 1) < c ^ (a * b) ∨ 2 * ((b : ℤ) + 1) < c ^ (a * b)) :
+    (Nat.gcd a b : ℤ) =
+        c ^ (a * b * (a * b + a + b)) / ((c ^ (a ^ 2 * b) - 1) * (c ^ (a * b ^ 2) - 1)) %
+            c ^ (a * b) - 1 ∧
+      (Nat.gcd a b : ℤ) =
+        (-c ^ (a * b * (a * b + a + b))) % ((c ^ (a ^ 2 * b) - 1) * (c ^ (a * b ^ 2) - 1)) %
+            c ^ (a * b) - 2 := by
+  rcases hbound with h | h
+  · -- Swap `a` and `b`, so that the bound is on the second variable.
+    rw [mul_comm a b] at h
+    exact ⟨(floor_symm c a b).mpr (floor_of_bound c b a hb ha h),
+      (emod_symm c a b).mpr (emod_of_bound c b a hb ha h)⟩
+  · exact ⟨floor_of_bound c a b ha hb h, emod_of_bound c a b ha hb h⟩
+
 end gcd_arithmetic_terms_small_bases
 
 open gcd_arithmetic_terms_small_bases in
@@ -608,82 +534,21 @@ public theorem gcd_arithmetic_terms_small_bases (c : ℤ) (hc : c = 2 ∨ c = 3 
       ((Nat.gcd a b : ℤ) =
         (-c ^ (a * b * (a * b + a + b))) % ((c ^ (a ^ 2 * b) - 1) * (c ^ (a * b ^ 2) - 1)) %
             c ^ (a * b) - 2 ↔ (a, b) ≠ (1, 1)) := by
+  by_cases h11 : (a, b) = (1, 1)
+  · -- At `(1, 1)` both identities fail, which is checked by computation.
+    obtain ⟨rfl, rfl⟩ : a = 1 ∧ b = 1 := by simpa using h11
+    rcases hc with rfl | rfl | rfl <;> norm_num
+  simp only [ne_eq, h11, not_false_eq_true, iff_true]
   rcases hc with rfl | hc
-  · constructor
-    · constructor
-      · intro hEq hContra
-        have hpair : a = 1 ∧ b = 1 := by simpa using hContra
-        obtain ⟨rfl, rfl⟩ := hpair
-        norm_num at hEq
-      · intro hNe
-        by_cases h12 : (a, b) = (1, 2)
-        · have hpair : a = 1 ∧ b = 2 := by simpa using h12
-          obtain ⟨rfl, rfl⟩ := hpair
-          norm_num
-        · by_cases h21 : (a, b) = (2, 1)
-          · have hpair : a = 2 ∧ b = 1 := by simpa using h21
-            obtain ⟨rfl, rfl⟩ := hpair
-            norm_num
-          · have hbound := bound_or_base2 a b ha hb hNe h12 h21
-            rcases hbound with h | h
-            · have hbound' : 2 * ((a : ℤ) + 1) < (2 : ℤ) ^ (b * a) := by
-                rw [mul_comm b a]
-                exact h
-              have hEq' := floor_of_bound 2 b a hb ha hbound'
-              exact (floor_symm 2 a b).mpr hEq'
-            · exact floor_of_bound 2 a b ha hb h
-    · constructor
-      · intro hEq hContra
-        have hpair : a = 1 ∧ b = 1 := by simpa using hContra
-        obtain ⟨rfl, rfl⟩ := hpair
-        norm_num at hEq
-      · intro hNe
-        by_cases h12 : (a, b) = (1, 2)
-        · have hpair : a = 1 ∧ b = 2 := by simpa using h12
-          obtain ⟨rfl, rfl⟩ := hpair
-          norm_num
-        · by_cases h21 : (a, b) = (2, 1)
-          · have hpair : a = 2 ∧ b = 1 := by simpa using h21
-            obtain ⟨rfl, rfl⟩ := hpair
-            norm_num
-          · have hbound := bound_or_base2 a b ha hb hNe h12 h21
-            rcases hbound with h | h
-            · have hbound' : 2 * ((a : ℤ) + 1) < (2 : ℤ) ^ (b * a) := by
-                rw [mul_comm b a]
-                exact h
-              have hEq' := emod_of_bound 2 b a hb ha hbound'
-              exact (emod_symm 2 a b).mpr hEq'
-            · exact emod_of_bound 2 a b ha hb h
-  · have hc3 : 3 ≤ c := by omega
-    constructor
-    · constructor
-      · intro hEq hContra
-        have hpair : a = 1 ∧ b = 1 := by simpa using hContra
-        obtain ⟨rfl, rfl⟩ := hpair
-        rcases hc with rfl | rfl <;> norm_num at hEq
-      · intro hNe
-        have hbound := bound_or_base_ge3 c hc3 a b ha hb hNe
-        rcases hbound with h | h
-        · have hbound' : 2 * ((a : ℤ) + 1) < c ^ (b * a) := by
-            rw [mul_comm b a]
-            exact h
-          have hEq' := floor_of_bound c b a hb ha hbound'
-          exact (floor_symm c a b).mpr hEq'
-        · exact floor_of_bound c a b ha hb h
-    · constructor
-      · intro hEq hContra
-        have hpair : a = 1 ∧ b = 1 := by simpa using hContra
-        obtain ⟨rfl, rfl⟩ := hpair
-        rcases hc with rfl | rfl <;> norm_num at hEq
-      · intro hNe
-        have hbound := bound_or_base_ge3 c hc3 a b ha hb hNe
-        rcases hbound with h | h
-        · have hbound' : 2 * ((a : ℤ) + 1) < c ^ (b * a) := by
-            rw [mul_comm b a]
-            exact h
-          have hEq' := emod_of_bound c b a hb ha hbound'
-          exact (emod_symm c a b).mpr hEq'
-        · exact emod_of_bound c a b ha hb h
+  · -- In base two, the pairs `(1, 2)` and `(2, 1)` are checked by computation.
+    by_cases h12 : (a, b) = (1, 2)
+    · obtain ⟨rfl, rfl⟩ : a = 1 ∧ b = 2 := by simpa using h12
+      norm_num
+    by_cases h21 : (a, b) = (2, 1)
+    · obtain ⟨rfl, rfl⟩ : a = 2 ∧ b = 1 := by simpa using h21
+      norm_num
+    exact floor_and_emod_of_bound_or 2 a b ha hb (bound_or_base2 a b ha hb h11 h12 h21)
+  · exact floor_and_emod_of_bound_or c a b ha hb (bound_or_base_ge3 c (by omega) a b ha hb h11)
 
 end
 

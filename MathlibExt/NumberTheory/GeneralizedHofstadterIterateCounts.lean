@@ -75,24 +75,19 @@ public theorem hofstadterF_iterate_eq_hofCount_add_of_blocks {k j d : ℕ} (hk :
       hofCount k P (imageLength k j m + d + 1) = m + 1 := by
     obtain ⟨u, a, v, hb, hd, ha, hfree⟩ := h m
     have hu := hzero u fun b hb => hfree b (List.mem_append_left _ hb)
-    have hlen : imageLength k j m + d + 1 ≤ imageLength k j (m + 1) := by
-      rw [image_succ, hb]
-      simp only [List.length_append, List.length_cons, hd]
-      omega
-    have heq := prefix_image_succ k j m
-    rw [hb, ← List.append_assoc] at heq
+    have hprefix (t : ℕ) (ht : t ≤ d + 1) : hofPrefix k (imageLength k j m + t) =
+        hofPrefix k (imageLength k j m) ++ (u ++ a :: v).take t := by
+      have hlen : imageLength k j m + t ≤ imageLength k j (m + 1) := by
+        rw [image_succ, hb]
+        simp only [List.length_append, List.length_cons, hd]
+        omega
+      rw [← take_hofPrefix hlen, prefix_image_succ, hb, List.take_append]
+      simp [prefix_length]
     constructor
-    · rw [hofCount_eq_countP, ← take_hofPrefix (by omega :
-          imageLength k j m + d ≤ imageLength k j (m + 1)), heq,
-        ← show (hofPrefix k (imageLength k j m) ++ u).length = imageLength k j m + d by
-          rw [List.length_append, prefix_length, hd],
-        List.take_left, List.countP_append, hu, ← hofCount_eq_countP, hfull, Nat.add_zero]
-    · have htake : (hofPrefix k (imageLength k j m + d + 1)) =
-          (hofPrefix k (imageLength k j m) ++ u) ++ [a] := by
-        rw [← take_hofPrefix hlen, heq, ← List.singleton_append, ← List.append_assoc,
-          ← show ((hofPrefix k (imageLength k j m) ++ u) ++ [a]).length =
-            imageLength k j m + d + 1 by simp [prefix_length, hd, Nat.add_assoc], List.take_left]
-      rw [hofCount_eq_countP, htake, List.countP_append, List.countP_append, hu,
+    · rw [hofCount_eq_countP, hprefix d (by omega), List.take_left' hd, List.countP_append, hu,
+        ← hofCount_eq_countP, hfull, Nat.add_zero]
+    · rw [hofCount_eq_countP, Nat.add_assoc, hprefix (d + 1) le_rfl, ← hd,
+        List.take_length_add_append, List.countP_append, List.countP_append, hu,
         ← hofCount_eq_countP, hfull]
       simp [ha]
   have hle (m : ℕ) : hofCount k P (n + d) ≤ m ↔ n ≤ imageLength k j m := by
