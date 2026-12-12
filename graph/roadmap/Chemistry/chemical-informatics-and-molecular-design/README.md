@@ -7,3 +7,5 @@ Chemical representations, molecular comparison and generative design, and chemis
 - [Molecular descriptors and similarity](molecular-descriptors-and-similarity/README.md)
 - [Generative models of chemical space](generative-molecular-models/README.md)
 - [Autonomous experiment planning](autonomous-experiment-planning/README.md)
+- [Benzenoids, fullerenes and aromatic sextets](benzenoids-fullerenes-and-aromatic-sextets/README.md)
+- [Chemical enumeration and molecular topology](chemical-enumeration-and-molecular-topology/README.md)
