@@ -22,3 +22,7 @@
 - [Cauchy estimates along a complex line](norm-iterated-fderiv-apply-diag-le.md)
 - [Cauchy estimates on a polydisc, along complex lines](norm-iterated-fderiv-apply-diag-le-of-po.md)
 - [Cauchy estimates on a polydisc, for mixed derivatives](norm-iterated-fderiv-apply-le-of-polydis.md)
+
+## Convergence sets of power series
+
+- [Two geometric series with different convergence sets in two complex variables](absolute-convergence-sets-of-two-bivariate-geometric-series.md)
