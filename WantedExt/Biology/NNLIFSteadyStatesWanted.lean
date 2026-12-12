@@ -40,15 +40,41 @@ the mean firing rate `N(t)` solve the Fokker–Planck problem
 
 with drift `h(v, N) = b N - v`, reset `V_R < V_F` and diffusion `a(N)`.
 
-The stationary problem is linear for a fixed firing rate, so its solutions with the regularity the
-source assumes (continuous, `C¹` away from `V_R`) are exactly the profiles `steadyProfile` at a
-rate `N > 0` of unit mass (source, Section 3.1, eqs. (3.1)–(3.3)); `IsSteadyState` is that
-description. Unit mass is the fixed-point equation `N * I(N) = 1` for the normalization integral
-`normalization` (the source's `I`, eq. (3.6)).
+## How the stationary problem is described here
 
-The relaxation statements concern the linear case `b = 0`, `a ≡ a₀`, for weak solutions that are
-fast decaying at `-∞` (`IsFastDecayingWeakSolution`) under the standing regularity and domination
-assumption of the source's Section 4 (`IsRegularDominated`).
+For a fixed firing rate the stationary problem is linear. Integrating
+`∂ᵥ[(v - b N) p + a(N) ∂ᵥp] + N H(v - V_R) = 0` twice, with `p(V_F) = 0` and
+`N = -a(N) ∂ᵥp(V_F)`, the source finds that its solutions with the regularity it assumes
+(continuous on `(-∞, V_F]`, `C¹` off `V_R` and Lipschitz at `V_R`) are exactly the profiles
+`steadyProfile` at a rate `N > 0` of unit mass (Section 3.1, eqs. (3.1)–(3.3)); `IsSteadyState`
+is that description. Rescaling the voltage by `√a(N)` turns unit mass into the fixed-point
+equation `N I(N) = 1` for the normalization integral `normalization` (the source's `I`,
+eq. (3.6)), which is how the source counts steady states. A profile of this Gaussian-integral
+shape, in another parameterization and for another model, is
+`WantedExt.Biology.PopulationFokkerPlanckWanted.stationaryProfile`.
+
+## The condition `0 < V_R` under linear diffusion
+
+The source's Corollary 3.5 carries the conditions of Theorem 3.1 with `2 a₀ b` replaced by
+`2 a₀ b + 2 a₁ V_R`. Its item (i), second alternative, and its item (ii) are stated without
+`0 < V_R`, and are false without it: for `V_R = -1`, `V_F = 0`, `a₀ = 1/10`, `a₁ = 1` and
+`b = 3` both conditions hold, while `b > max(2 (V_F - V_R), 2 V_F I(0)) = 2` puts the instance in
+the non-existence regime of the same corollary's item (iii). In Theorem 3.1 the condition
+`0 < 2 a₀ b < (V_F - V_R)² V_R` forces `0 < V_R`, and the argument behind these items — bounding
+`I(N)` from below for `N < V_R / b` — uses that. The statements below therefore add `0 < V_R`,
+and their docstrings record that the source leaves it out.
+
+## Relaxation in the linear case
+
+The relaxation statements concern `b = 0`, `a ≡ a₀`, for weak solutions that are fast decaying at
+`-∞` (`IsFastDecayingWeakSolution`): weak solutions whose weak formulation holds in the
+space-time form of eq. (2.1) against tests of algebraic growth in the voltage. Tests `ψ(t) φ(v)`
+turn that form into the source's eq. (2.2) for such `φ`, which is how the source states the
+condition. `IsRegularDominatedSolution` collects the regularity and the domination by the steady
+state that the source assumes throughout its Section 4: the density is `C²` in the voltage on
+each side of the reset — across it the flux jump `∂ᵥp(V_R⁻) - ∂ᵥp(V_R⁺) = N` rules smoothness
+out — vanishes at the threshold, is differentiable in time, and gives the firing rate through the
+threshold flux as in eq. (4.1).
 -/
 
 /-- The stationary density profile of the NNLIF model at firing rate `N`, for drift
@@ -65,12 +91,8 @@ noncomputable def steadyProfile (V_R V_F b : ℝ) (a : ℝ → ℝ) (N v : ℝ) 
 
 /-- A steady state of the NNLIF model with drift `h(v, N) = b N - v`, diffusion `a(N)`, reset
 `V_R` and threshold `V_F`: a positive firing rate `N` together with the stationary density
-`steadyProfile` it determines on `(-∞, V_F]`, of unit mass.
-
-Integrating the stationary equation `∂ᵥ[(v - b N) p + a(N) ∂ᵥp] + N H(v - V_R) = 0` twice, with
-`p(V_F) = 0` and `N = -a(N) ∂ᵥp(V_F)`, shows that the stationary solutions with the regularity the
-source assumes (continuous on `(-∞, V_F]`, `C¹` off `V_R` and Lipschitz at `V_R`) are exactly these
-pairs, the unit-mass condition being the source's eq. (3.3); this is the description used here.
+`steadyProfile` it determines on `(-∞, V_F]`, of unit mass. This is the description of the
+stationary solutions that the source arrives at, its unit-mass condition being eq. (3.3).
 
 Source: Cáceres, Carrillo and Perthame (2011), Section 3.1, eqs. (3.1)–(3.3). -/
 structure IsSteadyState (V_R V_F b : ℝ) (a : ℝ → ℝ) (p : ℝ → ℝ) (N : ℝ) : Prop where
@@ -86,8 +108,6 @@ structure IsSteadyState (V_R V_F b : ℝ) (a : ℝ → ℝ) (p : ℝ → ℝ) (N
 
 `I(N) = ∫_{-∞}^{w_F} exp(-z² / 2) [∫_{max(z, w_R)}^{w_F} exp(u² / 2) du] dz`.
 
-A rate `N > 0` carries a steady state exactly when `N I(N) = 1`.
-
 Source: Cáceres, Carrillo and Perthame (2011), eqs. (3.5)–(3.6). -/
 noncomputable def normalization (V_R V_F b : ℝ) (a : ℝ → ℝ) (N : ℝ) : ℝ :=
   ∫ z in Set.Iio ((V_F - b * N) / Real.sqrt (a N)),
@@ -96,15 +116,12 @@ noncomputable def normalization (V_R V_F b : ℝ) (a : ℝ → ℝ) (N : ℝ) : 
           ((V_F - b * N) / Real.sqrt (a N)), Real.exp (u ^ 2 / 2)
 
 /-- **A bound on the normalization integral at zero firing rate.** For constant diffusion
-`a(N) = a₀ > 0` and reset `V_R < V_F`,
+`a(N) = a₀ > 0` and reset `V_R < V_F`, the normalization integral `normalization` of the
+stationary profile satisfies
 
-`I(0) ≤ √(2π) ((V_F - V_R) / √a₀) exp(max(V_R², V_F²) / (2 a₀))`,
+`I(0) ≤ √(2π) ((V_F - V_R) / √a₀) exp(max(V_R², V_F²) / (2 a₀))`.
 
-where `I` is the normalization integral `normalization` of the stationary profile. In particular
-`I(0)` is finite, so the high-connectivity threshold `max(2(V_F - V_R), 2 V_F I(0))` below is
-finite.
-
-Source: Cáceres, Carrillo and Perthame (2011), eq. (3.12). -/
+Source: Cáceres, Carrillo and Perthame (2011), eq. (3.12), its first expression. -/
 public theorem_wanted normalization_zero_le
     (V_R V_F a₀ b : ℝ) (hreset : V_R < V_F) (ha₀ : 0 < a₀) :
     normalization V_R V_F b (fun _ => a₀) 0 ≤
@@ -114,8 +131,7 @@ public theorem_wanted normalization_zero_le
 /-- **An inhibitory NNLIF network has exactly one steady state.** For drift `h(v, N) = b N - v`
 with connectivity `b < 0`, constant diffusion `a(N) = a₀ > 0` and reset `V_R < V_F`, exactly one
 firing rate `N` carries a steady state `(p, N)` of the NNLIF model; the stationary density is then
-the profile `steadyProfile` of that rate. The reason is that `N ↦ I(N)` is increasing from the
-finite value `I(0)` to `+∞`, so it meets `N ↦ 1/N` once.
+the profile `steadyProfile` of that rate.
 
 Source: Cáceres, Carrillo and Perthame (2011), Theorem 3.1(i), the case `b < 0`. -/
 public theorem_wanted steadyState_rate_unique_of_inhibitory
@@ -171,24 +187,28 @@ public theorem_wanted not_exists_steadyState_of_high_connectivity
 
 /-- **Existence of a steady state under linear diffusion.** Take drift `h(v, N) = b N - v`,
 diffusion `a(N) = a₀ + a₁ N` with `a₀, a₁ > 0`, and reset `V_R < V_F`. Under either
-`b < V_F - V_R`, or `b > 0` together with `2 a₀ b + 2 a₁ V_R < (V_F - V_R)² V_R`, the NNLIF model
-has at least one steady state `(p, N)`.
+`b < V_F - V_R`, or `0 < V_R` and `b > 0` together with
+`2 a₀ b + 2 a₁ V_R < (V_F - V_R)² V_R`, the NNLIF model has at least one steady state `(p, N)`.
 
-Source: Cáceres, Carrillo and Perthame (2011), Corollary 3.5(i). -/
+Source: Cáceres, Carrillo and Perthame (2011), Corollary 3.5(i), which states the second
+alternative without the condition `0 < V_R`; the module documentation gives an instance in which
+the corollary's own item (iii) then contradicts it. -/
 public theorem_wanted exists_steadyState_linearDiffusion
     (V_R V_F a₀ a₁ b : ℝ) (hreset : V_R < V_F) (ha₀ : 0 < a₀) (ha₁ : 0 < a₁)
     (hb : b < V_F - V_R ∨
-      (0 < b ∧ 2 * a₀ * b + 2 * a₁ * V_R < (V_F - V_R) ^ 2 * V_R)) :
+      (0 < V_R ∧ 0 < b ∧ 2 * a₀ * b + 2 * a₁ * V_R < (V_F - V_R) ^ 2 * V_R)) :
     ∃ (p : ℝ → ℝ) (N : ℝ), IsSteadyState V_R V_F b (fun n => a₀ + a₁ * n) p N
 
 /-- **Two steady states under linear diffusion.** Take drift `h(v, N) = b N - v`, diffusion
-`a(N) = a₀ + a₁ N` with `a₀, a₁ > 0`, and reset `V_R < V_F`. If both
+`a(N) = a₀ + a₁ N` with `a₀, a₁ > 0`, reset `0 < V_R < V_F`. If both
 `2 a₀ b + 2 a₁ V_R < (V_F - V_R)² V_R` and `b > V_F - V_R` hold, the NNLIF model has at least two
 steady states, with distinct firing rates.
 
-Source: Cáceres, Carrillo and Perthame (2011), Corollary 3.5(ii). -/
+Source: Cáceres, Carrillo and Perthame (2011), Corollary 3.5(ii), which states it without the
+condition `0 < V_R`; the module documentation gives an instance in which the corollary's own
+item (iii) then contradicts it. -/
 public theorem_wanted exists_two_steadyStates_linearDiffusion
-    (V_R V_F a₀ a₁ b : ℝ) (hreset : V_R < V_F) (ha₀ : 0 < a₀) (ha₁ : 0 < a₁)
+    (V_R V_F a₀ a₁ b : ℝ) (hreset : V_R < V_F) (hV_R : 0 < V_R) (ha₀ : 0 < a₀) (ha₁ : 0 < a₁)
     (hnoise : 2 * a₀ * b + 2 * a₁ * V_R < (V_F - V_R) ^ 2 * V_R) (hb : V_F - V_R < b) :
     ∃ (p₁ p₂ : ℝ → ℝ) (N₁ N₂ : ℝ), N₁ ≠ N₂ ∧
       IsSteadyState V_R V_F b (fun n => a₀ + a₁ * n) p₁ N₁ ∧
@@ -209,9 +229,8 @@ public theorem_wanted not_exists_steadyState_linearDiffusion_of_high_connectivit
 /-- Smooth tests on the closed voltage-time domain whose values, time derivative, second voltage
 derivative and `v ∂φ/∂v` grow at most algebraically in `v` on its interior. These are the test
 functions "growing algebraically in `v`" against which a weak solution fast decaying at `-∞` is
-required to satisfy the weak formulation; they extend the bounded tests
-`NNLIFBlowUpWanted.IsAdmissibleTest` of the source's Definition 2.1, which is the case of degree
-zero.
+required to satisfy the weak formulation; the bounded tests
+`NNLIFBlowUpWanted.IsAdmissibleTest` of the source's Definition 2.1 are the case of degree zero.
 
 Source: Cáceres, Carrillo and Perthame (2011), Section 2, the paragraph defining weak solutions
 fast decaying at `-∞`. -/
@@ -226,8 +245,7 @@ def IsAlgebraicGrowthTest (V_F T : ℝ) (φ : ℝ × ℝ → ℝ) : Prop :=
 /-- A global NNLIF weak solution that is *fast decaying at `-∞`*: a weak solution in the sense of
 `NNLIFBlowUpWanted.IsGlobalWeakSolution` whose weak formulation, in the space-time form of the
 source's eq. (2.1), also holds against the test functions of algebraic growth
-`IsAlgebraicGrowthTest`, with all four pairings finite. Taking tests `ψ(t) φ(v)` turns that form
-into the source's eq. (2.2) for such `φ`, which is how the source states the condition.
+`IsAlgebraicGrowthTest`, with all four pairings finite.
 
 Source: Cáceres, Carrillo and Perthame (2011), Definition 2.1 and the paragraph of Section 2
 defining solutions fast decaying at `-∞`. -/
@@ -245,20 +263,40 @@ structure IsFastDecayingWeakSolution (V_R V_F : ℝ) (h : ℝ → ℝ → ℝ) (
           (∫ v in Set.Iio V_F, p₀ v * φ (v, 0)) -
           (∫ v in Set.Iio V_F, p T v * φ (v, T))
 
-/-- The standing assumption under which the source studies relaxation: the density is twice
-continuously differentiable in the voltage at each positive time, and on every time interval
-`[0, T]` it is dominated by a multiple `C_T p_∞` of the steady state. The source assumes the
-regularity each of its relaxation computations needs together with this domination; the
-differentiability stated here is what the entropy identity uses. -/
-structure IsRegularDominated (V_F : ℝ) (p : ℝ → ℝ → ℝ) (pInf : ℝ → ℝ) : Prop where
-  /-- At each positive time the density is `C²` in the voltage on `(-∞, V_F)`. -/
-  smooth : ∀ t ∈ Set.Ioi (0 : ℝ), ContDiffOn ℝ 2 (fun v => p t v) (Set.Iio V_F)
+/-- The regularity and domination that the source assumes of the solutions of its linear problem
+with diffusion `a₀`: at each positive time the density is continuous up to the threshold, where it
+vanishes, is twice continuously differentiable in the voltage on each side of the reset `V_R`,
+across which its voltage derivative jumps by the firing rate, and gives that firing rate through
+the threshold flux `N(t) = -a₀ ∂ᵥp(V_F, t)`; it is differentiable in time; and on each time
+interval `[0, T]` it is dominated by a multiple `C_T p_∞` of the steady state.
+
+Source: Cáceres, Carrillo and Perthame (2011), eq. (4.1) and the standing assumption stated
+before Theorem 4.1 in its Section 4. -/
+structure IsRegularDominatedSolution (V_R V_F a₀ : ℝ) (p : ℝ → ℝ → ℝ) (N : ℝ → ℝ)
+    (pInf : ℝ → ℝ) : Prop where
+  /-- At each positive time the density is continuous up to the threshold. -/
+  continuousOn : ∀ t ∈ Set.Ioi (0 : ℝ), ContinuousOn (fun v => p t v) (Set.Iic V_F)
+  /-- Below the reset the density is `C²` in the voltage. -/
+  contDiffOn_below : ∀ t ∈ Set.Ioi (0 : ℝ), ContDiffOn ℝ 2 (fun v => p t v) (Set.Iic V_R)
+  /-- Between the reset and the threshold the density is `C²` in the voltage. -/
+  contDiffOn_above : ∀ t ∈ Set.Ioi (0 : ℝ), ContDiffOn ℝ 2 (fun v => p t v) (Set.Icc V_R V_F)
+  /-- The density vanishes at the threshold. -/
+  threshold : ∀ t ∈ Set.Ioi (0 : ℝ), p t V_F = 0
+  /-- The firing rate is the outgoing flux at the threshold. -/
+  firing_flux : ∀ t ∈ Set.Ioi (0 : ℝ),
+    N t = -a₀ * derivWithin (fun v => p t v) (Set.Iic V_F) V_F
+  /-- The density is differentiable in time. -/
+  differentiableAt_time : ∀ t ∈ Set.Ioi (0 : ℝ), ∀ v ∈ Set.Iio V_F,
+    DifferentiableAt ℝ (fun s => p s v) t
   /-- On every bounded time interval the density is dominated by a multiple of the steady state. -/
   dominated : ∀ T : ℝ, 0 < T → ∃ C : ℝ, 0 < C ∧
     ∀ t ∈ Set.Icc 0 T, ∀ v ∈ Set.Iio V_F, p t v ≤ C * pInf v
 
 /-- The relative entropy `∫_{-∞}^{V_F} p_∞(v) G(q(v) / p_∞(v)) dv` of a density `q` with respect
-to the steady state `p_∞`, for a convex function `G`. -/
+to the steady state `p_∞`, for a convex function `G`.
+
+Source: Cáceres, Carrillo and Perthame (2011), the left-hand side of eq. (4.3) in its
+Theorem 4.1. -/
 noncomputable def relativeEntropy (V_F : ℝ) (G pInf q : ℝ → ℝ) : ℝ :=
   ∫ v in Set.Iio V_F, pInf v * G (q v / pInf v)
 
@@ -280,11 +318,10 @@ noncomputable def entropyDissipation (V_R V_F a₀ : ℝ) (G pInf : ℝ → ℝ)
 /-- **The relative entropy of the linear NNLIF model dissipates.** Take the linear model, drift
 `h(v, N) = -v` and constant diffusion `a(N) = a₀ > 0`, with reset `V_R < V_F` and steady state
 `(p_∞, N_∞)`. Let `(p, N)` be a weak solution fast decaying at `-∞` whose initial density `p⁰` is
-nonnegative, integrable and of unit mass, satisfying the source's standing regularity and
-domination assumption, and let `G` be a smooth
-convex function on `[0, ∞)`. Then at every positive time the relative entropy
-`∫_{-∞}^{V_F} p_∞ G(p/p_∞)` is differentiable with derivative the entropy dissipation
-`entropyDissipation`, which is nonpositive:
+nonnegative, integrable, of unit mass and the time-zero slice of `p`, and which has the
+regularity and domination the source assumes; let `G` be a smooth convex function on `[0, ∞)`.
+Then at every positive time the relative entropy `∫_{-∞}^{V_F} p_∞ G(p/p_∞)` is differentiable
+with derivative the entropy dissipation `entropyDissipation`, which is nonpositive:
 
 `d/dt ∫ p_∞ G(p/p_∞) = -N_∞ [G(N/N_∞) - G(p/p_∞) - (N/N_∞ - p/p_∞) G'(p/p_∞)]|_{V_R}`
 `  - a₀ ∫ p_∞ G''(p/p_∞) (∂ᵥ(p/p_∞))² dv ≤ 0`.
@@ -296,10 +333,11 @@ public theorem_wanted relativeEntropy_hasDerivAt_entropyDissipation
     (pInf p₀ G : ℝ → ℝ) (nInf : ℝ) (p : ℝ → ℝ → ℝ) (N : ℝ → ℝ)
     (hsteady : IsSteadyState V_R V_F 0 (fun _ => a₀) pInf nInf)
     (hsol : IsFastDecayingWeakSolution V_R V_F (fun v _ => -v) (fun _ => a₀) p₀ p N)
-    (hreg : IsRegularDominated V_F p pInf)
+    (hreg : IsRegularDominatedSolution V_R V_F a₀ p N pInf)
     (hp₀_nonneg : ∀ᵐ v ∂(volume.restrict (Set.Iio V_F)), 0 ≤ p₀ v)
     (hp₀_integrable : IntegrableOn p₀ (Set.Iio V_F))
     (hp₀_mass : ∫ v in Set.Iio V_F, p₀ v = 1)
+    (hp₀_initial : ∀ᵐ v ∂(volume.restrict (Set.Iio V_F)), p 0 v = p₀ v)
     (hG : ContDiff ℝ ∞ G) (hGconvex : ConvexOn ℝ (Set.Ici 0) G) :
     ∀ t ∈ Set.Ioi (0 : ℝ),
       HasDerivAt (fun s => relativeEntropy V_F G pInf (p s))
@@ -310,8 +348,8 @@ public theorem_wanted relativeEntropy_hasDerivAt_entropyDissipation
 model, drift `h(v, N) = -v` and constant diffusion `a(N) = a₀ > 0`, with reset `V_R < V_F` and
 steady state `(p_∞, N_∞)`. There is a rate `ν > 0`, a Poincaré constant for the weight `p_∞`, such
 that every weak solution `(p, N)` fast decaying at `-∞` whose initial density `p⁰` is nonnegative,
-integrable and of unit mass, and which satisfies the source's standing regularity and domination
-assumption, obeys
+integrable, of unit mass and the time-zero slice of `p`, and which has the regularity and
+domination the source assumes, obeys
 
 `∫_{-∞}^{V_F} p_∞ ((p(v, t) - p_∞(v)) / p_∞(v))² dv`
 `  ≤ exp(-2 a₀ ν t) ∫_{-∞}^{V_F} p_∞ ((p⁰(v) - p_∞(v)) / p_∞(v))² dv`
@@ -325,10 +363,11 @@ public theorem_wanted exists_exponential_decay_of_relativeEntropy
     (hsteady : IsSteadyState V_R V_F 0 (fun _ => a₀) pInf nInf) :
     ∃ ν : ℝ, 0 < ν ∧ ∀ (p₀ : ℝ → ℝ) (p : ℝ → ℝ → ℝ) (N : ℝ → ℝ),
       IsFastDecayingWeakSolution V_R V_F (fun v _ => -v) (fun _ => a₀) p₀ p N →
-      IsRegularDominated V_F p pInf →
+      IsRegularDominatedSolution V_R V_F a₀ p N pInf →
       (∀ᵐ v ∂(volume.restrict (Set.Iio V_F)), 0 ≤ p₀ v) →
       IntegrableOn p₀ (Set.Iio V_F) →
       (∫ v in Set.Iio V_F, p₀ v) = 1 →
+      (∀ᵐ v ∂(volume.restrict (Set.Iio V_F)), p 0 v = p₀ v) →
       ∀ t ∈ Set.Ici (0 : ℝ),
         (∫ v in Set.Iio V_F, pInf v * ((p t v - pInf v) / pInf v) ^ 2) ≤
           Real.exp (-2 * a₀ * ν * t) *
