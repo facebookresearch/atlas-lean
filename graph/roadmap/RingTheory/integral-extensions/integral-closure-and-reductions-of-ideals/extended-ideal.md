@@ -12,6 +12,7 @@ coefficients to $S$, and $I^0=R$. No injectivity is required of $\varphi$.
 
 ## Sources
 
-- The Stacks Project Authors, [Tag 00H5](https://stacks.math.columbia.edu/tag/00H5), integrality of elements of the extended ideal; revision `58aa52616ac4dd2abbe09658e4f090f126371076`.
-- The Stacks Project Authors, [Tag 00H2](https://stacks.math.columbia.edu/tag/00H2), definition and the paragraph immediately following it; revision `58aa52616ac4dd2abbe09658e4f090f126371076`.
+- The Stacks Project Authors, [Lemma 10.38.4 (Tag 00H5)](https://stacks.math.columbia.edu/tag/00H5), for integrality over $I$ of elements of $IS$ when the ring map is integral; [statement history](https://stacks.math.columbia.edu/tag/00H5/history), 22 June 2008.
+- The Stacks Project Authors, [Definition 10.38.1 (Tag 00H2)](https://stacks.math.columbia.edu/tag/00H2), for the monic equation and the powers of $I$ containing its lower coefficients; [statement history](https://stacks.math.columbia.edu/tag/00H2/history), 9 September 2010.
+- I. Swanson and C. Huneke, [*Integral Closure of Ideals, Rings, and Modules*](https://www.math.purdue.edu/~iswanso/book/SwansonHuneke.pdf), London Mathematical Society Lecture Note Series 336, Definition 1.1.1, p. 2, for the coefficient condition when $S=R$ and $\varphi$ is the identity (author-hosted PDF, file metadata dated 5 July 2024).
 - Pinned formal statement: [Polynomial.exists_monic_aeval_eq_zero_forall_mem_pow_of_mem_map](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/IntegralClosure/Algebra/Ideal.lean#L71 "Polynomial.exists_monic_aeval_eq_zero_forall_mem_pow_of_mem_map").

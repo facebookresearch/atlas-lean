@@ -1,4 +1,4 @@
-# The Moulton plane is a non-Desarguesian projective plane
+# The projective completion of the Moulton plane is a non-Desarguesian projective plane
 
 Bending Euclidean lines of negative slope in the right half-plane yields an affine plane whose projective completion satisfies all synthetic projective plane axioms yet violates Desargues's theorem, proving the independence of Desargues's theorem in dimension two.
 
