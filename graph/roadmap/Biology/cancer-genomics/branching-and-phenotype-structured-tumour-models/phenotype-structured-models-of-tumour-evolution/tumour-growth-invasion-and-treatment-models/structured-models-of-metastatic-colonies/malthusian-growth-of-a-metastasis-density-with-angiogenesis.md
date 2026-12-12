@@ -4,35 +4,39 @@
 
 $$\dot X=G(X),\qquad G(x,\theta)=\Big(ax\ln\frac{\theta}{x},\ cx-d\theta x^{2/3}\Big),$$
 
-restricted to the square $\Omega=(1,b)^2$, on whose boundary $\Gamma$ the field $G$ points inward and vanishes at the corner $(b,b)$. The density $\rho(t,x,\theta)$ of metastases satisfies the transport equation with a nonlocal birth boundary condition
+with $a>0$ and $0<d<c$, restricted to the square $\Omega=(1,b)^2$ with $b=(c/d)^{3/2}$, on whose boundary $\Gamma$ the field $G$ points inward and vanishes at the corner $(b,b)$. The density $\rho(t,x,\theta)$ of metastases satisfies the transport equation with a nonlocal birth boundary condition
 
 $$\begin{cases}\partial_t\rho+\operatorname{div}(G\rho)=0,& (x,\theta)\in\Omega,\\[2pt]
 -G\cdot\nu\,\rho(t,\sigma)=N(\sigma)\displaystyle\int_\Omega\beta(x,\theta)\rho(t,x,\theta)\,dx\,d\theta+f(t,\sigma),&\sigma\in\Gamma,\\[2pt]
 \rho(0,\cdot)=\rho^0,\end{cases}$$
 
-where $\beta$ is the emission rate of new metastases, $N$ the distribution of their birth sizes on $\Gamma$, and $f$ the emission by the primary tumor. The standing hypotheses (9) of the source are
+where $\beta$ is the emission rate of new metastases, $N$ the distribution of their birth sizes on $\Gamma$, and $f$ the emission by the primary tumor.
 
-$$\beta\in L^\infty(\Omega),\ \beta\ge0\text{ a.e.},\qquad N\in\mathrm{Lip}(\Gamma),\ N\ge0,\ \operatorname{supp}N\text{ compact in }\Gamma^*=\Gamma\setminus\{(b,b)\},\qquad \int_\Gamma N=1 .$$
-
-Let $\Phi_\tau(\sigma)$ denote the flow of $G$ started at $\sigma\in\Gamma$.
+Let $\nu$ be the outward normal on $\Gamma=\partial\Omega$, $d\sigma$ [arc length on $\Gamma$](../../part-02/boundary-measure.md), and $\Phi_\tau(\sigma)$ the forward flow of $G$ started at $\sigma\in\Gamma$. The standing hypotheses (9) of the source, as [data of the model](../../part-02/data.md), are that $\beta$ is bounded, measurable and nonnegative on $\Omega$, and $N$ is measurable, Lipschitz and nonnegative on $\Gamma$, with $\int_\Gamma N\,d\sigma=1$ and support compact in $\Gamma^*=\Gamma\setminus\{(b,b)\}$. Solutions are [weak solutions](../../part-02/is-weak-solution-3.md) in $C([0,\infty);L^1(\Omega))$. The operator $AV=-\operatorname{div}(GV)$ has the domain $\{V\in W^{\rm div}(\Omega) : -G\cdot\nu\,\gamma(V)=N\int_\Omega\beta V\}$ ([generator pairs](../../part-02/is-generator-pair.md)), where $W^{\rm div}(\Omega)=\{V\in L^1:\operatorname{div}(GV)\in L^1\}$ and $\gamma$ is the boundary trace, and $A^*$ is its [adjoint](../../part-02/is-adjoint-pair.md).
 
 **Theorem.** Assume (9).
 
-*(1)* (Well-posedness) For $\rho^0\in L^1(\Omega)$ and $f\in L^1((0,\infty)\times\Gamma)$ there is a unique weak solution $\rho=e^{tA}\rho^0+\mathcal Tf\in C([0,\infty);L^1(\Omega))$. Here $A$ generates a positive semigroup with $\|e^{tA}\|\le e^{t\|\beta\|_\infty}$; its natural domain uses the space $W^{\rm div}(\Omega)=\{V\in L^1:\operatorname{div}(GV)\in L^1\}$, and $\rho\ge0$ when $\rho^0,f\ge0$.
+*(1)* (Well-posedness) For $\rho^0\in L^1(\Omega)$ and $f\in L^1((0,\infty)\times\Gamma)$ there is exactly one weak solution. There is a strongly continuous semigroup $e^{tA}$ on $L^1(\Omega)$ with generator $A$ ([generated semigroups](../../part-02/is-generated-semigroup.md)). It is positive and satisfies $\|e^{tA}\|\le e^{t\|\beta\|_{L^\infty(\Omega)}}$, and every weak solution is $\rho(t)=e^{tA}\rho^0+(\mathcal Tf)(t)$, where $\mathcal Tf$ is the weak solution with initial data $0$. If $\rho^0\ge0$ and $f\ge0$ almost everywhere, then $\rho(t)\ge0$ almost everywhere.
 
-*(2)* (Malthus parameter) If $\int_0^\infty\int_\Gamma\beta(\Phi_\tau(\sigma))N(\sigma)\,d\sigma\,d\tau>1$, there is a unique $\lambda_0>0$ with
+*(2)* (Malthusian eigenproblem) Suppose that $\int_0^\infty\int_\Gamma\beta(\Phi_\tau(\sigma))N(\sigma)\,d\sigma\,d\tau>1$, the [Malthus transform](../../part-02/malthus-transform.md) at $0$. Then the normalized eigenproblem
+
+$$AV=\lambda V,\quad A^*\Psi=\lambda\Psi,\quad \lambda>0,\qquad \int_\Omega V\Psi\,dx\,d\theta=1,\quad \Psi\ge0,\quad \int_\Gamma N\Psi\,d\sigma=1$$
+
+([normalized eigentriples](../../part-02/is-normalized-eigentriple.md)) has exactly one solution $(\lambda_0,V,\Psi)$. Its eigenvalue solves
 
 $$\int_0^\infty\int_\Gamma\beta(\Phi_\tau(\sigma))N(\sigma)e^{-\lambda_0\tau}\,d\sigma\,d\tau=1,$$
 
-and the eigenproblem
+and for almost every $(\tau,\sigma)\in(0,\infty)\times\Gamma$, $V(\Phi_\tau(\sigma))=C\,N(\sigma)e^{-\lambda_0\tau}/|J_\Phi(\tau,\sigma)|$ for a constant $C>0$, with $|J_\Phi(\tau,\sigma)|=-G\cdot\nu(\sigma)\exp\int_0^\tau\operatorname{div}G(\Phi_s(\sigma))\,ds$, and $\Psi(\Phi_\tau(\sigma))=e^{\lambda_0\tau}\int_\tau^\infty\beta(\Phi_s(\sigma))e^{-\lambda_0s}\,ds$. The eigentriple is unique only under its normalisations: $(\lambda_0,2V,\Psi)$ also solves $AV=\lambda V$ and $A^*\Psi=\lambda\Psi$.
 
-$$(\lambda,V,\Psi)\in(0,\infty)\times D(A)\times D(A^*),\qquad AV=\lambda V,\quad A^*\Psi=\lambda\Psi,\qquad \int_\Omega V\Psi\,dx\,d\theta=1,\quad \Psi\ge0,\quad \int_\Gamma N\Psi\,d\sigma=1$$
+*(3)* (Asymptotic behavior) If moreover $\beta-\mu\Psi\ge0$ almost everywhere on $\Omega$ for some $\mu>0$, let $\psi$ be the [trace](../../part-02/is-boundary-trace.md) of $\Psi$ on $\Gamma$. Then for $\rho^0\in L^1(\Omega)$, $f\in L^1((0,\infty)\times\Gamma)$, the weak solution $\rho$, and $m(t)=\int_\Omega\rho^0\Psi+\int_0^te^{-\lambda_0s}\int_\Gamma f(s,\sigma)\psi(\sigma)\,d\sigma\,ds$, every $t\ge0$ satisfies
 
-has a unique solution, namely $(\lambda_0,V,\Psi)$ with $V(\Phi_\tau(\sigma))=C\,N(\sigma)e^{-\lambda_0\tau}|J_\Phi(\tau,\sigma)|^{-1}$ for a positive constant $C$ and $\Psi(\Phi_\tau(\sigma))=e^{\lambda_0\tau}\int_\tau^\infty\beta(\Phi_s(\sigma))e^{-\lambda_0s}\,ds$. Uniqueness holds only under these normalisations: without them $(\lambda_0,2V,\Psi)$ would be another eigentriple.
+$$\big\|\rho(t)e^{-\lambda_0t}-m(t)V\big\|_{L^1_\Psi}\le e^{-\mu t}\Big(\|\rho^0-m(0)V\|_{L^1_\Psi}+2\int_0^te^{-(\lambda_0-\mu)s}\int_\Gamma|f|(s,\sigma)\psi(\sigma)\,d\sigma\,ds\Big),$$
 
-*(3)* (Asymptotic behavior) If moreover $\beta-\mu\Psi\ge0$ for some $\mu>0$, then with $m(t)=\int_\Omega\rho^0\Psi+\int_0^te^{-\lambda_0s}\int_\Gamma f\Psi$,
+where $\|u\|_{L^1_\Psi}=\int_\Omega|u|\Psi$.
 
-$$\big\|\rho(t)e^{-\lambda_0t}-m(t)V\big\|_{L^1_\Psi}\le e^{-\mu t}\Big(\|\rho^0-m(0)V\|_{L^1_\Psi}+2\int_0^te^{-(\lambda_0-\mu)s}\int_\Gamma|f|(s,\sigma)\Psi(\sigma)\,d\sigma\,ds\Big).$$
+## Remarks
+
+The [Malthusian spectral equation](../../part-02/exists-unique-malthus-transform-eq-one.md) $\int_0^\infty\int_\Gamma\beta(\Phi_\tau(\sigma))N(\sigma)e^{-\lambda\tau}\,d\sigma\,d\tau=1$ has exactly one real solution $\lambda=\lambda_0$ under the hypothesis of *(2)*, and $\lambda_0>0$.
 
 ## Expansion
 
