@@ -14,3 +14,4 @@
 - [Push criterion](is-legal-move-push-iff.md)
 - [Amount and saturation of a legal push](push-amount-and-saturation.md)
 - [Relabel criterion](is-legal-move-relabel-iff.md)
+- [Orlin's theorem: strongly polynomial O(|V||E|) maximum flow algorithm](orlin-ve-maximum-flow.md)

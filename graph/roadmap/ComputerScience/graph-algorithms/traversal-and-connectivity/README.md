@@ -14,3 +14,4 @@ Graph representations as adjacency lists and adjacency matrices, breadth-first a
 - [Transitive closure](transitive-closure/README.md)
 - [Traversal of implicit binary trees](traversal-of-implicit-binary-trees/README.md)
 - [Depth-First Search Applications on the Word RAM](depth-first-search-applications-on-the-word-ram/README.md)
+- [Hopcroft–Tarjan linear-time planarity testing theorem](hopcroft-tarjan-planarity-testing.md)
