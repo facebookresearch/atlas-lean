@@ -1,15 +1,12 @@
 # Safety of rotating-coordinator consensus
 
-Consider Chandra and Toueg's rotating-coordinator consensus algorithm for $n$ processes in an asynchronous system with reliable channels, in which fewer than $\lceil n/2 \rceil$ processes crash and processes communicate by reliable broadcast. In every run of the algorithm with a failure detector of class $\Diamond\mathcal{S}$ in which all correct processes propose a value:
+Consider Chandra and Toueg's rotating-coordinator consensus algorithm for $n$ processes in an asynchronous system with reliable channels, in which fewer than $\lceil n/2 \rceil$ processes crash (a strict majority of the processes is correct) and processes communicate by [reliable broadcast](../replication-and-consistency/reliable-broadcast.md). Take an execution of the algorithm with a failure detector history permitted by a detector of class $\Diamond\mathcal{S}$ (see [failure detector classes](failure-detector-classes.md)) in which all correct processes propose a value and every correct process takes steps at arbitrarily late times. Then every finite prefix of the execution satisfies:
 
 - *uniform agreement*: no two processes, correct or not, decide differently;
-- *uniform integrity*: every process decides at most once; and
-- *uniform validity*: every decided value was proposed by some process.
+- *uniform integrity*: every process decides at most once, a decision being the first delivery of a decision request by reliable broadcast after the process's own proposal; and
+- *uniform validity*: every decided value was proposed by some process at a strictly earlier step.
 
-## Depends on
-
-- [Failure detector classes](failure-detector-classes.md)
-- [Reliable broadcast](../replication-and-consistency/reliable-broadcast.md)
+This is a safety statement: it does not say that every correct process decides.
 
 ## Sources
 
