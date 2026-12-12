@@ -4,7 +4,7 @@ Let $(x, R)$ be a finite range space with $n = |x| \ge 1$ points and VC dimensio
 
 ## Depends on
 
-- [ε-net and ε-sample of a range space](epsilon-net.md)
+- [ε-net of a range space](epsilon-net.md)
 
 ## Proof depends on
 

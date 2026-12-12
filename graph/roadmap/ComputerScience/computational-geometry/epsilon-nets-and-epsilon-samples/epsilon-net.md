@@ -1,8 +1,15 @@
-# ε-net and ε-sample of a range space
+# ε-net of a range space
 
-A *range space* is a pair $(X, R)$ of a set $X$ and a family $R$ of subsets of $X$ (*ranges*). For $Y \subseteq X$ let $R|_Y = \{r \cap Y : r \in R\}$; $Y$ is *shattered* if $R|_Y$ contains every subset of $Y$, and the *VC dimension* of $(X, R)$ is the largest size of a shattered subset of $X$ ($\infty$ if there are arbitrarily large ones). For a finite nonempty $x \subseteq X$ and $r \in R$, the *measure* of $r$ is $m(r) = |r \cap x| / |x|$.
+A *range space* is a pair $(X, R)$ of a set $X$, the *ground set*, and a family $R$ of subsets of $X$, the *ranges*; $X$ and $R$ may be infinite.
 
-For $0 \le \varepsilon \le 1$, a subset $N \subseteq x$ (possibly a multiset) is an *$\varepsilon$-net* for $x$ if every range $r \in R$ with $m(r) \ge \varepsilon$ contains a point of $N$. A nonempty subset $C \subseteq x$ (possibly a multiset) is an *$\varepsilon$-sample* for $x$ if $|m(r) - |C \cap r| / |C|| \le \varepsilon$ for every range $r \in R$, counting $C \cap r$ with multiplicity.
+For a finite set $x$ and a real number $\varepsilon$, a finite multiset $N$ is an *$\varepsilon$-net* for $x$ if $x$ is nonempty and contained in $X$, $0 \le \varepsilon \le 1$, every point of $N$ lies in $x$, and every range $r \in R$ with $m(r) \ge \varepsilon$ contains a point of $N$, where $m(r) = |r \cap x| / |x|$ is the *measure* of $r$. An ordinary subset of $x$ is the multiset without repetitions, and repetitions do not affect whether a range contains a point of $N$.
+
+## Remarks
+
+The source's claims beyond the statement above.
+
+- For $Y \subseteq X$ let $R|_Y = \{r \cap Y : r \in R\}$, the ranges restricted to $Y$. A finite set $Y$ is *shattered* if $R|_Y$ contains every subset of $Y$, and the *VC dimension* of $(X, R)$ is the supremum of the sizes of the finite shattered subsets of $X$, which is $\infty$ if there are arbitrarily large ones (Har-Peled, Section 7.1).
+- Let $x \subseteq X$ be finite and nonempty and $0 \le \varepsilon \le 1$. A nonempty finite multiset $C$ of points of $x$ is an *$\varepsilon$-sample* for $x$ if $|m(r) - |C \cap r| / |C|| \le \varepsilon$ for every range $r \in R$, counting $C \cap r$ and $C$ with multiplicity (Har-Peled, Section 7.3).
 
 ## Related topics
 

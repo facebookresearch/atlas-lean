@@ -8,7 +8,7 @@ which is positive for these parameters. Then a subset $C \subseteq x$ chosen uni
 
 ## Depends on
 
-- [ε-net and ε-sample of a range space](epsilon-net.md)
+- [ε-net of a range space](epsilon-net.md)
 
 ## Sources
 
