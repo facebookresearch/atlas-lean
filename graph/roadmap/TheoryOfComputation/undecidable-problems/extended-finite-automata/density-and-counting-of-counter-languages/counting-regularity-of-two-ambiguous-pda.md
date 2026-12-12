@@ -2,22 +2,27 @@
 
 No algorithm decides whether a real-time, $2$-ambiguous, one-reversal-bounded pushdown automaton accepts a counting-regular language.
 
-**Theorem.** It is undecidable, given a finite [pushdown automaton](../../../context-free-languages/grammars-and-pushdown-automata/pushdown-automata/pda.md) $M$ with finitely many states and stack symbols that is real-time (it reads one input symbol at every move), $2$-ambiguous (every word has at most two accepting computations), and $1$-reversal-bounded (in every computation the stack height changes at most once from non-decreasing to non-increasing), whether $L(M)$ is [counting-regular](../../counting-regular-languages/is-counting-regular.md).
+Use finite final-state pushdown acceptors: the input alphabet $\Sigma$, state set and stack alphabet are finite, and a designated subset of states is accepting. A computation accepts a word exactly when it reads the whole word and ends in an accepting state. Real-time means that every move reads one input letter; $2$-ambiguous means that every word has at most two accepting computations; and $1$-reversal-bounded means that every computation, accepting or not, changes at most once between non-decreasing and non-increasing stack height.
 
-The reduction complements the two deterministic languages from the intersection problem and accepts their union by choosing between the two deterministic machines. Thus each word has at most two accepting computations and the stack reverses at most once. On the constructed instances, if the simulated Turing machine does not halt, the intersection is empty and $L(M)$ is the set of all words. If it halts, the intersection has non-rational generating function $f(z)$, while $L(M)$ has generating function $1/(1 - sz) - f(z)$ for the alphabet size $s$, so $L(M)$ cannot be counting-regular.
+**Theorem.** It is undecidable, given such an automaton $M$, whether $L(M)$ is [counting-regular](../../counting-regular-languages/is-counting-regular.md).
 
 ## Depends on
 
-- [Pushdown automaton](../../../context-free-languages/grammars-and-pushdown-automata/pushdown-automata/pda.md)
+- [Pushdown Acceptor](pushdown-acceptor.md)
+- [Accepting](accepting.md)
+- [Language](language.md)
+- [Is Reversal Bounded](is-reversal-bounded.md)
 - [Counting-regular languages](../../counting-regular-languages/is-counting-regular.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
+- [The halting problem for single-tape machines is undecidable](../../../computability/halting-problem-for-single-tape-turing-machines/exists-not-tm2-decidable-tm0-halts-on.md)
+- [Halting histories yield two one-reversal DPDA languages](halting-history-one-reversal-dpda-pair.md)
 - [Counting-regularity of intersections of one-reversal DPDA languages is undecidable](intersection-counting-regularity-of-dpda.md)
 - [Every-third central-binomial generating series is not rational](central-binomial-every-third-series-not-rational.md)
 - [Length generating functions of accepted words](../../../../Combinatorics/elementary-enumeration/analytic-combinatorics/rational-and-meromorphic-asymptotics/walks-and-transfer-matrices/accepted-word-length-resolvent.md)
 
 ## Sources
 
-- O. H. Ibarra, I. McQuillan and B. Ravikumar, "On counting functions and slenderness of languages", *Theoretical Computer Science* 777:356–378, 2019, doi:[10.1016/j.tcs.2018.11.021](https://doi.org/10.1016/j.tcs.2018.11.021); numbering of arXiv:1903.03504v1: Theorem 28 and its proof in Section 6.
+- O. H. Ibarra, I. McQuillan and B. Ravikumar, "On counting functions and slenderness of languages", *Theoretical Computer Science* 777:356–378, 2019, doi:[10.1016/j.tcs.2018.11.021](https://doi.org/10.1016/j.tcs.2018.11.021); numbering of arXiv:1903.03504v1: Theorem 28 and its proof in Section 6, p. 17.

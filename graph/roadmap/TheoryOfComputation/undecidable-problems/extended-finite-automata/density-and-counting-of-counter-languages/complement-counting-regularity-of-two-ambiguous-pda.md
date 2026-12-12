@@ -2,13 +2,16 @@
 
 No algorithm decides whether the complement of the language of a real-time, $2$-ambiguous, one-reversal-bounded pushdown automaton is counting-regular.
 
-**Theorem.** It is undecidable, given a finite [pushdown automaton](../../../context-free-languages/grammars-and-pushdown-automata/pushdown-automata/pda.md) $M$ with finitely many states and stack symbols that is real-time (it reads one input symbol at every move), $2$-ambiguous (every word has at most two accepting computations), and $1$-reversal-bounded (in every computation the stack height changes at most once from non-decreasing to non-increasing), whether $\overline{L(M)}$ is [counting-regular](../../counting-regular-languages/is-counting-regular.md).
+Use finite final-state pushdown acceptors: the input alphabet $\Sigma$, state set and stack alphabet are finite, and a designated subset of states is accepting. A computation accepts a word exactly when it reads the whole word and ends in an accepting state. Real-time means that every move reads one input letter; $2$-ambiguous means that every word has at most two accepting computations; and $1$-reversal-bounded means that every computation, accepting or not, changes at most once between non-decreasing and non-increasing stack height. Write $\overline{L(M)} = \Sigma^* \setminus L(M)$.
 
-For the machine in the reduction, the complement is the intersection of the two deterministic languages. It is empty when the simulated Turing machine does not halt; when the machine halts, its generating function is not rational and hence it is not counting-regular.
+**Theorem.** It is undecidable, given such an automaton $M$, whether $\overline{L(M)}$ is [counting-regular](../../counting-regular-languages/is-counting-regular.md).
 
 ## Depends on
 
-- [Pushdown automaton](../../../context-free-languages/grammars-and-pushdown-automata/pushdown-automata/pda.md)
+- [Pushdown Acceptor](pushdown-acceptor.md)
+- [Accepting](accepting.md)
+- [Language](language.md)
+- [Is Reversal Bounded](is-reversal-bounded.md)
 - [Counting-regular languages](../../counting-regular-languages/is-counting-regular.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
@@ -18,4 +21,4 @@ For the machine in the reduction, the complement is the intersection of the two 
 
 ## Sources
 
-- O. H. Ibarra, I. McQuillan and B. Ravikumar, "On counting functions and slenderness of languages", *Theoretical Computer Science* 777:356–378, 2019, doi:[10.1016/j.tcs.2018.11.021](https://doi.org/10.1016/j.tcs.2018.11.021); numbering of arXiv:1903.03504v1: Theorem 28 and its proof in Section 6.
+- O. H. Ibarra, I. McQuillan and B. Ravikumar, "On counting functions and slenderness of languages", *Theoretical Computer Science* 777:356–378, 2019, doi:[10.1016/j.tcs.2018.11.021](https://doi.org/10.1016/j.tcs.2018.11.021); numbering of arXiv:1903.03504v1: Theorem 28 and its proof in Section 6, p. 17.
