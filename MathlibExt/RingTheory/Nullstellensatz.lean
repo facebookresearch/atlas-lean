@@ -11,6 +11,7 @@ module
 public import Mathlib.RingTheory.Nullstellensatz
 public import Mathlib.RingTheory.Ideal.Quotient.Operations
 public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import Mathlib.RingTheory.Jacobson.Ring
 
 @[expose] public section
 
@@ -59,6 +60,49 @@ theorem isMaximal_iff_eq_ker_aeval (n : ℕ) (I : Ideal (MvPolynomial (Fin n) �
     exact ⟨a, ha.trans (vanishingIdeal_singleton_eq_ker_aeval n a)⟩
   · rintro ⟨a, ha⟩
     exact ⟨a, ha.trans (vanishingIdeal_singleton_eq_ker_aeval n a).symm⟩
+
+/-- **Generalized Hilbert Nullstellensatz for Jacobson rings.** All rings are commutative with $1$.
+A ring $R$ is a Jacobson ring (`IsJacobsonRing R`) if, for every ideal $\mathfrak a$ of $R$, the
+radical $\sqrt{\mathfrak a}$ equals the intersection of all maximal ideals of $R$ containing
+$\mathfrak a$ (for $\mathfrak a = R$ this intersection is empty and is read as $R$); Mathlib states
+this as: every radical ideal equals its Jacobson radical, the intersection of the maximal ideals
+containing it.
+
+Let $R$ be a Jacobson ring and let $R'$ be a finitely generated $R$-algebra with structure map
+$\varphi \colon R \to R'$. Let $\mathfrak m'$ be a maximal ideal of $R'$ and let
+$\mathfrak m = \varphi^{-1}(\mathfrak m')$ be its contraction to $R$. Then:
+
+1. $\mathfrak m$ is a maximal ideal of $R$, and the field $R'/\mathfrak m'$ is algebraic over its
+   subfield $R/\mathfrak m$, embedded through the map induced by $\varphi$;
+2. $R'$ is a Jacobson ring.
+
+Source: Altman and Kleiman, *A Term of Commutative Algebra*, version of September 1, 2013,
+Theorem (15.26) (Generalized Hilbert Nullstellensatz), p. 94, which proves exactly these two
+statements for a finitely generated algebra over a Jacobson ring. -/
+theorem generalized_nullstellensatz_of_isJacobsonRing {R S : Type*} [CommRing R] [CommRing S]
+    [Algebra R S] [IsJacobsonRing R] [Algebra.FiniteType R S] (m' : Ideal S) [m'.IsMaximal] :
+    (m'.comap (algebraMap R S)).IsMaximal ∧
+      Algebra.IsAlgebraic (R ⧸ m'.comap (algebraMap R S)) (S ⧸ m') ∧
+      IsJacobsonRing S := by
+  let _ : Field (S ⧸ m') := Ideal.Quotient.field m'
+  have hft : Algebra.FiniteType R (S ⧸ m') := Algebra.FiniteType.trans (S := S) inferInstance
+    inferInstance
+  have hfin : Module.Finite R (S ⧸ m') := finite_of_finite_type_of_isJacobsonRing R (S ⧸ m')
+  have hint : (algebraMap R (S ⧸ m')).IsIntegral :=
+    (Algebra.IsIntegral.of_finite R (S ⧸ m')).isIntegral
+  have hmax : ((⊥ : Ideal (S ⧸ m')).comap (algebraMap R (S ⧸ m'))).IsMaximal :=
+    Ideal.isMaximal_comap_of_isIntegral_of_isMaximal _ hint ⊥
+  have hcomap : (⊥ : Ideal (S ⧸ m')).comap (algebraMap R (S ⧸ m')) =
+      m'.comap (algebraMap R S) := by
+    ext r
+    rw [Ideal.mem_comap, Ideal.mem_comap, Ideal.mem_bot,
+      IsScalarTower.algebraMap_apply R S (S ⧸ m'), Ideal.Quotient.algebraMap_eq,
+      Ideal.Quotient.eq_zero_iff_mem]
+  have hmax' : (m'.comap (algebraMap R S)).IsMaximal := hcomap ▸ hmax
+  refine ⟨hmax', ?_, isJacobsonRing_of_finiteType (A := R)⟩
+  have : Module.Finite (R ⧸ m'.comap (algebraMap R S)) (S ⧸ m') :=
+    Module.Finite.of_restrictScalars_finite R _ _
+  exact Algebra.IsAlgebraic.of_finite _ _
 
 set_option linter.style.haveILetI false in
 /-- **Weak Nullstellensatz, quotient form.** Let $P_1, \ldots, P_m$ be polynomials in
