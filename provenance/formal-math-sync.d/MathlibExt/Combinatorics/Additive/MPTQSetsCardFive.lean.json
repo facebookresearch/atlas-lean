@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Additive/MPTQSetsCardFive.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b9ec3262036e4c42493af274c9f1a44e5483ccd4e6a9243e37e224a36599ccfd", "rationale": "Move the statement and docstring of Shetty and Shankar Theorem 3 from WantedExt and prove it by the additive energy bound and the existing mixed-sign cases."}
-  ]
-}

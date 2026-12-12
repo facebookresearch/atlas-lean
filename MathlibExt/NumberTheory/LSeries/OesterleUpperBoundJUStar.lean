@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.NumberTheory.LSeries.OesterleBoundForJUStar
 public import MathlibExt.NumberTheory.QuadraticForms.ReducedFormsFundamentalCard
+public import MathlibExt.NumberTheory.LSeries.OesterleParameter
 
 /-!
 # Oesterlé's (3.5.5): the upper bound for `J(U*)`
@@ -100,6 +101,52 @@ theorem norm_oesterleIntegral_le_closingAlphaFive {d : ℤ}
       ≤ (M / 72 * h ^ 2 / √U * X) * P₀ + c₅ * h * (α₁ * P₀) + (c₆ * h ^ 2 / √(d : ℝ)) * P₀ := by
         linarith
     _ = _ := by ring
+
+/-- **The upper bound for `J(U*)`.** There is a constant `c₄` depending only on `M` with the
+following property. Let `-d` be a fundamental discriminant with `d > 4`, `h = h(-d)`,
+`Q_d^{réd}` the set of Gauss-reduced forms `q = (a, b, c)` of discriminant `-d` and `a(q) = a`, and
+let `U = (√d/2)^{1/m}` be Oesterlé's parameter (`oesterleU`, with `m = oesterleM h`),
+`V = (d/4)^{1/h}` and `P(d)` the set of primes dividing `d` other than the largest one. Let `M > 0`,
+`σ > 1`, and let `Ψ = ∑ ψ_n n^{-s}` and `G = ∑ g_n n^{-s}` satisfy Oesterlé's condition (C1) in the
+coefficient form of the bound for `J(U*)` (`norm_oesterleIntegral_le_bound`), whose `J(U*)`,
+`c₅ = (2π⁴/3) M^{3/2}` and `c₆ = 4π² e M^{3/2} sup(2, log 4M)` are those here. Then for every real
+`α₁` with `∑_{q ∈ Q_d^{réd}} a(q)^{-1} ≤ α₁ ∏_{p ∈ P(d)} (1 + 1/p)`,
+$$|J(U^*)| \le c_5 \alpha_5 h \prod_{p \in P(d)} (1 + 1/p), \qquad \alpha_5 = \alpha_1 +
+\frac{c_4}{c_5}
+  \frac{h}{\sqrt U}\Bigl(\Bigl|\log \frac{dM}{U}\Bigr| + 3\Bigr)^4 + \frac{c_6}{c_5} \frac{h}{\sqrt
+d}.$$
+
+Oesterlé's Proposition 1 gives the value `c₄ = M/96`; `norm_oesterleIntegral_le_closingAlphaFive`
+proves the bound with `c₄ = M/72`, which is the constant taken here. Its instance at Oesterlé's
+parameter, which is at least `1` for `d > 4`.
+
+Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
+exposé 631, Astérisque 121–122 (1985), 309–323, §3.5, (3.5.5) and `α₅` (pp. 318–319). -/
+theorem exists_norm_oesterleIntegral_le_closingAlphaFive_of_oesterleU :
+    ∃ c₄ : ℝ → ℝ, ∀ {d : ℤ},
+        ImaginaryQuadraticDiscriminant.IsFundamentalImaginaryQuadraticDiscriminant (-d) → 4 < d →
+      ∀ {M : ℝ}, 0 < M → ∀ {σ : ℝ}, 1 < σ → ∀ ψ g : ℕ → ℂ,
+      (∀ n ≠ 0, ‖ψ n * (n : ℂ) ^ (-(1 / 2 : ℂ))‖ ≤ zetaTwoSqCoeffs n) →
+      (∀ n ≠ 0, ‖g n * (n : ℂ) ^ (-(1 / 2 : ℂ))‖ ≤
+        (reducedFormsCoeffs (reducedFormsOfDiscriminant (-d)) ⍟
+          reducedFormsCoeffs (reducedFormsOfDiscriminant (-d))) n) →
+      ∀ {α₁ : ℝ}, ∑ q ∈ reducedFormsOfDiscriminant (-d), ((q.1 : ℝ))⁻¹ ≤
+        α₁ * ∏ p ∈ d.natAbs.primeFactors.erase (d.natAbs.primeFactors.sup id), (1 + 1 / (p : ℝ)) →
+      ‖oesterleIntegral (d : ℝ) M ψ
+        (L fun n => if n ∈ Nat.smoothNumbers ⌈oesterleU d.natAbs (gaussClassNumber (-d))⌉₊ then 0
+          else g n) (σ + 1 / 2)‖ ≤
+      2 * Real.pi ^ 4 / 3 * M ^ (3 / 2 : ℝ) *
+        (α₁ + c₄ M / (2 * Real.pi ^ 4 / 3 * M ^ (3 / 2 : ℝ)) * (gaussClassNumber (-d) /
+            √(oesterleU d.natAbs (gaussClassNumber (-d)))) *
+            (|Real.log (d * M / oesterleU d.natAbs (gaussClassNumber (-d)))| + 3) ^ 4 +
+          4 * Real.pi ^ 2 * Real.exp 1 * M ^ (3 / 2 : ℝ) * max 2 (Real.log (4 * M)) /
+            (2 * Real.pi ^ 4 / 3 * M ^ (3 / 2 : ℝ)) * (gaussClassNumber (-d) / √(d : ℝ))) *
+        gaussClassNumber (-d) *
+        ∏ p ∈ d.natAbs.primeFactors.erase (d.natAbs.primeFactors.sup id), (1 + 1 / (p : ℝ)) := by
+  refine ⟨fun M => M / 72, fun {d} hD hd {M} hM {σ} hσ ψ g hψ hg {α₁} hC1 => ?_⟩
+  have hU : 1 ≤ oesterleU d.natAbs (gaussClassNumber (-d)) :=
+    ((oesterleM_spec _).2.2.1 d.natAbs (by omega)).1.le
+  exact norm_oesterleIntegral_le_closingAlphaFive hD hM hU hσ ψ g hψ hg hC1
 
 end OesterleFundamentalIdentity
 end MetaMathlibExt

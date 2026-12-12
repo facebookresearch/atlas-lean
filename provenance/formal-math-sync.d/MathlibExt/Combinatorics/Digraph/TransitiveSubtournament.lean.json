@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Digraph/TransitiveSubtournament.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5cabd8e915c49f10ebebf22d05e146612db42f02a5a9369db5e019b9b5f372c2", "rationale": "Moved from WantedExt/Combinatorics/TransitiveSubtournamentLogErdosProblem1216Wanted.lean when the wanted statement was proved, preserving declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/Combinatorics/TransitiveSubtournamentLogErdosProblem1216Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: proves a repeated argument once (quality pass); no statement or docstring changes. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: Add a dated status line to the docstring of transitiveSubtournamentNumberEqLogTwo_refuted: the Lean statement is proved in this library. Also: Give the docstring of transitiveSubtournamentNumberEqLogTwo_refuted a neutral bold title."}
-  ]
-}

@@ -306,7 +306,8 @@ theorem measurable_nbRegScore (p : NBParam κ) : Measurable (nbRegScore p) := by
   · simp only [Sum.elim_inr, nbShapeScore]
     fun_prop
 
-theorem measurable_nbRegObsInfo (p : NBParam κ) : Measurable (nbRegObsInfo p) := by
+theorem measurable_uncurry_nbRegObsInfo :
+    Measurable fun q : NBParam κ × ((κ → ℝ) × ℕ) => nbRegObsInfo q.1 q.2 := by
   have hc : Continuous fun A : Matrix (κ ⊕ Unit) (κ ⊕ Unit) ℝ =>
       toEuclideanCLM (n := κ ⊕ Unit) (𝕜 := ℝ) A := by
     let L : Matrix (κ ⊕ Unit) (κ ⊕ Unit) ℝ →ₗ[ℝ] (NBParam κ →L[ℝ] NBParam κ) :=
@@ -314,14 +315,39 @@ theorem measurable_nbRegObsInfo (p : NBParam κ) : Measurable (nbRegObsInfo p) :
         map_add' := map_add _
         map_smul' := map_smul _ }
     exact L.continuous_of_finiteDimensional
-  refine hc.measurable.comp ?_
-  refine measurable_from_prod_countable_left fun y => ?_
-  refine measurable_pi_iff.2 fun a => measurable_pi_iff.2 fun b => ?_
-  rcases a with j | _ <;> rcases b with l | _ <;>
-    simp only [nbObsInfoRow, fromBlocks_apply₁₁, fromBlocks_apply₁₂, fromBlocks_apply₂₁,
-      fromBlocks_apply₂₂, Matrix.smul_apply, vecMulVec_apply, smul_eq_mul, of_apply,
-      nbObsWeight, nbCross, nbShapeObsInfo] <;>
-    fun_prop
+  have hg : Measurable fun w : (ℝ × (κ → ℝ) × (κ → ℝ)) × ℕ =>
+      nbObsInfoRow w.1.1 w.1.2.1 w.2 (w.1.2.1 ⬝ᵥ w.1.2.2) := by
+    refine measurable_from_prod_countable_left fun y => ?_
+    refine measurable_pi_iff.2 fun a => measurable_pi_iff.2 fun b => ?_
+    rcases a with j | _ <;> rcases b with l | _ <;>
+      simp only [nbObsInfoRow, fromBlocks_apply₁₁, fromBlocks_apply₁₂, fromBlocks_apply₂₁,
+        fromBlocks_apply₂₂, Matrix.smul_apply, vecMulVec_apply, smul_eq_mul, of_apply,
+        nbObsWeight, nbCross, nbShapeObsInfo, dotProduct] <;>
+      fun_prop
+  have hφ : Measurable fun q : (NBParam κ × (κ → ℝ)) × ℕ =>
+      ((nbParamShape q.1.1, q.1.2, nbParamCoef q.1.1), q.2) := by
+    refine Measurable.prodMk (Measurable.prodMk
+      (continuous_nbParamShape.measurable.comp (measurable_fst.comp measurable_fst))
+      ((measurable_snd.comp measurable_fst).prodMk ?_)) measurable_snd
+    refine measurable_pi_iff.2 fun j => ?_
+    exact (EuclideanSpace.proj (𝕜 := ℝ) (Sum.inl j : κ ⊕ Unit)).continuous.measurable.comp
+      (measurable_fst.comp measurable_fst)
+  have e : (fun q : NBParam κ × ((κ → ℝ) × ℕ) => nbRegObsInfo q.1 q.2) =
+      ((fun A : Matrix (κ ⊕ Unit) (κ ⊕ Unit) ℝ => toEuclideanCLM (n := κ ⊕ Unit) (𝕜 := ℝ) A) ∘
+        ((fun w : (ℝ × (κ → ℝ) × (κ → ℝ)) × ℕ =>
+          nbObsInfoRow w.1.1 w.1.2.1 w.2 (w.1.2.1 ⬝ᵥ w.1.2.2)) ∘
+        fun q : (NBParam κ × (κ → ℝ)) × ℕ =>
+          ((nbParamShape q.1.1, q.1.2, nbParamCoef q.1.1), q.2))) ∘
+        (MeasurableEquiv.prodAssoc (α := NBParam κ) (β := κ → ℝ) (γ := ℕ)).symm := by
+    funext q
+    obtain ⟨p, x, y⟩ := q
+    simp only [Function.comp_apply]
+    rfl
+  rw [e]
+  exact (hc.measurable.comp (hg.comp hφ)).comp MeasurableEquiv.prodAssoc.symm.measurable
+
+theorem measurable_nbRegObsInfo (p : NBParam κ) : Measurable (nbRegObsInfo p) :=
+  measurable_uncurry_nbRegObsInfo.of_uncurry_left
 
 omit [DecidableEq κ] in
 theorem measurable_uncurry_nbRegDensity :
@@ -389,46 +415,6 @@ theorem observedInformation_nbRegDensity {p : NBParam κ} (hp : 0 < nbParamShape
     EstimatedInformation.observedInformation nbRegDensity n zs p = nbRegAvgObsInfo n zs p := by
   simp only [EstimatedInformation.observedInformation, fderiv_score_nbRegDensity hp,
     Finset.sum_neg_distrib, smul_neg, neg_neg, nbRegAvgObsInfo]
-
-theorem measurable_uncurry_nbRegObsInfo :
-    Measurable fun q : NBParam κ × ((κ → ℝ) × ℕ) => nbRegObsInfo q.1 q.2 := by
-  have hc : Continuous fun A : Matrix (κ ⊕ Unit) (κ ⊕ Unit) ℝ =>
-      toEuclideanCLM (n := κ ⊕ Unit) (𝕜 := ℝ) A := by
-    let L : Matrix (κ ⊕ Unit) (κ ⊕ Unit) ℝ →ₗ[ℝ] (NBParam κ →L[ℝ] NBParam κ) :=
-      { toFun := fun A => toEuclideanCLM (n := κ ⊕ Unit) (𝕜 := ℝ) A
-        map_add' := map_add _
-        map_smul' := map_smul _ }
-    exact L.continuous_of_finiteDimensional
-  have hg : Measurable fun w : (ℝ × (κ → ℝ) × (κ → ℝ)) × ℕ =>
-      nbObsInfoRow w.1.1 w.1.2.1 w.2 (w.1.2.1 ⬝ᵥ w.1.2.2) := by
-    refine measurable_from_prod_countable_left fun y => ?_
-    refine measurable_pi_iff.2 fun a => measurable_pi_iff.2 fun b => ?_
-    rcases a with j | _ <;> rcases b with l | _ <;>
-      simp only [nbObsInfoRow, fromBlocks_apply₁₁, fromBlocks_apply₁₂, fromBlocks_apply₂₁,
-        fromBlocks_apply₂₂, Matrix.smul_apply, vecMulVec_apply, smul_eq_mul, of_apply,
-        nbObsWeight, nbCross, nbShapeObsInfo, dotProduct] <;>
-      fun_prop
-  have hφ : Measurable fun q : (NBParam κ × (κ → ℝ)) × ℕ =>
-      ((nbParamShape q.1.1, q.1.2, nbParamCoef q.1.1), q.2) := by
-    refine Measurable.prodMk (Measurable.prodMk
-      (continuous_nbParamShape.measurable.comp (measurable_fst.comp measurable_fst))
-      ((measurable_snd.comp measurable_fst).prodMk ?_)) measurable_snd
-    refine measurable_pi_iff.2 fun j => ?_
-    exact (EuclideanSpace.proj (𝕜 := ℝ) (Sum.inl j : κ ⊕ Unit)).continuous.measurable.comp
-      (measurable_fst.comp measurable_fst)
-  have e : (fun q : NBParam κ × ((κ → ℝ) × ℕ) => nbRegObsInfo q.1 q.2) =
-      ((fun A : Matrix (κ ⊕ Unit) (κ ⊕ Unit) ℝ => toEuclideanCLM (n := κ ⊕ Unit) (𝕜 := ℝ) A) ∘
-        ((fun w : (ℝ × (κ → ℝ) × (κ → ℝ)) × ℕ =>
-          nbObsInfoRow w.1.1 w.1.2.1 w.2 (w.1.2.1 ⬝ᵥ w.1.2.2)) ∘
-        fun q : (NBParam κ × (κ → ℝ)) × ℕ =>
-          ((nbParamShape q.1.1, q.1.2, nbParamCoef q.1.1), q.2))) ∘
-        (MeasurableEquiv.prodAssoc (α := NBParam κ) (β := κ → ℝ) (γ := ℕ)).symm := by
-    funext q
-    obtain ⟨p, x, y⟩ := q
-    simp only [Function.comp_apply]
-    rfl
-  rw [e]
-  exact (hc.measurable.comp (hg.comp hφ)).comp MeasurableEquiv.prodAssoc.symm.measurable
 
 /-! ### The coefficient block
 
@@ -545,6 +531,30 @@ variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasur
   {Ω' : Type*} [MeasurableSpace Ω'] {P' : Measure Ω'} [IsProbabilityMeasure P']
 
 omit [DecidableEq κ] [IsProbabilityMeasure P] in
+/-- **Transferring a vanishing measure along a consistent estimator.** Let `phat n` converge in
+measure with respect to `P` to `p₀` as `n → ∞`, where `p₀` has shape `θ₀ > 0`, and let `S n`,
+`T n` be sets with `ω ∈ S n → ω ∈ T n` whenever `phat n ω` has positive shape. If `P (T n) → 0`,
+then `P (S n) → 0`. -/
+private theorem tendsto_measure_of_mem_of_nbParamShape_pos {p₀ : NBParam κ}
+    (hp₀ : 0 < nbParamShape p₀) {phat : ℕ → Ω → NBParam κ}
+    (hcons : TendstoInMeasure P phat atTop (fun _ => p₀)) {S T : ℕ → Set Ω}
+    (hST : ∀ n ω, 0 < nbParamShape (phat n ω) → ω ∈ S n → ω ∈ T n)
+    (hT : Tendsto (fun n => P (T n)) atTop (𝓝 0)) :
+    Tendsto (fun n => P (S n)) atTop (𝓝 0) := by
+  rw [tendstoInMeasure_iff_dist] at hcons
+  have hsum := hT.add (hcons (nbParamShape p₀) hp₀)
+  rw [add_zero] at hsum
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hsum (fun _ => zero_le)
+    fun n => (measure_mono fun ω hω => ?_).trans (measure_union_le _ _)
+  by_cases hpos : 0 < nbParamShape (phat n ω)
+  · exact Or.inl (hST n ω hpos hω)
+  · right
+    simp only [Set.mem_ofPred_eq]
+    by_contra hlt
+    exact hpos (nbParamShape_pos_of_mem_ball le_rfl (by
+      rw [Metric.mem_ball]; exact lt_of_not_ge hlt))
+
+omit [DecidableEq κ] [IsProbabilityMeasure P] in
 /-- An estimator that is a root of the closed-form likelihood equation with probability tending to
 one, and is consistent for a parameter with positive shape, is a root of the generic likelihood
 equation `∑ score = 0` with probability tending to one. -/
@@ -554,22 +564,9 @@ theorem tendsto_measure_sum_score_ne_zero {p₀ : NBParam κ} (hp₀ : 0 < nbPar
       atTop (𝓝 0))
     (hcons : TendstoInMeasure P phat atTop (fun _ => p₀)) :
     Tendsto (fun n => P {ω | ∑ i ∈ range n, score nbRegDensity (phat n ω) (X i ω) ≠ 0})
-      atTop (𝓝 0) := by
-  rw [tendstoInMeasure_iff_dist] at hcons
-  have hsum := hroot.add (hcons (nbParamShape p₀) hp₀)
-  rw [add_zero] at hsum
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hsum (fun _ => zero_le)
-    fun n => (measure_mono fun ω hω => ?_).trans (measure_union_le _ _)
-  simp only [Set.mem_ofPred_eq] at hω
-  by_cases hpos : 0 < nbParamShape (phat n ω)
-  · left
-    simp only [Set.mem_ofPred_eq]
-    simpa [score_nbRegDensity_eq hpos] using hω
-  · right
-    simp only [Set.mem_ofPred_eq]
-    by_contra hlt
-    exact hpos (nbParamShape_pos_of_mem_ball le_rfl (by
-      rw [Metric.mem_ball]; exact lt_of_not_ge hlt))
+      atTop (𝓝 0) :=
+  tendsto_measure_of_mem_of_nbParamShape_pos hp₀ hcons
+    (fun n ω hpos hω => by simpa [score_nbRegDensity_eq hpos] using hω) hroot
 
 /-- The Fisher information operator `I(p₀) = E[s sᵀ]` of the joint model at `p₀`, with
 `s = score nbRegDensity p₀` (`VectorInference.fisherInformation`). -/
@@ -578,21 +575,20 @@ noncomputable abbrev nbRegFisherInfo (ν : Measure ((κ → ℝ) × ℕ)) (p₀ 
   fisherInformation ν nbRegDensity p₀
 
 /-- **Asymptotic normality of the joint negative binomial maximum-likelihood estimate.** Consider
-negative binomial regression with joint parameter $p = (\beta, \theta)$, coefficients $\beta$ and
-shape $\theta$: an observation $z = (x, y)$ (covariate row $x$, count $y$) has density
-$f_p(z) = \mathrm{NB}(y; \theta, e^{x^\top\beta})$, with closed-form score $s_p(z)$ and observed
-information $J_p(z)$. Let $z_i = (x_i, y_i)$ be mutually independent observations on a probability
-space with law $f_{p_0}\,\nu$ for a reference measure $\nu$ and true shape $\theta_0 > 0$, and let
-$I(p_0)$ be the Fisher information. Assume, for some $0 < \delta \le \theta_0$:
-$\|J_p(z) - J_{p_0}(z)\| \le M(z)\|p - p_0\|$ on $B(p_0, \delta)$ for a measurable integrable $M$;
-$s_{p_0}$ is square integrable with mean zero; $J_{p_0}$ is integrable with mean $I(p_0)$; and
-$I(p_0)$ is invertible. Let $\hat p_n$ be almost everywhere measurable, consistent for $p_0$, and
-solve $\sum_{i<n}s_{\hat p_n}(z_i) = 0$ with probability tending to one. Then
-$\sqrt n(\hat p_n - p_0)$ converges in distribution to any almost everywhere measurable $Z$ with
-$\langle Z, t\rangle \sim \mathcal N(0, \langle I(p_0)^{-1}t, t\rangle)$. For $\nu = \mu_X \otimes$
-counting measure this is random-design negative binomial regression; for other $\nu$ the counts need
-not be negative binomial. The companion result
-`tendstoInDistribution_sqrt_smul_sub_nbJointMLE_randomDesign` states that case. -/
+negative binomial regression with joint parameter $p = (\beta, \theta)$, coefficients
+$\beta \in \mathbb{R}^\kappa$ ($\kappa$ finite) and shape $\theta$: an observation $z = (x, y)$
+(covariate row $x$, count $y$) has density $f_p(z) = \mathrm{NB}(y; \theta, e^{x^\top\beta})$, with
+closed-form score $s_p(z)$ and observed information $J_p(z)$. Let $z_i = (x_i, y_i)$ be mutually
+independent observations on a probability space with law $f_{p_0}\,\nu$ for a reference measure
+$\nu$ and true shape $\theta_0 > 0$, and let $I(p_0)$ be the Fisher information. Assume, for some
+$0 < \delta \le \theta_0$: $\|J_p(z) - J_{p_0}(z)\| \le M(z)\|p - p_0\|$ on $B(p_0, \delta)$ for a
+measurable integrable $M$; $s_{p_0}$ is square integrable with mean zero; $J_{p_0}$ is integrable
+with mean $I(p_0)$; and $I(p_0)$ is invertible. Let $\hat p_n$ be almost everywhere measurable,
+consistent for $p_0$, and solve $\sum_{i\lt n}s_{\hat p_n}(z_i) = 0$ with probability tending to
+one. Then $\sqrt n(\hat p_n - p_0)$ converges in distribution to any almost everywhere measurable
+$Z$ with $\langle Z, t\rangle \sim \mathcal N(0, \langle I(p_0)^{-1}t, t\rangle)$. For
+$\nu = \mu_X \otimes$ counting measure this is random-design negative binomial regression, the case
+that the companion result `tendstoInDistribution_sqrt_smul_sub_nbJointMLE_randomDesign` states. -/
 theorem tendstoInDistribution_sqrt_smul_sub_nbJointMLE
     {ν : Measure ((κ → ℝ) × ℕ)} {p₀ : NBParam κ} {δ : ℝ} (hδ : 0 < δ)
     (hδθ : δ ≤ nbParamShape p₀)
@@ -935,22 +931,11 @@ theorem tendstoInMeasure_nbRegAvgObsInfo
       exact hM z p hp)
     (by rw [hDs]; exact (measurable_nbRegObsInfo p₀).neg.stronglyMeasurable)
     (by rw [hDs]; exact hJ_int.neg) (by rw [hDs, integral_neg, h_info]) hphat_meas hcons
-  rw [tendstoInMeasure_iff_dist] at hgen hcons ⊢
+  rw [tendstoInMeasure_iff_dist] at hgen ⊢
   intro ε hε
-  have hsum := (hgen ε hε).add (hcons (nbParamShape p₀) hp₀)
-  rw [add_zero] at hsum
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hsum (fun _ => zero_le)
-    fun n => (measure_mono fun ω hω => ?_).trans (measure_union_le _ _)
-  simp only [Set.mem_ofPred_eq] at hω
-  by_cases hpos : 0 < nbParamShape (phat n ω)
-  · left
-    simp only [Set.mem_ofPred_eq]
-    rwa [observedInformation_nbRegDensity hpos]
-  · right
-    simp only [Set.mem_ofPred_eq]
-    by_contra hlt
-    exact hpos (nbParamShape_pos_of_mem_ball le_rfl (by
-      rw [Metric.mem_ball]; exact lt_of_not_ge hlt))
+  refine tendsto_measure_of_mem_of_nbParamShape_pos hp₀ hcons (fun n ω hpos hω => ?_) (hgen ε hε)
+  simp only [Set.mem_ofPred_eq] at hω ⊢
+  rwa [observedInformation_nbRegDensity hpos]
 
 omit [IsProbabilityMeasure P] in
 theorem aemeasurable_nbRegAvgObsInfo {X : ℕ → Ω → (κ → ℝ) × ℕ} (hX : ∀ i, AEMeasurable (X i) P)
@@ -1140,11 +1125,21 @@ random-design negative binomial regression data: covariates of law `μX` and cou
 conditionally `NB(θ₀, exp (xᵢ ⬝ᵥ β₀))`. The theorems below restate every asymptotic result of
 the file for this reference measure. -/
 
-/-- **Asymptotic normality of the joint `(β, θ)` negative binomial MLE, random design.** For
-i.i.d. `(xᵢ, yᵢ)` with covariates of law `μX` and counts conditionally `NB(θ₀, exp (xᵢ ⬝ᵥ β₀))`
-(reference measure `μX ⊗ count`), under the hypotheses of
-`tendstoInDistribution_sqrt_smul_sub_nbJointMLE`, `√n (p̂ n - p₀) → Z` in distribution for any
-`Z` with `⟪Z, t⟫ ~ N(0, ⟪I(p₀)⁻¹ t, t⟫)`. -/
+/-- **Asymptotic normality of negative binomial regression with random design.** Consider negative
+binomial regression with joint parameter $p = (\beta, \theta)$, coefficients
+$\beta \in \mathbb{R}^\kappa$ ($\kappa$ finite) and shape $\theta$: an observation $z = (x, y)$
+(covariate row $x$, count $y$) has density $f_p(z) = \mathrm{NB}(y; \theta, e^{x^\top\beta})$, with
+closed-form score $s_p(z)$ and observed information $J_p(z)$. Let $z_i = (x_i, y_i)$ be mutually
+independent observations on a probability space with covariates of law $\mu_X$ and counts
+conditionally $\mathrm{NB}(\theta_0, e^{x_i^\top\beta_0})$, $\theta_0 > 0$ (reference measure
+$\mu_X \otimes$ counting measure), and let $I(p_0)$ be the Fisher information. Let
+$0 < \delta \le \theta_0$ and let $M$ be a measurable function, integrable under the law of $z_i$,
+with $\|J_p(z) - J_{p_0}(z)\| \le M(z)\|p - p_0\|$ for every $z$ and every $p$ within distance
+$\delta$ of $p_0$; let $J_{p_0}$ be integrable with mean $I(p_0)$, and let $s_{p_0}$ be
+square-integrable with mean $0$, and let $I(p_0)$ be invertible. Let $\hat p_n$ be almost everywhere
+measurable and consistent for $p_0$, with $\sum_{i<n}s_{\hat p_n}(z_i) = 0$ with probability tending
+to one. Then $\sqrt n(\hat p_n - p_0)$ converges in distribution to any almost everywhere measurable
+$Z$ with $\langle Z, t\rangle \sim \mathcal N(0, \langle I(p_0)^{-1}t, t\rangle)$. -/
 theorem tendstoInDistribution_sqrt_smul_sub_nbJointMLE_randomDesign
     {μX : Measure (κ → ℝ)} {p₀ : NBParam κ} {δ : ℝ} (hδ : 0 < δ)
     (hδθ : δ ≤ nbParamShape p₀)

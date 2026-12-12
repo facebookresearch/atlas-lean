@@ -18,7 +18,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import MathlibExt.ModelTheory.GroupLanguage
-public import WantedExt.GroupTheory.KourovkaNotebookShared
+public import MathlibExt.GroupTheory.KourovkaNotebookShared
 
 @[expose] public section
 
@@ -38,7 +38,7 @@ standard wreath products). The four groups are nontrivial: with a trivial factor
 degenerates (`1 ≀ C₂ ≅ C₂ ≅ C₂ ≀ 1`, while `1` and `C₂` are not even universally equivalent), and
 the same example would contradict Timoshenko's positive answer for universal equivalence, which
 therefore concerns nontrivial groups. `restrictedWreath` is the shared definition in
-`WantedExt/GroupTheory/KourovkaNotebookShared.lean`.
+`MathlibExt/GroupTheory/KourovkaNotebookShared.lean`.
 -/
 
 open MathlibExt.GroupTheory.KourovkaNotebookShared

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Additive/RestrictedSignedSumsetFourEqualOuterSumEq.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "83a46c0c0bd4d76b4cfd751d46947573dd41ce8ad3aa54e1857599d0e0db1fcc", "rationale": "Move card_restrictedSignedSumset_four_ge_of_equal_outer_gaps_eq from WantedExt/Combinatorics/RestrictedSignedSumsetWanted.lean and prove Lemma 8 of Mohan, Mistri, and Pandey, INTEGERS 24 (2024), Article A81, retaining the name, statement, and docstring. Also: Reuse the indexed coefficient and positive witness counting lemmas from RestrictedSignedSumsetWitnessCount. Also: Prove Lemma 9 using the existing gap bounds and checked positive-sum certificates for the remaining Lemma 7 cases. Also: Publish the equal-outer-gap unequal-sum proof under the existing Lemma 7 name and use it in Lemma 9. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
-  ]
-}

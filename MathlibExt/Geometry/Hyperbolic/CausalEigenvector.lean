@@ -252,6 +252,13 @@ private theorem exists_max_deficit (hL : IsPositiveLorentzMap L) :
       linarith [hMbound w hw]
     exact hpmax (show (w, t) ∈ P from ⟨hw, ht0, htM, ht⟩)
 
+/-- For `0 ≤ c` and any real `x`, `c / (2 * (|x| + 1)) * |x| ≤ c / 2`. -/
+private theorem div_two_mul_abs_succ_le (c x : ℝ) (hc : 0 ≤ c) :
+    c / (2 * (|x| + 1)) * |x| ≤ c / 2 := by
+  rw [div_mul_eq_mul_div₀,
+    div_le_div_iff₀ (by positivity : 0 < 2 * (|x| + 1)) (by norm_num : (0 : ℝ) < 2)]
+  nlinarith only [hc]
+
 private theorem exists_causal_eigenvector_of_linearMap (hL : IsPositiveLorentzMap L) :
     ∃ (v : Minkowski n) (μ : ℝ), 0 < μ ∧ (IsFutureTimelike v ∨ (IsLightlike v ∧ 0 < v.1)) ∧
       L v = μ • v := by
@@ -304,27 +311,15 @@ private theorem exists_causal_eigenvector_of_linearMap (hL : IsPositiveLorentzMa
   have hformyz : lorentzForm y z = a := by
     have h2 : lorentzForm y y = 0 := hyeq
     rw [hzdef, map_sub, map_smul, smul_eq_mul, h2, mul_zero, sub_zero]
-  set t₁ : ℝ := (-a) / (2 * (|b| + 1)) with ht₁def
-  set t₂ : ℝ := y.1 / (2 * (|z.1| + 1)) with ht₂def
+  set t₁ : ℝ := (-a) / (2 * (|b| + 1))
+  set t₂ : ℝ := y.1 / (2 * (|z.1| + 1))
   set t : ℝ := min t₁ t₂
   have ha : a < 0 := hformlt
   have ht₁pos : 0 < t₁ := div_pos (by linarith) (by positivity)
   have ht₂pos : 0 < t₂ := div_pos hy1 (by positivity)
   have htpos : 0 < t := lt_min ht₁pos ht₂pos
-  have ht₁b : t₁ * |b| ≤ -a / 2 := by
-    have hle : |b| / (|b| + 1) ≤ 1 := by
-      rw [div_le_one (by positivity : (0 : ℝ) < |b| + 1)]
-      linarith [abs_nonneg b]
-    calc t₁ * |b| = (-a / 2) * (|b| / (|b| + 1)) := by rw [ht₁def]; field_simp
-      _ ≤ (-a / 2) * 1 := mul_le_mul_of_nonneg_left hle (by linarith)
-      _ = -a / 2 := by ring
-  have ht₂z : t₂ * |z.1| ≤ y.1 / 2 := by
-    have hle : |z.1| / (|z.1| + 1) ≤ 1 := by
-      rw [div_le_one (by positivity : (0 : ℝ) < |z.1| + 1)]
-      linarith [abs_nonneg z.1]
-    calc t₂ * |z.1| = (y.1 / 2) * (|z.1| / (|z.1| + 1)) := by rw [ht₂def]; field_simp
-      _ ≤ (y.1 / 2) * 1 := mul_le_mul_of_nonneg_left hle (by linarith)
-      _ = y.1 / 2 := by ring
+  have ht₁b : t₁ * |b| ≤ -a / 2 := div_two_mul_abs_succ_le (-a) b (by linarith)
+  have ht₂z : t₂ * |z.1| ≤ y.1 / 2 := div_two_mul_abs_succ_le y.1 z.1 hy1.le
   -- The new deficit `D = y + t • z` is future time-like.
   set D : Minkowski n := y + t • z with hDdef
   have hDfuture : IsFutureTimelike D := by

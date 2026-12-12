@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Analysis/Approximation/UniversalApproximation.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e90cceabcc4d39f8c80dab3b4a1a22501ea8faf2e8fea00629af54e46adbf8a5", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #268). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "62f285d7946e664bdd7d8a263b05324daff378408250e12e8646ef6be19f759f"}
-  ]
-}
