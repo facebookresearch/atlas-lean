@@ -16,3 +16,7 @@ Infinitely divisible and stable distributions, convolution powers, the Lévy–K
 - [Convolution-equivalent distributions](convolution-equivalent-distributions.md)
 - [Normal tail comparisons](normal-tail-comparisons/README.md)
 - [Multivariate regular variation and extremal graphical models](multivariate-regular-variation-extremal-graphs/README.md)
+- [Infinitely divisible limit theorems](infinitely-divisible-limit-theorems/README.md)
+- [Karamata theory of regular variation](karamata-theory/README.md)
+- [Stable, self-decomposable and infinitely divisible classes](stable-and-self-decomposable-laws/README.md)
+- [Subexponential sums and heavy tails](subexponential-sums-and-heavy-tails/README.md)
