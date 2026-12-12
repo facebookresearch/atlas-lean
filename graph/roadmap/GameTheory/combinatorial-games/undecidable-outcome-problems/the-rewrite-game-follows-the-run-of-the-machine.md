@@ -26,6 +26,7 @@ $u\,\gamma\#\#q\rhd_A\,v$, for $\delta(p, \alpha) = (q, \gamma, \rhd)$.
 ## Proof depends on
 
 - [Head symbols along a play of the rewrite game of a Turing machine](head-symbols-along-a-play-of-the-rewrite-game.md)
+- [A halting move wins the rewrite game of a Turing machine](a-halting-move-wins-the-rewrite-game.md)
 - [Every move of the rewrite game of a Turing machine is forced](every-move-of-the-rewrite-game-is-forced.md)
 
 ## Sources

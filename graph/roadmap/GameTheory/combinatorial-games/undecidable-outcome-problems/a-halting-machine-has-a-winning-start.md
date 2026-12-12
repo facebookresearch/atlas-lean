@@ -1,8 +1,7 @@
 # A machine that halts has a winning start
 
 Let $T$ be a [deterministic Turing machine with a left end marker](turing-machine-with-a-left-end-marker.md), with states $Q$, halting states $F$, initial state $q_0$, tape alphabet $\Gamma$, left end marker $\natural$, blank $\beta$ and transition function $\delta$, and let $G_T$ be [its rewrite game](rewrite-game-of-a-turing-machine.md), with language $L_T$ of starting positions. If the initial state $q_0$ is not a halting state and $T$ halts on the empty word, then $L_T$
-contains an [N-position](is-n.md) of $G_T$, a win for the first player. The source states this without
-the condition on $q_0$.
+contains an [N-position](is-n.md) of $G_T$, a win for the first player.
 
 ## Depends on
 
@@ -18,6 +17,11 @@ winning start lies in $L_T$.
 ## Proof depends on
 
 - [An explicit winning start for a machine that halts](an-explicit-winning-start-for-a-halting-machine.md)
+
+## Remarks
+
+The source's claims beyond the statement above. "If $T$ halts on the empty word, then $L$ contains a winning position
+for $G$." (Section 5.4, Corollary 33.) No settling source backs the case in which $q_0$ is a halting state.
 
 ## Sources
 

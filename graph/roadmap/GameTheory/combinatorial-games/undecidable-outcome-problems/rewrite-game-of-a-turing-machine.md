@@ -2,10 +2,11 @@
 
 Let $T$ be a [deterministic Turing machine with a left end marker](turing-machine-with-a-left-end-marker.md), with states $Q$, halting
 states $F$, initial state $q_0$, tape alphabet $\Gamma$, left end marker $\natural$, blank $\beta$ and
-transition function $\delta$. Its *rewrite game* $G_T$ is the [rewrite game](rewrite-games.md) over the alphabet
+transition function $\delta$. Its *rewrite game* $G_T$ is the [rewrite game](rewrite-games.md) that
+[Of Length Decreasing](of-length-decreasing.md) gives for the following [length-decreasing](length-decreasing.md) rules over the alphabet
 $Q \uplus \Gamma \uplus \{\#\} \uplus M$, where $\#$ is a new erasable symbol and
-$M = \{\rhd_A, \rhd_B, \lhd_A, \lhd_B\}$ is a set of four new *head symbols*, with the following rules,
-numbered as in the source.
+$M = \{\rhd_A, \rhd_B, \lhd_A, \lhd_B\}$ is a set of four new *head symbols*; the rules are numbered as in
+the source.
 
 - For every state $q \in Q$, the shift rules
 
@@ -35,13 +36,16 @@ $$L_T = \natural\lhd_A q_0(\# + \beta)^*,$$
 
 the words $\natural\lhd_A q_0 x$ with $x$ a word over $\{\#, \beta\}$. A head symbol marks the cell
 that the machine reads, the direction of the head and the player to move, A (the first player) or
-B: in $\alpha\lhd_A p$ and in $p\rhd_A\alpha$ the machine is in state $p$ and reads $\alpha$. The game
-is strongly terminating ([The rewrite game of a Turing machine is strongly terminating](rewrite-game-of-a-turing-machine-is-strongly-terminating.md)).
+B: in $\alpha\lhd_A p$ and in $p\rhd_A\alpha$ the machine is in state $p$ and reads $\alpha$. Each of the
+rules (2) to (9) shortens a word by one letter and each of (10) and (11) by two; the source states that "It may be
+verified that, thus defined, $G$ is indeed strongly terminating" (the sentence after (12)).
 
 ## Depends on
 
 - [Deterministic Turing machine with a left end marker](turing-machine-with-a-left-end-marker.md)
 - [Rewrite games](rewrite-games.md)
+- [Length Decreasing](length-decreasing.md)
+- [Of Length Decreasing](of-length-decreasing.md)
 
 ## Sources
 

@@ -24,6 +24,8 @@ characterization of the winner.
 
 - [Head symbols along a play of the rewrite game of a Turing machine](head-symbols-along-a-play-of-the-rewrite-game.md)
 - [A halting move wins the rewrite game of a Turing machine](a-halting-move-wins-the-rewrite-game.md)
+- [Is P of is Final](is-p-of-is-final.md)
+- [Is P iff](is-p-iff.md)
 
 ## Sources
 

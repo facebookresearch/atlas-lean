@@ -30,4 +30,5 @@ empty word.
 
 - E. Duchêne, V. Marsault, A. Parreau and M. Rigo, "Taking-and-merging games as rewrite games", *Discrete Mathematics & Theoretical Computer Science* 22(4), 2020, doi:10.23638/DMTCS-22-4-5 (checked with Crossref); read as arXiv:1902.07011v4, <https://arxiv.org/abs/1902.07011v4>: Section 5.1, the definition of the machine $T$, its halting states $F$, the assumptions
   that the head starts on the left end marker and that $\delta(q, \natural)$, when defined, is
-  $(r, \natural, \rhd)$, and the footnote on the input symbols.
+  $(r, \natural, \rhd)$, and the footnote on the input symbols; Section 5.3, the proof of Proposition 29, case $i = 0$
+  (the initial configuration).

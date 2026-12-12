@@ -4,8 +4,7 @@ Let $T$ be a [deterministic Turing machine with a left end marker](turing-machin
 
 $$w = \natural\lhd_A q_0\big(\#^{2^{m+1}}\beta\big)^m$$
 
-of $L_T$ is an [N-position](is-n.md) of $G_T$, a win for the first player. The source states this
-without the condition $m \ge 1$, which says that the initial state $q_0$ is not a halting state.
+of $L_T$ is an [N-position](is-n.md) of $G_T$, a win for the first player.
 
 ## Depends on
 
@@ -24,6 +23,12 @@ state, so the play ends with a halting rule, which wins.
 
 - [One transition of the machine in 2n moves of its rewrite game](one-transition-in-2n-moves-of-the-rewrite-game.md)
 - [Every move of the rewrite game of a Turing machine is forced](every-move-of-the-rewrite-game-is-forced.md)
+
+## Remarks
+
+The source's claims beyond the statement above. "Let us assume that $T$ halts on the empty word after $m$ transitions.
+Then, the following word $w$ is a winning position for $G$." (Section 5.4, Proposition 32.) No settling source backs
+the case $m = 0$, in which the initial state $q_0$ is a halting state.
 
 ## Sources
 
