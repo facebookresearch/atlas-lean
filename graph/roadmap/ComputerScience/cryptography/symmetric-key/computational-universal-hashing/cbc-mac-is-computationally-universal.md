@@ -14,6 +14,7 @@ A PRF distinguisher runs the adversary, evaluates raw CBC-MAC with its oracle on
 
 - [CBC-MAC](../cbc-mac-and-mac-security/cbc-mac.md)
 - [Computational universal hash function](computational-universal-hash.md)
+- [Batch-game criterion for multi-query security](multi-query-secure-iff.md)
 
 ## Proof depends on
 
