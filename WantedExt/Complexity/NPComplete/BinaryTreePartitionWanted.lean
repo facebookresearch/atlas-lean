@@ -29,10 +29,13 @@ paired with a transformed `y` below a transformed target; the cumulative targets
 chain.
 
 Strong NP-completeness is stated for `unaryBinaryTreePartitionDec`, where every numeric weight is a
-list of `true`s. `unaryNumericalMatchingReduction` is the same explicit construction on unary source
-numbers. Its output has `4m - 1` weights, and `unaryNumericalMatchingReduction_size` records a
-concrete cubic bound on the whole unary output. Thus the formal statement does not conflate ordinary
-binary-encoded NP-completeness with strong NP-completeness.
+list of `true`s. On well-formed nonempty inputs, `unaryNumericalMatchingReduction` is the same
+explicit construction on unary source numbers. It maps the valid empty source instance to the
+singleton yes-instance and every malformed source encoding to the empty no-instance, preserving the
+concrete languages on all inputs. A nonempty output has `4m - 1` weights, and
+`unaryNumericalMatchingReduction_size` records a concrete cubic bound on every unary output. Thus
+the formal statement does not conflate ordinary binary-encoded NP-completeness with strong
+NP-completeness.
 
 Following `WantedExt/README.md`, membership in NP and hardness are separate target statements. The
 hardness leaf is SAT, an already-proved NP-complete language; the source construction is obtained by
@@ -47,22 +50,26 @@ Theorems 3--5, <https://doi.org/10.1093/bioinformatics/btu284>.
 
 namespace MetaMathlibExt.Complexity.NPComplete.BinaryTreePartition
 
-/-- **Correctness of the unary numerical-matching reduction.** Every well-formed unary NUMERICAL
-MATCHING WITH TARGET SUMS instance is mapped to a well-formed unary BINARY TREE PARTITION instance,
-and it has matching permutations exactly when the output weights admit a binary tree partition.
+/-- **Correctness of the total unary numerical-matching reduction.** The reduction preserves the
+concrete decision languages on every decoded instance, malformed ones included. A well-formed
+nonempty instance uses the source construction; the valid empty instance maps to the singleton
+BINARY TREE PARTITION yes-instance, and a malformed instance maps to the empty no-instance. Every
+output is a well-formed unary BINARY TREE PARTITION instance.
 
-Source: Hajirasouliha, Mahmoody and Raphael (2014), Theorem 5 and its proof. -/
+Source: Hajirasouliha, Mahmoody and Raphael (2014), Theorem 5 and its proof for nonempty instances;
+the empty and malformed boundary cases follow directly from the concrete decision languages. -/
 public theorem_wanted unaryNumericalMatchingReduction_spec
-    (i : UnaryNumericalMatchingInstance)
-    (hi : UnaryNumericalMatchingWellFormed i) :
+    (i : UnaryNumericalMatchingInstance) :
     UnaryWellFormed (unaryNumericalMatchingReduction i) ∧
-      (UnaryNumericalMatchingFeasible i ↔
+      ((UnaryNumericalMatchingWellFormed i ∧ UnaryNumericalMatchingFeasible i) ↔
         UnaryBinaryTreePartitionFeasible (unaryNumericalMatchingReduction i))
 
 /-- **The explicit strong reduction has polynomial unary output size.** The structural size of the
 output is at most a cubic polynomial in the structural size of the unary numerical-matching input.
-The constant `16` is intentionally loose; it covers all three transformed blocks, the cumulative
-target block, and one unit of outer-list overhead per output weight, including malformed inputs. -/
+The source proves only that its nonempty construction is polynomial; it does not prove the literal
+constant `16` below. That intentionally loose bound is derived for this formal model and covers all
+three transformed blocks, the cumulative target block, one unit of outer-list overhead per output
+weight, the singleton empty-input output, and malformed inputs. -/
 public theorem_wanted unaryNumericalMatchingReduction_size (i : UnaryNumericalMatchingInstance) :
     unaryBinaryTreePartitionSize (unaryNumericalMatchingReduction i) ≤
       16 * (unaryNumericalMatchingSize i + 1) ^ 3

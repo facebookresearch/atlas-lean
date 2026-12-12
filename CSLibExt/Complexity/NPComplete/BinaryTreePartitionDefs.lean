@@ -29,9 +29,11 @@ instances are no-instances in both languages.
 `numericalMatchingReduction` is the concrete reduction used by Hajirasouliha, Mahmoody and Raphael.
 For an instance of NUMERICAL MATCHING WITH TARGET SUMS with `m` entries, put `c = 4(m + 1)`, replace
 `x`, `y` and target entries `b` by `cx + 1`, `cy + 3` and `cb + 4`, and append the nontrivial prefix
-sums of the transformed targets. `unaryNumericalMatchingReduction` applies exactly that map to unary
-source numbers and emits unary target weights. Thus a well-formed output has `4m - 1` entries, and
-its unary size is polynomial in the unary source size.
+sums of the transformed targets. On well-formed nonempty unary inputs,
+`unaryNumericalMatchingReduction` applies exactly that map and emits unary target weights. It sends
+the valid empty instance to the singleton yes-instance `[1]`, and malformed inputs to the empty
+no-instance. The nonempty output has `4m - 1` entries, and every case has unary size polynomial in
+the unary source size.
 
 Source: I. Hajirasouliha, A. Mahmoody and B. J. Raphael, *A combinatorial approach for analyzing
 intra-tumor heterogeneity from high-throughput sequencing data*, Bioinformatics 30 (2014),
@@ -95,6 +97,15 @@ def WellFormed (u : UnaryNat) : Prop :=
 def value (u : UnaryNat) : ℕ :=
   u.length
 
+/-- Whether a unary representation is canonical and denotes a positive number. -/
+def positiveCanonical (u : UnaryNat) : Bool :=
+  !u.isEmpty && u.all id
+
+/-- The computable check recognizes exactly canonical representations of positive numbers. -/
+theorem positiveCanonical_eq_true (u : UnaryNat) :
+    positiveCanonical u = true ↔ WellFormed u ∧ 0 < value u := by
+  cases u <;> simp [positiveCanonical, WellFormed, value]
+
 /-- The canonical unary representation of a natural number. -/
 def encode (n : ℕ) : UnaryNat :=
   List.replicate n true
@@ -122,9 +133,43 @@ def UnaryBinaryTreePartitionFeasible (i : UnaryBinaryTreePartitionInstance) : Pr
   BinaryTreePartitionFeasible (decodeUnaryBinaryTreePartition i)
 
 /-- A structural size measure for unary BINARY TREE PARTITION: one unit per represented number and
-one unit per unary digit. This is linearly equivalent to its canonical bitstring encoding size. -/
+one unit per unary digit. -/
 def unaryBinaryTreePartitionSize (i : UnaryBinaryTreePartitionInstance) : ℕ :=
   i.length + UnaryNat.total i
+
+/-- The canonical unary BINARY TREE PARTITION yes-instance: one positive root and no edges. -/
+def unaryBinaryTreePartitionYes : UnaryBinaryTreePartitionInstance :=
+  [UnaryNat.encode 1]
+
+/-- The canonical unary BINARY TREE PARTITION no-instance: no index can be its root. -/
+def unaryBinaryTreePartitionNo : UnaryBinaryTreePartitionInstance :=
+  []
+
+/-- The canonical yes-instance is well formed. -/
+theorem unaryBinaryTreePartitionYes_wellFormed :
+    UnaryWellFormed unaryBinaryTreePartitionYes := by
+  simp [unaryBinaryTreePartitionYes, UnaryWellFormed, decodeUnaryBinaryTreePartition,
+    UnaryNat.WellFormed, UnaryNat.encode, UnaryNat.value, WellFormed]
+
+/-- The canonical yes-instance admits the one-vertex rooted binary tree. -/
+theorem unaryBinaryTreePartitionYes_feasible :
+    UnaryBinaryTreePartitionFeasible unaryBinaryTreePartitionYes := by
+  change BinaryTreePartitionFeasible [1]
+  apply (_root_.BinaryTreePartition.hasPartition_iff_exists_conflictFree
+    (w := fun i : Fin 1 => [1].get i) (by decide)).2
+  refine ⟨∅, ?_, by decide⟩
+  simp [_root_.BinaryTreePartition.ConflictFree]
+
+/-- The canonical no-instance is well formed: it contains no nonpositive or noncanonical weight. -/
+theorem unaryBinaryTreePartitionNo_wellFormed :
+    UnaryWellFormed unaryBinaryTreePartitionNo := by
+  simp [unaryBinaryTreePartitionNo, UnaryWellFormed, decodeUnaryBinaryTreePartition, WellFormed]
+
+/-- The canonical no-instance has no root and hence no binary tree partition. -/
+theorem unaryBinaryTreePartitionNo_infeasible :
+    ¬ UnaryBinaryTreePartitionFeasible unaryBinaryTreePartitionNo := by
+  rintro ⟨_, r, _⟩
+  exact Fin.elim0 r
 
 /-- A NUMERICAL MATCHING WITH TARGET SUMS instance whose three numeric lists are written in
 unary. -/
@@ -135,13 +180,30 @@ def decodeUnaryNumericalMatching (i : UnaryNumericalMatchingInstance) :
     NumericalMatchingWithTargetSums.NumericalMatchingWithTargetSumsInstance :=
   (i.1.map UnaryNat.value, i.2.1.map UnaryNat.value, i.2.2.map UnaryNat.value)
 
-/-- A unary numerical-matching instance uses canonical unary numbers and denotes a well-formed
-ordinary instance. -/
+/-- Computable well-formedness check for a unary numerical-matching instance. -/
+def unaryNumericalMatchingWellFormedB (i : UnaryNumericalMatchingInstance) : Bool :=
+  i.2.1.length == i.1.length && i.2.2.length == i.1.length &&
+    i.1.all UnaryNat.positiveCanonical && i.2.1.all UnaryNat.positiveCanonical &&
+    i.2.2.all UnaryNat.positiveCanonical
+
+/-- A unary numerical-matching instance uses canonical positive unary numbers and its three lists
+have the same length. This is exactly well-formedness of the decoded ordinary instance together
+with canonicality of its unary representations. -/
 def UnaryNumericalMatchingWellFormed (i : UnaryNumericalMatchingInstance) : Prop :=
-  (∀ u ∈ i.1, UnaryNat.WellFormed u) ∧
-    (∀ u ∈ i.2.1, UnaryNat.WellFormed u) ∧
-    (∀ u ∈ i.2.2, UnaryNat.WellFormed u) ∧
-    NumericalMatchingWithTargetSums.WellFormed (decodeUnaryNumericalMatching i)
+  unaryNumericalMatchingWellFormedB i = true
+
+/-- The computable unary well-formedness predicate preserves the source model's full language,
+including its valid empty instance. -/
+theorem unaryNumericalMatchingWellFormed_iff (i : UnaryNumericalMatchingInstance) :
+    UnaryNumericalMatchingWellFormed i ↔
+      (∀ u ∈ i.1, UnaryNat.WellFormed u) ∧
+      (∀ u ∈ i.2.1, UnaryNat.WellFormed u) ∧
+      (∀ u ∈ i.2.2, UnaryNat.WellFormed u) ∧
+      NumericalMatchingWithTargetSums.WellFormed (decodeUnaryNumericalMatching i) := by
+  simp [UnaryNumericalMatchingWellFormed, unaryNumericalMatchingWellFormedB,
+    UnaryNat.positiveCanonical_eq_true, decodeUnaryNumericalMatching,
+    NumericalMatchingWithTargetSums.WellFormed, UnaryNat.value, Bool.and_eq_true]
+  aesop
 
 /-- Feasibility of a unary numerical-matching instance. -/
 def UnaryNumericalMatchingFeasible (i : UnaryNumericalMatchingInstance) : Prop :=
@@ -154,11 +216,19 @@ def unaryNumericalMatchingSize (i : UnaryNumericalMatchingInstance) : ℕ :=
   i.1.length + i.2.1.length + i.2.2.length +
     UnaryNat.total i.1 + UnaryNat.total i.2.1 + UnaryNat.total i.2.2
 
-/-- The source's numerical-matching reduction with both source and target numbers represented in
-unary. This is the formulation that witnesses strong, rather than merely ordinary, NP-hardness. -/
+/-- The source's numerical-matching reduction with source and target numbers represented in unary.
+A well-formed nonempty input uses the source construction. The valid empty instance maps to the
+canonical yes-instance, while every malformed instance maps to the canonical no-instance, so this
+function is a total reduction between the concrete decision languages. -/
 def unaryNumericalMatchingReduction (i : UnaryNumericalMatchingInstance) :
     UnaryBinaryTreePartitionInstance :=
-  (numericalMatchingReduction (decodeUnaryNumericalMatching i)).map UnaryNat.encode
+  if unaryNumericalMatchingWellFormedB i then
+    match i.1 with
+    | [] => unaryBinaryTreePartitionYes
+    | _ :: _ =>
+      (numericalMatchingReduction (decodeUnaryNumericalMatching i)).map UnaryNat.encode
+  else
+    unaryBinaryTreePartitionNo
 
 open Classical in
 /-- BINARY TREE PARTITION with binary-encoded weights, as a decision problem over bitstrings. -/

@@ -51,18 +51,71 @@ private abbrev u (n : ℕ) : UnaryNat :=
 private abbrev twoPairUnary : UnaryNumericalMatchingInstance :=
   ([u 1, u 2], [u 3, u 4], [u 5, u 5])
 
-/-- The unary map is the same concrete reduction, with every output value represented by exactly
-that many `true` bits. -/
+/-- On this well-formed nonempty input, the unary map is the source's concrete reduction, with every
+output value represented by exactly that many `true` bits. -/
 example :
     decodeUnaryBinaryTreePartition (unaryNumericalMatchingReduction twoPairUnary) =
       [13, 25, 39, 51, 64, 64, 128] := by
-  simp [u, unaryNumericalMatchingReduction, decodeUnaryNumericalMatching,
+  simp [u, unaryNumericalMatchingReduction, unaryNumericalMatchingWellFormedB,
+    UnaryNat.positiveCanonical, decodeUnaryNumericalMatching,
     decodeUnaryBinaryTreePartition, UnaryNat.encode, UnaryNat.value, numericalMatchingReduction,
     numericalMatchingScale, nontrivialTargetPrefixSums, cumulativeTargets]
 
 /-- The example's structural input size is the three list lengths plus its six unary payloads. -/
 example : unaryNumericalMatchingSize twoPairUnary = 26 := by
   simp [unaryNumericalMatchingSize, u, UnaryNat.total, UnaryNat.encode, UnaryNat.value]
+
+private abbrev emptyUnaryMatching : UnaryNumericalMatchingInstance :=
+  ([], [], [])
+
+/-- The empty source instance is valid and feasible: its permutations and matching equations are
+vacuous. -/
+example : UnaryNumericalMatchingWellFormed emptyUnaryMatching ∧
+    UnaryNumericalMatchingFeasible emptyUnaryMatching := by
+  refine ⟨rfl, ?_⟩
+  exact ⟨Equiv.refl _, Equiv.refl _, fun k => Fin.elim0 k⟩
+
+/-- The total reduction preserves that boundary yes-instance by returning the singleton tree. -/
+example : unaryNumericalMatchingReduction emptyUnaryMatching =
+    unaryBinaryTreePartitionYes := by
+  rfl
+
+/-- The singleton output is both well formed and feasible in the actual BTP semantics. -/
+example : UnaryWellFormed (unaryNumericalMatchingReduction emptyUnaryMatching) ∧
+    UnaryBinaryTreePartitionFeasible (unaryNumericalMatchingReduction emptyUnaryMatching) := by
+  exact ⟨unaryBinaryTreePartitionYes_wellFormed, unaryBinaryTreePartitionYes_feasible⟩
+
+/-- The empty boundary output has structural size `2`, so the uniform cubic bound covers it. -/
+example : unaryBinaryTreePartitionSize
+    (unaryNumericalMatchingReduction emptyUnaryMatching) = 2 := by
+  rfl
+
+private abbrev unequalUnaryMatching : UnaryNumericalMatchingInstance :=
+  ([u 1], [], [])
+
+/-- Unequal source-list lengths are malformed and map to the canonical no-instance. -/
+example : ¬ UnaryNumericalMatchingWellFormed unequalUnaryMatching ∧
+    unaryNumericalMatchingReduction unequalUnaryMatching = unaryBinaryTreePartitionNo := by
+  refine ⟨?_, rfl⟩
+  simp [UnaryNumericalMatchingWellFormed, unaryNumericalMatchingWellFormedB,
+    u, UnaryNat.positiveCanonical, UnaryNat.encode]
+
+private abbrev noncanonicalUnaryMatching : UnaryNumericalMatchingInstance :=
+  ([[false]], [[true]], [[true, true]])
+
+/-- A noncanonical unary number is malformed even when the decoded lengths satisfy the numerical
+matching equation; it too maps to the canonical no-instance. -/
+example : ¬ UnaryNumericalMatchingWellFormed noncanonicalUnaryMatching ∧
+    UnaryNumericalMatchingFeasible noncanonicalUnaryMatching ∧
+    unaryNumericalMatchingReduction noncanonicalUnaryMatching = unaryBinaryTreePartitionNo := by
+  refine ⟨?_, ⟨Equiv.refl _, Equiv.refl _, by decide⟩, rfl⟩
+  simp [UnaryNumericalMatchingWellFormed, unaryNumericalMatchingWellFormedB,
+    UnaryNat.positiveCanonical]
+
+/-- The canonical no-instance is well formed but infeasible in the actual BTP semantics. -/
+example : UnaryWellFormed unaryBinaryTreePartitionNo ∧
+    ¬ UnaryBinaryTreePartitionFeasible unaryBinaryTreePartitionNo :=
+  ⟨unaryBinaryTreePartitionNo_wellFormed, unaryBinaryTreePartitionNo_infeasible⟩
 
 /-- A zero binary weight makes an encoded instance malformed and therefore a no-instance. -/
 example : binaryTreePartitionDec (bitEncode [0]) = false := by
