@@ -13,14 +13,19 @@ Auffinger, Damron and Hanson (2017) record differentiability of the limit shape 
 ## Depends on
 
 - [Directional time-constant norm for planar Gamma weights](directional-time-constant-for-planar-gamma-weights.md)
+- [Fréchet differentiability of the planar Gamma time constant, as a statement](frechet-differentiability-of-the-planar-gamma-time-constant.md)
+- [Limit shape](limit-shape.md)
 
 ## Proof depends on
 
-- [Fréchet differentiability of the planar Gamma time constant, as a statement](frechet-differentiability-of-the-planar-gamma-time-constant.md)
+- [Continuous and nonzero derivative at the planar Gamma unit level](gamma-time-constant-regular-unit-level.md)
+- [Implicit function theorem](../../../Analysis/real-functions/multivariable-calculus/implicit-function-theorem.md)
 
 ## Expansion
 
-- Add pages, each with its source (the challenge file and the OpenAI preprint cited below), for: the regularity and nonvanishing derivative on the unit level; and the local parametrization, with its domain $\mathbb R$ and the extension of its inverse to a function continuous on $U$.
+The derivative at $v$ is nonzero and continuous near $v$. Choose linear coordinates $(x,y)$ so the derivative of $\mu$ in the $y$ direction is nonzero there. The implicit function theorem gives an open rectangle $I\times J$ containing the coordinates of $v$, on which $S$ is the graph $y=h(x)$ of a $C^1$ function $h:I\to J$. Use the inverse coordinate map to regard this rectangle as the open neighborhood $U$ in the original plane.
+
+Choose a smooth increasing diffeomorphism $\psi:\mathbb R\to I$, for example by rescaling $\arctan$ after taking a bounded interval $I$. In these coordinates use $\gamma(t)=(\psi(t),h(\psi(t)))$. The first component of its derivative is $\psi'(t)>0$, so the derivative never vanishes. On the whole rectangle define $\theta(x,y)=\psi^{-1}(x)$ and assign any value, say $0$, off $U$. The resulting function on the ambient plane is continuous on $U$, as required, with no continuity asserted across its boundary. The graph description gives both inverse identities. This is the local conclusion of Lemma 7.1 written in the precise chart convention of `HasC1CurveChart`.
 
 ## Remarks
 
