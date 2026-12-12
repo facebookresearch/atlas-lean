@@ -28,11 +28,13 @@ $$
 
 yields $|e(S, S) - \alpha^2 D N| \le \lambda D N \alpha (1 - \alpha)$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [$(N, D, \lambda)$-graph given by a rotation map](../../../GraphTheory/graph-families-and-operations/zig-zag-product-and-explicit-expanders/is-ndlambda-graph.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [$(N, D, \lambda)$-graph given by a rotation map](../../../GraphTheory/graph-families-and-operations/zig-zag-product-and-explicit-expanders/is-ndlambda-graph.md)
 
