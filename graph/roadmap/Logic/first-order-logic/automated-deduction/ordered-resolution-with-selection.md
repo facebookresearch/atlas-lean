@@ -9,11 +9,6 @@ The calculus $\mathrm{Res}^\succ_{\mathrm{sel}}$ consists of the following infer
 
 On ground clauses these conditions read: $A \succ L$ for all $L$ in $D$ and, if nothing is selected in $C \vee \neg A$, $\neg A \succeq L$ for all $L$ in $C$; and $A \succeq L$ for all $L$ in $C$ for factorization. A set $N$ of clauses is *saturated* if $\mathrm{Res}^\succ_{\mathrm{sel}}(N) \subseteq N$, where $\mathrm{Res}^\succ_{\mathrm{sel}}(N)$ is the set of conclusions of inferences with premises in $N$.
 
-## Depends on
-
-- [Most general unifier](../first-order-unification/is-mgu.md)
-- [Terms of a first-order language](../../../Algebra/algebraic-identities/undecidable-properties-of-finite-algebras/terms-of-a-first-order-language.md)
-
 ## Sources
 
 - U. Waldmann, *Automated Reasoning*, lecture notes, Max Planck Institute for Informatics, winter semester 2019/20, <https://rg1-teaching.mpi-inf.mpg.de/autrea-ws19/script.pdf>, Section 3.9, clause orderings, p. 66, and Section 3.13, ordering restrictions, selection functions and the calculus $\mathrm{Res}^\succ_{\mathrm{sel}}$, pp. 81–84.
