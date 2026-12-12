@@ -25,7 +25,7 @@ namespace MathlibExt.GraphTheory.RegularDiracCyclicSubsetsErdosProblem622Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #622, https://www.erdosproblems.com/622 (status
-PROVED). UnsolvedMath record UM-30006956 (`EP-622`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30006956 (`EP-622`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 A subset is spanned by a cycle when some cycle of `G` (`Walk.IsCycle`) has exactly that vertex set.
 `≫ 2^{2n}` is `∃ c > 0` with at least `c 2^{2n}` such subsets for every `n ≥ 1` and every such `G`,

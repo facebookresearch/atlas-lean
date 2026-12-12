@@ -67,23 +67,26 @@ open scoped Convolution ENNReal Topology
 
 namespace Domains.Biology.Epidemiology.InfectionOnsetDeath
 
--- For `f` vanishing on `(-∞, 0)`, the delay integral over `(0, ∞)` is Mathlib's convolution
--- `f ⋆ A` over `ℝ`.
-private lemma setIntegral_Ioi_eq_convolution {f : ℝ → ℝ} (hf : ∀ u < 0, f u = 0) (A : ℝ → ℝ)
-    (t : ℝ) :
-    ∫ u in Ioi 0, A (t - u) * f u = (f ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] A) t := by
-  rw [convolution_def, setIntegral_congr_set Ioi_ae_eq_Ici,
-    setIntegral_eq_integral_of_forall_compl_eq_zero]
-  · simp only [ContinuousLinearMap.lsmul_apply, smul_eq_mul, mul_comm]
-  · intro u hu
-    simp [hf u (by simpa using hu)]
-
 -- A function vanishing on `(-∞, 0)` has the same integral over `(0, ∞)` as over `ℝ`.
 private lemma setIntegral_Ioi_eq_integral {f : ℝ → ℝ} (hf : ∀ u < 0, f u = 0) :
     ∫ u in Ioi 0, f u = ∫ u, f u := by
   rw [setIntegral_congr_set Ioi_ae_eq_Ici, setIntegral_eq_integral_of_forall_compl_eq_zero]
   intro u hu
   exact hf u (by simpa using hu)
+
+-- For `f` vanishing on `(-∞, 0)`, the delay integral over `(0, ∞)` is Mathlib's convolution
+-- `f ⋆ A` over `ℝ`.
+private lemma setIntegral_Ioi_eq_convolution {f : ℝ → ℝ} (hf : ∀ u < 0, f u = 0) (A : ℝ → ℝ)
+    (t : ℝ) :
+    ∫ u in Ioi 0, A (t - u) * f u = (f ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] A) t := by
+  rw [setIntegral_Ioi_eq_integral fun u hu => by simp [hf u hu], convolution_def]
+  simp only [ContinuousLinearMap.lsmul_apply, smul_eq_mul, mul_comm]
+
+/-- For `f = 0` on `(-∞, 0)`, a delay `B t = s * ∫₀^∞ A (t - u) f u du` is `s * (f ⋆ A) t`. -/
+private lemma delay_eq_convolution {A f B : ℝ → ℝ} {s : ℝ} (hf : ∀ u < 0, f u = 0)
+    (hB : ∀ t, B t = s * ∫ u in Ioi 0, A (t - u) * f u) :
+    B = fun t => s * (f ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] A) t :=
+  funext fun t => by rw [hB, setIntegral_Ioi_eq_convolution hf]
 
 -- The cumulative integrals `∫_{-∞}^t g` of an integrable `g` tend to `∫ g` as `t → ∞`.
 private lemma tendsto_setIntegral_Iic {g : ℝ → ℝ} (hg : Integrable g) :
@@ -100,9 +103,7 @@ private lemma integral_delay {A f B : ℝ → ℝ} {s : ℝ} (hf_supp : ∀ u < 
     (hA : Integrable A) :
     Integrable B ∧ ∫ t, B t = s * ∫ t, A t := by
   have hf : Integrable f := Integrable.of_integral_ne_zero (by rw [hf_one]; exact one_ne_zero)
-  have hconv : B = fun t => s * (f ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] A) t := by
-    funext t
-    rw [hB, setIntegral_Ioi_eq_convolution hf_supp]
+  have hconv := delay_eq_convolution hf_supp hB
   have hint : Integrable (f ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] A) :=
     hf.integrable_convolution _ hA
   refine ⟨hconv ▸ hint.const_mul s, ?_⟩
@@ -316,12 +317,8 @@ theorem infection_onset_death_convolution {Ainf fInc fOd Aon Ad Ω D M : ℝ →
   · -- Item 1.
     have hInc_int : Integrable fInc :=
       Integrable.of_integral_ne_zero (by rw [hInc_one]; exact one_ne_zero)
-    have hAon_conv :
-        Aon = fun t => Psym * (fInc ⋆[ContinuousLinearMap.lsmul ℝ ℝ, volume] Ainf) t := by
-      funext t
-      rw [hAon, setIntegral_Ioi_eq_convolution hInc_supp]
     have hAon_meas : AEStronglyMeasurable Aon := by
-      rw [hAon_conv]
+      rw [delay_eq_convolution hInc_supp hAon]
       exact (hInc_int.aestronglyMeasurable.convolution _ hAinf_meas).const_mul Psym
     have hAon_nonneg : ∀ t, 0 ≤ Aon t := fun t => by
       rw [hAon]

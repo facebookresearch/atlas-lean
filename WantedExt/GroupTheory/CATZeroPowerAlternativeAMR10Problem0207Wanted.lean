@@ -20,7 +20,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.GroupTheory.FreeGroup.IsFreeGroup
 public import Mathlib.Topology.MetricSpace.IsometricSMul
-public import WantedExt.Geometry.CATZeroSpaceShared
+public import MathlibExt.Geometry.CATZeroSpaceSharedDefs
 
 @[expose] public section
 
@@ -29,14 +29,14 @@ namespace MathlibExt.GroupTheory.CATZeroPowerAlternativeAMR10Problem0207Wanted
 /-!
 Source: M. Bestvina, Questions in Geometric Group Theory (updated July 2004), Q 2.7 (D. Wise),
 https://www.math.utah.edu/~bestvina/eprints/questions-updated.pdf. UnsolvedMath record UM-01100207
-(`AMR-010-0207`), dataset ulamai/UnsolvedMath v1.8.0.
+(`AMR-010-0207`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The CAT(0) case: `G` acts by isometries (`IsIsometricSMul`), properly discontinuously
 (`ProperlyDiscontinuousSMul`) and cocompactly on a proper CAT(0) space (`IsCATZero`,
-`WantedExt.Geometry.CATZeroSpaceShared`: nonempty geodesic space with the Berg–Nikolaev four-point
-condition), as in Q 1.17's module. 'Free' is `IsFreeGroup` of the subgroup (free of any rank,
-including trivial and cyclic); 'abelian' means its elements commute. The automatic case, which the
-counterexample does not address, is not formalized.
+`MathlibExt.Geometry.CATZeroSpaceSharedDefs`: nonempty geodesic space with the Berg–Nikolaev
+four-point condition), as in Q 1.17's module. 'Free' is `IsFreeGroup` of the subgroup (free of any
+rank, including trivial and cyclic); 'abelian' means its elements commute. The automatic case, which
+the counterexample does not address, is not formalized.
 -/
 
 open MathlibExt.Geometry.CATZeroSpaceShared

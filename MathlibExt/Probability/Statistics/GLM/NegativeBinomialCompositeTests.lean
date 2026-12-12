@@ -245,8 +245,15 @@ section RandomDesign
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
   {Ω' : Type*} [MeasurableSpace Ω'] {P' : Measure Ω'} [IsProbabilityMeasure P']
 
-/-- A Gaussian vector with covariance the Fisher information of the joint model, on
-`stdGaussian`: the limit object of the score central limit theorem. -/
+/-- **A Gaussian vector with the negative binomial Fisher information as covariance.** Consider
+negative binomial regression with joint parameter $p = (\beta, \theta)$, coefficients $\beta$ and
+shape $\theta$: an observation $z = (x, y)$ (covariate row $x$, count $y$) has density
+$f_p(z) = \mathrm{NB}(y; \theta, e^{x^\top\beta})$, with closed-form score $s_p(z)$. If $z$ has law
+$f_{p_0}\,\nu$ with $\theta_0 > 0$ and $s_{p_0}$ is square integrable with mean zero, there is a
+random vector $Y$ on the standard Gaussian space with
+$\langle Y, t\rangle \sim \mathcal N(0, \langle I(p_0)t, t\rangle)$ for every $t$, where
+$I(p_0) = \mathbb{E}_{p_0}[s_{p_0}s_{p_0}^\top]$ is the Fisher information (see `nbRegFisherInfo`).
+-/
 theorem exists_hasLaw_inner_nbRegFisherInfo {ν : Measure ((κ → ℝ) × ℕ)} {p₀ : NBParam κ}
     (hp₀ : 0 < nbParamShape p₀) {X₀ : Ω → (κ → ℝ) × ℕ}
     (hX_law : HasLaw X₀ (lawOf ν nbRegDensity p₀) P)
@@ -319,17 +326,24 @@ theorem tendstoInDistribution_nbRegCoefScore {μX : Measure (κ → ℝ)} {β₀
   rw [heq]
   exact h2
 
-/-- **Composite score test for `H₀ : β = β₀` with the shape free, random design.** Let
-`(xᵢ, yᵢ)` be i.i.d. random-design negative binomial regression data with true parameter
-`(β₀, θ₀)`, under the moment conditions of `NegativeBinomialAN` (square-integrable centered
-score, positive definite information `I(p₀)`). Let `θ̃ n` be a restricted estimate of the shape
-under `H₀` that is consistent with `√n (θ̃ n - θ₀)` bounded in probability, and assume the
-uniform law of large numbers for the cross average on `|θ - θ₀| ≤ δ < θ₀` (the
-restricted-estimate hypotheses of `NegativeBinomialRestrictedMLE`). Let `B̂ n` be a.e.-measurable
-and consistent for the coefficient block `B` of `I(p₀)`. Then the Rao statistic
-`⟪B̂⁻¹ T̃ₙ, T̃ₙ⟫`, `T̃ₙ = n^{-1/2} Πβ ∑_{i<n} nbRegScore (β₀, θ̃ n) zᵢ`, converges in distribution
-to `χ²_{|κ|}`. The score central limit theorem and the limit information are those of the model,
-not hypotheses. -/
+/-- **Composite score test for negative binomial coefficients.** Consider negative binomial
+regression with joint parameter $p = (\beta, \theta)$, coefficients $\beta$ and shape $\theta$: an
+observation $z = (x, y)$ (covariate row $x$, count $y$) has density
+$f_p(z) = \mathrm{NB}(y; \theta, e^{x^\top\beta})$, with closed-form score $s_p(z)$ and observed
+information $J_p(z)$. Let $z_i$ be mutually independent random-design observations with true
+parameter $(\beta_0, \theta_0)$, a square-integrable centred score and positive definite Fisher
+information $I(p_0) = \mathbb E[s_{p_0}(z)s_{p_0}(z)^\top]$ (at least one coefficient). Let
+$\tilde\theta_n$ be a consistent restricted shape estimate under $H_0 : \beta = \beta_0$ with
+$\sqrt n(\tilde\theta_n - \theta_0)$ bounded in probability, assume that the averaged cross term
+$C_n(\theta) = n^{-1}\sum_{i<n}\frac{(y_i - \mu_i)\mu_i}{(\theta + \mu_i)^2}x_i$,
+$\mu_i = e^{x_i^\top\beta_0}$, satisfies
+$\sup_{|\theta - \theta_0| \le \delta}\|C_n(\theta)\| \to 0$ in probability for some
+$0 < \delta < \theta_0$, and let $\hat B_n$ and $\tilde T_n$ be almost everywhere measurable,
+$\hat B_n$ consistent for the coefficient block $B$ of $I(p_0)$, where $\tilde T_n$ is the scaled
+coefficient score at $(\beta_0, \tilde\theta_n)$. Then the statistic
+$\langle\hat B_n^{-1}\tilde T_n, \tilde T_n\rangle$ converges in distribution to the chi-square law
+with $|\kappa|$ degrees of freedom. Here $\hat B_n^{-1}$ is taken to be $0$ where $\hat B_n$ is
+singular. -/
 theorem tendstoInDistribution_nbRegCompositeScoreStatistic [Nonempty κ]
     {μX : Measure (κ → ℝ)} {β₀ : κ → ℝ} {θ₀ δ : ℝ} (hδ : 0 < δ) (hδθ : δ < θ₀)
     {X : ℕ → Ω → (κ → ℝ) × ℕ}
@@ -376,19 +390,21 @@ theorem tendstoInDistribution_nbRegCompositeScoreStatistic [Nonempty κ]
     (nbCoefProj.continuous.comp Y.continuous).measurable.aemeasurable
     (hasLaw_inner_nbCoefProj hY) hT hTtil_meas hBhat_meas hBhat hQ
 
-/-- **Composite likelihood-ratio test for `H₀ : β = β₀` with the shape free, random design.**
-Let `(xᵢ, yᵢ)` be i.i.d. random-design negative binomial regression data (covariates of law
-`μX`) with true parameter `p₀ = (β₀, θ₀)`, `θ₀ > 0`, under the moment conditions of
-`NegativeBinomialAN` (square-integrable centered score, integrable observed information with the
-information identity, positive definite `I = I(p₀)`). Let `Sₙ = n^{-1/2} ∑_{i<n} nbRegScore p₀ zᵢ`
-and `D = ⟪I e_θ, e_θ⟫`. Assume the Wilks expansions
-
-* `2 (ℓₙ(p̂ n) - ℓₙ(p₀)) - ⟪I⁻¹ Sₙ, Sₙ⟫ → 0` in probability (joint estimate `p̂ n`),
-* `2 (ℓₙ(β₀, θ̃ n) - ℓₙ(p₀)) - (Sₙ)_θ² / D → 0` in probability (restricted estimate `θ̃ n`),
-
-and that the statistic is a.e.-measurable. Then `2 (ℓₙ(p̂ n) - ℓₙ(β₀, θ̃ n)) → χ²_{|κ|}`. The
-vanishing cross information, which makes the shape parts of the two expansions cancel, and the
-coefficient-score central limit theorem are proved from the model. -/
+/-- **Composite likelihood-ratio test for negative binomial coefficients.** Consider negative
+binomial regression with joint parameter $p = (\beta, \theta)$, coefficients $\beta$ and shape
+$\theta$: an observation $z = (x, y)$ (covariate row $x$, count $y$) has density
+$f_p(z) = \mathrm{NB}(y; \theta, e^{x^\top\beta})$, with closed-form score $s_p(z)$ and observed
+information $J_p(z)$. Let $z_i$ be mutually independent random-design observations (covariates of an
+s-finite law) with true parameter $p_0 = (\beta_0, \theta_0)$, $\theta_0 > 0$, a square-integrable
+centred score, integrable observed information whose mean equals the Fisher information
+$I = I(p_0) = \mathbb E[s_{p_0}(z)s_{p_0}(z)^\top]$ (the information identity), with $I$ positive
+definite (at least one coefficient). With $S_n = n^{-1/2}\sum_{i<n}s_{p_0}(z_i)$,
+$D = \langle I(0,1), (0,1)\rangle$ and $\ell_n$ the log-likelihood, assume
+$2(\ell_n(\hat p_n) - \ell_n(p_0)) - \langle I^{-1}S_n, S_n\rangle \to 0$ and
+$2(\ell_n(\beta_0, \tilde\theta_n) - \ell_n(p_0)) - (S_n)_\theta^2/D \to 0$ in probability, and that
+the statistic is almost everywhere measurable. Then
+$2(\ell_n(\hat p_n) - \ell_n(\beta_0, \tilde\theta_n))$ converges in distribution to the chi-square
+law with $|\kappa|$ degrees of freedom. -/
 theorem tendstoInDistribution_nbRegCompositeLRStat [DecidableEq κ] [Nonempty κ]
     {μX : Measure (κ → ℝ)} [SFinite μX] {β₀ : κ → ℝ} {θ₀ : ℝ} (hθ₀ : 0 < θ₀)
     {X : ℕ → Ω → (κ → ℝ) × ℕ}

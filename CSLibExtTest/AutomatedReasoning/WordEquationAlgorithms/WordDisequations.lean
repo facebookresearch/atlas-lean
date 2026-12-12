@@ -124,4 +124,11 @@ example : satB twoWitnesses (toPositive bits
     (Proposition.neg (.imp (.atom longerLeft) (.atom mismatch)))) = false := by
   decide +kernel
 
+-- The bundled elimination theorem applies to the two-letter alphabet listed by `bits`.
+example (e : WordEq Bool Unit) :
+    (∃ σ : Unit → List Bool, ¬e.Satisfies σ) ↔
+      ∃ τ : Unit ⊕ DisequationSlot → List Bool,
+        Sat τ (e.disequationFormula bits) :=
+  (WordEquationProposition.word_disequation_elimination bits mem_bits).1 e
+
 end Cslib.AutomatedReasoning.StringConstraints

@@ -210,17 +210,8 @@ theorem measureReal_abs_avg_fourierFeature_mul_sub_ge_le (p : Measure E) [IsProb
     Filter.Eventually.of_forall fun θ => abs_le.mp (abs_fourierFeature_mul_le (θ j).1 (θ j).2 x y)
   have h := MathlibExt.Probability.HoeffdingBounded.measureReal_abs_avg_sub_ge_le hindep hmeas
     hbd hε
-  have hmean : ∀ j : Fin D, μ[fun θ : Fin D → E × ℝ => g (θ j)] = (charFun p (x - y)).re :=
-    fun j => by
-      rw [integral_comp_eval (μ := fun _ : Fin D => p.prod phaseMeasure) (f := g)
-        hcont.aestronglyMeasurable]
-      exact integral_fourierFeature_mul p x y
-  have havg : (1 / D : ℝ) * ∑ j : Fin D, μ[fun θ : Fin D → E × ℝ => g (θ j)] =
-      (charFun p (x - y)).re := by
-    simp only [hmean, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-    have : (D : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hD.ne'
-    field_simp
-  rw [havg] at h
+  rw [← integral_finsetSum _ fun j _ => Integrable.of_mem_Icc (-2) 2 (hmeas j) (hbd j),
+    ← integral_const_mul, integral_avg_fourierFeature_mul p D hD x y] at h
   refine h.trans_eq ?_
   congr 2
   norm_num

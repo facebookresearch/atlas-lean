@@ -912,9 +912,11 @@ h-Free and h-Full Polynomials over Function Fields*, INTEGERS 25 (2025), Article
 Section 4.1 (definition preceding Lemma 4). -/
 public theorem hFullOmegaHB_zero (F : Type*) [Field F] [Fintype F] [DecidableEq F]
     (h : ℕ) (z : ℂ) : hFullOmegaHB F h z 0 = 1 := by
-  simp only [hFullOmegaHB, zero_add, Finset.range_one, Finset.filter_singleton, Nat.sub_self,
-    dvd_zero, ite_true, Finset.sum_singleton, fixedDegreeMonic_zero]
-  simp [one_mem_hFull F h, omegaMult_one]
+  simp only [hFullOmegaHB, zero_add, Finset.range_one]
+  rw [Finset.filter_singleton, Nat.sub_self, ite_eq_left (dvd_zero h), Finset.sum_singleton,
+    fixedDegreeMonic_zero, Finset.filter_singleton, ite_eq_left (one_mem_hFull F h),
+    Finset.sum_singleton, omegaMult_one]
+  simp
 
 /-- **Weighted coefficient bound for $B_{1,S_h}$.** Let $F$ be a finite field with $q$ elements,
 let $h \ge 2$ be a natural number, and let $A$ and $\sigma > 1/2$ be real numbers. Let $S_h$ be
