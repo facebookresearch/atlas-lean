@@ -7,6 +7,7 @@ How primes split, ramify and stay inert in finite extensions of Dedekind domains
 - [Extensions of valuations above a prime](extensions-of-valuations-above-a-prime/README.md)
 - [Frobenius elements](frobenius-elements/README.md)
 - [Herbrand's function and the upper numbering](herbrand-s-function-and-the-upper-numbering/README.md)
+- [Kahler differentials of the integers of an algebraic closure](kahler-differentials-of-the-integers-of-an-algeb/README.md)
 - [Monogenic extensions of discrete valuation rings](monogenic-extensions-of-discrete-valuation-rings/README.md)
 - [Ramification groups in the lower numbering](ramification-groups-in-the-lower-numbering/README.md)
 - [Ramification index and inertia degree](ramification-index-and-inertia-degree/README.md)

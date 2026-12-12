@@ -10,3 +10,6 @@ Projective space and morphisms into Proj over a base ring, points of the Hilbert
 - [Segre embedding](segre-embedding/README.md)
 - [Morphisms into Proj agree when they agree on basic opens](hom-ext-of-forall-exists-basic-open.md)
 - [Over a Noetherian I-adically complete base, isomorphisms of projective schemes are detected on adic thickenings](is-iso-of-forall-is-iso-adic-thickening.md)
+- [Proper model of a projective variety by scheme-theoretic closure](proper-model-of-a-projective-variety-by-scheme-theoretic-closure.md)
+- [Integral points of a proper model](integral-points-of-a-proper-model.md)
+- [Global differentials of a proper model](global-differentials-of-a-proper-model.md)

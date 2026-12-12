@@ -23,3 +23,4 @@
 - [Differents of completions and the local factorization of the norm of the different](differents-of-completions.md)
 - [Trace criterion against a principal fractional ideal](map-trace-le-span-singleton-iff.md)
 - [Trace of powers of the maximal ideal](map-trace-maximal-ideal-zpow.md)
+- [Annihilator of the differential of a uniformizer](annihilator-of-the-differential-of-a-uniformizer.md)
