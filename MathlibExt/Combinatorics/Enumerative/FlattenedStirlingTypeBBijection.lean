@@ -31,7 +31,8 @@ and unshifting the letters reconstructs the partition.
 
 * Adam Buck, Jennifer Elder, Azia A. Figueroa, Pamela E. Harris, Kimberly J. Harry, and
   Anthony Simpson, *Flattened Stirling Permutations*, INTEGERS 24 (2024), Article A104,
-  pp. 1–20, Proposition 1 and Theorem 3.
+  pp. 1–20, Theorem 2 (p. 3), Proposition 1 (p. 8), and Theorem 3 (p. 10).
+  https://math.colgate.edu/~integers/y104/y104.pdf
 * V. È. Adler, *Set partitions and integrable hierarchies*, Teoret. Mat. Fiz. 187 (2016),
   no. 3, pp. 455–486, §4 (canonical representation of type B partitions).
 
@@ -1174,5 +1175,19 @@ public theorem bijOn_typeBFlattenedWord (n : ℕ) :
     rw [ofFn_typeBFlattenedWord hP]
     apply List.reverse_injective
     rw [← partitionLayout_word P, fromLayout_recovers hv hi hd ha hs h₀ hn, hword]
+
+/-- **Flattened Stirling permutations and type $B$ set partitions.** For every natural number
+$n \ge 1$, the set of flattened Stirling permutations of order $n + 1$ is in bijection with the
+set of type $B$ set partitions of $[-n, n] = \{-n, \dots, n\}$.
+
+Source: Buck, Elder, Figueroa, Harris, Harry, Simpson, *Flattened Stirling
+Permutations*, INTEGERS 24 (2024), Article A104, Theorem 2. -/
+public theorem nonempty_flattenedStirling_equiv_typeBSetPartition (n : ℕ)
+    (hn : 1 ≤ n) :
+    Nonempty ({w : Fin (2 * (n + 1)) → ℕ //
+        IsStirlingPermutation (n + 1) w ∧ IsFlattenedWord w} ≃
+      {P : Finpartition (Finset.Icc (-(n : ℤ)) n) // IsTypeBSetPartition P}) := by
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hn)
+  exact ⟨(Equiv.ofBijective _ (bijOn_typeBFlattenedWord (m + 1)).bijective).symm⟩
 
 end MetaMathlibExt

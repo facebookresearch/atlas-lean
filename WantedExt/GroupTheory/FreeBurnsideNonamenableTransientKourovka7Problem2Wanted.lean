@@ -21,7 +21,7 @@ public import Mathlib.SetTheory.Cardinal.Finite
 public import Mathlib.Topology.Algebra.InfiniteSum.Defs
 public import Mathlib.Topology.MetricSpace.Pseudo.Defs
 public import MathlibExt.GroupTheory.AmenableGroup
-public import WantedExt.GroupTheory.BurnsideHigmanEmbeddingKourovka12Problem32Wanted
+public import MathlibExt.GroupTheory.BurnsidePresented
 
 @[expose] public section
 
@@ -30,7 +30,7 @@ namespace MathlibExt.GroupTheory.FreeBurnsideNonamenableTransientKourovka7Proble
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 7.2 (S. I.
-Adian). UnsolvedMath record UM-00700408 (`KOU-7.2`), dataset ulamai/UnsolvedMath v1.8.0.
+Adian). UnsolvedMath record UM-00700408 (`KOU-7.2`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `B(m, n)` is `BurnsidePresented n m ∅` from
 `WantedExt/GroupTheory/BurnsideHigmanEmbeddingKourovka12Problem32Wanted.lean`: the free group on `m`

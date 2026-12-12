@@ -23,7 +23,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -979,12 +979,10 @@ private theorem kwFF12_residueQuotSES_shortExact {S : Type u} [CommRing S] [IsLo
         simp only [LinearMap.comp_apply, Submodule.coe_subtype, ← hxa]
         exact (Submodule.Quotient.mk_eq_zero _).mpr hx))).ShortExact := by
   refine ModuleCat.shortComplex_shortExact _ ?_ ?_ ?_
-  ·
-    exact LinearMap.exact_iff.mpr ((Submodule.ker_liftQ _ _ _).trans
+  · exact LinearMap.exact_iff.mpr ((Submodule.ker_liftQ _ _ _).trans
       (by simp only [Submodule.ker_mkQ]; exact (Submodule.range_subtype _).symm))
   · exact Submodule.injective_subtype _
-  ·
-    exact LinearMap.range_eq_top.mp
+  · exact LinearMap.range_eq_top.mp
       ((Submodule.range_liftQ _ _ _).trans (Submodule.range_mkQ _))
 
 private abbrev KwFF13Stacks10_99_8Pinned : Prop :=

@@ -21,7 +21,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -175,14 +175,14 @@ section HeckeSubgroup
   one_mem' := by simp
   mul_mem' := by
     intro a b ha hb
-    simp only [Set.mem_setOf_eq] at *
+    simp only [Set.mem_ofPred_eq] at *
     have h : (ℓ : ℤ) ∣ (a.1 * b.1) 0 1 := by
       rw [(Matrix.two_mul_expl a.1 b.1).2.1]
       exact dvd_add (hb.mul_left _) (ha.mul_right _)
     exact h
   inv_mem' := by
     intro a ha
-    simp only [Set.mem_setOf_eq] at *
+    simp only [Set.mem_ofPred_eq] at *
     rw [Matrix.SpecialLinearGroup.SL2_inv_expl a]
     simpa using ha
 
@@ -882,8 +882,7 @@ theorem exists_conj_mul_eq (hℓ : ℓ.Prime) (hℓN : ¬ ℓ ∣ N) (hℓℓ' :
       have hc : (ℓ : ℤ) ∣ (γ : SL(2, ℤ)) 1 0 * (ℓ' : ℤ) := (dvd_add_left hd).mp h
       have hℓp : Prime (ℓ : ℤ) := Nat.prime_iff_prime_int.mp hℓ
       rcases hℓp.dvd_or_dvd hc with h1 | h1
-      ·
-        have hdet := Matrix.det_fin_two ((γ : SL(2, ℤ)) : Matrix (Fin 2) (Fin 2) ℤ)
+      · have hdet := Matrix.det_fin_two ((γ : SL(2, ℤ)) : Matrix (Fin 2) (Fin 2) ℤ)
         rw [(γ : SL(2, ℤ)).2] at hdet
         have : (ℓ : ℤ) ∣ 1 := by
           rw [hdet]

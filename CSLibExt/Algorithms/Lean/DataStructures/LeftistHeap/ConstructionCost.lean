@@ -104,51 +104,43 @@ lemma mergeAdjacent_length_pow {α : Type*} (merge : α → α → α) (ts : Lis
     (hk : 1 ≤ k) (hlen : ts.length = 2 ^ k) :
     (mergeAdjacent merge ts).length = 2 ^ (k - 1) := by
   have h1 := mergeAdjacent_length merge ts
-  rw [hlen] at h1
-  have hpow : 2 * 2 ^ (k - 1) = 2 ^ k := by
-    calc 2 * 2 ^ (k - 1) = 2 ^ (k - 1) * 2 := by rw [Nat.mul_comm]
-      _ = 2 ^ ((k - 1) + 1) := by rw [← Nat.pow_succ]
-      _ = 2 ^ k := by
-        have hk1 : (k - 1) + 1 = k := by omega
-        rw [hk1]
-  have hpow' : 2 ^ k = 2 * 2 ^ (k - 1) := by rw [hpow]
-  rw [hpow'] at h1
+  rw [hlen, ← Nat.two_pow_pred_mul_two hk] at h1
   omega
+
+/-- If `merge` sends any two elements satisfying `P` to an element satisfying `Q`, every
+element of `ts` satisfies `P`, and every element of `ts` satisfies `Q` whenever `ts` has odd
+length, then every element of `mergeAdjacent merge ts` satisfies `Q`. -/
+private lemma forall_mem_mergeAdjacent {P Q : α → Prop} (merge : α → α → α)
+    (hmerge : ∀ a b, P a → P b → Q (merge a b)) (ts : List α) (hP : ∀ t ∈ ts, P t)
+    (hodd : ts.length % 2 = 1 → ∀ t ∈ ts, Q t) :
+    ∀ t ∈ mergeAdjacent merge ts, Q t := by
+  induction ts using mergeAdjacent.induct with
+  | case1 => simp [mergeAdjacent]
+  | case2 t =>
+    simp only [mergeAdjacent]
+    exact hodd (by simp)
+  | case3 t1 t2 ts ih =>
+    simp only [mergeAdjacent, List.mem_cons, forall_eq_or_imp]
+    constructor
+    · exact hmerge t1 t2 (hP t1 (by simp)) (hP t2 (by simp))
+    · apply ih (fun u hu => hP u (by simp [hu]))
+      intro hlen u hu
+      exact hodd (by simp; omega) u (by simp [hu])
 
 lemma invariant_mergeAdjacent {α : Type*} (Itree : α → Prop) (merge : α → α → α)
     (hmerge_Itree : ∀ a b, Itree a → Itree b → Itree (merge a b))
     (ts : List α) (hItree : ∀ t ∈ ts, Itree t) :
-    ∀ t ∈ mergeAdjacent merge ts, Itree t := by
-  induction ts using mergeAdjacent.induct with
-  | case1 => simp [mergeAdjacent]
-  | case2 t =>
-    simpa only [mergeAdjacent, List.mem_singleton, forall_eq] using hItree t (by simp)
-  | case3 t1 t2 ts ih =>
-    simp only [mergeAdjacent, List.mem_cons, forall_eq_or_imp]
-    constructor
-    · exact hmerge_Itree t1 t2 (hItree t1 (by simp)) (hItree t2 (by simp))
-    · exact ih (fun u hu => hItree u (by simp [hu]))
+    ∀ t ∈ mergeAdjacent merge ts, Itree t :=
+  forall_mem_mergeAdjacent merge hmerge_Itree ts hItree (fun _ => hItree)
 
 lemma size_mergeAdjacent_even {α : Type*} (sz : α → ℕ) (merge : α → α → α)
     (hmerge_size : ∀ a b, sz (merge a b) = sz a + sz b)
     (ts : List α) (n : ℕ) :
     (∀ t ∈ ts, sz t = n) → ts.length % 2 = 0 → ∀ t ∈ mergeAdjacent merge ts, sz t = 2 * n := by
-  induction ts using mergeAdjacent.induct with
-  | case1 =>
-    intro hsize heven
-    simp [mergeAdjacent] at *
-  | case2 t =>
-    intro hsize heven
-    simp at heven
-  | case3 t1 t2 ts ih =>
-    intro hsize heven
-    simp only [mergeAdjacent, List.mem_cons, forall_eq_or_imp]
-    constructor
-    · rw [hmerge_size, hsize t1 (by simp), hsize t2 (by simp)]
-      omega
-    · apply ih
-      · intro u hu; exact hsize u (by simp [hu])
-      · simp at heven; omega
+  intro hsize heven
+  -- the odd-length hypothesis is vacuous because `ts` has even length
+  exact forall_mem_mergeAdjacent (P := (sz · = n)) (Q := (sz · = 2 * n)) merge
+    (fun a b ha hb => by rw [hmerge_size, ha, hb]; omega) ts hsize (by omega)
 
 lemma size_mergeAdjacent_pow {α : Type*} (sz : α → ℕ) (merge : α → α → α)
     (hmerge_size : ∀ a b, sz (merge a b) = sz a + sz b)
@@ -157,11 +149,7 @@ lemma size_mergeAdjacent_pow {α : Type*} (sz : α → ℕ) (merge : α → α �
   intro hsize
   have heven : ts.length % 2 = 0 := by
     rw [hlen]
-    have : 2 ^ k % 2 = 0 := by
-      have hk1 : k = (k - 1) + 1 := by omega
-      rw [hk1, Nat.pow_succ]
-      simp
-    exact this
+    exact Nat.two_pow_mod_two_eq_zero.mpr hk
   exact size_mergeAdjacent_even sz merge hmerge_size ts n hsize heven
 
 /-- One adjacent pass costs at most the number of pairs times the merge bound. -/
@@ -211,17 +199,18 @@ lemma mergeAdjacentCost_bound_pow {α : Type*} (Itree : α → Prop) (sz : α �
     mergeAdjacentCost Tmerge ts ≤ 2 ^ (k - 1) * mergeCostBound n := by
   have h := mergeAdjacentCost_bound Itree sz Tmerge ts n hItree hsize hTmerge_bound
   have hdiv : ts.length / 2 = 2 ^ (k - 1) := by
-    rw [hlen]
-    have hpow : 2 * 2 ^ (k - 1) = 2 ^ k := by
-      calc 2 * 2 ^ (k - 1) = 2 ^ (k - 1) * 2 := by rw [Nat.mul_comm]
-        _ = 2 ^ ((k - 1) + 1) := by rw [← Nat.pow_succ]
-        _ = 2 ^ k := by
-          have hk1 : (k - 1) + 1 = k := by omega
-          rw [hk1]
-    have hpow' : 2 ^ k = 2 * 2 ^ (k - 1) := by rw [hpow]
-    rw [hpow', Nat.mul_div_cancel_left _ (by omega : 0 < 2)]
+    rw [hlen, ← Nat.two_pow_pred_mul_two hk, Nat.mul_div_cancel _ (by omega : 0 < 2)]
   rw [hdiv] at h
   exact h
+
+/-- On a list of length at least two, `mergeAllCostAux` with fuel `fuel + 1` pays for one
+adjacent pass and continues on its result with fuel `fuel`. -/
+private lemma mergeAllCostAux_succ_of_two_le (merge : α → α → α) (Tmerge : α → α → ℕ)
+    (fuel : ℕ) (ts : List α) (h : 2 ≤ ts.length) :
+    mergeAllCostAux merge Tmerge (fuel + 1) ts =
+      mergeAdjacentCost Tmerge ts + mergeAllCostAux merge Tmerge fuel (mergeAdjacent merge ts) := by
+  match ts, h with
+  | _ :: _ :: _, _ => simp [mergeAllCostAux]
 
 lemma mergeAllCostAux_stable {α : Type*} (merge : α → α → α) (Tmerge : α → α → ℕ) :
     ∀ (ts : List α) (fuel : ℕ), fuel ≥ ts.length →
@@ -249,9 +238,8 @@ lemma mergeAllCostAux_stable {α : Type*} (merge : α → α → α) (Tmerge : �
         | succ f =>
           simp [mergeAllCostAux]
       | x :: y :: ys =>
-        have hM_lt : (mergeAdjacent merge (x :: y :: ys)).length < L := by
-          have h1 := mergeAdjacent_length_lt merge (x :: y :: ys) (by simp)
-          omega
+        have h2 : 2 ≤ (x :: y :: ys).length := by simp
+        have hM_le := mergeAdjacent_length_le merge (x :: y :: ys) h2
         have hfuel_succ : ∃ f', fuel = f' + 1 := by
           have : 0 < fuel := by omega
           exact Nat.exists_eq_succ_of_ne_zero (by omega)
@@ -259,36 +247,11 @@ lemma mergeAllCostAux_stable {α : Type*} (merge : α → α → α) (Tmerge : �
         have hL_succ : ∃ L', L = L' + 1 := by
           exact ⟨L - 1, by omega⟩
         rcases hL_succ with ⟨L', rfl⟩
-        have eq1 : mergeAllCostAux merge Tmerge (fuel' + 1) (x :: y :: ys) =
-            mergeAdjacentCost Tmerge (x :: y :: ys) + mergeAllCostAux merge Tmerge fuel'
-                (mergeAdjacent merge (x :: y :: ys)) := by
-          simp [mergeAllCostAux]
-        have eq2 : mergeAllCostAux merge Tmerge (L' + 1) (x :: y :: ys) =
-            mergeAdjacentCost Tmerge (x :: y :: ys) + mergeAllCostAux merge Tmerge L'
-                (mergeAdjacent merge (x :: y :: ys)) := by
-          simp [mergeAllCostAux]
-        rw [eq1, eq2]
-        have hM_le_fuel' : (mergeAdjacent merge (x :: y :: ys)).length ≤ fuel' := by
-          have hle := mergeAdjacent_length_le merge (x :: y :: ys) (by simp)
-          omega
-        have hM_le_L' : (mergeAdjacent merge (x :: y :: ys)).length ≤ L' := by
-          have hle := mergeAdjacent_length_le merge (x :: y :: ys) (by simp)
-          omega
-        have ih_M := ih ((mergeAdjacent merge (x :: y :: ys)).length) hM_lt
-        have eq_fuel' : mergeAllCostAux merge Tmerge fuel' (mergeAdjacent merge (x :: y :: ys))
-            =
-            mergeAllCostAux merge Tmerge (mergeAdjacent merge (x :: y :: ys)).length
-                (mergeAdjacent merge (x :: y :: ys)) := by
-          apply ih_M
-          · rfl
-          · exact hM_le_fuel'
-        have eq_L' : mergeAllCostAux merge Tmerge L' (mergeAdjacent merge (x :: y :: ys)) =
-            mergeAllCostAux merge Tmerge (mergeAdjacent merge (x :: y :: ys)).length
-                (mergeAdjacent merge (x :: y :: ys)) := by
-          apply ih_M
-          · rfl
-          · exact hM_le_L'
-        rw [eq_fuel', eq_L']
+        have ih_M := ih (mergeAdjacent merge (x :: y :: ys)).length (by omega)
+          (mergeAdjacent merge (x :: y :: ys)) rfl
+        rw [mergeAllCostAux_succ_of_two_le merge Tmerge fuel' (x :: y :: ys) h2,
+          mergeAllCostAux_succ_of_two_le merge Tmerge L' (x :: y :: ys) h2,
+          ih_M fuel' (by omega), ih_M L' (by omega)]
   intro fuel hge
   exact hP ts.length ts rfl fuel hge
 
@@ -297,46 +260,11 @@ lemma mergeAllCost_unfold_pow {α : Type*} (merge : α → α → α) (Tmerge : 
     mergeAllCost merge Tmerge ts = mergeAdjacentCost Tmerge ts + mergeAllCost merge Tmerge
         (mergeAdjacent merge ts) := by
   unfold mergeAllCost
-  have hlen_ge2 : 2 ≤ ts.length := by
-    rw [hlen]
-    have : 2 ^ 1 ≤ 2 ^ k := Nat.pow_le_pow_right (by omega) hk
-    simp at this
-    omega
-  cases ts with
-  | nil =>
-    simp at hlen
-    exfalso
-    have hpos : 0 < 2 ^ k := Nat.pow_pos (by omega)
-    omega
-  | cons x xs =>
-    cases xs with
-    | nil =>
-      simp at hlen
-      exfalso
-      have hge : 2 ≤ 2 ^ k := by
-        have : 2 ^ 1 ≤ 2 ^ k := Nat.pow_le_pow_right (by omega) hk
-        simp at this
-        omega
-      omega
-    | cons y ys =>
-      have h_eq1 : mergeAllCostAux merge Tmerge (x :: y :: ys).length (x :: y :: ys) =
-          mergeAdjacentCost Tmerge (x :: y :: ys) + mergeAllCostAux merge Tmerge ((x :: y ::
-              ys).length - 1) (mergeAdjacent merge (x :: y :: ys)) := by
-        have h1 : (x :: y :: ys).length = ((x :: y :: ys).length - 1) + 1 := by omega
-        conv_lhs => rw [h1]
-        simp [mergeAllCostAux]
-      rw [h_eq1]
-      have hM_le : (mergeAdjacent merge (x :: y :: ys)).length ≤ (x :: y :: ys).length - 1 :=
-          by
-        apply mergeAdjacent_length_le
-        simp
-      have h_stable : mergeAllCostAux merge Tmerge ((x :: y :: ys).length - 1) (mergeAdjacent
-          merge (x :: y :: ys)) =
-          mergeAllCostAux merge Tmerge (mergeAdjacent merge (x :: y :: ys)).length
-              (mergeAdjacent merge (x :: y :: ys)) := by
-        apply mergeAllCostAux_stable
-        exact hM_le
-      rw [h_stable]
+  have hlen_ge2 : 2 ≤ ts.length := hlen ▸ Nat.le_pow hk
+  have hM_le := mergeAdjacent_length_le merge ts hlen_ge2
+  obtain ⟨f, hf⟩ : ∃ f, ts.length = f + 1 := ⟨ts.length - 1, by omega⟩
+  rw [hf, mergeAllCostAux_succ_of_two_le merge Tmerge f ts hlen_ge2,
+    mergeAllCostAux_stable merge Tmerge (mergeAdjacent merge ts) f (by omega)]
 
 -- Sum lemmas
 private lemma sum_Icc_succ_top (k n : ℕ) :
@@ -389,13 +317,7 @@ private lemma sum_S_succ (k n : ℕ) :
   rw [sum_Icc_two_eq_sum_Icc_one k n]
 
 private lemma pow_mul_two (j n : ℕ) (hj : 1 ≤ j) : 2 ^ j * n = 2 ^ (j - 1) * (2 * n) := by
-  have hj1 : j = (j - 1) + 1 := by omega
-  have hpow : 2 ^ j = 2 * 2 ^ (j - 1) := by
-    rw [hj1]
-    simp [Nat.pow_succ, Nat.mul_comm]
-  calc 2 ^ j * n = (2 * 2 ^ (j - 1)) * n := by rw [hpow]
-    _ = 2 ^ (j - 1) * (2 * n) := by
-      simp only [Nat.mul_assoc, Nat.mul_comm]
+  rw [← Nat.two_pow_pred_mul_two hj, Nat.mul_assoc]
 
 private lemma sum_transform_2n (k n : ℕ) :
     ∑ j ∈ Finset.Icc 1 k, (2 ^ (k - j) * mergeCostBound (2 ^ j * n)) =

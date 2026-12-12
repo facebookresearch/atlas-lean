@@ -32,6 +32,9 @@ the $n$-th non-triangular number.
 For $k \ge 3$ and $n \ge 1$, the integer square root of $\lfloor 2n/(k-2) \rfloor$ locates the
 $n$-th positive non-$k$-gonal number in a gap between successive $k$-gonal numbers
 $T(k,j)=(k-2)j(j-1)/2+j$, $j \ge 1$.
+For $k > 5$ and $n \ge 1$, the same square root determines which of two consecutive gaps
+contains the $n$-th positive non-second-$k$-gonal number, where the omitted values are
+$((k - 2) j^2 + (k - 4) j)/2$ for $j \ge 1$.
 For $k > 1$ and $n \ge 1$, an integer $(k+1)$-st root narrows the search to two gaps for the $n$-th
 positive integer outside the values $m + \sum_{i=1}^m i^k$ for $m \ge 1$.
 
@@ -42,10 +45,13 @@ positive integer outside the values $m + \sum_{i=1}^m i^k$ for $m \ge 1$.
   Theorem 2.
 * Chai Wah Wu, *Algorithms for Complementary Sequences*, INTEGERS 25 (2025), Article A95,
   Section 2.2.1, Theorem 4, Equation (3) (pp. 8–9). Wu uses Corollary 2; the proof here uses
-  the gap-counting lemma `nthNonValue_pyramidal_two_case_le_eight.nthNonValue_of_gap`.
+  the gap-counting lemma `nthNonValue_of_gap`.
+* Chai Wah Wu, *Algorithms for Complementary Sequences*, INTEGERS 25 (2025), Article A95,
+  Section 2.2.2, Theorem 7, Equation (5) (p. 10). Wu applies Corollary 2 (p. 7); the proof here
+  uses the same square-root and gap-counting strategy as this module's `nthNonValue_polygonal`.
 * Chai Wah Wu, *Algorithms for Complementary Sequences*, INTEGERS 25 (2025), Article A95,
   Section 2.2.5, Theorem 11 (p. 13, third equivalent form). The proof here uses discrete
-  power bounds and this module's `nthNonValue_pyramidal_two_case_le_eight.nthNonValue_of_gap`.
+  power bounds and this module's `nthNonValue_of_gap`.
 * J. Lambek and L. Moser, *Inverse and Complementary Sequences of Natural Numbers*,
   The American Mathematical Monthly 61 (1954), pp. 454–458. Wu credits this paper for the
   iteration method and its two-step bound.
@@ -114,12 +120,10 @@ public theorem nthNonValue_sq_two : nthNonValue (fun m => m ^ 2) 2 = 3 := by
   rw [hc] at this
   simpa [nthNonValue] using this
 
-namespace nthNonValue_pyramidal_two_case_le_eight
-
-open Finset
-
-/-- Between two successive values of `f`, the number of skipped positive integers is known. -/
-private theorem nthNonValue_of_gap {f : ℕ → ℕ} (hf : StrictMono f) (h0 : f 0 = 0)
+open Finset in
+/-- **The non-value in a known gap.** If `f` is strictly increasing with `f 0 = 0` and `n + t`
+lies strictly between `f t` and `f (t + 1)`, then `n + t` is the `n`-th non-value of `f`. -/
+public theorem nthNonValue_of_gap {f : ℕ → ℕ} (hf : StrictMono f) (h0 : f 0 = 0)
     {n t : ℕ} (hlo : f t < n + t) (hhi : n + t < f (t + 1)) :
     nthNonValue f n = n + t := by
   classical
@@ -151,6 +155,10 @@ private theorem nthNonValue_of_gap {f : ℕ → ℕ} (hf : StrictMono f) (h0 : f
     omega
   change Nat.nth p (n - 1) = n + t
   rw [← hcount, Nat.nth_count hmem]
+
+namespace nthNonValue_pyramidal_two_case_le_eight
+
+open Finset
 
 private def pyramidal (k j : ℕ) : ℕ :=
   j * (j + 1) * ((k - 2) * j + 5 - k) / 6
@@ -415,6 +423,27 @@ public theorem nthNonValue_eq_interleave (f : ℕ → ℕ) (hf1 : 1 ≤ f 1)
     omega
   · apply nthNonValue_of_gap hg gzero <;> rw [gpos _ (by omega)] <;> omega
 
+/-- **Integer bounds for the rounded square root.** For a natural number $m \ge 1$, the nearest
+integer $s = \lfloor \sqrt{m} + 1/2 \rfloor$ to $\sqrt{m}$ satisfies $s^2 < m + s$ and
+$m < s^2 + s + 1$, that is, $s(s - 1) < m \le s(s + 1)$. -/
+private theorem round_sqrt_bounds {m : ℕ} (hm : 1 ≤ m) :
+    ⌊Real.sqrt m + 1 / 2⌋₊ ^ 2 < m + ⌊Real.sqrt m + 1 / 2⌋₊ ∧
+      m < ⌊Real.sqrt m + 1 / 2⌋₊ ^ 2 + ⌊Real.sqrt m + 1 / 2⌋₊ + 1 := by
+  set s := ⌊Real.sqrt m + 1 / 2⌋₊
+  have hmReal : (1 : ℝ) ≤ m := by exact_mod_cast hm
+  have hsqrt : 1 ≤ Real.sqrt m := (Real.le_sqrt' one_pos).mpr (by simpa using hmReal)
+  have hs : (1 : ℝ) ≤ s := by exact_mod_cast Nat.le_floor (by push_cast; linarith)
+  have hfloor : (s : ℝ) ≤ Real.sqrt m + 1 / 2 := Nat.floor_le (by positivity)
+  have hfloorSucc : Real.sqrt m + 1 / 2 < (s : ℝ) + 1 := Nat.lt_floor_add_one _
+  have hlo : ((s : ℝ) - 1 / 2) ^ 2 ≤ m :=
+    (Real.le_sqrt (by linarith) (by positivity)).mp (by linarith)
+  have hhi : (m : ℝ) < ((s : ℝ) + 1 / 2) ^ 2 :=
+    (Real.sqrt_lt' (by positivity)).mp (by linarith)
+  -- The quarter terms give strict bounds between integers.
+  constructor
+  · exact_mod_cast (show (s : ℝ) ^ 2 < m + s by nlinarith only [hlo])
+  · exact_mod_cast (show (m : ℝ) < (s : ℝ) ^ 2 + s + 1 by nlinarith only [hhi])
+
 /-- **Formula for the $n$-th non-triangular number.** For every integer $n \ge 1$, the $n$-th
 smallest positive integer that is not a triangular number $j(j+1)/2$ with $j \ge 1$ is
 $n + \lfloor \sqrt{2n} + 1/2 \rfloor$.
@@ -423,22 +452,11 @@ Source: Chai Wah Wu, *Algorithms for Complementary Sequences*, INTEGERS 25 (2025
 Article A95, Corollary 3. -/
 public theorem nthNonValue_triangular_eq_round (n : ℕ) (hn : 1 ≤ n) :
     nthNonValue (fun j => j * (j + 1) / 2) n = n + ⌊Real.sqrt (2 * n) + 1 / 2⌋₊ := by
+  -- Rounding gives s(s - 1) < 2n ≤ s(s + 1).
+  obtain ⟨hlo, hhi⟩ := round_sqrt_bounds (m := 2 * n) (by omega)
+  push_cast at hlo hhi
   set s := ⌊Real.sqrt (2 * n) + 1 / 2⌋₊
-  have hn' : (1 : ℝ) ≤ n := by exact_mod_cast hn
-  have hsqrt1 : 1 ≤ Real.sqrt (2 * n) := (Real.le_sqrt' one_pos).mpr (by linarith)
-  have hs1 : (1 : ℝ) ≤ s := by exact_mod_cast Nat.le_floor (by push_cast; linarith)
-  have hfl : (s : ℝ) ≤ Real.sqrt (2 * n) + 1 / 2 := Nat.floor_le (by linarith)
-  have hfu : Real.sqrt (2 * n) + 1 / 2 < s + 1 := Nat.lt_floor_add_one _
-  -- Rounding gives (s - 1/2)² ≤ 2n < (s + 1/2)², so s(s - 1) < 2n ≤ s(s + 1).
-  have hlo : ((s : ℝ) - 1 / 2) ^ 2 ≤ 2 * n :=
-    (Real.le_sqrt (by linarith) (by linarith)).mp (by linarith)
-  have hhi : (2 * n : ℝ) < ((s : ℝ) + 1 / 2) ^ 2 := (Real.sqrt_lt' (by linarith)).mp (by linarith)
-  have hlo' : s * s < 2 * n + s := by
-    have : ((s * s : ℕ) : ℝ) < 2 * n + s := by push_cast; nlinarith
-    exact_mod_cast this
-  have hhi' : 2 * n < s * s + s + 1 := by
-    have : ((2 * n : ℕ) : ℝ) < s * s + s + 1 := by push_cast; nlinarith
-    exact_mod_cast this
+  rw [sq] at hlo hhi
   -- Hence n + s lies strictly between the s-th and (s + 1)-st triangular numbers.
   have hmono : StrictMono (fun j : ℕ => j * (j + 1) / 2) := by
     apply strictMono_nat_of_lt_succ
@@ -459,27 +477,10 @@ Source: Chai Wah Wu, *Algorithms for Complementary Sequences*, INTEGERS 25 (2025
 Article A95, Corollary 3. -/
 public theorem nthNonValue_sq_eq_round (n : ℕ) (hn : 1 ≤ n) :
     nthNonValue (fun j => j ^ 2) n = n + ⌊Real.sqrt n + 1 / 2⌋₊ := by
-  let j := ⌊Real.sqrt n + 1 / 2⌋₊
-  have hnReal : (1 : ℝ) ≤ n := by exact_mod_cast hn
-  have hsqrt : 1 ≤ Real.sqrt n := (Real.le_sqrt' one_pos).mpr (by simpa using hnReal)
-  have hj : 1 ≤ j := Nat.le_floor (by push_cast; linarith)
-  have hjReal : (1 : ℝ) ≤ j := by exact_mod_cast hj
-  have hfloor : (j : ℝ) ≤ Real.sqrt n + 1 / 2 := Nat.floor_le (by positivity)
-  have hfloorSucc : Real.sqrt n + 1 / 2 < (j : ℝ) + 1 := Nat.lt_floor_add_one _
-  have hlo : ((j : ℝ) - 1 / 2) ^ 2 ≤ (n : ℝ) :=
-    (Real.le_sqrt (by linarith) (by positivity)).mp (by linarith)
-  have hhi : (n : ℝ) < ((j : ℝ) + 1 / 2) ^ 2 :=
-    (Real.sqrt_lt' (by positivity)).mp (by linarith)
-  -- The quarter terms give strict bounds between integers, hence j² - j < n ≤ j² + j.
-  have hleft : j ^ 2 < n + j := by
-    exact_mod_cast (show (j : ℝ) ^ 2 < (n : ℝ) + j by nlinarith only [hlo])
-  have hright : n < j ^ 2 + j + 1 := by
-    exact_mod_cast (show (n : ℝ) < (j : ℝ) ^ 2 + j + 1 by nlinarith only [hhi])
-  have hmono : StrictMono (fun k : ℕ => k ^ 2) := by
-    intro a b hab
-    exact Nat.pow_lt_pow_left hab (by decide)
-  refine nthNonValue_of_gap hmono (by simp) hleft ?_
-  change n + j < (j + 1) ^ 2
+  -- Rounding gives j² - j < n ≤ j² + j.
+  obtain ⟨hleft, hright⟩ := round_sqrt_bounds hn
+  set j := ⌊Real.sqrt n + 1 / 2⌋₊
+  refine nthNonValue_of_gap (Nat.pow_left_strictMono two_ne_zero) (by simp) hleft ?_
   rw [show (j + 1) ^ 2 = j ^ 2 + 2 * j + 1 by ring]
   omega
 
@@ -537,6 +538,73 @@ public theorem nthNonValue_polygonal (k : ℕ) (hk : 3 ≤ k) (n : ℕ) (hn : 1 
           (Nat.succ_pos j)
       have hleft := hdouble j
       omega
+
+/-- **Formula for the non-second-polygonal numbers.** Let $k > 5$, and for $j \ge 1$ let
+$S(k, j) = ((k - 2) j^2 + (k - 4) j)/2$ be the second $k$-gonal numbers. For every integer
+$n \ge 1$, put $s = \lfloor \sqrt{2n/(k - 2)} \rfloor$. Then the $n$-th positive integer that is
+not of the form $S(k, j)$ with $j \ge 1$ equals $n + s$ if $(k - 2) s (s + 1) < 2n + 4s$, and
+$n + s - 1$ otherwise.
+
+Source: Chai Wah Wu, *Algorithms for Complementary Sequences*, INTEGERS 25 (2025),
+Article A95, Theorem 7, Equation (5). -/
+public theorem nthNonValue_secondPolygonal (k : ℕ) (hk : 5 < k) (n : ℕ) (hn : 1 ≤ n) :
+    let s := Nat.sqrt (2 * n / (k - 2))
+    nthNonValue (fun j => ((k - 2) * j ^ 2 + (k - 4) * j) / 2) n =
+      if (k - 2) * s * (s + 1) < 2 * n + 4 * s then n + s else n + s - 1 := by
+  intro s
+  let a := k - 2
+  let b := k - 4
+  let f (j : ℕ) := (a * j ^ 2 + b * j) / 2
+  change nthNonValue f n = if a * s * (s + 1) < 2 * n + 4 * s then n + s else n + s - 1
+  have ha : 0 < a := by dsimp [a]; omega
+  have hb : 2 ≤ b := by dsimp [b]; omega
+  have hab : b + 2 = a := by dsimp [a, b]; omega
+  have hzero : f 0 = 0 := by simp [f]
+  have hdouble (j : ℕ) : 2 * f j = a * j ^ 2 + b * j := by
+    dsimp only [f]
+    apply Nat.mul_div_cancel'
+    rw [show a * j ^ 2 + b * j = b * (j * (j + 1)) + 2 * j ^ 2 by rw [← hab]; ring]
+    exact dvd_add (dvd_mul_of_dvd_right (Nat.two_dvd_mul_add_one j) b) (dvd_mul_right _ _)
+  have hmono : StrictMono f := by
+    apply strictMono_nat_of_lt_succ
+    intro j
+    have hstep : 2 * f (j + 1) = 2 * f j + a * (2 * j + 1) + b := by
+      rw [hdouble, hdouble]
+      ring
+    have hpos : 0 < a * (2 * j + 1) := Nat.mul_pos ha (by omega)
+    omega
+  have hsqlo : a * s ^ 2 ≤ 2 * n := by
+    rw [mul_comm a]
+    exact (Nat.le_div_iff_mul_le ha).mp (Nat.sqrt_le' _)
+  have hsqhi : 2 * n < a * (s + 1) ^ 2 := by
+    rw [mul_comm a]
+    exact (Nat.div_lt_iff_lt_mul ha).mp (Nat.lt_succ_sqrt' _)
+  -- The threshold is the comparison of n + s with f s, without truncated subtraction.
+  have hshift (j : ℕ) : 2 * f j + 2 * j = a * j * (j + 1) := by
+    rw [hdouble, ← hab]
+    ring
+  split_ifs with h
+  · have hcut := hshift s
+    refine nthNonValue_of_gap hmono hzero (by omega) ?_
+    have hnext := hdouble (s + 1)
+    have hlin := Nat.mul_le_mul_right (s + 1) hb
+    omega
+  · have hs : s ≠ 0 := by
+      intro hzeroS
+      simp only [hzeroS, mul_zero, zero_mul, add_zero, not_lt] at h
+      omega
+    obtain ⟨j, hj⟩ := Nat.exists_eq_succ_of_ne_zero hs
+    change s = j + 1 at hj
+    rw [hj] at h hsqlo ⊢
+    have hcut := hshift (j + 1)
+    rw [show n + (j + 1) - 1 = n + j by omega]
+    refine nthNonValue_of_gap hmono hzero ?_ (by omega)
+    have hprev := hshift j
+    have hlt : a * j * (j + 1) < a * (j + 1) ^ 2 := by
+      simpa only [mul_assoc, pow_two] using
+        Nat.mul_lt_mul_of_pos_left (Nat.mul_lt_mul_of_pos_right (Nat.lt_succ_self j)
+          (Nat.succ_pos j)) ha
+    omega
 
 /-- **Integers not of the form $m + 1^k + \cdots + m^k$.** Let $k > 1$. For $n \ge 1$ let $a(n)$
 be the $n$-th positive integer that is not of the form $m + \sum_{i=1}^m i^k$ with $m \ge 1$, and
