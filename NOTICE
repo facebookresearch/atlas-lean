@@ -120,6 +120,15 @@ Additional source notices
   `lean/OeisA113249FamilyFC.lean` of the first, and
   `MathlibExt/NumberTheory/OeisA114831.lean` adapts `lean/OeisA114831FC.lean`
   of the second.
+- The PFR project (https://github.com/teorth/pfr, commit
+  54dc86a9c2eb28daf5b9f7593205cdc12345f27c), the Lean formalization of the
+  polynomial Freiman–Ruzsa conjecture by its contributors, whom its
+  `CITATION.cff` lists, released under Apache 2.0
+  (https://www.apache.org/licenses/LICENSE-2.0); its license and its source
+  files name no copyright holder. The 45 modules under
+  `MathlibExt/Combinatorics/Additive/PolynomialFreimanRuzsa/` are ports of the
+  files with the same relative paths under `PFR/` at that commit; each header
+  names its source file and the modifications made.
 - `scripts/metrics/pipeline_health.py`: adapts code of TauCetiTools
   (https://github.com/TauCetiProject/TauCetiTools, commit
   79da710195758fad12dfe815cc2c3b5a8e455b3c), copyright (c) 2026 its authors,
