@@ -17,9 +17,8 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Data.List.Perm.Basic
+public import CSLibExt.Computability.CookLevin
+public import CSLibExt.Complexity.NPComplete.SortingByTranspositionsDefs
 
 @[expose] public section
 
@@ -44,49 +43,22 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance: the permutation `π` of `⟦0 ; n⟧` as the list `[π(0), …, π(n)]`, and the
-bound `k`. -/
-abbrev SortingByTranspositionsInstance := List ℕ × ℕ
+/-- **SORTING BY TRANSPOSITIONS belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted sortingByTranspositions_mem_NP :
+    sortingByTranspositionsDec ∈ Cslib.Complexity.NP
 
-/-- Exchange the factor of `l` in positions `i, …, j - 1` with the factor in positions
-`j, …, k - 1`. -/
-def transposition (l : List ℕ) (i j k : ℕ) : List ℕ :=
-  l.take i ++ (l.drop j).take (k - j) ++ (l.drop i).take (j - i) ++ l.drop k
+/-- **SAT reduces to SORTING BY TRANSPOSITIONS.** The reduction is polynomial-time and preserves
+the decision on every bit string.
 
-/-- Well-formedness of an instance: for `n + 1` the length of the list, `n` is positive and the
-list is a permutation of `⟦0 ; n⟧` that fixes `0` and `n`. -/
-def WellFormed (i : SortingByTranspositionsInstance) : Prop :=
-  2 ≤ i.1.length ∧ i.1.Perm (List.range i.1.length) ∧ i.1.getD 0 0 = 0 ∧
-    i.1.getD (i.1.length - 1) 0 = i.1.length - 1
-
-/-- `d_t(π) ≤ k`: at most `k` transpositions `τ_{i,j,k}` (`0 < i < j < k ≤ n`), applied in
-order, turn `π` into the identity `[0, 1, …, n]`. -/
-def SortingByTranspositionsFeasible (i : SortingByTranspositionsInstance) : Prop :=
-  ∃ ops : List (ℕ × ℕ × ℕ), ops.length ≤ i.2 ∧
-    (∀ o ∈ ops, 0 < o.1 ∧ o.1 < o.2.1 ∧ o.2.1 < o.2.2 ∧ o.2.2 ≤ i.1.length - 1) ∧
-    ops.foldl (fun l o => transposition l o.1 o.2.1 o.2.2) i.1 = List.range i.1.length
-
-open Classical in
-/-- SORTING BY TRANSPOSITIONS as a decision problem over bitstrings. -/
-noncomputable def sortingByTranspositionsDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := SortingByTranspositionsInstance) x with
-  | some i => decide (WellFormed i ∧ SortingByTranspositionsFeasible i)
-  | none => false
-
-/-- **SORTING BY TRANSPOSITIONS is NP-complete.** Source: Bulteau, Fertin and Rusu (2012). -/
-public theorem_wanted sortingByTranspositions_npComplete :
-    sortingByTranspositionsDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L sortingByTranspositionsDec
+For the underlying NP-hardness result: Bulteau, Fertin and Rusu (2012). -/
+public theorem_wanted satDec_polyManyOneRed_sortingByTranspositions :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec sortingByTranspositionsDec
 
 end MetaMathlibExt.Complexity.NPComplete.SortingByTranspositions
