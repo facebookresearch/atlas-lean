@@ -46,9 +46,9 @@ Sources: Komi Messan, Marisabel Rodriguez Messan, Jun Chen and Gloria
 DeGrandi-Hoffman, "Population dynamics of Varroa mite and honeybee: Effects of
 parasitism with age structure and seasonality", Ecological Modelling 440
 (2021), 109359, https://doi.org/10.1016/j.ecolmodel.2020.109359; read in
-arXiv:2003.12089, whose numbering the page uses: Section 2 for the model and
+arXiv:2003.12089v2, whose numbering the page uses: Section 2 for the model and
 Theorems 3.1, 3.2 and 3.3 of Section 3,
-https://doi.org/10.48550/arXiv.2003.12089.
+https://doi.org/10.48550/arXiv.2003.12089 (version 2).
 -/
 
 namespace WantedExt.Biology.PopulationDynamics.BeeMiteDelayWanted
@@ -104,33 +104,43 @@ noncomputable def survival (B M : ℝ → ℝ) (t : ℝ) : ℝ :=
 history on `[-τ, 0]`, the equations on `(0, τ]`, where the maturation term is
 fed by the brood history, and the equations on `(τ, ∞)`. -/
 structure IsSolution (B H M B₀ : ℝ → ℝ) : Prop where
-  /-- The brood history is continuous, nonnegative and positive. -/
+  /-- The brood history is continuous and positive. -/
   history_continuous : ContinuousOn B₀ (Set.Icc (-p.τ) 0)
   history_pos : ∀ t ∈ Set.Icc (-p.τ) 0, 0 < B₀ t
-  /-- The populations agree with the history on `[-τ, 0]`. -/
-  brood_history : ∀ t ∈ Set.Icc (-p.τ) 0, B t = B₀ t
+  /-- The brood agrees with the history before time `0`. -/
+  brood_history : ∀ t ∈ Set.Ico (-p.τ) 0, B t = B₀ t
+  /-- The brood present at time `0` is the brood laid over the preceding
+  development time, the source's item 7, `B 0 = ∫_{-τ}^0 B₀`. -/
+  brood_initial : B 0 = ∫ s in (-p.τ)..0, B₀ s
   adult_history : ∀ t ∈ Set.Icc (-p.τ) 0, H t = H 0
   mite_history : ∀ t ∈ Set.Icc (-p.τ) 0, M t = M 0
   adult_initial_pos : 0 < H 0
   mite_initial_nonneg : 0 ≤ M 0
-  /-- On the first phase the maturation term comes from the brood history. -/
-  brood_first : ∀ t ∈ Set.Ioc 0 p.τ,
-    HasDerivAt B (p.laying (H t) - p.αb * B t / (p.a + B t) * M t - p.db * B t -
-      p.survival B M t * B₀ (t - p.τ)) t
-  adult_first : ∀ t ∈ Set.Ioc 0 p.τ,
-    HasDerivAt H (p.survival B M t * B₀ (t - p.τ) -
-      p.αh * H t / (p.a + H t) * M t - p.dh * H t) t
+  /-- The trajectories are continuous from time `0` on, so that they are tied
+  to the initial data. -/
+  brood_continuous : ContinuousOn B (Set.Ici 0)
+  adult_continuous : ContinuousOn H (Set.Ici 0)
+  mite_continuous : ContinuousOn M (Set.Ici 0)
+  /-- On the first phase the maturation term comes from the brood history;
+  the equations hold as right derivatives. -/
+  brood_first : ∀ t ∈ Set.Ico 0 p.τ,
+    HasDerivWithinAt B (p.laying (H t) - p.αb * B t / (p.a + B t) * M t -
+      p.db * B t - p.survival B M t * B₀ (t - p.τ)) (Set.Ici t) t
+  adult_first : ∀ t ∈ Set.Ico 0 p.τ,
+    HasDerivWithinAt H (p.survival B M t * B₀ (t - p.τ) -
+      p.αh * H t / (p.a + H t) * M t - p.dh * H t) (Set.Ici t) t
   /-- After the first phase the maturation term comes from the recruitment of
   `τ` earlier. -/
-  brood_later : ∀ t > p.τ,
-    HasDerivAt B (p.laying (H t) - p.αb * B t / (p.a + B t) * M t - p.db * B t -
-      p.survival B M t * p.laying (H (t - p.τ))) t
-  adult_later : ∀ t > p.τ,
-    HasDerivAt H (p.survival B M t * p.laying (H (t - p.τ)) -
-      p.αh * H t / (p.a + H t) * M t - p.dh * H t) t
+  brood_later : ∀ t ≥ p.τ,
+    HasDerivWithinAt B (p.laying (H t) - p.αb * B t / (p.a + B t) * M t -
+      p.db * B t - p.survival B M t * p.laying (H (t - p.τ))) (Set.Ici t) t
+  adult_later : ∀ t ≥ p.τ,
+    HasDerivWithinAt H (p.survival B M t * p.laying (H (t - p.τ)) -
+      p.αh * H t / (p.a + H t) * M t - p.dh * H t) (Set.Ici t) t
   /-- Mites reproduce on brood and die at a constant rate, throughout. -/
-  mite : ∀ t > 0,
-    HasDerivAt M (p.c * p.αb * B t / (p.a + B t) * M t - p.dm * M t) t
+  mite : ∀ t ≥ (0 : ℝ),
+    HasDerivWithinAt M (p.c * p.αb * B t / (p.a + B t) * M t - p.dm * M t)
+      (Set.Ici t) t
 
 /-- A solution starts within `δ` of the state `E`: its brood history, its
 initial adult population and its initial mite population do. -/
@@ -163,7 +173,8 @@ def GloballyAsymptoticallyStable (E : ℝ × ℝ × ℝ) : Prop :=
       Tendsto B atTop (𝓝 E.1) ∧ Tendsto H atTop (𝓝 E.2.1) ∧
         Tendsto M atTop (𝓝 E.2.2)
 
-/-- The larger mite-free adult population `H₂*` of the page. -/
+/-- The mite-free adult populations `H₁*` (`i = 0`) and `H₂*` (`i = 1`) of the
+page. -/
 noncomputable def adultEquilibrium (i : Fin 2) : ℝ :=
   p.r * Real.exp (-p.db * p.τ) / (2 * p.dh) *
     (1 + (if i = 0 then -1 else 1) *
@@ -185,16 +196,31 @@ for `c ≥ 1`.
 
 Source: K. Messan, M. Rodriguez Messan, J. Chen and G. DeGrandi-Hoffman,
 "Population dynamics of Varroa mite and honeybee", Ecol. Model. 440 (2021),
-109359, Theorem 3.1 (Section 3 of arXiv:2003.12089). -/
+109359, Theorem 3.1 (Section 3 of arXiv:2003.12089v2). -/
 theorem_wanted positivity_and_bounds (p : BeeMiteParams) (B H M B₀ : ℝ → ℝ)
     (hs : p.IsSolution B H M B₀) :
     (∀ t > (0 : ℝ), 0 < B t ∧ 0 < H t) ∧
       (0 < M 0 → ∀ t > (0 : ℝ), 0 < M t) ∧
       (M 0 = 0 → ∀ t ≥ (0 : ℝ), M t = 0) ∧
-      limsup (fun t => p.c * (B t + H t) + M t) atTop ≤
-        p.c * p.r / min p.db (min p.dh p.dm) ∧
-      limsup (fun t => B t + H t + M t) atTop ≤
-        max p.c 1 * p.r / min p.db (min p.dh p.dm)
+      (∀ ε > 0, ∀ᶠ t in atTop,
+          p.c * (B t + H t) + M t ≤ p.c * p.r / min p.db (min p.dh p.dm) + ε) ∧
+      ∀ ε > 0, ∀ᶠ t in atTop,
+        B t + H t + M t ≤ max p.c 1 * p.r / min p.db (min p.dh p.dm) + ε
+
+/-- **Solutions exist and are unique** . For every admissible brood history
+and every admissible initial adult and mite population there is exactly one
+solution of the two-phase model.
+
+Source: K. Messan, M. Rodriguez Messan, J. Chen and G. DeGrandi-Hoffman,
+"Population dynamics of Varroa mite and honeybee", Ecol. Model. 440 (2021),
+109359, Section 2 and the standing assumptions of Section 3 (Section 2 of
+arXiv:2003.12089v2). -/
+theorem_wanted exists_unique_solution (p : BeeMiteParams) (B₀ : ℝ → ℝ)
+    (h₀ : ContinuousOn B₀ (Set.Icc (-p.τ) 0))
+    (hpos : ∀ t ∈ Set.Icc (-p.τ) 0, 0 < B₀ t) (h₁ m₁ : ℝ) (hh : 0 < h₁)
+    (hm : 0 ≤ m₁) :
+    ∃! BHM : (ℝ → ℝ) × (ℝ → ℝ) × (ℝ → ℝ),
+      p.IsSolution BHM.1 BHM.2.1 BHM.2.2 B₀ ∧ BHM.2.1 0 = h₁ ∧ BHM.2.2 0 = m₁
 
 /-- **The extinction equilibrium is stable** (Messan, Rodriguez Messan, Chen
 and DeGrandi-Hoffman, Theorem 3.2). The colony-extinction state `(0, 0, 0)` is
@@ -202,7 +228,7 @@ always locally asymptotically stable, whatever the parameters.
 
 Source: K. Messan, M. Rodriguez Messan, J. Chen and G. DeGrandi-Hoffman,
 "Population dynamics of Varroa mite and honeybee", Ecol. Model. 440 (2021),
-109359, Theorem 3.2 (Section 3 of arXiv:2003.12089). -/
+109359, Theorem 3.2 (Section 3 of arXiv:2003.12089v2). -/
 theorem_wanted extinction_locallyAsymptoticallyStable (p : BeeMiteParams) :
     p.LocallyAsymptoticallyStable (0, 0, 0)
 
@@ -214,7 +240,7 @@ when the mites' birth rate on its brood falls below their death rate.
 
 Source: K. Messan, M. Rodriguez Messan, J. Chen and G. DeGrandi-Hoffman,
 "Population dynamics of Varroa mite and honeybee", Ecol. Model. 440 (2021),
-109359, Theorem 3.2 (Section 3 of arXiv:2003.12089). -/
+109359, Theorem 3.2 (Section 3 of arXiv:2003.12089v2). -/
 theorem_wanted miteFree_equilibria (p : BeeMiteParams)
     (hp : p.dh < p.r * Real.exp (-p.db * p.τ) / (2 * Real.sqrt p.K)) :
     p.Unstable (p.broodEquilibrium 0, p.adultEquilibrium 0, 0) ∧
@@ -233,7 +259,7 @@ brood, the colony collapses from every admissible start.
 
 Source: K. Messan, M. Rodriguez Messan, J. Chen and G. DeGrandi-Hoffman,
 "Population dynamics of Varroa mite and honeybee", Ecol. Model. 440 (2021),
-109359, Theorem 3.3 (Section 3 of arXiv:2003.12089). -/
+109359, Theorem 3.3 (Section 3 of arXiv:2003.12089v2). -/
 theorem_wanted extinction_globallyAsymptoticallyStable (p : BeeMiteParams)
     (hp : p.dh > p.r * Real.exp (-p.db * p.τ) / (2 * Real.sqrt p.K))
     (hm : p.dm > p.c * p.αb) :
