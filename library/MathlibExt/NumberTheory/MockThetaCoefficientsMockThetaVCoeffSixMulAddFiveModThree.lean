@@ -1474,6 +1474,11 @@ public theorem coeff_six_mul_add_five_of_euler_product (F : ℤ⟦X⟧)
   rw [hS, coeff_ofNat_mul, coeff_expand_mul, show 2 * (3 * n + 2) + 1 = 6 * n + 5 by omega] at hc
   exact mul_left_cancel₀ (by decide : (2 : ℤ) ≠ 0) hc
 
+private theorem plus_mul_euler {d : ℕ} (hd : 0 < d) :
+    G 1 d d * qEulerProduct d = qEulerProduct (2 * d) := by
+  rw [← G_neg_diagonal hd, ← G_neg_diagonal (by omega : 0 < 2 * d)]
+  exact G_mul_neg hd d hd
+
 end mockThetaV_coeff_six_mul_add_five_mod_three
 
 open mockThetaV_coeff_six_mul_add_five_mod_three in
@@ -1490,6 +1495,34 @@ public theorem mockThetaV_coeff_six_mul_add_five_mod_three (n : ℕ) :
   have h3 := Int.modEq_zero_iff_dvd.mp (coeff_S_mod_three n)
   rw [← h] at h3
   exact Int.modEq_zero_iff_dvd.mpr (by omega)
+
+open mockThetaV_coeff_six_mul_add_five_mod_three in
+/-- **Sign difference of the eighth-order mock theta function.** Let $v(q)$ be the eighth-order
+mock theta function and let $f_k=\prod_{j\ge1}(1-q^{kj})$. Then
+$f_2 f_4 (v(q)-v(-q))=2q f_8^3$.
+
+Sources:
+- R. J. McIntosh, *Second Order Mock Theta Functions*,
+  [§2, (7), p. 286](https://doi.org/10.4153/cmb-2007-028-9),
+  gives the sign difference for $V_1=v$ and attributes it to Gordon and McIntosh,
+  [*Some Eighth Order Mock Theta Functions*, p. 323](https://doi.org/10.1112/S0024610700008735).
+  Writing $(-q^d;q^d)_\infty=f_{2d}/f_d$ gives the displayed form after clearing denominators.
+- Biswas and Saikia, *Arithmetic Properties of the Coefficients of Some Mock Theta Functions*,
+  [Theorem 1, (18), p. 6](https://math.colgate.edu/~integers/z72/z72.pdf#page=6), give the
+  equivalent generating function for the odd coefficients. -/
+public theorem qEulerProduct_mul_mockThetaV_sub_rescale :
+    qEulerProduct 2 * qEulerProduct 4 * (mockThetaV - rescale (-1 : ℤ) mockThetaV) =
+      2 * X * qEulerProduct 8 ^ 3 := by
+  have diff : mockThetaV - rescale (-1 : ℤ) mockThetaV = X * (ssum Tp + ssum Tm) := by
+    rw [rescale_mockThetaV, mockThetaV_eq, sub_neg_eq_add, mul_add]
+  have h₂ : G 1 2 2 * qEulerProduct 2 = qEulerProduct 4 := plus_mul_euler (by decide : 0 < 2)
+  have h₄ : G 1 4 4 * qEulerProduct 4 = qEulerProduct 8 := plus_mul_euler (by decide : 0 < 4)
+  rw [diff, S_eq, psi_eq (by decide : 1 ≤ 1)]
+  change qEulerProduct 2 * qEulerProduct 4 *
+    (X * (G 1 4 4 ^ 3 * (2 * G 1 2 2 ^ 2 * G (-1) 2 2))) = _
+  rw [G_neg_diagonal (by decide : 0 < 2), ← h₄]
+  linear_combination 2 * X * G 1 4 4 ^ 3 * qEulerProduct 4 *
+    (G 1 2 2 * qEulerProduct 2 + qEulerProduct 4) * h₂
 
 end
 
