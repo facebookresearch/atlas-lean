@@ -27,8 +27,9 @@ namespace Real
 
 /-- **The left-limit modification changes at most countably many values.** Let $A$ be a linearly
 ordered set with its order topology. If $f:A\to\mathbb R$ is nondecreasing or nonincreasing, the
-set of points where $f$ differs from its left limit is countable. At a point without a nontrivial
-left-neighborhood filter, the left-limit modification takes the original value.
+set of points where $f$ differs from its left limit is countable. By Mathlib’s `leftLim`
+convention, the left limit at a point with trivial left-neighborhood filter is the value of $f$
+at that point.
 
 Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §3.6,
 Exercise 3.6.9 (posed as an exercise), p. 153, asks for a representative on a real interval; this

@@ -11,6 +11,7 @@ module
 import Batteries.Util.ProofWanted
 public import MathlibExt.Combinatorics.Enumerative.Partition.PondPendPartitions
 public import Mathlib.Data.Nat.ModEq
+public import MathlibExt.Combinatorics.Enumerative.Partition.PendInternalCongruence
 public import MathlibExt.Combinatorics.Enumerative.Partition.PondPendCongruencesQEulerProductPowPrimePowCongruence
 public import MathlibExt.Combinatorics.Enumerative.Partition.PondPendCongruencesPondCountCongruences
 public import MathlibExt.Combinatorics.Enumerative.Partition.PondPendCongruencesPondCountInfiniteFamily
@@ -43,14 +44,7 @@ namespace MetaMathlibExt
 
 local notation "𝔣" => qEulerProduct
 
-/-- **Internal congruence modulo 3 for PEND partitions.** Let $\mathrm{pend}(m)$ be the number
-of PEND partitions of $m$. For every natural number $n$,
-$\mathrm{pend}(27n + 10) \equiv \mathrm{pend}(3n + 1) \pmod{3}$.
-
-Source: James A. Sellers, *Elementary Proofs of Congruences for POND and PEND Partitions*,
-Journal of Integer Sequences 27 (2024), Article 24.4.7, Theorem 4 (`jis-2024-24.4.7-thm-4`). -/
-public theorem_wanted pendCount_internal_congruence (n : ℕ) :
-    pendCount (27 * n + 10) ≡ pendCount (3 * n + 1) [MOD 3]
+-- For the internal congruence used in this family, see `PendInternalCongruence`.
 
 /-- **Infinite family of congruences modulo 3 for PEND partitions.** Let $\mathrm{pend}(m)$ be
 the number of PEND partitions of $m$. For all natural numbers $\alpha \ge 1$ and $n$,

@@ -27,9 +27,13 @@ Here corners may have positive or negative nonzero step. A color from $c$ choice
 in $\lceil\log_2 c\rceil$ bits.
 
 Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-author draft dated 2016-02-22, Chapter 4, Claim 4.6 and its proof, p. 58.
-The communication counts are expressed as message alphabets, with zero-based endpoints. -/
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+N. Linial and A. Shraibman,
+[*Larger Corner-Free Sets from Better NOF Exactly-N
+Protocols*](https://arxiv.org/abs/2102.00421v1),
+§1, Claim 1.2(2), p. 3, says that the first-message classes of a one-round protocol are
+corner-free. The two implications with the stated grid sizes and verification bits are proved
+here. -/
 theorem exactly_sum_corner_bounds (n c : ℕ) :
     let G := Fin (n + 1)
     let small := Fin (n / 3 + 1)
