@@ -10,12 +10,11 @@ module
 public import MathlibExt.Combinatorics.SimpleGraph.FlipWidthCopBound
 
 /-!
-# Complementation preserves flip-width
+# Complement and the initial flip position
 
-Complementing the original graph changes neither the available flips nor a continuation game
-with the same current graph. It does change the graph in which the runner makes the first move.
-The flipper can announce the original graph in one round, so a winning strategy against every
-initial runner position still suffices, without any assumption about that first path.
+Proved here: negating the toggle relation exchanges the two possible base graphs without
+changing the target flip. From the complement as initial graph, a positive budget permits
+a first move back to the original graph. The two minimum positive budgets are equal.
 -/
 
 namespace SimpleGraph
@@ -31,15 +30,11 @@ private lemma complement_toggle {part : V → P} (h : G.IsPartitionFlip H part) 
   by_cases hxy : x = y <;> simp [hxy]
   tauto
 
-/-- **Complementary graphs allow the same partition flips.** Fix any labelling of the vertices
-of a simple graph $G$. A graph $H$ on the same vertices is a flip of $G$ for this labelling if
-and only if it is a flip of the complement for the same labelling.
+/-- **Complementing the base of a partition flip.**
+For simple graphs $G,H$ on the same vertices and a fixed label map, $H$ is a partition flip of
+the complement of $G$ if and only if it is a partition flip of $G$.
 
-Source: Y. Chang, S. Ko, O. Kwon and M. Lee, *A characterization of graphs of radius-$r$
-flip-width at most 2*,
-[§2 and §2.1, p. 3](https://arxiv.org/pdf/2306.15206v3#page=3),
-for commuting involutive pair flips of a finite partition. The equivalence for a fixed labelling
-on arbitrary vertex types is not stated there and is proved here. -/
+Source: Proved here. -/
 public theorem isPartitionFlip_compl_left_iff (part : V → P) :
     Gᶜ.IsPartitionFlip H part ↔ G.IsPartitionFlip H part :=
   ⟨fun h => by simpa only [compl_compl] using complement_toggle h, complement_toggle⟩
@@ -62,15 +57,11 @@ private lemma start_compl (hk : 1 ≤ k) (h : ∀ v, G.FlipWinning r k G v) :
     ∀ v, Gᶜ.FlipWinning r k Gᶜ v :=
   fun _ => .move G (reset G hk) (fun w _ _ => rebase (h w))
 
-/-- **Flip-width is unchanged by graph complementation.** For every finite simple graph $G$ and
-radius $r\in\mathbb N\cup\{\infty\}$, including zero, $G$ and its complement have equal
-radius-$r$ flip-width.
+/-- **Flip-width of a complement.**
+For every finite simple graph and every radius $r\in\mathbb N\cup\{\infty\}$, its complement has
+the same flip-width at $r$ as the original graph.
 
-Source: Y. Chang, S. Ko, O. Kwon and M. Lee, *A characterization of graphs of radius-$r$
-flip-width at most 2*,
-[§1, p. 2](https://arxiv.org/pdf/2306.15206v3#page=2),
-for equality of the widths of a finite graph and its complement at positive finite radius or
-infinite radius. The extension to radius zero is not stated there and is proved here. -/
+Source: Proved here. -/
 @[simp] public theorem flipWidth_compl [Finite V] (G : SimpleGraph V) (r : ℕ∞) :
     Gᶜ.flipWidth r = G.flipWidth r := by
   have le (F : SimpleGraph V) : Fᶜ.flipWidth r ≤ F.flipWidth r := by

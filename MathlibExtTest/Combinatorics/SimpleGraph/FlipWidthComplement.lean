@@ -12,8 +12,8 @@ import Mathlib.Combinatorics.SimpleGraph.Hasse
 
 open SimpleGraph
 
--- A complete graph of any order has width one at every radius: the complement of an
--- edgeless graph inherits its width, including on the empty vertex type.
+-- Proved here: every finite complete graph has flip-width one at every radius.
+
 example {V : Type*} [Finite V] (r : ℕ∞) : (⊤ : SimpleGraph V).flipWidth r = 1 := by
   let E := (⊥ : SimpleGraph V)
   have hf : E.IsKFlip E 1 := by
@@ -26,8 +26,9 @@ example {V : Type*} [Finite V] (r : ℕ∞) : (⊤ : SimpleGraph V).flipWidth r 
 
 private abbrev threePath := pathGraph 3
 
--- Whatever the one-part flip, vertex 0 is joined to 1 or to 2. A stationary runner at
--- vertex 0 therefore defeats every one-part strategy, regardless of the previous graph.
+-- Proved here: on the three-vertex path, vertex 0 retains a neighbor after any one-label flip.
+-- Staying at 0 then excludes a winning one-label position there.
+
 private lemma escapeEdge {N : SimpleGraph (Fin 3)} (hn : threePath.IsKFlip N 1) :
     ∃ z, N.Adj 0 z := by
   obtain ⟨f, t, _, ht⟩ := hn
@@ -43,9 +44,9 @@ private lemma evades {N : SimpleGraph (Fin 3)} {x : Fin 3}
     rintro rfl
     exact ih 0 ⟨.nil, by simp, by simp⟩ (escapeEdge hn) rfl
 
--- The runner starts at the middle of P₃. In its complement the middle is isolated;
--- in P₃ it can reach the permanent escape vertex 0. One must not identify these two
--- initial positions merely because the flipper has the same available announcements.
+-- Proved here: with the path as base, vertex 1 wins at radius and budget one when the
+-- current graph is its complement, but not when the current graph is the path.
+
 example : threePath.FlipWinning 1 1 threePathᶜ 1 ∧ ¬threePath.FlipWinning 1 1 threePath 1 := by
   have hcenter : ∀ w, ¬threePathᶜ.Adj 1 w := by decide
   constructor

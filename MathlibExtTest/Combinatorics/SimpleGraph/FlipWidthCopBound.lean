@@ -13,8 +13,9 @@ import Mathlib.Tactic.NormNum
 
 open Finset SimpleGraph
 
--- Isolating vertex 1 in the path 0-1-2-3 costs at most three parts. The vertex remains,
--- both adjacent edges disappear, and the edge not incident to it is untouched.
+-- Proved here: on the four-vertex path, isolating vertex 1 is a three-label flip. Both edges
+-- at 1 disappear, and the edge from 2 to 3 remains.
+
 example : let G := pathGraph 4
     let S : Set (Fin 4) := {1}
     let H := ((⊤ : G.Subgraph).induce Sᶜ).spanningCoe
@@ -24,8 +25,9 @@ example : let G := pathGraph 4
 
 private abbrev singleEdge := (⊤ : SimpleGraph Bool)
 
--- Against at most one cop at radius one, the robber can always stay or cross the edge to
--- the unoccupied endpoint. The old and new occupied sets must not be confused.
+-- Proved here: on the two-vertex complete graph an unoccupied vertex cannot be won by one cop
+-- at radius one.
+
 private lemma evades {k : ℕ} {old : Finset Bool} {v : Bool} (h : singleEdge.CopWinning 1 k old v)
     (hk : k ≤ 1) (hv : v ∉ old) : False := by
   induction h with
@@ -41,8 +43,8 @@ private lemma evades {k : ℕ} {old : Finset Bool} {v : Bool} (h : singleEdge.Co
       refine ⟨p, by simp [p, he], by simp [p], ?_⟩
       simpa [p] using And.intro (Or.inl hv) (Or.inr hw)
 
--- One part complements the whole edge to an edgeless graph, trapping the runner at once.
--- Two helicopter cops, not one, are necessary at radius one.
+-- Proved here: at radius one this graph has flip-width one and cop-width two.
+
 example : singleEdge.flipWidth 1 = 1 ∧ singleEdge.copWidth 1 = 2 := by
   have hf : singleEdge.IsKFlip ⊥ 1 := by
     refine ⟨fun _ => 0, fun _ _ => True, ⟨fun _ _ _ => trivial⟩, ?_⟩
@@ -57,8 +59,8 @@ example : singleEdge.flipWidth 1 = 1 ∧ singleEdge.copWidth 1 = 2 := by
     · by_contra! hn
       exact evades (cw.1 false) (by omega) (notMem_empty _)
 
--- At radius zero, putting one cop at the initial vertex leaves no legal escape, so the
--- strategy simulation works with a flip budget of three in every finite graph.
+-- Proved here: the flip-width at radius zero of any finite graph is at most three.
+
 example {V : Type*} [Finite V] (G : SimpleGraph V) : G.flipWidth 0 ≤ 3 := by
   apply (G.flipWidth_le_copWidth_add_pow 0).1 1
   intro v
@@ -67,7 +69,7 @@ example {V : Type*} [Finite V] (G : SimpleGraph V) : G.flipWidth 0 ≤ 3 := by
   have hlen : p.length = 0 := by simpa using hp
   exact (hw (Finset.mem_singleton.mpr (Walk.eq_of_length_eq_zero hlen).symm)).elim
 
--- Zero vertices do not erase the positive-width convention for flips.
+-- Proved here: on the empty vertex set the cop-width is zero and the flip-width is one.
 example (r : ℕ∞) : (⊥ : SimpleGraph (Fin 0)).copWidth r = 0 ∧
     (⊥ : SimpleGraph (Fin 0)).flipWidth r = 1 := by
   let G := (⊥ : SimpleGraph (Fin 0))
