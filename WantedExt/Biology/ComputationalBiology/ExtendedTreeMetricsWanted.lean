@@ -10,6 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.Complexity.Defs
+public import CSLibExt.Complexity.NPComplete.MaximumAgreementSubtreeThreeTreesDefs
 public import CSLibExt.Computability.CookLevin
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Data.Rat.Defs
@@ -18,6 +19,7 @@ public import Mathlib.Order.ConditionallyCompleteLattice.Basic
 public import Mathlib.Order.Lattice.Nat
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
+public import WantedExt.Complexity.KeyTheorems.ParameterizedWanted
 
 /-! # Hardness of extended tree metrics on tree shapes
 
@@ -27,7 +29,12 @@ file states their complexity results for the extensions of the path-difference d
 Robinson–Foulds distance, the quadratic assignment problem for the path-length matrices of two
 tree shapes, and the unlabelled maximum agreement subtree of three tree shapes, together with
 their formula for the extended Robinson–Foulds distance of binary tree shapes through maximum
-consistent cluster matchings.
+consistent cluster matchings, and the fixed-parameter tractability of the extended
+Robinson–Foulds distance in the distance and of the unlabelled maximum agreement subtree of a fixed
+number of tree shapes in the maximum degree (`FPT` of
+`WantedExt.Complexity.KeyTheorems.ParameterizedWanted`). The source's explicit running times on
+a random-access machine are not stated, and neither is the extension of the results to
+multiply-labelled trees with repeated labels.
 
 Tree shapes are read from parent lists (`Shape`), edge-weighted tree shapes from parent lists
 with rational edge weights (`WeightedShape`), and decision problems decode such instances through
@@ -48,6 +55,8 @@ namespace WantedExt.Biology.ComputationalBiology.ExtendedTreeMetricsWanted
 
 open MetaMathlibExt.ComplexityTheory (DecisionProblem)
 open MetaMathlibExt.BitstringEncoding (bitDecode)
+open MetaMathlibExt.Complexity.KeyTheorems.Parameterized (FPT ParamProblem)
+open MetaMathlibExt.Complexity.NPComplete.MaximumAgreementSubtreeThreeTrees (restrict)
 
 /-! ### Tree shapes -/
 
@@ -107,22 +116,29 @@ def IsBinary (t : Shape) : Prop :=
 def HeightLE (t : Shape) (h : ℕ) : Prop :=
   ∀ v < t.length, t.parent^[h] v = 0
 
+/-- A tree shape of maximum degree at most $d$: every node has at most $d$ children. -/
+def ChildrenLE (t : Shape) (d : ℕ) : Prop :=
+  ∀ u < t.length, (t.children u).card ≤ d
+
 /-- A labelling of the leaves of `t` by $\{0, \dots, n - 1\}$: a bijection from the leaves. -/
 abbrev Labelling (t : Shape) (n : ℕ) : Type := ↥t.leaves ≃ Fin n
 
 open Classical in
-/-- The cluster of node $u$ under a labelling $\phi$: the labels of the leaves of which $u$ is an
+/-- The cluster of node $u$ under a map $\phi$ from the leaves to $\{0, \dots, n - 1\}$ (a
+labelling, or an injective labelling): the labels $\phi(l)$ of the leaves $l$ of which $u$ is an
 ancestor.
 
 Source: M. Lafond, N. El-Mabrouk, K. T. Huber and V. Moulton, "The complexity of comparing
 multiply-labelled trees by extending phylogenetic-tree metrics", *Theoretical Computer Science*
 760 (2019), 15–34, https://doi.org/10.1016/j.tcs.2018.08.006; numbering as in arXiv:1803.05866,
 Section 5. -/
-noncomputable def cluster (t : Shape) {n : ℕ} (φ : t.Labelling n) (u : ℕ) : Finset (Fin n) :=
-  Finset.univ.filter fun i => t.IsAncestor u (φ.symm i)
+noncomputable def cluster (t : Shape) {n : ℕ} (φ : ↥t.leaves → Fin n) (u : ℕ) :
+    Finset (Fin n) :=
+  (Finset.univ.filter fun l : ↥t.leaves => t.IsAncestor u l).image φ
 
 /-- The set of clusters of the labelled tree $(t, \phi)$: the clusters of all its nodes. -/
-noncomputable def clusters (t : Shape) {n : ℕ} (φ : t.Labelling n) : Finset (Finset (Fin n)) :=
+noncomputable def clusters (t : Shape) {n : ℕ} (φ : ↥t.leaves → Fin n) :
+    Finset (Finset (Fin n)) :=
   (Finset.range t.length).image (t.cluster φ)
 
 end Shape
@@ -262,28 +278,28 @@ noncomputable def maxMatching (T₁ T₂ : Shape) : ℕ :=
 
 /-! ### Agreement subtrees -/
 
-open Classical in
-/-- The clusters of the labelled tree $(t, \phi)$ restricted to a set $X'$ of labels: the
-nonempty sets $C \cap X'$ for $C$ a cluster of $(t, \phi)$. -/
-noncomputable def restrictedClusters (t : Shape) {n : ℕ} (φ : t.Labelling n)
-    (X : Finset (Fin n)) : Finset (Finset (Fin n)) :=
-  ((t.clusters φ).image (· ∩ X)).filter Finset.Nonempty
+/-- The largest size of a tree shape in the list `Ts` ($0$ for the empty list). -/
+noncomputable def maxSize (Ts : List Shape) : ℕ :=
+  Ts.foldr (fun t m => max t.size m) 0
 
-/-- The unlabelled maximum agreement subtree of three tree shapes of size $n$ has at least $k$
-leaves: there are labellings $\phi_1, \phi_2, \phi_3$ of $T_1, T_2, T_3$ by
-$\{0, \dots, n - 1\}$ and a set $X'$ of at least $k$ labels on which the three labelled trees
-agree, in the sense that their clusters restricted to $X'$ (`restrictedClusters`) coincide.
-There are no such labellings when the sizes differ.
+/-- The unlabelled maximum agreement subtree of the tree shapes $T_1, \dots, T_m$ of `Ts`,
+possibly of different sizes, has at least $k$ leaves. With $N$ the largest size of a tree shape
+of `Ts` (`maxSize`), there are injective labellings $\phi_i$ of the leaves of $T_i$ by
+$\{0, \dots, N - 1\}$ and a set $X'$ of at least $k$ labels, each the label of a leaf in every
+$T_i$, on which the labelled trees agree: their clusters restricted to $X'$ coincide, where the
+restriction of a set $H$ of clusters to $X'$ is the set of the nonempty sets $C \cap X'$ for
+$C \in H$ (`MaximumAgreementSubtreeThreeTrees.restrict`), the cluster system of the
+restriction $T_i|_{X'}$.
 
 Source: M. Lafond, N. El-Mabrouk, K. T. Huber and V. Moulton, "The complexity of comparing
 multiply-labelled trees by extending phylogenetic-tree metrics", *Theoretical Computer Science*
 760 (2019), 15–34, https://doi.org/10.1016/j.tcs.2018.08.006; numbering as in arXiv:1803.05866,
 Section 6. -/
-def UnlabelledMASTGE (T₁ T₂ T₃ : Shape) (k : ℕ) : Prop :=
-  ∃ (φ₁ : T₁.Labelling T₁.size) (φ₂ : T₂.Labelling T₁.size) (φ₃ : T₃.Labelling T₁.size)
-    (X : Finset (Fin T₁.size)), k ≤ X.card ∧
-    T₁.restrictedClusters φ₁ X = T₂.restrictedClusters φ₂ X ∧
-    T₂.restrictedClusters φ₂ X = T₃.restrictedClusters φ₃ X
+def UnlabelledMASTGE (Ts : List Shape) (k : ℕ) : Prop :=
+  ∃ (φ : ∀ i : Fin Ts.length, ↥(Ts.get i).leaves ↪ Fin (maxSize Ts))
+    (X : Finset (Fin (maxSize Ts))),
+    k ≤ X.card ∧ (∀ i, X ⊆ Finset.univ.image (φ i)) ∧
+    ∀ i j, restrict ((Ts.get i).clusters (φ i)) X = restrict ((Ts.get j).clusters (φ j)) X
 
 end Shape
 
@@ -397,7 +413,7 @@ open Classical in
 problem that accepts a bitstring exactly when it decodes to a quadruple $(T_1, T_2, T_3, k)$ of
 well-formed tree shapes of the same size, of any degree, and a natural number $k$ such that
 their unlabelled maximum agreement subtree has at least $k$ leaves
-(`Shape.UnlabelledMASTGE`). Other bitstrings are rejected.
+(`Shape.UnlabelledMASTGE [T₁, T₂, T₃] k`). Other bitstrings are rejected.
 
 Source: M. Lafond, N. El-Mabrouk, K. T. Huber and V. Moulton, "The complexity of comparing
 multiply-labelled trees by extending phylogenetic-tree metrics", *Theoretical Computer Science*
@@ -406,7 +422,41 @@ Section 6.1. -/
 noncomputable def unlabelledMASTDec : DecisionProblem := fun x =>
   match bitDecode (α := Shape × Shape × Shape × ℕ) x with
   | some (T₁, T₂, T₃, k) => decide (T₁.WellFormed ∧ T₂.WellFormed ∧ T₃.WellFormed ∧
-      T₁.size = T₂.size ∧ T₂.size = T₃.size ∧ Shape.UnlabelledMASTGE T₁ T₂ T₃ k)
+      T₁.size = T₂.size ∧ T₂.size = T₃.size ∧ Shape.UnlabelledMASTGE [T₁, T₂, T₃] k)
+  | none => false
+
+open Classical in
+/-- **The extended Robinson–Foulds distance problem parameterized by the distance.** The
+parameterized problem that accepts a bitstring and a parameter $k$ exactly when the bitstring
+decodes to a pair $(T_1, T_2)$ of well-formed tree shapes of the same size with
+$d^*_{RF}(T_1, T_2) \le k$ (`Shape.RFStarLE`). Other bitstrings are rejected.
+
+Source: M. Lafond, N. El-Mabrouk, K. T. Huber and V. Moulton, "The complexity of comparing
+multiply-labelled trees by extending phylogenetic-tree metrics", *Theoretical Computer Science*
+760 (2019), 15–34, https://doi.org/10.1016/j.tcs.2018.08.006; numbering as in arXiv:1803.05866,
+Section 5.3. -/
+noncomputable def rfStarParam : ParamProblem := fun x k =>
+  match bitDecode (α := Shape × Shape) x with
+  | some (T₁, T₂) => decide (T₁.WellFormed ∧ T₂.WellFormed ∧ T₁.size = T₂.size ∧
+      Shape.RFStarLE T₁ T₂ k)
+  | none => false
+
+open Classical in
+/-- **The unlabelled maximum agreement subtree problem for $m$ tree shapes parameterized by the
+maximum degree.** The parameterized problem that accepts a bitstring and a parameter $d$ exactly
+when the bitstring decodes to a pair $(Ts, k)$ of a list $Ts$ of $m$ well-formed tree shapes,
+possibly of different sizes, in which every node has at most $d$ children (`Shape.ChildrenLE`),
+and a natural number $k$, such that their unlabelled maximum agreement subtree has at least $k$
+leaves (`Shape.UnlabelledMASTGE`). Other bitstrings are rejected.
+
+Source: M. Lafond, N. El-Mabrouk, K. T. Huber and V. Moulton, "The complexity of comparing
+multiply-labelled trees by extending phylogenetic-tree metrics", *Theoretical Computer Science*
+760 (2019), 15–34, https://doi.org/10.1016/j.tcs.2018.08.006; numbering as in arXiv:1803.05866,
+Section 6.2. -/
+noncomputable def unlabelledMASTParam (m : ℕ) : ParamProblem := fun x d =>
+  match bitDecode (α := List Shape × ℕ) x with
+  | some (Ts, k) => decide (Ts.length = m ∧ (∀ t ∈ Ts, t.WellFormed ∧ t.ChildrenLE d) ∧
+      Shape.UnlabelledMASTGE Ts k)
   | none => false
 
 /-! ### Statements -/
@@ -586,5 +636,35 @@ multiply-labelled trees by extending phylogenetic-tree metrics", *Theoretical Co
 Theorem 6.1 (by reduction from Restricted 3D-Matching). -/
 public theorem_wanted polyManyOneRed_satDec_unlabelledMASTDec :
     Cslib.Complexity.PolyManyOneRed Cslib.CookLevin.satDec unlabelledMASTDec
+
+/-- **The extended Robinson–Foulds distance is fixed-parameter tractable in the distance**
+(Theorem 5.9). The parameterized problem `rfStarParam` is fixed-parameter tractable (`FPT`).
+Moreover, there is a polynomial-time computable `A` (`IsPolyTime`) with
+`rfStarParam x k = A (x, 1^((2k + 1)^k))` for every bitstring `x` and every `k`, where
+`1^((2k + 1)^k)` is the list of $(2k + 1)^k$ entries `true`: the problem is decided in time
+polynomial in the input length and in $(2k + 1)^k = 2^{k \log_2 (2k + 1)}$. The first part follows
+from the second. The cubic dependence on the number of leaves in the source's bound
+$O(2^{k \log (2k + 1)} n^3)$, which counts the steps of a random-access machine, is not stated.
+
+Source: M. Lafond, N. El-Mabrouk, K. T. Huber and V. Moulton, "The complexity of comparing
+multiply-labelled trees by extending phylogenetic-tree metrics", *Theoretical Computer Science*
+760 (2019), 15–34, https://doi.org/10.1016/j.tcs.2018.08.006; numbering as in arXiv:1803.05866,
+Section 5.3 and Theorem 5.9. -/
+public theorem_wanted rfStarParam_fpt :
+    FPT rfStarParam ∧
+      ∃ A : List Bool × List Bool → Bool, MetaMathlibExt.ComplexityTheory.IsPolyTime A ∧
+        ∀ x k, rfStarParam x k = A (x, List.replicate ((2 * k + 1) ^ k) true)
+
+/-- **The unlabelled maximum agreement subtree of a fixed number of tree shapes is
+fixed-parameter tractable in the maximum degree** (Theorem 6.3). For every number $m$ of tree
+shapes, the parameterized problem `unlabelledMASTParam m`, whose parameter bounds the number of
+children of every node, is fixed-parameter tractable (`FPT`). The source's explicit running time
+$O((2n)^m \cdot d^3 \cdot 2^{d \log d \cdot (m + 1/2)})$ is not stated.
+
+Source: M. Lafond, N. El-Mabrouk, K. T. Huber and V. Moulton, "The complexity of comparing
+multiply-labelled trees by extending phylogenetic-tree metrics", *Theoretical Computer Science*
+760 (2019), 15–34, https://doi.org/10.1016/j.tcs.2018.08.006; numbering as in arXiv:1803.05866,
+Section 6.2 and Theorem 6.3. -/
+public theorem_wanted unlabelledMASTParam_fpt (m : ℕ) : FPT (unlabelledMASTParam m)
 
 end WantedExt.Biology.ComputationalBiology.ExtendedTreeMetricsWanted
