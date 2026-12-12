@@ -32,4 +32,4 @@ Formalize the reduction to counting irreducible compositions $F(X^k)$ and the en
 
 ## Sources
 
-- T. Garefalakis’s count, as presented by Lucas Reis, [*The action of GL₂(𝔽q) on irreducible polynomials over 𝔽q, revisited*](https://doi.org/10.1016/j.jpaa.2017.06.008), *Journal of Pure and Applied Algebra* 222 (2018), 1087–1094, §3.1, Theorem 3.2 and the preceding paragraph, p. 1092. Reis attributes this formula to [3, Theorem 4].
+- T. Garefalakis’s count, as presented by Lucas Reis, [*The action of GL₂(𝔽q) on irreducible polynomials over 𝔽q, revisited*](https://doi.org/10.1016/j.jpaa.2017.06.008), *Journal of Pure and Applied Algebra* 222 (2018), 1087–1094, §3.1, Theorem 3.2 and the preceding paragraph, p. 1092; read as [arXiv:1608.03915v2](https://arxiv.org/abs/1608.03915v2), §3.1 (beginning on p. 5), Theorem 4, p. 6. Reis attributes this formula to [3, Theorem 4].

@@ -11,4 +11,4 @@ Multiplication of the indeterminate by $a\in\mathbb F_q^\times$ acts by $f(X)\ma
 
 ## Sources
 
-- Lucas Reis, [*The action of GL₂(𝔽q) on irreducible polynomials over 𝔽q, revisited*](https://doi.org/10.1016/j.jpaa.2017.06.008), *Journal of Pure and Applied Algebra* 222 (2018), 1087–1094, §3.1, Theorems 3.1–3.2, p. 1092. Theorem 3.2 presents the enumeration of T. Garefalakis.
+- Lucas Reis, [*The action of GL₂(𝔽q) on irreducible polynomials over 𝔽q, revisited*](https://doi.org/10.1016/j.jpaa.2017.06.008), *Journal of Pure and Applied Algebra* 222 (2018), 1087–1094, §3.1, Theorems 3.1–3.2, p. 1092; read as [arXiv:1608.03915v2](https://arxiv.org/abs/1608.03915v2), §3.1 (beginning on p. 5), Theorems 3–4, p. 6. Theorem 3.2 presents the enumeration of T. Garefalakis.
