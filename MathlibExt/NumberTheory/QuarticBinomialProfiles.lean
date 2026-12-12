@@ -28,8 +28,8 @@ constant in the latter case an alternative pair of quadratics gives the factoriz
 
 ## References
 
-* K. Kedlaya, UC San Diego Math 204A, fall 2022, problem set 6, problem 4, p. 1,
-  <https://kskedlaya.org/math204a-fall22/ps6.pdf>.
+* K. Kedlaya, UC San Diego Math 204A, fall 2022, problem set 6, problem 4, p. 1.
+  The statement is proved here.
 -/
 
 namespace Polynomial
@@ -96,9 +96,9 @@ power, $2,2$ for a square that is not a fourth power, and $4$ for a nonsquare. F
 $p\equiv3\pmod4$ they are $1,1,2$ for a square and $2,2$ for a nonsquare. In all cases
 the polynomial is separable, so the displayed degrees count distinct factors.
 
-Source: posed as an exercise in K. Kedlaya, Math 204A, fall 2022, problem set 6, problem 4, p. 1,
-<https://kskedlaya.org/math204a-fall22/ps6.pdf>. This residue-polynomial formulation
-and its explicit table are derived here from the fourth-root splitting exercise. -/
+Source: posed as an exercise in K. Kedlaya, Math 204A, fall 2022, problem set 6, problem 4, p. 1.
+The statement is proved here. This residue-polynomial formulation and its explicit table are derived
+here. -/
 public theorem quartic_binomial_factor_degrees {p : ℕ} [Fact p.Prime] (hp : p ≠ 2)
     (a : ZMod p) (ha : a ≠ 0) :
     let f := (X^4-C a : (ZMod p)[X])
