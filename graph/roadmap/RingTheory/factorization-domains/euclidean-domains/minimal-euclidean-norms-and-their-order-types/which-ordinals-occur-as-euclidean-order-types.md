@@ -16,6 +16,7 @@ The type being classified is the image of the **least** Euclidean norm, or equiv
 - [Well-founded induction](../../../../Order/ordered-sets/well-founded-induction.md)
 - [Field](../../../../Algebra/rings-and-fields/field.md)
 - [Multivariate polynomials and their coefficients](../../../../Algebra/polynomials/multivariate-polynomials-and-their-coefficients/README.md), for the rings formed by adjoining independent polynomial variables in §4.
+- Conidis–Nielsen–Tombs, §4 after (4.2) (v2, p. 4): a polynomial ring over a field, in any set of variables, is a unique factorization domain, which makes (4.2) independent of the choice and order of the prime factors.
 - [Irreducible elements in a monoid](../../../../Algebra/divisibility-and-gcd/irreducible-elements.md), for the irreducible factors in the norm construction.
 - [Prime elements in a commutative monoid with zero](../../../../Algebra/divisibility-and-gcd/prime-elements.md), for the special prime factors in that construction.
 - [Localization preserves unique factorization of the multiplicative monoid](../../criteria-for-unique-factorization/localization-preserves-factorization.md), for localization at a multiplicative set; the constructed set of denominators consists of elements assigned value zero.
