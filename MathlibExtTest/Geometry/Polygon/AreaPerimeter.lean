@@ -30,8 +30,12 @@ example : clockwise.shoelaceArea = -1 := by
 example : square.cyclicPerimeter = 4 := by
   norm_num [Polygon.cyclicPerimeter, square, Fin.sum_univ_succ, finRotate_apply, Complex.dist_eq]
 
-example : (⟨fun j => (-2 : ℝ) • square j⟩ : Polygon ℂ 4).shoelaceArea = 4 * square.shoelaceArea := by
-  rw [Polygon.shoelaceArea_smul]; norm_num
+example : (⟨fun j => (-2 : ℝ) • square j⟩ : Polygon ℂ 4).shoelaceArea =
+    4 * square.shoelaceArea := by
+  rw [Polygon.shoelaceArea_smul]
+  norm_num
 
-example : (⟨fun j => (-2 : ℝ) • square j⟩ : Polygon ℂ 4).cyclicPerimeter = 2 * square.cyclicPerimeter := by
-  rw [Polygon.cyclicPerimeter_smul]; norm_num
+example : (⟨fun j => (-2 : ℝ) • square j⟩ : Polygon ℂ 4).cyclicPerimeter =
+    2 * square.cyclicPerimeter := by
+  rw [Polygon.cyclicPerimeter_smul]
+  norm_num

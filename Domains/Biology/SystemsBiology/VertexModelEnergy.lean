@@ -197,7 +197,7 @@ theorem isMinOn_preferredEnergy_of_targets {n v : ℕ} (M : Mesh n v) (m : Fin n
     (hP : ∀ i, (m i).perimeterModulus ≠ 0 → (M.cellPolygon r i).cyclicPerimeter = p₀ i) :
     IsMinOn (M.preferredEnergy m p₀) Set.univ r := by
   have hz := (M.preferredEnergy_eq_zero_iff m p₀ r).2 fun i => ⟨hA i, or_iff_not_imp_left.2 (hP i)⟩
-  exact isMinOn_univ_iff.2 fun x => hz ▸ M.preferredEnergy_nonneg m p₀ x
+  exact isMinOn_univ_iff.2 fun x => by rw [hz]; exact M.preferredEnergy_nonneg m p₀ x
 
 /-- When each distinct junction occurs exactly twice among the cell sides, and the tension on
 every side of cell `i` is $-Γ_iP_i^0$, the vertex energy equals the preferred energy minus
@@ -238,7 +238,8 @@ https://doi.org/10.1371/journal.pcbi.1005569. -/
 def IsOverdamped {n v : ℕ} (M : Mesh n v) (m : Fin n → Material)
     (tension : Sym2 (Fin v) → ℝ) (γ : ℝ) (r : ℝ → Fin v → ℂ) : Prop :=
   0 < γ ∧ ∀ t u, ∃ velocity : ℂ, HasDerivAt (fun s => r s u) velocity t ∧
-    HasGradientAt (fun z => M.energy m tension (Function.update (r t) u z)) (-(γ • velocity)) (r t u)
+    HasGradientAt (fun z => M.energy m tension (Function.update (r t) u z))
+      (-(γ • velocity)) (r t u)
 
 end Mesh
 
