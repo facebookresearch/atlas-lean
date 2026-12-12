@@ -4043,10 +4043,12 @@ def sync_output(base: str, paths: list[str], touched: frozenset[str], plan_of, a
     """How the wiki changes since *base*, the files of *paths* (see graph_file), compare with what a scoped run writes
     on the base's wiki, the Lean being the working tree's: "sync" when they are exactly that, file contents and
     executable bits, and else "other", with each file that differs and how: first each file the sync never writes (see
-    written_by_sync), such as the taxonomy, then why the run stops or fails, if it does, and last each file it may
-    write that differs from what the run leaves there, compared whatever comes before. *touched*, the files the working
+    written_by_sync), such as the taxonomy, then each folder the changes add that a placement names (see
+    added_folder_pages), then why the run stops or fails, if it does, and last each file it may write that differs
+    from what the run leaves there, compared whatever comes before. *touched*, the files the working
     tree changes (see changed_paths), tells a file the changes write from one they leave as it was. The run is made on
-    a copy of the base's wiki, its files taken from git, and gives each row it adds the article id of the working
+    a copy of the base's wiki, its files taken from git, with the folder page of each folder the changes add that a
+    placement names, as an editor makes a folder, and gives each row it adds the article id of the working
     tree's row for that page, when it is one and no other row has it, so that fresh ids compare equal, while a row the
     base has must keep every byte. It stops where the writer would, writing nothing: on a line of a links file that
     holds no JSON object, on an error that blocks its plan, or, when it has something to write and no row stops it
@@ -4067,6 +4069,15 @@ def sync_output(base: str, paths: list[str], touched: frozenset[str], plan_of, a
         modes = extract_tree(base, scratch, lambda path: written_by_sync(path) or path.startswith(f"{name}/links/"))
         for made in (vault / "roadmap", vault / "links", state.parent):
             made.mkdir(parents=True, exist_ok=True)
+        # The working tree's taxonomy may name a folder the changes add, which the base's wiki has not: the copy takes
+        # its folder page from the working tree, as an editor makes a folder, and the folder is a difference. A folder
+        # neither has, or one with no folder page the checkout tracks, still stops the run (missing_named_folders).
+        for page in added_folder_pages(vault / "roadmap"):
+            (vault / "roadmap" / page).parent.mkdir(parents=True, exist_ok=True)
+            (vault / "roadmap" / page).write_bytes((wiki.ROADMAP / page).read_bytes())
+            folder = PurePosixPath(page).parent
+            differences.append(f"{(wiki.ROADMAP / page).relative_to(wiki.ROOT).as_posix()}: the changes add the "
+                               f"folder {folder}, which a placement names: the sync makes no folder")
         done, problems = None, []
         with relocated(vault=vault, state=state):
             stops = malformed_rows()
@@ -4113,6 +4124,29 @@ def sync_output(base: str, paths: list[str], touched: frozenset[str], plan_of, a
             if expected != actual:
                 differences.append(f"{path}: " + compared(expected, actual, mine in written, path in touched))
     return ("other", differences) if differences else ("sync", [])
+
+
+def added_folder_pages(copy: Path) -> list[str]:
+    """The folder pages, by path from the roadmap, of the folders the working tree's taxonomy names (topic_folders) that
+    *copy*, the roadmap of a copy of the base's wiki, has no folder page for and the working tree has: a regular file
+    in its own folder, no link on the way, that the checkout tracks. A folder neither has, or one whose folder page
+    Git cannot be asked about, is none of them."""
+    taxonomy = json.loads(wiki.TAXONOMY.read_text(encoding="utf-8")) if wiki.TAXONOMY.is_file() else {}
+    pages = []
+    for (to, _), folder in sorted(wiki.topic_folders(taxonomy.get("placements") or {},
+                                                     taxonomy.get("subjects")).items()):
+        page = PurePosixPath(to, folder, "README.md")
+        if page.is_absolute() or any(part in ("", ".", "..") for part in page.parts):
+            continue
+        theirs = wiki.ROADMAP / page
+        if os.path.lexists(copy / page) or not theirs.is_file() or os.path.realpath(theirs) != str(theirs):
+            continue
+        try:
+            if git("ls-files", "--", theirs.relative_to(wiki.ROOT).as_posix()).strip():
+                pages.append(page.as_posix())
+        except GitError:
+            continue
+    return pages
 
 
 def compared(expected: tuple | None, actual: tuple | None, written: bool, changed: bool) -> str:

@@ -38,7 +38,9 @@ $\Phi_c(n)$ is defined exactly when program $c$ halts on input $n$, and the rela
 $\Phi_c(n) = m$ between $c$, $n$ and $m$ is decidable.
 
 Source: Blum, "A machine-independent theory of the complexity of recursive functions",
-*Journal of the ACM* 14 (1967), 322–336, Definition 1. -/
+*Journal of the ACM* 14 (1967), 322–336, Definition 1.
+The cost structure and its two conditions are defined
+here for the chosen program encoding. -/
 structure BlumMeasure where
   /-- The cost of running program `c` on input `n`: defined exactly when the program halts. -/
   cost : Nat.Partrec.Code → ℕ →. ℕ
@@ -57,17 +59,23 @@ $t(n)$ for all but finitely many inputs $n$.
 The bound is not required at every input: Blum's classes are defined up to finite exceptions,
 and the finite exceptions are essential to the gap and union theorems (a program may be slow on
 finitely many inputs without leaving the class).
+Here the bound is eventual: changing it on finitely many inputs does not affect this condition.
 
 Source: Blum, "A machine-independent theory of the complexity of recursive functions",
-*Journal of the ACM* 14 (1967), 322–336, Definition 2. -/
+*Journal of the ACM* 14 (1967), 322–336, Definition 2.
+The partial-function class with an eventual cost
+bound is defined here. -/
 def BlumClass (Φ : BlumMeasure) (t : ℕ → ℕ) (f : ℕ →. ℕ) : Prop :=
   ∃ c : Nat.Partrec.Code, c.eval = f ∧
     ∀ᶠ n in Filter.atTop, ∃ m, m ≤ t n ∧ Φ.cost c n = Part.some m
 
 /-- **Blum classes are monotone in the bound**: if `t` is eventually
 dominated by `t'`, every function in the `t`-class is in the `t'`-class.
+
 Source: Blum, "A machine-independent theory of the complexity of recursive functions",
-*Journal of the ACM* 14 (1967), 322–336, Definition 2. -/
+*Journal of the ACM* 14 (1967), 322–336, Definition 2.
+Monotonicity under eventual domination is proved
+here. -/
 theorem BlumClass.mono {Φ : BlumMeasure} {t t' : ℕ → ℕ} {f : ℕ →. ℕ}
     (h : ∀ᶠ n in Filter.atTop, t n ≤ t' n) (hf : BlumClass Φ t f) :
     BlumClass Φ t' f := by
@@ -83,7 +91,9 @@ computes $f$ and a threshold $N$ such that for every input $n \ge N$ the cost $\
 defined and at most $t(n)$.
 
 Source: Blum, "A machine-independent theory of the complexity of recursive functions",
-*Journal of the ACM* 14 (1967), 322–336, Definition 2. -/
+*Journal of the ACM* 14 (1967), 322–336, Definition 2.
+The equivalence with the threshold formulation is
+proved here. -/
 theorem blumClass_iff (Φ : BlumMeasure) (t : ℕ → ℕ) (f : ℕ →. ℕ) :
     BlumClass Φ t f ↔
       ∃ c : Nat.Partrec.Code, c.eval = f ∧
