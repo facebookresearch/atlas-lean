@@ -42,7 +42,7 @@ Section 2.1.1, Equation (1), and Sections 3.2–3.3.3, doi:10.1093/bioinformatic
 public def_wanted sparseSankoff {B B' : Type*} {pairA : B → B → Prop} {hA : ℕ} {sA : List B}
     {pairB : B' → B' → Prop} {hB : ℕ} {sB : List B'} {𝕜 R : Type*}
     [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜]
-    [AddCommGroup R] [LinearOrder R] [IsOrderedAddMonoid R]
+    [AddCommGroup R] [LinearOrder R]
     (EA : Ensemble pairA hA sA 𝕜) (EB : Ensemble pairB hB sB 𝕜)
     (θ₁ θ₂ θ₃ : 𝕜) (score : ScoreModel R)
     (h₁ : θ₁ ∈ Ioc (0 : 𝕜) 1) (h₂ : θ₂ ∈ Ioc (0 : 𝕜) 1)
@@ -67,7 +67,7 @@ public theorem_wanted sparseSankoff_correct_and_quadratic {B B' : Type*}
     {pairA : B → B → Prop} {hA : ℕ} {sA : List B}
     {pairB : B' → B' → Prop} {hB : ℕ} {sB : List B'} {𝕜 R : Type*}
     [Field 𝕜] [LinearOrder 𝕜] [IsStrictOrderedRing 𝕜]
-    [AddCommGroup R] [LinearOrder R] [IsOrderedAddMonoid R]
+    [AddCommGroup R] [LinearOrder R]
     (EA : Ensemble pairA hA sA 𝕜) (EB : Ensemble pairB hB sB 𝕜)
     (θ₁ θ₂ θ₃ : 𝕜) (score : ScoreModel R)
     (h₁ : θ₁ ∈ Ioc (0 : 𝕜) 1) (h₂ : θ₂ ∈ Ioc (0 : 𝕜) 1)

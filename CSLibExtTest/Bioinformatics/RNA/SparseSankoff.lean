@@ -619,22 +619,38 @@ def bottomTables : RecurrenceTables ℤ where
   insertA _ _ _ := ⊥
   insertB _ _ _ := ⊥
 
+-- With `θ₂ < θ₃`, position `5` is represented through (C2), but the pair ending there fails (C3).
+example : EA.IsRepresented (1 / 4) (1 / 8) (1 / 4) (0, 6) 5 := by decide +kernel
+example : ¬ IsInternalPairCase EA (1 / 4) (1 / 4) (0, 6) (1, 5) 5 := by
+  decide +kernel
+
 example (a b : ℕ × ℕ) :
     bottomTables.insertA a b 0 = ⊥ ∧ bottomTables.insertB a b 0 = ⊥ := by
   simp [bottomTables]
 
+example (tables : RecurrenceTables ℤ)
+    (h : SatisfiesRecurrence EA EB (1 / 4) (1 / 8) (1 / 4) zeroScore tables) :
+    tables.insertA (0, 6) (0, 5) 0 = ⊥ ∧ tables.insertB (0, 6) (0, 5) 0 = ⊥ :=
+  h.1 (0, 6) (by decide +kernel) (0, 5) (by decide +kernel)
+
 example (a b : ℕ × ℕ) :
-    wholeLoopDeleteValue EA 2 2 2 zeroScore bottomTables a b 0 = ⊥ ∧
-      wholeLoopInsertValue EB 2 2 2 zeroScore bottomTables a b 0 = ⊥ := by
+    wholeLoopDeleteValue EA (1 / 4) (1 / 8) (1 / 4) zeroScore bottomTables a b 0 = ⊥ ∧
+      wholeLoopInsertValue EB (1 / 4) (1 / 8) (1 / 4) zeroScore bottomTables a b 0 = ⊥ := by
   simp [wholeLoopDeleteValue, wholeLoopInsertValue, predecessor, bottomTables, zeroScore]
 
-example (a b : ℕ × ℕ) :
-    recurrenceLoopTable EA EB 2 2 2 zeroScore bottomTables a b 0 0 = 0 := by
-  simp [recurrenceLoopTable, sparseLoopTable, loopTable]
+example :
+    recurrenceLoopTable EA EB (1 / 4) (1 / 2) (1 / 4) zeroScore bottomTables
+      (0, 6) (0, 5) 5 4 =
+    sparseLoopTable EA EB (1 / 4) (1 / 2) (1 / 4) zeroScore.baseSimilarity zeroScore.gap
+      (pairMatchScore zeroScore bottomTables) (0, 6) (0, 5) 5 4 := rfl
+
+/-- A large score for matching the two external candidate pairs. -/
+def externalPairScore (a b : ℕ × ℕ) : ℤ :=
+  if a = (0, 6) ∧ b = (0, 5) then 100 else 0
 
 example :
-    externalLoopTable EA EB 2 lightweightScore.baseSimilarity lightweightScore.gap
-      (pairMatchScore lightweightScore bottomTables) 1 1 = 2 := by
+    externalLoopTable EA EB (1 / 4) lightweightScore.baseSimilarity lightweightScore.gap
+      externalPairScore sA.length sB.length = 100 := by
   decide +kernel
 
 /-- The concrete structure-alignment result. -/
@@ -649,7 +665,7 @@ def emptyResult : Result where
   structureB := ∅
   alignment := ∅
 
-example : IsBestSparse EA EB 2 2 2 zeroScore emptyResult := by
+example : IsBestSparse EA EB 0 0 0 zeroScore emptyResult := by
   constructor
   · constructor
     · exact ⟨⟨by simp [emptyResult], by simp [emptyResult], by simp [emptyResult],
