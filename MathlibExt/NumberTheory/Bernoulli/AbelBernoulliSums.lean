@@ -504,21 +504,9 @@ theorem abel_bernoulli_sum :
           (((_root_.bernoulli i * Nat.choose (n - l) i : ℚ)) : ℂ) * (w0 - (l : ℂ)) ^ (n - l - i) := by
     intro l hl
     have hln : l ≤ n := by have := Finset.mem_range.mp hl; omega
-    have hext : (∑ i ∈ Finset.range (n - l + 1),
-          (((_root_.bernoulli i * Nat.choose (n - l) i : ℚ)) : ℂ) * (w0 - (l : ℂ)) ^ (n - l - i))
-        = ∑ i ∈ Finset.range (n + 1),
-          (((_root_.bernoulli i * Nat.choose (n - l) i : ℚ)) : ℂ) * (w0 - (l : ℂ)) ^ (n - l - i) := by
-      apply Finset.sum_subset
-      · intro i hi
-        have h2 := Finset.mem_range.mp hi
-        exact Finset.mem_range.mpr (by omega)
-      · intro i hi hni
-        have h1 : n - l < i := by
-          have h2 : ¬ i < n - l + 1 := fun h => hni (Finset.mem_range.mpr h)
-          omega
-        have hC : Nat.choose (n - l) i = 0 := Nat.choose_eq_zero_of_lt h1
-        simp [hC]
-    rw [bernoulli_eval_eq, hext, Finset.mul_sum]
+    -- the terms with `n - l < i` vanish, so the sum extends from `range (n - l + 1)`
+    rw [bernoulli_eval_eq, ← Finset.eventually_constant_sum (N := n - l + 1) (n := n + 1)
+      (fun i hi => by simp [Nat.choose_eq_zero_of_lt hi]) (by omega), Finset.mul_sum]
     apply Finset.sum_congr rfl
     intro i _
     ring
@@ -539,24 +527,10 @@ theorem abel_bernoulli_sum :
           ((Nat.choose (n - i) l : ℂ) * abelCoeff x l * (w0 - (l : ℂ)) ^ (n - i - l)) := by
     intro i hi
     have hin : i ≤ n := by have := Finset.mem_range.mp hi; omega
-    have hextR : (∑ l ∈ Finset.range (n - i + 1),
-          (((_root_.bernoulli i * Nat.choose n i : ℚ)) : ℂ) *
-            ((Nat.choose (n - i) l : ℂ) * abelCoeff x l * (w0 - (l : ℂ)) ^ (n - i - l)))
-        = ∑ l ∈ Finset.range (n + 1),
-          (((_root_.bernoulli i * Nat.choose n i : ℚ)) : ℂ) *
-            ((Nat.choose (n - i) l : ℂ) * abelCoeff x l * (w0 - (l : ℂ)) ^ (n - i - l)) := by
-      apply Finset.sum_subset
-      · intro l hl
-        have h2 := Finset.mem_range.mp hl
-        exact Finset.mem_range.mpr (by omega)
-      · intro l hl hnl
-        have h1 : n - i < l := by
-          have h2 : ¬ l < n - i + 1 := fun h => hnl (Finset.mem_range.mpr h)
-          omega
-        have hC : Nat.choose (n - i) l = 0 := Nat.choose_eq_zero_of_lt h1
-        simp [hC]
     have hxc : (w0 + x) ^ (n - i) = (x + w0) ^ (n - i) := by rw [add_comm]
-    rw [hxc, habel i hin, Finset.mul_sum, hextR]
+    -- the terms with `n - i < l` vanish, so the sum extends from `range (n - i + 1)`
+    rw [hxc, habel i hin, Finset.mul_sum, Finset.eventually_constant_sum (N := n - i + 1)
+      (n := n + 1) (fun l hl => by simp [Nat.choose_eq_zero_of_lt hl]) (by omega)]
   have hRHS : Polynomial.eval₂ (algebraMap ℚ ℂ) (w0 + x) (Polynomial.bernoulli n)
       = ∑ l ∈ Finset.range (n + 1), ∑ i ∈ Finset.range (n + 1),
         (((_root_.bernoulli i * Nat.choose n i : ℚ)) : ℂ) *

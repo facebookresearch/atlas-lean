@@ -201,6 +201,14 @@ private theorem ceil_sum (k : ℕ) (α : Fin k → ℝ)
   rw [eR, eZ] at hN
   omega
 
+/-- Over a nonempty finset `s`, the total ceiling excess `∑ i ∈ s, (⌈x i⌉ - x i)` is strictly
+less than `s.card`, since each term is less than `1`. -/
+private theorem sum_ceil_sub_lt_card {ι : Type*} (s : Finset ι) (hs : s.Nonempty) (x : ι → ℝ) :
+    ∑ i ∈ s, (((⌈x i⌉ : ℤ) : ℝ) - x i) < (s.card : ℝ) := by
+  calc ∑ i ∈ s, (((⌈x i⌉ : ℤ) : ℝ) - x i) < ∑ _i ∈ s, (1 : ℝ) :=
+        Finset.sum_lt_sum_of_nonempty hs fun i _ => by linarith [Int.ceil_lt_add_one (x i)]
+    _ = s.card := by simp
+
 -- The densities sum to 1 (squeeze with Archimedean).
 private theorem sum_alpha (k : ℕ) (α : Fin k → ℝ)
     (hαpos : ∀ i, 0 < α i) (hαlt : ∀ i, α i < 1)
@@ -222,21 +230,9 @@ private theorem sum_alpha (k : ℕ) (α : Fin k → ℝ)
     rw [hcast, hmul]
     constructor
     · exact Finset.sum_le_sum (fun i _ => Int.le_ceil _)
-    · have hlt : ∑ i : Fin k, ((⌈(M : ℝ) * α i⌉ : ℤ) : ℝ) <
-          ∑ i : Fin k, ((M : ℝ) * α i + 1) := by
-        apply Finset.sum_lt_sum
-        · intro i _
-          have h := Int.ceil_lt_add_one ((M : ℝ) * α i)
-          linarith
-        · have hne : Nonempty (Fin k) := ⟨⟨0, by omega⟩⟩
-          obtain ⟨i₀⟩ := hne
-          exact ⟨i₀, Finset.mem_univ i₀, by
-            have h := Int.ceil_lt_add_one ((M : ℝ) * α i₀)
-            linarith⟩
-      have heq : (∑ i : Fin k, ((M : ℝ) * α i + 1)) = (∑ i : Fin k, (M : ℝ) * α i) + (k : ℝ) := by
-        rw [Finset.sum_add_distrib]
-        congr 1
-        simp
+    · have hlt := sum_ceil_sub_lt_card Finset.univ ⟨⟨0, by omega⟩, Finset.mem_univ _⟩
+        (fun i : Fin k => (M : ℝ) * α i)
+      rw [Finset.sum_sub_distrib, Finset.card_univ, Fintype.card_fin] at hlt
       linarith
   by_contra hne
   rcases lt_or_gt_of_ne hne with hlt | hgt
@@ -327,26 +323,11 @@ private theorem fract_ne_zero (k : ℕ) (α : Fin k → ℝ)
     linarith [htsum, hti]
   have hlt : ∑ j ∈ Finset.univ.erase i,
       (((⌈(M : ℝ) * α j⌉ : ℤ) : ℝ) - (M : ℝ) * α j) < (k : ℝ) - 1 := by
-    have hle1 : ∑ j ∈ Finset.univ.erase i,
-        (((⌈(M : ℝ) * α j⌉ : ℤ) : ℝ) - (M : ℝ) * α j) <
-        ∑ j ∈ Finset.univ.erase i, (1 : ℝ) := by
-      apply Finset.sum_lt_sum
-      · intro j _
-        have h := Int.ceil_lt_add_one ((M : ℝ) * α j)
-        linarith
-      · have hcard : 1 ≤ (Finset.univ.erase i).card := by
-          rw [Finset.card_erase_of_mem (Finset.mem_univ i), Finset.card_univ,
-            Fintype.card_fin]
-          omega
-        obtain ⟨j0, hj0⟩ := Finset.card_pos.mp (by omega : 0 < (Finset.univ.erase i).card)
-        exact ⟨j0, hj0, by
-          have h := Int.ceil_lt_add_one ((M : ℝ) * α j0)
-          linarith⟩
-    have heq1 : (∑ j ∈ Finset.univ.erase i, (1 : ℝ)) = (k : ℝ) - 1 := by
-      rw [Finset.sum_const, Finset.card_erase_of_mem (Finset.mem_univ i),
-        Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, mul_one,
-        Nat.cast_sub (by omega : 1 ≤ k), Nat.cast_one]
-    linarith
+    have hcard : (Finset.univ.erase i).card = k - 1 := by
+      rw [Finset.card_erase_of_mem (Finset.mem_univ i), Finset.card_univ, Fintype.card_fin]
+    have hle1 := sum_ceil_sub_lt_card (Finset.univ.erase i)
+      (Finset.card_pos.mp (by omega)) (fun j => (M : ℝ) * α j)
+    rwa [hcard, Nat.cast_sub (by omega : 1 ≤ k), Nat.cast_one] at hle1
   linarith [hrest, hlt]
 
 -- Ceil from floor for non-integers.
