@@ -1,0 +1,16 @@
+# Heights and Mahler measure
+
+Absolute heights of algebraic numbers, Mahler measure, Lehmer's problem, Dobrowolski bounds, Schinzel–Zassenhaus, house and trace problems.
+
+- [Absolute height and Mahler measure](absolute-height-and-mahler-measure/README.md)
+- [Asymptotic Dobrowolski constant](asymptotic-dobrowolski-constant/README.md)
+- [Cyclotomic integers of small house](cyclotomic-integers-of-small-house/README.md)
+- [Lehmer's Mahler measure problem](lehmer-s-mahler-measure-problem/README.md)
+- [Multivariable Mahler measure](multivariable-mahler-measure/README.md)
+- [Pisot numbers](pisot-numbers/README.md)
+- [Schur–Siegel–Smyth trace problem](schur-siegel-smyth-trace-problem/README.md)
+- [Bounds on the Zhang–Zagier essential minimum](bounds-on-the-zhang-zagier-essential-minimum/README.md)
+- [Zhang–Zagier height](zhang-zagier-height/README.md)
+- [Dimitrov's lower bound for the house of an algebraic integer](dimitrov.md)
+- [ℓ²-height of a point of projective space](l2-height-of-projective-points.md)
+- [Logarithmic height under extension of number fields](log-height-algebra-map.md)

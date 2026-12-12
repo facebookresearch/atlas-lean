@@ -26,7 +26,8 @@ namespace MathlibExt.GraphTheory.BipartiteMinDegreeTuranErdosProblem147Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #147, https://www.erdosproblems.com/147 (status
-DISPROVED (LEAN)). UnsolvedMath record UM-30006741 (`EP-147`), dataset ulamai/UnsolvedMath v1.8.0.
+DISPROVED (LEAN)). UnsolvedMath record UM-30006741 (`EP-147`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `H` is a finite nonempty bipartite graph with `r ≥ 2` (for `r = 1` the exponent is undefined);
 `ex(n; H)` is Mathlib's `SimpleGraph.extremalNumber`, and `≫` is `=O` in the reverse direction.

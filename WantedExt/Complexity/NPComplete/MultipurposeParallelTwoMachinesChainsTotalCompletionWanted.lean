@@ -22,11 +22,9 @@ al. (1991)).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.MultipurposeParallelPrecedenceTotalCompletionWanted
-public import WantedExt.Complexity.NPComplete.MultipurposeParallelTwoMachinesChainsMakespanWanted
+public import CSLibExt.Complexity.NPComplete.MultipurposeParallelTwoMachinesChainsTotalCompletionDefs
 
 @[expose] public section
 
@@ -55,13 +53,13 @@ strong sense for every fixed `m > 1`. Brucker and Knust list `PMPM2|chains|ΣC_i
 NP-hard in the strong sense, citing Du et al.
 
 The machines, jobs, machine sets and chains are those of `PMPM2|chains|C_max`
-(`MultipurposeParallelTwoMachinesChainsMakespanWanted`, Brucker's multi-purpose machine model of
+(`MultipurposeParallelTwoMachinesChainsMakespanDefs`, Brucker's multi-purpose machine model of
 *Scheduling Algorithms*, Chapter 10): its instance (an MPM job-shop instance with `m = 2` in which
 every job is one operation `(pᵢ, μᵢ)`, its bound component being `K`, together with the
 precedence arcs, job `i` preceding job `k` when `k` is reachable from `i` along arcs) and its
 well-formedness (nonempty machine sets in `{1, 2}`, single-operation jobs of positive processing
 time, acyclic arcs naming jobs that form chains) are reused unchanged. The question is that of
-`PMPM|prec; pᵢ = 1|ΣCᵢ` (`MultipurposeParallelPrecedenceTotalCompletionWanted`), whose instance
+`PMPM|prec; pᵢ = 1|ΣCᵢ` (`MultipurposeParallelPrecedenceTotalCompletionDefs`), whose instance
 type is the same and whose feasibility predicate reads no unit-time condition (that restriction
 lives in its `WellFormed`): some MPM schedule
 (`MultiPurposeJobShopThreeJobs.IsMPMJobShopSchedule`) obeys the arcs and has total completion
@@ -74,30 +72,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-open Classical in
-/-- `PMPM2|chains|ΣC_i` as a decision problem over bitstrings. -/
-noncomputable def multipurposeParallelTwoMachinesChainsTotalCompletionDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := MultipurposeParallelTwoMachinesChainsMakespanInstance) x with
-  | some i =>
-    decide (WellFormed i ∧ MultipurposeParallelPrecedenceTotalCompletionFeasible i)
-  | none => false
+/-- **`PMPM2|chains|ΣC_i` belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted multipurposeParallelTwoMachinesChainsTotalCompletion_mem_NP :
+    multipurposeParallelTwoMachinesChainsTotalCompletionDec ∈ Cslib.Complexity.NP
 
-/-- **`PMPM2|chains|ΣC_i` is NP-complete.** Source: Du, Leung and Young (1991), via the case
-`μᵢ = {M₁, M₂}`; Brucker and Knust's classification; Brucker (2007), Chapter 10. -/
-public theorem_wanted multipurposeParallelTwoMachinesChainsTotalCompletion_npComplete :
-    multipurposeParallelTwoMachinesChainsTotalCompletionDec ∈
-        MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L multipurposeParallelTwoMachinesChainsTotalCompletionDec
+/-- **SAT reduces to `PMPM2|chains|ΣC_i`.** The reduction is polynomial-time and preserves the
+decision on every bit string.
+
+For the underlying NP-hardness result: Du, Leung and Young (1991), via the case `μᵢ = {M₁, M₂}`;
+Brucker and Knust's classification; Brucker (2007), Chapter 10. -/
+public theorem_wanted satDec_polyManyOneRed_multipurposeParallelTwoMachinesChainsTotalCompletion :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec multipurposeParallelTwoMachinesChainsTotalCompletionDec
 
 end MetaMathlibExt.Complexity.NPComplete.MultipurposeParallelTwoMachinesChainsTotalCompletion

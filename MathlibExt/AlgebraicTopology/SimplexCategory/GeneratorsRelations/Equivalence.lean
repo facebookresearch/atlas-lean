@@ -318,21 +318,8 @@ theorem exists_preimage {n m : ℕ}
     e₀ ≫ eqToHom h_Img_eq_mk
   let i' : SimplexCategory.mk k ⟶ SimplexCategory.mk m :=
     eqToHom h_mk_eq_Img ≫ i₀
-  have h_mid : eqToHom h_Img_eq_mk ≫ eqToHom h_mk_eq_Img = 𝟙 Img := by
-    rw [eqToHom_trans]
-    have : h_Img_eq_mk.trans h_mk_eq_Img = rfl := by
-      apply Subsingleton.elim
-    rw [this, eqToHom_refl]
   have h_e'i' : e' ≫ i' = θ := by
-    have h1 : e' ≫ i' = e₀ ≫ eqToHom h_Img_eq_mk ≫ eqToHom h_mk_eq_Img ≫ i₀ := by
-      simp [e', i']
-    have h2 : e₀ ≫ eqToHom h_Img_eq_mk ≫ eqToHom h_mk_eq_Img ≫ i₀ =
-        e₀ ≫ (eqToHom h_Img_eq_mk ≫ eqToHom h_mk_eq_Img) ≫ i₀ := by
-      simp only [Category.assoc]
-    have h3 : e₀ ≫ (eqToHom h_Img_eq_mk ≫ eqToHom h_mk_eq_Img) ≫ i₀ =
-        e₀ ≫ 𝟙 Img ≫ i₀ := by rw [h_mid]
-    have h4 : e₀ ≫ 𝟙 Img ≫ i₀ = e₀ ≫ i₀ := by simp
-    rw [h1, h2, h3, h4, h_fac]
+    simp [e', i', h_fac]
   have he₀ : Epi e₀ := inferInstance
   have hi₀ : Mono i₀ := inferInstance
   have he_iso : Epi (eqToHom h_Img_eq_mk) := inferInstance
@@ -386,6 +373,27 @@ end CanonicalFactorization
 section Faithfulness
 
 /--
+Epi–mono factorizations through a fixed object of `SimplexCategory` are unique: if
+`e₁ ≫ i₁ = e₂ ≫ i₂` with `e₁ e₂ : Δ ⟶ Δ'` epimorphisms and `i₁ i₂ : Δ' ⟶ Δ''`
+monomorphisms, then `e₁ = e₂` and `i₁ = i₂`.
+-/
+private theorem eq_of_epi_mono_factorization_eq {Δ Δ' Δ'' : SimplexCategory}
+    {e₁ e₂ : Δ ⟶ Δ'} [Epi e₁] [Epi e₂] {i₁ i₂ : Δ' ⟶ Δ''} [Mono i₁] [Mono i₂]
+    (h : e₁ ≫ i₁ = e₂ ≫ i₂) : e₁ = e₂ ∧ i₁ = i₂ := by
+  -- both pairs are strong epi–mono factorizations of `e₁ ≫ i₁`, hence images
+  let F₁ : StrongEpiMonoFactorisation (e₁ ≫ i₁) :=
+    { I := Δ', m := i₁, e := e₁, fac := rfl, e_strong_epi := strongEpi_of_epi e₁ }
+  let F₂ : StrongEpiMonoFactorisation (e₁ ≫ i₁) :=
+    { I := Δ', m := i₂, e := e₂, fac := h.symm, e_strong_epi := strongEpi_of_epi e₂ }
+  -- the comparison isomorphism between them is an automorphism of `Δ'`, hence the identity
+  have hid : (IsImage.isoExt F₁.toMonoIsImage F₂.toMonoIsImage).hom = 𝟙 Δ' :=
+    SimplexCategory.eq_id_of_isIso _
+  have he := IsImage.e_isoExt_hom F₁.toMonoIsImage F₂.toMonoIsImage
+  have hm := IsImage.isoExt_hom_m F₁.toMonoIsImage F₂.toMonoIsImage
+  rw [hid] at he hm
+  exact ⟨by simpa [F₁, F₂] using he, by simpa [F₁, F₂] using hm.symm⟩
+
+/--
 Canonical-endpoint injectivity of `toSimplexCategory.map` via the
 `P_σ`-`DeltaChain` factorisation and simplex image uniqueness.
 Both factors become epi/mono after `toSimplexCategory.map` via
@@ -434,134 +442,8 @@ theorem eq_of_toSimplexCategory_map_eq {n m : ℕ} {f g : mk n ⟶ mk m}
     have h_len := congrArg SimplexCategory.len h_mk_eq
     simpa using h_len
   subst hk_eq
-  have h_img2' : image θ = SimplexCategory.mk k₁ := h_img2
-  have h_img_eq : h_img1 = h_img2' := Subsingleton.elim _ _
-  -- also transport to `toSimplexCategory.obj (mk k₁)` to match `map` codomains
-  have h_obj_mk : toSimplexCategory.obj (mk k₁) = SimplexCategory.mk k₁ := rfl
-  have h_img1_obj : image θ = toSimplexCategory.obj (mk k₁) := by
-    rw [h_obj_mk.symm.symm]
-    -- `image θ = mk k₁ = obj (mk k₁)` needs proof irrelevance at boundary
-    calc image θ = SimplexCategory.mk k₁ := h_img1
-      _ = toSimplexCategory.obj (mk k₁) := h_obj_mk.symm
-  have h_img2'_obj : image θ = toSimplexCategory.obj (mk k₁) := by
-    calc image θ = SimplexCategory.mk k₁ := h_img2'
-      _ = toSimplexCategory.obj (mk k₁) := h_obj_mk.symm
-  have h_cancel1 :
-      eqToHom h_img1_obj.symm ≫ eqToHom h_img1_obj =
-        𝟙 (toSimplexCategory.obj (mk k₁)) := by
-    rw [eqToHom_trans]
-    have : h_img1_obj.symm.trans h_img1_obj = rfl := Subsingleton.elim _ _
-    rw [this, eqToHom_refl]
-  have h_cancel2 :
-      eqToHom h_img2'_obj.symm ≫ eqToHom h_img2'_obj =
-        𝟙 (toSimplexCategory.obj (mk k₁)) := by
-    rw [eqToHom_trans]
-    have : h_img2'_obj.symm.trans h_img2'_obj = rfl := Subsingleton.elim _ _
-    rw [this, eqToHom_refl]
-  have h_fac1' :
-      (toSimplexCategory.map e₁ ≫ eqToHom h_img1_obj.symm) ≫
-        (eqToHom h_img1_obj ≫ toSimplexCategory.map c₁.eval) = θ := by
-    calc (toSimplexCategory.map e₁ ≫ eqToHom h_img1_obj.symm) ≫
-          (eqToHom h_img1_obj ≫ toSimplexCategory.map c₁.eval)
-        = toSimplexCategory.map e₁ ≫
-            (eqToHom h_img1_obj.symm ≫
-              (eqToHom h_img1_obj ≫
-                toSimplexCategory.map c₁.eval)) := by
-          rw [Category.assoc]
-      _ = toSimplexCategory.map e₁ ≫
-            ((eqToHom h_img1_obj.symm ≫ eqToHom h_img1_obj) ≫
-              toSimplexCategory.map c₁.eval) := by
-          rw [← Category.assoc
-            (eqToHom h_img1_obj.symm) (eqToHom h_img1_obj) _]
-      _ = toSimplexCategory.map e₁ ≫
-            (𝟙 _ ≫ toSimplexCategory.map c₁.eval) := by
-          rw [h_cancel1]
-      _ = toSimplexCategory.map e₁ ≫ toSimplexCategory.map c₁.eval := by
-          rw [Category.id_comp]
-      _ = θ := h_fac1
-  have h_fac2' :
-      (toSimplexCategory.map e₂ ≫ eqToHom h_img2'_obj.symm) ≫
-        (eqToHom h_img2'_obj ≫ toSimplexCategory.map c₂.eval) = θ := by
-    calc (toSimplexCategory.map e₂ ≫ eqToHom h_img2'_obj.symm) ≫
-          (eqToHom h_img2'_obj ≫ toSimplexCategory.map c₂.eval)
-        = toSimplexCategory.map e₂ ≫
-            (eqToHom h_img2'_obj.symm ≫
-              (eqToHom h_img2'_obj ≫
-                toSimplexCategory.map c₂.eval)) := by
-          rw [Category.assoc]
-      _ = toSimplexCategory.map e₂ ≫
-            ((eqToHom h_img2'_obj.symm ≫ eqToHom h_img2'_obj) ≫
-              toSimplexCategory.map c₂.eval) := by
-          rw [← Category.assoc
-            (eqToHom h_img2'_obj.symm) (eqToHom h_img2'_obj) _]
-      _ = toSimplexCategory.map e₂ ≫
-            (𝟙 _ ≫ toSimplexCategory.map c₂.eval) := by
-          rw [h_cancel2]
-      _ = toSimplexCategory.map e₂ ≫ toSimplexCategory.map c₂.eval := by
-          rw [Category.id_comp]
-      _ = θ := h_fac2
-  have h_epi_e₁' : Epi (toSimplexCategory.map e₁ ≫ eqToHom h_img1_obj.symm) :=
-    epi_comp' h_epi1 inferInstance
-  have h_epi_e₂' : Epi (toSimplexCategory.map e₂ ≫ eqToHom h_img2'_obj.symm) :=
-    epi_comp' h_epi2 inferInstance
-  have h_mono_i₁' : Mono (eqToHom h_img1_obj ≫ toSimplexCategory.map c₁.eval) :=
-    mono_comp' inferInstance h_mono1
-  have h_mono_i₂' : Mono (eqToHom h_img2'_obj ≫ toSimplexCategory.map c₂.eval) :=
-    mono_comp' inferInstance h_mono2
-  have h_e'_eq :
-      toSimplexCategory.map e₁ ≫ eqToHom h_img1_obj.symm = factorThruImage θ :=
-    (@SimplexCategory.factorThruImage_eq _ _ _
-      (toSimplexCategory.map e₁ ≫ eqToHom h_img1_obj.symm)
-      h_epi_e₁'
-      (eqToHom h_img1_obj ≫ toSimplexCategory.map c₁.eval)
-      h_mono_i₁' h_fac1').symm
-  have h_e₂'_eq :
-      toSimplexCategory.map e₂ ≫ eqToHom h_img2'_obj.symm = factorThruImage θ :=
-    (@SimplexCategory.factorThruImage_eq _ _ _
-      (toSimplexCategory.map e₂ ≫ eqToHom h_img2'_obj.symm)
-      h_epi_e₂'
-      (eqToHom h_img2'_obj ≫ toSimplexCategory.map c₂.eval)
-      h_mono_i₂' h_fac2').symm
-  have h_i'_eq :
-      eqToHom h_img1_obj ≫ toSimplexCategory.map c₁.eval = image.ι θ :=
-    (@SimplexCategory.image_ι_eq _ _ _
-      (toSimplexCategory.map e₁ ≫ eqToHom h_img1_obj.symm)
-      h_epi_e₁'
-      (eqToHom h_img1_obj ≫ toSimplexCategory.map c₁.eval)
-      h_mono_i₁' h_fac1').symm
-  have h_i₂'_eq :
-      eqToHom h_img2'_obj ≫ toSimplexCategory.map c₂.eval = image.ι θ :=
-    (@SimplexCategory.image_ι_eq _ _ _
-      (toSimplexCategory.map e₂ ≫ eqToHom h_img2'_obj.symm)
-      h_epi_e₂'
-      (eqToHom h_img2'_obj ≫ toSimplexCategory.map c₂.eval)
-      h_mono_i₂' h_fac2').symm
-  have h_e12' : toSimplexCategory.map e₁ ≫ eqToHom h_img1_obj.symm =
-      toSimplexCategory.map e₂ ≫ eqToHom h_img2'_obj.symm :=
-    h_e'_eq.trans h_e₂'_eq.symm
-  have h_i12' : eqToHom h_img1_obj ≫ toSimplexCategory.map c₁.eval =
-      eqToHom h_img2'_obj ≫ toSimplexCategory.map c₂.eval :=
-    h_i'_eq.trans h_i₂'_eq.symm
-  -- proof-irrelevance for the transported image equalities
-  have h_img_obj_eq : h_img1_obj = h_img2'_obj := Subsingleton.elim _ _
-  have h_iso_symm_eq : eqToHom h_img1_obj.symm = eqToHom h_img2'_obj.symm := by
-    rw [h_img_obj_eq]
-  have h_iso_eq : eqToHom h_img1_obj = eqToHom h_img2'_obj := by
-    rw [h_img_obj_eq]
-  have h_map_e : toSimplexCategory.map e₁ = toSimplexCategory.map e₂ := by
-    have h_eq : toSimplexCategory.map e₁ ≫ eqToHom h_img1_obj.symm =
-        toSimplexCategory.map e₂ ≫ eqToHom h_img1_obj.symm := by
-      calc toSimplexCategory.map e₁ ≫ eqToHom h_img1_obj.symm
-          = toSimplexCategory.map e₂ ≫ eqToHom h_img2'_obj.symm := h_e12'
-        _ = toSimplexCategory.map e₂ ≫ eqToHom h_img1_obj.symm := by rw [h_iso_symm_eq]
-    exact (cancel_mono (eqToHom h_img1_obj.symm)).mp h_eq
-  have h_map_c : toSimplexCategory.map c₁.eval = toSimplexCategory.map c₂.eval := by
-    have h_eq : eqToHom h_img1_obj ≫ toSimplexCategory.map c₁.eval =
-        eqToHom h_img1_obj ≫ toSimplexCategory.map c₂.eval := by
-      calc eqToHom h_img1_obj ≫ toSimplexCategory.map c₁.eval
-          = eqToHom h_img2'_obj ≫ toSimplexCategory.map c₂.eval := h_i12'
-        _ = eqToHom h_img1_obj ≫ toSimplexCategory.map c₂.eval := by rw [h_iso_eq]
-    exact (cancel_epi (eqToHom h_img1_obj)).mp h_eq
+  -- the two epi–mono factorizations through `mk k₁` agree factorwise
+  obtain ⟨h_map_e, h_map_c⟩ := eq_of_epi_mono_factorization_eq (h_fac1.trans h_fac2.symm)
   have h_e_eq : e₁ = e₂ :=
     eq_of_toSimplexCategory_map_eq_of_P_sigma he₁ he₂ h_map_e
   have h_c_eq : c₁ = c₂ :=
