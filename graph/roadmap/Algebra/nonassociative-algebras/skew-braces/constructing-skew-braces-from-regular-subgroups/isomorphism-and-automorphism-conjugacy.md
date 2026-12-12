@@ -1,0 +1,36 @@
+# Brace laws on a fixed group up to isomorphism
+
+Keep the group $(A,\cdot)$ fixed. Consider all second group laws $\circ$ on that same set for which $(A,\cdot,\circ)$ is a skew left brace. Sending the law to the subgroup
+
+$$H_\circ=\{(\lambda_a,a):a\in A\},\qquad \lambda_a(b)=a^{-1}(a\circ b),$$
+
+is a bijection from these laws to the regular subgroups of $\operatorname{Hol}(A,\cdot)$. Here a pair $(f,a)$ acts by $x\mapsto a f(x)$, and regular means that for each $x$ just one subgroup element sends $x$ to the identity. This bijection is between actual laws and actual subgroups, before identifying any of them.
+
+For two laws $\circ$ and $\star$, an isomorphism of the braces must preserve both laws of each brace: it is an automorphism $\varphi$ of the fixed group satisfying $\varphi(a\circ b)=\varphi(a)\star\varphi(b)$ for all $a,b$. The braces are isomorphic if and only if their corresponding subgroups are conjugate by the embedded automorphism group. Explicitly, there must exist $\varphi\in\operatorname{Aut}(A,\cdot)$ such that
+
+$$H_\star=(\varphi,1)\,H_\circ\,(\varphi,1)^{-1}.$$
+
+Thus the isomorphism classes correspond to the orbits under this conjugation action.
+
+## Depends on
+
+- [Recovering the second group law from a regular subgroup](recovering-the-second-group-law.md), for the two constructions and the action defining regularity.
+- [Skew brace](../is-skew-brace.md), for the identity relating the two group operations.
+- [Automorphism group](../../../../GroupTheory/automorphisms/inner-automorphisms-and-characteristic-subgroups/automorphism-group.md), for relabelings preserving the fixed group law.
+- [Isomorphism of groups](../../../../GroupTheory/group-basics/homomorphisms-and-isomorphism-theorems/group-isomorphism.md), applied to both operations.
+- [Conjugate of a subgroup](../../../../GroupTheory/permutation-groups/finite-permutation-groups/intersections-of-conjugate-soluble-subgroups/conjugate-subgroup.md), inside the holomorph, using conjugators $(\varphi,1)$.
+
+## Proof depends on
+
+- [Recovering the second group law from a regular subgroup](recovering-the-second-group-law.md), for recovering the law from the unique pair over each element.
+- [Conjugation homomorphism from a group to its automorphism group](../../../../GroupTheory/automorphisms/inner-automorphisms-and-characteristic-subgroups/conjugation-homomorphism-to-the-automorphism-group.md), applied to the embedded automorphism in the holomorph.
+- [Semidirect product of groups](../../../../GroupTheory/extensions-and-cohomology/semidirect-products-and-split-extensions/semidirect-product.md), for computing conjugation in the pair coordinates.
+- Guarnieri–Vendramin, proof of Proposition 4.3 (v3, p. 10): an isomorphism $\varphi$ carries the graph pair $(\lambda_a,a)$ to $(\varphi\lambda_a\varphi^{-1},\varphi(a))$. In the reverse direction the unique pair above $\varphi(a)$ recovers the second product there.
+
+## Expansion
+
+Formalize Proposition 4.3 (arXiv:1511.03171v3, p. 10) in two stages: first the bijection for a fixed group, then the isomorphism criterion with the stated conjugators.
+
+## Sources
+
+- L. Guarnieri and L. Vendramin, [*Skew braces and the Yang–Baxter equation*](https://doi.org/10.1090/mcom/3161), *Mathematics of Computation* **86** (2017), no. 307, 2519–2534. Locators in the authors’ [arXiv:1511.03171v3](https://arxiv.org/pdf/1511.03171v3): Definitions 1.1–1.2, p. 3; Lemma 4.1 and Theorem 4.2, p. 9; Proposition 4.3 and its proof, p. 10.
