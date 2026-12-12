@@ -18,6 +18,7 @@ separate condition, that the relations too have a finite generating set.
 - [Nakayama's lemma for maps onto a finite module](../../local-rings/nakayama-surjectivity-criterion.md)
 - [Residue field of a local ring](../../local-rings/local-rings-and-residue-fields/residue-field-local-ring.md)
 - [Local Nakayama: vanishing over the residue field](local-nakayama.md)
+- [Faithful flatness along a local homomorphism](faithful-flatness-along-a-local-homomorphism/README.md)
 - [Lifting generators from the residue vector space](lifting-generators.md)
 - [The minimum number of generators over a local ring](generator-number.md)
 
