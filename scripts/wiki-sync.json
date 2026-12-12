@@ -2350,6 +2350,7 @@
 "AlgebraicTopology.diam_faceBarycenters_chain_le": "e26cddf0080eb392",
 "AlgebraicTopology.diam_faceBarycenters_chain_le_of_card_le": "497009cda0fee5a6",
 "AlgebraicTopology.diam_univ_subtype": "8700e9eae0c2e05c",
+"AlgebraicTopology.diskBoundaryQuotientSphere": "b115d1284f49aa8b",
 "AlgebraicTopology.dist_faceBarycenter_le": "d50128815f76288d",
 "AlgebraicTopology.excisionChainMapNatTrans": "0e7640b5edec4679",
 "AlgebraicTopology.excisionChainMapNatTrans_quasiIso": "29b69ae6ababe32b",
