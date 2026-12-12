@@ -20,4 +20,4 @@ Let $L \in \mathsf{P}$, witnessed by a deterministic polynomial-time decider $D$
 
 ## Sources
 
-- S. Arora and B. Barak, *Computational Complexity: A Modern Approach*, Cambridge University Press, 2009, Chapter 7, Section 7.1, Definition 7.4 (the random-string definition of BPP) and the paragraph after Remark 7.3 (a deterministic Turing machine is a special case of a probabilistic one, so BPP contains P).
+- S. Arora and B. Barak, *Computational Complexity: A Modern Approach*, Cambridge University Press, 2009; read in the authors' web draft of 2007-01-08, <https://theory.cs.princeton.edu/complexity/book.pdf>, whose Chapter 7, Section 7.1 numbering is used: Definition 7.4 (the random-string definition of BPP) and the paragraph after Remark 7.3 (a deterministic Turing machine is a special case of a probabilistic one, so BPP contains P).
