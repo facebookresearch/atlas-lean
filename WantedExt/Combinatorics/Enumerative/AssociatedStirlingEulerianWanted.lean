@@ -23,6 +23,7 @@ public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianCir
 public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianInvolutionExcedanceCycleSum
 public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianPermEGFCycleCountEq
 public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianRMinusAssociatedPermEGFEqExp
+public import MathlibExt.Combinatorics.Enumerative.ShortCycleExponential
 public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianFixedPointFreeInvolutionEGFQEqExp
 public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianExpEulerianEGFPrimitive
 public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianFirstPointsExcedanceCycleSumNegSucc
@@ -135,26 +136,6 @@ public theorem_wanted exp_circularRPlusPermEGF_eq {R : Type*} [CommRing R] [Alge
               (x * ∑ σ : Equiv.Perm (Fin i), x ^ excedanceCount i σ)) *
               PowerSeries.X ^ (i + 1)))
           (PowerSeries.exp R)
-
-/-- **Logarithm of the generating function of permutations with short cycles.** Let $R$ be a
-commutative $\mathbb{Q}$-algebra, $x \in R$ and $r \ge 2$ an integer, and work with formal power
-series in $u$ over $R$. For a permutation $\sigma$ write $e(\sigma)$ for its number of excedances
-(points $i$ with $\sigma(i) > i$). Let
-$C^{r-}(x,u) = \sum_{n=1}^{r} \sum_{\sigma} x^{e(\sigma)} u^n/n!$, the inner sum over the
-permutations of $n$ points that consist of a single cycle, and let
-$A^{r-}(x,u) = \sum_{n \ge 0} \sum_{\sigma} x^{e(\sigma)} u^n/n!$, the inner sum over the
-permutations of $n$ points all of whose cycles, fixed points included, have length at most $r$.
-Then $\exp C^{r-}(x,u) = A^{r-}(x,u)$, that is, $C^{r-}(x,u) = \ln A^{r-}(x,u)$.
-
-Source: Imboa-Navalona Manjaka Rakotoson and Fanja Rakotondrajao, *Associated
-Stirling Eulerian Numbers and Their q-Analogues*, Journal of Integer Sequences 28
-(2025), Article 25.5.7, Corollary 12 (`jis-2025-25.5.7-cor-12`). -/
-public theorem_wanted exp_circularRMinusPermEGF_eq_rMinusAssociatedPermEGF {R : Type*}
-    [CommRing R] [Algebra ℚ R] (x : R) (r : ℕ) (hr : 2 ≤ r) :
-    PowerSeries.subst
-        (permExcedanceCycleEGF (fun n σ => (0 < n ∧ ∀ i j, σ.SameCycle i j) ∧ n ≤ r) x 1)
-        (PowerSeries.exp R) =
-      permExcedanceCycleEGF (IsRMinusAssociatedCyclePerm r) x 1
 
 /-- **Generating function of permutations with cycle lengths at most $r$ and $k$ cycles.** Let
 $R$ be a commutative $\mathbb{Q}$-algebra, $x \in R$, and let $r, k$ be natural numbers with
