@@ -32,7 +32,8 @@ mutual
   a method body, or remove a cast when the object's class is a subtype of the target. All
   expression positions allow reduction; none of the computation rules require values.
 
-Sources: IPW (2001), §2.3, Fig. 3, and §2.4, footnote 2. -/
+Sources: [IPW (2001)](https://www.cis.upenn.edu/~bcpierce/papers/fj-toplas.pdf), §2.3, footnote 2
+(p. 406), and Fig. 3. -/
   inductive FullStep (ct : ClassTable) : Expr → Expr → Prop where
     /-- Project the argument paired with the named field of the constructed class.
 
@@ -96,7 +97,8 @@ end
 mutual
   /-- Every left-to-right call-by-value step is a step of the unrestricted relation.
 
-Sources: derived here from IPW (2001), Fig. 3 and §2.4, footnote 2. -/
+Sources: [IPW (2001)](https://www.cis.upenn.edu/~bcpierce/papers/fj-toplas.pdf), §2.3, footnote 2
+(p. 406), and Fig. 3; the inclusion is derived here. -/
   theorem Step.fullStep {ct : ClassTable} {e d : Expr} (h : Step ct e d) : FullStep ct e d :=
     match h with
     | .proj _ hf hp => .proj hf hp
@@ -110,7 +112,8 @@ Sources: derived here from IPW (2001), Fig. 3 and §2.4, footnote 2. -/
 
   /-- Every call-by-value argument-list step is an unrestricted argument-list step.
 
-Sources: derived here from IPW (2001), Fig. 3 and §2.4, footnote 2. -/
+Sources: [IPW (2001)](https://www.cis.upenn.edu/~bcpierce/papers/fj-toplas.pdf), §2.3, footnote 2
+(p. 406), and Fig. 3; the inclusion is derived here. -/
   theorem ArgsStep.fullArgsStep {ct : ClassTable} {es ds : Expr.Args} (h : ArgsStep ct es ds) :
       FullArgsStep ct es ds :=
     match h with
