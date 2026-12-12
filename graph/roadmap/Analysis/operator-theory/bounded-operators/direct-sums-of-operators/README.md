@@ -7,6 +7,7 @@ On a countable orthogonal sum, the inverses of the blocks must fit together to g
 For example, let the $n$th block be multiplication by $1/n$ on $\mathbb C$, for $n\geq 1$. Every block is invertible, but its inverse has norm $n$. Thus zero belongs to the spectrum of the [resulting diagonal operator](../../integral-and-multiplication/diagonal-operators/spectrum-diagonal-clm.md), though it belongs to none of the block spectra.
 
 - [Composition of direct sum operators is componentwise](prod-map-comp.md)
+- [The supersymmetric Dirac block and the domain of its square](domain-and-square-of-the-supersymmetric-dirac-block.md)
 - [Direct sum of identity operators is the identity](prod-map-one.md)
 - [Direct sum of zero operators is zero](prod-map-zero.md)
 - [Scalar multiplication of a direct sum operator](prod-map-smul.md)
