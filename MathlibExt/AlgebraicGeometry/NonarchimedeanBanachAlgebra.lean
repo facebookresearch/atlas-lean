@@ -7,7 +7,6 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Normed.Field.Basic
 public import Mathlib.Analysis.Normed.Ring.Ultra
 public import Mathlib.Topology.UniformSpace.Cauchy
@@ -21,12 +20,11 @@ non-Archimedean valued field, bundled with the bounded and contractive
 `k`-algebra homomorphisms and the admissible surjections between algebras carrying such norms.
 -/
 
-set_option autoImplicit false
-
 @[expose] public noncomputable section
 
 namespace WantedExt.AlgebraicGeometry.NonarchimedeanBanachAlgebraWanted
 
+@[nolint unusedArguments docBlame]
 public def BanachNormConds
     (k : Type) [NormedField k] [IsUltrametricDist k] [CompleteSpace k]
     (A : Type) [CommRing A] [Algebra k A] (norm : A → ℝ) : Prop :=
@@ -42,6 +40,7 @@ public def BanachNormConds
     ∃ a : A, ∀ ε : ℝ, 0 < ε → ∃ N : ℕ, ∀ n : ℕ, N ≤ n →
       norm (u n - a) < ε)
 
+@[nolint docBlame]
 public structure BanachDefData
     (k : Type) [NormedField k] [IsUltrametricDist k] [CompleteSpace k] where
   BanachNorm : ∀ (A : Type) [CommRing A] [Algebra k A], (A → ℝ) → Prop
@@ -57,6 +56,9 @@ public structure BanachDefData
     [CommRing B] [Algebra k B] (normA : A → ℝ) (normB : B → ℝ)
     (_ : BanachNormConds k A normA) (_ : BanachNormConds k B normB),
     (A →ₐ[k] B) → Prop
+
+attribute [nolint docBlame] BanachDefData.BanachNorm BanachDefData.IsBounded
+  BanachDefData.IsContractive BanachDefData.IsAdmissibleSurjection
 
 /-- **Non-Archimedean Banach algebras** over a complete non-Archimedean valued field.
 
@@ -102,7 +104,8 @@ pp. 10–12; Siegfried Bosch, Ulrich Güntzer, and Reinhold Remmert,
 *Non-Archimedean Analysis*, Grundlehren der mathematischen Wissenschaften 261,
 Springer, 1984 (https://doi.org/10.1007/978-3-642-52229-1), Chapter 1,
 Sections 1.2–1.5, and Chapter 3, Section 3.1. -/
-public def_wanted nonarchimedean_banach_algebra
+@[nolint defsWithUnderscore]
+public def nonarchimedean_banach_algebra
     (k : Type) [NormedField k] [IsUltrametricDist k] [CompleteSpace k] :
     { data : BanachDefData k //
       (∀ (A : Type) [CommRing A] [Algebra k A] (norm : A → ℝ),
@@ -126,6 +129,19 @@ public def_wanted nonarchimedean_banach_algebra
         data.IsAdmissibleSurjection A B normA normB hA hB φ ↔
           Function.Surjective φ ∧ ∃ C₁ C₂ : ℝ, 0 < C₁ ∧ 0 < C₂ ∧ ∀ g : B,
             normB g ≤ C₁ * sInf { r : ℝ | ∃ f : A, φ f = g ∧ normA f = r } ∧
-            sInf { r : ℝ | ∃ f : A, φ f = g ∧ normA f = r } ≤ C₂ * normB g) }
+            sInf { r : ℝ | ∃ f : A, φ f = g ∧ normA f = r } ≤ C₂ * normB g) } :=
+  ⟨{ BanachNorm := fun A _ _ norm ↦ BanachNormConds k A norm
+     IsBounded := fun A _B _ _ _ _ normA normB _ _ φ ↦
+       ∃ C : ℝ, 0 < C ∧ ∀ f : A, normB (φ f) ≤ C * normA f
+     IsContractive := fun A _B _ _ _ _ normA normB _ _ φ ↦
+       ∀ f : A, normB (φ f) ≤ normA f
+     IsAdmissibleSurjection := fun A B _ _ _ _ normA normB _ _ φ ↦
+       Function.Surjective φ ∧ ∃ C₁ C₂ : ℝ, 0 < C₁ ∧ 0 < C₂ ∧ ∀ g : B,
+         normB g ≤ C₁ * sInf { r : ℝ | ∃ f : A, φ f = g ∧ normA f = r } ∧
+         sInf { r : ℝ | ∃ f : A, φ f = g ∧ normA f = r } ≤ C₂ * normB g },
+    fun _ _ _ _ ↦ Iff.rfl,
+    fun _ _ _ _ _ _ _ _ _ _ _ ↦ Iff.rfl,
+    fun _ _ _ _ _ _ _ _ _ _ _ ↦ Iff.rfl,
+    fun _ _ _ _ _ _ _ _ _ _ _ ↦ Iff.rfl⟩
 
 end WantedExt.AlgebraicGeometry.NonarchimedeanBanachAlgebraWanted
