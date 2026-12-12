@@ -1,4 +1,5 @@
 # Artinian rings and modules
+- [Stable images of Artinian endomorphisms](stable-images-of-artinian-endomorphisms/README.md)
 
 Rings and modules satisfying the descending chain condition: Artinian modules and rings, the Akizuki–Hopkins theorem, finite length, and the decomposition of an Artinian ring as a finite product of Artinian local rings.
 
