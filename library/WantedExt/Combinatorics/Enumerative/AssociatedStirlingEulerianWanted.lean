@@ -34,6 +34,7 @@ public import MathlibExt.Combinatorics.Enumerative.ShortCycleExponential
 public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianFixedPointFreeInvolutionEGFQEqExp
 public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianExpEulerianEGFPrimitive
 public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianFirstPointsExcedanceCycleSumNegSucc
+public import MathlibExt.Combinatorics.Enumerative.PrescribedCycleDerivative
 public import MathlibExt.Combinatorics.Enumerative.SeparatedRCyclePermEGF
 public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianRCyclePermEGFCycleCountEq
 public import MathlibExt.Combinatorics.Enumerative.SeparatedLongCycleCount
@@ -539,36 +540,6 @@ public theorem_wanted fixedPointsPerm_excedance_cycle_sum_neg {R : Type*} [CommR
         (∀ i : Fin n, σ i = i → (i : ℕ) < s) ∧ FirstPointsInDistinctCycles s n σ),
         x ^ excedanceCount n σ * (-(s : R)) ^ cycleQuotientCount σ =
       (-1) ^ s * (s : R) ^ n * x ^ (n - s)
-
-/-- **Derivative formula for prescribed cycle lengths through the first $s$ points.** Let $R$ be
-a commutative $\mathbb{Q}$-algebra, $x \in R$, $s \in \mathbb{N}$ and
-$r : \mathbb{N} \to \mathbb{N}$ with $r(i) \ge 2$ for all $i < s$. For a permutation $\sigma$ of
-$\{0, \dots, n-1\}$ let $e(\sigma)$ be the number of $i$ with $\sigma(i) > i$, and for $m \ge 0$
-let $A_m(x) = \sum_{\sigma} x^{e(\sigma)}$ over all permutations $\sigma$ of
-$\{0, \dots, m-1\}$. Let
-$A(x,u) = \sum_{n \ge 0} \frac{u^n}{n!} \sum_{\sigma} x^{e(\sigma)} \in R[[u]]$, the inner sum
-over all permutations $\sigma$ of $\{0, \dots, n-1\}$, and let $F(x,u)$ be the same series with
-the inner sum restricted to the $\sigma$ in which no two distinct points less than $s$ lie in
-the same cycle and each point $i < s$ lies in a cycle of length $r(i)$. Then the $s$-th
-derivative in $u$ is
-$$\frac{d^s}{du^s} F(x,u) = x^s \Bigl(\prod_{i=0}^{s-1}
-\frac{A_{r(i)-1}(x)\, u^{r(i)-1}}{(r(i)-1)!}\Bigr) A(x,u).$$
-
-Source: Imboa-Navalona Manjaka Rakotoson and Fanja Rakotondrajao, *Associated
-Stirling Eulerian Numbers and Their q-Analogues*, Journal of Integer Sequences 28
-(2025), Article 25.5.7, Theorem 62 (`jis-2025-25.5.7-thm-62`). -/
-public theorem_wanted prescribedCyclePermEGF_iterate_derivative {R : Type*} [CommRing R]
-    [Algebra ℚ R] (x : R) (s : ℕ) (r : ℕ → ℕ) (hr : ∀ i < s, 2 ≤ r i) :
-    (PowerSeries.derivative (R := R))^[s]
-        (permExcedanceCycleEGF
-          (fun n σ => FirstPointsInDistinctCycles s n σ ∧ ∀ i : Fin n, (i : ℕ) < s →
-            (Finset.univ.filter (σ.SameCycle i)).card = r i) x 1) =
-      PowerSeries.C (x ^ s) *
-        (∏ i ∈ Finset.range s,
-          PowerSeries.C ((((r i - 1).factorial : ℚ)⁻¹) •
-            ∑ σ : Equiv.Perm (Fin (r i - 1)), x ^ excedanceCount (r i - 1) σ) *
-            PowerSeries.X ^ (r i - 1)) *
-        permExcedanceCycleEGF (fun _ _ => True) x 1
 
 /-- **$q$-analogue of the derivative formula for prescribed cycle lengths through the first $s$
 points.** Let $R$ be a commutative $\mathbb{Q}$-algebra, $x, q \in R$, $s \in \mathbb{N}$ and
