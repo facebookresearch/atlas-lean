@@ -8,7 +8,9 @@ $$
 
 Up to isomorphism there are exactly four groups of order $30$: the four semidirect products $(C_3 \times C_5) \rtimes_\theta C_2$. They are pairwise nonisomorphic, their centres having orders $30$, $3$, $5$ and $1$ for $(\varepsilon, \delta) = (1, 1)$, $(1, -1)$, $(-1, 1)$ and $(-1, -1)$ respectively, and every group of order $30$ is isomorphic to one of them.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Cyclic group](../../../group-basics/cyclic-groups/cyclic-group.md), for $C_n$
 - [Direct product of two groups](../../../group-basics/products-and-standard-examples/direct-product-of-groups.md), for $C_3 \times C_5$
@@ -17,7 +19,7 @@ Up to isomorphism there are exactly four groups of order $30$: the four semidire
 - [Center of a group](../../../group-basics/group-center.md), for the centres that distinguish the four groups
 - [Isomorphism of groups](../../../group-basics/homomorphisms-and-isomorphism-theorems/group-isomorphism.md), for the classification up to isomorphism
 
-## Proof depends on
+Proof prerequisites:
 
 - [The number of Sylow p-subgroups is congruent to 1 modulo p](../../../sylow-and-hall-subgroups/sylow-theorems/number-of-sylow-subgroups-is-congruent-to-one.md), for $s_3 \in \{1, 10\}$ and $s_5 \in \{1, 6\}$
 - [The number of Sylow p-subgroups divides the index of a Sylow p-subgroup](../../../sylow-and-hall-subgroups/sylow-theorems/number-of-sylow-subgroups-divides-the-index.md), for the same counts; counting elements of orders $3$ and $5$ shows that one of the counts is $1$
