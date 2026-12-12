@@ -26,7 +26,7 @@ private def twinForks : Network (Fin 5) Bool :=
         a ∈ (![{1, 2}, {3, 4}, {3, 4}, 0, 0] b : Multiset (Fin 5)) →
         5 - a.val < 5 - b.val) a b } 0
 
-example : ∃ h : twinForks.SemiResolved, twinForks.Compressed ∧ ¬twinForks.Stable h := by
+private theorem twinResolved : twinForks.SemiResolved := by
   have rooted : twinForks.Rooted := by
     intro v
     have p : Relation.ReflTransGen (fun a b => b ∈ twinForks.dag.next a) twinForks.root 1 :=
@@ -40,11 +40,98 @@ example : ∃ h : twinForks.SemiResolved, twinForks.Compressed ∧ ¬twinForks.S
   have hp : twinForks.IsPhylogenetic :=
     Network.flat_phylogenetic twinForks.dag 0 rooted (by decide) (by decide) (by decide)
       (by decide) (by unfold ExistsUnique; decide) (by decide)
-  have h : twinForks.SemiResolved := ⟨hp, by decide⟩
-  refine ⟨h, fun _ => ⟨PEmpty.elim⟩, ?_⟩
+  exact ⟨hp, by decide⟩
+
+example : twinForks.Compressed ∧ ¬twinForks.Stable twinResolved := by
+  refine ⟨fun _ => ⟨PEmpty.elim⟩, ?_⟩
   intro hs
-  have irr := ((twinForks.stable_iff_compressed_irreducible h).1 hs).2
+  have irr := ((twinForks.stable_iff_compressed_irreducible twinResolved).1 hs).2
   have eqv : twinForks.dag.unfold 1 = twinForks.dag.unfold 2 :=
     (twinForks.dag.unfold_eq_iff 1 2).2 ⟨rfl, rfl⟩
   have iso := (Shape.isomorphic_iff_normalize_eq ..).2 (congrArg Shape.normalize eqv)
   exact (by decide : (1 : Fin 5) ≠ 2) (irr 1 2 (by decide) (by decide) iso)
+
+private noncomputable def twinTree : BinaryMUL Bool where
+  toResolvedMUL := twinForks.resolvedUnfolding twinResolved
+  rootBinary := by
+    change (twinForks.dag.unfold 0).children.card = 2
+    rw [twinForks.dag.children_unfold, Multiset.card_map]; rfl
+
+-- These are different occurrences at a common parent. Folding produces parallel arcs.
+example : ¬(fold twinTree.toResolvedMUL).IsPhylogenetic := by
+  intro h
+  have nodup := ((fold_isPhylogenetic_iff_noIsomorphicSiblings twinTree).1 h) _ .refl
+  change ((twinForks.dag.unfold 0).children.map Shape.normalize).Nodup at nodup
+  rw [twinForks.dag.children_unfold] at nodup
+  have clash : twinForks.dag.unfold 1 = twinForks.dag.unfold 2 :=
+    (twinForks.dag.unfold_eq_iff 1 2).2 ⟨rfl, rfl⟩
+  change (Shape.normalize (twinForks.dag.unfold 1) ::ₘ
+    {Shape.normalize (twinForks.dag.unfold 2)}).Nodup at nodup
+  simpa [clash] using nodup
+
+-- The shared leaf in this three-taxon diamond has a genuine reticulation parent. Both other
+-- children of its two parents are ordinary leaves, so tree-sibling is not vacuous here.
+private def diamond : Network (Fin 6) (Fin 3) :=
+  Network.flat {
+    label := ![none, none, none, some 0, some 1, some 2]
+    next := ![{1, 2}, {3, 5}, {4, 5}, 0, 0, 0]
+    wf := by
+      apply Subrelation.wf _ (measure (fun i : Fin 6 => 6 - i.val)).wf
+      intro a b
+      exact (by decide : ∀ a b : Fin 6,
+        a ∈ (![{1, 2}, {3, 5}, {4, 5}, 0, 0, 0] b : Multiset (Fin 6)) →
+        6 - a.val < 6 - b.val) a b } 0
+
+private theorem diamond_terminal : ∀ t : Fin 6, diamond.HasTerminal t ↔ t = 5 := by
+  have empty (t : Fin 6) : ¬Nonempty (diamond.stack t) := by rintro ⟨h⟩; cases h
+  simp only [Network.HasTerminal, empty, false_or]; decide
+
+private theorem diamond_port (u t : Fin 6) :
+    diamond.Adj (.inl u) (diamond.portVertex ⟨t, none⟩) ↔ t ∈ diamond.dag.next u := by
+  rw [diamond.adj_port_iff]
+  constructor
+  · rintro ⟨i, _⟩
+    exact Multiset.count_pos.mp (Nat.zero_lt_of_lt i.isLt)
+  · intro h
+    exact ⟨⟨0, Multiset.count_pos.mpr h⟩, rfl⟩
+
+example : ∃ h : diamond.Binary, diamond.HasTerminal 5 ∧ diamond.TreeSibling ∧
+    diamond.Stable h.toSemiResolved := by
+  have rooted : diamond.Rooted := by
+    intro v
+    have a : Relation.ReflTransGen (fun p q => q ∈ diamond.dag.next p) diamond.root 1 :=
+      .single (by decide)
+    have b : Relation.ReflTransGen (fun p q => q ∈ diamond.dag.next p) diamond.root 2 :=
+      .single (by decide)
+    fin_cases v
+    · exact .refl
+    · exact a
+    · exact b
+    · exact a.tail (by decide)
+    · exact b.tail (by decide)
+    · exact a.tail (by decide)
+  have hp : diamond.IsPhylogenetic := Network.flat_phylogenetic diamond.dag 0 rooted
+    (by decide) (by decide) (by decide) (by decide) (by unfold ExistsUnique; decide) (by decide)
+  have ht := (diamond_terminal 5).2 rfl
+  have e : diamond.portVertex ⟨5, none⟩ = .inr (.inl ⟨5, ht⟩) := by simp [Network.portVertex, ht]
+  have hc : diamond.Compressed := fun _ => ⟨PEmpty.elim⟩
+  have bin : diamond.Binary := by
+    refine ⟨⟨hp, by decide⟩, by decide, ?_⟩
+    rintro (⟨t, ht'⟩ | ⟨t, h⟩)
+    · obtain rfl := (diamond_terminal t).1 ht'
+      refine ⟨.inl 1, .inl 2, by simp, ?_⟩
+      rintro (u | k)
+      · rw [← e, diamond_port]
+        simp only [Sum.inl.injEq]
+        exact (by decide : ∀ u : Fin 6, 5 ∈ diamond.dag.next u ↔ u = 1 ∨ u = 2) u
+      · simp [((diamond.compressed_iff_no_reticulation_arc).1 hc) k]
+    · exact nomatch h
+  have sib : diamond.TreeSibling := by
+    rintro (⟨t, ht'⟩ | ⟨t, h⟩)
+    · obtain rfl := (diamond_terminal t).1 ht'
+      have direct : ¬diamond.HasTerminal 3 := fun h => (by decide : (3 : Fin 6) ≠ 5)
+        ((diamond_terminal 3).1 h)
+      have a : diamond.portVertex ⟨3, none⟩ = .inl 3 := by simp [Network.portVertex, direct]
+      exact ⟨.inl 1, 3, e ▸ (diamond_port 1 5).2 (by decide), a ▸ (diamond_port 1 3).2 (by decide)⟩
+    · exact nomatch h
+  exact ⟨bin, ht, sib, diamond.stable_of_binary_compressed_treeSibling bin hc sib⟩

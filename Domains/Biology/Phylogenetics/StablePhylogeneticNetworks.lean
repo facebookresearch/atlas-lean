@@ -219,27 +219,31 @@ def Adj {V X : Type*} (N : Network V X) : N.Vertex → N.Vertex → Prop
   | .inr (.inl t), b => b = .inl t.val
   | .inr (.inr h), b => b = N.portVertex ⟨h.1, N.down h.1 h.2⟩
 
+/-- In a routed network the expanded graph has an arc from tree vertex `u` to the vertex of
+port `(t,z)` exactly when one of the reduced arc occurrences from `u` to `t` enters `z`.
+Sources: Derived from Huber et al. (2016), §§2–3, https://doi.org/10.1007/s00285-016-0993-5. -/
+theorem adj_port_iff {V X : Type*} (N : Network V X) (u t : V) (z : Option (N.stack t)) :
+    N.Adj (.inl u) (N.portVertex ⟨t, z⟩) ↔ ∃ i, N.entry u t i = z := by
+  constructor
+  · rintro ⟨a, i, hi⟩
+    have p := N.port_injective hi
+    cases p
+    exact ⟨i, rfl⟩
+  · rintro ⟨i, rfl⟩; exact ⟨t, i, rfl⟩
+
 /-- In any routed presentation, two tree vertices have the same child sets exactly when their
 ordinary outgoing adjacency predicates agree on every expanded vertex, reticulations included.
 Sources: Huber et al. (2016), Theorem 1(iii), https://doi.org/10.1007/s00285-016-0993-5. -/
 theorem sameChildren_iff_adj {V X : Type*} (N : Network V X) (v w : V) : N.SameChildren v w ↔
     ∀ b, N.Adj (.inl v) b ↔ N.Adj (.inl w) b := by
-  have dest (u t : V) (z : Option (N.stack t)) :
-      N.Adj (.inl u) (N.portVertex ⟨t, z⟩) ↔ ∃ i, N.entry u t i = z := by
-    constructor
-    · rintro ⟨a, i, hi⟩
-      have p := N.port_injective hi
-      cases p
-      exact ⟨i, rfl⟩
-    · rintro ⟨i, rfl⟩; exact ⟨t, i, rfl⟩
   constructor
   · intro h b
     constructor
     · rintro ⟨t, i, rfl⟩
-      exact (dest ..).2 ((h t _).1 ⟨i, rfl⟩)
+      exact (N.adj_port_iff ..).2 ((h t _).1 ⟨i, rfl⟩)
     · rintro ⟨t, i, rfl⟩
-      exact (dest ..).2 ((h t _).2 ⟨i, rfl⟩)
-  · exact fun h t z => (dest v t z).symm.trans ((h _).trans (dest w t z))
+      exact (N.adj_port_iff ..).2 ((h t _).2 ⟨i, rfl⟩)
+  · exact fun h t z => (N.adj_port_iff v t z).symm.trans ((h _).trans (N.adj_port_iff w t z))
 
 /-- A routed presentation is compressed exactly when its expanded graph contains no arc from a
 reticulation to a reticulation. This statement uses ordinary one-arc adjacency without suppressing
@@ -595,7 +599,8 @@ private theorem canonical_below {X : Type*} (T : ResolvedMUL X) {s} (hs : T.tree
 private theorem normalize_children_of_below {X : Type*} (T : ResolvedMUL X) {s}
     (hs : T.tree.Below s) : s.children.map Shape.normalize = s.children := by
   calc
-    _ = s.children.map (fun x => x) := Multiset.map_congr rfl fun _ h => canonical_below T (hs.tail h)
+    _ = s.children.map (fun x => x) :=
+      Multiset.map_congr rfl fun _ h => canonical_below T (hs.tail h)
     _ = _ := Multiset.map_id' _
 
 /-- For a binary MUL-tree over at least two taxa, the fold-up is a phylogenetic network exactly
@@ -603,7 +608,8 @@ when no two distinct occurrences with a common parent root isomorphic pendant su
 root and every internal vertex have two children. Every taxon occurs on a leaf; the same taxon
 may occur repeatedly in the tree. The conclusion includes all network conditions, in particular
 absence of parallel arcs and bijective labelling of the folded leaves.
-Sources: Huber, Moulton, Steel and Wu (2016), Proposition 1, https://doi.org/10.1007/s00285-016-0993-5. -/
+Sources: Huber, Moulton, Steel and Wu (2016), Proposition 1,
+https://doi.org/10.1007/s00285-016-0993-5. -/
 theorem fold_isPhylogenetic_iff_noIsomorphicSiblings {X : Type*} (T : BinaryMUL X) :
     (fold T.toResolvedMUL).IsPhylogenetic ↔ T.NoIsomorphicSiblings := by
   let R := T.toResolvedMUL
@@ -629,7 +635,7 @@ theorem fold_isPhylogenetic_iff_noIsomorphicSiblings {X : Type*} (T : BinaryMUL 
     · intro p
       rw [show (R.tree.foldedBranching.next p).card = p.val.children.card from card p]
       by_cases e : p.val = R.tree
-      · rw [e]; exact (by omega : 2 ≤ R.tree.children.card → R.tree.children.card ≠ 1) R.rootFork
+      · rw [e, show R.tree.children.card = 2 from T.rootBinary]; decide
       by_cases leaf : p.val.children = 0
       · simp [leaf]
       · rw [R.binaryBelow _ p.property e leaf]; decide
