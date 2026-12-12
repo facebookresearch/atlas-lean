@@ -6,7 +6,6 @@ No algorithm decides, given two square matrices $A_1,A_2$ of the same size over 
 
 - [Matrix, vector and scalar reachability](reachability-problems.md)
 - [Decidability by multi-stack machines](../../../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
-- [Weighted automata over a semiring](../../weighted-automata-over-a-semiring.md)
 
 ## Proof depends on
 

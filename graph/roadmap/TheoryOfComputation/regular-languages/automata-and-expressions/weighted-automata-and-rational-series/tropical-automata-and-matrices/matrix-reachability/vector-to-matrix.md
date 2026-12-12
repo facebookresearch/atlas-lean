@@ -9,7 +9,7 @@ Let $S$ be a semiring with represented elements and oracles for sum, product and
 
 ## Proof depends on
 
-- Block matrix multiplication and the empty-word and nonzero-target reductions in §§2.2–2.3 of the source.
+- Block matrix multiplication; for a zero target, the trim unambiguous automaton of §2.4 (Lemma 2) of the source.
 
 ## Sources
 

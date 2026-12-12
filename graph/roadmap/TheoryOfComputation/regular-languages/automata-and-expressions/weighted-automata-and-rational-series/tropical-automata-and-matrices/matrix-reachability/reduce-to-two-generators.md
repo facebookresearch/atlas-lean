@@ -9,7 +9,7 @@ Let $S$ be a semiring with represented elements and oracles for sum, product and
 
 ## Proof depends on
 
-- Block matrix multiplication and the two matrix embeddings of §3 of the source.
+- Block matrix multiplication, the two matrix embeddings of §3, and the empty-word reductions of §2.2 (Lemma 1) of the source.
 
 ## Sources
 
