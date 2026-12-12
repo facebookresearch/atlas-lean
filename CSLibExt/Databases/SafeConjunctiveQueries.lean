@@ -147,21 +147,24 @@ def Query.reconstruct (Q : Query) (vals : List ℕ) : List ℕ :=
 
 /- The default is never used when `vals` has length `Q.headOrder.length`. -/
 
+/-- Two assignments that agree on every variable of a term list `l` evaluate `l` to the same
+tuple. -/
+private theorem map_eval_congr {σ τ : Assign} {l : List Term}
+    (h : ∀ v ∈ l.flatMap Term.vars, σ v = τ v) : l.map (Term.eval σ) = l.map (Term.eval τ) := by
+  apply List.map_congr_left
+  intro t ht
+  cases t with
+  | const c => rfl
+  | var v => exact h v (List.mem_flatMap.2 ⟨Term.var v, ht, by simp [Term.vars]⟩)
+
 /-- Reconstructing the head from the head-variable values of an assignment `σ` gives the head
 tuple of `σ`, for every query and every assignment, with repeated and constant head terms. -/
 theorem Query.reconstruct_map (Q : Query) (σ : Assign) :
     Q.reconstruct (Q.headOrder.map σ) = Q.head.map (Term.eval σ) := by
   unfold Query.reconstruct
-  apply List.map_congr_left
-  intro t ht
-  cases t with
-  | const c => rfl
-  | var v =>
-    change extend Q.headOrder (Q.headOrder.map σ) 0 v = σ v
-    apply extend_map_apply
-    unfold Query.headOrder Query.headVars
-    rw [List.mem_dedup, List.mem_flatMap]
-    exact ⟨Term.var v, ht, by simp [Term.vars]⟩
+  apply map_eval_congr
+  intro v hv
+  exact extend_map_apply _ σ 0 (List.mem_dedup.2 hv)
 
 /-- The values occurring in the facts of relation `r` of `D`. -/
 def relAdom (D : DB) (r : ℕ) : Finset ℕ :=
@@ -330,6 +333,16 @@ theorem answersFin_subset (D : DB) (Q : Query) :
   refine ⟨extend Q.varOrder w 0, hsat, ?_⟩
   rw [← hrecon, ← hheadval, Query.reconstruct_map]
 
+/-- For a safe query `Q`, an assignment satisfying the body of `Q` on `D` sends every variable
+of `Q.varOrder` into the active domain. -/
+private theorem apply_mem_activeDomain_of_mem_varOrder {D : DB} {Q : Query} (hQ : Q.Safe)
+    {σ : Assign} (hσ : Satisfies D Q σ) {v : ℕ} (hv : v ∈ Q.varOrder) :
+    σ v ∈ activeDomain D Q := by
+  simp only [Query.varOrder, List.mem_dedup, List.mem_append] at hv
+  cases hv with
+  | inl hh => exact apply_mem_activeDomain_of_mem_bodyVars hσ (hQ v hh)
+  | inr hb => exact apply_mem_activeDomain_of_mem_bodyVars hσ hb
+
 /-- **Safe answer sets are the head reconstructions over the active domain.** For a safe query
 `Q` and every database `D`, the finite set `answersFin D Q` is the answer set `answers D Q`, in
 which assignments range over all of `ℕ`. -/
@@ -343,12 +356,6 @@ theorem coe_answersFin {Q : Query} (hQ : Q.Safe) (D : DB) :
   · rintro ⟨σ, hσ, rfl⟩
     have hagree : ∀ v ∈ Q.varOrder, extend Q.varOrder (Q.varOrder.map σ) 0 v = σ v :=
       fun v hv => extend_map_apply _ σ 0 hv
-    have hmem_adom : ∀ v ∈ Q.varOrder, σ v ∈ activeDomain D Q := by
-      intro v hv
-      simp only [Query.varOrder, List.mem_dedup, List.mem_append] at hv
-      cases hv with
-      | inl hh => exact apply_mem_activeDomain_of_mem_bodyVars hσ (hQ v hh)
-      | inr hb => exact apply_mem_activeDomain_of_mem_bodyVars hσ hb
     have hwitness : Q.varOrder.map σ ∈ satisfyingTuples D Q := by
       simp only [satisfyingTuples, Finset.mem_filter]
       constructor
@@ -358,22 +365,15 @@ theorem coe_answersFin {Q : Query} (hQ : Q.Safe) (D : DB) :
         · intro x hx
           simp only [List.mem_map] at hx
           obtain ⟨v, hv, rfl⟩ := hx
-          exact hmem_adom v hv
+          exact apply_mem_activeDomain_of_mem_varOrder hQ hσ hv
       · intro a ha
         have hmap : a.2.map (Term.eval (extend Q.varOrder (Q.varOrder.map σ) 0))
             = a.2.map (Term.eval σ) := by
-          apply List.map_congr_left
-          intro tm htm
-          cases tm with
-          | const c => rfl
-          | var v =>
-            simp only [Term.eval]
-            apply hagree
-            simp only [Query.varOrder, List.mem_dedup]
-            apply List.mem_append_right
-            simp only [Query.bodyVars, List.mem_flatMap]
-            refine ⟨a, ha, ?_⟩
-            exact ⟨Term.var v, htm, by simp [Term.vars]⟩
+          apply map_eval_congr
+          intro v hv
+          apply hagree
+          simp only [Query.varOrder, List.mem_dedup]
+          exact List.mem_append_right _ (List.mem_flatMap.2 ⟨a, ha, hv⟩)
         rw [hmap]
         exact hσ a ha
     simp only [answersFin, Finset.mem_image]
@@ -417,12 +417,7 @@ theorem answersAdom_eq_answers {Q : Query} (hQ : Q.Safe) (D : DB) :
   · exact answersAdom_subset D Q
   · intro t ht
     obtain ⟨σ, hσ, rfl⟩ := ht
-    refine ⟨σ, hσ, ?_, rfl⟩
-    intro v hv
-    simp only [Query.varOrder, List.mem_dedup, List.mem_append] at hv
-    cases hv with
-    | inl hh => exact apply_mem_activeDomain_of_mem_bodyVars hσ (hQ v hh)
-    | inr hb => exact apply_mem_activeDomain_of_mem_bodyVars hσ hb
+    exact ⟨σ, hσ, fun v hv => apply_mem_activeDomain_of_mem_varOrder hQ hσ hv, rfl⟩
 
 /- Safety is needed in `mem_activeDomain_of_mem_answers`, `coe_answersFin`, `finite_answers` and
 `answersAdom_eq_answers`: see the boundary query in the module overview. -/
