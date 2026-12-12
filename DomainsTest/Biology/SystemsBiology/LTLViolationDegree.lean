@@ -53,6 +53,27 @@ example : singletonTrace.violationDegree threshold (point 0) = 0 ∧
     simpa only [closure_Iio] using (show (0 : ℝ) ∈ Iic 0 from le_rfl)
   · exact lt_irrefl (0 : ℝ)
 
+-- A rising concentration crosses a parameterized threshold only on the second sample.
+private noncomputable def rising : NumericalTrace 1 1 where
+  sample i := (i.val, fun _ => if i = 0 then 2 else 10, fun _ => 0)
+  time_strictMono _ _ h := Nat.cast_lt.mpr h
+
+private noncomputable def aboveThreshold : Formula (NumericalAtom 1 1) :=
+  let level : NumericalSample 1 →ₗ[ℝ] ℝ :=
+    (LinearMap.proj (0 : Fin 1)).comp ((LinearMap.fst ℝ _ _).comp (LinearMap.snd ℝ _ _))
+  .atom ⟨AffineMap.const ℝ _ (EuclideanSpace.projₗ (𝕜 := ℝ) (0 : Fin 1)).toAffineMap -
+    (level.smulRight (AffineMap.const ℝ _ (1 : ℝ))).toAffineMap, true⟩
+
+example : point 7 ∉ rising.satisfactionDomain aboveThreshold ∧
+    point 7 ∈ rising.satisfactionDomain aboveThreshold.eventually := by
+  constructor
+  · change ¬ ((7 : ℝ) - (2 : ℝ) • (1 : ℝ) < 0)
+    norm_num
+  · rw [NumericalTrace.satisfactionDomain, NumericalTrace.satisfactionDomainAt_eventually]
+    refine mem_iUnion.mpr ⟨1, mem_iUnion.mpr ⟨by decide, ?_⟩⟩
+    change (7 : ℝ) - (10 : ℝ) • (1 : ℝ) < 0
+    norm_num
+
 -- No satisfying instantiation means infinite violation and zero satisfaction, not zero distance.
 example (T : NumericalTrace 2 1) (y : EuclideanSpace ℝ (Fin 1)) :
     T.violationDegree .bot y = ∞ ∧ T.satisfactionDegree .bot y = 0 := by

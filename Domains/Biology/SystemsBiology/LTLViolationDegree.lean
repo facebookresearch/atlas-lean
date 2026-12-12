@@ -238,7 +238,7 @@ private theorem finite_atom_support (φ : Formula (NumericalAtom d q)) :
     refine ⟨A ∪ B, fun y z h r => ?_⟩
     exact and_congr (hA y z (fun a ha => h a (Finset.mem_union_left _ ha)) r)
       (hB y z (fun a ha => h a (Finset.mem_union_right _ ha)) r)
-  | until φ ψ ihφ ihψ =>
+  | «until» φ ψ ihφ ihψ =>
     obtain ⟨A, hA⟩ := ihφ
     obtain ⟨B, hB⟩ := ihψ
     refine ⟨A ∪ B, fun y z h r => ?_⟩
@@ -266,7 +266,7 @@ theorem satisfactionDomain_finite_halfspace_cells :
     decide (NumericalAtom.Holds y (T.sample j) a.val)
   refine ⟨A, Finset.univ.filter (fun b => ∃ x ∈ T.satisfactionDomain φ, pattern x = b), ?_⟩
   ext y
-  simp only [mem_iUnion, exists_prop, mem_iInter, mem_setOf_eq, Finset.mem_filter,
+  simp only [mem_iUnion, exists_prop, mem_iInter, mem_ofPred_eq, Finset.mem_filter,
     Finset.mem_univ, true_and]
   constructor
   · intro hy
