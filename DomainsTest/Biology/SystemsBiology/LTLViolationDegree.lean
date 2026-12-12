@@ -119,7 +119,8 @@ private noncomputable def lpMetric (p : ℝ≥0∞) [Fact (1 ≤ p)] :
   MetricSpace.induced e e.injective inferInstance
 
 private theorem violation_singleton (m : MetricSpace (EuclideanSpace ℝ (Fin 2))) :
-    singletonTrace.violationDegree (.and (eqOne 0) (eqOne 1)) 0 m = ENNReal.ofReal (m.dist 0 ones) := by
+    singletonTrace.violationDegree (.and (eqOne 0) (eqOne 1)) 0 m =
+      ENNReal.ofReal (m.dist 0 ones) := by
   rw [NumericalTrace.violationDegree, domain_eq_singleton, Metric.infEDist_singleton]
   exact m.edist_dist _ _
 

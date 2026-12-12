@@ -220,14 +220,20 @@ def satisfactionDomain (φ : Formula (NumericalAtom d q)) : Set (EuclideanSpace 
 /-- The list of affine comparisons occurring in `φ`, in left-to-right order, with repetitions.
 The two branches of a binary connective occupy consecutive blocks of coordinates.
 
-Sources: Derived here from Rizk et al. (2009), §2.2, Proposition 1, doi:10.1093/bioinformatics/btp200. -/
+Sources: Derived here from Rizk et al. (2009), §2.2, Proposition 1,
+doi:10.1093/bioinformatics/btp200. -/
 def signAtoms : Formula (NumericalAtom d q) → List (NumericalAtom d q)
   | .atom a => [a]
   | .top => []
   | .not f | .next f => signAtoms f
   | .and f g | .until f g => signAtoms f ++ signAtoms g
 
-private def evalSigns : (f : Formula (NumericalAtom d q)) →
+/-- Evaluate a formula at sample `i` of a finite Boolean trace. Row `k` gives the truth of the
+`k`-th atomic occurrence at each sample. Extra rows past the occurrence list are ignored.
+`next` repeats the final sample and `until` checks a witness from `i` through the last sample.
+
+Sources: Derived here from Rizk et al. (2009), §§2.1–2.2, doi:10.1093/bioinformatics/btp200. -/
+def evalSigns : (f : Formula (NumericalAtom d q)) →
     (ℕ → Fin (n + 1) → Bool) → Fin (n + 1) → Bool
   | .atom _, b, i => b 0 i
   | .top, _, _ => true
@@ -271,7 +277,7 @@ private theorem evalSigns_iff (y : EuclideanSpace ℝ (Fin q)) (f : Formula (Num
   | atom a =>
     intro b h i
     rw [T.satisfactionDomainAt_atom]
-    exact h 0 (by decide) i
+    exact h 0 (by simp [signAtoms]) i
   | top => exact fun _ _ _ => ⟨fun _ => trivial, fun _ => rfl⟩
   | not f ih =>
     intro b h i
@@ -310,7 +316,8 @@ theorem satisfactionDomain_finite_halfspace_cells :
   simp only [mem_iUnion, exists_prop, mem_iInter, mem_ofPred_eq, Finset.mem_filter,
     Finset.mem_univ, true_and]
   have correct (b : Fin (signAtoms φ).length → Fin (n + 1) → Bool)
-      (h : ∀ a j, NumericalAtom.Holds y (T.sample j) (signAtoms φ)[a.val]'a.isLt ↔ b a j = true) :
+      (h : ∀ (a : Fin (signAtoms φ).length) j,
+        NumericalAtom.Holds y (T.sample j) (signAtoms φ)[a] ↔ b a j = true) :
       acceptsSignPattern φ b = true ↔ y ∈ T.satisfactionDomain φ := by
     apply T.evalSigns_iff
     intro k hk j
@@ -319,17 +326,18 @@ theorem satisfactionDomain_finite_halfspace_cells :
   · intro hy
     let b (a : Fin (signAtoms φ).length) (j : Fin (n + 1)) : Bool :=
       decide (NumericalAtom.Holds y (T.sample j) (signAtoms φ)[a])
-    have h a j := (decide_eq_true_eq (p := NumericalAtom.Holds y (T.sample j)
-      (signAtoms φ)[(a : Fin (signAtoms φ).length)])).symm
+    have h (a : Fin (signAtoms φ).length) (j : Fin (n + 1)) :
+        NumericalAtom.Holds y (T.sample j) (signAtoms φ)[a] ↔ b a j = true := by simp [b]
     exact ⟨b, (correct b h).mpr hy, h⟩
   · rintro ⟨b, hb, h⟩
     exact (correct b h).mp hb
 
 -- Name the structures induced by the selected metric rather than synthesizing the default.
 local notation "edistSpace(" m ")" =>
-  @PseudoMetricSpace.toPseudoEMetricSpace _ (MetricSpace.toPseudoMetricSpace m)
+  @PseudoMetricSpace.toPseudoEMetricSpace _ (@MetricSpace.toPseudoMetricSpace _ m)
 local notation "metricTopology(" m ")" =>
-  (MetricSpace.toPseudoMetricSpace m).toUniformSpace.toTopologicalSpace
+  @UniformSpace.toTopologicalSpace _ (@PseudoMetricSpace.toUniformSpace _
+    (@MetricSpace.toPseudoMetricSpace _ m))
 
 /-- Violation at the original constants `y` is their infimum distance in the chosen metric `m`
 to the satisfying vectors of `φ` on `T` (`∞` for an empty domain). The default is Euclidean.
@@ -383,7 +391,8 @@ cannot increase violation at the same vector `y` in the same metric `m`.
 
 Sources: Derived here from Rizk et al. (2009), §2.3, doi:10.1093/bioinformatics/btp200. -/
 theorem violationDegree_anti (h : T.satisfactionDomain φ ⊆ T.satisfactionDomain ψ) :
-    T.violationDegree ψ y m ≤ T.violationDegree φ y m := @Metric.infEDist_anti _ edistSpace(m) y _ _ h
+    T.violationDegree ψ y m ≤ T.violationDegree φ y m :=
+  @Metric.infEDist_anti _ edistSpace(m) y _ _ h
 
 /-- For fixed `T` and `φ`, violation is continuous in the topology of the chosen metric `m`,
 even for an empty or nonclosed domain (with values in the extended nonnegative reals).
