@@ -40,6 +40,9 @@ equilibrium (`IsPureNash`) of that subtree's strategic form.
   pure profile is subgame perfect exactly when it is a backward-induction profile: at each decision
   node the chosen action is optimal for the mover given the profile below (the one-shot deviation
   principle).
+* `PerfectInfoGame.Profile.isSubgamePerfect_iff_isBackwardInduction`: on a tree without chance
+  nodes, for any player type, a pure profile is subgame perfect exactly when it is a
+  backward-induction profile (the one-shot deviation principle).
 * `PerfectInfoChanceGame.isSubgamePerfect_ofPerfectInfoGame_iff`: for finitely many players, on a
   tree without chance nodes (`MathlibExt.GameTheory.PerfectInfoGame`), subgame perfection agrees
   with `PerfectInfoGame.Profile.IsSubgamePerfect`; there the pure strategies are those of
@@ -605,5 +608,27 @@ theorem isNash_strategicForm_ofPerfectInfoGame_iff {t : PerfectInfoGame ι}
 end NormalForm
 
 end PerfectInfoChanceGame
+
+namespace PerfectInfoGame.Profile
+
+variable {ι : Type u}
+
+/-- **One-shot deviation principle for finite perfect-information games.** A pure profile of a
+finite perfect-information game tree without chance nodes is a subgame-perfect equilibrium if
+and only if at every decision node the prescribed action maximizes the mover's payoff among all
+actions there, assuming the profile is followed in every subtree below. Finiteness is encoded in
+the tree type `PerfectInfoGame` (finite depth, `Fin (n + 1)` actions per node); no hypotheses on
+the player type are needed.
+
+Sources: M. J. Osborne and A. Rubinstein, *A Course in Game Theory*, MIT Press, 1994, Lemma 98.2;
+M. J. Osborne, *An Introduction to Game Theory*, Oxford University Press, 2004, §5.5,
+Proposition 172.1. For two-player background only, see B. von Stengel, "Equilibrium Computation
+for Two-Player Games in Strategic and Extensive Form", in *Algorithmic Game Theory*, Cambridge
+University Press, 2007. -/
+theorem isSubgamePerfect_iff_isBackwardInduction {t : PerfectInfoGame ι} (τ : Profile t) :
+    τ.IsSubgamePerfect ↔ τ.IsBackwardInduction :=
+  ⟨PerfectInfoChanceGame.isBackwardInduction_of_isSubgamePerfect, fun h => h.isSubgamePerfect⟩
+
+end PerfectInfoGame.Profile
 
 end MathlibExt.GameTheory
