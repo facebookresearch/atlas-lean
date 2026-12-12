@@ -73,7 +73,8 @@ arXiv:2306.00471v3, (3.1)–(3.2). -/
 theorem drift {ρ : ℝ} (hρ : ρ ≠ 0) (N i : ℕ) (m : ℝ) :
     birth N m ρ i - death N m i = i * (m / ρ) * (1 - ρ - i / (N : ℝ)) := by
   unfold birth death
-  field_simp [hρ] <;> ring
+  field_simp [hρ]
+  ring
 
 private theorem fraction_le_one {N i : ℕ} (hi : i ≤ N) : (i : ℝ) / N ≤ 1 := by
   rcases Nat.eq_zero_or_pos N with rfl | hN
@@ -125,6 +126,31 @@ theorem meanExtinctionTime_eq {N : ℕ} {m ρ : ℝ} (hm : 0 < m) (hρ : 0 < ρ)
   KilledBirthDeath.mean_hittingTime_zero (birth_nonneg hm.le hρ.le) (by simp [death])
     (death_pos hm) (birth_top N m ρ) j
 
+/-- For `0 < m ≤ 1/2`, `0 < ρ` and `1 ≤ j ≤ L ≤ N` with `L ≤ (1−ρ)N`, the mean time
+from `j` to zero is at least `j ∑_{n=j}^L 1/n`. Below this center the up-rate dominates
+the down-rate, and the down-rate is at most the count itself.
+Sources: Derived from Igelbrink, González Casanova, Smadi and Wakolbinger, arXiv:2306.00471v3,
+(3.1)–(3.2) and Lemma 4.1. -/
+theorem meanExtinctionTime_lower {N L j : ℕ} {m ρ : ℝ} (hj : 0 < j) (hjL : j ≤ L)
+    (hLN : L ≤ N) (hL : (L : ℝ) ≤ (1 - ρ) * N) (hm : 0 < m) (hm' : m ≤ 1 / 2)
+    (hρ : 0 < ρ) :
+    (j : ℝ) * (∑ n ∈ Icc j L, 1 / (n : ℝ)) ≤ meanExtinctionTime N m ρ j := by
+  have hNr : (0 : ℝ) < N := by exact_mod_cast (show 0 < N by omega)
+  apply le_trans _ (KilledBirthDeath.potential_lower hjL hLN
+    (fun i _ hi => birth_nonneg hm.le hρ.le i hi) (death_pos hm) (fun i hi hiL => ?_))
+  · apply mul_le_mul_of_nonneg_left _ (Nat.cast_nonneg _)
+    apply sum_le_sum; intro n hn
+    obtain ⟨hnj, hnL⟩ := mem_Icc.mp hn
+    apply one_div_le_one_div_of_le (death_pos hm n (by omega) (by omega))
+    have hx : 0 ≤ (n : ℝ) / N := by positivity
+    calc death N m n = (n : ℝ) * ((1 - n / (N : ℝ)) / 2 + m) := rfl
+         _ ≤ (n : ℝ) * 1 := mul_le_mul_of_nonneg_left (by linarith) (Nat.cast_nonneg _)
+         _ = _ := mul_one _
+  · have hc : (i : ℝ) / N ≤ 1 - ρ := (div_le_iff₀ hNr).2 ((by exact_mod_cast hiL).trans hL)
+    apply sub_nonneg.mp
+    rw [drift hρ.ne']
+    exact mul_nonneg (mul_nonneg (Nat.cast_nonneg _) (div_nonneg hm.le hρ.le)) (sub_nonneg.mpr hc)
+
 /-- The visit potential for target `n` and start `j` uses cost `λₙ + μₙ` at `n` and zero
 elsewhere. For `0 < n ≤ N`, `j ≤ N`, `m > 0`, `ρ > 0`, it counts expected visits in the
 embedded chain, including the first arrival (or the initial state when `j = n`).
@@ -158,7 +184,7 @@ theorem meanVisits_equilibrium_one {N j : ℕ} {m : ℝ} (hN : 2 ≤ N) (hm : 0 
   unfold meanVisits
   rw [KilledBirthDeath.visits_one (death_pos hm) (birth_top ..) hj hjN, he]
   field_simp
-  <;> ring
+  ring
 
 /-- For a positive mutation-rate sequence tending to zero, take `ρₙ = 1 − 1/N` and start
 at `N`. The ratio of the expected visits to the proposed scale `1/(mₙ(1−ρₙ))` tends to
@@ -193,10 +219,11 @@ Wakolbinger, arXiv:2306.00471v3, Theorem 3.4(b), (3.14). -/
 theorem eta_summable {m ρ : ℝ} (hm : 0 < m) (hρ : 0 < ρ) (hρ' : ρ < 1) :
     Summable (fun k : ℕ => (1 - 1 / (1 + 2 * m) ^ (k + 1)) * (1 - ρ) ^ k /
       (((k : ℝ) + 1) * (k + 2))) := by
-  apply Summable.of_nonneg_of_le (g := fun k : ℕ => (1 - ρ) ^ k)
+  apply Summable.of_nonneg_of_le (f := fun k : ℕ => (1 - ρ) ^ k)
   · intro k
     have hpow : 1 ≤ (1 + 2 * m) ^ (k + 1) := one_le_pow₀ (by linarith)
-    have h₁ : 0 ≤ 1 - 1 / (1 + 2 * m) ^ (k + 1) := sub_nonneg.mpr ((div_le_one (by positivity)).2 hpow)
+    have h₁ : 0 ≤ 1 - 1 / (1 + 2 * m) ^ (k + 1) :=
+      sub_nonneg.mpr ((div_le_one (by positivity)).2 hpow)
     have h₂ : 0 ≤ 1 - ρ := by linarith
     positivity
   · intro k
@@ -231,10 +258,12 @@ theorem eta_le_inv {m ρ : ℝ} (hm : 0 < m) (hρ : 0 < ρ) (hρ' : ρ < 1) : et
     nlinarith [mul_nonneg (sq_nonneg m) hc.le]
   have hl : -(Real.log ((1 + 2 * m) / (1 + 2 * m / ρ)) / (1 - ρ)) ≤ (2 * m) / ρ := by
     rw [← neg_div, div_le_iff₀ hc, Real.log_div ha.ne' hb.ne']
-    linarith [hlog.trans hrat]
+    rw [div_mul_eq_mul_div]
+    linarith only [hlog.trans hrat]
   unfold eta
   apply (div_le_iff₀ (by positivity)).2
-  linarith
+  rw [div_mul_eq_mul_div, one_mul]
+  linarith only [hl, hs]
 
 /-- The scale `vₙ` of (3.14) is `exp(2Nm(1−ρ)² η(m,ρ))/(m(1/ρ−1))` for population size
 `N`, positive `m` and `0 < ρ < 1`; division is totalized to zero at a zero denominator.

@@ -67,6 +67,54 @@ Lemma 4.1 and (4.5); the weighted form is derived here. -/
 noncomputable def potential (N : ℕ) (b d f : ℕ → ℝ) (j : ℕ) : ℝ :=
   ∑ k ∈ range j, edgeCost b d f (N - (k + 1)) (k + 1)
 
+/-- Suppose the down-rates on `1,…,N` are positive, the birth rates there nonnegative,
+and `b i ≥ d i` for `1 ≤ i ≤ L ≤ N`. From `j ≤ L` the unit-cost potential is at least
+`j ∑_{n=j}^L 1/d n`. For `j = 0` both sides vanish, using totalized division.
+Sources: Derived termwise from Igelbrink, González Casanova, Smadi and Wakolbinger,
+arXiv:2306.00471v3, Lemma 4.1, (4.3)–(4.5). -/
+theorem potential_lower {N L j : ℕ} {b d : ℕ → ℝ} (hj : j ≤ L) (hL : L ≤ N)
+    (hb : ∀ i, 0 < i → i ≤ N → 0 ≤ b i) (hd : ∀ i, 0 < i → i ≤ N → 0 < d i)
+    (hbd : ∀ i, 0 < i → i ≤ L → d i ≤ b i) :
+    j * (∑ n ∈ Icc j L, 1 / d n) ≤ potential N b d (fun _ => 1) j := by
+  unfold potential
+  calc
+    _ = ∑ _k ∈ range j, (∑ n ∈ Icc j L, 1 / d n) := by simp
+    _ ≤ _ := ?_
+  apply sum_le_sum
+  intro k hk
+  have hk' := mem_range.mp hk
+  let i := k + 1
+  have hi : 0 < i := by omega
+  have hij : i ≤ j := by omega
+  let F (r : ℕ) := (∏ t ∈ range r, b (i + t) / d (i + t)) / d (i + r)
+  rw [edgeCost_eq_sum]
+  change _ ≤ ∑ r ∈ range (N - i + 1), _
+  calc
+    _ ≤ ∑ n ∈ Icc j L, F (n - i) := by
+      apply sum_le_sum; intro n hn
+      obtain ⟨hnj, hnL⟩ := mem_Icc.mp hn
+      have hn' : i + (n - i) = n := by omega
+      have hp : 1 ≤ ∏ t ∈ range (n - i), b (i + t) / d (i + t) := by
+        apply one_le_prod₀; intro t ht
+        have ht' := mem_range.mp ht
+        exact (one_le_div (hd _ (by omega) (by omega))).2 (hbd _ (by omega) (by omega))
+      simp only [F, hn']
+      exact div_le_div_of_nonneg_right hp (hd _ (by omega) (by omega)).le
+    _ = ∑ r ∈ (Icc j L).image (fun n => n - i), F r := by
+      rw [sum_image]; intro n hn m hm h
+      have := (mem_Icc.mp hn).1; have := (mem_Icc.mp hm).1; omega
+    _ ≤ ∑ r ∈ range (N - i + 1), F r := by
+      apply sum_le_sum_of_subset_of_nonneg
+      · intro r hr; obtain ⟨n, hn, rfl⟩ := mem_image.mp hr
+        have := (mem_Icc.mp hn).2; apply mem_range.mpr; omega
+      · intro r hr _
+        have hr' := mem_range.mp hr
+        apply div_nonneg _ (hd _ (by omega) (by omega)).le
+        apply prod_nonneg; intro t ht
+        have ht' := mem_range.mp ht
+        exact div_nonneg (hb _ (by omega) (by omega)) (hd _ (by omega) (by omega)).le
+    _ = _ := by simp [F, div_eq_mul_inv]
+
 private theorem difference (N : ℕ) (b d f : ℕ → ℝ) (i : ℕ) :
     potential N b d f (i + 1) - potential N b d f i = edgeCost b d f (N - (i + 1)) (i + 1) := by
   simp [potential, sum_range_succ]
@@ -161,7 +209,7 @@ private theorem generator_apply {N : ℕ} (b d : ℕ → ℝ) (u : Fin (N + 1) �
       d i * (u i - u (state N (i.val - 1))) := by
   simp [Matrix.mulVec, dotProduct, generator, sub_mul, add_mul, ite_mul, sum_sub_distrib,
     sum_add_distrib]
-  <;> ring
+  ring
 
 /-- For a chain on `{0,…,N}` with nonnegative rates, positive down-rates at `1,…,N`, and
 `b N = 0`, the extended mean of the first time the chain reaches zero from any state `j`
@@ -225,10 +273,11 @@ noncomputable def jumpChain {N : ℕ} {b d : ℕ → ℝ} (hb : ∀ i ≤ N, 0 �
     ((if j = state N (i.val + 1) then b i else 0) +
       (if j = state N (i.val - 1) then d i else 0)) / (b i + d i)
   nonneg i j := by
-    split_ifs with h <;> first | positivity | skip
-    all_goals have h₁ := hb i (by omega)
-    all_goals have h₂ := hd i (Nat.pos_of_ne_zero (fun h₀ => h (Fin.ext h₀))) (by omega)
-    all_goals positivity
+    by_cases h : i = 0
+    · simp [h]; split_ifs <;> norm_num
+    · have h₁ := hb i (by omega)
+      have h₂ := hd i (Nat.pos_of_ne_zero (fun h₀ => h (Fin.ext h₀))) (by omega)
+      simp only [ite_eq_right h]; split_ifs <;> positivity
   row_sum i := by
     by_cases h : i = 0
     · simp [h]
