@@ -11,8 +11,9 @@ set admits no valid tiling exactly when some square admits no valid tiling.
 
 ## Proof depends on
 
-- [Halting is undecidable](../../computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
-- [Robinson tile sets simulate blank-tape Turing machines](robinson-tile-sets-simulate-blank-tape-turing-machines.md)
+- [Blank-tape halting of single-tape machines is undecidable](../../computability/halting-problem-for-single-tape-turing-machines/blank-tape-halting-is-undecidable.md)
+- [Blank-tape nonhalting reduces to Wang tileability](blank-tape-nonhalting-reduces-to-wang-tileability.md)
+- [Decidability transfers along mapping reductions](../../computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Sources
 
