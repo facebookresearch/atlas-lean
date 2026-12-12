@@ -36,7 +36,7 @@ private theorem aeval_substituted_relation {k L I T : Type*} [Field k] [Field L]
     aeval j (q.eval₂ (rename idx).toRingHom p) =
       q.eval₂ (aeval (j ∘ idx)).toRingHom (aeval j p) := by
   induction q using Polynomial.induction_on' with
-  | add _ _ ha hb => simp [ha, hb]
+  | add _ _ ha hb => simp only [Polynomial.eval₂_add, map_add, ha, hb]
   | monomial n r => simp [Polynomial.eval₂_monomial, aeval_rename]
 
 /-- Let `j` and `y` be families in field extensions `L` and `W` of `k`. Assume every polynomial
@@ -63,7 +63,7 @@ theorem relations_iff_of_spanning_jets {k L W I T : Type*} [Field k] [Field L] [
     (mem_nonZeroDivisors_of_ne_zero hn)
   have hz := hforward _ ((aeval_substituted_relation j idx p q).trans he)
   rw [aeval_substituted_relation, hp, Polynomial.eval₂_eq_eval_map] at hz
-  exact hq (hind.eq_zero_of_aeval_eq_zero _ (by simpa using hz))
+  exact hq (hind.eq_zero_of_aeval_eq_zero _ (by simpa [Polynomial.coeff_zero_eq_eval_zero] using hz))
 
 private theorem lift_observations {k W Ω I : Type*} [Field k] [Field W] [Field Ω]
     [Algebra k W] [Algebra k Ω] (j : I → W) (a : I → Ω)
