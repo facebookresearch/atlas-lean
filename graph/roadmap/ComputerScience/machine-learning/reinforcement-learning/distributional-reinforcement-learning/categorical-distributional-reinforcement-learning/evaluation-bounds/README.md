@@ -1,6 +1,6 @@
 # Sandwich bounds for categorical policy evaluation
 
-Rowland and coauthors compare the sampled return laws with two deterministic bounds: $L_k$ starts at the bottom grid point and $U_k$ at the top, and both move halfway toward their projected Bellman updates at each step. In Lemma 6 the authors state that, for every $k$, almost surely $L_k \preceq \eta_t \preceq U_k$ at every time beyond a finite random time. Here $\preceq$ is first-order stochastic dominance at every state–action pair.
+Rowland and coauthors compare the sampled return laws with two deterministic bounds: $L_k$ starts at the bottom grid point and $U_k$ at the top, and both move halfway toward their projected Bellman updates at each step. In Lemma 6 the authors state that, under the [policy-evaluation hypotheses of Theorem 1](../categorical-policy-evaluation-converges.md), for every $k$ there is a finite random time after which $L_k \preceq \eta_t \preceq U_k$ holds almost surely. Here $\preceq$ is first-order stochastic dominance at every state–action pair.
 
 The comparison separates the effect of the step sizes from the error in each sampled update:
 
