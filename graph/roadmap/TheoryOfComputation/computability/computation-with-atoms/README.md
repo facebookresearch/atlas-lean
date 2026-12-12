@@ -10,7 +10,7 @@
 - [Counting distinct input atoms by weighted runs](weighted-count-of-distinct-atoms.md)
 - [Short distinguishing words for weighted orbit-finite automata](short-distinguishing-words-for-atom-automata.md)
 - [Bounded-support equivalence for weighted orbit-finite automata reduces to the finite case](bounded-support-equivalence-for-weighted-orbit-finite-automata.md)
-- [Equivalence of non-guessing rational-weighted register automata is decidable](equivalence-of-rational-weighted-register-automata.md)
+- [Equivalence of effectively presented rational-weighted orbit-finite automata is decidable](equivalence-of-rational-weighted-register-automata.md)
 - [Finite length and ascending chain properties for oligomorphic structures](finite-length-property-for-oligomorphic-structures.md)
 - [Decidability of deterministic separability for nondeterministic register automata](deterministic-separability-of-register-automata.md)
 - [Deterministic collapse of register automata beyond equality atoms](deterministic-collapse-of-register-automata-beyond-equality-atoms.md)
