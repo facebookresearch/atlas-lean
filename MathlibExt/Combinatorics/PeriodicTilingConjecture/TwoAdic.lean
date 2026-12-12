@@ -238,10 +238,10 @@ theorem IsSudoku.affine {F : ℕ → ℤ → ZMod (2 ^ s₀)} (hF : IsSudoku s�
   rw [show a * (j * (n : ℤ) + i) + b * n + c = (a * j + b) * n + (a * i + c) by ring]
   exact h n h1 h2
 
+set_option linter.unusedVariables false in
 /-- **Homogeneity** (Proposition 7.7(iii)). -/
 theorem IsSudoku.mul_odd (hs : 1 ≤ s₀) {F : ℕ → ℤ → ZMod (2 ^ s₀)} (hF : IsSudoku s₀ N F)
     {c : ℤ} (hc : Odd c) : IsSudoku s₀ N (fun n m => (c : ZMod (2 ^ s₀)) * F n m) := by
-  clear hs
   intro i j
   obtain ⟨a, b, c', hc', h⟩ := hF i j
   refine ⟨a, b, c * c', hc.mul hc', fun n h1 h2 => ?_⟩
@@ -524,7 +524,8 @@ private theorem RepData.case_alpha (D : RepData s N g β a)
     simp only [not_and_or, not_or] at hsub
     rcases hsub with ⟨h, h'⟩ | ⟨h, h'⟩ | ⟨h, h'⟩
     · exact key r (r + 2) (by push_cast; ring) (by simp) le_rfl (by omega) h h'
-    · exact key (r + 2) (r + 4) (by push_cast; ring) (by push_cast; omega) (by omega) (by omega) h h'
+    · exact key (r + 2) (r + 4) (by push_cast; ring) (by push_cast; omega) (by omega) (by omega)
+        h h'
     · exact key (r + 4) (r + 6) (by push_cast; ring) (by push_cast; omega) (by omega) le_rfl h h'
 
 /-- Case "`Γ_g` is a coset of `2ℤ`" in the proof of Proposition 8.2: `β` vanishes on the parity
@@ -584,7 +585,8 @@ private theorem RepData.case_beta (D : RepData s N g β a)
     simp only [not_and_or, not_or] at hsub
     rcases hsub with ⟨h, h'⟩ | ⟨h, h'⟩ | ⟨h, h'⟩
     · exact key r (r + 2) (by push_cast; ring) (by simp) le_rfl (by omega) h h'
-    · exact key (r + 2) (r + 4) (by push_cast; ring) (by push_cast; omega) (by omega) (by omega) h h'
+    · exact key (r + 2) (r + 4) (by push_cast; ring) (by push_cast; omega) (by omega) (by omega)
+        h h'
     · exact key (r + 4) (r + 6) (by push_cast; ring) (by push_cast; omega) (by omega) le_rfl h h'
 
 /-- Case "`Γ_g = 4ℤ + c`, `Γ = 4ℤ + c + 2`" in the proof of Proposition 8.2 (contradictory). -/
@@ -726,7 +728,135 @@ theorem InS.rigidity (hs : 4 ≤ s₀) {g : ℕ → ZMod (2 ^ s₀)} (hg : InS s
     ∀ n : ℕ, 1 ≤ n → n ≤ N → A * n + C ≠ 0 → g n = A * n + C := by
   obtain ⟨a, b, -, D⟩ := hg.repData (by omega)
   intro n hn1 hnN hαn
-  exact D.rigidity (α := fun n : ℕ => A * (n : ZMod (2 ^ s₀)) + C) (A := A) (fun x y => by push_cast; ring)
+  exact D.rigidity (α := fun n : ℕ => A * (n : ZMod (2 ^ s₀)) + C) (A := A)
+    (fun x y => by push_cast; ring)
     hn₀ hn₀' h hn1 hnN hαn
+
+
+/-! #### Odd step determines the representation (Proposition 8.3) -/
+
+section Rep
+
+variable {s N : ℕ} {g α β : ℕ → ZMod (2 ^ s)} {A a : ZMod (2 ^ s)}
+
+/-- A parity class `{p, …, p + 6}` of `{1, …, 8}` cannot lie in the union of the zero sets of
+`β` and of an affine function `α` injective on `{1, …, 8}` with `g = α` off the zeros of `α`. -/
+private theorem RepData.not_covered_of_injective (D : RepData s N g β a) (hN : 8 ≤ N)
+    (hinj : ∀ x y : ℕ, 1 ≤ x → x < y → y ≤ 8 → α x ≠ α y)
+    (hgα : ∀ n : ℕ, 1 ≤ n → n ≤ N → α n ≠ 0 → g n = α n) {p r : ℕ}
+    (hrp : ((r : ℤ) - p) % 2 = 1) (hp1 : 1 ≤ p) (hp8 : p + 6 ≤ 8) (hr1 : 1 ≤ r)
+    (hr8 : r + 4 ≤ 8)
+    (h0 : α p = 0 ∨ β p = 0) (h1 : α (p + 2) = 0 ∨ β (p + 2) = 0)
+    (h2 : α (p + 4) = 0 ∨ β (p + 4) = 0) (h3 : α (p + 6) = 0 ∨ β (p + 6) = 0) : False := by
+  have z2 : ∀ x y : ℕ, 1 ≤ x → x < y → y ≤ 8 → α x = 0 → α y ≠ 0 :=
+    fun x y h1 h2 h3 hx hy => hinj x y h1 h2 h3 (hx.trans hy.symm)
+  -- two zeros of `β` at distance two in the class of `p`
+  have hcons : ∃ x : ℕ, ((x : ℤ) - p) % 2 = 0 ∧ β x = 0 ∧ β (x + 2) = 0 := by
+    rcases h0 with ha0 | hb0
+    · exact ⟨p + 2, by push_cast; omega,
+        h1.resolve_left (z2 p _ hp1 (by omega) (by omega) ha0),
+        h2.resolve_left (z2 p _ hp1 (by omega) (by omega) ha0)⟩
+    · rcases h1 with ha2 | hb2
+      · exact ⟨p + 4, by push_cast; omega,
+          h2.resolve_left (z2 (p + 2) _ (by omega) (by omega) (by omega) ha2),
+          h3.resolve_left (z2 (p + 2) _ (by omega) (by omega) (by omega) ha2)⟩
+      · exact ⟨p, by simp, hb0, hb2⟩
+  obtain ⟨x, hxp, hx0, hx2⟩ := hcons
+  have r2 := aff_sub D.hβ (x + 2) x 2 (by push_cast; ring)
+  push_cast at r2
+  rw [hx0, hx2, zero_add] at r2
+  have h2a : 2 * a = 0 := by linear_combination -r2
+  have hβp : β p = 0 := by rw [aff_even D.hβ h2a (x := p) (y := x) (by omega), hx0]
+  have ha := D.a_ne_zero hβp
+  have hgr : ∀ y : ℕ, r ≤ y → y ≤ r + 4 → ((y : ℤ) - r) % 2 = 0 → g y = a := by
+    intro y h1 h2 h3
+    have : β y = a := by rw [aff_odd D.hβ h2a (x := y) (y := p) (by omega), hβp, zero_add]
+    rw [D.hgβ y (by omega) (by omega) (this ▸ ha), this]
+  have two : ∀ x y : ℕ, r ≤ x → x < y → y ≤ r + 4 → ((x : ℤ) - r) % 2 = 0 →
+      ((y : ℤ) - r) % 2 = 0 → α x ≠ 0 → α y ≠ 0 → False := by
+    intro x y h1 h2 h3 h4 h5 hx hy
+    apply hinj x y (by omega) h2 (by omega)
+    rw [← hgα x (by omega) (by omega) hx, ← hgα y (by omega) (by omega) hy,
+      hgr x h1 (by omega) h4, hgr y (by omega) h3 h5]
+  by_cases har : α r = 0
+  · exact two (r + 2) (r + 4) (by omega) (by omega) le_rfl (by push_cast; omega)
+      (by push_cast; omega) (z2 r _ hr1 (by omega) (by omega) har)
+      (z2 r _ hr1 (by omega) (by omega) har)
+  by_cases har2 : α (r + 2) = 0
+  · exact two r (r + 4) le_rfl (by omega) le_rfl (by simp) (by push_cast; omega) har
+      (z2 (r + 2) _ (by omega) (by omega) (by omega) har2)
+  · exact two r (r + 2) le_rfl (by omega) (by omega) (by simp) (by push_cast; omega) har har2
+
+/-- The combinatorial core of Proposition 8.3: an affine function `α`, injective on
+`{1, …, 8}`, with `g = α` off the zeros of `α`, equals the associated affine function `β`. -/
+private theorem RepData.eq_of_injective (D : RepData s N g β a)
+    (hα : ∀ x y : ℕ, α x = α y + (((x : ℤ) - y : ℤ) : ZMod (2 ^ s)) * A) (hN : 8 ≤ N)
+    (hinj : ∀ x y : ℕ, 1 ≤ x → x < y → y ≤ 8 → α x ≠ α y)
+    (hgα : ∀ n : ℕ, 1 ≤ n → n ≤ N → α n ≠ 0 → g n = α n) (z : ℕ) : α z = β z := by
+  by_cases H : ∃ x y : ℕ, 1 ≤ x ∧ x ≤ 8 ∧ 1 ≤ y ∧ y ≤ 8 ∧
+      ((x : ℤ) - y) % 2 = 1 ∧ α x ≠ 0 ∧ α y ≠ 0 ∧ β x ≠ 0 ∧ β y ≠ 0
+  · obtain ⟨x, y, hx1, hx2, hy1, hy2, hxy, hαx, hαy, hβx, hβy⟩ := H
+    have ex : α x = β x := by
+      rw [← hgα x hx1 (by omega) hαx, D.hgβ x hx1 (by omega) hβx]
+    have ey : α y = β y := by
+      rw [← hgα y hy1 (by omega) hαy, D.hgβ y hy1 (by omega) hβy]
+    exact aff_agree hα D.hβ ex ey hxy z
+  push Not at H
+  exfalso
+  by_cases hP : (α 1 = 0 ∨ β 1 = 0) ∧ (α 3 = 0 ∨ β 3 = 0) ∧ (α 5 = 0 ∨ β 5 = 0) ∧
+      (α 7 = 0 ∨ β 7 = 0)
+  · exact D.not_covered_of_injective hN hinj hgα (p := 1) (r := 2) (by norm_num) le_rfl
+      (by norm_num) (by norm_num) (by norm_num) hP.1 hP.2.1 hP.2.2.1 hP.2.2.2
+  · have hx : ∃ x : ℕ, 1 ≤ x ∧ x ≤ 7 ∧ ((x : ℤ) - 1) % 2 = 0 ∧ α x ≠ 0 ∧ β x ≠ 0 := by
+      simp only [not_and_or, not_or] at hP
+      rcases hP with h | h | h | h
+      · exact ⟨1, le_rfl, by norm_num, by norm_num, h⟩
+      · exact ⟨3, by norm_num, by norm_num, by norm_num, h⟩
+      · exact ⟨5, by norm_num, by norm_num, by norm_num, h⟩
+      · exact ⟨7, by norm_num, le_rfl, by norm_num, h⟩
+    obtain ⟨x, h1, h2, h3, hαx, hβx⟩ := hx
+    have hc : ∀ y : ℕ, 1 ≤ y → y ≤ 8 → ((y : ℤ) - 1) % 2 = 1 → α y = 0 ∨ β y = 0 := by
+      intro y hy1 hy2 hy3
+      by_contra hy
+      simp only [not_or] at hy
+      exact hy.2 (H x y h1 (by omega) hy1 hy2 (by omega) hαx hy.1 hβx)
+    exact D.not_covered_of_injective hN hinj hgα (p := 2) (r := 1) (by norm_num)
+      (by norm_num) le_rfl le_rfl (by norm_num) (hc 2 (by norm_num) (by norm_num) (by norm_num))
+      (hc 4 (by norm_num) (by norm_num) (by norm_num))
+      (hc 6 (by norm_num) (by norm_num) (by norm_num))
+      (hc 8 (by norm_num) le_rfl (by norm_num))
+
+end Rep
+
+/-- **Odd step determines the representation** (Proposition 8.3 with Lemma 8.1(iv)): if
+`g ∈ S[N]` agrees with an affine function `A n + C` of odd slope wherever the latter is non-zero,
+then `g = fq s₀ (a n + b)` on `{1, …, N}` with `a ≡ A` and `b ≡ C` modulo `q`. -/
+theorem InS.exists_rep_of_odd (hs : 4 ≤ s₀) (hN : 2 ^ s₀ ≤ N) {g : ℕ → ZMod (2 ^ s₀)}
+    (hg : InS s₀ N g) (A C : ZMod (2 ^ s₀)) (hA : Odd A.val)
+    (h : ∀ n : ℕ, 1 ≤ n → n ≤ N → A * n + C ≠ 0 → g n = A * n + C) :
+    ∃ a b : ℤ, (a : ZMod (2 ^ s₀)) = A ∧ (b : ZMod (2 ^ s₀)) = C ∧
+      ∀ n : ℕ, 1 ≤ n → n ≤ N → g n = fq s₀ (a * n + b) := by
+  obtain ⟨a, b, hrep, D⟩ := hg.repData (by omega)
+  have hq : 16 ≤ 2 ^ s₀ :=
+    calc 16 = 2 ^ 4 := by norm_num
+      _ ≤ 2 ^ s₀ := Nat.pow_le_pow_right (by norm_num) hs
+  have hAodd : Odd (A.val : ℤ) := by exact_mod_cast hA
+  have hinj : ∀ x y : ℕ, 1 ≤ x → x < y → y ≤ 8 →
+      A * (x : ZMod (2 ^ s₀)) + C ≠ A * (y : ZMod (2 ^ s₀)) + C := by
+    intro x y h1 h2 h3 he
+    have hAv : ((A.val : ℤ) : ZMod (2 ^ s₀)) = A := by simp
+    have : ((A.val : ℤ) : ZMod (2 ^ s₀)) * (((y : ℤ) - x : ℤ) : ZMod (2 ^ s₀)) = 0 := by
+      rw [hAv]; push_cast; linear_combination -he
+    have h0 := eq_zero_of_odd_mul_eq_zero hAodd this
+    rw [ZMod.intCast_zmod_eq_zero_iff_dvd] at h0
+    have := Int.le_of_dvd (by omega) h0
+    have hq' : (16 : ℤ) ≤ ((2 ^ s₀ : ℕ) : ℤ) := by exact_mod_cast hq
+    omega
+  have hall := D.eq_of_injective (α := fun n : ℕ => A * (n : ZMod (2 ^ s₀)) + C) (A := A)
+    (fun x y => by push_cast; ring) (by omega) hinj h
+  have h0 := hall 0
+  have h1 := hall 1
+  simp only [Nat.cast_zero, mul_zero, zero_add, Nat.cast_one, mul_one] at h0 h1
+  exact ⟨a, b, by linear_combination h0 - h1, h0.symm, hrep⟩
 
 end MathlibExt.Combinatorics.PeriodicTiling
