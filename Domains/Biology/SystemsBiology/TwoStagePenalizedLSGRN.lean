@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import CSLibExt.MachineLearning.Regression.LeastSquares
+public import CSLibExt.MachineLearning.Regression.LeastSquaresMinimizers
 public import MathlibExt.Probability.Statistics.LinearModel.RidgeSmoother
 public import MathlibExt.Probability.Statistics.LinearModel.Sampling
 public import MathlibExt.Probability.Statistics.LinearModel.WeightedLasso
@@ -176,5 +176,37 @@ theorem fittedRegulators_zero_eq (hX : IsUnit (Xᵀ * X))
   rw [hY j] at h
   exact (congrFun h i).trans ((congrFun (RidgeRegression.smoother_zero_fit hX (β j)) i).trans
     (congrFun (hY j).symm i))
+
+/-- For finite paired data, target `k`, cis set `S`, positive exponent `δ` and multiplier `λ`,
+and nonzero pilot coefficients for the other genes, the tuned estimates comprise all `γ`
+obtained by choosing a positive GCV minimizer for each expression column and minimizing (8)
+with weights `|pilotⱼ|^(−δ)`. Ties are retained; if some gene has no GCV minimizer, the set is
+empty. The multiplier is supplied, not chosen here by a particular cross-validation split.
+
+Sources: Chen, Ren, Zhang and Zhang, JMLR 19 (2018), §§4.1–4.2, (6)–(8) and the GCV display. -/
+noncomputable def gcvAdaptiveEstimates (pilot : {j : Fin p // j ≠ k} → ℝˣ)
+    (δ λk : {t : ℝ // 0 < t}) : Set ({j : Fin p // j ≠ k} → ℝ) :=
+  {γ | ∃ t : Fin p → ℝ, (∀ j, t j ∈ RidgeRegression.gcvTuning X (fun i => Y i j)) ∧
+    γ ∈ estimates X Y k S t λk (adaptiveWeights k pilot δ)}
+
+/-- For finite paired data, a target, cis set, first-stage tunings and any weights, put
+`A = Hₖ Ẑ₋ₖ`. If multiplication by `A` is injective, zero second-stage penalty gives the
+singleton `{(Aᵀ A)⁻¹ Aᵀ Hₖ Yₖ}` even for a response with nonzero fitting error. No claim that
+`Hₖ` projects off a singular cis design is needed for this algebraic identity.
+
+Sources: derived here from the partial regression in Chen, Ren, Zhang and Zhang, JMLR 19 (2018),
+§§3–4.1, (5)–(8), by setting the second-stage multiplier to zero. -/
+theorem estimates_zero_eq_singleton (ω : {j : Fin p // j ≠ k} → ℝ)
+    (hinj : Function.Injective (residualMatrix (cisDesign X S) * fittedRegulators X Y k τ).mulVec) :
+    let H := residualMatrix (cisDesign X S)
+    let A := H * fittedRegulators X Y k τ
+    estimates X Y k S τ 0 ω = {((Aᵀ * A)⁻¹ * Aᵀ) *ᵥ (H *ᵥ fun i => Y i k)} := by
+  intro H A
+  let v := H *ᵥ (fun i => Y i k)
+  rw [← rssMinimizers_eq_singleton_of_injective A v hinj]
+  ext γ
+  change IsMinOn (WeightedLasso.loss A v ((0 : ℝ) • ω)) Set.univ γ ↔
+    ∀ z, rss A v γ ≤ rss A v z
+  simp [isMinOn_iff, WeightedLasso.loss, rss_eq_sum]
 
 end GeneRegulatoryNetwork.TwoStage
