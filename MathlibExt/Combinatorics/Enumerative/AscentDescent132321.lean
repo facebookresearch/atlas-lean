@@ -1039,7 +1039,6 @@ public theorem ascDesGF_132_321 :
     _ = _ := by dsimp [d, x]; ring
 
 
-set_option backward.proofsInPublic true in
 set_option linter.unusedVariables false in -- the statement binds `z`, which it does not use
 set_option maxHeartbeats 400000 in -- elaborating the 41-term polynomial of the statement
 /-- **Ten classical statistics over permutations avoiding $132$ and $321$.** Let $F$ be the
