@@ -43,7 +43,9 @@ that `S 0` is the identity, that `t ↦ S t h` solves the heat equation
 `∂ₜ = d₃ Δ` for every datum `h`, and that `S` has the semigroup property.
 `isHeatSemigroup_const` shows the bundle is satisfiable — on the zero
 Laplacian the constant semigroup satisfies it, and the statements below then
-say the classical linear chain trick — so none of them is vacuous. The movement equation for `u` is the same on both sides of the equivalence
+say the classical linear chain trick — so none of them is vacuous.
+
+The movement equation for `u` is the same on both sides of the equivalence
 and is untouched by the source's lemma, so it does not appear here: what the
 lemma says is exactly that the convolution and the second equation of the
 system describe the same `v`.
