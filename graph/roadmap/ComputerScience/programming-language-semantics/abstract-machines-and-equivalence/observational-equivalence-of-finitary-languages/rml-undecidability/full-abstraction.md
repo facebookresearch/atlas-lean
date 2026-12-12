@@ -17,7 +17,7 @@ The left side compares termination in all closing contexts of result type $\math
 
 ## Proof depends on
 
-The characterization of observational approximation by componentwise inclusion of nonempty complete plays in the isomorphic family-of-strategies model (Murawski, Section 3.4).
+- [Observational approximation by inclusion of nonempty complete plays](complete-play-inclusion.md)
 
 ## Sources
 

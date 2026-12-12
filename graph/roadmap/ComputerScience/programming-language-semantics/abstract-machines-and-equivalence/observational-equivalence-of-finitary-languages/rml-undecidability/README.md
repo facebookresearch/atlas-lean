@@ -10,6 +10,7 @@ A context testing a program of type $(\mathsf{unit}\to\mathsf{unit})\to\mathsf{u
 - [Typed terms of finitary RML](typed-terms.md)
 - [Observational equivalence in finitary RML](observational-equivalence.md)
 - [Complete plays of a call-by-value strategy](complete-plays.md)
+- [Observational approximation by inclusion of nonempty complete plays](complete-play-inclusion.md)
 - [Complete plays characterize RML observational equivalence](full-abstraction.md)
 
 ## The machine and the reduction
@@ -18,6 +19,7 @@ A context testing a program of type $(\mathsf{unit}\to\mathsf{unit})\to\mathsf{u
 - [Access to every entry forces first-in, first-out behavior](complete-access.md)
 - [Halting runs of Q-machines](q-machine-halting.md)
 - [Undecidability of Q-machine halting](undecidable-halting.md)
+- [Encoding Q-machine halting by a callback in finitary RML](q-machine-encoding.md)
 - [Undecidable equivalence at the callback type](callback-type.md)
 
 In Appendix C.1 of their extended version, the authors associate each addition to the store with a block of moves. A fetch revisits the block for the symbol to be read and an earlier block for the entry to be marked. In a finishing phase, the blocks are visited in reverse order to check that every entry was accessed. The comparison term is $\lambda f.\,\Omega$, where $\Omega$ diverges: the function itself is already a value.

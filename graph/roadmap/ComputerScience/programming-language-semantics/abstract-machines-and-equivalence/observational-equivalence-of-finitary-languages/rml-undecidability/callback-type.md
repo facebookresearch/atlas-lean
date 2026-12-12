@@ -16,7 +16,7 @@ There is no algorithm that, given any two **closed** terms $M,N:\theta$, always 
 ## Proof depends on
 
 - [Undecidability of Q-machine halting](undecidable-halting.md)
-- [Complete plays characterize RML observational equivalence](full-abstraction.md)
+- [Encoding Q-machine halting by a callback in finitary RML](q-machine-encoding.md)
 
 ## Sources
 
