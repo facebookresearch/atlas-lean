@@ -93,3 +93,4 @@
 - [Instance-relative typability for every context](w-above-is-some-iff.md)
 - [Instance-relative principality](w-principal.md)
 - [Existence of principal type schemes](exists-is-principal-scheme.md)
+- [Mairson and Kfoury–Tiuryn–Urzyczyn theorem: DEXPTIME-completeness of ML type inference](mairson-ml-type-inference-dexptime.md)

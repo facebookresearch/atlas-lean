@@ -18,3 +18,4 @@
 - [Every implicational derivation is the translation of a term, up to heterogeneous equality](exists-ctx-type-term-heq-of-imp-hyps.md)
 - [The combinators $K$ and $K^*$ have the same translation](to-derivation-k-tm-eq-k-star-tm.md)
 - [The Curry-Howard translation of closed terms of type $A \to A \to A$ is not injective](to-derivation-not-injective-closed-arr-s.md)
+- [Lambek's correspondence: equivalence between simply typed lambda calculi and Cartesian closed categories](lambek-stlc-cartesian-closed-categories.md)
