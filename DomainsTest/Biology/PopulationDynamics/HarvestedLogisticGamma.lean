@@ -54,6 +54,26 @@ theorem params_at_one :
 theorem exponent_pos_small : 0 < 2 / (1 / 2 : ℝ) ^ 2 - 2 :=
   statDensity_exponent_pos (by norm_num) (by norm_num)
 
+/-- The density at `γ = 1` is the Gamma density of shape `1` and rate `2`. -/
+theorem gammaPDF_P {y : ℝ} (hy : 0 ≤ y) :
+    statDensity 1 (normConst 1) y = ProbabilityTheory.gammaPDFReal (shape 1) (1 / scale 1) y :=
+  statDensity_eq_gammaPDFReal one_ne_zero hy
+
+/-- It solves the stationary Fokker–Planck equation in zero-flux form. -/
+theorem stationary_P (M : ℝ) : IsStationaryDensity 1 (statDensity 1 M) :=
+  isStationaryDensity_statDensity one_ne_zero M
+
+/-- It integrates to one on the positive half-line. -/
+theorem normalised_P :
+    ∫⁻ y in Set.Ioi (0 : ℝ), ENNReal.ofReal (statDensity 1 (normConst 1) y) = 1 :=
+  lintegral_statDensity_eq_one one_pos (by norm_num)
+
+/-- At `γ² = 2` no zero-flux solution is integrable near the origin. -/
+theorem no_stationary_at_two (M : ℝ) (hM : M ≠ 0) :
+    ¬ MeasureTheory.IntegrableOn (statDensity (Real.sqrt 2) M) (Set.Ioo (0 : ℝ) 1) := by
+  refine not_integrableOn_statDensity_of_ge (by positivity) ?_ hM
+  rw [Real.sq_sqrt (by norm_num)]
+
 /-- For `γ² = 3/2 > 1` the near-zero exponent is negative. -/
 theorem exponent_neg_large : 2 / (Real.sqrt (3 / 2)) ^ 2 - 2 < 0 := by
   refine statDensity_exponent_neg ?_
