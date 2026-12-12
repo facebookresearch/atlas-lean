@@ -9,6 +9,8 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
+public import Mathlib.Analysis.Calculus.ContDiff.Defs
 
 /-!
 # Flat Littlewood polynomials: shared definitions
@@ -99,5 +101,14 @@ def DiscrepancyStatement : Prop :=
       (∀ j, 0 ≤ c j) → (∀ i, |x₀ i| ≤ 1) → ∑ j, Real.exp (-(c j) ^ 2 / A) ≤ n / B →
       ∃ x : Fin n → ℝ, (∀ i, x i = 1 ∨ x i = -1) ∧
         ∀ j, |∑ i, (x i - x₀ i) * v j i| ≤ (c j + D) * √n * ‖v j‖
+
+/-- **Divided-difference mean value theorem.** If $f$ is $k$ times continuously differentiable
+and $y_0 < \dots < y_k$, then for some $\xi \in [y_0, y_k]$,
+$f^{(k)}(\xi) = k! \sum_i f(y_i) / \prod_{j \ne i} (y_i - y_j)$. -/
+def DividedDifferenceStatement : Prop :=
+  ∀ (k : ℕ) (f : ℝ → ℝ), ContDiff ℝ k f → ∀ y : Fin (k + 1) → ℝ, StrictMono y →
+    ∃ ξ ∈ Set.Icc (y 0) (y (Fin.last k)),
+      iteratedDeriv k f ξ = (k.factorial : ℝ) *
+        ∑ i, f (y i) / ∏ j ∈ Finset.univ.erase i, (y i - y j)
 
 end MathlibExt.Analysis.FlatLittlewood
