@@ -21,6 +21,10 @@ so both jump parts of $M^n$ are bounded by the corresponding jump parts of $G$. 
 
 - [Local-martingale limit under uniform convergence and controlled jumps](local-martingale-limit-under-uniform-convergence-and-controlled-jumps.md)
 
+## Expansion
+
+State and link predictable integrands, $S$-integrability for vector semimartingales, and the vector stochastic integral $H\mathbin{\boldsymbol\cdot}S$. For the proof, link that bounded predictable integrands of a local martingale give local martingales; that countably many local martingales admit the common localization used here; that the truncations $H^n\mathbin{\boldsymbol\cdot}S$ converge uniformly in probability to $H\mathbin{\boldsymbol\cdot}S$ for an $S$-integrable $H$; the jump identity $\Delta(H\mathbin{\boldsymbol\cdot}S)=H\,\Delta S$; and that a nonnegative local martingale is a supermartingale.
+
 ## Sources
 
 - M. De Donno and M. Pratelli, [“On a lemma by Ansel and Stricker”](http://www.dm.unipi.it/~pratelli/research/AS-lemma.pdf), *Séminaire de Probabilités XL*, Lecture Notes in Mathematics 1899 (2007), 411–414, Corollary 2.
