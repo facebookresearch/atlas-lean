@@ -9,6 +9,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.Phylogenetics.AhoTreeCharacterization
+public import Domains.Biology.PopulationGenetics.Coalescent.MultifurcatingHistories
 public import WantedExt.Biology.CorrectedTwoColourCharacterizationWanted
 
 /-!
@@ -16,9 +17,10 @@ public import WantedExt.Biology.CorrectedTwoColourCharacterizationWanted
 
 Rooted phylogenetic trees are represented by their cluster systems, as in
 `Domains.Biology.Phylogenetics.AhoTreeCharacterization`: the tree below a vertex is its
-cluster, the root is the whole leaf set, contracting the edge above an inner vertex deletes
-its cluster, and the best match graph of a leaf-coloured tree is
-`WantedExt.Biology.AhoTreeCharacterizationWanted.bestMatchGraph`.
+cluster, the root is the whole leaf set, the children of a vertex are given by
+`Domains.Biology.PopulationGenetics.Coalescent.MultifurcatingHistories.children`, contracting
+the edge above an inner vertex deletes its cluster, and the best match graph of a leaf-coloured
+tree is `WantedExt.Biology.AhoTreeCharacterizationWanted.bestMatchGraph`.
 
 ## Main statements
 
@@ -50,16 +52,7 @@ namespace WantedExt.Biology.BestMatchGraphLeastResolvedWanted
 open Cslib.Bioinformatics.Phylogenetics.Splits
 open WantedExt.Biology.AhoTreeCharacterizationWanted
 open WantedExt.Biology.CorrectedTwoColourCharacterizationWanted
-
-/-- The cluster `C` is the cluster of a child of the root of the tree with cluster system
-`H`: it is a cluster other than the whole leaf set, and every cluster strictly containing it is
-the whole leaf set.
-
-Source: M. Geiß et al., "Best match graphs", Journal of Mathematical Biology 78 (2019),
-2015–2057, Section 2.1 (children of a vertex) and Theorem 1,
-https://doi.org/10.1007/s00285-019-01332-9. -/
-def IsRootChild {α : Type*} [Fintype α] (H : Finset (Finset α)) (C : Finset α) : Prop :=
-  C ∈ H ∧ C ≠ Finset.univ ∧ ∀ D ∈ H, C ⊂ D → D = Finset.univ
+open Domains.Biology.PopulationGenetics.Coalescent.MultifurcatingHistories (children)
 
 /-- Two vertices of a digraph are in the thinness relation when they have the same
 out-neighbours and the same in-neighbours.
@@ -137,9 +130,9 @@ public theorem_wanted bestMatchGraph_connected_iff
     (H : Finset (Finset α)) (hH : IsHierarchy Finset.univ H)
     (σ : α → Fin n) (hσ : Function.Surjective σ) :
     ((SimpleGraph.fromRel (bestMatchGraph H σ).Adj).Connected ↔
-      ∃ C : Finset α, IsRootChild H C ∧ ∃ s : Fin n, ∀ x ∈ C, σ x ≠ s) ∧
+      ∃ C ∈ children H Finset.univ, ∃ s : Fin n, ∀ x ∈ C, σ x ≠ s) ∧
     (¬ (SimpleGraph.fromRel (bestMatchGraph H σ).Adj).Connected →
-      ∀ x : α, ∃ C : Finset α, IsRootChild H C ∧
+      ∀ x : α, ∃ C ∈ children H Finset.univ,
         ∀ y : α, (SimpleGraph.fromRel (bestMatchGraph H σ).Adj).Reachable x y → y ∈ C)
 
 /-- **Redundant edges of a two-coloured best match graph.** Let `G` be a digraph on a finite
@@ -173,15 +166,16 @@ above `D` is redundant in the tree obtained by contracting the edge above `C` if
 it is redundant in `H`; and if both edges are redundant in `H`, then contracting both gives a
 tree that explains `(G, σ)`.
 
-The surjectivity hypothesis `_hσ`, the source's setting of exactly two colours, is kept
-although the statement does not need it: a best match graph with one colour has no arcs, so
-a connected one has a single vertex.
+The surjectivity hypothesis `_hσ` and the connectedness hypothesis `_hconnected`, the source's
+setting, are kept although the statement needs neither. It follows from `explains_sdiff_iff`,
+which, like the source's Corollary 2, assumes no connectedness; and with one colour a best match
+graph has no arcs, so that every inner edge is redundant.
 
 Source: M. Geiß et al., "Best match graphs", Journal of Mathematical Biology 78 (2019),
 2015–2057, Lemma 6, https://doi.org/10.1007/s00285-019-01332-9. -/
 public theorem_wanted isRedundant_erase_iff
     (α : Type*) [Fintype α] [DecidableEq α] (G : Digraph α) (σ : α → Fin 2)
-    (_hσ : Function.Surjective σ) (hconnected : (SimpleGraph.fromRel G.Adj).Connected)
+    (_hσ : Function.Surjective σ) (_hconnected : (SimpleGraph.fromRel G.Adj).Connected)
     (H : Finset (Finset α)) (hH : Explains H G σ) (C D : Finset α)
     (hC : IsRedundant H G σ C) (hDC : D ≠ C) :
     (IsRedundant (H.erase C) G σ D ↔ IsRedundant H G σ D) ∧
@@ -215,24 +209,28 @@ arc orientations are forgotten, and let the rooted phylogenetic tree with cluste
 explain `(G, σ)`. Contracting all redundant edges of `H` gives a tree `T'` that explains
 `(G, σ)` and is least resolved: contracting any nonempty set of its inner edges gives a tree
 that no longer explains `(G, σ)`. Moreover, `T'` is the only tree explaining `(G, σ)` in which
-contracting any single inner edge changes the best match graph. The clusters of `T'` are
-clusters of `H`, so `H` displays `T'`.
+contracting any single inner edge changes the best match graph. Finally, the clusters of `T'`
+are clusters of `H`, that is, `H` displays `T'`.
 
-The surjectivity hypothesis `_hσ`, the source's setting of exactly two colours, is kept
-although the statement does not need it: a best match graph with one colour has no arcs, so
-a connected one has a single vertex.
+The surjectivity hypothesis `_hσ` and the connectedness hypothesis `_hconnected`, the source's
+setting, are kept although the statement needs neither. It follows from `explains_sdiff_iff`,
+which, like the source's Corollary 2, assumes no connectedness, and from the uniqueness of least
+resolved trees in
+`WantedExt.Biology.AhoTreeCharacterizationWanted.isBestMatchGraph_iff_ahoTree_explains`; and
+with one colour a best match graph has no arcs, so that every inner edge is redundant.
 
 Source: M. Geiß et al., "Best match graphs", Journal of Mathematical Biology 78 (2019),
 2015–2057, Definition 6 and Theorem 2, https://doi.org/10.1007/s00285-019-01332-9. -/
 public theorem_wanted leastResolved_contractRedundant
     (α : Type*) [Fintype α] [DecidableEq α] (G : Digraph α) (σ : α → Fin 2)
-    (_hσ : Function.Surjective σ) (hconnected : (SimpleGraph.fromRel G.Adj).Connected)
+    (_hσ : Function.Surjective σ) (_hconnected : (SimpleGraph.fromRel G.Adj).Connected)
     (H : Finset (Finset α)) (hH : Explains H G σ) :
     Explains (contractRedundant H G σ) G σ ∧
       (∀ A ⊆ contractRedundant H G σ, A.Nonempty →
         (∀ C ∈ A, 1 < C.card ∧ C ≠ Finset.univ) →
           ¬ Explains (contractRedundant H G σ \ A) G σ) ∧
-      ∀ H' : Finset (Finset α), LeastResolved H' G σ → H' = contractRedundant H G σ
+      (∀ H' : Finset (Finset α), LeastResolved H' G σ → H' = contractRedundant H G σ) ∧
+      contractRedundant H G σ ⊆ H
 
 /-- **Consistent informative triples do not make a best match graph.** The two-coloured
 four-vertex digraph with vertices `a`, `b` (arcs `a → b` and `b → a`), `b'` (arc `b' → a`)
