@@ -81,4 +81,14 @@ example : coeff 2 ((kernel weights)⁻¹ false false) = 19 := by
   rw [← powers_eq_inv, coeff_powers]
   decide +kernel
 
+-- The adjugate quotient must use transposed cofactors. The asymmetric
+-- degree-two entries distinguish the requested orientation from its reverse.
+example :
+    let Q := invOfUnit (kernel weights).det 1 • (kernel weights).adjugate
+    coeff 2 (Q false true) = 6 ∧ coeff 2 (Q true false) = 10 := by
+  dsimp only
+  rw [← powers_eq_adjugate]
+  simp only [coeff_powers]
+  decide +kernel
+
 end MetaMathlibExt.WalkSeries
