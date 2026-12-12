@@ -8,12 +8,15 @@ It suffices to show that $d \le \dim M$ for every $M$-regular sequence $x_1, \do
 
 ## Expansion
 
-For the nonzero finitely generated module $M$ above, a good expansion bounds the length of every finite $M$-regular sequence $x_1, \dots, x_d$ in $\mathfrak m$ by the dimension of the support of $M$: each $x_i$ lowers the dimension of the support of the successive quotient $M/(x_1, \dots, x_{i-1})M$ by at least one, and the final quotient $M/(x_1, \dots, x_d)M$ is nonzero. It identifies the dimension of the support of $M$ with the Krull dimension of $R/\operatorname{ann} M$, using $\operatorname{Supp} M = V(\operatorname{ann} M)$, and then takes the supremum over all such sequences, which for this nonzero $M$ is its depth. A good expansion also links each prerequisite of its statement: the depth of a module; local rings; Noetherian rings.
+For the nonzero finitely generated module $M$ above, a good expansion bounds the length of every finite $M$-regular sequence $x_1, \dots, x_d$ in $\mathfrak m$ by the dimension of the support of $M$: each $x_i$ lowers the dimension of the support of the successive quotient $M/(x_1, \dots, x_{i-1})M$ by at least one, and the final quotient $M/(x_1, \dots, x_d)M$ is nonzero. It identifies the dimension of the support of $M$ with the Krull dimension of $R/\operatorname{ann} M$, using $\operatorname{Supp} M = V(\operatorname{ann} M)$, and then takes the supremum over all such sequences, which for this nonzero $M$ is its depth.
 
 ## Depends on
 
 - [Finitely generated module](../../modules/finitely-generated-module.md)
 - [Krull dimension of a commutative semiring](../krull-dimension/krull-dimension.md)
+- [Depth of a module over a local ring](local-depth.md), for $\operatorname{depth} M$
+- [Local ring](../local-rings-and-residue-fields/local-ring.md)
+- [Noetherian ring](../../noetherian-and-artinian-rings/noetherian-ring.md)
 
 ## Proof depends on
 
