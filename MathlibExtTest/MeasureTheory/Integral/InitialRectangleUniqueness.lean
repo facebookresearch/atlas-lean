@@ -20,7 +20,7 @@ example (f g : I × I → ℝ × ℝ) (μ : Measure I)
       ∫ z in Iic a ×ˢ Iic b, g z ∂(μ.map fun x ↦ (x, x))) :
     f =ᵐ[μ.map fun x ↦ (x, x)] g := (ae_eq_iff_setIntegral_eq_initial_rectangles hf hg).mpr h
 
--- With explicit closed intervals the iterated-integral hypothesis has the textbook endpoints.
+-- The iterated-integral hypothesis also applies to explicit closed intervals.
 example (f : I × I → ℝ) (hf : Integrable f (volume.prod volume))
     (h : ∀ a b : I, (∫ x in Icc 0 a, ∫ y in Icc 0 b, f (x, y)) = 0) :
     f =ᵐ[volume.prod volume] 0 := by

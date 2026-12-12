@@ -52,9 +52,8 @@ For a Borel measure $\mu$ on $[0,1]^2$ and two real Banach-space-valued integrab
 equality almost everywhere is equivalent to agreement of their integrals on every rectangle
 $[0,a]\times[0,b]$ with $a,b\in[0,1]$. The measure need not be a product measure.
 
-Source: derived here. The real-valued zero test for Lebesgue measure is posed as an exercise
-in Richard F. Bass, *Real Analysis for Graduate Students*, version 5.0, §11.4, Exercise 11.8,
-p. 98, https://bass.math.uconn.edu/. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §11.4,
+Exercise 11.8, p. 98. -/
 theorem ae_eq_iff_setIntegral_eq_initial_rectangles {μ : Measure (I × I)} {f g : I × I → E}
     (hf : Integrable f μ) (hg : Integrable g μ) :
     f =ᵐ[μ] g ↔ ∀ a b : I, (∫ z in Iic a ×ˢ Iic b, f z ∂μ) = ∫ z in Iic a ×ˢ Iic b, g z ∂μ := by
@@ -79,8 +78,8 @@ Let $f$ be Lebesgue integrable on $[0,1]^2$. If its iterated integral over every
 $[0,a]\times[0,b]$ is zero, integrating first in the second coordinate, then $f$ is zero
 almost everywhere for planar Lebesgue measure.
 
-Source: posed as an exercise in Richard F. Bass, *Real Analysis for Graduate Students*,
-version 5.0, §11.4, Exercise 11.8, p. 98, https://bass.math.uconn.edu/. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §11.4,
+Exercise 11.8, p. 98. -/
 theorem ae_eq_zero_of_integral_initial_rectangles {f : I × I → ℝ}
     (hf : Integrable f (volume.prod volume))
     (h : ∀ a b : I, (∫ x in Iic a, ∫ y in Iic b, f (x, y)) = 0) :
