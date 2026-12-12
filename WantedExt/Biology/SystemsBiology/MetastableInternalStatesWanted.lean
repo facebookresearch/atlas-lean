@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import MathlibExt.LinearAlgebra.TransposeSolvable
 public import Mathlib.Analysis.Asymptotics.Defs
 public import Mathlib.Analysis.Calculus.ContDiff.Basic
 public import Mathlib.Analysis.Calculus.Deriv.Basic
@@ -150,6 +151,13 @@ For a valid model, a solution `ζ` of `A(x*)ᵀ ζ = (v(s, x*))_s` exists, becau
 drift vanishes at the unstable point; it is unique up to adding a constant vector; and the
 constant `B` does not depend on which solution is taken, because the same vanishing makes the
 added constant drop out.
+
+The existence is the Fredholm alternative, proved in
+`MathlibExt.LinearAlgebra.TransposeSolvable.exists_transpose_mulVec_eq`: the transposed system
+is solvable exactly on the vectors orthogonal to the kernel of the matrix, and
+`∑_s ρ(s | x*) v(s, x*) = v̄(x*) = 0` says that the drift at the unstable point is such a
+vector. What this statement adds is the uniqueness, which needs the kernel of the transpose to
+be the constants, and the independence of `B`.
 
 Source: Newby and Chapman, arXiv:1304.6957, Section 3, equation (3.30). -/
 theorem_wanted boundary_layer_vector_exists_and_constant_well_defined
