@@ -39,7 +39,7 @@ parameter the kernel describes.
 ## References
 
 * D. Gianola and R. L. Fernando, "A multiple-trait Bayesian Lasso for genome-enabled analysis and
-  prediction of complex traits", Genetics 214 (2020), Equations (17)–(29),
+  prediction of complex traits", Genetics 214 (2020), Equations (1)–(29),
   https://doi.org/10.1534/genetics.119.302934.
 -/
 
@@ -50,36 +50,67 @@ namespace WantedExt.Biology.MultiTraitBayesianLassoWanted
 open Matrix MetaMathlibExt ProbabilityTheory WithLp
 open scoped Kronecker
 
-/-- The residual `y i - mu - ∑ j, X i j • B j` of individual `i`, at trait `t`. -/
+/-- **Residual of the multiple-trait regression.** The residual
+`y i - mu - ∑ j, X i j • B j` of individual `i`, at trait `t`.
+
+Source: D. Gianola and R. L. Fernando, "A multiple-trait Bayesian Lasso for genome-enabled
+analysis and prediction of complex traits", Genetics 214 (2020), Equation (1),
+https://doi.org/10.1534/genetics.119.302934. -/
 def residual {N T p : ℕ} (y : Fin N → Fin T → ℝ) (X : Matrix (Fin N) (Fin p) ℝ)
     (mu : Fin T → ℝ) (B : Fin p → Fin T → ℝ) (i : Fin N) (t : Fin T) : ℝ :=
   y i t - mu t - ∑ j, X i j * B j t
 
-/-- The residual scatter matrix `S_e = ∑ i, rᵢ rᵢᵀ` of the residuals `rᵢ`. -/
+/-- **Residual scatter matrix of the multiple-trait regression.** The matrix
+`S_e = ∑ i, rᵢ rᵢᵀ` of sums of squares and products of the residuals `rᵢ`.
+
+Source: D. Gianola and R. L. Fernando, "A multiple-trait Bayesian Lasso for genome-enabled
+analysis and prediction of complex traits", Genetics 214 (2020), Equation (3),
+https://doi.org/10.1534/genetics.119.302934. -/
 def residualScatter {N T p : ℕ} (y : Fin N → Fin T → ℝ) (X : Matrix (Fin N) (Fin p) ℝ)
     (mu : Fin T → ℝ) (B : Fin p → Fin T → ℝ) : Matrix (Fin T) (Fin T) ℝ :=
   ∑ i, vecMulVec (residual y X mu B i) (residual y X mu B i)
 
-/-- The effect scatter matrix `S_β = Om + ∑ j, βⱼ βⱼᵀ / vⱼ`. -/
+/-- **Effect scatter matrix of the multiple-trait Bayesian LASSO.** The matrix
+`S_β = Om + ∑ j, βⱼ βⱼᵀ / vⱼ` built from the marker effects, their mixing variances and the
+prior scale matrix `Om`.
+
+Source: D. Gianola and R. L. Fernando, "A multiple-trait Bayesian Lasso for genome-enabled
+analysis and prediction of complex traits", Genetics 214 (2020), Equation (28),
+https://doi.org/10.1534/genetics.119.302934. -/
 noncomputable def effectScatter {T p : ℕ} (B : Fin p → Fin T → ℝ) (v : Fin p → ℝ)
     (Om : Matrix (Fin T) (Fin T) ℝ) : Matrix (Fin T) (Fin T) ℝ :=
   Om + ∑ j, (v j)⁻¹ • vecMulVec (B j) (B j)
 
-/-- The inverse-Wishart kernel at `W`, with `nu` degrees of freedom and scale matrix `S`:
-`|W| ^ (-(nu + T + 1) / 2) * exp (-tr (W⁻¹ * S) / 2)`. -/
+/-- **Inverse-Wishart kernel.** The value at `W` of
+`|W| ^ (-(nu + T + 1) / 2) * exp (-tr (W⁻¹ * S) / 2)`, the kernel in the parametrization by
+`nu` degrees of freedom and scale matrix `S`.
+
+Source: D. Gianola and R. L. Fernando, "A multiple-trait Bayesian Lasso for genome-enabled
+analysis and prediction of complex traits", Genetics 214 (2020), Equations (16), (25) and (27),
+https://doi.org/10.1534/genetics.119.302934. -/
 noncomputable def iwKernel {T : ℕ} (nu : ℝ) (S W : Matrix (Fin T) (Fin T) ℝ) : ℝ :=
   W.det ^ (-(nu + (T : ℝ) + 1) / 2) * Real.exp (-(W⁻¹ * S).trace / 2)
 
-/-- The generalized inverse Gaussian kernel `w ^ (-1 / 2) * exp (-a / (2 * w) - w / 8)` of a
-mixing variance whose marker contributes the Mahalanobis form `a`. -/
+/-- **Mixing-variance kernel of the multiple-trait Bayesian LASSO.** The value
+`w ^ (-1 / 2) * exp (-a / (2 * w) - w / 8)` at a mixing variance `w` whose marker contributes the
+Mahalanobis form `a`; it is a generalized inverse Gaussian kernel.
+
+Source: D. Gianola and R. L. Fernando, "A multiple-trait Bayesian Lasso for genome-enabled
+analysis and prediction of complex traits", Genetics 214 (2020), Equation (29),
+https://doi.org/10.1534/genetics.119.302934. The source does not name this family: it calls that
+density "not in a recognizable form". -/
 noncomputable def gigKernel (a w : ℝ) : ℝ :=
   w ^ (-(1 : ℝ) / 2) * Real.exp (-a / (2 * w) - w / 8)
 
-/-- The unnormalized joint density of the data `y` and the parameters `mu`, `B`, `R`, `Sig` and
-`v`: the Gaussian likelihood of the residuals, the improper prior `|R| ^ (-(T + 1) / 2)` on the
-location and residual covariance, the normal scale mixture `B j ∼ N (0, v j • Sig)` with
-`v j ∼ Gamma (shape (T + 1) / 2, rate 1 / 8)`, and the inverse-Wishart kernel with `nub` degrees
-of freedom and scale matrix `Om` on `Sig`. -/
+/-- **Joint density of the multiple-trait Bayesian LASSO.** The unnormalized joint density of the
+data `y` and the parameters `mu`, `B`, `R`, `Sig` and `v`: the Gaussian likelihood of the
+residuals, the improper prior `|R| ^ (-(T + 1) / 2)` on the location and residual covariance, the
+normal scale mixture `B j ∼ N (0, v j • Sig)` with `v j ∼ Gamma (shape (T + 1) / 2, rate 1 / 8)`,
+and the inverse-Wishart kernel with `nub` degrees of freedom and scale matrix `Om` on `Sig`.
+
+Source: D. Gianola and R. L. Fernando, "A multiple-trait Bayesian Lasso for genome-enabled
+analysis and prediction of complex traits", Genetics 214 (2020), Equation (17), with its factors
+from Equations (2), (6), (10), (13) and (16), https://doi.org/10.1534/genetics.119.302934. -/
 noncomputable def jointDensity {N T p : ℕ} (y : Fin N → Fin T → ℝ)
     (X : Matrix (Fin N) (Fin p) ℝ) (nub : ℝ) (Om : Matrix (Fin T) (Fin T) ℝ)
     (mu : Fin T → ℝ) (B : Fin p → Fin T → ℝ) (R Sig : Matrix (Fin T) (Fin T) ℝ)
@@ -89,25 +120,41 @@ noncomputable def jointDensity {N T p : ℕ} (y : Fin N → Fin T → ℝ)
     (∏ j, multivariateGaussianPDFReal 0 (v j • Sig) (toLp 2 (B j))) *
     (∏ j, gammaPDFReal (((T : ℝ) + 1) / 2) (1 / 8) (v j)) * iwKernel nub Om Sig
 
-/-- The residuals stacked by columns: the `N` residuals of trait `1`, then those of trait `2`,
-and so on. -/
+/-- **Column-stacked residuals.** The residuals sorted by individuals within trait: the `N`
+residuals of trait `1`, then those of trait `2`, and so on.
+
+Source: D. Gianola and R. L. Fernando, "A multiple-trait Bayesian Lasso for genome-enabled
+analysis and prediction of complex traits", Genetics 214 (2020), Equation (4),
+https://doi.org/10.1534/genetics.119.302934. -/
 def stackedResidual {N T p : ℕ} (y : Fin N → Fin T → ℝ) (X : Matrix (Fin N) (Fin p) ℝ)
     (mu : Fin T → ℝ) (B : Fin p → Fin T → ℝ) : Fin T × Fin N → ℝ :=
   fun z => residual y X mu B z.2 z.1
 
-/-- The marker effects stacked by columns, `vec B`: the `p` effects on trait `1`, then those on
-trait `2`, and so on. -/
+/-- **Column-stacked marker effects.** The vector `vec B` of marker effects sorted by markers
+within trait: the `p` effects on trait `1`, then those on trait `2`, and so on.
+
+Source: D. Gianola and R. L. Fernando, "A multiple-trait Bayesian Lasso for genome-enabled
+analysis and prediction of complex traits", Genetics 214 (2020), Equation (4),
+https://doi.org/10.1534/genetics.119.302934. -/
 def stackedEffects {T p : ℕ} (B : Fin p → Fin T → ℝ) : Fin T × Fin p → ℝ :=
   fun z => B z.2 z.1
 
-/-- The location parameters `(mu, vec B)` of the model, stacked by columns. -/
+/-- **Location parameters of the multiple-trait Bayesian LASSO.** The intercept and the
+column-stacked marker effects, `(mu, vec B)`, as one vector.
+
+Source: D. Gianola and R. L. Fernando, "A multiple-trait Bayesian Lasso for genome-enabled
+analysis and prediction of complex traits", Genetics 214 (2020), Equations (4) and (19),
+https://doi.org/10.1534/genetics.119.302934. -/
 def locationVector {T p : ℕ} (mu : Fin T → ℝ) (B : Fin p → Fin T → ℝ) :
     Fin T ⊕ (Fin T × Fin p) → ℝ :=
   Sum.elim mu (stackedEffects B)
 
-/-- The precision matrix `C` of the location parameters given the remaining parameters, with
-blocks `N • R⁻¹`, `R⁻¹ ⊗ 1ᵀX`, `R⁻¹ ⊗ Xᵀ1` and `R⁻¹ ⊗ XᵀX + Sig⁻¹ ⊗ D⁻¹`, where
-`D = diagonal v`. -/
+/-- **Precision matrix of the location parameters.** The matrix `C` with blocks `N • R⁻¹`,
+`R⁻¹ ⊗ 1ᵀX`, `R⁻¹ ⊗ Xᵀ1` and `R⁻¹ ⊗ XᵀX + Sig⁻¹ ⊗ D⁻¹`, where `D = diagonal v`.
+
+Source: D. Gianola and R. L. Fernando, "A multiple-trait Bayesian Lasso for genome-enabled
+analysis and prediction of complex traits", Genetics 214 (2020), Equations (19) and (20),
+https://doi.org/10.1534/genetics.119.302934. -/
 noncomputable def locationPrecision {N T p : ℕ} (X : Matrix (Fin N) (Fin p) ℝ)
     (R Sig : Matrix (Fin T) (Fin T) ℝ) (v : Fin p → ℝ) :
     Matrix (Fin T ⊕ (Fin T × Fin p)) (Fin T ⊕ (Fin T × Fin p)) ℝ :=
@@ -115,14 +162,25 @@ noncomputable def locationPrecision {N T p : ℕ} (X : Matrix (Fin N) (Fin p) �
     (Matrix.of fun z t => R⁻¹ z.1 t * ∑ i, X i z.2)
     (R⁻¹ ⊗ₖ (Xᵀ * X) + Sig⁻¹ ⊗ₖ (diagonal v)⁻¹)
 
-/-- The vector `((R⁻¹ ⊗ 1ᵀ) y*, (R⁻¹ ⊗ Xᵀ) y*)` of the column-stacked data `y*`. -/
+/-- **Shift vector of the location parameters.** The vector
+`((R⁻¹ ⊗ 1ᵀ) y*, (R⁻¹ ⊗ Xᵀ) y*)` of the column-stacked data `y*`.
+
+Source: D. Gianola and R. L. Fernando, "A multiple-trait Bayesian Lasso for genome-enabled
+analysis and prediction of complex traits", Genetics 214 (2020), Equation (19), which prints the
+second block with a stray transpose, as `(R₀⁻¹ ⊗ X′)′ y*`,
+https://doi.org/10.1534/genetics.119.302934. -/
 noncomputable def locationShift {N T p : ℕ} (y : Fin N → Fin T → ℝ)
     (X : Matrix (Fin N) (Fin p) ℝ) (R : Matrix (Fin T) (Fin T) ℝ) :
     Fin T ⊕ (Fin T × Fin p) → ℝ :=
   Sum.elim (fun t => ∑ s, R⁻¹ t s * ∑ i, y i s)
     (fun z => ∑ s, R⁻¹ z.1 s * ∑ i, X i z.2 * y i s)
 
-/-- The conditional mean `C⁻¹ ((R⁻¹ ⊗ 1ᵀ) y*, (R⁻¹ ⊗ Xᵀ) y*)` of the location parameters. -/
+/-- **Conditional mean of the location parameters.** The vector
+`C⁻¹ ((R⁻¹ ⊗ 1ᵀ) y*, (R⁻¹ ⊗ Xᵀ) y*)`, for the precision matrix `C` of `locationPrecision`.
+
+Source: D. Gianola and R. L. Fernando, "A multiple-trait Bayesian Lasso for genome-enabled
+analysis and prediction of complex traits", Genetics 214 (2020), Equation (19),
+https://doi.org/10.1534/genetics.119.302934. -/
 noncomputable def locationMean {N T p : ℕ} (y : Fin N → Fin T → ℝ)
     (X : Matrix (Fin N) (Fin p) ℝ) (R Sig : Matrix (Fin T) (Fin T) ℝ) (v : Fin p → ℝ) :
     Fin T ⊕ (Fin T × Fin p) → ℝ :=
@@ -139,8 +197,8 @@ inverse-Wishart kernel with `p + nub` degrees of freedom and scale matrix the ef
 `effectScatter`; and the mixing variances are independent, with the generalized inverse Gaussian
 kernels `gigKernel (βⱼᵀ Sig⁻¹ βⱼ)`, which the source samples by Metropolis–Hastings. Each of
 these proportionalities holds with a single positive constant, uniformly in the parameter the
-kernel describes. The residual scatter is singular when `N < T`, since it is a sum of `N`
-rank-one matrices, while the effect scatter is positive definite whenever `Om` is.
+kernel describes. The residual scatter is singular when `N < T`, while the effect scatter is
+positive definite whenever `Om` is.
 
 Stacking by columns, that is observations within each trait, the residual factors of the
 likelihood are the Gaussian density with covariance `R ⊗ₖ 1`, and the marker-effect prior
@@ -150,9 +208,12 @@ factors are the Gaussian density with covariance `Sig ⊗ₖ diagonal v`; the lo
 `IW (N + T, S_e)` and `IW (p + T + nub, S_β)`.
 
 Source: D. Gianola and R. L. Fernando, "A multiple-trait Bayesian Lasso for genome-enabled
-analysis and prediction of complex traits", Genetics 214 (2020), section "Joint posterior and
-fully conditional distributions", Equations (17)–(29),
-https://doi.org/10.1534/genetics.119.302934. -/
+analysis and prediction of complex traits", Genetics 214 (2020), sections "Multi-Trait Regression
+Model" and "Joint posterior and fully conditional distributions", Equations (1)–(29),
+https://doi.org/10.1534/genetics.119.302934. The source does not prove that the residual scatter
+is singular when `N < T`, that the effect scatter and `locationPrecision` are positive definite,
+or that the mixing-variance kernels are generalized inverse Gaussian: it calls Equation (29)
+"not in a recognizable form". -/
 public theorem_wanted multiTraitBayesianLasso_fullConditionals (N T p : ℕ) (hN : 1 ≤ N)
     (y : Fin N → Fin T → ℝ) (X : Matrix (Fin N) (Fin p) ℝ) (nub : ℝ)
     (Om : Matrix (Fin T) (Fin T) ℝ) (hOm : Om.PosDef) (mu : Fin T → ℝ) (B : Fin p → Fin T → ℝ)
