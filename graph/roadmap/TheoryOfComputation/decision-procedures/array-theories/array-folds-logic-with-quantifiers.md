@@ -1,10 +1,14 @@
 # Array folds logic with an ∃\*∀\* quantifier prefix is undecidable
 
+Adding a universally quantified index to [array folds logic](array-folds-logic-formulas.md), that is allowing formulas with an $\exists^*\forall^*$ prefix, makes its satisfiability undecidable.
+
 **Theorem.** There is no algorithm that decides satisfiability for array folds logic formulas with a block of existential integer quantifiers followed by a block of universal integer quantifiers. Integers range over $\mathbb{Z}$, arrays are finite sequences of integers, and free variables, including array variables, are assigned existentially when testing satisfiability. Undecidability already holds with one universally quantified integer variable.
+
+The cited source reports [PSPACE-completeness for its quantifier-free fragment](array-folds-logic-satisfiability-is-pspace-complete.md); the finite-array boundary semantics remain to be specified. The source also shows that adding a concatenation operator on arrays makes AFL undecidable, by reduction from a theory of concatenation; that extension is not stated here.
 
 ## Depends on
 
-- [Array folds logic](array-folds-logic.md)
+- [Array folds logic formulas and satisfiability](array-folds-logic-formulas.md)
 - [Decidability by multi-stack machines](../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
@@ -21,7 +25,7 @@ Given a polynomial equation, move the terms with negative coefficients to the ot
 
 ## Remarks
 
-The proof of Theorem 4.2 in the cited version uses windows from $j$ through $j+y$, truncated at the array boundary. Those conditions do not by themselves encode the product: for the array $(0,0,1)$ and $y=2$, each tested window contains one $1$, yet the length is $3$, not $2\cdot 1$. The linked multiplication lemma instead tests full windows of length $y$ and fixes the positions of the first and last block ends. In contrast, satisfiability without universal quantifiers is PSPACE-complete by Theorem 4.1.
+The proof of Theorem 4.2 in the cited version uses windows from $j$ through $j+y$, truncated at the array boundary. Those conditions do not by themselves encode the product: for the array $(0,0,1)$ and $y=2$, each tested window contains one $1$, yet the length is $3$, not $2\cdot 1$. The linked multiplication lemma instead tests full windows of length $y$ and fixes the positions of the first and last block ends. For satisfiability without universal quantifiers, Theorem 4.1 of the source reports PSPACE-completeness, with the boundary semantics open as said above.
 
 ## Sources
 

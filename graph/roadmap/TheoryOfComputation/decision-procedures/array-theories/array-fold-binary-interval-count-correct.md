@@ -8,7 +8,7 @@
 
 ## Proof depends on
 
-- [Array folds logic](array-folds-logic.md)
+- [Array folds logic](array-folds-logic-formulas.md)
 
 ## Proof
 

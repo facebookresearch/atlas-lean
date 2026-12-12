@@ -9,7 +9,7 @@ Here $\mathbf{i}$ is the current index and $\mathbf{e}$ is its cell value. The t
 
 ## Depends on
 
-- [Array folds logic](array-folds-logic.md)
+- [Array folds logic](array-folds-logic-formulas.md)
 
 ## Sources
 

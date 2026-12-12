@@ -15,7 +15,7 @@ Here $C(a,s,t,k)$ is the binary interval counting fold from index $s$ to final i
 
 ## Depends on
 
-- [Array folds logic](array-folds-logic.md)
+- [Array folds logic](array-folds-logic-formulas.md)
 - [Binary interval counting fold](array-fold-binary-interval-count.md)
 
 ## Proof depends on
