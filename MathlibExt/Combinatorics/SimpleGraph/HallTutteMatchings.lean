@@ -34,8 +34,9 @@ of edges between `S ⊆ A` and `T ⊆ B` is `(Rel.interedges r S T).card`.
 
 ## Main results
 
-* `exists_injective_of_card_le_card_biUnion`: Hall's theorem for a relation between two finite
-  sets.
+* `exists_injective_of_card_le_card_biUnion`: Hall's theorem (Mathlib's
+  `Finset.all_card_le_biUnion_card_iff_exists_injective`) restated for a relation between two
+  finite sets.
 * `exists_injective_of_le_add_minDegree`: a bipartite graph with `|A| ≤ |B|` and
   `δ_A + δ_B ≥ |A|` has a matching covering `A` (Observation 9.1 of the paper).
 * `exists_injective_of_upperDensity`: a bipartite graph whose left degrees are at least `D` and
@@ -68,10 +69,11 @@ theorem card_interedges_eq_sum (S : Finset α) (T : Finset β) :
   refine Finset.sum_congr rfl fun a _ => ?_
   rw [Finset.card_filter]
 
-/-- **Hall's theorem for a relation between finite sets.** Let $r \subseteq \alpha \times \beta$
-and let $A, B$ be finite sets. If every $S \subseteq A$ satisfies
-$|S| \le |\{b \in B : \exists a \in S,\ r(a, b)\}|$, then there is an injective map
-$f : A \to B$ with $r(a, f(a))$ for every $a \in A$.
+/-- **Hall's condition gives a matching of a relation between finite sets.** Let
+$r \subseteq \alpha \times \beta$ and let $A, B$ be finite sets. If every $S \subseteq A$
+satisfies $|S| \le |\{b \in B : \exists a \in S,\ r(a, b)\}|$, then there is an injective map
+$f : A \to B$ with $r(a, f(a))$ for every $a \in A$. This restates Hall's marriage theorem,
+Mathlib's `Finset.all_card_le_biUnion_card_iff_exists_injective`, for a relation.
 
 Source: P. Hall, *On representatives of subsets*, J. London Math. Soc. 10 (1935), 26–30. -/
 theorem exists_injective_of_card_le_card_biUnion [DecidableEq β] (A : Finset α) (B : Finset β)
@@ -241,6 +243,8 @@ theorem ncard_add_two_le_of_isTutteViolator {V : Type*} [Finite V] {G : SimpleGr
 
 /-- **Tutte's theorem with parity.** A finite graph with an even number of vertices and no
 perfect matching has a vertex set $u$ such that $G - u$ has at least $|u| + 2$ odd components.
+This restates Tutte's theorem, Mathlib's `SimpleGraph.exists_isTutteViolator`, with the parity
+count of `ncard_add_two_le_of_isTutteViolator`.
 
 Source: W. T. Tutte, *The factorization of linear graphs*, J. London Math. Soc. 22 (1947),
 107–111. -/

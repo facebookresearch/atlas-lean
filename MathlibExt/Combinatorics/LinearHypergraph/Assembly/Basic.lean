@@ -22,7 +22,7 @@ A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász conjecture*, 
 
 ## Main results
 
-* `edgeColorable_of_degree_le`: Vizing's theorem for graphs given as sets of pairs.
+* `edgeColorable_of_degree_le`: Vizing's theorem restated for graphs given as sets of pairs.
 * `IsLinear.degree_twoEdges_add_card_le`: $d_G(w) + |e| \le n$ for $w \in e$, $|e| \ge 3$.
 * `twoEdges_regEdge_regIndex`: $H_{\mathrm{reg}}$ and $H$ have the same graph part, so the same
   set $U$, graph $G'$ and absorbers.
@@ -65,9 +65,10 @@ def pairGraph (G : Finset (Finset V)) : _root_.SimpleGraph V where
   symm := ⟨fun u v h => ⟨h.1.symm, by rw [Finset.pair_comm]; exact h.2⟩⟩
   loopless := ⟨fun u h => h.1 rfl⟩
 
-/-- **Vizing's theorem.** If every element of `G` has two vertices and every vertex lies in
-at most $D$ of them, then `G` has a proper edge colouring with $D + 1$ colours (V. G. Vizing,
-Diskret. Analiz 3 (1964), 25–30). -/
+/-- **Edge colourings of sets of pairs from Vizing's theorem.** If every element of `G` has two
+vertices and every vertex lies in at most $D$ of them, then `G` has a proper edge colouring with
+$D + 1$ colours. This restates Vizing's theorem (V. G. Vizing, Diskret. Analiz 3 (1964), 25–30),
+`MathlibExt.Combinatorics.SimpleGraph.EdgeColoringWanted.vizing`, for sets of pairs. -/
 theorem edgeColorable_of_degree_le [Finite V] (G : Finset (Finset V))
     (hG : ∀ e ∈ G, e.card = 2) (D : ℕ) (hΔ : ∀ v, degree G v ≤ D) :
     EdgeColorable G (D + 1) := by

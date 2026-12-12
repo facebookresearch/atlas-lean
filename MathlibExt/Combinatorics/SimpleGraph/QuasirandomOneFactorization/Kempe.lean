@@ -47,7 +47,6 @@ every colour class has as many edges inside $A$ as outside $A$.
 * `sum_colorDegree`: $\sum_v d_l(v) = 2 e_l$.
 * `exists_kempe_step`: a Kempe change moving one edge from a larger to a smaller colour class.
 * `exists_isProperSym2Coloring_colorCount_eq`: proper colourings with prescribed class sizes.
-* `exists_isProperSym2Coloring_of_maxDegree_lt`: Vizing's theorem for colourings of pairs.
 * `exists_balanced_isProperSym2Coloring`: balanced colourings of graphs with two equal sides.
 
 The Kempe-change and component-counting arguments adapt the private ones of
@@ -516,9 +515,11 @@ section Vizing
 
 variable [Fintype V]
 
-/-- **Vizing's theorem for colourings of pairs.** A graph $H$ with maximum degree less than $k$
-has a proper colouring of its pairs of vertices with colours in $\{0, \dots, k-1\}$. -/
-theorem exists_isProperSym2Coloring_of_maxDegree_lt (H : _root_.SimpleGraph V)
+/-- **Proper colourings of pairs from Vizing's theorem.** A graph $H$ with maximum degree less
+than $k$ has a proper colouring of its pairs of vertices with colours in $\{0, \dots, k-1\}$.
+This restates Vizing's theorem,
+`MathlibExt.Combinatorics.SimpleGraph.EdgeColoringWanted.vizing`, for colourings of pairs. -/
+private theorem exists_isProperSym2Coloring_of_maxDegree_lt (H : _root_.SimpleGraph V)
     [DecidableRel H.Adj] {k : ℕ} (hk : H.maxDegree < k) :
     ∃ c : Sym2 V → Fin k, IsProperSym2Coloring H c := by
   obtain ⟨C, hC⟩ := vizing H

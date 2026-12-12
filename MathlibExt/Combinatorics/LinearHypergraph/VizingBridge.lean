@@ -143,6 +143,8 @@ open Finset
 /-- **Vizing's theorem for edge sets.** If every edge of the finite graph $G$ has exactly two
 vertices and $d_G(v) \le D$ for every vertex $v$, then $G$ is $(D + 1)$-edge-colourable.
 
+This restates `MathlibExt.Combinatorics.SimpleGraph.EdgeColoringWanted.vizing` for edge sets.
+
 Source: V. G. Vizing, Diskret. Analiz 3 (1964), 25–30; first part of Theorem 4.5 in Kang, Kelly,
 Kühn, Methuku and Osthus (2023). -/
 theorem edgeColorable_succ_of_degree_le {V : Type*} [Finite V] [DecidableEq V]
@@ -155,7 +157,10 @@ theorem edgeColorable_succ_of_degree_le {V : Type*} [Finite V] [DecidableEq V]
 
 /-- **Vizing's theorem for edge sets with few vertices of maximum degree.** Let $D > 0$, let every
 edge of the finite graph $G$ have exactly two vertices, and let $d_G(v) \le D$ for every vertex
-$v$. If at most two vertices $v$ have $d_G(v) = D$, then $G$ is $D$-edge-colourable.
+$v$. If at most two vertices $v$ have $d_G(v) = D$, then $G$ is $D$-edge-colourable. This
+restates
+`MathlibExt.Combinatorics.SimpleGraph.EdgeColoringWanted.vizing_of_card_filter_degree_eq_le_two`
+for edge sets.
 
 Source: V. G. Vizing, *The chromatic class of a multigraph*, Cybernetics 1 (1965), no. 3, 32–41;
 second part of Theorem 4.5 in Kang, Kelly, Kühn, Methuku and Osthus (2023), with $D > 0$. -/
