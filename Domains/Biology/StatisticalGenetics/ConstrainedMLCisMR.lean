@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.Probability.Distributions.GaussianQuadraticLoss
+public import Mathlib.Probability.Distributions.Gaussian.Multivariate
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.Tactic.FinCases
@@ -16,6 +16,7 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import MathlibExt.InformationTheory.VectorGaussianKL
 
 /-! # Selection of pleiotropic variants by constrained Gaussian likelihood
 
@@ -135,28 +136,33 @@ theorem bic_eq_of_minimizer {S T : M m} (hS : S.PosDef) (hT : T.PosDef) (n k : �
     bic n k S T z F = deviance S T z p + k * Real.log n :=
   le_antisymm (bic_le hS hT n k z hp) (le_bic ⟨p, hp⟩ hmin)
 
+open MathlibExt.InformationTheory.VectorGaussianKL
+  (integrable_quadratic_multivariateGaussian integral_quadratic_multivariateGaussian)
+
 private lemma dev_integrable (p q : Parameter m) {S T : M m} (hS : S.PosDef) (hT : T.PosDef) :
-    Integrable (fun z ↦ deviance S T z q) (sampleLaw p S T) :=
-  ((integrable_quadraticLoss_multivariateGaussian p.means.1 hS.posSemidef S⁻¹ q.exposure).comp_fst
-    _).add ((integrable_quadraticLoss_multivariateGaussian p.means.2 hT.posSemidef T⁻¹
-      q.outcome).comp_snd _)
+    Integrable (fun z ↦ deviance S T z q) (sampleLaw p S T) := by
+  have hx := integrable_quadratic_multivariateGaussian p.means.1 q.means.1 S S⁻¹ hS.posSemidef
+  have hy := integrable_quadratic_multivariateGaussian p.means.2 q.means.2 T T⁻¹ hT.posSemidef
+  simpa only [deviance, sampleLaw, Parameter.means, ofLp_sub, Pi.add_def] using
+    (hx.comp_fst _).add (hy.comp_snd _)
 
 /-- For any true and fitted `m`-variant parameters `p,q` and positive definite covariances `S,T`,
 the expected deviance at `q` is `2m` plus its deviance evaluated at the true mean pair.
 Sources: Derived here from Lin and Pan (2024), Eqs. (11)–(12). -/
 theorem expected_deviance (p q : Parameter m) {S T : M m} (hS : S.PosDef) (hT : T.PosDef) :
     (∫ z, deviance S T z q ∂sampleLaw p S T) = 2 * (m : ℝ) + deviance S T p.means q := by
-  let f := fun x : E m ↦ (ofLp x - q.exposure) ⬝ᵥ S⁻¹ *ᵥ (ofLp x - q.exposure)
-  let g := fun y : E m ↦ (ofLp y - q.outcome) ⬝ᵥ T⁻¹ *ᵥ (ofLp y - q.outcome)
-  change (∫ z, f z.1 + g z.2 ∂sampleLaw p S T) = _
-  rw [integral_add ((integrable_quadraticLoss_multivariateGaussian _ hS.posSemidef _ _).comp_fst _)
-    ((integrable_quadraticLoss_multivariateGaussian _ hT.posSemidef _ _).comp_snd _),
-    integral_fun_fst f, integral_fun_snd g]
-  simp only [f, g, probReal_univ, one_smul, integral_quadraticLoss_multivariateGaussian _
-    hS.posSemidef, integral_quadraticLoss_multivariateGaussian _ hT.posSemidef,
+  let f := fun x : E m ↦ ofLp (x - q.means.1) ⬝ᵥ S⁻¹ *ᵥ ofLp (x - q.means.1)
+  let g := fun y : E m ↦ ofLp (y - q.means.2) ⬝ᵥ T⁻¹ *ᵥ ofLp (y - q.means.2)
+  have hdev (z : E m × E m) : deviance S T z q = f z.1 + g z.2 := by
+    simp only [deviance, f, g, Parameter.means, ofLp_sub]
+  simp_rw [hdev]
+  have hx := integrable_quadratic_multivariateGaussian p.means.1 q.means.1 S S⁻¹ hS.posSemidef
+  have hy := integrable_quadratic_multivariateGaussian p.means.2 q.means.2 T T⁻¹ hT.posSemidef
+  rw [integral_add (hx.comp_fst _) (hy.comp_snd _), integral_fun_fst f, integral_fun_snd g]
+  simp only [f, g, probReal_univ, one_smul, integral_quadratic_multivariateGaussian _ _ _ _
+    hS.posSemidef, integral_quadratic_multivariateGaussian _ _ _ _ hT.posSemidef,
     nonsing_inv_mul _ (S.isUnit_iff_isUnit_det.mp hS.isUnit),
-    nonsing_inv_mul _ (T.isUnit_iff_isUnit_det.mp hT.isUnit), Matrix.trace_one,
-    Fintype.card_fin, deviance]
+    nonsing_inv_mul _ (T.isUnit_iff_isUnit_det.mp hT.isUnit), Matrix.trace_one, Fintype.card_fin]
   ring
 
 /-- The five-variant truth has slope `1/2`, exposure effects `(a,a,0,0,0)` and direct effects
