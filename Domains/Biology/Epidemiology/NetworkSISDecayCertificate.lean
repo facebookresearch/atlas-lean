@@ -17,7 +17,6 @@ import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import MathlibExt.Analysis.ODE.InvariantRegions
-import MathlibExt.Analysis.ODE.RectangularInvariant
 
 /-!
 # Decay-rate certificates for the network SIS and two-class COVID-19 models
@@ -75,7 +74,7 @@ susceptible fractions have decreased. The Perron data of `A` give a left and a r
 identifies their eigenvalue with `λ_max(β A - γ I)`. For the converse, the initial state is a small
 multiple `ε w` of the right Perron eigenvector `w` of `A`: there the derivative of
 `v ⬝ x(t) - e^{-α t} (v ⬝ x(0))` at `t = 0` is positive. Solutions from `[0, 1]ⁿ` exist by
-`MathlibExt.Analysis.ODE.exists_forward_solution_in_Icc`. The two-class model keeps its fractions
+`LevinsNetwork.exists_isSolution_and_lipschitzOnWith`. The two-class model keeps its fractions
 nonnegative by `MetaMathlibExt.orthant_invariant_of_boundary_nonneg`, and the hypotheses `β_s > 0`
 and `ε > 0`, with the irreducibility of `A` and `s(t₀) > 0`, make `M(s(t₀))` support-irreducible.
 
@@ -173,21 +172,6 @@ theorem commuterField_eq (β γ : ℝ) (τ : Matrix ι ι ℝ) (N x : ι → ℝ
 /-! ### Irreducible mixing matrices -/
 
 omit [Fintype ι] [DecidableEq ι] in
--- An irreducible nonnegative matrix is support-irreducible.
-private theorem isSupportIrreducible_of_isIrreducible {A : Matrix ι ι ℝ}
-    (hA : A.IsIrreducible) : IsSupportIrreducible A := by
-  intro i j
-  let := Matrix.toQuiver A
-  obtain ⟨p, -⟩ := hA.connected i j
-  induction p with
-  | nil => exact .refl
-  | @cons b c p e ih =>
-    by_cases h : b = c
-    · subst h
-      exact ih
-    · exact ih.tail ⟨h, e.down.ne'⟩
-
-omit [Fintype ι] [DecidableEq ι] in
 -- Every column of an irreducible matrix has a positive entry.
 private theorem exists_pos_col_of_isIrreducible {A : Matrix ι ι ℝ} (hA : A.IsIrreducible)
     (j : ι) : ∃ k, 0 < A k j := by
@@ -229,32 +213,6 @@ theorem decay_of_vecMul_eq_smul {A : Matrix ι ι ℝ} (hA : ∀ i j, 0 ≤ A i 
       (Finset.sum_nonneg fun j _ => mul_nonneg (hC i j) (hbox s hs j).1))
   linarith
 
-omit [DecidableEq ι] in
-/-- The network SIS model has a solution on `[0, ∞)` from every initial state in `[0, 1]ⁿ`. -/
-private theorem exists_isSolution {C : Matrix ι ι ℝ} {e : ι → ℝ} (hC : ∀ i j, 0 ≤ C i j)
-    (he : ∀ i, 0 ≤ e i) {x₀ : ι → ℝ} (hx₀ : ∀ i, x₀ i ∈ Icc 0 1) :
-    ∃ x : ℝ → ι → ℝ, LevinsNetwork.IsSolution C e x ∧ x 0 = x₀ := by
-  have hF : ContDiff ℝ 1 (LevinsNetwork.field C e) := by
-    refine contDiff_pi.2 fun i => ?_
-    simp only [LevinsNetwork.field, mulVec, dotProduct]
-    fun_prop
-  obtain ⟨K, hK⟩ := LocallyLipschitzOn.exists_lipschitzOnWith_of_compact
-    (isCompact_Icc : IsCompact (Icc (0 : ι → ℝ) 1)) hF.locallyLipschitz.locallyLipschitzOn
-  have hin : ∀ y ∈ Icc (0 : ι → ℝ) 1, ∀ i,
-      (y i = (0 : ι → ℝ) i → 0 ≤ LevinsNetwork.field C e y i) ∧
-        (y i = (1 : ι → ℝ) i → LevinsNetwork.field C e y i ≤ 0) := by
-    intro y hy i
-    constructor
-    · intro hyi
-      simp only [LevinsNetwork.field, hyi, Pi.zero_apply, sub_zero, one_mul, mul_zero]
-      exact Finset.sum_nonneg fun j _ => mul_nonneg (hC i j) (hy.1 j)
-    · intro hyi
-      simp only [LevinsNetwork.field, hyi, Pi.one_apply, sub_self, zero_mul, zero_sub, mul_one]
-      exact neg_nonpos.2 (he i)
-  obtain ⟨x, hx0, -, hx⟩ := MathlibExt.Analysis.ODE.exists_forward_solution_in_Icc
-    (fun _ => zero_le_one) hK hin 0 (x₀ := x₀) ⟨fun i => (hx₀ i).1, fun i => (hx₀ i).2⟩
-  exact ⟨x, ⟨fun t ht => hx t ht⟩, hx0⟩
-
 /-- A function vanishing at `0` with positive derivative there is positive just after `0`. -/
 private theorem exists_pos_of_hasDerivAt {g : ℝ → ℝ} {D : ℝ} (hg : HasDerivAt g D 0)
     (hD : 0 < D) (h0 : g 0 = 0) : ∃ t > 0, 0 < g t := by
@@ -290,7 +248,7 @@ theorem exists_decay_of_forall_re_le [Nonempty ι] {A : Matrix ι ι ℝ} (hA : 
         (∀ i, x 0 i ∈ Icc 0 1) → ∀ t₀ t, 0 ≤ t₀ → t₀ ≤ t →
           v ⬝ᵥ x t ≤ exp (-(α * (t - t₀))) * v ⬝ᵥ x t₀ := by
   obtain ⟨ρ, u, w, hu, hw, hAw, huA⟩ :=
-    (isSupportIrreducible_of_isIrreducible hA).exists_perron fun i j _ => hA.nonneg i j
+    hA.isSupportIrreducible.exists_perron fun i j _ => hA.nonneg i j
   have hW : u ᵥ* (β • A - γ • 1) = (β * ρ - γ) • u := by
     rw [vecMul_sub, vecMul_smul, huA, vecMul_smul, vecMul_one, smul_smul, sub_smul]
   have hWw : (β • A - γ • 1) *ᵥ w = (β * ρ - γ) • w := by
@@ -300,7 +258,7 @@ theorem exists_decay_of_forall_re_le [Nonempty ι] {A : Matrix ι ι ℝ} (hA : 
   refine ⟨β * ρ - γ, u, hu, hW, fun μ hμ => ?_, fun x hx hx0 t₀ t ht₀ ht =>
     decay_of_vecMul_eq_smul (fun i j => hA.nonneg i j) hβ hγ
       (fun i => (hu i).le) hW hr hx hx0 ht₀ ht⟩
-  have h := (isSupportIrreducible_of_isIrreducible hA).re_le_of_mem_spectrum_smul_add
+  have h := hA.isSupportIrreducible.re_le_of_mem_spectrum_smul_add
     (fun i j _ => hA.nonneg i j) hu huA hβ (d := -γ) (by rwa [neg_smul, ← sub_eq_add_neg])
   linarith
 
@@ -326,8 +284,8 @@ theorem exists_not_decay_of_lt_re [Nonempty ι] {A : Matrix ι ι ℝ} (hA : A.I
         ∀ v : ι → ℝ, (∀ i, 0 < v i) → ∃ t > 0, exp (-(α * t)) * v ⬝ᵥ x 0 < v ⬝ᵥ x t := by
   obtain ⟨μ, hμ, hμα⟩ := hspec
   obtain ⟨ρ, u, w, hu, hw, hAw, huA⟩ :=
-    (isSupportIrreducible_of_isIrreducible hA).exists_perron fun i j _ => hA.nonneg i j
-  have hμρ := (isSupportIrreducible_of_isIrreducible hA).re_le_of_mem_spectrum_smul_add
+    hA.isSupportIrreducible.exists_perron fun i j _ => hA.nonneg i j
+  have hμρ := hA.isSupportIrreducible.re_le_of_mem_spectrum_smul_add
     (fun i j _ => hA.nonneg i j) hu huA hβ (d := -γ) (by rwa [neg_smul, ← sub_eq_add_neg])
   set lam := β * ρ - γ with hlam_def
   have hlam : 0 < lam + α := by linarith
@@ -349,8 +307,8 @@ theorem exists_not_decay_of_lt_re [Nonempty ι] {A : Matrix ι ι ℝ} (hA : A.I
   have hC : ∀ i j, 0 ≤ (β • A) i j := fun i j => mul_nonneg hβ (hA.nonneg i j)
   have hx₀ : ∀ i, 0 < (ε • w) i ∧ (ε • w) i ≤ 1 := fun i =>
     ⟨mul_pos hε (hw i), (mul_le_mul_of_nonneg_left (hwM i) hε.le).trans hεM⟩
-  refine ⟨ε • w, hx₀, exists_isSolution hC (fun _ => hγ) fun i => ⟨(hx₀ i).1.le, (hx₀ i).2⟩,
-    fun x hx hx0 v hv => ?_⟩
+  refine ⟨ε • w, hx₀, (LevinsNetwork.exists_isSolution_and_lipschitzOnWith hC fun _ => hγ).1 _
+    fun i => ⟨(hx₀ i).1.le, (hx₀ i).2⟩, fun x hx hx0 v hv => ?_⟩
   have hfield : ∀ i, LevinsNetwork.field (β • A) (fun _ => γ) (ε • w) i =
       ε * w i * (lam - ε * (β * ρ) * w i) := by
     intro i
@@ -481,7 +439,8 @@ theorem decay_rate_certificate_and_converse {A : Matrix ι ι ℝ}
       linarith
     have hC : ∀ i j, 0 ≤ (β • A) i j := fun i j => mul_nonneg hβ (hA0 i j)
     refine ⟨fun _ => ε, fun _ => ⟨hε, hε1⟩,
-      exists_isSolution hC (fun _ => hγ) fun _ => ⟨hε.le, hε1⟩, fun x hx hx0 v hv => ?_⟩
+      (LevinsNetwork.exists_isSolution_and_lipschitzOnWith hC fun _ => hγ).1 _
+        fun _ => ⟨hε.le, hε1⟩, fun x hx hx0 v hv => ?_⟩
     have hfield : ∀ i, LevinsNetwork.field (β • A) (fun _ => γ) (fun _ => ε) i =
         ε * (β * A i₀ i₀ - γ - ε * (β * A i₀ i₀)) := by
       intro i
@@ -657,7 +616,7 @@ private theorem covidMatrix_isSupportIrreducible {A : Matrix ι ι ℝ} (hA : A.
     simp [M, covidMatrix, diagonal_mul, hβs.ne', (hσ k).ne', h]
   have hlift : ∀ i j, Relation.ReflTransGen (fun k l => k ≠ l ∧ M k l ≠ 0) (.inl i) (.inl j) := by
     intro i j
-    induction (isSupportIrreducible_of_isIrreducible hA) i j with
+    induction hA.isSupportIrreducible i j with
     | refl => exact .refl
     | @tail k l _ hkl ih =>
       exact (ih.tail ⟨Sum.inl_ne_inr, hcross k l hkl.2⟩).tail ⟨Sum.inr_ne_inl, hback l⟩

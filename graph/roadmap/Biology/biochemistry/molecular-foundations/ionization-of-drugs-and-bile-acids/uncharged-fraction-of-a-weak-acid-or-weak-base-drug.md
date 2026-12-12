@@ -1,0 +1,21 @@
+# Uncharged fraction of a weak-acid or weak-base drug
+
+For a drug with one ionizable group, measure the pH from $pK_a$ toward the side where the uncharged form dominates: below $pK_a$ for a weak acid, above it for a weak base. At a distance of $d$ pH units on that side the uncharged fraction is $10^{d}/(1+10^{d})$ for both kinds of drug, so it is at least $10/11$ one unit past $pK_a$ and at least $100/101$ two units past it.
+
+**Setting.** A drug has one ionizable group and is one of two kinds:
+
+- a *weak acid*: the protonated form HA is uncharged, and it can release a proton to form a charged anion $\mathrm A^-$;
+- a *weak base*: the protonated form $\mathrm{BH^+}$ is usually charged, and loss of a proton gives the uncharged base B.
+
+The ionizable group is at equilibrium in a solution of the given pH, with ideal activities, as in the [Henderson–Hasselbalch equation](../amino-acid-acid-base-chemistry/henderson-hasselbalch-equation.md), whose notation ($pK_a$ of the pair, pH of the solution, total concentration $C>0$) is used here. For the weak base, the charges of both forms are shifted by the same constant, as that page allows. The *uncharged fraction* $u$ is the concentration of the uncharged form divided by $C$, and the *distance to the uncharged side* is $d=pK_a-\mathrm{pH}$ for a weak acid and $d=\mathrm{pH}-pK_a$ for a weak base, a real number of either sign.
+
+**Statement.**
+
+1. For both kinds of drug, $u=\dfrac{10^{d}}{1+10^{d}}=\dfrac{1}{1+10^{-d}}$.
+2. $u$ is strictly increasing in $d$, and $u>1/2$, $u=1/2$ or $u<1/2$ exactly when $d>0$, $d=0$ or $d<0$.
+3. For every real $k$, $u\ge 10^{k}/(1+10^{k})$ if and only if $d\ge k$. In particular $u\ge10/11$ (about 91%) exactly when $d\ge1$, and $u\ge100/101$ (about 99%) exactly when $d\ge2$.
+
+## Sources
+
+- E. E. Abali, S. D. Cline, D. S. Franklin and S. M. Viselli, *Lippincott Illustrated Reviews: Biochemistry*, 9th ed., Wolters Kluwer, 2025, Chapter 1, "Amino Acids and the Role of pH", Section III.D, "pH and drug absorption": acid drugs HA release a proton to form a charged anion $\mathrm A^-$; the protonated form of a weak base $\mathrm{BH^+}$ is usually charged and loss of a proton gives the uncharged base B; drugs are best absorbed at the pH where dissociation gives the most neutral molecule.
+- J. McMurry, *Organic Chemistry*, OpenStax (2023), Section 26.2, "Amino Acids and the Henderson–Hasselbalch Equation: Isoelectric Points", <https://openstax.org/books/organic-chemistry/pages/26-2-amino-acids-and-the-henderson-hasselbalch-equation-isoelectric-points>: the Henderson–Hasselbalch equation and equal amounts of the two forms at $\mathrm{pH}=pK_a$.
