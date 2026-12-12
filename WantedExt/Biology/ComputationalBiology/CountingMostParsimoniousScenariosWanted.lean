@@ -37,8 +37,9 @@ the weighted-median stationary distribution.
 ## References
 
 * I. Miklós and H. Smith, "The computational complexity of calculating partition functions of
-  optimal medians with Hamming distance", *Advances in Applied Mathematics* 102 (2019), 18–82,
-  <https://doi.org/10.1016/j.aam.2018.09.002>.
+  optimal medians with Hamming distance", arXiv:1506.06107v2, with the numbering of that version,
+  <https://arxiv.org/abs/1506.06107>. Published in *Advances in Applied Mathematics* 102 (2019),
+  18–82, <https://doi.org/10.1016/j.aam.2018.09.002>.
 -/
 
 @[expose] public section
@@ -146,9 +147,9 @@ def leafVertices (parents : List ℕ) : List ℕ :=
 def leafString (i : BinaryTreeInstance) (v : ℕ) : List Bool :=
   i.2.2.getD ((leafVertices i.2.1).idxOf v) []
 
-/-- A well-formed encoded rooted binary tree has at least two leaves, every parent precedes its
-child, every vertex has zero or two children, and precisely one equal-width string labels each
-leaf. -/
+/-- A well-formed encoded rooted binary tree has positive string width, at least two leaves,
+every parent precedes its child, every vertex has zero or two children, and precisely one string of
+that width labels each leaf. -/
 noncomputable def BinaryTreeInstance.WellFormed (i : BinaryTreeInstance) : Prop :=
   0 < i.1.length ∧
     2 ≤ i.2.2.length ∧
@@ -249,8 +250,9 @@ noncomputable def scjScenarioCount (coordinates : List Adjacency)
 leaf genomes. -/
 abbrev SCJStarInstance := List Bool × List Adjacency × List (List Bool)
 
-/-- A well-formed SCJ star instance has distinct normalized potential adjacencies, valid leaf
-genomes, and at least one coordinate and leaf. -/
+/-- A well-formed SCJ star instance has a positive marker-extremity count, at least one
+potential adjacency and leaf, distinct normalized potential adjacencies whose extremities are below
+that count, and valid leaf genomes with one bit per potential adjacency. -/
 def SCJStarInstance.WellFormed (i : SCJStarInstance) : Prop :=
   0 < i.1.length ∧ 0 < i.2.1.length ∧ i.2.2 ≠ [] ∧
     i.2.1.Nodup ∧
@@ -347,29 +349,36 @@ def StrictlyLogConcave (f : ℕ → WeightCode) : Prop :=
       StrictConcaveOn ℝ (Set.Ici (0 : ℝ)) (fun x => Real.log (F x)) ∧
       ∀ n : ℕ, F n = (weightValue (f n) : ℝ)
 
-/-- Numerator of the ratio used in the clause gadgets. -/
+/-- The numerator of the clause-gadget ratio, namely
+`f(n - 2) · f(n + 1)³ · f(n + 2)³ · f(n + 5)` after decoding the weights. -/
 def ratioNumerator (f : ℕ → WeightCode) (n : ℕ) : ℚ :=
   weightValue (f (n - 2)) * weightValue (f (n + 1)) ^ 3 *
     weightValue (f (n + 2)) ^ 3 * weightValue (f (n + 5))
 
-/-- Denominator of the ratio used in the clause gadgets. -/
+/-- The denominator of the clause-gadget ratio, namely
+`f(n - 1) · f(n)³ · f(n + 3)³ · f(n + 4)` after decoding the weights. -/
 def ratioDenominator (f : ℕ → WeightCode) (n : ℕ) : ℚ :=
   weightValue (f (n - 1)) * weightValue (f n) ^ 3 *
     weightValue (f (n + 3)) ^ 3 * weightValue (f (n + 4))
 
-/-- The ratio is eventually greater than one. -/
+/-- There is an `N` such that, for all `n ≥ max(N, 2)`, the clause-gadget ratio is greater
+than one. -/
 def RatioEventuallyGreater (f : ℕ → WeightCode) : Prop :=
   ∃ N, ∀ n, N ≤ n → 2 ≤ n → ratioDenominator f n < ratioNumerator f n
 
-/-- The ratio is eventually less than one. -/
+/-- There is an `N` such that, for all `n ≥ max(N, 2)`, the clause-gadget ratio is less
+than one. -/
 def RatioEventuallyLess (f : ℕ → WeightCode) : Prop :=
   ∃ N, ∀ n, N ≤ n → 2 ≤ n → ratioNumerator f n < ratioDenominator f n
 
-/-- The ratio is eventually different from one. -/
+/-- There is an `N` such that, for all `n ≥ max(N, 2)`, the clause-gadget ratio is different
+from one. -/
 def RatioEventuallyNeOne (f : ℕ → WeightCode) : Prop :=
   ∃ N, ∀ n, N ≤ n → 2 ≤ n → ratioNumerator f n ≠ ratioDenominator f n
 
-/-- The ratio is eventually separated from one by a fixed positive multiplicative gap. -/
+/-- There are an `N` and a fixed positive rational multiplicative gap `ε` such that, for all
+`n ≥ max(N, 2)`, either the numerator is below `(1 - ε)` times the denominator, with `ε < 1`,
+or `(1 + ε)` times the denominator is below the numerator. -/
 def RatioEventuallySeparated (f : ℕ → WeightCode) : Prop :=
   (∃ ε : ℚ, 0 < ε ∧ ε < 1 ∧ ∃ N, ∀ n, N ≤ n → 2 ≤ n →
     ratioNumerator f n < (1 - ε) * ratioDenominator f n) ∨
@@ -423,8 +432,11 @@ noncomputable def atLeastThresholdDec (f : ℕ → WeightCode) : DecisionProblem
           IsOptimalMedian i μ ∧ rationalValue D ≤ medianProduct f i μ)
     | none => false
 
-/-- An FPRAS for a nonnegative rational-valued function: one uniform estimator takes the instance,
-a random string, and a unary precision parameter.  Rational estimates use `WeightCode`. -/
+/-- An FPRAS predicate for a rational-valued function. For every input `x` and unary precision
+`k ≥ 1`, one polynomial-time estimator, given a uniformly random string of length
+`p.eval (x.length + k)`, returns an estimate within `F x / k` of `F x` with probability at least
+`2 / 3`. Rational estimates use `WeightCode`. This is equivalent by standard amplification to
+Definition 5.2 of arXiv:1506.06107v2 with `δ = 1 / 3` fixed. -/
 def HasFPRAS (F : List Bool → ℚ) : Prop :=
   ∃ p : Polynomial ℕ, ∃ estimate : List Bool × List Bool × List Bool → WeightCode,
     IsPolyTime estimate ∧
@@ -461,24 +473,25 @@ def HasApproximateWeightedMedianSampler (f : ℕ → WeightCode) : Prop :=
 factorially weighted optimal-median partition function, equivalently the exact substitution
 scenario count.
 
-Source: Miklós and Smith (2019), Lemma 2.13 and Theorem 4.4. -/
+Source: arXiv:1506.06107v2, with the numbering of that version; published as Miklós and Smith
+(2019): Lemma 2.13 and Theorem 4.4. -/
 public theorem_wanted star_scenario_count_sharpP_complete :
     SharpPComplete starScenarioCountFun
 
 /-- **Counting most parsimonious scenarios on arbitrary rooted binary trees is `#P`-complete.**
 
-Source: Miklós and Smith (2019), Definition 8.2 and Theorem 9.1. -/
+Source: arXiv:1506.06107v2, with the numbering of that version; published as Miklós and Smith
+(2019): Definition 8.2 and Theorem 9.1. -/
 public theorem_wanted binary_tree_scenario_count_sharpP_complete :
     SharpPComplete binaryTreeScenarioCountFun
 
 /-- **Counting valid most parsimonious SCJ scenarios is `#P`-complete**, already on star trees and
 also on arbitrary rooted binary trees. Instances without conflicting adjacencies specialize to
 the substitution counts above, giving hardness. The source defines exact SCJ scenarios but does
-not prove their membership in `#P`; this statement also records the standard membership argument,
-which guesses a most parsimonious labeling and valid mutation orderings and verifies them in
-polynomial time.
+not prove their membership in `#P`.
 
-Source: Miklós and Smith (2019), Definitions 2.11–2.12, Lemma 2.13, Theorem 4.4 and Theorem 9.1. -/
+Source: arXiv:1506.06107v2, with the numbering of that version; published as Miklós and Smith
+(2019): Definitions 2.11–2.12, Lemma 2.13, Theorem 4.4 and Theorem 9.1. -/
 public theorem_wanted scj_scenario_counts_sharpP_complete :
     SharpPComplete scjStarScenarioCountFun ∧ SharpPComplete scjBinaryTreeScenarioCountFun
 
@@ -489,7 +502,8 @@ argument written in unary, as it is inside the binary-string instance; in partic
 `f(n) = n!`. Weights and thresholds are rational here so that they have exact finite encodings,
 whereas the source states nonnegative real weights and real thresholds.
 
-Source: Miklós and Smith (2019), Theorems 6.5 and 6.12 and Corollaries 6.11 and 6.13. -/
+Source: arXiv:1506.06107v2, with the numbering of that version; published as Miklós and Smith
+(2019): Theorems 6.5 and 6.12 and Corollaries 6.11 and 6.13. -/
 public theorem_wanted log_convex_threshold_complexity (f : ℕ → WeightCode)
     (hpoly : IsPolyTime (fun s : List Bool => f s.length))
     (hconvex : StrictlyLogConvex f)
@@ -505,7 +519,8 @@ preceding theorems to `1 / f`. Polynomial time is measured in the unary distance
 and thresholds are rational here for exact finite encoding, whereas the source allows nonnegative
 real weights and real thresholds.
 
-Source: Miklós and Smith (2019), Corollaries 6.11 and 6.13–6.15. -/
+Source: arXiv:1506.06107v2, with the numbering of that version; published as Miklós and Smith
+(2019): Corollaries 6.11 and 6.13–6.15. -/
 public theorem_wanted log_concave_threshold_complexity (f : ℕ → WeightCode)
     (hpoly : IsPolyTime (fun s : List Bool => f s.length))
     (hconcave : StrictlyLogConcave f) (hratio : RatioEventuallyNeOne f) :
@@ -516,7 +531,8 @@ bounded away from one, an FPRAS for the weighted optimal-median partition functi
 `RP = NP`. Polynomial time is measured in the unary distance argument, and rational weights are
 used here for exact finite encoding.
 
-Source: Miklós and Smith (2019), Theorems 7.6–7.7. -/
+Source: arXiv:1506.06107v2, with the numbering of that version; published as Miklós and Smith
+(2019): Theorems 7.6–7.7. -/
 public theorem_wanted fpras_implies_rp_eq_np (f : ℕ → WeightCode)
     (hpoly : IsPolyTime (fun s : List Bool => f s.length))
     (hconcave : StrictlyLogConcave f)
@@ -530,7 +546,8 @@ Markov chain, and any such chain provides this sampler after polynomially many s
 time is measured in the unary distance argument, and rational weights are used here for exact
 finite encoding.
 
-Source: Miklós and Smith (2019), Theorems 7.4–7.5. -/
+Source: arXiv:1506.06107v2, with the numbering of that version; published as Miklós and Smith
+(2019): Theorems 7.4–7.5. -/
 public theorem_wanted approximate_weighted_median_sampler_implies_rp_eq_np
     (f : ℕ → WeightCode) (hpoly : IsPolyTime (fun s : List Bool => f s.length))
     (hconcave : StrictlyLogConcave f) (hgap : RatioEventuallySeparated f) :
