@@ -14,6 +14,7 @@ public import Mathlib.Probability.Distributions.Gaussian.Multivariate
 public import Mathlib.LinearAlgebra.Matrix.ToLin
 public import Mathlib.Analysis.Matrix.Order
 public import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
+import MathlibExt.Probability.Distributions.GaussianWhitening
 
 /-!
 # The Gaussian projection lemma
@@ -96,10 +97,6 @@ private lemma isUnit_det_sqrt {V : Matrix ι ι ℝ} (hV : V.PosDef) :
   rw [← CFC.sqrt_mul_sqrt_self V hV.posSemidef.nonneg, Matrix.det_mul] at hV'
   exact isUnit_iff_ne_zero.mpr (left_ne_zero_of_mul hV')
 
-private lemma whitening_mul_sqrt {V : Matrix ι ι ℝ} (hV : V.PosDef) :
-    whitening V * CFC.sqrt V = 1 :=
-  Matrix.nonsing_inv_mul _ (isUnit_det_sqrt hV)
-
 private lemma sqrt_mul_whitening {V : Matrix ι ι ℝ} (hV : V.PosDef) :
     CFC.sqrt V * whitening V = 1 :=
   Matrix.mul_nonsing_inv _ (isUnit_det_sqrt hV)
@@ -136,19 +133,6 @@ private lemma quadForm_inv_nonneg {V : Matrix ι ι ℝ} (hV : V.PosDef) (w : Eu
     0 ≤ quadForm V⁻¹ (fun i => w i) := by
   rw [quadForm_inv_eq_norm_sq hV]
   positivity
-
-/-- Whitening `N(0, V)` gives the standard Gaussian law. -/
-private lemma map_toEuclideanLin_whitening {V : Matrix ι ι ℝ} (hV : V.PosDef) :
-    (multivariateGaussian 0 V).map (Matrix.toEuclideanLin (whitening V)) =
-      stdGaussian (EuclideanSpace ℝ ι) := by
-  have hcomp : (Matrix.toEuclideanLin (whitening V)) ∘
-      (fun x => (0 : EuclideanSpace ℝ ι) + toEuclideanCLM (𝕜 := ℝ) (CFC.sqrt V) x) = id := by
-    funext x
-    ext i
-    simp [Matrix.toLpLin_apply, Matrix.mulVec_mulVec, whitening_mul_sqrt hV]
-  rw [multivariateGaussian,
-    Measure.map_map (LinearMap.continuous_of_finiteDimensional _).measurable (by fun_prop),
-    hcomp, Measure.map_id]
 
 /-! ### The whitened subspace -/
 
@@ -243,7 +227,8 @@ theorem map_gaussProjStat_multivariateGaussian {V : Matrix ι ι ℝ} (hV : V.Po
     rfl
   rw [hfun, ← Measure.map_map (by fun_prop)
       (LinearMap.continuous_of_finiteDimensional _).measurable,
-    map_toEuclideanLin_whitening hV,
+    whitening, (measurePreserving_whitenMultivariateGaussian hV).map_eq,
+    multivariateGaussian_zero_one,
     stdGaussian_map_norm_sq_starProjection (whitenedRange V T)ᗮ (hK ▸ hc), hK]
 
 /-! ### Endpoints -/
