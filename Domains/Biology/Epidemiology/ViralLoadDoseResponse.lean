@@ -11,7 +11,8 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.Probability.Distributions.Gamma
-public import MathlibExt.Probability.Distributions.GammaMoments
+public import Mathlib.Probability.Moments.Variance
+import MathlibExt.Probability.Distributions.GammaMoments
 
 /-!
 # Viral-load dose–response model of the individual reproduction number
@@ -54,15 +55,16 @@ open scoped ENNReal
 coefficient that sets the slope. It is used both for contagiousness (passage of virus to the
 airway of an exposure contact) and for infectiousness (infection given airway exposure). The
 definition is total, through `Real.rpow`; it is meaningful only for `λ > 0`, `α > 0` and `V ≥ 0`,
-and it takes other values (for instance `0` at `λ = 0`) that the model does not use. -/
+and it takes other values that the model does not use (for instance `1` at `λ = 0` when `V > 0`
+and `α ≠ 0`, and `1/2` for every input when `α = 0`). -/
 noncomputable def doseResponse (lam alpha V : ℝ) : ℝ :=
   V ^ alpha / (lam ^ alpha + V ^ alpha)
 
 /-- The law of the number `η` of exposure contacts of the transmitter in a step of one day: gamma
 with shape `θ / ρ` and scale `ρ` (rate `1 / ρ`). For `θ > 0` and `ρ > 0` it is a probability
 measure with mean `θ`, the mean daily exposure-contact rate (`integral_exposureContactLaw`), and
-variance `θ ρ` (`variance_exposureContactLaw`), so `ρ` controls the dispersion. For other values
-of `θ` and `ρ` it is not a probability measure and the model does not use it. -/
+variance `θ ρ` (`variance_exposureContactLaw`), so `ρ` controls the dispersion. The model uses it
+only for `θ > 0` and `ρ > 0`. -/
 noncomputable def exposureContactLaw (theta rho : ℝ) : Measure ℝ :=
   gammaMeasure (theta / rho) (1 / rho)
 
@@ -85,7 +87,7 @@ dose–response probability `P ∈ [0, 1]` and an exposure-contact law `η`: wit
 step produces `P η` secondary infections, the exposure contacts `η` weighted by the
 contagiousness `P`, with `η` drawn from the exposure-contact law independently of the Bernoulli
 draw. The same dose–response probability `P` is the infectiousness and the contagiousness. It is
-a probability measure only for `P ∈ [0, 1]` and a probability measure `η`
+a probability measure for `P ∈ [0, 1]` and a probability measure `η`
 (`isProbabilityMeasure_stepTransmissionLaw`); the model uses it for the dose–response probability
 of a nonnegative viral load. -/
 noncomputable def stepTransmissionLaw (P : ℝ) (η : Measure ℝ) : Measure ℝ :=
