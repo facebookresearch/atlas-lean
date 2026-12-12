@@ -21,6 +21,7 @@ import Mathlib.Tactic.Ring
 @[expose] public section
 
 open Set
+open scoped NNReal
 
 namespace Real
 

@@ -15,6 +15,8 @@ import Mathlib.Tactic.NormNum
 
 @[expose] public section
 
+open scoped NNReal
+
 example : Real.huberLoss 2 (-3) = 8 ∧ Real.huberLoss 2 2 = 4 ∧ Real.huberLoss 0 7 = 0 := by
   norm_num [Real.huberLoss]
 

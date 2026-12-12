@@ -25,6 +25,7 @@ namespace GeneNetwork.HuberGroupLasso
 
 open MathlibExt.Analysis.Convex.FinsetSum
 open Set
+open scoped NNReal
 
 /-- For `m` datasets with `n k` transitions each, the weight of dataset `k` is its transition
 count divided by the total count. When the total is zero, real division gives zero.
