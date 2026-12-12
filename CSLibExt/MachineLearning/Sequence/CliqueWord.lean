@@ -47,10 +47,21 @@ theorem normalizer_pos {n : ℕ} (G : SimpleGraph (Fin (n + 1))) [DecidableRel G
     Finset.sum_pos (fun v _ => pow_pos (by decide : 0 < 2) (G.degree v)) Finset.univ_nonempty
   exact_mod_cast (show 0 < normalizer G from hp)
 
-private noncomputable def weight {n : ℕ} (G : SimpleGraph (Fin (n + 1))) [DecidableRel G.Adj]
+/-- **Mixing weight of a vertex.** In a simple graph on `n+1` vertices with decidable adjacency,
+component `v` has weight `2^deg(v)/Z`, with `Z` the sum of these numerators.
+
+Sources: Lyngsø and Pedersen, https://doi.org/10.1016/S0022-0000(02)00009-0; the
+subcube-size weights for the fixed-length construction are derived here. -/
+noncomputable def weight {n : ℕ} (G : SimpleGraph (Fin (n + 1))) [DecidableRel G.Adj]
     (v : Fin (n + 1)) : ℝ := 2 ^ G.degree v / normalizer G
 
-private noncomputable def emission {n : ℕ} (G : SimpleGraph (Fin (n + 1))) [DecidableRel G.Adj]
+/-- **Vertex-component emission law.** In a simple graph on `n+1` vertices with decidable
+adjacency, vertex `v` emits a fair bit at each neighbor `j`; at a non-neighbor it emits the
+indicator of `j=v` with certainty.
+
+Sources: Lyngsø and Pedersen, https://doi.org/10.1016/S0022-0000(02)00009-0; the
+fixed-length construction is derived here. -/
+noncomputable def emission {n : ℕ} (G : SimpleGraph (Fin (n + 1))) [DecidableRel G.Adj]
     (v j : Fin (n + 1)) (b : Bool) : ℝ :=
   if G.Adj v j then 1 / 2 else if b = decide (j = v) then 1 else 0
 
@@ -100,7 +111,7 @@ private lemma component_word {n : ℕ} (G : SimpleGraph (Fin (n + 1))) [Decidabl
     ∏ j, emission G v j (x j) = if v ∈ compatible G x then (1 / 2 : ℝ) ^ G.degree v else 0 := by
   classical
   by_cases hv : v ∈ compatible G x
-  · rw [if_pos hv]
+  · rw [ite_eq_left hv]
     calc
       _ = ∏ j, if j ∈ G.neighborFinset v then (1 / 2 : ℝ) else 1 := by
         apply Finset.prod_congr rfl
@@ -108,8 +119,8 @@ private lemma component_word {n : ℕ} (G : SimpleGraph (Fin (n + 1))) [Decidabl
         by_cases ha : G.Adj v j
         · simp [emission, SimpleGraph.mem_neighborFinset, ha]
         · simp [emission, SimpleGraph.mem_neighborFinset, ha, (mem_compatible G x v).mp hv j ha]
-      _ = _ := by rw [Fintype.prod_ite_mem]; simp [SimpleGraph.degree]
-  · rw [if_neg hv]
+      _ = _ := by rw [Fintype.prod_ite_mem, Finset.prod_const]; rfl
+  · rw [ite_eq_right hv]
     obtain ⟨j, hj, hbit⟩ : ∃ j, ¬ G.Adj v j ∧ x j ≠ decide (j = v) := by
       simpa [mem_compatible, not_forall] using hv
     exact Finset.prod_eq_zero (Finset.mem_univ j) (by simp [emission, hj, hbit])
@@ -127,9 +138,10 @@ theorem likelihood_cliqueHMM {n : ℕ} (G : SimpleGraph (Fin (n + 1))) [Decidabl
   rw [cliqueHMM, likelihood_fixedComponent]
   simp_rw [component_word]
   have hs (v : Fin (n + 1)) : weight G v * (if v ∈ compatible G x then
-      (1 / 2 : ℝ) ^ G.degree v else 0) = (if v ∈ compatible G x then 1 else 0) / (normalizer G : ℝ) := by
+      (1 / 2 : ℝ) ^ G.degree v else 0) =
+      (if v ∈ compatible G x then 1 else 0) / (normalizer G : ℝ) := by
     by_cases hv : v ∈ compatible G x
-    · rw [if_pos hv, if_pos hv, weight, div_pow, one_pow]; field_simp
+    · rw [ite_eq_left hv, ite_eq_left hv, weight, div_pow, one_pow]; field_simp
     · simp [hv]
   simp_rw [hs]
   rw [← Finset.sum_div]
@@ -145,7 +157,7 @@ theorem isClique_compatible {n : ℕ} (G : SimpleGraph (Fin (n + 1))) [Decidable
   intro u hu v hv huv
   by_contra hn
   have he := (mem_compatible G x u).mp hu v hn
-  have hself := (mem_compatible G x v).mp hv v (G.irrefl v)
+  have hself := (mem_compatible G x v).mp hv v G.irrefl
   simp [Ne.symm huv] at he
   simp at hself
   exact Bool.noConfusion (he.symm.trans hself)
@@ -162,11 +174,11 @@ theorem compatible_indicator {n : ℕ} (G : SimpleGraph (Fin (n + 1))) [Decidabl
   ext v
   rw [mem_compatible]
   constructor
-  · intro h; simpa using h v (G.irrefl v)
+  · intro h; simpa using h v G.irrefl
   · intro hv j hnon
     by_cases hj : j = v
     · simp [hj, hv]
-    · have hnot : j ∉ C := fun h => hnon (hC hv h hj.symm)
+    · have hnot : j ∉ C := fun h => hnon (hC hv h (Ne.symm hj))
       simp [hj, hnot]
 
 end Cslib.MachineLearning.Sequence.CliqueWord

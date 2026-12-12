@@ -16,9 +16,9 @@ private noncomputable def ones : HMM Unit Bool ℝ where
   trans _ _ := 1
   emit _ b := if b then 1 else 0
 
-example : likelihood (fairPrefix ones) (fun | 0 => false | _ + 1 => true) 1 = 0 := by
+example : likelihood (fairPrefix ones) (marked false (fun _ => true)) 1 = 0 := by
   simpa using likelihood_fairPrefix ones false (fun _ => true) 0
 
-example : likelihood (fairPrefix ones) (fun | 0 => true | _ + 1 => true) 1 = 1 / 2 := by
+example : likelihood (fairPrefix ones) (marked true (fun _ => true)) 1 = 1 / 2 := by
   simpa [likelihood_eq_sum_forward, forward, ones] using
     likelihood_fairPrefix ones true (fun _ => true) 0

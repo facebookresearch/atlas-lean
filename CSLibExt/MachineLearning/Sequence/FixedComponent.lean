@@ -93,7 +93,8 @@ theorem likelihood_fixedComponent {F : Type*} [Fintype F] [DecidableEq F] {n : â
   rw [likelihood_eq_sum_forward, Fintype.sum_prod_type]
   apply Finset.sum_congr rfl
   intro f _
-  simp only [forward_fixedComponent, Finset.sum_ite_eq', Finset.mem_univ, ite_true, Finset.prod_range]
+  simp only [forward_fixedComponent, Finset.sum_ite_eq', Finset.mem_univ, ite_true,
+    Finset.prod_range]
   congr 1
   apply Finset.prod_congr rfl
   intro j _

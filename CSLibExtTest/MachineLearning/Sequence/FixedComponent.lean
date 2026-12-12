@@ -14,6 +14,8 @@ open Cslib.MachineLearning.Sequence.HiddenMarkov
 open Cslib.MachineLearning.Sequence.HiddenMarkovLaw
 
 example : likelihood (fixedComponent (fun _ : Bool => (1 / 2 : ℝ))
-    (fun f (_ : Fin 2) b => if b = f then 1 else 0)) (extend 1 (fun j => decide (j.val = 0))) 1 = 0 := by
+    (fun f (_ : Fin 2) b => if b = f then 1 else 0))
+    (extend 1 (fun j => decide (j.val = 0))) 1 = 0 := by
   rw [likelihood_fixedComponent]
   norm_num [Fin.prod_univ_two]
+  exact Finset.prod_eq_zero (Finset.mem_univ (1 : Fin 2)) (by norm_num)

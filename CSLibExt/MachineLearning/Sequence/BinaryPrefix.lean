@@ -64,7 +64,11 @@ theorem normalized_fairPrefix {S : Type*} [Fintype S] {h : HMM S Bool ℝ} (hn :
     · simp [fairPrefix]
     · exact hn.emit_sum s
 
-private def marked (b : Bool) (x : ℕ → Bool) : ℕ → Bool
+/-- **Prepending a bit.** A marker `b` followed by a binary stream `x` has value `b` at zero
+and value `x i` at `i+1`.
+
+Sources: Duitama et al., Theorem 1, https://doi.org/10.1186/1471-2105-12-S1-S53. -/
+def marked (b : Bool) (x : ℕ → Bool) : ℕ → Bool
   | 0 => b
   | i + 1 => x i
 
@@ -92,7 +96,8 @@ private lemma forward_zero {S : Type*} [Fintype S] (h : HMM S Bool ℝ) (b : Boo
     forward (fairPrefix h) (marked b x) (t + 1) none =
       if b = false ∧ ∀ i ≤ t, x i = false then 1 / 2 else 0 := by
   induction t with
-  | zero => cases b <;> cases hx : x 0 <;> simp [forward, fairPrefix, marked, Fintype.sum_option, hx]
+  | zero =>
+    cases b <;> cases hx : x 0 <;> simp [forward, fairPrefix, marked, Fintype.sum_option, hx]
   | succ t ih =>
     rw [forward, Fintype.sum_option, Fintype.sum_option]
     change (forward (fairPrefix h) (marked b x) (t + 1) none * 1 +
@@ -114,9 +119,8 @@ Sources: Duitama et al., Theorem 1, construction preceding (7),
 https://doi.org/10.1186/1471-2105-12-S1-S53. -/
 theorem likelihood_fairPrefix {S : Type*} [Fintype S] (h : HMM S Bool ℝ) (b : Bool)
     (x : ℕ → Bool) (t : ℕ) :
-    likelihood (fairPrefix h) (fun | 0 => b | i + 1 => x i) (t + 1) =
+    likelihood (fairPrefix h) (marked b x) (t + 1) =
       if b then likelihood h x t / 2 else if ∀ i ≤ t, x i = false then 1 / 2 else 0 := by
-  change likelihood (fairPrefix h) (marked b x) (t + 1) = _
   rw [likelihood_eq_sum_forward, Fintype.sum_option, Fintype.sum_option, entry_zero,
     forward_zero, likelihood_eq_sum_forward]
   simp_rw [forward_source]

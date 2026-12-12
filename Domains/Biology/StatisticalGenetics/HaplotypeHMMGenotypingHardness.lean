@@ -26,8 +26,16 @@ namespace Domains.Biology.StatisticalGenetics.HaplotypeGenotyping
 open Cslib.MachineLearning.Sequence.HiddenMarkov
 open Cslib.MachineLearning.Sequence.HiddenMarkovLaw
 
-private abbrev Word (t : ℕ) := Fin (t + 1) → Bool
-private abbrev Call (t : ℕ) := Fin 3 × (Fin (t + 1) → Fin 3)
+/-- **Haplotype suffix.** For `t ≥ 0`, a suffix has `t+1` biallelic loci.
+
+Sources: Duitama et al., Theorem 1, https://doi.org/10.1186/1471-2105-12-S1-S53. -/
+abbrev Word (t : ℕ) := Fin (t + 1) → Bool
+
+/-- **Multilocus dosage vector.** A first-locus dosage and `t+1` further dosages, each in
+`{0,1,2}`, represent a genotype at `t+2` loci.
+
+Sources: Duitama et al., equation (6), https://doi.org/10.1186/1471-2105-12-S1-S53. -/
+abbrev Call (t : ℕ) := Fin 3 × (Fin (t + 1) → Fin 3)
 
 /-- **Genotype encoding of a binary word.** For any `t` and any word of `t+1` bits, the
 first locus is heterozygous, and each subsequent dosage is the corresponding bit, as 0 or 1.
@@ -42,38 +50,61 @@ private theorem encode_injective {t : ℕ} : Function.Injective (@encodeWord t) 
   have he := congrArg (fun g : Call t => g.2 i) h
   cases hu : u i <;> cases hv : v i <;> simp_all [encodeWord]
 
-private def dosage (a b : Bool) : Fin 3 :=
+/-- **Diploid dosage.** For any pair of biallelic chromosome values, count the ones.
+
+Sources: Duitama et al., equation (5), https://doi.org/10.1186/1471-2105-12-S1-S53. -/
+def dosage (a b : Bool) : Fin 3 :=
   if a then (if b then 2 else 1) else (if b then 1 else 0)
 
-private def diploid {t : ℕ} : Option (Word t) → Option (Word t) → Call t
+/-- **Dosage from two marked haplotypes.** For a suffix of `t+1` sites, `none` denotes the
+all-zero chromosome and `some w` denotes a leading one followed by `w`. Take the sitewise
+sums of the two bits, including the first (marker) site.
+
+Sources: Duitama et al., Theorem 1, equation (7), https://doi.org/10.1186/1471-2105-12-S1-S53. -/
+def diploid {t : ℕ} : Option (Word t) → Option (Word t) → Call t
   | none, none => (0, fun _ => 0)
   | some w, none | none, some w => encodeWord w
   | some v, some w => (2, fun i => dosage (v i) (w i))
 
-private noncomputable def readPair (d : Fin 3) : ℝ :=
+/-- **Opposite ordered marker reads.** Given a dosage `d` in `{0,1,2}`, the likelihood of
+an error-free zero then an error-free one, under independent uniform chromosome sampling,
+is `(1-d/2)(d/2)`.
+
+Sources: Duitama et al., equations (1)–(3), https://doi.org/10.1186/1471-2105-12-S1-S53. -/
+noncomputable def readPair (d : Fin 3) : ℝ :=
   (1 - (d.val : ℝ) / 2) * ((d.val : ℝ) / 2)
 
-private noncomputable def chromosome {S : Type*} [Fintype S] (h : HMM S Bool ℝ) (t : ℕ)
+/-- **Likelihood of one parental chromosome.** In the fair-prefix extension of any real binary
+HMM on finitely many states, evaluate the length-`t+2` observation likelihood of the zero
+chromosome (`none`) or of a one marker followed by a `t+1`-bit word (`some w`).
+
+Sources: Duitama et al., Theorem 1, https://doi.org/10.1186/1471-2105-12-S1-S53. -/
+noncomputable def chromosome {S : Type*} [Fintype S] (h : HMM S Bool ℝ) (t : ℕ)
     (a : Option (Word t)) : ℝ :=
-  likelihood (fairPrefix h) (fun | 0 => a.isSome | i + 1 => a.elim false (fun w => extend t w i))
-    (t + 1)
+  likelihood (fairPrefix h) (marked a.isSome (a.elim (fun _ => false) (extend t))) (t + 1)
 
 private theorem chromosome_none {S : Type*} [Fintype S] (h : HMM S Bool ℝ) (t : ℕ) :
     chromosome h t none = 1 / 2 := by
-  change likelihood (fairPrefix h) (fun | 0 => false | _ + 1 => false) (t + 1) = _
-  simpa using likelihood_fairPrefix h false (fun _ => false) t
+  simp [chromosome, likelihood_fairPrefix]
 
 private theorem chromosome_some {S : Type*} [Fintype S] (h : HMM S Bool ℝ) (t : ℕ) (w : Word t) :
     chromosome h t (some w) = likelihood h (extend t w) t / 2 := by
   simpa [chromosome] using likelihood_fairPrefix h true (extend t w) t
 
-private noncomputable def readMass {S : Type*} [Fintype S] (h : HMM S Bool ℝ) (t : ℕ)
+/-- **Read-weighted genotype sum.** For a finite real binary HMM, a suffix length `t+1`,
+and a real test function on dosages, sum over both independently drawn, ordered parental
+chromosomes the product of their likelihoods, the opposite-marker read likelihood, and the
+test function evaluated at their sitewise dosage sum.
+
+Sources: Duitama et al., equations (5)–(7), https://doi.org/10.1186/1471-2105-12-S1-S53. -/
+noncomputable def readMass {S : Type*} [Fintype S] (h : HMM S Bool ℝ) (t : ℕ)
     (f : Call t → ℝ) : ℝ :=
   ∑ a : Option (Word t), ∑ b : Option (Word t),
     chromosome h t a * chromosome h t b * readPair (diploid a b).1 * f (diploid a b)
 
 private theorem readMass_eq {S : Type*} [Fintype S] (h : HMM S Bool ℝ) (t : ℕ)
-    (f : Call t → ℝ) : readMass h t f = (∑ w, likelihood h (extend t w) t * f (encodeWord w)) / 8 := by
+    (f : Call t → ℝ) :
+    readMass h t f = (∑ w, likelihood h (extend t w) t * f (encodeWord w)) / 8 := by
   classical
   simp [readMass, Fintype.sum_option, chromosome_none, chromosome_some, diploid, readPair,
     encodeWord]
@@ -191,7 +222,8 @@ theorem decode_approximate_genotype {n : ℕ} (G : SimpleGraph (Fin (n + 1))) [D
     have decoded : (fun j => decide ((encodeWord w).2 j = 1)) = w := by
       funext j; cases hj : w j <;> simp [encodeWord, hj]
     rw [decoded]
-    rw [hon, likelihood_cliqueHMM, ← mul_div_assoc, div_le_div_iff_of_pos_right (normalizer_pos G)] at h
+    rw [hon, likelihood_cliqueHMM, ← mul_div_assoc,
+      div_le_div_iff_of_pos_right (normalizer_pos G)] at h
     exact h
   · rw [hoff g he, mul_zero, div_nonpos_iff_of_pos_right (normalizer_pos G)] at h
     exact h.trans (mul_nonneg (by linarith) (Nat.cast_nonneg _))
