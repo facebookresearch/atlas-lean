@@ -15,6 +15,7 @@ public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.Combinatorics.SimpleGraph.DeleteEdges
 public import Mathlib.Combinatorics.SimpleGraph.Finite
+public import MathlibExt.Combinatorics.SimpleGraph.DjokovicWinkler
 public import Mathlib.Combinatorics.SimpleGraph.LapMatrix
 public import Mathlib.Combinatorics.SimpleGraph.Metric
 public import Mathlib.Data.Finset.Powerset
@@ -164,9 +165,8 @@ distance between two vertices in different connected components is taken to be $
 Source: S. Klavžar, *A bird's eye view of the cut method and a survey of its applications in
 chemical graph theory*, MATCH Communications in Mathematical and in Computer Chemistry 60 (2008)
 255–274 (Section 3, p. 258). -/
-def djokovicWinklerRelated {V : Type*} (G : SimpleGraph V) (e f : Sym2 V) : Prop :=
-  ∃ x y u v : V, e = s(x, y) ∧ f = s(u, v) ∧
-    G.dist x u + G.dist y v ≠ G.dist x v + G.dist y u
+abbrev djokovicWinklerRelated {V : Type*} (G : SimpleGraph V) (e f : Sym2 V) : Prop :=
+  G.djokovicWinkler e f
 
 open Classical in
 /-- **Djoković–Winkler classes.** For a finite simple graph $G$ with edge set $E$, the set of

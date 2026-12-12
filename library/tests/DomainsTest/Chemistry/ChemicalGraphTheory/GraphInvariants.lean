@@ -153,6 +153,7 @@ example : treeEdgeComponentOrder (⊤ : SimpleGraph (Fin 2)) 0 1 = 1 := by
 /- The edge of $K_2$ is related to itself. -/
 example : djokovicWinklerRelated (⊤ : SimpleGraph (Fin 2)) s(0, 1) s(0, 1) := by
   refine ⟨0, 1, 0, 1, rfl, rfl, ?_⟩
+  unfold SimpleGraph.crossedDistances
   rw [dist_top, dist_top, dist_top, dist_top]
   decide
 
