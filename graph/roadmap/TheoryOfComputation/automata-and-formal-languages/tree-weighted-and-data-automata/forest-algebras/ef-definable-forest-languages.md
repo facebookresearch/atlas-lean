@@ -1,32 +1,30 @@
 # Forest languages definable in the temporal logic EF
 
-The temporal logic EF, which can only say that some descendant has a property, has a decidable algebraic characterization: two identities on the syntactic forest algebra.
+A regular forest language is definable in the temporal logic EF exactly when its syntactic forest algebra satisfies two identities.
 
-Formulas come in two sorts, defined by mutual recursion. Every letter $a \in A$ is a tree formula; Boolean combinations of tree formulas are tree formulas; $\mathsf{T}$ and $\mathsf{F}$ are forest formulas; Boolean combinations of forest formulas are forest formulas; every forest formula is also a tree formula; and if $\psi$ is a tree formula then $\mathsf{EF}\,\psi$ is a forest formula. A tree $t$ tree-satisfies a letter $a$ when its root is labelled $a$; a tree $t = as$ tree-satisfies a forest formula $\varphi$ when its subforest $s$ forest-satisfies $\varphi$; and a forest $s$ forest-satisfies $\mathsf{EF}\,\psi$ when some node of $s$ has a subtree that tree-satisfies $\psi$. Thus for a forest the operator counts every node, while for a tree it looks only at proper descendants of the root.
-
-**Theorem.** A regular forest language $L \subseteq H_A$ is defined by a forest formula of EF if and only if its [syntactic forest algebra](syntactic-forest-algebra.md) $(H_L, V_L)$ satisfies
+**Theorem.** A [regular](regular-forest-languages-are-recognized-by-finite-forest-algebras.md) forest language $L \subseteq H_A$ is [definable in EF](temporal-logic-ef.md) if and only if its [syntactic forest algebra](syntactic-forest-algebra.md) $(H_L, V_L)$ satisfies
 
 1. $H_L$ is idempotent and commutative: $h + h = h$ and $g + h = h + g$ for all $g, h \in H_L$; and
 2. $vh + h = vh$ for all $v \in V_L$ and $h \in H_L$.
 
-**Remarks.** The hypotheses on regularity of the language and finiteness of the algebra are explicit here: the decision procedure uses finite multiplication tables, and the decomposition argument in Section 6 of the source is by induction on the size of the horizontal monoid. Since both conditions can be checked on the multiplication tables, it is decidable whether a regular forest language, given by an automaton, is EF-definable, and the procedure adapts to tree languages under tree semantics.
+A regular forest language is one definable in monadic second-order logic over forests, equivalently one whose syntactic forest algebra is finite; the languages definable in EF are regular, since the logic is a fragment of monadic second-order logic.
 
-Each condition reflects what EF cannot see: commutativity and idempotence say that the order and the number of sibling subtrees do not matter, and $vh + h = vh$ says that adding a copy of a subforest beside a context that already contains it changes nothing. For example, the language of forests with exactly one node labelled $a$ is regular but not EF-definable, since its syntactic algebra separates one $a$ from two, so $H_L$ is not idempotent. An equivalent formulation is purely algebraic: a finite forest algebra satisfies the two conditions exactly when it divides an iterated wreath product of copies of a fixed two-element forest algebra.
+The source credits the theorem to Bojańczyk and Walukiewicz's chapter "Forest algebras", cited below, and gives a new, purely algebraic proof of the reformulation that it becomes in light of [the algebraic base of EF](ef-definable-languages-and-iterated-wreath-products-of-u1.md): [a finite forest algebra satisfies the two identities exactly when it divides an iterated wreath product of copies of $U_1$](forest-algebras-dividing-iterated-wreath-products-of-u1.md).
 
 ## Depends on
 
-- [Regular forest languages are those recognized by finite forest algebras](regular-forest-languages-are-recognized-by-finite-forest-algebras.md)
+- [The temporal logic EF over forests](temporal-logic-ef.md)
 - [Syntactic forest algebra of a forest language](syntactic-forest-algebra.md)
+- [Regular forest languages are those recognized by finite forest algebras](regular-forest-languages-are-recognized-by-finite-forest-algebras.md)
 
 ## Proof depends on
 
-- [Regular forest languages are those recognized by finite forest algebras](regular-forest-languages-are-recognized-by-finite-forest-algebras.md)
+- [Forest languages recognized by iterated wreath products of $U_1$](ef-definable-languages-and-iterated-wreath-products-of-u1.md)
+- [Finite forest algebras dividing an iterated wreath product of copies of $U_1$](forest-algebras-dividing-iterated-wreath-products-of-u1.md)
 - [Syntactic forest algebra of a forest language](syntactic-forest-algebra.md)
-
-## Expansion
-
-Separate pages are needed for the EF fragment of the temporal framework (tree and forest formulas, strict versus non-strict semantics) and, for the proof, for the wreath product of forest algebras, the correspondence between wreath products and sequential composition (Theorem 4.2 and Corollary 5.1), the $U_1$ basis for EF (Theorem 5.2), and the finite algebra decomposition in Section 6. The one-$a$ example needs a short lemma computing its syntactic algebra.
+- [Regular forest languages are those recognized by finite forest algebras](regular-forest-languages-are-recognized-by-finite-forest-algebras.md)
 
 ## Sources
 
-- M. Bojańczyk, H. Straubing and I. Walukiewicz, "Wreath products of forest algebras, with applications to tree logics", *Logical Methods in Computer Science* 8(3:19), 2012, [doi:10.2168/LMCS-8(3:19)2012](https://doi.org/10.2168/LMCS-8%283%3A19%292012), published journal edition: Section 3.2 (syntax and semantics of tree and forest formulas; the special case $\mathsf{EF}\,\psi$ and the difference between tree and forest satisfaction); Theorem 4.2 and Corollary 5.1 (sequential composition), Theorem 5.2 (the algebraic bases), and Section 6, Theorem 6.1 (the characterization, credited there to Bojańczyk and Walukiewicz's "Forest algebras" chapter) with the decidability remark after it, and Theorem 6.2 (the wreath product formulation).
+- M. Bojańczyk, H. Straubing and I. Walukiewicz, "Wreath products of forest algebras, with applications to tree logics", *Logical Methods in Computer Science* 8(3:19), 2012, [doi:10.2168/LMCS-8(3:19)2012](https://doi.org/10.2168/LMCS-8%283%3A19%292012), published journal edition: Section 6, Theorem 6.1, credited there to the chapter cited below, and the paragraph before Theorem 6.2 reformulating it in light of Theorem 5.2; Section 3, opening paragraphs (the logics described there are fragments of monadic second-order logic, so the languages they define are regular). Theorem 6.1 is stated there for every forest language $L \subseteq H_A$; the page states it for regular $L$, the case its route through Theorem 6.2 covers, that proof being by induction on the size of the horizontal monoid.
+- M. Bojańczyk and I. Walukiewicz, "Forest algebras", in J. Flum, E. Grädel and T. Wilke (editors), *Logic and Automata: History and Perspectives*, Amsterdam University Press, 2008: the source of Theorem 6.1, as credited above; not read here.
