@@ -101,18 +101,26 @@ theorem not_isPathMeasure_zero :
   have := hp.measure_univ
   simp at this
 
-/-- Every history of `loop` has probability one. -/
-theorem loop_history_probability (ρ : History loop) : ρ.probability loopAdv = 1 := by
+/-- On `Fin 1` there is only one distribution. -/
+theorem pmf_fin_one_apply (p : PMF (Fin 1)) : p 0 = 1 := by
+  have h := p.tsum_coe
+  rwa [tsum_fintype, Finset.univ_unique, Finset.sum_singleton] at h
+
+/-- Every history of `loop` has probability one, under **any** adversary. -/
+theorem loop_history_probability (σ : Adversary loop) (ρ : History loop) :
+    ρ.probability σ = 1 := by
   rw [History.probability]
   apply Finset.prod_eq_one
   intro i _
   have h1 : ((ρ.val).2.get i).1 = 0 := Subsingleton.elim _ _
   have h2 : ((ρ.val).2.get i).2 = 0 := Subsingleton.elim _ _
-  simp [loopAdv, weight, loop, PMF.pure_apply, h1, h2]
+  rw [h1, h2]
+  rw [pmf_fin_one_apply]
+  simp [weight, loop, PMF.pure_apply]
 
 /-- The Dirac measure at the only path is the path measure of the only adversary. -/
-theorem isPathMeasure_dirac :
-    IsPathMeasure loop loopAdv 0 (Measure.dirac loopPath) := by
+theorem isPathMeasure_dirac (σ : Adversary loop) :
+    IsPathMeasure loop σ 0 (Measure.dirac loopPath) := by
   refine ⟨Measure.dirac.isProbabilityMeasure, fun ρ hρ => ?_⟩
   rw [loop_history_probability]
   have hmem : loopPath ∈ cylinder (M := loop) 0 ρ := by
@@ -160,5 +168,32 @@ theorem not_sat_prob_lt_one :
   rw [loopMu, Measure.dirac_apply_of_mem (Set.mem_univ _)] at h2
   exact lt_irrefl 1 h2
 
+
+/-- `loopMu` really is the family of path measures of `loop`. -/
+theorem loopMu_isPathMeasure : ∀ (s : Fin 1) (σ : Adversary loop),
+    IsPathMeasure loop σ s (loopMu s σ) := by
+  intro s σ
+  have hs : s = 0 := Subsingleton.elim _ _
+  subst hs
+  exact isPathMeasure_dirac σ
+
+/-- `P_{≥ 1}[true U^{≤ 0} atom 0]` holds on `loop`: the atom holds at the start. -/
+theorem sat_prob_ge_one_until :
+    StateFormula.Sat loop loopMu Set.univ 0
+      (.prob .ge ⟨1, le_rfl⟩ (.untilBounded .tru 0 (.atom 0))) := by
+  rw [sat_prob]
+  intro σ _
+  have huniv : satPaths loop loopMu Set.univ (s := 0)
+      (.untilBounded .tru 0 (.atom 0)) = Set.univ := by
+    ext x
+    simp only [Set.mem_univ, iff_true]
+    show PathFormula.Sat loop loopMu Set.univ x (.untilBounded .tru 0 (.atom 0))
+    rw [Sat_untilBounded_zero]
+    rw [StateFormula.Sat]
+    show (0 : Fin 1) ∈ loop.label (x.states 0)
+    simp [loop]
+  rw [huniv]
+  show (1 : ℝ≥0∞) ≤ _
+  rw [loopMu, Measure.dirac_apply_of_mem (Set.mem_univ _)]
 
 end CslibTest.Logics.Probabilistic.PCTL

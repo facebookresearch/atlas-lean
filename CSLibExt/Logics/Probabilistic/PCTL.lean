@@ -141,14 +141,6 @@ section Semantics
 
 variable {S A : Type*} [Fintype S] [Fintype A] {M : MDP S A AP}
 
-/-! **The satisfaction relation**, state formulas and path formulas together.
-
-`μ` supplies, for each start state and adversary, the path measure of
-`adversary_induced_chain_exists`; `Adv` is the adversary class the probability operator
-quantifies over, usually all adversaries.
-
-Source: V. Forejt, M. Kwiatkowska, G. Norman and D. Parker, SFM 2011, LNCS 6659, Section 6.1,
-Definition 13. -/
 mutual
 
 /-- **A state satisfies a state formula.**
