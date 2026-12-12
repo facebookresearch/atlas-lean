@@ -1,6 +1,6 @@
 # Razborov's method of approximations: monotone circuits need at least the distance from a legitimate lattice
 
-Let $X$ be a finite set of variables, $f : \{0, 1\}^X \to \{0, 1\}$ a monotone Boolean function, and $\mathfrak M$ a [legitimate lattice](monotone-families-legitimate-lattices-and-the-distance-of-a-function.md) of monotone families on $X$. Then every monotone circuit computing $f$ has at least $\rho(f, \mathfrak M)$ gates. Here a *monotone circuit*, a circuit whose gates are fan-in-two AND and OR gates and whose inputs are the variables and the constants $0$ and $1$; its size is the number of its AND and OR gates.
+Let $X$ be a finite set of variables, $f : \{0, 1\}^X \to \{0, 1\}$ a monotone Boolean function, and $\mathfrak M$ a [legitimate lattice](monotone-families-legitimate-lattices-and-the-distance-of-a-function.md) of monotone families on $X$. Then every monotone circuit computing $f$ has at least $\rho(f, \mathfrak M)$ gates. Here a *monotone circuit* is a circuit whose gates are fan-in-two AND and OR gates and whose inputs are the variables and the constants $0$ and $1$; its size is the number of its AND and OR gates.
 
 ## Remarks
 

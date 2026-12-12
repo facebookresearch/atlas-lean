@@ -1,6 +1,6 @@
 # Razborov's lower bound for monotone circuits computing perfect matching
 
-There is a constant $c > 0$ such that for all sufficiently large $m$, every monotone circuit computing the [perfect matching function](perfect-matching-function-and-the-matching-lattice.md) $f_m$ of $K_{m,m}$ has at least $m^{c \log m}$ gates; that is, every such circuit has $m^{\Omega(\log m)}$ gates. Here a *monotone circuit*, a circuit whose gates are fan-in-two AND and OR gates and whose inputs are the variables and the constants $0$ and $1$; its size is the number of its AND and OR gates.
+There is a constant $c > 0$ such that for all sufficiently large $m$, every monotone circuit computing the [perfect matching function](perfect-matching-function-and-the-matching-lattice.md) $f_m$ of $K_{m,m}$ has at least $m^{c \log m}$ gates; that is, every such circuit has $m^{\Omega(\log m)}$ gates. Here a *monotone circuit* is a circuit whose gates are fan-in-two AND and OR gates and whose inputs are the variables and the constants $0$ and $1$; its size is the number of its AND and OR gates.
 
 ## Remarks
 
