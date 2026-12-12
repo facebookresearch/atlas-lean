@@ -22,7 +22,7 @@ An equilibrium is a constant state $(S, V, Q, I) \in \mathbb R^4$ at which the f
 
 ## Remarks
 
-The source's claims beyond the statement above. Other pages state them:
+The source's claims beyond the statement above. Other pages state related results, some in a weaker form or under further hypotheses given there:
 
 - Solutions: [Existence and uniqueness of solutions of the memory-driven SVQI model](exists-unique-is-solution.md), [Nonnegativity of solutions](nonneg.md), [Boundedness of the total population](total-le-max.md) and [Positive invariance of `Γ`](maps-to-feasible-region.md).
 - The disease-free equilibrium $E^0 = (b/\mu, 0, 0, 0)$: [The disease-free state is an equilibrium](is-equilibrium-dfe.md) and [Uniqueness of the disease-free equilibrium](eq-dfe-of-is-equilibrium.md); for $R_0 \le 1$, [Lyapunov stability of the disease-free state](is-lyapunov-stable-dfe.md), [Global attractivity of the disease-free state](tendsto-dfe.md) and [Local asymptotic stability of the disease-free state](is-locally-asymptotically-stable-dfe.md); for $R_0 > 1$, [Solutions leave a neighborhood of the disease-free state](exists-escape-of-one-lt.md) and [Instability of the disease-free state](not-is-lyapunov-stable-dfe.md).
