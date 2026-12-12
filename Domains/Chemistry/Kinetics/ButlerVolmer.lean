@@ -250,7 +250,7 @@ theorem tendsto_log_net_sub_tafel_atTop {j₀ αₐ α_c n f : ℝ} (hj : 0 < j�
 
 open scoped ContDiff
 
-/-- For arbitrary real parameters, the net current density is an infinitely differentiable
+/- For arbitrary real parameters, the net current density is an infinitely differentiable
 function of the overpotential `η`. -/
 theorem contDiff_netCurrentDensity (j₀ αₐ α_c n f : ℝ) :
     ContDiff ℝ ∞ (netCurrentDensity j₀ αₐ α_c n f) := by
@@ -258,13 +258,13 @@ theorem contDiff_netCurrentDensity (j₀ αₐ α_c n f : ℝ) :
   exact contDiff_const.mul ((contDiff_const.mul contDiff_id).exp.sub
     (contDiff_const.mul contDiff_id).neg.exp)
 
-/-- For arbitrary real parameters, the net current density is a continuous function of the
+/- For arbitrary real parameters, the net current density is a continuous function of the
 overpotential `η`. -/
 theorem continuous_netCurrentDensity (j₀ αₐ α_c n f : ℝ) :
     Continuous (netCurrentDensity j₀ αₐ α_c n f) :=
   (contDiff_netCurrentDensity j₀ αₐ α_c n f).continuous
 
-/-- If `0 < j₀`, `0 < αₐ`, `0 < α_c`, `0 < n` and `0 < f`, the net current density tends to
+/- If `0 < j₀`, `0 < αₐ`, `0 < α_c`, `0 < n` and `0 < f`, the net current density tends to
 `+∞` as `η → +∞`. -/
 theorem tendsto_netCurrentDensity_atTop {j₀ αₐ α_c n f : ℝ} (hj : 0 < j₀) (ha : 0 < αₐ)
     (hc : 0 < α_c) (hn : 0 < n) (hf : 0 < f) :
@@ -282,7 +282,7 @@ theorem tendsto_netCurrentDensity_atTop {j₀ αₐ α_c n f : ℝ} (hj : 0 < j�
   rw [Real.exp_le_one_iff, neg_nonpos]
   exact mul_nonneg (mul_pos (mul_pos hc hn) hf).le hη
 
-/-- If `0 < j₀`, `0 < αₐ`, `0 < α_c`, `0 < n` and `0 < f`, the net current density tends to
+/- If `0 < j₀`, `0 < αₐ`, `0 < α_c`, `0 < n` and `0 < f`, the net current density tends to
 `-∞` as `η → -∞`. -/
 theorem tendsto_netCurrentDensity_atBot {j₀ αₐ α_c n f : ℝ} (hj : 0 < j₀) (ha : 0 < αₐ)
     (hc : 0 < α_c) (hn : 0 < n) (hf : 0 < f) :
@@ -304,7 +304,7 @@ theorem tendsto_netCurrentDensity_atBot {j₀ αₐ α_c n f : ℝ} (hj : 0 < j�
   rw [Real.exp_le_one_iff]
   exact mul_nonpos_of_nonneg_of_nonpos (mul_pos (mul_pos ha hn) hf).le hη
 
-/-- If `0 < j₀`, `0 < αₐ`, `0 < α_c`, `0 < n` and `0 < f`, the net current density is a
+/- If `0 < j₀`, `0 < αₐ`, `0 < α_c`, `0 < n` and `0 < f`, the net current density is a
 bijection of `ℝ` onto `ℝ`: every real current density is reached at exactly one overpotential. -/
 theorem bijective_netCurrentDensity {j₀ αₐ α_c n f : ℝ} (hj : 0 < j₀) (ha : 0 < αₐ)
     (hc : 0 < α_c) (hn : 0 < n) (hf : 0 < f) :
@@ -314,7 +314,7 @@ theorem bijective_netCurrentDensity {j₀ αₐ α_c n f : ℝ} (hj : 0 < j₀) 
       (tendsto_netCurrentDensity_atTop hj ha hc hn hf)
       (tendsto_netCurrentDensity_atBot hj ha hc hn hf)⟩
 
-/-- If `0 < R` and `0 < T`, then with `αₐ = α_c = 1 / 2` and `f = F / (R T)` the net current
+/- If `0 < R` and `0 < T`, then with `αₐ = α_c = 1 / 2` and `f = F / (R T)` the net current
 density is `2 * j₀ * sinh (n * F * η / (2 * R * T))`, for arbitrary real `j₀`, `F`, `n` and `η`.
 
 Source: Bazant's 10.626 lecture notes (2011), Lecture 13, Sec. 3C, p. 4, write the symmetric
@@ -326,7 +326,7 @@ theorem netCurrentDensity_half_half {j₀ F R T : ℝ} (hR : 0 < R) (hT : 0 < T)
   congr 2
   field_simp
 
-/-- If `0 < j₀`, `0 < F`, `0 < R`, `0 < T` and `0 < n`, then with `αₐ = α_c = 1 / 2` and
+/- If `0 < j₀`, `0 < F`, `0 < R`, `0 < T` and `0 < n`, then with `αₐ = α_c = 1 / 2` and
 `f = F / (R T)` the overpotential `2 * R * T / (n * F) * arsinh (j̄ / (2 * j₀))` gives the net
 current density `j̄`, for every real `j̄`.
 
@@ -343,7 +343,7 @@ theorem netCurrentDensity_half_half_arsinh {j₀ F R T : ℝ} (hj : 0 < j₀) (h
   rw [hx, Real.sinh_arsinh]
   field_simp
 
-/-- If `0 < j₀`, `0 < F`, `0 < R`, `0 < T` and `0 < n`, then with `αₐ = α_c = 1 / 2` and
+/- If `0 < j₀`, `0 < F`, `0 < R`, `0 < T` and `0 < n`, then with `αₐ = α_c = 1 / 2` and
 `f = F / (R T)`, applying `j̄ ↦ 2 * R * T / (n * F) * arsinh (j̄ / (2 * j₀))` to the net current
 density at `η` gives back `η`, for every real `η`. -/
 theorem arsinh_netCurrentDensity_half_half {j₀ F R T : ℝ} (hj : 0 < j₀) (hF : 0 < F)
