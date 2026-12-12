@@ -1,5 +1,6 @@
 # Spectrum of self-adjoint operators
 
+- [Periodic interval band edges and eigenfunction zeros](periodic-interval-band-edges-and-zeros/README.md)
 - [Spectrum of an accretive operator has nonnegative real part](spectrum-re-nonneg-of-re-apply-inner-sel.md)
 - [Positivity iff spectrum nonnegative](positive-iff-spectrum-nonneg.md)
 - [Rayleigh quotient of a shifted operator](rayleigh-quotient-algebra-map-sub.md)
