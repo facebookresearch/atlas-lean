@@ -84,39 +84,37 @@ theorem pcAdjacency_isCollider_iff {b : BayesNet α n} {O : CIOracle n} (hM : b.
     have hsk : (pcAdjacency O).skeleton.Adj i j := adj_iff.mpr h
     have hsks : (pcAdjacency O).skeleton.Adj j i := SimpleGraph.adj_symm _ hsk
     exact adj_iff.mp hsks
+  /- For a Markov, adjacency-faithful, and orientation-faithful oracle `O` for `b`, suppose
+  `b.Adj a c`, `b.Adj c d`, `a ≠ d`, and `a` and `d` are nonadjacent in the estimated skeleton.
+  Then `a` and `d` both point into `c` in `b` exactly when `c` is absent from the recorded
+  separating set for `a` and `d`. -/
+  have collider_iff_not_mem_sepset : ∀ {a c d : Fin n}, b.Adj a c → b.Adj c d → a ≠ d →
+      ¬ (pcAdjacency O).skeleton.Adj a d →
+      (b.Edge a c ∧ b.Edge d c ↔ c ∉ (pcAdjacency O).sepset a d) := by
+    intro a c d h_ac h_cd h_ne h_nadj_sk
+    have h_nadj : ¬ b.Adj a d := fun hh => h_nadj_sk (adj_iff.mpr hh)
+    rcases lt_or_gt_of_ne h_ne with h_lt | h_gt
+    · obtain ⟨h_indep, h_a_nm, h_d_nm⟩ := pcAdjacency_sepset O h_lt h_nadj_sk
+      exact hOr a c d ((pcAdjacency O).sepset a d) h_ac h_cd h_ne h_nadj h_a_nm h_d_nm h_indep
+    · have h_nadj_sk_rev : ¬ (pcAdjacency O).skeleton.Adj d a :=
+        fun hh => h_nadj_sk (SimpleGraph.adj_symm _ hh)
+      obtain ⟨h_indep_rev, h_d_nm, h_a_nm⟩ := pcAdjacency_sepset O h_gt h_nadj_sk_rev
+      have h_nadj_rev : ¬ b.Adj d a := fun hh => h_nadj (bAdj_symm hh)
+      have h_iff_rev := hOr d c a ((pcAdjacency O).sepset d a) (bAdj_symm h_cd) (bAdj_symm h_ac)
+        (Ne.symm h_ne) h_nadj_rev h_d_nm h_a_nm h_indep_rev
+      rw [pcAdjacency_sepset_symm O d a, and_comm] at h_iff_rev
+      exact h_iff_rev
   unfold PCResult.IsCollider IsVStructure
   constructor
   · intro h
     obtain ⟨h_ac_sk, h_cd_sk, h_ne, h_nadj_sk, h_c_notmem⟩ := h
-    have h_ac : b.Adj a c := adj_iff.mp h_ac_sk
-    have h_cd : b.Adj c d := adj_iff.mp h_cd_sk
-    have h_nadj : ¬ b.Adj a d := fun hh => h_nadj_sk (adj_iff.mpr hh)
     have h_nadj_toPa : ¬ Adjacent b.toPa a d :=
-      fun hh => h_nadj ((adjacent_toPa_iff b).mp hh)
-    rcases lt_or_gt_of_ne h_ne with h_lt | h_gt
-    · obtain ⟨h_indep, h_a_nm, h_d_nm⟩ := pcAdjacency_sepset O h_lt h_nadj_sk
-      have h_iff := hOr a c d ((pcAdjacency O).sepset a d) h_ac h_cd h_ne h_nadj h_a_nm h_d_nm h_indep
-      have h_edges := h_iff.mpr h_c_notmem
-      have h_mem_a : a ∈ b.toPa c := (BayesNet.mem_toPa b).mpr h_edges.1
-      have h_mem_d : d ∈ b.toPa c := (BayesNet.mem_toPa b).mpr h_edges.2
-      exact ⟨h_ne, h_mem_a, h_mem_d, h_nadj_toPa⟩
-    · have h_nadj_sk_rev : ¬ (pcAdjacency O).skeleton.Adj d a :=
-        fun hh => h_nadj_sk (SimpleGraph.adj_symm _ hh)
-      obtain ⟨h_indep_rev, h_d_nm, h_a_nm⟩ := pcAdjacency_sepset O h_gt h_nadj_sk_rev
-      have h_dc : b.Adj d c := bAdj_symm h_cd
-      have h_ca : b.Adj c a := bAdj_symm h_ac
-      have h_ne_rev : d ≠ a := Ne.symm h_ne
-      have h_nadj_rev : ¬ b.Adj d a := fun hh => h_nadj (bAdj_symm hh)
-      have h_iff_rev := hOr d c a ((pcAdjacency O).sepset d a) h_dc h_ca h_ne_rev h_nadj_rev h_d_nm h_a_nm h_indep_rev
-      have h_symm_eq : (pcAdjacency O).sepset d a = (pcAdjacency O).sepset a d :=
-        pcAdjacency_sepset_symm O d a
-      have h_c_nm_rev : c ∉ (pcAdjacency O).sepset d a := by
-        rw [h_symm_eq]
-        exact h_c_notmem
-      have h_edges_rev := h_iff_rev.mpr h_c_nm_rev
-      have h_mem_a : a ∈ b.toPa c := (BayesNet.mem_toPa b).mpr h_edges_rev.2
-      have h_mem_d : d ∈ b.toPa c := (BayesNet.mem_toPa b).mpr h_edges_rev.1
-      exact ⟨h_ne, h_mem_a, h_mem_d, h_nadj_toPa⟩
+      fun hh => h_nadj_sk (adj_iff.mpr ((adjacent_toPa_iff b).mp hh))
+    have h_edges := (collider_iff_not_mem_sepset (adj_iff.mp h_ac_sk) (adj_iff.mp h_cd_sk) h_ne
+      h_nadj_sk).mpr h_c_notmem
+    have h_mem_a : a ∈ b.toPa c := (BayesNet.mem_toPa b).mpr h_edges.1
+    have h_mem_d : d ∈ b.toPa c := (BayesNet.mem_toPa b).mpr h_edges.2
+    exact ⟨h_ne, h_mem_a, h_mem_d, h_nadj_toPa⟩
   · intro h
     obtain ⟨h_ne, h_mem_a, h_mem_d, h_nadj_toPa⟩ := h
     have h_eac : b.Edge a c := (BayesNet.mem_toPa b).mp h_mem_a
@@ -131,57 +129,9 @@ theorem pcAdjacency_isCollider_iff {b : BayesNet α n} {O : CIOracle n} (hM : b.
     have h_ac_sk : (pcAdjacency O).skeleton.Adj a c := adj_iff.mpr h_ac
     have h_cd_sk : (pcAdjacency O).skeleton.Adj c d := adj_iff.mpr h_cd
     have h_nadj_sk : ¬ (pcAdjacency O).skeleton.Adj a d := fun hh => h_nadj (adj_iff.mp hh)
-    rcases lt_or_gt_of_ne h_ne with h_lt | h_gt
-    · obtain ⟨h_indep, h_a_nm, h_d_nm⟩ := pcAdjacency_sepset O h_lt h_nadj_sk
-      have h_iff := hOr a c d ((pcAdjacency O).sepset a d) h_ac h_cd h_ne h_nadj h_a_nm h_d_nm h_indep
-      have h_c_nm : c ∉ (pcAdjacency O).sepset a d := h_iff.mp ⟨h_eac, h_edc⟩
-      exact ⟨h_ac_sk, h_cd_sk, h_ne, h_nadj_sk, h_c_nm⟩
-    · have h_nadj_sk_rev : ¬ (pcAdjacency O).skeleton.Adj d a :=
-        fun hh => h_nadj_sk (SimpleGraph.adj_symm _ hh)
-      obtain ⟨h_indep_rev, h_d_nm, h_a_nm⟩ := pcAdjacency_sepset O h_gt h_nadj_sk_rev
-      have h_dc : b.Adj d c := bAdj_symm h_cd
-      have h_ca : b.Adj c a := bAdj_symm h_ac
-      have h_ne_rev : d ≠ a := Ne.symm h_ne
-      have h_nadj_rev : ¬ b.Adj d a := fun hh => h_nadj (bAdj_symm hh)
-      have h_iff_rev := hOr d c a ((pcAdjacency O).sepset d a) h_dc h_ca h_ne_rev h_nadj_rev h_d_nm h_a_nm h_indep_rev
-      have h_c_nm_rev : c ∉ (pcAdjacency O).sepset d a := h_iff_rev.mp ⟨h_edc, h_eac⟩
-      have h_symm_eq : (pcAdjacency O).sepset d a = (pcAdjacency O).sepset a d :=
-        pcAdjacency_sepset_symm O d a
-      have h_c_nm : c ∉ (pcAdjacency O).sepset a d := by
-        rw [← h_symm_eq]
-        exact h_c_nm_rev
-      exact ⟨h_ac_sk, h_cd_sk, h_ne, h_nadj_sk, h_c_nm⟩
-
-/-- Faithfulness implies orientation-faithfulness. -/
-theorem BayesNet.Faithful.orientationFaithful [Fintype β] {b : BayesNet α n}
-    {P : (Fin n → β) → ℝ} (h : b.Faithful P) : b.OrientationFaithful (lawOracle P) := by
-  unfold BayesNet.OrientationFaithful
-  intro i c j S hic hcj hij _hnadj hiS hjS hindep
-  have d1 : Disjoint ({i} : Finset (Fin n)) {j} := Finset.disjoint_singleton.mpr hij
-  have d2 : Disjoint ({i} : Finset (Fin n)) S := Finset.disjoint_singleton_left.mpr hiS
-  have d3 : Disjoint ({j} : Finset (Fin n)) S := Finset.disjoint_singleton_left.mpr hjS
-  have hiff := h {i} {j} S d1 d2 d3
-  simp only [Finset.coe_singleton] at hiff
-  have hsep : b.DSeparated {i} {j} ↑S := hiff.mp hindep
-  have hsepPa : DSeparatedPa b.toPa {i} {j} ↑S :=
-    (BayesNet.dSeparated_iff_dSeparatedPa_toPa b).mp hsep
-  have hac : Adjacent b.toPa i c := (adjacent_toPa_iff b).mpr hic
-  have hcb : Adjacent b.toPa c j := (adjacent_toPa_iff b).mpr hcj
-  have hcoll := collider_iff_not_mem_of_dSeparatedPa (isAcyclic_toPa b) hac hcb hij hsepPa
-  have e1 : b.Edge i c ↔ i ∈ b.toPa c := (BayesNet.mem_toPa b).symm
-  have e2 : b.Edge j c ↔ j ∈ b.toPa c := (BayesNet.mem_toPa b).symm
-  rw [← Finset.mem_coe, e1, e2]
-  exact hcoll
-
-/-- **PC recovers the skeleton and the v-structures** for any law `P` faithful to the graph
-of `b`. -/
-theorem pc_skeleton_vstructures_of_faithful [Fintype β] {b : BayesNet α n}
-    {P : (Fin n → β) → ℝ} (hP0 : ∀ x, 0 ≤ P x) (hP1 : ∑ x, P x = 1) (h : b.Faithful P) :
-    (pcAdjacency (lawOracle P)).skeleton = b.skeleton ∧
-      ∀ a c d, (pcAdjacency (lawOracle P)).IsCollider a c d ↔ IsVStructure b.toPa a c d := by
-  exact ⟨pcAdjacency_lawOracle_of_faithful hP0 hP1 h,
-    fun a c d => pcAdjacency_isCollider_iff h.markovOracle h.adjacencyFaithful
-      h.orientationFaithful a c d⟩
+    have h_c_nm : c ∉ (pcAdjacency O).sepset a d :=
+      (collider_iff_not_mem_sepset h_ac h_cd h_ne h_nadj_sk).mp ⟨h_eac, h_edc⟩
+    exact ⟨h_ac_sk, h_cd_sk, h_ne, h_nadj_sk, h_c_nm⟩
 
 /-- An oracle whose endpoint-free independences are d-separations is orientation-faithful
 (Verma–Pearl Lemma 2, per separator). -/
@@ -201,6 +151,28 @@ theorem BayesNet.orientationFaithful_of_indep_dSeparated (b : BayesNet α n) {O 
   have e2 : b.Edge j c ↔ j ∈ b.toPa c := (BayesNet.mem_toPa b).symm
   rw [← Finset.mem_coe, e1, e2]
   exact hcoll
+
+/-- Faithfulness implies orientation-faithfulness. -/
+theorem BayesNet.Faithful.orientationFaithful [Fintype β] {b : BayesNet α n}
+    {P : (Fin n → β) → ℝ} (h : b.Faithful P) : b.OrientationFaithful (lawOracle P) := by
+  apply b.orientationFaithful_of_indep_dSeparated
+  intro i j S hij hiS hjS hindep
+  have d1 : Disjoint ({i} : Finset (Fin n)) {j} := Finset.disjoint_singleton.mpr hij
+  have d2 : Disjoint ({i} : Finset (Fin n)) S := Finset.disjoint_singleton_left.mpr hiS
+  have d3 : Disjoint ({j} : Finset (Fin n)) S := Finset.disjoint_singleton_left.mpr hjS
+  have hiff := h {i} {j} S d1 d2 d3
+  simp only [Finset.coe_singleton] at hiff
+  exact hiff.mp hindep
+
+/-- **PC recovers the skeleton and the v-structures** for any law `P` faithful to the graph
+of `b`. -/
+theorem pc_skeleton_vstructures_of_faithful [Fintype β] {b : BayesNet α n}
+    {P : (Fin n → β) → ℝ} (hP0 : ∀ x, 0 ≤ P x) (hP1 : ∑ x, P x = 1) (h : b.Faithful P) :
+    (pcAdjacency (lawOracle P)).skeleton = b.skeleton ∧
+      ∀ a c d, (pcAdjacency (lawOracle P)).IsCollider a c d ↔ IsVStructure b.toPa a c d := by
+  exact ⟨pcAdjacency_lawOracle_of_faithful hP0 hP1 h,
+    fun a c d => pcAdjacency_isCollider_iff h.markovOracle h.adjacencyFaithful
+      h.orientationFaithful a c d⟩
 
 /-- The d-separation oracle is orientation-faithful. -/
 theorem BayesNet.orientationFaithful_dsepOracle (b : BayesNet α n) :
