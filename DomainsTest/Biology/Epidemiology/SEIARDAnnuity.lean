@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.SEIARDAnnuity
+import Domains.Biology.Epidemiology.SEIARDAnnuity
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 
 /-!
@@ -25,7 +25,7 @@ no transmission (`β = 0`) and removal rate `2`:
   premium refinement is vacuous, while `Aia = 1/3` and the annuity identity still holds.
 -/
 
-namespace DomainsTest.Biology.SEIARDAnnuity
+namespace DomainsTest.Biology.Epidemiology.SEIARDAnnuity
 
 open MeasureTheory
 open WantedExt.Biology.SEIARDAnnuityWanted
@@ -357,4 +357,4 @@ theorem premium_vacuous_B : ¬ 0 < occupancyAnnuity 1 sB eB := by
   rw [annuity_susc_exposed_B]
   exact lt_irrefl 0
 
-end DomainsTest.Biology.SEIARDAnnuity
+end DomainsTest.Biology.Epidemiology.SEIARDAnnuity
