@@ -12,13 +12,14 @@ This classifies the second derivatives, not the lower-order terms. In particular
 
 ## Depends on
 
-- [Quadratic form of a real square matrix](../quadratic-forms-of-real-matrices-under-congruenc/quad-form.md): the quadratic form records the coefficients of the highest derivatives, including both copies of the mixed coefficient.
-- [Jacobian matrix](../../../Analysis/real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix.md): the matrix of the change from old to new coordinates fixes which side carries the transpose.
+- [Quadratic form of a real square matrix](../../../LinearAlgebra/bilinear-and-quadratic-forms/quadratic-forms-of-real-matrices-under-congruenc/quad-form.md): the quadratic form records the coefficients of the highest derivatives, including both copies of the mixed coefficient.
+- [Jacobian matrix](../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix.md): the matrix of the change from old to new coordinates fixes which side carries the transpose.
 
 ## Proof depends on
 
-- [Chain rule for Jacobian matrices](../../../Analysis/real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-comp.md): apply the chain rule twice to $u(x)=v(Sx)$. Since $S$ is constant, the coefficient of $v_{y_k y_\ell}$ in the double sum is $\sum_{i,j}S_{ki}A_{ij}S_{\ell j}$.
-- [Sylvester's law of inertia](sylvester-law-of-inertia.md): the positive, negative and zero counts are preserved by invertible congruence. To obtain the normal forms, diagonalize the real symmetric matrix and rescale each nonzero diagonal entry to its sign. Its determinant gives the product of its two eigenvalues; the zero matrix was excluded.
+- [Chain rule for Jacobian matrices](../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-comp.md): apply the chain rule twice to $u(x)=v(Sx)$. Since $S$ is constant, the coefficient of $v_{y_k y_\ell}$ in the double sum is $\sum_{i,j}S_{ki}A_{ij}S_{\ell j}$.
+- [Diagonalization of quadratic forms](../../../LinearAlgebra/bilinear-and-quadratic-forms/diagonalization-of-quadratic-forms.md): over the reals the principal form is congruent to a weighted sum of two squares, with zero weights allowed. Rescale each nonzero weight to its sign. Since $\det(SAS^{\mathsf T})=(\det S)^2 D$, the determinant sign distinguishes equal nonzero signs, opposite signs, and exactly one nonzero weight; the zero matrix was excluded.
+- [Sylvester's law of inertia](../../../LinearAlgebra/bilinear-and-quadratic-forms/sylvester-s-law-of-inertia/sylvester-law-of-inertia.md): congruence preserves the positive, negative and zero counts. Permuting the coordinates and, if necessary, negating the whole equation gives the listed representative in each case.
 
 ## Sources
 
