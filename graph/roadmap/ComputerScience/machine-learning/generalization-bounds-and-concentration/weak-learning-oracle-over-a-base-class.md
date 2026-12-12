@@ -14,7 +14,7 @@ $$
 L_D(\mathrm{WL}(D, S)) \le \tfrac{1}{2} - \gamma.
 $$
 
-This is the weak learner that AdaBoost calls in each round, on the current probability vector over the training set. With $\delta_0 = 0$ it is deterministic: for instance, empirical risk minimization of $L_D$ over $B$ is such an oracle when, for every training set labeled by $\mathcal{H}$ and every probability vector $D$ on it, some member of $B$ has weighted error at most $1/2 - \gamma$.
+This is the weak learner that AdaBoost calls in each round, on the current probability vector over the training set. With $\delta_0 = 0$ it never fails: for instance, empirical risk minimization of $L_D$ over $B$, a deterministic procedure, is such an oracle when, for every training set labeled by $\mathcal{H}$ and every probability vector $D$ on it, some member of $B$ has weighted error at most $1/2 - \gamma$.
 
 ## Background
 
