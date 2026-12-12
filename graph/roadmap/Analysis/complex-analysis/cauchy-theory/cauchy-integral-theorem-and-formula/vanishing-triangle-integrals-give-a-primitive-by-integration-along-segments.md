@@ -10,10 +10,10 @@ That is, $F$ is holomorphic on $U$ and $F'(z)=f(z)$ for every $z\in U$.
 
 ## Depends on
 
-- [Radial homotopy on a star-shaped open set](../../../real-functions/multivariable-calculus/radial-homotopy-on-a-star-shaped-open.md): the segment condition on the open set, here in $\mathbb C=\mathbb R^2$.
+- [Closed segment in the plane](../../../../GraphTheory/planar-graphs-and-minors/straight-line-planar-drawings/segment.md): the star condition is that $a+t(z-a)$ belongs to $U$ for all $z\in U$ and $0\le t\le1$.
 - [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md): continuity of the given function.
 - [Convex hull of a finite planar point set](../../../../ComputerScience/computational-geometry/convex-hull-algorithms/convex-hull-of-a-finite-planar-point-set.md): the filled triangle is the convex hull of its three vertices.
-- [Fundamental theorem of contour integration](../contour-integrals-and-antiderivatives/contour-integral-of-has-deriv-at.md): the segment integral uses its affine parametrization; a primitive has complex derivative equal to the integrand.
+- [Complex derivative at a point](../cauchy-riemann-equations/complex-derivative.md): a primitive here means a function whose complex derivative is $f$ throughout $U$. The oriented segment integral defining it is $(z-a)\int_0^1 f(a+t(z-a))\,dt$.
 
 ## Proof depends on
 
