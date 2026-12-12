@@ -10,7 +10,7 @@
 
     and $\varphi_n$ is a strictly increasing bijection of $[0,1]$, so $F_V = \varphi_n^{-1} \circ G_{n-1:n}$.
 
-2. **First-price auctions, symmetric IPV (Guerre, Perrigne and Vuong).** In the symmetric independent private values model with all bids observed, let $G$ and $g$ be the distribution and density of equilibrium bids. Then $F_V$ is identified, since each bid $b$ in the interior of the bid support is placed by the value
+2. **First-price auctions, symmetric IPV (Guerre, Perrigne and Vuong).** In the symmetric independent private values model with all bids observed, let $G$ and $g$ be the distribution and density of equilibrium bids. Then $F_V$ is identified, since for a continuously differentiable strictly increasing equilibrium bidding strategy on $(v_{\min}, v_{\max}]$, each bid $b$ in the interior of the bid support is placed by the value
 
     $$
     \xi(b) = b + \frac{G(b)}{(n-1)\,g(b)},
@@ -20,7 +20,7 @@
 
 3. **Testable restriction.** If the value distribution does not depend on the number of bidders, then the distributions $F_V$ recovered by item 1 from transaction prices of auctions with different numbers of bidders $n \ne n'$ must coincide; this provides a nonparametric test of the symmetric IPV model with exogenous participation.
 
-4. **Ascending and second-price auctions, asymmetric IPV.** In the independent private values model with possibly different continuous value distributions $F_1, \dots, F_n$, every bidder's marginal distribution $F_i$ is nonparametrically identified from the joint distribution of the transaction price and the identity of the winner.
+4. **Ascending and second-price auctions, asymmetric IPV.** In the independent private values model with possibly different continuous value distributions $F_1, \dots, F_n$ sharing a common support, every bidder's marginal distribution $F_i$ is nonparametrically identified from the joint distribution of the transaction price and the identity of the winner.
 
 5. **Non-identification from the transaction price.** In ascending and second-price auctions, the affiliated private values model and common-value models are not nonparametrically identified from the distribution of the transaction price alone: distinct primitives in these classes generate the same price distribution.
 
