@@ -32,3 +32,8 @@ example :
 example : ∃ N : ℕ, ∀ n ≥ N, Real.exp (n * Real.qaryEntropy 2 (1 / 2) - 1 / 10 * n) ≤
     ((∑ i ∈ Finset.range (⌊1 / 2 * (n : ℝ)⌋₊ + 1), n.choose i * (2 - 1) ^ i : ℕ) : ℝ) :=
   sum_choose_mul_pow_ge_exp le_rfl (by norm_num) (by norm_num) (by norm_num)
+
+-- Checks the exposed q-ary entropy unfolding.
+example (q : ℕ) (p : ℝ) : Real.qaryEntropy q p =
+    p * Real.log ((q : ℝ) - 1) + (-(p * Real.log p) - (1 - p) * Real.log (1 - p)) :=
+  qaryEntropy_eq q p
