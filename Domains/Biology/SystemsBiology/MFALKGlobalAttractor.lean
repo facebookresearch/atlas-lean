@@ -11,7 +11,7 @@ module
 public import MathlibExt.Analysis.ODE.RectangularInvariant
 import MathlibExt.Analysis.Convex.BrouwerFixedPoint
 import Mathlib.Analysis.Calculus.ContDiff.Operations
-import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Analysis.Calculus.ContDiff.RCLike
 import Mathlib.Tactic.FunProp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -150,7 +150,7 @@ theorem exists_solution (r : Rates n) {a : Fin n → ℝ} (ha : a ∈ Icc 0 1) :
       ∀ t ∈ Ici 0, HasDerivAt x (r.field (x t)) t := by
   obtain ⟨K, hK⟩ := LocallyLipschitzOn.exists_lipschitzOnWith_of_compact
     (isCompact_Icc : IsCompact (Icc (0 : Fin n → ℝ) 1))
-    ((r.smooth_field.locallyLipschitz (by norm_num)).locallyLipschitzOn)
+    ((r.smooth_field.locallyLipschitz).locallyLipschitzOn)
   exact MathlibExt.Analysis.ODE.exists_forward_solution_in_Icc zero_le_one hK r.inward 0 ha
 
 /-- **Cube invariance.** For nonnegative rates, every solution of the MFALK on a closed time
@@ -161,7 +161,7 @@ theorem mapsTo_cube (r : Rates n) {s t : ℝ} {x : ℝ → Fin n → ℝ}
     (hx : IsIntegralCurveOn x (fun _ => r.field) (Icc s t)) (hs : x s ∈ Icc 0 1) :
     MapsTo x (Icc s t) (Icc 0 1) :=
   MathlibExt.Analysis.ODE.mapsTo_Icc_of_inward zero_le_one
-    (r.smooth_field.locallyLipschitz (by norm_num)) r.inward hx hs
+    (r.smooth_field.locallyLipschitz) r.inward hx hs
 
 /-- **A steady state in the closed cube.** For any nonnegative chain rates, there is an
 occupancy vector in `[0,1]ⁿ` at which every component of the MFALK field vanishes. This does
