@@ -9,6 +9,7 @@ module
 
 import MathlibExt.Topology.Homotopy.ConeAttachmentRetraction
 import Mathlib.Analysis.Convex.Contractible
+import Mathlib.Topology.Covering.FundamentalGroupCircle
 import Mathlib.Tactic
 
 /-! The attaching set need not be contractible itself, and an empty attaching space
@@ -69,3 +70,25 @@ example : ¬ ∃ r : Space (𝟙 (TopCat.of Bool)) ⟶ TopCat.of Bool, old _ ≫
   exact Bool.false_ne_true ((joined false).trans (joined true).symm)
 
 end ConeAttachmentTest
+
+open FundamentalGroup
+namespace CircleWhiskerRegression
+private abbrev T := TopCat.of UnitAddCircle
+private abbrev b : T := ((0 : ℝ) : UnitAddCircle)
+private abbrev p := AddCircle.zsmulLoop (1 : ℝ) 0 1
+private abbrev e := along (𝟙 T) b (Path.refl b)
+private abbrev f := along (𝟙 T) b p
+-- Equal endpoint values do not suffice to hold the endpoint still throughout the homotopy.
+example : e.val (apex (pointMap b)) = f.val (apex (pointMap b)) ∧ Nonempty (Relative e f) ∧
+    ¬ e.val.hom.HomotopicRel f.val.hom (range (old (pointMap b)) ∪ {apex (pointMap b)}) := by
+  refine ⟨(along_apex ..).trans (along_apex ..).symm, ?_, ?_⟩
+  · obtain ⟨H, _⟩ := along_free (𝟙 T) b p; exact ⟨H⟩
+  · intro K
+    have h := (along_fixed_iff (𝟙 T) b (.refl b) p).mp K
+    have n := congrArg (fun q : Path.Homotopic.Quotient b b ↦ AddCircle.windingNumber (fromPath q))
+      (Path.Homotopic.Quotient.eq.mpr h)
+    have z : AddCircle.windingNumber (fromPath (.mk (.refl b))) = 0 := by
+      change (AddCircle.windingNumberIso b (1 : FundamentalGroup T b)).toAdd = 0
+      rw [map_one]; rfl
+    exact zero_ne_one (α := ℤ) (z.symm.trans (n.trans (AddCircle.windingNumber_zsmulLoop 0 1)))
+end CircleWhiskerRegression

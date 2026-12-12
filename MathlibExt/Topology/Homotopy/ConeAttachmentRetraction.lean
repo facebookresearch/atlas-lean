@@ -49,14 +49,10 @@ private lemma filling_ext {i : A ⟶ X} {g : X ⟶ Y} {a b : Filling i g}
 
 variable {i : A ⟶ X} {g : X ⟶ Y}
 
-def read (e : Extensions i g) : Filling i g where
+private def read (e : Extensions i g) : Filling i g where
   tip := e.val (apex i)
-  homotopy :=
-    { toFun := fun p ↦ e.val (ray i p)
-      continuous_toFun := e.val.hom.continuous.comp (ray i).continuous
-      map_zero_left := fun a ↦ (congrArg e.val (ray_zero i a)).trans
-        (ConcreteCategory.congr_hom e.property (i a))
-      map_one_left := fun a ↦ congrArg e.val (ray_one i a) }
+  homotopy := (TopCat.Homotopy.comp (TopCat.Homotopy.refl e.val) (ray i)).cast
+    (by ext a; exact ConcreteCategory.congr_hom e.property (i a)) rfl
 
 private def conePart (d : Filling i g) : TopCat.cone A ⟶ Y :=
   pushout.desc d.homotopy.h (TopCat.const d.tip) (by rw [TopCat.Homotopy.ι₁_h]; rfl)
@@ -106,9 +102,11 @@ restricting exactly to $g$ are in bijection with pairs consisting of a point $y\
 and a homotopy from $gi$ to the constant map at $y$. Both directions recover the
 actual maps and homotopies, not merely their homotopy classes.
 
-Source: Derived here from the retraction criterion posed as an exercise in A. Hatcher,
-[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
-edition, §2.2, Exercise 26(a), p. 157. -/
+Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+author's online edition, §4.3, immediately before Proposition 4.72, p. 417, glues a specified
+nullhomotopy to a map in the principal-stage obstruction construction. The strict bijection
+for arbitrary attaching maps and targets is derived here for the retraction criterion posed
+as an exercise in §2.2, Exercise 26(a), p. 157. -/
 def coordinates (i : A ⟶ X) (g : X ⟶ Y) : Extensions i g ≃ Filling i g where
   toFun := read
   invFun := realize
@@ -142,7 +140,8 @@ theorem extend_iff_nullhomotopic (i : A ⟶ X) (g : X ⟶ Y) :
 /-- **A cone attachment retracts onto the old space exactly when the inclusion is null.**
 Let $A$ be a subspace of $X$. The inclusion of $X$ in $X\cup_A CA$ has a continuous
 left inverse exactly when there is a point of $X$ to which the inclusion $A\hookrightarrow X$
-is homotopic. This asks for a contraction in $X$, not in $A$.
+is homotopic. This asks for a contraction in $X$, not in $A$. The empty attaching space
+here uses the pushout cone with a separate apex.
 
 Source: Posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
@@ -166,9 +165,8 @@ abbrev Relative (e f : Extensions i g) :=
 
 variable {e f : Extensions i g}
 
-def readSquare (H : Relative e f) : Square e f where
-  tip := ⟨⟨fun s ↦ H (s, apex i), H.continuous.comp (continuous_id.prodMk continuous_const)⟩,
-    H.apply_zero _, H.apply_one _⟩
+private def readSquare (H : Relative e f) : Square e f where
+  tip := H.toHomotopy.evalAt (apex i)
   surface := ⟨fun p ↦ H (p.1, ray i p.2), H.continuous.comp
     (continuous_fst.prodMk ((ray i).continuous.comp continuous_snd))⟩
   start _ _ := H.apply_zero _
@@ -234,7 +232,7 @@ private lemma square_ext {d d' : Square e f} (ht : ∀ s, d.tip s = d'.tip s)
   cases d; cases d'; congr
 
 private def atTime (H : Relative e f) (s : unitInterval) : Space i ⟶ Y :=
-  TopCat.ofHom ⟨fun z ↦ H (s, z), H.continuous.comp (continuous_const.prodMk continuous_id)⟩
+  TopCat.ofHom (H.toHomotopy.curry s)
 
 /-- **Homotopies of cone extensions fixing the old space are squares with an apex path.**
 For two extensions over $X\cup_i CA$ of the same map $g:X\to Y$, a homotopy keeping
@@ -298,11 +296,13 @@ theorem fixed_apex_iff (e f : Extensions i g) :
       exact (glueSquare_apex d t).trans (h t)
 
 /-- **When the attaching space is empty, only the apex value remains to be chosen.**
-The cone on the empty space in this pushout convention is one point. Extending a
+In the pushout convention the cone on the empty space is one point, unlike the literal
+quotient of its empty cylinder. Extending a
 fixed map from $X$ over this cone attachment is equivalent to choosing an arbitrary
 point of the target, even if $X$ is empty.
 
-Source: Derived here to specify the empty case of the criterion posed as an exercise in A. Hatcher,
+Source: This separate-apex case is derived here, not stated in the retraction problem
+posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
 edition, §2.2, Exercise 26(a), p. 157. -/
 def emptyCoordinates [IsEmpty A] (i : A ⟶ X) (g : X ⟶ Y) : Extensions i g ≃ Y :=
@@ -325,11 +325,7 @@ abbrev pointMap (x : X) : TopCat.of PUnit.{u + 1} ⟶ X := TopCat.const x
 
 private def pathFilling (p : Path (g x) y) : Filling (pointMap x) g where
   tip := y
-  homotopy :=
-    { toFun := fun z ↦ p z.1
-      continuous_toFun := p.continuous.comp continuous_fst
-      map_zero_left := fun _ ↦ p.source
-      map_one_left := fun _ ↦ p.target }
+  homotopy := p.toHomotopyConst
 
 def along (p : Path (g x) y) : Extensions (pointMap x) g := realize (pathFilling g x p)
 
@@ -341,11 +337,7 @@ def along (p : Path (g x) y) : Extensions (pointMap x) g := realize (pathFilling
 /- The evaluation laws identify an arbitrary extension along a whisker, with a specified
    apex, with its actual path; no local compactness assumption on X or Y is involved. -/
 def trace (e : Extensions (pointMap x) g) (hy : e.val (apex (pointMap x)) = y) : Path (g x) y :=
-  { toFun t := e.val (ray (pointMap x) (t, PUnit.unit))
-    continuous_toFun := e.val.hom.continuous.comp ((ray (pointMap x)).continuous.comp
-      (continuous_id.prodMk continuous_const))
-    source' := by rw [ray_zero]; exact ConcreteCategory.congr_hom e.property x
-    target' := by rw [ray_one]; exact hy }
+  ((read e).homotopy.evalAt PUnit.unit).cast rfl hy.symm
 
 @[simp] theorem trace_apply (e : Extensions (pointMap x) g) (hy : e.val (apex (pointMap x)) = y)
     (t : unitInterval) : trace g x e hy t = e.val (ray (pointMap x) (t, PUnit.unit)) := by rfl
