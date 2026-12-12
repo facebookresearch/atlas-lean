@@ -23,4 +23,4 @@ The samples define a lattice and a target. The hidden value itself determines a 
 
 ## Sources
 
-- S. D. Galbraith, *Mathematics of Public Key Cryptography*, Cambridge University Press, 2012, doi:10.1017/CBO9781139012843; numbering from the author's extended and corrected version 2.0 chapters, Chapter 21, Definition 21.7.7, Lemma 21.7.8, Theorem 21.7.9 and Corollary 21.7.10, printed pp. 470–472.
+- S. D. Galbraith, *Mathematics of Public Key Cryptography*, Cambridge University Press, 2012, doi:10.1017/CBO9781139012843; [author's extended and corrected version 2.0 Chapter 21](https://www.math.auckland.ac.nz/~sgal018/crypto-book/ch21.pdf) (read 12 December 2026), Definition 21.7.7, Lemma 21.7.8, Theorem 21.7.9 and Corollary 21.7.10, printed pp. 470–472.

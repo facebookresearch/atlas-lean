@@ -23,8 +23,8 @@ Galbraith's Theorem 18.1.7 prints strict inequalities. They are non-strict here 
 
 ## Proof depends on
 
-None.
+- [LLL-reduced bases approximate the shortest lattice vector](lll-reduced-short-vector.md)
 
 ## Sources
 
-- S. D. Galbraith, *Mathematics of Public Key Cryptography*, Cambridge University Press, 2012, doi:10.1017/CBO9781139012843; numbering from the author's extended and corrected version 2.0 Chapter 18, Theorem 18.1.7 and Exercise 18.1.8, printed p. 386.
+- S. D. Galbraith, *Mathematics of Public Key Cryptography*, Cambridge University Press, 2012, doi:10.1017/CBO9781139012843; [author's extended and corrected version 2.0 Chapter 18](https://www.math.auckland.ac.nz/~sgal018/crypto-book/ch18.pdf) (read 12 December 2026), Theorem 18.1.7 and Exercise 18.1.8, printed p. 386.
