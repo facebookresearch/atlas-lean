@@ -73,8 +73,10 @@ noncomputable def trioWeight (μ q γ f₀ : ℝ≥0) (s : TrioState) : ℝ :=
     penetrance γ f₀ (childCarrier s)
 
 /-- `trioLaw μ q γ f₀ = weightedLaw (trioWeight μ q γ f₀)`: each trio state weighted by its
-`trioWeight` divided by the total weight of all trio states, that is, the genetic law conditional
-on two unaffected parents and an affected child. -/
+`trioWeight` divided by the total weight of all trio states. Under the bounds `q < 1`, `μ ≤ 1/2`,
+`0 < γ`, `0 < f₀ < 1` and `γ * f₀ < 1`, every weight is nonnegative and the total weight is
+positive, so this is the genetic law conditional on two unaffected parents and an affected child.
+When the total weight is zero, for example at `q = 1`, it is the zero measure. -/
 noncomputable def trioLaw (μ q γ f₀ : ℝ≥0) : Measure TrioState :=
   weightedLaw (trioWeight μ q γ f₀)
 
@@ -88,10 +90,12 @@ def trioCounts (s : TrioState) : Fin 3 → ℕ :=
     (s 0 && s 2).toNat + (s 1 && s 3).toNat,
     (s 0 && (!s 2)).toNat + (s 1 && (!s 3)).toNat]
 
-/-- Genotype law conditioned on disease status: `weightedLaw` of the carrier-status weights
-`genotypeWeight q c * penetrance γ f₀ c` for a case (`affected = true`) and
-`genotypeWeight q c * (1 - penetrance γ f₀ c)` for an unaffected control (`affected = false`).
-Homozygous carriers are omitted. -/
+/-- `weightedLaw` of the carrier-status weights `genotypeWeight q c * penetrance γ f₀ c` for a
+case (`affected = true`) and `genotypeWeight q c * (1 - penetrance γ f₀ c)` for an unaffected
+control (`affected = false`); homozygous carriers are omitted. Under the bounds `q < 1`,
+`0 < f₀ < 1` and `γ * f₀ < 1`, both weights are nonnegative and the total weight is positive for
+either status, so this is the carrier-status law conditional on that disease status. When the
+total weight is zero, for example at `q = 1`, it is the zero measure. -/
 noncomputable def caseControlLaw (q γ f₀ : ℝ≥0) (affected : Bool) : Measure Bool :=
   weightedLaw fun carrier => genotypeWeight q carrier *
     (if affected then penetrance γ f₀ carrier else 1 - penetrance γ f₀ carrier)
