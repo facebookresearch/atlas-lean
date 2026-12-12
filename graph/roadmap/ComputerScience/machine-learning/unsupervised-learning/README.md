@@ -20,6 +20,10 @@ Structure in unlabelled data: k-means, single-linkage hierarchical clustering, a
 - [PCA, ICA and matrix factorization guarantees](pca-ica-and-matrix-factorization-guarantees/README.md)
 - [A two-label Lloyd step that switches labels on ties](lloyd-step-switching-labels-on-ties.md)
 - [A two-point Lloyd cycle at constant cost](two-point-lloyd-cycle-at-constant-cost.md)
+- [Density level sets and cluster trees](density-and-hierarchical-clustering/README.md)
+- [k-means and clustering guarantees](k-means-and-clustering-guarantees/README.md)
+- [Mixture models, EM and tensor methods](mixture-models-em-and-tensor-methods/README.md)
+- [Spectral clustering and community detection](spectral-clustering-and-community-detection/README.md)
 
 ## Related topics
 
