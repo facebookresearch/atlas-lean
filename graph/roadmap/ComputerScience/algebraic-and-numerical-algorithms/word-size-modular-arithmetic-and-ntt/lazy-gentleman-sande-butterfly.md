@@ -37,7 +37,7 @@ The second congruence is interpreted in the integers.
 
 ## Remarks
 
-The source's claims beyond the statement above. In Harvey's number-theoretic transform the butterfly “computes $(X,Y)\mapsto(X+Y,W(X-Y))$ for some fixed root of unity $W\in\mathbb F_p$” (§1, p. 2). For the implementation, “Pseudocode for the resulting butterfly is shown in Algorithm 3” (§3). Harvey notes that this butterfly form appears if one switches “from a ‘decimation-in-frequency’ transform to a ‘decimation-in-time’ transform” (§4).
+The source's claims beyond the statement above. In Harvey's number-theoretic transform the butterfly “computes $(X,Y)\mapsto(X+Y,W(X-Y))$ for some fixed root of unity $W\in\mathbb F_p$” (§1, p. 2). For the implementation, “Pseudocode for the resulting butterfly is shown in Algorithm 3” (§3).
 
 ## Sources
 
