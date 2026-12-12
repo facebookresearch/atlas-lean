@@ -629,10 +629,10 @@ Source: É. Cartan, *Leçons sur la théorie des spineurs*, Hermann, 1938 (Engli
 Source: J. Dieudonné, *Sur les groupes classiques*, Hermann, 1948.
 
 Source: T. Y. Lam, *Introduction to Quadratic Forms over Fields*, Graduate Studies in Mathematics
-67, AMS, 2005, Ch. 1, <https://doi.org/10.1090/gsm/067>.
+67, AMS, 2005.
 
 Source: W. Scharlau, *Quadratic and Hermitian Forms*, Grundlehren der mathematischen
-Wissenschaften 270, Springer, 1985, Ch. 1, <https://doi.org/10.1007/978-3-642-69971-9>.
+Wissenschaften 270, Springer, 1985.
 The four assertions above are proved here. -/
 public theorem cartan_dieudonne {K : Type u} {V : Type v} [Field K] [AddCommGroup V]
     [Module K V] [FiniteDimensional K V] [Invertible (2 : K)]
