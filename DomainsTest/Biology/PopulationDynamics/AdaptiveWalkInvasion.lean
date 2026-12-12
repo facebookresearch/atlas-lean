@@ -73,3 +73,44 @@ example : exponentStep dist3 ρ3 f3 1 1 = 1 / 2 := by
   · rw [le_inf'_iff]
     intro z _
     fin_cases z <;> norm_num [ρ3, f3, dist3]
+
+-- The invasion step is exactly `1`: the ratios are `ρ/f = 2` at type 1 and `1` at type 2.
+private theorem step3 : invasionStep ρ3 f3 hne3 = 1 := by
+  unfold invasionStep
+  apply le_antisymm
+  · have h := inf'_le (fun y => ρ3 y / f3 y) (s := univ.filter fun y : Fin 3 => 0 < f3 y)
+      (mem_filter.mpr ⟨mem_univ (2 : Fin 3), by norm_num [f3]⟩)
+    exact le_of_le_of_eq h (by norm_num [ρ3, f3])
+  · rw [le_inf'_iff]
+    intro z hz
+    have hz' := (mem_filter.mp hz).2
+    fin_cases z <;> first | (exfalso; norm_num [f3] at hz'; done) | norm_num [ρ3, f3]
+
+-- The update with the actually computed step: the invader (type 2) lands on exponent 0.
+example : exponentStep dist3 ρ3 f3 (invasionStep ρ3 f3 hne3) 2 = 0 := by
+  rw [step3]
+  exact exponentStep_invader dist3 (fun z => by fin_cases z <;> simp [dist3])
+    (fun z => by fin_cases z <;> norm_num [ρ3]) (by norm_num) hle3 (by norm_num [f3, ρ3])
+
+-- A strict off-diagonal winner: with type 1 fitness `−2`, only type 2 invades, the step is
+-- `2 / 2 = 1`, and the terms for target 1 are `(2, 3, 1)`, so the minimum `1` comes from type 2
+-- and not from the diagonal term `3`.
+private noncomputable def f4 : Fin 3 → ℝ
+  | 0 => -1
+  | 1 => -2
+  | 2 => 2
+
+example : exponentStep dist3 ρ3 f4 1 1 = 1 := by
+  unfold exponentStep
+  apply le_antisymm
+  · have h := inf'_le (fun z => ρ3 z + (dist3 z 1 : ℝ) - 1 * f4 z) (mem_univ (2 : Fin 3))
+    exact le_of_le_of_eq h (by norm_num [ρ3, f4, dist3])
+  · rw [le_inf'_iff]
+    intro z _
+    fin_cases z <;> norm_num [ρ3, f4, dist3]
+
+-- A nonsymmetric competition kernel distinguishes `α y x` from `α x y`: type 1 feels resident 0
+-- with strength 2, while type 0 feels type 1 with strength 1.
+example : invasionFitness (fun _ : Fin 3 => (5 : ℝ)) (fun y x => if y = 1 ∧ x = 0 then 2 else 1)
+    {0} (fun _ => (1 : ℝ)) 1 = 3 := by
+  simp [invasionFitness]; norm_num
