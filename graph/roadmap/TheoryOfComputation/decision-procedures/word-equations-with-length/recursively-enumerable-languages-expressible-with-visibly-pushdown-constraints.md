@@ -6,7 +6,7 @@ $$
 L = \{h(x) : h \text{ is a satisfying assignment of } \varphi\}.
 $$
 
-Here $\varphi$ may be taken to be a finite conjunction of word equations and membership constraints $T \in K$, where $T$ is a concatenation of variables and constants and every $K$ is a visibly pushdown language over one common pushdown alphabet on $\Sigma$. Assignments may send variables to the empty word. The alphabet extension and its pushdown partition may depend on $L$; the statement does not assert one fixed partition for all recursively enumerable languages.
+A WE + VPL formula is built from word equations and atoms $x \in K$ using the Boolean connectives $\land$, $\lor$ and $\lnot$, where $K$ is a visibly pushdown language. All the visibly pushdown languages in one formula use the same pushdown alphabet on $\Sigma$. Assignments may send variables to the empty word. The alphabet extension and its pushdown partition may depend on $L$; the statement does not assert one fixed partition for all recursively enumerable languages.
 
 ## Depends on
 
@@ -20,4 +20,4 @@ None.
 
 ## Sources
 
-- Joel D. Day, Vijay Ganesh, Nathan Grewal, Matthew Konefal and Florin Manea, "A Closer Look at the Expressive Power of Logics Based on Word Equations", *Theory of Computing Systems* 68:322–379, 2024, <https://doi.org/10.1007/s00224-023-10154-8>, Definition 8 (the fixed pushdown partition for a formula), Theorem 5 (the equality between the expressible languages and the recursively enumerable languages, and the construction over an extended alphabet) and Remark 6 (the conjunction-only form using atoms $T \in K$).
+- Joel D. Day, Vijay Ganesh, Nathan Grewal, Matthew Konefal and Florin Manea, "A Closer Look at the Expressive Power of Logics Based on Word Equations", *Theory of Computing Systems* 68:322–379, 2024, <https://doi.org/10.1007/s00224-023-10154-8>, Definition 8 (the formula syntax and fixed pushdown partition) and Theorem 5 (the equality between the expressible languages and the recursively enumerable languages, and the construction over an extended alphabet).
