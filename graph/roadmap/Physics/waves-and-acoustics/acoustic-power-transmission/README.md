@@ -14,3 +14,7 @@
 - [Loss of the mean of distinct positive τ₁, τ₂ is below the mean loss](effective-loss-lt-db-average.md)
 - [Two-patch loss for positive τ₁, τ₂ lies between the patch losses](effective-power-transmission-loss-betwee.md)
 - [Two-patch loss for distinct positive τ₁, τ₂ is below the mean loss](effective-power-transmission-loss-lt-db.md)
+
+## Reflection at a moving wall
+
+- [Reflected pulse energy at a moving Dirichlet or spatial Neumann wall](energy-gains-at-a-moving-dirichlet-or-neumann-wall.md)
