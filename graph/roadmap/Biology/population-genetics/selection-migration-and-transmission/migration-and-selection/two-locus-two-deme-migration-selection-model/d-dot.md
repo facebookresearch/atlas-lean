@@ -1,0 +1,5 @@
+# Induced derivative of `D_k`
+
+The time derivative of the disequilibrium `D_k`
+induced by the gamete field, through `D = x_(A₁B₁) - p q`: `V_(A₁B₁) - (V_p q + p V_q)`,
+where `V` is the gamete field and `V_p`, `V_q` its allele-frequency projections.

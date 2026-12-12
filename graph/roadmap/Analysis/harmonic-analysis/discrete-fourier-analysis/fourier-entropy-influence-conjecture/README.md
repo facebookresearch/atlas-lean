@@ -1,0 +1,6 @@
+# Fourier entropy–influence conjecture
+
+The conjecture of Friedgut and Kalai that the Fourier entropy of a function from the Boolean cube to $\{-1, 1\}$ is at most a constant times its total influence, with the constant independent of the dimension and of the function, and the Fourier entropy it is stated with.
+
+- [Fourier entropy of a Boolean function](fourier-entropy.md)
+- [Fourier entropy–influence conjecture](fourier-entropy-influence-conjecture.md)

@@ -25,7 +25,7 @@ namespace MathlibExt.GraphTheory.NearBipartiteIndependenceErdosProblem73Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #73, https://www.erdosproblems.com/73 (status PROVED).
-UnsolvedMath record UM-30006712 (`EP-73`), dataset ulamai/UnsolvedMath v1.8.0.
+UnsolvedMath record UM-30006712 (`EP-73`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Graphs are finite. The hypothesis is stated for induced subgraphs (vertex sets `S`), which is
 equivalent: deleting edges only enlarges independent sets. "Union of a bipartite graph and `O_k(1)`
