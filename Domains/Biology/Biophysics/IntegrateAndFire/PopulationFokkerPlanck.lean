@@ -1154,9 +1154,12 @@ continuity of `pt`, the time derivatives of `p` and of its mass, integrability o
 6. if `μ`, `σ > 0` and `Q` are constant (`μ₀`, `σ₀` and `q`) and `p` does not depend on time, then
    `p` is `stationaryProfile` below `θ`.
 
-The sources state the Fokker–Planck equation with these boundary conditions, the conservation
-law and the stationary solution for the leaky integrate-and-fire population. Their derivation from
-the weak balance under the hypotheses above is derived here.
+The sources state the Fokker–Planck equation with these boundary conditions and the stationary
+solution for the leaky integrate-and-fire population. For conservation they state the stationary
+normalization with refractory mass `Q t_ref` (Deco et al., Eq. 30) and the time-dependent
+normalization without a refractory period (Brunel and Hakim, Eq. 3.9). The time-dependent form with
+refractory mass in conclusion 5, and the derivation of all six conclusions from the weak balance
+under the hypotheses above, are derived here.
 
 Source: G. Deco, V. K. Jirsa, P. A. Robinson, M. Breakspear and K. Friston,
 "The dynamic brain: from spiking neurons to neural masses and cortical fields",

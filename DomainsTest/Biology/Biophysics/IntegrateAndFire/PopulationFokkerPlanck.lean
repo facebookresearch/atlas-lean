@@ -79,7 +79,9 @@ example
     (hnorm : (∫ v in Iio θ, p v 0) + (∫ u in (-tref)..0, Q u) = 1)
     (t : ℝ) (ht : 0 ≤ t) :
     p θ t = 0 ∧ Q t = populationFlux τ VL θ (μ t) (σ t) (fun w => p w t) θ :=
-  let h := (lif_fokkerPlanck N hN τ VL θ Vr tref hτ hreset href meanKick meanSqKick driftScale noiseScale hmoment hscale μ σ Q p pt hstats hσ hQ hp htime hint htail hmassDiff htestDiff hbalance hnorm).2.2.2.1 t ht
+  let h := (lif_fokkerPlanck N hN τ VL θ Vr tref hτ hreset href meanKick meanSqKick driftScale
+    noiseScale hmoment hscale μ σ Q p pt hstats hσ hQ hp htime hint htail hmassDiff htestDiff
+    hbalance hnorm).2.2.2.1 t ht
   ⟨h.1, h.2.1⟩
 
 /-- Under the hypotheses of `lif_fokkerPlanck`, active and refractory neurons have total mass one
@@ -127,7 +129,9 @@ example
     (hnorm : (∫ v in Iio θ, p v 0) + (∫ u in (-tref)..0, Q u) = 1)
     (t : ℝ) (ht : 0 ≤ t) :
     (∫ v in Iio θ, p v t) + (∫ u in (t - tref)..t, Q u) = 1 :=
-  (lif_fokkerPlanck N hN τ VL θ Vr tref hτ hreset href meanKick meanSqKick driftScale noiseScale hmoment hscale μ σ Q p pt hstats hσ hQ hp htime hint htail hmassDiff htestDiff hbalance hnorm).2.2.2.2.1 t ht
+  (lif_fokkerPlanck N hN τ VL θ Vr tref hτ hreset href meanKick meanSqKick driftScale
+    noiseScale hmoment hscale μ σ Q p pt hstats hσ hQ hp htime hint htail hmassDiff htestDiff
+    hbalance hnorm).2.2.2.2.1 t ht
 
 /-- From the weak balance alone, the firing rate is `-σ²/(2τ)` times the left derivative of the
 density at the threshold. -/
@@ -162,6 +166,7 @@ example
     (hnorm : (∫ v in Iio θ, p v 0) + (∫ u in (-tref)..0, Q u) = 1)
     (t : ℝ) (ht : 0 ≤ t) :
     Q t = -(σ t ^ 2 / (2 * τ)) * derivWithin (fun v => p v t) (Iic θ) θ :=
-  ((lif_fokkerPlanck_of_balance τ VL θ Vr tref hτ hreset href μ σ Q p pt hσ hQ hp htime hint hmassDiff hbalance hnorm).2.2.2.1 t ht).2.2
+  ((lif_fokkerPlanck_of_balance τ VL θ Vr tref hτ hreset href μ σ Q p pt hσ hQ hp htime hint
+    hmassDiff hbalance hnorm).2.2.2.1 t ht).2.2
 
 end DomainsTest.Biology.Biophysics.IntegrateAndFire.PopulationFokkerPlanck
