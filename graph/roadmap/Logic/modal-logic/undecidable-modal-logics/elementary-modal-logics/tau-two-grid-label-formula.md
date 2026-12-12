@@ -17,18 +17,6 @@ The formula $\tau_2$ is the formula $\tau_1$ of the same source, the conjunction
 
 Here the Boolean connectives and $\Diamond=\neg\Box\neg$ are abbreviations in the linked syntax.
 
-## Depends on
-
-- [Modal formulas](../../kripke-semantics/formula.md)
-- [Disjunction of modal formulas](../../kripke-semantics/or.md)
-- [Conjunction](../../kripke-semantics/and.md)
-- [The possibility operator](../../kripke-semantics/dia.md)
-- [Negation of modal formulas](../../kripke-semantics/neg.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - J. Michaliszyn, J. Otop and P. Witkowski, “Satisfiability vs. Finite Satisfiability in Elementary Modal Logics”, *GandALF 2012*, EPTCS 96 (2012), 141–154, <https://doi.org/10.4204/EPTCS.96.11>: §3 (p. 145, “followed by”), §4.3 (p. 148, clauses (i)–(vi) of $\tau_1$), and §5.2 (p. 150, $\tau_2=\tau_1$).
