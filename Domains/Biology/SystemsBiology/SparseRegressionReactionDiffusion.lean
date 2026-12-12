@@ -48,20 +48,40 @@ noncomputable def candidateLibrary {ι : Type*} (u p q : ι → ℝ) : Matrix ι
   fun i => ![p i, q i, u i, u i ^ 2, u i * p i, u i ^ 2 * p i, u i * q i,
     u i ^ 2 * q i, p i ^ 2, u i * p i ^ 2]
 
-/-- On a grid of spatial coordinates `x` and times `t`, the sampled equation for a real
-surrogate `u` and ten real coefficients `ξ` is `u_t = Θ ξ` at every grid point, with `Θ`
-formed from `u`, `u_x` and `u_xx` there. Space is the first argument of `u`, time the second.
-For smooth surrogates `deriv` gives the ordinary partials; as a totalized Lean definition it
-is zero where the respective one-variable derivative does not exist.
+/-- On spatial coordinates `x` and times `t`, the surrogate `u` has sampled partials when its
+first time derivative, first spatial derivative, and derivative of its spatial derivative all
+exist at every grid point. No regularity between samples or mixed derivative is required.
 
 Sources: Nardini et al., Bull. Math. Biol. 82 (2020), 119, §§2.2–2.3, eqs. (10)–(11),
-doi:10.1007/s11538-020-00794-z. -/
-def FitsSampledEquation {I J : Type*} (x : I → ℝ) (t : J → ℝ) (u : ℝ → ℝ → ℝ)
+doi:10.1007/s11538-020-00794-z; pointwise requirements for the derivatives used there. -/
+def HasSampledPartials {I J : Type*} (x : I → ℝ) (t : J → ℝ) (u : ℝ → ℝ → ℝ) : Prop :=
+  ∀ ij : I × J, DifferentiableAt ℝ (u (x ij.1)) (t ij.2) ∧
+    DifferentiableAt ℝ (fun z => u z (t ij.2)) (x ij.1) ∧
+    DifferentiableAt ℝ (deriv (fun z => u z (t ij.2))) (x ij.1)
+
+/-- The algebraic identity `u_t = Θ ξ` for ten real coefficients at every point of the grid
+`(x,t)`, with `Θ` formed from `u`, `u_x`, and `u_xx`. Space is the first argument of `u`.
+This identity alone uses totalized derivatives (zero where a derivative does not exist); it
+does not require the partial derivatives to exist.
+
+Sources: Nardini et al., Bull. Math. Biol. 82 (2020), 119, §§2.2–2.3, eqs. (10)–(11),
+doi:10.1007/s11538-020-00794-z; algebraic part isolated here. -/
+def SampledDerivativeIdentity {I J : Type*} (x : I → ℝ) (t : J → ℝ) (u : ℝ → ℝ → ℝ)
     (ξ : Fin 10 → ℝ) : Prop :=
   let Θ := candidateLibrary (fun ij : I × J => u (x ij.1) (t ij.2))
     (fun ij => deriv (fun z => u z (t ij.2)) (x ij.1))
     (fun ij => deriv (deriv (fun z => u z (t ij.2))) (x ij.1))
   ∀ ij : I × J, deriv (u (x ij.1)) (t ij.2) = (Θ *ᵥ ξ) ij
+
+/-- A real surrogate `u` fits the ten coefficients `ξ` on the grid `(x,t)` when its time,
+first spatial, and second spatial partial derivatives exist at each sample and satisfy
+`u_t = Θ ξ` there, with the ten candidate columns formed from the sampled `u`, `u_x`, `u_xx`.
+
+Sources: Nardini et al., Bull. Math. Biol. 82 (2020), 119, §§2.2–2.3, eqs. (10)–(11),
+doi:10.1007/s11538-020-00794-z. -/
+def FitsSampledEquation {I J : Type*} (x : I → ℝ) (t : J → ℝ) (u : ℝ → ℝ → ℝ)
+    (ξ : Fin 10 → ℝ) : Prop :=
+  HasSampledPartials x t u ∧ SampledDerivativeIdentity x t u ξ
 
 /-- At all sampled values `u`, slopes `p` and curvatures `q`, the ten coefficients
 `(0,D,r,-r,0,0,0,0,0,0)` give `Dq + ru(1-u)` for arbitrary real `D` and `r` (carrying
@@ -77,36 +97,39 @@ theorem candidateLibrary_fisherKPP {ι : Type*} (u p q : ι → ℝ) (D r : ℝ)
   ring
 
 /-- On any space–time grid and for any real surrogate, the sampled library equation at
-coefficients `(0,D,r,-r,0,0,0,0,0,0)` holds exactly when the normalized Fisher–KPP equation
-holds in its partial derivatives at each sampled point. Away from differentiability the same
-identity uses Lean's totalized derivatives on both sides.
+coefficients `(0,D,r,-r,0,0,0,0,0,0)` holds exactly when the first time, first spatial and
+second spatial derivatives exist and satisfy the normalized Fisher–KPP equation at each sample.
 
 Sources: derived here from Nardini et al., Bull. Math. Biol. 82 (2020), 119, §2.3,
 eqs. (10)–(11), doi:10.1007/s11538-020-00794-z. -/
 theorem fitsSampledEquation_fisherKPP_iff {I J : Type*} (x : I → ℝ) (t : J → ℝ)
     (u : ℝ → ℝ → ℝ) (D r : ℝ) :
     FitsSampledEquation x t u ![0, D, r, -r, 0, 0, 0, 0, 0, 0] ↔
-      ∀ ij : I × J, deriv (u (x ij.1)) (t ij.2) =
+      HasSampledPartials x t u ∧ ∀ ij : I × J, deriv (u (x ij.1)) (t ij.2) =
         D * deriv (deriv (fun z => u z (t ij.2))) (x ij.1) +
         r * u (x ij.1) (t ij.2) * (1 - u (x ij.1) (t ij.2)) := by
-  simp only [FitsSampledEquation, candidateLibrary_fisherKPP]
+  simp only [FitsSampledEquation, SampledDerivativeIdentity, candidateLibrary_fisherKPP]
 
-/-- For a real fitted density vector and its spatial derivatives at `m` samples, prune the
-nonzero terms of an estimated ten-vector `ξ` by deleting one column at a time. For column
-`j`, `refit j` supplies the nine coefficients re-estimated without that column (not merely
-`ξ` with one entry erased). Retain `j` if the new residual sum of squares strictly increases
-and is at least `1.05` times the original. At zero baseline this requires a positive residual;
-at positive baseline a rise of exactly five percent qualifies.
+/-- For `m` sampled densities `u`, spatial derivatives `p,q`, and time derivatives `ut`, run
+one fixed estimator on the full ten-column matrix `Θ` and response `ut`. For each nonzero
+coefficient `j` of that fit, rerun the **same** estimator on `Θ` with column `j` removed,
+using the same response. Retain `j` exactly if this refit's residual sum of squares exceeds
+the full-fit residual and is at least `1.05` times it. At zero baseline a positive residual
+is required; at positive baseline equality at five percent qualifies. The estimator is a
+parameter (the source uses adaptive forward–backward greedy regression at a tuned tolerance).
 
 Sources: Nardini et al., Bull. Math. Biol. 82 (2020), 119, §2.3, pruning after eq. (11),
 doi:10.1007/s11538-020-00794-z; zero-baseline convention made explicit here. -/
-noncomputable def prunedSupport {m : ℕ} (u p q ut : Fin m → ℝ) (ξ : Fin 10 → ℝ)
-    (refit : Fin 10 → Fin 9 → ℝ) : Finset (Fin 10) := by
+noncomputable def prunedSupport {m : ℕ} (u p q ut : Fin m → ℝ)
+    (estimate : {k : ℕ} → Matrix (Fin m) (Fin k) ℝ → (Fin m → ℝ) → Fin k → ℝ) :
+    Finset (Fin 10) := by
   classical
   let Θ := candidateLibrary u p q
+  let ξ := estimate Θ ut
   let full := rss Θ ut ξ
   exact Finset.univ.filter fun j =>
-    let reduced := rss (Θ.submatrix id j.succAbove) ut (refit j)
+    let Θj := Θ.submatrix id j.succAbove
+    let reduced := rss Θj ut (estimate Θj ut)
     ξ j ≠ 0 ∧ full < reduced ∧ 21 * full ≤ 20 * reduced
 
 /-- If `u` and its spatial derivative are differentiable at `x`, the derivative of the flux
@@ -126,9 +149,10 @@ theorem hasDerivAt_quadraticFlux (a b c : ℝ) {u : ℝ → ℝ} {x : ℝ}
   simp only [Pi.add_apply, Pi.pow_apply]
   ring
 
-/-- For real coefficients `A,B,C,E,F`, the transport polynomial in the value `u`, slope `p`
-and curvature `q` has the quadratic flux form for **all** real triples exactly when `B=C`
-and `E=2F`. Equality only on a particular sampled trajectory need not identify coefficients.
+/-- For real coefficients `A,B,C,E,F`, the transport polynomial `Aq + Bp² + Cuq + Eup² + Fu²q`
+in the value `u`, slope `p` and curvature `q` has a quadratic flux representation
+`(a + bu + cu²)q + (b + 2cu)p²` for **all** real triples exactly when `B=C` and `E=2F`.
+Equality only on a particular sampled trajectory need not identify coefficients.
 
 Sources: derived here from the product rule for the flux in Nardini et al., Bull. Math.
 Biol. 82 (2020), 119, §2.3, doi:10.1007/s11538-020-00794-z. -/

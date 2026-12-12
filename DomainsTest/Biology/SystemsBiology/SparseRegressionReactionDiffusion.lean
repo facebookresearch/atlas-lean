@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Biology.SystemsBiology.SparseRegressionReactionDiffusion
+import Mathlib.Analysis.Calculus.Deriv.Abs
 import Mathlib.Tactic.NormNum
 
 /-! # Tests for the reaction–diffusion design, flux constraints and exact fit -/
@@ -23,7 +24,19 @@ example : candidateLibrary (fun _ : Unit => 2) (fun _ => 3) (fun _ => 5) () =
 example {I J : Type*} (x : I → ℝ) (t : J → ℝ) (D r : ℝ) :
     FitsSampledEquation x t (fun _ _ => 1) ![0, D, r, -r, 0, 0, 0, 0, 0, 0] := by
   rw [fitsSampledEquation_fisherKPP_iff]
-  simp
+  simp [HasSampledPartials]
+
+-- The time cusp passes the totalized identity with zero coefficients, but is not a PDE fit.
+example : SampledDerivativeIdentity (fun _ : Unit => 0) (fun _ : Unit => 0)
+      (fun _ t => |t|) 0 ∧
+    ¬ FitsSampledEquation (fun _ : Unit => 0) (fun _ : Unit => 0) (fun _ t => |t|) 0 := by
+  refine ⟨?_, fun h => not_differentiableAt_abs_zero (h.1 ((), ())).1⟩
+  intro ij
+  simp [deriv_abs_zero]
+
+-- A spatial cusp is excluded even when all transport coefficients vanish.
+example : ¬ FitsSampledEquation (fun _ : Unit => 0) (fun _ : Unit => 0)
+    (fun x _ => |x|) 0 := fun h => not_differentiableAt_abs_zero (h.1 ((), ())).2.1
 
 -- Keeping the pair p² and uq with different nonzero coefficients does not give flux form.
 example : ¬ ∃ a b c : ℝ, ∀ u p q : ℝ,
@@ -41,15 +54,26 @@ example : ![(0 : ℝ), 0] ≠ ![0, 1] ∧
   have he := congrFun h 1
   norm_num at he
 
--- Removing the only curvature column takes the sum of squares from 20 to 21. All nine
--- reduced columns vanish, so the zero refit is optimal and equality at five percent counts.
-example : (1 : Fin 10) ∈ prunedSupport (m := 3) 0 0 ![0, 0, 1] ![4, 2, 1]
-    ![0, 1, 0, 0, 0, 0, 0, 0, 0, 0] (fun _ => 0) := by
-  norm_num [prunedSupport, rss_eq_sum, candidateLibrary, mulVec, dotProduct, Fin.sum_univ_succ]
+-- On the rank-one designs below this is the minimum-norm least-squares estimator
+-- Xᵀy / ‖X‖²_F. Lean's division by zero returns the zero fit on a zero design.
+private noncomputable def rankOneFit {m k : ℕ} (X : Matrix (Fin m) (Fin k) ℝ) (y : Fin m → ℝ)
+    (j : Fin k) : ℝ := (X.col j ⬝ᵥ y) / (∑ l, X.col l ⬝ᵥ X.col l)
 
--- At a zero baseline, deleting a term whose contribution is zero is not a residual increase.
-example (ξ : Fin 10 → ℝ) (refit : Fin 10 → Fin 9 → ℝ) :
-    prunedSupport (m := 0) 0 0 0 0 ξ refit = ∅ := by
+-- Removing the only curvature column takes the residual from 20 to 21. Equality at 5% counts.
+example : (1 : Fin 10) ∈ prunedSupport (m := 3) 0 0 ![0, 0, 1] ![4, 2, 1] rankOneFit := by
+  norm_num [prunedSupport, rankOneFit, rss_eq_sum, candidateLibrary, mulVec, dotProduct,
+    Matrix.col, Matrix.submatrix, Fin.succAbove, Fin.sum_univ_succ]
+
+-- At u=1 the density and squared-density columns coincide. The full fit gives each 1/2;
+-- deleting the density column and refitting gives the other 1, keeping zero residual.
+-- Simply zeroing the density coefficient would give a positive residual and retain it.
+example : (2 : Fin 10) ∉ prunedSupport (m := 1) ![1] 0 0 ![1] rankOneFit := by
+  norm_num [prunedSupport, rankOneFit, rss_eq_sum, candidateLibrary, mulVec, dotProduct,
+    Matrix.col, Matrix.submatrix, Fin.succAbove, Fin.sum_univ_succ]
+
+-- With no observations, deletion cannot increase the residual for any estimator.
+example (estimate : {k : ℕ} → Matrix (Fin 0) (Fin k) ℝ → (Fin 0 → ℝ) → Fin k → ℝ) :
+    prunedSupport (m := 0) 0 0 0 0 estimate = ∅ := by
   classical
   ext j
   simp [prunedSupport, rss_eq_sum]
