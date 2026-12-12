@@ -12,3 +12,5 @@ Smoothness at a prime and along fibres, formally smooth field extensions and thi
 - [Smoothness at a prime from smoothness of a basic open](is-smooth-at-of-formally-smooth-localiza.md)
 - [Formal smoothness of a localized hypersurface ascends along base change](formally-smooth-localization-away-map.md)
 - [Smooth algebras over a separably closed field have rational points](nonempty-alg-hom-of-is-sep-closed.md)
+- [A factor of a formally smooth product is formally smooth](formal-smoothness-of-a-product-factor.md)
+- [Formal smoothness of a finite product is equivalent to formal smoothness of its factors](formal-smoothness-of-a-finite-product.md)
