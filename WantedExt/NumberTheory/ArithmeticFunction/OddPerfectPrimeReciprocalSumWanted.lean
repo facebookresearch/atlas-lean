@@ -84,16 +84,6 @@ public theorem_wanted tsum_log_sq_div_sq_sub_one_primes_ge_le
       1 / ((q : ℝ) * Real.log q) * (1 + 2 * Real.log (Real.log q) / Real.log q) +
         4 / (q : ℝ) ^ 3
 
-/-- **Odd perfect numbers divisible by 165 contain 5 exactly once.** If $n$ is an odd perfect
-number divisible by $165$, then $5$ divides $n$ exactly once: $5 \mid n$ but $25 \nmid n$.
-
-Source: Joshua Zelinsky, *The Sum of the Reciprocals of the Prime Divisors of an Odd
-Perfect or Odd Primitive Non-deficient Number*, INTEGERS 25 (2025), Article A59,
-Lemma 11 (`integers-2025-A59-lem-11`). -/
-public theorem_wanted oddPerfect_factorization_five_eq_one_of_dvd
-    (n : ℕ) (hodd : Odd n) (hperf : n.Perfect) (h165 : 165 ∣ n) :
-    n.factorization 5 = 1
-
 /-- **Suryanarayana's bounds on the prime product of an odd perfect number.** Let $n$ be an odd
 perfect number and $H(n) = \prod_{p \mid n} p/(p-1)$, the product over the primes $p$ dividing $n$.
 If $\gcd(15, n) = 1$ then $H(n) \le 2.014754$; if $\gcd(15, n) = 3$ then $H(n) \le 2.096234$;
