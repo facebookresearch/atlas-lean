@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Probability.Kernel.PathMoments
-public import Mathlib.Topology.UnitInterval
+public import Mathlib.Probability.Distributions.Bernoulli
 public import Mathlib.Data.Fin.VecNotation
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -118,6 +118,19 @@ theorem path_moments (path : List DriftBranch) (p : I) :
   rw [integral_het, hmean] at hhet
   linarith only [hhet]
 
+/-- Given allele frequencies `x,y ∈ [0,1]`, sample two independent Boolean reference
+indicators. The probability of two reference alleles is `x*y`, and the probability of
+unequal alleles is `x*(1-y)+y*(1-x)`, including when either frequency is zero or one.
+
+Sources: Mary-Huard and Balding (2023), allele sampling in Eqs. (2)–(3) and S1,
+doi:10.1371/journal.pgen.1010054. -/
+theorem allele_draw_probabilities (x y : I) :
+    let draw := fun (g : Bool → Bool → ℝ) ↦ ∫ a, ∫ b, g a b
+      ∂bernoulliMeasure true false y ∂bernoulliMeasure true false x
+    draw (fun a b ↦ if a && b then 1 else 0) = freq x * freq y ∧
+    draw (fun a b ↦ if a = b then 0 else 1) = freq x * (1 - freq y) + freq y * (1 - freq x) := by
+  simp [integral_bernoulliMeasure, smul_eq_mul, mul_comm]
+
 /-- Given a trunk `trunk` and a kernel `J` of the two tip frequencies conditional on their
 common ancestor, average `x*y` first over `J` and then over the ancestral frequency.
 This is the joint reference mass of independent Bernoulli draws given the two frequencies
@@ -127,6 +140,15 @@ Sources: Mary-Huard and Balding (2023), Eq. (2) and S1, proof of (12),
 doi:10.1371/journal.pgen.1010054. -/
 noncomputable def jointReference (trunk : List DriftBranch) (J : Kernel I (I × I)) (p : I) : ℝ :=
   ∫ m, ∫ z, freq z.1 * freq z.2 ∂J m ∂law trunk p
+
+/-- Under a trunk transition and a conditional joint law of the tip frequencies, average
+`x*(1-y)+y*(1-x)` over the tips and then the common ancestor. For a probability kernel
+this is the mismatch probability of independent Bernoulli draws given the frequencies.
+
+Sources: Mary-Huard and Balding (2023), Eq. (3) and S1, proof of (13),
+doi:10.1371/journal.pgen.1010054. -/
+noncomputable def betweenMismatch (s : List DriftBranch) (J : Kernel I (I × I)) (p : I) : ℝ :=
+  ∫ m, ∫ z, freq z.1 * (1 - freq z.2) + freq z.2 * (1 - freq z.1) ∂J m ∂law s p
 
 /-- For a Markov descent path and starting frequency `p`, the mismatch probability of two
 conditionally independent Bernoulli draws from its endpoint is the expectation of `2*x*(1-x)`.
@@ -150,26 +172,63 @@ private theorem withinCorrelation_eq (path : List DriftBranch) (p : I) (hp : het
   rw [variance_eq_sub (freqLp _), hm] at hv
   exact (div_eq_iff hp).2 hv
 
-private theorem jointReference_eq (s l r : List DriftBranch) (J : Kernel I (I × I))
-    [IsMarkovKernel J] (hl : J.fst = law l) (hr : J.snd = law r)
-    (hc : ∀ m, covariance (fun z : I × I ↦ freq z.1) (fun z ↦ freq z.2) (J m) = 0)
-    (p : I) : jointReference s J p = ∫ m, freq m ^ 2 ∂law s p := by
-  apply integral_mixedMoment_of_covariance_zero J _ _ _ freq
-  · intro m
-    exact memLp_of_bounded (.of_forall fun z : I × I ↦ z.1.property)
-      (measurable_subtype_coe.comp measurable_fst).aestronglyMeasurable 2
-  · intro m
-    exact memLp_of_bounded (.of_forall fun z : I × I ↦ z.2.property)
-      (measurable_subtype_coe.comp measurable_snd).aestronglyMeasurable 2
-  · intro m
-    have h := (path_moments l m).1
+local notation "firstFreq" => (fun z : I × I ↦ freq z.1)
+local notation "secondFreq" => (fun z : I × I ↦ freq z.2)
+
+private theorem coordinateLp (μ : Measure (I × I)) [IsFiniteMeasure μ] :
+    MemLp firstFreq 2 μ ∧ MemLp secondFreq 2 μ :=
+  ⟨memLp_of_bounded (.of_forall fun z : I × I ↦ z.1.property)
+      (measurable_subtype_coe.comp measurable_fst).aestronglyMeasurable 2,
+    memLp_of_bounded (.of_forall fun z : I × I ↦ z.2.property)
+      (measurable_subtype_coe.comp measurable_snd).aestronglyMeasurable 2⟩
+
+private theorem coordinateMeans (l r : List DriftBranch) (J : Kernel I (I × I))
+    (hl : J.fst = law l) (hr : J.snd = law r) (m : I) :
+    (∫ z, firstFreq z ∂J m) = freq m ∧ (∫ z, secondFreq z ∂J m) = freq m := by
+  constructor
+  · have h := (path_moments l m).1
     rwa [← hl, Kernel.fst_apply, integral_map measurable_fst.aemeasurable
       measurable_subtype_coe.aestronglyMeasurable] at h
-  · intro m
-    have h := (path_moments r m).1
+  · have h := (path_moments r m).1
     rwa [← hr, Kernel.snd_apply, integral_map measurable_snd.aemeasurable
       measurable_subtype_coe.aestronglyMeasurable] at h
-  · exact hc
+
+private theorem jointReference_eq (s l r : List DriftBranch) (J : Kernel I (I × I))
+    [IsMarkovKernel J] (hl : J.fst = law l) (hr : J.snd = law r)
+    (hc : ∀ m, covariance firstFreq secondFreq (J m) = 0) (p : I) :
+    jointReference s J p = ∫ m, freq m ^ 2 ∂law s p :=
+  integral_mixedMoment_of_covariance_zero J _ _ _ freq
+    (fun m ↦ (coordinateLp (J m)).1) (fun m ↦ (coordinateLp (J m)).2)
+    (fun m ↦ (coordinateMeans l r J hl hr m).1) (fun m ↦ (coordinateMeans l r J hl hr m).2) hc
+
+/-- For a trunk and private tails of Markov branches, a probability coupling with those
+tail marginals and zero conditional covariance at every ancestral frequency has between-tip
+mismatch `2 * survival(trunk) * p*(1-p)` at every root frequency, without division.
+
+Sources: Mary-Huard and Balding (2023), S1, proof of Eq. (13),
+doi:10.1371/journal.pgen.1010054.s001. -/
+theorem betweenMismatch_eq (s l r : List DriftBranch) (J : Kernel I (I × I)) [IsMarkovKernel J]
+    (hl : J.fst = law l) (hr : J.snd = law r)
+    (hc : ∀ m, covariance firstFreq secondFreq (J m) = 0) (p : I) :
+    betweenMismatch s J p = 2 * (survival s * het p) := by
+  rw [← (path_moments s p).2.1, ← integral_const_mul]
+  apply integral_congr_ae
+  apply Filter.Eventually.of_forall
+  intro m
+  have ⟨hf, hg⟩ := coordinateLp (J m)
+  have ⟨hmf, hmg⟩ := coordinateMeans l r J hl hr m
+  have hx := hc m
+  rw [covariance_eq_sub hf hg, hmf, hmg, sub_eq_zero] at hx
+  have he : (fun z : I × I ↦ freq z.1 * (1 - freq z.2) + freq z.2 * (1 - freq z.1)) =
+      fun z ↦ (firstFreq z + secondFreq z) - 2 * (firstFreq z * secondFreq z) := by
+    funext z
+    ring
+  rw [he, integral_sub ((hf.integrable one_le_two).add (hg.integrable one_le_two))
+      ((hf.integrable_mul hg).const_mul 2), integral_add (hf.integrable one_le_two)
+      (hg.integrable one_le_two), integral_const_mul, hmf, hmg]
+  simp only [Pi.mul_apply] at hx
+  rw [hx]
+  ring
 
 /-- **Shared Fst.** From nonmonomorphic root `p`, let `s` be the path to the most recent
 common ancestor and `l,r` the two private tails. Branch transition laws obey the Markov
@@ -205,18 +264,12 @@ theorem nonshared_fst (s l r : List DriftBranch) (J : Kernel I (I × I)) [IsMark
     (hl : J.fst = law l) (hr : J.snd = law r)
     (hc : ∀ m, covariance (fun z : I × I ↦ freq z.1) (fun z ↦ freq z.2) (J m) = 0)
     (p : I) (hp : het p ≠ 0) (hs : survival s ≠ 0) :
-    let between := 2 * (freq p - jointReference s J p)
+    let between := betweenMismatch s J p
     let hudson := 1 - (withinMismatch (s ++ l) p + withinMismatch (s ++ r) p) / (2 * between)
     between ≠ 0 ∧ hudson = 1 - (survival l + survival r) / 2 ∧
       ∀ m : I, het m ≠ 0 → hudson = (withinCorrelation l m + withinCorrelation r m) / 2 := by
   intro between hudson
-  have ⟨hm, hh, hv⟩ := path_moments s p
-  have hb : between = 2 * (survival s * het p) := by
-    dsimp only [between]
-    rw [jointReference_eq s l r J hl hr hc]
-    rw [variance_eq_sub (freqLp _), hm] at hv
-    simp only [Pi.pow_apply] at hv
-    linarith only [hv]
+  have hb : between = 2 * (survival s * het p) := betweenMismatch_eq s l r J hl hr hc p
   have hneq : between ≠ 0 := hb ▸ mul_ne_zero (by norm_num) (mul_ne_zero hs hp)
   have hhud : hudson = 1 - (survival l + survival r) / 2 := by
     dsimp only [hudson]
@@ -246,7 +299,7 @@ theorem star_fst (b c : DriftBranch) (J : Kernel I (I × I)) [IsMarkovKernel J]
     (p : I) (hp : het p ≠ 0) :
     let j := jointReference [] J p
     (j - freq p ^ 2) / het p = 0 ∧ withinCorrelation [b] p = (b.drift : ℝ) ∧
-      2 * (1 - (withinMismatch [b] p + withinMismatch [c] p) / (2 * (2 * (freq p - j)))) =
+      2 * (1 - (withinMismatch [b] p + withinMismatch [c] p) / (2 * betweenMismatch [] J p)) =
         (b.drift : ℝ) + c.drift := by
   intro j
   have hw := shared_fst [] [b] [c] J hl hr hc p hp
@@ -257,13 +310,10 @@ theorem star_fst (b c : DriftBranch) (J : Kernel I (I × I)) [IsMarkovKernel J]
   · have h := hh.2.1
     simp only [List.nil_append, survival, List.map_cons, List.map_nil, List.prod_cons,
       List.prod_nil, mul_one] at h
-    change 2 * (1 - (withinMismatch [b] p + withinMismatch [c] p) /
-      (2 * (2 * (freq p - jointReference [] J p)))) = _
     rw [h]
     ring
 
 set_option maxRecDepth 100000 in
-set_option maxHeartbeats 2000000 in
 /-- **Four equiprobable outcomes satisfying (8) but not (12) or (13).** The vertices
 `0,1,2,3,4` are respectively the root, the common ancestor, the intermediate vertex on the
 left, and the left and right tips. The four columns below give the whole joint frequency law.

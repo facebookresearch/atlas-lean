@@ -29,4 +29,10 @@ example (path : List DriftBranch) : withinMismatch path (0 : I) = 0 := by
 example (l r : List DriftBranch) : 1 - (survival l + survival r) / 2 =
     1 - (survival r + survival l) / 2 := by rw [add_comm (survival l)]
 
-#check parent_only_counterexample
+-- At opposite fixed frequencies two independent draws always differ, and cannot both be reference.
+example :
+    let draw := fun (g : Bool → Bool → ℝ) ↦ ∫ a, ∫ b, g a b
+      ∂bernoulliMeasure true false (0 : I) ∂bernoulliMeasure true false (1 : I)
+    draw (fun a b ↦ if a && b then 1 else 0) = 0 ∧
+      draw (fun a b ↦ if a = b then 0 else 1) = 1 := by
+  simpa using allele_draw_probabilities 1 0
