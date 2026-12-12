@@ -12,7 +12,7 @@ $$\begin{aligned}
 \dot R &= p u \delta I_1 + \gamma I_2 - (\mu+\eta) R.
 \end{aligned}$$
 
-**Theorem.** For every initial condition with $S(0) > 0$ and $E(0), I_1(0), I_2(0), R(0) \ge 0$, the solution stays in the nonnegative orthant $\mathbb{R}^5_{+}$ for all $t > 0$: the nonnegative orthant is forward invariant.
+**Theorem.** For every initial condition with $S(0) > 0$ and $E(0), I_1(0), I_2(0), R(0) \ge 0$, the solution stays in the nonnegative orthant $\mathbb{R}^5_{+}$ for all $t > 0$.
 
 ## Depends on
 

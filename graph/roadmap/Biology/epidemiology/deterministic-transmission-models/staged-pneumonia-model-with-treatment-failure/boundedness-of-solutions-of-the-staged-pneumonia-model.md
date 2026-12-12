@@ -12,7 +12,7 @@ $$\begin{aligned}
 \dot R &= p u \delta I_1 + \gamma I_2 - (\mu+\eta) R.
 \end{aligned}$$
 
-**Theorem.** Let $\sigma > 0$ and $\Gamma = \{(S, E, I_1, I_2, R) \in \mathbb{R}^5_{+} : 0 \le S + E + I_1 + I_2 + R \le \Lambda/\mu + \sigma\}$. Every solution with $S(0) > 0$ and $E(0), I_1(0), I_2(0), R(0) \ge 0$ is uniformly bounded, and it enters $\Gamma$ after a finite time: $N$ satisfies $\dot N = \Lambda - \mu N - \epsilon I_2 \le \Lambda - \mu N$, so $N(t) \le \Lambda/\mu + \big(N(0) - \Lambda/\mu\big)e^{-\mu t}$.
+**Theorem.** Let $\sigma > 0$ be small and $\Gamma = \{(S, E, I_1, I_2, R) \in \mathbb{R}^5_{+} : 0 \le S + E + I_1 + I_2 + R \le \Lambda/\mu + \sigma\}$. Every solution with $S(0) > 0$ and $E(0), I_1(0), I_2(0), R(0) \ge 0$ is uniformly bounded in $\Gamma$ and enters $\Gamma$ after a finite time.
 
 ## Depends on
 
@@ -24,7 +24,7 @@ None.
 
 ## Expansion
 
-Summing the five equations gives $\dot N = \Lambda - \mu N - \epsilon I_2$, and $I_2 \ge 0$ along solutions by positivity. Comparing with $\dot M = \Lambda - \mu M$ gives the bound on $N(t)$: if $N(0) > \Lambda/\mu$, the bound decreases to $\Lambda/\mu$, and if $N(0) \le \Lambda/\mu$, then $N(t) \le \Lambda/\mu$ for all $t \ge 0$.
+Summing the five equations gives $\dot N = \Lambda - \mu N - \epsilon I_2 \le \Lambda - \mu N$, since $I_2 \ge 0$ along solutions by positivity. Comparing with $\dot M = \Lambda - \mu M$ gives $N(t) \le \Lambda/\mu + \big(N(0) - \Lambda/\mu\big)e^{-\mu t}$: if $N(0) > \Lambda/\mu$, the bound decreases to $\Lambda/\mu$, and if $N(0) \le \Lambda/\mu$, then $N(t) \le \Lambda/\mu$ for all $t \ge 0$.
 
 ## Sources
 
