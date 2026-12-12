@@ -37,7 +37,8 @@ private theorem hasSum_term (hk : 0 ≤ k) {x : E} (hx : k * exp (d x) < 1) :
   · rw [div_eq_mul_inv]
 
 private theorem convex_term (hk : 0 ≤ k) (n : ℕ) : ConvexOn ℝ univ (term p d k n) := by
-  simpa [term, smul_eq_mul, Function.comp_def] using
+  unfold term
+  simpa only [Set.preimage_univ, Function.comp_apply, smul_eq_mul] using
     (convexOn_exp.comp_linearMap (p + (n : ℝ) • d)).smul (pow_nonneg hk n)
 
 /-- For real linear functionals `p,d` on a real module and `k ≥ 0`, the function

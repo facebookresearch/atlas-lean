@@ -40,7 +40,7 @@ theorem Bornology.IsBounded.exists_isMinOn_of_boundary_blowup {E : Type*} [Metri
     · have hzcl := mem_closure_iff_seq_limit.mpr ⟨u, hus, hz⟩
       obtain ⟨n, hn⟩ := ((hlim z ⟨hzcl, hzs⟩ u hus hz).eventually_gt_atTop (g x₀)).exists
       exact False.elim ((not_lt_of_ge (hu n).2) hn)
-  have hcompact := isCompact_of_isClosed_isBounded hclosed (hb.subset hts)
+  have hcompact := Metric.isCompact_of_isClosed_isBounded hclosed (hb.subset hts)
   obtain ⟨x, hx, hm⟩ := hcompact.exists_isMinOn ⟨x₀, hx₀, le_rfl⟩ (hc.mono hts)
   refine ⟨x, hx.1, fun y hy => ?_⟩
   by_cases h : g y ≤ g x₀
