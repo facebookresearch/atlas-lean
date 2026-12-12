@@ -46,8 +46,11 @@ namespace WantedExt.Biology.Ecology.SterileInsectIntegrodifferenceWanted
 
 variable {X : Type*} [MeasurableSpace X]
 
-/-- **The control-to-state map is differentiable.** For an admissible ratio and an admissible
-variation, the difference quotients of the states converge pointwise to a sensitivity `ψ`,
+/-- **The control-to-state map is differentiable.** On a measurable habitat of finite measure,
+with a nonnegative jointly measurable kernel whose rows are integrable with integral at most
+`1`, measurable bounded data `W₀ > 0`, `W̄ > 0` and `K`, and a state positive on the habitat:
+for an admissible ratio and an admissible variation, the difference quotients of the states
+converge pointwise to a sensitivity `ψ`,
 which solves the linearization of the state equation with `ψ₀ = 0`. The coefficient of the
 linearization is the derivative in `W` of the whole integrand, so it carries the
 mating-fraction term of `hasDerivAt_matingFraction_mul_ricker`; the source's (15) keeps only
@@ -65,7 +68,7 @@ theorem_wanted exists_sensitivity {μ : Measure X} {Ω : Set X} {k : X → X →
     (hW₀ : Measurable W₀ ∧ (∀ x ∈ Ω, 0 < W₀ x) ∧ ∃ c : ℝ, ∀ x ∈ Ω, W₀ x ≤ c)
     (hWbar : Measurable Wbar ∧ (∀ x ∈ Ω, 0 < Wbar x) ∧ ∃ c : ℝ, ∀ x ∈ Ω, Wbar x ≤ c)
     (hK : Measurable K ∧ ∃ c : ℝ, ∀ x ∈ Ω, |K x| ≤ c)
-    (hWpos : ∀ t, ∀ x ∈ Ω, 0 < W t x)
+    (hWpos : ∀ t, ∀ x ∈ Ω, 0 < W t x) (hA : 0 < A)
     (hr : IsAdmissibleControl Ω T rmax r) (hl : ∀ t, Measurable (l t))
     (hW : IsStateSolution μ Ω k A K Wbar W₀ T r W) :
     ∃ ψ : ℕ → X → ℝ,
@@ -84,10 +87,14 @@ theorem_wanted exists_sensitivity {μ : Measure X} {Ω : Set X} {k : X → X →
         ∀ t ≤ T, ∀ x ∈ Ω,
           Tendsto (fun j => (V j t x - W t x) / ε j) atTop (𝓝 (ψ t x))
 
-/-- **The necessary conditions for an optimal release ratio.** An optimal ratio admits an
-adjoint state with the transversality condition `λ_T = 0`, and almost everywhere on the
-habitat it satisfies the variational inequality of the stationarity condition `S`: it is `0`
-with `S(0) ≥ 0`, or interior with `S(r) = 0`, or `r_max` with `S(r_max) ≤ 0`. Where the
+/-- **The necessary conditions for an optimal release ratio.** On a measurable habitat of
+finite measure, with a nonnegative jointly measurable kernel whose rows are integrable with
+integral at most `1`, measurable bounded data `W₀ > 0`, `W̄ > 0` and `K`, a state positive on
+the habitat, nonnegative costs `m`, `n`, a positive quadratic weight `s` and `r_max > 0`:
+an optimal ratio admits an adjoint state with the transversality condition `λ_T = 0`, and
+almost everywhere on the habitat it satisfies the variational inequality of the stationarity
+condition `S`: it is `0` with `S(0) ≥ 0`, or interior with `S(r) = 0`, or `r_max` with
+`S(r_max) ≤ 0`. Where the
 coefficient `A₁` is positive, the interior case is the source's cubic: `X = 1 + B r` is a
 positive root of `X³ + b X² + d = 0`, which is unique because `d < 0` there (Descartes'
 rule); `strictMonoOn_stationarity` gives the uniqueness of the stationary ratio itself.
@@ -106,7 +113,7 @@ theorem_wanted exists_adjoint_of_isOptimalControl {μ : Measure X} {Ω : Set X} 
     (hW₀ : Measurable W₀ ∧ (∀ x ∈ Ω, 0 < W₀ x) ∧ ∃ c : ℝ, ∀ x ∈ Ω, W₀ x ≤ c)
     (hWbar : Measurable Wbar ∧ (∀ x ∈ Ω, 0 < Wbar x) ∧ ∃ c : ℝ, ∀ x ∈ Ω, Wbar x ≤ c)
     (hK : Measurable K ∧ ∃ c : ℝ, ∀ x ∈ Ω, |K x| ≤ c)
-    (hWpos : ∀ t, ∀ x ∈ Ω, 0 < W t x)
+    (hWpos : ∀ t, ∀ x ∈ Ω, 0 < W t x) (hA : 0 < A)
     (hm : ∀ t, 0 ≤ m t) (hn : ∀ t, 0 ≤ n t) (hs : ∀ t, 0 < s t) (hrmax : 0 < rmax)
     (hopt : IsOptimalControl μ Ω k A K Wbar W₀ T rmax m n s r W) :
     ∃ lam : ℕ → X → ℝ, IsAdjointSolution μ Ω k A K Wbar T m r W lam ∧
