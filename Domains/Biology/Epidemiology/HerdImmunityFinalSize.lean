@@ -44,6 +44,9 @@ Throughout, `R̄ = Rmax > 0`; for the uncontrolled model `ℛ ≡ R̄`.
 * `finalSusceptible_eq_iff`: for `S, I ≥ 0` and `R̄ x ≤ 1`, `Φ(S, I) = x` iff
   `x e^{-R̄ x} = S e^{-R̄ (S + I)}`; `finalSusceptible_zero_of_mul_le`,
   `finalSusceptible_zero_le`: `Φ(S, 0) = S` if `0 ≤ S` and `R̄ S ≤ 1`, and `Φ(S, 0) ≤ S` if `S ≥ 0`.
+* `exists_infected_peak`: if an uncontrolled trajectory starts in `𝒳` with `I(0) > 0` and
+  `R̄ S(0) > 1`, it reaches `S = 1 / R̄` at its global infectious peak, whose exact value is
+  `I(0) + S(0) - R̄⁻¹ (1 + log (R̄ S(0)))`.
 * `isMaxOn_finalSusceptible`, `finalSusceptible_herdImmunity`: `(S*, 0)` maximizes `Φ` over `𝒳`
   with value `S*`; `finalSusceptible_lt_herdImmunity`: `Φ(S, I) < S*` on `𝒳` when `I > 0`;
   `isLUB_finalSusceptible`: `S*` is the supremum of `Φ` over the states of `𝒳` with `I > 0`;
@@ -872,6 +875,72 @@ private theorem tendsto_of_isSolution {Rmax : ℝ} {S I : ℝ → ℝ} (hR : 0 <
     congr 1
     ring
 
+/-- **Infectious peak of the uncontrolled normalized SIR model.** Let `R > 0`, and let `(S, I)`
+solve `Ṡ = -R S I`, `İ = R S I - I` from a state in `𝒳` with `I(0) > 0`. If
+`1 < R S(0)` (equivalently, the initial susceptible fraction is above the herd-immunity
+threshold), then there is a time `t ≥ 0` at which `S(t) = 1 / R`, and `I(t)` is the global maximum
+of `I` on `[0, ∞)`, with
+
+`I(t) = I(0) + S(0) - R⁻¹ (1 + log (R S(0)))`.
+
+The positive-infection hypothesis makes explicit the nontrivial epidemic case: with `I(0) = 0`,
+the state is constant and need not reach `S = 1 / R`.
+
+Source: J. Sereno, A. Anderson, A. Ferramosca, E. A. Hernandez-Vargas and A. H. González,
+*Minimizing the epidemic final size while containing the infected peak prevalence in SIR systems*,
+Automatica 144 (2022), 110496, Section 2.1, Eq. (2). -/
+theorem exists_infected_peak {R : ℝ} {S I : ℝ → ℝ} (hR : 0 < R)
+    (h : IsSolution 1 1 (fun _ => R) S I) (h0 : (S 0, I 0) ∈ stateSpace) (hI : 0 < I 0)
+    (hRS : 1 < R * S 0) :
+    ∃ t, 0 ≤ t ∧ S t = R⁻¹ ∧
+      I t = I 0 + S 0 - R⁻¹ * (1 + Real.log (R * S 0)) ∧
+      ∀ u, 0 ≤ u → I u ≤ I t := by
+  have hS0 : 0 < S 0 := by
+    by_contra hS
+    have : S 0 ≤ 0 := not_lt.1 hS
+    nlinarith [mul_nonpos_of_nonneg_of_nonpos hR.le this]
+  have hS1 : S 0 ≤ 1 := by linarith [h0.2.2, h0.2.1]
+  have hR1 : 1 < R :=
+    hRS.trans_le (by simpa using mul_le_mul_of_nonneg_left hS1 hR.le)
+  have hSinv : R⁻¹ < S 0 := by
+    have : 1 < S 0 * R := by simpa [mul_comm] using hRS
+    simpa [one_div] using (div_lt_iff₀ hR).2 this
+  have hherd : herdImmunity R = R⁻¹ := by
+    unfold herdImmunity
+    exact min_eq_right ((inv_lt_one₀ hR).2 hR1).le
+  have hΦ : finalSusceptible R (S 0) (I 0) < R⁻¹ := by
+    rw [← hherd]
+    exact finalSusceptible_lt_herdImmunity hR h0 hI
+  have hlim := (tendsto_of_isSolution hR h h0 hI).1
+  obtain ⟨T, hT⟩ := eventually_atTop.1 (hlim.eventually (Iio_mem_nhds hΦ))
+  set T' := max T 0
+  have hST' : S T' < R⁻¹ := hT T' (le_max_left _ _)
+  have hcont : ContinuousOn S (Icc 0 T') :=
+    h.continuousOn_susceptible.mono Icc_subset_Ici_self
+  have himg : R⁻¹ ∈ S '' Icc 0 T' :=
+    intermediate_value_Icc' (le_max_right T 0) hcont ⟨hST'.le, hSinv.le⟩
+  obtain ⟨t, ht, hSt⟩ := himg
+  have hcons := h.finalSizeInvariant_eq_of_eqOn one_ne_zero (c := R) hR.ne' le_rfl ht.1
+    (fun _ _ => rfl) hS0
+  simp only [basicReproductionNumber, div_one, mul_one] at hcons
+  have hpeak : I t = I 0 + S 0 - R⁻¹ * (1 + Real.log (R * S 0)) := by
+    have hc := hcons
+    unfold finalSizeInvariant at hc
+    rw [hSt, Real.log_inv] at hc
+    rw [Real.log_mul hR.ne' hS0.ne']
+    linear_combination hc
+  refine ⟨t, ht.1, hSt, hpeak, fun u hu => ?_⟩
+  have hC := toICU_const h
+  have hSu : 0 < S u := hC.s_pos admissible_zero hS0 hu
+  have hconsu := h.finalSizeInvariant_eq_of_eqOn one_ne_zero (c := R) hR.ne' le_rfl hu
+    (fun _ _ => rfl) hS0
+  simp only [basicReproductionNumber, div_one, mul_one] at hconsu
+  have hlevel := ICUConstrainedSIR.level_le (inv_pos.2 hR) hSu
+    (finalSizeInvariant R (S 0) (I 0))
+  unfold finalSizeInvariant at hcons hconsu hlevel
+  rw [hSt] at hcons
+  linarith
+
 /-! ### Stability of the herd-immunity equilibrium set -/
 
 private theorem envelope {Rmax : ℝ} {S I : ℝ → ℝ} (hR : 0 < Rmax)
@@ -977,13 +1046,22 @@ theorem isAttractiveSet_stableEquilibria {Rmax : ℝ} (hR : 0 < Rmax) :
     exact ((hS.prodMk_nhds hIl).eventually (ball_mem_nhds _ hε)).mono fun t ht =>
       mem_thickening_iff.2 ⟨_, hmem, ht⟩
 
-/-- **The herd-immunity equilibrium set is asymptotically stable.** For `R̄ > 0`, `𝒳_s^st` is
-asymptotically stable for `Ṡ = -R̄ S I`, `İ = R̄ S I - I` with domain of attraction
-`𝒳 \ 𝒳_s^un`.
+/-- **Asymptotic stability of the herd-immunity equilibrium set.** Let `R̄ > 0` and consider the
+uncontrolled normalized SIR model `Ṡ = -R̄ S I`, `İ = R̄ S I - I` on
+`𝒳 = {(S, I) : S ≥ 0, I ≥ 0, S + I ≤ 1}`. With `S* = min {1, 1 / R̄}`, let
+
+* `𝒳_s^st = {(S̄, 0) : 0 ≤ S̄ ≤ S*}` be `stableEquilibria R̄`, and
+* `𝒳_s^un = {(S̄, 0) : S* < S̄ ≤ 1}` be `unstableEquilibria R̄`.
+
+Then `𝒳_s^st` is stable (`IsStableSet`) and attracts every trajectory starting in
+`𝒳 \ 𝒳_s^un` (`IsAttractiveSet`); that conjunction is
+`IsAsymptoticallyStableSet R̄ (𝒳 \ 𝒳_s^un) 𝒳_s^st`. Thus the theorem's stated domain includes every
+state in `𝒳` except the disease-free equilibria above the herd-immunity threshold.
 
 Source: J. Sereno, A. Anderson, A. Ferramosca, E. A. Hernandez-Vargas and A. H. González,
 *Minimizing the epidemic final size while containing the infected peak prevalence in SIR systems*,
-arXiv:2111.05652v1 (2021), Section 2.2, Theorem 2.1, and Appendix 2, proof of Theorem 2.1. -/
+Automatica 144 (2022), 110496, Section 2.2, Theorem 1, and Appendix 2 (Theorem 2.1 in
+arXiv:2111.05652v1). -/
 theorem isAsymptoticallyStableSet_stableEquilibria {Rmax : ℝ} (hR : 0 < Rmax) :
     IsAsymptoticallyStableSet Rmax (stateSpace \ unstableEquilibria Rmax)
       (stableEquilibria Rmax) :=
