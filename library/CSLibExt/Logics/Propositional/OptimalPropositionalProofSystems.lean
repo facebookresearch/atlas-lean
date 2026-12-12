@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import CSLibExt.Logics.Propositional.CookReckhowProperties
 
 @[expose] public section
@@ -55,7 +54,7 @@ propositional proof systems – a survey", Mathematical Logic Quarterly 55(2), 2
 and §12 (pre-review numbering), https://doi.org/10.1002/malq.200710069;
 Pavel Pudlák, "Incompleteness in the finite domain", Bulletin of Symbolic Logic 23(4), 2017,
 §5 and §6.1, Definition 9, https://doi.org/10.1017/bsl.2017.32. -/
-public def_wanted optimalAndPOptimalPropositionalProofSystems
+public def optimalAndPOptimalPropositionalProofSystems
     (Γ Δ : Type) [Fintype Γ] [Fintype Δ]
     [BitstringEncoding Γ] [BitstringEncoding Δ]
     (e : Computability.Encoding (Proposition (WithBot ℕ)) Δ) :
@@ -76,6 +75,19 @@ public def_wanted optimalAndPOptimalPropositionalProofSystems
         (∃ f : List Bool → List Δ, IsPolyTime f ∧
           ∀ n, f (List.replicate n true) = φ n) ∧
         ¬ ∃ p : Polynomial ℕ, ∀ n, ∃ π : List Γ,
-          P.prove π = φ n ∧ π.length ≤ p.eval (φ n).length) }
+          P.prove π = φ n ∧ π.length ≤ p.eval (φ n).length) } :=
+  ⟨(({P | ∀ (Γ' : Type) [Fintype Γ'] [BitstringEncoding Γ']
+          (Q : PropositionalProofSystem Γ' e), Simulates P Q},
+      {P | ∀ (Γ' : Type) [Fintype Γ'] [BitstringEncoding Γ']
+          (Q : PropositionalProofSystem Γ' e),
+          P.toCookReckhowSystem.PSimulates Q.toCookReckhowSystem},
+      {P | P.toCookReckhowSystem.PolynomiallyBounded}),
+    fun P φ =>
+      (∀ n, φ n ∈ tautologyLanguage e) ∧
+      (∃ f : List Bool → List Δ, IsPolyTime f ∧
+        ∀ n, f (List.replicate n true) = φ n) ∧
+      ¬ ∃ p : Polynomial ℕ, ∀ n, ∃ π : List Γ,
+        P.prove π = φ n ∧ π.length ≤ p.eval (φ n).length),
+    fun _ => Iff.rfl, fun _ => Iff.rfl, fun _ => Iff.rfl, fun _ _ => Iff.rfl⟩
 
 end MathlibExt.Logic.OptimalPropositionalProofSystemsWanted
