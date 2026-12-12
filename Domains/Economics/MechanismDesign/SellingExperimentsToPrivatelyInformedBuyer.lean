@@ -16,11 +16,12 @@ public import Mathlib.Data.Finset.Lattice.Fold
 /-!
 # Selling experiments to a privately informed buyer
 
-The model of Bergemann, Bonatti and Smolin, in which a seller offers experiments, and prices for
-them, to a buyer who holds a private belief about a finite state before choosing an action. This
-module gives its defining data, `sellingExperimentsToPrivatelyInformedBuyer`: the value of an
-experiment, mechanisms with their incentive compatibility, individual rationality and
-responsiveness, revenue, outcomes, and menus with their choice rules and optimality.
+A generalisation of the model of Bergemann, Bonatti and Smolin, in which a seller offers
+experiments, and prices for them, to a buyer who holds a private belief about a finite state before
+choosing an action. This module gives its defining data,
+`sellingExperimentsToPrivatelyInformedBuyer`: the value of an experiment, mechanisms with their
+incentive compatibility, individual rationality and responsiveness, revenue, outcomes, and menus
+with their choice rules and optimality.
 
 ## Main definitions
 
@@ -28,17 +29,20 @@ responsiveness, revenue, outcomes, and menus with their choice rules and optimal
 
 ## Implementation notes
 
-* The declarations keep the full names, statements and docstrings they had in the wanted module
+* The declarations keep the full names and statements they had in the wanted module
   `WantedExt/Economics/SellingExperimentsToPrivatelyInformedBuyerWanted.lean`, so that the page
   stays linked; hence the namespace
-  `WantedExt.Economics.SellingExperimentsToPrivatelyInformedBuyer`.
+  `WantedExt.Economics.SellingExperimentsToPrivatelyInformedBuyer`. The docstring of
+  `sellingExperimentsToPrivatelyInformedBuyer` adds one sentence, saying that the construction
+  does not use $I \ne 0$, and its unused binder is named `_hI`.
 * The helper definitions have no pages of their own, so they carry `--` comments and
   `@[nolint docBlame]`.
 
 ## References
 
-* D. Bergemann, A. Bonatti and A. Smolin, *The design and price of information*, American
-  Economic Review 108 (2018), 1–48; Cowles Foundation Discussion Paper 2049R.
+* D. Bergemann, A. Bonatti and A. Smolin, *The design and price of information*, Cowles
+  Foundation Discussion Paper 2049R (2016, revised 2017), the version read; published in American
+  Economic Review 108 (2018), 1–48 (not read).
 -/
 
 @[expose] public section
