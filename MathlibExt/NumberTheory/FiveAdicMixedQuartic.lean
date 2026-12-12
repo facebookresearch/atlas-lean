@@ -80,7 +80,11 @@ private lemma simpleFix {K L : Type*} [Field K] [Field L] [Algebra K L] (x : L) 
     exact fun y hy => (mem_fixedField_iff _ _).mp (le hy) a (Subgroup.mem_zpowers _)
 
 /-- **A radical generator of the mixed cyclic quartic in the five-adic cyclotomic tower.**
-Let $\zeta$ and $\eta$ be primitive fifth and $624$th roots of unity over $\mathbb Q_5$, put
+Let $L$ be a finite Galois extension of $\mathbb Q_5$ containing a primitive fifth root of unity
+$\zeta$ and a primitive $624$th root of unity $\eta$, and let $\Phi$ be an isomorphism from
+$\mathbb Z/4\times\mathbb Z/4$ (written multiplicatively) onto $\mathrm{Gal}(L/\mathbb Q_5)$ such
+that, for $a,b\in\{0,1,2,3\}$, $\Phi(a,b)$ sends $\zeta$ to $\zeta^{2^b}$ and $\eta$ to
+$\eta^{5^a}$. Put
 $\xi=\eta^{39}$, a primitive sixteenth root of unity, and $\theta=(1+2(\zeta+\zeta^{-1}))\xi$, so
 that $\theta^4=25\xi^4$. Then $\mathbb Q_5(\theta)$ is a cyclic quartic extension of $\mathbb Q_5$
 with a single proper nontrivial intermediate field: its quadratic subfield $\mathbb Q_5(\xi^2)$,
