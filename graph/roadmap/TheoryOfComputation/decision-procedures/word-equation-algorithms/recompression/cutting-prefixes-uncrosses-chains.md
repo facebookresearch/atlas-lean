@@ -5,13 +5,14 @@ Popping the maximal prefix and suffix chains of letters of $\Gamma_1$ out of the
 Let $u = v$ be a [context equation](equation.md) over a signature $\Sigma$ and $\Gamma_1$ a set of unary letters. Let $u' = v'$ be the result of $\mathrm{CutPrefSuff}(\Gamma_1)$ on $u = v$, as in the [recompression algorithm](context-equation-recompression.md), and call a letter's chain crossing as in [chain compression](chain-compression-is-complete.md).
 
 1. The procedure is sound: if $u' = v'$ has a [solution](is-solution.md), then so has $u = v$.
-2. If $u = v$ has a nonempty solution $S$, then for the guesses that follow $S$ the equation $u' = v'$ has a solution $S'$ with $S'(u') = S(u)$ and $S'(v') = S(v)$ with respect to which no letter of $\Gamma_1$ has a crossing chain.
+2. If $u = v$ has a [nonempty solution](is-nonempty.md) $S$, then for the guesses that follow $S$ the equation $u' = v'$ has a solution $S'$ with $S'(u') = S(u)$ and $S'(v') = S(v)$ with respect to which no letter of $\Gamma_1$ has a crossing chain.
 
 ## Depends on
 
 - [Context equations](equation.md)
 - [Recompression algorithm for context equations](context-equation-recompression.md)
 - [Solutions of a context equation](is-solution.md)
+- [Nonempty solutions](is-nonempty.md)
 - [Chain compression with no crossing chains is sound and complete](chain-compression-is-complete.md)
 
 ## Proof depends on

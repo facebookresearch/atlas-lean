@@ -15,7 +15,8 @@ The source's claims beyond the statement above. Jeż (STACS 2017, LIPIcs 66, Art
 
 ## Proof depends on
 
-- [Correctness of the recompression algorithm for context equations](context-recompression-is-correct.md)
+- [Recompression accepts a solvable context equation in logarithmically many phases](recompression-accepts-solvable-context-equations.md)
+- [Invariants of the recompression algorithm for context equations](context-recompression-invariants.md)
 - [Solutions over an extended signature give solutions over the signature](context-equation-extended-signature.md)
 - [Savitch's theorem: NPSPACE = PSPACE](../../../complexity-classes/savitch.md)
 

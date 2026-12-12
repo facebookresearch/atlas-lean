@@ -25,4 +25,4 @@ None.
 
 ## Sources
 
-- Artur Jeż, "Context Unification is in PSPACE", ICALP 2014, LNCS 8573, 244–255 (2014), https://doi.org/10.1007/978-3-662-43951-7_21; read as arXiv:1310.4367v2, https://arxiv.org/abs/1310.4367v2, Theorem 1 with Lemmas 1 and 2 (Section 2.2, the proof counts leaves, nodes with one child and the other nodes, and uses a random partition for Claim 1), and Lemma 3
+- Artur Jeż, "Context Unification is in PSPACE", ICALP 2014, LNCS 8573, 244–255 (2014), https://doi.org/10.1007/978-3-662-43951-7_21; read as arXiv:1310.4367v2, https://arxiv.org/abs/1310.4367v2, Theorem 1 with Lemmas 1 and 2 (Section 2.2, the proof counts leaves, nodes with one child and the other nodes, and uses a random partition for Claim 1), and Lemma 3; the source states Theorem 1 for every tree, and the page requires at least two nodes

@@ -8,13 +8,14 @@ Let $\Sigma$ be a ranked signature, $\mathcal{V}$ a set of first-order variables
 - all nodes of $S(x)$ come from this occurrence of the first-order variable $x$;
 - in $S(X\,t) = S(X)\, S(t)$ the nodes of $S(X)$, the hole $\Omega$ excepted, come from this occurrence of the context variable $X$, and the nodes of $S(t)$ have the origin they have in $S(t)$.
 
-For an equation $u = v$, the nodes of $S(u)$ and of $S(v)$ are treated in the same way. Two nodes come from the same occurrence when their origin is the same occurrence of a variable. The substitution $S$ is nonempty when $S(X) \neq \Omega$ for each context variable $X$ that occurs in the equation.
+For an equation $u = v$, the nodes of $S(u)$ and of $S(v)$ are treated in the same way. Two nodes come from the same occurrence when their origin is the same occurrence of a variable. A substitution $S$ is called nonempty for the equation when $S(X) \neq \Omega$ for each context variable $X$ that occurs in it; this is the substitution form of a [nonempty solution](is-nonempty.md), which also requires $S$ to solve the equation.
 
 ## Depends on
 
 - [Terms](term.md)
 - [Substitutions](subst.md)
 - [Applying a substitution](apply-subst.md)
+- [Nonempty solutions](is-nonempty.md)
 
 ## Proof depends on
 

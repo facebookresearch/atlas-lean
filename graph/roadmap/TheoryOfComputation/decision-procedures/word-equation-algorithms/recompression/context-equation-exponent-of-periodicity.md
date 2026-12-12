@@ -10,7 +10,7 @@ $$
 
 ## Remarks
 
-The source's claims beyond the statement above. Jeż (arXiv:1310.4367v2, Section 3.2, after Lemma 5): "We use Lemma 5 only for the case when s is a unary letter".
+The source's claims beyond the statement above. Jeż (arXiv:1310.4367v2, Section 3.2, after Lemma 5): "We use Lemma 5 only for the case when s is a unary letter". Jeż (Section 6.1.2, proof of Lemma 15) applies it to the exponents the algorithm stores with the sentence "Without loss of generality we can focus on size-minimal solutions".
 
 ## Depends on
 
@@ -25,4 +25,5 @@ None.
 
 ## Sources
 
-- Artur Jeż, "Context Unification is in PSPACE", ICALP 2014, LNCS 8573, 244–255 (2014), https://doi.org/10.1007/978-3-662-43951-7_21; read as arXiv:1310.4367v2, https://arxiv.org/abs/1310.4367v2, Lemma 5 (Section 3.2, "Properties of solutions"), which states $m = 2^{O(|u|+|v|)}$ for an arbitrary ground context in place of $a$ and attributes the bound to Schmidt-Schauß and Schulz (RTA 1998); the page states the case of a unary letter, which the source says is the one it uses
+- Schmidt-Schauß and Schulz, "On the exponent of periodicity of minimal solutions of context equations", RTA 1998, LNCS 1379, 61–75 (1998), https://doi.org/10.1007/BFb0052361, the paper from which Jeż takes the bound for an arbitrary ground context in place of $a$; its theorem number is not given here
+- Artur Jeż, "Context Unification is in PSPACE", ICALP 2014, LNCS 8573, 244–255 (2014), https://doi.org/10.1007/978-3-662-43951-7_21; read as arXiv:1310.4367v2, https://arxiv.org/abs/1310.4367v2, Lemma 5 (Section 3.2, "Properties of solutions"), which proves nothing here: it states $m = 2^{O(|u|+|v|)}$ and quotes it from the paper above; the page states the case of a unary letter, which Jeż says is the one it uses
