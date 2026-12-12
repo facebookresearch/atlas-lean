@@ -22,4 +22,4 @@ These are Herglotz representations with no linear drift. Their representing meas
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, 2nd ed.](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=134), AMS Graduate Studies in Mathematics 157 (2014), §3.4, example after the proof of Theorem 3.20, printed p. 122; representation convention (3.94)–(3.97), p. 121, and principal branches, p. 120. The square-root density here corrects the missing factor $1/\pi$ in the displayed example, as verified by differentiation on the positive ray.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, 2nd ed.](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=134), AMS Graduate Studies in Mathematics 157 (2014), §3.4, example after the proof of Theorem 3.20, printed p. 122; representation convention (3.94)–(3.97), p. 121, and principal branches, p. 120. The square-root density is verified here by differentiation on the positive ray.
