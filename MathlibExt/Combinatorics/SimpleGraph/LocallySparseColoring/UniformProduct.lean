@@ -244,10 +244,9 @@ theorem uprob_forall_eq [Nonempty α] [DecidableEq α] (s : Finset V) (a : V →
 /-- **Disjoint witnesses.** Let `E w`, `w ∈ W`, be events, each depending only on the
 coordinates in `S w`. If an event `P` forces `τ` distinct witnesses `w₁, …, w_τ ∈ W` with
 pairwise disjoint supports `S wⱼ` that all occur, then under the uniform distribution on
-`V → α`, `P(P) · τ! ≤ (∑_{w ∈ W} P(E w))^τ`. This is the form of the union bound over
-disjointly occurring events used in the naive colouring procedure (Molloy–Reed, *Graph Colouring
-and the Probabilistic Method*, 2002, Chapter 10 and the remarks on certificates in
-Chapter 10.4). -/
+`V → α`, `P(P) · τ! ≤ (∑_{w ∈ W} P(E w))^τ`: every occurring tuple of `τ` witnesses with
+disjoint supports has the product probability, and each event `P` is counted by the `τ!`
+orderings of its witnesses. -/
 theorem uprob_mul_factorial_le_of_disjoint_witnesses [Nonempty α] {ι : Type*} (W : Finset ι)
     (S : ι → Set V) (E : ι → (V → α) → Prop) [∀ w, DecidablePred (E w)]
     (hE : ∀ w ∈ W, DependsOn (E w) (S w)) (τ : ℕ) (P : (V → α) → Prop) [DecidablePred P]

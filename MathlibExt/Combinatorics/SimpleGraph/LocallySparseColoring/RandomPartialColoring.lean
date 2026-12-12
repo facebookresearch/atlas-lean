@@ -22,8 +22,8 @@ Every vertex `w` of a graph `G` picks a uniformly random state `x w ∈ Fin N`. 
 is a colour; a vertex is *activated* when its state is a colour, and it *keeps* its colour when
 no neighbour picked the same state. The kept colours form a partial proper colouring
 `retained G k x` with colours in `Fin k`. This is the naive colouring procedure of M. Molloy and
-B. Reed, *Graph Colouring and the Probabilistic Method*, Springer, 2002, Chapter 10, with an
-activation probability `k / N` in the style of their wasteful colouring procedure.
+B. Reed, *Graph Colouring and the Probabilistic Method*, Springer, 2002, Chapter 10, in which
+each vertex is activated only with probability `k / N`.
 
 For a vertex `v` we count two sets of colours:
 
