@@ -222,8 +222,12 @@ theorem tendsto_logInterval_coverage {Ω : Fin 3 → Type*} [∀ i, MeasurableSp
     ring
   rw [hsum]
 
-private def logLinear (p q : Fin 3 → ℝ) : ℝ :=
+private noncomputable def logLinear (p q : Fin 3 → ℝ) : ℝ :=
   (q 0 - p 0) / p 0 + (q 1 - p 1) / p 1 - (q 2 - p 2) / p 2
+
+private lemma sq_sum_three (b : Fin 3 → ℝ) : (∑ i, b i) ^ 2 ≤ 3 * ∑ i, b i ^ 2 := by
+  simp only [Fin.sum_univ_three]
+  nlinarith only [sq_nonneg (b 0 - b 1), sq_nonneg (b 0 - b 2), sq_nonneg (b 1 - b 2)]
 
 -- On a positive grid use the scalar Taylor bounds. If any count vanishes, the log of
 -- the entire ratio is zero; then the linear approximation is bounded independently of
@@ -238,7 +242,9 @@ private lemma grid_remainder (p : Fin 3 → I) (hp : ∀ i, 0 < (p i : ℝ)) :
   choose C hC hlog using fun i ↦ exists_log_proportion_remainder_bound (hp i)
   let m := Real.log (estimate (p 0) (p 1) (p 2))
   let A := |m| + (1 / (p 0 : ℝ) + 1 / (p 1 : ℝ) + 1 / (p 2 : ℝ))
-  have hA : 0 ≤ A := by dsimp [A]; positivity
+  have hA : 0 ≤ A := add_nonneg (abs_nonneg _) (add_nonneg
+    (add_nonneg (one_div_nonneg.mpr (hp 0).le) (one_div_nonneg.mpr (hp 1).le))
+    (one_div_nonneg.mpr (hp 2).le))
   let K := fun i ↦ C i + A / (p i : ℝ) ^ 2
   have hCK (i) : C i ≤ K i := le_add_of_nonneg_right (div_nonneg hA (sq_nonneg _))
   refine ⟨K, fun i ↦ (hC i).trans_le (hCK i), ?_⟩
@@ -264,7 +270,8 @@ private lemma grid_remainder (p : Fin 3 → I) (hp : ∀ i, 0 < (p i : ℝ)) :
         _ ≤ _ := by linarith [abs_add_le (r 0) (r 1), hr 0, hr 1, hr 2]
     · obtain ⟨i, hi⟩ := not_forall.mp hpos
       have hq0 : q i = 0 := by simp [q, Nat.eq_zero_of_not_pos hi]
-      have hz : estimate (q 0) (q 1) (q 2) = 0 := by fin_cases i <;> simp_all [estimate]
+      have hz : estimate (q 0) (q 1) (q 2) = 0 := by
+        rcases (show i = 0 ∨ i = 1 ∨ i = 2 by omega) with rfl | rfl | rfl <;> simp [estimate, hq0]
       have hd (a) : |(q a - p a) / p a| ≤ 1 / (p a : ℝ) := by
         have hq : 0 ≤ q a := div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)
         have hq1 : q a ≤ 1 := (div_le_one (Nat.cast_pos.mpr (hn a))).mpr (by exact_mod_cast hj a)
@@ -290,11 +297,7 @@ private lemma grid_remainder (p : Fin 3 → I) (hp : ∀ i, 0 < (p i : ℝ)) :
   have hsq : |R| ^ 2 ≤ (∑ i, b i) ^ 2 := by gcongr
   refine hsq.trans ?_
   change (∑ i, b i) ^ 2 ≤ _
-  have hc : (∑ i, b i) ^ 2 ≤ 3 * ∑ i, b i ^ 2 := by
-    simp only [Fin.sum_univ_three]
-    nlinarith [sq_nonneg (b 0 - b 1), sq_nonneg (b 0 - b 2), sq_nonneg (b 1 - b 2)]
-  convert hc using 1
-  congr 1; apply Finset.sum_congr rfl; intro i _; dsimp [b]; ring
+  exact (sq_sum_three b).trans_eq (by simp only [b, mul_pow, ← pow_mul]; norm_num)
 
 private lemma memLp_counts {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
     {X : Fin 3 → Ω → ℕ} {n : Fin 3 → ℕ} {p : Fin 3 → I} (hX : ∀ i, HasLaw (X i) Bin(n i, p i) P)
@@ -311,11 +314,11 @@ private lemma memLp_counts {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [I
 private lemma negligible_grid_factor :
     Tendsto (fun n : ℕ ↦ (1 + Real.log n) ^ 2 / n) atTop (𝓝 0) := by
   have h (j : ℕ) : Tendsto (fun n : ℕ ↦ Real.log n ^ j / (n : ℝ)) atTop (𝓝 0) := by
-    simpa using (Real.tendsto_pow_log_div_mul_add_atTop 1 0 j one_ne_zero).comp
+    simpa [Function.comp_def] using (Real.tendsto_pow_log_div_mul_add_atTop 1 0 j one_ne_zero).comp
       (tendsto_natCast_atTop_atTop (R := ℝ))
   have hh := ((h 0).add ((h 1).const_mul 2)).add (h 2)
   simp only [mul_zero, add_zero] at hh
-  exact hh.congr fun k ↦ by dsimp; ring
+  exact hh.congr fun k ↦ by ring
 
 /-- **Actual variance of log penetrance.** In a probability space `P`, each row consists
 of three independent binomial counts `Xₖᵢ` of sizes `nₖᵢ > 0` and fixed success
@@ -361,21 +364,24 @@ theorem tendsto_logEstimate_variance_ratio {Ω : Type*} [MeasurableSpace Ω] (P 
     let F := fun (i : Fin 3) ω ↦ (X k i ω : ℝ)
     have hcast : Measurable (Nat.cast : ℕ → ℝ) := .of_discrete
     have hlaw (i) : HasLaw (F i) Bin(ℝ, n k i, p i) P :=
-      (hasLaw_map (μ := Bin(n k i, p i)) hcast.aemeasurable).fun_comp (hX k i)
+      (hasLaw_map (P := Bin(n k i, p i)) hcast.aemeasurable).fun_comp (hX k i)
     have hi : iIndepFun F P := (hind k).comp (fun _ j ↦ (j : ℝ)) (fun _ ↦ .of_discrete)
     let S := ∑ i, fun ω ↦ (e i / (n k i * (p i : ℝ))) * F i ω
     have hvS : Var[S; P] = V k := by
       simpa only [V, d, he, one_mul] using
         variance_binomial_log_contrast_linearization e (hn k) hp hlaw hi
-    have hS : MemLp S 2 P := memLp_counts (hX k) (fun a ↦
-      ∑ i, e i / (n k i * (p i : ℝ)) * (a i : ℝ)) |>.congr (ae_of_all _ fun ω ↦ by
-        simp [S, F, Finset.sum_apply])
+    have hS : MemLp S 2 P := by
+      have hsEq : S = fun ω ↦ ∑ i, e i / (n k i * (p i : ℝ)) * (X k i ω : ℝ) := by
+        funext ω; simp [S, F]
+      rw [hsEq]
+      exact memLp_counts (hX k) (fun a ↦ ∑ i, e i / (n k i * (p i : ℝ)) * (a i : ℝ))
     have hEq : L k = fun ω ↦ S ω - 1 := by
       funext ω
       dsimp only [L, logLinear, S, F, q]; rw [Finset.sum_apply, Fin.sum_univ_three]
       change _ = 1 / _ * _ + 1 / _ * _ + (-1) / _ * _ - 1
       field_simp [(hp 0).ne', (hp 1).ne', (hp 2).ne', Nat.cast_ne_zero.mpr (hn k 0).ne',
         Nat.cast_ne_zero.mpr (hn k 1).ne', Nat.cast_ne_zero.mpr (hn k 2).ne']
+      ring
     rw [hEq, variance_sub_const hS.aestronglyMeasurable, hvS]
   have hterm (k i) : Integrable (fun ω ↦ D k i ^ 2 * (q k i ω - p i) ^ 4) P :=
     (hX k i).integrable_comp (integrable_binomial (fun j ↦ D k i ^ 2 * ((j : ℝ) / n k i - p i) ^ 4))
@@ -410,7 +416,8 @@ theorem tendsto_logEstimate_variance_ratio {Ω : Type*} [MeasurableSpace Ω] (P 
     exact div_le_div_of_nonneg_left (by positivity) (hd k i) (hdV k i)
   have h := tendsto_variance_ratio_of_mean_square_remainder L R V hL hR hV hvar hsmall
   refine h.congr fun k ↦ ?_
-  have heq : L k + R k = fun ω ↦ Y k ω - m := by funext ω; change _ + (_ - _ - _) = _; ring
+  have heq : L k + R k = fun ω ↦ Y k ω - m := by
+    funext ω; simp only [Pi.add_apply, R]; ring
   rw [heq, variance_sub_const (hY k).aestronglyMeasurable]
 
 end StatisticalGenetics.Penetrance
