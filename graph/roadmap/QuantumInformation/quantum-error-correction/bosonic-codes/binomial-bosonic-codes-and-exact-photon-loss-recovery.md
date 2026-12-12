@@ -22,15 +22,13 @@ $$
 
 Hence $\mathcal{E}$ is exactly correctable on $\operatorname{span}\{|W_0\rangle, |W_1\rangle\}$ with maximum Fock occupation $(N+1)(S+1)$.
 
-## Proof sketch
+## Expansion
 
-Because $\sum_{p \text{ even}} \binom{N+1}{p} = \sum_{p \text{ odd}} \binom{N+1}{p} = 2^N$, both codewords have unit norm and disjoint Fock supports spaced by $S + 1 = L + G + 1$. Since any $E_a^\dagger E_b$ changes photon number by at most $L + G = S < S + 1$, every error product with nonzero net photon-number shift maps both $|W_0\rangle$ and $|W_1\rangle$ into orthogonal Fock sectors, annihilating both diagonal and off-diagonal matrix elements. When $E_a^\dagger E_b$ preserves photon number, it is a polynomial in $\hat{n}$ of degree at most $\max(L, G, 2D) = N$. The binomial identity $\sum_{p=0}^{N+1} (-1)^p \binom{N+1}{p} p^k = 0$ for all $0 \le k \le N$ (the $(N+1)$-st finite difference of any polynomial of degree at most $N$ vanishes) proves that $\langle W_0 | \hat{n}^k | W_0 \rangle - \langle W_1 | \hat{n}^k | W_1 \rangle = 0$ for every $0 \le k \le N$, establishing the Knill–Laflamme conditions identically.
-
-## Depends on
+Statement prerequisites:
 
 - [The Knill–Laflamme conditions](../knill-laflamme-conditions/is-correctable-iff-knill-laflamme.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [The Knill–Laflamme conditions](../knill-laflamme-conditions/is-correctable-iff-knill-laflamme.md)
 - [Orthonormality of harmonic oscillator eigenstates](../../../Physics/quantum-mechanics/harmonic-oscillator-eigenstates/eigenstates-orthonormal-of-one-dim.md)
