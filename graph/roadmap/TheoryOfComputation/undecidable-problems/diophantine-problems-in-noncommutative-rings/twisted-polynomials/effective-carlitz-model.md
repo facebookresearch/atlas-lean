@@ -6,6 +6,7 @@ In Eggink’s description of effectivity, equations defining the coordinatewise 
 
 ## Depends on
 
+- [Diophantine sets in an interpreted language](diophantine-sets-in-an-interpreted-language.md)
 - [The Carlitz module](carlitz-module.md)
 - [Diophantine maps](diophantine-maps.md)
 

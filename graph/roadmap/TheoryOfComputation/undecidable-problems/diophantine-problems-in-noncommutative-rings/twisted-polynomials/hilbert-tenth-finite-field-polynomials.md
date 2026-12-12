@@ -14,7 +14,7 @@ Denef’s positive-characteristic polynomial-ring theorem, cited as [4] in the p
 
 ## Expansion
 
-Separate the proof ingredients of the positive-characteristic polynomial-ring result used by Eggink. The proof of Theorem 6.1.7 invokes Denef [4] for this input.
+The proof prerequisite is Denef’s positive-characteristic theorem: for every commutative integral domain $R$ of characteristic $p>0$, no algorithm decides whether a finite system of equations in the language $\{0,1,T,+,\cdot\}$ has a solution in $R[T]$. The constant $T$ denotes the indeterminate; the statement above is the case $R=\mathbb F_q$. This prerequisite concerns systems of equations, not the [full existential theory of polynomial rings](../../../../NumberTheory/function-fields/undecidability-in-function-fields/polynomial-rings-are-existentially-undecidable.md).
 
 ## Sources
 

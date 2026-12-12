@@ -8,11 +8,11 @@ $$
 
 is $L_2$-Diophantine in $R_2^k$.
 
-Here a set is Diophantine in its interpreted language if an existentially quantified finite conjunction of basic formulas defines it. A basic formula applies a relation symbol, possibly equality, to terms of the language. In the ring languages used here the basic formulas are equalities of ring terms.
+For example, when $L_1$ and $L_2$ are ring languages with named constants, the Diophantine sets in the definition are given by [finite systems of ring equations](systems-of-ring-equations.md) with existentially quantified auxiliary variables.
 
 ## Depends on
 
-- [Finite systems of equations in a ring with named constants](systems-of-ring-equations.md)
+- [Diophantine sets in an interpreted language](diophantine-sets-in-an-interpreted-language.md)
 
 ## Proof depends on
 

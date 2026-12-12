@@ -13,6 +13,7 @@ Let $q$ be a power of a prime $p$ and let $K$ be a field containing $\mathbb F_q
 
 The polynomial case transfers Denef’s negative answer over $\mathbb F_q[T]$ to $K\{\tau\}$. The translation preserves simultaneous solvability, not just individual equations. Choosing $\gamma$ to be evaluation at zero leaves only $\tau$ to name besides the ring constants (Eggink, Remark 6.1.4).
 
+- [Diophantine sets in an interpreted language](diophantine-sets-in-an-interpreted-language.md)
 - [Finite systems of equations in a ring with named constants](systems-of-ring-equations.md)
 - [Diophantine maps](diophantine-maps.md)
 - [Transfer of Hilbert’s tenth problem along an effective Diophantine map](effective-diophantine-transfer.md)

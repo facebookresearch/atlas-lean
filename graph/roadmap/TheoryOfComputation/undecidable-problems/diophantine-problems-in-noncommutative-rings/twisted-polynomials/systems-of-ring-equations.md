@@ -6,6 +6,7 @@ Hilbert’s tenth problem in this language asks whether an algorithm can decide 
 
 ## Depends on
 
+- [Diophantine sets in an interpreted language](diophantine-sets-in-an-interpreted-language.md)
 - [Ring with identity](../../../../Algebra/rings-and-fields/ring-with-identity.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 

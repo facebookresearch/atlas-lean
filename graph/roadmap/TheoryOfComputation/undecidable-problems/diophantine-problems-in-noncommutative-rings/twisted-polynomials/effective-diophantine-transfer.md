@@ -8,6 +8,7 @@ In the description following Definition 5.0.3, effectivity is the additional con
 
 ## Depends on
 
+- [Diophantine sets in an interpreted language](diophantine-sets-in-an-interpreted-language.md)
 - [Diophantine maps](diophantine-maps.md)
 - [Finite systems of equations in a ring with named constants](systems-of-ring-equations.md)
 
