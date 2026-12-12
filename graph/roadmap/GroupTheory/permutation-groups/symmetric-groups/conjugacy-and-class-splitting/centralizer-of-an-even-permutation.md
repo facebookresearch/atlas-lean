@@ -6,14 +6,16 @@ $$
 |C_{A_n}(g)|=\tfrac12 |C_{S_n}(g)|.
 $$
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Alternating group on a finite set](../alternating-group.md)
 - [Symmetric group: the group of permutations of a set](../../../automorphisms/automorphism-groups/symmetric-group.md)
 - [Centralizer of a subset of a group](../../../conjugacy-classes/conjugation-and-the-class-equation/centralizer.md)
 - [Number of elements of a type, with ∞ for infinite types](../../../../SetTheory/finite-sets/group-order.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [The alternating group of a finite set with at least two elements has index two in the symmetric group](../order-of-alternating-group.md)
 
