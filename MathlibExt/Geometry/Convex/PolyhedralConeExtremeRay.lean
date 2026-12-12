@@ -8,25 +8,30 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Mathlib.Geometry.Convex.Cone.Face.Basic
 public import Mathlib.Basic.Real.Basic
+public import Mathlib.Geometry.Convex.Cone.Dual
+public import Mathlib.Geometry.Convex.Cone.Face.Basic
 public import Mathlib.LinearAlgebra.Matrix.Rank
+public import Mathlib.LinearAlgebra.Matrix.ToLin
 
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
-import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 
 /-!
 # Extreme rays of a polyhedral cone and the rank of their active constraints
 
-For a real matrix `A` with rows indexed by `ι` and columns by `D`, `polyhedralCone A` is the pointed
-cone `{x | 0 ≤ A x}` (componentwise). When `A` has rank `|D|`, so that the cone is pointed, a
-nonzero `r` in the cone spans an extreme ray exactly when the rows of `A` that vanish at `r` have
-rank `|D| - 1` (`hull_singleton_isFaceOf_polyhedralCone_iff_rank`).
+For a real matrix `A` with finitely many rows, indexed by `ι`, and columns indexed by `D`, the
+polyhedral cone `P(A) = {x | 0 ≤ A x}` (componentwise) is Mathlib's dual cone
+`PointedCone.dual (dotProductBilin ℝ ℝ) (Set.range A)` of the rows of `A`. It is pointed (contains
+no line) when `A` has rank `|D|`. In that case a nonzero `r` in the cone spans an extreme ray
+exactly when the rows of `A` that vanish at `r` have rank `|D| - 1`
+(`hull_singleton_isFaceOf_dual_range_iff_rank`).
 
 Source: J. Gagneur and S. Klamt, "Computation of elementary modes: a unifying framework and the
 new binary approach", BMC Bioinformatics 5 (2004), 175, Results, Eq. (4) (the cone `P(A)` and
-pointedness by `rank A = d`) and "The binary approach", Lemma 2,
+pointedness by `rank A = d`) and "The binary approach", Lemma 2, which states it as a well-known
+lemma, citing for example K. Fukuda and A. Prodon, "Double description method revisited",
+Combinatorics and Computer Science, Lecture Notes in Computer Science 1120 (1996), 91–111,
 https://doi.org/10.1186/1471-2105-5-175.
 -/
 
@@ -36,31 +41,13 @@ namespace MetaMathlibExt
 
 open Matrix Module
 
-/-- **Polyhedral cone of a matrix.** For a real matrix `A` with rows indexed by `ι` and columns by
-`D`, the pointed cone `P(A) = {x ∈ ℝ^D | 0 ≤ (A x)ᵢ for every row i}`. As a set it is the cone
-`{x | -A x ≤ 0}` that `MathlibExt.Combinatorics.HPolyhedronRecessionConeWanted.polyhedralCone`
-gives for `-A` when `ι` and `D` are `Fin m` and `Fin n`; here it is a `PointedCone`, so that its
-faces are defined.
-
-Source: J. Gagneur and S. Klamt, "Computation of elementary modes: a unifying framework and the
-new binary approach", BMC Bioinformatics 5 (2004), 175, Results, Eq. (4),
-https://doi.org/10.1186/1471-2105-5-175. -/
-def polyhedralCone {ι D : Type*} [Fintype D] (A : Matrix ι D ℝ) : PointedCone ℝ (D → ℝ) where
-  carrier := {x | ∀ i, 0 ≤ (A *ᵥ x) i}
-  zero_mem' := by simp
-  add_mem' := by
-    intro x y hx hy i
-    simpa [Matrix.mulVec_add] using add_nonneg (hx i) (hy i)
-  smul_mem' := by
-    rintro ⟨a, ha⟩ x hx i
-    change 0 ≤ (A *ᵥ (a • x)) i
-    simpa [Matrix.mulVec_smul] using mul_nonneg ha (hx i)
-
 variable {ι D : Type*} [Fintype D]
 
-private theorem mem_polyhedralCone {A : Matrix ι D ℝ} {x : D → ℝ} :
-    x ∈ polyhedralCone A ↔ ∀ i, 0 ≤ (A *ᵥ x) i :=
-  Iff.rfl
+/-- A vector lies in the dual cone of the rows of `A` iff `A x` is componentwise nonnegative. -/
+private theorem mem_dual_range {A : Matrix ι D ℝ} {x : D → ℝ} :
+    x ∈ PointedCone.dual (dotProductBilin ℝ ℝ) (Set.range A) ↔ ∀ i, 0 ≤ (A *ᵥ x) i := by
+  change (∀ ⦃y⦄, y ∈ Set.range A → 0 ≤ dotProductBilin ℝ ℝ y x) ↔ ∀ i, 0 ≤ (A *ᵥ x) i
+  exact ⟨fun h i => h ⟨i, rfl⟩, fun h y ⟨i, hi⟩ => hi ▸ h i⟩
 
 /-- The rows of `A` indexed by `Z`, applied to `x`, are the corresponding entries of `A x`. -/
 private theorem submatrix_mulVec_apply (A : Matrix ι D ℝ) (p : ι → Prop) (x : D → ℝ)
@@ -73,19 +60,24 @@ private theorem rank_add_finrank_ker {κ : Type*} (B : Matrix κ D ℝ) :
   rw [Matrix.rank, LinearMap.finrank_range_add_finrank_ker, Module.finrank_fintype_fun_eq_card]
 
 /-- **Rank criterion for extreme rays of a pointed polyhedral cone.** Let `A` be a real matrix with
-rows indexed by `ι` and columns by `D`, of rank `|D|`, so that the polyhedral cone
-`P(A) = {x | 0 ≤ A x}` is pointed. Let `r ≠ 0` lie in `P(A)` and let `A_{Z(r)}` be the submatrix of
+finitely many rows, indexed by `ι`, and columns indexed by `D`, and let
+`P(A) = {x | 0 ≤ (A x)ᵢ for every row i}`, the dual cone
+`PointedCone.dual (dotProductBilin ℝ ℝ) (Set.range A)` of the rows of `A`. Suppose `A` has rank
+`|D|`, so that `P(A)` is pointed. Let `r ≠ 0` lie in `P(A)` and let `A_{Z(r)}` be the submatrix of
 the rows of `A` that are active at `r`, those with `(A r)ᵢ = 0`. Then the ray of `r` (its
 nonnegative multiples) is a face of `P(A)`, that is, `r` spans an extreme ray of `P(A)`, if and only
 if `A_{Z(r)}` has rank `|D| - 1`.
 
 Source: J. Gagneur and S. Klamt, "Computation of elementary modes: a unifying framework and the
 new binary approach", BMC Bioinformatics 5 (2004), 175, Results, "The binary approach", Lemma 2,
-which takes the zero-set characterization of Definition 1 as its notion of extreme ray,
+which takes the zero-set characterization of Definition 1 as its notion of extreme ray and states
+the lemma as well known, citing for example K. Fukuda and A. Prodon, "Double description method
+revisited", Lecture Notes in Computer Science 1120 (1996), 91–111,
 https://doi.org/10.1186/1471-2105-5-175; derived here: the proof, for extreme rays as faces. -/
-theorem hull_singleton_isFaceOf_polyhedralCone_iff_rank [Finite ι] (A : Matrix ι D ℝ)
-    (hA : A.rank = Fintype.card D) {r : D → ℝ} (hr : r ∈ polyhedralCone A) (hr0 : r ≠ 0) :
-    (PointedCone.hull ℝ {r}).IsFaceOf (polyhedralCone A) ↔
+theorem hull_singleton_isFaceOf_dual_range_iff_rank [Finite ι] (A : Matrix ι D ℝ)
+    (hA : A.rank = Fintype.card D) {r : D → ℝ}
+    (hr : r ∈ PointedCone.dual (dotProductBilin ℝ ℝ) (Set.range A)) (hr0 : r ≠ 0) :
+    (PointedCone.hull ℝ {r}).IsFaceOf (PointedCone.dual (dotProductBilin ℝ ℝ) (Set.range A)) ↔
       (A.submatrix (Subtype.val : {i // (A *ᵥ r) i = 0} → ι) id).rank =
         Fintype.card D - 1 := by
   set AZ := A.submatrix (Subtype.val : {i // (A *ᵥ r) i = 0} → ι) id with hAZ
@@ -101,6 +93,7 @@ theorem hull_singleton_isFaceOf_polyhedralCone_iff_rank [Finite ι] (A : Matrix 
       funext i
       rw [submatrix_mulVec_apply]
       exact h i i.2
+  have hr' := mem_dual_range.mp hr
   have hrK : r ∈ K := (hmemK r).2 fun _ hi => hi
   have hspan_le : Submodule.span ℝ {r} ≤ K := (Submodule.span_singleton_le_iff_mem _ _).2 hrK
   have hspan : finrank ℝ (Submodule.span ℝ {r}) = 1 := finrank_span_singleton hr0
@@ -122,7 +115,7 @@ theorem hull_singleton_isFaceOf_polyhedralCone_iff_rank [Finite ι] (A : Matrix 
         by_cases hi : (A *ᵥ r) i = 0
         · simp [c, hi]
         · simp only [c, hi, ite_false]
-          exact div_nonneg (abs_nonneg _) (hr i)
+          exact div_nonneg (abs_nonneg _) (hr' i)
       set S := ∑ i, c i with hS
       have hS0 : 0 ≤ S := Finset.sum_nonneg fun i _ => hc i
       set ε : ℝ := 1 / (1 + S) with hε
@@ -132,19 +125,19 @@ theorem hull_singleton_isFaceOf_polyhedralCone_iff_rank [Finite ι] (A : Matrix 
         intro i
         by_cases hi : (A *ᵥ r) i = 0
         · rw [hz' i hi, abs_zero, mul_zero]
-          exact hr i
-        · have hpos : 0 < (A *ᵥ r) i := lt_of_le_of_ne (hr i) (Ne.symm hi)
+          exact hr' i
+        · have hpos : 0 < (A *ᵥ r) i := lt_of_le_of_ne (hr' i) (Ne.symm hi)
           have hci : c i ≤ S := Finset.single_le_sum (fun j _ => hc j) (Finset.mem_univ i)
           simp only [c, hi, ite_false] at hci
           have h1 : |(A *ᵥ z) i| ≤ S * (A *ᵥ r) i := (div_le_iff₀ hpos).mp hci
           rw [hε, one_div, inv_mul_eq_div, div_le_iff₀ h1S]
           nlinarith
-      have hplus : r + ε • z ∈ polyhedralCone A := by
-        intro i
+      have hplus : r + ε • z ∈ PointedCone.dual (dotProductBilin ℝ ℝ) (Set.range A) := by
+        refine mem_dual_range.mpr fun i => ?_
         rw [Matrix.mulVec_add, Matrix.mulVec_smul, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
         nlinarith [neg_abs_le ((A *ᵥ z) i), key i]
-      have hminus : r - ε • z ∈ polyhedralCone A := by
-        intro i
+      have hminus : r - ε • z ∈ PointedCone.dual (dotProductBilin ℝ ℝ) (Set.range A) := by
+        refine mem_dual_range.mpr fun i => ?_
         rw [Matrix.mulVec_sub, Matrix.mulVec_smul, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
         nlinarith [le_abs_self ((A *ᵥ z) i), key i]
       have hsum : (r + ε • z) + (r - ε • z) ∈ PointedCone.hull ℝ {r} :=
@@ -177,7 +170,7 @@ theorem hull_singleton_isFaceOf_polyhedralCone_iff_rank [Finite ι] (A : Matrix 
     refine PointedCone.IsFaceOf.of_mem_of_add_mem_left ?_ ?_
     · intro x hx
       obtain ⟨a, ha, rfl⟩ := PointedCone.mem_hull_singleton.mp hx
-      exact (polyhedralCone A).smul_mem ha hr
+      exact (PointedCone.dual (dotProductBilin ℝ ℝ) (Set.range A)).smul_mem ha hr
     · intro x y hx hy hxy
       obtain ⟨t, _, htr⟩ := PointedCone.mem_hull_singleton.mp hxy
       have hxK : x ∈ K := by
@@ -186,7 +179,7 @@ theorem hull_singleton_isFaceOf_polyhedralCone_iff_rank [Finite ι] (A : Matrix 
           rw [← Pi.add_apply, ← Matrix.mulVec_add, ← htr, Matrix.mulVec_smul, Pi.smul_apply,
             smul_eq_mul]
         rw [hi, mul_zero] at hsum
-        linarith [mem_polyhedralCone.mp hx i, mem_polyhedralCone.mp hy i]
+        linarith [mem_dual_range.mp hx i, mem_dual_range.mp hy i]
       rw [← hKeq] at hxK
       obtain ⟨s, rfl⟩ := Submodule.mem_span_singleton.mp hxK
       rcases le_or_gt 0 s with hs | hs
@@ -195,9 +188,9 @@ theorem hull_singleton_isFaceOf_polyhedralCone_iff_rank [Finite ι] (A : Matrix 
         apply hr0
         apply hinj
         funext i
-        have h1 := mem_polyhedralCone.mp hx i
+        have h1 := mem_dual_range.mp hx i
         rw [Matrix.mulVec_smul, Pi.smul_apply, smul_eq_mul] at h1
-        have h2 := mem_polyhedralCone.mp hr i
+        have h2 := hr' i
         have h3 : (A *ᵥ r) i ≤ 0 := by nlinarith
         exact le_antisymm h3 h2
 
