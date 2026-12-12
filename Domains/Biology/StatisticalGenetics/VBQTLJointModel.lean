@@ -16,6 +16,7 @@ public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
 public import Mathlib.InformationTheory.KullbackLeibler.Basic
 
 import Domains.Biology.CancerGenomics.DriftDivisionThreshold
+import MathlibExt.MeasureTheory.Measure.InfinitePiMeasurable
 
 /-!
 # The VBQTL joint expression model
@@ -166,19 +167,6 @@ section Construction
 
 variable {G J N C K : ℕ}
 
-/- A family of finite products of probability laws, each measurable in the parameter, is
-measurable in the parameter. -/
-private theorem measurable_measure_pi {α ι : Type*} [MeasurableSpace α] [Fintype ι]
-    {X : ι → Type*} [∀ i, MeasurableSpace (X i)] (μ : (i : ι) → α → Measure (X i))
-    [∀ i a, IsProbabilityMeasure (μ i a)] (hμ : ∀ i, Measurable (μ i)) :
-    Measurable fun a => Measure.pi fun i => μ i a := by
-  refine Measurable.measure_of_isPiSystem_of_isProbabilityMeasure generateFrom_pi.symm
-    isPiSystem_pi ?_
-  rintro _ ⟨t, ht, rfl⟩
-  simp_rw [Measure.pi_pi]
-  exact Finset.measurable_prod _ fun i _ =>
-    (Measure.measurable_coe (ht i (Set.mem_univ i))).comp (hμ i)
-
 private instance (m t : ℝ) : IsProbabilityMeasure (precisionNormal m t) := by
   unfold precisionNormal
   infer_instance
@@ -209,8 +197,10 @@ private theorem measurable_predictor (s : Fin N × Fin J → ℝ) (f : Fin C × 
 private noncomputable def knownWeightKernel (G J N C K : ℕ) :
     Kernel (Roots G J N C K) (Fin G × Fin C → ℝ) where
   toFun r := Measure.pi fun gc : Fin G × Fin C => precisionNormal 0 (r.1.2.1 gc.2)
-  measurable' :=
-    measurable_measure_pi _ fun _ => measurable_precisionNormal measurable_const (by fun_prop)
+  measurable' := by
+    simp_rw [← Measure.infinitePi_eq_pi]
+    exact Measure.measurable_infinitePi fun _ =>
+      measurable_precisionNormal measurable_const (by fun_prop)
 
 private instance : IsMarkovKernel (knownWeightKernel G J N C K) :=
   ⟨fun _ => inferInstanceAs (IsProbabilityMeasure (Measure.pi _))⟩
@@ -219,8 +209,10 @@ private instance : IsMarkovKernel (knownWeightKernel G J N C K) :=
 private noncomputable def hiddenLoadingKernel (G J N C K : ℕ) :
     Kernel (Roots G J N C K) (Fin G × Fin K → ℝ) where
   toFun r := Measure.pi fun gk : Fin G × Fin K => precisionNormal 0 (r.1.2.2 gk.2)
-  measurable' :=
-    measurable_measure_pi _ fun _ => measurable_precisionNormal measurable_const (by fun_prop)
+  measurable' := by
+    simp_rw [← Measure.infinitePi_eq_pi]
+    exact Measure.measurable_infinitePi fun _ =>
+      measurable_precisionNormal measurable_const (by fun_prop)
 
 private instance : IsMarkovKernel (hiddenLoadingKernel G J N C K) :=
   ⟨fun _ => inferInstanceAs (IsProbabilityMeasure (Measure.pi _))⟩
@@ -243,8 +235,9 @@ private theorem loadingKernel_apply (r : Roots G J N C K) :
 private noncomputable def componentKernel (s : Fin N × Fin J → ℝ) (f : Fin C × Fin J → ℝ) :
     Kernel (Roots G J N C K × Loadings G C K) (Fin 3 → Expression G J) where
   toFun p := componentLaw G J N C K s f p.1 p.2
-  measurable' :=
-    measurable_measure_pi _ fun i => measurable_measure_pi _ fun gj =>
+  measurable' := by
+    simp_rw [componentLaw, ← Measure.infinitePi_eq_pi]
+    exact Measure.measurable_infinitePi fun i => Measure.measurable_infinitePi fun gj =>
       measurable_precisionNormal (measurable_predictor s f i gj) (by fun_prop)
 
 private instance (s : Fin N × Fin J → ℝ) (f : Fin C × Fin J → ℝ) :
@@ -255,8 +248,11 @@ private instance (s : Fin N × Fin J → ℝ) (f : Fin C × Fin J → ℝ) :
 private noncomputable def observationKernel (G J N C K : ℕ) :
     Kernel (Latent G J N C K) (Expression G J) where
   toFun := observationLaw G J N C K
-  measurable' :=
-    measurable_measure_pi _ fun _ => measurable_precisionNormal (by fun_prop) (by fun_prop)
+  measurable' := by
+    unfold observationLaw
+    simp_rw [← Measure.infinitePi_eq_pi]
+    exact Measure.measurable_infinitePi fun _ =>
+      measurable_precisionNormal (by fun_prop) (by fun_prop)
 
 private instance : IsMarkovKernel (observationKernel G J N C K) :=
   ⟨fun _ => inferInstanceAs (IsProbabilityMeasure (Measure.pi _))⟩
@@ -302,12 +298,6 @@ private theorem ae_pos_pi_gammaMeasure {ι : Type*} [Fintype ι] {a b : ℝ} (ha
   exact QuasiMeasurePreserving.ae
     (measurePreserving_eval (μ := fun _ : ι => gammaMeasure a b) i).quasiMeasurePreserving
     (ae_pos_gammaMeasure a b)
-
-end Construction
-
-section Construction
-
-variable {G J N C K : ℕ}
 
 /- The marginals of the joint law of the prior blocks, the loadings, the components and the
 observed expression. -/
