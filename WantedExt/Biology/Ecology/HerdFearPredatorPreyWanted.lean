@@ -197,11 +197,12 @@ with positive `a, b, c, d, e`, fear level `k ≥ 0` and exponents `p, m ∈ (0, 
 4. **Boundedness.** Every solution from positive initial densities is bounded, and the solutions
    are dissipative: there is a bound, depending on the parameters and the fear level alone, that
    every solution respects from some time on.
-5. **Saddle-node bifurcation in the fear level.** Along a branch of coexistence equilibria
-   continuous at a fear level `k_s` where the two nullclines are tangent (the Jacobian matrix has
-   determinant `0`) and the trace is negative, with Sotomayor's two nondegeneracy conditions,
-   two coexistence equilibria near the branch point collide and disappear as `k` crosses `k_s`:
-   on one side there is no coexistence equilibrium near it, on the other exactly two.
+5. **Saddle-node bifurcation in the fear level.** At a coexistence equilibrium of a fear level
+   `k_s` where the two nullclines are tangent (the Jacobian matrix has determinant `0`) and the
+   trace is negative, with Sotomayor's two nondegeneracy conditions, two coexistence equilibria
+   near it collide and disappear as `k` crosses `k_s`: on one side there is no coexistence
+   equilibrium near it, on the other exactly two. The equilibrium is taken at `k_s` alone, since
+   no branch of equilibria continuous at `k_s` reaches both sides of it.
 6. **Fear-driven finite-time extinction.** There are parameters, a fear level `k > 0` and an
    initial state from which, at fear level `0`, every solution converges to a locally
    asymptotically stable coexistence equilibrium, while at fear level `k` some solution from that
@@ -269,23 +270,21 @@ public theorem_wanted equilibria_hopf_and_fear_extinction :
       ∀ u v : ℝ → ℝ, P.IsSolution k u v → 0 < u 0 → 0 < v 0 →
         (∃ C : ℝ, ∀ t ≥ (0 : ℝ), u t ≤ C ∧ v t ≤ C) ∧
           ∃ T : ℝ, ∀ t ≥ T, u t ≤ M ∧ v t ≤ M) ∧
-    (∀ (P : Params) (u v : ℝ → ℝ) (ks : ℝ), 0 < ks →
-      (∀ᶠ k in 𝓝 ks, P.IsCoexistenceEquilibrium k (u k) (v k)) →
-      ContinuousAt u ks → ContinuousAt v ks →
-      (P.jacobian ks (u ks) (v ks)).det = 0 →
-      (P.jacobian ks (u ks) (v ks)).trace < 0 →
+    (∀ (P : Params) (ks us vs : ℝ), 0 < ks → P.IsCoexistenceEquilibrium ks us vs →
+      (P.jacobian ks us vs).det = 0 →
+      (P.jacobian ks us vs).trace < 0 →
       ∀ w z : Fin 2 → ℝ, w ≠ 0 → z ≠ 0 →
-        P.jacobian ks (u ks) (v ks) *ᵥ w = 0 → z ᵥ* P.jacobian ks (u ks) (v ks) = 0 →
-        z ⬝ᵥ deriv (fun k => P.field k ![u ks, v ks]) ks ≠ 0 →
-        z ⬝ᵥ fderiv ℝ (fderiv ℝ (P.field ks)) ![u ks, v ks] w w ≠ 0 →
+        P.jacobian ks us vs *ᵥ w = 0 → z ᵥ* P.jacobian ks us vs = 0 →
+        z ⬝ᵥ deriv (fun k => P.field k ![us, vs]) ks ≠ 0 →
+        z ⬝ᵥ fderiv ℝ (fderiv ℝ (P.field ks)) ![us, vs] w w ≠ 0 →
         ∃ ε > (0 : ℝ), ∃ σ : ℝ, (σ = 1 ∨ σ = -1) ∧ ∃ r > (0 : ℝ),
           (∀ k, 0 < σ * (k - ks) → σ * (k - ks) < ε →
-            ∀ x y : ℝ, dist (x, y) (u ks, v ks) < r → ¬ P.IsCoexistenceEquilibrium k x y) ∧
+            ∀ x y : ℝ, dist (x, y) (us, vs) < r → ¬ P.IsCoexistenceEquilibrium k x y) ∧
           ∀ k, 0 < σ * (ks - k) → σ * (ks - k) < ε →
             ∃ x₁ y₁ x₂ y₂ : ℝ, (x₁, y₁) ≠ (x₂, y₂) ∧
               P.IsCoexistenceEquilibrium k x₁ y₁ ∧ P.IsCoexistenceEquilibrium k x₂ y₂ ∧
-              dist (x₁, y₁) (u ks, v ks) < r ∧ dist (x₂, y₂) (u ks, v ks) < r ∧
-              ∀ x y : ℝ, P.IsCoexistenceEquilibrium k x y → dist (x, y) (u ks, v ks) < r →
+              dist (x₁, y₁) (us, vs) < r ∧ dist (x₂, y₂) (us, vs) < r ∧
+              ∀ x y : ℝ, P.IsCoexistenceEquilibrium k x y → dist (x, y) (us, vs) < r →
                 (x, y) = (x₁, y₁) ∨ (x, y) = (x₂, y₂)) ∧
     (∃ (P : Params) (k u₀ v₀ ustar vstar : ℝ), 0 < k ∧ 0 < u₀ ∧ 0 < v₀ ∧
       P.IsCoexistenceEquilibrium 0 ustar vstar ∧
