@@ -170,7 +170,8 @@ derivative of `x` is assumed. At order one this is the ordinary chain rule.
 
 Sources: Boukhouima, Hattaf, Lotfi, Mahrouf, Torres and Yousfi, *Lyapunov functions for
 fractional-order systems in biology*, Lemma 2.1, equation (8),
-https://doi.org/10.1016/j.chaos.2020.110224; the integrability condition is explicit here. -/
+https://doi.org/10.1016/j.chaos.2020.110224. The paper assumes `g` is differentiable; here
+continuity suffices. The input Caputo integral is required to exist as a Lebesgue integral. -/
 theorem HasCaputoDerivAt.volterra {g x : ℝ → ℝ} {u t v b : ℝ} (hx : HasCaputoDerivAt u x v t)
     (hb : 0 < b) (hg : ContinuousOn g (Ioi 0)) (hp : ∀ s ∈ Ioi 0, 0 < g s)
     (hm : StrictMonoOn g (Ioi 0)) (hc : ContinuousOn x (Icc 0 t))
@@ -249,7 +250,8 @@ along `x` exists and `q ≤ (1 - g(b)/g(x(t))) v`. At the initial instant of a f
 both derivatives vanish; at order one the chain rule gives equality.
 
 Sources: Boukhouima et al., Lemma 2.1, equation (8), https://doi.org/10.1016/j.chaos.2020.110224,
-with existence of the input Caputo integral made explicit. -/
+with existence of the input Lebesgue integral made explicit. The paper assumes `g` is
+differentiable; here continuity suffices alongside positivity and strict increase. -/
 theorem HasCaputoDerivFromAt.volterra {g x : ℝ → ℝ} {u a t v b : ℝ}
     (hx : HasCaputoDerivFromAt u a x v t) (hb : 0 < b) (hg : ContinuousOn g (Ioi 0))
     (hp : ∀ s ∈ Ioi 0, 0 < g s) (hm : StrictMonoOn g (Ioi 0))
