@@ -495,6 +495,29 @@ private theorem aestronglyMeasurable_lifetimeOutput {j : Fin τ}
       filter_upwards [hfin] with ω hω
       exact (summable_of_absTotal_lt_top hω).hasSum.tendsto_sum_nat)
 
+-- The partial sums of the collected rewards converge almost surely to the lifetime output, and an
+-- integrable function with finite moments of every order dominates all of them.
+theorem exists_dominating_partialSum_collectedReward
+    (hprocess : IsRewardProcess (Matrix.fromBlocks U 0 M 1) q μ)
+    (hP : Matrix.fromBlocks U 0 M 1 ∈ Matrix.colStochastic ℝ (Fin τ ⊕ Fin α))
+    (hU : spectralRadius ℂ (U.map Complex.ofReal) < 1) (j : Fin τ) :
+    ∃ D : RewardPath τ α → ℝ, (∀ k : ℕ, Integrable (fun ω => D ω ^ k) (μ j)) ∧
+      ∀ᵐ ω ∂μ j, (∀ n, ‖∑ t ∈ Finset.range n, collectedReward ω t‖ ≤ D ω) ∧
+        Tendsto (fun n => ∑ t ∈ Finset.range n, collectedReward ω t) atTop
+          (𝓝 (lifetimeOutput ω)) := by
+  have hU' : spectralRadius ℂ (U.map (algebraMap ℝ ℂ)) < 1 := by
+    simpa only [Complex.coe_algebraMap] using hU
+  have hΛ : ∀ k, ∫⁻ ω, absTotal ω ^ k ∂μ j < ∞ := by
+    intro k
+    obtain ⟨C, hC, hCk⟩ := absMoment_bound hprocess hP hU' k
+    exact (lintegral_absTotal_pow_le hprocess j k fun n => hCk k le_rfl n (Sum.inl j)).trans_lt
+      hC.lt_top
+  have hae : ∀ᵐ ω ∂μ j, absTotal ω < ∞ :=
+    ae_lt_top measurable_absTotal (by simpa using (hΛ 1).ne)
+  refine ⟨fun ω => (absTotal ω).toReal, fun k => integrable_absTotal_pow (hΛ k), ?_⟩
+  filter_upwards [hae] with ω hω
+  exact ⟨norm_partialSum_le hω, (summable_of_absTotal_lt_top hω).hasSum.tendsto_sum_nat⟩
+
 private theorem fromBlocks_pow (n : ℕ) : ∃ X : Matrix (Fin α) (Fin τ) ℝ,
     PB U M ^ n = Matrix.fromBlocks (U ^ n) 0 X 1 := by
   induction n with
