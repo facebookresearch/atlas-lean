@@ -18,7 +18,7 @@ $$\frac{C_2}{C_1} = \rho_b\,\frac{h_2}{h_1} \times \frac{\sum_{k=1}^{M_T}\sqrt{\
 
 ## Remarks
 
-The source's claims beyond the statement above. Wang et al., main text, section "Expected relative accuracy of PGS in ancestry divergent populations", Eq. (1): the ratio "allows us to derive the approximate closed-form formula shown below in Eq. (1)":
+The source's claims beyond the statement above. Wang et al., main text, section "Expected relative accuracy of PGS in ancestry divergent populations", Eq. (1): "focusing on the ratio $R_2^2/R_1^2$ overcomes this limitation and therefore allows us to derive the approximate closed-form formula shown below in Eq. (1)":
 
 $$R_2^2/R_1^2 \approx \frac{\rho_b^2 h_2^2}{h_1^2} \times \left(\frac{\sum_{k=1}^{M_T}\sqrt{\dfrac{p_{k,2}(1-p_{k,2})}{p_{k,1}(1-p_{k,1})}}\,\Bigl[\sum_{j=1}^{M_C} r_{jk,1} r_{jk,2}\Bigr]}{\sum_{k=1}^{M_T}\sum_{j=1}^{M_C} r_{jk,1}^2}\right)^2 \times \frac{\operatorname{var}(\mathrm{PGS}_1)}{\operatorname{var}(\mathrm{PGS}_2)}$$
 
@@ -28,7 +28,7 @@ $$\frac{\operatorname{cov}(y_2, \hat y_2)}{\operatorname{cov}(y_1, \hat y_1)} \a
 
 ## Proof sketch
 
-Write $R_l^2 = \operatorname{cov}(\mathrm{PGS}_l, y_l)^2 / (\operatorname{var}(\mathrm{PGS}_l)\operatorname{var}(y_l))$. The PGS weights are the same in both populations. Taking expectations over the independent normal effects, the covariance of the score with the genetic value is a sum over PGS-SNPs of the estimated weight times the causal effects tagged through LD. On the standardized scale, moving from population $1$ to population $2$ rescales each SNP by the ratio of genotype standard deviations, which is the square-root MAF factor, and replaces the tagging $\sum_j r_{jk,1}^2$ by $\sum_j r_{jk,1}r_{jk,2}$. Correlated rather than identical causal effects contribute $\rho_b$, and normalizing by the trait variance contributes $h_2^2/h_1^2$. Squaring the covariance ratio and dividing by the PGS variance ratio gives the formula. With identical populations every factor is $1$.
+Write $R_l^2 = \operatorname{cov}(\mathrm{PGS}_l, y_l)^2 / (\operatorname{var}(\mathrm{PGS}_l)\operatorname{var}(y_l))$. Item 1 is the definition of $R_l^2$ with unit trait variances. The PGS weights are the same in both populations. Taking expectations over the independent normal effects, the covariance of the score with the genetic value is a sum over PGS-SNPs of the estimated weight times the causal effects tagged through LD. On the standardized scale, moving from population $1$ to population $2$ rescales each SNP by the ratio of genotype standard deviations, which is the square-root MAF factor, and replaces the tagging $\sum_j r_{jk,1}^2$ by $\sum_j r_{jk,1}r_{jk,2}$. Correlated rather than identical causal effects contribute $\rho_b$, and the heritabilities contribute $h_2/h_1$ through the effect covariances $\mathbb{E}[\beta_{j,1}\beta_{j,l}]$. With identical populations every factor is $1$.
 
 ## Sources
 

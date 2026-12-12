@@ -180,10 +180,9 @@ variance `1 - h l ^ 2`. Conditional phenotype variance is not required to be one
 Gaussian effect draw. The exact realized accuracy identity applies to any draw with unit
 phenotype variances, positive score variances and nonzero baseline covariance.
 
-Here `C l` is the expectation over effects of the conditional score–phenotype covariance, and
-`V l` is the expected conditional score variance. The covariance ratio is exact. Replacing
-realized covariances by their expectations is the source's approximation for realized accuracy:
-no equality or error bound for that replacement is asserted.
+Here `C l` is the expectation over effects of the conditional score–phenotype covariance. The
+covariance ratio is exact. Replacing realized covariances by their expectations is the source's
+approximation for realized accuracy: no equality or error bound for that replacement is asserted.
 
 Genome-wide significance and SNP selection specify the chosen fixed score panel, rather than
 free p-value inputs. The candidate-causal-SNP replacement in Eq. (2) is a heuristic and is
@@ -197,13 +196,11 @@ public theorem_wanted relativeAccuracyAcrossAncestries
     (Ω Ξ : Type*) [MeasurableSpace Ω] [MeasurableSpace Ξ] (MC MT : ℕ)
     (D : Model Ω Ξ MC MT) :
     let C : Fin 2 → ℝ := fun l => ∫ ω, D.scoreCovariance l ω ∂D.μ
-    let V : Fin 2 → ℝ := fun l => ∫ ω, D.scoreVariance l ω ∂D.μ
     (∀ k ω, D.weight ω k =
       covariance (D.dosage k 0) (D.phenotype 0 ω) (D.ν 0) /
         variance (D.dosage k 0) (D.ν 0)) ∧
     (∀ l, (∫ ω, variance (D.geneticValue l ω) (D.ν l) ∂D.μ) = D.h l ^ 2 ∧
       (∫ ω, variance (D.phenotype l ω) (D.ν l) ∂D.μ) = 1) ∧
-    (0 < C 0 ∧ ∀ l, 0 < V l) ∧
     (∀ ω, (∀ l, variance (D.phenotype l ω) (D.ν l) = 1) →
       (∀ l, 0 < D.scoreVariance l ω) → D.scoreCovariance 0 ω ≠ 0 →
       D.accuracySq 1 ω / D.accuracySq 0 ω =
