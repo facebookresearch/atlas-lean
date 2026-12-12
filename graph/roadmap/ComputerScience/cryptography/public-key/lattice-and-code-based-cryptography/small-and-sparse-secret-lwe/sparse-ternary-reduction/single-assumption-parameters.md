@@ -6,7 +6,7 @@ $$
 (\ell,n-1,m,\sigma)\qquad\text{and}\qquad(\ell+1,n+1,m,2\sigma).
 $$
 
-A complete expansion should account for the sample count as well as the dimension, width and number of columns in each transition. With security parameter $\lambda$, track the stated one-column advantage $\epsilon$, time $T+\operatorname{poly}(n,m,q,\lambda)$, and the target time $T$ and advantage $2m\epsilon+\operatorname{negl}(\lambda)$ for $m$ samples in dimension $n$ with a uniform weight-$k$ ternary secret and width $2\sigma\sqrt{k+1}$.
+A complete expansion must account for both sample counts as well as the change in dimension and width. The column hybrid accounts for the factor $m$ in the advantage, at fixed sample count. Theorem 5 also uses two statistical comparisons for the same randomized map: uniform input gives the sparse-secret law up to negligible distance, and the matrix-input comparison must relate the map's other output to the second matrix-secret label law. Track both comparisons when passing from the starting advantage $\epsilon$ at time $T+\operatorname{poly}(n,m,q,\lambda)$ to the target advantage $2m\epsilon+\operatorname{negl}(\lambda)$ at time $T$. The target has $m$ samples in dimension $n$, a uniform weight-$k$ ternary secret and width $2\sigma\sqrt{k+1}$.
 
 ## Depends on
 
@@ -19,6 +19,8 @@ A complete expansion should account for the sample count as well as the dimensio
 
 - [From vector-secret to matrix-secret decision LWE](column-hybrid.md)
 - [Convolution of independent integer Gaussians along a primitive vector](gaussian-convolution.md)
+- [Uniform input to the sparse-secret LWE map](uniform-input.md)
+- [The matrix-input comparison in sparse-secret LWE](matrix-input-comparison.md)
 
 ## Sources
 
