@@ -11,6 +11,7 @@ For example, let the $n$th block be multiplication by $1/n$ on $\mathbb C$, for 
 - [Direct sum of zero operators is zero](prod-map-zero.md)
 - [Scalar multiplication of a direct sum operator](prod-map-smul.md)
 - [Operator norm of a direct sum is the maximum of the norms](norm-prod-map.md)
+- [Closedness and operator norm of a countable orthogonal sum](closed-graphs-and-the-norm-of-a-countable-orthogonal-sum.md)
 - [Kernel of a direct sum operator](ker-prod-map.md)
 - [Range of a direct sum operator](range-prod-map.md)
 - [Invertibility of a direct sum operator](is-unit-prod-map-iff.md)
