@@ -16663,6 +16663,7 @@
   "MathlibExt/Combinatorics/Additive/SidonIdealNotSidonBlockSubsetIUnionIsSidon": {"to": "Combinatorics/additive-combinatorics/sidon-sets-difference-sets", "title": "Sidon ideal"},
   "MathlibExt/Combinatorics/Additive/SidonIdealSidonIdealIsFSigma": {"to": "Combinatorics/additive-combinatorics/sidon-sets-difference-sets", "title": "Sidon ideal"},
   "MathlibExt/Combinatorics/Additive/SidonSubsetCount": {"to": "Combinatorics/additive-combinatorics/sidon-sets-difference-sets", "title": "Number of Sidon sets"},
+  "MathlibExt/Combinatorics/Additive/SidonGreedyDensity": {"to": "Combinatorics/additive-combinatorics/sidon-sets-difference-sets", "title": "Sidon ideal"},
   "MathlibExt/Combinatorics/Additive/SidonSubsetCountDivergence": {"to": "Combinatorics/additive-combinatorics/sidon-sets-difference-sets", "title": "Number of Sidon sets"},
   "MathlibExt/Combinatorics/Additive/SidonUpperBoundImprovement": {"to": "Combinatorics/additive-combinatorics/sidon-sets-difference-sets", "title": "Upper bounds for Sidon sets"},
   "MathlibExt/Combinatorics/Additive/SidonIdeal": {"to": "Combinatorics/additive-combinatorics/sidon-sets-difference-sets", "title": "Sidon ideal"},
