@@ -18,8 +18,7 @@ example (ν : Measure ℝ) [IsProbabilityMeasure ν] [NullSingletonClass ν] :
     (depthRescale μ).fst = volume.restrict (Icc (0 : ℝ) 1) := by
   dsimp only
   let μ : ProbabilityMeasure (ℝ × ℝ) := ⟨ν.prod (Measure.dirac 0), inferInstance⟩
-  have hm : (μ : Measure (ℝ × ℝ)).fst = ν := Measure.fst_prod
-  haveI : NullSingletonClass (μ : Measure (ℝ × ℝ)).fst := hm ▸ inferInstance
+  have hm : (μ : Measure (ℝ × ℝ)).fst = ν := by simp [μ]
+  have : NullSingletonClass (μ : Measure (ℝ × ℝ)).fst := by rw [hm]; infer_instance
   obtain ⟨κ, hκ, hk⟩ := exists_horizontalLayers μ
-  haveI := hκ
   simpa using (congrArg Measure.fst hk).symm

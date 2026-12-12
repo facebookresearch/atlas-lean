@@ -39,8 +39,11 @@ private theorem fst_depthRescale {X : Type*} [MeasurableSpace X]
     (depthRescale μ).fst = (μ : Measure (ℝ × X)).fst.map (cdf (μ : Measure (ℝ × X)).fst) := by
   let F := cdf (μ : Measure (ℝ × X)).fst
   have hF : Measurable F := F.mono.measurable
-  rw [depthRescale, Measure.fst_map_prodMk (hF.comp measurable_fst) measurable_snd,
-    Measure.fst, Measure.map_map hF measurable_fst]
+  calc
+    _ = (μ : Measure (ℝ × X)).map (fun z ↦ F z.1) :=
+      Measure.fst_map_prodMk (μ := (μ : Measure (ℝ × X)))
+        (X := fun z ↦ F z.1) (Y := Prod.snd) (hF.comp measurable_fst) measurable_snd
+    _ = _ := (Measure.map_map hF measurable_fst).symm
 
 /-- A probability measure on real depth and a nonempty standard Borel horizontal space with
 atomless depth marginal admits horizontal probability layers after CDF rescaling: the rescaled
@@ -52,7 +55,7 @@ theorem exists_horizontalLayers {X : Type*} [MeasurableSpace X] [StandardBorelSp
     [Nonempty X] (μ : ProbabilityMeasure (ℝ × X)) [NullSingletonClass (μ : Measure (ℝ × X)).fst] :
     ∃ κ : Kernel ℝ X, IsMarkovKernel κ ∧
       (volume.restrict (Icc (0 : ℝ) 1)) ⊗ₘ κ = depthRescale μ := by
-  haveI : IsFiniteMeasure (depthRescale μ) := by unfold depthRescale; infer_instance
+  have : IsFiniteMeasure (depthRescale μ) := by unfold depthRescale; infer_instance
   refine ⟨(depthRescale μ).condKernel, inferInstance, ?_⟩
   have h := Measure.disintegrate (depthRescale μ) (depthRescale μ).condKernel
   rwa [fst_depthRescale, map_cdf_of_noAtoms] at h
@@ -77,10 +80,9 @@ theorem depthRescale_dirac_zero :
     rw [fst_depthRescale, hμ, Measure.map_dirac' (monotone_cdf _).measurable, hF]
   refine ⟨h, ?_⟩
   rintro ⟨κ, hκ, hk⟩
-  haveI := hκ
   have bad := congrArg Measure.fst hk
   rw [Measure.fst_compProd, h] at bad
   have e := congrArg (fun ρ : Measure ℝ ↦ ρ ({1} : Set ℝ)) bad
-  simpa using e
+  simp at e
 
 end RootSystemMeasure

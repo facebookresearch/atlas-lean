@@ -16,4 +16,4 @@ open MeasureTheory ProbabilityTheory Set
 example (μ : Measure ℝ) [IsProbabilityMeasure μ] [NullSingletonClass μ] :
     μ.map (cdf μ) ({0, 1} : Set ℝ) = 0 := by
   rw [map_cdf_of_noAtoms]
-  simp
+  exact (show ({0, 1} : Set ℝ).Finite by simp).measure_zero _
