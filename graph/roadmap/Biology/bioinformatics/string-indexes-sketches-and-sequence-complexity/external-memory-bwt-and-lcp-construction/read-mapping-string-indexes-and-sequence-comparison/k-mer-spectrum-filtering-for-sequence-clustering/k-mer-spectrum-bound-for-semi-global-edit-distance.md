@@ -14,7 +14,7 @@
 
     $$\mathrm{pos}\big(\mathrm{spectrum}_k(s_1) - \mathrm{spectrum}_k(s_2)\big) \le k d.$$
 
-5. **(Filter.)** For all strings $q$ and $s$ and every natural number $d$, if $\mathrm{pos}(\mathrm{spectrum}_k(q) - \mathrm{spectrum}_k(s)) > k d$ for some $k \ge 1$, then no substring $s^*$ of $s$ has $\mathrm{ed}(q, s^*) \le d$: no semi-global alignment of $q$ into $s$ has edit distance at most $d$.
+5. **(Filter.)** For all strings $q$ and $s$ and every natural number $d$, if $\mathrm{pos}(\mathrm{spectrum}_k(q) - \mathrm{spectrum}_k(s)) > k d$ for some $k \ge 1$, then no substring $s^*$ of $s$ has $\mathrm{ed}(q, s^*) \le d$. That is, no semi-global alignment of $q$ into $s$, one that aligns all of $q$ with a substring of $s$ at unit cost per substitution, insertion and deletion while leaving the rest of $s$ unaligned at no cost, has edit distance at most $d$.
 
 ## Expansion
 
