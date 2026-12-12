@@ -29,13 +29,11 @@ The source displays $\mathrm{LTV}_Y \ge \mathrm{DLTV}_Y$ in equation (4) and $\m
 
 The source divides $\mathrm{DLTV}_Y$ by the total endowment of the asset and $\mathrm{DLTV}_h$ by investor $h$'s own holding $y^h$. This page keeps both denominators as printed.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Two-period collateral economy with debt contracts](two-period-collateral-economy-with-debt-contracts.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 
