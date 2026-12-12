@@ -13,6 +13,7 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.LinearAlgebra.Matrix.PosDef
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.Probability.BrownianMotion.Basic
+public import Mathlib.Probability.Process.Stopping
 public import MathlibExt.Probability.ItoIntegral
 
 /-!
@@ -24,7 +25,7 @@ standard Wiener process, including their common-matrix polytopic relaxation.
 
 @[expose] public section
 
-open MeasureTheory ProbabilityTheory
+open Filter MeasureTheory ProbabilityTheory
 open scoped BigOperators ENNReal NNReal
 
 namespace WantedExt.Biology.StabilityInProbabilityMultiplicativeNoiseWanted
@@ -50,27 +51,46 @@ def SatisfiesMultiplicativeNoiseLMI {n : ℕ} (P N M : Matrix (Fin n) (Fin n) �
   ∀ x : State n,
     quadraticForm (P * N + N.transpose * P + M.transpose * P * M) x ≤ 0
 
+open Classical in
+/-- A diffusion coordinate switched off after the finite stopping time `τ`. -/
+noncomputable def stoppedDiffusion {Ω : Type*} {n : ℕ} (σ : State n → State n)
+    (X : ℝ≥0 → Ω → State n) (τ : Ω → ℝ≥0) (i : Fin n) (t : ℝ≥0) (ω : Ω) : ℝ :=
+  if t ≤ τ ω then σ (X t ω) i else 0
+
 /-- A continuous strong solution of `dX = b(X) dt + σ(X) dB`, driven by one real Brownian motion.
-The process is jointly measurable and strongly adapted, has almost surely continuous paths, its
-drift is pathwise integrable on every finite interval, each diffusion coordinate is genuinely
-Itô-approximable, and the coordinatewise integral equation holds almost surely at every fixed
-time. -/
+The process is jointly measurable and strongly adapted and has almost surely continuous paths.
+Finite stopping times `τ k` increase to infinity almost surely. For every `k`, time horizon and
+coordinate, the diffusion switched off after `τ k` is Itô-approximable, the drift is pathwise
+integrable up to the stopped time, and the stopped coordinatewise integral equation holds almost
+surely. Thus only local square integrability is required; the unstopped diffusion need not have a
+finite expected square integral. -/
 def IsSDESolution {Ω : Type*} [mΩ : MeasurableSpace Ω] {n : ℕ} (P : Measure Ω)
     (F : Filtration ℝ≥0 mΩ) (B : ℝ≥0 → Ω → ℝ) (b σ : State n → State n)
     (x₀ : State n) (X : ℝ≥0 → Ω → State n) : Prop :=
   Measurable (Function.uncurry X) ∧
     StronglyAdapted F X ∧
     (∀ᵐ ω ∂P, Continuous fun t => X t ω) ∧
-    (∀ T i, IsItoApproximable P F (fun t ω => σ (X t ω) i) T) ∧
-    ∀ T : ℝ≥0, ∀ᵐ ω ∂P, ∀ i,
-      IntervalIntegrable (fun t => b (X t.toNNReal ω) i) volume 0 (T : ℝ) ∧
-        X T ω i = x₀ i + (∫ t in (0 : ℝ)..T, b (X t.toNNReal ω) i) +
-          itoIntegral P F B (fun t ω => σ (X t ω) i) T ω
+    ∃ τ : ℕ → Ω → ℝ≥0,
+      (∀ k, IsStoppingTime F fun ω => (τ k ω : WithTop ℝ≥0)) ∧
+      (∀ᵐ ω ∂P, (Monotone fun k => τ k ω) ∧
+        Tendsto (fun k => (τ k ω : WithTop ℝ≥0)) atTop atTop) ∧
+      ∀ k T i,
+        IsItoApproximable P F (stoppedDiffusion σ X (τ k) i) T ∧
+          ∀ᵐ ω ∂P,
+            IntervalIntegrable (fun t => b (X t.toNNReal ω) i) volume
+                0 (min T (τ k ω) : ℝ) ∧
+              X (min T (τ k ω)) ω i = x₀ i +
+                (∫ t in (0 : ℝ)..(min T (τ k ω) : ℝ), b (X t.toNNReal ω) i) +
+                  itoIntegral P F B (stoppedDiffusion σ X (τ k) i) T ω
 
 /-- The equilibrium `0` is stable in probability when, for every exit radius `r > 0` and error
-probability `ε > 0`, all solutions started sufficiently close to `0` have outer probability at
-most `ε` of ever leaving the open ball of radius `r`. Quantifying over every solution avoids
-silently choosing a solution when pathwise uniqueness has not been supplied. -/
+probability `ε > 0`, all localized continuous strong solutions started sufficiently close to `0`
+have outer probability at most `ε` of ever leaving the open ball of radius `r`. Quantifying over
+every solution avoids silently choosing one when pathwise uniqueness has not been supplied.
+
+This is the standard Khasminskii notion used by Chen and Wang through their reference [39],
+G. Chen, Q. Chen and S.-H. Hsu, *Linear Stochastic Control Systems* (CRC Press, 1995); the paper
+does not define the term. -/
 def StableInProbability {Ω : Type*} [mΩ : MeasurableSpace Ω] {n : ℕ} (P : Measure Ω)
     (F : Filtration ℝ≥0 mΩ) (B : ℝ≥0 → Ω → ℝ) (b σ : State n → State n) : Prop :=
   ∀ ε r : ℝ, 0 < ε → 0 < r →
@@ -91,8 +111,9 @@ def JacobiansInConvexHull {n L : ℕ} (b σ : State n → State n)
 
 /-- **Linear regulatory network with multiplicative noise.** Let `B` be a standard real Brownian
 motion for `F`. If a positive definite matrix `P` satisfies
-`P N + Nᵀ P + Mᵀ P M ≤ 0`, then every continuous strong solution of
-`dX = N X dt + M X dB` started sufficiently close to `0` stays close with arbitrarily high
+`P N + Nᵀ P + Mᵀ P M ≤ 0`, then every solution represented by `IsSDESolution`—jointly measurable,
+strongly adapted, almost surely continuous, with drift and diffusion locally integrable through
+exhausting stopping times—started sufficiently close to `0` stays close with arbitrarily high
 probability: `0` is stable in probability.
 
 Source: B.-S. Chen and Y.-C. Wang, "On the attenuation and amplification of molecular noise in
@@ -110,9 +131,11 @@ public theorem_wanted linear_stableInProbability {Ω : Type*} [mΩ : MeasurableS
 /-- **Nonlinear regulatory network with multiplicative noise.** Let `B` be a standard real Brownian
 motion for `F`, and let `dX = b(X) dt + σ(X) dB` have equilibrium `0`. If a `C²` function `V`
 vanishes at `0`, is positive away from `0`, and satisfies
-`DV(x)b(x) + D²V(x)[σ(x), σ(x)] / 2 ≤ 0` at every state, then every continuous strong solution
-started sufficiently close to `0` stays close with arbitrarily high probability: `0` is stable in
-probability.
+`DV(x)b(x) + D²V(x)[σ(x), σ(x)] / 2 ≤ 0` at every state, then every solution represented by
+`IsSDESolution`—jointly measurable, strongly adapted, almost surely continuous, with drift and
+diffusion locally integrable through exhausting stopping times—started sufficiently close to `0`
+stays close with arbitrarily high probability: `0` is stable in probability. The `C²` hypothesis
+is implicit in the source's use of the Hessian of `V`.
 
 Source: B.-S. Chen and Y.-C. Wang, "On the attenuation and amplification of molecular noise in
 genetic regulatory networks", *BMC Bioinformatics* 7 (2006), 52, Theorem 2, Eq. (8) and
@@ -131,9 +154,14 @@ public theorem_wanted nonlinear_stableInProbability {Ω : Type*} [mΩ : Measurab
 /-- **Common-matrix polytopic relaxation.** Let the drift and diffusion vanish at `0`, be `C¹`,
 and have their paired Jacobian in the convex hull of the paired matrices `(N l, M l)` at every
 state. If one positive definite matrix `Q` satisfies
-`Q N_l + N_lᵀ Q + M_lᵀ Q M_l ≤ 0` at every vertex, then every continuous strong solution started
-sufficiently close to `0` stays close with arbitrarily high probability: `0` is stable in
-probability.
+`Q N_l + N_lᵀ Q + M_lᵀ Q M_l ≤ 0` at every vertex, then every solution represented by
+`IsSDESolution`—jointly measurable, strongly adapted, almost surely continuous, with drift and
+diffusion locally integrable through exhausting stopping times—started sufficiently close to `0`
+stays close with arbitrarily high probability: `0` is stable in probability. The `C¹` hypotheses
+are implicit in the source's use of the paired Jacobian.
+
+Chen and Wang state Remark 2(ii) without proof and cite S. Boyd, L. El Ghaoui, E. Feron and
+V. Balakrishnan, *Linear Matrix Inequalities in System and Control Theory* (SIAM, 1994).
 
 Source: B.-S. Chen and Y.-C. Wang, "On the attenuation and amplification of molecular noise in
 genetic regulatory networks", *BMC Bioinformatics* 7 (2006), 52, Remark 2(ii), Eqs. (9)--(10),
