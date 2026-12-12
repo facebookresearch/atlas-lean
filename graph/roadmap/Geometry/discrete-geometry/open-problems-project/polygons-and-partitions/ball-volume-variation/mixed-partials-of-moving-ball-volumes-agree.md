@@ -1,21 +1,33 @@
-# Interchanging partials of moving-ball volumes
+# Mixed partials of moving-ball volumes agree
 
 Let $m\ge 2$ and $N\ge 1$. Let $c(t)$ be a real-analytic motion of $N$ centers in $\mathbb R^m$ on $[0,1]$, pairwise distinct at every time, with fixed positive base radii $r_i$. Consider the ball volumes $U_m(t;s)$ and $I_m(t;s)$ with the common squared-radius increment $s>0$. At an interior time $0<t<1$, suppose that the combinatorial types of the nearest-point and farthest-point untruncated power cells are constant on an open interval about $t$, and that none of the spheres with centers $c_i(t)$ and radii $r_i(s)$ is tangent to a face of either untruncated cell for that label. At such a pair $(t,s)$, the two mixed partial derivatives agree for each of $U_m$ and $I_m$.
 
 ## Depends on
 
 - [Ball volumes with a common squared-radius increment](ball-volumes-with-common-squared-radius-increment.md).
+- [Combinatorial type of a labeled power diagram](combinatorial-type-of-a-labeled-power-diagram.md).
+- [A sphere tangent to a face of a power cell](sphere-tangent-to-a-cell-face.md).
 - [Nearest-point power cells](../../../../../ComputerScience/computational-geometry/voronoi-diagrams/power-diagram.md).
 - [Farthest-point power cell](farthest-point-power-cell.md).
 
 ## Proof depends on
 
+- [The region of joint analyticity of moving-ball volumes](joint-analyticity-region-of-moving-ball-volumes.md), where the two hypotheses hold and both volumes are jointly analytic.
 - [Regularity under common squared-radius variation](regularity-under-squared-radius-variation.md), for the independence of the untruncated cells from $s$.
 - [Extending smooth germs](../../../../../Analysis/calculus-in-normed-spaces/exists-cont-diff-eventually-eq.md) and [symmetry of mixed partial derivatives](../../../../../Analysis/real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/iterated-partial-deriv-commute.md), for the interchange on the open region of joint analyticity.
 
-## Expansion
+## Proof sketch
 
-Link definition pages for faces of a power cell, the combinatorial type of the labeled power diagrams, and tangency of a sphere to a face, including lower-dimensional faces. Give the joint analyticity argument preceding Lemma 6: identify the constant-combinatorial-type regions and the volumes obtained by coning over truncated walls away from face tangencies. Record the resulting region of validity of the mixed-partial interchange independently of the first-derivative continuity in Lemma 5.
+The hypotheses say exactly that $(t,s)$ lies in the
+[region of joint analyticity](joint-analyticity-region-of-moving-ball-volumes.md): the
+combinatorial type is constant on an open interval about $t$, and no sphere $S(c_i(t),r_i(s))$
+is tangent to a face of either cell. On that region both $U_m$ and $I_m$ are real-analytic in
+$t$ and $s$ jointly, hence twice continuously differentiable there, so their mixed partial
+derivatives agree.
+
+The region is described without reference to the continuous differentiability of
+[Lemma 5](regularity-under-squared-radius-variation.md): the interchange needs the stronger,
+analytic regularity, and the two conditions above are where it holds.
 
 ## Sources
 
