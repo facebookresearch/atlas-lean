@@ -12,8 +12,14 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Data.Nat.Pairing
+
+/-!
+# Diagonal enumeration of the quadrant grid
+
+The enumeration is defined by recursion on the index: it starts at `(0, 0)`, moves from a wall
+point `(0, j)` to `(j + 1, 0)`, and otherwise steps from `(i + 1, j)` to `(i, j + 1)`.
+-/
 
 @[expose] public section
 
@@ -31,9 +37,20 @@ pp. 21-22 (regions `plane_n`); A. Kurucz, "Combining modal logics", Handbook of 
 Logic, Elsevier, 2007, pp. 869-924, author's copy
 https://kuag19.github.io/homepage/combi.pdf §3.4, p. 38 (Fig. 6 and the enumeration)
 and p. 40 (initial regions). -/
-public def_wanted pair : {f : ℕ → ℕ × ℕ //
+public def pair : {f : ℕ → ℕ × ℕ //
   f 0 = (0, 0) ∧
   (∀ (n j : ℕ), f n = (0, j) → f (n + 1) = (j + 1, 0)) ∧
-  ∀ (n i j : ℕ), f n = (i + 1, j) → f (n + 1) = (i, j + 1)}
+  ∀ (n i j : ℕ), f n = (i + 1, j) → f (n + 1) = (i, j + 1)} :=
+  ⟨fun n => Nat.rec (motive := fun _ => ℕ × ℕ) (0, 0)
+      (fun _ p => match p with
+        | (0, j) => (j + 1, 0)
+        | (i + 1, j) => (i, j + 1)) n,
+    rfl,
+    fun n j h => by
+      simp only at h ⊢
+      rw [h],
+    fun n i j h => by
+      simp only at h ⊢
+      rw [h]⟩
 
 end MathlibExt.Logic.DiagonalEnumerationWanted
