@@ -42,6 +42,7 @@ Algorithms for the planar convex hull problem beyond the monotone chain scan, an
 - [Lower bound for multiset size verification](multiset-size-verification-lower-bound.md)
 - [Lower bound for convex hull size verification](convex-hull-size-verification-lower-bound.md)
 - [Connected components of a basic semialgebraic set](connected-components-of-a-basic-semialgebraic-set.md)
+- [The Milnor–Thom bound on the components of a real algebraic variety](milnor-thom-bound-on-the-components-of-a-real-algebraic-variety.md)
 - [Deterministic evaluation](unique.md)
 - [Algebraic computation tree](algebraic-computation-tree.md)
 - [The worst-case cost is attained](complexity-spec.md)
