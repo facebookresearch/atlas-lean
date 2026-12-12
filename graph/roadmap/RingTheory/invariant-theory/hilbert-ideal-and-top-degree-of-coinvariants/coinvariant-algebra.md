@@ -1,0 +1,25 @@
+# The graded algebra of polynomial coinvariants
+
+For a finite group $G$ and a finite-dimensional $F$-representation $V$, the **algebra of coinvariants** is the graded quotient
+
+$$C_G(V)=F[V]/I_G(V),\qquad F[V]=\operatorname{Sym}_F(V^*).$$
+
+Here $I_G(V)$ is the Hilbert ideal. The degree-$j$ part consists of degree-$j$ polynomials modulo the degree-$j$ part of this ideal. This is a quotient of a polynomial algebra, not a quotient of the original vector space $V$.
+
+## Depends on
+
+- [The Hilbert ideal of a finite group representation](hilbert-ideal.md)
+- [Quotient ring of a commutative ring by an ideal](../../commutative-rings/quotient-ring.md)
+- [Graded Algebra](../../commutative-rings/homogeneous-ideals-and-their-radicals/graded-algebra.md), for the grading induced on a quotient by a homogeneous ideal.
+
+## Proof depends on
+
+None; this page gives a definition.
+
+## Expansion
+
+Use the degree grading of the Hilbert ideal to form each homogeneous quotient in the polynomial coinvariant algebra.
+
+## Sources
+
+- M. Kohls and M. Sezer, [*On the Top Degree of Coinvariants*](https://arxiv.org/pdf/1211.1876v2), arXiv:1211.1876v2 (12 November 2012), §1, p. 1, the definition as a graded quotient by the Hilbert ideal. Published in *International Mathematics Research Notices* 2014, 6079–6093.
