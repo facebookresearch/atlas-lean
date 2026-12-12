@@ -32,9 +32,8 @@ let $D\in\mathcal S$ have finite measure, and let $A\subseteq D$. Then $A$ is me
 the completion of $\mu$ if and only if $\mu^*(A)+\mu^*(D\setminus A)=\mu(D)$, where $\mu^*$
 denotes the outer measure associated to $\mu$.
 
-Source: proved here for a finite measurable window. Compare Richard F. Bass, *Real Analysis for
-Graduate Students*, v5.0, §4.6, Exercise 4.16, p. 41, which asks for the whole-space splitting
-test for the outer measure induced by a finite measure on an algebra.
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §4.6,
+Exercise 4.16, p. 41.
 See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem nullMeasurableSet_iff_measure_add_sdiff {D A : Set X} (hD : MeasurableSet D)
     (hf : μ D ≠ ∞) (hAD : A ⊆ D) :
