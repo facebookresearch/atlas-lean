@@ -21,7 +21,7 @@ bounded domain `Ω` the population `u` obeys
 `∂ₜu = d₁ Δu + d₂ ∇·(u ∇v) + f(u)` with Neumann conditions, where the
 perceived density `v` is the space-time convolution of the past of `u` with
 the Neumann heat kernel of diffusivity `d₃` and the weak temporal kernel
-`G_w(t) = τ⁻¹ e^{-t/τ}`. Their Lemma A.1, quoted from Shi, Shi and Wang, is
+`G_w(t) = τ⁻¹ e^{-t/τ}`. Their Lemma A.1, quoted from Q. Shi, J. Shi and H. Wang, is
 the linear chain trick for a space-time kernel: differentiating `v` in time
 turns the convolution into `∂ₜv = d₃ Δv + τ⁻¹ (u - v)`, so the memory model
 is the Keller-Segel-type system
@@ -36,13 +36,17 @@ The repository's `MathlibExt.Analysis.PDE.NeumannCylinder` carries the
 Neumann data this needs: `IsSmoothBoundedDomain`, the weak Neumann Laplacian
 `HasNeumannLaplacian` on a space-time cylinder and the weak time derivative
 with an initial value `HasWeakTimeDerivInitial`. The Neumann heat propagator
-itself is not in the repository, and is characterized here by the properties
-that determine it — linearity, the semigroup law, `L^∞` contractivity, strong
-continuity at `0⁺` on continuous data, and solving the Neumann heat equation
-in the weak sense of that module with the given datum. `IsNeumannHeatPropagator`
-collects them, and `exists_neumannHeatPropagator` is the classical existence
-statement for a smooth bounded domain, so the statements below are not about
-an empty class of data.
+itself is not in the repository. `IsNeumannHeatPropagator` collects the
+properties of it that the source's computation uses and that pin it down
+almost everywhere: linearity, the semigroup law, `L^∞` contractivity, strong
+continuity at `0⁺` on continuous data, continuity in space away from the
+initial time, convergence to the datum in mean square as `t → 0⁺`, and — away
+from the initial time, where the Neumann semigroup is smoothing — solving the
+Neumann heat equation in the weak sense of that module. The equation is not
+asked at `t = 0`, where a datum merely in `L²(Ω)` has no Laplacian.
+`exists_neumannHeatPropagator` is the existence statement for a smooth
+bounded domain, so the statements below are not about an empty class of
+data.
 
 `SolvesPerceivedEquation` is the second equation of the system, in the weak
 Neumann form on every time window, and `IsPerceivedDensity` is the page's
@@ -54,7 +58,7 @@ knowledge-based animal movement via nonlocal perception and cognitive
 mapping", Journal of Mathematical Biology 86 (2023), article 71,
 https://doi.org/10.1007/s00285-023-01905-9, Section 2.3.2 with Equations
 (2.26) to (2.28) and Appendix A, Lemma A.1; the lemma is quoted from
-Junping Shi, Chuncheng Shi and Hao Wang, "Spatial movement with distributed
+Qingyan Shi, Junping Shi and Hao Wang, "Spatial movement with distributed
 memory", Journal of Mathematical Biology 82 (2021), article 33, Lemma 2.1,
 https://doi.org/10.1007/s00285-021-01588-0.
 -/
@@ -88,22 +92,39 @@ structure IsNeumannHeatPropagator (Ω : Set (E n)) (d₃ : ℝ)
   /-- Strong continuity at `0⁺` on data continuous up to the boundary. -/
   continuous_zero : ∀ h : E n → ℝ, ContinuousOn h (closure Ω) → ∀ x ∈ Ω,
     Tendsto (fun t => S t h x) (𝓝[>] (0 : ℝ)) (𝓝 (h x))
-  /-- `(x, t) ↦ S t h x` solves the Neumann heat equation with datum `h`, in
-  the weak sense of `NeumannCylinder`. -/
-  heat : ∀ h : E n → ℝ, MemLp h 2 (volume.restrict Ω) → ∀ T > (0 : ℝ),
-    ∃ (DS : Fin n → E n × ℝ → ℝ) (L : E n × ℝ → ℝ),
-      HasNeumannLaplacian Ω T (fun z => S z.2 h z.1) DS L ∧
-        HasWeakTimeDerivInitial Ω T (fun z => S z.2 h z.1) (fun z => d₃ * L z) h
+  /-- Away from the initial time, `(x, t) ↦ S t h x` solves the Neumann heat
+  equation in the weak sense of `NeumannCylinder`, started from `S t₀ h`. -/
+  heat : ∀ h : E n → ℝ, MemLp h 2 (volume.restrict Ω) → ∀ t₀ > (0 : ℝ),
+    ∀ T > (0 : ℝ), ∃ (DS : Fin n → E n × ℝ → ℝ) (L : E n × ℝ → ℝ),
+      HasNeumannLaplacian Ω T (fun z => S (t₀ + z.2) h z.1) DS L ∧
+        HasWeakTimeDerivInitial Ω T (fun z => S (t₀ + z.2) h z.1)
+          (fun z => d₃ * L z) (S t₀ h)
+  /-- The propagator is continuous at the initial time in the mean square,
+  which with the previous field pins it down almost everywhere. -/
+  continuous_mean_square : ∀ h : E n → ℝ, MemLp h 2 (volume.restrict Ω) →
+    Tendsto (fun t => ∫ x in Ω, (S t h x - h x) ^ 2) (𝓝[>] (0 : ℝ)) (𝓝 0)
+  /-- Away from the initial time the propagated datum is continuous in space,
+  so that the convolution below can be read pointwise. -/
+  continuous_space : ∀ h : E n → ℝ, MemLp h 2 (volume.restrict Ω) →
+    ∀ t > (0 : ℝ), ContinuousOn (S t h) Ω
 
 /-- **The Neumann heat propagator exists** on a smooth bounded domain, for
-every positive diffusivity: the classical construction of the Neumann heat
-semigroup, which the repository does not carry. It is stated here so that the
-hypotheses below are known to be satisfiable.
+every positive diffusivity. The Neumann realization of the Laplacian in
+`C(Ω̄)`, with domain `{φ ∈ ⋂_{p≥1} W^{2,p}(Ω) : Δφ ∈ C(Ω̄), ∂φ/∂ν = 0}`, is a
+sectorial operator, so it generates an analytic semigroup: that semigroup is
+smoothing away from `t = 0`, is a contraction for the supremum norm by the
+maximum principle, and is strongly continuous on `C(Ω̄)` because its domain is
+dense. The repository does not carry the construction, so it is stated here
+and the statements below rest on it.
 
-Source: classical; used without proof by H. Wang and Y. Salmaniw, "Open
-problems in PDE models for knowledge-based animal movement via nonlocal
-perception and cognitive mapping", J. Math. Biol. 86 (2023), article 71,
-Section 2.3.2, where `G(d₃, x, y, t)` is the Neumann heat kernel of `Ω`. -/
+Source: H. B. Stewart, "Generation of analytic semigroups by strongly
+elliptic operators under general boundary conditions", Transactions of the
+American Mathematical Society 259 (1980), 299-310,
+https://doi.org/10.1090/S0002-9947-1980-0561838-4; read in A. Lunardi,
+"Linear and nonlinear diffusion problems" (Cortona lecture notes, 2004),
+Theorem 2.5.2(iii), whose boundary operator `Bu = b₀u + ∑ᵢ bᵢ Dᵢu` under the
+transversality condition covers `∂/∂ν`, and Section 7.2.2, which applies it
+to the Neumann Laplacian in `C(Ω̄)`. -/
 theorem_wanted exists_neumannHeatPropagator (Ω : Set (E n))
     (hΩ : IsSmoothBoundedDomain Ω) (d₃ : ℝ) (hd : 0 < d₃) :
     ∃ S : ℝ → (E n → ℝ) → E n → ℝ, IsNeumannHeatPropagator Ω d₃ S
@@ -137,7 +158,7 @@ def IsAdmissibleDensity (Ω : Set (E n)) (u : E n × ℝ → ℝ) : Prop :=
     ∀ t : ℝ, MemLp (fun x => u (x, t)) 2 (volume.restrict Ω)
 
 /-- **The memory model is the Keller-Segel system** (Wang and Salmaniw,
-Lemma A.1, after Shi, Shi and Wang, Lemma 2.1). If the perceived density `v`
+Lemma A.1, after Q. Shi, J. Shi and H. Wang, Lemma 2.1). If the perceived density `v`
 is the space-time convolution of the past of an admissible `u`, then `v`
 solves `∂ₜv = d₃ Δv + τ⁻¹ (u - v)` with Neumann conditions, so `(u, v)`
 solves the Keller-Segel-type system for the movement equation, which is the
@@ -148,8 +169,8 @@ past gives.
 Source: H. Wang and Y. Salmaniw, "Open problems in PDE models for
 knowledge-based animal movement via nonlocal perception and cognitive
 mapping", J. Math. Biol. 86 (2023), article 71, Appendix A, Lemma A.1, with
-Equations (2.26) to (2.28) of Section 2.3.2; the lemma is quoted from J. Shi,
-C. Shi and H. Wang, "Spatial movement with distributed memory", J. Math.
+Equations (2.26) to (2.28) of Section 2.3.2; the lemma is quoted from Q. Shi,
+J. Shi and H. Wang, "Spatial movement with distributed memory", J. Math.
 Biol. 82 (2021), article 33, Lemma 2.1. -/
 theorem_wanted solvesPerceivedEquation_of_isPerceivedDensity (Ω : Set (E n))
     (hΩ : IsSmoothBoundedDomain Ω) (d₃ τ : ℝ) (hd : 0 < d₃) (hτ : 0 < τ)
@@ -159,7 +180,7 @@ theorem_wanted solvesPerceivedEquation_of_isPerceivedDensity (Ω : Set (E n))
     SolvesPerceivedEquation Ω d₃ τ u v
 
 /-- **The Keller-Segel system is the memory model** (Wang and Salmaniw,
-Lemma A.1, after Shi, Shi and Wang, Lemma 2.1). Conversely, a bounded pair
+Lemma A.1, after Q. Shi, J. Shi and H. Wang, Lemma 2.1). Conversely, a bounded pair
 `(u, v)` solving the second equation of the system at every time has `v`
 equal to the space-time convolution of the past of `u`, so `u` solves the
 memory model with its own past as history; the movement equation is the same
@@ -169,8 +190,8 @@ the steady states and the periodic solutions of the source are included.
 Source: H. Wang and Y. Salmaniw, "Open problems in PDE models for
 knowledge-based animal movement via nonlocal perception and cognitive
 mapping", J. Math. Biol. 86 (2023), article 71, Appendix A, Lemma A.1, with
-Equations (2.26) to (2.28) of Section 2.3.2; the lemma is quoted from J. Shi,
-C. Shi and H. Wang, "Spatial movement with distributed memory", J. Math.
+Equations (2.26) to (2.28) of Section 2.3.2; the lemma is quoted from Q. Shi,
+J. Shi and H. Wang, "Spatial movement with distributed memory", J. Math.
 Biol. 82 (2021), article 33, Lemma 2.1. -/
 theorem_wanted isPerceivedDensity_of_solvesPerceivedEquation (Ω : Set (E n))
     (hΩ : IsSmoothBoundedDomain Ω) (d₃ τ : ℝ) (hd : 0 < d₃) (hτ : 0 < τ)
