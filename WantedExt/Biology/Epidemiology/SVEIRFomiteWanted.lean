@@ -18,9 +18,10 @@ equations, solutions, disease-free state, control reproduction number and next-g
 matrices are in `Domains.Biology.Epidemiology.SVEIRFomite`.
 
 States are written in the coordinate order `(E, I, C, S, V)` of `SVEIRFomite.diseaseFreeState`,
-as functions `Fin 3 ⊕ Fin 2 → ℝ` with the supremum norm. Solutions are the global solutions of
-`SVEIRFomite.IsSolution`, that is, solutions defined for all `t ≥ 0`. As in the source, the
-standing assumptions on the parameters are collected in `Admissible`.
+as functions `Fin 3 ⊕ Fin 2 → ℝ` with the supremum norm. Solutions are the solutions of
+`SVEIRFomite.IsSolution`: functions `S, E, I, V, C : ℝ → ℝ` that have a two-sided derivative at
+every `t ≥ 0` equal to the right-hand side of the system. As in the source, the standing
+assumptions on the parameters are collected in `Admissible`.
 
 ## Main statements
 
@@ -87,18 +88,24 @@ def Omega (P : Parameters) : Set State :=
     x (.inr 0) + x (.inl 0) + x (.inl 1) + x (.inr 1) ≤ P.Λ / P.μ ∧
     x (.inl 2) ≤ P.φ * P.Λ / (P.ω * P.μ)}
 
-/-- **Invariant region of the SVEIR fomite model.** For admissible parameters, `Ω` is positively
-invariant: a solution that starts in `Ω` stays in `Ω` for all `t ≥ 0`. It is globally attracting:
-the distance from the state to `Ω` of every solution starting in `ℝ⁵₊` tends to `0`. The system
-is point dissipative on `Ω`: there is a compact set `K ⊆ Ω` such that every solution starting
-in `Ω` lies, from some time on, in the interior of `K` relative to `ℝ⁵₊`: `K` is a neighbourhood
-of the state within `ℝ⁵₊`.
+/-- **Invariant region of the SVEIR fomite model.** Here a solution is a solution in the sense of
+`SVEIRFomite.IsSolution`, defined and differentiable for all `t ≥ 0`, and `Omega P` is the region
+`Ω` of the source: the states `(S, E, I, V, C) ∈ ℝ⁵₊` with `S > 0`, `S + E + I + V ≤ Λ / μ` and
+`C ≤ φ Λ / (ω μ)`. For parameters satisfying the standing assumptions of the source (`Admissible`)
+the statement has four parts. Every initial state in `ℝ⁵₊` is the initial state of a solution.
+The region `Ω` is positively invariant: a solution that starts in `Ω` stays in `Ω` for all
+`t ≥ 0`. It is globally attracting: the distance from the state to `Ω` of every solution starting
+in `ℝ⁵₊` tends to `0`. The system is point dissipative on `Ω`: there is a compact set `K ⊆ Ω`
+such that every solution starting in `Ω` lies, from some time on, in the interior of `K` relative
+to `ℝ⁵₊`, that is, `K` is a neighbourhood of the state within `ℝ⁵₊`.
 
 Source: E. Penitente, U. Foryś and B. Gürbüz, "Global stability and uniform persistence in an
 epidemic model with saturating fomite-mediated transmission", Ricerche di Matematica (2026),
 Section 2 (model and dose-response function), Proposition 1 (proved in Appendix A) and
 Proposition 3. https://doi.org/10.1007/s11587-026-01159-9 -/
 theorem_wanted invariantRegion (P : Parameters) (hP : Admissible P) :
+    (∀ x₀ ∈ nonnegCone, ∃ S E I V C : ℝ → ℝ, IsSolution P S E I V C ∧
+      stateAt S E I V C 0 = x₀) ∧
     (∀ S E I V C : ℝ → ℝ, IsSolution P S E I V C →
       stateAt S E I V C 0 ∈ Omega P → ∀ t, 0 ≤ t → stateAt S E I V C t ∈ Omega P) ∧
     (∀ S E I V C : ℝ → ℝ, IsSolution P S E I V C →
@@ -110,7 +117,9 @@ theorem_wanted invariantRegion (P : Parameters) (hP : Admissible P) :
         ∃ T, 0 ≤ T ∧ ∀ t, T ≤ t → K ∈ 𝓝[nonnegCone] (stateAt S E I V C t))
 
 /-- **Disease-free equilibrium, reproduction numbers and local stability of the SVEIR fomite
-model.** For admissible parameters:
+model.** Here a solution is a solution in the sense of `SVEIRFomite.IsSolution`, defined and
+differentiable for all `t ≥ 0`, and the parameters satisfy the standing assumptions of the source
+(`Admissible`). Then:
 
 * the constant solutions with `E = I = C = 0` are exactly those with `S = S₀` and `V = V₀`, where
   `S₀ = Λ (μ + η) / (μ (μ + η) + σ (μ + p η))` and
@@ -123,9 +132,10 @@ model.** For admissible parameters:
   disease-free equilibrium;
 * without vaccination (`σ = 0`),
   `R₀ = ξ Λ / (μ (ξ + μ) (γ + d + μ)) * (β₁ + δ₁ₙ α₁ φ / (κ ω))`;
-* if `Rc < 1`, the disease-free equilibrium is locally asymptotically stable: every
-  `ε > 0` has a `δ > 0` such that each solution starting within `δ` of it stays within `ε` for all
-  `t ≥ 0`, and some `δ > 0` makes every solution starting within `δ` of it converge to it;
+* if `Rc < 1`, the disease-free equilibrium is locally asymptotically stable: some `δ > 0` makes
+  every state within `δ` of it the initial state of a solution, every `ε > 0` has a `δ > 0` such
+  that each solution starting within `δ` of it stays within `ε` for all `t ≥ 0`, and some `δ > 0`
+  makes every solution starting within `δ` of it converge to it;
 * if `Rc > 1`, it is unstable: some `ε > 0` is such that every `δ > 0` admits a solution that
   starts within `δ` of it and reaches distance at least `ε` from it at some time `t ≥ 0`.
 
@@ -152,6 +162,8 @@ theorem_wanted diseaseFree_threshold (P : Parameters) (hP : Admissible P) :
       P.ξ * P.Λ / (P.μ * (P.ξ + P.μ) * (P.γ + P.d + P.μ)) *
         (P.β₁ + if P.n = 1 then P.α₁ * P.φ / (P.κ * P.ω) else 0) ∧
     (Rc P < 1 →
+      (∃ δ > 0, ∀ x₀ : State, ‖x₀ - diseaseFreeState P‖ < δ →
+        ∃ S E I V C : ℝ → ℝ, IsSolution P S E I V C ∧ stateAt S E I V C 0 = x₀) ∧
       (∀ ε > 0, ∃ δ > 0, ∀ S E I V C : ℝ → ℝ, IsSolution P S E I V C →
         ‖stateAt S E I V C 0 - diseaseFreeState P‖ < δ →
         ∀ t, 0 ≤ t → ‖stateAt S E I V C t - diseaseFreeState P‖ < ε) ∧
