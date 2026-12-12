@@ -46,7 +46,8 @@ on the page.
 * `ridgeVariance`, `boltVariances`, `boltWeights`, `bayesRVariances`, `bayesRWeights`,
   `bayesRScale`: the per-family variances and weights.
 * `mixtureSecondMoment`: the second moment `∑ i, w i * v i` of a centred Gaussian mixture.
-* `boltPrior`, `bayesRPrior`: the two- and four-component mixtures as measures.
+* `bayesRPrior`: the four-component mixture as a measure; the Bolt prior is main's
+  `mixturePrior`.
 
 ## Main results
 
@@ -62,9 +63,9 @@ on the page.
   actual measures, have second moment `e j` — the Gaussian second moment is its variance and
   the mixtures integrate componentwise.
 
-Everything the page states about the priors is proved here; there is no wanted statement. The
-page's fitting procedures are algorithmic and carry no mathematical statement, as the note
-above records.
+The ridge, Bolt and BayesR priors are defined as measures with second moment `e j`; the lasso
+prior is given by its rate only. There is no wanted statement. The page's fitting procedures
+are algorithmic and carry no mathematical statement, as the note above records.
 
 ## References
 
@@ -258,7 +259,8 @@ private theorem integrable_sq_gaussianReal (v : NNReal) :
   simpa [← MeasureTheory.memLp_one_iff_integrable] using hm.integrable_sq
 
 /-- **The ridge prior is the centred Gaussian of variance `v · e j`**, whose second moment is
-`ridgeVariance v e j`.
+`ridgeVariance v e j`; derived here, as the source states the family, not the second
+moment.
 
 Source: Q. Zhang, F. Privé, B. Vilhjálmsson and D. Speed, *Nat. Commun.* 12 (2021), 4192,
 Methods ("New prediction tools"). -/
@@ -270,7 +272,10 @@ theorem ridgePrior_variance {m : ℕ} {v : ℝ} (e : Fin m → ℝ) (j : Fin m) 
 /-- **The Bolt prior** is main's `mixturePrior p σ₀ σ₁` — the two-Gaussian mixture
 `p N(0, σ₀²) + (1 − p) N(0, σ₁²)` of
 `Domains.Biology.StatisticalGenetics.BOLTLMMVariational`, the module of the linked
-mixture-prior page — with the component variances of `boltVariances`.
+mixture-prior page — with the component variances of `boltVariances`, **and its second
+moment is `e j`**.
+
+The identity `E[β_j²] = e_j` is derived here; the source states the prior family.
 
 Source: Q. Zhang, F. Privé, B. Vilhjálmsson and D. Speed, *Nat. Commun.* 12 (2021), 4192,
 Methods ("New prediction tools"). -/
@@ -292,12 +297,6 @@ theorem boltPrior_variance {m : ℕ} {p f2 : ℝ} (hpne : p ≠ 0) (hp1ne : p �
   have hmix := bolt_secondMoment (p := p) (f2 := f2) hpne hp1ne e j
   rw [mixtureSecondMoment, boltWeights, Fin.sum_univ_two] at hmix
   simpa using hmix
-
-/-- **The Bolt prior is a probability measure**, by main's
-`isProbabilityMeasure_mixturePrior`. -/
-theorem isProbabilityMeasure_boltPrior {pn : NNReal} (hple : pn ≤ 1) (σ0 σ1 : NNReal) :
-    MeasureTheory.IsProbabilityMeasure (mixturePrior pn σ0 σ1) :=
-  isProbabilityMeasure_mixturePrior hple σ0 σ1
 
 /-- **The ridge prior is the Bolt prior at `p = f² = 1/2` as measures**: both components of
 `mixturePrior` then have variance `e j`, so the mixture is `N(0, e j)` itself.
@@ -331,8 +330,29 @@ noncomputable def bayesRPrior (π : Fin 4 → ℝ) (σ1 σ2 σ3 : NNReal) :
       ((ENNReal.ofReal (π 2)) • ProbabilityTheory.gaussianReal 0 σ2 +
         (ENNReal.ofReal (π 3)) • ProbabilityTheory.gaussianReal 0 σ3))
 
+
+/-- **The BayesR prior is a probability measure** when `∑ πᵢ = 1` and the weights are
+nonnegative: its four components are probability measures (a point mass and three Gaussians)
+and the weights sum to one.
+
+Source: Q. Zhang, F. Privé, B. Vilhjálmsson and D. Speed, *Nat. Commun.* 12 (2021), 4192,
+Methods ("New prediction tools"). -/
+theorem isProbabilityMeasure_bayesRPrior {π : Fin 4 → ℝ} (hπ0 : ∀ i, 0 ≤ π i)
+    (hπsum : ∑ i, π i = 1) (σ1 σ2 σ3 : NNReal) :
+    MeasureTheory.IsProbabilityMeasure (bayesRPrior π σ1 σ2 σ3) := by
+  constructor
+  rw [bayesRPrior]
+  simp only [add_apply, smul_apply, smul_eq_mul, MeasureTheory.measure_univ, mul_one]
+  have h23 : (0:ℝ) ≤ π 2 + π 3 := add_nonneg (hπ0 2) (hπ0 3)
+  have h123 : (0:ℝ) ≤ π 1 + (π 2 + π 3) := add_nonneg (hπ0 1) h23
+  rw [← ENNReal.ofReal_add (hπ0 2) (hπ0 3), ← ENNReal.ofReal_add (hπ0 1) h23,
+    ← ENNReal.ofReal_add (hπ0 0) h123]
+  rw [show π 0 + (π 1 + (π 2 + π 3)) = ∑ i, π i by rw [Fin.sum_univ_four]; ring, hπsum,
+    ENNReal.ofReal_one]
+
 /-- **The BayesR prior's second moment is `e j`**, the value `bayesR_secondMoment` computes:
 the point mass contributes nothing and the three Gaussians contribute their variances.
+Derived here, as for the other two families.
 
 Source: Q. Zhang, F. Privé, B. Vilhjálmsson and D. Speed, *Nat. Commun.* 12 (2021), 4192,
 Methods ("New prediction tools"). -/
