@@ -112,7 +112,6 @@
 - [Local stability of the disease-free equilibrium below threshold](dfe-locally-exponentially-stable.md)
 - [Instability of the disease-free equilibrium above threshold](dfe-unstable.md)
 - [Local asymptotic stability below threshold](dfe-locally-asymptotically-stable.md)
-- [Threshold dynamics of the disease-free equilibrium](dfe-threshold.md)
 - [Positive invariance and well-posedness](exists-unique-solution.md)
 - [Backward bifurcation in the `bistableParams` family](backward-bifurcation-bistable-params.md)
 
