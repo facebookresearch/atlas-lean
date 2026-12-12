@@ -12,10 +12,11 @@ Gamarnik's result holds even on inputs for which every probability is either zer
 
 ## Proof depends on
 
-- [Two-counter stability from zero counters is undecidable](undecidability-of-two-counter-stability.md)
+- [Undecidability of two-counter halting](../../../equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
+- [From halting to boundedness with the zero-counter start as halting target](halting-to-counter-boundedness.md)
 - [Transferring stability along the counter-machine simulation](stability-transfer-for-encoded-runs.md)
 
 ## Sources
 
 - B. Poonen, “Undecidable problems: a sampler,” in *Interpreting Gödel: Critical Essays*, Cambridge University Press (2014), 211–241, [doi:10.1017/CBO9780511756306.015](https://doi.org/10.1017/CBO9780511756306.015). [arXiv:1204.0299v2](https://arxiv.org/abs/1204.0299v2), §11, “Stability of random walks,” including the deterministic restriction and Turing-machine simulation.
-- D. Gamarnik, “On deciding stability of constrained homogeneous random walks and queueing systems,” *Mathematics of Operations Research* 27 (2002), 272–293, [doi:10.1287/moor.27.2.272.321](https://doi.org/10.1287/moor.27.2.272.321). Result as stated in Poonen's survey; see also Gamarnik, [arXiv:math/0204268v1](https://arxiv.org/abs/math/0204268v1), §5, for the counter-machine construction used in that paper.
+- D. Gamarnik, “On deciding stability of constrained homogeneous random walks and queueing systems,” *Mathematics of Operations Research* 27 (2002), 272–293, [doi:10.1287/moor.27.2.272.321](https://doi.org/10.1287/moor.27.2.272.321). Result as stated in Poonen's survey; see also Gamarnik, [arXiv:math/0204268v1](https://arxiv.org/abs/math/0204268v1), §4, Theorem 1 (halting remains undecidable for positive return to the zero-counter start) and §5, pp. 8–10 (the same configuration is encoded as the origin).
