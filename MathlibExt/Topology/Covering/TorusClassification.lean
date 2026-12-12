@@ -52,9 +52,8 @@ private abbrev modOne : V →+ T :=
   (QuotientAddGroup.mk' (AddSubgroup.zmultiples (1 : ℝ))).prodMap
     (QuotientAddGroup.mk' (AddSubgroup.zmultiples (1 : ℝ)))
 
-private lemma cast_inj : Injective castZ := fun _ _ h ↦
-  Prod.ext (Int.cast_injective (α := ℝ) (congrArg Prod.fst h))
-    (Int.cast_injective (α := ℝ) (congrArg Prod.snd h))
+private lemma cast_inj : Injective castZ :=
+  (Int.cast_injective (α := ℝ)).prodMap (Int.cast_injective (α := ℝ))
 
 private lemma cast_zero (n : Z) : modOne (castZ n) = 0 := by
   apply Prod.ext <;> apply (AddCircle.coe_eq_zero_iff (1 : ℝ)).mpr
@@ -161,7 +160,8 @@ R/\mathbb Z)^2$ is a covering, including the plane when $L=0$.
 Source: Posed as an exercise in O. Ya. Viro, O. A. Ivanov, N. Yu. Netsvetaev and V. M. Kharlamov,
 [*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
 §41x, Exercise 41.10x(5), printed p. 209, for classification up to equivalence and subordination.
-The verification for each translation quotient is derived here. -/
+See 34.G, printed p. 180, for the standard plane cover. The verification for arbitrary translation
+subgroups is derived here. -/
 public theorem covering (L : AddSubgroup Z) : IsCoveringMap (projection L) :=
   (translations L).isCoveringMap
 
@@ -176,7 +176,8 @@ origin of the plane.
 Source: Posed as an exercise in O. Ya. Viro, O. A. Ivanov, N. Yu. Netsvetaev and V. M. Kharlamov,
 [*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
 §41x, Exercise 41.10x(5), printed p. 209, for classification up to equivalence and subordination.
-The endpoint normalization used for the classification is derived here. -/
+See 36.2 and 36.D–E, printed p. 185, for the circle endpoint and the torus fundamental group.
+The two-coordinate normalization used in the lattice models is derived here. -/
 public def winding : FundamentalGroup T 0 ≃* Multiplicative Z :=
   ((transCover.fundamentalGroupEquiv zeroLift).trans MulOpposite.opMulEquiv.symm).trans
     (AddEquiv.toMultiplicative ints.symm)
@@ -198,7 +199,8 @@ vector. No choice of representative can change the endpoint.
 Source: Posed as an exercise in O. Ya. Viro, O. A. Ivanov, N. Yu. Netsvetaev and V. M. Kharlamov,
 [*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
 §41x, Exercise 41.10x(5), printed p. 209, for classification up to equivalence and subordination.
-The formula for an actual continuous lift is derived here. -/
+See also 36.2, printed p. 185, for a circle lift from zero. The pair of endpoint coordinates
+for an actual plane lift is derived here. -/
 public theorem winding_of_lift (c : Path (0 : T) 0) (f : C(I, V)) (h0 : f 0 = 0)
     (hf : (fun u : V ↦ ((u.1 : UnitAddCircle), (u.2 : UnitAddCircle))) ∘ f = c) :
     let n := (winding (fromPath (.mk c))).toAdd
@@ -317,8 +319,7 @@ Source: Posed as an exercise in O. Ya. Viro, O. A. Ivanov, N. Yu. Netsvetaev and
 §41x, Exercise 41.10x(5), printed p. 209, for classification up to equivalence and subordination.
 Path-connectedness of the chosen models is derived here. -/
 public instance model_pathConnected (L : AddSubgroup Z) : PathConnectedSpace (Model L) :=
-  (QuotientAddGroup.isQuotientMap_mk (L.map castZ)).surjective.pathConnectedSpace
-    (QuotientAddGroup.isQuotientMap_mk _).continuous
+  Quotient.instPathConnectedSpace
 
 private lemma paths [ConnectedSpace E] (hp : IsCoveringMap p) : PathConnectedSpace E := by
   have := hp.locallyPathConnectedSpace
@@ -413,7 +414,8 @@ zero, not the cardinality of an empty fiber.
 Source: Posed as an exercise in O. Ya. Viro, O. A. Ivanov, N. Yu. Netsvetaev and V. M. Kharlamov,
 [*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
 §41x, Exercise 41.10x(5), printed p. 209, for classification up to equivalence and subordination.
-The sheet formula is derived here. -/
+See also 40.G, p. 205, for finite sheet number as subgroup index. The winding-coordinate
+formula including the infinite-index convention is derived here. -/
 public theorem card_fiber (L : AddSubgroup Z) (x : T) :
     Nat.card (projection L ⁻¹' {x}) = L.index := by
   obtain ⟨a, ha⟩ := (downQ L).surjective x
@@ -441,39 +443,38 @@ private lemma compareRange {A B X : Type*} [TopologicalSpace A] [TopologicalSpac
   rw [mapOfEq_rfl]
   exact hq.range_map_le_of_lift (f := ⟨p, hp.continuous⟩) (a₀ := v) (e₀ := b.val) b.property hm hc
 
-private lemma factorOnly (L M : AddSubgroup Z) :
-    (∃ f : C(Model L, Model M), projection M ∘ f = projection L) ↔ L ≤ M := by
-  constructor
-  · rintro ⟨f, hf⟩ n hn
-    obtain ⟨γ, rfl⟩ := ontoW n
-    let e : projection M ⁻¹' {(0 : T)} := ⟨f 0, (congrFun hf 0).trans (projection L).map_zero⟩
-    have hr := compareRange (covering L) (covering M) (origin L) e f rfl hf
-    exact (onModel M e γ).mp (hr ((onModel L (origin L) γ).mpr hn))
-  · exact fun h ↦ ⟨factor h, factor_proj h⟩
+-- For connected covers the label is independent of the chosen point over zero.
+private lemma lattice_mark [ConnectedSpace F] (hq : IsCoveringMap q)
+    (f f' : q ⁻¹' {(0 : T)}) : lattice hq f = lattice hq f' :=
+  (model_iff hq f _).mp ((model_iff hq f' _).mpr rfl)
+
+private lemma basedLift {A B X : Type*} [TopologicalSpace A] [TopologicalSpace B]
+    [TopologicalSpace X] [PathConnectedSpace A] [LocallyPathConnectedSpace A]
+    {p : A → X} {q : B → X} (hp : IsCoveringMap p) (hq : IsCoveringMap q)
+    {x : X} (a : p ⁻¹' {x}) (b : q ⁻¹' {x})
+    (le : (mapOfEq ⟨p, hp.continuous⟩ a.property).range ≤
+      (mapOfEq ⟨q, hq.continuous⟩ b.property).range) :
+    ∃ u : C(A, B), q ∘ u = p := by
+  obtain ⟨a, rfl⟩ := a
+  rw [mapOfEq_rfl] at le
+  obtain ⟨u, _, hu⟩ := (hq.exists_lift_iff_range_map_le (f := ⟨p, hp.continuous⟩)
+    (a₀ := a) (e₀ := b.val) b.property).mpr le
+  exact ⟨u, hu⟩
 
 private lemma continuousFactor_iff [ConnectedSpace E] [ConnectedSpace F]
     (hp : IsCoveringMap p) (hq : IsCoveringMap q) (e : p ⁻¹' {(0 : T)}) (f : q ⁻¹' {(0 : T)}) :
     (∃ u : C(E, F), q ∘ u = p) ↔ lattice hp e ≤ lattice hq f := by
-  obtain ⟨a, ha⟩ := (model_iff hp e _).mpr rfl
-  obtain ⟨b, hb⟩ := (model_iff hq f _).mpr rfl
-  refine Iff.trans ?_ (factorOnly _ _)
+  have range_le (z : q ⁻¹' {(0 : T)}) : R hp e ≤ R hq z ↔ lattice hp e ≤ lattice hq z := by
+    change R hp e ≤ R hq z ↔ (R hp e).map winding.toMonoidHom ≤ (R hq z).map winding.toMonoidHom
+    exact (Subgroup.map_le_map_iff_of_injective (f := winding.toMonoidHom) winding.injective).symm
   constructor
   · rintro ⟨u, hu⟩
-    refine ⟨(⟨b, b.continuous⟩ : C(_, _)).comp (u.comp ⟨a.symm, a.symm.continuous⟩),
-      funext fun z ↦ ?_⟩
-    have h₁ := congrFun hb (u (a.symm z))
-    have h₂ := congrFun hu (a.symm z)
-    have h₃ := congrFun ha (a.symm z)
-    simp only [Function.comp_apply, a.apply_symm_apply] at h₁ h₂ h₃
-    exact h₁.trans (h₂.trans h₃.symm)
-  · rintro ⟨u, hu⟩
-    refine ⟨(⟨b.symm, b.symm.continuous⟩ : C(_, _)).comp (u.comp ⟨a, a.continuous⟩),
-      funext fun z ↦ ?_⟩
-    have h₁ := congrFun hb (b.symm (u (a z)))
-    have h₂ := congrFun hu (a z)
-    have h₃ := congrFun ha z
-    simp only [Function.comp_apply, b.apply_symm_apply] at h₁ h₂ h₃
-    exact h₁.symm.trans (h₂.trans h₃)
+    let z : q ⁻¹' {(0 : T)} := ⟨u e.val, (congrFun hu e.val).trans e.property⟩
+    rw [← lattice_mark hq z f]; exact (range_le z).mp (compareRange hp hq e z u rfl hu)
+  · intro h
+    have := paths hp
+    have := hp.locallyPathConnectedSpace
+    exact basedLift hp hq e f ((range_le f).mpr h)
 
 /-- **A connected torus cover maps to another exactly when their winding subgroups nest.**
 
@@ -484,7 +485,9 @@ subgroup is contained in the second. No prescribed image of the first mark is re
 Source: Posed as an exercise in O. Ya. Viro, O. A. Ivanov, N. Yu. Netsvetaev and V. M. Kharlamov,
 [*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
 §41x, Exercise 41.10x(5), printed p. 209, for classification up to equivalence and subordination.
-The inclusion direction and the description using unmarked maps are established here. -/
+See 40.N, p. 206, and 41.Ax, p. 207, for necessity and sufficiency of marked subgroup inclusion;
+41.Fx, p. 209, identifies the orders. The unmarked test in fixed winding coordinates is derived
+here. -/
 public theorem factor_iff [ConnectedSpace E] [ConnectedSpace F]
     (hp : IsCoveringMap p) (hq : IsCoveringMap q) (e : p ⁻¹' {(0 : T)}) (f : q ⁻¹' {(0 : T)}) :
     (∃ u : E → F, q ∘ u = p ∧ IsCoveringMap u ∧ Surjective u) ↔ lattice hp e ≤ lattice hq f := by
