@@ -21,12 +21,14 @@ import Mathlib.Tactic
 # Absolute stability, A-stability and the implicit Euler method
 
 For a linear multistep method `M` (as `LinearMultistepData`), `stabilityPoly M h̄` is
-`π(z; h̄) = ρ(z) − h̄ σ(z)` over `ℂ`. `M` is absolutely stable at `h̄` when the coefficient of `z^k`
-(that is, `α_k − h̄ β_k`) is nonzero and every root of `π(·; h̄)` lies in the open unit disk;
+`π(z; h̄) = ρ(z) − h̄ σ(z)` over `ℂ`. `M` is absolutely stable at `h̄` when `π(·; h̄)` has
+degree exactly `k` and every root of `π(·; h̄)` lies in the open unit disk;
 `absoluteStabilityRegion M` is the set of such `h̄`, and `IsAStable M` says it contains the open
 left half-plane. This module proves:
 
 * `absoluteStabilityRegion_explicitEuler`: explicit Euler has `R_A = {h̄ : |1 + h̄| < 1}`;
+* `degree_stabilityPoly_oneStep_eq_one_iff`: for a one-step method the degree condition is
+  `α₁ − h̄ β₁ ≠ 0`;
 * `isRoot_implicitEuler_iff`, `absoluteStabilityRegion_implicitEuler`: implicit Euler has
   `π(z; h̄) = (1 − h̄) z − 1`, whose only root for `h̄ ≠ 1` is `1/(1 − h̄)`, so
   `R_A = {h̄ : |1 − h̄| > 1}`;
@@ -55,13 +57,13 @@ of Oxford, version of 2 March 2022, §3.6, the stability polynomial (78). -/
 noncomputable def stabilityPoly (hbar : ℂ) : ℂ[X] :=
   M.rho.map (algebraMap ℝ ℂ) - C hbar * M.sigma.map (algebraMap ℝ ℂ)
 
-/-- Absolute stability at `h̄`: the coefficient of `z^k` in `π(·; h̄)`, which is `α_k − h̄ β_k`, is
-nonzero, and every root `r` of `π(·; h̄)` has `|r| < 1`.
+/-- Absolute stability at `h̄`: `π(·; h̄)` has degree exactly `k` (for a method built from
+coefficients, this says `α_k − h̄ β_k ≠ 0`), and every root `r` of `π(·; h̄)` has `|r| < 1`.
 
 Source: E. Süli, *Numerical Solution of Ordinary Differential Equations* (2022), §3.6,
 Definition 9, and §4, Definition 10. -/
 def IsAbsolutelyStable (hbar : ℂ) : Prop :=
-  (M.stabilityPoly hbar).coeff k ≠ 0 ∧ ∀ r : ℂ, (M.stabilityPoly hbar).IsRoot r → ‖r‖ < 1
+  (M.stabilityPoly hbar).degree = k ∧ ∀ r : ℂ, (M.stabilityPoly hbar).IsRoot r → ‖r‖ < 1
 
 /-- The region of absolute stability `R_A`.
 
@@ -110,15 +112,36 @@ theorem eval_stabilityPoly_oneStep {α β : Fin 2 → ℝ} (hα : α (Fin.last 1
   simp [LinearMultistepData.stabilityPoly, linearMultistepMethod, ofFn_eq_sum_monomial,
     Fin.sum_univ_two]
 
-/-- The coefficient of `z` in the stability polynomial of a one-step method is `α₁ − h̄ β₁`.
+/-- The stability polynomial of a one-step method is
+`π(z; h̄) = (α₁ − h̄ β₁) z + (α₀ − h̄ β₀)`.
 
 Derived here. -/
-theorem coeff_stabilityPoly_oneStep {α β : Fin 2 → ℝ} (hα : α (Fin.last 1) ≠ 0)
+theorem stabilityPoly_oneStep {α β : Fin 2 → ℝ} (hα : α (Fin.last 1) ≠ 0)
     (h₀ : α 0 ≠ 0 ∨ β 0 ≠ 0) (hbar : ℂ) :
-    ((linearMultistepMethod 1 one_pos α β hα h₀).stabilityPoly hbar).coeff 1 =
-      (α 1 : ℂ) - hbar * (β 1 : ℂ) := by
-  simp [LinearMultistepData.stabilityPoly, LinearMultistepData.coeff_rho,
-    LinearMultistepData.coeff_sigma, coeff_C_mul]
+    (linearMultistepMethod 1 one_pos α β hα h₀).stabilityPoly hbar =
+      C ((α 1 : ℂ) - hbar * (β 1 : ℂ)) * X + C ((α 0 : ℂ) - hbar * (β 0 : ℂ)) := by
+  simp only [LinearMultistepData.stabilityPoly, linearMultistepMethod, ofFn_eq_sum_monomial,
+    ← C_mul_X_pow_eq_monomial, map_sub, map_mul]
+  simp
+  ring
+
+/-- **The degree condition for a one-step method.** `π(·; h̄)` has degree exactly `1` if and only
+if `α₁ − h̄ β₁ ≠ 0`.
+
+Derived here. -/
+theorem degree_stabilityPoly_oneStep_eq_one_iff {α β : Fin 2 → ℝ} (hα : α (Fin.last 1) ≠ 0)
+    (h₀ : α 0 ≠ 0 ∨ β 0 ≠ 0) (hbar : ℂ) :
+    ((linearMultistepMethod 1 one_pos α β hα h₀).stabilityPoly hbar).degree = (1 : ℕ) ↔
+      (α 1 : ℂ) - hbar * (β 1 : ℂ) ≠ 0 := by
+  rw [stabilityPoly_oneStep]
+  constructor
+  · intro h h0
+    rw [h0, C_0, zero_mul, zero_add] at h
+    have := degree_C_le (a := (α 0 : ℂ) - hbar * (β 0 : ℂ))
+    rw [h] at this
+    exact absurd this (by decide)
+  · intro h
+    rw [degree_linear h]; rfl
 
 /-- **The region of absolute stability of the explicit Euler method.** Its stability polynomial is
 `z − (1 + h̄)`, so `R_A = {h̄ : |1 + h̄| < 1}`.
@@ -126,7 +149,7 @@ theorem coeff_stabilityPoly_oneStep {α β : Fin 2 → ℝ} (hα : α (Fin.last 
 Derived here.
 
 Source: E. Süli, *Numerical Solution of Ordinary Differential Equations*, lecture notes, University
-of Oxford, version of 2 March 2022, §4, Exercise 6(a) and the example after Definition 10. -/
+of Oxford, version of 2 March 2022, §4, Exercise 6(a) and its solution. -/
 theorem absoluteStabilityRegion_explicitEuler :
     explicitEuler.absoluteStabilityRegion = {hbar : ℂ | ‖1 + hbar‖ < 1} := by
   ext hbar
@@ -134,13 +157,13 @@ theorem absoluteStabilityRegion_explicitEuler :
     have e : (explicitEuler.stabilityPoly hbar).eval r = r - (1 + hbar) := by
       rw [explicitEuler, eval_stabilityPoly_oneStep]; simp; ring
     rw [IsRoot.def, e, sub_eq_zero]
-  have hc : (explicitEuler.stabilityPoly hbar).coeff 1 = 1 := by
-    rw [explicitEuler, coeff_stabilityPoly_oneStep]; simp
+  have hc : (explicitEuler.stabilityPoly hbar).degree = (1 : ℕ) := by
+    rw [explicitEuler, degree_stabilityPoly_oneStep_eq_one_iff]; simp
   simp only [LinearMultistepData.absoluteStabilityRegion, LinearMultistepData.IsAbsolutelyStable,
-    Set.mem_ofPred_eq, hc, hev]
+    Set.mem_ofPred_eq, hev]
   constructor
   · rintro ⟨-, h⟩; exact h _ rfl
-  · intro h; exact ⟨one_ne_zero, fun r hr => hr ▸ h⟩
+  · intro h; exact ⟨hc, fun r hr => hr ▸ h⟩
 
 /-- The implicit Euler method's stability polynomial at `r` is `(1 − h̄) r − 1`.
 
@@ -151,6 +174,13 @@ of Oxford, version of 2 March 2022, §4.1, the example before Definition 11. -/
 theorem eval_stabilityPoly_implicitEuler (hbar r : ℂ) :
     (implicitEuler.stabilityPoly hbar).eval r = (1 - hbar) * r - 1 := by
   rw [implicitEuler, eval_stabilityPoly_oneStep]; simp; ring
+
+/-- The degree condition for implicit Euler: `π(·; h̄)` has degree `1` exactly when `h̄ ≠ 1`.
+
+Derived here. -/
+theorem degree_stabilityPoly_implicitEuler_eq_one_iff (hbar : ℂ) :
+    (implicitEuler.stabilityPoly hbar).degree = (1 : ℕ) ↔ (1 : ℂ) - hbar ≠ 0 := by
+  rw [implicitEuler, degree_stabilityPoly_oneStep_eq_one_iff]; simp
 
 /-- For `h̄ ≠ 1` the only root of the implicit Euler stability polynomial is `1/(1 − h̄)`.
 
@@ -174,8 +204,7 @@ of Oxford, version of 2 March 2022, §4.1, the example before Definition 11. -/
 theorem absoluteStabilityRegion_implicitEuler :
     implicitEuler.absoluteStabilityRegion = {hbar : ℂ | 1 < ‖1 - hbar‖} := by
   ext hbar
-  have hc : (implicitEuler.stabilityPoly hbar).coeff 1 = 1 - hbar := by
-    rw [implicitEuler, coeff_stabilityPoly_oneStep]; simp
+  have hc := degree_stabilityPoly_implicitEuler_eq_one_iff hbar
   simp only [LinearMultistepData.absoluteStabilityRegion, LinearMultistepData.IsAbsolutelyStable,
     Set.mem_ofPred_eq, hc]
   constructor
