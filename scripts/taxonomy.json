@@ -18671,6 +18671,7 @@
   "MathlibExt/Combinatorics/Words/MetaAutomaticSequencesThueMorseQuartoComplexityFormula": {"to": "Combinatorics/combinatorics-on-words/automatic-sequences", "title": "Meta-automatic sequences"},
   "MathlibExt/Combinatorics/Words/MetaAutomaticSequencesThueMorseQuartoComplexityTwoPow": {"to": "Combinatorics/combinatorics-on-words/automatic-sequences", "title": "Meta-automatic sequences"},
   "MathlibExt/Combinatorics/Words/MetaAutomaticTwo": {"to": "Combinatorics/combinatorics-on-words/automatic-sequences", "title": "Meta-automatic sequences"},
+  "MathlibExt/Combinatorics/Words/MetaAutomaticTwoAffine": {"to": "Combinatorics/combinatorics-on-words/automatic-sequences", "title": "Meta-automatic sequences"},
   "MathlibExt/Combinatorics/Words/MetaAutomaticTwoDFAO": {"to": "Combinatorics/combinatorics-on-words/automatic-sequences", "title": "Meta-automatic sequences"},
   "MathlibExt/Combinatorics/Words/MetaAutomaticTwoDigitFormula": {"to": "Combinatorics/combinatorics-on-words/automatic-sequences", "title": "Meta-automatic sequences"},
   "MathlibExt/Combinatorics/Words/MetaAutomaticTwoDigitMask": {"to": "Combinatorics/combinatorics-on-words/automatic-sequences", "title": "Meta-automatic sequences"},
