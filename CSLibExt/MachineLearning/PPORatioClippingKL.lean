@@ -11,6 +11,8 @@ public import CSLibExt.MachineLearning.PPOClippedSurrogate
 public import MathlibExt.InformationTheory.VectorGaussianKL
 public import Mathlib.Probability.ProbabilityMassFunction.Constructions
 import MathlibExt.InformationTheory.FiniteEntropy
+import MathlibExt.InformationTheory.InformationMeasures
+import MathlibExt.Probability.Distributions.GaussianMLE
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Tactic.FieldSimp
@@ -25,18 +27,21 @@ $r_t(\theta) = \pi_\theta(a_t \mid s_t)/\pi_{\theta_{\mathrm{old}}}(a_t \mid s_t
 action $a_t$ at the state $s_t$ inside the clipping range
 $[1 - \epsilon, 1 + \epsilon]$. Wang, He and Tan (2019) observe that this does not bound the
 Kullback–Leibler divergence between the old and the new action distributions at $s_t$: the ratio
-constrains the mass or density of one action only. For a policy class that contains every
-probability vector with positive entries on at least three actions, or every Gaussian distribution
-on $\mathbb R^D$, the divergence is unbounded over the parameters whose ratio lies in the clipping
-range.
+constrains the mass or density of one action only. For a policy class whose values at $s_t$ are
+exactly the probability vectors with positive entries on at least three actions, or exactly the
+Gaussian distributions on $\mathbb R^D$ with positive definite covariance, the divergence is
+unbounded over the parameters whose ratio lies in the clipping range.
 
 ## Main results
 
 * `iSup_klDiv_clipSet_eq_top`: for the probability vectors with positive entries on a finite set of
-  at least $3$ actions, the supremum of the divergence over the clipping set is $\infty$ and is not
-  attained, and a probability vector that vanishes on an action other than $a_t$ and has ratio $1$
-  has infinite divergence; for the Gaussian distributions on $\mathbb R^D$, $D \ge 1$, with
-  positive definite covariance, the supremum is $\infty$.
+  at least $3$ actions, the supremum of the divergence over the clipping set is $\infty$, the
+  divergence is finite at every parameter, and a probability vector that vanishes on an action
+  other than $a_t$ and has mass $\pi_{\theta_{\mathrm{old}}}(a_t \mid s_t)$ at $a_t$ has infinite
+  divergence; for the Gaussian distributions on $\mathbb R^D$, $D \ge 1$, with positive definite
+  covariance, the supremum is $\infty$.
+* `iSup_klDiv_clipSet_eq_top_pmf` and `iSup_klDiv_clipSet_eq_top_gaussian`: the finite and the
+  Gaussian case separately.
 
 ## Implementation notes
 
@@ -47,6 +52,9 @@ range.
   positive definite covariance.
 * The clipping parameter is any $\epsilon \ge 0$; the old parameter has ratio $1$, so the clipping
   set is not empty.
+* In the finite case, the divergence is finite at every parameter while its supremum is $\infty$:
+  the supremum is not attained. The probability vector with infinite divergence has ratio $1$ at
+  $a_t$; it is not a value of the policy class, as it has a zero entry.
 * In the finite case the construction keeps the mass of $a_t$ and moves the mass of a second
   action to a third one; with two actions the ratio at $a_t$ determines the probability vector. In
   the Gaussian case it takes the covariance $\lambda I$ with $\lambda$ small and a mean at the
@@ -147,33 +155,6 @@ private theorem shiftMass_right [DecidableEq A] (p : PMF A) {a' a'' : A} (h : a'
 
 variable [MeasurableSpace A]
 
-private theorem real_toMeasure_singleton [MeasurableSingletonClass A] (p : PMF A) (b : A) :
-    p.toMeasure.real {b} = (p b).toReal := by
-  rw [measureReal_def, PMF.toMeasure_apply_singleton p b (measurableSet_singleton b)]
-
-private theorem absolutelyContinuous_of_ne_zero {p q : PMF A} (hq : ∀ b, q b ≠ 0) :
-    p.toMeasure ≪ q.toMeasure := by
-  refine Measure.AbsolutelyContinuous.mk fun u hu h0 => ?_
-  have hd := (PMF.toMeasure_apply_eq_zero_iff q hu).1 h0
-  have he : u = ∅ := by
-    ext b
-    simp only [Set.mem_empty_iff_false, iff_false]
-    intro hb
-    exact Set.disjoint_left.1 hd ((PMF.mem_support_iff q b).2 (hq b)) hb
-  rw [he, measure_empty]
-
-private theorem klDiv_ne_top_of_ne_zero [Finite A] [MeasurableSingletonClass A] {p q : PMF A}
-    (hq : ∀ b, q b ≠ 0) :
-    klDiv p.toMeasure q.toMeasure ≠ ⊤ :=
-  klDiv_ne_top_iff.2 ⟨absolutelyContinuous_of_ne_zero hq, Integrable.of_finite⟩
-
-private theorem klDiv_eq_top_of_eq_zero [MeasurableSingletonClass A] {p q : PMF A} {b : A}
-    (hp : p b ≠ 0) (hq : q b = 0) :
-    klDiv p.toMeasure q.toMeasure = ⊤ := by
-  refine klDiv_of_not_ac fun hac => hp ?_
-  have h := hac (by rw [PMF.toMeasure_apply_singleton q b (measurableSet_singleton b), hq])
-  rwa [PMF.toMeasure_apply_singleton p b (measurableSet_singleton b)] at h
-
 /-- The divergence from `p` to the shifted vector, for `0 < δ ≤ 1`, is at least
 `p(a') log (1 / δ) - 1`. -/
 private theorem le_toReal_klDiv_shift [Fintype A] [MeasurableSingletonClass A] [DecidableEq A]
@@ -197,9 +178,8 @@ private theorem le_toReal_klDiv_shift [Fintype A] [MeasurableSingletonClass A] [
         nlinarith [hpos b, hpos a']
       · rw [shiftMass_of_ne p hb' hb''] at h2
         linarith [hpos b]
-  rw [toReal_klDiv_eq_sum (absolutelyContinuous_of_ne_zero hq)
-    (by rw [measure_univ, measure_univ])]
-  simp only [real_toMeasure_singleton, toReal_shift]
+  rw [toReal_klDiv_toMeasure fun b hb => absurd hb (hq b)]
+  simp only [toReal_shift]
   rw [Fintype.sum_eq_add a' a'' h fun b hb => by
     rw [shiftMass_of_ne p hb.1 hb.2, div_self (hpos b).ne', Real.log_one, mul_zero]]
   rw [shiftMass_left p h, shiftMass_right p h]
@@ -254,20 +234,6 @@ private theorem quad_smul_one [DecidableEq ι] {l : ℝ} (hl : 0 < l) (v : ι �
     v ⬝ᵥ (l • (1 : Matrix ι ι ℝ))⁻¹ *ᵥ v = l⁻¹ * (v ⬝ᵥ v) := by
   rw [inv_smul_one hl, Matrix.smul_mulVec, Matrix.one_mulVec, dotProduct_smul, smul_eq_mul]
 
-private theorem dotProduct_self_nonneg' (v : ι → ℝ) : 0 ≤ v ⬝ᵥ v :=
-  Finset.sum_nonneg fun i _ => mul_self_nonneg (v i)
-
-private theorem pdf_pos [DecidableEq ι] {S : Matrix ι ι ℝ} (hS : S.PosDef)
-    (μ y : EuclideanSpace ℝ ι) :
-    0 < MetaMathlibExt.multivariateGaussianPDFReal μ S y := by
-  unfold MetaMathlibExt.multivariateGaussianPDFReal
-  have h2 : 0 < √(2 * Real.pi) := Real.sqrt_pos.2 (by positivity)
-  exact mul_pos (mul_pos (inv_pos.2 (pow_pos h2 _)) (inv_pos.2 (Real.sqrt_pos.2 hS.det_pos)))
-    (Real.exp_pos _)
-
-private theorem trace_pos [Nonempty ι] {S : Matrix ι ι ℝ} (hS : S.PosDef) : 0 < S.trace :=
-  Finset.sum_pos (fun _ _ => hS.diag_pos) Finset.univ_nonempty
-
 /-- The density of `N(μ, l I)` at `y`. -/
 private theorem pdf_smul_one [DecidableEq ι] {l : ℝ} (hl : 0 < l) (μ y : EuclideanSpace ℝ ι) :
     MetaMathlibExt.multivariateGaussianPDFReal μ (l • (1 : Matrix ι ι ℝ)) y =
@@ -283,7 +249,8 @@ private theorem le_klReal_smul_one [DecidableEq ι] {S : Matrix ι ι ℝ} (hS :
   rw [multivariateGaussianKLReal, det_smul_one, quad_smul_one hl, inv_smul_one hl,
     Matrix.smul_mul, Matrix.one_mul, Matrix.trace_smul, smul_eq_mul,
     Real.log_div (pow_pos hl _).ne' hS.det_pos.ne', Real.log_pow]
-  have := dotProduct_self_nonneg' (WithLp.ofLp (μ₀ - μ))
+  have : 0 ≤ WithLp.ofLp (μ₀ - μ) ⬝ᵥ WithLp.ofLp (μ₀ - μ) := by
+    simpa using dotProduct_self_star_nonneg (WithLp.ofLp (μ₀ - μ))
   have : 0 ≤ l⁻¹ * (WithLp.ofLp (μ₀ - μ) ⬝ᵥ WithLp.ofLp (μ₀ - μ)) :=
     mul_nonneg (inv_pos.2 hl).le this
   linarith
@@ -292,67 +259,19 @@ end Gaussian
 
 /-! ### The theorem -/
 
-/-- **Ratio clipping does not bound the KL divergence.** Fix a state $s_t$, an action $a_t$, a
-clipping parameter $\epsilon \ge 0$ and a family of policies indexed by parameters $\theta$, where
-$\pi_\theta(a \mid s_t)$ is the mass or the density of the action $a$ under the action distribution
-$\pi_\theta(\cdot \mid s_t)$. For an old parameter $\theta_{\mathrm{old}}$, let
-$r_t(\theta) = \pi_\theta(a_t \mid s_t)/\pi_{\theta_{\mathrm{old}}}(a_t \mid s_t)$ (with $x/0 = 0$),
-let $\Theta = \{\theta : 1 - \epsilon \le r_t(\theta) \le 1 + \epsilon\}$, and let
-$\mathrm{KL}(\mu \,\|\, \nu) \in [0, \infty]$ be the Kullback–Leibler divergence. For Gaussian
-policies on $\mathbb R^D$, $\pi_\theta(\cdot \mid s_t) = \mathcal N(\mu_\theta, \Sigma_\theta)$
-with a mean $\mu_\theta \in \mathbb R^D$ and a symmetric positive definite $D \times D$ matrix
-$\Sigma_\theta$, and
-
-$$\pi_\theta(a \mid s_t) = \frac{1}{(2\pi)^{D/2}\sqrt{\det \Sigma_\theta}}
-  \exp\Bigl(-\frac{(a - \mu_\theta)^\top \Sigma_\theta^{-1} (a - \mu_\theta)}{2}\Bigr).$$
-
-Then:
-
-* if the actions form a finite set $A$ with at least $3$ elements and, as $\theta$ varies,
-  $\pi_\theta(\cdot \mid s_t)$ ranges exactly over the probability vectors on $A$ with positive
-  entries, then
-  $\sup_{\theta \in \Theta} \mathrm{KL}(\pi_{\theta_{\mathrm{old}}}(\cdot \mid s_t) \,\|\,
-  \pi_\theta(\cdot \mid s_t)) = \infty$;
-* in that case
-  $\mathrm{KL}(\pi_{\theta_{\mathrm{old}}}(\cdot \mid s_t) \,\|\, \pi_\theta(\cdot \mid s_t)) <
-  \infty$ for every $\theta$, so the supremum is not attained;
-* in that case some probability vector $q$ on $A$ with
-  $q(a_t) = \pi_{\theta_{\mathrm{old}}}(a_t \mid s_t)$, whose ratio is therefore $1$, vanishes on
-  an action other than $a_t$ and has
-  $\mathrm{KL}(\pi_{\theta_{\mathrm{old}}}(\cdot \mid s_t) \,\|\, q) = \infty$;
-* if $D \ge 1$, the actions form $\mathbb R^D$ and, as $\theta$ varies,
-  $(\mu_\theta, \Sigma_\theta)$ ranges exactly over the pairs of a mean in $\mathbb R^D$ and a
-  symmetric positive definite $D \times D$ matrix, then
-  $\sup_{\theta \in \Theta} \mathrm{KL}(\mathcal N(\mu_{\theta_{\mathrm{old}}},
-  \Sigma_{\theta_{\mathrm{old}}}) \,\|\, \mathcal N(\mu_\theta, \Sigma_\theta)) = \infty$.
-
-Source: Y. Wang, H. He and X. Tan, "Truly Proximal Policy Optimization", Proceedings of the 35th
-Conference on Uncertainty in Artificial Intelligence (UAI 2019), PMLR 115,
-https://proceedings.mlr.press/v115/wang20b.html, Section 4, Theorem 3, which is stated there for
-policy classes ranging over the probability vectors with non-negative entries on at least three
-actions and over the Gaussian distributions with symmetric positive semidefinite covariance; here
-the entries are positive and the covariances definite, the clipping parameter is any
-$\epsilon \ge 0$, and the statements on attainment and the proof are derived here. -/
-theorem iSup_klDiv_clipSet_eq_top
-    {Θ S A T : Type*} [Fintype A] [MeasurableSpace A] [MeasurableSingletonClass A]
+-- The finite case of `iSup_klDiv_clipSet_eq_top`: for a family of probability vectors whose values
+-- at `s t` are exactly those with positive entries on at least three actions, the divergence from
+-- the old vector is infinite in supremum over the clipping set, finite at every parameter, and
+-- infinite at some vector with the old mass at `a t` and a zero entry.
+theorem iSup_klDiv_clipSet_eq_top_pmf [Fintype A] [MeasurableSpace A] [MeasurableSingletonClass A]
     (hA : 3 ≤ Fintype.card A) (P : Θ → S → PMF A) (θold : Θ) (s : T → S) (a : T → A) (t : T)
-    (hP : Set.range (fun θ => P θ (s t)) = {q | ∀ b, q b ≠ 0})
-    {Θ' S' T' ι : Type*} [Fintype ι] [DecidableEq ι] [Nonempty ι]
-    (m : Θ' → S' → EuclideanSpace ℝ ι) (C : Θ' → S' → Matrix ι ι ℝ) (θold' : Θ')
-    (s' : T' → S') (x : T' → EuclideanSpace ℝ ι) (t' : T')
-    (hmC : Set.range (fun θ => (m θ (s' t'), C θ (s' t'))) = {p | p.2.PosDef})
-    {ε : ℝ} (hε : 0 ≤ ε) :
-    ((⨆ θ ∈ clipSet (fun θ s b => (P θ s b).toReal) θold s a t ε,
+    (hP : Set.range (fun θ => P θ (s t)) = {q | ∀ b, q b ≠ 0}) {ε : ℝ} (hε : 0 ≤ ε) :
+    (⨆ θ ∈ clipSet (fun θ s b => (P θ s b).toReal) θold s a t ε,
         klDiv (P θold (s t)).toMeasure (P θ (s t)).toMeasure) = ⊤ ∧
       (∀ θ, klDiv (P θold (s t)).toMeasure (P θ (s t)).toMeasure ≠ ⊤) ∧
       ∃ q : PMF A, q (a t) = P θold (s t) (a t) ∧ (∃ b, b ≠ a t ∧ q b = 0) ∧
-        klDiv (P θold (s t)).toMeasure q.toMeasure = ⊤) ∧
-    (⨆ θ ∈ clipSet (fun θ s y => MetaMathlibExt.multivariateGaussianPDFReal (m θ s) (C θ s) y)
-        θold' s' x t' ε,
-      klDiv (multivariateGaussian (m θold' (s' t')) (C θold' (s' t')))
-        (multivariateGaussian (m θ (s' t')) (C θ (s' t')))) = ⊤ := by
+        klDiv (P θold (s t)).toMeasure q.toMeasure = ⊤ := by
   classical
-  -- The finite case.
   have hp : ∀ b, P θold (s t) b ≠ 0 := by
     have : P θold (s t) ∈ Set.range (fun θ => P θ (s t)) := ⟨θold, rfl⟩
     rw [hP] at this
@@ -369,8 +288,10 @@ theorem iSup_klDiv_clipSet_eq_top
     intro θ
     have : P θ (s t) ∈ Set.range (fun θ => P θ (s t)) := ⟨θ, rfl⟩
     rw [hP] at this
-    exact klDiv_ne_top_of_ne_zero this
-  refine ⟨⟨?_, hfin, ?_⟩, ?_⟩
+    intro htop
+    obtain ⟨b, hb, -⟩ := klDiv_toMeasure_eq_top_iff.1 htop
+    exact this b hb
+  refine ⟨?_, hfin, ?_⟩
   · rw [iSup₂_eq_top]
     intro M hM
     set p := P θold (s t) with hpdef
@@ -405,8 +326,11 @@ theorem iSup_klDiv_clipSet_eq_top
       rw [hθ', ← hpdef, toReal_shift, shiftMass_of_ne p ha'.symm ha''.symm,
         div_self (hpos (a t)).ne']
     refine ⟨θ, ⟨by rw [hratio]; linarith, by rw [hratio]; linarith⟩, ?_⟩
-    rw [hθ', ← ENNReal.ofReal_toReal (klDiv_ne_top_of_ne_zero hq),
-      ENNReal.lt_ofReal_iff_toReal_lt hM.ne]
+    have hqfin : klDiv p.toMeasure q.toMeasure ≠ ⊤ := by
+      intro htop
+      obtain ⟨b, hb, -⟩ := klDiv_toMeasure_eq_top_iff.1 htop
+      exact hq b hb
+    rw [hθ', ← ENNReal.ofReal_toReal hqfin, ENNReal.lt_ofReal_iff_toReal_lt hM.ne]
     have hb := le_toReal_klDiv_shift h h0 h1 hp
     have hlog : (p a').toReal * Real.log δ⁻¹ = M' + 2 := by
       rw [Real.log_inv, hδ, Real.log_exp]
@@ -416,110 +340,184 @@ theorem iSup_klDiv_clipSet_eq_top
     · rw [shift_apply, shiftMass_of_ne _ ha'.symm ha''.symm,
         ENNReal.ofReal_toReal ((P θold (s t)).apply_ne_top _)]
     · rw [shift_apply, shiftMass_left _ h, zero_mul, ENNReal.ofReal_zero]
-    · refine klDiv_eq_top_of_eq_zero (hp a') ?_
+    · refine klDiv_toMeasure_eq_top_iff.2 ⟨a', ?_, hp a'⟩
       rw [shift_apply, shiftMass_left _ h, zero_mul, ENNReal.ofReal_zero]
-  · -- The Gaussian case.
-    have hold : (C θold' (s' t')).PosDef := by
-      have : (m θold' (s' t'), C θold' (s' t')) ∈
-          Set.range (fun θ => (m θ (s' t'), C θ (s' t'))) := ⟨θold', rfl⟩
-      rw [hmC] at this
-      exact this
-    set μ₀ := m θold' (s' t') with hμ₀
-    set S₀ := C θold' (s' t') with hS₀
-    set y := x t' with hy
-    set n : ℕ := Fintype.card ι with hn_def
-    have hn : 0 < n := Fintype.card_pos
-    have hnR : (0 : ℝ) < n := by exact_mod_cast hn
-    set K : ℝ := ((√(2 * Real.pi)) ^ n)⁻¹ with hK_def
-    have hK : 0 < K := inv_pos.2 (pow_pos (Real.sqrt_pos.2 (by positivity)) _)
-    set c := MetaMathlibExt.multivariateGaussianPDFReal μ₀ S₀ y with hc_def
-    have hc : 0 < c := pdf_pos hold μ₀ y
-    set Tr := S₀.trace with hTr_def
-    have hTr : 0 < Tr := trace_pos hold
-    have hd : 0 < S₀.det := hold.det_pos
-    rw [iSup₂_eq_top]
-    intro M hM
-    set M' := M.toReal
-    have hM' : 0 ≤ M' := ENNReal.toReal_nonneg
-    set W₀ := (4 * M' + 2 * n * Real.log (2 * n / Tr) + 2 * Real.log S₀.det) / Tr with hW₀
-    set l := min (min 1 ((K / c) ^ 2)) (1 / (max W₀ 0 + 1)) with hl_def
-    have hmax : 0 < max W₀ 0 + 1 := by positivity
-    have hl0 : 0 < l := lt_min (lt_min one_pos (by positivity)) (by positivity)
-    have hl1 : l ≤ 1 := (min_le_left _ _).trans (min_le_left _ _)
-    have hl2 : l ≤ (K / c) ^ 2 := (min_le_left _ _).trans (min_le_right _ _)
-    have hl3 : l ≤ 1 / (max W₀ 0 + 1) := min_le_right _ _
-    have hw : W₀ < l⁻¹ := by
-      have h4 : max W₀ 0 + 1 ≤ l⁻¹ := by
-        rw [le_inv_comm₀ hmax hl0, ← one_div]
-        exact hl3
-      linarith [le_max_left W₀ 0]
-    set peak := K * (√(l ^ n))⁻¹ with hpeak_def
-    have hsq : 0 < √(l ^ n) := Real.sqrt_pos.2 (pow_pos hl0 n)
-    have hpeak : c ≤ peak := by
-      have h1' : l ^ n ≤ l := pow_le_of_le_one hl0.le hl1 hn.ne'
-      have h3' : √l ≤ K / c := by
-        rw [show K / c = √((K / c) ^ 2) from (Real.sqrt_sq (by positivity)).symm]
-        exact Real.sqrt_le_sqrt hl2
-      have h4' : √(l ^ n) ≤ K / c := (Real.sqrt_le_sqrt h1').trans h3'
-      calc c = K / (K / c) := by field_simp
-        _ ≤ K / √(l ^ n) := div_le_div_of_nonneg_left hK.le hsq h4'
-        _ = peak := by rw [div_eq_mul_inv]
-    have hpeak0 : 0 < peak := hc.trans_le hpeak
-    set L := Real.log (peak / c) with hL_def
-    have hL : 0 ≤ L := Real.log_nonneg ((one_le_div hc).2 hpeak)
-    set τ := √(2 * l * L) with hτ
-    obtain ⟨i₀⟩ := ‹Nonempty ι›
-    set e : EuclideanSpace ℝ ι := WithLp.toLp 2 (Pi.single i₀ 1) with he
-    set μ := y + τ • e with hμ
-    have hee : WithLp.ofLp e ⬝ᵥ WithLp.ofLp e = 1 := by
-      simp [e]
-    have hquad : WithLp.ofLp (y - μ) ⬝ᵥ WithLp.ofLp (y - μ) = 2 * l * L := by
-      have h5 : y - μ = -(τ • e) := by
-        rw [hμ, sub_add_cancel_left]
-      rw [h5, WithLp.ofLp_neg, WithLp.ofLp_smul, neg_dotProduct, dotProduct_neg, neg_neg,
-        smul_dotProduct, dotProduct_smul, hee, smul_eq_mul, smul_eq_mul, mul_one,
-        Real.mul_self_sqrt (by positivity)]
-    have hdens : MetaMathlibExt.multivariateGaussianPDFReal μ (l • (1 : Matrix ι ι ℝ)) y = c := by
-      rw [pdf_smul_one hl0, hquad]
-      have h6 : -(l⁻¹ * (2 * l * L)) / 2 = -L := by
-        field_simp
-      rw [h6, Real.exp_neg, Real.exp_log (div_pos hpeak0 hc), ← hpeak_def, inv_div]
+
+-- The Gaussian case of `iSup_klDiv_clipSet_eq_top`: for a family of Gaussian distributions on
+-- `EuclideanSpace ℝ ι`, `ι` nonempty, whose means and covariances at `s t` are exactly the pairs
+-- with a positive definite covariance, the divergence from the old distribution is infinite in
+-- supremum over the clipping set of the density ratio.
+theorem iSup_klDiv_clipSet_eq_top_gaussian {ι : Type*} [Fintype ι] [DecidableEq ι] [Nonempty ι]
+    (m : Θ → S → EuclideanSpace ℝ ι) (C : Θ → S → Matrix ι ι ℝ) (θold : Θ) (s : T → S)
+    (x : T → EuclideanSpace ℝ ι) (t : T)
+    (hmC : Set.range (fun θ => (m θ (s t), C θ (s t))) = {p | p.2.PosDef}) {ε : ℝ} (hε : 0 ≤ ε) :
+    (⨆ θ ∈ clipSet (fun θ s y => MetaMathlibExt.multivariateGaussianPDFReal (m θ s) (C θ s) y)
+        θold s x t ε,
+      klDiv (multivariateGaussian (m θold (s t)) (C θold (s t)))
+        (multivariateGaussian (m θ (s t)) (C θ (s t)))) = ⊤ := by
+  have hold : (C θold (s t)).PosDef := by
+    have : (m θold (s t), C θold (s t)) ∈
+        Set.range (fun θ => (m θ (s t), C θ (s t))) := ⟨θold, rfl⟩
+    rw [hmC] at this
+    exact this
+  set μ₀ := m θold (s t) with hμ₀
+  set S₀ := C θold (s t) with hS₀
+  set y := x t with hy
+  set n : ℕ := Fintype.card ι with hn_def
+  have hn : 0 < n := Fintype.card_pos
+  have hnR : (0 : ℝ) < n := by exact_mod_cast hn
+  set K : ℝ := ((√(2 * Real.pi)) ^ n)⁻¹ with hK_def
+  have hK : 0 < K := inv_pos.2 (pow_pos (Real.sqrt_pos.2 (by positivity)) _)
+  set c := MetaMathlibExt.multivariateGaussianPDFReal μ₀ S₀ y with hc_def
+  have hc : 0 < c := MetaMathlibExt.multivariateGaussianPDFReal_pos μ₀ hold y
+  set Tr := S₀.trace with hTr_def
+  have hTr : 0 < Tr := hold.trace_pos
+  have hd : 0 < S₀.det := hold.det_pos
+  rw [iSup₂_eq_top]
+  intro M hM
+  set M' := M.toReal
+  have hM' : 0 ≤ M' := ENNReal.toReal_nonneg
+  set W₀ := (4 * M' + 2 * n * Real.log (2 * n / Tr) + 2 * Real.log S₀.det) / Tr with hW₀
+  set l := min (min 1 ((K / c) ^ 2)) (1 / (max W₀ 0 + 1)) with hl_def
+  have hmax : 0 < max W₀ 0 + 1 := by positivity
+  have hl0 : 0 < l := lt_min (lt_min one_pos (by positivity)) (by positivity)
+  have hl1 : l ≤ 1 := (min_le_left _ _).trans (min_le_left _ _)
+  have hl2 : l ≤ (K / c) ^ 2 := (min_le_left _ _).trans (min_le_right _ _)
+  have hl3 : l ≤ 1 / (max W₀ 0 + 1) := min_le_right _ _
+  have hw : W₀ < l⁻¹ := by
+    have h4 : max W₀ 0 + 1 ≤ l⁻¹ := by
+      rw [le_inv_comm₀ hmax hl0, ← one_div]
+      exact hl3
+    linarith [le_max_left W₀ 0]
+  set peak := K * (√(l ^ n))⁻¹ with hpeak_def
+  have hsq : 0 < √(l ^ n) := Real.sqrt_pos.2 (pow_pos hl0 n)
+  have hpeak : c ≤ peak := by
+    have h1' : l ^ n ≤ l := pow_le_of_le_one hl0.le hl1 hn.ne'
+    have h3' : √l ≤ K / c := by
+      rw [show K / c = √((K / c) ^ 2) from (Real.sqrt_sq (by positivity)).symm]
+      exact Real.sqrt_le_sqrt hl2
+    have h4' : √(l ^ n) ≤ K / c := (Real.sqrt_le_sqrt h1').trans h3'
+    calc c = K / (K / c) := by field_simp
+      _ ≤ K / √(l ^ n) := div_le_div_of_nonneg_left hK.le hsq h4'
+      _ = peak := by rw [div_eq_mul_inv]
+  have hpeak0 : 0 < peak := hc.trans_le hpeak
+  set L := Real.log (peak / c) with hL_def
+  have hL : 0 ≤ L := Real.log_nonneg ((one_le_div hc).2 hpeak)
+  set τ := √(2 * l * L) with hτ
+  obtain ⟨i₀⟩ := ‹Nonempty ι›
+  set e : EuclideanSpace ℝ ι := WithLp.toLp 2 (Pi.single i₀ 1) with he
+  set μ := y + τ • e with hμ
+  have hee : WithLp.ofLp e ⬝ᵥ WithLp.ofLp e = 1 := by
+    simp [e]
+  have hquad : WithLp.ofLp (y - μ) ⬝ᵥ WithLp.ofLp (y - μ) = 2 * l * L := by
+    have h5 : y - μ = -(τ • e) := by
+      rw [hμ, sub_add_cancel_left]
+    rw [h5, WithLp.ofLp_neg, WithLp.ofLp_smul, neg_dotProduct, dotProduct_neg, neg_neg,
+      smul_dotProduct, dotProduct_smul, hee, smul_eq_mul, smul_eq_mul, mul_one,
+      Real.mul_self_sqrt (by positivity)]
+  have hdens : MetaMathlibExt.multivariateGaussianPDFReal μ (l • (1 : Matrix ι ι ℝ)) y = c := by
+    rw [pdf_smul_one hl0, hquad]
+    have h6 : -(l⁻¹ * (2 * l * L)) / 2 = -L := by
       field_simp
-    have hPD : (l • (1 : Matrix ι ι ℝ)).PosDef := Matrix.PosDef.one.smul hl0
-    obtain ⟨θ, hθ⟩ : (μ, l • (1 : Matrix ι ι ℝ)) ∈
-        Set.range (fun θ => (m θ (s' t'), C θ (s' t'))) := by
-      rw [hmC]
-      exact hPD
-    have hm : m θ (s' t') = μ := congrArg Prod.fst hθ
-    have hC : C θ (s' t') = l • (1 : Matrix ι ι ℝ) := congrArg Prod.snd hθ
-    have hratio : ratio (fun θ s y => MetaMathlibExt.multivariateGaussianPDFReal (m θ s) (C θ s) y)
-        θold' s' x t' θ = 1 := by
-      simp only [ratio]
-      rw [hm, hC, ← hy, hdens, ← hμ₀, ← hS₀, ← hc_def, div_self hc.ne']
-    refine ⟨θ, ⟨by rw [hratio]; linarith, by rw [hratio]; linarith⟩, ?_⟩
-    rw [hm, hC, klDiv_multivariateGaussian μ₀ μ S₀ _ hold hPD,
-      ENNReal.lt_ofReal_iff_toReal_lt hM.ne]
-    have hb := le_klReal_smul_one hold hl0 μ₀ μ
-    have hwpos : 0 < l⁻¹ := inv_pos.2 hl0
-    have hA' : 0 < l⁻¹ * Tr / (2 * n) := by positivity
-    have hB' : 0 < 2 * (n : ℝ) / Tr := by positivity
-    have e1 : l⁻¹ * Tr / (2 * n) * (2 * n / Tr) = l⁻¹ := by
-      field_simp
-    have e2 := Real.log_mul hA'.ne' hB'.ne'
-    rw [e1] at e2
-    have e3 := Real.log_le_sub_one_of_pos hA'
-    have hX : Real.log l⁻¹ ≤ l⁻¹ * Tr / (2 * n) - 1 + Real.log (2 * n / Tr) := by linarith
-    have e4 : (n : ℝ) * Real.log l = -((n : ℝ) * Real.log l⁻¹) := by
-      rw [Real.log_inv]
-      ring
-    have e5 : (n : ℝ) * (l⁻¹ * Tr / (2 * n) - 1 + Real.log (2 * n / Tr)) =
-        l⁻¹ * Tr / 2 - n + n * Real.log (2 * n / Tr) := by
-      field_simp
-    have e6 : 4 * M' + 2 * n * Real.log (2 * n / Tr) + 2 * Real.log S₀.det < l⁻¹ * Tr :=
-      (div_lt_iff₀ hTr).1 hw
-    have e7 := mul_le_mul_of_nonneg_left hX hnR.le
-    rw [e5] at e7
-    rw [e4] at hb
-    linarith
+    rw [h6, Real.exp_neg, Real.exp_log (div_pos hpeak0 hc), ← hpeak_def, inv_div]
+    field_simp
+  have hPD : (l • (1 : Matrix ι ι ℝ)).PosDef := Matrix.PosDef.one.smul hl0
+  obtain ⟨θ, hθ⟩ : (μ, l • (1 : Matrix ι ι ℝ)) ∈
+      Set.range (fun θ => (m θ (s t), C θ (s t))) := by
+    rw [hmC]
+    exact hPD
+  have hm : m θ (s t) = μ := congrArg Prod.fst hθ
+  have hC : C θ (s t) = l • (1 : Matrix ι ι ℝ) := congrArg Prod.snd hθ
+  have hratio : ratio (fun θ s y => MetaMathlibExt.multivariateGaussianPDFReal (m θ s) (C θ s) y)
+      θold s x t θ = 1 := by
+    simp only [ratio]
+    rw [hm, hC, ← hy, hdens, ← hμ₀, ← hS₀, ← hc_def, div_self hc.ne']
+  refine ⟨θ, ⟨by rw [hratio]; linarith, by rw [hratio]; linarith⟩, ?_⟩
+  rw [hm, hC, klDiv_multivariateGaussian μ₀ μ S₀ _ hold hPD,
+    ENNReal.lt_ofReal_iff_toReal_lt hM.ne]
+  have hb := le_klReal_smul_one hold hl0 μ₀ μ
+  have hwpos : 0 < l⁻¹ := inv_pos.2 hl0
+  have hA' : 0 < l⁻¹ * Tr / (2 * n) := by positivity
+  have hB' : 0 < 2 * (n : ℝ) / Tr := by positivity
+  have e1 : l⁻¹ * Tr / (2 * n) * (2 * n / Tr) = l⁻¹ := by
+    field_simp
+  have e2 := Real.log_mul hA'.ne' hB'.ne'
+  rw [e1] at e2
+  have e3 := Real.log_le_sub_one_of_pos hA'
+  have hX : Real.log l⁻¹ ≤ l⁻¹ * Tr / (2 * n) - 1 + Real.log (2 * n / Tr) := by linarith
+  have e4 : (n : ℝ) * Real.log l = -((n : ℝ) * Real.log l⁻¹) := by
+    rw [Real.log_inv]
+    ring
+  have e5 : (n : ℝ) * (l⁻¹ * Tr / (2 * n) - 1 + Real.log (2 * n / Tr)) =
+      l⁻¹ * Tr / 2 - n + n * Real.log (2 * n / Tr) := by
+    field_simp
+  have e6 : 4 * M' + 2 * n * Real.log (2 * n / Tr) + 2 * Real.log S₀.det < l⁻¹ * Tr :=
+    (div_lt_iff₀ hTr).1 hw
+  have e7 := mul_le_mul_of_nonneg_left hX hnR.le
+  rw [e5] at e7
+  rw [e4] at hb
+  linarith
+
+/-- **Ratio clipping does not bound the KL divergence.** Fix a state $s_t$, an action $a_t$, a
+clipping parameter $\epsilon \ge 0$ and a family of policies indexed by parameters $\theta$, where
+$\pi_\theta(a \mid s_t)$ is the mass or the density of the action $a$ under the action distribution
+$\pi_\theta(\cdot \mid s_t)$. For an old parameter $\theta_{\mathrm{old}}$, let
+$r_t(\theta) = \pi_\theta(a_t \mid s_t)/\pi_{\theta_{\mathrm{old}}}(a_t \mid s_t)$ (with $x/0 = 0$),
+let $\Theta = \{\theta : 1 - \epsilon \le r_t(\theta) \le 1 + \epsilon\}$, and let
+$\mathrm{KL}(\mu \,\|\, \nu) \in [0, \infty]$ be the Kullback–Leibler divergence. For an integer
+$D \ge 1$ and Gaussian policies on $\mathbb R^D$,
+$\pi_\theta(\cdot \mid s_t) = \mathcal N(\mu_\theta, \Sigma_\theta)$ with a mean
+$\mu_\theta \in \mathbb R^D$ and a symmetric positive definite $D \times D$ matrix $\Sigma_\theta$,
+and
+
+$$\pi_\theta(a \mid s_t) = \frac{1}{(2\pi)^{D/2}\sqrt{\det \Sigma_\theta}}
+  \exp\Bigl(-\frac{(a - \mu_\theta)^\top \Sigma_\theta^{-1} (a - \mu_\theta)}{2}\Bigr).$$
+
+Then:
+
+* if the actions form a finite set $A$ with at least $3$ elements and, as $\theta$ varies,
+  $\pi_\theta(\cdot \mid s_t)$ ranges exactly over the probability vectors on $A$ with positive
+  entries, then
+  $\sup_{\theta \in \Theta} \mathrm{KL}(\pi_{\theta_{\mathrm{old}}}(\cdot \mid s_t) \,\|\,
+  \pi_\theta(\cdot \mid s_t)) = \infty$;
+* in that case
+  $\mathrm{KL}(\pi_{\theta_{\mathrm{old}}}(\cdot \mid s_t) \,\|\, \pi_\theta(\cdot \mid s_t)) <
+  \infty$ for every $\theta$;
+* in that case some probability vector $q$ on $A$ with
+  $q(a_t) = \pi_{\theta_{\mathrm{old}}}(a_t \mid s_t)$ vanishes on an action other than $a_t$
+  and has $\mathrm{KL}(\pi_{\theta_{\mathrm{old}}}(\cdot \mid s_t) \,\|\, q) = \infty$;
+* if the actions form $\mathbb R^D$ and, as $\theta$ varies,
+  $(\mu_\theta, \Sigma_\theta)$ ranges exactly over the pairs of a mean in $\mathbb R^D$ and a
+  symmetric positive definite $D \times D$ matrix, then
+  $\sup_{\theta \in \Theta} \mathrm{KL}(\mathcal N(\mu_{\theta_{\mathrm{old}}},
+  \Sigma_{\theta_{\mathrm{old}}}) \,\|\, \mathcal N(\mu_\theta, \Sigma_\theta)) = \infty$.
+
+Source: Y. Wang, H. He and X. Tan, "Truly Proximal Policy Optimization", Proceedings of the 35th
+Conference on Uncertainty in Artificial Intelligence (UAI 2019), PMLR 115,
+https://proceedings.mlr.press/v115/wang20b.html, Section 4, Theorem 3, which is stated there for
+policy classes ranging over the probability vectors with non-negative entries on at least three
+actions and over the Gaussian distributions with symmetric positive semidefinite covariance; here
+the entries are positive and the covariances definite, the clipping parameter is any
+$\epsilon \ge 0$, and the statements on attainment and the proof are derived here. -/
+theorem iSup_klDiv_clipSet_eq_top
+    {Θ S A T : Type*} [Fintype A] [MeasurableSpace A] [MeasurableSingletonClass A]
+    (hA : 3 ≤ Fintype.card A) (P : Θ → S → PMF A) (θold : Θ) (s : T → S) (a : T → A) (t : T)
+    (hP : Set.range (fun θ => P θ (s t)) = {q | ∀ b, q b ≠ 0})
+    {Θ' S' T' ι : Type*} [Fintype ι] [DecidableEq ι] [Nonempty ι]
+    (m : Θ' → S' → EuclideanSpace ℝ ι) (C : Θ' → S' → Matrix ι ι ℝ) (θold' : Θ')
+    (s' : T' → S') (x : T' → EuclideanSpace ℝ ι) (t' : T')
+    (hmC : Set.range (fun θ => (m θ (s' t'), C θ (s' t'))) = {p | p.2.PosDef})
+    {ε : ℝ} (hε : 0 ≤ ε) :
+    ((⨆ θ ∈ clipSet (fun θ s b => (P θ s b).toReal) θold s a t ε,
+        klDiv (P θold (s t)).toMeasure (P θ (s t)).toMeasure) = ⊤ ∧
+      (∀ θ, klDiv (P θold (s t)).toMeasure (P θ (s t)).toMeasure ≠ ⊤) ∧
+      ∃ q : PMF A, q (a t) = P θold (s t) (a t) ∧ (∃ b, b ≠ a t ∧ q b = 0) ∧
+        klDiv (P θold (s t)).toMeasure q.toMeasure = ⊤) ∧
+    (⨆ θ ∈ clipSet (fun θ s y => MetaMathlibExt.multivariateGaussianPDFReal (m θ s) (C θ s) y)
+        θold' s' x t' ε,
+      klDiv (multivariateGaussian (m θold' (s' t')) (C θold' (s' t')))
+        (multivariateGaussian (m θ (s' t')) (C θ (s' t')))) = ⊤ :=
+  ⟨iSup_klDiv_clipSet_eq_top_pmf hA P θold s a t hP hε,
+    iSup_klDiv_clipSet_eq_top_gaussian m C θold' s' x t' hmC hε⟩
 
 end Cslib.MachineLearning.PPO
