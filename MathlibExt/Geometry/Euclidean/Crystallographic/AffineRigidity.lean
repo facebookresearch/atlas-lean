@@ -124,6 +124,19 @@ private theorem map_constVAdd_eq (φ : Γ₁ →* Γ₂) (hφ) (v : translationL
       ⟨constVAdd ℝ E (translationLatticeHom φ hφ v), (translationLatticeHom φ hφ v).2⟩ :=
   Subtype.ext ((linearIsometryEquiv_eq_refl_iff _).1 (hφ _ (linearIsometryEquiv_constVAdd _)))
 
+omit [FiniteDimensional ℝ E] in
+/-- For a group isomorphism `φ` sending translations to translations, and whose inverse does too,
+the lattice map induced by `φ.symm` undoes the lattice map induced by `φ`. -/
+private theorem translationLatticeHom_symm_apply (φ : Γ₁ ≃* Γ₂) (hφ) (hφ')
+    (v : translationLattice Γ₁) :
+    translationLatticeHom (φ.symm : Γ₂ →* Γ₁) hφ' (translationLatticeHom (φ : Γ₁ →* Γ₂) hφ v) =
+      v := by
+  apply Subtype.ext
+  rw [coe_translationLatticeHom_apply, ← map_constVAdd_eq (φ : Γ₁ →* Γ₂) hφ v]
+  change ((φ.symm (φ ⟨constVAdd ℝ E v, v.2⟩) : Γ₁) : E ≃ᵃⁱ[ℝ] E) 0 = v
+  rw [MulEquiv.symm_apply_apply]
+  simp
+
 /-- A group isomorphism between crystallographic groups induces an isomorphism of their
 translation lattices, compatible with the translations. -/
 private theorem exists_latticeEquiv (h₁ : IsCrystallographic Γ₁) (h₂ : IsCrystallographic Γ₂)
@@ -136,28 +149,9 @@ private theorem exists_latticeEquiv (h₁ : IsCrystallographic Γ₁) (h₂ : Is
   let f' := translationLatticeHom (φ.symm : Γ₂ →* Γ₁) hφ'
   refine ⟨{ f with
     invFun := f'
-    left_inv := fun v ↦ ?_
-    right_inv := fun w ↦ ?_ }, fun v ↦ map_constVAdd_eq (φ : Γ₁ →* Γ₂) hφ v⟩
-  · apply Subtype.ext
-    change (translationLatticeHom (φ.symm : Γ₂ →* Γ₁) hφ' (f v) : E) = v
-    rw [coe_translationLatticeHom_apply]
-    have h : (φ.symm : Γ₂ →* Γ₁) ⟨constVAdd ℝ E (f v), (f v).2⟩ = ⟨constVAdd ℝ E v, v.2⟩ := by
-      apply φ.injective
-      change φ (φ.symm _) = _
-      rw [MulEquiv.apply_symm_apply]
-      exact (map_constVAdd_eq (φ : Γ₁ →* Γ₂) hφ v).symm
-    rw [h]
-    simp
-  · apply Subtype.ext
-    change (translationLatticeHom (φ : Γ₁ →* Γ₂) hφ (f' w) : E) = w
-    rw [coe_translationLatticeHom_apply]
-    have h : (φ : Γ₁ →* Γ₂) ⟨constVAdd ℝ E (f' w), (f' w).2⟩ = ⟨constVAdd ℝ E w, w.2⟩ := by
-      apply φ.symm.injective
-      change φ.symm (φ _) = _
-      rw [MulEquiv.symm_apply_apply]
-      exact (map_constVAdd_eq (φ.symm : Γ₂ →* Γ₁) hφ' w).symm
-    rw [h]
-    simp
+    left_inv := translationLatticeHom_symm_apply φ hφ hφ'
+    right_inv := translationLatticeHom_symm_apply φ.symm hφ' hφ }, fun v ↦
+      map_constVAdd_eq (φ : Γ₁ →* Γ₂) hφ v⟩
 
 /-- An isomorphism of full-rank lattices extends to a real linear automorphism of `E`. -/
 private theorem exists_linearEquiv_of_latticeEquiv (L₁ L₂ : Submodule ℤ E) [DiscreteTopology L₁]
