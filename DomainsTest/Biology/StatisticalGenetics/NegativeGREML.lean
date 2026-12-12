@@ -38,6 +38,12 @@ example : Admissible singularLevels (2, -1 / 2) ∧ ¬ Admissible singularLevels
     have h₀ := h.2 0
     norm_num [singularLevels] at h₀
 
+-- At zero residual variance, d/shape is constant but the actual slope weights are not.
+example : slopeWeight d 1 0 = -1 ∧ slopeWeight d 1 1 = 1 / 3 ∧
+    slopeWeight d 1 1 - slopeWeight d 1 0 = 4 / 3 ∧ scoreCov d z 1 = -52 / 9 := by
+  norm_num [scoreCov, covariance, mean, weightedSquare, slopeWeight, shape,
+    Fin.sum_univ_two, d, z]
+
 -- Equation (4)'s unconverted covariance is zero at ψ=0, but the actual score is not.
 example : scoreCov d z 0 = -2 ∧ profileScale d z 0 = 5 ∧
     covariance (fun i => (1 - 0) / shape d 0 i)

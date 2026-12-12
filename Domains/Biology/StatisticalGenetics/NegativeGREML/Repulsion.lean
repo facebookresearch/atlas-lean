@@ -133,13 +133,14 @@ theorem separation_pos {C₁ C₂ C₃ f₀ M : ℝ} (h₁ : 0 < C₁) (h₂ : 0
   have h := div_pos (mul_pos h₃ hf) (mul_pos h₁ h₂)
   exact div_pos (by norm_num) (by linarith)
 
-/-- The Appendix A derivative estimate must be multiplied by the interval length.
-The resulting bound is strictly smaller than the negative covariance margin `C₁*C₂`.
+/-- An explicit margin for Appendix A's derivative comparison. The product of the
+interval length and the derivative bound is strictly smaller than `C₁*C₂`.
 
 Source: Steinsaltz, Dahl and Wachter, [PMC7268991, equation (12) and Appendix A after (A3)](https://pmc.ncbi.nlm.nih.gov/articles/PMC7268991/).
 
-Both normalized portions of the denominator in (12) are at most one. Thus the product
-bound is at most `(108/125) * C₁ * C₂` rather than the printed derivative-only comparison. -/
+The paper bounds the derivative by `C₁*C₂/δ`. The two normalized portions of the
+separation denominator are each at most one, sharpening the product bound to
+`(108/125) * C₁ * C₂`. -/
 theorem separation_times_bound {C₁ C₂ C₃ f₀ M : ℝ} (h₁ : 0 < C₁) (h₂ : 0 < C₂)
     (h₃ : 0 < C₃) (hf : 0 < f₀) (hM : 1 ≤ M) :
     let δ := separation C₁ C₂ C₃ f₀ M
