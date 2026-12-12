@@ -11,6 +11,8 @@ module
 public import Mathlib.Topology.Baire.CompleteMetrizable
 public import Mathlib.Topology.Instances.Nat
 import Mathlib.Topology.Instances.ENat
+import Mathlib.Data.ENat.Lattice
+import Mathlib.Topology.Order.Compact
 import Mathlib.Topology.Metrizable.Urysohn
 import Mathlib.Topology.Order.CountableSeparating
 import Mathlib.Topology.MetricSpace.TransferInstance
@@ -58,14 +60,6 @@ private lemma infinite_isolated {X : Type*} [Countable X] [Infinite X] [MetricSp
   by_contra hf
   have he := (not_infinite.mp hf).isClosed.dense_iff.mp (dense_isolated_points_of_countable_baire X)
   exact infinite_univ (he ▸ not_infinite.mp hf)
-
-private lemma enat_compact : CompactSpace ℕ∞ := by
-  apply isCompact_univ_iff.mp
-  have h := ENat.tendsto_natCast_nhds_top.isCompact_insert_range
-  have he : insert (⊤ : ℕ∞) (range (Nat.cast : ℕ → ℕ∞)) = univ := by
-    apply eq_univ_of_forall
-    exact ENat.recTopCoe (mem_insert ..) (fun n ↦ mem_insert_of_mem _ (mem_range_self n))
-  rwa [he] at h
 
 private lemma enat_isolated_iff (a : ℕ∞) : IsOpen ({a} : Set ℕ∞) ↔ a ≠ ⊤ := by
   refine ⟨fun ho he ↦ ?_, ENat.isOpen_singleton⟩
@@ -131,7 +125,6 @@ theorem exists_compact_metric_isolated_iff {X : Type*} [Countable X] [Infinite X
       (ssubset_iff_subset_ne.mpr ⟨subset_univ _, hnot⟩)
     let _ : Nonempty (Sᶜ : Set X) := hB.to_subtype
     let _ : MetricSpace ℕ∞ := metrizableSpaceMetric ℕ∞
-    let _ : CompactSpace ℕ∞ := enat_compact
     by_cases hfin : (Sᶜ : Set X).Finite
     · let _ : Finite (Sᶜ : Set X) := hfin.to_subtype
       let B := (Sᶜ : Set X)
