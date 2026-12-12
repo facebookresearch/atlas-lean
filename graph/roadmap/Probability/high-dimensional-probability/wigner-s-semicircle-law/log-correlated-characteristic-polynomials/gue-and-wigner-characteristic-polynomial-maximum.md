@@ -32,7 +32,7 @@ Let $H_N$ be an $N \times N$ real symmetric ($\beta = 1$) or complex Hermitian (
 
 - [Hermitian Wigner and beta-ensemble log-characteristic polynomials as log-correlated fields](gue-and-wigner-log-characteristic-polynomial-log-correlated-limit.md)
 - [Eigenvalues of matrix Brownian motion follow Dyson Brownian motion](../spectral-laws-and-dyson-bm/dyson-brownian-motion-of-matrix-eigenvalues.md)
-- [Hydrodynamic limit of Dyson Brownian motion](../spectral-laws-and-dyson-bm/dyson-hydrodynamic-limit-and-free-convolution.md)
+- [Hydrodynamic limit of drift-free Dyson Brownian motion](../spectral-laws-and-dyson-bm/dyson-hydrodynamic-limit-drift-free.md)
 
 ## Expansion
 

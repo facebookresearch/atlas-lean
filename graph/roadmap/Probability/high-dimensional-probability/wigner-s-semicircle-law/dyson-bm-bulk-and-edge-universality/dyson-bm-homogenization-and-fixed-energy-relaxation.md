@@ -29,7 +29,7 @@ $$
 
 - [Optimal eigenvalue rigidity for generalized Wigner matrices](../local-laws-and-rigidity/optimal-eigenvalue-rigidity-wigner.md)
 - [Dyson Brownian motion coupling and discrete parabolic Hölder regularity](dyson-bm-coupling-and-parabolic-holder-regularity.md)
-- [Hydrodynamic limit of Dyson Brownian motion](../spectral-laws-and-dyson-bm/dyson-hydrodynamic-limit-and-free-convolution.md)
+- [Hydrodynamic limit of drift-free Dyson Brownian motion](../spectral-laws-and-dyson-bm/dyson-hydrodynamic-limit-drift-free.md)
 
 ## Expansion
 
