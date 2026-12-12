@@ -27,11 +27,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import Mathlib.Combinatorics.SimpleGraph.CycleGraph
-public import Mathlib.Combinatorics.SimpleGraph.Copy
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.GraphColoringDefs
+public import CSLibExt.Complexity.NPComplete.GraphColoringCFourCFiveFreeDefs
 
 @[expose] public section
 
@@ -71,21 +67,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- Well-formedness of an instance: a well-formed GRAPH K-COLORABILITY instance with
-`0 < K ≤ |V|` whose graph has no induced `C₄` and no induced `C₅`. -/
-def WellFormed (i : GraphColoringInstance) : Prop :=
-  GraphColoring.WellFormed i ∧ (0 < i.2.2 ∧ i.2.2 ≤ i.1) ∧
-    ¬ (SimpleGraph.cycleGraph 4).IsIndContained (Graph i) ∧
-    ¬ (SimpleGraph.cycleGraph 5).IsIndContained (Graph i)
-
-open Classical in
-/-- GRAPH K-COLORABILITY ON (C₄, C₅)-FREE GRAPHS as a decision problem over bitstrings. -/
-noncomputable def graphColoringCFourCFiveFreeDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode (α := GraphColoringInstance) x with
-  | some i => decide (WellFormed i ∧ GraphColoring.GraphColoringFeasible i)
-  | none => false
 
 /-- **GRAPH K-COLORABILITY ON (C₄, C₅)-FREE GRAPHS belongs to NP.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/

@@ -10,7 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import WantedExt.Complexity.KeyTheorems.ParameterizedWanted
-public import WantedExt.Complexity.KeyTheorems.DinurGapAmplificationWanted
+public import CSLibExt.Complexity.KeyTheorems.DinurGapAmplificationDefs
 public import Mathlib.Basic.Real.Basic
 
 @[expose] public section
