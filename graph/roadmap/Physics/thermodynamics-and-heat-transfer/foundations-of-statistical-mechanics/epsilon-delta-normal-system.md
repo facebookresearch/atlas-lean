@@ -23,4 +23,4 @@ None.
 
 ## Sources
 
-- S. Goldstein, J. L. Lebowitz, R. Tumulka and N. Zanghì, "Long-time behavior of macroscopic quantum systems", *The European Physical Journal H* 35 (2010), 173–200, [Appendix A of arXiv:1003.2129v2](https://arxiv.org/abs/1003.2129v2): Definition 1 and Eq. (73), p. 26, which state the condition for every real-linear combination $A$, with no exception for zero; the definition above restricts it to nonzero $A$ and reads "most $t$" as an upper-density bound. [doi:10.1140/epjh/e2010-00007-7](https://doi.org/10.1140/epjh/e2010-00007-7)
+- S. Goldstein, J. L. Lebowitz, R. Tumulka and N. Zanghì, "Long-time behavior of macroscopic quantum systems", *The European Physical Journal H* 35 (2010), 173–200, [Appendix A of arXiv:1003.2129v2](https://arxiv.org/abs/1003.2129v2): Definition 1 and Eq. (73), p. 26, which state the condition for every real-linear combination $A$, with no exception for zero; the definition above restricts it to nonzero $A$ and reads the source's for-most-times clause as an upper-density bound. [doi:10.1140/epjh/e2010-00007-7](https://doi.org/10.1140/epjh/e2010-00007-7)
