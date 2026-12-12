@@ -17,4 +17,4 @@ specifies which radical the primary ideal has.
 
 ## Sources
 
-- J. S. Milne, [*A Primer of Commutative Algebra*](https://www.jmilne.org/math/xnotes/CA.pdf), v4.03 (March 23, 2020), Definition 19.1 and the terminology after Proposition 19.2, p. 89.
+- J. S. Milne, [*A Primer of Commutative Algebra*](https://www.jmilne.org/math/xnotes/CA.pdf), v4.03, Definition 19.1 and the terminology after Proposition 19.2, p. 89 (ideals in a commutative ring).

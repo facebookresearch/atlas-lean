@@ -22,4 +22,4 @@ For a primary ideal $Q$ of a commutative semiring with identity,
 
 ## Sources
 
-- J. S. Milne, [*A Primer of Commutative Algebra*](https://www.jmilne.org/math/xnotes/CA.pdf), v4.03 (March 23, 2020), Proposition 19.2, p. 89.
+- J. S. Milne, [*A Primer of Commutative Algebra*](https://www.jmilne.org/math/xnotes/CA.pdf), v4.03, Proposition 19.2, p. 89.
