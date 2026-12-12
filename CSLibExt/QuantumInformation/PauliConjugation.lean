@@ -283,6 +283,7 @@ private theorem unitary_eq_of_pauli_conj_eq (n : ℕ) (U V : UQ n)
     rw [hWdef, ← mul_assoc, hV.1, one_mul]
   rw [hUW, hd, hθ, Algebra.mul_smul_comm, mul_one]
 
+set_option linter.unusedVariables false in
 /-- A unitary is determined up to global phase by its conjugation action on
 all Pauli operators `X^a Z^b`. For Clifford operators, the images of the
 single-qubit generators `X_j` and `Z_j` suffice. The unitaries fixing every
@@ -299,12 +300,12 @@ Quantum Information and Computation, Chapter 7 (1998), Section 7.2,
 equation (7.12). -/
 public theorem unitary_determined_up_to_phase (n : ℕ) :
     (∀ (U V : UQ n)
-      (_hPauli : ∀ a b : Fin n → ZMod 2,
+      (hPauli : ∀ a b : Fin n → ZMod 2,
         (U : MQ n) * pauli a b * (U : MQ n)ᴴ =
           (V : MQ n) * pauli a b * (V : MQ n)ᴴ),
       ∃ θ : ℝ, (U : MQ n) = Complex.exp (Complex.I * (θ : ℂ)) • (V : MQ n)) ∧
-    (∀ (U V : UQ n) (_hU : U ∈ cliffordGroup n) (_hV : V ∈ cliffordGroup n)
-      (_hGenerators : ∀ j : Fin n,
+    (∀ (U V : UQ n) (hU : U ∈ cliffordGroup n) (hV : V ∈ cliffordGroup n)
+      (hGenerators : ∀ j : Fin n,
         (U : MQ n) * pauli (Pi.single j 1) 0 * (U : MQ n)ᴴ =
           (V : MQ n) * pauli (Pi.single j 1) 0 * (V : MQ n)ᴴ ∧
         (U : MQ n) * pauli 0 (Pi.single j 1) * (U : MQ n)ᴴ =
