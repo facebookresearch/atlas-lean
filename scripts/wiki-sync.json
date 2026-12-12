@@ -126615,7 +126615,7 @@
 "MathlibExt.Geometry.Mobius.coefficientSphere": "76b96d0bd5e9f286",
 "MathlibExt.Geometry.Mobius.coefficientSphere_euclideanSphere": "5d555d06a441c69f",
 "MathlibExt.Geometry.Mobius.coefficientSphere_hyperplane": "5438eb52f48e8dc7",
-"MathlibExt.Geometry.Mobius.conformalAt_inversion": "3cf6d85028642c22",
+"MathlibExt.Geometry.Mobius.conformalAt_inversion": "ce3c8a53355123f5",
 "MathlibExt.Geometry.Mobius.dilation_as_two_inversions": "914c75e57d91ff14",
 "MathlibExt.Geometry.Mobius.exists_isMobius_image_eq_coefficientSphere": "63990fbc155292ab",
 "MathlibExt.Geometry.Mobius.extendedEuclideanCrossRatio": "e71cceb3a4d19df2",
