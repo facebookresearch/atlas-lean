@@ -14,7 +14,7 @@ $$
 \frac{\mu_h w_j}{T}.
 $$
 
-For a natural number $N$, take $N$ independent read origins with this law and count how many project to each interval. The **read-count law** is the pushforward of the product law through this histogram map; it is a probability measure on vectors $r$ of nonnegative integer interval counts. The definition includes $N=0$ and permits genome columns or individual intervals of zero copy number, provided $T>0$.
+For a natural number $N$, take $N$ independent read origins with this law and count how many project to each interval. The **read-count law** is the pushforward of the product law through this histogram map; it is a measure on vectors $r$ of nonnegative integer interval counts. The definition includes $N=0$ and permits genome columns or individual intervals of zero copy number, provided $T>0$.
 
 ## Remarks
 
@@ -22,9 +22,9 @@ The source's claims beyond the statement above.
 
 - The [interval-probability formula](../../../read-depth-mixtures/interval-prob-eq-weight-and-normalize.md) states that projecting one physical-copy draw gives the weighted and normalized mean copy vector.
 - The [multinomial-law theorem](../../../read-depth-mixtures/count-law-eq-multinomial.md) states that the histogram law above is multinomial for every $N$. As the source emphasizes, “the number of reads aligning to each interval are not independent random variables.” (Materials and Methods, “Intervals and counts: probability model”.)
-- [Equal interval probabilities give equal whole count laws](../../../read-depth-mixtures/count-law-eq-of-interval-prob-eq.md), formalizing the model's non-identifiability from read depth alone.
+- “Note that only $\hat C\mu$, and not $(C,\mu)$, is identifiable from the observed data $r$.” (Materials and Methods, “A coordinate transformation”.) [Equal interval probabilities give equal whole count laws](../../../read-depth-mixtures/count-law-eq-of-interval-prob-eq.md) states that two profiles with the same interval probabilities have the same count law for every $N$.
 - The [attainable-probability theorem](../../../read-depth-mixtures/attainable-eq-convex-hull.md) identifies the probabilities attainable for a fixed profile with the convex hull of its normalized positive-total columns, corresponding to Theorem 1 and the convex reparametrization in the source.
-- The source defines the maximum-likelihood problem by minimizing the multinomial negative log-likelihood over the union of these profile-specific convex hulls; its normal-genome column and tumour-copy cap are application-specific restrictions, not hypotheses of the read-count law above. (Materials and Methods, Equations 5–6.)
+- “Considering all interval count matrices $C\in\mathcal C_{m,n,k}$ gives the following optimization problem”: minimize $\mathcal L_r(p)$ subject to $p\in\bigcup_{C\in\mathcal C_{m,n,k}}H(C)$. (Materials and Methods, “A coordinate transformation”, Equation 6.)
 
 ## Sources
 
