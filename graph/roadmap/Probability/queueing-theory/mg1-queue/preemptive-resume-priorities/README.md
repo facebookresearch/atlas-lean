@@ -5,4 +5,5 @@ A class-$i$ customer can interrupt any lower-priority service, but a higher-prio
 - [Mean waiting and sojourn times by priority class](mean-waiting-and-sojourn-times.md)
 - [Why lower-priority customers are invisible](lower-priority-invisibility.md)
 - [Residual service in the priority cutoff queue](cutoff-residual-service.md)
-- [Completion time after first service](interrupted-service-completion.md)
+- [Completion time after first service](completion-time-after-first-service.md)
+- [Fresh start of the marked Poisson input after a stopping time](fresh-start-of-the-marked-poisson-input.md)
