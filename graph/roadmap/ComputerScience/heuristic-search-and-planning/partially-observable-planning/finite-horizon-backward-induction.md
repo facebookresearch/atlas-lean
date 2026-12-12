@@ -1,6 +1,6 @@
 # Finite-horizon backward induction
 
-Let a finite Markov decision process have states $S$, a finite nonempty set $A$ of actions, transition probabilities $P(s' \mid s, a)$ and rewards $r(s, a) \in [0, 1]$, and fix a horizon $H \ge 1$. Define $Q_H(s, a) = 0$ and, for $h = H - 1, \dots, 0$,
+Let a finite [Markov decision process](../value-iteration/mdp.md) have states $S$, a finite nonempty set $A$ of actions, transition probabilities $P(s' \mid s, a)$ and rewards $r(s, a) \in [0, 1]$, and fix a horizon $H \ge 1$. Define $Q_H(s, a) = 0$ and, for $h = H - 1, \dots, 0$,
 
 $$Q_h(s, a) = r(s, a) + \sum_{s' \in S} P(s' \mid s, a) \max_{a' \in A} Q_{h+1}(s', a').$$
 
@@ -8,6 +8,7 @@ Then the deterministic Markov policy that at step $h$ in state $s$ takes an acti
 
 ## Depends on
 
+- [Markov decision process](../value-iteration/mdp.md)
 - [History-dependent randomized policies and trajectory laws](../markov-decision-processes/history-dependent-policies/history-dependent-randomized-policies-and-trajectory-laws.md)
 
 ## Sources
