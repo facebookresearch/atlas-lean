@@ -31,14 +31,13 @@ The rest of its proof is that of the sources below.
 ## Sources
 
 - B. H. Gross, *Kolyvagin's work on modular elliptic curves*, in *L-functions and arithmetic* (Durham, 1989),
-  London Math. Soc. Lecture Note Ser. 153, Cambridge Univ. Press, 1991, 235–256: Theorem 1.3, p. 236 ("Assume that
-  the point $y_K$ has infinite order in $E(K)$. Then (1) the group $E(K)$ has rank 1, (2) the group $\text{Ш}(E/K)$ is
-  finite, of order dividing $t_{E/K} \cdot (I_K)^2$."), with the setting of §1, p. 235.
+  London Math. Soc. Lecture Note Ser. 153, Cambridge Univ. Press, 1991, 235–256: Theorem 1.3, p. 236 (if $y_K$ has
+  infinite order in $E(K)$, then $E(K)$ has rank $1$ and $\text{Ш}(E/K)$ is finite, of order dividing
+  $t_{E/K} \cdot (I_K)^2$), with the setting of §1, p. 235.
 - H. Darmon, *Rational points on modular elliptic curves*, CBMS Regional Conference Series in Mathematics 101,
   American Mathematical Society, 2004; author's version,
   <https://www.math.mcgill.ca/darmon/pub/Articles/Research/36.NSF-CBMS/chapter.pdf>, cited by the page numbers
-  printed in that version: Theorem 3.21, p. 40 ("If $P_K$ is non-torsion, then the following are true: (1) The
-  Mordell-Weil group $E(K)$ is of rank one, so that $P_K$ generates a finite-index subgroup of $E(K)$; (2) The
-  Shafarevich-Tate group of $E/K$ is finite."); Theorem 10.1, p. 113.
+  printed in that version: Theorem 3.21, p. 40 (if $P_K$ has infinite order, then $E(K)$ has rank one, so that $P_K$
+  generates a subgroup of finite index, and the Shafarevich–Tate group of $E/K$ is finite); Theorem 10.1, p. 113.
 - V. A. Kolyvagin, *Euler systems* (1988), in *The Grothendieck Festschrift*, Progr. Math., Birkhäuser, Boston, 1990,
   Theorem A. Not read here; cited as Gross cites it (p. 236, and his reference [K1]).

@@ -38,13 +38,12 @@ The rest of its proof is that of the sources below, as the Expansion describes.
 - H. Darmon, *Rational points on modular elliptic curves*, CBMS Regional Conference Series in Mathematics 101,
   American Mathematical Society, 2004; author's version,
   <https://www.math.mcgill.ca/darmon/pub/Articles/Research/36.NSF-CBMS/chapter.pdf>, cited by the page numbers
-  printed in that version: Remark 10.3, p. 113 ("Theorem 10.2 does not imply the full strength of Theorem 10.1,
-  because of the restrictions that are made on $p$. However, if $E$ has no complex multiplications, these restrictions
-  exclude only finitely many primes $p$, by the following theorem of Serre [Se72]."); Theorem 10.4, p. 113 ("Let $E$
-  be an elliptic curve defined over a number field $F$. Assume that $E$ has no complex multiplication, i.e., that
-  $\operatorname{End}_{\bar F}(E) = \mathbb{Z}$. Then the natural homomorphism from $G_F$ to $\operatorname{Aut}(E_p)$ is
-  surjective, for all but finitely many primes $p$."); Remark 10.5, pp. 113–114 ("Note that Theorem 10.2, applied to a
-  single prime $p$ which does not divide $P_K$ and satisfies conditions (1), (2) and (3) above, yields the most
-  interesting consequence of Kolyvagin's theorem: for instance it is enough to prove part (1) of Theorem 10.1.").
+  printed in that version: Remark 10.3, p. 113 (Theorem 10.2 falls short of Theorem 10.1 because of its restrictions
+  on $p$, but when $E$ has no complex multiplication these restrictions exclude only finitely many primes $p$, by a
+  theorem of Serre [Se72]); Theorem 10.4, p. 113 (for an elliptic curve $E$ over a number field $F$ without complex
+  multiplication, that is, with $\operatorname{End}_{\bar F}(E) = \mathbb{Z}$, the natural homomorphism from $G_F$ to
+  $\operatorname{Aut}(E_p)$ is surjective for all but finitely many primes $p$); Remark 10.5, pp. 113–114 (Theorem 10.2,
+  applied to one prime $p$ that does not divide $P_K$ and meets conditions (1), (2) and (3), already gives the main
+  consequence of Kolyvagin's theorem, for instance part (1) of Theorem 10.1).
   Darmon attributes Theorem 10.4 to J.-P. Serre, *Propriétés galoisiennes des points d'ordre fini des courbes
   elliptiques*, Invent. Math. 15 (1972), 259–331 (his [Se72]), which is not read here.

@@ -35,9 +35,9 @@ The rest of its proof is that of the sources below, as the Expansion describes.
 - H. Darmon, *Rational points on modular elliptic curves*, CBMS Regional Conference Series in Mathematics 101,
   American Mathematical Society, 2004; author's version,
   <https://www.math.mcgill.ca/darmon/pub/Articles/Research/36.NSF-CBMS/chapter.pdf>, cited by the page numbers
-  printed in that version: Theorem 3.21, p. 40 ("Let $\{P_n\}_n$ be a Heegner system attached to $(E, K)$. If $P_K$ is
-  non-torsion, then the following are true: (1) The Mordell-Weil group $E(K)$ is of rank one, so that $P_K$ generates a
-  finite-index subgroup of $E(K)$; (2) The Shafarevich-Tate group of $E/K$ is finite."), and Theorem 10.1 (2), p. 113.
+  printed in that version: Theorem 3.21, p. 40 (for a Heegner system $\{P_n\}_n$ attached to $(E, K)$ with $P_K$ of
+  infinite order, $E(K)$ has rank one, so that $P_K$ generates a subgroup of finite index, and the Shafarevich–Tate
+  group of $E/K$ is finite), and Theorem 10.1 (2), p. 113.
 - B. H. Gross, *Kolyvagin's work on modular elliptic curves*, in *L-functions and arithmetic* (Durham, 1989),
   London Math. Soc. Lecture Note Ser. 153, Cambridge Univ. Press, 1991, 235–256: Theorem 1.3 (2), p. 236, and the
   account of Kolyvagin's refinement after Proposition 2.1, p. 237. Not read here; carried over with the text it
