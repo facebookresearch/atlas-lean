@@ -36,12 +36,10 @@ This node is still to be broken down. A good expansion states and links:
 The sources a good expansion follows; none of them states the result as written above.
 
 - J. S. Milne, *Algebraic Number Theory*, version 3.08 (2020), <https://www.jmilne.org/math/CourseNotes/ANT.pdf>:
-  Theorem 6.4(c), p. 99 ("If $p$ ramifies in $\mathbb{Q}[\zeta]$ then $p \mid n$; more precisely, if $n = p^r \cdot m$ with $m$
-  relatively prime to $p$, then $(p) = (\mathfrak{P}_1 \cdots \mathfrak{P}_s)^{\varphi(p^r)}$ in $\mathbb{Q}[\zeta]$ with the
-  $\mathfrak{P}_i$ distinct primes in $\mathbb{Q}[\zeta]$"), and its proof, p. 99 ("$(p)$ ramifies totally in
-  $\mathbb{Q}[\zeta_{p^r}]$, say $(p) = \mathfrak{p}^{\varphi(p^r)}$, but is unramified in $\mathbb{Q}[\zeta_m]$");
-  Proposition 8.11(c), p. 140 ("The prime ideal $\mathfrak{P}_I$ is totally ramified in $L$, and
-  $e(\mathfrak{P}/\mathfrak{P}_I) = e(\mathfrak{P}/\mathfrak{p})$"); Proposition 8.13, p. 141 ("(a) The decomposition group
-  $H(\mathfrak{P})$ of $\mathfrak{P}$ over $L$ is $G(\mathfrak{P}) \cap H$. (b) Suppose further that $H$ is a normal subgroup
-  of $G$, so that $G/H$ is the Galois group of $L/K$. The decomposition group of $\mathfrak{P}_L$ over $K$ is the image of
-  $G(\mathfrak{P})$ in $G/H$").
+  Theorem 6.4(c), p. 99: a prime $p$ that ramifies in $\mathbb{Q}[\zeta]$ divides $n$; more precisely, writing $n = p^r \cdot m$
+  with $m$ prime to $p$, one has $(p) = (\mathfrak{P}_1 \cdots \mathfrak{P}_s)^{\varphi(p^r)}$ in $\mathbb{Q}[\zeta]$ with distinct primes
+  $\mathfrak{P}_i$; its proof, p. 99, uses that $(p)$ is totally ramified in $\mathbb{Q}[\zeta_{p^r}]$, as $\mathfrak{p}^{\varphi(p^r)}$,
+  and unramified in $\mathbb{Q}[\zeta_m]$. Proposition 8.11(c), p. 140: the prime ideal $\mathfrak{P}_I$ is totally ramified in
+  $L$, with $e(\mathfrak{P}/\mathfrak{P}_I) = e(\mathfrak{P}/\mathfrak{p})$. Proposition 8.13, p. 141: (a) the decomposition group
+  $H(\mathfrak{P})$ of $\mathfrak{P}$ over $L$ is $G(\mathfrak{P}) \cap H$; (b) when $H$ is moreover normal in $G$, so that $G/H$ is
+  the Galois group of $L/K$, the decomposition group of $\mathfrak{P}_L$ over $K$ is the image of $G(\mathfrak{P})$ in $G/H$.
