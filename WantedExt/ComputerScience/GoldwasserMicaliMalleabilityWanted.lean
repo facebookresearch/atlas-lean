@@ -36,12 +36,15 @@ from the challenge.
 
 Consequently `mulAdversary` makes one decryption query, guesses the challenge bit with probability
 one in both worlds of the public-key CCA experiment, and has guessing advantage exactly `1 / 2`.
-These conclusions need no Jacobi-symbol or uniformity condition on key generation beyond validity;
-such conditions belong to the separate passive-security reduction.
+These conclusions need no Jacobi-symbol or uniformity condition on key generation beyond validity.
+The separate theorem `pubCpaAdvantage_eq_qrAdvantage` gives the exact one-bit passive-security
+reduction to the repository's quadratic-residuosity experiment.
 
 Sources: S. Goldwasser and S. Micali, “Probabilistic Encryption”, *Journal of Computer and System
-Sciences* 28(2), 1984, §4.4, pp. 281–282 and §6.4, p. 297; J. Katz and Y. Lindell,
-*Introduction to Modern Cryptography*, 2nd edition, CRC Press, 2014, Definition 11.8. -/
+Sciences* 28(2), 1984, §4.4, pp. 281–282 and §6.4, p. 297, for the encryption form and
+rerandomization; J. Katz and Y. Lindell, *Introduction to Modern Cryptography*, 2nd edition, CRC
+Press, 2014, Definition 11.8, for the CCA game. These sources do not prove the bit-flip identity or
+the CCA attack. -/
 theorem_wanted malleable_and_not_ccaSecure {N : ℕ} [NeZero N]
     (kgen : PMF ((ZMod N)ˣ × ℕ × ℕ))
     (hkgen : ∀ k ∈ kgen.support, IsKey N k) :
