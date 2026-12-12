@@ -18,14 +18,13 @@ In each case $h_1$ and $h_2$ are analytic at $0$ and both take the value $1$ the
 ## Proof depends on
 
 - [Coefficient identity for a scalar Frobenius solution](frobenius-coefficient-identity.md)
-
-## Expansion
-
-Attach the first-order solution used in (4.43)–(4.47) and the coefficient majorization following (4.49) in the proof of Theorem 4.5, pp. 119–120.
+- [The first Frobenius solution at a regular singular point](frobenius-method-for-second-order-equations/first-frobenius-solution.md)
+- [A second solution by variation of constants](frobenius-method-for-second-order-equations/second-solution-by-variation-of-constants.md)
+- [Geometric bound for the Frobenius coefficients](frobenius-method-for-second-order-equations/geometric-bound-for-the-frobenius-coefficients.md)
 
 ## Sources
 
-- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf), AMS Graduate Studies in Mathematics 140, author-hosted version, §4.2, Theorem 4.5, pp. 119–120, (4.48)–(4.49); branch (4.23), p. 116.
+- G. Teschl, *Ordinary Differential Equations and Dynamical Systems*, Graduate Studies in Mathematics 140, American Mathematical Society, 2012, read in the [author's preliminary version](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf) (page numbers from that version): §4.2, Theorem 4.5 and its proof, pp. 119–120, (4.48)–(4.49); branch (4.23), p. 116.
 
 ## Related topics
 

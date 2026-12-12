@@ -1,4 +1,4 @@
-# A Frobenius pair characterizes the pole bounds of a second-order equation
+# Fuchs's theorem: a Frobenius pair characterizes the pole bounds of a second-order equation
 
 Suppose $p,q$ are holomorphic on a punctured disc about $0$. The equation $y''+py'+qy=0$ has a fundamental pair of Frobenius form at $0$ if and only if $zp$ and $z^2q$ extend holomorphically to $0$.
 
@@ -19,12 +19,10 @@ where the exponents are ordered by nonincreasing real part, the logarithm and po
 
 ## Proof depends on
 
-- [Fuchs’s fundamental pair at a regular singular point](fuchs-fundamental-pair.md)
-
-## Expansion
-
-Attach the logarithmic derivative identities for the first solution and the derivative of the solution ratio in the proof of Theorem 4.6, p. 122.
+- [Fuchs’s fundamental pair at a regular singular point](fuchs-fundamental-pair.md): the pole bounds give such a pair.
+- [The coefficients of a second-order equation from two solutions](frobenius-method-for-second-order-equations/coefficients-from-two-solutions.md)
+- [The derivative of the ratio of a Frobenius pair](frobenius-method-for-second-order-equations/derivative-of-the-ratio-of-a-frobenius-pair.md)
 
 ## Sources
 
-- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf), AMS Graduate Studies in Mathematics 140, author-hosted version, §4.2, Theorem 4.6, p. 121 and proof, p. 122; forms (4.48)–(4.49), pp. 119–120.
+- G. Teschl, *Ordinary Differential Equations and Dynamical Systems*, Graduate Studies in Mathematics 140, American Mathematical Society, 2012, read in the [author's preliminary version](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf) (page numbers from that version): §4.2, Theorem 4.6 (Fuchs), p. 121, and its proof, p. 122; forms (4.48)–(4.49), pp. 119–120.

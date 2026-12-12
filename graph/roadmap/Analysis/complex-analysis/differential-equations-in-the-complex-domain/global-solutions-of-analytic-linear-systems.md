@@ -8,16 +8,20 @@ $$
 
 Its Taylor series about $a$ converges to $w$ throughout the largest open disc centered at $a$ contained in $D$.
 
+The steps of the proof are in [Proof steps for linear systems in the complex domain](linear-systems-in-the-complex-domain/README.md). In the pinned Mathlib, `AnalyticOnNhd.eqOn_of_preconnected_of_eventuallyEq` is the identity theorem on a connected open set.
+
 ## Depends on
 
 - [Analytic initial-value problem in the complex domain](analytic-initial-value-problem.md)
 - [Simply connected space](../../../Topology/algebraic-topology/simply-connected-spaces/simply-connected.md)
 - [A function holomorphic on a closed disc is the sum of its Cauchy power series](../cauchy-theory/cauchy-integral-theorem-and-formula/differentiable-on-has-f-power-series-on-ball.md)
 
-## Expansion
+## Proof depends on
 
-Attach the initial-value-independent disc of existence for a linear system and the monodromy theorem for analytic continuation used in the proof of Theorem 4.7, p. 130.
+- [Solutions of a linear system on a whole disc](linear-systems-in-the-complex-domain/linear-system-on-a-disc.md)
+- [Solutions of a linear system continue along every curve](linear-systems-in-the-complex-domain/continuation-of-solutions-of-a-linear-system.md)
+- [Global extension of a continuable function element](../analytic-function-spaces/analytic-continuation-and-monodromy/global-extension-of-a-function-element.md): applied to each component.
 
 ## Sources
 
-- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf), AMS Graduate Studies in Mathematics 140, author-hosted version, §4.3, Theorem 4.7 and the sentence following it, p. 130.
+- G. Teschl, *Ordinary Differential Equations and Dynamical Systems*, Graduate Studies in Mathematics 140, American Mathematical Society, 2012, read in the [author's preliminary version](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf) (page numbers from that version): §4.3, Theorem 4.7, its proof and the sentence following it, p. 130.
