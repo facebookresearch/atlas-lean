@@ -6,3 +6,4 @@
 - [The Smith–Hazel model](smith-hazel/README.md)
 - [The Smith–Hazel selection index](smith-hazel-index/README.md)
 - [Pearson Aitken Lawley Selection](pearson-aitken-lawley-selection/README.md)
+- [Selection limits and phenotypic drift](selection-limits-and-phenotypic-drift/README.md)

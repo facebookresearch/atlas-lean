@@ -25,3 +25,4 @@ Backward-in-time models of the genealogy of a sample of genes, from Kingman's co
 - [Identifiability of level-1 species networks from quartets and logDet distances](level-1-network-identifiability/README.md)
 - [Duality between site and branch statistics](site-and-branch-statistics-duality/README.md)
 - [Genomic inference of genealogies and demography](genomic-inference-of-genealogies-and-demography/README.md)
+- [Spatial genealogies and superprocesses](spatial-genealogies-and-superprocesses/README.md)

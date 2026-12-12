@@ -14,3 +14,4 @@ the [FitzHugh–Nagumo model](../../mathematical-neuroscience/fitzhugh-nagumo-mo
 - [Alternans in paced cardiac tissue](alternans/README.md)
 - [Spiral waves and fibrillation](spiral-waves/README.md)
 - [Monodomain and reentrant conduction](monodomain-and-reentrant-conduction/README.md): equal-anisotropy monodomain reduction, eikonal-curvature propagation, restitution stability, and ring reentry.
+- [Cardiac scroll wave dynamics](cardiac-scroll-wave-dynamics/README.md)

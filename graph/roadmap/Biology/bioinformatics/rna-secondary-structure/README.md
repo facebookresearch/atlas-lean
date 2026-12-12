@@ -26,3 +26,4 @@ Dynamic programming over RNA secondary structures: Nussinov base-pair maximizati
 - [Neutral networks of combinatory maps](neutral-networks-of-combinatory-maps/README.md)
 - [Returns and the largest irreducible component of RNA structures](returns-and-largest-irreducible-component-of-rna-structures/README.md)
 - [RNA branching polytope and parametric folding](rna-branching-polytope-and-parametric-folding/README.md)
+- [Fitness and RNA sequence landscapes](fitness-and-rna-sequence-landscapes/README.md)

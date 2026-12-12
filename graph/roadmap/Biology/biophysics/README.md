@@ -12,3 +12,4 @@ Physical models of biological molecules and membranes: statistics of polymer cha
 - [Brownian ratchets and molecular motors](brownian-ratchets-and-molecular-motors/README.md)
 - [Active soft matter and nematodynamics](active-soft-matter/README.md)
 - [Cardiac and muscular tissue continuum mechanobiology](cardiac-and-muscular-mechanobiology/README.md)
+- [Low-Reynolds biological locomotion](low-reynolds-biological-locomotion/README.md)

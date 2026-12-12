@@ -25,3 +25,4 @@ Statistical methods for genome-wide association studies, heritability estimation
 - [Multiple testing](multiple-testing/README.md)
 - [Semiparametric and rank-based methods](semiparametric-and-rank-based-methods/README.md)
 - [Genotyping and variant interpretation](genotyping-and-variant-interpretation/README.md)
+- [Pedigree peeling and linkage thresholds](pedigree-peeling-and-linkage-thresholds/README.md)

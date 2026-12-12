@@ -23,3 +23,4 @@ f-statistics, admixture graphs, ancestry models and linkage-disequilibrium metho
 - [Graph-structured populations and speciation graphs](graph-structured-populations-and-speciation/README.md)
 - [Nonparametric spatial ancestry localization](nonparametric-spatial-ancestry-localization/README.md)
 - [Diversity and ancestry of admixed populations](diversity-and-ancestry-of-admixed-populations/README.md)
+- [Isolation by distance regression](isolation-by-distance-regression/README.md)

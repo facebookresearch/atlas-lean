@@ -14,3 +14,4 @@ ventricular filling to stroke volume within physiological limits, is presented a
 - [Frank–Starling mechanism](frank-starling-mechanism.md)
 - [Mathematical hemodynamics](mathematical-hemodynamics/README.md): reduced flow models, fluid–structure coupling, microvascular networks, membrane energies and Bayesian calibration.
 - [Windkessel models and arterial pulse waves](windkessel-and-arterial-pulse-waves/README.md): lumped two-, three-, and four-element arterial impedance models, Moens–Korteweg pulse-wave velocity, and terminal wave reflection.
+- [Vascular branching and pulsatile flow](vascular-branching-and-pulsatile-flow/README.md)

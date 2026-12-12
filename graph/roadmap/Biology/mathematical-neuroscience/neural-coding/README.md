@@ -6,3 +6,4 @@
 - [Spike-train point processes](spike-train-point-processes/README.md)
 - [Population coding and Fisher information](population-coding-and-fisher-information/README.md)
 - [Efficient coding and redundancy reduction](efficient-coding-and-redundancy-reduction/README.md)
+- [Neural network spectra and symmetries](neural-network-spectra-and-symmetries/README.md)

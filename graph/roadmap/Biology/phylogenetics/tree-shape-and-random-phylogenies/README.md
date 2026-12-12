@@ -14,3 +14,4 @@ Balance indices, encodings and planarity of trees and networks, and the branch l
 - [Vector encodings of phylogenetic trees](vector-encodings-of-phylogenetic-trees/README.md)
 - [Yule genus age and size distributions](yule-genus-age-and-size-distributions/README.md)
 - [Ford's alpha model](ford-s-alpha-model/README.md)
+- [Phylogenetic comparative methods](phylogenetic-comparative-methods/README.md)
