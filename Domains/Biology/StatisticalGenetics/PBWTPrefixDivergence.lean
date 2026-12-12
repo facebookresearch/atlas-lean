@@ -11,7 +11,7 @@ public import CSLibExt.Bioinformatics.Indexing.SuffixArraySearch
 public import MathlibExt.Order.Monotone.AdjacentSeparation
 public import Mathlib.Data.List.FinRange
 public import Mathlib.Data.List.NodupEquivFin
-public import Mathlib.Data.Finset.Sort
+public import Mathlib.Order.Prod.Lex.Basic
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 /-!
@@ -232,10 +232,10 @@ start followed by the absolute difference of their inverse PBWT ranks.
 
 Sources: O. Delaneau et al., Methods, “Haplotype selection”,
 https://doi.org/10.1038/s41467-019-13225-y; the secondary rank-distance key is fixed here. -/
-def donorKey (sites : List (Fin M → Bool)) (focus donor : Fin M) : List ℕ :=
+def donorKey (sites : List (Fin M → Bool)) (focus donor : Fin M) : ℕ × ℕ :=
   let rank := (prefixArray sites).symm
-  [matchStart sites focus donor,
-    (rank focus).val - (rank donor).val + ((rank donor).val - (rank focus).val)]
+  (matchStart sites focus donor,
+    (rank focus).val - (rank donor).val + ((rank donor).val - (rank focus).val))
 
 /-- For a binary panel prefix, list all labels except the focal haplotype and its mate, sorted by
 match start with the focal label, then rank distance, then increasing original label.
@@ -243,8 +243,10 @@ match start with the focal label, then rank distance, then increasing original l
 Sources: O. Delaneau et al., Methods, “Haplotype selection”,
 https://doi.org/10.1038/s41467-019-13225-y; the deterministic tie convention is fixed here. -/
 def donorOrder (sites : List (Fin M → Bool)) (focus mate : Fin M) : List (Fin M) :=
-  (((Finset.univ.erase focus).erase mate).sort (· ≤ ·)).mergeSort fun a b =>
-    decide (donorKey sites focus a ≤ donorKey sites focus b)
+  (((List.finRange M).erase focus).erase mate).mergeSort fun a b =>
+    let x := donorKey sites focus a
+    let y := donorKey sites focus b
+    decide (x.1 < y.1 ∨ x.1 = y.1 ∧ x.2 ≤ y.2)
 
 /-- For a binary panel prefix, focal label and mate, take up to `P` other labels with smallest
 match starts with the focal haplotype. Ties go to the nearer PBWT rank, then the smaller label.
@@ -256,7 +258,9 @@ def longMatchDonors (sites : List (Fin M → Bool)) (focus mate : Fin M) (P : �
   ((donorOrder sites focus mate).take P).toFinset
 
 private theorem donorOrder_mem (sites : List (Fin M → Bool)) (focus mate a : Fin M) :
-    a ∈ donorOrder sites focus mate ↔ a ≠ mate ∧ a ≠ focus := by simp [donorOrder]
+    a ∈ donorOrder sites focus mate ↔ a ≠ mate ∧ a ≠ focus := by
+  simp [donorOrder, ((List.nodup_finRange M).erase focus).mem_erase_iff,
+    (List.nodup_finRange M).mem_erase_iff, List.mem_finRange]
 
 /-- For distinct focal and mate labels in a binary panel of `M` haplotypes, selecting up to `P`
 longest-match donors returns exactly `min P (M-2)` labels, including when `P` is zero.
@@ -265,18 +269,19 @@ Sources: O. Delaneau et al., Methods, “Haplotype selection”,
 https://doi.org/10.1038/s41467-019-13225-y; the cardinality including saturation is derived here. -/
 theorem card_longMatchDonors (sites : List (Fin M → Bool)) {focus mate : Fin M} (hm : focus ≠ mate)
     (P : ℕ) : (longMatchDonors sites focus mate P).card = min P (M - 2) := by
-  have hp := List.mergeSort_perm ((eligible focus mate).sort (· ≤ ·))
-    (fun a b => decide (donorKey sites focus a ≤ donorKey sites focus b))
-  have hn : (donorOrder sites focus mate).Nodup := hp.nodup_iff.mpr (Finset.sort_nodup _ _)
-  have he : mate ∈ (Finset.univ : Finset (Fin M)).erase focus := by simp [hm.symm]
+  have hn : (donorOrder sites focus mate).Nodup :=
+    (List.mergeSort_perm _ _).nodup_iff.mpr (((List.nodup_finRange M).erase focus).erase mate)
+  have he : mate ∈ (List.finRange M).erase focus :=
+    (List.nodup_finRange M).mem_erase_iff.mpr ⟨hm.symm, List.mem_finRange _⟩
   rw [longMatchDonors, List.toFinset_card_of_nodup (hn.sublist (List.take_sublist _ _)),
     List.length_take]
-  simp [donorOrder, Finset.card_erase_of_mem he, Nat.sub_sub]
+  simp [donorOrder, List.length_erase_of_mem he, List.length_erase_of_mem (List.mem_finRange focus),
+    Nat.sub_sub]
 
 private theorem donorKey_le_of_selected (sites : List (Fin M → Bool)) {focus mate a b : Fin M}
     {P : ℕ} (ha : a ∈ longMatchDonors sites focus mate P)
     (hb : b ∉ longMatchDonors sites focus mate P) (hbf : b ≠ focus) (hbm : b ≠ mate) :
-    donorKey sites focus a ≤ donorKey sites focus b := by
+    toLex (donorKey sites focus a) ≤ toLex (donorKey sites focus b) := by
   let xs := donorOrder sites focus mate
   have ha' : a ∈ xs.take P := List.mem_toFinset.mp ha
   have hb' : b ∉ xs.take P := fun h => hb (List.mem_toFinset.mpr h)
@@ -284,12 +289,18 @@ private theorem donorKey_le_of_selected (sites : List (Fin M → Bool)) {focus m
   have hbx : b ∈ xs := (donorOrder_mem ..).mpr ⟨hbm, hbf⟩
   have h₁ := (List.mem_take_iff_idxOf_lt hax).mp ha'
   have h₂ := mt (List.mem_take_iff_idxOf_lt hbx).mpr hb'
-  have sorted : xs.Pairwise (fun x y => donorKey sites focus x ≤ donorKey sites focus y) := by
-    apply List.Pairwise.imp (fun h => of_decide_eq_true h) (List.pairwise_mergeSort _ _ _)
+  let key (x : Fin M) := donorKey sites focus x
+  let cmp (x y : Fin M) := decide ((key x).1 < (key y).1 ∨
+    (key x).1 = (key y).1 ∧ (key x).2 ≤ (key y).2)
+  have cmp_spec (x y) : cmp x y = true ↔ toLex (key x) ≤ toLex (key y) := by
+    simp only [cmp, decide_eq_true_eq, Prod.Lex.toLex_le_toLex]
+  have sorted : xs.Pairwise (fun x y => toLex (key x) ≤ toLex (key y)) := by
+    apply List.Pairwise.imp (fun h => (cmp_spec _ _).mp h)
+      (List.pairwise_mergeSort (le := cmp) _ _ _)
     · intro x y z hxy hyz
-      exact decide_eq_true (le_trans (of_decide_eq_true hxy) (of_decide_eq_true hyz))
+      exact (cmp_spec _ _).mpr (((cmp_spec _ _).mp hxy).trans ((cmp_spec _ _).mp hyz))
     · intro x y
-      simpa using le_total (donorKey sites focus x) (donorKey sites focus y)
+      simpa only [Bool.or_eq_true, cmp_spec] using le_total (toLex (key x)) (toLex (key y))
   have h := List.pairwise_iff_getElem.mp sorted _ _ (List.idxOf_lt_length_of_mem hax)
     (List.idxOf_lt_length_of_mem hbx) (by omega)
   rw [List.getElem_idxOf, List.getElem_idxOf] at h
@@ -305,9 +316,7 @@ theorem matchStart_le_of_mem_donors (sites : List (Fin M → Bool)) {focus mate 
     (ha : a ∈ longMatchDonors sites focus mate P) (hb : b ∉ longMatchDonors sites focus mate P)
     (hbf : b ≠ focus) (hbm : b ≠ mate) : matchStart sites focus a ≤ matchStart sites focus b := by
   have h := donorKey_le_of_selected sites ha hb hbf hbm
-  apply le_of_not_gt
-  intro hgt
-  exact (not_lt_of_ge h) (List.Lex.rel hgt)
+  exact Prod.Lex.monotone_fst _ _ h
 
 /-- Among eligible haplotypes, the `P` longest-match donors on either side of the focal PBWT
 rank form an interval next to that rank: if `b` is selected, then every non-mate `a` strictly
@@ -333,12 +342,9 @@ theorem mem_donors_of_between (sites : List (Fin M → Bool)) {focus mate a b : 
   have hd : (r focus).val - (r a).val + ((r a).val - (r focus).val) <
       (r focus).val - (r b).val + ((r b).val - (r focus).val) := by
     rcases between with h | h <;> omega
-  have hl : donorKey sites focus a < donorKey sites focus b := by
-    rcases hc.lt_or_eq with h | h
-    · exact List.Lex.rel h
-    · unfold donorKey
-      rw [h]
-      exact List.Lex.cons (List.Lex.rel hd)
+  have hl : toLex (donorKey sites focus a) < toLex (donorKey sites focus b) := by
+    apply Prod.Lex.toLex_lt_toLex.mpr
+    exact hc.lt_or_eq.elim Or.inl (fun h => Or.inr ⟨h, hd⟩)
   by_contra hno
   exact (not_lt_of_ge (donorKey_le_of_selected sites hb hno haf ham)) hl
 
