@@ -16,10 +16,13 @@ $v' \neq v$ with $\mathcal{L}(v'(\mathcal{A})) = \mathcal{L}(v(\mathcal{A}))$.
 **Theorem.** The language preservation problem for PTAs with one parameter is undecidable, both over discrete and over
 continuous time, and both for integer and for rational parameter valuations.
 
-The source also shows that it is undecidable whether some valuation $v' \neq v$ gives a language strictly included in,
-included in, containing or strictly containing that of $v$, and the same for the sets of not necessarily maximal finite
-untimed words. Language preservation becomes decidable, with an effective synthesis of the preserving valuations, for
-deterministic *extended* one-clock PTAs, the one-clock PTAs of the source's Definition 5.1 (Theorem 5.7).
+## Remarks
+
+The source's claims beyond the statement above.
+
+- Proposition 3.4: “Given a PTA A and a parameter valuation v, the existence of a valuation v′ ≠ v such that the language of v′(A) is a strict subset of that of v(A) is undecidable (similarly for non-strict subset, and for strict and non-strict superset).”
+- Proposition 3.5: “Given a PTA A and a parameter valuation v, the problems of the existence of a valuation v′ ≠ v such that the set of non-necessarily maximal finite untimed words of v′(A) is equal to, strictly included in, included in or equal to, larger than or equal to, or strictly larger than that of v(A), respectively, are undecidable.”
+- Definition 5.1: “An extended 1-clock PTA (1cPTA for short) is a PTA with only one clock and possibly several parameters, and allowing guards and invariants of the form x ⋈ Σᵢ αᵢ pᵢ + c, with pᵢ ∈ P and αᵢ, c ∈ ℤ.” Theorem 5.7: “Let A be a deterministic 1cPTA and v be a parameter valuation. The set of parameters for which the language is the same as in v(A) is computable […]”.
 
 ## Depends on
 
@@ -30,17 +33,6 @@ deterministic *extended* one-clock PTAs, the one-clock PTAs of the source's Defi
 
 - [Two-counter machines are universal](../../../equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
 - [Halting is undecidable](../../../computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
-
-## Expansion
-
-First the halting problem of deterministic two-counter machines is reduced to EF-emptiness: the automaton uses four clocks,
-a tick $t$ reset every $p$ time units, clocks $x_1, x_2$ equal to the counter values when $t = 0$, and a clock $z$ counting the
-simulated steps, so that the parameter $p$ bounds the length of the simulated computation and the counter values. The halting
-location is reachable for some valuation iff the machine halts; otherwise every run deadlocks once $z$ exceeds $p - 1$. For
-language preservation, every transition is labeled by one letter $a$; for $p = 0$ the automaton accepts $\{a^\omega\}$ through
-a separate loop, while for $p > 0$ it must simulate the machine and continues with $a^\omega$ only after reaching the halting
-location. With the reference valuation $p = 0$, some other valuation preserves the language iff the machine halts. The
-construction works unchanged over discrete time and for integer parameters.
 
 ## Sources
 

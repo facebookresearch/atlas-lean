@@ -8,7 +8,7 @@ Timed automata with parameters in place of constants: emptiness and universality
 - [EF-emptiness of closed bounded parametric timed automata is undecidable](ef-emptiness-of-closed-bounded-parametric-timed.md)
 - [EF-universality of parametric timed automata is undecidable](ef-universality-of-parametric-timed-automata.md)
 - [EG-emptiness of L/U parametric timed automata is undecidable](eg-emptiness-of-l-u-parametric-timed-automata.md)
-- [Language preservation for one-parameter timed automata is undecidable](language-preservation-for-one-parameter-timed.md)
+- [Language preservation for one-parameter timed automata is undecidable](language-preservation-for-one-parameter-timed-automata-is-undecidable.md)
 - [Parametric timed automata](parametric-timed-automata.md)
 - [Robust language preservation for parametric timed automata is undecidable](robust-language-preservation-for-parametric.md)
 - [Time-bounded EF-emptiness of parametric timed automata is undecidable](time-bounded-ef-emptiness-of-parametric-timed.md)
