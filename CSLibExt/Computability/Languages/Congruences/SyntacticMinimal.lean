@@ -201,6 +201,17 @@ theorem syntacticMonoidEquivTransport_morphism {Symbol : Type u}
   subst h
   rfl
 
+/-- For an accessible, state-separated DFA `M` and `h : M.accepts = L`, transporting
+`syntacticMonoidEquivTransitionMonoid M` along `h` sends the syntactic class of a word
+`x` in `SyntacticMonoid L` to the transition monoid element of `x`. -/
+private theorem syntacticMonoidEquivTransport_transitionMonoid_morphism
+    (M : DFA Symbol State) {L : Language Symbol} (h : M.accepts = L) (hacc : Accessible M)
+    (hsep : StateSeparated M) (x : FreeMonoid Symbol) :
+    syntacticMonoidEquivTransport h (syntacticMonoidEquivTransitionMonoid M hacc hsep)
+      (x : SyntacticMonoid L) = toTransitionMonoid M x := by
+  rw [syntacticMonoidEquivTransport_morphism]
+  exact syntacticMonoidEquivTransitionMonoid_morphism M hacc hsep x
+
 /-- **The syntactic monoid is the transition monoid of Mathlib's canonical minimal DFA.** -/
 noncomputable def syntacticMonoidEquivTransitionMonoidToDFA (L : Language Symbol) :
     SyntacticMonoid L ≃* TransitionMonoid L.toDFA :=
@@ -215,14 +226,9 @@ transition monoid element of that word. Stated in simp-normal form: `simp` rewri
 theorem syntacticMonoidEquivTransitionMonoidToDFA_morphism (L : Language Symbol)
     (x : FreeMonoid Symbol) :
     syntacticMonoidEquivTransitionMonoidToDFA L (x : SyntacticMonoid L) =
-      toTransitionMonoid L.toDFA x := by
-  simp only [syntacticMonoidEquivTransitionMonoidToDFA,
-    syntacticMonoidEquivTransport_morphism]
-  change (syntacticMonoidEquivTransitionMonoid L.toDFA (toDFA_accessible L)
-    (toDFA_stateSeparated L)) ((syntacticMorphism L.toDFA.accepts) x) =
-    toTransitionMonoid L.toDFA x
-  exact syntacticMonoidEquivTransitionMonoid_morphism L.toDFA (toDFA_accessible L)
-    (toDFA_stateSeparated L) x
+      toTransitionMonoid L.toDFA x :=
+  syntacticMonoidEquivTransport_transitionMonoid_morphism L.toDFA (Language.accepts_toDFA L)
+    (toDFA_accessible L) (toDFA_stateSeparated L) x
 
 /-- **The syntactic monoid is the transition monoid of the minimized presentation.** -/
 noncomputable def syntacticMonoidEquivTransitionMonoidMinimizedDFA (M : DFA Symbol State) :
@@ -238,14 +244,9 @@ to the transition monoid element of that word. Stated in simp-normal form, as in
 theorem syntacticMonoidEquivTransitionMonoidMinimizedDFA_morphism (M : DFA Symbol State)
     (x : FreeMonoid Symbol) :
     syntacticMonoidEquivTransitionMonoidMinimizedDFA M (x : SyntacticMonoid M.accepts) =
-      toTransitionMonoid (minimizedDFA M) x := by
-  simp only [syntacticMonoidEquivTransitionMonoidMinimizedDFA,
-    syntacticMonoidEquivTransport_morphism]
-  change (syntacticMonoidEquivTransitionMonoid (minimizedDFA M) (minimizedDFA_accessible M)
-    (minimizedDFA_stateSeparated M)) ((syntacticMorphism (minimizedDFA M).accepts) x) =
-    toTransitionMonoid (minimizedDFA M) x
-  exact syntacticMonoidEquivTransitionMonoid_morphism (minimizedDFA M)
-    (minimizedDFA_accessible M) (minimizedDFA_stateSeparated M) x
+      toTransitionMonoid (minimizedDFA M) x :=
+  syntacticMonoidEquivTransport_transitionMonoid_morphism (minimizedDFA M)
+    (minimizedDFA_accepts M) (minimizedDFA_accessible M) (minimizedDFA_stateSeparated M) x
 
 /-- **The syntactic monoid is the transition monoid of the upstream canonical minimal
 automaton.** -/
@@ -264,14 +265,9 @@ form, as in the `toDFA` case. -/
 theorem syntacticMonoidEquivTransitionMonoidNerodeCongruenceDA_morphism {Alpha : Type}
     (l : Language Alpha) (x : FreeMonoid Alpha) :
     syntacticMonoidEquivTransitionMonoidNerodeCongruenceDA l (x : SyntacticMonoid l) =
-      toTransitionMonoid (Cslib.Automata.DA.FinAcc.toDFA l.NerodeCongruenceDA) x := by
-  simp only [syntacticMonoidEquivTransitionMonoidNerodeCongruenceDA,
-    syntacticMonoidEquivTransport_morphism]
-  change (syntacticMonoidEquivTransitionMonoid _
-    (nerodeCongruenceDA_accessible l) (nerodeCongruenceDA_stateSeparated l))
-      ((syntacticMorphism (Cslib.Automata.DA.FinAcc.toDFA l.NerodeCongruenceDA).accepts) x) =
-    toTransitionMonoid (Cslib.Automata.DA.FinAcc.toDFA l.NerodeCongruenceDA) x
-  exact syntacticMonoidEquivTransitionMonoid_morphism _
+      toTransitionMonoid (Cslib.Automata.DA.FinAcc.toDFA l.NerodeCongruenceDA) x :=
+  syntacticMonoidEquivTransport_transitionMonoid_morphism
+    (Cslib.Automata.DA.FinAcc.toDFA l.NerodeCongruenceDA) (nerodeCongruenceDA_accepts l)
     (nerodeCongruenceDA_accessible l) (nerodeCongruenceDA_stateSeparated l) x
 
 end Cslib.Language
