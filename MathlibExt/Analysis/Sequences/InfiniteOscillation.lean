@@ -39,13 +39,14 @@ private lemma choose_increasing_positions (p : ℕ → ℕ → Prop)
 
 /-- **Alternating excursions across prescribed thresholds.** Let $(x_n)_{n\ge0}$ be a
 real sequence with extended limit inferior $-\infty$ and extended limit superior $+\infty$.
-For any two real sequences $(a_k)$ and $(b_k)$, there is one strictly increasing index map
-$i:\mathbb N\to\mathbb N$ such that $x_{i(2k)}<a_k$ and $b_k<x_{i(2k+1)}$ for every $k\ge0$.
+Write $\mathbb N=\{0,1,2,\ldots\}$. For any real sequences $(a_k)$ and $(b_k)$, there is a strictly
+increasing map $i:\mathbb N\to\mathbb N$ such that $x_{i(2k)}<a_k$ and $b_k<x_{i(2k+1)}$ for
+every $k\in\mathbb N$.
 
-Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
-§2.3, Exercise 2.3.13, p. 82, and Exercise 2.3.20, p. 83, https://www.jirka.org/ra/. These
-exercises concern opposite infinite extremal limits and subsequences tending to infinity. The
-single interleaving with arbitrary prescribed thresholds is derived here. -/
+Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/), v6.3, §2.3,
+Exercise 2.3.13(a), p. 82, asks about nonconvergence at opposite infinite extrema; Exercise
+2.3.20, p. 83, asks for a subsequence tending to a given infinite extremal limit. The single
+selection crossing prescribed thresholds in alternation is derived here. -/
 theorem exists_interleaved_excursions_of_infinite_extrema (x : ℕ → ℝ)
     (hlo : liminf (fun n ↦ (x n : EReal)) atTop = ⊥)
     (hhi : limsup (fun n ↦ (x n : EReal)) atTop = ⊤) (a b : ℕ → ℝ) :
@@ -67,12 +68,13 @@ theorem exists_interleaved_excursions_of_infinite_extrema (x : ℕ → ℝ)
 /-- **Opposite infinite extremal limits characterized by an interleaved subsequence.** For
 a real sequence $(x_n)_{n\ge0}$ the extended limit inferior is $-\infty$ and the extended
 limit superior is $+\infty$ if and only if there is a strictly increasing map
-$i:\mathbb N\to\mathbb N$ such that $x_{i(2k)}\to-\infty$ and $x_{i(2k+1)}\to+\infty$.
+$i:\mathbb N\to\mathbb N$, where $\mathbb N=\{0,1,2,\ldots\}$, such that $x_{i(2k)}\to-\infty$
+and $x_{i(2k+1)}\to+\infty$ as $k\to\infty$.
 
-Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3,
-§2.3, Exercises 2.3.13 and 2.3.20, pp. 82–83, https://www.jirka.org/ra/. The exercises motivate
-the separate subsequences; the joint characterization with the chosen order of visits is derived
-here. -/
+Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/), v6.3, §2.3,
+Exercises 2.3.13(a) and 2.3.20, pp. 82–83, pose the nonconvergence and subsequence questions,
+respectively. The latter asks for one subsequence at a time. The equivalence with a single
+alternating subsequence is derived here. -/
 theorem opposite_infinite_extrema_iff_interleaved_subsequence (x : ℕ → ℝ) :
     liminf (fun n ↦ (x n : EReal)) atTop = ⊥ ∧ limsup (fun n ↦ (x n : EReal)) atTop = ⊤ ↔
       ∃ i : ℕ → ℕ, StrictMono i ∧ Tendsto (fun k ↦ x (i (2 * k))) atTop atBot ∧
