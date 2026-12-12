@@ -10,14 +10,6 @@ $$
 
 where $\|\varphi\|_{L^\infty(\Omega; \mathbb{R}^d)} = \sup_{x \in \Omega} |\varphi(x)|_2$ uses the Euclidean norm on $\mathbb{R}^d$. A function $u \in L^1(\Omega)$ has **bounded variation** on $\Omega$, written $u \in \mathrm{BV}(\Omega)$, if $\operatorname{TV}(u; \Omega) < \infty$. By the Riesz representation theorem, $u \in \mathrm{BV}(\Omega)$ if and only if its distributional gradient $D u$ is a finite $\mathbb{R}^d$-valued Radon measure on $\Omega$, in which case $\operatorname{TV}(u; \Omega) = |D u|(\Omega)$. Equipped with the norm $\|u\|_{\mathrm{BV}(\Omega)} := \|u\|_{L^1(\Omega)} + \operatorname{TV}(u; \Omega)$, $\mathrm{BV}(\Omega)$ is a Banach space containing $W^{1,1}(\Omega)$ (with $\operatorname{TV}(u; \Omega) = \int_\Omega |\nabla u|\, dx$ for $u \in W^{1,1}(\Omega)$) as well as indicator functions of sets of finite perimeter.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - L. C. Evans and R. F. Gariepy, [*Measure Theory and Fine Properties of Functions*](https://doi.org/10.1201/b18333), rev. ed., CRC Press, 2015: Section 5.1.
