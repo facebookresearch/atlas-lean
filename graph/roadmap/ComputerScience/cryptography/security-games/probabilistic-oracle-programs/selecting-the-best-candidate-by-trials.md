@@ -1,6 +1,6 @@
 # Selecting the best candidate by repeated trials
 
-Let $c_0, \dots, c_{m-1}$ be candidates, each with an unknown acceptance probability $p_i$ of a probabilistic test. The selection procedure runs the test $t$ times on each candidate, computes empirical frequencies $\hat p_i$, and returns a candidate with maximal success count. If each estimate satisfies $|\hat p_i - p_i| \le \varepsilon$ except with probability $\eta$ (by Hoeffding, $\eta \le 2e^{-2t\varepsilon^2}$), then the selected candidate $c_{\hat \imath}$ satisfies
+Let $c_0, \dots, c_{m-1}$ be candidates, each with an unknown acceptance probability $p_i$ of a probabilistic test. The selection procedure runs the test $t$ times on each candidate, the runs of each candidate being independent, computes empirical frequencies $\hat p_i$, and returns a candidate with maximal success count. If each estimate satisfies $|\hat p_i - p_i| \le \varepsilon$ except with probability $\eta$ (by Hoeffding, $\eta \le 2e^{-2t\varepsilon^2}$ when $\varepsilon \ge 0$), then the selected candidate $c_{\hat \imath}$ satisfies
 
 $$p_{\hat\imath} \ge \max_i p_i - 2\varepsilon$$
 
