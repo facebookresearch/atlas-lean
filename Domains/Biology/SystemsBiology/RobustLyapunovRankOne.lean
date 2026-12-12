@@ -185,7 +185,8 @@ private theorem candidate_common : IsCommonRateLyapunov network candidate := by
   refine ⟨regular, fun _ => sq_nonneg _, common_zero_set, ?_⟩
   intro r L hL j i hij
   obtain ⟨rfl, rfl⟩ := (pair_iff j i).mp hij
-  let P : (Fin 2 → ℝ) →L[ℝ] ℝ := ContinuousLinearMap.proj 0 - ContinuousLinearMap.proj 1
+  let coord (i : Fin 2) : (Fin 2 → ℝ) →L[ℝ] ℝ := ContinuousLinearMap.proj i
+  let P := coord 0 - coord 1
   have hder : HasFDerivAt candidate (((2 : ℕ) • (P r) ^ (2 - 1 : ℕ)) • P) r :=
     P.hasFDerivAt.pow 2
   rw [← hL.fderiv, hder.fderiv]

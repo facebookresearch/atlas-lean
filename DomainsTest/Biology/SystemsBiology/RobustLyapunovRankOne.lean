@@ -31,9 +31,10 @@ example (r : Bool → ℝ) : (∀ j i, 0 < reversible.src j i → rankOneVelocit
     (fun i => ⟨i, by simp [reversible]⟩)]
   constructor
   · intro h
-    have he := congrFun h false
-    simpa [speciesCurrent, Matrix.mulVec_apply_eq_sum, reversible,
-      ← sub_eq_neg_add, eq_comm] using he
+    have hrow : speciesCurrent reversible r false = r true - r false := by
+      simp [speciesCurrent, Matrix.mulVec_apply_eq_sum, reversible, sub_eq_add_neg]
+    have he : speciesCurrent reversible r false = 0 := congrFun h false
+    exact (sub_eq_zero.mp (hrow.symm.trans he)).symm
   · intro h
     funext i
     cases i <;> simp [speciesCurrent, Matrix.mulVec_apply_eq_sum, reversible, h]
