@@ -67,4 +67,37 @@ private def tuberculosisParams : TBParams where
 example : tbR0 tuberculosisParams = 4 / 5 := by
   norm_num [tbR0, tuberculosisParams]
 
+private noncomputable def interiorParams : Params :=
+  {exampleParams with π := 20, γa := 1, γs := 2, η := 1 / 3, ψ := 1 / 4}
+
+private def interiorState : State := ![4, 3, 2, 1, 2, 1]
+
+example : interiorParams.Valid := by
+  norm_num [Params.Valid, interiorParams, exampleParams, Set.mem_Icc, Set.mem_Ioo]
+
+example : population interiorState = 13 ∧ force interiorParams interiorState = 28 / 39 := by
+  norm_num [population, force, interiorState, interiorParams, exampleParams, Fin.sum_univ_succ]
+
+-- Positive coordinates, with N=13 below the population cap 20.
+-- Unequal infectious shares and recovery rates pin all six differential equations.
+example : field interiorParams interiorState =
+    ![395 / 39, -1 / 13, -2 / 39, -1 / 2, -11 / 2, 3] := by
+  ext i
+  fin_cases i <;> norm_num [field, force, population, interiorState,
+    interiorParams, exampleParams, Fin.sum_univ_succ]
+
+example : tbDfe tuberculosisParams = ![10, 0, 0, 0] := by
+  norm_num [tbDfe, tuberculosisParams]
+
+example : tbField tuberculosisParams (tbDfe tuberculosisParams) = 0 := by
+  ext i
+  fin_cases i <;> norm_num [tbField, tbForce, tbDfe, tuberculosisParams, Fin.sum_univ_succ]
+
+example : tbForce tuberculosisParams ![4, 1, 2, 3] = 2 ∧
+    tbField tuberculosisParams ![4, 1, 2, 3] = ![-2, 3, -8, 5] := by
+  constructor
+  · norm_num [tbForce, tuberculosisParams, Fin.sum_univ_succ]
+  · ext i
+    fin_cases i <;> norm_num [tbField, tbForce, tuberculosisParams, Fin.sum_univ_succ]
+
 #print axioms endemicPolynomial_eq_balance
