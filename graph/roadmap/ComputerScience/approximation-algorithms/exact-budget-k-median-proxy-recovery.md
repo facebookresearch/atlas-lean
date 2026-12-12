@@ -11,9 +11,13 @@ Every seed gives a feasible set of at most $k$ centers, and for every certificat
 - [Native finite-alphabet TM2 machine step, input and output](../../TheoryOfComputation/turing-machines/multi-tape-and-multi-stack/finite-alphabet-tm2-binary-abi.md)
 - Capped integral metric input with exact-size anchor, deterministic nearest-center assignment, comparison certificate, unary precision and finite seed law.
 
+## Proof depends on
+
+- [Deterministic metric k-median approximation on the internal instance encoding](deterministic-metric-k-median-on-internal-encoding.md)
+
 ## Expansion
 
-Separate the deterministic companion program from the recovery proof. For each real $\eta>0$, choose one deterministic polynomial-time program on the internal encoding `InstanceProgram.encode`, with a Boolean list as its unframed output. For every valid rational metric instance $I$, the list is the full vertex membership mask of a nonempty set $S$ of facilities with $|S|\le k$, and $\operatorname{cost}_I(S)\le(1+2/\mathrm e+\eta)\operatorname{OPT}(I)$, where the optimum is over those same feasible subsets. This is the internal form of the [deterministic metric k-median approximation](deterministic-metric-k-median-approximation.md): composing the program with the input parser gives the public binary computation. The recovery proof uses the internal program, not just its cost guarantee, and still does not read the comparison certificate.
+The deterministic companion program is stated on its own page, [Deterministic metric k-median approximation on the internal instance encoding](deterministic-metric-k-median-on-internal-encoding.md), which the recovery proof uses as a program and not only through its cost guarantee; the recovery algorithm still does not read the comparison certificate. This page becomes ready once its remaining statement prerequisite, the last item under Depends on, is stated and linked: the capped integral metric input with exact-size anchor, the deterministic nearest-center assignment, the comparison certificate, the unary precision and the finite seed law.
 
 ## Proof outline
 
