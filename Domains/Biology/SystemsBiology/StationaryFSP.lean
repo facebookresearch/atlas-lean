@@ -48,8 +48,9 @@ Sources: Gupta, Mikelson and Khammash, arXiv:1704.07259, (2.4); rates derived he
 def generator (f : ℕ → ℝ) (k : ℕ) : ℝ :=
   birthRate k * (f (k + 1) - f k) + (f (k - 1) - f k)
 
-/-- All states communicate by paths of positive-rate births and deaths. At every state the
-sum of the birth rate and the actual death rate (zero at `0`, one elsewhere) is at most `5/4`.
+/-- In the birth–death chain on `ℕ` with birth rate `1/(4(k+1))`, unit death rate for `k > 0`,
+and no deaths at zero, all states communicate by positive-rate paths. The total jump rate
+at every state is at most `5/4`.
 Sources: Gupta, Mikelson and Khammash, arXiv:1704.07259, §3.1; example derived here. -/
 theorem irreducible_and_bounded :
     (∀ i j : ℕ, Relation.ReflTransGen
@@ -85,8 +86,9 @@ private theorem birth_mul_factorial (k : ℕ) :
   unfold birthRate
   field_simp
 
-/-- The weight `V(k) = k!` is at least one, tends to infinity with `k`, and satisfies the
-Foster–Lyapunov drift inequality `QV(k) ≤ 1 - V(k)/4`, including at `k = 0` and `k = 1`.
+/-- Let `Q` be the generator of the birth–death chain on `ℕ` with birth rate `1/(4(k+1))` and
+unit death rate for `k > 0`, with no deaths at zero. The weight `V(k) = k!` is at least one,
+tends to infinity with `k`, and satisfies `QV(k) ≤ 1 - V(k)/4` for every `k`, including zero.
 Sources: Gupta, Mikelson and Khammash, arXiv:1704.07259, (3.17); example derived here. -/
 theorem factorial_drift :
     (∀ k : ℕ, 1 ≤ (k.factorial : ℝ)) ∧
@@ -124,9 +126,10 @@ def stationaryMass (k : ℕ) : ℝ := (poissonMeasure (1 / 4)).real {k}
 private theorem mass_eq (k : ℕ) : stationaryMass k = Real.exp (-(1 / 4)) * weight k := by
   simp [stationaryMass, poissonMeasure_real_singleton, weight, mul_div_assoc]
 
-/-- The Poisson masses `π(k) = exp(-1/4) (1/4)^k / k!` are positive, sum to one, and satisfy
-edgewise detailed balance `π(k)b(k) = π(k+1)` with unit reverse rate, hence the stationary CME
-at zero and at every positive population.
+/-- For the birth–death chain on `ℕ` with birth rate `b(k) = 1/(4(k+1))` and unit death rate
+for `k > 0` (no deaths at zero), the Poisson masses `π(k) = exp(-1/4) (1/4)^k / k!` are
+positive, sum to one, and satisfy `π(k)b(k) = π(k+1)`. This edgewise detailed balance gives
+the stationary chemical master equation at zero and at every positive population.
 Sources: Gupta, Mikelson and Khammash, arXiv:1704.07259, (1.1), (2.7); example derived here. -/
 theorem stationary_detailed_balance :
     HasSum stationaryMass 1 ∧ (∀ k, 0 < stationaryMass k) ∧
@@ -197,9 +200,10 @@ private theorem cut_current {n k : ℕ} (h : k < n) :
   rw [show n - k = (n - (k + 1)) + 1 by omega, visitWeight, div_mul_eq_mul_div,
     div_mul_cancel₀ _ (birth_pos k).ne', add_div]
 
-/-- For fixed `n`, the projected masses are positive on `[0,n]`, vanish outside, sum to one,
-and solve the stationary master equation: averaging the redirected jump generator gives zero
-for *every* real test function on `ℕ`. Only a birth at `n` has destination zero instead of `n+1`.
+/-- Truncate the birth–death chain with birth rate `1/(4(k+1))` and unit death rate for `k > 0`
+to `{0,…,n}`, redirecting a birth at `n` to zero. The projected masses are positive on this
+interval, vanish outside, and sum to one. They satisfy the stationary master equation:
+averaging the redirected generator gives zero for every real test function on `ℕ`.
 Sources: Gupta, Mikelson and Khammash, arXiv:1704.07259, (3.14); example derived here. -/
 theorem projected_stationary (n : ℕ) :
     (∀ k ≤ n, 0 < projectedMass n k) ∧ (∀ k > n, projectedMass n k = 0) ∧
@@ -243,7 +247,9 @@ private theorem p_le (n k : ℕ) : projectedMass n k ≤ weight k := by
           (mul_le_mul_of_nonneg_right (ih (by omega)) (birth_pos k).le)
   · simp [projectedMass, h, (weight_pos k).le]
 
-/-- The projected stationary mass at the unique exit origin `n` is at most `1/(4^n n!)`.
+/-- For the birth–death chain with birth rate `1/(4(k+1))` and unit death rate for `k > 0`,
+retain `{0,…,n}` and redirect a birth at `n` to zero. Its projected stationary probability at
+`n`, the unique exit origin, is at most `1/(4^n n!)`.
 Sources: Gupta, Mikelson and Khammash, arXiv:1704.07259, (3.15), (3.21); bound derived here. -/
 theorem projected_boundary_le (n : ℕ) : projectedMass n n ≤ (1 / 4 : ℝ) ^ n / n.factorial :=
   p_le n n
@@ -282,8 +288,11 @@ private theorem exterior_atom_le (n : ℕ) :
 private theorem factor_pos (n : ℕ) : 0 < originFactor n :=
   mul_pos (mul_pos (p_pos le_rfl) (birth_pos n)) (by linarith [fact_pos n])
 
-/-- For every `n`, the factorial-weighted error divided by the origin factor is at least
-`exp(-1/4) (n+1)/2`. The first omitted state already gives this lower bound.
+/-- Consider the birth–death chain with birth rate `b(k) = 1/(4(k+1))`, unit death rate for
+`k > 0`, and stationary law `π`. Let `pₙ` be its stationary projection onto `{0,…,n}` with
+births at `n` redirected to zero, extended by zero outside. For every `n`, the error
+`∑ₖ |π(k) - pₙ(k)| k!` divided by the origin factor `pₙ(n)b(n)(1+n!)` is at least
+`exp(-1/4) (n+1)/2`. The first omitted state `n+1` already gives this lower bound.
 Sources: Counterexample derived here to Gupta, Mikelson and Khammash, arXiv:1704.07259,
 Theorem 3.1(C), with the boundary of (3.21). -/
 theorem error_ratio_lower_bound (n : ℕ) :
@@ -305,10 +314,12 @@ theorem error_ratio_lower_bound (n : ℕ) :
       linarith only [h]
     _ ≤ _ := exterior_atom_le n
 
-/-- For this irreducible bounded-rate chain, factorial Foster–Lyapunov weight and exhaustions
-`[0,n]` redirected to zero, the ratio of weighted stationary error to the positive origin
-factor tends to infinity. In particular no real `M` bounds the error by `M` times that factor
-for every `n`. This does not concern ordinary ℓ¹ convergence or the linear-weight case.
+/-- Let `π` be the stationary law of the birth–death chain on `ℕ` with birth rate
+`b(k) = 1/(4(k+1))` and unit death rate for `k > 0`. Retain `{0,…,n}`, redirect births at
+`n` to zero, and extend the projected stationary law `pₙ` by zero outside. The error
+`∑ₖ |π(k) - pₙ(k)| k!` divided by the positive origin factor `pₙ(n)b(n)(1+n!)` tends to
+infinity. No real `M` bounds the error by `M` times that factor for every `n`.
+This does not concern ordinary ℓ¹ convergence or the linear-weight case.
 Sources: Counterexample derived here to Gupta, Mikelson and Khammash, arXiv:1704.07259,
 Theorem 3.1(C), equations (3.17), (3.21)–(3.25). -/
 theorem unbounded_origin_error_ratio :

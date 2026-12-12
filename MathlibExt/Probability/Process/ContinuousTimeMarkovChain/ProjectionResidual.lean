@@ -15,11 +15,12 @@ import Mathlib.Tactic.Ring
 /-!
 # The generator residual of a stationary finite state projection
 
-An edge from a retained state carries its occupancy times its jump rate. Redirecting every exit
-to the same retained state changes the action of these currents on a test function only at the
-exit *destinations*. Taking the signed test function equal to `-V` inside and `V` outside
-attains the resulting weighted residual bound. This is a bound on the generator residual,
-not on the difference of stationary distributions.
+An edge carries the occupancy of its origin times its jump rate. Suppose all exits are redirected
+to one retained state and the redirected chain is stationary. Each exiting edge adds its current
+as positive residual mass at the original destination and subtracts the same mass at the reset
+state. The residual acts on `f` by summing `current * (f (destination) - f (reset))` over exits.
+For `V ≥ 0`, the test equal to `-V` inside and `V` outside attains the weighted seminorm of this
+generator residual. This is not a bound on the difference of stationary distributions.
 -/
 
 @[expose] public section
@@ -66,7 +67,8 @@ theorem residual_eq_exit_sum (f : α → ℝ)
 /-- For nonnegative edge currents on `E` from the finite set `S`, stationary on all real tests
 after redirection to `l ∈ S`, let `V ≥ 0`. On all tests with `|f| ≤ V`, the original action
 has absolute value at most the sum of `w e * (V (b e) + V l)` over exits. A test attains
-that sum, so this is exactly the weighted norm of the residual, also for zero outflow.
+that sum even for zero outflow. It is the weighted seminorm of the residual for `V ≥ 0`,
+and a weighted norm when `V` is strictly positive at every state.
 Sources: Gupta, Mikelson and Khammash, arXiv:1704.07259, (3.31)–(3.32); sharp bound derived here. -/
 theorem sharp_destination_residual (hw : ∀ e ∈ E, 0 ≤ w e) (V : α → ℝ) (hV : ∀ x, 0 ≤ V x)
     (h : ∀ f : α → ℝ,
