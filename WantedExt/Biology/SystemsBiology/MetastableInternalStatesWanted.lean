@@ -12,6 +12,8 @@ public import Batteries.Util.ProofWanted
 public import MathlibExt.LinearAlgebra.TransposeSolvable
 public import Mathlib.Analysis.Asymptotics.Defs
 public import Mathlib.Analysis.Calculus.ContDiff.Basic
+public import Mathlib.MeasureTheory.Integral.IntegrableOn
+public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
@@ -34,7 +36,7 @@ that define them, as the page states them.
 
 J. Newby and J. Chapman, "Metastable behavior in Markov processes with internal states",
 *Journal of Mathematical Biology* 69 (2014), 941–976, doi:10.1007/s00285-013-0723-1; read in
-the preprint arXiv:1304.6957, doi:10.48550/arXiv.1304.6957, whose numbering is used: Section 2
+the preprint arXiv:1304.6957v2, doi:10.48550/arXiv.1304.6957, whose numbering is used: Section 2
 for the coupled process, Section 3 for the WKB expansion, the Hamiltonian, equations (3.21),
 (3.22) and (3.30) and the principal-eigenvalue theorem, and Appendix D, equation (D.1), for
 the value of `Ψ'` at a fixed point. The page records that the drift sign of the preprint's
@@ -96,11 +98,21 @@ structure Valid : Prop where
   scales : 0 < m.κ
   diffusion : ∀ s : Fin M, ∀ x : ℝ, 0 < m.b s x
   order : m.xm < m.xs ∧ m.xs < m.xp
+  /-- The averaged drift points inward around each stable point and outward from the unstable
+  one, the sign pattern of the source after (2.17). -/
+  signs : (∀ x < m.xm, 0 < m.avgDrift x) ∧ (∀ x ∈ Set.Ioo m.xm m.xs, m.avgDrift x < 0) ∧
+    (∀ x ∈ Set.Ioo m.xs m.xp, 0 < m.avgDrift x) ∧ ∀ x > m.xp, m.avgDrift x < 0
+  /-- The data are smooth enough for the expansion: the diffusion twice and the drift and the
+  rates once continuously differentiable. -/
+  regularity : (∀ s : Fin M, ContDiff ℝ 2 (m.b s)) ∧ (∀ s : Fin M, ContDiff ℝ 1 (m.v s)) ∧
+    ∀ i j : Fin M, ContDiff ℝ 1 fun x => m.A x i j
   fixed : m.avgDrift m.xm = 0 ∧ m.avgDrift m.xs = 0 ∧ m.avgDrift m.xp = 0
   stable : deriv m.avgDrift m.xm < 0 ∧ 0 < deriv m.avgDrift m.xs ∧ deriv m.avgDrift m.xp < 0
 
-/-- The symbol `h(s, x, p) = p v(s, x) + p² b(s, x)` of the source's (3.18). -/
-noncomputable def hSymbol (s : Fin M) (x p : ℝ) : ℝ := p * m.v s x + p ^ 2 * m.b s x
+/-- The symbol `h(s, x, p) = p v(s, x) + p² b(s, x)/(2κ)` of the source's (3.18), with the
+diffusion scaled as the generator scales it: the source absorbs that factor into its `b`. -/
+noncomputable def hSymbol (s : Fin M) (x p : ℝ) : ℝ :=
+  p * m.v s x + p ^ 2 * (m.b s x / (2 * m.κ))
 
 /-- The Hamiltonian `H(x, p) = det(A(x) + diag h(·, x, p))`. -/
 noncomputable def hamiltonian (x p : ℝ) : ℝ :=
@@ -115,9 +127,10 @@ noncomputable def hVector (w : ℝ → Fin M → ℝ) (x p : ℝ) (i : Fin M) : 
 def IsBoundaryLayerVector (ζ : Fin M → ℝ) : Prop :=
   ∀ s : Fin M, ∑ i : Fin M, m.A m.xs i s * ζ i = m.v s m.xs
 
-/-- The constant `B = ∑_s ρ(s | x*) (b(s, x*) - v(s, x*) ζ(s))` of the prefactor. -/
+/-- The constant `B = ∑_s ρ(s | x*) (b(s, x*)/(2κ) - v(s, x*) ζ(s))` of the prefactor, with
+the same scaling of the diffusion as in the symbol. -/
 noncomputable def bConst (ζ : Fin M → ℝ) : ℝ :=
-  ∑ s : Fin M, m.ρ m.xs s * (m.b s m.xs - m.v s m.xs * ζ s)
+  ∑ s : Fin M, m.ρ m.xs s * (m.b s m.xs / (2 * m.κ) - m.v s m.xs * ζ s)
 
 end Model
 
@@ -137,6 +150,8 @@ structure IsAbsorbingEigenpair {M : ℕ} (m : Model M) (ε lam : ℝ) (p : Fin M
   positive : ∀ s : Fin M, ∀ x ∈ interior I, 0 < p s x
   /-- The density vanishes at the unstable point. -/
   absorbing : ∀ s : Fin M, p s m.xs = 0
+  /-- The eigenfunction is integrable on the side, so it is a density there. -/
+  integrable : ∀ s : Fin M, MeasureTheory.IntegrableOn (p s) I MeasureTheory.volume
   /-- The eigenvalue equation of the forward operator. -/
   eigen : ∀ s : Fin M, ∀ x ∈ interior I,
     ε⁻¹ * (∑ j : Fin M, m.A x s j * p j x)
@@ -159,7 +174,7 @@ is solvable exactly on the vectors orthogonal to the kernel of the matrix, and
 vector. What this statement adds is the uniqueness, which needs the kernel of the transpose to
 be the constants, and the independence of `B`.
 
-Source: Newby and Chapman, arXiv:1304.6957, Section 3, equation (3.30). -/
+Source: Newby and Chapman, arXiv:1304.6957v2, Section 3, equation (3.30). -/
 theorem_wanted boundary_layer_vector_exists_and_constant_well_defined
     {M : ℕ} (m : Model M) (hm : m.Valid) :
     (∃ ζ : Fin M → ℝ, m.IsBoundaryLayerVector ζ) ∧
@@ -172,6 +187,11 @@ theorem_wanted boundary_layer_vector_exists_and_constant_well_defined
 null vector of the Hamiltonian matrix and its left null vector, with the equations the source
 gives them. -/
 structure IsWKBData {M : ℕ} (m : Model M) (Φ Ψ : ℝ → ℝ) (w l : ℝ → Fin M → ℝ) : Prop where
+  /-- The quasi-potential is twice continuously differentiable, so its values, and not only
+  its derivatives, are determined. -/
+  potential_smooth : ContDiff ℝ 2 Φ
+  /-- The pre-exponential exponent is continuously differentiable, for the same reason. -/
+  prefactor_smooth : ContDiff ℝ 1 Ψ
   /-- The quasi-potential solves the Hamiltonian equation along its own derivative. -/
   hamiltonian_zero : ∀ x : ℝ, m.hamiltonian x (deriv Φ x) = 0
   /-- Its derivative vanishes exactly at the fixed points of the averaged drift. -/
@@ -214,17 +234,23 @@ The page's last sentence, that the escape time is asymptotically exponential wit
 module, and writing it as data with the relation `T λ = 1` would make the clause say
 nothing.
 
-Source: Newby and Chapman, arXiv:1304.6957, Section 3, the principal-eigenvalue theorem with
-equations (3.21), (3.22) and (3.30). -/
+The source's derivation is a formal asymptotic one — a WKB ansatz, a matched boundary layer
+at the unstable point and a spectral projection, with the completeness of the eigenfunctions
+assumed — so the asymptotic equivalence stated here is not proved there. The page's title
+quantity, the mean switching time `T ~ 1/λ`, is not stated in this module either, for the
+reason given above.
+
+Source: Newby and Chapman, arXiv:1304.6957v2, Section 3, the principal-eigenvalue theorem
+with equations (3.21), (3.22) and (3.30). -/
 theorem_wanted principal_eigenvalue_asymptotics
     {M : ℕ} (m : Model M) (hm : m.Valid) (Φ Ψ : ℝ → ℝ) (w l : ℝ → Fin M → ℝ)
     (hw : IsWKBData m Φ Ψ w l) (ζ : Fin M → ℝ) (hζ : m.IsBoundaryLayerVector ζ)
     (xc : ℝ) (hxc : xc = m.xm ∨ xc = m.xp)
     (lam : ℝ → ℝ) (p : ℝ → Fin M → ℝ → ℝ)
     (hlam : ∀ ε > (0 : ℝ), IsAbsorbingEigenpair m ε (lam ε) (p ε)
-      (if xc < m.xs then Set.Icc xc m.xs else Set.Icc m.xs xc))
+      (if xc < m.xs then Set.Iio m.xs else Set.Ioi m.xs))
     (hmin : ∀ ε > (0 : ℝ), ∀ μ : ℝ, ∀ q : Fin M → ℝ → ℝ,
-      IsAbsorbingEigenpair m ε μ q (if xc < m.xs then Set.Icc xc m.xs else Set.Icc m.xs xc) →
+      IsAbsorbingEigenpair m ε μ q (if xc < m.xs then Set.Iio m.xs else Set.Ioi m.xs) →
       lam ε ≤ μ) :
     (fun ε => lam ε) ~[𝓝[>] (0 : ℝ)] fun ε : ℝ =>
       m.bConst ζ / Real.pi *
