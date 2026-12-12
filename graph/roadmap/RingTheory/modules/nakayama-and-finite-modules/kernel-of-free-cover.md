@@ -14,4 +14,4 @@ a permissible source.
 
 ## Sources
 
-- Allen Altman and Steven Kleiman, [*A Term of Commutative Algebra*](https://web.mit.edu/18.705/www/13Ed.pdf), September 1, 2013 version, Exercise 5.26, p. 29, and its solution, p. 178.
+- Allen Altman and Steven Kleiman, [*A Term of Commutative Algebra*](https://web.mit.edu/18.705/www/13Ed.pdf), 2013 edition, the finite-free-cover kernel test is posed as Exercise 5.26, p. 29, and proved in its solution, p. 178; the source uses a finite free module over a commutative ring.

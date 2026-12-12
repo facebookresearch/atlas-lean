@@ -13,5 +13,5 @@ $M/\mathfrak mM$ is the whole quotient. Here $N$ is the span of the specified li
 
 ## Sources
 
-- J. S. Milne, [*A Primer of Commutative Algebra*](https://www.jmilne.org/math/xnotes/CA.pdf), version 4.03 (March 23, 2020), Corollary 3.10, p. 12.
-- Yankı Lekili, [*Local rings: Nakayama’s lemma*](https://lekili.duckdns.org/teaching/calg/lec19.pdf), Lecture 19, PDF of November 17, 2026, Proposition 6.17, p. 84.
+- J. S. Milne, [*A Primer of Commutative Algebra*](https://www.jmilne.org/math/xnotes/CA.pdf), v4.03, Corollary 3.10, p. 12.
+- Yankı Lekili, [*Local rings: Nakayama’s lemma*](https://lekili.duckdns.org/teaching/calg/lec19.pdf), Lecture 19, Proposition 6.17, p. 84, for the equivalence between generation by the chosen lifts and spanning by their residue classes.
