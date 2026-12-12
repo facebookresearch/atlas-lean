@@ -46,13 +46,14 @@ private def between (E : X ≃ₕ X) (u v : X) (hv : Joined v (E u)) :
     ⟨track E.right_inv.some (f.comp g) (fun _ => rfl)⟩⟩
 
 /-- **Left multiplication carries the unit component to a specified component.**
-If the components of $a$ and $b$ are inverse, this equivalence between the unit component
-and the component of $a$ acts by $x\mapsto ax$ and its inverse acts by $y\mapsto by$.
-The component subspaces have their ordinary subspace topologies; they need not be open.
+Let $X$ be a homotopy-associative H-space. Suppose $a,b\in X$ and both $ab$ and $ba$
+are joined to the unit. Then $x\mapsto ax$ is a homotopy equivalence from the unit component
+to the path component of $a$, with inverse $y\mapsto by$. Both have their subspace topologies.
 
 Source: Posed as an exercise in Allen Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition,
-§3.C, Exercise 3, printed p. 291. The formulas specify the equivalence. -/
+§3.C, Exercise 3, printed p. 291, for equivalence of all path components when the component
+monoid is a group. The left-translation formulas for a single inverse pair are derived here. -/
 def fromUnitLeft (h : Associative X) (a b : X) (p : Joined (a⋀b) HSpace.e)
     (q : Joined (b⋀a) HSpace.e) : pathComponent (HSpace.e : X) ≃ₕ pathComponent a :=
   between (leftEquiv h a b p q) _ a (right_unit a).symm
@@ -62,14 +63,15 @@ lemma fromUnitLeft_apply (h : Associative X) (a b : X) (p q) (z) :
 lemma fromUnitLeft_inv (h : Associative X) (a b : X) (p q) (z) :
     ((fromUnitLeft h a b p q).symm z).val = b⋀z.val := by rfl
 
-/-- **Right multiplication also transports the unit component.** For representatives $a,b$
-whose products $ab$ and $ba$ lie in the unit component, right multiplication by $a$
-is a homotopy equivalence from the unit component to the component of $a$, with inverse
-right multiplication by $b$. No commutativity identifies this map with left multiplication.
+/-- **Right multiplication also transports the unit component.**
+Let $X$ be a homotopy-associative H-space. Suppose $a,b\in X$ and both $ab$ and $ba$
+are joined to the unit. Then $x\mapsto xa$ is a homotopy equivalence from the unit component
+to the path component of $a$, with inverse $y\mapsto yb$.
 
 Source: Posed as an exercise in Allen Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition,
-§3.C, Exercise 3, printed p. 291. The right-translation formulas are derived here. -/
+§3.C, Exercise 3, printed p. 291, for equivalence of all path components when the component
+monoid is a group. The right-translation formulas for a single inverse pair are derived here. -/
 def fromUnitRight (h : Associative X) (a b : X) (p : Joined (a⋀b) HSpace.e)
     (q : Joined (b⋀a) HSpace.e) : pathComponent (HSpace.e : X) ≃ₕ pathComponent a :=
   between (rightEquiv h a b p q) _ a (left_unit a).symm
