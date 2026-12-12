@@ -6,7 +6,7 @@ It is undecidable whether every word over the alphabet is an infix of a word acc
 
 The deterministic automaton needs an unrestricted pushdown: for reversal-bounded nondeterministic pushdown automata infix-density is decidable.
 
-The reduction is from the halting problem. For a fixed Turing machine $Z$ and an input $a^d$, the [witness language](pushdown-witness-for-infix-density.md) is given by a deterministic pushdown automaton over an alphabet built from the states and worktape letters of $Z$ together with three further letters, and it is [infix-dense exactly when every word shaped like a halting computation of $Z$ on $a^d$ has a wrong step](infixes-of-the-pushdown-witness.md), which is exactly when [$Z$ does not halt on $a^d$](faulty-histories-and-halting.md).
+The reduction is from the halting problem. For a fixed Turing machine $Z$ and an input $a^d$, the [witness language](pushdown-witness-for-infix-density.md) is given by a deterministic pushdown automaton over an alphabet built from the states and worktape letters of $Z$, a separator and three further letters, and it is [infix-dense exactly when every word shaped like a halting computation of $Z$ on $a^d$ has a wrong step](infixes-of-the-pushdown-witness.md), which is exactly when [$Z$ does not halt on $a^d$](faulty-histories-and-halting.md).
 
 ## Depends on
 
