@@ -137,6 +137,21 @@ theorem meanLogFitness_eq_zero_of_stationary {Z Ξ : Type*} [MeasurableSpace Z] 
   rw [← integral_prod _ hint, ← integral_congr_ae heq]
   exact h.integral_sub_eq_zero (hint.congr heq.symm)
 
+/-- For species `i` with integrable per-capita drift `fᵢ` and integrable squared noise coefficient
+`gᵢ²` at `μ`, the integral of the Itô-corrected growth observable is the mean drift minus half
+`σᵢᵢ` times the mean squared noise. For the algebraic identity `μ` need not be stationary or a
+probability, and the real matrix `σ` need not be a covariance matrix.
+
+Sources: Hening, Nguyen and Chesson, J. Math. Biol. 82 (2021), §3.1, the invasion rate before
+Proposition 3.1; the separated expectation formula follows by linearity. -/
+theorem diffusionInvasionRate_eq {ι Z : Type*} [MeasurableSpace Z] (μ : Measure Z)
+    (f g : ι → Z → ℝ) (σ : ι → ι → ℝ) (i : ι)
+    (hf : Integrable (f i) μ) (hg : Integrable (fun z => g i z ^ 2) μ) :
+    invasionRate (fun j z => f j z - σ j j * g j z ^ 2 / 2) μ i =
+      (∫ z, f i z ∂μ) - σ i i * (∫ z, g i z ^ 2 ∂μ) / 2 := by
+  unfold invasionRate
+  rw [integral_sub hf ((hg.const_mul _).div_const _), integral_div, integral_const_mul]
+
 /-- The invasion rate of a finite nonnegative mixture is the corresponding weighted sum of the
 component invasion rates, provided the chosen species' growth is integrable at each component.
 In particular this applies to simplex weights (sum one); normalization is not needed for linearity.
@@ -190,12 +205,12 @@ private lemma code_decode (n : ℕ) :
   have h₀ : 0 ≤ code (n + 1) := Real.ofDigits_nonneg _
   have h₁ : code (n + 1) ≤ 1 := Real.ofDigits_le_one _
   by_cases hb : Nat.log 2 n % 2 = 0
-  · simp [digit, hb] at h
+  · have h : 3 * code n = code (n + 1) := by simpa [digit, hb] using h
     have hc : digitValue (code n) = 0 := by
       simp [digitValue, clip, max_eq_left (show min (3 * code n - 1) 1 ≤ 0 from
         (min_le_left ..).trans (by linarith))]
     simp [hb, hc, shift, h, clip_eq h₀ h₁]
-  · simp [digit, hb] at h
+  · have h : 3 * code n = 2 + code (n + 1) := by simpa [digit, hb] using h
     have hc : digitValue (code n) = 1 := by
       simp [digitValue, clip, min_eq_right (show 1 ≤ 3 * code n - 1 by linarith)]
     simp [hb, hc, shift, show 3 * code n - 2 = code (n + 1) by linarith, clip_eq h₀ h₁]
@@ -235,7 +250,7 @@ private lemma no_rate (a l : ℝ) : ¬ Tendsto (fun n : ℕ => logPop a n / n) a
     have hp : (2 : ℕ) ^ (k + 1) = 2 ^ k + 2 ^ k := by rw [pow_succ]; omega
     simp only [A, hp, hb, Nat.cast_pow, Nat.cast_ofNat, pow_succ]
     field_simp
-    <;> ring
+    ring
   have hd : Tendsto blockRate atTop (𝓝 l) := by
     have ht := ((tendsto_const_nhds (x := (2 : ℝ))).mul (hA.comp (tendsto_add_atTop_nat 1))).sub hA
     simpa only [Function.comp_def, hdiff, show 2 * l - l = l by ring] using ht
