@@ -34,4 +34,5 @@ example {f g : EuclideanSpace ℝ (Fin 3) → ℝ} (hf : AEStronglyMeasurable f 
 example {F H : ℝ → ENNReal} (hF : AEMeasurable F volume) (hH : AEMeasurable H volume) :
     (∫⁻ x, (∫⁻ y, F y * H (x - y)) ^ (1 : ℝ)) ^ (1 / (1 : ℝ)) ≤
       (∫⁻ y, F y ^ (1 : ℝ)) ^ (1 / (1 : ℝ)) * (∫⁻ y, H y ^ (1 : ℝ)) ^ (1 / (1 : ℝ)) :=
-  YoungConvolution.lintegral_convolution_rpow_le hF hH le_rfl le_rfl le_rfl (by norm_num)
+  by simpa only [lconvolution_def, sub_eq_neg_add] using
+      YoungConvolution.lintegral_convolution_rpow_le hF hH le_rfl le_rfl le_rfl (by norm_num)
