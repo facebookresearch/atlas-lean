@@ -30,9 +30,9 @@ This module formalizes the cost-function framework and the integer arithmetic th
 * `CostFunction`: a map `ℕ → ℕ → ℝ` strictly increasing in each argument.
 * `CostFunction.mono`: monotonicity in both arguments together, the property the source's bound
   argument uses.
-* `costBounds_consistent` and `avg_cost_pinned`: the lower bound never exceeds the upper bound, and
-  when the two coincide any sandwiched value equals them, the mechanism by which an AVG pins the
-  parsimony cost.
+* `costBounds_consistent` and `avg_cost_pinned`: for componentwise ordered bounds the lower bound
+  never exceeds the upper bound, and when the two counts coincide any value sandwiched between the
+  given bounds equals them, the mechanism by which an AVG pins the parsimony cost.
 * `moduleRepairCost`: the module lower-bound rearrangement count `r_l(G) = ∑_M (⌈|V_M|/2⌉ − 1)`,
   with its additivity and the per-module facts.
 
@@ -56,7 +56,9 @@ rearrangement costs strictly more. This is the source's monotone cost function w
 substitution and rearrangement costs.
 
 Source: B. Paten, D. R. Zerbino, G. Hickey and D. Haussler, "A unifying model of genome evolution
-under parsimony", BMC Bioinformatics 15 (2014) 206, Methods ("Costing histories"). -/
+under parsimony", BMC Bioinformatics 15 (2014) 206, Background and Methods, the definition of a
+cost function monotone in the numbers of substitutions and rearrangements with each event type
+costing more than none. -/
 structure CostFunction where
   /-- The cost of a realisation with `s` substitutions and `r` rearrangements. -/
   cost : ℕ → ℕ → ℝ
@@ -67,14 +69,16 @@ structure CostFunction where
 
 namespace CostFunction
 
-/-- The cost is monotone in the substitution count. -/
+/-- The cost is monotone in the substitution count. Derived here from the one-step increase
+`cost_lt_substitution`. -/
 theorem mono_substitution (c : CostFunction) (r : ℕ) {s₁ s₂ : ℕ} (h : s₁ ≤ s₂) :
     c.cost s₁ r ≤ c.cost s₂ r := by
   induction h with
   | refl => exact le_rfl
   | step _ ih => exact ih.trans (c.cost_lt_substitution _ _).le
 
-/-- The cost is monotone in the rearrangement count. -/
+/-- The cost is monotone in the rearrangement count. Derived here from the one-step increase
+`cost_lt_rearrangement`. -/
 theorem mono_rearrangement (c : CostFunction) (s : ℕ) {r₁ r₂ : ℕ} (h : r₁ ≤ r₂) :
     c.cost s r₁ ≤ c.cost s r₂ := by
   induction h with
@@ -94,19 +98,22 @@ theorem mono (c : CostFunction) {s₁ s₂ r₁ r₂ : ℕ} (hs : s₁ ≤ s₂)
 end CostFunction
 
 /-- **The parsimony bounds are consistent.** For a cost function `c`, if the lower-bound counts are
-at most the upper-bound counts (as holds for a history graph, where `s_l ≤ s_u` and `r_l ≤ r_u`),
-the lower bound `c(s_l, r_l)` does not exceed the upper bound `c(s_u, r_u)`.
+at most the upper-bound counts (as the source's `s_l ≤ s_u` and `r_l ≤ r_u` give for a history
+graph), the lower bound `c(s_l, r_l)` does not exceed the upper bound `c(s_u, r_u)`. This is the
+arithmetic consequence of monotonicity; the ordering of the counts themselves is the source's
+result, not proved here.
 
 Source: B. Paten, D. R. Zerbino, G. Hickey and D. Haussler, BMC Bioinformatics 15 (2014) 206,
-Theorem 1. -/
+Theorem 1 ("Bounds on cost"). -/
 theorem costBounds_consistent (c : CostFunction) {sl su rl ru : ℕ} (hs : sl ≤ su) (hr : rl ≤ ru) :
     c.cost sl rl ≤ c.cost su ru :=
   c.mono hs hr
 
-/-- **An AVG pins the parsimony cost.** When the lower and upper bound counts coincide, as they do
-for an ancestral variation graph where `s_l = s_u` and `r_l = r_u`, any value `C` sandwiched between
-the two bounds equals them. With Theorem 1's sandwich this gives `C(G, c) = c(s_l, r_l)` for an AVG
-`G`.
+/-- **An AVG pins the parsimony cost.** When the lower and upper bound counts coincide, as the
+source's `s_l = s_u` and `r_l = r_u` give for an ancestral variation graph, any value `C` already
+known to lie between the two bounds equals them. Fed Theorem 1's sandwich and the AVG equalities
+this gives `C(G, c) = c(s_l, r_l)`; the sandwich and the equalities are the source's results, and
+this lemma only draws the arithmetic conclusion from them.
 
 Source: B. Paten, D. R. Zerbino, G. Hickey and D. Haussler, BMC Bioinformatics 15 (2014) 206,
 Theorem 1 ("with equality throughout when `G` is an AVG"). -/
@@ -115,39 +122,51 @@ theorem avg_cost_pinned (c : CostFunction) {sl su rl ru : ℕ} (hs : sl = su) (h
   have h : c.cost su ru = c.cost sl rl := by rw [hs, hr]
   exact le_antisymm (h ▸ hhi) hlo
 
-/-- The number of DCJ rearrangements needed to re-pair a module with `v` sides, `⌈v/2⌉ − 1`. Each
-DCJ resolves at most two sides, so a connected module of `v` sides that must be re-paired needs at
-least `⌈v/2⌉ − 1` operations. (`⌈v/2⌉` is `(v + 1) / 2` in `ℕ`.)
+/-- The contribution `⌈v/2⌉ − 1` of a module of `v` sides to the rearrangement lower bound `r_l`,
+one summand of the source's printed sum. It is a lower-bound summand, not the exact number of DCJ
+operations a module needs: the source distinguishes the lower count `r_l` from the upper count
+`r_u` (its Figure 2(B) has 3 against 6) and proves the lower bound by tracking it under graph
+reductions and matching simple-history costs (Methods, Lemma 23), not by a side-resolving
+construction. (`⌈v/2⌉` is `(v + 1) / 2` in `ℕ`; for `v = 0` the `ℕ` subtraction truncates to `0` by
+convention, though an actual module component is nonempty.)
 
 Source: B. Paten, D. R. Zerbino, G. Hickey and D. Haussler, BMC Bioinformatics 15 (2014) 206,
-Theorem 1 and Methods (the module lower bound `r_l`). -/
+Theorem 1 ("Bounds on cost") and Methods, Lemma 23 (the rearrangement lower bound `r_l`).
+Isolating a single summand of the printed sum and the natural-number encoding are derived here. -/
 def moduleRepair (v : ℕ) : ℕ := (v + 1) / 2 - 1
 
-/-- The module lower-bound rearrangement count `r_l(G) = ∑_M (⌈|V_M|/2⌉ − 1)`, summed over the
-module sizes of the module graph.
+/-- The rearrangement lower bound `r_l(G) = ∑_M (⌈|V_M|/2⌉ − 1)`, summed over the sizes of the
+modules of the module graph.
 
 Source: B. Paten, D. R. Zerbino, G. Hickey and D. Haussler, BMC Bioinformatics 15 (2014) 206,
-Theorem 1 and Methods. -/
+Theorem 1 ("Bounds on cost") and Methods, Lemma 23. -/
 def moduleRepairCost (sizes : Multiset ℕ) : ℕ := (sizes.map moduleRepair).sum
 
+/-- The empty module graph contributes nothing to the lower bound. -/
 @[simp] theorem moduleRepairCost_zero : moduleRepairCost 0 = 0 := rfl
 
-/-- The module lower bound is additive over a disjoint union of module graphs. -/
+/-- The lower bound is additive over a disjoint union of module graphs; an elementary consequence of
+the summation formula. -/
 theorem moduleRepairCost_add (s t : Multiset ℕ) :
     moduleRepairCost (s + t) = moduleRepairCost s + moduleRepairCost t := by
   simp only [moduleRepairCost, Multiset.map_add]
   exact Multiset.sum_add _ _
 
-/-- A module contributes no rearrangement exactly when it has at most two sides: its sides are
-already matched. -/
+/-- A module contributes zero to the lower bound exactly when it has at most two sides; an
+elementary arithmetic fact about the summand, not a claim that such a module needs no
+rearrangement. -/
 theorem moduleRepair_eq_zero_iff {v : ℕ} : moduleRepair v = 0 ↔ v ≤ 2 := by
   unfold moduleRepair; omega
 
-/-- A module's count never exceeds `v − 1`, the cost of resolving it one side at a time. -/
+/-- The summand never exceeds `v − 1`; a derived numerical bound on the contribution, not a
+construction resolving one side at a time.
+
+Source: derived here from the formula of `moduleRepair`. -/
 theorem moduleRepair_le (v : ℕ) : moduleRepair v ≤ v - 1 := by
   unfold moduleRepair; omega
 
-/-- Hence the module lower bound is at most `∑_M (|V_M| − 1)`. -/
+/-- Hence the lower bound is at most `∑_M (|V_M| − 1)`; an elementary consequence of the per-module
+bound. -/
 theorem moduleRepairCost_le (sizes : Multiset ℕ) :
     moduleRepairCost sizes ≤ (sizes.map fun v => v - 1).sum := by
   induction sizes using Multiset.induction with
