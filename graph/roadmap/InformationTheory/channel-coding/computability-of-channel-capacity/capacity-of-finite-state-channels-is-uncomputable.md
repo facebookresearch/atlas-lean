@@ -2,7 +2,7 @@
 
 No algorithm approximates the capacity of finite-state channels with rational transition probabilities to within $1/5$; for each rational $\lambda \in (0, 1]$ there is a family of such channels, each of capacity at least $\lambda$ or at most $\lambda/2$, on which it is undecidable which holds.
 
-Let finite-state channels in product form and their capacity, in bits, be as in [Finite-state channels and their capacity](finite-state-channels.md). From a [probabilistic finite automaton](../../../TheoryOfComputation/regular-languages/automata-and-expressions/weighted-automata-and-rational-series/probabilistic-automata-and-cut-point-languages.md) $\mathcal{A}$ the source builds a finite-state channel $\mathbf{V}_{\mathcal{A}}$ with a fixed initial state, rational transition probabilities $p(y \mid x, s')$ and $q(s \mid x, s')$ and binary output (described under Expansion), and for rational $\lambda \in (0, 1]$ it defines the explicit family $\mathcal{S}_\lambda = \{\mathbf{V}_{\mathcal{A}} : \mathcal{A} \in \mathcal{T}_\lambda\}$, where $\mathcal{T}_\lambda$ is the family of rational automata with $5$ letters and $62$ states of eq. (93) of its Supplementary Note 6. Every channel in $\mathcal{S}_\lambda$ has $10$ input symbols and $62$ states, and capacity $\ge \lambda$ or $\le \lambda/2$. A channel is given to a Turing machine by $\sigma(\mathbf{N})$, an injective encoding of its finitely many rational transition probabilities as a natural number (Supplementary Note 3).
+Let finite-state channels in product form and their capacity, in bits, be as in [Capacity of a finite-state channel](finite-state-channels.md). From a [probabilistic finite automaton](../../../TheoryOfComputation/regular-languages/automata-and-expressions/weighted-automata-and-rational-series/probabilistic-automata-and-cut-point-languages.md) $\mathcal{A}$ the source builds a finite-state channel $\mathbf{V}_{\mathcal{A}}$ with a fixed initial state, rational transition probabilities $p(y \mid x, s')$ and $q(s \mid x, s')$ and binary output (described under Expansion), and for rational $\lambda \in (0, 1]$ it defines the explicit family $\mathcal{S}_\lambda = \{\mathbf{V}_{\mathcal{A}} : \mathcal{A} \in \mathcal{T}_\lambda\}$, where $\mathcal{T}_\lambda$ is the family of rational automata with $5$ letters and $62$ states of eq. (93) of its Supplementary Note 6. Every channel in $\mathcal{S}_\lambda$ has $10$ input symbols and $62$ states, and capacity $\ge \lambda$ or $\le \lambda/2$. A channel is given to a Turing machine by $\sigma(\mathbf{N})$, an injective encoding of its finitely many rational transition probabilities as a natural number (Supplementary Note 3).
 
 **Theorem (Elkouss and Pérez-García).** There is no Turing machine that halts on all inputs $\sigma(\mathbf{N})$ with $\mathbf{N} \in \mathcal{S}_1$ and outputs a rational number $c$ with $|C(\mathbf{N}) - c| \le 1/5$ (Main Result 1 of the source, in its restatement as eq. (2)).
 
@@ -10,7 +10,7 @@ The source derives this from a stronger statement: for every rational $\lambda \
 
 ## Depends on
 
-- [Finite-state channels and their capacity](finite-state-channels.md)
+- [Capacity of a finite-state channel](finite-state-channels.md)
 - [Probabilistic automata and cut-point languages](../../../TheoryOfComputation/regular-languages/automata-and-expressions/weighted-automata-and-rational-series/probabilistic-automata-and-cut-point-languages.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
