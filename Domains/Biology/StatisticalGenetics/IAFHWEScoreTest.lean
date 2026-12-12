@@ -21,12 +21,13 @@ import Mathlib.Tactic.Ring
 
 RUTH allows both ancestry-dependent allele frequencies and uncertain genotypes. We first fix the
 frequencies (in the test, fitted under the null) and differentiate in the inbreeding parameter.
-The negative derivative of the score is the **observed** information, not its expectation.
+When every marginal likelihood is positive, the negative derivative of the score is the
+**observed** information, not its expectation.
 
-The exact null moment identities concern **true, fixed** frequencies. With exact genotypes each
-individual contributes one unit of expected information even when their frequencies differ. For
-homogeneous fitted frequencies Pearson's test uses this expected information; the observed-
-information statistic need not agree with it on a finite sample. No limit law is asserted here.
+The exact null moment identities concern **true, fixed** frequencies. With exact genotypes and
+`0 < pᵢ < 1` for every individual, each contributes one unit of expected information, even when
+the frequencies differ. At a common fitted frequency, Pearson's test uses expected information;
+the observed-information statistic can differ on a finite sample. No limit law is asserted here.
 
 Source: A. M. Kwong et al., “Robust, flexible, and scalable tests for Hardy–Weinberg equilibrium
 across diverse ancestries”, Genetics 218 (2021), iyab044, Materials and methods,
@@ -90,8 +91,9 @@ def score {ι : Type*} [Fintype ι] (p : ι → ℝ) (L : ι → Fin 3 → ℝ) 
 /-- For finitely many individuals with frequencies `p` and genotype likelihoods `L`, the
 RUTH null score statistic is `(∑ᵢ uᵢ(0))² / ∑ᵢ uᵢ(0)²`, where `uᵢ` is `individualScore`.
 In the ancestry model, supply `p i = clippedFrequency ε β (x i)` with `β` fitted under the null.
-The denominator is observed information. Zero information gives zero by Lean's division convention,
-not a calibrated test.
+Interpreting the denominator as observed information requires every null marginal likelihood
+`likelihood (p i) (L i) 0` to be positive. Zero information gives zero by Lean's division
+convention, not a calibrated test.
 Sources: Kwong et al., Genetics 218 (2021), iyab044, “RUTH score test”. -/
 def scoreStatistic {ι : Type*} [Fintype ι] (p : ι → ℝ) (L : ι → Fin 3 → ℝ) : ℝ :=
   score p L 0 ^ 2 / ∑ i, individualScore (p i) (L i) 0 ^ 2
