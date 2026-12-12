@@ -19,12 +19,9 @@ testing whether a graph is a superconcentrator", Information Processing Letters 
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Data.Finset.Card
-public import Mathlib.Logic.Relation
-public import WantedExt.Complexity.NPComplete.DirectedTwoDisjointConnectingPathsWanted
+public import CSLibExt.Complexity.NPComplete.DefectiveSuperconcentratorDefs
 
 @[expose] public section
 
@@ -52,54 +49,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance: vertex count `n` (vertices `0, …, n - 1`), arc list, input list `I`, output
-list `O`. -/
-abbrev DefectiveSuperconcentratorInstance := ℕ × List (ℕ × ℕ) × List ℕ × List ℕ
+/-- **DEFECTIVE SUPERCONCENTRATOR belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted defectiveSuperconcentrator_mem_NP :
+    defectiveSuperconcentratorDec ∈ Cslib.Complexity.NP
 
-/-- Well-formedness of an instance: the arcs are distinct, loopless and between vertices; the
-digraph is acyclic; `I` and `O` are lists of distinct vertices, disjoint from each other, of the
-same length. -/
-def WellFormed (i : DefectiveSuperconcentratorInstance) : Prop :=
-  (i.2.1.Nodup ∧ ∀ e ∈ i.2.1, e.1 < i.1 ∧ e.2 < i.1 ∧ e.1 ≠ e.2) ∧
-    (∀ v : ℕ, ¬ Relation.TransGen (fun u w => (u, w) ∈ i.2.1) v v) ∧
-    i.2.2.1.Nodup ∧ i.2.2.2.Nodup ∧ (∀ v ∈ i.2.2.1, v < i.1) ∧ (∀ v ∈ i.2.2.2, v < i.1) ∧
-    i.2.2.1.Disjoint i.2.2.2 ∧ i.2.2.1.length = i.2.2.2.length
+/-- **SAT reduces to DEFECTIVE SUPERCONCENTRATOR.** The reduction is polynomial-time and preserves
+the decision on every bit string.
 
-/-- The digraph is a superconcentrator: for all sets `S ⊆ I` and `T ⊆ O` with `|S| = |T|` there
-are `|S|` pairwise vertex-disjoint directed paths, each from a vertex of `S` to a vertex of
-`T`. -/
-def IsSuperconcentrator (i : DefectiveSuperconcentratorInstance) : Prop :=
-  ∀ S T : Finset ℕ, S ⊆ i.2.2.1.toFinset → T ⊆ i.2.2.2.toFinset → S.card = T.card →
-    ∃ P : Fin S.card → List ℕ,
-      (∀ j, ∃ s ∈ S, ∃ t ∈ T, DirectedTwoDisjointConnectingPaths.IsDirectedPath i.2.1 s t (P j)) ∧
-        ∀ j k, j ≠ k → (P j).Disjoint (P k)
-
-/-- The digraph is not a superconcentrator. -/
-def DefectiveSuperconcentratorFeasible (i : DefectiveSuperconcentratorInstance) : Prop :=
-  ¬ IsSuperconcentrator i
-
-open Classical in
-/-- DEFECTIVE SUPERCONCENTRATOR as a decision problem over bitstrings. -/
-noncomputable def defectiveSuperconcentratorDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := DefectiveSuperconcentratorInstance) x with
-  | some i => decide (WellFormed i ∧ DefectiveSuperconcentratorFeasible i)
-  | none => false
-
-/-- **DEFECTIVE SUPERCONCENTRATOR is NP-complete.** Source: Johnson (1985), NP-completeness
-column; Blum, Karp, Vornberger, Papadimitriou and Yannakakis (1981). -/
-public theorem_wanted defectiveSuperconcentrator_npComplete :
-    defectiveSuperconcentratorDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L defectiveSuperconcentratorDec
+For the underlying NP-hardness result: Johnson (1985), NP-completeness column; Blum, Karp,
+Vornberger, Papadimitriou and Yannakakis (1981). -/
+public theorem_wanted satDec_polyManyOneRed_defectiveSuperconcentrator :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec defectiveSuperconcentratorDec
 
 end MetaMathlibExt.Complexity.NPComplete.DefectiveSuperconcentrator

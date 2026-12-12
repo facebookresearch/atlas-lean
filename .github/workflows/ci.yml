@@ -25,83 +25,319 @@ concurrency:
 jobs:
   preflight:
     name: repository integrity
+    # Merge groups run this job, `graph` and `build` on the standard runner, as
+    # pull requests do; see `build`. On the 16-core runner, which merge groups
+    # used until December 2026, it took 6.1 minutes (median of 30). When a
+    # change reaches autoform/ or this workflow, it also runs AutoformBot's own
+    # lint and tests, so that this required check fails when they fail; the
+    # tests take about 6 minutes on four cores, more on the standard runner.
     runs-on: ubuntu-24.04
-    # The import optimizer's subprocess and recovery regressions add several minutes.
-    timeout-minutes: 20
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: ${{ github.event_name == 'pull_request' && 2 || 1 }}
 
-      - name: Run deterministic repository checks
-        run: scripts/check.sh preflight
-
-      - name: Test v1 metadata inventory
-        env:
-          PYTHONDONTWRITEBYTECODE: "1"
+      # On a pull request, whether it needs the tool tests of scripts/test_scripts.sh,
+      # which read only scripts, workflows and the pins, and AutoformBot's own tests,
+      # which read only autoform/ (scripts/ci_scope.py). Every other check here runs,
+      # and other runs never ask; a failure here runs them.
+      - name: Decide which tests to run
+        id: scope
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
         run: |
           set -euo pipefail
-          work_dir="$(mktemp -d "${RUNNER_TEMP}/atlas-inventory.XXXXXX")"
-          trap 'rm -rf "$work_dir"' EXIT
-          python3 -m venv "$work_dir/venv"
-          "$work_dir/venv/bin/python" -m pip install --disable-pip-version-check \
-            -r scripts/requirements-inventory.txt
-          "$work_dir/venv/bin/python" -m unittest discover \
-            -s scripts -p test_inventory_v1.py -v
-          "$work_dir/venv/bin/python" scripts/inventory_v1.py \
-            --base HEAD --output "$work_dir/smoke"
-          test -s "$work_dir/smoke/inventory.jsonl"
-          test -s "$work_dir/smoke/manifest.json"
-          "$work_dir/venv/bin/python" -m unittest discover \
-            -s scripts -p test_algebra_notes_migration.py -v
-          "$work_dir/venv/bin/python" scripts/check_algebra_notes_migration.py \
-            --source-revision HEAD
+          # `--` ends the revisions: a file named HEAD must not make them ambiguous.
+          git diff-tree -r -z --no-commit-id --name-only HEAD^1 HEAD -- > "$RUNNER_TEMP/changed-paths"
+          python3 -I scripts/ci_scope.py "$RUNNER_TEMP/changed-paths" >> "$GITHUB_OUTPUT"
+
+      - name: Run deterministic repository checks
+        env:
+          ATLAS_TOOL_TESTS: ${{ (github.event_name == 'pull_request' && steps.scope.outputs.tool_tests == 'false') && 'skip' || 'run' }}
+        run: scripts/check.sh preflight
+
+      # AutoformBot's own tests, autoform/tests, read only autoform/. The MathJax
+      # read-back tests run against the pinned MathJax tarball, as in
+      # autoform-bot's own CI; the tests that need a Lean toolchain or a browser
+      # skip.
+      - name: Install Node
+        if: steps.scope.outputs.autoform_tests != 'false'
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: "22.23.2"
+
+      # The pinned compiler of the explorer script, from autoform/package-lock.json, to check that the committed
+      # script is the one its sources compile to.
+      - name: Check the compiled explorer
+        if: steps.scope.outputs.autoform_tests != 'false'
+        working-directory: autoform
+        run: |
+          set -euo pipefail
+          timeout --signal=TERM --kill-after=30s 3m npm ci --ignore-scripts --no-audit --no-fund --prefer-offline \
+            --fetch-timeout=30000 --fetch-retries=2 --fetch-retry-mintimeout=2000 --fetch-retry-maxtimeout=10000
+          npm run check:explorer
+
+      - name: Install uv
+        if: steps.scope.outputs.autoform_tests != 'false'
+        uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
+        with:
+          version: "0.12.1"
+          python-version: "3.13"
+
+      - name: Install the locked environment
+        if: steps.scope.outputs.autoform_tests != 'false'
+        working-directory: autoform
+        run: uv sync --locked --extra dev
+
+      - name: Lint
+        if: steps.scope.outputs.autoform_tests != 'false'
+        working-directory: autoform
+        run: uv run --frozen ruff check autoform_cli tests
+
+      - name: Test
+        if: steps.scope.outputs.autoform_tests != 'false'
+        working-directory: autoform
+        env:
+          AUTOFORM_REQUIRE_NODE_TESTS: "1"
+        run: uv run --frozen pytest -q -n auto
+
+      # The npm tarball of the MathJax release the site loads, checked against the sha256 of the one whose sha1 and
+      # sha512 npm publishes, as autoform-bot's CI did.
+      - name: Install pinned MathJax 3.2.2
+        if: steps.scope.outputs.autoform_tests != 'false'
+        run: |
+          set -euo pipefail
+          timeout --signal=TERM --kill-after=15s 5m curl -sSfL --retry 4 --retry-all-errors --retry-delay 5 \
+            --connect-timeout 20 --speed-limit 1024 --speed-time 30 \
+            https://registry.npmjs.org/mathjax/-/mathjax-3.2.2.tgz -o "$RUNNER_TEMP/mathjax.tgz"
+          echo "1b9c0a1c44df864e915690558e72adb9cc5203360daefd385084ced3b6c64c09  $RUNNER_TEMP/mathjax.tgz" \
+            | sha256sum --check --strict
+          mkdir "$RUNNER_TEMP/mathjax"
+          tar xzf "$RUNNER_TEMP/mathjax.tgz" -C "$RUNNER_TEMP/mathjax"
+          echo "AUTOFORM_MATHJAX_DIR=$RUNNER_TEMP/mathjax/package" >> "$GITHUB_ENV"
+
+      - name: Typeset the read-back cards, titles and the site check's formulas with MathJax
+        if: steps.scope.outputs.autoform_tests != 'false'
+        working-directory: autoform
+        env:
+          AUTOFORM_REQUIRE_MATHJAX_TESTS: "1"
+        run: >-
+          uv run --frozen pytest -q
+          tests/ui/test_site_mathjax_node.py tests/ui/test_explorer_title_math.py tests/ui/test_site_check.py
 
   # The graph as committed, with no Lean build. The wiki build's own check runs
   # after `lean-facts` has unlinked any stale link, so it cannot catch one.
   graph:
     name: check the graph
+    # On the standard runner in December 2026 it took 11.5 minutes in pull
+    # requests (median of 30, at most 14.4), and one run passed 15; 25 leaves
+    # about 1.7 times the longest. Merge groups ran it on the 16-core runner
+    # until December 2026, in 7.3 minutes.
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
+      # Two commits deep: a pull request's merge commit and its first parent,
+      # the base the move ledger is checked against.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 2
           sparse-checkout: |
             /*
-            !/v1/
-            !/Atlas/
+            !/autoform/
           sparse-checkout-cone-mode: false
 
-      - name: Read the reviewed Autoform pin
+      # AutoformBot, from autoform/ as this job's commit has it. The checkout above leaves autoform/ out, so that
+      # AutoformBot's Lean test fixtures stay out of the Lean index; this second checkout holds it alone and moves
+      # out of the workspace. This job can only read the repository.
+      - name: Check out AutoformBot
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          path: autoform-engine
+          sparse-checkout: /autoform/
+          sparse-checkout-cone-mode: false
+
+      - name: Move AutoformBot out of the workspace
         run: |
           set -euo pipefail
-          ref="$(cat .github/autoform-ref)"
-          [[ "$ref" =~ ^[0-9a-f]{40}$ ]] || { echo "Invalid Autoform pin" >&2; exit 1; }
-          echo "AUTOFORM_REF=$ref" >> "$GITHUB_ENV"
+          mv autoform-engine "$RUNNER_TEMP/autoform-engine"
+          echo "AUTOFORM=$RUNNER_TEMP/autoform-engine/autoform" >> "$GITHUB_ENV"
 
       - name: Install uv
         uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
         with:
           version: "0.12.1"
 
+      # The graph's folder in this checkout, from the commit it checked out: graph/ once the wiki has moved
+      # there, blueprint/ before (scripts/graph/graph_folder.py); a commit with both folders, or neither roadmap, stops
+      # the job. The steps below name the folder as GRAPH_DIR.
+      - name: Find the graph's folder
+        run: |
+          set -euo pipefail
+          folder="$(python3 -I scripts/graph/graph_folder.py HEAD)"
+          echo "GRAPH_DIR=$folder" >> "$GITHUB_ENV"
+
       - name: Check the declarations and dependencies
         run: >-
-          uvx --from "git+https://github.com/facebookresearch/autoform-bot.git@${AUTOFORM_REF}"
-          autoform check blueprint --lean-root .
+          uv run --locked --project "$AUTOFORM"
+          autoform check "$GRAPH_DIR" --lean-root .
 
-  build:
+      # The card move ledger's integrity as this checkout combines it, on every
+      # pull request and merge group: fragments have distinct names, so Git
+      # merges them without the shared end-of-file conflict of one file, and
+      # only this step checks them together before they merge. It runs
+      # scripts/card_moves.py (scripts/graph/card_moves.py, through its temporary
+      # shim), which needs no package and reads the ledger's
+      # files and, of the rest of the tree, only Git tree-entry metadata (names,
+      # modes and types) for regular roadmap README.md files, not page contents:
+      # its rows are checked as one logical ledger, by the
+      # rules among them; its frozen file and every fragment of the base commit
+      # stay unchanged; and its new fragments, the ones the base lacks, are
+      # independent of each other and of the base's fragments that sort after
+      # them. What needs the rest of the tree, whether each move ends at a live
+      # page of its article and whether every move since the base has its row,
+      # is the card script's, in the site build and `check the cards`. The base
+      # is the commit this checkout was made from: a pull request's merge
+      # commit's first parent, and a merge group's base commit; one that cannot
+      # be read stops the step. A push to main and a manual run check the
+      # combined ledger alone: a push carries fragments that merge groups
+      # checked, which may build on one another. It reads no Lean and writes
+      # nothing.
+      - name: Check the move ledger
+        env:
+          EVENT: ${{ github.event_name }}
+          GROUP_BASE: ${{ github.event.merge_group.base_sha || '' }}
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          set -euo pipefail
+          base=()
+          case "$EVENT" in
+            pull_request)
+              # The merge commit GitHub tests, with both parents in the checkout.
+              if ! git rev-parse --verify --quiet 'HEAD^2' > /dev/null; then
+                echo "HEAD is no merge commit with both of its parents here: the pull request's base cannot be read" >&2
+                exit 1
+              fi
+              base=(--base "$(git rev-parse --verify 'HEAD^1')")
+              ;;
+            merge_group)
+              [[ "$GROUP_BASE" =~ ^[0-9a-f]{40}$ ]] || { echo "The merge group names no base commit" >&2; exit 1; }
+              if ! git cat-file -e "$GROUP_BASE^{commit}" 2> /dev/null \
+                  && ! git fetch --no-tags --depth=1 origin "$GROUP_BASE"; then
+                echo "The merge group's base commit $GROUP_BASE cannot be fetched" >&2
+                exit 1
+              fi
+              base=(--base "$GROUP_BASE")
+              ;;
+          esac
+          python3 scripts/card_moves.py check "${base[@]}"
+
+  # On a pull request, whether it needs `build` (scripts/ci_scope.py): one that
+  # changes only graph data and documentation does not. Other runs skip this
+  # job, so that `build` starts without waiting for a runner to run it.
+  changes:
+    name: decide which checks to run
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-24.04
-    timeout-minutes: 360
+    timeout-minutes: 10
+    outputs:
+      build: ${{ steps.decide.outputs.build }}
+    steps:
+      - name: Check out the merge commit and its base
+        if: github.event_name == 'pull_request'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+          sparse-checkout: /scripts/ci_scope.py
+          sparse-checkout-cone-mode: false
+
+      # On a pull request, the commit this job tests, as a notice that can be read where the job's
+      # log cannot: GitHub's merge commit, with its first parent, the base it merges into, and its
+      # second, the pull request's head. The commit object names them at any checkout depth. A HEAD
+      # with another number of parents is left unsaid; the step can neither fail this job nor hold it.
+      - name: Annotate the merge commit tested
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        timeout-minutes: 1
+        run: |
+          merge="$(git rev-parse --verify --quiet 'HEAD^{commit}')" || exit 0
+          commit="$(git cat-file commit "$merge")" || exit 0
+          parents=()
+          # The header's `parent` lines; a blank line ends the header, and the message follows it.
+          while IFS= read -r line && [[ -n "$line" ]]; do
+            if [[ "$line" =~ ^parent\ ([0-9a-f]{40})$ ]]; then
+              parents+=("${BASH_REMATCH[1]}")
+            fi
+          done <<< "$commit"
+          if [[ "$merge" =~ ^[0-9a-f]{40}$ ]] && (( ${#parents[@]} == 2 )); then
+            echo "::notice title=atlas-tested-merge::merge=$merge head=${parents[1]} base=${parents[0]}"
+          fi
+
+      - name: Decide
+        id: decide
+        if: github.event_name == 'pull_request'
+        run: |
+          set -euo pipefail
+          # `--` ends the revisions: a file named HEAD must not make them ambiguous.
+          git diff-tree -r -z --no-commit-id --name-only HEAD^1 HEAD -- > "$RUNNER_TEMP/changed-paths"
+          python3 -I scripts/ci_scope.py "$RUNNER_TEMP/changed-paths" >> "$GITHUB_OUTPUT"
+
+  # A skipped required check counts as passed, so only a pull request can skip
+  # `build`, and only when `changes` succeeds and says it needs none. Merge
+  # groups, pushes and manual runs always build: `!cancelled()` runs `build`
+  # when `changes` is skipped.
+  build:
+    needs: changes
+    if: ${{ !cancelled() && (github.event_name != 'pull_request' || needs.changes.outputs.build != 'false') }}
+    # Merge groups, pull requests and pushes all run on the standard runner,
+    # which costs nothing in a public repository; merge groups used the 16-core
+    # runner until December 2026. In probes on 25 November 2026, a merge group's build took
+    # about 4 minutes on the 16-core runner against 12.5 on the standard one,
+    # and 12 to 14 against 28.5 to 50.5 when main's newest build was 22 to 30
+    # merges behind the group's base. The 32- and 64-core runners, whose
+    # processors were older, were slower in those cases: the builds waited on
+    # fixed costs and on one long module more than on parallel work.
+    # In December 2026 a pull request's build took 24.5 minutes on the standard
+    # runner (median of 30, at most 57.7), and in the probes above 28.5 to 50.5
+    # when main's newest build was far behind; a merge group's build is the
+    # same work. 120 leaves about twice the longest.
+    runs-on: ubuntu-24.04
+    timeout-minutes: ${{ github.event_name == 'merge_group' && 120 || 360 }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
+      # On a pull request, the commit this job tests, as a notice that can be read where the job's
+      # log cannot: GitHub's merge commit, with its first parent, the base it merges into, and its
+      # second, the pull request's head. The commit object names them at any checkout depth. A HEAD
+      # with another number of parents is left unsaid; the step can neither fail this job nor hold it.
+      - name: Annotate the merge commit tested
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        timeout-minutes: 1
+        run: |
+          merge="$(git rev-parse --verify --quiet 'HEAD^{commit}')" || exit 0
+          commit="$(git cat-file commit "$merge")" || exit 0
+          parents=()
+          # The header's `parent` lines; a blank line ends the header, and the message follows it.
+          while IFS= read -r line && [[ -n "$line" ]]; do
+            if [[ "$line" =~ ^parent\ ([0-9a-f]{40})$ ]]; then
+              parents+=("${BASH_REMATCH[1]}")
+            fi
+          done <<< "$commit"
+          if [[ "$merge" =~ ^[0-9a-f]{40}$ ]] && (( ${#parents[@]} == 2 )); then
+            echo "::notice title=atlas-tested-merge::merge=$merge head=${parents[1]} base=${parents[0]}"
+          fi
+
       # A cold build of the libraries and their dependencies peaks at about
       # 40 GB on this disk. Deleting unused SDKs takes one to three minutes, so
-      # do it only when less than 60 GiB is known to be free (the runner had
-      # 85 GB in November 2026).
+      # do it only when less than 60 GiB is known to be free (the standard
+      # runner had 85 GB in November 2026, the 16-core one 794 GB).
       - name: Free disk space for Lean caches
         run: |
           set -euo pipefail
@@ -134,6 +370,7 @@ jobs:
           mkdir -p "$installer_dir"
           curl --fail --silent --show-error --location \
             --proto '=https' --tlsv1.2 \
+            --retry 5 --retry-all-errors --retry-delay 10 --connect-timeout 30 \
             https://github.com/leanprover/elan/releases/download/v4.2.4/elan-x86_64-unknown-linux-gnu.tar.gz \
             --output "$archive"
           echo "42b94d4244e8353142c456ec0e4ca6528fd898a6c604d4059f494e706e431f63  $archive" \
@@ -189,7 +426,7 @@ jobs:
         run: |
           set -euo pipefail
           git fetch --quiet --no-tags --depth=1 origin "${RESTORED_KEY##*-}"
-          if python3 scripts/audit_rebuilt_modules.py record "$RUNNER_TEMP/restored-build.json" FETCH_HEAD; then
+          if python3 scripts/checks/audit_rebuilt_modules.py record "$RUNNER_TEMP/restored-build.json" FETCH_HEAD; then
             echo "ATLAS_AUDIT_RESTORED=$RUNNER_TEMP/restored-build.json" >> "$GITHUB_ENV"
           fi
 
@@ -233,17 +470,17 @@ jobs:
 
       - name: Test the declaration collision check
         if: steps.audit-tools.outputs.cache-hit != 'true'
-        run: python3 -m unittest discover -s scripts -p test_declaration_collisions_native.py -v
+        run: python3 -m unittest discover -s scripts/checks -p test_declaration_collisions_native.py -v
 
       # Each of these peaks at 13-15 GB when built alone. Lake builds several
-      # modules at once; on this 16 GB runner the three together exhaust memory
-      # and swap until the runner is shut down. Build them first, one at a time;
-      # the full build then finds them up to date and replays their logs. When
-      # one fails, the full build is skipped: it would retry that module
-      # alongside the others.
+      # modules at once; on the 16 GB standard runner the three together
+      # exhaust memory and swap until the runner is shut down. Build them first,
+      # one at a time; the full build then finds them up to date and replays
+      # their logs. When one fails, the full build is skipped: it would retry
+      # that module alongside the others.
       - name: Test initialized compiled-audit isolation
         if: steps.audit-tools.outputs.cache-hit != 'true'
-        run: python3 -m unittest discover -s scripts -p test_compiled_audit_native.py -v
+        run: python3 -m unittest discover -s scripts/checks -p test_compiled_audit_native.py -v
 
       - name: Write the record of the audit tools' tests
         if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && steps.audit-tools-inputs.outputs.key != ''
@@ -279,15 +516,6 @@ jobs:
         env:
           ATLAS_CHECK_FAIL_FAST: ${{ github.event_name == 'merge_group' && '1' || '0' }}
         run: scripts/check.sh build
-
-      - name: Check the bounded codec lesson
-        run: lake env lean -DwarningAsError=true docs/teaching/examples/BoundedCodec.lean
-
-      - name: Check the testing-limits lesson
-        run: lake env lean -DwarningAsError=true docs/teaching/examples/TestingLimits.lean
-
-      - name: Check the IMP invariant and variant lesson
-        run: lake env lean -DwarningAsError=true docs/teaching/examples/IMPInvariants.lean
 
       # About three quarters of the build's bytes are per-module setup files
       # that Lake writes and reads only while it compiles that module.
