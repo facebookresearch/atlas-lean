@@ -67,7 +67,7 @@ theorem configurationPrior_eq_independent {p : ℕ} (η : Fin p → ℝ) (g : Fi
   intro i _
   by_cases h : i ∈ g
   · simp [h]
-  · simp only [if_neg h]
+  · simp only [ite_eq_right h]
     have hd : 0 < 1 + Real.exp (η i) := by positivity
     field_simp [hd.ne']
     ring
@@ -374,7 +374,7 @@ private theorem positive_floor {ι : Type*} (S : Finset ι) (f : ι → ℝ)
     exact ⟨f j, hf j hj, hmin⟩
 
 private theorem full_strata_of_first_screen {p : ℕ} (η : Fin p → ℝ)
-    (L : Finset (Fin p) → ℝ≥0) {cut : ℝ} (hλ : ∀ i, cut ≤ conditionalScreen L ∅ i) (s : ℕ) :
+    (L : Finset (Fin p) → ℝ≥0) {cut : ℝ} (hcut : ∀ i, cut ≤ conditionalScreen L ∅ i) (s : ℕ) :
     exploredStratum η L cut s = (univ : Finset (Fin p)).powersetCard s := by
   have hpool : ∀ n, priorityPool η L cut (n + 1) = univ := by
     intro n
@@ -392,7 +392,7 @@ private theorem full_strata_of_first_screen {p : ℕ} (η : Fin p → ℝ)
       change ∅ ∪ bestᶜ.filter (fun i => cut ≤ conditionalScreen L best i) = univ
       rw [hb₀]
       ext i
-      simp [hλ i]
+      simp [hcut i]
     | succ n ih =>
       rw [priorityPool]
       dsimp only
@@ -446,10 +446,11 @@ Sources: Wen, Lee, Luca and Pique-Regi (2016), “Adaptive DAP Algorithm”, App
 https://doi.org/10.1016/j.ajhg.2016.03.029; finite-threshold form and boundary derived here. -/
 theorem adaptive_full_of_small_thresholds {p : ℕ} (η : Fin p → ℝ) (L : Finset (Fin p) → ℝ≥0)
     (hL : ∀ g, 0 < L g) : ∃ δ > 0, ∀ screen k : ℝ, screen ≤ δ → k ≤ δ →
-      (adaptiveSearch η L screen (some k)).1 = univ ∧ (adaptiveSearch η L screen (some k)).2 = 0 := by
+      (adaptiveSearch η L screen (some k)).1 = univ ∧
+      (adaptiveSearch η L screen (some k)).2 = 0 := by
   obtain ⟨u, hu, hscreen⟩ := positive_floor univ (conditionalScreen L ∅) (by
     intro i _
-    simp only [conditionalScreen, notMem_empty, if_false, compl_empty, insert_empty_eq]
+    simp only [conditionalScreen, notMem_empty, ite_false, compl_empty, insert_empty_eq]
     apply div_pos (by exact_mod_cast hL {i})
     exact Finset.sum_pos (fun j _ => by exact_mod_cast hL {j}) ⟨i, mem_univ _⟩)
   let c := stratumEvidence η L
