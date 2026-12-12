@@ -12,6 +12,7 @@ Semiclassical symbol classes and Weyl quantization, Moyal commutator calculus, s
 - [Semiclassical Egorov theorem](semiclassical-egorov-theorem.md)
 - [Helffer–Sjöstrand semiclassical functional calculus and trace formula](helffer-sjostrand-semiclassical-functional-calculus.md)
 - [Weyl's eigenvalue counting law with sharp Hörmander remainder](sharp-weyl-eigenvalue-counting-law.md)
+- [Bracketing a Dirichlet count by inner and covering cubes](bracketing-a-dirichlet-count-by-inner-and-covering-cubes.md)
 - [Duistermaat–Guillemin refinement of Weyl's law under non-periodicity](duistermaat-guillemin-two-term-weyl-law.md)
 - [Local Weyl law and semiclassical quantum variance bound](quantum-variance-and-local-weyl-law.md)
 - [Quantum ergodicity theorem (Shnirelman–Zelditch–Colin de Verdière)](quantum-ergodicity-shnirelman-zelditch-colin-de-verdiere.md)
