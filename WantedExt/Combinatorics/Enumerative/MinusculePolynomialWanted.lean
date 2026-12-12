@@ -16,6 +16,7 @@ public import Mathlib.Probability.Distributions.Gaussian.Real
 public import MathlibExt.Algebra.Polynomial.RealRooted
 public import MathlibExt.Combinatorics.Enumerative.MinusculePolynomial
 public import MathlibExt.Combinatorics.Enumerative.MinusculePolynomialClosedForm
+public import MathlibExt.Combinatorics.Enumerative.MinusculeCoefficientMinors
 public import MathlibExt.Combinatorics.Enumerative.MinusculePolynomialLogConcavity
 public import MathlibExt.LinearAlgebra.Matrix.NonnegativeMinors
 public import MathlibExt.Combinatorics.Enumerative.MinusculePolynomialGamma
@@ -111,20 +112,6 @@ public theorem_wanted minusculePolynomialA_asymptotically_normal (x : ℝ) :
             (k : ℝ) ≤ n / 2 + x * √(((n : ℝ) ^ 2 - n - 2) / (8 * ((n : ℝ) - 1)))),
           ((minusculePolynomialA n).coeff k : ℝ)) / (((minusculePolynomialA n).eval 1 : ℚ) : ℝ))
       atTop (𝓝 (ProbabilityTheory.cdf (ProbabilityTheory.gaussianReal 0 1) x))
-
-/-- **Total positivity of the coefficient matrix of the minuscule polynomials.** Let $N_{n,k}$
-be the coefficient of $x^k$ in the type-A minuscule polynomial $N_n(x)$. The infinite real matrix
-$[N_{n,k}]_{n,k \ge 1}$, whose entry in row $i$ and column $j$ ($i, j \ge 0$) is
-$N_{i+1,j+1}$, has nonnegative minors: every square submatrix obtained by choosing finitely many
-rows and finitely many columns, each in increasing order, has nonnegative determinant.
-
-The matrix vanishes on and above its diagonal, since $N_n$ has degree at most $n - 1$.
-
-Source: Ding and Zeng, *Some New Results on the Minuscule Polynomials of Type A*, Journal of
-Integer Sequences 28 (2025), Article 25.1.2, Theorem 19. -/
-public theorem_wanted minusculePolynomialA_coeffMatrix_hasNonnegativeMinors :
-    Matrix.HasNonnegativeMinors
-      (Matrix.of fun i j : ℕ => ((minusculePolynomialA (i + 1)).coeff (j + 1) : ℝ))
 
 /-- **Craven–Csordas characterization of multiplier $n$-sequences.** Let $n$ be a natural number
 and $t_0, t_1, \dots$ real numbers. Say a real polynomial splits over $\mathbb{R}$ if it is a
