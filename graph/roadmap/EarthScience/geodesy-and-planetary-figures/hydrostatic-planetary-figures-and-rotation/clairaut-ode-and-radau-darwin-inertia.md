@@ -1,0 +1,81 @@
+# Clairaut's differential equation and the Radau–Darwin moment-of-inertia theorem
+
+In first-order hydrostatic theory the flattening of the level surfaces of a rotating stratified planet obeys Clairaut's equation, and Radau's transformation of it yields an exact first-order formula, and the Darwin–Radau approximation, for the polar moment of inertia in terms of the surface flattening and the rotation parameter.
+
+## Statement
+
+Let a planet of mass $M$ and mean radius $R$ rotate rigidly with angular velocity $\omega\ne0$ in hydrostatic equilibrium, with density constant on each level surface of the effective potential. Label level surfaces by their mean radius $s\in[0,R]$ and let $\rho:[0,R]\to[0,\infty)$ be the density, assumed piecewise continuous and non-increasing with $\rho(0)\gt0$. Put $m=\omega^2R^3/(GM)$ and
+
+$$
+\bar\rho(s) = \frac{3}{s^3}\int_0^s\rho(t)\,t^2\,dt, \qquad 0 \lt s \le R.
+$$
+
+To first order in $m$, the level surface of mean radius $s$ is
+
+$$
+r(s,\theta) = s\left[1 - \frac{2}{3}\varepsilon(s)P_2(\cos\theta)\right], \qquad P_2(t) = \frac{3t^2-1}{2},
+$$
+
+where $\theta$ is the co-latitude and $\varepsilon(s)$ is the flattening of that surface. Then:
+
+1. (Clairaut's equation.) The function $\varepsilon$ is continuously differentiable on $(0,R]$, twice differentiable wherever $\rho$ is continuous, bounded near $s=0$ with $s\varepsilon'(s)\to0$ as $s\to0$, and satisfies
+
+$$
+s^2\varepsilon''(s) + 6\frac{\rho(s)}{\bar\rho(s)}\bigl(s\varepsilon'(s) + \varepsilon(s)\bigr) - 6\varepsilon(s) = 0,
+$$
+
+together with the surface condition
+
+$$
+R\varepsilon'(R) + 2\varepsilon(R) = \frac{5}{2}m,
+$$
+
+and these conditions determine $\varepsilon$ uniquely.
+
+2. (Radau's equation.) The logarithmic derivative $\eta(s)=s\varepsilon'(s)/\varepsilon(s)$ satisfies $\eta(s)\to0$ as $s\to0$ and
+
+$$
+s\eta'(s) + \eta(s)^2 - \eta(s) - 6 + 6\frac{\rho(s)}{\bar\rho(s)}\bigl(\eta(s)+1\bigr) = 0,
+$$
+
+and $0\le\eta(s)\le3$ on $(0,R]$. Consequently $\varepsilon$ is positive and non-decreasing, and the surface flattening $f=\varepsilon(R)$ satisfies $f=5m/(2(\eta_R+2))$ with $\eta_R=\eta(R)$.
+
+3. (Radau's identity.) For $0\lt{s}\le{R}$,
+
+$$
+\frac{d}{ds}\Bigl(\bar\rho(s)\,s^5\sqrt{1+\eta(s)}\Bigr) = 5\,\bar\rho(s)\,s^4\,\psi\bigl(\eta(s)\bigr), \qquad \psi(\eta) = \frac{1 + \frac{1}{2}\eta - \frac{1}{10}\eta^2}{\sqrt{1+\eta}},
+$$
+
+where $\psi(0)=1$ and $|\psi(\eta)-1|\lt10^{-3}$ for $0\le\eta\le3/5$.
+
+4. (Radau–Darwin theorem.) Let $C=\tfrac{8\pi}{3}\int_0^R\rho(s)s^4\,ds$ be the polar moment of inertia to zeroth order in $m$. Then
+
+$$
+\frac{C}{MR^2} = \frac{2}{3}\left[1 - \frac{2}{5\bar\psi}\sqrt{1+\eta_R}\right], \qquad \bar\psi = \frac{\int_0^R\bar\rho(s)s^4\psi(\eta(s))\,ds}{\int_0^R\bar\rho(s)s^4\,ds}, \qquad \eta_R = \frac{5m}{2f} - 2.
+$$
+
+If $0\le\eta(s)\le3/5$ on $(0,R]$, then $|\bar\psi-1|\lt10^{-3}$, and replacing $\bar\psi$ by $1$ gives the Darwin–Radau formula
+
+$$
+\frac{C}{MR^2} \approx \frac{2}{3}\left[1 - \frac{2}{5}\sqrt{\frac{5m}{2f} - 1}\right].
+$$
+
+For a homogeneous planet, $\eta\equiv0$, so $f=5m/4$ and $C/(MR^2)=2/5$.
+
+## Depends on
+
+- [Clairaut's theorem of geodesy](clairaut-theorem-of-geodesy.md)
+- [Shell theorem](../../../Physics/classical-mechanics/gravitation-and-orbits/newtonian-potential-of-a-point-mass/shell-theorem.md)
+
+## Proof depends on
+
+- [Clairaut's theorem of geodesy](clairaut-theorem-of-geodesy.md)
+- [Shell theorem](../../../Physics/classical-mechanics/gravitation-and-orbits/newtonian-potential-of-a-point-mass/shell-theorem.md)
+
+## Sources
+
+- A. C. Clairaut, *Théorie de la figure de la terre, tirée des principes de l'hydrostatique*, Durand, Paris, 1743.
+- R. Radau, Sur la loi des densités à l'intérieur de la Terre, *Comptes Rendus de l'Académie des Sciences de Paris* 100 (1885).
+- G. H. Darwin, The theory of the figure of the earth carried to the second order of small quantities, *Monthly Notices of the Royal Astronomical Society* 60 (1899).
+- H. Jeffreys, *The Earth: Its Origin, History and Physical Constitution*, 6th edition, Cambridge University Press, 1976.
+- H. Moritz, *The Figure of the Earth: Theoretical Geodesy and the Earth's Interior*, Wichmann, Karlsruhe, 1990.
