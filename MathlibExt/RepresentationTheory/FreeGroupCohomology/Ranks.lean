@@ -11,7 +11,7 @@ module
 public import MathlibExt.RepresentationTheory.FreeGroupCohomology.NormalForm
 public import Mathlib.LinearAlgebra.Finsupp.Pi
 import Mathlib.GroupTheory.FreeGroup.Reduce
-import Mathlib.Basic.Countable.Basic
+import Mathlib.SetTheory.Cardinal.Free
 import Mathlib.Tactic
 
 /-!
@@ -45,7 +45,9 @@ def basisForm [Finite S] : H1 (Rep.leftRegular ℤ (FreeGroup S)) ≃+ (Labels s
 private lemma uniqueBase [Unique S] (b : Base S) : b.1 = 1 := by
   have h := FreeGroup.equivIntOfUnique.symm_apply_apply b.1
   change FreeGroup.of (default : S) ^ FreeGroup.equivIntOfUnique b.1 = b.1 at h
-  have hh := congrArg height h; rw [height_pow, b.2] at hh; simpa [hh] using h.symm
+  have hh := congrArg height h
+  rw [height_pow, show height b.1 = 0 from b.2] at hh
+  simpa [hh] using h.symm
 
 /-- **First integral regular cohomology in free rank one is infinite cyclic.**
 For the free group on a singleton, its first cohomology with coefficients in the left
@@ -55,7 +57,7 @@ Source: Posed as an exercise in Allen Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition,
 §3.H, Exercise 5, printed p. 336, in terms of a finite connected graph of rank one. -/
 @[no_expose] def rankOne [Unique S] : H1 (Rep.leftRegular ℤ (FreeGroup S)) ≃+ ℤ := by
-  let b : Labels (default : S) := .inl ⟨1, by change (heightHom 1).toAdd = 0; rw [map_one]; rfl⟩
+  let b : Labels (default : S) := .inl 1
   have hb : ∀ a, a = b := by
     intro a; cases a with
     | inl p => exact congrArg Sum.inl (Subtype.ext (uniqueBase p))
@@ -75,7 +77,7 @@ here. -/
 lemma rankOne_read [Unique S] (z : cocycles₁ (Rep.leftRegular ℤ (FreeGroup S))) :
     rankOne (H1π _ z) =
     (MonoidAlgebra.lift ℤ ℤ (FreeGroup S) 1) (z (FreeGroup.of default)) := by
-  let b : Base S := ⟨1, by change (heightHom 1).toAdd = 0; rw [map_one]; rfl⟩
+  let b : Base S := 1
   change (basisForm (default : S) (H1π _ z)) (Sum.inl b) = _
   unfold basisForm; rw [AddEquiv.trans_apply, AddEquiv.trans_apply]
   rw [Finsupp.sumFinsuppAddEquivProdFinsupp_symm_inl]
@@ -103,14 +105,9 @@ Source: Posed as an exercise in Allen Hatcher,
   classical
   let t := Classical.choose (exists_ne s)
   have ht : t ≠ s := Classical.choose_spec (exists_ne s)
-  have : Countable (FreeGroup S) := Function.Injective.countable (f := FreeGroup.toWord (α := S))
-    FreeGroup.toWord_injective
-  let f (i : ℤ) : Labels s := .inr ⟨⟨t, ht⟩, FreeGroup.of s ^ i⟩
-  have hi : Function.Injective f := by
-    intro i j e
-    have he := congrArg (fun p : Labels s => p.elim (fun _ => 0) (fun q => height q.2)) e
-    simpa [f, height_pow] using he
-  letI : Infinite (Labels s) := Infinite.of_injective f hi
+  have : Nonempty S := ⟨s⟩
+  have : Nonempty (Other s) := ⟨⟨t, ht⟩⟩
+  have : Infinite (Labels s) := inferInstanceAs (Infinite (Base S ⊕ (Σ _ : Other s, FreeGroup S)))
   exact (basisForm s).trans (Finsupp.domCongr (Classical.choice
     (nonempty_equiv_of_countable (α := Labels s) (β := ℕ))))
 

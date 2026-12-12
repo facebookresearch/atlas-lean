@@ -87,10 +87,10 @@ private lemma boundaries :
   · rintro ⟨_, ⟨x, rfl⟩, rfl⟩; exact ⟨vertices x, (square x).symm⟩
   · rintro ⟨x, rfl⟩; obtain ⟨x, rfl⟩ := vertices.surjective x; exact ⟨_, ⟨x, rfl⟩, square x⟩
 
-/-- **Finite edge cohomology on the free Cayley tree computes regular first cohomology.**
-The quotient of finite integral edge functions by coboundaries of finite vertex functions
-is the first cohomology of the free group with left regular coefficients. This is not the
-quotient by gradients of unrestricted vertex functions, which would kill all edge classes.
+/-- **Finitely supported Cayley edge cochains compute regular first cohomology.**
+For the free group on a finite set $S$, orient each edge from $g$ to $gs$. First group
+cohomology with left regular integral coefficients is the quotient of finitely supported
+integer edge functions by gradients of finitely supported integer vertex functions.
 
 Source: Posed as an exercise in Allen Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition,

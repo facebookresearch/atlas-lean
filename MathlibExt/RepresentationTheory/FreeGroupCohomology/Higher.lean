@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.RepresentationTheory.FreeGroupCohomology.Cocycles
 public import Mathlib.RepresentationTheory.Homological.GroupCohomology.LongExactSequence
+import MathlibExt.RepresentationTheory.GroupCohomology.Gamma0Vanishing
 import Mathlib.RepresentationTheory.Homological.GroupCohomology.Shapiro
 import Mathlib.Tactic
 
@@ -57,11 +58,9 @@ private abbrev seq (A : Rep.{0} ℤ (FreeGroup S)) :=
 private lemma ses (A : Rep.{0} ℤ (FreeGroup S)) : (seq A).ShortExact :=
   { exact := ShortComplex.exact_cokernel (embed A) }
 
-/-- **Free-group cohomology vanishes in every degree greater than one.** This holds for
-all integral representations, not just regular coefficients. Lifting freely specified values
-of crossed homomorphisms proves surjectivity on first cohomology along a coefficient
-surjection. Embedding the representation in functions coinduced from the trivial subgroup
-and using the coefficient exact sequence then gives the vanishing in all higher degrees.
+/-- **Free-group cohomology vanishes in every degree greater than one.** For the free group
+on any generating set and every integral representation, group cohomology is zero in all
+degrees at least two. No finiteness or regularity assumption on the representation is needed.
 
 Source: Posed as an exercise in Allen Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition,
@@ -69,15 +68,7 @@ Source: Posed as an exercise in Allen Hatcher,
 The proof for arbitrary coefficients and arbitrary free rank is derived here. -/
 lemma higher_zero (A : Rep.{0} ℤ (FreeGroup S)) (n : ℕ) : IsZero (groupCohomology A (n + 2)) := by
   induction n generalizing A with
-  | zero =>
-    let X := seq A
-    let h := ses A
-    have : Epi (δ h 1 2 rfl) := epi_δ_of_isZero h 1 (acyclic A 1)
-    apply IsZero.of_epi_eq_zero (δ h 1 2 rfl)
-    let p := (functor ℤ (FreeGroup S) 1).map X.g
-    have : Epi X.g := h.epi_g
-    have : Epi p := epi_first X.g
-    apply (cancel_epi p).mp; rw [comp_zero]; exact (mapShortComplex₃ h (i := 1) rfl).zero
+  | zero => exact ModuleCat.isZero_iff_subsingleton.mpr (Gamma0H2.subsingleton_H2_of_isFreeGroup A)
   | succ n ih =>
     let h := ses A
     have : Epi (δ h (n + 2) (n + 3) rfl) := epi_δ_of_isZero h (n + 2) (acyclic A (n + 2))

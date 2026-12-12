@@ -29,8 +29,7 @@ private def act : FreeGroup S →* MulAut (Multiplicative A) where
   map_one' := by ext x; change A.ρ 1 _ = _; simp
   map_mul' g h := by ext x; change A.ρ (g * h) _ = A.ρ g (A.ρ h _); rw [map_mul]; rfl
 
-private abbrev SD := Multiplicative A ⋊[act A] FreeGroup S
-private def lift (v : S → A) : FreeGroup S →* SD A :=
+private def lift (v : S → A) : FreeGroup S →* (Multiplicative A ⋊[act A] FreeGroup S) :=
   FreeGroup.lift fun s => ⟨Multiplicative.ofAdd (v s), FreeGroup.of s⟩
 private lemma right (v : S → A) (g : FreeGroup S) : (lift A v g).right = g := by
   have e : SemidirectProduct.rightHom.comp (lift A v) = MonoidHom.id _ :=
@@ -43,7 +42,7 @@ private def integrate (v : S → A) : cocycles₁ A :=
   ⟨fun g => (lift A v g).left.toAdd, (mem_cocycles₁_iff _).mpr fun g h => by
     rw [map_mul, SemidirectProduct.mul_left, right]; exact add_comm ..⟩
 
-private def graph (z : cocycles₁ A) : FreeGroup S →* SD A where
+private def graph (z : cocycles₁ A) : FreeGroup S →* (Multiplicative A ⋊[act A] FreeGroup S) where
   toFun g := ⟨Multiplicative.ofAdd (z g), g⟩
   map_one' := SemidirectProduct.ext (cocycles₁_map_one z) rfl
   map_mul' g h := SemidirectProduct.ext (by
@@ -68,7 +67,7 @@ for arbitrary representations are derived here. -/
   left_inv z := by
     apply cocycles₁_ext; intro g
     have h := FreeGroup.lift_unique (graph A z) (fun _ => rfl) (x := g)
-    exact (congrArg (fun t : SD A => t.left.toAdd) h).symm
+    exact (congrArg (fun t : (Multiplicative A ⋊[act A] FreeGroup S) => t.left.toAdd) h).symm
 
 lemma values_apply (z : cocycles₁ A) (s : S) : values A z s = z (FreeGroup.of s) := by
   unfold values; rfl

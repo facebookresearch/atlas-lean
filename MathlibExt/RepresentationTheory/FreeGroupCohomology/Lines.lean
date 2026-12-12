@@ -31,13 +31,15 @@ lemma height_pow (n : ℤ) : height (FreeGroup.of s ^ n) = n := by
   change (heightHom (FreeGroup.of s ^ n)).toAdd = n
   rw [map_zpow]; change n • (heightHom (FreeGroup.of s)).toAdd = n
   rw [show (heightHom (FreeGroup.of s)).toAdd = 1 from height_gen s]; simp
-abbrev Base (S : Type) := {g : FreeGroup S // height g = 0}
+abbrev Base (S : Type) := ↥(heightHom (S := S)).ker
 
 def foot (g : FreeGroup S) : Base S :=
-  ⟨FreeGroup.of s ^ (-height g) * g, by rw [height_mul, height_pow]; omega⟩
+  ⟨FreeGroup.of s ^ (-height g) * g, by
+    change height (FreeGroup.of s ^ (-height g) * g) = 0
+    rw [height_mul, height_pow]; omega⟩
 def atHeight (b : Base S) (n : ℤ) : FreeGroup S := FreeGroup.of s ^ n * b.1
 lemma level_at (b : Base S) (n : ℤ) : height (atHeight s b n) = n := by
-  rw [atHeight, height_mul, height_pow, b.2, add_zero]
+  rw [atHeight, height_mul, height_pow, show height b.1 = 0 from b.2, add_zero]
 lemma at_foot (g : FreeGroup S) : atHeight s (foot s g) (height g) = g := by
   change FreeGroup.of s ^ height g * (FreeGroup.of s ^ (-height g) * g) = g;
   rw [← mul_assoc, ← zpow_add]; simp
@@ -63,11 +65,13 @@ def lineCoordinates : FreeGroup S ≃ Base S × ℤ where
   left_inv := at_foot s
   right_inv p := Prod.ext (foot_at s p.1 p.2) (level_at s p.1 p.2)
 
-abbrev point (g : FreeGroup S) : ℤ[FreeGroup S] := MonoidAlgebra.single g 1
+abbrev point (g : FreeGroup S) : ℤ[FreeGroup S] := MonoidAlgebra.of ℤ (FreeGroup S) g
 abbrev D : ℤ[FreeGroup S] →+ ℤ[FreeGroup S] :=
   ((Rep.leftRegular ℤ (FreeGroup S)).ρ (FreeGroup.of s)).toAddMonoidHom - AddMonoidHom.id _
 lemma D_point (g : FreeGroup S) : D s (point g) = point (FreeGroup.of s * g) - point g := by
   change Representation.ofMulAction ℤ (FreeGroup S) (FreeGroup S) (FreeGroup.of s) _ - _ = _
+  change Representation.ofMulAction ℤ (FreeGroup S) (FreeGroup S) _
+    (MonoidAlgebra.single g 1) - _ = _
   rw [Representation.ofMulAction_single]; rfl
 
 def extend {B : Type} [AddCommGroup B] (v : FreeGroup S → B) : ℤ[FreeGroup S] →+ B :=
@@ -77,16 +81,7 @@ lemma extend_point {B : Type} [AddCommGroup B] (v : FreeGroup S → B) (g : Free
   change Finsupp.linearCombination ℤ v (Finsupp.single g 1) = _; simp
 lemma point_ext {B : Type} [AddCommGroup B] {u v : ℤ[FreeGroup S] →+ B} (h : ∀ g, u (point g)
     = v (point g)) :
-    u = v := by
-  let e : Rep.leftRegular ℤ (FreeGroup S) ≃+ (FreeGroup S →₀ ℤ) := MonoidAlgebra.coeffAddEquiv
-  suffices u.comp e.symm.toAddMonoidHom = v.comp e.symm.toAddMonoidHom by
-    apply AddMonoidHom.ext; intro x
-    simpa only [AddMonoidHom.comp_apply, AddEquiv.coe_toAddMonoidHom, AddEquiv.symm_apply_apply]
-      using DFunLike.congr_fun this (e x)
-  apply Finsupp.addHom_ext; intro g n
-  change u (MonoidAlgebra.single g n) = v (MonoidAlgebra.single g n)
-  have eq : (MonoidAlgebra.single g n : ℤ[FreeGroup S]) = n • point g := by
-    rw [point, MonoidAlgebra.smul_single]; simp
-  rw [eq, map_zsmul, map_zsmul, h]
+    u = v :=
+  MonoidAlgebra.addHom_ext' fun g => AddMonoidHom.ext_int (h g)
 
 end FreeRegularCohomology
