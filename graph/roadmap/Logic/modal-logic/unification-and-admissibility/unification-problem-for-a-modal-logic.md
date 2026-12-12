@@ -10,17 +10,13 @@ $$
 
 For a description logic the same question, posed for two concepts $C$ and $D$ and asking for a substitution of concepts for concept variables that makes $\sigma(C)$ and $\sigma(D)$ equivalent, is called *concept unification*; under the usual translation it is unification of $C \leftrightarrow D$ in the corresponding multimodal logic.
 
-## Depends on
-
-- [Modal formulas](../kripke-semantics/formula.md)
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 For normal modal logics the problem is unification modulo the equational theory of the corresponding variety of Boolean algebras with operators. By results of Rybakov and of Ghilardi, unification and admissibility are decidable for intuitionistic propositional logic and for $\mathbf{K4}$, $\mathbf{GL}$, $\mathbf{S4}$ and $\mathbf{S4.3}$; for $\mathbf{K}$ itself both problems were open when the source was written.
+
+Statement prerequisites:
+
+- [Modal formulas](../kripke-semantics/formula.md)
 
 ## Sources
 
