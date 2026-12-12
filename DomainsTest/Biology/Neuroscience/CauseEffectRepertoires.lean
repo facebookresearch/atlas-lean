@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.CauseEffectRepertoires
+import Domains.Biology.Neuroscience.CauseEffectRepertoires
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
@@ -28,7 +28,7 @@ Sections 2.1–2.4, Eqs. 1–6, 11–12, https://doi.org/10.3390/e21050459.
 
 noncomputable section
 
-namespace DomainsTest.Biology.CauseEffectRepertoires
+namespace DomainsTest.Biology.Neuroscience.CauseEffectRepertoires
 
 open WantedExt.Biology.CauseEffectRepertoiresWanted
 open scoped BigOperators
@@ -232,4 +232,4 @@ example : effectInformation bits bits copyKernel {0} Finset.univ
     rw [h.2]
     norm_num [unconstrainedCause, State, bits, cause_value]
 
-end DomainsTest.Biology.CauseEffectRepertoires
+end DomainsTest.Biology.Neuroscience.CauseEffectRepertoires
