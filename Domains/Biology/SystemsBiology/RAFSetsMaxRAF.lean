@@ -254,8 +254,8 @@ theorem mem_maxRAF_iff {r : R} : r ∈ Q.maxRAF ↔ ∃ S, Q.IsRAF S ∧ r ∈ S
   ⟨fun hr => ⟨Q.maxRAF, Q.isRAF_maxRAF_of_nonempty ⟨r, hr⟩, hr⟩,
     fun ⟨_, hS, hr⟩ => Q.subset_maxRAF hS hr⟩
 
-/-- For finite molecule and reaction types with decidable molecule equality, pruning all reactions
-returns the empty set if and only if there is no RAF in the system.
+/-- For finite molecule and reaction types with decidable molecule equality, starting from all
+reactions and pruning to a fixed point returns the empty set if and only if no RAF exists.
 
 Sources: Hordijk, Smith & Steel (2015), doi:10.1186/s13015-015-0042-8. -/
 theorem maxRAF_eq_empty_iff : Q.maxRAF = ∅ ↔ ¬ ∃ S, Q.IsRAF S := by
