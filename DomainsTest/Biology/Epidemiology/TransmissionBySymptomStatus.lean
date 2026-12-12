@@ -19,7 +19,7 @@ Values of `neverSymptomaticShare` at the boundary and at the source's scenarios 
 symptomatic with relative infectiousness 75% or 100%), and a non-vacuity witness for
 `transmission_decomposition`: a point-mass incubation period and the uniform infectiousness profile
 on `[0, 1]` satisfy its hypotheses, as do the profile itself in item 3 and complete isolation in
-item 4.
+item 4; complete isolation prevents exactly `T_s`, so the bound of item 4 is attained.
 -/
 
 @[expose] public section
@@ -77,5 +77,15 @@ example :
   exact ⟨h.1.1, (h.2.2.2 _ fun _ _ _ _ => ⟨zero_le_one, le_rfl⟩).1,
     (h.2.2.1 uniformProfile uniformProfile_nonneg integrableOn_uniformProfile
       integral_uniformProfile fun _ => le_rfl).1⟩
+
+/-- The isolation ceiling is attained: immediate and complete isolation at onset (`e = 1`)
+prevents exactly the share `T_s`, for every incubation law and infectiousness profile. -/
+example (μ : Measure ℝ) [IsProbabilityMeasure μ] (p r : ℝ) (I : ℝ → ℝ) :
+    isolationPreventedShare p r μ I (fun _ _ => 1) = symptomaticShare p r (cdf μ) I := by
+  rw [isolationPreventedShare, symptomaticShare]
+  congr 1
+  refine integral_congr_ae (ae_of_all _ fun τ => ?_)
+  dsimp only
+  rw [setIntegral_const, smul_eq_mul, mul_one, cdf_eq_real]
 
 end DomainsTest.Biology.Epidemiology.TransmissionBySymptomStatus

@@ -27,7 +27,8 @@ period with distribution function `F` and an infectiousness profile, a probabili
 The shares of all transmission due to never-symptomatic infections, to symptomatic infections
 after onset and to symptomatic infections before onset are
 
-* `T_ns = p r / (p r + 1 - p)` (`neverSymptomaticShare`),
+* `T_ns = p r / (p r + 1 - p)` (`neverSymptomaticShare`, which is `0` at `p = 1`, `r = 0`, where
+  no infection transmits, by Lean's `0 / 0 = 0`),
 * `T_s = (1 - T_ns) ∫₀^∞ F(τ) I(τ) dτ` (`symptomaticShare`),
 * `T_ps = (1 - T_ns) ∫₀^∞ (1 - F(τ)) I(τ) dτ` (`presymptomaticShare`).
 
@@ -218,7 +219,8 @@ contributions.** Let a fraction `p ∈ [0, 1]` of infections never become sympto
 with relative infectiousness `r ≥ 0` compared with infections that become symptomatic. For
 symptomatic infections let `μ` be the law of the incubation period, with distribution function
 `F = cdf μ`, and `I` a probability density on `[0, ∞)` describing infectiousness by time since
-infection, independent of the incubation period. Write `T_ns = p r / (p r + 1 - p)`,
+infection, independent of the incubation period. Write `T_ns = p r / (p r + 1 - p)` (read with
+Lean's `0 / 0 = 0`: at `p = 1`, `r = 0`, where no infection transmits, `T_ns = 0`),
 `T_s = (1 - T_ns) ∫₀^∞ F(τ) I(τ) dτ` and `T_ps = (1 - T_ns) ∫₀^∞ (1 - F(τ)) I(τ) dτ` for the shares
 of all transmission due to never-symptomatic infections, to symptomatic infections after onset
 and before onset (`neverSymptomaticShare`, `symptomaticShare`, `presymptomaticShare`). Then:
