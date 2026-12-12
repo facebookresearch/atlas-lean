@@ -186,4 +186,27 @@ example : ∃ α₁ α₂ α₃ : ℝ → ℝ, (StrictMonoOn α₁ (Ici 0) ∧ �
         α₃ t * ⨆ i, |periodMean (T i) (β i) - βstar i| :=
   exists_sir_averaging_bound (by norm_num) (by norm_num) (by norm_num) _ _
 
+-- The concrete policy theorem exposes both the seven-day period and its mean `13 / 28`.
+example {x y : ℝ → EuclideanSpace ℝ (Fin 3)}
+    (hx : IsSolution (sirDrift 2) (fun _ : Fin 1 => sirTransmission 2 10)
+      (fun _ => fpspModulation 2 5 1 (1 / 4)) !₂[7, 0, 3] x)
+    (hy : IsSolution (sirDrift 2) (fun _ : Fin 1 => sirTransmission 2 10)
+      (fun _ _ => 13 / 28) !₂[7, 0, 3] y) :
+    ∃ α₂ : ℝ → ℝ, (StrictMonoOn α₂ (Ici 0) ∧ ∀ t, 0 ≤ t → 0 ≤ α₂ t) ∧
+      ∀ t, 0 ≤ t → ∀ s ∈ Icc 0 t, ‖x s - y s‖ ≤ α₂ t * 7 := by
+  have hx₀ : !₂[(7 : ℝ), 0, 3] ∈ sirSimplex 10 := by
+    norm_num [sirSimplex]
+  have hy' : IsSolution (sirDrift 2) (fun _ : Fin 1 => sirTransmission 2 10)
+      (fun _ _ => (2 : ℝ) / (2 + 5) * 1 + (1 - 2 / (2 + 5)) * (1 / 4)) !₂[7, 0, 3] y := by
+    simpa only [show (2 : ℝ) / (2 + 5) * 1 + (1 - 2 / (2 + 5)) * (1 / 4) = 13 / 28 by
+      norm_num] using hy
+  obtain ⟨α₂, hα₂, hbound⟩ := exists_norm_sub_le_mul_period_fpsp
+    (α := 2) (σ := 2) (N := 10) (βp := 1) (βm := 1 / 4)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+  refine ⟨α₂, hα₂, fun t ht s hs => ?_⟩
+  have h := hbound 2 5 (by norm_num) (by norm_num) (by norm_num) !₂[7, 0, 3] hx₀ x y hx hy'
+    t ht s hs
+  norm_num at h ⊢
+  exact h
+
 end DomainsTest.Biology.Epidemiology.FastPeriodicSwitching
