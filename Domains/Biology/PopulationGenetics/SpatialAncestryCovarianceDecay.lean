@@ -138,10 +138,17 @@ private lemma avg_error {k : ℕ} [NeZero k] {f g : Fin k → ℝ} {s : ℝ}
   rw [← expect_sub_distrib]
   exact (abs_expect_le _ _).trans (expect_le univ_nonempty fun i _ ↦ h i)
 
+private lemma abs_inner_unit {E : Type*} [SeminormedAddCommGroup E] [InnerProductSpace ℝ E]
+    (e u : E) (he : inner ℝ e e ≤ 1) : |inner ℝ e u| ≤ √(inner ℝ u u) := by
+  rw [real_inner_self_eq_norm_sq] at he
+  have hn : ‖e‖ ≤ 1 := by nlinarith [sq_nonneg (‖e‖ - 1), norm_nonneg e]
+  rw [real_inner_self_eq_norm_sq, Real.sqrt_sq (norm_nonneg u)]
+  exact (abs_real_inner_le_norm e u).trans (mul_le_of_le_one_left (norm_nonneg u) hn)
+
 private lemma covariance_row_bound {n : ℕ} (K : Matrix (Fin n) (Fin n) ℝ)
     (hK : K.PosSemidef) (hd : ∀ i, K i i ≤ 1) (i : Fin n) : |row K i| ≤ √(grand K) := by
-  letI := K.toSeminormedAddCommGroup hK
-  letI := K.toInnerProductSpace hK
+  let _ := K.toSeminormedAddCommGroup hK
+  let _ := K.toInnerProductSpace hK
   let u : Fin n → ℝ := fun _ ↦ (n : ℝ)⁻¹
   let e : Fin n → ℝ := Pi.single i 1
   have huu : inner ℝ u u = grand K := by
@@ -150,14 +157,15 @@ private lemma covariance_row_bound {n : ℕ} (K : Matrix (Fin n) (Fin n) ℝ)
       Matrix.mulVec, dotProduct, u, ← Finset.sum_mul, div_eq_mul_inv]
   have heu : inner ℝ e u = row K i := by
     change (K.mulVec u) ⬝ᵥ star e = _
-    simp only [star_trivial, e, dotProduct_single_one, Matrix.mulVec, dotProduct, u, row,
-      Fintype.expect_eq_sum_div_card, Fintype.card_fin, ← Finset.sum_mul, div_eq_mul_inv]
+    rw [star_trivial, show e = Pi.single i 1 from rfl, dotProduct_single_one]
+    simp only [Matrix.mulVec, dotProduct, u, row, Fintype.expect_eq_sum_div_card,
+      Fintype.card_fin, ← Finset.sum_mul, div_eq_mul_inv]
   have hee : inner ℝ e e = K i i := by
     change (K.mulVec e) ⬝ᵥ star e = _
     simp only [star_trivial, e, dotProduct_single_one, Matrix.mulVec]
-  have hn : ‖e‖ ≤ 1 := by rw [real_inner_self_eq_norm_sq] at hee; nlinarith [hd i]
-  rw [← heu, ← huu, real_inner_self_eq_norm_sq, Real.sqrt_sq (norm_nonneg u)]
-  exact (abs_real_inner_le_norm e u).trans (mul_le_of_le_one_left (norm_nonneg u) hn)
+  rw [← heu, ← huu]
+  exact @abs_inner_unit _ (K.toSeminormedAddCommGroup hK) (K.toInnerProductSpace hK)
+    e u (hee.trans_le (hd i))
 
 private def products {n p : ℕ} (x : Fin p → Fin n → Fin 3) (i j : Fin n) :=
   𝔼 l, halfDose (x l i) * halfDose (x l j)
@@ -173,7 +181,7 @@ private lemma estimator_forms {n p : ℕ} (x : Fin p → Fin n → Fin 3) :
   have hg : grand (products x) = 𝔼 l, alleleMean (x l) ^ 2 := by
     simp only [grand, hr]
     rw [expect_comm]
-    simp only [← expect_mul, ← alleleMean, sq]
+    simp only [← expect_mul, alleleMean, sq]
   refine ⟨fun i j ↦ ?_, ?_⟩
   · simp only [pairEstimate, products, hr, hg, ← expect_sub_distrib, ← expect_add_distrib]
     apply expect_congr rfl
@@ -208,7 +216,7 @@ private lemma propagate {n p : ℕ} [NeZero n] (x : Fin p → Fin n → Fin 3)
   constructor
   · intro i j hij
     have h := hA i j
-    rw [if_neg hij, add_zero] at h
+    simp only [hij, if_false, add_zero] at h
     rw [forms.1, abs_le]
     have ri := abs_le.mp (hr i); have rj := abs_le.mp (hr j)
     have ci := abs_le.mp (hc i); have cj := abs_le.mp (hc j)
@@ -248,8 +256,8 @@ theorem covarianceConcentration {Ω : Type*} [MeasurableSpace Ω] (P : Measure �
       (∀ i j, i ≠ j → |pairEstimate (fun l ↦ X l w) i j - η (z i - z j)| ≤ r) ∧
       |originEstimate (fun l ↦ X l w) - η 0| ≤ r} := by
   intro κ r
-  letI : NeZero n := ⟨hn.ne'⟩
-  letI : NeZero p := ⟨hp.ne'⟩
+  let _ : NeZero n := ⟨hn.ne'⟩
+  let _ : NeZero p := ⟨hp.ne'⟩
   let K := Matrix.of fun i j ↦ η (z i - z j)
   let t := Real.sqrt (2 * Real.log (n + 1) / p)
   let s := 5 / 4 * t
@@ -283,10 +291,11 @@ theorem covarianceConcentration {Ω : Type*} [MeasurableSpace Ω] (P : Measure �
     have H := propagate (fun l ↦ X l w) K hk (fun i ↦ by simp [K]) hv hb'
       (by dsimp [s,t]; positivity) hA hf'
     have hr : 4*s + 3*√(grand K) + 1/n ≤ r := by
-      rw [hκ]; dsimp [r,s,t]; linarith [Real.sqrt_nonneg (κ/n), (by positivity : (0:ℝ) ≤ 1/n)]
+      rw [hκ]; dsimp only [r,s,t]; simp only [div_eq_mul_inv]
+      linarith only [Real.sqrt_nonneg (κ*(n : ℝ)⁻¹), (by positivity : (0:ℝ) ≤ (n:ℝ)⁻¹)]
     exact ⟨fun i j hij ↦ (H.1 i j hij).trans hr, H.2.trans hr⟩
   have hp₁ := (measureReal_mono (μ := P) hsub).trans (measureReal_union_le _ _)
-  rw [measureReal_univ_eq_one] at hp₁
+  rw [probReal_univ] at hp₁
   change _ ≤ P.real good
   linarith
 
