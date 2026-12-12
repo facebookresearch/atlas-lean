@@ -10,28 +10,47 @@ module
 public import MathlibExt.Analysis.Fourier.ProjectedThreeQuery
 public import Mathlib.Analysis.Complex.Exponential
 public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
--- The private sign and character of the projected test unfold the Walsh coefficients.
+-- `ProjectedThreeQuery` defines `coefficient` through a sign and a Walsh character that it keeps
+-- private. Only `coefficient_eq_expect` below reads them; every other result uses the public
+-- `bitSign` and `walsh` of this file.
 import all MathlibExt.Analysis.Fourier.ProjectedThreeQuery
-import Mathlib.Tactic
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 /-!
-# Parseval's identity and the decoding bound for the projected three-query test
+# Parseval's identity and Fourier decoding for the projected three-query test
 
-For a sign table `f` on `I → Bool`, the squared Walsh coefficients `f̂(S)²` sum to `1`
-(Parseval). For folded tables `f` and `g`, the weights `P(a) = ∑_{S ∋ a} f̂(S)² / |S|` and
-`Q(b) = ∑_{T ∋ b} ĝ(T)² / |T|` are probability distributions, and the probability that labels
-drawn from them agree under `h` satisfies
-`∑_a P(a) Q(h a) ≥ 4ρ X²` whenever `X = ∑_{S ≠ ∅} (1 - 2ρ)^|S| f̂(S)² ĝ(h₂(S)) ≥ 0`
-and `0 < ρ ≤ 1/2`, where `h₂(S)` is the odd-fiber image of `S`.
+For a sign table `f` on `I → Bool`, with Walsh coefficients `f̂(S)` as in
+`BooleanAnalysis.ProjectedTest.coefficient`:
+
+* Parseval's identity: `∑_S f̂(S)² = 1` (`sum_coefficient_sq`);
+* folded tables (`f (¬x) = ¬f x`) have `f̂(∅) = 0` (`coefficient_empty_of_folded`);
+* the decoding weights `P(a) = ∑_{S ∋ a} f̂(S)² / |S|` of a folded table sum to `1`
+  (`sum_decodeWeight`), so they form a probability distribution on labels;
+* for tables `f` on `I → Bool` and `g` on `J → Bool` with `ĝ(∅) = 0` and a map `h : I → J`, the
+  probability that labels drawn from the decoding weights `P` of `f` and `Q` of `g` agree under `h`
+  satisfies `∑_a P(a) Q(h a) ≥ 4ρ X²` when `X = ∑_{S ≠ ∅} (1 - 2ρ)^|S| f̂(S)² ĝ(h₂(S)) ≥ 0` and
+  `0 < ρ ≤ 1/2`, where `h₂(S)` is the odd-fiber image of `S` (`decode_agreement_ge`).
+
+Together with the bias formula `BooleanAnalysis.ProjectedTest.folded_bound`, this turns a test
+that accepts with probability `1/2 + δ` into labelings that agree with probability `≥ 16ρδ²`.
+
+The definition of `coefficient` uses a sign and a Walsh character that its file keeps private, so
+this file imports it with `import all`; the single lemma `coefficient_eq_expect` restates the
+coefficient through the public `bitSign` and `walsh`, and everything else is proved from it.
 
 Source: J. Håstad, "Some optimal inapproximability results", Journal of the ACM 48 (2001),
-798-859, Lemma 5.3 and the proof of Theorem 5.4; S. Arora and B. Barak, *Computational
-Complexity: A Modern Approach*, Cambridge University Press 2009, §22.5, Lemma 22.17.
+798-859, Lemma 5.3 and the proof of Lemma 5.2 (decoding by the Fourier weights, used in Theorem
+5.4); S. Arora and B. Barak, *Computational Complexity: A Modern Approach*, Cambridge University
+Press 2009, §22.5, Lemma 22.17.
 -/
 
 @[expose] public section
 
-namespace BooleanAnalysis.ProjectedTest
+namespace BooleanAnalysis.ProjectedTest.Decoding
 
 open Finset
 open scoped BigOperators
@@ -39,59 +58,91 @@ open scoped BigOperators
 variable {I J : Type*} [Fintype I] [Fintype J] [DecidableEq I] [DecidableEq J]
 variable {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
-omit [LinearOrder K] [IsStrictOrderedRing K] in
-private theorem sign_mul_self (b : Bool) : sign K b * sign K b = 1 := by
-  cases b <;> simp [sign]
+/-- **Sign of a bit.** `true` stands for `1` and `false` for `-1`. -/
+def bitSign (K : Type*) [Ring K] (b : Bool) : K := if b then 1 else -1
 
-omit [DecidableEq I] [LinearOrder K] [IsStrictOrderedRing K] in
-private theorem sum_chi_mul_chi (x y : I → Bool) :
-    (∑ S : Finset I, chi K S x * chi K S y) = if x = y then (2 : K) ^ Fintype.card I else 0 := by
-  have h1 : (∑ S : Finset I, chi K S x * chi K S y) =
-      ∏ i, (1 + sign K (x i) * sign K (y i)) := by
+/-- **Walsh character.** For `S ⊆ I` and `x : I → Bool`, the product `∏_{i ∈ S} bitSign (x i)`
+of the signs of the coordinates of `x` in `S`. -/
+def walsh (K : Type*) [CommRing K] (S : Finset I) (x : I → Bool) : K := ∏ i ∈ S, bitSign K (x i)
+
+omit [Fintype J] [DecidableEq J] in
+/-- **The Walsh coefficient as an average.** `f̂(S) = 𝔼_x bitSign (f x) · walsh S x`. This is
+the only statement of the file that unfolds `coefficient`. -/
+theorem coefficient_eq_expect (f : (I → Bool) → Bool) (S : Finset I) :
+    coefficient K f S = 𝔼 x, bitSign K (f x) * walsh K S x := by
+  unfold coefficient chi sign
+  rfl
+
+omit [LinearOrder K] [IsStrictOrderedRing K] in
+/-- **A sign squares to one.** `bitSign b · bitSign b = 1`. -/
+theorem bitSign_mul_self (b : Bool) : bitSign K b * bitSign K b = 1 := by
+  cases b <;> simp [bitSign]
+
+omit [Fintype J] [DecidableEq I] [DecidableEq J] [LinearOrder K] [IsStrictOrderedRing K] in
+/-- **Orthogonality of the Walsh characters in the inputs.**
+`∑_{S ⊆ I} walsh S x · walsh S y` is `2^|I|` if `x = y` and `0` otherwise. -/
+theorem sum_walsh_mul_walsh (x y : I → Bool) :
+    (∑ S : Finset I, walsh K S x * walsh K S y) =
+      if x = y then (2 : K) ^ Fintype.card I else 0 := by
+  have h1 : (∑ S : Finset I, walsh K S x * walsh K S y) =
+      ∏ i, (1 + bitSign K (x i) * bitSign K (y i)) := by
     rw [prod_one_add, powerset_univ]; apply sum_congr rfl; intro S _
-    simp only [chi, prod_mul_distrib]
+    simp only [walsh, prod_mul_distrib]
   rw [h1]
   split_ifs with hxy
-  · subst hxy; simp only [sign_mul_self]; norm_num [prod_const, card_univ]
+  · subst hxy; simp only [bitSign_mul_self]; norm_num [prod_const, card_univ]
   · obtain ⟨i, hi⟩ := Function.ne_iff.mp hxy
     apply prod_eq_zero (mem_univ i)
-    revert hi; cases x i <;> cases y i <;> simp [sign]
+    revert hi; cases x i <;> cases y i <;> simp [bitSign]
 
+omit [Fintype J] [DecidableEq J] in
 /-- **Parseval's identity for sign tables.** For every `f : (I → Bool) → Bool`, the Walsh
 coefficients satisfy `∑_{S ⊆ I} f̂(S)² = 1`. -/
 theorem sum_coefficient_sq (f : (I → Bool) → Bool) :
     ∑ S : Finset I, coefficient K f S ^ 2 = 1 := by
   have hc : ((Fintype.card (I → Bool) : ℕ) : K) = (2 : K) ^ Fintype.card I := by simp
   have step : ∀ S : Finset I, coefficient K f S ^ 2 =
-      𝔼 x, 𝔼 y, sign K (f x) * sign K (f y) * (chi K S x * chi K S y) := by
+      𝔼 x, 𝔼 y, bitSign K (f x) * bitSign K (f y) * (walsh K S x * walsh K S y) := by
     intro S
-    rw [sq, coefficient, expect_mul_expect]
+    rw [sq, coefficient_eq_expect, expect_mul_expect]
     apply expect_congr rfl; intro x _; apply expect_congr rfl; intro y _; ring
   simp_rw [step]
-  simp_rw [← expect_sum_comm, ← mul_sum, sum_chi_mul_chi, mul_ite, mul_zero]
-  have inner : ∀ x : I → Bool, (𝔼 y, if x = y then sign K (f x) * sign K (f y) *
+  simp_rw [← expect_sum_comm, ← mul_sum, sum_walsh_mul_walsh, mul_ite, mul_zero]
+  have inner : ∀ x : I → Bool, (𝔼 y, if x = y then bitSign K (f x) * bitSign K (f y) *
       (2 : K) ^ Fintype.card I else 0) = 1 := by
     intro x
-    rw [Fintype.expect_eq_sum_div_card, sum_ite_eq, ite_eq_left (mem_univ _), sign_mul_self,
+    rw [Fintype.expect_eq_sum_div_card, sum_ite_eq, ite_eq_left (mem_univ _), bitSign_mul_self,
       one_mul, hc, div_self (by positivity)]
   simp_rw [inner]; simp
 
+omit [Fintype J] [DecidableEq J] in
 /-- **Folded tables have no constant term.** If `f (¬x) = ¬f x` for every `x`, then
 `f̂(∅) = 0`. -/
 theorem coefficient_empty_of_folded (f : (I → Bool) → Bool)
-    (fold : ∀ x, f (fun i ↦ !(x i)) = !(f x)) : coefficient K f ∅ = 0 :=
-  zero_mean f fold
+    (fold : ∀ x, f (fun i ↦ !(x i)) = !(f x)) : coefficient K f ∅ = 0 := by
+  let e : (I → Bool) ≃ (I → Bool) := ⟨fun x i ↦ !(x i), fun x i ↦ !(x i),
+    fun x ↦ by funext i; simp, fun x ↦ by funext i; simp⟩
+  have hc (x : I → Bool) : bitSign K (f (e x)) = -bitSign K (f x) := by
+    change bitSign K (f (fun i ↦ !(x i))) = _; rw [fold]; cases f x <;> simp [bitSign]
+  have ht := Fintype.expect_equiv e (fun x ↦ -bitSign K (f x)) (fun x ↦ bitSign K (f x))
+    (fun x ↦ (hc x).symm)
+  rw [expect_neg_distrib] at ht
+  simp only [coefficient_eq_expect, walsh, prod_empty, mul_one]
+  linarith
 
+omit [Fintype J] [DecidableEq J] in
 /-- **Decoding weight of a label.** For a sign table `f` on `I → Bool` and `a : I`, the weight
 `∑_{S ∋ a} f̂(S)² / |S|`: the probability of `a` when a support `S` is drawn with probability
 `f̂(S)²` and then a uniform element of `S`. -/
 noncomputable def decodeWeight (f : (I → Bool) → Bool) (a : I) : ℝ :=
   ∑ S ∈ univ.filter (fun S : Finset I => a ∈ S), coefficient ℝ f S ^ 2 / S.card
 
+omit [Fintype J] [DecidableEq J] in
 /-- **Decoding weights are nonnegative.** `0 ≤ ∑_{S ∋ a} f̂(S)² / |S|`. -/
 theorem decodeWeight_nonneg (f : (I → Bool) → Bool) (a : I) : 0 ≤ decodeWeight f a :=
   sum_nonneg fun S _ => by positivity
 
+omit [Fintype J] [DecidableEq J] in
 /-- **Total decoding weight.** `∑_a ∑_{S ∋ a} f̂(S)² / |S| = ∑_S f̂(S)² - f̂(∅)²`. -/
 theorem sum_decodeWeight (f : (I → Bool) → Bool) :
     ∑ a, decodeWeight f a = ∑ S : Finset I, coefficient ℝ f S ^ 2 - coefficient ℝ f ∅ ^ 2 := by
@@ -156,7 +207,9 @@ theorem sum_le_decode_agreement (h : I → J) (f : (I → Bool) → Bool) (g : (
       = coefficient ℝ f S ^ 2 / S.card * coefficient ℝ g T ^ 2 := by ring
     _ ≤ _ := mul_le_mul_of_nonneg_left key (by positivity)
 
-/-- **Noise decay.** For `0 < ρ ≤ 1/2` and every `s : ℕ`, `(1 - 2ρ)^(2s) · 4ρs ≤ 1`. -/
+/-- **Noise decay.** For `0 < ρ ≤ 1/2` and every `s : ℕ`, `(1 - 2ρ)^(2s) · 4ρs ≤ 1`: by
+`1 - x ≤ e^{-x}` and `y e^{-y} ≤ 1`. It plays the role of Håstad's Lemma 5.3 in the decoding
+bound. -/
 theorem noise_pow_mul_le_one (ρ : ℝ) (h0 : 0 < ρ) (h1 : ρ ≤ 1 / 2) (s : ℕ) :
     (1 - 2 * ρ) ^ (2 * s) * (4 * ρ * s) ≤ 1 := by
   have hb : (1 - 2 * ρ) ^ (2 * s) ≤ Real.exp (-(4 * ρ * s)) := by
@@ -232,4 +285,4 @@ theorem decode_agreement_ge (ρ : ℝ) (h0 : 0 < ρ) (h1 : ρ ≤ 1 / 2) (h : I 
     _ = 4 * ρ * Z := by ring
     _ ≤ _ := p2.trans hY
 
-end BooleanAnalysis.ProjectedTest
+end BooleanAnalysis.ProjectedTest.Decoding

@@ -9,7 +9,7 @@ module
 
 public import CSLibExt.Complexity.Hastad.Pipeline
 public import CSLibExt.Complexity.Hastad.LongCode.Count
-public import CSLibExt.Complexity.Hastad.LongCode.Fourier
+public import MathlibExt.Analysis.Fourier.ProjectedThreeQueryDecoding
 public import CSLibExt.Complexity.Hastad.LongCode.Labeling
 import Mathlib.Tactic
 
@@ -36,7 +36,7 @@ Approach*, Cambridge University Press 2009, §22.5, Lemma 22.17.
 
 namespace Cslib.Complexity.Hastad.LongCode
 
-open Finset BooleanAnalysis.ProjectedTest
+open Finset BooleanAnalysis.ProjectedTest BooleanAnalysis.ProjectedTest.Decoding
 open MetaMathlibExt.Complexity.KeyTheorems.ThreeXorToExactThreeCNF
 open scoped BigOperators
 
