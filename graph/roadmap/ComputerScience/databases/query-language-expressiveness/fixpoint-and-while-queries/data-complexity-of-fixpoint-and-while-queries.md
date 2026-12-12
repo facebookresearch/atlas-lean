@@ -1,0 +1,23 @@
+# The fixpoint queries are complete in PTIME and the while queries in PSPACE
+
+1. Every fixpoint query is in $\mathrm{qptime}$, and the fixpoint queries are complete with respect to ptime.
+2. Every while query is in $\mathrm{qpspace}$, and the while queries are complete with respect to pspace.
+
+## Depends on
+
+- [The fixpoint queries: inflationary while, fixpoint logic and Datalog with negation are equivalent](fixpoint-queries.md)
+- [The while queries: while, partial fixpoint logic and noninflationary Datalog are equivalent](while-queries.md)
+- [Queries and query complexity classes](queries-and-query-complexity-classes.md)
+
+## Proof depends on
+
+- [Fixpoint expresses QPTIME and while expresses QPSPACE on ordered databases](fixpoint-and-while-on-ordered-databases.md)
+
+## Expansion
+
+- The upper bounds follow from the inflationary nature of the languages defining the fixpoint queries, since the number of tuples built from the constants of an instance is polynomial in its size, and similarly for the while queries in polynomial space (Exercise 17.11, p. 460).
+- Completeness follows from the characterization on ordered databases and from the existence of problems complete for ptime and for pspace.
+
+## Sources
+
+- S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*, Addison-Wesley, 1995, page numbers of the authors' web edition <http://webdam.inria.fr/Alice/pdfs/all.pdf>, Theorem 17.3.1 and its crux, p. 437.
