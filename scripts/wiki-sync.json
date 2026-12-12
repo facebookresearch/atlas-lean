@@ -112704,6 +112704,7 @@
 "MathlibExt.Combinatorics.Coding.AsymptoticBinaryRate.codeNumber": "b69b844c0d389abd",
 "MathlibExt.Combinatorics.Coding.AsymptoticBinaryRate.codeNumber_bounds": "50c7185df834da78",
 "MathlibExt.Combinatorics.Coding.AsymptoticBinaryRate.isGreatest_codeNumber": "6136a8192b7ddea8",
+"MathlibExt.Combinatorics.Coding.ConstantWeightPacking.exists_packing": "3a376edfa04ebc03",
 "MathlibExt.Combinatorics.Coding.CycleGraphCode.CycleCode": "dd7108bba0f9a8ca",
 "MathlibExt.Combinatorics.Coding.CycleGraphCode.IsCycleCode": "010b7ee44d25b40c",
 "MathlibExt.Combinatorics.Coding.CycleGraphCode.PositiveNat": "caaf84b22376d929",
