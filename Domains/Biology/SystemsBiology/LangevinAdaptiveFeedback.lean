@@ -117,7 +117,9 @@ Sources: Lan et al., text preceding equation (4), <https://doi.org/10.1038/nphys
 the converse follows here using the positive response rate. -/
 theorem adapted_iff (p : Model) (m : ℝ) :
     p.drift (p.a₀, m) = (0, 0) ↔ p.G p.s m = p.a₀ := by
-  simp [drift, p.ωa.property.ne', sub_eq_zero, eq_comm]
+  calc
+    _ ↔ p.a₀ = p.G p.s m := by simp [drift, p.ωa.property.ne', sub_eq_zero]
+    _ ↔ _ := eq_comm
 
 /-- At any phase point the weighted cross-derivative condition
 `Δm ∂ₘFₐ = Δa ∂ₐFₘ` holds exactly when `β = 0` for the differentiable response with
@@ -134,8 +136,9 @@ theorem detailedBalance_iff (p : Model) (a m : ℝ) :
   have ha : deriv (fun y ↦ (p.drift (a, y)).1) m = -p.ωa.val * -g :=
     ((hg.const_sub a).const_mul (-p.ωa.val)).deriv
   have hm : deriv (fun y ↦ (p.drift (y, m)).2) a =
-      (-p.ωm.val * 1) * (p.β - (1 - p.β) * C * g) :=
-    ((((hasDerivAt_id a).sub_const p.a₀).const_mul (-p.ωm.val)).mul_const _).deriv
+      (-p.ωm.val * 1) * (p.β - (1 - p.β) * C * g) := by
+    change deriv (fun y : ℝ ↦ -p.ωm.val * (y - p.a₀) * (p.β - (1 - p.β) * C * g)) a = _
+    rw [deriv_mul_const_field, deriv_const_mul_field, deriv_sub_const, deriv_id'']
   have hC : C * (p.Δa.val * p.ωm.val) = p.Δm.val * p.ωa.val :=
     div_mul_cancel₀ _ (mul_pos p.Δa.property p.ωm.property).ne'
   have hpos : 0 < p.Δm.val * p.ωa.val * g + p.Δa.val * p.ωm.val :=
@@ -248,7 +251,11 @@ Sources: Derived here from Lan et al., definition following equation (6),
 <https://doi.org/10.1038/nphys2276>. -/
 theorem relativeError_eq_zero_iff {p : Model} {U : Set (ℝ × ℝ)} (q : p.StationaryDensity U)
     (h : p.a₀ ≠ 0) : q.relativeError = some 0 ↔ q.meanActivity = p.a₀ := by
-  simp [relativeError, h, sub_eq_zero, eq_div_iff h, eq_comm]
+  calc
+    _ ↔ p.a₀ = q.meanActivity := by
+      simp only [relativeError, if_neg h, Option.some.injEq, abs_eq_zero, sub_eq_zero,
+        eq_div_iff h, one_mul]
+    _ ↔ _ := eq_comm
 
 /-- The stationary energy dissipation rate in units of `k T_eff` is the integral over the phase
 region of `Jₐ²/(Δa ρ) + Jₘ²/(Δm ρ)`. The stationary profile is normalized, positive there and
@@ -284,10 +291,10 @@ Sources: Derived here from the two estimates for `β = 1` immediately preceding 
 of Lan et al., <https://doi.org/10.1038/nphys2276>. The reciprocal coefficient here refers
 to the coefficient in the exponential; no common prefactor is assumed for the printed estimates. -/
 theorem leadingOrder_energySpeedAccuracy (p : Model) {ε₀ κ : ℝ} (hε : 0 < ε₀) (hκ : 0 < κ) :
-    let σ² := p.Δa.val / p.ωa.val
+    let variance := p.Δa.val / p.ωa.val
     let εlead := ε₀ * Real.exp (-κ * p.ωm.val / p.Δm.val)
-    σ² * p.ωm.val ^ 2 / p.Δm.val =
-      σ² / κ * p.ωm.val * Real.log (ε₀ / εlead) := by
+    variance * p.ωm.val ^ 2 / p.Δm.val =
+      variance / κ * p.ωm.val * Real.log (ε₀ / εlead) := by
   dsimp only
   rw [Real.log_div hε.ne' (mul_pos hε (Real.exp_pos _)).ne',
     Real.log_mul hε.ne' (Real.exp_pos _).ne', Real.log_exp]
