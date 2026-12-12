@@ -1,6 +1,7 @@
 # Spectrum of rank-one operators
 
 - [Square of the operator $x \mapsto f(x)\,y$](smul-right-mul-self.md)
+- [Resolvent of a self-adjoint operator after a rank-one perturbation](resolvent-of-a-self-adjoint-rank-one-perturbation.md)
 - [The spectrum of $x \mapsto f(x)\,y$ lies in $\{0, f(y)\}$](not-mem-spectrum-smul-right.md)
 - [$f(y)$ is an eigenvalue of $x \mapsto f(x)\,y$](has-eigenvalue-smul-right.md)
 - [$f(y)$ lies in the spectrum of $x \mapsto f(x)\,y$](mem-spectrum-smul-right.md)
