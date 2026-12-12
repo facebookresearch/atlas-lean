@@ -14,6 +14,10 @@ import Mathlib.Tactic.Positivity
 
 /-! # Outside the sufficient scalar Newton–Schulz interval
 
+The proof of `polarNewtonSchulzScalar_outside_basin` derives both behaviors from
+the cubic formula. The explicit radical goes through `−2` to `1`; `9/5` enters the
+negative of the positive basin, where oddness transports the limit to `−1`.
+
 Source: Bernstein and Newhouse, <https://arxiv.org/pdf/2409.20325v2>, Appendix A, (36).
 -/
 
@@ -73,13 +77,10 @@ theorem polarNewtonSchulzOutsideRoot_spec :
   have hsq : (a + b) ^ 2 ≤ 3 := hs2 ▸ pow_le_pow_left₀ hx₀ h 2
   nlinarith [mul_nonneg hx₀ (sub_nonneg.mpr hsq)]
 
-/-- The sufficient cubic interval is not necessary. The explicit radical
-root maps to `−2` and then to `1`. In contrast, starting at `9/5` maps into
-the negative of the positive convergence interval and tends to `−1`.
-
-Derived here using the scalar formula, oddness, and the pinned positive limit.
-
-Source: Bernstein and Newhouse, <https://arxiv.org/pdf/2409.20325v2>, Appendix A, (36). -/
+/-- The interval $(0,\sqrt 3)$ is sufficient, not necessary, for the scalar cubic iteration
+to converge to $1$. An initial $x>\sqrt 3$ with $x^3-3x-4=0$ maps to $-2$ and then to $1$.
+In contrast, $9/5$ maps to $-27/125$ and converges to $-1$, by oddness and the positive basin.
+Both examples follow from the scalar Newton–Schulz formula. -/
 theorem polarNewtonSchulzScalar_outside_basin :
     (∃ x : ℝ, Real.sqrt 3 < x ∧ x ^ 3 - 3 * x - 4 = 0 ∧
       polarNewtonSchulzScalar x = -2 ∧ (polarNewtonSchulzScalar^[2]) x = 1) ∧

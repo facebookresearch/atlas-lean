@@ -16,6 +16,11 @@ import Mathlib.Tactic.Positivity
 
 /-! # Exact spectral errors of odd polar iterations
 
+The finite-step proof applies the spectral-error formula to the signed diagonal
+iterate, without taking absolute values of intermediate diagonal entries. The
+worst-case proof uses a scalar maximizer on `[l,u]` and rectangular coordinate
+frames with every singular value equal to that maximizer. It includes `l = u`.
+
 Source: Amsel, Persson, Musco and Gower, <https://arxiv.org/pdf/2505.16932v5>,
 (3)–(6) and Appendix E.
 -/
@@ -102,14 +107,9 @@ private lemma isGreatest_range_abs_pi {r : ℕ} (hr : 0 < r) (d : Fin r → ℝ)
   rw [← hj]
   exact hb j
 
-/-- After finitely many exact odd-polynomial steps, the spectral error on
-positive rank is the largest absolute scalar error at the original
-singular values, regardless of sign changes or zero entries on the way.
-
-Derived here by applying the spectral-error formula to the pinned iterate.
-
-Source: Amsel, Persson, Musco and Gower, <https://arxiv.org/pdf/2505.16932v5>,
-(3)–(6) and Appendix E. -/
+/-- On a positive-rank compact SVD, the spectral error after finitely many odd steps is the
+largest of the scalar errors. The diagonal iterate itself is given by
+`oddPolarPolynomialEval_iterate_factorization`, which also applies to signed diagonal data. -/
 theorem oddPolarPolynomialEval_iterate_error (q : Polynomial ℝ) (k : ℕ)
     (X : Matrix (Fin m) (Fin n) ℝ) (U : Matrix (Fin m) (Fin r) ℝ)
     (V : Matrix (Fin n) (Fin r) ℝ) (s : Fin r → ℝ) (hU : Uᵀ * U = 1) (hV : Vᵀ * V = 1)
@@ -137,13 +137,13 @@ private lemma transpose_mul_coordinateFrame {r m : ℕ} (h : r ≤ m) :
     simp [coordinateFrame, Matrix.one_apply, ha]
   · simp
 
-/-- The worst spectral error over full thin SVDs with singular values in
-`[l,u]` equals the maximum scalar error over that interval. Both extrema
-are attained, including when `l = u`. The matrix witness is rectangular
-and has every singular value equal to a scalar maximizer.
-
-Source: Amsel, Persson, Musco and Gower, <https://arxiv.org/pdf/2505.16932v5>,
-(5)–(6) and Appendix E. -/
+/-- Let $m,n\ge 1$ be integers and $0<l\le u$. Among real $m\times n$ matrices whose full
+list of $\min(m,n)$ singular values lies in $[l,u]$, the largest spectral-norm distance
+between the canonical polar factor and the odd action $p(X)=Xq(X^{\mathsf T}X)$ is
+$\max_{x\in[l,u]}|1-xq(x^2)|$, and both maxima are attained. See *The Polar Express*,
+arXiv:2505.16932v5, equations (3)–(6) and Appendix E, for the worst-case reduction. A
+rectangular diagonal matrix with every singular value equal to a scalar maximizer attains the
+matrix maximum. -/
 theorem oddPolarPolynomialEval_worst_case (q : Polynomial ℝ)
     (hm : 0 < m) (hn : 0 < n) {l u : ℝ} (hl : 0 < l) (hlu : l ≤ u) :
     let admissible : Set (Matrix (Fin m) (Fin n) ℝ) := {X |

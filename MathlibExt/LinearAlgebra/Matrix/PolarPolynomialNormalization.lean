@@ -15,6 +15,9 @@ import Mathlib.Tactic.Positivity
 
 /-! # Frobenius normalization of the cubic polar iteration
 
+The proof of `polarNewtonSchulz_normalized` derives the normalized limit from the
+Frobenius norm identity, positive rescaling, and cubic convergence on $(0,\sqrt 3)$.
+
 Source: Amsel, Persson, Musco and Gower, <https://arxiv.org/pdf/2505.16932v5>, (2);
 Bernstein and Newhouse, <https://arxiv.org/pdf/2409.20325v2>, Appendix A, (36).
 -/
@@ -50,14 +53,11 @@ theorem frobenius_sq_of_orthonormal_factors
   rw [hgram, trace_mul_comm (V * diagonal _), ← Matrix.mul_assoc, hV,
     Matrix.one_mul, trace_diagonal]
 
-/-- Dividing a nonzero matrix by its Frobenius norm places all positive
-entries of its compact SVD in `(0,1]`, preserves its canonical polar
-factor, and makes the cubic Newton–Schulz iteration tend to that factor.
-
-Derived here by using the Frobenius identity and the pinned cubic limit.
-
-Source: Amsel, Persson, Musco and Gower, <https://arxiv.org/pdf/2505.16932v5>, (2);
-Bernstein and Newhouse, <https://arxiv.org/pdf/2409.20325v2>, Appendix A, (36). -/
+/-- Dividing a nonzero matrix by its Frobenius norm puts every positive singular value in
+$(0,1]$ and preserves its canonical polar factor. The cubic Newton–Schulz iteration started
+from this normalized matrix converges to the original canonical factor. This follows from
+the singular-value reduction in *The Polar Express*, arXiv:2505.16932v5, §2, together with
+the Frobenius bound on each singular value. -/
 theorem polarNewtonSchulz_normalized (G : Matrix (Fin m) (Fin n) ℝ) (hG₀ : G ≠ 0)
     (U : Matrix (Fin m) (Fin r) ℝ) (V : Matrix (Fin n) (Fin r) ℝ) (s : Fin r → ℝ)
     (hU : Uᵀ * U = 1) (hV : Vᵀ * V = 1) (hG : G = U * diagonal s * Vᵀ)
