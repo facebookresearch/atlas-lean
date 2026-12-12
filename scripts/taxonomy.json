@@ -28907,6 +28907,7 @@
   "WantedExt/GameTheory/CohesiveGroupWanted": {"to": "GameTheory/social-choice", "title": "Proportional representation and metric distortion"},
   "MathlibExt/GameTheory/Matching/ReserveSystems": {"to": "GameTheory/matching-markets", "title": "Many-to-one matching"},
   "WantedExt/GameTheory/DynamicPivotWanted": {"to": "GameTheory/mechanism-design", "title": "Online Mechanism Design"},
+  "WantedExt/GameTheory/DynamicStabilityWanted": {"to": "GameTheory/matching-markets", "title": "Dynamic matching markets"},
   "WantedExt/GameTheory/EuclidGameCalkinWilfWanted": {"to": "GameTheory/combinatorial-games", "title": "Game of Euclid"},
   "WantedExt/GameTheory/ExactSlowNimRemotenessWanted": {"to": "GameTheory/combinatorial-games", "title": "Slow Nim"},
   "WantedExt/GameTheory/ExtensiveFormGameWanted": {"to": "GameTheory/noncooperative-games", "title": "Von Neumann's minimax theorem"},

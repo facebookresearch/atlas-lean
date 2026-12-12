@@ -118329,6 +118329,7 @@
 "MathlibExt.GameTheory.DynamicPivotWanted.periodLaw": "07607bba093be519",
 "MathlibExt.GameTheory.DynamicPivotWanted.pivotPayment": "b621c92f8ca40e72",
 "MathlibExt.GameTheory.DynamicPivotWanted.reportingPolicy": "d2f035245c48b240",
+"MathlibExt.GameTheory.DynamicStabilityWanted.dynamicStability": "d4d9b374b60f40b1",
 "MathlibExt.GameTheory.EmpiricalDeviations.condGain": "dda3330ae6356882",
 "MathlibExt.GameTheory.EmpiricalDeviations.cumulativeLoss_inducedLoss": "4c0a595370b72273",
 "MathlibExt.GameTheory.EmpiricalDeviations.diracPlay": "6c0baa157a3fc189",
