@@ -19,4 +19,4 @@ Conversely, every radius larger than $1/\|R\|$ contains a rank-one perturbation 
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, 2nd ed.](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=100), AMS Graduate Studies in Mathematics 157 (2014), §2.4. Stability under a bounded perturbation is posed as an exercise in Problem 2.18, printed p. 88. The strict norm condition above corrects the second bullet; the identity example tests equality. For the size of the smallest stretch compare §0.5, Problem 0.31, p. 30.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, 2nd ed.](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=100), AMS Graduate Studies in Mathematics 157 (2014), §2.4. Stability under a bounded perturbation is posed as an exercise in Problem 2.18, printed p. 88. The proof here does not require separability and obtains the sharp radius by constructing rank-one perturbations. For the size of the smallest stretch compare §0.5, Problem 0.31, p. 30.
