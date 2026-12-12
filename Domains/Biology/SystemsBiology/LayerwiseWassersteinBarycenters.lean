@@ -53,7 +53,7 @@ atomless depth marginal admits horizontal probability layers after CDF rescaling
 joint law is the composition-product of uniform Lebesgue levels and a Markov kernel.
 
 Sources: Kim, Pass and Schneider, *Optimal transport and barycenters for dendritic measures*,
-Definitions 2.1–2.2, https://doi.org/10.2140/paa.2020.2.581; the atomless version is derived here. -/
+Definitions 2.1–2.2, https://doi.org/10.2140/paa.2020.2.581. The atomless version is derived here. -/
 theorem exists_horizontalLayers {X : Type*} [MeasurableSpace X] [StandardBorelSpace X]
     [Nonempty X] (μ : ProbabilityMeasure (ℝ × X)) [NullSingletonClass (μ : Measure (ℝ × X)).fst] :
     ∃ κ : Kernel ℝ X, IsMarkovKernel κ ∧
