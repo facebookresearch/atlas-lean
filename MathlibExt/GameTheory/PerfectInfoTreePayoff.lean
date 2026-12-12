@@ -13,7 +13,11 @@ import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
 
 /-! # Expected payoffs in the singleton-information embedding
 
-Source: von Stengel, <https://doi.org/10.1017/CBO9780511800481.005>, §3.7.
+The general n-player construction and proofs here are derived from the
+pinned Lean definitions and lemmas. The chapter headings give background.
+
+Source: von Stengel, <https://doi.org/10.1017/CBO9780511800481.005>.
+Background: §3.7, ‘Extensive Games and Their Strategic Form’.
 -/
 
 @[expose] public section
@@ -31,7 +35,8 @@ nodes and selecting the planned action at every decision node.
 
 Derived here as a recursive form of the expected payoff over leaves.
 
-Source: von Stengel, <https://doi.org/10.1017/CBO9780511800481.005>, §3.7. -/
+Source: von Stengel, <https://doi.org/10.1017/CBO9780511800481.005>.
+Background: §3.7, ‘Extensive Games and Their Strategic Form’. -/
 noncomputable def pureValue (σ : ∀ i, PureStrategy A i) (p : ι) :
     ExtensiveFormGame ι I A → ℝ
   | .terminal v => v p
@@ -43,7 +48,8 @@ payoff. In particular a chance draw is averaged, not assigned to a player.
 
 Derived here by splitting the leaf sum by its first branch.
 
-Source: von Stengel, <https://doi.org/10.1017/CBO9780511800481.005>, §3.7. -/
+Source: von Stengel, <https://doi.org/10.1017/CBO9780511800481.005>.
+Background: §3.7, ‘Extensive Games and Their Strategic Form’. -/
 theorem pureValue_eq_strategicPayoff [∀ i h, Fintype (A i h)] [∀ i h, Nonempty (A i h)]
     (t : ExtensiveFormGame ι I A) (σ : ∀ i, PureStrategy A i) (p : ι) :
     pureValue σ p t = t.toStrategicGame.payoff p σ := by
@@ -108,7 +114,8 @@ the expected payoff.
 
 Derived here using the recursive evaluator, independently of any recall axiom.
 
-Source: von Stengel, <https://doi.org/10.1017/CBO9780511800481.005>, §3.7. -/
+Source: von Stengel, <https://doi.org/10.1017/CBO9780511800481.005>.
+Background: §3.7, ‘Extensive Games and Their Strategic Form’. -/
 theorem pureValue_relabel {J : ι → Type v'} {B : ∀ i, J i → Type w} (f : ∀ i, I i → J i)
     (t : ExtensiveFormGame ι I (fun i h => B i (f i h))) (σ : ∀ i, PureStrategy B i) (p : ι) :
     pureValue σ p (t.relabel f) = pureValue (fun i h => σ i (f i h)) p t := by
@@ -128,7 +135,8 @@ variable {ι : Type u}
 /-- The singleton-information embedding preserves the tree payoff at every
 pure profile, with its original expectation over chance moves.
 
-Source: von Stengel, <https://doi.org/10.1017/CBO9780511800481.005>, §3.7. -/
+Source: von Stengel, <https://doi.org/10.1017/CBO9780511800481.005>.
+Background: §3.7, ‘Extensive Games and Their Strategic Form’. -/
 theorem payoff_toOwnedExtensive (t : PerfectInfoChanceGame ι) (σ : ∀ i, t.Strategy i) (p : ι) :
     t.toOwnedExtensive.toStrategicGame.payoff p (fun i => t.ownedStrategyEquiv i (σ i)) =
       t.strategicForm.payoff p σ := by

@@ -16,7 +16,12 @@ public import MathlibExt.GameTheory.MixedNashExistence
 Pure and independently mixed strategic forms have the same payoffs before
 and after the information-set embedding.
 
-Source: von Stengel, <https://doi.org/10.1017/CBO9780511800481.005>, §§3.2, 3.7.
+The general n-player construction and proofs here are derived from the
+pinned Lean definitions and lemmas. The chapter headings give background.
+
+Source: von Stengel, <https://doi.org/10.1017/CBO9780511800481.005>.
+Background: §3.2, ‘Bimatrix Games and the Best Response Condition’, and
+§3.7, ‘Extensive Games and Their Strategic Form’.
 -/
 
 @[expose] public section
@@ -44,7 +49,8 @@ and reflect pure Nash equilibrium.
 
 Derived here by transporting every unilateral deviation in both directions.
 
-Source: von Stengel, <https://doi.org/10.1017/CBO9780511800481.005>, §3.2. -/
+Source: von Stengel, <https://doi.org/10.1017/CBO9780511800481.005>.
+Background: §3.2, ‘Bimatrix Games and the Best Response Condition’. -/
 theorem isNash_iff_piCongrRight [DecidableEq ι] (G : StrategicGame ι A) (H : StrategicGame ι B)
     (e : ∀ i, A i ≃ B i) (hpay : ∀ i s, H.payoff i (Equiv.piCongrRight e s) = G.payoff i s)
     (s : ∀ i, A i) : G.IsNash s ↔ H.IsNash (Equiv.piCongrRight e s) := by
@@ -64,7 +70,8 @@ support along a bijection. Its inverse uses the inverse bijection.
 
 Derived here for the finite-game mixed strategic form.
 
-Source: von Stengel, <https://doi.org/10.1017/CBO9780511800481.005>, §3.2. -/
+Source: von Stengel, <https://doi.org/10.1017/CBO9780511800481.005>.
+Background: §3.2, ‘Bimatrix Games and the Best Response Condition’. -/
 noncomputable def mixedStrategyCongr {X : Type v} {Y : Type w} (e : X ≃ Y) :
     StdSimplex ℝ X ≃ StdSimplex ℝ Y where
   toFun s := s.map e
@@ -82,7 +89,8 @@ noncomputable def mixedStrategyCongr {X : Type v} {Y : Type w} (e : X ≃ Y) :
 
 Derived here from the pushforward of the simplex weights.
 
-Source: von Stengel, <https://doi.org/10.1017/CBO9780511800481.005>, §3.2. -/
+Source: von Stengel, <https://doi.org/10.1017/CBO9780511800481.005>.
+Background: §3.2, ‘Bimatrix Games and the Best Response Condition’. -/
 theorem mixedStrategyCongr_weights {X : Type v} {Y : Type w} (e : X ≃ Y)
     (s : StdSimplex ℝ X) (x : X) : (mixedStrategyCongr e s).weights (e x) = s.weights x := by
   change s.weights.mapDomain e (e x) = s.weights x
@@ -93,7 +101,8 @@ mixed payoffs, by reindexing the sum over all pure profiles.
 
 Derived here from equality of the probability of each corresponding pure profile.
 
-Source: von Stengel, <https://doi.org/10.1017/CBO9780511800481.005>, §3.2. -/
+Source: von Stengel, <https://doi.org/10.1017/CBO9780511800481.005>.
+Background: §3.2, ‘Bimatrix Games and the Best Response Condition’. -/
 theorem expectedPayoff_piCongrRight [Fintype ι] [DecidableEq ι] [∀ i, Fintype (A i)]
     [∀ i, Fintype (B i)] (G : StrategicGame ι A) (H : StrategicGame ι B) (e : ∀ i, A i ≃ B i)
     (hpay : ∀ i s, H.payoff i (Equiv.piCongrRight e s) = G.payoff i s)
@@ -114,7 +123,8 @@ theorem expectedPayoff_piCongrRight [Fintype ι] [DecidableEq ι] [∀ i, Fintyp
 
 Derived here by transporting the mixed unilateral deviations using the simplex equivalences.
 
-Source: von Stengel, <https://doi.org/10.1017/CBO9780511800481.005>, §3.2. -/
+Source: von Stengel, <https://doi.org/10.1017/CBO9780511800481.005>.
+Background: §3.2, ‘Bimatrix Games and the Best Response Condition’. -/
 theorem isMixedNash_iff_piCongrRight [Fintype ι] [DecidableEq ι] [∀ i, Fintype (A i)]
     [∀ i, Fintype (B i)] (G : StrategicGame ι A) (H : StrategicGame ι B) (e : ∀ i, A i ≃ B i)
     (hpay : ∀ i s, H.payoff i (Equiv.piCongrRight e s) = G.payoff i s)
@@ -147,7 +157,9 @@ variable {ι : Type u}
 
 /-- Pure Nash equilibria correspond in both directions under the owned-plan equivalence.
 
-Source: von Stengel, <https://doi.org/10.1017/CBO9780511800481.005>, §§3.2, 3.7. -/
+Source: von Stengel, <https://doi.org/10.1017/CBO9780511800481.005>.
+Background: §3.2, ‘Bimatrix Games and the Best Response Condition’, and
+§3.7, ‘Extensive Games and Their Strategic Form’. -/
 theorem isNash_toOwnedExtensive_iff [DecidableEq ι] (t : PerfectInfoChanceGame ι)
     (s : ∀ i, t.Strategy i) :
     t.toOwnedExtensive.toStrategicGame.IsNash (fun i => t.ownedStrategyEquiv i (s i)) ↔
@@ -158,7 +170,9 @@ theorem isNash_toOwnedExtensive_iff [DecidableEq ι] (t : PerfectInfoChanceGame 
 /-- Mixed Nash equilibria correspond in both directions by relabelling each
 player's distribution over complete pure strategies.
 
-Source: von Stengel, <https://doi.org/10.1017/CBO9780511800481.005>, §§3.2, 3.7. -/
+Source: von Stengel, <https://doi.org/10.1017/CBO9780511800481.005>.
+Background: §3.2, ‘Bimatrix Games and the Best Response Condition’, and
+§3.7, ‘Extensive Games and Their Strategic Form’. -/
 theorem isMixedNash_toOwnedExtensive_iff [Fintype ι] [DecidableEq ι]
     (t : PerfectInfoChanceGame ι) (s : ∀ i, StdSimplex ℝ (t.Strategy i)) :
     MixedNashExistence.IsMixedNash t.toOwnedExtensive.toStrategicGame.payoff
@@ -170,7 +184,8 @@ theorem isMixedNash_toOwnedExtensive_iff [Fintype ι] [DecidableEq ι]
 /-- Any backward-induction profile gives a pure Nash equilibrium in the
 embedded strategic form, including games with chance nodes.
 
-Source: von Stengel, <https://doi.org/10.1017/CBO9780511800481.005>, §3.7. -/
+Source: von Stengel, <https://doi.org/10.1017/CBO9780511800481.005>.
+Background: §3.8, ‘Subgame Perfect Equilibria’. -/
 theorem isNash_toOwnedExtensive_of_backwardInduction [Finite ι] [DecidableEq ι]
     (t : PerfectInfoChanceGame ι) {s : ∀ i, t.Strategy i} (hs : t.IsBackwardInduction s) :
     t.toOwnedExtensive.toStrategicGame.IsNash (fun i => t.ownedStrategyEquiv i (s i)) := by
@@ -182,7 +197,8 @@ embedding by the existing inclusion into trees with chance.
 
 Derived here by composing the two pure-strategy equivalences.
 
-Source: von Stengel, <https://doi.org/10.1017/CBO9780511800481.005>, §3.7. -/
+Source: von Stengel, <https://doi.org/10.1017/CBO9780511800481.005>.
+Background: §3.7, ‘Extensive Games and Their Strategic Form’. -/
 def deterministicOwnedStrategyEquiv [DecidableEq ι] (t : PerfectInfoGame ι) (i : ι) :
     PerfectInfoGame.Strategy.{u, 0} t i ≃
       ExtensiveFormGame.PureStrategy (ofPerfectInfoGame t).OwnedAct i :=
@@ -193,7 +209,8 @@ bijection preserves the original induced normal form's payoff.
 
 Derived here by composing the chance-tree payoff identity with the pinned deterministic bridge.
 
-Source: von Stengel, <https://doi.org/10.1017/CBO9780511800481.005>, §3.7. -/
+Source: von Stengel, <https://doi.org/10.1017/CBO9780511800481.005>.
+Background: §3.7, ‘Extensive Games and Their Strategic Form’. -/
 theorem deterministicPayoff_toOwnedExtensive [DecidableEq ι] (t : PerfectInfoGame ι)
     (s : ∀ i, PerfectInfoGame.Strategy.{u, 0} t i) (p : ι) :
     (ofPerfectInfoGame t).toOwnedExtensive.toStrategicGame.payoff p
@@ -209,7 +226,8 @@ theorem deterministicPayoff_toOwnedExtensive [DecidableEq ι] (t : PerfectInfoGa
 /-- The embedded pure profile of a deterministic backward-induction tree
 profile is a Nash equilibrium of its extensive form's strategic game.
 
-Source: von Stengel, <https://doi.org/10.1017/CBO9780511800481.005>, §3.8, Algorithm 3.9. -/
+Source: von Stengel, <https://doi.org/10.1017/CBO9780511800481.005>.
+Background: §3.8, ‘Subgame Perfect Equilibria’. -/
 theorem isNash_toOwnedExtensive_of_deterministic_backwardInduction [Finite ι] [DecidableEq ι]
     {t : PerfectInfoGame ι} (s : t.Profile) (hs : s.IsBackwardInduction) :
     (ofPerfectInfoGame t).toOwnedExtensive.toStrategicGame.IsNash

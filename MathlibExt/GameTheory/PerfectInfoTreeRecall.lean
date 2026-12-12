@@ -13,7 +13,11 @@ public import MathlibExt.GameTheory.ExtensiveFormGame.Kuhn
 
 /-! # Perfect recall of the singleton-information embedding
 
-Source: von Stengel, <https://doi.org/10.1017/CBO9780511800481.005>, §3.7.
+The general n-player construction and proofs here are derived from the
+pinned Lean definitions and lemmas. The chapter headings give background.
+
+Source: von Stengel, <https://doi.org/10.1017/CBO9780511800481.005>.
+Background: §3.7, ‘Extensive Games and Their Strategic Form’.
 -/
 
 @[expose] public section
@@ -44,7 +48,8 @@ occurrence: different branches and the root have different labels.
 
 Derived here using injectivity inside a child and the recorded branch at the parent.
 
-Source: von Stengel, <https://doi.org/10.1017/CBO9780511800481.005>, §3.7. -/
+Source: von Stengel, <https://doi.org/10.1017/CBO9780511800481.005>.
+Background: §3.7, ‘Extensive Games and Their Strategic Form’. -/
 theorem isPerfectInformation_toOwnedExtensive (t : PerfectInfoChanceGame ι) :
     t.toOwnedExtensive.IsPerfectInformation := by
   induction t with
@@ -123,7 +128,8 @@ actual decision occurrence, even if the node has zero probability of play.
 
 Derived here by following its recorded branch and retaining singleton uniqueness.
 
-Source: von Stengel, <https://doi.org/10.1017/CBO9780511800481.005>, §3.7. -/
+Source: von Stengel, <https://doi.org/10.1017/CBO9780511800481.005>.
+Background: §3.7, ‘Extensive Games and Their Strategic Form’. -/
 theorem existsUnique_ownedOccurrence (t : PerfectInfoChanceGame ι) (i : ι) (h : t.OwnedInfo i) :
     ∃! o : t.toOwnedExtensive.Occurrence,
       (t.toOwnedExtensive.subtreeAt o).rootLabel = some ⟨i, h⟩ := by
@@ -166,7 +172,8 @@ theorem existsUnique_ownedOccurrence (t : PerfectInfoChanceGame ι) (i : ι) (h 
 /-- The embedding has perfect recall for every player because two histories
 entering the same information cell are the very same occurrence.
 
-Source: von Stengel, <https://doi.org/10.1017/CBO9780511800481.005>, §3.7. -/
+Source: von Stengel, <https://doi.org/10.1017/CBO9780511800481.005>.
+Background: §3.7, ‘Extensive Games and Their Strategic Form’. -/
 theorem perfectRecall_toOwnedExtensive [DecidableEq ι] (t : PerfectInfoChanceGame ι) (i : ι) :
     t.toOwnedExtensive.PerfectRecall i := by
   apply perfectRecall_iff_ownPast_eq.mpr
@@ -177,7 +184,8 @@ theorem perfectRecall_toOwnedExtensive [DecidableEq ι] (t : PerfectInfoChanceGa
 applies to every player in either direction, against every pure profile
 of the other players, with equality of terminal-history distributions.
 
-Source: von Stengel, <https://doi.org/10.1017/CBO9780511800481.005>, §3.7. -/
+Source: von Stengel, <https://doi.org/10.1017/CBO9780511800481.005>.
+Background: §3.7, ‘Extensive Games and Their Strategic Form’. -/
 theorem kuhn_toOwnedExtensive [Fintype ι] [DecidableEq ι] (t : PerfectInfoChanceGame ι) (i : ι) :
     (∀ μ : MixedStrategy t.OwnedAct i, ∃ β : BehaviorStrategy t.OwnedAct i,
       ∀ π : ∀ j, PureStrategy t.OwnedAct j,

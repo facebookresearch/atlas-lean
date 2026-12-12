@@ -18,7 +18,11 @@ Each label denotes a decision occurrence of its own player. There are no
 choices at another player's nodes, chance nodes, or leaves. In particular,
 the full pure plan includes genuine off-path decisions without padding.
 
-Source: von Stengel, <https://doi.org/10.1017/CBO9780511800481.005>, §3.7.
+The general n-player construction and proofs here are derived from the
+pinned Lean definitions and lemmas. The chapter headings give background.
+
+Source: von Stengel, <https://doi.org/10.1017/CBO9780511800481.005>.
+Background: §3.7, ‘Extensive Games and Their Strategic Form’.
 -/
 
 @[expose] public section
@@ -36,7 +40,8 @@ whole path to its node, including actions outside that player's control.
 
 Derived here by indexing each branch and including the root only for its owner.
 
-Source: von Stengel, <https://doi.org/10.1017/CBO9780511800481.005>, §3.7. -/
+Source: von Stengel, <https://doi.org/10.1017/CBO9780511800481.005>.
+Background: §3.7, ‘Extensive Games and Their Strategic Form’. -/
 def OwnedInfo : PerfectInfoChanceGame ι → ι → Type
   | .leaf _, _ => Empty
   | .node j child, i => PLift (i = j) ⊕ (Σ a, OwnedInfo (child a) i)
@@ -44,7 +49,8 @@ def OwnedInfo : PerfectInfoChanceGame ι → ι → Type
 
 /-- Legal actions at an owned occurrence, with the original branching arity.
 
-Source: von Stengel, <https://doi.org/10.1017/CBO9780511800481.005>, §3.7. -/
+Source: von Stengel, <https://doi.org/10.1017/CBO9780511800481.005>.
+Background: §3.7, ‘Extensive Games and Their Strategic Form’. -/
 def OwnedAct : (t : PerfectInfoChanceGame ι) → (i : ι) → t.OwnedInfo i → Type
   | .leaf _, _, h => nomatch h
   | .node _ (n := n) _, _, .inl _ => Fin (n + 1)
@@ -55,7 +61,8 @@ def OwnedAct : (t : PerfectInfoChanceGame ι) → (i : ι) → t.OwnedInfo i →
 
 Derived here by structural induction over the finite branches.
 
-Source: von Stengel, <https://doi.org/10.1017/CBO9780511800481.005>, §3.7. -/
+Source: von Stengel, <https://doi.org/10.1017/CBO9780511800481.005>.
+Background: §3.7, ‘Extensive Games and Their Strategic Form’. -/
 instance (t : PerfectInfoChanceGame ι) (i : ι) : Finite (t.OwnedInfo i) := by
   induction t with
   | leaf _ => exact inferInstanceAs (Finite Empty)
@@ -70,13 +77,15 @@ instance (t : PerfectInfoChanceGame ι) (i : ι) : Finite (t.OwnedInfo i) := by
 
 Derived here from their finiteness; the enumeration is not part of the embedding.
 
-Source: von Stengel, <https://doi.org/10.1017/CBO9780511800481.005>, §3.7. -/
+Source: von Stengel, <https://doi.org/10.1017/CBO9780511800481.005>.
+Background: §3.7, ‘Extensive Games and Their Strategic Form’. -/
 noncomputable instance (t : PerfectInfoChanceGame ι) (i : ι) : Fintype (t.OwnedInfo i) :=
   Fintype.ofFinite _
 
 /-- The legal action type at an owned occurrence is finite and nonempty.
 
-Source: von Stengel, <https://doi.org/10.1017/CBO9780511800481.005>, §3.7. -/
+Source: von Stengel, <https://doi.org/10.1017/CBO9780511800481.005>.
+Background: §3.7, ‘Extensive Games and Their Strategic Form’. -/
 @[instance_reducible]
 def ownedActFintype : (t : PerfectInfoChanceGame ι) → (i : ι) →
     (h : t.OwnedInfo i) → Fintype (t.OwnedAct i h)
@@ -89,7 +98,8 @@ attribute [instance] ownedActFintype
 
 /-- Every owned occurrence has an available action.
 
-Source: von Stengel, <https://doi.org/10.1017/CBO9780511800481.005>, §3.7. -/
+Source: von Stengel, <https://doi.org/10.1017/CBO9780511800481.005>.
+Background: §3.7, ‘Extensive Games and Their Strategic Form’. -/
 instance (t : PerfectInfoChanceGame ι) (i : ι) (h : t.OwnedInfo i) : Nonempty (t.OwnedAct i h) := by
   induction t with
   | leaf _ => exact nomatch h
@@ -107,7 +117,8 @@ at a chance node or a leaf.
 
 Derived here by prefixing the labels of the children with their branch.
 
-Source: von Stengel, <https://doi.org/10.1017/CBO9780511800481.005>, §3.7. -/
+Source: von Stengel, <https://doi.org/10.1017/CBO9780511800481.005>.
+Background: §3.7, ‘Extensive Games and Their Strategic Form’. -/
 def toOwnedExtensive : (t : PerfectInfoChanceGame ι) → ExtensiveFormGame ι t.OwnedInfo t.OwnedAct
   | .leaf v => .terminal v
   | .node j child => .decision j (.inl ⟨rfl⟩) fun a =>
@@ -119,7 +130,8 @@ def toOwnedExtensive : (t : PerfectInfoChanceGame ι) → ExtensiveFormGame ι t
 
 /-- Read a player's tree strategy as a plan on all their owned occurrences.
 
-Source: von Stengel, <https://doi.org/10.1017/CBO9780511800481.005>, §3.7. -/
+Source: von Stengel, <https://doi.org/10.1017/CBO9780511800481.005>.
+Background: §3.7, ‘Extensive Games and Their Strategic Form’. -/
 def toOwnedPlan : (t : PerfectInfoChanceGame ι) → (i : ι) → t.Strategy i → PureStrategy t.OwnedAct i
   | .leaf _, _, _, h => nomatch h
   | .node _ _, _, s, .inl h => s.1 h.down
@@ -128,7 +140,8 @@ def toOwnedPlan : (t : PerfectInfoChanceGame ι) → (i : ι) → t.Strategy i �
 
 /-- Read an extensive-form plan back as the original tree strategy.
 
-Source: von Stengel, <https://doi.org/10.1017/CBO9780511800481.005>, §3.7. -/
+Source: von Stengel, <https://doi.org/10.1017/CBO9780511800481.005>.
+Background: §3.7, ‘Extensive Games and Their Strategic Form’. -/
 def ofOwnedPlan : (t : PerfectInfoChanceGame ι) → (i : ι) → PureStrategy t.OwnedAct i → t.Strategy i
   | .leaf _, _, _ => ()
   | .node _ child, i, s =>
@@ -138,7 +151,8 @@ def ofOwnedPlan : (t : PerfectInfoChanceGame ι) → (i : ι) → PureStrategy t
 /-- Pure strategies and full plans are canonically equivalent, including at
 unreached nodes. Neither direction duplicates other players' choices.
 
-Source: von Stengel, <https://doi.org/10.1017/CBO9780511800481.005>, §3.7. -/
+Source: von Stengel, <https://doi.org/10.1017/CBO9780511800481.005>.
+Background: §3.7, ‘Extensive Games and Their Strategic Form’. -/
 def ownedStrategyEquiv (t : PerfectInfoChanceGame ι) (i : ι) :
     t.Strategy i ≃ PureStrategy t.OwnedAct i where
   toFun := t.toOwnedPlan i
@@ -176,7 +190,8 @@ its canonical bijection to plans. This enumeration adds no extra choices.
 
 Derived here by transporting the existing finite strategy enumeration.
 
-Source: von Stengel, <https://doi.org/10.1017/CBO9780511800481.005>, §3.7. -/
+Source: von Stengel, <https://doi.org/10.1017/CBO9780511800481.005>.
+Background: §3.7, ‘Extensive Games and Their Strategic Form’. -/
 noncomputable instance (t : PerfectInfoChanceGame ι) (i : ι) :
     Fintype (PureStrategy t.OwnedAct i) := Fintype.ofEquiv (t.Strategy i) (t.ownedStrategyEquiv i)
 

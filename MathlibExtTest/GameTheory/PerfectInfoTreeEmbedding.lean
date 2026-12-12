@@ -9,6 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.GameTheory.PerfectInfoTreeEquilibrium
+import MathlibExt.GameTheory.MixedNashSupport
+import MathlibExt.GameTheory.MixedPayoffComputations
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
@@ -124,5 +126,69 @@ example :
         (tree.ownedStrategyEquiv 0 (profile 1 0 0)) = 3 / 4 := by
   rw [StrategicGame.mixedStrategyCongr_weights, StrategicGame.mixedStrategyCongr_weights]
   simp [mixed, StdSimplex.duple, root_choices_ne, root_choices_ne.symm]
+
+private noncomputable def pointProfile (i : Fin 3) : StdSimplex ℝ (tree.Strategy i) :=
+  StdSimplex.single (profile 0 0 i)
+
+private noncomputable def mixedProfile : ∀ i, StdSimplex ℝ (tree.Strategy i) :=
+  Function.update pointProfile 0 mixed
+
+private theorem payoff_point_deviation (a : tree.Strategy 0) :
+    MixedNashExistence.expectedPayoff tree.strategicForm.payoff
+        (Function.update pointProfile 0 (StdSimplex.single a)) 0 =
+      tree.strategicForm.payoff 0 (Function.update (profile 0 0) 0 a) := by
+  have he : Function.update pointProfile 0 (StdSimplex.single a) =
+      (fun i => StdSimplex.single ((Function.update (profile 0 0) 0 a) i)) := by
+    funext i
+    by_cases hi : i = 0
+    · subst i
+      simp
+    · simp [Function.update_of_ne hi, pointProfile]
+  rw [he, MixedNashExistence.expectedPayoff_single]
+
+private theorem mixed_payoff :
+    MixedNashExistence.expectedPayoff tree.strategicForm.payoff mixedProfile 0 = -1 / 4 := by
+  classical
+  have h₀ : tree.strategicForm.payoff 0 (Function.update (profile 0 0) 0 (profile 0 0 0)) = 5 := by
+    rw [Function.update_eq_self]
+    exact chance_payoff
+  have h₁ : tree.strategicForm.payoff 0 (Function.update (profile 0 0) 0 (profile 1 0 0)) = -2 := by
+    rfl
+  rw [mixedProfile, MixedNashExistence.expectedPayoff_update_eq_sum_update_single]
+  simp only [mixed, StdSimplex.duple, Finsupp.add_apply, add_mul, Finset.sum_add_distrib,
+    Finsupp.single_apply, ite_mul, zero_mul, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
+  rw [payoff_point_deviation, payoff_point_deviation, h₀, h₁]
+  norm_num
+
+private noncomputable def embeddedMixedProfile (i : Fin 3) :
+    StdSimplex ℝ (ExtensiveFormGame.PureStrategy tree.OwnedAct i) :=
+  StrategicGame.mixedStrategyCongr (tree.ownedStrategyEquiv i) (mixedProfile i)
+
+-- Chance contributes 5 and the off-path player's fixed action would give
+-- -2 on the other branch. Swapping the root weights changes the expectation.
+example : MixedNashExistence.expectedPayoff tree.strategicForm.payoff mixedProfile 0 = -1 / 4 ∧
+    MixedNashExistence.expectedPayoff tree.toOwnedExtensive.toStrategicGame.payoff
+      embeddedMixedProfile 0 = -1 / 4 := by
+  refine ⟨mixed_payoff, ?_⟩
+  exact (StrategicGame.expectedPayoff_piCongrRight tree.strategicForm
+    tree.toOwnedExtensive.toStrategicGame tree.ownedStrategyEquiv
+    (fun i s => tree.payoff_toOwnedExtensive s i) mixedProfile 0).trans mixed_payoff
+
+-- The chance-branch deviation yields 5, so the same mixed profile is not
+-- Nash in either form. This uses the mixed-Nash correspondence itself.
+example : ¬ MixedNashExistence.IsMixedNash tree.strategicForm.payoff mixedProfile ∧
+    ¬ MixedNashExistence.IsMixedNash tree.toOwnedExtensive.toStrategicGame.payoff
+      embeddedMixedProfile := by
+  have hn : ¬ MixedNashExistence.IsMixedNash tree.strategicForm.payoff mixedProfile := by
+    intro h
+    have hd := h 0 (StdSimplex.single (profile 0 0 0))
+    rw [mixedProfile, Function.update_idem, payoff_point_deviation, Function.update_eq_self] at hd
+    change tree.outcome (profile 0 0) 0 ≤ _ at hd
+    rw [chance_payoff] at hd
+    have he : MixedNashExistence.expectedPayoff tree.strategicForm.payoff
+        (Function.update pointProfile 0 mixed) 0 = -1 / 4 := mixed_payoff
+    rw [he] at hd
+    norm_num at hd
+  exact ⟨hn, fun h => hn ((tree.isMixedNash_toOwnedExtensive_iff mixedProfile).mp h)⟩
 
 end MathlibExtTest.GameTheory.PerfectInfoTreeEmbedding
