@@ -14,11 +14,13 @@ $$V(f) = \int_\Delta \varphi\Big(\int_S u(f(s))\, d\pi(s)\Big)\, d\mu(\pi).$$
 
 Given $u$, $\varphi$ is unique up to positive affine transformations; if $\tilde u = \alpha u + \beta$ with $\alpha > 0$, the associated $\tilde\varphi$ satisfies $\tilde\varphi(\alpha y + \beta) = \varphi(y)$ for $y \in U$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Utility representation of a preference](../../ordinal-utility-representation/represents.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Inverse transform sampling](../../../../Probability/distributions/distribution-functions/quantile-function-and-inverse-transform-sampling/inverse-transform-sampling/map-cdf-quantile-restrict-icc.md)
 
