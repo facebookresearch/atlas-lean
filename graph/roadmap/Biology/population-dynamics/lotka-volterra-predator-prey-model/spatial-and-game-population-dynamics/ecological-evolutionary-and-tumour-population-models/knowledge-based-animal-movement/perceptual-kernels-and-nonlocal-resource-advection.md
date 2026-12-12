@@ -9,10 +9,8 @@ An animal that moves up the gradient of a resource it perceives through a detect
 1. $\Omega$ is open, $R > 0$, $d \ge 0$ and $\gamma > 0$;
 2. (*perceptual kernels*) for every range $r > 0$ the function $g(r, \cdot)$ is nonnegative, symmetric ($g(r,-z) = g(r,z)$), integrable over $\Omega$ with $\int_\Omega g(r,z)\,dz = 1$, and non-increasing in distance from the origin ($|z| \le |w|$ implies $g(r,w) \le g(r,z)$);
 3. (*concentration*) for every bounded continuous $f : \mathbb{R} \to \mathbb{R}$, $\int_\Omega g(r,z) f(z)\,dz \to f(0)$ as $r \to 0^+$;
-4. for every time $t \ge 0$: $m$ and $u$ are nonnegative on $\Omega$, $u(\cdot,t)$ is integrable over $\Omega$, and for every $x \in \Omega$ the functions $y \mapsto m(y,t)\,g(R, x-y)$ and $y \mapsto a(y,t)\,g(R, x-y)$ are integrable over $\Omega$ with
-$$h(x,t) = \int_\Omega m(y,t)\, g(R, x-y)\,dy, \qquad b(x,t) = \int_\Omega a(y,t)\, g(R, x-y)\,dy ;$$
-5. for every $t > 0$ and every interior point $x$ of $\Omega$, the functions $u(\cdot,t)$, $\partial_x u(\cdot,t)$, $b(\cdot,t)$ and $u(\cdot,t)\,\partial_x b(\cdot,t)$ are differentiable at $x$, and $u(x,\cdot)$ is differentiable at $t$ with
-$$\partial_t u = d\,\partial_{xx}u - \gamma\,\partial_x\big(u\,\partial_x b\big);$$
+4. for every time $t \ge 0$: $m$ and $u$ are nonnegative on $\Omega$, $u(\cdot,t)$ is integrable over $\Omega$, and for every $x \in \Omega$ the functions $y \mapsto m(y,t)\,g(R, x-y)$ and $y \mapsto a(y,t)\,g(R, x-y)$ are integrable over $\Omega$ with $h(x,t) = \int_\Omega m(y,t)\, g(R, x-y)\,dy, \qquad b(x,t) = \int_\Omega a(y,t)\, g(R, x-y)\,dy$;
+5. for every $t > 0$ and every interior point $x$ of $\Omega$, the functions $u(\cdot,t)$, $\partial_x u(\cdot,t)$, $b(\cdot,t)$ and $u(\cdot,t)\,\partial_x b(\cdot,t)$ are differentiable at $x$, and $u(x,\cdot)$ is differentiable at $t$ with $\partial_t u = d\,\partial_{xx}u - \gamma\,\partial_x\big(u\,\partial_x b\big)$;
 6. (*no flux*) for every $t > 0$ and every boundary point $x$ of $\Omega$, the one-sided derivatives $\partial_x u$ and $\partial_x b$ at $x$ within the closure of $\Omega$ exist and $d\,\partial_x u - \gamma\, u\, \partial_x b = 0$ at $x$;
 7. $\int_\Omega u(x,0)\,dx = 1$, and $\int_\Omega u(x,t)\,dx = \int_\Omega u(x,0)\,dx$ for every $t > 0$.
 
