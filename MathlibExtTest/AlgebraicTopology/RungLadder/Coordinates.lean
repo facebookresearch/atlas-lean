@@ -22,9 +22,9 @@ open scoped unitInterval
 
 namespace RationalLadderTest
 
-private def left : Labels := ⟨0, by norm_num⟩
-private def mid : Labels := ⟨1 / 2, by norm_num⟩
-private def right : Labels := ⟨1, by norm_num⟩
+private def left : Set.Icc (0 : ℚ) 1 := ⟨0, by norm_num⟩
+private def mid : Set.Icc (0 : ℚ) 1 := ⟨1 / 2, by norm_num⟩
+private def right : Set.Icc (0 : ℚ) 1 := ⟨1, by norm_num⟩
 private lemma ml : mid ≠ left := by
   intro h; have := congrArg Subtype.val h; norm_num [mid, left] at this
 private lemma mr : mid ≠ right := by
@@ -52,7 +52,7 @@ example : (∃ x : I, Irrational x.val ∧ (∃ a b : Space, a.val = (x, 0) ∧ 
 -- the midpoint and -2 = 4 on the old reference over Z/6. Using the midpoint itself
 -- as reference drops its entry, leaving just -2 on the old reference.
 example : let G := of (ZMod 6)
-    let q : {q : Labels // q ≠ left} := ⟨mid, ml⟩
+    let q : {q : Set.Icc (0 : ℚ) 1 // q ≠ left} := ⟨mid, ml⟩
     let v := (coordinates left G).inv (Finsupp.single q 2)
     ((coordinates right G).hom v) ⟨mid, mr⟩ = 2 ∧
     ((coordinates right G).hom v) ⟨left, lr⟩ = 4 ∧
@@ -70,7 +70,7 @@ example : let G := of (ZMod 6)
   decide
 
 -- The marked integral generator distinguishes three copies from two.
-example : let q : {q : Labels // q ≠ left} := ⟨mid, ml⟩
+example : let q : {q : Set.Icc (0 : ℚ) 1 // q ≠ left} := ⟨mid, ml⟩
     (3 : ℤ) • integralBasis left q ≠ (2 : ℤ) • integralBasis left q := by
   intro q h
   have e := congrArg (fun v => (integralBasis left).repr v q) h

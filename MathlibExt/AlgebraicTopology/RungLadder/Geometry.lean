@@ -30,10 +30,10 @@ open Set Function Topology ContinuousMap
 open scoped unitInterval
 namespace AlgebraicTopology.RationalLadder
 
-abbrev Labels := Icc (0 : ℚ) 1
-@[expose] def abscissa (q : Labels) : I := ⟨q.val, by exact_mod_cast q.2.1, by exact_mod_cast q.2.2⟩
+@[expose] def abscissa (q : Set.Icc (0 : ℚ) 1) :
+    I := ⟨q.val, by exact_mod_cast q.2.1, by exact_mod_cast q.2.2⟩
 private lemma embed : IsEmbedding abscissa := by
-  have h : IsEmbedding (Subtype.val ∘ abscissa : Labels → ℝ) :=
+  have h : IsEmbedding (Subtype.val ∘ abscissa : Set.Icc (0 : ℚ) 1 → ℝ) :=
     Rat.isEmbedding_coe_real.comp IsEmbedding.subtypeVal
   exact IsEmbedding.of_comp (by fun_prop [abscissa]) continuous_subtype_val h
 
@@ -121,7 +121,6 @@ lemma halves : ContractibleSpace cover.left ∧ ContractibleSpace cover.right :=
   exact ⟨‹ContractibleSpace lower›, swapRails.contractibleSpace⟩
 
 abbrev Overlap := {z : Space // z.val.2 ≠ 1 ∧ z.val.2 ≠ 0}
-private abbrev Inside := Ioo (0 : ℝ) 1
 private lemma rung_mem (z : Overlap) : z.val.val.1 ∈ range abscissa :=
   (z.val.2.resolve_left z.2.2).resolve_left z.2.1
 
@@ -133,7 +132,7 @@ $(0,1)$. Its coordinates are the rational abscissa and the unchanged height.
 Source: Posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition,
 §2.1, Exercise 19, p. 132, for the ladder homology. The overlap coordinates are derived here. -/
-def overlapChart : Overlap ≃ₜ Labels × Ioo (0 : ℝ) 1 where
+def overlapChart : Overlap ≃ₜ Set.Icc (0 : ℚ) 1 × Ioo (0 : ℝ) 1 where
   toFun z := (embed.toHomeomorph.symm ⟨z.val.val.1, rung_mem z⟩,
     ⟨z.val.val.2, lt_of_le_of_ne z.val.val.2.2.1 (fun h => z.2.2 (Subtype.ext h.symm)),
       lt_of_le_of_ne z.val.val.2.2.2 (fun h => z.2.1 (Subtype.ext h))⟩)
@@ -149,11 +148,12 @@ def overlapChart : Overlap ≃ₜ Labels × Ioo (0 : ℝ) 1 where
   continuous_invFun := ((embed.continuous.comp continuous_fst).prodMk
     (continuous_snd.subtype_val.subtype_mk _)).subtype_mk _ |>.subtype_mk _
 
-def overlapEquiv : Overlap ≃ₕ Labels := by
-  let : ContractibleSpace Inside := (convex_Ioo (𝕜 := ℝ) (0 : ℝ) 1).contractibleSpace
+def overlapEquiv : Overlap ≃ₕ Set.Icc (0 : ℚ) 1 := by
+  let : ContractibleSpace (Set.Ioo (0 : ℝ) 1) := (convex_Ioo (𝕜 := ℝ) (0 : ℝ) 1).contractibleSpace
     (nonempty_Ioo.mpr zero_lt_one)
   exact overlapChart.toHomotopyEquiv.trans <|
-    ((HomotopyEquiv.refl Labels).prodCongr (ContractibleSpace.hequiv Inside Unit).some).trans
+    ((HomotopyEquiv.refl (Set.Icc (0 : ℚ) 1)).prodCongr
+      (ContractibleSpace.hequiv (Set.Ioo (0 : ℝ) 1) Unit).some).trans
       (Homeomorph.prodUnique ..).toHomotopyEquiv
 
 theorem overlap_abscissa (z : Overlap) : abscissa (overlapEquiv z) = z.val.val.1 := by
@@ -167,7 +167,7 @@ lemma pathConnected : PathConnectedSpace Space := by
   have lo := isPathConnected_iff_pathConnectedSpace.mpr (inferInstance : PathConnectedSpace lower)
   apply lo.union
     (isPathConnected_iff_pathConnectedSpace.mpr (inferInstance : PathConnectedSpace upper))
-  let q : Labels := ⟨0, by norm_num⟩
+  let q : Set.Icc (0 : ℚ) 1 := ⟨0, by norm_num⟩
   let y : I := ⟨1/2, by norm_num⟩
   exact ⟨⟨(abscissa q, y), Or.inr (Or.inr (mem_range_self _))⟩,
     fun e => by have := congrArg Subtype.val e; norm_num [y] at this,
