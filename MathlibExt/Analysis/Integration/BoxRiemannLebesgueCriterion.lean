@@ -92,7 +92,7 @@ private lemma volume_Icc_diff_Ioo (J : Box ι) : volume (Box.Icc J \ Box.Ioo J) 
         ENNReal.ofReal_ne_top), hIoo, tsub_self]
 
 /-- A prepartition with prescribed tags. -/
-private noncomputable def withTags (π : Prepartition I) (t : Box ι → ι → ℝ)
+@[expose] noncomputable def withTags (π : Prepartition I) (t : Box ι → ι → ℝ)
     (ht : ∀ J ∈ π, t J ∈ Box.Icc J) : TaggedPrepartition I where
   toPrepartition := π
   tag J := by classical exact if J ∈ π then t J else I.upper
@@ -103,7 +103,7 @@ private noncomputable def withTags (π : Prepartition I) (t : Box ι → ι → 
     · exact I.upper_mem_Icc
 
 omit [Fintype ι] in
-private lemma withTags_tag {π : Prepartition I} {t : Box ι → ι → ℝ}
+lemma withTags_tag {π : Prepartition I} {t : Box ι → ι → ℝ}
     {ht : ∀ J ∈ π, t J ∈ Box.Icc J} {J : Box ι} (hJ : J ∈ π) : (withTags π t ht).tag J = t J := by
   classical
   simp [withTags, hJ]
