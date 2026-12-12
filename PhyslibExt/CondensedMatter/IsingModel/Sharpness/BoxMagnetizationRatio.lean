@@ -110,22 +110,6 @@ lemma sct_deriv_magnetization_pos (β h : ℝ) (hβ : 0 < β) (hh : 0 ≤ h) (o 
     isingExpectation G β h (fun s => spin s o * spin s x) -
       isingExpectation G β h (fun s => spin s o) *
         isingExpectation G β h (fun s => spin s x)
-  have hcov : ∀ x, 0 ≤ cov x := by
-    intro x
-    by_cases hxo : x = o
-    · subst x
-      have hsq : (fun s => spin s o * spin s o) = (fun _ : ConfigSpace V => (1 : ℝ)) := by
-        funext s
-        exact spin_sq s o
-      simp only [cov, hsq]
-      have hone : isingExpectation G β h (fun _ : ConfigSpace V => (1 : ℝ)) = 1 := by
-        unfold isingExpectation
-        simp [isingProb_sum_eq_one G β h]
-      rw [hone]
-      have hlo := expectation_spin_nonneg G β h hβ.le hh o
-      have hhi := expectation_spin_le_one G β h o
-      nlinarith
-    · exact sub_nonneg.mpr (cov_nonneg G β h hβ.le hh o x (Ne.symm hxo))
   have hdiag : 0 < cov o := by
     have hsq : (fun s => spin s o * spin s o) = (fun _ : ConfigSpace V => (1 : ℝ)) := by
       funext s
@@ -138,6 +122,12 @@ lemma sct_deriv_magnetization_pos (β h : ℝ) (hβ : 0 < β) (hh : 0 ≤ h) (o 
     have hlo := expectation_spin_nonneg G β h hβ.le hh o
     have hhi := sct_expectation_spin_lt_one G β h o
     nlinarith
+  have hcov : ∀ x, 0 ≤ cov x := by
+    intro x
+    by_cases hxo : x = o
+    · subst x
+      exact hdiag.le
+    · exact sub_nonneg.mpr (cov_nonneg G β h hβ.le hh o x (Ne.symm hxo))
   change 0 < ∑ x, cov x
   exact Finset.sum_pos' (fun x _ => hcov x) ⟨o, Finset.mem_univ o, hdiag⟩
 
@@ -182,37 +172,6 @@ noncomputable def sct_cInf (M : ℕ → ℝ) (sites : ℕ → Finset ℕ)
     (m : ℕ → ℕ → ℝ) (hne : ∀ n, (sites n).Nonempty) (n : ℕ) : ℝ :=
   (sites n).inf' (hne n) (fun y => M n / m n y)
 
-lemma sct_cInf_le_one (M : ℕ → ℝ) (sites : ℕ → Finset ℕ) (m : ℕ → ℕ → ℝ)
-    (hne : ∀ n, (sites n).Nonempty) (o : ℕ → ℕ) (ho : ∀ n, o n ∈ sites n)
-    (hoM : ∀ n, m n (o n) = M n) (hMne : ∀ n, M n ≠ 0) (n : ℕ) :
-    sct_cInf M sites m hne n ≤ 1 := by
-  unfold sct_cInf
-  calc (sites n).inf' (hne n) (fun y => M n / m n y)
-      ≤ M n / m n (o n) := Finset.inf'_le _ (ho n)
-    _ = 1 := by rw [hoM n]; exact div_self (hMne n)
-
-lemma sct_ratio_le_cInf (M : ℕ → ℝ) (sites : ℕ → Finset ℕ) (m : ℕ → ℕ → ℝ)
-    (hne : ∀ n, (sites n).Nonempty)
-    (hmpos : ∀ n y, y ∈ sites n → 0 < m n y) (hMnn : ∀ n, 0 ≤ M n)
-    (hbox : ∀ n y, y ∈ sites n → m n y ≤ M (2 * n)) (n : ℕ) :
-    M n / M (2 * n) ≤ sct_cInf M sites m hne n := by
-  unfold sct_cInf
-  refine Finset.le_inf' (hne n) _ ?_
-  intro y hy
-  exact div_le_div_of_nonneg_left (hMnn n) (hmpos n y hy) (hbox n y hy)
-
-lemma sct_cInf_to_one (M : ℕ → ℝ) (sites : ℕ → Finset ℕ) (m : ℕ → ℕ → ℝ)
-    (hne : ∀ n, (sites n).Nonempty) {L : ℝ} (hLpos : 0 < L)
-    (hM : Tendsto M atTop (𝓝 L))
-    (hmpos : ∀ n y, y ∈ sites n → 0 < m n y) (hMnn : ∀ n, 0 ≤ M n)
-    (hMne : ∀ n, M n ≠ 0)
-    (o : ℕ → ℕ) (ho : ∀ n, o n ∈ sites n) (hoM : ∀ n, m n (o n) = M n)
-    (hbox : ∀ n y, y ∈ sites n → m n y ≤ M (2 * n)) :
-    Tendsto (sct_cInf M sites m hne) atTop (𝓝 1) :=
-  sct_c_to_one M (sct_cInf M sites m hne) hLpos hM
-    (sct_ratio_le_cInf M sites m hne hmpos hMnn hbox)
-    (sct_cInf_le_one M sites m hne o ho hoM hMne)
-
 /-- The minimal ratio `min_{y ∈ sites n} M(n)/m(n, y)` for site types depending on `n`. -/
 noncomputable def sct_cInfDep (ι : ℕ → Type*) [∀ n, DecidableEq (ι n)]
     (M : ℕ → ℝ) (sites : (n : ℕ) → Finset (ι n))
@@ -254,6 +213,29 @@ lemma sct_cInfDep_to_one (ι : ℕ → Type*) [∀ n, DecidableEq (ι n)]
   sct_c_to_one M (sct_cInfDep ι M sites m hne) hLpos hM
     (sct_ratio_le_cInfDep ι M sites m hne hmpos hMnn hbox)
     (sct_cInfDep_le_one ι M sites m hne o ho hoM hMne)
+
+lemma sct_cInf_le_one (M : ℕ → ℝ) (sites : ℕ → Finset ℕ) (m : ℕ → ℕ → ℝ)
+    (hne : ∀ n, (sites n).Nonempty) (o : ℕ → ℕ) (ho : ∀ n, o n ∈ sites n)
+    (hoM : ∀ n, m n (o n) = M n) (hMne : ∀ n, M n ≠ 0) (n : ℕ) :
+    sct_cInf M sites m hne n ≤ 1 :=
+  sct_cInfDep_le_one (fun _ => ℕ) M sites m hne o ho hoM hMne n
+
+lemma sct_ratio_le_cInf (M : ℕ → ℝ) (sites : ℕ → Finset ℕ) (m : ℕ → ℕ → ℝ)
+    (hne : ∀ n, (sites n).Nonempty)
+    (hmpos : ∀ n y, y ∈ sites n → 0 < m n y) (hMnn : ∀ n, 0 ≤ M n)
+    (hbox : ∀ n y, y ∈ sites n → m n y ≤ M (2 * n)) (n : ℕ) :
+    M n / M (2 * n) ≤ sct_cInf M sites m hne n :=
+  sct_ratio_le_cInfDep (fun _ => ℕ) M sites m hne hmpos hMnn hbox n
+
+lemma sct_cInf_to_one (M : ℕ → ℝ) (sites : ℕ → Finset ℕ) (m : ℕ → ℕ → ℝ)
+    (hne : ∀ n, (sites n).Nonempty) {L : ℝ} (hLpos : 0 < L)
+    (hM : Tendsto M atTop (𝓝 L))
+    (hmpos : ∀ n y, y ∈ sites n → 0 < m n y) (hMnn : ∀ n, 0 ≤ M n)
+    (hMne : ∀ n, M n ≠ 0)
+    (o : ℕ → ℕ) (ho : ∀ n, o n ∈ sites n) (hoM : ∀ n, m n (o n) = M n)
+    (hbox : ∀ n y, y ∈ sites n → m n y ≤ M (2 * n)) :
+    Tendsto (sct_cInf M sites m hne) atTop (𝓝 1) :=
+  sct_cInfDep_to_one (fun _ => ℕ) M sites m hne hLpos hM hmpos hMnn hMne o ho hoM hbox
 
 lemma sct_cInfDep_to_one_of_monotone (ι : ℕ → Type*) [∀ n, DecidableEq (ι n)]
     (M : ℕ → ℝ) (sites : (n : ℕ) → Finset (ι n))
