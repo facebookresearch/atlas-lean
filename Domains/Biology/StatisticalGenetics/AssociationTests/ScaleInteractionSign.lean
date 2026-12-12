@@ -23,11 +23,12 @@ import Mathlib.Tactic.Ring
 /-!
 # Sign-consistent interactions under monotone convex transformations
 
-Sadowski, Dahl, Zaitlen and Border show that a convex transformation `φ` of an additive phenotype
-`Y = μ + α E + β G` creates a gene–environment interaction whose sign is that of `φ'' α β` (their
-Theorem 1, stated with transformed-scale main effects and independent mean-zero residuals). This
-module formalizes the noise-free case (the degenerate homoskedastic case with zero residual) for
-finitely supported, independent, mean-centred `G` and `E`. Its proof is an exact centred-association
+Sadowski, Dahl, Zaitlen and Border study interactions induced by monotone convex rescaling of an
+additive phenotype `Y = μ + α E + β G`. Their Theorem 1 states a sign rule in terms of
+transformed-scale main effects; S1 Appendix assumes an independent mean-zero residual. This module
+gives an exact noise-free result (zero residual) for finitely supported, independent, mean-centred
+`G` and `E`: weak directional inequalities for convex or concave transformations, and a strict
+comparison under the stated two-point hypotheses. Its proof is an exact centred-association
 argument, not the source's Taylor expansion.
 
 * `centred_monotone_sum_nonneg`: for a centred finite law and a nondecreasing `f`,
@@ -287,7 +288,7 @@ theorem gammaNum_nonpos_of_concave {φ : ℝ → ℝ} (hφ : ConcaveOn ℝ Set.u
 Derived here.
 
 Source: M. Sadowski, A. W. Dahl, N. Zaitlen and R. Border, PLOS Genetics (2026), Results,
-Theorem 1 (a monotone transformation preserves the signs of the main effects). -/
+Theorem 1 (the transformed main effects in the sign rule). -/
 theorem alphaNum_nonneg {φ : ℝ → ℝ} (hφ : Monotone φ) (μ : ℝ) {α : ℝ} (hα : 0 ≤ α) (β : ℝ)
     (s : Finset ι) (p g : ι → ℝ) (t : Finset κ) (q e : κ → ℝ) (hp : ∀ i ∈ s, 0 ≤ p i)
     (hq : ∀ j ∈ t, 0 ≤ q j) (he : ∑ j ∈ t, q j * e j = 0) :
@@ -310,7 +311,7 @@ theorem alphaNum_nonneg {φ : ℝ → ℝ} (hφ : Monotone φ) (μ : ℝ) {α : 
 Derived here.
 
 Source: M. Sadowski, A. W. Dahl, N. Zaitlen and R. Border, PLOS Genetics (2026), Results,
-Theorem 1 (a monotone transformation preserves the signs of the main effects). -/
+Theorem 1 (the transformed main effects in the sign rule). -/
 theorem betaNum_nonneg {φ : ℝ → ℝ} (hφ : Monotone φ) (μ α : ℝ) {β : ℝ} (hβ : 0 ≤ β)
     (s : Finset ι) (p g : ι → ℝ) (t : Finset κ) (q e : κ → ℝ) (hp : ∀ i ∈ s, 0 ≤ p i)
     (hg : ∑ i ∈ s, p i * g i = 0) (hq : ∀ j ∈ t, 0 ≤ q j) :
@@ -405,7 +406,7 @@ theorem cTwo_pos {φ : ℝ → ℝ} (hφ : StrictConvexOn ℝ Set.univ φ) (μ :
 Derived here.
 
 Source: M. Sadowski, A. W. Dahl, N. Zaitlen and R. Border, PLOS Genetics (2026), Results,
-Theorem 1 (a monotone transformation preserves the signs of the main effects). -/
+Theorem 1 (the transformed main effects in the sign rule). -/
 theorem aTwo_pos {φ : ℝ → ℝ} (hφ : StrictMono φ) (μ : ℝ) {α : ℝ} (hα : 0 < α) (β : ℝ) :
     0 < aTwo φ μ α β := by
   have h1 := hφ (by linarith : μ - α + β < μ + α + β)
@@ -418,7 +419,7 @@ theorem aTwo_pos {φ : ℝ → ℝ} (hφ : StrictMono φ) (μ : ℝ) {α : ℝ} 
 Derived here.
 
 Source: M. Sadowski, A. W. Dahl, N. Zaitlen and R. Border, PLOS Genetics (2026), Results,
-Theorem 1 (a monotone transformation preserves the signs of the main effects). -/
+Theorem 1 (the transformed main effects in the sign rule). -/
 theorem bTwo_pos {φ : ℝ → ℝ} (hφ : StrictMono φ) (μ α : ℝ) {β : ℝ} (hβ : 0 < β) :
     0 < bTwo φ μ α β := by
   have h1 := hφ (by linarith : μ + α - β < μ + α + β)
