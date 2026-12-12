@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.MachineLearning.Regression.OaxacaBlinderCalibration
 public import MathlibExt.Probability.Causality.GeneralizedOaxacaBlinder
 public import Mathlib.MeasureTheory.Function.ConvergenceInDistribution
 public import Mathlib.Probability.Distributions.Gaussian.Real
@@ -18,8 +19,9 @@ public import Mathlib.Data.Fin.VecNotation
 namespace WantedExt.Biology.GeneralizedOaxacaBlinderWanted
 
 open MathlibExt.Probability.Causality MathlibExt.Probability.Causality.GeneralizedOaxacaBlinder
+open Cslib.MachineLearning.OaxacaBlinderCalibration
 open MeasureTheory ProbabilityTheory Finset Filter
-open scoped Topology
+open scoped Topology NNReal
 
 local instance assignmentSpace (N : ℕ) : MeasurableSpace (Finset (Fin N)) := ⊤
 
@@ -119,5 +121,98 @@ public theorem_wanted generalized_oaxaca_blinder
           atTop id (fun n => assignmentLaw (N n) (n₁ n))
           (gaussianReal 0 sigmaSq.toNNReal) ∧
         (0 < sigmaSq → NullSingletonClass (gaussianReal 0 sigmaSq.toNNReal))))
+
+/-- **No-harm linear calibration of generalized Oaxaca–Blinder estimators.** In the completely
+randomized experiment and asymptotic regime of `generalized_oaxaca_blinder`: `0 < n₁ < N`,
+`N → ∞`, allocation fractions with limits `p_z ∈ (0, 1)`; fitted prediction functions `μ̂_z`
+(depending on the assignment) that are stable around deterministic `μ̇_z` and have vanishing
+error processes (Assumptions 1 and 2); limiting means `m` and covariances `cov` of
+`(y(0), y(1), μ̇₀(x), μ̇₁(x))`, with divisor `N` (Assumption 4); bounded fourth moments
+(Assumption 5); and design nondegeneracy, a nonsingular limiting covariance matrix of the
+pseudo-features `(μ̇₀(x), μ̇₁(x))`. Prediction unbiasedness of `μ̂_z` (Assumption 3) is not
+assumed. Let the coefficients `θcal` be least-squares linear calibration fits of each arm on an
+intercept, `μ̂₀` and `μ̂₁` (`IsCalibrationFit`), the coefficients `θGB` least-squares fits of
+arm `z` on an intercept and `μ̂_z` alone (`IsSingleCalibrationFit`), and the coefficients `γ`
+a maximum-likelihood logistic regression of the treatment indicators on an intercept, `μ̂₀`
+and `μ̂₁` (`IsPropensityFit`) whenever one exists, and arbitrary otherwise. Write `τ̂_cal`,
+`τ̂_GBcal` and `τ̂_gOB` for the generalized Oaxaca–Blinder estimators of the calibrated, singly
+calibrated and original predictions, `τ̂_unadj` for the difference in means, `τ̂_ipw` for the
+inverse probability weighted estimator with the fitted propensities, and `τ` for the average
+treatment effect. Under complete randomization:
+
+* (Theorem 1) `N^{1/2} (τ̂_cal - τ)` converges in distribution to a Gaussian `N(0, v_cal)`, and
+  `N^{1/2} (τ̂_unadj - τ)` to a Gaussian `N(0, v)` with `v_cal ≤ v`;
+* (Theorem 2) `N^{1/2} (τ̂_GBcal - τ)` converges in distribution to a Gaussian `N(0, v)` with
+  `v_cal ≤ v`; if moreover the `μ̂_z` are prediction unbiased for every assignment, so does
+  `N^{1/2} (τ̂_gOB - τ)`;
+* (Theorem 3) `N^{1/2} (τ̂_cal - τ̂_ipw)` vanishes in probability.
+
+The asymptotic variance of an estimator is the variance of the Gaussian limit of its scaled
+error, which may be `0` (a point mass); each comparison asserts the Gaussian limit of the
+compared estimator as well. Calibration fits always exist (`exists_isCalibrationFit`,
+`exists_isSingleCalibrationFit`) but may not be unique; the statement holds for every choice.
+
+Source: P. L. Cohen and C. B. Fogarty, "No-harm calibration for generalized Oaxaca–Blinder
+estimators", Biometrika (2024), https://doi.org/10.1093/biomet/asad036, read as
+arXiv:2012.09246v3: Theorems 1, 2 and 3 with Assumptions 1, 2, 4 and 5 of Section 2,
+equation (2) and the inverse probability weighted estimator of Section 4; the nondegeneracy
+of the pseudo-features is the implicit assumption of its Appendix B. -/
+public theorem_wanted no_harm_linear_calibration
+    (N n₁ : ℕ → ℕ) (k : ℕ)
+    (x : (n : ℕ) → Fin (N n) → Fin k → ℝ)
+    (y : (n : ℕ) → Fin 2 → Fin (N n) → ℝ)
+    (μhat : (n : ℕ) → Finset (Fin (N n)) → Fin 2 → (Fin k → ℝ) → ℝ)
+    (μdot : ℕ → Fin 2 → (Fin k → ℝ) → ℝ) (p : Fin 2 → ℝ)
+    (m : Fin 4 → ℝ) (cov : Fin 4 → Fin 4 → ℝ)
+    (θcal : (n : ℕ) → Finset (Fin (N n)) → Fin 2 → Fin 3 → ℝ)
+    (θGB : (n : ℕ) → Finset (Fin (N n)) → Fin 2 → Fin 2 → ℝ)
+    (γ : (n : ℕ) → Finset (Fin (N n)) → Fin 3 → ℝ)
+    (hSize : ∀ n, 0 < n₁ n ∧ n₁ n < N n)
+    (hGrowth : Tendsto N atTop atTop)
+    (hAllocation : ∀ z, 0 < p z ∧ p z < 1)
+    (hAllocationLimit : ∀ z,
+      Tendsto (fun n => allocation (N n) (n₁ n) z) atTop (𝓝 (p z)))
+    (hStability : ∀ z, vanishes N n₁ (fun n S => Real.sqrt
+      (popMean (fun i => (μdot n z (x n i) - μhat n S z (x n i)) ^ 2))))
+    (hErrorProcess : ∀ z, vanishes N n₁ (fun n S =>
+      errorProcess (n₁ n) S z (fun i => μdot n z (x n i)) -
+      errorProcess (n₁ n) S z (fun i => μhat n S z (x n i)))) :
+    let v : (n : ℕ) → Fin 4 → Fin (N n) → ℝ := fun n a i =>
+      ![y n 0 i, y n 1 i, μdot n 0 (x n i), μdot n 1 (x n i)] a
+    ∀ (hMeans : ∀ a, Tendsto (fun n => popMean (v n a)) atTop (𝓝 (m a)))
+      (hCovariances : ∀ a b, Tendsto (fun n => popMean (fun i =>
+        (v n a i - popMean (v n a)) * (v n b i - popMean (v n b)))) atTop (𝓝 (cov a b)))
+      (hFourthMoments : ∃ C : ℝ, ∀ n a, popMean (fun i => (v n a i) ^ 4) ≤ C)
+      (hDesign : cov 2 2 * cov 3 3 - cov 2 3 * cov 3 2 ≠ 0)
+      (hθcal : ∀ n S z, IsCalibrationFit (y n) (x n) (μhat n S) S z (θcal n S z))
+      (hθGB : ∀ n S z, IsSingleCalibrationFit (y n) (x n) (μhat n S) S z (θGB n S z))
+      (hγ : ∀ n S, (∃ γ', IsPropensityFit (x n) (μhat n S) S γ') →
+        IsPropensityFit (x n) (μhat n S) S (γ n S)),
+    let τ := fun n => ate (y n 0) (y n 1)
+    let cal := fun n (S : Finset (Fin (N n))) =>
+      generalizedOaxacaBlinder (y n) (x n) (calibratedPrediction (μhat n S) (θcal n S)) S
+    let singlyCal := fun n (S : Finset (Fin (N n))) =>
+      generalizedOaxacaBlinder (y n) (x n) (singlyCalibratedPrediction (μhat n S) (θGB n S)) S
+    let uncal := fun n (S : Finset (Fin (N n))) =>
+      generalizedOaxacaBlinder (y n) (x n) (μhat n S) S
+    let unadj := fun n (S : Finset (Fin (N n))) => diffInMeans (y n 0) (y n 1) S
+    let ipw := fun n (S : Finset (Fin (N n))) =>
+      ipwEstimator (y n) (fittedPropensity (x n) (μhat n S) (γ n S)) S
+    letI : ∀ n, IsProbabilityMeasure (assignmentLaw (N n) (n₁ n)) :=
+      fun n => assignmentLaw_probability (N n) (n₁ n) (hSize n).2.le
+    ∃ vcal : ℝ≥0,
+      TendstoInDistribution (fun n S => Real.sqrt (N n) * (cal n S - τ n)) atTop id
+        (fun n => assignmentLaw (N n) (n₁ n)) (gaussianReal 0 vcal) ∧
+      (∃ vunadj : ℝ≥0,
+        TendstoInDistribution (fun n S => Real.sqrt (N n) * (unadj n S - τ n)) atTop id
+          (fun n => assignmentLaw (N n) (n₁ n)) (gaussianReal 0 vunadj) ∧ vcal ≤ vunadj) ∧
+      (∃ vGB : ℝ≥0,
+        TendstoInDistribution (fun n S => Real.sqrt (N n) * (singlyCal n S - τ n)) atTop id
+          (fun n => assignmentLaw (N n) (n₁ n)) (gaussianReal 0 vGB) ∧ vcal ≤ vGB) ∧
+      ((∀ n S, S.card = n₁ n → predictionUnbiased (y n) (x n) (μhat n S) S) →
+        ∃ vgOB : ℝ≥0,
+          TendstoInDistribution (fun n S => Real.sqrt (N n) * (uncal n S - τ n)) atTop id
+            (fun n => assignmentLaw (N n) (n₁ n)) (gaussianReal 0 vgOB) ∧ vcal ≤ vgOB) ∧
+      vanishes N n₁ (fun n S => Real.sqrt (N n) * (cal n S - ipw n S))
 
 end WantedExt.Biology.GeneralizedOaxacaBlinderWanted
