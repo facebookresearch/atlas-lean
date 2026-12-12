@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Analysis.Convolution
+public import Mathlib.Analysis.LConvolution
 public import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
 import Mathlib.MeasureTheory.Integral.MeanInequalities
 import Mathlib.MeasureTheory.Group.LIntegral
@@ -17,7 +18,7 @@ import Mathlib.MeasureTheory.Group.LIntegral
 
 Let $\frac1p+\frac1q=1+\frac1r$ with $p,q,r\ge1$ finite. For fixed $x$ write
 $F(y)H(x-y)=\bigl(F(y)^pH(x-y)^q\bigr)^{1/r}\,F(y)^{p(1/p-1/r)}\,H(x-y)^{q(1/q-1/r)}$ and apply
-Hölder's inequality with the three exponents $1/r$, $1/p-1/r$, $1/q-1/r$, which are nonnegative
+Hölder's inequality with the three weights $1/r$, $1/p-1/r$, $1/q-1/r$, which are nonnegative
 and sum to $1$. Raising to the power $r$, integrating in $x$ and using Tonelli's theorem with the
 invariance of the measure gives $\|F*H\|_r\le\|F\|_p\|H\|_q$.
 -/
@@ -33,7 +34,8 @@ variable {G : Type*} [AddCommGroup G] [MeasurableSpace G] [MeasurableAdd₂ G] [
   {μ : Measure G} [SFinite μ] [μ.IsAddLeftInvariant] [μ.IsNegInvariant]
 
 /-- **Young's inequality for convolutions of nonnegative functions.** Let $\mu$ be an
-s-finite, translation- and reflection-invariant measure on an abelian group, and let
+s-finite, translation- and reflection-invariant measure on an abelian group with measurable
+addition and negation, and let
 $p,q,r\ge1$ be real with $\frac1p+\frac1q=1+\frac1r$. For a.e.-measurable
 $F,H\colon G\to[0,\infty]$,
 $\Bigl(\int\bigl(\int F(y)H(x-y)\,d\mu(y)\bigr)^r d\mu(x)\Bigr)^{1/r}
@@ -43,8 +45,9 @@ Source: proved here. -/
 theorem lintegral_convolution_rpow_le {F H : G → ℝ≥0∞} (hF : AEMeasurable F μ)
     (hH : AEMeasurable H μ) {p q r : ℝ} (hp : 1 ≤ p) (hq : 1 ≤ q) (hr : 1 ≤ r)
     (hpqr : 1 / p + 1 / q = 1 + 1 / r) :
-    (∫⁻ x, (∫⁻ y, F y * H (x - y) ∂μ) ^ r ∂μ) ^ (1 / r) ≤
+    (∫⁻ x, (F ⋆ₗ[μ] H) x ^ r ∂μ) ^ (1 / r) ≤
       (∫⁻ y, F y ^ p ∂μ) ^ (1 / p) * (∫⁻ y, H y ^ q ∂μ) ^ (1 / q) := by
+  simp only [lconvolution_def, ← sub_eq_neg_add]
   have hp0 : 0 < p := by linarith
   have hq0 : 0 < q := by linarith
   have hr0 : 0 < r := by linarith
@@ -118,16 +121,11 @@ theorem lintegral_convolution_rpow_le {F H : G → ℝ≥0∞} (hF : AEMeasurabl
           mul_comm (1 / q - 1 / r), mul_assoc]
   -- integrate in `x`
   have hswap : ∫⁻ x, ∫⁻ y, F y ^ p * H (x - y) ^ q ∂μ ∂μ = A * B := by
-    rw [lintegral_lintegral_swap (((hF.pow_const p).comp_snd).mul (hHsub.pow_const q))]
-    calc ∫⁻ y, ∫⁻ x, F y ^ p * H (x - y) ^ q ∂μ ∂μ = ∫⁻ y, F y ^ p * B ∂μ := by
-          congr 1; ext y
-          have hm : AEMeasurable (fun x ↦ H (x - y) ^ q) μ :=
-            (hH.pow_const q).comp_quasiMeasurePreserving
-              (measurePreserving_sub_right μ y).quasiMeasurePreserving
-          rw [lintegral_const_mul'' _ hm]
-          congr 1
-          exact lintegral_sub_right_eq_self (fun z ↦ H z ^ q) y
-      _ = A * B := lintegral_mul_const'' _ (hF.pow_const p)
+    have hm := (measurePreserving_prod_neg_add_swap μ μ).lintegral_comp'
+      ((hF.pow_const p).comp_fst.mul ((hH.pow_const q).comp_snd))
+    rw [lintegral_lintegral (((hF.pow_const p).comp_snd).mul (hHsub.pow_const q))]
+    simpa only [sub_eq_neg_add, Pi.mul_apply, A, B] using
+      hm.trans (lintegral_prod_mul (hF.pow_const p) (hH.pow_const q))
   have hint : ∫⁻ x, (∫⁻ y, F y * H (x - y) ∂μ) ^ r ∂μ ≤
       A * B * (A ^ (r * (1 / p - 1 / r)) * B ^ (r * (1 / q - 1 / r))) := by
     calc ∫⁻ x, (∫⁻ y, F y * H (x - y) ∂μ) ^ r ∂μ
@@ -154,9 +152,11 @@ theorem lintegral_convolution_rpow_le {F H : G → ℝ≥0∞} (hF : AEMeasurabl
       congr 2 <;> field_simp
 
 /-- **Young's inequality for convolutions.** Let $\mu$ be an s-finite, translation- and
-reflection-invariant measure on an abelian group, and let $p,q,r\ge1$ be real with
+reflection-invariant measure on an abelian group with measurable addition and negation, and
+let $p,q,r\ge1$ be real with
 $\frac1p+\frac1q=1+\frac1r$. For a.e. strongly measurable real functions $f,g$,
-$\|f*g\|_{L^r}\le\|f\|_{L^p}\,\|g\|_{L^q}$, where $(f*g)(x)=\int f(y)g(x-y)\,d\mu(y)$.
+$\|f*g\|_{L^r}\le\|f\|_{L^p}\,\|g\|_{L^q}$, where $(f*g)(x)=\int f(y)g(x-y)\,d\mu(y)$
+and its value is set to zero if this integral does not exist.
 
 Source: posed as an exercise in Richard F. Bass, *Real Analysis for Graduate Students*, version
 5.0, Exercise 23.4, p. 343, https://bass.math.uconn.edu/, for Lebesgue measure on
@@ -171,12 +171,11 @@ theorem eLpNorm_convolution_le {f g : G → ℝ} (hf : AEStronglyMeasurable f μ
     hf.convolution _ hg
   have ofReal_ne (t : ℝ) (ht : 1 ≤ t) : ENNReal.ofReal t ≠ 0 := by
     simp only [ne_eq, ENNReal.ofReal_eq_zero, not_le]; linarith
-  rw [eLpNorm_eq_eLpNorm' (ofReal_ne r hr) ENNReal.ofReal_ne_top hconv,
-    eLpNorm_eq_eLpNorm' (ofReal_ne p hp) ENNReal.ofReal_ne_top hf,
-    eLpNorm_eq_eLpNorm' (ofReal_ne q hq) ENNReal.ofReal_ne_top hg,
+  rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (ofReal_ne r hr) ENNReal.ofReal_ne_top hconv,
+    eLpNorm_eq_lintegral_rpow_eNorm_toReal (ofReal_ne p hp) ENNReal.ofReal_ne_top hf,
+    eLpNorm_eq_lintegral_rpow_eNorm_toReal (ofReal_ne q hq) ENNReal.ofReal_ne_top hg,
     ENNReal.toReal_ofReal (by linarith), ENNReal.toReal_ofReal (by linarith),
-    ENNReal.toReal_ofReal (by linarith), eLpNorm'_eq_lintegral_eNorm,
-    eLpNorm'_eq_lintegral_eNorm, eLpNorm'_eq_lintegral_eNorm]
+    ENNReal.toReal_ofReal (by linarith)]
   have hpt : ∀ x, ‖(f ⋆[ContinuousLinearMap.lsmul ℝ ℝ, μ] g) x‖ₑ ≤
       ∫⁻ y, ‖f y‖ₑ * ‖g (x - y)‖ₑ ∂μ := by
     intro x
@@ -188,6 +187,7 @@ theorem eLpNorm_convolution_le {f g : G → ℝ} (hf : AEStronglyMeasurable f μ
       ≤ (∫⁻ x, (∫⁻ y, ‖f y‖ₑ * ‖g (x - y)‖ₑ ∂μ) ^ r ∂μ) ^ (1 / r) := by
         gcongr with x
         exact hpt x
-    _ ≤ _ := lintegral_convolution_rpow_le hf.eNorm hg.eNorm hp hq hr hpqr
+    _ ≤ _ := by simpa only [lconvolution_def, sub_eq_neg_add] using
+        lintegral_convolution_rpow_le hf.eNorm hg.eNorm hp hq hr hpqr
 
 end YoungConvolution
