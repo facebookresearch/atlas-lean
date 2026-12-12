@@ -31,101 +31,103 @@ namespace MetaMathlibExt.BoundedCycleLayers
 
 open Finset Equiv PowerSeries
 
-private abbrev bounded {n : ℕ} (r : ℕ) (p : Perm (Fin n)) := IsRMinusAssociatedCyclePerm r n p
+-- Use a predicate on each cycle length; the old layer theorem takes the upper-bound predicate.
+private abbrev allowed (P : ℕ → Prop) {n : ℕ} (p : Perm (Fin n)) :=
+  ∀ i : Fin n, P (univ.filter (p.SameCycle i)).card
 
-private lemma bound_splice {n a b r : ℕ} (s : Finset (Fin n)) (ha : s.card = a)
+private lemma allowed_splice {n a b : ℕ} (P : ℕ → Prop) (s : Finset (Fin n)) (ha : s.card = a)
     (hb : sᶜ.card = b) (p : Perm (Fin a)) (q : Perm (Fin b)) :
-    bounded r (spliceBlocks s ha hb p q) ↔ bounded r p ∧ bounded r q := by
+    allowed P (spliceBlocks s ha hb p q) ↔ allowed P p ∧ allowed P q := by
   have orbits {m : ℕ} (σ : Perm (Fin m)) (i : Fin m) :
       univ.filter (σ.SameCycle i) = orbitFinset σ i := by ext y; simp [mem_orbitFinset]
-  simp only [bounded, isRMinus_iff, orbits]
+  simp only [allowed, orbits]
   have hl (x) := congrArg Finset.card (spliceBlocks_orbit_left s ha hb p q x)
   have hr (x) := congrArg Finset.card (spliceBlocks_orbit_right s ha hb p q x)
   simp only [card_map] at hl hr
   constructor
-  · exact fun h => ⟨fun x => (hl x).trans_le (h _), fun x => (hr x).trans_le (h _)⟩
+  · exact fun h => ⟨fun x => hl x ▸ h _, fun x => hr x ▸ h _⟩
   · rintro ⟨hp, hq⟩ x
     by_cases hx : x ∈ s
     · obtain ⟨y, rfl⟩ : x ∈ Set.range (s.orderEmbOfFin ha) := by simpa using hx
-      exact (hl y).symm.trans_le (hp y)
+      exact hl y ▸ hp y
     · obtain ⟨y, rfl⟩ : x ∈ Set.range (sᶜ.orderEmbOfFin hb) := by simpa using hx
-      exact (hr y).symm.trans_le (hq y)
+      exact hr y ▸ hq y
 
-private lemma bound_join {n j r : ℕ} (t : ↥((univ : Finset (Fin n)).powersetCard j))
+private lemma allowed_join {n j : ℕ} (P : ℕ → Prop) (t : ↥((univ : Finset (Fin n)).powersetCard j))
     (p : CircPerm (j + 1)) (q : Perm (Fin (n - j))) :
-    bounded r (joinChoice t p.val q) ↔ j + 1 ≤ r ∧ bounded r q := by
+    allowed P (joinChoice t p.val q) ↔ P (j + 1) ∧ allowed P q := by
   unfold joinChoice
-  rw [bound_splice]
-  apply and_congr_left'; rw [bounded, isRMinus_iff]
+  rw [allowed_splice]
+  apply and_congr_left'; rw [allowed]
   simp [p.property.2]
 
-variable {R : Type*} [CommRing R]
+variable {R : Type*} [CommRing R] (x : R) (P : ℕ → Prop) [DecidablePred P]
 
-private noncomputable abbrev keep (x : R) (r : ℕ) {n : ℕ} (σ : Perm (Fin n)) : R :=
-  if bounded r σ then x ^ excedanceCount n σ else 0
+private noncomputable abbrev keep {n : ℕ} (σ : Perm (Fin n)) : R :=
+  if allowed P σ then x ^ excedanceCount n σ else 0
 
-private noncomputable abbrev layerSum (x : R) (r n k : ℕ) : R :=
-  ∑ σ : KCycPerm n k, keep x r σ.val
+private noncomputable abbrev layerSum (n k : ℕ) : R :=
+  ∑ σ : KCycPerm n k, keep x P σ.val
 
-private noncomputable abbrev atomSum (x : R) (r n : ℕ) : R :=
-  ∑ σ : CircPerm n, if n ≤ r then x ^ excedanceCount n σ.val else 0
+private noncomputable abbrev atomSum (n : ℕ) : R :=
+  ∑ σ : CircPerm n, if P n then x ^ excedanceCount n σ.val else 0
 
-private lemma joined_weight (x : R) (r : ℕ) {n j k : ℕ}
+private lemma joined_weight {n j k : ℕ}
     (t : ↥((univ : Finset (Fin n)).powersetCard j)) (p : CircPerm (j + 1))
-    (q : KCycPerm (n - j) k) : keep x r (joinChoice t p.val q.val) =
-      (if j + 1 ≤ r then x ^ excedanceCount (j + 1) p.val else 0) * keep x r q.val := by
-  simp only [keep, bound_join t p, joinChoice_excedances, pow_add]
+    (q : KCycPerm (n - j) k) : keep x P (joinChoice t p.val q.val) =
+      (if P (j + 1) then x ^ excedanceCount (j + 1) p.val else 0) * keep x P q.val := by
+  simp only [keep, allowed_join P t p, joinChoice_excedances, pow_add]
   split_ifs <;> simp_all
 
-private lemma pair_sum (x : R) (r : ℕ) {n j k : ℕ}
+private lemma pair_sum {n j k : ℕ}
     (t : ↥((univ : Finset (Fin n)).powersetCard j)) :
-    (∑ pq : CircPerm (j + 1) × KCycPerm (n - j) k, keep x r (joinChoice t pq.1.val pq.2.val)) =
-      atomSum x r (j + 1) * layerSum x r (n - j) k := by
+    (∑ pq : CircPerm (j + 1) × KCycPerm (n - j) k, keep x P (joinChoice t pq.1.val pq.2.val)) =
+      atomSum x P (j + 1) * layerSum x P (n - j) k := by
   rw [Fintype.sum_prod_type]
   simp only [joined_weight]
   exact (Fintype.sum_mul_sum _ _).symm
 
-private lemma pointing (x : R) (r n k : ℕ) : layerSum x r (n + 1) (k + 1) =
-    ∑ j ∈ range (n + 1), (n.choose j : R) * (atomSum x r (j + 1) * layerSum x r (n - j) k) := by
+private lemma pointing (n k : ℕ) : layerSum x P (n + 1) (k + 1) =
+    ∑ j ∈ range (n + 1), (n.choose j : R) * (atomSum x P (j + 1) * layerSum x P (n - j) k) := by
   classical
-  change (∑ σ : KCycPerm (n + 1) (k + 1), keep x r σ.val) = _
-  rw [← (joinEquiv n k).sum_comp (fun σ => keep x r σ.val), Fintype.sum_sigma]
+  change (∑ σ : KCycPerm (n + 1) (k + 1), keep x P σ.val) = _
+  rw [← (joinEquiv n k).sum_comp (fun σ => keep x P σ.val), Fintype.sum_sigma]
   conv_rhs => rw [← Finset.sum_coe_sort]
   apply sum_congr rfl; intro j _
   rw [Fintype.sum_prod_type]
   change (∑ t : ↥((univ : Finset (Fin n)).powersetCard j.val),
-    ∑ pq : CircPerm (j.val + 1) × KCycPerm (n - j.val) k, keep x r (joinChoice t pq.1.val pq.2.val))
+    ∑ pq : CircPerm (j.val + 1) × KCycPerm (n - j.val) k, keep x P (joinChoice t pq.1.val pq.2.val))
     = _
   simp only [pair_sum, sum_const, card_univ, Fintype.card_coe, card_powersetCard, Fintype.card_fin,
     nsmul_eq_mul]
 
 variable [Algebra ℚ R]
 
-private noncomputable abbrev layer (x : R) (r k : ℕ) := permExcedanceCycleEGF
-  (fun n σ => IsRMinusAssociatedCyclePerm r n σ ∧ cycleQuotientCount σ = k) x 1
-private noncomputable abbrev atom (x : R) (r : ℕ) := permExcedanceCycleEGF
-  (fun n σ => (0 < n ∧ ∀ i j, σ.SameCycle i j) ∧ n ≤ r) x 1
+private noncomputable abbrev layer (k : ℕ) := permExcedanceCycleEGF
+  (fun _ σ => allowed P σ ∧ cycleQuotientCount σ = k) x 1
+private noncomputable abbrev atom := permExcedanceCycleEGF
+  (fun n σ => (0 < n ∧ ∀ i j, σ.SameCycle i j) ∧ P n) x 1
 
-private lemma coeff_layer (x : R) (r n k : ℕ) : coeff n (layer x r k) =
-    ((n.factorial : ℚ)⁻¹) • layerSum x r n k := by
+private lemma coeff_layer (n k : ℕ) : coeff n (layer x P k) =
+    ((n.factorial : ℚ)⁻¹) • layerSum x P n k := by
   rw [coeff_permExcedanceCycleEGF]
   congr 1
   let s := univ.filter (fun σ : Perm (Fin n) => cycleQuotientCount σ = k)
   have hs (σ : Perm (Fin n)) : σ ∈ s ↔ cycleQuotientCount σ = k := by simp [s]
-  rw [layerSum, ← sum_subtype s hs (keep x r)]
-  simp only [keep, one_pow, mul_one, ← sum_filter, s, filter_filter, bounded, and_comm]
+  rw [layerSum, ← sum_subtype s hs (keep x P)]
+  simp only [keep, one_pow, mul_one, ← sum_filter, s, filter_filter, and_comm]
 
-private lemma coeff_atom (x : R) (r n : ℕ) : coeff n (atom x r) =
-    ((n.factorial : ℚ)⁻¹) • atomSum x r n := by
+private lemma coeff_atom (n : ℕ) : coeff n (atom x P) =
+    ((n.factorial : ℚ)⁻¹) • atomSum x P n := by
   rw [coeff_permExcedanceCycleEGF]
   congr 1
   let s := univ.filter (fun σ : Perm (Fin n) => 0 < n ∧ ∀ i j, σ.SameCycle i j)
   have hs (σ : Perm (Fin n)) : σ ∈ s ↔ 0 < n ∧ ∀ i j, σ.SameCycle i j := by simp [s]
-  rw [atomSum, ← sum_subtype s hs (fun σ => if n ≤ r then x ^ excedanceCount n σ else 0)]
+  rw [atomSum, ← sum_subtype s hs (fun σ => if P n then x ^ excedanceCount n σ else 0)]
   simp only [one_pow, mul_one, ← sum_filter, s, filter_filter]
 
-private lemma derivative_layer (x : R) (r k : ℕ) : derivative (layer x r (k + 1)) =
-    derivative (atom x r) * layer x r k := by
+private lemma derivative_layer (k : ℕ) : derivative (layer x P (k + 1)) =
+    derivative (atom x P) * layer x P k := by
   ext n
   rw [coeff_derivative, coeff_layer, factorial_succ_weight, pointing, smul_sum, coeff_mul,
     Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
@@ -142,30 +144,30 @@ private lemma zero_iff {n : ℕ} (σ : Perm (Fin n)) : cycleQuotientCount σ = 0
     have hp : 0 < cycleQuotientCount σ := Nat.card_pos
     omega
 
-private lemma layer_zero (x : R) (r : ℕ) : layer x r 0 = 1 := by
+private lemma layer_zero : layer x P 0 = 1 := by
   rw [← permEGF_zeroCycles x]; ext n
-  have hi (σ : Perm (Fin n)) : IsRMinusAssociatedCyclePerm r n σ ∧ cycleQuotientCount σ = 0 ↔
+  have hi (σ : Perm (Fin n)) : allowed P σ ∧ cycleQuotientCount σ = 0 ↔
       cycleQuotientCount σ = 0 := by
     rw [and_iff_right_iff_imp]; intro h; obtain rfl := (zero_iff σ).mp h
-    rw [isRMinus_iff]; exact fun i => Fin.elim0 i
+    exact fun i => Fin.elim0 i
   simp only [layer, coeff_permExcedanceCycleEGF, hi]
 
-private lemma divided_power (x : R) (r k : ℕ) : layer x r k =
-    ((k.factorial : ℚ)⁻¹) • atom x r ^ k := by
+private lemma divided_power (k : ℕ) : layer x P k =
+    ((k.factorial : ℚ)⁻¹) • atom x P ^ k := by
   induction k with
-  | zero => simpa using layer_zero x r
+  | zero => simpa using layer_zero x P
   | succ k ih =>
     have := HasUniqueDiv.of_module_rat R
     apply derivative.ext
     · rw [derivative_layer, ih, map_rat_smul (derivative (R := R)), derivative_pow,
         Nat.add_sub_cancel]
       have hfactor := factorial_succ_weight (R := PowerSeries R) k
-        (atom x r ^ k * derivative (atom x r))
+        (atom x P ^ k * derivative (atom x P))
       simp only [Algebra.smul_def] at hfactor ⊢
       push_cast
       linear_combination -hfactor
     · have e (σ : Perm (Fin 0)) : cycleQuotientCount σ = 0 := (zero_iff σ).mpr rfl
-      have a0 : constantCoeff (atom x r) = 0 := by
+      have a0 : constantCoeff (atom x P) = 0 := by
         rw [← coeff_zero_eq_constantCoeff_apply, coeff_permExcedanceCycleEGF]; simp
       rw [constantCoeff_smul, map_pow, a0, zero_pow (Nat.succ_ne_zero _), smul_zero,
         ← coeff_zero_eq_constantCoeff_apply, coeff_permExcedanceCycleEGF]
@@ -208,12 +210,15 @@ public theorem rMinusAssociatedPermEGF_cycleCount_eq {R : Type*} [CommRing R]
           PowerSeries.C ((((j + 1).factorial : ℚ)⁻¹) •
             (x * ∑ σ : Equiv.Perm (Fin j), x ^ excedanceCount j σ)) *
             PowerSeries.X ^ (j + 1)) ^ k := by
-  let B := atom x r
+  let B := atom x (· ≤ r)
   have poly := circularRMinusPermEGF_eq x r (by omega)
   have b0 : constantCoeff B = 0 := by simp [B, poly]
   have expB : subst B (exp R) = permExcedanceCycleEGF (IsRMinusAssociatedCyclePerm r) x 1 := by
     rw [rMinusAssociatedPermEGF_eq_exp x r hr, ← poly]
-  have layers := divided_power x r k
+  have cut : layer x (· ≤ r) k = permExcedanceCycleEGF
+      (fun n σ => IsRMinusAssociatedCyclePerm r n σ ∧ cycleQuotientCount σ = k) x 1 := by
+    ext n; simp only [layer, coeff_permExcedanceCycleEGF, isRMinus_iff, allowed]
+  have layers := cut.symm.trans (divided_power x (· ≤ r) k)
   constructor
   · intro L h0 hL
     have eq : L = B := (logOf_subst_exp L h0).symm.trans
