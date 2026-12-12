@@ -105,11 +105,11 @@ def IsStationaryMass [Fintype S] [Fintype ρ] (N : StochasticCRN S ρ)
     ∀ t, 0 ≤ t → ∀ y, ∑' x, π x * lawMass N x t y = π y
 
 open Classical in
-/-- Exponential convergence of every time-t law to `π`, uniformly over measurable events for
-each fixed initial state. -/
+/-- Exponential convergence of every time-t law to `π`, with one common exponential rate and
+an initial-state-dependent multiplier, uniformly over measurable events. -/
 def IsExponentiallyErgodic [Fintype S] [Fintype ρ] (N : StochasticCRN S ρ)
     (E : Set (S → ℕ)) (π : (S → ℕ) → ℝ) : Prop :=
-  ∀ x₀ ∈ E, ∃ B c : ℝ, 0 < B ∧ 0 < c ∧
+  ∃ c : ℝ, 0 < c ∧ ∀ x₀ ∈ E, ∃ B : ℝ, 0 < B ∧
     ∀ t, 0 ≤ t → ∀ A : Set (S → ℕ),
       |(∑' y, if y ∈ A then lawMass N x₀ t y else 0) -
           ∑' y, if y ∈ A then π y else 0| ≤ B * Real.exp (-c * t)
@@ -129,7 +129,9 @@ def HasUniformMomentBounds [Fintype S] [Fintype ρ] (N : StochasticCRN S ρ)
     (E : Set (S → ℕ)) (v : S → ℝ) : Prop :=
   ∀ m : ℕ, 1 ≤ m → ∃ C_lim : ℝ, 0 < C_lim ∧
     ∀ x₀ ∈ E, ∃ C₀ : ℝ, 0 < C₀ ∧
-      (∀ t, 0 ≤ t → weightedMomentAt N v x₀ m t ≤ C₀) ∧
+      (∀ t, 0 ≤ t →
+        Summable (fun y => lawMass N x₀ t y * (weightedSize v y) ^ m) ∧
+          weightedMomentAt N v x₀ m t ≤ C₀) ∧
       ∀ ε : ℝ, 0 < ε → ∃ T : ℝ, 0 ≤ T ∧
         ∀ t, T ≤ t → weightedMomentAt N v x₀ m t ≤ C_lim + ε
 
@@ -148,8 +150,10 @@ def HasPolynomialGrowth [Fintype S] (v : S → ℝ) (f : (S → ℕ) → ℝ) : 
 def HasMomentConvergence [Fintype S] [Fintype ρ] (N : StochasticCRN S ρ)
     (E : Set (S → ℕ)) (π : (S → ℕ) → ℝ) : Prop :=
   ∀ α : S → ℕ, Summable (fun x => π x * stateMonomial α x) ∧
-    ∀ x₀ ∈ E, Tendsto (fun t => expectationAt N x₀ t (stateMonomial α)) atTop
-      (𝓝 (stationaryExpectation π (stateMonomial α)))
+    ∀ x₀ ∈ E,
+      (∀ t, 0 ≤ t → Summable (fun y => lawMass N x₀ t y * stateMonomial α y)) ∧
+        Tendsto (fun t => expectationAt N x₀ t (stateMonomial α)) atTop
+          (𝓝 (stationaryExpectation π (stateMonomial α)))
 
 /-- Expectation convergence and the almost-sure trajectory ergodic theorem for every
 polynomially growing observable. -/
@@ -158,7 +162,8 @@ def HasPolynomialErgodicTheorem [Fintype S] [Fintype ρ] (N : StochasticCRN S ρ
   ∀ f : (S → ℕ) → ℝ, HasPolynomialGrowth v f →
     Summable (fun x => π x * f x) ∧
       ∀ x₀ ∈ E,
-        Tendsto (fun t => expectationAt N x₀ t f) atTop (𝓝 (stationaryExpectation π f)) ∧
+        (∀ t, 0 ≤ t → Summable (fun y => lawMass N x₀ t y * f y)) ∧
+          Tendsto (fun t => expectationAt N x₀ t f) atTop (𝓝 (stationaryExpectation π f)) ∧
           ∀ᵐ ω ∂N.inputMeasure,
             Tendsto (fun t => occupation (fun s ω => N.path x₀ ω s) f t ω / t) atTop
               (𝓝 (stationaryExpectation π f))
@@ -168,7 +173,9 @@ stationary law. -/
 def HasLightTails [Fintype S] [Fintype ρ] (N : StochasticCRN S ρ)
     (E : Set (S → ℕ)) (v : S → ℝ) (π : (S → ℕ) → ℝ) : Prop :=
   (∀ x₀ ∈ E, ∃ ε C : ℝ, 0 < ε ∧ 0 < C ∧
-    ∀ t, 0 ≤ t → expectationAt N x₀ t (fun x => Real.exp (ε * weightedSize v x)) ≤ C) ∧
+    ∀ t, 0 ≤ t →
+      Summable (fun y => lawMass N x₀ t y * Real.exp (ε * weightedSize v y)) ∧
+        expectationAt N x₀ t (fun x => Real.exp (ε * weightedSize v x)) ≤ C) ∧
     ∃ ε : ℝ, 0 < ε ∧ Summable (fun x => π x * Real.exp (ε * weightedSize v x))
 
 /-- The full collection of non-explosion, ergodicity, moment and tail conclusions of Condition
@@ -193,7 +200,8 @@ mixed moments and polynomially growing observables, the trajectory ergodic theor
 and stationary exponential moments.
 
 Source: Gupta, Briat and Khammash (2014), Condition 1 with `c₅ = 0`, Theorems 2, 3, 5, 6 and
-Proposition 4. -/
+Proposition 4. The source states the ergodic and moment conclusions; the explicit non-explosion
+clause follows from DD1 because a positive weighted size has finite sublevel sets. -/
 public theorem_wanted drift_diffusivity (N : StochasticCRN S ρ) [Fintype S] [Fintype ρ]
     (E : Set (S → ℕ)) (v : S → ℝ) (hE : IsIrreducibleStateSpace N E)
     (hDD : ConditionDD N E v) :
@@ -217,7 +225,7 @@ the Metzler drift matrix `A = S W` being Hurwitz provides a positive weight `v` 
 That weight satisfies Condition DD and therefore gives exponential ergodicity, convergence and
 boundedness of all moments, and light tails.
 
-Source: Gupta, Briat and Khammash (2014), Proposition 7. -/
+Source: Gupta, Briat and Khammash (2014), Proposition 7, sufficient direction. -/
 public theorem_wanted unimolecular_hurwitz (N : StochasticCRN S ρ) [Fintype S]
     [DecidableEq S] [Fintype ρ] (E : Set (S → ℕ)) (W : Matrix ρ S ℝ) (b : ρ → ℝ)
     (hE : IsIrreducibleStateSpace N E) (huni : IsUnimolecularOn N E W b)
@@ -232,7 +240,7 @@ attained in the family. If `Amax` is Hurwitz, then every member admits a positiv
 drift–diffusivity weight and has all conclusions above. This is the source's robust criterion for
 rate constants ranging over a parameter box.
 
-Source: Gupta, Briat and Khammash (2014), Proposition 8. -/
+Source: Gupta, Briat and Khammash (2014), Proposition 8, sufficient direction. -/
 public theorem_wanted robust_unimolecular_hurwitz {Θ : Type*} (N : Θ → StochasticCRN S ρ)
     [Fintype S] [DecidableEq S] [Fintype ρ] (E : Θ → Set (S → ℕ))
     (W : Θ → Matrix ρ S ℝ) (b : Θ → ρ → ℝ) (Amax : Matrix S S ℝ)
