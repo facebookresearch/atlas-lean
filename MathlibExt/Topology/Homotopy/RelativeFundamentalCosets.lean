@@ -11,6 +11,8 @@ module
 public import MathlibExt.Topology.Homotopy.RelativeOneDiskPaths
 public import Mathlib.AlgebraicTopology.FundamentalGroupoid.FundamentalGroup
 public import Mathlib.GroupTheory.Coset.Defs
+import MathlibExt.AlgebraicTopology.FundamentalGroupoid.LoopRepresentatives
+import Mathlib.Order.Setoid.Basic
 
 /-!
 # The cosets of the relative fundamental pointed set
@@ -51,8 +53,7 @@ def ofLoop (g : FundamentalGroup X x.val) : DiskClass s x :=
 
 private lemma loop_rep {T : Type*} [TopologicalSpace T] {t : T} (g : FundamentalGroup T t) :
     ∃ p : Path t t, FundamentalGroup.fromPath (.mk p) = g := by
-  obtain ⟨p,h⟩ := Path.Homotopic.Quotient.mk_surjective g.toPath
-  exact ⟨p, End.ext h⟩
+  exact ⟨FundamentalGroup.loopRepresentative g, FundamentalGroup.fromPath_loopRepresentative g⟩
 
 /-- **Relative equality of loops is detected by the fundamental group image of the subspace.**
 Two ambient loop classes $g,k$ at a point of the subspace agree as relative one-disk
@@ -123,10 +124,6 @@ theorem mem_range_iff (c : DiskClass s x) : c ∈ range (ofLoop s x) ↔
     let q := (u.map continuous_subtype_val).trans p
     exact ⟨FundamentalGroup.fromPath (.mk q), (ofPath_eq_iff s x q p).mpr ⟨u,.refl _⟩⟩
 
-private def descend : FundamentalGroup X x.val ⧸ (FundamentalGroup.map (.subtypeVal A) x).range →
-    DiskClass s x := Quotient.lift (ofLoop s x) fun g k h => (ofLoop_eq_iff s x g k).mpr
-      ((QuotientGroup.leftRel_apply).mp h)
-
 /-- **Cosets classify the relative one-disk classes over the marked subspace component.**
 For any subspace and basepoint let $H$ be its fundamental group image in the ambient
 group $G$. The coset represented by $g$ corresponds to the relative class of that loop.
@@ -139,16 +136,17 @@ Source: Posed as an exercise in A. Hatcher,
 §4.1, Exercise 5, p. 358, for path-connected pairs. The fiber statement is derived here. -/
 def componentEquiv : (FundamentalGroup X x.val ⧸ (FundamentalGroup.map (.subtypeVal A) x).range) ≃
     {c : DiskClass s x // startComponent s x c = ZerothHomotopy.mk x} := by
-  let f := descend s x
-  have mem (z) : startComponent s x (f z) = ZerothHomotopy.mk x := by
-    obtain ⟨g,rfl⟩ := QuotientGroup.mk_surjective z
-    exact (mem_range_iff s x _).mp ⟨g,rfl⟩
-  refine Equiv.ofBijective (fun z => ⟨f z,mem z⟩) ⟨?_,?_⟩
-  · rintro u v eq; obtain ⟨g,rfl⟩ := QuotientGroup.mk_surjective u
-    obtain ⟨k,rfl⟩ := QuotientGroup.mk_surjective v
-    exact QuotientGroup.eq.mpr ((ofLoop_eq_iff s x g k).mp (congrArg Subtype.val eq))
-  · rintro ⟨c,h⟩; obtain ⟨g,rfl⟩ := (mem_range_iff s x c).mpr h
-    exact ⟨QuotientGroup.mk g,Subtype.ext rfl⟩
+  let f (g : FundamentalGroup X x.val) : {c : DiskClass s x // startComponent s x c = .mk x} :=
+    ⟨ofLoop s x g, (mem_range_iff s x _).mp ⟨g, rfl⟩⟩
+  exact (Quotient.congrRight
+    (r := QuotientGroup.leftRel (FundamentalGroup.map (.subtypeVal A) x).range)
+    (r' := Setoid.ker f) fun g k ↦ by
+      change _ ↔ f g = f k
+      rw [Subtype.ext_iff]
+      exact QuotientGroup.leftRel_apply.trans (ofLoop_eq_iff s x g k).symm).trans <|
+    Setoid.quotientKerEquivOfSurjective f (fun ⟨c,h⟩ ↦ by
+      obtain ⟨g,rfl⟩ := (mem_range_iff s x c).mpr h
+      exact ⟨g,rfl⟩)
 
 lemma componentEquiv_mk (g : FundamentalGroup X x.val) :
     (componentEquiv s x (QuotientGroup.mk g)).val = ofLoop s x g := by unfold componentEquiv; rfl
@@ -182,7 +180,8 @@ disk. Thus the description commutes with the actual maps on both kinds of repres
 
 Source: Posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition,
-§4.1, Exercise 5, printed p. 358, for the natural coset identification. -/
+§4.1, Exercise 5, printed p. 358, for the natural coset identification of path-connected
+pairs. Naturality for path-connected subspaces of arbitrary ambient spaces is derived here. -/
 theorem cosetEquiv_natural {Y : Type*} [TopologicalSpace Y] {B : Set Y}
     [PathConnectedSpace A] [PathConnectedSpace B] (f : C(X, Y)) (hf : MapsTo f A B)
     (g : FundamentalGroup X x.val) (v : DiskMap s x)
