@@ -17,8 +17,9 @@ public import MathlibExt.Probability.Process.ContinuousTimeMarkovChain.Path
 Parasnis, Kato, Sakhale, Franceschetti and Touri study a continuous-time SIR epidemic on a
 random dynamic directed network. The population is split into finitely many groups. A present
 edge from an infected member of group `j` to a susceptible member of group `i` transmits at
-rate `B i j`, infected members of group `i` recover at rate `γ i`, and each directed edge is
-redrawn at rate `lam n`, independently taking value `true` with probability `ρ i j / n`.
+rate `B i j`, infected members of group `i` recover at rate `γ i`, and in a population of size
+`N` each directed edge is redrawn at rate `lam`, independently becoming present with probability
+`ρ i j / N`.
 
 `NetworkState` includes a parity bit for every edge redraw, as in the source's augmented state
 space. Thus every redraw is a genuine transition even when it selects the edge's current value.
@@ -202,14 +203,15 @@ values. (`hQ` records that the displayed generators are rate matrices.)
 
 If `lam n → ∞`, then on every finite horizon the expected squared distance of each group's
 susceptible-infected fraction pair from `(y,w)` tends uniformly to zero. Conversely, if
-`lam n` tends to a positive finite `lamInf`, then on every interval where every `y_i` and `w_i`
-remains positive there are a group `q` and `ε > 0` for which the liminf, as `n → ∞`, of the
-supremum over the interval of the probability of deviation by more than `ε` is positive.
+`lam n` tends to a positive finite `lamInf`, then on every nondegenerate interval
+`[t₁, t₂]`, with `t₁ < t₂`, where every `y_i` and `w_i` remains positive, there are a group `q`
+and `ε > 0` for which the liminf, as `n → ∞`, of the supremum over the interval of the probability
+of deviation by more than `ε` is positive.
 
 Source: Parasnis et al. (2021), Theorems 1 and 2; expanded preprint arXiv:2203.05111,
 Sections 2--4. -/
 theorem_wanted fastRewiring_meanField_and_converse
-    {m : ℕ} (n₀ : ℕ) (hn₀ : 0 < n₀)
+    {m : ℕ} (n₀ : ℕ)
     (group : (n : ℕ) → Fin (n₀ + n) → Fin m)
     (B ρ : Fin m → Fin m → ℝ) (γ : Fin m → ℝ) (lam : ℕ → ℝ)
     (hB : ∀ i j, 0 < B i j) (hρ : ∀ i j, 0 < ρ i j)
@@ -227,7 +229,7 @@ theorem_wanted fastRewiring_meanField_and_converse
           (rateMatrix (group n) B γ ρ (lam n)) (hQ n) (z₀ n) y w t)
           (fun _ : ℝ≥0 => 0) atTop (Icc 0 T)) ∧
     (∀ lamInf : ℝ, 0 < lamInf → Tendsto lam atTop (𝓝 lamInf) →
-      ∀ t₁ t₂ : ℝ≥0, t₁ ≤ t₂ →
+      ∀ t₁ t₂ : ℝ≥0, t₁ < t₂ →
         (∀ i (t : ℝ≥0), t ∈ Icc t₁ t₂ → 0 < y i t ∧ 0 < w i t) →
         ∃ q : Fin m, ∃ ε : ℝ, 0 < ε ∧
           0 < liminf (fun n => ⨆ t : Icc t₁ t₂,
