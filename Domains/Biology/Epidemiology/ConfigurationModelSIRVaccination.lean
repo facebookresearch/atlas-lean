@@ -85,8 +85,7 @@ namespace Domains.Biology.Epidemiology.ConfigurationModelSIRVaccination
 initial degree measure `μ^S₀` of the susceptible nodes and the vaccination weight `ξ`; the real
 power is `Real.rpow`. In the source, a susceptible node of degree `k` has escaped infection with
 probability `α_t^k` and vaccination with probability `θ_t^{ξ(k)}`, and `g(α_t, θ_t)` is the
-proportion `S_t` of susceptible nodes at time `t`; that reading is the content of its Theorem 1,
-which this repository does not state.
+proportion `S_t` of susceptible nodes at time `t`; that reading is the content of its Theorem 1.
 Source: Ferreyra, Jonckheere and Pinasco (2021), arXiv:1912.12350v3, Section 3.2, (4). -/
 noncomputable def g (mu0 xi : ℕ → ℝ) (α θ : ℝ) : ℝ :=
   ∑' k : ℕ, mu0 k * α ^ k * θ ^ (xi k)

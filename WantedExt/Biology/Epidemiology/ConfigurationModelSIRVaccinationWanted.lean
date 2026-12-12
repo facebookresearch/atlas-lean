@@ -69,11 +69,10 @@ region, the closed limit system has a solution on `[0, T]` taking that datum at 
 every solution taking that datum at time `0` agrees with it on `[0, T]`.
 
 The source states the Cauchy problem for an arbitrary initial datum; it is taken here in the
-model's state region `IsInitialDatum`, the region its variables describe: `α₀, θ₀ ∈ (0, 1]` and
-the edge proportions in the simplex are what make the right-hand side Lipschitz, and the
-nonnegative `I₀` and `V₀` belong to the region although neither `I` nor `V` enters the
-right-hand side. The source's horizon is nonnegative; `_hT` records that, and Lean does not need
-it, since `Icc 0 T` is empty for `T < 0`.
+model's state region `IsInitialDatum`, the region the source's variables describe and on which
+it states that the right-hand side is Lipschitz. Neither `I` nor `V` enters the right-hand side;
+their nonnegativity belongs to the region. The source's horizon is nonnegative; `_hT` records
+that, and Lean does not need it, since `Icc 0 T` is empty for `T < 0`.
 
 Source: Ferreyra, Jonckheere and Pinasco (2021), arXiv:1912.12350v3, Section 3.2, Proposition 1
 ("the right-hand side of the system is Lipschitz and uniformly bounded, and the problem (5) hence
