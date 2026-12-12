@@ -15,3 +15,4 @@ Models of cells and cell populations: cell-cycle clustering and coupled oscillat
 - [Vertex models of epithelial tissues](vertex-models-of-epithelial-tissues/README.md)
 - [Cell populations, physiology and cell mechanics](cell-populations-physiology-and-mechanics/README.md)
 - [Stem-cell lineage branching and neutral clonal drift](stem-cell-lineage-branching/README.md)
+- [Gene Circuit Logic and Stochastic Kinetics](gene-circuit-logic-and-stochastic-kinetics/README.md)

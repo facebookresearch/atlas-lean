@@ -2,6 +2,8 @@
 
 Mathematical models of biomolecular kinetics and nonequilibrium thermodynamics: moment equations for the aggregation of filaments by nucleated polymerization, and the irreversibility of semi-Markov jump processes inferred from waiting-time statistics.
 
+- [Biomolecular Kinetics, Topology and Sensing](biomolecular-kinetics-topology-and-sensing/README.md)
+
 ## Reading order
 
 - [Aggregation kinetics](aggregation-kinetics/README.md): moment equations for filament assembly.
