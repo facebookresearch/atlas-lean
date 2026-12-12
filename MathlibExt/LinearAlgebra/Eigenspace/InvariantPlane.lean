@@ -19,8 +19,9 @@ import Mathlib.Tactic.FinCases
 /-!
 # Invariant planes for linear operators
 
-A real linear operator need not have an invariant line, but in dimension at least two it always
-has an invariant plane. The proof uses only the degree bound on irreducible real polynomials.
+A real linear operator need not have an invariant line, but on a finite-dimensional space of
+dimension at least two it always has an invariant plane. The proof uses only the degree bound on
+irreducible real polynomials.
 
 ## Main results
 
