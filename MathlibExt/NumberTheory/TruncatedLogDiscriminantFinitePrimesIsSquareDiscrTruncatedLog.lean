@@ -188,14 +188,21 @@ private lemma eval_one_eq (q m : ℕ) :
   intro i _
   simp [eval_mul, eval_pow, eval_C, eval_X]
 
+/-- Let $K$ be a commutative ring with an inverse operation. If the cast of the natural-number
+quotient $m!/i$ equals $m! \cdot i^{-1}$ in $K$ for every $1 \le i \le m$, then the image of
+`excA m` in $K$ is $m! \sum_{i=1}^{m} i^{-1}$. -/
+private lemma cast_excA {K : Type*} [CommRing K] [Inv K] (m : ℕ)
+    (h : ∀ i ∈ Finset.Icc 1 m, (((m.factorial / i : ℕ) : ℤ) : K) = (m.factorial : K) * (i : K)⁻¹) :
+    (excA m : K) = (m.factorial : K) * ∑ i ∈ Finset.Icc 1 m, (i : K)⁻¹ := by
+  rw [excA, Int.cast_sum, Finset.mul_sum]
+  exact Finset.sum_congr rfl h
+
 private lemma dvd_excA_of_eval_eq_zero {m q : ℕ} (hq : q.Prime) (hlt : m < q)
     (h0 : logSum(ZMod q, m).eval 1 = 0) : (q : ℤ) ∣ excA m := by
   have hcast : ((excA m : ℤ) : ZMod q) =
       ((Nat.factorial m : ℕ) : ZMod q) * logSum(ZMod q, m).eval 1 := by
-    rw [excA, Int.cast_sum, eval_one_eq, Finset.mul_sum]
-    apply Finset.sum_congr rfl
-    intro i hi
-    exact cast_div_factorial hq hlt (Finset.mem_Icc.mp hi).1 (Finset.mem_Icc.mp hi).2
+    rw [eval_one_eq, cast_excA m fun _ hi =>
+      cast_div_factorial hq hlt (Finset.mem_Icc.mp hi).1 (Finset.mem_Icc.mp hi).2]
   have h0' : ((excA m : ℤ) : ZMod q) = 0 := by rw [hcast, h0, mul_zero]
   exact (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp h0'
 
@@ -222,17 +229,23 @@ private lemma excG_natDegree {m : ℕ} (hm : 1 ≤ m) : (excG m).natDegree = m :
       (by omega : 0 < m)
     exact_mod_cast hpos.ne'
 
-private lemma excG_map {m q : ℕ} (hq : q.Prime) (hlt : m < q) :
-    (excG m).map (Int.castRingHom (ZMod q)) =
-      C (((Nat.factorial m : ℕ)) : ZMod q) * logSum(ZMod q, m) := by
+/-- Let $K$ be a commutative ring with an inverse operation. If the cast of the natural-number
+quotient $m!/i$ equals $m! \cdot i^{-1}$ in $K$ for every $1 \le i \le m$, then the image of
+`excG m` in $K[X]$ is $m! \sum_{i=1}^{m} i^{-1} X^i$. -/
+private lemma excG_map_of_cast {K : Type*} [CommRing K] [Inv K] (m : ℕ)
+    (h : ∀ i ∈ Finset.Icc 1 m, (((m.factorial / i : ℕ) : ℤ) : K) = (m.factorial : K) * (i : K)⁻¹) :
+    (excG m).map (Int.castRingHom K) = C (m.factorial : K) * logSum(K, m) := by
   rw [excG, Polynomial.map_sum, Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro i hi
+  refine Finset.sum_congr rfl fun i hi => ?_
   rw [Polynomial.map_mul, map_C, Polynomial.map_pow, map_X, Int.coe_castRingHom,
     ← mul_assoc, ← C_mul]
-  congr 1
-  congr 1
-  exact cast_div_factorial hq hlt (Finset.mem_Icc.mp hi).1 (Finset.mem_Icc.mp hi).2
+  exact congrArg (fun a : K => C a * X ^ i) (h i hi)
+
+private lemma excG_map {m q : ℕ} (hq : q.Prime) (hlt : m < q) :
+    (excG m).map (Int.castRingHom (ZMod q)) =
+      C (((Nat.factorial m : ℕ)) : ZMod q) * logSum(ZMod q, m) :=
+  excG_map_of_cast m fun _ hi =>
+    cast_div_factorial hq hlt (Finset.mem_Icc.mp hi).1 (Finset.mem_Icc.mp hi).2
 
 private lemma logSum_natDegree_le {K : Type*} [Field K] (m : ℕ) :
     logSum(K, m).natDegree ≤ m := by
@@ -309,13 +322,8 @@ private lemma cast_factorial_div {K : Type*} [Field K] [CharZero K] {m i : ℕ}
   rw [Int.cast_natCast, Nat.cast_div_charZero (Nat.dvd_factorial hi₁ him), div_eq_mul_inv]
 
 private lemma excG_map_charZero {K : Type*} [Field K] [CharZero K] (m : ℕ) :
-    (excG m).map (Int.castRingHom K) = C (m.factorial : K) * logSum(K, m) := by
-  rw [excG, Polynomial.map_sum, Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro i hi
-  rw [Polynomial.map_mul, map_C, Polynomial.map_pow, map_X, Int.coe_castRingHom,
-    ← mul_assoc, ← C_mul]
-  exact congrArg (fun a : K => C a * X ^ i) (cast_factorial_div hi)
+    (excG m).map (Int.castRingHom K) = C (m.factorial : K) * logSum(K, m) :=
+  excG_map_of_cast m fun _ hi => cast_factorial_div hi
 
 private lemma excR_eq {K : Type*} [Field K] [CharZero K] {m : ℕ} (hm : 1 ≤ m) :
     (excR m : K) = (m.factorial : K) ^ geomPoly(K, m).natDegree *
@@ -381,12 +389,9 @@ private lemma key_nonsquare {m q : ℕ} (hq : q.Prime) (hm : 1 ≤ m) (hlt : m <
     (pow_ne_zero _ fun h => hR (dvd_excR_of_resultant_eq_zero hq hm hlt h))
 
 private lemma excA_eq (m : ℕ) : (excA m : ℚ) = (m.factorial : ℚ) * harmonic m := by
-  rw [excA, Int.cast_sum, harmonic, Finset.mul_sum, ← Finset.Ico_add_one_right_eq_Icc,
-    Finset.sum_Ico_eq_sum_range, Nat.add_sub_cancel]
-  refine Finset.sum_congr rfl fun i hi => ?_
-  have him := Finset.mem_range.mp hi
-  have hmem : i + 1 ∈ Finset.Icc 1 m := Finset.mem_Icc.mpr ⟨by omega, by omega⟩
-  simpa [Nat.add_comm 1 i] using (cast_factorial_div (K := ℚ) hmem)
+  rw [cast_excA m fun _ hi => cast_factorial_div hi, harmonic,
+    ← Finset.Ico_add_one_right_eq_Icc, Finset.sum_Ico_eq_sum_range, Nat.add_sub_cancel]
+  simp [Nat.add_comm 1]
 
 private lemma excR_eq_auxProduct {m : ℕ} (hm : 1 ≤ m) :
     (excR m : ℚ) = (m.factorial : ℚ) ^ geomPoly(ℚ, m).natDegree * truncatedLogAuxProduct m := by
@@ -483,28 +488,14 @@ public theorem finite_primes_isSquare_discr_truncatedLog {m : ℕ} (hm : 1 ≤ m
   · tauto
   · have hlt : m < q := by omega
     by_cases hdvdA : (q : ℤ) ∣ finite_primes_isSquare_discr_truncatedLog.excA m
-    · have hApos : 0 < (finite_primes_isSquare_discr_truncatedLog.excA m).natAbs :=
-        Int.natAbs_pos.mpr
-          (ne_of_gt (finite_primes_isSquare_discr_truncatedLog.excA_pos hm))
-      have h1 : q ∣ (finite_primes_isSquare_discr_truncatedLog.excA m).natAbs := by
-        have h2 : (Int.natAbs (q : ℤ)) ∣
-            (finite_primes_isSquare_discr_truncatedLog.excA m).natAbs :=
-          Int.natAbs_dvd_natAbs.mpr hdvdA
-        rwa [Int.natAbs_natCast] at h2
-      have hleA : q ≤ (finite_primes_isSquare_discr_truncatedLog.excA m).natAbs :=
-        Nat.le_of_dvd hApos h1
+    · have hleA := Int.natAbs_le_of_dvd_ne_zero hdvdA
+        (finite_primes_isSquare_discr_truncatedLog.excA_pos hm).ne'
+      rw [Int.natAbs_natCast] at hleA
       tauto
     · by_cases hdvdR : (q : ℤ) ∣ finite_primes_isSquare_discr_truncatedLog.excR m
-      · have hRpos : 0 < (finite_primes_isSquare_discr_truncatedLog.excR m).natAbs :=
-          Int.natAbs_pos.mpr
-            (finite_primes_isSquare_discr_truncatedLog.excR_ne_zero hm)
-        have h1 : q ∣ (finite_primes_isSquare_discr_truncatedLog.excR m).natAbs := by
-          have h2 : (Int.natAbs (q : ℤ)) ∣
-              (finite_primes_isSquare_discr_truncatedLog.excR m).natAbs :=
-            Int.natAbs_dvd_natAbs.mpr hdvdR
-          rwa [Int.natAbs_natCast] at h2
-        have hleR : q ≤ (finite_primes_isSquare_discr_truncatedLog.excR m).natAbs :=
-          Nat.le_of_dvd hRpos h1
+      · have hleR := Int.natAbs_le_of_dvd_ne_zero hdvdR
+          (finite_primes_isSquare_discr_truncatedLog.excR_ne_zero hm)
+        rw [Int.natAbs_natCast] at hleR
         tauto
       · exfalso
         exact finite_primes_isSquare_discr_truncatedLog.key_nonsquare hqp hm hlt h4 hdvdA

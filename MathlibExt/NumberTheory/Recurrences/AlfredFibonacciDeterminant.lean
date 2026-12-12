@@ -118,90 +118,13 @@ private theorem RHS_step (m n : ℤ) :
 private theorem fib_E (m n : ℤ) :
     Int.fib m * Int.fib (n - 1) - Int.fib (m - 1) * Int.fib n =
       (-1 : ℤ) ^ ((m + 1).natAbs) * Int.fib (n - m) := by
-  have step : ∀ t : ℤ, (Int.fib m * Int.fib ((t + 2) - 1) - Int.fib (m - 1) * Int.fib (t + 2) -
-      (-1 : ℤ) ^ ((m + 1).natAbs) * Int.fib ((t + 2) - m)) =
-      (Int.fib m * Int.fib (t - 1) - Int.fib (m - 1) * Int.fib t -
-        (-1 : ℤ) ^ ((m + 1).natAbs) * Int.fib (t - m)) +
-      (Int.fib m * Int.fib ((t + 1) - 1) - Int.fib (m - 1) * Int.fib (t + 1) -
-        (-1 : ℤ) ^ ((m + 1).natAbs) * Int.fib ((t + 1) - m)) := by
-    intro t
-    have hE := E_step m t
-    have hR := RHS_step m t
-    linarith
-  have pos2 : ∀ t : ℕ,
-      (Int.fib m * Int.fib (((t : ℤ)) - 1) - Int.fib (m - 1) * Int.fib t -
-        (-1 : ℤ) ^ ((m + 1).natAbs) * Int.fib (t - m)) = 0 ∧
-      (Int.fib m * Int.fib ((((t + 1 : ℕ) : ℤ)) - 1) - Int.fib (m - 1) * Int.fib ((t + 1 : ℕ) : ℤ) -
-        (-1 : ℤ) ^ ((m + 1).natAbs) * Int.fib ((((t + 1 : ℕ) : ℤ)) - m)) = 0 := by
-    intro t
-    induction t with
-    | zero =>
-      have c0 : (((0 : ℕ) : ℤ)) = (0 : ℤ) := by simp
-      have c1 : ((((0 + 1 : ℕ)) : ℤ)) = (1 : ℤ) := by simp
-      rw [c0]
-      constructor
-      · have h := E_base0 m
-        linarith
-      · rw [c1]
-        have h := E_base1 m
-        linarith
-    | succ t ih =>
-      constructor
-      · exact ih.2
-      · have hs := E_step m ((t : ℤ))
-        have hr := RHS_step m ((t : ℤ))
-        have e1 : ((((t + 1 + 1 : ℕ)) : ℤ)) = ((t : ℤ)) + 2 := by push_cast; ring
-        have e2 : ((((t + 1 : ℕ)) : ℤ)) = ((t : ℤ)) + 1 := by push_cast; ring
-        rw [e1]
-        rw [e2] at ih
-        linarith [ih.1, ih.2, hs, hr]
-  have pos : ∀ t : ℕ, (Int.fib m * Int.fib (((t : ℤ)) - 1) - Int.fib (m - 1) * Int.fib t -
-      (-1 : ℤ) ^ ((m + 1).natAbs) * Int.fib (t - m)) = 0 := fun t => (pos2 t).1
-  have neg2 : ∀ t : ℕ,
-      (Int.fib m * Int.fib (((-(t : ℤ))) - 1) - Int.fib (m - 1) * Int.fib (-(t : ℤ)) -
-        (-1 : ℤ) ^ ((m + 1).natAbs) * Int.fib ((-(t : ℤ)) - m)) = 0 ∧
-      (Int.fib m * Int.fib (((-(((t + 1 : ℕ)) : ℤ))) - 1) -
-        Int.fib (m - 1) * Int.fib (-(((t + 1 : ℕ)) : ℤ)) -
-        (-1 : ℤ) ^ ((m + 1).natAbs) * Int.fib (((-(((t + 1 : ℕ)) : ℤ))) - m)) = 0 := by
-    intro t
-    induction t with
-    | zero =>
-      have c0 : ((-(0 : ℕ) : ℤ)) = (0 : ℤ) := by simp
-      have c1 : ((-(((0 + 1 : ℕ)) : ℤ))) = (-1 : ℤ) := by simp
-      rw [c0]
-      constructor
-      · have h := E_base0 m
-        linarith
-      · rw [c1]
-        have h1 := pos 1
-        have h0 := pos 0
-        have hs := step (-1 : ℤ)
-        have e1 : ((-1 : ℤ) + 2) = (1 : ℤ) := by ring
-        have e2 : ((-1 : ℤ) + 1) = (0 : ℤ) := by ring
-        rw [e1] at hs
-        rw [e2] at hs
-        simp only [Nat.cast_one, Nat.cast_zero] at h1 h0
-        linarith
-    | succ t ih =>
-      constructor
-      · exact ih.2
-      · have hs := step (-(((t : ℤ)) + 2))
-        have eA : (-(((t : ℤ)) + 2)) + 2 = -((t : ℤ)) := by ring
-        have eB : (-(((t : ℤ)) + 2)) + 1 = -((((t + 1 : ℕ)) : ℤ)) := by push_cast; ring
-        have eC : ((((t + 1 + 1 : ℕ)) : ℤ)) = ((t : ℤ)) + 2 := by push_cast; ring
-        rw [eA, eB] at hs
-        rw [eC]
-        have eD : (-((((t + 1 : ℕ)) : ℤ))) = -(((t : ℤ)) + 1) := by push_cast; ring
-        rw [eD] at ih hs
-        linarith [ih.1, ih.2, hs]
-  have neg : ∀ t : ℕ,
-      (Int.fib m * Int.fib (((-(t : ℤ))) - 1) - Int.fib (m - 1) * Int.fib (-(t : ℤ)) -
-        (-1 : ℤ) ^ ((m + 1).natAbs) * Int.fib ((-(t : ℤ)) - m)) = 0 := fun t => (neg2 t).1
-  obtain ⟨t, rfl | rfl⟩ := n.eq_nat_or_neg
-  · have h := pos t
-    linarith
-  · have h := neg t
-    linarith
+  set s := (-1 : ℤ) ^ ((m + 1).natAbs)
+  have h0 : Int.fib m = s * Int.fib (-m) := by simpa using E_base0 m
+  have h1 : -Int.fib (m - 1) = s * Int.fib (1 - m) := by simpa using E_base1 m
+  have hadd := Int.fib_add (1 - m) (n - 1)
+  rw [show 1 - m + (n - 1) = n - m by ring, show 1 - m - 1 = -m by ring,
+    show n - 1 + 1 = n by ring] at hadd
+  linear_combination Int.fib (n - 1) * h0 + Int.fib n * h1 - s * hadd
 
 private theorem fib_D (m n k : ℤ) :
     Int.fib m * Int.fib (n + k) - Int.fib n * Int.fib (m + k) =
@@ -218,16 +141,18 @@ private theorem fib_D (m n k : ℤ) :
   rw [hD, hE]
   ring
 
+/-- For any `g : ℕ → ℕ → ℕ`, the sum over `i : Fin (r + 1)` of `g i c`, where `c` is the number
+of `j : Fin (r + 1)` with `i < j`, equals the sum of `g t (r - t)` over `0 ≤ t ≤ r`. -/
+private theorem sum_fin_card_Ioi (r : ℕ) (g : ℕ → ℕ → ℕ) :
+    ∑ i : Fin (r + 1), g i.val (Finset.Ioi i).card = ∑ t ∈ Finset.range (r + 1), g t (r - t) := by
+  rw [← Fin.sum_univ_eq_sum_range (fun t => g t (r - t)) (r + 1)]
+  apply Finset.sum_congr rfl
+  intro i _
+  rw [Fin.card_Ioi, Nat.add_sub_cancel]
+
 private theorem card_pairs (r : ℕ) :
     ∑ i : Fin (r + 1), (Finset.Ioi i).card = Nat.choose (r + 1) 2 := by
-  have h0 := Fin.sum_univ_eq_sum_range (fun t => r - t) (r + 1)
-  have h1 : ∑ i : Fin (r + 1), (Finset.Ioi i).card = ∑ t ∈ Finset.range (r + 1), (r - t) := by
-    rw [← h0]
-    apply Finset.sum_congr rfl
-    intro i _
-    rw [Fin.card_Ioi]
-    omega
-  rw [h1]
+  rw [sum_fin_card_Ioi r (fun _ c => c)]
   have h2 : ∑ t ∈ Finset.range (r + 1), (r - t) = ∑ t ∈ Finset.range (r + 1), t := by
     have h := Finset.sum_range_reflect (fun t => t) (r + 1)
     simpa using h
@@ -271,14 +196,7 @@ private theorem wsum_range (r : ℕ) :
 
 private theorem wsum_fin (r : ℕ) :
     ∑ i : Fin (r + 1), (i.val * (Finset.Ioi i).card) = Nat.choose (r + 1) 3 := by
-  have h0 := Fin.sum_univ_eq_sum_range (fun t => t * (r - t)) (r + 1)
-  have h1 : ∑ i : Fin (r + 1), (i.val * (Finset.Ioi i).card) =
-      ∑ t ∈ Finset.range (r + 1), t * (r - t) := by
-    rw [← h0]
-    apply Finset.sum_congr rfl
-    intro i _
-    rw [Fin.card_Ioi, Nat.add_sub_cancel]
-  rw [h1]
+  rw [sum_fin_card_Ioi r (fun t c => t * c)]
   exact wsum_range r
 
 private theorem pair_diff_prod_range (r : ℕ) (f : ℕ → ℤ) :
