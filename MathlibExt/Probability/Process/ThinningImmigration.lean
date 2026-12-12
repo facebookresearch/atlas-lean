@@ -111,7 +111,7 @@ private theorem mul_mem {x y : ℝ} (hx : x ∈ Icc 0 1) (hy : y ∈ Icc 0 1) : 
 
 open MathlibExt.Analysis.SpecificLimits.PowerSeriesCoeffEqOfAgreeOnReciprocalsWanted in
 private theorem measure_eq_of_pgf (μ ν : Measure ℕ) [IsProbabilityMeasure μ]
-    [IsProbabilityMeasure ν] (h : ∀ u ∈ Icc (0 : ℝ) 1, pgf id μ (1-u) = pgf id ν (1-u)) :
+    [IsProbabilityMeasure ν] (h : ∀ u ∈ Icc (0 : ℝ) 1, pgf id μ (1 - u) = pgf id ν (1 - u)) :
     μ = ν := by
   have hs (ρ : Measure ℕ) [IsProbabilityMeasure ρ] (x : ℝ) (hx : |x| < 1) :
       Summable (fun n : ℕ => ρ.real {n} * x ^ n) := by
@@ -124,7 +124,7 @@ private theorem measure_eq_of_pgf (μ ν : Measure ℕ) [IsProbabilityMeasure μ
       let x : ℝ := 1 / (n + 2)
       have hx : x ∈ Icc (0 : ℝ) 1 := ⟨by dsimp [x]; positivity, by
         dsimp [x]; rw [div_le_one (by positivity)]; linarith [Nat.cast_nonneg (α := ℝ) n]⟩
-      have hh := h (1-x) ⟨sub_nonneg.mpr hx.2, by linarith [hx.1]⟩
+      have hh := h (1 - x) ⟨sub_nonneg.mpr hx.2, by linarith [hx.1]⟩
       have hax : |x| ≤ 1 := (abs_of_nonneg hx.1).trans_le hx.2
       rw [sub_sub_cancel, pgf, pgf,
         integral_countable (integrable_pow_of_abs_le_one (μ := μ) measurable_id hax),
@@ -165,8 +165,8 @@ theorem thinPoissonImmigration_fixed_iff (p : I) (a r : ℝ≥0) (μ : Measure �
   refine ⟨fun h => ?_, fun h => by rw [h, thinPoissonImmigration_poissonMeasure, hr]⟩
   have hr' := congrArg ((↑) : ℝ≥0 → ℝ) hr
   simp only [NNReal.coe_add, NNReal.coe_mul, unitInterval.coe_toNNReal] at hr'
-  let F (u : ℝ) := pgf id μ (1-u) * exp (r*u)
-  have hF (u : ℝ) (hu : u ∈ Icc 0 1) : F u = F (p*u) := by
+  let F (u : ℝ) := pgf id μ (1 - u) * exp (r * u)
+  have hF (u : ℝ) (hu : u ∈ Icc 0 1) : F u = F (p * u) := by
     have hg := pgf_thinPoissonImmigration p a μ hu
     rw [h] at hg
     simp only [F, hg, mul_assoc, ← exp_add]
@@ -179,16 +179,16 @@ theorem thinPoissonImmigration_fixed_iff (p : I) (a r : ℝ≥0) (μ : Measure �
     · intro u hu
       apply ae_of_all
       intro n
-      change ‖((1-u)^n : ℝ)‖ ≤ (1 : ℝ)
+      change ‖((1 - u) ^ n : ℝ)‖ ≤ (1 : ℝ)
       rw [Real.norm_eq_abs, abs_pow]
-      exact pow_le_one₀ (abs_nonneg (1-u)) (abs_one_sub_le hu)
+      exact pow_le_one₀ (abs_nonneg (1 - u)) (abs_one_sub_le hu)
     · exact integrable_const _
     · exact ae_of_all _ fun n => by fun_prop
   apply measure_eq_of_pgf
   intro u hu
-  have hi (n : ℕ) : (p : ℝ)^n * u ∈ Icc 0 1 :=
+  have hi (n : ℕ) : (p : ℝ) ^ n * u ∈ Icc 0 1 :=
     mul_mem ⟨pow_nonneg p.2.1 _, pow_le_one₀ p.2.1 p.2.2⟩ hu
-  have he (n : ℕ) : F ((p : ℝ)^n * u) = F u := by
+  have he (n : ℕ) : F ((p : ℝ) ^ n * u) = F u := by
     induction n with
     | zero => simp
     | succ n ih => rw [pow_succ', mul_assoc, ← hF _ (hi n), ih]
