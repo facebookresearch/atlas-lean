@@ -9,6 +9,7 @@ Integral weak solutions of scalar conservation laws, the Rankine–Hugoniot jump
 - [Integral weak solution of a scalar conservation law](weak-solution-of-scalar-conservation-law.md)
 - [Rankine–Hugoniot jump condition across a smooth shock curve](rankine-hugoniot-jump-condition.md)
 - [Lax entropy condition for scalar conservation laws](lax-entropy-condition-for-scalar-shocks.md)
+- [Quadratic entropy defect at a straight jump for a convex flux](quadratic-entropy-defect-at-a-straight-convex-flux-jump.md)
 - [Kružkov entropy solution of a multidimensional scalar conservation law](kruzkov-entropy-solution.md)
 - [Kružkov L¹ contraction, comparison principle and uniqueness theorem](kruzkov-l1-contraction-and-uniqueness.md)
 - [Nonuniqueness of weak solutions of inviscid Burgers without an entropy condition](nonuniqueness-of-nonentropic-burgers-weak-solutions.md)
