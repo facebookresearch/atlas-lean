@@ -63,4 +63,18 @@ example : IsOrganizationalReactionSet network ∅ := by
   apply (isOrganizationalReactionSet_iff _ _).2
   refine ⟨0, by simp [Nondepleting], by simp, by simp, fun r h => (no_inflows r h).elim⟩
 
+private def cycleNetwork : ReactionNetwork Bool Bool :=
+  ⟨fun r s => if r = s then 1 else 0, fun r s => if !r = s then 1 else 0⟩
+
+-- In the cycle a → b → a, the second reaction is enabled by closure but not by the seed.
+example : true ∉ ReactionsOn cycleNetwork (Support cycleNetwork false) ∧
+    true ∈ elementaryReactionClosure cycleNetwork false := by
+  refine ⟨by decide, ?_⟩
+  let A := speciesClosure cycleNetwork (Support cycleNetwork false)
+  have hc : IsClosed cycleNetwork A := (speciesClosure cycleNetwork).isClosed_closure _
+  have hfirst : false ∈ ReactionsOn cycleNetwork A :=
+    Finset.mem_filter.2 ⟨Finset.mem_univ _, (speciesClosure cycleNetwork).le_closure _⟩
+  have heq : Support cycleNetwork true = Products cycleNetwork false := by decide
+  exact Finset.mem_filter.2 ⟨Finset.mem_univ _, heq.symm ▸ hc false hfirst⟩
+
 end DomainsTest.Biology.OrganizationalReactions

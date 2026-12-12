@@ -42,7 +42,8 @@ private theorem mem_on {N : ReactionNetwork S ρ} {r : ρ} {A : Finset S} :
 
 /-- In a network on finite species and reactions, the closure of a species set is the least
 closed superset: it contains precisely the species lying in every closed superset. Here
-closed means containing every product of every reaction whose reactants are present.
+closed means containing every product of every reaction whose reactants are present. Species
+equality is decidable.
 
 Sources: Peter, Woitke, Dittrich and Ibrahim (2023), Definitions 1 and 3,
 https://doi.org/10.1038/s41598-023-44244-x. -/
@@ -64,8 +65,8 @@ noncomputable def speciesClosure (N : ReactionNetwork S ρ) : ClosureOperator (F
   · intro A B hAB hB x hx
     exact (mem A x).1 hx B hAB hB
 
-/-- In a finite network, the elementary reaction closure of `r` consists of all reactions
-whose reactants are contained in the species closure of the reactants of `r`.
+/-- In a finite network with decidable species equality, the elementary reaction closure of `r`
+consists of all reactions whose reactants lie in the species closure of the reactants of `r`.
 
 Sources: Peter, Woitke, Dittrich and Ibrahim (2023), Definition 5, equation (11),
 https://doi.org/10.1038/s41598-023-44244-x. -/
@@ -80,8 +81,9 @@ https://doi.org/10.1038/s41598-023-44244-x. -/
 def Nondepleting (N : ReactionNetwork S ρ) (v : ρ → ℝ≥0) : Prop :=
   ∀ s, 0 ≤ ∑ r, ((N.prod r s : ℝ) - N.src r s) * (v r : ℝ)
 
-/-- In a finite network, `R` is the positive support of a nondepleting total flux obtained by
-summing nonnegative local fluxes on a **nonempty** finite set of distinct closed compartments.
+/-- In a finite network with decidable species equality, `R` is the positive support of a
+nondepleting total flux obtained by summing nonnegative local fluxes on a **nonempty** finite
+set of distinct closed compartments.
 A local flux is positive exactly on the reactions its compartment supports. The distributed
 species set is the union of the compartments; the total flux need not be feasible for that union.
 
@@ -121,7 +123,7 @@ private theorem split_rates (N : ReactionNetwork S ρ) (v : ρ → ℝ≥0) (C :
     by_cases hv : 0 < v r
     · have hn : 0 < ((carriers r).card : ℝ≥0) := Nat.cast_pos.mpr ((hpos r).1 hv).card_pos
       rw [mul_comm, div_mul_cancel₀ _ hn.ne']
-    · have hz : v r = 0 := le_antisymm (le_of_not_gt hv) (zero_le _)
+    · have hz : v r = 0 := le_antisymm (le_of_not_gt hv) zero_le
       simp [hz]
 
 variable [DecidableEq ρ]
@@ -157,8 +159,9 @@ private theorem exists_closed_cover (N : ReactionNetwork S ρ) (R : Finset ρ)
       simp [hnone r]
 
 /-- **SOR characterization by elementary reaction closures, with inflows.** For a finite
-reaction network and a set `R` of its reactions, `R` is organizational in the compartment-wise
-sense iff some nonnegative flux has nonnegative net production and is positive exactly on `R`,
+reaction network with decidable species and reaction equality and a set `R` of reactions,
+`R` is organizational in the compartment-wise sense iff some nonnegative flux has nonnegative
+net production and is positive exactly on `R`,
 `R` equals the union of the elementary reaction closures of its members, and `R` contains every
 reaction with empty reactant support. This is the support criterion, not an equivalence with a
 fixed numerical upper bound on flux. The inflow condition also applies to the empty set.
@@ -210,7 +213,9 @@ theorem empty_inflow_counterexample :
   dsimp only
   refine ⟨by simp [Nondepleting], by simp, by simp, ?_⟩
   intro h
-  obtain ⟨_, _, _, _, hin⟩ := (isOrganizationalReactionSet_iff _ _).1 h
-  exact Finset.notMem_empty () (hin () (by simp [Support]))
+  obtain ⟨v, _, hs, C, w, ⟨A, hA⟩, _, hw, hsum⟩ := h
+  refine Finset.notMem_empty () ((hs ()).2 ?_)
+  rw [← hsum]
+  exact Finset.sum_pos_iff.2 ⟨A, hA, (hw A hA ()).2 (mem_on.2 (by simp [Support]))⟩
 
 end Biology.OrganizationalReactions
