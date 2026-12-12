@@ -30619,6 +30619,7 @@
   "WantedExt/SetTheory/ErdosRadoWanted": {"to": "SetTheory/infinitary-combinatorics", "title": "Partition relations for infinite cardinals"},
   "WantedExt/SetTheory/InfinitaryCombinatorics/FiniteDeltaSystemWanted": {"to": "SetTheory/infinitary-combinatorics", "title": "Delta systems"},
   "WantedExt/SetTheory/NoHomogeneousSetOfSuccessorWanted": {"to": "SetTheory/infinitary-combinatorics", "title": "Partition relations for infinite cardinals"},
+  "WantedExt/SetTheory/NormalMeasureWanted": {"to": "SetTheory/large-cardinals", "title": "Measures and ultrapowers"},
   "WantedExt/SetTheory/SupercompactWanted": {"to": "SetTheory/large-cardinals", "title": "Supercompactness"},
   "WantedExt/SetTheory/ZFCWanted": {"to": "SetTheory/axiomatic-set-theory", "title": "Zermelo–Fraenkel axioms"},
   "WantedExt/StatisticalMechanics/CanonicalEnergyHistogramWanted": {"to": "StatisticalMechanics/spin-models", "title": "Canonical probabilities from an energy histogram"},
