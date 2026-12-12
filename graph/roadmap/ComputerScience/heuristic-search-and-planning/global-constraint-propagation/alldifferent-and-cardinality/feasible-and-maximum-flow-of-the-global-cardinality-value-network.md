@@ -37,9 +37,9 @@ $O(k \delta)$ time.
 The source's claims beyond the statement above. Régin adds: "This complexity is good in regard to the space complexity
 ($O(kd)$) and to the complexity obtained to check the consistency of one difference constraint ($O(kd\sqrt k)$)", and: "For
 our problem, indeed, no other algorithm leads to a complexity lower than $O(\delta k)$. However, Dinic's algorithm
-(Dinic 1970) should give the best results in pratice" (p. 213).
+(Dinic 1970) should give the best results in pratice" (p. 214).
 
 ## Sources
 
 - J.-C. Régin, "Generalized arc consistency for global cardinality constraint", in *Proceedings of the Thirteenth National Conference on Artificial Intelligence (AAAI-96)*, AAAI Press (1996), 209–215, <https://cdn.aaai.org/AAAI/1996/AAAI96-031.pdf>: Definition 2 (the value network) and Proposition 2, p. 212; the residual graph, augmenting paths, Theorem 2, the
-  computation of a feasible flow and Corollary 1 with its proof, p. 213.
+  computation of a feasible flow and Corollary 1 with its proof, p. 213; and the remarks after it, pp. 213–214.
