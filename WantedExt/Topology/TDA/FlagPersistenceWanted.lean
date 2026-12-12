@@ -33,7 +33,7 @@ points, the same expression bounds the total multiplicity of positive-length deg
 Rips bars. The cloud's ambient dimension is arbitrary.
 
 Source: Aslam, Ardanza-Trevijano, Xiong, Arsuaga and Sazdanović, *Entropy* 24 (2022),
-896, §3, Propositions 3 and 4, https://doi.org/10.3390/e24070896. -/
+896, §3, Propositions 3 and 4, https://doi.org/10.3390/e24070896. (not read; unverified) -/
 theorem_wanted extremalFlagBettiOne_and_ripsOnePairCount (n : ℕ) (hn : 0 < n) :
     (∀ G : SimpleGraph (Fin n), flagBettiOne G ≤ flagPairBound n) ∧
     flagBettiOne (balancedFlagGraph n) = flagPairBound n ∧
