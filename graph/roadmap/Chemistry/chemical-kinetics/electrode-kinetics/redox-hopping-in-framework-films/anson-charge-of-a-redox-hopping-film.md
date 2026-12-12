@@ -32,7 +32,7 @@ Graduate level. Anson analysis is used alongside chronoamperometry to measure ap
 
 ## Depends on
 
-- [Cottrell equation](../cottrell-equation.md)
+- [Cottrell equation](../cottrell-current.md)
 
 ## Proof depends on
 
