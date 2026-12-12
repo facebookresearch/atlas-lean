@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 /-
 Portions of this file are adapted from:
 
-`ComparatorChallenges/I_MulticolorTriangleRamsey.lean`, lines 8–16 (OpenAI, `openai/ten-proofs` at
+`ComparatorChallenges/I_MulticolorTriangleRamsey.lean` (OpenAI, `openai/ten-proofs` at
 `94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6`):
 The source file and the applicable license files name no copyright holder.
 Licensed under the Apache License, Version 2.0
@@ -43,10 +43,9 @@ Source: R. E. Greenwood and A. M. Gleason,
 [*Combinatorial Relations and Chromatic Graphs*](https://doi.org/10.4153/CJM-1955-001-4),
 Canadian Journal of Mathematics 7 (1955), 1–7, §1 and §2, Corollaries 1–3.
 Taking each target clique size to be three specializes their threshold;
-the bounds in §2 give finiteness for two or more colors.
-
-Source: OpenAI, [*Ten Advances in Mathematics and Theoretical Computer Science*, Chapter 9](https://cdn.openai.com/pdf/ten-proofs-oai.pdf),
-[pinned definition](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/ComparatorChallenges/I_MulticolorTriangleRamsey.lean#L8-L16).
+the bounds in §2 give finiteness for two or more colors;
+OpenAI, [*Ten Advances in Mathematics and Theoretical Computer Science*, Chapter 9](https://cdn.openai.com/pdf/ten-proofs-oai.pdf),
+[pinned definition](https://github.com/openai/ten-proofs/blob/94bc0feb6a9ff12c7d31d6de640a725c9d43d2b6/ComparatorChallenges/I_MulticolorTriangleRamsey.lean).
 -/
 noncomputable def multicolorTriangleRamseyNumber (k : ℕ) : ℕ :=
   sInf {n : ℕ | ∀ C : TopEdgeLabeling (Fin n) (Fin k),

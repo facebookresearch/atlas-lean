@@ -14,9 +14,11 @@ $$R^2_{\mathrm{adj}}=\hat R^2-(1-\hat R^2)\frac{p}{n-p-1},$$
 
 with $p\in\{1,2,3\}$ the number of components and $n$ the validation sample size (on the liability scale for binary traits), or by cross-validation of the weights.
 
-## Expansion
+## Remarks
 
-Because $\mathrm{PRS}_1$ and $\mathrm{PRS}_2$ are fixed linear predictors, choosing $(\alpha_1,\alpha_2)$ by least squares on validation data can only raise in-sample $R^2$ relative to either score alone; the adjusted $R^2$ (or cross-validation) charges for the extra fitted weight. The gain comes from complementary information: the large external sample gives precise effect estimates, the target-population sample matches its LD and allele frequencies. The clumping and threshold parameters are tuned on each single-population score, so the combination gets no advantage from that tuning. A Bayesian alternative that couples effect sizes across populations is the PRS-CSx shrinkage prior.
+The source's claims beyond the statement above.
+
+- "In all of our primary analyses involving two training populations (see below), values of $R^2_{LD}$ and $P_T$ were optimized based only on PRS in a single training population, to ensure that PRS using two training populations did not gain any relative advantage from the optimization of these parameters." (Márquez-Luna et al. 2017, Materials and Methods, "Polygenic risk score using a single training population")
 
 ## Sources
 

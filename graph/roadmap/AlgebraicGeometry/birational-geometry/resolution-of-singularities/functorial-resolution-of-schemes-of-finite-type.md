@@ -77,7 +77,9 @@ has to be defined on disconnected affine schemes (Warning 38).
   Sections 1–13 of the lecture are Sections 3.1–3.13 of the chapter "Strong resolution in
   characteristic zero" of J. Kollár, *Lectures on Resolution of Singularities*, Annals of
   Mathematics Studies 166, Princeton University Press, 2007.
-- Provenance: Alpöge's Lean library (<https://alpo.ge/remark.pdf>; source mirror
-  <https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>)
+- Provenance: Alpöge's Lean code in the repository leanprover-community/riemann-hypothesis, commit
+  79c751e0b0a5ea3bbfc20198c852fa85f28661e6
+  (<https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>),
+  whose README (read on 11 December 2026, at commit f2af39bd) says that the proof was originally published without a license and that the repository uses the Apache License 2.0,
   uses this result in a specialised form, for reduced separated schemes of finite type and without
   the functoriality, as `GlobalTheory.CompanionTheory.Hypotheses₂.ResolutionCharZero`.

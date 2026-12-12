@@ -15,5 +15,5 @@ Mathlib states a general form for faithful actions: for a group $G$ acting [fait
 ## Sources
 
 - J. S. Milne, *Group Theory*, version 4.01 (2025), https://www.jmilne.org/math/CourseNotes/GT.pdf, Chapter 1, Theorem 1.22 and its proof, p. 16.
-- K. Conrad, *Group actions*, expository notes, https://kconrad.math.uconn.edu/blurbs/grouptheory/gpaction.pdf (PDF dated 8 December 2025), Theorem 1.2 and its proof, pp. 1–2, for a finite group, and Example 2.18, p. 9.
+- K. Conrad, *Group actions*, expository notes, https://kconrad.math.uconn.edu/blurbs/grouptheory/gpaction.pdf, Theorem 1.2 and its proof, pp. 1–2, for a finite group, and Example 2.18, p. 9.
 - The mathlib Community, *mathlib4* at revision fc4f59e577feb1a4956671bc04ac18aaaf8cd842, for the general form for faithful actions: [`Equiv.Perm.subgroupOfMulAction`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/Perm/Subgroup.lean#L72 "Equiv.Perm.subgroupOfMulAction"), in `Mathlib.GroupTheory.Perm.Subgroup`.

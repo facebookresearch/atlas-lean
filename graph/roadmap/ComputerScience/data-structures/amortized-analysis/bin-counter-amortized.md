@@ -8,4 +8,5 @@ increment argument lists return `[]`. Empty cost is `1`, increment
 on `[bs]` costs `binCounterTIncr bs`, and other increment argument
 lists cost `0`; the bounds are `1` for empty and `2` for increment.
 (T. Nipkow, "Amortized Complexity", AFP 2014,
-`Amortized_Examples.thy`, `Bin_Counter`.)
+`Amortized_Examples.thy`, `Bin_Counter`.) The three fallback cases are ours; the AFP source
+leaves them undefined.

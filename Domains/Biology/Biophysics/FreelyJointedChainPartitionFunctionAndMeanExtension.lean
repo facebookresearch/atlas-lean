@@ -38,7 +38,7 @@ uses the moment-generating-function derivative; evenness handles zero force.
 Sources: W. Kuhn and F. Grün, "Beziehungen zwischen elastischen Konstanten und
 Dehnungsdoppelbrechung hochelastischer Stoffe", Kolloid-Z. 101 (1942) 248–271; the derivation
 as stated in A. Tokmakoff, *Concepts in Biophysical Chemistry* (open textbook, University of
-Chicago), Section 9.3.
+Chicago), Section 9.3. The factor `4π` and the cases of zero and negative force are proved here.
 -/
 
 @[expose] public section

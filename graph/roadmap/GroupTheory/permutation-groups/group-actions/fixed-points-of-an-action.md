@@ -8,6 +8,6 @@ $$
 
 ## Sources
 
-- K. Conrad, *Group actions*, expository notes, https://kconrad.math.uconn.edu/blurbs/grouptheory/gpaction.pdf (PDF dated 8 December 2025), Definition 3.1, p. 10, for a group acting on a set.
+- K. Conrad, *Group actions*, expository notes, https://kconrad.math.uconn.edu/blurbs/grouptheory/gpaction.pdf, Definition 3.1, p. 10, for a group acting on a set.
 - J. S. Milne, *Group Theory*, version 4.01 (2025), https://www.jmilne.org/math/CourseNotes/GT.pdf, Chapter 5, Lemma 5.1, p. 78, for the notation $X^H$.
 - The mathlib Community, *mathlib4* at revision fc4f59e577feb1a4956671bc04ac18aaaf8cd842: [`MulAction.fixedPoints`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/GroupAction/Defs.lean#L115 "MulAction.fixedPoints"), in `Mathlib.GroupTheory.GroupAction.Defs`, for actions of a monoid.

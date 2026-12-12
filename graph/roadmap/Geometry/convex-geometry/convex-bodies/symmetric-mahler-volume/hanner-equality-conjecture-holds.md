@@ -1,4 +1,4 @@
-# Hanner Equality Conjecture holds
+# Hanner Equality Conjecture (claim)
 
 The statement that for every `n > 0` and every compact convex `K ⊆ ℝⁿ` (`EuclideanSpace ℝ (Fin n)`)
 with `0` in its interior and `x ∈ K ↔ -x ∈ K` for every `x`,

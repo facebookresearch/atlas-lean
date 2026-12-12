@@ -16,9 +16,8 @@ Let $H$ be a finite group acting on a finite set $X$, and let $k$ be a field. In
 
 ## Expansion
 
-Prerequisite to attach: the invariant line of a transitive permutation module (Webb, Chapter 6, Exercise 8(b), p. 98, cited in the proof of Lemma 12.5.3(1)).
+Prerequisite to attach: the invariant line of a transitive permutation module, posed as an exercise in P. Webb, [*A Course in Finite Group Representation Theory*](https://www-users.cse.umn.edu/~webb/RepBook/RepBookLatex.pdf), Chapter 6, Exercise 8(b), p. 98.
 
 ## Sources
 
 - P. Webb, [*A Course in Finite Group Representation Theory*](https://www-users.cse.umn.edu/~webb/RepBook/RepBookLatex.pdf), author’s text of 23 February 2016, §12.5, Lemma 12.5.3(1), p. 245.
-- A. Singh, [*Representation Theory of Finite Groups*](https://arxiv.org/pdf/1001.0462v2), revised November 2022, Exercise 12.14(1), p. 61 (invariant functions on a finite set).

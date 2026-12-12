@@ -17,4 +17,4 @@ For integers $m,n>1$, let $G_{m,n}=\langle a,b\mid a^m=b^n\rangle$. Its center i
 
 ## Sources
 
-- Allen Hatcher, [*Algebraic Topology*, Chapter 1](https://pi.math.cornell.edu/~hatcher/AT/ATch1.pdf), Cambridge University Press (2002), §1.2, Example 1.24, pp. 48–49, computation of the center; §1.B, Theorem 1B.11 and Example 1B.12, p. 92, for the injections of the two infinite cyclic factors.
+- Allen Hatcher, [*Algebraic Topology*, Chapter 1](https://pi.math.cornell.edu/~hatcher/AT/ATch1.pdf), Cambridge University Press (2002), §1.2, Example 1.24, p. 48, computation of the center; §1.B, Theorem 1B.11 and Example 1B.12, p. 92, for the injections of the two infinite cyclic factors.

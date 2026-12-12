@@ -13,10 +13,6 @@ applied to the finite group $\rho(G)$, the stable line $L_1$ has a stable comple
 satisfies $\rho(g) v_i = \chi_i(g) v_i$ for a scalar $\chi_i(g)$, nonzero since $\rho(g)$ is invertible, and
 $g \mapsto \chi_i(g)$ is a character. The matrix $P$ with columns $v_1$, $v_2$ is invertible, as $L_1 \cap L_2 = 0$.
 
-## Proof depends on
-
-- [Maschke's theorem](../../../../../../RepresentationTheory/finite-group-representations/maschke-decomposition.md), for the stable complement
-
 ## Sources
 
 - P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4) 7 (1974), 507–530,

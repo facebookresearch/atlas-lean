@@ -4,5 +4,6 @@ Let $(X,\mathcal S)$ and $(Y,\mathcal T)$ be measurable spaces. The product σ-a
 
 ## Sources
 
-- Sheldon Axler, [*Measure, Integration & Real Analysis*](https://measure.axler.net/), §5A, 5.2, p. 117.
 - [Mathlib, `generateFrom_prod`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/MeasurableSpace/Prod.lean#L66-L70).
+- D. Penneys, [Ohio State Math 6211, *Products and Differentiation*](https://people.math.osu.edu/penneys.2/archive/6211/ProductsAndDifferentiation.pdf) (archived PDF of 10 December 2020), Definition 3.8.1, p. 67.
+- See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282.

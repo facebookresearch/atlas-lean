@@ -37,7 +37,9 @@ $K_\infty$-translates span a representation of $K_\infty$ whose irreducible cons
   Theorem 8.4 (Harish-Chandra; $\mathcal{A}(\Gamma, J, \xi)$ is finite-dimensional) with its proof by induction
   on the rank through constant terms (7.4), the boundedness of cusp forms (7.9) and the finiteness of the
   classes of maximal parabolic subgroups.
-- Provenance: Alpöge's Lean library (<https://alpo.ge/remark.pdf>; source mirror
-  <https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>)
+- Provenance: Alpöge's Lean code in the repository leanprover-community/riemann-hypothesis, commit
+  79c751e0b0a5ea3bbfc20198c852fa85f28661e6
+  (<https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>),
+  whose README (read on 11 December 2026, at commit f2af39bd) says that the proof was originally published without a license and that the repository uses the Apache License 2.0,
   states item 1 for unitary groups of CM extensions as `GlobalTheory.Published.HarishChandraFinite` and
   for $\mathrm{GL}_n$ over totally complex fields as `GlobalTheory.Published.AutomorphicFormsFiniteGL`.

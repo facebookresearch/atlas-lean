@@ -9,7 +9,6 @@
 - [Chain rule for the relative entropy](kl-div-comp-prod-eq-add.md)
 - [Kullback–Leibler divergence on a finite space](to-real-kl-div-eq-sum.md)
 - [Kullback–Leibler divergence of finite probability laws](to-real-kl-div-to-measure.md)
-- [Binary relative entropy](binary-relative-entropy.md)
 - [Relative entropy between Bernoulli laws](relative-entropy-between-bernoulli-laws.md)
 - [Convexity of the binary relative entropy](convexity-of-the-binary-relative-entropy.md)
 - [Three-point inequality for the binary relative entropy](three-point-inequality-for-the-binary-relative-entropy.md)

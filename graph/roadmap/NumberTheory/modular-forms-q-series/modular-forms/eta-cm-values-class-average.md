@@ -67,5 +67,7 @@ which is the identity above, rewritten with $N(\mathfrak{b}_c) = 2 \operatorname
   Universitext, Springer (2008), 1–103,
   <https://people.mpim-bonn.mpg.de/zagier/files/doi/10.1007/978-3-540-74119-0_1/fulltext.pdf>, §6.3,
   pp. 84–85: the comparison of the Laurent expansions at $s = 1$ of the two decompositions of $\zeta_K(s)$.
-- Provenance: Alpöge's Lean library (<https://alpo.ge/remark.pdf>; source mirror
-  <https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>) uses this identity, for $|D| > 4$, as `GlobalTheory.chowla_selberg_eta`.
+- Provenance: Alpöge's Lean code in the repository leanprover-community/riemann-hypothesis, commit
+  79c751e0b0a5ea3bbfc20198c852fa85f28661e6
+  (<https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>),
+  whose README (read on 11 December 2026, at commit f2af39bd) says that the proof was originally published without a license and that the repository uses the Apache License 2.0, uses this identity, for $|D| > 4$, as `GlobalTheory.chowla_selberg_eta`.

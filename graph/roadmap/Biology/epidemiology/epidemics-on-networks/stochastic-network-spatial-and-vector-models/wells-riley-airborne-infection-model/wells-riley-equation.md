@@ -6,8 +6,8 @@ at pulmonary ventilation rate $p > 0$ for an exposure time $t > 0$. Assume that 
 concentration is at its steady state $Iq/Q$ throughout the exposure, so that each susceptible
 inhales the dose $Iqpt/Q$; that the number of quanta a susceptible inhales is Poisson with mean
 equal to the inhaled dose; and that a susceptible is infected exactly when it inhales at least one
-quantum. Then a dose of one quantum infects with probability $1 - e^{-1}$, the property that
-defines a quantum, and the probability that a susceptible is infected is
+quantum. Then a dose of one quantum infects with probability $1 - e^{-1}$, and the probability that
+a susceptible is infected is
 
 $$P = 1 - \exp\!\left(-\frac{I q p t}{Q}\right).$$
 
@@ -30,10 +30,3 @@ infector was obtained using a reproductive number-based fitting approach” — 
 - E. C. Riley, G. Murphy, R. L. Riley, "Airborne spread of measles in a suburban elementary
   school", American Journal of Epidemiology 107 (1978) 421-432 (original form of the equation),
   <https://doi.org/10.1093/oxfordjournals.aje.a112560>.
-- W. F. Wells, "Airborne contagion and air hygiene: an ecological study of droplet infections",
-  Harvard University Press for the Commonwealth Fund (1955), Chapter XI: Ninth Postulate, p. 123
-  (the response to inhaled contagium is quantal and follows the Poisson relation, a quantum
-  infecting 63.2 per cent of exposed hosts by definition), and "The quantum of contagium", p. 124
-  (inhaling more than one quantum induces no more than one case, and the negative natural logarithm
-  of the uninfected fraction is the mean number of quanta inhaled),
-  <https://books.google.com/books?id=T8nVAAAAMAAJ>.

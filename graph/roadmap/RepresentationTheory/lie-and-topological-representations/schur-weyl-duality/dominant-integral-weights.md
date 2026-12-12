@@ -22,4 +22,5 @@ The index $\mu$ is called its **highest weight**.
 
 ## Sources
 
-- P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), authors’ book copy, §5.23, construction and terminology between Definition 5.23.1 and Theorem 5.23.2, p. 133.
+- P. Etingof et al., [*Introduction to Representation Theory*](https://math.mit.edu/~etingof/reprbook.pdf), §5.23, between Definition 5.23.1 and Theorem 5.23.2, p. 133.
+- R. Dipper and S. Doty, [*The rational Schur algebra*](https://arxiv.org/pdf/math/0511663v2), §6.3, p. 20: composition of determinant twists; equation (6.3.1) and the sentence after it for the shift of highest weights.

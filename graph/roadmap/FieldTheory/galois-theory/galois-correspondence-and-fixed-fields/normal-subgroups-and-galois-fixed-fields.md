@@ -33,4 +33,4 @@ Mathlib provides the [normality criterion](https://github.com/leanprover-communi
 ## Sources
 
 - J. S. Milne, [*Fields and Galois Theory*](https://www.jmilne.org/math/CourseNotes/FT.pdf), v5.10 (September 2022), Chapter 3, Theorem 3.17(d), p. 39; proof on p. 40.
-- Keith Conrad, [*The Galois Correspondence*](https://kconrad.math.uconn.edu/blurbs/galoistheory/galoiscorr.pdf), PDF of 5 April 2026, Theorem 5.6(c), p. 18, for the restriction map.
+- Keith Conrad, [*The Galois Correspondence*](https://kconrad.math.uconn.edu/blurbs/galoistheory/galoiscorr.pdf), Theorem 5.6(c), p. 18, for the restriction map.
