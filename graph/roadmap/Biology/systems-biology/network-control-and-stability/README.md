@@ -23,3 +23,4 @@ Controllability, stability and feedback control of biological interaction networ
 - [Dynamic resource allocation](dynamic-resource-allocation/README.md)
 - [Antithetic integral feedback](antithetic-integral-feedback/README.md)
 - [Multistationarity and uniqueness of equilibria](multistationarity-and-uniqueness-of-equilibria/README.md)
+- [Cellular noise, feedback and switches](cellular-noise-feedback-and-switches/README.md)

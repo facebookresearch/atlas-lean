@@ -20,3 +20,4 @@ oxygen follows [Henry's law](../../../Chemistry/solutions-and-aqueous-equilibria
 - [Bicarbonate buffer of blood](bicarbonate-buffer-of-blood.md)
 - [Mathematical models of respiratory physiology](mathematical-respiratory-physiology/README.md): airway mechanics, acinar transport, diffusion imaging, respiratory rhythms and breathing-control models.
 - [Ventilation–perfusion and diffusing capacity](ventilation-perfusion-and-diffusing-capacity/README.md): Bohr dead space, ventilation–perfusion inequality, and capillary diffusion versus perfusion limitation.
+- [Microvascular oxygen transport](microvascular-oxygen-transport/README.md)

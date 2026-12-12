@@ -6,3 +6,8 @@ General results on natural selection and their use for social traits: mean fitne
 - [Baum–Eagon inequality for diploid selection](baum-eagon-inequality-for-diploid-selection/README.md)
 - [Hamilton's rule](hamilton-s-rule/README.md)
 - [Fisher's sex-ratio principle](fisher-s-sex-ratio-principle/README.md)
+- [Algebraic population genetics](algebraic-population-genetics/README.md)
+- [Multilocus and fertility selection dynamics](multilocus-and-fertility-selection-dynamics/README.md)
+- [Fluctuating and spatial selection](fluctuating-and-spatial-selection/README.md)
+- [Mutation selection and adaptive walks](mutation-selection-and-adaptive-walks/README.md)
+- [Social, sexual and cultural evolution](social-sexual-and-cultural-evolution/README.md)

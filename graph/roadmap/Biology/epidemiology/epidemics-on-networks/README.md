@@ -19,3 +19,4 @@
 - [Edge Transmission Probability](edge-transmission-probability.md)
 - [Expected Offspring](expected-offspring.md)
 - [Next Generation Matrix](next-generation-matrix.md)
+- [Virulence and seasonal epidemic dynamics](virulence-and-seasonal-epidemic-dynamics/README.md)
