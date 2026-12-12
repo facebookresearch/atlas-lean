@@ -1,0 +1,21 @@
+# Finite-energy Legendre problem
+
+Put $J=(-1,1)$ and $p(x)=1-x^2$. Consider nonzero solutions of $-(pu')'=\lambda u$ on $J$ satisfying the finite-energy condition
+
+$$
+\int_J \bigl(p(x)|u'(x)|^2+|u(x)|^2\bigr)\,dx<\infty.
+$$
+
+No endpoint values are prescribed at $-1$ or $1$.
+
+## Depends on
+
+- [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
+- [Continuous differentiability on a set](../../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md): order two on the open interval for a classical eigensolution.
+- [Lebesgue measure on the real line](../../../../../MeasureTheory/lebesgue-measure/lebesgue-measure-on-euclidean-spaces/lebesgue-measure-on-the-real-line/lebesgue-measure.md): restricted to $J$.
+- [The space $L^p$ of a measure](../../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
+- [Lower Lebesgue integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral.md)
+
+## Sources
+
+- John K. Hunter and Bruno Nachtergaele, [*Applied Analysis*, Chapter 10](https://www.math.ucdavis.edu/~hunter/book/ch10.pdf#page=29), World Scientific, §10.5, Example 10.32, p. 272, (10.39) and the sentence on endpoint conditions.
