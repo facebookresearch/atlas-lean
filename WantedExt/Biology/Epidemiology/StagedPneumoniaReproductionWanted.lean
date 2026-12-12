@@ -31,23 +31,26 @@ pneumonia-free equilibrium, a feasible initial state has a solution on a finite 
 stays feasible and leaves a fixed neighbourhood. An endemic equilibrium is an equilibrium in
 `Params.Feasible` other than the pneumonia-free equilibrium.
 
-What the source proves and what is derived from it: the source's Theorem 1 gives the next-generation
-number `R₀`, Theorem 2 the local stability of the pneumonia-free equilibrium (for `R₀ < 1` under
-an additional coefficient condition on the Routh–Hurwitz polynomial, which the threshold of van den
-Driessche and Watmough (2002, Theorem 2) removes; the source does not state this broader form),
-and Theorems 3 and 4 and Sections 3.1–3.5 its bifurcation analysis by the Castillo-Chavez–Song
-method, which gives a forward bifurcation. The monotonicity of `R₀` in the treatment success
-probability `p` is not proved in the source (Section 4.3 only plots it): it is read off the
-formula for `R₂`, in which `p` enters only through `(1 - p) u δ`. The absence of endemic equilibria
-for every `R₀ ≤ 1` and the uniqueness of the endemic equilibrium are derived from the equilibrium
-equations (at an endemic equilibrium `S / N = 1 / R₀` and `E > 0`), and are stronger than the local
-statement of the source and the page, which only exclude endemic equilibria near the bifurcation
-point.
+What the source proves and what is derived from it (numbers as in the article, PMC10375561):
+Theorem 1 (Section 2.2) is the nonnegativity of solutions and Theorem 2 (Section 2.2) their
+boundedness; `R₀` is given by equation (3) of Section 3.1, which is not a theorem there; Theorem 3
+(Section 3.3) states local asymptotic stability of the pneumonia-free equilibrium when `R₀ < 1` and
+an additional Routh–Hurwitz coefficient condition `a₂ a₁ > a₀` holds, and instability otherwise;
+Theorem 4 (Section 3.4) applies the Castillo-Chavez–Song method and gives a forward bifurcation and
+a positive, locally asymptotically stable endemic equilibrium near `R₀ = 1`. Stability for every
+`R₀ < 1` without the extra condition, and instability for `R₀ > 1`, follow from Theorem 2 of van den
+Driessche and Watmough (2002); the source does not prove this broader form. The monotonicity of
+`R₀` in the treatment success probability `p` is not proved in the source (Section 4.3 only plots
+it): it is read off the formula for `R₂`, in which `p` enters only through `(1 - p) u δ`. The
+absence of endemic equilibria for every `R₀ ≤ 1` and the uniqueness of the endemic equilibrium are
+derived from the equilibrium equations (at an endemic equilibrium `S / N = 1 / R₀` and `E > 0`), and
+are stronger than the local statement of the source and the page, which only exclude endemic
+equilibria near the bifurcation point.
 
 Source: D. Aldila et al., "Optimal control of pneumonia transmission model with seasonal factor:
 Learning from Jakarta incidence data", *Heliyon* 9 (2023), e18096, Section 2.1 (equations
-(1a)–(1e)), Section 2.2 (Theorems 1 and 2) and Sections 3.1–3.5 (equation (3), Theorems 3
-and 4), <https://doi.org/10.1016/j.heliyon.2023.e18096>.
+(1a)–(1e)), Section 2.2 (Theorems 1 and 2), Section 3.1 (equation (3)), Section 3.3
+(Theorem 3) and Section 3.4 (Theorem 4), <https://doi.org/10.1016/j.heliyon.2023.e18096>.
 -/
 
 @[expose] public section
@@ -201,7 +204,9 @@ parameters:
    (`R₁ = β₁ α / ((α + μ) k₁)`, `R₂ = β₂ α ((1 - p) u δ + (1 - u) ξ) / ((α + μ) k₁ k₂)`,
    `k₁ = u δ + (1 - u) ξ + μ`, `k₂ = μ + γ + ε`).
 3. The pneumonia-free equilibrium is locally asymptotically stable if `R₀ < 1` and unstable if
-   `R₀ > 1`: for `R₀ > 1` there is `r > 0` such that arbitrarily close feasible initial states
+   `R₀ > 1` (the source's Theorem 3 assumes the extra Routh–Hurwitz condition `a₂ a₁ > a₀` for
+   stability; the form without it follows from van den Driessche and Watmough (2002), Theorem 2):
+   for `R₀ > 1` there is `r > 0` such that arbitrarily close feasible initial states
    have a finite solution segment inside `Feasible` that reaches distance at least `r` from it.
 4. Forward bifurcation at `R₀ = 1`, with `β₂` as the bifurcation parameter: no endemic
    equilibrium exists for `R₀ ≤ 1`, whatever the parameters (backward bifurcation does not
@@ -213,9 +218,11 @@ parameters:
    when `β₂ u δ > 0` (derived from the formula for `R₂`; the source only plots it).
 6. The pneumonia-free equilibrium is an equilibrium of the vector field.
 
-Source: Aldila et al. (2023), Section 2.1 (equations (1a)–(1e)), Section 2.2 (Theorems 1 and 2)
-and Sections 3.1–3.5 (Theorems 3 and 4), <https://doi.org/10.1016/j.heliyon.2023.e18096>; items
-4 (beyond the local statement), 5 and 6 are derived from the model, not stated there. -/
+Source: Aldila et al. (2023), Section 2.1 (equations (1a)–(1e)), Section 3.1 (equation (3)),
+Section 3.3 (Theorem 3), Section 3.4 (Theorem 4), <https://doi.org/10.1016/j.heliyon.2023.e18096>;
+item 1 is Theorems 1 and 2 of Section 2.2. Derived from the model and not stated there: the form of
+item 3 without the extra condition `a₂ a₁ > a₀` (van den Driessche and Watmough (2002),
+Theorem 2), item 4 beyond the local statement, items 5 and 6. -/
 theorem_wanted r0_and_forward_bifurcation_of_staged_pneumonia_model (P : Params)
     (hP : P.Admissible) :
     (∀ y : ℝ → Fin 5 → ℝ, IsIntegralCurveOn y (fun _ => P.field) (Ici 0) → y 0 ∈ Feasible →
