@@ -89,6 +89,45 @@ example (x y : Cᵒᵖ) (p : ℤ) (a : DGHom k p x y) :
       dgDifferential k p (coneCochain f x y p a) :=
   coneCochain_dgDifferential f x y p a
 
+/-- The inclusion of the target lands in the kernel of the projection: the two blocks of the
+cone are complementary. -/
+example (x : Cᵒᵖ) (r : ℤ) :
+    (moduleComponent (coneInclusion f) x).f r ≫
+        (CochainComplex.mappingCone.fst (moduleComponent f x)).val.v r (r + 1) rfl = 0 := by
+  rw [show (moduleComponent (coneInclusion f) x).f r =
+      (CochainComplex.mappingCone.inr (moduleComponent f x)).f r from
+    (coneModelOfMap f).inclusion_eq x r]
+  exact CochainComplex.mappingCone.inr_f_fst_v (moduleComponent f x) r (r + 1) rfl
+
+/-- The cone action carries the Koszul sign on the source block: restricted along `inl`, it is
+the action on `M` followed by `inl`, times `(-1)^p`. -/
+example (x y : Cᵒᵖ) (p r : ℤ) (a : DGHom k p x y) :
+    (CochainComplex.mappingCone.inl (moduleComponent f x)).v (r + 1) r (by omega) ≫
+        coneAction f x y p r (r + p) rfl a =
+      p.negOnePow •
+        ((M.toEnrichedFunctor.dgMap p a : Cochain _ _ p).v (r + 1) (r + p + 1) (by omega) ≫
+          (CochainComplex.mappingCone.inl (moduleComponent f y)).v (r + p + 1) (r + p)
+            (by omega)) := by
+  rw [coneAction]
+  simp only [Preadditive.comp_add, Linear.units_smul_comp,
+    Linear.comp_units_smul, CochainComplex.mappingCone.inl_v_fst_v_assoc,
+    CochainComplex.mappingCone.inl_v_snd_v_assoc, Limits.zero_comp,
+    add_zero, ]
+
+/-- The same, in degree one, where the sign is `-1`. -/
+example (x y : Cᵒᵖ) (r : ℤ) (a : DGHom k 1 x y) :
+    (CochainComplex.mappingCone.inl (moduleComponent f x)).v (r + 1) r (by omega) ≫
+        coneAction f x y 1 r (r + 1) rfl a =
+      -((M.toEnrichedFunctor.dgMap 1 a : Cochain _ _ 1).v (r + 1) (r + 1 + 1) (by omega) ≫
+          (CochainComplex.mappingCone.inl (moduleComponent f y)).v (r + 1 + 1) (r + 1)
+            (by omega)) := by
+  rw [coneAction]
+  simp only [Preadditive.comp_add,
+    CochainComplex.mappingCone.inl_v_fst_v_assoc,
+    CochainComplex.mappingCone.inl_v_snd_v_assoc, Limits.zero_comp,
+    add_zero, Int.negOnePow_one, Units.neg_smul, one_smul,
+    Preadditive.neg_comp, Preadditive.comp_neg]
+
 end MathlibExtTest.CategoryTheory.DGModuleCone
 
 end
