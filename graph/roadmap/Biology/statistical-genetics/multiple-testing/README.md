@@ -8,3 +8,4 @@ Error control when many hypotheses are tested together: false discovery rate pro
 - [Combining p-values](combining-p-values/README.md)
 - [Permutation thresholds for genome scans](permutation-thresholds-for-genome-scans/README.md)
 - [Adaptive shrinkage and the local false sign rate](adaptive-shrinkage-and-local-false-sign-rate/README.md)
+- [Genome Scan Thresholds and Sparse Signals](genome-scan-thresholds-and-sparse-signals/README.md)

@@ -6,3 +6,5 @@
 - [The Smith–Hazel model](smith-hazel/README.md)
 - [The Smith–Hazel selection index](smith-hazel-index/README.md)
 - [Pearson Aitken Lawley Selection](pearson-aitken-lawley-selection/README.md)
+- [Selection Response and Breeding Theory](selection-response-and-breeding-theory/README.md)
+- [Polygenic Variation and Its Evolution](polygenic-variation-and-its-evolution/README.md)

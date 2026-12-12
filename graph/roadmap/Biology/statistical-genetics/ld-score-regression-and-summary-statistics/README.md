@@ -12,3 +12,4 @@ Models of genome-wide association summary statistics through linkage disequilibr
 - [Imputation of association summary statistics](imputation-of-association-summary-statistics/README.md)
 - [Testing LD consistency of association statistics](testing-ld-consistency-of-association-statistics/README.md)
 - [Multi-trait and cross-population association](multi-trait-and-cross-population-association/README.md)
+- [Summary Statistic Inference and Prediction](summary-statistic-inference-and-prediction/README.md)

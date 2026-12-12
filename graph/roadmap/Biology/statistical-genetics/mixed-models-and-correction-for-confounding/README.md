@@ -9,3 +9,4 @@ Linear mixed models for association in samples with relatedness or population st
 - [Principal-component correction for stratification](principal-component-correction-for-stratificatio/README.md)
 - [Latent variance component REML](latent-variance-component-reml/README.md)
 - [Hidden-factor models for gene-expression association](hidden-factor-models-for-expression/README.md)
+- [Variance Component Estimation Theory](variance-component-estimation-theory/README.md)
