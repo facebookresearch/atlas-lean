@@ -28653,7 +28653,6 @@
   "WantedExt/Complexity/NPComplete/ZeroForcingNumberWanted": {"to": "TheoryOfComputation/np-completeness/graph-covering-and-domination", "title": "Zero forcing"},
   "WantedExt/Complexity/NPComplete/ZeroOneILPWanted": {"to": "TheoryOfComputation/np-completeness/number-and-packing-problems", "title": "0-1 integer programming"},
   "WantedExt/Complexity/NPComplete/ZhedWanted": {"to": "TheoryOfComputation/np-completeness/strings-and-puzzles", "title": "Tilings, packings and puzzles"},
-  "WantedExt/ComputerScience/AggregateCombineGNNWanted": {"to": "ComputerScience/machine-learning", "title": "Graph neural network verification"},
   "WantedExt/ComputerScience/AjtaiBaseDecompositionWanted": {"to": "ComputerScience/cryptography/signatures-and-protocols", "title": "Lattice-Based Folding Schemes"},
   "WantedExt/ComputerScience/ArithmeticRightShiftWanted": {"to": "ComputerScience/cryptography", "title": "Privacy-preserving machine learning"},
   "WantedExt/ComputerScience/AsynchronousStochasticApproximationBoundednessWanted": {"to": "ComputerScience/machine-learning/reinforcement-learning", "title": "Temporal-difference learning"},
