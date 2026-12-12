@@ -29,8 +29,15 @@ parameters, and a discrepancy function `f : ℝ → ℝ → ℝ` of two argument
 `Θ` is explicit because the formula for the distance is the source's only for parameters for which
 it is defined: with Lean's conventions `x / 0 = 0` and Bochner integrals of non-integrable functions
 being `0`, a member that vanishes on a set of positive `μ`-measure, or whose integrand is not
-integrable, would get a distance that is too small (the source has `+∞` there). `Θ` should consist
-of parameters without that defect, for instance `admissibleParameters`.
+integrable, gets a Lean value that is not the source's distance (for the Kullback–Leibler
+discrepancy the source has `+∞` where the target is positive; for the squared `L²` discrepancy it
+has the finite value `‖p - g‖²`). `Θ` should consist of parameters without that defect, that is, be
+a subset of `admissibleParameters`. When the model is a family of densities and the target is a
+density, as for the exponential family of Example 1a, `Θ` should also consist of parameters whose
+member is a probability density (`densityParameters`): a member that is not normalized can have
+a negative Kullback–Leibler value below every genuine one and then rule every genuine minimizer
+out of `projectionSet`. With Lebesgue measure on `ℝ`, `β = 0` of an exponential family is such a
+member, so it must be left out of `Θ`.
 
 This file proves that a minimizer in the interior of `Θ` solves the moment condition
 `projectionMoment μ f f₂' p g β = 0` (`projectionMoment_eq_zero`), where
@@ -68,18 +75,25 @@ noncomputable def discrepancyDistance (μ : Measure ℝ) (f : ℝ → ℝ → �
   ∫ y, f (p y) (q y) * q y ∂μ
 
 /-- The parameters `β` of the model `g β` for which the distance `∫ f(p, g β) g β dμ` is given by
-its formula: the integrand is `μ`-integrable and `g β` is nonzero `μ`-almost everywhere. A
-member outside this set has distance `+∞` in the source (for the squared `L²` and
-Kullback–Leibler discrepancy functions) or a value that Lean's conventions `x / 0 = 0` and
-`∫ (non-integrable) = 0` would misreport. -/
+its formula: the integrand is `μ`-integrable and `g β` is nonzero `μ`-almost everywhere. For a
+member outside this set the Lean value can differ from the source's distance (`x / 0 = 0`,
+`∫ (non-integrable) = 0`). It does not say that the member is a probability density: see
+`densityParameters`. -/
 def admissibleParameters {k : ℕ} (μ : Measure ℝ) (f : ℝ → ℝ → ℝ) (p : ℝ → ℝ)
     (g : (Fin k → ℝ) → ℝ → ℝ) : Set (Fin k → ℝ) :=
   {β | Integrable (fun y => f (p y) (g β y) * g β y) μ ∧ ∀ᵐ y ∂μ, g β y ≠ 0}
 
-/-- The minimizers `β₀ ∈ Θ` of `β ↦ discrepancyDistance μ f p (g β)` over the set `Θ` of
-admissible parameters: eq. (6) of the source, `β₀ = arg min_β D_f(p, g(·; β))`, for the model
-`{g β : β ∈ Θ}` (`g β y` is `g(y; β)`). It may be empty, or have several points. The source
-takes `Θ = ℝᵏ` and a minimizer in its interior; here the interior condition is `Θ ∈ 𝓝 β₀`. -/
+/-- The parameters `β` for which the member `g β` is a probability density for `μ`: nonnegative
+almost everywhere, integrable, with integral one. -/
+def densityParameters {k : ℕ} (μ : Measure ℝ) (g : (Fin k → ℝ) → ℝ → ℝ) :
+    Set (Fin k → ℝ) :=
+  {β | (∀ᵐ y ∂μ, 0 ≤ g β y) ∧ Integrable (g β) μ ∧ ∫ y, g β y ∂μ = 1}
+
+/-- The minimizers `β₀ ∈ Θ` of `β ↦ discrepancyDistance μ f p (g β)` over the set `Θ` of parameters
+(see the module documentation for how to choose `Θ`): eq. (6) of the source, `β₀ = arg min_β
+D_f(p, g(·; β))`, for the model `{g β : β ∈ Θ}` (`g β y` is `g(y; β)`). It may be empty, or have
+several points. The source takes `Θ = ℝᵏ` and a minimizer in its interior; here the interior
+condition is `Θ ∈ 𝓝 β₀`. -/
 def projectionSet {k : ℕ} (μ : Measure ℝ) (Θ : Set (Fin k → ℝ)) (f : ℝ → ℝ → ℝ)
     (p : ℝ → ℝ) (g : (Fin k → ℝ) → ℝ → ℝ) : Set (Fin k → ℝ) :=
   {β₀ | β₀ ∈ Θ ∧ ∀ β ∈ Θ, discrepancyDistance μ f p (g β₀) ≤ discrepancyDistance μ f p (g β)}
@@ -132,8 +146,9 @@ noncomputable def projectionMoment {k : ℕ} (μ : Measure ℝ) (f f₂' : ℝ �
 `β ↦ discrepancyDistance μ f p (g β)` under the integral sign at `β₀`, on the neighbourhood `s`
 of `β₀`: the integrand `y ↦ f(p y, g β y) g β y` is integrable for `β` near `β₀`, the claimed
 derivative of the integrand, `momentBracket • fderiv (g · y)`, is a.e.-measurable at `β₀` and,
-for `β ∈ s`, bounded in norm by a `μ`-integrable function of `y` not depending on `β`. They are
-the hypotheses of Mathlib's `hasFDerivAt_integral_of_dominated_of_fderiv_le`. -/
+for `β ∈ s`, bounded in norm by a `μ`-integrable function of `y` not depending on `β`. They imply
+the hypotheses of Mathlib's `hasFDerivAt_integral_of_dominated_of_fderiv_le`, which is how
+differentiation under the integral sign is proved. -/
 structure MomentRegularity {k : ℕ} (μ : Measure ℝ) (f f₂' : ℝ → ℝ → ℝ) (p : ℝ → ℝ)
     (g : (Fin k → ℝ) → ℝ → ℝ) (s : Set (Fin k → ℝ)) (β₀ : Fin k → ℝ) : Prop where
   /-- an integrable bound on the derivative of the integrand, uniform for `β ∈ s` -/
@@ -298,7 +313,7 @@ theorem hasDerivAt_klDiscrepancy {p q : ℝ} (hq : q ≠ 0) :
 /-- **Corollary 1**, Kullback–Leibler case, pointwise: for `q ≠ 0`,
 `f(p, q) + q f₂'(p, q) = -p / q`. The source prints `1 - p / q`; the two differ by the constant
 `1`, which does not change the integrated moment when every `g(·; β)` integrates to one
-(`moment_add_const`), but the bracket itself is `-p / q`. -/
+(`integral_modelGradient_mul_add_const`), but the bracket itself is `-p / q`. -/
 theorem kl_bracket {p q : ℝ} (hq : q ≠ 0) :
     klDiscrepancy p q + q * klDeriv p q = -(p / q) := by
   unfold klDiscrepancy klDeriv
@@ -484,7 +499,8 @@ theorem modelGradient_truncatedSeries {k : ℕ} (q : ℝ → ℝ) (b : Fin k →
   simp [Pi.single_apply]
 
 /-- **Example 1b** with the squared `L²(μ)` distance (Corollary 2, first part, applied to the
-truncated series): a minimizer `β₀` in the interior of `Θ` of `‖p - g(·; β)‖²_{L²(μ)}` over `Θ`,
+truncated series): a minimizer `β₀` in the interior of `Θ` of the distance of `squaredL2Discrepancy`
+over `Θ`, which is `‖p - g(·; β)‖²_{L²(μ)}` when `Θ ⊆ admissibleParameters`,
 `g(y; β) = q(y) + ∑ⱼ βⱼ bⱼ(y)`, satisfies `∫ bⱼ(y) {q(y) + β₀ᵀb(y) - p(y)} dμ = 0` for every `j`.
 Besides `MomentRegularity` it needs `g(y; β) ≠ 0` for `μ`-almost every `y`, for `β` near `β₀` (the
 discrepancy function `(p - q)²/q` is not differentiable at `q = 0`). Taking `μ` to be Lebesgue
@@ -543,6 +559,22 @@ theorem integral_expFamily {k : ℕ} (μ : Measure ℝ) [NeZero μ] (b : Fin k �
   simp_rw [this]
   rw [integral_const_mul, inv_mul_cancel₀ hpos.ne']
 
+/-- If `y ↦ exp{βᵀ b(y)}` is `μ`-integrable and `μ ≠ 0`, the member `g(·; β)` of the exponential
+family is a probability density for `μ`. -/
+theorem expFamily_mem_densityParameters {k : ℕ} (μ : Measure ℝ) [NeZero μ] (b : Fin k → ℝ → ℝ)
+    (β : Fin k → ℝ) (hZ : Integrable (fun y => Real.exp (∑ j, β j * b j y)) μ) :
+    β ∈ densityParameters μ (expFamily μ b) := by
+  refine ⟨Filter.Eventually.of_forall fun y => (expFamily_pos μ b β y).le, ?_,
+    integral_expFamily μ b β hZ⟩
+  have : expFamily μ b β = fun y =>
+      (∫ y, Real.exp (∑ j, β j * b j y) ∂μ)⁻¹ * Real.exp (∑ j, β j * b j y) := by
+    funext y
+    have hpos := integral_exp_pos (μ := μ) hZ
+    unfold expFamily expFamilyLogPartition
+    rw [Real.exp_sub, Real.exp_log hpos, div_eq_inv_mul, mul_comm]
+  rw [this]
+  exact hZ.const_mul _
+
 /-- Derivative of the exponential family in `β`, when the log-normalizer is differentiable at
 `β`: `∂g/∂β = g (b(y) - ∇C(β))`. -/
 theorem hasFDerivAt_expFamily {k : ℕ} (μ : Measure ℝ) (b : Fin k → ℝ → ℝ) (y : ℝ)
@@ -593,14 +625,16 @@ theorem projectionMoment_kl_expFamily {k : ℕ} (μ : Measure ℝ) (b : Fin k �
   rw [integral_sub (hp.const_mul c) hbp, integral_const_mul, hp1, mul_one]
 
 /-- **Example 1a** (moment matching): let `μ ≠ 0` be a reference measure, `p` `μ`-integrable with
-integral one and `b_j p` integrable. Suppose `β₀` minimizes the Kullback–Leibler divergence
-`KL(p, g(·; β))` over the set `Θ` of admissible parameters, in the interior of `Θ`, for the
-exponential family `g(y; β) = exp{βᵀ b(y) - C(β)}`, `C(β) = log ∫ exp{βᵀ b(y)} dμ`. Assume that
-on a neighbourhood `s` of `β₀`: `C` is differentiable and `y ↦ exp{βᵀ b(y)}` is `μ`-integrable (so
-`g(·; β)` is a density); and that differentiation under the integral sign is justified for the
-discrepancy (`MomentRegularity`) and for the normalization (`NormalizationRegularity`). Then
-`∫ b_j(y) g(y; β₀) dμ = ∫ b_j(y) p(y) dμ` for every `j`. The normalization is needed only on `s`:
-it can fail for other `β` (for `μ` Lebesgue measure on `ℝ`, at `β = 0`). -/
+integral one and `b_j p` integrable. Suppose `β₀` minimizes the distance of `klDiscrepancy` over a
+set `Θ` of parameters, in the interior of `Θ`, for the exponential family `g(y; β) = exp{βᵀ b(y) -
+C(β)}`, `C(β) = log ∫ exp{βᵀ b(y)} dμ`. Assume that on a neighbourhood `s` of `β₀`: `C` is
+differentiable and `y ↦ exp{βᵀ b(y)}` is `μ`-integrable (so `g(·; β)` is a density); and that
+differentiation under the integral sign is justified for the discrepancy (`MomentRegularity`) and
+for the normalization (`NormalizationRegularity`). Then `∫ b_j(y) g(y; β₀) dμ = ∫ b_j(y) p(y) dμ`
+for every `j`. The distance is the Kullback–Leibler divergence `KL(p, g(·; β))` when `Θ ⊆
+admissibleParameters ∩ densityParameters μ (expFamily μ b)` (see the module documentation: `Θ`
+must not contain a member that is not a density, such as `β = 0` for Lebesgue measure on `ℝ`,
+where `hZ` also fails). The normalization is needed only on `s`. -/
 theorem expFamily_moment_matching {k : ℕ} (μ : Measure ℝ) [NeZero μ] (Θ : Set (Fin k → ℝ))
     (b : Fin k → ℝ → ℝ) (p : ℝ → ℝ) {s : Set (Fin k → ℝ)} {β₀ : Fin k → ℝ}
     (hΘ : Θ ∈ 𝓝 β₀) (hs : s ∈ 𝓝 β₀)

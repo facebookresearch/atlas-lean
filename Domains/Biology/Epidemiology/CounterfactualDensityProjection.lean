@@ -57,7 +57,8 @@ measurable version of `P(A = a | X)` with values in `[0, 1]` at every point.
 The hypotheses "differentiation under the integral sign is justified" of Proposition 1 and
 Example 1a are stated as the explicit domination conditions `MomentRegularity` and
 `NormalizationRegularity` of the generic module. The minimization is over an explicit set `Θ` of
-admissible parameters and a minimizer in the interior of `Θ` (a neighbourhood) is assumed; the
+parameters (see the generic module for how to choose it) and a minimizer in the interior of `Θ`
+(a neighbourhood) is assumed; the
 normalization of the exponential family is assumed only near the minimizer, and the reference
 measure is Lebesgue measure restricted to a set `S` carrying the outcome (for Lebesgue measure on
 all of `ℝ` the member `β = 0` of an exponential family is not a density).
@@ -399,12 +400,13 @@ section projection
 variable {P : Measure Ω} {X : Ω → E} {A : Ω → T} {Y : Ω → ℝ} {a : T}
 
 /-- The set of projection parameters `β₀ = arg min_β D_f(p_a, g(·; β))` of eq. (6) of the source:
-all minimizers over the set `Θ` of admissible parameters of `β ↦ D_f(p_a, g(·; β))`, with
+all minimizers over a set `Θ` of parameters of `β ↦ D_f(p_a, g(·; β))`, with
 `D_f(p, q) = ∫ f(p, q) q dμ` of eq. (7), `μ` the reference measure on the outcome space and
 `p_a = adjustedDensity d` the covariate-adjusted density. It is the projection set of
 `MathlibExt.Probability.Statistics.DensityProjection.projectionSet` for the target `p_a`; it
-may be empty or have several points. See that definition for why `Θ` is explicit
-(`admissibleParameters` is the natural choice). -/
+may be empty or have several points. See the module documentation of the generic module for why
+`Θ` is explicit and how to choose it (a subset of `admissibleParameters`, and of
+`densityParameters` for a family of densities). -/
 noncomputable def counterfactualProjectionSet {k : ℕ} (d : ConditionalOutcomeDensity P X A Y a)
     (μ : Measure ℝ) (Θ : Set (Fin k → ℝ)) (f : ℝ → ℝ → ℝ) (g : (Fin k → ℝ) → ℝ → ℝ) :
     Set (Fin k → ℝ) :=
@@ -443,8 +445,9 @@ theorem projectionMoment_eq_zero_of_mem_counterfactualProjectionSet {k : ℕ}
     projectionMoment μ f f₂' (adjustedDensity d) g β₀ j = 0 :=
   projectionMoment_eq_zero hΘ hs hg hf h hβ₀ j
 
-/-- **Example 1b** for the counterfactual density: let `β₀` minimize the squared `L²(μ)` distance
-`‖p_a - g(·; β)‖²` over `Θ`, in the interior of `Θ`, for the truncated series
+/-- **Example 1b** for the counterfactual density: let `β₀` minimize the distance of
+`squaredL2Discrepancy` from `p_a` (it is the squared `L²(μ)` distance `‖p_a - g(·; β)‖²` when
+`Θ ⊆ admissibleParameters`) over `Θ`, in the interior of `Θ`, for the truncated series
 `g(y; β) = q(y) + ∑ⱼ βⱼ bⱼ(y)`, with differentiation under the integral sign justified
 (`MomentRegularity`) and `g(y; β) ≠ 0` for `μ`-almost every `y`, for `β` in a neighbourhood `s` of
 `β₀`. Then `∫ bⱼ(y) {q(y) + β₀ᵀ b(y) - p_a(y)} dμ = 0` for every `j`. -/
@@ -467,11 +470,12 @@ theorem adjustedDensity_eq_zero_of_notMem (d : ConditionalOutcomeDensity P X A Y
     adjustedDensity d y = 0 := by
   simp [adjustedDensity, hsupp _ _ hy]
 
-/-- **Example 1a** (moment matching), for the counterfactual density. Let `S` be a measurable set
-of positive Lebesgue measure outside of which the conditional outcome density vanishes (the support
+/-- **Example 1a** (moment matching), for the counterfactual density. Let `S` be a set of
+positive Lebesgue measure outside of which the conditional outcome density vanishes (the support
 of the outcome, such as `[0, 1]`), and `μ` Lebesgue measure restricted to `S`. Suppose `β₀`
-minimizes the Kullback–Leibler divergence `KL(p_a, g(·; β))` over the set `Θ` of admissible
-parameters, in the interior of `Θ`, for the exponential family
+minimizes the distance of `klDiscrepancy` from `p_a` over a set `Θ` of parameters, in the interior
+of `Θ` (it is the Kullback–Leibler divergence `KL(p_a, g(·; β))` when
+`Θ ⊆ admissibleParameters ∩ densityParameters` of the family), for the exponential family
 `g(y; β) = exp{βᵀ b(y) - C(β)}`, `C(β) = log ∫_S exp{βᵀ b(y)} dy`. Assume that on a neighbourhood
 `s` of `β₀`: `C` is differentiable and `y ↦ exp{βᵀ b(y)}` is integrable on `S`; that
 differentiation under the integral sign is justified for the discrepancy (`MomentRegularity`) and
