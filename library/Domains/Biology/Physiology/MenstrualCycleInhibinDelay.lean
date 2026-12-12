@@ -8,9 +8,15 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+
+/-!
+# Menstrual cycle model with inhibin delay
+
+The solution predicate of the Margolskee–Selgrade model of hormonal control of the menstrual
+cycle, with a delayed inhibin feedback on FSH synthesis.
+-/
 
 @[expose] public section
 
@@ -107,6 +113,20 @@ noncomputable def fshRelease (p : Parameters) (x : State) : ℝ :=
   p.k_FSH * (1 + p.c_FSH_P * progesterone p x) * x.RP_FSH /
     (1 + p.c_FSH_E * estradiol p x ^ 2)
 
+attribute [nolint docBlame] State State.LH State.FSH State.ReF
+  State.SeF State.PrF State.Ov₁ State.Ov₂ State.Lut₁ State.Lut₂ State.Lut₃ State.Lut₄
+  Parameters Parameters.e₀ Parameters.e₁ Parameters.e₂ Parameters.e₃ Parameters.p₀
+  Parameters.p₁ Parameters.p₂ Parameters.h₀ Parameters.h₁ Parameters.h₂ Parameters.h₃
+  Parameters.τ Parameters.v Parameters.b Parameters.c₁ Parameters.c₂ Parameters.α
+  Parameters.c₃ Parameters.β Parameters.c₄ Parameters.c₅ Parameters.γ Parameters.d₁
+  Parameters.d₂ Parameters.k₁ Parameters.k₂ Parameters.k₃ Parameters.k₄
+  estradiol progesterone inhibin lhRelease fshRelease
+
+attribute [nolint docBlame defsWithUnderscore] State.RP_LH State.RP_FSH Parameters.V₀_LH
+  Parameters.V₁_LH Parameters.Km_LH Parameters.Ki_LH_P Parameters.k_LH Parameters.c_LH_P
+  Parameters.c_LH_E Parameters.a_LH Parameters.V_FSH Parameters.Ki_FSH_Inh Parameters.k_FSH
+  Parameters.c_FSH_P Parameters.c_FSH_E Parameters.a_FSH
+
 /-- **Menstrual cycle model with inhibin delay.** For parameters `p` (every parameter
 positive except `p₀ = 0`, including the delay `τ > 0`, the blood volume `v > 0` and
 the real exponents `α > 0`, `β > 0`, `γ > 0`), the predicate `IsSolution` holds of
@@ -140,7 +160,7 @@ hormonal control of the menstrual cycle with inhibin delay", Mathematical Biosci
 234(2) (2011) 95–107, Section 2, the auxiliary equations (A1)–(A3), System (S1)–(S13)
 and Table 1; Section 3, the inhibin delay and the simulation initial values,
 https://doi.org/10.1016/j.mbs.2011.09.001. -/
-public def_wanted menstrualCycleInhibinDelayModel (p : Parameters) :
+public def menstrualCycleInhibinDelayModel (p : Parameters) :
     { IsSolution : (ℝ → State) → Prop //
       ∀ x : ℝ → State, IsSolution x ↔ ∀ t : ℝ,
         HasDerivAt (fun s => (x s).RP_LH)
@@ -175,6 +195,7 @@ public def_wanted menstrualCycleInhibinDelayModel (p : Parameters) :
         HasDerivAt (fun s => (x s).Lut₃)
           (p.k₂ * (x t).Lut₂ - p.k₃ * (x t).Lut₃) t ∧
         HasDerivAt (fun s => (x s).Lut₄)
-          (p.k₃ * (x t).Lut₃ - p.k₄ * (x t).Lut₄) t }
+          (p.k₃ * (x t).Lut₃ - p.k₄ * (x t).Lut₄) t } :=
+  ⟨_, fun _ => Iff.rfl⟩
 
 end WantedExt.Biology.MenstrualCycleInhibinDelayWanted
