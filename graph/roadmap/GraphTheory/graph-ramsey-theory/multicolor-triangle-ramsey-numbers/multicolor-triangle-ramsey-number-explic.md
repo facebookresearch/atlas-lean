@@ -12,7 +12,7 @@ where $R_k(3)$ is the multicolor triangle Ramsey number, $\log$ is natural, and 
 
 ## Proof depends on
 
-- [All-color Ramsey lower bound from palette stages, as a statement](all-color-ramsey-lower-bound-at-palette-stages.md)
+- [Claimed all-color Ramsey lower bound from palette stages](claimed-all-color-ramsey-lower-bound.md)
 
 ## Sources
 

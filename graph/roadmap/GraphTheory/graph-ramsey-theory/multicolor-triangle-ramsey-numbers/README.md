@@ -22,5 +22,10 @@
 - [Order invariant for a palette stage](palette-stage-order-bound.md)
 
 ## Ramsey lower bounds
+
 - [Ramsey lower bound from a recursive palette construction, as a statement](recursive-palette-ramsey-lower-bound.md)
-- [All-color Ramsey lower bound from palette stages, as a statement](all-color-ramsey-lower-bound-at-palette-stages.md)
+- [Bracketing a color count by palette stages](palette-stage-bracketing.md)
+- [Growth of adjacent palette color counts](adjacent-palette-color-count-growth.md)
+- [Monotonicity of the multicolor triangle Ramsey number](multicolor-triangle-ramsey-monotonicity.md)
+- [Exponential comparison between palette stages](palette-stage-exponential-comparison.md)
+- [Claimed all-color Ramsey lower bound from palette stages](claimed-all-color-ramsey-lower-bound.md)
