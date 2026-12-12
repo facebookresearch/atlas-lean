@@ -80,7 +80,7 @@ private theorem fiber_moments (X : Matrix (Fin n) (Fin p) ℝ) (H : ℝ)
       refine Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun l _ => ?_
       ring
     _ = _ := by
-      change (n : ℝ)⁻¹ ^ 2 * (Xᵀ * (Matrix.of _ * X)) i j = _
+      change Xᵀ * (C * X) = (1 - H) • (Xᵀ * X) at hC
       rw [hC]
       simp only [Matrix.smul_apply, smul_eq_mul, Matrix.mul_apply, Matrix.transpose_apply,
         ldCorr, div_eq_mul_inv]
