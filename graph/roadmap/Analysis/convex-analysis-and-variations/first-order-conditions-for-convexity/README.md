@@ -6,6 +6,7 @@ A differentiable function is convex exactly when each of its first-order Taylor 
 - [Supporting affine minorants imply convexity](convex-on-of-forall-add-le.md)
 - [First-order characterization of convexity](convex-on-iff-forall-add-fderiv-le.md)
 - [Optimality criterion for convex problems](is-min-on-iff-forall-fderiv-nonneg.md)
+- [A local minimum of a convex function is global](local-minimum-is-global.md)
 - [Stationary points of convex functions are global minimizers](is-min-on-of-has-fderiv-at-eq-zero.md)
 - [Convexity is monotonicity of the gradient](convex-iff-monotone-gradient.md)
 - [Supporting gradients](supporting-gradient/README.md)
