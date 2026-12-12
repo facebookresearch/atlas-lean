@@ -88,14 +88,16 @@ theorem_wanted quadratic_eq_zero_iff (m : Params) (h : 0 ≤ m.discriminant) (V 
 /-- **When the infected equilibria are positive** (Pankavich, Neri and Shutt, Theorem 3.1 and
 the discussion of its region of existence). If $R_0 > 1$ then $c < 0$, so exactly one root is
 positive, namely $\bar V_+$; if $R_0 < 1$ then both roots are positive exactly when the
-discriminant is positive and $b < 0$.
+discriminant is nonnegative and $b < 0$; at a vanishing discriminant the two coincide.
 
 Source: S. Pankavich, N. Neri and D. Shutt, "Bistable dynamics and Hopf bifurcation in a
 refined model of early stage HIV infection", arXiv:1910.06280, Theorem 3.1 and the positivity
-conditions following it. -/
+conditions following it; that $R_0 > 1$ forces a positive discriminant is derived here from
+$c < 0$. -/
 theorem_wanted viral_pos_iff (m : Params) :
-    (1 < m.R0 → 0 < m.viralPlus ∧ m.viralMinus ≤ 0) ∧
-      (m.R0 < 1 → (0 < m.viralMinus ∧ 0 < m.viralPlus ↔ 0 < m.discriminant ∧ m.quadB < 0))
+    (1 < m.R0 → 0 < m.discriminant ∧ 0 < m.viralPlus ∧ m.viralMinus ≤ 0) ∧
+      (m.R0 < 1 → 0 ≤ m.discriminant →
+        (0 < m.viralMinus ∧ 0 < m.viralPlus ↔ m.quadB < 0))
 
 /-! ### Local stability -/
 
@@ -132,6 +134,19 @@ theorem_wanted exists_decay_near_uninfected (m : Params) (hR0 : m.R0 < 1)
       (∀ t, 0 ≤ t → HasDerivAt x (m.field (x t)) t) → ‖x 0 - m.uninfected‖ < δ →
         ∀ t, 0 ≤ t → ‖x t - m.uninfected‖ ≤ C * Real.exp (-(α * t)) * ‖x 0 - m.uninfected‖
 
+/-- **The Jacobian at an infected equilibrium is the derivative of the field** (Pankavich, Neri
+and Shutt, Section 4.1). For a viral load $\bar V \ge 0$ solving the equilibrium quadratic, the
+field is differentiable at $(1, \bar V, \bar V)$ with derivative the matrix
+`jacobianInfected`, whose first entry uses that relation.
+
+Source: S. Pankavich, N. Neri and D. Shutt, "Bistable dynamics and Hopf bifurcation in a
+refined model of early stage HIV infection", arXiv:1910.06280, Section 4.1, the display of
+$\nabla f(E_i^+)$, with Appendix C where it is computed. -/
+theorem_wanted hasFDerivAt_field_infected (m : Params) (V : ℝ) (hV : 0 ≤ V)
+    (hquad : m.quadA * V ^ 2 + m.quadB * V + m.quadC = 0) :
+    HasFDerivAt m.field
+      (LinearMap.toContinuousLinearMap (Matrix.toLin' (m.jacobianInfected V))) ![1, V, V]
+
 /-- **The characteristic polynomial at an infected equilibrium** (Pankavich, Neri and Shutt,
 Section 4.1). For a viral load $\bar V > 0$ solving the equilibrium quadratic, the
 characteristic polynomial of the Jacobian at $(1, \bar V, \bar V)$ is
@@ -143,16 +158,21 @@ the displayed $d_0$, $d_1$, $d_2$ and the rewriting (d0) that uses the quadratic
 theorem_wanted charpoly_jacobianInfected (m : Params) (V : ℝ) (hV : 0 < V)
     (hquad : m.quadA * V ^ 2 + m.quadB * V + m.quadC = 0) (z : ℂ) :
     ((m.jacobianInfected V).map (algebraMap ℝ ℂ)).charpoly.eval z =
-      -(z ^ 3 + (m.charCoeff2 : ℂ) * z ^ 2 + (m.charCoeff1 : ℂ) * z + (m.charCoeff0 V : ℂ))
+      z ^ 3 + (m.charCoeff2 : ℂ) * z ^ 2 + (m.charCoeff1 : ℂ) * z + (m.charCoeff0 V : ℂ)
 
 /-- **The constant coefficient is positive at the larger root** (Pankavich, Neri and Shutt,
 Lemma on $d_0$). Wherever $E_i^+$ exists with positive viral load,
 $\beta\bar V_+^2 + R_0 - 1 > 0$, hence $d_0 > 0$.
 
+The source's region of existence is $b^2 \ge 4ac$, which includes the saddle-node boundary
+$b^2 = 4ac$; there $\bar V_+ = \bar V_-$ and $\beta\bar V_+^2 + R_0 - 1 = 0$, so the lemma
+holds with the strict inequality $b^2 > 4ac$ assumed here, as the three statements that use it
+also assume.
+
 Source: S. Pankavich, N. Neri and D. Shutt, "Bistable dynamics and Hopf bifurcation in a
 refined model of early stage HIV infection", arXiv:1910.06280, Section 4.1, the lemma stating
 $\beta\bar V_+^2 + R_0 - 1 > 0$, proved in Appendix B. -/
-theorem_wanted charCoeff0_pos (m : Params) (h : 0 ≤ m.discriminant) (hV : 0 < m.viralPlus) :
+theorem_wanted charCoeff0_pos (m : Params) (h : 0 < m.discriminant) (hV : 0 < m.viralPlus) :
     0 < m.β * m.viralPlus ^ 2 + m.R0 - 1 ∧ 0 < m.charCoeff0 m.viralPlus
 
 /-- **Instability of the smaller infected equilibrium** (Pankavich, Neri and Shutt,
@@ -161,8 +181,9 @@ eigenvalue of positive real part, so that equilibrium is unstable.
 
 Source: S. Pankavich, N. Neri and D. Shutt, "Bistable dynamics and Hopf bifurcation in a
 refined model of early stage HIV infection", arXiv:1910.06280, Theorem 4.1, second sentence,
-with its proof in Appendix C ($d_0 < 0$ at the smaller root). -/
-theorem_wanted exists_re_pos_jacobian_infectedMinus (m : Params) (h : 0 ≤ m.discriminant)
+with its proof in Appendix C ($d_0 < 0$ at the smaller root); the saddle-node boundary
+$b^2 = 4ac$, where the two infected states coincide and $d_0 = 0$, is excluded. -/
+theorem_wanted exists_re_pos_jacobian_infectedMinus (m : Params) (h : 0 < m.discriminant)
     (hV : 0 < m.viralMinus) :
     ∃ z ∈ spectrum ℂ ((m.jacobianInfected m.viralMinus).map (algebraMap ℝ ℂ)), 0 < z.re
 
@@ -178,8 +199,9 @@ eigenvalue with nonnegative real part.
 
 Source: S. Pankavich, N. Neri and D. Shutt, "Bistable dynamics and Hopf bifurcation in a
 refined model of early stage HIV infection", arXiv:1910.06280, Theorem 4.1, Eq.
-(stabilitycondition), with its proof in Appendix C. -/
-theorem_wanted isHurwitz_jacobianInfected_plus_iff (m : Params) (h : 0 ≤ m.discriminant)
+(stabilitycondition), with its proof in Appendix C; the saddle-node boundary $b^2 = 4ac$,
+where $d_0 = 0$ and the Jacobian has the eigenvalue $0$, is excluded. -/
+theorem_wanted isHurwitz_jacobianInfected_plus_iff (m : Params) (h : 0 < m.discriminant)
     (hV : 0 < m.viralPlus) :
     (m.jacobianInfected m.viralPlus).IsHurwitz ↔
       m.charCoeff0 m.viralPlus < m.charCoeff1 * m.charCoeff2
@@ -194,8 +216,8 @@ imaginary conjugate pair $\pm i\sqrt{(\alpha_1 + \alpha_2)R_0}$.
 Source: S. Pankavich, N. Neri and D. Shutt, "Bistable dynamics and Hopf bifurcation in a
 refined model of early stage HIV infection", arXiv:1910.06280, Section 4.1, the lemma that at
 $R_m = R_m^*$ two eigenvalues are purely imaginary and conjugate and the third is real and
-negative. -/
-theorem_wanted spectrum_jacobianInfected_at_boundary (m : Params) (h : 0 ≤ m.discriminant)
+negative; the saddle-node boundary $b^2 = 4ac$ is excluded, as in the stability statements. -/
+theorem_wanted spectrum_jacobianInfected_at_boundary (m : Params) (h : 0 < m.discriminant)
     (hV : 0 < m.viralPlus) (hD : m.hurwitzDet2 m.viralPlus = 0) :
     spectrum ℂ ((m.jacobianInfected m.viralPlus).map (algebraMap ℝ ℂ)) =
       {((-m.charCoeff2 : ℝ) : ℂ),
