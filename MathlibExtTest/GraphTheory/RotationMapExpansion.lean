@@ -9,11 +9,12 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.GraphTheory.RotationMapExpansion
+import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 
 /-!
-# Tests for the absolute spectral expansion
+# Tests for spectral expansion, stationary laws and return times
 
 Two connected regular multigraphs on two vertices have mean-zero eigenvalues `1 / 3`
 and `-1 / 3`. The tests use attainment to determine their spectral expansions and the
@@ -163,5 +164,164 @@ example : |(1 / 4 : ℝ)| ≤ lazyPath.walkLambda ∧ |(1 / 4 : ℝ)| < lazyPath
       small_eigenvalue.2.2, rfl⟩, ?_⟩
   rw [lazyPath_expansion]
   norm_num
+
+/-! ## First returns use positive time and count parallel labels -/
+
+open Finset MeasureTheory ProbabilityTheory Filter
+open scoped ENNReal
+
+-- Two labels cross between 0 and 1, one label stays put. All three labels at vertex 2 loop.
+private def threeWalk : RotationMap (Fin 3) (Fin 3) where
+  rot z := (if z.2 = 2 then z.1 else Equiv.swap 0 1 z.1, z.2)
+  rot_rot := by decide
+
+private theorem isolated {v : Fin 3} (h : threeWalk.LabelReaches 2 v) : v = 2 := by
+  induction h with
+  | refl => rfl
+  | tail _ step ih =>
+    obtain ⟨j, rfl⟩ := step; subst_vars
+    exact (by decide : ∀ j : Fin 3, (threeWalk.rot (2, j)).1 = 2) j
+
+private theorem pair_component (v : Fin 3) : threeWalk.LabelReaches 0 v ↔ v ≠ 2 := by
+  constructor
+  · rintro path rfl
+    have invariant {x y : Fin 3} (h : threeWalk.LabelReaches x y) (hx : x ≠ 2) : y ≠ 2 := by
+      induction h with
+      | refl => exact hx
+      | tail _ e ih => obtain ⟨j, rfl⟩ := e; exact (by decide : ∀ x j : Fin 3,
+                          x ≠ 2 → (threeWalk.rot (x, j)).1 ≠ 2) _ j ih
+    exact invariant path (by decide) rfl
+  · intro hv; fin_cases v
+    · exact .refl
+    · exact .single ⟨0, rfl⟩
+    · exact (hv rfl).elim
+
+-- The degree is three at all vertices, but return means are the component sizes two and one.
+example : (∫⁻ ω, threeWalk.positiveHit {0} 0 ω ∂labelStreamLaw (Fin 3)) = 2 ∧
+    (∫⁻ ω, threeWalk.positiveHit {2} 2 ω ∂labelStreamLaw (Fin 3)) = 1 := by
+  classical
+  constructor
+  · rw [(threeWalk.expected_first_return 0).1]
+    have eq : Finset.univ.filter (fun v ↦ threeWalk.LabelReaches 0 v) =
+        ({0, 1} : Finset (Fin 3)) := by
+      ext v
+      simp only [mem_filter, Finset.mem_univ, true_and, pair_component, mem_insert, mem_singleton]
+      omega
+    rw [eq]; norm_num
+  · rw [(threeWalk.expected_first_return 2).1]
+    have eq : Finset.univ.filter (fun v ↦ threeWalk.LabelReaches 2 v) = {2} := by
+      ext v; simp only [mem_filter, Finset.mem_univ, true_and, mem_singleton]
+      exact ⟨isolated, fun eq ↦ eq ▸ Relation.ReflTransGen.refl⟩
+    rw [eq]; simp
+
+-- The chance of hitting 1 from 0 on the first step is 2/3, not 1/2 from counting neighbors.
+-- From the isolated vertex, even an infinite label stream never visits 1.
+example :
+    labelStreamLaw (Fin 3) {ω | ∃ j ≤ 1, threeWalk.labelPosition 0 ω j ∈ ({1} : Finset (Fin 3))}
+        = 2 / 3 ∧
+    labelStreamLaw (Fin 3)
+      {ω | ∃ j, threeWalk.labelPosition 2 ω j ∈ ({1} : Finset (Fin 3))} = 0 := by
+  constructor
+  · rw [(threeWalk.target_visit_probability {1} 0).1 1]; norm_num [hitBy, normalizedWalk,
+      Fintype.card_fin, Fin.sum_univ_three, threeWalk, Equiv.swap_apply_def,
+      ENNReal.ofReal_div_of_pos]
+  · rw [(threeWalk.target_visit_probability {1} 2).2]; apply ite_eq_right
+    rintro ⟨v, hv, path⟩; obtain rfl := Finset.mem_singleton.mp hv
+    exact (by decide : (1 : Fin 3) ≠ 2) (isolated path)
+
+-- A disconnected stationary law can be concentrated on the singleton component.
+example : let p := PMF.pure (2 : Fin 3)
+    (∀ y, ∑ x, (p x).toReal * (threeWalk.adjMatrix x y / Fintype.card (Fin 3)) = (p y).toReal) ∧
+      p ≠ PMF.uniformFintype (Fin 3) := by
+  intro p; constructor
+  · apply (threeWalk.stationary_component_iff p).1.mpr
+    intro x y path
+    have inv : (x = 2 ↔ y = 2) := by
+      induction path with
+      | refl => rfl
+      | tail _ st ih =>
+        obtain ⟨j, rfl⟩ := st; exact ih.trans ((by decide : ∀ x j : Fin 3,
+          x = 2 ↔ (threeWalk.rot (x, j)).1 = 2) _ j)
+    by_cases hx : x = 2
+    · simp [p, PMF.pure_apply, hx, inv.mp hx]
+    · have hy : y ≠ 2 := fun h ↦ hx (inv.mpr h)
+      simp [p, PMF.pure_apply, hx, hy]
+  · intro eq; have at₀ := congrArg (fun q : PMF (Fin 3) ↦ q 0) eq
+    norm_num [p, PMF.pure_apply, PMF.uniformFintype_apply] at at₀
+    exact (ENNReal.inv_ne_zero.mpr (by norm_num : (3 : ENNReal) ≠ ⊤)) at₀.symm
+
+-- For targets 0 and 2, both starts survive time zero. Only the start at 0 may avoid
+-- the target set on the first step, with probability 2/3. The total is 8/3.
+example : let B : Finset (Fin 3) := {0, 2}
+    (∑ x ∈ B, ∑ j ∈ range 2, labelStreamLaw (Fin 3)
+      {ω | (j : WithTop ℕ) < hittingAfter (fun t w ↦ threeWalk.labelPosition x w t)
+        (↑B : Set (Fin 3)) 1 ω}) = ENNReal.ofReal (8 / 3) := by
+  intro B; rw [(threeWalk.kac_target_set B).2 1]
+  congr 1
+  norm_num [B, Fin.sum_univ_three, hitBy, normalizedWalk, threeWalk, Equiv.swap_apply_def]
+  have count :
+      (univ.filter (fun i : Fin 3 ↦ i ≠ 2 ∨ (if i = 2 then 1 else 0 : Fin 3) = 2)).card = 2 := by
+    decide
+  rw [count]; norm_num
+
+-- An unreachable target gives infinite positive hitting time, not a default return at zero.
+example (ω : ℕ → Fin 3) : threeWalk.positiveHit {1} 2 ω = ⊤ := by
+  have stay (n : ℕ) : threeWalk.labelPosition 2 ω n = 2 := by
+    induction n with
+    | zero => rfl
+    | succ n ih => rw [labelPosition, ih]; exact (by decide : ∀ j : Fin 3,
+                     (threeWalk.rot (2, j)).1 = 2) _
+  have no : hittingAfter (fun t w ↦ threeWalk.labelPosition 2 w t)
+      (↑({1} : Finset (Fin 3)) : Set (Fin 3)) 1 ω = ⊤ :=
+    hittingAfter_eq_top_iff.mpr (fun j _ ↦ by simp [stay])
+  unfold positiveHit; rw [no]; exact ENat.toENNReal_top
+
+private def swapGraph : RotationMap Bool Unit where
+  rot p := (!p.1, p.2)
+  rot_rot := by rintro ⟨b, u⟩; cases b <;> rfl
+
+-- A fixed function takes the same value at both ends even on a deterministic periodic walk.
+example (f : Bool → ℝ) (hf : swapGraph.normalizedWalk f = f) : f false = f true := by
+  apply swapGraph.harmonic_constant_of_connected _ f hf
+  intro x y
+  cases x <;> cases y
+  · exact .refl
+  · exact .single ⟨(), rfl⟩
+  · exact .single ⟨(), rfl⟩
+  · exact .refl
+
+-- Period two does not destroy uniqueness of the stationary law.
+example (p : PMF Bool) :
+    (∀ y, ∑ x, (p x).toReal * (swapGraph.adjMatrix x y / Fintype.card Unit) = (p y).toReal) ↔
+      p = PMF.uniformFintype Bool := by
+  apply (swapGraph.stationary_component_iff p).2
+  intro x y
+  cases x <;> cases y
+  · exact .refl
+  · exact .single ⟨(), rfl⟩
+  · exact .single ⟨(), rfl⟩
+  · exact .refl
+
+-- In the deterministic two-cycle the return time is exactly two on every stream.
+example (b : Bool) (ω : ℕ → Unit) : swapGraph.positiveHit {b} b ω = 2 := by
+  have ht : hittingAfter (fun j w ↦ swapGraph.labelPosition b w j)
+      (↑({b} : Finset Bool) : Set Bool) 1 ω = (2 : WithTop ℕ) := by
+    apply le_antisymm
+    · apply hittingAfter_le_of_mem (i := 2) (by decide : 1 ≤ 2)
+      cases b <;> simp [labelPosition, swapGraph]
+    · by_contra! lt
+      have le : hittingAfter (fun j w ↦ swapGraph.labelPosition b w j)
+          (↑({b} : Finset Bool) : Set Bool) 1 ω ≤ (1 : WithTop ℕ) := by
+        cases h : hittingAfter (fun j w ↦ swapGraph.labelPosition b w j)
+            (↑({b} : Finset Bool) : Set Bool) 1 ω using WithTop.recTopCoe with
+        | top => rw [h] at lt; contradiction
+        | coe v =>
+          rw [h] at lt
+          apply WithTop.coe_le_coe.mpr
+          exact Nat.le_of_lt_succ (WithTop.coe_lt_coe.mp lt)
+      obtain ⟨t, ⟨lo, hi⟩, visit⟩ := hittingAfter_le_iff.mp le
+      obtain rfl : t = 1 := by omega
+      cases b <;> simp [labelPosition, swapGraph] at visit
+  unfold positiveHit; rw [ht]; rfl
 
 end MathlibExtTest.GraphTheory.RotationMapExpansion
