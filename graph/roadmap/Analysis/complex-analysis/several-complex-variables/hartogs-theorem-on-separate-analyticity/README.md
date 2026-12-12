@@ -4,6 +4,7 @@
 - [Osgood's lemma at the origin](differentiable-at-uncurry-of-separately.md)
 - [Osgood's lemma for functions bounded on open sets](differentiable-at-uncurry-of-separately-2.md)
 - [Holomorphic dependence of Cauchy coefficients on a parameter](differentiable-on-cauchy-coefficient-of.md)
+- [Square-integrable holomorphic extension across a zero set](square-integrable-holomorphic-extension-across-a-zero-set.md)
 - [Cauchy's estimate for Taylor coefficients](norm-cauchy-coefficient-le.md)
 - [Iterated integral over a polydisc](hartogs-polydisc-integral.md)
 - [Sub-mean-value inequality on a polydisc](hartogs-polydisc-submean.md)
