@@ -28,11 +28,8 @@ namespace SurfaceHalfTurn
 
 variable (g : ℕ)
 
-private def perm : Equiv.Perm (Mark g) where
-  toFun := swapMark g
-  invFun := swapMark g
-  left_inv := by rintro (b | ⟨k,e,s⟩) <;> simp [swapMark]
-  right_inv := by rintro (b | ⟨k,e,s⟩) <;> simp [swapMark]
+private def perm : Equiv.Perm (Mark g) := Function.Involutive.toPerm (swapMark g) (by
+  rintro (b | ⟨k,e,s⟩) <;> simp [swapMark])
 
 private lemma fixed_marks : Function.fixedPoints (perm g) = {Sum.inl false, Sum.inl true} := by
   ext i; change swapMark g i = i ↔ i ∈ _
@@ -46,24 +43,20 @@ private lemma conj_middle : (middleIso g).conj (induced g 1) = middleAction g :=
 
 private lemma trace_middle : LinearMap.trace ℤ _ (induced g 1) = 2 := by
   rw [← LinearMap.trace_conj' (induced g 1) (middleIso g), conj_middle]
-  let b := Pi.basisFun ℤ (Mark g)
   have hm : middleAction g = ((perm g).permMatrix ℤ).toLin' := by
     apply LinearMap.ext; intro v; exact (Matrix.permMatrix_mulVec (perm g) (v := v)).symm
-  rw [hm, LinearMap.trace_eq_matrix_trace ℤ b]
-  change Matrix.trace (LinearMap.toMatrix' (Matrix.toLin' _)) = 2
-  rw [LinearMap.toMatrix'_toLin', Matrix.trace_permutation, fixed_marks, Set.ncard_pair (by simp)]
+  rw [hm, Matrix.trace_toLin'_eq, Matrix.trace_permutation, fixed_marks, Set.ncard_pair (by simp)]
   norm_num
 
 private lemma trace_end {n : ℕ} (e : (chains g).homology n ≃ₗ[ℤ] ℤ)
     (h : induced g n = LinearMap.id) : LinearMap.trace ℤ _ (induced g n) = 1 := by
   rw [← LinearMap.trace_conj' (induced g n) e, h]
-  have hi : e.conj LinearMap.id = LinearMap.id := LinearMap.ext fun v => e.apply_symm_apply v
-  rw [hi, LinearMap.trace_id, Module.finrank_self, Nat.cast_one]
+  rw [e.conj_id, LinearMap.trace_id, Module.finrank_self, Nat.cast_one]
 
 /-- **Homological traces of the free surface half-turn.** The sheet exchange of the
 lifted commutator polygon has traces $1,2,1$ on integral cellular homology in degrees
-zero, one and two. In the middle degree exactly the crossing and belt coordinates are fixed
-and the remaining coordinates occur in exchanged pairs.
+zero, one and two. In the middle degree the crossing and belt basis elements are fixed individually;
+all remaining basis elements occur in exchanged pairs.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author's online edition, §2.C, Example 2C.4, printed pp. 181–182, for the genus-three
@@ -82,7 +75,8 @@ integral cellular complex. With two handles in the quotient polygon this is the 
 calculation; adding further pairs of exchanged handles does not change the answer.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author's online edition, §2.C, Example 2C.4, printed pp. 181–182. -/
+author's online edition, §2.C, Example 2C.4, printed pp. 181–182, for the surface half-turn in
+genus three and its odd-genus extension. The trace on this incidence complex is derived here. -/
 theorem fixedPointFree_lefschetz_zero : (∀ z : Space g, rotation g z ≠ z) ∧ lefschetz g = 0 := by
   refine ⟨fun z => (free_involution g z).2, ?_⟩
   rw [lefschetz, (traces g).1, (traces g).2.1, (traces g).2.2]; decide

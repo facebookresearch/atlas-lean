@@ -12,6 +12,7 @@ public import MathlibExt.Topology.Constructions.SurfaceHalfTurn
 public import Mathlib.Algebra.Category.ModuleCat.Basic
 public import Mathlib.Algebra.Homology.HomologicalComplex
 public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
+import Mathlib.Logic.Equiv.Bool
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.Fintype.BigOperators
 import Mathlib.Tactic.Abel
@@ -140,12 +141,10 @@ theorem rotation_cells (s : Bool) (k : Handle g) (e : Bool) (j : Fin 4)
     (rotation g (pt g (sector g s k j u r)) = pt g (sector g (!s) k j u r) ∧
       (cellularRotation g).f 2 (Pi.single s 1) = (Pi.single (!s) 1 : Pair)) := by
   have hs : (fun t => (Pi.single s 1 : Pair) (!t)) = Pi.single (!s) 1 := by
-    funext t; cases s <;> cases t <;> simp
+    exact Pi.single_comp_equiv Equiv.boolNot s (1 : ℤ)
   refine ⟨⟨rotation_mk .., hs⟩, ⟨rotation_mk .., ?_⟩, ⟨rotation_mk .., hs⟩⟩
-  apply funext; rintro ⟨l,d,t⟩
-  change oneEdge g k e s (l,d,!t) = oneEdge g k e (!s) (l,d,t)
-  by_cases hk : k = l <;> by_cases he : e = d <;> cases s <;> cases t <;>
-    simp [oneEdge, hk, he, Ne.symm, eq_comm]
+  let perm := (Equiv.refl (Handle g)).prodCongr ((Equiv.refl Bool).prodCongr Equiv.boolNot)
+  exact Pi.single_comp_equiv perm (k,e,s) (1 : ℤ)
 
 lemma belt_cycle (s : Bool) : (chains g).d 1 0 (oneEdge g 0 true s) = 0 := by
   rw [chains_d]; change edgeBoundary g (oneEdge g 0 true s) = 0

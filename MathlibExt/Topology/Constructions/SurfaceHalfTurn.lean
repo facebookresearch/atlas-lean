@@ -12,6 +12,8 @@ public import Mathlib.SetTheory.Cardinal.Finite
 public import Mathlib.Topology.Connected.PathConnected
 public import Mathlib.Topology.Constructions.SumProd
 import Mathlib.Analysis.Convex.PathConnected
+public import Mathlib.Logic.Equiv.Bool
+public import Mathlib.Topology.Homeomorph.Quotient
 import Mathlib.Tactic.FinCases
 
 /-!
@@ -85,12 +87,13 @@ Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatch
 author's online edition, §2.C, Example 2C.4, printed pp. 181–182, for the half-turn and
 its handle exchanges. The lifted polygon model is constructed here. -/
 def rotation : Space g ≃ₜ Space g := by
-  let f := Quot.map (flipRaw g) (fun _ _ h => flip_rel g h)
-  have inv : Function.Involutive f := by rintro ⟨s, p⟩; cases s <;> rfl
-  have hn : Continuous (Bool.not : Bool → Bool) := continuous_of_discreteTopology
-  have cont : Continuous f := continuous_quot_lift _
-    (continuous_quot_mk.comp ((hn.comp continuous_fst).prodMk continuous_snd))
-  exact ⟨⟨f, f, inv, inv⟩, cont, cont⟩
+  let e := Homeomorph.prodCongr (Equiv.toHomeomorphOfDiscrete Equiv.boolNot)
+    (Homeomorph.refl (Piece g))
+  change Space g ≃ₜ Space g
+  refine Homeomorph.Quot.congr (rX := Glue g) (rY := Glue g) e fun z w =>
+    ⟨flip_rel g, fun h => ?_⟩
+  have h' := flip_rel g (show Glue g (flipRaw g z) (flipRaw g w) from h)
+  simpa only [flipRaw, Bool.not_not] using h'
 
 lemma rotation_mk (s : Bool) (p : Piece g) : rotation g (Quot.mk _ (s, p)) =
     Quot.mk _ (!s, p) := by rfl
@@ -238,13 +241,11 @@ lemma fiber_card (b : Base g) : Nat.card {z : Space g // projection g z = b} = 2
   let a : {z : Space g // projection g z = projection g p} := ⟨p, rfl⟩
   let c : {z : Space g // projection g z = projection g p} :=
     ⟨rotation g p, ((fiber g p _).mpr (Or.inr rfl)).symm⟩
-  let f (s : Bool) := if s then c else a
-  have h : a ≠ c := fun e => (free_involution g p).2 (congrArg Subtype.val e).symm
-  have hi : Function.Injective f := by rintro (_|_) (_|_) <;> simp [f, h, Ne.symm h]
-  have hs : Function.Surjective f := by
-    rintro ⟨z,hz⟩; rcases (fiber g p z).mp hz.symm with e | e
-    · exact ⟨false, Subtype.ext e⟩
-    · exact ⟨true, Subtype.ext e⟩
-  exact (Nat.card_congr (Equiv.ofBijective f ⟨hi, hs⟩).symm).trans (by simp)
+  apply (Nat.card_eq_two_iff' a).mpr
+  refine ⟨c, fun h => (free_involution g p).2 (congrArg Subtype.val h), ?_⟩
+  rintro ⟨z,hz⟩ hne
+  rcases (fiber g p z).mp hz.symm with ha | hc
+  · exact (hne (Subtype.ext ha.symm)).elim
+  · exact Subtype.ext hc.symm
 
 end SurfaceHalfTurn

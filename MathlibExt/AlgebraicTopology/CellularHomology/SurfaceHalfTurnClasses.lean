@@ -193,7 +193,8 @@ interchanges the two sheet coordinates of each of its two loop classes. This des
 action on every integral class of the marked surface complex, not only its trace.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author's online edition, §2.C, Example 2C.4, printed pp. 181–182. -/
+author's online edition, §2.C, Example 2C.4, printed pp. 181–182, for the genus-three loop basis
+and its odd-genus extension. The crossing and belt coordinates of this polygon are derived here. -/
 theorem middle_action (z : (chains g).homology 1) : middleIso g (induced g 1 z) =
     middleAction g (middleIso g z) := read_action g 1 z
 
