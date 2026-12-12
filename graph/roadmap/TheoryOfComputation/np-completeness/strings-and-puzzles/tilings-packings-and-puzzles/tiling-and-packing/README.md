@@ -46,7 +46,6 @@
 - [Cell as a lattice cell](to-lattice.md)
 - [Square packing as strip packing](to-strip-packing.md)
 - [Cells of a right tromino](tromino-cells.md)
-- [Nondeterministic Turing machine computations as torus tilings with an initial condition](turing-machine-computations-as-torus-tilings.md)
 - [TILING BY 1 × m AND k × 1 BARS as a decision problem](two-bar-tiling-dec.md)
 - [Feasible instances of TILING BY 1 × m AND k × 1 BARS](two-bar-tiling-feasible.md)
 - [Valid packing patterns](valid-pattern.md)
