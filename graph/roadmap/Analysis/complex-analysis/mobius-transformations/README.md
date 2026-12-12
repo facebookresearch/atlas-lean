@@ -8,6 +8,7 @@ Linear fractional and Möbius transformations of the complex plane and of the ex
 - [Images of plane circles and lines under Möbius transformations](mobius-transformations-map-circles-and-lines-to-circles-and-lines.md)
 - [Extended complex plane](extended-complex-plane.md)
 - [A Möbius transformation is a bijection of the extended complex plane](mobius-transformation-of-the-extended-plane.md)
+- [Cayley coordinates for reflection in the unit circle](cayley-coordinates-for-reflection-in-the-unit-circle.md)
 - [The cross ratio is the unique Möbius transformation sending three points to $0$, $1$, $\infty$](cross-ratio-maps-three-points-to-zero-one-infinity.md)
 - [Stereographic projection onto the extended complex plane](stereographic-projection.md)
 - [Formula for the stereographic projection and its inverse](stereographic-projection-formula.md)
