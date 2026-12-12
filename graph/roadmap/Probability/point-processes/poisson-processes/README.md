@@ -31,7 +31,6 @@
 ## Poisson processes from exponential interarrivals
 
 - [Independent Poisson increments of the counting process](has-law-count-increments.md)
-- [Restart of a Poisson process at a stopping time](restart-at-a-stopping-time.md)
 - [Exponential interarrivals give a Poisson process](is-poisson-process-count.md)
 - [Arrival Time le of lt count](arrival-time-le-of-lt-count.md)
 - [The generating functional of the arrival times](set-lintegral-prod-arrival-time.md)
@@ -39,6 +38,7 @@
 ## Martingales, time changes and limit laws
 
 - [Poisson martingales](poisson-martingales/README.md)
+- [Restart of a Poisson process at a stopping time](restart-at-a-stopping-time.md)
 - [Inhomogeneous Poisson processes by a deterministic time change](inhomogeneous-poisson-processes-by-deterministic.md)
 - [Functional law of large numbers for the unit Poisson process](functional-lln-and-clt-for-the-unit-poisson-proc.md)
 

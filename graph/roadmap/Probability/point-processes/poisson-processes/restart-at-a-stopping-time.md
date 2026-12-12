@@ -19,6 +19,7 @@ A Poisson process of rate $\lambda$ is a Lévy process with values in $\mathbb R
 ## Depends on
 
 - [Poisson process](is-poisson-process.md)
+- [Filtrations and stopping times](../../martingales/stopping-times-and-martingale-problems/filtrations-and-stopping-times.md)
 - [Independence of σ-fields and random variables](../../foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md)
 
 ## Proof depends on
@@ -33,4 +34,5 @@ Take first a stopping time with countably many values $s_1<s_2<\cdots$ tending t
 ## Sources
 
 - S. P. Lalley, [*Lévy processes, stable processes, and subordinators*](http://www.stat.uchicago.edu/~lalley/Courses/385/Old/LevyProcesses.pdf), University of Chicago course notes for Statistics 385 (version read 12 December 2026), Definition 3.1 (admissible filtration), Definition 3.2 (stopping time and stopping field) and Theorem 1 (Strong Markov Property I), with its proof by discrete approximation.
+- J. Bertoin, *Lévy Processes*, Cambridge Tracts in Mathematics 121, Cambridge University Press, 1996, Chapter I, Proposition 6, for the same statement in a published reference.
 - J. F. C. Kingman, *Poisson Processes*, Oxford University Press, 1993, Chapter 4, for the Poisson process and its independent increments.
