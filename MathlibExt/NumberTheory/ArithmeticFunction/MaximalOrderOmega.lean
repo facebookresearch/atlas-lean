@@ -83,7 +83,10 @@ private lemma ratio_primorial : Tendsto (fun n ↦ ratio (primorial n)) atTop (�
 /-- **Maximal order of the number of distinct prime factors.** If $\omega(n)$ counts the
 distinct prime divisors of $n$, then the limit superior of $\omega(n)/(\log n/\log\log n)$
 as $n$ tends to infinity is $1$. Here $\log$ is the natural logarithm, with $\log 0=0$ and
-division by zero set to zero. Hildebrand, §3.3, Theorem 3.7(ii), pp. 93–94. -/
+division by zero set to zero.
+
+Source: A. J. Hildebrand, *Introduction to Analytic Number Theory*, Math 531 lecture notes,
+version 2013.01.07, §3.3, Theorem 3.7(ii), pp. 93–94. -/
 public theorem limsup_cardDistinctFactors_div_log_div_log_log :
     limsup (fun n : ℕ ↦ (cardDistinctFactors n : ℝ) / (Real.log n / Real.log (Real.log n)))
       atTop = 1 := by

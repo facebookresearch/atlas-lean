@@ -1,9 +1,12 @@
 # Thompson's group F
 
-The pages treat the presentation and subgroups of Thompson’s group F, invariable generation, invariant means and decision problems.
+The pages treat the presentation, abelianization and subgroups of Thompson’s group F, invariable generation, invariant means and decision problems.
 
 - [Relators of Thompson's group $F$](thompson-relators.md)
 - [Thompson's group $F$ by its standard presentation](thompson-f.md)
+- [Abelianization of Thompson's group $F$](abelianization-of-thompson-f.md)
+- [The endpoint slopes of Thompson's group $F$ give its abelianization](endpoint-slopes-of-thompson-f.md)
+- [Membership in the commutator subgroup of Thompson's group $F$](commutator-subgroup-endpoint-criterion.md)
 - [Howson property for Thompson's group $F$](thompson-fhowson.md)
 - [Thompson's group $F$ does not have the Howson property](thompson-fhowson-refuted.md)
 - [Thompson's group F is not amenable (claim)](../../../../GroupTheory/not-yet-classified/thompson-group-famenable/conjecture-refuted.md)
