@@ -116,9 +116,9 @@ theorem rational_feasible_iff (Y : Matrix S V ℕ) (M : Matrix S V ℚ) (B : Mat
       exact ((Rat.castHom ℝ).map_mulVec A q i).symm.trans
         (congrArg (Rat.castHom ℝ) (congrFun he i))
 
-/-- One feasible balanced realization realizes every reaction that occurs in *some*
-feasible realization. Coordinates include diagonal magnitudes, so in particular the
-conclusion holds for all directed off-diagonal edges.
+/-- One feasible vector is positive in every coordinate that is positive in *some* feasible
+vector. This includes diagonal magnitudes and indexed off-diagonal edges. When `Yᵀ` is
+injective, the latter are precisely the directed reactions between distinct complexes.
 
 Sources: Derived here from the fixed-complex LP of Szederkényi–Hangos, §3, in connection
 with dense realizations (§4.1). -/
@@ -154,9 +154,10 @@ theorem exists_full_support (Y : Matrix S V ℕ) (M : Matrix S V ℝ) (B : Matri
 
 /-- There are common constants `0 < ε ≤ U` such that each off-diagonal support mask `s`
 occurs exactly when the balance LP has a witness with `ε bₚ ≤ yₚ ≤ U bₚ` for each
-edge coordinate, where `bₚ` is the zero-one indicator of `s`. Thus minimizing or maximizing
-the sum of the binary edge indicators over these mixed-integer linear constraints minimizes
-or maximizes the number of reactions. The bounds preserve masks, not all feasible rates.
+edge coordinate, where `bₚ` is the zero-one indicator of `s`. Their sum counts the positive
+indexed off-diagonal entries. If `Yᵀ` is injective, the columns name distinct complexes and
+this is also the number of directed chemical reactions. The bounds preserve masks, not all
+feasible rates.
 
 Sources: Binary formulation derived here for the sparse/dense search of Szederkényi–Hangos,
 §4.1. -/

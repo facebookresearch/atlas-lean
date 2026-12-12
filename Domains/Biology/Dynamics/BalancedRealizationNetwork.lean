@@ -101,9 +101,10 @@ private theorem flux_at_complex [Fintype S] [Fintype V] [DecidableEq V]
     _ = _ := flux_pairing hK g (activity Y x)
     _ = _ := sum_congr rfl fun i _ => by simp [g, ite_mul]
 
-/-- A complex-balanced matrix at `x` gives complex balance at `x` in the positive-edge
-network. Consequently the edge-indexed Horn–Jackson theorems apply with strictly positive
-rate constants, including when the matrix has absent edges.
+/-- At any real `x`, the algebraic equation `K ψ(x) = 0` gives equality of incoming and
+outgoing flux sums in the positive-edge network. When the reference concentration satisfies
+`x s > 0` for every species, this is complex balance in the chemical sense of Definition 2.1;
+the Horn–Jackson results then apply with strictly positive rates on the retained edges.
 
 Sources: Szederkényi–Hangos, §2.4, Definition 2.1; translation to edge sums derived here. -/
 theorem network_complexBalanced [Fintype S] [Fintype V] [DecidableEq V]

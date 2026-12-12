@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Biology.Dynamics.BalancedRealizationLP
+import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Combinatorics.SimpleGraph.Acyclic
 import Mathlib.Data.Fintype.Sum
 import Mathlib.Tactic.FieldSimp
@@ -108,6 +109,135 @@ theorem pairCoefficients_realizes {V E : Type*} [DecidableEq V] [Fintype V] [Fin
       by_cases hi : v e = i <;> by_cases hj : v e = j <;>
         by_cases hi' : u e = i <;> by_cases hj' : u e = j <;> simp_all [d]
     exact hp.ne' hzero
+
+/-- Positive pairs oriented from the smaller to the larger one-species exponent. If `Y`
+is injective and `K` symmetric, this counts each positive unordered off-diagonal pair once.
+
+Sources: Derived here from the reversible pairs of Szederkényi–Hangos, §§2.4 and 4.1. -/
+noncomputable def positivePairs {V : Type*} [Fintype V] (Y : V → ℕ) (K : Matrix V V ℝ) :
+    Finset (V × V) := univ.filter fun p => Y p.1 < Y p.2 ∧ 0 < K p.1 p.2
+
+/-- A one-species coefficient vector `M` admits a symmetric Kirchhoff realization on `Y`
+with at most `n` positive pairs oriented by increasing exponent. For distinct exponents
+these are its unordered reaction pairs; symmetry is detailed balance at concentration one.
+
+Sources: Matrix formulation derived here from Szederkényi–Hangos, §§3.3 and 4.1. -/
+def HasSparseMatrix {V : Type*} [Fintype V] (Y : V → ℕ) (M : V → ℝ) (n : ℕ) : Prop :=
+  ∃ K : Matrix V V ℝ, Realizes (Matrix.of fun (_ : Unit) j => Y j)
+    (Matrix.of fun (_ : Unit) j => M j) K ∧ K.transpose = K ∧ (positivePairs Y K).card ≤ n
+
+private theorem sum_positivePairs {V : Type*} [Fintype V] [DecidableEq V]
+    {Y : V → ℕ} (hY : Function.Injective Y) {M : V → ℝ} {K : Matrix V V ℝ}
+    (hK : Realizes (Matrix.of fun (_ : Unit) j => Y j) (Matrix.of fun (_ : Unit) j => M j) K)
+    (hs : K.transpose = K) :
+    let P := positivePairs Y K
+    pairCoefficients Y (fun p : P => p.1.1) (fun p => p.1.2) (fun p => K p.1.1 p.1.2) = M := by
+  intro P
+  let rate (p : V × V) := if p ∈ P then K p.1 p.2 else 0
+  have symm (i j : V) : K j i = K i j := congrFun (congrFun hs i) j
+  have both (i j : V) (hij : i ≠ j) : rate (j, i) + rate (i, j) = K i j := by
+    by_cases hp : 0 < K i j
+    · rcases lt_or_gt_of_ne (hY.ne hij) with h | h <;>
+        simp [rate, P, positivePairs, symm i j, hp, h, h.not_gt]
+    · have hz := le_antisymm (le_of_not_gt hp) (hK.2.2 i j hij)
+      simp [rate, P, positivePairs, symm i j, hz]
+  funext j
+  let delta (p : V × V) := (Y p.2 : ℝ) - Y p.1
+  let term (p : V × V) (a : ℝ) := (if p.1 = j then delta p * a else 0) -
+    (if p.2 = j then delta p * a else 0)
+  have src (f : V → V → ℝ) : (∑ p : V × V, if p.1 = j then f p.1 p.2 else 0) =
+      ∑ i, f j i := by simp [Fintype.sum_prod_type_right]
+  have dst (f : V → V → ℝ) : (∑ p : V × V, if p.2 = j then f p.1 p.2 else 0) =
+      ∑ i, f i j := by simp [Fintype.sum_prod_type]
+  calc
+    _ = ∑ p ∈ P, term p (K p.1 p.2) := Finset.sum_coe_sort ..
+    _ = ∑ p, term p (rate p) := by
+      rw [← Fintype.sum_ite_mem P (fun p => term p (K p.1 p.2))]
+      apply sum_congr rfl
+      intro p _
+      by_cases h : p ∈ P <;> simp [term, rate, h]
+    _ = ∑ i, ((Y i : ℝ) - Y j) * K i j := by
+      dsimp only [term]
+      rw [sum_sub_distrib, src (fun u v => delta (u, v) * rate (u, v)),
+        dst (fun u v => delta (u, v) * rate (u, v)), ← sum_sub_distrib]
+      apply sum_congr rfl
+      intro i _
+      by_cases h : i = j
+      · simp [delta, h]
+      · rw [← both i j h]
+        dsimp [delta]
+        ring
+    _ = M j := by
+      simp only [sub_mul, sum_sub_distrib, ← mul_sum, hK.2.1, mul_zero, sub_zero]
+      exact congrFun (congrFun hK.1 ()) j
+
+/-- Read the positive unordered pairs of a symmetric realization on distinct one-species
+complexes. If there are at most `n` pairs and the vertex set is nonempty, enumerate them
+and pad to exactly `n` entries with zero rates; their pair coefficients are exactly `M`.
+
+Sources: Converse derived here from Szederkényi–Hangos, §§2.2, 3.3 and 4.1. -/
+theorem pairList_of_sparse_matrix {V : Type*} [Fintype V] [DecidableEq V] [Nonempty V]
+    {Y : V → ℕ} (hY : Function.Injective Y) {M : V → ℝ} {K : Matrix V V ℝ} {n : ℕ}
+    (hK : Realizes (Matrix.of fun (_ : Unit) j => Y j) (Matrix.of fun (_ : Unit) j => M j) K)
+    (hs : K.transpose = K) (hn : (positivePairs Y K).card ≤ n) :
+    ∃ (u v : Fin n → V) (r : Fin n → ℝ), (∀ i, 0 ≤ r i) ∧ pairCoefficients Y u v r = M := by
+  classical
+  let P := positivePairs Y K
+  obtain ⟨t, rfl⟩ := Nat.exists_eq_add_of_le hn
+  let e := P.equivFin.symm
+  let dummy : V := Classical.ofNonempty
+  let u (i : Fin (P.card + t)) : V := Fin.addCases (fun k => (e k).1.1) (fun _ => dummy) i
+  let v (i : Fin (P.card + t)) : V := Fin.addCases (fun k => (e k).1.2) (fun _ => dummy) i
+  let r (i : Fin (P.card + t)) : ℝ := Fin.addCases (fun k => K (e k).1.1 (e k).1.2)
+    (fun _ => 0) i
+  refine ⟨u, v, r, ?_, ?_⟩
+  · intro i
+    refine Fin.addCases (fun k => ?_) (fun k => ?_) i
+    · have hpos := (mem_filter.mp (e k).2).2.2
+      simpa [r] using hpos.le
+    · change 0 ≤ r (Fin.natAdd P.card k)
+      simp [r]
+  · rw [← sum_positivePairs hY hK hs]
+    funext j
+    let f (p : P) := (if p.1.1 = j then ((Y p.1.2 : ℝ) - Y p.1.1) * K p.1.1 p.1.2 else 0) -
+      (if p.1.2 = j then ((Y p.1.2 : ℝ) - Y p.1.1) * K p.1.1 p.1.2 else 0)
+    change (pairCoefficients Y u v r j) = ∑ p, f p
+    rw [pairCoefficients, Fin.sum_univ_add]
+    simpa [u, v, r, f] using e.sum_comp f
+
+/-- For distinct one-species complexes and a nonempty vertex set, existence of a symmetric
+Kirchhoff realization with at most `n` positive unordered pairs is equivalent to existence
+of a padded list of `n` reversible pairs with the same coefficients and nonnegative rates.
+
+Sources: Matrix/list equivalence derived here for Szederkényi–Hangos, §§3.3 and 4.1. -/
+theorem hasSparseMatrix_iff_pairList {V : Type*} [Fintype V] [DecidableEq V] [Nonempty V]
+    {Y : V → ℕ} (hY : Function.Injective Y) (M : V → ℝ) (n : ℕ) : HasSparseMatrix Y M n ↔
+      ∃ (u v : Fin n → V) (r : Fin n → ℝ), (∀ i, 0 ≤ r i) ∧ pairCoefficients Y u v r = M := by
+  classical
+  constructor
+  · rintro ⟨K, hK, hs, hn⟩
+    exact pairList_of_sparse_matrix hY hK hs hn
+  · rintro ⟨u, v, r, hr, rfl⟩
+    obtain ⟨K, hK, hs, hcover⟩ := pairCoefficients_realizes Y u v r hr
+    let orient (e : Fin n) := if Y (u e) < Y (v e) then (u e, v e) else (v e, u e)
+    refine ⟨K, hK, hs, (card_le_card (t := univ.image orient) ?_).trans ?_⟩
+    · rintro ⟨i, j⟩ hp
+      obtain ⟨hlt, hpos⟩ := (mem_filter.mp hp).2
+      obtain ⟨e, he | he⟩ := hcover i j (fun h => hlt.ne (congrArg Y h)) hpos
+      · exact mem_image.mpr ⟨e, mem_univ _, by simp [orient, he.1, he.2, hlt]⟩
+      · exact mem_image.mpr ⟨e, mem_univ _, by simp [orient, he.1, he.2, hlt.not_gt]⟩
+    · simpa using (card_image_le (s := univ) (f := orient))
+
+/-- The supplier and receiver exponents are pairwise distinct, including when there are no
+suppliers.
+
+Sources: Derived here for the two-receiver construction. -/
+theorem supplyExponents_injective (n : ℕ) : Function.Injective (supplyExponents n) := by
+  rintro (i | b) (j | c) h
+  · exact congrArg Sum.inl (Fin.ext h)
+  · cases c <;> simp [supplyExponents] at h <;> omega
+  · cases b <;> simp [supplyExponents] at h <;> omega
+  · cases b <;> cases c <;> simp_all [supplyExponents]
 
 private theorem cut_sum {V E : Type*} [DecidableEq V] [Fintype V] [Fintype E]
     (Y : V → ℕ) (u v : E → V) (r : E → ℝ) (P : V → Prop) [DecidablePred P]
@@ -234,5 +364,16 @@ theorem partition_iff_sparse_detailed {n : ℕ} (a : Fin n → ℕ) (ha : ∀ i,
       linarith
     rw [← mul_sum] at he
     exact_mod_cast he
+
+/-- Binary PARTITION on positive loads is equivalent to existence of a symmetric Kirchhoff
+matrix for the two-receiver instance with at most `n` positive unordered pairs. The budget
+is on the matrix itself, not on an assumed parametrization of it.
+
+Sources: Derived here for the sparse detailed-balance case of Szederkényi–Hangos, §4.1. -/
+theorem partition_iff_sparse_matrix {n : ℕ} (a : Fin n → ℕ) (ha : ∀ i, 0 < a i) :
+    (∃ s : Finset (Fin n), 2 * (∑ i ∈ s, a i) = ∑ i, a i) ↔
+      HasSparseMatrix (supplyExponents n) (supplyDemand a) n :=
+  (partition_iff_sparse_detailed a ha).trans
+    (hasSparseMatrix_iff_pairList (supplyExponents_injective n) _ n).symm
 
 end Domains.Biology.Dynamics.BalancedRealizationLP

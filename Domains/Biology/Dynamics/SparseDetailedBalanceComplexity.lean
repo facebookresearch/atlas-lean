@@ -83,9 +83,9 @@ private theorem partition_pos_mask (l : List ℕ) :
 
 open Classical in
 /-- On a binary-encoded list of natural supplier loads, omit the zeros and let `n` be the
-remaining length. Accept if at most `n` reversible pairs, with nonnegative equal forward
-and reverse rates, realize the specified one-species coefficients on the `n+2` complexes
-of `supplyExponents n` at unit concentration. A decoding failure is rejected.
+remaining length. Accept if a symmetric Kirchhoff matrix on the `n+2` distinct complexes
+of `supplyExponents n` realizes `supplyDemand` and has at most `n` positive unordered
+pairs. Symmetry is detailed balance at unit concentration. A decoding failure is rejected.
 
 Sources: Two-receiver family derived here for Szederkényi–Hangos, §4.1. -/
 noncomputable def sparseSupplyDecision : ComplexityTheory.DecisionProblem := fun x =>
@@ -93,8 +93,7 @@ noncomputable def sparseSupplyDecision : ComplexityTheory.DecisionProblem := fun
   | none => false
   | some l =>
     let p := l.filter (fun a => decide (0 < a))
-    decide (∃ (u v : Fin p.length → Fin p.length ⊕ Bool) (r : Fin p.length → ℝ),
-      (∀ i, 0 ≤ r i) ∧ pairCoefficients (supplyExponents p.length) u v r = supplyDemand p.get)
+    decide (HasSparseMatrix (supplyExponents p.length) (supplyDemand p.get) p.length)
 
 /-- On every raw bitstring the two-receiver sparse decision agrees with binary PARTITION.
 Discarding zero loads changes neither the attainable sublist sums nor the total.
@@ -111,14 +110,14 @@ theorem sparseSupplyDecision_eq_partition : sparseSupplyDecision = partitionDec 
       exact of_decide_eq_true (List.mem_filter.mp (p.get_mem i)).2
     apply Bool.eq_iff_iff.mpr
     simpa only [decide_eq_true_eq] using
-      ((partition_pos_mask l).trans (partition_iff_sparse_detailed p.get hp)).symm
+      ((partition_pos_mask l).trans (partition_iff_sparse_matrix p.get hp)).symm
 
 /-- Even on the binary-load two-receiver family, existence of a detailed-balanced
 realization with the specified pair budget is NP-hard under polynomial-time many-one
 reductions. This is a statement about minimum reaction count, not mere feasibility or the
 densest realization. The encoding is the load list, not a general-purpose matrix format.
 
-Sources: Derived here from the reduction `partition_iff_sparse_detailed` and the binary
+Sources: Derived here from the reduction `partition_iff_sparse_matrix` and the binary
 PARTITION theorem (Garey–Johnson, SP12); Szederkényi–Hangos, §4.1. -/
 theorem sparseSupplyDecision_npHard (L : ComplexityTheory.DecisionProblem)
     (hL : L ∈ ComplexityTheory.NP) : Cslib.CookLevin.PolyManyOneRed L sparseSupplyDecision := by
