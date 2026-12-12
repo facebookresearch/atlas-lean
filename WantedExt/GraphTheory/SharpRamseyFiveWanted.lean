@@ -38,12 +38,13 @@ record the separate logarithmic-limit consequence.
 
 namespace SimpleGraph
 
-/-- There is one positive upper-bound constant for `R(5,t)`. For every positive `ε`,
-for all sufficiently large natural `t`, the number lies between
-`t^4 / (log t)^(3+ε)` and `C * t^4 / (log t)^3`, with natural logarithms. -/
+/-- There is a constant `C > 0` such that, for every `ε > 0`, all sufficiently large natural `t`
+(the threshold may depend on `ε`) satisfy
+`t^4 / (log t)^(3+ε) ≤ R(5,t) ≤ C * t^4 / (log t)^3`, with natural logarithms, where `R(5,t)`
+is `graphRamsey 5 t`. -/
 theorem_wanted graphRamsey_five_sharp_logarithmic_bounds :
     ∃ C : ℝ, 0 < C ∧ ∀ ε : ℝ, 0 < ε → ∃ T : ℕ, ∀ t : ℕ, T ≤ t →
-      (t : ℝ) ^ 4 / Real.rpow (Real.log (t : ℝ)) (3 + ε) ≤ (graphRamsey 5 t : ℝ) ∧
+      (t : ℝ) ^ 4 / (Real.log (t : ℝ)) ^ (3 + ε) ≤ (graphRamsey 5 t : ℝ) ∧
         (graphRamsey 5 t : ℝ) ≤ C * (t : ℝ) ^ 4 / (Real.log (t : ℝ)) ^ 3
 
 end SimpleGraph

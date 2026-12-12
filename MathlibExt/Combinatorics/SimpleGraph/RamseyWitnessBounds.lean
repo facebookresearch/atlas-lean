@@ -10,6 +10,8 @@ module
 public import Mathlib.Combinatorics.SimpleGraph.Clique
 public import MathlibExt.Combinatorics.SimpleGraph.Ramsey
 
+import MathlibExt.Combinatorics.SimpleGraph.RamseyErdosLowerBound
+
 /-!
 # Witnesses and bounds for classical graph Ramsey numbers
 
@@ -29,36 +31,34 @@ private theorem completeGraph_contained_iff_clique {V : Type*} (G : SimpleGraph 
   rw [← not_cliqueFree_iff_top_isContained]
   simp only [CliqueFree, not_forall, not_not]
 
-/-- The classical Ramsey property for `(s,t)` on `N` vertices says that every graph has an
-`s`-clique or a `t`-element independent set. -/
+/-- **The Ramsey property via cliques and independent sets.** The classical Ramsey property for
+`(s,t)` on `N` vertices says that every graph has an `s`-clique or a `t`-element independent
+set. -/
 theorem classicalRamsey_iff_clique_or_independent (s t N : ℕ) :
     classicalRamsey s t N ↔ ∀ G : SimpleGraph (Fin N),
       (∃ A : Finset (Fin N), G.IsNClique s A) ∨
         (∃ B : Finset (Fin N), G.IsNIndepSet t B) := by
   simp only [classicalRamsey, completeGraph_contained_iff_clique, isNClique_compl]
 
-/-- If at least one finite order forces an `s`-clique or a `t`-element independent set,
-then the classical Ramsey number is at most `N` exactly when `N` forces it too. The finite
-forcing witness rules out the empty-infimum case in the definition. -/
-theorem graphRamsey_le_iff_classicalRamsey {s t N : ℕ}
-    (hex : ∃ M : ℕ, classicalRamsey s t M) :
+/-- **Ramsey numbers bounded above by a forcing order.** The classical Ramsey number `R(s, t)` is
+at most `N` exactly when `classicalRamsey s t N` holds. -/
+theorem graphRamsey_le_iff_classicalRamsey {s t N : ℕ} :
     graphRamsey s t ≤ N ↔ classicalRamsey s t N := by
-  have hnonempty : ({M : ℕ | classicalRamsey s t M} : Set ℕ).Nonempty := hex
+  have hnonempty : ({M : ℕ | classicalRamsey s t M} : Set ℕ).Nonempty :=
+    MathlibExt.Combinatorics.RamseyErdosLowerBound.exists_classicalRamsey s t
   rw [graphRamsey_eq_sInf]
   refine ⟨fun hle ↦ ?_, fun hforce ↦ Nat.sInf_le hforce⟩
   exact pairRamsey_mono (G := completeGraph (Fin s)) (H := completeGraph (Fin t))
     hle (Nat.sInf_mem hnonempty)
 
-/-- Below a finite classical Ramsey number there is a graph avoiding both the specified clique
-size and the specified independent-set size. Conversely, such a graph is a strict lower-bound
-witness. -/
-theorem lt_graphRamsey_iff_exists_avoiding {s t N : ℕ}
-    (hex : ∃ M : ℕ, classicalRamsey s t M) :
+/-- **Ramsey numbers bounded below by an avoiding graph.** `N < R(s, t)` exactly when some graph
+on `N` vertices has no `s`-clique and no `t`-element independent set. -/
+theorem lt_graphRamsey_iff_exists_avoiding {s t N : ℕ} :
     N < graphRamsey s t ↔ ∃ G : SimpleGraph (Fin N),
       (∀ A : Finset (Fin N), ¬G.IsNClique s A) ∧
         (∀ B : Finset (Fin N), ¬G.IsNIndepSet t B) := by
   classical
-  rw [← not_le, graphRamsey_le_iff_classicalRamsey hex]
+  rw [← not_le, graphRamsey_le_iff_classicalRamsey]
   simp only [classicalRamsey_iff_clique_or_independent, not_forall, not_or, not_exists]
 
 end SimpleGraph

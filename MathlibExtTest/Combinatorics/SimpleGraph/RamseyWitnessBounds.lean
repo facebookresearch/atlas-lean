@@ -40,9 +40,8 @@ private theorem forces_two_two : classicalRamsey 2 2 2 := by
     exact univ_clique_of_edge Gᶜ hc
 
 example : graphRamsey 2 2 = 2 := by
-  have hex : ∃ N : ℕ, classicalRamsey 2 2 N := ⟨2, forces_two_two⟩
   have hlo : 1 < graphRamsey 2 2 := by
-    apply (lt_graphRamsey_iff_exists_avoiding hex).2
+    apply lt_graphRamsey_iff_exists_avoiding.2
     refine ⟨⊥, ?_, ?_⟩
     · intro A hA
       have hcard : A.card ≤ 1 := by simpa using Finset.card_le_univ A
@@ -50,7 +49,7 @@ example : graphRamsey 2 2 = 2 := by
     · intro B hB
       have hcard : B.card ≤ 1 := by simpa using Finset.card_le_univ B
       exact (by decide : ¬(2 ≤ (1 : ℕ))) (hB.2 ▸ hcard)
-  exact le_antisymm ((graphRamsey_le_iff_classicalRamsey hex).2 forces_two_two)
+  exact le_antisymm (graphRamsey_le_iff_classicalRamsey.2 forces_two_two)
     (Nat.succ_le_of_lt hlo)
 
 end MathlibExtTest.Combinatorics.SimpleGraph.RamseyWitnessBounds
