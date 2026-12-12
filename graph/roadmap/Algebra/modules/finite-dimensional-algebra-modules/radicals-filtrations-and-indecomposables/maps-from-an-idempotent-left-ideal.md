@@ -8,7 +8,9 @@ $$
 
 It sends $x\in eM$ to the map taking $u\in Ae$ to $ux$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Module over a semiring](../../module.md)
 - [Linear map](../../linear-map.md)
