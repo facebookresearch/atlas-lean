@@ -25,6 +25,12 @@ encoded.
 - [Every recognizable predicate many-one reduces to the halting set](../../../degrees-and-hierarchies/completeness-of-the-halting-set/many-one-reducible-halting-set.md)
 - [Polygon tilings have finite local complexity exactly when they have no shear line](polygon-tilings-have-flc-iff-no-shear-line.md)
 
+## Expansion
+
+This page becomes ready once:
+
+- A page states the effective Robinson–Gurevich–Koryakov construction that takes a Turing machine $M$ to a nonempty purely geometric polygonal tiling space with finite local complexity exactly when $M$ halts on the empty tape (proof prerequisite; not yet stated).
+
 ## Sources
 
 - B. Hellouin de Menibus, V. H. Lutfalla and P. Vanier, "Decision problems on geometric tilings", *Theoretical Computer Science* 1067, article 115756, 2026, doi:10.1016/j.tcs.2026.115756; read in arXiv:2409.11739v2: Lemma 24 and its proof, with the numbering of that version.

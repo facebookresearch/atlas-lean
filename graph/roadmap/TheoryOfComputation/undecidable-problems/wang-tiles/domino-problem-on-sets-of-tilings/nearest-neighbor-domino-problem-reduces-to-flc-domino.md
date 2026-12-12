@@ -1,4 +1,4 @@
-# Nearest-neighbor Wang tilings reduce to the domino problem on an FLC tiling set
+# The nearest-neighbor domino problem reduces to the domino problem on an FLC tiling set
 
 Fix a finite shapeset $\mathcal S$ and a nonempty set $X$ of $\mathcal S$-tilings with finite local complexity. For every
 nearest-neighbor classical domino instance consisting of a finite alphabet $A$ and forbidden patterns $F$, one can
@@ -22,7 +22,7 @@ the local grids in any allowed geometric tiling determine a valid $\mathbb{Z}^2$
 
 ## Depends on
 
-- [Wang tiles and valid tilings](../wang-tiles-and-valid-tilings.md)
+- [The classical domino problem is $\Pi^0_1$-complete](classical-domino-problem-is-pi-one-complete.md)
 - [Geometric tilings and the domino problem on a set of tilings](geometric-tilings-and-the-domino-problem-on-a-se.md)
 - [Grid-like patterns encode square-grid configurations in geometric tilings](grid-like-patterns-encode-square-grid-configurations.md)
 

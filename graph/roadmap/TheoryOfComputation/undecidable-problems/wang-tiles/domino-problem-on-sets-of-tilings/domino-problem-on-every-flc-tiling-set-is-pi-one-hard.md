@@ -20,7 +20,7 @@ effectively, the source's Remark 17 strengthens the conclusion to $\Pi^0_1$-comp
 ## Proof depends on
 
 - [The classical domino problem is $\Pi^0_1$-complete](classical-domino-problem-is-pi-one-complete.md)
-- [Nearest-neighbor Wang tilings reduce to the domino problem on an FLC tiling set](nearest-neighbor-wang-tilings-reduce-to-flc-domino.md)
+- [The nearest-neighbor domino problem reduces to the domino problem on an FLC tiling set](nearest-neighbor-domino-problem-reduces-to-flc-domino.md)
 
 ## Sources
 

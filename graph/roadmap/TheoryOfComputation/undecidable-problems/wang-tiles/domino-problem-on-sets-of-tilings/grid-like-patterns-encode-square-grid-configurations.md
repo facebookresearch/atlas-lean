@@ -1,8 +1,9 @@
 # Grid-like patterns encode square-grid configurations in geometric tilings
 
-Fix a finite shapeset $\mathcal S$ and a finite list $L$ of allowed two-shape patterns. After rescaling, put a square grid
-of mesh $1/4$ on each shape. A *placeholder* chooses one residue class modulo $4$ for rows and one for columns; cells in
-both chosen classes are *coding cells*.
+Fix a finite shapeset $\mathcal S$ and a finite list $L$ of allowed two-shape patterns. Rescale so that each shape
+strictly contains a unit square and no two horizontal or vertical boundary segments of one shape are at integer distance,
+then put a square grid of mesh $1/4$ on each shape. A *placeholder* chooses one residue class modulo $4$ for rows and one
+for columns; cells in both chosen classes are *coding cells*.
 
 For $r>0$, an *$r$-pattern* is a simply connected geometric $\mathcal S$-pattern locally allowed by $L$ for which some
 center $x$ has the square ball $B(x,r)$ inside the support, and which is minimal for that center: removing a tile breaks

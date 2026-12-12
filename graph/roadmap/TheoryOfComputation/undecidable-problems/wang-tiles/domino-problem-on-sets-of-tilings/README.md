@@ -5,7 +5,7 @@ The domino problem posed on a given set of geometric tilings, such as rhombus ti
 - [The classical domino problem is $\Pi^0_1$-complete](classical-domino-problem-is-pi-one-complete.md)
 - [Geometric tilings and the domino problem on a set of tilings](geometric-tilings-and-the-domino-problem-on-a-se.md)
 - [Grid-like patterns encode square-grid configurations in geometric tilings](grid-like-patterns-encode-square-grid-configurations.md)
-- [Nearest-neighbor Wang tilings reduce to the domino problem on an FLC tiling set](nearest-neighbor-wang-tilings-reduce-to-flc-domino.md)
+- [The nearest-neighbor domino problem reduces to the domino problem on an FLC tiling set](nearest-neighbor-domino-problem-reduces-to-flc-domino.md)
 - [The domino problem on every FLC tiling set is $\Pi^0_1$-hard](domino-problem-on-every-flc-tiling-set-is-pi-one-hard.md)
 - [The finite-local-complexity decision problem for polygon tilings](finite-local-complexity-decision-problem.md)
 - [Shear lines in polygon tilings](shear-lines-in-polygon-tilings.md)
