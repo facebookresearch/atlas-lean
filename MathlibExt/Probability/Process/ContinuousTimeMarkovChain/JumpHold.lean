@@ -224,6 +224,100 @@ theorem path_eq_ctmcJumpChain (hq : ∀ x, 0 < q x) {x : S} {ω : ℕ → (S →
   rw [← stateAt_eq_path ((jumpTime_nonneg hq hE x k).trans h₁) h₂]
   exact stateAt_eq_ctmcJumpChain hq (k + 1) x s ω k hE (Nat.lt_succ_self k) h₁ h₂
 
+section Measurable
+
+variable [MeasurableSpace S] [Countable S] [MeasurableSingletonClass S]
+
+local notation "Steps" => ℕ → (S → S) × ℝ
+
+private theorem measurable_chain (x : S) (n : ℕ) :
+    Measurable (fun ω : Steps ↦ ctmcJumpChain x ω n) := by
+  induction n with
+  | zero => exact measurable_const
+  | succ n ih =>
+    have he : Measurable (fun p : (S → S) × S ↦ p.1 p.2) :=
+      measurable_from_prod_countable_left fun y ↦ measurable_pi_apply y
+    exact he.comp ((measurable_pi_apply n).fst.prodMk ih)
+
+private theorem measurable_jumpTime (q : S → ℝ) (x : S) (n : ℕ) :
+    Measurable (fun ω : Steps ↦ jumpTime q x ω n) :=
+  Finset.measurable_sum _ fun k _ ↦
+    (measurable_pi_apply k).snd.div (Measurable.of_discrete.comp (measurable_chain x k))
+
+private theorem measurable_stateAt (q : S → ℝ) (n : ℕ) (x : S) :
+    Measurable (fun p : ℝ × Steps ↦ stateAt q n x p.1 p.2) := by
+  induction n generalizing x with
+  | zero => exact measurable_const
+  | succ n ih =>
+    let clock : ℝ × Steps → ℝ := fun p ↦ (p.2 0).2 / q x
+    have hstep : Measurable (fun p : ℝ × Steps ↦ p.2 0) :=
+      (measurable_pi_apply (0 : ℕ)).comp measurable_snd
+    have hc : Measurable clock := hstep.snd.div_const (q x)
+    have hx : Measurable (fun p : ℝ × Steps ↦ (p.2 0).1 x) :=
+      (measurable_pi_apply x).comp hstep.fst
+    have hs : Measurable (fun p : ℝ × Steps ↦ ctmcShift 1 p.2) :=
+      Measurable.of_eval fun k ↦ (measurable_pi_apply (1 + k)).comp measurable_snd
+    have he : Measurable (fun p : S × (ℝ × Steps) ↦ stateAt q n p.1 p.2.1 p.2.2) :=
+      measurable_from_prod_countable_right ih
+    have hh : Measurable (fun p : ℝ × Steps ↦
+        stateAt q n ((p.2 0).1 x) (p.1 - clock p) (ctmcShift 1 p.2)) :=
+      he.comp (hx.prodMk ((measurable_fst.sub hc).prodMk hs))
+    simp only [stateAt]
+    exact Measurable.ite (measurableSet_lt measurable_fst hc) measurable_const hh
+
+/-- The jump–hold path at a fixed time is measurable on countable states with measurable
+singletons. This includes the fallback to the initial state when no jump time exceeds the
+observation time; no assumption on the clocks or explosion is needed. -/
+theorem measurable_path (q : S → ℝ) (x : S) (s : ℝ) :
+    Measurable (fun ω : Steps ↦ path q x ω s) := by
+  classical
+  let a : ℕ → Set Steps := fun n ↦ {ω | s < jumpTime q x ω n}
+  have ha (n : ℕ) : MeasurableSet (a n) :=
+    measurableSet_lt measurable_const (measurable_jumpTime q x n)
+  have hfallback : MeasurableSet {ω : Steps | ¬ ∃ n, ω ∈ a n} := by
+    have he : {ω : Steps | ¬ ∃ n, ω ∈ a n} = (⋃ n, a n)ᶜ := by ext; simp
+    rw [he]
+    exact (MeasurableSet.iUnion ha).compl
+  let p : ℕ → Steps → Prop
+    | 0 => fun ω ↦ ¬ ∃ n, ω ∈ a n
+    | n + 1 => fun ω ↦ ω ∈ a n
+  let f : ℕ → Steps → S
+    | 0 => fun _ ↦ x
+    | n + 1 => fun ω ↦ stateAt q n x s ω
+  have hp (n : ℕ) : MeasurableSet {ω | p n ω} := by
+    cases n with
+    | zero => exact hfallback
+    | succ n => exact ha n
+  have hf (n : ℕ) : Measurable (f n) := by
+    cases n with
+    | zero => exact measurable_const
+    | succ n => exact (measurable_stateAt q n x).comp (measurable_const.prodMk measurable_id)
+  have hex (ω : Steps) : ∃ n, p n ω := by
+    by_cases h : ∃ n, ω ∈ a n
+    · obtain ⟨n, hn⟩ := h
+      exact ⟨n + 1, hn⟩
+    · exact ⟨0, h⟩
+  have he : (fun ω ↦ f (Nat.find (hex ω)) ω) = fun ω ↦ path q x ω s := by
+    funext ω
+    by_cases h : ∃ n, s < jumpTime q x ω n
+    · have hn : Nat.find (hex ω) = Nat.find h + 1 := by
+        apply (Nat.find_eq_iff (hex ω)).mpr
+        refine ⟨Nat.find_spec h, ?_⟩
+        intro i hi
+        cases i with
+        | zero => exact not_not_intro h
+        | succ i => exact Nat.find_min h (Nat.lt_of_succ_lt_succ hi)
+      rw [hn]
+      simp [path, h, f]
+    · have hn : Nat.find (hex ω) = 0 :=
+        (Nat.find_eq_iff (hex ω)).mpr ⟨h, fun i hi ↦ (Nat.not_lt_zero i hi).elim⟩
+      rw [hn]
+      simp [path, h, f]
+  rw [← he]
+  exact Measurable.find hf hp hex
+
+end Measurable
+
 end JumpHold
 
 end MathlibExt.Biology.Dynamics.StochasticCRNNonExplosion
