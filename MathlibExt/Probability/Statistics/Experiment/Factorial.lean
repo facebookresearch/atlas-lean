@@ -373,6 +373,23 @@ theorem integral_factorialCellMean {ι : Type*} [Fintype ι] [DecidableEq ι]
   rw [div_div, div_eq_div_iff (mul_ne_zero hnc hS0) hN]
   linear_combination (∑ i, y i) * hK
 
+/-- Unbiasedness passes through a linear four-cell contrast: if
+`T m₀₀ m₀₁ m₁₀ m₁₁ = (w₀₀ m₀₀ + w₀₁ m₀₁ + w₁₀ m₁₀ + w₁₁ m₁₁) / 2` for all reals, then for
+`μ`-integrable `M₀₀, M₀₁, M₁₀, M₁₁` the integral of `T` applied to them is `T` applied to their
+integrals. -/
+private theorem integral_factorialContrast {α : Type*} [MeasurableSpace α] {μ : Measure α}
+    (T : ℝ → ℝ → ℝ → ℝ → ℝ) (w₀₀ w₀₁ w₁₀ w₁₁ : ℝ)
+    (hT : ∀ m₀₀ m₀₁ m₁₀ m₁₁,
+      T m₀₀ m₀₁ m₁₀ m₁₁ = (w₀₀ * m₀₀ + w₀₁ * m₀₁ + w₁₀ * m₁₀ + w₁₁ * m₁₁) / 2)
+    {M₀₀ M₀₁ M₁₀ M₁₁ : α → ℝ} (h₀₀ : Integrable M₀₀ μ) (h₀₁ : Integrable M₀₁ μ)
+    (h₁₀ : Integrable M₁₀ μ) (h₁₁ : Integrable M₁₁ μ) :
+    ∫ a, T (M₀₀ a) (M₀₁ a) (M₁₀ a) (M₁₁ a) ∂μ
+      = T (∫ a, M₀₀ a ∂μ) (∫ a, M₀₁ a ∂μ) (∫ a, M₁₀ a ∂μ) (∫ a, M₁₁ a ∂μ) := by
+  simp only [hT, integral_div]
+  rw [integral_add (by fun_prop) (by fun_prop), integral_add (by fun_prop) (by fun_prop),
+    integral_add (by fun_prop) (by fun_prop)]
+  simp only [integral_const_mul]
+
 /-- Observed factorial contrasts are unbiased: one corollary per contrast by
 linearity of the integral from `integral_factorialCellMean`, with explicit
 cell-size positivity and exact-size hypotheses inherited from it. -/
@@ -384,22 +401,11 @@ theorem integral_mainEffectA {ι : Type*} [Fintype ι] [DecidableEq ι]
       ∂(cellAssignment n) =
       mainEffectA (popMean y₀₀) (popMean y₀₁) (popMean y₁₀)
         (popMean y₁₁) := by
-  have hne : (cellAssignSpace (ι := ι) n).Nonempty := cellAssignSpace_nonempty ι n hpos hsum
-  have hS0 : ((cellAssignSpace (ι := ι) n).card : ℝ) ≠ 0 :=
-    by exact_mod_cast (Finset.card_pos.mpr hne).ne'
-  have e : ∀ (y : ι → ℝ) (c : Fin 4),
-      (∑ f ∈ cellAssignSpace (ι := ι) n, factorialCellMean y c f)
-        = popMean y * (cellAssignSpace (ι := ι) n).card := by
-    intro y c
-    have h := integral_cellAssignment ι n (fun f => factorialCellMean y c f) hne
-    rw [integral_factorialCellMean y c n hpos hsum, eq_comm, div_eq_iff hS0] at h
-    exact h
-  simp only [mainEffectA]
-  rw [integral_cellAssignment _ n _ hne]
-  simp only [← Finset.sum_div, Finset.sum_add_distrib, Finset.sum_sub_distrib]
-  rw [e y₁₁ 3, e y₁₀ 2, e y₀₁ 1, e y₀₀ 0, div_div,
-    div_eq_div_iff (mul_ne_zero (by norm_num) hS0) (by norm_num)]
-  ring
+  have := isProbabilityMeasure_cellAssignment ι n hpos hsum
+  rw [integral_factorialContrast mainEffectA (-1) (-1) 1 1
+    (fun _ _ _ _ => by unfold mainEffectA; ring)
+    .of_finite .of_finite .of_finite .of_finite]
+  simp only [integral_factorialCellMean _ _ n hpos hsum]
 
 theorem integral_mainEffectB {ι : Type*} [Fintype ι] [DecidableEq ι]
     (y₀₀ y₀₁ y₁₀ y₁₁ : ι → ℝ) (n : Fin 4 → ℕ)
@@ -409,22 +415,11 @@ theorem integral_mainEffectB {ι : Type*} [Fintype ι] [DecidableEq ι]
       ∂(cellAssignment n) =
       mainEffectB (popMean y₀₀) (popMean y₀₁) (popMean y₁₀)
         (popMean y₁₁) := by
-  have hne : (cellAssignSpace (ι := ι) n).Nonempty := cellAssignSpace_nonempty ι n hpos hsum
-  have hS0 : ((cellAssignSpace (ι := ι) n).card : ℝ) ≠ 0 :=
-    by exact_mod_cast (Finset.card_pos.mpr hne).ne'
-  have e : ∀ (y : ι → ℝ) (c : Fin 4),
-      (∑ f ∈ cellAssignSpace (ι := ι) n, factorialCellMean y c f)
-        = popMean y * (cellAssignSpace (ι := ι) n).card := by
-    intro y c
-    have h := integral_cellAssignment ι n (fun f => factorialCellMean y c f) hne
-    rw [integral_factorialCellMean y c n hpos hsum, eq_comm, div_eq_iff hS0] at h
-    exact h
-  simp only [mainEffectB]
-  rw [integral_cellAssignment _ n _ hne]
-  simp only [← Finset.sum_div, Finset.sum_add_distrib, Finset.sum_sub_distrib]
-  rw [e y₁₁ 3, e y₁₀ 2, e y₀₁ 1, e y₀₀ 0, div_div,
-    div_eq_div_iff (mul_ne_zero (by norm_num) hS0) (by norm_num)]
-  ring
+  have := isProbabilityMeasure_cellAssignment ι n hpos hsum
+  rw [integral_factorialContrast mainEffectB (-1) 1 (-1) 1
+    (fun _ _ _ _ => by unfold mainEffectB; ring)
+    .of_finite .of_finite .of_finite .of_finite]
+  simp only [integral_factorialCellMean _ _ n hpos hsum]
 
 theorem integral_interactionAB {ι : Type*} [Fintype ι] [DecidableEq ι]
     (y₀₀ y₀₁ y₁₀ y₁₁ : ι → ℝ) (n : Fin 4 → ℕ)
@@ -434,22 +429,11 @@ theorem integral_interactionAB {ι : Type*} [Fintype ι] [DecidableEq ι]
       (factorialCellMean y₁₁ 3 f) ∂(cellAssignment n) =
       interactionAB (popMean y₀₀) (popMean y₀₁) (popMean y₁₀)
         (popMean y₁₁) := by
-  have hne : (cellAssignSpace (ι := ι) n).Nonempty := cellAssignSpace_nonempty ι n hpos hsum
-  have hS0 : ((cellAssignSpace (ι := ι) n).card : ℝ) ≠ 0 :=
-    by exact_mod_cast (Finset.card_pos.mpr hne).ne'
-  have e : ∀ (y : ι → ℝ) (c : Fin 4),
-      (∑ f ∈ cellAssignSpace (ι := ι) n, factorialCellMean y c f)
-        = popMean y * (cellAssignSpace (ι := ι) n).card := by
-    intro y c
-    have h := integral_cellAssignment ι n (fun f => factorialCellMean y c f) hne
-    rw [integral_factorialCellMean y c n hpos hsum, eq_comm, div_eq_iff hS0] at h
-    exact h
-  simp only [interactionAB]
-  rw [integral_cellAssignment _ n _ hne]
-  simp only [← Finset.sum_div, Finset.sum_add_distrib, Finset.sum_sub_distrib]
-  rw [e y₁₁ 3, e y₁₀ 2, e y₀₁ 1, e y₀₀ 0, div_div,
-    div_eq_div_iff (mul_ne_zero (by norm_num) hS0) (by norm_num)]
-  ring
+  have := isProbabilityMeasure_cellAssignment ι n hpos hsum
+  rw [integral_factorialContrast interactionAB 1 (-1) (-1) 1
+    (fun _ _ _ _ => by unfold interactionAB; ring)
+    .of_finite .of_finite .of_finite .of_finite]
+  simp only [integral_factorialCellMean _ _ n hpos hsum]
 
 /-- **Per-unit assignment law**: unit `i` goes to cell `c` with probability `π i c`. This is the
 finite law `weightLaw (π i)` of `MathlibExt.Probability.WeightLaw`; independent assignment of all
@@ -566,9 +550,9 @@ theorem integral_ipwCellMean {ι : Type*} [Fintype ι] [DecidableEq ι]
   unfold popMean
   rw [Finset.sum_div]
 
-/-- **The IPW main effect of `A` is unbiased**: under independent assignment with known positive,
-normalized cell probabilities, `mainEffectA` of the four IPW cell means has expectation
-`mainEffectA` of the population cell means. -/
+/-- **The IPW main effect of `A` is unbiased**: for a nonempty finite set of units, under
+independent assignment with known positive, normalized cell probabilities, `mainEffectA` of the
+four IPW cell means has expectation `mainEffectA` of the population cell means. -/
 theorem integral_ipwMainEffectA {ι : Type*} [Fintype ι] [DecidableEq ι]
     (y₀₀ y₀₁ y₁₀ y₁₁ : ι → ℝ) (π : ι → Fin 4 → ℝ)
     (hpos : ∀ i c, 0 < π i c) (hnorm : ∀ i, ∑ c, π i c = 1)
@@ -578,37 +562,15 @@ theorem integral_ipwMainEffectA {ι : Type*} [Fintype ι] [DecidableEq ι]
       ∂(Measure.pi fun i => bernoulliCell π i) =
       mainEffectA (popMean y₀₀) (popMean y₀₁) (popMean y₁₀)
         (popMean y₁₁) := by
-  have hI : ∀ (Y : ι → ℝ) (c : Fin 4),
-      Integrable (fun f => ipwCellMean Y π c f)
-        (Measure.pi fun i => bernoulliCell π i) :=
-    fun Y c => integrable_ipwCellMean Y π hpos hnorm c
-  have e1 : (∫ f, ipwCellMean y₁₁ π 3 f + ipwCellMean y₁₀ π 2 f
-        ∂(Measure.pi fun i => bernoulliCell π i))
-        = (∫ f, ipwCellMean y₁₁ π 3 f ∂(Measure.pi fun i => bernoulliCell π i))
-          + ∫ f, ipwCellMean y₁₀ π 2 f ∂(Measure.pi fun i => bernoulliCell π i) :=
-    integral_add (hI y₁₁ 3) (hI y₁₀ 2)
-  have e2 : (∫ f, ipwCellMean y₁₁ π 3 f + ipwCellMean y₁₀ π 2 f - ipwCellMean y₀₁ π 1 f
-        ∂(Measure.pi fun i => bernoulliCell π i))
-        = (∫ f, ipwCellMean y₁₁ π 3 f + ipwCellMean y₁₀ π 2 f
-          ∂(Measure.pi fun i => bernoulliCell π i))
-          - ∫ f, ipwCellMean y₀₁ π 1 f ∂(Measure.pi fun i => bernoulliCell π i) :=
-    integral_sub ((hI y₁₁ 3).add (hI y₁₀ 2)) (hI y₀₁ 1)
-  have e3 : (∫ f, ipwCellMean y₁₁ π 3 f + ipwCellMean y₁₀ π 2 f - ipwCellMean y₀₁ π 1 f
-        - ipwCellMean y₀₀ π 0 f ∂(Measure.pi fun i => bernoulliCell π i))
-        = (∫ f, ipwCellMean y₁₁ π 3 f + ipwCellMean y₁₀ π 2 f - ipwCellMean y₀₁ π 1 f
-          ∂(Measure.pi fun i => bernoulliCell π i))
-          - ∫ f, ipwCellMean y₀₀ π 0 f ∂(Measure.pi fun i => bernoulliCell π i) :=
-    integral_sub (((hI y₁₁ 3).add (hI y₁₀ 2)).sub (hI y₀₁ 1)) (hI y₀₀ 0)
-  unfold mainEffectA
-  rw [integral_div_two, e3, e2, e1,
-    integral_ipwCellMean y₁₁ π hpos hnorm hN 3,
-    integral_ipwCellMean y₁₀ π hpos hnorm hN 2,
-    integral_ipwCellMean y₀₁ π hpos hnorm hN 1,
-    integral_ipwCellMean y₀₀ π hpos hnorm hN 0]
+  rw [integral_factorialContrast mainEffectA (-1) (-1) 1 1
+    (fun _ _ _ _ => by unfold mainEffectA; ring)
+    (integrable_ipwCellMean y₀₀ π hpos hnorm 0) (integrable_ipwCellMean y₀₁ π hpos hnorm 1)
+    (integrable_ipwCellMean y₁₀ π hpos hnorm 2) (integrable_ipwCellMean y₁₁ π hpos hnorm 3)]
+  simp only [integral_ipwCellMean _ π hpos hnorm hN]
 
-/-- **The IPW main effect of `B` is unbiased**: under independent assignment with known positive,
-normalized cell probabilities, `mainEffectB` of the four IPW cell means has expectation
-`mainEffectB` of the population cell means. -/
+/-- **The IPW main effect of `B` is unbiased**: for a nonempty finite set of units, under
+independent assignment with known positive, normalized cell probabilities, `mainEffectB` of the
+four IPW cell means has expectation `mainEffectB` of the population cell means. -/
 theorem integral_ipwMainEffectB {ι : Type*} [Fintype ι] [DecidableEq ι]
     (y₀₀ y₀₁ y₁₀ y₁₁ : ι → ℝ) (π : ι → Fin 4 → ℝ)
     (hpos : ∀ i c, 0 < π i c) (hnorm : ∀ i, ∑ c, π i c = 1)
@@ -618,33 +580,11 @@ theorem integral_ipwMainEffectB {ι : Type*} [Fintype ι] [DecidableEq ι]
       ∂(Measure.pi fun i => bernoulliCell π i) =
       mainEffectB (popMean y₀₀) (popMean y₀₁) (popMean y₁₀)
         (popMean y₁₁) := by
-  have hI : ∀ (Y : ι → ℝ) (c : Fin 4),
-      Integrable (fun f => ipwCellMean Y π c f)
-        (Measure.pi fun i => bernoulliCell π i) :=
-    fun Y c => integrable_ipwCellMean Y π hpos hnorm c
-  have e1 : (∫ f, ipwCellMean y₁₁ π 3 f + ipwCellMean y₀₁ π 1 f
-        ∂(Measure.pi fun i => bernoulliCell π i))
-        = (∫ f, ipwCellMean y₁₁ π 3 f ∂(Measure.pi fun i => bernoulliCell π i))
-          + ∫ f, ipwCellMean y₀₁ π 1 f ∂(Measure.pi fun i => bernoulliCell π i) :=
-    integral_add (hI y₁₁ 3) (hI y₀₁ 1)
-  have e2 : (∫ f, ipwCellMean y₁₁ π 3 f + ipwCellMean y₀₁ π 1 f - ipwCellMean y₁₀ π 2 f
-        ∂(Measure.pi fun i => bernoulliCell π i))
-        = (∫ f, ipwCellMean y₁₁ π 3 f + ipwCellMean y₀₁ π 1 f
-          ∂(Measure.pi fun i => bernoulliCell π i))
-          - ∫ f, ipwCellMean y₁₀ π 2 f ∂(Measure.pi fun i => bernoulliCell π i) :=
-    integral_sub ((hI y₁₁ 3).add (hI y₀₁ 1)) (hI y₁₀ 2)
-  have e3 : (∫ f, ipwCellMean y₁₁ π 3 f + ipwCellMean y₀₁ π 1 f - ipwCellMean y₁₀ π 2 f
-        - ipwCellMean y₀₀ π 0 f ∂(Measure.pi fun i => bernoulliCell π i))
-        = (∫ f, ipwCellMean y₁₁ π 3 f + ipwCellMean y₀₁ π 1 f - ipwCellMean y₁₀ π 2 f
-          ∂(Measure.pi fun i => bernoulliCell π i))
-          - ∫ f, ipwCellMean y₀₀ π 0 f ∂(Measure.pi fun i => bernoulliCell π i) :=
-    integral_sub (((hI y₁₁ 3).add (hI y₀₁ 1)).sub (hI y₁₀ 2)) (hI y₀₀ 0)
-  unfold mainEffectB
-  rw [integral_div_two, e3, e2, e1,
-    integral_ipwCellMean y₁₁ π hpos hnorm hN 3,
-    integral_ipwCellMean y₀₁ π hpos hnorm hN 1,
-    integral_ipwCellMean y₁₀ π hpos hnorm hN 2,
-    integral_ipwCellMean y₀₀ π hpos hnorm hN 0]
+  rw [integral_factorialContrast mainEffectB (-1) 1 (-1) 1
+    (fun _ _ _ _ => by unfold mainEffectB; ring)
+    (integrable_ipwCellMean y₀₀ π hpos hnorm 0) (integrable_ipwCellMean y₀₁ π hpos hnorm 1)
+    (integrable_ipwCellMean y₁₀ π hpos hnorm 2) (integrable_ipwCellMean y₁₁ π hpos hnorm 3)]
+  simp only [integral_ipwCellMean _ π hpos hnorm hN]
 
 /-- **The IPW interaction is unbiased**: under independent assignment with known positive,
 normalized cell probabilities, `interactionAB` of the four IPW cell means has expectation
@@ -658,32 +598,10 @@ theorem integral_ipwInteractionAB {ι : Type*} [Fintype ι] [DecidableEq ι]
       ∂(Measure.pi fun i => bernoulliCell π i) =
       interactionAB (popMean y₀₀) (popMean y₀₁) (popMean y₁₀)
         (popMean y₁₁) := by
-  have hI : ∀ (Y : ι → ℝ) (c : Fin 4),
-      Integrable (fun f => ipwCellMean Y π c f)
-        (Measure.pi fun i => bernoulliCell π i) :=
-    fun Y c => integrable_ipwCellMean Y π hpos hnorm c
-  have e1 : (∫ f, ipwCellMean y₁₁ π 3 f - ipwCellMean y₁₀ π 2 f
-        ∂(Measure.pi fun i => bernoulliCell π i))
-        = (∫ f, ipwCellMean y₁₁ π 3 f ∂(Measure.pi fun i => bernoulliCell π i))
-          - ∫ f, ipwCellMean y₁₀ π 2 f ∂(Measure.pi fun i => bernoulliCell π i) :=
-    integral_sub (hI y₁₁ 3) (hI y₁₀ 2)
-  have e2 : (∫ f, ipwCellMean y₁₁ π 3 f - ipwCellMean y₁₀ π 2 f - ipwCellMean y₀₁ π 1 f
-        ∂(Measure.pi fun i => bernoulliCell π i))
-        = (∫ f, ipwCellMean y₁₁ π 3 f - ipwCellMean y₁₀ π 2 f
-          ∂(Measure.pi fun i => bernoulliCell π i))
-          - ∫ f, ipwCellMean y₀₁ π 1 f ∂(Measure.pi fun i => bernoulliCell π i) :=
-    integral_sub ((hI y₁₁ 3).sub (hI y₁₀ 2)) (hI y₀₁ 1)
-  have e3 : (∫ f, ipwCellMean y₁₁ π 3 f - ipwCellMean y₁₀ π 2 f - ipwCellMean y₀₁ π 1 f
-        + ipwCellMean y₀₀ π 0 f ∂(Measure.pi fun i => bernoulliCell π i))
-        = (∫ f, ipwCellMean y₁₁ π 3 f - ipwCellMean y₁₀ π 2 f - ipwCellMean y₀₁ π 1 f
-          ∂(Measure.pi fun i => bernoulliCell π i))
-          + ∫ f, ipwCellMean y₀₀ π 0 f ∂(Measure.pi fun i => bernoulliCell π i) :=
-    integral_add (((hI y₁₁ 3).sub (hI y₁₀ 2)).sub (hI y₀₁ 1)) (hI y₀₀ 0)
-  unfold interactionAB
-  rw [integral_div_two, e3, e2, e1,
-    integral_ipwCellMean y₁₁ π hpos hnorm hN 3,
-    integral_ipwCellMean y₁₀ π hpos hnorm hN 2,
-    integral_ipwCellMean y₀₁ π hpos hnorm hN 1,
-    integral_ipwCellMean y₀₀ π hpos hnorm hN 0]
+  rw [integral_factorialContrast interactionAB 1 (-1) (-1) 1
+    (fun _ _ _ _ => by unfold interactionAB; ring)
+    (integrable_ipwCellMean y₀₀ π hpos hnorm 0) (integrable_ipwCellMean y₀₁ π hpos hnorm 1)
+    (integrable_ipwCellMean y₁₀ π hpos hnorm 2) (integrable_ipwCellMean y₁₁ π hpos hnorm 3)]
+  simp only [integral_ipwCellMean _ π hpos hnorm hN]
 
 end MathlibExt.Probability.Statistics.Experiment
