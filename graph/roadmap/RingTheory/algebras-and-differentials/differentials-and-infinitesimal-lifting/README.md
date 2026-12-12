@@ -6,6 +6,7 @@ are in [Kähler differentials](../k-hler-differentials/README.md), and finite é
 fields in [Étale algebras and the trace form](../tale-algebras-and-the-trace-form/README.md).
 
 - [Module of Kähler differentials](module-of-kahler-differentials.md)
+- [Derivations and square-zero lifts](derivations-and-square-zero-lifts/README.md)
 - [Smooth algebra](smooth-algebra.md)
 - [Jacobian criterion for smoothness over a field](jacobian-criterion-over-a-field.md)
 - [Local structure of smooth and étale algebras](local-structure-of-smooth-and-etale-algebras.md)
