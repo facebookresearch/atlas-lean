@@ -12,6 +12,7 @@ $$\frac{\partial g_j}{\partial\bar z_\ell}=\frac{\partial g_\ell}{\partial\bar z
 
 ## Depends on
 
+- [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): holomorphy of $f$ means complex Fréchet differentiability at every point of $U\setminus K$.
 - [Continuous differentiability on a set](../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md): smooth means continuously differentiable to every order in the underlying real coordinates.
 - [Bar Deriv Along](../wirtinger-derivatives-and-the-cauchy-green-trans/bar-deriv-along.md): take the barred derivative along each complex coordinate vector.
 - [Closure of a subset](../../../../Topology/topological-spaces/open-and-closed-sets/closure-of-subset.md): the support of a coefficient is the closure of its nonzero set.
@@ -21,6 +22,7 @@ $$\frac{\partial g_j}{\partial\bar z_\ell}=\frac{\partial g_\ell}{\partial\bar z
 ## Proof depends on
 
 - [Holomorphic functions of several variables are smooth](../regularity-of-holomorphic-functions-of-several-v/cont-diff-on-infty-of-differentiable-on.md): $f$ is smooth where defined. The product is smooth there, and the zero prescription for $f_0$ is smooth near $K$ because $1-\chi$ vanishes on a neighborhood, not just on $K$.
+- [Bar Deriv Along](../wirtinger-derivatives-and-the-cauchy-green-trans/bar-deriv-along-2.md): on the open set $U$, a barred derivative of the smooth $f_0$ is smooth, by applying the regularity theorem at each finite order.
 - [Leibniz rule for Wirtinger derivatives](../wirtinger-derivatives-and-the-cauchy-green-trans/bar-deriv-along-fun-mul.md): differentiate $(1-\chi)f$ on $U\setminus K$.
 - [Bar Deriv Along eq zero of differentiable At](../wirtinger-derivatives-and-the-cauchy-green-trans/bar-deriv-along-eq-zero-of-differentiabl.md): the term involving the barred derivative of $f$ vanishes, leaving the stated minus sign.
 - [A closed subset of a compact space is compact](../../../../Topology/compactness/closed-subset-compact.md): the support of each coefficient lies in the compact support of $\chi$ and misses the open set where $\chi$ is identically one near $K$. Outside the support of $\chi$ the coefficient is locally zero, so its zero extension is smooth also at the boundary of $U$.
