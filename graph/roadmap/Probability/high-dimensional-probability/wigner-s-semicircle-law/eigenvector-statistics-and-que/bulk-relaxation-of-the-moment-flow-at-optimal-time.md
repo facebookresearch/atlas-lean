@@ -1,4 +1,4 @@
-# Bulk relaxation of the eigenvector moment flow at optimal time, as a statement
+# Bulk relaxation of the eigenvector moment flow at optimal time
 
 Let $n\in\mathbb N$ and let $\alpha,\varepsilon>0$ be arbitrarily small, and set $t=N^{-1+\varepsilon}$. There is $\omega_0>0$ such that, whenever $0<\xi<\omega<\omega_0$, the matrix path lies in $A_1(\mathbf q,\omega,\xi,N)$ and the source's hypothesis (7.17) holds, a solution $f$ of the eigenvector moment flow with that initial matrix and path satisfies, for some $c>0$ and all large enough $N$,
 
@@ -11,8 +11,8 @@ $$\sup_{\boldsymbol\eta:\,N(\boldsymbol\eta)=n,\ \boldsymbol\eta\subset[\![\alph
 
 ## Proof depends on
 
-- [Finite speed of propagation for the eigenvector moment flow, as a statement](finite-speed-of-propagation-for-the-moment-flow.md)
-- [Flattened short-range dynamics estimate, as a statement](flattened-short-range-dynamics-estimate.md)
+- [Finite speed of propagation for the eigenvector moment flow](finite-speed-of-propagation-for-the-moment-flow.md)
+- [Flattened short-range dynamics estimate](flattened-short-range-dynamics-estimate.md)
 - The localized maximum principle, which runs the argument of the global relaxation inside a bulk window that finite speed of propagation keeps separated from the edge; this graph has no page for that step.
 
 ## Expansion

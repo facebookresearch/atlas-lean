@@ -1,4 +1,4 @@
-# Maximum principle relaxation of the eigenvector moment flow, as a statement
+# Maximum principle relaxation of the eigenvector moment flow
 
 Let $n\in\mathbb N$ and let $f$ solve the eigenvector moment flow with initial matrix $H_0$ and eigenvalue path $\boldsymbol\lambda$ in the good set $A(\mathbf q,\omega,\xi,\nu,N)$ for some $\nu>2$. Let $t=N^{-1/4+\delta}$ with $\delta\in(n\omega/2,1/4]$, and assume $\omega>\xi$ and $n\omega<1/2$. Then for every $\varepsilon>0$ and all large enough $N$,
 

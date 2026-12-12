@@ -29,8 +29,8 @@ Fix $N \ge 2$, $\beta \in \{1, 2\}$, a fixed particle count $n \ge 1$, and a det
 - [Optimal eigenvalue rigidity for generalized Wigner matrices](../local-laws-and-rigidity/optimal-eigenvalue-rigidity-wigner.md)
 - [Isotropic eigenvector delocalization for generalized Wigner matrices](isotropic-eigenvector-delocalization.md)
 - [Duality and reversibility of the eigenvector moment flow](eigenvector-moment-flow-duality-and-reversibility.md)
-- [Maximum principle relaxation of the eigenvector moment flow, as a statement](maximum-principle-relaxation-of-the-moment-flow.md), which is the first assertion.
-- [Bulk relaxation of the eigenvector moment flow at optimal time, as a statement](bulk-relaxation-of-the-moment-flow-at-optimal-time.md), which is the second.
+- [Maximum principle relaxation of the eigenvector moment flow](maximum-principle-relaxation-of-the-moment-flow.md), which is the first assertion.
+- [Bulk relaxation of the eigenvector moment flow at optimal time](bulk-relaxation-of-the-moment-flow-at-optimal-time.md), which is the second.
 
 ## Sources
 

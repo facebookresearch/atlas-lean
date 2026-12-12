@@ -1,4 +1,4 @@
-# Finite speed of propagation for the eigenvector moment flow, as a statement
+# Finite speed of propagation for the eigenvector moment flow
 
 Fix $\alpha,\varepsilon>0$ and let the eigenvalue path satisfy the rigidity condition of the source with exponent $\omega$, with short-range cutoff $\ell$ chosen so that $N^\omega\ll\ell$ and $\ell>Nt$. Write $r^s_t(\boldsymbol\eta,\boldsymbol\xi)$ for the transition kernel of the short-range dynamics and $d$ for the distance between configurations. Then, for every $D>0$,
 

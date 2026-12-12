@@ -1,4 +1,4 @@
-# Flattened short-range dynamics estimate, as a statement
+# Flattened short-range dynamics estimate
 
 Let $\varepsilon>0$ be small, $t=N^{-1+\varepsilon}$ and $\ell=N^\delta Nt$ for some $\delta>0$. There are small positive $\omega_0,\xi_0$ such that, whenever $0<\omega<\omega_0$ and $0<\xi<\xi_0$ and the matrix path lies in the isotropic good set $A_1(\mathbf q,\omega,\xi,N)$ and the source's hypothesis (7.17) holds, every $z$ with $-3<\Re z<3$ and $N^{-1+2\omega}<\Im z<\min(N^{-1+\delta/2},N^{-3/4})$ satisfies
 
