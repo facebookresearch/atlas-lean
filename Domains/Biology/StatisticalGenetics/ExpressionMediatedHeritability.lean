@@ -8,6 +8,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Probability.Moments.ConditionalLinearCombination
+public import MathlibExt.Probability.Moments.CorrelationCauchySchwarz
+public import Mathlib.MeasureTheory.Measure.Count
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 
@@ -15,11 +17,13 @@ import Mathlib.Tactic.Ring
 # Expression-mediated heritability
 
 In `y = Xγ + XBα + ε`, `X j` denotes marker `j` in the genotype row of a randomly sampled
-individual. All genotypes and effects are random variables on one probability space. The finite
+individual. The genotypes and effects in the causal model share one probability space. The finite
 gene set `D` can be all genes or one stratum. There are two moment calculations: conditional on
 the effects for `X`, and conditional on the cis-eQTL effects `B` for `α`. Cross terms need not
 vanish in a single realization. The assayed-tissue split reallocates a part of the causal
 mediated variance; it is not an assertion that two arbitrary genetic scores are uncorrelated.
+The Methods display correlates squared cis-eQTL effects over markers. The Results description
+squares the correlation of expression scores over individuals. We keep the two quantities distinct.
 -/
 
 @[expose] public section
@@ -49,8 +53,9 @@ noncomputable def phenotype {Ω S G : Type*} [Fintype S] [Fintype G]
   (∑ j, γ j ω * X j ω) + (∑ j, mediatedEffect Finset.univ B α j ω * X j ω) + ε ω
 
 /-- For finitely many markers and cis-eQTL effects `B`, `∑ j, (B j i ω)²` for gene `i` in
-outcome `ω`. This is the cis-heritability of standardized expression when genotypes are
-standardized and the markers uncorrelated.
+outcome `ω`. For standardized expression, this is its cis-genetic variance when the genotype
+columns, conditional on the effects (or with effects fixed), are centered, have unit variances
+and are pairwise uncorrelated. Marginal genotype moments alone do not suffice for random `B`.
 
 Sources: Yao et al. (2020), Methods, “Definition of h²med” and “Stratified MESC”,
 doi:10.1038/s41588-020-0625-2. -/
@@ -60,7 +65,9 @@ noncomputable def cisHeritability {Ω S G : Type*} [Fintype S] (B : S → G → 
 
 /-- For finite markers and a finite gene set `D`, the sum over `D` of the integrated cis sums of
 squares under `μ`, divided by the gene count. This averages the expected cis-heritabilities when
-`μ` is a probability law and the cis sums are integrable. The empty-set average is zero.
+`μ` is a probability law, the cis sums are integrable, expression is standardized, and the
+genotypes are centered, of unit variance and pairwise uncorrelated conditional on the random
+effects (or with effects fixed). The empty-set average is zero.
 
 Sources: Yao et al. (2020), Methods, “Stratified MESC”, doi:10.1038/s41588-020-0625-2. -/
 noncomputable def meanCisHeritability {Ω S G : Type*} {mΩ : MeasurableSpace Ω} [Fintype S]
@@ -70,7 +77,9 @@ noncomputable def meanCisHeritability {Ω S G : Type*} {mΩ : MeasurableSpace Ω
 /-- For finite markers, a finite gene set `D`, genotypes `X` in a sampled individual, causal
 cis-eQTL effects `B` and expression effects `α`, the causal mediated component is the variance
 under `μ` of `∑ j, X j · ∑ i ∈ D, B j i · α i`. For a standardized trait, the outcome law `μ`
-is a probability and this variance is on the heritability scale. `D = univ` includes all genes.
+must be a probability and the mediated score must be in `L²(μ)` for this finite variance to be
+on the heritability scale. For a measurable score outside `L²` on a probability space, Lean
+returns zero, not a finite biological variance. `D = univ` includes all genes.
 
 Sources: Yao et al. (2020), Methods, “Definition of h²med” and “Stratified MESC”,
 doi:10.1038/s41588-020-0625-2. -/
@@ -81,7 +90,9 @@ noncomputable def causalMediatedHeritability {Ω S G : Type*} {mΩ : MeasurableS
 
 /-- For finitely many markers, genotypes `X` and non-mediated SNP effects `γ`, the causal
 non-mediated component is the variance under `μ` of `∑ j, X j · γ j`. For a standardized trait
-and a probability law this is non-mediated heritability.
+under a probability law this is non-mediated heritability when the non-mediated score belongs to
+`L²(μ)`. For a measurable score outside `L²` under that law, Lean returns zero, not a finite
+biological variance.
 
 Sources: Yao et al. (2020), Methods, “Definition of h²med”, doi:10.1038/s41588-020-0625-2. -/
 noncomputable def causalNonmediatedHeritability {Ω S : Type*} {mΩ : MeasurableSpace Ω} [Fintype S]
@@ -171,48 +182,79 @@ theorem causalNonmediatedHeritability_eq_card_mul {Ω S : Type*} {mΩ : Measurab
     (fun j _ => hγX j)]
   simp [hq]
 
-/-- For a finite gene set `D` and the gene-wise genetic correlations `r i` between cis-expression
-in the chosen assayed tissues and in the causal contexts, the attenuation factor is the arithmetic
-mean of `(r i)²` over `D`. The expression accepts any real inputs; genetic correlations are in
-`[-1,1]`. The empty-set value is zero by the division convention.
+/-- Given a finite nonempty marker panel, finite nonempty gene set `D`, and two fixed real
+marker-by-gene cis-eQTL profiles `B` (causal) and `B'` (assayed), average over genes the Pearson
+correlation **across uniformly weighted markers of the two squared profiles**. The summand is
+`Cov(Bᵢ², B'ᵢ²) / (√Var(Bᵢ²) · √Var(B'ᵢ²))`, meaningful when both squared profiles have positive
+variance. The totalized value is zero for an empty panel or gene set; a constant squared profile
+contributes zero. This displayed factor can be negative; it is not in general the square of a
+correlation of expression scores across individuals.
 
-Sources: Yao et al. (2020), Results, “Definition of expression-mediated heritability”,
-doi:10.1038/s41588-020-0625-2. -/
-noncomputable def meanSquaredGeneticCorrelation {G : Type*} (D : Finset G) (r : G → ℝ) : ℝ :=
-  (∑ i ∈ D, r i ^ 2) / D.card
+Sources: Yao et al. (2020), Methods, “Definition of h²med”, display defining `r²g(T)` immediately
+after the two assayed-component formulas, doi:10.1038/s41588-020-0625-2. -/
+noncomputable def squaredProfileCorrelationMean {S G : Type*} [Fintype S] (D : Finset G)
+    (B B' : S → G → ℝ) : ℝ :=
+  letI : MeasurableSpace S := ⊤
+  let ν : Measure S := (Fintype.card S : ENNReal)⁻¹ • Measure.count
+  (∑ i ∈ D, CDIS.correlation (fun j => B j i ^ 2) (fun j => B' j i ^ 2) ν) / D.card
 
-/-- For a finite gene set `D`, gene-wise tissue correlations `r`, and causal mediated and
-non-mediated components `hm` and `hn`, the assayed pair is `(c · hm, hn + (1 - c) · hm)` where
-`c` is the mean squared correlation over `D` (zero for the empty set). This formula is defined
-for all real inputs; the heritability interpretation uses actual correlations and variances.
+/-- Given a probability law `μ` for an individual, a finite marker panel with genotype row `X`,
+two fixed cis-eQTL profiles, and a nonempty gene set `D`, average the squared Pearson correlations
+**across individuals** of the two expression scores `∑ j, X j · B j i` and `∑ j, X j · B' j i`.
+The correlation interpretation requires both scores in `L²(μ)` with positive variance for each
+gene. The formula uses totalized variance and division for arbitrary measures and scores; a zero
+denominator contributes zero, and the empty-set mean is zero. The square is outside each
+correlation, unlike `squaredProfileCorrelationMean`.
+
+Sources: Yao et al. (2020), Results, “Definition of expression-mediated heritability”, description
+of average squared genetic correlation, and Methods, Eq. (1), doi:10.1038/s41588-020-0625-2. -/
+noncomputable def meanSquaredGeneticCorrelation {Ω S G : Type*} {mΩ : MeasurableSpace Ω}
+    [Fintype S] (μ : Measure Ω) (X : S → Ω → ℝ) (D : Finset G) (B B' : S → G → ℝ) : ℝ :=
+  (∑ i ∈ D, CDIS.correlation (fun ω => ∑ j, X j ω * B j i)
+    (fun ω => ∑ j, X j ω * B' j i) μ ^ 2) / D.card
+
+/-- For a tissue factor `c` and causal mediated and non-mediated components `hm` and `hn`, the
+assayed pair is `(c · hm, hn + (1 - c) · hm)`. It is an allocation of nonnegative causal
+components when `0 ≤ c ≤ 1`. The Methods display supplies `squaredProfileCorrelationMean`; the
+Results interpretation supplies `meanSquaredGeneticCorrelation`. The algebra does not identify
+the two and makes sense for any three real numbers.
 
 Sources: Yao et al. (2020), Methods, “Definition of h²med”, doi:10.1038/s41588-020-0625-2. -/
-noncomputable def assayedComponents {G : Type*} (D : Finset G) (r : G → ℝ)
-    (hm hn : ℝ) : ℝ × ℝ :=
-  let c := meanSquaredGeneticCorrelation D r
-  (c * hm, hn + (1 - c) * hm)
+noncomputable def assayedComponents (c hm hn : ℝ) : ℝ × ℝ := (c * hm, hn + (1 - c) * hm)
 
-/-- For any finite gene set, real correlations, and real component values, the two assayed
-components sum to the same total as the two causal components. No division is involved.
+/-- For finite markers, a finite gene set `D`, fixed causal and assayed cis-eQTL effects and
+causal components `hm, hn`, compute `(c · hm, hn + (1 - c) · hm)` with the Methods display's
+`c`, the mean marker-wise correlation of the two squared effect profiles. Its correlation factors
+require positive variances of the squared effects, and both index sets nonempty, for the ordinary
+statistical interpretation. A zero denominator contributes zero. The formula is an attenuation
+split when `0 ≤ c ≤ 1`, not a claim that arbitrary profile inputs meet that condition.
+
+Sources: Yao et al. (2020), Methods, “Definition of h²med”, successive formulas for the assayed
+components and `r²g(T)`, doi:10.1038/s41588-020-0625-2. -/
+noncomputable def assayedComponentsOfProfiles {S G : Type*} [Fintype S] (D : Finset G)
+    (B B' : S → G → ℝ) (hm hn : ℝ) : ℝ × ℝ :=
+  assayedComponents (squaredProfileCorrelationMean D B B') hm hn
+
+/-- For any real tissue factor and any real causal component values, the assayed components sum
+to the same total as the causal components. No sign or nonzero-total hypothesis is needed.
 
 Sources: derived here from Yao et al. (2020), Methods, assayed-tissue definitions,
 doi:10.1038/s41588-020-0625-2. -/
-theorem assayedComponents_total {G : Type*} (D : Finset G) (r : G → ℝ) (hm hn : ℝ) :
-    (assayedComponents D r hm hn).1 + (assayedComponents D r hm hn).2 = hm + hn := by
+theorem assayedComponents_total (c hm hn : ℝ) :
+    (assayedComponents c hm hn).1 + (assayedComponents c hm hn).2 = hm + hn := by
   unfold assayedComponents
   ring
 
-/-- For a finite gene set and real inputs, the assayed mediated share of the two-component total
-is the mean squared tissue correlation times the causal mediated share. The fractions describe
-proportions for nonnegative components of positive total and correlations in `[-1,1]`. At zero
-total both quotients are zero by convention.
+/-- For any real tissue factor `c` and causal components `hm, hn`, the assayed mediated share
+of the two-component total equals `c` times the causal mediated share. The fractions describe
+proportions for nonnegative causal components of positive total and `c ∈ [0,1]`. At zero total
+both quotients are zero by convention.
 
 Sources: derived here from Yao et al. (2020), Methods, assayed-tissue definitions,
 doi:10.1038/s41588-020-0625-2. -/
-theorem assayedComponents_mediated_share {G : Type*} (D : Finset G) (r : G → ℝ) (hm hn : ℝ) :
-    (assayedComponents D r hm hn).1 /
-        ((assayedComponents D r hm hn).1 + (assayedComponents D r hm hn).2) =
-      meanSquaredGeneticCorrelation D r * (hm / (hm + hn)) := by
+theorem assayedComponents_mediated_share (c hm hn : ℝ) :
+    (assayedComponents c hm hn).1 / ((assayedComponents c hm hn).1 +
+      (assayedComponents c hm hn).2) = c * (hm / (hm + hn)) := by
   rw [assayedComponents_total]
   exact mul_div_assoc ..
 

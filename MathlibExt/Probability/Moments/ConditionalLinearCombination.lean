@@ -25,12 +25,15 @@ namespace ProbabilityTheory
 
 /-- A finite family `Z` has diagonal conditional raw second moments `v` on `s` if `m` is a
 sub-σ-algebra, each `Z i` on `s` is square integrable, and `E[Z i · Z j | m]` is almost surely
-`v i` for `i = j` and zero otherwise, under the given measure `μ`. No centering is required.
+`v i` for `i = j` and zero otherwise, under the given finite measure `μ`. Finiteness makes the
+restriction of `μ` to `m` σ-finite, so the conditional expectation is genuine. No centering is
+required.
 
 Sources: derived here from the diagonal moment condition in the expression-mediated heritability
 model of Yao, O'Connor, Price and Gusev (2020), Methods, doi:10.1038/s41588-020-0625-2. -/
 structure HasDiagonalCondMoments {Ω ι : Type*} {mΩ : MeasurableSpace Ω} (μ : Measure Ω)
-    (m : MeasurableSpace Ω) [DecidableEq ι] (s : Finset ι) (Z : ι → Ω → ℝ) (v : ι → ℝ) : Prop where
+    [IsFiniteMeasure μ] (m : MeasurableSpace Ω) [DecidableEq ι] (s : Finset ι)
+    (Z : ι → Ω → ℝ) (v : ι → ℝ) : Prop where
   /-- The conditioning σ-algebra `m` is contained in the ambient σ-algebra.
 
 Sources: Yao et al. (2020), Methods, doi:10.1038/s41588-020-0625-2; conditioning information. -/
@@ -40,7 +43,7 @@ Sources: Yao et al. (2020), Methods, doi:10.1038/s41588-020-0625-2; conditioning
 Sources: Yao et al. (2020), Methods, doi:10.1038/s41588-020-0625-2; moment hypotheses. -/
   memLp : ∀ i ∈ s, MemLp (Z i) 2 μ
   /-- For indices `i,j ∈ s`, the conditional mean of their product given `m` is almost surely
-  `v i` on the diagonal and zero off it.
+  `v i` on the diagonal and zero off it. The underlying measure is finite, hence σ-finite on `m`.
 
 Sources: Yao et al. (2020), Methods, doi:10.1038/s41588-020-0625-2; explicit raw moments. -/
   gram : ∀ i ∈ s, ∀ j ∈ s, μ[Z i * Z j | m] =ᵐ[μ] fun _ => if i = j then v i else 0
