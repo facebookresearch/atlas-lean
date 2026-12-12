@@ -40,7 +40,6 @@ private theorem choose_step (r : ℚ) (n : ℕ) :
   have h : (n.factorial : ℚ) ≠ 0 := by positivity
   have h' : (n : ℚ) + 1 ≠ 0 := by positivity
   field_simp
-  <;> ring
 
 /-- For rational `r` and any natural degree `n`, consecutive coefficients `cₙ` of
 `(1-2X)^r` satisfy `(n+1)cₙ₊₁ = 2(n-r)cₙ`.
@@ -62,7 +61,7 @@ theorem coeff_twoBinomialPower_lower (r : ℚ) (n : ℕ) :
     r * coeff n (twoBinomialPower (r-1)) = (r-n) * coeff n (twoBinomialPower r) := by
   have h := Ring.choose_smul_choose r (n := n + 1) (k := 1) (by omega)
   simp only [Nat.choose_one_right, nsmul_eq_mul, Nat.cast_add_one, Ring.choose_one_right,
-    Nat.add_sub_cancel, Nat.cast_one] at h
+    Nat.add_sub_cancel, Nat.cast_zero, zero_add] at h
   rw [coeff_twoPower, coeff_twoPower]
   linear_combination (-2) ^ n * (choose_step r n - h)
 
@@ -83,8 +82,9 @@ theorem coeff_twoBinomialPower_neg_half (n : ℕ) :
     rw [pow_succ]
     have hp : (2 : ℚ)^n ≠ 0 := by positivity
     have ht : (n : ℚ)+1 ≠ 0 := by positivity
-    apply (mul_left_cancel₀ ht)
-    field_simp at hc ⊢
+    apply (eq_div_iff (by positivity)).2
+    apply mul_left_cancel₀ ht
+    field_simp at hc
     linear_combination 2 * hc - hb
 
 /-- A list of integer coefficients, in increasing degree, evaluated by Horner's rule in a ring.

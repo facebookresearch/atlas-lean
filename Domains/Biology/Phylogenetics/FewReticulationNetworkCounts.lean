@@ -92,7 +92,8 @@ private def descendants : Fin 15 → List (Fin 15) :=
     [3,7,9,10,14], [4,7,9,11,14], [5,8,9,12,14], [6,8,9,13,14], [7,9,14], [8,9,14],
     [9,14], [10], [11], [12], [13], [14]]
 
-private theorem edge_increases : ∀ u v : Fin 15, fiveLeafNetwork.Adj u v → u.val < v.val := by decide
+private theorem edge_increases :
+    ∀ u v : Fin 15, fiveLeafNetwork.Adj u v → u.val < v.val := by decide
 
 private theorem reach_of_mem (u v : Fin 15) (h : v ∈ descendants u) :
     Relation.ReflTransGen fiveLeafNetwork.Adj u v := by
