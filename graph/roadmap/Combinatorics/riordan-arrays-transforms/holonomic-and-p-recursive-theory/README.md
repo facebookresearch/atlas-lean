@@ -12,13 +12,18 @@ Stanley's algebraic theory of D-finite formal power series and P-recursive seque
 - [Closure of P-recursive sequences under affine subsequences and interlacing](precursive-closure-affine-subsequences.md)
 - [Initial-value uniqueness and finite zero-testing for P-recursive sequences](precursive-initial-value-uniqueness.md)
 - [Lipshitz's diagonal theorem for multivariate D-finite power series](lipshitz-diagonal-theorem.md)
-- [Birkhoff–Trjitzinsky formal asymptotic basis for P-recursive sequences](birkhoff-trjitzinsky-asymptotic-transfer.md)
+- [Newton polygon slopes and characteristic roots of a polynomial recurrence](newton-polygon-factorial-slopes.md)
+- [Birkhoff–Trjitzinsky formal asymptotic basis](birkhoff-trjitzinsky-formal-basis.md)
+- [Analytic realization of Birkhoff–Trjitzinsky formal solutions](birkhoff-trjitzinsky-analytic-realization.md)
+- [Connection problem for Birkhoff asymptotic series](connection-problem-for-birkhoff-asymptotics.md)
 - [Finite changes preserve a P-recursive order bound](is-precursive-of-order-of-forall-ge-eq.md)
 - [P-recursiveness in prime characteristic](is-precursive-of-order-zero-of-char-p.md)
 - [Increasing the order bound for a D-finite series](is-dfinite-of-order-of-le.md)
 - [D-finiteness in prime characteristic](is-dfinite-of-order-of-char-p.md)
 
 ## Related topics
+
+- [Poincaré–Perron theorem for linear recurrences](../../../NumberTheory/diophantine-approximation/transcendence-irrationality/irrationality-criteria-and-denominators/poincare-perron-recurrence-asymptotics.md): constant-limit-coefficient asymptotic ratio theorem
 
 - [P-recursive sequences](../../../NumberTheory/linear-recurrences/recurrence-theory/is-precursive-sequence.md): integer-valued linear recurrences with polynomial coefficients
 - [C-finite polynomial sequences](../sequence-transforms/is-cfinite-sequence.md): constant-coefficient special case of P-recursive sequences
