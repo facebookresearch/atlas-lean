@@ -43,6 +43,8 @@ example {k W Ω : Type*} [Field k] [CharZero k] [Field W] [Algebra k W] [Field �
   have hinj : Function.Injective old := (algebraicIndependent_singleton_iff (0 : Fin 1)).mpr hx
   have hind : AlgebraicIndependent k ((sp ∘ X) ∘ id) :=
     (algebraicIndependent_singleton_iff (0 : Fin 1)).mpr (by simpa [sp] using hw)
+  let : Algebra (MvPolynomial (Fin 1) k) Ω :=
+    (aeval (R := k) ((old ∘ X) ∘ (id : Fin 1 → Fin 1))).toRingHom.toAlgebra
   obtain ⟨_, f, hf, hd⟩ := ObservableSpecialization.state_transfer_of_full_jet_rank
     old hinj sp X (id : Fin 1 → Fin 1) (fun (_ : Unit) => id) (fun _ => D) (fun _ => E)
     (fun p => isAlgebraic_algebraMap p) hind hdim
