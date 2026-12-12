@@ -17,11 +17,15 @@ Let $k$ be an algebraically closed field of characteristic $0$ and $\mathfrak g$
 
 ## Expansion
 
-Attach the additive Jordan decomposition of an endomorphism and the commutation property of both its parts (Burde, Proposition 2.1.4(1,4), p. 38).
+Attach the additive Jordan decomposition of an endomorphism and the commutation property of both its parts (Milne, Chapter I, Proposition 1.22 and proof, pp. 20–21).
 
 ## Sources
 
-Source: D. Burde, [*Lie algebras and representation theory*](https://homepage.univie.ac.at/Dietrich.Burde/papers/burde_70_lie_algebra_course.pdf), 2021 lecture notes ([author’s 2021 course page](https://homepage.univie.ac.at/Dietrich.Burde/lie_5.html)), §2.1, Proposition 2.1.13 and the paragraph following it, p. 41, for the unique internal parts and their adjoints. For the centralizer assertion, see Proposition 2.1.4(1,4), p. 38, applied to the faithful adjoint representation identified in §2.3, p. 49.
+Source: J. S. Milne, [*Lie Algebras, Algebraic Groups, and Lie Groups*](https://www.jmilne.org/math/CourseNotes/LAG.pdf), version 2.00, Chapter I, Proposition 1.22 and proof, pp. 20–21 (the endomorphism parts are polynomials in the operator); Definition 5.27 and Theorem 5.28 with proof, pp. 55–56 (the unique internal decomposition, detected by the faithful adjoint representation).
+
+Source: J.-Y. Charbonnel and A. Moreau, [*The Index of Centralizers of Elements of Reductive Lie Algebras*](https://ems.press/content/serial-article-files/26082), Documenta Math. 15 (2010), §1.1, pp. 387–389, especially the paragraph following Conjecture 1.2 on p. 389 (the centralizer of $x$ consists of the elements centralizing both Jordan parts).
+
+Source: D. Burde, *Lie algebras and representation theory*, 2021 lecture notes, §2.1, Proposition 2.1.4(1,4), p. 38; Proposition 2.1.13 and following paragraph, p. 41; §2.3, p. 49.
 
 ## Remarks
 
