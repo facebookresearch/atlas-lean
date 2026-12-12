@@ -26,7 +26,7 @@ with respect to one common basis if and only if its members commute pairwise. S.
 *Linear Algebra Done Right*, 4th ed., Springer (2024), proves this over $\mathbf{R}$ or
 $\mathbf{C}$ for two operators (5.76); the case of an arbitrary, possibly infinite, set of
 diagonalizable operators is posed as an exercise in Section 5E (Exercise 2). The statements
-here hold over any field.
+are proved here over any field.
 
 Here an operator $T$ on $V$ is diagonalizable when its matrix with respect to some basis
 $b_1, \dots, b_n$ of $V$ is diagonal, where $n = \dim V$ (Axler, 5.50).
