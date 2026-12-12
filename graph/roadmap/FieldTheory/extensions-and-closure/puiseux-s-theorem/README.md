@@ -7,3 +7,4 @@
 ## Puiseux's theorem
 
 - [Puiseux's theorem](puiseux-theorem.md)
+- [A Puiseux-root bound for the lifting order of two factors](puiseux-root-bound-for-the-lifting-order.md)
