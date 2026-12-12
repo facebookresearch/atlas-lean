@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Analysis.Normed.Operator.DomainSpectrum
-public import Mathlib.Analysis.RCLike.Basic
+public import Mathlib.Analysis.Complex.Basic
 
 /-!
 # Tests for the spectra of an operator with a domain

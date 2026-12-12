@@ -126,9 +126,10 @@ Each leak rate is an eigenvalue of infinite multiplicity, as it is for the field
 the source, where `E = L²(Ω, ℝ^p)` and `L₀` acts pointwise: without that, the leak spectrum is
 carried by the characteristic values and the first two parts of the theorem below fail.
 
-The remainder of the linearization is small uniformly over bounded times, which is what the
-variation-of-constants estimate of the source gives; the semiflow is otherwise free data here,
-and a remainder small only at each fixed time would not support the nonlinear conclusion. -/
+The remainder of the linearization is small uniformly over bounded times, which follows from
+the variation-of-constants formula of the source's proof of Corollary 3.8, where it is not
+stated; the semiflow is otherwise free data here, and a remainder small only at each fixed
+time would not support the nonlinear conclusion. -/
 structure LinearizedField.Valid (F : LinearizedField E) : Prop where
   leak_pos : ∀ i, 0 < F.l i
   delay_pos : 0 < F.τm
@@ -189,7 +190,11 @@ point of the point spectrum of the generator has negative real part; and in that
 stationary state of the nonlinear equation is stable and attracts a neighbourhood of itself.
 
 The source states the criterion as `max ℜ Σ_p(𝒜) < 0`, which presumes a maximum that need not
-exist; the condition on every point of the point spectrum is the form used here.
+exist; the condition on every point of the point spectrum is the form used here. The nonlinear
+part is stated for any semiflow satisfying the uniform linearization of `Valid`; in that form
+it follows from the exponential stability of `T` by a contraction on a time step, and is
+derived here, the source proving Corollary 3.8 for its own equation (3) through the
+variation-of-constants formula.
 
 Source: Veltz and Faugeras, J. Math. Neurosci. 1 (2011) 1, Lemma 3.6 and Corollary 3.8. -/
 theorem_wanted delayed_neural_field_stability
