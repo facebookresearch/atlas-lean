@@ -435,7 +435,9 @@ theorem protein_moments_before_replication (c : ReplicatingCellCycle) (k : ℝ�
     apply (hgen (Mᵣ * Pᵣ) (by simp) t ht).congr_deriv
     have hF : c.translationGenerator k (Mᵣ * Pᵣ) = fun z =>
         c.transcription * Pᵣ z - c.degradation * (Mᵣ * Pᵣ) z + k * (Mᵣ ^ 2) z := by
-      funext ⟨m, n⟩; cases m <;> simp [translationGenerator] <;> ring
+      funext ⟨m, n⟩
+      cases m <;> simp [translationGenerator]
+      ring
     have hM := (moment t ht).2.2
     have hP := h₂ t ht
     have h1 := (hP.integrable (by norm_num : (1 : ENNReal) ≤ 2)).const_mul (c.transcription : ℝ)
@@ -472,7 +474,8 @@ theorem protein_moments_before_replication (c : ReplicatingCellCycle) (k : ℝ�
     refine ((hpp t ht).sub ((dp t ht).pow 2)).congr_deriv ?_
     rw [(moment t ht).1]
     dsimp only [C, p]
-    norm_num <;> ring
+    norm_num
+    ring
   have HH := protein_balances (k := (k : ℝ)) (b := b) (x₀ := c.mrnaMean 0) hg hs p C V dp dC dV
   have h₀ : 0 ∈ Icc (0 : ℝ) s := left_mem_Icc.mpr hs
   have hₛ : s ∈ Icc (0 : ℝ) s := right_mem_Icc.mpr hs
