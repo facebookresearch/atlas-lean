@@ -32,7 +32,8 @@ equilibrium), `(3/16, 3/10)` (only `E_nat`), `(1/8, 1/4)` (only `E_int`) and `(1
 * `reproductionNumber` along two infected densities that cross a threshold and come back between
   the thresholds: the relay keeps the state that the crossing gave it;
 * the four cases of the proposition, the focus criterion, the comparison of the two endemic
-  equilibria and the stability statement applied to these parameters.
+  equilibria and the stability statement applied to these parameters, and the packaged
+  proposition `switchedSystem_equilibria`.
 -/
 
 @[expose] public section
@@ -433,5 +434,14 @@ example : ∀ x ∈ endemicEquilibria P4, ∃ r, IsSwitchedEquilibrium P4 r x.1 
     ∃ δ > 0, ∀ I S : ℝ → ℝ, IsSwitchedSolution P4 r I S → dist (I 0, S 0) x < δ →
       Tendsto (fun t => (I t, S t)) atTop (𝓝 x) :=
   fun _ hx => stable_of_mem_endemicEquilibria P4 hx
+
+/-- The packaged proposition: its bistable case for the thresholds `(1/8, 3/10)`, and its
+infection-free saddle with eigenvalues `R₀nat - 1 = 4` and `-ρ = -1/3`. -/
+example : (endemicEquilibria P4 = {endemic 5 (1 / 3), endemic 2 (1 / 3)} ∧
+      endemic 5 (1 / 3) ≠ endemic 2 (1 / 3)) ∧
+    0 < P4.R₀nat - 1 ∧ -P4.ρ < 0 :=
+  ⟨(switchedSystem_equilibria P4).2.2.2.2.1 (by norm_num [P4, pol, endemicInfected])
+      (by norm_num [P4, pol, endemicInfected]),
+    (switchedSystem_equilibria P4).1.2.2.2.1, (switchedSystem_equilibria P4).1.2.2.2.2.2⟩
 
 end DomainsTest.Biology.Epidemiology.TwoThresholdInterventionSIR
