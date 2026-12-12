@@ -31,13 +31,14 @@ Statements about the patch models of `Domains.Biology.Ecology.StochasticPatchMod
 ## Corrections of the source
 
 * The threshold of Theorem 2.1 is `λ(D Λ(0)) > 1` (the printed statement compares the spectral
-  radius with `0`, which is automatic for a primitive positive matrix). * The noise-induced change
-  `H = ∑ E N_i(∞) - ∑ N̄_i` of Theorems 2.3 and 2.4 is defined when `E r_i`, `E κ_i` and `E N_i(∞)`
-  are finite (the logarithmic moment of Assumption 2.3 does not imply that the averaged model
-  exists). The fixed point `N̄` of the averaged model is `0` when `λ(D̄ Λ̄(0)) ≤ 1` (Theorem 2.1
-  ii), which `M > 0` does not exclude when the dispersal and the growth rates are correlated; so the
-  statement is about the averaged model alone. * The inequality `M(1) ≥ (1 / n) ∑ E ln r_i` is
-  strict unless `r_1 = ⋯ = r_n` almost surely, in which case both sides are equal.
+  radius with `0`, which is automatic for a primitive positive matrix).
+* The noise-induced change `H = ∑ E N_i(∞) - ∑ N̄_i` of Theorems 2.3 and 2.4 is defined when
+  `E r_i`, `E κ_i` and `E N_i(∞)` are finite (the logarithmic moment of Assumption 2.3 does not
+  imply that the averaged model exists). The fixed point `N̄` of the averaged model is `0` when
+  `λ(D̄ Λ̄(0)) ≤ 1` (Theorem 2.1 ii), which `M > 0` does not exclude when the dispersal and the
+  growth rates are correlated; so the statement is about the averaged model alone.
+* The inequality `M(1) ≥ (1 / n) ∑ E ln r_i` is strict unless `r_1 = ⋯ = r_n` almost surely, in
+  which case both sides are equal.
 
 ## Modelling choices
 
@@ -93,9 +94,11 @@ primitive, `Λ(0, ξ 0)` almost surely with a strictly positive diagonal and
 is an `M ∈ [-∞, ∞)` such that for every nonnegative nonzero `Ñ(0)` almost surely
 `(1 / t) ln (Ñ₁(t) + ⋯ + Ñ_n(t)) → M`.
 
-The growth of `ln ‖Ñ(t)‖` of the products of the random matrices is the Furstenberg–Kesten theorem
-(`MathlibExt.furstenberg_kesten`); what is stated here is that it is the same for every nonnegative
-nonzero initial vector, and equal to the growth of the sum of the coordinates.
+The growth of the norm of the products of the random matrices, `ln ‖X_{t-1} ⋯ X_0‖`, is the
+Furstenberg–Kesten theorem
+(`WantedExt.Biology.Ecology.FurstenbergKestenWanted.furstenberg_kesten`); what is stated here is
+that the growth of `ln (Ñ₁(t) + ⋯ + Ñ_n(t))` is the same for every nonnegative nonzero initial
+vector.
 
 Source: Hening–Sabharwal (2026), Assumption 2.1 and the sentence after it (Benaïm and Schreiber
 2009). -/
