@@ -32,19 +32,11 @@ although `R₀ = λ₁` is not simple there).
 
 The page `graph/roadmap/Biology/epidemiology/epidemic-games/vaccination-strategies-and-
 epidemic-games/effective-reproduction-number-as-a-function-of-vaccination/convexity-and-
-concavity-of-the-effective-reproduction-number.md` bundles three results of the source into
-one; this file states only the first (page problem
-[#40564](https://github.com/facebookresearch/atlas-lean/issues/40564)):
-
-- the matrix theorem above (stated here);
-- the page's basic properties of `R_e` (Proposition 2.3: boundary values, monotonicity,
-  positive homogeneity), not stated here;
-- the operator-theoretic generalization to a positive compact diagonally symmetrizable
-  operator `T` on `L^p(μ)` (Theorem 1.2/4.10, Definition 4.2, counting eigenvalues with
-  algebraic multiplicity by sign), not stated here;
-- the invariance statements `R_e[M_hT] = R_e[TM_h]` and `R_e[M_hTM_{1/h}] = R_e[T]`, and the
-  reducibility formula `R_e[T] = max_i R_e[T_i]` (Section 3, Corollaries 4.8/5.4), not stated
-  here.
+concavity-of-the-effective-reproduction-number.md` also records the source's operator-
+theoretic generalization (Theorem 1.2/4.10) and its invariance/reducibility results (Section 3)
+as remarks beyond its main statement (page problem
+[#40564](https://github.com/facebookresearch/atlas-lean/issues/40564)); neither is stated
+here.
 
 Source: Jean-François Delmas, Dylan Dronnier and Pierre-André Zitt, "The effective
 reproduction number: convexity, concavity and invariance", arXiv:2211.11862 (2022),
