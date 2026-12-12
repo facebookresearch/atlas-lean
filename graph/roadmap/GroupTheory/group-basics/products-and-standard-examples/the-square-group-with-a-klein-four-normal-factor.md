@@ -2,7 +2,9 @@
 
 Let $V=\langle a\rangle\times\langle b\rangle$ with both factors cyclic of order two. Let the generator of a further group $C_2$ act on $V$ by $a\mapsto ab$, $b\mapsto b$. Then $V\rtimes C_2$ for this action is isomorphic to the dihedral group of order eight.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Dihedral group](dihedral-group.md)
 - [Semidirect product of groups](../../extensions-and-cohomology/semidirect-products-and-split-extensions/semidirect-product.md)
