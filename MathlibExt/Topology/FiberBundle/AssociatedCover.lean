@@ -32,8 +32,8 @@ variable (G E F : Type*) [Group G] [MulAction G E] [MulAction G F]
 
 /-- **The diagonal orbit space of an action and a principal cover.** For left $G$-spaces
 $E$ and $F$, identify $(e,y)$ with $(ge,gy)$ in $E\times F$ and use the quotient topology.
-When $E$ is contractible and carries a covering-space action, the result is the Borel
-construction for $F$. Both actions are left actions; the second coordinate is not inverted.
+When $E$ is contractible and carries a covering-space action, the result is a model of the
+Borel construction for $F$. Both actions are left actions; the second coordinate is not inverted.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author's online edition, §3.G, pp. 322–323 and §4.G, p. 458. The same diagonal quotient
@@ -301,9 +301,10 @@ cover is nonempty, the projection of its associated bundle is a covering map exa
 when the given topology on $F$ is discrete. The empty fiber is allowed. This criterion
 concerns the associated projection to $B$, not the diagonal orbit map onto the bundle.
 
-Source: The discrete case is the associated-cover construction in A. Hatcher,
-[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
-edition, §1.3, pp. 69–70; the converse for general topological fibers is derived here. -/
+Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+author's online edition, §1.3, pp. 69–70, for the discrete case with the universal cover
+and the action of the fundamental group. The version for any principal quotient cover and
+the converse for general topological fibers are derived here. -/
 theorem covering_iff_discrete [Nonempty B] : IsCoveringMap (projection (F := F) hp) ↔
     DiscreteTopology F := by
   constructor
@@ -343,7 +344,9 @@ homotopy equivalence of the underlying spaces. This projection is equivariant; n
 equivariant homotopy inverse is asserted.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author's online edition, §3.G, pp. 322–323. -/
+author's online edition, §3.G, pp. 322–323, for $E\Gamma$, the contractible universal cover
+of $B\Gamma$ with its deck action. The version for any contractible principal quotient cover
+is derived here. -/
 theorem free_replacement [ContractibleSpace E] :
     IsQuotientCoveringMap (fun t : E × F ↦ point G t.1 t.2) G ∧
     ∃ h : E × F ≃ₕ F, (∀ t, h t = t.2) ∧ ∀ (g : G) t, h (g • t) = g • h t := by
