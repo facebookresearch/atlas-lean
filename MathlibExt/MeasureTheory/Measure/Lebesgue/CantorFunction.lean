@@ -17,9 +17,8 @@ public import MathlibExt.MeasureTheory.Measure.VitaliNonmeasurable
 
 The Cantor ternary set `cantorSet` is defined in Mathlib as the intersection of the sets
 `preCantorSet n`, where `preCantorSet 0 = [0, 1]` and `preCantorSet (n + 1)` is the union of the
-images of `preCantorSet n` under `x ↦ x / 3` and `x ↦ (2 + x) / 3`. This file proves the measure
-theoretic facts about it in Axler, *Measure, Integration & Real Analysis*, §2D, and defines the
-Cantor function.
+images of `preCantorSet n` under `x ↦ x / 3` and `x ↦ (2 + x) / 3`. This file proves properties of
+the Cantor set and defines the Cantor function.
 
 ## Main results
 
@@ -41,6 +40,9 @@ Cantor function.
 The properties of the Cantor function are proved through an auxiliary function, the uniform limit
 of the iterates of the self-similarity operator `cantorT`, which is shown to agree with
 `cantorFunction`.
+
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
+https://measure.axler.net/.
 -/
 
 @[expose] public section
@@ -89,7 +91,8 @@ private lemma volume_preCantorSet_le (n : ℕ) :
 $C_{n+1} = \{x/3 : x \in C_n\} \cup \{(2 + x)/3 : x \in C_n\}$. Then the Lebesgue measure of
 $C$ is $0$.
 
-Source: Axler, *Measure, Integration & Real Analysis*, result 2.76(b), §2D. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
+https://measure.axler.net/. -/
 theorem volume_cantorSet : volume cantorSet = 0 := by
   refine le_antisymm ?_ bot_le
   have hlt : (2 / 3 : ENNReal) < 1 := by
@@ -105,7 +108,8 @@ an interval (a set containing every real number that lies between two of its ele
 set, single points and unbounded intervals included) and $I \subseteq C$, then $I$ has at most one
 element.
 
-Source: Axler, *Measure, Integration & Real Analysis*, result 2.76(c), §2D. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
+https://measure.axler.net/. -/
 theorem subsingleton_of_ordConnected_of_subset_cantorSet {s : Set ℝ} (hs : s.OrdConnected)
     (hC : s ⊆ cantorSet) : s.Subsingleton := by
   have key : ∀ x ∈ s, ∀ y ∈ s, ¬ x < y := by
@@ -445,9 +449,10 @@ where $c_i = 1$ if $d_i \ne 0$ and none of $d_0, \ldots, d_{i-1}$ equals $1$, an
 otherwise. In words: truncate the base-3 expansion after its first digit $1$ (if any), replace
 every remaining digit $2$ by $1$, and read the resulting string in base $2$.
 
-Source: Sheldon Axler, _Measure, Integration & Real Analysis_, §2D, Definition 2.77. This
-implementation uses the specified ternary expansion for $0 \le x < 1$ and sets $\Lambda(1)=1$ at
-the right endpoint. It extends the function by $0$ for $x<0$ and by $1$ for $x>1$. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
+https://measure.axler.net/.
+For the digit rule on the unit interval, see Eric W. Weisstein, [“Cantor
+Function”](https://mathworld.wolfram.com/CantorFunction.html), opening paragraph. -/
 noncomputable def cantorFunction (x : ℝ) : ℝ :=
   if x < 0 then 0 else if 1 ≤ x then 1 else
     ∑' i, (if Real.digits x 3 i ≠ 0 ∧ ∀ j < i, Real.digits x 3 j ≠ 1 then 1 else 0) /
@@ -498,7 +503,10 @@ $$\Lambda(x) = \sum_{i \ge 0} \frac{a_i}{2} \, 2^{-(i+1)},$$
 that is, $\Lambda(x)$ is obtained by replacing every digit $2$ by $1$ and reading the string in
 base $2$.
 
-Source: Axler, *Measure, Integration & Real Analysis*, Definition 2.77 (first case), §2D. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
+https://measure.axler.net/.
+For the digit rule on the unit interval, see Eric W. Weisstein, [“Cantor
+Function”](https://mathworld.wolfram.com/CantorFunction.html), opening paragraph. -/
 theorem cantorFunction_ofDigits_of_ne_one {a : ℕ → Fin 3} (ha : ∀ i, a i ≠ 1) :
     cantorFunction (Real.ofDigits a) = ∑' i, ((a i : ℕ) / 2 : ℝ) / 2 ^ (i + 1) := by
   rw [cantorFunction_eq_cantorLim, cantorLim_ofDigits_of_ne_one ha,
@@ -512,10 +520,10 @@ $$\Lambda(x) = \sum_{i=0}^{n-1} \frac{a_i}{2} \, 2^{-(i+1)} + 2^{-(n+1)},$$
 that is, $\Lambda(x)$ is obtained by truncating the expansion after its first digit $1$, replacing
 every earlier digit $2$ by $1$ and reading the string in base $2$.
 
-Source: Axler, *Measure, Integration & Real Analysis*, Definition 2.77 (second case), §2D, which
-uses this rule for $x \in [0, 1]$ outside the Cantor set. The statement for every such
-representation, including those of points of the Cantor set such as $1/3 = 0.1_3$, is derived
-here. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
+https://measure.axler.net/.
+For the digit rule on the unit interval, see Eric W. Weisstein, [“Cantor
+Function”](https://mathworld.wolfram.com/CantorFunction.html), opening paragraph. -/
 theorem cantorFunction_ofDigits_of_eq_one {a : ℕ → Fin 3} {n : ℕ} (hn : a n = 1)
     (hlt : ∀ i < n, a i ≠ 1) :
     cantorFunction (Real.ofDigits a) =
@@ -526,9 +534,10 @@ theorem cantorFunction_ofDigits_of_eq_one {a : ℕ → Fin 3} {n : ℕ} (hn : a 
 /-- **The Cantor function is continuous.** The Cantor function $\Lambda$ is continuous on
 $\mathbb{R}$; in particular its restriction $\Lambda : [0, 1] \to [0, 1]$ is continuous.
 
-Source: Axler, *Measure, Integration & Real Analysis*, result 2.79, §2D (continuity on $[0, 1]$;
-continuity on all of $\mathbb{R}$, where $\Lambda$ is extended by $0$ and $1$, is derived
-here). -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
+https://measure.axler.net/.
+For the unit-interval statement, see Robert Gardner, [Real Analysis I,
+§2.7](https://faculty.etsu.edu/gardnerr/5210/notes/2-7.pdf), Proposition 2.20, p. 4. -/
 theorem continuous_cantorFunction : Continuous cantorFunction := by
   rw [cantorFunction_eq_cantorLim]
   exact continuous_cantorLim
@@ -536,9 +545,10 @@ theorem continuous_cantorFunction : Continuous cantorFunction := by
 /-- **The Cantor function is increasing.** For all real $x \le y$, the Cantor function satisfies
 $\Lambda(x) \le \Lambda(y)$; in particular $\Lambda$ is increasing on $[0, 1]$.
 
-Source: Axler, *Measure, Integration & Real Analysis*, result 2.79, §2D (increasing on $[0, 1]$,
-in the sense of Definition 2.42: $x < y$ implies $\Lambda(x) \le \Lambda(y)$; the statement on all
-of $\mathbb{R}$ is derived here). -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
+https://measure.axler.net/.
+For the unit-interval statement, see Robert Gardner, [Real Analysis I,
+§2.7](https://faculty.etsu.edu/gardnerr/5210/notes/2-7.pdf), Proposition 2.20, p. 4. -/
 theorem monotone_cantorFunction : Monotone cantorFunction := by
   rw [cantorFunction_eq_cantorLim]
   exact monotone_cantorLim
@@ -546,7 +556,10 @@ theorem monotone_cantorFunction : Monotone cantorFunction := by
 /-- **The Cantor function maps $[0, 1]$ onto $[0, 1]$.** The image of $[0, 1]$ under the Cantor
 function $\Lambda$ is $[0, 1]$.
 
-Source: Axler, *Measure, Integration & Real Analysis*, result 2.79, §2D. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
+https://measure.axler.net/.
+For the unit-interval statement, see Robert Gardner, [Real Analysis I,
+§2.7](https://faculty.etsu.edu/gardnerr/5210/notes/2-7.pdf), Proposition 2.20, p. 4. -/
 theorem image_cantorFunction_Icc : cantorFunction '' Icc 0 1 = Icc 0 1 := by
   rw [cantorFunction_eq_cantorLim]
   refine Subset.antisymm ?_ ?_
@@ -560,7 +573,8 @@ be the Cantor ternary set, where $C_0 = [0, 1]$ and
 $C_{n+1} = \{x/3 : x \in C_n\} \cup \{(2 + x)/3 : x \in C_n\}$. The image of $C$ under the
 Cantor function $\Lambda$ is $[0, 1]$.
 
-Source: Axler, *Measure, Integration & Real Analysis*, result 2.79, §2D. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
+https://measure.axler.net/. -/
 theorem image_cantorFunction_cantorSet : cantorFunction '' cantorSet = Icc 0 1 := by
   refine Subset.antisymm ?_ ?_
   · rw [← image_cantorFunction_Icc]
@@ -582,7 +596,8 @@ theorem image_cantorFunction_cantorSet : cantorFunction '' cantorSet = Icc 0 1 :
 set, where $C_0 = [0, 1]$ and $C_{n+1} = \{x/3 : x \in C_n\} \cup \{(2 + x)/3 : x \in C_n\}$.
 Then $C$ is not countable.
 
-Source: Axler, *Measure, Integration & Real Analysis*, result 2.80, §2D. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
+https://measure.axler.net/. -/
 theorem not_countable_cantorSet : ¬ cantorSet.Countable := by
   intro h
   have h1 := (h.image cantorFunction).measure_zero volume
@@ -622,7 +637,8 @@ $\Lambda(A)$ under the Cantor function $\Lambda$ is not Lebesgue measurable. Her
 Lebesgue measurable when it differs from a Borel set by a subset of a Borel set of Lebesgue
 measure zero.
 
-Source: Axler, *Measure, Integration & Real Analysis*, result 2.81, §2D. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
+https://measure.axler.net/. -/
 theorem exists_null_image_cantorFunction_not_nullMeasurableSet :
     ∃ A ⊆ Icc (0 : ℝ) 1, NullMeasurableSet A volume ∧ volume A = 0 ∧
       ¬ NullMeasurableSet (cantorFunction '' A) volume := by
