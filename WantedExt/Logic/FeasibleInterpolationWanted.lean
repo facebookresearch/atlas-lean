@@ -156,8 +156,9 @@ predicate recording when a proof system admits feasible interpolation: for every
 family of split unsatisfiable formulas, if there is one polynomial `p` such that,
 for every `n`, some refutation of the `n`-th formula (an `S`-proof of `¬(A₀ ∧ A₁)`)
 has symbol length at most `p` of the symbol count of `A₀ ∧ A₁`, then a further
-polynomial bounds the gate counts of Boolean circuits computing interpolation
-functions. Unsatisfiable means no valuation with `⊥` false makes `A₀ ∧ A₁` true.
+polynomial `q` bounds, for every `n`, the gate count of some fan-in-two De Morgan
+circuit computing an interpolation function for the `n`-th formula by `q` of the
+symbol count of `A₀ ∧ A₁`. Unsatisfiable means no valuation with `⊥` false makes `A₀ ∧ A₁` true.
 Split means
 pairwise-disjoint `X`, `Y` and `Z`, atoms of `A₀` in `{⊥} ∪ X ∪ Z` and of `A₁`
 in `{⊥} ∪ Y ∪ Z`, with every shared variable occurring in `A₀` or `A₁`; an
