@@ -32,9 +32,10 @@ open scoped unitInterval NNReal
 
 namespace Domains.Biology.Epidemiology.SVIRTrinomial
 
-/-- The probability that a susceptible is infected after `N` contacts, each of which
-is infectious with probability `q` and transmits given exposure with probability `p`.
-For homogeneous mixing, `q = I(t-1)/(n-1)` in a population of size `n > 1`.
+/-- The probability that a susceptible is infected after `N` independent contacts,
+each infectious with probability `q`. Conditional on the infectious contacts,
+transmissions are independent with probability `p` each. For homogeneous mixing,
+`q = I(t-1)/(n-1)` in a population of size `n > 1`.
 
 Source: Wanduku, <https://arxiv.org/abs/1901.05315v1>, equation (4.4). -/
 noncomputable def infectionProbability (N : ℕ) (p q : ℝ) : ℝ := 1 - (1 - p * q) ^ N
@@ -53,16 +54,19 @@ theorem infectionProbability_eq_one_sub_binomial_zero (N : ℕ) (p q : unitInter
   rw [binomial_real_singleton]
   simp [infectionProbability]
 
-/-- The vaccination probability from the contact-count sum: at least one of the `N`
-contacts is infectious, none transmits, and vaccination then occurs with probability `φ`.
+/-- The vaccination probability from `N` independent contacts and independent
+transmissions conditional on the infectious contacts. At least one contact is
+infectious, none transmits, and conditional on this event vaccination occurs
+with probability `φ`.
 
 Source: Wanduku, <https://arxiv.org/abs/1901.05315v1>, equation (4.5). -/
 noncomputable def vaccinationSum (N : ℕ) (p q φ : ℝ) : ℝ :=
   φ * ∑ j ∈ Finset.range N,
     (q * (1 - p)) ^ (j + 1) * (1 - q) ^ (N - (j + 1)) * (N.choose (j + 1) : ℝ)
 
-/-- The corrected closed form of the contact-driven vaccination cell. It excludes the
-case of zero infectious contacts, which equation (4.6) leaves in the expression.
+/-- The corrected closed form of the contact-driven vaccination cell under the
+same independence and conditional vaccination assumptions as `vaccinationSum`.
+It excludes the case of zero infectious contacts, left in the expression in (4.6).
 
 Derived here from the contact-count sum, equation (4.5).
 
@@ -128,9 +132,10 @@ theorem validCells_fixedContacts (N : ℕ) (p q φ : unitInterval) :
   dsimp [infectionProbability, vaccinationProbability]
   linarith
 
-/-- Trinomial cell mass for `y` vaccinations and `z` infections in a cohort of size `s`,
-with probabilities `v`, `i`, and `1-v-i` for the three outcomes. The mass is zero if
-`y+z > s`. The coefficient is Mathlib's multinomial coefficient on the three counts.
+/-- Trinomial cell mass for `y` vaccinations and `z` infections in a cohort of size `s`.
+The probability interpretation requires valid cells `v`, `i`, and `1-v-i`, and
+independent categorical outcomes across the cohort conditional on the current state.
+The mass is zero if `y+z > s`. The coefficient is Mathlib's multinomial coefficient.
 
 Source: Wanduku, <https://arxiv.org/abs/1901.05315v1>, Theorems 3.1 and 4.1. -/
 noncomputable def transitionMass (s : ℕ) (v i : ℝ) (y z : ℕ) : ℝ :=
@@ -180,7 +185,9 @@ private theorem transitionMass_swap (s : ℕ) (v i : ℝ) (y z : ℕ) :
     simp [transitionMass, h, h']
 
 /-- Summing out the infected count gives the binomial law for the vaccinated count.
-The marginal formula is for `y ≤ s`; counts above `s` have zero mass.
+The marginal formula is for `y ≤ s`; counts above `s` have zero mass. The identity
+is algebraic for an arbitrary other cell `i`; only valid cells make the summands
+probabilities.
 
 Source: Wanduku, <https://arxiv.org/abs/1901.05315v1>, Theorem 4.1, marginal laws. -/
 theorem sum_transitionMass_vaccinated {s y : ℕ} (hy : y ≤ s) (v : unitInterval) (i : ℝ) :
@@ -201,7 +208,9 @@ theorem sum_transitionMass_vaccinated {s y : ℕ} (hy : y ≤ s) (v : unitInterv
       rw [h]
 
 /-- Summing out the vaccinated count gives the binomial law for the infected count.
-The marginal formula is for `z ≤ s`; counts above `s` have zero mass.
+The marginal formula is for `z ≤ s`; counts above `s` have zero mass. The identity
+is algebraic for an arbitrary other cell `v`; only valid cells make the summands
+probabilities.
 
 Source: Wanduku, <https://arxiv.org/abs/1901.05315v1>, Theorem 4.1, marginal laws. -/
 theorem sum_transitionMass_infected {s z : ℕ} (hz : z ≤ s) (v : ℝ) (i : unitInterval) :
