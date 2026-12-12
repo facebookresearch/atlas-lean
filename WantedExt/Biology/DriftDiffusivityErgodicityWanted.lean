@@ -11,7 +11,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.Dynamics.StochasticCRNErgodicity
 public import Domains.Biology.Dynamics.StochasticCRNNonExplosion
-public import Mathlib.Analysis.Complex.Basic
+public import MathlibExt.LinearAlgebra.Matrix.MMatrix
 public import Mathlib.Logic.Relation
 public import Mathlib.Topology.Algebra.InfiniteSum.Real
 
@@ -25,10 +25,10 @@ specialization `c₅ = 0`. In this case every polynomial moment is uniformly bou
 the time-t laws and the stationary law have exponential tails, and polynomially growing
 observables satisfy both expectation convergence and the trajectory ergodic theorem.
 
-The final statements specialize the criterion to affine (unimolecular) propensities. For the
+The final statements specialize the criterion to affine (unimolecular) propensities. For one
 Metzler drift matrix, Hurwitz stability provides a positive linear Lyapunov weight and hence the
-full drift–diffusivity conclusions. A parameter family whose drift matrix is Hurwitz for every
-parameter value is therefore structurally ergodic.
+full drift–diffusivity conclusions. For a parameter family, it is enough that an attained
+componentwise upper drift matrix is Hurwitz, giving structural ergodicity throughout the family.
 
 ## Reference
 
@@ -207,10 +207,6 @@ def stoichMatrix (N : StochasticCRN S ρ) : Matrix S ρ ℝ :=
 def IsMetzler (A : Matrix S S ℝ) : Prop :=
   ∀ i j, i ≠ j → 0 ≤ A i j
 
-/-- A real matrix is Hurwitz stable when every complex eigenvalue has negative real part. -/
-def IsHurwitz [Fintype S] (A : Matrix S S ℝ) : Prop :=
-  ∀ (z : ℂ) (q : S → ℂ), q ≠ 0 → A.map (↑) *ᵥ q = z • q → z.re < 0
-
 /-- Affine propensities `λᵣ(x) = ∑ₛ Wᵣₛ xₛ + bᵣ` on the selected state space. -/
 def IsUnimolecularOn [Fintype S] (N : StochasticCRN S ρ)
     (E : Set (S → ℕ)) (W : Matrix ρ S ℝ) (b : ρ → ℝ) : Prop :=
@@ -222,10 +218,11 @@ That weight satisfies Condition DD and therefore gives exponential ergodicity, c
 boundedness of all moments, and light tails.
 
 Source: Gupta, Briat and Khammash (2014), Proposition 7. -/
-public theorem_wanted unimolecular_hurwitz (N : StochasticCRN S ρ) [Fintype S] [Fintype ρ]
-    (E : Set (S → ℕ)) (W : Matrix ρ S ℝ) (b : ρ → ℝ)
+public theorem_wanted unimolecular_hurwitz (N : StochasticCRN S ρ) [Fintype S]
+    [DecidableEq S] [Fintype ρ] (E : Set (S → ℕ)) (W : Matrix ρ S ℝ) (b : ρ → ℝ)
     (hE : IsIrreducibleStateSpace N E) (huni : IsUnimolecularOn N E W b)
-    (hMetzler : IsMetzler (stoichMatrix N * W)) (hHurwitz : IsHurwitz (stoichMatrix N * W)) :
+    (hMetzler : IsMetzler (stoichMatrix N * W))
+    (hHurwitz : (stoichMatrix N * W).IsHurwitz) :
     ∃ v : S → ℝ, (∀ s, 0 < v s) ∧ (∀ s, (v ᵥ* (stoichMatrix N * W)) s < 0) ∧
       ConditionDD N E v ∧ HasDriftDiffusivityConclusions N E v
 
@@ -237,13 +234,13 @@ rate constants ranging over a parameter box.
 
 Source: Gupta, Briat and Khammash (2014), Proposition 8. -/
 public theorem_wanted robust_unimolecular_hurwitz {Θ : Type*} (N : Θ → StochasticCRN S ρ)
-    [Fintype S] [Fintype ρ] (E : Θ → Set (S → ℕ)) (W : Θ → Matrix ρ S ℝ)
-    (b : Θ → ρ → ℝ) (Amax : Matrix S S ℝ)
+    [Fintype S] [DecidableEq S] [Fintype ρ] (E : Θ → Set (S → ℕ))
+    (W : Θ → Matrix ρ S ℝ) (b : Θ → ρ → ℝ) (Amax : Matrix S S ℝ)
     (hE : ∀ θ, IsIrreducibleStateSpace (N θ) (E θ))
     (huni : ∀ θ, IsUnimolecularOn (N θ) (E θ) (W θ) (b θ))
     (hMetzler : ∀ θ, IsMetzler (stoichMatrix (N θ) * W θ))
     (hupper : ∀ θ i j, (stoichMatrix (N θ) * W θ) i j ≤ Amax i j)
-    (hattain : ∃ θ, Amax = stoichMatrix (N θ) * W θ) (hHurwitz : IsHurwitz Amax) :
+    (hattain : ∃ θ, Amax = stoichMatrix (N θ) * W θ) (hHurwitz : Amax.IsHurwitz) :
     ∀ θ, ∃ v : S → ℝ,
       (∀ s, 0 < v s) ∧ (∀ s, (v ᵥ* (stoichMatrix (N θ) * W θ)) s < 0) ∧
         ConditionDD (N θ) (E θ) v ∧ HasDriftDiffusivityConclusions (N θ) (E θ) v
