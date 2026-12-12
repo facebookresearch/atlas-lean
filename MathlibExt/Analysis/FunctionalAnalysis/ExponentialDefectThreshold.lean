@@ -28,7 +28,7 @@ $\|f(x)\|\le(1+\sqrt{1+4\delta})/2$ for all $x$, or $f(x+y)=f(x)f(y)$ for all $x
 
 Source: proved here. Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/realanal.pdf),
 v6.3, §5.4, Exercise 5.4.10, p. 213, asks about normalized continuous solutions of the exact
-real exponential and logarithmic equations. The absolute-defect dichotomy is derived here. -/
+real exponential and logarithmic equations. -/
 theorem bounded_or_exact_of_defect {G K : Type*} [AddSemigroup G] [NormedDivisionRing K]
     {f : G → K} {δ : ℝ} (hδ : 0 ≤ δ) (hf : ∀ x y, ‖f (x + y) - f x * f y‖ ≤ δ) :
     (∀ x, ‖f x‖ ≤ (1 + Real.sqrt (1 + 4 * δ)) / 2) ∨ ∀ x y, f (x + y) = f x * f y := by
