@@ -1,25 +1,18 @@
-# Gamma-plus-lethal DFE and the among-species ratio of N_e
+# Gamma-plus-lethal DFE
 
 Let $S = 4N_e s$ be the population-scaled selection coefficient of a new nonsynonymous mutation, with $s < 0$ for deleterious mutations.
 
-**Gamma-plus-lethal model.** A fraction $p_{\mathrm{lth}} \in [0,1)$ of nonsynonymous mutations is lethal, so they never segregate and contribute nothing to the observed site-frequency spectrum. The remaining fraction $1 - p_{\mathrm{lth}}$ has deleterious effects $-S$ distributed as a [gamma distribution](gamma-dfe.md) with mean $\bar S$ and shape $\beta$. The expected nonsynonymous spectrum is therefore $(1 - p_{\mathrm{lth}})$ times the [spectrum under the gamma DFE](dfe-sfs-gamma-dfe.md), fitted jointly with the synonymous spectrum, which carries the demographic and sampling nuisance parameters. The pure gamma model is the case $p_{\mathrm{lth}} = 0$.
+**Gamma-plus-lethal model.** A fraction $p$ of nonsynonymous mutations is lethal, so they never segregate and carry no scaled coefficient. The others have deleterious effects $-S$ distributed as a gamma distribution with mean $\bar S$ and shape $\beta$. For real $p$, $\beta$ and $\bar S$ the model is the measure
 
-**Ratio of drift power.** If two species share the distribution of unscaled effects $s$, in particular its mean $\bar s$, then
+$$(1 - p)^+ \cdot \Gamma_{\beta, \bar S}$$
 
-$$\frac{N_e^{(1)}}{N_e^{(2)}} = \frac{\bar S^{(1)}}{\bar S^{(2)}},$$
+on the scaled coefficients $S \in \mathbb{R}$ of the non-lethal mutations, where $(1 - p)^+ = \max(1 - p, 0)$ and $\Gamma_{\beta, \bar S}$ is the [gamma DFE](gamma-dfe.md) of shape $\beta$ and rate $\beta / \bar S$; for $\beta, \bar S > 0$ it is the law of $S = -T$ with $T$ gamma distributed with shape $\beta$ and mean $\bar S$ ([gamma DFE with mean strength and shape](gamma-dfeof-mean.md)). The lethal mass $p$ is left out, and for $p > 1$ the measure is $0$.
 
-so the among-species ratio of effective size, the inverse ratio of the power of genetic drift, can be read off the fitted mean scaled selection coefficients. A shared shape $\beta$ across species is a necessary consistency check of the shared-DFE assumption.
+## Remarks
 
-**Empirical result.** Fitted to synonymous and nonsynonymous spectra of primates and fruit flies, the pure gamma model gives strongly different shape estimates among taxa, contradicting a shared DFE, while adding the lethal class largely reconciles them: the log-likelihood gain of species-specific over shared shapes drops from $281.9$ to $191.0$, although a shared shape is still formally rejected. Under it, $N_e$ varies among animal species by a factor of at least $500$, an order of magnitude more than synonymous diversity $\pi_S$ varies. This narrows Lewontin's paradox, the limited range of genetic diversity across species.
+With $p = 0$ the model is the [pure gamma model](gamma-lethal-dfe-zero.md). For $p \le 1$ the expected nonsynonymous spectrum is $1 - p$ times the [spectrum under the gamma DFE](dfe-sfs-gamma-dfe.md) ([spectrum under the gamma-plus-lethal DFE](dfe-sfs-gamma-lethal-dfe.md)), and a lethal class placed at very negative $S$ drops out of the segregating classes in the limit ([lethal class as a limit](tendsto-dfe-sfs-add-dirac-at-bot.md)). If two species share the law of the unscaled coefficients $s$, the ratio of their mean scaled coefficients is the ratio of their effective sizes ([ratio of drift power](integral-id-scaled-dfe-div.md)); under the gamma-plus-lethal model a shared law forces equal lethal fractions and shapes, with $\bar S^{(1)}/\bar S^{(2)} = N_e^{(1)}/N_e^{(2)}$ ([shared DFE](eq-and-div-eq-of-scaled-dfe-eq.md)), so [different shapes rule out a shared DFE](not-exists-scaled-dfe-eq-of-ne.md).
 
-## Depends on
-
-- [Gamma distribution of fitness effects](gamma-dfe.md)
-- [Site-frequency spectrum under the gamma DFE](dfe-sfs-gamma-dfe.md)
-
-## Expansion
-
-Very strongly deleterious mutations have essentially zero probability of being seen as polymorphisms at realistic sample sizes, whatever $N_e$ is. A class of mutations whose fate does not scale with $N_e$ cannot be represented by a gamma law of $S = 4N_e s$ with an $N_e$-independent shape, so forcing it into a pure gamma fit distorts the shape estimate differently in small- and large-$N_e$ species. Modelling that class separately as lethal removes most of the distortion. Under the neutral equilibrium $\pi_S = 4N_e\mu$, so $\pi_S$ would track $N_e$; the gap between the $\bar S$ ratio and the $\pi_S$ ratio points to linked selection and demographic fluctuations depressing neutral diversity in large populations.
+The source's claims beyond the statement above. "The difference in log-likelihood between the one-β-per-species and shared-β models was substantially decreased under the Gamma + lethal model (191.0) compared to the Gamma model (281.9). Still, the one-β-per-species model significantly rejected the shared-β model in both cases" (Galtier and Rousselle 2020, Results, "Gamma + lethal DFE"). "Using the Gamma + lethal model and assuming that the mean deleterious effects of nonsynonymous mutations is shared among species, we estimate that the power of drift varies by a factor of at least 500 between large-Ne and small-Ne species of animals, i.e., an order of magnitude more than the among-species variation in genetic diversity." (Abstract.)
 
 ## Sources
 
