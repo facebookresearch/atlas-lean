@@ -25,36 +25,45 @@ open scoped Topology RealInnerProductSpace
 
 /-- The state space `ℝⁿ × ℝᵐ` of a compartment model with `n` disease-free variables `x` and `m`
 disease variables `y`, with the Euclidean norm and inner product. The coordinate
-`Sum.inl i` is `xᵢ` and `Sum.inr j` is `yⱼ`. -/
+`Sum.inl i` is `xᵢ` and `Sum.inr j` is `yⱼ`.
+
+Source: Guarello, Aguirre and Flores, arXiv:2308.01988v1, Section 2. -/
 abbrev State (n m : ℕ) : Type := EuclideanSpace ℝ (Fin n ⊕ Fin m)
 
 /-- The vector field `X = Π p + (f, g)` of a compartment model with immigration: for a total
 immigration rate `inflow` (`Π`), proportions `p` of immigrants entering each compartment, and
 right-hand sides `f` of the `n` disease-free variables and `g` of the `m` disease variables,
-`xᵢ' = Π pᵢ + fᵢ(x, y)` and `yⱼ' = Π p_{n+j} + gⱼ(x, y)`. -/
+`xᵢ' = Π pᵢ + fᵢ(x, y)` and `yⱼ' = Π p_{n+j} + gⱼ(x, y)`.
+
+Source: Guarello, Aguirre and Flores, arXiv:2308.01988v1, system (2) in Section 2. -/
 noncomputable def immigrationField {n m : ℕ} (inflow : ℝ) (p : Fin n ⊕ Fin m → ℝ)
     (f : State n m → Fin n → ℝ) (g : State n m → Fin m → ℝ) (q : State n m) : State n m :=
   WithLp.toLp 2 fun k => inflow * p k + Sum.elim (f q) (g q) k
 
-/-- The unit vector `u = (0, …, 0, u₁, …, uₘ)` orthogonal to the disease-free hyperplane
-`{y = 0}`, built from the weights `u₁, …, uₘ` on the disease stages. (It is a unit vector when
-`∑ uⱼ² = 1`.) -/
+/-- The vector `u = (0, …, 0, u₁, …, uₘ)` orthogonal to the disease-free hyperplane `{y = 0}`,
+built from the weights `u₁, …, uₘ` on the disease stages. (It is a unit vector when
+`∑ uⱼ² = 1`.)
+
+Source: Guarello, Aguirre and Flores, arXiv:2308.01988v1, (7) in Section 3.1. -/
 def diseaseDirection {n m : ℕ} (u : Fin m → ℝ) : State n m :=
   WithLp.toLp 2 (Sum.elim (fun _ => 0) u)
 
 /-- The propagation rate `X^u(q) = ⟨X(q), u⟩ / ‖X(q)‖` of a vector field `X` in the direction `u`
-at the state `q` (Euclidean inner product and norm). At a non-equilibrium state with `u` a unit
-vector it lies in `[-1, 1]`; at an equilibrium (`X q = 0`) Lean's convention `x / 0 = 0` gives
-the value `0`, which is not part of the definition on the page. -/
+at the state `q` (Euclidean inner product and norm). At an equilibrium (`X q = 0`), Lean's
+convention `x / 0 = 0` gives the value `0`; this is a convention of the formalization.
+
+Source: Guarello, Aguirre and Flores, arXiv:2308.01988v1, (6) and (8) in Section 3.1.
+
+Source claims: after (6), the source states that the propagation rate takes values in `[-1, 1]`
+for a unit vector `u`. This is not proved here. -/
 noncomputable def propagationRate {ι : Type*} [Fintype ι]
     (X : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι) (u q : EuclideanSpace ℝ ι) : ℝ :=
   ⟪X q, u⟫ / ‖X q‖
 
 /-- A curve `γ : ℝ → E` converges to `pStar` strongly fast with respect to the rate `rate` when
-`‖γ t - pStar‖ ≤ C e^{r t}` for all `t ≥ 0`, for some constant `C` and some `r < rate`. For a
-hyperbolic sink `pStar` with real simple leading eigenvalue `rate` and all other eigenvalues of
-real part `< rate`, the solutions that converge in this way are those lying in the strong stable
-manifold, i.e. those that approach `pStar` along the non-leading eigendirections. -/
+`‖γ t - pStar‖ ≤ C e^{r t}` for all `t ≥ 0`, for some constant `C` and some `r < rate`.
+
+The source does not define this rate. -/
 def ConvergesStrongly {E : Type*} [NormedAddCommGroup E] (γ : ℝ → E) (pStar : E)
     (rate : ℝ) : Prop :=
   ∃ r < rate, ∃ C : ℝ, ∀ t : ℝ, 0 ≤ t → ‖γ t - pStar‖ ≤ C * Real.exp (r * t)
@@ -62,23 +71,32 @@ def ConvergesStrongly {E : Type*} [NormedAddCommGroup E] (γ : ℝ → E) (pStar
 /-- The half-basin of the equilibrium `pStar` of the autonomous vector field `X` on
 `EuclideanSpace ℝ ι`, with leading eigenvalue `rate`, for the coordinate `k` and the sign
 condition `P`: the set of initial states `p` whose forward solution `γ` (an integral curve of `X`
-on `[0, ∞)` with `γ 0 = p`) converges to `pStar`, does not converge to it strongly fast (so does
-not approach along the non-leading eigendirections), and has `P (X (γ t) k)`, i.e. `P` of the time
-derivative of the `k`-th coordinate, for all sufficiently large `t`. -/
+on `[0, ∞)` with `γ 0 = p`) converges to `pStar`, does not converge strongly fast (see
+`ConvergesStrongly`), and has `P (X (γ t) k)`, i.e. `P` of the time derivative of the `k`-th
+coordinate, for all sufficiently large `t`.
+
+Source: Guarello, Aguirre and Flores, arXiv:2308.01988v1, Definition 1 in Section 6. The source
+uses the local basin `B(p*) ∩ V` and a fixed large time `τ`, and excludes the strong stable
+manifold; this definition uses the whole basin, some `τ`, and excludes the curves that converge
+strongly fast. -/
 def halfBasin {ι : Type*} [Fintype ι] (X : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι)
     (pStar : EuclideanSpace ℝ ι) (rate : ℝ) (k : ι) (P : ℝ → Prop) : Set (EuclideanSpace ℝ ι) :=
   {p | ∃ γ : ℝ → EuclideanSpace ℝ ι,
     IsIntegralCurveOn γ (fun _ => X) (Ici 0) ∧ γ 0 = p ∧ Tendsto γ atTop (𝓝 pStar) ∧
     ¬ ConvergesStrongly γ pStar rate ∧ ∃ τ : ℝ, ∀ t > τ, P (X (γ t) k)}
 
-/-- The half-basin `ℬ₊` of `pStar`: initial states converging to `pStar` not along the
-non-leading eigendirections, for which the coordinate `k` is eventually increasing. -/
+/-- The half-basin `ℬ₊` of `pStar` (`halfBasin` with the coordinate `k` eventually increasing).
+
+Source: Guarello, Aguirre and Flores, arXiv:2308.01988v1, Definition 1 in Section 6, with the
+differences described at `halfBasin`. -/
 def halfBasinPos {ι : Type*} [Fintype ι] (X : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι)
     (pStar : EuclideanSpace ℝ ι) (rate : ℝ) (k : ι) : Set (EuclideanSpace ℝ ι) :=
   halfBasin X pStar rate k (0 < ·)
 
-/-- The half-basin `ℬ₋` of `pStar`: initial states converging to `pStar` not along the
-non-leading eigendirections, for which the coordinate `k` is eventually decreasing. -/
+/-- The half-basin `ℬ₋` of `pStar` (`halfBasin` with the coordinate `k` eventually decreasing).
+
+Source: Guarello, Aguirre and Flores, arXiv:2308.01988v1, Definition 1 in Section 6, with the
+differences described at `halfBasin`. -/
 def halfBasinNeg {ι : Type*} [Fintype ι] (X : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι)
     (pStar : EuclideanSpace ℝ ι) (rate : ℝ) (k : ι) : Set (EuclideanSpace ℝ ι) :=
   halfBasin X pStar rate k (· < 0)
@@ -102,9 +120,9 @@ a real `λ₁ < 0` (`lam₁`) together with eigenvalues of real part `< λ₁`, 
 a simple, real leading eigenvalue. Let `v₁ = (a₁, …, aₙ, b₁, …, bₘ)` be a unit eigenvector of `A`
 for `λ₁` with last disease component `bₘ > 0`. Let `u = (0, …, 0, u₁, …, uₘ)` with `uⱼ ≥ 0` and
 `∑ uⱼ² = 1`, a unit vector orthogonal to the disease-free hyperplane `{y = 0}`
-(`diseaseDirection u`). The conclusion does not need `uⱼ ≥ 0` or `∑ uⱼ² = 1` (the limit
-is `s ⟨v₁, u⟩` for every `u`); they are kept, named `_hu₀` and `_hu₁`, because the source and the
-page assume them of `u`.
+(`diseaseDirection u`). The conclusion does not need `uⱼ ≥ 0` or `∑ uⱼ² = 1` (the limit is
+`±⟨v₁, u⟩` for every `u`, with `+` on `ℬ₊` and `-` on `ℬ₋`); they are kept, named `_hu₀` and
+`_hu₁`, because the source and the page assume them of `u`.
 
 Forward solutions are integral curves of `X` on `[0, ∞)`; since `X` is `C¹` they are unique, so
 neither the half-basins nor the conclusion depends on the choice of the solution through a point.
