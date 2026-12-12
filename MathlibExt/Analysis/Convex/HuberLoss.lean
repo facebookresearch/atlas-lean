@@ -12,6 +12,8 @@ public import Mathlib.Analysis.Calculus.ContDiff.Deriv
 public import Mathlib.Analysis.Convex.Deriv
 public import Mathlib.Analysis.Normed.Module.Convex
 public import MathlibExt.Analysis.Convex.FinsetSum
+import Mathlib.Analysis.Calculus.Deriv.Add
+import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -78,10 +80,10 @@ private theorem huberLoss_eq_sub_posSq (δ : ℝ≥0) (x : ℝ) :
   · rcases lt_or_ge x 0 with hx | hx
     · rw [abs_of_neg hx] at h
       simp [huberLoss, abs_of_neg hx, h, posSq, max_eq_right (show x - δ ≤ 0 by linarith),
-        max_eq_left (show 0 ≤ -x - δ by linarith)] <;> ring
+        max_eq_left (show 0 ≤ -x - δ by linarith)]; ring
     · rw [abs_of_nonneg hx] at h
       simp [huberLoss, abs_of_nonneg hx, h, posSq, max_eq_left (show 0 ≤ x - δ by linarith),
-        max_eq_right (show -x - δ ≤ 0 by linarith)] <;> ring
+        max_eq_right (show -x - δ ≤ 0 by linarith)]; ring
 
 /-- For every `δ ≥ 0` the Huber loss has derivative `2 min(max(x, −δ), δ)` at every real `x`,
 including the two junctions and the degenerate threshold `δ = 0`.
@@ -97,11 +99,11 @@ theorem hasDerivAt_huberLoss (δ : ℝ≥0) (x : ℝ) :
   have hd := δ.coe_nonneg
   rcases le_or_gt x (-(δ : ℝ)) with h | h
   · simp [max_eq_right h, min_eq_left (show -(δ : ℝ) ≤ δ by linarith),
-      max_eq_right (show x - δ ≤ 0 by linarith), max_eq_left (show 0 ≤ -x - δ by linarith)] <;> ring
+      max_eq_right (show x - δ ≤ 0 by linarith), max_eq_left (show 0 ≤ -x - δ by linarith)]; ring
   · rw [max_eq_left h.le, max_eq_right (show -x - δ ≤ 0 by linarith)]
     rcases le_or_gt x (δ : ℝ) with h' | h'
     · simp [min_eq_left h', max_eq_right (sub_nonpos.mpr h')]
-    · simp [min_eq_right h'.le, max_eq_left (sub_nonneg.mpr h'.le)] <;> ring
+    · simp [min_eq_right h'.le, max_eq_left (sub_nonneg.mpr h'.le)]; ring
 
 /-- For every nonnegative threshold, the derivative of the squared-normalization Huber loss
 is globally `2`-Lipschitz on the real line.
@@ -113,7 +115,8 @@ theorem lipschitzWith_deriv_huberLoss (δ : ℝ≥0) : LipschitzWith 2 (deriv (h
   refine LipschitzWith.of_dist_le_mul fun x y ↦ ?_
   rw [(hasDerivAt_huberLoss δ x).deriv, (hasDerivAt_huberLoss δ y).deriv]
   simp only [Real.dist_eq, ← mul_sub, abs_mul, abs_of_nonneg (show (0 : ℝ) ≤ 2 by norm_num)]
-  simpa using (mul_le_mul_of_nonneg_left (h.dist_le_mul x y) (show (0 : ℝ) ≤ 2 by norm_num))
+  simpa [Real.dist_eq] using
+    (mul_le_mul_of_nonneg_left (h.dist_le_mul x y) (show (0 : ℝ) ≤ 2 by norm_num))
 
 /-- For every positive threshold, any global Lipschitz constant of the Huber derivative
 is at least `2`; together with the upper bound this gives its exact smoothness constant.
@@ -124,8 +127,7 @@ theorem two_le_of_lipschitzWith_deriv_huberLoss {δ K : ℝ≥0} (hδ : 0 < δ)
   have h' := h.dist_le_mul (δ : ℝ) 0
   have hd : 0 < (δ : ℝ) := hδ
   rw [(hasDerivAt_huberLoss δ _).deriv, (hasDerivAt_huberLoss δ _).deriv] at h'
-  simp [Real.dist_eq, max_eq_left (show -(δ : ℝ) ≤ δ by linarith),
-    max_eq_left (show -(δ : ℝ) ≤ 0 by linarith), min_eq_left hd.le, abs_of_pos hd] at h'
+  simp [abs_of_pos hd] at h'
   change (2 : ℝ) ≤ K
   nlinarith [abs_nonneg (2 * (δ : ℝ)), le_abs_self (2 * (δ : ℝ))]
 
