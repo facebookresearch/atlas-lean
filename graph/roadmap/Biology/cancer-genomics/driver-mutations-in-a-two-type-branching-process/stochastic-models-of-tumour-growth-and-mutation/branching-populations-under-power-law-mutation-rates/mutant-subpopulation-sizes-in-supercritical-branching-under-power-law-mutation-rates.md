@@ -1,23 +1,90 @@
 # First-order sizes of the mutant subpopulations
 
-Let `V` be a finite type of traits
-with decidable equality, and let the landscape `L` and the mutation probabilities `p` satisfy
-`L.IsPowerLawModel p`: no edge from a trait to itself, every trait is the end of a walk from
-`wt`, edge labels are positive, `α ≥ 0`, `β ≥ 0`, `λ(wt) > 0`, `p n v u ≥ 0` on edges,
-`∑_{u : adj v u} p n v u ≤ 1`, `μ(v, u) > 0` on edges and `n^{ℓ(v, u)} p n v u → μ(v, u)` for
-every edge. Assume `λ(v) ≤ λ(wt)` for every trait `v`. Then there are a probability space
-`(Ω, P)`, processes `Z n` with law `L.processLaw (p n)` for every `n`, a process `Z₀` with the
-law of the one-type landscape `L.wildTypeOnly` with mutation probabilities `0`, and a random
-variable `W` with `e^{-λ(wt) t} Z₀(t) → W` almost surely and law `wLaw (λ(wt) / α(wt))`, such
-that for every trait `v ≠ wt`, every compact set `K ⊆ (t(v), ∞) × ℝ` and every `ε > 0`, the
-probability that some `(t, s) ∈ K` has the distance between
-`Z^{(n)}_v(𝔱^{(n)}_t + s) / (n^{t - t(v)} log^{θ(v)} n e^{λ(wt) s})` and
-`W ∑_{γ ∈ A(v)} w_γ(t)` at least `ε` tends to `0`, and so do
-the corresponding probabilities with `𝔱^{(n)}_t` replaced by the
-hitting time `η^{(n)}_t` of `n^t` by the wild type, or by the hitting time `σ^{(n)}_t` of `n^t`
-by the total population, and `W` replaced by `1_{W > 0}`; a hitting time of a level that is
-never reached is `0`.
+**Model.** Let $V$ be a finite set of traits with wild type $0$ and a directed mutation graph
+without self-loops, such that every trait is reachable from $0$. A trait-$v$ cell divides at rate
+$\alpha(v)\ge0$ and dies at rate $\beta(v)\ge0$, with net growth rate
+$\lambda(v)=\alpha(v)-\beta(v)$ and $\lambda(0)>0$. An edge $(v,u)$ has label
+$\ell(v,u)>0$ and limiting mutation weight $\mu(v,u)>0$. At each division, each daughter mutates
+from $v$ to $u$ with probability $p_n(v,u)\ge0$, the outgoing mutation probabilities sum to at
+most $1$, and
+
+$$
+n^{\ell(v,u)}p_n(v,u)\longrightarrow\mu(v,u)
+$$
+
+on every edge. Start from one wild-type cell and write $Z_v^{(n)}(t)$ for the number of trait-$v$
+cells. Assume $\lambda(v)\le\lambda(0)$ for every $v$.
+
+For a walk $\gamma=(0=v(0),v(1),\ldots,v(k)=v)$, put
+
+$$
+t(\gamma)=\sum_{j<k}\ell(v(j),v(j+1)),
+$$
+
+and let $\theta(\gamma)$ be the number of heads $v(i)$, $1\le i\le k$, with
+$\lambda(v(i))=\lambda(0)$. Define $t(v)$ as the smallest $t(\gamma)$ among walks from $0$ to
+$v$, and $\theta(v)$ as the largest $\theta(\gamma)$ among those shortest walks. The admissible
+walks $A(v)$ are the walks attaining both values.
+
+For an admissible walk, let $\sigma_1<\cdots<\sigma_{\theta(\gamma)}$ be the positions of its
+neutral heads and $t_\gamma(i)=\sum_{j<i}\ell(v(j),v(j+1))$. Set
+
+$$
+w_{\mathrm{neut}}(\gamma)=
+ \prod_{\substack{1\le i\le k\\\lambda(v(i))=\lambda(0)}}
+ \frac{2\alpha(v(i-1))\mu(v(i-1),v(i))}{\lambda(0)},
+\qquad
+w_{\mathrm{del}}(\gamma)=
+ \prod_{\substack{1\le i\le k\\\lambda(v(i))<\lambda(0)}}
+ \frac{2\alpha(v(i-1))\mu(v(i-1),v(i))}{\lambda(0)-\lambda(v(i))}.
+$$
+
+Let $I_\gamma(t)$ be the volume of the simplex
+
+$$
+\left\{(s_1,\ldots,s_{\theta(\gamma)}):
+ t_\gamma(\sigma_i)\le s_i,\quad s_1\le\cdots\le s_{\theta(\gamma)}\le t\right\},
+$$
+
+with $I_\gamma(t)=1$ when $\theta(\gamma)=0$, and put
+$w_\gamma(t)=w_{\mathrm{del}}(\gamma)w_{\mathrm{neut}}(\gamma)I_\gamma(t)$.
+Use the deterministic time scale
+
+$$
+\mathfrak t_t^{(n)}=\frac{t\log n}{\lambda(0)},
+$$
+
+and let $\eta_t^{(n)}$ and $\sigma_t^{(n)}$ be the first times at which the wild-type population
+and the total population, respectively, reach $n^t$; a level that is never reached has hitting
+time $0$.
+
+**Theorem.** The processes for all $n$ can be coupled on one probability space with a wild-type-only
+birth-death process $Z_0$ and a random variable $W$ such that
+
+$$
+e^{-\lambda(0)t}Z_0(t)\longrightarrow W
+$$
+
+almost surely. Writing $q=\lambda(0)/\alpha(0)$, $W$ is $0$ with probability $1-q$, and
+conditional on being positive it is exponential with rate $q$. For every $v\ne0$, every compact
+$K\subset(t(v),\infty)\times\mathbb R$ and every $\varepsilon>0$,
+
+$$
+\mathbb P\!\left(
+ \sup_{(t,s)\in K}\left|
+ \frac{Z_v^{(n)}(\mathfrak t_t^{(n)}+s)}
+      {n^{t-t(v)}(\log n)^{\theta(v)}e^{\lambda(0)s}}
+ -W\sum_{\gamma\in A(v)}w_\gamma(t)
+ \right|\ge\varepsilon\right)\longrightarrow0.
+$$
+
+The same convergence holds with $\mathfrak t_t^{(n)}$ replaced by either
+$\eta_t^{(n)}$ or $\sigma_t^{(n)}$, and with $W$ replaced by
+$\mathbf 1_{\{W>0\}}$.
 
 ## Sources
 
-- V. Brouard, "Genetic composition of supercritical branching populations under power law mutation rates", Ann. Appl. Probab. 35 (2025), 3717–3772; arXiv:2309.12055v3, Theorem 2.7, with `W` from Definition 4.2 and equation (4.6).
+- Vianney Brouard, "Genetic composition of supercritical branching populations under power law
+  mutation rates", *The Annals of Applied Probability* 35 (2025), 3717–3772,
+  <https://doi.org/10.1214/25-aap2160>; numbering as in arXiv:2309.12055v3: definitions of walks,
+  admissible walks and their weights in Section 2, Theorem 2.7, Definition 4.2 and Eq. (4.6).
