@@ -66,9 +66,8 @@ private lemma continuous_kernel {p : ℝ} (hp : p < 1) : Continuous (K p) := by
 For real $p$, put $K_p(x,y)=(x^2-y^2)/(x^2+y^2)^p$ away from the origin and set
 $K_p(0,0)=0$. This function on the real plane is continuous if and only if $p<1$.
 
-Source: derived here. The order-of-integration identity at $p=3/4$ is posed as an exercise in
-Richard F. Bass, *Real Analysis for Graduate Students*, version 5.0, §11.4, Exercise 11.9,
-p. 98, https://bass.math.uconn.edu/. The continuity threshold is not stated there. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §11.4,
+Exercise 11.9, p. 98. -/
 theorem continuous_quadratic_difference_ratio_iff (p : ℝ) : Continuous (K p) ↔ p < 1 := by
   refine ⟨?_, continuous_kernel⟩
   intro hc
@@ -90,9 +89,8 @@ On the closed unit square, $(x^2-y^2)(x^2+y^2)^{-3/4}\log(4+\sin x)$, with value
 at the origin, is Lebesgue integrable. Integrating first in $x$ or first in $y$ gives the
 same result.
 
-Source: the equality is posed as an exercise in Richard F. Bass, *Real Analysis for Graduate
-Students*, version 5.0, §11.4, Exercise 11.9, p. 98, https://bass.math.uconn.edu/.
-The joint integrability is proved explicitly here. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §11.4,
+Exercise 11.9, p. 98. -/
 theorem quadratic_difference_log_sine_integral_swap :
     let F := fun z : ℝ × ℝ ↦ K (3 / 4) z * log (4 + sin z.1)
     IntegrableOn F (Icc (0 : ℝ) 1 ×ˢ Icc 0 1) (volume.prod volume) ∧
