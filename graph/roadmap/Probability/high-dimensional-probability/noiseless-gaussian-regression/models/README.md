@@ -1,6 +1,6 @@
 # Models for noiseless Gaussian regression
 
-- [Affine subsphere tests and fixed-horizon Gaussian streams](subsphere-tests-and-fixed-horizon-streams.md)
+- [Affine subsphere tests and the radius-weighted functional](subsphere-tests-and-fixed-horizon-streams.md)
 - [Completed-rule Gaussian policies and prior-dependent admissibility](completed-early-stopping-policy.md)
 - [Dyadic cell disclosures and Gaussian block localization](dyadic-cell-localization-model.md)
 - [Finite kernel learner and terminal-tagged success](kernel-learner-terminal-law.md)
