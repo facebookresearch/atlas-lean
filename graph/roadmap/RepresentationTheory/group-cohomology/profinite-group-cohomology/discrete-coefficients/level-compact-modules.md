@@ -1,20 +1,25 @@
 # Level-compact modules
 
-Let $G$ be a profinite group. A level-compact $G$-module is a discrete $G$-module $A$ together with, for each open
-subgroup $U \subseteq G$, a compact group topology on $A^U$, such that for all open subgroups $U$ and $V$ and all
-$\sigma \in G$ with $V \subseteq \sigma U \sigma^{-1}$ the map
+Let $G$ be a group with a topology and let $A$ be an abelian topological group on which $G$ acts by continuous
+group automorphisms. For a subgroup $H \subseteq G$, write $A^H$ for the subgroup of the elements of $A$ that every
+element of $H$ fixes. A *level-compact structure* on $A$ is, for each open subgroup $U \subseteq G$, a topology on
+$A^U$, not necessarily the one induced by $A$, that makes $A^U$ a compact Hausdorff topological group, such that for
+all open subgroups $U$ and $V$ and all $\sigma \in G$ with $V \subseteq \sigma U \sigma^{-1}$ the map
 
 $$
 \sigma \colon A^U \longrightarrow A^V, \qquad a \longmapsto \sigma a,
 $$
 
-is continuous. In particular, for $V \subseteq U$ the group $A^U$ carries the subgroup topology of $A^V$, and the
-norm map $N_{U/V} \colon A^V \to A^U$ is continuous.
+is continuous. For a profinite group $G$, a *level-compact $G$-module* is a discrete $G$-module $A$, an abelian
+group with the discrete topology on which $G$ acts continuously, together with a level-compact structure on $A$.
+The source states the definition in that setting.
 
-## Depends on
+## Remarks
 
-- [Continuous Module](../../../not-yet-classified/discrete-gmodules/continuous-module.md), for the discrete
-  $G$-modules
+The source's claims beyond the statement above. Neukirch–Schmidt–Wingberg, the remark after Definition (1.9.10),
+p. 91: "In particular, for $V \subseteq U$, the group $A^U$ carries the subgroup topology of $A^V$ with respect to
+the inclusion $A^U \subseteq A^V$, and the norm map $N_{U/V} \colon A^V \to A^U$ is continuous." That the
+[inclusion of invariants is a closed embedding](../is-closed-embedding-inclusion.md) gives the first of these claims.
 
 ## Sources
 
