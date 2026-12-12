@@ -30,11 +30,13 @@ public import Mathlib.Data.Fintype.Prod
 namespace MathlibExt.Geometry.PlanarLevelSwitchPowerSavingWanted
 
 open Classical in
-/-- **Uniform power saving for planar level switches.** For a generic configuration of
+/-- **Uniform power saving for planar level switches.** This task asks for the uniform
+power-saving bound stated in Theorem 1.2 of the cited preprint: for a generic configuration of
 `n ≥ 1` labelled points, the number of switches at rank `k` (level `k`) is bounded by
 `C * n ^ (4 / 3 - ε)` for constants `C` and `ε > 0` independent of the configuration, size,
 and rank. A switch at an interior rank is an unordered pair whose slope `s` gives exactly
-`k - 1` points with strictly smaller `y - s * x`; at ranks zero and `n` there are no switches.
+`k - 1` points strictly below the line of slope `s` through the pair (equivalently, with
+strictly smaller `y - s * x`); at ranks zero and `n` there are no switches.
 
 Genericity requires distinct points, no three collinear, distinct first coordinates and
 pair slopes, and no intersection in the interiors of two different pair segments on a third
@@ -45,7 +47,7 @@ Source: OpenAI, [*A power saving for planar halving lines*][paper], September 25
 §1.2 (rank sweeps and genericity, p. 2), Theorem 1.2 and the endpoint convention (p. 3).
 
 [paper]: https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/A-power-saving-for-planar-halving-lines-September-25-2026/main.pdf -/
-public theorem_wanted planarLevelSwitchPowerSaving :
+public theorem_wanted planar_level_switch_power_saving :
     ∃ ε : ℝ, 0 < ε ∧ ∃ C : ℝ,
       ∀ n : ℕ, 1 ≤ n → ∀ P : Fin n → ℝ × ℝ,
         let orient (i j l : Fin n) : ℝ :=
