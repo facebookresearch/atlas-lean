@@ -18,6 +18,6 @@ The integral is the formal primitive with zero constant coefficient over $\mathb
 
 ## Sources
 
-- Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, 1st ed., Cambridge University Press, 2009, [§III.7.2, boxed product and its marked integral, pp. 201–202](https://ac.cs.princeton.edu/home/AC.pdf), with the [authors’ errata for p. 201, line −2](https://ac.cs.princeton.edu/errata/).
+- Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, 1st ed., Cambridge University Press, 2009, [§III.7.2, boxed product and its marked integral, pp. 201–202](https://ac.cs.princeton.edu/home/AC.pdf), with the [authors’ errata for p. 201, line −2](https://ac.cs.princeton.edu/errata/). The erratum corrects the name of the factor that receives the least label; the unmarked definition already identifies that factor on p. 139. The marked integral is on p. 202.
 - Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, 1st ed., Cambridge University Press, 2009, [§II.6.3, Theorem II.5 and Eq. (60), p. 139](https://ac.cs.princeton.edu/home/AC.pdf).
 - Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, 1st ed., Cambridge University Press, 2009, [Appendix A.5, p. 731 (formal derivatives and primitives)](https://ac.cs.princeton.edu/home/AC.pdf).
