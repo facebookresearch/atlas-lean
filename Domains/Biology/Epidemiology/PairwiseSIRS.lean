@@ -44,7 +44,8 @@ quotients, since `[SS]/[S]` and `[SI]/[S]` are at most `n` there.
 The source states that `Δ` is forward invariant for every waning rate `ε ≥ 0`. That holds for
 `ε = 0` (`isForwardInvariant_omega_zero`) but not for `ε > 0` (`not_isForwardInvariant_omega`):
 at the state `(1/2, 1/2, n/2, 0, 0)` of `Δ`, `n[S] - [SS] - [SI] = 0` and the equations give it
-the derivative `-εn/2` (`not_forall_mem_omega`). On the face `[SR] = 0`,
+the derivative `-εn/2`, so no solution from that state stays in `Δ` (`not_forall_mem_omega`).
+On the face `[SR] = 0`,
 `[SR]' = γ[SI] + ε[RR]`, and `[RR] = n[R] - [SR] - [IR]` can be negative in `Δ`. Adding the
 constraint `[RR] ≥ 0`, so that all six edge counts `[SS]`, `[SI]`, `[II]`, `[SR]`, `[IR]` and
 `[RR]` are nonnegative, gives the state space `stateSpace n`, which is forward invariant for

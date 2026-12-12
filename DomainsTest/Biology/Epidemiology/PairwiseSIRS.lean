@@ -129,8 +129,8 @@ example : NextGenerationMatrix.R0 (ngmF 3 1) (ngmV 1 (1 / 2) (1 / 10)) = 3 / 2 :
   norm_num
 
 open MathlibExt.Biology.Epidemiology in
-/-- For `n = 3`, `β = 1` and `γ = 1/2`, `β(n - 2) = 1 > γ`, so at zero waning the infected block
-`F - V_0` has an eigenvalue with positive real part, and `F - V_0` is not Hurwitz. -/
+/-- For `n = 3`, `β = 1` and `γ = 1/2`, `β(n - 2) = 1 > γ`, so at zero waning the matrix
+`F - V_0` has an eigenvalue with positive real part and is not Hurwitz. -/
 example : (∃ μ ∈ spectrum ℂ ((ngmF 3 1 - ngmV 1 (1 / 2) 0).map (algebraMap ℝ ℂ)), 0 < μ.re) ∧
     ¬ (ngmF 3 1 - ngmV 1 (1 / 2) 0).IsHurwitz := by
   obtain ⟨-, ⟨-, -, hH, hP⟩, -⟩ := thresholds (n := 3) (by norm_num) (β := 1) (γ := 1 / 2)

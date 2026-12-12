@@ -76,7 +76,9 @@ for all `t ≥ 0` (one-sided at `t = 0`); distances are in the sup norm. Then:
 Part 1 is the linearization in the proof of the source's Proposition 1, which takes `ε > 0`;
 the source does not prove it for `ε = 0`. Part 2 is the source's Proposition 4 with Eq. (31) and
 the instability remark after Remark 7, where the bounds are written `+ O(ε)` and `+ O(ε²)` as
-`ε → 0` and the equilibria are counted in the source's region of Lemma 2 rather than in `Ω'`. -/
+`ε → 0` and the source counts "2 equilibria in the relevant region of R⁵"; this statement reads
+that region as `Ω'`, which has the same equilibria as the source's region of Lemma 2 for
+`ε > 0`. -/
 theorem_wanted pairwiseSIRS_linearization_equilibria (n : ℕ) (hn : 2 < n) (β γ : ℝ)
     (hβ : 0 ≤ β) (hγ : 0 < γ) :
     (∀ ε : ℝ, 0 ≤ ε →
