@@ -19,3 +19,4 @@ Markets in which firms have market power: monopoly pricing and the Lerner rule, 
 - [Dynamic competition](dynamic-competition/README.md)
 - [Vertical contracting](vertical-contracting/README.md)
 - [Bibliography: imperfect competition and industrial organization, 2001–2026](bibliography-2001-2026-io.md)
+- [Oligopoly, platforms and economic networks](oligopoly-platforms-and-networks/README.md)
