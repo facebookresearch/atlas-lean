@@ -6,7 +6,7 @@ The range space $(\mathbb{R}^2, \mathcal{B})$, where $\mathcal{B}$ is the family
 
 ## Depends on
 
-- [ε-net and ε-sample of a range space](epsilon-net.md)
+- [ε-net of a range space](epsilon-net.md)
 
 ## Sources
 
