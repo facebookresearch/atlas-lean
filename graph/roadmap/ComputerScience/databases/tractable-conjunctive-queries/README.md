@@ -19,3 +19,4 @@
 - [Conjunctive queries of bounded fractional hypertree width have polynomial-delay evaluation](bounded-fhw-cqs-have-polynomial-delay-evaluation.md)
 - [Enumeration and dynamic evaluation of conjunctive queries](enumeration-and-dynamic-evaluation/README.md)
 - [Proof ingredients for the AGM bound and acyclic joins](join-processing-proof-ingredients/README.md)
+- [Marx's theorem: submodular width characterizes fixed-parameter tractable conjunctive queries](marx-submodular-width-fpt.md)

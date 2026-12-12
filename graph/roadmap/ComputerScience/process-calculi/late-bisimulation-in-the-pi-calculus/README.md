@@ -14,3 +14,5 @@ The late transition semantics of the π-calculus of Milner, Parrow and Walker, s
 - [Strong late equivalence](strong-late-equivalence.md)
 - [Strong late equivalence is a congruence](strong-late-equivalence-is-a-congruence.md)
 - [Expansion law for strong late equivalence](expansion-law-for-strong-late-equivalence.md)
+- [Palamidessi's theorem: no uniform encoding of synchronous into asynchronous π-calculus](palamidessi-synchronous-asynchronous-pi.md)
+- [Milner's theorem: faithful encoding of lazy and call-by-value λ-calculi in the π-calculus](milner-lambda-calculus-in-pi-calculus.md)

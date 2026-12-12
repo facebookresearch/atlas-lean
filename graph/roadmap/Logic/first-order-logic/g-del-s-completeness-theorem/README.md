@@ -80,3 +80,4 @@
 - [Strong completeness for arbitrary languages](provable-of-entails-general.md)
 - [Completeness for arbitrary languages](provable-of-models-general.md)
 - [Soundness and completeness for arbitrary languages](provable-iff-models-general.md)
+- [Lindström's theorem: characterization of first-order logic by compactness and Löwenheim–Skolem](lindstrom-theorem.md)
