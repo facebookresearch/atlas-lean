@@ -8,9 +8,9 @@ An adversary's output is independent of the key, so its winning probability is a
 
 ## Remarks
 
-The source's claims beyond the statement above. For an abelian group $T$, the analogous characterization of $\varepsilon$-difference-universality by the difference game: see [Difference-game characterization of bounded difference universality](difference-universal-iff-difference-game.md). When the messages can be enumerated, a maximizing pair can be found by exhaustive search independently of the key: see [An optimal deterministic collision adversary](exists-maximizing-collision-pair.md) and [An optimal deterministic difference adversary](exists-maximizing-difference-target.md).
+The source's claims beyond the statement above. For an abelian group $T$, the analogous characterization of $\varepsilon$-difference-universality by the difference game (Attack Game 7.3, Definition 7.5 and Remark 7.3, pp. 268–269): see [Difference-game characterization of bounded difference universality](difference-universal-iff-difference-game.md). When the message set is finite and has at least two messages, some fixed pair of distinct messages (with a target that some key realizes on it, for the difference game) is an optimal adversary, found by exhaustive search independently of the key (compare Exercise 7.3): see [An optimal deterministic collision adversary](exists-maximizing-collision-pair.md) and [An optimal deterministic difference adversary](exists-maximizing-difference-target.md).
 
 ## Sources
 
-- D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, version 0.6, January 2023, <https://crypto.stanford.edu/~dabo/cryptobook/BonehShoup_0_6.pdf>: Attack Game 7.1, Definition 7.2 and equation (7.1), pp. 253–254.
+- D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, version 0.6, January 2023, <https://crypto.stanford.edu/~dabo/cryptobook/BonehShoup_0_6.pdf>: Attack Game 7.1, Definition 7.2 and equation (7.1), pp. 253–254; Attack Game 7.3, Definition 7.5 and Remark 7.3, pp. 268–269; Exercise 7.3.
 - J. L. Carter and M. N. Wegman, "Universal classes of hash functions", *Journal of Computer and System Sciences* 18(2) (1979), 143–154: p. 144, "Properties of Universal Classes" (the collision bound for a class of functions).
