@@ -21,7 +21,7 @@ public import Mathlib.Topology.MetricSpace.Pseudo.Defs
 # Parabolic Harnack inequality for generalized Kimura diffusions
 
 A generalized Kimura diffusion operator on a manifold with corners takes, in adapted local
-coordinates `(x; y)` on `ℝ₊ⁿ × ℝᵐ`, the degenerate elliptic form of the source's equation (1.1),
+coordinates `(x; y)` on `ℝ₊ⁿ × ℝᵐ`, the degenerate elliptic form of the source's equation (3),
 whose basic example is the Wright–Fisher generator on the simplex. Its weights are the
 normalized transverse drift coefficients `bᵢ` on the boundary hypersurfaces `{xᵢ = 0}`, and they
 define a measure with density `x₁^(b₁ - 1) ⋯ xₙ^(bₙ - 1)`; with the principal symbol they give a
@@ -87,8 +87,22 @@ Source: Epstein and Mazzeo, arXiv:1406.1426v2, Section 3. -/
 noncomputable def gradOf {n m : ℕ} (φ : Point n m → ℝ) (z : Point n m) : Point n m :=
   (fun i => fderiv ℝ φ z (Pi.single i 1, 0), fun l => fderiv ℝ φ z (0, Pi.single l 1))
 
-/-- `g` is a weak gradient of `u` on the open set `Ω`: both are locally integrable there and `g`
-integrates by parts against every continuously differentiable test function supported in `Ω`.
+/-- `φ` is a test function for a set `Ω` of the model space: it is continuously differentiable
+and the part of its support that lies in the space is a compact subset of `Ω`.
+
+Test functions are *not* asked to vanish on the boundary faces `{wᵢ = 0}`, which the source's
+class does not either: that is what makes the weak formulation carry the natural boundary
+condition, and a function whose whole support lay in the space would vanish there with its
+derivative.
+
+Source: Epstein and Mazzeo, arXiv:1406.1426v2, Section 3, where the functions of `Q_B` are not
+required to vanish along the boundary, and Section 4, weak local solutions. -/
+def IsTestFunction {n m : ℕ} (Ω : Set (Point n m)) (φ : Point n m → ℝ) : Prop :=
+  ContDiff ℝ 1 φ ∧ IsCompact (tsupport φ ∩ space n m) ∧ tsupport φ ∩ space n m ⊆ Ω
+
+/-- `g` is a weak gradient of `u` on the relatively open subset `Ω` of the model space: both are
+integrable on every compact subset of `Ω`, and `g` integrates by parts over the space against
+every test function for `Ω`.
 
 Source: Epstein and Mazzeo, arXiv:1406.1426v2, Section 4, the local domain of the Dirichlet
 form. -/
@@ -96,8 +110,8 @@ def HasWeakGradient {n m : ℕ} (Ω : Set (Point n m)) (u : Point n m → ℝ)
     (g : Point n m → Point n m) : Prop :=
   (∀ K ⊆ Ω, IsCompact K → IntegrableOn u K ∧
       ∀ v : Point n m, IntegrableOn (fun z => pairing (g z) v) K) ∧
-    ∀ (φ : Point n m → ℝ), ContDiff ℝ 1 φ → HasCompactSupport φ → tsupport φ ⊆ Ω →
-      ∀ v : Point n m, ∫ z, u z * fderiv ℝ φ z v = -∫ z, pairing (g z) v * φ z
+    ∀ φ : Point n m → ℝ, IsTestFunction Ω φ → ∀ v : Point n m,
+      ∫ z in space n m, u z * fderiv ℝ φ z v = -∫ z in space n m, pairing (g z) v * φ z
 
 /-- The data of a generalized Kimura diffusion operator in the square-root variables, with the
 hypotheses the source's Harnack inequality makes: the weights `b` are continuously
@@ -105,7 +119,7 @@ differentiable, bounded below by a positive constant and constant outside a comp
 symbol `A` is a symmetric, uniformly elliptic quadratic form whose coefficients are constant
 outside a compact set.
 
-Source: Epstein and Mazzeo, arXiv:1406.1426v2, Section 3, equations (3.9), (3.11) and (3.12), and
+Source: Epstein and Mazzeo, arXiv:1406.1426v2, Section 3, equations (34), (35) and (36), and
 Section 4, Theorem 4.1. -/
 structure Setting (n m : ℕ) where
   /-- The weights, the normalized transverse drift coefficients of the boundary hypersurfaces. -/
@@ -118,8 +132,12 @@ structure Setting (n m : ℕ) where
   ellipticLower : ℝ
   /-- The upper ellipticity constant of the symbol. -/
   ellipticUpper : ℝ
-  /-- The weights are continuously differentiable. -/
-  b_contDiff : ∀ i, ContDiff ℝ 1 fun z => b z i
+  /-- The weights are continuously differentiable functions of the original variables `(x; y)`,
+  where `xᵢ = wᵢ²`, as the source's Harnack inequality and its Hölder corollary assume; the
+  doubling and Poincaré results need only that this gives them a logarithmic modulus of
+  continuity in `(w; y)`. -/
+  b_contDiff : ∃ b' : Point n m → Fin n → ℝ, (∀ i, ContDiff ℝ 1 fun z => b' z i) ∧
+    ∀ z i, b z i = b' (fun j => z.1 j ^ 2, z.2) i
   /-- The weights are bounded below by a positive constant. -/
   b_lower : 0 < beta ∧ ∀ z i, beta ≤ b z i
   /-- The weights are constant outside a compact set. -/
@@ -137,12 +155,13 @@ structure Setting (n m : ℕ) where
   A_const : ∃ (K : Set (Point n m)) (A₀ : Point n m → Point n m → ℝ), IsCompact K ∧
     ∀ z ∉ K, A z = A₀
 
-/-- The intrinsic ball of radius `r` about `z`, inside the model space.
+/-- The intrinsic ball of radius `r` about `z`, relatively open in the model space: it contains
+the boundary points within reach, as the source's `B^i_r` does.
 
 Source: Epstein and Mazzeo, arXiv:1406.1426v2, Section 3, `B^i_r`. -/
 def intrinsicBall {n m : ℕ} (ρ : Point n m → Point n m → ℝ) (z : Point n m) (r : ℝ) :
     Set (Point n m) :=
-  {z' ∈ openSpace n m | ρ z z' < r}
+  {z' ∈ space n m | ρ z z' < r}
 
 namespace Setting
 
@@ -151,21 +170,21 @@ variable {n m : ℕ} (S : Setting n m)
 /-- The density `2ⁿ ∏ wᵢ^(2 bᵢ - 1)` of the weighted measure in the square-root variables.
 
 Source: Epstein and Mazzeo, arXiv:1406.1426v2, Section 3, the change of variables `wᵢ = √xᵢ` of
-equation (1.3). -/
+equation (5), giving equation (32). -/
 noncomputable def density (z : Point n m) : ℝ :=
   2 ^ n * ∏ i, z.1 i ^ (2 * S.b z i - 1)
 
 /-- The measure `dμ_b` the weights define on the model space.
 
-Source: Epstein and Mazzeo, arXiv:1406.1426v2, Section 1, equation (1.3), in the square-root
-variables of Section 3. -/
+Source: Epstein and Mazzeo, arXiv:1406.1426v2, Section 1, equation (5), in the square-root
+variables of Section 3, equation (32). -/
 noncomputable def measure : Measure (Point n m) :=
   (volume.restrict (openSpace n m)).withDensity fun z => ENNReal.ofReal (S.density z)
 
 /-- The Dirichlet form `Q_B(u, v) = ∫_B ⟨A ∇u, ∇v⟩ dμ_b` over a set `B`, of two functions with
 the weak gradients `gu` and `gv`.
 
-Source: Epstein and Mazzeo, arXiv:1406.1426v2, Section 1, equation (1.6). -/
+Source: Epstein and Mazzeo, arXiv:1406.1426v2, Section 1, equation (8). -/
 noncomputable def formOn (B : Set (Point n m)) (gu gv : Point n m → Point n m) : ℝ :=
   ∫ z in B, S.A z (gu z) (gv z) ∂S.measure
 
@@ -193,8 +212,8 @@ noncomputable def mean (B : Set (Point n m)) (u : Point n m → ℝ) : ℝ :=
 square of a power of the logarithms of the degenerate coordinates, on a bounded set, and `X`
 vanishes outside a compact set.
 
-Source: Epstein and Mazzeo, arXiv:1406.1426v2, Section 1, the bound on `⟨A X, X⟩`, and Section 4,
-Theorem 4.1. -/
+Source: Epstein and Mazzeo, arXiv:1406.1426v2, Section 1, the bound on `⟨A X, X⟩`, which is
+equation (125), and Section 4, Theorem 4.1. -/
 def IsAdmissibleField (X : Point n m → Point n m) : Prop :=
   Continuous X ∧ (∃ K : Set (Point n m), IsCompact K ∧ ∀ z ∉ K, X z = 0) ∧
     ∃ (M : ℝ) (k : ℕ) (B : Set (Point n m)), Bornology.IsBounded B ∧ ∀ z ∈ openSpace n m,
@@ -214,7 +233,9 @@ from the Dirichlet form, and Section 4, Theorem 4.1. -/
 def IsWeakSolution (X : Point n m → Point n m) (c : Point n m → ℝ)
     (W : Set (ℝ × Point n m)) (u : ℝ → Point n m → ℝ) (g : ℝ → Point n m → Point n m) : Prop :=
   (∀ t, HasWeakGradient {z | (t, z) ∈ W} (u t) (g t)) ∧
-    ∀ φ : ℝ × Point n m → ℝ, ContDiff ℝ 1 φ → HasCompactSupport φ → tsupport φ ⊆ W →
+    ∀ φ : ℝ × Point n m → ℝ, ContDiff ℝ 1 φ →
+      IsCompact (tsupport φ ∩ Set.univ ×ˢ space n m) →
+      tsupport φ ∩ Set.univ ×ˢ space n m ⊆ W →
       (∀ t, Integrable (fun z => u t z * fderiv ℝ φ (t, z) (1, 0)) S.measure) ∧
       (∀ t, Integrable (fun z => S.A z (g t z) (gradOf (fun z' => φ (t, z')) z) +
         S.A z (g t z) (X z) * φ (t, z) + c z * u t z * φ (t, z)) S.measure) ∧
