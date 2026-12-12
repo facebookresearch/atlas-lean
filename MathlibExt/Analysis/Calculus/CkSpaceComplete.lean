@@ -64,12 +64,8 @@ $\|h\|_{C^k}=\|h\|_\infty+\|h'\|_\infty+\dots+\|h^{(k)}\|_\infty$ on $[0,1]$, th
 being taken within $[0,1]$. Then there is a function $g$, $k$ times continuously differentiable on
 $[0,1]$, with $\|f_n-g\|_{C^k}\to0$.
 
-Source: posed as an exercise in Richard F. Bass, *Real Analysis for Graduate Students*, version
-5.0, Exercise 18.3, p. 193, for $k\ge1$, https://bass.math.uconn.edu/. The hint on p. 449 takes
-a subsequence along which the top derivative converges uniformly and the lower derivatives
-converge at $0$, integrates down, and concludes for the full sequence by the Cauchy property. The
-direct argument here, with uniform limits of the full sequence at every order, the statement for
-every $k\ge0$, and the Lean proof are derived here. -/
+Source: proved here, for every $k\ge0$, with uniform limits of the full sequence at every order. See
+also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, Exercise 18.3, p. 193, hint p. 449. -/
 theorem exists_tendsto_normCk {k : ℕ} {f : ℕ → ℝ → ℝ} (hf : ∀ n, ContDiffOn ℝ k (f n) I)
     (hcauchy : ∀ ε > 0, ∃ N, ∀ m ≥ N, ∀ n ≥ N,
       ∑ i ∈ Finset.range (k + 1), ⨆ x : I, |iteratedDerivWithin i (f m - f n) I x| < ε) :

@@ -11,7 +11,7 @@ import MathlibExt.Analysis.Calculus.CkSpaceComplete
 
 open Set Filter Topology
 
--- The case `k = 0`, which the exercise does not cover: `|x - 1/2| + aₙ` has a corner, and the
+-- The case `k = 0`: `|x - 1/2| + aₙ` has a corner, and the
 -- differences `aₘ - aₙ` are constants, so a Cauchy sequence `aₙ` gives a `C⁰`-Cauchy sequence.
 example (a : ℕ → ℝ) (ha : CauchySeq a) :
     ∃ g : ℝ → ℝ, ContDiffOn ℝ 0 g (Icc 0 1) ∧ Tendsto (fun n ↦ ∑ i ∈ Finset.range 1,
