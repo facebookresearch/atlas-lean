@@ -49,7 +49,7 @@ namespace MathlibExt.LinearAlgebra.FiniteTraceDeterminationWanted
 
 universe u v w
 
-variable {K : Type u} [Field K] [CharZero K]
+variable {K : Type u} [Field K]
   {V : Type v} [AddCommGroup V] [Module K V] [FiniteDimensional K V]
   {W : Type w} [AddCommGroup W] [Module K W] [FiniteDimensional K W]
 
@@ -59,6 +59,7 @@ conjugate exactly when their traces agree on any `2 * r` consecutive positive
 powers. Over a general characteristic-zero field, semisimplicity is understood
 as semisimplicity of the induced `K[X]`-module, as in Mathlib. -/
 public theorem_wanted trace_powers_iff_linear_conjugate
+    [CharZero K]
     (A : Module.End K V) (B : Module.End K W) (r start : ℕ)
     (hV : Module.finrank K V ≤ r) (hW : Module.finrank K W ≤ r)
     (hA : IsUnit A) (hB : IsUnit B)

@@ -11,6 +11,7 @@ import MathlibExt.LinearAlgebra.FiniteTraceDetermination
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.LinearAlgebra.Trace
+import Mathlib.Data.ZMod.Basic
 
 open MathlibExt.LinearAlgebra.FiniteTraceDeterminationWanted
 
@@ -68,3 +69,25 @@ example : (1 : Module.End ℚ (Fin 0 → ℚ)).charpoly =
   · exact isUnit_one
   · intro k hk hkr
     omega
+
+-- Characteristic-two negative probe for
+-- `MathlibExt.LinearAlgebra.FiniteTraceDeterminationWanted.trace_powers_iff_linear_conjugate`:
+-- without `CharZero` the conjugacy equivalence fails. Over `ZMod 2` the identity
+-- endomorphisms of `Fin 0 → ZMod 2` and `Fin 2 → ZMod 2` are invertible and
+-- semisimple with equal traces on every positive power (`0` and `2 = 0`), so the
+-- trace side holds for any offset; but the two spaces are not linearly equivalent,
+-- so the conjugacy side is false. This is why the statement needs `[CharZero K]`.
+example (start : ℕ) :
+    (∀ k : ℕ, 1 ≤ k → k ≤ 2 * 2 →
+        LinearMap.trace (ZMod 2) (Fin 0 → ZMod 2)
+            ((1 : Module.End (ZMod 2) (Fin 0 → ZMod 2)) ^ (start + k)) =
+          LinearMap.trace (ZMod 2) (Fin 2 → ZMod 2)
+            ((1 : Module.End (ZMod 2) (Fin 2 → ZMod 2)) ^ (start + k))) ∧
+      ¬ Nonempty ((Fin 0 → ZMod 2) ≃ₗ[ZMod 2] (Fin 2 → ZMod 2)) := by
+  refine ⟨fun k _ _ => ?_, ?_⟩
+  · simp only [one_pow, LinearMap.trace_one, Module.finrank_fintype_fun_eq_card,
+      Fintype.card_fin]
+    decide
+  · rintro ⟨e⟩
+    have h := e.finrank_eq
+    simp [Module.finrank_fintype_fun_eq_card] at h
