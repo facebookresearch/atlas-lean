@@ -79,10 +79,6 @@ def_wanted dg_induction_composition (k : Type u) [Field k] (A B C : DGCat k)
     (R : RestrictionCompositionModel f g Tf Tg Tfg Rf Rg Rfg) :
   InductionCompositionModel Lf Lg Lfg R
 
-/-- Projective module biproducts have all four native structural maps and block actions fixed. -/
-def_wanted dg_module_biproduct (k : Type u) [Field k] (C : DGCat k)
-    (M N : DGDerivedModules k C) : CofibrantBiproductModel M N
-
 /-- The actual left dual map is representable Hom precomposition. -/
 def_wanted dg_module_dual_map (k : Type u) [Field k] (C : DGCat k)
     (M N : DGDerivedModules k (enveloping C C)) (f : M.obj ⟶ N.obj)
