@@ -84,6 +84,40 @@ theorem uprob_or_le (P Q : (V → α) → Prop) [DecidablePred P] [DecidablePred
   gcongr
   exact_mod_cast card_union_le _ _
 
+theorem uprob_congr {P Q : (V → α) → Prop} [DecidablePred P] [DecidablePred Q]
+    (h : ∀ x, P x ↔ Q x) : uprob P = uprob Q :=
+  le_antisymm (uprob_mono fun x => (h x).1) (uprob_mono fun x => (h x).2)
+
+theorem uprob_not (P : (V → α) → Prop) [DecidablePred P] [Nonempty α] :
+    uprob (fun x => ¬P x) = 1 - uprob P := by
+  classical
+  have hc : (0 : ℝ) < Fintype.card (V → α) := by exact_mod_cast Fintype.card_pos
+  unfold uprob
+  rw [eq_sub_iff_add_eq, ← add_div, div_eq_one_iff_eq hc.ne']
+  rw [filter_not, card_sdiff_of_subset (filter_subset _ _), card_univ]
+  have := card_le_univ (univ.filter P)
+  push_cast [this]
+  ring
+
+theorem uexp_add (f g : (V → α) → ℝ) : uexp (fun x => f x + g x) = uexp f + uexp g := by
+  simp [uexp, sum_add_distrib, add_div]
+
+theorem uexp_sub (f g : (V → α) → ℝ) : uexp (fun x => f x - g x) = uexp f - uexp g := by
+  simp [uexp, sum_sub_distrib, sub_div]
+
+theorem uexp_const_mul (a : ℝ) (f : (V → α) → ℝ) : uexp (fun x => a * f x) = a * uexp f := by
+  simp [uexp, ← mul_sum, mul_div_assoc]
+
+theorem uexp_sum {ι : Type*} (s : Finset ι) (f : ι → (V → α) → ℝ) :
+    uexp (fun x => ∑ i ∈ s, f i x) = ∑ i ∈ s, uexp (f i) := by
+  simp only [uexp]
+  rw [sum_comm, sum_div]
+
+theorem uexp_mono {f g : (V → α) → ℝ} (h : ∀ x, f x ≤ g x) : uexp f ≤ uexp g := by
+  unfold uexp
+  gcongr with x
+  exact h x
+
 theorem card_fun_pos [Nonempty α] : (0 : ℝ) < Fintype.card (V → α) := by
   exact_mod_cast Fintype.card_pos
 
