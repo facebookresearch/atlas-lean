@@ -64,7 +64,8 @@ example : Ideal.comap (rename (R := ℝ) (![7, 13] : Fin 2 → Fin 14)).toRingHo
   intro heq
   have h : X (1 : Fin 2) ∈ Ideal.comap (rename (R := ℝ) (![7, 13] : Fin 2 → Fin 14)).toRingHom
       (Ideal.span (Set.range unitRates)) := by
-    change rename (![7, 13] : Fin 2 → Fin 14) (X 1 : MvPolynomial (Fin 2) ℝ) ∈ _
+    change rename (![7, 13] : Fin 2 → Fin 14) (X 1 : MvPolynomial (Fin 2) ℝ) ∈
+      Ideal.span (Set.range unitRates)
     rw [rename_X]
     exact input_mem_unitIdeal
   rw [heq] at h
