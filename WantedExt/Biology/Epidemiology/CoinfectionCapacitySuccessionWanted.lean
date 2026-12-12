@@ -79,9 +79,8 @@ noncomputable def Params.sigma (p : Params) (i : Fin 3) : ℝ :=
 /-- Nondegeneracy determinant `Δα = η₁ α₂ - η₂ α₁`. -/
 noncomputable def Params.deltaAlpha (p : Params) : ℝ := p.η₁ * p.α₂ - p.η₂ * p.α₁
 
-/-- Positive growth, transmission, removal and superinfection rates; nonnegative direct
-coinfection rates; ordered critical densities `σ₁ < σ₂ < σ₃`; and `Δα ≠ 0`, the standing
-assumptions of the source. -/
+/-- The standing assumptions of the source: `0 < r`; `0 < αᵢ` and `0 < μᵢ`;
+`0 ≤ γ₁, γ₂`; `0 < η₁, η₂`; `σ₁ < σ₂ < σ₃`; and `Δα ≠ 0`. -/
 def Params.Admissible (p : Params) : Prop :=
   0 < p.r ∧ (∀ i, 0 < p.transmission i) ∧ (∀ i, 0 < p.removal i) ∧
     0 ≤ p.γ₁ ∧ 0 ≤ p.γ₂ ∧ 0 < p.η₁ ∧ 0 < p.η₂ ∧
@@ -167,7 +166,9 @@ def G000 (K : ℝ) : State := ![K, 0, 0, 0]
 noncomputable def Params.G100 (p : Params) (K : ℝ) : State :=
   ![p.sigma 0, p.r / p.α₁ * (1 - p.sigma 0 / K), 0, 0]
 
-/-- The strain-1/coinfection equilibrium `G₁₀₁`, Eq. (32). -/
+/-- The strain-1/coinfection equilibrium
+`G₁₀₁ = (σ₁ K / K₁, (μ₃ / η₁)(1 - K / K₂), 0, (μ₁ / η₁)(K / K₁ - 1))`,
+Eq. (32). -/
 noncomputable def Params.G101 (p : Params) (K : ℝ) : State :=
   ![p.sigma 0 * K / p.K1,
     p.μ₃ / p.η₁ * (1 - K / p.K2),
@@ -185,11 +186,14 @@ noncomputable def Params.G001 (p : Params) (K : ℝ) : State :=
 * in each primary single-infected-class reduction (`i = 0, 1`), the reproduction number
   `K / σᵢ` is the threshold: below one the disease-free state is the unique nonnegative Hurwitz
   equilibrium, and above one the displayed endemic state is;
-* if `0 < η₁* < max 1 η₂*`, the source identifies stable members of two equilibrium branches; it
-  does not exclude additional stable equilibria;
+* if `0 < η₁* < max 1 η₂*`, the source identifies stable members of two equilibrium branches;
+  this statement does not exclude additional stable equilibria (the source's Theorem 1 claims
+  uniqueness, but by its Proposition 5 the strain-2-only equilibrium `G₀₁₀` is also stable when
+  `γ₁ > A₃`);
 * for `η₁* < 1`, `G₀₀₀` is stable below `σ₁` and `G₁₀₀` above it, and they coincide at `σ₁`;
-* for `1 < η₁* < η₂*`, `G₁₀₀`, `G₁₀₁`, and `G₀₀₁` are stable on the successive open intervals
-  cut out by `σ₁`, `K₁`, and `K₂`, with the displayed equilibria coinciding at each threshold.
+* for `1 < η₁* < η₂*`, `σ₁ < K₁ < K₂`, and `G₀₀₀`, `G₁₀₀`, `G₁₀₁`, and `G₀₀₁` are stable on
+  the successive open intervals cut out by `σ₁`, `K₁`, and `K₂`, with the displayed equilibria
+  coinciding at each threshold.
 
 Source: Andersson et al. (2021), Proposition 1 and Corollaries 3 and 6. -/
 theorem_wanted equilibrium_succession (p : Params) (hp : p.Admissible) :
