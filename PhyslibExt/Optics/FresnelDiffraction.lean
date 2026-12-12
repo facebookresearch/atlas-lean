@@ -69,8 +69,7 @@ Eq. (3.68). -/
 lemma norm_integrand (k z : Positive) (x : Plane) (ε : ℝ) (ξ : Plane) :
     ‖integrand k z x ε ξ‖ = Real.exp (-ε * ‖ξ‖ ^ 2) := by
   rw [integrand, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos (Real.exp_pos _),
-    Complex.norm_exp]
-  simp
+    Complex.norm_exp_ofReal_mul_I, mul_one]
 
 /-- For positive `k, z, ε`, any planar observation point `x` and every measurable aperture `A`,
 the Gaussian-damped Fresnel integrand is absolutely integrable on `A` for planar area measure.
@@ -85,7 +84,7 @@ lemma integrableOn_integrand (A : Aperture) (k z : Positive) (x : Plane) {ε : �
   simp only [norm_integrand]
   have hg := (GaussianFourier.integrable_cexp_neg_mul_sq_norm_add
     (b := (ε : ℂ)) (show 0 < (ε : ℂ).re from hε) 0 (0 : Plane)).norm
-  simpa [Complex.norm_exp, Complex.mul_re] using hg
+  simpa [Complex.norm_exp, ← Complex.ofReal_pow, Complex.mul_re] using hg
 
 /-- With time dependence `exp(-iωt)`, positive wavenumber `k` (wavelength `2π/k`) and `z > 0`,
 the scalar field behind a measurable transmitting aperture `A` at planar position `x` is
@@ -160,5 +159,13 @@ lemma planeWaveField_of_measure_lt_top (A : Aperture) (k z : Positive) (x : Plan
   · exact integrableOn_const hA.ne
   · exact .of_forall fun ξ => (show Continuous (fun ε => integrand k z x ε ξ) by
       unfold integrand; fun_prop).continuousAt.continuousWithinAt
+
+/-- For a bounded measurable aperture `A`, positive `k, z` and any planar observation point `x`,
+the plane-wave field exists and equals the Fresnel integral with the Gaussian factor removed.
+
+Sources: Derived here from the finite-area limit and finiteness of area on bounded planar sets. -/
+lemma planeWaveField_of_isBounded (A : Aperture) (k z : Positive) (x : Plane)
+    (hA : Bornology.IsBounded A.val) : planeWaveField A k z x = some (gaussianField A k z x 0) :=
+  planeWaveField_of_measure_lt_top A k z x hA.measure_lt_top
 
 end PhyslibExt.Optics.Fresnel

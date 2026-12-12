@@ -39,7 +39,7 @@ example (k z : Positive) (x : Plane) (r : ℝ) :
     let disk := Metric.ball (0 : Plane) r
     planeWaveField ⟨disk, measurableSet_ball⟩ k z x =
       some (gaussianField ⟨disk, measurableSet_ball⟩ k z x 0) :=
-  planeWaveField_of_measure_lt_top _ _ _ _ Metric.isBounded_ball.measure_lt_top
+  planeWaveField_of_isBounded _ _ _ _ Metric.isBounded_ball
 
 example (k z : Positive) (x : Plane) :
     ¬ IntegrableOn (integrand k z x 0) Set.univ := by
