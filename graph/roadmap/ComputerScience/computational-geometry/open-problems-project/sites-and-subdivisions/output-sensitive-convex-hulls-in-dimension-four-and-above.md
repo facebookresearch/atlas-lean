@@ -2,7 +2,7 @@
 
 For each fixed dimension $d \ge 4$, what is the least worst-case running time, as a function of $n$ and $f$, of an algorithm that computes the convex hull of a set of $n$ points of $\mathbb{R}^d$, where $f$ is the number of facets of the hull, its [output size](output-size-of-a-convex-hull-computation.md)?
 
-The output size counts facets, not hull vertices, and, like the source, the question fixes no model of computation. The dimension starts at four because in dimensions two and three time $O(n \log f)$ is achieved, and in the plane this is worst-case optimal in the algebraic computation tree model. In dimension four, time $O((n + f) \log^2 f)$ is achieved (Chan, Snoeyink and Yap), against a lower bound of $\Omega(n \log f + f)$; for $d > 4$ the known upper bounds, among them [Chan's](chan-s-output-sensitive-hull-algorithm-in-fixed-dimension.md), remain far from that lower bound.
+The output size counts facets, not hull vertices, and, like the source, the question fixes no model of computation. The dimension starts at four because in dimensions two and three time $O(n \log f)$ is achieved, and in the plane this is worst-case optimal in the algebraic computation tree model. Against a lower bound of $\Omega(n \log f + f)$, time $O((n + f) \log^{d-2} f)$ is achieved in dimensions four and five, computing a triangulation of the boundary of the hull (Chan, Snoeyink and Yap for $d = 4$; Amato and Ramos for $d = 4, 5$; Seidel, Section 26.4), and in every fixed dimension the known upper bounds include [Chan's](chan-s-output-sensitive-hull-algorithm-in-fixed-dimension.md).
 
 ## Depends on
 
