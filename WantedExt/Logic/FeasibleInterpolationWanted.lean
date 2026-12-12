@@ -50,12 +50,12 @@ open Cslib.Complexity
 open Cslib.Logic.LegacyPL
 open MetaMathlibExt
 
-/-- **Split-formula data.** A pair of propositional formulas `A₀` and `A₁` over
-atoms `WithBot ℕ` (natural-number variables together with the constant `⊥` read as
-false), together with finite sets `X` and `Y` of variables meant as private to `A₀`
-and `A₁` and a finite set `Z` of variables meant as shared, the number `m` of shared
-variables and an enumeration of `Z` by `Fin m` inputs; `IsSplit` states the
-constraints. -/
+-- **Split-formula data.** A pair of propositional formulas `A₀` and `A₁` over
+-- atoms `WithBot ℕ` (natural-number variables together with the constant `⊥` read as
+-- false), together with finite sets `X` and `Y` of variables meant as private to `A₀`
+-- and `A₁` and a finite set `Z` of variables meant as shared, the number `m` of shared
+-- variables and an enumeration of `Z` by `Fin m` inputs; `IsSplit` states the
+-- constraints.
 structure SplitData where
   /-- The left formula `A₀(x, z)`. -/
   A₀ : Proposition (WithBot ℕ)
@@ -72,28 +72,28 @@ structure SplitData where
   /-- The enumeration of the shared variables by circuit inputs. -/
   enum : Fin m ≃ ↥Z
 
-/-- **The shared-variable atom of an input.** The atom of the shared variable
-enumerated by the circuit input `i`. -/
+-- **The shared-variable atom of an input.** The atom of the shared variable
+-- enumerated by the circuit input `i`.
 def SplitData.zvar (D : SplitData) (i : Fin D.m) : WithBot ℕ :=
   ((D.enum i).val : WithBot ℕ)
 
-/-- **Split formulas.** Split-formula data is split when its variable sets `X`, `Y`
-and `Z` are pairwise disjoint, every atom of `A₀` is `⊥` or a variable of `X ∪ Z`,
-and every atom of `A₁` is `⊥` or a variable of `Y ∪ Z`. -/
+-- **Split formulas.** Split-formula data is split when its variable sets `X`, `Y`
+-- and `Z` are pairwise disjoint, every atom of `A₀` is `⊥` or a variable of `X ∪ Z`,
+-- and every atom of `A₁` is `⊥` or a variable of `Y ∪ Z`.
 def IsSplit (D : SplitData) : Prop :=
   Disjoint D.X D.Y ∧ Disjoint D.X D.Z ∧ Disjoint D.Y D.Z ∧
   (∀ a ∈ D.A₀.atoms, a = ⊥ ∨ ∃ n : ℕ, (n : WithBot ℕ) = a ∧ (n ∈ D.X ∨ n ∈ D.Z)) ∧
   (∀ a ∈ D.A₁.atoms, a = ⊥ ∨ ∃ n : ℕ, (n : WithBot ℕ) = a ∧ (n ∈ D.Y ∨ n ∈ D.Z))
 
-/-- **Interpolation functions.** For split-formula data with formulas `A₀` and `A₁`,
-a Boolean function `f` of an assignment `α` to the shared variables is an
-interpolation function when `f α = false` only if `A₀` is unsatisfiable under `α`
-(every valuation extending `α` with `⊥` false makes `A₀` false) and `f α = true`
-only if `A₁` is unsatisfiable under `α`.
-
-Source: M. L. Bonet, T. Pitassi and R. Raz, "On interpolation and automatization
-for Frege systems", SIAM Journal on Computing 29(6) (2000) 1939–1967,
-doi:10.1137/S0097539798353230, Section 1, pp. 1939–1940. -/
+-- **Interpolation functions.** For split-formula data with formulas `A₀` and `A₁`,
+-- a Boolean function `f` of an assignment `α` to the shared variables is an
+-- interpolation function when `f α = false` only if `A₀` is unsatisfiable under `α`
+-- (every valuation extending `α` with `⊥` false makes `A₀` false) and `f α = true`
+-- only if `A₁` is unsatisfiable under `α`.
+--
+-- Source: M. L. Bonet, T. Pitassi and R. Raz, "On interpolation and automatization
+-- for Frege systems", SIAM Journal on Computing 29(6) (2000) 1939–1967,
+-- doi:10.1137/S0097539798353230, Section 1, pp. 1939–1940.
 def IsInterpolationFunction (D : SplitData) (f : (Fin D.m → Bool) → Bool) : Prop :=
   (∀ α : Fin D.m → Bool, f α = false →
     ∀ v : WithBot ℕ → Bool, v ⊥ = false → (∀ i, v (D.zvar i) = α i) →
