@@ -583,4 +583,55 @@ public lemma height_multiplicative (p : ℕ) [Fact p.Prime] [CharP R p] :
   apply height_eq_of_order_eq_pow _ hp.one_lt
   rw [nSeries_multiplicative_char, PowerSeries.order_X_pow, pow_one]
 
+
+/-- Height is infinite for the zero `p`-series; finite height `n ≥ 1` means that
+its least nonzero exponent is `p ^ n`. -/
+@[expose] public def HasHeight {k : Type*} [CommRing k] (F : FormalGroup k) (p : ℕ) (h : ℕ∞) :
+    Prop :=
+  (h = ⊤ ∧ nSeries F p = 0) ∨
+    ∃ n : ℕ, 1 ≤ n ∧ h = (n : ℕ∞) ∧
+      PowerSeries.order (nSeries F p) = ((p ^ n : ℕ) : ℕ∞)
+
+private lemma hasHeight_iff_of_order_eq {k : Type*} [CommRing k] {F G : FormalGroup k} {p : ℕ}
+    (ho : PowerSeries.order (nSeries F p) = PowerSeries.order (nSeries G p)) (h : ℕ∞) :
+    HasHeight F p h ↔ HasHeight G p h := by
+  have hz : nSeries F p = 0 ↔ nSeries G p = 0 := by
+    rw [← PowerSeries.order_eq_top, ← PowerSeries.order_eq_top, ho]
+  unfold HasHeight
+  rw [hz, ho]
+
+/-- A one-dimensional commutative formal group law over a field of positive
+characteristic `p` has a unique height. If its `p`-series is nonzero, its first
+nonzero term has degree `p ^ h` for a positive integer `h`; the zero series has
+infinite height. A formal change of coordinate preserves the first exponent
+and hence the height. Here `nSeries F p` is the formal sum of `p` copies of `T`,
+and `PowerSeries.order` is its least nonzero exponent, or infinity for zero.
+
+Sources: N. P. Strickland, *Formal Schemes and Formal Groups*, §7.1, “Heights”,
+https://arxiv.org/abs/math/0011121; D. C. Ravenel, *Complex Cobordism and Stable
+Homotopy Groups of Spheres*, Appendix 2, §§2–3,
+https://www.sas.rochester.edu/mth/sites/doug-ravenel/mybooks/ravenel.pdf. -/
+public theorem existsUnique_height
+    (k : Type*) [Field k] (p : ℕ) (hp : 0 < p) [CharP k p]
+    (F : FormalGroup k) [F.IsComm] :
+    (∃! h : ℕ∞, HasHeight F p h) ∧
+      ∀ (G : FormalGroup k) [G.IsComm] (_ : FormalGroup.LawIso F G),
+        PowerSeries.order (nSeries F p) = PowerSeries.order (nSeries G p) ∧
+          ∀ h : ℕ∞, HasHeight F p h ↔ HasHeight G p h := by
+  have hprime : p.Prime := CharP.char_prime_of_ne_zero k hp.ne'
+  have : Fact p.Prime := ⟨hprime⟩
+  refine ⟨?_, fun G _ u => ⟨u.nSeries_order_eq p, hasHeight_iff_of_order_eq (u.nSeries_order_eq p)⟩⟩
+  by_cases hz : nSeries F p = 0
+  · refine ⟨⊤, Or.inl ⟨rfl, hz⟩, fun h hh => ?_⟩
+    rcases hh with ⟨rfl, _⟩ | ⟨n, -, -, ho⟩
+    · rfl
+    · rw [hz, PowerSeries.order_zero] at ho
+      exact absurd ho.symm (ENat.natCast_ne_top _)
+  · obtain ⟨n, hn, -, ho⟩ := (F.height_spec p).2.1 hz
+    refine ⟨n, Or.inr ⟨n, hn, rfl, ho⟩, fun h hh => ?_⟩
+    rcases hh with ⟨-, h0⟩ | ⟨m, -, rfl, hm⟩
+    · exact absurd h0 hz
+    · rw [ho, Nat.cast_inj] at hm
+      rw [Nat.pow_right_injective hprime.two_le hm]
+
 end FormalGroup

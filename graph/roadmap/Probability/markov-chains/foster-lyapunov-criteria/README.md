@@ -1,0 +1,27 @@
+# Foster–Lyapunov criteria
+
+Drift conditions on a function of the state that prove recurrence and positive recurrence of a Markov chain on a countable state space.
+
+- [Foster's recurrence criterion](foster-s-recurrence-criterion.md)
+- [Stopped-cost comparison for Markov-chain drift](stopped-cost-comparison-for-markov-chain-drift.md)
+- [Positive recurrence and invariant laws for countable chains](positive-recurrence-and-invariant-laws-for-countable-chains.md)
+- [Foster's drift criterion for positive recurrence](foster-drift-criterion-for-positive-recurrence.md)
+- [Drift and hitting bounds for iterated random maps](drift-and-hitting-bounds-for-iterated-random-map/README.md)
+- [Return Paths](return-paths.md)
+- [Is Recurrent](is-recurrent.md)
+- [Step Mean](step-mean.md)
+- [Maximum principle under a Foster–Lyapunov drift condition](le-zero-of-le-average-of-drift.md)
+- [Geometric ergodicity of irreducible chains](geometric-ergodicity-of-irreducible-chains/README.md)
+- [Quantitative MCMC convergence and coupling theory](quantitative-mcmc-and-couplings/README.md)
+- [First-step recursion outside a set](hitting-survival.md)
+- [Tail sum of the recursion outside a set](expected-hitting-time.md)
+- [The recursion at time zero](hitting-survival-zero-of-not-mem.md)
+- [The recursion step](hitting-survival-succ-of-not-mem.md)
+- [The recursion vanishes on the set](hitting-survival-of-mem.md)
+- [The recursion is nonnegative for a nonnegative matrix](hitting-survival-nonneg.md)
+- [The recursion is at most one for a stochastic matrix](hitting-survival-le-one.md)
+- [The tail sum vanishes on the set](expected-hitting-time-of-mem.md)
+- [First-step equation of the partial sums](sum-range-succ-hitting-survival.md)
+- [Partial sums under a drift condition](sum-range-hitting-survival-le-of-drift.md)
+- [Additive drift theorem](expected-hitting-time-le-of-drift.md)
+- [Finiteness of the tail sum under drift](expected-hitting-time-lt-top-of-drift.md)
