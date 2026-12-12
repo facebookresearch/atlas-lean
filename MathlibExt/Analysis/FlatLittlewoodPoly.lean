@@ -6,6 +6,36 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
+/-
+Portions of this file are adapted from:
+
+`LeanEval/Analysis/FlatLittlewoodPoly.lean` (leanprover/lean-eval, commit
+38361be884302c7edce1908c4aef8296eb2cb27e), module `LeanEval.Analysis.FlatLittlewoodPoly`, problem
+`annals_flat_littlewood_poly` (manifest `manifests/problems/annals_flat_littlewood_poly.toml`,
+rev 1, submitters Katerina Hristova, Kevin Buzzard, Bhavik Mehta, status active), whose statement
+is taken from https://github.com/ImperialCollegeLondon/AnnalsChallenge (v1.0.0, e32eb14),
+`AnnalsChallenge/AnnalsOfMathematics/2020-192-3-FlatLittlewoodPoly.lean`. Source: P. Balister,
+B. Bollobás, R. Morris, J. Sahasrabudhe, and M. Tiba, `Flat Littlewood polynomials exist`, Annals
+of Math, 192 (3) 2020.
+
+Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file except
+in compliance with the License. You may obtain a copy of the License at
+
+    https://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software distributed under the License
+is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express
+or implied. See the License for the specific language governing permissions and limitations under
+the License. lean-eval ships no `NOTICE` file.
+
+Attribution and modification notice (Apache License 2.0, Section 4): the adapted portions are
+`IsLittlewoodPolynomial` and the statement and docstring of `theorem_1_1`. ATLAS converted the
+`@[eval_problem]` theorem into a Batteries `theorem_wanted`, replaced `EvalTools.Markers` with
+`Batteries.Util.ProofWanted`, inlined any `LeanEval` helper modules and placed the declarations in
+the `MathlibExt.Analysis.FlatLittlewoodPolyWanted` namespace, recording the theorem as a wanted
+statement. ATLAS subsequently moved the declarations to this module and supplied the proof.
+Mathematical statements are unchanged.
+-/
 module
 
 public import Mathlib.Algebra.Polynomial.Degree.Defs
