@@ -45,11 +45,25 @@ theorem oneMinusP0_red (t : ℝ) :
   rw [lam_mul_oneMinusP0_eq]
   norm_num [lamP, muP]
 
-/-- Two triples with the same `(λ', μ')`: `(2, 1/2, 1/2)` and `(1, -... )` — here a second
-triple `(4, 5/2, 1/4)` has `λ' = 1`, `μ' = -1/2` too, so `λ p₁₁` agrees. -/
+/-- Two triples with the same `(λ', μ') = (1, -1/2)`: `(2, 1/2, 1/2)` and `(4, 5/2, 1/4)`
+give the same `λ p₁₁`. -/
 theorem p11_invariant (t : ℝ) :
     2 * p11 2 (1 / 2) (1 / 2) t = 4 * p11 4 (5 / 2) (1 / 4) t := by
   rw [lam_mul_p11_eq, lam_mul_p11_eq]
   norm_num [lamP, muP]
+
+/-- The conditioned stem density agrees for those two triples. -/
+theorem condStem_invariant (t0 : ℝ) (ts : List ℝ) :
+    condStemDensity 2 (1 / 2) (1 / 2) t0 ts = condStemDensity 4 (5 / 2) (1 / 4) t0 ts := by
+  refine condStemDensity_eq_of_reparam (by norm_num) (by norm_num) ?_ ?_ t0 ts
+  · norm_num [lamP]
+  · norm_num [muP]
+
+/-- With `μ/λ = 1/4 < 1 − ρ = 1/2`, no equivalent complete-sampling model exists. -/
+theorem no_completeSampling :
+    ¬ (∃ lhat mhat : ℝ, 0 < lhat ∧ 0 ≤ mhat ∧
+        lamP 1 lhat = lamP (1 / 2) 2 ∧ muP lhat mhat 1 = muP 2 (1 / 2) (1 / 2)) := by
+  rw [exists_completeSampling_iff (by norm_num) (by norm_num) (by norm_num) (by norm_num)]
+  norm_num
 
 end DomainsTest.Biology.Phylogenetics.BirthDeathTwoParameterReduction
