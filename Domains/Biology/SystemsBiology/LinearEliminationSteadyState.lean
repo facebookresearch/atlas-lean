@@ -123,7 +123,11 @@ private theorem label_pos (B : Component C V) {y : C → ℝ} (hy : ∀ c, 0 < y
     (MvPolynomial.mem_support_iff.mp hm).symm) (prod_pos fun c _ => pow_pos (hy c) _))
     (MvPolynomial.support_nonempty.mpr h)
 
-private theorem rate_valid (B : Component C V) {y : C → ℝ} (hy : ∀ c, 0 < y c) :
+/-- For a finite component at strictly positive values of the core variables, its generator has
+nonnegative off-diagonal entries and zero row sums.
+
+Sources: Feliu and Wiuf (2012), §8, Lemma 8.3 and the augmented Laplacian of Proposition 8.10. -/
+theorem rate_valid (B : Component C V) {y : C → ℝ} (hy : ∀ c, 0 < y c) :
     ProbabilityTheory.IsRateMatrix (B.generator y) := by
   refine ⟨fun {i j} hij => ?_, fun i => ?_⟩
   · simpa [generator, rateMatrix, hij] using B.label_nonneg hy i j
@@ -173,7 +177,6 @@ private theorem root_facts (B : Component C V) (h : B.HasRootedTree) {y : C → 
       | zero =>
         change i = B.root at hi
         rw [hi]
-        exact .refl
       | succ n ih =>
         by_cases hr : i = B.root
         · subst i; exact Relation.ReflTransGen.refl
@@ -206,7 +209,8 @@ theorem elimination (B : Component C V) (ht : B.HasRootedTree) {y : C → ℝ}
   have hs : 0 < ∑ j, w j := lt_of_lt_of_le hwr
     (single_le_sum (fun j _ => B.tree_nonneg hy j) (mem_univ B.root))
   have unique (u : V → ℝ) (hu : u ᵥ* B.generator y = 0) : ∃ a : ℝ, u = a • w := by
-    refine ⟨u B.root / w B.root, (B.rate_valid hy).stationary_ext_of_reachable_root B.root hp hu ?_ ?_⟩
+    refine ⟨u B.root / w B.root,
+      (B.rate_valid hy).stationary_ext_of_reachable_root B.root hp hu ?_ ?_⟩
     · rw [smul_vecMul, hw, smul_zero]
     · simp [Pi.smul_apply, smul_eq_mul, hwr.ne']
   cases hm : B.cutTotal with
@@ -258,7 +262,7 @@ theorem connectedComponentElimination {C I E : Type*} {V : I → Type*}
     [∀ b, Fintype (V b)] [∀ b, DecidableEq (V b)]
     (B : ∀ b, Component C (V b)) (ht : ∀ b, (B b).HasRootedTree)
     (P : E → MvPolynomial (C ⊕ Sigma V) ℝ) :
-    ∃ reduced : E → MvPolynomial C ℝ, ∀ (y : C → ℝ) (u : Sigma V → ℝ), (∀ c, 0 < y c) →
+    ∃ reduced : E → MvPolynomial C ℝ, ∀ (y : C → ℝ) (u : Sigma V → ℝ) (_hy : ∀ c, 0 < y c),
       ((∀ s, 0 ≤ u s) ∧ (∀ b, (B b).Balanced y (fun j => u ⟨b,j⟩)) ∧
         (∀ e, eval (Sum.elim y u) (P e) = 0)) ↔
       ((∀ e, eval y (reduced e) = 0) ∧

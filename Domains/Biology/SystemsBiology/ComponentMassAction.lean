@@ -117,7 +117,7 @@ theorem massAction_eq_generator [Fintype C] [Fintype V] [Fintype R] (T : R → T
     simp only [W, component, eval_sum]
     apply sum_congr rfl
     intro r _
-    split_ifs <;> simp [eval_monomial, q, Finsupp.prod_fintype]
+    by_cases h : (T r).src = i ∧ (T r).dst = j <;> simp [h, eval_monomial, q]
   have hin : (∑ i, u i * W i j) = ∑ r, if (T r).dst = j then u (T r).src * q r else 0 := by
     simp_rw [hW, Finset.mul_sum]
     rw [sum_comm]
@@ -135,11 +135,109 @@ theorem massAction_eq_generator [Fintype C] [Fintype V] [Fintype R] (T : R → T
   apply sum_congr rfl
   intro r _
   have hprod : (∏ i : V, u i ^ (if i = (T r).src then 1 else 0 : ℕ)) = u (T r).src := by
-    simp [apply_ite (fun n : ℕ => _ ^ n)]
+    simpa only [eq_comm, mem_univ, if_true] using Finset.prod_pow_boole univ u (T r).src
   simp only [network, Sum.elim_inr, Fintype.prod_sum_type, Sum.elim_inl, hprod]
   by_cases hs : (T r).src = j <;> by_cases hd : (T r).dst = j <;>
     simp [hs, hd, eq_comm, q] <;> ring
 
+/-- In a finite reaction block, impose the mass-action equations for the real species, not for
+the auxiliary vertex. A cut fixes its nonnegative total, while in an open component the root
+has activity one and is not a species. The other coordinates are unconstrained in sign here.
+
+Sources: Feliu and Wiuf (2012), §§8–9, Propositions 8.9, 8.11 and Theorem 9.1. -/
+def Steady [Fintype C] [Fintype V] [Fintype R] (T : R → Transfer C V)
+    (r₀ : V) (total : Option NNReal) (y : C → ℝ) (u : V → ℝ) : Prop :=
+  (∀ j, (total.isSome = true ∨ j ≠ r₀) →
+    (network T).massActionField (fun r => (T r).rate) (Sum.elim y u) (.inr j) = 0) ∧
+    match total with | some t => ∑ j, u j = t | none => u r₀ = 1
+
+private theorem steady_iff [Fintype C] [Fintype V] [Fintype R] (T : R → Transfer C V)
+    (r₀ : V) (total : Option NNReal) (y : C → ℝ) (u : V → ℝ) (hy : ∀ c, 0 < y c) :
+    Steady T r₀ total y u ↔ (component T r₀ total).Balanced y u := by
+  let B := component T r₀ total
+  have hs : ∑ j, (u ᵥ* B.generator y) j = 0 := by
+    simp only [vecMul, dotProduct]
+    rw [Finset.sum_comm]
+    simp only [← Finset.mul_sum, (B.rate_valid hy).sum_row, mul_zero, sum_const_zero]
+  unfold Steady Component.Balanced
+  simp only [massAction_eq_generator (r₀ := r₀) (total := total)]
+  refine and_congr_left fun _ => ⟨?_, ?_⟩
+  · intro h
+    funext j
+    by_cases hj : j = r₀
+    · subst j
+      rw [← add_sum_erase _ _ (mem_univ r₀)] at hs
+      have hrest : ∑ i ∈ univ.erase r₀, (u ᵥ* B.generator y) i = 0 :=
+        sum_eq_zero fun i hi => h i (Or.inr (ne_of_mem_erase hi))
+      simpa [hrest] using hs
+    · exact h j (Or.inr hj)
+  · exact fun h j _ => congrFun h j
+
 end Transfer
+
+private noncomputable def fieldPoly {S R Z : Type*} [Fintype S] [Fintype R]
+    (N : ReactionNetwork S R) (k : R → ℝ) (p : S → Z) (i : S) : MvPolynomial Z ℝ :=
+  ∑ r, MvPolynomial.C (k r) * (∏ s, X (p s) ^ N.src r s) *
+    MvPolynomial.C ((N.prod r i : ℝ) - N.src r i)
+
+private theorem eval_fieldPoly {S R Z : Type*} [Fintype S] [Fintype R]
+    (N : ReactionNetwork S R) (k : R → ℝ) (p : S → Z) (i : S) (z : Z → ℝ) :
+    eval z (fieldPoly N k p i) = N.massActionField k (z ∘ p) i := by
+  simp [fieldPoly, ReactionNetwork.massActionField, Function.comp_def]
+
+/-- **Mass-action steady-state elimination (Feliu–Wiuf).** In a finite connected-component
+presentation, each non-core reaction transfers one vertex to one vertex of the *same* component
+with arbitrary core reactant and product complexes. An open component represents a missing
+endpoint by its auxiliary root; it imposes no species equation there. Each block has a labelled
+spanning tree towards its specified root. Core-only reactions form `N₀`; `L` contains the
+remaining polynomial constraints (in particular each conservation law minus its fixed total).
+For every strictly positive core assignment, the nonnegative full steady states satisfying all
+these constraints are exactly the graph of the component tree ratios over a polynomial zero
+set in the core alone. The auxiliary activities in this presentation are uniquely fixed at one.
+
+Sources: Feliu and Wiuf, SIAM J. Appl. Math. 72 (2012), §§8–9, Theorem 9.1 and its proof,
+https://doi.org/10.1137/110847305. -/
+theorem massAction_componentElimination {C I R₀ E : Type*} {V R : I → Type*}
+    [Fintype C] [Fintype I] [Fintype R₀] [∀ b, Fintype (V b)] [∀ b, DecidableEq (V b)]
+    [∀ b, Fintype (R b)] (T : ∀ b, R b → Transfer C (V b)) (root : ∀ b, V b)
+    (total : I → Option NNReal) (ht : ∀ b, (Transfer.component (T b) (root b) (total b)).HasRootedTree)
+    (N₀ : ReactionNetwork C R₀) (k₀ : R₀ → ℝ) (L : E → MvPolynomial (C ⊕ Sigma V) ℝ) :
+    let B := fun b => Transfer.component (T b) (root b) (total b)
+    ∃ reduced : C ⊕ E → MvPolynomial C ℝ, ∀ (y : C → ℝ) (u : Sigma V → ℝ) (_hy : ∀ c, 0 < y c),
+      ((∀ s, 0 ≤ u s) ∧ (∀ b, Transfer.Steady (T b) (root b) (total b) y (fun j => u ⟨b,j⟩)) ∧
+        (∀ c, N₀.massActionField k₀ y c + ∑ b, (Transfer.network (T b)).massActionField
+          (fun r => (T b r).rate) (Sum.elim y (fun j => u ⟨b,j⟩)) (.inl c) = 0) ∧
+        ∀ e, eval (Sum.elim y u) (L e) = 0) ↔
+      ((∀ e, eval y (reduced e) = 0) ∧ ∀ s, u s =
+        eval y ((B s.1).numerator s.2) / eval y (B s.1).denominator) := by
+  classical
+  let B := fun b => Transfer.component (T b) (root b) (total b)
+  let embed (b : I) : C ⊕ V b → C ⊕ Sigma V := Sum.map id (Sigma.mk b)
+  let P : C ⊕ E → MvPolynomial (C ⊕ Sigma V) ℝ := Sum.elim
+    (fun c => fieldPoly N₀ k₀ Sum.inl c + ∑ b, fieldPoly (Transfer.network (T b))
+      (fun r => (T b r).rate) (embed b) (.inl c)) L
+  obtain ⟨red, hred⟩ := connectedComponentElimination B ht P
+  refine ⟨red, fun y u hy => ?_⟩
+  rw [← hred y u hy]
+  have hlocal b := Transfer.steady_iff (T b) (root b) (total b) y (fun j => u ⟨b,j⟩) hy
+  have hcore (c : C) : eval (Sum.elim y u) (P (.inl c)) = N₀.massActionField k₀ y c +
+      ∑ b, (Transfer.network (T b)).massActionField (fun r => (T b r).rate)
+        (Sum.elim y (fun j => u ⟨b,j⟩)) (.inl c) := by
+    simp only [P, Sum.elim_inl, eval_add, eval_sum, eval_fieldPoly]
+    congr 1
+    apply sum_congr rfl
+    intro b _
+    have he : Sum.elim y u ∘ embed b = Sum.elim y (fun j => u ⟨b,j⟩) := by
+      funext z; cases z <;> rfl
+    rw [he]
+  constructor
+  · rintro ⟨hn, hb, hc, hl⟩
+    refine ⟨hn, fun b => (hlocal b).1 (hb b), ?_⟩
+    rintro (c | e)
+    · exact (hcore c).trans (hc c)
+    · exact hl e
+  · rintro ⟨hn, hb, hp⟩
+    exact ⟨hn, fun b => (hlocal b).2 (hb b), fun c => (hcore c).symm.trans (hp (.inl c)),
+      fun e => hp (.inr e)⟩
 
 end SystemsBiology.LinearElimination
