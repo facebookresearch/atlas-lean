@@ -18,11 +18,11 @@ This node is still to be broken down. Let $E_0 = k((\pi))$, its separable closur
 
 A good expansion states and links:
 
-1. the continuity of the restriction homomorphism $H_{K_0} \to \operatorname{Gal}(E_0^s/E_0)$ for the Krull topologies, from the continuity of the action of $G_{K_0}$ on $\operatorname{Frac} R$, so that its image, the image of the compact group $H_{K_0}$, is closed (Fontaine–Ouyang, proof of Theorem 5.13, p. 123: "We identify $H = \operatorname{Gal}(\overline{K}/K_0^{\mathrm{cyc}})$ with a closed subgroup of $\operatorname{Gal}(E_0^s/E_0)$ by injectivity").
+1. the continuity of the restriction homomorphism $H_{K_0} \to \operatorname{Gal}(E_0^s/E_0)$ for the Krull topologies, from the continuity of the action of $G_{K_0}$ on $\operatorname{Frac} R$, so that its image, the image of the compact group $H_{K_0}$, is closed (Fontaine–Ouyang, proof of Theorem 5.13, p. 123, identify $H = \operatorname{Gal}(\overline{K}/K_0^{\mathrm{cyc}})$ with a closed subgroup of $\operatorname{Gal}(E_0^s/E_0)$ through the injectivity).
 
 ## Sources
 
 - J.-M. Fontaine and Y. Ouyang, *Theory of p-adic Galois Representations*, 2022 version (preface dated May 24, 2022),
   <http://staff.ustc.edu.cn/~yiouyang/galoisrep.pdf>:
-  - proof of Theorem 5.13, p. 123: "Surjectivity: We identify $H = \operatorname{Gal}(\overline{K}/K_0^{\mathrm{cyc}})$ with a closed subgroup of $\operatorname{Gal}(E_0^s/E_0)$ by injectivity. If the above map is not onto, we have $E_0 \subsetneq F = (E_0^s)^H \subset (\operatorname{Fr} R)^H = \widehat{E_0^{\mathrm{rad}}}$, that is, $F$ is a separable proper extension of $E_0$ contained in $\widehat{E_0^{\mathrm{rad}}}$. To finish the proof, we just need to prove the following lemma."
-  - §5.2.3, Lemma 5.15, p. 124: "Let $E$ be a complete field of characteristic $p > 0$. There is no nontrivial separable extension $F$ of $E$ contained in $\widehat{E^{\mathrm{rad}}}$."
+  - proof of Theorem 5.13, p. 123 (surjectivity): identifying $H = \operatorname{Gal}(\overline{K}/K_0^{\mathrm{cyc}})$ with a closed subgroup of $\operatorname{Gal}(E_0^s/E_0)$ through the injectivity, a failure of surjectivity would give a separable proper extension $F = (E_0^s)^H$ of $E_0$ inside $(\operatorname{Fr} R)^H = \widehat{E_0^{\mathrm{rad}}}$, which the next lemma excludes.
+  - §5.2.3, Lemma 5.15, p. 124: a complete field $E$ of characteristic $p > 0$ has no nontrivial separable extension inside $\widehat{E^{\mathrm{rad}}}$.

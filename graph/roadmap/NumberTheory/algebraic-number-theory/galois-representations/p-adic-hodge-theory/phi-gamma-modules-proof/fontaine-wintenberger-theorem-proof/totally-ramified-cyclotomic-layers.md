@@ -21,5 +21,5 @@ A good expansion states and links:
 
 - J.-M. Fontaine and Y. Ouyang, *Theory of p-adic Galois Representations*, 2022 version (preface dated May 24, 2022),
   <http://staff.ustc.edu.cn/~yiouyang/galoisrep.pdf>:
-  - proof of Theorem 5.13, p. 122: "Let $K_{0,n} = K_0(\varepsilon^{(n)})$ and $L_n = K_{0,n}L$, then $L_n/K_{0,n}$ is Galois with Galois group $J_n = \operatorname{Gal}(L_n/K_{0,n})$ and for $n$ large, we have $J_n = J_{n+1} = \cdots := J$. Since $\bar k \subset \mathcal{O}_{\overline{E}_0}$, replacing $K_0$ by a finite unramified extension, we may assume $L_n/K_{0,n}$ is totally ramified for any $n$."
-  - §4.2, Lemma 4.11, p. 93: "There exists a constant $n = n(L) \in \mathbb{N}$ such that (1) $L^{\mathrm{cyc}}/L(\mu_{p^n})$ is totally ramified and hence $k_L^c := k_{L^{\mathrm{cyc}}}$ is a finite extension of $k_L$"; "If moreover $L = L_0$, then one can take $n(L_0) = 0$."
+  - proof of Theorem 5.13, p. 122: with $K_{0,n} = K_0(\varepsilon^{(n)})$ and $L_n = K_{0,n}L$, the extension $L_n/K_{0,n}$ is Galois with group $J_n$, the groups $J_n$ are equal to one group $J$ for $n$ large, and, since $\bar k \subset \mathcal{O}_{\overline{E}_0}$, after replacing $K_0$ by a finite unramified extension one may assume every $L_n/K_{0,n}$ totally ramified.
+  - §4.2, Lemma 4.11, p. 93: there is $n(L) \in \mathbb{N}$ such that $L^{\mathrm{cyc}}/L(\mu_{p^{n(L)}})$ is totally ramified, so that the residue field of $L^{\mathrm{cyc}}$ is finite over $k_L$, and one can take $n(L_0) = 0$.
