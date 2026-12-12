@@ -173,13 +173,17 @@ $\mu$, $\beta$, $\phi$, $\omega$, $\nu$, $\delta$, $0 < p < 1$ and $\theta \in [
    and $P_1$ at times $0 < T_1 < \dots < T_n$, starting in the basin of $\Sigma_0(P_0)$ within
    $\Omega(P_0)$ and such that at each switching time $T_i$ the state lies in the basin, within
    $\Omega$ of the new parameters, of the next target ($\Sigma_+$ for odd $i$, $\Sigma_0(P_0)$ for
-   even $i$). Then for any neighbourhoods $U_0$ of $\Sigma_0(P_0)$ and $U_+$ of $\Sigma_+$, in
-   each phase the solution lies in the neighbourhood of that phase's target from some time on:
-   phases long enough take it alternately into $U_0$ and $U_+$.
+   even $i$). Then for any neighbourhoods $U_0$ of $\Sigma_0(P_0)$ and $U_+$ of $\Sigma_+$ and
+   each phase $i$, there is a time $s \ge 0$, which does not depend on the later switching
+   times, such that every solution $y$ for that phase's parameters with $y(0) = x(T_i)$ lies in
+   the neighbourhood of that phase's target at all times $t \ge s$, and $x$ follows it on the
+   phase: $x(t) = y(t - T_i)$. So a phase lasting longer than $s$ takes $x$ into that
+   neighbourhood, and phases long enough take it alternately into $U_0$ and $U_+$.
 
 The source states global stability of $\Sigma_+$ in all of $\Gamma$; as on the page, the
 attraction to $\Sigma_+$ is stated away from the disease-free face $A = I = 0$ of $\Gamma$. The
-relative infectiousness $\theta$ ranges over $[0, 1]$, as on the page.
+relative infectiousness $\theta$ ranges over $[0, 1]$, as on the page; the source takes
+$\theta > 0$, and the case $\theta = 0$ is not covered by the source.
 
 Source: C. J. Silva, G. Cantin, C. Cruz, R. Fonseca-Pinto, R. Passadouro, E. Soares dos Santos
 and D. F. M. Torres, *Complex network model for COVID-19: human behavior, pseudo-periodic
@@ -214,7 +218,8 @@ theorem_wanted global_threshold_dynamics (P : Params) (hP : ParamHyps P) :
         IsSwitchedSolution P₀ P₁ T n x → x 0 ∈ basin P₀ (diseaseFree P₀) →
         (∀ i, 1 ≤ i → i ≤ n →
           x (T i) ∈ (if Even i then basin P₀ (diseaseFree P₀) else basin P₁ e₁)) →
-        ∀ U₀ ∈ 𝓝 (diseaseFree P₀), ∀ U₁ ∈ 𝓝 e₁, ∀ i ≤ n, ∃ s : ℝ, ∀ t ∈ phase T n i,
-          T i + s ≤ t → x t ∈ (if Even i then U₀ else U₁)
+        ∀ U₀ ∈ 𝓝 (diseaseFree P₀), ∀ U₁ ∈ 𝓝 e₁, ∀ i ≤ n, ∃ s ≥ 0, ∀ y : ℝ → Fin 5 → ℝ,
+          IsSolution (if Even i then P₀ else P₁) y → y 0 = x (T i) →
+          (∀ t ≥ s, y t ∈ (if Even i then U₀ else U₁)) ∧ ∀ t ∈ phase T n i, x t = y (t - T i)
 
 end WantedExt.Biology.Epidemiology.SAIRPProtectedClassWanted
