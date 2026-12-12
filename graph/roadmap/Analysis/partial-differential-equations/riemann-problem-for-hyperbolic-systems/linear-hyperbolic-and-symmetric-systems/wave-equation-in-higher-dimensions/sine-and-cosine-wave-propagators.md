@@ -9,7 +9,9 @@ $$
 
 The sine multiplier has value $t$ at $\xi=0$. In Laplacian notation these operators are $\sin(t\sqrt{-\Delta})/\sqrt{-\Delta}$ and $\cos(t\sqrt{-\Delta})$, respectively.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [The space $L^p$ of a measure](../../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 - [Plancherel inner-product identity on $L^2$](../../../../harmonic-analysis/time-frequency-representations/plancherel-inner-product-identity.md)
