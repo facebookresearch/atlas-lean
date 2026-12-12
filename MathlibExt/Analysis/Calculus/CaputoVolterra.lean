@@ -259,7 +259,7 @@ theorem HasCaputoDerivFromAt.volterra {g x : ℝ → ℝ} {u a t v b : ℝ}
   unfold HasCaputoDerivFromAt at hx ⊢
   by_cases hat : a = t
   · subst a
-    simp only [ite_eq_left rfl] at hx ⊢
+    simp only at hx ⊢
     by_cases h1 : u = 1
     · rw [ite_eq_left h1] at hx
       refine ⟨_, ?_, le_rfl⟩
