@@ -27,11 +27,11 @@ With respect to the natural filtration $\mathcal{F}_n = \sigma(V(u) : |u| \le n)
 
 ## Depends on
 
-- [The Kesten–Stigum theorem](../../../branching-processes/galton-watson-process/kesten-stigum-theorem.md)
+- [The Kesten–Stigum theorem](../../../branching-processes/galton-watson-process/kesten-stigum-l-log-l-criterion.md)
 
 ## Proof depends on
 
-- [The Kesten–Stigum theorem](../../../branching-processes/galton-watson-process/kesten-stigum-theorem.md)
+- [The Kesten–Stigum theorem](../../../branching-processes/galton-watson-process/kesten-stigum-l-log-l-criterion.md)
 
 ## Sources
 
