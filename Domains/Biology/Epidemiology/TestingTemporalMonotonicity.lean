@@ -397,6 +397,13 @@ private theorem temporal_bounds {D : Type*} [LinearOrder D]
   exact ⟨hneL, hbddL, hneU, hbddU, hmem, hlo_le, hhi_le, hsub,
     hwidth.trans hor, hssubset.trans hor, hgreat⟩
 
+end Domains.Biology.Epidemiology.TestingTemporalMonotonicity
+
+namespace WantedExt.Biology.TestingTemporalMonotonicityWanted
+
+open MeasureTheory ProbabilityTheory Set
+open Domains.Biology.Epidemiology.TestingTemporalMonotonicity
+
 /-- Testing and temporal monotonicity bounds for cumulative infection.
 The measurable events `C d`, `T d`, and `R d` describe infection, testing, and a positive
 result by date `d`, with at most one test per person and `R d ⊆ T d`.
@@ -480,4 +487,4 @@ public theorem infectionRate_bounds_testing_temporalMonotonicity
     (hspec d) (h₁₀ d) (htesting d), hmono, fun bLower bUpper hb d =>
     temporal_bounds (fun d => μ.real (C d)) hmono bLower bUpper hb d⟩
 
-end Domains.Biology.Epidemiology.TestingTemporalMonotonicity
+end WantedExt.Biology.TestingTemporalMonotonicityWanted
