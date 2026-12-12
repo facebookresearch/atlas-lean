@@ -3,8 +3,7 @@
 The two-sorted language of second-order arithmetic has number variables and
 set-of-numbers variables. On the number sort it has equality, zero, successor,
 addition, multiplication, and order. Its mixed atomic relation is $n\in X$,
-with $n$ of number sort and $X$ of set sort. Equality of sets, if used, is
-an abbreviation for agreement on all numbers.
+with $n$ of number sort and $X$ of set sort.
 
 In the full standard model the two domains are $\mathbb N$ and
 $\mathcal P(\mathbb N)$, respectively. The arithmetic symbols and membership
