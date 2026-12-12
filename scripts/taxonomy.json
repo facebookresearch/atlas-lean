@@ -1242,6 +1242,7 @@
   "Domains/Biology/Epidemiology/PropensityScore": {"to": "Biology/epidemiology", "title": "Sensitivity, specificity and predictive values"},
   "Domains/Biology/Epidemiology/ProportionateMixingSIS": {"to": "Biology/epidemiology/sir-seir-and-sis-models", "title": "Multigroup SIS epidemic threshold"},
   "MathlibExt/Algorithms/AssignmentDual": {"to": "ComputerScience/algebraic-and-numerical-algorithms", "title": "Linear Programs as Symmetric Zero-Sum Games"},
+  "MathlibExt/Algorithms/EpsilonComplementarySlackness": {"to": "ComputerScience/graph-algorithms/spanning-trees-flows-matchings", "title": "The Auction Algorithm for Assignment"},
   "MathlibExt/Algorithms/KCenter": {"to": "ComputerScience/approximation-algorithms", "title": "Metric k-Center, Steiner Tree and TSP"},
   "MathlibExt/Algorithms/KCenterObjective": {"to": "ComputerScience/approximation-algorithms", "title": "Metric k-Center, Steiner Tree and TSP"},
   "MathlibExt/Algorithms/LPCertificate": {"to": "ComputerScience/algebraic-and-numerical-algorithms", "title": "Linear Programs as Symmetric Zero-Sum Games"},
