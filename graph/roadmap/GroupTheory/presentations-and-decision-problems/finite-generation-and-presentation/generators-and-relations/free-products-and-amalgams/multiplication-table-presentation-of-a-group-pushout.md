@@ -9,14 +9,16 @@ $$
 
 The group so presented, with the maps $g\mapsto x_{i,g}$ from the two factors, is a pushout of the given homomorphisms. Every other pushout is isomorphic to it by a unique isomorphism respecting both factor maps.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Amalgamated free product (pushout of groups)](../../../../free-groups/free-products/amalgamated-free-product.md)
 - [Multiplication-preserving maps and group homomorphisms](../../../../semigroups-and-monoids/group-homomorphism.md)
 - [Group given by generators and relations](../presented-group.md)
 - [Isomorphism of groups](../../../../group-basics/homomorphisms-and-isomorphism-theorems/group-isomorphism.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Homomorphisms out of a presented group (von Dyck's theorem)](../universal-property-of-presented-groups.md)
 
