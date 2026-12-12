@@ -208,6 +208,22 @@ private theorem G_norm_bound (m nu x : ℝ) (_hx : |x| ≤ 1) (i j : ℕ) :
     pow_add, pow_add, eA]
   exact le_of_eq (by ring)
 
+/-- For `|x| ≤ 1`, the double-series summand `m^i ν^(i+j+1) x^(i(i+j+1))` has norm at most
+`(|m ν|^i |x|^(i(i+1))) · |ν|^(j+1)`. -/
+private theorem G_norm_bound_le (m nu x : ℝ) (hx : |x| ≤ 1) (i j : ℕ) :
+    ‖m ^ i * nu ^ (i + j + 1) * x ^ (i * (i + j + 1))‖
+      ≤ (|m * nu| ^ i * |x| ^ (i * (i + 1))) * |nu| ^ (j + 1) := by
+  have hXij : |x| ^ (i * j) ≤ 1 := pow_le_one₀ (abs_nonneg _) hx
+  have hnn : 0 ≤ |m * nu| ^ i * |x| ^ (i * (i + 1)) := by positivity
+  have hnn2 : 0 ≤ |nu| ^ (j + 1) := pow_nonneg (abs_nonneg _) _
+  calc ‖m ^ i * nu ^ (i + j + 1) * x ^ (i * (i + j + 1))‖
+        ≤ (|m * nu| ^ i * |x| ^ (i * (i + 1))) * (|nu| ^ (j + 1) * |x| ^ (i * j)) :=
+          G_norm_bound m nu x hx i j
+      _ ≤ (|m * nu| ^ i * |x| ^ (i * (i + 1))) * (|nu| ^ (j + 1) * 1) := by
+          apply mul_le_mul_of_nonneg_left _ hnn
+          exact mul_le_mul_of_nonneg_left hXij hnn2
+      _ = |m * nu| ^ i * |x| ^ (i * (i + 1)) * |nu| ^ (j + 1) := by ring
+
 -- The double series G is absolutely summable.
 private theorem G_summable (m nu x : ℝ) (hx : |x| ≤ 1) (hnu : |nu| < 1)
     (hboundary : |x| = 1 → |m * nu| < 1) :
@@ -222,16 +238,7 @@ private theorem G_summable (m nu x : ℝ) (hx : |x| ≤ 1) (hnu : |nu| < 1)
     (fun j => pow_nonneg (abs_nonneg _) _)
   apply Summable.of_norm_bounded hUV
   intro ⟨i, j⟩
-  have hXij : |x| ^ (i * j) ≤ 1 := pow_le_one₀ (abs_nonneg _) hx
-  have hnn : 0 ≤ |m * nu| ^ i * |x| ^ (i * (i + 1)) := by positivity
-  have hnn2 : 0 ≤ |nu| ^ (j + 1) := pow_nonneg (abs_nonneg _) _
-  calc ‖m ^ i * nu ^ (i + j + 1) * x ^ (i * (i + j + 1))‖
-        ≤ (|m * nu| ^ i * |x| ^ (i * (i + 1))) * (|nu| ^ (j + 1) * |x| ^ (i * j)) :=
-          G_norm_bound m nu x hx i j
-      _ ≤ (|m * nu| ^ i * |x| ^ (i * (i + 1))) * (|nu| ^ (j + 1) * 1) := by
-          apply mul_le_mul_of_nonneg_left _ hnn
-          exact mul_le_mul_of_nonneg_left hXij hnn2
-      _ = |m * nu| ^ i * |x| ^ (i * (i + 1)) * |nu| ^ (j + 1) := by ring
+  exact G_norm_bound_le m nu x hx i j
 
 -- The (i+1)-weighted double series is summable.
 private theorem Gi_summable (m nu x : ℝ) (hx : |x| ≤ 1) (hnu : |nu| < 1)
@@ -254,30 +261,8 @@ private theorem Gi_summable (m nu x : ℝ) (hx : |x| ≤ 1) (hnu : |nu| < 1)
       (m ^ i * nu ^ (i + j + 1) * x ^ (i * (i + j + 1)))‖
       ≤ (((i : ℝ) + 1) * |m * nu| ^ i * |x| ^ (i * (i + 1))) * |nu| ^ (j + 1) := by
     intro i j
-    have hfi : (0 : ℝ) ≤ (i : ℝ) + 1 := by
-      have := Nat.cast_nonneg (α := ℝ) i; linarith
-    have hXij : |x| ^ (i * j) ≤ 1 := pow_le_one₀ (abs_nonneg _) hx
-    have hnnUij : 0 ≤ ((i : ℝ) + 1) * (|m * nu| ^ i * |x| ^ (i * (i + 1))) := by
-      positivity
-    have hnn2 : 0 ≤ |nu| ^ (j + 1) := pow_nonneg (abs_nonneg _) _
-    have efac : ‖((i : ℝ) + 1) * (m ^ i * nu ^ (i + j + 1) * x ^ (i * (i + j + 1)))‖
-        = ((i : ℝ) + 1) * ‖m ^ i * nu ^ (i + j + 1) * x ^ (i * (i + j + 1))‖ := by
-      rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_mul, abs_of_nonneg hfi,
-        ← Real.norm_eq_abs]
-    rw [efac]
-    refine le_trans
-      (mul_le_mul_of_nonneg_left (G_norm_bound m nu x hx i j) hfi) ?_
-    have hle : |nu| ^ (j + 1) * |x| ^ (i * j) ≤ |nu| ^ (j + 1) * 1 :=
-      mul_le_mul_of_nonneg_left hXij hnn2
-    calc ((i : ℝ) + 1) * ((|m * nu| ^ i * |x| ^ (i * (i + 1))) *
-            (|nu| ^ (j + 1) * |x| ^ (i * j)))
-          = (((i : ℝ) + 1) * (|m * nu| ^ i * |x| ^ (i * (i + 1)))) *
-            (|nu| ^ (j + 1) * |x| ^ (i * j)) := by rw [← mul_assoc]
-        _ ≤ (((i : ℝ) + 1) * (|m * nu| ^ i * |x| ^ (i * (i + 1)))) *
-            (|nu| ^ (j + 1) * 1) :=
-          mul_le_mul_of_nonneg_left hle hnnUij
-        _ = (((i : ℝ) + 1) * |m * nu| ^ i * |x| ^ (i * (i + 1))) * |nu| ^ (j + 1) := by
-          rw [mul_one, ← mul_assoc]
+    have hw : ‖(i : ℝ) + 1‖ = (i : ℝ) + 1 := Real.norm_of_nonneg (by positivity)
+    exact (norm_mul_le_of_le hw.le (G_norm_bound_le m nu x hx i j)).trans_eq (by ring)
   apply Summable.of_norm_bounded hUV
   intro ⟨i, j⟩
   exact hbound i j
@@ -299,31 +284,8 @@ private theorem Gj_summable (m nu x : ℝ) (hx : |x| ≤ 1) (hnu : |nu| < 1)
       (m ^ i * nu ^ (i + j + 1) * x ^ (i * (i + j + 1)))‖
       ≤ (|m * nu| ^ i * |x| ^ (i * (i + 1))) * (((j : ℝ) + 1) * |nu| ^ (j + 1)) := by
     intro i j
-    have hfj : (0 : ℝ) ≤ (j : ℝ) + 1 := by
-      have := Nat.cast_nonneg (α := ℝ) j; linarith
-    have hXij : |x| ^ (i * j) ≤ 1 := pow_le_one₀ (abs_nonneg _) hx
-    have hnn : 0 ≤ |m * nu| ^ i * |x| ^ (i * (i + 1)) := by positivity
-    have hnn2 : 0 ≤ ((j : ℝ) + 1) * |nu| ^ (j + 1) := mul_nonneg hfj
-      (pow_nonneg (abs_nonneg _) _)
-    have efac : ‖((j : ℝ) + 1) * (m ^ i * nu ^ (i + j + 1) * x ^ (i * (i + j + 1)))‖
-        = ((j : ℝ) + 1) * ‖m ^ i * nu ^ (i + j + 1) * x ^ (i * (i + j + 1))‖ := by
-      rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_mul, abs_of_nonneg hfj,
-        ← Real.norm_eq_abs]
-    rw [efac]
-    refine le_trans
-      (mul_le_mul_of_nonneg_left (G_norm_bound m nu x hx i j) hfj) ?_
-    have hle : ((j : ℝ) + 1) * |nu| ^ (j + 1) * |x| ^ (i * j)
-        ≤ ((j : ℝ) + 1) * |nu| ^ (j + 1) * 1 :=
-      mul_le_mul_of_nonneg_left hXij hnn2
-    calc ((j : ℝ) + 1) * ((|m * nu| ^ i * |x| ^ (i * (i + 1))) *
-            (|nu| ^ (j + 1) * |x| ^ (i * j)))
-          = (|m * nu| ^ i * |x| ^ (i * (i + 1))) *
-            (((j : ℝ) + 1) * |nu| ^ (j + 1) * |x| ^ (i * j)) := by ring
-        _ ≤ (|m * nu| ^ i * |x| ^ (i * (i + 1))) *
-            (((j : ℝ) + 1) * |nu| ^ (j + 1) * 1) :=
-          mul_le_mul_of_nonneg_left hle hnn
-        _ = (|m * nu| ^ i * |x| ^ (i * (i + 1))) *
-            (((j : ℝ) + 1) * |nu| ^ (j + 1)) := by rw [mul_one]
+    have hw : ‖(j : ℝ) + 1‖ = (j : ℝ) + 1 := Real.norm_of_nonneg (by positivity)
+    exact (norm_mul_le_of_le hw.le (G_norm_bound_le m nu x hx i j)).trans_eq (by ring)
   apply Summable.of_norm_bounded hUV
   intro ⟨i, j⟩
   exact hbound i j

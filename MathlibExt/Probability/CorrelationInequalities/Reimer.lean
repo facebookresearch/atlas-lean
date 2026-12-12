@@ -82,6 +82,22 @@ theorem reimer_wprob_general_of_core (h : ReimerWprobCore) [Fintype E] [Decidabl
   rw [wprob_transfer e φ (disjointOccurrence A B), wprob_transfer e φ A, wprob_transfer e φ B]
   exact hcore
 
+/-- Let `E` be a finite type with decidable equality, `A` and `B` events on `ConfigSpace E`, and
+`0 ≤ p ≤ 1`. If `wprob φ (A □ B) ≤ wprob φ A * wprob φ B` for every pointwise nonnegative weight
+`φ` with `φ x false + φ x true = 1` for each `x`, then `P_p(A □ B) ≤ P_p(A) * P_p(B)` under the
+product Bernoulli(`p`) measure. -/
+private lemma bernoulli_le_of_wprob_le [Fintype E] [DecidableEq E] {p : ℝ≥0} (hp : p ≤ 1)
+    {A B : Set (ConfigSpace E)}
+    (H : ∀ φ : E → Bool → ℝ, (∀ x b, 0 ≤ φ x b) → (∀ x, φ x false + φ x true = 1) →
+      wprob φ (disjointOccurrence A B) ≤ wprob φ A * wprob φ B) :
+    (bernoulliProductMeasure (E := E) p hp).real (disjointOccurrence A B)
+      ≤ (bernoulliProductMeasure (E := E) p hp).real A
+        * (bernoulliProductMeasure (E := E) p hp).real B := by
+  rw [bernoulli_real_eq_wprob hp (disjointOccurrence A B), bernoulli_real_eq_wprob hp A,
+    bernoulli_real_eq_wprob hp B]
+  exact H (fun (_ : E) (b : Bool) => (bernoulliMeasure p hp).real {b})
+    (fun _ _ => measureReal_nonneg) (fun _ => bernoulliMeasure_real_false_add_true hp)
+
 set_option linter.unusedFintypeInType false in
 set_option linter.unusedDecidableInType false in
 /-- Reimer's inequality `P_p(A □ B) ≤ P_p(A) * P_p(B)` for all events under the product
@@ -90,31 +106,16 @@ theorem reimer_inequality_of_core (h : ReimerWprobCore) [Fintype E] [DecidableEq
     {p : ℝ≥0} (hp : p ≤ 1) (A B : Set (ConfigSpace E)) :
     (bernoulliProductMeasure (E := E) p hp).real (disjointOccurrence A B)
       ≤ (bernoulliProductMeasure (E := E) p hp).real A
-        * (bernoulliProductMeasure (E := E) p hp).real B := by
-  set φ : E → Bool → ℝ := fun (_ : E) (b : Bool) => (bernoulliMeasure p hp).real {b} with hφ
-  have hφ0 : ∀ x b, 0 ≤ φ x b := fun _ _ => measureReal_nonneg
-  have hφ1 : ∀ x, φ x false + φ x true = 1 := fun _ => bernoulliMeasure_real_false_add_true hp
-  rw [bernoulli_real_eq_wprob hp (disjointOccurrence A B), bernoulli_real_eq_wprob hp A,
-    bernoulli_real_eq_wprob hp B]
-  exact reimer_wprob_general_of_core h φ hφ0 hφ1 A B
+        * (bernoulliProductMeasure (E := E) p hp).real B :=
+  bernoulli_le_of_wprob_le hp fun φ hφ0 hφ1 => reimer_wprob_general_of_core h φ hφ0 hφ1 A B
 
 /-- Reimer's inequality on the one-point configuration space `ConfigSpace (Fin 0)`. -/
 theorem reimer_wprob_zero (φ : Fin 0 → Bool → ℝ)
     (A B : Set (ConfigSpace (Fin 0))) :
     wprob φ (disjointOccurrence A B) ≤ wprob φ A * wprob φ B := by
-  have hpw : pweight φ (default : ConfigSpace (Fin 0)) = 1 := by simp [pweight]
-  have hval : ∀ S : Set (ConfigSpace (Fin 0)),
-      wprob φ S = S.indicator (fun _ => (1 : ℝ)) (default : ConfigSpace (Fin 0)) := by
-    intro S
-    simp only [wprob]
-    rw [Fintype.sum_subsingleton _ (default : ConfigSpace (Fin 0)), hpw, mul_one]
-  rw [hval, hval, hval, disjointOccurrence_subsingleton]
-  have hAB : (A ∩ B).indicator (fun _ => (1 : ℝ))
-      = fun ω => A.indicator (fun _ => (1 : ℝ)) ω * B.indicator (fun _ => (1 : ℝ)) ω := by
-    funext ω
-    by_cases ha : ω ∈ A <;> by_cases hb : ω ∈ B <;>
-      simp [Set.indicator, ha, hb, Set.mem_inter_iff]
-  rw [hAB]
+  have hinc : ∀ S : Set (ConfigSpace (Fin 0)), IsIncreasing S :=
+    fun _ ω ω' _ hω => Subsingleton.elim ω ω' ▸ hω
+  exact bk_wprob 0 φ (fun i => i.elim0) (fun i => i.elim0) A B (hinc A) (hinc B)
 
 /-- The configuration with every coordinate flipped, `x ↦ !(ω x)`. -/
 def flipCfg (ω : ConfigSpace E) : ConfigSpace E := fun x => !(ω x)
@@ -223,12 +224,7 @@ theorem bk_inequality_decreasing [Fintype E] [DecidableEq E] {p : ℝ≥0} (hp :
     {A B : Set (ConfigSpace E)} (hA : IsDecreasing A) (hB : IsDecreasing B) :
     (bernoulliProductMeasure (E := E) p hp).real (disjointOccurrence A B)
       ≤ (bernoulliProductMeasure (E := E) p hp).real A
-        * (bernoulliProductMeasure (E := E) p hp).real B := by
-  set φ : E → Bool → ℝ := fun (_ : E) (b : Bool) => (bernoulliMeasure p hp).real {b} with hφ
-  have hφ0 : ∀ x b, 0 ≤ φ x b := fun _ _ => measureReal_nonneg
-  have hφ1 : ∀ x, φ x false + φ x true = 1 := fun _ => bernoulliMeasure_real_false_add_true hp
-  rw [bernoulli_real_eq_wprob hp (disjointOccurrence A B), bernoulli_real_eq_wprob hp A,
-    bernoulli_real_eq_wprob hp B]
-  exact bk_wprob_decreasing φ hφ0 hφ1 hA hB
+        * (bernoulliProductMeasure (E := E) p hp).real B :=
+  bernoulli_le_of_wprob_le hp fun φ hφ0 hφ1 => bk_wprob_decreasing φ hφ0 hφ1 hA hB
 
 end StatMech

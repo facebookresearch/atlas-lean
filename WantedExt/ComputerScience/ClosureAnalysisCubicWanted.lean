@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.ComputerScience.ClosureAnalysisCubicCost
+public import CSLibExt.Languages.LambdaCalculus.ZeroCFA.CubicCost
 public import CSLibExt.Languages.LambdaCalculus.ZeroCFA.Solver
 public import CSLibExt.Languages.StaticAnalysis.WorkList
 public import Mathlib.Data.Finset.Card

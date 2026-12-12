@@ -207,20 +207,7 @@ private theorem summable_d : Summable (fun k : ℕ => (-1 : ℝ) ^ k / (Nat.fib 
   exact summable_inv_fib_sq
 
 private theorem tendsto_d_zero : Filter.Tendsto (fun k : ℕ => (-1 : ℝ) ^ k / (Nat.fib (k + 1) : ℝ) ^ 2) Filter.atTop (nhds 0) := by
-  apply squeeze_zero_norm (a := fun k : ℕ => 2 * (1 / 2) ^ k)
-  · intro n
-    rw [norm_div, norm_pow, norm_neg, norm_one, one_pow]
-    have hpos : (0 : ℝ) < (Nat.fib (n + 1) : ℝ) := by
-      have : 0 < Nat.fib (n + 1) := Nat.fib_pos.mpr (by omega)
-      exact_mod_cast this
-    rw [Real.norm_of_nonneg (le_of_lt (pow_pos hpos 2))]
-    have h := inv_fib_sq_le n
-    rwa [one_div] at h ⊢
-  · have hlim : Filter.Tendsto (fun k : ℕ => (1 / 2 : ℝ) ^ k) Filter.atTop (nhds 0) :=
-      tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num)
-    have : Filter.Tendsto (fun k : ℕ => 2 * (1 / 2 : ℝ) ^ k) Filter.atTop (nhds (2 * 0)) :=
-      hlim.const_mul 2
-    rwa [mul_zero] at this
+  exact summable_d.tendsto_atTop_zero
 
 private theorem partial_telescope (d : ℕ → ℝ) (q N : ℕ) :
     ∑ k ∈ Finset.range N, (d k - d (k + q))

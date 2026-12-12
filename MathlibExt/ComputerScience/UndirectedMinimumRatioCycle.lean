@@ -528,7 +528,8 @@ sign, without a loopless or simple-graph hypothesis.
 
 Sources: Li Chen et al., *Maximum Flow and Minimum-Cost Flow in Almost-Linear Time*, FOCS
 (2022), arXiv:2203.00671; Jan van den Brand et al., *A Deterministic Almost-Linear Time
-Algorithm for Minimum-Cost Flow*, FOCS (2023), arXiv:2309.16629. -/
+Algorithm for Minimum-Cost Flow*, FOCS (2023), arXiv:2309.16629 (problem definition); the
+structural facts are derived. -/
 public theorem undirected_minimum_ratio_cycle {V E : Type*} [Fintype V] [Fintype E]
     [DecidableEq V] (end₁ end₂ : E → V) (g ℓ : E → ℝ) (hℓ : ∀ e, 0 < ℓ e) :
     ((∃ Δ : E → ℝ, IsNonzeroCirculation end₁ end₂ Δ) ↔

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/Digits/ExactCoveringSystemDigraph.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1032d9388b58b26bf6e0644eea3fbceb8269d9aa1e9b7cabbbccde57c6d6f78d", "rationale": "Moved from WantedExt/NumberTheory/Digits/ExactCoveringSystemDigraphWanted.lean when the reflection isomorphism was proved, preserving the names and statements of the theorem and digraph API. Also: The moved docstring keeps ATLAS-side text from WantedExt/NumberTheory/Digits/ExactCoveringSystemDigraphWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: the translation isomorphism ecsdAdj_shift_relIso moved here from WantedExt/NumberTheory/Digits/ExactCoveringSystemDigraphWanted.lean when it was proved, with the same name, statement and docstring. Also: Add the public first-edge decomposition `isKDescendant_succ_iff_first`, formerly private in the Type 2 descendants module, the cycle-map characterization `isDigraphCycle_map_iff`, and the scaling equivalence `ecsd_cycle_map_mul_iff`."}
-  ]
-}
