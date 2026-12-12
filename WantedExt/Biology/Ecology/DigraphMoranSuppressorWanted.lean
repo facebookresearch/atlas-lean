@@ -40,7 +40,9 @@ The process is the repository's: `BdDbMoran.bdMatrix` on the weight matrix
 `MoranAmplifierBounds.adjWeight G.Adj`, which is the birth-death step in which
 a vertex is chosen with probability proportional to its fitness and its
 offspring replaces a uniformly chosen out-neighbour. `fixationProb` averages
-`BdDbMoran.fixationProbFrom` over the single-mutant starts.
+`BdDbMoran.fixationProbFrom` over the single-mutant starts; it is the
+source's fixation probability on a digraph in which every vertex has an
+out-neighbour, for `r > 0`.
 
 Sources: Leslie Ann Goldberg, John Lapinskas and David Richerby, "Phase
 transitions of the Moran process and algorithmic consequences", Random
@@ -56,8 +58,9 @@ open Finset Filter
 
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
-/-- The fixation probability of a single mutant of fitness `r` placed at a
-uniformly random vertex. -/
+/-- The fixation probability of a single mutant of fitness `r > 0` placed at
+a uniformly random vertex of a digraph in which every vertex has an
+out-neighbour. -/
 noncomputable def fixationProb (G : Digraph V) [DecidableRel G.Adj] (r : ℝ) : ℝ :=
   (∑ v, Domains.Biology.Ecology.BdDbMoran.fixationProbFrom
     (Domains.Biology.Ecology.BdDbMoran.bdMatrix
@@ -130,9 +133,10 @@ depend on the fitness.
 The source does not prove this form. It follows from Theorems 60 and 61 with
 the monotonicity of the fixation probability in `r` and its neutral value
 `1/n`. The source's Theorem 3 asserts one class of digraphs that works for
-every `r` at once, which this statement does not; the page states Theorem 3
-in that stronger form, and the gap is recorded in the page-problem issue the
-pull request links.
+every `r` at once, which this statement does not. The two ingredients beyond
+Theorems 60 and 61 are the monotonicity of the fixation probability in `r`
+(Díaz, Goldberg, Richerby and Serna 2016, Corollary 7) and its neutral value
+`f = 1/n` at `r = 1` (Díaz et al. 2014, Lemma 1).
 
 Source: L. A. Goldberg, J. Lapinskas and D. Richerby, "Phase transitions of
 the Moran process and algorithmic consequences", Random Struct. Algorithms 56
