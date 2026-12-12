@@ -54537,6 +54537,7 @@
 "Cslib.Logic.Modal.ALC.TableauWanted.normalize": "d26a0b75cf05b89f",
 "Cslib.Logic.Modal.ALC.TableauWanted.tableau_correct": "71a795e1dd3d0d50",
 "Cslib.Logic.Modal.ALC.isSubsumedBy_iff_not_satisfiable": "90b43247600d1ff4",
+"Cslib.Logic.Modal.ALCQIOWanted.alcqioConcepts": "355a877666e2bf37",
 "Cslib.Logic.Modal.ALCSCCPlusPlusWanted.ConjunctiveQuery": "7e70a07f90c26122",
 "Cslib.Logic.Modal.ALCSCCPlusPlusWanted.Constraint": "1c12dcc36c965120",
 "Cslib.Logic.Modal.ALCSCCPlusPlusWanted.Constraint.Holds": "7a3725ad6c935408",
