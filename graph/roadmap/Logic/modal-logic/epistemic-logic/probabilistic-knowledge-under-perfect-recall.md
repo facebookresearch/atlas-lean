@@ -16,7 +16,7 @@ This contrasts with decidable cases for temporal operators of finite reach under
 
 ## Proof depends on
 
-- [The emptiness problem for probabilistic automata is undecidable](../../../TheoryOfComputation/regular-languages/automata-and-expressions/weighted-automata-and-rational-series/emptiness-problem-for-probabilistic-automata.md)
+- [Fixed-cut-point emptiness for probabilistic automata is undecidable](../../../TheoryOfComputation/regular-languages/automata-and-expressions/weighted-automata-and-rational-series/fixed-cut-point-emptiness-is-undecidable.md)
 
 ## Expansion
 

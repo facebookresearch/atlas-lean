@@ -20,7 +20,7 @@ Decidability of the non-strict version ($d(\pi_1, \pi_2) \ge \tau$) is open, as 
 
 ## Proof depends on
 
-- [The emptiness problem for probabilistic automata is undecidable](../emptiness-problem-for-probabilistic-automata.md)
+- [Fixed-cut-point emptiness for probabilistic automata is undecidable](../fixed-cut-point-emptiness-is-undecidable.md)
 
 ## Expansion
 
