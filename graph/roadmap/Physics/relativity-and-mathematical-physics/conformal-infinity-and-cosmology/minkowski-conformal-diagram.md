@@ -12,14 +12,6 @@ $$
 2. $\eta = \Omega^{-2} \hat g$ there, with $\Omega > 0$.
 3. $\Omega$ extends continuously to the closure of the region and vanishes exactly on $|T| + R = \pi$. This boundary consists of future null infinity $\mathscr{I}^{+} = \{T + R = \pi,\ 0 < R < \pi\}$, past null infinity $\mathscr{I}^{-} = \{R - T = \pi,\ 0 < R < \pi\}$, the points $i^{\pm} = (\pm\pi, 0)$ and the point $i^0 = (0, \pi)$; on $\mathscr{I}^{\pm}$ the differential $d\Omega$ is nonzero.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 With $u = t - r = \tan q$ and $v = t + r = \tan p$, $-dt^2 + dr^2 = -du\, dv = -\sec^2 p \sec^2 q\, dp\, dq$, while $-dT^2 + dR^2 = -4\, dp\, dq$; and $r = (\tan p - \tan q)/2 = \sin R / (2 \cos p \cos q)$. Both factors give $\Omega^{-2}$. The range follows from $p, q \in (-\pi/2, \pi/2)$ and $p > q$. Part 3 is the model of Penrose's asymptotic simplicity: a conformal factor vanishing on a null boundary with nonzero gradient. In the [conformal compactification](compactified-minkowski-space.md), with $x = (t, r\,n)$ for a unit vector $n$, the embedding $\iota(x) = [x : 1 : t^2 - r^2]$ of that page has limits $[\tfrac12 : \tfrac12 n : 0 : u]$ along $\mathscr{I}^{+}$ ($v \to \infty$ at fixed $u$), $[\tfrac12 : -\tfrac12 n : 0 : v]$ along $\mathscr{I}^{-}$ ($u \to -\infty$ at fixed $v$) and $[0 : 0 : 1]$ at $i^{+}$, $i^0$ and $i^{-}$. So the compactification identifies the point of $\mathscr{I}^{-}$ with parameters $(v, n)$ with the point of $\mathscr{I}^{+}$ with retarded time $u=v$ and direction $-n$, and the three points $i^{\pm}$, $i^0$ with one point; the image of the boundary is the light cone of $[0 : 0 : 1]$.
