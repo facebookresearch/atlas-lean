@@ -100,6 +100,8 @@ private theorem unbridged_le {T : List ℕ} {L c ℓ t : ℕ}
   by_contra hcon
   exact hb ⟨t, ht, hlt, not_le.mp hcon⟩
 
+-- The frozen statement's hL and hA are not used by the proof; this keeps their unused-variable
+-- warnings off.
 set_option linter.unusedVariables false in
 /-- **Unbridged interleaved repeats leave the observed reads unchanged (Theorem 1).** Let the
 sequence `s` carry an interleaved pair of maximal repeats `A` at the positions `t₁, t₃` and `B`
