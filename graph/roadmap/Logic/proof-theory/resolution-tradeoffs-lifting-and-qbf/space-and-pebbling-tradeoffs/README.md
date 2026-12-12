@@ -7,3 +7,4 @@ Space measures of resolution refutations, the black-white pebble game, the subst
 - [Substitution theorem for resolution space](substitution-theorem-for-resolution-space.md)
 - [Total space in resolution is at least width squared](total-space-at-least-width-squared.md)
 - [Variable space and total space of resolution refutations](variable-and-total-space.md)
+- [Atserias–Dalmau: resolution clause space is at least width](atserias-dalmau-space-width.md)

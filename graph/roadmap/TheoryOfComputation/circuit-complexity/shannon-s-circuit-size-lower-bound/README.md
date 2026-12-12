@@ -8,3 +8,6 @@ A further topic treats Shannon's counting of Boolean functions: there are $2^{2^
 ## Subtopics
 
 - [Shannon counting for Boolean functions](shannon-counting-for-boolean-functions/README.md)
+- [Li–Yang: a 3.1n − o(n) circuit lower bound for an explicit function](li-yang-3-1n-circuit-lower-bound.md)
+- [Valiant's rigidity theorem for linear circuits](valiant-rigidity-implies-circuit-lower-bounds.md)
+- [Pippenger–Fischer: oblivious simulation and circuits of size O(t log t)](pippenger-fischer-oblivious-simulation.md)

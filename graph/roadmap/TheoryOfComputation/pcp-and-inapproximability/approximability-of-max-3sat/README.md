@@ -12,6 +12,7 @@
 - [MAXSNP problems](maxsnpproblem.md)
 - [MAXSNP-completeness](maxsnpcomplete.md)
 - [MAX-3SAT is MAXSNP-complete](max-three-sat-maxsnp-complete.md)
+- [Trevisan–Sorkin–Sudan–Williamson: gadgets and linear programming](trevisan-sorkin-sudan-williamson-gadgets.md)
 
 ## Related topics
 

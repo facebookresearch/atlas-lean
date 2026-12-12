@@ -17,3 +17,4 @@
 - [Aiello–Håstad: SZK ⊆ AM, hence SZK ⊆ AM ∩ coAM](aiello-hastad-szk-in-am.md)
 - [Kaslasi–Rothblum–Vasudevan: public-coin malicious-verifier SZK batch verification for NISZK](public-coin-malicious-verifier-batch-verification.md)
 - [SZK cannot contain NP unless the polynomial hierarchy collapses to its second level](szk-not-np-hard-unless-ph-collapses.md)
+- [Sahai–Vadhan: Statistical Difference is complete for SZK](sahai-vadhan-statistical-difference-complete.md)

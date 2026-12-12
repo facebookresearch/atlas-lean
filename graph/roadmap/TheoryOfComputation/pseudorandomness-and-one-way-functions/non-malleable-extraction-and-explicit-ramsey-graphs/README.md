@@ -13,3 +13,5 @@
 - [Optimal privacy amplification with an active adversary from non-malleable extractors](optimal-privacy-amplification-against-active-adversaries.md)
 - [Ben-Aroya-Doron-Ta-Shma: an efficient reduction from two-source to non-malleable extractors](two-source-extraction-at-near-logarithmic-entropy.md)
 - [Li: two-source extractors for asymptotically optimal min-entropy and log-Ramsey graphs](two-source-extractors-for-logarithmic-min-entropy.md)
+- [Barak–Impagliazzo–Wigderson: extracting randomness from few independent sources](barak-impagliazzo-wigderson-few-sources.md)
+- [Bourgain's two-source extractor below half entropy](bourgain-two-source-extractor.md)

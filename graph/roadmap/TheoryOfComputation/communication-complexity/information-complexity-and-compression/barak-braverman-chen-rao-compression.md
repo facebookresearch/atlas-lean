@@ -1,0 +1,35 @@
+# Barak–Braverman–Chen–Rao: compressing interactive communication
+
+Barak, Braverman, Chen and Rao showed how to compress interactive communication: a protocol can be simulated with communication close to the geometric mean of its information cost and communication, or close to its external information cost.
+
+**Theorem (Barak–Braverman–Chen–Rao, 2013).** Let $\mu$ be a distribution on $\mathcal{X} \times \mathcal{Y}$, $(X, Y) \sim \mu$, and let $\pi$ be a two-party protocol with public randomness $R$ (included in the transcript $\Pi$) and worst-case communication $C \ge 2$. Its internal information cost is $I = I(X; \Pi \mid Y) + I(Y; \Pi \mid X)$ and its external information cost is $I^{\mathrm{ext}} = I(X Y; \Pi)$. Say that a public-coin protocol $\tau$ $\varepsilon$-simulates $\pi$ if at its end Alice outputs $\pi_A$ (a function of $X$ and the transcript of $\tau$, including its public coins) and Bob outputs $\pi_B$ (a function of $Y$ and the transcript), such that $\Pr[\pi_A \ne \pi_B] \le \varepsilon$ and the joint distribution of $(X, Y, \pi_A)$ is within statistical distance $\varepsilon$ of that of $(X, Y, \Pi)$. For every constant $\varepsilon > 0$:
+
+1. there is a public-coin protocol that $\varepsilon$-simulates $\pi$ with worst-case communication $O_\varepsilon\bigl(\sqrt{I \cdot C} \cdot \log C\bigr)$;
+2. there is a public-coin protocol that $\varepsilon$-simulates $\pi$ with worst-case communication $O_\varepsilon\bigl(I^{\mathrm{ext}} \cdot \log C\bigr)$.
+
+The constants depend on $\varepsilon$ only, with the explicit dependence given in the source's Theorems 1.3 and 1.4; expected-communication bounds are converted into worst-case bounds by truncation, the truncation error being absorbed into $\varepsilon$.
+
+## Expansion
+
+For the first bound, the parties sample the transcript of $\pi$ bit by bit with shared randomness: each knows its own conditional distribution of the next message bit given its input and the partial transcript, and a correlated-sampling step lets them agree on a common sample, communicating only to locate disagreements, whose expected number is bounded by the total statistical distance between the parties' views. By the chain rule and Pinsker's inequality, summed over the $C$ rounds this distance is $O(\sqrt{I C})$, and hashing to locate each disagreement costs $O(\log C)$ bits; the parties then output the same transcript except with small probability, and its law is close to that of $\Pi$ jointly with the inputs.
+
+The second bound uses a different simulation (Section 7 of the source), since neither party knows both inputs. A naive scheme, proposing a whole transcript $t$ from the marginal law of $\Pi$ and letting each party accept with its own factor of $\Pr[\Pi = t \mid x, y]$, would select $t$ with mass proportional to $\Pr[\Pi = t] \cdot \Pr[\Pi = t \mid x, y]$ rather than $\Pr[\Pi = t \mid x, y]$, a constant statistical error already for a single private-coin bit of probability $3/4$. Instead, the source first replaces $\pi$ by a smoothed protocol (Lemma 7.4) and then samples the transcript in rounds, each round ending at a prefix $v$ at which the divergence accumulated since the previous stop reaches a threshold. Fix an already sampled prefix $v$. For each node $w$ of the protocol tree let $O_w$ be the baseline next-edge law (the law of the next bit given only the prefix $w$, under $\mu$), and let $O_{w,x}$ and $O_{w,y}$ be the input-dependent next-edge laws given $X = x$, respectively $Y = y$. The round stops at the *divergence stopping set* $\mathfrak{B}_v^{xy}$: the set of continuations $w$ of $v$ such that every strict prefix of $w$ beyond $v$ has accumulated step divergence below the threshold $\beta$ for both parties, while $w$ is a leaf or reaches $\beta$ for one of them; every path from $v$ to a leaf meets $\mathfrak{B}_v^{xy}$ exactly once. All four distributions are distributions on this set, obtained by following a path from $v$ until it meets $\mathfrak{B}_v^{xy}$: $B_v$ uses the baseline laws $O_w$ at every node; $B_v^x$ uses Alice's input-dependent law $O_{w,x}$ at Alice's nodes only and $O_w$ at Bob's nodes; $B_v^y$ uses $O_{w,y}$ at Bob's nodes only and $O_w$ at Alice's; and $B_v^{xy}$ uses both substitutions, so it is the true law of the continuation given $(x, y)$. These are owner-specific transition laws, not ordinary conditionals of the full input distribution. For each $w \in \mathfrak{B}_v^{xy}$ the probabilities are products of edge probabilities along the path, so the source's Eq. (6), $\frac{B_v^x(w)}{B_v(w)} \cdot \frac{B_v^y(w)}{B_v(w)} = \frac{B_v^{xy}(w)}{B_v(w)}$, holds edge by edge: Alice's edges contribute their factor only to $B_v^x$ and $B_v^{xy}$, and Bob's only to $B_v^y$ and $B_v^{xy}$. The round (Fig. 9) repeats the following until acceptance. A path is sampled publicly from the baseline laws; each party computes the index at which its own accumulated divergence reaches $\beta$, and exchanging these two indices ($2 \log C$ bits) determines the common stopping point $w$, which is distributed according to $B_v$. Alice then samples a bit $a_1$ that is $1$ with probability $\min\bigl(B_v^x(w)/(t B_v(w)), 1\bigr)$, which she can compute because it involves only her own nodes' laws and the baseline; Bob samples $a_2$ with probability $\min\bigl(B_v^y(w)/(t B_v(w)), 1\bigr)$; and $w$ is accepted when $a_1 = a_2 = 1$. Without the caps, an accepted $w$ would have law exactly $B_v^{xy}$ by Eq. (6). Claims 7.7–7.9 of the source bound the error caused by the capping and the expected communication of a round in terms of the divergence; concatenating rounds and truncating at a constant multiple of the expected cost gives the worst-case bound $O_\varepsilon(I^{\mathrm{ext}}\log C)$, whose expectation over $\mu$ is governed by $D(\Pi_{xy}\,\|\,\Pi)$ with mean $I^{\mathrm{ext}}$.
+
+Key unstated prerequisites needed before this node is ready for formalization:
+
+- Internal and external information cost of protocols with public randomness.
+- The edge-by-edge factorization of continuation probabilities into owner-specific transition laws on the divergence stopping set.
+- Correlated sampling, smoothing of protocols (Lemma 7.4), two-party rejection sampling with capped acceptance probabilities (Eq. (6), Fig. 9, Claims 7.7–7.9) and hashing-based agreement protocols.
+- Pinsker's inequality and the chain rule for mutual information over protocol rounds.
+
+## Depends on
+
+None.
+
+## Proof depends on
+
+None.
+
+## Sources
+
+- B. Barak, M. Braverman, X. Chen and A. Rao, "How to compress interactive communication", SIAM Journal on Computing 42(3) (2013), 1327–1363, [doi:10.1137/100811969](https://doi.org/10.1137/100811969) (Theorem 1.3 (compression to $\tilde O(\sqrt{I C})$) and Theorem 1.4 (compression to $\tilde O(I^{\mathrm{ext}})$), both with the guarantee that the parties' outputs agree except with small probability and are close to the protocol's transcript; Section 7, Lemma 7.4, Eq. (6), Fig. 9 and Claims 7.7–7.9 for the external-information simulation).

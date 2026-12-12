@@ -14,3 +14,7 @@
 - [Exact gate bound for the permanent over the reals](permanent-over-the-reals-exact-gate-bound.md)
 - [Proper inclusion for polynomial gate-list families](proper-inclusion-of-polynomial-gate-families-in-boolean-sum-families.md)
 - [Exact determinant bounds from smooth initial forms](smooth-initial-form-exact-determinant-bound.md)
+- [Mahajan–Vinay: a combinatorial characterization of the determinant](mahajan-vinay-combinatorial-determinant.md)
+- [Bläser: a 5/2·n² lower bound for the rank of matrix multiplication](blaser-rank-lower-bound-matrix-multiplication.md)
+- [Winograd and Hopcroft–Kerr: 2×2 matrix multiplication needs seven multiplications](winograd-hopcroft-kerr-seven-multiplications.md)
+- [Landsberg: the border rank of 2×2 matrix multiplication is seven](landsberg-border-rank-two-by-two.md)

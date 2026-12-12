@@ -7,3 +7,5 @@ Size-degree relations and degree lower bounds for polynomial calculus beyond bin
 - [Size-degree relation for polynomial calculus](polynomial-calculus-size-degree-relation.md)
 - [Random k-CNF formulas require linear polynomial calculus degree over every field](random-k-cnf-pc-degree-lower-bound.md)
 - [Generalized polynomial calculus degree lower bound via respectful boundary expansion](respectful-boundary-expansion-pc-degree-lower-bound.md)
+- [Razborov: polynomial calculus lower bound for the pigeonhole principle](razborov-polynomial-calculus-pigeonhole.md)
+- [Clegg–Edmonds–Impagliazzo: Gröbner-basis proof search](clegg-edmonds-impagliazzo-groebner-proofs.md)

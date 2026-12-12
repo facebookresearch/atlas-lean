@@ -16,3 +16,4 @@
 - [Minzer–Zheng: near-optimal alphabet-soundness tradeoff for 2-query PCPs](minzer-zheng-tradeoff.md)
 - [Unique Games is NP-hard with completeness one half](unique-games-half-completeness.md)
 - [NP-hardness of approximating Vertex Cover within sqrt(2) - epsilon](vertex-cover-sqrt2.md)
+- [Khot–Regev: vertex cover is UG-hard to approximate within 2 − ε](khot-regev-vertex-cover-ugc.md)

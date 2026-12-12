@@ -15,3 +15,5 @@ Time and space hierarchy theorems and diagonalization against time-bounded machi
 - [Learning versus pseudorandomness](learning-versus-pseudorandomness/README.md)
 - [Meta-complexity barriers and unprovability](meta-complexity-barriers-and-unprovability/README.md)
 - [Proof Complexity Bounds and Barrier Frontiers](proof-complexity-and-barrier-frontiers/README.md)
+- [Hierarchy collapses and sparse sets](hierarchy-collapses-and-sparse-sets/README.md)
+- [Time-space tradeoffs and branching programs](time-space-tradeoffs-and-branching-programs/README.md)
