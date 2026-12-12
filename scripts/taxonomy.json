@@ -29491,6 +29491,7 @@
   "WantedExt/NumberTheory/FactorialProductDivisibilityErdosProblem401Wanted": {"to": "NumberTheory/special-numbers/binomial-coefficients", "title": "Factorizations of factorials"},
   "MathlibExt/NumberTheory/FareyNumeratorLemmas": {"to": "NumberTheory/continued-fractions-expansions", "title": "Farey fractions with a given numerator"},
   "WantedExt/NumberTheory/FermatCongruenceTwinSophieGermainWanted": {"to": "NumberTheory/primes-primality/primality-tests-pseudoprimes", "title": "Fermat congruence criteria for twin and Sophie Germain primes"},
+  "WantedExt/NumberTheory/FermatLastTheoremSevenWanted": {"to": "NumberTheory/diophantine-equations/higher-degree-equations", "title": "Fermat: prime exponents"},
   "WantedExt/NumberTheory/FibonacciGeneratingFunctionsWanted": {"to": "NumberTheory/linear-recurrences/second-order-sequences", "title": "Integer values of recurrence generating functions"},
   "WantedExt/NumberTheory/FibonacciPerfectPowersUnsolvedMathNT008Wanted": {"to": "NumberTheory/linear-recurrences/diophantine-recurrences", "title": "Perfect powers in the Fibonacci sequence"},
   "WantedExt/NumberTheory/FiniteMultipleZetaLevelWanted": {"to": "NumberTheory/zeta-l-functions/multiple-zeta-values", "title": "Finite multiple zeta values of level N"},

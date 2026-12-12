@@ -2,14 +2,12 @@
 
 For all nonzero natural numbers $a,b,c$, $a^{7}+b^{7}\ne c^{7}$.
 
-## Proof depends on
+## Expansion
+
+Proof prerequisites:
 
 - [Regular-prime Fermat theorem](../../../zeta-l-functions/multiple-zeta-values/finite-multiple-zeta-values-of-level-n/fermat-last-theorem-for-of-regular.md)
 - [Principality of the cyclotomic ring of integers](cyclotomic-ring-of-integers-principal-at-7.md)
-
-## Proof outline
-
-Use the regular-prime theorem after proving that principality gives class number one. Retain the nonzero hypotheses and the exact exponent.
 
 ## Sources
 
