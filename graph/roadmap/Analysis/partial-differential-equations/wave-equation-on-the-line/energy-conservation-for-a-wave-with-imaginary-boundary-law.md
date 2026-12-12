@@ -4,7 +4,7 @@ Let $c>0$, $\alpha\in\mathbb R$, and let $u$ be a complex classical solution of 
 
 $$E(t)=\frac12\int_0^\infty\bigl(|u_t(x,t)|^2+c^2|u_x(x,t)|^2\bigr)\,dx.$$
 
-The boundary condition couples complex traces; it requires neither trace to vanish individually.
+If $\alpha\ne0$, the boundary condition relates the two traces without forcing either one to vanish. If $\alpha=0$, it is the Neumann condition $u_x(0,t)=0$.
 
 ## Depends on
 
