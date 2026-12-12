@@ -42,7 +42,7 @@ No boundedness or continuity of $f$ is assumed.
 
 Source: proved here. The construction adapts the cones in Mathlib's `LipschitzOnWith.extend_real`.
 For the related qualitative example see Jiří Lebl, *Basic Analysis I*, v6.3, §6.2,
-Exercise 6.2.18(a), p. 245, https://www.jirka.org/ra/, formalized in #32973. -/
+Exercise 6.2.18(a), p. 245, https://www.jirka.org/ra/. -/
 theorem exists_lipschitz_approx_iff {X : Type*} [PseudoMetricSpace X] (f : X → ℝ) (K : ℝ≥0)
     (e : ℝ) : (∃ g : X → ℝ, LipschitzWith K g ∧ ∀ x, |g x - f x| ≤ e) ↔
       ∀ x y, f x - f y ≤ K * dist x y + 2 * e := by
@@ -107,8 +107,8 @@ uniform error in approximating $\sqrt{x}$ is $(1-K)/2$ for $K\le1/2$ and $1/(8K)
 The endpoint $K=0$ gives the best constant approximation error $1/2$.
 
 Source: proved here. Jiří Lebl, *Basic Analysis I*, v6.3, §6.2, Exercise 6.2.18(a), p. 245,
-https://www.jirka.org/ra/, asks for a qualitative sequence, as formalized in #32973. The sharp
-error for each prescribed constant and its attainment are derived here. -/
+https://www.jirka.org/ra/, asks for a qualitative sequence. The sharp error for each prescribed
+constant and its attainment are derived here. -/
 theorem sqrt_lipschitz_approx_iff (K : ℝ≥0) (e : ℝ) :
     (∃ g : Icc (0 : ℝ) 1 → ℝ, LipschitzWith K g ∧ ∀ x, |g x - Real.sqrt x| ≤ e) ↔
       (if (K : ℝ) ≤ 1 / 2 then (1 - (K : ℝ)) / 2 else 1 / (8 * (K : ℝ))) ≤ e := by
