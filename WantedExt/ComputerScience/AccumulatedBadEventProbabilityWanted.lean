@@ -17,8 +17,9 @@ namespace Cslib.Crypto.Framework.LazySampling
 
 open scoped ENNReal
 
-/-- A supported query path starting at `s₀`, with good states before each query.
-The final state may be bad. -/
+/-- A sequence of states `s₀ = s 0, …, s n` (a function `Fin (n + 1) → σ`) such that for every
+`i < n` the state `s i` is not in `Bad` and some query `x` and answer `y` satisfy
+`(y, s (i + 1)) ∈ (H (s i) x).support`. The final state `s n` may lie in `Bad`. -/
 def IsGoodQueryPath {σ X Y : Type*} (H : σ → X → PMF (Y × σ)) (Bad : Set σ)
     (s₀ : σ) {n : ℕ} (s : Fin (n + 1) → σ) : Prop :=
   s 0 = s₀ ∧ ∀ i : Fin n, s i.castSucc ∉ Bad ∧
@@ -26,7 +27,9 @@ def IsGoodQueryPath {σ X Y : Type*} (H : σ → X → PMF (Y × σ)) (Bad : Set
 
 /-- Fix the initial state `s₀`. Take the supremum of the sums of `δ` at the pre-query states
 of all supported paths from `s₀` of at most `q` queries for which every pre-query state is
-good. The final state may be bad, and the supremum is taken in the extended nonnegative reals. -/
+good. The final state may be bad, and the supremum is taken in the extended nonnegative reals:
+`worstPathBound H Bad δ q s₀ = ⨆ n ≤ q, ⨆ s : Fin (n + 1) → σ, ⨆ (_ : IsGoodQueryPath H Bad s₀ s),
+∑ i : Fin n, δ (s i.castSucc)`. -/
 noncomputable def worstPathBound {σ X Y : Type*} (H : σ → X → PMF (Y × σ))
     (Bad : Set σ) (δ : σ → ℝ≥0∞) (q : ℕ) (s₀ : σ) : ℝ≥0∞ :=
   ⨆ (n : ℕ) (_ : n ≤ q) (s : Fin (n + 1) → σ) (_ : IsGoodQueryPath H Bad s₀ s),
