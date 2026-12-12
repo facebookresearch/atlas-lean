@@ -52,8 +52,6 @@ the shocks themselves are not modelled.
   characteristics, random coefficients) and Section 6 (Equations (6.1), (6.2), (6.6) and (6.7),
   the utility `δ_j + μ_ij + ε_ij`, the mean utility, and the conditional and integrated logit
   market shares).
-* S. T. Berry, *Estimating Discrete-Choice Models of Product Differentiation*, RAND J. Econ. 25
-  (1994) 242–262, <https://doi.org/10.2307/2555829>, Sections 2–3.
 -/
 
 namespace Domains.Economics.IndustrialOrganization.BLPDemand
