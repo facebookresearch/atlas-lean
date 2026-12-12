@@ -1,11 +1,11 @@
 # Probabilistic polynomial-time Turing machines
 
-A *probabilistic* (randomized) Turing machine is a Turing machine with an additional read-only random tape whose cells hold independent, uniformly distributed bits. On an input $x$ its output is therefore a random variable over the choice of the random tape. It runs in time $T(n)$ if for every input $x \in \{0, 1\}^*$ and every content of the random tape it halts within $T(|x|)$ steps, and it is a *probabilistic polynomial-time* (PPT) machine if it runs in time $q(n)$ for some polynomial $q$, so that the bound also covers short inputs, including the empty one. A PPT machine is *uniform*: one machine serves every input length, as opposed to a non-uniform family of machines, one for each input length.
+A **uniform probabilistic polynomial-time** (PPT) Turing machine is a single [finite random-tape machine](random-tape-tm.md) $M$ for which there is a polynomial $q$ with natural-number coefficients such that, for every finite binary input $x$, the empty word included, and **every** random tape $r : \mathbb{Z} \to \{0,1\}$, the run of $M$ on $x$ with tape $r$ has halted after $q(|x|)$ transitions. Besides its read-only binary input, $M$ has finitely many initially blank binary work tapes, a write-only binary output and the read-only tape $r$, whose head starts at cell zero; its finite transition table reads only the current state and the scanned symbols. The same machine and the same polynomial serve every input length, and the bound holds for every random tape, not in expectation or almost surely.
 
-## Depends on
+## Remarks
 
-- [Runs of a machine given by a transition function](../../../../TheoryOfComputation/turing-machines/multi-tape-and-multi-stack/multi-tape-turing-machines/run-from-of-tr.md)
+The source's claims beyond the statement above: [the law of the random tape](tape-law.md) (Definition 23.4, p. 23) and [output probabilities at any valid time bound](output-law-apply.md) (p. 24).
 
 ## Sources
 
-- R. Pass and A. shelat, *A Course in Cryptography*, lecture notes, Cornell University, 2010, <https://www.cs.cornell.edu/courses/cs4830/2010fa/lecnotes.pdf>, Definitions 23.4 and 23.5, and Definition 26.8 for the non-uniform contrast
+- R. Pass and A. shelat, [*A Course in Cryptography*](https://www.cs.cornell.edu/courses/cs4830/2010fa/lecnotes.pdf), Cornell University, 2010, §2.1.2, Definition 23.4 (randomized algorithm, p. 23) and Definition 23.5 (running time, pp. 23–24); §2.1.3, Definition 26.8 (non-uniform PPT, p. 26), whose machine may vary with the input length. Definition 23.5 bounds the running time by $n^c$ for a constant $c$; the statement above allows any polynomial with natural-number coefficients.
