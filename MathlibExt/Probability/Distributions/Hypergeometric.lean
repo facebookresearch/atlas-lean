@@ -117,19 +117,25 @@ private lemma sum_mul_choose_mul_choose {N K : ℕ} (hK : K ≤ N) (n : ℕ) :
   calc (K + 1) * N.choose n * (N + 1) = (K + 1) * ((N + 1) * N.choose n) := by ring
     _ = (n + 1) * (K + 1) * (N + 1).choose (n + 1) := by rw [this]; ring
 
+/-- For any weights `f : ℕ → ℝ`, the `f`-weighted sum of the values `hypergeometricReal N K n k`
+over `0 ≤ k ≤ n` is `(∑ₖ f k C(K, k) C(N - K, n - k)) / C(N, n)`. -/
+private lemma sum_mul_hypergeometricReal_eq (f : ℕ → ℝ) (N K n : ℕ) :
+    ∑ k ∈ range (n + 1), f k * hypergeometricReal N K n k =
+      (∑ k ∈ range (n + 1), f k * (K.choose k * (N - K).choose (n - k) : ℝ)) / N.choose n := by
+  rw [Finset.sum_div]
+  refine Finset.sum_congr rfl fun k hk => ?_
+  rw [hypergeometricReal_of_le (Nat.lt_succ_iff.1 (mem_range.1 hk))]
+  ring
+
 /-- **Normalization.** For `K ≤ N` and `n ≤ N` the hypergeometric probabilities sum to one;
 this is Vandermonde's identity `∑ₖ C(K, k) C(N - K, n - k) = C(N, n)`. -/
 theorem sum_hypergeometricReal {N K n : ℕ} (hK : K ≤ N) (hn : n ≤ N) :
     ∑ k ∈ range (n + 1), hypergeometricReal N K n k = 1 := by
   have hpos : (0 : ℝ) < N.choose n := by exact_mod_cast Nat.choose_pos hn
-  calc ∑ k ∈ range (n + 1), hypergeometricReal N K n k
-      = (∑ k ∈ range (n + 1), (K.choose k * (N - K).choose (n - k) : ℝ)) / N.choose n := by
-        rw [Finset.sum_div]
-        refine Finset.sum_congr rfl fun k hk => ?_
-        rw [hypergeometricReal, ite_eq_left (Nat.lt_succ_iff.1 (mem_range.1 hk))]
-    _ = 1 := by
-        rw [div_eq_one_iff_eq hpos.ne']
-        exact_mod_cast sum_choose_mul_choose hK n
+  have h := sum_mul_hypergeometricReal_eq (fun _ => 1) N K n
+  simp only [one_mul] at h
+  rw [h, div_eq_one_iff_eq hpos.ne']
+  exact_mod_cast sum_choose_mul_choose hK n
 
 /-- **Mean.** For `0 < N`, `K ≤ N` and `n ≤ N` the hypergeometric law has mean `n K / N`. -/
 theorem sum_mul_hypergeometricReal {N K n : ℕ} (hN : 0 < N) (hK : K ≤ N) (hn : n ≤ N) :
@@ -138,15 +144,8 @@ theorem sum_mul_hypergeometricReal {N K n : ℕ} (hN : 0 < N) (hK : K ≤ N) (hn
   have hNpos : (0 : ℝ) < N := by exact_mod_cast hN
   have h : (∑ k ∈ range (n + 1), (k * (K.choose k * (N - K).choose (n - k)) : ℝ)) * N =
       n * K * N.choose n := by exact_mod_cast sum_mul_choose_mul_choose hK n
-  calc ∑ k ∈ range (n + 1), (k : ℝ) * hypergeometricReal N K n k
-      = (∑ k ∈ range (n + 1), (k * (K.choose k * (N - K).choose (n - k)) : ℝ)) /
-          N.choose n := by
-        rw [Finset.sum_div]
-        refine Finset.sum_congr rfl fun k hk => ?_
-        rw [hypergeometricReal, ite_eq_left (Nat.lt_succ_iff.1 (mem_range.1 hk))]
-        ring
-    _ = n * K / N := by
-        rw [div_eq_div_iff hpos.ne' hNpos.ne', h]
+  rw [sum_mul_hypergeometricReal_eq (fun k => (k : ℝ)) N K n,
+    div_eq_div_iff hpos.ne' hNpos.ne', h]
 
 /-- The second-factorial-moment identity
 `(∑ₖ k (k - 1) C(K, k) C(N - K, n - k)) N (N - 1) = n (n - 1) K (K - 1) C(N, n)`. -/
@@ -212,15 +211,8 @@ theorem sum_mul_sub_one_mul_hypergeometricReal {N K n : ℕ} (hN : 1 < N) (hK : 
       n * (n - 1) * (K * (K - 1)) * N.choose n := by
     have := congrArg (fun x : ℕ => (x : ℝ)) h
     simpa only [Nat.cast_mul, Nat.cast_sum, hcast] using this
-  calc ∑ k ∈ range (n + 1), (k : ℝ) * ((k : ℝ) - 1) * hypergeometricReal N K n k
-      = (∑ k ∈ range (n + 1), (k : ℝ) * ((k : ℝ) - 1) *
-          (K.choose k * (N - K).choose (n - k) : ℝ)) / N.choose n := by
-        rw [Finset.sum_div]
-        refine Finset.sum_congr rfl fun k hk => ?_
-        rw [hypergeometricReal, ite_eq_left (Nat.lt_succ_iff.1 (mem_range.1 hk))]
-        ring
-    _ = n * (n - 1) * (K * (K - 1)) / (N * (N - 1)) := by
-        rw [div_eq_div_iff hpos.ne' hNpos.ne', h']
+  rw [sum_mul_hypergeometricReal_eq (fun k => (k : ℝ) * ((k : ℝ) - 1)) N K n,
+    div_eq_div_iff hpos.ne' hNpos.ne', h']
 
 /-- **Variance.** For `1 < N`, `K ≤ N` and `n ≤ N` the hypergeometric law has variance
 `n K (N - K) (N - n) / (N² (N - 1))`. -/
