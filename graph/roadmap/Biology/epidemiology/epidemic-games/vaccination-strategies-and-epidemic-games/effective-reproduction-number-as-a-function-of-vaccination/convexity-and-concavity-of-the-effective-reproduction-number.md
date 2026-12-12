@@ -9,7 +9,7 @@ Basic properties: $R_e(0) = 0$, $R_e(\mathbf{1}) = R_0$, $R_e$ is non-decreasing
 **Theorem.** Let $K \ge 0$ be diagonally symmetrizable with eigenvalues $\lambda_1 \ge \lambda_2 \ge \dots \ge \lambda_N$ (so $\lambda_1 = R_0$, by Perron-Frobenius theory).
 
 1. If $\lambda_N \ge 0$ (all eigenvalues non-negative), then $R_e$ is convex on $[0,1]^N$.
-2. If $\lambda_2 \le 0$, then $R_e$ is concave on $[0,1]^N$.
+2. If $R_0$ is a simple eigenvalue of $K$ and every other eigenvalue is non-positive, then $R_e$ is concave on $[0,1]^N$. This holds in particular when $\lambda_2 \le 0$, and the two conditions agree except when $K = 0$ and $N \ge 2$, where $\lambda_2 = 0 \le 0$ but $R_0 = \lambda_1 = 0$ is not simple.
 
 This is the finite-dimensional case of the [convexity and concavity of $R_e$ for compact operators](convexity-and-concavity-of-the-effective-reproduction-number-for-compact-operators.md); see also [spectrum-preserving transformations of $R_e$](spectrum-preserving-transformations-of-re.md).
 
