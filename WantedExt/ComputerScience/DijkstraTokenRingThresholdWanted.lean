@@ -11,19 +11,13 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.Distributed.SelfStabilization
 public import CSLibExt.Computability.Distributed.TokenRing
+public import CSLibExt.Computability.Distributed.TokenRingCentralDaemon
 public import CSLibExt.Computability.Distributed.TokenRingConvergence
 public import Mathlib.Algebra.Ring.Periodic
 
 @[expose] public section
 
 namespace Cslib.Distributed.TokenRing
-
-/-- On a ring of `m + 1` machines, configurations assign one counter modulo `K` to each machine
-(an integer counter when `K = 0`). There is a single transition label. A transition from `x` to
-`y` exists exactly when one privileged machine makes its prescribed move in `x` and all other
-machines keep their values. -/
-def central_daemon_lts (m K : ℕ) : Cslib.LTS (ZMod (m + 1) → ZMod K) Unit where
-  Tr := fun x _ y ↦ Step x y
 
 /-- **Sharp central-daemon threshold for Dijkstra's token ring.** There are `m + 1 ≥ 2`
 machines and `K ≥ 2` counter states. Every configuration has an outgoing step. With every
