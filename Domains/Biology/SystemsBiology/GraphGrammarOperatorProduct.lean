@@ -143,12 +143,17 @@ theorem groundedEdgeMatrix_mul_apply {V : Type*} [Fintype V] [DecidableEq V]
       if Disjoint R₁ (R₂ \ L₂) ∧ Disjoint L₂ (L₁ \ R₁) ∧
           (∀ e ∈ (R₁ ∩ L₂) \ (L₁ ∪ R₂), s e = 0) then
         groundedEdgeMatrix (L₁ ∪ (L₂ \ R₁)) (R₂ ∪ (R₁ \ L₂)) t s else 0 := by
-  rw [Matrix.mul_apply]
-  simp only [groundedEdgeMatrix, ← Finset.prod_mul_distrib]
-  rw [← Fintype.prod_sum]
-  simp_rw [← Matrix.mul_apply, link_product]
-  rw [Fintype.prod_ite_zero]
-  simp only [Finset.disjoint_left, forall_and]
+  trans ∏ e : V × V,
+    (linkFactor (decide (e ∈ L₂)) (decide (e ∈ R₂)) *
+      linkFactor (decide (e ∈ L₁)) (decide (e ∈ R₁))) (t e) (s e)
+  · rw [Matrix.mul_apply]
+    simp only [groundedEdgeMatrix, ← Finset.prod_mul_distrib, Matrix.mul_apply]
+    exact (Fintype.prod_sum (fun (e : V × V) (j : Fin 2) =>
+      linkFactor (decide (e ∈ L₂)) (decide (e ∈ R₂)) (t e) j *
+      linkFactor (decide (e ∈ L₁)) (decide (e ∈ R₁)) j (s e))).symm
+  · simp_rw [link_product]
+    rw [Fintype.prod_ite_zero]
+    simp only [Finset.disjoint_left, forall_and, groundedEdgeMatrix]
 
 /-- With fixed compatible vertex matches on finite `V`, unit rates and normalizations, and
 preserved vertices, suppose the first output is disjoint from links newly created by the
@@ -164,7 +169,7 @@ theorem groundedEdgeMatrix_mul_of_nonclashing {V : Type*} [Fintype V] [Decidable
     groundedEdgeMatrix L₂ R₂ * groundedEdgeMatrix L₁ R₁ =
       groundedEdgeMatrix (L₁ ∪ (L₂ \ R₁)) (R₂ ∪ (R₁ \ L₂)) := by
   ext t s
-  rw [groundedEdgeMatrix_mul_apply, if_pos]
+  rw [groundedEdgeMatrix_mul_apply, ite_eq_left]
   refine ⟨hcreate, hconsume, fun e he => ?_⟩
   exact False.elim ((Finset.mem_sdiff.mp he).2 (htransient (Finset.mem_sdiff.mp he).1))
 
