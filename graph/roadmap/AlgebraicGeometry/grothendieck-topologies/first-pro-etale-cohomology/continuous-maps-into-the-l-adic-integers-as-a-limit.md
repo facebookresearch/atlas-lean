@@ -12,6 +12,11 @@ $\mathbb{Z}/\ell^{n+1}\mathbb{Z} \to \mathbb{Z}/\ell^n\mathbb{Z}$.
 This is the identity in Bhatt and Scholze's proof of their Lemma 6.8.2 (1), for $E = \mathbb{Q}_\ell$,
 $\mathcal{O}_E = \mathbb{Z}_\ell$ and $\varpi = \ell$.
 
+## Depends on
+
+- [The ring of p-adic integers](../../../NumberTheory/p-adic-numbers/p-adic-integers.md), for
+  $\mathbb{Z}_\ell$
+
 ## Sources
 
 - B. Bhatt and P. Scholze, *The pro-étale topology for schemes*, arXiv:1309.1198v2,
