@@ -121,12 +121,14 @@ theorem Tiles.exists_optimal {catalog : Finset Id} {tile : Id → Tile L Instr}
       cases other with
       | intro _ otherCover => exact least otherCode otherCost otherCover
 
-/-- **Optimal tiling by the root-cost recurrence.** A well-sorted intermediate-code tree has an
-unrestricted tiling exactly when it has a matching root tile whose holes have tilings. In that case
-there is a root tile whose holes all have least-cost tilings and whose cost—the tile's own cost plus
-the sum of the hole costs—is no larger than the corresponding cost for any other matching root tile
-with tileable holes. Thus the right side is false when no root tile can lead to a tiling, and
-otherwise records a tile attaining the minimum and the recursively optimal tilings of its holes.
+/-- **Optimal tiling by the root-cost recurrence.** An intermediate-code tree has an
+unrestricted tiling exactly when every catalog entry is semantically valid, a catalog tile matches
+the tree's well-sorted root, and every hole of that match has an unrestricted tiling. When the tree
+is tileable, some matching root tile has least-cost tilings at all of its holes; these
+assemble into a whole-tree tiling whose cost is the sum of those costs and the root tile's cost,
+no larger than the cost of any other whole-tree tiling or than the corresponding sum for any other
+matching root tile with tileable holes. Thus no such root match means no tiling, while a successful
+reconstructs a least-cost tiling from least-cost hole tilings.
 
 Source: Andrew C. Myers, *Instruction Selection*, Cornell University CS 4120 (2022), “Optimal
 tiling”, <https://courses.cs.cornell.edu/courses/cs4120/2022sp/notes/tiles/index.html>. -/
@@ -136,53 +138,87 @@ theorem Tiles.exists_iff_exists_optimal_root
     {eval : L.Term Empty → State → Value} {effect : L.Term Empty → State → State}
     {step : State × (List Nat → Value) → Instr → State × (List Nat → Value)}
     {n : Nat} {op : L.Functions n} {args : Fin n → L.Term Empty} {addr : List Nat} :
-    (∃ code cost, Tiles catalog tile returnsValue eval effect step false addr (.func op args)
-      (if returnsValue op then some addr else none) code cost) ↔
-    ∃ (id : Id) (holes : List (L.Term Empty))
-      (codes : Fin holes.length → List Instr) (costs : Fin holes.length → Nat),
-      id ∈ catalog ∧
-      Matches (tile id).pattern (.func op args) holes ∧
-      WellSorted returnsValue (.func op args) (returnsValue op) ∧
-      (∀ i, Tiles catalog tile returnsValue eval effect step false
-          (addr ++ [i.val]) (holes.get i) (some (addr ++ [i.val])) (codes i) (costs i) ∧
-        ∀ otherCode otherCost,
-          Tiles catalog tile returnsValue eval effect step false
-            (addr ++ [i.val]) (holes.get i) (some (addr ++ [i.val])) otherCode otherCost →
-            costs i ≤ otherCost) ∧
-      (∀ validId ∈ catalog,
-        Tile.Valid returnsValue eval effect step (tile validId)) ∧
-      ∀ otherId ∈ catalog, ∀ (otherHoles : List (L.Term Empty)),
-        Matches (tile otherId).pattern (.func op args) otherHoles →
-        ∀ (otherCodes : Fin otherHoles.length → List Instr)
-          (otherCosts : Fin otherHoles.length → Nat),
-          (∀ i, Tiles catalog tile returnsValue eval effect step false
-            (addr ++ [i.val]) (otherHoles.get i) (some (addr ++ [i.val]))
-              (otherCodes i) (otherCosts i)) →
-          (List.ofFn costs).sum + (tile id).cost ≤
-            (List.ofFn otherCosts).sum + (tile otherId).cost := by
+    ((∃ code cost, Tiles catalog tile returnsValue eval effect step false addr (.func op args)
+        (if returnsValue op then some addr else none) code cost) ↔
+      ∃ id ∈ catalog, ∃ holes,
+        Matches (tile id).pattern (.func op args) holes ∧
+        WellSorted returnsValue (.func op args) (returnsValue op) ∧
+        (∀ validId ∈ catalog, Tile.Valid returnsValue eval effect step (tile validId)) ∧
+        ∀ i, ∃ code cost, Tiles catalog tile returnsValue eval effect step false
+          (addr ++ [i.val]) (holes.get i) (some (addr ++ [i.val])) code cost) ∧
+    ((∃ code cost, Tiles catalog tile returnsValue eval effect step false addr (.func op args)
+        (if returnsValue op then some addr else none) code cost) →
+      ∃ (id : Id) (holes : List (L.Term Empty))
+        (codes : Fin holes.length → List Instr) (costs : Fin holes.length → Nat),
+        id ∈ catalog ∧
+        Matches (tile id).pattern (.func op args) holes ∧
+        WellSorted returnsValue (.func op args) (returnsValue op) ∧
+        (∀ i, Tiles catalog tile returnsValue eval effect step false
+            (addr ++ [i.val]) (holes.get i) (some (addr ++ [i.val])) (codes i) (costs i) ∧
+          ∀ otherCode otherCost,
+            Tiles catalog tile returnsValue eval effect step false
+              (addr ++ [i.val]) (holes.get i) (some (addr ++ [i.val])) otherCode otherCost →
+              costs i ≤ otherCost) ∧
+        (∀ validId ∈ catalog, Tile.Valid returnsValue eval effect step (tile validId)) ∧
+        Tiles catalog tile returnsValue eval effect step false addr (.func op args)
+          (if returnsValue op then some addr else none)
+          ((List.ofFn codes).flatten ++ (tile id).emit (.func op args)
+            (if returnsValue op then some addr else none)
+            (List.ofFn fun i : Fin holes.length ↦ addr ++ [i.val]))
+          ((List.ofFn costs).sum + (tile id).cost) ∧
+        (∀ otherCode otherCost,
+          Tiles catalog tile returnsValue eval effect step false addr (.func op args)
+            (if returnsValue op then some addr else none) otherCode otherCost →
+            (List.ofFn costs).sum + (tile id).cost ≤ otherCost) ∧
+        ∀ otherId ∈ catalog, ∀ (otherHoles : List (L.Term Empty)),
+          Matches (tile otherId).pattern (.func op args) otherHoles →
+          ∀ (otherCodes : Fin otherHoles.length → List Instr)
+            (otherCosts : Fin otherHoles.length → Nat),
+            (∀ i, Tiles catalog tile returnsValue eval effect step false
+              (addr ++ [i.val]) (otherHoles.get i) (some (addr ++ [i.val]))
+                (otherCodes i) (otherCosts i)) →
+            (List.ofFn costs).sum + (tile id).cost ≤
+              (List.ofFn otherCosts).sum + (tile otherId).cost) := by
   constructor
+  · constructor
+    · rintro ⟨code, cost, tiled⟩
+      cases tiled with
+      | intro valid cover =>
+          cases cover with
+          | @cover id _ _ _ holes _ mem matched sorted _ codes costs children =>
+              refine ⟨id, mem, holes, matched, sorted, valid, ?_⟩
+              intro i
+              exact ⟨codes i, costs i, .intro valid (children i)⟩
+    · rintro ⟨id, mem, holes, matched, sorted, valid, childTiled⟩
+      choose codes costs children using childTiled
+      have childCovers : ∀ i, StructuralTiles catalog tile returnsValue false
+          (addr ++ [i.val]) (holes.get i) (some (addr ++ [i.val])) (codes i) (costs i) := by
+        intro i
+        cases children i with
+        | intro _ cover => exact cover
+      exact ⟨_, _, .intro valid (.cover mem matched sorted (by simp) codes costs childCovers)⟩
   · rintro ⟨code, cost, tiled⟩
     cases tiled with
     | intro valid cover =>
-        obtain ⟨id, holes, codes, costs, mem, matched, sorted, optimalChildren, leastRoot⟩ :=
-          cover.exists_optimal_root
-        refine ⟨id, holes, codes, costs, mem, matched, sorted, ?_, valid, ?_⟩
+        obtain ⟨id, holes, codes, costs, mem, matched, sorted, optimalChildren,
+          leastWhole, leastRoot⟩ := cover.exists_optimal_root
+        have childCovers : ∀ i, StructuralTiles catalog tile returnsValue false
+            (addr ++ [i.val]) (holes.get i) (some (addr ++ [i.val])) (codes i) (costs i) :=
+          fun i ↦ (optimalChildren i).1
+        refine ⟨id, holes, codes, costs, mem, matched, sorted, ?_, valid,
+          .intro valid (.cover mem matched sorted (by simp) codes costs childCovers), ?_, ?_⟩
         · intro i
           refine ⟨.intro valid (optimalChildren i).1, ?_⟩
           intro otherCode otherCost other
           cases other with
           | intro _ otherCover => exact (optimalChildren i).2 otherCode otherCost otherCover
+        · intro otherCode otherCost other
+          cases other with
+          | intro _ otherCover => exact leastWhole otherCode otherCost otherCover
         · intro otherId otherMem otherHoles otherMatched otherCodes otherCosts otherChildren
           apply leastRoot otherId otherMem otherHoles otherMatched otherCodes otherCosts
           intro i
           cases otherChildren i with
           | intro _ otherCover => exact otherCover
-  · rintro ⟨id, holes, codes, costs, mem, matched, sorted, optimalChildren, valid, _⟩
-    have childCovers : ∀ i, StructuralTiles catalog tile returnsValue false
-        (addr ++ [i.val]) (holes.get i) (some (addr ++ [i.val])) (codes i) (costs i) := by
-      intro i
-      cases (optimalChildren i).1 with
-      | intro _ cover => exact cover
-    exact ⟨_, _, .intro valid (.cover mem matched sorted (by simp) codes costs childCovers)⟩
 
 end Cslib.InstructionSelection

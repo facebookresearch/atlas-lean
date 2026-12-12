@@ -202,6 +202,10 @@ theorem StructuralTiles.exists_optimal_root
           StructuralTiles catalog tile returnsValue false
             (addr ++ [i.val]) (holes.get i) (some (addr ++ [i.val])) otherCode otherCost →
             costs i ≤ otherCost) ∧
+      (∀ otherCode otherCost,
+        StructuralTiles catalog tile returnsValue false addr (.func op args)
+          (if returnsValue op then some addr else none) otherCode otherCost →
+          (List.ofFn costs).sum + (tile id).cost ≤ otherCost) ∧
       ∀ otherId ∈ catalog, ∀ (otherHoles : List (L.Term Empty)),
         Matches (tile otherId).pattern (.func op args) otherHoles →
         ∀ (otherCodes : Fin otherHoles.length → List Instr)
@@ -214,7 +218,7 @@ theorem StructuralTiles.exists_optimal_root
   obtain ⟨optimalCode, optimalCost, optimal, least⟩ := tiled.exists_optimal
   cases optimal with
   | @cover id _ _ _ holes _ mem matched sorted _ codes costs children =>
-      refine ⟨id, holes, codes, costs, mem, matched, sorted, ?_, ?_⟩
+      refine ⟨id, holes, codes, costs, mem, matched, sorted, ?_, least, ?_⟩
       · intro i
         refine ⟨children i, ?_⟩
         intro otherCode otherCost other

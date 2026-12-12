@@ -206,7 +206,7 @@ private theorem tree_unrestricted :
 example : ∃ (id : Id) (holes : List (ir.Term Empty)) (costs : Fin holes.length → Nat),
     id ∈ catalog ∧ Matches (tile id).pattern tree holes ∧
       (List.ofFn costs).sum + (tile id).cost ≤ 8 := by
-  obtain ⟨id, holes, _, costs, mem, matched, _, _, leastRoot⟩ :=
+  obtain ⟨id, holes, _, costs, mem, matched, _, _, _, leastRoot⟩ :=
     tree_unrestricted.exists_optimal_root
   refine ⟨id, holes, costs, mem, matched, ?_⟩
   apply leastRoot .add (by decide) [product, input 2] (add_match product (input 2))
