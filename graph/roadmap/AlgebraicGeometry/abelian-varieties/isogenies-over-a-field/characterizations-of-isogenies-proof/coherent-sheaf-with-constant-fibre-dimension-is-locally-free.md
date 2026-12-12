@@ -16,13 +16,11 @@ ideals of an affine $k$-algebra meet in $0$.
 
 Compare [the ring-theoretic statement with constant fibre rank at all primes](../../../../RingTheory/modules/free-locus-and-rank-of-a-module/projective-of-is-reduced-of-finrank-fibe.md).
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Geometrically reduced variety over a field](../../../schemes-and-morphisms/varieties-over-a-field/is-variety.md), for varieties over $k$
-
-## Proof depends on
-
-This node has no prerequisites.
 
 ## Sources
 
