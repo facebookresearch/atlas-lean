@@ -14,11 +14,13 @@ An *additive EU representation* of a preference $\succsim$ on menus is a finite,
 
 **Lemma.** If $(\mu, K)$ is a regret representation with value function $V$, then there is a finite signed Borel measure $\nu$ on $\mathcal U$ with $V(A) = \int_{\mathcal U} \max_{p \in A} u(p)\, \nu(du)$ for every menu $A$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 None beyond the definitions on this page.
 
-## Proof depends on
+Proof prerequisites:
 
 None beyond the statement prerequisites. The source's argument:
 
