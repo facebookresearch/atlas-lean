@@ -8,7 +8,9 @@ $$
 
 is a twice continuously differentiable function $u : \mathbb{R}^2 \to \mathbb{R}$ such that $u_{tt}(t, x) = u_{xx}(t, x) + h(t, x)$ for every $(t, x) \in \mathbb{R}^2$, and $u(0, x) = f(x)$ and $u_t(0, x) = g(x)$ for every $x \in \mathbb{R}$. Time runs over all of $\mathbb{R}$, negative times included. When $h = 0$ this is the Cauchy problem for the homogeneous wave equation $u_{tt} = u_{xx}$; for nonzero $h$ the equation is forced.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Continuous differentiability on a set](../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 - [Partial derivative along a coordinate axis](../../real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md)
