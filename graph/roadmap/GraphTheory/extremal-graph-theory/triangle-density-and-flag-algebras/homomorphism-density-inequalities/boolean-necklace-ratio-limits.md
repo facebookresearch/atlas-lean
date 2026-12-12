@@ -13,7 +13,7 @@ Here a step graphon divides $[0,1]$ into equal intervals indexed by vertices and
 
 Start with Alon's triangle-free regular graphs $A(k)$ with order $\Theta(2^{3k})$, degree $\Theta(2^{2k})$, and all adjacency eigenvalues other than the top one of absolute value $O(2^k)$. Alon's Theorem 2.1 requires $k$ not divisible by $3$. For positive integers $j$, take $k_s=3(\ell-s+1)j+1$ for each $s=2,\ldots,\ell$, and enlarge every edge of $A(k_s)$ to an $s$-clique. Take $r_s$ copies of this graph, and use the disjoint union of all the copies as the host.
 
-Let $N$ be the number of vertices in the whole host. For a fixed $q$, the two-rooted $K_q$ density kernel vanishes on blocks with $s<q$. For $s\ge q$, each edge lies in a unique maximal clique of size $s$, so there are $b_{s,q}=(s-2)!/(s-q)!$ ordered choices for the remaining $q-2$ vertices. Integrating these positions contributes $b_{s,q}/N^{q-2}$ on each adjacent pair of vertex intervals. Integrating against a function that is constant on the vertex intervals adds another $1/N$. Thus the operator on the block has the adjacency eigenvalues multiplied by $b_{s,q}/N^{q-1}$; its action is zero on functions with integral zero on each vertex interval. For $s=q=2$, the multiplier is simply $1/N$ and there is no clique enlargement.
+Let $N$ be the number of vertices in the whole host. For a fixed $q$, the two-rooted $K_q$ density kernel vanishes on blocks with $s<q$. For $s\ge q$, each edge lies in a unique maximal clique of size $s$, so there are $b_{s,q}=(s-2)!/(s-q)!$ ordered choices for the remaining $q-2$ vertices. Integrating these positions contributes $b_{s,q}/N^{q-2}$ on each adjacent pair of vertex intervals. Integrating against a function that is constant on the vertex intervals adds another $1/N$. Thus the operator on the block has the adjacency eigenvalues multiplied by $b_{s,q}/N^{q-1}$; its action is zero on functions with integral zero on each vertex interval. For $s=q=2$, the multiplier is simply $1/N$ and there is no clique enlargement. The $(q-2)!$ factor relative to the binomial coefficient printed in Lemma 2.17 counts the orders of the remaining clique vertices in the labeled integration positions.
 
 Factor out the common $N^{-(q-1)}$, which cancels from both ratios. The adjacency estimates of Lemmas 2.18 and 2.20 for $s\ge 3$, and Alon's Theorem 2.1 for $s=2$, give a leading eigenvalue of order $2^{2k_s}$. The remaining eigenvalues are $O(2^{k_s})$ in absolute value, and all but $O(2^{3k_s})$ are $O(1)$. Each block has $O(2^{5k_s})$ vertices, including the unexpanded Alon graph with $2^{3k_s}$ vertices. Hence, for $m=4,8,12$, the contribution of the remaining eigenvalues to the $m$th power sum is $O(2^{(m+3)k_s}+2^{5k_s})$, smaller in order than the leading contribution of order $2^{2mk_s}$. The fixed positive factors $b_{s,q}$ do not change these orders.
 
@@ -26,6 +26,7 @@ For $s>q$, the gap $k_q-k_s=3(s-q)j$ tends to infinity, so the blocks with $s=q$
 
 ## Proof depends on
 
+- [Alon's explicit triangle-free graphs with a spectral bound](../../../graph-ramsey-theory/off-diagonal-ramsey-numbers/alon-explicit-triangle-free-ramsey-graphs.md)
 - [Necklace densities as eigenvalue power sums](necklace-density-power-sums.md)
 
 ## Sources

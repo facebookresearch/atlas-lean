@@ -24,6 +24,7 @@ Minimize the resulting expression over the product of the chosen closed interval
 
 - [The region bounded by reciprocal parabola secants](reciprocal-parabola-region.md), for the lower boundary and the bound $y\ge x^2$.
 - [A continuous function attains its minimum on a nonempty compact set](../../../../Topology/compactness/extreme-value-theorem/exists-is-min-on.md)
+- [Fermat's theorem at a local minimum](../../../../Analysis/real-functions/differential-calculus/local-extrema-and-the-second-derivative-test/fermat-s-theorem-at-a-local-minimum.md)
 
 ## Sources
 
