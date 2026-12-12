@@ -23,12 +23,9 @@ open WantedExt.Biology.BayesianMissingInformationWanted
 open scoped ENNReal
 
 open Classical in
-/-- For a law `μ` on a measurable parameter space, a random transition kernel `Θ` with measurable
-state space, an action `a`, current state `s` and observation `y`, weight `μ` by `Θ(ω,a,s,y)`
-and divide by the predictive mass of `{y}`; keep `μ` unchanged if that mass vanishes.
-
-Sources: Little and Sommer, *Learning and exploration in action-perception loops*, Appendix A3,
-https://doi.org/10.3389/fncir.2013.00037; the null-observation convention is specified here. -/
+/-- Bayesian conditioning on one transition: multiply the current posterior by the
+transition likelihood and divide by its posterior predictive probability. For an impossible
+outcome the unchanged posterior is an arbitrary fallback. -/
 noncomputable def posteriorAfterTransition {Ω A S : Type*} [mΩ : MeasurableSpace Ω]
     [mS : MeasurableSpace S] (μ : Measure Ω) (Θ : Ω → A → S → PMF S)
     (a : A) (s y : S) : Measure Ω :=
@@ -36,23 +33,18 @@ noncomputable def posteriorAfterTransition {Ω A S : Type*} [mΩ : MeasurableSpa
   if p = 0 then μ else p⁻¹ • μ.withDensity (fun ω ↦ Θ ω a s y)
 
 open Classical in
-/-- For three kernels on finite action and state spaces, subtract the updated missing information
-from the previous missing information, in bits, if both are finite; otherwise return zero.
-
-Sources: Little and Sommer, *Learning and exploration in action-perception loops*, Eq. (6),
-https://doi.org/10.3389/fncir.2013.00037; the fallback on infinite costs is specified here. -/
+/-- Signed reduction in missing information, in bits. The difference is taken in `ℝ`
+only when both costs are finite; otherwise the value is set to zero. The theorem below
+ensures that this fallback occurs only on a null set under each outcome-weighted law. -/
 noncomputable def informationGain {A S : Type*} [finA : Fintype A] [finS : Fintype S]
     (Θ estimate updated : A → S → PMF S) : ℝ :=
   if missingInformation Θ estimate < ∞ ∧ missingInformation Θ updated < ∞ then
     (missingInformation Θ estimate).toReal - (missingInformation Θ updated).toReal
   else 0
 
-/-- For a parameter law `μ` on a measurable space and kernels on finite action and state spaces,
-integrate the signed information gain after `a` at `s`, averaging over `y` with its conditional
-mass `Θ(ω,a,s,y)` at the same parameter `ω`. The estimate and each outcome's update are fixed.
-
-Sources: Little and Sommer, *Learning and exploration in action-perception loops*, Theorem 2,
-https://doi.org/10.3389/fncir.2013.00037. -/
+/-- Expected information gain of action `a` at state `s`. The kernel is drawn from `μ`
+and, conditional on that kernel, the outcome `y` has probability `Θ ω a s y`.
+Thus the kernel and the imagined observation retain their Bayesian dependence. -/
 noncomputable def predictedInformationGain {Ω A S : Type*} [mΩ : MeasurableSpace Ω]
     [finA : Fintype A] [finS : Fintype S] (μ : Measure Ω) (Θ : Ω → A → S → PMF S)
     (estimate : A → S → PMF S) (updated : S → A → S → PMF S) (a : A) (s : S) : ℝ :=
@@ -150,24 +142,26 @@ private theorem gain_eq_row {p q u : A → S → PMF S} {a : A} {s : S}
 
 end Bounds
 
-/-- **Predicted information gain.** Let `μ` be the posterior probability law of a random
-controllable Markov kernel `Θ` on finite nonempty action and state spaces with measurable
-singleton states. Assume its rows are measurable and their real-valued probability vectors are
-independent under `μ`. Let `estimate` be its coordinatewise mean. For action `a` at state `s`,
-let `updated y` be the mean after reweighting by the likelihood of `y` if the predictive mass
-is nonzero, and the original estimate otherwise. The chosen action and state witness both
-nonemptiness conditions.
+/-- **Predicted information gain.** On finite nonempty action and state spaces, let `μ`
+be the posterior law of an unknown controllable Markov kernel after the transition data.
+Assume its rows are measurable and independent under this posterior. This is the product
+posterior condition obtained from independent prior rows and transition likelihoods; it
+is imposed after conditioning, since arbitrary conditioning need not preserve independence.
+Let `estimate` be the posterior mean and, for each possible outcome, let `updated` be the
+mean under the posterior reweighted by that transition's likelihood. For an impossible
+outcome use `estimate` as the updated model.
 
-The expected original missing information is finite. For each possible observation the posterior
-is normalized, other rows are unchanged, and under its likelihood-weighted law both costs are
-almost surely finite and their decrease is the true row's mean log ratio in bits. This gain is
-jointly integrable after averaging over outcomes. All updated-to-original row divergences are
-finite, and predicted gain is their nonnegative predictive average in bits. Zero-mass states
-contribute zero; no full-support assumption or finite parameter space is needed.
+Only the observed row changes. Almost everywhere under the outcome-weighted law, both
+missing-information costs are finite and their signed difference is the true row's
+logarithmic gain. Its joint expectation is finite and equals the current predictive average
+of the KL divergence of the updated row relative to the current row. These divergences are
+finite and the expectation is nonnegative. All information is measured in bits, dividing
+Mathlib's natural-logarithm KL divergence by `Real.log 2`. The finiteness and null-set clauses
+make the real-valued formulation valid even when some predictive entries vanish.
 
-Sources: Little and Sommer, *Learning and exploration in action-perception loops*, §3.1,
-Eqs. (6)–(7), Theorem 2 and Appendix A3, https://doi.org/10.3389/fncir.2013.00037.
-The independent-row hypothesis is explicit here; support and finiteness are derived here. -/
+Source: D. Y. Little and F. T. Sommer, "Learning and exploration in action-perception loops",
+Frontiers in Neural Circuits 7 (2013), 37, Section 3.1, Eqs. 6–7, Theorem 2 and Appendix A3,
+https://doi.org/10.3389/fncir.2013.00037. -/
 theorem predictedInformationGain_eq_sum_klDiv {Ω A S : Type*} [mΩ : MeasurableSpace Ω]
     [finA : Fintype A] [_neA : Nonempty A] [finS : Fintype S] [_neS : Nonempty S]
     [mS : MeasurableSpace S] [singletons : MeasurableSingletonClass S]
