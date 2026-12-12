@@ -130,7 +130,7 @@ fixed preceding generator is the linear-time constant multiplication specific to
 Wiedemann tower.
 
 Sources: Doug Wiedemann, *An Iterated Quadratic Extension of GF(2)*, Fibonacci Quarterly
-(1988), Theorem 2(i), p. 291; Benjamin E. Diamond and Jim Posen, *Succinct Arguments over
+(1988), Theorem 2(i), p. 292; Benjamin E. Diamond and Jim Posen, *Succinct Arguments over
 Towers of Binary Fields*, EUROCRYPT (2025), Sections 2.3 and 4.3 in the numbering of IACR
 ePrint 2023/1784, version of 27 April 2025, a major revision of the EUROCRYPT 2025 paper. -/
 theorem_wanted towerPacking (i k : ℕ) :
