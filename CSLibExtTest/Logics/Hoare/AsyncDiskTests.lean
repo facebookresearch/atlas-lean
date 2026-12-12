@@ -60,4 +60,9 @@ example : CrashThenRecover (fun d result => read d 0 = some 7 ∧ write d 0 30 =
     written repaired :=
   ⟨mixed, mixed_crash, rfl, rfl⟩
 
+-- The bundled model is assembled from these operations.
+example : (model 3 ℕ).read disk 0 = some 10 := rfl
+
+example (d : Disk 3 ℕ) : (model 3 ℕ).sync d = sync d := rfl
+
 end Cslib.Hoare.AsyncDisk.Tests

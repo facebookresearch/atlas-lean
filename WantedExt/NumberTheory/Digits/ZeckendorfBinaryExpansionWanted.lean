@@ -75,9 +75,14 @@ public theorem ascLexLT_example :
         Finsupp.single 3 3 + Finsupp.single 4 7)
       (Finsupp.single 0 1 + Finsupp.single 1 3 + Finsupp.single 2 1 + Finsupp.single 3 4 +
         Finsupp.single 4 7) := by
-  refine ⟨3, by simp, fun j hj => ?_⟩
-  simp only [Finsupp.coe_add, Pi.add_apply, Finsupp.single_apply]
-  split_ifs <;> omega
+  refine ⟨3, ?_, fun j hj => ?_⟩
+  · simp only [Finsupp.coe_add, Pi.add_apply, Finsupp.single_apply]
+    decide
+  · have h0 : (0 : ℕ) ≠ j := Nat.ne_of_lt (lt_trans (by decide) hj)
+    have h1 : (1 : ℕ) ≠ j := Nat.ne_of_lt (lt_trans (by decide) hj)
+    have h2 : (2 : ℕ) ≠ j := Nat.ne_of_lt (lt_trans (by decide) hj)
+    have h3 : (3 : ℕ) ≠ j := Nat.ne_of_lt hj
+    simp only [Finsupp.coe_add, Pi.add_apply, Finsupp.single_apply, h0, h1, h2, h3, ↓reduceIte]
 
 /-- **Zeckendorf collections contain zero.** Every Zeckendorf collection $E$ of finitely supported
 coefficient functions $\mathbb N \to \mathbb N$ contains the zero coefficient function.
@@ -129,10 +134,9 @@ public theorem subcollectionCount_of_nonpos (E : Set (ℕ →₀ ℕ)) (H : ℕ 
     (hx : x ≤ 0) : subcollectionCount E H x = 0 := by
   have h : {n : ℕ | (n : ℝ) < x ∧ ∃ μ ∈ E, zeckendorfEval H μ = n} = ∅ := by
     ext n
-    simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_and]
-    intro hn
-    exact absurd hn (not_lt.mpr (le_trans hx (Nat.cast_nonneg n)))
-  simp [subcollectionCount, h]
+    exact ⟨fun hn => absurd hn.1 (not_lt.mpr (le_trans hx (Nat.cast_nonneg n))), fun h => h.elim⟩
+  unfold subcollectionCount
+  rw [h, Set.ncard_empty]
 
 /-- **Power-law bounds for the subcollection count.** Let $L$ and $\tilde L$ be lists of natural
 numbers of length at least $2$ with nonzero first entries, and let $E$ and $\tilde E$ be the
@@ -557,7 +561,12 @@ Notation 2. -/
 public theorem mem_zeckendorfSmoothSet_iff {L L' : List ℕ} {Q' : ℕ → ℝ} {x : ℝ} :
     x ∈ zeckendorfSmoothSet L L' Q' ↔
       ∃ ε ∈ lStarCollection L', ε ∉ lStarClosure L ∧ zeckendorfRealEval Q' ε = x := by
-  simp [zeckendorfSmoothSet, and_assoc]
+  unfold zeckendorfSmoothSet
+  constructor
+  · rintro ⟨ε, ⟨h1, h2⟩, h3⟩
+    exact ⟨ε, h1, h2, h3⟩
+  · rintro ⟨ε, h1, h2, h3⟩
+    exact ⟨ε, ⟨h1, h2⟩, h3⟩
 
 /-- **Reversals characterize the nonzero elements of $\bar E^\ast$.** Let $L$ be a list of natural
 numbers of length at least $2$ with nonzero first entry, let $E$ be the periodic Zeckendorf

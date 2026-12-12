@@ -128,6 +128,20 @@ theorem trib_add_two_sub_three_mul_add_two (k : ℕ)
   rw [trib_eq_tribNat (m := 3 * k + 2) (by omega), trib_eq_tribNat (m := 3 * k) (by omega), hsum]
   exact tribNat_add_two_sub_three_mul_add_two k hk
 
+/-- Shifting the index by three: for an integer `n ≥ 0` and a natural number `m`,
+`t(n+3) - ∑_{i=0}^{m} (t(n+3-3i-1) + t(n+3-3i-2))` equals
+`t(n) - ∑_{i=0}^{m-1} (t(n-3i-1) + t(n-3i-2))`. -/
+private theorem trib_add_three_sub_sum (n : ℤ) (hn : 0 ≤ n) (m : ℕ) :
+    trib (n + 3) - ∑ i ∈ Finset.range (m + 1),
+        (trib (n + 3 - 3 * (i : ℤ) - 1) + trib (n + 3 - 3 * (i : ℤ) - 2)) =
+      trib n - ∑ i ∈ Finset.range m,
+        (trib (n - 3 * (i : ℤ) - 1) + trib (n - 3 * (i : ℤ) - 2)) := by
+  -- Removing the first summand leaves the indices for `n`.
+  have hshift (i : ℕ) : n + 3 - 3 * ((i + 1 : ℕ) : ℤ) = n - 3 * (i : ℤ) := by omega
+  rw [Finset.sum_range_succ', trib_recurrence (n + 3) (by omega)]
+  simp only [hshift, Nat.cast_zero, mul_zero, sub_zero, add_sub_cancel_right]
+  linear_combination
+
 /-- **Tribonacci partial-sum identity for $t(3k)$.** Let $t$ be the tribonacci numbers with
 $t(0) = 1$, $t(1) = 0$, $t(2) = 1$ and $t(n) = t(n-1) + t(n-2) + t(n-3)$ for $n \ge 3$,
 extended by $t(n) = 0$ for $n < 0$. For every natural number $k$,
@@ -146,23 +160,9 @@ theorem trib_three_mul (k : ℕ) :
     -- The only summand is `t(-1) + t(-2) = 0`.
     decide
   | succ k ih =>
-    -- Removing the first summand leaves the indices for `k`.
-    have hshift (i : ℕ) :
-        3 * ((k + 1 : ℕ) : ℤ) - 3 * ((i + 1 : ℕ) : ℤ) =
-          3 * (k : ℤ) - 3 * (i : ℤ) := by
-      omega
-    have hrec : trib (3 * ((k + 1 : ℕ) : ℤ)) =
-        trib (3 * ((k + 1 : ℕ) : ℤ) - 1) +
-          trib (3 * ((k + 1 : ℕ) : ℤ) - 2) + trib (3 * (k : ℤ)) := by
-      rw [trib_eq_tribNat (m := 3 * k + 3) (by omega),
-        trib_eq_tribNat (m := 3 * k + 2) (by omega),
-        trib_eq_tribNat (m := 3 * k + 1) (by omega),
-        trib_eq_tribNat (m := 3 * k) (by omega)]
-      exact tribNat_add_three _
-    rw [Finset.sum_range_succ']
-    simp only [hshift, Nat.cast_zero, mul_zero, sub_zero]
-    rw [hrec, ih]
-    ac_rfl
+    have h := trib_add_three_sub_sum (3 * (k : ℤ)) (by omega) (k + 1)
+    rw [show 3 * ((k + 1 : ℕ) : ℤ) = 3 * (k : ℤ) + 3 by omega]
+    linear_combination h + ih
 
 /-- **Tribonacci partial-sum identity for $t(3k+1)$.** Let $t$ be the tribonacci numbers with
 $t(0) = 1$, $t(1) = 0$, $t(2) = 1$ and $t(n) = t(n-1) + t(n-2) + t(n-3)$ for $n \ge 3$,
@@ -183,14 +183,9 @@ theorem trib_three_mul_add_one (k : ℕ) :
     -- The only summand is `t(0) + t(-1) = 1`, which cancels the `-1`.
     decide
   | succ k ih =>
-    have hshift (i : ℕ) :
-        3 * ((k + 1 : ℕ) : ℤ) + 1 - 3 * ((i + 1 : ℕ) : ℤ) =
-          3 * (k : ℤ) + 1 - 3 * (i : ℤ) := by omega
-    rw [Finset.sum_range_succ']
-    simp only [hshift, Nat.cast_zero, mul_zero, sub_zero]
-    rw [trib_recurrence _ (by omega),
-      show 3 * ((k + 1 : ℕ) : ℤ) + 1 - 3 = 3 * (k : ℤ) + 1 by omega, ih]
-    ac_rfl
+    have h := trib_add_three_sub_sum (3 * (k : ℤ) + 1) (by omega) (k + 1)
+    rw [show 3 * ((k + 1 : ℕ) : ℤ) + 1 = 3 * (k : ℤ) + 1 + 3 by omega]
+    linear_combination h + ih
 
 /-- One step of length three for the sum `t(n) + t(n-2)`. -/
 private theorem trib_add_two_sub_step (n : ℤ) (hn : 5 ≤ n) :
@@ -255,30 +250,12 @@ theorem trib_three_mul_add_two (k : ℕ) :
       ∑ i ∈ Finset.range (k + 1),
         (trib (3 * (k : ℤ) + 2 - 3 * (i : ℤ) - 1) +
           trib (3 * (k : ℤ) + 2 - 3 * (i : ℤ) - 2)) := by
-  let term (j i : ℕ) :=
-    trib (3 * (j : ℤ) + 2 - 3 * (i : ℤ) - 1) +
-      trib (3 * (j : ℤ) + 2 - 3 * (i : ℤ) - 2)
-  change trib (3 * (k : ℤ) + 2) = ∑ i ∈ Finset.range (k + 1), term k i
   induction k with
-  | zero => norm_num [term, trib, tribNat, Finset.sum_range_one]
+  | zero => norm_num [trib, tribNat, Finset.sum_range_one]
   | succ k ih =>
-    have hrec : trib (3 * ((k + 1 : ℕ) : ℤ) + 2) =
-        trib (3 * ((k + 1 : ℕ) : ℤ) + 2 - 1) +
-          trib (3 * ((k + 1 : ℕ) : ℤ) + 2 - 2) + trib (3 * (k : ℤ) + 2) := by
-      let j := 3 * k + 2
-      rw [trib_eq_tribNat (m := j + 3) (by dsimp [j]; omega),
-        trib_eq_tribNat (m := j + 2) (by dsimp [j]; omega),
-        trib_eq_tribNat (m := j + 1) (by dsimp [j]; omega),
-        trib_eq_tribNat (m := j) (by dsimp [j])]
-      exact tribNat_add_three j
-    have htail (i : ℕ) : term (k + 1) (i + 1) = term k i := by
-      dsimp [term]
-      exact congrArg₂ (· + ·) (congrArg trib (by omega)) (congrArg trib (by omega))
-    rw [Finset.sum_range_succ', show (∑ i ∈ Finset.range (k + 1), term (k + 1) (i + 1)) =
-      ∑ i ∈ Finset.range (k + 1), term k i from Finset.sum_congr rfl (fun i _ => htail i), ← ih]
-    rw [hrec]
-    simp only [term, Nat.cast_zero, mul_zero, sub_zero]
-    ac_rfl
+    have h := trib_add_three_sub_sum (3 * (k : ℤ) + 2) (by omega) (k + 1)
+    rw [show 3 * ((k + 1 : ℕ) : ℤ) + 2 = 3 * (k : ℤ) + 2 + 3 by omega]
+    linear_combination h + ih
 
 /-- The identity for `tribNat`, with the sum written as `t(0) + t(1) + ⋯ + t(m)`. -/
 private theorem tribNat_eq_add_sum_range (m : ℕ) :

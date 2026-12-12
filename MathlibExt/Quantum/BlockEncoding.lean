@@ -38,8 +38,18 @@ variable {ι κ μ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ] [Decidabl
 def ancillaBlock (o : κ) (U : Matrix (κ × ι) (κ × ι) ℂ) : Matrix ι ι ℂ :=
   Matrix.of fun i j => U (o, i) (o, j)
 
-/-- Definition 43 for an ancilla register `κ` with reference basis vector `o`: the
-normalization `α` and error `ε` are nonnegative reals. -/
+/-- **Block encoding.** Let $\iota$ and $\kappa$ be finite index sets. All matrices are complex, and
+the norm is the operator norm induced by the Euclidean norm. For a matrix $A$ on a register indexed
+by $\iota$, reals $\alpha, \varepsilon$, an ancilla register indexed by $\kappa$ with a reference
+basis vector $o$, and a matrix $U$ on $\kappa \times \iota$, $U$ is an $(\alpha, \varepsilon)$ block
+encoding of $A$ when $U$ is unitary,
+$\lVert A - \alpha\,(\langle o| \otimes I)\,U\,(|o\rangle \otimes I)\rVert \le \varepsilon$, and
+$\alpha \ge 0$, $\varepsilon \ge 0$.
+
+Source: A. Gilyén, Y. Su, G. H. Low and N. Wiebe, "Quantum singular value transformation and beyond:
+exponential improvements for quantum matrix arithmetics", arXiv:1806.01838v1 (6 June 2018 version),
+Definition 43, which gives the qubit, all-zero-ancilla case; *Proceedings of STOC 2019*,
+Definition 24. -/
 def IsBlockEncoding (A : Matrix ι ι ℂ) (α ε : ℝ) (o : κ)
     (U : Matrix (κ × ι) (κ × ι) ℂ) : Prop :=
   U ∈ Matrix.unitaryGroup (κ × ι) ℂ ∧ ‖A - (α : ℂ) • ancillaBlock o U‖ ≤ ε ∧ 0 ≤ α ∧ 0 ≤ ε
@@ -200,7 +210,8 @@ theorem isBlockEncoding_self {U : Matrix ι ι ℂ} (hU : U ∈ Matrix.unitaryGr
   rw [ancillaBlock_trivialEncoding]
   simp
 
-/-- The one-ancilla unitary `X ⊗ (1 - P) + 1 ⊗ P`, whose ancilla block is `P`. -/
+/-- The one-ancilla matrix X ⊗ (I − P) + I ⊗ P, with diagonal blocks P and off-diagonal blocks
+I − P. -/
 def projEncoding (P : Matrix ι ι ℂ) : Matrix (Fin 2 × ι) (Fin 2 × ι) ℂ :=
   Matrix.of fun p q => if p.1 = q.1 then P p.2 q.2 else (1 - P) p.2 q.2
 
@@ -322,8 +333,10 @@ theorem isBlockEncoding_smul_projection {P : Matrix ι ι ℂ} (hP : IsStarProje
 def swapAncillaEquiv (κ μ ι : Type*) : κ × (μ × ι) ≃ (μ × κ) × ι :=
   (Equiv.prodAssoc κ μ ι).symm.trans ((Equiv.prodComm κ μ).prodCongr (Equiv.refl ι))
 
-/-- The product unitary `(I_μ ⊗ U)(I_κ ⊗ V)` on `(μ × κ) × ι`: `V` acts on `μ × ι` first, then
-`U` on `κ × ι`, each as the identity on the other ancilla (Lemma 53 and its footnote 25). -/
+/-- **Product matrix on two ancilla registers.** For finite types `κ`, `μ`, `ι`, a complex matrix
+`U` on `κ × ι` and a complex matrix `V` on `μ × ι`, `ancillaMul U V` is the matrix
+`(I_μ ⊗ U)(I_κ ⊗ V)` on `(μ × κ) × ι`, with both factors reindexed to `(μ × κ) × ι`: `V` acts on
+`μ × ι` first, then `U` acts on `κ × ι`, each as the identity on the other ancilla register. -/
 def ancillaMul (U : Matrix (κ × ι) (κ × ι) ℂ) (V : Matrix (μ × ι) (μ × ι) ℂ) :
     Matrix ((μ × κ) × ι) ((μ × κ) × ι) ℂ :=
   Matrix.reindex (Equiv.prodAssoc μ κ ι).symm (Equiv.prodAssoc μ κ ι).symm
@@ -484,7 +497,17 @@ theorem qubitAncillaEquiv_zero (a b : ℕ) : qubitAncillaEquiv a b (0, 0) = 0 :=
   show (0 : Fin (2 ^ b * 2 ^ a)).val = (0 : Fin (2 ^ (a + b))).val
   simp only [fin_zero_val]
 
-/-- Lemma 53 in qubit form with the corrected error term: an `(αβ, a + b, ·)` encoding. -/
+/-- **Product of qubit block-encodings.** Let `U` on `a + s` qubits be an `(α, δ)` qubit
+block-encoding of the `s`-qubit matrix `A`, and let `V` on `b + s` qubits be a `(β, ε)` qubit
+block-encoding of `B`, with `α ≥ 0` and `β ≥ 0`. Then `ancillaMul U V`, with its two ancilla
+registers merged into one register of `a + b` qubits by `qubitAncillaEquiv a b`, is an
+`(α * β, α * ε + β * δ + δ * ε)` qubit block-encoding of `A * B` with `a + b` ancilla qubits.
+
+A qubit block-encoding uses the reference ancilla vector `|0⟩`; norms are operator norms.
+
+Source: A. Gilyén, Y. Su, G. H. Low and N. Wiebe, "Quantum singular value transformation and beyond:
+exponential improvements for quantum matrix arithmetics", arXiv:1806.01838v1 (6 June 2018 version),
+§4.4, Lemma 53 (product construction). -/
 theorem IsQubitBlockEncoding.mul {s a b : ℕ} {A B : Matrix (Fin (2 ^ s)) (Fin (2 ^ s)) ℂ}
     {α β δ ε : ℝ}
     {U : Matrix (Fin (2 ^ a) × Fin (2 ^ s)) (Fin (2 ^ a) × Fin (2 ^ s)) ℂ}

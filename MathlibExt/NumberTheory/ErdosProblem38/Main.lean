@@ -345,7 +345,9 @@ lemma hoeffding_upper_tail (M L : ℕ) (_hM : 0 < M) (f : Fin M → ℝ)
     · exact Real.one_le_exp (by nlinarith)
     · exact Real.exp_nonneg _
 
-/-- Combined two-sided Hoeffding bound. -/
+/-- Let `f : Fin M → ℝ` (`M > 0`) satisfy `|f i| ≤ 1` for all `i` and `∑ i, f i = 0`, and let
+`ε > 0`. Then at most `2 M^L e^{−ε² L/2}` of the `M^L` sequences `ω : Fin L → Fin M` satisfy
+`|∑_j f(ω j)| ≥ ε L`. -/
 lemma hoeffding_two_sided (M L : ℕ) (hM : 0 < M) (f : Fin M → ℝ)
     (hf : ∀ i, |f i| ≤ 1) (hf_mean : ∑ i, f i = 0) (ε : ℝ) (hε : 0 < ε) :
     ((univ.filter (fun ω : Fin L → Fin M => (ε : ℝ) * L ≤ |∑ j, f (ω j)|)).card : ℝ) ≤

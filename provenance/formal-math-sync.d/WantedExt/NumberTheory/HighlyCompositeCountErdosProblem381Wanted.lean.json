@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/NumberTheory/HighlyCompositeCountErdosProblem381Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4283212412d4ad9f67d5872515152b28f63670d461a637d71382ef2e0d462513", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "82fe07ddaecf18503ad67731192e92861e82c565514010232e96276ad2eaec4a"}
-  ]
-}
