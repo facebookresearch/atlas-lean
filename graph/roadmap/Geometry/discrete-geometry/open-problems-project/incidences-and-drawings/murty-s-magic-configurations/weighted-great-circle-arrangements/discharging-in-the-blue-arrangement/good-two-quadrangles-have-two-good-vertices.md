@@ -19,6 +19,7 @@ through it, then at least two of its corners are good crossings.
 
 - [Corner incidences of two-diagonal blue quadrangles](two-diagonal-quadrangle-corner-incidences.md)
 - [Three nongood corners determine the fourth boundary-weight sum](three-nongood-corners-fix-fourth-weight-sum.md)
+- [A good corner makes two blue weights sum to less than one half](good-corner-blue-weight-sum-below-half.md)
 
 ## Sources
 

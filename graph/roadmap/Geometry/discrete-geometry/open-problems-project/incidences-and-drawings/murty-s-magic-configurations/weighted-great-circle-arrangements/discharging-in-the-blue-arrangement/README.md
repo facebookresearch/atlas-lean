@@ -3,6 +3,7 @@
 - [Charges in the blue arrangement through Step 3](blue-arrangement-charge-transfers.md)
 - [Corner incidences of two-diagonal blue quadrangles](two-diagonal-quadrangle-corner-incidences.md)
 - [Three nongood corners determine the fourth boundary-weight sum](three-nongood-corners-fix-fourth-weight-sum.md)
+- [A good corner makes two blue weights sum to less than one half](good-corner-blue-weight-sum-below-half.md)
 - [Good two-diagonal blue quadrangles have at least two good corners](good-two-quadrangles-have-two-good-vertices.md)
 - [A blue triangle borders at most one bad two-diagonal quadrangle](blue-triangles-at-most-one-bad-quadrangle.md)
 - [Nonnegative charge on large blue faces after Step 3](nonnegative-charge-on-large-blue-faces.md)
