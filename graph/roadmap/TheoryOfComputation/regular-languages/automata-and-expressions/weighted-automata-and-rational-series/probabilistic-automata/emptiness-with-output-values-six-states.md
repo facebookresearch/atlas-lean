@@ -42,10 +42,20 @@ then moved from $1/6$ to $\lambda$ by an affine change of the output values.
 
 ## Remarks
 
-The source's claims beyond the statement above. Theorem 2: "For any cutpoint $\lambda$ in the interval $0 < \lambda < 1$, the PFA
-Emptiness Problem with an output vector $f$ with entries $0 \le f_i \le 1$ is undecidable"; its Section 4.1 moves the cutpoint by the
-affine maps $f_i \mapsto \alpha f_i$ and $f_i \mapsto 1 - \alpha + \alpha f_i$, which keep the output values rational only when
-$\lambda$ is rational.
+The source's claims beyond the statement above. Theorem 2 (Section 1.2): "For any cutpoint $\lambda$ in the interval
+$0 < \lambda < 1$, the PFA Emptiness Problem with an output vector $f$ with entries $0 \le f_i \le 1$ is undecidable".
+
+## Expansion
+
+Case 2 rests on Theorem 8 of the full version of the source (arXiv:2412.05198v1, Appendix B), which turns a semi-Thue system with
+$k$ rules and an undecidable individual word problem for a fixed target word into "a list of $2(k + 4) - 1$ nonempty words
+$v_1, v_2, v_3, \dots, v_{k+4}$ and $w_2, w_3, \dots, w_{k+4}$ over the binary alphabet $\{a, b\}$" for which it is undecidable,
+given a nonempty word $w_1 \in \{a, b\}^*$, whether the generalized Post correspondence problem with the pairs
+$(v_1, w_1), \dots, (v_{k+4}, w_{k+4})$, whose solutions must start with the first pair, end with the second and use only the
+others in between, has a solution. The words must be nonempty, as the six-state construction requires; the Claus instances of size
+7 may contain an empty word. A good expansion adds and links a page for these instances, with $k = 3$ from the three-rule
+semi-Thue system, once a source settles them: the published version states that the reduction "can be patched to yield seven pairs
+of nonempty words" and refers to Appendix B of the full version, an unrefereed preprint, for the proof.
 
 ## Sources
 

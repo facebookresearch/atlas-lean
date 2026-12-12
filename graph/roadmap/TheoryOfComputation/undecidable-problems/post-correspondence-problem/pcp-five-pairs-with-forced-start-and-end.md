@@ -36,6 +36,17 @@ encoding, Rote's correction takes $n$ larger than any block of $1$s that can occ
 
 - [The halting problem for binary tag systems is undecidable](../../equivalence-of-models/tag-systems/the-halting-problem-for-binary-tag-systems-is-un.md)
 
+## Expansion
+
+The proof of Theorem 11 reduces only the restricted tag systems of Neary's Lemma 9, not the general halting problem for binary tag
+systems: "Let $\mathcal{T}'_{\mathcal{C}}$ be an arbitrary binary tag system with deletion number $\beta$, alphabet $\{b, c\}$ and
+rules of the form $b \to b$ and $c \to u_0 u_1 \dots u_l b$ ($u_i \in \{b, c\}$). The halting problem is undecidable for tag
+systems of the form of $\mathcal{T}'_{\mathcal{C}}$ when given $u_{\beta-1} u_\beta \dots u_l b$ as input." The reduction also
+uses two facts from the construction behind Lemma 9: with the length of $u$ chosen as in the proof of Theorem 11, the system halts
+exactly when it reaches the one-letter dataword $b$; and, as Rote's footnote 3 puts it, "every block of length $|u| + 1$ must
+contain a symbol $b$", which property 3 needs. A good expansion adds and links a page for Lemma 9 in this form, with these two
+facts.
+
 ## Sources
 
 - T. Neary, "Undecidability in binary tag systems and the Post correspondence problem for five pairs of words", in *32nd Symposium on

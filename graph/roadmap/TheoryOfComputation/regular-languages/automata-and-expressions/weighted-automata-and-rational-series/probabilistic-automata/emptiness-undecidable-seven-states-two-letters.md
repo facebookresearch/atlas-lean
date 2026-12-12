@@ -18,10 +18,12 @@ accepting state* means that $\eta$ has exactly one entry $1$.
 
 **Theorem (Rote).** Emptiness is undecidable for automata with a single accepting state in each of the following cases.
 
-1. The input is $4$ positive doubly stochastic $7 \times 7$ matrices and a starting distribution, with cutpoint $1/7$.
+1. The input is $4$ positive doubly stochastic $7 \times 7$ matrices and a starting distribution, with cutpoint $1/7$ and the
+   first state as the accepting state.
 2. There are $6$ positive doubly stochastic $7 \times 7$ matrices and an accepting state, fixed once and for all, such that emptiness with
    cutpoint $1/7$ is undecidable when the only input is the starting distribution $\pi$.
-3. The input is $2$ positive $18 \times 18$ matrices and a starting distribution, with cutpoint $1/18$.
+3. The input is $2$ positive $18 \times 18$ matrices and a starting distribution, with cutpoint $1/18$ and the first state as
+   the accepting state.
 4. There are $2$ positive $28 \times 28$ matrices and an accepting state, fixed once and for all, such that emptiness with cutpoint $1/28$
    is undecidable when the only input is the starting distribution $\pi$.
 
