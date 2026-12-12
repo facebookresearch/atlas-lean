@@ -493,14 +493,16 @@ private theorem positive_boundary_loss {m : ℕ} (r : Rates (m + 1)) (hP : r.Per
     · exact Or.inl (h.1.1 0)
     · exact Or.inl ((r.forward_left h).1 0)
     · exact Or.inr (h _)
-  unfold supply loss
-  simp only [Fin.val_zero, ite_true]
-  have hf : 0 ≤ (if (0 : ℕ) + 1 = m + 1 then (r.forward (0 : Fin (m + 1)).succ : ℝ) else 0) :=
-    ite_nonneg (r.forward _).2 le_rfl
-  have hb : 0 ≤ (if (0 : ℕ) + 1 = m + 1 then (r.backward (0 : Fin (m + 1)).succ : ℝ) else 0) :=
-    ite_nonneg (r.backward _).2 le_rfl
-  rcases h with h | h <;> linarith [(r.attach 0).2, (r.detach 0).2,
-    (r.forward (0 : Fin (m + 1)).castSucc).2, (r.backward (0 : Fin (m + 1)).castSucc).2]
+  rcases h with h | h
+  · apply add_pos_of_pos_of_nonneg _ (r.loss_nonneg _)
+    unfold supply
+    simp only [Fin.val_zero, ite_true]
+    exact add_pos_of_pos_of_nonneg (by rwa [add_comm]) (ite_nonneg (r.backward _).2 le_rfl)
+  · apply add_pos_of_nonneg_of_pos (r.supply_nonneg _) _
+    unfold loss
+    simp only [Fin.val_zero, ite_true]
+    exact add_pos_of_pos_of_nonneg (add_pos_of_nonneg_of_pos (r.detach _).2 h)
+      (ite_nonneg (r.forward _).2 le_rfl)
 
 private theorem transfer_le (r : Rates n) {x y : Fin n → ℝ} (hx : x ∈ Icc 0 1)
     (hy : y ∈ Icc 0 1) (i j : Fin n) : r.transfer x y i j ≤ r.hop j i + r.hop i j := by
@@ -549,11 +551,14 @@ theorem contraction_after_overshoot {m : ℕ} (r : Rates (m + 1)) (hP : r.Persis
     (by intro j _
         apply mul_pos _ hd.1
         have hh : j.val + 1 + 1 ≠ j.val := by omega
-        simpa [cap, hop, hh, add_comm] using hconn j)
+        have hj := hconn j
+        rw [add_comm] at hj
+        simpa [cap, hop, hh] using hj)
   let K := 1 + ε / 2
   have hK : 0 < K := by dsimp [K]; linarith
   obtain ⟨w, hw, k, hk, hdec⟩ := MathlibExt.Analysis.ODE.exists_chain_weights
-    (c := fun i => r.supply i + r.loss i) (fun i => add_nonneg (r.supply_nonneg i) (r.loss_nonneg i))
+    (c := fun i => r.supply i + r.loss i)
+    (fun i => add_nonneg (r.supply_nonneg i) (r.loss_nonneg i))
     (r.positive_boundary_loss hP) hM hδ (ε := ε / 2) (half_pos hε)
   let ℓ := min (-k) (Real.log ((1 + ε) / K))
   have hr : 1 < (1 + ε) / K := (one_lt_div hK).mpr (by dsimp [K]; linarith)
@@ -639,11 +644,11 @@ theorem globally_attracting_steadyState {m : ℕ} (r : Rates (m + 1)) (hP : r.Pe
   have hlim (x : ℝ → Fin (m + 1) → ℝ) (hx : ∀ t ∈ Ici 0, HasDerivAt x (r.field (x t)) t)
       (ha : x 0 ∈ Icc 0 1) : Tendsto x atTop (𝓝 e) := by
     let d := ∑ i, |x 0 i - e i|
-    have hE := (Real.tendsto_exp_neg_atTop_nhds_zero.comp (tendsto_id.const_mul_atTop hℓ)).const_mul
-      ((1 + 1) * d)
+    have hlin : Tendsto (fun t : ℝ => ℓ * t) atTop atTop := tendsto_id.const_mul_atTop hℓ
+    have hE : Tendsto (fun t : ℝ => Real.exp (-ℓ * t)) atTop (𝓝 0) := by
+      simpa only [Function.comp_def, neg_mul] using Real.tendsto_exp_neg_atTop_nhds_zero.comp hlin
     have hE' : Tendsto (fun t : ℝ => (1 + 1) * Real.exp (-ℓ * t) * d) atTop (𝓝 0) := by
-      simpa only [Function.comp_def, id_eq, neg_mul, mul_zero, mul_assoc, mul_left_comm, mul_comm]
-        using hE
+      simpa only [mul_zero, zero_mul] using (hE.const_mul (1 + 1)).mul_const d
     apply tendsto_iff_dist_tendsto_zero.mpr
     apply squeeze_zero' (Eventually.of_forall fun _ => dist_nonneg) _ hE'
     filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht
