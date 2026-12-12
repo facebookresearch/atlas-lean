@@ -22,6 +22,10 @@ open MathlibExt.Probability.Statistics.GeneralizedLeastSquaresBridge (glsEstimat
 
 namespace DomainsTest.Biology.PopulationGenetics.DirectionalSelectionTest
 
+private theorem fiber (m : Fin 2) : (Finset.univ.filter (fun i : Fin 2 => id i = m)) = {m} := by
+  ext i
+  simp
+
 /-- Two singleton clusters at dates −1 and 0. The tested marker and the third marker are on
 chromosome 1, and the admissible reference marker is heterozygous in both individuals.
 
@@ -30,7 +34,7 @@ private def transect : Transect 2 3 2 where
   genotype := !![0, 1, 0; 2, 1, 2]
   chromosome := ![1, 2, 1]
   cluster := id
-  occupied m := by simp [clusterSize]
+  occupied m := by rw [clusterSize, fiber]; decide
   date := ![⟨-1, by norm_num⟩, ⟨0, le_rfl⟩]
 
 private theorem freq (j : Fin 3) : transect.sampleFrequency j = 1 / 2 := by
@@ -39,18 +43,24 @@ private theorem freq (j : Fin 3) : transect.sampleFrequency j = 1 / 2 := by
 
 private theorem panel : transect.referenceMarkers 0 = {1} := by
   ext k
-  fin_cases k <;> norm_num [Transect.referenceMarkers, freq, transect]
+  simp only [Transect.referenceMarkers, Finset.mem_filter, Finset.mem_univ, true_and, freq,
+    Finset.mem_singleton]
+  fin_cases k <;> norm_num [transect]
 
-private theorem count (i : Fin 2) : transect.observedCount 0 i = (![0, 2] : Fin 2 → ℕ) i := by
-  fin_cases i <;> simp [Transect.observedCount, transect]
+private theorem count (j : Fin 3) (i : Fin 2) :
+    transect.observedCount j i = (transect.genotype i j : ℕ) := by
+  rw [Transect.observedCount, show transect.cluster = id from rfl, fiber, Finset.sum_singleton]
+
+private theorem size (i : Fin 2) : clusterSize transect.cluster i = 1 := by
+  rw [clusterSize, show transect.cluster = id from rfl, fiber, Finset.card_singleton]
 
 private theorem weight (i : Fin 2) : transect.workingWeight 0 i = 1 / 2 := by
-  norm_num [Transect.workingWeight, clusterSize, transect]
+  norm_num [Transect.workingWeight, size]
 
 private theorem response : transect.workingResponse 0 0 = ![-2, 2] := by
   funext i
-  rw [Transect.workingResponse, count, weight]
-  fin_cases i <;> norm_num [transect, clusterSize]
+  rw [Transect.workingResponse, count, weight, size]
+  fin_cases i <;> norm_num [transect]
 
 private theorem covariance (j : Fin 3) : transect.workingCovariance j 0 0 = !![2, 0; 0, 2] := by
   ext i k
@@ -72,11 +82,12 @@ example : (transect.directionalSelectionTest 0 0 0 (fun _ => 0)).map VariantTest
 -- At the heterozygous marker the two clusters have the same observed frequency; the update is null.
 example : (transect.directionalSelectionTest 1 0 0 (fun _ => 0)).map VariantTest.z = some 0 := by
   have hp : (transect.referenceMarkers 1).Nonempty := ⟨0, by
-    norm_num [Transect.referenceMarkers, freq, transect]⟩
+    simp only [Transect.referenceMarkers, Finset.mem_filter, Finset.mem_univ, true_and, freq]
+    norm_num [transect]⟩
   have hu : transect.workingResponse 1 0 = 0 := by
     funext i
-    rw [Transect.workingResponse, weight]
-    fin_cases i <;> norm_num [Transect.observedCount, transect, clusterSize]
+    rw [Transect.workingResponse, count, weight, size]
+    fin_cases i <;> norm_num [transect]
   rw [Transect.directionalSelectionTest, freq, covariance, design, hu]
   norm_num [hp, glsEstimator, Matrix.inv_def, Matrix.adjugate_fin_two, Matrix.det_fin_two,
     Matrix.mul_apply, Matrix.transpose_apply, Fin.sum_univ_two, Matrix.vecHead, Matrix.vecTail]
@@ -89,15 +100,26 @@ example : transect.directionalSelectionTest 0 0 0 (fun _ => 1) = none := by
 -- is the whole panel. At the higher cutoff the tail is empty, not evidence of zero enrichment.
 example : gwasTailEnrichment (Finset.univ : Finset (Fin 2)) ![-3, 1] (fun _ => 1 / 4)
     ![true, false] 0 0 3 = some 2 := by
-  norm_num [gwasTailEnrichment, Finset.univ_fin2, Finset.filter_insert]
+  norm_num [gwasTailEnrichment, Finset.univ_fin2, Finset.filter_singleton, Finset.filter_insert]
 
 example : gwasTailEnrichment (Finset.univ : Finset (Fin 2)) ![-3, 1] (fun _ => 1 / 4)
     ![true, false] 0 0 4 = none := by
-  norm_num [gwasTailEnrichment, Finset.univ_fin2, Finset.filter_insert]
+  norm_num [gwasTailEnrichment, Finset.univ_fin2, Finset.filter_singleton, Finset.filter_insert]
 
 example : gwasTailEnrichment (Finset.univ : Finset (Fin 2)) ![-3, 1] (fun _ => 1 / 4)
     (fun _ => false) 0 0 0 = none := by
   simp [gwasTailEnrichment]
+
+-- With two hits, unequal MAF-adjusted expectations still give nontrivial enrichment.
+-- The selected hit has baseline probability 3/4, the other 1/2: (4/3) / ((2+4/3)/2) = 4/5.
+example : gwasTailEnrichment (Finset.univ : Finset (Fin 2)) ![1, -3] ![1 / 4, 1 / 2]
+    (fun _ => true) (-Real.log 3) (4 * Real.log 3) 3 = some (4 / 5) := by
+  have h₀ : -Real.log 3 + 4 * Real.log 3 * (1 / 4) = 0 := by ring
+  have h₁ : -Real.log 3 + 4 * Real.log 3 * (1 / 2) = Real.log 3 := by ring
+  have hs : Real.sigmoid (Real.log 3) = 3 / 4 := by
+    rw [Real.sigmoid_def, Real.exp_neg, Real.exp_log (by norm_num)]
+    norm_num
+  norm_num [gwasTailEnrichment, Finset.univ_fin2, Finset.filter_singleton, Finset.filter_insert, h₀, h₁, hs]
 
 example (r : VariantTest 2) (h : r.z = -8.23) : r.significant := by
   rw [r.significant_iff, h]

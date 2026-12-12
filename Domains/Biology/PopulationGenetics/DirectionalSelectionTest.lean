@@ -33,7 +33,8 @@ or the square root of its observed median inflation of 4.75. No normal null law 
 @[expose] public section
 
 open Matrix MeasureTheory
-open scoped NNRealopen MathlibExt.Probability.Statistics.GeneralizedLeastSquaresBridge (glsEstimator)
+open scoped NNReal
+open MathlibExt.Probability.Statistics.GeneralizedLeastSquaresBridge (glsEstimator)
 open MathlibExt.Biology.StatisticalGenetics.Eigenstrat (alleleFreq)
 open MathlibExt.Probability.FiniteProbability (sampleVar)
 
@@ -46,15 +47,25 @@ dates at or before the present, in units of twice the generation interval.
 Sources: Akbari et al., *Nature* 654 (2026), Methods, “Testing for selection while correcting for
 population structure”, Eq. (1), and “Covariance structure for the GLMM”, Eqs. (3)–(4). -/
 structure Transect (N M C : ℕ) where
-  /-- Number of copies of the counted allele in individual `i` at marker `j`. -/
+  /-- Number of copies of the counted allele in individual `i` at marker `j`.
+
+Sources: Akbari et al., Methods, Eq. (4). -/
   genotype : Fin N → Fin M → Fin 3
-  /-- Chromosome label of each marker. -/
+  /-- Chromosome label for the leave-one-chromosome-out construction.
+
+Sources: Akbari et al., Methods, “Covariance structure for the GLMM”, after Eq. (4). -/
   chromosome : Fin M → ℕ
-  /-- Cluster containing each individual. -/
+  /-- Cluster containing each individual.
+
+Sources: Akbari et al., Methods, Eq. (3). -/
   cluster : Fin N → Fin C
-  /-- Every sampled cluster contains at least one diploid individual. -/
+  /-- Every sampled cluster contains at least one diploid individual.
+
+Sources: Akbari et al., Methods, “Fitting the generalized linear mixed model (GLMM)”. -/
   occupied : ∀ m, 0 < clusterSize cluster m
-  /-- Sampling dates in the paper's time units; the present is zero. -/
+  /-- Sampling dates in units of twice the generation interval; the present is zero.
+
+Sources: Akbari et al., Methods, Eq. (1). -/
   date : Fin C → Set.Iic (0 : ℝ)
 
 namespace Transect
@@ -180,11 +191,17 @@ and counts, the logit variance share of the time trend, and the signed nominal s
 
 Sources: Akbari et al., Methods, Eqs. (1)–(4), and “Test of selection on single variants”. -/
 structure VariantTest (C : ℕ) where
-  /-- Joint law of random effects and cluster counts at the fitted parameters. -/
+  /-- Joint law of random effects and cluster counts at the fitted parameters.
+
+Sources: Akbari et al., Methods, Eq. (1) and the cluster-count model. -/
   law : Measure (EuclideanSpace ℝ (Fin C) × (Fin C → ℕ))
-  /-- Fraction of fitted logit variance due to the date trend. -/
+  /-- Fraction of fitted logit variance due to the date trend.
+
+Sources: Akbari et al., Methods, Eq. (2). -/
   trendShare : ℝ
-  /-- Fitted slope in units of its strictly positive working standard error. -/
+  /-- Fitted slope in units of its strictly positive working standard error.
+
+Sources: Akbari et al., “Test of selection on single variants”. -/
   z : ℝ
 
 /-- The single-variant logit mixed-model test given the final working logits and the drift
