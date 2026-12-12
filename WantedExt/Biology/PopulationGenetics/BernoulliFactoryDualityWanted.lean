@@ -109,12 +109,20 @@ finite-population chain, which can have simultaneous and multiple mergers. That 
 population's ancestral counts `A^{(N)}_{⌊Nt⌋}` converge to this chain is the source's
 Theorem 2 and is not stated here; only the existence of the limiting chain is.
 
+The chain can explode: with `η(f, k) = 2^{2^k}` for `k ≥ 2` the factory is still admissible
+and the number of lineages reaches infinity in finite time almost surely, so no process with
+finitely many jumps on compacts exists. The summability hypothesis `hη`, which says
+`E log η(f, L) < ∞` for `L ∼ Geo(1/4)`, rules that out by the Lyapunov function
+`log(n + 1)`; a doubling `η(f, k) = 2^k` satisfies it. The source does not state this
+condition.
+
 Source: J. Koskela, K. Łatuszyński and D. Spanò, "Bernoulli factories and duality in
 Wright–Fisher and Allen–Cahn models of population genetics", *Theoretical Population Biology*
 156 (2024), 40–45, https://doi.org/10.1016/j.tpb.2024.01.002; numbering of
 arXiv:2306.03539v3, Theorem 2 with (4). -/
 theorem_wanted exists_ancestralProcess {σ : ℝ} (hσ : 0 ≤ σ) {F : Factory}
-    (hF : F.IsAdmissible) (n : ℕ) :
+    (hF : F.IsAdmissible)
+    (hη : Summable fun k : ℕ => (3 / 4 : ℝ) ^ k * Real.log (F.η (k + 1))) (n : ℕ) :
     ∃ (Ω' : Type) (mΩ' : MeasurableSpace Ω') (prob : Measure Ω')
       (ℱ : @Filtration Ω' ℝ≥0 _ mΩ') (A : ℝ≥0 → Ω' → ℕ),
       IsProbabilityMeasure prob ∧ (∀ᵐ ω ∂prob, A 0 ω = n) ∧
@@ -135,12 +143,18 @@ degree `n`,
 (The source also identifies the degree of `V_t` with the ancestral process started at `n`;
 that identification is not part of this statement.)
 
+The summability hypothesis `hη` is the one of `exists_ancestralProcess`: without it the dual
+process can explode and `IsDualProcess` has no witness, which would make the identity
+vacuous. The source does not state it.
+
 Source: J. Koskela, K. Łatuszyński and D. Spanò, "Bernoulli factories and duality in
 Wright–Fisher and Allen–Cahn models of population genetics", *Theoretical Population Biology*
 156 (2024), 40–45, https://doi.org/10.1016/j.tpb.2024.01.002; numbering of
 arXiv:2306.03539v3, Theorem 3 with (7)–(9). -/
 theorem_wanted duality_pairing_bernsteinVec {σ : ℝ} (hσ : 0 ≤ σ) {F : Factory}
-    (hF : F.IsAdmissible) {probY probV : Measure Ω} [IsProbabilityMeasure probY]
+    (hF : F.IsAdmissible)
+    (hη : Summable fun k : ℕ => (3 / 4 : ℝ) ^ k * Real.log (F.η (k + 1))) {probY probV :
+    Measure Ω} [IsProbabilityMeasure probY]
     [IsProbabilityMeasure probV] {ℱY ℱV : Filtration ℝ≥0 mΩ}
     {Y : ℝ≥0 → Ω → ℝ} {V : ℝ≥0 → Ω → Coeffs}
     (hY : IsDiffusion σ F ℱY probY Y) (hV : IsDualProcess σ F ℱV probV V)

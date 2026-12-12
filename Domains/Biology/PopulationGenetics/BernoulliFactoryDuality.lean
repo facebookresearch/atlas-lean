@@ -122,8 +122,9 @@ implies the continuity the construction needs).
 Source: J. Koskela, K. Łatuszyński and D. Spanò, "Bernoulli factories and duality in
 Wright–Fisher and Allen–Cahn models of population genetics", *Theoretical Population Biology*
 156 (2024), 40–45, <https://doi.org/10.1016/j.tpb.2024.01.002>; numbering of
-arXiv:2306.03539v3, (2) and Theorem 1 (continuity, the polynomial bound away from `0` and
-`1`, and the Lipschitz hypothesis of the limit theorem). -/
+arXiv:2306.03539v3, (2) and Theorem 1 (the Lipschitz hypothesis of the limit theorem;
+the continuity and the bound away from `0` and `1` that the construction needs are implied by
+the representation). -/
 structure IsAdmissible : Prop where
   /-- The target maps the unit interval to itself. -/
   mapsTo : ∀ p ∈ Icc (0 : ℝ) 1, F.f p ∈ Icc (0 : ℝ) 1
