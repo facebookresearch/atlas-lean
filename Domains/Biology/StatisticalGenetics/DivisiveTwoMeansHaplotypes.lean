@@ -10,7 +10,7 @@ module
 
 public import CSLibExt.MachineLearning.KMeans
 public import MathlibExt.InformationTheory.HammingCubeEuclidean
-public import MathlibExt.Order.LowestScores
+public import CSLibExt.Databases.ThresholdAlgorithm
 public import Mathlib.Data.Nat.Log
 import Mathlib.Tactic.Linarith
 
@@ -18,7 +18,8 @@ import Mathlib.Tactic.Linarith
 # Divisive two-means selection of conditioning haplotypes
 
 Panel indices, not binary words, are partitioned: identical haplotypes remain distinct. Splits
-use the arithmetic centroids in Euclidean space; conditioning states use Hamming distance.
+use Euclidean centroids on node-selected sites. Each donor is scored over the full window,
+but only against target copies whose secondary cluster contains that donor.
 A nonempty seed on each side and keeping the previous label at a distance tie make every split
 proper, even on identical words. Ten rounds need not attain a global or local minimum.
 
@@ -33,6 +34,7 @@ work count is a cost model, not a claim that the actual splits are balanced.
 namespace DivisiveHaplotypes
 
 open Finset HammingCube Cslib.MachineLearning.KMeans
+open Cslib.Databases (exists_isTopKAmong)
 
 /-- Given a panel of binary words indexed by `I` on finitely many sites, a finite node `s`,
 left members `a ⊆ s` and centers `u,v`, sum the squared Euclidean residuals on `a` about `u`
@@ -146,7 +148,8 @@ O'Connell et al., Supplementary Note, Algorithm 1 (`terminate`),
 https://doi.org/10.1038/ng.3583; ties resolved to implement the Online Methods' exact quota. -/
 noncomputable def topUp {I J : Type*} [DecidableEq I] [Fintype J]
     (H : I → J → Bool) (a b : Finset I) (M : ℕ) : Finset I :=
-  a ∪ b.lowestScores (fun i => ‖vertex (H i) - centroid (fun j => vertex (H j)) a‖) (M - a.card)
+  let score i := OrderDual.toDual ‖vertex (H i) - centroid (fun j => vertex (H j)) a‖
+  a ∪ (exists_isTopKAmong score (M - a.card) b).choose
 
 /-- If the finite leaf and sibling are disjoint, the leaf has at most `M` members and their
 combined size is at least `M`, the topped-up set contains the leaf and has exactly `M` members.
@@ -158,8 +161,8 @@ theorem topUp_spec {I J : Type*} [DecidableEq I] [Fintype J]
     (ha : a.card ≤ M) (hab : M ≤ a.card + b.card) :
     a ⊆ topUp H a b M ∧ (topUp H a b M).card = M := by
   unfold topUp
-  obtain ⟨hsub, hc, -⟩ := lowestScores_spec b
-    (fun i => ‖vertex (H i) - centroid (fun j => vertex (H j)) a‖) (M - a.card)
+  let score i := OrderDual.toDual ‖vertex (H i) - centroid (fun j => vertex (H j)) a‖
+  obtain ⟨hsub, hc, -⟩ := (exists_isTopKAmong score (M - a.card) b).choose_spec
   exact ⟨subset_union_left, by rw [card_union_of_disjoint (hd.mono_right hsub), hc]; omega⟩
 
 /-- A primary/secondary lookup table on a finite root `s` with target size `M`. Each index
@@ -207,34 +210,47 @@ private def join {I : Type*} [DecidableEq I] {s a : Finset I} {M : ℕ} (ha : a 
       rw [ite_eq_right (mem_sdiff.mp ((r.valid i hb).2.1 hj)).2]
       exact r.same i hb j hj
 
-private noncomputable def build {I J : Type*} [DecidableEq I] [Fintype J]
-    (H : I → J → Bool) (M : ℕ) (hM : 2 ≤ M)
-    (s b : Finset I) (hd : Disjoint s b) (hsize : M ≤ s.card + b.card) : ClusterTable I s M :=
+/-- In a window of length `L` indexed from zero, an offset `o < 8` retains exactly the sites
+whose index is congruent to `o` modulo eight. The offset is an input, not a probability law.
+Sources:
+O'Connell et al., Online Methods, “Divisive K-Means clustering to partition the data”,
+https://doi.org/10.1038/ng.3583. -/
+def everyEighthSites {L : ℕ} (o : Fin 8) : Finset (Fin L) :=
+  univ.filter fun j => j.val % 8 = o.val
+
+private noncomputable def build {I J : Type*} [DecidableEq I]
+    (H : I → J → Bool) (sites : Finset I → Finset J) (M : ℕ) (hM : 2 ≤ M)
+    (s b : Finset I) (parentSites : Finset J) (hd : Disjoint s b)
+    (hsize : M ≤ s.card + b.card) : ClusterTable I s M :=
   if small : s.card < M then
-    { row := fun _ => (s, topUp H s b M)
-      valid := fun _ hi => ⟨hi, Subset.rfl, small, topUp_spec H hd small.le hsize⟩
+    let X := fun i (j : parentSites) => H i j.val
+    { row := fun _ => (s, topUp X s b M)
+      valid := fun _ hi => ⟨hi, Subset.rfl, small, topUp_spec X hd small.le hsize⟩
       same := fun _ _ _ _ => rfl }
   else
-    let a := splitLeft H s (by omega : 2 ≤ s.card)
+    let keep := sites s
+    let X := fun i (j : keep) => H i j.val
+    let a := splitLeft X s (by omega : 2 ≤ s.card)
     have sizes := card_sdiff_add_card_eq_card a.property.1
-    have smaller := splitLeft_card_lt H s (by omega : 2 ≤ s.card)
+    have smaller := splitLeft_card_lt X s (by omega : 2 ≤ s.card)
     have h₁ : a.val.card < s.card := smaller.1
     have h₂ : (s \ a.val).card < s.card := smaller.2
-    join a.property.1 (build H M hM a.val (s \ a.val) disjoint_sdiff (by omega))
-      (build H M hM (s \ a.val) a.val sdiff_disjoint (by omega))
+    join a.property.1 (build H sites M hM a.val (s \ a.val) keep disjoint_sdiff (by omega))
+      (build H sites M hM (s \ a.val) a.val keep sdiff_disjoint (by omega))
 termination_by s.card
 
-/-- For a finite panel of binary words, threshold `2 ≤ M` and root of size at least `M`,
-recursively apply at most ten Lloyd rounds per split and stop on children of size strictly
-below `M`. Top up each leaf from the sibling of that last split; the resulting table gives
-each index a unique primary leaf and a (possibly overlapping) secondary set of size `M`.
+/-- For indexed binary words, a threshold `2 ≤ M` and a finite root of size at least `M`,
+split each node `s` on the finite coordinates `sites s` using at most ten Lloyd rounds. Stop
+on children of size strictly below `M`. Top up each leaf from its sibling using the last
+split's coordinates. The table gives each index a unique primary leaf and a possibly
+overlapping secondary set of size `M`. The choice `sites s = univ` uses all window sites.
 Sources:
 O'Connell et al., Online Methods and Supplementary Algorithm 1,
 https://doi.org/10.1038/ng.3583; ties resolved as in `splitLeft` and `topUp`. -/
-@[no_expose] noncomputable def divisiveTable {I J : Type*} [DecidableEq I] [Fintype J]
-    (H : I → J → Bool) (s : Finset I) (M : ℕ) (hM : 2 ≤ M)
+@[no_expose] noncomputable def divisiveTable {I J : Type*} [DecidableEq I]
+    (H : I → J → Bool) (sites : Finset I → Finset J) (s : Finset I) (M : ℕ) (hM : 2 ≤ M)
     (hs : M ≤ s.card) : ClusterTable I s M :=
-  build H M hM s ∅ (by simp) (by simpa using hs)
+  build H sites M hM s ∅ ∅ (by simp) (by simpa using hs)
 
 /-- For a cluster table on a finite panel, the primary leaves of any two panel members are
 equal or disjoint. The secondary sets need not be disjoint.
@@ -285,23 +301,36 @@ theorem candidates_card_le {n M : ℕ} (T : ClusterTable (Fin n × Bool) univ M)
     va.2.2.2.2, vb.2.2.2.2] at hc
   omega
 
-/-- For a binary window on finitely many sites, a diploid panel table, a target `i`, an
-IBD2 exclusion set and quota `K`, select the `K` eligible haplotypes of least minimum Hamming
-distance to either target word. Select all eligible haplotypes if fewer than `K` exist.
-Ties at the cutoff are broken by the enumeration used by `Finset.lowestScores`.
+/-- For a full binary window, a whole diploid-panel table, target individual `i` and donor
+index `j`, take the minimum full-window Hamming distance over copies of `i` whose secondary set
+contains `j`. A missing comparison contributes infinity; the result is infinity when neither
+secondary set contains `j`. Equal words at different panel indices remain distinct.
+Sources:
+O'Connell et al., Online Methods, “A sub-quadratic method for haplotype distance calculations”
+and “Divisive K-Means clustering to partition the data”, https://doi.org/10.1038/ng.3583. -/
+def sharedClusterDistance {J : Type*} [Fintype J] {n M : ℕ} (H : Fin n × Bool → J → Bool)
+    (T : ClusterTable (Fin n × Bool) univ M) (i : Fin n) (j : Fin n × Bool) : WithTop ℕ :=
+  let d (b : Bool) : WithTop ℕ :=
+    if j ∈ (T.row (i, b)).2 then ↑(hammingDist (H j) (H (i, b))) else ⊤
+  min (d false) (d true)
+
+/-- Given a finite binary window, a diploid panel table, a target, regional IBD2 exclusions
+and quota `K`, choose up to `K` eligible donors ranked by `sharedClusterDistance`. Compare a
+donor only with target copies in whose secondary set it occurs, using every site of the window.
+Choose all eligible donors if fewer than `K` exist; ties at the cutoff are arbitrary.
 Sources:
 O'Connell et al., Online Methods, “Divisive K-Means clustering to partition the data”,
 https://doi.org/10.1038/ng.3583. -/
 noncomputable def conditioningSet {J : Type*} [Fintype J] {n M : ℕ}
     (H : Fin n × Bool → J → Bool)
     (T : ClusterTable (Fin n × Bool) univ M) (i : Fin n) (ibd : Finset (Fin n)) (K : ℕ) :=
-  (candidates T i ibd).lowestScores (fun j =>
-    min (hammingDist (H j) (H (i, false))) (hammingDist (H j) (H (i, true)))) K
+  (exists_isTopKAmong (fun j => OrderDual.toDual (sharedClusterDistance H T i j)) K
+    (candidates T i ibd)).choose
 
-/-- For any diploid binary window, whole-panel table, target, excluded IBD2 set and quota,
-selection has size `min K |eligible|`; in particular it has exactly `K` states when feasible.
-Every selected index is eligible and ranks no farther from the target pair than any omitted
-eligible index, including when distances tie.
+/-- For any finite diploid binary window, whole-panel table, target, IBD2 exclusions and quota,
+the selected set consists of eligible donors and has size `min K |eligible|`. Every selected
+donor's least full-window distance to a target copy sharing its cluster is at most every
+omitted eligible donor's least such distance, allowing ties.
 Sources:
 Derived here for O'Connell et al., Online Methods, https://doi.org/10.1038/ng.3583. -/
 theorem conditioningSet_spec {J : Type*} [Fintype J] {n M : ℕ}
@@ -309,9 +338,10 @@ theorem conditioningSet_spec {J : Type*} [Fintype J] {n M : ℕ}
     (T : ClusterTable (Fin n × Bool) univ M) (i : Fin n) (ibd : Finset (Fin n)) (K : ℕ) :
     let S := conditioningSet H T i ibd K
     let E := candidates T i ibd
-    let d := fun j => min (hammingDist (H j) (H (i, false))) (hammingDist (H j) (H (i, true)))
-    S ⊆ E ∧ S.card = min K E.card ∧ ∀ x ∈ S, ∀ y ∈ E, y ∉ S → d x ≤ d y :=
-  lowestScores_spec ..
+    S ⊆ E ∧ S.card = min K E.card ∧ ∀ x ∈ S, ∀ y ∈ E, y ∉ S →
+      sharedClusterDistance H T i x ≤ sharedClusterDistance H T i y :=
+  (exists_isTopKAmong (fun j => OrderDual.toDual (sharedClusterDistance H T i j)) K
+    (candidates T i ibd)).choose_spec
 
 /-- In the balanced cost model, for `D` splitting levels, `2^d` clusters at level `d`,
 and per-cluster cost `4NL/2^d` (real arithmetic), total work is `4NLD`. Here `D` counts
@@ -325,18 +355,20 @@ theorem balancedLevelWork (N L D : ℕ) :
 
 /-- **Divisive two-means selection of conditioning haplotypes.** For a panel of `n`
 diploid individuals' binary words at finitely many sites, a cluster size `2 ≤ M ≤ 2n`,
-individual `i`, regional IBD2 exclusions and quota `K`, construct the primary and secondary
-clusters on this very panel, then select from the two secondary clusters of `i`. Exclude the
-target and IBD2 individuals, and retain up to `K` indices by minimum Hamming distance to either
-copy. Splits use at most ten Euclidean Lloyd rounds; top-up takes the nearest sibling donors
-with a fixed-size cutoff. Identical sequences at different indices are not identified.
+per-node site sets `sites s`, target `i`, regional IBD2 exclusions and quota `K`, split on
+those sites for at most ten Euclidean Lloyd rounds. For ordered sites, `everyEighthSites` with
+a node-specific offset gives the thinned variant. Top up from the sibling using the last split's
+sites. Exclude the target and IBD2 individuals, then retain up to `K` donors ranked on the full
+window, using only the target copies whose secondary cluster contains that donor. Identical
+sequences at different indices are not identified.
 Sources:
 O'Connell et al., *Haplotype estimation for biobank-scale data sets*, Online Methods and
 Supplementary Algorithm 1, https://doi.org/10.1038/ng.3583. -/
 noncomputable def divisiveConditioningHaplotypes {J : Type*} [Fintype J] {n : ℕ}
-    (H : Fin n × Bool → J → Bool) (M : ℕ) (hM : 2 ≤ M) (hs : M ≤ n * 2) (i : Fin n)
-    (ibd : Finset (Fin n)) (K : ℕ) : Finset (Fin n × Bool) :=
-  conditioningSet H (divisiveTable H univ M hM (by simpa using hs)) i ibd K
+    (H : Fin n × Bool → J → Bool) (sites : Finset (Fin n × Bool) → Finset J)
+    (M : ℕ) (hM : 2 ≤ M) (hs : M ≤ n * 2) (i : Fin n) (ibd : Finset (Fin n)) (K : ℕ) :
+    Finset (Fin n × Bool) :=
+  conditioningSet H (divisiveTable H sites univ M hM (by simpa using hs)) i ibd K
 
 /-- In the integer halving model, for `0 < M ≤ N` and any depth `d`, the cluster size
 `⌊N/2^d⌋` is strictly below `M` exactly when `d > ⌊log₂(⌊N/M⌋)⌋`. Thus a level at size

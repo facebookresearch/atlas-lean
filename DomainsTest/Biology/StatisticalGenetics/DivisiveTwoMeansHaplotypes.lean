@@ -14,7 +14,7 @@ open Finset DivisiveHaplotypes
 
 -- All words coincide. Nonempty classes must survive ties and equality with M must split.
 private noncomputable def tied := divisiveTable (fun (_ : Fin 2 × Bool) (_ : Fin 1) => false)
-  univ 2 (by decide) (by decide)
+  (fun _ => univ) univ 2 (by decide) (by decide)
 
 example (i : Fin 2 × Bool) : (tied.row i).1 = {i} := by
   have v := tied.valid i (mem_univ _)
@@ -48,29 +48,57 @@ example {J : Type*} [Fintype J] (H : Bool → J → Bool) :
   simpa using (topUp_spec H (a := {false}) (b := {true}) (M := 2)
     (by decide) (by decide) (by decide)).2
 
--- Only the second copy of the other individual matches the target's second word.
-private def window (p : Fin 2 × Bool) (j : Fin 2) : Bool :=
-  if p.1 = 0 then p.2 else p.2 || decide (j = 0)
+example : everyEighthSites (L := 18) 1 = {1, 9, 17} := by decide
 
-example : divisiveConditioningHaplotypes window 4 (by decide) (by decide) 0 ∅ 1 = {(1, true)} := by
-  let T := divisiveTable window univ 4 (by decide) (by decide)
-  change conditioningSet window T 0 ∅ 1 = _
-  have hfull (b : Bool) : (T.row (0, b)).2 = univ :=
-    eq_univ_of_card _ ((T.valid (0, b) (mem_univ _)).2.2.2.2.trans (by decide))
-  have he : candidates T 0 ∅ = {(1, false), (1, true)} := by
-    unfold candidates
-    rw [hfull, hfull]
-    decide
-  obtain ⟨hsub, hc, hr⟩ := conditioningSet_spec window T 0 ∅ 1
+private theorem oneDonor {J : Type*} [Fintype J] {M : ℕ} (H : Fin 2 × Bool → J → Bool)
+    (T : ClusterTable (Fin 2 × Bool) univ M)
+    (he : candidates T 0 ∅ = {(1, false), (1, true)})
+    (hlt : sharedClusterDistance H T 0 (1, true) < sharedClusterDistance H T 0 (1, false)) :
+    conditioningSet H T 0 ∅ 1 = {(1, true)} := by
+  obtain ⟨hsub, hc, hr⟩ := conditioningSet_spec H T 0 ∅ 1
   rw [he] at hsub hc hr
   obtain ⟨p, hp⟩ := card_eq_one.mp (hc.trans (by decide))
   rw [hp] at hsub hr ⊢
   have hm := hsub (mem_singleton_self p)
   simp only [mem_insert, mem_singleton] at hm
   rcases hm with rfl | rfl
-  · have h := hr (1, false) (by simp) (1, true) (by simp) (by simp)
-    exact False.elim ((by decide : ¬ min (hammingDist (window (1, false)) (window (0, false)))
-      (hammingDist (window (1, false)) (window (0, true))) ≤
-      min (hammingDist (window (1, true)) (window (0, false)))
-        (hammingDist (window (1, true)) (window (0, true)))) h)
+  · exact False.elim (hlt.not_ge (hr (1, false) (by simp) (1, true) (by simp) (by simp)))
   · rfl
+
+-- Both donors look perfect at the thinned site; only one matches over the full window.
+private def window (p : Fin 2 × Bool) (j : Fin 2) : Bool :=
+  if p.1 = 0 then p.2 else p.2 || decide (j = 0)
+
+example : divisiveConditioningHaplotypes window (fun _ => everyEighthSites 0) 4
+    (by decide) (by decide) 0 ∅ 1 = {(1, true)} := by
+  let T := divisiveTable window (fun _ => everyEighthSites 0) univ 4 (by decide) (by decide)
+  have hfull (b : Bool) : (T.row (0, b)).2 = univ :=
+    eq_univ_of_card _ ((T.valid (0, b) (mem_univ _)).2.2.2.2.trans (by decide))
+  apply oneDonor window T
+  · unfold candidates
+    rw [hfull, hfull]
+    decide
+  · simp only [sharedClusterDistance, hfull, mem_univ, ↓reduceIte]
+    decide
+
+-- Two primary pairs (one for each copy label); each is topped up with the opposite target.
+private def separate : ClusterTable (Fin 2 × Bool) univ 3 where
+  row p :=
+    let primary := (univ : Finset (Fin 2 × Bool)).filter fun j => j.2 = p.2
+    (primary, insert (0, !p.2) primary)
+  valid := by decide
+  same := by decide
+
+-- Targets 000000, 010111; the respective sole co-clustered donors are 010111 and 010011.
+private def sixSites (p : Fin 2 × Bool) (j : Fin 6) : Bool :=
+  if p = (0, false) then false else if p = (1, true) then decide (j ∈ ({1, 4, 5} : Finset (Fin 6)))
+  else decide (j ∈ ({1, 3, 4, 5} : Finset (Fin 6)))
+
+-- The first donor's exact match is outside its permitted cluster and must not win K = 1.
+example : min (hammingDist (sixSites (1, false)) (sixSites (0, false)))
+    (hammingDist (sixSites (1, false)) (sixSites (0, true))) = 0 ∧
+    sharedClusterDistance sixSites separate 0 (1, false) = 4 ∧
+    sharedClusterDistance sixSites separate 0 (1, true) = 1 := by decide
+
+example : conditioningSet sixSites separate 0 ∅ 1 = {(1, true)} :=
+  oneDonor sixSites separate (by decide) (by decide)
