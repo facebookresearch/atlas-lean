@@ -51,4 +51,4 @@ Moret-Bailly models behind it to Moret-Bailly, *Pinceaux de variétés abélienn
 - F. Pazuki, *Theta height and Faltings height*, Bull. Soc. Math. France 140 (2012), 19–49,
   <https://doi.org/10.24033/bsmf.2623>: Theorem 3.4 (v), slope formula, p. 34, with the proof reference on p. 34;
   §2.2 and Definition 2.1, p. 26 (the stable Faltings height with Deligne's metric); §3.1, p. 32
-  (the rank $\rho$ and the $L^2$ metric); the numbering agrees with arXiv:0907.1458v2.
+  (the rank $\rho$ and the $L^2$ metric); the numbering agrees with arXiv:0907.1458v2. (not read; unverified)

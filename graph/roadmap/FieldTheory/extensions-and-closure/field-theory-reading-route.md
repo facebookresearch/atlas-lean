@@ -45,8 +45,8 @@ Milne, Chapter 1, sections "Extensions" to "Algebraic and transcendental element
    $[F(\alpha) : F] = \deg \operatorname{minpoly}_F(\alpha)$ for $\alpha$ algebraic over $F$ ([`IntermediateField.adjoin.finrank`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/FieldTheory/IntermediateField/Adjoin/Basic.lean#L495 "IntermediateField.adjoin.finrank"); Milne,
    Chapter 1, sections "Stem fields" and "Algebraic and transcendental elements"; Stacks, Lemma 9.9.2, Tag 09GN).
 4. Application: [a constructible real number is algebraic of degree a power of $2$](../galois-theory/gauss-wantzel-theorem-on-constructible-polygons/constructible-degree-pow-two.md),
-   which gives the impossibility of [doubling the cube](../../Geometry/euclidean-geometry/foundations-and-constructions/doubling-the-cube-is-impossible.md)
-   and of [trisecting angles](../../Geometry/euclidean-geometry/foundations-and-constructions/angle-trisection-impossible.md), the latter stated
+   which gives the impossibility of [doubling the cube](../../Geometry/euclidean-geometry/foundations-and-constructions/impossible-constructions/doubling-the-cube-is-impossible.md)
+   and of [trisecting angles](../../Geometry/euclidean-geometry/foundations-and-constructions/impossible-constructions/angle-trisection-impossible.md), the latter stated
    there with the equivalent definition by towers of quadratic extensions (Milne, Corollaries 1.38 to 1.40).
 
 Exercises: compute $[\mathbb{Q}(\sqrt{2}, \sqrt{3}) : \mathbb{Q}] = 4$ and show

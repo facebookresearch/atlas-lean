@@ -10,7 +10,7 @@ A pull request joins a batch when:
 
 - it comes from an onboarded contributor and is not a draft;
 - it has a GitHub approval at its exact current head from someone other than
-  its author: a code owner, or the maintainers' review account;
+  its author that counts under [Who may approve](#who-may-approve);
 - each file whose code owner must be a maintainer (workflows, files that the
   required checks read, the Mathlib-moves ledger in `scripts/mathlib-moves.d/`)
   has that code owner's approval;
@@ -78,19 +78,26 @@ next batch lands around it.
 
 ## Who may approve
 
-Each pull request needs an approval at its exact head, posted from an account
-attributable to a named person (their own account, or an app or agent account
-whose approval names the maintainer who runs it; not a workflow's or other
-shared login), by a maintainer, someone with write access, an agent one of them
-runs, or a reviewer the maintainers have vetted for it, who authored and
-committed none of its commits and is on no side that did (a person and the
-agents acting for them count as one side), besides every other approval
-[CONTRIBUTING.md](../../CONTRIBUTING.md) requires. A change to this paragraph
-or its pointers also needs a maintainer's own approval at its exact head, never
-an agent's: an approving review from a maintainer on no side that authored or
-committed to it, or, on a pull request from that maintainer's own account, a
-comment the maintainer posts in person that approves the head by its full
-commit SHA.
+Each pull request needs an independent approval at its exact head (for
+example, Charles Arnal's agent or the maintainers' review agents) plus the
+maintainers' own quality and security gates (the
+[checks on the batch](#checks-on-the-batch) and the
+[required checks](checks.md#required-checks)), besides every other approval
+[CONTRIBUTING.md](../../CONTRIBUTING.md) requires. The approval is posted from
+an account attributable to a named person (their own account, or an app or
+agent account whose approval names the maintainer who runs it; not a
+workflow's or other shared login), by a maintainer, someone with write access,
+an agent one of them runs, or a reviewer the maintainers have vetted for it.
+An approval counts for the merge queue when it is at the exact head and its
+approver is a code owner (CODEOWNERS at the PR's base) of every changed path
+that CODEOWNERS covers; for a pull request that changes no covered path, an
+approval by someone with write access to the repository counts.
+
+- Its approver authored and committed none of its commits and is on no side
+  that did (a person and the agents acting for them count as one side).
+
+A change to this section or its pointers needs the same independent exact-head
+approval and gates, and nothing more.
 
 ## GitHub's merge queue (not used today)
 

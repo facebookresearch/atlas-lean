@@ -4,7 +4,7 @@ Every finite subgroup of the isometry group of $\mathbb R^2$ is isomorphic eithe
 
 ## Depends on
 
-- [Isometry group of the Euclidean plane](../../../../Geometry/euclidean-geometry/isometries-and-symmetry/discrete-groups-of-plane-isometries/m.md)
+- [Isometry group of the Euclidean plane](../../../../Geometry/euclidean-geometry/isometries-and-symmetry/discrete-symmetry/discrete-groups-of-plane-isometries/m.md)
 - [Subgroup](../../../group-basics/subgroup.md)
 - [Cyclic group](../../../group-basics/cyclic-groups/cyclic-group.md)
 - [Dihedral group](../../../group-basics/products-and-standard-examples/dihedral-group.md)
@@ -13,7 +13,7 @@ Every finite subgroup of the isometry group of $\mathbb R^2$ is isomorphic eithe
 ## Proof depends on
 
 - [The orthogonal matrix and translation coordinates of a plane isometry](group-law-of-plane-isometries.md)
-- [Exists forall mem apply eq](../../../../Geometry/euclidean-geometry/isometries-and-symmetry/discrete-groups-of-euclidean-isometries/exists-forall-mem-apply-eq.md) — Szendrői’s proof of Theorem 6.2.3 uses a common fixed point of the group.
+- [Exists forall mem apply eq](../../../../Geometry/euclidean-geometry/isometries-and-symmetry/discrete-symmetry/discrete-groups-of-euclidean-isometries/discrete-actions-and-axes/exists-forall-mem-apply-eq.md) — Szendrői’s proof of Theorem 6.2.3 uses a common fixed point of the group.
 - [Real planar rotation matrices](../../../../LinearAlgebra/special-matrices/rotation-matrices/real-planar-rotation-matrices.md)
 - [Reflection](../../../../Geometry/euclidean-geometry/isometries-and-symmetry/classification-of-plane-isometries/is-reflection.md)
 

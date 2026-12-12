@@ -19,5 +19,5 @@ Let $G$ be a nontrivial finite group. Then $G$ is [solvable](../solvable-group.m
 
 ## Sources
 
-- K. Conrad, *Subgroup series I*, author’s PDF generated 18 June 2025, <https://kconrad.math.uconn.edu/blurbs/grouptheory/subgpseries1.pdf>, Theorem 5.20 (first item), p. 19, with its proof on pp. 19–20.
-- K. Conrad, *Subgroup series II*, author’s PDF generated 24 November 2024, <https://kconrad.math.uconn.edu/blurbs/grouptheory/subgpseries2.pdf>, Corollary 2.7, p. 3, with its proof on pp. 3–4.
+- K. Conrad, [*Subgroup series I*](https://kconrad.math.uconn.edu/blurbs/grouptheory/subgpseries1.pdf), Theorem 5.20 (first item), p. 19; proof, p. 20.
+- K. Conrad, *Subgroup series II*, Corollary 2.7, pp. 3–4.

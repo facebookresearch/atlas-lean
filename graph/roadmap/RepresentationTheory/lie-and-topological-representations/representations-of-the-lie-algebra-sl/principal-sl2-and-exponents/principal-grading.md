@@ -21,7 +21,8 @@ Still to attach: the decomposition into the Cartan subalgebra and its one-dimens
 
 ## Sources
 
+- R. Goldin, L. Mihalcea and R. Singh, [*Positivity of Peterson Schubert calculus*](https://par.nsf.gov/servlets/purl/10600667), Adv. Math. 455 (2024), 109879, §3.2, p. 10 (Cartan and root-space decomposition and the sum of the positive coroots); §7.1, proofs of Lemmas 7.1–7.2, pp. 25–26 (normalization of the principal element and the weight and multiplicity associated to each positive height).
 - D. Baraglia, [*Cyclic Higgs bundles and the affine Toda equations*](https://arxiv.org/abs/1011.6421v3), §2.1, (1) and Lemma 2.1, pp. 3–4, and the root-height action immediately before (3), p. 4 (the grading by the half-sum of positive coroots).
 - A. Kirillov Jr., [*Introduction to Lie Groups and Lie Algebras*](https://www.math.stonybrook.edu/~kirillov/liegroups/liegroups.pdf), §6.6, Theorem 6.38(1), (6.2)–(6.3), pp. 97–98, and Theorem 6.44(2), p. 100 (the Cartan summand and the dimensions of the root spaces).
-- F. Labourie, [*Cyclic surfaces and Hitchin components in rank 2*](https://arxiv.org/pdf/1406.4637v3), §2.1, (5), p. 5; §2.3, Proposition 2.3.1, (21), p. 8.
+- F. Labourie, *Cyclic surfaces and Hitchin components in rank 2*, §2.1, (5), p. 5; §2.3, Proposition 2.3.1, (21), p. 8.
 - D. I. Panyushev, [*On the Dynkin index of a principal sl₂-subalgebra*](https://arxiv.org/pdf/0903.0398v1), arXiv:0903.0398v1, §3, proof of Theorem 3.2, p. 4 (the root evaluations on $H/2$).

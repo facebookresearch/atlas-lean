@@ -1,6 +1,6 @@
 # Counting square roots of a group element by irreducible characters
 
-Let $G$ be a finite group and fix $a\in G$. For each irreducible complex character $\chi$ of $G$, let $\nu(\chi)$ denote its Frobenius–Schur indicator. The number of square roots of $a$ in $G$ is
+Let $G$ be a finite group and fix $a\in G$. For each irreducible complex character $\chi$ of $G$, let $\nu(\chi)$ denote the Frobenius–Schur indicator of an irreducible representation with character $\chi$. The number of square roots of $a$ in $G$ is
 
 $$
 \bigl|\{x\in G:x^2=a\}\bigr|=\sum_{\chi\in\operatorname{Irr}(G)}\nu(\chi)\,\chi(a),

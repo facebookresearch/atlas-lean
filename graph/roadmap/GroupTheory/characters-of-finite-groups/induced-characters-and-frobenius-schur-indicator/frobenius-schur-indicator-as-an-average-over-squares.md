@@ -18,4 +18,4 @@ $$
 
 ## Sources
 
-- P. Etingof, O. Golberg, S. Hensel, T. Liu, A. Schwendner, D. Vaintrob and E. Yudovina, *Introduction to representation theory*, version of January 10, 2011, <https://math.mit.edu/~etingof/replect.pdf>, proof of Theorem 4.4, pp. 47–48 (from $\chi_V(g^2) = \chi_{S^2 V}(g) - \chi_{\Lambda^2 V}(g)$).
+- P. Etingof, O. Golberg, S. Hensel, T. Liu, A. Schwendner, D. Vaintrob and E. Yudovina, *Introduction to representation theory*, version of January 10, 2011, <https://math.mit.edu/~etingof/replect.pdf>, proof of Theorem 4.4, pp. 47–48 (from $\chi_V(g^2) = \chi_{S^2 V}(g) - \chi_{\Lambda^2 V}(g)$). (not read; unverified)

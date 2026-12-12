@@ -38,8 +38,9 @@ only approved candidates. Each member of $W$ receives exactly $p$ in total; ever
 candidate receives zero. For each candidate outside $W$, the sum of the unspent budgets of
 its approving voters is at most $p$. There is no restriction on the size of $W$.
 
-Source: D. Peters and P. Skowron, *Proportionality and the Limits of Welfarism*, §4.1,
-arXiv:1911.11747v3, p. 13. -/
+Source: D. Peters and P. Skowron, *Proportionality and the Limits of Welfarism*, EC 2020,
+§4.1; arXiv:1911.11747.
+Version-specific locator: arXiv:1911.11747v3, p. 13. -/
 def priceableCommittee {V C : Type*} [Fintype V] [Fintype C] [DecidableEq C]
     (A : V → Finset C) :
     { IsPriceable : Finset C → Prop //

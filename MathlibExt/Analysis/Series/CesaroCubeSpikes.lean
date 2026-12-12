@@ -70,9 +70,9 @@ private theorem before_cube {k : ℕ} (hk : 0 < k) : cubeSpike (k ^ 3 - 1) = 0 :
       nlinarith [show 1 ≤ j by omega, Nat.zero_le (j ^ 2)]
   · rfl
 
-/-- **Partial sums of the cube-spike series.** For every nonnegative integer $N$, the sum of
-the first $N$ terms of the series with $+k$ at $k^3$ and $-k$ at $k^3+1$ for positive $k$ is
-$k$ if $N=k^3$, and zero otherwise (including the empty sum at $N=0$).
+/-- **Partial sums of the cube-spike series.** Number the terms from one, with $+k$ at $k^3$ and
+$-k$ at $k^3+1$ for positive integers $k$, and zero elsewhere. For each nonnegative integer $N$,
+the first $N$ terms sum to $k$ if $N=k^3$ for a positive integer $k$, and to zero otherwise.
 
 Source: The problem is posed as an exercise in Jiří Lebl, [*Basic Analysis
 I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §2.6, Exercise 2.6.11(c), p. 111. The

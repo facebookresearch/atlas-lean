@@ -20,8 +20,8 @@ Let $n\ge2$ and let $g$ be an even permutation on $n$ letters. Its $S_n$-conjuga
 
 ## Sources
 
-Source: J. S. Milne, [*Group Theory*](https://www.jmilne.org/math/CourseNotes/GT.pdf), version 4.01 (2025), Chapter 4, p. 65 (the sign kernel for $n\ge2$), Exercise 4-12(a), p. 74; Appendix B, solution to 4-12(a), p. 130.
+Source: Posed as an exercise in J. S. Milne, [*Group Theory*](https://www.jmilne.org/math/CourseNotes/GT.pdf), version 4.01 (2025), Chapter 4, Exercise 4-12(a), p. 74. See Appendix B, p. 130, for the solution and Chapter 4, p. 65, for the sign kernel when $n\ge2$.
 
 Source: P. J. Cameron, [*Notes on finite group theory*](https://webspace.maths.qmul.ac.uk/p.j.cameron/notes/gt.pdf), October 2013, §2.2.1, Proposition 2.2.5 and proof, p. 49.
 
-Source: K. Conrad, [*Conjugation in a Group*](https://kconrad.math.uconn.edu/blurbs/grouptheory/conjclass.pdf), June 2025 PDF, §5, cycle-type convention on p. 8 and Theorem 5.13 on p. 10, for the cycle convention, the alternative between one class and two equal halves, and the criterion by distinct odd cycle lengths.
+Source: K. Conrad, [*Conjugation in a Group*](https://kconrad.math.uconn.edu/blurbs/grouptheory/conjclass.pdf), §5, cycle-type convention on p. 8 and Theorem 5.13 on p. 10, for the cycle convention, the alternative between one class and two equal halves, and the criterion by distinct odd cycle lengths.

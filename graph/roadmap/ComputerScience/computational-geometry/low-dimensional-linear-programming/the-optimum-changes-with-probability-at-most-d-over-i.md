@@ -1,12 +1,10 @@
 # The optimum changes with probability at most d/i
 
-Let $h_1, \dots, h_n$ be closed halfspaces in $\mathbb{R}^d$ and $c$ an objective vector such that every program of maximizing $c \cdot x$ over a subset of the constraints containing $h_1, \dots, h_d$ is bounded and, when feasible, has a unique optimal point, which lies on exactly $d$ of the bounding hyperplanes. Seidel's algorithm keeps $h_1, \dots, h_d$ first and inserts $h_{d+1}, \dots, h_n$ in uniformly random order. For $1 \le i \le n - d$, let $p_i$ be the probability that the program after the $i$-th randomly ordered constraint is feasible and its optimal point differs from the one before that insertion. Then $p_i \le d/i$. Indeed the optimal point after the insertion depends only on the set of constraints inserted so far, it lies on exactly $d$ bounding hyperplanes, and it differs from the previous one only if one of these $d$ constraints was the last inserted; at most $d$ of them are among the $i$ randomly ordered constraints, each of which is the last with probability $1/i$.
+Let $c \in \mathbb{R}^d$ be an objective vector and $h_1, \dots, h_{d+n}$ constraints $a_j \cdot x \le b_j$ on $x \in \mathbb{R}^d$, with no sign restriction on the coordinates. Assume that for every subset of the constraints containing $h_1, \dots, h_d$ whose feasible region is nonempty, the program of maximizing $c \cdot x$ over it has a unique optimal point, at which exactly $d$ of the subset's constraints are tight (hold with equality). Keep $h_1, \dots, h_d$ first, and insert $h_{d+1}, \dots, h_{d+n}$ in a uniformly random order. For $1 \le i \le n$, let $p_i$ be the probability that the program after the $i$-th randomly ordered constraint is feasible and its optimal point differs from the one before that insertion; an infeasible program has no optimal point and counts as no change. Then $p_i \le d/i$.
 
-## Depends on
+## Remarks
 
-- [Linear program](../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/linear-program.md)
-- [Uniformly random rearrangement of a list](../../randomized-algorithms/average-case-running-time/uniform-permutation.md)
-
+The source's claims beyond the statement above. Mount permutes all $i$ halfspaces inserted so far, not only the randomly ordered ones, and states: "Thus, the optimum changes if and only if either one of the $d$ defining halfspaces was the last halfspace inserted. Since all of the $i$ halfspaces are equally likely to be last, this happens with probability $d/i$. Therefore, $p_i = d/i$." (Lecture 7, "Backwards Analysis for Randomized LP").
 
 ## Sources
 
