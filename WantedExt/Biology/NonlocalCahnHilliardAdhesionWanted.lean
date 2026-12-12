@@ -37,7 +37,8 @@ The equation for `φ_T` is second order in space instead of fourth order.
 
 ## Main definitions
 
-* `IsAdhesionKernel J`: the kernel is integrable, even and nonnegative, and not identically zero.
+* `IsAdhesionKernel J`: the kernel is integrable, even and nonnegative, and not zero almost
+  everywhere.
 * `kernelConv Ω J u`: the interaction `(J * u)(x) = ∫_Ω J(x - y) u(y) dy`.
 * `freeEnergy Ω Ψ J Dσ χc φT φσ`: the free energy `E(φ_T, φ_σ)`.
 * `tumorChemicalPotential`, `nutrientChemicalPotential`: the potentials `μ_T` and `μ_σ`.
@@ -62,8 +63,11 @@ The equation for `φ_T` is second order in space instead of fourth order.
 * The nonlocal Cahn–Hilliard–nutrient tumour model of Frigeri, Lam and Rocca in
   `Domains.Biology.CancerGenomics.NonlocalCahnHilliardNutrient` is a different system: it has no
   velocity field, its order parameter has pure phases `±1`, and its chemical potential carries
-  the constants `A` and `B`. Its interaction is a method of that model's parameter structure in
-  dimension three, so the interaction here is defined again, for a general dimension.
+  the constants `A` and `B`. Its interaction `Params.kernelConv`, and the interactions
+  `Domains.Biology.CancerGenomics.NonlocalCahnHilliardIdentification.conv` and
+  `Domains.Biology.CancerGenomics.NonlocalCahnHilliardTherapy.Model.convolve`, are stated on
+  Euclidean space, so the interaction here is stated again on `Fin d → ℝ`, the space this
+  module's gradient and divergence live on.
 
 ## References
 
@@ -82,12 +86,14 @@ namespace WantedExt.Biology.NonlocalCahnHilliardAdhesionWanted
 variable {d : ℕ}
 
 /-- **Adhesion kernel.** The convolution kernel `J : ℝᵈ → ℝ` is integrable for the Lebesgue
-measure, even, `J(-x) = J(x)`, and attractive: `J ≥ 0` and `J` is not identically zero.
+measure, even, `J(-x) = J(x)`, and attractive: `J(x) ≥ 0` at every `x`, and `J` is not zero
+almost everywhere.
 
 Source: M. Fritz, *Bull. Math. Biol.* 85 (2023), 44, Section 2.4.1 (the convolution kernel of
-Equation 2.10, with its symmetry property). -/
+Equation 2.10), which assumes only the symmetry `J(-x) = J(x)`; the source does not state that
+`J` is integrable, nonnegative or nonzero, which the adhesion reading of the kernel adds. -/
 def IsAdhesionKernel (J : (Fin d → ℝ) → ℝ) : Prop :=
-  Integrable J ∧ (∀ x, J (-x) = J x) ∧ (∀ x, 0 ≤ J x) ∧ J ≠ 0
+  Integrable J ∧ (∀ x, J (-x) = J x) ∧ (∀ x, 0 ≤ J x) ∧ ¬ J =ᵐ[volume] 0
 
 /-- **Nonlocal interaction.** `(J * u)(x) = ∫_Ω J(x - y) u(y) dy`, the kernel `J` applied to `u`
 over the domain `Ω`.
@@ -130,19 +136,29 @@ noncomputable def nutrientChemicalPotential (Dσ χc : ℝ) (φT φσ : (Fin d �
   Dσ * φσ x - χc * φT x
 
 /-- **Classical solution of the nonlocal Cahn–Hilliard model of tumor cell adhesion on `I`.**
-The data are the bounded domain `Ω ⊆ ℝᵈ`, the double-well potential `Ψ` with wells at `0` and
-`1`, the adhesion kernel `J` (`IsAdhesionKernel`), the nutrient diffusivity `D_σ > 0`, the
-chemotaxis parameter `χ_c > 0`, the mobilities `M_T, M_σ > 0`, the reaction terms `S_T, S_σ` and
-the velocity field `v`; the unknowns are the tumor volume fraction `φ_T`, with values in
-`[0, 1]`, and the nutrient concentration `φ_σ`. With `μ_T` the tumor chemical potential
-(`tumorChemicalPotential`) and `μ_σ` the nutrient chemical potential
-(`nutrientChemicalPotential`) of `(φ_T, φ_σ)`, the system holds at every time of `I` and every
-point of `Ω`:
+The data are the bounded domain `Ω ⊆ ℝᵈ`, open and connected, the potential `Ψ`, which attains
+its minimum over `ℝ` at `0` and at `1` and is `C¹` at each point of `[0, 1]`, the adhesion
+kernel `J` (`IsAdhesionKernel`), the nutrient diffusivity `D_σ > 0`, the chemotaxis parameter
+`χ_c > 0`, the mobilities `M_T, M_σ > 0`, the reaction terms `S_T, S_σ` and the velocity field
+`v`; the unknowns are the tumor volume fraction `φ_T` and the nutrient concentration `φ_σ`.
+With `μ_T` the tumor chemical potential (`tumorChemicalPotential`) and `μ_σ` the nutrient
+chemical potential (`nutrientChemicalPotential`) of `(φ_T, φ_σ)`, the system holds at every
+time of `I` and every point of `Ω`:
 
 * `∂ₜφ_T + div(φ_T v) = div(M_T φ_T ^ 2 (1 - φ_T) ^ 2 ∇μ_T) + S_T(φ_T, φ_σ)`,
 * `∂ₜφ_σ + div(φ_σ v) = div(M_σ ∇μ_σ) + S_σ(φ_T, φ_σ)`.
 
-Source: M. Fritz, *Bull. Math. Biol.* 85 (2023), 44, Section 2.4.1, Equation 2.10. -/
+At every time of `I` and every point `x` of the closure of `Ω`: `φ_T(t, x) ∈ [0, 1]`, the
+volume-fraction range; `φ_T`, `φ_σ` and `v` are `C¹` in time and space near `(t, x)`; and
+`φ_T(t, ·)`, `φ_σ(t, ·)` and `μ_T(t, ·)` are `C²` near `x`, so that each derivative of the
+system above is a classical one.
+
+Source: M. Fritz, *Bull. Math. Biol.* 85 (2023), 44, Section 2.4.1, Equation 2.10. The source
+states the system there and assumes only the symmetry of `J`; the bounded domain, the positive
+mobility of `M φ ^ 2 (1 - φ) ^ 2` and the chemotaxis parameter `χ_c > 0` are the paper's
+conventions, while the integrability, nonnegativity and nontriviality of `J`, the minima of
+`Ψ` at `0` and `1`, the range of `φ_T`, `D_σ > 0` and the regularity are the conditions under
+which this definition reads the model. -/
 structure IsSolutionOn (Ω : Set (Fin d → ℝ)) (I : Set ℝ) (Ψ : ℝ → ℝ) (J : (Fin d → ℝ) → ℝ)
     (Dσ χc MT Mσ : ℝ) (ST Sσ : ℝ → ℝ → ℝ) (v : ℝ → (Fin d → ℝ) → Fin d → ℝ)
     (φT φσ : ℝ → (Fin d → ℝ) → ℝ) : Prop where
@@ -150,7 +166,7 @@ structure IsSolutionOn (Ω : Set (Fin d → ℝ)) (I : Set ℝ) (Ψ : ℝ → �
   domain : IsOpen Ω ∧ IsConnected Ω ∧ Bornology.IsBounded Ω
   /-- The kernel is integrable, even and attractive. -/
   kernel : IsAdhesionKernel J
-  /-- The potential has wells at zero and one and is differentiable on the range of `φ_T`. -/
+  /-- The potential has its minima at zero and one and a derivative on the range of `φ_T`. -/
   potential : IsMinOn Ψ univ 0 ∧ IsMinOn Ψ univ 1 ∧ ∀ r ∈ Icc (0 : ℝ) 1, ContDiffAt ℝ 1 Ψ r
   /-- The nutrient diffusivity is positive. -/
   diffusivity_pos : 0 < Dσ
@@ -183,25 +199,23 @@ structure IsSolutionOn (Ω : Set (Fin d → ℝ)) (I : Set ℝ) (Ψ : ℝ → �
         Sσ (φT t x) (φσ t x)
 
 /-- **The chemical potentials are the first variations of the free energy.** Let `Ω ⊆ ℝᵈ` be
-measurable and bounded, let `Ψ` be continuously differentiable, and let the kernel `J` be
-measurable, integrable and even, `J(-x) = J(x)`: evenness is the hypothesis the first variation
-uses, and neither the sign of `J` nor its nontriviality enters. Let the fields `φ_T`, `φ_σ` and
-the perturbation `η` be measurable, with `|φ_T| ≤ C`, `|φ_σ| ≤ C` and `|η| ≤ C`. Then, for the
-free energy `E` (`freeEnergy`) of the data `Ω`, `Ψ`, `J`, `D_σ` and `χ_c`:
+measurable and bounded, let `Ψ : ℝ → ℝ` be continuously differentiable, let `J : ℝᵈ → ℝ` be
+integrable and even, `J(-x) = J(x)`, let `D_σ, χ_c ∈ ℝ`, and let `φ_T`, `φ_σ` and `η` be
+measurable functions on `ℝᵈ` with `|φ_T| ≤ C`, `|φ_σ| ≤ C` and `|η| ≤ C`. Let
+`E(φ_T, φ_σ) = ∫_Ω (Ψ(φ_T) + (D_σ / 2) φ_σ ^ 2 - χ_c φ_T φ_σ) dx`
+`+ (1 / 4) ∫_Ω ∫_Ω J(x - y) (φ_T(x) - φ_T(y)) ^ 2 dy dx`,
+`(J * u)(x) = ∫_Ω J(x - y) u(y) dy`, `μ_T = Ψ'(φ_T) - χ_c φ_σ + φ_T (J * 1) - J * φ_T` and
+`μ_σ = D_σ φ_σ - χ_c φ_T`. Then:
 
-* `s ↦ E(φ_T + s η, φ_σ)` has derivative `∫_Ω η μ_T` at `0`, with `μ_T` the tumor chemical
-  potential (`tumorChemicalPotential`) of `(φ_T, φ_σ)`, and
-* `s ↦ E(φ_T, φ_σ + s η)` has derivative `∫_Ω η μ_σ` at `0`, with `μ_σ` the nutrient chemical
-  potential (`nutrientChemicalPotential`) of `(φ_T, φ_σ)`.
-
-Measurability and boundedness are the regularity conventions of this statement; the source
-states the variational derivatives with no regularity hypotheses.
+* `s ↦ E(φ_T + s η, φ_σ)` has derivative `∫_Ω η μ_T dx` at `s = 0`, and
+* `s ↦ E(φ_T, φ_σ + s η)` has derivative `∫_Ω η μ_σ dx` at `s = 0`.
 
 Source: M. Fritz, *Bull. Math. Biol.* 85 (2023), 44, Section 2.4.1 (the chemical potentials
-`μ_T = δE/δφ_T` and `μ_σ = δE/δφ_σ` of Equation 2.10). -/
+`μ_T = δE/δφ_T` and `μ_σ = δE/δφ_σ` of Equation 2.10), which states them with no regularity
+hypotheses; the measurability and boundedness hypotheses are this statement's. -/
 theorem_wanted hasDerivAt_freeEnergy (Ω : Set (Fin d → ℝ)) (hΩ : MeasurableSet Ω)
     (hΩbdd : Bornology.IsBounded Ω) (Ψ : ℝ → ℝ) (hΨ : ContDiff ℝ 1 Ψ) (J : (Fin d → ℝ) → ℝ)
-    (hJmeas : Measurable J) (hJint : Integrable J) (hJeven : ∀ x, J (-x) = J x) (Dσ χc C : ℝ)
+    (hJint : Integrable J) (hJeven : ∀ x, J (-x) = J x) (Dσ χc C : ℝ)
     (φT φσ η : (Fin d → ℝ) → ℝ) (hφT : Measurable φT) (hφσ : Measurable φσ) (hη : Measurable η)
     (hφTbdd : ∀ x, |φT x| ≤ C) (hφσbdd : ∀ x, |φσ x| ≤ C) (hηbdd : ∀ x, |η x| ≤ C) :
     HasDerivAt (fun s : ℝ => freeEnergy Ω Ψ J Dσ χc (φT + s • η) φσ)
