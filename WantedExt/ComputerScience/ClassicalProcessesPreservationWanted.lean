@@ -30,8 +30,9 @@ namespace Cslib.ClassicalProcesses.SecondOrder
 /-- **Subject reduction for Classical Processes** (Wadler, Theorem 1).
 For any finite typing environment `Γ` and full CP processes `p` and `q`, a one-step reduction
 from `p` to `q` in `Γ` gives a typing of `q` in the same environment, with the same type on
-every channel. `Step Γ p q` uses the source's derivation-level rules, so the typing premises
-for `p` are supplied by its constructors; none assumes the typing of the reduct. -/
+every channel. `Step Γ p q` uses the source's derivation-level rules, including closure under
+implicit weakening and contraction of client channels, so the typing premises for `p` are
+supplied by its constructors; none assumes the typing of the reduct. -/
 theorem_wanted Step.preservation {Atom : Type u} {Γ : Context Atom} {p q : Proc Atom}
     (h : Step Γ p q) : HasType Γ q
 
