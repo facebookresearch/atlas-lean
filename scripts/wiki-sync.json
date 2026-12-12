@@ -43408,6 +43408,7 @@
 "Cslib.Crypto.Framework.AsymptoticallySecure": "8202811c99ec34dc",
 "Cslib.Crypto.Framework.AsymptoticallySecure.of_reduction": "aab3bb446ea51242",
 "Cslib.Crypto.Framework.BestCandidate.selection_by_trials": "4177e32d8130b02a",
+"Cslib.Crypto.Framework.BestCandidate.selection_of_accurate_estimates": "80935da34a373d16",
 "Cslib.Crypto.Framework.BilinearGroupData": "6932183218eb5bfd",
 "Cslib.Crypto.Framework.BilinearGroupData.bdhAdvantage": "62daabc6be7edffb",
 "Cslib.Crypto.Framework.BilinearGroupData.bdhGame": "9ecdbbd8cbc23032",
