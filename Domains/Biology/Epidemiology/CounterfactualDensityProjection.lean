@@ -129,7 +129,7 @@ theorem setIntegral_density_mem {S : Set ℝ} (hS : MeasurableSet S) :
 
 /-- On a probability space of covariates, `(x, y) ↦ η_a(y | x)` is integrable on the product of
 the covariate law and Lebesgue measure restricted to any measurable `S`. -/
-theorem integrable_density_prod [IsProbabilityMeasure (P.map X)] {S : Set ℝ}
+theorem integrable_density_prod [IsProbabilityMeasure P] {S : Set ℝ}
     (hS : MeasurableSet S) :
     Integrable (Function.uncurry d.density) ((P.map X).prod (volume.restrict S)) := by
   rw [integrable_prod_iff d.measurable_density.aestronglyMeasurable]
@@ -156,7 +156,7 @@ variable [MeasurableSpace T] {P : Measure Ω} {X : Ω → E} {A : Ω → T} {Y :
 the sets `X⁻¹ C`: if `G` is measurable and integrable for the law of `X`, and
 `∫_{X ∈ C} f dP = ∫_C G d(P ∘ X⁻¹)` for every measurable `C`, then `G ∘ X` is a version of
 `P[f | σ(X)]`. -/
-theorem ae_eq_condExp_comap [IsProbabilityMeasure P] {f : Ω → ℝ} {G : E → ℝ}
+private theorem ae_eq_condExp_comap [IsProbabilityMeasure P] {f : Ω → ℝ} {G : E → ℝ}
     (hX : Measurable X)
     (hf : Integrable f P) (hG : Measurable G) (hGint : Integrable G (P.map X))
     (h : ∀ C, MeasurableSet C → ∫ ω in X ⁻¹' C, f ω ∂P = ∫ x in C, G x ∂(P.map X)) :
@@ -174,7 +174,7 @@ theorem ae_eq_condExp_comap [IsProbabilityMeasure P] {f : Ω → ℝ} {G : E →
 omit [MeasurableSpace E] in
 /-- The integral of an indicator of a measurable set over `X⁻¹ C` is the real measure of the
 intersection. -/
-theorem integral_indicator_preimage {C : Set E}
+private theorem integral_indicator_preimage {C : Set E}
     {B : Set Ω} (hB : MeasurableSet B) :
     ∫ ω in X ⁻¹' C, B.indicator (fun _ => (1 : ℝ)) ω ∂P = P.real {ω | X ω ∈ C ∧ ω ∈ B} := by
   rw [setIntegral_indicator hB]
@@ -206,8 +206,6 @@ theorem ae_eq_condExp_outcome [IsProbabilityMeasure P]
     {S : Set ℝ} (hS : MeasurableSet S) :
     (fun ω => d.propensity (X ω) * ∫ y in S, d.density (X ω) y) =ᵐ[P]
       P⟦A ⁻¹' {a} ∩ Y ⁻¹' S | MeasurableSpace.comap X inferInstance⟧ := by
-  have : IsProbabilityMeasure (P.map X) :=
-    ⟨by rw [Measure.map_apply hX MeasurableSet.univ]; simp⟩
   have hB : MeasurableSet (A ⁻¹' {a} ∩ Y ⁻¹' S) :=
     (hA (measurableSet_singleton a)).inter (hY hS)
   have hm : Measurable fun x => d.propensity x * ∫ y in S, d.density x y :=
@@ -235,32 +233,24 @@ theorem adjustedDensity_nonneg (d : ConditionalOutcomeDensity P X A Y a) (y : �
     0 ≤ adjustedDensity d y :=
   integral_nonneg fun x => d.density_nonneg x y
 
-/-- On a probability space with measurable `X`, the law of `X` is a probability measure. -/
-theorem isProbabilityMeasure_map_covariates [IsProbabilityMeasure P] (hX : Measurable X) :
-    IsProbabilityMeasure (P.map X) :=
-  ⟨by rw [Measure.map_apply hX MeasurableSet.univ]; simp⟩
-
 /-- The adjusted density `p_a` is measurable. -/
 theorem measurable_adjustedDensity [IsProbabilityMeasure P]
-    (d : ConditionalOutcomeDensity P X A Y a) (hX : Measurable X) :
+    (d : ConditionalOutcomeDensity P X A Y a) :
     Measurable (adjustedDensity d) :=
-  have := isProbabilityMeasure_map_covariates (P := P) hX
   (d.measurable_density.stronglyMeasurable.integral_prod_left' (μ := P.map X)).measurable
 
 /-- The adjusted density `p_a` is integrable. -/
 theorem integrable_adjustedDensity [IsProbabilityMeasure P]
-    (d : ConditionalOutcomeDensity P X A Y a) (hX : Measurable X) :
+    (d : ConditionalOutcomeDensity P X A Y a) :
     Integrable (adjustedDensity d) := by
-  have := isProbabilityMeasure_map_covariates (P := P) hX
   have h := d.integrable_density_prod (S := Set.univ) MeasurableSet.univ
   rw [Measure.restrict_univ] at h
   exact h.integral_prod_right
 
 /-- The adjusted density `p_a` integrates to one. This uses no causal assumption. -/
 theorem integral_adjustedDensity [IsProbabilityMeasure P]
-    (d : ConditionalOutcomeDensity P X A Y a) (hX : Measurable X) :
+    (d : ConditionalOutcomeDensity P X A Y a) :
     ∫ y, adjustedDensity d y = 1 := by
-  have := isProbabilityMeasure_map_covariates (P := P) hX
   have h := d.integrable_density_prod (S := Set.univ) MeasurableSet.univ
   rw [Measure.restrict_univ] at h
   have hswap := integral_integral_swap (f := d.density) h
@@ -274,11 +264,10 @@ theorem integral_adjustedDensity [IsProbabilityMeasure P]
 product of the covariate law and Lebesgue measure,
 `∫ h p_a = ∫ (∫ h(y) η_a(y | x) dy) d(P ∘ X⁻¹)(x)`, that is `E[E{h(Y) | X, A = a}]` with
 `E{h(Y) | X = x, A = a} = ∫ h(y) η_a(y | x) dy`. -/
-theorem integral_mul_adjustedDensity [IsProbabilityMeasure P] (hX : Measurable X)
+theorem integral_mul_adjustedDensity [IsProbabilityMeasure P]
     (d : ConditionalOutcomeDensity P X A Y a) (h : ℝ → ℝ)
     (hint : Integrable (fun z : E × ℝ => h z.2 * d.density z.1 z.2) ((P.map X).prod volume)) :
     ∫ y, h y * adjustedDensity d y = ∫ x, (∫ y, h y * d.density x y) ∂(P.map X) := by
-  have := isProbabilityMeasure_map_covariates (P := P) hX
   have hswap := integral_integral_swap (f := fun x y => h y * d.density x y) hint
   unfold adjustedDensity
   rw [hswap]
@@ -286,11 +275,10 @@ theorem integral_mul_adjustedDensity [IsProbabilityMeasure P] (hX : Measurable X
   rw [integral_const_mul]
 
 /-- If `(x, y) ↦ h(y) η_a(y | x)` is integrable on the product, `h * p_a` is integrable. -/
-theorem integrable_mul_adjustedDensity [IsProbabilityMeasure P] (hX : Measurable X)
+theorem integrable_mul_adjustedDensity [IsProbabilityMeasure P]
     (d : ConditionalOutcomeDensity P X A Y a) (h : ℝ → ℝ)
     (hint : Integrable (fun z : E × ℝ => h z.2 * d.density z.1 z.2) ((P.map X).prod volume)) :
     Integrable fun y => h y * adjustedDensity d y := by
-  have := isProbabilityMeasure_map_covariates (P := P) hX
   have := hint.integral_prod_right
   refine this.congr (Filter.Eventually.of_forall fun y => ?_)
   simp only [adjustedDensity]
@@ -312,7 +300,6 @@ theorem measure_counterfactual_preimage [StandardBorelSpace Ω] [IsProbabilityMe
     (hexch : CondIndepFun (MeasurableSpace.comap X inferInstance) hX.comap_le A Yα P)
     {S : Set ℝ} (hS : MeasurableSet S) :
     P.real (Yα ⁻¹' S) = ∫ y in S, adjustedDensity d y := by
-  have := isProbabilityMeasure_map_covariates (P := P) hX
   have hUm : MeasurableSet (Yα ⁻¹' S) := hYα hS
   set q : E → ℝ := fun x => ∫ y in S, d.density x y with hq
   have h1 := ae_eq_condExp_propensity d hX hA
@@ -371,7 +358,7 @@ theorem map_counterfactual_eq_withDensity [StandardBorelSpace Ω] [IsProbability
     (hcons : ∀ᵐ ω ∂P, A ω = a → Y ω = Yα ω)
     (hexch : CondIndepFun (MeasurableSpace.comap X inferInstance) hX.comap_le A Yα P) :
     P.map Yα = volume.withDensity fun y => ENNReal.ofReal (adjustedDensity d y) := by
-  have hint := integrable_adjustedDensity d hX
+  have hint := integrable_adjustedDensity d
   refine Measure.ext fun S hS => ?_
   rw [Measure.map_apply hYα hS, withDensity_apply _ hS,
     ← ofReal_integral_eq_lintegral_ofReal hint.integrableOn
@@ -393,7 +380,7 @@ theorem integral_comp_counterfactual [StandardBorelSpace Ω] [IsProbabilityMeasu
   rw [← integral_map hYα.aemeasurable hh.aestronglyMeasurable, hmap,
     integral_withDensity_eq_integral_toReal_smul
       (f := fun y => ENNReal.ofReal (adjustedDensity d y))
-      ((measurable_adjustedDensity d hX).ennreal_ofReal)
+      ((measurable_adjustedDensity d).ennreal_ofReal)
       (Filter.Eventually.of_forall fun _ => ENNReal.ofReal_lt_top)]
   refine integral_congr_ae (Filter.Eventually.of_forall fun y => ?_)
   simp [ENNReal.toReal_ofReal (adjustedDensity_nonneg d y), mul_comm]
@@ -405,90 +392,120 @@ section projection
 variable {P : Measure Ω} {X : Ω → E} {A : Ω → T} {Y : Ω → ℝ} {a : T}
 
 /-- The set of projection parameters `β₀ = arg min_β D_f(p_a, g(·; β))` of eq. (6) of the source:
-all minimizers over `ℝᵏ` of `β ↦ D_f(p_a, g(·; β))`, with `D_f(p, q) = ∫ f(p, q) q dy` of eq. (7)
-and `p_a = adjustedDensity d` the covariate-adjusted density. It is the projection set of
+all minimizers over the set `Θ` of admissible parameters of `β ↦ D_f(p_a, g(·; β))`, with
+`D_f(p, q) = ∫ f(p, q) q dμ` of eq. (7), `μ` the reference measure on the outcome space and
+`p_a = adjustedDensity d` the covariate-adjusted density. It is the projection set of
 `MathlibExt.Probability.Statistics.DensityProjection.projectionSet` for the target `p_a`; it
-may be empty or have several points. -/
+may be empty or have several points. See that definition for why `Θ` is explicit
+(`admissibleParameters` is the natural choice). -/
 noncomputable def counterfactualProjectionSet {k : ℕ} (d : ConditionalOutcomeDensity P X A Y a)
-    (f : ℝ → ℝ → ℝ) (g : (Fin k → ℝ) → ℝ → ℝ) : Set (Fin k → ℝ) :=
-  projectionSet f (adjustedDensity d) g
+    (μ : Measure ℝ) (Θ : Set (Fin k → ℝ)) (f : ℝ → ℝ → ℝ) (g : (Fin k → ℝ) → ℝ → ℝ) :
+    Set (Fin k → ℝ) :=
+  projectionSet μ Θ f (adjustedDensity d) g
 
-/-- The projection parameter `β₀` of eq. (6): the minimizer of `β ↦ D_f(p_a, g(·; β))` when it is
-unique, and `0` otherwise (see `projectionParameter`). -/
+/-- The projection parameter `β₀` of eq. (6): the minimizer of `β ↦ D_f(p_a, g(·; β))` over `Θ`
+when it is unique, and `0` otherwise (see `projectionParameter`). -/
 noncomputable def counterfactualProjectionParameter {k : ℕ}
-    (d : ConditionalOutcomeDensity P X A Y a) (f : ℝ → ℝ → ℝ) (g : (Fin k → ℝ) → ℝ → ℝ) :
-    Fin k → ℝ :=
-  projectionParameter f (adjustedDensity d) g
+    (d : ConditionalOutcomeDensity P X A Y a) (μ : Measure ℝ) (Θ : Set (Fin k → ℝ))
+    (f : ℝ → ℝ → ℝ) (g : (Fin k → ℝ) → ℝ → ℝ) : Fin k → ℝ :=
+  projectionParameter μ Θ f (adjustedDensity d) g
 
 /-- When the minimizer is unique, the projection parameter of `p_a` is a minimizer. -/
 theorem counterfactualProjectionParameter_mem {k : ℕ} (d : ConditionalOutcomeDensity P X A Y a)
-    {f : ℝ → ℝ → ℝ} {g : (Fin k → ℝ) → ℝ → ℝ}
-    (h : ∃! β, β ∈ counterfactualProjectionSet d f g) :
-    counterfactualProjectionParameter d f g ∈ counterfactualProjectionSet d f g :=
+    {μ : Measure ℝ} {Θ : Set (Fin k → ℝ)} {f : ℝ → ℝ → ℝ} {g : (Fin k → ℝ) → ℝ → ℝ}
+    (h : ∃! β, β ∈ counterfactualProjectionSet d μ Θ f g) :
+    counterfactualProjectionParameter d μ Θ f g ∈ counterfactualProjectionSet d μ Θ f g :=
   projectionParameter_mem h
 
 /-- **Proposition 1** of the source for the counterfactual density: if `g` is differentiable in
 `β`, `f` is differentiable in its second argument with derivative `f₂'` (`hg`, `hf`, near `β₀`),
 differentiation under the integral sign is justified (`MomentRegularity`) and `β₀` minimizes
-`D_f(p_a, g(·; β))` over `ℝᵏ`, then `β₀` solves the moment condition `m(β₀) = 0` of eq. (8):
-`∫ ∂g(y; β₀)/∂β_j * {f(p_a(y), g(y; β₀)) + g(y; β₀) f₂'(p_a(y), g(y; β₀))} dy = 0`.
+`D_f(p_a, g(·; β))` over `Θ` and lies in the interior of `Θ`, then `β₀` solves the moment
+condition `m(β₀) = 0` of eq. (8):
+`∫ ∂g(y; β₀)/∂β_j * {f(p_a(y), g(y; β₀)) + g(y; β₀) f₂'(p_a(y), g(y; β₀))} dμ = 0`.
 Uniqueness of the minimizer is not needed for this direction. -/
-theorem moment_eq_zero_of_mem_counterfactualProjectionSet {k : ℕ}
-    (d : ConditionalOutcomeDensity P X A Y a) {f f₂' : ℝ → ℝ → ℝ} {g : (Fin k → ℝ) → ℝ → ℝ}
-    {s : Set (Fin k → ℝ)} {β₀ : Fin k → ℝ} (hs : s ∈ nhds β₀)
-    (hg : ∀ᵐ y, ∀ β ∈ s, DifferentiableAt ℝ (fun β' => g β' y) β)
-    (hf : ∀ᵐ y, ∀ β ∈ s,
+theorem projectionMoment_eq_zero_of_mem_counterfactualProjectionSet {k : ℕ}
+    (d : ConditionalOutcomeDensity P X A Y a) {μ : Measure ℝ} {Θ : Set (Fin k → ℝ)}
+    {f f₂' : ℝ → ℝ → ℝ} {g : (Fin k → ℝ) → ℝ → ℝ} {s : Set (Fin k → ℝ)} {β₀ : Fin k → ℝ}
+    (hΘ : Θ ∈ nhds β₀) (hs : s ∈ nhds β₀)
+    (hg : ∀ᵐ y ∂μ, ∀ β ∈ s, DifferentiableAt ℝ (fun β' => g β' y) β)
+    (hf : ∀ᵐ y ∂μ, ∀ β ∈ s,
       HasDerivAt (f (adjustedDensity d y)) (f₂' (adjustedDensity d y) (g β y)) (g β y))
-    (h : MomentRegularity f f₂' (adjustedDensity d) g s β₀)
-    (hβ₀ : β₀ ∈ counterfactualProjectionSet d f g) (j : Fin k) :
-    projectionMoment f f₂' (adjustedDensity d) g β₀ j = 0 :=
-  moment_eq_zero hs hg hf h hβ₀ j
+    (h : MomentRegularity μ f f₂' (adjustedDensity d) g s β₀)
+    (hβ₀ : β₀ ∈ counterfactualProjectionSet d μ Θ f g) (j : Fin k) :
+    projectionMoment μ f f₂' (adjustedDensity d) g β₀ j = 0 :=
+  projectionMoment_eq_zero hΘ hs hg hf h hβ₀ j
 
-/-- **Example 1b** for the counterfactual density: let `β₀` minimize the squared `L²` distance
-`‖p_a - g(·; β)‖₂²` over `ℝᵏ` for the truncated series `g(y; β) = q(y) + ∑ⱼ βⱼ bⱼ(y)`, with
-differentiation under the integral sign justified (`MomentRegularity`) and `g(y; β) ≠ 0` for almost
-every `y`, for `β` in a neighbourhood `s` of `β₀`. Then
-`∫ bⱼ(y) {q(y) + β₀ᵀ b(y) - p_a(y)} dy = 0` for every `j`. -/
+/-- **Example 1b** for the counterfactual density: let `β₀` minimize the squared `L²(μ)` distance
+`‖p_a - g(·; β)‖²` over `Θ`, in the interior of `Θ`, for the truncated series
+`g(y; β) = q(y) + ∑ⱼ βⱼ bⱼ(y)`, with differentiation under the integral sign justified
+(`MomentRegularity`) and `g(y; β) ≠ 0` for `μ`-almost every `y`, for `β` in a neighbourhood `s` of
+`β₀`. Then `∫ bⱼ(y) {q(y) + β₀ᵀ b(y) - p_a(y)} dμ = 0` for every `j`. -/
 theorem truncatedSeries_counterfactual_orthogonality {k : ℕ}
-    (d : ConditionalOutcomeDensity P X A Y a) (q : ℝ → ℝ) (b : Fin k → ℝ → ℝ)
-    {s : Set (Fin k → ℝ)} {β₀ : Fin k → ℝ} (hs : s ∈ nhds β₀)
-    (hne : ∀ᵐ y, ∀ β ∈ s, truncatedSeries q b β y ≠ 0)
-    (hreg : MomentRegularity squaredL2Discrepancy squaredL2Deriv (adjustedDensity d)
+    (d : ConditionalOutcomeDensity P X A Y a) (μ : Measure ℝ) (Θ : Set (Fin k → ℝ))
+    (q : ℝ → ℝ) (b : Fin k → ℝ → ℝ) {s : Set (Fin k → ℝ)} {β₀ : Fin k → ℝ}
+    (hΘ : Θ ∈ nhds β₀) (hs : s ∈ nhds β₀)
+    (hne : ∀ᵐ y ∂μ, ∀ β ∈ s, truncatedSeries q b β y ≠ 0)
+    (hreg : MomentRegularity μ squaredL2Discrepancy squaredL2Deriv (adjustedDensity d)
       (truncatedSeries q b) s β₀)
-    (hβ₀ : β₀ ∈ counterfactualProjectionSet d squaredL2Discrepancy (truncatedSeries q b))
+    (hβ₀ : β₀ ∈ counterfactualProjectionSet d μ Θ squaredL2Discrepancy (truncatedSeries q b))
     (j : Fin k) :
-    ∫ y, b j y * (truncatedSeries q b β₀ y - adjustedDensity d y) = 0 :=
-  truncatedSeries_orthogonality q (adjustedDensity d) b hs hne hreg hβ₀ j
+    ∫ y, b j y * (truncatedSeries q b β₀ y - adjustedDensity d y) ∂μ = 0 :=
+  truncatedSeries_orthogonality μ Θ q (adjustedDensity d) b hΘ hs hne hreg hβ₀ j
 
-/-- **Example 1a** (moment matching), for the counterfactual density: let `β₀` minimize the
-Kullback–Leibler divergence `KL(p_a, g(·; β))` over `ℝᵏ`, for the exponential family
-`g(y; β) = exp{βᵀ b(y) - C(β)}`, `C(β) = log ∫ exp{βᵀ b(y)} dy`. Assume `C` is differentiable near
-`β₀`, `y ↦ exp{βᵀ b(y)}` is integrable for each `β`, differentiation under the integral sign is
-justified for the discrepancy (`MomentRegularity`) and the normalization
-(`NormalizationRegularity`), and each `(x, y) ↦ b_j(y) η_a(y | x)` is integrable for the product of
-the covariate law and Lebesgue measure. Then
-`∫ b_j(y) g(y; β₀) dy = ∫ (∫ b_j(y) η_a(y | x) dy) d(P ∘ X⁻¹)(x)`, the expectation of
-`b_j` under `g(·; β₀)` equals `E[E{b_j(Y) | X, A = a}]`. -/
+/-- If the conditional outcome density vanishes off a set `S` (the support of the outcome), so
+does the adjusted density. -/
+theorem adjustedDensity_eq_zero_of_notMem (d : ConditionalOutcomeDensity P X A Y a) {S : Set ℝ}
+    (hsupp : ∀ x y, y ∉ S → d.density x y = 0) {y : ℝ} (hy : y ∉ S) :
+    adjustedDensity d y = 0 := by
+  simp [adjustedDensity, hsupp _ _ hy]
+
+/-- **Example 1a** (moment matching), for the counterfactual density. Let `S` be a measurable set
+of positive Lebesgue measure outside of which the conditional outcome density vanishes (the support
+of the outcome, such as `[0, 1]`), and `μ` Lebesgue measure restricted to `S`. Suppose `β₀`
+minimizes the Kullback–Leibler divergence `KL(p_a, g(·; β))` over the set `Θ` of admissible
+parameters, in the interior of `Θ`, for the exponential family
+`g(y; β) = exp{βᵀ b(y) - C(β)}`, `C(β) = log ∫_S exp{βᵀ b(y)} dy`. Assume that on a neighbourhood
+`s` of `β₀`: `C` is differentiable and `y ↦ exp{βᵀ b(y)}` is integrable on `S`; that
+differentiation under the integral sign is justified for the discrepancy (`MomentRegularity`) and
+for the normalization (`NormalizationRegularity`); and that each `(x, y) ↦ b_j(y) η_a(y | x)` is
+integrable for the product of the covariate law and Lebesgue measure. Then
+`∫_S b_j(y) g(y; β₀) dy = ∫ (∫ b_j(y) η_a(y | x) dy) d(P ∘ X⁻¹)(x)`: the expectation of `b_j`
+under `g(·; β₀)` equals `E[E{b_j(Y) | X, A = a}]`. -/
 theorem expFamily_counterfactual_moment_matching [IsProbabilityMeasure P] {k : ℕ}
-    (d : ConditionalOutcomeDensity P X A Y a) (hX : Measurable X) (b : Fin k → ℝ → ℝ)
-    {s : Set (Fin k → ℝ)} {β₀ : Fin k → ℝ} (hs : s ∈ nhds β₀)
-    (hC : ∀ β ∈ s, DifferentiableAt ℝ (expFamilyLogPartition b) β)
-    (hZ : ∀ β : Fin k → ℝ, Integrable fun y => Real.exp (∑ j, β j * b j y))
-    (hnorm : NormalizationRegularity (expFamily b) s β₀)
-    (hreg : MomentRegularity klDiscrepancy klDeriv (adjustedDensity d) (expFamily b) s β₀)
-    (hβ₀ : β₀ ∈ counterfactualProjectionSet d klDiscrepancy (expFamily b))
+    (d : ConditionalOutcomeDensity P X A Y a) {S : Set ℝ}
+    (hS0 : volume S ≠ 0) (hsupp : ∀ x y, y ∉ S → d.density x y = 0)
+    (Θ : Set (Fin k → ℝ)) (b : Fin k → ℝ → ℝ)
+    {s : Set (Fin k → ℝ)} {β₀ : Fin k → ℝ} (hΘ : Θ ∈ nhds β₀) (hs : s ∈ nhds β₀)
+    (hC : ∀ β ∈ s, DifferentiableAt ℝ (expFamilyLogPartition (volume.restrict S) b) β)
+    (hZ : ∀ β ∈ s, IntegrableOn (fun y => Real.exp (∑ j, β j * b j y)) S)
+    (hnorm : NormalizationRegularity (volume.restrict S) (expFamily (volume.restrict S) b) s β₀)
+    (hreg : MomentRegularity (volume.restrict S) klDiscrepancy klDeriv (adjustedDensity d)
+      (expFamily (volume.restrict S) b) s β₀)
+    (hβ₀ : β₀ ∈ counterfactualProjectionSet d (volume.restrict S) Θ klDiscrepancy
+      (expFamily (volume.restrict S) b))
     (hbη : ∀ j, Integrable (fun z : E × ℝ => b j z.2 * d.density z.1 z.2)
       ((P.map X).prod volume)) (j : Fin k) :
-    ∫ y, b j y * expFamily b β₀ y = ∫ x, (∫ y, b j y * d.density x y) ∂(P.map X) := by
-  rw [← integral_mul_adjustedDensity hX d (b j) (hbη j)]
-  exact expFamily_moment_matching b (adjustedDensity d) hs hC hZ hnorm hreg hβ₀
-    (integrable_adjustedDensity d hX) (integral_adjustedDensity d hX)
-    (fun j => integrable_mul_adjustedDensity hX d (b j) (hbη j)) j
+    ∫ y in S, b j y * expFamily (volume.restrict S) b β₀ y =
+      ∫ x, (∫ y, b j y * d.density x y) ∂(P.map X) := by
+  have : NeZero (volume.restrict S) := ⟨by simpa [Measure.restrict_eq_zero] using hS0⟩
+  have hzero : ∀ y, y ∉ S → adjustedDensity d y = 0 := fun y hy =>
+    adjustedDensity_eq_zero_of_notMem d hsupp hy
+  have hcongr : ∀ h : ℝ → ℝ, ∫ y in S, h y * adjustedDensity d y = ∫ y, h y * adjustedDensity d y :=
+    fun h => setIntegral_eq_integral_of_forall_compl_eq_zero fun y hy => by
+      simp [hzero y hy]
+  rw [← integral_mul_adjustedDensity d (b j) (hbη j), ← hcongr (b j)]
+  refine expFamily_moment_matching (volume.restrict S) Θ b (adjustedDensity d) hΘ hs hC hZ hnorm
+    hreg hβ₀ (integrable_adjustedDensity d).integrableOn ?_
+    (fun j => (integrable_mul_adjustedDensity d (b j) (hbη j)).integrableOn) j
+  have := integral_adjustedDensity d
+  rwa [← setIntegral_eq_integral_of_forall_compl_eq_zero (s := S) (fun y hy => hzero y hy)]
+    at this
 
 /-- **Example 1a** under the causal assumptions: in `expFamily_counterfactual_moment_matching`,
 with positivity, consistency and exchangeability (`map_counterfactual_eq_withDensity`), the
 projection parameter matches the moments of the counterfactual outcome,
-`∫ b_j(y) g(y; β₀) dy = E b_j(Y^a)`. -/
+`∫_S b_j(y) g(y; β₀) dy = E b_j(Y^a)`. -/
 theorem expFamily_counterfactual_moment_matching_causal [StandardBorelSpace Ω]
     [IsProbabilityMeasure P] [MeasurableSpace T] [MeasurableSingletonClass T] {k : ℕ}
     (d : ConditionalOutcomeDensity P X A Y a) (Yα : Ω → ℝ)
@@ -496,19 +513,23 @@ theorem expFamily_counterfactual_moment_matching_causal [StandardBorelSpace Ω]
     {ε : ℝ} (hε : 0 < ε) (hpos : ∀ᵐ ω ∂P, ε ≤ d.propensity (X ω))
     (hcons : ∀ᵐ ω ∂P, A ω = a → Y ω = Yα ω)
     (hexch : CondIndepFun (MeasurableSpace.comap X inferInstance) hX.comap_le A Yα P)
-    (b : Fin k → ℝ → ℝ) (hb : ∀ j, Measurable (b j))
-    {s : Set (Fin k → ℝ)} {β₀ : Fin k → ℝ} (hs : s ∈ nhds β₀)
-    (hC : ∀ β ∈ s, DifferentiableAt ℝ (expFamilyLogPartition b) β)
-    (hZ : ∀ β : Fin k → ℝ, Integrable fun y => Real.exp (∑ j, β j * b j y))
-    (hnorm : NormalizationRegularity (expFamily b) s β₀)
-    (hreg : MomentRegularity klDiscrepancy klDeriv (adjustedDensity d) (expFamily b) s β₀)
-    (hβ₀ : β₀ ∈ counterfactualProjectionSet d klDiscrepancy (expFamily b))
+    {S : Set ℝ} (hS0 : volume S ≠ 0)
+    (hsupp : ∀ x y, y ∉ S → d.density x y = 0)
+    (Θ : Set (Fin k → ℝ)) (b : Fin k → ℝ → ℝ) (hb : ∀ j, Measurable (b j))
+    {s : Set (Fin k → ℝ)} {β₀ : Fin k → ℝ} (hΘ : Θ ∈ nhds β₀) (hs : s ∈ nhds β₀)
+    (hC : ∀ β ∈ s, DifferentiableAt ℝ (expFamilyLogPartition (volume.restrict S) b) β)
+    (hZ : ∀ β ∈ s, IntegrableOn (fun y => Real.exp (∑ j, β j * b j y)) S)
+    (hnorm : NormalizationRegularity (volume.restrict S) (expFamily (volume.restrict S) b) s β₀)
+    (hreg : MomentRegularity (volume.restrict S) klDiscrepancy klDeriv (adjustedDensity d)
+      (expFamily (volume.restrict S) b) s β₀)
+    (hβ₀ : β₀ ∈ counterfactualProjectionSet d (volume.restrict S) Θ klDiscrepancy
+      (expFamily (volume.restrict S) b))
     (hbη : ∀ j, Integrable (fun z : E × ℝ => b j z.2 * d.density z.1 z.2)
       ((P.map X).prod volume)) (j : Fin k) :
-    ∫ y, b j y * expFamily b β₀ y = ∫ ω, b j (Yα ω) ∂P := by
+    ∫ y in S, b j y * expFamily (volume.restrict S) b β₀ y = ∫ ω, b j (Yα ω) ∂P := by
   rw [integral_comp_counterfactual d Yα hX hA hY hYα hε hpos hcons hexch (hb j)]
-  have := expFamily_counterfactual_moment_matching d hX b hs hC hZ hnorm hreg hβ₀ hbη j
-  rwa [← integral_mul_adjustedDensity hX d (b j) (hbη j)] at this
+  exact (expFamily_counterfactual_moment_matching d hS0 hsupp Θ b hΘ hs hC hZ hnorm hreg hβ₀
+    hbη j).trans (integral_mul_adjustedDensity d (b j) (hbη j)).symm
 
 end projection
 
