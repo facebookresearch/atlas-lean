@@ -38,7 +38,7 @@ theorem strictMonoOn_clock {I : Set ℝ} (hI : OrdConnected I) {c : ℝ} (hc : c
   have hpos : 0 < ∫ r in x..y, (f r)⁻¹ := intervalIntegral.integral_pos hxy
     (hi.mono (hI.out hx hy)) (fun r hr ↦ (inv_pos.mpr (hp r (hI.out hx hy ⟨hr.1.le, hr.2⟩))).le)
     ⟨x, ⟨le_rfl, hxy.le⟩, inv_pos.mpr (hp x hx)⟩
-  have hadd := intervalIntegral.integral_add_adjacent_intervals
+  have hadd := intervalIntegral.integral_add_adjacent_intervals (μ := volume)
     ((hi.mono (sub hc hx)).intervalIntegrable) ((hi.mono (sub hx hy)).intervalIntegrable)
   unfold clock
   linarith

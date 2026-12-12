@@ -9,7 +9,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.PopulationGenetics.JacobiFlowSquaredBessel
-public import Mathlib.Probability.BrownianMotion.Basic
+public import MathlibExt.Analysis.Complex.Loewner.Defs
 public import Mathlib.Probability.Distributions.Beta
 public import Mathlib.Probability.Independence.Conditional
 
@@ -27,10 +27,8 @@ open Set MeasureTheory ProbabilityTheory
 
 namespace JacobiFlow
 
-private def twoSidedBrownian {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
-    (B : Ω → ℝ → ℝ) : Prop :=
-  IsBrownianReal (fun t ω ↦ B ω t) P ∧ IsBrownianReal (fun t ω ↦ B ω (-t : ℝ)) P ∧
-    IndepFun (fun ω (t : ℝ≥0) ↦ B ω t) (fun ω (t : ℝ≥0) ↦ B ω (-t : ℝ)) P
+private abbrev twoSidedBrownian {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
+    (B : Ω → ℝ → ℝ) : Prop := StatMech.SLE.IsStandardBrownianMotion (fun t ω ↦ B ω t) P
 
 private def obs (Y : ℝ → ℝ → ℝ → ℝ) (p : {p : ℝ × ℝ × ℝ //
     0 ≤ p.1 ∧ p.1 ≤ p.2.1 ∧ p.2.2 ∈ Icc 0 1}) : ℝ := Y p.1.1 p.1.2.1 p.1.2.2
@@ -61,16 +59,18 @@ theorem_wanted squaredBessel_disintegration {Ω : Type*} [MeasurableSpace Ω]
 
 /-- A single two-sided standard Brownian motion on a probability space supplies, for each
 pair of real dimensions and each admissible zero-boundary convention (dimension below two for
-a killed flow, positive for a non-killed one), a positive-time Jacobi flow and its common
-projected noise. The whole observed flow is almost surely a measurable function of that same
-Brownian path; no additional independent random input is needed for different parameters.
-Sources: Aïdékon, Hu and Shi, arXiv:2306.12716v1, introduction, Theorem I and Theorem 4.6. -/
+a killed flow, positive for a non-killed one), a Jacobi flow with one common projected noise.
+On every translated positive half-axis their increments satisfy the flow equations. The whole
+observed flow is almost surely a measurable function of that same Brownian path.
+Sources: Aïdékon, Hu and Shi, arXiv:2306.12716v1, introduction, Definition 4.2 and Theorem 4.6. -/
 theorem_wanted jacobiFlows_from_one_brownian {Ω : Type*} [MeasurableSpace Ω]
     (P : Measure Ω) [IsProbabilityMeasure P] (B : Ω → ℝ → ℝ) (hB : twoSidedBrownian P B) :
     ∀ (d e : ℝ) (k : Bool), (if k then d < 2 else 0 < d) →
-    ∃ (M : ℝ → ℝ → Ω → ℝ) (Y : Ω → ℝ → ℝ → ℝ → ℝ), IsDriver P true M ∧
-      IsFlow P true k d e M Y ∧ ∃ F : (ℝ → ℝ) → _, Measurable F ∧
-        ∀ᵐ ω ∂P, obs (Y ω) = F (B ω)
+    ∃ (M : ℝ → ℝ → Ω → ℝ) (Y : Ω → ℝ → ℝ → ℝ → ℝ),
+      (∀ r : ℝ, let N := fun t a ω ↦ M (r + t) a ω - M r a ω
+        IsDriver P true N ∧ IsFlow P true k d e N (fun ω s t ↦ Y ω (r + s) (r + t))) ∧
+      ∃ F : (ℝ → ℝ) → {p : ℝ × ℝ × ℝ // p.1 ≤ p.2.1 ∧ p.2.2 ∈ Icc 0 1} → ℝ,
+        Measurable F ∧ ∀ᵐ ω ∂P, ∀ p, Y ω p.1.1 p.1.2.1 p.1.2.2 = F (B ω) p
 
 /-- For positive `μ,b`, on a probability space with two-sided standard Brownian motion, the
 normalized local-time flow of `|B|-μL` stopped at local mass `b` has a forward non-killed
@@ -86,21 +86,25 @@ theorem_wanted localJacobiFlow_half_axes {Ω : Type*} [MeasurableSpace Ω]
       IsFlow P true false (2 / μ) 0 M Y ∧
       IsFlow P true true (2 - 2 / μ) 0 N (fun ω r x v ↦ Y ω (-r) (-x) v)
 
-/-- On a standard Borel probability space carrying a two-sided standard Brownian motion, take
+/-- On a probability space carrying a two-sided standard Brownian motion, take
 `μ,b>0`, `δ=2/μ`, and the normalized local-time flow from Remark 4.8. The threshold of the
 backward lines that reach one admits a measurable version with initial law `Beta(δ/2,1)`.
-Given that initial value, its negative-time and positive-time paths are independent. Started
-at the shared value they solve the Jacobi martingale problems `(δ,2)` and `(δ,0)`, respectively.
+Given that initial value, its negative-time and positive-time paths are independent (the
+conditional probabilities of past and future events factor). Started at the shared value
+they solve the Jacobi martingale problems `(δ,2)` and `(δ,0)`, respectively.
 Sources: Aïdékon, Hu and Shi, arXiv:2306.12716v1, Lemma 5.2 and Proposition 5.10. -/
-theorem_wanted primitiveEve_law {Ω : Type*} [mΩ : MeasurableSpace Ω] [StandardBorelSpace Ω]
+theorem_wanted primitiveEve_law {Ω : Type*} [MeasurableSpace Ω]
     (P : Measure Ω) [IsProbabilityMeasure P] (B : Ω → ℝ → ℝ) (hB : twoSidedBrownian P B)
     (μ b : ℝ) (hμ : 0 < μ) (hb : 0 < b) :
     let d := 2 / μ
-    ∃ (E : ℝ → Ω → ℝ) (hE : ∀ r, Measurable (E r)),
+    ∃ E : ℝ → Ω → ℝ, (∀ r, Measurable (E r)) ∧
       (∀ᵐ ω ∂P, ∀ r, E r ω = eve (fromBrownian μ b (B ω)) r) ∧
       HasLaw (E 0) (betaMeasure (d / 2) 1) P ∧
-      CondIndepFun (MeasurableSpace.comap (E 0) inferInstance) (hE 0).comap_le
-        (fun ω (t : ℝ≥0) ↦ E (-t : ℝ) ω) (fun ω (t : ℝ≥0) ↦ E t ω) P ∧
+      (∀ A D : Set (ℝ≥0 → ℝ), MeasurableSet A → MeasurableSet D →
+        let m := MeasurableSpace.comap (E 0) inferInstance
+        let U := (fun ω (t : ℝ≥0) ↦ E (-t : ℝ) ω) ⁻¹' A
+        let V := (fun ω (t : ℝ≥0) ↦ E t ω) ⁻¹' D
+        P⟦U ∩ V | m⟧ =ᵐ[P] fun ω ↦ P⟦U | m⟧ ω * P⟦V | m⟧ ω) ∧
       IsJacobiProcess P d 2 (fun t ↦ E (-t : ℝ)) ∧ IsJacobiProcess P d 0 (fun t ↦ E t)
 
 end JacobiFlow

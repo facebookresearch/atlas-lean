@@ -68,7 +68,8 @@ noncomputable def inverseClock (f : ℝ → ℝ) (t : ℝ) : ℝ :=
 /-- The inverse clock recovers `x` from its clock value on any mass profile continuous on the
 positive-mass component containing zero, when the mass is positive between zero and `x`.
 Sources: Aïdékon, Hu and Shi, arXiv:2306.12716v1, Definition 3.1; derived here. -/
-theorem inverseClock_clock {f : ℝ → ℝ} (hf : Continuous f) {x : ℝ}
+theorem inverseClock_clock {f : ℝ → ℝ}
+    (hf : ContinuousOn f {z | ∀ y ∈ uIcc 0 z, 0 < f y}) {x : ℝ}
     (hx : ∀ y ∈ uIcc 0 x, 0 < f y) : inverseClock f (MassCoordinates.clock f 0 x) = x := by
   unfold inverseClock
   suffices {z | (∀ y ∈ uIcc 0 z, 0 < f y) ∧ MassCoordinates.clock f 0 z =
@@ -83,8 +84,10 @@ theorem inverseClock_clock {f : ℝ → ℝ} (hf : Continuous f) {x : ℝ}
       rcases hy with hy | hy
       · exact (uIcc_subset_uIcc_left hy).trans subset_union_left
       · exact (uIcc_subset_uIcc_left hy).trans subset_union_right
-    have hm := MassCoordinates.strictMonoOn_clock hi (show 0 ∈ I from Or.inl h0z)
-      hf.continuousOn (fun y hy ↦ hy.elim (hz y) (hx y))
+    have hpos (y : ℝ) (hy : y ∈ I) : 0 < f y := hy.elim (hz y) (hx y)
+    have h0 : 0 ∈ I := Or.inl h0z
+    have hm := MassCoordinates.strictMonoOn_clock hi h0
+      (hf.mono (fun y hy u hu ↦ hpos u (hi.uIcc_subset h0 hy hu))) hpos
     exact hm.injOn (Or.inl right_mem_uIcc) (Or.inr right_mem_uIcc) he
   · rintro rfl
     exact ⟨hx, rfl⟩
@@ -139,7 +142,9 @@ noncomputable def localJacobiFlow (b : ℝ) (L : ℝ → ℝ → ℝ) : ℝ → 
   let T := sInf {t | b < L t 0}
   MassCoordinates.transform (stoppedLocalFlow L T) (L T) (inverseClock (L T))
 
-private def labels (bridge : Bool) : Set ℝ := if bridge then Icc 0 1 else Ici 0
+/-- Jacobi labels lie in `[0,1]`, while squared Bessel mass labels lie in `[0,∞)`.
+Sources: Aïdékon, Hu and Shi, arXiv:2306.12716v1, Definitions 2.2 and 4.2. -/
+def labels (bridge : Bool) : Set ℝ := if bridge then Icc 0 1 else Ici 0
 
 private def covKernel (bridge : Bool) (a b : ℝ) : ℝ := min a b - if bridge then a * b else 0
 
@@ -153,7 +158,8 @@ def IsDriver {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (bridge : Bool)
   (∀ᵐ ω ∂P, ContinuousOn (fun p : ℝ × ℝ ↦ W p.1 p.2 ω) (Ici 0 ×ˢ labels bridge)) ∧
   ∀ (n : ℕ) (t a c : Fin n → ℝ), (∀ i, 0 ≤ t i) → (∀ i, a i ∈ labels bridge) →
     HasLaw (fun ω ↦ ∑ i, c i * W (t i) (a i) ω)
-      (gaussianReal 0 (∑ i, ∑ j, c i * c j * min (t i) (t j) * covKernel bridge (a i) (a j)).toNNReal) P
+      (gaussianReal 0
+        (∑ i, ∑ j, c i * c j * min (t i) (t j) * covKernel bridge (a i) (a j)).toNNReal) P
 
 private def grid (s t : ℝ) (n i : ℕ) : ℝ := s + (t - s) * i / (n + 1 : ℕ)
 
@@ -213,6 +219,21 @@ def IsFlow {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (bridge killed : B
       (bridge = false → Y ω s r a < b → Y ω s t a ≤ Y ω r t b)) ∧
     (bridge = true → ∀ s ≥ 0, ∀ r ≥ s, ∀ t ≥ r, ∀ v ∈ Icc 0 1,
       Y ω s r v = 1 → Y ω s t 1 = 1)
+
+/-- Almost surely all label maps of a common-noise flow are nondecreasing on their natural
+domain, simultaneously over `0 ≤ s ≤ t`. This holds for both families, for either admissible
+boundary convention, and for all dimensions appearing in the flow assumption.
+Sources: Aïdékon, Hu and Shi, arXiv:2306.12716v1, Definitions 2.2 and 4.2; comparison at `s`. -/
+theorem IsFlow.monotoneOn {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {bridge killed : Bool}
+    {d e : ℝ} {W : ℝ → ℝ → Ω → ℝ} {Y : Ω → ℝ → ℝ → ℝ → ℝ}
+    (h : IsFlow P bridge killed d e W Y) :
+    ∀ᵐ ω ∂P, ∀ s ≥ 0, ∀ t ≥ s, MonotoneOn (Y ω s t) (labels bridge) := by
+  filter_upwards [h.2.2] with ω hω
+  intro s hs t ht a ha b hb hab
+  rcases hab.eq_or_lt with rfl | hab
+  · rfl
+  · apply (hω.2.2.1 s hs s le_rfl t ht b hb a ha).1
+    rwa [hω.1 s hs b hb]
 
 /-- Compatibility for a competing solution: at each `t ≥ s` future driver increments are
 independent of the history of the line from `s` and of the driver from zero through `t`.
