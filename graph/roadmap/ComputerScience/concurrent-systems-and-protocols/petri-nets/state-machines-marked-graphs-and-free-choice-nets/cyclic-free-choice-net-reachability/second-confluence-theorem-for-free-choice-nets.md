@@ -1,10 +1,11 @@
 # Second Confluence Theorem for free-choice nets
 
-Let $N$ be an [extended free-choice net](../extended-free-choice-nets.md), and let $K$ and $L$ be markings such that both $(N,K)$ and $(N,L)$ are [live](../../liveness-and-deadlock-freedom.md) and [bounded](../../boundedness-and-safeness.md). If $K$ and $L$ [agree on all S-invariants](../../invariants-siphons-and-traps/agreement-on-all-s-invariants.md), then they have a common successor: some marking is reachable from both.
+Let $N$ be a connected [extended free-choice net](../extended-free-choice-nets.md) with at least one place and one transition, and let $K$ and $L$ be markings such that both $(N,K)$ and $(N,L)$ are [live](../../liveness-and-deadlock-freedom.md) and [bounded](../../boundedness-and-safeness.md). If $K$ and $L$ [agree on all S-invariants](../../invariants-siphons-and-traps/agreement-on-all-s-invariants.md), then they have a common successor: some marking is reachable from both.
 
 ## Depends on
 
 - [Extended free-choice nets](../extended-free-choice-nets.md)
+- [Connected and strongly connected nets](../connected-and-strongly-connected-nets.md)
 - [Liveness and deadlock-freedom of Petri nets](../../liveness-and-deadlock-freedom.md)
 - [Boundedness and safeness of Petri nets](../../boundedness-and-safeness.md)
 - [Agreement of markings on all S-invariants](../../invariants-siphons-and-traps/agreement-on-all-s-invariants.md)

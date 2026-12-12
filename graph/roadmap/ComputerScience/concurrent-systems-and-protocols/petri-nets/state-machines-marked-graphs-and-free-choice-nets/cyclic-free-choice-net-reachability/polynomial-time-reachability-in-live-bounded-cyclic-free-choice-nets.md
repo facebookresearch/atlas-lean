@@ -22,4 +22,4 @@ The algorithm checks whether $M$ and $M_0$ agree on all S-invariants by solving 
 
 ## Sources
 
-- J. Desel and J. Esparza, *Free Choice Petri Nets*, Cambridge Tracts in Theoretical Computer Science 40, Cambridge University Press, 1995, author's copy <https://www.model.in.tum.de/~esparza/fcbook-middle.pdf> (read 12 December 2026), Theorem 9.7 and proof, printed pp. 194–195, using Theorem 2.34 for S-invariant agreement and Theorem 8.12 for the trap test.
+- J. Desel and J. Esparza, *Free Choice Petri Nets*, Cambridge Tracts in Theoretical Computer Science 40, Cambridge University Press, 1995, author's copy <https://www.model.in.tum.de/~esparza/fcbook-middle.pdf> (read 12 December 2026), Theorem 9.7 and proof, printed p. 194, using Theorem 2.34 for S-invariant agreement and Theorem 8.12 for the trap test.

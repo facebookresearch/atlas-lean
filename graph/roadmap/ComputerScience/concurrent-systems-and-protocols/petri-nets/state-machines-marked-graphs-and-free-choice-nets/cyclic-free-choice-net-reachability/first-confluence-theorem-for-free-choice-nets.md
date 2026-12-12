@@ -1,6 +1,6 @@
 # First Confluence Theorem for free-choice nets
 
-Let $N$ be an [extended free-choice net](../extended-free-choice-nets.md) with incidence matrix $\mathbf N$. Let $K$ and $L$ be markings such that both $(N,K)$ and $(N,L)$ are [live](../../liveness-and-deadlock-freedom.md). If
+Let $N$ be a connected [extended free-choice net](../extended-free-choice-nets.md) with at least one place and one transition, and let $\mathbf N$ be its incidence matrix. Let $K$ and $L$ be markings such that both $(N,K)$ and $(N,L)$ are [live](../../liveness-and-deadlock-freedom.md). If
 
 $$
 L=K+\mathbf N X
@@ -11,6 +11,7 @@ for some vector $X\in\mathbb N^T$, then $K$ and $L$ have a common successor: som
 ## Depends on
 
 - [Extended free-choice nets](../extended-free-choice-nets.md)
+- [Connected and strongly connected nets](../connected-and-strongly-connected-nets.md)
 - [Liveness and deadlock-freedom of Petri nets](../../liveness-and-deadlock-freedom.md)
 - [Incidence matrix and marking equation of an ordinary net](../../invariants-siphons-and-traps/incidence-matrix-and-marking-equation-of-an-ordinary-net.md)
 - [Reachability set and reachability graph](../../reachability-set-and-reachability-graph.md)
