@@ -136,6 +136,12 @@ private theorem PellCase.exclude (s : PellCase) (hs : s.Valid) {x y : ℤ}
     rw [pow_succ, ← mul_assoc]
     exact ((Int.mod_modEq _ _).mul_right 10).eq ▸ next _ ih
 
+/-- A valid Pell case with nonnegative `scale` has no solution of
+`(3p)² - D (scale · 10ᵗ)² = c` with `p t : ℕ` and `4 ≤ t`. -/
+private theorem PellCase.exclude_pow (s : PellCase) (hs : s.Valid) (hscale : 0 ≤ s.scale)
+    {p t : ℕ} (ht : 4 ≤ t) (he : (3 * (p : ℤ)) ^ 2 - s.D * (s.scale * 10 ^ t) ^ 2 = s.c) :
+    False :=
+  s.exclude hs (by positivity) (mul_nonneg hscale (by positivity)) he (by simp) ht rfl
 
 private def twoFourOdd : PellCase :=
   ⟨5, 16, 9, 4, 16, 96, [(4, 0), (6, 2), (14, 6)], 4, 2, 1⟩
@@ -298,6 +304,11 @@ private theorem square_mod_mem (x : ℤ) (m : ℕ) (hm : 0 < m) :
   rw [Int.toNat_of_nonneg (by omega)]
   exact ((Int.mod_modEq x m).pow 2).eq
 
+/-- If `0 < m` and `X ^ 2 ≡ c [ZMOD m]`, then `c % m` is a square residue modulo `m`. -/
+private theorem mem_squareResidues_of_modEq {X c : ℤ} {m : ℕ} (hm : 0 < m)
+    (h : X ^ 2 ≡ c [ZMOD m]) : c % m ∈ squareResidues m :=
+  h.eq ▸ square_mod_mem X m hm
+
 private theorem ten_pow_mod (m : ℤ) (t k : ℕ) (h : (10 : ℤ) ^ t ≡ 0 [ZMOD m])
     (hk : t ≤ k) : (10 : ℤ) ^ k ≡ 0 [ZMOD m] := by
   obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le hk
@@ -313,9 +324,7 @@ private theorem trailing_bound (a b s k p : ℕ) (hb : 1 ≤ b) (hb₉ : b ≤ 9
     rw [he]
     simpa using ((hk100.mul_left (a : ℤ)).add
       (hs100.mul_left ((b : ℤ) - a))).sub_right (b : ℤ)
-  have hm100 := square_mod_mem (3 * (p : ℤ)) 100 (by decide)
-  norm_num only at hm100
-  rw [h100.eq] at hm100
+  have hm100 := mem_squareResidues_of_modEq (m := 100) (by decide) h100
   have check : ∀ b : Fin 10, 0 < b.val →
       -(b.val : ℤ) % 100 ∈ squareResidues 100 → b.val = 4 := by decide +kernel
   have hb₄ : b = 4 := check ⟨b, by omega⟩ hb hm100
@@ -326,9 +335,7 @@ private theorem trailing_bound (a b s k p : ℕ) (hb : 1 ≤ b) (hb₉ : b ≤ 9
     rw [he]
     simpa using ((hk16.mul_left (a : ℤ)).add
       (hs16.mul_left (4 - (a : ℤ)))).sub_right 4
-  have hm16 := square_mod_mem (3 * (p : ℤ)) 16 (by decide)
-  norm_num only at hm16
-  rw [h16.eq] at hm16
+  have hm16 := mem_squareResidues_of_modEq (m := 16) (by decide) h16
   exact (by decide : ¬((-4 : ℤ) % 16 ∈ squareResidues 16)) hm16
 
 private def digitCases : List (ℕ × ℕ × ℕ × ℕ) :=
@@ -356,33 +363,25 @@ private theorem digit_candidates (a b s k p t e : ℕ) (ha : 1 ≤ a) (ha₉ : a
   have h128 : (3 * (p : ℤ)) ^ 2 ≡ c [ZMOD 128] := by
     rw [he']
     simpa using ((ten_pow_mod 128 8 k (by decide) hk).mul_left (a : ℤ)).add_right c
-  have hm128 := square_mod_mem (3 * (p : ℤ)) 128 (by decide)
-  norm_num only at hm128
-  rw [h128.eq] at hm128
+  have hm128 := mem_squareResidues_of_modEq (m := 128) (by decide) h128
   have h25 : (3 * (p : ℤ)) ^ 2 ≡ c [ZMOD 25] := by
     rw [he']
     simpa using ((ten_pow_mod 25 8 k (by decide) hk).mul_left (a : ℤ)).add_right c
-  have hm25 := square_mod_mem (3 * (p : ℤ)) 25 (by decide)
-  norm_num only at hm25
-  rw [h25.eq] at hm25
+  have hm25 := mem_squareResidues_of_modEq (m := 25) (by decide) h25
   have hp11 : (10 : ℤ) ^ k ≡ 10 ^ e [ZMOD 11] := by
     rw [hkt, pow_add, pow_mul]
     simpa using ((by decide : (10 : ℤ) ^ 2 ≡ 1 [ZMOD 11]).pow t).mul_right ((10 : ℤ) ^ e)
   have h11 : (3 * (p : ℤ)) ^ 2 ≡ a * 10 ^ e + c [ZMOD 11] := by
     rw [he']
     exact (hp11.mul_left (a : ℤ)).add_right c
-  have hm11 := square_mod_mem (3 * (p : ℤ)) 11 (by decide)
-  norm_num only at hm11
-  rw [h11.eq] at hm11
+  have hm11 := mem_squareResidues_of_modEq (m := 11) (by decide) h11
   have h7 : a ≠ 7 ∨ c % 7 ∈ squareResidues 7 := by
     by_cases ha7 : a = 7
     · right
       have h7 : (3 * (p : ℤ)) ^ 2 ≡ c [ZMOD 7] := by
         rw [he', ha7]
         simp [Int.ModEq, Int.add_emod]
-      have hm7 := square_mod_mem (3 * (p : ℤ)) 7 (by decide)
-      norm_num only at hm7
-      simpa only [h7.eq] using hm7
+      exact mem_squareResidues_of_modEq (m := 7) (by decide) h7
     · exact Or.inl ha7
   exact digit_cases_check ⟨a, by omega⟩ ⟨b, by omega⟩ ⟨s, by omega⟩ ⟨e, he₂⟩
     ha hb hs hm128 hm25 hm11 h7
@@ -429,25 +428,17 @@ private theorem nonzero_length_bound (a b s k p : ℕ) (ha : 1 ≤ a) (ha₉ : a
     ⟨rfl, rfl, rfl, rfl⟩ |
     ⟨rfl, rfl, rfl, rfl⟩ |
     ⟨rfl, rfl, rfl, rfl⟩
-  · norm_num at he
-    apply twoFourOdd.exclude h_twoFourOdd (x := 3 * p) (y := 2 * 10 ^ t)
-      (by positivity) (by positivity) ?_ (by simp) ht rfl
-    change (3 * (p : ℤ)) ^ 2 - 5 * (2 * 10 ^ t) ^ 2 = 16
+  · apply twoFourOdd.exclude_pow h_twoFourOdd (by decide) ht
+    norm_num [twoFourOdd] at he ⊢
     nlinarith only [he]
-  · norm_num at he
-    apply twoFiveEven.exclude h_twoFiveEven (x := 3 * p) (y := 1 * 10 ^ t)
-      (by positivity) (by positivity) ?_ (by simp) ht rfl
-    change (3 * (p : ℤ)) ^ 2 - 2 * (1 * 10 ^ t) ^ 2 = 25
+  · apply twoFiveEven.exclude_pow h_twoFiveEven (by decide) ht
+    norm_num [twoFiveEven] at he ⊢
     nlinarith only [he]
-  · norm_num at he
-    apply twoFiveOdd.exclude h_twoFiveOdd (x := 3 * p) (y := 2 * 10 ^ t)
-      (by positivity) (by positivity) ?_ (by simp) ht rfl
-    change (3 * (p : ℤ)) ^ 2 - 5 * (2 * 10 ^ t) ^ 2 = 25
+  · apply twoFiveOdd.exclude_pow h_twoFiveOdd (by decide) ht
+    norm_num [twoFiveOdd] at he ⊢
     nlinarith only [he]
-  · norm_num at he
-    apply fourOneOdd.exclude h_fourOneOdd (x := 3 * p) (y := 2 * 10 ^ t)
-      (by positivity) (by positivity) ?_ (by simp) ht rfl
-    change (3 * (p : ℤ)) ^ 2 - 10 * (2 * 10 ^ t) ^ 2 = -31
+  · apply fourOneOdd.exclude_pow h_fourOneOdd (by decide) ht
+    norm_num [fourOneOdd] at he ⊢
     nlinarith only [he]
   · norm_num at he
     have hten : (10000 : ℤ) ≤ 10 ^ t := by
@@ -458,50 +449,32 @@ private theorem nonzero_length_bound (a b s k p : ℕ) (ha : 1 ≤ a) (ha₉ : a
     have hprod := mul_nonneg (by omega : 0 ≤ 3 * (p : ℤ) - 2 * 10 ^ t - 1)
       (by positivity : 0 ≤ 3 * (p : ℤ) + 2 * 10 ^ t + 1)
     nlinarith only [he, hten, hprod]
-  · norm_num at he
-    apply fourNineOdd.exclude h_fourNineOdd (x := 3 * p) (y := 2 * 10 ^ t)
-      (by positivity) (by positivity) ?_ (by simp) ht rfl
-    change (3 * (p : ℤ)) ^ 2 - 10 * (2 * 10 ^ t) ^ 2 = 41
+  · apply fourNineOdd.exclude_pow h_fourNineOdd (by decide) ht
+    norm_num [fourNineOdd] at he ⊢
     nlinarith only [he]
-  · norm_num at he
-    apply fiveSixEven.exclude h_fiveSixEven (x := 3 * p) (y := 1 * 10 ^ t)
-      (by positivity) (by positivity) ?_ (by simp) ht rfl
-    change (3 * (p : ℤ)) ^ 2 - 5 * (1 * 10 ^ t) ^ 2 = 4
+  · apply fiveSixEven.exclude_pow h_fiveSixEven (by decide) ht
+    norm_num [fiveSixEven] at he ⊢
     nlinarith only [he]
-  · norm_num at he
-    apply eightOneEven.exclude h_eightOneEven (x := 3 * p) (y := 2 * 10 ^ t)
-      (by positivity) (by positivity) ?_ (by simp) ht rfl
-    change (3 * (p : ℤ)) ^ 2 - 2 * (2 * 10 ^ t) ^ 2 = -71
+  · apply eightOneEven.exclude_pow h_eightOneEven (by decide) ht
+    norm_num [eightOneEven] at he ⊢
     nlinarith only [he]
-  · norm_num at he
-    apply eightOneOdd.exclude h_eightOneOdd (x := 3 * p) (y := 4 * 10 ^ t)
-      (by positivity) (by positivity) ?_ (by simp) ht rfl
-    change (3 * (p : ℤ)) ^ 2 - 5 * (4 * 10 ^ t) ^ 2 = -71
+  · apply eightOneOdd.exclude_pow h_eightOneOdd (by decide) ht
+    norm_num [eightOneOdd] at he ⊢
     nlinarith only [he]
-  · norm_num at he
-    apply eightNineEven.exclude h_eightNineEven (x := 3 * p) (y := 2 * 10 ^ t)
-      (by positivity) (by positivity) ?_ (by simp) ht rfl
-    change (3 * (p : ℤ)) ^ 2 - 2 * (2 * 10 ^ t) ^ 2 = 1
+  · apply eightNineEven.exclude_pow h_eightNineEven (by decide) ht
+    norm_num [eightNineEven] at he ⊢
     nlinarith only [he]
-  · norm_num at he
-    apply eightNineOdd.exclude h_eightNineOdd (x := 3 * p) (y := 4 * 10 ^ t)
-      (by positivity) (by positivity) ?_ (by simp) ht rfl
-    change (3 * (p : ℤ)) ^ 2 - 5 * (4 * 10 ^ t) ^ 2 = 1
+  · apply eightNineOdd.exclude_pow h_eightNineOdd (by decide) ht
+    norm_num [eightNineOdd] at he ⊢
     nlinarith only [he]
-  · norm_num at he
-    apply twoFourEvenTwo.exclude h_twoFourEvenTwo (x := 3 * p) (y := 1 * 10 ^ t)
-      (by positivity) (by positivity) ?_ (by simp) ht rfl
-    change (3 * (p : ℤ)) ^ 2 - 2 * (1 * 10 ^ t) ^ 2 = 196
+  · apply twoFourEvenTwo.exclude_pow h_twoFourEvenTwo (by decide) ht
+    norm_num [twoFourEvenTwo] at he ⊢
     nlinarith only [he]
-  · norm_num at he
-    apply threeFourEvenThree.exclude h_threeFourEvenThree (x := 3 * p) (y := 1 * 10 ^ t)
-      (by positivity) (by positivity) ?_ (by simp) ht rfl
-    change (3 * (p : ℤ)) ^ 2 - 3 * (1 * 10 ^ t) ^ 2 = 996
+  · apply threeFourEvenThree.exclude_pow h_threeFourEvenThree (by decide) ht
+    norm_num [threeFourEvenThree] at he ⊢
     nlinarith only [he]
-  · norm_num at he
-    apply threeFourOddThree.exclude h_threeFourOddThree (x := 3 * p) (y := 1 * 10 ^ t)
-      (by positivity) (by positivity) ?_ (by simp) ht rfl
-    change (3 * (p : ℤ)) ^ 2 - 30 * (1 * 10 ^ t) ^ 2 = 996
+  · apply threeFourOddThree.exclude_pow h_threeFourOddThree (by decide) ht
+    norm_num [threeFourOddThree] at he ⊢
     nlinarith only [he]
 
 private theorem short_cases : ∀ a b : Fin 10, ∀ r s : Fin 8,

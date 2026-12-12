@@ -43,6 +43,19 @@ def connesSummandι (p n q j : ℕ) (hn : n + p = q) (hj : p + q = j) :
   (ChainComplex.mixedColumnIso M.underlying p n q hn).inv ≫
     M.connesBicomplex.ιTotal c p q j hj
 
+/-- Let `n + p = q` and `p + q = j`. A map `f` out of total degree `j` restricts to `g`
+on the summand `connesSummandι p n q j` as soon as its restriction to the native
+coprojection `ιTotal p q` is `g` precomposed with the `hom` of the column isomorphism
+`mixedColumnIso p n q`. -/
+private lemma connesSummandι_comp_of_ιTotal_comp {p n q j : ℕ} {hn : n + p = q}
+    {hj : p + q = j} {Y : C} {f : (M.connesBicomplex.total c).X j ⟶ Y}
+    {g : M.underlying.X n ⟶ Y}
+    (h : M.connesBicomplex.ιTotal c p q j hj ≫ f =
+      (ChainComplex.mixedColumnIso M.underlying p n q hn).hom ≫ g) :
+    M.connesSummandι p n q j hn hj ≫ f = g := by
+  refine (Category.assoc _ _ _).trans ?_
+  exact (Iso.inv_comp_eq (ChainComplex.mixedColumnIso M.underlying p n q hn)).2 h
+
 /-- The positive-column horizontal total differential is the original B map. -/
 @[reassoc]
 theorem connesSummandι_D₁ (p n q j j' : ℕ)
@@ -50,13 +63,10 @@ theorem connesSummandι_D₁ (p n q j j' : ℕ)
     M.connesSummandι (p + 1) n q j hn hj ≫ M.connesBicomplex.D₁ c j j' =
       M.B n ≫ M.connesSummandι p (n + 1) q j' (by omega) hj' := by
   let B : HomologicalComplex₂ C c c := M.connesBicomplex
-  let T : ChainComplex C ℕ := B.total c
   let e : (B.X (p + 1)).X q ≅ M.underlying.X n :=
     ChainComplex.mixedColumnIso M.underlying (p + 1) n q hn
   let e' : (B.X p).X q ≅ M.underlying.X (n + 1) :=
     ChainComplex.mixedColumnIso M.underlying p (n + 1) q (by omega)
-  let ι : (B.X (p + 1)).X q ⟶ T.X j := B.ιTotal c (p + 1) q j hj
-  let ι' : (B.X p).X q ⟶ T.X j' := B.ιTotal c p q j' hj'
   have hε : ComplexShape.ε₁ c c c (p + 1, q) = 1 := rfl
   have hHorizontal : (B.d (p + 1) p).f q =
       ChainComplex.mixedHorizontalComponent M.underlying M.boundaryHomotopy p q := by
@@ -67,37 +77,24 @@ theorem connesSummandι_D₁ (p n q j j' : ℕ)
       M.underlying M.boundaryHomotopy p n q hn)).trans
         (congrArg (fun f : M.underlying.X n ⟶ M.underlying.X (n + 1) =>
           e.hom ≫ f ≫ e'.inv) (M.boundaryHomotopy_hom n))
-  have hι : ι ≫ B.D₁ c j j' = (B.d (p + 1) p).f q ≫ ι' := by
+  have hι : B.ιTotal c (p + 1) q j hj ≫ B.D₁ c j j' =
+      (B.d (p + 1) p).f q ≫ B.ιTotal c p q j' hj' := by
     have h := (B.ι_D₁ c j j' (p + 1) q hj).trans
       (B.d₁_eq c (by rfl : (c).Rel (p + 1) p) q j' hj')
     simpa only [hε, one_smul] using h
-  change (e.inv ≫ ι) ≫ B.D₁ c j j' = M.B n ≫ e'.inv ≫ ι'
-  calc
-    _ = e.inv ≫ (ι ≫ B.D₁ c j j') := Category.assoc _ _ _
-    _ = e.inv ≫ ((B.d (p + 1) p).f q ≫ ι') :=
-      congrArg (fun f : (B.X (p + 1)).X q ⟶ T.X j' => e.inv ≫ f) hι
-    _ = e.inv ≫ ((e.hom ≫ M.B n ≫ e'.inv) ≫ ι') :=
-      congrArg (fun f : (B.X (p + 1)).X q ⟶ (B.X p).X q => e.inv ≫ f ≫ ι') hB
-    _ = M.B n ≫ e'.inv ≫ ι' := by
-      simp only [Category.assoc, Iso.inv_hom_id_assoc]
+  refine M.connesSummandι_comp_of_ιTotal_comp (hι.trans ?_)
+  rw [hB, Category.assoc, Category.assoc]
+  rfl
 
 /-- Column zero has no outgoing horizontal total differential. -/
 @[reassoc]
 theorem connesSummandι_D₁_zero (n q j j' : ℕ) (hn : n + 0 = q) (hj : 0 + q = j) :
     M.connesSummandι 0 n q j hn hj ≫ M.connesBicomplex.D₁ c j j' = 0 := by
   let B : HomologicalComplex₂ C c c := M.connesBicomplex
-  let T : ChainComplex C ℕ := B.total c
-  let e : (B.X 0).X q ≅ M.underlying.X n :=
-    ChainComplex.mixedColumnIso M.underlying 0 n q hn
-  let ι : (B.X 0).X q ⟶ T.X j := B.ιTotal c 0 q j hj
-  have hι : ι ≫ B.D₁ c j j' = 0 :=
+  have hι : B.ιTotal c 0 q j hj ≫ B.D₁ c j j' = 0 :=
     (B.ι_D₁ c j j' 0 q hj).trans
       (B.d₁_eq_zero c 0 q j' (by change ¬ ((c).next 0 + 1 = 0); omega))
-  change (e.inv ≫ ι) ≫ B.D₁ c j j' = 0
-  calc
-    _ = e.inv ≫ (ι ≫ B.D₁ c j j') := Category.assoc _ _ _
-    _ = e.inv ≫ 0 := congrArg (fun f : (B.X 0).X q ⟶ T.X j' => e.inv ≫ f) hι
-    _ = 0 := comp_zero
+  exact M.connesSummandι_comp_of_ιTotal_comp (hι.trans comp_zero.symm)
 
 /-- The native vertical total sign cancels the column sign, leaving positive b. -/
 @[reassoc]
@@ -107,31 +104,23 @@ theorem connesSummandι_D₂ (p n q q' j j' : ℕ)
     M.connesSummandι p (n + 1) q j hn hj ≫ M.connesBicomplex.D₂ c j j' =
       M.underlying.d (n + 1) n ≫ M.connesSummandι p n q' j' hn' hj' := by
   let B : HomologicalComplex₂ C c c := M.connesBicomplex
-  let T : ChainComplex C ℕ := B.total c
   let e : (B.X p).X q ≅ M.underlying.X (n + 1) :=
     ChainComplex.mixedColumnIso M.underlying p (n + 1) q hn
   let e' : (B.X p).X q' ≅ M.underlying.X n :=
     ChainComplex.mixedColumnIso M.underlying p n q' hn'
-  let ι : (B.X p).X q ⟶ T.X j := B.ιTotal c p q j hj
-  let ι' : (B.X p).X q' ⟶ T.X j' := B.ιTotal c p q' j' hj'
   have hε : ComplexShape.ε₂ c c c (p, q) = (c).ε p := rfl
   have hD : (c).ε p • (B.X p).d q q' = e.hom ≫ M.underlying.d (n + 1) n ≫ e'.inv :=
     ChainComplex.mixedBicomplex_total_vertical M.underlying M.boundaryHomotopy
       (fun n => by simpa only [boundaryHomotopy_hom] using M.B_sq n)
       p (n + 1) n q q' hn hn'
-  have hι : ι ≫ B.D₂ c j j' = ((c).ε p • (B.X p).d q q') ≫ ι' := by
+  have hι : B.ιTotal c p q j hj ≫ B.D₂ c j j' =
+      ((c).ε p • (B.X p).d q q') ≫ B.ιTotal c p q' j' hj' := by
     have h := (B.ι_D₂ c j j' p q hj).trans
       (B.d₂_eq c p (by change q' + 1 = q; omega) j' hj')
     simpa only [hε, ← Linear.units_smul_comp] using h
-  change (e.inv ≫ ι) ≫ B.D₂ c j j' = M.underlying.d (n + 1) n ≫ e'.inv ≫ ι'
-  calc
-    _ = e.inv ≫ (ι ≫ B.D₂ c j j') := Category.assoc _ _ _
-    _ = e.inv ≫ (((c).ε p • (B.X p).d q q') ≫ ι') :=
-      congrArg (fun f : (B.X p).X q ⟶ T.X j' => e.inv ≫ f) hι
-    _ = e.inv ≫ ((e.hom ≫ M.underlying.d (n + 1) n ≫ e'.inv) ≫ ι') :=
-      congrArg (fun f : (B.X p).X q ⟶ (B.X p).X q' => e.inv ≫ f ≫ ι') hD
-    _ = M.underlying.d (n + 1) n ≫ e'.inv ≫ ι' := by
-      simp only [Category.assoc, Iso.inv_hom_id_assoc]
+  refine M.connesSummandι_comp_of_ιTotal_comp (hι.trans ?_)
+  rw [hD, Category.assoc, Category.assoc]
+  rfl
 
 /-- The vertical differential at underlying mixed degree zero lands outside the support. -/
 @[reassoc]
@@ -149,17 +138,9 @@ theorem connesSummandι_D₂_zero (p q j j' : ℕ) (hn : 0 + p = q) (hj : p + q 
         have hd : (M.connesBicomplex.X (q + 1)).d (q + 1) q = 0 := hz.eq_of_tgt _ _
         rw [M.connesBicomplex.d₂_eq' c (q + 1)
           (by rfl : (c).Rel (q + 1) q) j', hd, zero_comp, smul_zero]
-  let B : HomologicalComplex₂ C c c := M.connesBicomplex
-  let T : ChainComplex C ℕ := B.total c
-  let e : (B.X p).X q ≅ M.underlying.X 0 :=
-    ChainComplex.mixedColumnIso M.underlying p 0 q hn
-  let ι : (B.X p).X q ⟶ T.X j := B.ιTotal c p q j hj
-  have hι : ι ≫ B.D₂ c j j' = 0 := (B.ι_D₂ c j j' p q hj).trans hD
-  change (e.inv ≫ ι) ≫ B.D₂ c j j' = 0
-  calc
-    _ = e.inv ≫ (ι ≫ B.D₂ c j j') := Category.assoc _ _ _
-    _ = e.inv ≫ 0 := congrArg (fun f : (B.X p).X q ⟶ T.X j' => e.inv ≫ f) hι
-    _ = 0 := comp_zero
+  have hι : M.connesBicomplex.ιTotal c p q j hj ≫ M.connesBicomplex.D₂ c j j' = 0 :=
+    (M.connesBicomplex.ι_D₂ c j j' p q hj).trans hD
+  exact M.connesSummandι_comp_of_ιTotal_comp (hι.trans comp_zero.symm)
 
 /-- In column zero the total differential is the original chain differential. -/
 @[reassoc]
@@ -228,18 +209,10 @@ theorem connesSummandι_periodicityF_zero (n q j : ℕ) (hn : n + 0 = q) (hj : 0
   let T : ChainComplex C ℕ := B.total c
   let E : (ComplexShape.down ℕ).Embedding (ComplexShape.down ℕ) := ComplexShape.embeddingDown'Add (1 : ℕ) 2
   let S : ChainComplex C ℕ := T.extend E
-  let e : (B.X 0).X q ≅ M.underlying.X n :=
-    ChainComplex.mixedColumnIso M.underlying 0 n q hn
-  let ι : (B.X 0).X q ⟶ T.X j := B.ιTotal c 0 q j hj
-  let π : T.X j ⟶ S.X j := M.connesPeriodicityF j
-  have hι : ι ≫ π = 0 := by
+  have hι : B.ιTotal c 0 q j hj ≫ M.connesPeriodicityF j = 0 := by
     change B.ιTotal c 0 q j hj ≫ B.totalDesc (A := S.X j) _ = 0
     exact B.ι_totalDesc (f := _) 0 q hj
-  change (e.inv ≫ ι) ≫ π = 0
-  calc
-    _ = e.inv ≫ (ι ≫ π) := Category.assoc _ _ _
-    _ = e.inv ≫ 0 := congrArg (fun f : (B.X 0).X q ⟶ S.X j => e.inv ≫ f) hι
-    _ = 0 := comp_zero
+  exact M.connesSummandι_comp_of_ιTotal_comp (hι.trans comp_zero.symm)
 
 /-- A positive-column periodicity component preserves the original mixed-degree summand. -/
 @[reassoc]
@@ -259,21 +232,17 @@ theorem connesSummandι_periodicityF (p n q j k : ℕ)
   let e : (B.X (p + 1)).X q ≅ M.underlying.X (q - (p + 1)) :=
     ChainComplex.mixedColumnIso M.underlying (p + 1) (q - (p + 1)) q hn
   let a : S.X j ≅ T.X (j - 2) := T.extendXIso E hk
-  let ι : (B.X (p + 1)).X q ⟶ T.X j := B.ιTotal c (p + 1) q j hj
   let κ : M.underlying.X (q - (p + 1)) ⟶ T.X (j - 2) :=
     M.connesSummandι p (q - (p + 1)) (q - 1) (j - 2) (by omega) (by omega)
-  let π : T.X j ⟶ S.X j := M.connesPeriodicityF j
-  have hι : ι ≫ π = e.hom ≫ κ ≫ a.inv := by
+  have hι : B.ιTotal c (p + 1) q j hj ≫ M.connesPeriodicityF j = e.hom ≫ κ ≫ a.inv := by
     change B.ιTotal c (p + 1) q j hj ≫ B.totalDesc (A := S.X j) _ = _
     refine (B.ι_totalDesc (f := _) (p + 1) q hj).trans ?_
     exact dite_eq_left hpq
-  change (e.inv ≫ ι) ≫ π ≫ a.hom = κ
+  refine M.connesSummandι_comp_of_ιTotal_comp ?_
   calc
-    _ = e.inv ≫ ((ι ≫ π) ≫ a.hom) := by simp only [Category.assoc]
-    _ = e.inv ≫ ((e.hom ≫ κ ≫ a.inv) ≫ a.hom) :=
-      congrArg (fun f : (B.X (p + 1)).X q ⟶ S.X j => e.inv ≫ f ≫ a.hom) hι
-    _ = κ := by
-      simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id, Iso.inv_hom_id_assoc]
+    _ = (e.hom ≫ κ ≫ a.inv) ≫ a.hom :=
+      (Category.assoc _ _ _).symm.trans (congrArg (· ≫ a.hom) hι)
+    _ = e.hom ≫ κ := by simp only [Category.assoc, Iso.inv_hom_id, Category.comp_id]
 
 /-- On each actual mixed summand, periodicity commutes with both original differential terms. -/
 theorem connesSummandι_periodicityF_comm (p r q n k : ℕ)
@@ -475,6 +444,22 @@ theorem connesSummandι_periodicityF_comm (p r q n k : ℕ)
                    exact h.symm
                 _ = _ := Category.assoc _ _ _
 
+/-- Two maps out of total degree `j` are equal once they agree on every mixed summand
+`connesSummandι p r q j` with `r + p = q` and `p + q = j`. -/
+private lemma connesSummandι_hom_ext {j : ℕ} {Y : C}
+    {f g : (M.connesBicomplex.total c).X j ⟶ Y}
+    (h : ∀ p r q (hr : r + p = q) (hq : p + q = j),
+      M.connesSummandι p r q j hr hq ≫ f = M.connesSummandι p r q j hr hq ≫ g) :
+    f = g := by
+  apply HomologicalComplex₂.total.hom_ext
+  intro p q hpq
+  by_cases hs : p ≤ q
+  · obtain ⟨r, rfl⟩ : ∃ r, q = r + p := ⟨q - p, (Nat.sub_add_cancel hs).symm⟩
+    apply (cancel_epi (ChainComplex.mixedColumnIso M.underlying p r (r + p) rfl).inv).1
+    exact (Category.assoc _ _ _).symm.trans
+      ((h p r (r + p) rfl hpq).trans (Category.assoc _ _ _))
+  · exact (M.connesBicomplex_isZero_cell p q (by omega)).eq_of_src _ _
+
 /-- The computed periodicity components assemble into a chain map. -/
 theorem connesPeriodicityF_comm (n : ℕ) :
     M.connesPeriodicityF (n + 1) ≫
@@ -497,23 +482,9 @@ theorem connesPeriodicityF_comm (n : ℕ) :
       T.extend_d_eq E (show (k + 1) + 2 = n + 1 from by omega) hk
     change F ≫ S.d (n + 1) n = T.d (n + 1) n ≫ F'
     have hComp : F ≫ a.hom ≫ T.d (k + 1) k = T.d (n + 1) n ≫ F' ≫ b.hom := by
-      apply HomologicalComplex₂.total.hom_ext
-      intro p q hpq
-      by_cases hs : p ≤ q
-      · obtain ⟨r, rfl⟩ : ∃ r, q = r + p := ⟨q - p, (Nat.sub_add_cancel hs).symm⟩
-        let e : (B.X p).X (r + p) ≅ M.underlying.X r :=
-          ChainComplex.mixedColumnIso M.underlying p r (r + p) rfl
-        let ι : (B.X p).X (r + p) ⟶ T.X (n + 1) := B.ιTotal c p (r + p) (n + 1) hpq
-        let π : T.X (n + 1) ⟶ S.X (n + 1) := M.connesPeriodicityF (n + 1)
-        let π' : T.X n ⟶ S.X n := M.connesPeriodicityF n
-        apply (cancel_epi e.inv).1
-        have h : (e.inv ≫ ι) ≫ π ≫ a.hom ≫ T.d (k + 1) k =
-            (e.inv ≫ ι) ≫ T.d (n + 1) n ≫ π' ≫ b.hom :=
-          M.connesSummandι_periodicityF_comm p r (r + p) n k rfl hpq hk
-        change e.inv ≫ (ι ≫ π ≫ a.hom ≫ T.d (k + 1) k) =
-          e.inv ≫ (ι ≫ T.d (n + 1) n ≫ π' ≫ b.hom)
-        simpa only [Category.assoc] using h
-      · exact (M.connesBicomplex_isZero_cell p q (by omega)).eq_of_src _ _
+      apply M.connesSummandι_hom_ext
+      intro p r q hr hq
+      exact M.connesSummandι_periodicityF_comm p r q n k hr hq hk
     apply (cancel_mono b.hom).1
     calc
       _ = (F ≫ (a.hom ≫ T.d (k + 1) k ≫ b.inv)) ≫ b.hom :=
@@ -574,10 +545,8 @@ theorem connesSummandι_periodicitySectionF (p r q k j : ℕ)
   let e : (B.X p).X q ≅ M.underlying.X (q - p) :=
     ChainComplex.mixedColumnIso M.underlying p (q - p) q hr
   let a : S.X j ≅ T.X (j - 2) := T.extendXIso E hj
-  let ι : (B.X p).X q ⟶ T.X (j - 2) := B.ιTotal c p q (j - 2) hq
   let κ : M.underlying.X (q - p) ⟶ T.X j :=
     M.connesSummandι (p + 1) (q - p) (q + 1) j (by omega) (by omega)
-  let σ : S.X j ⟶ T.X j := M.connesPeriodicitySectionF j
   let τ : T.X (j - 2) ⟶ T.X j := B.totalDesc (fun p q hpq =>
     if hs : p ≤ q then
       (ChainComplex.mixedColumnIso M.underlying p (q - p) q
@@ -585,19 +554,14 @@ theorem connesSummandι_periodicitySectionF (p r q k j : ℕ)
           M.connesSummandι (p + 1) (q - p) (q + 1) j (by omega)
             (by change p + q = j - 2 at hpq; omega)
     else 0)
-  have hσ : σ = a.hom ≫ τ := dite_eq_left hn
-  have hι : ι ≫ τ = e.hom ≫ κ := by
+  have hσ : M.connesPeriodicitySectionF j = a.hom ≫ τ := dite_eq_left hn
+  have hι : B.ιTotal c p q (j - 2) hq ≫ τ = e.hom ≫ κ := by
     change B.ιTotal c p q (j - 2) hq ≫ B.totalDesc (A := T.X j) _ = _
     refine (B.ι_totalDesc (f := _) p q hq).trans ?_
     exact dite_eq_left hs
-  change (e.inv ≫ ι) ≫ a.inv ≫ σ = κ
-  calc
-    _ = (e.inv ≫ ι) ≫ a.inv ≫ (a.hom ≫ τ) :=
-      congrArg (fun f : S.X j ⟶ T.X j => (e.inv ≫ ι) ≫ a.inv ≫ f) hσ
-    _ = e.inv ≫ (ι ≫ τ) := by simp only [Category.assoc, Iso.inv_hom_id_assoc]
-    _ = e.inv ≫ (e.hom ≫ κ) :=
-      congrArg (fun f : (B.X p).X q ⟶ T.X j => e.inv ≫ f) hι
-    _ = κ := by simp only [Iso.inv_hom_id_assoc]
+  refine M.connesSummandι_comp_of_ιTotal_comp ?_
+  change B.ιTotal c p q (j - 2) hq ≫ a.inv ≫ M.connesPeriodicitySectionF j = e.hom ≫ κ
+  rw [hσ, Iso.inv_hom_id_assoc, hι]
 
 /-- On every surviving summand, projection followed by the degreewise section is identity. -/
 @[reassoc]
@@ -637,39 +601,26 @@ theorem connesPeriodicitySectionF_comp_periodicityF (j : ℕ) :
     let G : S.X j ⟶ T.X j := M.connesPeriodicitySectionF j
     change G ≫ F = 𝟙 (S.X j)
     have hComp : e.inv ≫ G ≫ F ≫ e.hom = 𝟙 (T.X k) := by
-      apply HomologicalComplex₂.total.hom_ext
-      intro p q hpq
-      by_cases hs : p ≤ q
-      · obtain ⟨r, rfl⟩ : ∃ r, q = r + p := ⟨q - p, (Nat.sub_add_cancel hs).symm⟩
-        let a : (B.X p).X (r + p) ≅ M.underlying.X r :=
-          ChainComplex.mixedColumnIso M.underlying p r (r + p) rfl
-        let ι : (B.X p).X (r + p) ⟶ T.X k := B.ιTotal c p (r + p) k hpq
-        let σ : S.X j ⟶ T.X j := M.connesPeriodicitySectionF j
-        let π : T.X j ⟶ S.X j := M.connesPeriodicityF j
-        apply (cancel_epi a.inv).1
-        have hsum : p + (r + p) = k := hpq
-        let i : M.underlying.X r ⟶ T.X k :=
-          M.connesSummandι p r (r + p) k rfl hpq
-        let i' : M.underlying.X r ⟶ T.X j :=
-          M.connesSummandι (p + 1) r (r + p + 1) j (by omega) (by omega)
-        have hG : i ≫ e.inv ≫ G = i' :=
-          M.connesSummandι_periodicitySectionF p r (r + p) k j rfl hpq hk
-        have hF : i' ≫ F ≫ e.hom = i := by
-          have h : i' ≫ F ≫ e.hom =
-              M.connesSummandι p r (r + p + 1 - 1) k (by omega) (by omega) :=
-            M.connesSummandι_periodicityF p r (r + p + 1) j k (by omega) (by omega) hk
-          simpa only [Nat.add_sub_cancel] using h
-        have h' : (a.inv ≫ ι) ≫ e.inv ≫ σ ≫ π ≫ e.hom = a.inv ≫ ι := by
-          change i ≫ e.inv ≫ G ≫ F ≫ e.hom = i
-          calc
-            _ = (i ≫ e.inv ≫ G) ≫ F ≫ e.hom := by
-              simp only [Category.assoc]
-            _ = i' ≫ F ≫ e.hom :=
-              congrArg (fun f : M.underlying.X r ⟶ T.X j => f ≫ F ≫ e.hom) hG
-            _ = i := hF
-        change a.inv ≫ (ι ≫ e.inv ≫ σ ≫ π ≫ e.hom) = a.inv ≫ (ι ≫ 𝟙 (T.X k))
-        simpa only [Category.assoc, Category.comp_id] using h'
-      · exact (M.connesBicomplex_isZero_cell p q (by omega)).eq_of_src _ _
+      apply M.connesSummandι_hom_ext
+      intro p r q hr hq
+      let i : M.underlying.X r ⟶ T.X k := M.connesSummandι p r q k hr hq
+      let i' : M.underlying.X r ⟶ T.X j :=
+        M.connesSummandι (p + 1) r (q + 1) j (by omega) (by omega)
+      have hG : i ≫ e.inv ≫ G = i' :=
+        M.connesSummandι_periodicitySectionF p r q k j hr hq hk
+      have hF : i' ≫ F ≫ e.hom = i := by
+        have h : i' ≫ F ≫ e.hom =
+            M.connesSummandι p r (q + 1 - 1) k (by omega) (by omega) :=
+          M.connesSummandι_periodicityF p r (q + 1) j k (by omega) (by omega) hk
+        simpa only [Nat.add_sub_cancel] using h
+      change i ≫ e.inv ≫ G ≫ F ≫ e.hom = i ≫ 𝟙 (T.X k)
+      calc
+        _ = (i ≫ e.inv ≫ G) ≫ F ≫ e.hom := by
+          simp only [Category.assoc]
+        _ = i' ≫ F ≫ e.hom :=
+          congrArg (fun f : M.underlying.X r ⟶ T.X j => f ≫ F ≫ e.hom) hG
+        _ = i := hF
+        _ = i ≫ 𝟙 (T.X k) := (Category.comp_id i).symm
     apply (cancel_mono e.hom).1
     apply (cancel_epi e.inv).1
     calc
@@ -741,47 +692,29 @@ theorem connesPeriodicityF_sectionF_cokernelπ (j : ℕ) :
       (cokernel.π (M.connesBicomplex.partialTotalι 0)).f j := by
   let B := M.connesBicomplex
   let π := cokernel.π (B.partialTotalι 0)
-  apply HomologicalComplex₂.total.hom_ext
-  intro p q hpq
-  by_cases hs : p ≤ q
-  · obtain ⟨r, rfl⟩ : ∃ r, q = r + p := ⟨q - p, (Nat.sub_add_cancel hs).symm⟩
-    let T : ChainComplex C ℕ := B.total c
-    let Q : ChainComplex C ℕ := cokernel (B.partialTotalι 0)
-    let E : (ComplexShape.down ℕ).Embedding (ComplexShape.down ℕ) := ComplexShape.embeddingDown'Add (1 : ℕ) 2
-    let U : ChainComplex C ℕ := T.extend E
-    let F : T.X j ⟶ U.X j := M.connesPeriodicityF j
-    let G : U.X j ⟶ T.X j := M.connesPeriodicitySectionF j
-    let πj : T.X j ⟶ Q.X j := π.f j
-    let e : (B.X p).X (r + p) ≅ M.underlying.X r :=
-      ChainComplex.mixedColumnIso M.underlying p r (r + p) rfl
-    let i : (B.X p).X (r + p) ⟶ T.X j := B.ιTotal c p (r + p) j hpq
-    let a : M.underlying.X r ⟶ T.X j := M.connesSummandι p r (r + p) j rfl hpq
-    have ha : a = e.inv ≫ i := rfl
-    apply (cancel_epi e.inv).1
-    change e.inv ≫ (i ≫ F ≫ G ≫ πj) = e.inv ≫ (i ≫ πj)
-    have h : a ≫ F ≫ G ≫ πj = a ≫ πj := by
-      cases p with
-      | zero =>
-          have hNative : i ≫ πj = 0 :=
-            B.ιTotal_cokernel_partialTotalι_π_eq_zero 0 0 (r + 0) j (by decide) hpq
-          have hπ : a ≫ πj = 0 := by
-            calc
-              _ = (e.inv ≫ i) ≫ πj :=
-                congrArg (fun f : M.underlying.X r ⟶ T.X j => f ≫ πj) ha
-              _ = e.inv ≫ (i ≫ πj) := Category.assoc _ _ _
-              _ = 0 :=
-                (congrArg (fun f : (B.X 0).X (r + 0) ⟶ Q.X j => e.inv ≫ f)
-                  hNative).trans comp_zero
-          have hF : a ≫ F = 0 := M.connesSummandι_periodicityF_zero r (r + 0) j rfl hpq
-          calc
-            _ = (a ≫ F) ≫ G ≫ πj := by simp only [Category.assoc]
-            _ = 0 := by rw [hF]; simp only [zero_comp]
-            _ = a ≫ πj := hπ.symm
-      | succ p =>
-          exact M.connesSummandι_periodicityF_sectionF_assoc p r (r + (p + 1)) j
-            rfl hpq πj
-    simpa only [ha, Category.assoc] using h
-  · exact (M.connesBicomplex_isZero_cell p q (by omega)).eq_of_src _ _
+  apply M.connesSummandι_hom_ext
+  intro p r q hr hq
+  let T : ChainComplex C ℕ := B.total c
+  let Q : ChainComplex C ℕ := cokernel (B.partialTotalι 0)
+  let E : (ComplexShape.down ℕ).Embedding (ComplexShape.down ℕ) := ComplexShape.embeddingDown'Add (1 : ℕ) 2
+  let U : ChainComplex C ℕ := T.extend E
+  let F : T.X j ⟶ U.X j := M.connesPeriodicityF j
+  let G : U.X j ⟶ T.X j := M.connesPeriodicitySectionF j
+  let πj : T.X j ⟶ Q.X j := π.f j
+  cases p with
+  | zero =>
+      let a : M.underlying.X r ⟶ T.X j := M.connesSummandι 0 r q j hr hq
+      have hNative : B.ιTotal c 0 q j hq ≫ πj = 0 :=
+        B.ιTotal_cokernel_partialTotalι_π_eq_zero 0 0 q j (by decide) hq
+      have hπ : a ≫ πj = 0 := M.connesSummandι_comp_of_ιTotal_comp (hNative.trans comp_zero.symm)
+      have hF : a ≫ F = 0 := M.connesSummandι_periodicityF_zero r q j hr hq
+      change a ≫ F ≫ G ≫ πj = a ≫ πj
+      calc
+        _ = (a ≫ F) ≫ G ≫ πj := by simp only [Category.assoc]
+        _ = 0 := by rw [hF]; simp only [zero_comp]
+        _ = a ≫ πj := hπ.symm
+  | succ p =>
+      exact M.connesSummandι_periodicityF_sectionF_assoc p r q j hr hq πj
 
 /-- The mixed tail map descends the original periodicity through the cokernel. -/
 def connesTailNatMap :

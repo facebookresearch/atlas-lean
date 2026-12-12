@@ -595,8 +595,14 @@ private lemma hasDerivAt_one_sub (z : ℂ) :
   have h := (hasDerivAt_id' z).const_sub (1 : ℂ)
   simpa using h
 
-private lemma deriv_spenceFun_eq_zero {z : ℂ} (hz : z ∈ openLens) :
-    deriv spenceFun z = 0 := by
+/-- For `z` in the open lens (`‖z‖ < 1` and `‖1 - z‖ < 1`), `spenceFun` has derivative
+`Li₂'(z) - Li₂'(1 - z) + log (1 - z) / z - log z / (1 - z)` at `z`, written in the
+unsimplified form given by the sum, product and chain rules. -/
+private lemma hasDerivAt_spenceFun {z : ℂ} (hz : z ∈ openLens) :
+    HasDerivAt spenceFun
+      ((cLi2Deriv z + cLi2Deriv (1 - z) * (-1))
+        + (z⁻¹ * Complex.log (1 - z)
+          + Complex.log z * (((1 - z)⁻¹) * (-1)))) z := by
   have hz0 : ‖z‖ < 1 := norm_lt_one_of_mem_openLens hz
   have hz1 : ‖(1 : ℂ) - z‖ < 1 := norm_one_sub_lt_one_of_mem_openLens hz
   have hL1 : HasDerivAt cLi2 (cLi2Deriv z) z := hasDerivAt_cLi2 hz0
@@ -628,9 +634,13 @@ private lemma deriv_spenceFun_eq_zero {z : ℂ} (hz : z ∈ openLens) :
     funext w
     unfold spenceFun
     simp [Function.comp, Pi.add_apply, Pi.mul_apply]
-  rw [hfun]
-  have hderiv := hsum.deriv
-  rw [hderiv]
+  exact hfun ▸ hsum
+
+private lemma deriv_spenceFun_eq_zero {z : ℂ} (hz : z ∈ openLens) :
+    deriv spenceFun z = 0 := by
+  have hz0 : ‖z‖ < 1 := norm_lt_one_of_mem_openLens hz
+  have hz1 : ‖(1 : ℂ) - z‖ < 1 := norm_one_sub_lt_one_of_mem_openLens hz
+  rw [(hasDerivAt_spenceFun hz).deriv]
   have hC1 : z * cLi2Deriv z = -Complex.log (1 - z) := mul_cLi2Deriv hz0
   have hC2 : (1 - z) * cLi2Deriv (1 - z) = -Complex.log (1 - (1 - z)) :=
     mul_cLi2Deriv hz1
@@ -668,43 +678,7 @@ private lemma deriv_spenceFun_eq_zero {z : ℂ} (hz : z ∈ openLens) :
 private lemma differentiableOn_spenceFun :
     DifferentiableOn ℂ spenceFun openLens := by
   intro z hz
-  have hz0 : ‖z‖ < 1 := norm_lt_one_of_mem_openLens hz
-  have hz1 : ‖(1 : ℂ) - z‖ < 1 := norm_one_sub_lt_one_of_mem_openLens hz
-  have hL1 : HasDerivAt cLi2 (cLi2Deriv z) z := hasDerivAt_cLi2 hz0
-  have hL1' : HasDerivAt cLi2 (cLi2Deriv (1 - z)) (1 - z) :=
-    hasDerivAt_cLi2 hz1
-  have hsub := hasDerivAt_one_sub z
-  have hL2 : HasDerivAt (cLi2 ∘ (fun w : ℂ => (1 : ℂ) - w))
-      (cLi2Deriv (1 - z) * (-1)) z :=
-    hL1'.comp z hsub
-  have hlog1 : HasDerivAt Complex.log z⁻¹ z :=
-    Complex.hasDerivAt_log (mem_slitPlane_of_mem_openLens hz)
-  have hlog_outer : HasDerivAt Complex.log ((1 - z)⁻¹) (1 - z) :=
-    Complex.hasDerivAt_log (one_sub_mem_slitPlane_of_mem_openLens hz)
-  have hlog2 : HasDerivAt (Complex.log ∘ (fun w : ℂ => (1 : ℂ) - w))
-      (((1 - z)⁻¹) * (-1)) z :=
-    hlog_outer.comp z hsub
-  have hprod : HasDerivAt (Complex.log * (Complex.log ∘ (fun w : ℂ => (1 : ℂ) - w)))
-      (z⁻¹ * Complex.log (1 - z) + Complex.log z * (((1 - z)⁻¹) * (-1))) z :=
-    hlog1.mul hlog2
-  have hsum : HasDerivAt (cLi2 + cLi2 ∘ (fun w : ℂ => (1 : ℂ) - w)
-      + Complex.log * (Complex.log ∘ (fun w : ℂ => (1 : ℂ) - w)))
-      ((cLi2Deriv z + cLi2Deriv (1 - z) * (-1))
-        + (z⁻¹ * Complex.log (1 - z)
-          + Complex.log z * (((1 - z)⁻¹) * (-1)))) z :=
-    (hL1.add hL2).add hprod
-  have hfun : spenceFun
-      = (cLi2 + cLi2 ∘ (fun w : ℂ => (1 : ℂ) - w)
-        + Complex.log * (Complex.log ∘ (fun w : ℂ => (1 : ℂ) - w))) := by
-    funext w
-    unfold spenceFun
-    simp [Function.comp, Pi.add_apply, Pi.mul_apply]
-  have hdiff : DifferentiableAt ℂ
-      (cLi2 + cLi2 ∘ (fun w : ℂ => (1 : ℂ) - w)
-        + Complex.log * (Complex.log ∘ (fun w : ℂ => (1 : ℂ) - w))) z :=
-    hsum.differentiableAt
-  have hdiff2 : DifferentiableAt ℂ spenceFun z := hfun.symm ▸ hdiff
-  exact hdiff2.differentiableWithinAt
+  exact (hasDerivAt_spenceFun hz).differentiableAt.differentiableWithinAt
 
 private lemma spenceFun_const_on_openLens :
     ∃ C : ℂ, ∀ z ∈ openLens, spenceFun z = C :=
@@ -817,34 +791,23 @@ private lemma one_mem_closedBall_one : (1 : ℂ) ∈ Metric.closedBall (0 : ℂ)
   have hsub : (1 : ℂ) - 0 = 1 := sub_zero _
   rw [hsub, norm_one]
 
+/-- If `u n → a` with every `u n` and `a` in the closed unit ball, then
+`cLi2 (u n) → cLi2 a`. -/
+private lemma tendsto_cLi2_of_mem_closedBall {u : ℕ → ℂ} {a : ℂ}
+    (ha : a ∈ Metric.closedBall (0 : ℂ) 1) (hu : Tendsto u atTop (𝓝 a))
+    (hmem : ∀ n, u n ∈ Metric.closedBall (0 : ℂ) 1) :
+    Tendsto (fun n : ℕ => cLi2 (u n)) atTop (𝓝 (cLi2 a)) :=
+  (continuousOn_cLi2.continuousWithinAt ha).tendsto.comp
+    (tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within u hu (Eventually.of_forall hmem))
+
 private lemma tendsto_cLi2_seqU : Tendsto (fun n : ℕ => cLi2 (seqU n))
-    atTop (𝓝 (cLi2 0)) := by
-  have hcont : ContinuousWithinAt cLi2 (Metric.closedBall (0 : ℂ) 1) 0 :=
-    continuousOn_cLi2.continuousWithinAt zero_mem_closedBall_one
-  have hwithin : Tendsto seqU atTop (𝓝[Metric.closedBall (0 : ℂ) 1] 0) :=
-    tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within seqU tendsto_seqU
-      (Eventually.of_forall seqU_mem_closedBall)
-  have hcomp : Tendsto (cLi2 ∘ seqU) atTop (𝓝 (cLi2 0)) :=
-    hcont.tendsto.comp hwithin
-  have hfun : (cLi2 ∘ seqU) = (fun n : ℕ => cLi2 (seqU n)) := rfl
-  rw [hfun] at hcomp
-  exact hcomp
+    atTop (𝓝 (cLi2 0)) :=
+  tendsto_cLi2_of_mem_closedBall zero_mem_closedBall_one tendsto_seqU seqU_mem_closedBall
 
 private lemma tendsto_cLi2_one_sub_seqU : Tendsto (fun n : ℕ => cLi2 ((1 : ℂ) - seqU n))
-    atTop (𝓝 (cLi2 1)) := by
-  have hcont : ContinuousWithinAt cLi2 (Metric.closedBall (0 : ℂ) 1) 1 :=
-    continuousOn_cLi2.continuousWithinAt one_mem_closedBall_one
-  have hwithin : Tendsto (fun n : ℕ => (1 : ℂ) - seqU n) atTop
-      (𝓝[Metric.closedBall (0 : ℂ) 1] 1) :=
-    tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _
-      tendsto_one_sub_seqU (Eventually.of_forall one_sub_seqU_mem_closedBall)
-  have hcomp : Tendsto (cLi2 ∘ (fun n : ℕ => (1 : ℂ) - seqU n)) atTop
-      (𝓝 (cLi2 1)) :=
-    hcont.tendsto.comp hwithin
-  have hfun : (cLi2 ∘ (fun n : ℕ => (1 : ℂ) - seqU n))
-      = (fun n : ℕ => cLi2 ((1 : ℂ) - seqU n)) := rfl
-  rw [hfun] at hcomp
-  exact hcomp
+    atTop (𝓝 (cLi2 1)) :=
+  tendsto_cLi2_of_mem_closedBall one_mem_closedBall_one tendsto_one_sub_seqU
+    one_sub_seqU_mem_closedBall
 
 private lemma abs_log_one_sub_le {t : ℝ} (ht0 : 0 < t) (ht1 : t ≤ 1 / 2) :
     |Real.log (1 - t)| ≤ 2 * t := by
@@ -1187,37 +1150,13 @@ private lemma spenceFun_eq_pi_sq_on_closedLens {z0 : ℂ} (hz : z0 ∈ closedLen
     have hsub : ((1 : ℂ) - z0) - 0 = (1 : ℂ) - z0 := sub_zero _
     rw [hsub]
     exact hle
-  have hcont0 : ContinuousWithinAt cLi2 (Metric.closedBall (0 : ℂ) 1) z0 :=
-    continuousOn_cLi2.continuousWithinAt hz0Ball
-  have hcont1 : ContinuousWithinAt cLi2 (Metric.closedBall (0 : ℂ) 1)
-      ((1 : ℂ) - z0) :=
-    continuousOn_cLi2.continuousWithinAt hz1Ball
-  have hblend_within : Tendsto (blendSeq z0) atTop
-      (𝓝[Metric.closedBall (0 : ℂ) 1] z0) :=
-    tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ (tendsto_blendSeq z0)
-      (Eventually.of_forall (blendSeq_mem_closedBall hz))
-  have h1blend_within : Tendsto (fun n : ℕ => (1 : ℂ) - blendSeq z0 n) atTop
-      (𝓝[Metric.closedBall (0 : ℂ) 1] ((1 : ℂ) - z0)) :=
-    tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _
-      (tendsto_one_sub_blendSeq z0)
-      (Eventually.of_forall (one_sub_blendSeq_mem_closedBall hz))
   have hL0 : Tendsto (fun n : ℕ => cLi2 (blendSeq z0 n)) atTop
-      (𝓝 (cLi2 z0)) := by
-    have hcomp : Tendsto (cLi2 ∘ blendSeq z0) atTop (𝓝 (cLi2 z0)) :=
-      hcont0.tendsto.comp hblend_within
-    have hfun : (cLi2 ∘ blendSeq z0)
-        = (fun n : ℕ => cLi2 (blendSeq z0 n)) := rfl
-    rw [hfun] at hcomp
-    exact hcomp
+      (𝓝 (cLi2 z0)) :=
+    tendsto_cLi2_of_mem_closedBall hz0Ball (tendsto_blendSeq z0) (blendSeq_mem_closedBall hz)
   have hL1 : Tendsto (fun n : ℕ => cLi2 ((1 : ℂ) - blendSeq z0 n)) atTop
-      (𝓝 (cLi2 ((1 : ℂ) - z0))) := by
-    have hcomp : Tendsto (cLi2 ∘ (fun n : ℕ => (1 : ℂ) - blendSeq z0 n)) atTop
-        (𝓝 (cLi2 ((1 : ℂ) - z0))) :=
-      hcont1.tendsto.comp h1blend_within
-    have hfun : (cLi2 ∘ (fun n : ℕ => (1 : ℂ) - blendSeq z0 n))
-        = (fun n : ℕ => cLi2 ((1 : ℂ) - blendSeq z0 n)) := rfl
-    rw [hfun] at hcomp
-    exact hcomp
+      (𝓝 (cLi2 ((1 : ℂ) - z0))) :=
+    tendsto_cLi2_of_mem_closedBall hz1Ball (tendsto_one_sub_blendSeq z0)
+      (one_sub_blendSeq_mem_closedBall hz)
   have hslit0 : z0 ∈ Complex.slitPlane :=
     mem_slitPlane_of_mem_closedLens hz hz0ne
   have hslit1 : (1 : ℂ) - z0 ∈ Complex.slitPlane :=

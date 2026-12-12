@@ -16,7 +16,7 @@ module
 
 /- BACKPORT: Finite-set sampling adapted from Mathlib.Probability.Distributions.Uniform
 at d13f23b723b8a846827a245b89c10fc7d3f11612.
-See [BACKPORTS.md](../../../BACKPORTS.md). -/
+See [BACKPORTS.md](../../BACKPORTS.md). -/
 
 public import Mathlib.Probability.ProbabilityMassFunction.Constructions
 
@@ -24,6 +24,8 @@ public import Mathlib.Probability.ProbabilityMassFunction.Constructions
 # Uniform probability mass functions
 
 The finite-type construction uses the public `PMF.ofFintype` constructor.
+The finite-set sampler is renamed `PMF.uniformFinset`; the pointwise, full-set, outer-measure and
+measurable-event counting formulas are retained.
 
 These are `PMF`-valued samplers. Pinned Mathlib (v4.36, as v4.35 before it) has no
 `PMF`-valued finite uniform sampler: in `Mathlib.Probability.Distributions.Uniform`, the former
@@ -33,7 +35,7 @@ These are `PMF`-valued samplers. Pinned Mathlib (v4.36, as v4.35 before it) has 
 `Measure` construction — `#check @PMF.uniformOfFintype` gives
 `{α : Type*} → [MeasurableSpace α] → Finset α → Measure α`, not a `PMF`. Consumers here
 (e.g. `PMF.uniformFintype` in the dyadic Haar measure) need actual `PMF` values, hence
-this backport; see [BACKPORTS.md](../../../BACKPORTS.md) for the removal condition.
+this backport; see [BACKPORTS.md](../../BACKPORTS.md) for the removal condition.
 -/
 
 @[expose] public section
