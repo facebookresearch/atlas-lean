@@ -34,7 +34,8 @@ def freeGens : Gens (FreeGroup (Fin 6)) :=
   ⟨.of 0, .of 1, .of 2, .of 3, .of 4, .of 5⟩
 
 /-- The thirty-four relators `a * b⁻¹`, one for each base relation `(a, b)` of
-`ThompsonV.Gens.basePairs`, in the free group on the six generators. -/
+`ThompsonV.Gens.basePairs`, in the free group on the six generators. The presentation is derived
+here (see `ThompsonV.Gens.basePairs`). -/
 def relators : Set (FreeGroup (Fin 6)) :=
   (fun p : FreeGroup (Fin 6) × FreeGroup (Fin 6) => p.1 * p.2⁻¹) '' {p | p ∈ freeGens.basePairs}
 

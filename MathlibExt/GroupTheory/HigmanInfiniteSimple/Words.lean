@@ -94,7 +94,12 @@ are involutions; `(t 0 t 1)³ = (t 1 t 2)³ = (t 0 u 1)³ = (t 1 u 2)³ = 1`; `t
 `x 2, x 3, t 2, t 3, u 2, u 3`; `t 1` commutes with `x 3, x 4, t 3, t 4, u 3, u 4`; and for
 `m = 0, 1`:
 `(x (m+1))⁻¹ t m t (m+1) = t m (x m)⁻¹`, `t m u (m+1) = u m (x m)⁻¹`,
-`(x m)⁻¹ t (m+1) t m = t m (x (m+1))⁻¹` and `(x m)⁻¹ u (m+1) t m = u m`. -/
+`(x m)⁻¹ t (m+1) t m = t m (x (m+1))⁻¹` and `(x m)⁻¹ u (m+1) t m = u m`.
+
+This presentation is derived here: the relations are base cases of the families
+`ThompsonV.Gens.Families`; compare the presentations of Thompson's group `V` in
+J. W. Cannon, W. J. Floyd and W. R. Parry, *Introductory notes on Richard Thompson's groups*,
+L'Enseignement Math. 42 (1996), Section 6. -/
 def basePairs : List (G × G) :=
   let b := g.x0⁻¹ * g.x1
   let comm := fun a c : G => (a * c, c * a)

@@ -11,7 +11,7 @@ module
 public import MathlibExt.GroupTheory.HigmanInfiniteSimple.Codes
 public import MathlibExt.GroupTheory.HigmanInfiniteSimple.Semantics
 public import MathlibExt.GroupTheory.HigmanInfiniteSimple.Presentation
-public import Mathlib.Tactic.Group
+import Mathlib.Tactic.Group
 
 /-!
 # The finite presentation of Thompson's group `V` is faithful
@@ -35,13 +35,13 @@ For each generator `s` of the model, with corresponding element `w` of `G`,
 
 namespace ThompsonV
 
-open Cantor Tree
+open Cantor PrefixTree
 
 variable {G : Type*} [Group G] {g : Gens G} (hg : g.Families)
 
 /-! ### Ordered codes -/
 
-theorem Orders.mem_iff {L : List (List Bool)} {R : Tree} {σ : Equiv.Perm (Fin R.size)}
+private theorem Orders.mem_iff {L : List (List Bool)} {R : PrefixTree} {σ : Equiv.Perm (Fin R.size)}
     (h : Orders L R σ) {v : List Bool} : v ∈ L ↔ v ∈ R.leaves := by
   rw [h, List.mem_ofFn]
   constructor
@@ -50,35 +50,35 @@ theorem Orders.mem_iff {L : List (List Bool)} {R : Tree} {σ : Equiv.Perm (Fin R
   · intro hv
     obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem hv
     refine ⟨σ⁻¹ ⟨j, by rwa [← length_leaves]⟩, ?_⟩
-    simp [Tree.addr]
+    simp [PrefixTree.addr]
 
 open Classical in
 /-- The element attached to an ordered complete prefix code: if `L` lists the leaves of `R` in
 the order `σ`, it is `Phi0 g R * S σ`. -/
 noncomputable def codePhi (L : List (List Bool)) : G :=
-  if h : ∃ R : Tree, ∃ σ : Equiv.Perm (Fin R.size), Orders L R σ then
+  if h : ∃ R : PrefixTree, ∃ σ : Equiv.Perm (Fin R.size), Orders L R σ then
     Phi0 g h.choose * g.S hg h.choose.size h.choose_spec.choose
   else 1
 
-theorem codePhi_eq {L : List (List Bool)} {R : Tree} {σ : Equiv.Perm (Fin R.size)}
+theorem codePhi_eq {L : List (List Bool)} {R : PrefixTree} {σ : Equiv.Perm (Fin R.size)}
     (h : Orders L R σ) : codePhi hg L = Phi0 g R * g.S hg R.size σ := by
-  have key : ∀ (R' : Tree) (σ' : Equiv.Perm (Fin R'.size)), Orders L R' σ' →
+  have key : ∀ (R' : PrefixTree) (σ' : Equiv.Perm (Fin R'.size)), Orders L R' σ' →
       Phi0 g R' * g.S hg R'.size σ' = Phi0 g R * g.S hg R.size σ := by
     intro R' σ' h'
     obtain ⟨rfl, hσ⟩ := h'.unique h
     rw [eq_of_heq hσ]
-  have hex : ∃ R : Tree, ∃ σ : Equiv.Perm (Fin R.size), Orders L R σ := ⟨R, σ, h⟩
+  have hex : ∃ R : PrefixTree, ∃ σ : Equiv.Perm (Fin R.size), Orders L R σ := ⟨R, σ, h⟩
   unfold codePhi
   split_ifs
   exact key _ _ hex.choose_spec.choose_spec
 
-theorem S_permCongr {a b : ℕ} (h : a = b) (τ : Equiv.Perm (Fin a)) :
+private theorem S_permCongr {a b : ℕ} (h : a = b) (τ : Equiv.Perm (Fin a)) :
     g.S hg b (Equiv.permCongr (finCongr h) τ) = g.S hg a τ := by
   subst h
   congr 1
 
 /-- Splitting the `p`-th word of an ordered code multiplies `codePhi` by `E` on the right. -/
-theorem codePhi_splitAt {L : List (List Bool)} {R : Tree} {σ : Equiv.Perm (Fin R.size)}
+theorem codePhi_splitAt {L : List (List Bool)} {R : PrefixTree} {σ : Equiv.Perm (Fin R.size)}
     (h : Orders L R σ) (p : ℕ) (hp : p < R.size) :
     codePhi hg (splitAt L p) = codePhi hg L * g.E R.size p := by
   have h' := h.split ⟨p, hp⟩
@@ -88,29 +88,30 @@ theorem codePhi_splitAt {L : List (List Bool)} {R : Tree} {σ : Equiv.Perm (Fin 
 /-! ### The map `psi` -/
 
 /-- `codePhi` of the images of the leaves of `T` under `f`, times `(Phi0 g T)⁻¹`. -/
-noncomputable def psiAt (f : Equiv.Perm Cantor) (T : Tree) : G :=
+noncomputable def psiAt (f : Equiv.Perm Cantor) (T : PrefixTree) : G :=
   codePhi hg (T.leaves.map (img f)) * (Phi0 g T)⁻¹
 
-private theorem orders_image {f : Equiv.Perm Cantor} {T : Tree} (hf : Fine f T) :
-    ∃ R : Tree, ∃ σ : Equiv.Perm (Fin R.size),
+private theorem orders_image {f : Equiv.Perm Cantor} {T : PrefixTree} (hf : Fine f T) :
+    ∃ R : PrefixTree, ∃ σ : Equiv.Perm (Fin R.size),
       Orders (T.leaves.map (img f)) R σ ∧ T.size = R.size := by
   obtain ⟨R, σ, hR⟩ := (isCode_image hf).exists_orders
   exact ⟨R, σ, hR, by rw [← hR.length_eq, List.length_map, length_leaves]⟩
 
-theorem psiAt_split {f : Equiv.Perm Cantor} {T : Tree} (hf : Fine f T) {i : ℕ}
+private theorem psiAt_split {f : Equiv.Perm Cantor} {T : PrefixTree} (hf : Fine f T) {i : ℕ}
     (hi : i < T.size) : psiAt hg f (T.split i) = psiAt hg f T := by
   obtain ⟨R, σ, hR, hlen⟩ := orders_image hf
   unfold psiAt
   rw [image_split hf hi, codePhi_splitAt hg hR i (hlen ▸ hi), Phi0_split hg.F T i hi, hlen]
   group
 
-theorem psiAt_of_splitReach {f : Equiv.Perm Cantor} {T U : Tree} (hf : Fine f T)
+private theorem psiAt_of_splitReach {f : Equiv.Perm Cantor} {T U : PrefixTree} (hf : Fine f T)
     (h : SplitReach T U) : psiAt hg f U = psiAt hg f T := by
   induction h with
   | refl => rfl
   | step h i hi ih => rw [psiAt_split hg (hf.of_splitReach h) hi, ih]
 
-theorem psiAt_eq {f : Equiv.Perm Cantor} {T T' : Tree} (hT : Fine f T) (hT' : Fine f T') :
+private theorem psiAt_eq {f : Equiv.Perm Cantor} {T T' : PrefixTree} (hT : Fine f T)
+    (hT' : Fine f T') :
     psiAt hg f T = psiAt hg f T' := by
   rw [← psiAt_of_splitReach hg hT (SplitReach.of_refines (join_refines_left T T')),
     ← psiAt_of_splitReach hg hT' (SplitReach.of_refines (join_refines_right T T'))]
@@ -119,9 +120,9 @@ open Classical in
 /-- The map from the model of Thompson's group `V` to `G`: `psiAt f T` for any tree `T` on
 whose leaf cones `f` acts by prefix replacement. -/
 noncomputable def psi (f : Equiv.Perm Cantor) : G :=
-  if h : ∃ n, Uniform f n then psiAt hg f (Tree.full h.choose) else 1
+  if h : ∃ n, Uniform f n then psiAt hg f (PrefixTree.full h.choose) else 1
 
-theorem psi_eq {f : Equiv.Perm Cantor} {T : Tree} (hf : f ∈ V) (hT : Fine f T) :
+theorem psi_eq {f : Equiv.Perm Cantor} {T : PrefixTree} (hf : f ∈ V) (hT : Fine f T) :
     psi hg f = psiAt hg f T := by
   have hf' : ∃ n, Uniform f n := hf
   unfold psi
@@ -141,10 +142,10 @@ theorem psi_one : psi hg (1 : Equiv.Perm Cantor) = 1 := by
 
 /-- If `codePhi (s D) = w * Phi0 g D` for one tree `D` on which `s` acts by prefix replacement,
 then the same holds for every such tree. -/
-theorem codePhi_map_tree {s : Equiv.Perm Cantor} {w : G} {D : Tree} (hD : Fine s D)
-    (hbase : codePhi hg (D.leaves.map (img s)) = w * Phi0 g D) {R : Tree} (hR : Fine s R) :
+private theorem codePhi_map_tree {s : Equiv.Perm Cantor} {w : G} {D : PrefixTree} (hD : Fine s D)
+    (hbase : codePhi hg (D.leaves.map (img s)) = w * Phi0 g D) {R : PrefixTree} (hR : Fine s R) :
     codePhi hg (R.leaves.map (img s)) = w * Phi0 g R := by
-  have step : ∀ U : Tree, Fine s U → ∀ i, i < U.size →
+  have step : ∀ U : PrefixTree, Fine s U → ∀ i, i < U.size →
       (codePhi hg ((U.split i).leaves.map (img s)) = w * Phi0 g (U.split i) ↔
         codePhi hg (U.leaves.map (img s)) = w * Phi0 g U) := by
     intro U hU i hi
@@ -166,13 +167,14 @@ theorem codePhi_map_tree {s : Equiv.Perm Cantor} {w : G} {D : Tree} (hD : Fine s
   exact down _ (SplitReach.of_refines (join_refines_left R D))
     (up _ (SplitReach.of_refines (join_refines_right R D)))
 
-private theorem getD_map_img {s : Cantor → Cantor} {R : Tree} (j : Fin R.size) :
+private theorem getD_map_img {s : Cantor → Cantor} {R : PrefixTree} (j : Fin R.size) :
     (R.leaves.map (img s)).getD j [] = img s (R.addr j) := by
   have hj : (j : ℕ) < R.leaves.length := by rw [length_leaves]; exact j.2
-  rw [← Tree.getD_leaves]
+  rw [← PrefixTree.getD_leaves]
   simp [List.getD_eq_getElem?_getD]
 
-private theorem img_leaf_eq {s : Equiv.Perm Cantor} {R R' : Tree} {ρ : Equiv.Perm (Fin R'.size)}
+private theorem img_leaf_eq {s : Equiv.Perm Cantor} {R R' : PrefixTree}
+    {ρ : Equiv.Perm (Fin R'.size)}
     (h : Orders (R.leaves.map (img s)) R' ρ) (hlen : R.size = R'.size) (j : Fin R.size) :
     img s (R.addr j) = R'.addr (ρ (Fin.cast hlen j)) := by
   rw [← getD_map_img, ← h.getD_eq (Fin.cast hlen j)]
@@ -180,9 +182,9 @@ private theorem img_leaf_eq {s : Equiv.Perm Cantor} {R R' : Tree} {ρ : Equiv.Pe
 
 /-- If `s` acts by prefix replacement on the words of an ordered code `L`, then
 `codePhi (s L) = w * codePhi L`, given the base case of `codePhi_map_tree`. -/
-theorem codePhi_map {s : Equiv.Perm Cantor} {w : G} {D : Tree} (hD : Fine s D)
-    (hbase : codePhi hg (D.leaves.map (img s)) = w * Phi0 g D) {L : List (List Bool)} {R : Tree}
-    {σ : Equiv.Perm (Fin R.size)} (h : Orders L R σ) (hs : Fine s R) :
+private theorem codePhi_map {s : Equiv.Perm Cantor} {w : G} {D : PrefixTree} (hD : Fine s D)
+    (hbase : codePhi hg (D.leaves.map (img s)) = w * Phi0 g D) {L : List (List Bool)}
+    {R : PrefixTree} {σ : Equiv.Perm (Fin R.size)} (h : Orders L R σ) (hs : Fine s R) :
     codePhi hg (L.map (img s)) = w * codePhi hg L := by
   obtain ⟨R', ρ, hR', hlen⟩ := orders_image hs
   have hord : Orders (L.map (img s)) R' (ρ * Equiv.permCongr (finCongr hlen) σ) := by
@@ -196,9 +198,10 @@ theorem codePhi_map {s : Equiv.Perm Cantor} {w : G} {D : Tree} (hD : Fine s D)
   rw [codePhi_eq hg hord, map_mul, S_permCongr, ← mul_assoc, ← codePhi_eq hg hR',
     codePhi_map_tree hg hD hbase hs, codePhi_eq hg h, mul_assoc]
 
-/-- **Multiplying by a generator.** Given the base case for `s` and `w`,
-`psi (s * f) = w * psi f` for every `f ∈ V`. -/
-theorem psi_mul_of_base {s : Equiv.Perm Cantor} (hs : s ∈ V) {w : G} {D : Tree} (hD : Fine s D)
+/-- **Multiplying by a generator.** If `s ∈ V` acts by prefix replacement on the leaf cones of a
+tree `D` with `codePhi (s D) = w * Phi0 g D`, then `psi (s * f) = w * psi f` for every `f ∈ V`. -/
+private theorem psi_mul_of_base {s : Equiv.Perm Cantor} (hs : s ∈ V) {w : G} {D : PrefixTree}
+    (hD : Fine s D)
     (hbase : codePhi hg (D.leaves.map (img s)) = w * Phi0 g D) {f : Equiv.Perm Cantor}
     (hf : f ∈ V) : psi hg (s * f) = w * psi hg f := by
   obtain ⟨n, hn⟩ := hf
@@ -219,7 +222,7 @@ theorem psi_mul_of_base {s : Equiv.Perm Cantor} (hs : s ∈ V) {w : G} {D : Tree
 
 section Bases
 
-theorem base_x0 :
+private theorem base_x0 :
     codePhi hg (((vine 1).split 0).leaves.map (img x0)) = g.x0 * Phi0 g ((vine 1).split 0) := by
   have e : ((vine 1).split 0).leaves.map (img x0) = (vine 2).leaves := by
     rw [show ((vine 1).split 0).leaves = [[false, false], [false, true], [true]] from rfl]
@@ -243,7 +246,7 @@ private theorem codePhi_vine_swap {c m : ℕ} (hm : m + 1 < c + 1) {L : List (Li
     rfl
   rw [codePhi_eq hg hord, Phi0_vine, one_mul, S_permCongr, g.S_swap hg]
 
-theorem base_x1 :
+private theorem base_x1 :
     codePhi hg (((vine 2).split 1).leaves.map (img ⇑(iota [true] x0))) =
       g.x1 * Phi0 g ((vine 2).split 1) := by
   have e : ((vine 2).split 1).leaves.map (img ⇑(iota [true] x0)) = (vine 3).leaves := by
@@ -261,7 +264,7 @@ theorem base_x1 :
     Phi0_split hg.F _ 1 (by simp), Phi0_vine, one_mul, size_vine]
   simp [Gens.E, Gens.x, Gens.shiftSeq]
 
-theorem base_t0 :
+private theorem base_t0 :
     codePhi hg ((vine 2).leaves.map (img ⇑t0)) = g.t0 * Phi0 g (vine 2) := by
   rw [Phi0_vine, mul_one, codePhi_vine_swap hg (c := 2) (m := 0) (by omega), ite_eq_left le_rfl]
   · rfl
@@ -272,7 +275,7 @@ theorem base_t0 :
     img_eq (show Rule ⇑t0 [true, true] [true, true] from fun q => by simp)]
   decide
 
-theorem base_t1 :
+private theorem base_t1 :
     codePhi hg ((vine 3).leaves.map (img ⇑(iota [true] t0))) = g.t1 * Phi0 g (vine 3) := by
   rw [Phi0_vine, mul_one, codePhi_vine_swap hg (c := 3) (m := 1) (by omega), ite_eq_left le_rfl]
   · rfl
@@ -286,7 +289,7 @@ theorem base_t1 :
       fun q => by simp)]
   decide
 
-theorem base_u0 :
+private theorem base_u0 :
     codePhi hg ((vine 1).leaves.map (img ⇑u0)) = g.u0 * Phi0 g (vine 1) := by
   rw [Phi0_vine, mul_one, codePhi_vine_swap hg (c := 1) (m := 0) (by omega),
     ite_eq_right (by omega)]
@@ -297,7 +300,7 @@ theorem base_u0 :
     img_eq (show Rule ⇑u0 [true] [false] from fun q => by simp)]
   decide
 
-theorem base_u1 :
+private theorem base_u1 :
     codePhi hg ((vine 2).leaves.map (img ⇑(iota [true] u0))) = g.u1 * Phi0 g (vine 2) := by
   rw [Phi0_vine, mul_one, codePhi_vine_swap hg (c := 2) (m := 1) (by omega),
     ite_eq_right (by omega)]
@@ -313,7 +316,7 @@ end Bases
 
 /-! ### What `codePhi` and `psi` do in the model -/
 
-theorem vine_leaves_getElem (c j : ℕ) (hj : j < (vine c).leaves.length) :
+private theorem vine_leaves_getElem (c j : ℕ) (hj : j < (vine c).leaves.length) :
     (vine c).leaves[j] = vineLeaf c j := by
   simp only [leaves_vine] at hj ⊢
   unfold vineLeaf
@@ -330,9 +333,10 @@ section Model
 variable {φ : G →* Equiv.Perm Cantor} (hφ : g.map φ = modelGens)
 include hφ
 
-/-- `φ (codePhi L)` maps the `p`-th leaf cone of a right vine onto the cone of the `p`-th word
-of `L`. -/
-theorem rule_codePhi {L : List (List Bool)} {R : Tree} {σ : Equiv.Perm (Fin R.size)}
+/-- If `φ` sends `g` to the model generators and `L` lists the leaves of `R` in the order `σ`,
+then `φ (codePhi L)` maps the `p`-th leaf cone of the right vine with `R.size` leaves onto the cone
+of `R.addr (σ p)`, the `p`-th word of `L`. -/
+private theorem rule_codePhi {L : List (List Bool)} {R : PrefixTree} {σ : Equiv.Perm (Fin R.size)}
     (h : Orders L R σ) (p : Fin R.size) :
     Rule (φ (codePhi hg L)) (vineLeaf (R.size - 1) p) (R.addr (σ p)) := by
   obtain ⟨c, hc⟩ : ∃ c, R.size = c + 1 := ⟨R.size - 1, by have := size_pos R; omega⟩
@@ -380,7 +384,7 @@ end Model
 
 section Pres
 
-private theorem fine_of_list {s : Cantor → Cantor} {D : Tree} {l : List (List Bool)}
+private theorem fine_of_list {s : Cantor → Cantor} {D : PrefixTree} {l : List (List Bool)}
     (hD : D.leaves = l) (h : ∀ w ∈ l, ∃ v, Rule s w v) : Fine s D := by
   rw [Fine, hD]
   exact h
@@ -454,7 +458,9 @@ theorem range_toModel_eq : toModel.range = V := by
     presGens_map_toModel hf⟩
 
 /-- **The presented group is Thompson's group `V`.** The group with six generators and the
-thirty-four relators `ThompsonV.relators` is isomorphic to the model `ThompsonV.V`. -/
+thirty-four relators `ThompsonV.relators` is isomorphic to the model `ThompsonV.V`, by the map
+sending the generators to `x₀, x₁, t₀, t₁, u₀, u₁`. The presentation and this proof of its
+faithfulness are derived here. -/
 noncomputable def presEquivV : Pres ≃* V :=
   MulEquiv.ofBijective (toModel.codRestrict V fun w => range_toModel_le ⟨w, rfl⟩)
     ⟨fun a b h => toModel_injective (congrArg Subtype.val h), fun f => by

@@ -27,10 +27,10 @@ vine according to `σ`.
 
 namespace ThompsonV
 
-open Cantor Tree
+open Cantor PrefixTree
 
 /-- `f` maps the leaf cones of `A`, in order, onto those of `B` by prefix replacement. -/
-def TreeRule (f : Equiv.Perm Cantor) (A B : Tree) : Prop :=
+def TreeRule (f : Equiv.Perm Cantor) (A B : PrefixTree) : Prop :=
   List.Forall₂ (Rule f) A.leaves B.leaves
 
 private theorem forall₂_rule_mul {f g : Equiv.Perm Cantor} :
@@ -39,22 +39,22 @@ private theorem forall₂_rule_mul {f g : Equiv.Perm Cantor} :
   | _, _, _, .nil, .nil => .nil
   | _, _, _, .cons h₁ t₁, .cons h₂ t₂ => .cons (h₁.comp h₂) (forall₂_rule_mul t₁ t₂)
 
-theorem TreeRule.mul {f g : Equiv.Perm Cantor} {A B C : Tree} (h₁ : TreeRule f B C)
+theorem TreeRule.mul {f g : Equiv.Perm Cantor} {A B C : PrefixTree} (h₁ : TreeRule f B C)
     (h₂ : TreeRule g A B) : TreeRule (f * g) A C :=
   forall₂_rule_mul h₂ h₁
 
-theorem TreeRule.one (A : Tree) : TreeRule 1 A A := by
+theorem TreeRule.one (A : PrefixTree) : TreeRule 1 A A := by
   unfold TreeRule
   induction A.leaves with
   | nil => exact .nil
   | cons w l ih => exact .cons (fun _ => rfl) ih
 
-theorem TreeRule.size_eq {f : Equiv.Perm Cantor} {A B : Tree} (h : TreeRule f A B) :
+theorem TreeRule.size_eq {f : Equiv.Perm Cantor} {A B : PrefixTree} (h : TreeRule f A B) :
     A.size = B.size := by
   rw [← length_leaves, ← length_leaves]
   exact h.length_eq
 
-theorem TreeRule.node_leaf {f : Equiv.Perm Cantor} {A B : Tree} (h : TreeRule f A B) :
+theorem TreeRule.node_leaf {f : Equiv.Perm Cantor} {A B : PrefixTree} (h : TreeRule f A B) :
     TreeRule (iota [true] f) (node leaf A) (node leaf B) := by
   unfold TreeRule at *
   simp only [leaves_node, leaves_leaf, List.map_cons, List.map_nil, List.cons_append,
@@ -63,7 +63,7 @@ theorem TreeRule.node_leaf {f : Equiv.Perm Cantor} {A B : Tree} (h : TreeRule f 
   rw [List.forall₂_map_left_iff, List.forall₂_map_right_iff]
   exact h.imp fun _ _ hr => hr.iota [true]
 
-theorem TreeRule.split {f : Equiv.Perm Cantor} {A B : Tree} (h : TreeRule f A B) {j : ℕ}
+theorem TreeRule.split {f : Equiv.Perm Cantor} {A B : PrefixTree} (h : TreeRule f A B) {j : ℕ}
     (hj : j < A.size) : TreeRule f (A.split j) (B.split j) := by
   have hB : j < B.size := h.size_eq ▸ hj
   unfold TreeRule at *
@@ -87,7 +87,8 @@ private theorem x0_inv_rule_tt (w : List Bool) : Rule ⇑(x0⁻¹) (true :: true
 
 /-- `x₀⁻¹` maps the leaf cones of the right vine with `c + 3` leaves onto those of the right vine
 with `c + 2` leaves split at its first leaf. -/
-theorem treeRule_x0_inv (c : ℕ) : TreeRule x0⁻¹ (vine (c + 2)) ((vine (c + 1)).split 0) := by
+private theorem treeRule_x0_inv (c : ℕ) : TreeRule x0⁻¹ (vine (c + 2)) ((vine
+    (c + 1)).split 0) := by
   unfold TreeRule
   simp only [vine_succ]
   rw [split_node_of_lt (by simp)]
@@ -99,7 +100,7 @@ theorem treeRule_x0_inv (c : ℕ) : TreeRule x0⁻¹ (vine (c + 2)) ((vine (c + 
   | nil => exact .nil
   | cons w l ih => exact .cons (x0_inv_rule_tt w) ih
 
-theorem treeRule_x_inv (j c : ℕ) :
+private theorem treeRule_x_inv (j c : ℕ) :
     TreeRule (iota (List.replicate j true) x0⁻¹) (vine (j + c + 2))
       ((vine (j + c + 1)).split j) := by
   induction j with
@@ -113,20 +114,21 @@ theorem treeRule_x_inv (j c : ℕ) :
 
 variable {G : Type*} [Group G] {g : Gens G} {φ : G →* Equiv.Perm Cantor}
 
-theorem map_x (hφ : g.map φ = modelGens) (n : ℕ) :
+private theorem map_x (hφ : g.map φ = modelGens) (n : ℕ) :
     φ (g.x n) = iota (List.replicate n true) x0 := by
   rw [← Gens.x_map, hφ, modelGens_x]
 
-theorem map_t (hφ : g.map φ = modelGens) (n : ℕ) :
+private theorem map_t (hφ : g.map φ = modelGens) (n : ℕ) :
     φ (g.t n) = iota (List.replicate n true) t0 := by
   rw [← Gens.t_map, hφ, modelGens_t]
 
-theorem map_u (hφ : g.map φ = modelGens) (n : ℕ) :
+private theorem map_u (hφ : g.map φ = modelGens) (n : ℕ) :
     φ (g.u n) = iota (List.replicate n true) u0 := by
   rw [← Gens.u_map, hφ, modelGens_u]
 
-/-- `φ (E k j)` maps the leaf cones of the right vine with `k + 1` leaves onto those of the right
-vine with `k` leaves split at leaf `j`. -/
+/-- If `φ` sends `g` to the model generators and `j < k`, then `φ (E k j)` maps the leaf cones
+of the right vine with `k + 1` leaves onto those of the right vine with `k` leaves split at leaf
+`j`. -/
 theorem treeRule_E (hφ : g.map φ = modelGens) {k j : ℕ} (hj : j < k) :
     TreeRule (φ (g.E k j)) (vine k) ((vine (k - 1)).split j) := by
   unfold Gens.E
@@ -139,11 +141,12 @@ theorem treeRule_E (hφ : g.map φ = modelGens) {k j : ℕ} (hj : j < k) :
     rw [map_one, show c + 1 - 1 = c by omega, split_vine_last]
     exact TreeRule.one _
 
-/-- **The tree elements in the model.** If `φ` sends `g` to the model generators, then
+/-- **The tree elements in the model.** If `φ` sends `g` to the model generators and `g`
+satisfies the relations `x j * x n * (x j)⁻¹ = x (n + 1)` for `j < n` of Thompson's group `F`, then
 `φ (Phi0 g T)` maps the `i`-th leaf cone of the right vine with as many leaves as `T` onto the
 `i`-th leaf cone of `T`. -/
 theorem treeRule_Phi0 (hφ : g.map φ = modelGens)
-    (hF : ∀ j n, j < n → g.x j * g.x n * (g.x j)⁻¹ = g.x (n + 1)) (T : Tree) :
+    (hF : ∀ j n, j < n → g.x j * g.x n * (g.x j)⁻¹ = g.x (n + 1)) (T : PrefixTree) :
     TreeRule (φ (Phi0 g T)) (vine (T.size - 1)) T := by
   have hr : SplitReach leaf T := SplitReach.of_refines (refines_leaf T)
   induction hr with

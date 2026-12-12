@@ -10,7 +10,6 @@ module
 
 public import MathlibExt.GroupTheory.HigmanInfiniteSimple.Cantor
 public import MathlibExt.GroupTheory.HigmanInfiniteSimple.Words
-public import Mathlib.GroupTheory.Perm.Support
 
 /-!
 # The generators of Thompson's group `V` and their base relations
@@ -209,7 +208,11 @@ private theorem cantor_cases (p : Cantor) : ∃ a b r, p = cons a (cons b r) :=
     rcases n with _ | _ | n <;> rfl⟩
 
 /-- **The generator $x_0$ of Thompson's group.** The permutation of Cantor space mapping
-$00q \mapsto 0q$, $01q \mapsto 10q$ and $1q \mapsto 11q$. -/
+$00q \mapsto 0q$, $01q \mapsto 10q$ and $1q \mapsto 11q$.
+
+Source: the generator $A = x_0$ of Thompson's group $F$ in
+J. W. Cannon, W. J. Floyd and W. R. Parry, *Introductory notes on Richard Thompson's
+groups*, L'Enseignement Math. 42 (1996), 215–256, Section 1. -/
 def x0 : Equiv.Perm Cantor where
   toFun := x0Fun
   invFun := x0InvFun
@@ -243,10 +246,12 @@ theorem x0_mem : x0 ∈ V := by
 
 /-! ### The model generators -/
 
-/-- **The generator $t_0$.** It exchanges the cones of $0$ and $10$. -/
+/-- **The generator $t_0$.** It exchanges the cones of $0$ and $10$. This choice of generator is
+made here. -/
 noncomputable def t0 : Equiv.Perm Cantor := swapCones [false] [true, false]
 
-/-- **The generator $u_0$.** It exchanges the cones of $0$ and $1$. -/
+/-- **The generator $u_0$.** It exchanges the cones of $0$ and $1$. This choice of generator is
+made here. -/
 noncomputable def u0 : Equiv.Perm Cantor := swapCones [false] [true]
 
 theorem incomp_t0 : Incomp [false] [true, false] := by
@@ -278,7 +283,7 @@ theorem incomp_u0 : Incomp [false] [true] := by
     iota [true] f (cons false p) = cons false p :=
   iota_of_ne (by simp [take]) f
 
-@[simp] theorem iota_t_inv (f : Equiv.Perm Cantor) : (iota [true] f)⁻¹ = iota [true] f⁻¹ :=
+theorem iota_t_inv (f : Equiv.Perm Cantor) : (iota [true] f)⁻¹ = iota [true] f⁻¹ :=
   (map_inv _ f).symm
 
 /-- The six generators of the model of Thompson's group `V`. -/
@@ -288,7 +293,7 @@ noncomputable def modelGens : Gens (Equiv.Perm Cantor) :=
 private theorem x0_rule (w : List Bool) : Rule x0 (true :: w) (true :: true :: w) :=
   fun _ => rfl
 
-theorem shiftSeq_eq_iota (a : Equiv.Perm Cantor) :
+private theorem shiftSeq_eq_iota (a : Equiv.Perm Cantor) :
     ∀ n, Gens.shiftSeq a (iota [true] a) x0 n = iota (List.replicate n true) a
   | 0 => (iota_nil a).symm
   | 1 => rfl
