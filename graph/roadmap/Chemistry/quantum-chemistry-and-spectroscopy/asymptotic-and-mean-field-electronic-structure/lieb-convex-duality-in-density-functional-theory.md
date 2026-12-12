@@ -1,0 +1,39 @@
+# Lieb's convex-analytic Legendre–Fenchel duality theorem for DFT
+
+The ground state energy is a concave function of the external potential, its Legendre–Fenchel transform is a convex universal density functional, and the energy is recovered by minimizing that functional plus the potential energy over $N$-representable densities.
+
+Units and model. Use Hartree atomic units $\hbar=m_e=e=1$ (kinetic energy $-\frac12\Delta$; the coefficient is immaterial), $q\ge1$ spin states and $N\ge1$. On $\mathcal H_N=L^2_{\mathrm{as}}((\mathbb R^3\times\{1,\dots,q\})^N)$ let $H_0=\sum_i-\frac12\Delta_i+\sum_{i < j}|x_i-x_j|^{-1}$ and, for $v\in L^{3/2}(\mathbb R^3)+L^\infty(\mathbb R^3)$ real, $E(v)=\inf\operatorname{spec}\big(H_0+\sum_iv(x_i)\big)$ (form sense). Let $X=L^1\cap L^3(\mathbb R^3)$, dual to $X^*=L^{3/2}+L^\infty$, and $\mathcal I_N=\{\rho\ge0:\sqrt\rho\in H^1(\mathbb R^3),\ \int\rho=N\}\subset X$. Define
+
+$$F_{\mathrm L}(\rho)=\sup_{v\in X^*}\Big(E(v)-\int v\rho\Big)\qquad(\rho\in X).$$
+
+Theorem.
+
+1. $E$ is concave, finite and continuous on $X^*$.
+2. $F_{\mathrm L}$ is convex and weakly lower semicontinuous on $X$, finite exactly on $\mathcal I_N$, and for every $v\in X^*$
+
+$$E(v)=\inf_{\rho\in\mathcal I_N}\Big(F_{\mathrm L}(\rho)+\int v\rho\Big).$$
+
+3. For $\rho\in\mathcal I_N$, $F_{\mathrm L}(\rho)=\min\{\operatorname{Tr}(H_0\Gamma)\}$, the minimum over $N$-particle density matrices $\Gamma$ on $\mathcal H_N$ with density $\rho_\Gamma=\rho$; the minimum is attained. In particular $F_{\mathrm L}$ is the largest convex lower semicontinuous functional below the pure-state Levy–Lieb functional.
+
+## Context
+
+Research. Lieb's analysis puts the Hohenberg–Kohn and Levy constrained-search formulations of density-functional theory on a rigorous convex-analytic footing: $E$ and $F_{\mathrm L}$ are mutual Legendre–Fenchel transforms, and $\rho$ is the density of a ground state of $H_0+\sum_iv(x_i)$ (ensemble $v$-representable) exactly when $-v\in\partial F_{\mathrm L}(\rho)$.
+
+## Depends on
+
+- [Constrained-search variational principle](../density-functional-theory/constrained-search-variational-principle.md)
+- [N-representability of electron densities](../density-functional-theory/n-representability-of-densities.md)
+
+## Proof depends on
+
+- [Constrained-search variational principle](../density-functional-theory/constrained-search-variational-principle.md)
+- [N-representability of electron densities](../density-functional-theory/n-representability-of-densities.md)
+
+## Expansion
+
+$E$ is an infimum of the affine functions $v\mapsto\langle\Psi,H_0\Psi\rangle+\int v\rho_\Psi$, hence concave; it is bounded on bounded sets of $X^*$ because $\int|v|\rho_\Psi$ is controlled by the kinetic energy through Sobolev's inequality, and a concave function bounded near a point is continuous. $F_{\mathrm L}$ is a supremum of continuous affine functions of $\rho$, so convex and lower semicontinuous. By the Fenchel–Moreau theorem for the dual pair $(X,X^*)$, $-E(-\cdot)$ is the biconjugate of its conjugate, which gives part 2. For part 3, define the mixed constrained-search functional $F_{\mathrm{DM}}$; it is convex, and lower semicontinuous by weak-$*$ compactness of density matrices with bounded kinetic energy and fixed density (no mass can escape because $\rho$ is fixed), so the minimum is attained. Since $E(v)=\inf_\rho(F_{\mathrm{DM}}(\rho)+\int v\rho)$, $F_{\mathrm{DM}}$ and $F_{\mathrm L}$ have the same conjugate, and both being convex and lower semicontinuous they coincide. The $N$-representability of every $\rho\in\mathcal I_N$ (a Slater determinant with density $\rho$) gives finiteness on $\mathcal I_N$. Missing prerequisites: the Fenchel–Moreau theorem in locally convex spaces, the Sobolev inequality in $\mathbb R^3$, and compactness of density matrices with prescribed density.
+
+## Sources
+
+- Elliott H. Lieb, *Density functionals for coulomb systems*, International Journal of Quantum Chemistry 24 (1983), no. 3, 243–277. <https://doi.org/10.1002/qua.560240302>
+- Mel Levy, *Universal variational functionals of electron densities, first-order density matrices, and natural spin-orbitals and solution of the v-representability problem*, Proceedings of the National Academy of Sciences 76 (1979), no. 12, 6062–6065. <https://doi.org/10.1073/pnas.76.12.6062>
