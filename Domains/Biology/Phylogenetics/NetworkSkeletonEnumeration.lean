@@ -129,6 +129,125 @@ theorem count_mul_pow_eq_skeleton_sum (normalOnly : Bool) (k n : ℕ) :
   simpa only [h, Finset.sum_const, Finset.card_univ, Nat.nsmul_eq_mul,
     Fintype.card_eq_nat_card] using eqc
 
+open Classical in
+private noncomputable def addedEdges {n : ℕ} (g t : Digraph (Fin n)) : Finset (Fin n × Fin n) :=
+  Finset.univ.filter fun e => g.Adj e.1 e.2 ∧ ¬ t.Adj e.1 e.2
+
+private def restore {n : ℕ} (t : Digraph (Fin n)) (s : Finset (Fin n × Fin n)) :
+    Digraph (Fin n) := ⟨fun u v => t.Adj u v ∨ (u,v) ∈ s⟩
+
+private theorem restore_added {n : ℕ} (g t : Digraph (Fin n)) (sub : t ≤ g) :
+    restore t (addedEdges g t) = g := by
+  classical
+  ext u v
+  change t.Adj u v ∨ (u,v) ∈ addedEdges g t ↔ g.Adj u v
+  simp only [addedEdges, Finset.mem_filter, Finset.mem_univ, true_and]
+  exact ⟨fun h => h.elim (fun x => sub x) And.left, fun h => (em (t.Adj u v)).imp_right (h, ·)⟩
+
+private theorem added_restore {n : ℕ} (t : Digraph (Fin n)) (s : Finset (Fin n × Fin n))
+    (disj : ∀ e ∈ s, ¬ t.Adj e.1 e.2) : addedEdges (restore t s) t = s := by
+  classical
+  ext ⟨u,v⟩
+  simp only [addedEdges, Finset.mem_filter, Finset.mem_univ, true_and, restore]
+  exact ⟨fun h => h.1.resolve_left h.2, fun h => ⟨Or.inr h, disj _ h⟩⟩
+
+private theorem card_added {n : ℕ} (g t : Digraph (Fin n)) [DecidableRel g.Adj] (r : Fin n)
+    (bg : BinaryAt g r) (ht : t.IsRootedTree r) (sub : t ≤ g) :
+    (addedEdges g t).card = reticulations g r := by
+  classical
+  have root : g.parentsOf r = ∅ := Finset.card_eq_zero.mp (congrArg Prod.fst bg.2.2.1)
+  have split : ↥(addedEdges g t) ≃
+      Σ v : {v : Fin n // v ≠ r}, ↥(g.parentsOf v.val \ t.parentsOf v.val) :=
+    { toFun := fun ⟨⟨u,v⟩, h⟩ => by
+        have h' : g.Adj u v ∧ ¬t.Adj u v := (Finset.mem_filter.mp h).2
+        have hv : v ≠ r := by
+          rintro rfl
+          have hh := Digraph.mem_parentsOf.mpr h'.1
+          rw [root] at hh
+          exact Finset.notMem_empty _ hh
+        exact ⟨⟨v,hv⟩, ⟨u, Finset.mem_sdiff.mpr
+          ⟨Digraph.mem_parentsOf.mpr h'.1, fun h => h'.2 (Digraph.mem_parentsOf.mp h)⟩⟩⟩
+      invFun := fun ⟨v,u⟩ => ⟨(u.val,v.val), Finset.mem_filter.mpr
+        ⟨Finset.mem_univ _, Digraph.mem_parentsOf.mp (Finset.mem_sdiff.mp u.property).1,
+          fun h => (Finset.mem_sdiff.mp u.property).2 (Digraph.mem_parentsOf.mpr h)⟩⟩
+      left_inv := fun _ => rfl
+      right_inv := fun _ => rfl }
+  have each (v : {v : Fin n // v ≠ r}) : Nat.card ↥(g.parentsOf v.val \ t.parentsOf v.val) =
+      if (degrees g v.val).1 = 2 then 1 else 0 := by
+    have h1 : (t.parentsOf v.val).card = 1 := by
+      apply Finset.card_eq_one_iff_existsUnique.mpr
+      simpa only [Digraph.mem_parentsOf] using ht.2.2.1 v.val v.property
+    rw [Nat.card_eq_fintype_card, Fintype.card_coe,
+      Finset.card_sdiff_of_subset (fun u hu => Digraph.mem_parentsOf.mpr (sub
+        (Digraph.mem_parentsOf.mp hu))), h1]
+    change (degrees g v.val).1 - 1 = _
+    have hv := bg.2.2.2 v.val v.property
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hv
+    rcases hv with h | h | h <;> rw [h] <;> decide
+  rw [← Fintype.card_coe, Fintype.card_eq_nat_card, Nat.card_congr split, Nat.card_sigma]
+  simp_rw [each]
+  simp [reticulations]
+
+open Classical in
+/-- For a rooted arborescence on `Fin n`, restore exactly `k` arcs by choosing a `k`-element
+set of ordered vertex pairs disjoint from its edges. Count only the choices whose union
+with the arborescence is binary at the same root and tree-child; when `normalOnly` is true,
+require that union also to have no shortcut. No network count occurs in this definition.
+
+Sources: Fuchs, Gittenberger and Mansouri, Australas. J. Combin. 81 (2021), §3, p. 263,
+https://ajc.maths.uq.edu.au/v81.p257 (restoration of the deleted directed edges). -/
+noncomputable def restorationCount (normalOnly : Bool) (k : ℕ) {n : ℕ}
+    (t : LabelledArborescences n) : ℕ :=
+  Nat.card {s : Finset (Fin n × Fin n) // s.card = k ∧ (∀ e ∈ s, ¬t.val.2.Adj e.1 e.2) ∧
+    let g : Digraph (Fin n) := ⟨fun u v => t.val.2.Adj u v ∨ (u,v) ∈ s⟩
+    BinaryAt g t.val.1 ∧ TreeChild g ∧ (normalOnly = true → ShortcutFree g)}
+
+private theorem restoration_eq (b : Bool) (k n : ℕ) (t : LabelledArborescences n) :
+    restorationCount b k t = Nat.card (Completions b k n t) := by
+  classical
+  apply Nat.card_congr
+  refine { toFun := ?_, invFun := ?_, left_inv := ?_, right_inv := ?_ }
+  · rintro ⟨s, hk, hd, hbin, htc, hn⟩
+    let g := restore t.val.2 s
+    have hsub : t.val.2 ≤ g := fun _ _ h => Or.inl h
+    have rcount := card_added g t.val.2 t.val.1 hbin t.property hsub
+    rw [added_restore _ _ hd, hk] at rcount
+    exact ⟨⟨(t.val.1,g), hbin, rcount.symm, htc, hn⟩, rfl, hsub⟩
+  · rintro ⟨⟨⟨r,g⟩, hb, hk, htc, hn⟩, e, hs⟩
+    change r = t.val.1 at e
+    subst r
+    refine ⟨addedEdges g t.val.2, (card_added g _ _ hb t.property hs).trans hk,
+      fun x hx => (Finset.mem_filter.mp hx).2.2, ?_⟩
+    change BinaryAt (restore _ _) _ ∧ TreeChild (restore _ _) ∧
+      (b = true → ShortcutFree (restore _ _))
+    rw [restore_added g _ hs]
+    exact ⟨hb, htc, hn⟩
+  · rintro ⟨s, _, hd, _⟩
+    exact Subtype.ext (added_restore _ s hd)
+  · rintro ⟨⟨⟨r,g⟩, _⟩, e, hs⟩
+    change r = t.val.1 at e
+    subst r
+    exact Subtype.ext (Subtype.ext (Prod.ext rfl (restore_added g _ hs)))
+
+open Classical in
+/-- **Exact count by choosing `k` extra arcs on labeled trees.** For any `n,k`, the number
+of vertex-labeled binary tree-child networks on `Fin n` with `k` reticulations (`false`),
+or the number of normal such networks (`true`), is the sum of `restorationCount` over
+rooted arborescences on `Fin n`, divided by `2^k`. Each summand counts `k`-subsets of
+ordered vertex pairs, not networks. The division is exact since each network has two
+choices at each of its `k` reticulations. No asymptotic or large-size hypothesis is needed.
+
+Sources: derived from the construction of Fuchs, Gittenberger and Mansouri, Australas.
+J. Combin. 81 (2021), §3 and §§4–5, https://ajc.maths.uq.edu.au/v81.p257; this
+uncontracted finite sum does not require the classification of the sparsened skeletons. -/
+theorem vertex_count_by_arc_restoration (normalOnly : Bool) (k n : ℕ) :
+    Nat.card (LabelledNetworks normalOnly k n) =
+      (∑ t : LabelledArborescences n, restorationCount normalOnly k t) / 2^k := by
+  classical
+  simp_rw [restoration_eq]
+  rw [← count_mul_pow_eq_skeleton_sum]
+  exact (Nat.mul_div_cancel _ (by positivity : 0 < 2^k)).symm
+
 private theorem adj_of_induced_id {V : Type*} (G : Digraph V) (p : Equiv.Perm V)
     (hp : p ∈ Equiv.Perm.inducedOn G.Adj id) : ∀ a b, G.Adj (p a) (p b) ↔ G.Adj a b := by
   obtain ⟨g, hg, hi⟩ := hp

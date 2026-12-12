@@ -119,6 +119,7 @@ private theorem coeff_one_half (n : ℕ) (hn : 1 ≤ n) :
   linear_combination -2 * h
 
 set_option maxHeartbeats 2400000 in
+-- Normalizing the six finite differences expands polynomials of degree up to six.
 /-- For `k=j+1` in `1,2,3` and either network class, the coefficient of degree `2n+1` of
 the explicit corrected series equals `choose (2n) n · r(n) / 2^n - 2^n · p(n)`.
 It holds for `n ≥ 1` when `k ≤ 2` and for `n ≥ 2` when `k=3`. This is an identity of

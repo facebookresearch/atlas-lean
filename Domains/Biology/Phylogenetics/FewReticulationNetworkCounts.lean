@@ -78,7 +78,13 @@ Sources: constructed here to test Theorem A.1 of Fuchs, Gittenberger and Mansour
 Australas. J. Combin. 81 (2021), p. 281, https://ajc.maths.uq.edu.au/v81.p257. -/
 def fiveLeafNetwork : Digraph (Fin 15) := Digraph.mk' fun u v => (fiveLeafChildren u).contains v
 
-instance : DecidableRel fiveLeafNetwork.Adj := inferInstanceAs (DecidableRel (Digraph.mk' _).Adj)
+/-- Adjacency of the displayed fifteen-vertex network is decidable by membership in its
+explicit child list.
+
+Sources: construction here for Fuchs, Gittenberger and Mansouri, Australas. J. Combin. 81
+(2021), Appendix A, https://ajc.maths.uq.edu.au/v81.p257. -/
+instance fiveLeafAdjDecidable : DecidableRel fiveLeafNetwork.Adj :=
+  inferInstanceAs (DecidableRel (Digraph.mk' _).Adj)
 
 /-- In the fifteen-vertex network `fiveLeafNetwork`, leaf position `i = 0,…,4` names
 vertex `10+i`. A bijection of these five positions with five labels is a leaf labeling.
