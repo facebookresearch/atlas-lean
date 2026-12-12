@@ -7,7 +7,10 @@ A tile set $T$ is a finite set of [Wang tiles](wang-tiles-and-valid-tilings.md),
 $t_E$, $t_S$ and $t_W$ on its north, east, south and west edge. It is *NW-deterministic* when any two tiles
 $s, t \in T$ with $s_N = t_N$ and $s_W = t_W$ are equal. A tiling $\mathbb{Z}^2 \to T$ is *periodic* when it is
 invariant under two non-parallel translations of $\mathbb{Z}^2$, and $T$ is *aperiodic* when it admits a valid tiling
-but no valid periodic tiling.
+but no valid periodic tiling. The lecture notes quoted below call a tiling periodic when a single nonzero
+translation leaves it invariant, and strongly periodic in the sense used here; by their Proposition 29 a tile set
+with a valid tiling of the first kind has one of the second, so aperiodicity is the same property under either
+convention.
 
 **Theorem (Kari).** Some NW-deterministic tile set is aperiodic. Both halves of aperiodicity are asserted: the tile
 set admits a valid tiling of the plane, and none of its valid tilings is periodic. Since an NW-deterministic tile set
@@ -19,7 +22,7 @@ is a tile set, this strengthens [Aperiodic tile sets exist](aperiodic-tile-sets-
 
 ## Proof depends on
 
-None.
+- [The tiling problem for NW-deterministic tile sets is undecidable](nw-deterministic-tiling-problem-is-undecidable.md)
 
 ## Remarks
 

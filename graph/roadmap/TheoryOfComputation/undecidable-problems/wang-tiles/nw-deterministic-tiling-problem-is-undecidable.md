@@ -23,6 +23,12 @@ algorithm's behavior on tile sets that are not NW-deterministic.
 
 - [The tiling problem is undecidable](the-tiling-problem-is-undecidable.md)
 
+## Expansion
+
+This page becomes ready once:
+
+- Kari's transformation of a tile set into an NW-deterministic one that preserves the existence of valid tilings, from J. Kari, "The nilpotency problem of one-dimensional cellular automata", *SIAM Journal on Computing* 21:571–586, 1992 (proof prerequisite and source check; not yet stated). The undecidability of the tiling problem over all finite tile sets does not give this statement on its own: that transformation is the proof.
+
 ## Remarks
 
 The source's claims beyond the statement above. Kari's lecture notes state a sharper form for the decision problem
