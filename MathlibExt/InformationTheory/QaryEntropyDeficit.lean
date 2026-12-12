@@ -17,7 +17,9 @@ import MathlibExt.InformationTheory.Pinsker
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §3.3, Proposition 3.3.7, p. 66.
+version of August 26, 2025, §3.3.2, Proposition 3.3.7, p. 66, gives a quadratic deficit for
+sufficiently small positive displacements to the left of the entropy maximum. The bound on the
+whole probability interval with coefficient $2/\ln q$ is proved here using binary Pinsker.
 -/
 
 namespace InformationTheory
@@ -36,8 +38,9 @@ This gives an explicit coefficient on the whole probability interval.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §3.3, Proposition 3.3.7, p. 66, for a local bound with unspecified
-positive coefficient. The explicit global bound is proved here. -/
+version of August 26, 2025, §3.3.2, Proposition 3.3.7 and (3.31), p. 66. For sufficiently small
+$ε>0$ at $p=1-1/q-ε$, the proof gives deficit at least $q^2 ε^2/(4(q-1)\ln q)$. The bound
+here uses $2/\ln q$ for every $p∈[0,1]$, with entropy normalized in base $q$. -/
 public theorem normalized_qaryEntropy_le_one_sub_quadratic {q : ℕ} (hq : 2 ≤ q) {p : ℝ}
     (hp : p ∈ Icc (0 : ℝ) 1) :
     qaryEntropy q p / log q ≤ 1 - (2 / log q) * (p - (1 - 1 / (q : ℝ))) ^ 2 := by

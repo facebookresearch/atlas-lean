@@ -21,8 +21,10 @@ vanishes as $\delta$ tends to zero. For every cutoff $b \in [0,\infty]$, it is b
 $b\delta$ plus the expectation restricted to the event where the cost exceeds $b$.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §25.1, Lemma 25.4 and its proof, p. 497. Here the supremum may range over
-all measurable events rather than just those determined by the cost.
+of August 16, 2024, §25.1, Lemma 25.4 and its proof, p. 497, for the limit over events
+determined by the random variable and the estimate at positive finite cutoffs. Here the limit
+and bound are proved for all measurable events of an arbitrary measure and nonnegative costs
+of finite integral; the cutoff may also be zero or infinity.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem rare_event_distortion_modulus {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     (U : Ω → ℝ≥0∞) (hU : Measurable U) (hfin : ∫⁻ x, U x ∂P ≠ ⊤) :

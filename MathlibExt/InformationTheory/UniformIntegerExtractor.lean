@@ -17,9 +17,10 @@ import Mathlib.Tactic.Linarith
 /-!
 # Dyadic extraction of fair bits from a uniform integer
 
-Source: Y. Polyanskiy and Y. Wu,
-[*Information Theory: From Coding to Learning*](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf),
-prepublication version of August 16, 2024, §9.3, Lemma 9.3, p. 168.
+Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
+of August 16, 2024, §9.3, Lemma 9.3 and its proof, p. 168.
+The lemma gives conditional fairness and a four-bit allowance; the three-bit bound is proved here.
+<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf>
 -/
 
 @[expose] public section
@@ -31,9 +32,10 @@ open Finset
 /-- **Dyadic partition.** For each set bit $k$ of $M$, one consecutive block of $2^k$
 integers is indexed by the binary words of length $k$. Blocks occur in increasing order of length.
 
-Source: Y. Polyanskiy and Y. Wu,
-[*Information Theory: From Coding to Learning*](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf),
-prepublication version of August 16, 2024, §9.3, Lemma 9.3, p. 168 (dyadic encoding). -/
+Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
+of August 16, 2024, §9.3, Lemma 9.3 and its proof, p. 168.
+The proof uses sets of distinct dyadic sizes; the increasing consecutive blocks are chosen here.
+<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 def blockEquiv (M : ℕ) :
     ((i : Fin M.bitIndices.length) × (Fin (M.bitIndices.get i) → Bool)) ≃ Fin M :=
   let e (k : ℕ) : (Fin k → Bool) ≃ Fin (2 ^ k) :=
@@ -47,9 +49,10 @@ def blockEquiv (M : ℕ) :
 /-- **Variable-length extractor.** Send $x<M$ to the bit string indexing its position within
 its dyadic block. A block of size one contributes the empty string.
 
-Source: Y. Polyanskiy and Y. Wu,
-[*Information Theory: From Coding to Learning*](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf),
-prepublication version of August 16, 2024, §9.3, Lemma 9.3, p. 168 (extractor map). -/
+Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
+of August 16, 2024, §9.3, Lemma 9.3 and its proof, p. 168.
+The proof assigns each block to words of its length; the particular indexing map is defined here.
+<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 def extract (M : ℕ) (x : Fin M) : List Bool := List.ofFn ((blockEquiv M).symm x).2
 
 private lemma extract_block (M : ℕ)
