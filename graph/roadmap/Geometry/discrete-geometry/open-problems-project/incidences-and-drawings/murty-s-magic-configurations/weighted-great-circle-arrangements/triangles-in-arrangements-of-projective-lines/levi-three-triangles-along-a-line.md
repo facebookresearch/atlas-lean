@@ -11,8 +11,8 @@ arrangement each have a boundary edge contained in $L$.
 
 ## Proof depends on
 
-- [Projective completion of an affine plane](../../../../../affine-and-projective-geometry/projective-spaces-and-incidence/projective-completion-of-an-affine-plane.md)
-- [Convex hull of a finite planar point set](../../../../../../ComputerScience/computational-geometry/convex-hull-algorithms/convex-hull-of-a-finite-planar-point-set.md)
+- [Projective completion of an affine plane](../../../../../../affine-and-projective-geometry/projective-spaces-and-incidence/projective-completion-of-an-affine-plane.md)
+- [Convex hull of a finite planar point set](../../../../../../../ComputerScience/computational-geometry/convex-hull-algorithms/convex-hull-of-a-finite-planar-point-set.md)
 - [Triangles at infinity when the affine vertices are collinear](levi-collinear-affine-vertices.md)
 - [Triangles at infinity from an affine hull vertex](levi-convex-hull-vertex-triangles.md)
 

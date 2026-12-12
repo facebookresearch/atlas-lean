@@ -34,6 +34,6 @@ indefinite space of rank at least $2$, the special genus of a lattice consists o
 - Provenance: Alpöge's Lean code in the repository leanprover-community/riemann-hypothesis, commit
   79c751e0b0a5ea3bbfc20198c852fa85f28661e6
   (<https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>),
-  distributed there under the Apache License 2.0, uses an adelic form of this result, for CM extensions and a finite set $S$ of places such
+  whose README (read on 11 December 2026, at commit f2af39bd) says that the proof was originally published without a license and that the repository uses the Apache License 2.0, uses an adelic form of this result, for CM extensions and a finite set $S$ of places such
   that the product over $S$ of the local special unitary groups is non-compact (it suffices that one
   factor is non-compact), as `GlobalTheory.Published.StrongApproxSU`.
