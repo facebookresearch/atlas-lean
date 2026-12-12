@@ -11,6 +11,7 @@ module
 import Batteries.Util.ProofWanted
 public import MathlibExt.Combinatorics.Enumerative.InversionSequenceWilf101110
 public import MathlibExt.Combinatorics.Enumerative.InversionSequenceWilf201210
+public import MathlibExt.Combinatorics.Enumerative.InversionMaximumCode
 public import MathlibExt.Combinatorics.Enumerative.InversionSequenceAvoid011102120
 public import MathlibExt.Combinatorics.Enumerative.InversionSequenceAvoidSeven
 public import MathlibExt.Combinatorics.Enumerative.InversionSequencePatternReductions
@@ -84,24 +85,6 @@ public theorem_wanted invSeq_wilf_000_010_120_six_class :
     invSeqAvoidCount ({![0, 0, 0], ![0, 1, 0], ![1, 0, 0], ![1, 1, 0], ![1, 2, 0], ![2, 1, 0]}
         : Set (Fin 3 → ℕ)) =
       invSeqAvoidCount ({![0, 0, 0], ![0, 1, 0], ![1, 0, 1], ![1, 1, 0], ![1, 2, 0], ![2, 0, 1]}
-          : Set (Fin 3 → ℕ))
-
-/-- **Three I-Wilf-equivalent six-pattern sets containing 102 and 110.** Write a length-3 pattern
-as the word of its values, so $101$ is the pattern $(1, 0, 1)$, and for a set $B$ of patterns let
-$|I_n(B)|$ be the number of inversion sequences of length $n$ that avoid every pattern in $B$.
-Let $A_\tau = \{011, 101, 102, 110, 120, \tau\}$ and $C = \{011, 021, 102, 110, 201, 210\}$.
-Then $|I_n(A_{201})| = |I_n(A_{210})| = |I_n(C)|$ for every $n \ge 0$.
-
-Source: Toufik Mansour, *Inversion Sequences Avoiding a Set of Length-3 Patterns*, INTEGERS 24
-(2024), Article A76, Theorem 14 (`integers-2024-A76-thm-14`). -/
-public theorem_wanted invSeq_wilf_102_110_six_class :
-    invSeqAvoidCount ({![0, 1, 1], ![1, 0, 1], ![1, 0, 2], ![1, 1, 0], ![1, 2, 0], ![2, 0, 1]}
-        : Set (Fin 3 → ℕ)) =
-      invSeqAvoidCount ({![0, 1, 1], ![1, 0, 1], ![1, 0, 2], ![1, 1, 0], ![1, 2, 0], ![2, 1, 0]}
-          : Set (Fin 3 → ℕ)) ∧
-    invSeqAvoidCount ({![0, 1, 1], ![1, 0, 1], ![1, 0, 2], ![1, 1, 0], ![1, 2, 0], ![2, 1, 0]}
-        : Set (Fin 3 → ℕ)) =
-      invSeqAvoidCount ({![0, 1, 1], ![0, 2, 1], ![1, 0, 2], ![1, 1, 0], ![2, 0, 1], ![2, 1, 0]}
           : Set (Fin 3 → ℕ))
 
 /-- **Eight-pattern sets differing in 201 and 210: equivalence and generating function.** Write a
