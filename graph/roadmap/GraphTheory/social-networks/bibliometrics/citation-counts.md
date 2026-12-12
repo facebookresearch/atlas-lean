@@ -26,4 +26,4 @@ None beyond finite sets and cardinality.
 
 ## Sources
 
-- *The OpenCitations Index: description of a database providing open citation data*, Scientometrics (2024), “Representing citation data,” Fig. 1; “Provenance, change tracking, and dataset metadata.” This definition is formulated here.
+- *The OpenCitations Index: description of a database providing open citation data*, Scientometrics (2024), “Representing citation data,” Fig. 1; “Provenance, change tracking, and dataset metadata” (not read; unverified). This definition is formulated here.

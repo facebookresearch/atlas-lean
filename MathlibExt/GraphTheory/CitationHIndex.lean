@@ -45,7 +45,7 @@ Finiteness of `P` and `S` and exclusion of self-links are the counting policy of
 
 Source: *The OpenCitations Index: description of a database providing open citation data*,
 Scientometrics (2024), “Representing citation data,” Fig. 1; “Provenance, change tracking, and
-dataset metadata.” This definition is formulated here. -/
+dataset metadata” (not read; unverified). This definition is formulated here. -/
 noncomputable def observedCitationCount {Work Row : Type*} [DecidableEq Work]
     (P S : Finset Work) (rows : Set Row) (resolve : Row → Work × Work) :
     { c : ↥P → ℕ // ∀ p : ↥P,
