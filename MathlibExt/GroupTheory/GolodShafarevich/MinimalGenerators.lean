@@ -12,10 +12,11 @@ public import MathlibExt.GroupTheory.GolodShafarevich.Augmentation
 /-!
 # Relations among a minimal generating family lie in `I k[G]^ι`
 
-For a family `g : ι → G` and characters `χ : G → k` (homomorphisms to the additive group of `k`)
-that vanish on every `g i` except one, a relation `∑ i, x i * (g i - 1) = 0` in `k[G]` forces
+Let `k` be a commutative ring without zero divisors. For a family `g : ι → G` and, for each `j`,
+a character `χ : G → k` (a homomorphism to the additive group of `k`) that vanishes on every
+`g i` with `i ≠ j` but not on `g j`, a relation `∑ i, x i * (g i - 1) = 0` in `k[G]` forces
 every `x i` into the augmentation ideal: applying the linear extension of `χ` gives
-`∑ i, ε (x i) * χ (g i) = 0`.
+`ε (x j) * χ (g j) = 0`, hence `ε (x j) = 0` as `k` has no zero divisors.
 
 For a finite `p`-group such characters with values in `ZMod p` exist for a minimal generating
 family: a proper subgroup of a finite `p`-group lies in a maximal subgroup, which is normal of
@@ -83,10 +84,11 @@ theorem charExt_mul_of_sub_one (χ : G →* Multiplicative k) (a : MonoidAlgebra
 
 variable {ι : Type*} [Fintype ι]
 
-/-- **Relations among a separated generating family.** Let `g : ι → G` be a family such that for
-each `j` some homomorphism `χ : G →* Multiplicative k` sends every `g i` with `i ≠ j` to `1` and
-`g j` to an element other than `1`. Then every `x` in the kernel of `relMap g` has all its entries
-in the augmentation ideal. -/
+/-- **Relations among a separated generating family.** Let `k` be a commutative ring without zero
+divisors and `g : ι → G` a family such that for each `j` some homomorphism
+`χ : G →* Multiplicative k` sends every `g i` with `i ≠ j` to `1` and `g j` to an element other
+than `1`. Then every `x` in the kernel of `relMap g` has all its entries in the augmentation
+ideal. -/
 theorem relKer_le_augPowPi_one [NoZeroDivisors k] (g : ι → G)
     (hχ : ∀ j, ∃ χ : G →* Multiplicative k, (∀ i, i ≠ j → χ (g i) = 1) ∧ χ (g j) ≠ 1) :
     relKer (k := k) g ≤ augPowPi k ι 1 := by
