@@ -85,8 +85,8 @@ theorem lowerLebesgueSum_le_lintegral (f : X → ℝ≥0∞) {P : Finset (Set X)
 
 /-- **Refinement increases the lower sum.** Let $P$ and $Q$ be finite families of pairwise
 disjoint measurable cells in a measure space $X$, with $Q$ covering $X$. If every cell of
-$Q$ lies in a cell of $P$, then $P$ also covers $X$, and its lower sum is at most that for
-$Q$ for every $f:X\to[0,\infty]$.
+$Q$ lies in a cell of $P$, then the lower sum for $P$ is at most that for $Q$ for every
+$f:X\to[0,\infty]$.
 
 Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem lowerLebesgueSum_mono_refinement (f : X → ℝ≥0∞) {P Q : Finset (Set X)}
