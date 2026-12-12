@@ -1045,11 +1045,11 @@ has positive value and distinct sets of goods have distinct values. This adds $\
 to the values, for an enumeration $e$ of the goods and a small $\varepsilon > 0$, and an EFX
 allocation of the new instance is EFX for the original one. Then take, among the partitions of the
 goods into three bundles in which agent $0$ finds the first two EFX-feasible and agent $1$ or agent
-$2$ finds the third, one maximizing agent $0$'s smaller value of the first two; a bundle is
-EFX-feasible for an agent who values it at least as much as every other bundle without any one of
-its goods. If no allocation were EFX, the second source's reallocation, which moves goods out of the
-third bundle and re-partitions with one agent's valuation, would give such a partition of larger
-potential.
+$2$ finds the third, one maximizing its potential, agent $0$'s smaller value of the first two; a
+bundle is EFX-feasible for an agent who values it at least as much as every other bundle without any
+one of its goods. If no allocation were EFX, the second source's reallocation, which moves goods out
+of the third bundle and re-partitions with one agent's valuation, would give such a partition of
+larger potential.
 
 Source's version: the first source proves the theorem (its Theorem 20) by improving partial EFX
 allocations step by step (its Corollary 7 and Lemmas 15 and 19). The second source proves it, as its
@@ -1057,11 +1057,9 @@ Theorem 10 under weaker hypotheses, by iterating the reallocation followed here;
 takes a maximizer of the potential instead. The second source's Lemma 4 states that Plaut and
 Roughgarden's algorithm turns a partition into one that is EFX for a single valuation, whose least
 bundle value is at least the input's, with equality only when the input is already EFX for that
-valuation. That equality clause fails for an input with two empty bundles, such as
-$(\emptyset, \emptyset, \{g_1, g_2\})$. The reallocation needs only the inequality, which the proof
-here takes from a partition minimizing the sum of the squared values. The reduction to
-non-degenerate instances is the first source's Lemma 1, which the second source's Lemma 5 extends to
-monotone valuations.
+valuation. The reallocation needs only the inequality, which the proof here takes from a partition
+minimizing the sum of the squared values. The reduction to non-degenerate instances is the first
+source's Lemma 1, which the second source's Lemma 5 extends to monotone valuations.
 
 Source: B. R. Chaudhury, J. Garg and K. Mehlhorn, "EFX exists for three agents", Journal of the ACM
 71(1) (2024) (EC 2020); numbering of arXiv:2002.05119v3 (the version read): Lemma 1 and Theorem 20,
@@ -1069,9 +1067,11 @@ which are stated there for three agents with additive valuations of a finite set
 Akrami, N. Alon, B. R. Chaudhury, J. Garg, K. Mehlhorn and R. Mehta, "EFX: a simpler approach and an
 (almost) optimal guarantee via rainbow cycle number", EC 2023; Operations Research 73(2) (2025),
 738–751; numbering of arXiv:2205.07638v2 (the version read, titled "EFX allocations: simplifications
-and improvements"): Section 4, Lemmas 4 and 5, Observations 7–9 and Theorem 10, which are stated
-there for three agents with monotone valuations of a finite set of goods, one of them MMS-feasible.
--/
+and improvements"): Section 4, Lemma 4, which is stated there for a partition of a finite set of
+goods into three bundles and one monotone valuation, and Observations 7–9 and Theorem 10, which are
+stated there for three agents with monotone valuations of a finite set of goods, one of them
+MMS-feasible; and Appendix A, Lemma 5, which is stated there for any number of agents with monotone
+valuations of a finite set of goods. -/
 theorem exists_isComplete_partialEFXPredicate [Fintype γ]
     (v : ValuationProfile (Fin 3) γ) (hadd : ∀ i S, v.val i S = ∑ g ∈ S, v.val i {g}) :
     ∃ X : PartialAllocation (Fin 3) γ, IsComplete X ∧ (partialEFXPredicate v X).val := by
