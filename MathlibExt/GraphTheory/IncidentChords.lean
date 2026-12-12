@@ -36,7 +36,9 @@ A chord of a cycle at a cycle vertex `v` is an edge `v w` of the graph with `w` 
 not an edge of the cycle; the cycle has `k` chords at `v` when `k` distinct such `w` exist
 (containing a cycle with at least `k` chords at a vertex). `g_k(n) = (k + 1) n - (k + 1)²` is stated
 as an upper bound for all such graphs on `Fin n` and attainment by one of them, for `k ≥ 1` and all
-large `n` (`K_{k + 1, n-k-1}` attains it). Compared with the formal-conjectures statement
+large `n`. For `K_{k + 1, n-k-1}`, `completeBipartiteGraph_avoids_incidentChords` gives the
+avoidance and `Extremal.cut_edges` gives the edge count.
+Compared with the formal-conjectures statement
 `ErdosProblems/767.lean` (formal-conjectures states Jiang's explicit range `n ≥ 3k + 3`; this module
 states the problem's 'n sufficiently large'; no code imported).
 -/
@@ -563,8 +565,15 @@ private lemma cut_adj {A : Finset V} {v w : V} :
   rw [cutGraph, SimpleGraph.fromRel_adj]; aesop
 
 omit [DecidableEq V] in
-private lemma cut_edges (A : Finset V) :
-    (cutGraph A).edgeSet.ncard = A.card * (Fintype.card V - A.card) := by
+/-- **Edge count of a complete bipartite cut.** On a finite vertex type `V`, join each vertex
+of `A` to every vertex outside `A`, and add no other edges. The number of edges is
+`A.card * (Fintype.card V - A.card)`.
+
+Source: direct count for the lower bound discussed by T. F. Bloom,
+[Erdős Problem 767](https://www.erdosproblems.com/767). -/
+public lemma cut_edges (A : Finset V) :
+    (SimpleGraph.fromRel (fun a b => a ∈ A ∧ b ∉ A)).edgeSet.ncard =
+      A.card * (Fintype.card V - A.card) := by
   classical
   let H := cutGraph A
   have deg (v : V) : degOn H univ v = if v ∈ A then Aᶜ.card else A.card := by
@@ -640,13 +649,12 @@ end Extremal
 
 open Extremal in
 /-- **Complete bipartite graphs avoiding incident chords.** If one part has at most $k+1$
-vertices, every cycle uses at most $k+1$ vertices from either part. Two neighbors on the cycle
-are already used by its rim, so there cannot be $k$ additional chords at one vertex.
-The opposite part need not be finite. Taking parts of sizes $k+1$ and $n-k-1$ gives the
-lower-bound construction when $n\ge k+1$.
+vertices, the complete bipartite graph has no cycle with $k$ chords at one vertex. The opposite
+part need not be finite. For $n\ge k+1$, this avoidance and the edge count in `Extremal.cut_edges`
+give the lower-bound construction with part sizes $k+1$ and $n-k-1$.
 
 Source: T. F. Bloom, [Erdős Problem 767](https://www.erdosproblems.com/767), for the lower bound
-attributed to Erdős. Its realization by this bipartite graph follows by alternation. -/
+attributed to Erdős. -/
 public theorem completeBipartiteGraph_avoids_incidentChords {X Y : Type*} [Fintype X] {k : ℕ}
     (small : Fintype.card X ≤ k + 1) :
     ¬ HasCycleWithIncidentChords (completeBipartiteGraph X Y) k := by
@@ -686,6 +694,6 @@ public theorem incidentChordsExtremalNumber_holds : incidentChordsExtremalNumber
   · obtain ⟨A,_,size⟩ := Finset.exists_subset_card_eq (s := Finset.univ (α := Fin n))
       (show k + 1 ≤ Finset.univ.card by rw [Finset.card_fin]; omega)
     exact ⟨cutGraph A, cut_free size.le,
-      by rw [cut_edges, size, Fintype.card_fin, Nat.mul_sub, pow_two]⟩
+      by rw [cutGraph, cut_edges A, size, Fintype.card_fin, Nat.mul_sub, pow_two]⟩
 
 end MathlibExt.GraphTheory.CycleIncidentChordsErdosProblem767Wanted
