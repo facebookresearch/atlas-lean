@@ -83,4 +83,5 @@ theorem ContDiffAt.exists_implicit_deriv_eq_zero_iff_minor {n : ℕ}
   change A.det * deriv g t₀ j = -((A.adjugate j) ⬝ᵥ Pi.single p b) at hcoord
   rw [dotProduct_single, Matrix.adjugate_fin_succ_eq_det_submatrix] at hcoord
   have hz := congrArg (fun z : ℝ => z = 0) hcoord
-  simpa [hj, A, S, hA, hb] using (Iff.of_eq hz)
+  have hdet : LinearMap.det S.toLinearMap ≠ 0 := by simpa [S] using hA
+  simpa [hj, A, S, hdet, hb] using (Iff.of_eq hz)

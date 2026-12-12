@@ -138,7 +138,7 @@ private theorem exists_branch {k : ℝ → ρ → ℝ} {M : ℝ → C.rows → �
     simp [F, reducedJacobian, fderiv_sub_const]
   have hzero : F (t₀, x) = 0 := sub_eq_zero.mpr ((C.map_eq_target_iff ..).mpr ⟨heq, hM⟩)
   obtain ⟨g, hg, hs, hu, hl, hd⟩ := hF.exists_implicit_deriv_eq_zero_iff_minor p hb ht
-    (hstate ▸ hJ)
+    (by rw [hstate]; exact hJ)
   have hpos : ∀ᶠ t in 𝓝 t₀, ∀ j, 0 < g t j := by
     apply Filter.eventually_all.mpr
     intro j
