@@ -8,7 +8,7 @@ If MCSP is NP-hard under parametric honest Turing reductions, or under natural T
 2. If MCSP is NP-hard under natural polynomial-time Turing reductions, then $\mathrm{E}\not\subseteq\mathrm{SIZE}(\mathrm{poly})$.
 3. MKtP is not hard for E under parametric honest polynomial-time Turing reductions.
 
-Every language in P reduces to MCSP under parametric honest Turing reductions, so item 1 must use that the source language is NP-hard. These were the first consequences of NP-hardness of MCSP under general polynomial-time Turing reductions, restricted only in their parameters; Hitchcock and Pavan had earlier treated truth-table reductions and Turing reductions with polylogarithmically many queries ([Truth-table NP-hardness of MCSP implies EXP is not ZPP](truth-table-np-hardness-of-mcsp-implies-exp-ne-zpp.md)).
+Every language in P reduces to MCSP under parametric honest Turing reductions, so item 1 must use that the source language is NP-hard. These were the first consequences of NP-hardness of MCSP under general polynomial-time Turing reductions, restricted only in their parameters; Hitchcock and Pavan had earlier treated [truth-table reductions](truth-table-completeness-and-exp-separations.md) and [Turing reductions with polylogarithmically many queries](polylog-turing-completeness-and-exp-separations.md).
 
 ## Expansion
 
