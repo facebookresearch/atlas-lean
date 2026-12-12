@@ -1,12 +1,8 @@
 # Decomposition of the natural permutation representation of the symmetric group
 
-For $n\ge 2$, let $S_n$ act on $\mathbb C^n$ by permuting the vectors of the standard basis. This representation is the direct sum of the trivial line $\mathbb C(1,\ldots,1)$ and the irreducible $(n-1)$-dimensional representation on
+For $n\ge 2$, let $S_n$ act on $\mathbb C^n$ by permuting the vectors of the standard basis. This representation is the direct sum of the trivial line $\mathbb C(1,\ldots,1)$ and an irreducible $(n-1)$-dimensional subrepresentation complementary to it.
 
-$$
-U_n=\{(z_1,\ldots,z_n)\in\mathbb C^n:z_1+\cdots+z_n=0\}.
-$$
-
-In character notation, if $\pi_n$ denotes the permutation character of $S_n$ on $\{1,\ldots,n\}$, $1_{S_n}$ the trivial character of $S_n$ and $\chi_{U_n}$ the character of the representation on $U_n$, then $\pi_n=1_{S_n}+\chi_{U_n}$.
+In character notation, if $\pi_n$ denotes the permutation character of $S_n$ on the $n$ letters, then $\pi_n-1_{S_n}$ is an irreducible character of degree $n-1$.
 
 ## Depends on
 
