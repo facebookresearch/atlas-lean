@@ -22,14 +22,16 @@ $$
 \hat\mu_N(w) = \omega_0 \cdot \hat\lambda_M(w).
 $$
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Mealy machine](../../../../TheoryOfComputation/regular-languages/automata-and-expressions/sequential-transducers-mealy-and-moore-machines/mealy-machine.md)
 - [Moore machine](../../../../TheoryOfComputation/regular-languages/automata-and-expressions/sequential-transducers-mealy-and-moore-machines/moore-machine.md)
 - [Transduction of a Mealy machine](../../../../TheoryOfComputation/regular-languages/automata-and-expressions/sequential-transducers-mealy-and-moore-machines/transduce.md)
 - [Transduction of a Moore machine](../../../../TheoryOfComputation/regular-languages/automata-and-expressions/sequential-transducers-mealy-and-moore-machines/transduce-2.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Mealy machine](../../../../TheoryOfComputation/regular-languages/automata-and-expressions/sequential-transducers-mealy-and-moore-machines/mealy-machine.md)
 - [Moore machine](../../../../TheoryOfComputation/regular-languages/automata-and-expressions/sequential-transducers-mealy-and-moore-machines/moore-machine.md)
