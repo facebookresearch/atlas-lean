@@ -57,8 +57,12 @@ and at least one of the checking (middle) and incoming (right) children is unfit
 * The eASG process is the continuous-time Markov chain with the rates of Definition 2.9 on the
   countable set of trees; it is non-explosive (the number of leaves grows like a Yule process).
   It is given by the martingale problem of its generator for the finitely supported test
-  functions, for which the generator is bounded, on any probability space, with càdlàg paths for
-  the discrete topology.
+  functions, on any probability space, with càdlàg paths for the discrete topology (for the eASG
+  the generator of a finitely supported function is bounded; for the pASG it is not, since many
+  trees are pruned to the same small tree, and the integrability of the martingale is part of the
+  condition).
+* The rates `s`, `γ`, `u` are nonnegative and `u > 0`, as in the source; the stochastic
+  representation of the equilibria fails for `s = γ = u = 0`, where the process is constant.
 * The marks `×` and `∘` are the Booleans `true` and `false` of `Xi.mark`: `true` is the
   deleterious mutation `×` (to the unfit type `1`) and `false` the beneficial mutation `∘`.
 
@@ -122,7 +126,11 @@ def Xi.leaves : Xi → Finset (List Dir)
       r.leaves.image (List.cons right)
 
 /-- The **type of the root** of a tree under the leaf-type configuration `c` (type propagation,
-Definition 2.8): `true` for the unfit type `1`.
+Definition 2.8): `true` for the unfit type `1`. At a ternary vertex the type is unfit iff the left
+child is unfit and at least one of the middle and right children is. (Definition 2.8 (4) as
+printed in the preprint reads "`c_left = 1` and `c_left + c_right > 0`", where the middle child
+does not occur: a misprint. The rule used here is the intended one, as in the page and as in the
+ancestral leaf of Definition 2.29.)
 
 Source: Baake, Cordero and Hummel (2022), Definition 2.8. -/
 def Xi.rootType : Xi → Config → Bool
@@ -210,7 +218,7 @@ noncomputable def easgGenerator (s γ u ν₀ : ℝ) (φ : Xi → ℝ) (α : Xi)
       u * ν₀ * (φ (α.graft p (mark false leaf)) - φ α))
 
 /-- The **natural σ-algebra** of the process `X` up to the time `s`. -/
-abbrev pastSigma {Ω S : Type*} [MeasurableSpace Ω] [MeasurableSpace S] (X : ℝ≥0 → Ω → S)
+abbrev pastSigma {Ω S : Type*} [MeasurableSpace S] (X : ℝ≥0 → Ω → S)
     (s : ℝ≥0) : MeasurableSpace Ω :=
   ⨆ u ∈ Iic s, MeasurableSpace.comap (X u) inferInstance
 
