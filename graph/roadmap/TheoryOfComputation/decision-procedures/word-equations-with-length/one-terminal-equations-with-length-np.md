@@ -4,9 +4,9 @@ If only one constant letter occurs in the equations, conjunctions and disjunctio
 
 Let $A$ be a finite alphabet of constants with at least two letters (the standing convention of the source), $a \in A$ one fixed letter, and $X$ a set of variables. Consider quantifier-free *positive* formulas built with $\wedge$ and $\vee$ from word equations $U = V$ with $U, V \in (X \cup \{a\})^*$, so that the same letter $a$ is the only constant occurring anywhere in the formula ($A$ may contain further letters), together with a set $\theta$ of linear length constraints, a system of linear equations with integer coefficients in the lengths $|x|$, written in binary. A solution is an assignment $h : X \to A^*$, empty words allowed, satisfying the formula and $\theta$. Deciding whether such a formula with length constraints has a solution in $A^*$ is NP-complete.
 
-Here NP-complete means: in NP, and every decision problem in NP has a polynomial-time many-one reduction to it. The proof has two independent parts, [membership in NP](one-terminal-positive-formulas-in-np.md) and [NP-hardness](one-terminal-positive-formulas-np-hard.md).
+Here NP-complete means: in NP and NP-hard, that is, every decision problem in NP reduces to it by a polynomial-time many-one reduction.
 
-With negated equations allowed, one-terminal formulas with length constraints over a target alphabet with at least two letters are as hard as arbitrary word equations with length constraints: [Negation reduces length constraints to one-terminal equations](negation-reduces-length-to-one-terminal.md).
+The proof has two independent parts: [Satisfiability of positive one-terminal formulas with length constraints is in NP](one-terminal-positive-formulas-in-np.md), and [SAT reduces to satisfiability of positive one-terminal formulas with length constraints](sat-reduces-to-one-terminal-positive-formulas.md), a reduction in the direction from SAT to this problem. Since SAT is NP-complete and NP-hardness transfers along polynomial-time many-one reductions, the reduction gives NP-hardness.
 
 ## Depends on
 
@@ -16,7 +16,13 @@ With negated equations allowed, one-terminal formulas with length constraints ov
 ## Proof depends on
 
 - [Satisfiability of positive one-terminal formulas with length constraints is in NP](one-terminal-positive-formulas-in-np.md)
-- [Satisfiability of positive one-terminal formulas with length constraints is NP-hard](one-terminal-positive-formulas-np-hard.md)
+- [SAT reduces to satisfiability of positive one-terminal formulas with length constraints](sat-reduces-to-one-terminal-positive-formulas.md)
+- [Cook–Levin theorem](../../np-completeness/cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
+- [NP-hardness transfers along reductions](../../np-completeness/satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+
+## Remarks
+
+With negated equations allowed, deciding one-terminal formulas with length constraints over an alphabet with at least two letters is at least as hard as deciding word equations with linear length constraints: [Negation reduces length constraints to one-terminal equations](negation-reduces-length-to-one-terminal.md).
 
 ## Sources
 

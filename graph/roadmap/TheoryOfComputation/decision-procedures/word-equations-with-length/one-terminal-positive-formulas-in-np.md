@@ -1,6 +1,6 @@
 # Satisfiability of positive one-terminal formulas with length constraints is in NP
 
-For each finite alphabet $A$ with at least two letters and each letter $a \in A$, the [satisfiability problem for positive one-terminal formulas with length constraints](one-terminal-positive-formulas.md) over $A$ and $a$ belongs to NP: a yes-instance, a positive one-terminal formula $\varphi$ with a system $\theta$ of linear length constraints written in binary that has a solution in $A^*$, has a certificate of polynomial size checkable in polynomial time.
+For each finite alphabet $A$ with at least two letters and each letter $a \in A$, the [satisfiability problem for positive one-terminal formulas with length constraints](one-terminal-positive-formulas.md) over $A$ and $a$ belongs to NP: a yes-instance has a certificate of polynomial size checkable in polynomial time.
 
 ## Depends on
 
@@ -9,7 +9,7 @@ For each finite alphabet $A$ with at least two letters and each letter $a \in A$
 
 ## Proof depends on
 
-- [INTEGER PROGRAMMING belongs to NP](../../np-completeness/number-and-packing-problems/linear-integer-and-quadratic-programming/integer-programming/integer-programming-mem-np.md)
+- [NON-NEGATIVE INTEGER SOLUTION OF LINEAR EQUATIONS belongs to NP](../../np-completeness/number-and-packing-problems/linear-integer-and-quadratic-programming/non-negative-integer-solution-of-linear-equation/nonnegative-integer-solution-linear-equa-4.md)
 
 ## Expansion
 
@@ -19,7 +19,7 @@ $$\sum_{x} |U|_x\, |h(x)| + |U|_a = \sum_{x} |V|_x\, |h(x)| + |V|_a .$$
 
 Conversely, if natural numbers $\ell_x$ satisfy this linear equation, then $h(x) = a^{\ell_x}$ solves $U = V$, because both sides become powers of $a$ of the same length. Hence a conjunction of such equations together with $\theta$ is satisfiable exactly when the linear system formed by the length equations and $\theta$ has a solution in natural numbers, and every solution can be replaced by one using only the letter $a$ with the same lengths.
 
-*Membership in NP.* A positive formula is satisfiable exactly when one of the conjunctions of its disjunctive normal form is. A nondeterministic algorithm traverses $\varphi$, choosing one disjunct at each $\vee$; the equations collected form one conjunction of the disjunctive normal form, without writing out that normal form, which may be exponentially large. The linear system of their length equations and $\theta$ is built in polynomial time, and the algorithm then needs a solution of it in natural numbers. The source cites Papadimitriou for solving systems of linear equations over the nonnegative integers in NP; such a system is an instance of INTEGER PROGRAMMING once each equation is written as two inequalities and the inequalities $|x| \ge 0$ are added, so a certificate of polynomial size for it is guessed and checked.
+*Membership in NP.* A positive formula is satisfiable exactly when one of the conjunctions of its disjunctive normal form is; the linear system of their length equations and $\theta$ is built in polynomial time, and solving systems of linear equations over the nonnegative integers is in NP, for which the source cites Papadimitriou. The source leaves implicit how to avoid writing out the normal form, which may be exponentially large: a nondeterministic algorithm traverses $\varphi$ and chooses one disjunct at each $\vee$, so that the equations collected form one conjunction of the normal form. The length equations of that conjunction and the equations of $\theta$, each written as $\sum_x c_x |x| = -c_0$, form an instance of NON-NEGATIVE INTEGER SOLUTION OF LINEAR EQUATIONS, for which a certificate of polynomial size is guessed and checked.
 
 ## Sources
 

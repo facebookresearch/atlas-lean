@@ -22,7 +22,7 @@ Restricted classes of word equations, their extensions by length, regular and co
 - [Regular-ordered equations with length constraints are decidable](regular-ordered-with-length-is-decidable.md)
 - [Positive one-terminal formulas with length constraints](one-terminal-positive-formulas.md)
 - [Satisfiability of positive one-terminal formulas with length constraints is in NP](one-terminal-positive-formulas-in-np.md)
-- [Satisfiability of positive one-terminal formulas with length constraints is NP-hard](one-terminal-positive-formulas-np-hard.md)
+- [SAT reduces to satisfiability of positive one-terminal formulas with length constraints](sat-reduces-to-one-terminal-positive-formulas.md)
 - [One-terminal word equations with length constraints are NP-complete](one-terminal-equations-with-length-np.md)
 - [Negation reduces length constraints to one-terminal equations](negation-reduces-length-to-one-terminal.md)
 - [Letter-counting constraints make word equations undecidable](letter-counting-constraints-undecidable.md)

@@ -1,8 +1,8 @@
 # Positive one-terminal formulas with length constraints
 
-A positive one-terminal formula combines, by conjunction and disjunction, word equations whose only constant is one fixed letter; together with a system of linear length constraints it defines a satisfiability problem.
+A positive one-terminal formula combines, by conjunction and disjunction, word equations in which no constant other than one fixed letter occurs; together with a system of linear length constraints it defines a satisfiability problem.
 
-Let $A$ be a finite alphabet of constants with at least two letters, $a \in A$ one fixed letter, and $X$ a set of variables disjoint from $A$. A *one-terminal word equation* is a word equation $U = V$ with $U, V \in (X \cup \{a\})^*$: the letter $a$ is the only constant it contains, although $A$ may contain further letters. A *positive one-terminal formula* is built from one-terminal word equations by conjunction $\wedge$ and disjunction $\vee$ alone, with no negation and no quantifiers. A *system of linear length constraints* $\theta$ is a finite set of linear equations
+Let $A$ be a finite alphabet of constants with at least two letters, $a \in A$ one fixed letter, and $X$ a set of variables disjoint from $A$. A *one-terminal word equation* is a word equation $U = V$ with $U, V \in (X \cup \{a\})^*$: no constant other than $a$ occurs in it, although $A$ may contain further letters. A *positive one-terminal formula* is built from one-terminal word equations by conjunction $\wedge$ and disjunction $\vee$ alone, with no negation and no quantifiers. A *system of linear length constraints* $\theta$ is a finite set of linear equations
 
 $$c_0 + \sum_{x \in X} c_x |x| = 0$$
 
