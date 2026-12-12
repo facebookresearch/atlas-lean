@@ -299,7 +299,7 @@ theorem eq_vine_of_split_eq {S : Tree} {j c : ℕ} (h : S.split j = vine (c + 1)
     have := congrArg size h
     rw [size_split hj, size_vine] at this
     obtain rfl := size_eq_one.1 (show S.size = 1 by omega)
-    simp at hj
+    simp only [size_leaf, Nat.lt_one_iff] at hj
     exact ⟨hj, rfl⟩
   | succ c ih =>
     cases S with

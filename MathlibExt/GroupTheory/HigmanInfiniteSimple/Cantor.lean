@@ -136,7 +136,9 @@ theorem pre_eq_pre_of_le {v w : List Bool} {p q : Cantor} (h : v.length ≤ w.le
 theorem take_pre_of_le {k : ℕ} {w : List Bool} (h : k ≤ w.length) (q : Cantor) :
     take k (pre w q) = w.take k := by
   induction w generalizing k with
-  | nil => simp at h; subst h; rfl
+  | nil =>
+    obtain rfl : k = 0 := by simpa using h
+    rfl
   | cons b w ih =>
     cases k with
     | zero => rfl
@@ -341,7 +343,8 @@ theorem iota_injective (w : List Bool) : Function.Injective (iota w) := by
   have := congrArg (fun k : Equiv.Perm Cantor => k (pre w q)) h
   simpa [pre_inj] using this
 
-theorem Cantor.Rule.iota {f : Equiv.Perm Cantor} {z v : List Bool} (h : Rule f z v) (w : List Bool) :
+theorem Cantor.Rule.iota {f : Equiv.Perm Cantor} {z v : List Bool} (h : Rule f z v)
+    (w : List Bool) :
     Rule (ThompsonV.iota w f) (w ++ z) (w ++ v) := fun q => by
   rw [pre_append, iota_pre, h, pre_append]
 
