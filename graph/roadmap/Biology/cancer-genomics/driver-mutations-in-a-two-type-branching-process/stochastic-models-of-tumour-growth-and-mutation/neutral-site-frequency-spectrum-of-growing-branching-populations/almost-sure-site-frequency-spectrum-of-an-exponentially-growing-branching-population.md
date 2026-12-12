@@ -45,6 +45,17 @@ and let $Y$ be the martingale limit of $e^{-\lambda t}Z(t)$.
    one has $e^{-\lambda t}M(t)\to\nu Yc_M$ as $t\to\infty$;
 5. $M(\tau_N)/N\to\nu c_M$ as $N\to\infty$.
 
+## Remarks
+
+The large-size hitting-time approximation is stated on [its own page](../../hitting-time-sub-log-tendsto.md).
+The explicit birth–death limits are on the [birth–death page](../../birth-death-limits.md). The
+singleton-fraction identities, range, monotonicity and the resulting estimators remain on the pages
+[Singleton fraction](../../singleton-fraction-eq.md),
+[Singleton-fraction range](../../singleton-fraction-mem-ioc.md),
+[Strict monotonicity](../../strict-anti-on-singleton-fraction.md),
+[Extinction estimate](../../tendsto-extinction-estimate.md), and
+[Rate estimate](../../tendsto-rate-estimate.md).
+
 ## Sources
 
 - Einar Bjarki Gunnarsson, Kevin Leder and Xuanming Zhang, "Limit theorems for the site frequency
