@@ -25,12 +25,12 @@ universe of `EP146.DegenerateExtremalClaim`.
 
 module
 
+public import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Combinatorics.SimpleGraph.Bipartite
 public import Mathlib.Combinatorics.SimpleGraph.Extremal.Basic
 public import MathlibExt.Combinatorics.SimpleGraph.Degeneracy
 
-import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
@@ -117,16 +117,16 @@ open scoped Topology
 
 section BinaryEntropy
 
-noncomputable def logTwo (x : ℝ) : ℝ := Real.log x / Real.log 2
+@[expose] public noncomputable def logTwo (x : ℝ) : ℝ := Real.log x / Real.log 2
 
-noncomputable def binaryEntropy (x : ℝ) : ℝ :=
+@[expose] public noncomputable def binaryEntropy (x : ℝ) : ℝ :=
   Real.binEntropy x / Real.log 2
 
-noncomputable def tau : ℝ := (Real.sqrt 3 - 1) / 2
+@[expose] public noncomputable def tau : ℝ := (Real.sqrt 3 - 1) / 2
 
-noncomputable def kappa : ℝ := 3 / 2 - (3 / 4) * logTwo 3
+@[expose] public noncomputable def kappa : ℝ := 3 / 2 - (3 / 4) * logTwo 3
 
-noncomputable def certifiedWindowWidth : ℝ :=
+@[expose] public noncomputable def certifiedWindowWidth : ℝ :=
   logTwo ((97 + 56 * Real.sqrt 3) / 192) / 4
 
 theorem twelve_sevenths_lt_sqrt_three : (12 : ℝ) / 7 < Real.sqrt 3 := by
@@ -2188,11 +2188,11 @@ theorem log_certificate_ratio_identity :
     Real.log_pow, hlog27, hlog1024]
   ring
 
-noncomputable def entropyLowerEndpoint : ℝ := kappa + tau * logTwo 3
+@[expose] public noncomputable def entropyLowerEndpoint : ℝ := kappa + tau * logTwo 3
 
-noncomputable def entropyUpperEndpoint : ℝ := 2 * binaryEntropy tau - 1
+@[expose] public noncomputable def entropyUpperEndpoint : ℝ := 2 * binaryEntropy tau - 1
 
-noncomputable def midpointBeta : ℝ :=
+@[expose] public noncomputable def midpointBeta : ℝ :=
   (entropyLowerEndpoint + entropyUpperEndpoint) / 2
 
 theorem entropyWindow_eq_certifiedWindowWidth :
@@ -2279,9 +2279,9 @@ theorem midpointBeta_pos : 0 < midpointBeta :=
 theorem midpointBeta_lt_one : midpointBeta < 1 :=
   midpointBeta_lt_upper_unconditional.trans entropyUpperEndpoint_lt_one
 
-noncomputable def entropySlack : ℝ := certifiedWindowWidth / 8
+@[expose] public noncomputable def entropySlack : ℝ := certifiedWindowWidth / 8
 
-noncomputable def exponentGain : ℝ :=
+@[expose] public noncomputable def exponentGain : ℝ :=
   certifiedWindowWidth / (8 * (1 - midpointBeta))
 
 theorem entropySlack_pos : 0 < entropySlack := by
@@ -8576,13 +8576,40 @@ theorem eventually_expectedRetainedEdge_le_extremalNumber :
         (pairGraphOverFin baseSize depth) : ℝ) := by
       exact_mod_cast hpadded_edges
 
-noncomputable def manuscriptExtremalPower : ℝ :=
+@[expose] public noncomputable def manuscriptExtremalPower : ℝ :=
   (3 : ℝ) / 2 + exponentGain
 
 theorem manuscriptExtremalPower_pos :
     0 < manuscriptExtremalPower := by
   unfold manuscriptExtremalPower
   linarith [exponentGain_pos]
+
+/-- **The entropy window for Hamming sampling.** Let $h(x) = -x \log_2 x - (1 - x) \log_2 (1 - x)$
+be the binary entropy in bits. Set $\tau = (\sqrt{3} - 1)/2$ and $\kappa = 3/2 - (3/4) \log_2 3$,
+and let $L = \kappa + \tau \log_2 3$ and $U = 2 h(\tau) - 1$. Then $U - L = W$, where
+$W = \frac{1}{4} \log_2 \frac{97 + 56 \sqrt{3}}{192}$, and $W > 0$. The midpoint
+$\beta = (L + U)/2$ satisfies $L < \beta < U$ and $0 < \beta < 1$. The entropy slack $s = W/8$ is
+positive, the exponent gain $g = W/(8 (1 - \beta))$ is positive, and the extremal exponent is
+$\gamma = 3/2 + g$. -/
+public theorem entropyWindow_spec :
+    (∀ x : ℝ, binaryEntropy x = Real.binEntropy x / Real.log 2) ∧
+    tau = (Real.sqrt 3 - 1) / 2 ∧
+    kappa = 3 / 2 - (3 / 4) * logTwo 3 ∧
+    entropyLowerEndpoint = kappa + tau * logTwo 3 ∧
+    entropyUpperEndpoint = 2 * binaryEntropy tau - 1 ∧
+    certifiedWindowWidth = logTwo ((97 + 56 * Real.sqrt 3) / 192) / 4 ∧
+    entropyUpperEndpoint - entropyLowerEndpoint = certifiedWindowWidth ∧
+    0 < certifiedWindowWidth ∧
+    midpointBeta = (entropyLowerEndpoint + entropyUpperEndpoint) / 2 ∧
+    entropyLowerEndpoint < midpointBeta ∧ midpointBeta < entropyUpperEndpoint ∧
+    0 < midpointBeta ∧ midpointBeta < 1 ∧
+    entropySlack = certifiedWindowWidth / 8 ∧ 0 < entropySlack ∧
+    exponentGain = certifiedWindowWidth / (8 * (1 - midpointBeta)) ∧ 0 < exponentGain ∧
+    manuscriptExtremalPower = 3 / 2 + exponentGain :=
+  ⟨fun _ => rfl, rfl, rfl, rfl, rfl, rfl, entropyWindow_eq_certifiedWindowWidth,
+    certifiedWindowWidth_pos, rfl, midpointBeta_gt_lower_unconditional,
+    midpointBeta_lt_upper_unconditional, midpointBeta_pos, midpointBeta_lt_one, rfl,
+    entropySlack_pos, rfl, exponentGain_pos, rfl⟩
 
 noncomputable def manuscriptEntropyGap : ℝ :=
   certifiedWindowWidth * Real.log 2 / 16
