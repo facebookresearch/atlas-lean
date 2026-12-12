@@ -13,7 +13,7 @@ Let $f:\mathbb C\to\mathbb C$ be entire. If its image lies in some open disk of 
 
 ## Expansion
 
-Link Cauchy's integral formula for the first derivative (§5.1, Theorem 5.1.1, p. 81) and the constancy criterion for a function with zero derivative on a region (§2.4, Theorem 2.4.2, p. 33).
+Link Cauchy's integral formula for the first derivative and the constancy criterion for a function with zero derivative on a region.
 
 ## Related topics
 
@@ -22,4 +22,6 @@ Link Cauchy's integral formula for the first derivative (§5.1, Theorem 5.1.1, p
 
 ## Sources
 
-- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, [*A First Course in Complex Analysis*](https://matthbeck.github.io/papers/complex.pdf), ed. 1.6 (August 2025), §5.3, Corollary 5.3.4 and its proof, p. 86; §1.4, Definition 1.4.7, p. 13 (boundedness). The proof uses §5.1, Theorem 5.1.1, p. 81; §4.1, Proposition 4.1.8(d), p. 63; and §2.4, Theorem 2.4.2, p. 33.
+- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, *A First Course in Complex Analysis*, ed. 1.6 (August 2025), §5.3, Corollary 5.3.4, p. 86; §1.4, Definition 1.4.7, p. 13; §5.1, Theorem 5.1.1, p. 81; §4.1, Proposition 4.1.8(d), p. 63; §2.4, Theorem 2.4.2, p. 33.
+- Jiří Lebl, [*Guide to Cultivating Complex Analysis*](https://www.jirka.org/ca/ca.pdf), v1.10, Definition A.1.10 and the following boundedness criterion, p. 235 (bounded image); Definition 3.3.9 and Theorem 3.3.10, p. 80 (a global bound on the modulus of an entire function implies constancy); Theorem 3.3.4, pp. 74–75, Example 3.1.4, p. 54, Proposition 3.1.8, pp. 57–58, and Proposition 2.2.1, p. 29 (derivative formula, circle parametrization, ML estimate and zero-derivative criterion).
+- Dan Romik, [*Complex Analysis Lecture Notes*](https://danromik.com/resources/teaching/data/uploads/teaching/math205a-2020/complex-analysis-2020.pdf), May 14, 2020, §7, proof of Theorem 15, p. 24 (the first-derivative estimate as the radius tends to infinity).
