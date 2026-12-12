@@ -43,10 +43,8 @@ For measurable spaces $X,Y$ with $Y$ nonempty, every product-measurable set has 
 projection on $X$ if and only if every product-measurable real function bounded above on each
 vertical section has a measurable section supremum on $X$.
 
-Source: derived here. The question about a nonnegative function with finite section suprema is
-posed as an exercise in Richard F. Bass, *Real Analysis for Graduate Students*, version 5.0,
-§11.4, Exercise 11.3, p. 97, https://bass.math.uconn.edu/. The hint on p. 433 uses a diagonal
-indicator for the counterexample; the equivalence for arbitrary products is derived here. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §11.4,
+Exercise 11.3, p. 97, hint p. 433. -/
 theorem measurable_projections_iff_measurable_section_suprema {X Y : Type*}
     [MeasurableSpace X] [MeasurableSpace Y] [Nonempty Y] :
     (∀ s : Set (X × Y), MeasurableSet s → MeasurableSet (Prod.fst '' s)) ↔
@@ -76,10 +74,8 @@ Assume equality is measurable on $X\times X$ with the original σ-algebras. For 
 $S$ of $X$, there is a product-measurable function on the mixed product, with values zero
 and one, whose supremum in its second argument is the indicator of $S$.
 
-Source: the construction comes from the hint on p. 433 for the question posed as an exercise in
-Richard F. Bass, *Real Analysis for Graduate Students*, version 5.0, §11.4, Exercise 11.3,
-p. 97, https://bass.math.uconn.edu/. The hint uses two copies of the unit interval; the
-representation for arbitrary subsets of spaces with measurable equality is derived here. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §11.4,
+Exercise 11.3, p. 97, hint p. 433. -/
 theorem exists_diagonal_indicator_section_supremum {X : Type*} [m : MeasurableSpace X]
     [MeasurableEq X] (s : Set X) :
     ∃ F : X × X → ℝ, @Measurable _ _ (m.prod ⊤) _ F ∧ (∀ z, F z = 0 ∨ F z = 1) ∧
@@ -114,10 +110,8 @@ There is a zero-one function on the product of two copies of the real line, with
 but whose supremum in the second coordinate is not Borel measurable. Every section is bounded
 by one, so none of the suprema is infinite.
 
-Source: the counterexample question is posed as an exercise in Richard F. Bass, *Real Analysis
-for Graduate Students*, version 5.0, §11.4, Exercise 11.3, p. 97, https://bass.math.uconn.edu/.
-The hint on p. 433 uses a diagonal cut by a non-Borel set on the unit interval. Here the same
-construction is applied to a non-Lebesgue-measurable subset of the line. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §11.4,
+Exercise 11.3, p. 97, hint p. 433. -/
 theorem exists_bounded_measurable_nonmeasurable_section_supremum :
     ∃ F : ℝ × ℝ → ℝ, @Measurable _ _ ((borel ℝ).prod ⊤) _ F ∧ (∀ z, F z = 0 ∨ F z = 1) ∧
       ¬Measurable (fun x ↦ ⨆ y, F (x, y)) := by
