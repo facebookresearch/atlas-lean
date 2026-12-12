@@ -16,15 +16,15 @@ $$\frac{dN_k}{dt} = -N_k + 2\sum_{i \ge \lceil k/2\rceil} N_i\, p_{i,k}.$$
 
 A division of a cell with $i$ copies removes it and adds two daughters, each of which has $k$ copies with probability $p_{i,k}$; this gives the equation. The conditions constrain $N_k$ only at times $t \ge 0$.
 
-The consequences of the model have pages of their own: the population grows as $N(t) = N(0)e^{t}$ ([the population grows exponentially](total-count-eq.md)); the densities $\rho_k = N_k/N$ satisfy $d\rho_k/dt = -2\rho_k + 2\sum_{i \ge \lceil k/2\rceil}\rho_i\, p_{i,k}$ ([the densities](has-deriv-within-at-density.md)); the mean copy number $M_1 = \sum_k k\rho_k$ is conserved ([the mean copy number is conserved](moment-one-eq.md)); the second moment grows linearly, $dM_2/dt = M_1$ and $M_2(t) = M_2(0) + M_1(0)\,t$ ([`dM₂/dt = M₁`](has-deriv-within-at-moment-two.md) and [the second moment grows linearly](moment-two-eq.md)); the variance grows linearly, $\operatorname{Var}(t) = \operatorname{Var}(0) + M_1(0)\,t$ ([the copy-number variance grows linearly](copy-number-variance-eq.md)); and from one cell with one copy $M_1 \equiv 1$ and $M_2(t) = 1 + t$ ([from one cell with one copy](moment-of-single.md)).
+Its consequences have pages of their own: [the population grows exponentially](total-count-eq.md), [the densities](has-deriv-within-at-density.md), [the mean copy number is conserved](moment-one-eq.md), [`dM₂/dt = M₁`](has-deriv-within-at-moment-two.md), [the second moment grows linearly](moment-two-eq.md), [the copy-number variance grows linearly](copy-number-variance-eq.md) and [from one cell with one copy](moment-of-single.md).
 
 ## Expansion
 
-Each division removes one cell of type $i$ and adds two daughters, each with marginal law $\mathrm{Bin}(2i, 1/2)$; this gives the equation for $N_k$. Summing over $k$ gives $dN/dt = N$, and dividing by $N$ gives the density equation. Random segregation is the source of the linear-in-time variance; an equal split would keep every cell at its starting copy number.
+Summing the equation over $k$ gives $dN/dt = N$, and dividing by $N$ gives the density equation. Random segregation is the source of the linear-in-time variance; an equal split would keep every cell at its starting copy number.
 
 ## Remarks
 
-The source's claims beyond the statement above. On the moments: "It can be shown that all moments scale with $M_l(t) \approx t^{l-1}$" (Methods, "Moment dynamics for neutral ecDNA copies"). On a simplified description in which cells either carry ecDNA or do not: "The fraction of cells carrying ecDNA decreases with approximately $1/t$ if ecDNA is neutral." (Methods, "Deterministic two-population model without selection", where the fraction of cells carrying ecDNA is given as $f_+(t) = 2/(2+t)$.) The source is a refereed article.
+The source's claims beyond the statement above. With the moments $M^{(l)}(t) = \sum_i i^l \rho_i(t)$ of the copy-number densities $\rho_i = N_i/N$: "It can be shown that all moments scale with $M^{(l)}(t) \approx t^{l-1}$" (Methods, "Moment dynamics for neutral ecDNA copies"). On a simplified description in which cells either carry ecDNA or do not: "The fraction of cells carrying ecDNA decreases with approximately $1/t$ if ecDNA is neutral." (Methods, "Deterministic two-population model without selection", where the fraction of cells carrying ecDNA is given as $f_+(t) = 2/(2+t)$.) The source states both claims without proof.
 
 ## Sources
 
