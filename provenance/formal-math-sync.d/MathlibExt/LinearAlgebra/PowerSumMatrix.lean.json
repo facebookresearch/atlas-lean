@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/LinearAlgebra/PowerSumMatrix.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9bcdbb011261c4fc329b160fb37b8a364427dbe498bf2cee99b350bee7ebf4e3", "rationale": "Move the Girard–Waring trace formulas from WantedExt/LinearAlgebra/PowerSumMatrixWanted.lean, preserving the declaration name, statement and docstring, and prove them using Cayley–Hamilton and the binomial recurrence. Also: Prove the positive-power sum formula by applying the trace identity to normalized diagonal entries and reflecting the summation interval. Also: Expose the normalized two-term power expansion so the finite-sum and integral proofs use one binomial-coefficient identity."}
-  ]
-}

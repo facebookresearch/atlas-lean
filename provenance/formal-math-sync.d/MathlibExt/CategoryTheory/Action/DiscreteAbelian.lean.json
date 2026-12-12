@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/CategoryTheory/Action/DiscreteAbelian.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ebabbfc238c1806705bdcb6bc83036b1f53e6e815a6be6e1739f1a1b900411db", "rationale": "Atlas presents the original discrete continuous actions on supplied topological integer modules for monoids, with independent group and coefficient universes. Generic restriction APIs are placed in CategoryTheory.DiscreteAbelianAction; standard stabilizer and continuity facts are cited instead of wrapped. The integer-linear-map adaptation retains the pinned Mathlib ZModuleEquivalence attribution to Kim Morrison under Apache 2.0. Categorical morphism construction, the hom equivalence and isomorphism inverses use Mathlib equivariant additive homomorphisms directly; the unused EquivariantAddHom alias is omitted. All original carriers, actions, mathematical hypotheses and legal credits remain.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "a822df91addc2bde67694f1873185d2fb3ec7a1d21c12a845ce4a74cffa92ce1"}
-  ]
-}

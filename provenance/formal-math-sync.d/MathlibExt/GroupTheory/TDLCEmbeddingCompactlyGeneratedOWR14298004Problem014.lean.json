@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/GroupTheory/TDLCEmbeddingCompactlyGeneratedOWR14298004Problem014.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2b3e4942d16b08035f717bc5ff16e6a17b33b360c8d152338f0d91577a5b180b", "rationale": "Moved `sigmaCompactTDLCEmbedsInCompactlyGenerated` from WantedExt/GroupTheory/TDLCEmbeddingCompactlyGeneratedOWR14298004Problem014Wanted.lean when `sigmaCompactTDLCEmbedsInCompactlyGenerated_refuted` was proved, preserving their names, definitions and statements. Also: State the refutation docstring as the result proved, marking Caprace and Cornulier's simple-group theorem as stronger and not proved here."}
-  ]
-}

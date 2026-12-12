@@ -9,6 +9,8 @@ LICENSE file in the root directory of this source tree.
 /-
 # Finite-index subgroups of Aut(Fₙ) with positive b₁ [AMR-109-0273]
 
+UnsolvedMath record `AMR-109-0273`, dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
+
 Source: Farb, Problems on Mapping Class Groups and Related Topics,
 Question 2.5, PDF p. 330.
 

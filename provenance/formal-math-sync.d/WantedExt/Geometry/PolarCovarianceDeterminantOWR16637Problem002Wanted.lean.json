@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Geometry/PolarCovarianceDeterminantOWR16637Problem002Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c4b11dd6412eeb9eadd63eb76145b21220b9b005e446ccfe291858557c89db0f", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "a704eed6f6a7f4a19b3e4be2c6074390897a2e807fb73766566e5d9785fa704a"}
-  ]
-}

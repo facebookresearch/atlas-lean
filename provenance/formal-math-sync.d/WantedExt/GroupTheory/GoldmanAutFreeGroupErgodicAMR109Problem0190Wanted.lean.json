@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/GoldmanAutFreeGroupErgodicAMR109Problem0190Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "fda320b0abac5e774b62878e08c19397df2472fd463273b08b21d62ff2c0d2d9", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "61ba8b66437908a6f2740e852247705125d1e69dcfee8b2e399b56adad0fa645"}
-  ]
-}

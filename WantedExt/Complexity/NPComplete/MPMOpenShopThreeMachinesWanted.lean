@@ -85,9 +85,8 @@ public theorem_wanted mpmOpenShopThreeMachines_mem_NP :
 /-- **SAT reduces to MPM OPEN SHOP WITH THREE MACHINES (OMPM3||C_max).** The reduction is
 polynomial-time and preserves the decision on every bit string.
 
-For the underlying NP-hardness result: Garey and Johnson (1979), [SS14]; Gonzalez and Sahni (1976)
-(`O3||C_max`, the special case `μ_j = {M_j}`); Brucker (2007), Chapter 10 (model); Brucker and
-Knust's classification. -/
+For the underlying NP-hardness result: Gonzalez and Sahni (1976) (abstract; $O3||C_{\max}$, the
+special case $\mu_j = \{M_j\}$); Brucker and Knust's classification. -/
 public theorem_wanted satDec_polyManyOneRed_mpmOpenShopThreeMachines :
     Cslib.Complexity.PolyManyOneRed
       Cslib.CookLevin.satDec mpmOpenShopThreeMachinesDec

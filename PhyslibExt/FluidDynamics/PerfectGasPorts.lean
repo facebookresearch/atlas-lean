@@ -254,6 +254,15 @@ lemma stagnation_temperature_ratio {γ R T T0 cp a u M : ℝ} (hγ : 1 < γ) (hR
 
 /-! ## C. Stagnation pressure and density through the isentrope -/
 
+/-- The stagnation temperature is positive: for `γ > 1`, `R > 0`, `T > 0`,
+`cp = γ R / (γ - 1)` and the stagnation energy balance `cp T + u ^ 2 / 2 = cp T0`, `0 < T0`. -/
+private lemma stagnation_temperature_pos {γ R T T0 cp u : ℝ} (hγ : 1 < γ) (hR : 0 < R)
+    (hT : 0 < T) (hcp : cp = γ * R / (γ - 1)) (hen : cp * T + u ^ 2 / 2 = cp * T0) :
+    0 < T0 := by
+  have hcp_pos : 0 < cp := by rw [hcp]; exact div_pos (mul_pos (by linarith) hR) (by linarith)
+  have hcpT0 : 0 < cp * T0 := by rw [← hen]; positivity
+  exact pos_of_mul_pos_right hcpT0 hcp_pos.le
+
 /-- **Stagnation pressure.** Under the hypotheses of `stagnation_temperature_ratio`, with
 positive densities `ρ`, `ρ0`, the ideal-gas law `p = ρ R T` and `p0 = ρ0 R T0` at the static and
 the stagnation state, and the declared isentropic connection `p / ρ ^ γ = p0 / ρ0 ^ γ`, the
@@ -277,12 +286,7 @@ lemma stagnation_pressure_ratio {γ R T T0 cp a u M ρ ρ0 p p0 : ℝ} (hγ : 1 
   have hρ0_ne : ρ0 ≠ 0 := ne_of_gt hρ0
   have hTratio : T0 / T = 1 + (γ - 1) * M ^ 2 / 2 :=
     stagnation_temperature_ratio hγ hR hT hcp ha2 hM hen
-  have hcpT0 : 0 < cp * T0 := by
-    rw [← hen]
-    have h1 : 0 < cp * T := mul_pos hcp_pos hT
-    have h2 : 0 ≤ u ^ 2 / 2 := by positivity
-    linarith
-  have hT0pos : 0 < T0 := pos_of_mul_pos_right hcpT0 (le_of_lt hcp_pos)
+  have hT0pos : 0 < T0 := stagnation_temperature_pos hγ hR hT hcp hen
   have hp_pos : 0 < p := by rw [hp]; positivity
   have hp0_pos : 0 < p0 := by rw [hp0]; positivity
   have hcp_sub : cp - R = R / (γ - 1) := by
@@ -330,19 +334,12 @@ lemma stagnation_density_ratio {γ R T T0 cp a u M ρ ρ0 p p0 : ℝ} (hγ : 1 <
       ρ0 / ρ = (1 + (γ - 1) * M ^ 2 / 2) ^ (1 / (γ - 1)) := by
   have hγ1pos : 0 < γ - 1 := by linarith
   have hγ1 : γ - 1 ≠ 0 := ne_of_gt hγ1pos
-  have hγpos : 0 < γ := by linarith
-  have hcp_pos : 0 < cp := by rw [hcp]; exact div_pos (mul_pos hγpos hR) hγ1pos
   have hT_ne : T ≠ 0 := ne_of_gt hT
   have hTratio : T0 / T = 1 + (γ - 1) * M ^ 2 / 2 :=
     stagnation_temperature_ratio hγ hR hT hcp ha2 hM hen
   have hpress : p0 / p = (T0 / T) ^ (γ / (γ - 1)) :=
     (stagnation_pressure_ratio hγ hR hT hcp ha2 hM hen hρ hρ0 hp hp0 hs).1
-  have hcpT0 : 0 < cp * T0 := by
-    rw [← hen]
-    have h1 : 0 < cp * T := mul_pos hcp_pos hT
-    have h2 : 0 ≤ u ^ 2 / 2 := by positivity
-    linarith
-  have hT0pos : 0 < T0 := pos_of_mul_pos_right hcpT0 (le_of_lt hcp_pos)
+  have hT0pos : 0 < T0 := stagnation_temperature_pos hγ hR hT hcp hen
   have hT0_ne : T0 ≠ 0 := ne_of_gt hT0pos
   have hp_pos : 0 < p := by rw [hp]; positivity
   have hp_ne : p ≠ 0 := ne_of_gt hp_pos
@@ -467,13 +464,7 @@ lemma massFlux_eq_isentropicMassFlux {γ R T T0 cp a u M ρ ρ0 p p0 : ℝ} (hγ
   have hR0 : R ≠ 0 := ne_of_gt hR
   have hTne : T ≠ 0 := ne_of_gt hT
   have hane : a ≠ 0 := ne_of_gt ha
-  have hcp_pos : 0 < cp := by rw [hcp]; exact div_pos (mul_pos hγpos hR) hγ1pos
-  have hcpT0 : 0 < cp * T0 := by
-    rw [← hen]
-    have h1 : 0 < cp * T := mul_pos hcp_pos hT
-    have h2 : 0 ≤ u ^ 2 / 2 := by positivity
-    linarith
-  have hT0pos : 0 < T0 := pos_of_mul_pos_right hcpT0 (le_of_lt hcp_pos)
+  have hT0pos : 0 < T0 := stagnation_temperature_pos hγ hR hT hcp hen
   have hT0ne : T0 ≠ 0 := ne_of_gt hT0pos
   have hp_pos : 0 < p := by rw [hp]; positivity
   have hp0_pos : 0 < p0 := by rw [hp0]; positivity
@@ -799,9 +790,7 @@ lemma isentropic_density_derivative {γ R cp T0 ρ0 p0 a M x₀ ρ' u' : ℝ} {�
   have hTx := hT.self_of_nhds
   have hρx := hρ.self_of_nhds
   have henx := hen.self_of_nhds
-  have hT0pos : 0 < T0 := by
-    have h1 : 0 < cp * T0 := by rw [← henx]; positivity
-    exact pos_of_mul_pos_right h1 hcp_pos.le
+  have hT0pos : 0 < T0 := stagnation_temperature_pos hγ hR hTx hcp henx
   have hlog : ∀ᶠ x in 𝓝 x₀, Real.log (ρ x) =
       Real.log ρ0 - 1 / (γ - 1) * (Real.log T0 - Real.log (T x)) := by
     filter_upwards [hT, hρ, hp, hs, hen] with x hTx' hρx' hpx hsx henx'
@@ -924,12 +913,7 @@ lemma mach_eq_one_of_choked {γ R T T0 cp a u M ρ ρ0 p p0 A mdot : ℝ} (hγ :
   have hT : 0 < T :=
     pos_of_mul_pos_right (ha2 ▸ pow_pos ha 2) (mul_pos (by linarith) hR).le
   have hflux := massFlux_eq_isentropicMassFlux hγ hR hT hcp ha ha2 hM hen hρ hρ0 hp hp0 hs
-  have hγpos : 0 < γ := by linarith
-  have hγ1pos : 0 < γ - 1 := by linarith
-  have hcp_pos : 0 < cp := by rw [hcp]; exact div_pos (mul_pos hγpos hR) hγ1pos
-  have hT0pos : 0 < T0 := by
-    have h1 : 0 < cp * T0 := by rw [← hen]; positivity
-    exact pos_of_mul_pos_right h1 hcp_pos.le
+  have hT0pos : 0 < T0 := stagnation_temperature_pos hγ hR hT hcp hen
   have hp0pos : 0 < p0 := by rw [hp0]; positivity
   have hρu : ρ * u = isentropicMassFlux p0 T0 R γ 1 :=
     mul_right_cancel₀ hA.ne' (hmass.trans hchoke)
@@ -974,6 +958,24 @@ lemma isNormalShockJump_self {γ R ρ1 u1 p1 T1 : ℝ} (hp1 : p1 = ρ1 * R * T1)
   unfold IsNormalShockJump
   exact ⟨hp1, hp1, rfl, rfl, rfl⟩
 
+/-- Upstream facts shared by the normal-shock branches: for `γ > 1`, `R > 0`, `T1 > 0`, a sound
+speed `a1 ^ 2 = γ R T1` and the Mach number `M1 = |u1| / a1`, the sound speed is nonzero,
+`M1 ^ 2 γ R T1 = u1 ^ 2`, and the denominator `(γ - 1) M1 ^ 2 + 2` of the density ratio is
+positive. -/
+private lemma shock_upstream_mach_facts {γ R T1 a1 u1 M1 : ℝ} (hγ : 1 < γ) (hR : 0 < R)
+    (hT1 : 0 < T1) (ha1 : a1 ^ 2 = γ * R * T1) (hM1 : M1 = |u1| / a1) :
+    a1 ≠ 0 ∧ M1 ^ 2 * (γ * R * T1) = u1 ^ 2 ∧ 0 < (γ - 1) * M1 ^ 2 + 2 := by
+  have hγRT1pos : 0 < γ * R * T1 := mul_pos (mul_pos (by linarith) hR) hT1
+  have ha1ne : a1 ≠ 0 := by
+    have h : a1 ^ 2 ≠ 0 := by rw [ha1]; exact hγRT1pos.ne'
+    exact (pow_ne_zero_iff two_ne_zero).mp h
+  have hm' : M1 ^ 2 * (γ * R * T1) = u1 ^ 2 := by
+    rw [hM1, div_pow, sq_abs, ha1, div_mul_cancel₀ _ hγRT1pos.ne']
+  have hDpos : 0 < (γ - 1) * M1 ^ 2 + 2 := by
+    have h : 0 ≤ (γ - 1) * M1 ^ 2 := mul_nonneg (by linarith) (sq_nonneg M1)
+    linarith
+  exact ⟨ha1ne, hm', hDpos⟩
+
 /-- The distinct branch solves the jump conditions: for `γ > 1`, `R > 0`, an upstream perfect-gas
 state `p1 = ρ1 R T1` with `T1 > 0` and `u1 > 0`, sound speed `a1 ^ 2 = γ R T1` and Mach number
 `M1 = |u1| / a1`, the state with `ρ2 = ρ1 r`, `u2 = u1 / r`, `p2 = p1 P` and `T2 = T1 P / r`,
@@ -986,45 +988,20 @@ lemma isNormalShockJump_distinct {γ R ρ1 u1 p1 T1 a1 M1 : ℝ} (hγ : 1 < γ) 
     IsNormalShockJump γ R ρ1 u1 p1 T1 (ρ1 * shockDensityRatio γ (M1 ^ 2))
       (u1 / shockDensityRatio γ (M1 ^ 2)) (p1 * shockPressureRatio γ (M1 ^ 2))
       (T1 * shockTemperatureRatio γ (M1 ^ 2)) := by
-  have hγpos : 0 < γ := by linarith
   have hγ1pos : 0 < γ + 1 := by linarith
   have hγ1ne : γ + 1 ≠ 0 := ne_of_gt hγ1pos
-  have ha1sqpos : 0 < a1 ^ 2 := by
-    rw [ha1]
-    exact mul_pos (mul_pos hγpos hR) hT1
-  have ha1ne : a1 ≠ 0 := by
-    intro h
-    have hz : a1 ^ 2 = 0 := by simp [h]
-    rw [hz] at ha1sqpos
-    exact lt_irrefl 0 ha1sqpos
-  have hu1ne : u1 ≠ 0 := ne_of_gt hu1
-  have habspos : 0 < |u1| := abs_pos.mpr hu1ne
-  have habsne : |u1| ≠ 0 := ne_of_gt habspos
-  have hM1ne : M1 ≠ 0 := by
-    rw [hM1]
-    exact div_ne_zero habsne ha1ne
+  obtain ⟨ha1ne, hm', hDpos⟩ := shock_upstream_mach_facts hγ hR hT1 ha1 hM1
+  have hM1ne : M1 ≠ 0 := by rw [hM1]; positivity
   have hmpos : 0 < M1 ^ 2 := sq_pos_of_ne_zero hM1ne
   have hmne : M1 ^ 2 ≠ 0 := ne_of_gt hmpos
-  have hDpos : 0 < (γ - 1) * M1 ^ 2 + 2 := by
-    have h1 : 0 ≤ (γ - 1) * M1 ^ 2 := by
-      apply mul_nonneg
-      · linarith
-      · exact sq_nonneg M1
-    linarith
   have hDne : (γ - 1) * M1 ^ 2 + 2 ≠ 0 := ne_of_gt hDpos
   have hrpos : 0 < shockDensityRatio γ (M1 ^ 2) := by
     unfold shockDensityRatio
     exact div_pos (mul_pos hγ1pos hmpos) hDpos
   have hrne : shockDensityRatio γ (M1 ^ 2) ≠ 0 := ne_of_gt hrpos
-  have hγRT1pos : 0 < γ * R * T1 := mul_pos (mul_pos hγpos hR) hT1
-  have hγRT1ne : γ * R * T1 ≠ 0 := ne_of_gt hγRT1pos
   have hγsubpos : 0 < γ - 1 := by linarith
   have hγsubne : γ - 1 ≠ 0 := ne_of_gt hγsubpos
   have hNne : (γ + 1) * M1 ^ 2 ≠ 0 := mul_ne_zero hγ1ne hmne
-  have hm : M1 ^ 2 = u1 ^ 2 / (γ * R * T1) := by
-    rw [hM1, div_pow, sq_abs, ha1]
-  have hm' : M1 ^ 2 * (γ * R * T1) = u1 ^ 2 := by
-    rw [hm, div_mul_cancel₀ _ hγRT1ne]
   unfold IsNormalShockJump
   refine ⟨hp1, ?_, ?_, ?_, ?_⟩
   · unfold shockTemperatureRatio
@@ -1145,22 +1122,7 @@ lemma normalShock_classification {γ R ρ1 u1 p1 T1 ρ2 u2 p2 T2 a1 M1 : ℝ} (h
       have h1 : 0 ≤ (γ - 1) * u1 ^ 2 :=
         mul_nonneg (le_of_lt hγsubpos) (sq_nonneg u1)
       linarith
-    have ha1sqpos : 0 < a1 ^ 2 := by
-      rw [ha1]
-      exact mul_pos (mul_pos hγpos hR) hT1
-    have ha1ne : a1 ≠ 0 := by
-      intro h
-      have hz : a1 ^ 2 = 0 := by simp [h]
-      rw [hz] at ha1sqpos
-      exact lt_irrefl 0 ha1sqpos
-    have hm : M1 ^ 2 = u1 ^ 2 / (γ * R * T1) := by
-      rw [hM1, div_pow, sq_abs, ha1]
-    have hm' : M1 ^ 2 * (γ * R * T1) = u1 ^ 2 := by
-      rw [hm, div_mul_cancel₀ _ hγRT1ne]
-    have hDpos : 0 < (γ - 1) * M1 ^ 2 + 2 := by
-      have h1 : 0 ≤ (γ - 1) * M1 ^ 2 :=
-        mul_nonneg (le_of_lt hγsubpos) (sq_nonneg M1)
-      linarith
+    obtain ⟨-, hm', hDpos⟩ := shock_upstream_mach_facts hγ hR hT1 ha1 hM1
     have hDne : (γ - 1) * M1 ^ 2 + 2 ≠ 0 := ne_of_gt hDpos
     have hρ1ne : ρ1 ≠ 0 := ne_of_gt hρ1
     have hp1pos : 0 < p1 := by
@@ -1233,27 +1195,8 @@ lemma isNormalShockJump_distinct_pos_iff {γ R ρ1 u1 p1 T1 a1 M1 : ℝ} (hγ : 
   have hγ1pos : 0 < γ + 1 := by linarith
   have hγ1ne : γ + 1 ≠ 0 := ne_of_gt hγ1pos
   have hγne : γ ≠ 0 := ne_of_gt hγpos
-  have ha1sqpos : 0 < a1 ^ 2 := by
-    rw [ha1]
-    exact mul_pos (mul_pos hγpos hR) hT1
-  have ha1ne : a1 ≠ 0 := by
-    intro h
-    have hz : a1 ^ 2 = 0 := by simp [h]
-    rw [hz] at ha1sqpos
-    exact lt_irrefl 0 ha1sqpos
-  have hu1ne : u1 ≠ 0 := ne_of_gt hu1
-  have habspos : 0 < |u1| := abs_pos.mpr hu1ne
-  have habsne : |u1| ≠ 0 := ne_of_gt habspos
-  have hM1ne : M1 ≠ 0 := by
-    rw [hM1]
-    exact div_ne_zero habsne ha1ne
-  have hmpos : 0 < M1 ^ 2 := sq_pos_of_ne_zero hM1ne
-  have hDpos : 0 < (γ - 1) * M1 ^ 2 + 2 := by
-    have h1 : 0 ≤ (γ - 1) * M1 ^ 2 := by
-      apply mul_nonneg
-      · linarith
-      · exact sq_nonneg M1
-    linarith
+  obtain ⟨ha1ne, -, hDpos⟩ := shock_upstream_mach_facts hγ hR hT1 ha1 hM1
+  have hmpos : 0 < M1 ^ 2 := by rw [hM1]; positivity
   have hrpos : 0 < shockDensityRatio γ (M1 ^ 2) := by
     unfold shockDensityRatio
     exact div_pos (mul_pos hγ1pos hmpos) hDpos
@@ -1615,9 +1558,7 @@ lemma normalShock_stagnationPressure_ratio
     exact (stagnation_pressure_ratio hγ hR hT rfl ha rfl hen hρ hρ0 hp hp0 hs).1
   have h1 := hstag hρ1 hT1 hp1 hρ01 hp01 hen1 hs1
   have h2 := hstag hρ2 hT2 hp2 hρ02 hp02 hen2 hs2
-  have hT01 : 0 < T01 := by
-    have h : 0 < γ * R / (γ - 1) * T01 := by rw [← hen1]; positivity
-    exact pos_of_mul_pos_right h hcp.le
+  have hT01 : 0 < T01 := stagnation_temperature_pos hγ hR hT1 rfl hen1
   have hp1pos : 0 < p1 := by rw [hp1]; positivity
   have hp2pos : 0 < p2 := by rw [hp2]; positivity
   rw [specificEntropyChange_perfectGas hγ hR hρ1 hT1 hρ2 hT2 hp1 hp2]
@@ -1662,16 +1603,12 @@ lemma normalShock_totalPressure_selection
     (1 < M1 → p02 < p01) ∧
       (M1 < 1 → (γ - 1) / (2 * γ) < M1 ^ 2 ∧ M1 ^ 2 < 1 ∧ p01 < p02 ∧
         specificEntropyChange (R / (γ - 1)) R T1 (1 / ρ1) T2 (1 / ρ2) < 0) := by
-  have hγ1 : 0 < γ - 1 := sub_pos.mpr hγ
-  have hcp : 0 < γ * R / (γ - 1) := div_pos (mul_pos (by linarith) hR) hγ1
   obtain ⟨hthr, -, -⟩ := normalShock_entropyChange hγ hR hρ1 hT1 hρ2 hT2 ha1 hM1 hjump hnt
   obtain ⟨hpos, hneg⟩ :=
     normalShock_entropy_pos_iff hγ hR hρ1 hT1 hρ2 hT2 ha1 hM1 hM1pos hjump hnt
   obtain ⟨-, hratio⟩ := normalShock_stagnationPressure_ratio hγ hR hρ1 hT1 hρ2 hT2 hjump hen1
     hen2 hρ01 hρ02 hp01 hp02 hs1 hs2
-  have hT01 : 0 < T01 := by
-    have h : 0 < γ * R / (γ - 1) * T01 := by rw [← hen1]; positivity
-    exact pos_of_mul_pos_right h hcp.le
+  have hT01 : 0 < T01 := stagnation_temperature_pos hγ hR hT1 rfl hen1
   have hp01pos : 0 < p01 := by rw [hp01]; positivity
   refine ⟨fun h => ?_, fun h => ?_⟩
   · have hΔ := hpos.mpr h

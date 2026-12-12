@@ -25,8 +25,8 @@ open scoped ENNReal NNReal
 /-- Clone-size generator: endpoints absorb; each interior size jumps up and down at rate `r`. -/
 def cloneSizeRateMatrix (N : ℕ) (r : ℝ) : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ :=
   fun i j => if h : 0 < i.val ∧ i.val < N then
-    let up : Fin (N + 1) := ⟨i.val + 1, by omega⟩
-    let down : Fin (N + 1) := ⟨i.val - 1, by omega⟩
+    let up : Fin (N + 1) := ⟨i.val + 1, Nat.succ_lt_succ h.2⟩
+    let down : Fin (N + 1) := ⟨i.val - 1, Nat.lt_of_le_of_lt (Nat.sub_le _ _) i.isLt⟩
     (if j = up then r else 0) + (if j = down then r else 0) -
       (if j = i then 2 * r else 0)
   else 0
@@ -96,7 +96,7 @@ public theorem_wanted neutral_clonal_drift (N : ℕ) (hN : 2 ≤ N) (r : ℝ) (h
     (∫⁻ ω, absorptionTime N r k₀ ω
       ∂cond (cloneLaw N r hr) (fixationEvent N r k₀)) =
       ENNReal.ofReal (((N : ℝ) ^ 2 - (k₀.val : ℝ) ^ 2) / (6 * r)) ∧
-    (let one : Fin (N + 1) := ⟨1, by omega⟩
+    (let one : Fin (N + 1) := ⟨1, Nat.succ_lt_succ (Nat.zero_lt_of_lt hN)⟩
      (∫⁻ ω, absorptionTime N r one ω
        ∂cond (cloneLaw N r hr) (fixationEvent N r one)) =
        ENNReal.ofReal (((N : ℝ) ^ 2 - 1) / (6 * r)))

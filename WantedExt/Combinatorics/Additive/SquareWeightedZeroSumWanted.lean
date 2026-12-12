@@ -86,8 +86,8 @@ public theorem zeroSingleton_hasWeightedZeroSum (n : ℕ) (hn : 2 ≤ n) :
     intro h
     have h' : ((1 : ℕ) : ZMod n) = 0 := by simpa only [Nat.cast_one] using h
     have hd : n ∣ 1 := (ZMod.natCast_eq_zero_iff 1 n).mp h'
-    have hle : n ≤ 1 := Nat.le_of_dvd (by omega) hd
-    omega
+    exact absurd (Nat.le_of_dvd Nat.one_pos hd)
+      (Nat.not_le.mpr (Nat.lt_of_lt_of_le Nat.one_lt_two hn))
   · simp
 
 

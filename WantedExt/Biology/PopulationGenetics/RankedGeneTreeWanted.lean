@@ -11,6 +11,8 @@ module
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.PopulationGenetics.RankedGeneTreeCost
 public import Domains.Biology.PopulationGenetics.RankedGeneTreeRankedProbabilityRoot
+public import Domains.Biology.PopulationGenetics.RankedGeneTreeBoundaryMassPosIff
+public import Domains.Biology.PopulationGenetics.RankedGeneTreeIntervalMassEqSpectral
 
 /-!
 # Computing ranked tree probabilities in polynomial time
@@ -39,13 +41,6 @@ open Finset
 
 variable {n : ℕ}
 
-/-- For $n\ge2$ leaves and $0\le r\le n-2$ finite epochs,
-$B_r(\ell)>0$ if and only if $g_r\le\ell\le n$. Here $B_r$ is the ordered-prefix boundary
-mass and $g_r$ the LCA cutoff for that history on the dated tree with strictly ordered ages. -/
-theorem_wanted boundaryMass_pos_iff (S : DatedTree n) (G : RankedHistory n) (hn : 2 ≤ n)
-    {r ℓ : ℕ} (hr : r ≤ n - 2) :
-    0 < boundaryMass S G r ℓ ↔ ℓ ∈ Icc (minimumLineages S G r) n
-
 /-- For a finite epoch $0\le e<n-2$ with populations $P$ and
 duration $t$, suppose $g_{e+1}\le\ell\le n$. Theorem 2 gives the conditioning identity
 for the ordered boundary masses:
@@ -67,18 +62,6 @@ theorem_wanted totalRate_strictAnti (S : DatedTree n) (G : RankedHistory n)
     (e : Fin (n - 2)) (q m : ℕ) (h : q + m < n) (hf : fits (epoch S e).1 G (q + m)) :
     StrictAnti fun j : Fin (m + 1) => totalRate (epoch S e).1 G (q + j.val)
 
-/-- Let $e<n-2$ be a finite epoch with populations $P$ and
-duration $t=a_{e+1}-a_e$. Assume $q+m<n$ and every lineage block after $q+m$ prescribed
-mergers lies in some member of $P$. With $r_j=\operatorname{totalRate}(P,G,q+j)$, Theorem 3
-identifies the ordered waiting-time integral, including final survival, with the spectral sum:
-
-$$I_P(q,m,t)=\sum_{j=0}^m \frac{\exp(-r_jt)}{\prod_{0\le k\le m,\ k\ne j}(r_k-r_j)}.$$
-
-The feasible rates are distinct; $m=0$ gives ordinary survival, with denominator one. -/
-theorem_wanted intervalMass_eq_spectral (S : DatedTree n) (G : RankedHistory n)
-    (e : Fin (n - 2)) (q m : ℕ) (h : q + m < n) (hf : fits (epoch S e).1 G (q + m)) :
-    intervalMass (epoch S e).1 G q m (epoch S e).2 = spectral (epoch S e).1 G q m (epoch S e).2
-
 /-- For a dated tree and prescribed history on the same $n\ge2$
 leaves, the sum of the final spectral-table entries divided by their root history counts equals
 $P(G\mid S)$, independently defined by the ordered waiting-time integrals. -/
@@ -98,7 +81,8 @@ the branchwise multispecies-coalescent probability of $U$ is
 $\sum_{G:H(G)=U}P(G\mid S)$, summing ranked path probabilities over histories that forget to
 exactly $U$ (Remark 6). An unrealized family has an empty sum. -/
 theorem_wanted unranked_eq_sum (S : DatedTree n) (hn : 2 ≤ n) (U : Finset (Finset (Fin n))) :
-    geneTreeProb (S.toSpeciesTree (by omega)) (· = U) = ∑ G ∈ rankings n U, rankedProbability S G
+    geneTreeProb (S.toSpeciesTree (Nat.lt_of_lt_of_le Nat.zero_lt_two hn)) (· = U) =
+      ∑ G ∈ rankings n U, rankedProbability S G
 
 /-- For `n ≥ 2` and `H = topology G`, the pair-merger histories whose clade set is `H`
 correspond bijectively to the linear extensions of its nonsingleton clades under inclusion.
@@ -120,14 +104,15 @@ theorem_wanted balanced_rankings_superpolynomial (A d : ℕ) : ∃ k₀, ∀ k �
       ((topology G).filter fun B => a ∈ B ∧ 1 < B.card).card = k) →
     A * (2 ^ k) ^ d < (rankings (2 ^ k) (topology G)).card
 
-/-- Output-sensitive version of the polynomial-rankings consequence. Given one ordering as
-a presentation of the unranked topology, a single program computes its unranked probability
-in `O(R n^5)` operations, including enumeration, where `R` is the actual number of rankings.
-No bound polynomial in `n` alone is asserted for unrestricted unranked trees. -/
+/-- Output-sensitive version of the polynomial-rankings consequence. For a dated tree on $n \ge 2$
+leaves, given one ordering as a presentation of the unranked topology, a single program computes
+its unranked probability in $O(R n^5)$ operations, including enumeration, where $R$ is the actual
+number of rankings. No bound polynomial in $n$ alone is asserted for unrestricted unranked trees. -/
 theorem_wanted unranked_unit_cost : ∃ (code : List RealExpRAM.Instruction) (C : ℕ),
     ∀ (n : ℕ) (hn : 2 ≤ n) (S : DatedTree n) (G : RankedHistory n), ∃ mem,
       RealExpRAM.run code (C * (rankings n (topology G)).card * n ^ 5) 0 (Cost.input S G) =
         some mem ∧
-      mem 0 = geneTreeProb (S.toSpeciesTree (by omega)) (· = topology G)
+      mem 0 = geneTreeProb (S.toSpeciesTree (Nat.lt_of_lt_of_le Nat.zero_lt_two hn))
+        (· = topology G)
 
 end Domains.Biology.PopulationGenetics.RankedGeneTree

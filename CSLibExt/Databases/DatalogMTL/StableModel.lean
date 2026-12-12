@@ -163,15 +163,17 @@ structure Rule where
 def Rule.Forward (r : Rule) : Prop :=
   r.head.FutureOnly ∧ (∀ a ∈ r.pos, a.PastOnly) ∧ (∀ a ∈ r.neg, a.PastOnly)
 
-/-- One half of the HT rule test at a time $t$: if every positive body atom holds in $I$ at $t$ and
-no default-negated body atom holds in $T$ at $t$, then the head holds in $I$ at $t$. Even in the
-here half ($I = H$), default negation reads $T$. -/
+/-- One half of the HT rule test at a time $t$, for interpretations $I$ and $T$: if every positive
+body atom holds in $I$ at $t$ and no default-negated body atom holds in $T$ at $t$, then the head
+holds in $I$ at $t$. Even in the here half, where $I$ is the here interpretation $H$, default
+negation reads $T$. -/
 def Rule.FiresCorrectly (r : Rule) (I T : Interpretation) (t : ℚ) : Prop :=
   (∀ a ∈ r.pos, a.Holds I t) → (∀ a ∈ r.neg, ¬ a.Holds T t) → r.head.toMetric.Holds I t
 
-/-- Here-and-there models of a finite program and bounded dataset. At every rational time $t$,
-every atom true in $H(t)$ is also true in $T(t)$. Facts hold in `H`; rules are checked in both
-worlds at every time. Repeated facts and rules have no semantic effect. -/
+/-- Here-and-there models of a finite program and bounded dataset, with here interpretation $H$ and
+there interpretation $T$. At every rational time $t$, every atom true in $H(t)$ is also true in
+$T(t)$. Facts hold in $H$; rules are checked in both worlds at every time. Repeated facts and rules
+have no semantic effect. -/
 def HTModel (P : List Rule) (D : List Fact) (H T : Interpretation) : Prop :=
   H ≤ T ∧ (∀ f ∈ D, ∀ t ∈ f.span.toInterval, f.atom ∈ H t) ∧
     ∀ r ∈ P, ∀ t, r.FiresCorrectly H T t ∧ r.FiresCorrectly T T t
