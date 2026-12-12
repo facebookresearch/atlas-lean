@@ -28,4 +28,4 @@ None beyond the definitions on this page.
 
 ## Sources
 
-- T. Sarver, "Anticipating regret: why fewer options may be better", *Econometrica* 76(2) (2008), 263–305, <https://doi.org/10.1111/j.1468-0262.2008.00834.x>, Appendix A (p. 290) defines $H^*$ and states that it is a dense linear subspace and a vector lattice. It cites the Supplemental material to Dekel, Lipman, Rustichini and Sarver (2007), Lemma 10, and Dekel, Lipman and Rustichini (2001), Lemma 11.
+- T. Sarver, "Anticipating regret: why fewer options may be better", *Econometrica* 76(2) (2008), 263–305, <https://doi.org/10.1111/j.1468-0262.2008.00834.x>, Appendix A (p. 290) defines $H^*$ and states that it is a dense linear subspace and a vector lattice. It cites the Supplemental material to Dekel, Lipman, Rustichini and Sarver (2007), Lemma 10, and Dekel, Lipman and Rustichini (2001), Lemma 11. (not read; unverified)

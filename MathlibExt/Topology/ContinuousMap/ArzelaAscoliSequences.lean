@@ -30,9 +30,10 @@ version 6.3, 2026, §11.6, https://www.jirka.org/ra/). Mathlib states the Arzel�
 for sets of bounded continuous functions (`BoundedContinuousFunction.arzela_ascoli`); the
 textbook forms here are about sequences of functions and their subsequences.
 
-Lebl works with complex-valued functions on a compact metric space. The functions here take
-values in a proper normed additive group `E` (closed balls are compact, as in `ℂ`, `ℝ` or `ℝⁿ`),
-and the domain is a compact pseudometric space.
+For the Arzelà–Ascoli subsequence theorem, Lebl takes complex-valued functions on a compact
+metric space. Here that theorem allows a compact pseudometric domain and a proper normed
+additive group as target. The countable-domain and interval results below have their own
+domain hypotheses.
 
 ## Main results
 
@@ -45,7 +46,7 @@ and the domain is a compact pseudometric space.
 * `arzela_ascoli_seq`: the Arzelà–Ascoli theorem for sequences (Lebl, Theorem 11.6.9).
 * `isCompact_of_isClosed_of_isBounded_of_uniformEquicontinuous`: a closed, bounded, uniformly
   equicontinuous set of continuous functions is compact (Lebl, Corollary 11.6.10).
-* `exists_subseq_tendstoUniformlyOn_of_hasDerivWithinAt`: functions on `[a, b]` with uniformly
+* `exists_subseq_tendstoUniformlyOn_of_hasDerivWithinAt`: functions on $[a,b]$ with uniformly
   bounded derivatives that are bounded at one point have a uniformly convergent subsequence
   (Lebl, Corollary 11.6.11).
 -/
