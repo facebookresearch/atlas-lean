@@ -13,9 +13,9 @@ $A \to \operatorname{Spec} K$.
 ## Informally uses
 
 - [Bost's lower bound for a principally polarized abelian variety](bost-lower-bound-principally-polarized.md),
-  the principally polarized case, which Gaudron and Rémond apply to $A^4 \times (A^\vee)^4$: "Dans
-  le cas général on applique la minoration à la variété $A^4 \times (\hat A)^4$ qui est
-  principalement polarisée de hauteur $8h(A)$ et de dimension $8 \dim A$ (astuce de Zarhin)" (proof
+  the principally polarized case, which Gaudron and Rémond apply in the general case to
+  $A^4 \times (A^\vee)^4$, a principally polarized abelian variety of height $8h(A)$ and of
+  dimension $8 \dim A$ by Zarhin's trick (proof
   of Corollaire 8.4, p. 37 of arXiv:1105.1230v1)
 - [Zarhin's trick](../zarhin-trick.md), for the principal polarization of $A^4 \times (A^\vee)^4$
   in that passage
