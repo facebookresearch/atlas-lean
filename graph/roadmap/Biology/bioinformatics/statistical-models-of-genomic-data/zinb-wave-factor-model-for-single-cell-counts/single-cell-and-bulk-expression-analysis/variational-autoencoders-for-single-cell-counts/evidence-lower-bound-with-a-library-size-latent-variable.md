@@ -1,10 +1,10 @@
 # Evidence lower bound with a library-size latent variable
 
-Consider a latent-variable model for a count vector $x \in \mathbb{N}^G$ with observed batch label $s$, latent state $z \in \mathbb{R}^d$ and positive library-size factor $\ell$, with independent priors $p(z) = \mathcal{N}(0, I_d)$ and $p(\ell \mid s) = \mathrm{LogNormal}(\ell_\mu(s), \ell_\sigma^2(s))$, and a likelihood $p(x \mid z, \ell, s)$ (in scVI, the product over genes of the [zero-inflated negative binomial laws](zero-inflated-negative-binomial-likelihood-of-the-scvi-generative-model.md)). Take a mean-field variational family
+Consider a latent-variable model for a count vector $x \in \mathbb{N}^G$ with observed batch label $s$, latent state $z \in \mathbb{R}^d$ and positive library-size factor $\ell$, with independent priors $p(z) = \mathcal{N}(0, I_d)$ and $p(\ell \mid s) = \mathrm{LogNormal}(\ell_\mu(s), \ell_\sigma^2(s))$, $\ell_\sigma^2(s) > 0$, and a likelihood $p(x \mid z, \ell, s)$ (in scVI, the product over genes of the [zero-inflated negative binomial laws](../../cond-distrib-counts-ae-eq.md)). Take a mean-field variational family
 
 $$q(z, \ell \mid x, s) = q(z \mid x, s)\, q(\ell \mid x, s), \quad q(z \mid x, s) = \mathcal{N}\big(m(x, s), \mathrm{diag}\, v(x, s)\big), \quad q(\ell \mid x, s) = \mathrm{LogNormal}\big(a(x, s), b(x, s)\big),$$
 
-whose parameters are outputs of encoder networks. Then
+whose parameters are outputs of encoder networks, with $v_j(x, s) > 0$ for every $j$ and $b(x, s) > 0$. Assume that the evidence $p(x \mid s)$ is positive. Then
 
 $$\log p(x \mid s) \;\ge\; \mathbb{E}_{q}\big[\log p(x \mid z, \ell, s)\big] - D_{\mathrm{KL}}\big(q(z \mid x, s) \,\|\, p(z)\big) - D_{\mathrm{KL}}\big(q(\ell \mid x, s) \,\|\, p(\ell \mid s)\big),$$
 
@@ -14,11 +14,11 @@ $$D_{\mathrm{KL}}\big(\mathcal{N}(m, \mathrm{diag}\, v) \,\|\, \mathcal{N}(0, I_
 
 $$D_{\mathrm{KL}}\big(\mathrm{LogNormal}(a, b) \,\|\, \mathrm{LogNormal}(\ell_\mu, \ell_\sigma^2)\big) = \log\frac{\ell_\sigma}{\sqrt{b}} + \frac{b + (a - \ell_\mu)^2}{2 \ell_\sigma^2} - \frac12.$$
 
-Summed over cells, the bound is maximized jointly over decoder and encoder parameters by stochastic gradients on minibatches, with the expectation estimated through the reparameterization $z = m + \sqrt{v} \odot \varepsilon$, $\log \ell = a + \sqrt{b}\, \eta$, $\varepsilon \sim \mathcal{N}(0, I_d)$, $\eta \sim \mathcal{N}(0, 1)$.
+Summed over cells, the bound is the objective that stochastic gradient steps on minibatches seek to maximize, jointly in the decoder and encoder parameters; they need not attain its maximum. The expectation is estimated through the reparameterization $z = m + \sqrt{v} \odot \varepsilon$, $\log \ell = a + \sqrt{b}\, \eta$ with independent draws $\varepsilon \sim \mathcal{N}(0, I_d)$ and $\eta \sim \mathcal{N}(0, 1)$, which are also independent from cell to cell.
 
 ## Depends on
 
-- [Zero-inflated negative binomial likelihood of the scVI generative model](zero-inflated-negative-binomial-likelihood-of-the-scvi-generative-model.md)
+- [The scVI count vector given the latent state is independent zero-inflated negative binomial](../../cond-distrib-counts-ae-eq.md)
 
 ## Proof depends on
 
