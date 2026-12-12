@@ -268,7 +268,10 @@ private theorem toRat?_pack_decoded (f : Float.Model) (s : Sign) (m : Nat) (e : 
     subst e
     exact toRat?_pack_subnormal s m hm (by omega)
 
-private theorem decreaseExponent_signed_value (s : Sign) (m : Nat) (e target : Int)
+/-- **Exact signed exponent alignment.** If `target ≤ e`, the mantissa returned by
+`decreaseExponent m e target`, with sign `s` and exponent `target`, represents the same
+rational value as `m` with sign `s` and exponent `e`. -/
+theorem decreaseExponent_signed_value (s : Sign) (m : Nat) (e target : Int)
     (ht : target ≤ e) :
     (s.apply (decreaseExponent m e target).1 : Rat) * 2 ^ target =
       (s.apply m : Rat) * 2 ^ e := by
@@ -286,7 +289,10 @@ private theorem abs_sign_value (s : Sign) (m : Nat) (e : Int) :
   cases s <;>
     simp [Sign.apply, abs_mul, abs_of_pos (zpow_pos (by decide : (0 : Rat) < 2) e)]
 
-private theorem mul_signed_value (s₁ s₂ : Sign) (m₁ m₂ : Nat) (e₁ e₂ : Int) :
+/-- **Exact signed mantissa multiplication.** The product of two rational values given by
+signed mantissas and binary exponents is the value given by the product sign,
+the product mantissa and the sum of the exponents. -/
+theorem mul_signed_value (s₁ s₂ : Sign) (m₁ m₂ : Nat) (e₁ e₂ : Int) :
     ((s₁ * s₂).apply (m₁ * m₂ : Nat) : Rat) * 2 ^ (e₁ + e₂) =
       ((s₁.apply m₁ : Rat) * 2 ^ e₁) * ((s₂.apply m₂ : Rat) * 2 ^ e₂) := by
   cases s₁ <;> cases s₂ <;>

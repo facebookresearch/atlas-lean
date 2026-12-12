@@ -19,10 +19,9 @@ shown to be NP-complete" by Peeters).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Data.Finset.Card
+public import CSLibExt.Complexity.NPComplete.MaximumEdgeBicliqueDefs
 
 @[expose] public section
 
@@ -45,41 +44,22 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance: the side sizes `p = |V₁|` and `q = |V₂|`, the edges `(a, b)` with `a < p` and
-`b < q`, and the bound `K`. -/
-abbrev MaximumEdgeBicliqueInstance := ℕ × ℕ × List (ℕ × ℕ) × ℕ
+/-- **MAXIMUM EDGE BICLIQUE belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem_wanted maximumEdgeBiclique_mem_NP :
+    maximumEdgeBicliqueDec ∈ Cslib.Complexity.NP
 
-/-- Well-formedness of an instance: the edges are distinct pairs `(a, b)` with `a < p` and
-`b < q`, and `K` is positive. -/
-def WellFormed (i : MaximumEdgeBicliqueInstance) : Prop :=
-  i.2.2.1.Nodup ∧ (∀ e ∈ i.2.2.1, e.1 < i.1 ∧ e.2 < i.2.1) ∧ 0 < i.2.2.2
+/-- **SAT reduces to MAXIMUM EDGE BICLIQUE.** The reduction is polynomial-time and preserves the
+decision on every bit string.
 
-/-- Some `A ⊆ V₁` and `B ⊆ V₂` with every pair of `A × B` an edge have `|A| · |B| ≥ K`. -/
-def MaximumEdgeBicliqueFeasible (i : MaximumEdgeBicliqueInstance) : Prop :=
-  ∃ (A : Finset (Fin i.1)) (B : Finset (Fin i.2.1)),
-    (∀ a ∈ A, ∀ b ∈ B, ((a : ℕ), (b : ℕ)) ∈ i.2.2.1) ∧ i.2.2.2 ≤ A.card * B.card
-
-open Classical in
-/-- MAXIMUM EDGE BICLIQUE as a decision problem over bitstrings. -/
-noncomputable def maximumEdgeBicliqueDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := MaximumEdgeBicliqueInstance) x with
-  | some i => decide (WellFormed i ∧ MaximumEdgeBicliqueFeasible i)
-  | none => false
-
-/-- **MAXIMUM EDGE BICLIQUE is NP-complete.** Source: Peeters (2003). -/
-public theorem_wanted maximumEdgeBiclique_npComplete :
-    maximumEdgeBicliqueDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L maximumEdgeBicliqueDec
+For the underlying NP-hardness result: Peeters (2003). -/
+public theorem_wanted satDec_polyManyOneRed_maximumEdgeBiclique :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec maximumEdgeBicliqueDec
 
 end MetaMathlibExt.Complexity.NPComplete.MaximumEdgeBiclique

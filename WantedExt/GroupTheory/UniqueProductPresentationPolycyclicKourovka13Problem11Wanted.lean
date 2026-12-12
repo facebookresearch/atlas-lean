@@ -18,7 +18,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib.GroupTheory.OrderOfElement
-public import WantedExt.GroupTheory.GroupClassesShared
+public import MathlibExt.GroupTheory.GroupClassesShared
 
 @[expose] public section
 
@@ -27,7 +27,8 @@ namespace MathlibExt.GroupTheory.UniqueProductPresentationPolycyclicKourovka13Pr
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 13.11 (V. V.
-Bludov). UnsolvedMath record UM-00700929 (`KOU-13.11`), dataset ulamai/UnsolvedMath v1.8.0.
+Bludov). UnsolvedMath record UM-00700929 (`KOU-13.11`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Polycyclic means a finite subnormal series with cyclic factors and almost polycyclic means a
 polycyclic subgroup of finite index, as in the resolving paper (`IsPolycyclic` and
