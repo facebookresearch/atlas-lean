@@ -236,6 +236,21 @@ theorem Study.concaveOn_logLikelihood {V J : Type*} [Fintype J] [DecidableEq J] 
     ConcaveOn ℝ Set.univ (d.logLikelihood r gwas T A S) :=
   (Cslib.MachineLearning.LogisticRegression.convexOn_risk _ _).neg
 
+/-- For TSS and proxy-count categories `t,c`, finite annotation indices and a set `hits` of
+positive included annotations, the log odds of the fitted mean `μ = sigmoid (β · row)` equal
+the intercept plus the two category effects and the sum of the effects of `hits`.
+
+Sources: Iotchkova et al. (2019), Methods, “Quantifying enrichment and statistical significance”,
+the single- and multiple-annotation model equations, doi:10.1038/s41588-018-0322-6. -/
+theorem logit_fitted_mean {J : Type*} [Fintype J] [DecidableEq J] (t : Fin 5) (c : Fin 15)
+    (hits : Finset J) (β : Column J → ℝ) :
+    let μ := Real.sigmoid (β ⬝ᵥ row t c hits)
+    Real.log (μ / (1 - μ)) = β (.inl ()) + β (.inr (.inl t)) + β (.inr (.inr (.inl c))) +
+      ∑ j ∈ hits, β (.inr (.inr (.inr j))) := by
+  dsimp only
+  rw [← Real.sigmoid_neg, Real.sigmoid_div_sigmoid_neg, Real.log_exp]
+  simp [row, dotProduct_add, dotProduct_sum, dotProduct_single]
+
 /-- At fixed TSS and proxy-count bins, compare the predicted odds for overlap with the sole
 included annotation `j` to those for non-overlap. Their ratio is `exp βⱼ`, regardless of the
 intercept and categorical effects. A coefficient of zero is neutral, not depletion.
@@ -251,13 +266,20 @@ theorem conditional_odds_ratio {J : Type*} [Fintype J] [DecidableEq J] (t : Fin 
   congr 1
   simp [row, dotProduct_add, dotProduct_single]
 
-/-- For a real annotation coefficient `b` at fixed covariates, `exp b` is above one exactly for
-positive `b`, equals one exactly at the null, and is below one exactly for negative `b`.
+/-- At fixed TSS and proxy-count categories and with a sole included annotation `j`, the
+conditional odds ratio of overlap versus non-overlap is above, equal to, or below one exactly
+when `βⱼ` is positive, zero, or negative, respectively.
 
 Sources: Iotchkova et al. (2019), Methods, “Quantifying enrichment and statistical significance”,
 doi:10.1038/s41588-018-0322-6; sign equivalences derived from strict monotonicity. -/
-theorem enrichment_sign (b : ℝ) :
-    (1 < Real.exp b ↔ 0 < b) ∧ (Real.exp b = 1 ↔ b = 0) ∧ (Real.exp b < 1 ↔ b < 0) := by
+theorem enrichment_sign {J : Type*} [Fintype J] [DecidableEq J] (t : Fin 5) (c : Fin 15)
+    (j : J) (β : Column J → ℝ) :
+    let μ := fun s : Finset J => Real.sigmoid (β ⬝ᵥ row t c s)
+    let ratio := (μ {j} / (1 - μ {j})) / (μ ∅ / (1 - μ ∅))
+    let b := β (.inr (.inr (.inr j)))
+    (1 < ratio ↔ 0 < b) ∧ (ratio = 1 ↔ b = 0) ∧ (ratio < 1 ↔ b < 0) := by
+  dsimp only
+  rw [conditional_odds_ratio t c j β]
   simp
 
 /-- In the nested models `S` and `insert j S`, the one-coefficient analysis-of-deviance p-value
