@@ -26,7 +26,7 @@ which depends only on $l$. Using $1 - z C_0(z)^2 = \sqrt{1 - 4z}\,C_0(z)$, this 
 
 ## Depends on
 
-- [Genus-filtered topological RNA structures: generating functions and arc statistics](genus-filtered-topological-rna-structures-generating-functions-and-arc-statistics.md)
+None.
 
 ## Expansion
 
