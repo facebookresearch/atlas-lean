@@ -31,6 +31,11 @@ every dimension are stated as well.
 - [Strong maximum principle for planar harmonic functions](eq-on-of-is-max-on-complex.md)
 - [Harnack's inequality for harmonic functions](harnack-inequality.md)
 
+## Radial profiles on spherical shells
+
+- [Radial harmonic profile between two isothermal spheres](radial-harmonic-function-on-a-concentric-annulus.md)
+- [Gaussian barrier on the annulus between radii one-half and one](normalized-gaussian-barrier-on-an-annulus.md)
+
 ## Related topics
 
 - [Subharmonic functions](../subharmonic-functions/README.md): subharmonicity through the
