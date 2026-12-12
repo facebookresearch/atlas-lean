@@ -10,6 +10,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Algebra.Homology.Hochschild.NonUnital.Basic
+public import MathlibExt.Algebra.Homology.Hochschild.OuterWord
 public import MathlibExt.AlgebraicTopology.SemiSimplicialObject.TruncatedAlternatingFaceMapComplex
 public import MathlibExt.LinearAlgebra.TensorPower.Cyclic
 public import Mathlib.Algebra.Homology.AlternatingConst
@@ -66,65 +67,6 @@ open scoped TensorProduct Simplicial
 
 universe u v w
 universe x
-
-namespace ModuleCat.Algebra.Hochschild
-
-/-- For a type B with a multiplication and a tuple a : Fin(n+1) → B,
-prepend m ∈ B and merge the first pair. The resulting tuple is
-cons(m a_0, dropFirst(a)), with the ordered product m a_0. -/
-theorem mulAdjacent_cons_zero {B : Type w} [Mul B] (n : ℕ) (m : B)
-    (a : Fin (n + 1) → B) :
-    hochschildMulAdjacent (0 : Fin (n + 1)) (Fin.cons m a) =
-      Fin.cons (m * a 0) (hochschildDropFirst a) := by
-  funext j
-  cases j using Fin.cases <;>
-    simp [hochschildMulAdjacent, hochschildDropFirst, Fin.succ_succAbove_succ]
-
-/-- For a type B with multiplication, m ∈ B and a : Fin(n+1) → B,
-merging the pair at position i+1 after prepending m equals
-cons(m, merge_i(a)), for i ∈ Fin n. -/
-theorem mulAdjacent_cons_succ {B : Type w} [Mul B] {n : ℕ} (i : Fin n) (m : B)
-    (a : Fin (n + 1) → B) :
-    hochschildMulAdjacent i.succ (Fin.cons m a) = Fin.cons m (hochschildMulAdjacent i a) := by
-  funext j
-  cases j using Fin.cases with
-  | zero =>
-    have h : (0 : Fin (n + 1)) ≠ i.succ := by
-      intro hh
-      have hv := congrArg (fun j : Fin (n + 1) => j.val) hh
-      change (0 : ℕ) = i.val + 1 at hv
-      omega
-    unfold hochschildMulAdjacent
-    rw [Fin.cons_zero, ite_eq_right h, Fin.succ_succAbove_zero, Fin.cons_zero]
-  | succ j =>
-    rw [Fin.cons_succ]
-    unfold hochschildMulAdjacent
-    by_cases h : j = i
-    · subst j
-      rw [ite_eq_left rfl, ite_eq_left rfl]
-      change a i.castSucc * a i.succ = a i.castSucc * a i.succ
-      rfl
-    · have h' : j.succ ≠ i.succ := by
-        intro hji
-        exact h ((Fin.succ_injective _) hji)
-      rw [ite_eq_right h', ite_eq_right h, Fin.succ_succAbove_succ, Fin.cons_succ]
-
-/-- For any type B, appending b to a : Fin n → B and then rotating
-the last position to the first gives cons(b,a). The index action
-is the inverse of finRotate(n+1). -/
-theorem rotate_snoc {B : Type w} (n : ℕ) (a : Fin n → B) (b : B) :
-    (fun i : Fin (n + 1) => (Fin.snoc (α := fun _ : Fin (n + 1) => B) a b)
-      ((finRotate (n + 1)).symm i)) =
-      Fin.cons (α := fun _ : Fin (n + 1) => B) b a := by
-  funext i
-  let t : Fin (n + 1) → B := Fin.cons (α := fun _ : Fin (n + 1) => B) b a
-  have h : (Fin.snoc (α := fun _ : Fin (n + 1) => B) a b)
-      ((finRotate (n + 1)).symm i) =
-      t (finRotate (n + 1) ((finRotate (n + 1)).symm i)) :=
-    congrFun (Fin.snoc_eq_cons_rotate (α := B) a b) ((finRotate (n + 1)).symm i)
-  exact h.trans (congrArg t ((finRotate (n + 1)).apply_symm_apply i))
-
-end ModuleCat.Algebra.Hochschild
 
 namespace ModuleCat.Algebra.Hochschild.NonUnital
 
@@ -719,8 +661,8 @@ Splitting off the last face gives
 b_{n+1} = b′_{n+1} + (−1)^{n+1} δ_{n+1}. -/
 theorem bComplex_d_eq_bPrime_add_last (n : ℕ) :
     (bComplex k A).d (n + 1) n =
-      let d' : chainLevel k A A (n + 1) ⟶ chainLevel k A A n := (bPrimeComplex k A).d (n + 1) n
-      d' + (-1 : ℤ) ^ (n + 1) • regularFace k A n (Fin.last (n + 1)) := by
+      (bPrimeComplex k A).d (n + 1) n +
+        (-1 : ℤ) ^ (n + 1) • regularFace k A n (Fin.last (n + 1)) := by
   let d : chainLevel k A A (n + 1) ⟶ chainLevel k A A n := (bComplex k A).d (n + 1) n
   let d' : chainLevel k A A (n + 1) ⟶ chainLevel k A A n := (bPrimeComplex k A).d (n + 1) n
   have hd : d = ∑ i : Fin (n + 2), (-1 : ℤ) ^ i.val • regularFace k A n i := bComplex_d k A n
@@ -737,8 +679,8 @@ The cyclic translate of the full boundary is
 b_{n+1} t_{n+1} = t_n b′_{n+1} + (−1)^{n+1} δ_{n+1}. -/
 theorem cyclicMap_comp_bComplex_d (n : ℕ) :
     cyclicMap k A (n + 1) ≫ (bComplex k A).d (n + 1) n =
-      let d' : chainLevel k A A (n + 1) ⟶ chainLevel k A A n := (bPrimeComplex k A).d (n + 1) n
-      d' ≫ cyclicMap k A n + (-1 : ℤ) ^ (n + 1) • regularFace k A n (Fin.last (n + 1)) := by
+      (bPrimeComplex k A).d (n + 1) n ≫ cyclicMap k A n +
+        (-1 : ℤ) ^ (n + 1) • regularFace k A n (Fin.last (n + 1)) := by
   let d : chainLevel k A A (n + 1) ⟶ chainLevel k A A n := (bComplex k A).d (n + 1) n
   let d' : chainLevel k A A (n + 1) ⟶ chainLevel k A A n := (bPrimeComplex k A).d (n + 1) n
   have hd : d = ∑ i : Fin (n + 2), (-1 : ℤ) ^ i.val • regularFace k A n i := bComplex_d k A n
