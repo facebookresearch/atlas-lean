@@ -17,17 +17,17 @@ namespace MathlibExt.Probability
 open Polynomial
 open scoped Polynomial
 
-/-- **Negative real roots recognize a head-count law and determine all bit odds.**
-Each independent bit with positive finite odds $a$ contributes the factor $(1+aX)/(1+a)$
-to the count generating polynomial. A real polynomial has such a representation exactly
-when its value at one is one and its real roots, counted with multiplicity, exhaust its
-degree and are strictly negative. The multiset of odds is unique: a root $z$ contributes
-$-1/z$ with its multiplicity. The empty family gives the constant polynomial one.
+/-- **Root criterion for a product of normalised linear factors.** For each positive real
+number $a$, put $L_a(X)=(1+a)^{-1}(1+aX)$. A real polynomial $P$ is a product of these
+factors, indexed by a finite multiset $A$ of positive real parameters, if and only if
+$P(1)=1$, its real roots counted with multiplicity number $\deg P$, and every such root is
+strictly negative. For every such representation, $A$ is the multiset obtained by replacing
+each occurrence of a root $z$ by $-1/z$. The empty product is $1$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 8.31(a), p. 239, organizes bit strings by their count. The
-real-root characterization and unique unordered coordinate odds for heterogeneous independent
-bits are proved here. -/
+polynomial factorization criterion and the formula recovering the multiset of parameters
+are proved here. -/
 theorem poisson_binomial_odds_roots (P : ℝ[X]) :
     let lin := fun a : ℝ => C ((1+a)⁻¹)*(1+C a*X)
     let ok := fun A : Multiset ℝ => (∀ a∈A,0<a) ∧ (A.map lin).prod=P
