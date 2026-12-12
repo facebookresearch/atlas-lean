@@ -10,6 +10,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Data.Fintype.Pi
+public import Mathlib.InformationTheory.Hamming
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 
 @[expose] public section
@@ -118,46 +119,57 @@ public theorem_wanted pottsModel_mutationEffects {L q : ℕ} [NeZero q]
 
 /-! ### Mean-field inference of Potts couplings from a reweighted alignment -/
 
-/-- The number of mismatches between sequences `m` and `m'` of an alignment `a` with `M` rows of
-length `L` over `q` symbols. -/
-def mismatches {M L q : ℕ} (a : Fin M → Fin L → Fin q) (m m' : Fin M) : ℕ :=
-  (Finset.univ.filter fun i => a m i ≠ a m' i).card
-
 /-- The weight of sequence `m` in the identity-threshold reweighting of the alignment `a`: the
 inverse of the number of sequences, `m` included, that agree with `m` at a fraction at least `ϑ`
-of the `L` positions, `w_m = (1 + ∑_{m' ≠ m} θ((1 - ϑ) L - d_{mm'}))⁻¹`, with the Heaviside step
-`θ` equal to `1` at zero. The weights `ϑ ∈ (0, 1)` are those of the model; the definition is
-total.
+of the `L` positions, `w_m = (1 + ∑_{m' ≠ m} θ((1 - ϑ) L - d_{mm'}))⁻¹`, where `d_{mm'}` is the
+Hamming distance, the number of mismatches. The step function `θ` is taken to be `1` at zero, so
+that identity exactly `ϑ` counts; this convention is chosen here. The threshold `ϑ` is in `(0, 1)`
+in the model, and the definition is total.
 
 Source: M. Figliuzzi, H. Jacquier, A. Schug, O. Tenaillon and M. Weigt, "Coevolutionary landscape
 inference and the context-dependence of mutations in beta-lactamase TEM-1", Molecular Biology and
 Evolution 33 (2016), 268–280, Materials and Methods, "Details of Statistical Inference",
 https://doi.org/10.1093/molbev/msv211, Eq. (12), which prints the step function on `d_{mm'} - ϑ L`
-directly; the identity threshold form used here, counting the sequences with identity at least
-`ϑ`, is that of F. Morcos, A. Pagnini, B. Lunt, A. Bertolino, D. S. Marks, C. Sander, R. Zecchina,
-J. N. Onuchic, T. Hwa and M. Weigt, "Direct-coupling analysis of residue coevolution captures
-native contacts across many protein families", Proceedings of the National Academy of Sciences 108
-(2011), E1293–E1301, Methods and Eqs. (1)–(10); arXiv:1110.5223v1, Eq. (2) (identity above 80%),
-and of the description of Eq. (12) in Figliuzzi et al. -/
+directly, with `θ` unspecified at zero and `d_{mm'}` the Manhattan distance (number of
+mismatches); the identity-threshold form used here is that of F. Morcos et al., "Direct-coupling
+analysis of residue coevolution captures native contacts across many protein families",
+Proceedings of the National Academy of Sciences 108 (2011), E1293–E1301, Methods, Eq. (2), where
+the weight is the inverse of the number of sequences with more than 80% sequence identity, the
+sequence itself counted. -/
 noncomputable def sequenceWeight {M L q : ℕ} (ϑ : ℝ) (a : Fin M → Fin L → Fin q)
     (m : Fin M) : ℝ :=
   open Classical in
   (1 + ((Finset.univ.filter fun m' =>
-    m' ≠ m ∧ (mismatches a m m' : ℝ) ≤ (1 - ϑ) * L).card : ℝ))⁻¹
+    m' ≠ m ∧ (hammingDist (a m) (a m') : ℝ) ≤ (1 - ϑ) * L).card : ℝ))⁻¹
 
-/-- The effective number of sequences `M_eff = ∑_m w_m` of the reweighted alignment. -/
+/-- The effective number of sequences `M_eff = ∑_m w_m` of the reweighted alignment.
+
+Source: M. Figliuzzi, H. Jacquier, A. Schug, O. Tenaillon and M. Weigt, "Coevolutionary landscape
+inference and the context-dependence of mutations in beta-lactamase TEM-1", Molecular Biology and
+Evolution 33 (2016), 268–280, Materials and Methods, "Details of Statistical Inference",
+https://doi.org/10.1093/molbev/msv211, Eqs. (12)–(14), `M_eff = ∑_{m=1}^M w_m`. -/
 noncomputable def effectiveSequences {M L q : ℕ} (ϑ : ℝ) (a : Fin M → Fin L → Fin q) : ℝ :=
   ∑ m, sequenceWeight ϑ a m
 
 /-- The reweighted single-site frequency with pseudocount weight `l`: `f_i^l(x) = l / q + (1 - l)
-/ M_eff ∑_m w_m δ(a^m_i, x)`. -/
+/ M_eff ∑_m w_m δ(a^m_i, x)`.
+
+Source: M. Figliuzzi, H. Jacquier, A. Schug, O. Tenaillon and M. Weigt, "Coevolutionary landscape
+inference and the context-dependence of mutations in beta-lactamase TEM-1", Molecular Biology and
+Evolution 33 (2016), 268–280, Materials and Methods, "Details of Statistical Inference",
+https://doi.org/10.1093/molbev/msv211, Eq. (14). -/
 noncomputable def siteFrequency {M L q : ℕ} (ϑ l : ℝ) (a : Fin M → Fin L → Fin q)
     (i : Fin L) (x : Fin q) : ℝ :=
   l / q + (1 - l) / effectiveSequences ϑ a *
     ∑ m, sequenceWeight ϑ a m * (if a m i = x then 1 else 0)
 
 /-- The reweighted pair frequency with pseudocount weight `l`: `f_ij^l(x, y) = l / q² + (1 - l) /
-M_eff ∑_m w_m δ(a^m_i, x) δ(a^m_j, y)`, for all sites `i`, `j`, equal ones included. -/
+M_eff ∑_m w_m δ(a^m_i, x) δ(a^m_j, y)`, for all sites `i`, `j`, equal ones included.
+
+Source: M. Figliuzzi, H. Jacquier, A. Schug, O. Tenaillon and M. Weigt, "Coevolutionary landscape
+inference and the context-dependence of mutations in beta-lactamase TEM-1", Molecular Biology and
+Evolution 33 (2016), 268–280, Materials and Methods, "Details of Statistical Inference",
+https://doi.org/10.1093/molbev/msv211, Eq. (13). -/
 noncomputable def pairFrequency {M L q : ℕ} (ϑ l : ℝ) (a : Fin M → Fin L → Fin q)
     (i j : Fin L) (x y : Fin q) : ℝ :=
   l / (q : ℝ) ^ 2 + (1 - l) / effectiveSequences ϑ a *
@@ -166,7 +178,7 @@ noncomputable def pairFrequency {M L q : ℕ} (ϑ l : ℝ) (a : Fin M → Fin L 
 /-- The connected correlation matrix `C_ij(x, y) = f_ij^l(x, y) - f_i^l(x) f_j^l(y)`, indexed by
 the pairs (site, symbol) of the non-gap symbols, those different from `gap`; the matrix has `(q -
 1) L` rows and columns and includes the diagonal blocks `i = j`. The pseudocount weight `l` is a
-number in `[0, 1)` in the model, and `C` is singular for `l = 0`.
+number in `[0, 1)` in the model.
 
 Source: M. Figliuzzi, H. Jacquier, A. Schug, O. Tenaillon and M. Weigt, "Coevolutionary landscape
 inference and the context-dependence of mutations in beta-lactamase TEM-1", Molecular Biology and
@@ -185,7 +197,8 @@ noncomputable def connectedCorrelation {M L q : ℕ} (gap : Fin q) (ϑ l : ℝ)
 
 /-- The mean-field couplings `φ_ij(x, y) = -[C⁻¹]_ij(x, y)` of distinct sites `i ≠ j`, with `C`
 the connected correlation matrix of the alignment at pseudocount weight `l`; couplings that
-involve the gap symbol are zero. The matrix inverse is the zero matrix when `C` is singular.
+involve the gap symbol are zero, and so is the coupling of a site with itself, `i = j`. The matrix
+inverse is the zero matrix when `C` is singular.
 
 Source: F. Morcos, A. Pagnini, B. Lunt, A. Bertolino, D. S. Marks, C. Sander, R. Zecchina, J. N.
 Onuchic, T. Hwa and M. Weigt, "Direct-coupling analysis of residue coevolution captures native
@@ -207,7 +220,9 @@ noncomputable def meanFieldCoupling {M L q : ℕ} (gap : Fin q) (ϑ l : ℝ)
 
 /-- The mean-field fields `φ_i(x) = log (f_i^{Λ₁}(x) / f_i^{Λ₁}(gap)) - ∑_{j ≠ i} ∑_y φ_ij(x, y)
 f_j^{Λ₁}(y)`, with the single-site frequencies at pseudocount weight `l₁` and the couplings
-`meanFieldCoupling` at pseudocount weight `l₂`; the field of the gap symbol is zero.
+`meanFieldCoupling` at pseudocount weight `l₂`; the field of the gap symbol is zero. The logarithm
+and the division are the totalized real ones, which matters when a frequency vanishes, as it can
+for `l₁ = 0`.
 
 Source: M. Figliuzzi, H. Jacquier, A. Schug, O. Tenaillon and M. Weigt, "Coevolutionary landscape
 inference and the context-dependence of mutations in beta-lactamase TEM-1", Molecular Biology and
