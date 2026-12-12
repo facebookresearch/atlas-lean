@@ -21077,6 +21077,7 @@
   "MathlibExt/NumberTheory/ArithmeticFunction/SquareTriangularAdditiveUniqueness": {"to": "NumberTheory/arithmetic-functions/multiplicative-functions", "title": "Additive uniqueness of multiplicative functions"},
   "MathlibExt/NumberTheory/ArithmeticFunction/SquareTriangularAdditiveUniquenessPair": {"to": "NumberTheory/arithmetic-functions/multiplicative-functions", "title": "Additive uniqueness of multiplicative functions"},
   "MathlibExt/NumberTheory/ArithmeticFunction/SquarefulTwoPowOmega": {"to": "NumberTheory/arithmetic-functions/special-integer-classes", "title": "Mean value of 2^ω(n) over squareful numbers"},
+  "MathlibExt/NumberTheory/ArithmeticFunction/SquareTriangularOddPowers": {"to": "NumberTheory/arithmetic-functions/multiplicative-functions", "title": "Additive uniqueness of multiplicative functions"},
   "MathlibExt/NumberTheory/ArithmeticFunction/SquareTriangularSmallSquares": {"to": "NumberTheory/arithmetic-functions/multiplicative-functions", "title": "Additive uniqueness of multiplicative functions"},
   "MathlibExt/NumberTheory/ArithmeticFunction/TothPairwiseNonCoprimeTuples": {"to": "NumberTheory/arithmetic-functions/multiplicative-functions", "title": "Tuples coprime along the edges of a graph"},
   "MathlibExt/NumberTheory/ArithmeticFunction/TothPairwiseNonCoprimeTuplesCoprimalityDensityEqVertexCoverProduct": {"to": "NumberTheory/arithmetic-functions/multiplicative-functions", "title": "Tuples coprime along the edges of a graph"},
