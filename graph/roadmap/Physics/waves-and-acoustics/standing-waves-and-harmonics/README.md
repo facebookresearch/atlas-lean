@@ -14,3 +14,4 @@ Normal modes of bounded waves and the harmonic content of periodic and nonlinear
 - [Sine-series representation of a fixed-end string displacement](fixed-end-string-sine-series.md)
 - [Odd harmonics of a string plucked at its midpoint](odd-harmonics-of-a-midpoint-pluck.md)
 - [Reflection of a triangular pulse on a fixed unit string](reflected-triangular-pulse-on-a-unit-string.md)
+- [Weighted coefficient criterion for a classical string wave](weighted-coefficient-criterion-for-a-classical-string-wave.md)
