@@ -1,24 +1,26 @@
 # Leave-one-out BLUP from a single model fit
 
-Consider the linear mixed model $y = X\beta + Zb + \epsilon$ for a phenotype $y$ measured on $N$
-individuals, with covariates $X$, a standardized $N \times M$ genotype matrix $Z$, random effects
-$b \sim \mathcal{N}(0, (\sigma_g^2/M) I_M)$ and noise
-$\epsilon \sim \mathcal{N}(0, \sigma_\epsilon^2 I_N)$, so that $y \sim \mathcal{N}(X\beta, V)$
-with $V = \sigma_g^2 K + \sigma_\epsilon^2 I_N$ and $K = ZZ^{\mathsf T}/M$. Let
-$\hat\sigma_g^2, \hat\sigma_\epsilon^2$ be REML estimates, $\tilde y = y - X\hat\beta$ the
-residuals after covariates, and
+For $N = n + 1$ individuals, let $M$ hold fixed variance components $\sigma_g^2 \ge 0$ and
+$\sigma_\epsilon^2 > 0$ with a positive semidefinite relatedness matrix $K$, and write
+$V = \sigma_g^2 K + \sigma_\epsilon^2 I$ for the marginal covariance. Let $\hat\beta$ be the
+generalized least-squares estimate, $\tilde y = y - X\hat\beta$ the covariate residuals, and
+$H = \sigma_g^2 K V^{-1}$.
 
-$$y_{\mathrm{BLUP}} = \hat\sigma_g^2 K \hat V^{-1} \tilde y = H \tilde y,
-\qquad H = \hat\sigma_g^2 K \hat V^{-1},$$
+The in-sample genetic BLUP is $y_{\mathrm{BLUP}} = H\tilde y$. The left-out prediction of
+individual $k$ is $\sigma_g^2 \sum_{j \ne k} K_{kj} [(V_{-k})^{-1} \tilde y_{-k}]_j$, where
+$V_{-k}$ is $V$ without row and column $k$ and $\tilde y_{-k}$ is $\tilde y$ without entry $k$.
+For every $k$ and every $y$, $1 - H_{kk} > 0$ and
 
-the in-sample best linear unbiased prediction. Then the leave-one-out cross-validated prediction
-for individual $k$, obtained by recomputing the BLUP from the other $N-1$ individuals with $\hat\beta$,
-$\hat\sigma_g^2$ and $\hat\sigma_\epsilon^2$ held at their full-data values, equals
+$$y_{k,\,\mathrm{cvBLUP}} = \frac{y_{k,\,\mathrm{BLUP}} - H_{kk}\,\tilde y_k}{1 - H_{kk}}.$$
 
-$$y_{k,\,\mathrm{cvBLUP}} = \frac{y_{k,\,\mathrm{BLUP}} - H_{kk}\,\tilde y_k}{1 - H_{kk}},$$
+In the source's Gaussian linear mixed model with REML estimates, $y = X\beta + Zb + \epsilon$
+with Gaussian SNP effects $b$ and noise $\epsilon$, $K = ZZ^{\mathsf T}/M$ for a standardized
+genotype matrix $Z$, this is the cross-validated BLUP from a single model fit.
 
-so the whole collection of out-of-sample predictions follows from one fit, in time linear in $N$
-once $H$ is available.
+## Remarks
+
+The source's claims beyond the statement above. GBAT (Methods, the sentence introducing
+Eq. (2)): "The cvBLUPs can therefore be calculated in linear time as:"
 
 ## Expansion
 
@@ -49,3 +51,7 @@ Proof prerequisites:
   "GBAT: a gene-based association test for robust detection of trans-gene regulation",
   Genome Biology 21 (2020) 211, Methods, Eq. (2),
   <https://doi.org/10.1186/s13059-020-02120-1> (PMC7444084).
+- J. Mefford, D. Park, Z. Zheng, A. Ko, M. Ala-Korpela, M. Laakso, P. Pajukanta, J. Yang,
+  J. Witte, N. Zaitlen, "Efficient Estimation and Applications of Cross-Validated Genetic
+  Predictions to Polygenic Risk Scores and Linear Mixed Models", J. Comput. Biol. 27(4)
+  (2020) 599–612, Methods, Eq. (7), <https://doi.org/10.1089/cmb.2019.0325>.

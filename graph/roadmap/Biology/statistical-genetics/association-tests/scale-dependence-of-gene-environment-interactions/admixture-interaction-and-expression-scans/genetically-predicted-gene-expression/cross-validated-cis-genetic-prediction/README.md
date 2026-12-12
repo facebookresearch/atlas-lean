@@ -6,5 +6,4 @@ trans-regulation.
 
 - [Hat Matrix](hat-matrix.md)
 - [Deleted BLUP](deleted-blup.md)
-- [Correct BLUPs](correct-blups.md)
 - [Leave-one-out BLUP from a single model fit](leave-one-out-blup-from-a-single-model-fit.md)
