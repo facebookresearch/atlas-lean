@@ -145,9 +145,9 @@ private theorem complex_apply [Fintype V] [DecidableEq V] (w : V → ℝ) (y : V
   simp [complexMatrix, mulVec_apply_eq_sum, Fintype.sum_prod_type_right, ite_mul, signedRates,
     mul_comm]
 
-/-- A complex-balanced realization on `Y` at `x` exists exactly when the column blocks and
-flux-conservation rows have a common nonnegative solution. The algebraic equivalence holds
-at every `x`, in particular at a prescribed positive steady state.
+/-- At a prescribed positive concentration x, a complex-balanced realization on `Y` exists
+exactly when the column blocks and flux-conservation rows have a common nonnegative solution.
+The underlying algebraic equivalence holds for every real concentration vector `x`.
 
 Sources: Szederkényi–Hangos, Definition 2.1 and §§3.1–3.2, equations (25), (28) and (32). -/
 theorem exists_complexBalanced_iff [Fintype S] [Fintype V] [DecidableEq V]
