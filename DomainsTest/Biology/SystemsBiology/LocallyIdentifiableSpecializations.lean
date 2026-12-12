@@ -31,5 +31,15 @@ example : (X (true, 0) - X (false, 0) : MvPolynomial (Bool × ℕ) ℚ) ∉
   have e := congrArg (eval (fun b : Bool => if b then (1 : ℚ) else 0)) h
   simp [outputJet] at e
 
+-- The second equation is first order in maximum output order but degree one in the
+-- order-zero leader of the second block. Its first derivative is not itself reduced.
+example : IsMonicLinearBlockLeader (relation ℚ (true,0)) (true,0) ∧
+    ¬ReducedAtLinearLeader (relation ℚ (true,1)) (true,0) := by
+  refine ⟨block_characteristic_presentation.2.2.1, ?_⟩
+  intro hr
+  have hm : (true, 1) ∈ (relation ℚ (true,1)).vars := by
+    simp [relation, vars_sub_of_disjoint]
+  exact Nat.not_lt_zero _ (hr _ hm rfl)
+
 example (i : ℕ) : relation ℚ (true, i) ∈ Ideal.span (Set.range (relation ℚ)) :=
   Ideal.subset_span ⟨(true, i), rfl⟩

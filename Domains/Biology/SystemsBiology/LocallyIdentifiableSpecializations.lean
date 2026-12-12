@@ -9,6 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.FieldTheory.Differential.AlgebraicGenerators
+public import Mathlib.Algebra.CharP.Algebra
+public import Mathlib.Algebra.MvPolynomial.Derivation
 public import Mathlib.RingTheory.AlgebraicIndependent.Transcendental
 import Mathlib.Algebra.MvPolynomial.Equiv
 import Mathlib.Order.Prod.Lex.Basic
@@ -109,6 +111,83 @@ theorem no_reduced_relation {R : Type*} [CommRing R] (p : MvPolynomial (Bool × 
       all_goals simp [f, g, outputJet]
   exact he.symm.trans (show g (aeval (outputJet R) p) = 0 by rw [hp, map_zero])
 
+/-- For the two output-jet blocks ordered lexicographically (first by output, then by derivative
+order), `l` is a monic linear leader of `p` over `ℚ` if it occurs, dominates all occurring jets,
+and the univariate polynomial in `X l` has degree one and leading coefficient one. In this
+univariate view all other jets are kept as independent coefficient indeterminates.
+
+Sources: differential rankings, leaders and initials in Ovchinnikov, Pogudin and Thompson,
+*Parameter identifiability and input-output equations*, arXiv:2007.14787, §5.1. -/
+def IsMonicLinearBlockLeader (p : MvPolynomial (Bool × ℕ) ℚ) (l : Bool × ℕ) : Prop :=
+  l ∈ p.vars ∧ (∀ i ∈ p.vars, toLex i ≤ toLex l) ∧
+    let q := aeval (fun i : Bool × ℕ => if i = l then Polynomial.X else
+      Polynomial.C (X i : MvPolynomial (Bool × ℕ) ℚ)) p
+    q.natDegree = 1 ∧ q.leadingCoeff = 1
+
+/-- A two-output jet polynomial over `ℚ` is reduced relative to a degree-one leader `l` when
+it contains neither that leader nor a higher derivative of the same output. Occurrences of
+the other output impose no condition.
+
+Sources: reduction with respect to a differential polynomial, specialized to a linear leader,
+in Ovchinnikov, Pogudin and Thompson, arXiv:2007.14787, Definition 5.3. -/
+def ReducedAtLinearLeader (p : MvPolynomial (Bool × ℕ) ℚ) (l : Bool × ℕ) : Prop :=
+  ∀ i ∈ p.vars, i.1 = l.1 → i.2 < l.2
+
+/-- **Block-ranking characteristic presentation of the example.** Over `ℚ`, `y₁''` and
+`y₂-y₁'` belong to the prime IO kernel. Their respective greatest jets in the elimination
+ranking are `y₁''` and `y₂`, each of degree one with initial one. They are mutually reduced,
+and no nonzero element of the kernel is reduced relative to both leaders: this is the
+characteristic-set criterion for an autoreduced subset. Both polynomials are monic linear in
+their leaders, so neither has a nonconstant factor in the nonleaders. Their maximum output
+orders, as distinct from their leader orders, are respectively two and one.
+
+Sources: characteristic sets and presentations in Ovchinnikov, Pogudin and Thompson,
+arXiv:2007.14787, Definitions 5.3–5.4; the presentation for this example is derived here. -/
+theorem block_characteristic_presentation :
+    let p := relation ℚ (false, 0)
+    let q := relation ℚ (true, 0)
+    let J := RingHom.ker (aeval (outputJet ℚ)).toRingHom
+    (p.vars.sup Prod.snd = 2 ∧ q.vars.sup Prod.snd = 1) ∧
+      IsMonicLinearBlockLeader p (false, 2) ∧ IsMonicLinearBlockLeader q (true, 0) ∧
+      ReducedAtLinearLeader p (true, 0) ∧ ReducedAtLinearLeader q (false, 2) ∧
+      J.IsPrime ∧ p ∈ J ∧ q ∈ J ∧
+      ∀ r ∈ J, ReducedAtLinearLeader r (false, 2) → ReducedAtLinearLeader r (true, 0) → r = 0 := by
+  dsimp only
+  refine ⟨?_, ?_, ?_, ?_, ?_, RingHom.ker_isPrime _, ?_, ?_, ?_⟩
+  · simp [relation, vars_sub_of_disjoint]
+  · simp [IsMonicLinearBlockLeader, relation]
+  · simp [IsMonicLinearBlockLeader, relation, vars_sub_of_disjoint, Prod.Lex.toLex_le_toLex,
+      Polynomial.natDegree_X_sub_C]
+  · simp [ReducedAtLinearLeader, relation]
+  · simp [ReducedAtLinearLeader, relation, vars_sub_of_disjoint]
+  · rw [ker_outputJet]
+    exact Ideal.subset_span ⟨(false, 0), rfl⟩
+  · rw [ker_outputJet]
+    exact Ideal.subset_span ⟨(true, 0), rfl⟩
+  · intro r hr h₀ h₁
+    apply (no_reduced_relation r ?_).mp hr
+    rintro ⟨b, n⟩ hi
+    cases b with
+    | false => exact ⟨rfl, h₀ _ hi rfl⟩
+    | true => exact (Nat.not_lt_zero _ (h₁ _ hi rfl)).elim
+
+/-- The formal total derivative on output jets over `ℚ` replaces each generator `yᵢ⁽ʲ⁾` by
+`yᵢ⁽ʲ⁺¹⁾` and kills the coefficients. For either IO equation of the example its `j`-fold
+iterate is precisely the `j`-th member of the family generating `ker_outputJet`.
+
+Sources: differential polynomial ring and elimination ideal in Ovchinnikov, Pillay, Pogudin
+and Scanlon, arXiv:2308.16273v3, §II.A.2 and Definition 1; these iterates are derived here. -/
+theorem iterate_relation (b : Bool) (j : ℕ) :
+    let δ : Derivation ℚ (MvPolynomial (Bool × ℕ) ℚ) (MvPolynomial (Bool × ℕ) ℚ) :=
+      mkDerivation ℚ fun i : Bool × ℕ => X (i.1, i.2 + 1)
+    δ^[j] (relation ℚ (b, 0)) = relation ℚ (b, j) := by
+  intro δ
+  induction j with
+  | zero => rfl
+  | succ n ih =>
+    rw [Function.iterate_succ_apply', ih]
+    cases b <;> simp [δ, relation]
+
 /-- In any differential ring, if `Dx = s` and `Ds = 0`, the iterated derivatives of outputs
 `x,s` agree at every order with `outputJet` evaluated at the state coordinates `x,s`.
 
@@ -152,7 +231,7 @@ theorem orderSum_counterexample {L : Type*} [Field L] [CharZero L] {b c : L}
       (relation ℚ (false, 0)).vars.sup Prod.snd + (relation ℚ (true, 0)).vars.sup Prod.snd = 3 ∧
       ¬HasHiddenState b c x s h := by
   refine ⟨ker_outputJet ℚ, ?_, ?_⟩
-  · simp [relation, vars_sub_of_disjoint]
+  · rw [block_characteristic_presentation.1.1, block_characteristic_presentation.1.2]
   · rintro ⟨w, hw, D⟩
     let B := IntermediateField.adjoin ℚ ({b} : Set L)
     let t : B := ⟨b, IntermediateField.subset_adjoin _ _ (Set.mem_singleton b)⟩
