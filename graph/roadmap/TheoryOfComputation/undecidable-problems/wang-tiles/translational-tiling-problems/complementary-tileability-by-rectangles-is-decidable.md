@@ -19,7 +19,7 @@ None.
 
 ## Expansion
 
-For nonempty $\Gamma$, choose a finite rectangle $A$ with $\Gamma$ in its interior. There are only finitely many placements of the input rectangles that meet $A$. Exhaustively test whether some finite nonoverlapping collection of them avoids $\Gamma$ and covers $A$; equivalently, find a finite $B\supseteq A$ and a tiling of $B\setminus\Gamma$. Any tiling of the whole complement restricts to such a local cover, so failure proves nontileability. From a successful minimal local cover, repeat the rectangles meeting each side of $A$ to tile the four outward half-strips; the four remaining quadrants are tiled periodically by rectangles. This extends the local cover to all of $\mathbb Z^2\setminus\Gamma$.
+For nonempty $\Gamma$, choose a finite rectangle $A$ with $\Gamma$ in its interior. There are only finitely many placements of the input rectangles that meet $A$. Exhaustively test whether some finite nonoverlapping collection of them avoids $\Gamma$ and covers every cell of $A\setminus\Gamma$; equivalently, find a finite $B\supseteq A$ and a tiling of $B\setminus\Gamma$. Any tiling of the whole complement restricts to such a local cover, so failure proves nontileability. From a successful minimal local cover, repeat the rectangles meeting each side of $A$ to tile the four outward half-strips; the four remaining quadrants are tiled periodically by rectangles. This extends the local cover to all of $\mathbb Z^2\setminus\Gamma$.
 
 ## Sources
 

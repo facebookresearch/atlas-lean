@@ -21,14 +21,22 @@ The input class includes $\Gamma=\varnothing$, when the region to tile is the wh
 
 ## Proof depends on
 
-- [The halting problem is undecidable by multi-stack machines](../../../computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halting.md)
 - [Wang tiles computably emulate Turing machines](wang-tiles-emulate-turing-machines.md)
-- [Finite and cofinite tileability models are equivalent](wang-polyomino-tileability-equivalence.md)
+- [Finite-region tileability models are equivalent](wang-polyomino-tileability-equivalence.md)
 
 ## Expansion
 
-Fix a universal Turing machine $M$. From an input word $x=x_1\cdots x_r$, the reduction constructs a finite region $\Gamma_x$ whose lower boundary carries $x$ and the start state. A fixed set of Wang machine tiles fills the lower half-plane exactly when the computation of $M$ on $x$ does not halt; fixed initialization tiles extend the tape with blanks in both directions and fixed upper tiles fill the upper half-plane. The Wang tiles and the input boundary are then converted to ordinary polyominoes. Thus $\mathbb Z^2\setminus\Gamma_x$ is tileable by one fixed tileset exactly when $M$ has a nonhalting computation on $x$.
+Fix a universal Turing machine $M$. From an input word $x=x_1\cdots x_r$, the reduction constructs a finite region $\Gamma_x$ whose lower boundary carries $x$ and the start state. A fixed set of Wang machine tiles fills the lower half-plane exactly when the computation of $M$ on $x$ does not halt; fixed initialization tiles extend the tape with blanks in both directions and fixed upper tiles fill the upper half-plane.
+
+This reduction needs the undecidability, for one fixed universal machine, of nonhalting on varying finite input words. This is a different formulation from undecidability with a fixed input and a varying partial-recursive code; a reduction between the two machine/input encodings is required.
+
+The final passage must convert the Wang tiles together with the prescribed colored boundary of $\Gamma_x$ to ordinary polyominoes while preserving tileability of its complement. Yang invokes the cofinite clause of Lemma A.1, but Appendix A describes the zig-zag encoding for full-plane tilings and only asserts that it also works for cofinite regions; it does not define the transformed finite hole or prove the required boundary correspondence. These are the two missing proof bridges.
+
+## Remarks
+
+The source's claims beyond the statement above. “$\Gamma$-Complementary Tileability is undecidable for any finite simply connected region $\Gamma$” (Yang, Theorem 4.2, Section 4.2, pp. 6–7). The paper labels the following argument “Sketch of proof”; it does not specify which cell is removed, prove that the modified tile remains simply connected, construct the claimed interlocking filler pieces, or exclude unintended placements and grid phases. Yang's dissertation repeats the same claim and sketch in Section 5.4.2, Theorem 5.4.2, without supplying those missing arguments.
 
 ## Sources
 
-- Jed Yang, “Rectangular tileability and complementary tileability are undecidable”, *European Journal of Combinatorics* 41 (2014), pp. 20–34, doi:[10.1016/j.ejc.2014.03.008](https://doi.org/10.1016/j.ejc.2014.03.008). Numbering of the version read, arXiv:1212.3380v1 ([arXiv](https://arxiv.org/abs/1212.3380v1)): Section 2, pp. 2–3 (regions, tilesets and exact translational tilings); Section 4.1, Theorem 4.1 and its proof, p. 6; Theorem 1.1, p. 1.
+- Jed Yang, “Rectangular tileability and complementary tileability are undecidable”, *European Journal of Combinatorics* 41 (2014), pp. 20–34, doi:[10.1016/j.ejc.2014.03.008](https://doi.org/10.1016/j.ejc.2014.03.008). Numbering of the version read, arXiv:1212.3380v1 ([arXiv](https://arxiv.org/abs/1212.3380v1)): Section 2, pp. 2–3 (regions, tilesets and exact translational tilings); Section 4.1, Theorem 4.1 and its proof, p. 6; Theorem 1.1, p. 1; Section 4.2, Theorem 4.2 and its proof sketch, pp. 6–7.
+- Jed Chang-Chun Yang, “Computational Complexity and Decidability of Tileability”, PhD dissertation, University of California, Los Angeles, 2013 ([UCLA eScholarship](https://escholarship.org/uc/item/2dw315h3)): Section 5.4.1, Theorem 5.4.1 and its proof; Section 5.4.2, Theorem 5.4.2 and its proof sketch.
