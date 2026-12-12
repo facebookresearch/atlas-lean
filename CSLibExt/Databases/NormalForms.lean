@@ -50,6 +50,8 @@ its projections onto the schemes (`joinProjections`).
   `IsPrime`). `is3NF_of_mem_synthesize`: synthesis from a minimal cover and a candidate key gives
   schemes in third normal form; `synthesize_correct` packages Abiteboul–Hull–Vianu Theorem
   11.2.14.
+  `isBCNF_of_is3NF_of_forall_card_eq_one`: a scheme in third normal form all of whose keys are
+  single attributes is in BCNF.
 
 ## References
 
@@ -885,6 +887,27 @@ theorem IsBCNF.is3NF {F : Finset (FD A)} {S : Finset A} (h : IsBCNF F S) : Is3NF
   rcases h X hXS {a} (Finset.singleton_subset_iff.mpr haS) hder with hsub | hsup
   · exact absurd (hsub (Finset.mem_singleton_self a)) haX
   · exact Or.inl hsup
+
+omit [Fintype A] in
+/-- **Third normal form with only simple keys is BCNF.** Let $F$ be a finite set of functional
+dependencies and $S$ a scheme in third normal form for $F$. If every key of $S$ for $F$ consists
+of a single attribute, then $S$ is in Boyce–Codd normal form for $F$. Compare Abiteboul, Hull and
+Vianu, *Foundations of Databases*, Exercise 11.6(b), p. 267. -/
+theorem isBCNF_of_is3NF_of_forall_card_eq_one {F : Finset (FD A)} {S : Finset A}
+    (h3 : Is3NF F S) (hkeys : ∀ K, IsSchemeKey F S K → K.card = 1) : IsBCNF F S := by
+  intro X hXS Y hYS hXY
+  by_cases hsub : Y ⊆ X
+  · exact Or.inl hsub
+  · right
+    obtain ⟨a, haY, haX⟩ := Finset.not_subset.mp hsub
+    have hXa : Derives F ⟨X, {a}⟩ := hXY.decompose (Finset.singleton_subset_iff.mpr haY)
+    rcases h3 X hXS a (hYS haY) haX hXa with hsup | hprime
+    · exact hsup
+    · unfold IsPrime at hprime
+      obtain ⟨K, hK, haK⟩ := hprime
+      obtain ⟨b, rfl⟩ := Finset.card_eq_one.mp (hkeys K hK)
+      obtain rfl : a = b := Finset.mem_singleton.mp haK
+      exact Derives.trans hXa hK.2.1
 
 omit [Fintype A] in
 /-- **No proper subset of a minimal cover implies `F`** (condition (c) in the set-wise form of

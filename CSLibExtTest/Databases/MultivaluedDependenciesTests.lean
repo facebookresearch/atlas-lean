@@ -31,6 +31,8 @@ Attributes `A, B, C = 0, 1, 2`, values natural numbers.
   form holds for a key-only schema and fails for Studios; a two-attribute schema with a single
   functional dependency is in fourth normal form (the covering multivalued dependency is trivial);
   a functional dependency mentioning an outside attribute does not constrain a smaller schema.
+* `isFourthNF_of_bcnf_of_simple_key`: Studios has no simple key; with `{0}` a simple key and the
+  non-key dependency `{1} → {2}`, the schema is still not in fourth normal form.
 -/
 
 @[expose] public section
@@ -522,5 +524,59 @@ example : FD.HoldsIn ⟨{0} ∪ {1}, {2}⟩ (↑coalNoMVD : Set (Tuple (Fin 3) �
     ¬ FD.HoldsIn ⟨{0}, {2} \ {1}⟩ (↑coalNoMVD : Set (Tuple (Fin 3) ℕ)) := by
   simp only [FD.HoldsIn, Finset.mem_coe]
   decide
+
+/-! ### Boyce–Codd normal form with a simple key -/
+
+-- Statement pin.
+example {A D : Type*} [Fintype A] [DecidableEq A] [DecidableEq D] {U : Finset A}
+    {F : Finset (FD A)} {J : Finset (JD A)} (hJ : ∀ j ∈ J, j.IsOver U)
+    (hBCNF : ∀ X ⊆ U, ∀ Y ⊆ U, ¬ Y ⊆ X →
+      ImpliesFD D U F J ⟨X, Y⟩ → ImpliesFD D U F J ⟨X, U⟩)
+    (hkey : ∃ k ∈ U, ImpliesFD D U F J ⟨{k}, U⟩) : IsFourthNF D U F J :=
+  isFourthNF_of_bcnf_of_simple_key D hJ hBCNF hkey
+
+-- The simple key is needed: Studios satisfies clause (a) of fourth normal form but is not in
+-- fourth normal form (shown above), and indeed no single attribute determines `ABC`.
+example : ¬ ∃ k ∈ (Finset.univ : Finset (Fin 3)),
+    ImpliesFD ℕ Finset.univ ∅ Jstudio ⟨{k}, Finset.univ⟩ := by
+  rintro ⟨k, -, hk⟩
+  have hex : ∀ k : Fin 3, ∃ a : Fin 3, a ≠ k := by decide
+  obtain ⟨a, ha⟩ := hex k
+  exact cube_refutes (Finset.mem_univ a) (fun h => ha (Finset.mem_singleton.mp h))
+    (hk.2.2.2 cube cube_isOver cube_satisfiesOn cube_mvd_premise)
+
+/-- `{0} → {0, 1, 2}` and `{1} → {2}`: `{0}` is a simple key, and `{1} → {2}` is not a key
+dependency. -/
+private def keyAndChain : Finset (FD (Fin 3)) := {⟨{0}, Finset.univ⟩, ⟨{1}, {2}⟩}
+
+/-- Two tuples agreeing on `{1, 2}` and differing on `0`. -/
+private def kc : Finset (Tuple (Fin 3) ℕ) := {tup 0 5 6, tup 1 5 6}
+
+private theorem kc_isOver : IsOver Finset.univ kc := by
+  unfold IsOver Tuple.IsOver
+  decide
+
+private theorem kc_sat : SatisfiesOn keyAndChain Finset.univ kc := by
+  unfold keyAndChain
+  decide
+
+-- The Boyce–Codd hypothesis is needed: the schema has the simple key `{0}`, but `{1} → {2}` is
+-- implied and `{1} → {0, 1, 2}` is not, so it is not in fourth normal form.
+example : (∃ k ∈ (Finset.univ : Finset (Fin 3)),
+      ImpliesFD ℕ Finset.univ keyAndChain ∅ ⟨{k}, Finset.univ⟩) ∧
+    ¬ IsFourthNF ℕ (Finset.univ : Finset (Fin 3)) keyAndChain ∅ := by
+  refine ⟨⟨0, Finset.mem_univ _, fun j hj => absurd hj (Finset.notMem_empty j),
+    Finset.subset_univ _, Finset.Subset.refl _, fun r _ hF _ => hF {0} (Finset.subset_univ _)
+      Finset.univ (Finset.Subset.refl _) (.mem (by unfold keyAndChain; decide))⟩, ?_⟩
+  intro h
+  have hImp : ImpliesFD ℕ Finset.univ keyAndChain ∅ ⟨{1}, {2}⟩ :=
+    ⟨fun j hj => absurd hj (Finset.notMem_empty j), Finset.subset_univ _, Finset.subset_univ _,
+      fun r _ hF _ => hF {1} (Finset.subset_univ _) {2} (Finset.subset_univ _)
+        (.mem (by unfold keyAndChain; decide))⟩
+  have hU := h.2.1 {1} (Finset.subset_univ _) {2} (Finset.subset_univ _) (by decide) hImp
+  have hFD := hU.2.2.2 kc kc_isOver kc_sat (fun j hj => absurd hj (Finset.notMem_empty j))
+  simp only [FD.HoldsIn, Finset.mem_coe] at hFD
+  have hne : tup 0 5 6 0 ≠ tup 1 5 6 0 := by decide
+  exact hne (hFD (tup 0 5 6) (by decide) (tup 1 5 6) (by decide) (by decide) 0 (by decide))
 
 end Cslib.Databases.MultivaluedDependenciesTests

@@ -40,6 +40,8 @@ projections are `joinProjections` from `NormalForms`.
   dependencies). `IsPJNF`: project-join normal form (Exercise 11.6).
 * `impliesFD_jds_iff_rhs_subset`: covering join dependencies alone imply exactly the trivial
   functional dependencies when two distinct values are available.
+* `isFourthNF_of_bcnf_of_simple_key`: a schema in Boyce–Codd normal form for its functional and
+  join dependencies, with a single attribute that determines the schema, is in fourth normal form.
 
 ## References
 
@@ -559,5 +561,59 @@ def IsPJNF (U : Finset A) (F : Finset (FD A)) (J : Finset (JD A)) : Prop :=
   ∀ j : JD A, j.IsOver U → ImpliesJD D U F J j → ∀ r : Finset (Tuple A D), IsOver U r →
   (∀ X ⊆ U, ImpliesFD D U F J ⟨X, U⟩ → FD.HoldsIn ⟨X, U⟩ (↑r : Set (Tuple A D))) →
   j.HoldsIn r
+
+variable (D) in
+/-- **Boyce–Codd normal form with a simple key gives fourth normal form.** Let $F$ be a finite set
+of functional dependencies and $J$ a finite set of join dependencies over the schema $U$. Suppose
+that every join dependency of $J$ is over $U$; that whenever $X \to Y$ is implied with
+$X, Y \subseteq U$ and $Y \not\subseteq X$, the dependency $X \to U$ is implied (Boyce–Codd normal
+form for $F$ and $J$); and that $\{k\} \to U$ is implied for some attribute $k \in U$. Then $U$
+with $F$ and $J$ is in fourth normal form for values in $D$. Here implication is relative to the
+relations over $U$ with values in $D$. Compare Abiteboul, Hull and Vianu, *Foundations of
+Databases*, Exercise 11.6(a), p. 267, stated there for fd's and mvd's; the formulation with
+join dependencies and an arbitrary value type $D$ is derived here. -/
+theorem isFourthNF_of_bcnf_of_simple_key {U : Finset A} {F : Finset (FD A)} {J : Finset (JD A)}
+    (hJ : ∀ j ∈ J, j.IsOver U)
+    (hBCNF : ∀ X ⊆ U, ∀ Y ⊆ U, ¬ Y ⊆ X →
+      ImpliesFD D U F J ⟨X, Y⟩ → ImpliesFD D U F J ⟨X, U⟩)
+    (hkey : ∃ k ∈ U, ImpliesFD D U F J ⟨{k}, U⟩) : IsFourthNF D U F J := by
+  obtain ⟨k, hkU, -, -, -, hk⟩ := hkey
+  -- In the relations considered, two tuples that agree on `k` agree on `U`.
+  have key : ∀ r : Finset (Tuple A D), IsOver U r → SatisfiesOn F U r →
+      (∀ j ∈ J, j.HoldsIn r) → ∀ t ∈ r, ∀ u ∈ r, t k = u k → ∀ a ∈ U, t a = u a :=
+    fun r hr hF hJr t ht u hu htu =>
+      hk r hr hF hJr t ht u hu fun a ha => by rw [Finset.mem_singleton.mp ha]; exact htu
+  refine ⟨hJ, hBCNF, ?_⟩
+  intro X hXU Y hYU hYX hXYU hmvd
+  obtain ⟨-, -, hm⟩ := hmvd
+  by_cases hkX : k ∈ X
+  · -- `X` contains the key.
+    refine ⟨hJ, hXU, Finset.Subset.refl U, fun r hr hF hJr => ?_⟩
+    intro t ht u hu hagree
+    exact key r hr hF hJr t ht u hu (hagree k hkX)
+  by_cases hkY : k ∈ Y
+  · -- The key lies in `Y \ X`: then `X → U \ (X ∪ Y)`, which is nontrivial.
+    refine hBCNF X hXU (U \ (X ∪ Y)) (fun a ha => (Finset.mem_sdiff.mp ha).1) ?_ ?_
+    · intro hsub
+      apply hXYU
+      refine Finset.Subset.antisymm (Finset.union_subset hXU hYU) fun a ha => ?_
+      by_contra hn
+      exact hn (Finset.mem_union_left _ (hsub (Finset.mem_sdiff.mpr ⟨ha, hn⟩)))
+    · refine ⟨hJ, hXU, fun a ha => (Finset.mem_sdiff.mp ha).1, fun r hr hF hJr => ?_⟩
+      intro t ht u hu hagree a ha
+      obtain ⟨w, hw, hwt, hwu⟩ := (MVD.holdsIn_iff_exchange hr hXU hYU).mp
+        (show MVD.HoldsIn U ⟨X, Y⟩ r from hm r hr hF hJr) t ht u hu hagree
+      have hwtU := key r hr hF hJr w hw t ht (hwt k (Finset.mem_union_right _ hkY))
+      obtain ⟨haU, haXY⟩ := Finset.mem_sdiff.mp ha
+      rw [← hwtU a haU]
+      exact hwu a (Finset.mem_sdiff.mpr ⟨haU, fun h => haXY (Finset.mem_union_right _ h)⟩)
+  · -- The key lies outside `X ∪ Y`: then `X → Y`, which is nontrivial.
+    refine hBCNF X hXU Y hYU hYX ⟨hJ, hXU, hYU, fun r hr hF hJr => ?_⟩
+    intro t ht u hu hagree a haY
+    obtain ⟨w, hw, hwt, hwu⟩ := (MVD.holdsIn_iff_exchange hr hXU hYU).mp
+      (show MVD.HoldsIn U ⟨X, Y⟩ r from hm r hr hF hJr) t ht u hu hagree
+    have hwuU := key r hr hF hJr w hw u hu (hwu k (Finset.mem_sdiff.mpr ⟨hkU, hkY⟩))
+    rw [← hwt a (Finset.mem_union_right _ haY)]
+    exact hwuU a (hYU haY)
 
 end Cslib.Databases
