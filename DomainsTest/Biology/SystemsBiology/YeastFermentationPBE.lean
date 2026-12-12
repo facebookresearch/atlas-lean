@@ -90,6 +90,23 @@ example (q : Parameters) (T : ℝ) (hμ : 0 ≤ (q.mu.1 : ℝ) * T - q.mu.2)
   · intro t _
     simp [sterile, hasDerivAt_const]
 
+-- The zero endpoint values are limits from the interior, not arbitrary boundary assignments.
+open scoped Topology in
+example {q : Parameters} {X : State} {T W₀ : ℝ → ℝ} {N₀ S₀ O₀ τ t : ℝ} {p : ℝ → ℝ → ℝ}
+    (sol : IsSolution q X T W₀ N₀ S₀ O₀ τ p) (ht : t ∈ Icc 0 τ) :
+    Filter.Tendsto (q.flux X T t) (𝓝[Ioo (q.lo : ℝ) q.hi] q.lo) (𝓝 0) ∧
+      Filter.Tendsto (q.flux X T t) (𝓝[Ioo (q.lo : ℝ) q.hi] q.hi) (𝓝 0) := by
+  have hab : (q.lo : ℝ) ≤ q.hi := q.lt_mass.le
+  obtain ⟨ha, hb⟩ := sol.no_flux t ht
+  have hc := sol.flux_cont t ht
+  exact ⟨ha ▸ ((hc q.lo ⟨le_rfl, hab⟩).mono Ioo_subset_Icc_self).tendsto,
+    hb ▸ ((hc q.hi ⟨hab, le_rfl⟩).mono Ioo_subset_Icc_self).tendsto⟩
+
+-- Totalized real division cannot turn a zero inhibition denominator into a solution.
+example {q : Parameters} {X : State} {T W₀ : ℝ → ℝ} {N₀ S₀ O₀ τ t : ℝ} {p : ℝ → ℝ → ℝ}
+    (ht : t ∈ Icc 0 τ) (hz : (q.inhibition.2 : ℝ) - q.inhibition.1 * T t + X.E t = 0) :
+    ¬ IsSolution q X T W₀ N₀ S₀ O₀ τ p := fun sol ↦ (sol.inhibition_pos t ht).ne' hz
+
 -- A parent of mass y in (0,1) has a uniform daughter on (0,y]. This is a supplied,
 -- normalized, mass-conserving kernel; it is not the paper's raw Gaussian formula.
 private noncomputable def uniformDaughter (x y : ℝ) : ℝ :=
@@ -110,7 +127,7 @@ private theorem uniformMoments {y : ℝ} (hy : y ∈ Ioo 0 1) :
     (∫ x in (0 : ℝ)..1, uniformDaughter x y) = 1 ∧
       2 * (∫ x in (0 : ℝ)..1, x * uniformDaughter x y) = y := by
   constructor
-  · simpa [intervalIntegral.integral_const, Real.smul_eq_mul, hy.1.ne'] using
+  · simpa [intervalIntegral.integral_const, smul_eq_mul, hy.1.ne'] using
       uniformMoment hy (fun _ ↦ 1)
   · rw [uniformMoment hy (fun x ↦ x), integral_id]
     field_simp [hy.1.ne'] <;> ring
