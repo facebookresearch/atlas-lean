@@ -12,6 +12,7 @@ public import MathlibExt.NumberTheory.ModularForms.FrickeFunctionalEquation
 public import MathlibExt.NumberTheory.ModularForms.CuspFormStripBound
 public import MathlibExt.NumberTheory.LSeries.MellinRapidDecay
 import Mathlib.Analysis.Complex.Liouville
+import MathlibExt.Analysis.Complex.RealAxisJets
 
 /-!
 # Rapid decay of `Λ(f, s)` in vertical strips for weight-two cusp forms on `Γ₀(N)`
@@ -50,21 +51,8 @@ open MetaMathlibExt.OesterleFundamentalIdentity
 private lemma iteratedDeriv_comp_ofReal {G : ℂ → ℂ} {U : Set ℂ} (hU : IsOpen U)
     (hG : DifferentiableOn ℂ G U) (hR : ∀ u : ℝ, (u : ℂ) ∈ U) (j : ℕ) :
     iteratedDeriv j (fun u : ℝ ↦ G u) = fun u : ℝ ↦ iteratedDeriv j G u := by
-  have hd : ∀ (m : ℕ) (u : ℝ), HasDerivAt (fun y : ℝ ↦ iteratedDeriv m G y)
-      (iteratedDeriv (m + 1) G u) u := by
-    intro m u
-    have han : AnalyticAt ℂ G u := hG.analyticAt (hU.mem_nhds (hR u))
-    have hdiff : DifferentiableAt ℂ (iteratedDeriv m G) u := by
-      rw [iteratedDeriv_eq_iterate]
-      exact (han.iterated_deriv m).differentiableAt
-    rw [iteratedDeriv_succ]
-    exact hdiff.hasDerivAt.comp_ofReal
-  induction j with
-  | zero => simp
-  | succ m ih =>
-    rw [iteratedDeriv_succ, ih]
-    funext u
-    exact (hd m u).deriv
+  funext u
+  exact Complex.iteratedDeriv_restrict_real_axis (hG.analyticAt (hU.mem_nhds (hR u))) j
 
 -- `G_σ(w) = e^{-σw} f(i e^{-w}/√N)`.
 private noncomputable def stripFun (N : ℕ) (f : CuspForm (Gamma0 N) 2) (σ : ℝ) (w : ℂ) : ℂ :=
