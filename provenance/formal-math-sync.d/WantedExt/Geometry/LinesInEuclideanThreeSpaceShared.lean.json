@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Geometry/LinesInEuclideanThreeSpaceShared.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1127d65560372aae77c554f730b8592f9a9c9715450ae08c63592ddf4eb74a56", "rationale": "Move the shared definitions `E3` and `IsLine` to MathlibExt/Geometry/LinesInEuclideanThreeSpaceShared.lean, which the proved joints theorem imports, and re-export them here, preserving their names, definitions and namespace.", "upstream_sha256": "494d72e4d5a6427e15fe8e468670cbea3876e854e6315801ce9f4efe48ecd1e3"}
-  ]
-}

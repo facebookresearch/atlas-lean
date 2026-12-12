@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/RingTheory/Ideal/AssociatedGraded/Basic.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e4af57d8cd93030d0d90d2bf066aca76d746900b13a27b9cff983e0d3e83ed2d", "rationale": "Use the existing adicGradedPiece, adicAssociatedGraded and adicSymbol objects as the single canonical API. Retain canonical symbol surjectivity and the next-power zero criterion with the original ring and ideal assumptions; retain the six legacy names solely as deprecated compatibility declarations. Preserve the canonical symbol simp normal form by adding no downstream global simp attribute. The production Hilbert-function and Hilbert-Samuel callers use the canonical symbols and pieces. Remove inert Place metadata from the mathematical module overview.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "7c8fe2c05bc0344611ee84e1830f20f534f98eb4ffc35428a277ad32c15ade6f"}
-  ]
-}

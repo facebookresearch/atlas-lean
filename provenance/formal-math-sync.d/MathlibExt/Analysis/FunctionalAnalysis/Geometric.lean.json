@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Analysis/FunctionalAnalysis/Geometric.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a22da37adcb66fbddc09e6fe3b9cabb0ec010c448bf6c89402b7856aa6be3d61", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change a96a9c762 (Analysis: delete private copies of Mathlib lemmas (pilot for #1083)) Record the ATLAS-side changes already merged in f828988d6ce57b1156a4e6844b587d96ea4aa039 (Restate functional analysis docstrings flagged by the Atlas wiki audit); the previous published hash predates those changes. Also adapted to the v4.36.0 toolchain bump. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "f47f7974ea5f5e58a764c8aa0835d4dc9bd72f4b0c82ad8bff5d403370c6ec73"}
-  ]
-}

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/ErdosProblem939Question2Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a934ca122f3231d4fa84d7cad4916f7a367d938bc8fbe3960102a5572a52f6ae", "rationale": "Moved `IsCoprime`, `Erdos939Sums` and `conjecture` from WantedExt/NumberTheory/ErdosProblem939Question2Wanted.lean when `conjecture_refuted` was proved, preserving their names, definitions and namespace. Also: complete the dataset credit (UnsolvedMath, CC BY 4.0) in the source-record comment (Atlas credit completion)"}
-  ]
-}

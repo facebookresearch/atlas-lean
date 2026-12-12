@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Perm/ShuffleDescents.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6cb1927acc38f4cea84a15851419b8fb25b21cec96312a7a8221f800e546db5d", "rationale": "Replace the original header with the canonical Atlas Meta header and rewrite mathematical documentation for adjacent descent positions, the two-block shuffle cut criterion and the zero-descent identity characterization. Import the existing permutation-statistics owner and add the equality bridge from descentNumber to MetaMathlibExt.permDescents, whose identical adjacent comparisons omit the final position; preserve all original public definitions, proofs, hypotheses and universes. Narrow the Stanley reference to the verified second-edition section matching the stated convention or multiset count. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "859119df71324f08f8b68945b6071f706d22daf65da7759fd6293424f68570d7"}
-  ]
-}
