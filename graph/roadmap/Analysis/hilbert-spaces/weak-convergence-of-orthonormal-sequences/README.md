@@ -5,3 +5,4 @@
 - [Fourier coefficients along an orthonormal sequence tend to $0$](tendsto-inner-at-top-zero.md)
 - [An orthonormal sequence tends weakly to $0$](tendsto-apply-at-top-zero.md)
 - [An orthonormal sequence does not converge strongly to $0$](not-tendsto-at-top-zero.md)
+- [Moving reflections with a weak limit that is not a resolvent](weak-resolvent-limits-of-moving-reflections.md)
