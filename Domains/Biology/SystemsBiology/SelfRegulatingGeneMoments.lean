@@ -9,7 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Probability.DiscreteWeightedMoments
-public import Mathlib.Probability.Distributions.Poisson.Basic
+public import MathlibExt.Probability.Distributions.PoissonMassRecurrence
+import Mathlib.LinearAlgebra.Span.Defs
 import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Data.Finset.Max
@@ -358,38 +359,6 @@ theorem occupancy_bounds (h : Stationary l t ψ θ μ p u b) :
   constructor <;> nlinarith only [congrArg (μ * ·) hflux,
     mul_le_mul_of_nonneg_right hmean.1 hψ.le, mul_le_mul_of_nonneg_right hmean.2 hψ.le]
 
-private lemma poisson_step (r : ℝ≥0) (n : ℕ) :
-    (n + 1 : ℝ) * (ProbabilityTheory.poissonMeasure r).real {n + 1} =
-      (r : ℝ) * (ProbabilityTheory.poissonMeasure r).real {n} := by
-  simp only [ProbabilityTheory.poissonMeasure_real_singleton, Nat.factorial_succ, Nat.cast_mul,
-    Nat.cast_succ, pow_succ]
-  field_simp
-  <;> ring
-
-private lemma poisson_sum (r : ℝ≥0) :
-    HasSum (fun n : ℕ => (ProbabilityTheory.poissonMeasure r).real {n}) 1 := by
-  simpa only [ProbabilityTheory.poissonMeasure_real_singleton] using
-    ProbabilityTheory.hasSum_one_poissonMeasure r
-
-private lemma identify_poisson (r : ℝ≥0) {f : ℕ → ℝ} {a : ℝ} (hf : HasSum f a)
-    (hstep : ∀ n : ℕ, (n + 1 : ℝ) * f (n + 1) = (r : ℝ) * f n) (n : ℕ) :
-    f n = a * (ProbabilityTheory.poissonMeasure r).real {n} := by
-  let q := fun k : ℕ => (ProbabilityTheory.poissonMeasure r).real {k}
-  have h0 : 0 < q 0 := by simp [q, ProbabilityTheory.poissonMeasure_real_singleton, Real.exp_pos]
-  have scale (k : ℕ) : f k * q 0 = f 0 * q k := by
-    induction k with
-    | zero => rfl
-    | succ k ih =>
-      apply mul_left_cancel₀ (show (k + 1 : ℝ) ≠ 0 by positivity)
-      have hq : (k + 1 : ℝ) * q (k + 1) = (r : ℝ) * q k := poisson_step r k
-      linear_combination q 0 * hstep k - f 0 * hq + (r : ℝ) * ih
-  have hs : HasSum (fun k => f 0 * q k) (a * q 0) :=
-    (hf.mul_right (q 0)).congr_fun fun k => (scale k).symm
-  have hbase : a * q 0 = f 0 := by simpa using hs.unique ((poisson_sum r).mul_left (f 0))
-  change f n = a * q n
-  apply mul_right_cancel₀ h0.ne'
-  linear_combination scale n - q n * hbase
-
 /-- In a normalized stationary law with equal positive production rates `l` and positive
 binding, release and decay rates `ψ, θ, μ`, the unbound probability is `μθ/(μθ+lψ)`.
 Conditionally on either promoter state the **free** count has Poisson law of mean `l/μ`:
@@ -426,8 +395,11 @@ theorem equal_production_law (h : Stationary l l ψ θ μ p u b) :
     push_cast at hx
     linarith only [hx]
   refine ⟨hp, fun n => ⟨(div_eq_iff hp0.ne').2 ?_, (div_eq_iff hpb.ne').2 ?_⟩⟩
-  · simpa only [mul_comm p] using identify_poisson r h.mass.1 hu n
-  · simpa only [mul_comm (1 - p)] using identify_poisson r (shifted h.mass.2 h.bound_zero) hbound n
+  · simpa only [mul_comm p] using
+      (ProbabilityTheory.eq_mul_poissonMeasure_real_singleton_iff r h.mass.1).2 hu n
+  · simpa only [mul_comm (1 - p)] using
+      (ProbabilityTheory.eq_mul_poissonMeasure_real_singleton_iff r
+        (shifted h.mass.2 h.bound_zero)).2 hbound n
 
 /-- At five unit rates there is a normalized stationary law with unbound probability `1/2`
 for which the conditional mass of **total** count zero given a bound promoter is zero,
@@ -443,12 +415,12 @@ theorem unit_rate_bound_total_counterexample :
   let q := fun n : ℕ => (ProbabilityTheory.poissonMeasure 1).real {n}
   let u := fun n : ℕ => (1 / 2 : ℝ) * q n
   let b : ℕ → ℝ := fun n => Nat.casesOn n 0 u
-  have hs : HasSum u (1 / 2) := by simpa [u, q] using (poisson_sum 1).mul_left (1 / 2)
+  have hs : HasSum u (1 / 2) := by
+    simpa only [u, q, ProbabilityTheory.poissonMeasure_real_singleton, mul_one] using
+      (ProbabilityTheory.hasSum_one_poissonMeasure 1).mul_left (1 / 2 : ℝ)
   have hu (n : ℕ) : (n + 1 : ℝ) * u (n + 1) = u n := by
-    have hq := poisson_step 1 n
-    simp only [NNReal.coe_one, one_mul] at hq
-    change _ * (1 / 2 * _) = 1 / 2 * _
-    linear_combination (1 / 2 : ℝ) * hq
+    simpa only [NNReal.coe_one, one_mul] using
+      (ProbabilityTheory.eq_mul_poissonMeasure_real_singleton_iff 1 hs).1 (fun _ => rfl) n
   have hb (n : ℕ) : (n : ℝ) * u n = b n := by
     cases n with
     | zero => simp [b]
@@ -476,7 +448,7 @@ theorem unit_rate_bound_total_counterexample :
 
 local notation "raw[" w "," k "]" => (∑' n : ℕ, (n : ℝ) ^ k * (w : ℕ → ℝ) n)
 local notation "corr[" w "," c "," s "," k "]" =>
-  (∑ j ∈ Finset.range s, ((s : ℕ).choose (j + 1) : ℝ) * (c : ℝ) ^ (j + 1) *
+  (∑ j ∈ Finset.range s, (Nat.choose s (j + 1) : ℝ) * (c : ℝ) ^ (j + 1) *
     raw[w, (s - (j + 1) + k : ℕ)])
 
 private lemma expand_moment {w : ℕ → ℝ} (hw : ∀ i : ℕ, Summable (fun n : ℕ => (n : ℝ) ^ i * w n))
@@ -535,5 +507,79 @@ theorem moment_recursions (h : Stationary l t ψ θ μ p u b) (s : ℕ) :
       linear_combination -(n : ℝ) ^ s * level_balance h n)
     dsimp only [w]
     linarith only [heq]
+
+/-- Fix the five real rates and a natural order `s`. There are four coefficients, independent
+of the stationary law and its unbound probability `p`, expressing `E[N^s 1_U]` and `E[N^s]`
+as affine functions of `p` in every normalized stationary law (`l, ψ, θ, μ > 0`, `t ≥ 0`).
+At order zero the two functions are `p` and `1`, respectively. The coefficients are obtained
+by iterating the two moment recursions, without using uniqueness of the stationary law.
+
+Sources: Martin Jansen, arXiv:1403.3265v1, Theorem 2 and the paragraph following (2.17). -/
+theorem moments_affine (l t ψ θ μ : ℝ) (s : ℕ) :
+    ∃ a c d e : ℝ, ∀ (p : ℝ) (u b : ℕ → ℝ), Stationary l t ψ θ μ p u b →
+      raw[u, s] = a * p + c ∧ raw[(fun n => u n + b n), s] = d * p + e := by
+  let X := {z : ℝ × (ℕ → ℝ) × (ℕ → ℝ) // Stationary l t ψ θ μ z.1 z.2.1 z.2.2}
+  let P : X → ℝ := fun x => x.val.1
+  let U (i : ℕ) : X → ℝ := fun x => raw[x.val.2.1, i]
+  let B (i : ℕ) : X → ℝ := fun x => raw[x.val.2.2, i]
+  let T (i : ℕ) : X → ℝ := fun x => raw[(fun n => x.val.2.1 n + x.val.2.2 n), i]
+  let L := Submodule.span ℝ ({P, 1} : Set (X → ℝ))
+  let C (V : ℕ → X → ℝ) (z : ℝ) (i k : ℕ) : X → ℝ :=
+    ∑ j ∈ Finset.range i, ((i.choose (j + 1) : ℝ) * z ^ (j + 1)) • V (i - (j + 1) + k)
+  have hC (V : ℕ → X → ℝ) (z : ℝ) (i k : ℕ) (hk : k ≤ 1) (hV : ∀ j ≤ i, V j ∈ L) :
+      C V z i k ∈ L := by
+    apply L.sum_mem
+    intro j hj
+    have hj' := Finset.mem_range.1 hj
+    exact L.smul_mem _ (hV _ (by omega))
+  have hB (i : ℕ) : B i = T i - U i := by
+    funext x
+    dsimp only [B, T, U, Pi.sub_apply]
+    simp_rw [mul_add]
+    obtain ⟨hu, hb⟩ := moments_summable x.property i
+    rw [hu.tsum_add hb]
+    ring
+  have main (m : ℕ) : U m ∈ L ∧ T m ∈ L := by
+    induction m using Nat.strong_induction_on with
+    | h m ih =>
+      cases m with
+      | zero =>
+        have hu : U 0 = P := by
+          funext x
+          simpa [U, P] using x.property.mass.1.tsum_eq
+        have ht : T 0 = 1 := by
+          funext x
+          simpa [T] using (x.property.mass.1.add x.property.mass.2).tsum_eq
+        rw [hu, ht]
+        exact ⟨Submodule.subset_span (by simp), Submodule.subset_span (by simp)⟩
+      | succ m =>
+        have hu (j : ℕ) (hj : j ≤ m) := (ih j (by omega)).1
+        have ht (j : ℕ) (hj : j ≤ m) := (ih j (by omega)).2
+        have hb (j : ℕ) (hj : j ≤ m) : B j ∈ L := hB j ▸ L.sub_mem (ht j hj) (hu j hj)
+        have hrU : U (m + 1) = ψ⁻¹ • (θ • B m + μ • C U (-1) m 1 + l • C U 1 m 0) := by
+          funext x
+          simp only [U, B, C, Pi.smul_apply, smul_eq_mul, Pi.add_apply, Finset.sum_apply]
+          rw [← div_eq_inv_mul, eq_div_iff x.property.rates.2.2.1.ne', mul_comm]
+          exact (moment_recursions x.property m).2.1
+        have hrT : T (m + 1) = μ⁻¹ • (l • U m + (μ + t) • B m - μ • C T (-1) m 1 +
+            μ • C B (-1) m 0) := by
+          funext x
+          simp only [T, U, B, C, Pi.smul_apply, smul_eq_mul, Pi.add_apply, Pi.sub_apply,
+            Finset.sum_apply]
+          rw [← div_eq_inv_mul, eq_div_iff x.property.rates.2.2.2.2.ne', mul_comm]
+          exact (moment_recursions x.property m).2.2
+        rw [hrU, hrT]
+        constructor
+        · exact L.smul_mem _ (L.add_mem (L.add_mem (L.smul_mem _ (hb m le_rfl))
+            (L.smul_mem _ (hC U (-1) m 1 le_rfl hu))) (L.smul_mem _ (hC U 1 m 0 (by decide) hu)))
+        · exact L.smul_mem _ (L.add_mem (L.sub_mem (L.add_mem (L.smul_mem _ (hu m le_rfl))
+            (L.smul_mem _ (hb m le_rfl))) (L.smul_mem _ (hC T (-1) m 1 le_rfl ht)))
+            (L.smul_mem _ (hC B (-1) m 0 (by decide) hb)))
+  obtain ⟨a, c, hac⟩ := Submodule.mem_span_pair.mp (main s).1
+  obtain ⟨d, e, hde⟩ := Submodule.mem_span_pair.mp (main s).2
+  refine ⟨a, c, d, e, fun p u b h => ?_⟩
+  let x : X := ⟨(p, u, b), h⟩
+  exact ⟨by simpa [U, P, x] using (congrFun hac x).symm,
+    by simpa [T, P, x] using (congrFun hde x).symm⟩
 
 end SelfRegulatingGene
