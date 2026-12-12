@@ -6,6 +6,8 @@ Let $S$ be a semigroup and let `withIdentity` and `requireComplete` be Boolean p
 - if `withIdentity` is true, $S$ is multiplicatively equivalent to the corresponding [generated monoid](../synchronous-transducer-state-actions/generated-monoid.md), which also admits the identity;
 - if `requireComplete` is true, every step of $T$ agrees with the step of a [Mealy machine](../../../TheoryOfComputation/regular-languages/automata-and-expressions/sequential-transducers-mealy-and-moore-machines/mealy-machine.md) on the same states and alphabet. When it is false, partial steps are allowed.
 
+With `withIdentity` false, $S$ is called an *automaton semigroup*; with it true, an *automaton monoid*. Setting `requireComplete` to true gives the corresponding *complete* variant.
+
 The witness types $Q$ and $A$ lie in `Type`, while $S$ may lie in any universe. State actions compose with the right factor acting first; when $S$ is a monoid, the multiplicative equivalence with the generated monoid preserves the identity.
 
 ## Remarks
