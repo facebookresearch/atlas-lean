@@ -7,6 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
+import Mathlib.Algebra.Order.Star.Real
 public import MathlibExt.Probability.Statistics.ScalarGLS
 public import MathlibExt.Probability.Statistics.CovarianceMatrix
 
@@ -92,8 +93,7 @@ theorem objective_le_iff (ht : Ω t t ≠ 0) (hV : (residualCov Ω E t).PosDef) 
   · intro h
     by_contra hn
     have hpos := mul_pos hp (sq_pos_of_ne_zero (sub_ne_zero.mpr hn))
-    change _ - _ = _ * (b - estimator Ω E t y) ^ 2 at hgap
-    linarith
+    exact (not_lt_of_ge (sub_nonpos.mpr h)) (hgap.symm ▸ hpos)
   · rintro rfl
     exact le_rfl
 
@@ -142,13 +142,15 @@ theorem estimator_diagonal (p s y : ι → ℝ) (t : ι) (ht : p t ≠ 0)
     by_cases hij : i = j
     · subst j
       simp [d]
-    · by_cases hit : i = t <;> simp [residualCov, diagonal_apply, hij, hit, Ne.symm hij, *] <;>
-        grind
+    · by_cases hit : i = t
+      · subst i
+        simp [residualCov, diagonal_apply, hij, Ne.symm hij]
+      · simp [residualCov, diagonal_apply, hij, hit]
   have hpos := information_pos hV (loading_ne_zero (by simpa using ht :
     diagonal p t t ≠ 0))
   rw [estimator, weights_dot hV, ha, hd, inv_diagonal]
   rw [ha, hd, inv_diagonal] at hpos
-  simp only [star_trivial, single_one_dotProduct, mulVec_diagonal, Pi.single_eq_same, mul_one]
+  simp only [single_one_dotProduct, mulVec_diagonal, Pi.single_eq_same, mul_one]
     at hpos ⊢
   exact (div_eq_iff hpos.ne').mpr (mul_comm _ _)
 
@@ -198,12 +200,14 @@ theorem integral_residual (Ω : Matrix ι ι ℝ) (t i : ι) (hβ : ∀ j, Integ
     (hε : Integrable (ε i) μ) (mβ : ∀ j, ∫ s, β j s ∂μ = 0) (mε : ∫ s, ε i s ∂μ = 0) :
     ∫ s, momentResidual Ω t β ε i s ∂μ = 0 := by
   change (∫ s, (β i s + ε i s) - loading Ω t i * β t s ∂μ) = 0
-  rw [integral_sub ((hβ i).add hε) ((hβ t).const_mul _), integral_add (hβ i) hε,
+  have hi : Integrable (fun s => β i s + ε i s) μ := (hβ i).add hε
+  rw [integral_sub hi ((hβ t).const_mul (loading Ω t i)), integral_add (hβ i) hε,
     integral_const_mul, mβ, mβ, mε]
   ring
 
 variable [IsProbabilityMeasure μ]
 
+omit [IsProbabilityMeasure μ] in
 private theorem residualL2 (H : CovarianceModel μ Ω E β ε) (t i : ι) :
     MemLp (momentResidual Ω t β ε i) 2 μ :=
   ((H.effectL2 i).add (H.errorL2 i)).sub ((H.effectL2 t).const_mul _)
@@ -217,8 +221,9 @@ theorem covariance_residual (H : CovarianceModel μ Ω E β ε) (ht : Ω t t ≠
     cov[momentResidual Ω t β ε i, momentResidual Ω t β ε j; μ] = residualCov Ω E t i j := by
   have hrev (k l : ι) : cov[ε k, β l; μ] = 0 := (covariance_comm _ _).trans (H.cross l k)
   have hsym : Ω t j = Ω j t := by rw [← H.effectCov, covariance_comm, H.effectCov]
+  have hs (k : ι) : MemLp (loading Ω t k • β t) 2 μ := (H.effectL2 t).const_mul _
   rw [momentResidual, momentResidual, covariance_sub_sub ((H.effectL2 i).add (H.errorL2 i))
-    ((H.effectL2 t).const_mul _) ((H.effectL2 j).add (H.errorL2 j)) ((H.effectL2 t).const_mul _),
+    (hs i) ((H.effectL2 j).add (H.errorL2 j)) (hs j),
     covariance_add_left (H.effectL2 i) (H.errorL2 i) ((H.effectL2 j).add (H.errorL2 j)),
     covariance_add_right (H.effectL2 i) (H.effectL2 j) (H.errorL2 j),
     covariance_add_right (H.errorL2 i) (H.effectL2 j) (H.errorL2 j),
@@ -237,7 +242,8 @@ Sources: Turley et al., Nature Genetics 50 (2018), doi:10.1038/s41588-017-0009-4
 noncomputable def linearError (t : ι) (c : ι → ℝ) (β ε : ι → S → ℝ) (s : S) : ℝ :=
   (c ⬝ᵥ (fun i => β i s + ε i s)) - β t s
 
-/-- Under a probability law, for any finite set of integrable true effects `βᵢ` and errors `εᵢ`,
+omit [IsProbabilityMeasure μ] in
+/-- Under a measure `μ`, for any finite set of integrable true effects `βᵢ` and errors `εᵢ`,
 all with mean zero, the error of any fixed linear weights `c` for any target `t` has mean zero.
 This is marginal unbiasedness, not unbiasedness at each realized vector of effects.
 Sources: Turley et al., Nature Genetics 50 (2018), doi:10.1038/s41588-017-0009-4, Online Methods,
@@ -252,6 +258,7 @@ theorem mean_error_zero (t : ι) (c : ι → ℝ) (hβ : ∀ i, Integrable (β i
     integral_finsetSum _ fun i _ => hi i]
   simp [integral_const_mul, integral_add (hβ _) (hε _), mβ, mε]
 
+omit [MeasurableSpace S] in
 private theorem linearError_eq {c : ι → ℝ} (hc : c ⬝ᵥ loading Ω t = 1) (s : S) :
     linearError t c β ε s = c ⬝ᵥ fun i => momentResidual Ω t β ε i s := by
   have he : (fun i => momentResidual Ω t β ε i s) =
@@ -314,8 +321,11 @@ theorem mse_gap (H : CovarianceModel μ Ω E β ε) (mβ : ∀ i, ∫ s, β i s 
         (∫ s, (estimator Ω E t (fun i => β i s + ε i s) - β t s) ^ 2 ∂μ) =
       (c - w) ⬝ᵥ V *ᵥ (c - w) := by
   dsimp only
-  rw [mse_eq_variance H t c mβ mε, mse_eq_variance H t (weights _ _) mβ mε,
-    variance_error H ht hc, variance_estimator_error H ht hV]
+  let w := weights (residualCov Ω E t) (loading Ω t)
+  have hmt : (∫ s, (estimator Ω E t (fun i => β i s + ε i s) - β t s) ^ 2 ∂μ) =
+      (loading Ω t ⬝ᵥ (residualCov Ω E t)⁻¹ *ᵥ loading Ω t)⁻¹ :=
+    (mse_eq_variance H t w mβ mε).trans (variance_estimator_error H ht hV)
+  rw [mse_eq_variance H t c mβ mε, hmt, variance_error H ht hc]
   exact variance_gap hV (loading_ne_zero ht) hc
 
 /-- For finite traits and centered square-integrable effects and errors on a probability space,
@@ -334,7 +344,7 @@ theorem mse_le_singleTrait (H : CovarianceModel μ Ω E β ε) (mβ : ∀ i, ∫
   · let e : ι → ℝ := Pi.single t 1
     have he : e ⬝ᵥ loading Ω t = 1 := by simp [e, loading, ht]
     have hv : e ⬝ᵥ residualCov Ω E t *ᵥ e = E t t := by
-      simp [e, mulVec_single_one, residualCov, ht]
+      simp [e, residualCov, ht]
     have hgap := variance_gap hV (loading_ne_zero ht) he
     rw [← hv, ← sub_nonneg, hgap]
     exact hV.posSemidef.dotProduct_mulVec_nonneg _
