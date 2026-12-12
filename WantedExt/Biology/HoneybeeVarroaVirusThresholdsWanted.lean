@@ -233,8 +233,8 @@ theorem_wanted isLocallyAsymptoticallyStableOn_zero (P : Params) (hP : P.Valid) 
 mite population `S_m + I_m` of every forward solution of the full model that starts in the state
 space tends to `0`: the system is attracted to the mite-free set.
 
-Source: Kang et al., arXiv:1505.03742v2, Theorem 3.2, first item, which uses the bound `N*` of
-Theorem 3.1; the source does not prove the case `r / d = 2 √K̂`. -/
+Source: Kang et al., arXiv:1505.03742v2, Theorem 3.2, first item, which does not print
+`r / d > 2 √K̂`; its proof uses the bound `N*` of Theorem 3.1, which assumes it. -/
 theorem_wanted tendsto_mites_zero (P : Params) (hP : P.Valid)
     (hN : 2 * Real.sqrt P.K < P.r / P.dMin) (h : P.massThreshold < P.dm / P.α) :
     ∀ x : ℝ → Fin 4 → ℝ, IsForwardSolution P.field x → x 0 ∈ stateSpace →
@@ -259,8 +259,8 @@ constant for all large times. The last two inequalities make `N*`, `N̲_h^*` and
 Theorem 3.2 does not print them, and its proof takes the persistence of the bees from the
 persistence statement of Theorem 3.1, which assumes them.
 
-Source: Kang et al., arXiv:1505.03742v2, Theorem 3.2, second item, and Theorem 3.1, second and
-third items. -/
+Source: Kang et al., arXiv:1505.03742v2, Theorem 3.2, second item, and Theorem 3.1, first and
+second items. -/
 theorem_wanted tendsto_healthyMites_zero (P : Params) (hP : P.Valid) (hρ : 0 < P.ρ)
     (hr : P.dh < P.r / (2 * Real.sqrt P.K))
     (hL : (P.dh + P.μh + P.α * P.massThreshold) / P.ρ < P.r / (2 * Real.sqrt P.K))
