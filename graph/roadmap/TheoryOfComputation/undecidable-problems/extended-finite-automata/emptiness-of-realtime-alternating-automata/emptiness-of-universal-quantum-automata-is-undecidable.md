@@ -4,16 +4,23 @@ No algorithm decides, given a quantum finite automaton with rational amplitudes,
 input word is accepted with probability exactly $1$.
 
 **Theorem (Demirci, Hirvensalo, Reinhardt, Say and Yakaryılmaz).** The emptiness problem for
-universal quantum finite automata (UQFAs, see [quantum finite automata](quantum-finite-automata.md)) whose operation
-elements have rational entries is undecidable: no algorithm decides, given such a quantum
+universal quantum finite automata (UQFAs, see [quantum finite automata](quantum-finite-automata.md)) whose
+operation elements and accepting projection have rational entries is undecidable: no algorithm decides, given such a quantum
 finite automaton $M$, whether there is a word $w$ with $f_M(w) = 1$ (Corollary 4.2).
 
-A universal quantum automaton accepts the words of acceptance probability $1$, so its emptiness
-problem asks whether the value $1$ is attained; the result is the case $p = 1$ of the
-undecidability of [attaining a given acceptance probability](exact-acceptance-probability-of-a-rational-quantum-automaton.md).
+A universal quantum automaton accepts the words of acceptance probability $1$, so its
+emptiness problem asks whether the value $1$ is attained. That is the question [non-strict
+thresholds for measure-once quantum automata](../../../regular-languages/automata-and-expressions/quantum-finite-automata/non-strict-thresholds-for-measure-once-quantum.md) shows undecidable, carried to the model
+of this page: a measure-once automaton $A$ with rational orthogonal matrices $X_\alpha$,
+initial row vector $s$ and projection $P$ becomes a quantum finite automaton $M$ in which each
+letter $\alpha$ acts by the single operation element $X_\alpha^{\mathsf{T}}$, the left
+end-marker acts by a rational orthogonal matrix taking $|q_1\rangle$ to $s$ — a Householder
+reflection, for instance — the right end-marker acts by the identity, and $P_a = P$. Then
+$f_M(w) = \mathrm{Val}_A(w) \le 1$, so $f_M(w) \ge 1$ holds exactly when $f_M(w) = 1$.
 
-By contrast, emptiness is [decidable for nondeterministic quantum automata](emptiness-is-decidable-for-nondeterministic-quantum-automata.md), which
-accept the words of positive acceptance probability, already for algebraic amplitudes.
+By contrast, emptiness is [decidable for nondeterministic quantum
+automata](emptiness-is-decidable-for-nondeterministic-quantum-automata.md), which accept the words of positive acceptance probability, even for
+algebraic amplitudes.
 
 ## Depends on
 
@@ -22,7 +29,7 @@ accept the words of positive acceptance probability, already for algebraic ampli
 
 ## Proof depends on
 
-- [Attaining a given acceptance probability is undecidable for rational quantum automata](exact-acceptance-probability-of-a-rational-quantum-automaton.md)
+- [Non-strict thresholds for measure-once quantum automata are undecidable](../../../regular-languages/automata-and-expressions/quantum-finite-automata/non-strict-thresholds-for-measure-once-quantum.md)
 
 ## Sources
 
