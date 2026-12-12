@@ -21,6 +21,7 @@ The first condition compares translates of the denominator polynomial itself. In
 ## Proof depends on
 
 - Hou–Wang, Appendix, Lemma 4.5 (v1, pp. 15–16): a finite sum of $x$-translates provides the $x$-difference in the sufficiency argument; the remaining difference of $y$-translates telescopes in the $y$ direction.
+- Gauss's lemma ([`Polynomial.IsPrimitive.irreducible_iff_irreducible_map_fraction_map`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Polynomial/GaussLemma.lean#L257 "Polynomial.IsPrimitive.irreducible_iff_irreducible_map_fraction_map")) carries the irreducibility of the primitive denominator $d$ from $\mathbb Q[x][y]$ to $\mathbb Q(x)[y]$, where Proposition 4.6 is applied.
 - The polynomial-residue test, Proposition 4.6 (v1, p. 16), detects one-variable forward differences by vanishing of the residues at each shift orbit and multiplicity. Applied in the variable $y$ to (4.11), it supplies the orbit comparisons in Claims 1–2 (pp. 16–17).
 - The residue comparisons for the least positive return shift, Table 1 (v1, p. 18), give the numerator equation and the strict bound on $\deg_y p$.
 
