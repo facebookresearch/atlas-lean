@@ -45,7 +45,7 @@ theorem Function.Periodic.wirtinger_sq {f g : ℝ → ℝ} {P : ℝ} (hp : 0 < P
   have hc : 0 < c := by dsimp [c]; positivity
   have hcoeff (n : ℤ) : c ^ 2 * ‖fourierCoeffOn hp F n‖ ^ 2 ≤ ‖fourierCoeffOn hp G n‖ ^ 2 := by
     by_cases hn : n = 0
-    · simp [hn, hf0, sq_nonneg]
+    · simp [hn, hf0]
     have habs : (1 : ℝ) ≤ |(n : ℝ)| := by
       exact_mod_cast (show (1 : ℤ) ≤ |n| by cases abs_cases n with
         | inl h => omega
@@ -63,4 +63,5 @@ theorem Function.Periodic.wirtinger_sq {f g : ℝ → ℝ} {P : ℝ} (hp : 0 < P
   have hs := hasSum_le hcoeff (hA.mul_left (c ^ 2)) hB
   simp only [F, G, sub_zero, smul_eq_mul, Complex.norm_real, Real.norm_eq_abs, sq_abs] at hs
   apply (mul_le_mul_iff_right₀ (inv_pos.mpr hp)).mp
-  convert hs using 1 <;> ring
+  convert hs using 1
+  ring

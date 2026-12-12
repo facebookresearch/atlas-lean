@@ -19,7 +19,8 @@ example : (∫ t in 0..2 * π, sin t ^ 2) ≤ ∫ t in 0..2 * π, cos t ^ 2 := b
   have hp : 0 < 2 * π := by positivity
   have hm : (∫ t in 0..2 * π, sin t) = 0 := by
     have h := intervalIntegral.integral_eq_sub_of_hasDerivAt (a := 0) (b := 2 * π)
-      (f := fun t => -cos t) (f' := sin) (fun t _ => by simpa using (hasDerivAt_cos t).neg)
+      (f := fun t => -cos t) (f' := sin) (fun t _ => by
+        simpa only [Pi.neg_def, neg_neg] using (hasDerivAt_cos t).neg)
       (continuous_sin.intervalIntegrable _ _)
     simpa using h
   simpa [hp.ne'] using Function.Periodic.wirtinger_sq hp sin_periodic hasDerivAt_sin
