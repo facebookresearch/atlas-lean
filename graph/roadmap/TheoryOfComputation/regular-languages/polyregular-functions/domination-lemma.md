@@ -1,6 +1,6 @@
 # Domination lemma for first-order orders on tuples
 
-A first-order definable linear order on tuples of positions of a word cut into similar blocks is determined, on the tuples of each type, by the order of one coordinate between blocks.
+A first-order definable linear order on tuples of positions of a word cut into similar blocks orders the tuples of each type by the block order of one coordinate, whenever those coordinates lie in different blocks.
 
 *Types.* For $r \in \{0, 1, \dots\}$, the *rank $r$ type* of a structure $A$ with $k$ distinguished positions $\bar x = (x_1, \dots, x_k)$ is the set of first-order formulas of quantifier rank at most $r$ with $k$ free variables that are true in $A, \bar x$; $k$ is its *arity*. For arity $0$ one speaks of the rank $r$ type of the structure. Write $\equiv_r$ for having the same rank $r$ type. For a binary relation $R$ and $p \in \{1, -1\}$, $R^p$ is $R$ if $p = 1$ and the inverse $\{(v, u) \mid (u, v) \in R\}$ if $p = -1$.
 

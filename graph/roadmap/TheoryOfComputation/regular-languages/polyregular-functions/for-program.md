@@ -37,7 +37,7 @@ The source's claims beyond the statement above. Bojańczyk, Kiefer and Lhote (Se
 
     for y in first..last
       if x1≤y and y≤x2 and a(y)
-        P := true
+          P := true
 
 Example 3 of the source describes the function of Figure 1a as the one "which maps a word to the concatenation of all of its reversed prefixes". Section 3 continues: "Figure 1b shows a program that outputs only those letters in the input word which have even distance to the last position. In the program, the Boolean variable P is declared in the scope of a for-loop. On each iteration of the loop, the variable is reinitialised to false."
 
