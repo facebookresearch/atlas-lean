@@ -1,22 +1,13 @@
 # Global and domestic social costs of carbon in efficient and Nash emissions
 
-There are $n \ge 2$ countries. Country $i$ emits $x_i$ and gets benefit $B_i(x_i)$, with $B_i$ twice differentiable, $B_i' > 0$ on the relevant range and $B_i'' < 0$. Global emissions $X = \sum_ix_i$ cause country $i$ the damage $\alpha_iX$, with $\alpha_i > 0$. The *domestic social cost of carbon* (DSCC) of country $i$ is $\alpha_i$. The *global social cost of carbon* (GSCC) is $A = \sum_i\alpha_i$. For a shadow value $s$ on emissions, country $i$'s emissions demand $x_i(s)$ solves $B_i'(x_i(s)) = s$; it is differentiable with $x_i'(s) = 1/B_i''(x_i(s)) < 0$. Country $i$'s net benefit is $v_i(x) = B_i(x_i) - \alpha_iX$. Interior solutions are assumed throughout.
+There are finitely many countries $i$. Country $i$ chooses emissions $x_i$ in a nonempty open interval $U_i$ and gets the benefit $B_i(x_i)$, where $B_i$ is differentiable on $U_i$ with a strictly decreasing derivative $B_i'$ there (for instance, $B_i$ twice differentiable with $B_i'' < 0$). Global emissions $X = \sum_i x_i$ cause country $i$ the damage $\alpha_i X$. The *domestic social cost of carbon* (DSCC) of country $i$ is $\alpha_i$. The [*global social cost of carbon*](../global-social-cost-of-carbon.md) (GSCC) is $A = \sum_i \alpha_i$. The [aggregate surplus](../surplus.md) is $\sum_i B_i(x_i) - AX$, country $i$'s [net benefit](../net-benefit.md) is $v_i(x) = B_i(x_i) - \alpha_i X$, and the [emissions game](../emissions-game.md) is the game in which each country $i$ chooses its emissions in $U_i$ and receives its net benefit.
 
 **Theorem.**
 
-1. *(Efficiency.)* Interior emissions maximize aggregate surplus $\sum_iB_i(x_i) - AX$ if and only if $B_i'(x_i^\ast) = A$ for every $i$, that is, if every country internalizes the GSCC: $x_i^\ast = x_i(A)$.
-2. *(Nash equilibrium.)* Country $i$'s net benefit, given the others' emissions $X_{-i}$, is maximized exactly at $B_i'(\hat x_i) = \alpha_i$, whatever $X_{-i}$ is. So the unique Nash equilibrium has every country internalizing its DSCC: $\hat x_i = x_i(\alpha_i)$.
-3. *(Over-emission.)* $\hat x_i > x_i^\ast$ for every $i$, and hence $\hat X > X^\ast$.
-
-These are the source's equations (1)–(4). Part 2's independence from the others' emissions comes from linear damages, as the source notes in its footnote 7.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
+1. *(Efficiency.)* Emissions $x^\ast$ with $x^\ast_i \in U_i$ for every $i$ maximize the aggregate surplus over all such emissions if and only if $B_i'(x_i^\ast) = A$ for every $i$, that is, if every country internalizes the GSCC.
+2. *(Best responses.)* In the emissions game, emissions $s \in U_i$ are a best response of country $i$ to a profile of the others' emissions if and only if $B_i'(s) = \alpha_i$, whatever the other countries' emissions are.
+3. *(Nash equilibrium.)* A profile $\hat x$ is a Nash equilibrium of the emissions game if and only if $B_i'(\hat x_i) = \alpha_i$ for every $i$, that is, if every country internalizes its DSCC, and the game has at most one Nash equilibrium.
+4. *(Over-emission.)* If there are at least two countries and $\alpha_i > 0$ for every $i$, then for efficient emissions $x^\ast$ as in part 1 and a Nash equilibrium $\hat x$, every country emits more in the equilibrium, $x^\ast_i < \hat x_i$, and so global emissions are larger, $\sum_i x^\ast_i < \sum_i \hat x_i$.
 
 ## Sources
 
