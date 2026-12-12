@@ -6,3 +6,5 @@
 - [Spike-train point processes](spike-train-point-processes/README.md)
 - [Population coding and Fisher information](population-coding-and-fisher-information/README.md)
 - [Efficient coding and redundancy reduction](efficient-coding-and-redundancy-reduction/README.md)
+- [Information Coding and Learning Rules](information-coding-and-learning-rules/README.md)
+- [Combinatorial Codes and Attractor Memory](combinatorial-codes-and-attractor-memory/README.md)
