@@ -140,6 +140,22 @@ private theorem btGeomSum (N : ℕ) {u : ℝ}
   rw [Complex.I_sq]
   ring
 
+private theorem btPhase_pair {ι : Type*} (x : ι → ℝ) (v : ι → ℂ)
+    (c : ℝ) (r s : ι) :
+    (v r * btAddChar (c * x r)) * conj (v s * btAddChar (c * x s)) =
+      v r * conj (v s) * btAddChar (c * (x r - x s)) := by
+  rw [map_mul, btAddChar_conj]
+  rw [show -(c * x s) = c * (-x s) by ring]
+  calc
+    v r * btAddChar (c * x r) * (conj (v s) * btAddChar (c * -x s)) =
+        v r * conj (v s) *
+          (btAddChar (c * x r) * btAddChar (c * -x s)) := by ring
+    _ = v r * conj (v s) * btAddChar (c * x r + c * -x s) := by
+      rw [btAddChar_add]
+    _ = v r * conj (v s) * btAddChar (c * (x r - x s)) := by
+      congr 3
+      ring
+
 private theorem btSynthesis_expand {ι : Type*} [Fintype ι]
     (N : ℕ) (x : ι → ℝ) (v : ι → ℂ) :
     ((∑ n ∈ Finset.range N,
@@ -166,18 +182,14 @@ private theorem btSynthesis_expand {ι : Type*} [Fintype ι]
   apply Finset.sum_congr rfl
   intro n hn
   rw [← Complex.mul_conj']
-  simp only [map_sum, map_mul]
+  simp only [map_sum]
   simp_rw [Finset.mul_sum, Finset.sum_mul]
   rw [Finset.sum_comm]
   apply Finset.sum_congr rfl
   intro r _
   apply Finset.sum_congr rfl
   intro s _
-  rw [btAddChar_conj]
-  rw [show -(n * x s) = n * (-x s) by ring]
-  rw [show n * (x r - x s) = n * x r + n * (-x s) by ring]
-  rw [btAddChar_add]
-  ring
+  exact btPhase_pair x v n r s
 
 private theorem btSine_ne_zero_of_circle_separated {ι : Type*}
     (x δ : ι → ℝ) (hδ : ∀ r, 0 < δ r)
@@ -197,22 +209,6 @@ private theorem btSine_ne_zero_of_circle_separated {ι : Type*}
   rw [← hn']
   simp
 
-private theorem btPhase_pair {ι : Type*} (x : ι → ℝ) (v : ι → ℂ)
-    (c : ℝ) (r s : ι) :
-    (v r * btAddChar (c * x r)) * conj (v s * btAddChar (c * x s)) =
-      v r * conj (v s) * btAddChar (c * (x r - x s)) := by
-  rw [map_mul, btAddChar_conj]
-  rw [show -(c * x s) = c * (-x s) by ring]
-  calc
-    v r * btAddChar (c * x r) * (conj (v s) * btAddChar (c * -x s)) =
-        v r * conj (v s) *
-          (btAddChar (c * x r) * btAddChar (c * -x s)) := by ring
-    _ = v r * conj (v s) * btAddChar (c * x r + c * -x s) := by
-      rw [btAddChar_add]
-    _ = v r * conj (v s) * btAddChar (c * (x r - x s)) := by
-      congr 3
-      ring
-
 private theorem btCross_sum_le {ι : Type*} [Fintype ι] [DecidableEq ι]
     (N : ℕ) (x δ : ι → ℝ) (v : ι → ℂ) (hδ : ∀ r, 0 < δ r)
     (hsep : ∀ r s, r ≠ s →
@@ -229,18 +225,12 @@ private theorem btCross_sum_le {ι : Type*} [Fintype ι] [DecidableEq ι]
     z₀ r * conj (z₀ s) / Real.sin (Real.pi * (x r - x s))
   let H₁ : ℂ := ∑ r, ∑ s ∈ Finset.univ.erase r,
     z₁ r * conj (z₁ s) / Real.sin (Real.pi * (x r - x s))
-  have hz₀ : ∑ r, ‖z₀ r‖ ^ 2 / δ r = ∑ r, ‖v r‖ ^ 2 / δ r := by
-    apply Finset.sum_congr rfl
-    intro r _
-    simp only [z₀, norm_mul, btAddChar_norm, mul_one]
-  have hz₁ : ∑ r, ‖z₁ r‖ ^ 2 / δ r = ∑ r, ‖v r‖ ^ 2 / δ r := by
-    apply Finset.sum_congr rfl
-    intro r _
-    simp only [z₁, norm_mul, btAddChar_norm, mul_one]
+  have norm_twist (c : ℝ) (r : ι) : ‖v r * btAddChar (c * x r)‖ = ‖v r‖ := by
+    simp only [norm_mul, btAddChar_norm, mul_one]
   have hH₀ : ‖H₀‖ ≤ 3 / 2 * ∑ r, ‖v r‖ ^ 2 / δ r := by
-    simpa only [H₀, hz₀] using weightedHilbertCosecant x δ z₀ hδ hsep
+    simpa only [H₀, z₀, norm_twist] using weightedHilbertCosecant x δ z₀ hδ hsep
   have hH₁ : ‖H₁‖ ≤ 3 / 2 * ∑ r, ‖v r‖ ^ 2 / δ r := by
-    simpa only [H₁, hz₁] using weightedHilbertCosecant x δ z₁ hδ hsep
+    simpa only [H₁, z₁, norm_twist] using weightedHilbertCosecant x δ z₁ hδ hsep
   have hcross :
       (∑ r, ∑ s ∈ Finset.univ.erase r,
           v r * conj (v s) *

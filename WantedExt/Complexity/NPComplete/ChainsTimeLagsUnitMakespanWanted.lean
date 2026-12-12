@@ -23,17 +23,13 @@ Yu (1996), Yu et al. (2004)).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Logic.Relation
-public import WantedExt.Complexity.NPComplete.SequencingToMinimizeWeightedTardinessWanted
+public import CSLibExt.Complexity.NPComplete.ChainsTimeLagsUnitMakespanDefs
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.ChainsTimeLagsUnitMakespan
-
-open SequencingToMinimizeWeightedTardiness (IsOneProcessorSchedule)
 
 /-!
 # SINGLE-MACHINE MAKESPAN with chains, time lags and unit processing times is NP-complete
@@ -61,67 +57,30 @@ job is listed twice as a first component and none twice as a second component, a
 says that the transitive closure (Mathlib's `Relation.TransGen`) of the pair relation is
 irreflexive. A schedule is a one-processor schedule `σ` of start times in the sense of Garey and
 Johnson's
-[SS1] (`IsOneProcessorSchedule`, reused from `SequencingToMinimizeWeightedTardinessWanted`);
+[SS1] (`IsOneProcessorSchedule`, reused from `SequencingToMinimizeWeightedTardinessDefs`);
 job `i` completes at `Cᵢ = σ(i) + pᵢ = σ(i) + 1`. Binary encoding of all numbers.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance: the processing times `p₀, …, pₙ₋₁` (one per job), the list of triples
-`(i, j, lᵢⱼ)` of time-lagged pairs, and the bound `K`. -/
-abbrev ChainsTimeLagsUnitMakespanInstance := List ℕ × List (ℕ × ℕ × ℕ) × ℕ
+/-- **SINGLE-MACHINE MAKESPAN with chains, time lags and unit processing times belongs to NP.** A
+yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted chainsTimeLagsUnitMakespan_mem_NP :
+    chainsTimeLagsUnitMakespanDec ∈ Cslib.Complexity.NP
 
-/-- The jobs of the instance, `Fin n` for `n` listed processing times. -/
-abbrev Job (i : ChainsTimeLagsUnitMakespanInstance) : Type := Fin i.1.length
+/-- **SAT reduces to SINGLE-MACHINE MAKESPAN with chains, time lags and unit processing times.**
+The reduction is polynomial-time and preserves the decision on every bit string.
 
-/-- The processing time `pⱼ` of job `j`. -/
-def processingTime (i : ChainsTimeLagsUnitMakespanInstance) (j : Job i) : ℕ :=
-  i.1.get j
-
-/-- The pair relation: some triple `(j, k, l)` is listed. -/
-def Arc (i : ChainsTimeLagsUnitMakespanInstance) (j k : Job i) : Prop :=
-  ∃ l, ((j : ℕ), (k : ℕ), l) ∈ i.2.1
-
-/-- Well-formedness of an instance: every processing time is `1`, every listed pair joins two
-jobs, no job is the first job of two listed pairs, no job is the second job of two listed pairs,
-and the pairs have no cycle. -/
-def WellFormed (i : ChainsTimeLagsUnitMakespanInstance) : Prop :=
-  (∀ p ∈ i.1, p = 1) ∧ (∀ a ∈ i.2.1, a.1 < i.1.length ∧ a.2.1 < i.1.length) ∧
-    (i.2.1.map Prod.fst).Nodup ∧ (i.2.1.map fun a => a.2.1).Nodup ∧
-    ∀ j, ¬ Relation.TransGen (Arc i) j j
-
-/-- Some one-processor schedule `σ` satisfies every time lag, `σ(j) + pⱼ + l ≤ σ(k)` for each
-listed triple `(j, k, l)`, and has makespan `max (σ(j) + pⱼ)` at most `K`. -/
-def ChainsTimeLagsUnitMakespanFeasible (i : ChainsTimeLagsUnitMakespanInstance) : Prop :=
-  ∃ σ : Job i → ℕ, IsOneProcessorSchedule (processingTime i) σ ∧
-    (∀ j k : Job i, ∀ l, ((j : ℕ), (k : ℕ), l) ∈ i.2.1 → σ j + processingTime i j + l ≤ σ k) ∧
-    ∀ j, σ j + processingTime i j ≤ i.2.2
-
-open Classical in
-/-- SINGLE-MACHINE MAKESPAN with chains, time lags and unit processing times as a decision
-problem over bitstrings. -/
-noncomputable def chainsTimeLagsUnitMakespanDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := ChainsTimeLagsUnitMakespanInstance) x with
-  | some i => decide (WellFormed i ∧ ChainsTimeLagsUnitMakespanFeasible i)
-  | none => false
-
-/-- **SINGLE-MACHINE MAKESPAN with chains, time lags and unit processing times is NP-complete.**
-Source: Yu, Hoogeveen and Lenstra (2004), Theorem 24 (NP-hardness, chains of two jobs); Yu
-(1996). -/
-public theorem_wanted chainsTimeLagsUnitMakespan_npComplete :
-    chainsTimeLagsUnitMakespanDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L chainsTimeLagsUnitMakespanDec
+For the underlying NP-hardness result: Yu, Hoogeveen and Lenstra (2004), Theorem 24 (NP-hardness,
+chains of two jobs); Yu (1996). -/
+public theorem_wanted satDec_polyManyOneRed_chainsTimeLagsUnitMakespan :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec chainsTimeLagsUnitMakespanDec
 
 end MetaMathlibExt.Complexity.NPComplete.ChainsTimeLagsUnitMakespan

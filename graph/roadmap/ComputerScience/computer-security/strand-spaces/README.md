@@ -1,0 +1,15 @@
+# Strand spaces
+
+- [Strand spaces](strand-spaces.md)
+- [Bundles in a strand space](bundles-in-a-strand-space.md)
+- [Bundle precedence is a well-founded partial order](bundle-precedence-is-a-well-founded-partial-order.md)
+- [Minimal nodes of term-closed sets are positive](minimal-nodes-of-term-closed-sets-are-positive.md)
+- [Minimal occurrences of a term are originating](minimal-occurrences-are-originating.md)
+- [Subterms of an encryption](subterm-encrypt-iff.md)
+- [Subterms of a text atom](subterm-text-iff.md)
+- [Subterms of a concatenation](subterm-concat-iff.md)
+- [Compute a node's term from a list lookup](term-mk-of-get-elem-eq-some.md)
+- [Communication by signs and messages](communication-iff.md)
+- [Strict strand precedence by index](precedes-iff.md)
+- [Occurrence in a send or receive](occurs-iff.md)
+- [Origination by the sign at the node](originates-iff.md)

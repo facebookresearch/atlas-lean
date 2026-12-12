@@ -220,6 +220,36 @@ private def decFor {Alt Voter : Type*} (F : SocialWelfareFunction Alt Voter)
     (C : Finset Voter) (a b : Alt) : Prop :=
   ∀ p : Profile Alt Voter, (∀ i ∈ C, (p i).lt a b) → (F p).lt a b
 
+/-- Let `C` be a coalition, `x, y` alternatives, and `T₁, T₂` strict total orders such that
+`T₁` ranks `x` above `y` and `T₂` does not. If `F` satisfies IIA and society ranks `x` above `y`
+at every profile in which each voter holds `T₁` or `T₂` and every member of `C` holds `T₁`, then
+`C` is decisive for `(x, y)`. -/
+private lemma decFor_of_two_orders {Alt Voter : Type*} (F : SocialWelfareFunction Alt Voter)
+    (hIIA : IsIIA F) (C : Finset Voter) (x y : Alt) (T₁ T₂ : StrictTotalOrder Alt)
+    (h₁ : T₁.lt x y) (h₂ : ¬ T₂.lt x y)
+    (key : ∀ q : Profile Alt Voter, (∀ i, q i = T₁ ∨ q i = T₂) → (∀ i ∈ C, q i = T₁) →
+      (F q).lt x y) :
+    decFor F C x y := by
+  classical
+  intro p hCp
+  let q : Profile Alt Voter := fun i => if i ∈ C ∨ (p i).lt x y then T₁ else T₂
+  have hq : ∀ i, q i = T₁ ∨ q i = T₂ := by
+    intro i
+    by_cases h : i ∈ C ∨ (p i).lt x y
+    · exact Or.inl (ite_eq_left h)
+    · exact Or.inr (ite_eq_right h)
+  have hqC : ∀ i ∈ C, q i = T₁ := fun i hi => ite_eq_left (Or.inl hi)
+  have agree : ∀ i, (q i).lt x y ↔ (p i).lt x y := by
+    intro i
+    by_cases h : i ∈ C ∨ (p i).lt x y
+    · have hqi : q i = T₁ := ite_eq_left h
+      rw [hqi]
+      exact iff_of_true h₁ (h.elim (hCp i) id)
+    · have hqi : q i = T₂ := ite_eq_right h
+      rw [hqi]
+      exact iff_of_false h₂ (fun hp => h (Or.inr hp))
+  exact (hIIA q p x y agree).mp (key q hq hqC)
+
 /-- Field expansion, first coordinate: decisiveness for `(a, b)` extends to `(a, c)`. -/
 private lemma field_fst {Alt Voter : Type*} [Finite Alt]
     (F : SocialWelfareFunction Alt Voter)
@@ -229,28 +259,10 @@ private lemma field_fst {Alt Voter : Type*} [Finite Alt]
     decFor F C a c := by
   classical
   have := Fintype.ofFinite Alt
-  intro p hCp
-  classical
-  set q : Profile Alt Voter := fun i =>
-    if _ : i ∈ C then mkOrder3 (Alt := Alt) a b c hab (Ne.symm hca) (Ne.symm hcb)
-    else if _ : (p i).lt a c then mkOrder3 (Alt := Alt) a b c hab (Ne.symm hca) (Ne.symm hcb)
-    else mkOrder3 (Alt := Alt) b c a (Ne.symm hcb) (Ne.symm hab) hca with hqdef
-  have hqC : ∀ i ∈ C, q i =
-      mkOrder3 (Alt := Alt) a b c hab (Ne.symm hca) (Ne.symm hcb) := by
-    intro i hi
-    simp only [hqdef]
-    exact dite_eq_left hi
-  have hqO1 : ∀ i : Voter, i ∉ C → (p i).lt a c → q i =
-      mkOrder3 (Alt := Alt) a b c hab (Ne.symm hca) (Ne.symm hcb) := by
-    intro i hn hpc
-    simp only [hqdef]
-    rw [dite_eq_right hn]
-    exact dite_eq_left hpc
-  have hqO2 : ∀ i : Voter, i ∉ C → ¬ (p i).lt a c → q i =
-      mkOrder3 (Alt := Alt) b c a (Ne.symm hcb) (Ne.symm hab) hca := by
-    intro i hn hnpc
-    simp only [hqdef]
-    rw [dite_eq_right hn, dite_eq_right hnpc]
+  refine decFor_of_two_orders F hIIA C a c
+    (mkOrder3 (Alt := Alt) a b c hab (Ne.symm hca) (Ne.symm hcb))
+    (mkOrder3 (Alt := Alt) b c a (Ne.symm hcb) (Ne.symm hab) hca) mk3_lt_xz mk3_not_zy ?_
+  intro q hq hqC
   have soc_ab : (F q).lt a b := by
     apply hdec
     intro i hi
@@ -259,28 +271,10 @@ private lemma field_fst {Alt Voter : Type*} [Finite Alt]
   have soc_bc : (F q).lt b c := by
     apply hPareto
     intro i
-    by_cases hi : i ∈ C
-    · rw [hqC i hi]
-      exact mk3_lt_yz
-    · by_cases hpc : (p i).lt a c
-      · rw [hqO1 i hi hpc]
-        exact mk3_lt_yz
-      · rw [hqO2 i hi hpc]
-        exact mk3_lt_xy
-  have soc_ac : (F q).lt a c := (F q).trans soc_ab soc_bc
-  have agree : ∀ i, (q i).lt a c ↔ (p i).lt a c := by
-    intro i
-    by_cases hi : i ∈ C
-    · have hqc : (q i).lt a c := by
-        rw [hqC i hi]
-        exact mk3_lt_xz
-      exact iff_of_true hqc (hCp i hi)
-    · by_cases hpc : (p i).lt a c
-      · rw [hqO1 i hi hpc]
-        exact iff_of_true mk3_lt_xz hpc
-      · rw [hqO2 i hi hpc]
-        exact iff_of_false mk3_not_zy hpc
-  exact (hIIA q p a c agree).mp soc_ac
+    rcases hq i with h | h <;> rw [h]
+    · exact mk3_lt_yz
+    · exact mk3_lt_xy
+  exact (F q).trans soc_ab soc_bc
 
 /-- Field expansion, second coordinate: decisiveness for `(a, b)` extends to `(c, b)`. -/
 private lemma field_snd {Alt Voter : Type*} [Finite Alt]
@@ -291,28 +285,10 @@ private lemma field_snd {Alt Voter : Type*} [Finite Alt]
     decFor F C c b := by
   classical
   have := Fintype.ofFinite Alt
-  intro p hCp
-  classical
-  set q : Profile Alt Voter := fun i =>
-    if _ : i ∈ C then mkOrder3 (Alt := Alt) c a b hca hcb hab
-    else if _ : (p i).lt c b then mkOrder3 (Alt := Alt) c a b hca hcb hab
-    else mkOrder3 (Alt := Alt) b c a (Ne.symm hcb) (Ne.symm hab) hca with hqdef
-  have hqC : ∀ i ∈ C, q i =
-      mkOrder3 (Alt := Alt) c a b hca hcb hab := by
-    intro i hi
-    simp only [hqdef]
-    exact dite_eq_left hi
-  have hqO1 : ∀ i : Voter, i ∉ C → (p i).lt c b → q i =
-      mkOrder3 (Alt := Alt) c a b hca hcb hab := by
-    intro i hn hpc
-    simp only [hqdef]
-    rw [dite_eq_right hn]
-    exact dite_eq_left hpc
-  have hqO2 : ∀ i : Voter, i ∉ C → ¬ (p i).lt c b → q i =
-      mkOrder3 (Alt := Alt) b c a (Ne.symm hcb) (Ne.symm hab) hca := by
-    intro i hn hnpc
-    simp only [hqdef]
-    rw [dite_eq_right hn, dite_eq_right hnpc]
+  refine decFor_of_two_orders F hIIA C c b
+    (mkOrder3 (Alt := Alt) c a b hca hcb hab)
+    (mkOrder3 (Alt := Alt) b c a (Ne.symm hcb) (Ne.symm hab) hca) mk3_lt_xz mk3_not_yx ?_
+  intro q hq hqC
   have soc_ab : (F q).lt a b := by
     apply hdec
     intro i hi
@@ -321,28 +297,10 @@ private lemma field_snd {Alt Voter : Type*} [Finite Alt]
   have soc_ca : (F q).lt c a := by
     apply hPareto
     intro i
-    by_cases hi : i ∈ C
-    · rw [hqC i hi]
-      exact mk3_lt_xy
-    · by_cases hpc : (p i).lt c b
-      · rw [hqO1 i hi hpc]
-        exact mk3_lt_xy
-      · rw [hqO2 i hi hpc]
-        exact mk3_lt_yz
-  have soc_cb : (F q).lt c b := (F q).trans soc_ca soc_ab
-  have agree : ∀ i, (q i).lt c b ↔ (p i).lt c b := by
-    intro i
-    by_cases hi : i ∈ C
-    · have hqc : (q i).lt c b := by
-        rw [hqC i hi]
-        exact mk3_lt_xz
-      exact iff_of_true hqc (hCp i hi)
-    · by_cases hpc : (p i).lt c b
-      · rw [hqO1 i hi hpc]
-        exact iff_of_true mk3_lt_xz hpc
-      · rw [hqO2 i hi hpc]
-        exact iff_of_false mk3_not_yx hpc
-  exact (hIIA q p c b agree).mp soc_cb
+    rcases hq i with h | h <;> rw [h]
+    · exact mk3_lt_xy
+    · exact mk3_lt_yz
+  exact (F q).trans soc_ca soc_ab
 
 /-- From three pairwise-distinct alternatives, find one avoiding two given elements. -/
 private lemma exists_third {Alt : Type*} {a b c : Alt}
