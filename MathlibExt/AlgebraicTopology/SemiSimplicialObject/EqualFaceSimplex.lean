@@ -141,9 +141,9 @@ private lemma cell_isIso {k b : ℕ} (h : k < b) : IsIso (cell R h) :=
   cellIso_hom R h ▸ (cellIso R h).isIso_hom
 
 /-- **Relative chains for an interval of equal-face skeleta.** For $a\le b$, quotient
-the chains of stage $b$ by those of stage $a$. This
-is the cokernel of the map induced by the actual skeletal inclusion. Degree $a$ is
-retained, degree $b$ is not, and $a=0$ kills no simplices.
+the chains of stage $b$ by those of stage $a$, taking the cokernel of the skeletal inclusion.
+Exactly the degrees $a\le k<b$ retain a cell. For $a=b$ the quotient is zero, and
+for $a=0$ no cells are removed.
 
 Source: Derived here for the skeleta of the quotient posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
@@ -317,7 +317,8 @@ are included.
 
 Source: Posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
-edition, §2.1, Exercise 9, p. 131. The result is stated for arbitrary coefficients. -/
+edition, §2.1, Exercise 9, p. 131, for integral homology. The version for coefficient objects in an
+abelian category with the required coproducts is derived here. -/
 theorem absolute_vanish (n k : ℕ) (h : ¬ (k = 0 ∨ k = n ∧ Odd n)) :
     IsZero ((chains R (n + 1)).homology k) := by
   apply (absBand R (n + 1)).vanish
@@ -409,7 +410,7 @@ theorem split_projection {a b : ℕ} (h : a ≤ b) (k : ℕ) : IsSplitEpi ((pair
   · exact IsSplitEpi.mk' ⟨0, (relative_dead R h (by omega : ¬ (a ≤ k ∧ k < b))).eq_of_src _ _⟩
 
 /-- **Connecting maps for attaching a simplex in the equal-face filtration.** On adding
-an even-dimensional simplex, its oriented relative class goes to the preceding odd
+a positive even-dimensional simplex, its oriented relative class goes to the preceding odd
 absolute generator with positive sign. The connecting map is an isomorphism in the
 marked coordinates, not multiplication by the number of faces.
 
