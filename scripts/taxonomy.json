@@ -1316,6 +1316,7 @@
   "MathlibExt/Analysis/Numerical/ObservedOrder": {"to": "Analysis/numerical-analysis", "title": "Simulation verification and validation"},
   "MathlibExt/Analysis/Numerical/OneLegTwin": {"to": "Analysis/numerical-analysis", "title": "Linear multistep methods"},
   "MathlibExt/Analysis/Numerical/OrderedDotProductError": {"to": "Analysis/numerical-analysis", "title": "Ordered dot-product error bound"},
+  "MathlibExt/Analysis/Numerical/OstrowskiReich": {"to": "Analysis/numerical-analysis", "title": "Stationary iterative methods"},
   "MathlibExt/Analysis/Numerical/PeriodicLeapfrogStencil": {"to": "Analysis/numerical-analysis", "title": "Periodic leapfrog stencil"},
   "MathlibExt/Analysis/Numerical/PeriodicUpwindDiffusion": {"to": "Analysis/numerical-analysis", "title": "Upwind scheme"},
   "MathlibExt/Analysis/Numerical/PeriodicYeeEnergy": {"to": "Analysis/numerical-analysis", "title": "Periodic staggered-grid energy stability of the leapfrog update"},

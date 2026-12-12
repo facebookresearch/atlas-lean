@@ -145366,6 +145366,7 @@
 "Matrix.orthogonalizes_transpose_mul_mul_add": "6b73f8928cca71a9",
 "Matrix.oscillation_le_of_mem_rowStochastic": "08ac888f6a2168f9",
 "Matrix.oscillation_mulVec_le_of_mem_rowStochastic": "7ee9c096eb4e82c6",
+"Matrix.ostrowski_reich": "8139289a2bd017aa",
 "Matrix.pathWeight": "0f59f7d7a1b21c1b",
 "Matrix.patternRegular_iff": "1354990a257eda7a",
 "Matrix.pencilChainPolynomial": "45beb7a887f6d350",
