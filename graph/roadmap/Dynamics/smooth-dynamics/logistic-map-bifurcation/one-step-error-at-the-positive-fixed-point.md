@@ -8,12 +8,14 @@ $$
 
 For $1<r\le 2$, the factor $1-rx$ has absolute value less than one throughout $(0,1)$. For $2<r\le 3$, the part of $(0,1)$ where it has absolute value less than one is $(0,2/r)$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Logistic Map](logistic-map.md)
 - [Fixed points and multipliers of the logistic map](fixed-points.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Fixed points and multipliers of the logistic map](fixed-points.md) (the formula for $p$)
 
