@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Data.Fintype.Pi
+public import CSLibExt.Complexity.Hastad.LongCode.Encoding
 
 /-!
 # Local equations of Håstad's long-code test on one edge
@@ -35,6 +36,9 @@ namespace Cslib.Complexity.Hastad
 `p / q`, the list of local equations `(j, i₁, i₂, b)`, read `A[j] ⊕ B[i₁] ⊕ B[i₂] = b`, of
 Håstad's long-code test on an edge with projection `π`, as described in the module docstring. -/
 def localTests (p q LA LB : ℕ) (π : Fin LA → Fin LB) : List (ℕ × ℕ × ℕ × Bool) :=
-  []
+  (List.finRange (2 ^ LB)).flatMap fun ky => (List.finRange (2 ^ LA)).flatMap fun ku =>
+    (List.finRange (2 ^ LA)).flatMap fun kz =>
+      LongCode.localBlock p q π ((LongCode.cube LB).symm ky) ((LongCode.cube LA).symm ku)
+        ((LongCode.cube LA).symm kz)
 
 end Cslib.Complexity.Hastad
