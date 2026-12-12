@@ -9,6 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Biology.Epidemiology.EulerLotka
+public import MathlibExt.Probability.Distributions.GaussianCdf
+public import MathlibExt.Probability.Median
 public import Mathlib.Probability.Distributions.Gaussian.Real
 
 /-!
@@ -20,7 +22,7 @@ active interventions, the reproduction number is
 `R_{t,c} = R_{0,c} ∏ᵢ exp (-α_{i,c} x_{i,t,c})`, `α_{i,c} = αᵢ + z_{i,c}`,
 
 where `R_{0,c} > 0` is the country's baseline, `αᵢ` the mean effect of intervention `i` and
-`z_{i,c}` the country's deviation from it, drawn from `N(0, σᵢ²)` (partial pooling). The
+`z_{i,c}` the country's deviation from it, with `z_{i,c} ∼ N(0, σᵢ²)` (partial pooling). The
 *effectiveness* of an intervention with effect `α` is `e = 1 - exp (-α)`, the fraction of the
 reproduction number it removes.
 
@@ -31,9 +33,12 @@ country deviations.
 
 Source: J. M. Brauner, S. Mindermann, M. Sharma et al., *Inferring the effectiveness of
 government interventions against COVID-19*, Science 371 (2021) eabd9338, Materials and methods,
-"Model". The growth rate uses the Euler–Lotka relation `R = (1 + r / b)^a` for a gamma
-generation interval of shape `a` and rate `b`
-(`MathlibExt.Biology.Epidemiology.EulerLotka.reproductionNumber_gammaMeasure`).
+"Model": the product form of `R_{t,c}`, the partially pooled effects, the effectiveness
+`1 - exp (-α)`, the remark that an intervention's absolute effect is smaller when `R` is lower,
+and the gamma generation interval. The bounds on the joint effectiveness, the control threshold,
+the median and mean effectiveness and the growth-rate formula are derived here; the growth rate
+uses the Euler–Lotka relation `R = (1 + r / b)^a` for a gamma generation interval of shape `a`
+and rate `b` (`MathlibExt.Biology.Epidemiology.EulerLotka.reproductionNumber_gammaMeasure`).
 
 ## Main definitions
 
@@ -52,7 +57,7 @@ generation interval of shape `a` and rate `b`
   `max_{i ∈ A} eᵢ ≤ e_A ≤ ∑_{i ∈ A} eᵢ`.
 * `reproductionNumber_lt_one_iff`: with the set `A` active, `R < 1` iff
   `∑_{i ∈ A} αᵢ > log R₀`.
-* `effectiveness_isMedian_gaussianReal`, `integral_effectiveness_gaussianReal`,
+* `isMedian_map_effectiveness_gaussianReal_iff`, `integral_effectiveness_gaussianReal`,
   `integral_effectiveness_gaussianReal_lt`: for an effect `α + z`, `z ∼ N(0, σ²)`, the median
   effectiveness is `1 - exp (-α)` and the mean is `1 - exp (-α + σ² / 2)`, smaller when `σ² > 0`.
 * `growthRate_spec`, `eq_growthRate`: `growthRate a b R` is the unique growth rate `r > -b`
@@ -64,7 +69,7 @@ generation interval of shape `a` and rate `b`
 @[expose] public section
 
 open MeasureTheory ProbabilityTheory Real Finset
-open scoped NNReal ENNReal
+open scoped NNReal
 
 namespace Domains.Biology.Epidemiology.LogLinearInterventionEffects
 
@@ -72,34 +77,50 @@ variable {ι : Type*}
 
 /-- The **reproduction number of the log-linear model** for one country on one day:
 `R₀ ∏ᵢ exp (-αᵢ xᵢ)`, with baseline `R₀`, effects `αᵢ` and indicators `xᵢ ∈ {0, 1}` of the active
-interventions (`x i = true` when intervention `i` is active). -/
+interventions (`x i = true` when intervention `i` is active).
+
+Source: Brauner et al. (2021), Materials and methods, "Model". -/
 noncomputable def reproductionNumber [Fintype ι] (R₀ : ℝ) (α : ι → ℝ) (x : ι → Bool) : ℝ :=
   R₀ * ∏ i, exp (-α i * (if x i then 1 else 0))
 
 /-- The model's **reproduction number `R_{t,c}`** for the country `c` on the day `t`: baseline
 `R₀ c`, effects `αᵢ + zᵢ_c` (mean effect plus the country's deviation) and indicators
-`x i t c`. In the source the deviations `zᵢ_c` are independent draws from `N(0, σᵢ²)`. -/
+`x i t c`. In the source each deviation is drawn as `z_{i,c} ∼ N(0, σᵢ²)`.
+
+Source: Brauner et al. (2021), Materials and methods, "Model". -/
 noncomputable def countryReproductionNumber [Fintype ι] {C T : Type*} (R₀ : C → ℝ) (α : ι → ℝ)
     (z : ι → C → ℝ) (x : ι → T → C → Bool) (t : T) (c : C) : ℝ :=
   reproductionNumber (R₀ c) (fun i => α i + z i c) (fun i => x i t c)
 
 /-- The **effectiveness** `1 - exp (-α)` of an intervention with effect `α`: the fraction of the
-reproduction number that switching it on removes. -/
+reproduction number that switching it on removes.
+
+Source: Brauner et al. (2021), Materials and methods, "Model". -/
 noncomputable def effectiveness (α : ℝ) : ℝ :=
   1 - exp (-α)
 
 /-- The **joint effectiveness** `1 - ∏_{i ∈ A} (1 - eᵢ)` of a set `A` of interventions with
-effects `αᵢ`. -/
+effects `αᵢ`: the fraction of the reproduction number that switching them all on removes.
+
+Source: derived here from Brauner et al. (2021), Materials and methods, "Model". -/
 noncomputable def jointEffectiveness (α : ι → ℝ) (A : Finset ι) : ℝ :=
   1 - ∏ i ∈ A, (1 - effectiveness (α i))
 
 /-- The **growth rate** `b (R^{1/a} - 1)` of an epidemic with reproduction number `R` and a gamma
-generation interval of shape `a` and rate `b` (see `growthRate_spec`). -/
+generation interval of shape `a` and rate `b` (see `growthRate_spec`).
+
+Source: derived here from the Euler–Lotka relation for a gamma generation interval
+(`MathlibExt.Biology.Epidemiology.EulerLotka.reproductionNumber_gammaMeasure`); Brauner et al.
+(2021) use the one-to-one correspondence between growth rate and reproduction number. -/
 noncomputable def growthRate (a b R : ℝ) : ℝ :=
   b * (R ^ (1 / a) - 1)
 
 theorem one_sub_effectiveness (α : ℝ) : 1 - effectiveness α = exp (-α) := by
   simp [effectiveness]
+
+theorem effectiveness_lt_one (α : ℝ) : effectiveness α < 1 := by
+  rw [effectiveness]
+  linarith [exp_pos (-α)]
 
 theorem reproductionNumber_eq [Fintype ι] (R₀ : ℝ) (α : ι → ℝ) (x : ι → Bool) :
     reproductionNumber R₀ α x = R₀ * exp (-∑ i, α i * (if x i then 1 else 0)) := by
@@ -110,14 +131,18 @@ theorem reproductionNumber_pos [Fintype ι] {R₀ : ℝ} (hR₀ : 0 < R₀) (α 
   rw [reproductionNumber_eq]
   positivity
 
-/-- **(1) Log-linearity.** `log R = log R₀ - ∑ᵢ αᵢ xᵢ`. -/
+/-- **Log-linearity.** For a baseline `R₀ > 0`, `log R = log R₀ - ∑ᵢ αᵢ xᵢ`.
+
+Source: Brauner et al. (2021), Materials and methods, "Model". -/
 theorem log_reproductionNumber [Fintype ι] {R₀ : ℝ} (hR₀ : 0 < R₀) (α : ι → ℝ) (x : ι → Bool) :
     log (reproductionNumber R₀ α x) = log R₀ - ∑ i, α i * (if x i then 1 else 0) := by
   rw [reproductionNumber_eq, log_mul hR₀.ne' (exp_pos _).ne', log_exp]
   ring
 
-/-- **(1) Switching on one intervention.** If intervention `i` is off, switching it on multiplies
-the reproduction number by `1 - eᵢ`, whatever the baseline and the other interventions. -/
+/-- **Switching on one intervention.** If intervention `i` is off, switching it on multiplies
+the reproduction number by `1 - eᵢ`, whatever the baseline and the other interventions.
+
+Source: Brauner et al. (2021), Materials and methods, "Model". -/
 theorem reproductionNumber_update_true [Fintype ι] [DecidableEq ι] (R₀ : ℝ) (α : ι → ℝ)
     {x : ι → Bool} {i : ι} (hi : x i = false) :
     reproductionNumber R₀ α (Function.update x i true) =
@@ -139,8 +164,11 @@ theorem reproductionNumber_update_true [Fintype ι] [DecidableEq ι] (R₀ : ℝ
     exp_add]
   ring
 
-/-- **(1) Absolute reduction.** Switching on intervention `i` removes `eᵢ R` from the reproduction
-number `R`. -/
+/-- **Absolute reduction.** Switching on intervention `i` removes `eᵢ R` from the reproduction
+number `R`, an amount proportional to the current `R`.
+
+Source: Brauner et al. (2021), Materials and methods, "Model" (the absolute effect is smaller
+when `R` is lower). -/
 theorem reproductionNumber_sub_update_true [Fintype ι] [DecidableEq ι] (R₀ : ℝ) (α : ι → ℝ)
     {x : ι → Bool} {i : ι} (hi : x i = false) :
     reproductionNumber R₀ α x - reproductionNumber R₀ α (Function.update x i true) =
@@ -148,13 +176,17 @@ theorem reproductionNumber_sub_update_true [Fintype ι] [DecidableEq ι] (R₀ :
   rw [reproductionNumber_update_true R₀ α hi]
   ring
 
-/-- **(2) Combination.** `e_A = 1 - exp (-∑_{i ∈ A} αᵢ)`. -/
+/-- **Joint effectiveness.** `e_A = 1 - exp (-∑_{i ∈ A} αᵢ)`.
+
+Source: derived here. -/
 theorem jointEffectiveness_eq (α : ι → ℝ) (A : Finset ι) :
     jointEffectiveness α A = 1 - exp (-∑ i ∈ A, α i) := by
   simp only [jointEffectiveness, one_sub_effectiveness, ← Real.exp_sum, Finset.sum_neg_distrib]
 
-/-- **(2) Lower bound.** With nonnegative effects, each intervention of `A` is at most as
-effective as `A`: `max_{i ∈ A} eᵢ ≤ e_A`. -/
+/-- **Joint effectiveness, lower bound.** With nonnegative effects, each intervention of `A` is
+at most as effective as `A`: `max_{i ∈ A} eᵢ ≤ e_A`.
+
+Source: derived here. -/
 theorem effectiveness_le_jointEffectiveness {α : ι → ℝ} {A : Finset ι}
     (hα : ∀ j ∈ A, 0 ≤ α j) {i : ι} (hi : i ∈ A) :
     effectiveness (α i) ≤ jointEffectiveness α A := by
@@ -162,7 +194,9 @@ theorem effectiveness_le_jointEffectiveness {α : ι → ℝ} {A : Finset ι}
   have := Finset.single_le_sum hα hi
   linarith [exp_le_exp.mpr (neg_le_neg this)]
 
-/-- **(2) Union bound.** With nonnegative effects, `e_A ≤ ∑_{i ∈ A} eᵢ`. -/
+/-- **Joint effectiveness, union bound.** With nonnegative effects, `e_A ≤ ∑_{i ∈ A} eᵢ`.
+
+Source: derived here. -/
 theorem jointEffectiveness_le_sum {α : ι → ℝ} {A : Finset ι} (hα : ∀ j ∈ A, 0 ≤ α j) :
     jointEffectiveness α A ≤ ∑ i ∈ A, effectiveness (α i) := by
   classical
@@ -174,9 +208,6 @@ theorem jointEffectiveness_le_sum {α : ι → ℝ} {A : Finset ι} (hα : ∀ j
     rw [Finset.prod_insert hj, Finset.sum_insert hj]
     have hP : ∏ k ∈ A, (1 - effectiveness (α k)) = exp (-∑ k ∈ A, α k) := by
       simp only [one_sub_effectiveness, ← Real.exp_sum, Finset.sum_neg_distrib]
-    have hP0 : 0 ≤ ∏ k ∈ A, (1 - effectiveness (α k)) := by
-      rw [hP]
-      positivity
     have hP1 : ∏ k ∈ A, (1 - effectiveness (α k)) ≤ 1 := by
       rw [hP, exp_le_one_iff, neg_nonpos]
       exact Finset.sum_nonneg fun k hk => hα k (Finset.mem_insert_of_mem hk)
@@ -185,8 +216,10 @@ theorem jointEffectiveness_le_sum {α : ι → ℝ} {A : Finset ι} (hα : ∀ j
       exact hα j (Finset.mem_insert_self j A)
     nlinarith [mul_nonneg hej (sub_nonneg.mpr hP1)]
 
-/-- **(3) Control threshold.** With exactly the interventions of `A` active, the reproduction
-number is below `1` iff `∑_{i ∈ A} αᵢ > log R₀`. -/
+/-- **Control threshold.** For a baseline `R₀ > 0` and exactly the interventions of `A` active,
+the reproduction number is below `1` iff `∑_{i ∈ A} αᵢ > log R₀`.
+
+Source: derived here. -/
 theorem reproductionNumber_lt_one_iff [Fintype ι] [DecidableEq ι] {R₀ : ℝ} (hR₀ : 0 < R₀)
     (α : ι → ℝ) (A : Finset ι) :
     reproductionNumber R₀ α (fun i => decide (i ∈ A)) < 1 ↔ log R₀ < ∑ i ∈ A, α i := by
@@ -197,45 +230,96 @@ theorem reproductionNumber_lt_one_iff [Fintype ι] [DecidableEq ι] {R₀ : ℝ}
     log_mul hR₀.ne' (exp_pos _).ne', log_exp, log_one]
   constructor <;> intro h <;> linarith
 
-theorem effectiveness_le_effectiveness_iff {α β : ℝ} :
-    effectiveness α ≤ effectiveness β ↔ α ≤ β := by
-  rw [effectiveness, effectiveness, sub_le_sub_iff_left, exp_le_exp, neg_le_neg_iff]
+/-- The centred Gaussian law has `0` as its only median, also for variance `0`, where it is the
+point mass at `0`. -/
+theorem isMedian_gaussianReal_zero_iff (v : ℝ≥0) {z : ℝ} :
+    IsMedian (gaussianReal 0 v) z ↔ z = 0 := by
+  rcases eq_or_ne v 0 with rfl | hv
+  · rw [gaussianReal_zero_var]
+    simp only [IsMedian, measureReal_def, Measure.dirac_apply' _ measurableSet_Iic,
+      Measure.dirac_apply' _ measurableSet_Ici, Set.indicator, Set.mem_Iic, Set.mem_Ici,
+      Pi.one_apply]
+    constructor
+    · rintro ⟨h₁, h₂⟩
+      by_contra hz
+      rcases lt_or_gt_of_ne hz with hz | hz
+      · simp [not_le.mpr hz] at h₁
+        linarith
+      · simp [not_le.mpr hz] at h₂
+        linarith
+    · rintro rfl
+      norm_num
+  · have hIic : ∀ y, (gaussianReal 0 v).real (Set.Iic y) = cdf (gaussianReal 0 v) y :=
+      fun y => (cdf_eq_real _ y).symm
+    have hIci : ∀ y, (gaussianReal 0 v).real (Set.Ici y) = 1 - cdf (gaussianReal 0 v) y := by
+      intro y
+      rw [← Set.compl_Iio, probReal_compl_eq_one_sub measurableSet_Iio,
+        measureReal_Iio_gaussianReal 0 y hv, cdf_gaussianReal_eq_std 0 y hv]
+    have hzero : cdf (gaussianReal 0 v) 0 = 1 / 2 := by
+      rw [cdf_gaussianReal_eq_std 0 0 hv, sub_zero, zero_div, cdf_gaussianReal_zero]
+    have hmono := strictMono_cdf_gaussianReal 0 hv
+    simp only [IsMedian, hIic, hIci]
+    constructor
+    · rintro ⟨h₁, h₂⟩
+      have heq : cdf (gaussianReal 0 v) z = cdf (gaussianReal 0 v) 0 := by
+        rw [hzero]
+        linarith
+      exact hmono.injective heq
+    · rintro rfl
+      rw [hzero]
+      norm_num
 
-/-- **(4) Median effectiveness.** If the effect is `α + z` with `z ∼ N(0, v)`, then `1 - exp (-α)`
-is a median of the effectiveness: it is at least and at most that value with probability at
-least `1 / 2` each. -/
-theorem effectiveness_isMedian_gaussianReal (α : ℝ) (v : ℝ≥0) :
-    1 / 2 ≤ gaussianReal 0 v {z | effectiveness (α + z) ≤ effectiveness α} ∧
-      1 / 2 ≤ gaussianReal 0 v {z | effectiveness α ≤ effectiveness (α + z)} := by
-  have hle : {z : ℝ | effectiveness (α + z) ≤ effectiveness α} = Set.Iic 0 := by
-    ext z
-    simp [effectiveness_le_effectiveness_iff]
-  have hge : {z : ℝ | effectiveness α ≤ effectiveness (α + z)} = Set.Ici 0 := by
-    ext z
-    simp [effectiveness_le_effectiveness_iff]
-  have hsymm : gaussianReal 0 v (Set.Ici 0) = gaussianReal 0 v (Set.Iic 0) := by
-    have h := gaussianReal_map_neg (μ := (0 : ℝ)) (v := v)
-    rw [neg_zero] at h
-    conv_lhs => rw [← h]
-    rw [Measure.map_apply measurable_neg measurableSet_Ici]
-    congr 1
-    ext z
-    simp
-  have htot : gaussianReal 0 v (Set.Iic 0) + gaussianReal 0 v (Set.Ioi 0) = 1 := by
-    rw [← measure_union (Set.disjoint_left.mpr fun _ h₁ h₂ => not_lt.mpr h₁ h₂) measurableSet_Ioi,
-      Set.Iic_union_Ioi, measure_univ]
-  have hmono : gaussianReal 0 v (Set.Ioi 0) ≤ gaussianReal 0 v (Set.Ici 0) :=
-    measure_mono Set.Ioi_subset_Ici_self
-  have half : 1 / 2 ≤ gaussianReal 0 v (Set.Iic 0) := by
-    rw [ENNReal.div_le_iff_le_mul (Or.inl two_ne_zero) (Or.inl ENNReal.ofNat_ne_top), mul_two]
-    calc (1 : ℝ≥0∞) = gaussianReal 0 v (Set.Iic 0) + gaussianReal 0 v (Set.Ioi 0) := htot.symm
-      _ ≤ gaussianReal 0 v (Set.Iic 0) + gaussianReal 0 v (Set.Iic 0) :=
-        add_le_add le_rfl (hmono.trans hsymm.le)
-  rw [hle, hge, hsymm]
-  exact ⟨half, half⟩
+/-- **Median effectiveness.** If the effect is `α + z` with `z ∼ N(0, v)`, the median of the
+effectiveness `1 - exp (-(α + z))` is `1 - exp (-α)`, and it is the only median.
 
-/-- **(4) Mean effectiveness.** If the effect is `α + z` with `z ∼ N(0, v)`, the mean
-effectiveness is `1 - exp (-α + v / 2)`. -/
+Source: derived here from Brauner et al. (2021), Materials and methods, "Model". -/
+theorem isMedian_map_effectiveness_gaussianReal_iff (α : ℝ) (v : ℝ≥0) {m : ℝ} :
+    IsMedian ((gaussianReal 0 v).map fun z => effectiveness (α + z)) m ↔
+      m = effectiveness α := by
+  have hf : Measurable fun z : ℝ => effectiveness (α + z) := by
+    unfold effectiveness
+    fun_prop
+  unfold IsMedian
+  rw [map_measureReal_apply hf measurableSet_Iic, map_measureReal_apply hf measurableSet_Ici]
+  rcases le_or_gt 1 m with h1 | h1
+  · have hempty : (fun z => effectiveness (α + z)) ⁻¹' Set.Ici m = ∅ := by
+      ext z
+      simp only [Set.mem_preimage, Set.mem_Ici, Set.mem_empty_iff_false, iff_false, not_le]
+      exact (effectiveness_lt_one _).trans_le h1
+    rw [hempty, measureReal_empty]
+    constructor
+    · rintro ⟨_, h⟩
+      norm_num at h
+    · intro h
+      linarith [effectiveness_lt_one α]
+  · have hpos : 0 < 1 - m := by linarith
+    have hIic : (fun z => effectiveness (α + z)) ⁻¹' Set.Iic m = Set.Iic (-α - log (1 - m)) := by
+      ext z
+      simp only [Set.mem_preimage, Set.mem_Iic, effectiveness]
+      rw [sub_le_comm, ← log_le_iff_le_exp hpos]
+      constructor <;> intro h <;> linarith
+    have hIci : (fun z => effectiveness (α + z)) ⁻¹' Set.Ici m = Set.Ici (-α - log (1 - m)) := by
+      ext z
+      simp only [Set.mem_preimage, Set.mem_Ici, effectiveness]
+      rw [le_sub_comm, ← le_log_iff_exp_le hpos]
+      constructor <;> intro h <;> linarith
+    rw [hIic, hIci]
+    change IsMedian (gaussianReal 0 v) _ ↔ _
+    rw [isMedian_gaussianReal_zero_iff]
+    constructor
+    · intro h0
+      have hlog : log (1 - m) = -α := by linarith
+      have h1m : 1 - m = exp (-α) := by rw [← hlog, exp_log hpos]
+      rw [effectiveness]
+      linarith
+    · intro hm
+      rw [hm, one_sub_effectiveness, log_exp]
+      ring
+
+/-- **Mean effectiveness.** If the effect is `α + z` with `z ∼ N(0, v)`, the mean
+effectiveness is `1 - exp (-α + v / 2)`.
+
+Source: derived here from Brauner et al. (2021), Materials and methods, "Model". -/
 theorem integral_effectiveness_gaussianReal (α : ℝ) (v : ℝ≥0) :
     ∫ z, effectiveness (α + z) ∂(gaussianReal 0 v) = 1 - exp (-α + v / 2) := by
   have hmgf : ∫ z, exp (-1 * z) ∂(gaussianReal 0 v) = exp (v / 2) := by
@@ -254,17 +338,21 @@ theorem integral_effectiveness_gaussianReal (α : ℝ) (v : ℝ≥0) :
     ← exp_add]
   simp
 
-/-- **(4) The mean is below the median.** For `v > 0` the mean effectiveness is smaller than the
-median `1 - exp (-α)`. -/
+/-- **The mean effectiveness is below the median.** For `v > 0` the mean effectiveness is
+smaller than the median `1 - exp (-α)`; for `v = 0` the two agree.
+
+Source: derived here. -/
 theorem integral_effectiveness_gaussianReal_lt (α : ℝ) {v : ℝ≥0} (hv : 0 < v) :
     ∫ z, effectiveness (α + z) ∂(gaussianReal 0 v) < effectiveness α := by
   rw [integral_effectiveness_gaussianReal, effectiveness]
   have hv' : (0 : ℝ) < v := by exact_mod_cast hv
   linarith [exp_lt_exp.mpr (show -α < -α + (v : ℝ) / 2 by linarith)]
 
-/-- **(5) Growth rate.** For a gamma generation interval of shape `a > 0` and rate `b > 0` and a
+/-- **Growth rate.** For a gamma generation interval of shape `a > 0` and rate `b > 0` and a
 reproduction number `R > 0`, the growth rate `r = b (R^{1/a} - 1)` exceeds `-b` and solves the
-Euler–Lotka equation with reproduction number `R`. -/
+Euler–Lotka equation with reproduction number `R`.
+
+Source: derived here from the Euler–Lotka relation for a gamma generation interval. -/
 theorem growthRate_spec {a b R : ℝ} (ha : 0 < a) (hb : 0 < b) (hR : 0 < R) :
     -b < growthRate a b R ∧
       MathlibExt.Biology.Epidemiology.EulerLotka.reproductionNumber (gammaMeasure a b)
@@ -281,8 +369,11 @@ theorem growthRate_spec {a b R : ℝ} (ha : 0 < a) (hb : 0 < b) (hR : 0 < R) :
     ring
   rw [h1, ← rpow_mul hR.le, one_div_mul_cancel ha.ne', rpow_one]
 
-/-- **(5) Uniqueness of the growth rate.** A growth rate `r > -b` whose Euler–Lotka reproduction
-number for the gamma generation interval is `R` equals `b (R^{1/a} - 1)`. -/
+/-- **Uniqueness of the growth rate.** A growth rate `r > -b` whose Euler–Lotka reproduction
+number for the gamma generation interval of shape `a > 0` and rate `b > 0` is `R` equals
+`b (R^{1/a} - 1)`.
+
+Source: derived here from the Euler–Lotka relation for a gamma generation interval. -/
 theorem eq_growthRate {a b R r : ℝ} (ha : 0 < a) (hb : 0 < b) (hr : -b < r)
     (h : MathlibExt.Biology.Epidemiology.EulerLotka.reproductionNumber (gammaMeasure a b) r = R) :
     r = growthRate a b R := by
@@ -296,9 +387,11 @@ theorem eq_growthRate {a b R r : ℝ} (ha : 0 < a) (hb : 0 < b) (hr : -b < r)
   field_simp
   ring
 
-/-- **(5) Effect of one intervention on the growth rate.** Switching on intervention `i`
-multiplies `1 + r / b` by `exp (-αᵢ / a)`, where `r` is the growth rate of the reproduction
-number for a gamma generation interval of shape `a` and rate `b`. -/
+/-- **Effect of one intervention on the growth rate.** For a baseline `R₀ > 0` and `b > 0`,
+switching on intervention `i` multiplies `1 + r / b` by `exp (-αᵢ / a)`, where `r` is the growth
+rate of the reproduction number for a gamma generation interval of shape `a` and rate `b`.
+
+Source: derived here. -/
 theorem one_add_growthRate_div_update_true [Fintype ι] [DecidableEq ι] {a b R₀ : ℝ} (hb : 0 < b)
     (hR₀ : 0 < R₀) (α : ι → ℝ) {x : ι → Bool} {i : ι} (hi : x i = false) :
     1 + growthRate a b (reproductionNumber R₀ α (Function.update x i true)) / b =

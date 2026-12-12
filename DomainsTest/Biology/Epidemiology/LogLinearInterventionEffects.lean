@@ -16,7 +16,8 @@ import Domains.Biology.Epidemiology.LogLinearInterventionEffects
 Two interventions with effects `log 2` and `log 3` on a baseline `R₀ = 3`: each halves or
 thirds the reproduction number, together they bring it to `1/2`, the pair has joint
 effectiveness `5/6`, and the control threshold puts the reproduction number below `1` with
-both active but not with the first alone.
+both active but not with the first alone. Under a Gaussian deviation the first intervention's
+effectiveness has the unique median `1/2`, above its mean.
 
 Source: J. M. Brauner, S. Mindermann, M. Sharma et al., *Inferring the effectiveness of
 government interventions against COVID-19*, Science 371 (2021) eabd9338, Materials and methods.
@@ -50,8 +51,8 @@ example : jointEffectiveness effects Finset.univ = 5 / 6 := by
   norm_num
 
 /-- Both interventions together bring `R` below `1`: `log 2 + log 3 > log 3`. -/
-example : reproductionNumber 3 effects (fun i => decide (i ∈ (Finset.univ : Finset (Fin 2)))) < 1 :=
-  by
+example :
+    reproductionNumber 3 effects (fun i => decide (i ∈ (Finset.univ : Finset (Fin 2)))) < 1 := by
   rw [reproductionNumber_lt_one_iff (by norm_num), Fin.sum_univ_two]
   simp only [effects, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
   linarith [log_pos (by norm_num : (1 : ℝ) < 2)]
@@ -61,6 +62,15 @@ example : ¬ reproductionNumber 3 effects (fun i => decide (i ∈ ({0} : Finset 
   rw [reproductionNumber_lt_one_iff (by norm_num), Finset.sum_singleton]
   simp only [effects, Matrix.cons_val_zero, not_lt]
   exact log_le_log (by norm_num) (by norm_num)
+
+/-- Under a variance-`1` deviation, `1/2` is the only median of the first intervention's
+effectiveness. -/
+example (m : ℝ) :
+    ProbabilityTheory.IsMedian
+        ((ProbabilityTheory.gaussianReal 0 1).map fun z => effectiveness (log 2 + z)) m ↔
+      m = 1 / 2 := by
+  rw [isMedian_map_effectiveness_gaussianReal_iff, effectiveness, exp_neg, exp_log (by norm_num)]
+  norm_num
 
 /-- The mean effectiveness under a variance-`1` deviation is below the median. -/
 example : ∫ z, effectiveness (log 2 + z) ∂(ProbabilityTheory.gaussianReal 0 1) <
