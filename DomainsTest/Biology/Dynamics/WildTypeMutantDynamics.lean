@@ -13,8 +13,12 @@ import Domains.Biology.Dynamics.WildTypeMutantDynamics
 
 Concrete-instance checks of `wildType_mutant_dynamics` with clearance `1`, replication `3`,
 mutation rate `1 / 4`, and `m = 2`, `n = 5` marked positions: the initial values, the three
-differential equations, the three closed forms, and positivity of the wild type.
+differential equations, the three closed forms, and positivity of the wild type. Checks of
+`mutation_rate_threshold`: growth at mutation rate `1 / 4`, decline at `1 / 2`, the error
+threshold `1 / 2` for replication `4`, clearance `1` and `m = 2`, and the logarithmic criterion.
 -/
+
+open Filter Topology
 
 namespace DomainsTest.Biology.WildTypeMutantDynamics
 
@@ -76,5 +80,37 @@ example (T : ℝ) (hT : 0 ≤ T) : 0 < (mutagenesisTrajectory 1 3 (1 / 4) 2 5 T)
     ((wildType_mutant_dynamics 1 3 (1 / 4) 2 5).2.2.2 T hT).2.1
   rw [h]
   exact Real.exp_pos _
+
+/-- Below the error threshold the total virus grows without bound: `3 (3 / 4)^2 > 1`. -/
+example : Tendsto (fun t => (mutagenesisTrajectory 1 3 (1 / 4) 2 5 t).1 +
+    (mutagenesisTrajectory 1 3 (1 / 4) 2 5 t).2) atTop atTop :=
+  ((mutation_rate_threshold.1 1 3 (1 / 4) 2 5).1 (by norm_num)).2
+
+/-- Above it the total virus declines to `0`: `3 (1 / 2)^2 < 1`. -/
+example : Tendsto (fun t => (mutagenesisTrajectory 1 3 (1 / 2) 2 5 t).1 +
+    (mutagenesisTrajectory 1 3 (1 / 2) 2 5 t).2) atTop (𝓝 0) :=
+  ((mutation_rate_threshold.1 1 3 (1 / 2) 2 5).2 (by norm_num)).2
+
+/-- The error threshold for replication `4`, clearance `1` and `m = 2` is `1 / 2`, and rates
+above it suppress replication. -/
+example : (1 - (1 / 4 : ℝ) ^ ((2 : ℝ)⁻¹) = 1 / 2) ∧
+    ∀ u : ℝ, 0 ≤ u → u < 1 → (4 * (1 - u) ^ 2 < 1 ↔ 1 / 2 < u) := by
+  obtain ⟨-, -, -, huniq, hsep⟩ :=
+    mutation_rate_threshold.2.2 1 4 2 one_pos (by norm_num) (by norm_num)
+  have h : (1 / 2 : ℝ) = 1 - (1 / 4 : ℝ) ^ ((2 : ℝ)⁻¹) := by
+    simpa using huniq (1 / 2) (by norm_num) (by norm_num) (by norm_num)
+  refine ⟨h.symm, fun u hu0 hu1 => ?_⟩
+  rw [h]
+  simpa using hsep u hu0 hu1
+
+/-- The sufficient logarithmic criterion: `log 3 < 2 < 3 · (9 / 10)`, so mutation rate `9 / 10`
+with `m = 3` suppresses replication at `b = 3`, `a = 1`. -/
+example : 3 * (1 - 9 / 10 : ℝ) ^ 3 < 1 := by
+  have hlog : Real.log (3 / 1) < (3 : ℕ) * (9 / 10 : ℝ) := by
+    have := Real.log_lt_sub_one_of_pos (by norm_num : (0 : ℝ) < 3 / 1) (by norm_num)
+    push_cast
+    linarith
+  exact (mutation_rate_threshold.2.1 1 3 (9 / 10) 3 one_pos (by norm_num) (by norm_num)
+    (by norm_num)).2.1 hlog
 
 end DomainsTest.Biology.WildTypeMutantDynamics
