@@ -164,21 +164,6 @@ other resolution. This describes the value problem, not a decision language. -/
 def IsOptimum (k : Cutoff) (i : InstanceData) (d : ℤ) : Prop :=
   (∃ choose, resolutionCost k i choose = d) ∧ ∀ choose, d ≤ resolutionCost k i choose
 
-/-- Minimizing the doubled distance is equivalent to maximizing the score of a square
-resolution. The optimal doubled distance and twice the maximal score sum to four times
-the number of gene families.
-Source: Cunha et al., arXiv:2411.01691, Section 3.2; the equivalence here follows by
-subtracting the score from the fixed number of extremities. -/
-theorem isOptimum_iff_maxScore (k : Cutoff) (i : InstanceData) (d : ℤ) :
-    IsOptimum k i d ↔
-      (∃ choose, (twiceScore k (resolved (singular i) choose) (duplicated i) : ℤ) =
-        4 * (familyCount i : ℤ) - d) ∧
-      ∀ choose, (twiceScore k (resolved (singular i) choose) (duplicated i) : ℤ) ≤
-        4 * (familyCount i : ℤ) - d := by
-  unfold IsOptimum resolutionCost
-  constructor <;> rintro ⟨⟨choose, hchoose⟩, hall⟩ <;>
-    exact ⟨⟨choose, by omega⟩, fun c => by have hc := hall c; omega⟩
-
 open Classical in
 /-- Twice the breakpoint double-distance formula: subtract twice the common adjacency
 multiplicity and the common telomere multiplicity from $4n$, where $n$ is the number of
