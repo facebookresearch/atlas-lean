@@ -9,6 +9,7 @@ If an MST $T \supseteq F$ omits $e$, the cycle of $T + e$ crosses the cut $(S, V
 ## Depends on
 
 - [Minimum-weight outgoing edges of a vertex set](minimum-weight-outgoing-edge.md)
+- [Minimum spanning trees via graphs on the whole vertex set](is-minimum-spanning-tree-iff.md)
 
 ## Proof depends on
 
