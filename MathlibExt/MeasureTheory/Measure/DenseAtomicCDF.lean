@@ -37,10 +37,8 @@ For $\mu=\sum_n w_n\delta_{d_n}$, the cumulative function $F(x)=\mu((-\infty,x])
 increasing and has derivative zero at almost every point for Lebesgue measure. It is continuous
 at $x$ exactly when $x$ is not one of the $d_n$.
 
-Source: derived here. The existence question is posed as an exercise in Richard F. Bass,
-*Real Analysis for Graduate Students*, version 5.0, §14.6, Exercise 14.10, p. 139,
-https://bass.math.uconn.edu/. The hint on p. 439 uses scaled Cantor–Lebesgue functions and
-translates. The dense atomic construction and its precise set of jumps are derived here. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §14.6,
+Exercise 14.10, p. 139, hint p. 439. -/
 theorem dense_atomic_cdf_strictMono_flat {d : ℕ → ℝ} (hd : DenseRange d) {w : ℕ → ℝ≥0∞}
     (hw : ∀ n, 0 < w n) (hs : ∑' n, w n = 1) :
     let μ := Measure.sum fun n ↦ w n • dirac (d n)
@@ -80,10 +78,8 @@ There exists a real function on the line which is strictly increasing, takes val
 $[0,1]$, and has derivative zero Lebesgue almost everywhere. In particular it is not
 constant on any nonempty open interval. The witness is discontinuous precisely at the rationals.
 
-Source: the existence question is posed as an exercise in Richard F. Bass, *Real Analysis for
-Graduate Students*, version 5.0, §14.6, Exercise 14.10, p. 139, https://bass.math.uconn.edu/.
-The hint on p. 439 constructs an example using Cantor–Lebesgue functions. The bounded
-example with jumps precisely at the rationals is an alternative constructed here. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §14.6,
+Exercise 14.10, p. 139, hint p. 439. -/
 theorem exists_strictMono_ae_hasDerivAt_zero_rational_jumps :
     ∃ f : ℝ → ℝ, StrictMono f ∧ (∀ x, f x ∈ Icc (0 : ℝ) 1) ∧
       (∀ᵐ x : ℝ, HasDerivAt f 0 x) ∧ ∀ x : ℝ, ContinuousAt f x ↔ x ∉ range ((↑) : ℚ → ℝ) := by
