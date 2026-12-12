@@ -1,3 +1,4 @@
 # No Event
 
-Probability of no birth or death when `b,d ≥ 0` and `z ≥ 0`.
+`noEvent b d z = exp (-(b + d) * z)`: probability of no birth or death over length
+`z`, for `b, d ≥ 0` and `z ≥ 0`.

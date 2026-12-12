@@ -24,42 +24,47 @@ open MeasureTheory Filter
 open scoped Topology
 open MathlibExt.Probability.LinearBirthDeath
 
-/-- A planar binary reconstructed tree, with ages before the present stored at bifurcations.
-The incoming stem begins at age `t`; leaves are at age zero. Every internal edge has positive
-length, and both daughters begin at their parent's age. -/
+/-- Admissible tree shapes: a leaf holds at any age `t` with `0 ≤ t`; a node at age `x`
+with daughters `l` and `r` holds when `0 < x`, `x < t`, and both daughters are
+admissible at `x`. Internal edges thus have positive length, and both daughters begin
+at their parent's age. -/
 def Admissible : ℝ → BinaryTree ℝ → Prop
   | t, .nil => 0 ≤ t
   | t, .node x l r => 0 < x ∧ x < t ∧ Admissible x l ∧ Admissible x r
 
-/-- Internal edges, including the stem: endpoint age and length, in preorder. -/
+/-- Internal edges as `(endpoint age, length)` pairs in preorder: `[]` for a leaf, else
+`(x, t - x)` followed by both daughters' edges at age `x`. Includes the stem. -/
 def internalBranches : ℝ → BinaryTree ℝ → List (ℝ × ℝ)
   | _, .nil => []
   | t, .node x l r => (x, t - x) :: (internalBranches x l ++ internalBranches x r)
 
-/-- Pendant lengths are the ages of their parent bifurcations (or the stem age for one tip). -/
+/-- Pendant lengths: `[t]` for a single tip, else both daughters' pendant lengths at age
+`x`. Each entry is the age of its parent bifurcation (or the stem age for one tip). -/
 def pendantBranches : ℝ → BinaryTree ℝ → List ℝ
   | t, .nil => [t]
   | _, .node x l r => pendantBranches x l ++ pendantBranches x r
 
-/-- Probability of no birth or death when `b,d ≥ 0` and `z ≥ 0`. -/
+/-- `noEvent b d z = exp (-(b + d) * z)`: probability of no birth or death over length
+`z`, for `b, d ≥ 0` and `z ≥ 0`. -/
 noncomputable def noEvent (b d z : ℝ) : ℝ := Real.exp (-(b + d) * z)
 
-/-- Contribution of exactly `n` hidden births along the retained lineage over length `z`,
-ending at age `x`. A first birth at elapsed time `s` has density `b * noEvent b d s`;
-either daughter may be retained, while the other has no descendants after `x + z - s`.
-Independent extinct daughter trees are integrated out by Kendall's `extinctionProb`.
-The probability interpretation uses `b > 0`, `d ≥ 0` and `x,z ≥ 0`. -/
+/-- `hiddenBirthTerm b d x 0 z = noEvent b d z`. For `n + 1`, integrate over the first
+birth at elapsed time `s ∈ [0, z]` with density `2 * b * noEvent b d s *
+extinctionProb b d (x + z - s)`: either daughter may be retained while the other has no
+descendants after `x + z - s`. The remaining `n` births run over `z - s`. Uses `b > 0`,
+`d ≥ 0` and `x, z ≥ 0`. -/
 noncomputable def hiddenBirthTerm (b d x : ℝ) : ℕ → ℝ → ℝ
   | 0, z => noEvent b d z
   | n + 1, z => ∫ s in Set.Icc 0 z,
       2 * b * noEvent b d s * extinctionProb b d (x + z - s) *
         hiddenBirthTerm b d x n (z - s)
 
-/-- First-event density retaining fewer than `n` events on each ancestral path.
-At a visible bifurcation the two ordered daughters evolve independently. At a hidden birth,
-one daughter is retained and the other goes extinct. A depth-zero truncation omits unresolved
-lineages. Density is with respect to Lebesgue measure on visible bifurcation ages for a fixed
-planar topology; extinct side trees have already been marginalized out. -/
+/-- Depth-`n` first-event density: `0` at depth `0`. At depth `n + 1`, a leaf contributes
+`noEvent b d t` plus hidden births integrated over `[0, t]`; a node at age `x` contributes
+`b * noEvent b d (t - x)` times both daughters' densities at `x`, plus hidden births
+integrated over `[0, t - x]` with extinction after `t - s`. At a visible bifurcation the
+two ordered daughters evolve independently; density is with respect to Lebesgue measure on
+visible bifurcation ages for a fixed planar topology. -/
 noncomputable def truncatedDensity (b d : ℝ) : ℕ → ℝ → BinaryTree ℝ → ℝ
   | 0, _, _ => 0
   | n + 1, t, .nil => noEvent b d t +
@@ -72,31 +77,38 @@ noncomputable def truncatedDensity (b d : ℝ) : ℕ → ℝ → BinaryTree ℝ 
           2 * b * noEvent b d s * extinctionProb b d (t - s) *
             truncatedDensity b d n (t - s) (.node x l r)
 
-/-- The first-event density after removing the truncation. Outside the admissible parameter
-domain this is the totalized `limUnder`; convergence on that domain is part of the result. -/
+/-- `treeDensity b d t T = limUnder atTop (fun n => truncatedDensity b d n t T)`: the
+first-event density after removing the truncation. Outside the admissible parameter domain
+this is the totalized `limUnder`; convergence on that domain is part of the result. -/
 noncomputable def treeDensity (b d t : ℝ) (T : BinaryTree ℝ) : ℝ :=
   limUnder atTop (fun n => truncatedDensity b d n t T)
 
-/-- The source's likelihood convention: multiply the planar first-event density by
-`(number of tips - 1)! `. This fixes the reference-density normalization in Eq. (19);
-it does not condition on a fixed tip count or on survival. The stem is included. -/
+/-- `reconstructedLikelihood b d t T = (numLeaves - 1)! * treeDensity b d t T`: the
+source's likelihood convention of Eq. (19), multiplying the planar first-event density by
+`(number of tips - 1)!`. This fixes the reference-density normalization; it does not
+condition on a fixed tip count or on survival. The stem is included. -/
 noncomputable def reconstructedLikelihood (b d t : ℝ) (T : BinaryTree ℝ) : ℝ :=
   ((T.numLeaves - 1).factorial : ℝ) * treeDensity b d t T
 
-/-- Closed form for the internal branch factor `G_{x,t}(z)` of Eq. (25).
-The age `t` only restricts the domain to `0 ≤ x`, `0 ≤ z`, `x + z ≤ t`.
-Real division is totalized outside the unequal-rate nonnegative-time domain. -/
+/-- Closed form for the internal branch factor `G_{x,t}(z)` of Eq. (25):
+`((b - d * exp ((d - b) * x)) / (b - d * exp ((d - b) * (z + x))))^2 * exp ((d - b) * z)`,
+for `b > 0`, `d ≥ 0`, `b ≠ d`. The age `t` only restricts the domain to `0 ≤ x`, `0 ≤ z`,
+`x + z ≤ t`. Real division is totalized outside the unequal-rate nonnegative-time domain. -/
 noncomputable def internalFactor (b d x z : ℝ) : ℝ :=
   ((b - d * Real.exp ((d - b) * x)) /
     (b - d * Real.exp ((d - b) * (z + x)))) ^ 2 * Real.exp ((d - b) * z)
 
-/-- Closed form for the pendant factor `D_t^{(1)}(z)` of Eq. (26), on `0 ≤ z ≤ t`. -/
+/-- Closed form for the pendant factor `D_t^{(1)}(z)` of Eq. (26):
+`(((b - d) * exp (d * z)) / (b - d * exp ((d - b) * z)))^2 * exp (-(b + d) * z)`,
+on `0 ≤ z ≤ t`. -/
 noncomputable def pendantFactor (b d z : ℝ) : ℝ :=
   (((b - d) * Real.exp (d * z)) /
     (b - d * Real.exp ((d - b) * z))) ^ 2 * Real.exp (-(b + d) * z)
 
-/-- Three-tip likelihood with root age ignored: the root splits at age `x₂`, and one daughter
-splits at age `x₁`. There is no incoming root edge or root speciation factor. -/
+/-- `threeTipLikelihood b d x₁ x₂ = 2 * treeDensity b d x₂ .nil * treeDensity b d x₂
+(.node x₁ .nil .nil)`: the root splits at age `x₂`, and one daughter splits at age `x₁`.
+The factor `2` counts the two choices of which daughter splits. There is no incoming root
+edge or root speciation factor. -/
 noncomputable def threeTipLikelihood (b d x₁ x₂ : ℝ) : ℝ :=
   2 * treeDensity b d x₂ .nil * treeDensity b d x₂ (.node x₁ .nil .nil)
 

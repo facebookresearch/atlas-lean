@@ -1,3 +1,4 @@
 # Pendant Branches
 
-Pendant lengths are the ages of their parent bifurcations (or the stem age for one tip).
+Pendant lengths: `[t]` for a single tip, else both daughters' pendant lengths at age
+`x`. Each entry is the age of its parent bifurcation (or the stem age for one tip).
