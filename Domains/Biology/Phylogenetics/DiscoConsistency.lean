@@ -842,32 +842,22 @@ private theorem quartets_eq_of_astralRun {s : TaggedTree (Fin n)} (hs : IsSpecie
 
 end Consistency
 
--- The hypothesis `_hcopies` (distinct copy identities in every sampled family) is kept from the
--- wanted statement but is not needed: the decomposition clause assumes well-formedness itself, and
--- the orthology and consistency clauses hold for every family.
-/-- **DISCO decomposition and consistency.** ASTRAL-Pro chooses a root edge minimizing
-its duplication/loss event count and tags descendant-species overlaps. The parameter
-`rootTag` supplies rooting and tagging; the hypotheses use topology preservation
-(`hroot`), overlap tagging (`htags`), and agreement with the true GDL genealogy
-(`hcorrect`), without requiring event-count minimization.
-
-For any tie choices, DISCO partitions the gene copies into single-copy pruned subtrees,
-removes all duplications, and, with correct tagging, retains only orthologs. Under
-GDL-only discordance, a positive probability of a complete gene tree matching the
-unrooted species topology makes exact ASTRAL on these outputs strongly consistent.
-The conclusion quantifies over every maximizing tree, including all estimator ties.
-
-Taxa and trees are finite. Independent, identically distributed family sampling is
-expressed through the measurable matching events, the only sampling events needed
-here. The search-space condition requires a representative of the true topology
-once a complete matching family has been observed; unrestricted exact ASTRAL is an
-instance. Equality of quartet sets compares unrooted topologies, not rooted child orders.
+/-- **DISCO decomposition and consistency, without the distinct-copies hypothesis.** For any
+rooting-and-tagging map `rootTag` that keeps the unrooted topology and tags by descendant-species
+overlap, and any tie choices, DISCO partitions the gene copies of a well-formed tree into
+single-copy, duplication-free trees, each the restriction of the input tree to its leaves, and any
+two copies in one output are orthologous. If moreover every sampled family is almost surely
+generated from the species tree `s` by duplication and loss alone and correctly rooted and tagged,
+the events that a family is a complete single-copy tree with the quartets of `s` are independent
+with a common positive probability, and the candidate sets contain a tree with the quartets of `s`
+once such a family has been sampled, then almost surely, for all large `N`, every exact ASTRAL
+maximizer on the DISCO outputs of the first `N` families has the quartets of `s`.
 
 Source: J. Willson, M. S. Roddur, B. Liu, P. Zaharias, and T. Warnow,
 "DISCO: Species Tree Inference using Multicopy Gene Family Tree Decomposition",
 Systematic Biology 71 (2022), Algorithm 1 and Theorem 1,
 https://doi.org/10.1093/sysbio/syab070. -/
-public theorem ae_eventually_astralDisco_quartets_eq
+public theorem ae_eventually_astralDisco_quartets_eq_of_gdl
     (n : ℕ) (s : TaggedTree (Fin n)) (hs : IsSpeciesTree s)
     (rootTag : GeneTree n → GeneTree n)
     (hroot : ∀ g, SameUnrooted g (rootTag g))
@@ -875,7 +865,6 @@ public theorem ae_eventually_astralDisco_quartets_eq
     (tie : GeneTree n → Bool)
     {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
     (gene history : ℕ → Ω → GeneTree n)
-    (_hcopies : ∀ i, ∀ᵐ ω ∂P, WellFormed (gene i ω))
     (hgdl : ∀ i, ∀ᵐ ω ∂P, GDLHistory s (history i ω))
     (hcorrect : ∀ i, ∀ᵐ ω ∂P, rootTag (gene i ω) = history i ω)
     (hmeas : ∀ i, MeasurableSet {ω | MatchesSpecies (gene i ω) s})
@@ -936,5 +925,58 @@ public theorem ae_eventually_astralDisco_quartets_eq
     filter_upwards [eventually_gt_atTop i₀] with N hN estimate hest
     exact quartets_eq_of_astralRun hs tie _ hG hN hout hfull
       (hsearch (fun i => gene i ω) N ⟨i₀, hN, hi₀⟩) hest
+
+/-- **DISCO decomposition and consistency.** ASTRAL-Pro chooses a root edge minimizing
+its duplication/loss event count and tags descendant-species overlaps. The parameter
+`rootTag` supplies rooting and tagging; the hypotheses use topology preservation
+(`hroot`), overlap tagging (`htags`), and agreement with the true GDL genealogy
+(`hcorrect`), without requiring event-count minimization.
+
+For any tie choices, DISCO partitions the gene copies into single-copy pruned subtrees,
+removes all duplications, and, with correct tagging, retains only orthologs. Under
+GDL-only discordance, a positive probability of a complete gene tree matching the
+unrooted species topology makes exact ASTRAL on these outputs strongly consistent.
+The conclusion quantifies over every maximizing tree, including all estimator ties.
+
+Taxa and trees are finite. Independent, identically distributed family sampling is
+expressed through the measurable matching events, the only sampling events needed
+here. The search-space condition requires a representative of the true topology
+once a complete matching family has been observed; unrestricted exact ASTRAL is an
+instance. Equality of quartet sets compares unrooted topologies, not rooted child orders.
+
+The hypothesis `_hcopies` restates the source's setting of distinct gene copies, and the proof
+does not use it.
+
+Source: J. Willson, M. S. Roddur, B. Liu, P. Zaharias, and T. Warnow,
+"DISCO: Species Tree Inference using Multicopy Gene Family Tree Decomposition",
+Systematic Biology 71 (2022), Algorithm 1 and Theorem 1,
+https://doi.org/10.1093/sysbio/syab070. -/
+public theorem ae_eventually_astralDisco_quartets_eq
+    (n : ℕ) (s : TaggedTree (Fin n)) (hs : IsSpeciesTree s)
+    (rootTag : GeneTree n → GeneTree n)
+    (hroot : ∀ g, SameUnrooted g (rootTag g))
+    (htags : ∀ g, OverlapTagged (rootTag g))
+    (tie : GeneTree n → Bool)
+    {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
+    (gene history : ℕ → Ω → GeneTree n)
+    (_hcopies : ∀ i, ∀ᵐ ω ∂P, WellFormed (gene i ω))
+    (hgdl : ∀ i, ∀ᵐ ω ∂P, GDLHistory s (history i ω))
+    (hcorrect : ∀ i, ∀ᵐ ω ∂P, rootTag (gene i ω) = history i ω)
+    (hmeas : ∀ i, MeasurableSet {ω | MatchesSpecies (gene i ω) s})
+    (hident : ∀ i, P {ω | MatchesSpecies (gene i ω) s} =
+      P {ω | MatchesSpecies (gene 0 ω) s})
+    (hindep : iIndepSet (fun i => {ω | MatchesSpecies (gene i ω) s}) P)
+    (hpositive : 0 < P {ω | MatchesSpecies (gene 0 ω) s})
+    (candidates : (ℕ → GeneTree n) → ℕ → Set (TaggedTree (Fin n)))
+    (hsearch : ∀ g N, (∃ i < N, MatchesSpecies (g i) s) →
+      ∃ t ∈ candidates g N, IsSpeciesTree t ∧ quartets t = quartets s) :
+    (∀ g, WellFormed g → Decomposition tie (rootTag g)) ∧
+      (∀ i, ∀ᵐ ω ∂P, OnlyOrthologs tie (rootTag (gene i ω))) ∧
+      (∀ᵐ ω ∂P, ∀ᶠ N in atTop, ∀ estimate,
+        AstralRun tie (fun i => rootTag (gene i ω)) N
+          (candidates (fun i => gene i ω) N) estimate →
+            quartets estimate = quartets s) :=
+  ae_eventually_astralDisco_quartets_eq_of_gdl n s hs rootTag hroot htags tie P gene history hgdl
+    hcorrect hmeas hident hindep hpositive candidates hsearch
 
 end WantedExt.Biology.DiscoConsistencyWanted
