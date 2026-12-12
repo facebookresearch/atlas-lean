@@ -111,7 +111,7 @@ theorem tilted_eq_cond_exponential_clock {α : Type*} [MeasurableSpace α] (P : 
     rw [← ofReal_measureReal (μ := expMeasure 1) (s := Ioi (-U x))]
     congr 1
     rw [← compl_Iic, measureReal_compl measurableSet_Iic, probReal_univ, ← cdf_eq_real,
-      cdf_expMeasure_eq zero_lt_one, if_pos (neg_nonneg.mpr (hneg x))]
+      cdf_expMeasure_eq zero_lt_one, ite_eq_left (neg_nonneg.mpr (hneg x))]
     simp
   let g := fun x => ENNReal.ofReal (exp (U x))
   have hg : Measurable g := hU.exp.ennreal_ofReal
@@ -139,6 +139,7 @@ theorem tilted_eq_cond_exponential_clock {α : Type*} [MeasurableSpace α] (P : 
     Measure.tilted]
   congr 1
   funext x
-  simp [g, ENNReal.ofReal_div_of_pos (integral_exp_pos hint), div_eq_mul_inv, mul_comm]
+  change ENNReal.ofReal (exp (U x) / _) = _ * ENNReal.ofReal (exp (U x))
+  rw [ENNReal.ofReal_div_of_pos (integral_exp_pos hint), div_eq_mul_inv, mul_comm]
 
 end ProbabilityTheory
