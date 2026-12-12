@@ -1,5 +1,6 @@
 # Holomorphic self-maps of the upper half-plane
 
+- [Normalized Herglotz representations](normalized-herglotz-representations/README.md)
 - [Parabolic, strictly hyperbolic and elliptic Mobius transformations](parabolic-strictly-hyperbolic-and-elliptic-mobiu/README.md)
 - [Schwarz lemma on the upper half-plane](norm-le-norm-cayley-of-upper-half-plane.md)
 - [Derivative bound at $i$ for a self-map of the upper half-plane](norm-deriv-i-le-sqrt-three-halves-of-map.md)
