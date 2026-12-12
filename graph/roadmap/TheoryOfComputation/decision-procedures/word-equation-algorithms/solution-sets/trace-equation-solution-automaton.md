@@ -8,7 +8,23 @@ $$
 V=(W,B,\mathcal X,\rho,\theta,\mu),
 $$
 
-where $A\subseteq B\subseteq C$, $\mathcal X\subseteq\Omega$, and every component of a fixed lexicographic state weight is bounded by $\kappa'n$. The initial state is the extended equation of $W_{\mathrm{init}}$. A final state has no variables, satisfies $W=\bar W$, and begins with $\#c_1\#\cdots\#c_k\#$ for distinguished constants $c_1,\ldots,c_k\in C$.
+where $A\subseteq B\subseteq C$, $\mathcal X\subseteq\Omega$, and the conference paper assigns the lexicographically ordered weight
+
+$$
+\lVert V\rVert=(|W|,\omega,\omega',|\theta|,|B|),
+\qquad
+\omega=\sum_{a\in B}(|\mathcal R|-|\rho(a)|)\,|W|_a,
+\qquad
+\omega'=|W|-|\{a\in B:|W|_a\ge 1\}|.
+$$
+
+Here $|W|_a$ is the number of occurrences of $a$ in $W$. The automaton contains only states with
+
+$$
+\lVert V\rVert_\infty=\max\{|W|,\omega,\omega',|\theta|,|B|\}\le \kappa'n.
+$$
+
+The constants $\kappa$ and $\kappa'$ depend only on $\mathcal R$ and are chosen large enough for the completeness argument. The initial state is the extended equation of $W_{\mathrm{init}}$. A final state has no variables, satisfies $W=\bar W$, and begins with $\#c_1\#\cdots\#c_k\#$ for distinguished constants $c_1,\ldots,c_k\in C$.
 
 There are two kinds of transition from $V$ to $V'$.
 

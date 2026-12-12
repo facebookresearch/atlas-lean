@@ -10,11 +10,13 @@ $$
 \{(\sigma(X_1),\ldots,\sigma(X_k)):\sigma\text{ solves }(U,V,\mu)\text{ in }M(A,\rho)\}.
 $$
 
+The involution-respecting endomorphism representation is supplied directly by the journal construction, which allows self-involuting letters. It is not obtained by composing with the non-involutive decoding morphism discussed in the [preprocessing page](self-involuting-constants-can-be-eliminated-from-trace-equations.md).
+
 Here an [EDT0L](edt0l-language.md) set of tuples means precisely this rational-control-of-endomorphisms representation, with one distinguished seed $c_i$ for each coordinate. The tuple is not being identified with an unseparated concatenation of its coordinates.
 
 The equation is solvable if and only if $\mathcal A$ accepts a nonempty set, and it has infinitely many solution tuples if and only if $\mathcal A$ has a directed cycle. Both conditions are testable in the same $O(n\log n)$ nondeterministic space bound.
 
-This statement applies directly to resource monoids, where two letters commute exactly when their resource sets are disjoint and $\rho(\bar a)=\rho(a)$. The [resource representation of trace equations](trace-equations-with-constraints.md) realizes every fixed finite independence alphabet compatible with the involution, so the EDT0L conclusion covers equations over every fixed free partially commutative monoid with involution. The $O(n\log n)$ bound is not a uniform claim for an independence alphabet or resource set that grows with the input: the uniform journal theorem uses space $2^{O(|\mathcal R|^2)}n\log(n|N|)$ for its admissible finite constraint monoid $N$, and recovers the displayed bound when $\mathcal R$ or the constant alphabet is fixed. If all letters share one resource, no distinct letters commute and this specializes to equations over a free monoid with involution.
+This statement applies directly to resource monoids, where two letters commute exactly when their resource sets are disjoint and $\rho(\bar a)=\rho(a)$. The [resource representation of trace equations](trace-equations-with-constraints.md) realizes every fixed finite independence alphabet compatible with the involution, so the EDT0L conclusion covers equations over every fixed free partially commutative monoid with involution. The $O(n\log n)$ bound is not a uniform claim for an independence alphabet or resource set that grows with the input: the uniform journal theorem uses space $2^{O(|\mathcal R|^2)}n\log(n|N|)$ for its admissible finite constraint monoid $N$. When $\mathcal R$ or the constant alphabet is fixed, this becomes $n\log(n|N|)$, which is $O(n\log n)$ under the finite-constraint representation convention above. If all letters share one resource, no distinct letters commute and this specializes to equations over a free monoid with involution.
 
 ## Remarks
 
