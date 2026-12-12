@@ -248,12 +248,18 @@ private theorem card_record_mul_succ {t m : ℕ} (htm : t < m)
   simp only [h1, h2, Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul]
   rw [mul_assoc, ih (fun τ => P (insertLast 0 τ)) hP']
 
-/-- For `t < n` and a property `P` of permutations that depends only on the relative order of the
-applicants interviewed before time `t`, the applicant interviewed at time `t` is best so far for
-a proportion `1 / (t + 1)` of the permutations satisfying `P`. -/
-private theorem card_record_mul (t : ℕ) :
+/-- **Counting records given earlier relative ranks.** Fix $t<n$ and a property $P$ of
+permutations of $n$ applicants determined by the relative order of the first $t$ applicants.
+Among permutations satisfying $P$, the number for which applicant $t+1$ is best so far,
+multiplied by $t+1$, is the total number satisfying $P$. Larger ranks are better.
+
+Source: Durrett, *Probability: Theory and Examples*, 5th ed., Example 2.3.10, pp. 72–73.
+The counting identity for an arbitrary property of the earlier relative order is not stated
+there. -/
+theorem card_record_mul (t : ℕ) :
     ∀ {n : ℕ} (ht : t < n) (P : Perm (Fin n) → Prop) [DecidablePred P],
-      (∀ σ σ', SameOrder t σ σ' → (P σ ↔ P σ')) →
+      (∀ σ σ', (∀ j l : Fin n, (j : ℕ) < t → (l : ℕ) < t → (σ j < σ l ↔ σ' j < σ' l)) →
+        (P σ ↔ P σ')) →
         #{σ | P σ ∧ ∀ j : Fin n, (j : ℕ) < t → σ j < σ ⟨t, ht⟩} * (t + 1) = #{σ | P σ} := by
   intro n
   induction n with

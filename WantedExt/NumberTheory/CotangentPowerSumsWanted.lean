@@ -14,23 +14,12 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.NumberTheory.BernoulliPolynomials
 public import Mathlib.NumberTheory.DirichletCharacter.Basic
 public import MathlibExt.NumberTheory.CotangentPowerSums
+public import MathlibExt.NumberTheory.CotangentPowerSumsBernoulli
+public import MathlibExt.NumberTheory.CotangentPowerSumsIMulCotPowEqSumIteratedDerivCot
 
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Cotangent powers through cotangent derivatives.** Let $c_{r,j}$ be Girstmair's cotangent
-power coefficients and $\cot^{(m)}$ the $m$-th derivative of the real cotangent function. For
-every natural number $r \ge 1$ and every real number $x$ with $\sin x \ne 0$,
-$$(i \cot x)^r = \frac{(-1)^r + 1}{2} + \sum_{j=1}^{r} c_{r,j} \, i^j \cot^{(j-1)}(x).$$
-
-Source: Kurt Girstmair, *Cotangent Power Sums and Character Coordinates*, INTEGERS 25 (2025),
-Article A63, Proposition 1 (`integers-2025-A63-prop-1`). -/
-public theorem_wanted I_mul_cot_pow_eq_sum_iteratedDeriv_cot (r : ℕ) (hr : 1 ≤ r) (x : ℝ)
-    (hx : Real.sin x ≠ 0) :
-    (Complex.I * Real.cot x) ^ r = ((-1) ^ r + 1) / 2 +
-      ∑ j ∈ Finset.Icc 1 r, (cotangentPowerCoeff r j : ℂ) * Complex.I ^ j *
-        ((iteratedDeriv (j - 1) Real.cot x : ℝ) : ℂ)
 
 /-- **Girstmair's cotangent power sums, odd case.** Let $n \ge 2$, let $r$ be odd, and let $\chi$
 be a complex Dirichlet character modulo $n$ with $\chi(-1) = -1$. Let $f$ be the conductor of
@@ -100,25 +89,6 @@ public theorem_wanted sum_conj_dirichletCharacter_mul_I_mul_cot_pow_of_even {n :
               ((χ.conductor : ℂ) ^ (j - 1) * ∑ k ∈ Finset.Icc 1 χ.conductor,
                 (((Polynomial.bernoulli j).eval ((k : ℚ) / χ.conductor) : ℚ) : ℂ) *
                   χ.primitiveCharacter k))
-
-/-- **Cotangent power coefficients through even Bernoulli numbers.** Let $c_{r,j}$ be
-Girstmair's cotangent power coefficients and $B_m$ the $m$-th Bernoulli number. For natural
-numbers $j$ and $r$ with $1 \le j \le r$ and $j \equiv r \pmod 2$,
-$$c_{r,j} = \frac{(-1)^{r+1} 2^{r-j}}{(j-1)!} \, d_{r,j},$$
-where
-$$d_{r,j} = \sum_{(j_1, \dots, j_r)} \prod_{t=1}^{r} \frac{B_{2 j_t}}{(2 j_t)!}$$
-and the sum runs over all $r$-tuples $(j_1, \dots, j_r)$ of natural numbers with
-$j + 2 j_1 + \dots + 2 j_r = r$. This is Theorem 2 of the source, relating $c_{r,j}$ to the
-coefficients $d_{r,j}$ of the earlier literature (Equations (13) and (15)).
-
-Source: Kurt Girstmair, *Cotangent Power Sums and Character Coordinates*, INTEGERS 25 (2025),
-Article A63, Theorem 2 with Equations (13) and (15) (`integers-2025-A63-thm-2`). -/
-public theorem_wanted cotangentPowerCoeff_eq_bernoulli_tuple_sum {r j : ℕ} (hj : 1 ≤ j)
-    (hjr : j ≤ r) (hpar : j % 2 = r % 2) :
-    cotangentPowerCoeff r j =
-      (-1) ^ (r + 1) * 2 ^ (r - j) / ((j - 1).factorial : ℚ) *
-        ∑ a ∈ Finset.Nat.antidiagonalTuple r ((r - j) / 2),
-          ∏ t, bernoulli (2 * a t) / ((2 * a t).factorial : ℚ)
 
 end
 

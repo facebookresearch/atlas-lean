@@ -28,7 +28,7 @@ namespace MathlibExt.Probability.SignMatrixSingularityOWR17469Problem006Wanted
 Source: A. Litvak (with K. Tikhomirov), Singularity of sparse Bernoulli matrices, in New
 Perspectives and Computational Challenges in High Dimensions, Oberwolfach Reports 17 (2020), no. 6,
 p. 390, (1), DOI 10.4171/OWR/2020/6. UnsolvedMath record UM-30004384 (`OWR-17469-006`), dataset
-ulamai/UnsolvedMath v1.8.0.
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The probability is the proportion of the `2^{n²}` sign patterns whose `±1` matrix is singular
 (determinant `0` over `ℤ`, equivalently over `ℝ`). `P = (1/2 + o(1))^n` is stated as `P^{1/n} →

@@ -22,10 +22,9 @@ model) and Section 1.3 (precedence relations).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.MultiprocessorTaskFlowShopTreeLatenessWanted
+public import CSLibExt.Complexity.NPComplete.MultiprocessorTaskFlowShopTreeReleaseMakespanDefs
 
 @[expose] public section
 
@@ -53,7 +52,7 @@ The MPT flow shop, its stage machine sets, unit-time schedules and job precedenc
 `MultiprocessorTaskFlowShopPrecedenceMakespanWanted` (`FMPT|prec; p_ij = 1|C_max`), and the tree
 condition `IsTreePrecedence` (an intree or an outtree, checked on the immediate predecessors of
 the precedence relation, so forests are included and arcs implied by transitivity may be listed
-or omitted) is that of `MultiprocessorTaskFlowShopTreeLatenessWanted`
+or omitted) is that of `MultiprocessorTaskFlowShopTreeLatenessDefs`
 (`FMPT|tree; p_ij = 1|L_max`); all are reused here. The release dates bound the start of every
 operation of the job (equivalently of its first operation, by the stage order). Binary encoding
 of all numbers.
@@ -66,55 +65,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance: the number of machines `m`, the stage machine sets `[μ_1, …, μ_r]`, the jobs
-(job `i` listed by its processing times `(p_i1, …, p_ir)` and its release date `r_i`), the arcs
-`(i, k)` with `i → k`, and the bound `K`. -/
-abbrev MultiprocessorTaskFlowShopTreeReleaseMakespanInstance :=
-  ℕ × List (List ℕ) × List (List ℕ × ℕ) × List (ℕ × ℕ) × ℕ
+/-- **`FMPT|tree; r_i; p_ij = 1|C_max` belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted multiprocessorTaskFlowShopTreeReleaseMakespan_mem_NP :
+    multiprocessorTaskFlowShopTreeReleaseMakespanDec ∈ Cslib.Complexity.NP
 
-/-- The release date `r_j` of job `j`. -/
-def releaseDate (i : MultiprocessorTaskFlowShopTreeReleaseMakespanInstance)
-    (j : Fin i.2.2.1.length) : ℕ :=
-  (i.2.2.1.get j).2
+/-- **SAT reduces to `FMPT|tree; r_i; p_ij = 1|C_max`.** The reduction is polynomial-time and
+preserves the decision on every bit string.
 
-/-- Well-formedness of an instance: the machine environment is well formed
-(`StagesWellFormed`), every job has `r` unit processing times (`UnitJobs`), the listed arcs
-describe an acyclic precedence digraph on the jobs (`PrecWellFormed`), and its
-precedence relation is a tree (`IsTreePrecedence`). -/
-def WellFormed (i : MultiprocessorTaskFlowShopTreeReleaseMakespanInstance) : Prop :=
-  StagesWellFormed i.1 i.2.1 ∧ UnitJobs i.2.1.length (i.2.2.1.map Prod.fst) ∧
-    PrecWellFormed i.2.2.1.length i.2.2.2.1 ∧ IsTreePrecedence i.2.2.1.length i.2.2.2.1
-
-/-- Some MPT flow-shop schedule of the unit-time jobs obeys the precedence constraints, starts no
-operation of job `j` before `r_j`, and has makespan at most `K`. -/
-def MultiprocessorTaskFlowShopTreeReleaseMakespanFeasible
-    (i : MultiprocessorTaskFlowShopTreeReleaseMakespanInstance) : Prop :=
-  ∃ σ : Fin i.2.2.1.length → Fin i.2.1.length → ℕ,
-    IsMPTPrecedenceSchedule i.2.1 i.2.2.2.1 σ ∧ (∀ j s, releaseDate i j ≤ σ j s) ∧
-      ∀ j, completionTime (fun _ _ => 1) σ j ≤ i.2.2.2.2
-
-open Classical in
-/-- `FMPT|tree; r_i; p_ij = 1|C_max` as a decision problem over bitstrings. -/
-noncomputable def multiprocessorTaskFlowShopTreeReleaseMakespanDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := MultiprocessorTaskFlowShopTreeReleaseMakespanInstance) x with
-  | some i => decide (WellFormed i ∧ MultiprocessorTaskFlowShopTreeReleaseMakespanFeasible i)
-  | none => false
-
-/-- **`FMPT|tree; r_i; p_ij = 1|C_max` is NP-complete.** Source: Brucker and Knust (1999);
-Brucker and Knust, *Complexity results for scheduling problems*; Brucker (2004), Chapter 11. -/
-public theorem_wanted multiprocessorTaskFlowShopTreeReleaseMakespan_npComplete :
-    multiprocessorTaskFlowShopTreeReleaseMakespanDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L multiprocessorTaskFlowShopTreeReleaseMakespanDec
+For the underlying NP-hardness result: Brucker and Knust (1999); Brucker and Knust, *Complexity
+results for scheduling problems*; Brucker (2004), Chapter 11. -/
+public theorem_wanted satDec_polyManyOneRed_multiprocessorTaskFlowShopTreeReleaseMakespan :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec multiprocessorTaskFlowShopTreeReleaseMakespanDec
 
 end MetaMathlibExt.Complexity.NPComplete.MultiprocessorTaskFlowShopTreeReleaseMakespan

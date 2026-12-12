@@ -1,0 +1,13 @@
+# A kernel for the playable graph of Slow $\{n-1\}$-Nim
+
+Let $n \ge 2$ and $A = \{n - 1\}$.
+For a reduced position $q$ of Slow $A$-Nim on $n$ stacks, let $s$ be the remainder of
+$\sum_i q_i$ modulo $2(n - 1)$ and let $o$ be the number of stacks of $q$ of odd height. The set
+of reduced positions $q$ with $s < n - 2$ and $o \le s$, or $s = n - 2$ and $o \equiv n \pmod 2$,
+or $n - 2 < s < 2n - 3$ and $o \le 2(n - 2) - s$, is a set of P-positions of the playable game
+graph of Slow $A$-Nim on $n$ stacks: no move of that graph joins two of its elements, and every
+reduced position outside it has a move into it.
+
+## Sources
+
+- Matthieu Dufour and Silvia Heubach, *On the 𝒫-Positions of Some Infinite Families of Slow`A`-Nim*, INTEGERS 26 (2026), Article G3, Theorem 6 and its proof.

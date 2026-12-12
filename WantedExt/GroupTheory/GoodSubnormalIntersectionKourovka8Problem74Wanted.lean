@@ -26,7 +26,7 @@ namespace MathlibExt.GroupTheory.GoodSubnormalIntersectionKourovka8Problem74Want
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 8.74 (J. G. Thompson). UnsolvedMath record
-UM-00700522 (`KOU-8.74`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-00700522 (`KOU-8.74`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Subnormality is Mathlib's `Subgroup.IsSubnormal` (a finite chain of successively normal subgroups)
 and `⟨H, J⟩ = H ⊔ J`. Groups are arbitrary (not necessarily finite) groups in `Type`; in finite
