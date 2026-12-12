@@ -31,10 +31,22 @@ theorem reconciled_example :
     addLambdaUnseen 3 10 (1 / 2) (35 / 4) = turingGood 10 2 ∧ chaoLee 3 10 2 2 = 35 / 4 := by
   have h := (addLambdaUnseen_eq_turingGood_iff (N := 3) (n := 10) (n₁ := 2) (lam := 1 / 2)
     (by norm_num) (by norm_num)).1 (by norm_num)
-  refine ⟨(h.1 (35 / 4) (by norm_num)).2 (by norm_num), ?_⟩
-  have hcl := h.2.2.1
-  norm_num at hcl
-  rw [← hcl]
+  have hT : (10 : ℝ) * (3 + 2 / (1 / 2)) / (10 - 2) = 35 / 4 := by norm_num
+  refine ⟨?_, ?_⟩
+  · have hex := h.2.2.1 (by norm_num)
+    rwa [hT] at hex
+  · have hcl := h.2.2.2.2.1
+    norm_num at hcl
+    rw [← hcl]
+
+/-- For $N = -1$, $n = 1$, $n_1 = 0$ and $\lambda = 1$, where $N\lambda + n = 0$, the reconciled
+value $\widehat T_\lambda = -1$ has $\widehat T_\lambda\lambda + n = 0$, so it is not a solution. -/
+theorem excluded_example :
+    ¬ ((1 : ℝ) * (-1 + 0 / 1) / (1 - 0) * 1 + 1 ≠ 0) := by
+  have h := (addLambdaUnseen_eq_turingGood_iff (N := -1) (n := 1) (n₁ := 0) (lam := 1)
+    one_pos one_pos).1 one_pos
+  rw [h.2.1]
+  norm_num
 
 /-- For $N = n = n_1 = 5$ and $\lambda = 1$ (every observed species a singleton), no real $T$ makes
 the add-$\lambda$ estimate of the unseen mass equal to the Turing–Good estimate $1$. -/
