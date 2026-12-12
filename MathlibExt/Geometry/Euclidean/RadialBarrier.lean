@@ -48,7 +48,8 @@ theorem levelSetMeanCurvature_norm_sq {E : Type*} [NormedAddCommGroup E]
   rw [levelSetMeanCurvature, hg]
   simp only [fderiv_fderiv_norm_sq_apply, hb, mul_one, Finset.sum_const, Finset.card_univ,
     Fintype.card_fin, nsmul_eq_mul, real_inner_self_eq_norm_sq, norm_smul]
-  norm_num [Real.norm_eq_abs] <;> field_simp <;> ring
+  norm_num [Real.norm_eq_abs]
+  field_simp
 
 /-- In any real normed vector space, suppose `x ≠ 0` and every point of `S` has norm `r`.
 If the radial projection `(r / ‖x‖) • x` belongs to `S`, then the distance from `x` to `S`

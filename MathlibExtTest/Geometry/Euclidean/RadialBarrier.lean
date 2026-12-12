@@ -25,4 +25,4 @@ example : Metric.infDist (3 : ℝ) {2} = 1 := by
   have h := infDist_of_radialProjection_mem (S := ({2} : Set ℝ)) (r := 2) (x := 3)
     (by norm_num) (by rintro y hy; obtain rfl := Set.mem_singleton_iff.mp hy; norm_num)
     (by norm_num [Real.norm_eq_abs, smul_eq_mul])
-  simpa using h
+  exact h.trans (by norm_num [Real.norm_eq_abs])

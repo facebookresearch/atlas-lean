@@ -41,8 +41,11 @@ def front (ε a s : ℝ) : ℝ := Real.sigmoid ((a - s) / ε)
 
 private theorem front_hasDerivAt (ε a s : ℝ) :
     HasDerivAt (front ε a) (-(front ε a s * (1 - front ε a s)) / ε) s := by
-  have h := ((hasDerivAt_const s a).sub (hasDerivAt_id' s)).div_const ε
-  convert (Real.hasDerivAt_sigmoid _).comp s h using 1 <;> simp [front, Function.comp_def] <;> ring
+  have h : HasDerivAt (fun y : ℝ => (a - y) / ε) ((0 - 1) / ε) s :=
+    ((hasDerivAt_const s a).sub (hasDerivAt_id' s)).div_const ε
+  apply ((Real.hasDerivAt_sigmoid ((a - s) / ε)).comp s h).congr_deriv
+  unfold front
+  ring
 
 private theorem front_deriv (ε a : ℝ) :
     deriv (front ε a) = fun s => -(front ε a s * (1 - front ε a s)) / ε :=
@@ -59,11 +62,10 @@ theorem front_residual {ε : ℝ} (hε : ε ≠ 0) (a ν κ s : ℝ) :
       (ν - κ) * front ε a s * (1 - front ε a s) / ε := by
   have h := front_hasDerivAt ε a s
   have hh := ((h.mul ((hasDerivAt_const s (1 : ℝ)).sub h)).neg.div_const ε).deriv
+  simp only [Pi.neg_apply, Pi.mul_apply, Pi.sub_apply] at hh
   rw [front_deriv, hh]
-  dsimp only
   unfold reaction
-  field_simp
-  <;> ring
+  field_simp <;> ring
 
 /-- For nonzero `ε` and real speed `ν`, `u(t,s) = sigmoid ((ν t - s) / ε)` satisfies
 `∂ₜu = ∂ₛₛu + reaction(ε,ν,u)` at every `t,s`. This is the decreasing planar wave;
@@ -78,7 +80,10 @@ theorem traveling_front {ε : ℝ} (hε : ε ≠ 0) (ν t s : ℝ) :
   simp only [zero_mul, add_zero, sub_zero] at he
   rw [he]
   have h := (((hasDerivAt_const_mul ν (x := t)).sub (hasDerivAt_const t s)).div_const ε)
-  convert (Real.hasDerivAt_sigmoid _).comp t h using 1 <;> simp [front, Function.comp_def] <;> ring
+  apply ((Real.hasDerivAt_sigmoid ((ν * t - s) / ε)).comp t h).congr_deriv
+  unfold front
+  simp only [Pi.sub_apply, sub_zero]
+  ring
 
 /-- For positive width `ε` and real `a, ν, κ, s`, the stationary residual of
 `U(s) = sigmoid ((a - s) / ε)` is nonpositive exactly when `ν ≤ κ`.
@@ -88,9 +93,10 @@ derived here from the exact front and its residual. -/
 theorem front_residual_nonpos_iff {ε : ℝ} (hε : 0 < ε) (a ν κ s : ℝ) :
     deriv (deriv (front ε a)) s + κ * deriv (front ε a) s + reaction ε ν (front ε a s) ≤ 0 ↔
       ν ≤ κ := by
-  rw [front_residual hε.ne', div_nonpos_iff_of_pos_right hε,
-    mul_nonpos_iff_of_pos_right (sub_pos.mpr (Real.sigmoid_lt_one _)),
-    mul_nonpos_iff_of_pos_right (Real.sigmoid_pos _), sub_nonpos]
+  have hp : 0 < front ε a s * (1 - front ε a s) :=
+    mul_pos (Real.sigmoid_pos _) (sub_pos.mpr (Real.sigmoid_lt_one _))
+  rw [front_residual hε.ne', div_le_iff₀ hε, zero_mul, mul_assoc,
+    ← zero_mul (front ε a s * (1 - front ε a s)), mul_le_mul_iff_left₀ hp, sub_nonpos]
 
 end
 
