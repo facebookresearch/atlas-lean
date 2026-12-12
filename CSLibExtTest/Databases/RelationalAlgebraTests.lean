@@ -30,6 +30,9 @@ Attributes are `0, 1, 2 : Fin 3` (think `A`, `B`, `C`) and values are natural nu
   `project_join_left`; projecting `R` onto `A` instead drops the join attribute `B` and changes the
   result, so the side condition on the common attributes is needed. The rewrites
   `project_join_right`, `Expr.project_join_left` and `Expr.project_join_right` apply on `R ⋈ S`.
+* Difference-free queries: `π_C(R ⋈ S)` is difference-free and monotone in the database, `R − S`
+  is not difference-free, and the difference of two relations over `{A, B}` is not equivalent to
+  any difference-free query.
 -/
 
 @[expose] public section
@@ -206,5 +209,26 @@ example : Expr.Equiv sch (.project {0} (.join (.rel 0) (.rel 1)))
     (.project {0} (.join (.rel 0) (.project {1} (.rel 1))) : Expr (Fin 2) (Fin 3) ℕ) :=
   Expr.project_join_right (S := {0, 1}) (S' := {1, 2}) rfl rfl (by decide) (by decide) (by decide)
     (by decide)
+
+/-- A query built from base relations by projection and join is difference-free; a difference
+is not. -/
+example : (Expr.project {2} (.join (.rel 0) (.rel 1)) : Expr (Fin 2) (Fin 3) ℕ).DiffFree := by
+  simp [Expr.DiffFree]
+
+example : ¬ (Expr.diff (.rel 0) (.rel 1) : Expr (Fin 2) (Fin 3) ℕ).DiffFree := by
+  simp [Expr.DiffFree]
+
+/-- Monotonicity: adding tuples to the database cannot remove tuples from the value of
+`π_C(R ⋈ S)`. -/
+example (db db' : Fin 2 → Finset (Tuple (Fin 3) ℕ)) (h : ∀ n, db n ⊆ db' n) :
+    (Expr.project {2} (.join (.rel 0) (.rel 1))).eval db ⊆
+      (Expr.project {2} (.join (.rel 0) (.rel 1))).eval db' :=
+  Expr.eval_mono h _ (by simp [Expr.DiffFree])
+
+/-- The difference `R − S` of two relations over the same schema `{A, B}` is not equivalent
+to any difference-free query. -/
+example : ¬ ∃ e' : Expr (Fin 2) (Fin 3) ℕ, e'.DiffFree ∧
+    Expr.Equiv (fun _ => {0, 1}) (.diff (.rel 0) (.rel 1)) e' :=
+  Expr.diff_not_expressible (by decide) rfl
 
 end Cslib.Databases.RelationalAlgebraTests

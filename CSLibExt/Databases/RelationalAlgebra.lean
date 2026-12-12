@@ -49,6 +49,9 @@ The standard algebraic equivalences used by query optimizers:
 * `project_join_left`, `project_join_right`, `Expr.project_join_left`,
   `Expr.project_join_right` (**projection pushdown**): before a projection of a join, an operand
   can be projected onto any set of attributes that keeps its projected and its join attributes.
+* `Expr.DiffFree`, `Expr.eval_mono`, `Expr.diff_not_expressible`: queries without difference are
+  monotone in the database, so the difference of two base relations is not expressible without
+  difference.
 
 `Expr` is the syntax of relational algebra queries over named base relations, with its
 evaluation `Expr.eval` on a database and its schema inference `Expr.schema`; `Expr.eval_isOver`
@@ -886,6 +889,80 @@ theorem project_join_right {sch : N → Finset A} {e e' : Expr N A D} {S S' T K 
   refine ⟨T, by simp [schema, he, he', hT], by simp [schema, he, he', hKS', hT'], ?_⟩
   intro db hdb
   exact Databases.project_join_right (eval_isOver hdb e he) (eval_isOver hdb e' he') T hTK hK
+
+/-- **Difference-free queries.** A relational algebra query is difference-free when no
+difference operator occurs in it. -/
+def DiffFree : Expr N A D → Prop
+  | rel _ => True
+  | select _ e => e.DiffFree
+  | project _ e => e.DiffFree
+  | join e e' => e.DiffFree ∧ e'.DiffFree
+  | union e e' => e.DiffFree ∧ e'.DiffFree
+  | diff _ _ => False
+  | rename _ e => e.DiffFree
+
+/-- **Difference-free queries are monotone.** Let $\mathrm{db}$ and $\mathrm{db}'$ be databases
+with $\mathrm{db}(n) \subseteq \mathrm{db}'(n)$ for every relation name $n$. Then the value on
+$\mathrm{db}$ of every difference-free query is contained in its value on $\mathrm{db}'$.
+Compare Abiteboul, Hull and Vianu, *Foundations of Databases*, Proposition 4.2.2 (p. 42) and
+Exercises 4.21 (p. 67) and 4.27(a) (p. 68); the statement for this algebra is derived here. -/
+theorem eval_mono {db db' : N → Finset (Tuple A D)} (h : ∀ n, db n ⊆ db' n) :
+    ∀ e : Expr N A D, e.DiffFree → e.eval db ⊆ e.eval db'
+  | rel n, _ => h n
+  | select _ e, he => Finset.filter_subset_filter _ (eval_mono h e he)
+  | project _ e, he => Finset.image_subset_image (eval_mono h e he)
+  | join e e', he => Finset.image_subset_image (Finset.filter_subset_filter _
+      (Finset.product_subset_product (eval_mono h e (And.left he))
+        (eval_mono h e' (And.right he))))
+  | union e e', he => Finset.union_subset_union (eval_mono h e (And.left he))
+      (eval_mono h e' (And.right he))
+  | diff _ _, he => False.elim he
+  | rename _ e, he => Finset.image_subset_image (eval_mono h e he)
+
+/-- **Difference is not expressible without difference.** Let $\mathrm{sch}$ be a database
+schema, let $n_0 \neq n_1$ be relation names with $\mathrm{sch}(n_0) = \mathrm{sch}(n_1)$, and
+let the set of values be nonempty. Then no difference-free query is equivalent, with respect to
+$\mathrm{sch}$, to the difference of the base relations $n_0$ and $n_1$. Compare Abiteboul, Hull
+and Vianu, *Foundations of Databases*, Exercise 4.27(a), p. 68; the statement for this algebra is
+derived here. -/
+theorem diff_not_expressible [Nonempty D] {sch : N → Finset A} {n₀ n₁ : N} (hn : n₀ ≠ n₁)
+    (hs : sch n₀ = sch n₁) :
+    ¬ ∃ e' : Expr N A D, e'.DiffFree ∧ Equiv sch (diff (rel n₀) (rel n₁)) e' := by
+  classical
+  rintro ⟨e', he', _, _, _, heq⟩
+  obtain ⟨d⟩ := ‹Nonempty D›
+  let t : Tuple A D := fun a => if a ∈ sch n₀ then some d else none
+  have hover : ∀ n, n = n₀ ∨ n = n₁ → ∀ u ∈ ({t} : Finset (Tuple A D)), u.IsOver (sch n) := by
+    intro n hn' u hu a
+    have hsn : sch n = sch n₀ := by
+      rcases hn' with rfl | rfl
+      · rfl
+      · exact hs.symm
+    rw [Finset.mem_singleton.mp hu, hsn]
+    by_cases ha : a ∈ sch n₀ <;> simp [t, ha]
+  let db₁ : N → Finset (Tuple A D) := fun n => if n = n₀ then {t} else ∅
+  let db₂ : N → Finset (Tuple A D) := fun n => if n = n₀ ∨ n = n₁ then {t} else ∅
+  have hc₁ : Conforms sch db₁ := by
+    intro n u hu
+    simp only [db₁] at hu
+    split_ifs at hu with h
+    · exact hover n (Or.inl h) u hu
+    · simp at hu
+  have hc₂ : Conforms sch db₂ := by
+    intro n u hu
+    simp only [db₂] at hu
+    split_ifs at hu with h
+    · exact hover n h u hu
+    · simp at hu
+  have hle : ∀ n, db₁ n ⊆ db₂ n := by
+    intro n
+    by_cases h : n = n₀
+    · simp [db₁, db₂, h]
+    · simp [db₁, h]
+  have hmono := eval_mono hle e' he'
+  rw [← heq db₁ hc₁, ← heq db₂ hc₂] at hmono
+  have ht : t ∈ (diff (rel n₀) (rel n₁)).eval db₁ := by simp [eval, db₁, hn.symm]
+  simpa [eval, db₂] using hmono ht
 
 end Expr
 
