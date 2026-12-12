@@ -553,4 +553,21 @@ theorem nuclearNorm_lt_of_isRestrictedIsometry_five_mul {m n p : ℕ}
       rw [← mul_assoc]
       exact mul_le_mul_of_nonneg_right hCoeff (norm_nonneg _)
 
+/-- For two real rectangular matrices of the same size and nonnegative real weights, the sum of
+singular values of their weighted sum is bounded by the weighted sum of their nuclear norms.
+No normalization of the weights is needed.
+
+Sources: B. Frot, L. Jostins and G. McVean, *Graphical Model Selection for Gaussian Conditional
+Random Fields in the Presence of Latent Variables*, §2.4; derived here by trace duality. -/
+theorem _root_.MathlibExt.LinearAlgebra.Matrix.LowRankRecovery.nuclearNorm_smul_add_le
+    (A B : M[m,n]) {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
+    nuclearNorm (a • A + b • B) ≤ a * nuclearNorm A + b * nuclearNorm B := by
+  obtain ⟨L, hL, _, _, h⟩ := exists_pairing_eq_nuclearNorm (a • A + b • B)
+  have hs (c : ℝ) (T : E[n] →ₗ[ℝ] E[m]) : pairing L (c • T) = c * pairing L T := by
+    simp only [pairing_eq_sum _ _ (EuclideanSpace.basisFun (Fin n) ℝ), LinearMap.smul_apply,
+      real_inner_smul_right, Finset.mul_sum]
+  rw [← h, map_add, map_smul, map_smul, pairing_add_right, hs, hs]
+  exact add_le_add (mul_le_mul_of_nonneg_left (pairing_le_nuclearNorm A L hL) ha)
+    (mul_le_mul_of_nonneg_left (pairing_le_nuclearNorm B L hL) hb)
+
 end MathlibExt.LinearAlgebra.NuclearNormRecoveryWanted
