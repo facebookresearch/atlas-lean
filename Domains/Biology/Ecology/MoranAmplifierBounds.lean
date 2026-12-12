@@ -142,6 +142,9 @@ section Process
 variable {adj : V → V → Prop} [DecidableRel adj] {r : ℝ}
 
 omit [DecidableEq V] in
+private theorem card_filter_adj (u : V) : (univ.filter (adj u)).card = outDeg adj u := rfl
+
+omit [DecidableEq V] in
 private theorem sum_adjWeight (u : V) : ∑ l, adjWeight adj u l = outDeg adj u := by
   simp [adjWeight, outDeg, sum_boole]
 
@@ -154,11 +157,19 @@ omit [DecidableEq V] in
 private theorem danger_nonneg (v : V) : 0 ≤ danger adj v :=
   sum_nonneg fun u _ => by positivity
 
--- The weight of the pair `(u, v)`.
-private theorem bdWeight_adjWeight (S : Finset V) (u v : V) :
-    bdWeight (adjWeight adj) r S u v =
-      if adj u v then fitness r S u / ((∑ w, fitness r S w) * outDeg adj u) else 0 := by
-  simp only [bdWeight, sum_adjWeight]
+/-- **Birth-death reproduction weight on a digraph with unit arc weights.**
+Let `adj` be a decidable arc relation on a finite vertex set, `r` a real mutant fitness and `S`
+the mutant set. The weight of an ordered pair `(u, v)` is zero if `u` has no arc to `v`.
+Otherwise it is `f(u) / (F * d)`, where `f(u)` is `r` on `S` and one elsewhere, `F` is total
+fitness, and `d` is the number of out-neighbours of `u`. Division by zero gives zero. For
+positive `r` and positive out-degree at every vertex these are the one-step pair probabilities.
+
+Sources: Galanis, Göbel, Goldberg, Lapinskas and Richerby, *Amplifiers for the Moran Process*,
+arXiv:1512.05632v2, §1 (fitness-proportional birth and a uniform out-neighbour). -/
+theorem bdWeight_adjWeight (S : Finset V) (u v : V) :
+    bdWeight (adjWeight adj) r S u v = if adj u v then
+      fitness r S u / ((∑ w, fitness r S w) * (univ.filter (adj u)).card) else 0 := by
+  simp only [bdWeight, sum_adjWeight, outDeg]
   by_cases h : adj u v
   · simp only [adjWeight, h, ite_true]
     field_simp
@@ -219,7 +230,7 @@ private theorem sum_weight_left (hout : ∀ u, ∃ v, adj u v) (hr : 0 < r) (S :
     ∑ v, bdWeight (adjWeight adj) r S u v = fitness r S u / ∑ w, fitness r S w := by
   have hd : (0 : ℝ) < outDeg adj u := by exact_mod_cast outDeg_pos hout u
   have hT := totalFitness_pos hr S
-  simp only [bdWeight_adjWeight]
+  simp only [bdWeight_adjWeight, card_filter_adj (adj := adj)]
   rw [← sum_filter, sum_const]
   simp only [nsmul_eq_mul]
   change (outDeg adj u : ℝ) * _ = _
@@ -267,7 +278,8 @@ private theorem singleton_identity (hirr : ∀ v, ¬ adj v v) (hout : ∀ u, ∃
     simp only [hrep, mul_sub, sum_sub_distrib, ← sum_mul, sum_weight_left hout hr,
       fitness_singleton_self]
     congr 1
-    simp only [bdWeight_adjWeight, fitness_singleton_self, ite_mul, zero_mul]
+    simp only [bdWeight_adjWeight, card_filter_adj (adj := adj), fitness_singleton_self,
+      ite_mul, zero_mul]
     rw [← sum_filter, ← hT]
     simp only [div_eq_mul_inv, mul_sum, sum_mul]
     exact sum_congr rfl fun b _ => by ring
@@ -284,7 +296,8 @@ private theorem singleton_identity (hirr : ∀ v, ¬ adj v v) (hout : ∀ u, ∃
       · simp [replace, hau, hb, Finset.erase_eq_of_notMem]
     simp only [hrep]
     rw [sum_eq_single u (fun b _ hb => by simp [hb]) (fun h => absurd (mem_univ u) h)]
-    simp only [↓reduceIte, bdWeight_adjWeight, fitness_singleton_ne hau, ell_empty hout hr]
+    simp only [↓reduceIte, bdWeight_adjWeight, card_filter_adj (adj := adj),
+      fitness_singleton_ne hau, ell_empty hout hr]
     rw [← hT]
   rw [h1, sum_congr rfl h2] at h
   have h3 : ∑ a ∈ univ.erase u, (if adj a u then 1 / (T * outDeg adj a) else 0) =
@@ -325,7 +338,7 @@ omit [Nonempty V] in
 private theorem weight_of_not_mem {S : Finset V} {a : V} (ha : a ∉ S) (b : V) :
     bdWeight (adjWeight adj) r S a b =
       if adj a b then 1 / ((∑ w, fitness r S w) * outDeg adj a) else 0 := by
-  rw [bdWeight_adjWeight]
+  rw [bdWeight_adjWeight, card_filter_adj (adj := adj)]
   simp [fitness, ha]
 
 -- The first event from two mutants (the proof of Lemma 34): with `S = {u, v}` and
