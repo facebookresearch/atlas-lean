@@ -20,6 +20,9 @@ exactly for tile sets that do not tile the plane.
 - [Decidability transfers along mapping reductions](../../computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 - [Decidability by multi-stack machines is closed under complement](../../computability/decidable-and-recognizable-predicates/not.md)
 - [Compactness criterion for Wang tilings](exists-valid-iff-squares.md)
+- [Searching a computable list with a computable test is computable](../../computability/decidable-and-recognizable-predicates/computable-list-any.md)
+- [Existential projection preserves recursive enumerability](../../computability/decidable-and-recognizable-predicates/exists.md)
+- [Multi-stack co-recognizable predicates are exactly the co-r.e. predicates](../../computability/decidable-and-recognizable-predicates/tm2-co-recognizable-iff-re-pred-not.md)
 
 ## Sources
 
