@@ -19,3 +19,4 @@ Spacetime geometry, relativistic fields and the mathematical structures used to 
 - [Relativistic fields and black-hole mechanics](relativistic-fields-and-black-hole-mechanics/README.md)
 - [Canonical gravity and discrete spacetime](canonical-gravity-and-discrete-spacetime/README.md)
 - [Penrose abstract index and tensor diagrams](penrose-abstract-index-and-tensor-diagrams/README.md)
+- [Asymptotic structure, gravitational radiation and Weyl classification](asymptotic-structure-and-weyl-classification/README.md)
