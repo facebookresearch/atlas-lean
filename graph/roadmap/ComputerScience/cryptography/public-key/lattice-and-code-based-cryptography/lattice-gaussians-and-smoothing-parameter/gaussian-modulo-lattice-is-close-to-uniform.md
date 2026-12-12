@@ -1,6 +1,6 @@
 # A Gaussian reduced modulo a lattice is close to uniform
 
-Let $L$ be a full-rank lattice, $s > 0$, $c$ any center, and let $D_{s,c}$ be the continuous Gaussian with density proportional to $\rho_{s,c}$. The total variation distance between $D_{s,c} \bmod L$ (on the torus $E/L$) and the uniform distribution on $E/L$ is at most $\tfrac12\rho_{1/s}(L^* \setminus\{0\})$. In particular, if $s \ge \eta_\varepsilon(L)$ the distance is at most $\varepsilon/2$.
+Let $L$ be a full-rank lattice, $s > 0$, $c$ any center, and let $D_{s,c}$ be the continuous Gaussian with density proportional to $\rho_{s,c}$. The total variation distance between $D_{s,c} \bmod L$ (on the torus $E/L$) and the uniform distribution on $E/L$ is at most $\tfrac12\rho_{1/s}(L^* \setminus\{0\})$. In particular, for every $\varepsilon>0$, if $s\ge\eta_\varepsilon(L)$ then the distance is at most $\varepsilon/2$.
 
 ## Expansion
 
