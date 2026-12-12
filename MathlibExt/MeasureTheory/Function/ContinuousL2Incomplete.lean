@@ -37,9 +37,8 @@ $C([0,1])\to L^2([0,1])$ sending a function to its class is injective, and its r
 complete. Hence $C([0,1])$, real or complex, with $\langle f,g\rangle=\int_0^1f\,\bar g$ is not a
 Hilbert space.
 
-Source: posed as an exercise in Richard F. Bass, *Real Analysis for Graduate Students*, version
-5.0, Exercise 19.1, p. 214, https://bass.math.uconn.edu/. The answer and its proof are derived
-here. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, Exercise
+19.1, p. 214. -/
 theorem injective_and_not_isComplete (𝕜 : Type*) [RCLike 𝕜] :
     Function.Injective (ContinuousMap.toLp (E := 𝕜) 2 (volume : Measure I) 𝕜) ∧
       ¬ IsComplete (range (ContinuousMap.toLp (E := 𝕜) 2 (volume : Measure I) 𝕜)) := by
