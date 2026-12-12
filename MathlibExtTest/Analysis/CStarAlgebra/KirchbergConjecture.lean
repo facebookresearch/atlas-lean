@@ -37,12 +37,13 @@ example : (0 : Seminorm ℂ (ℂ ⊗[ℂ] ℂ)) ∉ CStarAlgebra.tensorNorms ℂ
   let t := (1 : ℂ) ⊗ₜ[ℂ] (1 : ℂ)
   have hzero : p t = 0 := congrArg (fun q : Seminorm ℂ (ℂ ⊗[ℂ] ℂ) => q t) hp
   have he := congrArg (TensorProduct.lid ℂ ℂ) (hsep t hzero)
-  simpa [t] using he
+  simp [t] at he
 
 -- Two different admissible norms on the intended tensor square would disprove the proposition.
 example {p q : Seminorm ℂ (FullGroupCStarAlgebra F ⊗[ℂ] FullGroupCStarAlgebra F)}
     (hp : p ∈ CStarAlgebra.tensorNorms (FullGroupCStarAlgebra F) (FullGroupCStarAlgebra F))
     (hq : q ∈ CStarAlgebra.tensorNorms (FullGroupCStarAlgebra F) (FullGroupCStarAlgebra F))
     (hne : p ≠ q) : ¬ CStarAlgebra.KirchbergConjecture := by
-  rintro ⟨n, hmin, hmax⟩
-  exact hne (le_antisymm ((hmax.2 hp).trans (hmin.2 hq)) ((hmax.2 hq).trans (hmin.2 hp)))
+  intro h
+  obtain ⟨n, _, hn⟩ := CStarAlgebra.kirchbergConjecture_iff_existsUnique.mp h
+  exact hne ((hn p hp).trans (hn q hq).symm)
