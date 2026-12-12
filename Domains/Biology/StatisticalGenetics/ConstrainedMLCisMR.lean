@@ -102,10 +102,9 @@ Sources: Derived here for the profile in Lin and Pan (2024), Eqs. (12)–(14). -
 theorem measurable_bic {S T : M m} (hS : S.PosDef) (hT : T.PosDef) (n k : ℕ)
     (F : Set (Parameter m)) : Measurable (fun z ↦ bic n k S T z F) := by
   unfold bic
-  refine Measurable.add ?_ measurable_const
-  apply UpperSemicontinuous.measurable
-  apply upperSemicontinuous_ciInf (fun z ↦
-    ⟨0, Set.forall_mem_range.mpr fun q ↦ dev_nonneg hS hT z q.val⟩)
+  refine (upperSemicontinuous_ciInf (f := fun (q : F) (z : E m × E m) ↦ deviance S T z q.val)
+    (fun z ↦ ⟨0, Set.forall_mem_range.mpr fun q ↦ dev_nonneg hS hT z q.val⟩) ?_).measurable.add
+      measurable_const
   intro q
   apply Continuous.upperSemicontinuous
   unfold deviance
@@ -116,7 +115,7 @@ private lemma bic_le {S T : M m} (hS : S.PosDef) (hT : T.PosDef) (n k : ℕ) (z)
     {F : Set (Parameter m)} {p : Parameter m} (hp : p ∈ F) :
     bic n k S T z F ≤ deviance S T z p + k * Real.log n := by
   unfold bic
-  refine add_le_add_right (ciInf_le (f := fun q : F ↦ deviance S T z q.val) ?_ ⟨p, hp⟩) _
+  refine add_le_add_left (ciInf_le (f := fun q : F ↦ deviance S T z q.val) ?_ ⟨p, hp⟩) _
   exact ⟨0, Set.forall_mem_range.mpr fun q ↦ dev_nonneg hS hT z q.1⟩
 
 private lemma le_bic {S T : M m} {n k : ℕ} {z} {F : Set (Parameter m)} (hne : F.Nonempty)
@@ -124,7 +123,17 @@ private lemma le_bic {S T : M m} {n k : ℕ} {z} {F : Set (Parameter m)} (hne : 
     c + k * Real.log n ≤ bic n k S T z F := by
   let _ : Nonempty F := hne.to_subtype
   unfold bic
-  exact add_le_add_right (le_ciInf fun q : F ↦ hc q.1 q.2) _
+  exact add_le_add_left (le_ciInf fun q : F ↦ hc q.1 q.2) _
+
+/-- For positive definite covariances and any feasible parameter `p` minimizing deviance over
+its feasible class `F`, at sample size `n` and penalty count `k` the infimum-based BIC equals
+the usual fitted deviance at `p` plus `k log n`.
+Sources: Lin and Pan (2024), Eqs. (13)–(14); agreement at an attained fit derived here. -/
+theorem bic_eq_of_minimizer {S T : M m} (hS : S.PosDef) (hT : T.PosDef) (n k : ℕ) (z)
+    {F : Set (Parameter m)} {p : Parameter m} (hp : p ∈ F)
+    (hmin : ∀ q ∈ F, deviance S T z p ≤ deviance S T z q) :
+    bic n k S T z F = deviance S T z p + k * Real.log n :=
+  le_antisymm (bic_le hS hT n k z hp) (le_bic ⟨p, hp⟩ hmin)
 
 private lemma dev_integrable (p q : Parameter m) {S T : M m} (hS : S.PosDef) (hT : T.PosDef) :
     Integrable (fun z ↦ deviance S T z q) (sampleLaw p S T) :=
@@ -142,7 +151,7 @@ theorem expected_deviance (p q : Parameter m) {S T : M m} (hS : S.PosDef) (hT : 
   change (∫ z, f z.1 + g z.2 ∂sampleLaw p S T) = _
   rw [integral_add ((integrable_quadraticLoss_multivariateGaussian _ hS.posSemidef _ _).comp_fst _)
     ((integrable_quadraticLoss_multivariateGaussian _ hT.posSemidef _ _).comp_snd _),
-    integral_fun_fst, integral_fun_snd]
+    integral_fun_fst f, integral_fun_snd g]
   simp only [f, g, probReal_univ, one_smul, integral_quadraticLoss_multivariateGaussian _
     hS.posSemidef, integral_quadraticLoss_multivariateGaussian _ hT.posSemidef,
     nonsing_inv_mul _ (Matrix.isUnit_iff_isUnit_det.mp hS.isUnit),
@@ -212,7 +221,7 @@ theorem five_covariance_bounds {n : ℕ} (hn : 0 < n) : (fiveCovariance n).PosDe
   · intro i j
     have h : 0 ≤ (n : ℝ)⁻¹ := by positivity
     by_cases hij : i = j <;> constructor <;>
-      simp [fiveCovariance, Matrix.one_apply, vecMulVec, hij, div_eq_mul_inv] <;> linarith
+      simp [fiveCovariance, vecMulVec, hij, div_eq_mul_inv] <;> linarith
 
 private lemma five_covariance_inv {n : ℕ} (hn : 0 < n) : (fiveCovariance n)⁻¹ =
     (n : ℝ) • (1 - Matrix.of (fun _ _ : Fin 5 ↦ (1/6 : ℝ))) := by
@@ -234,7 +243,8 @@ theorem five_expected_deviance {n : ℕ} (hn : 0 < n) :
   simp only [deviance, (five_alternative_fit hn).2, Parameter.means, ofLp_toLp, sub_self,
     mulVec_zero, dotProduct_zero, add_zero, five_covariance_inv hn]
   norm_num [fiveAlternative, fiveTruth, dotProduct, mulVec, Fin.sum_univ_five, Matrix.one_apply]
-  <;> field_simp [show (n : ℝ) ≠ 0 by positivity] <;> ring
+  field_simp [show (n : ℝ) ≠ 0 by positivity]
+  ring
 
 private lemma prob_le_tail {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
     {D : Ω → ℝ} (hn : ∀ z, 0 ≤ D z) (hi : Integrable D P) (s : Set Ω) {t : ℝ} (ht : 0 < t)
