@@ -24,6 +24,8 @@ any two tuples of `r` that agree on `X` also agree on `Y` (`FD.HoldsIn`). A set 
 transitivity) from the dependencies in `F`.
 * `Derives.sound`: Armstrong's axioms are sound.
 * `Derives.union`, `Derives.decompose`, `Derives.pseudotrans`: the derived rules.
+* `DerivesRP`: derivability with reflexivity and pseudotransitivity only.
+  `derivesRP_iff_derives`: these two rules derive exactly what Armstrong's axioms derive.
 * `attrClosure F X` is the attribute-closure algorithm: starting from `X`, repeatedly add the
   right side of every dependency whose left side is already included, until nothing changes.
   `derives_iff_subset_attrClosure`: `F` derives `X → Y` exactly when `Y ⊆ attrClosure F X`, so
@@ -180,6 +182,42 @@ private theorem biUnion {ι : Type*} {X : Finset A} (s : Finset ι)
       (ih fun j hj => h j (Finset.mem_insert_of_mem hj))
 
 end Derives
+
+/-- **Derivability with reflexivity and pseudotransitivity.** Let $F$ be a finite set of
+functional dependencies over a set $A$ of attributes. This derivability from $F$ is the least
+property of functional dependencies over $A$ such that every dependency of $F$ is derivable;
+$X \to Y$ is derivable whenever $Y \subseteq X$ (reflexivity); and if $X \to Y$ and
+$Y \cup W \to Z$ are derivable, then so is $X \cup W \to Z$ (pseudotransitivity). -/
+inductive DerivesRP (F : Finset (FD A)) : FD A → Prop
+  /-- The dependencies of `F` are derivable. -/
+  | mem {f : FD A} : f ∈ F → DerivesRP F f
+  /-- Reflexivity: `X → Y` whenever `Y ⊆ X`. -/
+  | refl {X Y : Finset A} : Y ⊆ X → DerivesRP F ⟨X, Y⟩
+  /-- Pseudotransitivity: from `X → Y` and `Y ∪ W → Z` derive `X ∪ W → Z`. -/
+  | pseudotrans {X Y W Z : Finset A} :
+      DerivesRP F ⟨X, Y⟩ → DerivesRP F ⟨Y ∪ W, Z⟩ → DerivesRP F ⟨X ∪ W, Z⟩
+
+/-- **Reflexivity and pseudotransitivity suffice.** Let $F$ be a finite set of functional
+dependencies and $f$ a functional dependency. Then $f$ is derivable from $F$ with reflexivity and
+pseudotransitivity alone if and only if it is derivable from $F$ with Armstrong's axioms.
+Compare Abiteboul, Hull and Vianu, *Foundations of Databases*, Exercise 8.10(a), p. 187,
+which asks for a complete two-rule subset of the inference rules; this equivalence
+is derived here. -/
+theorem derivesRP_iff_derives {F : Finset (FD A)} {f : FD A} : DerivesRP F f ↔ Derives F f := by
+  constructor
+  · intro h
+    induction h with
+    | mem h => exact .mem h
+    | refl h => exact .refl h
+    | pseudotrans _ _ ih₁ ih₂ => exact ih₁.pseudotrans ih₂
+  · intro h
+    induction h with
+    | mem h => exact .mem h
+    | refl h => exact .refl h
+    | augment _ _ ih => exact .pseudotrans ih (.refl subset_rfl)
+    | @trans _ _ Z _ _ ih₁ ih₂ =>
+      have h := DerivesRP.pseudotrans (W := ∅) (Z := Z) ih₁ (by rwa [Finset.union_empty])
+      rwa [Finset.union_empty] at h
 
 /-! ### The attribute-closure algorithm -/
 
