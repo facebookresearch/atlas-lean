@@ -6,7 +6,9 @@ A consistency checker reads the remaining domains and reports failure. There are
 
 - [From a propagator decomposition to its checker](propagator-to-checker.md)
 
-The forward conversion reports a propagation failure with an output literal instead of a contradiction. Theorem 1 also describes the reverse construction: a copy of the checker tests each restriction to one value. The application to domain consistency below uses only the forward direction.
+The forward conversion reports a propagation failure with an output literal instead of a contradiction. If the propagator decomposition already contains the empty clause, propagation fails on every domain. In this case the checker decomposition is just the unit clause $\neg z$: it sets the output false without forcing an input.
+
+Theorem 1 also describes the reverse construction: a copy of the checker tests each restriction to one value. The application to domain consistency below uses only the forward direction.
 
 ## From gates to clauses
 

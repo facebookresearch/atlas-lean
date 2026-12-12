@@ -12,7 +12,7 @@ None.
 
 ## Proof sketch
 
-For each variable $p$ use two fresh flags $p_t,p_f$ to record its two possible forced values. The implications $p\to p_t$ and $\neg p\to p_f$ record initial assignments. Simulate each possible unit inference on these flags. For example, the clause $p\lor q\lor\neg r$ gives the three implications
+Suppose every clause of $F$ is nonempty. For each variable $p$ use two fresh flags $p_t,p_f$ to record its two possible forced values. The implications $p\to p_t$ and $\neg p\to p_f$ record initial assignments. Simulate each possible unit inference on these flags. For example, the clause $p\lor q\lor\neg r$ gives the three implications
 
 $$
 p_f\land q_f\to r_f,\qquad p_f\land r_t\to q_t,\qquad q_f\land r_t\to p_t.
