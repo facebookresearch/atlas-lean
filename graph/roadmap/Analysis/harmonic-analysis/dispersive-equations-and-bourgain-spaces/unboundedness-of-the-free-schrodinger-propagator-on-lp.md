@@ -19,8 +19,9 @@ Let $n\ge 1$ and let $T(t)=e^{it\Delta}$ be the free Schrödinger evolution on $
 
 ## Expansion
 
-Attach the failure of a uniform bound between distinct conjugate Lebesgue norms on $\mathbb R^n$. Cited passage: Hunter, §5.4.3, printed p. 144.
+Attach the failure of a uniform bound between distinct conjugate Lebesgue norms on $\mathbb R^n$ (proved here by dilation). Hunter, §5.4.3, p. 144.
 
 ## Sources
 
-- John K. Hunter, [*Notes on Partial Differential Equations*](https://www.math.ucdavis.edu/~hunter/pdes/pde_notes.pdf), UC Davis, revised June 18, 2014: §5.4.3, equation (5.22) and the final paragraph following Theorem 5.29, printed p. 144; §5.3, Theorem 5.16, printed p. 138.
+- John K. Hunter, *Notes on Partial Differential Equations*, UC Davis, revised June 18, 2014, §5.4.3, (5.22) and the final paragraph following Theorem 5.29, p. 144; §5.3, Theorem 5.16, p. 138.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, 2nd ed.](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=211), §7.4, (7.38) and (7.41)–(7.42), pp. 199–200, for the free propagator and its dispersive endpoint estimate. The fixed-time failure of a same-exponent bound for the stated range of $p$ is proved here.
