@@ -31,6 +31,8 @@
 - [Testable of guard alphabet](testable-of-guard-alphabet.md)
 - [Le of mem](le-of-mem.md)
 - [Integral of discrete](integral-of-discrete.md)
+- [Multiplying counter machines](multiplying-counter-machine.md)
+- [Multiplying counter machines represent computably enumerable languages](multiplying-counter-language-representation.md)
 - [Decision problems for reversible two-counter automata are not semidecidable](reversible-two-counter-automata-problems.md)
 - [Dense-choice counter machines](dense-choice-counter-machines.md)
 - [State reachability for dense-choice counter machines with four bounded counters is undecidable](state-reachability-for-dense-choice-counter-mach.md)

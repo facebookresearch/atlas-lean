@@ -28,13 +28,16 @@ Being real-time is a condition on accepted inputs, so the inputs are promised to
 
 ## Proof depends on
 
+- [Multiplying counter machines represent computably enumerable languages](multiplying-counter-language-representation.md)
 - [Emptiness is not recognizable](../../computability/emptiness-and-equivalence-problems-for-programs/not-tm2-recognizable-empty.md)
 - [Finiteness is not recognizable](../../computability/finiteness-problem-for-programs/not-tm2-recognizable-finite.md)
 - [Finiteness is not co-recognizable](../../computability/finiteness-problem-for-programs/not-tm2-co-recognizable-finite.md)
 
-## Expansion
+## Proof sketch
 
-The reduction is from emptiness, finiteness and infiniteness of the languages of Turing machines, none of which is semidecidable. By a result of Hartmanis and Hopcroft, every computably enumerable set of words over $\{1, 2\}$, suitably encoded as numbers, is the domain of a multiplying counter machine: a one-register machine that multiplies its register by one of $2, 3, 5, 7, \tfrac12, \tfrac13, \tfrac15, \tfrac17$ and branches when the product is not an integer. The set of suitably formatted valid computations of such a machine is the intersection of two languages accepted by real-time reversible one-counter automata, and running both in parallel gives a real-time $\mathrm{REV\text{-}DCA}(2)$ accepting exactly the valid computations. This language is empty, finite or infinite exactly when the Turing machine accepts the empty, a finite or an infinite set. Inclusion and equivalence follow by comparing with an automaton for the empty set, and regularity and context-freeness because the set of valid computations is regular, equivalently context-free, exactly when it is finite. A good expansion adds a page for Hartmanis and Hopcroft's representation of every computably enumerable set of words as the domain of a multiplying counter machine.
+By the [multiplying-counter representation theorem](multiplying-counter-language-representation.md), a Turing-machine language over $\{1,2\}$ has an effectively constructed multiplying-counter representation with the ternary encoding and initial register $2^i$ specified there. The source modifies valid computation histories by marking their first block, padding to an even number of configurations, recording states at both ends of each block, and retaining the multiplier and division remainder needed to reverse a transition. Checking alternating pairs of consecutive configurations gives two languages accepted by real-time reversible one-counter automata (Lemma 12); their intersection is the language of the modified valid histories. The product construction uses one counter for each component and accepts this intersection in real time (Lemma 13).
+
+The resulting history language is empty, finite or infinite exactly when the Turing-machine language is empty, finite or infinite. The three non-semidecidability results above therefore transfer to these real-time two-counter automata. Inclusion and equivalence follow by comparison with a real-time reversible two-counter automaton for the empty language. The valid-history language is regular, equivalently context-free, exactly when it is finite, giving the remaining two problems (Theorem 14 and its proof). These are constructions for reversible real-time automata, not merely simulations by unrestricted counter machines.
 
 ## Sources
 
