@@ -50,8 +50,8 @@ when `β > α μ`: the bound `β_c ≤ α μ` on the critical recovery rate (the
   susceptible to infected have intensity `α I_Φ(x)` at its position `x` while it is susceptible,
   and its switches from infected to susceptible have intensity `β` while it is infected, in the
   sense of stochastic intensities of counting processes (Brémaud, Ch. II). Motion is
-  arbitrary (jointly measurable and adapted): the source notes that motion plays no role in the
-  lemma.
+  arbitrary (jointly measurable and adapted) and may depend on the states; the source's motion is
+  independent of the epidemic, and it notes that motion plays no role in the lemma.
 * `infectedFraction` and `palmMean` read the intensity of `Φ` relative to that of all individuals,
   and the Palm expectation at a typical point of `Ψ`, at time `0` through Mecke's definition of
   the Palm distribution, with the unit disc as the reference window.
@@ -226,10 +226,11 @@ stationary in time and space (`IsTimeSpaceStationary`), and that they follow SIS
 to `𝔽` (`IsSISDynamics`): with any jointly measurable, adapted motion, each infected individual
 recovers at rate `β`, and each susceptible individual at position `x` is infected at rate
 `α I_Φ(x)`, where `I_Φ(x)` is the number of infected individuals at distance at most `a` from `x`;
-the rates `α`, `β`, `a` and `λ` are nonnegative, zero allowed. Let `p = infectedFraction P X` be
-the stationary fraction of infected individuals and `E⁰_Ψ[I_Φ(0)]` the Palm mean of `I_Φ` at a
-typical susceptible individual at time `0` (`palmMean`, Mecke's definition), and let
-`μ = λ π a²`. Then
+the parameters `α`, `β` and `a` are nonnegative, zero allowed, and the Poisson hypothesis forces
+`λ > 0`, as `ℕ`-many individuals cannot all avoid every bounded set. Let
+`p = infectedFraction P X` be the stationary fraction of infected individuals and `E⁰_Ψ[I_Φ(0)]`
+the Palm mean of `I_Φ` at a typical susceptible individual at time `0` (`palmMean`, Mecke's
+definition), and let `μ = λ π a²`. Then
 
 * `p β = (1 - p) α E⁰_Ψ[I_Φ(0)]`;
 * if the repulsion inequality `E⁰_Ψ[I_Φ(0)] ≤ E[I_Φ(0)]` holds, with `E[I_Φ(0)]` the mean number
@@ -241,10 +242,11 @@ only stationary regime has no infected individuals. Its Section 2 identifies the
 rate `β_c` as the rate above which the maximal stationary regime has no infected individuals. In
 Lean, `β / 0 = 0`, so the bound on `p` says nothing when `α μ = 0`.
 
-The source states Lemma 1 for a stationary regime with or without its random waypoint motion, and
-after Lemma 2 notes that motion plays no role there and that the Poisson assumption is not used;
-here the motion is arbitrary. It leaves the repulsion inequality as a conjecture backed by
-simulations.
+The source states Lemma 1 for a stationary regime with or without its random waypoint motion,
+which is independent of the epidemic, and after Lemma 2 notes that motion plays no role there and
+that the Poisson assumption is not used. Here the motion is arbitrary and may depend on the states,
+a case the source does not treat. The source leaves the repulsion inequality as a conjecture backed
+by simulations.
 
 Source: F. Baccelli and N. Ramesan, "A computational framework for evaluating the role of mobility
 on the propagation of epidemics on point processes", *Journal of Mathematical Biology* 84 (2022),
