@@ -89,17 +89,20 @@ def IsOrbitallyAsymptoticallyStable (P : Params) (T : ℝ) (hT : 0 ≤ T)
 
 /-- **The Hopf bifurcation of the cortex–STN–GPe resonance model.** Let `x` be an equilibrium of
 the model (`IsEquilibrium`), and let `T₀` be the smallest delay at which `Δ(·, T₀)` has a root
-`i ω₀` with `ω₀ > 0` (hypothesis H1, with `T₀` the least element of `criticalDelays`). Assume
-the transversality condition H2, `Re (dλ/dT)⁻¹ ≠ 0` at `λ = i ω₀`, where
-`dλ/dT = -(∂Δ/∂T) / (∂Δ/∂λ)`, and the Routh–Hurwitz conditions H3 for the quartic
+`i ω₀` with `ω₀ > 0` (hypothesis H1, with `T₀` the least element of `criticalDelays`), and
+such that `± i ω₀` are the only purely imaginary roots of `Δ(·, T₀)` (the source's sentence before
+Eq. (42): the other roots have strictly negative real parts; with H3 and the minimality of `T₀`
+this is the condition `honly`). Assume the transversality condition H2,
+`Re (dλ/dT)⁻¹ ≠ 0` at `λ = i ω₀`, where `dλ/dT = -(∂Δ/∂T) / (∂Δ/∂λ)`, and the Routh–Hurwitz conditions H3 for the quartic
 `λ⁴ + d₃ λ³ + d₂ λ² + d₁ λ + d₀` that `Δ(·, 0)` is: `dᵢ > 0`, `d₃ d₂ > d₁` and
 `d₃ d₂ d₁ > d₁² + d₃² d₀`. Then:
 
 * for every delay `0 ≤ T < T₀` the equilibrium is locally asymptotically stable for the delay
   equation (`IsLocallyAsymptoticallyStable`); and
-* the equation has a Hopf bifurcation at `T₀`: there are a constant `c₁` (the first
-  coefficient of the Poincaré normal form on the two-dimensional center manifold, which the
-  branch below determines through `μ₂` and `T₂`), a constant `C > 0`, and for every small `ε > 0`
+* the equation has a Hopf bifurcation at `T₀`: there are a constant `c₁` such that the following
+  holds (the source's `c₁(0)` is the coefficient of the Poincaré normal form (48) on the
+  two-dimensional center manifold, computed by its Eqs. (49)–(62); it is not defined here, and
+  the branch fixes only the sign of `Re c₁`), a constant `C > 0`, and for every small `ε > 0`
   a delay `T(ε)`, a period `p(ε)` and a nonconstant `p(ε)`-periodic solution `y_ε` of the delay
   equation with delay `T(ε)`, of amplitude of order `ε`, with
   `T(ε) = T₀ + μ₂ ε² + O(ε³)`, `μ₂ = -Re c₁ / Re λ'(T₀)`, and
@@ -108,12 +111,17 @@ the transversality condition H2, `Re (dλ/dT)⁻¹ ≠ 0` at `λ = i ω₀`, whe
   `β₂ = 2 Re c₁ < 0` and not orbitally stable if `β₂ > 0`. The sign of `μ₂` fixes the direction
   of the bifurcation: supercritical if `μ₂ > 0`, subcritical if `μ₂ < 0`.
 
+The hypothesis H3 uses the coefficients of the characteristic polynomial of
+`-τ⁻¹ I + delayedMatrix`, that is of `Δ(·, 0)`, not the printed coefficients (25) of the source,
+whose `d₂` and `d₀` misprint (see `zero_delay_det`).
+
 Source: Chen et al., Computational and Mathematical Methods in Medicine (2020), Section 2.1
 (the conditions H1–H3 and the stability up to `T₀`) and Section 2.2, Eqs. (48)–(49) and
 (63)–(64) (the normal form and the coefficients `μ₂`, `T₂`, `β₂`). -/
 theorem_wanted hopf_bifurcation (P : Params) {x : Fin 4 → ℝ} (hx : IsEquilibrium P x)
     {T₀ ω₀ : ℝ} (hT₀ : IsLeast (criticalDelays P x) T₀) (hω₀ : 0 < ω₀)
     (hroot : charFun P x T₀ (I * ω₀) = 0)
+    (honly : ∀ ω : ℝ, 0 < ω → charFun P x T₀ (I * ω) = 0 → ω = ω₀)
     (H2 : (-(deriv (charFun P x T₀) (I * ω₀)) /
       (deriv (fun T : ℝ => charFun P x T (I * ω₀)) T₀)).re ≠ 0)
     (H3 : let M : Matrix (Fin 4) (Fin 4) ℝ := (-(P.tau⁻¹)) • 1 + delayedMatrix P x
