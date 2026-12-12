@@ -276,11 +276,13 @@ def Cell.IsDarcyPressure {d : ℕ} (C : Cell d) (p : V[d] → ℝ) (η : Measure
 `v`, tangential advecting field `b` and desorption speed `s`, tested on all ambient `C¹` functions
 `φ`. Both sides must be integrable and `∫ vφ = ∫ u b·∇Γφ − ε ∇Γu·∇Γφ + (a(u,1)−d(s,u))φ`,
 all integrals being over the membrane. In (11) `s=‖b‖`; when only transport is removed, `b=0`
-but `s` is retained. Surface gradients use differentiable ambient extensions.
+but `s` is retained. The density extension `u` must be `C¹` at each membrane point; a jump
+cannot acquire a zero diffusion term from a totalized derivative.
 
 Sources: Dirks et al., arXiv:1912.08627v1, (11), §4.1, third variational identity. -/
 def Cell.IsMembraneRate {d : ℕ} (C : Cell d) (k : Kinetics) (ε : ℝ) (b : V[d] → V[d])
     (s u v : V[d] → ℝ) : Prop :=
+  (∀ x ∈ frontier {y | C.ρ y < 0}, ContDiffAt ℝ 1 u x) ∧
   ∀ φ : V[d] → ℝ, ContDiff ℝ 1 φ →
     let rhs := fun x => u x * ⟪b x, C.membraneGrad φ x⟫ -
       ε * ⟪C.membraneGrad u x, C.membraneGrad φ x⟫ + k.reaction (s x) (u x) * φ x
@@ -302,8 +304,7 @@ def Cell.IsReducedSolution {d : ℕ} (C : Cell d) (k : Kinetics) (T ε : ℝ) (u
     ContinuousOn (fun t => u t x) (Icc 0 T)) ∧ ∀ t ∈ Ioo 0 T,
     let b := fun x => -gradient (p t) x
     C.IsDarcyPressure (p t) (η t) (F t) ∧ (∀ x ∈ frontier {y | C.ρ y < 0},
-      ⟪b x, C.normal x⟫ = 0 ∧ ContDiffAt ℝ 1 (u t) x ∧
-        DifferentiableAt ℝ (fun a => u a x) t) ∧
+      ⟪b x, C.normal x⟫ = 0 ∧ DifferentiableAt ℝ (fun a => u a x) t) ∧
     C.IsMembraneRate k ε b (fun x => ‖b x‖) (u t) (fun x => deriv (fun a => u a x) t)
 
 /-- Before freezing the bulk reservoir, the dimensional weak balances have currents
@@ -348,9 +349,11 @@ theorem Cell.uniform_steady_iff {d : ℕ} (C : Cell d) (k : Kinetics) (ε s u : 
       k.reaction s u = 0 := by
   constructor
   · intro h
-    have hz := (h (fun _ => 1) contDiff_const).2.2
+    have hz := (h.2 (fun _ => 1) contDiff_const).2.2
     simpa [Cell.membraneGrad, gradient_fun_const, smul_eq_mul, harea.ne', eq_comm] using hz
-  · intro h φ _
+  · intro h
+    refine ⟨fun _ _ => contDiffAt_const, ?_⟩
+    intro φ _
     simp [Cell.membraneGrad, gradient_fun_const, h]
 
 /-- With frozen spatial speed `s` and coefficient `ε`, the pointwise membrane energy density of
@@ -362,8 +365,9 @@ def Cell.energyDensity {d : ℕ} (C : Cell d) (k : Kinetics) (ε : ℝ) (s u : V
   ε / 2 * ‖C.membraneGrad u x‖ ^ 2 + k.potential (s x) (u x)
 
 /-- Without advection and with fixed speed field `s`, the membrane energy has derivative
-`−∫Γ v²` at `t`, where `v` is the surface rate. Assume the tested membrane equation at `t`, a
-`C¹` ambient extension of `v`, and almost everywhere time derivatives `uₜ=v`, `(∇Γu)ₜ=∇Γv`.
+`−∫Γ v²` at `t`, where `v` is the surface rate. Assume that the density extension at `t` is `C¹`
+at every membrane point, the tested membrane equation holds, the ambient extension of `v` is `C¹`,
+and `uₜ=v`, `(∇Γu)ₜ=∇Γv` almost everywhere.
 The energy density is integrable at `t`, strongly measurable almost everywhere for nearby times,
 and its time traces have an integrable Lipschitz bound on a common neighborhood of `t`. These
 are differentiation-under-the-integral hypotheses, not a dissipation assumption.
@@ -383,7 +387,7 @@ theorem Cell.energy_hasDerivAt {d : ℕ} (C : Cell d) (k : Kinetics) (ε t : ℝ
       (-(∫ x, v x ^ 2 ∂C.area)) t := by
   let L := fun x => -(ε * ⟪C.membraneGrad (u t) x, C.membraneGrad v x⟫) +
     k.reaction (s x) (u t x) * v x
-  obtain ⟨_, hi, he⟩ := hweak v hv
+  obtain ⟨_, hi, he⟩ := hweak.2 v hv
   have hi' : Integrable L C.area := by simpa [L] using hi
   have he' : (∫ x, v x ^ 2 ∂C.area) = ∫ x, L x ∂C.area := by simpa [L, pow_two] using he
   have hdiff : ∀ᵐ x ∂C.area, HasDerivAt (fun a => C.energyDensity k ε s (u a) x) (-L x) t := by
