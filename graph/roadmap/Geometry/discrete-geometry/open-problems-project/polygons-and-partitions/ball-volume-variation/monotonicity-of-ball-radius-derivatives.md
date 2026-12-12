@@ -12,7 +12,7 @@ For every fixed $s>0$, both radius partial derivatives exist throughout the moti
 
 - [Regularity under common squared-radius variation](regularity-under-squared-radius-variation.md), for continuity of the radius partials and the fixed cells at each time.
 - [Time variation of a moving-ball union](time-variation-of-moving-ball-volumes.md) and [time variation of a moving-ball intersection](time-variation-of-moving-ball-intersection.md), with the wall convention and hypotheses stated on each page.
-- [Interchanging partials of moving-ball volumes](interchanging-partials-of-moving-ball-volumes.md), on the region of joint analyticity only.
+- [Mixed partials of moving-ball volumes agree](mixed-partials-of-moving-ball-volumes-agree.md), on the region of joint analyticity only.
 - [Nesting of truncated power walls](nesting-of-truncated-power-walls.md), for both closed-cell inclusions in Bezdek–Connelly’s Lemma 2, and [monotonicity of measure](../../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure-mono.md), for the corresponding wall measures.
 
 ## Expansion

@@ -1,4 +1,4 @@
-# Interchanging partials of moving-ball volumes
+# Mixed partials of moving-ball volumes agree
 
 Let $m\ge 2$ and $N\ge 1$. Let $c(t)$ be a real-analytic motion of $N$ centers in $\mathbb R^m$ on $[0,1]$, pairwise distinct at every time, with fixed positive base radii $r_i$. Consider the ball volumes $U_m(t;s)$ and $I_m(t;s)$ with the common squared-radius increment $s>0$. At an interior time $0<t<1$, suppose that the combinatorial types of the nearest-point and farthest-point untruncated power cells are constant on an open interval about $t$, and that none of the spheres with centers $c_i(t)$ and radii $r_i(s)$ is tangent to a face of either untruncated cell for that label. At such a pair $(t,s)$, the two mixed partial derivatives agree for each of $U_m$ and $I_m$.
 

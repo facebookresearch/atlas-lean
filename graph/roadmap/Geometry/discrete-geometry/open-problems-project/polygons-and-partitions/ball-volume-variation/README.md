@@ -14,5 +14,5 @@
 - [Coning a truncated power cell from its center](coning-a-truncated-power-cell.md)
 - [Finitely many combinatorial changes along an analytic motion](finitely-many-combinatorial-changes.md)
 - [The region of joint analyticity of moving-ball volumes](joint-analyticity-region-of-moving-ball-volumes.md)
-- [Interchanging partials of moving-ball volumes](interchanging-partials-of-moving-ball-volumes.md)
+- [Mixed partials of moving-ball volumes agree](mixed-partials-of-moving-ball-volumes-agree.md)
 - [Monotonicity of ball radius derivatives under analytic expansion](monotonicity-of-ball-radius-derivatives.md)
