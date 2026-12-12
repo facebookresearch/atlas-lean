@@ -17,12 +17,12 @@ import Mathlib.Tactic
 
 namespace Cslib.Algorithms.Lean.Online.CompetitiveFramework
 
-/-- An online problem: requests arrive one at a time and must be answered
-without knowledge of future requests. `legal` is the prefix-closed domain
-of finite request sequences; `feasible` is the prefix-closed set of
-request/answer traces, nonempty-extendable along legal inputs
-(nonblocking); `cost` is finite and nonnegative on every trace. No
-optimality or competitiveness assumption is part of the data. -/
+/-- An online problem: requests arrive one at a time and must be answered without knowledge of
+future requests. `legal` is the prefix-closed domain of finite request sequences and contains
+the empty input; `feasible` is the prefix-closed set of request/answer traces, contains the
+empty trace, projects to legal request sequences, and is nonempty-extendable along legal inputs
+(nonblocking); `cost` is finite and nonnegative on every trace. No optimality or competitiveness
+assumption is part of the data. -/
 structure OnlineProblem (Req Ans : Type*) where
   legal : List Req → Prop
   legal_nil : legal []
@@ -73,8 +73,8 @@ theorem run_map_fst {Req Ans : Type*} (A : Strategy Req Ans) (σ : List Req) :
     (run A σ).map Prod.fst = σ := by
   exact runFrom_map_fst A [] σ
 
-/-- Causality: the run on a request prefix is the corresponding prefix of
-the run on any extension. -/
+/-- The run from history `past` on `σ ++ τ` is the run on `σ` followed by the run from
+`past ++ σ` on `τ`; in particular runs are causal. -/
 theorem runFrom_append {Req Ans : Type*} (A : Strategy Req Ans)
     (past σ τ : List Req) :
     runFrom A past (σ ++ τ)
@@ -205,10 +205,9 @@ def StrictLowerBound {Req Ans : Type*} [Nonempty Ans] (P : OnlineProblem Req Ans
       ∃ σ : List Req, P.legal σ ∧
         ENNReal.ofReal c * optCost P σ < ENNReal.ofReal (algCost P A σ)
 
-/-- Additive lower-bound predicate: no strategy beats the factor `cstar`
-even with an arbitrary uniform additive constant. Distinct from the strict
-predicate: a bounded-cost strategy refutes every positive additive lower
-bound. -/
+/-- Additive lower-bound predicate: no feasible strategy beats the factor `cstar` even with an
+arbitrary uniform additive constant. Distinct from the strict predicate: a feasible strategy
+with uniformly bounded cost on legal inputs refutes every positive additive lower bound. -/
 def AdditiveLowerBound {Req Ans : Type*} [Nonempty Ans] (P : OnlineProblem Req Ans)
     (cstar : ℝ) : Prop :=
   ∀ (A : Strategy Req Ans), StrategyFeasible P A →
@@ -530,7 +529,8 @@ theorem exists_optimal_of_natCost {Req Ans : Type*} (P : OnlineProblem Req Ans)
 /-- A request-preserving simulation of `X` by `Y`: the same request type
 and sequence throughout. `F` turns `Y`-strategies into `X`-strategies;
 `G` turns feasible `X`-traces into feasible `Y`-traces on the same input;
-the two cost laws bound both translations. -/
+with nonnegative constants, `ALG_X (F A) ≤ a * ALG_Y A + p` on legal `X` inputs and
+`cost_Y (G σ τ) ≤ d * cost_X τ + q` on feasible `X` traces over `σ`. -/
 structure Simulation {Req AnsX AnsY : Type*} (X : OnlineProblem Req AnsX)
     (Y : OnlineProblem Req AnsY) where
   F : Strategy Req AnsY → Strategy Req AnsX
@@ -588,6 +588,23 @@ theorem Simulation.optCost_le {Req AnsX AnsY : Type*}
     exact hG
   exact le_trans hle1 hle2
 
+/-- Composition of affine `ENNReal` bounds with real coefficients: for reals with
+`0 ≤ u`, `0 ≤ w`, `0 ≤ z`, the bound `E ≤ ofReal v * t + ofReal w` gives
+`ofReal u * E + ofReal z ≤ ofReal (u * v) * t + ofReal (u * w + z)`. -/
+private lemma ofReal_mul_add_le_of_le {E t : ENNReal} {u v w z : ℝ}
+    (hu : 0 ≤ u) (hw : 0 ≤ w) (hz : 0 ≤ z)
+    (h : E ≤ ENNReal.ofReal v * t + ENNReal.ofReal w) :
+    ENNReal.ofReal u * E + ENNReal.ofReal z
+      ≤ ENNReal.ofReal (u * v) * t + ENNReal.ofReal (u * w + z) := by
+  calc ENNReal.ofReal u * E + ENNReal.ofReal z
+      ≤ ENNReal.ofReal u * (ENNReal.ofReal v * t + ENNReal.ofReal w)
+          + ENNReal.ofReal z :=
+        add_le_add_left (mul_le_mul_right h (ENNReal.ofReal u)) (ENNReal.ofReal z)
+    _ = ENNReal.ofReal (u * v) * t + ENNReal.ofReal (u * w + z) := by
+        rw [ENNReal.ofReal_add (mul_nonneg hu hw) hz, ENNReal.ofReal_mul hu,
+          ENNReal.ofReal_mul hu]
+        ring
+
 /-- Transfer of competitiveness along a simulation:
 `(c, b)` on `Y` gives `(a·c·d, a·c·q + a·b + p)` on `X`. -/
 theorem Simulation.competitive_transfer {Req AnsX AnsY : Type*}
@@ -604,40 +621,10 @@ theorem Simulation.competitive_transfer {Req AnsX AnsY : Type*}
     have hY := hineq σ (S.legal_mono σ hσ)
     have hF := S.costF A σ hσ
     have hO := S.optCost_le hσ
-    have hmul1 := mul_le_mul_right hY (ENNReal.ofReal S.a)
-    have step1 : ENNReal.ofReal (algCost X (S.F A) σ)
-        ≤ ENNReal.ofReal S.a * (ENNReal.ofReal c * optCost Y σ
-          + ENNReal.ofReal b) + ENNReal.ofReal S.p :=
-      le_trans hF (add_le_add_left hmul1 (ENNReal.ofReal S.p))
-    have hmul2 := mul_le_mul_right hO (ENNReal.ofReal c)
-    have hadd2 := add_le_add_left hmul2 (ENNReal.ofReal b)
-    have hmul3 := mul_le_mul_right hadd2 (ENNReal.ofReal S.a)
-    have hadd3 := add_le_add_left hmul3 (ENNReal.ofReal S.p)
-    have step2 : ENNReal.ofReal (algCost X (S.F A) σ)
-        ≤ ENNReal.ofReal S.a * (ENNReal.ofReal c *
-          (ENNReal.ofReal S.d * optCost X σ + ENNReal.ofReal S.q)
-          + ENNReal.ofReal b) + ENNReal.ofReal S.p :=
-      le_trans step1 hadd3
-    have e1 : ENNReal.ofReal (S.a * c * S.d)
-        = ENNReal.ofReal S.a * ENNReal.ofReal c * ENNReal.ofReal S.d := by
-      rw [ENNReal.ofReal_mul (mul_nonneg S.ha hc0), ENNReal.ofReal_mul S.ha]
-    have e2 : ENNReal.ofReal (S.a * c * S.q + S.a * b + S.p)
-        = ENNReal.ofReal S.a * ENNReal.ofReal c * ENNReal.ofReal S.q
-          + ENNReal.ofReal S.a * ENNReal.ofReal b + ENNReal.ofReal S.p := by
-      rw [ENNReal.ofReal_add (add_nonneg (mul_nonneg (mul_nonneg S.ha hc0) S.hq)
-        (mul_nonneg S.ha hb0)) S.hp]
-      rw [ENNReal.ofReal_add (mul_nonneg (mul_nonneg S.ha hc0) S.hq)
-        (mul_nonneg S.ha hb0)]
-      rw [ENNReal.ofReal_mul (mul_nonneg S.ha hc0), ENNReal.ofReal_mul S.ha,
-        ENNReal.ofReal_mul S.ha]
-    have step3 : ENNReal.ofReal S.a * (ENNReal.ofReal c *
-          (ENNReal.ofReal S.d * optCost X σ + ENNReal.ofReal S.q)
-          + ENNReal.ofReal b) + ENNReal.ofReal S.p
-        = ENNReal.ofReal (S.a * c * S.d) * optCost X σ
-          + ENNReal.ofReal (S.a * c * S.q + S.a * b + S.p) := by
-      rw [e1, e2]
-      ring
-    exact le_trans step2 (le_of_eq step3)
+    rw [add_assoc (S.a * c * S.q)]
+    exact le_trans hF (le_trans (ofReal_mul_add_le_of_le S.ha hb0 S.hp hY)
+      (ofReal_mul_add_le_of_le (mul_nonneg S.ha hc0) S.hq
+        (add_nonneg (mul_nonneg S.ha hb0) S.hp) hO))
 
 /-- The identity simulation. -/
 def Simulation.refl {Req Ans : Type*} (X : OnlineProblem Req Ans) :
@@ -688,57 +675,14 @@ def Simulation.comp {Req AnsX AnsY AnsZ : Type*}
     intro A σ hσ
     have h1 := S₁.costF (S₂.F A) σ hσ
     have h2 := S₂.costF A σ (S₁.legal_mono σ hσ)
-    have hmul := mul_le_mul_right h2 (ENNReal.ofReal S₁.a)
-    have hchain : ENNReal.ofReal (algCost X ((S₁.F ∘ S₂.F) A) σ)
-        ≤ ENNReal.ofReal S₁.a * (ENNReal.ofReal S₂.a *
-          ENNReal.ofReal (algCost Z A σ) + ENNReal.ofReal S₂.p)
-          + ENNReal.ofReal S₁.p :=
-      le_trans h1 (add_le_add_left hmul (ENNReal.ofReal S₁.p))
-    have heq : ENNReal.ofReal S₁.a * (ENNReal.ofReal S₂.a *
-          ENNReal.ofReal (algCost Z A σ) + ENNReal.ofReal S₂.p)
-          + ENNReal.ofReal S₁.p
-        = ENNReal.ofReal (S₁.a * S₂.a) * ENNReal.ofReal (algCost Z A σ)
-          + ENNReal.ofReal (S₁.a * S₂.p + S₁.p) := by
-      have m1 : ENNReal.ofReal (S₁.a * S₂.a)
-          = ENNReal.ofReal S₁.a * ENNReal.ofReal S₂.a :=
-        ENNReal.ofReal_mul S₁.ha
-      have m2 : ENNReal.ofReal (S₁.a * S₂.p)
-          = ENNReal.ofReal S₁.a * ENNReal.ofReal S₂.p :=
-        ENNReal.ofReal_mul S₁.ha
-      have a1 : ENNReal.ofReal (S₁.a * S₂.p + S₁.p)
-          = ENNReal.ofReal (S₁.a * S₂.p) + ENNReal.ofReal S₁.p :=
-        ENNReal.ofReal_add (mul_nonneg S₁.ha S₂.hp) S₁.hp
-      rw [m1, a1, m2]
-      ring
-    exact le_trans hchain (le_of_eq heq)
+    exact le_trans h1 (ofReal_mul_add_le_of_le S₁.ha S₂.hp S₁.hp h2)
   costG := by
     intro σ τ hτ hσ
     obtain ⟨g1, g2⟩ := S₁.G_feasible σ τ hτ hσ
     have h1 := S₁.costG σ τ hτ hσ
     have h2 := S₂.costG σ (S₁.G σ τ) g1 g2
-    have hmul := mul_le_mul_right h1 (ENNReal.ofReal S₂.d)
-    have hchain : ENNReal.ofReal (Z.cost (S₂.G σ (S₁.G σ τ)))
-        ≤ ENNReal.ofReal S₂.d * (ENNReal.ofReal S₁.d *
-          ENNReal.ofReal (X.cost τ) + ENNReal.ofReal S₁.q)
-          + ENNReal.ofReal S₂.q :=
-      le_trans h2 (add_le_add_left hmul (ENNReal.ofReal S₂.q))
-    have heq : ENNReal.ofReal S₂.d * (ENNReal.ofReal S₁.d *
-          ENNReal.ofReal (X.cost τ) + ENNReal.ofReal S₁.q)
-          + ENNReal.ofReal S₂.q
-        = ENNReal.ofReal (S₁.d * S₂.d) * ENNReal.ofReal (X.cost τ)
-          + ENNReal.ofReal (S₂.d * S₁.q + S₂.q) := by
-      have m1 : ENNReal.ofReal (S₁.d * S₂.d)
-          = ENNReal.ofReal S₁.d * ENNReal.ofReal S₂.d :=
-        ENNReal.ofReal_mul S₁.hd
-      have m2 : ENNReal.ofReal (S₂.d * S₁.q)
-          = ENNReal.ofReal S₂.d * ENNReal.ofReal S₁.q :=
-        ENNReal.ofReal_mul S₂.hd
-      have a1 : ENNReal.ofReal (S₂.d * S₁.q + S₂.q)
-          = ENNReal.ofReal (S₂.d * S₁.q) + ENNReal.ofReal S₂.q :=
-        ENNReal.ofReal_add (mul_nonneg S₂.hd S₁.hq) S₂.hq
-      rw [m1, a1, m2]
-      ring
-    exact le_trans hchain (le_of_eq heq)
+    rw [mul_comm S₁.d S₂.d]
+    exact le_trans h2 (ofReal_mul_add_le_of_le S₂.hd S₁.hq S₂.hq h1)
 
 
 /-- A randomized strategy against an oblivious adversary: the request
@@ -847,39 +791,7 @@ theorem Simulation.randCompetitive_transfer {Req AnsX AnsY Ω : Type*}
       rw [MeasureTheory.lintegral_add_left hmul _,
         MeasureTheory.lintegral_const_mul _ hYmeas,
         MeasureTheory.lintegral_const, hprob, mul_one]
-    have hmul1 := mul_le_mul_right hY (ENNReal.ofReal S.a)
-    have step1 : ENNReal.ofReal S.a * expectedCost Y A σ + ENNReal.ofReal S.p
-        ≤ ENNReal.ofReal S.a * (ENNReal.ofReal c * optCost Y σ
-          + ENNReal.ofReal b) + ENNReal.ofReal S.p :=
-      add_le_add_left hmul1 (ENNReal.ofReal S.p)
-    have hmul2 := mul_le_mul_right hO (ENNReal.ofReal c)
-    have hadd2 := add_le_add_left hmul2 (ENNReal.ofReal b)
-    have hmul3 := mul_le_mul_right hadd2 (ENNReal.ofReal S.a)
-    have hadd3 := add_le_add_left hmul3 (ENNReal.ofReal S.p)
-    have step2 : ENNReal.ofReal S.a * expectedCost Y A σ + ENNReal.ofReal S.p
-        ≤ ENNReal.ofReal S.a * (ENNReal.ofReal c *
-          (ENNReal.ofReal S.d * optCost X σ + ENNReal.ofReal S.q)
-          + ENNReal.ofReal b) + ENNReal.ofReal S.p :=
-      le_trans step1 hadd3
-    have e1 : ENNReal.ofReal (S.a * c * S.d)
-        = ENNReal.ofReal S.a * ENNReal.ofReal c * ENNReal.ofReal S.d := by
-      rw [ENNReal.ofReal_mul (mul_nonneg S.ha hc0), ENNReal.ofReal_mul S.ha]
-    have e2 : ENNReal.ofReal (S.a * c * S.q + S.a * b + S.p)
-        = ENNReal.ofReal S.a * ENNReal.ofReal c * ENNReal.ofReal S.q
-          + ENNReal.ofReal S.a * ENNReal.ofReal b + ENNReal.ofReal S.p := by
-      rw [ENNReal.ofReal_add (add_nonneg (mul_nonneg (mul_nonneg S.ha hc0) S.hq)
-        (mul_nonneg S.ha hb0)) S.hp]
-      rw [ENNReal.ofReal_add (mul_nonneg (mul_nonneg S.ha hc0) S.hq)
-        (mul_nonneg S.ha hb0)]
-      rw [ENNReal.ofReal_mul (mul_nonneg S.ha hc0), ENNReal.ofReal_mul S.ha,
-        ENNReal.ofReal_mul S.ha]
-    have step3 : ENNReal.ofReal S.a * (ENNReal.ofReal c *
-          (ENNReal.ofReal S.d * optCost X σ + ENNReal.ofReal S.q)
-          + ENNReal.ofReal b) + ENNReal.ofReal S.p
-        = ENNReal.ofReal (S.a * c * S.d) * optCost X σ
-          + ENNReal.ofReal (S.a * c * S.q + S.a * b + S.p) := by
-      rw [e1, e2]
-      ring
+    rw [add_assoc (S.a * c * S.q)]
     calc expectedCost X
             { μ := A.μ,
               strat := fun ω => S.F (A.strat ω) } σ
@@ -888,11 +800,13 @@ theorem Simulation.randCompetitive_transfer {Req AnsX AnsY Ω : Type*}
             ∂(A.μ : MeasureTheory.Measure Ω) := step0
       _ = ENNReal.ofReal S.a * expectedCost Y A σ + ENNReal.ofReal S.p :=
         stepE
-      _ ≤ ENNReal.ofReal S.a * (ENNReal.ofReal c *
-            (ENNReal.ofReal S.d * optCost X σ + ENNReal.ofReal S.q)
-            + ENNReal.ofReal b) + ENNReal.ofReal S.p := step2
-      _ = ENNReal.ofReal (S.a * c * S.d) * optCost X σ
-            + ENNReal.ofReal (S.a * c * S.q + S.a * b + S.p) := step3
+      _ ≤ ENNReal.ofReal (S.a * c) * optCost Y σ
+            + ENNReal.ofReal (S.a * b + S.p) :=
+        ofReal_mul_add_le_of_le S.ha hb0 S.hp hY
+      _ ≤ ENNReal.ofReal (S.a * c * S.d) * optCost X σ
+            + ENNReal.ofReal (S.a * c * S.q + (S.a * b + S.p)) :=
+        ofReal_mul_add_le_of_le (mul_nonneg S.ha hc0) S.hq
+          (add_nonneg (mul_nonneg S.ha hb0) S.hp) hO
 
 /-- Feasible-profit supremum for an explicitly given nonnegative profit
 function on traces (maximization form; the profit counterpart of

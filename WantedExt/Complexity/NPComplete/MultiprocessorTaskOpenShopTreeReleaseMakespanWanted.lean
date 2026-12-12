@@ -23,11 +23,9 @@ model) and Section 1.3 (precedence relations).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.MultiprocessorTaskFlowShopTreeReleaseMakespanWanted
-public import WantedExt.Complexity.NPComplete.MultiprocessorTaskOpenShopPrecedenceMakespanWanted
+public import CSLibExt.Complexity.NPComplete.MultiprocessorTaskOpenShopTreeReleaseMakespanDefs
 
 @[expose] public section
 
@@ -52,12 +50,12 @@ processed simultaneously. QUESTION: is there a feasible schedule with makespan `
 where `C_i` is the completion time of job `i` (that of its last operation)?
 
 The instance, the release dates and the well-formedness are those of the MPT flow shop
-`FMPT|tree; r_i; p_ij = 1|C_max` (`MultiprocessorTaskFlowShopTreeReleaseMakespanWanted`): the
+`FMPT|tree; r_i; p_ij = 1|C_max` (`MultiprocessorTaskFlowShopTreeReleaseMakespanDefs`): the
 stage machine sets, the unit-time jobs listed with their release dates, and the arcs `(i, k)`
 with `i → k` of an acyclic digraph whose immediate-predecessor relation is an intree or an
 outtree (Brucker, Section 1.3; forests included; arcs implied by transitivity may be listed or
 omitted). Only the schedule differs: it is the unit-time MPT open-shop schedule with precedence
-`IsMPTOpenShopPrecedenceSchedule` of `MultiprocessorTaskOpenShopPrecedenceMakespanWanted`
+`IsMPTOpenShopPrecedenceSchedule` of `MultiprocessorTaskOpenShopPrecedenceMakespanDefs`
 (`OMPT|prec; p_ij = 1|C_max`), in which the operations of a job have no prescribed order; the
 release date bounds the start of every operation of the job. Binary encoding of all numbers.
 
@@ -69,36 +67,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- Some MPT open-shop schedule of the unit-time jobs obeys the tree precedence constraints,
-starts no operation of a job before its release date, and has makespan at most `K`. -/
-def MultiprocessorTaskOpenShopTreeReleaseMakespanFeasible
-    (i : MultiprocessorTaskFlowShopTreeReleaseMakespanInstance) : Prop :=
-  ∃ σ : Fin i.2.2.1.length → Fin i.2.1.length → ℕ,
-    IsMPTOpenShopPrecedenceSchedule i.2.1 i.2.2.2.1 σ ∧ (∀ j s, releaseDate i j ≤ σ j s) ∧
-      ∀ j, completionTime (fun _ _ => 1) σ j ≤ i.2.2.2.2
+/-- **`OMPT|tree; r_i; p_ij = 1|C_max` belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted multiprocessorTaskOpenShopTreeReleaseMakespan_mem_NP :
+    multiprocessorTaskOpenShopTreeReleaseMakespanDec ∈ Cslib.Complexity.NP
 
-open Classical in
-/-- `OMPT|tree; r_i; p_ij = 1|C_max` as a decision problem over bitstrings. -/
-noncomputable def multiprocessorTaskOpenShopTreeReleaseMakespanDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := MultiprocessorTaskFlowShopTreeReleaseMakespanInstance) x with
-  | some i => decide (WellFormed i ∧ MultiprocessorTaskOpenShopTreeReleaseMakespanFeasible i)
-  | none => false
+/-- **SAT reduces to `OMPT|tree; r_i; p_ij = 1|C_max`.** The reduction is polynomial-time and
+preserves the decision on every bit string.
 
-/-- **`OMPT|tree; r_i; p_ij = 1|C_max` is NP-complete.** Source: Timkovsky (2003); Brucker and
-Knust, *Complexity results for scheduling problems*; Brucker (2004), Chapter 11. -/
-public theorem_wanted multiprocessorTaskOpenShopTreeReleaseMakespan_npComplete :
-    multiprocessorTaskOpenShopTreeReleaseMakespanDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L multiprocessorTaskOpenShopTreeReleaseMakespanDec
+For the underlying NP-hardness result: Timkovsky (2003); Brucker and Knust, *Complexity results
+for scheduling problems*; Brucker (2004), Chapter 11. -/
+public theorem_wanted satDec_polyManyOneRed_multiprocessorTaskOpenShopTreeReleaseMakespan :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec multiprocessorTaskOpenShopTreeReleaseMakespanDec
 
 end MetaMathlibExt.Complexity.NPComplete.MultiprocessorTaskOpenShopTreeReleaseMakespan

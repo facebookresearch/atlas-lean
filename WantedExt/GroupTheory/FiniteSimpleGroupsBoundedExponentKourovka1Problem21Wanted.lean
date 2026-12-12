@@ -26,12 +26,11 @@ namespace MathlibExt.GroupTheory.FiniteSimpleGroupsBoundedExponentKourovka1Probl
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 1.21 (M. I.
-Kargapolov). UnsolvedMath record UM-00700017 (`KOU-1.21`), dataset ulamai/UnsolvedMath v1.8.0.
+Kargapolov). UnsolvedMath record UM-00700017 (`KOU-1.21`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
-"Finitely many" is stated as a bound on the orders, which is equivalent to finitely many isomorphism
-classes. Exponent dividing `n` (the law `gⁿ = 1`) is used instead of exponent exactly `n`; it
-implies the exact form and is equivalent to it, as `n` has finitely many divisors. `n ≥ 1` is
-required because the law `g⁰ = 1` holds in every group.
+"Finitely many" is stated as a bound on the orders. Exponent dividing `n` (the law `gⁿ = 1`) is used
+instead of exponent exactly `n`. `n ≥ 1` is required because the law `g⁰ = 1` holds in every group.
 -/
 
 /-- Kourovka 1.21 (M. I. Kargapolov): for every `n ≥ 1` there are only finitely many finite simple
