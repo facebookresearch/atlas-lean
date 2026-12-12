@@ -87,7 +87,8 @@ public theorem_wanted vmr_autoregulation (f g P : ℕ → ℝ)
 /-- The **stationary master equation** of the one-step Markov chain model of `m` genes: a
 probability distribution `π` on the expression levels `n ∈ ℕ^m` with
 `π(n) Σᵢ (fᵢ(n + eᵢ) + gᵢ(n) nᵢ) = Σᵢ (π(n + eᵢ) gᵢ(n + eᵢ)(nᵢ + 1) + π(n - eᵢ) fᵢ(n))` at every
-`n`, the second term counted only when `nᵢ ≥ 1`. Here `fᵢ(n)` is the rate of the transition
+`n`, where `eᵢ` is the `i`-th unit vector and the second term is counted only when `nᵢ ≥ 1`.
+Here `fᵢ(n)` is the rate of the transition
 `nᵢ - 1 → nᵢ` of coordinate `i` into the state `n`, and `gᵢ(n)` is its per-molecule degradation
 rate at `n`, so `nᵢ → nᵢ - 1` has rate `gᵢ(n) nᵢ`; no transition changes more than one coordinate
 by one.
@@ -121,8 +122,8 @@ the expression levels `n ∈ ℕ^m`; the series is taken to be `0` when it does 
 absolutely.
 
 Source: Y. Wang and S. He, "Inference on autoregulation in gene expression with
-variance-to-mean ratio", Journal of Mathematical Biology (2023), Proposition 2, where
-`VMR(Xₖ)` is the variance-to-mean ratio of this law,
+variance-to-mean ratio", Journal of Mathematical Biology (2023), Proposition 2, whose
+variance-to-mean ratio of gene `Vₖ` is that of this law,
 https://doi.org/10.1007/s00285-023-01924-6, PMCID PMC10154285. -/
 noncomputable def marginalLaw {m : ℕ} (π : (Fin m → ℕ) → ℝ) (k : Fin m) (a : ℕ) : ℝ :=
   ∑' n : Fin m → ℕ, if n k = a then π n else 0
@@ -130,8 +131,8 @@ noncomputable def marginalLaw {m : ℕ} (π : (Fin m → ℕ) → ℝ) (k : Fin 
 /-- **Sub-Poissonian noise requires autoregulation in acyclic networks.** Consider the
 one-step Markov chain model of `m` genes with production rates `fᵢ ≥ 0` and per-molecule
 degradation rates `gᵢ ≥ 0`, and a stationary distribution `π` of it (`IsOneStepStationary`).
-Write `qᵢ(n) = fᵢ(n + eᵢ) + gᵢ(n) nᵢ` for the rate at which coordinate `i` changes at `n`. Fix a
-coordinate `k` such that
+Write `qᵢ(n) = fᵢ(n + eᵢ) + gᵢ(n) nᵢ`, with `eᵢ` the `i`-th unit vector, for the rate at which
+coordinate `i` changes at `n`. Fix a coordinate `k` such that
 
 * `k` lies on no directed cycle of the network whose edges are `j → i` for `j ≠ i` with `j`
   regulating `i` (`Regulates`),
@@ -139,17 +140,19 @@ coordinate `k` such that
 * `gₖ` is a constant `G > 0`,
 
 and assume `Σₙ π(n) Σᵢ qᵢ(n) < ∞` and, for `i = k` and for every coordinate `i` with a directed
-path to `k` in that network, `Σₙ π(n) qᵢ(n) (nₖ + 1)² < ∞`. Then the marginal law of `Xₖ` has
-variance at least its mean, so `VMR(Xₖ) ≥ 1` whenever its mean is positive.
+path to `k` in that network, `Σₙ π(n) qᵢ(n) (nₖ + 1)² < ∞`. Then the marginal law of coordinate
+`k` under `π` (`marginalLaw`) has variance at least its mean, so its variance-to-mean ratio
+(`vmr`) is at least `1` whenever its mean is positive.
 
 Source: Y. Wang and S. He, "Inference on autoregulation in gene expression with
 variance-to-mean ratio", Journal of Mathematical Biology (2023), multi-gene setup (Eq. (3)),
 Proposition 2 and its proof, https://doi.org/10.1007/s00285-023-01924-6, PMCID PMC10154285.
 The source does not prove it in this form: it states Proposition 2 with network hypotheses on
 the genes (`Vₖ` lies on no directed cycle of the gene regulatory network and does not regulate
-its interior factors, which are coordinates here) and for the unique stationary distribution,
-the limit law of the chain. The hypothesis `G > 0` and the summability conditions are added
-here: the source assumes only that `gₖ` is constant and states no summability condition. -/
+its interior factors, which are coordinates here), and its proof assumes a unique stationary
+distribution of the chain of `Vₖ` and its ancestors, the limit law of that chain. The hypothesis
+`G > 0` and the summability conditions are added here: the source assumes only that `gₖ` is
+constant and states no summability condition. -/
 public theorem_wanted subPoissonian_requires_autoregulation {m : ℕ}
     (f g : Fin m → (Fin m → ℕ) → ℝ) (_hf : ∀ i n, 0 ≤ f i n) (_hg : ∀ i n, 0 ≤ g i n)
     (π : (Fin m → ℕ) → ℝ) (_hπ : IsOneStepStationary f g π) (k : Fin m)
