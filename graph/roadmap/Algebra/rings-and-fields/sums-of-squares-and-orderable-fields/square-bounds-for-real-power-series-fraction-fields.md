@@ -15,7 +15,8 @@ The first bound is on the *Pythagoras number* of $K$: it bounds the length of a 
 
 ## Proof depends on
 
-- [Multivariable power series over a regular local ring are regular local](../../../RingTheory/local-rings/regular-local-rings/mv-power-series-fin.md), [Krull dimension of a power series ring](../../../RingTheory/local-rings/regular-local-rings/power-series-over-a-regular-local-ring/ring-krull-dim-power-series.md) and [Complete local rings are Henselian](../../../RingTheory/valuation-rings/henselian-rings-and-hensel-s-lemma/of-is-adic-complete-maximal-ideal.md) give the regularity, dimension and Henselian property used in the power series specialization.
+- [Multivariable power series over a regular local ring are regular local](../../../RingTheory/local-rings/regular-local-rings/mv-power-series-fin.md) supplies regularity, and [Krull dimension of a power series ring](../../../RingTheory/local-rings/regular-local-rings/power-series-over-a-regular-local-ring/ring-krull-dim-power-series.md) gives dimension $n$ by adjoining one series variable at a time.
+- [Adic completeness of multivariate power series](../../../RingTheory/local-rings/adic-completion/is-adic-complete-maximal-ideal.md) gives completeness for the maximal ideal of $A$, as required by [Complete local rings are Henselian](../../../RingTheory/valuation-rings/henselian-rings-and-hensel-s-lemma/of-is-adic-complete-maximal-ideal.md).
 - Benoist, Theorem 0.2 and the specialization immediately following it (v2, p. 2), apply to the excellent local domain $A$ with residue field $\mathbb R$; the cohomological $2$-dimension of $\mathbb R(\sqrt{-1})$ is zero.
 - Part (iii) of Theorem 0.2 supplies the Pythagoras bound on $K$, while part (i) supplies the level bound for a finite non-formally-real extension, whose transcendence degree over $K$ is zero (v2, §§2.2–2.3, pp. 5–7).
 
