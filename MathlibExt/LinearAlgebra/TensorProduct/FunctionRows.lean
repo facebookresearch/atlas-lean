@@ -25,7 +25,9 @@ What is finite is the number of functions needed to span all rows simultaneously
 
 ## References
 
-* A. Hatcher, *Algebraic Topology*, §3.2, Exercise 10, p. 229.
+* A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's
+  online edition, §3.2, Exercise 10, printed p. 229 (integral coefficients and two infinite
+  discrete spaces).
 -/
 
 public noncomputable section

@@ -24,7 +24,9 @@ is imposed on a singular cochain.
 
 ## References
 
-* A. Hatcher, *Algebraic Topology*, §3.2, Exercise 10, printed p. 229.
+* A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's
+  online edition, §3.2, Exercise 10, printed p. 229 (integral coefficients and two infinite
+  discrete spaces). The exterior product via projection pullbacks is defined on pp. 214–215.
 -/
 
 public noncomputable section
@@ -157,8 +159,9 @@ def cross : (moduleObj R X) ⊗[R] (moduleObj R Y) →ₗ[R] moduleObj R (X × Y
   rw [LinearEquiv.apply_symm_apply]; rfl
 
 /-- **An external product on a vertex is the product of the two projection pullbacks.**
-At a point of the product space, a pure cross product takes the product of the values
-there of the two ordinary cohomology pullbacks along the first and second projections.
+For two totally disconnected spaces and a commutative coefficient ring, the value of a pure
+cross product at a point is the product of the values there of the two ordinary cohomology
+pullbacks along the projections.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author's online edition, §3.2, pp. 214–215, for the external cup product via the two
@@ -253,9 +256,9 @@ def pull (f : C(X, Y)) : moduleObj R Y →ₗ[R] moduleObj R X where
     atPoint R X (pull R X Y f a) x = atPoint R Y a (f x) := atPoint_pullback R X Y f a x
 
 /-- **Naturality of the zeroth cohomology cross product on two spaces.**
-Pulling back a cross product by a product of two maps agrees with applying the cross
-product to the tensor of the two pullbacks. This is an identity on all tensors, not
-just on pure tensors.
+Let $f:U\to X$ and $g:V\to Y$ be continuous maps of totally disconnected spaces, and use
+a commutative coefficient ring. Pullback along $f\times g$ of a zeroth cohomology cross
+product agrees, on every tensor, with the cross product of the pullbacks.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author's online edition, §3.2, pp. 214–215, for the external cup product by projection
@@ -295,9 +298,9 @@ theorem weightedDiagonal_at (v : X → R) (x y : X) :
   rw [LinearEquiv.apply_symm_apply]; by_cases h : x = y <;> simp [h]
 
 /-- **Weighted diagonal classes agree modulo cross products exactly off a finite set.**
-Over an integral domain, two diagonally supported zeroth cohomology classes give the
-same element in the cokernel of the cross product precisely when their weights agree
-except at finitely many points of the space.
+Let $X$ be totally disconnected and let the coefficients be an integral domain. Two weighted
+diagonal classes on $X\times X$ give the same element of the cross-product cokernel precisely
+when their weights agree except at finitely many points of $X$.
 
 Source: Posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online edition,
@@ -316,7 +319,7 @@ theorem diagonal_cokernel_eq_iff [IsDomain R] (v w : X → R) :
   rw [show Function.support (v - w) = {x | v x ≠ w x} by
     ext x; simp [Function.mem_support, sub_eq_zero]]
 
-/-- **The diagonal class detects the obstruction on the square of an infinite discrete space.**
+/-- **The diagonal indicator as a zeroth singular cohomology class.**
 In the square of a totally disconnected space there is a degree-zero singular cohomology
 class with value one on the diagonal and zero away from it. Its cocycle need not be a
 continuous function to the coefficient ring.
