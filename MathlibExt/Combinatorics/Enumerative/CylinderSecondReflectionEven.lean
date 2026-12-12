@@ -132,19 +132,9 @@ public theorem cylinder_r2f_even {T : Type*} [Fintype T] [DecidableEq T]
       ∑ d ∈ n.divisors,
         Nat.totient d * Fintype.card T ^ (n * m / Nat.lcm d 2) := by
   classical
-  let ways (d : ℕ) := Fintype.card T ^ (n * m / Nat.lcm d 2)
   have inv (t : T) : σ (σ t) = t := by simpa [sq] using DFunLike.congr_fun hσ t
   rw [cylinderShiftSum]
   simp_rw [cylinder_r2f_even.shiftCount n m _ σ inv hm]
-  -- In a cyclic group, precisely φ(d) shifts lie in the fiber of order d.
-  calc
-    _ = ∑ d ∈ n.divisors, ∑ a : ZMod n with addOrderOf a = d, ways d := by
-      rw [Finset.sum_fiberwise_eq_sum_filter']
-      have mem (a : ZMod n) : addOrderOf a ∈ n.divisors :=
-        Nat.mem_divisors.mpr ⟨by simpa using addOrderOf_dvd_card (x := a), NeZero.ne n⟩
-      simp [mem, ways]
-    _ = _ := Finset.sum_congr rfl fun d hd => by
-      have dvd : d ∣ Fintype.card (ZMod n) := by simpa using (Nat.mem_divisors.mp hd).1
-      simp only [Finset.sum_const, smul_eq_mul, IsAddCyclic.card_addOrderOf_eq_totient dvd, ways]
+  exact sum_zmod_addOrderOf n (fun d => Fintype.card T ^ (n * m / Nat.lcm d 2))
 
 end MetaMathlibExt

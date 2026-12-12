@@ -16,7 +16,8 @@ soluble group and `H`, `K` are minimax groups, is it true that `G` is a minimax 
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.GroupTheory.MinimaxFiniteImagesKourovka12Problem90Wanted
+public import Mathlib.GroupTheory.Solvable
+public import MathlibExt.GroupTheory.MinimaxGroup
 
 @[expose] public section
 

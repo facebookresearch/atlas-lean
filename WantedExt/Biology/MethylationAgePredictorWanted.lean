@@ -21,15 +21,16 @@ open Set
 open Domains.Biology.Omics.MethylationAgeClock
 open MathlibExt.Probability.Statistics.ElasticNet
 
-/-- Horvath's multi-tissue clock fits calibrated nonnegative chronological ages to beta values
-on a common finite CpG platform, using an unpenalized intercept and the displayed raw-scale
-elastic-net criterion. The cohort is nonempty, the penalty weight is positive, and the mixing
-parameter lies in `[0, 1]`. Calibration changes from logarithmic to affine at age 20; its
-increasing inverse extends to all real scores and can predict prenatal ages. Prediction uses
-one affine score, and acceleration subtracts chronological age in years. For mixing below 1,
-the fit is unique without a design-rank assumption; identical columns share coefficients.
-Positive mixing makes the slope penalty nondifferentiable at zero when the platform is
-nonempty. It does not guarantee a zero coefficient or a particular support size.
+/-- **Elastic-net multi-tissue DNA methylation age predictor, as a statement.** Horvath's
+multi-tissue clock fits calibrated nonnegative chronological ages to beta values on a common finite
+CpG platform, using an unpenalized intercept and the displayed raw-scale elastic-net criterion. The
+cohort is nonempty, the penalty weight is positive, and the mixing parameter lies in `[0, 1]`.
+Calibration changes from logarithmic to affine at age 20; its increasing inverse extends to all real
+scores and can predict prenatal ages. Prediction uses one affine score, and acceleration subtracts
+chronological age in years. For mixing below 1, the fit is unique without a design-rank assumption;
+identical columns share coefficients. Positive mixing makes the slope penalty nondifferentiable at
+zero when the platform is nonempty. It does not guarantee a zero coefficient or a particular support
+size.
 
 The source used 21,369 sites shared by two array generations with fewer than ten missing
 values, fixed mixing at 0.5, and selected penalty 0.02255706 by cross-validation, reported as

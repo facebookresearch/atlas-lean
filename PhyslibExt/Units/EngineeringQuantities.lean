@@ -408,23 +408,14 @@ noncomputable def mmScale : UnitScale ISQDimensionBase where
 /-- From metres to millimetres, a force coordinate is multiplied by `1000`
 (`1 kg m s⁻² = 1000 kg mm s⁻²`). -/
 lemma dimScale_si_mm_forceDim : (siScale.dimScale mmScale forceDim : ℝ) = 1000 := by
-  simp only [UnitScale.dimScale, MonoidHom.coe_mk, OneHom.coe_mk]
-  rw [Finset.prod_eq_single ISQDimensionBase.length]
-  · simp [siScale, mmScale, forceDim_exponent]
-  · intro b _ hb
-    simp [siScale, mmScale, hb]
-  · simp
+  simp only [forceDim, map_div, map_mul, map_pow, dimScale_single, siScale, mmScale]
+  norm_num
 
 /-- From metres to millimetres, a stress coordinate is multiplied by `1 / 1000`
 (`1 kg m⁻¹ s⁻² = 1 / 1000 kg mm⁻¹ s⁻²`). -/
 lemma dimScale_si_mm_stressDim : (siScale.dimScale mmScale stressDim : ℝ) = 1 / 1000 := by
-  simp only [UnitScale.dimScale, MonoidHom.coe_mk, OneHom.coe_mk]
-  rw [Finset.prod_eq_single ISQDimensionBase.length]
-  · rw [show stressDim.exponent ISQDimensionBase.length = -1 from by decide]
-    simp [siScale, mmScale, Real.rpow_neg_one]
-  · intro b _ hb
-    simp [siScale, mmScale, hb]
-  · simp
+  simp only [stressDim, map_div, map_mul, map_pow, dimScale_single, siScale, mmScale]
+  norm_num
 
 /-- The nonzero force `5` (base units) becomes `5000` in the millimetre scale and converts back
 to `5`. -/
