@@ -4,6 +4,8 @@ Let $m\ge1$, let $U\subseteq\mathbb C^m$ be open, and let $f:U\to\mathbb C$ be s
 
 No continuity or boundedness of $f$ is assumed.
 
+The existing pages of this folder state other variants. [Hartogs' theorem on separate analyticity](hartogs-separate-analyticity.md) takes $f$ defined on all of $\mathbb C^n$ and holomorphic in each variable on all of $\mathbb C$; here $f$ is defined only on the open set $U$ and each partial derivative is required only at points of $U$. [Osgood's lemma at the origin](differentiable-at-uncurry-of-separately.md) and [Osgood's lemma for functions bounded on open sets](differentiable-at-uncurry-of-separately-2.md) take $f$ on all of $E\times\mathbb C$, differentiable in each of $z$ and $w$ everywhere, and add a bound on a neighborhood; here there is no bound.
+
 ## Depends on
 
 - [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
