@@ -19,12 +19,15 @@ In particular, if $\gamma$ is closed, that is $\gamma(a) = \gamma(b)$, then $\in
 ## Proof depends on
 
 - [Existence of the radius of convergence](existence-of-the-radius-of-convergence.md)
-- [Extreme value theorem](../../../../Topology/compactness/extreme-value-theorem/exists-is-max-on.md): the maximum distance from the centre along the path (Theorem A.0.1).
+- [Extreme value theorem](../../../../Topology/compactness/extreme-value-theorem/exists-is-max-on.md): the maximum distance from the centre along the path.
 
 ## Expansion
 
-Attach the interchange of uniform limits and path integrals (Beck et al., Proposition 7.3.6, pp. 109–110) and the vanishing of closed-path integrals of the monomials $(z - z_0)^k$ cited from Exercise 4.5.15, p. 77, used in the proof of Corollary 7.4.10.
+Attach the interchange of uniform limits and path integrals and the vanishing of closed-path integrals of the monomials $(z - z_0)^k$.
 
 ## Sources
 
-- M. Beck, G. Marchesi, D. Pixton and L. Sabalka, *A First Course in Complex Analysis*, edition 1.6 (August 2025), Corollary 7.4.10 (§7.4, p. 114); piecewise smooth paths and integrals along them as in Definition 1.4.11 (§1.4, pp. 13–14) and Definition 4.1.1 (§4.1, pp. 60–61), with the endpoint footnotes on pp. 14 and 61, <https://matthbeck.github.io/papers/complex.pdf>.
+- George Cain, *Complex Analysis* (1999), §8.1 (p. 8.2) for integration of uniform limits on a fixed contour; §8.4 (pp. 8.8–8.9), with weight $1$, for the convergent series of integrals and its sum.
+- Jiří Lebl, *Guide to Cultivating Complex Analysis*, v1.10, Proposition 2.3.4 (p. 44) and Theorem A.5.7 (p. 260) for uniform convergence on the compact path image and its maximum distance from the centre; Exercise 3.2.3 (p. 62) for the closed-path conclusion.
+- David R. Wilkins, *Course 214*, second semester 2008, §4.1, including Lemma 4.2 (pp. 43–45), for the piecewise parameter integral and the length bound for a uniformly small integrand, without requiring nonzero endpoint velocities; Lemma 6.1 (p. 57) for the vanishing polynomial integrals.
+- M. Beck, G. Marchesi, D. Pixton and L. Sabalka, *A First Course in Complex Analysis*, edition 1.6 (August 2025), Corollary 7.4.10 (§7.4, p. 114); Definitions 1.4.11 (§1.4, pp. 13–14) and 4.1.1 (§4.1, pp. 60–61); footnotes on pp. 14 and 61; Proposition 7.3.6 (pp. 109–110); Exercise 4.5.15 (p. 77); Theorem A.0.1.

@@ -14,4 +14,6 @@ in the complex variable $z$: its terms are the functions $z \mapsto c_k (z - z_0
 
 ## Sources
 
-- M. Beck, G. Marchesi, D. Pixton and L. Sabalka, *A First Course in Complex Analysis*, edition 1.6 (August 2025), Definition 7.4.1 (§7.4, p. 111); series, partial sums and absolute convergence as in Definitions 7.2.1 and 7.2.15 (§7.2, pp. 103–104 and 106), <https://matthbeck.github.io/papers/complex.pdf>.
+- Jiří Lebl, *Guide to Cultivating Complex Analysis*, v1.10, §2.3.2 (pp. 41–42) for the centred series and absolute convergence; the finite geometric sum in Proposition 2.3.1 (p. 41) starts with $1$, including at zero.
+- David R. Wilkins, *Course 214*, second semester 2008, §2 (p. 25) for convergence of a complex series through its partial sums.
+- M. Beck, G. Marchesi, D. Pixton and L. Sabalka, *A First Course in Complex Analysis*, edition 1.6 (August 2025), Definition 7.4.1 (§7.4, p. 111); Definitions 7.2.1 and 7.2.15 (§7.2, pp. 103–104, 106).

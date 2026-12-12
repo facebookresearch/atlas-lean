@@ -15,4 +15,5 @@ None.
 
 ## Sources
 
-- M. Beck, G. Marchesi, D. Pixton and L. Sabalka, *A First Course in Complex Analysis*, edition 1.6 (August 2025), Definition 7.4.4 (§7.4, p. 111), <https://matthbeck.github.io/papers/complex.pdf>.
+- Jiří Lebl, *Guide to Cultivating Complex Analysis*, v1.10, §2.3.2, (2.4), Proposition 2.3.2 and the following paragraph (p. 42), for the open convergence disc, exterior divergence and the reciprocal conventions; Proposition 2.3.4 (p. 44) for uniform absolute convergence on smaller closed discs.
+- M. Beck, G. Marchesi, D. Pixton and L. Sabalka, *A First Course in Complex Analysis*, edition 1.6 (August 2025), Definition 7.4.4 (§7.4, p. 111).

@@ -20,4 +20,5 @@ where $f^{(0)} = f$.
 
 ## Sources
 
-- M. Beck, G. Marchesi, D. Pixton and L. Sabalka, *A First Course in Complex Analysis*, edition 1.6 (August 2025), Corollary 8.1.5 (§8.1, p. 122; derivatives of every order by repeated use of Theorem 8.1.2, as noted just before the corollary), <https://matthbeck.github.io/papers/complex.pdf>.
+- Jiří Lebl, *Guide to Cultivating Complex Analysis*, v1.10, Proposition 2.4.2 and Corollary 2.4.3 (pp. 46–47): repeated termwise differentiation throughout the disc and the coefficient formula at the centre, including the constant term.
+- M. Beck, G. Marchesi, D. Pixton and L. Sabalka, *A First Course in Complex Analysis*, edition 1.6 (August 2025), Corollary 8.1.5 and preceding paragraph (§8.1, p. 122); Theorem 8.1.2.

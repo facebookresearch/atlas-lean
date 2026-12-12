@@ -20,4 +20,5 @@ Then $c_k = d_k$ for every $k \ge 0$.
 
 ## Sources
 
-- M. Beck, G. Marchesi, D. Pixton and L. Sabalka, *A First Course in Complex Analysis*, edition 1.6 (August 2025), Corollary 8.1.6 (§8.1, p. 122), <https://matthbeck.github.io/papers/complex.pdf>.
+- Jiří Lebl, *Guide to Cultivating Complex Analysis*, v1.10, Proposition 2.3.2 (p. 42) for the radius; Corollary 2.4.3 and the paragraph after Exercise 2.4.4 (p. 47) for uniqueness from the derivatives of the common sum in a neighbourhood of the centre.
+- M. Beck, G. Marchesi, D. Pixton and L. Sabalka, *A First Course in Complex Analysis*, edition 1.6 (August 2025), Corollary 8.1.6 (§8.1, p. 122).

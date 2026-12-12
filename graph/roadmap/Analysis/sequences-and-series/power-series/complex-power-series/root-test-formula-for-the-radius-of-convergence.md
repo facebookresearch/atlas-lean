@@ -19,8 +19,10 @@ $$
 
 ## Expansion
 
-Attach the divergence test for complex series (Beck et al., Corollary 7.2.8, p. 105), used outside the disc in the proof of Corollary 7.4.6.
+Attach the divergence test for complex series outside the disc.
 
 ## Sources
 
-- M. Beck, G. Marchesi, D. Pixton and L. Sabalka, *A First Course in Complex Analysis*, edition 1.6 (August 2025), Corollary 7.4.6 (§7.4, pp. 112–113; the case $L = 0$ is left to the reader as Exercise 7.5.31, p. 118), <https://matthbeck.github.io/papers/complex.pdf>.
+- Jiří Lebl, *Guide to Cultivating Complex Analysis*, v1.10, (2.4) and Proposition 2.3.2 (p. 42): the reciprocal limsup formula includes $1/0=\infty$. When the roots converge, their limsup is their limit.
+- George Cain, *Complex Analysis* (1999), §8.3 (pp. 8.6–8.8), including Exercise 9: the geometric majorant and M-test inside the disc, terms not tending to zero outside it, and the limsup of a convergent sequence.
+- M. Beck, G. Marchesi, D. Pixton and L. Sabalka, *A First Course in Complex Analysis*, edition 1.6 (August 2025), Corollary 7.4.6 (§7.4, pp. 112–113); Exercise 7.5.31 (p. 118); Corollary 7.2.8 (p. 105).

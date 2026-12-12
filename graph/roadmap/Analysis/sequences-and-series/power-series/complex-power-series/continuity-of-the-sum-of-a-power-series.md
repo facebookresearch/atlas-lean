@@ -16,4 +16,6 @@ Let $\sum_{k \ge 0} c_k (z - z_0)^k$ be a complex power series centred at $z_0 \
 
 ## Sources
 
-- M. Beck, G. Marchesi, D. Pixton and L. Sabalka, *A First Course in Complex Analysis*, edition 1.6 (August 2025), Corollary 7.4.9 (§7.4, p. 113), <https://matthbeck.github.io/papers/complex.pdf>.
+- Jiří Lebl, *Basic Analysis II*, v6.3, Proposition 11.3.4 and proof (p. 156): continuity from uniform convergence of the polynomial partial sums on a smaller disc.
+- Jiří Lebl, *Guide to Cultivating Complex Analysis*, v1.10, Proposition 2.3.4 (p. 44), including the whole-plane case, and Theorem B.1.7 (p. 269), applied to each component.
+- M. Beck, G. Marchesi, D. Pixton and L. Sabalka, *A First Course in Complex Analysis*, edition 1.6 (August 2025), Corollary 7.4.9 (§7.4, p. 113).
