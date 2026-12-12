@@ -1,4 +1,4 @@
-# Eigenvector comparison theorem, as a statement
+# Eigenvector comparison theorem
 
 Let $H^v$ and $H^w$ be generalized Wigner ensembles, with $H^v$ satisfying the level repulsion estimate uniformly. Suppose their first three off-diagonal moments agree, $\mathbb E_v(h_{ij}^3)=\mathbb E_w(h_{ij}^3)$ for $i\ne j$, their first two diagonal moments agree, $\mathbb E_v(h_{ii}^2)=\mathbb E_w(h_{ii}^2)$, and their fourth off-diagonal moments agree up to $|\mathbb E_v(h_{ij}^4)-\mathbb E_w(h_{ij}^4)|\le N^{-2-a}$ for some $a>0$. Then there is $\varepsilon>0$, depending on $a$, such that for every integer $k$, all unit vectors and all indices $1\le j_1,\dots,j_k\le N$,
 

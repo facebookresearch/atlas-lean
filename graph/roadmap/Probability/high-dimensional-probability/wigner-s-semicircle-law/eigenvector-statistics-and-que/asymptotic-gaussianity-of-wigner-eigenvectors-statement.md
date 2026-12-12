@@ -19,8 +19,8 @@ $$
 - [Gaussian-divisible Wigner matrices and matrix Ornstein–Uhlenbeck flow](../dyson-bm-bulk-and-edge-universality/gaussian-divisible-matrix-and-ou-flow.md)
 - [Green function comparison theorem for Wigner matrices](../dyson-bm-bulk-and-edge-universality/green-function-comparison-theorem.md)
 - [Maximum principle and finite-speed relaxation of the eigenvector moment flow](emf-maximum-principle-and-finite-speed-propagation.md)
-- [Asymptotic normality of Gaussian-divisible eigenvectors, as a statement](gaussian-divisible-eigenvector-normality.md), the first stage.
-- [Eigenvector comparison theorem, as a statement](eigenvector-comparison-theorem.md), the second stage, which removes the Gaussian component by matching moments.
+- [Asymptotic normality of Gaussian-divisible eigenvectors](gaussian-divisible-eigenvector-normality.md), the first stage.
+- [Eigenvector comparison theorem](eigenvector-comparison-theorem.md), the second stage, which removes the Gaussian component by matching moments.
 
 ## Sources
 

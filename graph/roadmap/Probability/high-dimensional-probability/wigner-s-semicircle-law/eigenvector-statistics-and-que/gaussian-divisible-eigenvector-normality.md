@@ -1,6 +1,6 @@
-# Asymptotic normality of Gaussian-divisible eigenvectors, as a statement
+# Asymptotic normality of Gaussian-divisible eigenvectors
 
-Let $H_0$ be a symmetric generalized Wigner matrix, let $H_t$ solve the matrix Ornstein–Uhlenbeck flow from it, and let $(\mathbf u_1(t),\dots,\mathbf u_N(t))$ be an eigenbasis of $H_t$. Two regimes are claimed.
+Let $H_0$ be a symmetric generalized Wigner matrix, let $H_t$ solve the matrix Ornstein–Uhlenbeck flow from it, and let $(\mathbf u_1(t),\dots,\mathbf u_N(t))$ be an eigenbasis of $H_t$. The source gives two regimes.
 
 With $t=N^{-1/4+\delta}$ for an arbitrarily small $\delta>0$: for every polynomial $P$ in $m$ variables and every $\varepsilon>0$, for large enough $N$,
 
