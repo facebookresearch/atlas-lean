@@ -4,6 +4,8 @@ Given an average-hard-attention transformer with only uniform attention layers, 
 
 Precisely: given a transformer in $\mathrm{NoPE}$-$\mathrm{AHAT}[\mathrm{U}]$ or in $\mathrm{NoPE}$-$\mathrm{SMAT}$ with two attention layers, all its parameters rational, it is undecidable whether its language is empty.
 
+The degree count of the proof is derived here. The source asserts that the zero set of a quadratic system is a semialgebraic language of degree at most $2$ (Appendix B, p. 16). This holds under the Boolean-combination definition, since $q = 0$ if and only if $\neg(q > 0) \wedge \neg(-q > 0)$; the source's own route of Section 3, $-q^2 + 1 > 0$, would double the degree.
+
 ## Depends on
 
 - [Transformers with averaging hard or softmax attention and no positional encoding](nope-transformers-with-averaging-hard-or-softmax-attention.md)

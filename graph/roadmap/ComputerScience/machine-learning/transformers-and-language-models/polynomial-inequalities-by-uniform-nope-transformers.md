@@ -2,7 +2,9 @@
 
 For every alphabet $\Sigma = \{a_1, \dots, a_m\}$ and every polynomial $p \in \mathbb{Z}[X_1, \dots, X_m]$ of degree $\ell \ge 1$, the language $L_{p>0} = \{w \in \Sigma^* : p(\Psi(w)) > 0\}$ belongs to $\mathrm{NoPE}$-$\mathrm{AHAT}[\le \ell, \mathrm{U}]$.
 
-The proof homogenizes $p$ to $q = X_0^{\ell} p(X_1/X_0, \dots, X_m/X_0)$, so that $p(x) > 0$ if and only if $q(1, x) > 0$, computes each monomial of $q$ divided by $(|w|+1)^\ell$ with $\ell$ uniform layers, and combines the monomials with their coefficients in the last layer.
+The proof homogenizes $p$ to $q = X_0^{\ell} p(X_1/X_0, \dots, X_m/X_0)$, so that $p(x) > 0$ if and only if $q(1, x) > 0$, and computes each monomial of $q$, with coefficient $1$, divided by $(|w|+1)^\ell$ with $\ell$ uniform layers.
+
+The combination of the monomials is derived here. Since $f_T \ge 0$ for every transformer $T$, the source's claim that its transformer computes $f_T(w\triangleleft) = q(\Psi(w\triangleleft))/|w\triangleleft|^\ell$ (p. 16) fails where $q < 0$. Instead, write $q = \sum_i \alpha_i m_i$ with monomials $m_i$ of coefficient $1$. Parallel composition with $N(x, y) = \max(0, ax + by)$ for $a, b \ge 0$ builds transformers with $\ell$ uniform layers computing $S^+ = \sum_{\alpha_i > 0} \alpha_i m_i$ and $S^- = \sum_{\alpha_i < 0} |\alpha_i| m_i$, divided by $(|w|+1)^\ell$, exactly, an empty sum being computed by a transformer whose output is constantly $0$. A final parallel composition with $N(x, y) = \max(0, x - y)$ gives a transformer with $\ell$ uniform layers that accepts exactly when $S^+ > S^-$, that is, when $q(1, x) > 0$.
 
 ## Depends on
 
