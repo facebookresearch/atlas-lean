@@ -4,7 +4,7 @@ Let $m\ge1$, let $N$ be a compact neighbourhood of $0$ in $\mathbb R^m$ and let 
 
 ## Expansion
 
-- Local projection of the Morse contour with exponentially small boundary error (§5.3, pp. 139–140).
+- Local projection of the Morse contour with exponentially small boundary error (§5.3, pp. 139–140 of the linked authors’ PDF).
 - Justify the orientation of the Gaussian Jacobian when the Hessian is nonsingular and its real part is only positive semidefinite.
 
 ## Proof depends on
@@ -15,4 +15,4 @@ Let $m\ge1$, let $N$ be a compact neighbourhood of $0$ in $\mathbb R^m$ and let 
 
 ## Sources
 
-- Robin Pemantle, Mark C. Wilson and Stephen Melczer, *Analytic Combinatorics in Several Variables*, expanded second edition, Cambridge University Press, 2024, §5.1, Theorem 5.2, (5.3)–(5.4), printed p. 131, for the asymptotic expansion and its leading coefficient; §5.3, printed pp. 137–141, for the proof in the normalized stationary case; and §9.1, printed p. 272, for the stationary application. Lemma 5.10, printed p. 141, gives the orientation criterion when the real part of the quadratic form is positive definite. Lemma 5.10 does not cover a nonsingular Hessian whose real part is only positive semidefinite; that case remains a step to justify in the expansion. [Public author PDF](https://acsvproject.com/PemantleWilsonMelczer23.pdf#page=131).
+- Robin Pemantle, Mark C. Wilson and Stephen Melczer, *Analytic Combinatorics in Several Variables*, expanded second edition, Cambridge University Press, 2024. Page numbers follow the linked July 2023 authors’ PDF. §5.1, Theorem 5.2, (5.3)–(5.4), printed p. 131, for the asymptotic expansion and its leading coefficient; §5.3, printed pp. 137–141, for the proof in the normalized stationary case; and §9.1, proof of Theorem 9.5, Eq. (9.16) and the application of Theorem 5.2 immediately below it, printed p. 272. Lemma 5.10, printed p. 141, gives the orientation criterion when the real part of the quadratic form is positive definite. Lemma 5.10 does not cover a nonsingular Hessian whose real part is only positive semidefinite; that case remains a step to justify in the expansion. [Public author PDF](https://acsvproject.com/PemantleWilsonMelczer23.pdf).

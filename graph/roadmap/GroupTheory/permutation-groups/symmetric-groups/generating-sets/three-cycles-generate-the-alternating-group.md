@@ -5,6 +5,6 @@ Let $X$ be a finite set. Then the [subgroup generated](../../../group-basics/gen
 ## Sources
 
 - J. S. Milne, *Group Theory*, version 4.01 (2025), https://www.jmilne.org/math/CourseNotes/GT.pdf, Chapter 4, Corollary 4.28, p. 67, for $X = \{1, \dots, n\}$.
-- Keith Conrad, *Simplicity of $A_n$*, expository notes, <https://kconrad.math.uconn.edu/blurbs/grouptheory/Ansimple.pdf> (PDF dated 15 December 2025), Lemma 2.1, p. 1, for $n \ge 3$.
-- Keith Conrad, *The sign of a permutation*, expository notes, <https://kconrad.math.uconn.edu/blurbs/grouptheory/sign.pdf> (PDF dated 23 September 2025), Theorem 5.7, p. 7, for $n \ge 3$: each element of $A_n$ is a product of 3-cycles.
+- Keith Conrad, *Simplicity of $A_n$*, expository notes, <https://kconrad.math.uconn.edu/blurbs/grouptheory/Ansimple.pdf>, Lemma 2.1, p. 1, for $n \ge 3$.
+- Keith Conrad, *The sign of a permutation*, expository notes, <https://kconrad.math.uconn.edu/blurbs/grouptheory/sign.pdf>, Theorem 5.7, p. 7, for $n \ge 3$.
 - The mathlib Community, *mathlib4* at revision fc4f59e577feb1a4956671bc04ac18aaaf8cd842: [`Equiv.Perm.closure_three_cycles_eq_alternating`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/SpecificGroups/Alternating.lean#L203 "Equiv.Perm.closure_three_cycles_eq_alternating"), in `Mathlib.GroupTheory.SpecificGroups.Alternating`.
