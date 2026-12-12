@@ -38,9 +38,10 @@ wall, so its transverse derivative vanishes across the layer and in particular a
   problem on `Ω̃`, with the exterior relaxation of the activator and homogeneous Neumann
   conditions on `∂Ω̃`.
 * `IsReducedSteadyState f g D R Ω u v`: a steady state of the reduced problem — `Δu + f(u,v) = 0`
-  and `D Δv + g(u,v) = 0` weakly in `Ω` (`CylinderSobolev.IsWeakLaplacianOn`), `u = R` on
-  `∂Ω`, and `v` in the Neumann class of `Ω` (`NeumannCylinder.MemNeumannH2`), which is the
-  weak form of `∇v · n = 0`.
+  and `D Δv + g(u,v) = 0` weakly in `Ω` (`CylinderSobolev.IsWeakLaplacianOn`), `u = R` on `∂Ω`
+  in the weak sense `u - R ∈ H¹₀(Ω)` (`PoissonDirichlet.MemH10On`), which also makes `u` an
+  `H¹(Ω)` function, and `v` in the Neumann class of `Ω` (`NeumannCylinder.MemNeumannH2`), which
+  is the weak form of `∇v · n = 0`.
 * `exteriorActivator R A c F`: the layer profile `ζ ↦ R + A cosh(c (F - ζ))`.
 
 ## Main results
@@ -73,9 +74,10 @@ namespace Domains.Biology.PatternFormation.HeterogeneousMediumBoundary
 
 /-- **Steady state of the reduced activator–inhibitor problem with mixed boundary conditions.**
 On a planar domain `Ω`, the activator `u` and the inhibitor `v` satisfy `Δu + f(u, v) = 0` and
-`D Δv + g(u, v) = 0` weakly, `u` takes the exterior level `R` on the boundary, and `v` lies in
-the Neumann class of `Ω`, whose Green identity against test functions that do not vanish on
-`∂Ω` is the weak form of `∇v · n = 0`.
+`D Δv + g(u, v) = 0` weakly, `u = R` on `∂Ω` in the weak sense `u - R ∈ H¹₀(Ω)`
+(`PoissonDirichlet.MemH10On`), which also makes `u` an `H¹(Ω)` function, and `v` lies in the
+Neumann class of `Ω`, whose Green identity against test functions that do not vanish on `∂Ω`
+is the weak form of `∇v · n = 0`.
 
 Source: A. L. Krause, V. Klika, P. K. Maini, D. Headon and E. A. Gaffney, *Bull. Math. Biol.*
 83 (2021), 82, Section 2.1 (the reduced problem and its mixed boundary conditions). -/
