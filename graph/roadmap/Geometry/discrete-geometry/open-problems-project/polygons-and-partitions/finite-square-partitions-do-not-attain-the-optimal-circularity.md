@@ -1,6 +1,10 @@
 # No finite square partition attains the optimal circularity
 
-**Conjecture (Damian and O’Rourke).** No finite convex partition $\mathcal P$ of the unit square satisfies $\Gamma(\mathcal P)=\gamma_*$, where $\gamma_*$ is the [optimal circularity of the unit square](optimal-circularity-of-the-unit-square.md). Equivalently, $\Gamma(\mathcal P)>\gamma_*$ for every finite convex partition $\mathcal P$ of the unit square.
+**Conjecture (Damian and O’Rourke).** No finite convex partition $\mathcal P$ of the unit square satisfies $\Gamma(\mathcal P)=\gamma_*$, where $\Gamma(\mathcal P)$ is the [circularity](circularity-of-a-convex-partition.md) of $\mathcal P$, the largest ratio of its pieces, and $\gamma_*$ is the [optimal circularity of the unit square](optimal-circularity-of-the-unit-square.md). Equivalently, $\Gamma(\mathcal P)>\gamma_*$ for every finite convex partition $\mathcal P$ of the unit square.
+
+## Remarks
+
+The source's claims beyond the statement above. Damian and O’Rourke, CCCG 2003, §4.3, Conjecture 1: "No finite partition achieves the optimal partition of the square: rather $\gamma^*$ can be approached as closely as desired as the number of pieces goes to infinity." It is preceded by: "Based on partial results not reported in this paper, we would be surprised if the optimal partition could be achieved with a finite partition:".
 
 ## Depends on
 
@@ -10,10 +14,6 @@
 ## Proof depends on
 
 The conjecture does not assume a proof.
-
-## Remarks
-
-The source's claims beyond the statement above. Damian and O’Rourke, CCCG 2003, §4.3, Conjecture 1: "No finite partition achieves the optimal partition of the square: rather $\gamma^*$ can be approached as closely as desired as the number of pieces goes to infinity." It is preceded by: "Based on partial results not reported in this paper, we would be surprised if the optimal partition could be achieved with a finite partition:".
 
 ## Sources
 

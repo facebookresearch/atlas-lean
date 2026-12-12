@@ -15,6 +15,7 @@
 - [TOPP 59: Interior-angle lower bound for a piece's circularity](corner-angle-lower-bound-for-partition-circularity.md)
 - [TOPP 59: Square corner-neighbor lower bound for partition circularity](square-corner-neighbor-circularity-bound.md)
 - [TOPP 59: A 92-piece square partition with circularity below 1.30](finite-square-partition-with-circularity-below-1-30.md)
+- [TOPP 59: What is the optimal circularity of the unit square?](what-is-the-optimal-circularity-of-the-unit-square.md)
 - [TOPP 59: Optimal circularity of the unit square](optimal-circularity-of-the-unit-square.md)
 - [TOPP 59: Bounds on the optimal circularity of the unit square](bounds-on-the-optimal-circularity-of-the-unit-square.md)
 - [TOPP 59: No finite square partition attains the optimal circularity](finite-square-partitions-do-not-attain-the-optimal-circularity.md)

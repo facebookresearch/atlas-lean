@@ -6,7 +6,7 @@ $$
 \gamma_*=\inf_{\mathcal P}\Gamma(\mathcal P),
 $$
 
-where the infimum ranges over all finite convex partitions $\mathcal P$ of $Q$ in the sense of [circularity of a convex partition](circularity-of-a-convex-partition.md), so the vertices of the pieces need not be vertices of $Q$. The set of values is nonempty because $\{Q\}$ is such a partition. Each value $\Gamma(\mathcal P)$ is the maximum of the ratios of the pieces of $\mathcal P$; the infimum is taken over partitions afterwards.
+where the infimum ranges over all finite convex partitions $\mathcal P$ of $Q$ in the sense of [circularity of a convex partition](circularity-of-a-convex-partition.md), so the vertices of the pieces need not be vertices of $Q$. Each value $\Gamma(\mathcal P)$ is the maximum of the ratios of the pieces of $\mathcal P$; the infimum is taken over partitions afterwards.
 
 ## Depends on
 

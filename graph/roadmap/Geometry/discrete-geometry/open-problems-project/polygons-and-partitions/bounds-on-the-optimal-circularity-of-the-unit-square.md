@@ -1,10 +1,14 @@
 # Bounds on the optimal circularity of the unit square
 
-The optimal circularity $\gamma_*$ of the [unit square](optimal-circularity-of-the-unit-square.md) satisfies
+The [optimal circularity](optimal-circularity-of-the-unit-square.md) $\gamma_*$ of the unit square satisfies
 
 $$
 1.2886\leq\gamma_*<1.30.
 $$
+
+## Remarks
+
+The source's claims beyond the statement above. Damian and O’Rourke, CCCG 2003, §4: "we have only confined the optimal ratio $\gamma^*$ to the range [1.28868, 1.29950], leaving a gap of 0.01082." Theorem 4 (§4.3): "The optimal aspect ratio for a convex partition of a square is at least $\gamma^*\ge 1.28868$".
 
 ## Depends on
 
@@ -14,10 +18,6 @@ $$
 
 - [Square corner-neighbor lower bound for partition circularity](square-corner-neighbor-circularity-bound.md), for the lower bound on every finite convex partition.
 - [A 92-piece square partition with circularity below 1.30](finite-square-partition-with-circularity-below-1-30.md), for the partition that gives the upper bound.
-
-## Remarks
-
-The source's claims beyond the statement above. Damian and O’Rourke, CCCG 2003, §4: "we have only confined the optimal ratio $\gamma^*$ to the range [1.28868, 1.29950], leaving a gap of 0.01082." Theorem 4 (§4.3): "The optimal aspect ratio for a convex partition of a square is at least $\gamma^*\ge 1.28868$".
 
 ## Sources
 
