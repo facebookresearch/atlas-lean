@@ -23,7 +23,7 @@ precision accounting belong to that page.
 
 The source states the expansion for unitary gates, each acting on at most two of the $N$ qubits; a gate on one qubit is
 a gate on two qubits that acts as the identity on one of them. Applying a gate to a state is
-[applying a 2-local gate to a state](../../complexity-classes/time-and-space-complexity-classes/apply-gate.md).
+[applying a 2-local gate to a state](../../complexity-classes/time-and-space-complexity-classes/encoded-circuit-laws/apply-gate.md).
 
 ## Sources
 
