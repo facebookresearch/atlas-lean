@@ -9,6 +9,8 @@ Santos, who lets "$H(n,d)$ denote the maximum possible diameter of the graph of 
 ## Depends on
 
 - [Simplex algorithm and the polytope model](../../../convex-geometry/linear-and-integer-optimization/linear-programming/simplex-algorithm.md)
+- [Face-move graph](face-move-graph.md), whose shortest walks define the distances.
+- [Normalized objective gap between polytope vertices](normalized-objective-gap-between-polytope-vertices.md).
 - Bridge the finite rational half-space and finite convex-hull models; incidence of faces and distance in the graph with permitted moves.
 
 ## Proof depends on
@@ -22,7 +24,9 @@ A plan for a statement that no refereed source proves.
 
 A plan for a statement that no refereed source proves.
 
-The two formulations select the same kind of family and share the objective-gap clause. Endpoints have normalized gap one, so that clause implies the extremal distance bound; on the eventually connected graph, diameter is at least this distance. Thus the endpoint and diameter variants share one page.
+The two formulations select the same kind of family and share the objective-gap clause. Endpoints have normalized gap one, so that clause implies the extremal distance bound; on the eventually connected graph, diameter is at least this distance.
+
+The gap restricts only the endpoints of the walk. The paragraph after Theorem 1.1 of the preprint explicitly allows intermediate vertices to take any objective values. Its proof plan bounds crossings of objective-level slices and then passes to bounded simple rational polytopes with the required facet count (§2). Neither the graph definition nor the comparison with ordinary distance supplies that construction. Thus the endpoint and diameter variants share one page.
 
 ## Sources
 

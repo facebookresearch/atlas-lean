@@ -14,3 +14,4 @@
 
 - [Comparing face-move and ordinary graph distances](face-move-distance-comparison.md)
 - [Face Move Graph](face-move-graph.md)
+- [Normalized objective gap between polytope vertices](normalized-objective-gap-between-polytope-vertices.md)
