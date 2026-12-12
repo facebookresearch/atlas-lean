@@ -134,6 +134,14 @@ private theorem isValuation_unionGrammar :
     intro w hw
     exact (Language.mem_add _ _ _).mpr (Or.inr hw)
 
+/-- If every rule of `g`, renamed along `f : g.NT → G.NT`, is a rule of `G`, then every
+terminal word that `g` derives from a nonterminal `A` is derived by `G` from `f A`. -/
+private theorem derives_terminal_of_forall_mem {G : ContextFreeGrammar T} {f : g.NT → G.NT}
+    (hsub : ∀ r ∈ g.rules, mapRule f r ∈ G.rules) {A : g.NT} {w : List T}
+    (hw : g.Derives [Symbol.nonterminal A] (w.map Symbol.terminal)) :
+    G.Derives [Symbol.nonterminal (f A)] (w.map Symbol.terminal) := by
+  simpa [List.map_map, map_mapSymbol_terminal] using derives_map_of_forall_mem hsub hw
+
 private theorem derives_union_left {w : List T}
     (hw : g.Derives [Symbol.nonterminal g.initial] (w.map Symbol.terminal)) :
     (unionGrammar g h).Derives [Symbol.nonterminal .start] (w.map Symbol.terminal) := by
@@ -142,11 +150,8 @@ private theorem derives_union_left {w : List T}
     ⟨⟨.start, [Symbol.nonterminal (BinNT.left g.initial)]⟩,
       Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_insert_self _ _)),
       ContextFreeRule.Rewrites.input_output⟩
-  have hlift := derives_map_of_forall_mem (G := unionGrammar g h) (f := BinNT.left)
-    (fun r hr =>
-      Finset.mem_union_left _ (Finset.mem_union_right _
-        (Finset.mem_map.mpr ⟨r, hr, rfl⟩))) hw
-  simp only [List.map_map, map_mapSymbol_terminal] at hlift
+  have hlift := derives_terminal_of_forall_mem (G := unionGrammar g h) (f := BinNT.left)
+    (fun r hr => by simp [hr]) hw
   exact hstep.trans_derives hlift
 
 private theorem derives_union_right {w : List T}
@@ -158,10 +163,8 @@ private theorem derives_union_right {w : List T}
       Finset.mem_union_left _ (Finset.mem_union_left _
         (Finset.mem_insert_of_mem (Finset.mem_singleton_self _))),
       ContextFreeRule.Rewrites.input_output⟩
-  have hlift := derives_map_of_forall_mem (G := unionGrammar g h) (f := BinNT.right)
-    (fun r hr =>
-      Finset.mem_union_right _ (Finset.mem_map.mpr ⟨r, hr, rfl⟩)) hw
-  simp only [List.map_map, map_mapSymbol_terminal] at hlift
+  have hlift := derives_terminal_of_forall_mem (G := unionGrammar g h) (f := BinNT.right)
+    (fun r hr => by simp [hr]) hw
   exact hstep.trans_derives hlift
 
 private theorem unionGrammar_language :
@@ -230,16 +233,10 @@ private theorem mulGrammar_language :
           Symbol.nonterminal (BinNT.right h.initial)]⟩,
         Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_singleton_self _)),
         ContextFreeRule.Rewrites.input_output⟩
-    have hliftL := derives_map_of_forall_mem (G := mulGrammar g h) (f := BinNT.left)
-      (fun r hr =>
-        Finset.mem_union_left _ (Finset.mem_union_right _
-          (Finset.mem_map.mpr ⟨r, hr, rfl⟩)))
-      ((ContextFreeGrammar.mem_language_iff g a).mp ha)
-    have hliftR := derives_map_of_forall_mem (G := mulGrammar g h) (f := BinNT.right)
-      (fun r hr =>
-        Finset.mem_union_right _ (Finset.mem_map.mpr ⟨r, hr, rfl⟩))
-      ((ContextFreeGrammar.mem_language_iff h b).mp hb)
-    simp only [List.map_map, map_mapSymbol_terminal] at hliftL hliftR
+    have hliftL := derives_terminal_of_forall_mem (G := mulGrammar g h) (f := BinNT.left)
+      (fun r hr => by simp [hr]) ((ContextFreeGrammar.mem_language_iff g a).mp ha)
+    have hliftR := derives_terminal_of_forall_mem (G := mulGrammar g h) (f := BinNT.right)
+      (fun r hr => by simp [hr]) ((ContextFreeGrammar.mem_language_iff h b).mp hb)
     subst hab
     rw [List.map_append]
     exact hstep.trans_derives (derives_append hliftL hliftR)
@@ -320,10 +317,8 @@ private theorem derives_starGrammar_flatten {Ws : List (List T)}
         Finset.mem_union_left _
           (Finset.mem_insert_of_mem (Finset.mem_singleton_self _)),
         ContextFreeRule.Rewrites.input_output⟩
-    have hlift := derives_map_of_forall_mem (G := starGrammar g) (f := StarNT.of)
-      (fun r hr => Finset.mem_union_right _ (Finset.mem_map.mpr ⟨r, hr, rfl⟩))
-      ((ContextFreeGrammar.mem_language_iff g w).mp hw)
-    simp only [List.map_map, map_mapSymbol_terminal] at hlift
+    have hlift := derives_terminal_of_forall_mem (G := starGrammar g) (f := StarNT.of)
+      (fun r hr => by simp [hr]) ((ContextFreeGrammar.mem_language_iff g w).mp hw)
     have htail := ih hWs'
     simp only [List.flatten_cons, List.map_append]
     exact hstep.trans_derives (derives_append hlift htail)
