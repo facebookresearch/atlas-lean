@@ -31,10 +31,12 @@ Now suppose the assembly dataset is labelled *inclusive, cradle to gate*, covers
 - T. Schaubroeck, [“A more basic modeling framework for life cycle methods to cover non-linear, dynamic, and integrated effects” (2022)](https://doi.org/10.3389/frsus.2022.957017), Introduction, equation (1) and its explanation of direct and indirect processes. The result here solves the two product rows of that fixed-coefficient model explicitly. The double count is the repeated supplier term in the same sum, not another physical release.
 - [*Foundations of Chemical and Biological Engineering I*, “Life Cycle Assessment”](https://pressbooks.bccampus.ca/chbe220/chapter/life-cycle-assessment/), “Terminology” (cradle-to-gate versus gate-to-gate) and “Step 2: Life Cycle Inventory”. For the related cancellation of transfer rates in a stock balance, see the [finite flowsheet balance](../species-balance-of-a-finite-flowsheet/species-balance.md).
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Direct exchanges and the activity vector](direct-process-inventory.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Direct exchanges and the activity vector](direct-process-inventory.md)
