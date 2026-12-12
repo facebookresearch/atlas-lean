@@ -15,7 +15,8 @@ Each round runs a few sum-check rounds to reduce the constraint, folds the funct
 ## Proof depends on
 
 - [Binary folding of multilinear-coefficient codewords as partial evaluation](whir-binary-fold.md)
-- [The sum-check protocol](../../../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs/the-sum-check-protocol.md)
+- [Perfect completeness of the sum-check protocol](../../../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs/sum-check-perfect-completeness.md)
+- [Soundness of the sum-check protocol](../../../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs/sum-check-soundness.md)
 - [One STIR iteration: fold, shift to a smaller domain, quotient](stir-iteration.md)
 
 ## Sources
