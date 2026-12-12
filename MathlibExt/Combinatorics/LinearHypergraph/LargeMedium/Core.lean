@@ -310,4 +310,60 @@ theorem thm61_after_first [Fintype V] {H : Finset (Finset V)} (hH : IsLinear H) 
     hrk₁ (hrk₂.mono (filter_subset _ _)) hG₁ hL₁G₁ hG₂deg hL₂G₂r φ₁ hφ₁p hφ₁c hhσ hhγ
     (by linarith) hroomR hhC hγ₂0
 
+/-- **Theorem 6.1 for one hypergraph.** With the black boxes given as hypotheses about the
+vertex type, the first reordering splits the non-huge edges and `thm61_after_first` finishes. -/
+theorem thm61_core [Fintype V] {H : Finset (Finset V)} (hH : IsLinear H) {r₁ r₀ k : ℕ}
+    {β γ₁ σ δ γ₂ c α τ₃ K₃ B₁ B₂ v₁ v₂ : ℝ}
+    (N : Thm61Numerics (Fintype.card V) r₁ r₀ k β γ₁ σ δ γ₂ c α τ₃ K₃ B₁ B₂ v₁ v₂
+      (#(hugeEdges H β)) (#(H.filter fun e => β / 5 * Fintype.card V / 2 < #e))
+      (#(H.filter fun e => γ₁ / 2 * Fintype.card V / 2 < #e)))
+    (hB₁ : B₁ = 1 + 3 * (1 - γ₂ / 3) ^ (1 / 4 : ℝ) * (1 / γ₂ ^ 2) ^ 4)
+    (hv₁ : v₁ = (1 - (1 - γ₂ / 3) - 7 * (1 - γ₂ / 3) ^ (1 / 4 : ℝ) / (1 / γ₂ ^ 2)) ^ 2 / B₁)
+    (hB₂ : B₂ = 1 + 3 * (3 * σ) ^ (1 / 4 : ℝ) * 1 ^ 4)
+    (hv₂ : v₂ = (1 - 3 * σ - 7 * (3 * σ) ^ (1 / 4 : ℝ) / 1) ^ 2 / B₂)
+    (hsize : ∀ e ∈ H, r₁ < #e)
+    (hmed : ∃ φ : Finset V → ℕ, IsProperEdgeColoring (mediumEdges H r₁ r₀) φ ∧
+      IsBoundedColoring (mediumEdges H r₁ r₀) φ γ₁ ∧
+      (((mediumEdges H r₁ r₀).image φ).card : ℝ) ≤ γ₁ * Fintype.card V)
+    (hR1 : ∀ H'' ⊆ H, (∀ e ∈ H'', r₁ ≤ #e) → ReorderConclusion (1 - γ₂ / 3) (1 / γ₂ ^ 2) H'')
+    (hR2 : ∀ H'' ⊆ H, (∀ e ∈ H'', r₁ ≤ #e) → ReorderConclusion (3 * σ) 1 H'')
+    (hR3 : ∀ H'' ⊆ H, (∀ e ∈ H'', r₁ ≤ #e) → ReorderConclusion τ₃ K₃ H'')
+    (h51 : ∀ H'' ⊆ H, (∀ e ∈ H'', (1 - 1 / 1000) * Real.sqrt (Fintype.card V) ≤ #e) →
+      ∃ c : Finset V → Fin (Fintype.card V), IsProperEdgeColoring H'' c ∧
+        ∀ i, #(colorClass H'' c i) ≤ 2)
+    (h65 : ∀ H'' ⊆ H, ∀ r : ℕ, r₁ < r → (r : ℝ) ≤ (1 - δ) * Real.sqrt (Fintype.card V) →
+      (∀ e ∈ H'', r ≤ #e ∧ (#e : ℝ) ≤ (1 + α) * r) →
+      EdgeColorable H'' ⌊(1 - c * δ ^ k) * Fintype.card V⌋₊) :
+    (∃ c, IsTypeAColoring H r₁ r₀ β γ₁ σ c) ∨ ∃ c, IsTypeBColoring H r₁ r₀ β γ₁ δ γ₂ c := by
+  classical
+  set hg := hugeEdges H β with hhg
+  have hH'H : H \ hg ⊆ H := sdiff_subset
+  have hsz : ∀ L ⊆ H, ∀ e ∈ L, r₁ ≤ #e := fun L hL e he => (hsize e (hL he)).le
+  have hτ : ∀ x : ℝ, (1 - (1 - γ₂ / 3)) * x = γ₂ / 3 * x := fun x => by ring
+  obtain ⟨rk₁, hrk₁, hA | ⟨e₁, he₁, -, hvol1, hO1, hO2⟩⟩ := hR1 _ hH'H (hsz _ hH'H)
+  · refine thm61_after_first hH N hB₂ hv₂ hsize hmed hR3 h51 h65 (G₁ := H \ hg) (L₁ := ∅)
+      (union_empty _) (disjoint_empty_right _) hrk₁ (fun e he => (hτ _) ▸ hA e he)
+      (fun a ha => absurd ha (notMem_empty a)) (hR2 ∅ (empty_subset _) (by simp))
+      fun h => absurd h (not_nonempty_empty)
+  rw [← hB₁] at hvol1
+  rw [show (1 - (1 - γ₂ / 3) - 7 * (1 - γ₂ / 3) ^ (1 / 4 : ℝ) / (1 / γ₂ ^ 2)) ^ 2 / B₁ = v₁
+    from hv₁.symm] at hvol1
+  set G₁ := (H \ hg).filter fun f => rk₁ e₁ < rk₁ f with hG₁
+  set L₁ := (H \ hg).filter fun f => rk₁ f ≤ rk₁ e₁ with hL₁
+  have hGL : G₁ ∪ L₁ = H \ hg := by
+    rw [hG₁, hL₁, ← filter_or]
+    exact filter_true_of_mem fun f _ => (lt_or_ge _ _)
+  have hGLd : Disjoint G₁ L₁ := disjoint_filter.2 fun f _ h1 h2 => absurd h2 (not_le.2 h1)
+  have hL₁H : L₁ ⊆ H := (filter_subset _ _).trans hH'H
+  refine thm61_after_first hH N hB₂ hv₂ hsize hmed hR3 h51 h65 hGL hGLd
+    (hrk₁.mono (filter_subset _ _)) (fun e he => (hτ _) ▸ hO1 e (mem_filter.1 he).1
+      (mem_filter.1 he).2) (fun a ha e he => lt_of_le_of_lt (mem_filter.1 ha).2
+      (mem_filter.1 he).2) (hR2 L₁ hL₁H (hsz _ hL₁H)) fun _ => ⟨_, (filter_subset _ _).trans hH'H,
+      hvol1, fun e he f hf => ?_⟩
+  have h1 := (mem_filter.1 he).2.2
+  have h2 : e₁.card ≤ f.card := hO2 e₁ he₁ f (mem_filter.1 hf).1 (mem_filter.1 hf).2 le_rfl
+  have h2' : (e₁.card : ℝ) ≤ f.card := by exact_mod_cast h2
+  have hB0 : 0 ≤ B₁ := N.hB₁.le
+  exact h1.trans (mul_le_mul_of_nonneg_left h2' hB0)
+
 end MathlibExt.Combinatorics.LinearHypergraph.ErdosFaberLovasz
