@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Algebra/ZhaoVanishingConjectureQuarticWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "78b2bf8fae91616a1985914624739747a36e55c1365fe4a9530412efcf3ba570", "rationale": "Complete the dataset credit (UnsolvedMath, CC BY 4.0) in the source-record comment (Atlas credit completion)", "upstream_sha256": "b47edb8ae5c41c0ccfc9d8161cd83291ae1c9c719a99f9e974868a00174d749f"}
-  ]
-}
