@@ -2,6 +2,7 @@
 
 - [Observability Gramian of a time-varying linear system](observability-gramian-time-varying.md)
 - [Observability of discrete-time linear systems over a finite horizon](observability-rank-condition-discrete-time.md)
+- [A planar observation of the free wave determines the even part of its initial velocity](planar-wave-observations-determine-the-even-velocity.md)
 
 - [Observer error convergence and observer pole assignment](observer-error-convergence-and-observer-pole-assignment.md)
 - [Observer-based stabilization: the separation principle](observer-based-stabilization-separation-principle.md)
