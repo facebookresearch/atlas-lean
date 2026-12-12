@@ -14,6 +14,10 @@ Hasse derivatives describe how the coefficients of a polynomial change when its 
 - [Composing two Hasse derivatives](composition.md)
 - [The product rule for Hasse differentiation](product-rule.md)
 
+## Common factors
+
+- [Common factors with Hasse derivatives](common-factors-with-hasse-derivatives/README.md)
+
 ## Expansion about a point
 
 - [The polynomial shift is the Taylor shift](../../../../Analysis/special-functions/bernoulli-polylog-clausen/inverting-shift-and-difference-operators/chapter5-polynomial-shift-eq-taylor.md)
