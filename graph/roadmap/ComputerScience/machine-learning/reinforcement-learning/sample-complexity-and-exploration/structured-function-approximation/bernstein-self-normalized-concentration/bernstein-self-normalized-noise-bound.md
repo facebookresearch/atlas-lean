@@ -8,6 +8,10 @@ $$
 +4R\log\!\left(\frac{4t^2}{\delta}\right)=\beta_t.
 $$
 
+## Remarks
+
+The source's claims beyond the statement above. After Theorem 2 it calls the result “a strengthened version of self-normalized tail inequality for vector-valued martingales when the magnitude and the variance of the noise are bounded,” and Appendix A.1 compares its $\widetilde O(\sigma\sqrt d+R)$ radius with the $\widetilde O(R\sqrt d)$ radius under an $R$-sub-Gaussian assumption (§4.2, p. 8; Appendix A.1, pp. 18–19). It also says, “We face a so-called heteroscedastic linear bandit problem,” and motivates weighted ridge regression to exploit non-uniform conditional-variance information (§4.1–4.3, pp. 7–9).
+
 ## Depends on
 
 - [Bernstein self-normalized martingale data](bernstein-self-normalized-martingale-data.md)

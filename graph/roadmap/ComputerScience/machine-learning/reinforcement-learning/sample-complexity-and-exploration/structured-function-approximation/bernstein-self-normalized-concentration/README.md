@@ -17,6 +17,7 @@ A rank-one inverse update decomposes the squared self-normalized norm into a lin
 - [Bernstein self-normalized bound for the vector-valued noise sum](bernstein-self-normalized-noise-bound.md)
 - [Bernstein self-normalized martingale data](bernstein-self-normalized-martingale-data.md): the filtration, conditional-moment assumptions, regularized Gram matrix, self-normalized norm and confidence radius.
 - [Rank-one recursion for the self-normalized noise sum](rank-one-self-normalized-recursion.md): the deterministic decomposition used by the proof.
+- [Freedman's inequality for real-valued martingale differences on a general filtered probability space](freedman-inequality-general-filtration.md): the predictable-variance concentration step used for both stochastic terms.
 - [Uniform bound for the stopped self-normalized cross term](stopped-self-normalized-cross-term-bound.md): the first Freedman step.
 - [Uniform bound for the self-normalized quadratic noise term](self-normalized-quadratic-noise-bound.md): the second Freedman step.
 - [Bernstein confidence bound for the ridge estimate](bernstein-ridge-estimate-bound.md): the regularized least-squares corollary.

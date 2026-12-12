@@ -19,7 +19,7 @@ $$
 
 ## Proof depends on
 
-- [Freedman's maximal inequality for adaptive supermartingales](../../../../../../Probability/concentration-inequalities/adaptive-martingale-tail-bounds/freedman-maximal-inequality.md)
+- [Freedman's inequality for real-valued martingale differences on a general filtered probability space](freedman-inequality-general-filtration.md)
 - [Elliptical potential lemma](../../../multi-armed-bandits/linear-bandits/elliptical-potential-lemma.md)
 
 ## Expansion
