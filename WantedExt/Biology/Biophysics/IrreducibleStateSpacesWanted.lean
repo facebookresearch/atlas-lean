@@ -108,12 +108,17 @@ that its state space is `ℰ_b × ℕ^{Df}`. Consider the birth-cascade tree of 
 The source writes these sets as `C × ℕ^{|A|} × {0}` after relabeling the free species so that
 those in `A` come first ("up to the relabeling of free species"); here no relabeling is needed.
 Proposition 4.2 (stated in `mem_stateSpace_iff_and_reducedNetwork`) turns them into the
-irreducible state spaces of `N`. -/
+irreducible state spaces of `N`.
+
+The hypotheses `_hlam`, `_hmix`, `_hDf` and `_hφ` are the source's standing assumptions
+(Assumption 2.1 for `N` throughout Section 4, and Assumption 3.1 in Theorem 4.4) and the setting
+that makes `Ñ` the source's reduced network; the conclusion concerns only `Ñ` and uses only `hred`
+and `hspace`. -/
 theorem_wanted irreducibleStateSpace_leafStates (N : ReactionNetwork S ρ)
-    (lam : ρ → (S → ℕ) → ℝ) (x₀ : S → ℕ) (hlam : IsMassActionType N lam (stateSpace N x₀))
-    (hmix : NoMixedConservation N) (Df : Finset S) (hDf : IsFreeSpeciesSet N Df)
+    (lam : ρ → (S → ℕ) → ℝ) (x₀ : S → ℕ) (_hlam : IsMassActionType N lam (stateSpace N x₀))
+    (_hmix : NoMixedConservation N) (Df : Finset S) (_hDf : IsFreeSpeciesSet N Df)
     (F₀ : RestrictedSpecies N Df → ℕ) (F₁ : RestrictedSpecies N Df → FreeSpecies Df → ℕ)
-    (hφ : IsRestrictedSpeciesMap N x₀ Df fun xf r => (F₀ r : ℝ) + ∑ f, (F₁ r f : ℝ) * xf f)
+    (_hφ : IsRestrictedSpeciesMap N x₀ Df fun xf r => (F₀ r : ℝ) + ∑ f, (F₁ r f : ℝ) * xf f)
     (hred : IsMassActionType (reducedNetwork N Df) (reducedPropensity lam F₀ F₁)
       (productStates (boundedStateSet N x₀)))
     (hspace : stateSpace (reducedNetwork N Df) (reducedInit x₀) =
