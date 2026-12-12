@@ -20,4 +20,7 @@
 - [The cofiniteness index set is Σ⁰₃-complete](cofiniteness-index-set-is-sigma03-complete.md)
 - [The emptiness index set is Π⁰₁-complete](emptiness-index-set-is-pi01-complete.md)
 - [The index set of computable c.e. sets is Σ⁰₃-complete](recursiveness-index-set-is-sigma03-complete.md)
-- [TOT is Π⁰₂-complete and FIN is Σ⁰₂-complete](totality-and-finiteness-index-sets-are-complete.md)
+- [A set is Π⁰₂ iff it holds at infinitely many witnesses of a computable relation](pi02-sets-are-the-infinitely-often-computable-sets.md)
+- [TOT is Π⁰₂ and FIN is Σ⁰₂](totality-index-set-is-pi02-and-finiteness-index-set-is-sigma02.md)
+- [Π⁰₂ sets reduce to TOT, and their complements to FIN, by one function](pi02-sets-reduce-to-tot-and-their-complements-to-fin.md)
+- [TOT is Π⁰₂-complete and FIN is Σ⁰₂-complete](tot-is-pi02-complete-and-fin-is-sigma02-complete.md)

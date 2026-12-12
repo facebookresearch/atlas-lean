@@ -21,11 +21,8 @@ Neither set is recognizable nor co-recognizable ([totality is not recognizable](
 
 ## Proof depends on
 
-- [Parametrized s-m-n theorem](../../computability/exists-computable-code.md)
-
-## Expansion
-
-Membership: $e\in\mathrm{TOT}$ iff $\forall x\,\exists s$ ($x$ is enumerated into $W_e$ within $s$ steps), and $e\in\mathrm{FIN}$ iff $\exists x\,\forall y\,\forall s$ (if $y$ is enumerated within $s$ steps then $y<x$). Hardness for both at once: every $\Pi^0_2$ set $A$ can be written $A(x)\iff\exists^\infty s\,P(s,x)$ with $P$ computable; by the s-m-n theorem a total computable $f$ has $W_{f(x)}=\{t:\exists s>t\ P(s,x)\}$. If $A(x)$ then $W_{f(x)}=\mathbb N$, and otherwise $W_{f(x)}$ is finite, so the single function $f$ reduces $A$ to $\mathrm{TOT}$ and the complement of $A$ to $\mathrm{FIN}$.
+- [TOT is Π⁰₂ and FIN is Σ⁰₂](totality-index-set-is-pi02-and-finiteness-index-set-is-sigma02.md)
+- [Π⁰₂ sets reduce to TOT, and their complements to FIN, by one function](pi02-sets-reduce-to-tot-and-their-complements-to-fin.md)
 
 ## Sources
 
