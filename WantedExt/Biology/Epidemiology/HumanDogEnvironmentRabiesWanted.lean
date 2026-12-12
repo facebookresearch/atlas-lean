@@ -232,13 +232,15 @@ noncomputable def field (p : Params) (c : Control) (y : Fin 12 → ℝ) : Fin 12
     (p.γ₂ + c.u₄) * y 8 - (p.μ₃ + p.γ₃) * y 10,
     p.ν₁ * y 2 + p.ν₂ * y 6 + p.ν₃ * y 9 - p.μ₄ * y 11]
 
-/-- The new-infection matrix `F` of the source's (14) at constant control values `c`: the
-Jacobian at the rabies-free equilibrium of the new infections in
-`(E_H, I_H, E_F, I_F, E_D, I_D, M)`. Its only nonzero entries are
-`(1 - u₁ - u₃) τ₁ θ₁ / μ₁` and `(1 - u₁ - u₃) τ₂ θ₁ / μ₁` in the `E_H` row, `κ₁ θ₂ / μ₂` and
-`κ₂ θ₂ / μ₂` in the `E_F` row, and `(1 - u₁ - u₂) ψ₁ θ₃ / ((1 + ρ₁) μ₃)` and
-`(1 - u₁ - u₂) ψ₂ θ₃ / ((1 + ρ₂) μ₃)` in the `E_D` row, in the `I_F` and `I_D` columns. As in
-the source, the column of `M` is zero. -/
+/-- The new-infection matrix `F` of the source's (14) at constant control values `c`, on
+`(E_H, I_H, E_F, I_F, E_D, I_D, M)`: the Jacobian at the rabies-free equilibrium of the
+new-infection terms with their environmental parts `τ₃ λ(M)`, `κ₃ λ(M)` and
+`ψ₃ λ(M) / (1 + ρ₃)` left out, so that its `M` column is zero. (The full Jacobian has
+`(1 - u₁ - u₃) τ₃ θ₁ / (μ₁ C)`, `κ₃ θ₂ / (μ₂ C)` and `(1 - u₁ - u₂) ψ₃ θ₃ / ((1 + ρ₃) μ₃ C)`
+there.) Its only nonzero entries are `(1 - u₁ - u₃) τ₁ θ₁ / μ₁` and
+`(1 - u₁ - u₃) τ₂ θ₁ / μ₁` in the `E_H` row, `κ₁ θ₂ / μ₂` and `κ₂ θ₂ / μ₂` in the `E_F` row,
+and `(1 - u₁ - u₂) ψ₁ θ₃ / ((1 + ρ₁) μ₃)` and `(1 - u₁ - u₂) ψ₂ θ₃ / ((1 + ρ₂) μ₃)` in the
+`E_D` row, in the `I_F` and `I_D` columns. -/
 noncomputable def newInfectionMatrix (p : Params) (c : Control) : Matrix (Fin 7) (Fin 7) ℝ :=
   !![0, 0, 0, (1 - c.u₁ - c.u₃) * p.τ₁ * p.θ₁ / p.μ₁, 0,
       (1 - c.u₁ - c.u₃) * p.τ₂ * p.θ₁ / p.μ₁, 0;
@@ -420,7 +422,8 @@ noncomputable def pontryaginControl (p : Params) (K : Weights) (y l : Fin 12 →
 positive parameters:
 
 1. *(Reproduction number.)* For control values in `[0, 1]⁴` with `u₁ + u₂ ≤ 1`, the effective
-   reproduction number `𝓡_e = ρ(F V⁻¹)` equals the closed form (16), with `γ₁` in `a₃`.
+   reproduction number `𝓡_e = ρ(F V⁻¹)`, for the source's matrices `F` and `V` of (14)–(15),
+   equals the closed form (16), with `γ₁` in `a₃`.
 2. *(Well-posedness.)* For every measurable control path with values in `[0, 1]⁴` and
    `u₁ + u₃ ≤ 1`, `u₁ + u₂ ≤ 1` at all times `t ≥ 0`, every solution of the system on
    `[0, ∞)` (in integral form) starting in the nonnegative orthant stays nonnegative, and the
@@ -444,8 +447,9 @@ positive parameters:
    `v₁ = ((λ₂ - λ₁) f_H S_H + (λ₉ - λ₈) f_D S_D) / A₁`, `v₂ = (λ₉ - λ₈) f_D S_D / A₂`,
    `v₃ = (λ₂ - λ₁) f_H S_H / A₃` and `v₄ = ((λ₂ - λ₄) E_H + (λ₉ - λ₁₁) E_D) / A₄`. Here
    `f_H = τ₁ I_F + τ₂ I_D + τ₃ λ(M)` and
-   `f_D = ψ₁ I_F / (1 + ρ₁) + ψ₂ I_D / (1 + ρ₂) + ψ₃ λ(M) / (1 + ρ₃)` are the forces of
-   infection on humans and domestic dogs before their control factors.
+   `f_D = ψ₁ I_F / (1 + ρ₁) + ψ₂ I_D / (1 + ρ₂) + ψ₃ λ(M) / (1 + ρ₃)`, with
+   `λ(M) = M / (M + C)`, are the forces of infection on humans and domestic dogs before their
+   control factors.
 
 Departures from the source: its Lemma 1 and Theorem 2 take the whole box `[0, 1]⁴`, on which
 `1 - u₁ - u₃` and `1 - u₁ - u₂` can be negative and solutions can leave the nonnegative orthant,
@@ -456,9 +460,9 @@ drops that route. Its Theorem 4 has `𝓡_e ≥ 1`; item 4 takes `𝓡_e > 1`, s
 `τ₃ = κ₃ = ψ₃ = 0` no such equilibrium exists at `𝓡_e = 1`. The source leaves the controls of
 Theorem 4 implicit; item 4 takes constant controls with `u₁ + u₃ < 1` and `u₁ + u₂ < 1`, since
 at `u₁ + u₃ = 1` (or `u₁ + u₂ = 1`) no equilibrium has `E_H > 0` (or `E_D > 0`), and beyond
-these bounds solutions do not stay nonnegative. The source does not prove existence of an
-optimal control for controls with `u₁ + u₃ > 1` or `u₁ + u₂ > 1`, where solutions can leave
-the nonnegative orthant. Its uniqueness claim for the optimal control (Theorem 6) is not
+these bounds solutions need not stay nonnegative. The source's existence argument (Theorem 5)
+does not cover controls with `u₁ + u₃ > 1` or `u₁ + u₂ > 1`, where solutions can leave the
+nonnegative orthant. Its uniqueness claim for the optimal control (Theorem 6) is not
 stated. The control formulas hold almost everywhere, since controls that differ on a null set
 give the same trajectory and objective.
 
