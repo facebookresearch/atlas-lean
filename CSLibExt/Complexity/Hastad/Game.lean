@@ -22,10 +22,18 @@ We define the product of two games (vertex pairs and label pairs, coordinatewise
 projections), its powers, and the padding game whose product with a game enlarges the
 left alphabet without changing the projections' behaviour.
 
+This encoding is separate from `Cslib.Complexity.PCP.TwoProverGame`, which has abstract finite
+question and answer types, an arbitrary question law and a Boolean referee. The reduction needs a
+game that is itself the output of a polynomial-time map on bitstrings: vertices are numbers below
+`nU` and `nV`, labels are `Fin LA` and `Fin LB` with sizes that grow under products and powers, the
+question law is the uniform law on an explicit edge list (so it is a list of data, with
+multiplicities), and every constraint is a projection `Fin LA → Fin LB`, the special form that the
+long-code test and the parallel-repetition bound for projection games use.
+
 Source: J. Håstad, "Some optimal inapproximability results", Journal of the ACM 48 (2001),
-798-859, §2.4 (two-prover one-round projection games and parallel repetition); I. Dinur and
-D. Steurer, "Analytical approach to parallel repetition", STOC 2014, §2 (projection games and
-their tensor products).
+798-859, §3 (the basic two-prover protocol, its `u`-parallel version and the corresponding PCP);
+I. Dinur and D. Steurer, "Analytical approach to parallel repetition", arXiv:1305.1979v3 (2014;
+STOC 2014), §2.1-2.2 (projection games and playing them in parallel).
 -/
 
 @[expose] public section

@@ -21,7 +21,7 @@ games are treated in `CSLibExt.Complexity.Hastad.Game.Basic`.
 
 Source: S. Arora and B. Barak, *Computational Complexity: A Modern Approach*, Cambridge
 University Press 2009, §22.4 (Label Cover from a constraint system); J. Håstad, "Some optimal
-inapproximability results", Journal of the ACM 48 (2001), 798-859, §2.4.
+inapproximability results", Journal of the ACM 48 (2001), 798-859, §3.
 -/
 
 @[expose] public section

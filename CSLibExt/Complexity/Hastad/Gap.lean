@@ -26,7 +26,8 @@ least `c_Y` times its number of clauses, and the instance of any other bitstring
 value of an assignment is its number of satisfied clauses.
 
 Source: J. Håstad, "Some optimal inapproximability results", Journal of the ACM 48 (2001),
-798-859, Theorem 6.5.
+798-859, Theorem 6.1 (the four-clause gadget applied to the Max-E3-Lin-2 gap of Theorem
+5.4).
 -/
 
 @[expose] public section
@@ -63,7 +64,7 @@ assignment on `y` is its number of satisfied clauses of `φ`; if `x` encodes a 3
 optimum of `y` is at least `c_Y |φ|`; otherwise it is at most `c_N |φ|`.
 
 Source: J. Håstad, "Some optimal inapproximability results", Journal of the ACM 48 (2001),
-798-859, Theorem 6.5. -/
+798-859, Theorem 6.1. -/
 theorem hastad_gap (ε : ℚ) (hε : 0 < ε) :
     ∃ P : Params, ∃ cY cN : ℚ, 0 ≤ cN ∧ cN < (7 / 8 + ε) * cY ∧ ∀ x : List Bool,
       0 < (hastadInstance P x).2.length ∧

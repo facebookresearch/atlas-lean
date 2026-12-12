@@ -26,8 +26,8 @@ assignments with total squared row mass at most `1` at each vertex has weighted 
 at most `1 - (1 - v)² / 16`. The proof derandomizes each slice, applies a Cheeger-type
 threshold rounding and combines the resulting partial assignments by correlated sampling.
 
-Source: I. Dinur and D. Steurer, "Analytical approach to parallel repetition", STOC 2014,
-Theorem 1.10 and §4.1 (with weaker constants).
+Source: I. Dinur and D. Steurer, "Analytical approach to parallel repetition", arXiv:1305.1979v3
+(2014; STOC 2014), Theorem 1.10, proved in §4.1 through Lemmas 4.1-4.4 (with weaker constants).
 -/
 
 @[expose] public section

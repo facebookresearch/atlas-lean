@@ -6,13 +6,6 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# Hastad: optimal inapproximability of MAX-3SAT
-
-Source:
-J. Håstad, "Some optimal inapproximability results", Journal of the ACM 48 (2001), 798-859
-(STOC 1997).
--/
 module
 
 public import MathlibExt.Computability.Complexity
@@ -25,6 +18,56 @@ import CSLibExt.Complexity.Hastad.Gap
 import CSLibExt.Complexity.Hastad.Polytime
 import CSLibExt.Computability.Complexity.Consequences
 
+/-!
+# Hastad: optimal inapproximability of MAX-3SAT
+
+Håstad's theorem: MAX-3SAT cannot be approximated in polynomial time within a factor of
+`7 / 8 + ε` for any `ε > 0`, unless `P = NP`. The factor `7 / 8` is optimal: a random assignment
+satisfies `7 / 8` of the clauses in expectation for valid instances, so the `7 / 8` approximation
+is achievable and no better constant is possible (assuming `P ≠ NP`). The value function
+(`hastadVal`, in `CSLibExt.Complexity.Hastad.Max3SATValue`) is the MAX-3SAT value of the MAXSNP
+file: the number of satisfied clauses, `0` on malformed inputs. Valid instances have exactly three
+nondegenerate literals per clause: every clause has length exactly `3`, its three variable indices
+are pairwise distinct, and no clause contains both a variable and its negation. Such degeneracies
+make the random-assignment satisfaction probability differ from `7 / 8`: a repeated variable lowers
+it, e.g. `(x ∨ x ∨ y)` is satisfied with probability `3 / 4` and `(x ∨ x ∨ x)` with probability
+`1 / 2`, while a complementary pair makes the clause a tautology, satisfied with probability `1`.
+Only with all three literals distinct and non-complementary is the probability exactly `7 / 8`. As
+in the MAXSNP file, the variable count is given in unary (a bitstring of length `n`), so an
+assignment of length `|x|` has at least `n` bits.
+
+## Proof
+
+The proof reduces 3-colorability, which is NP-complete, to the gap version of MAX-3SAT.
+
+1. `Cslib.Complexity.Hastad.hastad_gap` (`CSLibExt.Complexity.Hastad.Gap`): for every `ε > 0`
+   there are parameters `P` and rationals `0 ≤ c_N < (7/8 + ε) c_Y` such that Håstad's instance
+   `hastadInstance P x` (`CSLibExt.Complexity.Hastad.Pipeline`) of a 3-colorable graph has
+   optimum at least `c_Y` times its number of clauses, and that of any other bitstring at most
+   `c_N` times it. The instance is built in four steps:
+   * Dinur's gap amplification (`CSLibExt.Complexity.PCPTheorem`) gives a constraint system that
+     is satisfiable or has every assignment violate a constant fraction of its constraints;
+   * its constraint–variable projection game (`CSLibExt.Complexity.Hastad.CSPGame`) is repeated
+     in parallel, which drives its value to any `η > 0`
+     (`CSLibExt.Complexity.Hastad.ParallelRepetition`, after Dinur and Steurer), and padded
+     (`CSLibExt.Complexity.Hastad.Game.Basic`);
+   * Håstad's long-code test on every edge becomes equations `x ⊕ y ⊕ z = b` satisfiable up to a
+     `1 - δ` fraction on yes instances and at most a `1/2 + δ` fraction on no instances
+     (`CSLibExt.Complexity.Hastad.LongCodeTest`, with the Fourier analysis of
+     `MathlibExt.Analysis.Fourier.ProjectedThreeQuery` and
+     `MathlibExt.Analysis.Fourier.ProjectedThreeQueryDecoding`);
+   * the four-clause gadget turns these into clause fractions `1 - δ/4` and `7/8 + δ/4`
+     (`CSLibExt.Complexity.Hastad.Max3SATInstance`).
+2. `Cslib.Complexity.Hastad.isPolyTime_hastadInstance` (`CSLibExt.Complexity.Hastad.Polytime`):
+   for fixed parameters the instance is computed in polynomial time.
+3. Given a polynomial-time `A` achieving `7/8 + ε` of the optimum, counting the clauses of
+   `hastadInstance P x` that `A` satisfies and comparing with `c_N` times the number of clauses
+   decides 3-colorability in polynomial time (`col3Dec_mem_P_of_gap`), so `P = NP`.
+
+Source: J. Håstad, "Some optimal inapproximability results", Journal of the ACM 48 (2001),
+798-859 (STOC 1997), Theorem 6.1.
+-/
+
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.KeyTheorems.Hastad
@@ -34,12 +77,15 @@ open MetaMathlibExt.ComplexityTheory
 
 open MetaMathlibExt.BitstringEncoding Cslib.Complexity.PolyTimeCore Cslib.Complexity.PolyTimeLib
   MetaMathlibExt.Complexity.KeyTheorems.ThreeXorToExactThreeCNF in
-/-- **A MAX-3SAT gap reduction and a good approximation algorithm decide 3-colorability.** Let `I`
-be a polynomial-time map to MAX-3SAT instances whose MAX-3SAT value is the number of satisfied
-clauses, whose optimum is at least `c_Y` times the number of clauses on 3-colorable graphs and at
-most `c_N` times it otherwise, with `c_N < (7/8 + ε) c_Y`. Then a polynomial-time algorithm
-achieving a `7/8 + ε` fraction of the optimum gives a polynomial-time decider for
-3-colorability. -/
+/-- **A MAX-3SAT gap reduction and a good approximation algorithm decide 3-colorability.** Let
+`ε > 0` and `0 ≤ c_N < (7/8 + ε) c_Y`, and let `I` be a polynomial-time map from bitstrings to
+pairs `(u, φ)` such that for every bitstring `x`, with `(u, φ) = I x`: `φ` has at least one clause
+(`0 < |φ|`); the MAX-3SAT value of every assignment on the encoding of `I x` is its number of
+satisfied clauses of `φ`; the optimum is at least `c_Y |φ|` if `x` encodes a 3-colorable graph and
+at most `c_N |φ|` otherwise. Let `A` be polynomial-time with `(A y).length = y.length` and
+MAX-3SAT value at least `(7/8 + ε)` times the optimum on every bitstring `y`. Then accepting `x`
+exactly when `A` satisfies more than `c_N |φ|` clauses of `φ` decides 3-colorability in polynomial
+time. -/
 private theorem col3Dec_mem_P_of_gap (ε : ℚ) (hε : 0 < ε)
     (I : List Bool → List Bool × Cslib.Logic.LegacyPL.CNF) (hI : IsPolyTime I)
     (A : List Bool → List Bool) (hA : IsPolyTime A)

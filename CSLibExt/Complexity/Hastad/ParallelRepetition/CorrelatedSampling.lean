@@ -29,8 +29,9 @@ thresholds, and a finite form of correlated sampling (choosing the first element
 order drawn proportionally to positive weights hits a subset `D` of `C` first with probability
 `w(D) / w(C)`), stated as the existence of a good order.
 
-Source: I. Dinur and D. Steurer, "Analytical approach to parallel repetition", STOC 2014,
-§4.1.2–4.1.3; T. Holenstein, "Parallel repetition: simplifications and the no-signaling case",
+Source: I. Dinur and D. Steurer, "Analytical approach to parallel repetition", arXiv:1305.1979v3
+(2014; STOC 2014), Lemma 4.3 (threshold rounding, §4.1.2) and Lemma 4.4 (correlated sampling,
+§4.1.3); T. Holenstein, "Parallel repetition: simplifications and the no-signaling case",
 Theory of Computing 5 (2009).
 -/
 

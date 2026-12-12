@@ -28,8 +28,8 @@ The reduction composes four maps.
    four-clause gadget (`xorSysCNF`) turns each equation into four 3-clauses.
 
 Source: J. Håstad, "Some optimal inapproximability results", Journal of the ACM 48 (2001),
-798-859, Theorems 5.4 and 6.5; I. Dinur, "The PCP theorem by gap amplification", Journal of the
-ACM 54 (2007), 12:1-12:44.
+798-859, Theorem 5.4 (the long-code test) and Theorem 6.1; I. Dinur, "The PCP theorem by gap
+amplification", Journal of the ACM 54 (2007), 12:1-12:44.
 -/
 
 @[expose] public section

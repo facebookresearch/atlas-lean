@@ -25,7 +25,7 @@ absorbed into `b`. Each test appears with multiplicity proportional to its proba
 with `i₁ = i₂` are omitted.
 
 Source: J. Håstad, "Some optimal inapproximability results", Journal of the ACM 48 (2001),
-798-859, §5 (the test of Theorem 5.4 and folding, Definition 2.5).
+798-859, §5 (the test of Theorem 5.4) and §2.5, Definition 2.31 (folding).
 -/
 
 @[expose] public section

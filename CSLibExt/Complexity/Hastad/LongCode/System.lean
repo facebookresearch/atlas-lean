@@ -32,7 +32,7 @@ assignment `a` gives to the left vertex `u` and the right vertex `v`. This file 
   by their Fourier weights gives labelings passing at least `16 ρ κ² |edges|` edges.
 
 Source: J. Håstad, "Some optimal inapproximability results", Journal of the ACM 48 (2001),
-798-859, Lemma 5.3 and Theorem 5.4; S. Arora and B. Barak, *Computational Complexity: A Modern
+798-859, Lemmas 5.1-5.3 and Theorem 5.4; S. Arora and B. Barak, *Computational Complexity: A Modern
 Approach*, Cambridge University Press 2009, §22.5, Lemma 22.17.
 -/
 

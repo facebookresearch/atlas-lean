@@ -24,8 +24,8 @@ value at most `v ∈ [0, 1]` multiplies the collision value of any game it is pa
 `1 - (1 - v)² / 16` (see `ParallelRepetition.ProjGame.coll_prod_le`), so the collision value of
 `G.pow k` is at most `(1 - (1 - v)² / 16)^k`, and the value is at most its square root.
 
-Source: I. Dinur and D. Steurer, "Analytical approach to parallel repetition", STOC 2014
-(arXiv:1305.1979), Theorem 1.1 (for projection games, `val(G^k) ≤ (2 √v / (1 + v))^(k/2)` when
+Source: I. Dinur and D. Steurer, "Analytical approach to parallel repetition", arXiv:1305.1979v3
+(2014; STOC 2014), Theorem 1.1 (for projection games, `val(G^k) ≤ (2 √v / (1 + v))^(k/2)` when
 `val(G) ≤ v`) and Corollary 1.2; R. Raz, "A parallel repetition theorem", SIAM Journal on
 Computing 27 (1998), 763-803.
 -/
@@ -42,8 +42,8 @@ namespace IGame
 `η > 0` there is `k` such that every well-formed projection game of value at most `1 - γ` has a
 `k`-fold parallel repetition of value at most `η`.
 
-Source: I. Dinur and D. Steurer, "Analytical approach to parallel repetition", STOC 2014
-(arXiv:1305.1979), Theorem 1.1 and Corollary 1.2. -/
+Source: I. Dinur and D. Steurer, "Analytical approach to parallel repetition", arXiv:1305.1979v3
+(2014; STOC 2014), Theorem 1.1 and Corollary 1.2. -/
 theorem exists_pow_valueAtMost (γ η : ℝ) (hγ : 0 < γ) (hη : 0 < η) :
     ∃ k : ℕ, ∀ G : IGame, G.WellFormed → G.ValueAtMost (1 - γ) → (G.pow k).ValueAtMost η := by
   set g := min γ 1 with hg

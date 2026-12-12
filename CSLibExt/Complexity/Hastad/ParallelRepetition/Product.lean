@@ -25,8 +25,8 @@ the rounding theorem this gives the multiplicative step of parallel repetition: 
 value of `G × H` is at most `(1 - (1 - v)² / 16)` times that of `H` when `G` has value at most
 `v`.
 
-Source: I. Dinur and D. Steurer, "Analytical approach to parallel repetition", STOC 2014,
-Theorem 3.3 and §4.2.
+Source: I. Dinur and D. Steurer, "Analytical approach to parallel repetition", arXiv:1305.1979v3
+(2014; STOC 2014), Theorem 3.3 combined with Theorem 1.10, as in the proof of Theorem 1.8 (§4.3).
 -/
 
 @[expose] public section

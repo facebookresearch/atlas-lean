@@ -26,7 +26,7 @@ equations on numbered table entries.
 * `localBlock` lists, with multiplicity `flipWeight p q z`, the equation of one test.
 
 Source: J. Håstad, "Some optimal inapproximability results", Journal of the ACM 48 (2001),
-798-859, Definition 2.5 (folding) and §5 (the test of Theorem 5.4).
+798-859, §2.5, Definition 2.31 (folding) and §5 (the test of Theorem 5.4).
 -/
 
 @[expose] public section
