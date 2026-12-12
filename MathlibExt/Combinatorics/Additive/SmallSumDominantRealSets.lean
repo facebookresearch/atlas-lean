@@ -668,7 +668,10 @@ private theorem pos_fiber_sq_bound {A T : Finset ℝ} (hA : A.card = 5)
   rw [show ∑ d ∈ D, g d = 10 from sum_posDiff_fibers hA, hbon] at h
   simpa [D, g, Nat.mul_comm] using h
 
-/-- A set of exactly five real numbers has no more sums than differences. -/
+/-- A set of exactly five real numbers has no more sums than differences.
+
+Source: Melvyn B. Nathanson, *MSTD sets and Freiman isomorphisms*, Functiones et Approximatio
+Commentarii Mathematici 58 (2018), 187–205, Theorem 6. -/
 public theorem card_add_le_card_sub_of_card_eq_five (A : Finset ℝ) (hA : A.card = 5) :
     (A + A).card ≤ (A - A).card := by
   classical

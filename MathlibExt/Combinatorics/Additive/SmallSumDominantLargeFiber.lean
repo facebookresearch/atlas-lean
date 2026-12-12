@@ -433,12 +433,12 @@ private theorem add_self_mem_add_of_card_eq_six (S : Finset ℝ) (hcard : S.card
   exact add_self_mem_add_of_sub_subset_six s0 s1 s2 s3 s4 s5 x h01 h12 h23 h34 h45
     (by linarith) (by linarith) _ rfl hx
 
-/-- A set of six or seven reals in which some `s` has at least six ordered
-representations `s = a + b` has no more sums than differences. -/
+/-- If a sum `s` of a set `A` of six or seven reals has at least six ordered representations
+`s = a + b` with `a, b ∈ A`, then `A` has no more sums than differences. -/
 public theorem card_add_le_card_sub_of_large_sum_fiber (A : Finset ℝ) (hA : A.card = 6 ∨ A.card = 7)
-    (hnice : ∃ s, ((A ×ˢ A).filter fun p => p.1 + p.2 = s).card ≥ 6) :
+    (hfiber : ∃ s, 6 ≤ ((A ×ˢ A).filter fun p => p.1 + p.2 = s).card) :
     (A + A).card ≤ (A - A).card := by
-  obtain ⟨c, hc⟩ := hnice
+  obtain ⟨c, hc⟩ := hfiber
   set T := A.filter (fun a => c - a ∈ A) with hTdef
   have hTcard : ((A ×ˢ A).filter fun p => p.1 + p.2 = c).card = T.card := by
     refine Finset.card_nbij' Prod.fst (fun a => (a, c - a)) ?_ ?_ ?_ ?_

@@ -51,8 +51,8 @@ only if the difference set $L-L$ has strictly fewer elements than the sumset $L+
 strictly increasing natural logarithm preserves the cardinalities of $A\cdot A$ and $A/A$,
 and converts products and quotients into sums and differences.
 
-Source: Anupriya Shetty and B. R. Shankar, *On The Minimum Cardinality of MPTQ Sets*,
-INTEGERS 24 (2024), Article A96, Theorem 2. -/
+Source: Hùng Việt Chu, *On sets with more products than quotients*, Rocky Mountain Journal of
+Mathematics 50 (2020), 499–512, Lemmas 3.13 and 3.14, https://arxiv.org/abs/1908.00057. -/
 public theorem isMPTQSet_iff_card_log_sub_lt_card_log_add {A : Finset ℝ}
     (hpos : ∀ x ∈ A, 0 < x) :
     IsMPTQSet A ↔ ((A.image Real.log) - (A.image Real.log)).card <

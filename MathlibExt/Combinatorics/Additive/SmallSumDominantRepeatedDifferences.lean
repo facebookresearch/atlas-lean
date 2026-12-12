@@ -33,8 +33,7 @@ and difference set are compared by `decide` (`card_add_le_card_sub_of_affine`).
 This is the case of the minimum-cardinality theorem for sets with more sums than differences in
 which only the largest difference is unrepeated (P. V. Hegarty, *Some explicit constructions of
 sets with more sums than differences*, Acta Arith. 130 (2007), Theorem 1, proved there by
-computer). The case tree was found by an exhaustive exact search of all additive configurations
-of six and seven ordered reals.
+computer).
 -/
 
 open scoped Pointwise
