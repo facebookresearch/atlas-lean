@@ -39,6 +39,7 @@ FAO, *National Forest Inventory Field Manual: Template*, §6.2.1 and §6.4, Fig.
 https://www.fao.org/4/ae578e/AE578E06.htm;
 University of Minnesota Duluth, "Sampling Trees", "Density" and the 10 m by 10 m plot,
 https://wormwatch.d.umn.edu/research/research-methods/sampling-trees. -/
+@[nolint unusedArguments]
 public noncomputable def fixedAreaTally {PlotId StemId : Type*}
     (plotId : PlotId) (footprint : Set (ℝ × ℝ)) (plotArea : ℝ≥0)
     (hmeasurable : MeasurableSet footprint)
