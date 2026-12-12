@@ -8,7 +8,7 @@ The source is an unrefereed preprint; a Lean formalization states these results 
 
 ## Depends on
 
-- [The restricted integer word RAM](../machine-and-inputs/restricted-integer-word-ram.md)
+- [Admissible word widths](../machine-and-inputs/admissible-word-width.md)
 - [Thin products and query semantics](../machine-and-inputs/thin-matrix-query-model.md)
 
 ## Proof outline

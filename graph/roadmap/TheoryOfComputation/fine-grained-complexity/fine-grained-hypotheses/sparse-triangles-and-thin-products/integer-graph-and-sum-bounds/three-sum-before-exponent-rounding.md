@@ -8,7 +8,7 @@ The source is an unrefereed preprint; a Lean formalization states these results 
 
 ## Depends on
 
-- [The restricted integer word RAM](../machine-and-inputs/restricted-integer-word-ram.md)
+- [A vanishing exponent in one-size word-RAM time](../machine-and-inputs/vanishing-exponent-in-word-ram-time.md)
 - [Integer problem and layout definitions](../machine-and-inputs/integer-word-ram-problems.md)
 
 ## Proof depends on

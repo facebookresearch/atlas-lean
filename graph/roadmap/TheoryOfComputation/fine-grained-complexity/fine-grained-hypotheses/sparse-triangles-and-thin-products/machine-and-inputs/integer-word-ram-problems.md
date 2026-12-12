@@ -12,7 +12,11 @@ The source is an unrefereed preprint; a Lean formalization states these definiti
 
 ## Depends on
 
-- [Restricted integer word RAM](restricted-integer-word-ram.md)
+- [Correctness of one run on a size-indexed problem](correct-one-size-word-ram-run.md)
+
+## Proof depends on
+
+None.
 
 ## Expansion
 

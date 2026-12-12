@@ -8,7 +8,7 @@ The source is an unrefereed preprint; a Lean formalization states these results 
 
 ## Depends on
 
-- [The restricted integer word RAM](../machine-and-inputs/restricted-integer-word-ram.md)
+- [Solving a word-RAM problem on a parameterized domain](../machine-and-inputs/word-ram-time-on-a-parameterized-domain.md)
 - [Thin products and query semantics](../machine-and-inputs/thin-matrix-query-model.md)
 - [Decay and entropy parameters](../machine-and-inputs/thin-product-decay-parameters.md)
 
