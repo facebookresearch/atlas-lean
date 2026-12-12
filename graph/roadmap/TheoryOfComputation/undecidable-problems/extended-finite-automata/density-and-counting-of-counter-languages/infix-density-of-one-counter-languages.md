@@ -17,9 +17,14 @@ The source's claims beyond the statement above. On the reversal-bounded case it 
 ## Proof depends on
 
 - [The halting problem for single-tape machines is undecidable](../../../computability/halting-problem-for-single-tape-turing-machines/exists-not-tm2-decidable-tm0-halts-on.md)
-- [Suffix-density is undecidable for reversal-bounded counter languages](suffix-density-of-counter-languages.md), for the fixed Turing machine $Z$ and input $a^d$, the regular set $T$ of computations of $Z$ on $a^d$ from the initial to the halting configuration, the subset $L_{na} \subseteq T$ of those containing an error, and the equivalence of $T \subseteq L_{na}$ with $Z$ not halting on $a^d$.
-- The language $L' = \overline{\Sigma^* T \Sigma^*}\,\big(L_{na}\, \overline{\Sigma^* T \Sigma^*}\big)^*$ lies in $\mathrm{NCA}$: an unrestricted counter checks membership in $L_{na}$ for each block.
-- Every word of $\Sigma^*$ factors into blocks from $T$ separated by words with no infix in $T$, and, since initial and final states occur only at the ends of words of $T$, a word of $T$ that is an infix of a word of $L'$ is one of its $L_{na}$ blocks; hence $\mathrm{inf}(L') = \Sigma^*$ if and only if $T \subseteq L_{na}$.
+
+## Proof outline
+
+Fix a deterministic Turing machine $Z$ accepting a unary recursively enumerable but not recursive set, and an input $a^d$. Let $T$ be the regular set of words encoding computations of $Z$ on $a^d$ from the initial to the halting configuration, and let $L_{na} \subseteq T$ consist of those in which some configuration is not a valid successor of its predecessor; then $T \subseteq L_{na}$ if and only if $Z$ does not halt on $a^d$, and membership in $L_{na}$ is checked by a one-counter machine. Put
+
+$$L' = \overline{\Sigma^* T \Sigma^*}\,\big(L_{na}\, \overline{\Sigma^* T \Sigma^*}\big)^*,$$
+
+which lies in $\mathrm{NCA}$, since an unrestricted counter checks membership in $L_{na}$ for each block. Every word of $\Sigma^*$ factors into blocks from $T$ separated by words with no infix in $T$, so if $T \subseteq L_{na}$ every word is already in $L'$. Conversely, since initial and final states occur only at the ends of words of $T$, a word of $T$ occurring as an infix of a word of $L'$ cannot lie inside one of the blocks without an infix in $T$ and cannot overlap two blocks, so it is one of the $L_{na}$ blocks. Hence $\mathrm{inf}(L') = \Sigma^*$ if and only if $T \subseteq L_{na}$, that is, if and only if $Z$ does not halt on $a^d$.
 
 ## Sources
 
