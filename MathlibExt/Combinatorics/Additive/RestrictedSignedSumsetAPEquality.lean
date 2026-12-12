@@ -8,8 +8,8 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Data.Int.Interval
 public import MathlibExt.Combinatorics.Additive.RestrictedSignedSumsetAPOneExtra
-import Mathlib.Data.Int.Interval
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
@@ -67,11 +67,21 @@ private theorem sum_odd_le {k : ℕ} {s : Finset ℕ} (hs : s ⊆ range k) :
         (mem_insert.mp (hs hi)).resolve_left (fun he => hk (he ▸ hi))
       nlinarith only [ih hsub, show (0 : ℤ) ≤ s.card by positivity]
 
-private theorem card_restrictedSignedSumset_odd_le {h k : ℕ} (a : Fin k → ℤ)
-    (hk : 0 < k) (hhk : h ≤ k) (hb : 0 < a ⟨0, hk⟩)
-    (hap : IsIndexedAP a (2 * a ⟨0, hk⟩)) :
-    ((restrictedSignedSumset h (orderedFinset a)).card : ℤ) ≤
-      2 * (h : ℤ) * k - (h : ℤ) ^ 2 + 1 := by
+/-- **Range of signed sums of an odd progression.** Let $h,k\in\mathbb N$ with $k>0$, and let
+$a_0,\ldots,a_{k-1}$ be the progression with $a_0>0$ and common difference $2a_0$. Every signed
+sum $x$ of $h$ distinct terms has the form $a_0(2t+h)$ for an integer $t$, with
+$-M\le 2t+h\le M$, where $M=2hk-h^2$. If $h>k$, there are no such sums.
+
+Derived here.
+
+Source: Mohan, Raj Kumar Mistri, and Ram Krishna Pandey, *Some Direct and Inverse Problems for the
+Restricted Signed Sumset in the Set of Integers*, INTEGERS 24 (2024), Article A81, Theorem 3
+(parity argument) and Corollary 1 (related cardinality bound). -/
+public theorem restrictedSignedSumset_odd_subset_image {h k : ℕ} (a : Fin k → ℤ)
+    (hk : 0 < k) (hb : 0 < a ⟨0, hk⟩) (hap : IsIndexedAP a (2 * a ⟨0, hk⟩)) :
+    let M : ℤ := 2 * (h : ℤ) * k - (h : ℤ) ^ 2
+    restrictedSignedSumset h (orderedFinset a) ⊆
+      (Icc ((-M - h) / 2) ((M - h) / 2)).image (fun t : ℤ => a ⟨0, hk⟩ * (2 * t + h)) := by
   let b := a ⟨0, hk⟩
   let odd (i : ℕ) : ℤ := 2 * (i : ℤ) + 1
   let term (i : ℕ) := b * odd i
@@ -127,6 +137,18 @@ private theorem card_restrictedSignedSumset_odd_le {h k : ℕ} (a : Fin k → �
       omega
     · rw [hnorm, hsum, hsum]
       ring
+  exact hsubset
+
+private theorem card_restrictedSignedSumset_odd_le {h k : ℕ} (a : Fin k → ℤ)
+    (hk : 0 < k) (hhk : h ≤ k) (hb : 0 < a ⟨0, hk⟩)
+    (hap : IsIndexedAP a (2 * a ⟨0, hk⟩)) :
+    ((restrictedSignedSumset h (orderedFinset a)).card : ℤ) ≤
+      2 * (h : ℤ) * k - (h : ℤ) ^ 2 + 1 := by
+  let M : ℤ := 2 * (h : ℤ) * k - (h : ℤ) ^ 2
+  let I := Icc ((-M - h) / 2) ((M - h) / 2)
+  have hsubset : restrictedSignedSumset h (orderedFinset a) ⊆
+      I.image (fun t : ℤ => a ⟨0, hk⟩ * (2 * t + h)) :=
+    restrictedSignedSumset_odd_subset_image a hk hb hap
   have hM : 0 ≤ M := by
     have hhk' : (h : ℤ) ≤ k := by exact_mod_cast hhk
     unfold M
