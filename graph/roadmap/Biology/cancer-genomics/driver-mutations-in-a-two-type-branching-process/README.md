@@ -608,7 +608,6 @@ Discrete-time branching models of a tumour that acquires one additional driver m
 
 ## Limit theorems for the spatial mutation model with increasing rates
 
-- [Waiting time for `k` mutations under slow mutation](tendsto-in-distribution-waiting-time-slo.md)
 - [Waiting time for `k` mutations when later mutations are fast](tendsto-in-distribution-waiting-time-fas.md)
 - [Waiting time for `k` mutations in the nucleation regime](tendsto-waiting-time-nucleation.md)
 - [Waiting time for `k` mutations in the mixed regime](tendsto-waiting-time-mixed.md)
