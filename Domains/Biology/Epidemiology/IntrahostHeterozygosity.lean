@@ -28,7 +28,8 @@ heterozygosity `H_sup` expected of a superinfection of complexity two:
 * `pairHeterozygosity`: discordant alleles over comparable sites of two monogenomic barcodes.
 * `meanPairHeterozygosity`: the estimate of `H_sup` from a family of drawn barcode pairs.
 * `rH`: the metric `R_H`.
-* `unrelatedHeterozygosity`: the probability of a heterozygous call for `k` unrelated strains.
+* `unrelatedHeterozygosity`: the probability of a heterozygous call at one site for `k ≥ 1`
+  strains with independent alleles.
 
 ## Main results
 
@@ -53,7 +54,8 @@ open Filter Topology
 namespace Domains.Biology.Epidemiology.IntrahostHeterozygosity
 
 /-- The observed heterozygosity of a barcode: the number `het` of heterozygous sites divided by
-the number `nonMissing` of non-missing sites.
+the number `nonMissing` of non-missing sites. It is meaningful for `nonMissing > 0`; by Lean's
+division convention it is `0` when `nonMissing = 0`.
 
 Source: W. Wong et al., "R_H: a genetic metric for measuring intrahost Plasmodium falciparum
 relatedness and distinguishing cotransmission from superinfection", PNAS Nexus 1 (2022), pgac187,
@@ -63,6 +65,8 @@ noncomputable def observedHeterozygosity (het nonMissing : ℕ) : ℝ :=
 
 /-- The heterozygosity of one pair of monogenomic barcodes: the number `discordant` of discordant
 alleles divided by the number `comparable` of sites that are non-missing and homozygous in both.
+It is meaningful for `comparable > 0`; by Lean's division convention it is `0` when
+`comparable = 0`.
 
 Source: W. Wong et al., "R_H: a genetic metric for measuring intrahost Plasmodium falciparum
 relatedness and distinguishing cotransmission from superinfection", PNAS Nexus 1 (2022), pgac187,
@@ -72,10 +76,11 @@ noncomputable def pairHeterozygosity (discordant comparable : ℕ) : ℝ :=
 
 /-- The estimate of `H_sup` from `m` drawn pairs of distinct monogenomic barcodes, where pair `i`
 has `(pairs i).1` discordant alleles and `(pairs i).2` comparable sites: the mean of the pair
-heterozygosities.
+heterozygosities, averaging the per-pair ratios rather than pooling site counts. It is
+meaningful for `m > 0`; by Lean's division convention it is `0` when `m = 0`.
 
-The source draws the pairs from the same population and sampling year, and averages repeated
-estimates of this kind.
+The source draws the pairs, excluding identical haplotypes, from the same population and sampling
+year, and averages repeated estimates of this kind.
 
 Source: W. Wong et al., "R_H: a genetic metric for measuring intrahost Plasmodium falciparum
 relatedness and distinguishing cotransmission from superinfection", PNAS Nexus 1 (2022), pgac187,
@@ -85,7 +90,8 @@ noncomputable def meanPairHeterozygosity {m : ℕ} (pairs : Fin m → ℕ × ℕ
 
 /-- The normalized intrahost heterozygosity `R_H = 1 - H_poly / H_sup` of a polygenomic sample
 with observed heterozygosity `hPoly`, relative to the heterozygosity `hSup` expected of a
-superinfection of complexity two.
+superinfection of complexity two. It is meaningful for `hSup > 0`; by Lean's division convention
+it equals `1` when `hSup = 0`, a value that carries no information about relatedness.
 
 Source: W. Wong et al., "R_H: a genetic metric for measuring intrahost Plasmodium falciparum
 relatedness and distinguishing cotransmission from superinfection", PNAS Nexus 1 (2022), pgac187,
@@ -93,10 +99,13 @@ eq. (2). -/
 noncomputable def rH (hPoly hSup : ℝ) : ℝ :=
   1 - hPoly / hSup
 
-/-- The probability `1 - p ^ k - (1 - p) ^ k` that a biallelic site with allele frequency `p` is
-called heterozygous in an infection carrying `k` independent strains.
+/-- For `k ≥ 1` and `0 ≤ p ≤ 1`, the probability `1 - p ^ k - (1 - p) ^ k` that a biallelic site
+with allele frequency `p` is called heterozygous in an infection carrying `k` strains whose alleles
+at that site are independent draws. Outside that range it is just the algebraic expression; for
+`k = 0` it equals `-1`.
 
-This site model is derived here; the source obtains its expectations by simulation. -/
+This single-site model is derived here. It is not the source's estimator, which samples whole
+barcodes, excludes identical haplotypes and obtains its expectations by simulation. -/
 noncomputable def unrelatedHeterozygosity (k : ℕ) (p : ℝ) : ℝ :=
   1 - p ^ k - (1 - p) ^ k
 
@@ -128,8 +137,9 @@ are independent and a biallelic site with allele frequency `p` is heterozygous w
    two strains as `p → 0⁺`.
 
 The source reports the expectations `0`, `-0.5` and `-1.0` for complexities two, three and four
-from simulations of its 24-SNP barcode. The site model, the exact value for complexity three, the
-limit statements and item 4 are derived here.
+from simulations of its 24-SNP barcode, whose sampling model excludes identical haplotypes; the
+agreement of values does not identify the two models. The single-site model, the exact value for
+complexity three, the limit statements and item 4 are derived here.
 
 Source: W. Wong et al., "R_H: a genetic metric for measuring intrahost Plasmodium falciparum
 relatedness and distinguishing cotransmission from superinfection", PNAS Nexus 1 (2022), pgac187,
