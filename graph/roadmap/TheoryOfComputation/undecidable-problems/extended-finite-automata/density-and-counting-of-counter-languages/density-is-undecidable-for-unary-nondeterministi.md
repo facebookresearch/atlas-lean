@@ -20,7 +20,7 @@ nondeterminism is used here.
 
 ## Proof depends on
 
-- [Density is undecidable for deterministic two-pushdown automata with one reversal each](density-is-undecidable-for-deterministic-two-pus.md)
+- [Density is undecidable for real-time deterministic two-pushdown automata](density-of-real-time-two-pushdown-automata.md)
 
 ## Expansion
 
