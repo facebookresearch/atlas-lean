@@ -6,32 +6,29 @@ The *discrete logarithm problem* takes a prime $p$, an element $g$ and an elemen
 
 **Theorem (Allender–Buhrman–Koucký–van Melkebeek–Ronneburger).** The discrete logarithm problem is solvable in $\mathrm{BPP}^{R_{\mathrm{KT}}}$, and therefore in $\mathrm{BPP}^{\mathrm{MCSP}}$.
 
-The *hardness* $H(G_k)$ of a generator $G_k:\{0,1\}^k\to\{0,1\}^{2k}$ is the least $s$ such that some circuit $C$ of size at most $s$ satisfies $|\Pr_{x\in\{0,1\}^k}[C(G_k(x))=1]-\Pr_{y\in\{0,1\}^{2k}}[C(y)=1]|>1/s$, and the generator is *strong* if $H(G_k)>2^{k^{\Omega(1)}}$.
+The *hardness* $H(G_k)$ of a generator $G_k:\{0,1\}^k\to\{0,1\}^{2k}$ is the least $s$ such that some circuit $C$ of size at most $s$ satisfies $|\Pr_{x\in\{0,1\}^k}[C(G_k(x))=1]-\Pr_{y\in\{0,1\}^{2k}}[C(y)=1]|\ge 1/s$, and the generator is *strong* if $H(G_k)>2^{k^{\Omega(1)}}$. A family $(G_k)$ is *in P/poly* when $G_k$ is computed by circuits of size polynomial in $k$.
 
 **Theorem (Kabanets–Cai).** If $\mathrm{MCSP}\in\mathrm{P/poly}$, then there is no strong pseudorandom generator in P/poly.
 
-Kabanets and Cai draw from this the informal Corollary 3: if $\mathrm{MCSP}\in\mathrm{P}$, then for every $\varepsilon>0$ there is an algorithm running in time $2^{n^{\varepsilon}}$ that factors Blum integers (products of two primes congruent to $3 \bmod 4$) "well on the average". The precise content is the theorem above applied to the pseudorandom generator based on factoring Blum integers, whose breaking yields average-case factoring; the source does not quantify "well on the average" further.
+## Remarks
 
-## Expansion
-
-For discrete logarithm, apply the inversion theorem for dense KT-random oracles to $f((p,g),x)=g^x \bmod p$: with the oracle, a randomized machine recovers some discrete logarithm of $g^x$ for a $1/q(n)$ fraction of $x$. Random self-reducibility handles worst-case inputs: run the inverter on $z g^v$ for many random $v$; a success $g^u=zg^v$ gives $i=u-v$, and if every trial fails, $z$ is reported outside the orbit of $g$, which is correct with high probability. For the second theorem, an MCSP algorithm in P/poly gives a P/poly-natural property useful against P/poly (the truth tables of high circuit complexity), and the Razborov–Rudich theorem turns such a property into a distinguisher for every generator in P/poly.
-
-Known unstated proof prerequisites needed before this node is ready for formalization:
-
-- Razborov–Rudich natural proofs barrier for every strong pseudorandom generator of hardness $H(G_k) > 2^{k^{\Omega(1)}}$ (Kabanets–Cai, ECCC TR99-045, Theorem 1; the linked Razborov–Rudich page takes a keyed family with $n^2$-bit keys, which reaches only generators with exponent $\delta > 1/2$)
+The source's claims beyond the statement above. Allender, Buhrman, Koucký, van Melkebeek and Ronneburger write: "As will be clear from the proof, $R_{\mathrm{KT}}$ can be replaced by any suitably dense language containing no strings of KT-complexity less than $n^\epsilon$ for some $\epsilon > 0$. In particular, the Discrete Log is in $\mathrm{BPP}^{\mathrm{MCSP}}$." (Section 5). Kabanets and Cai write: "An example of a generator which is believed to be strong pseudorandom is the generator based on factoring Blum integers (recall that a Blum integer is a product of two primes, each congruent to 3 mod 4). Breaking this generator implies being able to factor Blum integers well on the average." and state "Corollary 3 If MCSP is in P, then, for any $\epsilon > 0$, there is an algorithm running in time $2^{n^\epsilon}$ that factors Blum integers well on the average." (Section 2.1).
 
 ## Depends on
 
 - [KT complexity and the minimum KT problem MKTP](kt-complexity-and-mktp.md)
 - [The Minimum Circuit Size Problem MCSP and Gap-MCSP](../../minimum-circuit-size-problem/minimum-circuit-size-problem.md)
 - [BPP](../../../complexity-classes/time-and-space-complexity-classes/bpp.md)
+- [Polynomial time with an oracle](../../../complexity-classes/time-and-space-complexity-classes/pwith-oracle.md)
 - [Polynomial time with polynomial advice](../../../complexity-classes/time-and-space-complexity-classes/ppoly.md)
+- [Circuit complexity of a Boolean function and truth tables](../../minimum-circuit-size-problem/circuit-complexity-of-a-boolean-function.md)
 
 ## Proof depends on
 
 - [Dense KT-random oracles invert polynomial-time functions](kt-random-oracles-invert-polynomial-time-functions.md)
 - [Natural property](../../../hierarchy-theorems-and-barriers/natural-proofs-barrier/natural-property.md)
-- [Razborov-Rudich: the natural proofs barrier](../../../hierarchy-theorems-and-barriers/natural-proofs-barrier/razborov-rudich-natural-proofs.md)
+- [Usefulness against P/poly](../../../hierarchy-theorems-and-barriers/natural-proofs-barrier/useful-against-ppoly.md)
+- [Natural proofs barrier for strong pseudorandom generators](natural-proofs-barrier-for-strong-pseudorandom-generators.md)
 - [Shannon: most Boolean functions need exponential circuits](../../shannon-s-circuit-size-lower-bound/shannon-hard-function.md)
 
 ## Sources
