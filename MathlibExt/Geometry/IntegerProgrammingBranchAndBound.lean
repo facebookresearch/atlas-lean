@@ -559,13 +559,20 @@ theorem chvatalGomory_valid {m : ℕ} (A : Fin m → Fin n → ℝ) (b u : Fin m
       exact Finset.sum_comm
     _ ≤ dotProduct u b := Finset.sum_le_sum fun i _ ↦ mul_le_mul_of_nonneg_left (hx i) (hu i)
 
-/-- **Correctness of branch and bound and validity of Chvátal–Gomory cuts.** In a signed integer
-box, splitting a fractional coordinate at its floor and ceiling gives a disjoint partition into
-strict subsets. For every legal selection policy and every oracle certifying emptiness or an
-attained real maximum on every box, the finite search returns a global integer maximizer in the
-root or reports integer infeasibility there. Independently, nonnegative aggregation of valid real
-rows with integral aggregate coefficients can round the aggregate right-hand side down without
-excluding any feasible integer point. -/
+/-- **Correctness of branch and bound and validity of Chvátal–Gomory cuts.** For a real point
+lying in a signed integer box and a fractional coordinate of that point, the ceiling of the
+coordinate is its floor plus one, and the two children of the box at the floor (the upper endpoint
+lowered to the floor, or the lower endpoint raised to the floor plus one) split the box's lattice
+points into disjoint strict subsets. For every legal selection policy and every oracle certifying
+emptiness or an attained real maximum on every box, the finite search returns a global integer
+maximizer in the root or reports integer infeasibility there. Independently, nonnegative
+aggregation of valid real rows with integral aggregate coefficients can round the aggregate
+right-hand side down without excluding any feasible integer point.
+
+Source: M. Chiarandini, *Linear and Integer Programming*, Lecture 11, University of Southern
+Denmark, slides 7, 16, 17, 24 and 25, for Chvátal–Gomory rounding of nonnegative integer points
+and for the decomposition, bounding, pruning and branching of branch and bound; the finite-box
+search, its correctness for every policy and the signed rounding are derived here. -/
 theorem branchAndBound_and_chvatalGomory :
     (∀ (B : Box n) (v : Fin n → ℝ), B.Contains v → ∀ j, (⌊v j⌋ : ℝ) ≠ v j →
       let L := B.splitLE j ⌊v j⌋
