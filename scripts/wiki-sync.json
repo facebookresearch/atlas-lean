@@ -123609,6 +123609,7 @@
 "MathlibExt.GraphTheory.LargestPositiveCurvatureGraphOpenGardenProblem157Wanted.numFaces": "b958ddb50f6a6cd7",
 "MathlibExt.GraphTheory.LargestPositiveCurvatureGraphOpenGardenProblem157Wanted.numFacesOfSize": "9f104969fb421048",
 "MathlibExt.GraphTheory.ListChromaticIndexWanted.exists_listChromaticIndex": "d5ebdf483c3a7386",
+"MathlibExt.GraphTheory.ListScaling.exists_choosable_not_double": "678c4887b1c86bf7",
 "MathlibExt.GraphTheory.LocalIndependenceErdosProblem804Wanted.HasLocalIndependence": "03fa10d065a6c878",
 "MathlibExt.GraphTheory.LocalIndependenceErdosProblem804Wanted.localIndependenceCubeLog": "4132bff1d8a29ce8",
 "MathlibExt.GraphTheory.LocalIndependenceErdosProblem804Wanted.localIndependenceCubeLog_refuted": "7d51a10d6abfd0ea",
