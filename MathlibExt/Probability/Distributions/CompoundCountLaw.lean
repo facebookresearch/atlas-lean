@@ -83,7 +83,8 @@ square integrable under both laws with the indicated moments.
 Sources: variance additivity for independent summands. -/
 theorem convolution {E : Type*} [AddMonoid E] [MeasurableSpace E] [MeasurableAdd₂ E]
     {μ ν : Measure E} [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
-    (f : E →+ ℝ) (hf : Measurable f) {a b v w : ℝ} (h : HasCountMoments μ f a v) (k : HasCountMoments ν f b w) :
+    (f : E →+ ℝ) (hf : Measurable f) {a b v w : ℝ}
+    (h : HasCountMoments μ f a v) (k : HasCountMoments ν f b w) :
     HasCountMoments (μ ∗ ν) f (a + b) (v + w) := by
   let X (z : E × E) := f z.1
   let Y (z : E × E) := f z.2
