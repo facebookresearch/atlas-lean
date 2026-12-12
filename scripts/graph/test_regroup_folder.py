@@ -380,6 +380,25 @@ class Parts(unittest.TestCase):
                                                    "uri": "../roadmap/Algebra/groups/big-topic/a-few-results/README.md"}],
                                       "id": None}])
 
+    def test_a_folder_page_whose_labels_keep_brackets_is_regrouped(self) -> None:
+        # Labels keep the brackets of their formulas and code (generate_wiki.link_text); the folder page stays simple
+        # (sync_wiki.simple_item), so a regroup takes it, and each item it moves keeps its label as written.
+        readme = "graph/roadmap/Algebra/groups/big-topic/README.md"
+        labels = {"First 3": "On $(0,1]$", "Second 2": "Below $[0, n)$",
+                  "First 4": r"Agreement of $[\Gamma_0(N) \begin{pmatrix}1 & 0\\ 0 & p\end{pmatrix} \Gamma_0(N)]_k$",
+                  "First 5": "In `C([0,1])`"}
+        text = (self.fixture.root / readme).read_text()
+        for old, new in labels.items():
+            text = text.replace(f"- [{old}](", f"- [{new}](")
+        self.fixture.write(readme, text)
+        plan = regroup.plan("nest", "Algebra/groups/big-topic",
+                            options(entries=["second-2.md", "first-3.md"], title="A few results"))
+        page = plan.pages["Algebra/groups/big-topic/README.md"]
+        self.assertIn(f"- [First 2](first-2.md)\n- [A few results](a-few-results/README.md)\n- [{labels['First 4']}]"
+                      "(first-4.md)\n- [In `C([0,1])`](first-5.md)\n", page)
+        self.assertEqual(plan.pages["Algebra/groups/big-topic/a-few-results/README.md"],
+                         "# A few results\n\n- [On $(0,1]$](first-3.md)\n- [Below $[0, n)$](second-2.md)\n")
+
     def test_a_blank_line_between_items_does_not_double(self) -> None:
         folder = regroup.read_folder("Algebra/groups/big-topic", json.loads(taxonomy_text(TAXONOMY)))
         body = "# T\n\n- [A](a.md)\n\n- [B](b.md)\n\n- [C](c.md)\n"
