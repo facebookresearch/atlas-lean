@@ -30,4 +30,4 @@ For a stable model $M$, take $E$ to be the arguments whose supports are containe
 
 ## Sources
 
-- P. M. Dung, "On the acceptability of arguments and its fundamental role in nonmonotonic reasoning, logic programming and n-person games", *Artificial Intelligence* 77(2) (1995), 321–357, doi:[10.1016/0004-3702(94)00041-X](https://doi.org/10.1016/0004-3702(94)00041-X), §4.3.1: the definition of stable models and Theorem 49 (p. 344); §2.1, Lemma 14 (stable models give stable extensions); and §2.3, footnote 7 (p. 331), for the program $p\leftarrow\neg p$.
+- P. M. Dung, "On the acceptability of arguments and its fundamental role in nonmonotonic reasoning, logic programming and n-person games", *Artificial Intelligence* 77(2) (1995), 321–357, doi:[10.1016/0004-3702(94)00041-X](https://doi.org/10.1016/0004-3702(94)00041-X), §4.3.1: the definition of stable models and Theorem 49 (p. 344); §2.1, Lemma 14 (characterization of stable extensions); and §2.3, footnote 7 (p. 331), for the program $p\leftarrow\neg p$.
