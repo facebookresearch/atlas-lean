@@ -89,7 +89,8 @@ example : meanSquaredGeneticCorrelation μ (fun j ω => if j = 0 then genotype (
 -- A negative Methods factor does not describe an allocation into two nonnegative components.
 example : assayedComponentsOfProfiles Finset.univ causalProfile assayedProfile (3 / 8) (1 / 8) =
     (-3 / 8, 7 / 8) := by
-  norm_num [assayedComponentsOfProfiles, profileAnti, assayedComponents]
+  rw [assayedComponentsOfProfiles, profileAnti]
+  norm_num [assayedComponents]
 
 example : assayedComponents (1 / 2) (3 / 8) (1 / 8) = (3 / 16, 5 / 16) := by
   norm_num [assayedComponents]
