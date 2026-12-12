@@ -43,7 +43,9 @@ example : ∃ Ω, IsInhibitionRegion (fun p => -p.1 - p.2) Ω ∧
     intro t _
     have h : HasDerivAt (fun s : ℝ => -2 * s) (-2) t := by
       simpa using (hasDerivAt_id t).const_mul (-2 : ℝ)
-    convert h.exp.hasDerivWithinAt (s := Ici 0) using 1 <;> dsimp [ψ, f] <;> ring
+    convert h.exp.hasDerivWithinAt (s := Ici 0) using 1
+    dsimp [ψ, f]
+    ring
   have hlt (t : ℝ) (ht : 0 < t) : (ψ t).1 < (φ t).1 := Real.exp_lt_exp.mpr (by linarith)
   obtain ⟨t, ht, heq, Ω, hΩ, hr, hp⟩ := exists_inhibitionRegion_of_tolerance hφ hψ
     (fun _ _ => ⟨(Real.exp_pos _).le, le_rfl⟩)
