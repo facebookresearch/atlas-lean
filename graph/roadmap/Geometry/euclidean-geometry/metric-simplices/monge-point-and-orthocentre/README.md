@@ -10,7 +10,7 @@ For $n=0$ or $n=1$, $M=O$: in the defining ratio the natural-number subtraction 
 
 ## Idea
 
-Picture the altitudes of a triangle. For a higher-dimensional simplex, picture hyperplanes in the simplex’s affine span: each is perpendicular to an edge and passes through the centroid of the remaining vertices.
+Picture the altitudes of a triangle. For each edge of a higher-dimensional simplex, the Monge plane consists of the points in the simplex’s affine span whose displacement from the centroid of the remaining vertices is perpendicular to that edge.
 
 ## Statements
 
