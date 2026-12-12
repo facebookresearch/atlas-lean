@@ -182,18 +182,11 @@ theorem policyValue_policyIteration [DecidableEq S] (π : S → A) :
     simpa [V, P, policyIteration, Function.iterate_succ_apply'] using this
   -- so the policies `P 0, …, P N` are pairwise distinct
   have hinj : Function.Injective fun k : Fin (N + 1) => P k := by
-    intro a b hab
-    simp only at hab
-    by_contra hne'
-    rcases lt_or_gt_of_ne (Fin.val_ne_of_ne hne') with h | h
-    · have h1 : V a ≤ V (a + 1) := policyValue_policyIteration_mono hM hγ0 hγ1 π (by omega)
-      have h2 : V (a + 1) ≤ V b := policyValue_policyIteration_mono hM hγ0 hγ1 π (by omega)
-      have h3 : V b = V a := by simp only [V]; rw [hab]
-      exact hstep a (by omega) (le_antisymm (h3 ▸ h2) h1)
-    · have h1 : V b ≤ V (b + 1) := policyValue_policyIteration_mono hM hγ0 hγ1 π (by omega)
-      have h2 : V (b + 1) ≤ V a := policyValue_policyIteration_mono hM hγ0 hγ1 π (by omega)
-      have h3 : V a = V b := by simp only [V]; rw [hab]
-      exact hstep b (by omega) (le_antisymm (h3 ▸ h2) h1)
+    refine Function.Injective.of_lt_imp_ne fun a b h hab => ?_
+    have h1 : V a ≤ V (a + 1) := policyValue_policyIteration_mono hM hγ0 hγ1 π (by omega)
+    have h2 : V (a + 1) ≤ V b := policyValue_policyIteration_mono hM hγ0 hγ1 π (by omega)
+    have h3 : V b = V a := by simp only [V]; rw [hab]
+    exact hstep a (by omega) (le_antisymm (h3 ▸ h2) h1)
   have := Fintype.card_le_of_injective _ hinj
   simp only [Fintype.card_fin] at this
   omega
