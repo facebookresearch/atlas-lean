@@ -165,20 +165,24 @@ Source: Reisch and Langemann, arXiv:2008.01435, Section 3.2, Theorem 13. -/
 def trapezoid : Set (ℝ × ℝ) :=
   {q | 0 ≤ q.1 ∧ q.1 ≤ (volume p.Ω).toReal ∧ 0 ≤ q.2 ∧ q.2 ≤ p.vUp - p.η / p.γ * q.1}
 
-/-- `(u, v)` is a weak solution of the system on `[0, T)`, with spatial gradients `gu` and `gv`:
-each slice has a weak gradient on the domain, the solution and its gradients are square
-integrable in space and time, as the source's definition asks, and the two identities hold in
-space and time against every continuously differentiable test function compactly supported in
-`(0, T) × ℝ^d`.
+/-- `(u, v)` is a weak solution of the system on `[0, T)` started from `u₀` and `v₀`, with
+spatial gradients `gu` and `gv`: each slice has a weak gradient on the domain, the solution and
+its gradients are square integrable in space and time, as the source's definition asks, and the
+two identities hold in space and time against every continuously differentiable test function
+compactly supported in `[0, T) × ℝ^d`, each carrying the initial datum as its boundary term at
+time zero.
 
-The test functions are *not* asked to vanish on the boundary of the domain: that is how the
-identity carries the homogeneous Neumann condition, exactly as the source's definition tests
-against all of `H¹(Ω)` rather than `H¹₀(Ω)`. The integrability clauses are part of the
-definition, since a Bochner integral of a function that is not integrable is zero.
+The test functions do not vanish at time zero: that is how the identity ties the solution to its
+initial data, which the source's definition does through the continuity in `L²(Ω)` that the
+`H⁻¹` time derivative gives it. Nor are they asked to vanish on the boundary of the domain,
+which is how the identity carries the homogeneous Neumann condition, exactly as the source's
+definition tests against all of `H¹(Ω)` rather than `H¹₀(Ω)`. The integrability clauses are part
+of the definition, since a Bochner integral of a function that is not integrable is zero.
 
-Source: Reisch and Langemann, arXiv:2008.01435, Section 3.1, the definition of a weak solution
-of equation (1), with the Neumann conditions of (1). -/
-def IsWeakSolution (T : ℝ) (u v : ℝ → Point d → ℝ) (gu gv : ℝ → Point d → Point d) : Prop :=
+Source: Reisch and Langemann, arXiv:2008.01435, Section 3.1, Definition 5 of a weak solution of
+equation (1), with the Neumann conditions and the initial conditions of (1). -/
+def IsWeakSolution (T : ℝ) (u₀ v₀ : Point d → ℝ) (u v : ℝ → Point d → ℝ)
+    (gu gv : ℝ → Point d → Point d) : Prop :=
   (∀ t ∈ Set.Ico (0 : ℝ) T,
       HasWeakGradientOn p.Ω (u t) (gu t) ∧ HasWeakGradientOn p.Ω (v t) (gv t)) ∧
     (∀ t ∈ Set.Ico (0 : ℝ) T,
@@ -186,14 +190,17 @@ def IsWeakSolution (T : ℝ) (u v : ℝ → Point d → ℝ) (gu gv : ℝ → Po
       IntegrableOn (fun z => v t z ^ 2 + pairing (gv t z) (gv t z)) p.Ω) ∧
     IntegrableOn (fun t => ∫ z in p.Ω, (u t z ^ 2 + pairing (gu t z) (gu t z) +
       v t z ^ 2 + pairing (gv t z) (gv t z))) (Set.Ico 0 T) ∧
+    IntegrableOn u₀ p.Ω ∧ IntegrableOn v₀ p.Ω ∧
     ∀ φ : ℝ × Point d → ℝ, ContDiff ℝ 1 φ → HasCompactSupport φ →
-      tsupport φ ⊆ Set.Ioo 0 T ×ˢ (Set.univ : Set (Point d)) →
-      (∫ t in Set.Ioo 0 T, ∫ z in p.Ω, (-(u t z * fderiv ℝ φ (t, z) (1, 0)) -
+      tsupport φ ⊆ Set.Iio T ×ˢ (Set.univ : Set (Point d)) →
+      ((∫ t in Set.Ioo 0 T, ∫ z in p.Ω, (-(u t z * fderiv ℝ φ (t, z) (1, 0)) -
         (u t z * p.growth (u t z) - p.γ * u t z * v t z) * φ (t, z) +
-        p.α * pairing (gu t z) (gradOf (fun z' => φ (t, z')) z)) = 0) ∧
-      (∫ t in Set.Ioo 0 T, ∫ z in p.Ω, (-(v t z * fderiv ℝ φ (t, z) (1, 0)) -
+        p.α * pairing (gu t z) (gradOf (fun z' => φ (t, z')) z))) =
+          ∫ z in p.Ω, u₀ z * φ (0, z)) ∧
+      ((∫ t in Set.Ioo 0 T, ∫ z in p.Ω, (-(v t z * fderiv ℝ φ (t, z) (1, 0)) -
         (p.inflow (u t) z - p.η * (1 - u t z) * v t z) * φ (t, z) +
-        p.β * pairing (gv t z) (gradOf (fun z' => φ (t, z')) z)) = 0)
+        p.β * pairing (gv t z) (gradOf (fun z' => φ (t, z')) z))) =
+          ∫ z in p.Ω, v₀ z * φ (0, z))
 
 end Params
 
@@ -207,10 +214,10 @@ proof", arXiv:2008.01435, published as Partial Differential Equations in Applied
 (2022), article 100446, https://doi.org/10.1016/j.padiff.2022.100446; Section 3.1, Lemma 7
 (nonnegativity) and Lemma 8 (the bound on the virus). -/
 theorem_wanted Params.bounds_of_weakSolution {d : ℕ} (p : Params d) (T : ℝ) (hT : 0 < T)
-    (u v : ℝ → Point d → ℝ) (gu gv : ℝ → Point d → Point d)
-    (hsol : p.IsWeakSolution T u v gu gv)
-    (hu₀ : ∀ᵐ z ∂volume.restrict p.Ω, u 0 z ∈ Set.Icc (0 : ℝ) 1)
-    (hv₀ : ∀ᵐ z ∂volume.restrict p.Ω, 0 ≤ v 0 z) :
+    (u₀ v₀ : Point d → ℝ) (u v : ℝ → Point d → ℝ) (gu gv : ℝ → Point d → Point d)
+    (hsol : p.IsWeakSolution T u₀ v₀ u v gu gv)
+    (hu₀ : ∀ᵐ z ∂volume.restrict p.Ω, u₀ z ∈ Set.Icc (0 : ℝ) 1)
+    (hv₀ : ∀ᵐ z ∂volume.restrict p.Ω, 0 ≤ v₀ z) :
     ∀ᵐ t ∂volume.restrict (Set.Ioo 0 T), ∀ᵐ z ∂volume.restrict p.Ω,
       u t z ∈ Set.Icc (0 : ℝ) 1 ∧ 0 ≤ v t z
 
@@ -225,10 +232,10 @@ proof", arXiv:2008.01435, published as Partial Differential Equations in Applied
 (2022), article 100446, https://doi.org/10.1016/j.padiff.2022.100446; Section 3.1,
 Corollary 9. -/
 theorem_wanted Params.eventually_le_one {d : ℕ} (p : Params d) (T : ℝ) (hT : 0 < T)
-    (u v : ℝ → Point d → ℝ) (gu gv : ℝ → Point d → Point d)
-    (hsol : p.IsWeakSolution T u v gu gv)
-    (hu₀ : ∃ M, ∀ᵐ z ∂volume.restrict p.Ω, u 0 z ∈ Set.Icc (0 : ℝ) M)
-    (hv₀ : ∀ᵐ z ∂volume.restrict p.Ω, 0 ≤ v 0 z) :
+    (u₀ v₀ : Point d → ℝ) (u v : ℝ → Point d → ℝ) (gu gv : ℝ → Point d → Point d)
+    (hsol : p.IsWeakSolution T u₀ v₀ u v gu gv)
+    (hu₀ : ∃ M, ∀ᵐ z ∂volume.restrict p.Ω, u₀ z ∈ Set.Icc (0 : ℝ) M)
+    (hv₀ : ∀ᵐ z ∂volume.restrict p.Ω, 0 ≤ v₀ z) :
     ∃ t₁ ∈ Set.Ico (0 : ℝ) T, ∀ᵐ t ∂volume.restrict (Set.Ioo t₁ T),
       ∀ᵐ z ∂volume.restrict p.Ω, u t z ≤ 1
 
@@ -244,11 +251,11 @@ proof", arXiv:2008.01435, published as Partial Differential Equations in Applied
 (2022), article 100446, https://doi.org/10.1016/j.padiff.2022.100446; Section 3.2,
 Theorem 13. -/
 theorem_wanted Params.totals_mem_trapezoid {d : ℕ} (p : Params d) (T : ℝ) (hT : 0 < T)
-    (u v : ℝ → Point d → ℝ) (gu gv : ℝ → Point d → Point d)
-    (hsol : p.IsWeakSolution T u v gu gv)
-    (hu₀ : ∀ᵐ z ∂volume.restrict p.Ω, u 0 z ∈ Set.Icc (0 : ℝ) 1)
-    (hv₀ : ∀ᵐ z ∂volume.restrict p.Ω, 0 ≤ v 0 z)
-    (hstart : (p.totalVirus (u 0), p.totalCells (v 0)) ∈ p.trapezoid) :
+    (u₀ v₀ : Point d → ℝ) (u v : ℝ → Point d → ℝ) (gu gv : ℝ → Point d → Point d)
+    (hsol : p.IsWeakSolution T u₀ v₀ u v gu gv)
+    (hu₀ : ∀ᵐ z ∂volume.restrict p.Ω, u₀ z ∈ Set.Icc (0 : ℝ) 1)
+    (hv₀ : ∀ᵐ z ∂volume.restrict p.Ω, 0 ≤ v₀ z)
+    (hstart : (p.totalVirus u₀, p.totalCells v₀) ∈ p.trapezoid) :
     ∀ᵐ t ∂volume.restrict (Set.Ioo 0 T),
       (p.totalVirus (u t), p.totalCells (v t)) ∈ p.trapezoid
 
@@ -261,29 +268,31 @@ proof", arXiv:2008.01435, published as Partial Differential Equations in Applied
 (2022), article 100446, https://doi.org/10.1016/j.padiff.2022.100446; Section 3.2,
 Theorem 16. -/
 theorem_wanted Params.exists_l2_bound {d : ℕ} (p : Params d) (T : ℝ) (hT : 0 < T)
-    (u v : ℝ → Point d → ℝ) (gu gv : ℝ → Point d → Point d)
-    (hsol : p.IsWeakSolution T u v gu gv)
-    (hu₀ : ∀ᵐ z ∂volume.restrict p.Ω, u 0 z ∈ Set.Icc (0 : ℝ) 1)
-    (hv₀ : ∀ᵐ z ∂volume.restrict p.Ω, 0 ≤ v 0 z)
-    (hstart : (p.totalVirus (u 0), p.totalCells (v 0)) ∈ p.trapezoid) :
+    (u₀ v₀ : Point d → ℝ) (u v : ℝ → Point d → ℝ) (gu gv : ℝ → Point d → Point d)
+    (hsol : p.IsWeakSolution T u₀ v₀ u v gu gv)
+    (hu₀ : ∀ᵐ z ∂volume.restrict p.Ω, u₀ z ∈ Set.Icc (0 : ℝ) 1)
+    (hv₀ : ∀ᵐ z ∂volume.restrict p.Ω, 0 ≤ v₀ z)
+    (hstart : (p.totalVirus u₀, p.totalCells v₀) ∈ p.trapezoid) :
     ∃ C : ℝ, ∀ᵐ t ∂volume.restrict (Set.Ioo 0 T), ∫ z in p.Ω, v t z ^ 2 ≤ C
 
-/-- **The immune response stays bounded pointwise.** For such a weak solution the T-cell density
-is bounded by a finite `v_max` at almost every time and almost every point, so the solution
-exists for all time: the hypotheses of the local existence theorem, that `u` and `v` stay
-bounded, are met on every bounded time interval.
+/-- **The immune response stays bounded pointwise.** For such a weak solution, whose initial
+T-cell density is also essentially bounded, the T-cell density is bounded by a finite `v_max` at
+almost every time and almost every point, so the solution exists for all time: the hypotheses of
+the local existence theorem, that `u` and `v` stay bounded, are met on every bounded time
+interval.
 
 Source: Cordula Reisch and Dirk Langemann, "Longterm existence of solutions of a reaction
 diffusion system with non-local terms modeling an immune response — an interpretation-orientated
 proof", arXiv:2008.01435, published as Partial Differential Equations in Applied Mathematics 6
-(2022), article 100446, https://doi.org/10.1016/j.padiff.2022.100446; Section 3.3,
-Theorem 23. -/
+(2022), article 100446, https://doi.org/10.1016/j.padiff.2022.100446; Section 3.3, Lemma 22 and
+Theorem 23, which bound the solution by the maximum of the initial data plus a constant. -/
 theorem_wanted Params.exists_linfty_bound {d : ℕ} (p : Params d) (T : ℝ) (hT : 0 < T)
-    (u v : ℝ → Point d → ℝ) (gu gv : ℝ → Point d → Point d)
-    (hsol : p.IsWeakSolution T u v gu gv)
-    (hu₀ : ∀ᵐ z ∂volume.restrict p.Ω, u 0 z ∈ Set.Icc (0 : ℝ) 1)
-    (hv₀ : ∀ᵐ z ∂volume.restrict p.Ω, 0 ≤ v 0 z)
-    (hstart : (p.totalVirus (u 0), p.totalCells (v 0)) ∈ p.trapezoid) :
+    (u₀ v₀ : Point d → ℝ) (u v : ℝ → Point d → ℝ) (gu gv : ℝ → Point d → Point d)
+    (hsol : p.IsWeakSolution T u₀ v₀ u v gu gv)
+    (hu₀ : ∀ᵐ z ∂volume.restrict p.Ω, u₀ z ∈ Set.Icc (0 : ℝ) 1)
+    (hv₀ : ∀ᵐ z ∂volume.restrict p.Ω, 0 ≤ v₀ z)
+    (hv₀bdd : ∃ C : ℝ, ∀ᵐ z ∂volume.restrict p.Ω, v₀ z ≤ C)
+    (hstart : (p.totalVirus u₀, p.totalCells v₀) ∈ p.trapezoid) :
     ∃ vmax : ℝ, ∀ᵐ t ∂volume.restrict (Set.Ioo 0 T), ∀ᵐ z ∂volume.restrict p.Ω,
       v t z ≤ vmax
 
