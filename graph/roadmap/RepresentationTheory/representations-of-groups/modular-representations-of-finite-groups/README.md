@@ -1,6 +1,6 @@
 # Modular representations of finite groups
 
-For a finite group $G$ and a field $k$, the group algebra $k[G]$ is semisimple exactly when $|G|$ is nonzero in $k$. This includes characteristic zero. See [Semisimple representations](../semisimple-representations/README.md) for the semisimple case, and [Maschke's theorem](../../finite-group-representations/maschke-decomposition.md) for complex representations. The group sum below gives the obstruction in positive characteristic (Webb, Theorem 1.2.1, pp. 6–7; §2.1, p. 15; §6.6, Exercise 2(a–c), p. 97).
+For a finite group $G$ and a field $k$, the group algebra $k[G]$ is semisimple exactly when $|G|$ is nonzero in $k$. This includes characteristic zero. See [Semisimple representations](../semisimple-representations/README.md) for the semisimple case, and [Maschke's theorem](../../finite-group-representations/maschke-decomposition.md) for complex representations. The group sum below gives the obstruction in positive characteristic (Webb, Theorem 1.2.1, pp. 6–7, and §2.1, p. 15, for semisimplicity; the obstruction is posed in §6.6, Exercise 2(a–c), p. 97).
 
 - [Group algebra of a finite group](group-algebra-of-a-finite-group.md)
 - [Augmentation ideal of a group algebra](group-algebra-augmentation-ideal.md)
