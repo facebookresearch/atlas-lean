@@ -26159,6 +26159,7 @@
   "WantedExt/Biology/BeaconMembershipWanted": {"to": "Biology/statistical-genetics/association-tests", "title": "Convex bounding for two-locus epistasis screens"},
   "WantedExt/Biology/BergmanMinimalModelWanted": {"to": "Biology/physiology/endocrine-feedback", "title": "Bergman minimal glucose–insulin model"},
   "WantedExt/Biology/BestEffortTestingWanted": {"to": "Biology/epidemiology/behavior-and-control", "title": "Quarantine and hospitalization intervention models"},
+  "WantedExt/Biology/BetaBinomialAncestorDatingWanted": {"to": "Biology/cancer-genomics", "title": "Molecular timing of copy-number gains"},
   "Domains/Biology/Neuroscience/BinaryBTSPDefs": {"to": "Biology/mathematical-neuroscience", "title": "Behavioral time scale synaptic plasticity"},
   "WantedExt/Biology/BinomialGLMInteractionWanted": {"to": "Biology/cancer-genomics", "title": "Molecular timing of copy-number gains"},
   "WantedExt/Biology/Biochemistry/PCRObservabilityThresholdWanted": {"to": "Biology/bioinformatics/coverage-error-and-sampling-models-of-sequencing", "title": "Branching-process models of PCR amplification"},
