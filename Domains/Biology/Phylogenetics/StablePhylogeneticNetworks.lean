@@ -579,6 +579,77 @@ theorem Network.flat_phylogenetic {V X : Type*} [Finite V] [Nontrivial X]
   · intro _ z; exact nomatch z
   · rintro _ ⟨z⟩; exact nomatch z
 
+/-- No pair of distinct siblings in the semi-resolved MUL-tree roots isomorphic pendant trees.
+At each parent the child occurrences are counted, then mapped to their unordered subtree shapes:
+`Nodup` forbids two occurrences with the same shape, not merely two different child values.
+Sources: Huber et al. (2016), Proposition 1, https://doi.org/10.1007/s00285-016-0993-5. -/
+def ResolvedMUL.NoIsomorphicSiblings {X : Type*} (T : ResolvedMUL X) : Prop :=
+  ∀ s, T.tree.Below s → (s.children.map Shape.normalize).Nodup
+
+private theorem canonical_below {X : Type*} (T : ResolvedMUL X) {s} (hs : T.tree.Below s) :
+    s.normalize = s := by
+  have h : T.tree.normalize.Below s := T.canonical.symm ▸ hs
+  obtain ⟨a, _, rfl⟩ := ((Shape.rawTrees _).below_unfold_iff _ _).1 h
+  exact (Shape.rawTrees _).normalize_unfold a
+
+private theorem normalize_children_of_below {X : Type*} (T : ResolvedMUL X) {s}
+    (hs : T.tree.Below s) : s.children.map Shape.normalize = s.children := by
+  calc
+    _ = s.children.map (fun x => x) := Multiset.map_congr rfl fun _ h => canonical_below T (hs.tail h)
+    _ = _ := Multiset.map_id' _
+
+/-- For a binary MUL-tree over at least two taxa, the fold-up is a phylogenetic network exactly
+when no two distinct occurrences with a common parent root isomorphic pendant subtrees. The
+root and every internal vertex have two children. Every taxon occurs on a leaf; the same taxon
+may occur repeatedly in the tree. The conclusion includes all network conditions, in particular
+absence of parallel arcs and bijective labelling of the folded leaves.
+Sources: Huber, Moulton, Steel and Wu (2016), Proposition 1, https://doi.org/10.1007/s00285-016-0993-5. -/
+theorem fold_isPhylogenetic_iff_noIsomorphicSiblings {X : Type*} (T : BinaryMUL X) :
+    (fold T.toResolvedMUL).IsPhylogenetic ↔ T.NoIsomorphicSiblings := by
+  let R := T.toResolvedMUL
+  let F := fold R
+  let _ : Finite {s // R.tree.Below s} := R.tree.finite_below.to_subtype
+  let _ : Nontrivial X := R.twoTaxa
+  have val (p : {s // R.tree.Below s}) : (F.dag.next p).map Subtype.val = p.val.children :=
+    R.tree.subChildren_val p
+  have card (p) : (F.dag.next p).card = p.val.children.card := by
+    simpa only [Multiset.card_map] using congrArg Multiset.card (val p)
+  have zero (p) : F.dag.next p = 0 ↔ p.val.children = 0 := by rw [← val p, Multiset.map_eq_zero]
+  have nd (p) : (F.dag.next p).Nodup ↔ p.val.children.Nodup := by
+    rw [← val p, Multiset.nodup_map_iff_of_injective Subtype.val_injective]
+  have compressed : F.Compressed := fun _ => ⟨PEmpty.elim⟩
+  constructor
+  · intro hf s hs
+    rw [normalize_children_of_below R hs]
+    exact (nd ⟨s, hs⟩).1 (F.nodup_compressed hf compressed ⟨s, hs⟩)
+  · intro siblings
+    have path := R.tree.rooted_foldedBranching
+    refine Network.flat_phylogenetic R.tree.foldedBranching ⟨R.tree, .refl⟩ path.1 path.2
+      ((card _).symm ▸ R.rootFork) ?_ ?_ ?_ ?_
+    · intro p
+      rw [show (R.tree.foldedBranching.next p).card = p.val.children.card from card p]
+      by_cases e : p.val = R.tree
+      · rw [e]; exact (by omega : 2 ≤ R.tree.children.card → R.tree.children.card ≠ 1) R.rootFork
+      by_cases leaf : p.val.children = 0
+      · simp [leaf]
+      · rw [R.binaryBelow _ p.property e leaf]; decide
+    · intro p
+      exact (R.interior p.val p.property).trans (not_congr (zero p).symm)
+    · intro x
+      have leaf (p : {s // R.tree.Below s}) (h : p.val.rootLabel = some x) :
+          p.val = unorderedNode (some x) 0 := by
+        have empty : p.val.children = 0 := by
+          by_contra nonempty
+          exact (Option.some_ne_none x) (h.symm.trans ((R.interior _ p.property).2 nonempty))
+        calc
+          p.val = p.val.normalize := (canonical_below R p.property).symm
+          _ = _ := by rw [p.val.normalize_node, h, empty, Multiset.map_zero]
+      obtain ⟨s, hs, hx⟩ := R.covers x
+      exact ⟨⟨s, hs⟩, hx, fun p hp => Subtype.ext ((leaf p hp).trans (leaf ⟨s, hs⟩ hx).symm)⟩
+    · intro p
+      apply (nd p).2
+      simpa only [normalize_children_of_below R p.property] using siblings p.val p.property
+
 /-- The two-leaf tree is semi-resolved and stable, yet its distinct non-root vertices `1` and `2`
 are leaves of different labels with identical (empty) sets of children. Thus clause (iii) of
 Theorem 1 cannot include leaves, which §2 includes among tree vertices.
@@ -601,4 +672,92 @@ theorem twoLeafTree_requires_nonleaf : ∃ h : twoLeafTree.SemiResolved, twoLeaf
   exact ⟨h, (twoLeafTree.stable_characterization h).2.mpr ⟨hc, sep⟩, by decide, by decide,
     by decide, rfl, rfl, rfl, rfl, (twoLeafTree.sameChildren_compressed hc 1 2).2 (by decide)⟩
 
+namespace Network
+
+/-- A binary phylogenetic network is semi-resolved, has a root of out-degree two, and has two
+distinct parents at every reticulation (terminal or stacked). Counting parents counts incoming
+arcs because the underlying phylogenetic network has no parallel arcs.
+Sources: Huber et al. (2016), §2, https://doi.org/10.1007/s00285-016-0993-5. -/
+structure Binary {V X : Type*} (N : Network V X) : Prop extends N.SemiResolved where
+  /-- The root has exactly two outgoing arcs.
+Sources: Huber et al. (2016), §2, https://doi.org/10.1007/s00285-016-0993-5. -/
+  rootBinary : (N.dag.next N.root).card = 2
+  /-- Every reticulation has exactly two distinct parents in the expanded graph.
+Sources: Huber et al. (2016), §2, https://doi.org/10.1007/s00285-016-0993-5. -/
+  reticBinary : ∀ k, ∃ a b : N.Vertex, a ≠ b ∧ ∀ x, N.Adj x (.inr k) ↔ x = a ∨ x = b
+
+/-- Every reticulation has a tree-vertex sibling: some parent has arcs both to the reticulation
+and to a tree vertex. The two children are distinct by vertex type.
+Sources: Huber et al. (2016), §4, https://doi.org/10.1007/s00285-016-0993-5. -/
+def TreeSibling {V X : Type*} (N : Network V X) : Prop :=
+  ∀ k, ∃ (p : N.Vertex) (s : V), N.Adj p (.inr k) ∧ N.Adj p (.inl s)
+
+/-- Each non-leaf vertex, including each reticulation and the root, has at least one tree-vertex
+child in the expanded graph.
+Sources: Huber et al. (2016), §4, https://doi.org/10.1007/s00285-016-0993-5. -/
+def TreeChild {V X : Type*} (N : Network V X) : Prop :=
+  ∀ p q, N.Adj p q → ∃ t : V, N.Adj p (.inl t)
+
+private theorem direct_tree_child {V X : Type*} (N : Network V X) {u d : V}
+    (ha : N.Adj (.inl u) (.inl d)) : d ∈ N.dag.next u ∧ ¬N.HasTerminal d := by
+  classical
+  obtain ⟨t, i, hi⟩ := ha
+  cases e : N.entry u t i with
+  | some k => simp [portVertex, e] at hi
+  | none =>
+    by_cases ht : N.HasTerminal t
+    · simp [portVertex, e, ht] at hi
+    · have te : t = d := by simpa [portVertex, e, ht] using hi
+      subst d
+      exact ⟨Multiset.count_pos.mp (Nat.zero_lt_of_lt i.isLt), ht⟩
+
+/-- Every binary, compressed, tree-sibling phylogenetic network is stable. If two distinct
+non-leaf tree vertices had the same children, every shared child would be a reticulation. Its
+two parents would already be accounted for, so it could not have a tree-vertex sibling.
+Sources: Huber, Moulton, Steel and Wu (2016), Corollary 1,
+https://doi.org/10.1007/s00285-016-0993-5. -/
+theorem stable_of_binary_compressed_treeSibling {V X : Type*} (N : Network V X) (h : N.Binary)
+    (hc : N.Compressed) (sib : N.TreeSibling) : N.Stable h.toSemiResolved := by
+  apply (N.stable_characterization h.toSemiResolved).2.mpr
+  refine ⟨hc, ?_⟩
+  intro v w _ _ lv _ twins
+  by_contra ne
+  have same := (N.sameChildren_iff_adj v w).mp twins
+  have noTree (s : V) (av : N.Adj (.inl v) (.inl s)) : False := by
+    obtain ⟨hv, nt⟩ := N.direct_tree_child av
+    have hw := (N.direct_tree_child ((same _).mp av)).1
+    exact nt (Or.inr (Or.inl ⟨v, w, ne, hv, hw⟩))
+  obtain ⟨t, ht⟩ := Multiset.exists_mem_of_ne_zero ((h.interior v).mp lv)
+  classical
+  let i : Fin (multiplicity N.dag v t) := ⟨0, Multiset.count_pos.mpr ht⟩
+  have av : N.Adj (.inl v) (N.portVertex ⟨t, N.entry v t i⟩) := ⟨t, i, rfl⟩
+  cases eb : N.portVertex ⟨t, N.entry v t i⟩ with
+  | inl s => exact noTree s (eb ▸ av)
+  | inr k =>
+    have vk : N.Adj (.inl v) (.inr k) := eb ▸ av
+    have wk := (same _).mp vk
+    obtain ⟨p, s, pk, ps⟩ := sib k
+    obtain ⟨a, b, _, parents⟩ := h.reticBinary k
+    have pv := (parents _).mp vk
+    have pw := (parents _).mp wk
+    have pp := (parents _).mp pk
+    have different : (Sum.inl v : N.Vertex) ≠ .inl w := fun he => ne (Sum.inl.inj he)
+    have ep : p = .inl v ∨ p = .inl w := by grind
+    rcases ep with rfl | rfl
+    · exact noTree s ps
+    · exact noTree s ((same _).mpr ps)
+
+/-- In particular every binary compressed tree-child phylogenetic network is stable. At any
+parent of a reticulation the tree-child hypothesis supplies a different, tree-type child.
+Sources: Huber et al. (2016), §4, Corollary 1, https://doi.org/10.1007/s00285-016-0993-5. -/
+theorem stable_of_binary_compressed_treeChild {V X : Type*} (N : Network V X) (h : N.Binary)
+    (hc : N.Compressed) (child : N.TreeChild) : N.Stable h.toSemiResolved := by
+  apply N.stable_of_binary_compressed_treeSibling h hc
+  intro k
+  obtain ⟨p, _, _, parents⟩ := h.reticBinary k
+  have pk := (parents p).mpr (Or.inl rfl)
+  obtain ⟨t, pt⟩ := child p (.inr k) pk
+  exact ⟨p, t, pk, pt⟩
+
+end Network
 end StablePhylogenetics

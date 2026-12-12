@@ -352,6 +352,7 @@ theorem Shape.rooted_foldedBranching {L : Type*} (r : Shape L) :
   · rintro ⟨s, hs⟩ hp
     have lt := Shape.sizeOf_lt_of_mem_children ((mem _ _).1 hp)
     have le : sizeOf s ≤ sizeOf r := by
+      clear hp lt
       induction hs with
       | refl => exact le_rfl
       | tail _ h ih => exact le_trans (Shape.sizeOf_lt_of_mem_children h).le ih
