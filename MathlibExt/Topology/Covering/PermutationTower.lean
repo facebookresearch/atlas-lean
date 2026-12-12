@@ -92,9 +92,9 @@ private lemma time_unique {t u v : ℝ} {k : ℤ} (hu : u ∈ Ioo (t - 1 / 4) (t
 
 /-- **The lower map of the permutation tower is an integer quotient covering.**
 
-The orbit projection from real time times the circle product is a quotient covering for the
-integer action. Each fiber is an integer orbit of an actual lift, without a finiteness assumption
-on the permutation or its orbits.
+Give $P=(\mathbb R/\mathbb Z)^I$ the product topology. On $\mathbb R\times P$, let $k\in\mathbb Z$
+act by $k\cdot(t,x)=(t+k,x\circ s^k)$. The orbit projection is a quotient covering for this
+action, with no finiteness assumption on the permutation $s$ or its orbits.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author’s online edition, §1.3, Exercise 6, printed p. 79, poses a shrinking-wedge example.
@@ -351,9 +351,10 @@ public theorem escaping_lift (h : (Ω).Infinite) {U : Set (Base s)} (hU : IsOpen
 
 /-- **A permutation tower is a covering exactly when the doubled coordinate has finite orbit.**
 
-For the upper map doubling coordinate $j$ and the lower integer projection for permutation $s$,
-the composite is an ordinary covering precisely when the set of $s^k(j)$ for integral $k$ is
-finite. Neither finiteness of the entire index set nor finite order of $s$ is required.
+Give $P=(\mathbb R/\mathbb Z)^I$ the product topology. On $\mathbb R\times P$, let $q$ be the
+orbit projection for the integer action $k\cdot(t,x)=(t+k,x\circ s^k)$. Let $p_j$ preserve time
+and double only coordinate $j$. Then $q\circ p_j$ is a covering if and only if the orbit
+$\{s^k(j):k\in\mathbb Z\}$ is finite. Neither $I$ nor the order of $s$ has to be finite.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author’s online edition, §1.3, Exercise 6, printed p. 79, poses a shrinking-wedge example.
