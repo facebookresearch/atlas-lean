@@ -44,8 +44,9 @@ def triangleConflict (A : Finset X) (p : X) : Prop :=
     (o.1 - p.val.1) ^ 2 + (o.2 - p.val.2) ^ 2 < r ^ 2
 
 /-- The ground-only triangle example as a configuration space. The defining set is the triangle
-itself, and the killing set consists of ground points strictly inside its circumcircle. Points
-on the circle are not killers. The cap is one, since the defining set determines the label.
+an unordered triple. The killing set consists of ground points strictly inside a circle through
+its vertices (the circumcircle when the vertices are noncollinear). Points on the
+circumcircle are not killers. The cap is one, since the defining set determines the label.
 The construction has meaning even if the ground set is not in general position.
 
 Source: ETH Zürich, [*Computational Geometry*, autumn 2013, Chapter 8](https://ti.inf.ethz.ch/ew/courses/CG13/lecture/Chapter%208.pdf),
@@ -88,9 +89,9 @@ theorem triangleConfigurationSpace_dimension (X : Finset (ℝ × ℝ)) (hX : 3 �
     change A.card ≤ _ at h
     rwa [hc ⟨A, hA⟩] at h
 
-/-- The active triangles are exactly the triples of sample points with an open circumdisk
-containing no sample point. This is the empty-circle criterion, not an existence claim for a
-planar triangulation.
+/-- A triangle is active exactly when its three vertices are in the sample and no sample point
+lies strictly inside any circle through the three vertices. For noncollinear triples this is the
+empty-circle criterion for the unique circumdisk, not an existence claim for a triangulation.
 
 Source: ETH Zürich, [*Computational Geometry*, autumn 2013, Chapter 8](https://ti.inf.ethz.ch/ew/courses/CG13/lecture/Chapter%208.pdf),
 Lemma 8.1 and Definition 8.2, pp. 78–79.
