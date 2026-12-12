@@ -6,6 +6,14 @@ $$f(\hat z,y)=0\iff y=g(\hat z).$$
 
 For $d=1$ the space $\mathbb C^0$ is a point, and the statement says that $w_d$ is the only zero of $f$ in $B$.
 
+## Depends on
+
+None.
+
+## Proof depends on
+
+None.
+
 ## Remarks
 
 - The source's statement does not write the hypothesis $f(w)=0$, which its conclusion $g(\hat w)=w_d$ requires; it is stated here.
