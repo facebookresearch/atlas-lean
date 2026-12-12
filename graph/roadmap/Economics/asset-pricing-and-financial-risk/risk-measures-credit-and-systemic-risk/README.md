@@ -9,4 +9,5 @@ The mathematical theory of quantifying financial risk, and of credit and systemi
 - [Risk sharing and aggregation](risk-sharing-and-aggregation/README.md)
 - [Credit risk models](credit-risk-models/README.md)
 - [Financial networks](financial-networks/README.md)
+- [Financial Intermediation and Contracts](financial-intermediation-and-contracts/README.md)
 - [Bibliography of risk measures, credit and systemic risk, 2001–2026](bibliography-2001-2026-risk-credit.md)
