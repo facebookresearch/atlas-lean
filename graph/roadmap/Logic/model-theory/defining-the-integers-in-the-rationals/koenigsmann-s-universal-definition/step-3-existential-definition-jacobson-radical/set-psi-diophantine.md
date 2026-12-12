@@ -25,4 +25,4 @@ $p \in 2 \cdot (\mathbb{Q}^\times)^2 \cdot (1 + J(R^{[3]}_q))$.
 
 ## Sources
 
-- J. Koenigsmann, "Defining $\mathbb{Z}$ in $\mathbb{Q}$", Ann. of Math. 183 (2016), 73–93, read in arXiv:1011.3424v2, Corollary 15(c), p. 14: "(c) $\Psi$ is diophantine in $\mathbb{Q}$", and its proof, p. 14: "(c) follows directly from (a) and (b)." The numbering of Corollary 15 was not compared with the journal's.
+- J. Koenigsmann, "Defining $\mathbb{Z}$ in $\mathbb{Q}$", Ann. of Math. 183 (2016), 73–93, read in arXiv:1011.3424v2: Corollary 15(c), p. 14, states that $\Psi$ is a diophantine subset of $\mathbb{Q}^2$, and the proof on the same page obtains this at once from parts (a) and (b) of the corollary. The numbering of Corollary 15 was not compared with the journal's.

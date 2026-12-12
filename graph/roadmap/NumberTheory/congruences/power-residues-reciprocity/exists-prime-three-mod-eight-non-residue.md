@@ -15,4 +15,4 @@ $\left(\frac{q}{p}\right)$ is $-1$.
 
 ## Sources
 
-- J. Koenigsmann, "Defining $\mathbb{Z}$ in $\mathbb{Q}$", Ann. of Math. 183 (2016), 73–93, read in arXiv:1011.3424v2, proof of Corollary 11, p. 11: "note that for $p \equiv 1 \bmod 8$ one always finds a prime $q \equiv 3 \bmod 8$ such that $q$ is congruent to a non-square mod $p$." The numbering of Corollary 11 was not compared with the journal's.
+- J. Koenigsmann, "Defining $\mathbb{Z}$ in $\mathbb{Q}$", Ann. of Math. 183 (2016), 73–93, read in arXiv:1011.3424v2: the proof of Corollary 11, p. 11, remarks that for every prime $p \equiv 1 \pmod 8$ there is a prime $q \equiv 3 \pmod 8$ that is a quadratic non-residue modulo $p$. The numbering of Corollary 11 was not compared with the journal's.

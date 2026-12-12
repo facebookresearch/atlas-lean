@@ -19,4 +19,4 @@ the subring $\bigcap_{\ell \in \Delta_{-1,-q} \cap \Delta_{2,-q}} \mathbb{Z}_{(\
 
 ## Sources
 
-- J. Koenigsmann, "Defining $\mathbb{Z}$ in $\mathbb{Q}$", Ann. of Math. 183 (2016), 73–93, read in arXiv:1011.3424v2, Corollary 15, p. 13: "$\Psi := \{(p, q) \in \Phi_1 \times \Phi_3 \mid p \in 2 \cdot (\mathbb{Q}^\times)^2 \cdot (1 + J(R^{[3]}_q))\}$." The numbering of Corollary 15 was not compared with the journal's.
+- J. Koenigsmann, "Defining $\mathbb{Z}$ in $\mathbb{Q}$", Ann. of Math. 183 (2016), 73–93, read in arXiv:1011.3424v2: Corollary 15, p. 13, defines $\Psi$ as the set of pairs $(p, q) \in \Phi_1 \times \Phi_3$ for which $p$ lies in $2 \cdot (\mathbb{Q}^\times)^2 \cdot (1 + J(R^{[3]}_q))$. The numbering of Corollary 15 was not compared with the journal's.

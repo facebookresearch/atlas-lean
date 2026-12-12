@@ -16,4 +16,4 @@ $\mathbb{P}(p) \subseteq \mathbb{P}^{[1]}$.
 
 ## Sources
 
-- J. Koenigsmann, "Defining $\mathbb{Z}$ in $\mathbb{Q}$", Ann. of Math. 183 (2016), 73–93, read in arXiv:1011.3424v2, Corollary 15, p. 13: "Define for $k = 1, 3, 5$ and $7$, $\Phi_k := \{p \in \mathbb{Q}^{>0} \mid p \equiv k\ (\mathrm{mod}\ 8\mathbb{Z}_{(2)}) \text{ and } \mathbb{P}(p) \subseteq \mathbb{P}^{[1]} \cup \mathbb{P}^{[k]}\}$", with $\mathbb{P}^{[k]}$ and $\mathbb{P}(p)$ as in Definition 9, p. 9. The numbering of Corollary 15 was not compared with the journal's.
+- J. Koenigsmann, "Defining $\mathbb{Z}$ in $\mathbb{Q}$", Ann. of Math. 183 (2016), 73–93, read in arXiv:1011.3424v2: Corollary 15, p. 13, defines, for each $k \in \{1, 3, 5, 7\}$, $\Phi_k$ as the set of positive rationals $p$ with $p \equiv k \pmod{8\mathbb{Z}_{(2)}}$ and $\mathbb{P}(p) \subseteq \mathbb{P}^{[1]} \cup \mathbb{P}^{[k]}$, where $\mathbb{P}^{[k]}$ and $\mathbb{P}(p)$ are as in Definition 9, p. 9. The numbering of Corollary 15 was not compared with the journal's.
