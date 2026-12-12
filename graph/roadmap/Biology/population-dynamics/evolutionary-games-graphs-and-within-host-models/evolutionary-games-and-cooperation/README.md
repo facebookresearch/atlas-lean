@@ -64,7 +64,6 @@ Evolutionary game theory of cooperation: direct and indirect reciprocity, memory
 - [Average state of a player in the crosstalk model](average-state.md)
 - [Crosstalk recursion for the states of concurrent repeated games](crosstalk-step.md)
 - [Linear system of the crosstalk model](solves-crosstalk-system.md)
-- [Steady states of the crosstalk recursion are the solutions of a linear system](crosstalk-stationary-cooperation.md)
 - [Carrying capacities of a density game](carrying-capacity.md)
 - [Density game](field.md)
 - [Event-based focal-game model with background events and density-dependent recruitment](model.md)
