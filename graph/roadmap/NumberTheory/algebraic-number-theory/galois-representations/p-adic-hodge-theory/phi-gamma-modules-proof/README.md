@@ -7,7 +7,6 @@ The steps of item 1 of [(φ, Γ)-modules and p-adic differential equations](../p
 - [Galois conjugates of uniformizers along the cyclotomic tower](conjugates-of-uniformizers-along-the-cyclotomic-tower.md)
 - [No separable extension inside the completed perfect closure](no-separable-extension-in-the-completed-perfect-closure.md)
 - [The Fontaine–Wintenberger theorem for the cyclotomic tower](fontaine-wintenberger-theorem.md)
-- [Steps of the Fontaine–Wintenberger theorem](fontaine-wintenberger-theorem-proof/README.md), the steps of the previous page
 - [Unramified lifts of finite separable extensions of k((π))](unramified-lifts-of-separable-extensions-of-e0.md)
 - [The field ℰ_K and its Galois group H_K](the-field-e-k-of-the-cyclotomic-tower.md)
 - [Étale (φ, Γ)-modules](etale-phi-gamma-modules.md)
