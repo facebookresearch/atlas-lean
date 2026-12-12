@@ -18,10 +18,6 @@ None.
 
 None.
 
-## Remarks
-
-The source states this result without proof: "The following result is standard and can be found in textbooks on automata theory (e.g. [32])." (Section 4.1, before Proposition 4.2), where [32] is J. E. Hopcroft and J. D. Ullman, *Introduction to Automata Theory, Languages and Computation*, Addison-Wesley, 1979.
-
 ## Sources
 
-- T. Chen, M. Hague, A. W. Lin, P. Rümmer and Z. Wu, "Decision procedures for path feasibility of string-manipulating programs with complex operations", Proceedings of the ACM on Programming Languages 3 (POPL), Article 49, 2019, doi:[10.1145/3290362](https://doi.org/10.1145/3290362); full version arXiv:1811.03167v1, <https://arxiv.org/abs/1811.03167v1>: Definition 2.2 (finite automata and their size), Definition 4.1 with the definition of runs after it, and Proposition 4.2.
+- T. Chen, M. Hague, A. W. Lin, P. Rümmer and Z. Wu, "Decision procedures for path feasibility of string-manipulating programs with complex operations", Proceedings of the ACM on Programming Languages 3 (POPL), Article 49, 2019, doi:[10.1145/3290362](https://doi.org/10.1145/3290362); full version arXiv:1811.03167v1, <https://arxiv.org/abs/1811.03167v1>: Definition 2.2 (finite automata and their size), Definition 4.1 with the definition of runs after it, and Proposition 4.2, which the source states without proof as a standard textbook result, citing J. E. Hopcroft and J. D. Ullman, *Introduction to Automata Theory, Languages and Computation*, Addison-Wesley, 1979; it settles the statement, not its proof.
