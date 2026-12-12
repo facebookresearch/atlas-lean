@@ -87,8 +87,7 @@ theorem objective_le_iff (ht : Ω t t ≠ 0) (hV : (residualCov Ω Σ t).PosDef)
     Q b ≤ Q (estimator Ω Σ t y) ↔ b = estimator Ω Σ t y := by
   dsimp only
   have hgap := objective_gap hV (loading_ne_zero ht) y b
-  have hp := hV.inv.dotProduct_mulVec_pos (loading_ne_zero ht)
-  change 0 < loading Ω t ⬝ᵥ (residualCov Ω Σ t)⁻¹ *ᵥ loading Ω t at hp
+  have hp := information_pos hV (loading_ne_zero ht)
   constructor
   · intro h
     by_contra hn
@@ -145,7 +144,7 @@ theorem estimator_diagonal (p s y : ι → ℝ) (t : ι) (ht : p t ≠ 0)
       simp [d]
     · by_cases hit : i = t <;> simp [residualCov, diagonal_apply, hij, hit, Ne.symm hij, *] <;>
         grind
-  have hpos := hV.inv.dotProduct_mulVec_pos (loading_ne_zero (by simpa using ht :
+  have hpos := information_pos hV (loading_ne_zero (by simpa using ht :
     diagonal p t t ≠ 0))
   rw [estimator, weights_dot hV, ha, hd, inv_diagonal]
   rw [ha, hd, inv_diagonal] at hpos
@@ -169,10 +168,10 @@ Sources: Turley et al., Nature Genetics 50 (2018), doi:10.1038/s41588-017-0009-4
 “Theory”, random effects and estimation error. -/
 structure CovarianceModel (μ : Measure S) (Ω Σ : Matrix ι ι ℝ) (β ε : ι → S → ℝ) : Prop where
   /-- Each true effect is square integrable under `μ`.
-Sources: Turley et al., doi:10.1038/s41588-017-0009-4, Online Methods, “Theory”, genetic covariance. -/
+Sources: Turley et al., doi:10.1038/s41588-017-0009-4, Online Methods, “Theory”. -/
   effectL2 : ∀ i, MemLp (β i) 2 μ
   /-- Each estimation error is square integrable under `μ`.
-Sources: Turley et al., doi:10.1038/s41588-017-0009-4, Online Methods, “Theory”, error covariance. -/
+Sources: Turley et al., doi:10.1038/s41588-017-0009-4, Online Methods, “Theory”. -/
   errorL2 : ∀ i, MemLp (ε i) 2 μ
   /-- `Ωᵢⱼ` is the covariance of the true effects on traits `i` and `j` under `μ`.
 Sources: Turley et al., doi:10.1038/s41588-017-0009-4, Online Methods, “Theory”. -/
@@ -242,7 +241,7 @@ noncomputable def linearError (t : ι) (c : ι → ℝ) (β ε : ι → S → �
 all with mean zero, the error of any fixed linear weights `c` for any target `t` has mean zero.
 This is marginal unbiasedness, not unbiasedness at each realized vector of effects.
 Sources: Turley et al., Nature Genetics 50 (2018), doi:10.1038/s41588-017-0009-4, Online Methods,
-“MTAG’s Genome-Wide Mean Squared Error”; the same linearity argument is used for arbitrary weights. -/
+“MTAG’s Genome-Wide Mean Squared Error”; linearity is used here for arbitrary weights. -/
 theorem mean_error_zero (t : ι) (c : ι → ℝ) (hβ : ∀ i, Integrable (β i) μ)
     (hε : ∀ i, Integrable (ε i) μ) (mβ : ∀ i, ∫ s, β i s ∂μ = 0)
     (mε : ∀ i, ∫ s, ε i s ∂μ = 0) : ∫ s, linearError t c β ε s ∂μ = 0 := by

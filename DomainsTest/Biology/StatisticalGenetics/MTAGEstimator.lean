@@ -35,6 +35,6 @@ example : (loading genetic 0 ⬝ᵥ (residualCov genetic noise 0)⁻¹ *ᵥ load
   rw [residual_eq_one]
   norm_num [loading, genetic, noise, dotProduct, Fin.sum_univ_two]
 
--- In estimating Ω the error covariance is subtracted separately for each SNP, including off-diagonal.
+-- Subtract the SNP-specific error covariance, also for off-diagonal entries.
 example : geneticCovEstimate ![![1, 2], ![3, 4]] ![!![1, 1; 1, 1], !![2, 3; 3, 5]] 0 1 = 5 := by
   norm_num [geneticCovEstimate, Fin.sum_univ_two]

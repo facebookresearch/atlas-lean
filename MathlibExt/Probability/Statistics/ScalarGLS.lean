@@ -36,6 +36,7 @@ noncomputable def weights (V : Matrix ι ι ℝ) (a : ι → ℝ) : ι → ℝ :
 
 variable {V : Matrix ι ι ℝ} {a : ι → ℝ}
 
+omit [DecidableEq ι] in
 private theorem swap {W : Matrix ι ι ℝ} (hW : W.PosDef) (x y : ι → ℝ) :
     x ⬝ᵥ W *ᵥ y = y ⬝ᵥ W *ᵥ x := by
   have ht : Wᵀ = W := by
@@ -51,12 +52,19 @@ theorem weights_dot (hV : V.PosDef) (a y : ι → ℝ) :
   rw [weights, smul_dotProduct, smul_eq_mul, dotProduct_comm (V⁻¹ *ᵥ a), swap hV.inv y a,
     div_eq_inv_mul]
 
+/-- For a finite nonzero real design column `a` and positive definite covariance `V`, the
+scalar information `aᵀ V⁻¹ a` is positive.
+Sources: Turley et al., doi:10.1038/s41588-017-0009-4, Online Methods, “Theory”;
+positivity of the denominator in (2) is derived here. -/
+theorem information_pos (hV : V.PosDef) (ha : a ≠ 0) : 0 < a ⬝ᵥ V⁻¹ *ᵥ a := by
+  simpa only [star_trivial] using hV.inv.dotProduct_mulVec_pos ha
+
 /-- For a nonzero design `a` and positive definite real `V` on a finite set, the normalized
 weights have unit response to the design: `wᵀ a = 1`.
 Sources: Turley et al., Nature Genetics 50 (2018), doi:10.1038/s41588-017-0009-4, Online Methods,
 “Theory”; derived here from the coefficient in the solution of (2). -/
 theorem weights_dot_design (hV : V.PosDef) (ha : a ≠ 0) : weights V a ⬝ᵥ a = 1 := by
-  rw [weights_dot hV, div_self (hV.inv.dotProduct_mulVec_pos ha).ne']
+  rw [weights_dot hV, div_self (information_pos hV ha).ne']
 
 /-- For positive definite real `V` and any finite design column `a`, fitting observations `y`
 with the GLS matrix for the one-column design gives the normalized precision-weighted sum.
@@ -77,7 +85,7 @@ theorem glsMatrix_singleColumn (hV : V.PosDef) (a y : ι → ℝ) :
 `cᵀ a = 1`, the excess of `cᵀ V c` over `(aᵀ V⁻¹ a)⁻¹` is exactly `(c-w)ᵀ V (c-w)`, where
 `w = V⁻¹ a / (aᵀ V⁻¹ a)`. In particular the excess vanishes only at `w`.
 Sources: Turley et al., Nature Genetics 50 (2018), doi:10.1038/s41588-017-0009-4, Online Methods,
-“Theory”, sampling variance; the excess identity for arbitrary calibrated weights is derived here. -/
+“Theory”, sampling variance; the excess identity for calibrated weights is derived here. -/
 theorem variance_gap (hV : V.PosDef) (ha : a ≠ 0) {c : ι → ℝ} (hc : c ⬝ᵥ a = 1) :
     c ⬝ᵥ V *ᵥ c - (a ⬝ᵥ V⁻¹ *ᵥ a)⁻¹ =
       (c - weights V a) ⬝ᵥ V *ᵥ (c - weights V a) := by
@@ -100,6 +108,6 @@ theorem objective_gap (hV : V.PosDef) (ha : a ≠ 0) (y : ι → ℝ) (b : ℝ) 
   dsimp only
   simp only [mulVec_sub, mulVec_smul, sub_dotProduct, dotProduct_sub, dotProduct_smul,
     smul_dotProduct, smul_eq_mul, swap hV.inv y a, weights_dot hV]
-  field_simp [(hV.inv.dotProduct_mulVec_pos ha).ne'] <;> ring
+  field_simp [(information_pos hV ha).ne'] <;> ring
 
 end MathlibExt.Probability.Statistics.ScalarGLS
