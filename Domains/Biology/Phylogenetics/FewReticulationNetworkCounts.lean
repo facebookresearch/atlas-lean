@@ -11,7 +11,7 @@ module
 public import MathlibExt.Combinatorics.Digraph.FiniteDAG
 public import MathlibExt.GroupTheory.InducedPermutations
 public import Mathlib.Data.Rat.Defs
-import Mathlib.Data.Fin.VecNotation
+public import Mathlib.Data.Fin.VecNotation
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.IntervalCases
 
