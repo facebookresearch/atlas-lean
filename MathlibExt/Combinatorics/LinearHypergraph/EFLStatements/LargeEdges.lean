@@ -53,6 +53,7 @@ of $H$, no edge in two pairs), then $H$ has a proper edge colouring with $n$ col
 every colour is assigned to at most two edges. Here $e(H) - n$ is truncated at $0$. -/
 def Obs52Statement : Prop :=
   ∀ (V : Type) [Fintype V] [DecidableEq V] (H : Finset (Finset V)), IsLinear H →
+    0 < Fintype.card V →
   ∀ P : Finset (Finset V × Finset V),
     (∀ p ∈ P, p.1 ∈ H ∧ p.2 ∈ H ∧ p.1 ≠ p.2 ∧ Disjoint p.1 p.2) →
     (P.image Prod.fst ∪ P.image Prod.snd).card = 2 * P.card →
@@ -67,6 +68,7 @@ $i$, then $H$ has a proper edge colouring with $n$ colours in which every colour
 at most two edges. -/
 def Prop53Statement : Prop :=
   ∀ (V : Type) [Fintype V] [DecidableEq V] (H : Finset (Finset V)), IsLinear H →
+    0 < Fintype.card V →
   ∀ a b : Fin (H.card - Fintype.card V) → Finset V,
     Function.Injective (Sum.elim a b) → (∀ x, Sum.elim a b x ∈ H) →
     (∀ x y, x ≠ y → (Sum.elim a b x ∩ Sum.elim a b y).Nonempty) →
@@ -80,6 +82,7 @@ of $A$ is useful, then $H$ has a proper edge colouring with $n$ colours in which
 is assigned to at most two edges. -/
 def Prop54Statement : Prop :=
   ∀ (V : Type) [Fintype V] [DecidableEq V] (H : Finset (Finset V)), IsLinear H →
+    0 < Fintype.card V →
   ∀ A B : Finset (Finset V), A ∪ B = H → Disjoint A B →
     (A.card : ℝ) + B.card - Fintype.card V ≤ A.card / 4 →
     (∀ e ∈ A, ∀ f ∈ A, e ≠ f → (e ∩ f).Nonempty → IsUsefulPair H e f) →

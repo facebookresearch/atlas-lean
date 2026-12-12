@@ -51,7 +51,7 @@ $\varphi(uv) \notin C_u \cup C_v$ for every edge $uv$. -/
 def Lemma92Statement : Prop :=
   ∀ δ ∈ Set.Ioo (0 : ℝ) 1, ∀ (V : Type) [Fintype V] [DecidableEq V] (G : Finset (Finset V)),
     (∀ e ∈ G, e.card = 2) →
-  ∀ (κ : Type) [DecidableEq κ] (C : Finset κ), 7 * δ * Fintype.card V ≤ (C.card : ℝ) →
+  ∀ (κ : Type) [DecidableEq κ] [Nonempty κ] (C : Finset κ), 7 * δ * Fintype.card V ≤ (C.card : ℝ) →
   ∀ Cw : V → Finset κ, (∀ w, Cw w ⊆ C) → (∀ w, degree G w + (Cw w).card ≤ C.card) →
     (∃ U : Finset V, (U.card : ℝ) ≤ δ * Fintype.card V ∧ ∀ e ∈ G, (e ∩ U).Nonempty) →
     (∀ w, ((Cw w).card : ℝ) ≤ δ * Fintype.card V) →
