@@ -106,6 +106,7 @@ theorem isLeast_distance_to_dataVariety (σ : Fin m → Ioi (0 : ℝ)) (b : Fin 
     simp [Function.comp_def]
   · rintro _ ⟨w, hw, rfl⟩
     change w ∘ Sum.inr = b at hw
+    dsimp only
     rw [hw]
     exact le_add_of_nonneg_left (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
 
@@ -169,7 +170,8 @@ theorem squaredDistance_zero_of_inter (M : SteadyStateModel k n m r) (σ : Fin m
   obtain ⟨z, hz, hb⟩ := h
   change z ∘ Sum.inr = b at hb
   subst b
-  rw [squaredDistance, Metric.infDist_zero_of_mem ⟨z, hz, rfl⟩, zero_pow (by decide : 2 ≠ 0)]
+  have hmem := mem_image_of_mem (fun w : Point k n m ↦ scaled σ (w ∘ Sum.inr)) hz
+  rw [squaredDistance, Metric.infDist_zero_of_mem hmem, zero_pow (by decide : 2 ≠ 0)]
 
 /-- With fixed observations `b` and known positive standard deviations `σᵢ`, a feasible candidate
 maximizes the product of independent normal densities exactly when it minimizes the squared
@@ -216,7 +218,8 @@ theorem measure_squaredDistance_gt_le (M : SteadyStateModel k n m r) (σ : Fin m
   have : Nonempty (Fin m) := Fin.pos_iff_nonempty.mp hm
   have hsq : HasLaw (fun e : Fin m → ℝ ↦ ∑ i, e i ^ 2) (chiSquareMeasure m)
       (Measure.pi fun _ ↦ gaussianReal 0 1) := by
-    refine ⟨(Finset.measurable_sum _ fun i _ ↦ (measurable_pi_apply i).pow_const 2).aemeasurable, ?_⟩
+    refine ⟨(Finset.measurable_sum _ fun i _ ↦
+      (measurable_pi_apply i).pow_const 2).aemeasurable, ?_⟩
     simpa using pi_gaussianReal_map_sum_sq (s := (Finset.univ : Finset (Fin m)))
       Finset.univ_nonempty
   change P _ ≤ (chiSquareMeasure m) {x | t < x}
@@ -279,7 +282,6 @@ theorem critical_equations (M : SteadyStateModel k n m r) (b : Fin m → ℝ) {z
       {w | ∀ j, eval w (q j) = eval z (q j)} z := by
     left
     simp only [hq]
-    change IsMinFilter _ (𝓝[_] z) z
     rw [← nhdsWithin_eq_iff_eventuallyEqSet.mpr hcut]
     exact hmin
   obtain ⟨μ, t, hne, heq⟩ := hloc.exists_multipliers_of_hasStrictFDerivAt
@@ -294,8 +296,8 @@ theorem critical_equations (M : SteadyStateModel k n m r) (b : Fin m → ℝ) {z
     simp [D, (hasFDerivAt_eval (q j) z).fderiv]
   have h := congrArg (fun F : Point k n m →L[ℝ] ℝ ↦ F v) heq
   change (∑ j, μ j • D j) v + t * G v = 0 at h
-  simp only [add_zero, ContinuousLinearMap.sum_apply, ContinuousLinearMap.smul_apply,
-    smul_eq_mul, hD, G, L, ContinuousLinearMap.proj_apply, mul_assoc, ← Finset.mul_sum] at h
+  simp only [sum_apply, smul_apply, smul_eq_mul, hD, G, L, ContinuousLinearMap.proj_apply,
+    mul_assoc, ← Finset.mul_sum] at h
   simp only [mul_assoc, ← Finset.mul_sum]
   field_simp [ht]
   linarith

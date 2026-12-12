@@ -62,6 +62,33 @@ example : ∃ M : SteadyStateModel 1 1 1 1,
   · rw [M.squaredDistance_zero_of_inter noiseScale ⟨_, hfree 0, rfl⟩,
       (constantModel 2).squaredDistance_zero_of_inter noiseScale ⟨_, hfixed, rfl⟩]
 
+-- The real cusp x² = s³ forces s ≥ 0. With output y = s and measurement −1,
+-- the feasible origin minimizes the squared residual, but there are no multipliers there.
+private def cuspEq : MvPolynomial (Fin 3) ℝ := X 0 ^ 2 - X 1 ^ 3
+
+private def outputEq : MvPolynomial (Fin 3) ℝ := X 2 - X 1
+
+example : IsMinOn (fun w : Fin 3 → ℝ ↦ (w 2 + 1) ^ 2)
+    {w | eval w cuspEq = 0 ∧ eval w outputEq = 0} 0 := by
+  apply isMinOn_iff.mpr
+  intro w hw
+  obtain ⟨hc, hy⟩ := hw
+  simp [cuspEq, outputEq] at hc hy
+  have hs : 0 ≤ w 1 := by
+    by_contra! hn
+    nlinarith [sq_nonneg (w 0), mul_neg_of_neg_of_pos hn (sq_pos_of_ne_zero hn.ne)]
+  change ((0 : ℝ) + 1) ^ 2 ≤ (w 2 + 1) ^ 2
+  nlinarith [sq_nonneg (w 2)]
+
+example : ¬ ∃ u v : ℝ, ∀ j : Fin 3,
+    u * eval (0 : Fin 3 → ℝ) (pderiv j cuspEq) + v * eval 0 (pderiv j outputEq) +
+      (if j = 2 then 1 else 0) = 0 := by
+  rintro ⟨u, v, h⟩
+  have h₁ := h 1
+  have h₂ := h 2
+  norm_num [cuspEq, outputEq, pderiv_pow, pderiv_X, Pi.single_apply] at h₁ h₂
+  linarith
+
 end
 
 end ModelDataVarietyDistanceTest
