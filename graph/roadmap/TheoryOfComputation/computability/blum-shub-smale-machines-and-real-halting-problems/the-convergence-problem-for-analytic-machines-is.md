@@ -27,7 +27,7 @@ shown earlier by diagonalization.
 
 ## Proof depends on
 
-- [The boundedness problem for analytic machines is not decidable relative to the real halting problem](the-boundedness-problem-for-analytic-machines-is.md)
+- [Boundedness has the BSS many-one degree of iterated real halting](boundedness-degree-of-iterated-real-halting.md)
 
 ## Expansion
 
