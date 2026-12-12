@@ -57,26 +57,36 @@ noncomputable def explicitProcess (gamma y0 : ℝ) (B : ℝ≥0 → Ω → ℝ) 
     (1 + y0 * ∫ s in (0 : ℝ)..(t : ℝ),
       Real.exp ((1 - gamma ^ 2 / 2) * s + gamma * B (Real.toNNReal s) ω))
 
-/-- **The martingale problem** for the rescaled equation on `(0, ∞)`: the process is positive,
-and for every twice continuously differentiable test function of compact support in `(0, ∞)`
-the compensated process `f(Y_t) − ∫₀^t L f(Y_s) ds` is a martingale.
+/-- **The martingale problem** for the rescaled equation on `(0, ∞)`: the process is positive
+with continuous paths and adapted, and for every twice continuously differentiable test
+function of compact support in `(0, ∞)` the compensated process `f(Y_t) − ∫₀^t L f(Y_s) ds`
+is a martingale.
 
 Compact support in `(0, ∞)` keeps the problem well posed although the diffusion coefficient
 grows quadratically, as in the other martingale-problem statements of this repository.
+Continuity of the paths is part of the problem, as in the repository's `IsDiffusion`: the
+localisation by the exit times of `[1/n, n]` behind the uniqueness statement needs it.
 
 Source: A. Tesfay, D. Tesfay, J. Brannan and J. Duan, *Stoch. Dyn.* 21 (2021), 2150044,
 Section 3.2 (arXiv:2008.01692v1). -/
 def IsMartingaleSolution (gamma : ℝ) (prob : Measure Ω) (ℱ : Filtration ℝ≥0 mΩ)
     (Y : ℝ≥0 → Ω → ℝ) : Prop :=
-  (∀ t ω, 0 < Y t ω) ∧ Adapted ℱ Y ∧
+  (∀ t ω, 0 < Y t ω) ∧ (∀ ω, Continuous fun t : ℝ≥0 => Y t ω) ∧ Adapted ℱ Y ∧
     ∀ f : ℝ → ℝ, ContDiff ℝ 2 f → HasCompactSupport f → tsupport f ⊆ Set.Ioi 0 →
       Martingale (fun t ω => f (Y t ω) -
         ∫ s in (0 : ℝ)..(t : ℝ), generator gamma f (Y (Real.toNNReal s) ω)) ℱ prob
 
 /-- **The explicit formula solves the equation** (item 1). For `γ > 0` and `y₀ > 0`, the
-process `explicitProcess` driven by a Brownian motion is positive, starts at `y₀` and solves
-the martingale problem for the generator of `dY = Y(1 − Y) dτ + γ Y dB`; and its law is the
-unique one with these properties.
+process `explicitProcess` driven by an `ℱ`-Brownian motion with continuous paths started at
+`0` is positive, starts at `y₀` and solves the martingale problem for the generator of
+`dY = Y(1 − Y) dτ + γ Y dB`; and its law is the unique one with these properties.
+
+The driver is an `ℱ`-Brownian motion — its increments after `s` are independent of `ℱ s` —
+since adaptedness alone would admit the constant filtration, under which every martingale is
+almost surely constant. The pathwise hypotheses `B 0 = 0` and continuity pin the continuous
+version, so that the time integral is adapted and the process starts at `y₀` everywhere, not
+merely almost surely. **Uniqueness in law** is the rendering of the source's pathwise
+uniqueness, through Yamada–Watanabe.
 
 Source: A. Tesfay, D. Tesfay, J. Brannan and J. Duan, "A logistic-harvest model with Allee
 effect under multiplicative noise", *Stochastics and Dynamics* 21 (2021), 2150044,
@@ -84,7 +94,10 @@ https://doi.org/10.1142/S0219493721500441, Section 3.2, equations (3.4)–(3.8)
 (arXiv:2008.01692v1). -/
 theorem_wanted explicitProcess_isMartingaleSolution {gamma y0 : ℝ} (hγ : 0 < gamma)
     (hy0 : 0 < y0) (prob : Measure Ω) [IsProbabilityMeasure prob] (ℱ : Filtration ℝ≥0 mΩ)
-    {B : ℝ≥0 → Ω → ℝ} (hB : IsBrownianReal B prob) (hBad : Adapted ℱ B) :
+    {B : ℝ≥0 → Ω → ℝ} (hB : IsBrownianReal B prob) (hBad : Adapted ℱ B)
+    (hB0 : ∀ ω, B 0 ω = 0) (hBcont : ∀ ω, Continuous fun t : ℝ≥0 => B t ω)
+    (hBindep : ∀ s t : ℝ≥0, s ≤ t →
+      Indep (MeasurableSpace.comap (fun ω => B t ω - B s ω) inferInstance) (ℱ s) prob) :
     IsMartingaleSolution gamma prob ℱ (explicitProcess gamma y0 B) ∧
       (∀ ω, explicitProcess gamma y0 B 0 ω = y0) ∧
       ∀ Y : ℝ≥0 → Ω → ℝ, IsMartingaleSolution gamma prob ℱ Y → (∀ ω, Y 0 ω = y0) →

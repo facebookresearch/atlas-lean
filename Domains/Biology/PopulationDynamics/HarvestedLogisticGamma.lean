@@ -206,9 +206,10 @@ theorem statDensity_eq_gammaPDFReal {gamma : ℝ} (hγ : gamma ≠ 0) {y : ℝ} 
   rw [hinv, statDensity, normConst, shape]
   ring_nf
 
-/-- **The density integrates to one on the positive half-line**, so
-`statDensity γ (normConst γ)` is a probability density there exactly when the shape is
-positive, that is when `γ² < 2`.
+/-- **The density integrates to one on the positive half-line** when the shape is positive,
+that is when `γ² < 2`, so `statDensity γ (normConst γ)` is a probability density there. The
+converse — that no normalisable solution exists for `γ² ≥ 2` — is
+`not_integrableOn_statDensity_of_ge`.
 
 Source: A. Tesfay, D. Tesfay, J. Brannan and J. Duan, *Stoch. Dyn.* 21 (2021), 2150044,
 Section 3.3, Theorem 1 (arXiv:2008.01692v1). -/
@@ -602,7 +603,12 @@ theorem tendsto_statDensity_atTop_of_gt {gamma M : ℝ} (hM : 0 < M) (hγ : 1 < 
   have hfin := hmul.atTop_mul_pos one_pos (tendsto_expFactor (gamma := gamma))
   exact hfin.congr fun y => by rw [statDensity]
 
-/-- **The mode is `1 − γ²` below `γ² = 1` and `0` above it**, reaching `0` at `γ² = 1`. -/
+/-- **The mode is `1 − γ²` below `γ² = 1` and `0` above it**, reaching `0` at `γ² = 1`.
+
+Above `γ² = 1` the value `0` is the location of the supremum rather than an attained maximum:
+at `γ² = 1` the density increases to `M` as `y ↓ 0` (`tendsto_statDensity_of_eq_one`) and for
+`1 < γ² < 2` it is unbounded there (`tendsto_statDensity_atTop_of_gt`), so the maximisation
+statement `statDensity_le_statDensity_mode` is confined to `γ² < 1`. -/
 theorem mode_eq {gamma : ℝ} :
     (gamma ^ 2 ≤ 1 → mode gamma = 1 - gamma ^ 2) ∧
       (1 ≤ gamma ^ 2 → mode gamma = 0) := by
