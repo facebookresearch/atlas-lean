@@ -4,7 +4,9 @@ Let $A$ be a finite-dimensional unital algebra over a field $F$ and $V$ a left $
 
 $$V=W\oplus\bigoplus_{j\in J}S_j.$$
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Module over a semiring](../../module.md)
 - [Submodule](../../submodule.md)
