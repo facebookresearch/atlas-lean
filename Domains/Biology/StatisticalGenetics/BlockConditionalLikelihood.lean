@@ -154,7 +154,8 @@ theorem block_conditional_moments {Ω : Type*} [MeasurableSpace Ω] (P : Measure
       integrable_finsetSum Finset.univ (f := fun k (r : Fin n → ℝ) =>
         (n : ℝ)⁻¹ * (Z ω).1 k i * r k) fun k _ => ((q.1 k).integrable (by norm_num)).const_mul _
     rw [integral_add (integrable_const _) hi, integral_const, probReal_univ, one_smul, h.1,
-      add_zero] <;> rfl
+      add_zero]
+    rfl
   · intro i j
     have hv : Measurable (fun v : BlockData p p => (1 - H) / n * v.1 i j) := by fun_prop
     apply descend hm hZ.comap_le (hv.comp hV).stronglyMeasurable
@@ -199,13 +200,13 @@ private theorem geometry (w : Fin 4 → Bool) :
     IsStandardized X ∧ ldCorr X 0 1 = 0 ∧ (∑ k, Y k) = 0 ∧ (∑ k, Y k ^ 2) = 4 ∧
       blockScore X Y 0 = effects w 0 := by
   dsimp only
-  have sq (i : Fin 4) : sgn (w i) ^ 2 = 1 := by cases h : w i <;> norm_num [h]
-  have calc_all : ∀ j : Fin 2, (∑ i, design w i j) = 0 ∧ (∑ i, design w i j ^ 2) = 4 := by
+  have hX : IsStandardized (design w) := by
     intro j
-    fin_cases j <;> simp [design, Fin.sum_univ_succ, sq] <;> ring
-  refine ⟨calc_all, ?_, ?_, ?_, ?_⟩ <;>
-    norm_num [design, effects, blockScore, Matrix.mulVec, dotProduct, ldCorr, Fin.sum_univ_succ] <;>
-    ring_nf <;> simp [sq] <;> ring
+    fin_cases j <;> simp [design, Fin.sum_univ_succ] <;> ring
+  refine ⟨hX, ?_⟩
+  cases a : w 0 <;> cases b : w 1 <;> cases c : w 2 <;> cases d : w 3 <;>
+    norm_num [design, effects, blockScore, ldCorr, Matrix.mulVec, dotProduct,
+      Fin.sum_univ_succ, a, b, c, d]
 
 /-- **Four individuals, two uncorrelated markers.** Under the product law of four fair bits, the
 bits determining the two design columns and the two effects are independent, and both effects
@@ -251,12 +252,14 @@ theorem conditional_variance_counterexample :
   refine ⟨iIndepFun_pi (X := fun _ => id) (fun _ => measurable_id.aemeasurable), hm,
     geometry, ?_, hv, fun w => ?_⟩
   · let B := fun w => (effects w 0, ldCorr (design w) 0 0)
+    have hB : Measurable B := measurable_of_finite B
+    have hi : Integrable (fun w => effects w 0) law := Integrable.of_finite
     let m := MeasurableSpace.comap B inferInstance
     have hb : Measurable[m] B := Measurable.of_comap_le le_rfl
     have hs : (fun w => blockScore (design w) (design w *ᵥ effects w) 0) = fun w => effects w 0 :=
       funext fun w => (geometry w).2.2.2.2
-    rw [hs, condVar, condExp_of_stronglyMeasurable (measurable_of_finite B).comap_le
-      (measurable_fst.comp hb).stronglyMeasurable Integrable.of_finite]
+    rw [hs, condVar, condExp_of_stronglyMeasurable hB.comap_le
+      (measurable_fst.comp hb).stronglyMeasurable hi]
     simp
   · rw [hv, (geometry w).1.ldCorr_self (by decide)]
     norm_num
