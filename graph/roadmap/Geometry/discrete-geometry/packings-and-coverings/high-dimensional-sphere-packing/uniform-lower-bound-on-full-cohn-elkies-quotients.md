@@ -12,7 +12,7 @@ The cutoff and the error sequence are independent of the test function. It has b
 
 ## Proof depends on
 
-- [Root limit of the full Cohn–Elkies bound, as a statement](root-limit-of-the-full-cohn-elkies-bound.md)
+- [Root limit of the full Cohn–Elkies bound, as a statement](root-limit-of-the-full-cohn-elkies-bound-statement.md)
 
 ## Sources
 

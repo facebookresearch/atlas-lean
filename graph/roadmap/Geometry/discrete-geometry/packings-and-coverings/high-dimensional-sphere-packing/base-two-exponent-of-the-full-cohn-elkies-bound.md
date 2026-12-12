@@ -14,7 +14,7 @@ In particular there is a real sequence $e_d\to0$ such that eventually $B_d=2^{-(
 
 ## Proof depends on
 
-- [Root limit of the full Cohn–Elkies bound, as a statement](root-limit-of-the-full-cohn-elkies-bound.md)
+- [Root limit of the full Cohn–Elkies bound, as a statement](root-limit-of-the-full-cohn-elkies-bound-statement.md)
 
 ## Sources
 
