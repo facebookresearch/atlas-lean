@@ -107,16 +107,15 @@ private lemma interactionDifference {ρ : Measure ℝ} [IsProbabilityMeasure ρ]
   rw [← integral_sub (hi (u + v)) (hi u), ← integral_sub h₁ (hi v), ← integral_add h₂ (hi 0)]
   apply sign_expectation (h₂.add (hi 0))
   intro r
+  change sign (φ (u + v + r) - φ (u + r) - φ (v + r) + φ (0 + r)) = _
+  rw [zero_add, show u + v + r = r + u + v by ring, add_comm u r, add_comm v r]
   rcases hc with ⟨rfl, hc⟩ | ⟨rfl, hc⟩
-  · simpa only [zero_add, one_mul, add_comm, add_left_comm, add_assoc] using
-      hc.sign_mixedDifference r u v
+  · simpa only [one_mul] using hc.sign_mixedDifference r u v
   · have h := hc.neg.sign_mixedDifference r u v
     simp only [Pi.neg_apply] at h
-    have he : -φ (r + u + v) - -φ (r + u) - -φ (r + v) + -φ r =
-        -(φ (u + v + r) - φ (u + r) - φ (v + r) + φ (0 + r)) := by
-      simp only [zero_add, add_comm, add_left_comm, add_assoc]; ring
-    rw [he, Left.sign_neg] at h
-    simpa [neg_mul] using congrArg Neg.neg h
+    rw [show -φ (r + u + v) - -φ (r + u) - -φ (r + v) + -φ r =
+      -(φ (r + u + v) - φ (r + u) - φ (r + v) + φ r) by ring, Left.sign_neg] at h
+    simpa using congrArg Neg.neg h
 
 private lemma sign_projection {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {X Y C : Ω → ℝ} {s : SignType} (hv : 0 < ∫ z, X z ^ 2 ∂P)
@@ -210,10 +209,12 @@ theorem commonResidual_signRule (μ ν ρ : Measure ℝ) [IsProbabilityMeasure �
     simpa [W, F] using iW 0 (by simp) b (by simp)
   have i₀ : Integrable (fun z => W z * F 0) (μ.prod ν) := by
     simpa [W, F] using iW 0 (by simp) 0 (by simp)
+  have i₁₂ : Integrable (fun z => W z * F (a * z.1) + W z * F (b * z.2)) (μ.prod ν) := i₁.add i₂
   apply sign_projection (X := W) (C := C) vW (iW a (by simp) b (by simp))
-  · simpa only [C, mul_sub, mul_add, Pi.sub_apply, Pi.add_apply] using (i₁.add i₂).sub i₀
   · simp only [C, mul_sub, mul_add]
-    rw [integral_sub (i₁.add i₂) i₀, integral_add i₁ i₂]
+    exact i₁₂.sub i₀
+  · simp only [C, mul_sub, mul_add]
+    rw [integral_sub i₁₂ i₀, integral_add i₁ i₂]
     have h₁ : ∀ z : ℝ × ℝ, W z * F (a * z.1) = (z.1 * F (a * z.1)) * z.2 := fun z => by
       dsimp [W]; ring
     have h₂ (z : ℝ × ℝ) (y : ℝ) : W z * y = z.1 * (z.2 * y) := mul_assoc _ _ _
