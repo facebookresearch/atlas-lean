@@ -53,7 +53,7 @@ private lemma reached (pc : IsCoveringMap p) (hd : MapsTo p D C)
   have h := (congrFun heq 1).trans r.target
   rw [← h]; exact (l 1).property
 
-/-- **A path-connected covering subspace is a component of the full preimage.**
+/-- **A path-connected covering subspace is a path component of the full preimage.**
 
 Let $p:E\to B$ be a covering map restricting to a covering map $D\to C$ on subspaces.
 If $D$ is path-connected and $x\in D$, then $D$ is precisely the path component of $x$ inside
@@ -66,12 +66,9 @@ This path-component identification, also for nonregular coverings, is derived he
 public theorem component_eq (pc : IsCoveringMap p) (hd : MapsTo p D C)
     (hq : IsCoveringMap (hd.restrict p D C)) [PathConnectedSpace D] (x : D) :
     pathComponentIn (p ⁻¹' C) x.val = D := by
-  ext y
-  constructor
-  · exact reached pc hd hq x.property
-  · intro hy
-    let c := PathConnectedSpace.somePath x (⟨y, hy⟩ : D)
-    exact ⟨c.map continuous_subtype_val, fun t ↦ hd (c t).property⟩
+  have hD : IsPathConnected D := isPathConnected_iff_pathConnectedSpace.mpr inferInstance
+  exact le_antisymm (fun _ ↦ reached pc hd hq x.property)
+    (hD.subset_pathComponentIn x.property hd)
 
 variable (hp : IsQuotientCoveringMap p G) (hd : MapsTo p D C)
   (hq : IsCoveringMap (hd.restrict p D C))
@@ -203,16 +200,18 @@ isomorphism is derived here. -/
 public theorem deckEquiv_apply [PathConnectedSpace D] (g : stabilizer G D) (x : D) :
     (deckEquiv hp hd hq g • x).val = g.val • x.val := by exact Eq.refl _
 
-/-- **A path-connected covering submap of a regular covering is regular.**
+/-- **Deck transformations act transitively on each nonempty fiber of a path-connected subcover.**
 
 Let $p:E\to B$ be a surjective covering with connected total space, whose deck transformations
 act transitively on every fiber. If its restriction $D\to C$ is a covering and $D$ is
-path-connected, the deck transformations of the restriction also act transitively on its fibers.
+path-connected, its deck group acts transitively on each nonempty fiber. When $D\to C$ is
+surjective, it is therefore a regular covering in the textbook sense.
 
 Source: Posed as an exercise in O. Ya. Viro, O. A. Ivanov, N. Yu. Netsvetaev and V. M. Kharlamov,
 [*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
-§41x, Exercise 41.16x, printed p. 211, for regular coverings and surjective covering submaps.
-The deck transitivity statement allowing empty fibers of the restriction is derived here. -/
+§41x, Exercise 41.16x, printed p. 211, for regularity of a surjective covering submap; see
+also the definition of covering on p. 179 and the deck criterion on p. 210. The path-connected
+subcover formulation allowing empty fibers is derived here. -/
 public theorem regular_of_submap [PreconnectedSpace E] [PathConnectedSpace D] (pc : IsCoveringMap p)
     (hs : Surjective p) (hn : ∀ x y : E, p x = p y → ∃ g : deck p, g • x = y)
     (hd : MapsTo p D C) (hq : IsCoveringMap (hd.restrict p D C)) :
