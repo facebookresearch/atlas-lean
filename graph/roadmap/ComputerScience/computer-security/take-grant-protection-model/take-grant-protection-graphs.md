@@ -10,4 +10,4 @@ The source's claims beyond the statement above. On the de jure rules, which rewr
 
 ## Sources
 
-- M. Bishop, "Conspiracy and information flow in the take-grant protection model", *Journal of Computer Security* 4(4):331–359, 1996, author copy at <http://nob.cs.ucdavis.edu/bishop/papers/1996-jcs/tgconsp.pdf>: Section 2, the protection graph and the de jure rules take, grant, create and remove. The source draws each rule with an edge labelled $\alpha$; the empty-label convention above makes Create and Remove total on graphs with nonempty labels.
+- M. Bishop, "Conspiracy and information flow in the take-grant protection model", *Journal of Computer Security* 4(4):331–359, 1996, author copy at <http://nob.cs.ucdavis.edu/bishop/papers/1996-jcs/tgconsp.pdf>: Section 2, the protection graph and the de jure rules take, grant, create and remove.
