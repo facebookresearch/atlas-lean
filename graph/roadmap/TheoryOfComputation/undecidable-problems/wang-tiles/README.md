@@ -28,7 +28,7 @@ space–time diagrams of one-dimensional cellular automata, and the reductions f
 - [The tiling problem for 29 Wang bars is undecidable](the-tiling-problem-for-29-wang-bars-is-undecidab.md)
 - [Four-way deterministic Wang tile sets](four-way-deterministic-wang-tile-sets.md)
 - [A four-way deterministic aperiodic Wang tile set exists](four-way-deterministic-aperiodic-wang-tile-set-exists.md)
-- [Four-way deterministic Wang tiles simulate blank-tape nonhalting](four-way-deterministic-wang-tiles-simulate-blank-tape-nonhalting.md)
+- [Plane tiling is undecidable for NE- and SW-deterministic Wang tile sets](plane-tiling-is-undecidable-for-ne-and-sw-deterministic-wang-tile-sets.md)
 - [Plane tiling is undecidable for four-way deterministic tile sets with no periodic tiling](plane-tiling-is-undecidable-for-four-way-deterministic-tile-sets-with-no-periodic-tiling.md)
 - [Wang bars and the tiling problem for k Wang bars](wang-bars-and-the-tiling-problem-for-k-wang-bars.md)
 - [Conjugacy and factorization of subshifts](conjugacy-and-factorization-of-subshifts/README.md)
