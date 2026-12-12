@@ -1,6 +1,6 @@
 # The ideal commitment-with-abort functionality
 
-The ideal *commitment with abort* functionality for a single bit, between a sender and a receiver, has a private state that is one of: *empty*, *committed* to a bit $b$, *opened* with a bit $b$, or *aborted*; a session starts empty. The sender issues commands: *commit* to a bit $b$, *open*, or *abort*. A command moves the state as follows:
+The ideal *commitment with abort* functionality for a single bit, between a sender and a receiver, has a private state that is one of: *empty*, *committed* to a bit $b$, *opened* with a bit $b$, or *aborted*; by convention, a session starts empty. The sender issues commands: *commit* to a bit $b$, *open*, or *abort*. A command moves the state as follows:
 
 - from *empty*, *commit* to $b$ moves to *committed* to $b$; *open* and *abort* move to *aborted*;
 - from *committed* to $b$, *open* moves to *opened* with $b$ and *abort* moves to *aborted*; a further *commit* leaves the state unchanged, so the first commitment fixes the bit;
@@ -8,7 +8,7 @@ The ideal *commitment with abort* functionality for a single bit, between a send
 
 ## Remarks
 
-The source's claims beyond the statement above have pages of their own: the receiver's only interaction is a *poll*, which [reports the current phase without changing the state, and reveals the bit only once opened](../the-ideal-commitment-with-abort-functionality/poll-eq.md); and before opening, [every adaptive poll-only receiver with arbitrary private randomness has the same joint law of coins, output and replies for both committed bits](../the-ideal-commitment-with-abort-functionality/poll-view-committed-eq.md).
+The source's claims beyond the statement above. [Before opening, the receiver learns only that a commitment was made](../the-ideal-commitment-with-abort-functionality/poll-view-committed-eq.md) (Section 2.2, Figure 1).
 
 ## Sources
 
