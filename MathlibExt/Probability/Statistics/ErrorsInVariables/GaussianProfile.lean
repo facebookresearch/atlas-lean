@@ -21,9 +21,10 @@ import Mathlib.Tactic.Ring
 /-!
 # Profiling a Gaussian line through the origin with error in both coordinates
 
-An observation `(x, y)` has latent mean `(g, b * g)` and known coordinate variances `u, v`.
-Eliminating `g` gives a one-dimensional profile in the slope `b`. Its score is centered under
-weaker, second-moment assumptions: normality is not needed for that identity.
+For one observation, `x = g + εₓ` and `y = b * g + εᵧ`, where `εₓ` and `εᵧ` are independent
+centered Gaussian errors with known positive variances `u` and `v` (Zhao et al., Assumption 1).
+Profiling out `g` in their joint log-likelihood gives a criterion in the slope `b`. The score
+centering identity only uses second moments; it does not require Gaussian errors.
 -/
 
 @[expose] public section
@@ -32,12 +33,13 @@ open MeasureTheory ProbabilityTheory
 
 namespace ErrorsInVariables
 
-/-- For real observations `x, y`, variance parameters `u, v` and slope `b`, the profiled
-log-likelihood contribution, up to an additive constant, is `-(y-b*x)²/(2*(u*b²+v))`.
-The Gaussian profiling interpretation requires `u,v > 0`; the formula is zero at a zero divisor.
+/-- For real observations `x, y`, variance parameters `u, v` and slope `b`, this contribution is
+`-(y-b*x)²/(2*(u*b²+v))`, with value zero at a zero divisor. It is the profile log-likelihood
+up to an additive constant when `x-g` and `y-b*g` are independent centered Gaussian errors with
+known positive variances `u` and `v`, and the latent coordinate `g` is profiled out.
 
 Sources:
-- Zhao, Wang, Hemani, Bowden & Small, Ann. Statist. 48 (2020), §3.1, (3.2),
+- Zhao, Wang, Hemani, Bowden & Small, Ann. Statist. 48 (2020), Assumption 1 and §3.1, (3.2),
 https://doi.org/10.1214/19-AOS1866. -/
 noncomputable def profileLogTerm (x y u v b : ℝ) : ℝ :=
   -(1 / 2 : ℝ) * ((y - b * x) ^ 2 / (u * b ^ 2 + v))
@@ -53,8 +55,9 @@ noncomputable def profileScoreTerm (x y u v b : ℝ) : ℝ :=
   (y - b * x) * (u * b * y + v * x) / (u * b ^ 2 + v) ^ 2
 
 /-- For real observations `x, y`, a real slope `b` and positive variances `u, v`, the greatest
-value over all real latent coordinates `g` of `-((x-g)²/u+(y-b*g)²/v)/2` is the profile
-log-likelihood contribution `-(y-b*x)²/(2*(u*b²+v))`. In particular the bound is attained.
+value over all real latent coordinates `g` of `-((x-g)²/u+(y-b*g)²/v)/2` is
+`-(y-b*x)²/(2*(u*b²+v))`. This algebraic maximum is the profile log-likelihood contribution
+when the two coordinate errors are independent centered Gaussians with those known variances.
 
 Sources:
 - Zhao, Wang, Hemani, Bowden & Small, Ann. Statist. 48 (2020), §3.1, (3.1)–(3.2),
