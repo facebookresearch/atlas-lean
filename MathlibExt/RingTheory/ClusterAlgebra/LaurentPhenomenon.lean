@@ -34,8 +34,8 @@ Main results:
   with Theorem 3.3.1; Fomin and Zelevinsky, *Cluster algebras I*, J. Amer. Math. Soc. 15 (2002),
   Theorem 3.1): started at `(X_0, X_1)`, every term lies in `ℤ[X_0^{±1}, X_1^{±1}]`.
 
-The general Laurent phenomenon, `laurent_phenomenon`, is a wanted statement in
-`WantedExt.RingTheory.ClusterAlgebra.LaurentPhenomenonWanted`.
+The general Laurent phenomenon, `laurent_phenomenon`, is proved in
+`MathlibExt.RingTheory.ClusterAlgebra.LaurentPhenomenonComplete`.
 
 ## Proof
 
