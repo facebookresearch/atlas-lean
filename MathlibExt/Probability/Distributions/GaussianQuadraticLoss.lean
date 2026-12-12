@@ -63,11 +63,11 @@ theorem integral_quadraticLoss_multivariateGaussian (μ : EuclideanSpace ℝ ι)
         ∂multivariateGaussian μ S) = (W * S).trace + (ofLp μ - a) ⬝ᵥ W *ᵥ (ofLp μ - a) := by
   let P := multivariateGaussian μ S
   have hmean (i : ι) : (∫ x : EuclideanSpace ℝ ι, x i ∂P) = μ i := by
-    change (∫ x, EuclideanSpace.proj i x ∂P) = _
+    have hp := measurePreserving_eval_multivariateGaussian (μ := μ) hS (i := i)
     calc
-      _ = (EuclideanSpace.proj i) (∫ x, x ∂P) :=
-        (EuclideanSpace.proj i).integral_comp_comm IsGaussian.integrable_fun_id
-      _ = _ := by simp [P]
+      _ = ∫ y : ℝ, y ∂(P.map (fun x ↦ x i)) :=
+        (integral_map (f := fun y : ℝ ↦ y) hp.measurable.aemeasurable (by fun_prop)).symm
+      _ = _ := by rw [show P.map (fun x ↦ x i) = _ from hp.map_eq, integral_id_gaussianReal]
   have hterm (i j : ι) : (∫ x : EuclideanSpace ℝ ι, (x i - a i) * (x j - a j) ∂P) =
       S j i + (μ i - a i) * (μ j - a j) := by
     have hc := covariance_eq_sub (centered_coord_memLp (μ := μ) hS a i)

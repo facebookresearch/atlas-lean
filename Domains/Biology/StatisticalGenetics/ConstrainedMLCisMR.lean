@@ -94,6 +94,23 @@ private lemma dev_nonneg {S T : M m} (hS : S.PosDef) (hT : T.PosDef) (z) (p : Pa
     (ofLp z.1 - p.exposure) | simpa using hT.inv.posSemidef.dotProduct_mulVec_nonneg
     (ofLp z.2 - p.outcome)
 
+/-- For positive definite known covariances, any feasible class `F`, sample size and penalty
+count, its profiled BIC is Borel measurable in the pair of observed summaries, even when the
+infimum is not attained.
+Sources: Derived here for the profile in Lin and Pan (2024), Eqs. (12)–(14). -/
+theorem measurable_bic {S T : M m} (hS : S.PosDef) (hT : T.PosDef) (n k : ℕ)
+    (F : Set (Parameter m)) : Measurable (fun z ↦ bic n k S T z F) := by
+  unfold bic
+  refine Measurable.add ?_ measurable_const
+  apply UpperSemicontinuous.measurable
+  apply upperSemicontinuous_ciInf (fun z ↦
+    ⟨0, Set.forall_mem_range.mpr fun q ↦ dev_nonneg hS hT z q.val⟩)
+  intro q
+  apply Continuous.upperSemicontinuous
+  unfold deviance
+  simp only [dotProduct, mulVec, Pi.sub_apply]
+  fun_prop
+
 private lemma bic_le {S T : M m} (hS : S.PosDef) (hT : T.PosDef) (n k) (z)
     {F : Set (Parameter m)} {p : Parameter m} (hp : p ∈ F) :
     bic n k S T z F ≤ deviance S T z p + k * Real.log n := by
@@ -341,8 +358,8 @@ theorem support_selection_of_uniform_separation (p : Parameter m) (S T : ℕ →
   have hlim : Tendsto (fun n : ℕ ↦ c * (Real.log n / (n : ℝ))) atTop (𝓝 0) := by
     simpa only [mul_zero] using (tendsto_const_nhds (x := c)).mul
       (Real.isLittleO_log_id_atTop.tendsto_div_nhds_zero.comp tendsto_natCast_atTop_atTop)
-  apply tendsto_of_tendsto_of_tendsto_of_le_of_le' (g := fun _ : ℕ ↦ (1 : ℝ))
-    (f := fun n : ℕ ↦ 1 - 2 * (m : ℝ) / Real.log n) _ tendsto_const_nhds _ _
+  apply tendsto_of_tendsto_of_tendsto_of_le_of_le' (h := fun _ : ℕ ↦ (1 : ℝ))
+    (g := fun n : ℕ ↦ 1 - 2 * (m : ℝ) / Real.log n) _ tendsto_const_nhds _ _
   · simpa using (tendsto_const_nhds (x := (1 : ℝ))).sub (const_div_log (2 * m))
   · filter_upwards [eventually_ge_atTop 2, hlim.eventually_lt_const hδ] with n hn hsepN
     have hn0 : 0 < n := by omega
