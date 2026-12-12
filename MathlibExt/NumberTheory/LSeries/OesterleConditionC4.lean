@@ -112,8 +112,12 @@ nonzero), and $\gamma \tilde\Psi$ is of rapid decay in the vertical strips of
 $\operatorname{Re} s \ge 1$.
 
 Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
-exposé 631, Astérisque 121–122 (1985), 309–323, condition (C4) of §3 (p. 314) and §4.1, with
-$L(\mathrm{Sym}^2 f, 2s) = \Psi(s) \zeta(2s - 1) \prod_{p \mid N} (1 - p^{1-2s})$ from §2.3. -/
+exposé 631, Astérisque 121–122 (1985), 309–323: condition (C4) of §3 (p. 314); Proposition 2 of
+§4.1 (p. 319), which asserts (C4) for $\Psi(s) = L(f, s) L(f \otimes \lambda, s)$, with $f$ a
+normalized newform of weight $2$ and level $N$ and $\lambda(n) = (-1)^{\Omega(n)}$; and §2.3
+(p. 313), whose (2.3.1) gives
+$L(\mathrm{Sym}^2 f, 2s) = \Psi(s) \zeta(2s - 1) \prod_{p \mid N} (1 - p^{1-2s})$. The statement
+for a general $S$, with its growth hypothesis, is derived here. -/
 theorem oesterle_conditionC4_of_symSq (N : ℕ) {M : ℝ} (hM : 0 < M) {ψ : ℕ → ℂ} {L : ℂ → ℂ}
     (hψsum : ∀ s : ℂ, 1 < s.re → LSeriesSummable ψ s)
     (hL : ∀ s : ℂ, 2 < s.re → L s = LSeries ψ s)
