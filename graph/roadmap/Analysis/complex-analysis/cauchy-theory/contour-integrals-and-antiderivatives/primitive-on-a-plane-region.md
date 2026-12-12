@@ -15,4 +15,5 @@ For a region $G\subseteq\mathbb C$ (an open connected set) and $f:G\to\mathbb C$
 
 ## Sources
 
-- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, [*A First Course in Complex Analysis*](https://matthbeck.github.io/papers/complex.pdf), ed. 1.6 (August 2025), §4.2, Definition 4.2.1, p. 65; §1.4, Definition 1.4.8 (region), p. 13.
+- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, *A First Course in Complex Analysis*, edition 1.6 (August 2025), §4.2, Definition 4.2.1, p. 65; §1.4, Definition 1.4.8, p. 13.
+- Jiří Lebl, *Guide to Cultivating Complex Analysis*, version 1.10, §1.1, Definition 1.1.3, p. 11 (open and connected), and §3.2.1, Definition 3.2.1, p. 60 (a holomorphic primitive or antiderivative with derivative $f$).

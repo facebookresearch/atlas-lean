@@ -20,7 +20,7 @@ $$
 
 ## Expansion
 
-Attach the interval substitution rule for a continuous real integrand in Beck et al., Theorem A.0.6, as used in Exercise 4.5.9.
+Attach the interval substitution rule for a continuous real integrand on each smooth piece.
 
 ## Related topics
 
@@ -29,4 +29,6 @@ Attach the interval substitution rule for a continuous real integrand in Beck et
 
 ## Sources
 
-- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, [*A First Course in Complex Analysis*](https://matthbeck.github.io/papers/complex.pdf), ed. 1.6 (August 2025), §4.1, Proposition 4.1.3 and its preceding reparametrization convention, p. 62; the proof is posed as an exercise in §4.5, Exercise 4.5.9, p. 76; Appendix A, Theorem A.0.6, p. 158.
+- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, *A First Course in Complex Analysis*, edition 1.6 (August 2025), §4.1, Proposition 4.1.3 and the preceding convention, p. 62; §4.5, Exercise 4.5.9, p. 76; Appendix A, Theorem A.0.6, p. 158.
+- Dan Romik, *Complex Analysis Lecture Notes*, May 14, 2020, §5, pp. 13–15 (equivalent parametrizations of piecewise continuously differentiable curves and the change of variable for their contour integrals, immediately before Exercise 5).
+- David R. Wilkins, Course 214 (second semester 2008), §4.1, Lemma 4.1, p. 43 (increasing substitution on one continuously differentiable piece), and p. 44 (summing over pieces).

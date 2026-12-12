@@ -21,11 +21,11 @@ has the same value for every polygonal path $\eta$ in $G$ from $z_0$ to $z$.
 ## Proof depends on
 
 - [Fundamental theorem of contour integration](contour-integral-of-has-deriv-at.md): the endpoint formula for integrating the constant function $1$.
-- [ML estimate for contour integrals](norm-contour-integral-le.md): the estimate on the short segment from $z$ to $z+h$, as in (4.2).
+- [ML estimate for contour integrals](norm-contour-integral-le.md): the estimate on the short segment from $z$ to $z+h$.
 
 ## Expansion
 
-Attach the existence of horizontal-and-vertical segment chains in a plane region (Beck et al., Theorem 1.4.16) and the linearity, reversal and concatenation formulas for path integrals (Proposition 4.1.8(a)–(c)).
+For linearity, reversal and concatenation, use Romik, §5, Proposition 1(a)–(b), p. 15. For segment chains, Lebl, §3.1.4, Definition 3.1.12 and Exercise 3.1.14, p. 60, treats arbitrary directions; the horizontal-and-vertical chain existence theorem for a plane region still needs a source.
 
 ## Related topics
 
@@ -34,4 +34,6 @@ Attach the existence of horizontal-and-vertical segment chains in a plane region
 
 ## Sources
 
-- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, [*A First Course in Complex Analysis*](https://matthbeck.github.io/papers/complex.pdf), ed. 1.6 (August 2025), §4.2, Corollary 4.2.10 and its proof reference to Theorem 4.2.9, pp. 66–67; §1.4, Theorem 1.4.16, p. 15; §4.1, Proposition 4.1.8, pp. 63–64.
+- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, *A First Course in Complex Analysis*, edition 1.6 (August 2025), §4.2, Corollary 4.2.10 and Theorem 4.2.9, pp. 66–67, equation (4.2); §1.4, Theorem 1.4.16, p. 15; §4.1, Proposition 4.1.8, including (a)–(c), pp. 63–64.
+- Jiří Lebl, *Guide to Cultivating Complex Analysis*, version 1.10, §3.1.4, Definition 3.1.12 and Exercise 3.1.14, p. 60 (polygonal chains and same-endpoint approximation of a path integral by polygonal integrals; no restriction to horizontal and vertical segments).
+- Dan Romik, *Complex Analysis Lecture Notes*, May 14, 2020, §5, Proposition 1(a)–(c), p. 15 (integral rules), and Proposition 2 and its proof, p. 16 (the base-point construction and short-segment estimate under vanishing on all closed contours).

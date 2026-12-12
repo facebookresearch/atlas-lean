@@ -24,4 +24,5 @@ Each integral on the right integrates the real and imaginary parts separately.
 
 ## Sources
 
-- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, [*A First Course in Complex Analysis*](https://matthbeck.github.io/papers/complex.pdf), ed. 1.6 (August 2025), §4.1, equation (4.1) and Definition 4.1.1, pp. 60–61.
+- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, *A First Course in Complex Analysis*, edition 1.6 (August 2025), §4.1, equation (4.1) and Definition 4.1.1, pp. 60–61.
+- David R. Wilkins, Course 214 (second semester 2008), §4.1, p. 43 (parameter formula and its real and imaginary parts), and p. 44 (sum over the restrictions to the smooth pieces).
