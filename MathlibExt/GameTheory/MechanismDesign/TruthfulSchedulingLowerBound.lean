@@ -50,14 +50,24 @@ private theorem optMakespan_nonneg {m : ℕ} (t : Fin 2 → Fin m → ℝ)
   have h2 : load t A0 0 ≤ makespanOf t A0 := load_le_makespanOf t A0 0
   linarith
 
+/-- For finitely many tasks and a finite nonempty type of machines with decidable equality,
+the makespan of an allocation is at most `b` if every machine's load is at most `b`. -/
+private theorem makespanOf_le_of_forall_load_le {Machine Task : Type*} [Fintype Machine]
+    [Fintype Task] [DecidableEq Machine] [Nonempty Machine]
+    {t : Machine → Task → ℝ} {A : Task → Machine} {b : ℝ} (h : ∀ k, load t A k ≤ b) :
+    makespanOf t A ≤ b := by
+  rw [makespanOf, Finset.max'_le_iff, Finset.forall_mem_image]
+  intro k _
+  exact h k
+
 private theorem branch_false {c : ℝ} (hc : c < 2) {N : ℕ}
     (hN : 1 ≤ N) (hNc : c < (N : ℝ) * (2 - c))
     (A : (Fin 2 → Fin (2 * N) → ℝ) → Fin (2 * N) → Fin 2)
     (_P : (Fin 2 → Fin (2 * N) → ℝ) → Fin 2 → ℝ)
     (hW : IsWeaklyMonotone A) (hAp : IsApproximate c A)
     (i j : Fin 2) (hij : j ≠ i)
-    (hle : (Finset.univ.filter (fun t => A (fun _ _ => (1:ℝ)) t = i)).card ≤
-      (Finset.univ.filter (fun t => A (fun _ _ => (1:ℝ)) t = j)).card) :
+    (hle : (Finset.univ.filter (fun t => A (fun _ _ => (1 : ℝ)) t = i)).card ≤
+      (Finset.univ.filter (fun t => A (fun _ _ => (1 : ℝ)) t = j)).card) :
     False := by
   have hne_ji : j ≠ i := hij
   have hne_ij : i ≠ j := hij.symm
@@ -78,10 +88,17 @@ private theorem branch_false {c : ℝ} (hc : c < 2) {N : ℕ}
       rw [huniv2]
       exact Finset.mem_univ k
     rwa [Finset.mem_insert, Finset.mem_singleton] at hk
+  have hne_iff : ∀ k : Fin 2, k ≠ i ↔ k = j := fun k =>
+    ⟨(hcov k).resolve_left, fun hk h => hne_ij (h.symm.trans hk)⟩
+  have hXmem : ∀ t, t ∈ X ↔ A t0 t = i := by simp [hX]
+  have hYmem : ∀ t, t ∈ Y ↔ A t0 t = j := by simp [hY]
+  have hnotX : ∀ t, t ∉ X ↔ t ∈ Y := by
+    intro t
+    rw [hXmem, hYmem]
+    exact hne_iff (A t0 t)
   have hmem_cover : ∀ t, t ∈ X ∨ t ∈ Y := by
     intro t
-    rw [hX, hY]
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+    rw [hXmem, hYmem]
     exact hcov (A t0 t)
   have hunion : X ∪ Y = Finset.univ := by
     ext t
@@ -90,11 +107,7 @@ private theorem branch_false {c : ℝ} (hc : c < 2) {N : ℕ}
   have hdisjXY : Disjoint X Y := by
     rw [Finset.disjoint_left]
     intro t htX htY
-    rw [hX] at htX
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at htX
-    rw [hY] at htY
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at htY
-    exact hne_ji (htY.symm.trans htX)
+    exact (hnotX t).mpr htY htX
   have hpart : X.card + Y.card = 2 * N := by
     have h1 := Finset.card_union_of_disjoint hdisjXY
     rw [hunion, Finset.card_univ, Fintype.card_fin] at h1
@@ -174,12 +187,12 @@ private theorem branch_false {c : ℝ} (hc : c < 2) {N : ℕ}
     have hrow : t1 j = t0 j := ht1row j hij
     simp [hrow, ht0]
   set X' : Finset (Fin (2 * N)) := Finset.univ.filter (fun t => A t1 t = i) with hX'
+  have ht1X : ∀ t, t1 i t = if t ∈ X then ε else 1 + ε := by
+    intro t
+    simp [ht1i, hXmem]
   have hpt_i : ∀ t ∈ X, t1 i t = ε := by
     intro t ht
-    have ht_i : A t0 t = i := by
-      rw [hX] at ht
-      exact (Finset.mem_filter.mp ht).2
-    simp [ht1i, ht_i]
+    simp [ht1X, ht]
   have hdisj : Disjoint (X' \ X) (X ∩ X') := by
     rw [Finset.disjoint_left]
     intro t ht1 ht2
@@ -207,23 +220,8 @@ private theorem branch_false {c : ℝ} (hc : c < 2) {N : ℕ}
     rw [Finset.sum_union hdisj]
     have hpt1 : ∀ t ∈ X' \ X, t1 i t = 1 + ε := by
       intro t ht
-      have ht_ne : A t0 t ≠ i := by
-        intro hcon
-        have hmem : t ∈ X := by
-          rw [hX]
-          simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-          exact hcon
-        exact (Finset.mem_sdiff.mp ht).2 hmem
-      rw [ht1i]
-      simp [ht_ne]
-    have hpt2 : ∀ t ∈ X ∩ X', t1 i t = ε := by
-      intro t ht
-      have ht_i : A t0 t = i := by
-        have hmem : t ∈ X := (Finset.mem_inter.mp ht).1
-        rw [hX] at hmem
-        exact (Finset.mem_filter.mp hmem).2
-      rw [ht1i]
-      simp [ht_i]
+      simp [ht1X, (Finset.mem_sdiff.mp ht).2]
+    have hpt2 : ∀ t ∈ X ∩ X', t1 i t = ε := fun t ht => hpt_i t (Finset.mem_inter.mp ht).1
     rw [Finset.sum_congr rfl hpt1, Finset.sum_congr rfl hpt2]
     rw [Finset.sum_const, Finset.sum_const, nsmul_eq_mul, nsmul_eq_mul]
     ring
@@ -277,26 +275,15 @@ private theorem branch_false {c : ℝ} (hc : c < 2) {N : ℕ}
     exact le_antisymm hsub2 hsub1
   have hY' : Finset.univ.filter (fun t => A t1 t = j) = Y := by
     ext t
-    rw [hY]
+    rw [hYmem]
     simp only [Finset.mem_filter, Finset.mem_univ, true_and]
     have hi1 : A t1 t = i ↔ A t0 t = i := by
       have hmem : t ∈ X' ↔ t ∈ X := by rw [hX'X]
-      rw [hX', hX] at hmem
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hmem
-      exact hmem
-    constructor
-    · intro hr
-      have hni : A t1 t ≠ i := fun hp => hne_ij (hp.symm.trans hr)
-      have hni0 : A t0 t ≠ i := fun hp => hni (hi1.mpr hp)
-      rcases hcov (A t0 t) with h | h
-      · exact absurd h hni0
-      · exact h
-    · intro hr
-      have hni : A t0 t ≠ i := fun hp => hne_ij (hp.symm.trans hr)
-      have hni1 : A t1 t ≠ i := fun hp => hni (hi1.mp hp)
-      rcases hcov (A t1 t) with h | h
-      · exact absurd h hni1
-      · exact h
+      rw [hX', hXmem] at hmem
+      simpa using hmem
+    calc A t1 t = j ↔ A t1 t ≠ i := (hne_iff _).symm
+      _ ↔ A t0 t ≠ i := not_congr hi1
+      _ ↔ A t0 t = j := hne_iff _
   have hload_i : load t1 (A t1) i = ε * (X.card:ℝ) := by
     unfold load
     rw [← hX', hX'X]
@@ -314,11 +301,8 @@ private theorem branch_false {c : ℝ} (hc : c < 2) {N : ℕ}
     linarith [h1, h2]
   have hmake_eq : makespanOf t1 (A t1) = (Y.card:ℝ) := by
     apply le_antisymm
-    · unfold makespanOf
-      apply Finset.max'_le
-      intro y hy
-      rw [Finset.mem_image] at hy
-      obtain ⟨k, _, rfl⟩ := hy
+    · apply makespanOf_le_of_forall_load_le
+      intro k
       rcases hcov k with rfl | rfl
       · exact hload_i_le
       · exact le_of_eq hload_j
@@ -361,47 +345,13 @@ private theorem branch_false {c : ℝ} (hc : c < 2) {N : ℕ}
     simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_sdiff]
     rw [hA']
     show (if t ∈ X ∪ S then i else j) = j ↔ t ∈ Y ∧ t ∉ S
-    rw [hif_j t]
-    constructor
-    · intro h
-      rw [Finset.mem_union] at h
-      have hX' : t ∉ X := fun hx => h (Or.inl hx)
-      have hS' : t ∉ S := fun hs => h (Or.inr hs)
-      refine ⟨?_, hS'⟩
-      rw [hY]
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-      have hni : A t0 t ≠ i := by
-        intro hcon
-        apply hX'
-        rw [hX]
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-        exact hcon
-      rcases hcov (A t0 t) with hcon | hcon
-      · exact absurd hcon hni
-      · exact hcon
-    · intro h hc
-      rw [Finset.mem_union] at hc
-      rcases hc with hcX | hcS
-      · rw [hX] at hcX
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hcX
-        rw [hY] at h
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and] at h
-        exact hne_ij (hcX.symm.trans h.1)
-      · exact h.2 hcS
+    rw [hif_j t, Finset.mem_union, not_or, hnotX]
   have hloadA'i : load t1 A' i = ε * (X.card:ℝ) + (1+ε) * (S.card:ℝ) := by
     unfold load
     rw [hAbun_i, Finset.sum_union hdisjXS]
     have hptS : ∀ t ∈ S, t1 i t = 1 + ε := by
       intro t ht
-      have htY : t ∈ Y := hSY ht
-      have ht_j : A t0 t = j := by
-        rw [hY] at htY
-        exact (Finset.mem_filter.mp htY).2
-      have ht_ne : A t0 t ≠ i := by
-        intro hcon
-        exact hne_ji (ht_j.symm.trans hcon)
-      rw [ht1i]
-      simp [ht_ne]
+      simp [ht1X, Finset.disjoint_right.mp hdisjXS ht]
     rw [Finset.sum_congr rfl hpt_i, Finset.sum_congr rfl hptS]
     rw [Finset.sum_const, Finset.sum_const, nsmul_eq_mul, nsmul_eq_mul]
     ring
@@ -426,15 +376,12 @@ private theorem branch_false {c : ℝ} (hc : c < 2) {N : ℕ}
     have hcast : ((Y.card:ℕ):ℝ) ≤ 2 * ((S.card:ℕ):ℝ) + 1 := by exact_mod_cast hYS
     linarith [hcast]
   have hmakeA' : makespanOf t1 A' ≤ (Y.card:ℝ)/2 + 1/2 + ε*(2*(N:ℝ)) := by
-    unfold makespanOf
-    apply Finset.max'_le
-    intro y hy
-    rw [Finset.mem_image] at hy
-    obtain ⟨k, _, rfl⟩ := hy
+    have hnn : (0:ℝ) ≤ ε*(2*(N:ℝ)) := mul_nonneg (le_of_lt hε0) (by linarith [hNnn])
+    apply makespanOf_le_of_forall_load_le
+    intro k
     rcases hcov k with rfl | rfl
     · linarith [hloadA'i_le]
-    · have hnn : (0:ℝ) ≤ ε*(2*(N:ℝ)) := mul_nonneg (le_of_lt hε0) (by linarith [hNnn])
-      linarith [hloadA'j_le, hnn]
+    · linarith [hloadA'j_le, hnn]
   have hoptQ : optMakespan t1 ≤ (Y.card:ℝ)/2 + 1/2 + ε*(2*(N:ℝ)) :=
     le_trans (optMakespan_le t1 A') hmakeA'
   have hAp1 := hAp t1 ht1nonneg

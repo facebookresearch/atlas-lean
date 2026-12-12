@@ -13,7 +13,7 @@ Portions of this file are adapted from:
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0
 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
@@ -117,14 +117,18 @@ theorem eq_placeOfPoint_or_eq_placeInfty [IsAlgClosed K] [DecidableEq (RatFunc K
 def ofOption [DecidableEq (RatFunc K)] : Option K → Place K (RatFunc K) :=
   fun o => o.elim (placeInfty K) (placeOfPoint K)
 
+/-- Over any field `K`, the map `ofOption K`, sending `none` to the place at infinity of `K(x)` and
+`some a` to the zero of `x - a`, is injective. -/
+theorem ofOption_injective [DecidableEq (RatFunc K)] : Function.Injective (ofOption K) := by
+  rintro (_ | a) (_ | b) h
+  · rfl
+  · exact absurd h.symm (placeOfPoint_ne_placeInfty K b)
+  · exact absurd h (placeOfPoint_ne_placeInfty K a)
+  · exact congrArg some (placeOfPoint_injective K h)
+
 theorem ofOption_bijective [IsAlgClosed K] [DecidableEq (RatFunc K)] :
     Function.Bijective (ofOption K) := by
-  constructor
-  · rintro (_ | a) (_ | b) h
-    · rfl
-    · exact absurd h.symm (placeOfPoint_ne_placeInfty K b)
-    · exact absurd h (placeOfPoint_ne_placeInfty K a)
-    · exact congrArg some (placeOfPoint_injective K h)
+  refine ⟨ofOption_injective K, ?_⟩
   · intro v
     rcases eq_placeOfPoint_or_eq_placeInfty K v with ⟨a, ha⟩ | ha
     · exact ⟨some a, ha.symm⟩

@@ -19,9 +19,9 @@ P. Brucker and S. Knust, *Complexity results for scheduling problems*, Universit
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
+public import CSLibExt.Complexity.NPComplete.SingleMachineChainsTimeLagsTotalCompletionDefs
 
 @[expose] public section
 
@@ -44,59 +44,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance: the chains (chain `c` is the list of processing times of its jobs, in chain
-order), the time lag `l`, and the bound `K`. Job `(c, k)` is the `k`-th job of chain `c`. -/
-abbrev SingleMachineChainsTimeLagsTotalCompletionInstance := List (List ℕ) × ℕ × ℕ
+/-- **SINGLE-MACHINE CHAINS WITH CONSTANT TIME LAGS AND TOTAL COMPLETION TIME belongs to NP.** A
+yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted singleMachineChainsTimeLagsTotalCompletion_mem_NP :
+    singleMachineChainsTimeLagsTotalCompletionDec ∈ Cslib.Complexity.NP
 
-/-- The processing time of job `(c, k)`. -/
-def ptime (i : SingleMachineChainsTimeLagsTotalCompletionInstance) (c k : ℕ) : ℕ :=
-  (i.1.getD c []).getD k 0
+/-- **SAT reduces to SINGLE-MACHINE CHAINS WITH CONSTANT TIME LAGS AND TOTAL COMPLETION TIME.**
+The reduction is polynomial-time and preserves the decision on every bit string.
 
-/-- The number of jobs in chain `c`. -/
-def chainLength (i : SingleMachineChainsTimeLagsTotalCompletionInstance) (c : ℕ) : ℕ :=
-  (i.1.getD c []).length
-
-/-- Well-formedness of an instance: every chain has at least one job. -/
-def WellFormed (i : SingleMachineChainsTimeLagsTotalCompletionInstance) : Prop :=
-  ∀ c ∈ i.1, c ≠ []
-
-/-- A schedule with total completion time at most `K`: start times `S c k` such that the
-machine processes one job at a time, consecutive jobs of a chain respect the time lag, and the
-completion times `S c k + p_{c,k}` sum to at most `K`. -/
-def SingleMachineChainsTimeLagsTotalCompletionFeasible
-    (i : SingleMachineChainsTimeLagsTotalCompletionInstance) : Prop :=
-  ∃ S : ℕ → ℕ → ℕ,
-    (∀ c < i.1.length, ∀ k < chainLength i c, ∀ c' < i.1.length, ∀ k' < chainLength i c',
-      (c, k) ≠ (c', k') →
-        S c k + ptime i c k ≤ S c' k' ∨ S c' k' + ptime i c' k' ≤ S c k) ∧
-    (∀ c < i.1.length, ∀ k, k + 1 < chainLength i c →
-      S c k + ptime i c k + i.2.1 ≤ S c (k + 1)) ∧
-    (Finset.range i.1.length).sum (fun c =>
-      (Finset.range (chainLength i c)).sum (fun k => S c k + ptime i c k)) ≤ i.2.2
-
-open Classical in
-/-- SINGLE-MACHINE CHAINS WITH CONSTANT TIME LAGS AND TOTAL COMPLETION TIME as a decision problem
-over bitstrings. -/
-noncomputable def singleMachineChainsTimeLagsTotalCompletionDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := SingleMachineChainsTimeLagsTotalCompletionInstance) x with
-  | some i => decide (WellFormed i ∧ SingleMachineChainsTimeLagsTotalCompletionFeasible i)
-  | none => false
-
-/-- **SINGLE-MACHINE CHAINS WITH CONSTANT TIME LAGS AND TOTAL COMPLETION TIME is NP-complete.**
-Source: Brucker and Knust (1999); Brucker and Knust (classification tables). -/
-public theorem_wanted singleMachineChainsTimeLagsTotalCompletion_npComplete :
-    singleMachineChainsTimeLagsTotalCompletionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L singleMachineChainsTimeLagsTotalCompletionDec
+For the underlying NP-hardness result: Brucker and Knust (1999); Brucker and Knust (classification
+tables). -/
+public theorem_wanted satDec_polyManyOneRed_singleMachineChainsTimeLagsTotalCompletion :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec singleMachineChainsTimeLagsTotalCompletionDec
 
 end MetaMathlibExt.Complexity.NPComplete.SingleMachineChainsTimeLagsTotalCompletion

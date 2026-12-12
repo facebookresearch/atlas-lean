@@ -570,17 +570,11 @@ theorem sum_pow_card_filter_image_fst_eq_univ (x : R) :
         x ^ s.card =
       ((1 + x) ^ Fintype.card β - 1) ^ Fintype.card α := by
   classical
-  have h := sum_pow_card_mul_sum_powerset_compl (α := α) (β := β) x
-    (fun ℓ => (-1) ^ ℓ) (fun k => if k = 0 then 1 else 0)
-  simp only [card_eq_zero, sum_ite_eq', empty_mem_powerset, ite_true,
-    sum_powerset_compl_neg_one_pow, mul_ite, mul_one, mul_zero, ite_mul,
-    zero_mul, sum_ite_irrel, sum_const_zero] at h
-  rw [sum_filter, h, ite_eq_left (mem_range.2 (Nat.succ_pos _)), sub_eq_neg_add,
-    add_pow]
-  refine sum_congr rfl fun ℓ _ => ?_
-  rw [Nat.choose_zero_right, Nat.cast_one, Nat.sub_zero, mul_comm (_ - ℓ),
-    pow_mul]
-  ring
+  rw [← sum_pow_card_filter_image_snd_eq_univ (α := β) (β := α) x]
+  refine sum_equiv (Equiv.finsetCongr (Equiv.prodComm α β)) (fun s => ?_)
+    (fun s _ => ?_)
+  · simp [map_eq_image, image_image, Function.comp_def]
+  · rw [Equiv.finsetCongr_apply, card_map]
 
 /-- Reversing the order of summation over `range (N + 1)`. -/
 private theorem sum_range_succ_reflect {M : Type*} [AddCommMonoid M]

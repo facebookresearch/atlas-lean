@@ -1,0 +1,4 @@
+# SATISFIABILITY OF QUADRATIC EQUATIONS OVER GF(q) belongs to NP
+
+A yes-instance has a
+polynomially bounded certificate checkable in polynomial time.

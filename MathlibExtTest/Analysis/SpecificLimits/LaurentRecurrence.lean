@@ -14,7 +14,8 @@ Theorems/Thm_Polynomial_exists_polynomial_forall_tsum_mul_zpow_eq_of_shellRecurr
 P2M/Sol/S_Polynomial_exists_polynomial_forall_tsum_mul_zpow_eq_of_shellRecurrent_finsum_line.lean
 Theorems/Thm_Polynomial_exists_polynomial_forall_tsum_mul_zpow_mul_eval_eq_zpow_mul_eval_of_separatedRational_of_shellRecurrence.lean
 P2M/Sol/S_Polynomial_exists_polynomial_forall_tsum_mul_zpow_mul_eval_eq_zpow_mul_eval_of_separatedRational_of_shellRecurrence.lean
-Copyright 2026 Anthropic, PBC; licensed under Apache-2.0.
+Copyright 2026 Anthropic, PBC
+licensed under Apache-2.0.
 No individual source author is named. The source NOTICE credits Mathlib
 and its respective authors. The application and boundary proofs below
 are new and use only the inherited public recurrence and resummation APIs.

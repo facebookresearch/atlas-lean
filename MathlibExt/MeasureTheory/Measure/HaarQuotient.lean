@@ -14,7 +14,7 @@ Portions of this file are adapted from:
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0
 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
@@ -107,8 +107,8 @@ private theorem sigmaFinite_of_isClosed (H : Subgroup G)
   infer_instance
 
 /-- For a nonnegative measurable function `f` on a locally compact second
-countable group `G`, integration over a closed subgroup `H` against a
-right-invariant Haar measure gives a measurable function on the quotient
+countable group `G`, integration over a closed subgroup `H` against a Haar
+measure that is also right-invariant gives a measurable function on the quotient
 `H \ G`, evaluated at the chosen representative `q.out`. -/
 public theorem measurable_lintegral_mul_out
     (H : Subgroup G) (hH : IsClosed (H : Set G))
