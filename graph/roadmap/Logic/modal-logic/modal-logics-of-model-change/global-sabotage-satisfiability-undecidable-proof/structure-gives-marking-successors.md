@@ -15,6 +15,12 @@ most $\mathrm{md}(\varphi)$ steps of $R$ has an $R$-successor at which $s$ holds
 
 None.
 
+## Expansion
+
+Supply a settling source, or a Lean proof, for this restricted form, which covers only worlds at which $s$ fails. The
+cited propositions are worded for every world within the distance; the structure formula constrains only worlds where
+$s$ fails, and the proof of the reduction applies the proposition only to such worlds.
+
 ## Sources
 
 - C. Areces, R. Fervari, G. Hoffmann and M. Martel, “Satisfiability for relation-changing logics,” *Journal of Logic and Computation* 28(7):1443–1470, 2018, <https://doi.org/10.1093/logcom/exy022>, read in the [author-hosted 2018 copy](https://carlosareces.github.io/content/papers/files/jlc18.pdf), not the version of record: §4.2.1, Proposition 27, p. 19.
