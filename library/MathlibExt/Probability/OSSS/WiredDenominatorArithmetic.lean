@@ -57,6 +57,28 @@ theorem antitone_sum_Ico_one_le_two_sum_Icc_half
       have hle1 : a (n + 1) ≤ a (n / 2 + 1) := hanti hn
       nlinarith
 
+/-- For a nonnegative antitone sequence `a` and a nonnegative profile `θ` with `a k ≤ θ k` for
+`k ∈ [1, n/2]`, `∑_{k ∈ [1, n)} a k ≤ 2 ∑_{k ∈ [1, n)} θ k`. -/
+private theorem antitone_sum_Ico_one_le_two_sum_Ico_profile
+    (a theta : ℕ → ℝ) (ha0 : ∀ k, 0 ≤ a k) (hanti : Antitone a)
+    (htheta0 : ∀ k, 0 ≤ theta k) (n : ℕ)
+    (hcomp : ∀ k, k ∈ Icc 1 (n / 2) → a k ≤ theta k) :
+    (∑ k ∈ Ico 1 n, a k) ≤ 2 * ∑ k ∈ Ico 1 n, theta k := by
+  have htail0 := antitone_sum_Ico_one_le_two_sum_Icc_half a ha0 hanti n
+  have hfirst : (∑ k ∈ Icc 1 (n / 2), a k) ≤
+      ∑ k ∈ Icc 1 (n / 2), theta k :=
+    sum_le_sum fun k hk => hcomp k hk
+  have hsub : (∑ k ∈ Icc 1 (n / 2), theta k) ≤
+      ∑ k ∈ Ico 1 n, theta k := by
+    apply sum_le_sum_of_subset_of_nonneg
+    · intro k hk
+      rw [mem_Icc] at hk
+      rw [mem_Ico]
+      omega
+    · intro k _ _
+      exact htheta0 k
+  exact htail0.trans <| mul_le_mul_of_nonneg_left (hfirst.trans hsub) (by norm_num)
+
 /-- If `a k ≤ θ k` on `[1, n/2]`, then `∑_{k ∈ [1, n)} a k ≤ 2 ∑_{k < n} θ k`. -/
 theorem antitone_sum_Ico_one_le_two_profile
     (a theta : ℕ → ℝ) (ha0 : ∀ k, 0 ≤ a k) (hanti : Antitone a)
@@ -64,20 +86,13 @@ theorem antitone_sum_Ico_one_le_two_profile
     (hcomp : ∀ k, k ∈ Icc 1 (n / 2) → a k ≤ theta k) :
     (∑ k ∈ Ico 1 n, a k) ≤ 2 * ∑ k ∈ range n, theta k := by
   calc
-    (∑ k ∈ Ico 1 n, a k) ≤ 2 * ∑ k ∈ Icc 1 (n / 2), a k :=
-      antitone_sum_Ico_one_le_two_sum_Icc_half a ha0 hanti n
-    _ ≤ 2 * ∑ k ∈ Icc 1 (n / 2), theta k := by
-      apply mul_le_mul_of_nonneg_left _ (by norm_num)
-      exact sum_le_sum fun k hk => hcomp k hk
+    (∑ k ∈ Ico 1 n, a k) ≤ 2 * ∑ k ∈ Ico 1 n, theta k :=
+      antitone_sum_Ico_one_le_two_sum_Ico_profile a theta ha0 hanti htheta0 n hcomp
     _ ≤ 2 * ∑ k ∈ range n, theta k := by
       apply mul_le_mul_of_nonneg_left _ (by norm_num)
-      apply sum_le_sum_of_subset_of_nonneg
-      · intro k hk
-        rw [mem_Icc] at hk
-        rw [mem_range]
-        omega
-      · intro k _ _
-        exact htheta0 k
+      rw [range_eq_Ico]
+      exact sum_le_sum_of_subset_of_nonneg (Ico_subset_Ico_left zero_le_one)
+        fun k _ _ => htheta0 k
 
 /-- If additionally `a 0 ≤ θ 0`, then `∑_{k < n} a k ≤ 2 ∑_{k < n} θ k`. -/
 theorem antitone_sum_range_le_two_profile
@@ -89,31 +104,9 @@ theorem antitone_sum_range_le_two_profile
   by_cases hn : n = 0
   · subst n
     simp
-  · have hn1 : 1 ≤ n := Nat.one_le_iff_ne_zero.mpr hn
-    have htail0 := antitone_sum_Ico_one_le_two_sum_Icc_half a ha0 hanti n
-    have hfirst : (∑ k ∈ Icc 1 (n / 2), a k) ≤
-        ∑ k ∈ Icc 1 (n / 2), theta k :=
-      sum_le_sum fun k hk => hcomp k hk
-    have hsub : (∑ k ∈ Icc 1 (n / 2), theta k) ≤
-        ∑ k ∈ Ico 1 n, theta k := by
-      apply sum_le_sum_of_subset_of_nonneg
-      · intro k hk
-        rw [mem_Icc] at hk
-        rw [mem_Ico]
-        omega
-      · intro k _ _
-        exact htheta0 k
-    have htail : (∑ k ∈ Ico 1 n, a k) ≤
-        2 * ∑ k ∈ Ico 1 n, theta k :=
-      htail0.trans <| (mul_le_mul_of_nonneg_left (hfirst.trans hsub) (by norm_num))
-    have haSplit : (∑ k ∈ Ico 1 n, a k) =
-        (∑ k ∈ range n, a k) - a 0 := by
-      rw [sum_Ico_eq_sub a hn1]
-      simp
-    have hthetaSplit : (∑ k ∈ Ico 1 n, theta k) =
-        (∑ k ∈ range n, theta k) - theta 0 := by
-      rw [sum_Ico_eq_sub theta hn1]
-      simp
+  · have htail :=
+      antitone_sum_Ico_one_le_two_sum_Ico_profile a theta ha0 hanti htheta0 n hcomp
+    rw [sum_range_eq_add_Ico a (by omega), sum_range_eq_add_Ico theta (by omega)]
     linarith [hzero, htheta0 0]
 
 /-- Variant of `antitone_sum_range_le_two_profile` with the comparison required only for `2k < n`,
@@ -129,76 +122,34 @@ theorem antitone_sum_range_le_two_profile_strict
   · interval_cases n <;> simp_all
     linarith [htheta0 0]
   have hn2 : 2 ≤ n := by omega
-  have haSplit : (∑ k ∈ Ico 1 n, a k) =
-      (∑ k ∈ range n, a k) - a 0 := by
-    rw [sum_Ico_eq_sub a (by omega : 1 ≤ n)]
-    simp
-  have hthetaSplit : (∑ k ∈ Ico 1 n, theta k) =
-      (∑ k ∈ range n, theta k) - theta 0 := by
-    rw [sum_Ico_eq_sub theta (by omega : 1 ≤ n)]
-    simp
+  rw [sum_range_eq_add_Ico a (by omega), sum_range_eq_add_Ico theta (by omega)]
   by_cases heven : 2 * (n / 2) = n
   · let m := n / 2
     have hm : 2 * m = n := heven
     have hm1 : 1 ≤ m := by omega
-    have hprev := antitone_sum_Ico_one_le_two_sum_Icc_half
-      a ha0 hanti (n - 1)
     have hhalf : (n - 1) / 2 = m - 1 := by omega
-    rw [hhalf] at hprev
-    have hfirst : (∑ k ∈ Icc 1 (m - 1), a k) ≤
-        ∑ k ∈ Icc 1 (m - 1), theta k := by
-      apply sum_le_sum
-      intro k hk
-      apply hcomp k
-      · rw [mem_Icc] at hk ⊢
-        omega
-      · rw [mem_Icc] at hk
-        omega
-    have hsub : (∑ k ∈ Icc 1 (m - 1), theta k) ≤
-        ∑ k ∈ Ico 1 n, theta k := by
-      apply sum_le_sum_of_subset_of_nonneg
-      · intro k hk
-        rw [mem_Icc] at hk
-        rw [mem_Ico]
-        omega
-      · intro k _ _
-        exact htheta0 k
+    have hprev :=
+      antitone_sum_Ico_one_le_two_sum_Ico_profile a theta ha0 hanti htheta0 (n - 1)
+        fun k hk => by
+          rw [hhalf, mem_Icc] at hk
+          exact hcomp k (by rw [mem_Icc]; omega) (by omega)
+    have hsub : (∑ k ∈ Ico 1 (n - 1), theta k) ≤ ∑ k ∈ Ico 1 n, theta k :=
+      sum_le_sum_of_subset_of_nonneg (Ico_subset_Ico_right (by omega)) fun k _ _ => htheta0 k
     have hlast : a (n - 1) ≤ a m := hanti (by omega)
     have hmmid : a m ≤ theta 0 := hmiddle m hm
     have htailSplit : (∑ k ∈ Ico 1 n, a k) =
         (∑ k ∈ Ico 1 (n - 1), a k) + a (n - 1) := by
       conv_lhs => rw [show n = (n - 1) + 1 by omega]
       rw [sum_Ico_succ_top (by omega)]
-    have htail : (∑ k ∈ Ico 1 n, a k) ≤
-        2 * (∑ k ∈ Ico 1 n, theta k) + theta 0 := by
-      calc
-        (∑ k ∈ Ico 1 n, a k) =
-            (∑ k ∈ Ico 1 (n - 1), a k) + a (n - 1) := htailSplit
-        _ ≤ 2 * (∑ k ∈ Icc 1 (m - 1), a k) + a m := by linarith
-        _ ≤ 2 * (∑ k ∈ Ico 1 n, theta k) + theta 0 := by
-          nlinarith
     linarith
   · have hstrict : ∀ k, k ∈ Icc 1 (n / 2) → 2 * k < n := by
       intro k hk
       rw [mem_Icc] at hk
       have hle : 2 * (n / 2) ≤ n := by omega
       omega
-    have htail0 := antitone_sum_Ico_one_le_two_sum_Icc_half a ha0 hanti n
-    have hfirst : (∑ k ∈ Icc 1 (n / 2), a k) ≤
-        ∑ k ∈ Icc 1 (n / 2), theta k :=
-      sum_le_sum fun k hk => hcomp k hk (hstrict k hk)
-    have hsub : (∑ k ∈ Icc 1 (n / 2), theta k) ≤
-        ∑ k ∈ Ico 1 n, theta k := by
-      apply sum_le_sum_of_subset_of_nonneg
-      · intro k hk
-        rw [mem_Icc] at hk
-        rw [mem_Ico]
-        omega
-      · intro k _ _
-        exact htheta0 k
-    have htail : (∑ k ∈ Ico 1 n, a k) ≤
-        2 * ∑ k ∈ Ico 1 n, theta k :=
-      htail0.trans <| mul_le_mul_of_nonneg_left (hfirst.trans hsub) (by norm_num)
+    have htail :=
+      antitone_sum_Ico_one_le_two_sum_Ico_profile a theta ha0 hanti htheta0 n
+        fun k hk => hcomp k hk (hstrict k hk)
     linarith [htheta0 0]
 
 end OSSS
