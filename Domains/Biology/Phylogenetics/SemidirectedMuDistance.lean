@@ -26,7 +26,8 @@ and root components contribute with *multiplicity* to the representation. No rec
 or separation property is part of the network data.
 
 Reference: M. Maxfield, J. Xu and C. Ané, *A Dissimilarity Measure for Semidirected Networks*,
-IEEE/ACM TCBB 22 (2025), 684–696, doi:10.1109/TCBBIO.2025.3534780; numbering as in
+IEEE Transactions on Computational Biology and Bioinformatics 22 (2025), 684–696,
+doi:10.1109/TCBBIO.2025.3534780; numbering as in
 arXiv:2405.16035v2.
 -/
 

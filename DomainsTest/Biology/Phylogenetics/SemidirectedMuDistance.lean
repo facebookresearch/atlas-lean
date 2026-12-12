@@ -26,11 +26,11 @@ example : isolated.StronglyTreeChild := by
   refine ⟨⟨?_, ⟨_, hor (fun _ _ => false)⟩, Function.injective_id, ?_⟩, ?_⟩
   · intro s _ v p
     obtain ⟨w, _, hw⟩ := Relation.TransGen.tail'_iff.mp p
-    simpa [hz] using hw
+    simp [hz] at hw
   · intro s _ v
     exact ⟨fun _ w => hz s v w, fun _ => ⟨v, rfl⟩⟩
   · rintro s _ u ⟨v, hv⟩
-    simpa [hz] using hv
+    simp [hz] at hv
 
 private theorem isolated_rootComponent (T : Finset (Fin 1)) :
     isolated.RootComponent T ↔ T = Finset.univ := by
@@ -40,11 +40,9 @@ private theorem isolated_rootComponent (T : Finset (Fin 1)) :
     intro v
     apply (hu v).mpr
     rw [Subsingleton.elim u v]
-    exact .refl
   · rintro rfl
     refine ⟨⟨0, fun v => ⟨fun _ => ?_, fun _ => Finset.mem_univ _⟩⟩, fun _ _ _ => rfl⟩
     rw [Subsingleton.elim (0 : Fin 1) v]
-    exact .refl
 
 example : isolated.edgeRepresentation = {{((fun _ => 1), Diagram.Tag.root)}} := by
   classical
@@ -55,23 +53,22 @@ example : isolated.edgeRepresentation = {{((fun _ => 1), Diagram.Tag.root)}} := 
     · ext u v
       simp [Diagram.completion, isolated]
     · rfl
-  have hz (s : Fin 1 → Fin 1 → Bool) (u v : Fin 1) : isolated.oriented s u v = 0 := by
-    simp [Diagram.oriented, isolated]
   have hp (s : Fin 1 → Fin 1 → Bool) (v : Fin 1) :
-      (fun i => (isolated.oriented s).shortWalkCount v (isolated.leaf i)) = fun _ => 1 := by
+      (fun i => @Matrix.shortWalkCount _ _ (fun a b => Classical.propDecidable (a = b))
+        (isolated.oriented s) v (isolated.leaf i)) = fun _ => 1 := by
     funext i
-    simp [Matrix.shortWalkCount, isolated, Matrix.one_apply, Subsingleton.elim v i]
+    simp [Matrix.shortWalkCount, isolated, Subsingleton.elim v i]
   have hl (a : Sym2 (Fin 1)) : isolated.linkContribution a = 0 := by
     refine Sym2.inductionOn a fun u v => ?_
     simp [Diagram.linkContribution, Diagram.linkTerm, isolated]
   have hr : isolated.rootTerm Finset.univ = {{((fun _ => 1), Diagram.Tag.root)}} := by
-    rw [Diagram.rootTerm, if_pos ((isolated_rootComponent _).mpr rfl)]
+    rw [Diagram.rootTerm, ite_eq_left ((isolated_rootComponent _).mpr rfl)]
     congr 1
     ext x
     constructor
     · intro hx
       obtain ⟨⟨s, v⟩, _, rfl⟩ := Finset.mem_image.mp hx
-      simpa only [Finset.mem_singleton, hp]
+      exact Finset.mem_singleton.mpr (congrArg (fun z => (z, Diagram.Tag.root)) (hp s v))
     · intro hx
       obtain rfl := Finset.mem_singleton.mp hx
       let s : Fin 1 → Fin 1 → Bool := fun _ _ => false
@@ -84,7 +81,7 @@ example : isolated.edgeRepresentation = {{((fun _ => 1), Diagram.Tag.root)}} := 
   rw [Finset.sum_eq_single Finset.univ]
   · exact hr
   · intro T _ hT
-    exact if_neg fun h => hT ((isolated_rootComponent T).mp h)
+    exact ite_eq_right fun h => hT ((isolated_rootComponent T).mp h)
   · simp
 
 private def parallelArcs : Diagram 1 (Fin 2) :=
@@ -99,4 +96,4 @@ example : ¬ parallelArcs.StronglyTreeChild := by
   have hs : parallelArcs.IsRooting s := by
     simp [Diagram.IsRooting, Diagram.IsOrientation, parallelArcs]
   obtain ⟨v, hv, hd⟩ := h.2 s hs 0 ⟨1, by simp [Diagram.oriented, parallelArcs]⟩
-  fin_cases v <;> simp [Diagram.oriented, parallelArcs, Fin.sum_univ_two] at hv hd
+  fin_cases v <;> simp [Diagram.oriented, parallelArcs] at hv hd
