@@ -86,6 +86,30 @@ example : (calibrationPoly θ₃ 2 (-2)).eval (1 / 2) = 0 ∧
     (calibrationPoly θ₃ 2 (-2)).eval 1 = 0 := by
   norm_num [calibrationPoly, θ₃]
 
+/-! ### The sign conditions on $\gamma_L$, $f$ and $\alpha\beta$ are needed
+
+With $\rho = 1$, $p = 0$ (so $\delta = 0$) and $I^* = 1/4$, the cubic has two positive roots in
+each case below. -/
+
+-- $r = 1$, $\gamma_L = -1/2$, $f = \alpha = \beta = 0$, $h = 1/4$: roots $2$ and $4/3$.
+example : calibratedPrevalence ⟨1, -1 / 2, 0, 0, 0⟩ 1 (1 / 4) = 1 / 4 ∧
+    (calibrationPoly ⟨1, -1 / 2, 0, 0, 0⟩ (1 / 4) 0).eval 2 = 0 ∧
+    (calibrationPoly ⟨1, -1 / 2, 0, 0, 0⟩ (1 / 4) 0).eval (4 / 3) = 0 := by
+  norm_num [calibratedPrevalence, calibrationPoly]
+
+-- $r = 1$, $\gamma_L = 0$, $f = -1/2$, $\alpha = 1/2$, $\beta = 1$, $h = 1/2$: roots $4$ and
+-- $2/3$.
+example : calibratedPrevalence ⟨1, 0, -1 / 2, 1 / 2, 1⟩ 1 (1 / 2) = 1 / 4 ∧
+    (calibrationPoly ⟨1, 0, -1 / 2, 1 / 2, 1⟩ (1 / 4) 0).eval 4 = 0 ∧
+    (calibrationPoly ⟨1, 0, -1 / 2, 1 / 2, 1⟩ (1 / 4) 0).eval (2 / 3) = 0 := by
+  norm_num [calibratedPrevalence, calibrationPoly]
+
+-- $r = 2$, $\gamma_L = 0$, $f = 1/2$, $\alpha = 3/4$, $\beta = -1$, $h = 2$: roots $6$ and $8/3$.
+example : calibratedPrevalence ⟨2, 0, 1 / 2, 3 / 4, -1⟩ 1 2 = 1 / 4 ∧
+    (calibrationPoly ⟨2, 0, 1 / 2, 3 / 4, -1⟩ (1 / 4) 0).eval 6 = 0 ∧
+    (calibrationPoly ⟨2, 0, 1 / 2, 3 / 4, -1⟩ (1 / 4) 0).eval (8 / 3) = 0 := by
+  norm_num [calibratedPrevalence, calibrationPoly]
+
 /-! ### The next-generation matrices linearize the model at the disease-free state
 
 Without importation, along the direction $y = (y_0, y_1, y_2)$ of $(I_L, I_0, S_L)$ from the
