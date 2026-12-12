@@ -150,7 +150,7 @@ theorem gaussian_product_deviation {δ : ℝ} (hδ : 0 < δ) (hδ₁ : δ < 1) :
     linear_combination (k : ℝ)⁻¹ * hs
   calc
     _ ≤ μ.real (bad P ∪ bad M) := by
-      apply measureReal_mono
+      refine measureReal_mono ?_ (measure_ne_top μ _)
       intro ω hω
       by_contra hn
       have hp' : |avg P ω - 1| < δ := lt_of_not_ge fun h => hn (Or.inl h)

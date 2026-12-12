@@ -16,6 +16,9 @@ public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.Probability.Distributions.Gaussian.Real
 public import Mathlib.Probability.ProbabilityMassFunction.Constructions
 public import Mathlib.Probability.StrongLaw
+import Mathlib.Analysis.Calculus.Deriv.Slope
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -339,6 +342,122 @@ theorem quartet_decision_margin {x t f ε : ℝ} (he : |x - t| < 2 * ε) (hf : �
     (f < t → f / 2 < x) ∧ (t ≤ 0 → x < f / 2) := by
   obtain ⟨_, _⟩ := abs_lt.mp he
   constructor <;> intro ht <;> linarith
+
+/-- For amplification `r=2ρ²` and height `h`, the covariance row sum of the homogeneous
+leaf experiment has the scalar expression `1+(r/2)∑_{j<h}r^j`. Subtracting `r^h` gives
+`(1-r/2)∑_{j<h}r^j`, also at the critical value `r=1` and at height zero. As an algebraic
+identity this holds for every real `r`.
+
+Sources: Mossel, Roch and Sly, proof of Theorem 4, row sum and determinant ratio
+(arXiv:1109.4668); the division-free identity is derived here. -/
+theorem homogeneous_noise_sum (r : ℝ) (h : ℕ) :
+    1 + r / 2 * (∑ j ∈ Finset.range h, r ^ j) - r ^ h =
+      (1 - r / 2) * ∑ j ∈ Finset.range h, r ^ j := by
+  induction h with
+  | zero => simp
+  | succ h ih =>
+    rw [Finset.sum_range_succ, pow_succ]
+    linarith only [ih]
+
+/-- The finite-height scalar log determinant ratio after cancelling nonconstant leaf modes:
+`½ log(1+r^h/((1-r/2)∑_{j<h}r^j))`. It represents the source's expression for height
+`h>0` and `0<r=2 exp(-2w)<2`. At `h=0` Lean's total division gives zero, not the mutual
+information of a root observed exactly. This definition itself is not a probabilistic identity.
+
+Sources: Mossel, Roch and Sly, §2.5.2, proof of Theorem 4 (arXiv:1109.4668). -/
+noncomputable def homogeneousLogRatio (r : ℝ) (h : ℕ) : ℝ :=
+  Real.log (1 + r ^ h / ((1 - r / 2) * ∑ j ∈ Finset.range h, r ^ j)) / 2
+
+/-- At critical amplification `r=1`, the finite-height log ratio is `½ log(1+2/h)`
+and tends to zero as the height tends to infinity. The formula at height zero uses total division.
+
+Sources: Mossel, Roch and Sly, Theorem 4 (arXiv:1109.4668); critical calculation derived here. -/
+theorem critical_log_ratio :
+    (∀ h : ℕ, homogeneousLogRatio 1 h = Real.log (1 + 2 / (h : ℝ)) / 2) ∧
+      Tendsto (homogeneousLogRatio 1) atTop (𝓝 0) := by
+  have he (h : ℕ) : homogeneousLogRatio 1 h = Real.log (1 + 2 / (h : ℝ)) / 2 := by
+    simp [homogeneousLogRatio, div_eq_mul_inv]
+    congr 2 <;> ring
+  refine ⟨he, ?_⟩
+  simp_rw [funext he]
+  have hlim : Tendsto (fun h : ℕ => 1 + 2 / (h : ℝ)) atTop (𝓝 1) := by
+    simpa using (tendsto_const_div_atTop_nhds_zero_nat (2 : ℝ)).const_add 1
+  simpa using ((Real.continuousAt_log one_ne_zero).tendsto.comp hlim).div_const 2
+
+/-- For `0<r<1`, the homogeneous Gaussian log determinant ratio divided by `r^h` tends
+to `(1-r)/(2-r)`. This computes the exact subcritical leading coefficient of the finite
+matrix expression, rather than just its exponential rate.
+
+Sources: Mossel, Roch and Sly, Theorem 4, (12), and its determinant calculation
+(arXiv:1109.4668). -/
+theorem subcritical_log_ratio {r : ℝ} (hr : 0 < r) (hr₁ : r < 1) :
+    Tendsto (fun h : ℕ => homogeneousLogRatio r h / r ^ h) atTop (𝓝 ((1 - r) / (2 - r))) := by
+  let D := fun h : ℕ => (1 - r / 2) * ∑ j ∈ Finset.range h, r ^ j
+  let d := (1 - r / 2) * (1 - r)⁻¹
+  have hd : 0 < d := mul_pos (by dsimp; linarith) (inv_pos.mpr (by linarith))
+  have hD : Tendsto D atTop (𝓝 d) :=
+    (hasSum_geometric_of_lt_one hr.le hr₁).tendsto_sum_nat.const_mul _
+  have hp : Tendsto (fun h : ℕ => r ^ h / D h) atTop (𝓝 0) := by
+    simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one hr.le hr₁).div hD hd.ne'
+  have hpos (h : ℕ) (hh : 0 < h) : 0 < D h := by
+    apply mul_pos (by linarith : 0 < 1 - r / 2)
+    exact Finset.sum_pos (fun _ _ => pow_pos hr _) ⟨0, Finset.mem_range.mpr hh⟩
+  have hp' : Tendsto (fun h : ℕ => r ^ h / D h) atTop (𝓝[≠] 0) := by
+    refine tendsto_nhdsWithin_iff.mpr ⟨hp, ?_⟩
+    filter_upwards [eventually_gt_atTop 0] with h hh using (div_pos (pow_pos hr h) (hpos h hh)).ne'
+  have hlog : Tendsto (fun x : ℝ => x⁻¹ * Real.log (1 + x)) (𝓝[≠] 0) (𝓝 1) := by
+    simpa [smul_eq_mul] using (Real.hasDerivAt_log (one_ne_zero : (1 : ℝ) ≠ 0)).tendsto_slope_zero
+  have htotal := ((hlog.comp hp').div hD hd.ne').div_const 2
+  have hrhs : 1 / d / 2 = (1 - r) / (2 - r) := by
+    dsimp [d]
+    field_simp [show 1 - r / 2 ≠ 0 by linarith, show 2 - r ≠ 0 by linarith]
+    ring
+  rw [← hrhs]
+  refine htotal.congr' ?_
+  filter_upwards [eventually_gt_atTop 0] with h hh
+  change (r ^ h / D h)⁻¹ * Real.log (1 + r ^ h / D h) / D h / 2 =
+    Real.log (1 + r ^ h / D h) / 2 / r ^ h
+  field_simp [(hpos h hh).ne', (pow_pos hr h).ne']
+
+/-- For `1<r<2`, the homogeneous log determinant ratio converges to the strictly positive
+number `½ log(r/(2-r))`. Together with its critical and subcritical scalings this identifies
+the transition in the determinant calculation, independently of its Gaussian interpretation.
+
+Sources: Mossel, Roch and Sly, proof of Theorem 4 (arXiv:1109.4668). -/
+theorem supercritical_log_ratio {r : ℝ} (hr : 1 < r) (hr₂ : r < 2) :
+    Tendsto (homogeneousLogRatio r) atTop (𝓝 (Real.log (r / (2 - r)) / 2)) ∧
+      0 < Real.log (r / (2 - r)) / 2 := by
+  have hr₀ : 0 < r := by linarith
+  have hC : 0 < 1 - r / 2 := by linarith
+  have hR : 0 < r - 1 := by linarith
+  let D := fun h : ℕ => (1 - r / 2) * ((1 - (r⁻¹) ^ h) / (r - 1))
+  let d := (1 - r / 2) * (1 / (r - 1))
+  have hd : 0 < d := mul_pos hC (one_div_pos.mpr hR)
+  have hgeom (h : ℕ) : (∑ j ∈ Finset.range h, r ^ j) / r ^ h =
+      (1 - (r⁻¹) ^ h) / (r - 1) := by
+    rw [inv_pow]
+    field_simp [hR.ne', (pow_pos hr₀ h).ne']
+    linarith only [homogeneous_noise_sum r h]
+  have hratio (h : ℕ) : homogeneousLogRatio r h = Real.log (1 + (D h)⁻¹) / 2 := by
+    dsimp only [homogeneousLogRatio, D]
+    rw [← hgeom]
+    simp [div_eq_mul_inv, mul_comm, mul_left_comm]
+  have hpow := tendsto_pow_atTop_nhds_zero_of_lt_one (inv_nonneg.mpr hr₀.le)
+    (inv_lt_one_of_one_lt₀ hr)
+  have hD : Tendsto D atTop (𝓝 d) := by
+    simpa only [sub_zero] using
+      (((tendsto_const_nhds (x := (1 : ℝ))).sub hpow).div_const (r - 1)).const_mul (1 - r / 2)
+  have hvalue : 1 + d⁻¹ = r / (2 - r) := by
+    dsimp [d]
+    field_simp [hC.ne', hR.ne', show 2 - r ≠ 0 by linarith]
+    ring
+  have hbase : Tendsto (fun h => 1 + (D h)⁻¹) atTop (𝓝 (r / (2 - r))) := by
+    rw [← hvalue]
+    exact (hD.inv₀ hd.ne').const_add 1
+  have hgt : 1 < r / (2 - r) := (one_lt_div (by linarith)).2 (by linarith)
+  refine ⟨?_, div_pos (Real.log_pos hgt) (by norm_num)⟩
+  have hlog := (Real.continuousAt_log (lt_trans zero_lt_one hgt).ne').tendsto.comp hbase
+  exact (hlog.div_const 2).congr fun h => (hratio h).symm
 
 /-- An estimator maps `k` observations of all `2^h` fixed leaf labels to a labelled weighted
 height-`h` dyadic tree, for each height and sample size. It has no access to latent states
