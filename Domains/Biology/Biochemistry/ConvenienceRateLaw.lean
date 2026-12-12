@@ -57,7 +57,7 @@ Source: W. Liebermeister and E. Klipp, "Bringing metabolic networks to life:
 convenience rate law and thermodynamic constraints", Theoretical Biology and Medical
 Modelling 3 (2006), 41, Background, Eq. (1); Results, "The convenience kinetics",
 Eqs. (2)–(5), https://doi.org/10.1186/1742-4682-3-41. -/
-@[nolint unusedArguments]
+@[nolint unusedArguments defsWithUnderscore]
 noncomputable def convenience_rate_law
     (nA nB nAct nInh : ℕ)
     (α : Fin nA → ℕ) (β : Fin nB → ℕ)
