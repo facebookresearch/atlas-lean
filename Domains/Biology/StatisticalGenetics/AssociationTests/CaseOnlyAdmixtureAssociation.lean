@@ -53,7 +53,8 @@ private lemma tiltDen_pos (θ : I) {Ω : ℝ} (hΩ : 0 < Ω) : 0 < 1 - (θ : ℝ
   · exact add_pos_of_pos_of_nonneg (sub_pos.mpr h) (mul_nonneg θ.2.1 hΩ.le)
   · simpa [h] using hΩ
 
-/-- Unit odds recover the `Binomial(2, θ)` null mass for every `θ ∈ [0,1]` and count `k`.
+/-- Unit odds recover the `Binomial(2, θ)` null mass for every `θ ∈ [0,1]` and local chromosome
+count `k ∈ {0, 1, 2}`.
 
 Sources: Pasaniuc et al. (2011), Methods, ADM; derived here by setting `Ω = 1`. -/
 @[simp] theorem admProb_one (θ : I) (k : Fin 3) :
