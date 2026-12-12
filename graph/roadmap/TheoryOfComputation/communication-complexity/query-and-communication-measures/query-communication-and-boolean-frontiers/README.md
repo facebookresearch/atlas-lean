@@ -5,7 +5,11 @@ Advanced query, communication, and discrete Fourier results: fractional block se
 ## Pages
 
 - [Fractional block sensitivity and randomized certificate complexity](fractional-block-sensitivity.md)
-- [Lovett's $O(\sqrt{r} \log r)$ upper bound on communication complexity from rank](lovett-square-root-log-rank-bound.md)
+- [Lovett's $O(\sqrt{r} \log r)$ upper bound on communication complexity from rank](lovett-s-root-rank-bound-on-communication-complexity.md)
+- [Low-rank sign matrices have large discrepancy](low-rank-sign-matrices-have-large-discrepancy.md)
+- [Large discrepancy gives large nearly monochromatic rectangles](large-discrepancy-gives-large-nearly-monochromatic-rectangles.md)
+- [Nearly monochromatic rectangles of low-rank sign matrices contain monochromatic ones](nearly-monochromatic-rectangles-of-low-rank-sign-matrices-contain-monochromatic-ones.md)
+- [Large monochromatic rectangles give protocols for low-rank functions](monochromatic-rectangles-give-protocols-for-low-rank-functions.md)
 - [BJKS information-complexity direct-sum lower bound for disjointness](bjks-information-complexity-disjointness.md)
 - [Braverman–Rao theorem: internal information cost equals amortized communication](braverman-rao-information-equals-amortized-communication.md)
 - [Tight multiparty unique set-disjointness bound](multiparty-unique-disjointness-lower-bound.md)
