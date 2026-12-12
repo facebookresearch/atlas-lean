@@ -369,7 +369,10 @@ private theorem smallBall_le_of_forall_le_abs {A : ℝ} (hA0 : 0 ≤ A)
         field_simp
 
 /-- **Lévy concentration with many large coefficients** (the uses of the
-Lévy–Kolmogorov–Rogozin inequality in Lemmas 4.4 and 5.1 of the paper). -/
+Lévy–Kolmogorov–Rogozin inequality in Lemmas 4.4 and 5.1 of the paper). There is a universal
+constant `C > 0` such that for every finite type `ι`, `p ∈ (0, 1/2]`, `x : ι → ℝ`, nonempty
+`s : Finset ι` and `r > 0` with `r ≤ |x i|` for `i ∈ s`, and every `t ≥ r`,
+`levyConc p x t ≤ C t / (r √(p |s|))`. -/
 theorem levyConc_le_of_large_coords :
     ∃ C : ℝ, 0 < C ∧ ∀ (ι : Type u) [Fintype ι] [DecidableEq ι] (p : ℝ), 0 < p → p ≤ 1 / 2 →
       ∀ (x : ι → ℝ) (s : Finset ι) (r : ℝ), 0 < r → s.Nonempty → (∀ i ∈ s, r ≤ |x i|) →
@@ -387,7 +390,9 @@ theorem levyConc_le_of_large_coords :
           (fun i => hxs i i.2) hcard c hrt
         rwa [Fintype.card_coe] at h
 
-/-- **Lemma 5.1 of the paper.** Incompressible vectors have threshold `O(1 / √n)`. -/
+/-- **Lemma 5.1 of the paper.** Let `p ∈ (0, 1/2]` and `δ, ν ∈ (0, 1]`. There are `K > 0` and
+`L₀ ≥ 1` such that for `n ≥ 2`, `L ≥ L₀` and every `(δ, ν)`-incompressible unit vector `x` of
+`ℝⁿ`, `threshold p x L ≤ K / √n`. -/
 theorem threshold_le_of_mem_incomp {p δ ν : ℝ} (hp₀ : 0 < p) (hp₁ : p ≤ 1 / 2) (hδ₀ : 0 < δ)
     (hδ₁ : δ ≤ 1) (hν₀ : 0 < ν) (hν₁ : ν ≤ 1) :
     ∃ K : ℝ, 0 < K ∧ ∃ L₀ : ℝ, 1 ≤ L₀ ∧ ∀ n : ℕ, 2 ≤ n → ∀ L, L₀ ≤ L →

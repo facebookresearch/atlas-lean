@@ -41,13 +41,17 @@ open Finset
 def extZ {n : ℕ} (x : Fin n → ℤ) : ℕ → ℤ :=
   fun k => if h : k < n then x ⟨k, h⟩ else 0
 
-/-- **The averaged function** `f_{A,p,k}` of the paper (formula (4.1)), by recursion. -/
+/-- **The averaged function** `f_{A,p,k}` of the paper (formula (4.1)), by recursion:
+`averaged p f x 0 = f` and
+`averaged p f x (k + 1) t = (1 - p) averaged p f x k t + p averaged p f x k (t + x k)`. -/
 noncomputable def averaged (p : ℝ) (f : ℤ → ℝ) (x : ℕ → ℤ) : ℕ → ℤ → ℝ
   | 0 => f
   | k + 1 => fun t => (1 - p) * averaged p f x k t + p * averaged p f x k (t + x k)
 
-/-- Closed form of `averaged` as a Bernoulli expectation: `averaged p f x k t` is the expectation
-of `f (t + ∑_{j<k} b_j x_j)` for independent Bernoulli(`p`) variables `b_j`. -/
+/-- Closed form of `averaged`: for every real `p`, `averaged p f x k t` is the sum over
+`v : Fin k → Bool` of `wWeight (fun _ => p) v * f (t + ∑ j, if v j then x j else 0)`; for
+`p ∈ [0, 1]` this is the expectation of `f (t + ∑_{j<k} b_j x_j)` for independent
+Bernoulli(`p`) variables `b_j`. -/
 theorem averaged_eq_sum (p : ℝ) (f : ℤ → ℝ) (x : ℕ → ℤ) (k : ℕ) (t : ℤ) :
     averaged p f x k t =
       ∑ v : Fin k → Bool, wWeight (fun _ => p) v * f (t + ∑ j : Fin k, if v j then x j else 0) := by
@@ -89,13 +93,14 @@ theorem averaged_congr (p : ℝ) (f : ℤ → ℝ) {x y : ℕ → ℤ} {k : ℕ}
     simp only [averaged]
     rw [ih fun i hi => h i (by omega), h k (by omega)]
 
-/-- A probability mass function on `ℤ`. -/
+/-- A probability mass function on `ℤ`: `f` is nonnegative and summable with `∑' t, f t = 1`. -/
 structure IsProbMass (f : ℤ → ℝ) : Prop where
   nonneg : ∀ t, 0 ≤ f t
   summable : Summable f
   tsum_eq_one : ∑' t, f t = 1
 
-/-- `log₂ f` is `η`-Lipschitz, in multiplicative form. -/
+/-- `log₂ f` is `η`-Lipschitz, in multiplicative form: for every `t`,
+`f (t + 1) ≤ 2 ^ η * f t` and `f t ≤ 2 ^ η * f (t + 1)`. -/
 def IsLogLipschitz (η : ℝ) (f : ℤ → ℝ) : Prop :=
   ∀ t, f (t + 1) ≤ (2 : ℝ) ^ η * f t ∧ f t ≤ (2 : ℝ) ^ η * f (t + 1)
 
@@ -161,14 +166,15 @@ theorem IsProbMass.le_one {f : ℤ → ℝ} (hf : IsProbMass f) (t : ℤ) : f t 
   rw [← hf.tsum_eq_one]
   exact hf.summable.le_tsum t fun j _ => hf.nonneg j
 
-/-- A nonnegative summable function on `ℤ` is square-summable. -/
+/-- The square of a probability mass function on `ℤ` is summable. -/
 theorem IsProbMass.summable_sq {f : ℤ → ℝ} (hf : IsProbMass f) : Summable fun t => f t ^ 2 := by
   refine Summable.of_nonneg_of_le (fun t => sq_nonneg _) (fun t => ?_) hf.summable
   nlinarith [hf.nonneg t, hf.le_one t]
 
-/-- **`(N, n, K, δ)`-admissible sets** (Section 4 of the paper), in explicit form. Indices are
-`0`-based: coordinate `i` is "small" when `i + 1 ≤ δ n`. An origin-symmetric union of two
-integer intervals avoiding `[-N, N]` is `[a, b] ∪ [-b, -a]` with `N < a`. -/
+/-- **`(N, n, K, δ)`-admissible sets** (Section 4 of the paper), in explicit form, with
+`0`-based indices: for every `i` with `i + 1 ≤ δ n`, `A i = [a, b] ∪ [-b, -a]` for integers
+`a > N` and `b` with `b - a + 1 ≥ N`; for every other `i`, `A i = [-R, R]` for an integer
+`R ≥ N`; `∏ i, |A i| ≤ (K N)ⁿ`; and every element of every `A i` is less than `n N`. -/
 structure IsAdmissible (N n : ℕ) (K δ : ℝ) (A : Fin n → Finset ℤ) : Prop where
   small_coord : ∀ i : Fin n, ((i : ℕ) + 1 : ℝ) ≤ δ * n →
     ∃ a b : ℤ, (N : ℤ) < a ∧ (N : ℤ) ≤ b - a + 1 ∧ A i = Icc a b ∪ Icc (-b) (-a)
@@ -214,8 +220,8 @@ theorem IsAdmissible.isLongIntervalUnion {N n : ℕ} {K δ : ℝ} {A : Fin n →
       exact Set.pairwiseDisjoint_singleton _ _
     · rw [hAi, singleton_biUnion]
 
-/-- On a small coordinate of an admissible product set, every element has absolute value larger
-than `N`. -/
+/-- If `A` is `(N, n, K, δ)`-admissible and `i + 1 ≤ δ n`, every element of `A i` has absolute
+value larger than `N`. -/
 theorem IsAdmissible.lt_abs {N n : ℕ} {K δ : ℝ} {A : Fin n → Finset ℤ}
     (hA : IsAdmissible N n K δ A) {i : Fin n} (hi : ((i : ℕ) + 1 : ℝ) ≤ δ * n) {z : ℤ}
     (hz : z ∈ A i) : (N : ℤ) < |z| := by

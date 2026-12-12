@@ -468,11 +468,13 @@ private lemma exists_interval_length {g : ℤ → ℝ} {R μ a : ℝ} {N : ℕ} 
 
 
 open Classical in
-/-- **Proposition 4.7 of the paper** (the `ℓ₂` update). Let `g₁, g₂ ≥ 0` be summable, let
-`log₂ g₁` be `μ⁴`-Lipschitz, let every `N` consecutive values of `g₁` sum to at most `R N`, and let
-some `N` consecutive values contain at least `μ N` values `≥ 8R`. Then for all but a `C μ`
-fraction of `l ≥ N` consecutive shifts `y`, the average `(1 - p) g₁ + p g₂ (· + y)` has squared
-`ℓ₂`-norm at most `(1 - p) ‖g₁‖₂² + p ‖g₂‖₂² - c p (1 - p) μ⁶ R² N`. -/
+/-- **Proposition 4.7 of the paper** (the `ℓ₂` update). There are universal constants `C, c > 0`
+such that the following holds. Let `R > 0`, `0 < p < 1`, `0 < μ ≤ 1/64`, `1 ≤ N ≤ l` and
+`j ∈ ℤ`; let `g₁, g₂ ≥ 0` be summable, let `log₂ g₁` be `μ⁴`-Lipschitz, let every `N`
+consecutive values of `g₁` sum to at most `R N`, and let some `N` consecutive values of `g₁`
+include at least `μ N` values `≥ 8R`. Then for at least `(1 - C μ) l` of the shifts
+`y ∈ [j, j + l)`, the function `(1 - p) g₁ + p g₂ (· + y)` has squared `ℓ₂`-norm at most
+`(1 - p) ‖g₁‖₂² + p ‖g₂‖₂² - c p (1 - p) μ⁶ R² N`. -/
 theorem card_l2_update_ge :
     ∃ C c : ℝ, 0 < C ∧ 0 < c ∧ ∀ (R p μ : ℝ) (N : ℕ) (g₁ g₂ : ℤ → ℝ) (j : ℤ) (l : ℕ),
       0 < R → 0 < p → p < 1 → 0 < μ → μ ≤ 1 / 64 → 1 ≤ N → N ≤ l →

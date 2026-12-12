@@ -380,11 +380,7 @@ private theorem exists_int_point_of_level {m N : ℕ} {p s δ ν L T Cr cr Cop L
 `δ ∈ (0, 1/2]`, `ν ∈ (0, 1]` and `K > 0`. For every `L₁` there are `L ≥ max L₁ 1` and `m₀` such
 that for `m ≥ m₀`, `n = m + 1`, `s ∈ [-1, 0]` and `(1 - p + ε)ⁿ K / √n ≤ T ≤ K / √n`, the
 probability that the unit normal `Y` to the first `m` columns of `B + s J` is
-`(δ, ν)`-incompressible with threshold `𝒯_p(Y, L) ∈ (T / 2, T]` is at most `2⁻ⁿ (1 + √n / K)`.
-Uses `exists_int_rounding` (Lemma 5.2),
-`exists_perm_family_mem_latticeBox` (Corollary 5.4), `latticeBox_isAdmissible` (Lemma 5.5),
-`card_levyConc_ge_le` (Corollary 4.3, with `ε / 2`), `tensorization_one` and
-`bernProb_opNorm_le`. -/
+`(δ, ν)`-incompressible with threshold `𝒯_p(Y, L) ∈ (T / 2, T]` is at most `2⁻ⁿ (1 + √n / K)`. -/
 theorem bernProb_threshold_level_le {p ε δ ν K : ℝ} (hp₀ : 0 < p) (hp₁ : p ≤ 1 / 2)
     (hε₀ : 0 < ε) (hε₁ : ε ≤ p / 2) (hδ₀ : 0 < δ) (hδ₁ : δ ≤ 1 / 2) (hν₀ : 0 < ν) (hν₁ : ν ≤ 1)
     (hK : 0 < K) (L₁ : ℝ) :

@@ -359,11 +359,12 @@ private theorem wExp_near_le {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (y : Fin 
 
 end Rounding
 
-/-- **Lemma 5.2 of the paper** (randomized rounding). If the Bernoulli(`p`) sum of `y` satisfies
-`P(|∑ bᵢ yᵢ - a| ≤ t) ≤ L t` for all `t ≥ √n`, then there is an integer vector `y'` with
-`‖y - y'‖∞ ≤ 1` whose Bernoulli sum satisfies the same bound with `C L` in place of `L`, whose Lévy
-concentration at scale `√n` is at least `c` times that of `y`, and whose coordinate sum is within
-`C √n` of that of `y`; `C` and `c` are universal constants. -/
+/-- **Lemma 5.2 of the paper** (randomized rounding). There are universal constants `C, c > 0`
+such that the following holds for `0 < p ≤ 1/2`, `y ∈ ℝⁿ`, `L > 0` and `a ∈ ℝ`. If the
+Bernoulli(`p`) sum of `y` satisfies `P(|∑ bᵢ yᵢ - a| ≤ t) ≤ L t` for all `t ≥ √n`, then there is
+an integer vector `y'` with `‖y - y'‖∞ ≤ 1` whose Bernoulli sum satisfies the same bound with
+`C L` in place of `L`, whose Lévy concentration at scale `√n` is at least `c` times that of `y`,
+and whose coordinate sum is within `C √n` of that of `y`. -/
 theorem exists_int_rounding :
     ∃ C c : ℝ, 0 < C ∧ 0 < c ∧ ∀ (n : ℕ) (p : ℝ), 0 < p → p ≤ 1 / 2 →
       ∀ (y : Fin n → ℝ) (L a : ℝ), 0 < L →

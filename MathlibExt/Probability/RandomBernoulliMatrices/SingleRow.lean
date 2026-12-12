@@ -293,10 +293,9 @@ private theorem smallBall_le_of_abs_le {n : ℕ} {p : ℝ} (hp₀ : 0 < p) (hp�
       ≤ P.real {ω | a ≤ Z ω ∧ Z ω ≤ b} := measureReal_mono hsub
     _ ≤ 3 * r / σ + 84 * (ρ / σ) := by linarith [hb'.2, ha''.1]
 
-/-- Single-vector anticoncentration (inside the proof of Lemma 3.5 of the paper): a unit vector
-has `levyConc p x r ≤ 1 - p + ε` for some `r > 0` depending only on `p` and `ε`. Large
-`ℓ∞`-norm: condition on all but the largest coordinate. Small `ℓ∞`-norm: Berry–Esseen
-(`berry_esseen_finsetSum_gaussian`). -/
+/-- Single-vector anticoncentration (inside the proof of Lemma 3.5 of the paper): for
+`p ∈ (0, 1/2]` and `ε > 0` there is `r > 0` such that every unit vector `x` of every `ℝⁿ` has
+`levyConc p x r ≤ 1 - p + ε`. -/
 theorem exists_levyConc_le_one_sub {p ε : ℝ} (hp₀ : 0 < p) (hp₁ : p ≤ 1 / 2) (hε : 0 < ε) :
     ∃ r : ℝ, 0 < r ∧ ∀ (n : ℕ) (x : EuclideanSpace ℝ (Fin n)), ‖x‖ = 1 →
       levyConc p (fun i => x i) r ≤ 1 - p + ε := by

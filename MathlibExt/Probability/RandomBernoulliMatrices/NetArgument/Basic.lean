@@ -62,9 +62,8 @@ theorem levyConc_comp_perm (p : ℝ) (x : ι → ℝ) (σ : Equiv.Perm ι) (t : 
   rw [hset]
   exact wProb_comp_embedding _ _ _
 
-/-- At a positive threshold `θ = 𝒯_p(x, L)` the concentration at scale `θ` is at least `L θ`:
-the threshold is a supremum of points `t ≤ θ` with `L t < levyConc p x t`, and the
-concentration function is nondecreasing. -/
+/-- For `p ∈ [0, 1]`, `L ≥ 0` and a positive threshold `θ = 𝒯_p(x, L)`, the concentration at
+scale `θ` is at least `L θ`. -/
 theorem mul_threshold_le_levyConc {p : ℝ} (hp₀ : 0 ≤ p) (hp₁ : p ≤ 1) (x : ι → ℝ) {L : ℝ}
     (hL : 0 ≤ L) (hpos : 0 < threshold p x L) :
     L * threshold p x L ≤ levyConc p x (threshold p x L) := by
@@ -91,7 +90,8 @@ theorem mul_threshold_le_levyConc {p : ℝ} (hp₀ : 0 ≤ p) (hp₁ : p ≤ 1) 
   rw [div_lt_iff₀ hL0] at ht
   linarith
 
-/-- Moving the center of a small ball by at most `d` costs `d` in the radius. -/
+/-- For `p ∈ [0, 1]`, moving the center of a small ball by at most `d` costs `d` in the radius:
+`|c - c'| ≤ d` gives `smallBall p x c' t ≤ smallBall p x c (t + d)`. -/
 theorem smallBall_le_smallBall_add {p : ℝ} (hp₀ : 0 ≤ p) (hp₁ : p ≤ 1) (x : ι → ℝ)
     {c c' t d : ℝ} (h : |c - c'| ≤ d) : smallBall p x c' t ≤ smallBall p x c (t + d) := by
   refine wProb_mono (isCoinVec_const hp₀ hp₁) fun v hv => ?_
@@ -176,7 +176,8 @@ theorem firstColsEmb_apply (m : ℕ) (ji : Fin m × Fin (m + 1)) :
     firstColsEmb m ji = (ji.2, ji.1.castSucc) :=
   rfl
 
-/-- The transposed first `m` columns of a Bernoulli matrix form a Bernoulli matrix. -/
+/-- The transposed first `m` columns of a Bernoulli matrix form a Bernoulli matrix: for every
+`p`, the `bernProb p`-probability that `b ∘ firstColsEmb m ∈ S` equals `bernProb p S`. -/
 theorem bernProb_firstCols (p : ℝ) (m : ℕ) (S : Set (Fin m × Fin (m + 1) → Bool)) :
     bernProb p {b : Fin (m + 1) × Fin (m + 1) → Bool | b ∘ firstColsEmb m ∈ S} =
       bernProb p S :=

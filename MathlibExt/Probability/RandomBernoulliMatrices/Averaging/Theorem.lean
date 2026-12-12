@@ -195,10 +195,11 @@ private theorem card_block_step {p : ℝ} {n a m : ℕ} (h : a + m ≤ n) (A : F
 
 open Classical in
 /-- **Theorem 4.2 of the paper.** Let `δ ∈ (0, 1]`, `p ∈ (0, 1/2]`, `ε ∈ (0, p)` and `K ≥ 1`.
-There is `L > 0` such that for every `M ≥ 1`, for `n` large enough and a suitable `η ∈ (0, 1]`:
-if `1 ≤ N ≤ (1 - p + ε)⁻ⁿ`, `A` is `(N, n, K, δ)`-admissible and `f` is a probability mass
-function on `ℤ` whose `log₂` is `η`-Lipschitz, then `‖f_{A,p,n}‖∞ ≤ L / (N √n)` for all but a
-proportion `exp (-M n)` of the points of `A`.
+There is `L > 0` such that for every `M ≥ 1` there are `n₀ ≥ 1` and `η ∈ (0, 1]` with the
+following property: if `n ≥ n₀`, `1 ≤ N ≤ (1 - p + ε)⁻ⁿ`, `A` is `(N, n, K, δ)`-admissible and
+`f` is a probability mass function on `ℤ` whose `log₂` is `η`-Lipschitz, then
+`averaged p f (extZ x) n ≤ L / (N √n)` everywhere for all but a proportion `exp (-M n)` of the
+points `x ∈ Fintype.piFinset A`.
 
 The hypothesis `K ≥ 1` is the paper's; the proof does not use it, because `K` enters only
 through the admissibility of `A`. -/
@@ -636,10 +637,10 @@ private theorem exists_averaged_ge_of_levyConc {p : ℝ} (hp₀ : 0 ≤ p) (hp�
 
 open Classical in
 /-- **Corollary 4.3 of the paper.** Let `δ, ε > 0` with `δ ≤ 1`, `p ∈ (0, 1/2]` and `K ≥ 1`.
-There is `L > 0` such that for every `M ≥ 1` and `n` large enough, if `1 ≤ N ≤ (1 - p + ε)⁻ⁿ`
-and `A` is `(N, n, K, δ)`-admissible, then the Lévy concentration function of
-`∑ i, b i * x i` at radius `√n` is below `L / N` for all but a proportion `exp (-M n)` of the
-points `x` of `A`. -/
+There is `L > 0` such that for every `M ≥ 1` there is `n₀ ≥ 1` with the following property: if
+`n ≥ n₀`, `1 ≤ N ≤ (1 - p + ε)⁻ⁿ` and `A` is `(N, n, K, δ)`-admissible, then the Lévy
+concentration function of `∑ i, b i * x i` at radius `√n` is below `L / N` for all but a
+proportion `exp (-M n)` of the points `x ∈ Fintype.piFinset A`. -/
 theorem card_levyConc_ge_le {δ ε p K : ℝ} (hδ₀ : 0 < δ) (hδ₁ : δ ≤ 1) (hε₀ : 0 < ε)
     (hp₀ : 0 < p) (hp₁ : p ≤ 1 / 2) (hK : 1 ≤ K) :
     ∃ L : ℝ, 0 < L ∧ ∀ M : ℝ, 1 ≤ M → ∃ n₀ : ℕ, 1 ≤ n₀ ∧

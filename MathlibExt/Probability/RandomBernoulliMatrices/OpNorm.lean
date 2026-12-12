@@ -39,10 +39,9 @@ open Finset Matrix MeasureTheory Metric ProbabilityTheory Real
 
 /-! ### Volumetric nets -/
 
-/-- **Volumetric bound for separated sets.** In a finite-dimensional real normed space, a finite
-set of points of norm at most `R` that are pairwise more than `ε` apart has at most
-`(1 + 2R/ε)^dim` elements: the balls of radius `ε/2` around them are disjoint and lie in the ball
-of radius `R + ε/2`. -/
+/-- **Volumetric bound for separated sets.** In a finite-dimensional real normed space, for
+`R ≥ 0` and `ε > 0`, a finite set of points of norm at most `R` that are pairwise more than `ε`
+apart has at most `(1 + 2R/ε)^dim` elements. -/
 theorem card_le_of_separated {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     [FiniteDimensional ℝ E] {F : Finset E} {R ε : ℝ} (hR : 0 ≤ R) (hε : 0 < ε)
     (hF : ∀ y ∈ F, ‖y‖ ≤ R) (hsep : ∀ y ∈ F, ∀ z ∈ F, y ≠ z → ε < ‖y - z‖) :
@@ -86,8 +85,8 @@ theorem card_le_of_separated {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ
   rw [this, le_div_iff₀ hpow]
   exact hle
 
-/-- **Volumetric net.** A subset `S` of a subspace `V` with all norms at most `R` has an
-`ε`-net `F ⊆ S` with at most `(1 + 2R/ε)^dim V` points. -/
+/-- **Volumetric net.** For `R ≥ 0` and `ε > 0`, a subset `S` of a subspace `V` of `ℝⁿ` with
+all norms at most `R` has an `ε`-net `F ⊆ S` with at most `(1 + 2R/ε)^dim V` points. -/
 theorem exists_net {n : ℕ} (V : Submodule ℝ (EuclideanSpace ℝ (Fin n)))
     {S : Set (EuclideanSpace ℝ (Fin n))} (hSV : S ⊆ V) {R ε : ℝ} (hR : 0 ≤ R)
     (hSR : ∀ x ∈ S, ‖x‖ ≤ R) (hε : 0 < ε) :
@@ -219,9 +218,11 @@ private theorem bernProb_sum_ge_le {ι : Type*} [Fintype ι] [DecidableEq ι] {p
 
 /-! ### The operator norm through nets -/
 
-/-- **Operator norm from `1/4`-nets of both spheres.** If every unit vector of `E` is within
-`1/4` of a point of `Nx`, every unit vector of `F` is within `1/4` of a point of `Ny`, and
-`⟨y', f x'⟩ < t` for all `x' ∈ Nx`, `y' ∈ Ny`, then `‖f x‖ ≤ (16/9) t ‖x‖` for every `x`. -/
+/-- **Operator norm from `1/4`-nets of both spheres.** Let `f : E →ₗ[ℝ] F` be a linear map
+between real inner product spaces with `E` finite-dimensional, and let `t ≥ 0`. If every unit
+vector of `E` is within `1/4` of a point of `Nx`, every unit vector of `F` is within `1/4` of a
+point of `Ny`, and `⟨y', f x'⟩ < t` for all `x' ∈ Nx`, `y' ∈ Ny`, then `‖f x‖ ≤ (16/9) t ‖x‖`
+for every `x`. -/
 theorem norm_apply_le_of_nets {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [FiniteDimensional ℝ E] [NormedAddCommGroup F] [InnerProductSpace ℝ F]
     (f : E →ₗ[ℝ] F) {Nx : Finset E} {Ny : Finset F}

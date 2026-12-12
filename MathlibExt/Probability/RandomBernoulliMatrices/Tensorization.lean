@@ -173,9 +173,10 @@ private theorem bernExp_exp_neg_sq_le {β : Type*} [Fintype β] [DecidableEq β]
         exact sum_geometric_two_le J
     _ = 5 * K * ε := by ring
 
-/-- **Tensorization, part (1).** If each row function `g a` of a random Bernoulli matrix
-satisfies the small-ball bound `P(|g a| ≤ ε) ≤ K ε` for all `ε ≥ ε₀`, then for `ε ≥ ε₀` the
-probability that `∑ a, (g a)² ≤ ε² |α|` is at most `(C K ε) ^ |α|`, with `C` universal. -/
+/-- **Tensorization, part (1).** There is a universal constant `C > 0` such that the following
+holds for `p ∈ [0, 1]`, `K > 0` and `ε₀ > 0`. If each row function `g a` of a random
+Bernoulli(`p`) matrix satisfies the small-ball bound `P(|g a| ≤ ε) ≤ K ε` for all `ε ≥ ε₀`, then
+for `ε ≥ ε₀` the probability that `∑ a, (g a)² ≤ ε² |α|` is at most `(C K ε) ^ |α|`. -/
 theorem tensorization_one :
     ∃ C : ℝ, 0 < C ∧ ∀ (α : Type u) (β : Type v) [Fintype α] [DecidableEq α] [Fintype β]
       [DecidableEq β] (p : ℝ), 0 ≤ p → p ≤ 1 → ∀ (g : α → (β → Bool) → ℝ) (K ε₀ : ℝ),
@@ -222,10 +223,9 @@ theorem tensorization_one :
         rw [Finset.prod_const, Finset.card_univ, ← mul_one (N : ℝ), Real.exp_nat_mul]
         ring
 
-/-- **Tensorization, part (2).** If each row function `g a` of a random Bernoulli matrix
-satisfies `P(|g a| ≤ η) ≤ τ` with `η > 0`, then for `0 < ε ≤ 1` the probability that
-`∑ a, (g a)² ≤ η² ε |α|` is at most `(e / ε) ^ (ε |α|) * τ ^ (|α| - ε |α|)`: at most `ε |α|`
-rows can have `|g a| > η`. -/
+/-- **Tensorization, part (2).** Let `p ∈ [0, 1]`, `η > 0` and `τ ≥ 0`. If each row function
+`g a` of a random Bernoulli(`p`) matrix satisfies `P(|g a| ≤ η) ≤ τ`, then for `0 < ε ≤ 1` the
+probability that `∑ a, (g a)² ≤ η² ε |α|` is at most `(e / ε) ^ (ε |α|) * τ ^ (|α| - ε |α|)`. -/
 theorem tensorization_two {α β : Type*} [Fintype α] [DecidableEq α] [Fintype β] [DecidableEq β]
     {p : ℝ} (hp₀ : 0 ≤ p) (hp₁ : p ≤ 1) (g : α → (β → Bool) → ℝ) {η τ : ℝ} (hη : 0 < η)
     (hτ : 0 ≤ τ) (h : ∀ a, bernProb p {w | |g a w| ≤ η} ≤ τ) {ε : ℝ} (hε₀ : 0 < ε)
@@ -335,8 +335,10 @@ theorem tensorization_two {α β : Type*} [Fintype α] [DecidableEq α] [Fintype
         gcongr
 
 /-- **Lemma 3.5 of the paper**, with `1 - p` relaxed to `1 - p + ε'` (enough for
-Proposition 3.6): for a unit vector `x`, the image of `x` under an `m × n` Bernoulli matrix
-shifted by `s J` is rarely short. -/
+Proposition 3.6). Let `p ∈ (0, 1/2]` and `ε' > 0`. There is `γ > 0` such that for every
+`ε ∈ (0, 1]`, all `m` and `n`, every shift `s` and every unit vector `x ∈ ℝⁿ`, the probability
+that `‖(B + s J) x‖ ≤ γ √(ε m)` for an `m × n` Bernoulli(`p`) matrix `B` is at most
+`(e / ε) ^ (ε m) (1 - p + ε') ^ (m - ε m)`. -/
 theorem bernProb_shifted_image_small_le {p ε' : ℝ} (hp₀ : 0 < p) (hp₁ : p ≤ 1 / 2)
     (hε' : 0 < ε') :
     ∃ γ : ℝ, 0 < γ ∧ ∀ ε : ℝ, 0 < ε → ε ≤ 1 → ∀ (m n : ℕ) (s : ℝ)

@@ -148,9 +148,11 @@ private theorem exists_sum_averaged_le :
         mul_le_mul_of_nonneg_left hab (by positivity)
     _ = C₀ * Real.sqrt 2 * T * (N * Real.sqrt (p * m)) := by ring
 
-/-- **Lemma 4.4 of the paper**, first part. If at least `δ₀ n` leading coordinates of `x`
-exceed `N` in absolute value and more than `δ₀ n` steps are averaged, then `averaged p f (extZ x) ℓ`
-has mass at most `C / √(δ₀ n p)` on every integer interval of length at most `N`. -/
+/-- **Lemma 4.4 of the paper**, first part. There is a universal constant `C > 0` such that the
+following holds. Let `0 < p ≤ 1/2`, `0 < δ₀ ≤ δ`, `δ₀ ≤ 1`, `1 ≤ δ₀ n`, `δ₀ n < ℓ` and `1 ≤ N`;
+let `A` be `(N, n, K, δ)`-admissible, `f` a probability mass function on `ℤ` and
+`x ∈ Fintype.piFinset A`. Then `averaged p f (extZ x) ℓ` has mass at most `C / √(δ₀ n p)` on
+every integer interval `[a, a + k)` with `k ≤ N`. -/
 theorem sum_Ico_averaged_le :
     ∃ C : ℝ, 0 < C ∧ ∀ (p δ₀ δ K : ℝ) (n N ℓ : ℕ) (A : Fin n → Finset ℤ) (f : ℤ → ℝ)
       (x : Fin n → ℤ), 0 < p → p ≤ 1 / 2 → 0 < δ₀ → δ₀ ≤ δ → δ₀ ≤ 1 → 1 ≤ δ₀ * n →
@@ -486,9 +488,10 @@ private theorem dependsOnPrefix_nondecayEvent {n : ℕ} (p : ℝ) (f : ℤ → �
 open Classical in
 /-- **Proposition 4.5 of the paper** (rough decay; `L` depends on `M`). Let `M > 0`,
 `p ∈ (0, 1/2]`, `δ ∈ (0, 1]` and `ε ∈ (0, p)`. There are `L > 0` and `n₀` such that for
-`n ≥ n₀`, `n / 2 ≤ ℓ ≤ n`, `1 ≤ N ≤ 2ⁿ`, a `(N, n, K, δ)`-admissible `A` and a probability mass
-function `f ≤ F` on `ℤ`, the proportion of `x ∈ A` for which `averaged p f (extZ x) ℓ` exceeds
-`max (L / (N √n)) ((1 - p + ε) ^ ℓ F)` somewhere is at most `exp (-M n)`. -/
+`n ≥ n₀`, `n / 2 ≤ ℓ ≤ n`, `1 ≤ N ≤ 2ⁿ`, every `K` and `F`, a `(N, n, K, δ)`-admissible `A` and a
+probability mass function `f ≤ F` on `ℤ`, the proportion of `x ∈ Fintype.piFinset A` for which
+`averaged p f (extZ x) ℓ` exceeds `max (L / (N √n)) ((1 - p + ε) ^ ℓ F)` somewhere is at most
+`exp (-M n)`. -/
 theorem card_rough_decay_le {M p δ ε : ℝ} (hM : 0 < M) (hp₀ : 0 < p) (hp₁ : p ≤ 1 / 2)
     (hδ₀ : 0 < δ) (hδ₁ : δ ≤ 1) (hε₀ : 0 < ε) (hε₁ : ε < p) :
     ∃ L : ℝ, 0 < L ∧ ∃ n₀ : ℕ, ∀ (n ℓ N : ℕ) (K F : ℝ) (A : Fin n → Finset ℤ) (f : ℤ → ℝ),

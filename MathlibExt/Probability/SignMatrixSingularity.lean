@@ -77,11 +77,11 @@ open MeasureTheory ProbabilityTheory MathlibExt.Probability.RandomBernoulliMatri
 private noncomputable def signPi (n : ℕ) : Measure (Fin n × Fin n → ℝ) :=
   Measure.pi fun _ => rademacherMeasure
 
-private instance : IsProbabilityMeasure rademacherMeasure := by
+private local instance : IsProbabilityMeasure rademacherMeasure := by
   unfold rademacherMeasure
   infer_instance
 
-private instance (n : ℕ) : IsProbabilityMeasure (signPi n) := by
+private local instance (n : ℕ) : IsProbabilityMeasure (signPi n) := by
   unfold signPi
   infer_instance
 

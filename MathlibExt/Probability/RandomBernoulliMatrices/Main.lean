@@ -14,8 +14,9 @@ Portions of this file are adapted from:
 `manifests/problems/annals_random_bernoulli_matrices.toml`, rev 1, submitter David Ledvinka),
 based on `AnnalsChallenge/AnnalsOfMathematics/2020-191-2-RandomBernoulliMatrices.lean`
 (https://github.com/ImperialCollegeLondon/AnnalsChallenge, v1.0.0, e32eb14).
+Copyright (c) 2025 David Ledvinka. All rights reserved.
 Copyright 2026 Lean FRO, LLC.
-Authors: David Ledvinka (problem submitter)
+Authors: David Ledvinka (AnnalsChallenge file and lean-eval problem submission).
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 
 The adapted portions are the statements and docstrings of `σ_min`, `rademacherMeasure`,

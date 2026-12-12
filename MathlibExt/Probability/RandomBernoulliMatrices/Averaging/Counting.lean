@@ -99,10 +99,10 @@ private theorem card_filter_le_of_update_mem (A : Fin n → Finset ℤ) (S : Fin
   · exact le_of_mul_le_mul_right hle (by exact_mod_cast h0)
 
 open Classical in
-/-- **Sequential counting.** If each event `E i` depends only on the coordinates `j ≤ i` and,
-whatever the other coordinates are, at most a `q`-fraction of the values of coordinate `i`
-satisfy it, then at most `q ^ |I| · |Fintype.piFinset A|` points satisfy all events `E i`,
-`i ∈ I`. -/
+/-- **Sequential counting.** Let `q ≥ 0`, let each event `E i` depend only on the coordinates
+`j ≤ i`, and suppose that for `i ∈ I` and every `x ∈ Fintype.piFinset A` at most `q |A i|` values
+`a ∈ A i` satisfy `E i (Function.update x i a)`. Then at most `q ^ |I| · |Fintype.piFinset A|`
+points of `Fintype.piFinset A` satisfy all events `E i`, `i ∈ I`. -/
 theorem card_filter_forall_le (A : Fin n → Finset ℤ) (E : Fin n → (Fin n → ℤ) → Prop)
     (hE : ∀ i : Fin n, DependsOnPrefix i (E i)) (I : Finset (Fin n)) {q : ℝ} (hq : 0 ≤ q)
     (h : ∀ i ∈ I, ∀ x ∈ Fintype.piFinset A,
@@ -141,7 +141,11 @@ theorem card_filter_forall_le (A : Fin n → Finset ℤ) (E : Fin n → (Fin n �
       _ = q ^ s.card * q * #(Fintype.piFinset A) := by ring
 
 open Classical in
-/-- **Binomial tail.** At most `C(|I|, r) q^r |A|` points satisfy at least `r` of the events. -/
+/-- **Binomial tail.** Let `q ≥ 0`, let each event `E i` depend only on the coordinates `j ≤ i`,
+and suppose that for `i ∈ I` and every `x ∈ Fintype.piFinset A` at most `q |A i|` values
+`a ∈ A i` satisfy `E i (Function.update x i a)`. Then for every `r`, at most
+`C(|I|, r) q^r |Fintype.piFinset A|` points of `Fintype.piFinset A` satisfy at least `r` of the
+events `E i`, `i ∈ I`. -/
 theorem card_filter_many_le (A : Fin n → Finset ℤ) (E : Fin n → (Fin n → ℤ) → Prop)
     (hE : ∀ i : Fin n, DependsOnPrefix i (E i)) (I : Finset (Fin n)) {q : ℝ} (hq : 0 ≤ q)
     (h : ∀ i ∈ I, ∀ x ∈ Fintype.piFinset A,

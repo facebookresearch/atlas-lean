@@ -37,17 +37,19 @@ namespace MathlibExt.Probability.RandomBernoulliMatrices
 
 open Finset
 
-/-- The radius of the `k`-th coordinate set (`1`-based `k`) of `𝒜(n, δ, ν, T)`: for
-`2 ≤ k ≤ δ n` the dyadic level is `j = ⌊log₂ (δ n / k)⌋ + 1`, so
-`2^(-j) δ n < k ≤ 2^(-j+1) δ n`. -/
+/-- The radius of the `k`-th coordinate set (`1`-based `k`) of `𝒜(n, δ, ν, T)`:
+`⌈2 √n / T⌉ + 1` if `k = 1`; otherwise, if `k ≤ δ n`, `⌈2 ^ ((j + 3) / 2) / (√δ T)⌉ + 1` with
+the dyadic level `j = Nat.log 2 ⌊δ n / k⌋₊ + 1`; and `⌈√8 / (√δ T)⌉ + 1` in the remaining
+cases. -/
 noncomputable def latticeRadius (n : ℕ) (δ T : ℝ) (k : ℕ) : ℤ :=
   if k = 1 then ⌈2 * Real.sqrt n / T⌉ + 1
   else if (k : ℝ) ≤ δ * n then
     ⌈(2 : ℝ) ^ ((((Nat.log 2 ⌊δ * n / k⌋₊ + 1 : ℕ) : ℝ) + 3) / 2) / (Real.sqrt δ * T)⌉ + 1
   else ⌈Real.sqrt 8 / (Real.sqrt δ * T)⌉ + 1
 
-/-- The coordinate sets of `𝒜(n, δ, ν, T)`. The first `δ n` coordinates avoid
-`[1 - ⌊ν/T⌋, ⌊ν/T⌋ - 1]`. -/
+/-- The coordinate sets of `𝒜(n, δ, ν, T)`: coordinate `i` (`0`-based) ranges over the
+integers `z` with `|z| ≤ latticeRadius n δ T (i + 1)` and, when `i + 1 ≤ δ n`, also
+`⌊ν / T⌋ ≤ |z|`. -/
 noncomputable def latticeBox (n : ℕ) (δ ν T : ℝ) (i : Fin n) : Finset ℤ :=
   if ((i : ℕ) + 1 : ℝ) ≤ δ * n then
     {z ∈ Icc (-latticeRadius n δ T (i + 1)) (latticeRadius n δ T (i + 1)) | ⌊ν / T⌋ ≤ |z|}
@@ -274,12 +276,11 @@ private theorem two_pow_level_bounds {n k : ℕ} {δ : ℝ} (hk1 : 1 ≤ k) (hk 
     have h3 : (⌊δ * n / k⌋₊ : ℝ) + 1 ≤ 2 ^ (Nat.log 2 ⌊δ * n / k⌋₊ + 1) := by exact_mod_cast h2
     linarith
 
-/-- **Lemma 5.3 and Corollary 5.4 of the paper.** For `n ≥ 2` and `δ ∈ [1/n, 1/2]` there is a
-family of at most `Cⁿ` permutations of `Fin n` with the following property: whenever
-`x ∈ Incomp_n(δ, ν)`, `ν / T ≥ 2`, `τ ∈ [T/2, T]` and the integer vector `y` is within
-sup-distance `1` of `(√n / τ) x`, some permutation of the family moves `y` into
-`latticeBox n δ ν T`. The family consists of permutations sorting vectors by absolute value
-across the cuts `⌊2⁻ʲ δ n⌋`; it depends on `δ`, which is all the proof of Theorem A needs. -/
+/-- **Lemma 5.3 and Corollary 5.4 of the paper.** There is `C > 0` such that for `n ≥ 2` and
+`δ ∈ [1/n, 1/2]` there is a family of at most `Cⁿ` permutations of `Fin n` with the following
+property: whenever `0 < ν ≤ 1`, `T > 0`, `ν / T ≥ 2`, `τ ∈ [T/2, T]`, `x ∈ Incomp_n(δ, ν)` and
+the integer vector `y` is within sup-distance `1` of `(√n / τ) x`, some permutation `σ` of the
+family satisfies `y (σ i) ∈ latticeBox n δ ν T i` for every `i`. -/
 theorem exists_perm_family_mem_latticeBox :
     ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ, 2 ≤ n → ∀ δ : ℝ, 1 / n ≤ δ → δ ≤ 1 / 2 →
       ∃ perms : Finset (Equiv.Perm (Fin n)), (perms.card : ℝ) ≤ C ^ n ∧

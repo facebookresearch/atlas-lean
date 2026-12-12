@@ -31,7 +31,7 @@ under permutations of the columns (`wProb_comp_embedding`) give the bound.
 
 namespace MathlibExt.Probability.RandomBernoulliMatrices
 
-/-- The shifted Bernoulli matrix `B + s J` of a Boolean matrix. -/
+/-- The shifted Bernoulli matrix `B + s J` of a Boolean matrix: `boolMat b + constMat s`. -/
 def shiftedMat {α β : Type*} (s : ℝ) (b : α × β → Bool) : Matrix α β ℝ :=
   boolMat b + constMat s
 
@@ -83,11 +83,11 @@ private theorem inner_toEuclideanLin_normalExcept {n : ℕ} (M : Matrix (Fin n) 
     rw [real_inner_smul_left, (normalExcept_spec M k).2 j hj, mul_zero]
   · simp
 
-/-- **Invertibility via distance** (formula (3.2) of the paper). For `δ, ν > 0`, every shift `s`
-and every `t`, with `n = m + 1`, the probability that `‖(B + s J) x‖ ≤ t / √n` for some
-`(δ, ν)`-incompressible unit vector `x` is at most `1 / δ` times the probability that the last
-column of `B + s J` has inner product at most `t / ν` in absolute value with the unit normal to
-the other columns. -/
+/-- **Invertibility via distance** (formula (3.2) of the paper). For `p ∈ [0, 1]`, `δ, ν > 0`,
+every shift `s` and every `t`, with `n = m + 1`, the probability that `‖(B + s J) x‖ ≤ t / √n` for
+some `(δ, ν)`-incompressible unit vector `x` is at most `1 / δ` times the probability that the
+last column of `B + s J` has inner product at most `t / ν` in absolute value with the unit normal
+to the other columns. -/
 theorem bernProb_incomp_small_image_le {p : ℝ} (hp₀ : 0 ≤ p) (hp₁ : p ≤ 1) (m : ℕ) {δ ν : ℝ}
     (hδ : 0 < δ) (hν : 0 < ν) (s t : ℝ) :
     bernProb p {b : Fin (m + 1) × Fin (m + 1) → Bool |
