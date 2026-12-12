@@ -41,7 +41,7 @@ This node has no prerequisites.
   ("Let ν : X̃ → X be the blowing up of B_F, and let E := ν⋆(B_F). It is an effective vertical
   Cartier divisor on the integral scheme X̃. Let us consider the map i_K : X̃_K → P(F)_K."; "The map
   i_K : X̃_K → P(F)_K extends uniquely to a morphism i : X̃ → P(F), by the very definition of a
-  blowing up."; "(it exists by the properness of the map ν : X̃ → X)").
+  blowing up."; "(it exists by the properness of the map ν : X̃ → X)"). (not read; unverified)
 - The Stacks Project, commit `a04446e57ec1fbc252a871afcec7752fb2807b14`, Chapter Divisors,
   Section Blowing up,
   <https://github.com/stacks/stacks-project/blob/a04446e57ec1fbc252a871afcec7752fb2807b14/divisors.tex>,

@@ -33,8 +33,9 @@ open scoped IntermediateField
 
 /-- **Square root of the signed prime in a cyclotomic field.** For every odd prime $p$,
 $\mathbb Q(\zeta_p)$ contains an element whose square is $(-1)^{(p-1)/2}p$.
-Milne, *Algebraic Number Theory*, Chapter 8, “Application: the quadratic reciprocity law”,
-p. 143. -/
+
+Source: J. S. Milne, [*Algebraic Number Theory*](https://www.jmilne.org/math/CourseNotes/ANT.pdf), version 3.08,
+Chapter 8, “Application: the quadratic reciprocity law”, p. 143. -/
 theorem exists_sq_eq_signed_prime (p : ℕ) (hp : p.Prime) (hp₂ : p ≠ 2) :
     ∃ x : CyclotomicField p ℚ, x ^ 2 = (-1) ^ ((p - 1) / 2) * p := by
   let K := CyclotomicField p ℚ
@@ -58,8 +59,10 @@ theorem exists_sq_eq_signed_prime (p : ℕ) (hp : p.Prime) (hp₂ : p ≠ 2) :
 
 /-- **Generator of the unique quadratic subfield.** Let $p$ be an odd prime and let $x$ be any
 square root of $(-1)^{(p-1)/2}p$ in $\mathbb Q(\zeta_p)$. Then $\mathbb Q(x)$ is the unique
-intermediate field of degree two over $\mathbb Q$. Milne, *Algebraic Number Theory*, Chapter 8,
-“Application: the quadratic reciprocity law”, first paragraph, p. 143. -/
+intermediate field of degree two over $\mathbb Q$.
+
+Source: J. S. Milne, [*Algebraic Number Theory*](https://www.jmilne.org/math/CourseNotes/ANT.pdf), version 3.08,
+Chapter 8, “Application: the quadratic reciprocity law”, first paragraph, p. 143. -/
 theorem adjoin_eq_quadratic_subfield (p : ℕ) (hp : p.Prime) (hp₂ : p ≠ 2)
     (x : CyclotomicField p ℚ) (hx : x ^ 2 = (-1) ^ ((p - 1) / 2) * p) :
     ℚ⟮x⟯ = intermediateFieldOfFinrank p 2 hp (hp.even_sub_one hp₂).two_dvd := by
