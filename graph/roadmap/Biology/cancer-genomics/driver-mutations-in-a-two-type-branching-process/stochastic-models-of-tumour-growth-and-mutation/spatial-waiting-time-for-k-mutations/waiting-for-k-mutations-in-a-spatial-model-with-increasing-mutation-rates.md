@@ -1,10 +1,11 @@
 # Waiting time for `k` mutations under slow mutation
 
 **Model.** Cells occupy the $d$-dimensional torus $[0,L]^d$ of volume $N=L^d$, where $d\ge1$.
-Initially every point has type $0$. For each $i\ge1$, type-$(i-1)$ points acquire an $i$th
-mutation at rate $\mu_{N,i}>0$ per unit volume. Each mutation spreads deterministically as a ball
-with speed $\alpha_N>0$, replacing points of lower type. Let $\sigma_k$ be the first time at which
-some point has type $k$.
+Initially every point has type $0$. For each $i\ge1$, the type-$i$ mutation events form a Poisson
+process in space-time of intensity $\mu_{N,i}>0$ on the torus, independently for different $i$.
+An event at a point of type $i-1$ gives it type $i$. Each mutation spreads deterministically as a
+ball with speed $\alpha_N>0$, replacing points of lower type. Let $\sigma_k$ be the first time at
+which some point has type $k$.
 
 Assume that the mutation rates are asymptotically increasing in the sense of Eq. (2) of the source:
 
@@ -14,13 +15,13 @@ $$
 
 so $\mu_{N,i}/\mu_{N,i+1}$ remains bounded as $N\to\infty$ for every $i\ge1$.
 
-**Theorem (slow-mutation regime).** Fix $k\ge1$. Suppose
+**Theorem (slow-mutation regime).** Fix $k\in\mathbb N$. Suppose
 
 $$
 \mu_{N,1}\ll\frac{\alpha_N}{N^{(d+1)/d}},
 $$
 
-and, for $1\le i\le k$,
+that is, $\mu_{N,1}N^{(d+1)/d}/\alpha_N\to0$, and, for $1\le i\le k$,
 
 $$
 \frac{\mu_{N,i}}{\mu_{N,1}}\longrightarrow c_i\in(0,\infty].
@@ -37,7 +38,7 @@ in distribution as $N\to\infty$.
 
 ## Remarks
 
-The other mutation-rate regimes and distance limits remain on the pages
+The other mutation-rate regimes and distance limits are stated on the pages
 [Fast later mutations](../../tendsto-in-distribution-waiting-time-fas.md),
 [Nucleation regime](../../tendsto-waiting-time-nucleation.md),
 [Mixed regime](../../tendsto-waiting-time-mixed.md),
