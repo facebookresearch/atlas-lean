@@ -2,6 +2,10 @@
 
 Suppose every language in $\mathrm{NP}$ has a deterministic polynomial-time truth-table reduction to MOCSP. If $\mathrm{EXP}\subseteq\mathrm{P/poly}$, then $\mathrm{EXP}=\mathrm{NEXP}$. The small-circuit hypothesis concerns every language decidable in deterministic exponential time.
 
+## Expansion
+
+Separate two steps of Proposition B.1 into proof prerequisites. One page should bound the number of **wires** needed by an oracle circuit computing the target truth table in each query of the padded reduction; the substring lemma counts ordinary Boolean **gates**. A second should show that enumerating the candidate oracle circuits up to the relevant wire threshold and testing them against the given target and oracle tables takes deterministic exponential time in the original, unpadded input length.
+
 ## Depends on
 
 - [Polynomial-time truth-table reduction](polynomial-time-truth-table-reduction.md)

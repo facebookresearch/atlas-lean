@@ -6,6 +6,10 @@ $$
 \mathrm{CC}^O(T)>\tfrac12\ell(\log_2 m+\log_2 t).
 $$
 
+## Expansion
+
+Two proof prerequisites need separate pages: the upper bound on the probability that one fixed circuit within the wire budget computes the entire random table, and the upper bound on the number of circuits with that wire budget. The proof of Theorem 3.1 uses both in its union bound.
+
 ## Depends on
 
 - [The masked truth-table oracle of a set system](set-cover-oracle.md)

@@ -1,9 +1,9 @@
 # Nondeterministic time hierarchy for constructible time bounds
 
-Let $f,g:\mathbb N\to\mathbb N$ be time-constructible bounds. A bound $h$ here is at least linear and its value $h(n)$ in binary can be computed on inputs of length $n$ in time $O(h(n))$. If $f(n+1)=o(g(n))$ as $n\to\infty$, then
+Let $f,g:\mathbb N\to\mathbb N$ be time-constructible bounds. A bound $h$ here is at least linear and its value $h(n)$ in binary can be computed on inputs of length $n$ in time $O(h(n))$. If $f(n+1)=o(g(n))$ as $n\to\infty$, there exists a language $L$ of binary strings such that
 
 $$
-\mathrm{NTIME}(f)\subsetneq\mathrm{NTIME}(g).
+L\in\mathrm{NTIME}(g)\setminus\mathrm{NTIME}(f).
 $$
 
 Here $\mathrm{NTIME}(h)$ denotes the languages decidable by a nondeterministic multitape Turing machine in time $O(h(n))$.
