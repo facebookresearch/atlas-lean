@@ -35,8 +35,8 @@ positive true standard deviation, not to parameters estimated from the same obse
 * C. I. Siettos and L. Russo, *Mathematical modeling of infectious disease dynamics*, Virulence
   4 (2013), 295–306, https://doi.org/10.4161/viru.24041, section "Statistical-Based Methods for
   Epidemic Surveillance", "Regression methods": cyclic regression, Gaussian errors,
-  epidemic-free fitting and their two-sided threshold alert. The planned page's one-sided
-  normal-quantile rule is an adaptation, and its oracle size is derived here.
+  epidemic-free fitting and their two-sided threshold alert. The one-sided normal-quantile
+  rule adapts their two-sided rule, and its oracle size is derived here.
 * R. E. Serfling, *Methods for current statistical analysis of excess pneumonia-influenza
   deaths*, Public Health Reports 78 (1963), 494–506, https://doi.org/10.2307/4591848.
 -/
@@ -161,9 +161,9 @@ structure IsModel {Ω : Type*} [MeasurableSpace Ω] {K : ℕ} (μ : Measure Ω)
 /-- **Pointwise one-sided Serfling alert.** For any baseline value `μhat`, scale `σhat` and
 response `y`, the alert is the strict inequality `μhat + Φ⁻¹(1 - α) σhat < y`. In surveillance
 one supplies the fitted baseline and residual standard deviation; `measureReal_alert` instead
-uses their true values. The planned page's one-sided convention is an adaptation: Siettos and
-Russo (2013), "Regression methods", display the two-sided rule `|y(t) - μ| > k` with a threshold
-from a confidence interval. The meaningful normal-quantile levels have `0 < α < 1`; outside
+uses their true values. This one-sided rule adapts the two-sided rule `|y(t) - μ| > k` that
+Siettos and Russo (2013), "Regression methods", display, with a threshold from a confidence
+interval. The meaningful normal-quantile levels have `0 < α < 1`; outside
 that interval the underlying `cdfQuantile` uses its documented junk value. -/
 noncomputable def alert (α μhat σhat y : ℝ) : Prop :=
   μhat + cdfQuantile (gaussianReal 0 1) (1 - α) * σhat < y
@@ -180,8 +180,9 @@ private theorem harmonic_amplitude_phase (γ δ θ : ℝ) :
   simpa [Real.seasonalComponent] using
     (Real.seasonalComponent_spec (ω := 1) one_ne_zero γ δ 0 0).1 θ
 
-/-- **Amplitude–phase form and realizability of the Serfling harmonics.** The baseline is the
-sum of harmonics with amplitudes `√(γₖ² + δₖ²)` and quadrant-aware phases `arg(γₖ + δₖ i)`;
+/-- **Amplitude–phase form and realizability of the Serfling harmonics.** The baseline is its
+intercept and linear trend, plus the quadratic term when enabled, plus harmonics with amplitudes
+`√(γₖ² + δₖ²)` and quadrant-aware phases `arg(γₖ + δₖ i)`;
 a zero coefficient pair has phase zero. Each phase satisfies `tan φₖ = δₖ / γₖ`, using Lean's
 totalized tangent and division (`x / 0 = 0`), not an inverse-tangent choice of quadrant.
 Conversely, every amplitude `A ≥ 0` and real phase `φ` is realized, at every angle, by some
