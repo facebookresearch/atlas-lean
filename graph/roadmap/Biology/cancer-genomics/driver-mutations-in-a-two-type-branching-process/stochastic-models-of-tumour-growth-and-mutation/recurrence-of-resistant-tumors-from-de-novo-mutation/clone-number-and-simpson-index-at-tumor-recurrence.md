@@ -24,29 +24,42 @@ $$
 Let $I_n(t)$ be the number of mutant clones born before $t$ that never go extinct,
 $\widehat I_n(t)$ the number born before $t$ and alive at $t$, and
 $R_n(t)=\sum_i(X_{i,n}(t)/Z_1^n(t))^2$ the Simpson index of resistant clone sizes
-$X_{i,n}(t)$, with $R_n(t)=0$ when $Z_1^n(t)=0$. Under the model's stochastic noise law:
+$X_{i,n}(t)$, with $R_n(t)=0$ when $Z_1^n(t)=0$. Under the model's stochastic noise law, the following limits hold.
 
-1. $\mathbb E[Z_1^n(t)]=\Phi_1^n(t)$ for every $n$ and every $t\ge0$;
-2. $\zeta_n\sim(\alpha/\lambda_1)\log n$;
-3. for every $\varepsilon>0$ and $u<(1-\alpha)/2$,
-   $$\mathbb P\!\left(n^u|\gamma_n-\zeta_n|>\varepsilon\right)\longrightarrow0;$$
-4. for every $\varepsilon>0$ and
-   $u<\min\{(1-\alpha)/2,-\lambda_0\alpha/(2\lambda_1)\}$,
-   $$
-   \mathbb P\!\left(
-     n^u\left|\frac{I_n(\gamma_n)}{n^{1-\alpha}}+
-       \frac{\lambda_1}{\lambda_0r_1}\right|>\varepsilon\right)\longrightarrow0;
-   $$
-5. the same limit holds with $\widehat I_n(\gamma_n)$ in place of $I_n(\gamma_n)$ for every
-   $\varepsilon>0$ and
-   $u<\min\{(1-\alpha)/2,-\lambda_0\alpha/(2\lambda_1),\alpha\}$;
-6. for every $\varepsilon>0$ and $u<\min\{\alpha/4,(1-\alpha)/4\}$,
-   $$
-   \mathbb P\!\left(
-     n^u\left|n^{1-\alpha}R_n(\gamma_n)-
-       \frac{2r_1(\lambda_1-\lambda_0)^2}{
-         \lambda_1(2\lambda_1-\lambda_0)}\right|>\varepsilon\right)\longrightarrow0.
-   $$
+**1. Resistant mean.** For every $n$ and $t\ge0$,
+$\mathbb E[Z_1^n(t)]=\Phi_1^n(t)$.
+
+**2. Recurrence scale.** As $n\to\infty$,
+$\zeta_n\sim(\alpha/\lambda_1)\log n$.
+
+**3. Recurrence time.** For every $\varepsilon>0$ and $u<(1-\alpha)/2$,
+
+$$
+\mathbb P\!\left(n^u|\gamma_n-\zeta_n|>\varepsilon\right)\longrightarrow0.
+$$
+
+**4. Surviving-clone count.** For every $\varepsilon>0$ and
+$u<\min\{(1-\alpha)/2,-\lambda_0\alpha/(2\lambda_1)\}$,
+
+$$
+\mathbb P\!\left(
+  n^u\left|\frac{I_n(\gamma_n)}{n^{1-\alpha}}+
+    \frac{\lambda_1}{\lambda_0r_1}\right|>\varepsilon\right)\longrightarrow0.
+$$
+
+**5. Living-clone count.** The same limit holds with $\widehat I_n(\gamma_n)$ in place of
+$I_n(\gamma_n)$ for every $\varepsilon>0$ and
+$u<\min\{(1-\alpha)/2,-\lambda_0\alpha/(2\lambda_1),\alpha\}$.
+
+**6. Simpson index.** For every $\varepsilon>0$ and
+$u<\min\{\alpha/4,(1-\alpha)/4\}$,
+
+$$
+\mathbb P\!\left(
+  n^u\left|n^{1-\alpha}R_n(\gamma_n)-
+    \frac{2r_1(\lambda_1-\lambda_0)^2}{
+      \lambda_1(2\lambda_1-\lambda_0)}\right|>\varepsilon\right)\longrightarrow0.
+$$
 
 In items 3–6 each deviation event also includes $\{\gamma_n=\infty\}$.
 
