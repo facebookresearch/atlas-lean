@@ -34,7 +34,9 @@ This is a definition.
 
 ## Remarks
 
-The register initially holds the class of position $0$. The source's claims beyond the statement above. "Proposition 2.2. The language of each safety 1ARA$_1$ is safety", that is, closed under limits of finite prefixes, and "Proposition 2.3. Safety 1ARA$_1$ are closed under finite intersections and finite unions, in logarithmic space." (Lazić, Section 2.2.) The source bases the definition on the weak two-way alternating register automata of Demri and Lazić; their one-way automata with one register, which accept by a weak (rank parity) condition, are [one-way alternating automata with one register](one-way-alternating-one-register-automata.md).
+The source's claims beyond the statement above. "Proposition 2.2. The language of each safety 1ARA$_1$ is safety", that is, closed under limits of finite prefixes, and "Proposition 2.3. Safety 1ARA$_1$ are closed under finite intersections and finite unions, in logarithmic space." (Lazić, Section 2.2.) "The definition of safety one-way alternating 1-register automata below is based on the more general one of weak two-way alternating register automata in [Demri and Lazić 2009]." (Lazić, Section 2.2.)
+
+The one-way automata with one register of Demri and Lazić, which accept by a weak (rank parity) condition, are [one-way alternating automata with one register](one-way-alternating-one-register-automata.md).
 
 ## Sources
 

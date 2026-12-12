@@ -18,7 +18,7 @@ None.
 
 ## Remarks
 
-The source's claims beyond the statement above. Before this paper, "it was established in [Kaminski and Francez 1994, Appendix A] that containment of the language of an automaton in 1NRA in the language of an automaton in 1NRA$_1$ is decidable over finite data words. In particular, nonemptiness for 1URA$_1$ (see Theorem 2.7) over finite data words is decidable." (Demri and Lazić, Section 4, before Theorem 4.4.)
+The source's claims beyond the statement above. "In terms of the definitions in this paper, it was established in [Kaminski and Francez 1994, Appendix A] that containment of the language of an automaton in 1NRA in the language of an automaton in 1NRA$_1$ is decidable over finite data words. In particular, nonemptiness for 1URA$_1$ (see Theorem 2.7) over finite data words is decidable." (Demri and Lazić, Section 4, before Theorem 4.4.)
 
 The same bounds hold for satisfiability of LTL with the freeze quantifier and one register over finite data words, which [Freeze LTL with past or a second register is Σ¹₁-complete on data words](../../../Logic/temporal-logic/temporal-logics-on-data-words/freeze-ltl-with-past-or-two-registers.md) records beside its main result. Over data $\omega$-words the problem is [undecidable](nonemptiness-of-alternating-one-register-automata-on-data-omega-words.md).
 
