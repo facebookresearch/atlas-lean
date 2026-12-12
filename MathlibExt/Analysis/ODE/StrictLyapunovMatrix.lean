@@ -14,6 +14,7 @@ public import Mathlib.Topology.Algebra.Module.FiniteDimension
 public import Mathlib.LinearAlgebra.Matrix.ToLin
 import MathlibExt.Analysis.ODE.LyapunovStability
 import Mathlib.Analysis.Calculus.FDeriv.Bilinear
+import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.Analysis.Normed.Module.Normalize
 import Mathlib.LinearAlgebra.Matrix.BilinearForm
@@ -49,7 +50,7 @@ private theorem quadratic_lower {P : Matrix ι ι ℝ} (hP : P.PosDef) :
     (hd x).continuousAt
   obtain ⟨c, hc₀, hmin⟩ := (isCompact_sphere (0 : ι → ℝ) 1).exists_forall_le' hc.continuousOn
     (a := (0 : ℝ)) fun v hv => by
-      have hn : v ≠ 0 := by rintro rfl; simpa using hv
+      have hn : v ≠ 0 := by rintro rfl; simp at hv
       simpa [B, form_apply] using hP.dotProduct_mulVec_pos hn
   refine ⟨c, hc₀, fun v => ?_⟩
   by_cases hv : v = 0
@@ -94,10 +95,10 @@ private theorem local_dissipation {f : (ι → ℝ) → ι → ℝ} {z : ι → 
   have hsum : B v e + B e v ≤ c * ‖v‖ ^ 2 := by
     calc B v e + B e v ≤ 2 * K * ‖v‖ * ‖e‖ := by linarith only [hb₁, hb₂]
       _ ≤ 2 * K * ‖v‖ * (ε * ‖v‖) := by gcongr
-      _ = c * ‖v‖ ^ 2 := by dsimp [ε]; field_simp; ring
+      _ = c * ‖v‖ ^ 2 := by dsimp [ε]; field_simp
   change B v (f x) + B (f x) v ≤ -(2 * ρ) * B v v
   rw [show f x = A *ᵥ v + e by dsimp [e]; abel]
-  simp only [map_add, ContinuousLinearMap.add_apply]
+  simp only [map_add, add_apply]
   simp only [B, form_apply] at hsum ⊢
   linarith
 
@@ -121,7 +122,7 @@ theorem decay_of_strict_lyapunov_matrix {f : (ι → ℝ) → ι → ℝ} {z : �
   let V := fun x : ι → ℝ => B (x - z) (x - z)
   let D := fun x : ι → ℝ => B (x - z) + B.flip (x - z)
   have hV (x : ι → ℝ) : HasFDerivAt V (D x) x := by
-    have h := (hasFDerivAt_id x).sub_const z
+    have h := (hasFDerivAt_id (𝕜 := ℝ) x).sub_const z
     exact (B.hasFDerivAt_of_bilinear h h).congr_fderiv (ContinuousLinearMap.ext fun _ => rfl)
   obtain ⟨c, hc, hl⟩ := quadratic_lower hP
   obtain ⟨R, hR, hdiss⟩ := local_dissipation hz hd hQ
@@ -143,10 +144,10 @@ theorem decay_of_strict_lyapunov_matrix {f : (ι → ℝ) → ι → ℝ} {z : �
   have hstart : V (x 0) ≤ m := (hinit (x 0) (by simpa [mem_ball, dist_eq_norm] using hx₀)).le
   have hpath (t : ℝ) (ht : 0 ≤ t) := (hV (x t)).comp_hasDerivAt t (hx t ht)
   have hstay (t : ℝ) (ht : 0 ≤ t) : V (x t) ≤ m := by
-    apply image_le_of_deriv_right_lt_deriv_boundary (f := V ∘ x) (B := fun _ => m)
+    refine image_le_of_deriv_right_lt_deriv_boundary (f := V ∘ x) (B := fun _ => m)
       (fun s hs => (hpath s hs.1).continuousAt.continuousWithinAt)
       (fun s hs => (hpath s hs.1).hasDerivWithinAt) hstart (fun s => hasDerivAt_const s m)
-      _ (right_mem_Icc.mpr ht)
+      ?_ (right_mem_Icc.mpr ht)
     intro s _ heq
     change V (x s) = m at heq
     have h := hdiss (x s) (hin _ heq.le)

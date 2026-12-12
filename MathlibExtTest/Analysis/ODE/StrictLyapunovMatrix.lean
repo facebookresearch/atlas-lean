@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Analysis.ODE.StrictLyapunovMatrix
+import Mathlib.Tactic.FinCases
 
 open Matrix MathlibExt.Analysis.ODE
 
