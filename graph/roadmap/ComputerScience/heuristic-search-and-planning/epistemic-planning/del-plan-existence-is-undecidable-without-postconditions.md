@@ -1,6 +1,6 @@
 # Plan existence for S5 epistemic actions without postconditions is undecidable for two or more agents
 
-In epistemic planning with at least two agents and equivalence (S5) accessibility relations, plan existence is undecidable already for purely epistemic actions, that is, event models without postconditions: for every fixed $n \ge 2$, no algorithm decides, given an S5 epistemic state, a set of $n$ S5 epistemic actions without postconditions and a goal formula, whether some finite sequence of these actions is applicable and, by [product update](epistemic-planning-problem.md), leads to a model satisfying the goal.
+In epistemic planning with at least two agents and equivalence (S5) accessibility relations, plan existence is undecidable already for purely epistemic actions, that is, event models without postconditions: for every fixed set of $n \ge 2$ agents, no algorithm decides, given an S5 epistemic state, a finite set of S5 epistemic actions without postconditions and a goal formula, whether some finite sequence of these actions is applicable and, by [product update](epistemic-planning-problem.md), leads to a model satisfying the goal.
 
 ## Remarks
 
@@ -8,5 +8,5 @@ The source's claims beyond the statement above. On the setting: "Undecidability 
 
 ## Sources
 
-- Guillaume Aucher and Thomas Bolander, "Undecidability in Epistemic Planning", Proceedings of the 23rd International Joint Conference on Artificial Intelligence (IJCAI 2013), pp. 27–33, <https://www.ijcai.org/Proceedings/13/Papers/015.pdf>: the abstract, Definition 7 (the plan existence problem PlanEx(L, n), with $n$ the number of actions), Theorem 4 and Theorem 5 (undecidability in the two-agent S5 setting, for any $n \ge 2$).
+- Guillaume Aucher and Thomas Bolander, "Undecidability in Epistemic Planning", Proceedings of the 23rd International Joint Conference on Artificial Intelligence (IJCAI 2013), pp. 27–33, <https://www.ijcai.org/Proceedings/13/Papers/015.pdf>: the abstract, Definition 7 (the plan existence problem PlanEx(L, n), with $n$ the number of agents), Section 5.1 (the single-agent reductions) and Section 6, Theorem 4 (decidability for one agent) and Theorem 5 (undecidability in the two-agent S5 setting, for any $n \ge 2$).
 - Gaia Belardinelli and Rasmus K. Rendsvig, "Epistemic Planning with Attention as a Bounded Resource", LORI 2021, Lecture Notes in Computer Science 13039, <https://doi.org/10.1007/978-3-030-88708-7_2>. Read in arXiv:2105.09976v1, <https://arxiv.org/abs/2105.09976v1>; Section 4, the proof of Theorem 24, and Section 5.
