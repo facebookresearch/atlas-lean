@@ -6,7 +6,9 @@ For a property given by a deterministic timed Muller automaton, both forms of mo
 
 **Corollary.** Strong and weak monitorability are decidable for properties given by deterministic timed Muller automata.
 
-So the undecidability for timed Büchi automata comes from nondeterminism, not from time.
+## Remarks
+
+The source's claims beyond the statement above. "The key difference to TBA (which have undecidable monitorability problems) is that they are trivially closed under complement [3], which we rely on in our proof. This again demonstrates the importance of having automata for the property and its complement." (published article, Section 4).
 
 ## Depends on
 

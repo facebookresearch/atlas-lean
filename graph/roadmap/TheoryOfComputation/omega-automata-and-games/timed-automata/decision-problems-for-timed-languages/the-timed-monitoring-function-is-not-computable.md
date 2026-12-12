@@ -4,7 +4,7 @@ No algorithm takes a timed Büchi automaton and an observation and returns the v
 
 **Theorem.** The function "given a [timed Büchi automaton](../timed-buchi-automata.md) $\mathcal{A}$ and an [observation](the-timed-monitoring-function.md) $(\rho, t)$, return $V_{L(\mathcal{A})}(\rho, t)$" is not computable.
 
-For every property $\varphi$ one has $V_\varphi(\varepsilon, 0) = \top$ exactly when $\varphi$ contains every infinite timed word, so computing the function would decide universality. The automaton is part of the input here; the source leaves open whether the function is computable for each fixed automaton.
+For every property $\varphi$ one has $V_\varphi(\varepsilon, 0) = \top$ exactly when $\varphi$ contains every infinite timed word, so computing the function would decide universality. Here $L(\mathcal{A})$ is the set of the source's infinite timed words accepted by $\mathcal{A}$, runs being as on the linked page. The automaton is part of the input; the source leaves open whether the function is computable for each fixed automaton.
 
 ## Depends on
 
@@ -15,6 +15,10 @@ For every property $\varphi$ one has $V_\varphi(\varepsilon, 0) = \top$ exactly 
 ## Proof depends on
 
 - [Universality of timed automata is undecidable](../universality-of-timed-automata-is-undecidable.md)
+
+## Expansion
+
+The reduction is from universality of timed Büchi automata over the source's infinite timed words — non-decreasing nonnegative timestamps, so a first letter at time $0$, simultaneous letters and convergent time are all allowed. The page linked above states universality for timed words with strictly increasing, divergent timestamps, so a page for the source's convention is what this result needs; no source read here states it in that form.
 
 ## Sources
 
