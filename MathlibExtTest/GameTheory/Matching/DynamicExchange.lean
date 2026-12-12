@@ -13,8 +13,9 @@ import MathlibExt.GameTheory.Matching.DynamicExchange
 /-! # Tests for dynamic exchange pools
 
 The defining equivalence of `dynamicallyEfficient` for any model; a linear order of types is
-nearly total; and, on pair types over `ℕ`, a two-way exchange is individually rational exactly
-when each object type is at most the other agent's requirement, while a single pair is no exchange.
+nearly total; and, on pair types over `ℕ`, a two-pair exchange in which each object type is at
+most the other agent's requirement is individually rational, one in which an object does not fit
+the other agent is not, and a single pair is no exchange.
 -/
 
 namespace MathlibExtTest.GameTheory.Matching.DynamicExchange
