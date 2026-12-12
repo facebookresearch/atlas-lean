@@ -155,9 +155,10 @@ theorem_wanted leadingOrderArrivalTime_expansion {α β κ χ₀ ρ : ℝ} (hα�
       (𝓝[>] 0) (𝓝 0)
 
 /-- **A larger random-walk probability gives an earlier arrival** (Armbruster–Holzer–Roselli–
-Underwood, remark after (2.6): "larger values of the random walk probability `ρ_m` lead to
-faster arrival times"). For `β < α`, `γ, κ, χ₀ > 0` and `d ≥ 1`, the leading-order arrival time
-is strictly decreasing in the random-walk probability `ρ` on `(0, ∞)`. -/
+Underwood, remark after (2.6), where "larger values of the random walk probability `ρ_m` lead to
+faster arrival times" for the order-one term of the expansion). Here it is stated for the
+Lambert-W estimate (2.5) itself: for `β < α`, `γ, κ, χ₀ > 0` and `d ≥ 1`, the leading-order
+arrival time is strictly decreasing in the random-walk probability `ρ` on `(0, ∞)`. -/
 theorem_wanted leadingOrderArrivalTime_strictAntiOn {α β γ κ χ₀ : ℝ} (hαβ : β < α) (hγ : 0 < γ)
     (hκ : 0 < κ) (hχ₀ : 0 < χ₀) {d : ℕ} (hd : 1 ≤ d) :
     StrictAntiOn (fun ρ => leadingOrderArrivalTime α β γ κ χ₀ ρ d) (Ioi 0)
@@ -171,8 +172,8 @@ and `τ(γ) - leadingOrderArrivalTime α β γ κ χ₀ ρ d → 0` as `γ → 0
 source's assumption that the leading term of the series of `e^{γ P τ}` dominates for small `γ`.
 The source does not prove this asymptotic equivalence: it states the Lambert-W estimate (2.5) as
 the solution of its leading-order equation (2.4), whose exponent carries `α - β - γ` while (2.5)
-carries `α - β`, and refers for the expansion to M. Chen, M. Holzer and M. Shapiro, Chaos 28
-(2018) 013105. -/
+carries `α - β`, and refers for the expansion to L. M. Chen, M. Holzer and A. Shapiro, Chaos 28
+(2018) 013105, https://doi.org/10.1063/1.5002009. -/
 theorem_wanted linearArrivalTime_sub_leadingOrder_tendsto {P : Matrix V V ℝ}
     (hP : P ∈ Matrix.rowStochastic ℝ V) {α β κ χ₀ : ℝ} (hαβ : β < α) (hκ : 0 < κ)
     (hχ₀ : χ₀ ∈ Ioo (0 : ℝ) 1) {n m : V} (hmn : m ≠ n) (hwalk : ∃ k, 0 < (P ^ k) m n) :
