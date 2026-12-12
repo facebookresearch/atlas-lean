@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Probability.Statistics.GeneralizedLeastSquares
+import MathlibExt.LinearAlgebra.Matrix.QuadraticFormHyperplane
 
 /-!
 # One-column generalized least squares
@@ -52,19 +53,12 @@ theorem weights_dot (hV : V.PosDef) (a y : ι → ℝ) :
   rw [weights, smul_dotProduct, smul_eq_mul, dotProduct_comm (V⁻¹ *ᵥ a), swap hV.inv y a,
     div_eq_inv_mul]
 
-/-- For a finite nonzero real design column `a` and positive definite covariance `V`, the
-scalar information `aᵀ V⁻¹ a` is positive.
-Sources: Turley et al., doi:10.1038/s41588-017-0009-4, Online Methods, “Theory”;
-positivity of the denominator in (2) is derived here. -/
-theorem information_pos (hV : V.PosDef) (ha : a ≠ 0) : 0 < a ⬝ᵥ V⁻¹ *ᵥ a := by
-  simpa only [star_trivial] using hV.inv.dotProduct_mulVec_pos ha
-
 /-- For a nonzero design `a` and positive definite real `V` on a finite set, the normalized
 weights have unit response to the design: `wᵀ a = 1`.
 Sources: Turley et al., Nature Genetics 50 (2018), doi:10.1038/s41588-017-0009-4, Online Methods,
 “Theory”; derived here from the coefficient in the solution of (2). -/
 theorem weights_dot_design (hV : V.PosDef) (ha : a ≠ 0) : weights V a ⬝ᵥ a = 1 := by
-  rw [weights_dot hV, div_self (information_pos hV ha).ne']
+  rw [weights_dot hV, div_self (hV.quadForm_min_on_dotProduct_eq ha 1).1.ne']
 
 /-- For positive definite real `V` and any finite design column `a`, fitting observations `y`
 with the GLS matrix for the one-column design gives the normalized precision-weighted sum.
@@ -108,7 +102,7 @@ theorem objective_gap (hV : V.PosDef) (ha : a ≠ 0) (y : ι → ℝ) (b : ℝ) 
   dsimp only
   simp only [mulVec_sub, mulVec_smul, sub_dotProduct, dotProduct_sub, dotProduct_smul,
     smul_dotProduct, smul_eq_mul, swap hV.inv y a, weights_dot hV]
-  field_simp [(information_pos hV ha).ne']
+  field_simp [(hV.quadForm_min_on_dotProduct_eq ha 1).1.ne']
   ring
 
 end MathlibExt.Probability.Statistics.ScalarGLS

@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Mathlib.Algebra.Order.Star.Real
+import MathlibExt.LinearAlgebra.Matrix.QuadraticFormHyperplane
 public import MathlibExt.Probability.Statistics.ScalarGLS
 public import MathlibExt.Probability.Statistics.CovarianceMatrix
 
@@ -98,7 +99,7 @@ theorem objective_le_iff (ht : Ω t t ≠ 0) (hV : (residualCov Ω E t).PosDef) 
     Q b ≤ Q (estimator Ω E t y) ↔ b = estimator Ω E t y := by
   dsimp only
   have hgap := objective_gap hV (loading_ne_zero ht) y b
-  have hp := information_pos hV (loading_ne_zero ht)
+  have hp := (hV.quadForm_min_on_dotProduct_eq (loading_ne_zero ht) 1).1
   constructor
   · intro h
     by_contra hn
@@ -156,8 +157,8 @@ theorem estimator_diagonal (p s y : ι → ℝ) (t : ι) (ht : p t ≠ 0)
       · subst i
         simp [residualCov, diagonal_apply, hij, Ne.symm hij]
       · simp [residualCov, diagonal_apply, hij, hit]
-  have hpos := information_pos hV (loading_ne_zero (by simpa using ht :
-    diagonal p t t ≠ 0))
+  have hpos := (hV.quadForm_min_on_dotProduct_eq (loading_ne_zero (by simpa using ht :
+    diagonal p t t ≠ 0)) 1).1
   rw [estimator, weights_dot hV, ha, hd, inv_diagonal]
   rw [ha, hd, inv_diagonal] at hpos
   simp only [single_one_dotProduct, mulVec_diagonal, Pi.single_eq_same, mul_one]
@@ -246,8 +247,9 @@ private theorem residualL2 (H : CovarianceModel μ Ω E β ε) (t i : ι) :
 
 /-- For square-integrable true effects and estimation errors on a probability space with
 covariance matrices `Ω, Σ`, zero effect/error cross-covariances, and `Ωₜₜ ≠ 0`, every moment
-residual is uncorrelated with the target effect. This identifies the best linear projection
-coefficient rather than merely centering the observations.
+residual is uncorrelated with the target effect. Thus `Ωᵢₜ / Ωₜₜ` is the slope of the best
+linear prediction of the observation on the target **with an intercept**, or equivalently the
+projection slope after centering both variables.
 Sources: Turley et al., Nature Genetics 50 (2018), doi:10.1038/s41588-017-0009-4, Online Methods,
 “Theory”, best linear prediction preceding (1); orthogonality is derived here. -/
 theorem covariance_residual_target (H : CovarianceModel μ Ω E β ε) (ht : Ω t t ≠ 0) (i : ι) :
