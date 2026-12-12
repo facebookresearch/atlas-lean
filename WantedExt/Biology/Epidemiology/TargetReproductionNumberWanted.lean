@@ -38,26 +38,31 @@ variable {n : ℕ}
 /-- **Properties of the target reproduction number.** Let `K ≥ 0` be a next-generation matrix and
 `S` a set of targeted entries with `ρ(K - K_S) < 1`, so that `T_S` is defined.
 
-1. If `S` is all the entries of row `i`, `T_S` is the type reproduction number of Roberts and
-   Heesterbeek for type `i`, `e_iᵀ K (I - (I - e_i e_iᵀ) K)⁻¹ e_i`
-   (`typeReproductionNumberRow`); if `S` is all the entries of column `i`, `T_S` is
-   `e_iᵀ (I - K (I - e_i e_iᵀ))⁻¹ K e_i` (`typeReproductionNumberColumn`). For several rows or
-   columns, `T_S` is by definition the target reproduction number itself, so no separate
-   statement is made.
+1. If `S` is all the entries of the rows of a set `A` of types, `T_S = T_A` is the type
+   reproduction number of Roberts and Heesterbeek (proved as `targetReproductionNumber_rows`); if
+   `S` is all the entries of the columns of a nonempty set `A` of types, `T_S = T_A` as well, and
+   for `A = {i}` it is `e_iᵀ K (I - (I - e_i e_iᵀ) K)⁻¹ e_i` when `ρ((I - e_i e_iᵀ) K) < 1`.
 2. If `K` is irreducible, then `T_S < 1 ↔ R₀ < 1`, `T_S = 1 ↔ R₀ = 1` and `T_S > 1 ↔ R₀ > 1`.
 3. Reducing every targeted entry by the common factor `1 - ε`, `ε ∈ [0, 1]`, brings the system
    below threshold exactly when `ε > 1 - 1 / T_S` (for `T_S > 0`): `1 - 1 / T_S` is the
    critical control effort on the targeted entries.
 
-Source: van den Driessche (2017), Sections 3 and 4.1–4.2; Roberts and Heesterbeek (2003);
-Shuai, Heesterbeek and van den Driessche (2013). -/
+The source (van den Driessche (2017), after Shuai, Heesterbeek and van den Driessche (2013) and
+its Erratum) states the control effort for irreducible `K` as a sufficient condition; the
+equivalence for reducible `K` stated here is not proved there.
+
+Source: van den Driessche (2017), Sections 3 and 4.1–4.2; Roberts and Heesterbeek (2003),
+equation (2.2) and Appendix A; Shuai, Heesterbeek and van den Driessche (2013) with its Erratum,
+J. Math. Biol. 71 (2015), 255–256; Moon, Shuai and van den Driessche, Linear Algebra Appl. 451
+(2014), 182–196, Section 5, for the columns. -/
 theorem_wanted target_reproduction_number_properties {K : Matrix (Fin n) (Fin n) ℝ}
     (hK : ∀ i j, 0 ≤ K i j) {S : Set (Fin n × Fin n)}
     (hS : reproductionNumber (K - targetedPart K S) < 1) :
-    (∀ i : Fin n, S = {p | p.1 = i} →
-      targetReproductionNumber K S = typeReproductionNumberRow K i) ∧
-    (∀ i : Fin n, S = {p | p.2 = i} →
-      targetReproductionNumber K S = typeReproductionNumberColumn K i) ∧
+    (∀ A : Set (Fin n), A.Nonempty → S = {p | p.2 ∈ A} →
+      targetReproductionNumber K S = typeReproductionNumber K A) ∧
+    (∀ i : Fin n, reproductionNumber ((1 - typeProjection {i}) * K) < 1 →
+      typeReproductionNumber K {i} =
+        (K * (1 - (1 - Matrix.single i i (1 : ℝ)) * K)⁻¹ : Matrix (Fin n) (Fin n) ℝ) i i) ∧
     (K.IsIrreducible →
       (targetReproductionNumber K S < 1 ↔ reproductionNumber K < 1) ∧
       (targetReproductionNumber K S = 1 ↔ reproductionNumber K = 1) ∧
