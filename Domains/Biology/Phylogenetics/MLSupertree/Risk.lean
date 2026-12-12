@@ -40,7 +40,10 @@ Source: Ho and Dinh, [arXiv:2105.01723v1, §3](https://arxiv.org/abs/2105.01723v
 noncomputable def Model.risk (y : Sample L k) : ℝ :=
   (1 / (k : ℝ)) * ∑ i, M.logRatio truth T (L i.val) (y i)
 
-/-- Expected risk: average of the one-observation expected log density ratios.
+/-- The arithmetic average of the one-observation log density ratio integrals. Mathlib
+uses a totalized real integral for each term. This is the expected empirical risk when
+the ratios satisfy the boundedness condition of `integral_risk_eq_meanRisk`, or more
+generally when the individual ratios are integrable.
 
 Source: Ho and Dinh, [arXiv:2105.01723v1, §3](https://arxiv.org/abs/2105.01723v1). -/
 noncomputable def Model.meanRisk (L : ℕ → Finset S) (k : ℕ) : ℝ :=
@@ -115,9 +118,10 @@ theorem klDiv_ne_top_of_logRatio_bound (hpos : M.Positive) (A : Finset S) (B : �
   exact klDiv_ne_top (ac_law M truth T hpos A)
     (hi.congr (ae_llr_eq_logRatio M truth T hpos A).symm)
 
-/-- At each candidate, the expected risk equals the average over the sampled leaf sets of
-KL divergence between the true and candidate gene-tree laws, with the real-value convention
-of `integral_logRatio_eq_klDiv`.
+/-- At each candidate, `meanRisk` equals the average over the sampled leaf sets of
+`klDiv.toReal` between the true and candidate gene-tree laws. It is the average of the
+actual KL divergences when they are finite, as holds for bounded log ratios. Otherwise
+this is an identity for the totalized quantities in `integral_logRatio_eq_klDiv`.
 
 Source: Ho and Dinh, [arXiv:2105.01723v1, §3 and proof of Lemma 3.1](https://arxiv.org/abs/2105.01723v1). -/
 theorem meanRisk_eq_average_kl (hpos : M.Positive) (L : ℕ → Finset S) (k : ℕ) :

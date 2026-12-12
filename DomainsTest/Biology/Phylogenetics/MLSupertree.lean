@@ -168,3 +168,63 @@ example : twoPointModel.risk truth candidate (L := fun _ => univ) (k := 2)
   ring
 
 end Likelihood
+
+section QuartetOrthants
+
+private abbrev QuartetTree :=
+  Domains.Biology.Phylogenetics.MLSupertree.Tree (univ : Finset (Fin 4))
+
+private def oneSplit (A B : Finset (Fin 4)) (r : ℝ) (hr : 0 ≤ r)
+    (ha : A.Nonempty) (hb : B.Nonempty) (hd : Disjoint A B) (hu : A ∪ B = univ) :
+    QuartetTree where
+  length e := if e = s(A, B) then r else 0
+  nonneg e := by split_ifs <;> first | exact hr | exact le_rfl
+  split_of_pos e h := by
+    split_ifs at h with he
+    · exact ⟨A, B, ha, hb, hd, hu, he⟩
+    · exact (lt_irrefl _ h).elim
+  compatible := by
+    intro P Q U V hp hq
+    have he (e : Sym2 (Finset (Fin 4))) (h : 0 < if e = s(A, B) then r else 0) :
+        e = s(A, B) := by
+      split_ifs at h with he
+      · exact he
+      · exact (lt_irrefl _ h).elim
+    rcases Sym2.eq_iff.mp (he s(P, Q) hp) with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
+      rcases Sym2.eq_iff.mp (he s(U, V) hq) with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+    · exact Or.inr (Or.inl hd)
+    · exact Or.inl hd
+    · exact Or.inl hd.symm
+    · exact Or.inr (Or.inl hd.symm)
+
+private def quartet01 : QuartetTree :=
+  oneSplit {0, 1} {2, 3} 3 (by norm_num) (by decide) (by decide) (by decide) (by decide)
+
+private def quartet02 : QuartetTree :=
+  oneSplit {0, 2} {1, 3} 4 (by norm_num) (by decide) (by decide) (by decide) (by decide)
+
+private def quartetStar : QuartetTree :=
+  oneSplit {0, 1} {2, 3} 0 le_rfl (by decide) (by decide) (by decide) (by decide)
+
+-- All four intersections are inhabited, so the length-3 and length-4 axes cannot meet
+-- in a common orthant. The unconstrained Euclidean segment is not a valid single segment.
+example : ¬ quartet01.SameOrthant quartet02 := by
+  rintro ⟨W, hW⟩
+  have h01 : 0 < W.length s({0, 1}, {2, 3}) :=
+    hW _ (Or.inl (by norm_num [quartet01, oneSplit]))
+  have h02 : 0 < W.length s({0, 2}, {1, 3}) :=
+    hW _ (Or.inr (by norm_num [quartet02, oneSplit]))
+  have hbad : ¬ (Disjoint ({0, 1} : Finset (Fin 4)) {0, 2} ∨
+      Disjoint ({0, 1} : Finset (Fin 4)) {1, 3} ∨ Disjoint ({2, 3} : Finset (Fin 4)) {0, 2} ∨
+      Disjoint ({2, 3} : Finset (Fin 4)) {1, 3}) := by decide
+  exact hbad (W.compatible _ _ _ _ h01 h02)
+
+-- The zero profile belongs to the closure of both orthants.
+example : quartet01.SameOrthant quartetStar ∧ quartet02.SameOrthant quartetStar := by
+  constructor
+  · refine ⟨quartet01, fun e h => h.resolve_right ?_⟩
+    simp [quartetStar, oneSplit]
+  · refine ⟨quartet02, fun e h => h.resolve_right ?_⟩
+    simp [quartetStar, oneSplit]
+
+end QuartetOrthants
