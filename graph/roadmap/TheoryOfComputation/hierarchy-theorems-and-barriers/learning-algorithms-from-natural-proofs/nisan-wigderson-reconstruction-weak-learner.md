@@ -8,13 +8,13 @@ A hybrid argument turns the distinguishing advantage into a next-bit predictor w
 
 ## Depends on
 
-- [Nisan–Wigderson generator](../../pseudorandomness-and-one-way-functions/derandomization/nisanwigderson-generator.md)
+- [Nisan–Wigderson generator](../../pseudorandomness-and-one-way-functions/derandomization/nisan-wigderson-generator-construction.md)
 - [Combinatorial designs for the Nisan–Wigderson generator](../../pseudorandomness-and-one-way-functions/derandomization/combinatorial-designs-for-the-nisanwigderson.md)
 - [Randomized membership-query learner as a family of decision trees](../../circuit-complexity/learning-under-the-uniform-distribution/membership-query-learner.md)
 
 ## Proof depends on
 
-- [Nisan–Wigderson generator](../../pseudorandomness-and-one-way-functions/derandomization/nisanwigderson-generator.md)
+- [The Nisan–Wigderson generator fools small circuits](../../pseudorandomness-and-one-way-functions/derandomization/nisan-wigderson-generator-fools-small-circuits.md)
 
 ## Sources
 

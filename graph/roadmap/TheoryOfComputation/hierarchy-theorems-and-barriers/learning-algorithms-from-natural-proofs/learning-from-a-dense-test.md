@@ -16,7 +16,7 @@ The sources state the bounds only up to polynomial factors. One explicit instant
 ## Depends on
 
 - [Direct-product Goldreich-Levin amplification $(f^k)^{GL}$](direct-product-goldreich-levin-amplification.md)
-- [Nisan–Wigderson generator](../../pseudorandomness-and-one-way-functions/derandomization/nisanwigderson-generator.md)
+- [Nisan–Wigderson generator](../../pseudorandomness-and-one-way-functions/derandomization/nisan-wigderson-generator-construction.md)
 - [Natural property](../natural-proofs-barrier/natural-property.md)
 - [Nisan-Wigderson reconstruction as a membership-query weak learner (one run)](nisan-wigderson-reconstruction-weak-learner.md)
 - [Reconstruction for $(f^k)^{GL}$: a learner for the amplified class yields a learner for the class](amplification-reconstruction.md)

@@ -15,7 +15,7 @@ Following the doubly-efficient proof system of Goldwasser, Kalai and Rothblum, t
 
 ## Proof depends on
 
-- [Nisan–Wigderson generator](../derandomization/nisanwigderson-generator.md)
+- [The Nisan–Wigderson generator fools small circuits](../derandomization/nisan-wigderson-generator-fools-small-circuits.md)
 - [Impagliazzo-Wigderson: exponential circuit hardness in E derandomizes BPP](../nisan-wigderson.md)
 
 ## Sources
