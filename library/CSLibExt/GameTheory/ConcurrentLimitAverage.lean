@@ -7,6 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
+public import CSLibExt.Computability.Automata.MeanPayoffMode
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Basic.ENNReal.Basic
@@ -240,9 +241,13 @@ def histOf {Player State Act : Type u} {n : ℕ}
 
 /-- Cylinder weight of the next step given a finite past: the product of the
 players' strategy probabilities when the next state follows the deterministic
-transition, and zero otherwise. Players randomize independently. -/
+transition, and zero otherwise. Players randomize independently. Computing a single weight
+does not require enumerating the state space or comparing players for equality.
+
+Sources: Ummels and Wojtczak, *The complexity of Nash equilibria in limit-average games*,
+arXiv:1109.6220v1, §2, pp. 5–6. -/
 noncomputable def stepWeight {Player State Act : Type u} [Fintype Player]
-    [Fintype State] [Fintype Act] [DecidableEq Player] [DecidableEq State]
+    [Fintype Act] [DecidableEq State]
     (G : ConcurrentGame Player State Act)
     (σ : ∀ i : Player, Strategy Player State Act G i)
     {n : ℕ} (x : Π i : Finset.Iic n, StepSpace Player State Act i)
@@ -263,9 +268,13 @@ noncomputable def stepKernel {Player State Act : Type u} [Fintype Player]
   toFun x := Measure.sum fun p => stepWeight G σ x p • Measure.dirac p
   measurable' := Measurable.of_discrete
 
-/-- Each one-step kernel is Markov: the cylinder weights sum to one. -/
+/-- Each one-step kernel is Markov: the cylinder weights sum to one for each past.
+This normalization does not require separate nonemptiness hypotheses.
+
+Sources: Ummels and Wojtczak, *The complexity of Nash equilibria in limit-average games*,
+arXiv:1109.6220v1, §2, pp. 5–6 (independent randomization). -/
 noncomputable instance instMarkovStep {Player State Act : Type u}
-    [Fintype Player] [Nonempty Player] [Fintype State] [Nonempty State]
+    [Fintype Player] [Fintype State]
     [Fintype Act] [DecidableEq Player] [DecidableEq State]
     (G : ConcurrentGame Player State Act)
     (σ : ∀ i : Player, Strategy Player State Act G i) (n : ℕ) :
@@ -295,9 +304,13 @@ noncomputable instance instMarkovStep {Player State Act : Type u}
     exact hasSum_fintype _ _
 
 /-- The probability measure on infinite plays induced by a profile and an
-initial state, by the Ionescu-Tulcea theorem. -/
+initial state, by the Ionescu-Tulcea theorem. The nonempty player and state sets are retained
+as hypotheses of the source's game model; the measure construction itself does not need them.
+
+Sources: Ummels and Wojtczak, *The complexity of Nash equilibria in limit-average games*,
+arXiv:1109.6220v1, §2, pp. 4–6. -/
 noncomputable def inducedMeasure {Player State Act : Type u}
-    [Fintype Player] [Nonempty Player] [Fintype State] [Nonempty State]
+    [Fintype Player] [_players : Nonempty Player] [Fintype State] [_states : Nonempty State]
     [Fintype Act] [DecidableEq Player] [DecidableEq State]
     (G : ConcurrentGame Player State Act)
     (σ : ∀ i : Player, Strategy Player State Act G i) (s0 : State) :
@@ -400,6 +413,7 @@ private theorem mem_actions_of_prob_pos [Fintype Act] {G : ConcurrentGame Player
 
 variable [Fintype Player] [Fintype State] [Fintype Act] [DecidableEq Player] [DecidableEq State]
 
+omit [Fintype State] [DecidableEq Player] in
 private theorem of_stepWeight_ne_zero {G : ConcurrentGame Player State Act}
     {σ : ∀ i : Player, Strategy Player State Act G i} {n : ℕ}
     {y : Π i : Finset.Iic n, StepSpace Player State Act i}
@@ -414,7 +428,11 @@ private theorem of_stepWeight_ne_zero {G : ConcurrentGame Player State Act}
 
 variable [Nonempty Player] [Nonempty State]
 
-private instance (G : ConcurrentGame Player State Act)
+/-- The law of trajectories from a fixed initial state has total mass one.
+
+Sources: Ummels and Wojtczak, *The complexity of Nash equilibria in limit-average games*,
+arXiv:1109.6220v1, §2, pp. 5–6 (the probability measure induced by a strategy profile). -/
+instance instIsProbabilityMeasureInducedMeasure (G : ConcurrentGame Player State Act)
     (σ : ∀ i : Player, Strategy Player State Act G i) (s0 : State) :
     IsProbabilityMeasure (inducedMeasure G σ s0) := by
   have : ∀ n, IsMarkovKernel (stepKernel G σ n) := fun n => instMarkovStep G σ n
@@ -502,6 +520,23 @@ private theorem ae_good (G : ConcurrentGame Player State Act)
   rw [pastState_frestrictLe] at h1
   exact h1
 
+/-- Under the induced law, almost every trajectory starts at the given state and is a legal
+play. At every step, each component of its action profile has positive probability under the
+corresponding player's strategy at the actual history.
+
+Sources: Ummels and Wojtczak, *The complexity of Nash equilibria in limit-average games*,
+arXiv:1109.6220v1, §2, pp. 5–6 (the product formula on cylinders); the almost-sure statement
+is derived here. -/
+theorem ae_play_of_inducedMeasure (G : ConcurrentGame Player State Act)
+    (σ : ∀ i : Player, Strategy Player State Act G i) (s₀ : State) :
+    ∀ᵐ x ∂inducedMeasure G σ s₀, trajStates x 0 = s₀ ∧
+      IsPlay G (trajStates x) (fun n => (x (n + 1)).1) ∧
+      ∀ n i, 0 < (σ i).prob (histOf (Preorder.frestrictLe n x)) ((x (n + 1)).1 i) := by
+  filter_upwards [ae_good G σ s₀] with x hx
+  refine ⟨hx.1, fun n => ⟨fun i => ?_, (hx.2 n).1.symm⟩, fun n => (hx.2 n).2⟩
+  have hm := mem_actions_of_prob_pos _ ((hx.2 n).2 i)
+  rwa [histOf_frestrictLe] at hm
+
 end Support
 
 /-! ### Payoffs -/
@@ -513,8 +548,12 @@ open Cslib.Automata.MeanPayoff (Mode)
 
 variable {Player State Act : Type u}
 
-/-- The limit-average payoff is the lower mean payoff of the reward sequence. -/
-private theorem limitAveragePayoff_eq (G : ConcurrentGame Player State Act) (i : Player)
+/-- The limit-average payoff is the lower mean payoff of the reward sequence: omitting the
+zero-length prefix does not affect the limit inferior.
+
+Sources: Ummels and Wojtczak, *The complexity of Nash equilibria in limit-average games*,
+arXiv:1109.6220v1, §2, p. 4 (the limit-average criterion); the reindexing is derived here. -/
+theorem limitAveragePayoff_eq (G : ConcurrentGame Player State Act) (i : Player)
     (states : ℕ → State) :
     limitAveragePayoff G i states = Mode.eval .limInfAvg fun n => (G.reward i (states n) : ℝ) := by
   unfold limitAveragePayoff
