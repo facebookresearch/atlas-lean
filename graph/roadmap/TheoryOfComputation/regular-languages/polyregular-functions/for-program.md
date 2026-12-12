@@ -16,7 +16,7 @@ A for-program is *first-order definable* when the only update allowed for a Bool
 
 ## Remarks
 
-The source's claims beyond the statement above. Bojańczyk, Kiefer and Lhote (Section 3, Figure 1) explain for-programs on three programs. Figure 1a, for the function of Example 3 of the source:
+The source's claims beyond the statement above. Bojańczyk, Kiefer and Lhote (Section 3, Figure 1, "Example for-programs") show three programs, with the captions "(a) A for-program for the function in Example 3.", "(b) A for-program with a Boolean variable P." and "(c) A for-program which checks if there is an a between the positions x1 and x2.":
 
     for x in first..last
       for y in last..first
@@ -24,8 +24,6 @@ The source's claims beyond the statement above. Bojańczyk, Kiefer and Lhote (Se
           output a
         if y≤x and b(y) then
           output b
-
-which writes the concatenation of all reversed prefixes of its input over $\{a, b\}$, so that it maps $abbb$ to $a\,ba\,bba\,bbba$. Figure 1b, in which the Boolean variable `P` is declared in the loop over `x`, is reinitialised to false on each of its iterations and is flipped by the inner loop once for each position `y ≥ x`:
 
     for x in first..last
       var P : Bool
@@ -37,11 +35,11 @@ which writes the concatenation of all reversed prefixes of its input over $\{a, 
       if P and b(x) then
         output b
 
-which outputs exactly those letters of the input that are at even distance from the last position. Figure 1c, a first-order definable program with the free variables `x1` and `x2` that sets `P` to true exactly when the input has an `a` between the positions `x1` and `x2`:
-
     for y in first..last
       if x1≤y and y≤x2 and a(y)
         P := true
+
+Example 3 of the source describes the function of Figure 1a as the one "which maps a word to the concatenation of all of its reversed prefixes". Section 3 continues: "Figure 1b shows a program that outputs only those letters in the input word which have even distance to the last position. In the program, the Boolean variable P is declared in the scope of a for-loop. On each iteration of the loop, the variable is reinitialised to false."
 
 ## Depends on
 

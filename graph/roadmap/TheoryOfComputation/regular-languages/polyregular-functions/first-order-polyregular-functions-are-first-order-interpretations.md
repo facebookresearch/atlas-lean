@@ -1,6 +1,6 @@
 # First-order polyregular functions are exactly the first-order string-to-string interpretations
 
-A string function is computed by a first-order definable for-program if and only if it is a first-order interpretation on the ordered model.
+A string function is computed by a first-order definable for-program if and only if it is a first-order string-to-string interpretation.
 
 **Theorem (Bojańczyk, Kiefer, Lhote).** A string-to-string function is [first-order polyregular](polyregular-function.md) if and only if it is a first-order string-to-string interpretation, that is, the corresponding map on [ordered models](string-to-string-mso-interpretation.md) is a first-order interpretation for input strings of length at least two.
 

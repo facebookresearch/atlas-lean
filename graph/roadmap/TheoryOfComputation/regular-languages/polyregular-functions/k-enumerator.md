@@ -9,11 +9,11 @@ Let $k \in \mathbb{N}$. A *$k$-enumerator* over an alphabet $\Sigma$ is a functi
 
 ## Remarks
 
-The source's claims beyond the statement above. Bojańczyk, Kiefer and Lhote (Section 4, Example 10): the $2$-enumerator that outputs all pairs $(x_1, x_2)$ with $x_2 \le x_1$, listed in lexicographic order with $x_1$ in increasing order and $x_2$ in decreasing order, sends $abbb$ to
+The source's claims beyond the statement above. Bojańczyk, Kiefer and Lhote (Section 4, Example 10): "We present an enumerator based on Example 3. Consider the 2-enumerator which outputs all pairs of positions (x1, x2) with x2 ≤ x1, listed in lexicographic order, where x1 is ordered in increasing order and x2 is ordered in decreasing order. Here is an example:"
 
-$$(1,1), (2,2), (2,1), (3,3), (3,2), (3,1), (4,4), (4,3), (4,2), (4,1).$$
+$$abbb \mapsto (1,1), (2,2), (2,1), (3,3), (3,2), (3,1), (4,4), (4,3), (4,2), (4,1)$$
 
-It is definable, as witnessed by the order formula $(x_1 < x_1') \lor (x_1 = x_1' \land x_2 \ge x_2')$ of Example 3 of the source, and the following for-program computes the same function:
+"This enumerator is definable, as witnessed by the formula ϕ≤ in Example 3. The formula ϕ≤ is quantifier-free, but in general, quantifiers are allowed. Here is a for-program that computes the same function:"
 
     for x1 in first..last
       for x2 in last..first

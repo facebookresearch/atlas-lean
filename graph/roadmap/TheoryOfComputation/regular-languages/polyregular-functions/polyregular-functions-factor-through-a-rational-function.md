@@ -1,6 +1,6 @@
 # Polyregular functions factor through a letter-to-letter rational function
 
-A function is polyregular, respectively a string-to-string MSO interpretation, exactly when a letter-to-letter rational function followed by a first-order polyregular function, respectively a first-order interpretation, computes it.
+A function is polyregular, respectively a string-to-string MSO interpretation, exactly when a letter-to-letter rational function followed by a first-order polyregular function, respectively a first-order string-to-string interpretation, computes it.
 
 **Lemma (Bojańczyk, Kiefer, Lhote).**
 

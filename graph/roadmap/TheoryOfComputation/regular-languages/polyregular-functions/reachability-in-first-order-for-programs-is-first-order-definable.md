@@ -2,7 +2,7 @@
 
 In a first-order definable for-program, the reachability relation on program states is definable by a first-order formula.
 
-**Lemma (Bojańczyk).** For a first-order definable [for-program](for-program.md), the reachability relation on the program's states is definable in first-order logic over the ordered model of the input word.
+**Lemma (Bojańczyk).** For a first-order definable [for-program](for-program.md), the reachability relation on the program's states is definable in first-order logic.
 
 ## Depends on
 
