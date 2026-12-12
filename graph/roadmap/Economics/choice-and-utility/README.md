@@ -22,4 +22,6 @@ Individual decision making: preference relations and choice, ordinal utility rep
 - [Stochastic choice](stochastic-choice/README.md)
 - [Von Neumann–Morgenstern expected utility theorem](von-neumann-morgenstern-expected-utility-theorem/README.md)
 - [Strict preference and reverse comparisons](strict-pref-iff-not-reverse.md)
+- [Subjective and ambiguity preferences](subjective-and-ambiguity-preferences/README.md)
+- [Recursive, behavioral and random choice](recursive-behavioral-and-random-choice/README.md)
 - [Bibliography: decision and choice theory, 2002–2026](bibliography-2001-2026-decision.md)

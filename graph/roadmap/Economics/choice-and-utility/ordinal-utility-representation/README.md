@@ -21,3 +21,4 @@
 - [Strict Pref iff lt](strict-pref-iff-lt.md)
 
 - [Exists utility iff](exists-utility-iff.md)
+- [Debreu's continuous utility representation theorem](debreu-continuous-utility-representation.md)
