@@ -4,5 +4,6 @@
 - [Partial derivative of the Lagrangian in velocity](lagrangian-partial-v.md)
 - [Variational extremum](is-variational-extremum.md)
 - [Euler–Lagrange equation](euler-lagrange-equation.md)
+- [Natural conditions for two fourth-order actions with tied endpoint traces](natural-conditions-for-two-actions-with-tied-endpoint-traces.md)
 - [Horn–Schunck optical flow](horn-schunck-optical-flow.md)
 - [Rank-one convexity and quasiconvexity](rank-one-convexity-and-quasiconvexity/README.md)
