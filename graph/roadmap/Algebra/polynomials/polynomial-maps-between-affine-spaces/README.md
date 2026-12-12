@@ -17,6 +17,7 @@
 - [Jacobian matrix of a regular function](jacobian.md)
 - [Polynomial curves at nonproper values](degree-bound-at-nonproper-values/README.md)
 - [Composition of regular functions](comp.md)
+- [Chebyshev orbits over finite fields](chebyshev-orbits-over-finite-fields/README.md)
 - [The identity is a left unit for composition](id-comp.md)
 - [Three-dimensional kernels over a degree-eight extension](three-dimensional-kernels-over-degree-eight/README.md)
 - [The identity is a right unit for composition](comp-id.md)
