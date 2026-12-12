@@ -7,18 +7,9 @@ For every uncountable cardinal $\kappa$ the following are equivalent:
 3. $\kappa$ is inaccessible and has the [tree property](tree-property.md).
 4. $\kappa \to (\kappa)^2_\lambda$ for every cardinal $\lambda$ with $1 < \lambda < \kappa$, in the notation of the [partition relation for cardinals](../../infinitary-combinatorics/partition-relations-for-infinite-cardinals/partition-relation.md).
 
+## Remarks
+
 In particular every weakly compact cardinal is inaccessible. Monk proves (i) ⇒ (ii) ⇒ (iii) ⇒ (iv) ⇒ (i). For (i) ⇒ (ii) he obtains regularity from a colouring of pairs that separates the pieces of a short partition into small sets, the strong limit property from the negative relation $2^\lambda \not\to (\lambda^+, \lambda^+)^2$, and the linear order property by comparing a linear order with a well-order. The implication (ii) ⇒ (iii) holds for every regular $\kappa$: a $\kappa$-tree is linearly ordered by its tree order together with a well-order at the first difference of incomparable nodes, and a subset of order type $\kappa$ or $\kappa^*$ yields a chain of size $\kappa$. For (iii) ⇒ (iv) a colouring $F : [\kappa]^2 \to \lambda$ is turned into a tree of sequences $t_\alpha$ with $F(\{\beta, \alpha\}) = t_\alpha(\operatorname{dom} t_\beta)$ whenever $t_\beta \subset t_\alpha$; its levels have at most $\lambda^{|\xi|} < \kappa$ elements by inaccessibility, and a branch of size $\kappa$ yields a homogeneous set.
-
-## Depends on
-
-- [Weakly compact cardinal](../is-weakly-compact.md)
-- [Strongly inaccessible cardinal](../../cardinal-arithmetic/strongly-inaccessible-cardinal.md)
-- [Tree property](tree-property.md)
-- [Partition relation for cardinals](../../infinitary-combinatorics/partition-relations-for-infinite-cardinals/partition-relation.md)
-
-## Proof depends on
-
-- [No homogeneous set of size $\kappa^+$ for a colouring of pairs from $2^\kappa$](../../infinitary-combinatorics/partition-relations-for-infinite-cardinals/negative-partition-relation-at-two-to-the-kappa.md), for the strong limit property
 
 ## Sources
 
