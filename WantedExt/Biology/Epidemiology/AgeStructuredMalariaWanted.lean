@@ -31,10 +31,13 @@ compact closure. The sum of the human profiles at age `a` is bounded by the natu
 profile for `a ≤ t`, or by the surviving initial density at age `a − t` for `a > t`.
 The age inequality holds almost everywhere at each time, as the profiles are `L¹` classes.
 
-Source: Djaoue et al., [arXiv:2603.15201v1, Theorem 1, Eq. (8), and §§3 and 3.3](https://arxiv.org/abs/2603.15201v1).
+Source: Djaoue et al., [arXiv:2603.15201v1](https://arxiv.org/abs/2603.15201v1), Theorem 1 and
+Eq. (8) for the semiflow and the two age bounds, §3 (opening paragraph) for the parasite-free
+state, and Lemma 2 (pp. 12–13) for relative compactness.
 
-The relatively compact individual orbits follow from the source's asymptotic smoothness and
-boundedness, as used in the proof of Theorem 3. -/
+Relative compactness under Assumption 1 alone is derived here by inspecting the proof of Lemma 2.
+Although the paper has adopted Assumption 2 by that point, the proof uses the demographic bounds
+and the compactness decomposition, not the strict positivity of transmission in Assumption 2. -/
 theorem_wanted exists_solutionSemiflow (p : Rates) {μ₀ : ℝ} (hp : p.Admissible μ₀) :
     ∃ Φ : ℝ≥0 → State → State, p.IsSolutionSemiflow Φ ∧
       ((p.parasiteFreeState.1 0 : Density) : ℝ → ℝ) =ᵐ[ageMeasure] p.parasiteFreeHuman ∧
