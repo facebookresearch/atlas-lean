@@ -10,7 +10,9 @@ module
 
 public import Mathlib.Data.Set.Finite.Basic
 public import MathlibExt.SetTheory.InfinitaryCombinatorics.PartitionCalculus
+import Mathlib.Data.Fintype.Option
 import Mathlib.Data.Fintype.Pigeonhole
+import Mathlib.Data.Nat.Nth
 import Mathlib.Order.Monotone.Basic
 
 /-!
@@ -19,6 +21,17 @@ import Mathlib.Order.Monotone.Basic
 The proof is by induction on the size of the finite subsets. At each step of the
 successor case we pick a point and thin the remaining infinite set so that adding
 that point to a subset of the previous arity always gives the same color.
+
+## Corollaries
+
+`Set.Infinite.exists_infinite_homogeneous_forall` applies `MetaMathlibExt.infinite_ramsey`
+repeatedly: finitely many colorings, of possibly different arities and with possibly different
+finite palettes, have a common infinite homogeneous subset.
+`Set.Infinite.exists_strictMono_homogeneous` is the sequence form used to extract
+order-indiscernible sequences by compactness: for finitely many colorings of the strictly
+increasing tuples of natural numbers there is a strictly increasing `g : ℕ → ℕ`, with values in a
+given infinite set, such that each coloring takes one value on all tuples `g ∘ t` with `t`
+strictly increasing.
 -/
 
 namespace MetaMathlibExt
@@ -110,3 +123,71 @@ public theorem infinite_ramsey_subsets {α ι : Type*} [Finite ι] {X : Set α} 
   simpa only [extend, dite_eq_left s.property] using hc s.val s.property.1 hs
 
 end MetaMathlibExt
+
+/-- Finitely many colorings `c j`, `j ∈ I`, of the `n j`-element subsets with finite palettes
+have a common infinite homogeneous subset of the infinite set `S`. -/
+private theorem Set.Infinite.exists_infinite_homogeneous_finset {ι β : Type*} {α : ι → Type*}
+    [∀ j, Finite (α j)] {S : Set β} (hS : S.Infinite) (I : Finset ι) (n : ι → ℕ)
+    (c : ∀ j, Finset β → α j) :
+    ∃ H ⊆ S, H.Infinite ∧
+      ∀ j ∈ I, ∃ i, ∀ s : Finset β, ↑s ⊆ H → s.card = n j → c j s = i := by
+  classical
+  induction I using Finset.induction_on with
+  | empty => exact ⟨S, Set.Subset.rfl, hS, by simp⟩
+  | insert j I _ ih =>
+    obtain ⟨H, hHS, hH, hI⟩ := ih
+    obtain ⟨H', hH'H, hH', i, hi⟩ := MetaMathlibExt.infinite_ramsey hH (n j) (c j)
+    refine ⟨H', hH'H.trans hHS, hH', fun j' hj' => ?_⟩
+    rcases Finset.mem_insert.1 hj' with rfl | hj'
+    · exact ⟨i, fun s hs hcard => hi s hcard hs⟩
+    · obtain ⟨i', hi'⟩ := hI j' hj'
+      exact ⟨i', fun s hs => hi' s (hs.trans hH'H)⟩
+
+/-- **Infinite Ramsey theorem** for a finite family of colorings: colorings `c j` of the
+`n j`-element subsets with finite palettes `α j` have a common infinite homogeneous subset of
+the infinite set `S`. -/
+public theorem Set.Infinite.exists_infinite_homogeneous_forall {ι β : Type*} [Finite ι]
+    {α : ι → Type*} [∀ j, Finite (α j)] {S : Set β} (hS : S.Infinite) (n : ι → ℕ)
+    (c : ∀ j, Finset β → α j) :
+    ∃ H ⊆ S, H.Infinite ∧
+      ∀ j, ∃ i, ∀ s : Finset β, ↑s ⊆ H → s.card = n j → c j s = i := by
+  have := Fintype.ofFinite ι
+  obtain ⟨H, hHS, hH, hI⟩ := hS.exists_infinite_homogeneous_finset Finset.univ n c
+  exact ⟨H, hHS, hH, fun j => hI j (Finset.mem_univ j)⟩
+
+/-- **Infinite Ramsey theorem**, sequence form: for a finite family of colorings `c j` of the
+strictly increasing `n j`-tuples of natural numbers with finite palettes, there is a strictly
+increasing `g : ℕ → ℕ` with values in the infinite set `S` such that, for each `j`, the color
+`c j (g ∘ t)` is the same for every strictly increasing `t : Fin (n j) → ℕ`. -/
+public theorem Set.Infinite.exists_strictMono_homogeneous {ι : Type*} [Finite ι]
+    {α : ι → Type*} [∀ j, Finite (α j)] {S : Set ℕ} (hS : S.Infinite) (n : ι → ℕ)
+    (c : ∀ j, (Fin (n j) → ℕ) → α j) :
+    ∃ g : ℕ → ℕ, StrictMono g ∧ (∀ k, g k ∈ S) ∧
+      ∀ j, ∃ i, ∀ t : Fin (n j) → ℕ, StrictMono t → c j (g ∘ t) = i := by
+  classical
+  -- Color an `n j`-element set by the color of its increasing enumeration.
+  let c' : ∀ j, Finset ℕ → Option (α j) := fun j s =>
+    if h : s.card = n j then some (c j (s.orderEmbOfFin h)) else none
+  obtain ⟨H, hHS, hH, hhom⟩ := hS.exists_infinite_homogeneous_forall n c'
+  have hH' : (Set.ofPred (· ∈ H)).Infinite := hH
+  set g := Nat.nth (· ∈ H)
+  have hg : StrictMono g := Nat.nth_strictMono hH'
+  have hgH : ∀ k, g k ∈ H := Nat.nth_mem_of_infinite hH'
+  refine ⟨g, hg, fun k => hHS (hgH k), fun j => ?_⟩
+  obtain ⟨i, hi⟩ := hhom j
+  have key : ∀ t : Fin (n j) → ℕ, StrictMono t → some (c j (g ∘ t)) = i := by
+    intro t ht
+    have hf : StrictMono (g ∘ t) := hg.comp ht
+    set s := Finset.univ.image (g ∘ t)
+    have hcard : s.card = n j := by
+      rw [Finset.card_image_of_injective _ hf.injective, Finset.card_univ, Fintype.card_fin]
+    have hsH : ↑s ⊆ H := by
+      intro x hx
+      obtain ⟨y, -, rfl⟩ := Finset.mem_image.1 hx
+      exact hgH _
+    rw [← hi s hsH hcard]
+    simp only [c', hcard, ↓reduceDIte]
+    rw [← Finset.orderEmbOfFin_unique hcard (fun x => Finset.mem_image_of_mem _
+      (Finset.mem_univ x)) hf]
+  refine ⟨c j (g ∘ fun x => (x : ℕ)), fun t ht => Option.some_injective _ ?_⟩
+  rw [key t ht, key _ Fin.val_strictMono]
