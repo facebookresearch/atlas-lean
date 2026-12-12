@@ -13,7 +13,7 @@ This answers a question of Rosenfeld.
 
 ## Proof depends on
 
-- [Mortality is undecidable for six 3 × 3 or two 18 × 18 integer matrices](../matrix-mortality-and-freeness/mortality-is-undecidable-for-six-3-3-or-two-18-1.md)
+- [Mortality is undecidable for two 18 × 18 integer matrices](../matrix-mortality-and-freeness/mortality-for-two-18-by-18-matrices.md)
 
 ## Sources
 
