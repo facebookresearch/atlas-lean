@@ -5,6 +5,7 @@ The Cauchy problem for the one-dimensional wave equation $u_{tt} = u_{xx}$ on $\
 - [Classical solution of the Cauchy problem for the wave equation on the line](classical-solution-of-the-wave-equation-on-the-line.md)
 - [D'Alembert's formula for the wave equation on the line](d-alembert-s-formula.md)
 - [Duhamel's formula for the forced wave equation on the line](duhamel-s-formula-for-the-forced-wave-equation-on-the-line.md)
+- [A forced line wave with data on two characteristic rays](forcing-in-a-characteristic-rectangle-for-the-line-wave.md)
 - [Wave equation with variable speed on the line](wave-equation-with-variable-speed-on-the-line.md)
 
 ## Related topics
