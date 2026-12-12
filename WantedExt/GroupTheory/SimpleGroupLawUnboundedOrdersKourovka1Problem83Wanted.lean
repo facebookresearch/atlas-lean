@@ -27,7 +27,8 @@ namespace MathlibExt.GroupTheory.SimpleGroupLawUnboundedOrdersKourovka1Problem83
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 1.83 (A. L.
-Shmel'kin). UnsolvedMath record UM-00700072 (`KOU-1.83`), dataset ulamai/UnsolvedMath v1.8.0.
+Shmel'kin). UnsolvedMath record UM-00700072 (`KOU-1.83`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 "The orders of the elements are unbounded" is read as the negation of bounded orders: no `N ≥ 1` has
 `g ^ N = 1` for all `g` (this also covers elements of infinite order). A non-trivial identity is a

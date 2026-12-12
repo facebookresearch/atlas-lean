@@ -48,7 +48,7 @@ theorem binaryOffspring_isProbabilityMeasure (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
   have hdirac2 : Measure.dirac (2 : ℕ) Set.univ = 1 :=
     Measure.dirac_apply_of_mem (Set.mem_univ 2)
   unfold binaryOffspring
-  rw [Measure.add_apply, Measure.smul_apply, Measure.smul_apply, hdirac0, hdirac2,
+  rw [add_apply, smul_apply, smul_apply, hdirac0, hdirac2,
     smul_eq_mul, smul_eq_mul, mul_one, mul_one,
     ← ENNReal.ofReal_add (show (0 : ℝ) ≤ 1 - p by linarith) hp0]
   have h1 : (1 : ℝ) - p + p = 1 := by ring
@@ -62,7 +62,7 @@ theorem binaryOffspring_apply_zero :
   have h20 : Measure.dirac (2 : ℕ) ({0} : Set ℕ) = 0 :=
     (dirac_eq_zero_iff_notMem (MeasurableSet.singleton 0)).mpr (by simp)
   unfold binaryOffspring
-  rw [Measure.add_apply, Measure.smul_apply, Measure.smul_apply, h00, h20,
+  rw [add_apply, smul_apply, smul_apply, h00, h20,
     smul_eq_mul, smul_eq_mul, mul_one, mul_zero, add_zero]
 
 /-- Mass at `2`. -/
@@ -73,7 +73,7 @@ theorem binaryOffspring_apply_two :
   have h22 : Measure.dirac (2 : ℕ) ({2} : Set ℕ) = 1 :=
     Measure.dirac_apply_of_mem (by simp)
   unfold binaryOffspring
-  rw [Measure.add_apply, Measure.smul_apply, Measure.smul_apply, h02, h22,
+  rw [add_apply, smul_apply, smul_apply, h02, h22,
     smul_eq_mul, smul_eq_mul, mul_zero, mul_one, zero_add]
 
 /-- No mass at `1`, so the `ν {1} ≠ 1` side condition of
@@ -85,7 +85,7 @@ theorem binaryOffspring_apply_one :
   have h21 : Measure.dirac (2 : ℕ) ({1} : Set ℕ) = 0 :=
     (dirac_eq_zero_iff_notMem (MeasurableSet.singleton 1)).mpr (by simp)
   unfold binaryOffspring
-  rw [Measure.add_apply, Measure.smul_apply, Measure.smul_apply, h01, h21,
+  rw [add_apply, smul_apply, smul_apply, h01, h21,
     smul_eq_mul, smul_eq_mul, mul_zero, mul_zero, add_zero]
 
 theorem binaryOffspring_one_ne_one :
@@ -103,7 +103,7 @@ theorem binaryOffspring_apply_of_ne (n : ℕ) (h0 : n ≠ 0) (h2 : n ≠ 2) :
     (dirac_eq_zero_iff_notMem (MeasurableSet.singleton n)).mpr
       (by simpa using Ne.symm h2)
   unfold binaryOffspring
-  rw [Measure.add_apply, Measure.smul_apply, Measure.smul_apply, h0n, h2n,
+  rw [add_apply, smul_apply, smul_apply, h0n, h2n,
     smul_eq_mul, smul_eq_mul, mul_zero, mul_zero, add_zero]
 
 /-! ## PGF identity: `f(s) = 1 - p + p * s ^ 2` -/
@@ -115,10 +115,10 @@ theorem pgf_binaryOffspring (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (s : ℝ) :
     pgf id (binaryOffspring p) s = 1 - p + p * s ^ 2 := by
   have h0 : Integrable (fun ω : ℕ => s ^ id ω)
       (ENNReal.ofReal (1 - p) • Measure.dirac (0 : ℕ)) :=
-    (integrable_dirac enorm_lt_top).smul_measure ENNReal.ofReal_ne_top
+    (integrable_dirac eNorm_lt_top).smul_measure ENNReal.ofReal_ne_top
   have h2 : Integrable (fun ω : ℕ => s ^ id ω)
       (ENNReal.ofReal p • Measure.dirac (2 : ℕ)) :=
-    (integrable_dirac enorm_lt_top).smul_measure ENNReal.ofReal_ne_top
+    (integrable_dirac eNorm_lt_top).smul_measure ENNReal.ofReal_ne_top
   have h0r : 0 ≤ (1 : ℝ) - p := by linarith
   show (∫ ω, s ^ id ω ∂binaryOffspring p) = 1 - p + p * s ^ 2
   unfold binaryOffspring
@@ -129,8 +129,10 @@ theorem pgf_binaryOffspring (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (s : ℝ) :
   rw [pow_zero, smul_eq_mul, smul_eq_mul]
   ring
 
-/-- Mean offspring number `E ξ = 2p` on the probability range (in general `ENNReal.ofReal (2 * p)`) (so criticality `mean ≤ 1` is
-`p ≤ 1 / 2`). -/
+/-- The mean offspring number of `binaryOffspring p` is `ENNReal.ofReal (2 * p)` for every real
+`p`, that is `E ξ = 2p` on the probability range. This states the mean only; the criticality
+criterion `mean ≤ 1 ↔ p ≤ 1 / 2` on the probability range is
+`mean_binaryOffspring_le_one_iff`. -/
 theorem mean_binaryOffspring :
     mean (binaryOffspring p) = ENNReal.ofReal (2 * p) := by
   show (∫⁻ k, (k : ℝ≥0∞) ∂binaryOffspring p) = _
@@ -185,6 +187,16 @@ theorem isLeast_extinctionProb_binaryOffspring' (hp0 : 0 ≤ p) (hp1 : p ≤ 1) 
   rw [heq] at h
   exact h
 
+/-- Every solution `s` of the binary fixed-point equation `s = 1 - p + p * s ^ 2`
+satisfies `s = 1` or `p * s = 1 - p`, because the equation factors as
+`(s - 1) * (p * s - (1 - p)) = 0`. -/
+private theorem binaryFixedPoint_eq_one_or {s : ℝ} (hfix : s = 1 - p + p * s ^ 2) :
+    s = 1 ∨ p * s = 1 - p := by
+  have hfact : (s - 1) * (p * s - (1 - p)) = 0 := by linear_combination -hfix
+  rcases mul_eq_zero.mp hfact with h | h
+  · exact Or.inl (sub_eq_zero.mp h)
+  · exact Or.inr (sub_eq_zero.mp h)
+
 /-- Least-fixed-point equation characterisation, subcritical/critical
 case: for `p ≤ 1 / 2`, `1` is the least binary fixed point in `[0, 1]`
 (the other root `(1 - p) / p`, when `p ≠ 0`, is `≥ 1`).  This is the
@@ -203,16 +215,9 @@ theorem isLeast_binaryFixedPoint_one_of_le (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
     · subst hp0'
       simp only [sub_zero, zero_mul, add_zero] at hfix
       linarith
-    · have hfact : (s - 1) * (p * s - (1 - p)) = 0 := by
-        have hring : (s - 1) * (p * s - (1 - p))
-            = p * s ^ 2 - s + (1 - p) := by ring
-        rw [hring]
-        linear_combination -hfix
-      rcases mul_eq_zero.mp hfact with h | h
-      · have hs1 : s = 1 := sub_eq_zero.mp h
-        linarith
-      · have hps : p * s = 1 - p := sub_eq_zero.mp h
-        have hle : (1 : ℝ) - p ≤ p * 1 := by
+    · rcases binaryFixedPoint_eq_one_or hfix with hs1' | hps
+      · linarith
+      · have hle : (1 : ℝ) - p ≤ p * 1 := by
           rw [← hps]
           exact mul_le_mul_of_nonneg_left hs1 hp0
         rw [mul_one] at hle
@@ -244,17 +249,10 @@ theorem isLeast_binaryFixedPoint_of_gt (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
   · intro s hs
     simp only [Set.mem_ofPred_eq, Set.mem_Icc] at hs
     obtain ⟨⟨hs0, hs1⟩, hfix2⟩ := hs
-    have hfact : (s - 1) * (p * s - (1 - p)) = 0 := by
-      have hring : (s - 1) * (p * s - (1 - p))
-          = p * s ^ 2 - s + (1 - p) := by ring
-      rw [hring]
-      linear_combination -hfix2
-    rcases mul_eq_zero.mp hfact with h | h
-    · have hs1' : s = 1 := sub_eq_zero.mp h
-      rw [hs1']
+    rcases binaryFixedPoint_eq_one_or hfix2 with hs1' | hps
+    · rw [hs1']
       exact hmem1
-    · have hps : p * s = 1 - p := sub_eq_zero.mp h
-      have hseq : s = (1 - p) / p := by
+    · have hseq : s = (1 - p) / p := by
         rw [eq_div_iff hp0', mul_comm s p]
         exact hps
       rw [hseq]

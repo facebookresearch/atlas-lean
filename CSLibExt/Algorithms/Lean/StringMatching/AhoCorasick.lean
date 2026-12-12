@@ -132,6 +132,59 @@ theorem stateSpec_maximal (pats : List (List α)) (w : List α)
       | inr hs' =>
         exact ih _ hs' hsp
 
+-- `stateSpec pats y` is the longest suffix of `y` that is empty or a prefix of some pattern.
+theorem stateSpec_eq_iff (pats : List (List α)) (y t : List α) :
+    stateSpec pats y = t ↔ (t = [] ∨ IsPatternPrefix pats t) ∧ t <:+ y ∧
+      ∀ s, (s = [] ∨ IsPatternPrefix pats s) → s <:+ y → s.length ≤ t.length := by
+  constructor
+  · rintro rfl
+    refine ⟨stateSpec_isPrefix pats y, stateSpec_isSuffix pats y, fun s hs hsy => ?_⟩
+    rcases hs with rfl | hs
+    · simp
+    · exact (stateSpec_maximal pats y s hsy hs).length_le
+  · rintro ⟨ht, hty, hmax⟩
+    have hts : t <:+ stateSpec pats y := by
+      rcases ht with rfl | ht
+      · exact List.nil_suffix
+      · exact stateSpec_maximal pats y t hty ht
+    exact (hts.eq_of_length (le_antisymm hts.length_le
+      (hmax _ (stateSpec_isPrefix pats y) (stateSpec_isSuffix pats y)))).symm
+
+omit [DecidableEq α] in
+-- A prefix of the empty list or of a pattern prefix is again empty or a pattern prefix.
+theorem eq_nil_or_isPatternPrefix_of_prefix {pats : List (List α)} {s t : List α}
+    (ht : t = [] ∨ IsPatternPrefix pats t) (hst : s <+: t) :
+    s = [] ∨ IsPatternPrefix pats s := by
+  rcases ht with rfl | ⟨p, hp, htp⟩
+  · exact Or.inl (List.prefix_nil.mp hst)
+  · exact Or.inr ⟨p, hp, hst.trans htp⟩
+
+-- The longest-prefix-suffix rule: the specified state after `y ++ [a]` is the specified state
+-- after `stateSpec pats y ++ [a]`.
+theorem stateSpec_stateSpec_append_singleton (pats : List (List α)) (y : List α) (a : α) :
+    stateSpec pats (stateSpec pats y ++ [a]) = stateSpec pats (y ++ [a]) := by
+  have hsy : stateSpec pats y <:+ y := stateSpec_isSuffix pats y
+  have hsa : stateSpec pats y ++ [a] <:+ y ++ [a] := by
+    obtain ⟨pre, hpre⟩ := hsy
+    exact ⟨pre, by rw [← List.append_assoc, hpre]⟩
+  obtain ⟨ht, hty, hmax⟩ :=
+    (stateSpec_eq_iff pats (y ++ [a]) (stateSpec pats (y ++ [a]))).mp rfl
+  rw [stateSpec_eq_iff]
+  refine ⟨ht, ?_, fun r hr hrs => hmax r hr (hrs.trans hsa)⟩
+  rcases List.eq_nil_or_concat' (stateSpec pats (y ++ [a])) with h | ⟨t, b, h⟩
+  · rw [h]
+    exact List.nil_suffix
+  · rw [h] at hty ht ⊢
+    obtain ⟨pre, hpre⟩ := hty
+    rw [← List.append_assoc, List.append_singleton_inj] at hpre
+    obtain ⟨hpre, rfl⟩ := hpre
+    have hts : t <:+ stateSpec pats y := by
+      rcases eq_nil_or_isPatternPrefix_of_prefix ht (List.prefix_append t [b]) with rfl | ht'
+      · exact List.nil_suffix
+      · exact stateSpec_maximal pats y t ⟨pre, hpre⟩ ht'
+    obtain ⟨pre', hpre'⟩ := hts
+    exact ⟨pre', by rw [← List.append_assoc, hpre']⟩
+
 /-- The specified reports are the occurrences: a nonempty pattern is reported ending at position
 `i` iff it occurs in the text ending exactly at `i`. This characterizes `ReportsSpec`; it is not
 a correctness theorem for an Aho–Corasick scanner. -/

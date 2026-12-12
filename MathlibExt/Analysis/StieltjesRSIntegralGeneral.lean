@@ -242,6 +242,12 @@ theorem abs_productIntegral_sub_one_le (hab : a ≤ b) (hc : IsControl A V a b) 
     (productIntegral A a b - (1 + (A b - A a))) + (A b - A a) by ring]
   exact (abs_add_le _ _).trans (by linarith)
 
+/-- If `|p| ≤ P` and `|q - 1| ≤ Q - 1`, then `|p * q - p| ≤ P * Q - P`. -/
+private theorem abs_mul_sub_self_le {p q P Q : ℝ} (hp : |p| ≤ P) (hq : |q - 1| ≤ Q - 1) :
+    |p * q - p| ≤ P * Q - P := by
+  rw [← mul_sub_one p q, ← mul_sub_one P Q, abs_mul]
+  exact mul_le_mul hp hq (abs_nonneg _) ((abs_nonneg _).trans hp)
+
 /-- The **left kernel factor** `u ↦ P(A)(a, u]` is controlled by `u ↦ P(V)(a, u]`. -/
 theorem isControl_productIntegral_left (hc : IsControl A V a b) :
     IsControl (productIntegral A a) (productIntegral V a) a b := by
@@ -256,12 +262,7 @@ theorem isControl_productIntegral_left (hc : IsControl A V a b) :
   have hyx' : |productIntegral A y x - 1| ≤ productIntegral V y x - 1 :=
     abs_productIntegral_sub_one_le hyx (hc.mono hy hx)
   rw [e1, e2]
-  have k1 : productIntegral A a y * productIntegral A y x - productIntegral A a y =
-      productIntegral A a y * (productIntegral A y x - 1) := by ring
-  have k2 : productIntegral V a y * productIntegral V y x - productIntegral V a y =
-      productIntegral V a y * (productIntegral V y x - 1) := by ring
-  rw [k1, k2, abs_mul]
-  exact mul_le_mul hy' hyx' (abs_nonneg _) ((abs_nonneg _).trans hy')
+  exact abs_mul_sub_self_le hy' hyx'
 
 /-- The **right kernel factor** `x ↦ P(B)(x, t]` is controlled on `[a, t]` by the monotone
 function `x ↦ -P(W)(x, t]`. -/
@@ -279,13 +280,8 @@ theorem isControl_productIntegral_right {t : ℝ} (hc : IsControl B W a t) :
     abs_productIntegral_le hx (hc.mono (hy.trans hyx) le_rfl)
   have hyx' : |productIntegral B y x - 1| ≤ productIntegral W y x - 1 :=
     abs_productIntegral_sub_one_le hyx (hc.mono hy hx)
-  rw [e1, e2]
-  have k1 : productIntegral B x t - productIntegral B y x * productIntegral B x t =
-      -((productIntegral B y x - 1) * productIntegral B x t) := by ring
-  have k2 : -productIntegral W x t - -(productIntegral W y x * productIntegral W x t) =
-      (productIntegral W y x - 1) * productIntegral W x t := by ring
-  rw [k1, k2, abs_neg, abs_mul]
-  exact mul_le_mul hyx' hx' (abs_nonneg _) ((abs_nonneg _).trans hyx')
+  rw [e1, e2, abs_sub_comm, mul_comm (productIntegral B y x) (productIntegral B x t)]
+  linarith [abs_mul_sub_self_le hx' hyx']
 
 /-- **Uniform sup-norm bound for the Duhamel sums.** For controls `V`, `W` of `A`, `B` on
 `[a, b]`, `a ≤ t ≤ b` and `|h| ≤ R` on `[a, t]`, every two-tag sum of the Duhamel kernel over a
@@ -351,9 +347,12 @@ section TwoTagLim
 
 variable {F G h g : ℝ → ℝ} {a b I : ℝ}
 
-/-- The limit of the two-tag sums along `refinementUltrafilter`. It is the two-tag integral when
-that exists (`HasTwoTagRSIntegral.twoTagLim_eq`) and is linear in `h` on integrators with bounded
-sums; otherwise its value is a convention. -/
+/-- The limit of the two-tag sums along `refinementUltrafilter` when they converge along it, as
+bounded sums do (`tendsto_refinementUltrafilter`), and otherwise an unspecified real number. It is
+the two-tag integral when that exists (`HasTwoTagRSIntegral.twoTagLim_eq`) and is linear in `h` on
+integrators with bounded sums. Both endpoints are inserted into every partition
+(`partitionPts a b s`): for `a > b` the point set is `{b, a}`, with the single cell `(b, a]`, so
+this is not an oriented integral, and `twoTagLim F G h a b = F b * (h a - h b) * G a` there. -/
 noncomputable def twoTagLim (F G h : ℝ → ℝ) (a b : ℝ) : ℝ :=
   limUnder (refinementUltrafilter : Filter (Finset ℝ))
     fun s => twoTagSum F G h (partitionPts a b s)
@@ -420,7 +419,12 @@ theorem abs_extendIcc_le (h : 𝔻[τ]) (x : ℝ) : |extendIcc h x| ≤ ‖h‖ 
     exact lp.norm_apply_le_norm ENNReal.top_ne_zero h _
   · simp [extendIcc, hx]
 
-/-- The value `Ψ A B h t`: the ultrafilter limit of the Duhamel sums of `h` on `[0, t]`. -/
+/-- The pointwise auxiliary value behind `psi`, for a bounded `h` and `t ∈ [0, τ]`: the limit along
+`refinementUltrafilter` of the Duhamel (two-tag) sums of `h` on `[0, t]` when they converge along
+it, as they do when the sums are bounded (for instance when `A` and `B` have bounded variation on
+`[0, τ]`, `bddSum_psi`). Otherwise it is an unspecified real number. It agrees with `Ψ A B h t`
+(`psi_apply`) when both `A` and `B` have bounded variation on `[0, τ]`; otherwise `psi τ A B` is
+`0`. -/
 noncomputable def psiFun (τ : ℝ) (A B : ℝ → ℝ) (h : 𝔻[τ]) (t : Set.Icc (0 : ℝ) τ) : ℝ :=
   twoTagLim (productIntegral A 0) (fun x => productIntegral B x t) (extendIcc h) 0 t
 

@@ -1,0 +1,30 @@
+# Restriction of the adjoint representation to the principal sl₂
+
+Let $\mathfrak g$ be a finite-dimensional simple complex Lie algebra of rank $r$. Let $\mathfrak s\subseteq\mathfrak g$ be its principal $\mathfrak{sl}_2$, and write $m_1,\ldots,m_r$ for its exponents counted with multiplicity. As an $\mathfrak s$-module under the bracket action,
+
+$$\mathfrak g\big|_{\mathfrak s}\ \cong\ \bigoplus_{i=1}^r L_{2m_i},$$
+
+where $L_d$ is the irreducible $\mathfrak{sl}_2(\mathbb C)$-module of highest weight $d$.
+
+## Depends on
+
+- [Simple Lie algebra](../../../../Algebra/nonassociative-algebras/simple-lie-algebra.md)
+- [Finite-dimensional vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
+- [The principal sl₂-subalgebra from simple root vectors](principal-triple.md)
+- [Exponents of a simple Lie algebra by root height](lie-exponents.md)
+- [Sum of the exponents and the number of positive roots](sum-of-exponents.md)
+- [Restrict Obj](../../restriction-of-lie-module-representations/restrict-obj.md)
+
+## Proof depends on
+
+- [Root heights in the principal sl₂ grading](principal-grading.md)
+
+## Expansion
+
+Still to attach: the adjoint module and the highest-weight classification of finite-dimensional $\mathfrak{sl}_2$-modules.
+
+## Sources
+
+- D. Baraglia, [*Cyclic Higgs bundles and the affine Toda equations*](https://arxiv.org/abs/1011.6421v3), §2.1, (3)–(4), p. 4 (principal decomposition into irreducibles indexed by the Lie exponents).
+- D. I. Panyushev, [*On the Dynkin index of a principal sl₂-subalgebra*](https://arxiv.org/pdf/0903.0398v1), arXiv:0903.0398v1, §4(B), p. 6 (decomposition, attributed there to Kostant, Corollary 8.7), and §1, Example 1.2(1), p. 2 (the simple module indexed by $d$ has dimension $d+1$).
+- A. Kirillov Jr., [*Introduction to Lie Groups and Lie Algebras*](https://www.math.stonybrook.edu/~kirillov/liegroups/liegroups.pdf), §4.8, Theorem 4.59, p. 64 (highest-weight convention).

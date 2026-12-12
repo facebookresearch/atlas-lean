@@ -224,48 +224,40 @@ theorem dN_div_dS (hS : 0 < synRate π nuc aa κ 1) (hN : 0 < nonsynRate π nuc 
   have hsum : 0 < synRate π nuc aa κ 1 + nonsynRate π nuc aa κ 1 := add_pos hS hN
   field_simp
 
+/-- Let `p` be a decidable relation on the finite codon state space that holds only between
+distinct codons. If the frequencies are nonnegative, `κ > 0`, and `p i j` holds for some single
+change between codons `i`, `j` of positive frequency, then
+`∑ i', ∑_{j' with p i' j'} π_i' Q_i'j'` at `ω = 1` is positive. -/
+private theorem sum_filter_mul_gyRate_pos {π : ι → ℝ} (hπ : ∀ i, 0 ≤ π i) {κ : ℝ} (hκ : 0 < κ)
+    (p : ι → ι → Prop) [∀ i j, Decidable (p i j)] (hp : ∀ i j, p i j → i ≠ j) {i j : ι}
+    (hpij : p i j) (hs : IsSingleChange (nuc i) (nuc j)) (hi : 0 < π i) (hj : 0 < π j) :
+    0 < ∑ i', ∑ j' ∈ univ.filter (p i'), π i' * gyRate π nuc aa κ 1 i' j' := by
+  have hterm : ∀ i' j' : ι, p i' j' → 0 ≤ π i' * gyRate π nuc aa κ 1 i' j' :=
+    fun i' j' hp' => mul_nonneg (hπ i')
+      ((isRateMatrix_gyRate nuc aa hπ hκ.le zero_le_one).nonneg_of_ne (hp i' j' hp'))
+  have hij' : 0 < π i * gyRate π nuc aa κ 1 i j := by
+    rw [gyRate_of_ne _ _ _ _ _ (hp i j hpij)]
+    simp only [gyExchange, Matrix.of_apply, hs, ↓reduceIte]
+    split_ifs <;> positivity
+  refine sum_pos' (fun i' _ => sum_nonneg fun j' hj' =>
+    hterm i' j' (mem_filter.mp hj').2) ⟨i, mem_univ i, ?_⟩
+  exact sum_pos' (fun j' hj' => hterm i j' (mem_filter.mp hj').2)
+    ⟨j, mem_filter.mpr ⟨mem_univ j, hpij⟩, hij'⟩
+
 /-- `ρ_S(1) > 0` if the frequencies are nonnegative, `κ > 0`, and some synonymous single
 change joins two codons of positive frequency. -/
 theorem synRate_pos_of_mem {π : ι → ℝ} (hπ : ∀ i, 0 ≤ π i) {κ : ℝ} (hκ : 0 < κ) {i j : ι}
     (hij : i ≠ j) (haa : aa i = aa j) (hs : IsSingleChange (nuc i) (nuc j)) (hi : 0 < π i)
-    (hj : 0 < π j) : 0 < synRate π nuc aa κ 1 := by
-  have hterm : ∀ i' j' : ι, i' ≠ j' → 0 ≤ π i' * gyRate π nuc aa κ 1 i' j' := by
-    intro i' j' hne
-    rw [gyRate_of_ne _ _ _ _ _ hne]
-    have : 0 ≤ gyExchange nuc aa κ 1 i' j' := by
-      simp only [gyExchange, Matrix.of_apply]
-      split_ifs <;> positivity
-    exact mul_nonneg (hπ i') (mul_nonneg this (hπ j'))
-  have hij' : 0 < π i * gyRate π nuc aa κ 1 i j := by
-    rw [gyRate_of_ne _ _ _ _ _ hij]
-    simp only [gyExchange, Matrix.of_apply, hs, haa, ↓reduceIte]
-    split_ifs <;> positivity
-  refine sum_pos' (fun i' _ => sum_nonneg fun j' hj' =>
-    hterm i' j' (Ne.symm (mem_filter.mp hj').2.1)) ⟨i, mem_univ i, ?_⟩
-  exact sum_pos' (fun j' hj' => hterm i j' (Ne.symm (mem_filter.mp hj').2.1))
-    ⟨j, mem_filter.mpr ⟨mem_univ j, Ne.symm hij, haa.symm⟩, hij'⟩
+    (hj : 0 < π j) : 0 < synRate π nuc aa κ 1 :=
+  sum_filter_mul_gyRate_pos nuc aa hπ hκ (fun i' j' => j' ≠ i' ∧ aa j' = aa i')
+    (fun _ _ h => Ne.symm h.1) ⟨Ne.symm hij, haa.symm⟩ hs hi hj
 
 /-- `ρ_N(1) > 0` if the frequencies are nonnegative, `κ > 0`, and some nonsynonymous single
 change joins two codons of positive frequency. -/
 theorem nonsynRate_pos_of_mem {π : ι → ℝ} (hπ : ∀ i, 0 ≤ π i) {κ : ℝ} (hκ : 0 < κ) {i j : ι}
     (haa : aa i ≠ aa j) (hs : IsSingleChange (nuc i) (nuc j)) (hi : 0 < π i)
-    (hj : 0 < π j) : 0 < nonsynRate π nuc aa κ 1 := by
-  have hne : ∀ {i' j' : ι}, aa j' ≠ aa i' → i' ≠ j' := fun h hij => h (hij ▸ rfl)
-  have hterm : ∀ i' j' : ι, i' ≠ j' → 0 ≤ π i' * gyRate π nuc aa κ 1 i' j' := by
-    intro i' j' hne
-    rw [gyRate_of_ne _ _ _ _ _ hne]
-    have : 0 ≤ gyExchange nuc aa κ 1 i' j' := by
-      simp only [gyExchange, Matrix.of_apply]
-      split_ifs <;> positivity
-    exact mul_nonneg (hπ i') (mul_nonneg this (hπ j'))
-  have hij : i ≠ j := hne (Ne.symm haa)
-  have hij' : 0 < π i * gyRate π nuc aa κ 1 i j := by
-    rw [gyRate_of_ne _ _ _ _ _ hij]
-    simp only [gyExchange, Matrix.of_apply, hs, haa, ↓reduceIte]
-    split_ifs <;> positivity
-  refine sum_pos' (fun i' _ => sum_nonneg fun j' hj' =>
-    hterm i' j' (hne (mem_filter.mp hj').2)) ⟨i, mem_univ i, ?_⟩
-  exact sum_pos' (fun j' hj' => hterm i j' (hne (mem_filter.mp hj').2))
-    ⟨j, mem_filter.mpr ⟨mem_univ j, Ne.symm haa⟩, hij'⟩
+    (hj : 0 < π j) : 0 < nonsynRate π nuc aa κ 1 :=
+  sum_filter_mul_gyRate_pos nuc aa hπ hκ (fun i' j' => aa j' ≠ aa i')
+    (fun _ _ h hij => h (hij ▸ rfl)) (Ne.symm haa) hs hi hj
 
 end MathlibExt.Biology.Phylogenetics.CodonModel

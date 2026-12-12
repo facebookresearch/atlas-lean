@@ -59,17 +59,23 @@ private theorem hypersequence_succ_eq_sum (a : ℕ → ℂ) (r n : ℕ) :
     simp only [Nat.add_sub_cancel_left]
     rw [Nat.sum_range_add_choose, Nat.add_assoc]
 
-/-- `j!` times a binomial coefficient is a rising factorial. -/
-private theorem factorial_mul_choose_eq_prod (j m : ℕ) :
-    (j.factorial : ℂ) * ((m + j).choose j : ℂ) = ∏ x ∈ Icc 1 j, ((m : ℂ) + x) := by
+/-- In a commutative semiring, the product of the `x + i` for `1 ≤ i ≤ j` is the rising
+factorial `ascPochhammer R j` evaluated at `x + 1`. -/
+private theorem prod_Icc_add_eq_eval_ascPochhammer {R : Type*} [CommSemiring R] (x : R) (j : ℕ) :
+    ∏ i ∈ Icc 1 j, (x + i) = (ascPochhammer R j).eval (x + 1) := by
   induction j with
   | zero => simp
   | succ j ih =>
-    rw [prod_Icc_succ_top (by omega), ← ih, ← Nat.cast_mul, ← Nat.cast_mul,
-      ← Nat.ascFactorial_eq_factorial_mul_choose, ← Nat.ascFactorial_eq_factorial_mul_choose,
-      Nat.ascFactorial_succ]
+    rw [prod_Icc_succ_top (by omega), ih, ascPochhammer_succ_eval]
     push_cast
     ring
+
+/-- `j!` times a binomial coefficient is a rising factorial. -/
+private theorem factorial_mul_choose_eq_prod (j m : ℕ) :
+    (j.factorial : ℂ) * ((m + j).choose j : ℂ) = ∏ x ∈ Icc 1 j, ((m : ℂ) + x) := by
+  rw [prod_Icc_add_eq_eval_ascPochhammer, ← Nat.cast_mul,
+    ← Nat.ascFactorial_eq_factorial_mul_choose, ← ascPochhammer_nat_eq_ascFactorial,
+    ascPochhammer_eval_cast, Nat.cast_add_one]
 
 /-- Vieta's formula evaluated at a point. -/
 private theorem prod_add_eq_sum_esymm {R : Type*} [CommSemiring R] (s : Multiset R) (x : R) :
@@ -182,15 +188,10 @@ expanded in unsigned Stirling numbers of the first kind. -/
 private theorem prod_X_add_C_eq_sum_stirlingFirst (n j : ℕ) :
     ∏ i ∈ Icc 1 j, (X + C (n + i) : ℕ[X]) =
       ∑ m ∈ range (j + 1), (Nat.stirlingFirst j m : ℕ[X]) * (X + C (n + 1)) ^ m := by
-  rw [Nat.sum_stirlingFirst_mul_pow]
-  induction j with
-  | zero => simp
-  | succ j ih =>
-    rw [prod_Icc_succ_top (by omega), ih, ascPochhammer_succ_eval, ← C_eq_natCast, add_assoc,
-      ← C_add]
-    congr 3
-    rw [Nat.cast_id]
-    omega
+  rw [Nat.sum_stirlingFirst_mul_pow, map_add, map_one, ← add_assoc,
+    ← prod_Icc_add_eq_eval_ascPochhammer]
+  refine prod_congr rfl fun i _ => ?_
+  rw [map_add, add_assoc, ← C_eq_natCast, Nat.cast_id]
 
 /-- Vieta's formula: `e_{j,k}(n)` is the coefficient of `X ^ (j - k)` in the product of the
 `X + n + i` for `1 ≤ i ≤ j`. -/
@@ -202,6 +203,21 @@ private theorem esymm_eq_coeff (n j k : ℕ) (hk : k ≤ j) :
     Multiset.map_map] at h
   rw [← h, ← prod_map_val]
   rfl
+
+/-- The Stirling number is the same Vieta coefficient after inserting the factor `X`. -/
+private theorem esymm_eq_stirlingFirst (j k : ℕ) (hk : k ≤ j) :
+    (Icc 1 j).val.esymm k = Nat.stirlingFirst (j + 1) (j + 1 - k) := by
+  have hprod (m : ℕ) :
+      X * (∏ i ∈ Icc 1 m, (X + C i : ℕ[X])) = ascPochhammer ℕ (m + 1) := by
+    rw [ascPochhammer_succ_left, comp, ← eval_map, ascPochhammer_map,
+      ← prod_Icc_add_eq_eval_ascPochhammer]
+    simp only [← C_eq_natCast, Nat.cast_id]
+  have hvieta := esymm_eq_coeff 0 j k hk
+  simp only [Nat.zero_add, Multiset.map_id'] at hvieta
+  have hindex : j + 1 - k = (j - k) + 1 := by omega
+  have hle : j + 1 - k ≤ j + 1 := Nat.sub_le _ _
+  rw [hvieta, ← coeff_X_mul, ← hindex, hprod, ← Nat.sum_stirlingFirst_mul_X_pow, finsetSum_coeff]
+  simp [coeff_X_pow, mul_ite, hle]
 
 /-- The closed form of `e_{j,k}(n)` through unsigned Stirling numbers of the first kind. -/
 private theorem esymm_eq_sum (n j k : ℕ) (hk : k ≤ j) :
@@ -220,21 +236,19 @@ private theorem esymm_eq_sum (n j k : ℕ) (hk : k ≤ j) :
 /-- The product of the `1 + (n + i)` for `1 ≤ i ≤ j` is the rising factorial `(n + 2)^{(j)}`. -/
 private theorem prod_one_add (n j : ℕ) :
     ∏ i ∈ Icc 1 j, (1 + (n + i)) = (n + 2).ascFactorial j := by
-  induction j with
-  | zero => simp
-  | succ j ih =>
-    rw [prod_Icc_succ_top (by omega), ih, Nat.ascFactorial_succ]
-    ring
+  simp_rw [← add_assoc, add_comm 1 n]
+  exact (prod_Icc_add_eq_eval_ascPochhammer (n + 1) j).trans
+    (ascPochhammer_nat_eq_ascFactorial (n + 2) j)
 
 /-- The product of the `1 - (n + i)` for `1 ≤ i ≤ j` is `(-1)^j n^{(j)}`. -/
 private theorem prod_one_sub (n j : ℕ) :
     ∏ i ∈ Icc 1 j, (1 - ((n + i : ℕ) : ℤ)) = (-1) ^ j * (n.ascFactorial j : ℕ) := by
-  induction j with
-  | zero => simp
-  | succ j ih =>
-    rw [prod_Icc_succ_top (by omega), ih, Nat.ascFactorial_succ]
-    push_cast
-    ring
+  have h := prod_Icc_add_eq_eval_ascPochhammer ((n : ℤ) - 1) j
+  rw [sub_add_cancel, ← ascPochhammer_eval_cast, ascPochhammer_nat_eq_ascFactorial] at h
+  rw [← h]
+  trans ∏ i ∈ Icc 1 j, -((n : ℤ) - 1 + i)
+  · exact prod_congr rfl fun i _ => by push_cast; ring
+  · rw [prod_neg, Nat.card_Icc, Nat.add_sub_cancel]
 
 /-- The row sums of `e_{j,k}(n)`: Vieta's formula at the point `1`. -/
 private theorem sum_esymm (n j : ℕ) :
@@ -290,5 +304,28 @@ public theorem hyperseq_esymm_recurrence_closed_form_row_sums (n : ℕ) :
     · rw [Multiset.esymm_of_card_lt (by simp)]
       simp
   · rw [Icc_one_succ_val, Multiset.map_cons, esymm_cons]
+
+open hyperseq_esymm_recurrence_closed_form_row_sums in
+/-- **Elementary symmetric functions of the first integers via Stirling numbers.** For
+$j, k \in \mathbb{N}$ let $e_{j,k}$ be the elementary symmetric polynomial of degree $k$ evaluated
+at $1, 2, \dots, j$ (the source's $e_{j,k}(0)$), and let $c(j, i)$ be the unsigned Stirling number
+of the first kind. Then $e_{0,k} = 1$ if $k = 0$ and $e_{0,k} = 0$ otherwise; for all $j, k$,
+$e_{j+1,k+1} = e_{j,k+1} + (j + 1)\, e_{j,k}$; and for all $k \le j$,
+$$e_{j,k} = \sum_{\ell=0}^{k} \binom{j-k+\ell}{\ell}\, c(j, j-k+\ell) = c(j + 1, j + 1 - k).$$
+
+Source: Daniele Parisse, *On Hypersequences of an Arbitrary Sequence and Their Weighted
+Sums II*, INTEGERS 26 (2026), Article A36, Corollary 3 (`integers-2026-A36-cor-3`). -/
+public theorem hyperseq_esymm_zero_recurrence_stirling :
+    (∀ k : ℕ, ((Finset.Icc 1 0).val).esymm k = if k = 0 then 1 else 0) ∧
+    (∀ j k : ℕ, ((Finset.Icc 1 (j + 1)).val).esymm (k + 1) =
+      ((Finset.Icc 1 j).val).esymm (k + 1) +
+        (j + 1) * ((Finset.Icc 1 j).val).esymm k) ∧
+    ∀ j k : ℕ, k ≤ j →
+      ((Finset.Icc 1 j).val).esymm k =
+          ∑ ℓ ∈ Finset.range (k + 1), (j - k + ℓ).choose ℓ * Nat.stirlingFirst j (j - k + ℓ) ∧
+        ((Finset.Icc 1 j).val).esymm k = Nat.stirlingFirst (j + 1) (j + 1 - k) := by
+  obtain ⟨hbase, hstep, hsum, _, _⟩ := hyperseq_esymm_recurrence_closed_form_row_sums 0
+  simp only [Nat.zero_add, Multiset.map_id', one_pow, mul_one] at hbase hstep hsum
+  exact ⟨hbase, hstep, fun j k hk => ⟨hsum j k hk, esymm_eq_stirlingFirst j k hk⟩⟩
 
 end MetaMathlibExt

@@ -34,20 +34,12 @@ def ServiceTemplate (Γ : ServiceEnv) : Proc → Prop
   | .out .. | .sum .. => False
 
 private theorem declared_lift (Γ : ServiceEnv) (k : Nat) (a : Name) :
-    (∃ s, liftName k a = .const s ∧ s ∈ Γ) ↔ ∃ s, a = .const s ∧ s ∈ Γ := by
-  constructor
-  · rintro ⟨s, he, hs⟩
-    exact ⟨s, liftName_injective k he, hs⟩
-  · rintro ⟨s, rfl, hs⟩
-    exact ⟨s, rfl, hs⟩
+    (∃ s, liftName k a = .const s ∧ s ∈ Γ) ↔ ∃ s, a = .const s ∧ s ∈ Γ :=
+  exists_congr fun _ => and_congr_left' ((liftName_injective k).eq_iff' rfl)
 
 private theorem declared_swap (Γ : ServiceEnv) (k : Nat) (a : Name) :
-    (∃ s, swapNameAt k a = .const s ∧ s ∈ Γ) ↔ ∃ s, a = .const s ∧ s ∈ Γ := by
-  constructor
-  · rintro ⟨s, he, hs⟩
-    exact ⟨s, swapNameAt_injective k he, hs⟩
-  · rintro ⟨s, rfl, hs⟩
-    exact ⟨s, rfl, hs⟩
+    (∃ s, swapNameAt k a = .const s ∧ s ∈ Γ) ↔ ∃ s, a = .const s ∧ s ∈ Γ :=
+  exists_congr fun _ => and_congr_left' ((swapNameAt_injective k).eq_iff' rfl)
 
 /-- Canonical lifting preserves literal shared constants through every structural wrapper. -/
 theorem ServiceTemplate.lift_iff (Γ : ServiceEnv) (k : Nat) (p : Proc) :
@@ -75,20 +67,12 @@ def AcceptIn (s : Nat) : Proc → Prop
 private theorem accept_lift (s k : Nat) (p : Proc) :
     AcceptIn s (liftProc k p) ↔ AcceptIn s p := by
   induction p generalizing k <;> simp_all only [AcceptIn, liftProc]
-  constructor
-  · exact fun h => liftName_injective k h
-  · intro h
-    rw [h]
-    rfl
+  exact (liftName_injective k).eq_iff' rfl
 
 private theorem accept_swap (s k : Nat) (p : Proc) :
     AcceptIn s (swapProc k p) ↔ AcceptIn s p := by
   induction p generalizing k <;> simp_all only [AcceptIn, swapProc]
-  constructor
-  · exact fun h => swapNameAt_injective k h
-  · intro h
-    rw [h]
-    rfl
+  exact (swapNameAt_injective k).eq_iff' rfl
 
 /-- All canonical congruences preserve actual shared-input presence, not execution. -/
 theorem accept_cong {s : Nat} {p q : Proc} (h : Cong p q) :

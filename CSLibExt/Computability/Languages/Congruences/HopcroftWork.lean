@@ -42,11 +42,7 @@ variable {α σ : Type*} [Fintype α] [FinEnum α]
 private theorem sum_predecessor_hit (M : DFA α σ) (C : Finset σ) (a : α) :
     (∑ b : α, ∑ q : σ, if a = b ∧ M.step q b ∈ C then 1 else 0) =
       (preimage M C a).card := by
-  rw [Finset.sum_eq_single a]
-  · simp [preimage]
-  · intro b _ hba
-    simp [Ne.symm hba]
-  · simp
+  simp [ite_and, preimage]
 
 /-- Double counting visits by source state and letter, retaining every
 incoming transition even when many sources have the same successor. -/
@@ -80,11 +76,7 @@ theorem length_le_sum_splitterCount (trace : List (Finset σ × α))
     change 0 < C.card at hp
     have hh : (∑ b : α, ∑ q : σ,
         if a = b ∧ q ∈ C then 1 else 0) = C.card := by
-      rw [Finset.sum_eq_single a]
-      · simp
-      · intro b _ hba
-        simp [Ne.symm hba]
-      · simp
+      simp [ite_and]
     simp only [splitterCount_cons, Finset.sum_add_distrib,
       List.length_cons]
     rw [hh]

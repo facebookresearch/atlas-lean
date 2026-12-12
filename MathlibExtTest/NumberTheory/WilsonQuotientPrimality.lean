@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.NumberTheory.WilsonQuotientPrimality
+import MathlibExt.NumberTheory.WilsonQuotientsExistsIntEqWilsonQuotientZAndModEq
 
 open MathlibExt.NumberTheory.WilsonQuotientsWanted
 

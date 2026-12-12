@@ -39,18 +39,24 @@ noncomputable def confoundingEValue (rr : ℝ) : ℝ :=
 theorem confoundingEValue_one : confoundingEValue 1 = 1 := by
   simp [confoundingEValue]
 
+/-- For `1 ≤ rr` the E-value is `rr + √(rr (rr - 1))`. -/
+private theorem confoundingEValue_of_one_le {rr : ℝ} (hrr : 1 ≤ rr) :
+    confoundingEValue rr = rr + Real.sqrt (rr * (rr - 1)) := by
+  simp only [confoundingEValue, ite_eq_right (not_lt.mpr hrr)]
+
+/-- For `1 ≤ rr` the E-value `E` satisfies `rr ≤ E` and `(E - rr) ^ 2 = rr (rr - 1)`. -/
+private theorem le_confoundingEValue_and_sub_sq {rr : ℝ} (hrr : 1 ≤ rr) :
+    rr ≤ confoundingEValue rr ∧ (confoundingEValue rr - rr) ^ 2 = rr * (rr - 1) := by
+  rw [confoundingEValue_of_one_le hrr, add_sub_cancel_left]
+  exact ⟨le_add_of_nonneg_right (Real.sqrt_nonneg _),
+    Real.sq_sqrt (mul_nonneg (by linarith) (sub_nonneg.mpr hrr))⟩
+
 /-- The diagonal bounding factor at the E-value recovers the input ratio. -/
 theorem confoundingBoundingFactor_eValue {rr : ℝ} (hrr : 1 ≤ rr) :
     confoundingBoundingFactor (confoundingEValue rr) (confoundingEValue rr) = rr := by
-  have hr : 0 ≤ rr * (rr - 1) :=
-    mul_nonneg (by linarith) (sub_nonneg.mpr hrr)
-  have hs := Real.sqrt_nonneg (rr * (rr - 1))
-  have hsq := Real.sq_sqrt hr
-  have hd : 0 < (rr + Real.sqrt (rr * (rr - 1))) +
-      (rr + Real.sqrt (rr * (rr - 1))) - 1 := by linarith
-  simp only [confoundingEValue, ite_eq_right (not_lt.mpr hrr)]
+  obtain ⟨hle, hsq⟩ := le_confoundingEValue_and_sub_sq hrr
   unfold confoundingBoundingFactor
-  apply (div_eq_iff hd.ne').mpr
+  rw [div_eq_iff (by linarith)]
   nlinarith [hsq]
 
 namespace FiniteRiskModel
@@ -81,11 +87,7 @@ theorem cornfield_high_threshold {n : ℕ} (m : FiniteRiskModel n)
   have hb' := (le_div_iff₀ hd).mp hb
   have hrM : m.confoundingRR ≤ M :=
     (m.cornfield_low_threshold).trans ((min_le_left _ _).trans (le_max_left _ _))
-  have hs := Real.sqrt_nonneg (m.confoundingRR * (m.confoundingRR - 1))
-  have hsq := Real.sq_sqrt (mul_nonneg (by linarith : 0 ≤ m.confoundingRR)
-    (sub_nonneg.mpr h))
-  simp only [confoundingEValue, ite_eq_right (not_lt.mpr h)]
-  change m.confoundingRR + Real.sqrt (m.confoundingRR * (m.confoundingRR - 1)) ≤ M
+  obtain ⟨hle, hsq⟩ := le_confoundingEValue_and_sub_sq h
   nlinarith [hb', hsq]
 
 /-- The high threshold expressed in observed and standardized risk ratios. -/
@@ -102,8 +104,7 @@ theorem high_threshold_eq_ratio {n : ℕ} (m : FiniteRiskModel n)
       (m.observedRR * (m.observedRR - m.standardizedRR)) / m.standardizedRR ^ 2 := by
     unfold confoundingRR
     field_simp
-  simp only [confoundingEValue, ite_eq_right (not_lt.mpr hr)]
-  rw [he, Real.sqrt_div hn, Real.sqrt_sq hs.le]
+  rw [confoundingEValue_of_one_le hr, he, Real.sqrt_div hn, Real.sqrt_sq hs.le]
   unfold confoundingRR
   ring
 
@@ -164,12 +165,9 @@ private noncomputable def binaryModel {q₀ q₁ y p β : ℝ}
     have hβhigh_le : β * binaryScale y β * y ≤ 1 := by
       rw [mul_assoc, hhigh, mul_one_div, div_le_one (by positivity)]
       linarith [le_max_right (1 : ℝ) β]
-    have halow : binaryScale y β ≤ binaryScale y β * y := by
-      nlinarith [mul_nonneg ha.le (sub_nonneg.mpr hy)]
     fin_cases u <;> cases e
-    · exact ⟨ha, halow.trans hhigh_le⟩
-    · exact ⟨mul_pos hβ ha, (mul_le_mul_of_nonneg_left halow hβ.le).trans
-        (by simpa only [mul_assoc] using hβhigh_le)⟩
+    · exact ⟨ha, (le_mul_of_one_le_right ha.le hy).trans hhigh_le⟩
+    · exact ⟨mul_pos hβ ha, (le_mul_of_one_le_right (mul_pos hβ ha).le hy).trans hβhigh_le⟩
     · exact ⟨mul_pos ha hy0, hhigh_le⟩
     · exact ⟨mul_pos (mul_pos hβ ha) hy0, hβhigh_le⟩
 
@@ -187,21 +185,15 @@ private theorem binaryModel_outcome {q₀ q₁ y p β : ℝ}
     (binaryModel hq₀ hq₁ hy hp hβ).confounderOutcomeRR = y := by
   let m := binaryModel hq₀ hq₁ hy hp hβ
   have ha := binaryScale_pos (β := β) hy
-  have halow : binaryScale y β ≤ binaryScale y β * y := by
-    nlinarith [mul_nonneg ha.le (sub_nonneg.mpr hy)]
+  have hratio (a : ℝ) (ha : 0 < a) : max a (a * y) / min a (a * y) = y := by
+    have hle := le_mul_of_one_le_right ha.le hy
+    rw [max_eq_right hle, min_eq_left hle]
+    field_simp
   have he (e : Bool) : m.armConfounderOutcomeRR e = y := by
     rw [armConfounderOutcomeRR, sup_fin_two, inf_fin_two]
     cases e
-    · change max (binaryScale y β) (binaryScale y β * y) /
-        min (binaryScale y β) (binaryScale y β * y) = y
-      rw [max_eq_right halow, min_eq_left halow]
-      field_simp
-    · change max (β * binaryScale y β) (β * binaryScale y β * y) /
-        min (β * binaryScale y β) (β * binaryScale y β * y) = y
-      have hb : β * binaryScale y β ≤ β * binaryScale y β * y := by
-        simpa only [mul_assoc] using mul_le_mul_of_nonneg_left halow hβ.le
-      rw [max_eq_right hb, min_eq_left hb]
-      field_simp
+    · exact hratio (binaryScale y β) ha
+    · exact hratio (β * binaryScale y β) (mul_pos hβ ha)
   exact show max (m.armConfounderOutcomeRR true) (m.armConfounderOutcomeRR false) = y
     by rw [he true, he false, max_self]
 
@@ -337,9 +329,8 @@ theorem confoundingEValue_attained {rr p : ℝ} (hrr : 1 < rr) (hp : p ∈ Set.I
       m.observedRR = rr ∧ m.standardizedRR = 1 ∧
       m.exposureConfounderRR = confoundingEValue rr ∧
       m.confounderOutcomeRR = confoundingEValue rr := by
-  have hE : 1 < confoundingEValue rr := by
-    simp only [confoundingEValue, ite_eq_right (not_lt.mpr hrr.le)]
-    linarith [Real.sqrt_nonneg (rr * (rr - 1))]
+  have hE : 1 < confoundingEValue rr :=
+    hrr.trans_le (le_confoundingEValue_and_sub_sq hrr.le).1
   obtain ⟨m, hp', hx, hy, hs, hc⟩ := confoundingBoundingFactor_attained
     hE hE hp (show (0 : ℝ) < 1 by norm_num)
   refine ⟨m, hp', ?_, hs, hx, hy⟩
