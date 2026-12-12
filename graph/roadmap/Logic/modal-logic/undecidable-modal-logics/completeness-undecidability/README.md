@@ -22,6 +22,7 @@ Holliday and Litak use the fusion method of Thomason and Kracht–Wolter to stud
 - [Van Benthem’s logic](van-benthem-logic.md)
 - [The logic of the van Benthem frame](van-benthem-frame-logic.md)
 - [Logics between vB and ID are incomplete for completely additive algebras](van-benthem-interval-v-incomplete.md)
+- [Logics between vB and ID are 𝒱-incomplete: the steps](van-benthem-interval-v-incomplete-proof/README.md)
 - [Complete-additivity completeness is finitely nontrivial](v-completeness-finitely-nontrivial.md)
 
 ## Undecidability and consequence
