@@ -1,20 +1,12 @@
-# Commensurable and weakly commensurable groups
+# Commensurable groups
 
-Two groups $G$ and $H$ are **commensurable** if they have finite-index subgroups $G'\le G$ and $H'\le H$ with $G'\cong H'$. They are **weakly commensurable** if they have finite-index subgroups $G'\le G$ and $H'\le H$ and finite normal subgroups $N\trianglelefteq G'$ and $M\trianglelefteq H'$ such that $G'/N\cong H'/M$.
+Two groups $G$ and $H$ are **commensurable** if they have finite-index subgroups $G'\le G$ and $H'\le H$ with $G'\cong H'$. The subgroups need not be normal or proper, and the groups need not share an ambient group. This is commensurability of abstract groups, not the relative notion for two subgroups of one group.
 
-Commensurable groups are weakly commensurable (take $N$ and $M$ trivial). This is commensurability of abstract groups, not the relative notion for two subgroups of one group.
+## Remarks
 
-## Depends on
+The source's claims beyond the statement above. “More generally, two groups $G$ and $H$ are weakly commensurable if they contain finite index subgroups $G′ \subset G$ and $H′ \subset H$ satisfying the following condition: There are finite normal subgroups $N$ of $G′$ and $M$ of $H′$, respectively, such that the quotient groups $G′/N$ and $H′/M$ are isomorphic.” (Löh, Definition 4.4.6, second bullet.)
 
-- [Subgroup](../../../GroupTheory/group-basics/subgroup.md)
-- [Normal subgroup](../../../GroupTheory/group-basics/normal-subgroup.md)
-- [Quotient group by a normal subgroup](../../../GroupTheory/group-basics/quotient-group.md)
-- [Index of a subgroup](../../../GroupTheory/group-basics/cosets-index-and-normality/subgroup-index.md)
-- [Isomorphism of groups](../../../GroupTheory/group-basics/homomorphisms-and-isomorphism-theorems/group-isomorphism.md)
-
-## Proof depends on
-
-None.
+The witness forms of these definitions are formalized by [commensurability from isomorphic finite-index subgroups](group-commensurable-of-finite-index.md) and [weak commensurability from isomorphic finite-index quotients](group-weakly-commensurable-of-finite-ind.md). [Commensurable groups are weakly commensurable](weakly-commensurable.md) by taking the finite normal subgroups to be trivial.
 
 ## Sources
 
