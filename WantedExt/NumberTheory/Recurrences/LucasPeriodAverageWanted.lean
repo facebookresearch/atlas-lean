@@ -46,6 +46,7 @@ public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasPeriodS
 public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageIsLeastLucasPeriodSetEqLucasPeriodOrbitLcm
 public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasUPeriodOfQEqNegOne
 public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageIsLeastLucasAverageSetOfOdd
+public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageExistsLucasPeriodSetMultiple
 
 /-!
 # Period lengths modulo `n` and averages of second-order recurrences
@@ -606,57 +607,6 @@ public theorem_wanted lucasPeriodOrbitLcm_two_three (params : LucasSequenceParam
     ∀ n : ℕ, 0 < n → (∀ ℓ : ℕ, ℓ.Prime → ℓ ∣ n → ℓ ∣ 6) →
       (∃ k, LucasPeriodOrbitCloses params n k) →
       ∀ ℓ : ℕ, ℓ.Prime → ℓ ∣ lucasPeriodOrbitLcm params n → ℓ ∣ 6
-
-/-- **Least multiples in $S(U)$ for nondegenerate $U(P, Q)$.** Let $P$ and $Q \ne 0$ be integers
-forming a nondegenerate Lucas pair, and let $U$ be the Lucas sequence given by $U_0 = 0$,
-$U_1 = 1$ and $U_{k+2} = P U_{k+1} - Q U_k$. Let $S(U)$ be the set of positive integers $n$
-coprime to $Q$ such that the period $\pi_U(n)$ of $U$ modulo $n$ divides $n$, and say that a
-natural number $x$ has integral averages if $x \mid w_1 + \dots + w_x$ for every integer sequence
-$(w_k)_{k \ge 0}$ with $w_{k+2} = P w_{k+1} - Q w_k$ for all $k$. Then $1$ is the least element
-of $S(U)$ divisible by $1$, that is, the least element of $S(U)$. If $Q \ne \pm 1$ and every prime
-factor of $Q$ is at least $5$, then: every $n \ge 2$ whose prime factors are all smaller than
-every prime factor of $Q$ divides some element of $S(U)$; for every $n > 0$ whose prime factors
-are all smaller than every prime factor of $Q$, if $c$ is the least element of $S(U)$ divisible
-by $n$ and $\gcd(c, P - Q - 1) = 1$, then $c$ has integral averages; and if moreover
-$P - Q - 1 \notin \{-1, 0, 1\}$ and every prime factor of $P - Q - 1$ is at least $5$, then for
-every $n > 0$ whose prime factors are all smaller than every prime factor of $Q (P - Q - 1)$, the
-least element of $S(U)$ divisible by $n$, if it exists, has integral averages. If $Q = \pm 1$,
-then every $n > 0$ divides some element of $S(U)$. If $(P, Q)$ is $(1, -1)$, $(-1, -1)$ or
-$(3, 1)$, then for every $n > 0$ the least element of $S(U)$ divisible by $n$, if it exists, has
-integral averages.
-
-In the paper's notation $a = P$ and $b = -Q$, so $P - Q - 1 = a + b - 1$. The claims for
-$b = \pm 1$ are stated without the hypothesis that the least prime factor of $b$ is at least $5$,
-which they would contradict under the paper's convention that the least prime factor of $\pm 1$
-is $1$.
-
-Source: Michal Křížek and Lawrence Somer, *Period Lengths Modulo n and Average of Terms of
-Second Order Linear Recurrences*, INTEGERS 24 (2024), Article A36, Theorem 2.11
-(`integers-2024-A36-thm-2-11`). -/
-public theorem_wanted exists_lucasPeriodSet_multiple (params : LucasSequenceParams)
-    (hnd : IsNondegenerateLucasPair params.p params.q) :
-    IsLeast {x | 1 ∣ x ∧ x ∈ lucasPeriodSet params} 1 ∧
-    ((params.q ≠ 1 ∧ params.q ≠ -1 ∧ ∀ ℓ : ℕ, ℓ.Prime → (ℓ : ℤ) ∣ params.q → 5 ≤ ℓ) →
-      (∀ n : ℕ, 2 ≤ n →
-        (∀ ℓ ℓ' : ℕ, ℓ.Prime → ℓ'.Prime → ℓ ∣ n → (ℓ' : ℤ) ∣ params.q → ℓ < ℓ') →
-        ∃ x, n ∣ x ∧ x ∈ lucasPeriodSet params) ∧
-      (∀ n c : ℕ, 0 < n →
-        (∀ ℓ ℓ' : ℕ, ℓ.Prime → ℓ'.Prime → ℓ ∣ n → (ℓ' : ℤ) ∣ params.q → ℓ < ℓ') →
-        IsLeast {x | n ∣ x ∧ x ∈ lucasPeriodSet params} c →
-        IsCoprime (c : ℤ) (params.p - params.q - 1) → lucasAllAveragesIntegral params c) ∧
-      (params.p - params.q - 1 ≠ 1 → params.p - params.q - 1 ≠ -1 →
-        params.p - params.q - 1 ≠ 0 →
-        (∀ ℓ : ℕ, ℓ.Prime → (ℓ : ℤ) ∣ params.p - params.q - 1 → 5 ≤ ℓ) →
-        ∀ n c : ℕ, 0 < n →
-          (∀ ℓ ℓ' : ℕ, ℓ.Prime → ℓ'.Prime → ℓ ∣ n →
-            (ℓ' : ℤ) ∣ params.q * (params.p - params.q - 1) → ℓ < ℓ') →
-          IsLeast {x | n ∣ x ∧ x ∈ lucasPeriodSet params} c →
-          lucasAllAveragesIntegral params c)) ∧
-    ((params.q = 1 ∨ params.q = -1) → ∀ n : ℕ, 0 < n → ∃ x, n ∣ x ∧ x ∈ lucasPeriodSet params) ∧
-    ((params.p = 1 ∧ params.q = -1 ∨ params.p = -1 ∧ params.q = -1 ∨
-        params.p = 3 ∧ params.q = 1) →
-      ∀ n c : ℕ, 0 < n → IsLeast {x | n ∣ x ∧ x ∈ lucasPeriodSet params} c →
-        lucasAllAveragesIntegral params c)
 
 /-- **Integral averages for $U(P, -1)$.** Let $U = U(P, Q)$ be a Lucas sequence with $Q = -1$,
 so that its discriminant is $D = P^2 + 4$, and let $\pi_U(n)$ be the least period of $U$ modulo
