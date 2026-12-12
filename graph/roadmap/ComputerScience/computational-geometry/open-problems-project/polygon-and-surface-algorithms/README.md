@@ -14,7 +14,9 @@
 - TOPP 24: [Minimum-vertex curve simplification](minimum-vertex-curve-simplification.md)
 - TOPP 25: [Approximating a triangulated surface with few facets](approximating-a-triangulated-surface-with-few-facets.md)
 - TOPP 26: [Reconstructing a surface from samples](reconstructing-a-surface-from-samples.md)
-- TOPP 27: [Extending a boundary quadrangulation to hexahedra](extending-a-boundary-quadrangulation-to-hexahedra.md)
+- [Topological hexahedral mesh extending a boundary quadrilateral mesh](topological-hexahedral-mesh-extending-a-boundary-quadrilateral-mesh.md) (TOPP 27)
+- [Straight-edged and planar-faced hexahedral meshes](straight-edged-and-planar-faced-hexahedral-meshes.md) (TOPP 27)
+- [Planar-faced hexahedral mesh extending an even boundary quadrangulation](planar-faced-hexahedral-mesh-extending-an-even-boundary-quadrangulation.md) (TOPP 27)
 - TOPP 36: [A linear-time hull in the input array](a-linear-time-hull-in-the-input-array.md)
 - [Minimum-weight triangulation of a planar point set](minimum-weight-triangulation-of-a-planar-point-set.md) — defines the fixed vertex set and total Euclidean edge length.
 - [Positive planar 1-in-3-SAT is NP-complete](positive-planar-1-in-3-sat-is-np-complete.md) — states the embedded satisfiability problem used in the reduction.
