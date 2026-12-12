@@ -10,6 +10,8 @@ module
 
 import MathlibExt.GameTheory.MisereNimWinningReplies
 
+/-! Source: The examples in this file are verified here. -/
+
 open MetaMathlibExt.BoutonNim.Misere
 
 namespace MathlibExtTest.GameTheory.MisereNimWinningReplies
