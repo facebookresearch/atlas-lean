@@ -18,6 +18,7 @@ public import MathlibExt.Combinatorics.Enumerative.CatalanCapacityRecurrence
 public import MathlibExt.Combinatorics.Enumerative.CatalanGrowthAreaDist
 public import MathlibExt.Combinatorics.Enumerative.CatalanWordsCapacity
 public import MathlibExt.Combinatorics.Enumerative.SmoothPlateauAreaDist
+public import MathlibExt.Combinatorics.Enumerative.RestrictedPlateauContinuedFraction
 public import MathlibExt.NumberTheory.TrinomialCoefficient
 public import MathlibExt.Combinatorics.Enumerative.RestrictedSmoothWordCount
 public import MathlibExt.Combinatorics.Enumerative.RestrictedSmoothCapacityZero
@@ -96,39 +97,6 @@ public theorem_wanted catalanWords_capacity_subleading_coeff (n : ℕ) (hn : 4 �
       if n = 4 then 13 else if n = 5 then 7 else if n = 6 then 8
       else if n % 3 = 0 then 2 * (n / 3 : ℕ) else if n % 3 = 1 then (n / 3 : ℕ) + 1
       else (n / 3 : ℕ) + 2
-
-/-- **Area polynomial of restricted smooth words between two top letters.** For natural numbers
-$m$ and $j$, let $\mathcal{T}^*_{m,j}$ be the set of words $w = w_1 \cdots w_m$ over
-$\{1, \dots, j\}$ with $w_1 = w_m = j$, $w_{k+1} \le w_k + 1$ and $w_k \le w_{k+1} + 1$ for
-$1 \le k < m$, and no two adjacent letters both equal to $1$ (so $\mathcal{T}^*_{0,j}$ is empty).
-Then $t^*(m, j; q)$ is the polynomial $\sum_{w \in \mathcal{T}^*_{m,j}} q^{w_1 + \cdots + w_m}$ in
-$\mathbb{Z}[q]$.
-
-Source: Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Words According
-to Capacity*, INTEGERS 25 (2025), Article A5, Section 4, definition of `t*(m, j; q)`. -/
-public noncomputable def restrictedSmoothPlateauAreaDist (m j : ℕ) : ℤ[X] :=
-  areaDist (wordsEndingIn ((Fintype.piFinset fun _ : Fin m => Finset.Icc 1 j).filter fun w =>
-    (∀ i : Fin m, i.val = 0 → w i = j) ∧
-      ∀ i k : Fin m, k.val = i.val + 1 →
-        w k ≤ w i + 1 ∧ w i ≤ w k + 1 ∧ ¬(w i = 1 ∧ w k = 1)) j)
-
-
-/-- **Continued fraction for the area series of restricted smooth words.** For $j \ge 1$, let
-$t^*(m, j; q) = \sum_w q^{w_1 + \cdots + w_m}$, the sum over the words $w = w_1 \cdots w_m$ over
-$\{1, \dots, j\}$ with $w_1 = w_m = j$ (there are none for $m = 0$), consecutive letters
-differing by at most $1$ and no two adjacent letters equal to $1$, and let
-$T^*_j(x; q) = \sum_{m \ge 0} t^*(m, j; q)\, x^m$. Define power series $K_k$ in $x$ over
-$\mathbb{Z}[q]$ by $K_1 = 1$ and $K_k = 1 - q^k x - q^{2k-1} x^2 / K_{k-1}$ for $k \ge 2$ (each
-$K_k$ has constant term $1$, so the divisions are defined). Then
-$$T^*_j(x; q) = \frac{q^j x}{K_j}.$$
-For example, $T^*_1 = qx$ and $T^*_2 = q^2 x / (1 - q^2 x - q^3 x^2)$.
-
-Source: Toufik Mansour and Mark Shattuck, *Enumeration of Catalan and Smooth Words According
-to Capacity*, INTEGERS 25 (2025), Article A5, Lemma 10 (`integers-2025-A5-lem-10`). -/
-public theorem_wanted restrictedSmoothPlateauAreaDist_genFun (j : ℕ) (hj : 1 ≤ j) :
-    PowerSeries.mk (fun m => restrictedSmoothPlateauAreaDist m j) =
-      PowerSeries.C (X ^ j) * PowerSeries.X *
-        PowerSeries.invOfUnit (capacityContinuedFractionDen 1 j) 1
 
 /-- **Recurrence for the capacity distribution of smooth words by last letter.** Let $r(n, i; q)$
 be the capacity distribution of the smooth words of length $n$ ending in $i$, let $s(n, i; q)$ be
