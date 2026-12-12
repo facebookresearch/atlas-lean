@@ -27,10 +27,11 @@ towards different neighbours, are independent.
 ## The model
 
 The state of the epidemic is a function of independent random elements: the infectious periods
-`T_i` (law `μ` on `[0, ∞]`) and, for each directed edge `i → j`, the delay `E_{ij}` from the
-infection of `i` to its first contact with `j` (exponential of rate `τ`, the first point of the
-Poisson process). The infection of `j` by `i` is *open* when `E_{ij} ≤ T_i` and `j` is not initially
-recovered: later contacts only reach a node that is no longer susceptible. A node infected at
+`T_i` (law `μ` on `[0, ∞]`; the source's periods are finite, and `μ` may also charge `∞`) and,
+for each directed edge `i → j`, the delay `E_{ij}` from the infection of `i` to its first contact
+with `j` (exponential of rate `τ`, the first point of the Poisson process). The infection of `j` by
+`i` is *open* when `E_{ij} ≤ T_i` and `j` is not initially recovered: later contacts only reach a
+node that is no longer susceptible. A node infected at
 time `σ_i` therefore infects `j` at `σ_i + E_{ij}` if the edge is open, and the infection time of
 `j` is the shortest-path distance, with the delays as lengths of open edges, from the set of
 initially infected nodes (`0` for an initially infected node, `⊤` if `j` is never infected).
@@ -49,7 +50,7 @@ infectious period (the last instant included) and recovered afterwards, as in th
 
 * L. Pellis, T. House and M. J. Keeling, *Exact and approximate moment closures for
   non-Markovian network epidemics*, Journal of Theoretical Biology 382 (2015) 160–177,
-  doi:10.1016/j.jtbi.2015.04.039 (arXiv:1505.03354), Sections 2 and 3.
+  doi:10.1016/j.jtbi.2015.04.039 (arXiv:1505.03354v1), Sections 2 and 3.
 -/
 
 @[expose] public section
@@ -76,8 +77,10 @@ and the delays `E_d` from the infection of the tail of a dart `d = (i, j)` to th
 `i` with `j`. -/
 abbrev Randomness := (V → ℝ≥0∞) × (G.Dart → ℝ≥0∞)
 
-/-- **The law of the random elements**: the infectious periods are i.i.d. with law `μ`, the delays
-are independent and exponential of rate `τ`, and the two families are independent. -/
+/-- **The law of the random elements**: the infectious periods are i.i.d. with law `μ` (on `[0, ∞]`,
+so infinite periods, which the source does not consider, are allowed), the delays are independent
+and exponential of rate `τ`, and the two families are independent. It is a probability measure for
+`0 < τ` and a probability measure `μ`, and is `0` for `τ ≤ 0` (a rate `τ = 0` is not modelled). -/
 noncomputable def law (μ : Measure ℝ≥0∞) (τ : ℝ) : Measure (Randomness G) :=
   (Measure.pi fun _ : V => μ).prod
     (Measure.pi fun _ : G.Dart => (ProbabilityTheory.expMeasure τ).map ENNReal.ofReal)
@@ -107,19 +110,23 @@ noncomputable def stateAt (x₀ : V → State) (ω : Randomness G) (t : ℝ≥0)
   else if (t : ℝ≥0∞) ≤ infectionTime x₀ ω j + ω.1 j then State.I
   else State.R
 
+variable (G) in
 /-- **The exact probability** `p(ABC)(t)` that the nodes `i`, `j`, `k` are in the states `a`, `b`,
-`c` at time `t`, for the initial state `x₀`, infectious periods of law `μ` and contact rate `τ`. -/
-noncomputable def pTriple (G : SimpleGraph V) [DecidableRel G.Adj] (μ : Measure ℝ≥0∞) (τ : ℝ)
+`c` at time `t`, for the initial state `x₀`, infectious periods of law `μ` and contact rate `τ`
+(a probability for `0 < τ` and a probability measure `μ`). -/
+noncomputable def pTriple (μ : Measure ℝ≥0∞) (τ : ℝ)
     (x₀ : V → State) (t : ℝ≥0) (i j k : V) (a b c : State) : ℝ :=
   (law G μ τ {ω | stateAt x₀ ω t i = a ∧ stateAt x₀ ω t j = b ∧ stateAt x₀ ω t k = c}).toReal
 
+variable (G) in
 /-- **The exact pair marginal** `p_{ij}(AB)(t)`. -/
-noncomputable def pPair (G : SimpleGraph V) [DecidableRel G.Adj] (μ : Measure ℝ≥0∞) (τ : ℝ)
+noncomputable def pPair (μ : Measure ℝ≥0∞) (τ : ℝ)
     (x₀ : V → State) (t : ℝ≥0) (i j : V) (a b : State) : ℝ :=
   (law G μ τ {ω | stateAt x₀ ω t i = a ∧ stateAt x₀ ω t j = b}).toReal
 
+variable (G) in
 /-- **The exact single-node marginal** `p_i(A)(t)`. -/
-noncomputable def pSingle (G : SimpleGraph V) [DecidableRel G.Adj] (μ : Measure ℝ≥0∞) (τ : ℝ)
+noncomputable def pSingle (μ : Measure ℝ≥0∞) (τ : ℝ)
     (x₀ : V → State) (t : ℝ≥0) (i : V) (a : State) : ℝ :=
   (law G μ τ {ω | stateAt x₀ ω t i = a}).toReal
 
@@ -129,7 +136,7 @@ noncomputable def openClosure (p₁₂ p₂₃ : State → State → ℝ) (p₂ 
   p₁₂ a b * p₂₃ b c / p₂ b
 
 /-- **The Kirkwood closure** `p_κ(ABC) = p_{12}(AB) p_{23}(BC) p_{13}(AC) / (p_1(A) p_2(B) p_3(C))`
-of a closed triangle. -/
+of a closed triangle (a ratio with vanishing denominator is `0`, the source's convention). -/
 noncomputable def kirkwoodClosure (p₁₂ p₂₃ p₁₃ : State → State → ℝ) (p₁ p₂ p₃ : State → ℝ)
     (a b c : State) : ℝ :=
   p₁₂ a b * p₂₃ b c * p₁₃ a c / (p₁ a * p₂ b * p₃ c)
@@ -137,7 +144,7 @@ noncomputable def kirkwoodClosure (p₁₂ p₂₃ p₁₃ : State → State →
 /-- **The one-step iterative-scaling closure** of a closed triangle,
 `p_ρ(ABC) = p_{12}(AB) p_{23}(BC) p_{13}(AC) / (p_2(B) ∑_b p_{12}(Ab) p_{23}(bC) / p_2(b))`: the
 first full cycle of iterative scaling on the pairs `{1, 2}`, `{2, 3}`, `{1, 3}` from the uniform
-distribution. -/
+distribution (a ratio with vanishing denominator is `0`, the source's convention). -/
 noncomputable def oneStepClosure (p₁₂ p₂₃ p₁₃ : State → State → ℝ) (p₂ : State → ℝ)
     (a b c : State) : ℝ :=
   p₁₂ a b * p₂₃ b c * p₁₃ a c / (p₂ b * ∑ b', p₁₂ a b' * p₂₃ b' c / p₂ b')
@@ -156,12 +163,13 @@ def HasMarginals (p₁₂ p₂₃ p₁₃ : State → State → ℝ) (p₁ p₂ 
     (∀ b c, ∑ a, q a b c = p₂₃ b c) ∧ (∀ a c, ∑ b, q a b c = p₁₃ a c)
 
 /-- **The maximum-entropy closure `p_μ`**: `q` is a distribution with the given single-node and
-pair marginals that has the greatest entropy among all such distributions. It is of product form
-`q₁₂(AB) q₂₃(BC) q₃₁(CA)` and unique when the marginals are consistent.
+pair marginals that has the greatest entropy among all such distributions. (The source, following
+Rogers (2011), notes that it is of product form `q₁₂(AB) q₂₃(BC) q₃₁(CA)` and unique when the
+marginals are consistent; neither is proved here.)
 
 Source: L. Pellis, T. House and M. J. Keeling, "Exact and approximate moment closures for
-non-Markovian network epidemics", Journal of Theoretical Biology 382 (2015) 160–177, Section 3
-(doi:10.1016/j.jtbi.2015.04.039, arXiv:1505.03354). -/
+non-Markovian network epidemics", arXiv:1505.03354v1, Section 3; published in Journal of
+Theoretical Biology 382 (2015) 160–177 (doi:10.1016/j.jtbi.2015.04.039). -/
 def IsMaxEntropy (p₁₂ p₂₃ p₁₃ : State → State → ℝ) (p₁ p₂ p₃ : State → ℝ)
     (q : State → State → State → ℝ) : Prop :=
   HasMarginals p₁₂ p₂₃ p₁₃ p₁ p₂ p₃ q ∧

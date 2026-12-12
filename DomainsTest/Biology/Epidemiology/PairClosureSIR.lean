@@ -68,4 +68,14 @@ example (a b c : State) :
   simp [oneStepClosure, Finset.sum_const, Finset.card_univ, hc]
   norm_num
 
+/-- The law of the random elements is a probability measure for `0 < τ`. -/
+example {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
+    (μ : Measure ℝ≥0∞) [IsProbabilityMeasure μ] {τ : ℝ} (hτ : 0 < τ) :
+    IsProbabilityMeasure (law G μ τ) := by
+  have := ProbabilityTheory.isProbabilityMeasure_expMeasure hτ
+  have : IsProbabilityMeasure ((ProbabilityTheory.expMeasure τ).map ENNReal.ofReal) :=
+    (Measure.isProbabilityMeasure_map_iff ENNReal.measurable_ofReal.aemeasurable).2 inferInstance
+  unfold law
+  infer_instance
+
 end DomainsTest.Biology.Epidemiology.PairClosureSIR
