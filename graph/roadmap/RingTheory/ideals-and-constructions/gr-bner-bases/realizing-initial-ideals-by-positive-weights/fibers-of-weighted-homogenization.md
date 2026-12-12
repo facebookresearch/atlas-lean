@@ -21,6 +21,7 @@ No homogeneity assumption on $I$ is needed.
 
 ## Proof depends on
 
+- [Monomial order](../monomial-order.md), for the auxiliary order used to break weight ties and obtain the standard-monomial basis in Proposition 3.10(d).
 - [Free module](../../../../LinearAlgebra/bases-and-dimension/free-module.md), for freeness from the standard-monomial basis over $K[t]$.
 - [Quotient ring of a commutative ring by an ideal](../../../commutative-rings/quotient-ring.md), for specializing the homogenized ideal at a scalar.
 

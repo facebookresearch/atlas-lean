@@ -11,6 +11,7 @@ The ideals on the two sides are taken in the respective initial algebras, which 
 ## Depends on
 
 - [Field](../../../../Algebra/rings-and-fields/field.md)
+- [Submodule](../../../../Algebra/modules/submodule.md), for the $K$-subspaces used to define both initial spaces.
 - [Monomial order](../monomial-order.md)
 - [Finitely generated algebra](../../../algebras-and-differentials/finitely-generated-algebra.md)
 - [Ideal of a ring](../../../commutative-rings/ideal.md)
