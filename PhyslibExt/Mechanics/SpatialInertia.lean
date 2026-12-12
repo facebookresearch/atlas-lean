@@ -36,33 +36,13 @@ open Matrix
 
 namespace Mechanics
 
-/-- **Spatial inertia matrix.** For a rigid body of mass `m` and rotational inertia tensor
-`I : Matrix (Fin 3) (Fin 3) ℝ` expressed in a body frame `{b}` whose origin is the center of mass,
-the `6 × 6` spatial inertia matrix in `{b}` is the block-diagonal matrix
-`𝒢_b = [[I, 0], [0, m • 1]]`. Rows and columns are indexed by `Fin 3 ⊕ Fin 3`: the left summand
-carries the angular components and the right summand the linear ones, so a body twist
-`𝒱_b = (ω_b, v_b)` is the vector `Sum.elim ω_b v_b`.
-
-Source: K. M. Lynch and F. C. Park, *Modern Robotics: Mechanics, Planning, and Control*,
-Cambridge University Press (2017), §8.2.2, Eqs. (8.32)–(8.33); R. M. Murray, Z. Li and
-S. S. Sastry, *A Mathematical Introduction to Robotic Manipulation*, CRC Press (1994),
-Chapter 4, §4.2.2, pp. 160–164. -/
-def spatialInertiaMatrix (I : Matrix (Fin 3) (Fin 3) ℝ) (m : ℝ) :
-    Matrix (Fin 3 ⊕ Fin 3) (Fin 3 ⊕ Fin 3) ℝ :=
-  fromBlocks I 0 0 (m • 1)
-
-/-- **Spatial momentum.** The spatial momentum of a body twist `𝒱_b` is `𝒫_b = 𝒢_b 𝒱_b`, for the
-spatial inertia matrix `𝒢_b = spatialInertiaMatrix I m`. -/
-def spatialMomentum (I : Matrix (Fin 3) (Fin 3) ℝ) (m : ℝ) (V : Fin 3 ⊕ Fin 3 → ℝ) :
-    Fin 3 ⊕ Fin 3 → ℝ :=
-  spatialInertiaMatrix I m *ᵥ V
-
--- Half the quadratic form of `𝒢_b` on `(ω, v)` is `ω ⬝ᵥ I ω / 2 + m (v ⬝ᵥ v) / 2`.
-theorem half_dotProduct_spatialInertiaMatrix_mulVec (I : Matrix (Fin 3) (Fin 3) ℝ) (m : ℝ)
+-- Half the quadratic form of `diag(I, m • 1)` on `(ω, v)` is `ω ⬝ᵥ I ω / 2 + m (v ⬝ᵥ v) / 2`.
+private theorem half_dotProduct_fromBlocks_mulVec (I : Matrix (Fin 3) (Fin 3) ℝ) (m : ℝ)
     (ω v : Fin 3 → ℝ) :
-    1 / 2 * (Sum.elim ω v ⬝ᵥ spatialInertiaMatrix I m *ᵥ Sum.elim ω v) =
+    1 / 2 * (Sum.elim ω v ⬝ᵥ
+        fromBlocks I 0 0 (m • (1 : Matrix (Fin 3) (Fin 3) ℝ)) *ᵥ Sum.elim ω v) =
       1 / 2 * (ω ⬝ᵥ I *ᵥ ω) + 1 / 2 * m * (v ⬝ᵥ v) := by
-  simp only [spatialInertiaMatrix, fromBlocks_mulVec, Sum.elim_comp_inl, Sum.elim_comp_inr,
+  simp only [fromBlocks_mulVec, Sum.elim_comp_inl, Sum.elim_comp_inr,
     zero_mulVec, add_zero, zero_add, smul_mulVec, one_mulVec]
   simp only [dotProduct, Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr, Pi.smul_apply,
     smul_eq_mul]
@@ -72,13 +52,13 @@ theorem half_dotProduct_spatialInertiaMatrix_mulVec (I : Matrix (Fin 3) (Fin 3) 
   rw [hv]
   ring
 
--- `𝒢_b` is positive definite when `I` is and `m > 0`.
-theorem posDef_spatialInertiaMatrix {I : Matrix (Fin 3) (Fin 3) ℝ} {m : ℝ} (hI : I.PosDef)
-    (hm : 0 < m) : (spatialInertiaMatrix I m).PosDef := by
+-- `diag(I, m • 1)` is positive definite when `I` is and `m > 0`.
+private theorem posDef_fromBlocks {I : Matrix (Fin 3) (Fin 3) ℝ} {m : ℝ} (hI : I.PosDef)
+    (hm : 0 < m) : (fromBlocks I 0 0 (m • (1 : Matrix (Fin 3) (Fin 3) ℝ))).PosDef := by
   refine PosDef.of_dotProduct_mulVec_pos
     (IsHermitian.fromBlocks hI.1 (by simp) (PosDef.one.smul hm).1) fun x hx => ?_
   have hx' : x = Sum.elim (x ∘ Sum.inl) (x ∘ Sum.inr) := (Sum.elim_comp_inl_inr x).symm
-  have key := half_dotProduct_spatialInertiaMatrix_mulVec I m (x ∘ Sum.inl) (x ∘ Sum.inr)
+  have key := half_dotProduct_fromBlocks_mulVec I m (x ∘ Sum.inl) (x ∘ Sum.inr)
   rw [← hx'] at key
   rw [star_trivial]
   have hω := hI.posSemidef.dotProduct_mulVec_nonneg (x ∘ Sum.inl)
@@ -101,17 +81,18 @@ theorem posDef_spatialInertiaMatrix {I : Matrix (Fin 3) (Fin 3) ℝ} {m : ℝ} (
 /-- **Spatial inertia matrix and rigid-body kinetic energy.** Let a rigid body have mass `m > 0`
 and symmetric positive-definite rotational inertia tensor `I : Matrix (Fin 3) (Fin 3) ℝ`
 (`I.PosDef`), expressed in a body frame `{b}` whose origin is the center of mass. Its `6 × 6`
-spatial inertia matrix in `{b}` is `𝒢_b = spatialInertiaMatrix I m`, the block-diagonal matrix
-`[[I, 0], [0, m • 1]]`, and the spatial momentum of a body twist `𝒱_b` is
-`𝒫_b = spatialMomentum I m 𝒱_b = 𝒢_b 𝒱_b`. Then `𝒢_b` is symmetric positive definite, and for
-every body twist `𝒱_b = (ω_b, v_b)` the kinetic energy `½ ω_bᵀ I ω_b + ½ m ‖v_b‖₂²` equals
-`½ 𝒱_bᵀ 𝒢_b 𝒱_b`.
+spatial inertia matrix in `{b}`, the page's `𝒢_b`, is the block-diagonal matrix `G` with blocks
+`I` and `m • 1`; the spatial momentum of a body twist `𝒱_b`, the page's `𝒫_b = 𝒢_b 𝒱_b`, is
+`P 𝒱_b = G *ᵥ 𝒱_b`. Then `G` is symmetric positive definite, and for every body twist
+`𝒱_b = (ω_b, v_b)` the kinetic energy `½ ω_bᵀ I ω_b + ½ m ‖v_b‖₂²` equals `½ 𝒱_bᵀ 𝒢_b 𝒱_b`,
+written here as `½ 𝒱_bᵀ 𝒫_b`.
 
-Rows and columns are indexed by `Fin 3 ⊕ Fin 3`, angular components first, so
-`𝒱_b = Sum.elim ω_b v_b`; `‖v_b‖₂²` is written `v_b ⬝ᵥ v_b`. `Matrix.PosDef` includes symmetry.
-The data are a bare matrix and mass, not a rigid-body motion; for a rigid-body motion with centre
-of mass at the origin, `WantedExt.Physics.spatialInertia_kineticEnergy` also equates this form
-with the body's kinetic energy.
+Rows and columns of `G` are indexed by `Fin 3 ⊕ Fin 3`, the angular components first and the
+linear ones second, so `𝒱_b = Sum.elim ω_b v_b`; `‖v_b‖₂²` is written `v_b ⬝ᵥ v_b`.
+`Matrix.PosDef` includes symmetry. The data are a bare matrix and mass, not a rigid-body motion;
+for a rigid-body motion with centre of mass at the origin,
+`WantedExt.Physics.spatialInertia_kineticEnergy` also equates this form with the body's kinetic
+energy.
 
 Source: K. M. Lynch and F. C. Park, *Modern Robotics: Mechanics, Planning, and Control*,
 Cambridge University Press (2017), §8.2.2, Eqs. (8.32)–(8.33); R. M. Murray, Z. Li and
@@ -119,13 +100,12 @@ S. S. Sastry, *A Mathematical Introduction to Robotic Manipulation*, CRC Press (
 Chapter 4, §4.2.2, pp. 160–164. -/
 theorem spatialInertiaMatrix_spatialMomentum_kineticEnergy {I : Matrix (Fin 3) (Fin 3) ℝ}
     {m : ℝ} (hI : I.PosDef) (hm : 0 < m) :
-    spatialInertiaMatrix I m = fromBlocks I 0 0 (m • 1) ∧
-      (∀ V : Fin 3 ⊕ Fin 3 → ℝ, spatialMomentum I m V = spatialInertiaMatrix I m *ᵥ V) ∧
-      (spatialInertiaMatrix I m).PosDef ∧
+    let G : Matrix (Fin 3 ⊕ Fin 3) (Fin 3 ⊕ Fin 3) ℝ := fromBlocks I 0 0 (m • 1)
+    let P : (Fin 3 ⊕ Fin 3 → ℝ) → Fin 3 ⊕ Fin 3 → ℝ := fun V => G *ᵥ V
+    G.PosDef ∧
       ∀ ω v : Fin 3 → ℝ,
         1 / 2 * (ω ⬝ᵥ I *ᵥ ω) + 1 / 2 * m * (v ⬝ᵥ v) =
-          1 / 2 * (Sum.elim ω v ⬝ᵥ spatialInertiaMatrix I m *ᵥ Sum.elim ω v) :=
-  ⟨rfl, fun _ => rfl, posDef_spatialInertiaMatrix hI hm,
-    fun ω v => (half_dotProduct_spatialInertiaMatrix_mulVec I m ω v).symm⟩
+          1 / 2 * (Sum.elim ω v ⬝ᵥ P (Sum.elim ω v)) :=
+  ⟨posDef_fromBlocks hI hm, fun ω v => (half_dotProduct_fromBlocks_mulVec I m ω v).symm⟩
 
 end Mechanics
