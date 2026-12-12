@@ -58,9 +58,8 @@ private lemma kernel_moment {t : ℝ} (ht : 0 < t) (k : ℕ) :
 For $t>0$, let $A(t)$ be the integral on $(0,\infty)$ of $t e^{-tx}(x^2+1)/(x^2+x+1)$.
 The integrand is Lebesgue integrable and $0\le A(t)-(1-1/t)\le 2/t^2$.
 
-Source: derived here. The integer-rate limit is posed as an exercise in Richard F. Bass,
-*Real Analysis for Graduate Students*, version 5.0, §7.5, Exercise 7.16, p. 65,
-https://bass.math.uconn.edu/. The book does not state these bounds. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §7.5,
+Exercise 7.16, p. 65. -/
 theorem rational_exponential_average_bounds {t : ℝ} (ht : 0 < t) :
     IntegrableOn (fun x : ℝ ↦ t * exp (-(t * x)) * R x) (Ioi 0) ∧
       0 ≤ A t - (1 - 1 / t) ∧ A t - (1 - 1 / t) ≤ 2 / t ^ 2 := by
@@ -107,10 +106,8 @@ theorem rational_exponential_average_bounds {t : ℝ} (ht : 0 < t) :
 On the positive half-line, integrate the function $(x^2+1)/(x^2+x+1)$ against the density
 $n e^{-nx}$. The resulting sequence converges to one as the positive integer $n$ tends to infinity.
 
-Source: the limit question is posed as an exercise in Richard F. Bass, *Real Analysis for
-Graduate Students*, version 5.0, §7.5, Exercise 7.16, p. 65, https://bass.math.uconn.edu/.
-The hint headed “Exercise 7.15” on p. 426 treats this integrand: it splits at a positive
-cutoff and obtains the limit one. The proof by exponential moments is derived here. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §7.5,
+Exercise 7.16, p. 65; hint headed Exercise 7.15, p. 426. -/
 theorem tendsto_rational_exponential_average : Tendsto (fun n : ℕ ↦ A n) atTop (𝓝 1) := by
   have hv := tendsto_const_div_atTop_nhds_zero_nat (1 : ℝ)
   have hw : Tendsto (fun n : ℕ ↦ 2 / (n : ℝ) ^ 2) atTop (𝓝 0) := by
