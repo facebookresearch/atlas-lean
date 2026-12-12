@@ -47,8 +47,9 @@ midpoint of its interval.
 ## References
 
 * Virginia Vassilevska Williams and R. Ryan Williams, *Subcubic Equivalences Between Path,
-  Matrix, and Triangle Problems*, Journal of the ACM 65(5), Article 27 (2018), Section 4,
-  Theorems 4.1 and 4.2 and their proofs.
+  Matrix, and Triangle Problems*, in the authors' version posted on V. Vassilevska Williams's MIT
+  page (the version read), Section 4, Theorems 4.1 and 4.2 and their proofs (pp. 15 and 19);
+  published in Journal of the ACM 65(5) (2018), Article 27 (not read).
 -/
 
 @[expose] public section
@@ -113,7 +114,9 @@ $A_{ik} \odot B_{kj} < C'_{ij}$, where $C'_{ij} = -C_{ij}$. The equivalence with
 a minimum over the pairs is derived here.
 
 Source: V. Vassilevska Williams and R. Williams, *Subcubic equivalences between path, matrix, and
-triangle problems*, J. ACM 65(5) (2018), Article 27, Section 4.1, Theorem 4.1 and its proof. -/
+triangle problems*, in the authors' version posted on V. Vassilevska Williams's MIT page (the
+version read), Section 4.1, Theorem 4.1 and its proof (p. 15); published in J. ACM 65(5) (2018),
+Article 27 (not read). -/
 theorem hasNegativeTriangle_iff_inf_minPlusProduct_add_lt [Fintype I] [Fintype J] [Fintype K]
     (A : Matrix I K (WithTop ℤ)) (B : Matrix K J (WithTop ℤ)) (C : Matrix I J (WithTop ℤ)) :
     HasNegativeTriangle A B C ↔
@@ -217,6 +220,20 @@ theorem mem_negativeTrianglePairs_searchQuery_iff [Fintype K] {W : ℕ}
     rw [show (0 : WithTop ℤ) = ((0 : ℤ) : WithTop ℤ) from rfl, WithTop.coe_lt_coe]
     omega
 
+-- The APNT answer to a round's query returns `(i, j)` exactly when the product entry lies below
+-- the midpoint.
+theorem mem_negativeTrianglePairs_searchQuery_iff' [Fintype K] {A : Matrix I K (WithTop ℤ)}
+    {B : Matrix K J (WithTop ℤ)} (s : I → J → ℤ × ℤ) {i : I} {j : J} :
+    (i, j) ∈ negativeTrianglePairs A B (searchQuery s) ↔
+      minPlusProduct A B i j < ((searchMid s i j : ℤ) : WithTop ℤ) := by
+  rw [mem_negativeTrianglePairs, ← minPlusProduct_add_lt_zero_iff, searchQuery]
+  induction minPlusProduct A B i j using WithTop.recTopCoe with
+  | top => simp
+  | coe a =>
+    rw [← WithTop.coe_add, show (0 : WithTop ℤ) = ((0 : ℤ) : WithTop ℤ) from rfl,
+      WithTop.coe_lt_coe, WithTop.coe_lt_coe]
+    omega
+
 -- One round of the search, unfolded.
 theorem minPlusSearch_succ (A : Matrix I K (WithTop ℤ)) (B : Matrix K J (WithTop ℤ))
     (W R : ℕ) :
@@ -282,24 +299,26 @@ Here the procedure's answer is the set of pairs that lie on a negative triangle.
 Source's version: Vassilevska Williams and Williams search, for every pair at once, the interval
 $[-W, W]$ of the finite entries of the product, where $W$ is the largest integer of a general
 $(\min, \odot)$ structure, with an oracle that lists negative triangles on pairwise distinct
-pairs $(i, j)$, and bound the number of rounds by $O(\log W)$. The count $\lceil \log_2 (4W + 2) \rceil$ for entries of
-$A$ and $B$ in $\{-W, \dots, W\} \cup \{+\infty\}$, the code $2W + 1$ of $+\infty$ and the use of
-the set of all pairs on a negative triangle are derived here.
+pairs $(i, j)$, and bound the number of rounds by $O(\log W)$. The count
+$\lceil \log_2 (4W + 2) \rceil$ for entries of $A$ and $B$ in
+$\{-W, \dots, W\} \cup \{+\infty\}$, the code $2W + 1$ of $+\infty$ and the use of the set of
+all pairs on a negative triangle are derived here.
 
 Source: V. Vassilevska Williams and R. Williams, *Subcubic equivalences between path, matrix, and
-triangle problems*, J. ACM 65(5) (2018), Article 27, Section 4.2, the proof of Theorem 4.2. -/
+triangle problems*, in the authors' version posted on V. Vassilevska Williams's MIT page (the
+version read), Section 4.2, the proof of Theorem 4.2 (p. 19); published in J. ACM 65(5) (2018),
+Article 27 (not read). -/
 theorem minPlusProduct_eq_entryOfCode_minPlusSearch [Fintype K] {W : ℕ}
     {A : Matrix I K (WithTop ℤ)} {B : Matrix K J (WithTop ℤ)}
     (hA : ∀ i k, A i k = ⊤ ∨ ∃ z : ℤ, |z| ≤ W ∧ A i k = z)
     (hB : ∀ k j, B k j = ⊤ ∨ ∃ z : ℤ, |z| ≤ W ∧ B k j = z) {R : ℕ}
     (hR : Nat.clog 2 (4 * W + 2) ≤ R) (i : I) (j : J) :
     (minPlusProduct A B i j = ⊤ ∨ ∃ z : ℤ, |z| ≤ 2 * W ∧ minPlusProduct A B i j = z) ∧
-      (∀ s : I → J → ℤ × ℤ, searchMid s i j ≤ 2 * W + 1 →
-        ((i, j) ∈ negativeTrianglePairs A B (searchQuery s) ↔
-          entryCode W (minPlusProduct A B i j) < searchMid s i j)) ∧
+      (∀ s : I → J → ℤ × ℤ, (i, j) ∈ negativeTrianglePairs A B (searchQuery s) ↔
+        minPlusProduct A B i j < ((searchMid s i j : ℤ) : WithTop ℤ)) ∧
       minPlusProduct A B i j = entryOfCode W (minPlusSearch A B W R i j).1 := by
-  refine ⟨minPlusProduct_bounded hA hB i j,
-    fun _ hmid ↦ mem_negativeTrianglePairs_searchQuery_iff hA hB hmid, ?_⟩
+  refine ⟨minPlusProduct_bounded hA hB i j, fun s ↦ mem_negativeTrianglePairs_searchQuery_iff' s,
+    ?_⟩
   obtain ⟨h1, h2, -, h4⟩ := minPlusSearch_invariant hA hB R i j
   obtain ⟨-, -, hcode⟩ := entryCode_minPlusProduct hA hB i j
   have hpowN : 4 * W + 2 ≤ 2 ^ R :=
