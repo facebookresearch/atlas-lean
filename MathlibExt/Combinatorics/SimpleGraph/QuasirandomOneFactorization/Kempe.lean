@@ -453,6 +453,11 @@ theorem sum_eqSize (e : ℕ) {k : ℕ} (hk : 0 < k) : ∑ l : Fin k, eqSize e k 
 theorem div_le_eqSize (e k : ℕ) (l : Fin k) : e / k ≤ eqSize e k l :=
   Nat.le_add_right _ _
 
+/-- Equalized class sizes are at most $\lfloor e/k \rfloor + 1$. -/
+theorem eqSize_le_div_add_one (e k : ℕ) (l : Fin k) : eqSize e k l ≤ e / k + 1 := by
+  unfold eqSize
+  split_ifs <;> omega
+
 /-- Equalized class sizes differ by at most one. -/
 theorem eqSize_le_eqSize_add_one (e k : ℕ) (l m : Fin k) : eqSize e k l ≤ eqSize e k m + 1 := by
   unfold eqSize
@@ -601,14 +606,16 @@ private theorem sum_colorDegree_sideGraph (hside : ∀ u w, I.Adj u w → (u ∈
 between $A$ and its complement, with $\sum_{v \in A} d_I(v) = \sum_{v \notin A} d_I(v)$, and with
 maximum degree less than $k$. Then $I$ has a proper colouring of pairs with colours in
 $\{0, \dots, k-1\}$ such that for every colour $l$ the colour-$l$ degrees add up to the same
-number over $A$ and over its complement, and that number is at least
-$2 \lfloor \lfloor D / 2 \rfloor / k \rfloor$ with $D = \sum_{v \in A} d_I(v)$. -/
+number over $A$ and over its complement, and that number lies between
+$2 \lfloor \lfloor D / 2 \rfloor / k \rfloor$ and
+$2 (\lfloor \lfloor D / 2 \rfloor / k \rfloor + 1)$ with $D = \sum_{v \in A} d_I(v)$. -/
 theorem exists_balanced_isProperSym2Coloring (hside : ∀ u w, I.Adj u w → (u ∈ A ↔ w ∈ A))
     {k : ℕ} (hk : I.maxDegree < k)
     (hedge : ∑ v ∈ A, I.degree v = ∑ v ∈ Aᶜ, I.degree v) :
     ∃ c : Sym2 V → Fin k, IsProperSym2Coloring I c ∧ ∀ l,
       ∑ v ∈ A, colorDegree I c l v = ∑ v ∈ Aᶜ, colorDegree I c l v ∧
-      2 * ((∑ v ∈ A, I.degree v) / 2 / k) ≤ ∑ v ∈ A, colorDegree I c l v := by
+      2 * ((∑ v ∈ A, I.degree v) / 2 / k) ≤ ∑ v ∈ A, colorDegree I c l v ∧
+      ∑ v ∈ A, colorDegree I c l v ≤ 2 * ((∑ v ∈ A, I.degree v) / 2 / k + 1) := by
   classical
   have hk0 : 0 < k := by omega
   have hsideC : ∀ u w, I.Adj u w → (u ∈ Aᶜ ↔ w ∈ Aᶜ) := by
@@ -660,9 +667,9 @@ theorem exists_balanced_isProperSym2Coloring (hside : ∀ u w, I.Adj u w → (u 
       exact hcB ⟨hxy, hx', hy⟩ ⟨hxz, hx', hz⟩ hyz
   · rw [sum_colorDegree_sideGraph hside c cA hcAeq l,
       sum_colorDegree_sideGraph hsideC c cB hcBeq l, hcAs l, hcBs l]
-    refine ⟨rfl, ?_⟩
-    have := div_le_eqSize e k l
-    omega
+    have h1 := div_le_eqSize e k l
+    have h2 := eqSize_le_div_add_one e k l
+    refine ⟨rfl, ?_, ?_⟩ <;> omega
 
 end Sides
 
