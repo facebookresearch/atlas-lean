@@ -100,9 +100,11 @@ def IsFirstArc (α F13 F111 δ lam vlam U : ℝ) (q : ℝ → ℝ) : Prop :=
     q U + planarF α F13 F111 δ lam U = 0 ∧
     ∀ u ∈ Ioo 0 U, HasDerivAt q (-u / (q u + planarF α F13 F111 δ lam u)) u
 
-/-- A first arc is of Type I, the small-amplitude case, when `q'` is monotone on it. -/
+/-- A first arc is of Type I, the small-amplitude case, when `q'` decreases on it. The source
+says "`q'(u)` is monotonically decreasing"; the page says only "monotone", which would also
+admit an increasing `q'`. -/
 def IsTypeIArc (U : ℝ) (q : ℝ → ℝ) : Prop :=
-  MonotoneOn (deriv q) (Ioo 0 U) ∨ AntitoneOn (deriv q) (Ioo 0 U)
+  AntitoneOn (deriv q) (Ioo 0 U)
 
 /-- A first arc is of Type II, the large-amplitude case, when `q'` has two local extrema on
 it. -/
@@ -135,35 +137,39 @@ def IsTypeIIOscillation (α F13 F111 δ : ℝ) (γ : ℝ → ℝ × ℝ × ℝ) 
       0 < deriv (fun r => (γ r).2.1 - vMinus α F13 F111 δ (γ r).2.2 (γ r).1) t
 
 /-- **The separatrix is tangent to the inflection curve** (Sadhu, Lemma 3.1). For `F₁₃ > 0`,
-`F₁₁₁ < 0`, `α > 0`, a frozen level `λ ∈ (λ_H, 0]` and every small enough `δ > 0`, the first
-arc of the separatrix, the orbit from the critical threshold `v*_α(λ)`, meets the branch
-`v_-^λ` of the inflection curve at `u* = -1/(δF₁₁₁)` with the same value and the same slope.
+`F₁₁₁ < 0`, `α > 0`, a frozen level `λ ∈ (λ_H, 0]` and every `δ > 0` small enough for that
+level, the point `u* = -1/(δF₁₁₁)` lies on the first arc of the separatrix, the orbit from the
+critical threshold `v*_α(λ)`, and there the arc meets the branch `v_-^λ` of the inflection
+curve with the same value and the same slope.
 
 Source: Sadhu (2021), Lemma 3.1. -/
 theorem_wanted separatrix_tangent_inflection (α F13 F111 : ℝ) (hF13 : 0 < F13)
     (hF111 : F111 < 0) (hα : 0 < α) :
-    ∃ δ₀ > 0, ∀ δ ∈ Ioo 0 δ₀, ∀ lam ∈ Ioc (lamH α F13) 0, ∀ (U : ℝ) (q : ℝ → ℝ),
+    ∀ lam ∈ Ioc (lamH α F13) 0, ∃ δ₀ > 0, ∀ δ ∈ Ioo 0 δ₀, ∀ (U : ℝ) (q : ℝ → ℝ),
       IsFirstArc α F13 F111 δ lam (vStar α F13 F111 δ lam) U q →
-      -1 / (δ * F111) ∈ Ioo 0 U →
-      q (-1 / (δ * F111)) = vMinus α F13 F111 δ lam (-1 / (δ * F111)) ∧
+      -1 / (δ * F111) ∈ Ioo 0 U ∧
+        q (-1 / (δ * F111)) = vMinus α F13 F111 δ lam (-1 / (δ * F111)) ∧
         deriv q (-1 / (δ * F111)) = deriv (vMinus α F13 F111 δ lam) (-1 / (δ * F111))
 
 /-- **The threshold falls as the slow level and the unfolding rise** (Sadhu, Lemma 3.2). For
-`F₁₃ > 0`, `F₁₁₁ < 0` and every small enough `δ > 0`, the critical threshold `v*_α(λ)` is
-strictly decreasing in `λ` on `(λ_H(α), 0]` for each `α > 0`, and strictly decreasing in `α`
-on the unfolding values whose interval contains `λ`.
+`F₁₃ > 0` and `F₁₁₁ < 0`, the critical threshold `v*_α(λ)` is strictly decreasing in `λ` on
+`(λ_H(α), 0]` for each `α > 0` and every `δ > 0` small enough for that `α`, and strictly
+decreasing in `α` on the unfolding values whose interval contains `λ`, for every `δ > 0` small
+enough for that `λ`.
 
 Source: Sadhu (2021), Lemma 3.2. -/
 theorem_wanted vStar_strictAntiOn (F13 F111 : ℝ) (hF13 : 0 < F13) (hF111 : F111 < 0) :
-    ∃ δ₀ > 0, ∀ δ ∈ Ioo 0 δ₀,
-      (∀ α > 0, StrictAntiOn (vStar α F13 F111 δ) (Ioc (lamH α F13) 0)) ∧
-        ∀ lam ≤ 0, StrictAntiOn (fun α => vStar α F13 F111 δ lam) {α | 0 < α ∧ lamH α F13 < lam}
+    (∀ α > 0, ∃ δ₀ > 0, ∀ δ ∈ Ioo 0 δ₀,
+        StrictAntiOn (vStar α F13 F111 δ) (Ioc (lamH α F13) 0)) ∧
+      ∀ lam ≤ 0, ∃ δ₀ > 0, ∀ δ ∈ Ioo 0 δ₀,
+        StrictAntiOn (fun α => vStar α F13 F111 δ lam) {α | 0 < α ∧ lamH α F13 < lam}
 
 /-- **The early-warning criterion** (Sadhu, Theorem 3.3). Let `F₁₃ > 0`, `F₁₁₁ < 0`, `H₃ < 0`
 and `H₁₁ < 0`. There are thresholds `α_c < α_s` and a level `λ_c(α)` — the largest unfolding
 value whose planar orbits miss the singular canard, the bound below which the Hopf cycle stays
 the unique attractor, and the level at which the separatrix closes into a periodic orbit —
-such that for every `α ∈ (α_c, α_s]`, every small enough `δ > 0` and every solution of the
+such that for every small enough `δ > 0` — the thresholds depend on `δ`, as the source's
+`λ_c(α) = λ̃_δ(α) + O(δ²)` does — for every `α ∈ (α_c, α_s]` and every solution of the
 three-dimensional normal form whose `u(0)` and `v(0)` are nonzero and small enough and whose
 `w(0)` exceeds `λ_c(α)`, the solution makes a Type II oscillation if and only if at some time
 `τ⁺ > 0` it crosses the half-plane `u = 0` with `v(τ⁺) > v*_α(w(τ⁺))` and `w(τ⁺) > λ_c(α)`.
@@ -171,8 +177,8 @@ three-dimensional normal form whose `u(0)` and `v(0)` are nonzero and small enou
 Source: Sadhu (2021), Theorem 3.3. -/
 theorem_wanted isTypeIIOscillation_iff (F13 F111 H3 H11 : ℝ) (hF13 : 0 < F13)
     (hF111 : F111 < 0) (hH3 : H3 < 0) (hH11 : H11 < 0) :
-    ∃ αc αs : ℝ, 0 < αc ∧ αc < αs ∧ ∃ lamC : ℝ → ℝ, ∀ α ∈ Ioc αc αs, ∃ δ₀ > 0,
-      ∀ δ ∈ Ioo 0 δ₀, ∃ ρ > 0, ∀ γ : ℝ → ℝ × ℝ × ℝ,
+    ∃ δ₀ > 0, ∀ δ ∈ Ioo 0 δ₀, ∃ αc αs : ℝ, 0 < αc ∧ αc < αs ∧ ∃ lamC : ℝ → ℝ,
+      ∀ α ∈ Ioc αc αs, ∃ ρ > 0, ∀ γ : ℝ → ℝ × ℝ × ℝ,
         (∀ t, HasDerivAt γ (normalField α F13 F111 H3 H11 δ (γ t)) t) →
         (γ 0).1 ≠ 0 → |(γ 0).1| < ρ → (γ 0).2.1 ≠ 0 → |(γ 0).2.1| < ρ →
         lamC α < (γ 0).2.2 →
