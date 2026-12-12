@@ -25,7 +25,9 @@ A good expansion links a page for the step that carries the four-dimensional cas
 
 The source's claims beyond the statement above.
 
-Callard and Hellouin de Menibus, Section 1: "[GHV18] proved that this problem is co-recursively enumerable ($\Pi_0^1$-complete) in dimension 2 for geometrical reasons." (the bracket is the source's citation of Gurevich, Hochman and Vanier, and the source writes $\Pi_0^1$ for $\Pi^0_1$); and, of dimension three, "For SFTs on $\mathbb{Z}^3$, we conjecture that **AD** is in the arithmetical hierarchy for reasons that are specific to SFTs, and provide a few pointers in conclusion." Section 6 opens: "The main remaining question is, of course, the case of $\mathbb{Z}^3$ SFTs."
+Callard and Hellouin de Menibus, Section 1: "This question was (to the best of our knowledge) first explored in [8]: the authors proved that **AD** is $\Pi_1^0$-complete for $\mathbb{Z}^2$ subshifts", with a footnote, "on SFTs, but as [8, Theorem 1] applies to any $\mathbb{Z}^2$ subshift, the result also holds for $\mathbb{Z}^2$ effective subshifts." Their reference [8] is A. Grandjean, B. Hellouin de Menibus and P. Vanier, "Aperiodic points in $\mathbb{Z}^2$-subshifts", *45th International Colloquium on Automata, Languages, and Programming (ICALP 2018)*, LIPIcs 107, pp. 128:1–128:13, 2018, doi:[10.4230/LIPIcs.ICALP.2018.128](https://doi.org/10.4230/LIPIcs.ICALP.2018.128). The source writes $\Pi_1^0$ for $\Pi^0_1$.
+
+Of dimension three, Section 1: "For SFTs on $\mathbb{Z}^3$, we conjecture that **AD** is in the arithmetical hierarchy for reasons that are specific to SFTs, and provide a few pointers in conclusion." Section 6 opens: "The main remaining question is, of course, the case of $\mathbb{Z}^3$ SFTs."
 
 ## Sources
 
