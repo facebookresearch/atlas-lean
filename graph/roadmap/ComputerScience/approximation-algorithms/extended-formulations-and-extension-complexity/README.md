@@ -1,6 +1,6 @@
 # Extended Formulations and Extension Complexity
 
-- [Extended formulations and extension complexity](extended-formulation.md)
+- [Extended formulations](extended-formulation.md)
 - [Finite upper bounds on extension complexity](extension-complexity-le-iff.md)
 - [Infinite extension complexity](extension-complexity-eq-top-iff.md)
 - [Slack entry](slack-matrix-apply.md)
