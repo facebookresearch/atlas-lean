@@ -150,60 +150,39 @@ lemma apf_simpleCubic (R a Vc : ℝ) (hR : 0 < R) (ha : a = 2 * R)
   rw [div_eq_div_iff h2R3 h6]
   ring
 
+/-- Packing factor of `n` atoms of radius `R > 0` in a cubic cell of edge `a`
+and volume `Vc = a³`, from a touching relation `k R = s a` with `k > 0`,
+`s > 0` and `s² = m`: it equals `4 n π m s / (3 k³)`. -/
+private lemma apf_cubic_of_touching (n : ℕ) (k s m R a Vc : ℝ) (hk : 0 < k)
+    (hs : 0 < s) (hsq : s ^ 2 = m) (hR : 0 < R) (h : k * R = s * a)
+    (hVc : Vc = a ^ 3) :
+    atomicPackingFactorRaw n R Vc = 4 * n * Real.pi * m * s / (3 * k ^ 3) := by
+  have ha_pos : 0 < a := by
+    have hka : 0 < s * a := h ▸ mul_pos hk hR
+    exact pos_of_mul_pos_right hka hs.le
+  have hR_eq : R = s * a / k := by
+    rw [eq_div_iff hk.ne', ← h]
+    ring
+  rw [atomicPackingFactorRaw, hVc, hR_eq, ← hsq]
+  field_simp
+
 /-- BCC packing factor `π√3/8` from the body-diagonal touching relation. -/
 lemma apf_bcc (R a Vc : ℝ) (hR : 0 < R)
     (h : 4 * R = Real.sqrt 3 * a) (hVc : Vc = a ^ 3) :
     atomicPackingFactorRaw 2 R Vc = Real.pi * Real.sqrt 3 / 8 := by
-  have hs3pos : 0 < Real.sqrt 3 :=
-    Real.sqrt_pos.mpr (show (0 : ℝ) < 3 by norm_num)
-  have hs3ne : Real.sqrt 3 ≠ 0 := ne_of_gt hs3pos
-  have ha_eq : a = 4 * R / Real.sqrt 3 := by
-    rw [eq_div_iff hs3ne]
-    linarith
-  have h4R : (0 : ℝ) < 4 * R := by linarith
-  have ha_pos : 0 < a := by rw [ha_eq]; exact div_pos h4R hs3pos
-  have hR_eq : R = Real.sqrt 3 * a / 4 := by rw [← h]; ring
-  have hsq3 : Real.sqrt 3 ^ 2 = 3 :=
-    Real.sq_sqrt (show (0 : ℝ) ≤ 3 by norm_num)
-  have hcube3 : Real.sqrt 3 ^ 3 = 3 * Real.sqrt 3 := by
-    linear_combination Real.sqrt 3 * hsq3
-  have hR3 : R ^ 3 = 3 * Real.sqrt 3 * a ^ 3 / 64 := by
-    rw [hR_eq]
-    linear_combination (a ^ 3 / 64) * hcube3
-  have ha' : a ≠ 0 := ne_of_gt ha_pos
-  have ha3 : (a : ℝ) ^ 3 ≠ 0 := pow_ne_zero 3 ha'
-  have h8 : (8 : ℝ) ≠ 0 := by norm_num
-  simp only [atomicPackingFactorRaw, hVc, hR3, Nat.cast_ofNat]
-  rw [div_eq_div_iff ha3 h8]
+  rw [apf_cubic_of_touching 2 4 (Real.sqrt 3) 3 R a Vc (by norm_num)
+    (by positivity) (Real.sq_sqrt (by norm_num)) hR h hVc]
   ring
 
 /-- FCC packing factor `π/(3√2)` from the face-diagonal touching relation. -/
 lemma apf_fcc (R a Vc : ℝ) (hR : 0 < R)
     (h : 4 * R = Real.sqrt 2 * a) (hVc : Vc = a ^ 3) :
     atomicPackingFactorRaw 4 R Vc = Real.pi / (3 * Real.sqrt 2) := by
-  have hs2pos : 0 < Real.sqrt 2 :=
-    Real.sqrt_pos.mpr (show (0 : ℝ) < 2 by norm_num)
-  have hs2ne : Real.sqrt 2 ≠ 0 := ne_of_gt hs2pos
-  have ha_eq : a = 4 * R / Real.sqrt 2 := by
-    rw [eq_div_iff hs2ne]
-    linarith
-  have h4R : (0 : ℝ) < 4 * R := by linarith
-  have ha_pos : 0 < a := by rw [ha_eq]; exact div_pos h4R hs2pos
-  have hR_eq : R = Real.sqrt 2 * a / 4 := by rw [← h]; ring
-  have hsq2 : Real.sqrt 2 ^ 2 = 2 :=
-    Real.sq_sqrt (show (0 : ℝ) ≤ 2 by norm_num)
-  have hcube2 : Real.sqrt 2 ^ 3 = 2 * Real.sqrt 2 := by
-    linear_combination Real.sqrt 2 * hsq2
-  have hR3 : R ^ 3 = Real.sqrt 2 * a ^ 3 / 32 := by
-    rw [hR_eq]
-    linear_combination (a ^ 3 / 64) * hcube2
-  have ha' : a ≠ 0 := ne_of_gt ha_pos
-  have ha3 : (a : ℝ) ^ 3 ≠ 0 := pow_ne_zero 3 ha'
-  have h3s2 : (0 : ℝ) < 3 * Real.sqrt 2 := by linarith [hs2pos]
-  have h3s2ne : (3 : ℝ) * Real.sqrt 2 ≠ 0 := ne_of_gt h3s2
-  simp only [atomicPackingFactorRaw, hVc, hR3, Nat.cast_ofNat]
-  rw [div_eq_div_iff ha3 h3s2ne]
-  linear_combination (Real.pi * a ^ 3 / 2) * hsq2
+  have hsq2 : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+  rw [apf_cubic_of_touching 4 4 (Real.sqrt 2) 2 R a Vc (by norm_num)
+    (by positivity) hsq2 hR h hVc]
+  rw [div_eq_div_iff (by positivity) (by positivity)]
+  linear_combination (96 * Real.pi) * hsq2
 
 /-- HCP packing factor `π/(3√2)` (same value as FCC) for the hexagonal-prism
 conventional cell, from basal-plane touching and the ideal ratio proved in
@@ -244,27 +223,8 @@ lemma apf_hcp (R a c Vc : ℝ) (hR : 0 < R) (ha : a = 2 * R)
 lemma apf_diamond (R a Vc : ℝ) (hR : 0 < R)
     (h : 8 * R = Real.sqrt 3 * a) (hVc : Vc = a ^ 3) :
     atomicPackingFactorRaw 8 R Vc = Real.pi * Real.sqrt 3 / 16 := by
-  have hs3pos : 0 < Real.sqrt 3 :=
-    Real.sqrt_pos.mpr (show (0 : ℝ) < 3 by norm_num)
-  have hs3ne : Real.sqrt 3 ≠ 0 := ne_of_gt hs3pos
-  have ha_eq : a = 8 * R / Real.sqrt 3 := by
-    rw [eq_div_iff hs3ne]
-    linarith
-  have h8R : (0 : ℝ) < 8 * R := by linarith
-  have ha_pos : 0 < a := by rw [ha_eq]; exact div_pos h8R hs3pos
-  have hR_eq : R = Real.sqrt 3 * a / 8 := by rw [← h]; ring
-  have hsq3 : Real.sqrt 3 ^ 2 = 3 :=
-    Real.sq_sqrt (show (0 : ℝ) ≤ 3 by norm_num)
-  have hcube3 : Real.sqrt 3 ^ 3 = 3 * Real.sqrt 3 := by
-    linear_combination Real.sqrt 3 * hsq3
-  have hR3 : R ^ 3 = 3 * Real.sqrt 3 * a ^ 3 / 512 := by
-    rw [hR_eq]
-    linear_combination (a ^ 3 / 512) * hcube3
-  have ha' : a ≠ 0 := ne_of_gt ha_pos
-  have ha3 : (a : ℝ) ^ 3 ≠ 0 := pow_ne_zero 3 ha'
-  have h16 : (16 : ℝ) ≠ 0 := by norm_num
-  simp only [atomicPackingFactorRaw, hVc, hR3, Nat.cast_ofNat]
-  rw [div_eq_div_iff ha3 h16]
+  rw [apf_cubic_of_touching 8 8 (Real.sqrt 3) 3 R a Vc (by norm_num)
+    (by positivity) (Real.sq_sqrt (by norm_num)) hR h hVc]
   ring
 
 /-! ## B. Theoretical density -/
