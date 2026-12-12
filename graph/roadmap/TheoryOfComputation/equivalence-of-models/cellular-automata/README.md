@@ -39,7 +39,9 @@ The group conventions specialize to the lattice model below.
 - [Equality of stochastic cellular automata is undecidable in dimension two and higher](equality-of-stochastic-cellular-automata.md)
 - [Freezing and convergent cellular automata](freezing-and-convergent-cellular-automata/README.md)
 - [Whether a periodic configuration has a periodic preimage under the Game of Life is Σ⁰₁-complete](whether-a-periodic-configuration-has-a-periodic.md)
-- [Whether a periodic configuration has a preimage under the Game of Life is Π⁰₁-complete](whether-a-periodic-configuration-has-a-preimage.md)
+- [Nonemptiness of two-dimensional subshifts of finite type is Π⁰₁-complete](sft-nonemptiness-is-pi01-complete.md)
+- [Every subshift of finite type is a split factor of the preimages of a periodic Game of Life configuration](life-preimages-factor-onto-every-sft.md)
+- [Whether a periodic configuration has a preimage under the Game of Life is Π⁰₁-complete](periodic-configuration-preimage-is-pi01-complete.md)
 - [Cellular automata on finite graphs](cellular-automata-on-finite-graphs/README.md)
 - [Dynamical properties of cellular automata](dynamical-properties-of-cellular-automata/README.md)
 
