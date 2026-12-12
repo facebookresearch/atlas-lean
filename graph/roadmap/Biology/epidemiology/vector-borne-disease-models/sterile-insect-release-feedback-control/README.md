@@ -25,7 +25,6 @@
 - [The positive equilibrium has positive entries](positive-equilibrium-pos.md)
 - [Global exponential stability of extinction when `𝒩 < 1`](exists-exp-bound-of-offspring-number-lt.md)
 - [A subcritical apparent reproduction number forces elimination](converges-exp-of-apparent-number-le.md)
-- [The state feedback eliminates the wild population](converges-exp-of-feedback.md)
 - [Robustness of the state feedback](converges-exp-of-robust-feedback.md)
 - [Output feedback through an interval observer](converges-exp-of-observer-feedback.md)
 - [Global stability of extinction at `𝒩 = 1`](globally-stable-zero-of-offspring-number.md)
