@@ -2,7 +2,7 @@
 
 **Setting.** Fix $c > 0$ and let $\psi(x) = \frac{c}{2}x^2$. The **nested Kingman coalescent** with gene coalescence rate $c$ is the continuous-time Markov chain ([path](../../nested-kingman-coalescent/path.md)) in which the species follow [Kingman's coalescent](../../coalescents/merger-rate-dirac-zero.md): each pair of species merges at rate $1$, and the two species pool their gene lineages, which do not merge then; each pair of gene lineages lying in the same species merges at rate $c$. A [state](../../nested-kingman-coalescent/state.md) records only the numbers $a_1, \dots, a_s$ of gene lineages carried by its $s$ species, as a multiset; $s$ is its [number of species](../../nested-kingman-coalescent/species-count.md) and $\rho = a_1 + \dots + a_s$ its [number of gene lineages](../../nested-kingman-coalescent/gene-count.md). Its [rescaled empirical measure](../../nested-kingman-coalescent/scaled-empirical-measure.md), for a scale $n \in \{0, 1, 2, \dots\}$, is the measure $\frac{1}{s}\sum_{i=1}^{s}\delta_{a_i/n}$ on $[0,\infty)$, and the zero measure when $s = 0$. Finite measures on $[0,\infty)$ are compared by the Lévy–Prokhorov distance $d_{\mathrm{LP}}(\mu,\nu)$, the infimum of the $\varepsilon \ge 0$ such that $\mu(B) \le \nu(B^\varepsilon) + \varepsilon$ and $\nu(B) \le \mu(B^\varepsilon) + \varepsilon$ for every Borel set $B$, where $B^\varepsilon$ is the set of points at distance less than $\varepsilon$ from $B$; it metrizes the weak topology of finite measures.
 
-**The coagulation–transport equation.** For $\delta \ge 0$, the **Smoluchowski coagulation–transport equation** with depletion term $\psi$ and inverse population size $\delta$, for a density $d(t,x)$, $t, x \ge 0$, is
+**The coagulation–transport equation.** For $\delta \ge 0$, the **Smoluchowski coagulation–transport equation** with depletion term $\psi$ and inverse population size $\delta$, for a density $d(t,x)$ with $x \ge 0$ and $t \ge 0$ such that $t + \delta > 0$ (so $t > 0$ when $\delta = 0$), is
 
 $$\partial_t d(t,x) = \partial_x(\psi d)(t,x) + \frac{1}{t+\delta}\big(d \star d(t,x) - d(t,x)\big), \qquad d\star d(t,x) = \int_0^x d(t,x-y)\,d(t,y)\,dy.$$
 
@@ -27,7 +27,7 @@ Its generator $A_\beta$ gives $A_\beta f = g$ **pointwise** ([pointwise generato
 **Theorem.**
 
 1. **Finite initial population** (Theorem 5.1, with Theorem 2.4 (i)). Let $r > 0$, let $\nu$ be a probability measure on $[0,\infty)$, and for each $n$ let $\sigma_n$ and $\xi_n$ be probability measures on $\{0, 1, 2, \dots\}$. The $n$-th model is the nested Kingman coalescent started from $s^n_0$ species, $s^n_0$ of law $\sigma_n$, carrying numbers $\Pi^n_0(1), \Pi^n_0(2), \dots$ of gene lineages that are i.i.d. of law $\xi_n$ and independent of $s^n_0$ ([initial law](../../nested-kingman-coalescent/iid-initial-law.md)), and driven independently of this initial state ([joint law](../../nested-kingman-coalescent/law-from.md)). Let $s^n_t$ be its number of species at time $t$, and $\tilde\mu^n_t$ the rescaled empirical measure, for the scale $n$, of its state at time $t/n$. Assume that
-    - $s^n_0/n \to r$ in $L^{2+\varepsilon}$ for some $\varepsilon > 0$, that is, $\mathbb E\big[|s^n_0/n - r|^{2+\varepsilon}\big] \to 0$;
+    - $s^n_0/n \to r$ in $L^{2+\eta}$ for some $\eta > 0$, that is, $\mathbb E\big[|s^n_0/n - r|^{2+\eta}\big] \to 0$;
     - $\limsup_{n \to \infty} \mathbb E\big[(\Pi^n_0(1)/n)^2\big] < \infty$;
     - $\tilde\mu^n_0 \to \nu$ in probability: $\mathbb P\big(d_{\mathrm{LP}}(\tilde\mu^n_0, \nu) \ge \varepsilon\big) \to 0$ for every $\varepsilon > 0$.
 
@@ -37,7 +37,7 @@ Its generator $A_\beta$ gives $A_\beta f = g$ **pointwise** ([pointwise generato
 
     where $\mathbb P^*$ is the outer probability.
 
-2. **Coming down from infinity** (Theorems 5.4 and 5.6, with Theorem 2.7 (i), Theorem 2.8 (i) and Lemma 5.3). The equation with $\delta = 0$ has exactly one proper solution $(\mu^{(0)}_t)_{t>0}$, and there is a random variable $\Upsilon \ge 0$ with $\mathbb E[\Upsilon] < \infty$ such that $\mu^{(0)}_t$ is the law of $\Upsilon/t$ for every $t > 0$. An [∞-population nested Kingman coalescent](../../nested-kingman-coalescent/is-infinite-population.md) exists, that is, a process $(X_t)_{t>0}$ of states on a probability space such that:
+2. **Coming down from infinity** (Theorems 5.4 and 5.6, with Theorem 2.7 (i), Theorem 2.8 (i) and Lemma 5.3). The equation with $\delta = 0$ has exactly one proper solution $(\mu^{(0)}_t)_{t>0}$, and there is a random variable $\Upsilon \ge 0$ with $\mathbb E[\Upsilon] < \infty$ such that $\mu^{(0)}_t$ is the law of $\Upsilon/t$ for every $t > 0$. An [∞-population nested Kingman coalescent](../../nested-kingman-coalescent/is-infinite-population.md) exists, that is, a process $(X_t)_{t \in \mathbb R}$ of states on a probability space, constrained only at times $t > 0$, such that:
     - for every $t > 0$, $X_t$ is a random variable and, given $X_t$, the shifted process $(X_{t+u})_{u \ge 0}$ is the nested Kingman coalescent started at $X_t$: for every state $x$ and every set $B$ of paths $(y_u)_{u \ge 0}$ measurable for the product σ-algebra, $\mathbb P\big(X_t = x,\ (X_{t+u})_{u \ge 0} \in B\big) = \mathbb P(X_t = x)\,\mathbb P_x^*(B)$, where $\mathbb P_x^*(B)$ is the outer probability that the coalescent started at $x$ has its path in $B$; and almost surely, at every $t > 0$, the path $u \mapsto X_u$ is constant on some interval $[t, t+\eta)$ and on some interval $(t-\eta, t)$;
     - for every $t > 0$, almost surely every species of $X_t$ carries at least one gene lineage;
     - almost surely the number of species of $X_t$ tends to $\infty$ as $t \downarrow 0$.
@@ -50,7 +50,7 @@ Its generator $A_\beta$ gives $A_\beta f = g$ **pointwise** ([pointwise generato
 
     $$A_\beta h + h^2 - h = 0, \qquad h(0) = 1, \qquad \limsup_{x\to\infty} h(x) < 1.$$
 
-**Conventions.** Events about a whole time interval are not assumed measurable: their probabilities are outer probabilities. For $n = 0$ the divisions by $n$ read as $0$, except in the second-moment condition, where $k/0 = \infty$ for $k \ge 1$; this concerns one index and does not affect the limits.
+**Conventions.** Events about a whole time interval are not assumed measurable: their probabilities are outer probabilities. For $n = 0$ the divisions by $n$ read as $0$, except in the second-moment condition, where $k/0 = \infty$ for $k \ge 1$; so in item 2 the term $n = 0$ reads the state $X_0$, which nothing constrains. A single term does not affect a limit: the limits are those of the sequences indexed by $n \ge 1$.
 
 ## Remarks
 
