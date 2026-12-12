@@ -65,8 +65,9 @@ noncomputable def typeOneSpace [Fintype I] (e : I ↪ C)
   (restrictedKernelMatrix e b).vecMulLinear.ker
 
 /-- For finitely many complexes with exponent vectors `y`, real rate matrix `κ`, a finite
-selection `e` of distinct complexes, and a finite basis `b` of the kernel of the rate map,
-the type 1 invariant space on the selected complexes has dimension `card I - rank B'`.
+selection `e` of distinct labels, and a finite basis `b` of the kernel of the rate map,
+the type 1 invariant coefficient space has dimension `card I - rank B'`. Distinct labels need
+not have distinct exponent vectors.
 
 Sources: Karp, Pérez Millán, Dasgupta, Dickenstein and Gunawardena, “Complex-linear invariants
 of biochemical networks”, Proposition 1, doi:10.1016/j.jtbi.2012.07.004. -/
@@ -110,11 +111,13 @@ theorem typeOne_vanishes_at_steadyState [Fintype I] [Finite J] [Fintype S] (e : 
 variable {U V T : Type*} [Fintype U] [Fintype V] [DecidableEq U] [DecidableEq V]
 
 /-- For finite complexes and species with exponents `y` and real rates `κ`, partition a selection
-`e` of distinct complexes into pivot rows `U` and remaining rows `V`. Suppose that, for a finite
+`e` of distinct labels into pivot rows `U` and remaining rows `V`. Suppose that, for a finite
 kernel basis indexed by `U ⊕ T`, the restricted matrix has block form `[[A,0],[D,0]]` and the
-square pivot block `A` has independent rows. Then the rows of `[-D A⁻¹ | 1]` are independent
-type 1 invariants, and at every real steady state the `V` monomials equal `D A⁻¹` applied to the
-`U` monomials. Empty blocks are allowed. The algebra also works without positive concentrations.
+square pivot block `A` has independent rows. The rows of `[-D A⁻¹ | 1]` are then
+independent coefficient vectors of type 1 invariants. If the selected exponent vectors are pairwise
+distinct, these represent linearly independent polynomials in the species concentrations. At every
+real steady state the `V` monomials equal `D A⁻¹` applied to the `U` monomials. Empty blocks are
+allowed; positivity is not required.
 
 Sources: Karp, Pérez Millán, Dasgupta, Dickenstein and Gunawardena, “Complex-linear invariants
 of biochemical networks”, Theorem 1 and equation (6), doi:10.1016/j.jtbi.2012.07.004. -/
