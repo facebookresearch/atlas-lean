@@ -13,7 +13,7 @@ public import Mathlib.GroupTheory.IsPerfect
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
 public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.LinearAlgebra.Matrix.ProjectiveSpecialLinearGroup
-import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
+import MathlibExt.GroupTheory.DicksonPGL2Wild
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Group
 import Mathlib.Tactic.IntervalCases
@@ -97,21 +97,17 @@ def B : Sheet := ⟨!![0,1;-1,1], by norm_num [Matrix.det_fin_two]⟩
 
 def step : Bool → Sheet | false => A | true => B
 
-private lemma entries {x y : Sheet} (h : ∀ i j, x.1 i j = y.1 i j) : x = y :=
-  Subtype.ext (Matrix.ext h)
-
 lemma binary_relations : A ^ 5 = -1 ∧ B ^ 3 = -1 ∧ (A * B) ^ 2 = -1 := by
-  refine ⟨entries ?_, entries ?_, entries ?_⟩ <;> intro i j <;> fin_cases i <;> fin_cases j <;>
-    decide +kernel
+  refine ⟨SpecialLinearGroup.ext _ _ ?_, SpecialLinearGroup.ext _ _ ?_,
+    SpecialLinearGroup.ext _ _ ?_⟩ <;> intro i j <;> fin_cases i <;> fin_cases j <;> decide +kernel
 
-/-- **A binary icosahedral representation of the acyclic presentation.** Over the field
-of five elements the determinant-one matrices with rows $(-1,-1),(0,-1)$ and $(0,1),(-1,1)$
-satisfy the two relators. Sending the marked generators to these matrices defines a
-homomorphism from the presented group.
+/-- **A determinant-one representation of the two-relator group.** From the group on
+$a,b$ with relations $a^5=b^3=(ab)^2$, map to $\mathrm{SL}_2(\mathbb F_5)$ by sending
+$a$ and $b$ to the matrices with rows $(-1,-1),(0,-1)$ and $(0,1),(-1,1)$ respectively.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author's online edition, §2.2, Example 2.38, printed p. 142, for the dodecahedral quotient
-and its central lift. The explicit finite-field matrices are derived here. -/
+author's online edition, §2.2, Example 2.38, printed p. 142, for the rotation obstruction.
+This marked homomorphism into the finite-field matrix group is derived here. -/
 def binary : MarkedGroup →* Sheet := PresentedGroup.toGroup (f := step) (by
   rintro w ⟨i,rfl⟩; cases i <;> simp [rel, FreeGroup.lift_apply_of, step,
     binary_relations.1, binary_relations.2.1, binary_relations.2.2])
@@ -123,19 +119,19 @@ lemma binary_power : binary power = -1 := by
 
 private lemma upper : SpecialLinearGroup.transvection (show (0 : Fin 2) ≠ 1 by decide)
     (1 : ZMod 5) = A ^ 6 := by
-  apply entries; intro i j; fin_cases i <;> fin_cases j <;> decide +kernel
+  apply SpecialLinearGroup.ext; intro i j; fin_cases i <;> fin_cases j <;> decide +kernel
 
 private lemma lower : SpecialLinearGroup.transvection (show (1 : Fin 2) ≠ 0 by decide)
     (1 : ZMod 5) = B * A ^ 24 * B⁻¹ := by
-  apply entries; intro i j; fin_cases i <;> fin_cases j <;> decide +kernel
+  apply SpecialLinearGroup.ext; intro i j; fin_cases i <;> fin_cases j <;> decide +kernel
 
-/-- **The two matrices generate the full binary icosahedral quotient.** The homomorphism
-from the two-relator presentation onto the determinant-one matrices over the field of five
-elements is surjective. Both elementary shear directions are already in its image.
+/-- **The two matrices generate the full determinant-one group.** The map from
+$\langle a,b\mid a^5=b^3=(ab)^2\rangle$ to $\mathrm{SL}_2(\mathbb F_5)$ sending $a,b$ to
+the matrices with rows $(-1,-1),(0,-1)$ and $(0,1),(-1,1)$ respectively is surjective.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author's online edition, §2.2, Example 2.38, printed p. 142, for the order-$120$ group and
-its rotational quotient. Generation in this matrix model is derived here. -/
+author's online edition, §2.2, Example 2.38, printed p. 142, for the rotation obstruction.
+Surjectivity of this marked matrix representation is derived here. -/
 theorem binary_onto : Function.Surjective binary := by
   have ha : A ∈ binary.range := ⟨gen false, binary_gen false⟩
   have hb : B ∈ binary.range := ⟨gen true, binary_gen true⟩
@@ -165,23 +161,21 @@ lemma card_sheet : Nat.card Sheet = 120 := by
 abbrev projective : MarkedGroup →* PSL(2, ZMod 5) :=
   (QuotientGroup.mk' (Subgroup.center Sheet)).comp binary
 
-/-- **The projective image and the central sign.** The projective image of the marked
-presentation is the full group of order $60$. The common power has trivial projective
-image but nontrivial determinant-one image. In particular the presented group has a
-nontrivial central element even though every abelian image is trivial.
+/-- **The projective image and the central sign.** From the group on $a,b$ with relations
+$a^5=b^3=(ab)^2$, the projective matrix representation surjects onto $\mathrm{PSL}_2(\mathbb
+F_5)$, of order $60$. The common power maps to the identity in this projective quotient but
+not to the identity in $\mathrm{SL}_2(\mathbb F_5)$.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author's online edition, §2.2, Example 2.38, printed p. 142, for the order-$60$ quotient and
-the common central power. The projective matrix realization is derived here. -/
+author's online edition, §2.2, Example 2.38, printed p. 142, for the rotation obstruction. The
+images of the marked presentation and its common power in these matrix groups are derived
+here. -/
 theorem projective_image : Function.Surjective projective ∧ Nat.card (PSL(2, ZMod 5)) = 60 ∧
     projective power = 1 ∧ binary power ≠ 1 := by
-  have hc : Nat.card (Subgroup.center Sheet) = 2 := by
-    rw [Nat.card_congr (center_equiv_rootsOfUnity' (R := ZMod 5) (0 : Fin 2)).toEquiv]
-    simpa using (IsPrimitiveRoot.neg_one 5 (by decide : 5 ≠ 2)).card_rootsOfUnity (R := ZMod 5)
-  have hn := (Subgroup.center Sheet).card_eq_card_quotient_mul_card_subgroup
-  rw [card_sheet, hc] at hn
-  change 120 = Nat.card (PSL(2, ZMod 5)) * 2 at hn
-  refine ⟨(QuotientGroup.mk'_surjective _).comp binary_onto, by omega, ?_, ?_⟩
+  refine ⟨(QuotientGroup.mk'_surjective _).comp binary_onto, ?_, ?_, ?_⟩
+  · rw [MetaMathlibExt.Dickson.card_projectiveSpecialLinearGroup_fin_two 5 (ZMod 5) (by decide),
+      ZMod.card]
+    decide
   · change QuotientGroup.mk' _ (binary power) = 1
     apply (QuotientGroup.eq_one_iff _).mpr; rw [binary_power, Subgroup.mem_center_iff]
     intro g; apply Subtype.ext; simp

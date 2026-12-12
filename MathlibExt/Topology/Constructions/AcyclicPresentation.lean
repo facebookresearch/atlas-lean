@@ -148,14 +148,14 @@ private lemma star_disjoint (g : Sheet) (y : Total) (n : Name) (hy : y.val.weigh
   change g * s * (tag f i).1 = s * (tag f i).1 at eq
   exact mul_right_cancel (b := s) ((mul_right_cancel eq).trans (one_mul s).symm)
 
-/-- **The filled matrix Cayley polygons cover the two-relator space.** Left multiplication
-on the filled Cayley polygons gives a quotient covering with the determinant-one group over
-the field of five elements as its group of sheet labels. Open stars of colored vertices
-separate the sheets, including at the glued edges and face centers.
+/-- **A covering of the quotient for the freely reduced relators.** Fill the translated Cayley
+polygons for the freely reduced words $a^5b^{-3}$ and $b^2a^{-1}b^{-1}a^{-1}$ in
+$\mathrm{SL}_2(\mathbb F_5)$. Projection onto the quotient of this filled space by left
+translation is a quotient covering with $\mathrm{SL}_2(\mathbb F_5)$ as its sheet group.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author's online edition, §2.2, Example 2.38, printed p. 142, for the two attaching words and
-finite nonabelian obstruction. The covering by flag triangles is constructed here. -/
+author's online edition, §2.2, Example 2.38, printed p. 142, for the rotation obstruction. The
+matrix covering for the freely reduced words is constructed here. -/
 theorem covering : IsQuotientCoveringMap project Sheet where
   __ := isQuotientMap_quotient_mk'
   apply_eq_iff_mem_orbit := Quotient.eq''
@@ -196,13 +196,14 @@ theorem read_loop {s : Sheet} (p : Path (vertex 1) (vertex s)) :
 lemma generator_path (e : Bool) : Nonempty (Path (vertex 1) (vertex (step e))) := by
   change Joined _ _; simpa using step_joined 1 e
 
-/-- **Noncontractibility detected by the polygon covering.** The actual topological
-fundamental group of the two-polygon quotient surjects onto the opposite of the
-order-$120$ matrix group. In particular, the quotient space is not contractible.
+/-- **Noncontractibility detected by the polygon covering.** The fundamental group of the
+quotient of the filled Cayley polygons for $a^5b^{-3}$ and $b^2a^{-1}b^{-1}a^{-1}$ surjects
+onto the opposite of $\mathrm{SL}_2(\mathbb F_5)$ by monodromy. In particular, this
+topological quotient is not contractible.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author's online edition, §2.2, Example 2.38, printed p. 142, for noncontractibility and the
-finite quotient obstruction. The monodromy realization is derived here. -/
+author's online edition, §2.2, Example 2.38, printed p. 142, for the rotation obstruction. The
+obstruction via monodromy of this matrix covering is derived here. -/
 theorem noncontractible : Function.Surjective monodromy ∧ ¬ ContractibleSpace Space := by
   have hs := covering.fundamentalGroupToMulOpposite_surjective (⟨vertex 1,rfl⟩ : project ⁻¹' {root})
   refine ⟨hs, fun h => ?_⟩

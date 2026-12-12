@@ -33,10 +33,11 @@ abbrev Slot (r : Bool) := Fin (word r).length
 def evalLetter {G : Type*} [Group G] (v : Bool → G) (l : Letter) : G :=
   if l.2 then v l.1 else (v l.1)⁻¹
 
-def spell {G : Type*} [Group G] (v : Bool → G) (l : List Letter) := (l.map (evalLetter v)).prod
+abbrev spell {G : Type*} [Group G] (v : Bool → G) (l : List Letter) :=
+  FreeGroup.lift v (FreeGroup.mk l)
 
 lemma spell_rel (r : Bool) : spell FreeGroup.of (word r) = rel r := by
-  cases r <;> simp [word, spell, evalLetter, rel, a, b, pow_succ, mul_assoc]
+  cases r <;> simp [word, spell, FreeGroup.lift_mk, rel, a, b, pow_succ, mul_assoc]
 
 abbrev side (r : Bool) (j : Slot r) : Letter := (word r)[j.val]
 def corner (r : Bool) (j : Slot r) : Sheet := spell step ((word r).take j.val)

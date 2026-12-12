@@ -60,13 +60,14 @@ def inverse : Pair M →ₗ[ℤ] Pair M := LinearMap.pi fun i =>
   if i then (-3 : ℤ) • LinearMap.proj false - 5 • LinearMap.proj true
   else -LinearMap.proj false - 2 • LinearMap.proj true
 
-/-- **Unique filling of an integral edge chain.** In the reduced cellular presentation of
-the two polygons the boundary from faces to edges is an isomorphism with any constant
-abelian coefficient group. Thus an edge chain has one and only one filling by face chains.
+/-- **Unique filling of an edge chain for the acyclic presentation.** For the two attaching
+words $a^5b^{-3}$ and $b^3(ab)^{-2}$, the reduced cellular boundary from face chains to edge
+chains is an isomorphism with any constant abelian coefficient group. Each edge chain
+therefore has exactly one filling by face chains.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author's online edition, §2.2, Example 2.38, printed p. 142, for the integral isomorphism.
-The coefficient-group version and explicit inverse are derived here. -/
+author's online edition, §2.2, Example 2.38, printed p. 142, for the integral cellular matrix.
+The coefficient-group version and the explicit inverse are derived here. -/
 def filling : Pair M ≃ₗ[ℤ] Pair M := LinearEquiv.ofLinearMap (boundary M) (inverse M) (by
   apply LinearMap.ext; intro x; funext i; cases i
   · change boundary M (inverse M x) false = _; rw [(boundary_apply ..).1]; simp [inverse]; abel
@@ -92,14 +93,14 @@ abbrev reduced : ChainComplex (ModuleCat ℤ) ℕ := ChainComplex.of (term M) (d
 
 lemma reduced_d (i : ℕ) : (reduced M).d (i+1) i = diff M i := ChainComplex.of_d ..
 
-/-- **Reduced cellular acyclicity of the two-relator example.** For any abelian group of
-constant coefficients, the reduced two-polygon cellular complex has zero homology in every
-degree. The vertex has been removed by the ordinary degree-zero augmentation; the only two
-remaining chain groups are those on the oriented edges and the oriented faces.
+/-- **Reduced cellular acyclicity of the two-relator example.** For the attaching words
+$a^5b^{-3}$ and $b^3(ab)^{-2}$, the reduced cellular complex has zero homology in every degree
+with any constant abelian coefficient group.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author's online edition, §2.2, Example 2.38, printed p. 142, for reduced integral acyclicity.
-The arbitrary constant coefficients follow here from the integral inverse. -/
+author's online edition, §2.2, Example 2.38, printed p. 142, for the integral cellular matrix.
+Acyclicity with arbitrary constant abelian coefficients follows here from its integral
+inverse. -/
 theorem acyclic (n : ℕ) : IsZero ((reduced M).homology n) := by
   apply ExactAt.isZero_homology
   match n with
