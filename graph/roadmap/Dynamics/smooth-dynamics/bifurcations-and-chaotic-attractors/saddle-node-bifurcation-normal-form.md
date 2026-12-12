@@ -32,17 +32,6 @@ Restricting $\delta$ and $\varepsilon$ if necessary:
 
 Since $f(0, 0) = 0$ and $f_\mu(0, 0) \ne 0$, the implicit function theorem solves $f(x, \mu) = 0$ uniquely as $\mu = \varphi(x)$ on a small rectangle $(-\delta, \delta) \times (-\varepsilon, \varepsilon)$. Differentiating $f(x, \varphi(x)) = 0$ twice gives $\varphi'(0) = 0$ and $\varphi''(0) = -f_{xx}(0, 0) / f_\mu(0, 0) \ne 0$, so $\varphi$ has a strict local extremum at $x = 0$. Expanding $f_x(x, \varphi(x)) = f_{xx}(0, 0) x + o(x)$ determines the sign of the linearization on each branch, and the scalar sign criteria yield stability and instability.
 
-## Depends on
-
-- [Lyapunov stability of an equilibrium of real solutions](../stability-of-equilibria/is-lyapunov-stable.md)
-
-## Proof depends on
-
-- [Lyapunov stability of an equilibrium of real solutions](../stability-of-equilibria/is-lyapunov-stable.md)
-- [Stability from the sign of `F` on both sides of a zero](../stability-of-equilibria/is-lyapunov-stable-of-pos-of-neg.md)
-- [Instability from the sign of `F` below a zero](../stability-of-equilibria/not-is-lyapunov-stable-of-neg.md)
-- [Mean value theorem for real functions](../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md)
-
 ## Sources
 
 - J. Guckenheimer and P. Holmes, [*Nonlinear Oscillations, Dynamical Systems, and Bifurcations of Vector Fields*](https://doi.org/10.1007/978-1-4612-1140-2), Springer, 1983, Section 3.4, Theorem 3.4.1 (Sotomayor's saddle-node criterion, pp. 148–150).
