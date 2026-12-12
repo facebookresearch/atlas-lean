@@ -203,7 +203,10 @@ theorem convexOn_enzymeCost_convenience :
         simpa only [A', ite_eq_right hh] using ht
       · have ht : V j / (A j).scale < 0 := lt_of_not_ge fun hn =>
           (not_lt_of_ge (mul_nonneg hn (relativeDenom_pos (A j) x).le)) h
-        have hk : ((A j).equilibrium : ℝ) ≠ 0 := fun hz => by simp [hz] at hd
+        have hk : ((A j).equilibrium : ℝ) ≠ 0 := by
+          intro hz
+          rw [hz, zero_mul, sub_zero] at hd
+          exact (not_lt_of_ge zero_le_one) hd
         have hh : flip j := ⟨ht, hk⟩
         simp only [A', ite_eq_left hh, reverseLaw]
         rw [← div_div, div_neg]

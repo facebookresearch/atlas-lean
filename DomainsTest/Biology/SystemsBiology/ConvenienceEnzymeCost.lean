@@ -26,8 +26,20 @@ private def reversible : ConvenienceRate ℝ where
   extraTerms := 1
   term i := (⟨1, by norm_num⟩, if i = 0 then 0 else LinearMap.id)
 
-example (y : ℝ) : reversible.rateAtLog y = -(exp y - 1) / (1 + exp y) := by
+private theorem reversible_apply (y : ℝ) :
+    reversible.rateAtLog y = -(exp y - 1) / (1 + exp y) := by
   simp [ConvenienceRate.rateAtLog, reversible, Fin.sum_univ_two]
+
+-- The positive flux uses the opposite orientation to the stored negative scale. The compatible
+-- domain really is nonempty: at substrate concentration 1/2 the signed rate is positive.
+example : Compatible (fun _ : Unit => reversible.rateAtLog (log (1 / 2))) (fun _ => 1) ∧
+    ConvexOn ℝ {y | Compatible (fun _ : Unit => reversible.rateAtLog y) (fun _ => 1)}
+      (fun y => enzymeCost (fun _ : Unit => reversible.rateAtLog y) (fun _ => 1)) := by
+  constructor
+  · intro _ _
+    rw [reversible_apply, exp_log (by norm_num : (0 : ℝ) < 1 / 2)]
+    norm_num
+  · exact convexOn_enzymeCost_convenience (fun _ : Unit => reversible) (fun _ => 1)
 
 -- The fixed negative flux matches the negative scale. The zeroth series term of the constant
 -- denominator monomial already separates every distinct pair of substrate log concentrations.
