@@ -122,7 +122,10 @@ theorem individualScore_hasDerivAt (p : ℝ) (L : Fin 3 → ℝ) {θ : ℝ}
     HasDerivAt (individualScore p L) (-(individualScore p L θ ^ 2)) θ := by
   let a := p * (1 - p) * (L 0 - 2 * L 1 + L 2)
   have hd := (hasDerivAt_const θ a).fun_div (likelihood_hasDerivAt p L θ) h
-  simpa [individualScore, a, div_pow, sq, neg_div] using hd
+  change HasDerivAt (fun t => a / likelihood p L t) (-(a / likelihood p L θ) ^ 2) θ
+  change HasDerivAt (fun t => a / likelihood p L t)
+    ((0 * likelihood p L θ - a * a) / likelihood p L θ ^ 2) θ at hd
+  simpa only [zero_mul, zero_sub, ← sq, neg_div, div_pow] using hd
 
 /-- For a finite cohort with nonzero marginal likelihoods at `θ`, the negative derivative of
 the total score is `∑ᵢ uᵢ(θ)²`. In particular, at zero this is the observed-information denominator.
@@ -166,6 +169,50 @@ theorem nullScore_variance {D : Type*} [Fintype D] (p : ℝ) (L : D → Fin 3 �
   simp only [sub_zero, individualScore, div_pow]
   field_simp [hm d]
 
+private theorem product_moments {ι D : Type*} [Fintype ι] [Fintype D] [MeasurableSpace D]
+    [MeasurableSingletonClass D] (μ : ι → Measure D) [∀ i, IsProbabilityMeasure (μ i)]
+    (u : ι → D → ℝ) (v : ι → ℝ) (hm : ∀ i, ∫ d, u i d ∂μ i = 0)
+    (hv : ∀ i, ∫ d, (u i d) ^ 2 ∂μ i = v i) :
+    (∫ ω, ∑ i, u i (ω i) ∂Measure.pi μ) = 0 ∧
+      variance (fun ω => ∑ i, u i (ω i)) (Measure.pi μ) = ∑ i, v i := by
+  classical
+  constructor
+  · rw [integral_finsetSum _ fun _ _ => Integrable.of_finite]
+    simp only [integral_comp_eval Measurable.of_discrete.aestronglyMeasurable, hm,
+      Finset.sum_const_zero]
+  · have hfun : (fun ω : ι → D => ∑ i, u i (ω i)) = ∑ i, (fun ω : ι → D => u i (ω i)) := by
+      funext ω
+      simp only [Finset.sum_apply]
+    rw [hfun, variance_sum_pi (μ := μ) (X := u) fun _ => MemLp.of_discrete]
+    exact Finset.sum_congr rfl fun i _ =>
+      (variance_of_integral_eq_zero Measurable.of_discrete.aemeasurable (hm i)).trans (hv i)
+
+/-- Suppose finitely many independent observations have a finite discrete data space. Each
+of the three columns of each individual's likelihood table sums to one, and the individual's
+null mixture weights `mᵢ(d)` are nonzero and equal the masses of their probability law `μᵢ`.
+Then the total null score has mean zero and variance `∑ᵢ ∑d aᵢ(d)²/mᵢ(d)`, where
+`aᵢ(d) = pᵢ(1-pᵢ)(Lᵢ(d,0)-2Lᵢ(d,1)+Lᵢ(d,2))`. Frequencies are fixed, not re-estimated from
+these random data. For genotype probabilities the frequencies are in `[0,1]` and the conditional
+likelihoods are nonnegative; the identity only needs the stated conditions on the weights.
+Sources: Kwong et al., Genetics 218 (2021), iyab044, “RUTH score test”; derived here. -/
+theorem nullScore_moments {ι D : Type*} [Fintype ι] [Fintype D] [MeasurableSpace D]
+    [MeasurableSingletonClass D] (p : ι → ℝ) (L : ι → D → Fin 3 → ℝ) (μ : ι → Measure D)
+    [∀ i, IsProbabilityMeasure (μ i)] (hL : ∀ i g, ∑ d, L i d g = 1)
+    (hm : ∀ i d, likelihood (p i) (L i d) 0 ≠ 0)
+    (hμ : ∀ i d, (μ i).real {d} = likelihood (p i) (L i d) 0) :
+    (∫ ω, score p (fun i => L i (ω i)) 0 ∂Measure.pi μ) = 0 ∧
+      variance (fun ω => score p (fun i => L i (ω i)) 0) (Measure.pi μ) =
+        ∑ i, ∑ d, (p i * (1 - p i) * (L i d 0 - 2 * L i d 1 + L i d 2)) ^ 2 /
+          likelihood (p i) (L i d) 0 := by
+  apply product_moments μ (fun i d => individualScore (p i) (L i d) 0)
+  · intro i
+    rw [integral_fintype Integrable.of_finite]
+    simpa only [hμ, smul_eq_mul] using sum_nullLikelihood_mul_score (p i) (L i) (hL i) (hm i)
+  · intro i
+    rw [integral_fintype Integrable.of_finite]
+    simpa only [hμ, smul_eq_mul, sum_nullLikelihood_mul_score (p i) (L i) (hL i) (hm i), sub_zero]
+      using nullScore_variance (p i) (L i) (hL i) (hm i)
+
 /-- The likelihood vector for an error-free observed genotype `g ∈ {0,1,2}` is one at `g` and
 zero at each other genotype.
 Sources: Kwong et al., Genetics 218 (2021), iyab044, “Robust HWE testing with RUTH”;
@@ -179,7 +226,7 @@ theorem individualScore_exactCall {p : ℝ} (hp : 0 < p) (hq : p < 1) (g : Fin 3
     individualScore p (exactCall g) 0 = ![p / (1 - p), -1, (1 - p) / p] g := by
   have hq' : 1 - p ≠ 0 := (sub_pos.mpr hq).ne'
   fin_cases g <;> norm_num [individualScore, likelihood, exactCall, hweProb] <;>
-    field_simp [hp.ne', hq'] <;> ring
+    field_simp [hp.ne', hq']
 
 private theorem exactCall_moments {p : ℝ} (hp : 0 < p) (hq : p < 1) :
     (∑ g, hweProb p g * individualScore p (exactCall g) 0) = 0 ∧
@@ -198,27 +245,20 @@ theorem exactCall_score_moments {ι : Type*} [Fintype ι] (p : ι → ℝ)
     [∀ i, IsProbabilityMeasure (μ i)] (hμ : ∀ i g, (μ i).real {g} = hweProb (p i) g) :
     (∫ ω, score p (fun i => exactCall (ω i)) 0 ∂Measure.pi μ) = 0 ∧
       variance (fun ω => score p (fun i => exactCall (ω i)) 0) (Measure.pi μ) = Fintype.card ι := by
-  classical
-  let u (i : ι) (g : Fin 3) := individualScore (p i) (exactCall g) 0
-  have hm (i : ι) : ∫ g, u i g ∂μ i = 0 := by
-    rw [integral_fintype (Integrable.of_finite)]
-    simpa only [hμ, smul_eq_mul, u] using (exactCall_moments (hp i).1 (hp i).2).1
-  have hv (i : ι) : variance (u i) (μ i) = 1 := by
-    rw [variance_of_integral_eq_zero Measurable.of_discrete.aemeasurable (hm i),
-      integral_fintype (Integrable.of_finite)]
-    simpa only [hμ, smul_eq_mul, u] using (exactCall_moments (hp i).1 (hp i).2).2
-  constructor
-  · change ∫ ω, ∑ i, u i (ω i) ∂Measure.pi μ = 0
-    rw [integral_finsetSum _ fun _ _ => Integrable.of_finite]
-    simp only [integral_comp_eval Measurable.of_discrete.aestronglyMeasurable, hm, Finset.sum_const_zero]
-  · change variance (fun ω => ∑ i, u i (ω i)) (Measure.pi μ) = _
-    simpa only [Finset.sum_apply, hv, Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_one]
-      using (variance_sum_pi (μ := μ) (X := u) fun _ => MemLp.of_discrete)
+  have h := product_moments μ (fun i g => individualScore (p i) (exactCall g) 0) (fun _ => 1)
+  simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_one] at h
+  apply h
+  · intro i
+    rw [integral_fintype Integrable.of_finite]
+    simpa only [hμ, smul_eq_mul] using (exactCall_moments (hp i).1 (hp i).2).1
+  · intro i
+    rw [integral_fintype Integrable.of_finite]
+    simpa only [hμ, smul_eq_mul] using (exactCall_moments (hp i).1 (hp i).2).2
 
 /-- For exact calls at a common `0 < p < 1`, group the individuals by genotype with counts `c`.
 Writing `q=1-p`, the observed-information statistic is
 `(c₀ p/q - c₁ + c₂ q/p)² / (c₀ (p/q)² + c₁ + c₂ (q/p)²)` (zero for an empty sample).
-Sources: Kwong et al., Genetics 218 (2021), iyab044, “RUTH score test”; count reduction derived here. -/
+Sources: Kwong et al., Genetics 218 (2021), iyab044, “RUTH score test”; derived here. -/
 theorem scoreStatistic_homogeneous {p : ℝ} (hp : 0 < p) (hq : p < 1) (c : Fin 3 → ℕ) :
     scoreStatistic (fun _ : (g : Fin 3) × Fin (c g) => p) (fun i => exactCall i.1) =
       (c 0 * (p / (1 - p)) - c 1 + c 2 * ((1 - p) / p)) ^ 2 /
@@ -253,8 +293,16 @@ theorem homogeneous_expectedInformation_eq_pearson {N : ℕ} {c : Fin 3 → ℝ}
   have hq : 1 - (b + 2 * d) / (2 * (a + b + d)) =
       (2 * a + b) / (2 * (a + b + d)) := by field_simp; ring
   rw [hq]
-  field_simp [hS, h0, h2]
-  <;> ring
+  simp only [div_div_div_cancel_right₀ (mul_ne_zero (two_ne_zero : (2 : ℝ) ≠ 0) hS)]
+  generalize hA : 2 * a + b = A at h0 ⊢
+  generalize hB : b + 2 * d = B at h2 ⊢
+  have hu : a * (B / A) - b + d * (A / B) =
+      (a + b + d) * ((4 * a * d - b ^ 2) / (A * B)) := by
+    field_simp [h0, h2]
+    rw [← hA, ← hB]
+    ring
+  rw [hu]
+  exact (div_eq_iff hS).mpr (by ring)
 
 end
 
