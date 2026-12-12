@@ -60,13 +60,18 @@ Source: Duque, Junior, Machado and Roldán-Correa, arXiv:2302.02826v4, Section 2
 noncomputable def catastrophe (p : ℝ) (i j : ℕ) : ℝ := i.choose j * p ^ j * (1 - p) ^ (i - j)
 
 /-- `P t n` is the law of the colony size at time `t` in the growth model without dispersion,
-started from one individual: the colony gains an individual at rate `λ`, a catastrophe strikes
-at rate `1`, and the extinction state `0` is absorbing, so that `P t 0` is the probability of
-having died out by time `t`.
+started from one individual: at every time `P t` is a probability vector on `ℕ`, the colony gains
+an individual at rate `λ`, a catastrophe strikes at rate `1`, and the extinction state `0` is
+absorbing, so that `P t 0` is the probability of having died out by time `t`.
+
+The forward equations alone leave `P` free, since each one determines `P t (m + 1)` from the
+lower states; asking `P t` to be a probability vector picks out the law of the process, which is
+non-explosive here.
 
 Source: Duque, Junior, Machado and Roldán-Correa, arXiv:2302.02826v4, Section 2.2. -/
 def IsColonyLaw (lam p : ℝ) (P : ℝ → ℕ → ℝ) : Prop :=
   (∀ n, P 0 n = if n = 1 then 1 else 0) ∧
+    (∀ t : ℝ, 0 ≤ t → (∀ n, 0 ≤ P t n) ∧ HasSum (P t) 1) ∧
     (∀ t : ℝ, 0 ≤ t → HasDerivWithinAt (fun u => P u 0)
       (∑' i : ℕ, P t (i + 1) * catastrophe p (i + 1) 0) (Set.Ici 0) t) ∧
     ∀ (m : ℕ), 1 ≤ m → ∀ t : ℝ, 0 ≤ t → HasDerivWithinAt (fun u => P u m)
@@ -75,11 +80,17 @@ def IsColonyLaw (lam p : ℝ) (P : ℝ → ℕ → ℝ) : Prop :=
 
 /-- `P t n` is the law of the number of colonies at time `t` in a continuous-time branching
 process started from one colony, in which each colony lives an exponential time of rate `1` and
-is then replaced by a number of colonies drawn from `b`.
+is then replaced by a number of colonies drawn from `b`: at every time `P t` is a probability
+vector on `ℕ` and solves the forward equations.
+
+As for `IsColonyLaw`, the forward equations alone leave `P` free, and asking `P t` to be a
+probability vector picks out the law of the process, which is non-explosive for the offspring
+laws used here.
 
 Source: Duque, Junior, Machado and Roldán-Correa, arXiv:2302.02826v4, Section 2.5. -/
 def IsBranchingLaw (b : ℕ → ℝ) (P : ℝ → ℕ → ℝ) : Prop :=
   (∀ n, P 0 n = if n = 1 then 1 else 0) ∧
+    (∀ t : ℝ, 0 ≤ t → (∀ n, 0 ≤ P t n) ∧ HasSum (P t) 1) ∧
     ∀ (m : ℕ) (t : ℝ), 0 ≤ t → HasDerivWithinAt (fun u => P u m)
       ((∑ n ∈ Icc 1 (m + 1), P t n * n * b (m + 1 - n)) - m * P t m) (Set.Ici 0) t
 
