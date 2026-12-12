@@ -13,6 +13,14 @@ import Mathlib.Tactic.NormNum
 
 open StatisticalGenetics.Penetrance
 
+-- A zero population count totalizes the log of the *whole* ratio, not each log separately.
+example : Real.log (estimate (1 / 2) (1 / 2) 0) = 0 ∧
+    Real.log (1 / 2) + Real.log (1 / 2) - Real.log 0 < 0 := by
+  constructor
+  · simp [estimate]
+  · have h : Real.log (1 / 2) < 0 := Real.log_neg (by norm_num) (by norm_num)
+    rw [Real.log_zero]; linarith
+
 -- The three samples in supplemental §4.6's worked example, without the half-count adjustment.
 example : estimate (97 / 52660) (10 / 20000) (3 / 600000) = 485 / 2633 := by
   norm_num [estimate]

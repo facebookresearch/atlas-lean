@@ -13,6 +13,12 @@ import MathlibExt.Probability.Statistics.BinomialLogContrast
 open MeasureTheory ProbabilityTheory
 open scoped unitInterval
 
+-- For one binomial trial with success probability 1/2, the log of either observed
+-- frequency is zero. Thus a first-order variance term is not an exact finite-sample one.
+example : (fun j : Fin 2 ↦ Real.log (j.val / (1 : ℝ))) = fun _ ↦ 0 := by
+  funext j
+  fin_cases j <;> norm_num
+
 -- A difference of logs has a plus sign on both independent variance terms.
 example {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
     {X : Fin 2 → Ω → ℝ} {n : Fin 2 → ℕ} {p : Fin 2 → I}

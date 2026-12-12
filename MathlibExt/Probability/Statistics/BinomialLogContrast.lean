@@ -215,8 +215,8 @@ theorem exists_log_proportion_remainder_bound {p : ℝ} (hp : 0 < p) :
            have := mul_nonneg hCpos.le hln
            gcongr
            linarith
-  · have hd : p ^ 2 / 4 ≤ (q - p) ^ 2 := by nlinarith [sq_nonneg (q - p / 2),
-        mul_nonneg hp.le (sub_nonneg.mpr (le_of_not_ge hnear))]
+  · have hd : p ^ 2 / 4 ≤ (q - p) ^ 2 := by
+      nlinarith [sq_nonneg (q - p / 2), mul_nonneg hp.le (sub_nonneg.mpr (le_of_not_ge hnear))]
     have hc : 2 + |Real.log p| ≤ C * (q - p) ^ 2 := by
       nlinarith [mul_nonneg hCpos.le (sub_nonneg.mpr hd)]
     have hl : |(q - p) / p| ≤ 1 := by
