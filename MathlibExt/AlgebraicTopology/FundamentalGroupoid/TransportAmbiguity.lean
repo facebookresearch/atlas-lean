@@ -208,9 +208,11 @@ theorem coordinates_path (r p : Path x y) :
   of_homotopic (prepend_returns r p)
 
 /-- **Changing the reference path translates central-quotient coordinates.**
-A change of basepoint represented by $a$ relative to a reference path $r$ is
-represented relative to $s$ by the return loop $r$ followed by the reverse of $s$,
-multiplied on the left of $a$. Thus no origin in these coordinates is preferred.
+Write $uv$ for traversing $v$ first and then $u$, unlike Hatcher's traversal-order product.
+Let $d(r,s)$ follow $r$ and return along $s$. A coordinate $a$ relative to the reference
+path $r$ becomes $d(r,s)a$ relative to $s$. For general joined endpoints this parametrization
+uses a chosen reference path. When the endpoints coincide, the constant path supplies the
+identity origin.
 
 Source: Derived here from the problem posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
@@ -237,9 +239,10 @@ private lemma post_eq (φ : G →* FundamentalGroup X x) (p q : Path x y) :
 
 /-- **Transporting a marked homomorphism is parametrized by centralizer cosets.**
 For a homomorphism into the group at $x$, change the target basepoint by paths
-from $x$ to $y$. With a reference path fixed, the different resulting homomorphisms
-are indexed by left cosets of the centralizer of the original image. This is a set
-of cosets: the centralizer need not be normal.
+from $x$ to $y$ and fix a reference path. Write $uv$ for traversing $v$ first and
+then $u$, unlike Hatcher's traversal-order product. Two classes $a,b$ give the same
+transported homomorphism exactly when $a^{-1}b$ centralizes the original image.
+These are the left cosets of its centralizer, which need not be normal.
 
 Source: Derived here from the problem posed as an exercise in A. Hatcher,
 [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
