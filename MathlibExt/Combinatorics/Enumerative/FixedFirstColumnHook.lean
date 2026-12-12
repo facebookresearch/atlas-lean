@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.Enumerative.FixedColumnHooks
-import Mathlib.RingTheory.Ideal.Quotient.Basic
+public import MathlibExt.Combinatorics.Enumerative.GaussianBinomialSeries
 import Mathlib.Data.List.Sort
 
 /-!
@@ -82,56 +82,18 @@ private theorem sum_box (r w : ℕ) :
         have := ((mem_box _ _ _).mp hl).2.2 (w + 1) List.mem_cons_self
         omega
 
-/-- An upper width bound of `n` is invisible through degree `n`. -/
+/-- An upper width bound of `n` is invisible through degree `n`: the case `e = 1` of
+`coeff_mul_gaussBinom_X_pow`. -/
 private theorem coeff_box_stable (r n : ℕ) (f : ℚ⟦X⟧) :
     coeff n (f * gaussBinom X (r + n) n) = coeff n (f * (qPochFin X r)⁻¹) := by
-  let I : Ideal ℚ⟦X⟧ := Ideal.span {(X : ℚ⟦X⟧) ^ (n + 1)}
-  let F := Ideal.Quotient.mk I
-  have hx : F X ^ (n + 1) = 0 := by
-    rw [← map_pow, Ideal.Quotient.eq_zero_iff_mem]
-    exact Ideal.subset_span (Set.mem_singleton _)
-  have htail : F (qPochFin X (r + n)) = F (qPochFin X n) := by
-    induction r with
-    | zero => simp
-    | succ i ih =>
-      rw [Nat.succ_add, qPochFin_succ, map_mul, ih, map_sub, map_one, map_pow,
-        pow_eq_zero_of_le (show n + 1 ≤ i + n + 1 by omega) hx, sub_zero, mul_one]
-  have hg := gaussBinom_mul_qPochFin_mul_qPochFin (X : ℚ⟦X⟧) (r + n) n (by omega)
-  simp only [Nat.add_sub_cancel] at hg
-  have hu (j : ℕ) := PowerSeries.mul_inv_cancel (qPochFin (X : ℚ⟦X⟧) j)
-    (by simp [qPochFin, map_prod])
-  have he : F (gaussBinom X (r + n) n) = F ((qPochFin X r)⁻¹) := by
-    have e := congrArg F hg
-    rw [map_mul, map_mul, htail] at e
-    have hn := map_mul_eq_one F (hu n)
-    have hr := map_mul_eq_one F (hu r)
-    apply left_inv_eq_right_inv _ hr
-    apply (IsUnit.of_mul_eq_one _ hn).mul_right_cancel
-    rwa [one_mul, mul_right_comm]
-  have e : F (f * gaussBinom X (r + n) n) = F (f * (qPochFin X r)⁻¹) := by
-    rw [map_mul, map_mul, he]
-  have hd := Ideal.mem_span_singleton.mp (Ideal.Quotient.eq.mp e)
-  simpa only [map_sub, sub_eq_zero] using X_pow_dvd_iff.mp hd n (by omega)
+  simpa only [pow_one] using coeff_mul_gaussBinom_X_pow 1 r n le_rfl f
 
-/-- Read a row of the sorted list using the definition by column lengths. -/
+/-- Read a row of the sorted list using the definition by column lengths: the case of
+`partitionRowLen_eq_of_parts_eq` with no parts besides the list. -/
 private theorem row_at {n a : ℕ} (p : n.Partition) (u v : List ℕ)
     (hp : p.parts = ↑(u ++ a :: v)) (hu : ∀ x ∈ u, a ≤ x) (hv : ∀ x ∈ v, x ≤ a) :
-    partitionRowLen p (u.length + 1) = a := by
-  have han : a ≤ n := Nat.Partition.le_of_mem_parts (p := p) (by simp [hp])
-  have cols : ((Icc 1 n).filter (fun j => u.length + 1 ≤ partitionColLen p j)) = Icc 1 a := by
-    ext j
-    simp only [mem_filter, mem_Icc]
-    unfold partitionColLen
-    rw [hp, Multiset.filter_coe, Multiset.coe_card, List.filter_append, List.length_append]
-    by_cases hj : j ≤ a
-    · have e : u.filter (fun b => decide (j ≤ b)) = u :=
-        List.filter_eq_self.mpr fun b hb => decide_eq_true (hj.trans (hu b hb))
-      simp [e, hj, hj.trans han]
-    · have e : v.filter (fun b => decide (j ≤ b)) = [] :=
-        List.filter_eq_nil_iff.mpr fun b hb h => hj ((of_decide_eq_true h).trans (hv b hb))
-      simp [hj, e, List.length_filter_le]
-  rw [partitionRowLen, cols, Nat.card_Icc]
-  omega
+    partitionRowLen p (u.length + 1) = a :=
+  partitionRowLen_eq_of_parts_eq p u v 0 (by rw [add_zero]; exact hp) hu hv (by simp)
 
 private theorem col_one {n : ℕ} (p : n.Partition) : partitionColLen p 1 = p.parts.card := by
   rw [partitionColLen, Multiset.filter_eq_self.mpr (fun x hx => show 1 ≤ x from p.parts_pos hx)]
