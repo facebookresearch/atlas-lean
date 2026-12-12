@@ -2,7 +2,7 @@
 
 Every hinged figure with simple oriented polygonal pieces has an open-chain refinement such that any two planar configurations of the refinement are joined by a continuous motion through legal planar configurations. This refinement has at most three times as many pieces as the total number of vertices counted over the pieces of the original figure. Every legal placement of the original figure induces a legal placement of the refinement in the same region. The theorem does not assert a motion of the original, unrefined figure.
 
-The chain refinement supplies an open chain of strictly obtuse triangles hinged at their acute vertices. Each triangle is then a strictly slender adornment of the segment between those vertices, so the straightening theorem applies to the chain: straighten one configuration, reverse the straightening of the other, and the two are joined through a common straight placement, with every hinge kept as an identification of piece vertices throughout.
+The chain refinement supplies an open chain of strictly obtuse triangles hinged at their acute vertices. Each triangle is then a strictly slender adornment of the segment between those vertices, and the source's proof applies the straightening theorem for open chains of strictly slender adornments — Theorem 4 of Abbott, Demaine and Gassend, quoted by the source as its Theorem 11 — to straighten one configuration and reverse the straightening of the other, joining the two through a common straight placement, with every hinge kept as an identification of piece vertices throughout. Only the polygonal case of that theorem, where the adornments are triangles, is needed. No refereed version of that result was found, so no page of the graph states it and this page stays marked as still to break down until one does.
 
 ## Depends on
 
@@ -12,7 +12,6 @@ The chain refinement supplies an open chain of strictly obtuse triangles hinged 
 
 - [Refining a hinged figure into an open chain of obtuse triangles](hinged-figure-chain-refinement.md), with the acute vertices of each triangle as the base endpoints
 - [Slender and strictly slender adornments](slender-and-strictly-slender-adornments.md)
-- [Straightening an open chain of strictly slender adornments](straightening-open-chains-of-strictly-slender-adornments.md)
 
 ## Sources
 

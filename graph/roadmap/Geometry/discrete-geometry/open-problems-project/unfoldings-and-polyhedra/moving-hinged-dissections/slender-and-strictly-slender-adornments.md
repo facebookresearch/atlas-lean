@@ -2,7 +2,7 @@
 
 An **adornment** is a connected compact region together with a line segment $AB$, its **base**, lying nonstrictly inside the region, whose two boundary arcs from $A$ to $B$ are piecewise differentiable with one-sided derivatives everywhere. It is **slender** if for every boundary point $P$ other than $A$ and $B$ the primary inward normals at $P$ — the rays from $P$ perpendicular to the one-sided derivatives there — meet the base segment $AB$, possibly at its endpoints. It is **strictly slender** if for every such $P$ those rays meet the relative interior of $AB$, excluding the endpoints.
 
-A triangle $ABC$ whose angle at the vertex $C$ opposite the base $AB$ is nonacute is slender, and one whose angle there is strictly obtuse is strictly slender.
+The paper notes, citing Connelly et al. for the first, that a triangle $ABC$ whose angle at the vertex $C$ opposite the base $AB$ is nonacute is slender, and that one whose angle there is strictly obtuse is strictly slender; it gives no proof of either.
 
 ## Sources
 

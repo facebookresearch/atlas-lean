@@ -7,6 +7,5 @@
 - [Refining a hinged figure into an open chain of obtuse triangles](hinged-figure-chain-refinement.md)
 - [A hinged refinement whose planar configurations are connected by motion](universally-reconfigurable-refinement-of-a-hinged-figure.md)
 - [Slender and strictly slender adornments](slender-and-strictly-slender-adornments.md)
-- [Straightening an open chain of strictly slender adornments](straightening-open-chains-of-strictly-slender-adornments.md)
 
 The construction first makes one common hinged figure that fits all the targets. It then subdivides that figure further, so the same refined pieces can straighten and fold without a crossing. A target tiling can have pieces touching along their boundaries; this is different from an interior overlap or a topological crossing at a contact.
