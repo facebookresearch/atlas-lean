@@ -112,8 +112,9 @@ theorem growth_root_divide_pos {C : CloneParameters} {a : ℝ} (h : IsGrowthRoot
     rw [← hp] at he
     norm_num at he
 
-/-- The exponential lifetime transform on its finite domain `a > −lam`, written as the
-Lebesgue integral of `exp(-a*x)` against the rate-`lam` density on the positive half-line.
+/-- The lifetime transform on its finite domain `a > −lam`, written as the Lebesgue
+integral of `exp(-a*x)` against `lam * exp(-lam*x)` on the positive half-line. The algebraic
+identity allows real `lam`; the exponential lifetime-density interpretation requires `0 < lam`.
 
 Source: Hyrien and Yanev, [PMC11161549, §5.1, equations (19)–(20)](https://pmc.ncbi.nlm.nih.gov/articles/PMC11161549/).
 

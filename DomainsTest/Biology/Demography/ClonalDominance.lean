@@ -116,3 +116,24 @@ example : livingClones census 2 = {1} ∧ jaccard census 1 2 = 1 / 2 := by
 -- A never-arriving founder has zero discounted weight, not the weight of a founder at zero.
 example : discount 2 (3 : ℝ≥0∞) = Real.exp (-6) ∧ discount 2 ⊤ = 0 := by
   norm_num [discount]
+
+private noncomputable def emptyCensus : Repertoire :=
+  ⟨fun _ => 0, fun _ => ⊤, fun _ _ => 17⟩
+
+-- Potential ages and counts do not introduce a founder into an empty census. The Jaccard
+-- extension is zero on two empty living sets, not the value of the raw quotient formula.
+example (k : ℕ) : total emptyCensus 0 = 0 ∧ share emptyCensus 0 k = 0 ∧
+    simpson emptyCensus 0 = 0 ∧ ¬ Dominates emptyCensus 0 k ∧
+    livingClones emptyCensus 0 = ∅ ∧ jaccard emptyCensus 0 1 = 0 := by
+  have hl (t : ℝ) : livingClones emptyCensus t = ∅ := by
+    ext j
+    unfold livingClones
+    rw [Finset.mem_filter]
+    simp [emptyCensus]
+  rw [jaccard, hl 0, hl 1]
+  simp [emptyCensus, total, share, simpson, Dominates]
+
+-- Empty compositions take totalized values; they are not probability profiles.
+example : brayCurtis emptyCensus 0 1 = 0 ∧ bhattacharyya emptyCensus 0 1 = 0 ∧
+    hellinger emptyCensus 0 1 = 1 ∧ similarity emptyCensus 0 1 = 1 := by
+  simp [emptyCensus, total, brayCurtis, bhattacharyya, hellinger, similarity]

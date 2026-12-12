@@ -112,28 +112,34 @@ theorem share_le_count_ratio (t : ℝ) (i j : ℕ) (h : 0 < count C t j) :
   exact div_le_div_of_nonneg_left (by positivity) (by exact_mod_cast h)
     (by exact_mod_cast count_le_total C t j)
 
-/-- Simpson concentration (sampled with replacement), not inverse-Simpson diversity.
+/-- Simpson concentration, not inverse-Simpson diversity. When the total is positive,
+this is the probability of drawing the same clone twice with replacement. At an empty
+observation the totalized value is zero, not a sampling probability.
 
 Source: Hyrien and Yanev, [PMC11161549, §5.1, equation (21)](https://pmc.ncbi.nlm.nih.gov/articles/PMC11161549/). -/
 noncomputable def simpson (t : ℝ) : ℝ := ∑ k ∈ range (C.arrivals t), share C t k ^ 2
 
 /-- Calendar-time Bray–Curtis comparison over the earlier cohort `t` with later observation `u`.
-Raw counts, not normalized shares, enter the numerator. The totals are the complete sizes
-at each time. This is the convention displayed in §5.1, for `t ≤ u`.
+Raw counts, not normalized shares, enter the numerator. The denominator is the sum of the
+complete sizes. For `t ≤ u` this is the §5.1 normalized count comparison when that sum is
+positive. At two empty observations it returns zero by convention, not a dissimilarity.
 
 Source: Hyrien and Yanev, [PMC11161549, §5.1, paragraph after (21)](https://pmc.ncbi.nlm.nih.gov/articles/PMC11161549/). -/
 noncomputable def brayCurtis (t u : ℝ) : ℝ :=
   (∑ k ∈ range (C.arrivals t), |(count C u k : ℝ) - (count C t k : ℝ)|) /
     ((total C u : ℝ) + (total C t : ℝ))
 
-/-- Bhattacharyya overlap of the two normalized compositions. Founders missing at the earlier
-observation contribute zero, so the earlier cohort suffices when `t ≤ u`.
+/-- Bhattacharyya overlap of the two normalized compositions when both totals are positive.
+Founders missing at the earlier observation contribute zero, so the earlier cohort suffices
+when `t ≤ u`. With an empty observation the totalized overlap is zero by convention.
 
 Source: Hyrien and Yanev, [PMC11161549, §5.1, paragraph after (21)](https://pmc.ncbi.nlm.nih.gov/articles/PMC11161549/). -/
 noncomputable def bhattacharyya (t u : ℝ) : ℝ :=
   ∑ k ∈ range (C.arrivals t), Real.sqrt (share C u k * share C t k)
 
-/-- Proportion of similarity, using the earlier founder range as displayed in §5.1, for `t ≤ u`.
+/-- Proportion of similarity, using the earlier founder range as displayed in §5.1, for `t ≤ u`
+and two positive totals. The raw formula returns one at two empty observations; this is a
+convention, not evidence of compositional similarity.
 
 Source: Hyrien and Yanev, [PMC11161549, §5.1, paragraph after (21)](https://pmc.ncbi.nlm.nih.gov/articles/PMC11161549/). -/
 noncomputable def similarity (t u : ℝ) : ℝ :=
@@ -155,6 +161,8 @@ noncomputable def jaccard (t u : ℝ) : ℝ :=
   if (a ∪ b).Nonempty then 1 - ((a ∩ b).card : ℝ) / ((a ∪ b).card : ℝ) else 0
 
 /-- Hellinger distance, the square root of one minus the Bhattacharyya coefficient.
+Its interpretation as a distance between probability profiles uses two positive totals.
+At two empty observations the value is one by convention, not biological dissimilarity.
 
 Source: Hyrien and Yanev, [PMC11161549, equation (16) and after (18)](https://pmc.ncbi.nlm.nih.gov/articles/PMC11161549/). -/
 noncomputable def hellinger (t u : ℝ) : ℝ := Real.sqrt (1 - bhattacharyya C t u)

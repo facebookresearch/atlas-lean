@@ -185,8 +185,12 @@ zero. Unlike convergence of shares, this controls the number of families, not th
 
 Source: Hyrien and Yanev, [PMC11161549, §5.1 clonal richness and proof of Proposition 3, (25)–(26)](https://pmc.ncbi.nlm.nih.gov/articles/PMC11161549/).
 
-The richness statement records the large-old-cohort calculation at lag zero. Infinite
-immigration prevents the finite-arrival case from satisfying the stated large-cohort limit. -/
+The richness statement records the large-old-cohort calculation at lag zero. Conditional
+on the arrival times, every old clone has age at least the growing cutoff. Its probability
+of being alive but doomed is at most the probability of a finite extinction time above
+that cutoff, uniformly over the cohort. Average this bound and use Markov's inequality,
+not an exchange of limits with an expanding sum. The recent cohort is bounded using its
+Poisson mean. Infinite immigration ensures the old cohort grows without bound. -/
 theorem_wanted homogeneous_richness (C : CloneParameters) (a : ℝ) (ha : 0 < a)
     (hC : ∀ᵐ e ∂(M.marks : Measure Ξ), M.parameters e = C) (hroot : IsGrowthRoot C a)
     (W : ℕ → Ω → ℝ) (hA4 : NormalizedLimits M (fun _ => a) W)
@@ -213,7 +217,13 @@ of arrival times by fitness is assumed.
 
 Source: Hyrien and Yanev, [PMC11161549, Proposition 4 and §7.3](https://pmc.ncbi.nlm.nih.gov/articles/PMC11161549/).
 
-The limit of the share ratio is evaluated with an eventually positive comparison share. -/
+The share ratio uses an eventually positive comparison share. For each rational threshold
+with a positive upper tail, use independent trials of the joint event of a larger positive
+rate and survival, which has positive probability by conditional survival. Take these
+countably many almost-sure conclusions before choosing a threshold above the focal rate.
+This does not assume independence of comparisons with the same random rate or of limits
+selected by random records. For a nonpositive focal rate the embedded binary tree goes
+extinct and is finite; (A4) is used only for supercritical clones. -/
 theorem_wanted heterogeneous_replacement (a : Ξ → ℝ) (ha : Measurable a)
     (hroot : ∀ᵐ e ∂(M.marks : Measure Ξ), IsGrowthRoot (M.parameters e) (a e))
     (W : ℕ → Ω → ℝ) (hA4 : NormalizedLimits M a W)
