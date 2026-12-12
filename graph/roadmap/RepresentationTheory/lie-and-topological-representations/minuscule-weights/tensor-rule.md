@@ -19,4 +19,4 @@ Still to attach: irreducible highest-weight modules, their tensor products and w
 
 ## Sources
 
-- C. Lecouvey, E. Lesigne and M. Peigné, [*Random Walks in Weyl Chambers and Crystals*](https://arxiv.org/pdf/1010.2341v2), §2.2, (3), p. 6, and §2.3, opening paragraph and Remark, item 1, p. 7. For the equivalence of the orbit condition used there with the coroot test, see [Minuscule weights, Weyl orbits and dominance minimality](orbit-criterion.md).
+- C. Lecouvey, E. Lesigne and M. Peigné, [*Random Walks in Weyl Chambers and Crystals*](https://arxiv.org/pdf/1010.2341v2), §2.2, (3), p. 6, and §2.3, opening paragraph and Remark, item 1, p. 7. The statement combines §2.2, (3), and Remark, item 1, with the opening paragraph of §2.3 and the equivalence of the orbit condition with the coroot test ([Minuscule weights, Weyl orbits and dominance minimality](orbit-criterion.md)); no single source states it.
