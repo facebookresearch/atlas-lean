@@ -22,6 +22,7 @@ public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianCir
 public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianCircularRCyclePermEGFEq
 public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianInvolutionExcedanceCycleSum
 public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianPermEGFCycleCountEq
+public import MathlibExt.Combinatorics.Enumerative.ForbiddenCycleLengths
 public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianRMinusAssociatedPermEGFEqExp
 public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianFixedPointFreeInvolutionEGFQEqExp
 public import MathlibExt.Combinatorics.Enumerative.AssociatedStirlingEulerianExpEulerianEGFPrimitive
@@ -1299,33 +1300,6 @@ public theorem_wanted prescribedCycleLengthsInEGF_q_iterate_derivative {R : Type
             ∑ σ : Equiv.Perm (Fin (r i - 1)), x ^ excedanceCount (r i - 1) σ) *
             PowerSeries.X ^ (r i - 1)) *
         PowerSeries.subst (PowerSeries.C q * L) (PowerSeries.exp R)
-
-/-- **Permutations avoiding a prescribed set of cycle lengths.** Let $R$ be a commutative
-$\mathbb{Q}$-algebra, $x, q \in R$, and let $\mathcal{R}$ be a finite set of integers, each at
-least $2$. For a permutation $\sigma$ let $e(\sigma)$ be its number of excedances (indices $i$
-with $\sigma(i) > i$) and $c(\sigma)$ its number of cycles, fixed points included; for
-$j \ge 0$ let $A_j(x) = \sum_{\sigma} x^{e(\sigma)}$, summed over all permutations $\sigma$ of
-$j$ objects; and let $A(q,x,u) = \sum_{n \ge 0} \sum_{\sigma} x^{e(\sigma)} q^{c(\sigma)} u^n/n!$,
-summed over all permutations $\sigma$ of $n$ objects. Then in $R[[u]]$
-$\sum_{n \ge 0} \sum_{\sigma} x^{e(\sigma)} q^{c(\sigma)} u^n/n! =
-A(q,x,u) \exp\big(-q x \sum_{r \in \mathcal{R}} A_{r-1}(x)\,u^r/r!\big)$, where the inner sum on
-the left runs over the permutations $\sigma$ of $n$ objects none of whose cycles has length in
-$\mathcal{R}$.
-
-Source: Imboa-Navalona Manjaka Rakotoson and Fanja Rakotondrajao, *Associated
-Stirling Eulerian Numbers and Their q-Analogues*, Journal of Integer Sequences 28
-(2025), Article 25.5.7, Corollary 67 (`jis-2025-25.5.7-cor-67`). -/
-public theorem_wanted cycleLengthsNotInEGF_q_eq {R : Type*} [CommRing R] [Algebra ℚ R]
-    (x q : R) (ℛ : Finset ℕ) (hℛ : ∀ r ∈ ℛ, 2 ≤ r) :
-    permExcedanceCycleEGF
-        (fun n σ => ∀ i : Fin n, (Finset.univ.filter (σ.SameCycle i)).card ∉ ℛ) x q =
-      permExcedanceCycleEGF (fun _ _ => True) x q *
-        PowerSeries.subst
-          (-(PowerSeries.C q * ∑ r ∈ ℛ,
-            PowerSeries.C (((r.factorial : ℚ)⁻¹) •
-              (x * ∑ σ : Equiv.Perm (Fin (r - 1)), x ^ excedanceCount (r - 1) σ)) *
-              PowerSeries.X ^ r))
-          (PowerSeries.exp R)
 
 end
 
