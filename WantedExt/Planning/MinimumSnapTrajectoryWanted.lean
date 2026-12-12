@@ -35,13 +35,14 @@ continuity of the first `r - 1` derivatives at the junctions are linear constrai
 ## Main statements
 
 * `minimumSnap_isConvexQuadraticProgram`: the energy is `cᵀ H c` for a positive-semidefinite `H`,
-  and the admissible coefficient vectors are those with `A c = b` and `G c ≤ h`.
+  and the admissible coefficient vectors are those with `A c = d` and `G c ≤ h`.
 
 ## References
 
 * D. Mellinger and V. Kumar, *Minimum Snap Trajectory Generation and Control for Quadrotors*,
   Proceedings of the 2011 IEEE International Conference on Robotics and Automation (ICRA),
-  2520–2525, doi:10.1109/ICRA.2011.5980409, Section V, Eqs. (9)–(11), and Section V-B.
+  2520–2525, doi:10.1109/ICRA.2011.5980409, read in the authors' copy, Section V, Eqs. (9)–(11),
+  and Section V-B.
 -/
 
 @[expose] public section
@@ -56,7 +57,7 @@ open Polynomial Matrix
 segment `j`.
 
 Source: D. Mellinger and V. Kumar, *Minimum Snap Trajectory Generation and Control for
-Quadrotors*, ICRA 2011, Section V, Eq. (9). -/
+Quadrotors*, ICRA 2011, read in the authors' copy, Section V, Eq. (9). -/
 noncomputable def segmentPolynomial {m M N : ℕ} (c : Fin M × Fin (N + 1) × Fin m → ℝ)
     (j : Fin M) (i : Fin m) : ℝ[X] :=
   ∑ ℓ : Fin (N + 1), C (c (j, ℓ, i)) * X ^ (ℓ : ℕ)
@@ -75,7 +76,8 @@ of the `r`-th derivative of the trajectory, computed segment by segment: the sum
 coordinate `i` on segment `j`.
 
 Source: D. Mellinger and V. Kumar, *Minimum Snap Trajectory Generation and Control for
-Quadrotors*, ICRA 2011, Section V, Eq. (10) (the position part of the cost). -/
+Quadrotors*, ICRA 2011, read in the authors' copy, Section V, Eq. (10) (the position part of the
+cost). -/
 noncomputable def smoothnessEnergy {m M N : ℕ} (r : ℕ) (t : Fin (M + 1) → ℝ)
     (c : Fin M × Fin (N + 1) × Fin m → ℝ) : ℝ :=
   ∑ j : Fin M, ∫ s in t j.castSucc..t j.succ,
@@ -108,9 +110,15 @@ finitely many corridor samples, a coefficient vector `c` is admissible when:
   `j + 1` agree (`C^{r-1}` continuity);
 * every corridor sample `(j, s, L, lower, upper)` has `lower ≤ L y_j(s) ≤ upper` coordinatewise.
 
+The derivative orders follow the page: `C^{r-1}` continuity and prescribed endpoint derivatives
+`a_k`, `b_k` for `0 ≤ k ≤ r - 1`. The source, whose cost uses the `k_r`-th derivative, instead
+imposes continuity of the first `k_r` derivatives at the junctions and fixes each endpoint
+derivative of order `1, …, k_r` to zero or leaves it free.
+
 Source: D. Mellinger and V. Kumar, *Minimum Snap Trajectory Generation and Control for
-Quadrotors*, ICRA 2011, Section V, the constraints of Eq. (10), the continuity of the first `k_r`
-derivatives at `t₁, …, t_{m-1}`, and Section V-B. -/
+Quadrotors*, ICRA 2011, read in the authors' copy, Section V, the constraints of Eq. (10) (waypoint
+positions, endpoint derivatives and junction continuity), and Section V-B (corridor constraints at
+sampled times, on a linear image of the position). -/
 def IsAdmissible {m M N K : ℕ} (r : ℕ) (t : Fin (M + 1) → ℝ) (w : Fin (M + 1) → Fin m → ℝ)
     (a b : Fin r → Fin m → ℝ) (samples : Fin K → CorridorSample m M)
     (c : Fin M × Fin (N + 1) × Fin m → ℝ) : Prop :=
@@ -133,13 +141,13 @@ energy `J_r = ∫₀ᵀ ‖y^{(r)}(t)‖₂² dt` (`smoothnessEnergy`) is `cᵀ 
 positive-semidefinite matrix `H`, and for any waypoints `w₀, …, w_M`, endpoint derivatives
 `a_k, b_k` (`0 ≤ k ≤ r - 1`) and corridor samples, the admissible coefficient vectors
 (`IsAdmissible`: waypoint positions, endpoint derivatives, `C^{r-1}` junction continuity and
-sampled corridor box constraints) are exactly those with `A c = b` and `G c ≤ h` for some real
-matrices `A`, `G` and vectors `b`, `h`.
+sampled corridor box constraints) are exactly those with `A c = d` and `G c ≤ h` for some real
+matrices `A`, `G` and vectors `d`, `h`.
 
 Source: D. Mellinger and V. Kumar, *Minimum Snap Trajectory Generation and Control for
-Quadrotors*, ICRA 2011, Section V, Eqs. (9)–(11), and Section V-B, which formulate the problem as
-the quadratic program `min cᵀ H c + fᵀ c` subject to `A c ≤ b`. The source does not prove that `H`
-is positive semidefinite. -/
+Quadrotors*, ICRA 2011, read in the authors' copy, Section V, Eqs. (9)–(11), and Section V-B,
+which formulate the problem as the quadratic program `min cᵀ H c + fᵀ c` subject to linear
+constraints. The source does not prove that `H` is positive semidefinite. -/
 public theorem_wanted minimumSnap_isConvexQuadraticProgram {m M N K : ℕ} (r : ℕ) (hr : 1 ≤ r)
     (T : ℝ) (hT : 0 < T) (hM : 1 ≤ M) (t : Fin (M + 1) → ℝ) (ht : StrictMono t) (ht₀ : t 0 = 0)
     (htM : t (Fin.last M) = T) (hN : 2 * r - 1 ≤ N) (w : Fin (M + 1) → Fin m → ℝ)
