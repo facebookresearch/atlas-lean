@@ -14,7 +14,7 @@ with $d$ copies of $p$, where $\mathbin{+\!\!+}_{n-1}$ is the asymmetric additiv
 
 ## Depends on
 
-- [Ramanujan graphs and bipartite Ramanujan graphs](ramanujan-graphs-and-bipartite-ramanujan-graphs.md)
+- [Is Bipartite Ramanujan](../../graph-families-and-operations/expander-graphs/is-bipartite-ramanujan.md)
 
 ## Proof depends on
 
