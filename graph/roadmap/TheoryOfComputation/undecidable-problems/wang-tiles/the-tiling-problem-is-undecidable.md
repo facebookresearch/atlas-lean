@@ -12,12 +12,7 @@ set admits no valid tiling exactly when some square admits no valid tiling.
 ## Proof depends on
 
 - [Halting is undecidable](../../computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
-
-## Expansion
-
-This page becomes ready once:
-
-- Construction of an aperiodic tile set whose valid tilings carry nested square frames in which Turing machine computations are simulated, as in Berger's and Robinson's proofs (proof prerequisite; not yet stated)
+- [Robinson tile sets simulate blank-tape Turing machines](robinson-tile-sets-simulate-blank-tape-turing-machines.md)
 
 ## Sources
 
