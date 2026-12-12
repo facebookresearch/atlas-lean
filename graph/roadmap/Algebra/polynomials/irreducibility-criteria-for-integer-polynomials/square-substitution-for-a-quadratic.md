@@ -27,6 +27,8 @@ The second test concerns loss of irreducibility under substitution. It does not 
 - [Field theory reading route](../../../FieldTheory/extensions-and-closure/field-theory-reading-route.md), §1 for the minimal polynomial of a root and the degree of the field it generates.
 - [Integrality via the coefficients of the minimal polynomial](../../../FieldTheory/extensions-and-closure/minimal-polynomials-and-integrality/is-integral-iff-coeff-mem-range.md), over $\mathbb Z\subset\mathbb Q$, for integrality of the coefficients of the monic factors.
 
+Jones–Lamarche, Proposition 3.1 (p. 456), gives the integer-root test at $m=2$. For the quartic, use the composition criterion recalled in Theorem 2.1 (p. 455): for irreducible $f$ with root $\alpha$, reducibility of $f(x^2)$ is equivalent to reducibility of $x^2-\alpha$ over $\mathbb Q(\alpha)$. In the reducible-quartic case write $\alpha=\beta^2$ in that field; the linear factors $x\pm\beta$ then give the two quadratic norm factors in (3-1)–(3-2).
+
 ## Expansion
 
 Supply the integer-root test for the monic quadratic and the conjugate-factor calculation in Jones–Lamarche, Theorem 3.2, equations (3-1)–(3-3). The latter must account for both the parity condition on $s$ and the exclusion of $s=0$.
