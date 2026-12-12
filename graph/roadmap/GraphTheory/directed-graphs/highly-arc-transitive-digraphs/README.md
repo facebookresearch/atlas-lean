@@ -1,5 +1,11 @@
 # Highly arc transitive digraphs
 
+- [Integer-layer digraph of a bipartite template](layer-digraph.md)
+- [High arc transitivity of the two-layer template construction](layer-digraph-highly-arc-transitive.md)
+- [Connectedness and the two ends of the integer-layer digraph](layer-digraph-connected-two-ends.md)
+- [Three corners in a tile force the fourth exactly when they do in the template](layer-digraph-tile-iff.md)
+- [Two-ended crown-template digraphs and the sharp tile-size distinction](crown-layer-properties.md)
+- [Integer level maps on a connected digraph differ by a translation](level-maps-translate.md)
 - [Cameron–Praeger–Wormald conjecture on tiles of two-ended highly arc transitive digraphs](two-ended-tiles-complete-bipartite.md)
 - [Tiles of two-ended highly arc transitive digraphs need not be unions of complete bipartite graphs](two-ended-tiles-complete-bipartite-refut.md)
 - [s-arc of a digraph](is-sarc.md)
