@@ -63,10 +63,11 @@ example (K : ℕ) : network.rateMeasure rates K 0 = 0 := by
 individual, each at the rate `1` (the rates are `1` and the weights vanish), so the total jump rate
 is `2`. -/
 example : network.rateMeasure rates 1 (fun a => if a = Sum.inl 0 then 1 else 0) Set.univ = 2 := by
-  have h : ∀ (j : Fin 1), ((if (Sum.inr j : Species 1 1) = Sum.inl 0 then 1 else 0 : ℕ) : ENNReal) = 0 := by
+  have h : ∀ (j : Fin 1),
+      ((if (Sum.inr j : Species 1 1) = Sum.inl 0 then 1 else 0 : ℕ) : ENNReal) = 0 := by
     intro j
     simp
-  simp only [Network.rateMeasure, Fin.sum_univ_one, Measure.add_apply, smul_apply, h]
+  simp only [Network.rateMeasure, Fin.sum_univ_one, add_apply, smul_apply, h]
   simp [rates, network, Network.plantResource, Network.pollinatorResource]
   norm_num
 
