@@ -19,6 +19,7 @@ Large-scale and analytic properties of finitely generated groups: growth, word-h
 - [Property (T) for automorphism groups of free groups](property-t-for-automorphism-groups-of-free-group/README.md)
 - [Sofic groups](sofic-groups/README.md)
 - [Word metrics and quasi-isometries](word-metrics-and-quasi-isometries/README.md)
+- [Words in a generating set](words-in-a-generating-set/README.md)
 - [Domino problem on groups](domino-problem-on-groups/README.md)
 - [Ping-pong and free subgroups](ping-pong-and-free-subgroups/README.md)
 - [Growth types and exponential growth](growth-types-and-exponential-growth/README.md)

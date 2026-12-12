@@ -10,4 +10,4 @@ For $0\le p<1$, the $L^p$ Brunn–Minkowski conjecture compares the volumes of o
 - [Lp Wulff Data](lp-wulff-data.md)
 - [Lp Combination](lp-combination.md)
 - [Statement](statement.md)
-- [Statement holds](statement-holds.md)
+- [The $L_p$ Brunn–Minkowski inequality for origin-symmetric convex bodies, $0 \le p < 1$ (claim)](statement-holds.md)

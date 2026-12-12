@@ -26,7 +26,7 @@ The source's claims beyond the statement above. Rey, Hammad and Saberi rewrite t
 
 ## Expansion
 
-Thompson sampling handles the exploration–exploitation trade-off in learning efficiencies, following the Beta–Bernoulli bandit analysis of Agrawal and Goyal (the source, Section 4.3, writes that "empirical studies have shown that TS is highly competitive to address the exploration-exploitation tradeoff in online learning problems (Chapelle and Li, 2011)" and adapts "the TS algorithm proposed by Agrawal and Goyal (2012) for general stochastic bandits"). The cap $\bar x_i$ accounts for the turnover of susceptibles by mobility: a node whose inflow is large relative to its population needs repeated vaccination sooner (the window is the source's, Section 4.3, where $m_i$ "represents a conservative estimate of the number of time periods needed to “renew” the population from a human mobility standpoint"; the rest of this sentence is derived, not stated in the source).
+Thompson sampling handles the exploration–exploitation trade-off in learning efficiencies, following the Beta–Bernoulli bandit analysis of Agrawal and Goyal (the source, Section 4.3, writes that "empirical studies have shown that TS is highly competitive to address the exploration-exploitation tradeoff in online learning problems (Chapelle and Li, 2011)" and adapts "the TS algorithm proposed by Agrawal and Goyal (2012) for general stochastic bandits"). The window of $m_i$ periods in the cap $\bar x_i$ is the source's: in Section 4.3, $m_i$ "represents a conservative estimate of the number of time periods needed to “renew” the population from a human mobility standpoint".
 
 ## Sources
 

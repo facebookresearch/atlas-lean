@@ -5,5 +5,5 @@ The symmetric Mahler conjecture gives a proposed sharp lower bound for the volum
 - [Ambient Space](ambient-space.md)
 - [Conjecture](conjecture.md)
 - [Hanner Equality Conjecture](hanner-equality-conjecture.md)
-- [Conjecture holds](conjecture-holds.md)
-- [Hanner Equality Conjecture holds](hanner-equality-conjecture-holds.md)
+- [Symmetric Mahler Volume (claim)](conjecture-holds.md)
+- [Hanner Equality Conjecture (claim)](hanner-equality-conjecture-holds.md)

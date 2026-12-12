@@ -1,9 +1,10 @@
 # The norm of a theta constant with characteristic is a value of the norm of $\theta$
 
 For
-`τ ∈ 𝔖_g` and `m₁, m₂ ∈ ℝ^g`, `‖θ_{(m₁, m₂)}‖(τ, 0) = ‖θ‖(τ, τ m₁ + m₂)`. With `Y = Im τ`,
-`Im(τ m₁ + m₂) = Y m₁` and `ᵗ(Y m₁) Y⁻¹ (Y m₁) = ᵗm₁ Y m₁`, as `Y` is positive definite, hence
-invertible.
+$\tau \in \mathfrak S_g$ and $m_1, m_2 \in \mathbb R^g$,
+$\|\theta_{(m_1, m_2)}\|(\tau, 0) = \|\theta\|(\tau, \tau m_1 + m_2)$. With
+$Y = \operatorname{Im} \tau$, $\operatorname{Im}(\tau m_1 + m_2) = Y m_1$ and
+${}^t (Y m_1) Y^{-1} (Y m_1) = {}^t m_1 Y m_1$, as $Y$ is positive definite, hence invertible.
 
 ## Sources
 

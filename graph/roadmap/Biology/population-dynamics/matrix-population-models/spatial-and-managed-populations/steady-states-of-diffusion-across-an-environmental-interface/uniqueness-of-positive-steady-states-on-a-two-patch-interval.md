@@ -24,7 +24,7 @@ Then the problem has a unique positive solution.
 
 ## Expansion
 
-On each side the steady-state equation is the Hamiltonian system $u'=v$, $v'=-f^\pm(u)/d^\pm$. Shoot from the left end with $u(-L^-)=\alpha$, $v=0$, and from the right end with $u(L^+)=\beta$, $v=0$; a solution is a pair $(\alpha,\beta)$ for which the two orbits match the interface conditions $u^-(0,\alpha)=u^+(0,\beta)$ and $d^-v^-(0,\alpha)=d^+v^+(0,\beta)$. Condition $\mathbf M^-$ makes the left interface values monotone in $\alpha$, and $\mathbf{C1}^+$, $\mathbf{C2}^+$, the hypotheses of Chicone's monotonicity theorem for period functions of potential systems, make the time to travel along the right orbits monotone, so the matching curves cross exactly once.
+The source's Section 1, its proof of Lemma 3, its Lemma 6 (Appendix) and its proof of Corollary 1 (arXiv:2505.03984v1, whose numbering is used) give this, its Section 5 tracing $\mathbf{C1}^+$, $\mathbf{C2}^+$ to Chicone's work: on each side the steady-state equation is the Hamiltonian system $u'=v$, $v'=-f^\pm(u)/d^\pm$. Shoot from the left end with $u(-L^-)=\alpha$, $v=0$, and from the right end with $u(L^+)=\beta$, $v=0$; a solution is a pair $(\alpha,\beta)$ for which the two orbits match the interface conditions $u^-(0,\alpha)=u^+(0,\beta)$ and $d^-v^-(0,\alpha)=d^+v^+(0,\beta)$. Condition $\mathbf M^-$ makes the left interface values monotone in $\alpha$, and $\mathbf{C1}^+$, $\mathbf{C2}^+$, the hypotheses of Chicone's monotonicity theorem for period functions of potential systems, make the time to travel along the right orbits monotone, so the matching curves cross exactly once.
 
 ## Sources
 
