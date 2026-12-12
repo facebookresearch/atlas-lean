@@ -75,6 +75,13 @@ public theorem getD_gutkovskiyTable {k n : ℕ} (h : k ≤ n) :
     · obtain rfl : k = n + 1 := by omega
       rfl
 
+/-- $g_{n+1}$ is the entry $(n + 1) - T_n[\lfloor T_n[n]/2 \rfloor]$ appended to the table $T_n$. -/
+private theorem gutkovskiy_succ_eq_table (n : ℕ) :
+    gutkovskiy (n + 1) = (n + 1) - (gutkovskiyTable n).getD
+      ((gutkovskiyTable n).getD n 0 / 2) 0 := by
+  simp only [gutkovskiy, gutkovskiyTable, Array.getD_eq_getD_getElem?, Array.getElem?_push,
+    size_gutkovskiyTable, ↓reduceIte, Option.getD_some]
+
 /-- **Gutkovskiy's sequence is bounded by the index.** For every natural number $n$, the term
 $g_n$ of Gutkovskiy's sequence satisfies $g_n \le n$.
 
@@ -83,12 +90,7 @@ Source: Jeffrey Shallit, *Proof of Irvine's Conjecture via Mechanized Guessing*,
 public theorem gutkovskiy_le (n : ℕ) : gutkovskiy n ≤ n := by
   cases n with
   | zero => decide
-  | succ n =>
-    have : gutkovskiy (n + 1) = (n + 1) - (gutkovskiyTable n).getD
-        ((gutkovskiyTable n).getD n 0 / 2) 0 := by
-      simp only [gutkovskiy, gutkovskiyTable, Array.getD_eq_getD_getElem?, Array.getElem?_push,
-        size_gutkovskiyTable, ↓reduceIte, Option.getD_some]
-    omega
+  | succ n => rw [gutkovskiy_succ_eq_table]; omega
 
 /-- **Recurrence for Gutkovskiy's sequence.** For every natural number $n$, Gutkovskiy's sequence
 satisfies $g_{n+1} = (n + 1) - g_{\lfloor g_n/2 \rfloor}$ (subtraction of natural numbers,
@@ -98,11 +100,7 @@ Source: Jeffrey Shallit, *Proof of Irvine's Conjecture via Mechanized Guessing*,
 (2024), Article A51, Section 1, Equation (1). -/
 public theorem gutkovskiy_succ (n : ℕ) :
     gutkovskiy (n + 1) = (n + 1) - gutkovskiy (gutkovskiy n / 2) := by
-  have h1 : gutkovskiy (n + 1) = (n + 1) - (gutkovskiyTable n).getD
-      ((gutkovskiyTable n).getD n 0 / 2) 0 := by
-    simp only [gutkovskiy, gutkovskiyTable, Array.getD_eq_getD_getElem?, Array.getElem?_push,
-      size_gutkovskiyTable, ↓reduceIte, Option.getD_some]
-  rw [h1, getD_gutkovskiyTable le_rfl, getD_gutkovskiyTable
+  rw [gutkovskiy_succ_eq_table, getD_gutkovskiyTable le_rfl, getD_gutkovskiyTable
     (le_trans (Nat.div_le_self _ _) (gutkovskiy_le n))]
 
 /-- **First terms of Gutkovskiy's sequence.** The first four terms of Gutkovskiy's sequence are

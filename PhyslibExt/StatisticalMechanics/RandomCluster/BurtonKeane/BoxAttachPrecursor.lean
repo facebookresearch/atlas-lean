@@ -180,9 +180,7 @@ lemma bc98_hroute_at_of_attach
       bc97_SingleSitePrecursor d p.1 p.2.1 p.2.2.1 p.2.2.2.1 p.2.2.2.2.1 p.2.2.2.2.2.1 with hB
   have hcover : threeMeetBox d n ⊆ ⋃ p : ι, B p := by
     intro ω hω
-    obtain ⟨a₁, a₂, a₃, x₁, x₂, x₃, W, hmem⟩ := by
-      have := bc98_precursorCover_of_attach hres hω
-      simpa only [Set.mem_iUnion] using this
+    obtain ⟨a₁, a₂, a₃, x₁, x₂, x₃, W, hmem⟩ := bc98_boxRoute_of_attach hres hω
     exact Set.mem_iUnion.mpr ⟨(a₁, a₂, a₃, x₁, x₂, x₃, W), hmem⟩
   obtain ⟨p, hppos⟩ := DisjointPaths.exists_pos_of_cover μ hcover hpos
   obtain ⟨a₁, a₂, a₃, x₁, x₂, x₃, W⟩ := p

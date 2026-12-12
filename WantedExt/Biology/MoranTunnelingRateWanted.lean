@@ -36,14 +36,22 @@ theorem moranRateMatrix_isRateMatrix (N : ℕ) (r : ℝ) (hr : 0 < r) :
     IsRateMatrix (moranRateMatrix N r) where
   nonneg_of_ne := by
     intro i j hij
-    simp only [moranRateMatrix, ite_eq_right hij, sub_zero]
+    rw [moranRateMatrix, ite_eq_right hij, sub_zero]
     exact mul_nonneg (Nat.cast_nonneg N) ((moranMatrix N hr).nonneg i j)
   sum_row := by
     intro i
-    simp only [moranRateMatrix, ← Finset.mul_sum, Finset.sum_sub_distrib]
+    have hunfold : ∀ j, moranRateMatrix N r i j
+        = ↑N * (moranProb r N i j - (if i = j then 1 else 0)) := fun j => rfl
+    have hsum : ∑ j, moranRateMatrix N r i j
+        = ∑ j, ↑N * (moranProb r N i j - (if i = j then 1 else 0)) :=
+      Finset.sum_congr rfl (fun j _ => hunfold j)
+    rw [hsum, ← Finset.mul_sum, Finset.sum_sub_distrib]
     have hrow : ∑ j, moranProb r N i j = 1 := (moranMatrix N hr).row_sum i
     rw [hrow]
-    simp
+    have hite : ∑ j, (if i = j then (1 : ℝ) else 0) = 1 := by
+      rw [Finset.sum_ite_eq Finset.univ i (fun _ => (1 : ℝ)),
+        ite_eq_left (Finset.mem_univ i)]
+    rw [hite, sub_self, mul_zero]
 
 /-- The sample space `ℕ → (Fin (N + 1) → Fin (N + 1)) × ℝ` of the inputs driving a Moran lineage: a
 sequence of steps, each pairing a jump map of the states `{0, …, N}` with a real clock value. The
@@ -89,7 +97,7 @@ theorem_wanted moran_tunneling_rate (N : ℕ) (r a u₁ u₂ : ℝ)
     (hN : 2 ≤ N) (hr : 0 < r) (hr₁ : r ≤ 1) (ha : 1 < a)
     (hu₁ : 0 < u₁) (hu₂ : 0 < u₂) :
     let μ := ctmcInputMeasure (moranRateMatrix_isRateMatrix N r hr)
-    let one : Fin (N + 1) := ⟨1, by omega⟩
+    let one : Fin (N + 1) := ⟨1, Nat.succ_lt_succ (Nat.zero_lt_of_lt hN)⟩
     let A := zeroAbsorption N r one
     let V := fun i : Fin (N + 1) => ∫ ω, noSuccessfulMutation N r a u₂ i ω ∂μ
     let R := (N : ℝ) * u₁ * μ.real A *
@@ -99,9 +107,10 @@ theorem_wanted moran_tunneling_rate (N : ℕ) (r a u₁ u₂ : ℝ)
     V 0 = 1 ∧
     V (Fin.last N) = 0 ∧
     ∀ (i : ℕ) (hi₀ : 0 < i) (hiN : i < N),
-      0 = -r * u₂ * moranFixation a N 1 * V ⟨i, by omega⟩ +
-        (r * (V ⟨i + 1, by omega⟩ - V ⟨i, by omega⟩) +
-          (V ⟨i - 1, by omega⟩ - V ⟨i, by omega⟩)) *
+      0 = -r * u₂ * moranFixation a N 1 * V ⟨i, Nat.lt_succ_of_lt hiN⟩ +
+        (r * (V ⟨i + 1, Nat.succ_lt_succ hiN⟩ - V ⟨i, Nat.lt_succ_of_lt hiN⟩) +
+          (V ⟨i - 1, Nat.lt_of_le_of_lt (Nat.sub_le i 1) (Nat.lt_succ_of_lt hiN)⟩ -
+            V ⟨i, Nat.lt_succ_of_lt hiN⟩)) *
           ((N : ℝ) - i) / ((i : ℝ) * r + ((N : ℝ) - i))
 
 end WantedExt.Biology.MoranTunnelingRateWanted

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/MaximalAbelianNormalRelativelyConvexKourovka1Problem44Wanted.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "99a40775718bb1633ac63e7d49ab3ebd27465d62dc03e6ba2d85b7f021b3aadf", "rationale": "Meta header and Adam Kiezun/Metamate-attribution port notice added (consolidation commit f204b2a6, PR #9859); body identical to upstream at the pin. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
-  ]
-}

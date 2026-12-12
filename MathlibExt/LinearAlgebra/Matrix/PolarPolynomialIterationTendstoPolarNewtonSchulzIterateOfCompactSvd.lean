@@ -90,7 +90,12 @@ private lemma newtonSchulz_tendsto_compact_product {m n r : ℕ}
   simpa only [Function.comp_def, diagonal_one, Matrix.mul_one,
     polarNewtonSchulz_iterate_factorization U V s hU hV] using hc.tendsto _ |>.comp ht
 
-private lemma polarFactor_compact_svd {m n r : ℕ}
+/-- For real rectangular matrices `U` and `V` with orthonormal columns and strictly positive
+singular values `s`, the canonical polar factor of the compact factorization
+`U * diagonal s * Vᵀ` is `U * Vᵀ`. The rank-zero case is included by allowing `r = 0`.
+
+Source: derived here. -/
+public lemma polarFactor_compact_svd {m n r : ℕ}
     (U : Matrix (Fin m) (Fin r) ℝ) (V : Matrix (Fin n) (Fin r) ℝ)
     (s : Fin r → ℝ) (hU : Uᵀ * U = 1) (hV : Vᵀ * V = 1)
     (hs : ∀ i, 0 < s i) : (U * diagonal s * Vᵀ).polarFactor = U * Vᵀ := by

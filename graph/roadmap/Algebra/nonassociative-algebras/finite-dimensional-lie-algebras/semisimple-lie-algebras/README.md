@@ -1,0 +1,17 @@
+# Semisimple Lie algebras in characteristic zero
+
+Finite-dimensional semisimple Lie algebras, mostly over fields of characteristic zero: trace forms and Cartan's criterion for solvability, the decomposition into simple ideals, derivations, the Casimir element and Casimir operator, and the Jordan decomposition of elements. Related pages elsewhere in this field are the [Killing form](../../killing-form.md), the [invariance of trace forms](../../killing-form-associative.md), [Cartan's criterion for a zero solvable radical in characteristic zero](../../semisimplicity-criterion-killing.md) and [Weyl's complete reducibility theorem](../../levi-decomposition/exists-is-compl-of-is-semisimple.md).
+
+- [Trace form of a representation of a Lie algebra](trace-form.md)
+- [Semisimple Lie algebra](semisimple-lie-algebra.md)
+- [Cartan's trace criterion for a Lie algebra of endomorphisms](trace-criterion-for-linear-lie-algebras.md)
+- [The trace form of a faithful representation of a semisimple Lie algebra is nondegenerate](faithful-trace-form-nondegenerate.md)
+- [The Killing form of an ideal is the restriction of the Killing form](killing-form-of-an-ideal.md)
+- [Decomposition of a semisimple Lie algebra into its minimal ideals](minimal-ideals-of-a-semisimple-lie-algebra.md)
+- [Characterization of semisimplicity by finite products of simple factors](semisimple-iff-product-of-simple.md)
+- [A semisimple Lie algebra equals its derived algebra](semisimple-lie-algebra-is-perfect.md)
+- [The inner derivations form an ideal of the derivation algebra](inner-derivations-form-an-ideal.md)
+- [The adjoint map identifies a semisimple Lie algebra with its derivations](derivations-of-a-semisimple-lie-algebra-are-inner.md)
+- [The Casimir element of a nondegenerate invariant form](casimir-element.md)
+- [The Casimir operator of a faithful representation](casimir-operator.md)
+- [A semisimple Lie algebra acts by zero on a line](one-dimensional-representations-are-trivial.md)

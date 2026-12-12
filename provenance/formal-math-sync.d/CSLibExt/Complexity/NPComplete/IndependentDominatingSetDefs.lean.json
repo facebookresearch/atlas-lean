@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "CSLibExt/Complexity/NPComplete/IndependentDominatingSetDefs.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "221b3777509e5e1e8b5fe7426c3943d0646751a8a8ecf88b78acc86b0fe068d9", "rationale": "Moved `IndependentDominatingSetInstance`, `Graph`, `WellFormed`, `IndependentDominatingSetFeasible`, `independentDominatingSetDec` from WantedExt/Complexity/NPComplete/IndependentDominatingSetWanted.lean, preserving their names and definitions. Also: add a module docstring naming the wanted module the definitions come from."}
-  ]
-}
