@@ -164,7 +164,7 @@ private theorem df_active (c : ℝ) (hc : c ≠ 0) (r : NNReal) (hr : r ≠ 0) :
   rw [ite_eq_right hb, ite_eq_right hr, Matrix.trace_mul_cycle]
   simp [Matrix.inv_subsingleton, Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.submatrix_apply,
     Matrix.transpose_apply, X, Fin.sum_univ_three, Ring.inverse_eq_inv, div_eq_mul_inv]
-  <;> ring
+  ring
 
 -- The two nonzero slopes have residual variances 2/9 and 31/72. The zero slope, obtained
 -- at the other knot for either ridge, has residual variance 14/9 and no active columns.
