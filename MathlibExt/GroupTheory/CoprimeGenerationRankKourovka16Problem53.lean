@@ -388,33 +388,14 @@ private theorem refute_of_distinct_pairs {S : Type} [Group S] [Finite S] [IsSimp
     infer_instance
   let T := Σ i : Fin 661, Good (P i) × Good (Q i)
   let v (t : T) : Fin d ⊕ Fin d → S := Sum.elim (fun j ↦ (t.2.1.1 j).1) (fun j ↦ (t.2.2.1 j).1)
-  have hv₁ (t : T) : Set.range (fun j ↦ v t (.inl j)) = P t.1 := by
-    ext s
-    constructor
-    · rintro ⟨j, rfl⟩
-      exact (t.2.1.1 j).2
-    · intro h
-      obtain ⟨j, he⟩ := t.2.1.2 ⟨s, h⟩
-      exact ⟨j, congrArg Subtype.val he⟩
-  have hv₂ (t : T) : Set.range (fun j ↦ v t (.inr j)) = Q t.1 := by
-    ext s
-    constructor
-    · rintro ⟨j, rfl⟩
-      exact (t.2.2.1 j).2
-    · intro h
-      obtain ⟨j, he⟩ := t.2.2.2 ⟨s, h⟩
-      exact ⟨j, congrArg Subtype.val he⟩
+  have hv₁ (t : T) : Set.range (fun j ↦ v t (.inl j)) = P t.1 :=
+    (t.2.1.2.range_comp Subtype.val).trans Subtype.range_coe
+  have hv₂ (t : T) : Set.range (fun j ↦ v t (.inr j)) = Q t.1 :=
+    (t.2.2.2.range_comp Subtype.val).trans Subtype.range_coe
   have hgen (t : T) : closure (Set.range (v t)) = ⊤ := by
     have hr : Set.range (v t) = (P t.1 : Set S) ∪ Q t.1 := by
       rw [← hv₁ t, ← hv₂ t]
-      ext s
-      constructor
-      · rintro ⟨j | j, rfl⟩
-        · exact Or.inl ⟨j, rfl⟩
-        · exact Or.inr ⟨j, rfl⟩
-      · rintro (⟨j, rfl⟩ | ⟨j, rfl⟩)
-        · exact ⟨.inl j, rfl⟩
-        · exact ⟨.inr j, rfl⟩
+      exact Set.Sum.elim_range _ _
     rw [hr, closure_union, closure_eq, closure_eq]
     exact joint_full hc (P t.1) (Q t.1) (hp _) (hq _)
   have hv : Injective v := by
