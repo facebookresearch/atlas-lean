@@ -8,6 +8,7 @@ Rings and modules with chain conditions: Noetherian and Artinian rings and modul
 - [Artinian rings and modules](artinian-rings-and-modules/README.md)
 - [Finitely generated modules over a Noetherian ring are Noetherian](finitely-generated-module-noetherian.md)
 - [Lasker–Noether theorem: primary decomposition in a Noetherian module](lasker-noether-theorem.md)
+- [Oka families and the prime ideal principle](oka-families-and-the-prime-ideal-principle/README.md)
 - [A module is Noetherian iff every increasing chain of submodules stabilizes](noetherian-acc.md)
 - [Maximal condition for Noetherian modules](noetherian-maximal-condition.md)
 - [Noetherian ring](noetherian-ring.md)
