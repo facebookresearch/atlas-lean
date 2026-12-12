@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.GameTheory.CorrelatedEquilibrium
 public import MathlibExt.GameTheory.OptimisticHedgeFixedPoint
+public import MathlibExt.GameTheory.Regret
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
 public import Mathlib.Algebra.Group.ForwardDiff
 import MathlibExt.Analysis.FiniteDifferenceChainRule
@@ -31,10 +32,10 @@ order `h ≤ log₂ T` and every round `t` with `h ≤ t ≤ T - h`
 ## Implementation notes
 
 * `optimisticHedgeRun` follows the update rule of the page "Optimistic Hedge in a repeated
-  normal-form game", with the same `MathlibExt.GameTheory.CorrelatedEquilibrium.pureCost` and
-  `MathlibExt.GameTheory.OptimisticHedge.expWeight` as its wanted definition
-  `MathlibExt.GameTheory.OptimisticHedge.optimisticHedge`. Proved code cannot import that wanted
-  definition, so the run is defined here.
+  normal-form game", with `MathlibExt.GameTheory.CorrelatedEquilibrium.pureCost` and
+  `MathlibExt.GameTheory.OptimisticHedge.expWeight`. The page's definition,
+  `MathlibExt.GameTheory.OptimisticHedge.optimisticHedge`, is the run together with the
+  properties it states, at the end of this module.
 * The proof is the upwards induction of Daskalakis, Fishelson and Golowich (Lemma 4.4 and Claim
   B.9), with one-variable power series in place of their multivariate Taylor expansions. Restarting
   the run at round `t`, the ratio of player `j`'s strategy in round `t + τ` to that of round `t` is
@@ -622,3 +623,89 @@ theorem abs_fwdDiff_iter_optimisticHedge_loss_le :
   exact mul_le_mul_of_nonneg_left hp (by positivity)
 
 end MathlibExt.GameTheory.OptimisticHedgeSmoothness
+
+namespace MathlibExt.GameTheory.OptimisticHedge
+
+open Finset
+open MathlibExt.GameTheory.Regret
+open MathlibExt.GameTheory.CorrelatedEquilibrium (pureCost)
+open MathlibExt.GameTheory.OptimisticHedgeSmoothness
+
+-- The statement keeps the wanted definition's hypotheses; the run does not use `hη`.
+set_option linter.unusedVariables false in
+/-- **Optimistic Hedge in a repeated normal-form game.** For finitely many players with
+nonempty finite action sets, pure-profile losses in `[0, 1]`, and step size `η > 0`, construct
+the mixed-play trajectory and expected-loss feedback. Play starts uniformly, previous losses
+start at zero, and every player simultaneously applies normalized exponential reweighting by
+`-η * (2 * currentLoss - previousLoss)`. Equivalently, the next play uses cumulative losses
+through the current round plus that round's loss as the prediction for the next round.
+External regret is the maximum cumulative excess loss over a fixed pure action.
+
+Here `x t` is the page's play in round `t + 1`, whereas `loss (t + 1)` is that round's
+expected loss vector against the opponents' independent mixed strategies. Thus `loss 0 = 0`
+and the first update uses twice the first loss. `NeZero (n i)` supplies nonempty action sets.
+The requested subtype constrains both sequences; it records a construction to be supplied.
+
+Sources: ATLAS, *Optimistic Hedge in a repeated normal-form game*;
+A. Rakhlin and K. Sridharan, *Optimization, Learning, and Games with Predictable Sequences*,
+NeurIPS 2013, https://arxiv.org/abs/1311.1869;
+V. Syrgkanis, A. Agarwal, H. Luo and R. E. Schapire, *Fast Convergence of Regularized Learning
+in Games*, NeurIPS 2015, https://arxiv.org/abs/1507.00407;
+C. Daskalakis, M. Fishelson and N. Golowich, *Near-Optimal No-Regret Learning in General Games*,
+NeurIPS 2021, https://arxiv.org/abs/2108.06924. -/
+@[nolint unusedArguments]
+noncomputable def optimisticHedge (m : ℕ) (n : Fin m → ℕ) [∀ i, NeZero (n i)]
+    (cost : Fin m → (∀ i, Fin (n i)) → ℝ)
+    (hcost : ∀ i s, 0 ≤ cost i s ∧ cost i s ≤ 1) (η : ℝ) (hη : 0 < η) :
+    {run : (ℕ → ∀ i, Fin (n i) → ℝ) × (ℕ → ∀ i, Fin (n i) → ℝ) //
+      let x := run.1
+      let loss := run.2
+      (∀ t i, IsSimplex (x t i)) ∧
+      (∀ i a, x 0 i a = 1 / (n i : ℝ)) ∧
+      (∀ i, loss 0 i = 0) ∧
+      (∀ t i, loss (t + 1) i = pureCost cost (x t) i) ∧
+      (∀ t i a, 0 ≤ loss (t + 1) i a ∧ loss (t + 1) i a ≤ 1) ∧
+      (∀ t i, 0 < ∑ a, x t i a * Real.exp (-η *
+        (2 * loss (t + 1) i a - loss t i a))) ∧
+      (∀ t i, x (t + 1) i = expWeight (x t i)
+        (fun a => -η * (2 * loss (t + 1) i a - loss t i a))) ∧
+      (∀ t i, x (t + 1) i = expWeight (fun _ => 1 / (n i : ℝ))
+        (fun a => -η * (cumulativeLoss
+          (fun s : Fin (t + 1) => loss (s.val + 1) i) a + loss (t + 1) i a))) ∧
+      (∀ T i, externalRegret (fun t : Fin T => x t.val i)
+          (fun t : Fin T => loss (t.val + 1) i) =
+        Finset.univ.sup' Finset.univ_nonempty (fun a : Fin (n i) =>
+          ∑ t : Fin T, ((∑ b, x t.val i b * loss (t.val + 1) i b) -
+            loss (t.val + 1) i a)))} :=
+  ⟨(fun t => (optimisticHedgeRun cost η t).1, fun t => (optimisticHedgeRun cost η t).2), by
+    intro x loss
+    have hne (i : Fin m) : (univ : Finset (Fin (n i))).Nonempty := ⟨0, mem_univ _⟩
+    refine ⟨fun t i => (isSimplex_iff _).2
+        ⟨fun a => (run_fst_pos cost η t i a).le, sum_run_fst cost η t i⟩,
+      fun i a => rfl, fun i => rfl, fun t i => rfl,
+      fun t i a => run_snd_mem (η := η) hcost (t + 1) i a,
+      fun t i => sum_pos (fun a _ => mul_pos (run_fst_pos cost η t i a) (Real.exp_pos _)) (hne i),
+      fun t i => rfl, fun t i => ?_, fun T i => ?_⟩
+    · -- The cumulative form: restart the run at round `0`.
+      have h := run_fst_restart cost η 0 (t + 1) i
+      rw [Nat.zero_add] at h
+      refine h.trans (congrArg _ (funext fun a => ?_))
+      have h0 : (optimisticHedgeRun cost η 0).2 i a = 0 := rfl
+      simp only [cumLoss, h0, sub_zero, Nat.zero_add, cumulativeLoss]
+      congr 2
+      refine (sum_congr rfl fun s _ => ?_).trans
+        (Fin.sum_univ_eq_sum_range (fun s => loss (s + 1) i a) (t + 1)).symm
+      change (optimisticHedgeRun cost η (1 + s)).2 i a = (optimisticHedgeRun cost η (s + 1)).2 i a
+      rw [Nat.add_comm 1 s]
+    · -- External regret as the largest cumulative excess loss over a fixed action.
+      have key (E : ℝ) (f : Fin (n i) → ℝ) :
+          E - univ.inf' (hne i) f = univ.sup' (hne i) fun a => E - f a := by
+        refine le_antisymm ?_ (sup'_le _ _ fun a _ => sub_le_sub_left (inf'_le f (mem_univ a)) E)
+        obtain ⟨a, -, ha⟩ := exists_mem_eq_inf' (hne i) f
+        rw [ha]
+        exact le_sup' (fun a => E - f a) (mem_univ a)
+      rw [externalRegret, expectedLoss, key]
+      refine sup'_congr (hne i) rfl fun a _ => ?_
+      simp only [cumulativeLoss, sum_sub_distrib]⟩
+
+end MathlibExt.GameTheory.OptimisticHedge

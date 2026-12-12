@@ -68,4 +68,39 @@ example (η : ℝ) :
   simp [MathlibExt.GameTheory.OptimisticHedge.expWeight, Fin.sum_univ_two]
   field_simp
 
+/-! ### The page's definition `optimisticHedge` -/
+
+section Definition
+
+open MathlibExt.GameTheory.OptimisticHedge MathlibExt.GameTheory.Regret
+
+-- The plays and losses of `optimisticHedge` are those of the run.
+example (η : ℝ) (hη : 0 < η) (t : ℕ) :
+    (optimisticHedge 2 (fun _ => 2) game game_mem η hη).1.1 t =
+        (optimisticHedgeRun (n := fun _ => 2) game η t).1 ∧
+      (optimisticHedge 2 (fun _ => 2) game game_mem η hη).1.2 t =
+        (optimisticHedgeRun (n := fun _ => 2) game η t).2 :=
+  ⟨rfl, rfl⟩
+
+-- Every play is a mixed strategy.
+example (η : ℝ) (hη : 0 < η) (t : ℕ) (i : Fin 2) :
+    IsSimplex ((optimisticHedge 2 (fun _ => 2) game game_mem η hη).1.1 t i) :=
+  (optimisticHedge 2 (fun _ => 2) game game_mem η hη).2.1 t i
+
+-- In round `1`, player `0` loses `0` with its first action and `1` with its second, so its play in
+-- round `2` puts weight `1 / (1 + e^{-2η})` on the first action.
+example (η : ℝ) (hη : 0 < η) :
+    (optimisticHedge 2 (fun _ => 2) game game_mem η hη).1.2 1 0 = ![0, 1] ∧
+      (optimisticHedge 2 (fun _ => 2) game game_mem η hη).1.1 1 0 0 =
+        1 / (1 + Real.exp (-2 * η)) := by
+  refine ⟨loss_one η, ?_⟩
+  have h := loss_one η
+  change (optimisticHedgeRun (n := fun _ => 2) game η 1).1 0 0 = _
+  simp only [optimisticHedgeRun] at h ⊢
+  rw [h]
+  simp [expWeight, Fin.sum_univ_two]
+  field_simp
+
+end Definition
+
 end MathlibExtTest.GameTheory.OptimisticHedgeSmoothness
