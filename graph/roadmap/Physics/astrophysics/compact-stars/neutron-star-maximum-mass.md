@@ -25,7 +25,9 @@ None.
 
 ## Proof depends on
 
-None.
+- [Regular-centre solutions of the Tolman–Oppenheimer–Volkoff equations](regular-centre-solution-of-the-tov-equations.md)
+- [Tolman–Oppenheimer–Volkoff stars with stiff low-density matter have finite radius](tov-stars-with-stiff-low-density-matter-have-finite-radius.md)
+- [Local Buchdahl bound for Tolman–Oppenheimer–Volkoff stars](local-buchdahl-bound-for-tov-stars.md)
 
 ## Expansion
 
