@@ -30,8 +30,9 @@ a matched right cell by $7$. The control remembers only one bit while crossing t
 Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 6 (Fall 2016),
 Exercise 1(b), p. 16 (PDF p. 117),
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
-The exercise asks for a machine deciding binary whole-word squares on its standard semi-infinite
-tape. The two-phase table, integer-indexed tape and marking symbols are defined here. -/
+Constructing a machine deciding binary whole-word squares on a standard semi-infinite tape is
+posed as an exercise.
+The two-phase table, integer-indexed tape and marking symbols are defined here. -/
 def squareWordDecider : Machine where
   extraSymbols := 5
   extraStates := 8
@@ -254,7 +255,7 @@ is concatenation in the original order and $v$ may be empty. All other inputs ar
 Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 6 (Fall 2016),
 Exercise 1(b), p. 16 (PDF p. 117),
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
-The exercise asks for a decision machine, not a time bound. The correctness and $(n+2)(2n+4)$
+The decision machine, not a time bound, is posed as an exercise. The correctness and $(n+2)(2n+4)$
 transition guarantee for this integer-indexed one-tape implementation are proved here. -/
 theorem squareWordDecider_decidesWithin :
     DecidesWithin squareWordDecider {w | ∃ v, w = v ++ v} (fun n => (n + 2) * (2 * n + 4)) := by
