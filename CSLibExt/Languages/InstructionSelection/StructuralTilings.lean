@@ -103,10 +103,7 @@ theorem StructuralTiles.exists_of_primitive_tiles {catalog : Finset Id} {tile : 
 
 /-- **Least-cost structural tiling.** If a finite catalog admits an unrestricted structural tiling
 of a well-sorted intermediate-code tree, then it admits one whose additive natural-number cost is
-at most that of every other unrestricted structural tiling of the same tree. The cost equation in
-`StructuralTiles.cover` is the root tile's cost plus the costs of the tilings of its holes; applying
-this result at those holes gives the optimal-substructure recurrence used by bottom-up instruction
-selection.
+at most that of every other unrestricted structural tiling of the same tree.
 
 Source: Andrew C. Myers, *Instruction Selection*, Cornell University CS 4120 (2022), “Optimal
 tiling”, <https://courses.cs.cornell.edu/courses/cs4120/2022sp/notes/tiles/index.html>. -/
@@ -130,8 +127,10 @@ theorem StructuralTiles.exists_optimal {catalog : Finset Id} {tile : Id → Tile
   exact Nat.find_min' existsCost ⟨otherCode, other⟩
 
 /-- Every hole tiling used by a globally least-cost root cover is itself least-cost for that hole.
-Replacing one child by a cheaper tiling would otherwise decrease the additive root cost. This is the
-optimal-substructure step in the bottom-up recurrence for instruction selection. -/
+Replacing one child by a cheaper tiling would otherwise decrease the additive root cost.
+
+Source: Andrew C. Myers, *Instruction Selection*, Cornell University CS 4120 (2022), “Optimal
+tiling”, <https://courses.cs.cornell.edu/courses/cs4120/2022sp/notes/tiles/index.html>. -/
 theorem StructuralTiles.child_cost_le_of_optimal_cover
     {catalog : Finset Id} {tile : Id → Tile L Instr}
     {returnsValue : ∀ {k}, L.Functions k → Bool}
@@ -177,5 +176,51 @@ theorem StructuralTiles.child_cost_le_of_optimal_cover
     · refine ⟨i, Finset.mem_univ _, ?_⟩
       simpa [replacementCosts] using lower
   exact (Nat.not_lt_of_ge old_le_new) (Nat.add_lt_add_right new_lt_old (tile id).cost)
+
+/-- **Optimal root recurrence for structural tilings.** Every tileable tree has a root tile whose
+holes have least-cost tilings and whose additive cost—the root tile's cost plus the sum of those
+hole costs—is no larger than the corresponding sum for any other matching root tile with tileable
+holes.
+
+Source: Andrew C. Myers, *Instruction Selection*, Cornell University CS 4120 (2022), “Optimal
+tiling”, <https://courses.cs.cornell.edu/courses/cs4120/2022sp/notes/tiles/index.html>. -/
+theorem StructuralTiles.exists_optimal_root
+    {catalog : Finset Id} {tile : Id → Tile L Instr}
+    {returnsValue : ∀ {k}, L.Functions k → Bool}
+    {n : Nat} {op : L.Functions n} {args : Fin n → L.Term Empty} {addr : List Nat}
+    {code : List Instr} {cost : Nat}
+    (tiled : StructuralTiles catalog tile returnsValue false addr (.func op args)
+      (if returnsValue op then some addr else none) code cost) :
+    ∃ (id : Id) (holes : List (L.Term Empty))
+      (codes : Fin holes.length → List Instr) (costs : Fin holes.length → Nat),
+      id ∈ catalog ∧
+      Matches (tile id).pattern (.func op args) holes ∧
+      WellSorted returnsValue (.func op args) (returnsValue op) ∧
+      (∀ i, StructuralTiles catalog tile returnsValue false
+          (addr ++ [i.val]) (holes.get i) (some (addr ++ [i.val])) (codes i) (costs i) ∧
+        ∀ otherCode otherCost,
+          StructuralTiles catalog tile returnsValue false
+            (addr ++ [i.val]) (holes.get i) (some (addr ++ [i.val])) otherCode otherCost →
+            costs i ≤ otherCost) ∧
+      ∀ otherId ∈ catalog, ∀ (otherHoles : List (L.Term Empty)),
+        Matches (tile otherId).pattern (.func op args) otherHoles →
+        ∀ (otherCodes : Fin otherHoles.length → List Instr)
+          (otherCosts : Fin otherHoles.length → Nat),
+          (∀ i, StructuralTiles catalog tile returnsValue false
+            (addr ++ [i.val]) (otherHoles.get i) (some (addr ++ [i.val]))
+              (otherCodes i) (otherCosts i)) →
+          (List.ofFn costs).sum + (tile id).cost ≤
+            (List.ofFn otherCosts).sum + (tile otherId).cost := by
+  obtain ⟨optimalCode, optimalCost, optimal, least⟩ := tiled.exists_optimal
+  cases optimal with
+  | @cover id _ _ _ holes _ mem matched sorted _ codes costs children =>
+      refine ⟨id, holes, codes, costs, mem, matched, sorted, ?_, ?_⟩
+      · intro i
+        refine ⟨children i, ?_⟩
+        intro otherCode otherCost other
+        exact child_cost_le_of_optimal_cover mem matched sorted codes costs children least i other
+      · intro otherId otherMem otherHoles otherMatched otherCodes otherCosts otherChildren
+        exact least _ _ (.cover otherMem otherMatched sorted (by simp)
+          otherCodes otherCosts otherChildren)
 
 end Cslib.InstructionSelection
