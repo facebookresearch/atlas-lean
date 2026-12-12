@@ -20,7 +20,7 @@ The number of tiles is fixed at six and their shapes are the input, and the tile
 
 ## Remarks
 
-The source's claims beyond the statement above. "As a consequence of Theorem 4, translational tiling of $\mathbb{Z}^n$ ($n \ge 4$) with a set of $6$ tiles is undecidable." (arXiv:2408.02196v1, Remark 2; its tiles are arbitrary finite subsets of $\mathbb{Z}^n$, not polycubes).
+The source's claims beyond the statement above. "As a consequence of Theorem 4, translational tiling of $\mathbb{Z}^n$ ($n \ge 4$) with a set of $6$ tiles is undecidable." (arXiv:2408.02196v1, Remark 2; its tiles are arbitrary finite subsets of $\mathbb{Z}^n$, not polycubes). The quotation is from that preprint, and whether the published version keeps this remark was not checked.
 
 ## Expansion
 
