@@ -3,7 +3,9 @@
 [TOPP 60](https://topp.openproblem.net/p60) asks whether moving one vertex at a time along its line through the vertex centroid can make a polygon regular.
 
 - [Can vertex-centroid moves make a polygon regular?](vertex-centroid-polygon-regularization.md)
-- [Can area-centroid moves make a simple polygon regular?](area-centroid-polygon-regularization.md)
+- [The area centroid of a simple polygon](area-centroid-of-a-simple-polygon.md)
+- [Area-centroid moves of a simple polygon](area-centroid-moves-of-a-simple-polygon.md)
+- [Can area-centroid moves make a simple polygon regular?](making-a-simple-polygon-regular-by-area-centroid-moves.md)
 
 ## The move rule
 
