@@ -33263,6 +33263,7 @@
   "WantedExt/Economics/BasicEconomyWanted": {"to": "Economics/general-equilibrium", "title": "Structure of equilibrium and comparative statics"},
   "WantedExt/Economics/BayesianPersuasionWithSignalsWanted": {"to": "Economics/information-economics-and-contracts", "title": "Bayesian persuasion"},
   "WantedExt/Economics/BilinearFlowSurplusWanted": {"to": "Economics/labor-and-distribution", "title": "Single-index representation of multidimensional types"},
+  "WantedExt/Economics/BonanzasWanted": {"to": "Economics/environmental-and-resource-economics", "title": "Averting multiple catastrophes"},
   "WantedExt/Economics/CapitalResourceDirectedTechnicalChangeWanted": {"to": "Economics/environmental-and-resource-economics", "title": "Growth and natural resources", "folder": "growth-and-resources"},
   "WantedExt/Economics/CobbDouglasDemandUniqueWanted": {"to": "Economics/general-equilibrium", "title": "Production networks"},
   "WantedExt/Economics/ComonotonicImprovementWanted": {"to": "Economics/actuarial-mathematics", "title": "Reinsurance and risk sharing"},

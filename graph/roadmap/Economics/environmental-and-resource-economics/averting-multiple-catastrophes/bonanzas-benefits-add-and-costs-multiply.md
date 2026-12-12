@@ -79,11 +79,13 @@ which gives the formula. Since $(1 - \eta)D < 0$, welfare is largest exactly whe
 
 These are the bonanza counterparts of [the additivity of utility-based benefits](benefits-of-averting-catastrophes-add.md) and of [which catastrophes to avert](which-catastrophes-to-avert.md). The CGF is evaluated at $1 - \eta < 0$ on nonnegative gains, so it is always finite, and no integrability condition on the gains is needed.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Poisson process](../../../Probability/point-processes/poisson-processes/is-poisson-process.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Tonelli's theorem for iterated integrals](../../../MeasureTheory/integration/iterated-integrals/lintegral-lintegral-swap.md)
 - [Joint distribution of independent random variables](../../../Probability/foundations/independent-events-and-random-variables/joint-distribution-of-independent-variables/map-fun-eq-pi-map.md)
