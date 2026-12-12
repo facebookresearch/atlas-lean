@@ -99,9 +99,23 @@ def escapeProb (ρ : ℝ≥0) : I :=
 
 @[simp] theorem coe_escapeProb (ρ : ℝ≥0) : (escapeProb ρ : ℝ) = Real.exp (-(ρ : ℝ)) := rfl
 
--- The law of the next `g` generation sizes of a Reed–Frost chain with pairwise escape
--- probability `q`, from `m` infectives and `s` susceptibles: the next generation size `j` has
--- law `Bin(s, 1 - q ^ m)`, and the chain goes on from `j` infectives and `s - j` susceptibles.
+/-- **Reed–Frost chain-binomial epidemic.** The law of the next `g` generation sizes from
+`m` infectives and `s` susceptibles, with pairwise escape probability `q ∈ [0, 1]`. Time advances
+in discrete generations, each representing one serial interval; an infective is infectious for one
+generation, and each infective makes adequate contact with each susceptible independently with probability `1 - q`. Thus a susceptible
+escapes a generation of `m` infectives with probability `q ^ m`, and the next generation size has
+law `Bin(s, 1 - q ^ m)`. After a next generation of size `j`, the state becomes `j` infectives and
+`s - j` susceptibles. Consequently `generationsLaw q g m s` is the law of the list
+`[I₁, …, I_g]`; once a generation is empty, every later one is empty.
+
+The Atlas page states `p = 1 - q ∈ (0, 1)`; this definition also includes the endpoint escape
+probabilities. The formulation used here was read in C. I. Siettos and L. Russo, *Mathematical
+modeling of infectious disease dynamics*, Virulence 4 (2013), 295–306, Introduction,
+<https://doi.org/10.4161/viru.24041>, which identifies the Reed–Frost chain-binomial model as a
+discrete-time Markov chain, and in C. Fraser, *Estimating individual and household reproduction
+numbers in an emerging epidemic*, PLoS ONE 2 (2007), e758, Methods, Eqs. (24)–(25). The original
+model is credited to H. Abbey, *An examination of the Reed–Frost theory of epidemics*, Human
+Biology 24 (1952), 201–233. -/
 def generationsLaw (q : I) : ℕ → ℕ → ℕ → PMF (List ℕ)
   | 0, _, _ => PMF.pure []
   | g + 1, m, s => (binomial s (σ (q ^ m))).toPMF.bind fun j =>
@@ -149,8 +163,16 @@ theorem generationsLaw_succ_cons (q : I) (g m s j : ℕ) (l : List ℕ) :
   · intro b hb
     simp [Ne.symm hb]
 
-/- The probability of `g` successive generations `m (i₀ + 1), …, m (i₀ + g)` from `m i₀`
-infectives and `s i₀` susceptibles is the product of the binomial probabilities. -/
+/-- **Probability of a finite Reed–Frost chain.** The probability of the next `g` generation
+sizes `m (i₀ + 1), …, m (i₀ + g)`, starting from `m i₀` infectives and `s i₀`
+susceptibles, is the product of the successive binomial masses, provided
+`s (i + 1) = s i - m (i + 1)`. No extra bound `m (i + 1) ≤ s i` is needed: if it fails, the
+corresponding binomial mass and both sides are zero.
+
+Source: the Reed–Frost chain of H. Abbey, *An examination of the Reed–Frost theory of epidemics*,
+Human Biology 24 (1952), 201–233; the successive-binomial formulation was read in C. Fraser,
+*Estimating individual and household reproduction numbers in an emerging epidemic*, PLoS ONE 2
+(2007), e758, Methods, Eqs. (24)–(25). -/
 theorem generationsLaw_ofFn (q : I) (m s : ℕ → ℕ) (g i₀ : ℕ)
     (hs : ∀ i, i₀ ≤ i → i < i₀ + g → s (i + 1) = s i - m (i + 1)) :
     (generationsLaw q g (m i₀) (s i₀) (List.ofFn fun j : Fin g => m (i₀ + 1 + j))).toReal =
