@@ -1,16 +1,28 @@
 # HQC public-key encryption
 
-Let $\mathcal{R} = \mathbb{F}_2[X]/(X^n - 1)$ with $n$ prime, identified with $\mathbb{F}_2^n$, so multiplication by $h$ is the circulant matrix of $h$. Fix a public code $\mathcal{C}$ of length $n_1 n_2 \le n$ (a concatenated Reed–Muller/Reed–Solomon code) with generator $\mathbf{G}$ and an efficient decoder, and weights $w, w_r, w_e$. HQC-PKE: key generation samples $h \in \mathcal{R}$ uniform and $x, y \in \mathcal{R}$ of Hamming weight $w$, and publishes $(h, s = x + h y)$; the secret key is $y$. To encrypt $m$, sample $r_1, r_2$ of weight $w_r$ and $e$ of weight $w_e$ and output
+The HQC public-key encryption scheme works in the ring $\mathbb{F}_2[X]/(X^n - 1)$ for a prime $n$. Its public key is $(h, x + hy)$ for uniform $h$ and fixed-weight $x,y$. Encryption draws fixed-weight randomizers and an error vector, as specified below.
 
-$$
-u = r_1 + h r_2, \qquad v = \mathrm{trunc}\bigl(m\mathbf{G} + s r_2 + e\bigr).
-$$
+Let $n$ be a prime, and identify $\mathcal{R} = \mathbb{F}_2[X]/(X^n - 1)$ with $\mathbb{F}_2^n$ by an additive bijection under which multiplication by $h$ becomes multiplication by the circulant matrix of $h$ (a [cyclic model](cyclic-model.md)). Let $w, w_r, w_e \le n$ be weights for which $\mathbb{F}_2^n$ has vectors of those Hamming weights. Let $\mathcal{C}$ be a [public code](public-code.md): the concatenation of an outer Reed–Solomon code of length $n_1$ over a finite field with an inner, possibly repeated, Reed–Muller code of length $n_2$, where $n_1 n_2 \le n$, given by a generator matrix $\mathbf{G}$ with $k$ rows and a decoder. For $v \in \mathbb{F}_2^n$ let $\mathrm{trunc}(v) \in \mathbb{F}_2^{n_1 n_2}$ be its first $n_1 n_2$ coordinates, and let $\mathrm{parity}(v) \in \mathbb{F}_2$ be the sum of its coordinates. A word of length $n_1 n_2$ is padded with zeros to length $n$ wherever it is added to a vector of $\mathbb{F}_2^n$.
 
-Decryption decodes $v - \mathrm{trunc}(u y) = m\mathbf{G} + \mathrm{trunc}(x r_2 - r_1 y + e)$ with the decoder of $\mathcal{C}$. Security rests on the hardness of decoding random quasi-cyclic codes: distinguishing $(h, x + hy)$ (two blocks) and the three-block syndrome $(h, s, r_1 + hr_2, s r_2 + e)$ from uniform vectors of the same parities (the parity of each syndrome block is determined by $h$, $s$ and the weights).
+An *HQC-PKE specification* for these data is a [public-key encryption scheme](../../../security-games/generic-security-games/pkescheme.md) with messages $m \in \mathbb{F}_2^k$, public keys $(h, s) \in \mathcal{R}^2$, secret keys $y \in \mathcal{R}$ and ciphertexts $(u, v) \in \mathcal{R} \times \mathbb{F}_2^{n_1 n_2}$, such that:
 
-## Depends on
+1. key generation draws $h$ uniformly from $\mathcal{R}$ and $x$ and $y$ uniformly among the vectors of weight $w$, all independently, and outputs the public key $(h, s)$ with $s = x + hy$ and the secret key $y$;
+2. encryption of $m$ under $(h, s)$ draws $r_1, r_2$ uniformly among the vectors of weight $w_r$ and $e$ uniformly among the vectors of weight $w_e$, all independently, and outputs
 
-- [Reed-Solomon code](../../../../../InformationTheory/error-correcting-codes/reed-solomon-codes/code.md)
+    $$
+    u = r_1 + h r_2, \qquad v = \mathrm{trunc}\bigl(m\mathbf{G} + s r_2 + e\bigr);
+    $$
+
+3. decryption of $(u, v)$ with $y$ applies the decoder of $\mathcal{C}$ to $v - \mathrm{trunc}(u y)$;
+
+together with proofs of the following identities:
+
+4. for all $h, x, y, r_1, r_2, e \in \mathcal{R}$ and all $m$, with $s = x + hy$ and $(u, v)$ as in item 2, $v - \mathrm{trunc}(u y) = m\mathbf{G} + \mathrm{trunc}(x r_2 - r_1 y + e)$;
+5. if moreover $x, y$ have weight $w$, $r_1, r_2$ weight $w_r$ and $e$ weight $w_e$, then $\mathrm{parity}(s) = w\,(1 + \mathrm{parity}(h))$, $\mathrm{parity}(r_1 + h r_2) = w_r\,(1 + \mathrm{parity}(h))$ and $\mathrm{parity}(s r_2 + e) = \mathrm{parity}(s)\, w_r + w_e$ in $\mathbb{F}_2$.
+
+## Remarks
+
+For the security experiments in the formal model, see [families of HQC-PKE specifications](family.md).
 
 ## Sources
 
