@@ -1,0 +1,11 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/Algebra/Homology/SequentialHomotopyLimitCoefficients.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "47e053d46c215d22dd2da6b661c70b72d154c7c7944571e429c328bc0ded6042",
+      "rationale": "Authored native chain-complex mathematics. Actual additive coefficient cone and shift maps; comparison isomorphisms earned only from preservation of the particular infinite tower product. Existing sequential engine definitions are reused; no copied upstream-file claim is made."
+    }
+  ]
+}
