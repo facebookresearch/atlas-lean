@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Domains.Biology.StatisticalGenetics.StratifiedLDScore
 public import MathlibExt.Probability.Statistics.MultipleTesting.WeightedBonferroni
 
 /-!
@@ -118,7 +117,9 @@ bins have equal size `m / B`.
 
 Source: G. Kichaev, G. Bhatia, P.-R. Loh et al., "Leveraging polygenic functional enrichment to
 improve GWAS power", *American Journal of Human Genetics* 104 (2019), 65–75, Material and
-Methods, step 2 ("stratify SNPs into 100 equally sized bins" by the predicted statistic). -/
+Methods, step 2 ("stratify SNPs into 100 equally sized bins" by the predicted statistic). The
+equality of the bin sizes is the page's idealization of the paper's evenly sized bins, which
+in practice differ by at most one marker; it forces `B` to divide `m`. -/
 def IsPredictionBinning (pred : Fin m → ℝ) (bin : Fin m → Fin B) : Prop :=
   (∀ j k, pred j < pred k → bin j ≤ bin k) ∧
     ∀ b : Fin B, (Finset.univ.filter fun j => bin j = b).card * B = m

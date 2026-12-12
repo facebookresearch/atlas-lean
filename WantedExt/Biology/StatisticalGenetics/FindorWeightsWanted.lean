@@ -10,13 +10,15 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.StatisticalGenetics.FindorWeights
+public import Domains.Biology.StatisticalGenetics.StratifiedLDScore
 
 /-!
 # The FINDOR weights and the rule they feed
 
 The FINDOR procedure of Kichaev, Bhatia, Loh et al. is defined in
 `Domains.Biology.StatisticalGenetics.FindorWeights`. This module states what its construction
-delivers: the bin weights have mean one over the bins, the predicted statistic of a marker is
+delivers: the bin weights have mean one over the bins (an empty sum of odds ratios being
+excluded, which already rules out the case of no bins), the predicted statistic of a marker is
 what stratified LD-score regression gives, a marker is declared significant exactly when its
 reweighted p-value falls below the genome-wide threshold (with a marker of weight zero never
 declared significant), and markers in a bin of larger odds ratio carry the larger weight.
@@ -53,8 +55,7 @@ rule asks of its weights.
 Source: G. Kichaev, G. Bhatia, P.-R. Loh et al., "Leveraging polygenic functional enrichment to
 improve GWAS power", *American Journal of Human Genetics* 104 (2019), 65–75, Material and
 Methods, Equation 3 ("such that the mean weight is 1"). -/
-theorem_wanted sum_binWeight (π₀ π₁ : Fin B → ℝ) (hB : B ≠ 0)
-    (hsum : ∑ b, oddsRatio π₀ π₁ b ≠ 0) :
+theorem_wanted sum_binWeight (π₀ π₁ : Fin B → ℝ) (hsum : ∑ b, oddsRatio π₀ π₁ b ≠ 0) :
     (B : ℝ)⁻¹ * ∑ b, binWeight π₀ π₁ b = 1
 
 /-- **The marker weights have mean one** (Kichaev, Bhatia, Loh et al., Equation 3 with the
@@ -66,17 +67,18 @@ Source: G. Kichaev, G. Bhatia, P.-R. Loh et al., "Leveraging polygenic functiona
 improve GWAS power", *American Journal of Human Genetics* 104 (2019), 65–75, Material and
 Methods, steps 2 and 3 (equally sized bins and mean-one weights). -/
 theorem_wanted sum_markerWeight (π₀ π₁ : Fin B → ℝ) (pred : Fin m → ℝ) (bin : Fin m → Fin B)
-    (hbin : IsPredictionBinning pred bin) (hm : m ≠ 0) (hB : B ≠ 0)
-    (hsum : ∑ b, oddsRatio π₀ π₁ b ≠ 0) :
+    (hbin : IsPredictionBinning pred bin) (hsum : ∑ b, oddsRatio π₀ π₁ b ≠ 0) :
     ∑ j, markerWeight π₀ π₁ bin j = m
 
 /-- **The predicted statistic is the regression's expectation** (Kichaev, Bhatia, Loh et al.,
 Equations 1 and 2). For a stratified LD-score model whose per-marker variances are linear in
 the annotations with coefficients $\tau$, a standardized genotype matrix and a common sample
 size $N \ne 0$, the expected association statistic of a marker is
-$N\sum_C \tau_C \ell(j, C) + \sigma_e^2$; so the predicted statistic of the procedure, built
-with the fitted $\hat\tau$, the confounding term $\hat\alpha = (\sigma_e^2 - 1)/N$ and the null
-expectation $1$, is exactly that expectation.
+$N\sum_C \tau_C \ell(j, C) + \sigma_e^2$; so the predicted statistic, evaluated at the model's
+own coefficients $\tau$ and at the confounding term $\alpha = (\sigma_e^2 - 1)/N$, is exactly
+that expectation. The statement says nothing about the coefficients the procedure fits: with
+$\hat\tau$ and $\hat\alpha$ in their place the prediction equals the expectation when the fit
+is exact.
 
 Source: G. Kichaev, G. Bhatia, P.-R. Loh et al., "Leveraging polygenic functional enrichment to
 improve GWAS power", *American Journal of Human Genetics* 104 (2019), 65–75, Material and
@@ -117,8 +119,7 @@ Source: G. Kichaev, G. Bhatia, P.-R. Loh et al., "Leveraging polygenic functiona
 improve GWAS power", *American Journal of Human Genetics* 104 (2019), 65–75, Material and
 Methods, Equation 3, with the unweighted comparison the paper makes throughout. -/
 theorem_wanted rejections_of_constant (α : ℝ) (π₀ π₁ : Fin B → ℝ) (bin : Fin m → Fin B)
-    (p : Fin m → ℝ) (hB : B ≠ 0) (c : ℝ) (hc : c ≠ 0)
-    (hconst : ∀ b, oddsRatio π₀ π₁ b = c) :
+    (p : Fin m → ℝ) (c : ℝ) (hc : c ≠ 0) (hconst : ∀ b, oddsRatio π₀ π₁ b = c) :
     rejections α π₀ π₁ bin p = bonferroniRejections α p
 
 /-- **Bins of larger odds ratio carry larger weights** (Kichaev, Bhatia, Loh et al., step 3).
@@ -129,7 +130,7 @@ lenient threshold.
 Source: G. Kichaev, G. Bhatia, P.-R. Loh et al., "Leveraging polygenic functional enrichment to
 improve GWAS power", *American Journal of Human Genetics* 104 (2019), 65–75, Material and
 Methods, Equation 3 and the discussion of why enriched bins gain power. -/
-theorem_wanted binWeight_le_binWeight (π₀ π₁ : Fin B → ℝ) (hB : B ≠ 0)
+theorem_wanted binWeight_le_binWeight (π₀ π₁ : Fin B → ℝ)
     (hsum : 0 < ∑ b, oddsRatio π₀ π₁ b) (b b' : Fin B)
     (h : oddsRatio π₀ π₁ b ≤ oddsRatio π₀ π₁ b') :
     binWeight π₀ π₁ b ≤ binWeight π₀ π₁ b'
