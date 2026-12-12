@@ -34,5 +34,7 @@
 - [Continuous semimartingales, Burkholder–Davis–Gundy inequalities, and Girsanov theory](continuous-semimartingales-bdg-and-girsanov/README.md)
 - [Feynman–Kac representation, Stroock–Varadhan martingale problems, and SDE duality](feynman-kac-and-stroock-varadhan/README.md)
 - [Malliavin calculus and the rough-path SDE bridge](malliavin-calculus-and-rough-sdes/README.md)
+- [Singular drifts, support theorems, flows, and heat-kernel asymptotics](singular-drift-support-and-flows/README.md)
+- [Wiener-space densities, chaos limits, and fractional rough paths](wiener-space-densities-and-rough-limits/README.md)
 - [Diagonal concentration of a path-law product forces a common Dirac mass](diagonal-concentration-of-path-law-product.md)
 - [Bound on the Itô correction for the Yamada–Watanabe smoothed difference](yamada-watanabe-ito-correction-bound.md)
