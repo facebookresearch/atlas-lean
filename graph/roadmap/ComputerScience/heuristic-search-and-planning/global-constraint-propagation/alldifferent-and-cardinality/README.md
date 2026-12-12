@@ -8,6 +8,7 @@ Propagation of ALLDIFFERENT by bipartite matchings and of global cardinality con
 - [Hall-interval decompositions of ALLDIFFERENT](hall-interval-decompositions-of-alldifferent.md)
 - [ALLDIFFERENT has no polynomial-size CNF decomposition](alldifferent-has-no-polynomial-cnf-decomposition.md)
 - [Global cardinality constraint and its value network](global-cardinality-constraint.md)
-- [Generalized arc consistency of the global cardinality constraint by flows](gcc-gac-via-flows.md)
+- [Generalized arc consistency of the global cardinality constraint by flows](gac-of-the-global-cardinality-constraint-from-a-feasible-flow.md)
+- [A feasible and maximum flow of the global cardinality value network by augmenting paths](feasible-and-maximum-flow-of-the-global-cardinality-value-network.md)
 - [Generalized arc consistency of the extended global cardinality constraint is NP-hard](extended-gcc-gac-np-hard.md)
 - [Generalized arc consistency of NVALUE is NP-hard](nvalue-gac-np-hard.md)
