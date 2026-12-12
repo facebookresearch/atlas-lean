@@ -1,34 +1,26 @@
 # Univariate median-of-means estimator
 
-The univariate median-of-means estimator partitions $n$ real samples into $k$ disjoint blocks of size $m = \lfloor n/k \rfloor$, computes the empirical mean on each block, and outputs the sample median of the $k$ block means without needing knowledge of the variance.
+Set $m=\lfloor n/k\rfloor$. Split the first $km$ of the $n$ observations into $k$ consecutive blocks of size $m$, discard the remaining $n-km$, and take the upper sample median of the block means.
 
-Let $n \ge 1$ and $1 \le k \le n$ be integers, and set $m = \lfloor n / k \rfloor \ge 1$. Partition the first $k m$ indices $\{1, \dots, k m\}$ into $k$ pairwise disjoint blocks $B_1, \dots, B_k$ of cardinality $|B_j| = m$, explicitly $B_j = \{(j - 1) m + 1, \dots, j m\}$ for $1 \le j \le k$.
+Let $n \ge 1$ and $1 \le k \le n$ be integers, and set $m = \lfloor n / k \rfloor \ge 1$. Partition the first $k m$ indices $\{0, \dots, k m - 1\}$ into $k$ pairwise disjoint blocks $B_0, \dots, B_{k-1}$ of cardinality $|B_j| = m$, explicitly $B_j = \{j m + t : 0 \le t < m\}$ for $0 \le j < k$.
 
-Given real observations $X_1, \dots, X_n$, the **$j$-th block mean** is
+Given real observations $X_0, \dots, X_{n-1}$, the **$j$-th block mean** is
 
 $$
-\bar{X}_j = \frac{1}{m} \sum_{i \in B_j} X_i \qquad (1 \le j \le k),
+\bar{X}_j = \frac{1}{m} \sum_{i \in B_j} X_i \qquad (0 \le j < k),
 $$
 
 and the **univariate median-of-means estimator** is the sample median of the block means:
 
 $$
-\hat{\mu}_{\mathrm{MoM}}(X_1, \dots, X_n; k) = \operatorname{med}(\bar{X}_1, \dots, \bar{X}_k),
+\hat{\mu}_{\mathrm{MoM}}(X_0, \dots, X_{n-1}; k) = \operatorname{med}(\bar{X}_0, \dots, \bar{X}_{k-1}),
 $$
 
-where $\operatorname{med}(y_1, \dots, y_k) = \inf\{y_j : k < 2 \cdot \#\{i : y_i \le y_j\}\}$. The page assumes that the leftover $n - k m$ samples are discarded; the survey (Section 2.1) instead partitions all $n$ indices into blocks of size at least $\lfloor n/k \rfloor$.
+where $\operatorname{med}(y_0, \dots, y_{k-1}) = \inf\{y_j : k < 2 \cdot \#\{i : y_i \le y_j\}\}$.
 
-## Expansion
+## Remarks
 
-Statement prerequisites:
-
-- [Sample median](../../../../Probability/concentration-inequalities/median-of-means-amplification/sample-median.md)
-- [Unbiasedness of the sample mean of identically distributed observations](../../../../Probability/distributions/continuous/continuous-distributions-sampling-identities-and/integral-sample-mean.md)
-
-Proof prerequisites:
-
-- [Sample median](../../../../Probability/concentration-inequalities/median-of-means-amplification/sample-median.md)
-- [The median lies in an interval holding a strict majority](../../../../Probability/concentration-inequalities/median-of-means-amplification/sample-median-mem-icc.md)
+The source's claims beyond the statement above. Lugosi and Mendelson (Section 2.1, immediately before Theorem 2) partition all of $[n]$ into $k$ blocks, "each of size $|B_i|\ge\lfloor n/k\rfloor\ge 2$", where the statement above discards the remaining $n-km$ observations. Their median is an observed value with at least half of the values on either side: "If several indices $i$ fit the above description, we take the smallest one." The statement above takes the upper median instead.
 
 ## Sources
 
