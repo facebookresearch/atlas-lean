@@ -1,43 +1,24 @@
-# Finite-state channels and their capacity
+# Capacity of a finite-state channel
 
-A finite-state channel is a discrete channel with memory: a hidden state, taking finitely many values, determines together with the current input both the distribution of the output and the next state. Its capacity is the supremum of the rates at which messages can be sent with vanishing error.
-
-**Definition.** Fix finite input, output and state alphabets $\mathcal{X}$, $\mathcal{Y}$, $\mathcal{S}$. A *finite-state channel* (FSC, also finite-state machine channel) is given by conditional probabilities $p(y, s \mid x, s')$, the probability of output $y$ and next state $s$ when the input is $x$ and the current state is $s'$, together with an initial state $s_0 \in \mathcal{S}$. It is in *product form* if
+A *finite-state channel* with input, output and state alphabets $\mathcal{X}$, $\mathcal{Y}$, $\mathcal{S}$ is given by an initial state $s_0 \in \mathcal{S}$ and, for each input $x$ and current state $s'$, a probability law $p(y, s \mid x, s')$ of the output $y$ and the next state $s$; the definition below needs no finiteness of the alphabets. Over $n$ uses from a state $s'$ the channel acts by the joint law of the output word and the final state, the point mass at the empty word and $s'$ for $n = 0$ and
 
 $$
-p(y, s \mid x, s') = p(y \mid x, s')\, q(s \mid x, s').
+p^n(y^n, s_n \mid x^n, s') = \sum_{s_{n-1}} p(y_n, s_n \mid x_n, s_{n-1})\, p^{n-1}(y^{n-1}, s_{n-1} \mid x^{n-1}, s'), \qquad p^n(y^n \mid x^n, s') = \sum_{s_n} p^n(y^n, s_n \mid x^n, s').
 $$
 
-Over $n$ uses the channel acts by
+A code of block length $n$ with $M \ge 1$ messages consists of an encoder sending a message and the initial state to a codeword in $\mathcal{X}^n$ and a decoder sending an output word and the initial state to a message; its average error probability from $s_0$ is the mean over the $M$ messages $m$ of the probability, under $p^n(\cdot \mid \text{codeword of } m, s_0)$, that the decoder does not return $m$, and its rate is $\frac{1}{n} \log_2 M$ ($0$ for $n = 0$). A rate $R > 0$ is *achievable* if for every $\tau > 0$ there is a code of every block length $n$ such that, for all sufficiently large $n$, $n > 0$ and the rate exceeds $R - \tau$, and the average error probability from $s_0$ tends to $0$ as $n \to \infty$. The *capacity* $C$ of the channel is the supremum, in $[0, \infty]$ and in bits per channel use, of the achievable rates, and $0$ if there is none.
 
-$$
-p^n(y^n, s_n \mid x^n, s_0) = \sum_{s_{n-1} \in \mathcal{S}} p(y_n, s_n \mid x_n, s_{n-1})\, p^{n-1}(y^{n-1}, s_{n-1} \mid x^{n-1}, s_0), \qquad p^n(y^n \mid x^n, s_0) = \sum_{s_n} p^n(y^n, s_n \mid x^n, s_0).
-$$
+## Remarks
 
-An $(n, M)$-*code* consists of an encoder sending a message $m \in \{1, \dots, M\}$ (and the initial state) to a codeword in $\mathcal{X}^n$ and a decoder sending an output word (and the initial state) to a message; its average error probability is computed with $p^n(\cdot \mid \cdot, s_0)$. A rate $R > 0$ is *achievable* if for every $\tau > 0$ there are $(n, M)$-codes for all large $n$ with $\frac{1}{n} \log_2 M > R - \tau$ and average error probability tending to $0$. The *capacity* $C$ of the channel is the supremum of the achievable rates; it depends on $p$, $q$ and $s_0$. Logarithms are to base $2$, so rates and capacity are in bits per channel use.
+The module defines the other notions of the source's setting, which have no pages yet:
 
-For a random input $X^n$ on $\mathcal{X}^n$, let $Y^n$ be the output of $n$ uses of the channel from $s_0$, let $I(X^n; Y^n)$ be their mutual information in bits, let $C_n = \sup_{X^n} \frac{1}{n} I(X^n; Y^n)$, the supremum over all distributions of $X^n$, and let $i(x^n; y^n) = \log_2 \frac{p^n(y^n \mid x^n, s_0)}{p(y^n)}$ be the information density, where $p(y^n)$ is the output distribution. The channel is *information stable* if for every $\gamma > 0$ there is one input process $(X_i)_{i \ge 1}$ such that, with $X^n = (X_1, \ldots, X_n)$,
+- `InformationTheory.FiniteStateChannel.IsProductForm`: the channel is in *product form* if $p(y, s \mid x, s') = p(y \mid x, s')\, q(s \mid x, s')$, the product of its output and next-state marginals.
+- `InformationTheory.FiniteStateChannel.normalizedBlockCapacityFrom`: $C_n = \sup_{X^n} \frac{1}{n} I(X^n; Y^n)$ in $[0, \infty]$, in bits, over all laws of the input word, with $Y^n$ the output of $n$ uses from the given state.
+- `InformationTheory.FiniteStateChannel.informationDensityFrom`: the information density $i(x^n; y^n) = \log_2 \frac{p^n(y^n \mid x^n, s_0)}{p(y^n)}$, with $p(y^n)$ the output law.
+- `InformationTheory.FiniteStateChannel.InformationStable`: the channel is *information stable* if $C_n$ is positive and finite for all sufficiently large $n$ and for every $\gamma > 0$ there is one input process, given by consistent laws of its prefixes, with $\Pr\bigl[\bigl|\frac{i(X^n; Y^n)}{n C_n} - 1\bigr| > \gamma\bigr] \to 0$.
+- `InformationTheory.FiniteStateChannel.Indecomposable`: the channel is *indecomposable* if for every $\varepsilon > 0$, for all sufficiently large $n$, the final-state probabilities from any two initial states differ by at most $\varepsilon$, for every input word and final state.
 
-$$
-\lim_{n \to \infty} \Pr\Bigl[\Bigl|\frac{i(X^n; Y^n)}{n C_n} - 1\Bigr| > \gamma\Bigr] = 0 .
-$$
-
-The ratio is defined only when $C_n > 0$, and the source states no convention for $C_n = 0$; this criterion is stated here for channels with $C_n > 0$ for all sufficiently large $n$, the limit being taken over those $n$.
-
-The capacity is given in general by the Verdú–Han formula, the supremum over input processes of the inf-information rate. For information stable channels it is the limit $C = \lim_{n \to \infty} C_n$ of the normalized mutual information, and for *indecomposable* channels, in which the effect of the initial state vanishes, it equals the common limit of $\frac{1}{n} \max_{X^n} \min_{s_0} I(X^n; Y^n \mid s_0)$ and $\frac{1}{n} \max_{X^n} \max_{s_0} I(X^n; Y^n \mid s_0)$ (Gallager).
-
-## Depends on
-
-- [Mutual information of a finite joint law](../../entropy-and-mutual-information/conditional-mutual-information/finite-mutual-information.md)
-- [Conditional mutual information of a finite joint law](../../entropy-and-mutual-information/conditional-mutual-information/finite-conditional-mutual-information.md)
-
-## Proof depends on
-
-None.
-
-## Expansion
-
-This page states definitions.
+The sources' claims about the capacity beyond the definition above: Elkouss and Pérez-García write that "In full generality one may need to resort to the capacity formula of Verdu and Han [3] in order to compute the capacity of a FSMC. However, if the channel is information stable then the capacity is given by the mutual information rate [2]", $C(W) = \limsup_{n \to \infty} \sup_{X^n} \frac{1}{n} I(X^n; Y^n)$ (Supplementary Note 2, eq. (24)); and Boche, Schaefer and Poor write, of the lower and upper capacities $\lim_n \frac{1}{n} \max_{X^n} \min_{s_0} I(X^n; Y^n \mid s_0)$ and $\lim_n \frac{1}{n} \max_{X^n} \max_{s_0} I(X^n; Y^n \mid s_0)$: "If the FSC is indecomposable, lower and upper capacities coincide and are equal to the capacity" (Section 3.3, after eq. (10)).
 
 ## Sources
 
