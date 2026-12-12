@@ -590,4 +590,52 @@ def E₀ : Ensemble gcP 2 sA ℚ where
 
 example : E₀.prob (fun _ => True) = 0 := by decide +kernel
 
+/-! ### The lightweight score and optimization target -/
+
+/-- A concrete lightweight score: pair spans, score `2` per matched position, and gap score `-1`. -/
+def lightweightScore : ScoreModel ℤ where
+  pairA a := (a.2 : ℤ) - a.1
+  pairB b := (b.2 : ℤ) - b.1
+  baseSimilarity _ _ := 2
+  gap := -1
+
+example : indelCount sA.length sB.length Al₁ = 3 := by decide +kernel
+
+example : tripleScore lightweightScore sA.length sB.length P₂ T₂ Al₁ = 25 := by
+  decide +kernel
+
+example : tripleScore lightweightScore 0 0 ∅ ∅ ∅ = 0 := by decide +kernel
+
+/-- The all-zero score, used to check all four recurrence families at once. -/
+def zeroScore : ScoreModel ℤ where
+  pairA _ := 0
+  pairB _ := 0
+  baseSimilarity _ _ := 0
+  gap := 0
+
+/-- Four all-zero recurrence tables. -/
+def zeroTables : RecurrenceTables ℤ where
+  d _ _ := 0
+  m _ _ _ _ := 0
+  insertA _ _ _ := 0
+  insertB _ _ _ := 0
+
+example : SatisfiesRecurrence EA EB 0 zeroScore zeroTables := by
+  simp [SatisfiesRecurrence, zeroScore, zeroTables, IsGreatest, upperBounds]
+  aesop
+
+/-- The concrete structure-alignment result. -/
+def result₁ : Result where
+  structureA := P₂
+  structureB := T₂
+  alignment := Al₁
+
+/-- The concrete result packaged with the recurrence tables. -/
+def computation₁ : Computation ℤ where
+  tables := zeroTables
+  result := result₁
+
+example : computation₁.tables.d (0, 6) (0, 5) = 0 := rfl
+example : computation₁.result.alignment = Al₁ := rfl
+
 end Cslib.Bioinformatics.RNA.SparseSankoff

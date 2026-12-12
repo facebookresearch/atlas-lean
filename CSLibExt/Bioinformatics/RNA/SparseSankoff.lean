@@ -48,6 +48,10 @@ closing pair `c : Option (ℕ × ℕ)`.
 
 ## Main results
 
+* `ScoreModel`, `tripleScore`, `IsBestSparse`: the lightweight score of Equation (1) and the target
+  of maximizing it over all sparse structure-alignment triples.
+* `SatisfiesRecurrence`: the complete `D`, `M`, `I_A`, and `I_B` max recurrences of Figure 2,
+  separated from their deferred construction and optimality proof.
 * `card_represented_mul_le_one` (proof of Theorem 1): for each position `i`, the number of
   candidate pairs for which `i` is represented, times `min θ₂ θ₃`, is at most `1`, because the
   events "`i` is unpaired in the loop closed by `c`" and "`i` ends a pair lying in the loop closed
@@ -73,11 +77,12 @@ closing pair `c : Option (ℕ × ℕ)`.
 
 ## Scope
 
-Formalized: the model (Definitions 1–3 and the ensemble probabilities), the counting argument of
-Theorem 1, and Lemma 1 for the sparsified matrix recursion. Not formalized: that the full
-PARSE/SPARSE recursion (the matrices `D`, `M`, `I_A`, `I_B` of Section 3.2) computes the best
-score over sparse triples, the scores themselves, affine gap costs, the relaxed variant of
-Section 3.3.4, the computation of the ensemble probabilities, and multiple alignment.
+Formalized: the model (Definitions 1–3 and the ensemble probabilities), the lightweight score of
+Equation (1), the four PARSE recurrence equations, the counting argument of Theorem 1, and Lemma 1
+for the sparsified matrix recursion. Deferred in `WantedExt`: constructing the complete tables,
+proving that their recovered result has maximum score over all sparse triples, and connecting
+their actual entry/case counts to the proved quadratic bounds. Not formalized: affine gap costs, the
+variant of Section 3.3.4, the computation of the ensemble probabilities, and multiple alignment.
 `caseCount` counts recursion cases at stored entries, one unit each, as the source's analysis
 does; reading an unrepresented entry through Lemma 1 is not costed. The predecessor of a position
 with no represented position before it is the loop boundary (offset `0`).
@@ -1321,5 +1326,160 @@ theorem caseCount_mul_le (h₁ : θ₁ ∈ Set.Icc (0 : 𝕜) 1) (h₂ : θ₂ �
   linarith
 
 end Complexity
+
+
+/-! ### The lightweight score and optimization target -/
+
+/-- **Lightweight SPARSE score.** The scoring data of Equation (1): an energy-like weight for every
+base pair of each sequence, a similarity score for every aligned pair of positions, and one score
+for each inserted or deleted position.
+
+Source: S. Will, C. Otto, M. Miladi, M. Möhl and R. Backofen, "SPARSE: quadratic time simultaneous
+alignment and folding of RNAs without sequence-based heuristics", Bioinformatics 31(15) (2015),
+doi:10.1093/bioinformatics/btv185, Section 2.1.1, Equation (1). -/
+structure ScoreModel (R : Type*) where
+  /-- Energy-like score `Ψᴬ` of a base pair in the first sequence. -/
+  pairA : ℕ × ℕ → R
+  /-- Energy-like score `Ψᴮ` of a base pair in the second sequence. -/
+  pairB : ℕ × ℕ → R
+  /-- Similarity score `σ` of two aligned positions. -/
+  baseSimilarity : ℕ → ℕ → R
+  /-- Gap score `γ`, used once for every inserted or deleted position. -/
+  gap : R
+
+/-- **Number of insertions and deletions.** An alignment with `|Al|` matched position pairs between
+sequences of lengths `n` and `m` has `n + m - 2 |Al|` unmatched positions. This definition is used
+with `IsAlignment n m Al`, which makes the subtraction exact rather than truncated.
+
+Source: Will et al., doi:10.1093/bioinformatics/btv185, Section 2.1.1, Equation (1), where this is
+`N_indel`. -/
+def indelCount (n m : ℕ) (Al : Finset (ℕ × ℕ)) : ℕ :=
+  n + m - 2 * Al.card
+
+/-- **Score of a structure alignment triple.** The sum of the energy-like weights of the base pairs
+in `S` and `T`, the similarities of the matched positions in `Al`, and one gap score for every
+unmatched position.
+
+Source: Will et al., doi:10.1093/bioinformatics/btv185, Section 2.1.1, Equation (1). -/
+def tripleScore {R : Type*} [AddCommMonoid R] (score : ScoreModel R) (n m : ℕ)
+    (S T Al : Finset (ℕ × ℕ)) : R :=
+  (∑ a ∈ S, score.pairA a) + (∑ b ∈ T, score.pairB b) +
+    (∑ e ∈ Al, score.baseSimilarity e.1 e.2) + indelCount n m Al • score.gap
+
+/-- **SPARSE algorithm result.** The structure alignment triple recovered after filling the dynamic
+programming tables. Correctness is stated separately; it is not an assumption carried by this
+record.
+
+Source: derived here as a carrier for the output of Will et al.,
+doi:10.1093/bioinformatics/btv185, Section 3.3.3, Theorem 1. -/
+structure Result where
+  /-- Structure predicted for the first sequence. -/
+  structureA : Finset (ℕ × ℕ)
+  /-- Structure predicted for the second sequence. -/
+  structureB : Finset (ℕ × ℕ)
+  /-- Alignment predicted between the two sequences. -/
+  alignment : Finset (ℕ × ℕ)
+
+/-- **The four PARSE/SPARSE dynamic-programming tables.** `d` stores the best score inside a pair of
+candidate closing pairs; `m` aligns two such loop interiors; and `insertA` and `insertB` handle an
+entire loop deleted from or inserted into the first sequence. This record contains only table data;
+the recurrence equations are the separate predicate `SatisfiesRecurrence`.
+
+Source: Will et al., doi:10.1093/bioinformatics/btv185, Section 3.2, Figure 2. -/
+structure RecurrenceTables (R : Type*) where
+  /-- Score table `D(a, b)`. -/
+  d : (ℕ × ℕ) → (ℕ × ℕ) → R
+  /-- Loop-alignment table `M^{ab}(i, k)`. -/
+  m : (ℕ × ℕ) → (ℕ × ℕ) → ℕ → ℕ → R
+  /-- Whole-loop deletion table `I_A^{ab}(i)`. -/
+  insertA : (ℕ × ℕ) → (ℕ × ℕ) → ℕ → R
+  /-- Whole-loop insertion table `I_B^{ab}(k)`. -/
+  insertB : (ℕ × ℕ) → (ℕ × ℕ) → ℕ → R
+
+/-- **One SPARSE computation.** The four dynamic-programming tables and the result recovered from
+them. Correctness is stated separately; this carrier has no proof or optimality fields.
+
+Source: derived here to package the algorithm and output specified by Will et al.,
+doi:10.1093/bioinformatics/btv185, Sections 3.2–3.3.3. -/
+structure Computation (R : Type*) where
+  /-- The filled `D`, `M`, `I_A`, and `I_B` tables. -/
+  tables : RecurrenceTables R
+  /-- The recovered structure-alignment triple and resource counters. -/
+  result : Result
+
+/-- **The complete lightweight PARSE recurrence.** For every pair of candidate closing pairs, this
+predicate states the boundary equations and the four max recurrences of Figure 2: the `D` exit,
+ordinary base deletion/insertion/match and matched-inner-pair cases of `M`, and the whole-loop
+`I_A` and `I_B` cases. An `IsGreatest` equation says that the table entry belongs to the displayed
+finite family of alternatives and is at least every alternative; each family contains its ordinary
+predecessor case.
+
+The matched-inner-pair case requires both inner candidate pairs to be strictly nested in the
+closing pairs. Its score includes the inner optimum, both pair weights, and the similarities of both
+matched pair ends. Affine gap opening costs are intentionally not part of the lightweight algorithm.
+
+Source: Will et al., doi:10.1093/bioinformatics/btv185, Section 2.1.1, Equation (1), and
+Section 3.2, Figure 2 (the `D`, `M`, `I_A`, and `I_B` recurrences). -/
+def SatisfiesRecurrence {B B' : Type*} {pairA : B → B → Prop} {hA : ℕ} {sA : List B}
+    {pairB : B' → B' → Prop} {hB : ℕ} {sB : List B'} {𝕜 R : Type*}
+    [Field 𝕜] [LinearOrder 𝕜] [AddCommGroup R] [LinearOrder R]
+    (EA : Ensemble pairA hA sA 𝕜) (EB : Ensemble pairB hB sB 𝕜)
+    (θ₁ : 𝕜) (score : ScoreModel R) (tables : RecurrenceTables R) : Prop :=
+  (∀ a ∈ EA.candidates θ₁, ∀ b ∈ EB.candidates θ₁,
+      tables.m a b a.1 b.1 = 0) ∧
+  (∀ a ∈ EA.candidates θ₁, ∀ b ∈ EB.candidates θ₁, ∀ k,
+      b.1 ≤ k → k < b.2 → tables.m a b a.1 k = (k - b.1) • score.gap) ∧
+  (∀ a ∈ EA.candidates θ₁, ∀ b ∈ EB.candidates θ₁, ∀ i,
+      a.1 ≤ i → i < a.2 → tables.m a b i b.1 = (i - a.1) • score.gap) ∧
+  (∀ a ∈ EA.candidates θ₁, ∀ b ∈ EB.candidates θ₁,
+      tables.insertA a b a.1 = 0 ∧ tables.insertB a b b.1 = 0) ∧
+  (∀ a ∈ EA.candidates θ₁, ∀ b ∈ EB.candidates θ₁, ∀ i k,
+      a.1 < i → i < a.2 → b.1 < k → k < b.2 →
+      IsGreatest
+        {v | v = tables.m a b (i - 1) k + score.gap ∨
+          v = tables.m a b i (k - 1) + score.gap ∨
+          v = tables.m a b (i - 1) (k - 1) + score.baseSimilarity i k ∨
+          ∃ a₁ ∈ EA.candidates θ₁, ∃ b₁ ∈ EB.candidates θ₁,
+            a.1 < a₁.1 ∧ a₁.2 = i ∧ i < a.2 ∧
+            b.1 < b₁.1 ∧ b₁.2 = k ∧ k < b.2 ∧
+            v = tables.m a b (a₁.1 - 1) (b₁.1 - 1) + tables.d a₁ b₁ +
+              score.pairA a₁ + score.pairB b₁ +
+              score.baseSimilarity a₁.1 b₁.1 + score.baseSimilarity a₁.2 b₁.2}
+        (tables.m a b i k)) ∧
+  (∀ a ∈ EA.candidates θ₁, ∀ b ∈ EB.candidates θ₁, ∀ i,
+      a.1 < i → i < a.2 →
+      IsGreatest
+        {v | v = tables.insertA a b (i - 1) + score.gap ∨
+          ∃ a₁ ∈ EA.candidates θ₁, a.1 < a₁.1 ∧ a₁.2 = i ∧ i < a.2 ∧
+            v = (a₁.1 - a.1 + 1) • score.gap + tables.d a₁ b + score.pairA a₁}
+        (tables.insertA a b i)) ∧
+  (∀ a ∈ EA.candidates θ₁, ∀ b ∈ EB.candidates θ₁, ∀ k,
+      b.1 < k → k < b.2 →
+      IsGreatest
+        {v | v = tables.insertB a b (k - 1) + score.gap ∨
+          ∃ b₁ ∈ EB.candidates θ₁, b.1 < b₁.1 ∧ b₁.2 = k ∧ k < b.2 ∧
+            v = (b₁.1 - b.1 + 1) • score.gap + tables.d a b₁ + score.pairB b₁}
+        (tables.insertB a b k)) ∧
+  ∀ a ∈ EA.candidates θ₁, ∀ b ∈ EB.candidates θ₁,
+    IsGreatest
+      {v | v = tables.m a b (a.2 - 1) (b.2 - 1) ∨
+        v = tables.insertA a b (a.2 - 1) ∨ v = tables.insertB a b (b.2 - 1)}
+      (tables.d a b)
+
+/-- **Optimal sparse result.** The result is a sparse structure alignment triple and no sparse
+triple has a larger lightweight score.
+
+Source: Will et al., doi:10.1093/bioinformatics/btv185, Section 3.3.1 and Section 3.3.3, Theorem 1;
+this predicate packages the source's phrase "optimizes the folding and alignment score in the sparse
+structure and alignment space" using `IsSparse` and Equation (1). -/
+def IsBestSparse {B B' : Type*} {pairA : B → B → Prop} {hA : ℕ} {sA : List B}
+    {pairB : B' → B' → Prop} {hB : ℕ} {sB : List B'} {𝕜 R : Type*}
+    [Field 𝕜] [LinearOrder 𝕜] [AddCommMonoid R] [LE R]
+    (EA : Ensemble pairA hA sA 𝕜) (EB : Ensemble pairB hB sB 𝕜)
+    (θ₁ θ₂ θ₃ : 𝕜) (score : ScoreModel R) (out : Result) : Prop :=
+  IsSparse EA EB θ₁ θ₂ θ₃ out.structureA out.structureB out.alignment ∧
+    ∀ S T Al, IsSparse EA EB θ₁ θ₂ θ₃ S T Al →
+      tripleScore score sA.length sB.length S T Al ≤
+        tripleScore score sA.length sB.length out.structureA out.structureB out.alignment
 
 end Cslib.Bioinformatics.RNA.SparseSankoff
