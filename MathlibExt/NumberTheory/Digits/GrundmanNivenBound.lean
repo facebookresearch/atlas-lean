@@ -79,30 +79,14 @@ theorem grundman_consecutive_niven_bound
         exact hq hdm.symm
   have NC : ∀ q : ℕ, q % b ≠ b - 1 → (Nat.digits b (q + 1)).sum = (Nat.digits b q).sum + 1 := by
     intro q hqb
-    by_cases hq0 : q = 0
-    · subst hq0
-      have hm : (0 + 1) % b = 1 := Nat.mod_eq_of_lt (by omega)
-      have hd : (0 + 1) / b = 0 := Nat.div_eq_of_lt (by omega)
-      rw [Nat.digits_def' hb1 (by omega : 0 < 0 + 1), hm, hd, Nat.digits_zero,
-        List.sum_cons]
-      simp
-    · have hqpos : 0 < q := Nat.pos_of_ne_zero hq0
-      have hrlt : q % b < b := Nat.mod_lt q hbpos
-      have hr1 : q % b + 1 < b := by omega
-      have hmod1 : (q + 1) % b = q % b + 1 := by
-        have h := Nat.div_add_mod q b
-        have ecomm : (q / b) * b = b * (q / b) := by ring
-        have e : q + 1 = (q % b + 1) + (q / b) * b := by omega
-        rw [e, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hr1]
-      have hdiv1 : (q + 1) / b = q / b := by
-        have h := Nat.div_add_mod q b
-        have ecomm : (q / b) * b = b * (q / b) := by ring
-        have e : q + 1 = (q % b + 1) + (q / b) * b := by omega
-        rw [e, Nat.add_mul_div_right _ _ hbpos, Nat.div_eq_of_lt hr1, Nat.zero_add]
-      have e1 := Nat.digits_def' hb1 (Nat.succ_pos q)
-      have e2 := Nat.digits_def' hb1 hqpos
-      rw [e1, e2, hmod1, hdiv1, List.sum_cons, List.sum_cons]
-      omega
+    have hrlt : q % b < b := Nat.mod_lt q hbpos
+    have hr1 : q % b + 1 < b := by omega
+    -- Write `q = (q / b) * b + q % b` and `q + 1 = (q / b) * b + (q % b + 1)`, then use `F1`.
+    have hq := F1 (q / b) (q % b) hrlt
+    have hq1 := F1 (q / b) (q % b + 1) hr1
+    rw [Nat.div_add_mod'] at hq
+    rw [← Nat.add_assoc, Nat.div_add_mod'] at hq1
+    omega
   by_contra Hc
   have Hc' : ∀ i : ℕ, i ≤ 2 * b → (Nat.digits b (a + i)).sum ∣ a + i := by
     intro i hi
@@ -119,6 +103,12 @@ theorem grundman_consecutive_niven_bound
     rw [hN] at h
     rw [hD] at h
     exact h
+  -- For `2 ≤ b`, if `D ∣ x`, `D ∣ y`, and `x = y + (b - 1)`, then `D ≤ b - 1`.
+  have commonDivisorLeBaseSubOne :
+      ∀ (D : ℕ) {x y : ℕ}, D ∣ x → D ∣ y → x = y + (b - 1) → D ≤ b - 1 := by
+    intro D x y hx hy hxy
+    subst hxy
+    exact Nat.le_of_dvd (by omega) ((Nat.dvd_add_right hy).mp hx)
   have Claim1 : (Nat.digits b (qlo + 1)).sum = (Nat.digits b qlo).sum + 1 → False := by
     intro hC
     set Dm := (Nat.digits b (qlo + 1)).sum + b - 2 with hDm
@@ -134,11 +124,7 @@ theorem grundman_consecutive_niven_bound
       omega
     have hi2le : (qlo + 1) * b + (b - 2) - a ≤ 2 * b := by omega
     have d2 : Dm ∣ (qlo + 1) * b + (b - 2) := Happ _ _ _ hi2eq hi2le hs2
-    have hdiff : (qlo + 1) * b + (b - 2) - (qlo * b + (b - 1)) = b - 1 := by omega
-    have hdvd : Dm ∣ b - 1 := by
-      have h := Nat.dvd_sub d2 d1
-      rwa [hdiff] at h
-    have hle : Dm ≤ b - 1 := Nat.le_of_dvd (by omega) hdvd
+    have hle : Dm ≤ b - 1 := commonDivisorLeBaseSubOne Dm d2 d1 (by omega)
     have hC1 : (Nat.digits b (qlo + 1)).sum ≤ 1 := by omega
     rcases (by omega : (Nat.digits b (qlo + 1)).sum = 0 ∨ (Nat.digits b (qlo + 1)).sum = 1) with
       h0 | h1
@@ -149,11 +135,7 @@ theorem grundman_consecutive_niven_bound
       have hi3eq : a + (2 * b - 1 - r0) = (qlo + 1) * b + (b - 1) := by omega
       have hi3le : 2 * b - 1 - r0 ≤ 2 * b := by omega
       have d3 : b ∣ (qlo + 1) * b + (b - 1) := Happ _ _ _ hi3eq hi3le hs3
-      have h5 : ((qlo + 1) * b + (b - 1)) - ((qlo + 1) * b) = b - 1 := by omega
-      have h4 : b ∣ b - 1 := by
-        have h := Nat.dvd_sub d3 (dvd_mul_left b (qlo + 1))
-        rwa [h5] at h
-      have hble : b ≤ b - 1 := Nat.le_of_dvd (by omega) h4
+      have hble : b ≤ b - 1 := commonDivisorLeBaseSubOne b d3 (dvd_mul_left b (qlo + 1)) rfl
       omega
   have Claim2 : (Nat.digits b (qlo + 2)).sum = (Nat.digits b (qlo + 1)).sum + 1 → False := by
     intro hC
@@ -170,11 +152,7 @@ theorem grundman_consecutive_niven_bound
       have hi_meq : a + b = (qlo + 1) * b + (b - 1) := by omega
       have hi_mle : b ≤ 2 * b := by omega
       have d_mid : Dm ∣ (qlo + 1) * b + (b - 1) := Happ _ _ _ hi_meq hi_mle hs_mid
-      have hdiff : (qlo + 2) * b + (b - 2) - ((qlo + 1) * b + (b - 1)) = b - 1 := by omega
-      have hdvd : Dm ∣ b - 1 := by
-        have h := Nat.dvd_sub d_hi d_mid
-        rwa [hdiff] at h
-      have hle : Dm ≤ b - 1 := Nat.le_of_dvd (by omega) hdvd
+      have hle : Dm ≤ b - 1 := commonDivisorLeBaseSubOne Dm d_hi d_mid (by omega)
       have hs0 : (Nat.digits b (qlo + 1)).sum = 0 := by omega
       have hq := F3 _ hs0
       omega
@@ -189,11 +167,7 @@ theorem grundman_consecutive_niven_bound
       have hi_meq : a + (b + 1) = (qlo + 1) * b + (r0 + 1) := by omega
       have hi_mle : b + 1 ≤ 2 * b := by omega
       have d_mid : Dm ∣ (qlo + 1) * b + (r0 + 1) := Happ _ _ _ hi_meq hi_mle hs_mid
-      have hdiff : (qlo + 2) * b + r0 - ((qlo + 1) * b + (r0 + 1)) = b - 1 := by omega
-      have hdvd : Dm ∣ b - 1 := by
-        have h := Nat.dvd_sub d_hi d_mid
-        rwa [hdiff] at h
-      have hle : Dm ≤ b - 1 := Nat.le_of_dvd (by omega) hdvd
+      have hle : Dm ≤ b - 1 := commonDivisorLeBaseSubOne Dm d_hi d_mid (by omega)
       have hspos : 1 ≤ (Nat.digits b (qlo + 1)).sum := by
         by_contra hc
         have h0 : (Nat.digits b (qlo + 1)).sum = 0 := by omega
@@ -207,12 +181,8 @@ theorem grundman_consecutive_niven_bound
       have histarle : b + (b - (Nat.digits b (qlo + 1)).sum) - r0 ≤ 2 * b := by omega
       have dstar : b ∣ (qlo + 1) * b + (b - (Nat.digits b (qlo + 1)).sum) :=
         Happ _ _ _ histareq histarle hstarb
-      have hr : b ∣ (b - (Nat.digits b (qlo + 1)).sum) := by
-        have h1 : b ∣ (qlo + 1) * b := dvd_mul_left b _
-        have h2 := Nat.dvd_sub dstar h1
-        have h3 : ((qlo + 1) * b + (b - (Nat.digits b (qlo + 1)).sum)) - ((qlo + 1) * b) =
-            b - (Nat.digits b (qlo + 1)).sum := by omega
-        rwa [h3] at h2
+      have hr : b ∣ (b - (Nat.digits b (qlo + 1)).sum) :=
+        (Nat.dvd_add_right (dvd_mul_left b (qlo + 1))).mp dstar
       have hr0v : b - (Nat.digits b (qlo + 1)).sum = 0 :=
         Nat.eq_zero_of_dvd_of_lt hr (by omega)
       omega
