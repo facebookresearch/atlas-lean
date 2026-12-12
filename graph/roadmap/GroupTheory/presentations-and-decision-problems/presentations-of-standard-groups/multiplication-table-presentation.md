@@ -8,13 +8,15 @@ $$
 
 Then $(X,R)$ is a presentation of $G$: the homomorphism $\langle X\mid R\rangle\to G$ that sends the generator $g$ to the element $g$, for each $g\in G$, is an isomorphism. In particular $G$ is finitely presented.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Group given by generators and relations](../finite-generation-and-presentation/generators-and-relations/presented-group.md)
 - [Finitely presented group](../finite-generation-and-presentation/finitely-presented-group.md)
 - [Isomorphism of groups](../../group-basics/homomorphisms-and-isomorphism-theorems/group-isomorphism.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Homomorphisms out of a presented group (von Dyck's theorem)](../finite-generation-and-presentation/generators-and-relations/universal-property-of-presented-groups.md)
 
