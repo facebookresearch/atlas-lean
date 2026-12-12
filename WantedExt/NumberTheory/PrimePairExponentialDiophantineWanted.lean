@@ -23,6 +23,7 @@ public import MathlibExt.NumberTheory.ThreePowEqSqAddTwoIff
 public import MathlibExt.NumberTheory.TwoAddSevenPowEqSqIff
 public import MathlibExt.NumberTheory.PrimePairExponentialDiophantinePrimePairPowAddTwoPowOddMulPowNeSq
 public import MathlibExt.NumberTheory.PrimePairExponentialDiophantineTwoMulSqAddOneEqThreePowIff
+public import MathlibExt.NumberTheory.PrimePairExponentialDiophantineTeraiPythagoreanOfPrimeOfModEight
 
 /-!
 # The equations `(-1)^α pˣ + (-1)^β (2ᵏ(2p - 1))ʸ = z²` for prime pairs `(p, 2p - 1)`
@@ -33,6 +34,8 @@ Article A64. The statement `prime_pair_pow_add_two_pow_odd_mul_pow_ne_sq` is pro
 `MathlibExt.NumberTheory.PrimePairExponentialDiophantinePrimePairPowAddTwoPowOddMulPowNeSq`.
 The statement `two_mul_sq_add_one_eq_three_pow_iff` is proved in
 `MathlibExt.NumberTheory.PrimePairExponentialDiophantineTwoMulSqAddOneEqThreePowIff`.
+The statement `terai_pythagorean_of_prime_of_mod_eight` is proved in
+`MathlibExt.NumberTheory.PrimePairExponentialDiophantineTeraiPythagoreanOfPrimeOfModEight`.
 All unknowns `x`, `y`, `z` are non-negative integers; equations with a subtraction are read
 in `ℤ`.
 -/
@@ -40,21 +43,6 @@ in `ℤ`.
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Terai's conjecture when $c$ is prime and $b \equiv \pm 5 \pmod 8$.** Let $a, b, c$ be
-natural numbers with $a^2 + b^2 = c^2$, $\gcd(a, b, c) = 1$, $b \equiv \pm 5 \pmod 8$ (that is,
-$b$ is $3$ or $5$ modulo $8$) and $c$ prime. Then for all positive integers $x, y, z$, the
-equation $x^2 + b^y = c^z$ holds if and only if $(x, y, z) = (a, 2, 2)$.
-
-This case of the conjecture is due to Yuan and Wang. Terai's conjecture (the paper's Conjecture 1)
-also assumes $a$ even, which follows here since $b$ is odd.
-
-Source: Jing Zhang and Yuan Li, *On the Equation (-1)^α p^x + (-1)^β (2^k(2p - 1))^y = z^2 for
-Prime Pairs (p, 2p - 1)*, INTEGERS 24 (2024), Article A64, Lemma 6 and Conjecture 1. -/
-theorem_wanted terai_pythagorean_of_prime_of_mod_eight {a b c : ℕ} (habc : a ^ 2 + b ^ 2 = c ^ 2)
-    (hgcd : Nat.gcd (Nat.gcd a b) c = 1) (hb : b % 8 = 3 ∨ b % 8 = 5) (hc : c.Prime)
-    {x y z : ℕ} (hx : 0 < x) (hy : 0 < y) (hz : 0 < z) :
-    x ^ 2 + b ^ y = c ^ z ↔ (x, y, z) = (a, 2, 2)
 
 /-- **Integer points on three Mordell curves.** The integer solutions of $y^2 = x^3 - 2$ are
 exactly $(x, y) = (3, 5)$ and $(3, -5)$, the integer solutions of $y^2 = x^3 - 18$ are exactly

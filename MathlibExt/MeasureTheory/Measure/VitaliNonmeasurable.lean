@@ -143,18 +143,24 @@ private theorem FamIcc_bounded : ⋃ q, FamIcc q ⊆ Set.Icc (-1 : ℝ) 2 := by
   rw [Set.mem_Icc]
   constructor <;> linarith
 private theorem FamIoo_bounded : ⋃ q, FamIoo q ⊆ Set.Icc (-1 : ℝ) 2 := by
-  intro y hy
-  obtain ⟨q, hqy⟩ := Set.mem_iUnion.mp hy
-  have hvIcc : -((q.val : ℝ)) + y ∈ Set.Icc (0 : ℝ) 1 := vitaliSet_subset hqy
-  obtain ⟨h0, h1⟩ := Set.mem_Icc.mp hvIcc
+  refine Set.Subset.trans (Set.iUnion_subset fun q => ?_) FamIcc_bounded
   have h0q : (0 : ℝ) < (q.val : ℝ) := by exact_mod_cast q.property.1
   have hq1 : (q.val : ℝ) < (1 : ℝ) := by exact_mod_cast q.property.2
-  rw [Set.mem_Icc]
-  constructor <;> linarith
+  exact Set.subset_iUnion FamIcc ⟨q.val, by linarith, hq1.le⟩
 private theorem measure_Icc01 : (volume : Measure ℝ) (Set.Icc (0 : ℝ) 1) = 1 := by simp
 private theorem measure_Icc12 : (volume : Measure ℝ) (Set.Icc (-1 : ℝ) 2) = 3 := by
   rw [Real.volume_Icc]; norm_num
 private instance : Infinite RatIoo := Set.Ioo.infinite zero_lt_one
+/-- If `vitaliSet` is null-measurable, then for a countable family `a i` of reals whose
+translates `vitaliTranslate (a i)` are pairwise disjoint, the measure of their union is
+`∑' i, volume vitaliSet`. -/
+private theorem vitaliTranslate_iUnion_measure {ι : Type*} [Countable ι] (a : ι → ℝ)
+    (hd : Pairwise (Function.onFun Disjoint fun i => vitaliTranslate (a i)))
+    (hV : NullMeasurableSet vitaliSet (volume : Measure ℝ)) :
+    (volume : Measure ℝ) (⋃ i, vitaliTranslate (a i)) =
+      ∑' _ : ι, (volume : Measure ℝ) vitaliSet := by
+  rw [measure_iUnion₀ (fun i j hij => (hd hij).aedisjoint) (fun i => vitaliTranslate_null _ hV)]
+  exact tsum_congr fun i => vitaliTranslate_measure _
 /--
 **Vitali's theorem.** There exists a subset of $\mathbb{R}$ that is not Lebesgue measurable.
 
@@ -168,24 +174,10 @@ theorem vitali_nonmeasurable :
   use vitaliSet
   intro hV
   by_cases h0 : (volume : Measure ℝ) vitaliSet = 0
-  · have hNull : ∀ q : RatIcc, NullMeasurableSet (FamIcc q) (volume : Measure ℝ) :=
-      fun q => vitaliTranslate_null _ hV
-    have hDisj : Pairwise (Function.onFun (AEDisjoint (volume : Measure ℝ)) FamIcc) := by
-      intro q₁ q₂ hne
-      exact Disjoint.aedisjoint (FamIcc_disjoint hne)
-    have hUnion : (volume : Measure ℝ) (⋃ q, FamIcc q) = ∑' q, (volume : Measure ℝ) (FamIcc q) :=
-      measure_iUnion₀ hDisj hNull
-    have hEach : ∀ q : RatIcc, (volume : Measure ℝ) (FamIcc q) = 0 := fun q => by
-      have hm :
-          (volume : Measure ℝ) (vitaliTranslate (q.val : ℝ)) =
-            (volume : Measure ℝ) vitaliSet :=
-        vitaliTranslate_measure _
-      rw [h0] at hm
-      exact hm
-    have hSum : (∑' q : RatIcc, (volume : Measure ℝ) (FamIcc q)) = 0 := by
-      rw [tsum_congr hEach]
-      exact tsum_zero
-    have hUZ : (volume : Measure ℝ) (⋃ q, FamIcc q) = 0 := hUnion.trans hSum
+  · have hUnion :
+        (volume : Measure ℝ) (⋃ q, FamIcc q) = ∑' _ : RatIcc, (volume : Measure ℝ) vitaliSet :=
+      vitaliTranslate_iUnion_measure (fun q : RatIcc => (q.val : ℝ)) FamIcc_disjoint hV
+    have hUZ : (volume : Measure ℝ) (⋃ q, FamIcc q) = 0 := by rw [hUnion, h0, tsum_zero]
     have hMono :
         (volume : Measure ℝ) (Set.Icc (0 : ℝ) 1) ≤
           (volume : Measure ℝ) (⋃ q, FamIcc q) := by
@@ -194,23 +186,12 @@ theorem vitali_nonmeasurable :
     rw [measure_Icc01, hUZ] at hMono
     have h10 : (1 : ENNReal) = 0 := le_antisymm hMono bot_le
     exact one_ne_zero h10
-  · have hNull : ∀ q : RatIoo, NullMeasurableSet (FamIoo q) (volume : Measure ℝ) :=
-      fun q => vitaliTranslate_null _ hV
-    have hDisj : Pairwise (Function.onFun (AEDisjoint (volume : Measure ℝ)) FamIoo) := by
-      intro q₁ q₂ hne
-      exact Disjoint.aedisjoint (FamIoo_disjoint hne)
-    have hUnion : (volume : Measure ℝ) (⋃ q, FamIoo q) = ∑' q, (volume : Measure ℝ) (FamIoo q) :=
-      measure_iUnion₀ hDisj hNull
-    have hEach : ∀ q : RatIoo, (volume : Measure ℝ) (FamIoo q) = (volume : Measure ℝ) vitaliSet :=
-      fun q => vitaliTranslate_measure _
-    have hSumEq :
-        (∑' q : RatIoo, (volume : Measure ℝ) (FamIoo q)) =
-          ∑' _ : RatIoo, (volume : Measure ℝ) vitaliSet :=
-      tsum_congr hEach
+  · have hUnion :
+        (volume : Measure ℝ) (⋃ q, FamIoo q) = ∑' _ : RatIoo, (volume : Measure ℝ) vitaliSet :=
+      vitaliTranslate_iUnion_measure (fun q : RatIoo => (q.val : ℝ)) FamIoo_disjoint hV
     have hTop : (∑' _ : RatIoo, (volume : Measure ℝ) vitaliSet) = ⊤ :=
       ENNReal.tsum_const_eq_top_of_ne_zero h0
-    have hUT : (volume : Measure ℝ) (⋃ q, FamIoo q) = ⊤ :=
-      hUnion.trans (hSumEq.trans hTop)
+    have hUT : (volume : Measure ℝ) (⋃ q, FamIoo q) = ⊤ := hUnion.trans hTop
     have hMono :
         (volume : Measure ℝ) (⋃ q, FamIoo q) ≤
           (volume : Measure ℝ) (Set.Icc (-1 : ℝ) 2) := by

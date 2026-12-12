@@ -7,7 +7,8 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
-Source record `KOU-14.22`
+Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`KOU-14.22`), CC BY 4.0.
 # A Nullstellensatz for irreducible systems over torsion-free linear groups
 
 Kourovka Notebook (Khukhro–Mazurov eds.), Problem 14.22 (G. Baumslag, A. G. Myasnikov,

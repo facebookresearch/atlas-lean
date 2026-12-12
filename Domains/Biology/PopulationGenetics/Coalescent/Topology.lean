@@ -285,7 +285,7 @@ private theorem blocksAfter_zero {n : ℕ} (h : RankedHistory n) :
     blocksAfter h 0 = (List.finRange n).map fun j => ({j} : Finset (Fin n)) := by
   simp [blocksAfter]
 
-private theorem blocksAfter_step {n : ℕ} (h : RankedHistory n) (t : ℕ) (ht : t < n - 1) :
+theorem blocksAfter_step {n : ℕ} (h : RankedHistory n) (t : ℕ) (ht : t < n - 1) :
     blocksAfter h (t + 1) =
       let s : Finset ℕ := (h ⟨t, ht⟩).1.map Fin.valEmbedding
       mergeBlocks (blocksAfter h t) (s.min.getD 0) (s.max.getD 0) := by
@@ -754,7 +754,7 @@ merges two distinct blocks, and for `n ≥ 1` it ends with the one-block partiti
 theorem length_partitionsOf {n : ℕ} (h : RankedHistory n) : (partitionsOf h).length = n := by
   simp [partitionsOf, blocksOf]
 
-private theorem partitionsOf_getD {n : ℕ} (h : RankedHistory n) {t : ℕ} (ht : t < n) :
+theorem partitionsOf_getD {n : ℕ} (h : RankedHistory n) {t : ℕ} (ht : t < n) :
     (partitionsOf h).getD t ∅ = (blocksAfter h t).toFinset := by
   simp [partitionsOf, blocksOf, ht]
 
@@ -766,7 +766,7 @@ theorem partitionsOf_getD_zero {n : ℕ} (h : RankedHistory n) :
     ext B
     simp [eq_comm]
 
-private theorem merge_indices {n : ℕ} (h : RankedHistory n) {t : ℕ} (hlt : t < n - 1) :
+theorem merge_indices {n : ℕ} (h : RankedHistory n) {t : ℕ} (hlt : t < n - 1) :
     ((h ⟨t, hlt⟩).1.map Fin.valEmbedding).min.getD 0 < (blocksAfter h t).length ∧
     ((h ⟨t, hlt⟩).1.map Fin.valEmbedding).max.getD 0 < (blocksAfter h t).length ∧
     ((h ⟨t, hlt⟩).1.map Fin.valEmbedding).min.getD 0 ≠

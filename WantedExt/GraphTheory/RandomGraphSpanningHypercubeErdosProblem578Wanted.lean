@@ -26,7 +26,7 @@ namespace MathlibExt.GraphTheory.RandomGraphSpanningHypercubeErdosProblem578Want
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #578, https://www.erdosproblems.com/578 (status
-PROVED). UnsolvedMath record UM-30006937 (`EP-578`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30006937 (`EP-578`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 With edge probability `1/2` all labelled graphs on `Fin (2^d)` are equally likely, so the
 probability is the proportion of those graphs that contain `Q_d` as a subgraph, not necessarily
