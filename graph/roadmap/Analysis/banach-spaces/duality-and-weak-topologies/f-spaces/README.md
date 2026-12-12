@@ -11,7 +11,7 @@
 - [Spaces of type (F) in Scottish Book Problem 26](is-type-f-2.md)
 - [Bounded sets in Scottish Book Problem 26](is-bounded-set-2.md)
 - [Spaces of type $\{F_o\}$](is-type-fo.md)
-- [Scottish Book Problem 26 (Mazur and Orlicz's claim)](scottish-book-problem26-claim.md)
+- [Scottish Book Problem 26 for all linear functionals](scottish-book-problem26-claim.md)
 - [Scottish Book Problem 26 (Mazur and Orlicz's claim)](scottish-book-problem26-continuous-claim.md)
 - [Negation of Mazur and Orlicz's Problem 26, as a statement](fo-bounded-uniform-neighborhood-continuo.md)
 - [Negation of Problem 26 for all linear functionals, as a statement](fo-bounded-uniform-neighborhood-refuted.md)
