@@ -12,11 +12,13 @@ If moreover $\alpha$ is nondecreasing ($\alpha(s) \le \alpha(t)$ for $s \le t$),
 
 $$\psi(t) \le \alpha(t) \exp\Big( \int_0^t \beta(s) \, ds \Big) \qquad \text{for all } t \in [0, T].$$
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Oriented interval integral](../../../MeasureTheory/integration/oriented-interval-integral.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Fundamental theorem of calculus for absolutely continuous functions](../../../MeasureTheory/real-functions/absolutely-continuous-functions/fundamental-theorem-of-calculus/fundamental-theorem-of-calculus-for-absolutely-continuous-functions.md)
 - [Monotonicity of the integral of integrable functions](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral-mono.md)
