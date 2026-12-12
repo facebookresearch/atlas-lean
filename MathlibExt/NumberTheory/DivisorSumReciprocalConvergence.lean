@@ -42,6 +42,7 @@ of m is at least y. At a prime y, separating the multiples of y gives two sums, 
 and the sum of log(p)/(p − 1) over the same primes. When y reaches 4096a + 1, the cofactor
 inequality lets us bound the sum by smaller cofactors using the tail estimate
 ∑_{p ≥ y} log(p)/p² ≤ 4 log(4)/y. Taking a = 1 and y = 2 gives a uniform bound.
+UnsolvedMath record `EP-469`, dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 -/
 
 @[expose] public section

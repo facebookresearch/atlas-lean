@@ -141,6 +141,29 @@ private theorem sum_leaves_affine (t : RTree X) (c e : ℝ) :
   rw [this, List.sum_map_add, List.sum_map_mul_left, List.sum_map_mul_left, kraft]
   unfold wsum; ring
 
+/-- If `pauplinCoeff (m + n + j) = 2^{-m} 2^{-n} k` for all `m n`, then summing
+`pauplinCoeff (k_p + k_q + j) * (d_p + s + d_q)` over all pairs of a leaf `p` of `l` (depth `k_p`,
+distance `d_p`) and a leaf `q` of `r` gives `k (wsum l + s + wsum r)`. -/
+private theorem sum_cross_pauplin (l r : RTree X) (j : ℕ) (k s : ℝ)
+    (hc : ∀ m n : ℕ, pauplinCoeff (m + n + j) = ((2 : ℝ) ^ m)⁻¹ * ((2 : ℝ) ^ n)⁻¹ * k) :
+    (l.leaves.map fun p => (r.leaves.map fun q =>
+      pauplinCoeff (p.2.2 + q.2.2 + j) * (p.2.1 + s + q.2.1)).sum).sum =
+      k * (wsum l + s + wsum r) := by
+  have h1 : ∀ p : X × ℝ × ℕ, (r.leaves.map fun q =>
+      pauplinCoeff (p.2.2 + q.2.2 + j) * (p.2.1 + s + q.2.1)).sum =
+      (((2 : ℝ) ^ p.2.2)⁻¹ * k) * ((p.2.1 + s) + wsum r) := by
+    intro p
+    rw [← sum_leaves_affine r]
+    congr 1
+    apply List.map_congr_left
+    intro q _
+    rw [hc]; ring
+  rw [List.map_congr_left (fun p _ => h1 p)]
+  have h2 : (fun p : X × ℝ × ℕ => ((2 : ℝ) ^ p.2.2)⁻¹ * k * (p.2.1 + s + wsum r)) =
+      fun p => k * ((2 : ℝ) ^ p.2.2)⁻¹ * ((s + wsum r) + p.2.1) := by
+    funext p; ring
+  rw [h2, sum_leaves_affine]; ring
+
 /-- The invariant behind Pauplin's formula on a rooted tree. -/
 private theorem pairs_add_wsum (t : RTree X) :
     (t.pairs.map fun p => pauplinCoeff p.2.2.2 * p.2.2.1).sum + wsum t = t.length := by
@@ -149,23 +172,8 @@ private theorem pairs_add_wsum (t : RTree X) :
   | node a l b r ihl ihr =>
     rw [wsum_node]
     simp only [pairs, List.map_append, List.sum_append, sum_map_flatMap, length]
-    have cross : (l.leaves.map fun p => (r.leaves.map fun q =>
-        pauplinCoeff (p.2.2 + q.2.2 + 2) * (p.2.1 + a + b + q.2.1)).sum).sum =
-        (wsum l + a + b + wsum r) / 2 := by
-      have h1 : ∀ p : X × ℝ × ℕ, (r.leaves.map fun q =>
-          pauplinCoeff (p.2.2 + q.2.2 + 2) * (p.2.1 + a + b + q.2.1)).sum =
-          (((2 : ℝ) ^ p.2.2)⁻¹ * 2⁻¹) * ((p.2.1 + a + b) + wsum r) := by
-        intro p
-        rw [← sum_leaves_affine r]
-        congr 1
-        apply List.map_congr_left
-        intro q _
-        rw [pauplinCoeff_add_two]; ring
-      rw [List.map_congr_left (fun p _ => h1 p)]
-      have h2 : (fun p : X × ℝ × ℕ => ((2 : ℝ) ^ p.2.2)⁻¹ * 2⁻¹ * (p.2.1 + a + b + wsum r)) =
-          fun p => 2⁻¹ * ((2 : ℝ) ^ p.2.2)⁻¹ * ((a + b + wsum r) + p.2.1) := by
-        funext p; ring
-      rw [h2, sum_leaves_affine]; ring
+    have cross := sum_cross_pauplin l r 2 2⁻¹ (a + b) pauplinCoeff_add_two
+    simp only [← add_assoc] at cross
     rw [cross]
     linarith
 
@@ -232,6 +240,46 @@ private theorem disj_of_nodup {l r : RTree X} {x : X}
   rw [List.nodup_append] at h
   exact h.2.2 p.1 (List.mem_map_of_mem hp) q.1 (List.mem_map_of_mem hq) (h1.trans h2.symm)
 
+/-- The node step of the per-leaf Kraft invariant. Let `l`, `r` be trees whose leaf labels
+together are distinct, with `psum t x + lsum t x` equal to the indicator of `x` among the labels
+of `t` for `t = l` and `t = r`, and let `pauplinCoeff (m + n + j) = 2^{-m} 2^{-n} k` for all `m n`.
+Then `psum l x + psum r x`, plus the sum of `pauplinCoeff (k_p + k_q + j)` over the pairs of a
+leaf `p` of `l` (depth `k_p`) and a leaf `q` of `r` (depth `k_q`) one of which is labelled `x`,
+plus `(1 - k) (lsum l x + lsum r x)`, is the indicator of `x` among the labels of `l` and `r`. -/
+private theorem psum_add_cross (l r : RTree X) (x : X) (j : ℕ) (k : ℝ)
+    (ht : (l.leaves.map Prod.fst ++ r.leaves.map Prod.fst).Nodup)
+    (hl : psum l x + lsum l x = if x ∈ l.leaves.map Prod.fst then 1 else 0)
+    (hr : psum r x + lsum r x = if x ∈ r.leaves.map Prod.fst then 1 else 0)
+    (hc : ∀ m n : ℕ, pauplinCoeff (m + n + j) = ((2 : ℝ) ^ m)⁻¹ * ((2 : ℝ) ^ n)⁻¹ * k) :
+    psum l x + psum r x + (l.leaves.map fun p => (r.leaves.map fun q =>
+      if p.1 = x ∨ q.1 = x then pauplinCoeff (p.2.2 + q.2.2 + j) else 0).sum).sum +
+      (1 - k) * (lsum l x + lsum r x) =
+      if x ∈ l.leaves.map Prod.fst ++ r.leaves.map Prod.fst then 1 else 0 := by
+  have hd := disj_of_nodup (x := x) ht
+  have cross := cross_sum l.leaves r.leaves x k hd
+  rw [kraft, kraft] at cross
+  have hc' : (l.leaves.map fun p => (r.leaves.map fun q =>
+      if p.1 = x ∨ q.1 = x then pauplinCoeff (p.2.2 + q.2.2 + j) else 0).sum).sum =
+      k * (lsum l x * 1 + 1 * lsum r x) := by
+    unfold lsum
+    rw [← cross]
+    congr 1; apply List.map_congr_left; intro p _
+    congr 1; apply List.map_congr_left; intro q _
+    rw [hc]
+  rw [hc']
+  have hdis : ¬(x ∈ l.leaves.map Prod.fst ∧ x ∈ r.leaves.map Prod.fst) := by
+    rintro ⟨h1, h2⟩
+    obtain ⟨p, hp, rfl⟩ := List.mem_map.mp h1
+    obtain ⟨q, hq, hpq⟩ := List.mem_map.mp h2
+    exact hd p hp q hq ⟨rfl, hpq⟩
+  have hind : (if x ∈ l.leaves.map Prod.fst ++ r.leaves.map Prod.fst then (1 : ℝ) else 0) =
+      (if x ∈ l.leaves.map Prod.fst then 1 else 0) +
+        (if x ∈ r.leaves.map Prod.fst then 1 else 0) := by
+    by_cases h1 : x ∈ l.leaves.map Prod.fst <;> by_cases h2 : x ∈ r.leaves.map Prod.fst <;>
+      simp_all
+  rw [hind]
+  linarith
+
 /-- Per-leaf Kraft invariant on a rooted tree. -/
 private theorem psum_add_lsum (t : RTree X) (ht : (t.leaves.map Prod.fst).Nodup) (x : X) :
     psum t x + lsum t x = if x ∈ t.leaves.map Prod.fst then 1 else 0 := by
@@ -240,34 +288,11 @@ private theorem psum_add_lsum (t : RTree X) (ht : (t.leaves.map Prod.fst).Nodup)
     by_cases h : y = x <;> simp [psum, lsum, pairs, leaves, h, eq_comm]
   | node a l b r ihl ihr =>
     rw [labels_node] at ht ⊢
-    have hd := disj_of_nodup (x := x) ht
-    have hl := ihl (List.nodup_append.mp ht).1
-    have hr := ihr (List.nodup_append.mp ht).2.1
-    have cross := cross_sum l.leaves r.leaves x 2⁻¹ hd
-    rw [kraft, kraft] at cross
+    have h := psum_add_cross l r x 2 2⁻¹ ht (ihl (List.nodup_append.mp ht).1)
+      (ihr (List.nodup_append.mp ht).2.1) pauplinCoeff_add_two
     rw [lsum_node]
-    unfold psum at hl hr ⊢
+    unfold psum at h ⊢
     simp only [pairs, List.map_append, List.sum_append, sum_map_flatMap]
-    have hc : (l.leaves.map fun p => (r.leaves.map fun q =>
-        if p.1 = x ∨ q.1 = x then pauplinCoeff (p.2.2 + q.2.2 + 2) else 0).sum).sum =
-        2⁻¹ * (lsum l x * 1 + 1 * lsum r x) := by
-      unfold lsum
-      rw [← cross]
-      congr 1; apply List.map_congr_left; intro p _
-      congr 1; apply List.map_congr_left; intro q _
-      rw [pauplinCoeff_add_two]
-    rw [hc]
-    have hdis : ¬(x ∈ l.leaves.map Prod.fst ∧ x ∈ r.leaves.map Prod.fst) := by
-      rintro ⟨h1, h2⟩
-      obtain ⟨p, hp, rfl⟩ := List.mem_map.mp h1
-      obtain ⟨q, hq, hpq⟩ := List.mem_map.mp h2
-      exact hd p hp q hq ⟨rfl, hpq⟩
-    have hind : (if x ∈ l.leaves.map Prod.fst ++ r.leaves.map Prod.fst then (1 : ℝ) else 0) =
-        (if x ∈ l.leaves.map Prod.fst then 1 else 0) +
-          (if x ∈ r.leaves.map Prod.fst then 1 else 0) := by
-      by_cases h1 : x ∈ l.leaves.map Prod.fst <;> by_cases h2 : x ∈ r.leaves.map Prod.fst <;>
-        simp_all
-    rw [hind]
     linarith
 
 end RTree
@@ -287,24 +312,8 @@ theorem bmeLength_pathLength (T : UTree X) :
     (T.pairs.map fun p => pauplinCoeff p.2.2.2 * p.2.2.1).sum = T.length := by
   unfold pairs length
   simp only [List.map_append, List.sum_append, sum_map_flatMap]
-  have cross : (T.left.leaves.map fun p => (T.right.leaves.map fun q =>
-      pauplinCoeff (p.2.2 + q.2.2 + 1) * (p.2.1 + T.len + q.2.1)).sum).sum =
-      RTree.wsum T.left + T.len + RTree.wsum T.right := by
-    have h1 : ∀ p : X × ℝ × ℕ, (T.right.leaves.map fun q =>
-        pauplinCoeff (p.2.2 + q.2.2 + 1) * (p.2.1 + T.len + q.2.1)).sum =
-        ((2 : ℝ) ^ p.2.2)⁻¹ * ((p.2.1 + T.len) + RTree.wsum T.right) := by
-      intro p
-      rw [← RTree.sum_leaves_affine T.right]
-      congr 1
-      apply List.map_congr_left
-      intro q _
-      rw [pauplinCoeff_add_one]
-    rw [List.map_congr_left (fun p _ => h1 p)]
-    have h2 : (fun p : X × ℝ × ℕ =>
-        ((2 : ℝ) ^ p.2.2)⁻¹ * (p.2.1 + T.len + RTree.wsum T.right)) =
-        fun p => 1 * ((2 : ℝ) ^ p.2.2)⁻¹ * ((T.len + RTree.wsum T.right) + p.2.1) := by
-      funext p; ring
-    rw [h2, RTree.sum_leaves_affine]; ring
+  have cross := RTree.sum_cross_pauplin T.left T.right 1 1 T.len
+    (fun m n => by rw [pauplinCoeff_add_one, mul_one])
   rw [cross]
   have hl := RTree.pairs_add_wsum T.left
   have hr := RTree.pairs_add_wsum T.right
@@ -324,35 +333,15 @@ theorem bmeLength_eq_length (T : UTree X) (d : X → X → ℝ)
 labels, `∑_{j ≠ i} 2^{1-τ_ij} = 1`. -/
 theorem kraft_leaf [DecidableEq X] (T : UTree X) (hT : T.labels.Nodup) (x : X) (hx : x ∈ T.labels) :
     (T.pairs.map fun p => if p.1 = x ∨ p.2.1 = x then pauplinCoeff p.2.2.2 else 0).sum = 1 := by
-  have hd : ∀ p ∈ T.left.leaves, ∀ q ∈ T.right.leaves, ¬(p.1 = x ∧ q.1 = x) :=
-    RTree.disj_of_nodup hT
   have hl := RTree.psum_add_lsum T.left (List.nodup_append.mp hT).1 x
   have hr := RTree.psum_add_lsum T.right (List.nodup_append.mp hT).2.1 x
-  have cross := cross_sum T.left.leaves T.right.leaves x 1 hd
-  rw [RTree.kraft, RTree.kraft] at cross
-  unfold RTree.psum at hl hr
+  have h := RTree.psum_add_cross T.left T.right x 1 1 hT hl hr
+    (fun m n => by rw [pauplinCoeff_add_one, mul_one])
+  unfold labels at hx
+  simp only [hx, ↓reduceIte] at h
+  unfold RTree.psum at h
   unfold pairs
   simp only [List.map_append, List.sum_append, sum_map_flatMap]
-  have hc : (T.left.leaves.map fun p => (T.right.leaves.map fun q =>
-      if p.1 = x ∨ q.1 = x then pauplinCoeff (p.2.2 + q.2.2 + 1) else 0).sum).sum =
-      1 * (RTree.lsum T.left x * 1 + 1 * RTree.lsum T.right x) := by
-    unfold RTree.lsum
-    rw [← cross]
-    congr 1; apply List.map_congr_left; intro p _
-    congr 1; apply List.map_congr_left; intro q _
-    rw [pauplinCoeff_add_one, mul_one]
-  rw [hc]
-  have hdis : ¬(x ∈ T.left.leaves.map Prod.fst ∧ x ∈ T.right.leaves.map Prod.fst) := by
-    rintro ⟨h1, h2⟩
-    obtain ⟨p, hp, rfl⟩ := List.mem_map.mp h1
-    obtain ⟨q, hq, hpq⟩ := List.mem_map.mp h2
-    exact hd p hp q hq ⟨rfl, hpq⟩
-  unfold labels at hx
-  have hind : (if x ∈ T.left.leaves.map Prod.fst then (1 : ℝ) else 0) +
-      (if x ∈ T.right.leaves.map Prod.fst then 1 else 0) = 1 := by
-    rw [List.mem_append] at hx
-    by_cases h1 : x ∈ T.left.leaves.map Prod.fst <;>
-      by_cases h2 : x ∈ T.right.leaves.map Prod.fst <;> simp_all
   linarith
 
 end UTree

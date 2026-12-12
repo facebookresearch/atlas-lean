@@ -18,7 +18,7 @@ that `H ∩ H^x ∩ H^y = H_G`, the largest normal subgroup of `G` contained in 
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.GroupTheory.KourovkaNotebookShared
+public import MathlibExt.GroupTheory.KourovkaNotebookShared
 
 @[expose] public section
 
@@ -33,7 +33,7 @@ A chief factor `A / B` consists of normal subgroups `B < A` with no normal subgr
 between; it is Frattini when `A / B ≤ Φ(G / B)` (`A` lies in every maximal subgroup containing `B`)
 and complemented when `M A = G`, `M ∩ A = B` for some subgroup `M`. `H` covers `A / B` when `A ≤ H
 B` and avoids it when `H ∩ A ≤ B`; `H_G` is Mathlib's `Subgroup.normalCore`. `IsChiefFactor` is the
-shared definition in `WantedExt/GroupTheory/KourovkaNotebookShared.lean`.
+shared definition in `MathlibExt/GroupTheory/KourovkaNotebookShared.lean`.
 -/
 
 open MathlibExt.GroupTheory.KourovkaNotebookShared

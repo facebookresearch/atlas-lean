@@ -224,6 +224,21 @@ theorem firstHit_cons_iff {S : Type*} [Fintype S]
         simp only [Fin.cons_succ]
         exact hpre
 
+/-- For a finite type `S` with decidable equality, a natural number `n`, a state `s : S` and a
+rational-valued function `f` on paths, summing `f p` over the paths `p : Fin (n + 2) → S` that
+start at `s` is the same as summing `f (Fin.cons s tail)` over all tails
+`tail : Fin (n + 1) → S`. -/
+private theorem sum_start_eq_sum_cons {S : Type*} [Fintype S] [DecidableEq S]
+    (n : ℕ) (s : S) (f : (Fin (n + 1 + 1) → S) → ℚ) :
+    (∑ p : Fin (n + 1 + 1) → S, if p 0 = s then f p else 0)
+      = ∑ tail : Fin (n + 1) → S,
+        f (Fin.cons (n := n + 1) (α := fun _ : Fin (n + 1 + 1) => S) s tail) := by
+  rw [← (Fin.consEquiv (fun _ : Fin (n + 1 + 1) => S)).sum_comp, Fintype.sum_prod_type,
+    Fintype.sum_eq_single s]
+  · simp [Fin.consEquiv_apply]
+  · intro s0 hs0
+    simp [Fin.consEquiv_apply, hs0]
+
 private theorem hitProb_succ_unfold {S : Type*} [Fintype S] [DecidableEq S] (D : DTMC S)
     (A B : Finset S) (n : ℕ) (s : S) :
     D.hitProb A B (n + 1) s = ∑ tail : Fin (n + 1) → S,
@@ -232,100 +247,33 @@ private theorem hitProb_succ_unfold {S : Type*} [Fintype S] [DecidableEq S] (D :
       then D.pathWeight (n := n + 1) (Fin.cons (n := n + 1)
         (α := fun _ : Fin (n + 1 + 1) => S) s tail) else 0) := by
   unfold DTMC.hitProb
-  let e := Fin.consEquiv (n := n + 1) (fun _ : Fin (n + 1 + 1) => S)
-  have hsum : (∑ p : Fin (n + 1 + 1) → S,
-      (if p 0 = s ∧ FirstHit A B p then D.pathWeight p else 0))
-      = ∑ x : S × (Fin (n + 1) → S),
-        (if (e x) 0 = s ∧ FirstHit A B (e x) then D.pathWeight (e x) else 0) := by
-    rw [← Equiv.sum_comp e]
-  rw [hsum, Fintype.sum_prod_type]
-  have heq : ∀ s0 : S, ∀ tail : Fin (n + 1) → S,
-      e (s0, tail) = Fin.cons (n := n + 1)
-        (α := fun _ : Fin (n + 1 + 1) => S) s0 tail := by
-    intro s0 tail
-    funext i
-    simp only [e, Fin.consEquiv_apply]
-  have hterm : ∀ s0 : S, ∀ tail : Fin (n + 1) → S,
-      (if (e (s0, tail)) 0 = s ∧ FirstHit A B (e (s0, tail))
-        then D.pathWeight (e (s0, tail)) else (0 : ℚ))
-      = (if s0 = s ∧ FirstHit A B (Fin.cons (n := n + 1)
-          (α := fun _ : Fin (n + 1 + 1) => S) s0 tail)
-        then D.pathWeight (Fin.cons (n := n + 1)
-          (α := fun _ : Fin (n + 1 + 1) => S) s0 tail) else 0) := by
-    intro s0 tail
-    rw [heq s0 tail]
-    have h0 : ((Fin.cons (n := n + 1) (α := fun _ : Fin (n + 1 + 1) => S)
-      s0 tail) 0) = s0 := by simp only [Fin.cons_zero]
-    rw [h0]
-  have hcongr : (∑ s0 : S, ∑ tail : Fin (n + 1) → S,
-      (if (e (s0, tail)) 0 = s ∧ FirstHit A B (e (s0, tail))
-        then D.pathWeight (e (s0, tail)) else (0 : ℚ)))
-      = ∑ s0 : S, ∑ tail : Fin (n + 1) → S,
-        (if s0 = s ∧ FirstHit A B (Fin.cons (n := n + 1)
-          (α := fun _ : Fin (n + 1 + 1) => S) s0 tail)
-        then D.pathWeight (Fin.cons (n := n + 1)
-          (α := fun _ : Fin (n + 1 + 1) => S) s0 tail) else 0) := by
-    apply Finset.sum_congr rfl
-    intro s0 _
-    apply Finset.sum_congr rfl
-    intro tail _
-    exact hterm s0 tail
-  rw [hcongr]
-  rw [Fintype.sum_eq_single s]
-  · apply Finset.sum_congr rfl
-    intro tail _
-    by_cases hFH : FirstHit A B (Fin.cons (n := n + 1)
-      (α := fun _ : Fin (n + 1 + 1) => S) s tail)
-    · have h : (s = s ∧ FirstHit A B (Fin.cons (n := n + 1)
-        (α := fun _ : Fin (n + 1 + 1) => S) s tail)) := ⟨rfl, hFH⟩
-      rw [ite_eq_left h, ite_eq_left hFH]
-    · have h : ¬ (s = s ∧ FirstHit A B (Fin.cons (n := n + 1)
-        (α := fun _ : Fin (n + 1 + 1) => S) s tail)) :=
-        fun h => hFH h.2
-      rw [ite_eq_right h, ite_eq_right hFH]
-  · intro s0 hs0
-    apply Finset.sum_eq_zero
-    intro tail _
-    have h : ¬ (s0 = s ∧ FirstHit A B (Fin.cons (n := n + 1)
-      (α := fun _ : Fin (n + 1 + 1) => S) s0 tail)) :=
-      fun h => hs0 h.1
-    rw [ite_eq_right h]
+  simp_rw [ite_and]
+  exact sum_start_eq_sum_cons n s
+    (fun p => if FirstHit A B p then D.pathWeight p else 0)
+
+/-- Regrouping by the starting state: for a finite type `S` with decidable equality, a natural
+number `n`, a predicate `Q` on paths `Fin (n + 1) → S`, and rational-valued functions `f` on
+states and `w` on paths, the sum over the paths `tail` satisfying `Q` of `f (tail 0) * w tail`
+equals the sum over states `t` of `f t` times the sum of `w` over the paths satisfying `Q` that
+start at `t`. -/
+private theorem sum_regroup_by_start {S : Type*} [Fintype S] [DecidableEq S] (n : ℕ)
+    (Q : (Fin (n + 1) → S) → Prop) (f : S → ℚ) (w : (Fin (n + 1) → S) → ℚ) :
+    (∑ tail : Fin (n + 1) → S, if Q tail then f (tail 0) * w tail else 0)
+      = ∑ t, f t * ∑ tail : Fin (n + 1) → S,
+        if tail 0 = t ∧ Q tail then w tail else 0 := by
+  rw [← Finset.sum_filter, ← Finset.sum_fiberwise (Finset.univ.filter Q) (fun tail => tail 0)
+    (fun tail => f (tail 0) * w tail)]
+  refine Finset.sum_congr rfl fun t _ => ?_
+  rw [← Finset.sum_filter, Finset.mul_sum, Finset.filter_filter]
+  refine Finset.sum_congr (by simp only [and_comm]) fun tail htail => ?_
+  rw [(Finset.mem_filter.1 htail).2.1]
 
 private theorem sum_weight_fiber {S : Type*} [Fintype S] [DecidableEq S] (D : DTMC S) (n : ℕ)
     (f : S → ℚ) :
     (∑ tail : Fin (n + 1) → S, f (tail 0) * D.pathWeight tail)
       = ∑ t, f t * (∑ tail : Fin (n + 1) → S,
         if tail 0 = t then D.pathWeight tail else 0) := by
-  have hrw : ∀ t : S, f t * (∑ tail : Fin (n + 1) → S,
-      if tail 0 = t then D.pathWeight tail else 0)
-      = ∑ tail : Fin (n + 1) → S,
-        (if tail 0 = t then f t * D.pathWeight tail else 0) := by
-    intro t
-    rw [Finset.mul_sum]
-    apply Finset.sum_congr rfl
-    intro tail _
-    by_cases h : tail 0 = t
-    · rw [ite_eq_left h, ite_eq_left h]
-    · rw [ite_eq_right h, ite_eq_right h, mul_zero]
-  rw [Finset.sum_congr rfl (fun t _ => hrw t)]
-  rw [Finset.sum_comm]
-  apply Finset.sum_congr rfl
-  intro tail _
-  have hsingle : (∑ t : S,
-      (if tail 0 = t then f t * D.pathWeight tail else (0 : ℚ)))
-      = f (tail 0) * D.pathWeight tail := by
-    have h0 : (∑ t : S,
-        (if tail 0 = t then f t * D.pathWeight tail else (0 : ℚ)))
-        = (if tail 0 = tail 0 then f (tail 0) * D.pathWeight tail
-          else (0 : ℚ)) :=
-      Fintype.sum_eq_single (tail 0) (fun t ht => by
-        have h : tail 0 ≠ t := fun heq => ht heq.symm
-        exact ite_eq_right h)
-    have h2 : (if tail 0 = tail 0 then f (tail 0) * D.pathWeight tail
-        else (0 : ℚ)) = f (tail 0) * D.pathWeight tail := ite_eq_left rfl
-    rw [h2] at h0
-    exact h0
-  exact hsingle.symm
+  simpa using sum_regroup_by_start n (fun _ => True) f D.pathWeight
 
 private theorem sum_weight_succ_unfold {S : Type*} [Fintype S] [DecidableEq S] (D : DTMC S)
     (n : ℕ) (s : S) :
@@ -333,52 +281,8 @@ private theorem sum_weight_succ_unfold {S : Type*} [Fintype S] [DecidableEq S] (
       (if p 0 = s then D.pathWeight (n := n + 1) p else (0 : ℚ)))
       = ∑ tail : Fin (n + 1) → S,
         D.pathWeight (n := n + 1) (Fin.cons (n := n + 1)
-          (α := fun _ : Fin (n + 1 + 1) => S) s tail) := by
-  let e := Fin.consEquiv (n := n + 1) (fun _ : Fin (n + 1 + 1) => S)
-  have hsum : (∑ p : Fin (n + 1 + 1) → S,
-      (if p 0 = s then D.pathWeight (n := n + 1) p else (0 : ℚ)))
-      = ∑ x : S × (Fin (n + 1) → S),
-        (if (e x) 0 = s then D.pathWeight (n := n + 1) (e x) else 0) := by
-    rw [← Equiv.sum_comp e]
-  rw [hsum, Fintype.sum_prod_type]
-  have heq : ∀ s0 : S, ∀ tail : Fin (n + 1) → S,
-      e (s0, tail) = Fin.cons (n := n + 1)
-        (α := fun _ : Fin (n + 1 + 1) => S) s0 tail := by
-    intro s0 tail
-    funext i
-    simp only [e, Fin.consEquiv_apply]
-  have hterm : ∀ s0 : S, ∀ tail : Fin (n + 1) → S,
-      (if (e (s0, tail)) 0 = s
-        then D.pathWeight (n := n + 1) (e (s0, tail)) else (0 : ℚ))
-      = (if s0 = s
-        then D.pathWeight (n := n + 1) (Fin.cons (n := n + 1)
-          (α := fun _ : Fin (n + 1 + 1) => S) s0 tail) else 0) := by
-    intro s0 tail
-    rw [heq s0 tail]
-    have h0 : ((Fin.cons (n := n + 1) (α := fun _ : Fin (n + 1 + 1) => S)
-      s0 tail) 0) = s0 := by simp only [Fin.cons_zero]
-    rw [h0]
-  have hcongr : (∑ s0 : S, ∑ tail : Fin (n + 1) → S,
-      (if (e (s0, tail)) 0 = s
-        then D.pathWeight (n := n + 1) (e (s0, tail)) else (0 : ℚ)))
-      = ∑ s0 : S, ∑ tail : Fin (n + 1) → S,
-        (if s0 = s
-        then D.pathWeight (n := n + 1) (Fin.cons (n := n + 1)
-          (α := fun _ : Fin (n + 1 + 1) => S) s0 tail) else 0) := by
-    apply Finset.sum_congr rfl
-    intro s0 _
-    apply Finset.sum_congr rfl
-    intro tail _
-    exact hterm s0 tail
-  rw [hcongr]
-  rw [Fintype.sum_eq_single s]
-  · apply Finset.sum_congr rfl
-    intro tail _
-    rw [ite_eq_left rfl]
-  · intro s0 hs0
-    apply Finset.sum_eq_zero
-    intro tail _
-    rw [ite_eq_right hs0]
+          (α := fun _ : Fin (n + 1 + 1) => S) s tail) :=
+  sum_start_eq_sum_cons n s D.pathWeight
 
 theorem sum_pathWeight_eq_one {S : Type*} [Fintype S] [DecidableEq S] (D : DTMC S)
     (n : ℕ) (s : S) :
@@ -425,56 +329,8 @@ private theorem sum_hit_fiber {S : Type*} [Fintype S] [DecidableEq S] (D : DTMC 
     (∑ tail : Fin (n + 1) → S,
       (if FirstHit A B tail then f (tail 0) * D.pathWeight tail else (0 : ℚ)))
       = ∑ t, f t * D.hitProb A B n t := by
-  have hrw : ∀ t : S, f t * D.hitProb A B n t
-      = ∑ tail : Fin (n + 1) → S,
-        (if tail 0 = t ∧ FirstHit A B tail
-          then f t * D.pathWeight tail else (0 : ℚ)) := by
-    intro t
-    unfold DTMC.hitProb
-    rw [Finset.mul_sum]
-    apply Finset.sum_congr rfl
-    intro tail _
-    by_cases h : tail 0 = t ∧ FirstHit A B tail
-    · rw [ite_eq_left h, ite_eq_left h]
-    · have e1 : (if tail 0 = t ∧ FirstHit A B tail then D.pathWeight tail
-          else (0 : ℚ)) = 0 := ite_eq_right h
-      have e2 : (if tail 0 = t ∧ FirstHit A B tail
-          then f t * D.pathWeight tail else (0 : ℚ)) = 0 := ite_eq_right h
-      rw [e1, e2, mul_zero]
-  have hmain : (∑ t, f t * D.hitProb A B n t)
-      = ∑ tail : Fin (n + 1) → S,
-        (if FirstHit A B tail then f (tail 0) * D.pathWeight tail
-          else (0 : ℚ)) := by
-    rw [Finset.sum_congr rfl (fun t _ => hrw t), Finset.sum_comm]
-    apply Finset.sum_congr rfl
-    intro tail _
-    by_cases hFH : FirstHit A B tail
-    · have hsingle : (∑ t : S, (if tail 0 = t ∧ FirstHit A B tail
-          then f t * D.pathWeight tail else (0 : ℚ)))
-          = f (tail 0) * D.pathWeight tail := by
-        have h0 : (∑ t : S, (if tail 0 = t ∧ FirstHit A B tail
-            then f t * D.pathWeight tail else (0 : ℚ)))
-            = (if tail 0 = tail 0 ∧ FirstHit A B tail
-              then f (tail 0) * D.pathWeight tail else (0 : ℚ)) :=
-          Fintype.sum_eq_single (tail 0) (fun t ht => by
-            have h : ¬ (tail 0 = t ∧ FirstHit A B tail) :=
-              fun h => ht h.1.symm
-            exact ite_eq_right h)
-        have h2 : (if tail 0 = tail 0 ∧ FirstHit A B tail
-            then f (tail 0) * D.pathWeight tail else (0 : ℚ))
-            = f (tail 0) * D.pathWeight tail :=
-          ite_eq_left ⟨rfl, hFH⟩
-        rw [h2] at h0
-        exact h0
-      rw [ite_eq_left hFH]
-      exact hsingle
-    · have hRHS : (if FirstHit A B tail then f (tail 0) * D.pathWeight tail
-          else (0 : ℚ)) = 0 := ite_eq_right hFH
-      rw [hRHS]
-      apply Finset.sum_eq_zero
-      intro t _
-      exact ite_eq_right (fun h => hFH h.2)
-  exact hmain.symm
+  unfold DTMC.hitProb
+  exact sum_regroup_by_start n (FirstHit A B) f D.pathWeight
 
 /-- Horizon zero: hit exactly when starting in `B`. -/
 theorem hitProb_zero (s : S) :
@@ -649,35 +505,6 @@ theorem hitProb_le_one (n : ℕ) (s : S) : D.hitProb A B n s ≤ 1 := by
 theorem hitProb_nonneg (n : ℕ) (s : S) : 0 ≤ D.hitProb A B n s := by
   exact hitProb_nonneg_aux D A B n s
 
-/-- Every horizon probability is below the unbounded reachability
-probability. -/
-theorem DTMC.hitProb_le_reachProb (n : ℕ) (s : S) :
-    (D.hitProb A B n s : ℝ) ≤ D.reachProb A B s := by
-  have hbdd : BddAbove (Set.range (fun n => (D.hitProb A B n s : ℝ))) := by
-    refine ⟨1, ?_⟩
-    rintro _ ⟨n, rfl⟩
-    change (D.hitProb A B n s : ℝ) ≤ 1
-    exact_mod_cast hitProb_le_one D A B n s
-  unfold DTMC.reachProb
-  exact le_ciSup hbdd n
-
-/-- The horizon probabilities converge to the unbounded reachability
-probability. -/
-theorem DTMC.tendsto_hitProb_reachProb (s : S) :
-    Filter.Tendsto (fun n => (D.hitProb A B n s : ℝ)) Filter.atTop
-      (nhds (D.reachProb A B s)) := by
-  have hmono : Monotone (fun n => (D.hitProb A B n s : ℝ)) := by
-    intro a b hab
-    change (D.hitProb A B a s : ℝ) ≤ (D.hitProb A B b s : ℝ)
-    exact_mod_cast (hitProb_mono D A B s) hab
-  have hbdd : BddAbove (Set.range (fun n => (D.hitProb A B n s : ℝ))) := by
-    refine ⟨1, ?_⟩
-    rintro _ ⟨n, rfl⟩
-    change (D.hitProb A B n s : ℝ) ≤ 1
-    exact_mod_cast hitProb_le_one D A B n s
-  unfold DTMC.reachProb
-  exact tendsto_atTop_ciSup hmono hbdd
-
 theorem DTMC.hitProb_cast_bdd {S : Type*} [Fintype S] [DecidableEq S] (D : DTMC S)
     (A B : Finset S) (s : S) :
     BddAbove (Set.range (fun n => (D.hitProb A B n s : ℝ))) := by
@@ -696,6 +523,21 @@ theorem DTMC.hitProb_cast_mono {S : Type*} [Fintype S] [DecidableEq S] (D : DTMC
     hitProb_mono (S := S) D A B s hmn
   change ((D.hitProb A B m s : ℚ) : ℝ) ≤ ((D.hitProb A B n s : ℚ) : ℝ)
   exact_mod_cast h
+
+/-- Every horizon probability is below the unbounded reachability
+probability. -/
+theorem DTMC.hitProb_le_reachProb (n : ℕ) (s : S) :
+    (D.hitProb A B n s : ℝ) ≤ D.reachProb A B s := by
+  unfold DTMC.reachProb
+  exact le_ciSup (DTMC.hitProb_cast_bdd D A B s) n
+
+/-- The horizon probabilities converge to the unbounded reachability
+probability. -/
+theorem DTMC.tendsto_hitProb_reachProb (s : S) :
+    Filter.Tendsto (fun n => (D.hitProb A B n s : ℝ)) Filter.atTop
+      (nhds (D.reachProb A B s)) := by
+  unfold DTMC.reachProb
+  exact tendsto_atTop_ciSup (DTMC.hitProb_cast_mono D A B s) (DTMC.hitProb_cast_bdd D A B s)
 
 /-- The reachability probability is a Bellman fixed point. -/
 theorem reachProb_apply (s : S) :
@@ -742,19 +584,13 @@ theorem reachProb_apply (s : S) :
           exact_mod_cast hs
         rw [hcast]
         simp only [Rat.cast_sum, Rat.cast_mul]
-      have hmono : Monotone (fun n => ((D.hitProb A B n s : ℚ) : ℝ)) :=
-        DTMC.hitProb_cast_mono D A B s
-      have hbdd : BddAbove (Set.range (fun n => ((D.hitProb A B n s : ℚ) : ℝ))) :=
-        DTMC.hitProb_cast_bdd D A B s
       have htend : Filter.Tendsto (fun n => ((D.hitProb A B n s : ℚ) : ℝ))
           Filter.atTop (nhds (⨆ n, ((D.hitProb A B n s : ℚ) : ℝ))) :=
-        tendsto_atTop_ciSup hmono hbdd
+        DTMC.tendsto_hitProb_reachProb D A B s
       have htend_each : ∀ t : S, Filter.Tendsto
           (fun n => ((D.hitProb A B n t : ℚ) : ℝ))
-          Filter.atTop (nhds (⨆ n, ((D.hitProb A B n t : ℚ) : ℝ))) := by
-        intro t
-        exact tendsto_atTop_ciSup (DTMC.hitProb_cast_mono D A B t)
-          (DTMC.hitProb_cast_bdd D A B t)
+          Filter.atTop (nhds (⨆ n, ((D.hitProb A B n t : ℚ) : ℝ))) :=
+        fun t => DTMC.tendsto_hitProb_reachProb D A B t
       have hsum_tend : Filter.Tendsto
           (fun n => ∑ t, (D.P s t : ℝ) * ((D.hitProb A B n t : ℚ) : ℝ))
           Filter.atTop
@@ -877,9 +713,6 @@ theorem reachProb_le_one (s : S) : D.reachProb A B s ≤ 1 := by
   unfold DTMC.reachProb
   apply ciSup_le
   intro n
-  have h := hitProb_le_one (S := S) D A B n s
-  have hc : ((D.hitProb A B n s : ℚ) : ℝ) ≤ ((1 : ℚ) : ℝ) := by
-    exact_mod_cast h
-  simpa using hc
+  exact_mod_cast hitProb_le_one D A B n s
 
 end Cslib.Probability

@@ -66,4 +66,52 @@ public theorem bileSaltFraction_bounds {Ka h HA A C pH pKa : ℝ} (hKa : 0 < Ka)
     exact ⟨⟨mono.monotone (by linarith), mono.monotone (by linarith)⟩,
       mono.injective.eq_iff, mono.injective.eq_iff⟩
 
+/-- **Bile-salt fraction of a bile acid near its pKa.** With one ionizable carboxyl group, ideal
+activities, and equilibrium `h * A = Ka * HA`, let `HA` be protonated bile acid, `A` deprotonated
+bile salt, and `C = HA + A > 0` the total concentration. All parameters are real, `Ka > 0`,
+`h > 0`, `pH = -Real.logb 10 h`, and `pKa = -Real.logb 10 Ka`, as in
+`HendersonHasselbalch.henderson_hasselbalch`. Then `s = A / C = 1 / (1 + 10 ^ (pKa - pH))`, and
+half deprotonation, equivalently `HA = A`, occurs exactly at `pH = pKa`. For every real `k ≥ 0`,
+within `k` pH units of pKa the fraction lies between `1 / (1 + 10 ^ k)` and
+`10 ^ k / (1 + 10 ^ k)`, with equality exactly at the corresponding endpoints. Within one unit,
+`1 / 11 ≤ s ≤ 10 / 11` and each form is at least `1 / 11` of the total. Powers of ten use
+`Real.rpow`. This bundles `HendersonHasselbalch.henderson_hasselbalch` and
+`bileSaltFraction_bounds`.
+
+Source: E. E. Abali, S. D. Cline, D. S. Franklin, and S. M. Viselli,
+*Lippincott Illustrated Reviews: Biochemistry*, 9th ed., Wolters Kluwer (2025), Chapter 18,
+Section V.A, "Structure", which gives a pKa of about 6 for the carboxyl group of a bile acid and
+says that in the duodenum (pH about 6) it is protonated in half of the molecules (the bile acids)
+and deprotonated in the rest (the bile salts). The fraction formula, the window bounds and the
+values `1 / 11` and `10 / 11` are derived here.
+
+Source: J. McMurry, *Organic Chemistry*, OpenStax (2023), Section 26.2,
+"Amino Acids and the Henderson–Hasselbalch Equation: Isoelectric Points",
+https://openstax.org/books/organic-chemistry/pages/26-2-amino-acids-and-the-henderson-hasselbalch-equation-isoelectric-points,
+which gives the Henderson–Hasselbalch relation and equal amounts of the two forms at
+`pH = pKa`; it does not state the window bounds or the values `1 / 11` and `10 / 11`. -/
+public theorem bile_salt_fraction_near_pka {Ka h HA A C pH pKa : ℝ}
+    (hKa : 0 < Ka) (hh : 0 < h)
+    (hpH : pH = -Real.logb 10 h) (hpKa : pKa = -Real.logb 10 Ka)
+    (heq : h * A = Ka * HA) (hC : HA + A = C) (hC₀ : 0 < C) :
+    let s := A / C
+    s = 1 / (1 + (10 : ℝ) ^ (pKa - pH)) ∧
+      (s = 1 / 2 ↔ pH = pKa) ∧
+      (HA = A ↔ pH = pKa) ∧
+      (∀ (k : ℝ) (_hk : 0 ≤ k) (_hwindow : |pH - pKa| ≤ k),
+        1 / (1 + (10 : ℝ) ^ k) ≤ s ∧
+          s ≤ (10 : ℝ) ^ k / (1 + (10 : ℝ) ^ k) ∧
+          (s = 1 / (1 + (10 : ℝ) ^ k) ↔ pH = pKa - k) ∧
+          (s = (10 : ℝ) ^ k / (1 + (10 : ℝ) ^ k) ↔ pH = pKa + k)) ∧
+      (|pH - pKa| ≤ 1 →
+        1 / 11 ≤ s ∧ s ≤ 10 / 11 ∧ 1 / 11 ≤ HA / C) := by
+  obtain ⟨_, hfrac, _, _, _, _, _, hHA⟩ :=
+    HendersonHasselbalch.henderson_hasselbalch hKa hh hpH hpKa heq hC hC₀
+  obtain ⟨hhalf, hwin, hone⟩ := bileSaltFraction_bounds hKa hh hpH hpKa heq hC hC₀
+  refine ⟨hfrac, hhalf, hHA, fun k _ hw => ?_, fun h1 => ?_⟩
+  · obtain ⟨⟨hlo, hhi⟩, heqlo, heqhi⟩ := hwin k hw
+    exact ⟨hlo, hhi, heqlo, heqhi⟩
+  · obtain ⟨⟨hs1, hs2⟩, ⟨hha, _⟩⟩ := hone h1
+    exact ⟨hs1, hs2, hha⟩
+
 end Domains.Biology.Biochemistry.BileSaltFraction
