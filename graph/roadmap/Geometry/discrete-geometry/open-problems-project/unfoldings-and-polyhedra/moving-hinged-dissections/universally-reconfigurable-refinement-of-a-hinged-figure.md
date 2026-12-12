@@ -1,0 +1,19 @@
+# A hinged refinement whose planar configurations are connected by motion
+
+Every hinged figure with simple oriented polygonal pieces has an open-chain refinement such that any two planar configurations of the refinement are joined by a continuous motion through legal planar configurations. This refinement has at most three times as many pieces as the total number of vertices counted over the pieces of the original figure. Every legal placement of the original figure induces a legal placement of the refinement in the same region. The theorem does not assert a motion of the original, unrefined figure.
+
+The chain refinement supplies an open chain of strictly obtuse triangles hinged at their acute vertices. Each triangle is then a strictly slender adornment of the segment between those vertices, so the straightening theorem applies to the chain: straighten one configuration, reverse the straightening of the other, and the two are joined through a common straight placement, with every hinge kept as an identification of piece vertices throughout.
+
+## Depends on
+
+- [Pieces and hinges of a hinged figure](../pieces-and-hinges-of-a-hinged-figure.md) and [planar configurations of a hinged figure](../planar-configurations-of-a-hinged-figure.md): no overlap of piece interiors and no topological crossing at coincident hinges, with legal boundary contact allowed; a refining map carries placements along.
+
+## Proof depends on
+
+- [Refining a hinged figure into an open chain of obtuse triangles](hinged-figure-chain-refinement.md), with the acute vertices of each triangle as the base endpoints
+- [Slender and strictly slender adornments](slender-and-strictly-slender-adornments.md)
+- [Straightening an open chain of strictly slender adornments](straightening-open-chains-of-strictly-slender-adornments.md)
+
+## Sources
+
+- Abbott, Abel, Charlton, Demaine, Demaine and Kominers, [*Hinged Dissections Exist*](https://erikdemaine.org/papers/HingedDissections_DCG/), *Discrete & Computational Geometry* **47** (2012), no. 1, 150–186, <https://doi.org/10.1007/s00454-010-9305-9>, read in the authors' version linked from that page, whose numbering these locators follow: §2.2, Lemma 2, and §4, Theorem 9 with its proof, which uses Theorems 11 and 12.
