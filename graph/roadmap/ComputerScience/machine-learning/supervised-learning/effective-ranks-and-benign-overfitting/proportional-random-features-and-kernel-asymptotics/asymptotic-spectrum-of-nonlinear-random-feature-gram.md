@@ -14,16 +14,22 @@ In the proportional limit $N/d \to \psi_1 \in (0, \infty)$ and $n/d \to \psi_2 \
 
 ## Proof depends on
 
-- [Marchenko–Pastur theorem for sample covariance matrices](../../../../../Probability/high-dimensional-probability/wigner-s-semicircle-law/spectral-laws-and-dyson-bm/marchenko-pastur-law-for-sample-covariance.md)
+- [Limiting spectral law of nonlinear random-feature matrices with polynomial activations](spectral-law-for-polynomial-activations.md)
+- [Polynomial approximation of analytic activations in nonlinear random-feature matrices](polynomial-approximation-of-analytic-activations.md)
 - [Stieltjes transforms and weak convergence](../../../../../Probability/high-dimensional-probability/wigner-s-semicircle-law/spectral-laws-and-dyson-bm/stieltjes-transform-weak-convergence-criterion.md)
 
 ## Expansion
 
-A complete expansion develops the nonlinear random-matrix spectral proof of Pennington–Worah (2017) and Benigni–Péché (2021):
+The pages above split Benigni and Péché's proof, in their notation: $X \in \mathbb R^{n_0 \times m}$ is the data,
+$W \in \mathbb R^{n_1 \times n_0}$ the weights, $M = \frac1m Y Y^*$ with $Y = f(W X / \sqrt{n_0})$, and
+$n_0 / m \to \phi$, $n_0 / n_1 \to \psi$. The moment method gives the limiting law and its fixed-point equation for
+polynomial activations, and a Taylor approximation passes to analytic ones. A good expansion still adds:
 
-1. **Moment / cumulant expansion of nonlinear entries.** Expand $\operatorname{Tr}((\frac{1}{n} Z^\top Z)^k)$ using the Hermite expansion of $\sigma(\langle x_i, \theta_j \rangle / \sqrt{d})$ under Gaussian or sub-Gaussian entries.
-2. **Vanishing of degree-$\ge 2$ cross-correlations.** Show that off-diagonal cumulants of order $\ge 2$ between distinct pairs $(i, j)$ contribute $o_d(1)$ to normalized traces while diagonal variances sum to $\mu_*^2$, matching the independent Gaussian noise matrix $\mu_* W$.
-3. **Self-consistent Stieltjes equation.** Deduce the deterministic limiting Stieltjes transform and conclude weak convergence of the empirical spectral distribution via the Stieltjes convergence criterion.
+1. **The linear-plus-noise identification.** A page for Péché's Theorem 1.4, which identifies the limit with the
+   limiting spectral distribution of the linear-plus-noise matrix in the statement, read in Péché's published note.
+2. **The approximation step for every $c_\sigma$.** The approximation step chooses $\delta_1 \in (0, \frac12)$ with
+   $(1 + c_\sigma)(\frac12 + \delta_1) < 1$ (Benigni–Péché, Section 4, equation (4.5)), which needs $c_\sigma < 1$; for
+   $c_\sigma \ge 1$ the source's argument does not apply as written.
 
 ## Sources
 
