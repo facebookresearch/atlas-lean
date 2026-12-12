@@ -2,6 +2,7 @@
 
 ## The kernel and the transform
 
+- [The Bochner–Martinelli kernel and integral formula](bochner-martinelli-kernel/README.md)
 - [Cauchy Green Kernel](cauchy-green-kernel.md)
 - [Locally Integrable cauchy Green Kernel](locally-integrable-cauchy-green-kernel.md)
 - [Cauchy Green Transform](cauchy-green-transform.md)
