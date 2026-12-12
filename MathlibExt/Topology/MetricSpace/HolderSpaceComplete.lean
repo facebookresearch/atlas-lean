@@ -17,8 +17,9 @@ import Mathlib.Topology.Algebra.Order.LiminfLimsup
 
 For $\alpha>0$ and an $\alpha$-Hölder function $f:[0,1]\to\mathbb R$, the Hölder norm is
 $\sup|f|+[f]_\alpha$. Here $[f]_\alpha$ is the least $C\ge0$ with $|f(x)-f(y)|\le C|x-y|^\alpha$
-(Mathlib's `nnHolderNorm`). A norm-Cauchy sequence is uniformly Cauchy and converges pointwise
-to some $g$. Letting $m\to\infty$ in $|(f_n-f_m)(x)-(f_n-f_m)(y)|\le\varepsilon|x-y|^\alpha$ and in
+for all $x,y\in[0,1]$ (Mathlib's `nnHolderNorm`).
+For a norm-Cauchy sequence $(f_n)$ with pointwise limit $g$, letting $m\to\infty$ in
+$|(f_n-f_m)(x)-(f_n-f_m)(y)|\le\varepsilon|x-y|^\alpha$ and in
 $|f_n-f_m|\le\varepsilon$ shows that $f_n-g$ is Hölder with small norm, so $g$ is Hölder and the
 sequence converges to it.
 -/
