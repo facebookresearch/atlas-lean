@@ -125,15 +125,17 @@ consistency of the `L²` and `C(Ω̄)` realizations, the smoothing from `L²(Ω)
 into `C(Ω)`, or the extension of `S` to arbitrary functions, which is a
 routine linear, contractive extension.
 
-Source: H. B. Stewart, "Generation of analytic semigroups by strongly
+Sources: H. B. Stewart, "Generation of analytic semigroups by strongly
 elliptic operators under general boundary conditions", Transactions of the
-American Mathematical Society 259 (1980), 299-310,
-https://doi.org/10.1090/S0002-9947-1980-0561838-4; read in A. Lunardi,
-"Linear and nonlinear diffusion problems" (Cortona lecture notes, 2004),
-Theorem 2.5.2(iii) for the realization in `C(Ω̄)` and Theorem 2.5.1(iii) for
-the realization in `Lᵖ(Ω)`, whose boundary operator `Bu = b₀u + ∑ᵢ bᵢ Dᵢu`
-under the transversality condition covers `∂/∂ν`, with Section 7.2.2, which
-applies the first to the Neumann Laplacian in `C(Ω̄)`. -/
+American Mathematical Society 259 (1980), 299-310, for the realization in
+`C(Ω̄)`, and S. Agmon, "On the eigenfunctions and on the eigenvalues of
+general elliptic boundary value problems", Communications on Pure and
+Applied Mathematics 15 (1962), 119-147, for the realization in `Lᵖ(Ω)`; both
+read in A. Lunardi, "Linear and nonlinear diffusion problems" (Cortona
+lecture notes, 2004), Theorem 2.5.2(iii) and Theorem 2.5.1(iii) respectively,
+whose boundary operator `Bu = b₀u + ∑ᵢ bᵢ Dᵢu` under the transversality
+condition covers `∂/∂ν`, with Section 7.2.2, which applies the first to the
+Neumann Laplacian in `C(Ω̄)`. -/
 theorem_wanted exists_neumannHeatPropagator (Ω : Set (E n))
     (hΩ : IsSmoothBoundedDomain Ω) (d₃ : ℝ) (hd : 0 < d₃) :
     ∃ S : ℝ → (E n → ℝ) → E n → ℝ, IsNeumannHeatPropagator Ω d₃ S
