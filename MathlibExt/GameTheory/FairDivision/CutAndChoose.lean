@@ -19,14 +19,17 @@ Fair allocations of the cake `[0, 1]` for Robertson–Webb valuations
 agents. An allocation `A` gives agent `i` the piece `A i ⊆ ℝ`, which agent `j` values at
 `(V j).measure.real (A i)`. It is proportional when each of the `n` agents values its own
 piece at least `1 / n`, and envy-free when no agent values another agent's piece above its
-own. The valuations in this file are Robertson–Webb valuations only: probability measures
-supported on `[0, 1]` in which every singleton is null, so point masses are excluded; nothing
-here is stated for arbitrary normalized additive valuations.
+own. Apart from the first two theorems, the valuations in this file are Robertson–Webb
+valuations: probability measures supported on `[0, 1]` in which every singleton is null, so
+point masses are excluded.
 
-For two agents with Robertson–Webb valuations, an allocation whose two pieces have total
-value one to each agent is
-proportional if and only if it is envy-free (`isProportional_iff_isEnvyFree_of_fin_two`); the
-total-value hypothesis is needed, since two empty pieces are envy-free but not proportional.
+For two agents, an allocation whose two pieces have total value one to each agent is
+proportional if and only if it is envy-free, for valuations given by arbitrary real functions on
+the subsets of any cake (`MathlibExt.GameTheory.FairDivision.proportional_iff_envyFree_of_fin_two`)
+and so for Robertson–Webb valuations (`isProportional_iff_isEnvyFree_of_fin_two`). Without the
+total-value hypothesis the equivalence can fail: if both agents value the empty set at zero,
+assigning the empty set to both is envy-free but not proportional
+(`MathlibExt.GameTheory.FairDivision.envyFree_and_not_proportional_of_eq_empty`).
 
 Cut and choose (`cutAndChoose`): agent `0` answers the cut query
 `cut(0, 1/2)` with the least point `y` such that `[0, y]` is worth `1/2` to it
@@ -54,6 +57,56 @@ oracle, the Dubins–Spanier protocol, and envy-free protocols for three or more
 set_option autoImplicit false
 
 open MeasureTheory Set
+
+namespace MathlibExt.GameTheory.FairDivision
+
+/-- **Proportionality and envy-freeness coincide for two agents.** Let two agents value the
+subsets of a cake $\alpha$ by arbitrary real functions $V_0$ and $V_1$, and let the allocation
+$A$ give agent $i$ the piece $A_i$. If $A$ is complete for each agent, $V_i(A_0) + V_i(A_1) = 1$
+for $i = 0, 1$, then $A$ is proportional, $V_i(A_i) \ge 1/2$ for each agent $i$, if and only if
+it is envy-free, $V_i(A_j) \le V_i(A_i)$ for all agents $i$ and $j$.
+
+Source: derived here, for the two-agent equivalence of A. D. Procaccia, *Cake Cutting
+Algorithms*, in F. Brandt, V. Conitzer, U. Endriss, J. Lang and A. D. Procaccia (eds.),
+*Handbook of Computational Social Choice*, Cambridge University Press, 2016, Chapter 13 (not
+read); read as posted by A. D. Procaccia: §13.2 (p. 3), which is stated there for additive,
+normalized, divisible and non-negative valuations on the cake $[0, 1]$ and for allocations that
+partition the cake.
+-/
+theorem proportional_iff_envyFree_of_fin_two {α : Type*} (V : Fin 2 → Set α → ℝ)
+    (A : Fin 2 → Set α) (hA : ∀ i, V i (A 0) + V i (A 1) = 1) :
+    (∀ i, 1 / 2 ≤ V i (A i)) ↔ ∀ i j, V i (A j) ≤ V i (A i) := by
+  have h0 := hA 0
+  have h1 := hA 1
+  constructor
+  · intro hP
+    have hP0 := hP 0
+    have hP1 := hP 1
+    simp only [Fin.forall_fin_two]
+    refine ⟨⟨?_, ?_⟩, ?_, ?_⟩ <;> linarith
+  · intro hE
+    have hE0 := hE 0 1
+    have hE1 := hE 1 0
+    simp only [Fin.forall_fin_two]
+    constructor <;> linarith
+
+/-- **Two empty pieces are envy-free but not proportional.** Let two agents value the subsets of
+a cake $\alpha$ by real functions $V_0$ and $V_1$ that vanish on the empty set, as additive
+valuations do. The allocation $A$ of two empty pieces is envy-free, $V_i(A_j) \le V_i(A_i)$ for
+all agents $i$ and $j$, but it is not proportional: not every agent $i$ has
+$V_i(A_i) \ge 1/2$. Completeness is needed for proportionality and envy-freeness to coincide.
+
+Source: derived here.
+-/
+theorem envyFree_and_not_proportional_of_eq_empty {α : Type*} (V : Fin 2 → Set α → ℝ)
+    (hV : ∀ i, V i ∅ = 0) (A : Fin 2 → Set α) (hA : ∀ i, A i = ∅) :
+    (∀ i j, V i (A j) ≤ V i (A i)) ∧ ¬ ∀ i, 1 / 2 ≤ V i (A i) := by
+  refine ⟨fun i j => by rw [hA i, hA j], fun h => ?_⟩
+  have h0 := h 0
+  rw [hA 0, hV 0] at h0
+  norm_num at h0
+
+end MathlibExt.GameTheory.FairDivision
 
 namespace MathlibExt.GameTheory.FairDivision.RobertsonWebb
 
@@ -130,22 +183,8 @@ theorem isProportional_iff_isEnvyFree_of_fin_two (V : Fin 2 → RWValuation) (A 
   have hcard : (1 : ℝ) / (Fintype.card (Fin 2) : ℝ) = 1 / 2 := by
     rw [Fintype.card_fin]
     norm_num
-  constructor
-  · intro hP
-    have hP0 := hP 0
-    have hP1 := hP 1
-    rw [hcard] at hP0 hP1
-    have hA0 := hA 0
-    have hA1 := hA 1
-    change ∀ i j, (V i).measure.real (A j) ≤ (V i).measure.real (A i)
-    simp only [Fin.forall_fin_two]
-    refine ⟨⟨?_, ?_⟩, ?_, ?_⟩ <;> linarith
-  · intro hE i
-    have h1 := hA i
-    have h2 := hE i 0
-    have h3 := hE i 1
-    rw [hcard]
-    linarith
+  simp only [IsProportional, IsEnvyFree, hcard]
+  exact proportional_iff_envyFree_of_fin_two (fun i X => (V i).measure.real X) A hA
 
 /-- The answer of `V` to the cut query `cut(0, 1/2)`: the least point `y ∈ [0, 1]` such that
 `[0, y]` is worth `1/2` (`RWValuation.isLeast_halfCut`). The fallback `0` is never used, as the

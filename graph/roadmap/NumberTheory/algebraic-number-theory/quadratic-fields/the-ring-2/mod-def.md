@@ -1,4 +1,4 @@
-# Remainder of the rounding division on $\mathbb{Z}(\sqrt{-2})$
+# Remainder of the rounding division on $\mathbb{Z}[\sqrt{-2}]$
 
 For all $x, y$ in
 $\mathbb{Z}[\sqrt{-2}]$, the remainder is $x \bmod y = x - y\,(x / y)$,

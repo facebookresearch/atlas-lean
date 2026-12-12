@@ -16,7 +16,9 @@ The connecting map exists for the satisfiable `k ⟶ k ⟶ 0` over a compact gro
 conjugate of the snake-lemma connecting map, and the three short complexes are the expected ones;
 the exactness and `IsZero` statements apply as stated. The split `k ⟶ k × k ⟶ k` (first
 inclusion, second projection), whose end terms are both nonzero for nontrivial `k`, satisfies
-`TopRep.ContShortExact`, and its long exact sequence holds over a compact group.
+`TopRep.ContShortExact`, and its long exact sequence holds over a compact group. The degree-zero
+connecting map `δ₀` and the short complexes through it unfold as expected, and
+`longExactSequence_exact` applies, to the split sequence too.
 -/
 
 namespace MathlibExtTest.ContLongExactSequence
@@ -126,6 +128,32 @@ example (n : ℕ)
     Epi (δ hS n (n + 1) rfl) ∧ Mono (δ hS n (n + 1) rfl) ∧ IsIso (δ hS n (n + 1) rfl) :=
   ⟨epi_δ_of_isZero hS n hs, mono_δ_of_isZero hS n h, isIso_δ_of_isZero hS n h hs⟩
 
+-- `δ₀` is `δ` in degree `0` after the inverse of `zeroIso`.
+example : δ₀ hS = (forget₂ (TopModuleCat k) (ModuleCat k)).map (zeroIso S.X₃).inv ≫
+    δ hS 0 1 rfl := rfl
+
+-- The two degree-zero short complexes have the expected maps.
+example : (invariantsShortComplex₃ hS).f =
+    (forget₂ (TopModuleCat k) (ModuleCat k)).map ((invariantsFunctor k G).map S.g) := rfl
+
+example : (invariantsShortComplex₃ hS).g = δ₀ hS := rfl
+
+example : (invariantsShortComplex₁ hS).f = δ₀ hS := rfl
+
+example : (invariantsShortComplex₁ hS).g =
+    (forget₂ (TopModuleCat k) (ModuleCat k)).map (map (.id G) S.f 1) := rfl
+
+-- The sequence from the invariants on: injective at `X₁^G`, exact at `X₂^G`, `X₃^G`, `H¹(G, X₁)`.
+example : Function.Injective ((forget₂ (TopModuleCat k) (ModuleCat k)).map
+      ((invariantsFunctor k G).map S.f)).hom ∧
+    (S.map (invariantsFunctor k G ⋙ forget₂ (TopModuleCat k) (ModuleCat k))).Exact ∧
+    (invariantsShortComplex₃ hS).Exact ∧ (invariantsShortComplex₁ hS).Exact :=
+  ⟨(longExactSequence_exact hS).1, (longExactSequence_exact hS).2.1,
+    (longExactSequence_exact hS).2.2.1, (longExactSequence_exact hS).2.2.2.1⟩
+
 end General
+
+-- The whole long exact sequence of `k ⟶ k × k ⟶ k`, for a compact group.
+example [CompactSpace G] := longExactSequence_exact (splitSES_contShortExact (k := k) (G := G))
 
 end MathlibExtTest.ContLongExactSequence

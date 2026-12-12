@@ -47,7 +47,9 @@ $\operatorname{div}(s)$ that meet the generic fibre contribute.
 - H. Gillet and C. Soulé, "Arithmetic intersection theory", Publ. Math. IHÉS 72 (1990), 93–174,
   <http://www.numdam.org/item?id=PMIHES_1990__72__93_0>: 1.1.6 (ii) (normalization of $d^c$), p. 100,
   and (1.3.1.1), p. 103.
-- Provenance: Alpöge's Lean library (<https://alpo.ge/remark.pdf>; source mirror
-  <https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>) uses a related identity, on the complex points of its arithmetic
+- Provenance: Alpöge's Lean code in the repository leanprover-community/riemann-hypothesis, commit
+  79c751e0b0a5ea3bbfc20198c852fa85f28661e6
+  (<https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>),
+  whose README (read on 11 December 2026, at commit f2af39bd) says that the proof was originally published without a license and that the repository uses the Apache License 2.0, uses a related identity, on the complex points of its arithmetic
   varieties, with smooth conjugation-invariant metrics and a sum over the horizontal components of the
   divisor, as `GlobalTheory.CompanionTheory.Hypotheses₂.PoincareLelongInv`.

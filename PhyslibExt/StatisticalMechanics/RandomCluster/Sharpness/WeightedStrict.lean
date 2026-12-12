@@ -92,68 +92,6 @@ noncomputable def weightedPhaseEnvelopeSig
 /-! ## B. Bounds and limits -/
 
 open Classical in
-lemma weightedOuterInnerConn_nonneg
-    (d n : Nat) (J : Sym2 (Site d) -> Real) (hJ : forall e, 0 < J e)
-    (q beta : Real) (hq : 1 <= q) (hbeta : 0 < beta)
-    (x : Site d) (j : Nat) :
-    0 <= weightedOuterInnerConn d n J q beta x j := by
-  apply mean_indicator_nonneg
-  intro omega
-  exact (activeBCProb_pos _ _
-    (betaParams_pos (fun e => hJ (Sym2.map Subtype.val e)) hbeta)
-    (betaParams_lt_one _ beta) (zero_lt_one.trans_le hq) omega).le
-
-open Classical in
-lemma weightedOuterInnerConn_le_one
-    (d n : Nat) (J : Sym2 (Site d) -> Real) (hJ : forall e, 0 < J e)
-    (q beta : Real) (hq : 1 <= q) (hbeta : 0 < beta)
-    (x : Site d) (j : Nat) :
-    weightedOuterInnerConn d n J q beta x j <= 1 := by
-  let mu := activeBCProb (boxGraph d (2 * n))
-    (wiredBoxBoundaryGraph d (2 * n))
-    (betaParams (boxCoupling J (2 * n)) beta) q
-  have hmu0 : forall omega, 0 <= mu omega := fun omega =>
-    (activeBCProb_pos _ _
-      (betaParams_pos (fun e => hJ (Sym2.map Subtype.val e)) hbeta)
-      (betaParams_lt_one _ beta) (zero_lt_one.trans_le hq) omega).le
-  have hsum : ∑ omega, mu omega = 1 :=
-    activeBCProb_sum_eq_one _ _
-      (betaParams_pos (fun e => hJ (Sym2.map Subtype.val e)) hbeta)
-      (betaParams_lt_one _ beta) (zero_lt_one.trans_le hq)
-  calc
-    weightedOuterInnerConn d n J q beta x j <=
-        Lindeberg.mean mu (fun _ => (1 : Real)) := by
-      unfold weightedOuterInnerConn Lindeberg.mean
-      apply Finset.sum_le_sum
-      intro omega _
-      apply mul_le_mul_of_nonneg_right _ (hmu0 omega)
-      change (if ConnectedToSet d
-        (liftCfg (boxActiveEdge d n)
-          (restrictConfig (boxActiveEdgeLE d (n_le_two_mul n)) omega))
-        x (centeredBoundary x j) then (1 : Real) else 0) <= 1
-      split <;> norm_num
-    _ = 1 := Lindeberg.mean_const mu hsum 1
-
-open Classical in
-lemma weightedOuterInnerConn_antitone
-    (d n : Nat) (J : Sym2 (Site d) -> Real) (hJ : forall e, 0 < J e)
-    (q beta : Real) (hq : 1 <= q) (hbeta : 0 < beta)
-    (x : Site d) : Antitone (weightedOuterInnerConn d n J q beta x) := by
-  intro j k hjk
-  apply ReachBoxCrossing.mean_indicator_mono
-  · intro omega
-    exact (activeBCProb_pos _ _
-      (betaParams_pos (fun e => hJ (Sym2.map Subtype.val e)) hbeta)
-      (betaParams_lt_one _ beta) (zero_lt_one.trans_le hq) omega).le
-  · intro omega hconn
-    obtain ⟨y, hy, hxy⟩ := hconn
-    rcases hxy with ⟨w⟩
-    change centeredRadius x y = k at hy
-    obtain ⟨z, hz, hxz⟩ :=
-      openWalk_hits_centeredBoundary w (hjk.trans_eq hy.symm)
-    exact ⟨z, hz, hxz⟩
-
-open Classical in
 lemma weightedOuterInnerConn_zero
     (d n : Nat) (J : Sym2 (Site d) -> Real) (hJ : forall e, 0 < J e)
     (q beta : Real) (hq : 1 <= q) (hbeta : 0 < beta)
@@ -176,6 +114,60 @@ lemma weightedOuterInnerConn_zero
   unfold weightedOuterInnerConn
   rw [hall]
   exact Lindeberg.mean_const mu hsum 1
+
+open Classical in
+/-- For positive couplings `J`, `q ≥ 1` and `beta > 0`, the random-cluster weight
+  `activeBCProb` on the box of radius `2n` with wired boundary is nonnegative at every
+  configuration `omega`. -/
+private lemma wiredBoxActiveBCProb_nonneg
+    (d n : Nat) (J : Sym2 (Site d) -> Real) (hJ : forall e, 0 < J e)
+    (q beta : Real) (hq : 1 <= q) (hbeta : 0 < beta)
+    (omega : ConfigSpace (boxGraph d (2 * n)).edgeSet) :
+    0 <= activeBCProb (boxGraph d (2 * n)) (wiredBoxBoundaryGraph d (2 * n))
+      (betaParams (boxCoupling J (2 * n)) beta) q omega :=
+  (activeBCProb_pos _ _
+      (betaParams_pos (fun e => hJ (Sym2.map Subtype.val e)) hbeta)
+      (betaParams_lt_one _ beta) (zero_lt_one.trans_le hq) omega).le
+
+open Classical in
+lemma weightedOuterInnerConn_nonneg
+    (d n : Nat) (J : Sym2 (Site d) -> Real) (hJ : forall e, 0 < J e)
+    (q beta : Real) (hq : 1 <= q) (hbeta : 0 < beta)
+    (x : Site d) (j : Nat) :
+    0 <= weightedOuterInnerConn d n J q beta x j := by
+  apply mean_indicator_nonneg
+  exact wiredBoxActiveBCProb_nonneg d n J hJ q beta hq hbeta
+
+open Classical in
+lemma weightedOuterInnerConn_le_one
+    (d n : Nat) (J : Sym2 (Site d) -> Real) (hJ : forall e, 0 < J e)
+    (q beta : Real) (hq : 1 <= q) (hbeta : 0 < beta)
+    (x : Site d) (j : Nat) :
+    weightedOuterInnerConn d n J q beta x j <= 1 := by
+  calc
+    weightedOuterInnerConn d n J q beta x j <=
+        weightedOuterInnerConn d n J q beta x 0 := by
+      apply ReachBoxCrossing.mean_indicator_mono
+      · exact wiredBoxActiveBCProb_nonneg d n J hJ q beta hq hbeta
+      · intro omega _
+        exact ⟨x, centeredRadius_self x, connected_refl _ _⟩
+    _ = 1 := weightedOuterInnerConn_zero d n J hJ q beta hq hbeta x
+
+open Classical in
+lemma weightedOuterInnerConn_antitone
+    (d n : Nat) (J : Sym2 (Site d) -> Real) (hJ : forall e, 0 < J e)
+    (q beta : Real) (hq : 1 <= q) (hbeta : 0 < beta)
+    (x : Site d) : Antitone (weightedOuterInnerConn d n J q beta x) := by
+  intro j k hjk
+  apply ReachBoxCrossing.mean_indicator_mono
+  · exact wiredBoxActiveBCProb_nonneg d n J hJ q beta hq hbeta
+  · intro omega hconn
+    obtain ⟨y, hy, hxy⟩ := hconn
+    rcases hxy with ⟨w⟩
+    change centeredRadius x y = k at hy
+    obtain ⟨z, hz, hxz⟩ :=
+      openWalk_hits_centeredBoundary w (hjk.trans_eq hy.symm)
+    exact ⟨z, hz, hxz⟩
 
 lemma weightedPhaseProfile_nonneg
     (d : Nat) {P : Type*}

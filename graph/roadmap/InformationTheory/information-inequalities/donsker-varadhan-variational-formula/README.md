@@ -11,6 +11,8 @@ Relative entropy is the Legendre transform of the logarithmic moment generating 
 - [Donsker–Varadhan inequality for bounded test functions](integral-sub-log-integral-exp-le-to-real.md)
 - [Gibbs variational principle](is-greatest-integral-sub-kl-div.md)
 - [Donsker–Varadhan variational formula](kl-div-eq-i-sup.md)
+- [Exponential moments give integrability under a measure of finite relative entropy](integrable-of-integrable-exp-abs.md)
+- [Expectations under a change of measure of finite relative entropy](abs-integral-sub-integral-le-sqrt.md)
 - [Donsker–Varadhan lower bound on the supremum](kl-div-le-i-sup-of-absolutely-continuous.md)
 - [Measurability of the clamped logarithm](measurable-clamp-log.md)
 - [Donsker–Varadhan inequality in extended nonnegative reals](of-real-integral-sub-log-integral-exp-le.md)

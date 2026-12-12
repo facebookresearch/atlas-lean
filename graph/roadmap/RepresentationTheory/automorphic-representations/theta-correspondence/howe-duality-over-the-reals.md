@@ -68,8 +68,10 @@ For unitary dual pairs, $G = \mathrm{U}(p, q)$ and $G' = \mathrm{U}(r, s)$ in $\
 - W. T. Gan and S. Takeda, "A proof of the Howe duality conjecture", J. Amer. Math. Soc. 29 (2016),
   473–493, arXiv:1407.1995 (version 4): remark (1) after Theorem 1.2 (the study of $K$-types "was used to
   establish the conjecture in the archimedean cases").
-- Provenance: Alpöge's Lean library (<https://alpo.ge/remark.pdf>; source mirror
-  <https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>)
+- Provenance: Alpöge's Lean code in the repository leanprover-community/riemann-hypothesis, commit
+  79c751e0b0a5ea3bbfc20198c852fa85f28661e6
+  (<https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>),
+  whose README (read on 11 December 2026, at commit f2af39bd) says that the proof was originally published without a license and that the repository uses the Apache License 2.0,
   states a specialized analogue, for unitary dual pairs at the archimedean places of a CM extension in the
   polynomial Fock model (a bound on chains of theta submodules and a unique-quotient property), as
   `GlobalTheory.Published.HoweDualityReal`.

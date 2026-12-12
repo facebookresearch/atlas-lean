@@ -1,4 +1,4 @@
-# Sine basis functions on $(0, 1)$
+# Sine basis functions on $[0, 1]$
 
 For a positive integer $k$, the $k$-th sine basis function
 is $u_k : \mathbb{R} \to \mathbb{R}$, $u_k(x) = \sqrt{2} \sin(k\pi x)$.

@@ -22,3 +22,13 @@
 ## Regular graphs
 
 - [Phase transition of the birth-death Moran process on connected regular graphs](fixation-prob-phase-transition-of-is-reg.md)
+
+## Lower bounds on the extinction probability of the Moran process on graphs
+
+- [Extinction probability from a mutant set](extinction-prob-from.md)
+- [Extinction probability of the Moran process on a digraph](moran-extinction-prob.md)
+
+## Incubators
+
+- [Small-set expander on a vertex set](is-small-set-expander-on.md)
+- [Incubator with branching factor $b$](is-incubator.md)

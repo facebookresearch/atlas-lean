@@ -53,7 +53,9 @@ diagrams with at most $\min(n, m)$ rows, are matched one to one.
 - R. Howe, "Remarks on classical invariant theory", Trans. Amer. Math. Soc. 313 (1989), 539–570,
   <https://doi.org/10.1090/S0002-9947-1989-0986027-X>: Theorems 7–9 (the classical invariant theory behind
   (3.9)), and §4 (d) (the decomposition of $S(V \otimes D)$ under $\mathrm{GL}(V) \times \mathrm{GL}(D)$).
-- Provenance: Alpöge's Lean library (<https://alpo.ge/remark.pdf>; source mirror
-  <https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>)
+- Provenance: Alpöge's Lean code in the repository leanprover-community/riemann-hypothesis, commit
+  79c751e0b0a5ea3bbfc20198c852fa85f28661e6
+  (<https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>),
+  whose README (read on 11 December 2026, at commit f2af39bd) says that the proof was originally published without a license and that the repository uses the Apache License 2.0,
   states the ordinary polynomial $(\mathrm{GL}_n(\mathbb{C}), \mathrm{GL}_m(\mathbb{C}))$ decomposition and its restriction
   to $\mathrm{U}(n) \times \mathrm{U}(m)$, for positive ranks, as `GlobalTheory.Published.GLHoweDuality`.

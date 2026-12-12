@@ -48,6 +48,8 @@ carrying their $\ell$-adic topologies.
   version 2.3 (May 2020), <https://www.mathi.uni-heidelberg.de/~schmidt/NSW2e/>: Chapter II, §7, (2.7.5),
   (2.7.6), (2.7.10)–(2.7.12) (continuous cochain cohomology of $\mathbb{Z}_\ell$-modules); (7.3.8) Corollary (the
   Euler characteristic of $\mathbb{Z}_\ell(j)$, equal to $-[k : \mathbb{Q}_p]$ for $\ell = p$).
-- Provenance: L. Alpöge's Lean library (<https://alpo.ge/remark.pdf>; source mirror
-  <https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>)
+- Provenance: L. Alpöge's Lean code in the repository leanprover-community/riemann-hypothesis, commit
+  79c751e0b0a5ea3bbfc20198c852fa85f28661e6
+  (<https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>),
+  whose README (read on 11 December 2026, at commit f2af39bd) says that the proof was originally published without a license and that the repository uses the Apache License 2.0,
   uses the duality for $p$-adic representations inside `GlobalTheory.Published.BlochKatoLocal`.

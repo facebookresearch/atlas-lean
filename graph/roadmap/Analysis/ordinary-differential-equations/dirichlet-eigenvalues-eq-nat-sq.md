@@ -1,4 +1,4 @@
-# Dirichlet eigenvalues of $-y'' = \lambda y$ on $(0, \pi)$
+# Dirichlet eigenvalues of $-y'' = \lambda y$ on $[0, \pi]$
 
 For every real number
 $\lambda$, the following are equivalent:
