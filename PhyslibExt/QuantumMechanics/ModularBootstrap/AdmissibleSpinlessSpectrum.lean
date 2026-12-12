@@ -8,12 +8,39 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.Data.PNat.Defs
 public import Mathlib.Topology.Algebra.InfiniteSum.Defs
 
-/-! # Admissible spectra for spinless modular crossing -/
+/-!
+# Admissible spectra for spinless modular crossing
+
+The reduced partition function of a spinless spectrum, with its vacuum contribution separated,
+and the admissibility predicate of the spectral relaxation of spinless modular crossing.
+
+## i. Overview
+
+`WantedExt.Physics.spinlessReducedPartition` is the reduced partition function, and
+`WantedExt.Physics.admissibleSpinlessSpectrum` the admissibility predicate together with its
+defining equivalence, as the subtype the planned page was stated with; both keep their names so
+that their pages stay linked.
+
+## ii. Key results
+
+- `WantedExt.Physics.spinlessReducedPartition`: the reduced partition function `Ẑ(β)`.
+- `WantedExt.Physics.admissibleSpinlessSpectrum`: admissibility of a spinless spectrum.
+
+## iii. Table of contents
+
+- A. The reduced partition function and admissibility
+
+## iv. References
+
+- *The spinless modular bootstrap at large central charge*, version 1 (November 2026), §2.1 and
+  Definition 2.1, p. 8, https://hexagonmath.org/pdf/2611.00174v1#page=8.
+
+## A. The reduced partition function and admissibility
+-/
 
 namespace WantedExt.Physics
 
@@ -43,7 +70,7 @@ nonvacuum null descendants. The standing assumption `c ≥ 40` belongs to later 
 Source: *The spinless modular bootstrap at large central charge*, version 1 (November 2026),
 §2.1 and Definition 2.1, p. 8, https://hexagonmath.org/pdf/2611.00174v1#page=8;
 standing charge assumption, p. 13, https://hexagonmath.org/pdf/2611.00174v1#page=13. -/
-public def_wanted admissibleSpinlessSpectrum :
+public def admissibleSpinlessSpectrum :
     { admissible : ℝ → (ℕ+ → ℝ) → (ℕ+ → ℝ) → Prop //
       ∀ (c : ℝ) (t d : ℕ+ → ℝ),
         admissible c t d ↔
@@ -55,6 +82,17 @@ public def_wanted admissibleSpinlessSpectrum :
           (∀ β : ℝ, 0 < β → Summable (fun n : ℕ+ =>
             d n * Real.exp (-2 * Real.pi * β * t n))) ∧
           (∀ β : ℝ, 0 < β → spinlessReducedPartition c t d β =
-            β⁻¹ * spinlessReducedPartition c t d (1 / β)) }
+            β⁻¹ * spinlessReducedPartition c t d (1 / β)) } :=
+  ⟨fun c t d =>
+    let a := (c - 1) / 12
+    1 < c ∧
+    (∀ n : ℕ+, -a < t n) ∧
+    (∀ n : ℕ+, 0 < d n) ∧
+    (∀ L U : ℝ, {n : ℕ+ | L ≤ t n ∧ t n ≤ U}.Finite) ∧
+    (∀ β : ℝ, 0 < β → Summable (fun n : ℕ+ =>
+      d n * Real.exp (-2 * Real.pi * β * t n))) ∧
+    (∀ β : ℝ, 0 < β → spinlessReducedPartition c t d β =
+      β⁻¹ * spinlessReducedPartition c t d (1 / β)),
+    fun _ _ _ => Iff.rfl⟩
 
 end WantedExt.Physics
