@@ -5,7 +5,7 @@ Let $\mathcal L$ be a [logic](logics-and-capturing-polynomial-time.md), that is,
 - (C2') there is a computable function that associates with every $\mathcal L$-sentence $\varphi\in\mathcal L[\tau]$ an algorithm $M$ such that $M$ decides the query $Q_\varphi$ in polynomial time (without an explicit polynomial clock);
 - (C2'') every Boolean query definable in $\mathcal L$ is decidable in polynomial time (without computing an evaluating algorithm from the sentence).
 
-Obviously (C2) implies (C2'). In the presence of (L1), (L2) and (C1), it is an open question whether (C2') implies (C2). Chandra and Harel's question for a recursive enumeration of the PTIME queries is equivalent to Gurevich's question whether some logic captures PTIME, except that (C2) is replaced by (C2'). The condition (C2'') is too weak for the database application of the question, since it does not give the system a way to find an efficient algorithm for a given query.
+Obviously (C2) implies (C2'). In the presence of (L1), (L2) and (C1), Grohe (LICS 2008, author copy) states that it is an open question whether (C2') implies (C2); this page does not certify its present status. Chandra and Harel's question for a recursive enumeration of the PTIME queries is equivalent to Gurevich's question whether some logic captures PTIME, except that (C2) is replaced by (C2'). The condition (C2'') is too weak for the database application of the question, since it does not give the system a way to find an efficient algorithm for a given query.
 
 *Capturing on a class.* Let $\mathcal C$ be a class of structures closed under isomorphism. A logic $\mathcal L$ *captures PTIME on $\mathcal C$* if for every vocabulary $\tau$:
 

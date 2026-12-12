@@ -4,7 +4,7 @@ Let $\mathrm{FP}$ be fixed-point logic (for this purpose it is safe to think of 
 
 The logic $\mathrm{OFP}$ has $\mathrm{OFP}[\tau]=\mathrm{FP}[\tau\cup\{\le_\tau\}]$ for every $\tau$, and for a $\tau$-structure $\mathfrak A$ and $\varphi\in\mathrm{OFP}[\tau]$, $\mathfrak A\models_{\mathrm{OFP}}\varphi$ iff $\varphi$ is order invariant on all $\tau$-structures $\mathfrak B$ with $|\mathfrak B|\le|\mathfrak A|$ and $(\mathfrak A,\le)\models_{\mathrm{FP}}\varphi$ for some, and hence for all, linear orders $\le$ of $\mathfrak A$.
 
-**Theorem.** $\mathrm{OFP}$ is a [logic](logics-and-capturing-polynomial-time.md) satisfying (C1) and (C2'') of the [conditions for capturing polynomial time](weaker-conditions-for-capturing-polynomial-time.md). Whether $\mathrm{OFP}$ satisfies (C2) or (C2') is an open question.
+**Theorem.** $\mathrm{OFP}$ is a [logic](logics-and-capturing-polynomial-time.md) satisfying (C1) and (C2'') of the [conditions for capturing polynomial time](weaker-conditions-for-capturing-polynomial-time.md). Grohe (LICS 2008, author copy) states that it is an open question whether $\mathrm{OFP}$ satisfies (C2) or (C2'); this page does not certify its present status.
 
 ## Depends on
 
@@ -17,7 +17,7 @@ None.
 
 ## Expansion
 
-The page is not ready because the proof is only outlined in the source: $\mathrm{OFP}$ satisfies (L1) and (L2) because $\mathrm{FP}$ does, satisfies (C1) by the Immerman–Vardi theorem, and satisfies (C2'') by it as well, the key argument being that if a sentence of $\mathrm{FP}[\tau\cup\{\le_\tau\}]$ is not order invariant, then there are only finitely many $\tau$-structures $\mathfrak A$ with $\mathfrak A\models_{\mathrm{OFP}}\varphi$. The expansion needs a page for fixed-point logic on finite structures and a page with the details of this argument. The open status is the source's: "Remarkably, it is still an open question whether the logic OFP satisfies (C2) or (C2')."
+The page is not ready because the proof is only outlined in the source: $\mathrm{OFP}$ satisfies (L1) and (L2) because $\mathrm{FP}$ does, satisfies (C1) by the Immerman–Vardi theorem, and satisfies (C2'') by it as well, the key argument being that if a sentence of $\mathrm{FP}[\tau\cup\{\le_\tau\}]$ is not order invariant, then there are only finitely many $\tau$-structures $\mathfrak A$ with $\mathfrak A\models_{\mathrm{OFP}}\varphi$. The expansion needs a page for fixed-point logic on finite structures and a page with the details of this argument. The open status is the source's, as of its LICS 2008 version: "Remarkably, it is still an open question whether the logic OFP satisfies (C2) or (C2')."
 
 ## Sources
 
