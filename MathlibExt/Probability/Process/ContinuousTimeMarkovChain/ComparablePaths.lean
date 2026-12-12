@@ -154,11 +154,15 @@ theorem stationary_probability_mixture {L : Type*} [Fintype L] {p : L → ι →
     (hp₁ : ∀ l, ∑ i, p l i = 1) (hs : ∀ l, p l ᵥ* Q = 0) :
     let q := ∑ l, w l • p l
     (∀ i, 0 ≤ q i) ∧ ∑ i, q i = 1 ∧ q ᵥ* Q = 0 := by
-  dsimp only
+  let q := ∑ l, w l • p l
+  have hq (i : ι) : q i = ∑ l, w l * p l i := by
+    simp [q, Finset.sum_apply]
   refine ⟨fun i => ?_, ?_, ?_⟩
-  · simp only [sum_apply, Pi.smul_apply, smul_eq_mul]
+  · change 0 ≤ q i
+    rw [hq]
     exact sum_nonneg fun l _ => mul_nonneg (hw l) (hp l i)
-  · simp only [sum_apply, Pi.smul_apply, smul_eq_mul]
+  · change ∑ i, q i = 1
+    simp_rw [hq]
     rw [sum_comm]
     simpa only [← mul_sum, hp₁, mul_one] using hw₁
   · simp [sum_vecMul, smul_vecMul, hs]

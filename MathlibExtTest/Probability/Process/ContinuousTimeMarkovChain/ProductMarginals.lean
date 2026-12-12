@@ -28,7 +28,7 @@ example : (∑ s, correlated s) = 1 ∧
 example : (∀ i : Bool, 0 ≤ ∑ j, correlated (i, j)) ∧
     (∑ i : Bool, ∑ j, correlated (i, j)) = 1 ∧
     (fun i : Bool => ∑ j, correlated (i, j)) ᵥ* (0 : Matrix Bool Bool ℝ) = 0 := by
-  have hQ : IsRateMatrix (0 : Matrix Bool Bool ℝ) := ⟨fun _ => le_rfl, fun _ => by simp⟩
+  have hQ : IsRateMatrix (0 : Matrix Bool Bool ℝ) := ⟨fun {_ _} _ => le_rfl, fun _ => by simp⟩
   exact (stationary_marginals_kroneckerSum hQ hQ
     (p := correlated) (fun _ => by unfold correlated; split <;> norm_num)
     (by norm_num [Fintype.sum_prod_type, Fintype.sum_bool, correlated]) (by simp)).1

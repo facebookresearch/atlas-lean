@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.Probability.Process.ContinuousTimeMarkovChain.RateMatrix
+public import MathlibExt.Probability.Process.ContinuousTimeMarkovChain.ComparablePaths
 public import Mathlib.Probability.Distributions.Cauchy
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 import Mathlib.Analysis.Calculus.Deriv.Add
@@ -34,7 +34,7 @@ This concerns the unconditioned assertion, not an averaging theorem with mixing 
 
 namespace CombinedInteractionGraph
 
-open Matrix ProbabilityTheory
+open Filter Matrix ProbabilityTheory
 open scoped Real
 
 /-- On four states `(class, bit)`, the bit flips at rate `1/ε` in each closed class, with
@@ -104,7 +104,12 @@ private theorem transport (ε t x : ℝ) (i : Bool × Bool) :
     simpa only [Function.comp_apply, id_eq, mul_one, pairDensity, v] using hx
   refine ⟨hsp.differentiableAt, ?_⟩
   rw [hs, hsp.deriv, zero_sub]
-  convert ht using 1 <;> dsimp [v] <;> ring
+  have htime : HasDerivAt (fun s => pairDensity s x i)
+      (deriv (cauchyPDFReal 0 1) (x - v * t) * -v / 4) t := by
+    simpa only [Function.comp_apply, id_eq, mul_one, pairDensity, v] using ht
+  convert htime using 1
+  change -(v * (_ / 4)) = _
+  ring
 
 /-- **Fast switching need not give transport at the stationary mean velocity.** For every
 `ε > 0` the four-state two-pair matrix is a rate matrix, the uniform probability row is
@@ -138,5 +143,33 @@ theorem twoPair_switching_counterexample {ε : ℝ} (hε : 0 < ε) :
     simp [pairDensity]
   · rw [hval, hbase]
     exact one_div_lt_one_div_of_lt Real.pi_pos (by linarith [Real.pi_pos])
+
+/-- If each frozen real rate matrix on the nonempty finite state space has positive-rate
+reachability comparable in either direction, then for each concentration `x` there is a unique
+vector expressible as the mean of the state velocities `F s x` under a stationary probability
+row of that frozen matrix. This specifies the field, not convergence to its trajectories.
+Sources: Kirkilionis and Sbano, arXiv:0803.0635v3, Eq. (2) and Prop. 2.1. -/
+theorem existsUnique_frozen_average {S : Type*} [Fintype S] [Nonempty S] {n : ℕ}
+    (Q : (Fin n → ℝ) → Matrix S S ℝ) (F : S → (Fin n → ℝ) → Fin n → ℝ)
+    (hQ : ∀ x, IsRateMatrix (Q x)) (hc : ∀ x i j,
+      Relation.ReflTransGen (fun a b => 0 < Q x a b) i j ∨
+      Relation.ReflTransGen (fun a b => 0 < Q x a b) j i) (x : Fin n → ℝ) :
+    ∃! v : Fin n → ℝ, ∃ p : S → ℝ, (∀ s, 0 ≤ p s) ∧ ∑ s, p s = 1 ∧
+      p ᵥ* Q x = 0 ∧ v = ∑ s, p s • F s x := by
+  obtain ⟨p, ⟨hp, hm, hs⟩, hu⟩ := (hQ x).existsUnique_stationary_of_comparable_paths (hc x)
+  refine ⟨_, ⟨p, hp, hm, hs, rfl⟩, ?_⟩
+  rintro v ⟨q, hq, hm', hs', rfl⟩
+  rw [hu q ⟨hq, hm', hs'⟩]
+
+/-- At time one the two-pair model's marginal density is strictly smaller than the
+zero-velocity prediction throughout a neighborhood of the origin, not just at a single point.
+The marginal is independent of the positive switching time-scale parameter.
+Sources: derived here by continuity from the two-class example for arXiv:0803.0635v3, Eq. (2). -/
+theorem density_gap_near_origin :
+    ∀ᶠ x in nhds (0 : ℝ), (∑ i, pairDensity 1 x i) < cauchyPDFReal 0 1 x := by
+  obtain ⟨_, _, _, _, ht, _, _, hlt⟩ := twoPair_switching_counterexample (ε := 1) zero_lt_one
+  have hsum : ContinuousAt (fun x => ∑ i, pairDensity 1 x i) 0 :=
+    tendsto_finsetSum _ fun i _ => (ht 1 0 i).1.continuousAt.tendsto
+  exact hsum.eventually_lt (cauchy_diff 0).continuousAt hlt
 
 end CombinedInteractionGraph
