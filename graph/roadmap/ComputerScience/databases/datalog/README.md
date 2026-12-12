@@ -66,7 +66,6 @@
 - [Gelfond–Lifschitz reduct of a ground normal program](ground-reduct.md)
 - [Membership in the ground reduct](mem-ground-reduct-iff.md)
 - [Equivalence with stable model semantics](ground-is-answer-set-iff-minimal-reduct.md)
-- [Answer set of a safe normal program](is-answer-set.md)
 - [Rank characterization after grounding](is-answer-set-iff.md)
 - [Consistency](is-consistent.md)
 - [Frugality](is-frugal.md)
