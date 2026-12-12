@@ -121,7 +121,8 @@ theorem monotone_reversePrefix (sites : List (Fin M → Bool)) :
     change reversePrefix sites (prefixArray sites i) ≤ reversePrefix sites (prefixArray sites j)
     rw [hirow, hjrow]
     have hsorted := List.pairwise_iff_getElem.mp (rowsRev_sorted sites.reverse)
-    simpa only [reversePrefix, List.map_reverse] using hsorted i.val j.val hi hj hlt
+    simpa only [prefixRows, rowsRev, reversePrefix, List.map_reverse] using
+      hsorted i.val j.val hi hj hlt
   · exact le_rfl
 
 /-- For two labels and `k` chronological binary sites, their match start is `k` minus the
@@ -271,15 +272,10 @@ theorem card_longMatchDonors (sites : List (Fin M → Bool)) {focus mate : Fin M
     List.length_take]
   simp [donorOrder, Finset.card_erase_of_mem he, Nat.sub_sub]
 
-/-- For a binary panel prefix, any selected donor has a match at least as long as any unselected
-eligible donor: if `a` belongs to the focal haplotype's `P` donors and `b` does not, and `b`
-is neither the focal label nor its mate, then the match with `a` starts no later than with `b`.
-
-Sources: O. Delaneau et al., Methods, “Haplotype selection”,
-https://doi.org/10.1038/s41467-019-13225-y; the tie-inclusive inequality is derived here. -/
-theorem matchStart_le_of_mem_donors (sites : List (Fin M → Bool)) {focus mate a b : Fin M} {P : ℕ}
-    (ha : a ∈ longMatchDonors sites focus mate P) (hb : b ∉ longMatchDonors sites focus mate P)
-    (hbf : b ≠ focus) (hbm : b ≠ mate) : matchStart sites focus a ≤ matchStart sites focus b := by
+private theorem donorKey_le_of_selected (sites : List (Fin M → Bool)) {focus mate a b : Fin M}
+    {P : ℕ} (ha : a ∈ longMatchDonors sites focus mate P)
+    (hb : b ∉ longMatchDonors sites focus mate P) (hbf : b ≠ focus) (hbm : b ≠ mate) :
+    donorKey sites focus a ≤ donorKey sites focus b := by
   let xs := donorOrder sites focus mate
   have ha' : a ∈ xs.take P := List.mem_toFinset.mp ha
   have hb' : b ∉ xs.take P := fun h => hb (List.mem_toFinset.mpr h)
@@ -296,9 +292,54 @@ theorem matchStart_le_of_mem_donors (sites : List (Fin M → Bool)) {focus mate 
   have h := List.pairwise_iff_getElem.mp sorted _ _ (List.idxOf_lt_length_of_mem hax)
     (List.idxOf_lt_length_of_mem hbx) (by omega)
   rw [List.getElem_idxOf, List.getElem_idxOf] at h
+  exact h
+
+/-- For a binary panel prefix, any selected donor has a match at least as long as any unselected
+eligible donor: if `a` belongs to the focal haplotype's `P` donors and `b` does not, and `b`
+is neither the focal label nor its mate, then the match with `a` starts no later than with `b`.
+
+Sources: O. Delaneau et al., Methods, “Haplotype selection”,
+https://doi.org/10.1038/s41467-019-13225-y; the tie-inclusive inequality is derived here. -/
+theorem matchStart_le_of_mem_donors (sites : List (Fin M → Bool)) {focus mate a b : Fin M} {P : ℕ}
+    (ha : a ∈ longMatchDonors sites focus mate P) (hb : b ∉ longMatchDonors sites focus mate P)
+    (hbf : b ≠ focus) (hbm : b ≠ mate) : matchStart sites focus a ≤ matchStart sites focus b := by
+  have h := donorKey_le_of_selected sites ha hb hbf hbm
   apply le_of_not_gt
   intro hgt
   exact (not_lt_of_ge h) (List.Lex.rel hgt)
+
+/-- Among eligible haplotypes, the `P` longest-match donors on either side of the focal PBWT
+rank form an interval next to that rank: if `b` is selected, then every non-mate `a` strictly
+between `b` and the focal rank is selected too. Rank proximity breaks equal-length ties.
+
+Sources: O. Delaneau et al., Methods, “Haplotype selection”,
+https://doi.org/10.1038/s41467-019-13225-y; derived here for the stated tie convention using
+R. Durbin, §2.1, https://doi.org/10.1093/bioinformatics/btu014. -/
+theorem mem_donors_of_between (sites : List (Fin M → Bool)) {focus mate a b : Fin M} {P : ℕ}
+    (hb : b ∈ longMatchDonors sites focus mate P) (ham : a ≠ mate)
+    (between : let r := (prefixArray sites).symm
+               (r focus < r a ∧ r a < r b) ∨ (r b < r a ∧ r a < r focus)) :
+    a ∈ longMatchDonors sites focus mate P := by
+  let r := (prefixArray sites).symm
+  change (r focus < r a ∧ r a < r b) ∨ (r b < r a ∧ r a < r focus) at between
+  have haf : a ≠ focus := by rintro rfl; rcases between with h | h <;> omega
+  have hc : matchStart sites focus a ≤ matchStart sites focus b := by
+    rcases between with ⟨hf, ha⟩ | ⟨hb', ha⟩
+    · simpa [r] using matchStart_le_of_nested sites (le_refl (r focus)) hf.le ha.le
+    · have h := matchStart_le_of_nested sites hb'.le ha.le (le_refl (r focus))
+      simpa only [r, Equiv.apply_symm_apply, matchStart, lcp_comm (reversePrefix sites focus)]
+        using h
+  have hd : (r focus).val - (r a).val + ((r a).val - (r focus).val) <
+      (r focus).val - (r b).val + ((r b).val - (r focus).val) := by
+    rcases between with h | h <;> omega
+  have hl : donorKey sites focus a < donorKey sites focus b := by
+    rcases hc.lt_or_eq with h | h
+    · exact List.Lex.rel h
+    · unfold donorKey
+      rw [h]
+      exact List.Lex.cons (List.Lex.rel hd)
+  by_contra hno
+  exact (not_lt_of_ge (donorKey_le_of_selected sites hb hno haf ham)) hl
 
 /-- Given a chronological binary panel and a finite set of stored boundaries from `0` through
 its length, form the union of the up-to-`P` longest-match donor labels for each member of the
