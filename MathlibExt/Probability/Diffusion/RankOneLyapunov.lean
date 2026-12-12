@@ -88,7 +88,7 @@ theorem stableInProbabilityAtZero_of_generator_nonpos [ProperSpace E]
     · obtain ⟨y, hy, hmin⟩ := (isCompact_sphere (0 : E) r).exists_isMinOn h hV.continuous.continuousOn
       refine ⟨V y, hpos y ?_, fun z hz => hmin hz⟩
       rintro rfl
-      simpa [mem_sphere, hr.ne'] using hy
+      exact hr.ne (by simpa [mem_sphere] using hy)
     · exact ⟨1, zero_lt_one, fun y hy => (h ⟨y, hy⟩).elim⟩
   obtain ⟨a, ha, haV⟩ := hmin
   obtain ⟨d, hd, hsmall⟩ := Metric.continuousAt_iff.mp (hV.continuous.continuousAt (x := 0))
@@ -102,9 +102,12 @@ theorem stableInProbabilityAtZero_of_generator_nonpos [ProperSpace E]
     rankOneDiffusionGenerator b σ V (X s.toNNReal ω)
   have hY : Martingale Y F μ := hmg r hxr V hV
   have hdom (T : ℝ≥0) (ω : Ω) : V (X (τ T ω) ω) ≤ Y T ω := by
-    apply le_sub_self_of_nonpos
-    rw [intervalIntegral.integral_of_le (τ T ω).coe_nonneg]
-    exact integral_nonpos fun s => hL _
+    have hi : (∫ s in (0 : ℝ)..(τ T ω : ℝ),
+        rankOneDiffusionGenerator b σ V (X s.toNNReal ω)) ≤ 0 := by
+      rw [intervalIntegral.integral_of_le (τ T ω).coe_nonneg]
+      exact integral_nonpos fun s => hL _
+    dsimp only [Y]
+    linarith only [hi]
   have hVnn (z : E) : 0 ≤ V z := by
     by_cases hz : z = 0
     · simp [hz, hV0]

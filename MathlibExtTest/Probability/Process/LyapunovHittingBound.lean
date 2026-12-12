@@ -15,7 +15,7 @@ open scoped NNReal
 
 -- A constant path on the barrier attains the estimate, including the time-zero hit.
 example {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ] :
-    2 * μ.real {_ : Ω | ∃ _t : ℝ≥0, (2 : ℝ) ∈ ({2} : Set ℝ)} ≤ 2 := by
+    2 * μ.real {_ω : Ω | ∃ _t : ℝ≥0, (2 : ℝ) ∈ ({2} : Set ℝ)} ≤ 2 := by
   apply mul_measureReal_ever_hits_le_of_stopped_majorant
     (X := fun _ _ => (2 : ℝ)) (V := id) (Y := fun _ _ => (2 : ℝ))
     (fun _ => continuous_const) isClosed_singleton (by norm_num)
