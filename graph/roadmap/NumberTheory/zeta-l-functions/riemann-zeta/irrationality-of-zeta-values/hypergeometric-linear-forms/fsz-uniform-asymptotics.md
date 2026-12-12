@@ -24,11 +24,13 @@ Because $3 > e$, the bound $g(x_0) < 3^{-(s+1)}$ guarantees exponential decay $e
 
 ## Depends on
 
-- [Fischler–Sprang–Zudilin shifted Hurwitz-zeta linear forms and denominators](fsz-shifted-hurwitz-linear-forms.md)
+- [FSZ shifted Hurwitz-zeta linear forms](fsz-shifted-hurwitz-zeta-linear-forms.md)
+- [FSZ denominators of the linear-form coefficients](fsz-denominators-of-the-linear-form-coefficients.md)
 
 ## Proof depends on
 
-- [Fischler–Sprang–Zudilin shifted Hurwitz-zeta linear forms and denominators](fsz-shifted-hurwitz-linear-forms.md)
+- [FSZ shifted Hurwitz-zeta linear forms](fsz-shifted-hurwitz-zeta-linear-forms.md)
+- [FSZ denominators of the linear-form coefficients](fsz-denominators-of-the-linear-form-coefficients.md)
 
 ## Proof route
 
