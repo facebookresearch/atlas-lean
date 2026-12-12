@@ -15,3 +15,4 @@ Analytic behaviour of complex polynomials: location of zeros (Eneström–Kakeya
 - [Eneström–Kakeya bound for nonnegative nondecreasing coefficients](norm-le-one-of-aeval-eq-zero-of-monotone.md)
 - [Jentzsch's theorem](jentzsch-zeros-of-power-series-sections.md)
 - [Roots of a polynomial depend continuously on its coefficients](roots-of-a-polynomial-depend-continuously-on-its-coefficients.md)
+- [A holomorphic quadratic for the two inverse values of a plane map](a-holomorphic-quadratic-for-the-two-inverse-values-of-a-plane-map.md)
