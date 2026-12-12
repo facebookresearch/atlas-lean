@@ -17,15 +17,10 @@ transition maps. Then:
 
 In particular every inverse system of abelian groups is a subobject of a Mittag-Leffler system.
 
-This is the construction in the Stacks Project's proof of Lemma 15.88.1: "Let $(B_n)$ be the inverse
-system with $B_n = A_n \oplus A_{n-1} \oplus \ldots \oplus A_1$ and transition maps given by
-projections. Let $A_n \to B_n$ be given by
-$(1, f_n, f_{n-1} \circ f_n, \ldots, f_2 \circ \ldots \circ f_n)$ where $f_i : A_i \to A_{i-1}$ are
-the transition maps. In this way we see that every inverse system is a subobject of a ML system", and
-"Set $C_n = A_{n-1} \oplus \ldots \oplus A_1$ for $n > 1$ and $C_1 = 0$ with transition maps given by
-projections as well. Then there is a short exact sequence of inverse systems
-$0 \to (A_n) \to (B_n) \to (C_n) \to 0$ where $B_n \to C_n$ is given by
-$(x_i) \mapsto (x_i - f_{i+1}(x_{i+1}))$. Since $(C_n)$ is ML as well".
+This construction is in the Stacks Project's proof of Lemma 15.88.1 (Tag 07KW), which embeds
+$(A_n)$ in the Mittag-Leffler system $(B_n)$ by the maps $(1, f_n, f_{n-1} \circ f_n, \dots)$ and
+writes down the short exact sequence $0 \to (A_n) \to (B_n) \to (C_n) \to 0$ with the map
+$(x_i) \mapsto (x_i - f_{i+1}(x_{i+1}))$, noting that $(C_n)$ is Mittag-Leffler as well.
 
 ## Depends on
 

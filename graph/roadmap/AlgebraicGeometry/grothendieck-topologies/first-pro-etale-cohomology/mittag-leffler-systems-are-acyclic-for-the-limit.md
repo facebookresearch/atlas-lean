@@ -12,9 +12,9 @@ This is the Stacks Project's Lemma 15.88.1, item (3).
 
 ## Expansion
 
-This node is still to be broken down. The Stacks Project's proof of Lemma 15.88.1 says: "It follows
-from Derived Categories, Lemma 13.15.6 using Homology, Lemma 12.31.3 that every ML system is right
-acyclic for $\lim$, i.e., (3) holds." A good expansion states and links:
+This node is still to be broken down. The Stacks Project's proof of Lemma 15.88.1 (Tag 07KW)
+obtains item (3) from Derived Categories, Lemma 13.15.6, with Homology, Lemma 12.31.3 for its
+hypotheses. A good expansion states and links:
 
 - Derived Categories, Lemma 13.15.6: for a set $\mathcal{I}$ of objects of an abelian category such
   that every object is a subobject of an element of $\mathcal{I}$, and such that for a short exact
@@ -27,7 +27,8 @@ acyclic for $\lim$, i.e., (3) holds." A good expansion states and links:
   inverse systems $0 \to (A_i) \to (B_i) \to (C_i) \to 0$, if $(B_i)$ is Mittag-Leffler then so is
   $(C_i)$, and if $(A_i)$ is Mittag-Leffler then
   $0 \to \varprojlim_i A_i \to \varprojlim_i B_i \to \varprojlim_i C_i \to 0$ is exact. The Stacks
-  Project's proof of that lemma is "Nice exercise. See Algebra, Lemma 10.87.1 for part (3)."
+  Project leaves the proof of that lemma as an exercise, referring to Algebra, Lemma 10.87.1 for
+  item (3).
 
 For towers indexed from $0$, the vanishing of the cokernel of the difference map
 $\prod_n A_n \to \prod_n A_n$ for a Mittag-Leffler tower is

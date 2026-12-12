@@ -20,11 +20,10 @@ $R\varprojlim \colon D(\textit{Ab}(\mathbf{N})) \to D(\textit{Ab})$, and its ite
 
 ## Expansion
 
-This node is still to be broken down. The Stacks Project's proof of Lemma 15.88.1 leaves these
-statements to Derived Categories, Lemma 13.32.2: "Finally, this implies by Derived Categories,
-Lemma 13.32.2 that $R\lim$ is in fact defined on all of $D(\textit{Ab}(\mathbf{N}))$. In fact, the
-proof of Derived Categories, Lemma 13.32.2 proceeds by proving assertions (4) and (5)." A good
-expansion states and links:
+This node is still to be broken down. The Stacks Project's proof of Lemma 15.88.1 (Tag 07KW)
+obtains $R\varprojlim$ on all of $D(\textit{Ab}(\mathbf{N}))$ from Derived Categories, Lemma 13.32.2,
+and notes that the proof of that lemma establishes items (4) and (5). A good expansion states and
+links:
 
 - Derived Categories, Lemma 13.32.2, for a left exact functor $F$ of abelian categories such that
   every object is a subobject of an object right acyclic for $F$ and $R^nF = 0$ for some $n \ge 0$:

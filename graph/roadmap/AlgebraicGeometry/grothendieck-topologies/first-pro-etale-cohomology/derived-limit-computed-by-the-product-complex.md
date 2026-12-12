@@ -21,19 +21,18 @@ This node is still to be broken down. A good expansion states and links:
 
 - Derived Categories, Proposition 13.16.8, item (1): for an additive functor $F$ of abelian
   categories such that every object injects into an object acyclic for $RF$, $RF$ is defined on all
-  of $K^+$, giving an exact functor $RF \colon D^+ \to D^+$, and "any bounded below complex
-  $A^\bullet$ whose terms are acyclic for $RF$ computes $RF$"; with its proof. With
+  of $K^+$, giving an exact functor $RF \colon D^+ \to D^+$, and every bounded below complex whose
+  terms are acyclic for $RF$ computes $RF$; with its proof. With
   [Every inverse system of abelian groups is a subsystem of a Mittag-Leffler system](inverse-systems-embed-in-mittag-leffler-systems.md)
   and
   [Mittag-Leffler inverse systems are acyclic for the limit](mittag-leffler-systems-are-acyclic-for-the-limit.md)
-  it gives $R\varprojlim$ on $D^+(\mathrm{Ab}(\mathbb{N}))$ ("This already implies that $RF$ is
-  defined on $D^+(\textit{Ab}(\mathbf{N}))$", the proof of Lemma 15.88.1);
+  it gives $R\varprojlim$ on $D^+(\mathrm{Ab}(\mathbb{N}))$, as in the proof of Lemma 15.88.1;
 - the resolution $0 \to (A_n) \to (B_n) \to (C_n) \to 0$ of
   [Every inverse system of abelian groups is a subsystem of a Mittag-Leffler system](inverse-systems-embed-in-mittag-leffler-systems.md),
   whose last two terms are acyclic, so that $R\varprojlim A_n$ is represented by
   $\varprojlim_n B_n \to \varprojlim_n C_n$, and the identifications
   $\varprojlim_n B_n = \prod_n A_n$ and $\varprojlim_n C_n = \prod_n A_n$ under which this map is the
-  map of 2 ("we conclude that (2) holds (by proposition reference above) which also implies (1)").
+  map of 2; the proof of Lemma 15.88.1 concludes 2, and from it 1, by Proposition 13.16.8.
 
 Its counterparts, for towers indexed from $0$, are `LimOne.limOne`, the cokernel of the map of 2,
 and `LimOne.differenceMap`, whose kernel `LimOne.mem_ker_differenceMap_iff` identifies with the
