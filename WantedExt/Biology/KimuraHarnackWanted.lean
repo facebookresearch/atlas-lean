@@ -87,22 +87,14 @@ Source: Epstein and Mazzeo, arXiv:1406.1426v2, Section 3. -/
 noncomputable def gradOf {n m : ℕ} (φ : Point n m → ℝ) (z : Point n m) : Point n m :=
   (fun i => fderiv ℝ φ z (Pi.single i 1, 0), fun l => fderiv ℝ φ z (0, Pi.single l 1))
 
-/-- `φ` is a test function for a set `Ω` of the model space: it is continuously differentiable
-and the part of its support that lies in the space is a compact subset of `Ω`.
-
-Test functions are *not* asked to vanish on the boundary faces `{wᵢ = 0}`, which the source's
-class does not either: that is what makes the weak formulation carry the natural boundary
-condition, and a function whose whole support lay in the space would vanish there with its
-derivative.
-
-Source: Epstein and Mazzeo, arXiv:1406.1426v2, Section 3, where the functions of `Q_B` are not
-required to vanish along the boundary, and Section 4, weak local solutions. -/
-def IsTestFunction {n m : ℕ} (Ω : Set (Point n m)) (φ : Point n m → ℝ) : Prop :=
-  ContDiff ℝ 1 φ ∧ IsCompact (tsupport φ ∩ space n m) ∧ tsupport φ ∩ space n m ⊆ Ω
-
 /-- `g` is a weak gradient of `u` on the relatively open subset `Ω` of the model space: both are
-integrable on every compact subset of `Ω`, and `g` integrates by parts over the space against
-every test function for `Ω`.
+integrable on every compact subset of `Ω`, and `g` is the distributional gradient of `u` in the
+interior, tested against functions supported compactly in `Ω` away from the boundary faces.
+
+The gradient is taken in the interior on purpose. Integrating by parts over the space against a
+test function that is nonzero on a face leaves a boundary term, so asking for the identity
+there would force `u` to vanish on the face, excluding even the constants. The boundary
+condition belongs in the variational identity of `IsWeakSolution`, where the source puts it.
 
 Source: Epstein and Mazzeo, arXiv:1406.1426v2, Section 4, the local domain of the Dirichlet
 form. -/
@@ -110,8 +102,9 @@ def HasWeakGradient {n m : ℕ} (Ω : Set (Point n m)) (u : Point n m → ℝ)
     (g : Point n m → Point n m) : Prop :=
   (∀ K ⊆ Ω, IsCompact K → IntegrableOn u K ∧
       ∀ v : Point n m, IntegrableOn (fun z => pairing (g z) v) K) ∧
-    ∀ φ : Point n m → ℝ, IsTestFunction Ω φ → ∀ v : Point n m,
-      ∫ z in space n m, u z * fderiv ℝ φ z v = -∫ z in space n m, pairing (g z) v * φ z
+    ∀ φ : Point n m → ℝ, ContDiff ℝ 1 φ → HasCompactSupport φ →
+      tsupport φ ⊆ Ω ∩ openSpace n m →
+      ∀ v : Point n m, ∫ z, u z * fderiv ℝ φ z v = -∫ z, pairing (g z) v * φ z
 
 /-- The data of a generalized Kimura diffusion operator in the square-root variables, with the
 hypotheses the source's Harnack inequality makes: the weights `b` are continuously
@@ -151,6 +144,8 @@ structure Setting (n m : ℕ) where
   /-- The symbol is uniformly elliptic. -/
   A_elliptic : 0 < ellipticLower ∧ ∀ z v, ellipticLower * pairing v v ≤ A z v v ∧
     A z v v ≤ ellipticUpper * pairing v v
+  /-- The symbol is continuous, as the source's coefficients are. -/
+  A_continuous : ∀ v v' : Point n m, Continuous fun z => A z v v'
   /-- The symbol is constant outside a compact set. -/
   A_const : ∃ (K : Set (Point n m)) (A₀ : Point n m → Point n m → ℝ), IsCompact K ∧
     ∀ z ∉ K, A z = A₀
@@ -215,7 +210,7 @@ vanishes outside a compact set.
 Source: Epstein and Mazzeo, arXiv:1406.1426v2, Section 1, the bound on `⟨A X, X⟩`, which is
 equation (125), and Section 4, Theorem 4.1. -/
 def IsAdmissibleField (X : Point n m → Point n m) : Prop :=
-  Continuous X ∧ (∃ K : Set (Point n m), IsCompact K ∧ ∀ z ∉ K, X z = 0) ∧
+  ContinuousOn X (openSpace n m) ∧ (∃ K : Set (Point n m), IsCompact K ∧ ∀ z ∉ K, X z = 0) ∧
     ∃ (M : ℝ) (k : ℕ) (B : Set (Point n m)), Bornology.IsBounded B ∧ ∀ z ∈ openSpace n m,
       S.A z (X z) (X z) ≤
         M * (B.indicator (fun z' : Point n m => ∑ i, |Real.log (z'.1 i)| ^ k) z + 1) ^ 2
