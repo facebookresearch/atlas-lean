@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.Combinatorics.SimpleGraph.DistanceHereditary
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
@@ -40,10 +41,6 @@ namespace MetaMathlibExt.Complexity.NPComplete.PathwidthBipartiteDistanceHeredit
 
 open PathwidthChordalGraphs (PathwidthChordalGraphsInstance Graph IsPathDecomposition
   PathwidthChordalGraphsFeasible)
-
-/-- `G` is distance-hereditary: every connected induced subgraph preserves distances. -/
-def IsDistanceHereditary {V : Type*} (G : SimpleGraph V) : Prop :=
-  ∀ S : Set V, (G.induce S).Connected → ∀ u v : S, (G.induce S).dist u v = G.dist u v
 
 /-- Well-formedness of an instance: the edge list describes a simple graph on `Fin n` (no
 duplicate edges in either orientation, no self-loops, endpoints in range), the graph is bipartite
