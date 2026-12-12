@@ -34,6 +34,7 @@ Read the current first with a general density. Then substitute the three slots o
 
 - [Energy current for time translations of a scalar field](time-translation-energy-current.md)
 - [Energy balance for a real scalar field on a finite interval](scalar-field-interval-energy.md)
+- [Field Hamiltonian for a statically loaded scalar wave](field-hamiltonian-for-a-statically-loaded-scalar-wave.md)
 
 ## A second variation: vacuum electromagnetism
 
