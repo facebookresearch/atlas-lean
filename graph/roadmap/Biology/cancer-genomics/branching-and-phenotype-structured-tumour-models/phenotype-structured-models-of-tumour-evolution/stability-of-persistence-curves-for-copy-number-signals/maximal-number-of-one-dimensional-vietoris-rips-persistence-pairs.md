@@ -1,10 +1,14 @@
 # Maximal number of one-dimensional Vietoris–Rips persistence pairs
 
-**Proposition (clique complexes).** Let $G=(V,E)$ be a simple graph on $n$ vertices and $X(G)$ its clique (flag) complex. Then
+**Proposition (clique complexes).** Let $n\ge 1$, let $G=(V,E)$ be a simple graph on $n$
+vertices and $X(G)$ its clique (flag) complex. Then
 
 $$\beta_1(X(G))\le\Bigl\lfloor\frac n2\Bigr\rfloor\Bigl\lceil\frac n2\Bigr\rceil-(n-1),$$
 
 with equality for the complete bipartite graph $K_{\lfloor n/2\rfloor,\lceil n/2\rceil}$.
+Moreover, for every $d$ and every injective $p:V\to\mathbb{R}^d$ whose pairwise distances
+$\|p(u)-p(v)\|$, $u\ne v$, are all distinct, the number of one-dimensional Vietoris–Rips
+persistence pairs of $p(V)$ is at most the same bound.
 
 **Proposition (Vietoris–Rips persistence).** Let $P\subset\mathbb R^d$ be a finite point cloud with $n$ points whose pairwise distances are distinct. Then the $1$-dimensional persistence diagram of the Vietoris–Rips filtration $\mathrm{VR}(P,\epsilon)$ has at most
 
@@ -18,4 +22,4 @@ Deleting an edge that lies in a triangle never decreases $\beta_1$ of the clique
 
 ## Sources
 
-- J. Aslam, S. Ardanza-Trevijano, J. Xiong, J. Arsuaga, R. Sazdanovic, "TAaCGH suite for detecting cancer-specific copy number changes using topological signatures", *Entropy* 24(7):896 (2022), Section 3, Propositions 3 and 4, <https://doi.org/10.3390/e24070896>, PMCID PMC9318413.
+- J. Aslam, S. Ardanza-Trevijano, J. Xiong, J. Arsuaga, R. Sazdanovic, "TAaCGH suite for detecting cancer-specific copy number changes using topological signatures", *Entropy* 24(7):896 (2022), Section 3, Propositions 3 and 4, <https://doi.org/10.3390/e24070896>, PMCID PMC9318413. (not read; unverified)
