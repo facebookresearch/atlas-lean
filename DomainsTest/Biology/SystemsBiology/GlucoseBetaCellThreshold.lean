@@ -44,34 +44,19 @@ example : (-(1 + 3 : ℝ) * 2 + 2 * 3 + 1 * 2 * 1 = 0 ∧
     1 1 2 3 2 2 3 1 1).2
   norm_num
 
--- Specialize C = h = k = 1 in the appendix; this formula is used only at positive glucose.
-private noncomputable def rateDen (f p₉ p₀ g : ℝ) : ℝ :=
-  (f * g * (1 + 1 / g) - p₉ * (p₀ + g)) * (1 + g)
-
--- At threshold g = 1, all independent parameters are positive and p₇ g < p₆,
--- yet the defining equation for u₂ has zero left coefficient and nonzero right side.
-example : ¬ ∃ g b s m u₂ : ℝ,
-    b ≠ 0 ∧ IsCycleEquilibrium 1 1 1 2 1 g b s m ∧
-      rateDen (1 / 2) (1 / 4) 3 g * u₂ = -(1 / 4) * (1 / 2) * g := by
-  rintro ⟨g, b, s, m, u₂, hb, he, hu⟩
-  rcases (isCycleEquilibrium_iff (p₁ := 1) (p₂ := 1) (p₃ := 1) (p₅ := 1)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num) 2 g b s m).mp he with h | h
-  · exact hb h.1
-  · rw [h.1] at hu
-    norm_num [threshold, rateDen] at hu
-
--- For p₀ = 1 the same positive constants instead give a regular rate at g = 1.
--- At x₁ = 0, x₂ = 1/2, b = 1, p = 1/8, the releasable-pool velocity points outward.
--- Here p₁₂ = 1 and u₃ = f p₁₂ g / (1 + g); the combined pool is below p₁₂ b.
+-- An importing client can recover the strict outward sign from the exact boundary velocity.
 example :
-    let g : ℝ := 1
-    let f : ℝ := 1 / 2
-    let p₉ : ℝ := 1 / 4
-    let d := rateDen f p₉ 1 g
-    let u₂ := -(p₉ * f * g) / d
-    let u₃ := f * 1 * g / (1 + g)
-    d ≠ 0 ∧ (2 - (1 + 1 * 1) * g = 0) ∧ (1 / 2 : ℝ) < 1 ∧
-      u₂ * (1 / 2) + u₃ * 1 * (1 / 8) = -(1 / 32) := by
-  norm_num [rateDen]
+    let d := unitHillStorageRateDenominator (1 / 2) (1 / 4) 1 1
+    let u₂ := -((1 / 4 : ℝ) * (1 / 2) * 1) / d
+    let u₃ := (1 / 2 : ℝ) * 1 * 1 / (1 + 1)
+    u₂ * (1 / 2) + u₃ * 1 * (1 / 8) < 0 := by
+  exact lt_of_eq_of_lt outward_releasable_pool_velocity.2.2.2.2.2 (by norm_num)
+
+-- The singular witness rules out a rate at any nonzero stationary cell population, without
+-- using Lean's convention for division by zero.
+example {g b s m u₂ : ℝ} (hb : b ≠ 0) (hc : IsCycleEquilibrium 1 1 1 2 1 g b s m) :
+    unitHillStorageRateDenominator (1 / 2) (1 / 4) 3 g * u₂ ≠ -(1 / 4) * (1 / 2) * g := by
+  intro hu
+  exact singular_storage_rate_at_threshold.2.2 ⟨g, b, s, m, u₂, hb, hc, hu⟩
 
 end GlucoseBetaCell

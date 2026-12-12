@@ -11,14 +11,16 @@ module
 public import Mathlib.Basic.Real.Basic
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
 
 /-!
 # Glucose threshold for the three-phase β-cell cycle
 
-At fixed glucose the cell-cycle equations have a complete classification: away from the
-threshold only the zero cell population is stationary, and at the threshold the stationary
-populations form a line. The blood and storage balances below are necessary component equations
-for a full steady state; on their own they assert neither existence nor stability of that state.
+Suppose the basal transition rate `p₁` and glucose sensitivity `p₅` are positive, and the phase
+transition rates `p₂` and `p₃` are nonzero. For any real apoptosis rate `p₄` and fixed glucose,
+only the zero population is stationary away from the threshold. At the threshold the stationary
+real populations form a line. The blood and reduced storage balances are component equations,
+not an existence or stability theorem for the full system.
 -/
 
 @[expose] public section
@@ -26,8 +28,8 @@ for a full steady state; on their own they assert neither existence nor stabilit
 namespace GlucoseBetaCell
 
 /-- For real basal transition rate `p₁`, apoptosis rate `p₄` and glucose sensitivity `p₅`,
-the threshold is `(p₄ - p₁) / (p₁ * p₅)`. Its rate-comparison interpretation requires positive
-`p₁` and `p₅`; if the denominator is zero this totalized expression is zero.
+the threshold is `(p₄ - p₁) / (p₁ * p₅)`. Its rate-comparison interpretation holds when `p₁`
+and `p₅` are positive; if the denominator is zero this totalized expression is zero.
 
 Sources: Gallenberger, zu Castell, Hense and Kuttler (2012), doi:10.1186/1742-4682-9-46, Eq. (12).
 -/
@@ -136,12 +138,13 @@ theorem nonzero_cell_steady_coordinates {p₁ p₂ p₃ p₄ p₅ p₆ p₇ p₈
     obtain ⟨hi, hx⟩ := (blood_balance_iff hpos.ne' h₈.ne' h₉ hv p₆ p₇ p₁₀ i x₁).mp ⟨hG, hI⟩
     exact ⟨rfl, hi.symm ▸ div_pos (sub_pos.mpr h₆) (mul_pos h₈ hpos), hi, hx, hs, hm⟩
 
-/-- At zero glucose velocity, fix real transition and provision coefficients `u₁, u₂, u₃, u₄`
-with `u₂ ≠ 0`, secretion `p₉`, nonzero relaxation rate `p₁₁`, functioning mass `b`, two pools
-`x₁, x₂`, provision `p` and Hill value `p∞`. The three storage velocities vanish exactly when
-provision equals `p∞`, total provision `(u₃ + u₄) b p∞` balances secretion `p₉ x₁`, and
-`x₂ = (u₁ x₁ + u₄ b p∞) / u₂`. The coefficients here are their values at the fixed glucose;
-the result does not assign a value to an undefined transition coefficient.
+/-- Fix real transition and provision coefficients `u₁, u₂, u₃, u₄` with `u₂ ≠ 0`, secretion
+`p₉`, nonzero relaxation rate `p₁₁`, functioning mass `b`, pools `x₁, x₂`, provision `p` and Hill
+value `p∞`. The three reduced storage balance equations on the left hold exactly when `p = p∞`,
+total provision `(u₃ + u₄) b p∞` balances secretion `p₉ x₁`, and `x₂ = (u₁ x₁ + u₄ b p∞) / u₂`.
+At stationary glucose these reduced equations set the source velocities in Eq. (5) to zero
+where the original fractions are defined; no equivalence to those velocities is asserted at a
+singularity of the source model.
 
 Sources: Gallenberger, zu Castell, Hense and Kuttler (2012), doi:10.1186/1742-4682-9-46,
 Eqs. (5), (9); the balance equivalence is derived here. -/
@@ -158,5 +161,55 @@ theorem storage_balance_iff {u₂ p₁₁ : ℝ} (h₂ : u₂ ≠ 0) (h₁₁ : 
     exact ⟨rfl, by linear_combination ha + hb, by linear_combination -hb⟩
   · rintro ⟨rfl, hmass, hx⟩
     exact ⟨by linear_combination hmass + hx, by linear_combination -hx, by simp⟩
+
+/-- For real `f, p₉, p₀, g`, the specialized storage-rate denominator is
+`(f g (1 + 1/g) - p₉ (p₀ + g)) (1 + g)`. At positive glucose `g` this is the denominator of
+`u₂` for unit Hill exponents `h = k = 1` and `C = 1`. The formula uses totalized real division
+at `g = 0`; this defines no source rate there or where the denominator vanishes.
+
+Sources: Gallenberger, zu Castell, Hense and Kuttler (2012), doi:10.1186/1742-4682-9-46,
+appendix “Transition functions”, formula for `u₂` specialized to `C = h = k = 1`. -/
+noncomputable def unitHillStorageRateDenominator (f p₉ p₀ g : ℝ) : ℝ :=
+  (f * g * (1 + 1 / g) - p₉ * (p₀ + g)) * (1 + g)
+
+/-- With `C = h = k = P₀ = p₁₂ = 1`, `f = 1/2` and `p₉ = 1/4`, take `g = i = b = 1`,
+`p₆ = 2`, `p₇ = p₈ = 1`, `x₁ = 0`, `x₂ = 1/2` and `p = 1/8`. The denominator of `u₂` is nonzero,
+glucose velocity is zero, and total storage `1/2` is below capacity `1`. The rates are `u₂ = -1/8`
+and `u₃ = 1/4`, so the releasable-pool velocity `u₂ x₂ + u₃ b p` at this zero face is `-1/32`.
+This is an outward boundary velocity, not a statement about a trajectory.
+
+Sources: Gallenberger, zu Castell, Hense and Kuttler (2012), doi:10.1186/1742-4682-9-46,
+Eqs. (2), (5), (8) and appendix “Transition functions”; the counterexample is derived here. -/
+theorem outward_releasable_pool_velocity :
+    let g : ℝ := 1
+    let f : ℝ := 1 / 2
+    let p₉ : ℝ := 1 / 4
+    let d := unitHillStorageRateDenominator f p₉ 1 g
+    let u₂ := -(p₉ * f * g) / d
+    let u₃ := f * 1 * g / (1 + g)
+    d ≠ 0 ∧ 2 - (1 + 1 * 1) * g = 0 ∧ (1 / 2 : ℝ) < 1 ∧ u₂ = -(1 / 8) ∧ u₃ = 1 / 4 ∧
+      u₂ * (1 / 2) + u₃ * 1 * (1 / 8) = -(1 / 32) := by
+  norm_num [unitHillStorageRateDenominator]
+
+/-- Set `C = h = k = p₁ = p₂ = p₃ = p₅ = 1`, `p₄ = 2`, `f = 1/2`, `p₉ = 1/4` and `P₀ = 3`.
+At the threshold `ĝ = (p₄ - p₁)/(p₁ p₅)`, the denominator of `u₂` is zero and its numerator is
+`-1/8`. There are no real `g, b, s, m, u₂` with `b ≠ 0` for which the three cell-cycle velocities
+vanish and `denominator(g) u₂ = -p₉ f g`. This cross-multiplied condition does not use any value
+for division by zero.
+
+Sources: Gallenberger, zu Castell, Hense and Kuttler (2012), doi:10.1186/1742-4682-9-46,
+Eqs. (1), (12) and appendix “Transition functions”; the counterexample is derived here. -/
+theorem singular_storage_rate_at_threshold :
+    unitHillStorageRateDenominator (1 / 2) (1 / 4) 3 (threshold 1 2 1) = 0 ∧
+      -(1 / 4 : ℝ) * (1 / 2) * threshold 1 2 1 = -(1 / 8) ∧
+      ¬ ∃ g b s m u₂ : ℝ, b ≠ 0 ∧ IsCycleEquilibrium 1 1 1 2 1 g b s m ∧
+        unitHillStorageRateDenominator (1 / 2) (1 / 4) 3 g * u₂ = -(1 / 4) * (1 / 2) * g := by
+  refine ⟨by norm_num [threshold, unitHillStorageRateDenominator], by norm_num [threshold], ?_⟩
+  rintro ⟨g, b, s, m, u₂, hb, he, hu⟩
+  rcases (isCycleEquilibrium_iff (p₁ := 1) (p₂ := 1) (p₃ := 1) (p₅ := 1)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) 2 g b s m).mp he with h | h
+  · exact hb h.1
+  · rw [h.1] at hu
+    norm_num [threshold, unitHillStorageRateDenominator] at hu
 
 end GlucoseBetaCell
