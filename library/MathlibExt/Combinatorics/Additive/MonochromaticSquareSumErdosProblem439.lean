@@ -6,32 +6,21 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# Monochromatic pairs with square sum (Erdős Problem 439)
-
-Erdős Problem 439: in every finite colouring of the integers, must there be `x ≠ y` of the same
-colour with `x + y` a square? What about a `k`-th power?
--/
-
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Algebra.Group.Even
 public import Mathlib.Algebra.Group.Nat.Defs
+import MathlibExt.Combinatorics.Additive.PowerSums.MonochromaticPowerSum
 
-@[expose] public section
+/-!
+# Monochromatic pairs with square sum (Erdős Problem 439)
+
+The square case of `monochromaticPowerSum_holds`.
+-/
 
 namespace MathlibExt.Combinatorics.MonochromaticSquareSumErdosProblem439Wanted
 
-/-!
-Source: T. F. Bloom, Erdős Problems, Problem #439, https://www.erdosproblems.com/439 (status
-PROVED). UnsolvedMath record UM-30006870 (`EP-439`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
-
-Colourings are maps `ℕ → Fin r` and `x, y` are positive integers, as in the page's restatement (the
-graph on `ℕ` joining `m` and `n` when `m + n` is a square has chromatic number `ℵ₀`); this implies
-the statement for colourings of `ℤ`, which restrict to the positive integers. The `k`-th power
-question is stated for every `k ≥ 2`. formal-conjectures has no statement of this problem.
--/
+@[expose] public section
 
 /-- **Erdős Problem 439 for squares.** The statement that for every colouring of the positive
 integers with finitely many colours there are distinct positive integers $x$ and $y$ of the same
@@ -54,6 +43,11 @@ theorem (a conjecture of Erdős, Roth, Sárközy and Sós): for every nonconstan
 for some z ∈ ℤ, every finite colouring of the integers has x ≠ y of the same colour with x + y =
 f(z) (abstract; erdosproblems.com/439), https://doi.org/10.1017/S0963548305007169.
 -/
-public theorem_wanted monochromaticSquareSum_holds : monochromaticSquareSum
+public theorem monochromaticSquareSum_holds : monochromaticSquareSum := by
+  intro r c
+  obtain ⟨x, y, hx, hy, hne, hc, z, hz⟩ := monochromaticPowerSum_holds 2 (Nat.le_refl 2) r c
+  exact ⟨x, y, hx, hy, hne, hc, z, hz.trans (Nat.pow_two z)⟩
+
+end
 
 end MathlibExt.Combinatorics.MonochromaticSquareSumErdosProblem439Wanted
