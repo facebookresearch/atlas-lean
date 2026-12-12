@@ -14,15 +14,22 @@ indicated binary indices:
 - $\mathrm{EDGE}(n,i,j)$ returns whether there is a wire **from** vertex $i$
   **to** vertex $j$, for $0\le i,j<m_n$.
 
-An out-of-range index may be rejected. On valid queries the space bound is
-$O(\log(n+2))$, since they contain the unary word and only a fixed number
-of logarithmic-length indices. Equivalently one can ask for the length of
-the description and for any one bit at a valid index. Uniformity does not
-require storing the whole matrix within that space bound, and the bound
-is not measured against the length of a binary numeral for $n$. Here the
-queries specify a labelled directed graph. The separate definition of
-[log-space uniform circuit families](../uniform-circuit-family.md) uses a
-transducer whose output decodes to an ordered list of gate records.
+On valid queries the space bound is $O(\log(n+2))$, since they contain
+$1^n$ and only a fixed number of logarithmic-length indices. Use a read-only
+input with the head confined to the input and its end markers. The space
+bound applies to all writable tapes, including the textbook model's
+read/write output tape.
+
+The textbook's implicit description convention uses two fixed decision
+tests. Given $1^n$ and a positive binary index $j$, the first decides
+whether $j$ is at most the length of the description of $C_n$; the second
+decides whether $j$ is in range and bit $j$ is $1$. Both tests must be
+decidable in logarithmic space in the query input length.
+On such encodings the short fields above can be obtained with these tests;
+conversely, the fields determine the length and each bit. These queries
+specify a labelled directed graph without writing or retaining the full
+matrix. The separate definition of [log-space uniform circuit families](../uniform-circuit-family.md)
+uses a transducer whose output decodes to an ordered list of gate records.
 
 ## Depends on
 
@@ -33,8 +40,7 @@ transducer whose output decodes to an ordered list of gate records.
 
 - S. Arora and B. Barak, *Computational Complexity: A Modern Approach*,
   Cambridge University Press, 2009, [Chapter 6](https://doi.org/10.1017/CBO9780511804090.009),
-  §6.2.1, Definition 6.14; [web draft of 2007-01-08](https://theory.cs.princeton.edu/complexity/book.pdf),
-  Definitions 4.14 (bit and length tests) and 6.5 (the size, type and edge
-  queries). A bit test and the end test suffice to return the short fields;
-  in the other direction the fields and the indices determine any
-  requested bit and the description length.
+  §6.2.1, Definition 6.14, and [Chapter 4](https://doi.org/10.1017/CBO9780511804090.007),
+  Definition 4.16 (implicit description); [web draft of 2007-01-08](https://theory.cs.princeton.edu/complexity/book.pdf),
+  Figure 4.1 and Definition 4.1 (space accounting), Definition 4.14 (bit
+  and length tests), and Definition 6.5 (the size, type and edge queries).
