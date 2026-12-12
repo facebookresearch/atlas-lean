@@ -14,9 +14,13 @@ distinguished color are the integers $2^n + 2^m$ with $n > m \ge 0$, one for eac
 $\{(n, m) \in \mathbb{N}^2 : m < n\}$, and the octant's two adjacency relations are realized inside $\Gamma$ by
 following $u^{\pm 1}$, respectively $t^{\pm 1}$, from a marked vertex to the next marked vertex.
 
-Consequently an instance of the domino problem on the octant becomes a seeded instance on $\Gamma$: colors are
-carried in layers, non-marked vertices propagate a horizontal color along $u$-edges and a vertical color along
-$t$-edges, and marked vertices check the propagated colors against the octant instance.
+## Proof sketch
+
+Dominoes impose successive layers of colors: the origin, then the signs, then the powers of two, then the parity of
+the strips between them, then the integers $2^n + 2^m$. An instance of the domino problem on the octant then
+becomes a seeded instance on $\Gamma$: colors are carried in further layers, non-marked vertices propagate a
+horizontal color along $u$-edges and a vertical color along $t$-edges, and marked vertices check the propagated
+colors against the octant instance.
 
 ## Depends on
 

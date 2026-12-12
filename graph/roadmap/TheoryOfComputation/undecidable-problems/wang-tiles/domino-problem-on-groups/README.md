@@ -15,7 +15,7 @@ Wang tiles placed on the Cayley graph of a finitely generated group define the d
 - [The domino problem is undecidable on the octant](domino-problem-on-the-octant.md)
 - [The domino problem is undecidable on the long range graph](domino-problem-on-the-long-range-graph.md)
 - [The Barbieri–Sablik H-graph](barbieri-sablik-h-graph.md)
-- [The H-graph simulates the hyperbolic horoball](h-graph-simulates-the-hyperbolic-horoball.md)
+- [A seeded tiling of the H-graph simulates the hyperbolic horoball](h-graph-simulates-the-hyperbolic-horoball.md)
 - [The domino problem is undecidable on the Barbieri–Sablik H-graph](domino-problem-on-the-h-graph.md)
 - [The domino problem of a substitution with an isthmus is undecidable](substitution-with-an-isthmus.md)
 - [The domino problem of the lamplighter group is undecidable](the-domino-problem-of-the-lamplighter-group-is.md)

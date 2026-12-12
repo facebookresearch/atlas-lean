@@ -9,8 +9,10 @@ $\tau : \mathbb{Z} \to B$ has $(\tau(x), a, \tau(a \cdot x)) \in \Theta$ for eve
 $a \in \{t, u\}$. The statement is about the unseeded problem on this one fixed graph, the Schreier graph of the
 orbit of $0^\infty$; nothing is claimed about the other orbits of the group.
 
-The proof reduces the domino problem of the octant to the seeded problem on the graph, through the tiling that
-simulates an octant, and the seeded problem back to the unseeded one, through soficity of the sunny-side-up at the
+## Proof sketch
+
+The domino problem of the octant reduces to the seeded problem on the graph, through the tiling that simulates an
+octant, and the seeded problem reduces back to the unseeded one, through soficity of the sunny-side-up at the
 origin.
 
 ## Depends on

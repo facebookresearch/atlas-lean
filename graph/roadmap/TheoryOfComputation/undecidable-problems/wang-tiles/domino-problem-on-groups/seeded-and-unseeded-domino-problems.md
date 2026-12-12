@@ -9,10 +9,13 @@ $\Gamma$ is finite, with the
 there.
 
 **Lemma (Bartholdi).** If the sunny-side-up $S_v$ is sofic on $\Gamma$, then the seeded and the unseeded domino
-problems on $\Gamma$ are reducible to each other: each is decidable exactly when the other is. The reduction from
-the unseeded to the seeded problem needs no hypothesis, since an unseeded instance is settled by the finitely many
-seeded instances obtained by fixing the color at $v$; soficity is what gives the other direction, by combining a
-seeded instance with a tileset whose tilings project onto $S_v$.
+problems on $\Gamma$ are reducible to each other: each is decidable exactly when the other is.
+
+## Proof sketch
+
+The reduction from the unseeded to the seeded problem needs no hypothesis, since an unseeded instance is settled by
+the finitely many seeded instances obtained by fixing the color at $v$; soficity is what gives the other direction,
+by combining a seeded instance with a tileset whose tilings project onto $S_v$.
 
 ## Depends on
 
