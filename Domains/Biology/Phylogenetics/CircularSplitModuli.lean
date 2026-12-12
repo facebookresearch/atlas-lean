@@ -89,10 +89,13 @@ noncomputable def refinements {n : ℕ} (π : CircularOrder n) (F : Finset (Inte
   exact (chamber π).powersetCard (n - 2) |>.filter fun T =>
     F ⊆ T ∧ IsAssociahedralFace π T
 
-/-- The coordinate of the image of a face barycenter is the fraction of its
-refining triangulations containing the diagonal, divided by the triangulation size.
+/-- On a genuine face with a nonempty refinement set and at least four taxa, the
+image coordinate is the fraction of refining triangulations containing the diagonal,
+divided by the triangulation size.
 
-Derived here from averaging the coordinates of the incident vertices.
+Derived here by averaging the coordinates of the incident vertices. If the refinement
+set is empty or `n - 2 = 0`, real division by zero returns zero; this is not a
+normalized face barycenter.
 
 Source: Devadoss and Petti, <https://arxiv.org/abs/1607.06978v1>, (5.3)–(5.4), Proposition 13. -/
 noncomputable def faceBarycenter {n : ℕ} (π : CircularOrder n) (F : Finset (InternalSplit n))

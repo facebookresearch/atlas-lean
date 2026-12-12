@@ -233,7 +233,8 @@ Source: Devadoss and Petti, <https://arxiv.org/abs/1607.06978v1>, §§3.2–3.3.
 def sameOrthant {n : ℕ} (x y : cone n) : Prop :=
   ∃ π : CircularOrder n, x.val ∈ orthant π ∧ y.val ∈ orthant π
 
-/-- Euclidean length of a segment in a common orthant.
+/-- The Euclidean chord length between two cone points in split coordinates.
+It is the length of an admissible orthant segment only when `sameOrthant x y` holds.
 
 Source: Devadoss and Petti, <https://arxiv.org/abs/1607.06978v1>, §3 and Proposition 6. -/
 noncomputable def segmentLength {n : ℕ} (x y : cone n) : ℝ := by
