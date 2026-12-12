@@ -11,4 +11,8 @@ Length-minimal solutions of word equations, their exponent of periodicity and th
 - [Appending identity rows preserves an absolute minor bound](minor-bound-after-appending-identity-rows.md)
 - [Exponential coordinate bound for minimal positive Diophantine solutions](exponential-coordinate-bound-for-minimal-positive-solutions.md)
 - [Exponential bound on the exponent of periodicity](exponential-bound-on-exponent-of-periodicity.md)
+- [Improved block compression](improved-block-compression.md)
+- [Improved block compression implements block compression](improved-block-compression-implements-block-compression.md)
+- [Minimal solutions of the systems of improved block compression](minimal-solutions-of-block-compression-systems.md)
+- [Lower bound on the number of recompression phases](lower-bound-on-the-number-of-recompression-phases.md)
 - [Doubly exponential bound on length-minimal solutions](doubly-exponential-bound-on-length-minimal-solutions.md)
