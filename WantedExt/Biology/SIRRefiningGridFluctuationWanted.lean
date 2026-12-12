@@ -19,6 +19,24 @@ public import Mathlib.Probability.Independence.Basic
 public import Mathlib.Probability.Moments.Variance
 public import MathlibExt.Probability.Process.PoissonProcess
 
+/-!
+# Fluctuation SPDE for the SIR model on a refining spatial grid
+
+A stochastic SIR model on the grid of mesh `ε = 1 / ℓ` of the circle, with infection, recovery and
+nearest-neighbour migration driven by independent Poisson clocks.
+`tendstoInLaw_fluctuation` states its two central limit theorems: as the population parameter
+`N → ∞` at fixed mesh, the fluctuations `√N (Z_{N,ε} - Z_ε)` around the lattice ODE converge in
+law to a Gaussian diffusion; and as `ε → 0` along odd `ε⁻¹`, the normalized step fields of these
+Gaussian limits converge in law to the solution of the linearized SPDE driven by independent
+space-time white noises.
+
+## References
+
+* T. Gallouët, É. Pardoux and T. Yeo, "A SIR epidemic model on a refining spatial grid
+  II-central limit theorem", Stoch. Partial Differ. Equ. Anal. Comput. (2024),
+  https://doi.org/10.1007/s40072-024-00333-0; arXiv:2412.06480.
+-/
+
 @[expose] public section
 
 namespace WantedExt.Biology.SIRRefiningGridFluctuationWanted
@@ -291,9 +309,15 @@ noncomputable def stepField (ℓ : ℕ) [NeZero ℓ] (ψ : State ℓ) : Fin 3 �
 The rates `β, α` are continuous, `1`-periodic and nonnegative and the diffusion coefficients
 `μ_J` are positive. Each migration has its own clock towards each neighbour, so for `ℓ = 1, 2`
 the model still has the drift `μ_J Δ_ε`. The fluctuation limit is linearized in all three
-variables; its infection-term partial derivatives in `s` and `i` are `β i (i + r) / a²` and
-`β s (s + r) / a²`. Test functions are smooth, and the limit `Y` and the Gaussian limits are
-quantified over all probability spaces carrying them. Measurability of the counts is assumed.
+variables: the partial derivatives of the infection term `β s i / a` in `s`, `i` and `r` are
+`β i (i + r) / a²`, `β s (s + r) / a²` and `-β s i / a²`. The source's systems (21), (24) and (41),
+and those in the proof of Theorem 3.2, omit the term with `-β s i / a²`, which the full Jacobian
+`∇b_ε` of Theorem 2.1 contains; (21), (24) and (41) attach `β i (i + r) / a²` to `V` and
+`β s (s + r) / a²` to `U`, the reverse of the pairing above, and (41) prints the reaction terms
+with signs opposite to those of (21). This statement uses the full linearization; the source does
+not prove the limit for that system. Test functions are smooth, and the limit `Y` and the Gaussian
+limits are quantified over all probability spaces carrying them. Measurability of the counts is
+assumed.
 
 Source: T. Gallouët, É. Pardoux and T. Yeo, "A SIR epidemic model on a refining spatial grid
 II-central limit theorem", Stoch. Partial Differ. Equ. Anal. Comput. (2024),
