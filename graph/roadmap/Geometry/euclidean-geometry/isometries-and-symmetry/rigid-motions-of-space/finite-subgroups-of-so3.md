@@ -10,7 +10,7 @@ Let $\mathrm{SO}(3)$ be the group of real $3 \times 3$ orthogonal matrices of de
 
 Every finite subgroup of $\mathrm{SO}(3)$ is conjugate in $\mathrm{SO}(3)$ to exactly one of $C_n$ ($n \ge 1$), $D_n$ ($n \ge 2$), $T$, $O$ and $I$. As abstract groups $T$, $O$ and $I$ are isomorphic to the alternating group $A_4$, the symmetric group $S_4$ and the alternating group $A_5$, and $D_2$ is the Klein four-group.
 
-Each element $g \ne I$ of a finite group $G$ of rotations fixes exactly two unit vectors, its poles; counting the orbits of $G$ on the set of poles by the orbit–stabilizer theorem gives $2(1 - 1/\lvert G \rvert) = \sum_i (1 - 1/n_i)$ over the orbits, whose solutions give the five types.
+Each element $g \ne I$ of a finite group $G$ of rotations fixes exactly two unit vectors, its poles; counting the orbits of $G$ on the set of poles by the orbit–stabilizer theorem gives $2(1 - 1/\lvert G \rvert) = \sum_i (1 - 1/n_i)$, where the sum runs over the orbits of $G$ on its poles and $n_i$ is the order of the stabilizer of any pole in the $i$-th orbit; the solutions of this equation give the five types.
 
 ## Depends on
 
