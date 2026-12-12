@@ -18,6 +18,7 @@ A Boolean ring requires all elements, not just a chosen family, to be idempotent
 ## Ideals and prime quotients
 
 - [Finitely generated ideals of a Boolean ring are principal](finitely-generated-ideals.md)
+- [A Boolean quotient test for strongly nil-clean rings](strongly-nil-clean-rings.md)
 - [Idempotents in a monoid with zero and left cancellation away from zero](idempotents-under-cancellation.md)
 - [Prime quotients of Boolean rings are two-element fields](quotient-at-a-prime.md)
 
