@@ -4,12 +4,12 @@ A social choice correspondence can be implemented in Nash equilibrium only if it
 
 ## Statement
 
-Let $N=\{1,\dots,n\}$ be a finite set of agents, $A$ a set of alternatives, $\mathcal{D}\subseteq\mathcal{R}(A)^N$ a domain of preference profiles, and $F$ a social choice correspondence on $\mathcal{D}$.
+Let $N=\{1,\dots,n\}$ be a finite set of agents, $A$ a nonempty set of alternatives, $\mathcal{D}\subseteq\mathcal{R}(A)^N$ a domain of preference profiles, and $F$ a social choice correspondence on $\mathcal{D}$.
 
 1. **Necessity.** If $F$ is Nash implementable, then $F$ is Maskin monotonic.
 2. **Sufficiency.** If $n\ge 3$ and $F$ is Maskin monotonic and satisfies no veto power, then $F$ is Nash implementable.
 
-Thus, with at least three agents, Maskin monotonicity is the essential condition for a social goal to be realized as the set of Nash equilibrium outcomes of some mechanism at every preference profile; no veto power is a mild supplement; it holds vacuously, for instance, in exchange economies with at least three agents and strictly monotone preferences, where no two agents share a top-ranked allocation.
+Thus, with at least three agents, Maskin monotonicity is the essential condition for a social goal to be realized as the set of Nash equilibrium outcomes of some mechanism at every preference profile; no veto power is a mild supplement that holds vacuously, for instance, in exchange economies with at least three agents and strictly monotone preferences, where no two agents share a top-ranked allocation.
 
 ## Expansion
 
