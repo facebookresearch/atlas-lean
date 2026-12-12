@@ -9,6 +9,7 @@ it equals $[K(t):K(u)]$. Lüroth's theorem supplies a generator for every interm
 - [A polynomial relation for the indeterminate over a rational subfield](polynomial-relation.md)
 - [Nonconstant rational functions are transcendental over the constants](nonconstant-transcendental.md)
 - [The reduced relation polynomial over the generated field is irreducible](irreducible-relation.md)
+- [Frobenius and factor degrees in fibers of invariant rational functions](frobenius-and-factor-degrees-in-fibers-of-invari/README.md)
 - [The extension degree given by a reduced rational function](extension-degree.md)
 
 ## From an intermediate field to a generator
