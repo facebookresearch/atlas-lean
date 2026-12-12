@@ -64,17 +64,19 @@ its interior is `{w : w_i > 0 for all i}`. Then:
    the positive cone.
 
 The last clause is stated for the interior of the positive cone, as in Proposition 9 of the
-source. The source derives the equation `π = F(π)` for the final fractions `π_k` of type-`y_k`
-cases by a test-individual argument (Section 2.3, equations (11)–(13)); that modelling step is
-not stated here.
+source. The normalizations `∑_j s₀ j = 1` and `∑_k p j k = 1` are the source's (initial
+susceptible fractions and the rows of `p` each sum to `1`); the conclusion does not need them.
+The source derives the equation `π = F(π)` for the final fractions `π_k` of type-`y_k` cases by a
+test-individual argument (Section 2.3, equations (11)–(13)); that modelling step is not stated
+here.
 
 Source: C. Barril, P.-A. Bliman and S. Cuadrado, "Final size for epidemic models with
 asymptomatic transmission", Bull. Math. Biol. 85 (2023) 52, Section 2.3 (equation (14) and
 Theorem 1) and Appendix A (equation (A1) and Propositions 7–9). -/
 theorem_wanted finalSizeMap_iterate_tendsto {X Y : Type*} [Fintype X] [Fintype Y]
-    [DecidableEq Y] {s₀ : X → ℝ} (hs₀ : ∀ j, 0 ≤ s₀ j) (hs₀sum : ∑ j, s₀ j = 1)
+    [DecidableEq Y] {s₀ : X → ℝ} (hs₀ : ∀ j, 0 ≤ s₀ j) (_hs₀sum : ∑ j, s₀ j = 1)
     {R : X → Y → ℝ} (hR : ∀ j i, 0 ≤ R j i) (hRs : ∀ j i, s₀ j = 0 → R j i = 0)
-    {p : X → Y → ℝ} (hp : ∀ j k, 0 ≤ p j k) (hpsum : ∀ j, ∑ k, p j k = 1) :
+    {p : X → Y → ℝ} (hp : ∀ j k, 0 ≤ p j k) (_hpsum : ∀ j, ∑ k, p j k = 1) :
     HasFDerivAt (finalSizeMap s₀ R p)
         (LinearMap.toContinuousLinearMap (Matrix.toLin' (nextGenerationMatrix R p))) 0 ∧
       (R0 (nextGenerationMatrix R p) 1 < 1 →
