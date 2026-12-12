@@ -24,11 +24,12 @@ example (y : Fin 3) (hy : y = 0 ∨ y = 1) :
     discreteMetric y 2 = 1 / 2 + |1 / 2 - (y.val : ℝ)| := by
   apply fourPointCondition_discreteMetric.dist_eq_height_add_abs_sub
     (U := 0) (V := 1) (l := 0) (r := 1)
-  · intro i j
+  case hs =>
+    intro i j
     simp [discreteMetric, eq_comm]
-  · simp [discreteMetric]
-  · norm_num [discreteMetric]
-  · rcases hy with rfl | rfl <;> norm_num [discreteMetric]
-  · rcases hy with rfl | rfl <;> norm_num [discreteMetric]
-  · norm_num [discreteMetric]
-  · norm_num [discreteMetric]
+  case hY => simp [discreteMetric]
+  case hUV => norm_num [discreteMetric]
+  case hUY => rcases hy with rfl | rfl <;> norm_num [discreteMetric]
+  case hVY => rcases hy with rfl | rfl <;> norm_num [discreteMetric]
+  case hUX => norm_num [discreteMetric] <;> ring
+  case hVX => norm_num [discreteMetric] <;> ring
