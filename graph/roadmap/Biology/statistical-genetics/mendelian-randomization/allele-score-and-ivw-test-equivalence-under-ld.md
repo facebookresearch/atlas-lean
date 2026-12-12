@@ -10,7 +10,7 @@ Assume both denominators are nonzero and both standard errors are positive. The 
 
 ## Remarks
 
-Not formalized: "However, the expression in equation (4) will not be an estimate of the causal effect as it is affected by correlation between the IVs" (Burgess, Dudbridge and Thompson 2016, §4.2).
+The source's claims beyond the statement above. "However, the expression in equation (4) will not be an estimate of the causal effect as it is affected by correlation between the IVs" (Burgess, Dudbridge and Thompson 2016, §4.2).
 
 ## Depends on
 
