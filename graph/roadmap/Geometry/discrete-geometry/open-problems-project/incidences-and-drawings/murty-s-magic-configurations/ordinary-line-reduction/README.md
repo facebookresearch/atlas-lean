@@ -12,7 +12,7 @@ An ordinary line of a planar point set is a line through exactly two of its poin
 - [All neighbours of an order-zero point are ordinary](kelly-moser-order-zero-neighbours.md)
 - [Index at least three except at points of order two](kelly-moser-index-at-least-three.md)
 - [Incidences on a line neighbouring three points](kelly-moser-three-common-neighbours.md)
-- [A line neighbours at most four points](kelly-moser-neighbour-of-at-most-four-points.md)
+- [A line neighbours at most four points](kelly-moser-at-most-four-neighbours.md)
 - [Three ordinary lines in a noncollinear point set](three-ordinary-lines.md)
 - [An ordinary line avoiding a prescribed point](ordinary-line-avoiding-a-point.md)
 - [Half-weights on ordinary lines of a magic configuration](half-weights-on-ordinary-lines.md)
