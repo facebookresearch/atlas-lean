@@ -44,8 +44,8 @@ concentrations, which changes nothing there and fixes the model outside it.
 ## Main definitions
 
 * `Kinetics`: growth functions `μ₀, μ₁, μ₂` satisfying H1–H6, continuous on the closed orthant
-  and `C¹` on the open one (H7 is `Kinetics.monotoneOn_sup₀` and `Kinetics.antitoneOn_sup₁`).
-  `M₀`, `M₁`, `M₂` are the inverses of Lemma 1 (`μ₀_M₀`, `M₀_μ₀`, ...).
+  and differentiable on the open one (H7 is `Kinetics.monotoneOn_sup₀` and
+  `Kinetics.antitoneOn_sup₁`). `M₀`, `M₁`, `M₂` are the inverses of Lemma 1 (`μ₀_M₀`, `M₀_μ₀`, ...).
 * `vectorField`, `IsSteadyState` (all components nonnegative, the source's "meaningful" steady
   states), `washout` (`SS₁`), `IsSS2` and `IsSS3` (the coexistence types), with the explicit
   points `ss2Point` and `ss3Point` of equations (42)–(44).
@@ -91,10 +91,12 @@ their H7 follows).
 `μ₁(s₁, s₂)` that of the second organism on `s₁` inhibited by hydrogen `s₂`, and `μ₂(s₂)` that of
 the hydrogenotroph. The fields are:
 
-* regularity: each function is continuous on the closed orthant and `C¹` on the open orthant (the
-  source takes the partial derivatives of H4–H6 on the open orthant and linearises the system at
-  steady states; continuity up to the boundary is what makes the system well defined there). Nothing
-  is assumed beyond the closed orthant, and no differentiability at the boundary;
+* regularity: each function is continuous on the closed orthant and differentiable on the open
+  orthant. The source takes the partial derivatives of H4–H6 on the open orthant, computes the
+  Jacobian at steady states (the partial derivatives `E, F, G, H, I` evaluated there) and
+  differentiates `M₀, M₁` implicitly; it also gives the Jacobian at the washout state on the
+  boundary, which needs the growth rates to be continuous there. Nothing more is assumed: no
+  continuity of the partial derivatives and no differentiability at the boundary;
 * H1–H3: positivity for positive arguments and vanishing when a substrate is absent
   (`μ₀(0, s₂) = μ₀(s₀, 0) = 0`, `μ₁(0, s₂) = 0`, `μ₂(0) = 0`);
 * H4–H6: the signs of the partial derivatives for positive arguments: `μ₀` increases in `s₀` and
@@ -117,12 +119,12 @@ structure Kinetics where
   continuousOn₁ : ContinuousOn (Function.uncurry μ₁) (Ici (0 : ℝ) ×ˢ Ici (0 : ℝ))
   /-- `μ₂` is continuous on `[0, ∞)`. -/
   continuousOn₂ : ContinuousOn μ₂ (Ici (0 : ℝ))
-  /-- `μ₀` is `C¹` on the open orthant. -/
-  contDiffOn₀ : ContDiffOn ℝ 1 (Function.uncurry μ₀) (Ioi (0 : ℝ) ×ˢ Ioi (0 : ℝ))
-  /-- `μ₁` is `C¹` on the open orthant. -/
-  contDiffOn₁ : ContDiffOn ℝ 1 (Function.uncurry μ₁) (Ioi (0 : ℝ) ×ˢ Ioi (0 : ℝ))
-  /-- `μ₂` is `C¹` on `(0, ∞)`. -/
-  contDiffOn₂ : ContDiffOn ℝ 1 μ₂ (Ioi (0 : ℝ))
+  /-- `μ₀` is differentiable on the open orthant. -/
+  differentiableOn₀ : DifferentiableOn ℝ (Function.uncurry μ₀) (Ioi (0 : ℝ) ×ˢ Ioi (0 : ℝ))
+  /-- `μ₁` is differentiable on the open orthant. -/
+  differentiableOn₁ : DifferentiableOn ℝ (Function.uncurry μ₁) (Ioi (0 : ℝ) ×ˢ Ioi (0 : ℝ))
+  /-- `μ₂` is differentiable on `(0, ∞)`. -/
+  differentiableOn₂ : DifferentiableOn ℝ μ₂ (Ioi (0 : ℝ))
   /-- H1: `μ₀ > 0` for positive arguments. -/
   pos₀ : ∀ s₀ s₂ : ℝ, 0 < s₀ → 0 < s₂ → 0 < μ₀ s₀ s₂
   /-- H1: `μ₀(0, s₂) = 0`. -/
@@ -701,21 +703,23 @@ noncomputable def monodKinetics (m₀ K₀ L₀ m₁ K₁ Kᵢ m₂ K₂ : ℝ) 
     exact (h₁.mul h₂).continuousOn.mono
       (prod_mono (Ici_subset_Ioi.mpr (by linarith)) (Ici_subset_Ioi.mpr (by linarith)))
   continuousOn₂ := (contDiffOn_mmRate m₂ K₂).continuousOn.mono (Ici_subset_Ioi.mpr (by linarith))
-  contDiffOn₀ := by
+  differentiableOn₀ := by
     have h₁ : ContDiffOn ℝ 1 (fun p : ℝ × ℝ ↦ mmRate m₀ K₀ p.1) (Ioi (-K₀) ×ˢ Ioi (-L₀)) :=
       (contDiffOn_mmRate m₀ K₀).comp contDiffOn_fst fun p hp ↦ hp.1
     have h₂ : ContDiffOn ℝ 1 (fun p : ℝ × ℝ ↦ mmRate 1 L₀ p.2) (Ioi (-K₀) ×ˢ Ioi (-L₀)) :=
       (contDiffOn_mmRate 1 L₀).comp contDiffOn_snd fun p hp ↦ hp.2
-    exact (h₁.mul h₂).mono
+    exact ((h₁.mul h₂).differentiableOn one_ne_zero).mono
       (prod_mono (Ioi_subset_Ioi (by linarith)) (Ioi_subset_Ioi (by linarith)))
-  contDiffOn₁ := by
+  differentiableOn₁ := by
     have h₁ : ContDiffOn ℝ 1 (fun p : ℝ × ℝ ↦ mmRate m₁ K₁ p.1) (Ioi (-K₁) ×ˢ Ioi (-Kᵢ)) :=
       (contDiffOn_mmRate m₁ K₁).comp contDiffOn_fst fun p hp ↦ hp.1
     have h₂ : ContDiffOn ℝ 1 (fun p : ℝ × ℝ ↦ inhibition Kᵢ p.2) (Ioi (-K₁) ×ˢ Ioi (-Kᵢ)) :=
       (contDiffOn_inhibition hKᵢ).comp contDiffOn_snd fun p hp ↦ hp.2
-    exact (h₁.mul h₂).mono
+    exact ((h₁.mul h₂).differentiableOn one_ne_zero).mono
       (prod_mono (Ioi_subset_Ioi (by linarith)) (Ioi_subset_Ioi (by linarith)))
-  contDiffOn₂ := (contDiffOn_mmRate m₂ K₂).mono (Ioi_subset_Ioi (by linarith))
+  differentiableOn₂ :=
+    ((contDiffOn_mmRate m₂ K₂).differentiableOn one_ne_zero).mono
+      (Ioi_subset_Ioi (by linarith))
   pos₀ _ _ h₀ h₂ := mul_pos (mmRate_pos hm₀ hK₀ h₀) (mmRate_pos one_pos hL₀ h₂)
   zero₀_left _ _ := by simp [mmRate]
   zero₀_right _ _ := by simp [mmRate]
