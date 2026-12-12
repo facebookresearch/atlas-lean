@@ -207,56 +207,36 @@ private theorem pref_refl {X : Type*} (R : StdSimplex ℝ X → StdSimplex ℝ X
     (hR : IsPreferenceRelation R) (p : StdSimplex ℝ X) : R p p := by
   rcases hR.1 p p with h | h <;> exact h
 
+/-- If `S` is complete (`S a b ∨ S b a`) and transitive, every nonempty finset `s` has an
+element `b ∈ s` with `S b x` for all `x ∈ s`. -/
+private theorem exists_top_finset {X : Type*} (S : X → X → Prop)
+    (hS : ∀ a b, S a b ∨ S b a) (hT : ∀ a b c, S a b → S b c → S a c) :
+    ∀ (s : Finset X), s.Nonempty → ∃ b ∈ s, ∀ x ∈ s, S b x := by
+  -- Order `X` by `a ≤ b ↔ S b a`; a maximal element of `s` is then an `S`-top element.
+  let : LE X := ⟨fun a b => S b a⟩
+  have : IsTrans X LE.le := ⟨fun a b c hab hbc => hT c b a hbc hab⟩
+  intro s hs
+  obtain ⟨b, hb⟩ := s.exists_maximal hs
+  refine ⟨b, hb.1, fun x hx => ?_⟩
+  rcases hS b x with hbx | hxb
+  · exact hbx
+  · exact hb.2 hx hxb
+
 private theorem exists_best_worst {X : Type*} [Finite X] [Nonempty X]
     (R : StdSimplex ℝ X → StdSimplex ℝ X → Prop) (hR : IsPreferenceRelation R) :
     ∃ xb xw, (∀ x, R (StdSimplex.single xb) (StdSimplex.single x)) ∧
              (∀ x, R (StdSimplex.single x) (StdSimplex.single xw)) := by
   have := Fintype.ofFinite X
-  classical
   have best : ∀ (s : Finset X), s.Nonempty →
-      ∃ b ∈ s, ∀ x ∈ s, R (StdSimplex.single b) (StdSimplex.single x) := by
-    intro s
-    induction s using Finset.induction with
-    | empty => intro hs; exact (Finset.not_nonempty_empty hs).elim
-    | @insert a s ha ih =>
-      intro hs
-      by_cases hsne : s.Nonempty
-      · obtain ⟨b, hb, hbest⟩ := ih hsne
-        rcases hR.1 (StdSimplex.single a) (StdSimplex.single b) with h | h
-        · refine ⟨a, Finset.mem_insert_self a s, fun x hx => ?_⟩
-          rcases Finset.mem_insert.mp hx with rfl | hx
-          · exact pref_refl R hR _
-          · exact hR.2 _ _ _ h (hbest x hx)
-        · refine ⟨b, Finset.mem_insert_of_mem hb, fun x hx => ?_⟩
-          rcases Finset.mem_insert.mp hx with rfl | hx
-          · exact h
-          · exact hbest x hx
-      · refine ⟨a, Finset.mem_insert_self a s, fun x hx => ?_⟩
-        rcases Finset.mem_insert.mp hx with rfl | hx
-        · exact pref_refl R hR _
-        · exact absurd ⟨x, hx⟩ hsne
+      ∃ b ∈ s, ∀ x ∈ s, R (StdSimplex.single b) (StdSimplex.single x) :=
+    exists_top_finset (fun a b => R (StdSimplex.single a) (StdSimplex.single b))
+      (fun a b => hR.1 (StdSimplex.single a) (StdSimplex.single b))
+      (fun a b c hab hbc => hR.2 _ _ _ hab hbc)
   have worst : ∀ (s : Finset X), s.Nonempty →
-      ∃ w ∈ s, ∀ x ∈ s, R (StdSimplex.single x) (StdSimplex.single w) := by
-    intro s
-    induction s using Finset.induction with
-    | empty => intro hs; exact (Finset.not_nonempty_empty hs).elim
-    | @insert a s ha ih =>
-      intro hs
-      by_cases hsne : s.Nonempty
-      · obtain ⟨b, hb, hworst⟩ := ih hsne
-        rcases hR.1 (StdSimplex.single a) (StdSimplex.single b) with h | h
-        · refine ⟨b, Finset.mem_insert_of_mem hb, fun x hx => ?_⟩
-          rcases Finset.mem_insert.mp hx with rfl | hx
-          · exact h
-          · exact hworst x hx
-        · refine ⟨a, Finset.mem_insert_self a s, fun x hx => ?_⟩
-          rcases Finset.mem_insert.mp hx with rfl | hx
-          · exact pref_refl R hR _
-          · exact hR.2 _ _ _ (hworst x hx) h
-      · refine ⟨a, Finset.mem_insert_self a s, fun x hx => ?_⟩
-        rcases Finset.mem_insert.mp hx with rfl | hx
-        · exact pref_refl R hR _
-        · exact absurd ⟨x, hx⟩ hsne
+      ∃ w ∈ s, ∀ x ∈ s, R (StdSimplex.single x) (StdSimplex.single w) :=
+    exists_top_finset (fun a b => R (StdSimplex.single b) (StdSimplex.single a))
+      (fun a b => hR.1 (StdSimplex.single b) (StdSimplex.single a))
+      (fun a b c hab hbc => hR.2 _ _ _ hbc hab)
   obtain ⟨x0⟩ := (inferInstance : Nonempty X)
   obtain ⟨xb, -, hxb⟩ := best Finset.univ ⟨x0, Finset.mem_univ x0⟩
   obtain ⟨xw, -, hxw⟩ := worst Finset.univ ⟨x0, Finset.mem_univ x0⟩
@@ -375,6 +355,15 @@ private theorem independence_right {X : Type*} (R : StdSimplex ℝ X → StdSimp
   rw [e1, e2]
   exact hI p q r (1 - α) (sub_pos.mpr h1) (sub_le_self 1 h0.le)
 
+/-- For a preference relation satisfying independence and `α ∈ (0, 1)`, mixing is monotone in
+both arguments: `p ≿ p'` and `q ≿ q'` give `α p + (1 - α) q ≿ α p' + (1 - α) q'`. -/
+private theorem mix_pref_mono {X : Type*} (R : StdSimplex ℝ X → StdSimplex ℝ X → Prop)
+    (hR : IsPreferenceRelation R) (hI : SatisfiesIndependence R)
+    {p p' q q' : StdSimplex ℝ X} (α : ℝ) (h0 : 0 < α) (h1 : α < 1)
+    (hp : R p p') (hq : R q q') :
+    R (mix α h0.le h1.le p q) (mix α h0.le h1.le p' q') :=
+  hR.2 _ _ _ ((hI p p' q α h0 h1.le).mp hp) ((independence_right R hI q q' p' α h0 h1).mp hq)
+
 private theorem all_indifferent_of_singles {X : Type*} [Finite X]
     (R : StdSimplex ℝ X → StdSimplex ℝ X → Prop)
     (hR : IsPreferenceRelation R) (hI : SatisfiesIndependence R)
@@ -390,13 +379,9 @@ private theorem all_indifferent_of_singles {X : Type*} [Finite X]
       have eB : B = mix α h0.le h1.le B B := (mix_self α h0.le h1.le B).symm
       constructor
       · rw [eB]
-        have s1 := (hI (StdSimplex.single x) B q α h0 h1.le).mp (hsing x).1
-        have s2 := (independence_right R hI q B B α h0 h1).mp hq.1
-        exact hR.2 _ _ _ s1 s2
+        exact mix_pref_mono R hR hI α h0 h1 (hsing x).1 hq.1
       · rw [eB]
-        have s1 := (hI B (StdSimplex.single x) B α h0 h1.le).mp (hsing x).2
-        have s2 := (independence_right R hI B q (StdSimplex.single x) α h0 h1).mp hq.2
-        exact hR.2 _ _ _ s1 s2
+        exact mix_pref_mono R hR hI α h0 h1 (hsing x).2 hq.2
   intro p q
   exact ⟨hR.2 _ _ _ (hPB p).1 (hPB q).2, hR.2 _ _ _ (hPB q).1 (hPB p).2⟩
 
@@ -416,13 +401,9 @@ private theorem best_worst_bounds {X : Type*} [Finite X]
     have eW : W = mix α h0.le h1.le W W := (mix_self α h0.le h1.le W).symm
     constructor
     · rw [eB]
-      have s1 := (hI B (StdSimplex.single x) B α h0 h1.le).mp (hB x)
-      have s2 := (independence_right R hI B q (StdSimplex.single x) α h0 h1).mp hq.1
-      exact hR.2 _ _ _ s1 s2
+      exact mix_pref_mono R hR hI α h0 h1 (hB x) hq.1
     · rw [eW]
-      have s1 := (hI (StdSimplex.single x) W q α h0 h1.le).mp (hW x)
-      have s2 := (independence_right R hI q W W α h0 h1).mp hq.2
-      exact hR.2 _ _ _ s1 s2
+      exact mix_pref_mono R hR hI α h0 h1 (hW x) hq.2
 
 private theorem seg_gt_W {X : Type*} [Finite X]
     (R : StdSimplex ℝ X → StdSimplex ℝ X → Prop)
@@ -797,19 +778,11 @@ theorem exists_isExpectedUtilityRepresentation {X : Type*} [Fintype X]
               (hγ0 q) (hγ1 q) B W
             have h1a : R (mix α h0 h1 p q)
                 (mix α h0 h1 (mix (γ p) (hγ0 p) (hγ1 p) B W)
-                  (mix (γ q) (hγ0 q) (hγ1 q) B W)) := by
-              have s1 := (hI p (mix (γ p) (hγ0 p) (hγ1 p) B W) q α ha0 h1).mp
-                (hγspec p).1
-              have s2 := (independence_right R hI q (mix (γ q) (hγ0 q) (hγ1 q) B W)
-                (mix (γ p) (hγ0 p) (hγ1 p) B W) α ha0 ha1).mp (hγspec q).1
-              exact hR.2 _ _ _ s1 s2
+                  (mix (γ q) (hγ0 q) (hγ1 q) B W)) :=
+              mix_pref_mono R hR hI α ha0 ha1 (hγspec p).1 (hγspec q).1
             have h1b : R (mix α h0 h1 (mix (γ p) (hγ0 p) (hγ1 p) B W)
-                  (mix (γ q) (hγ0 q) (hγ1 q) B W)) (mix α h0 h1 p q) := by
-              have s1 := (hI (mix (γ p) (hγ0 p) (hγ1 p) B W) p
-                (mix (γ q) (hγ0 q) (hγ1 q) B W) α ha0 h1).mp (hγspec p).2.1
-              have s2 := (independence_right R hI (mix (γ q) (hγ0 q) (hγ1 q) B W) q p
-                α ha0 ha1).mp (hγspec q).2.1
-              exact hR.2 _ _ _ s1 s2
+                  (mix (γ q) (hγ0 q) (hγ1 q) B W)) (mix α h0 h1 p q) :=
+              mix_pref_mono R hR hI α ha0 ha1 (hγspec p).2.1 (hγspec q).2.1
             rw [hred] at h1a h1b
             have huniq := (hγspec (mix α h0 h1 p q)).2.2
               (α * γ p + (1 - α) * γ q) hc0 hc1 h1a h1b
