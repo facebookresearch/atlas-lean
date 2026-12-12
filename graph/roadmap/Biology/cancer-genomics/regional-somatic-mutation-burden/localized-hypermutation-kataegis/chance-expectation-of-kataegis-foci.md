@@ -1,6 +1,6 @@
 # Chance expectation of kataegis foci under a uniform Poisson mutation model
 
-Let a cancer genome of length $g$ base pairs carry $n$ somatic substitutions, ordered by chromosomal position, with [intermutation distances](../intermutation-distance.md) measured from each mutation to the next. A putative **kataegis focus** is a segment of $6$ or more consecutive mutations with mean intermutation distance at most $1000$ bp, found in practice by piecewise-constant segmentation of the intermutation-distance profile, and additionally characterized biologically by a preponderance of C>T and C>G substitutions in a TpC context on one strand.
+Let a cancer genome of length $g$ base pairs carry $n$ somatic substitutions, ordered by chromosomal position, with [intermutation distances](intermutation-distance-and-kataegis.md) measured from each mutation to the next. A putative **kataegis focus** is a segment of $6$ or more consecutive mutations with mean intermutation distance at most $1000$ bp, found in practice by piecewise-constant segmentation of the intermutation-distance profile, and additionally characterized biologically by a preponderance of C>T and C>G substitutions in a TpC context on one strand.
 
 **Model.** Assume the $n$ mutations fall independently and uniformly along the genome, and approximate the number of other mutations in a window of length $w$ by a Poisson variable with mean $wn/g$.
 
@@ -16,7 +16,7 @@ and the expected number of anchors is $np$.
 
 ## Depends on
 
-- [Intermutation distance](../intermutation-distance.md)
+- [Intermutation distance](intermutation-distance-and-kataegis.md)
 - [Poisson distribution function as a function of the mean](../../../../Probability/distributions/continuous/poisson-gamma-duality/poisson-gamma-duality-identity/poisson-cdf.md)
 
 ## Proof depends on

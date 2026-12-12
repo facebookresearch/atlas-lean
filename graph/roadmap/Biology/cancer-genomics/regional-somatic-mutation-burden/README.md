@@ -23,7 +23,6 @@ distribution over positions.
 - [Union Count PMF nonneg](union-count-pmf-nonneg.md)
 - [Normalization over a union of regions](has-sum-union-count-pmf.md)
 - [Upper-tail `p`-value over a union of regions](tsum-union-count-pmf-add.md)
-- [Intermutation distance](intermutation-distance.md)
 - [Rainfall-plot point](rainfall-point.md)
 - [Rainfall heights are decimal logarithms of distance ratios](rainfall-point-snd-sub.md)
 - [Distinct bases are at least one base apart](one-le-intermutation-distance.md)
