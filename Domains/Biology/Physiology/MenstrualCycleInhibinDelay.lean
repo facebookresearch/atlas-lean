@@ -126,9 +126,6 @@ attribute [nolint docBlame defsWithUnderscore] State.RP_LH State.RP_FSH Paramete
   Parameters.V₁_LH Parameters.Km_LH Parameters.Ki_LH_P Parameters.k_LH Parameters.c_LH_P
   Parameters.c_LH_E Parameters.a_LH Parameters.V_FSH Parameters.Ki_FSH_Inh Parameters.k_FSH
   Parameters.c_FSH_P Parameters.c_FSH_E Parameters.a_FSH
-  Parameters.V₁_LH Parameters.Km_LH Parameters.Ki_LH_P Parameters.k_LH Parameters.c_LH_P
-  Parameters.c_LH_E Parameters.a_LH Parameters.V_FSH Parameters.Ki_FSH_Inh Parameters.k_FSH
-  Parameters.c_FSH_P Parameters.c_FSH_E Parameters.a_FSH
 
 /-- **Menstrual cycle model with inhibin delay.** For parameters `p` (every parameter
 positive except `p₀ = 0`, including the delay `τ > 0`, the blood volume `v > 0` and
