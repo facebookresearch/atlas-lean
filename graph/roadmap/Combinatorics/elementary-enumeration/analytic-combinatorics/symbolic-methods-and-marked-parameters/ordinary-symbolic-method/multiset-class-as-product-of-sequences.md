@@ -13,4 +13,4 @@ Equivalently, let $\mathrm{SEQ}(\{\beta\})$ be the sequence class over the class
 
 ## Sources
 
-- Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, 1st ed., Cambridge University Press, 2009 (read in the authors' full text, typeset 3 October 2008), [Theorem I.1, proof, "Multiset construction", Eq. (24), p. 29 (the multiset class of a finite class $B$ with $B_0=\emptyset$ as the product of the sequences of its single elements)](https://ac.cs.princeton.edu/home/AC.pdf).
+- Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, 1st ed., Cambridge University Press, 2009 (read in the authors' PDF dated 2008-10-03), [Theorem I.1, proof, "Multiset construction", Eq. (24), p. 29 (the multiset class of a finite class $B$ with $B_0=\emptyset$ as the product of the sequences of its single elements)](https://ac.cs.princeton.edu/home/AC.pdf).

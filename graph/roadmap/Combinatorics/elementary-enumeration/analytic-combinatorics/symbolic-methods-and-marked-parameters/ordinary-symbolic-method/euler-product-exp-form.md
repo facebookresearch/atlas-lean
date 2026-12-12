@@ -8,14 +8,15 @@ The series $\sum_{k\ge1}t^{nk}/k$ is the formal logarithm of $(1-t^n)^{-1}$, the
 
 ## Depends on
 
-- [Formal logarithm of a series](../../../../../RingTheory/formal-power-series/formal-logarithm-of-a-series.md)
 - [Exponential of a power series with zero constant coefficient](../../../../../RingTheory/formal-power-series/exponential-of-multivariate-formal-power-series/exp-of-constant-coeff-zero.md)
 
 ## Proof depends on
 
+- [Formal logarithm of a series](../../../../../RingTheory/formal-power-series/formal-logarithm-of-a-series.md)
+- [Multivariate exponential as substitution into exp](../../../../../RingTheory/formal-power-series/exponential-of-multivariate-formal-power-series/exp-of-constant-coeff-zero-eq-subst.md)
 - [Formal exponential turns sums into products](../../../../../RingTheory/formal-power-series/exponential-of-multivariate-formal-power-series/exp-of-constant-coeff-zero-add.md)
 
 ## Sources
 
-- Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, 1st ed., Cambridge University Press, 2009 (read in the authors' full text, typeset 3 October 2008): [Theorem I.1, proof, "Multiset construction", Eq. (25), pp. 29–30 (the exp--log transformation and the exponential form $\exp(B(z)/1+B(z^2)/2+B(z^3)/3+\cdots)$)](https://ac.cs.princeton.edu/home/AC.pdf); [Appendix A.5, p. 731 (logarithm and exponential of formal power series are inverses of one another)](https://ac.cs.princeton.edu/home/AC.pdf).
-- Mathlib at `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`: [`PowerSeries.coeff_log`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/PowerSeries/Log.lean#L48-L61) and [`PowerSeries.subst_exp_log`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/PowerSeries/Log.lean#L134-L144).
+- Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, 1st ed., Cambridge University Press, 2009 (read in the authors' PDF dated 2008-10-03): [Theorem I.1, proof, "Multiset construction", Eq. (25), pp. 29–30 (the exp--log transformation and the exponential form $\exp(B(z)/1+B(z^2)/2+B(z^3)/3+\cdots)$)](https://ac.cs.princeton.edu/home/AC.pdf); [Appendix A.5, p. 731 (logarithm and exponential of formal power series are inverses of one another)](https://ac.cs.princeton.edu/home/AC.pdf).
+- Mathlib at `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`: [`PowerSeries.coeff_log`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/PowerSeries/Log.lean#L55-L57) and [`PowerSeries.subst_exp_log`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/PowerSeries/Log.lean#L134-L144).

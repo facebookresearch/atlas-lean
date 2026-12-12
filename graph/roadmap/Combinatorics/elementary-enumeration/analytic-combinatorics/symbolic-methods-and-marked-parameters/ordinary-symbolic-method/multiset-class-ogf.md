@@ -20,4 +20,4 @@ These are formal operations in $\mathbb Q[[t]]$, with the infinite product and s
 
 ## Sources
 
-- Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, 1st ed., Cambridge University Press, 2009 (read in the authors' full text, typeset 3 October 2008), [Theorem I.1, pp. 27–30 (multiset rule)](https://ac.cs.princeton.edu/home/AC.pdf).
+- Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, 1st ed., Cambridge University Press, 2009 (read in the authors' PDF dated 2008-10-03), [Theorem I.1, pp. 27–30 (multiset rule)](https://ac.cs.princeton.edu/home/AC.pdf).
