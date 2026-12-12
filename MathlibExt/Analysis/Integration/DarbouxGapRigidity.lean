@@ -38,9 +38,8 @@ private lemma clipped_endpoints {x y u v : ℝ} (hxy : x ≤ y) (huv : u ≤ v) 
 partition of $[a,b]$ and let the real function $f$ be bounded there. If every cell has width
 at least $\delta\ge0$, then $\delta|f(x)-f(y)|\le U(P,f)-L(P,f)$ for every $x,y\in[a,b]$.
 
-Source: derived here in connection with Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/),
-v6.3, §5.1, Exercise 5.1.15, p. 190, which asks about equality of the two sums, not a
-quantitative bound. -/
+Source: proved here. It strengthens the implication of Jiří Lebl,
+[*Basic Analysis I*](https://www.jirka.org/ra/), v6.3, §5.1, Exercise 5.1.15, p. 190. -/
 theorem width_mul_abs_sub_le_darboux_gap {a b : ℝ} (P : Partition a b) {f : ℝ → ℝ}
     (hlo : BddBelow (f '' Icc a b)) (hhi : BddAbove (f '' Icc a b))
     {δ : ℝ} (hδ : 0 ≤ δ) (hwidth : ∀ i : Fin P.n, δ ≤ P.points i.succ - P.points i.castSucc)
