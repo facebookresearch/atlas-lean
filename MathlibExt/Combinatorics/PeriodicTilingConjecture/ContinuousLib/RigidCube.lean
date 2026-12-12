@@ -21,9 +21,9 @@ the neighbouring cube. Since the holes are moved by integer vectors, `rigidCube`
 exact fundamental domain of `ℤ^d`.
 
 This file contains the construction and its elementary geometry: the fundamental-domain
-property, measurability, boundedness and positivity of measure, and the key forcing lemma
-`eq_neg_shift_of_inter_hole`: a translate of `rigidCube` that meets the hole `(j, b)` of
-`rigidCube` without overlapping `rigidCube` in positive measure is the translate by `∓ e_j`.
+property (`exists_mem_vadd_rigidCube`, `eq_of_mem_vadd_rigidCube`), measurability, boundedness
+and positivity of measure. The rigidity argument is in
+`MathlibExt.Combinatorics.PeriodicTilingConjecture.ContinuousLib.Rigidity`.
 -/
 
 @[expose] public section
@@ -38,25 +38,31 @@ variable {d : ℕ}
 /-- The coordinatewise embedding `ℤ^d → ℝ^d`. -/
 noncomputable def zcast : (Fin d → ℤ) →+ (Fin d → ℝ) := (Int.castAddHom ℝ).compLeft (Fin d)
 
+/-- The coordinates of `zcast m` are the coordinates of `m`, cast to `ℝ`. -/
 @[simp]
 theorem zcast_apply (m : Fin d → ℤ) (j : Fin d) : zcast m j = (m j : ℝ) := rfl
 
+/-- The embedding `ℤ^d → ℝ^d` is injective. -/
 theorem zcast_injective : Function.Injective (zcast (d := d)) := fun m m' h =>
   funext fun j => by simpa using congrFun h j
 
 /-- The half-open box `∏ j, [a j, a j + w)`. -/
 def box (a : Fin d → ℝ) (w : ℝ) : Set (Fin d → ℝ) := univ.pi fun j => Ico (a j) (a j + w)
 
+/-- Membership in a box, coordinate by coordinate. -/
 theorem mem_box {a x : Fin d → ℝ} {w : ℝ} : x ∈ box a w ↔ ∀ j, a j ≤ x j ∧ x j < a j + w := by
   simp [box]
 
+/-- Boxes are measurable. -/
 theorem measurableSet_box (a : Fin d → ℝ) (w : ℝ) : MeasurableSet (box a w) :=
   MeasurableSet.univ_pi fun _ => measurableSet_Ico
 
+/-- A box of side `w` has Lebesgue measure `w ^ d`. -/
 theorem volume_box (a : Fin d → ℝ) (w : ℝ) : volume (box a w) = ENNReal.ofReal w ^ d := by
   rw [box, Real.volume_pi_Ico]
   simp
 
+/-- Translating a box moves its lower corner. -/
 theorem vadd_box (v a : Fin d → ℝ) (w : ℝ) : v +ᵥ box a w = box (v + a) w := by
   ext x
   rw [mem_vadd_iff_sub_mem, mem_box, mem_box]
@@ -64,6 +70,7 @@ theorem vadd_box (v a : Fin d → ℝ) (w : ℝ) : v +ᵥ box a w = box (v + a) 
   refine forall_congr' fun j => ?_
   constructor <;> rintro ⟨h1, h2⟩ <;> constructor <;> linarith
 
+/-- Boxes are bounded. -/
 theorem isBounded_box (a : Fin d → ℝ) (w : ℝ) : IsBounded (box a w) :=
   (Metric.isBounded_Icc a (a + fun _ => w)).subset fun x hx => by
     rw [mem_box] at hx
@@ -72,6 +79,7 @@ theorem isBounded_box (a : Fin d → ℝ) (w : ℝ) : IsBounded (box a w) :=
 /-- The half-open unit cube `[0, 1)^d`. -/
 def unitCube (d : ℕ) : Set (Fin d → ℝ) := box 0 1
 
+/-- Membership in the unit cube, coordinate by coordinate. -/
 theorem mem_unitCube {x : Fin d → ℝ} : x ∈ unitCube d ↔ ∀ j, 0 ≤ x j ∧ x j < 1 := by
   simp [unitCube, mem_box]
 
@@ -100,11 +108,13 @@ theorem sub_floor_mem_unitCube (x : Fin d → ℝ) :
 /-- The side length of the holes of the rigid cube. -/
 noncomputable def holeSide (d : ℕ) : ℝ := 1 / (64 * d)
 
+/-- The holes have positive side length. -/
 theorem holeSide_pos (hd : 0 < d) : 0 < holeSide d := by
   unfold holeSide
   have : (0 : ℝ) < d := by exact_mod_cast hd
   positivity
 
+/-- The holes have side length at most `1/64`. -/
 theorem holeSide_le (hd : 0 < d) : holeSide d ≤ 1 / 64 := by
   unfold holeSide
   have : (1 : ℝ) ≤ d := by exact_mod_cast hd
@@ -129,9 +139,11 @@ noncomputable def hole (i : Fin d × Bool) : Set (Fin d → ℝ) := box (corner 
 noncomputable def margin (k : Fin d × Bool) : Set (Fin d → ℝ) :=
   box (fun m => corner k m - holeSide d) (3 * holeSide d)
 
+/-- The sign of a boolean is `1` or `-1`. -/
 theorem sgn_cases (b : Bool) : (sgn b : ℝ) = 1 ∨ (sgn b : ℝ) = -1 := by
   cases b <;> simp [sgn]
 
+/-- The coordinates of the lower corner of a hole lie in `[3/8, 5/8]`. -/
 theorem corner_bounds (i : Fin d × Bool) (m : Fin d) :
     3 / 8 ≤ corner i m ∧ corner i m ≤ 5 / 8 := by
   unfold corner
@@ -139,6 +151,7 @@ theorem corner_bounds (i : Fin d × Bool) (m : Fin d) :
   · rcases sgn_cases i.2 with h | h <;> rw [h] <;> norm_num
   · norm_num
 
+/-- The coordinates of points of a margin lie in `[1/4, 3/4)`. -/
 theorem margin_bounds {k : Fin d × Bool} {x : Fin d → ℝ} (hx : x ∈ margin k) (j : Fin d) :
     1 / 4 ≤ x j ∧ x j < 3 / 4 := by
   have hd : 0 < d := k.1.pos
@@ -148,6 +161,7 @@ theorem margin_bounds {k : Fin d × Bool} {x : Fin d → ℝ} (hx : x ∈ margin
   have := corner_bounds k j
   constructor <;> linarith [(hx j).1, (hx j).2]
 
+/-- A hole lies inside its margin. -/
 theorem hole_subset_margin (k : Fin d × Bool) : hole k ⊆ margin k := by
   intro x hx
   have hs0 := holeSide_pos k.1.pos
@@ -156,11 +170,13 @@ theorem hole_subset_margin (k : Fin d × Bool) : hole k ⊆ margin k := by
   intro j
   constructor <;> linarith [(hx j).1, (hx j).2]
 
+/-- A margin lies inside the unit cube. -/
 theorem margin_subset_unitCube (k : Fin d × Bool) : margin k ⊆ unitCube d := fun x hx =>
   mem_unitCube.mpr fun j => by
     have := margin_bounds hx j
     constructor <;> linarith
 
+/-- A hole lies inside the unit cube. -/
 theorem hole_subset_unitCube (k : Fin d × Bool) : hole k ⊆ unitCube d :=
   (hole_subset_margin k).trans (margin_subset_unitCube k)
 
@@ -193,6 +209,7 @@ theorem not_mem_hole_of_mem_margin {i k : Fin d × Bool} (hik : i ≠ k) {x : Fi
   have := le_abs.mp hj
   rcases this with h | h <;> linarith [h1.1, h1.2, h2.1, h2.2]
 
+/-- Distinct holes are disjoint. -/
 theorem hole_disjoint {i k : Fin d × Bool} (hik : i ≠ k) : Disjoint (hole k) (hole i) :=
   Set.disjoint_left.mpr fun _ hx => not_mem_hole_of_mem_margin hik (hole_subset_margin k hx)
 
@@ -206,10 +223,13 @@ noncomputable def key (i : Fin d × Bool) : Set (Fin d → ℝ) := zcast (shiftV
 added: a version of the rigid cube `R_d` of Greenfeld–Tao, Lemma 2.2. -/
 noncomputable def rigidCube (d : ℕ) : Set (Fin d → ℝ) := body d ∪ ⋃ i, key i
 
+/-- A point lies in the rigid cube if it lies in the body or if moving it back by the
+shift of some key puts it in the corresponding hole. -/
 theorem mem_rigidCube {y : Fin d → ℝ} :
     y ∈ rigidCube d ↔ y ∈ body d ∨ ∃ i, y - zcast (shiftVec i) ∈ hole i := by
   simp [rigidCube, key, mem_vadd_iff_sub_mem]
 
+/-- A key is a box of the same side as the holes. -/
 theorem key_eq_box (i : Fin d × Bool) :
     key i = box (zcast (shiftVec i) + corner i) (holeSide d) := by
   rw [key, hole, vadd_box]
@@ -224,6 +244,7 @@ theorem not_mem_unitCube_of_mem_key {i : Fin d × Bool} {y : Fin d → ℝ} (hy 
   simp only [Pi.sub_apply, zcast_apply, shiftVec, Pi.single_eq_same] at h1
   rcases sgn_cases i.2 with h | h <;> rw [h] at h1 <;> linarith [h1.1, h1.2, h2.1, h2.2]
 
+/-- The holes are not covered by the rigid cube itself. -/
 theorem rigidCube_inter_hole (k : Fin d × Bool) : rigidCube d ∩ hole k = ∅ := by
   ext y
   simp only [mem_inter_iff, mem_empty_iff_false, iff_false, not_and]
@@ -232,17 +253,21 @@ theorem rigidCube_inter_hole (k : Fin d × Bool) : rigidCube d ∩ hole k = ∅ 
   · exact hb.2 (mem_iUnion.mpr ⟨k, hyk⟩)
   · exact not_mem_unitCube_of_mem_key hi (hole_subset_unitCube k hyk)
 
+/-- The body lies in the rigid cube. -/
 theorem body_subset_rigidCube : (body d : Set (Fin d → ℝ)) ⊆ rigidCube d :=
   subset_union_left
 
+/-- Every key lies in the rigid cube. -/
 theorem key_subset_rigidCube (i : Fin d × Bool) : key i ⊆ rigidCube d :=
   (subset_iUnion (key) i).trans subset_union_right
 
+/-- The rigid cube is measurable. -/
 theorem measurableSet_rigidCube : MeasurableSet (rigidCube d : Set (Fin d → ℝ)) := by
   refine MeasurableSet.union ?_ (MeasurableSet.iUnion fun i => ?_)
   · exact (measurableSet_box _ _).diff (MeasurableSet.iUnion fun i => measurableSet_box _ _)
   · exact (measurableSet_box _ _).const_vadd _
 
+/-- The rigid cube lies in the box `[-1, 2)^d`. -/
 theorem rigidCube_subset_box : (rigidCube d : Set (Fin d → ℝ)) ⊆ box (fun _ => -1) 3 := by
   intro y hy
   rw [mem_box]
@@ -263,6 +288,7 @@ theorem rigidCube_subset_box : (rigidCube d : Set (Fin d → ℝ)) ⊆ box (fun 
     rw [abs_le] at h2
     constructor <;> linarith [h1.1, h1.2, h2.1, h2.2]
 
+/-- The rigid cube is bounded. -/
 theorem isBounded_rigidCube : IsBounded (rigidCube d : Set (Fin d → ℝ)) :=
   (isBounded_box _ _).subset rigidCube_subset_box
 
@@ -309,6 +335,7 @@ theorem eq_of_mem_vadd_rigidCube {x : Fin d → ℝ} {m m' : Fin d → ℤ}
     subst hii
     exact zcast_injective (sub_right_injective (sub_left_injective h0))
 
+/-- The rigid cube has positive Lebesgue measure. -/
 theorem volume_rigidCube_ne_zero : volume (rigidCube d : Set (Fin d → ℝ)) ≠ 0 := by
   intro h0
   have huniv : (univ : Set (Fin d → ℝ)) ⊆ ⋃ m : Fin d → ℤ, zcast m +ᵥ rigidCube d :=

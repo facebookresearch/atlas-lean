@@ -215,8 +215,10 @@ theorem eq_neg_shift_of_inter_hole (k : Fin d × Bool) {v : Fin d → ℝ}
       rw [hvm]
       exact abs_corner_sub_corner_sub_shiftVec_le hik m
 
+/-- The key `(j, true)` is moved by `e_j`. -/
 theorem shiftVec_true (j : Fin d) : shiftVec (j, true) = Pi.single j 1 := rfl
 
+/-- The key `(j, false)` is moved by `-e_j`. -/
 theorem shiftVec_false (j : Fin d) : shiftVec (j, false) = -Pi.single j 1 := by
   simp [shiftVec, sgn, Pi.single_neg]
 
@@ -246,6 +248,8 @@ theorem sub_shiftVec_mem (h : IsContinuousTiling (rigidCube d) T) {τ : Fin d �
     abel
   exact hv' ▸ hv
 
+/-- In a tiling by the rigid cube, the tile `τ` forces the tiles `τ + n e_j` for all
+integers `n`. -/
 theorem add_single_mem (h : IsContinuousTiling (rigidCube d) T) {τ : Fin d → ℝ} (hτ : τ ∈ T)
     (j : Fin d) (n : ℤ) : τ + zcast (Pi.single j n) ∈ T := by
   induction n using Int.induction_on generalizing τ with
@@ -259,6 +263,7 @@ theorem add_single_mem (h : IsContinuousTiling (rigidCube d) T) {τ : Fin d → 
     rw [shiftVec_true, add_sub_assoc, ← map_sub, ← Pi.single_sub] at this
     exact this
 
+/-- In a tiling by the rigid cube, the tile `τ` forces all tiles of `τ + ℤ^d`. -/
 theorem add_zcast_mem (h : IsContinuousTiling (rigidCube d) T) {τ : Fin d → ℝ} (hτ : τ ∈ T)
     (m : Fin d → ℤ) : τ + zcast m ∈ T := by
   have key : ∀ S : Finset (Fin d), ∀ τ ∈ T, τ + zcast (∑ j ∈ S, Pi.single j (m j)) ∈ T := by
