@@ -26,15 +26,10 @@ private lemma eq_at_of_dense_eqOn {X Y : Type*} [TopologicalSpace X] [Topologica
   exact tendsto_nhds_unique (hf.tendsto.mono_left nhdsWithin_le_nhds)
     ((hg.tendsto.mono_left nhdsWithin_le_nhds).congr' h.symm.eventuallyEq_nhdsWithin)
 
-/-- **Continuity of a function glued along two dense sets.** Let $S$ and its complement be
-dense in a topological space $X$, and let $f,g:X\to Y$ be continuous at $x\in X$, with $Y$
-Hausdorff. The function equal to $f$ on $S$ and $g$ elsewhere is continuous at $x$ exactly
-when $f(x)=g(x)$.
-
-Source: proved here. Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/), v6.3,
-§4.1, Exercise 4.1.5, p. 160, asks for discontinuity away from zero for the rational-square,
-irrational-zero example; the general criterion is derived here. -/
-theorem continuousAt_piecewise_dense_iff {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
+-- Only the derivative criterion is public; the continuity statement is needed locally
+-- to identify the branch values from the derivative of the glued function.
+private lemma continuousAt_piecewise_dense_iff {X Y : Type*}
+    [TopologicalSpace X] [TopologicalSpace Y]
     [T2Space Y] {s : Set X} [DecidablePred (· ∈ s)] (hs : Dense s) (hc : Dense sᶜ)
     {f g : X → Y} {x : X} (hf : ContinuousAt f x) (hg : ContinuousAt g x) :
     ContinuousAt (s.piecewise f g) x ↔ f x = g x := by
@@ -87,10 +82,11 @@ theorem hasFDerivAt_piecewise_dense_iff {s : Set E} [DecidablePred (· ∈ s)]
       f x = g x ∧ HasFDerivAt f L x ∧ HasFDerivAt g L x := by
   constructor
   · intro h
-    have h₁ := eq_at_of_dense_eqOn hs (s.piecewise_eqOn f g) h.continuousAt hf.continuousAt
-    have h₂ := eq_at_of_dense_eqOn hc (s.piecewise_eqOn_compl f g) h.continuousAt hg.continuousAt
-    exact ⟨h₁.symm.trans h₂, transfer_derivative_from_dense hs h hf (s.piecewise_eqOn f g) h₁,
-      transfer_derivative_from_dense hc h hg (s.piecewise_eqOn_compl f g) h₂⟩
+    have he := (continuousAt_piecewise_dense_iff hs hc hf.continuousAt hg.continuousAt).mp
+      h.continuousAt
+    have hx : s.piecewise f g x = f x := by by_cases h : x ∈ s <;> simp [piecewise, h, he]
+    exact ⟨he, transfer_derivative_from_dense hs h hf (s.piecewise_eqOn f g) hx,
+      transfer_derivative_from_dense hc h hg (s.piecewise_eqOn_compl f g) (hx.trans he)⟩
   · rintro ⟨he, h₁, h₂⟩
     have hx : s.piecewise f g x = f x := by by_cases h : x ∈ s <;> simp [piecewise, h, he]
     have h₁' := h₁.hasFDerivWithinAt.congr (s.piecewise_eqOn f g) hx
