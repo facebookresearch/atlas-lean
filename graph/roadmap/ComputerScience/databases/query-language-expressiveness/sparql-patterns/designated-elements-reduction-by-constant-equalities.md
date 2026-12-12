@@ -4,7 +4,7 @@ Fix distinct IRIs $a,b$. Each Downward Algebra expression $e$ is translated to a
 
 ## Proof sketch
 
-For relations with both designated elements in their active domain the source uses the constant-equality construction for difference. The resulting $P_e$ is joined to a test: take $(?u,?v,?w)\ \mathrm{UNION}\ (?w,?v,?u)$ and a disjoint primed copy, join them and filter by $?u=a$ and $?u'=b$. This tests for the designated elements at the endpoints of the represented relation.
+For relations with both designated elements in their active domain, the source uses the constant-equality construction for difference. To test the endpoints, choose six pairwise distinct variables $?u,?v,?w,?u',?v',?w'$ that do not occur in $P_e$. Join $(?u,?v,?w)\ \mathrm{UNION}\ (?w,?v,?u)$ to its primed copy and filter by $?u=a$ and $?u'=b$. Join the resulting test to $P_e$.
 
 ## Depends on
 
