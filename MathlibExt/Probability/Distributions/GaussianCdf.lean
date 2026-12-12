@@ -22,8 +22,9 @@ For every real mean and every nonzero variance, the cumulative distribution
 function of the Gaussian law is continuous. The degenerate zero-variance case
 is a Dirac mass whose cdf jumps, so the nonzero hypothesis cannot be dropped.
 The cdf also standardizes: `cdf (gaussianReal μ v) x` is the standard normal cdf
-at `(x - μ) / √v`. The standard normal cdf is symmetric: `Φ(-x) = 1 - Φ(x)`,
-hence `Φ 0 = 1 / 2`. The cdf is strictly monotone at every nonzero variance.
+at `(x - μ) / √v`, and so is the probability that the law gives to `(-∞, x)`.
+The standard normal cdf is symmetric: `Φ(-x) = 1 - Φ(x)`, hence `Φ 0 = 1 / 2`.
+The cdf is strictly monotone at every nonzero variance.
 The standard normal quantile is odd about `1 / 2`: `Φ⁻¹(1 - p) = -Φ⁻¹ p`.
 The standard normal cdf is differentiable, with derivative the standard normal
 density: `Φ' = φ`.
@@ -238,5 +239,21 @@ theorem hasDerivAt_stdNormal_cdf (x : ℝ) :
     rw [hcdf y, hIic y]
   rw [heq]
   exact hAdd
+
+end ProbabilityTheory
+
+namespace ProbabilityTheory
+
+/-- **The open lower tail of a Gaussian law.** For every mean `μ`, every nonzero variance `v` and
+every `x`, the probability that `N(μ, v)` gives to `(-∞, x)` is the standard normal cdf at
+`(x - μ) / √v`.
+
+Source: derived here. -/
+theorem measureReal_Iio_gaussianReal (μ x : ℝ) {v : NNReal} (hv : v ≠ 0) :
+    (gaussianReal μ v).real (Set.Iio x) =
+      cdf (gaussianReal 0 1) ((x - μ) / Real.sqrt (v : ℝ)) := by
+  have hnull := nullSingletonClass_gaussianReal (μ := μ) hv
+  rw [measureReal_def, measure_congr Iio_ae_eq_Iic, ← measureReal_def, ← cdf_eq_real,
+    cdf_gaussianReal_eq_std μ x hv]
 
 end ProbabilityTheory

@@ -86,6 +86,26 @@ lemma ons_interior_turn_sq (ω : ℂ) (hω : ω ≠ 0) (hI : ω ^ 2 = Complex.I)
 
 /-! ## B. The sign of the surgery -/
 
+/-- For `n ≠ 0` and positions `l ≤ k < m` in `Fin n`: `k + 1` lies in `[l, m]`, its mirror
+`ons_mir l m (k + 1)` lies in `[l, m)`, and the successor of that mirror is the mirror
+`ons_mir l m k` of `k`. -/
+private lemma ons_mir_add_one {n : ℕ} [NeZero n] {l m k : Fin n} (hlk : l ≤ k) (hkm : k < m) :
+    l ≤ k + 1 ∧ k + 1 ≤ m ∧ (l ≤ ons_mir l m (k + 1) ∧ ons_mir l m (k + 1) < m) ∧
+      ons_mir l m (k + 1) + 1 = ons_mir l m k := by
+  have hlk' : l.val ≤ k.val := hlk
+  have hkm' : k.val < m.val := hkm
+  have hmn : m.val < n := m.isLt
+  have hk1 : (k + 1 : Fin n).val = k.val + 1 := Fin.val_add_one_of_lt' (by omega)
+  have hlk1 : l ≤ k + 1 := by change l.val ≤ _; rw [hk1]; omega
+  have hk1m : k + 1 ≤ m := by change _ ≤ m.val; rw [hk1]; omega
+  have hsig : (ons_mir l m (k + 1)).val = l.val + m.val - (k.val + 1) := by
+    rw [ons_mir_val hlk1 hk1m, hk1]
+  refine ⟨hlk1, hk1m, ⟨?_, ?_⟩, ?_⟩
+  · change l.val ≤ _; rw [hsig]; omega
+  · change _ < m.val; rw [hsig]; omega
+  · apply Fin.ext
+    rw [Fin.val_add_one_of_lt' (by rw [hsig]; omega), hsig, ons_mir_val hlk hkm.le]; omega
+
 lemma ons_KW_surgery_sign {L : ℕ} [NeZero L] [Fact (2 < L)]
     {n : ℕ} [NeZero n] (x ω : ℂ) (hω : ω ^ 2 = Complex.I)
     (e : ons_Dart L) (v : Fin n → ons_Dart L)
@@ -115,10 +135,6 @@ lemma ons_KW_surgery_sign {L : ℕ} [NeZero L] [Fact (2 < L)]
   have hlmv : l.val < m.val := hlm'
   have hmn : m.val < n := m.isLt
   have hn2 : 2 ≤ n := by omega
-  have hadd1 : ∀ k : Fin n, k.val + 1 < n → ((k + 1 : Fin n)).val = k.val + 1 := by
-    intro k hk
-    rw [Fin.val_add, Fin.val_one', Nat.mod_eq_of_lt (by omega : (1 : ℕ) < n),
-      Nat.mod_eq_of_lt hk]
   by_cases hx : x = 0
   · subst hx
     have h0 : ∀ k : Fin n, fs k = 0 := by
@@ -149,7 +165,7 @@ lemma ons_KW_surgery_sign {L : ℕ} [NeZero L] [Fact (2 < L)]
         apply soff; rintro ⟨ha, hb⟩
         apply hk
         by_cases hkn : k.val + 1 < n
-        · have hval : (k + 1 : Fin n).val = k.val + 1 := hadd1 k hkn
+        · have hval : (k + 1 : Fin n).val = k.val + 1 := Fin.val_add_one_of_lt' hkn
           have hav : l.val < (k + 1 : Fin n).val := ha
           have hbv : (k + 1 : Fin n).val < m.val := hb
           rw [hval] at hav hbv
@@ -168,33 +184,14 @@ lemma ons_KW_surgery_sign {L : ℕ} [NeZero L] [Fact (2 < L)]
       intro a ha
       rw [hT_def, Finset.mem_filter] at ha ⊢
       obtain ⟨-, hla, ham⟩ := ha
-      have hlav : l.val ≤ a.val := hla
-      have hamv : a.val < m.val := ham
-      have ha1 : (a + 1 : Fin n).val = a.val + 1 := hadd1 a (by omega)
-      have hla1 : l ≤ (a + 1 : Fin n) := by change l.val ≤ _; rw [ha1]; omega
-      have ha1m : (a + 1 : Fin n) ≤ m := by change _ ≤ m.val; rw [ha1]; omega
-      have hval : (ons_mir l m (a + 1)).val = l.val + m.val - (a.val + 1) := by
-        rw [ons_mir_val hla1 ha1m, ha1]
-      refine ⟨Finset.mem_univ _, ?_, ?_⟩
-      · change l.val ≤ _; rw [hval]; omega
-      · change _ < m.val; rw [hval]; omega
+      obtain ⟨-, -, hmem, -⟩ := ons_mir_add_one hla ham
+      exact ⟨Finset.mem_univ _, hmem⟩
     have hσσ : ∀ a ∈ T, ons_mir l m (ons_mir l m (a + 1) + 1) = a := by
       intro a ha
       rw [hT_def, Finset.mem_filter] at ha
       obtain ⟨-, hla, ham⟩ := ha
-      have hlav : l.val ≤ a.val := hla
-      have hamv : a.val < m.val := ham
-      have ha1 : (a + 1 : Fin n).val = a.val + 1 := hadd1 a (by omega)
-      have hla1 : l ≤ (a + 1 : Fin n) := by change l.val ≤ _; rw [ha1]; omega
-      have ha1m : (a + 1 : Fin n) ≤ m := by change _ ≤ m.val; rw [ha1]; omega
-      have hval : (ons_mir l m (a + 1)).val = l.val + m.val - (a.val + 1) := by
-        rw [ons_mir_val hla1 ha1m, ha1]
-      have hb1 : (ons_mir l m (a + 1) + 1 : Fin n).val = l.val + m.val - a.val := by
-        rw [hadd1 _ (by rw [hval]; omega), hval]; omega
-      have hlb1 : l ≤ (ons_mir l m (a + 1) + 1 : Fin n) := by change l.val ≤ _; rw [hb1]; omega
-      have hb1m : (ons_mir l m (a + 1) + 1 : Fin n) ≤ m := by change _ ≤ m.val; rw [hb1]; omega
-      apply Fin.ext
-      rw [ons_mir_val hlb1 hb1m, hb1]; omega
+      obtain ⟨-, -, -, hsucc⟩ := ons_mir_add_one hla ham
+      rw [hsucc, ons_mir_mir hla ham.le]
     have hσ_reindex : (∏ k ∈ T, fv (ons_mir l m (k + 1))) = Q := by
       rw [hQ_def]
       exact Finset.prod_bij' (fun a _ => ons_mir l m (a + 1)) (fun a _ => ons_mir l m (a + 1))
@@ -203,20 +200,9 @@ lemma ons_KW_surgery_sign {L : ℕ} [NeZero L] [Fact (2 < L)]
       intro k hk
       rw [hT_def, Finset.mem_filter] at hk
       obtain ⟨-, hlk, hkm⟩ := hk
-      have hkmv : k.val < m.val := hkm
-      have hlkv : l.val ≤ k.val := hlk
-      have hkm' : k ≤ m := le_of_lt hkm
-      have hk1 : (k + 1 : Fin n).val = k.val + 1 := hadd1 k (by omega)
-      have hlk1 : l ≤ (k + 1 : Fin n) := by change l.val ≤ _; rw [hk1]; omega
-      have hk1m : (k + 1 : Fin n) ≤ m := by change _ ≤ m.val; rw [hk1]; omega
-      have hmirk : (ons_mir l m k).val = l.val + m.val - k.val := ons_mir_val hlk hkm'
-      have hsigk : (ons_mir l m (k + 1)).val = l.val + m.val - (k.val + 1) := by
-        rw [ons_mir_val hlk1 hk1m, hk1]
-      have hsig1 : (ons_mir l m (k + 1) + 1 : Fin n) = ons_mir l m k := by
-        apply Fin.ext
-        rw [hadd1 _ (by rw [hsigk]; omega), hsigk, hmirk]; omega
+      obtain ⟨hlk1, hk1m, -, hsig1⟩ := ons_mir_add_one hlk hkm
       have hsk : s k = rev (v (ons_mir l m k)) := by
-        rw [hs]; exact ons_revSeg_inside rev v hlk hkm'
+        rw [hs]; exact ons_revSeg_inside rev v hlk hkm.le
       have hsk1 : s (k + 1) = rev (v (ons_mir l m (k + 1))) := by
         rw [hs]; exact ons_revSeg_inside rev v hlk1 hk1m
       have hfvsig : fv (ons_mir l m (k + 1))
@@ -267,7 +253,7 @@ lemma ons_KW_surgery_sign {L : ℕ} [NeZero L] [Fact (2 < L)]
       have hp1 : ∀ j : Fin N,
           ((⟨l.val + j.val, hpbound j⟩ : Fin n) + 1).val = l.val + j.val + 1 := by
         intro j
-        rw [hadd1 (⟨l.val + j.val, hpbound j⟩ : Fin n)
+        rw [Fin.val_add_one_of_lt' (i := (⟨l.val + j.val, hpbound j⟩ : Fin n))
           (by change l.val + j.val + 1 < n; have := j.isLt; omega)]
       have hdc : ∀ j : Fin N, d j.castSucc = (v ⟨l.val + j.val, hpbound j⟩).2 := by
         intro j

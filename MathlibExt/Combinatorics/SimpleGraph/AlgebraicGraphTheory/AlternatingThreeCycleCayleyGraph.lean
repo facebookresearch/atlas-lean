@@ -26,6 +26,9 @@ The symmetric set of generators consists of `t * s` for the transpositions `s` t
 commute with `t`. On the symmetric group the adjacency operator is thus translation by `t`
 times the difference of two commuting transposition sums, one over the whole group and one
 over the centralizer of `t`. Both sums have integral spectrum by the normal involution theorem.
+
+Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`KOU-19.50`), CC BY 4.0.
 -/
 
 @[expose] public section
@@ -314,12 +317,12 @@ private theorem integral_crossing {n : ℕ} (t : Perm (Fin n)) (ht : t ^ 2 = 1) 
   · exact ⟨-k, by simp [hk, h]⟩
 
 /--
-**The 3-cycle Cayley graph of the alternating group is integral.** For every $n \ge 3$, let $S$ be
-the set of $3$-cycles $(1\,2\,k)$ with $3 \le k \le n$ in the alternating group $A_n$, and let
+**The Kourovka 19.50(b) integrality claim, as a statement.** For every $n \ge 3$, let $S$ be the set
+of $3$-cycles $(1\,2\,k)$ with $3 \le k \le n$ in the alternating group $A_n$, and let
 $R = S \cup S^{-1}$. Then the Cayley graph $\mathrm{Cay}(A_n, R)$, whose vertices are the elements
-of $A_n$ with distinct $x$ and $y$ adjacent when $x^{-1} y \in R$ or $y^{-1} x \in R$, is
-integral: every eigenvalue of its integer adjacency matrix (every complex root of the
-characteristic polynomial of that matrix) is an integer.
+of $A_n$ with distinct $x$ and $y$ adjacent when $x^{-1} y \in R$ or $y^{-1} x \in R$, is integral:
+every eigenvalue of its integer adjacency matrix (every complex root of the characteristic
+polynomial of that matrix) is an integer.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 19.50 (D. V.

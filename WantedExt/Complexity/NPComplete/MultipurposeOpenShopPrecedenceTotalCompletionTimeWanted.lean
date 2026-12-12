@@ -23,11 +23,9 @@ attribution to Lenstra and Rinnooy Kan (1978).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
-public import WantedExt.Complexity.NPComplete.MultipurposeOpenShopPrecedenceMakespanWanted
+public import CSLibExt.Complexity.NPComplete.MultipurposeOpenShopPrecedenceTotalCompletionTimeDefs
 
 @[expose] public section
 
@@ -49,7 +47,7 @@ most one operation at a time. QUESTION: is there a feasible schedule with total 
 `Σ_i C_i ≤ K`, where `C_i` is the completion time of job `i` (that of its last operation)?
 
 This is the MPM open shop with precedence constraints of
-`MultipurposeOpenShopPrecedenceMakespanWanted` (`OMPM|prec; p_ij = 1|C_max`; Brucker, *Scheduling
+`MultipurposeOpenShopPrecedenceMakespanDefs` (`OMPM|prec; p_ij = 1|C_max`; Brucker, *Scheduling
 Algorithms*, Chapter 10 and Section 1.3) with the total completion time in place of the
 makespan. Brucker and Knust list it as minimal NP-hard in the strong sense, citing Lenstra and
 Rinnooy Kan (1978). It contains `P|p_i = 1; prec|ΣC_i` (Brucker, Table 5.3: NP-hard in the strong
@@ -57,47 +55,33 @@ sense, Lenstra and Rinnooy Kan) as the case of one stage whose machine set holds
 machines. Membership in NP: the machines and start times are a certificate.
 
 The instance, its well-formedness and `completionTime` are those of the MPM flow-shop module
-`MultipurposeFlowShopPrecedenceMakespanWanted`, and the schedules
+`MultipurposeFlowShopPrecedenceMakespanDefs`, and the schedules
 (`IsMPMOpenShopPrecedenceSchedule`: machines from the stage sets, no two operations of a job or
 of a machine at the same time, precedence constraints between jobs) those of
-`MultipurposeOpenShopPrecedenceMakespanWanted`; the last component of the instance is the bound
+`MultipurposeOpenShopPrecedenceMakespanDefs`; the last component of the instance is the bound
 `K` on `Σ_i C_i`. Binary encoding of all numbers (the problem is NP-complete in the strong sense).
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- Some MPM open-shop schedule of the unit-time jobs obeys the precedence constraints and has
-total completion time `Σ_i C_i` at most `K`. -/
-def MultipurposeOpenShopPrecedenceTotalCompletionTimeFeasible
-    (i : MultipurposeFlowShopPrecedenceMakespanInstance) : Prop :=
-  ∃ σ : Job i → Stage i → ℕ, ∃ a : Job i → Stage i → Fin i.1,
-    IsMPMOpenShopPrecedenceSchedule i.1 i.2.1 i.2.2.2.1 σ a ∧
-      ∑ j, completionTime (fun _ _ => 1) σ j ≤ i.2.2.2.2
+/-- **`OMPM|prec; p_ij = 1|ΣC_i` belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted multipurposeOpenShopPrecedenceTotalCompletionTime_mem_NP :
+    multipurposeOpenShopPrecedenceTotalCompletionTimeDec ∈ Cslib.Complexity.NP
 
-open Classical in
-/-- `OMPM|prec; p_ij = 1|ΣC_i` as a decision problem over bitstrings. -/
-noncomputable def multipurposeOpenShopPrecedenceTotalCompletionTimeDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := MultipurposeFlowShopPrecedenceMakespanInstance) x with
-  | some i => decide (WellFormed i ∧ MultipurposeOpenShopPrecedenceTotalCompletionTimeFeasible i)
-  | none => false
+/-- **SAT reduces to `OMPM|prec; p_ij = 1|ΣC_i`.** The reduction is polynomial-time and preserves
+the decision on every bit string.
 
-/-- **`OMPM|prec; p_ij = 1|ΣC_i` is NP-complete.** Source: Brucker (2007), Chapter 10 and
-Table 5.3; Lenstra and Rinnooy Kan (1978); Brucker and Knust, *Complexity results for scheduling
-problems*. -/
-public theorem_wanted multipurposeOpenShopPrecedenceTotalCompletionTime_npComplete :
-    multipurposeOpenShopPrecedenceTotalCompletionTimeDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L multipurposeOpenShopPrecedenceTotalCompletionTimeDec
+For the underlying NP-hardness result: Brucker (2007), Chapter 10 and Table 5.3; Lenstra and
+Rinnooy Kan (1978); Brucker and Knust, *Complexity results for scheduling problems*. -/
+public theorem_wanted satDec_polyManyOneRed_multipurposeOpenShopPrecedenceTotalCompletionTime :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec multipurposeOpenShopPrecedenceTotalCompletionTimeDec
 
 end MetaMathlibExt.Complexity.NPComplete.MultipurposeOpenShopPrecedenceTotalCompletionTime
