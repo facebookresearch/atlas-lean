@@ -7,4 +7,9 @@ entries in a grid of $k$ rows and $l$ columns sampled uniformly with replacement
 
 ## Sources
 
-- Kelley, Lovett and Meka, *Explicit separations between randomized and deterministic Number-on-Forehead communication*, §4.1, Claim 4.2, applied starting from the $(1,1)$-grid.
+- Zander Kelley, Shachar Lovett and Raghu Meka, "Explicit separations between randomized and
+  deterministic Number-on-Forehead communication", ECCC TR23-124 (2023), arXiv:2308.12451; Amir
+  Abboud, Nick Fischer, Zander Kelley, Shachar Lovett and Raghu Meka, "New Graph Decompositions and
+  Combinatorial Boolean Matrix Multiplication Algorithms", STOC (2024), arXiv:2311.09095; Zander
+  Kelley and Raghu Meka, "Strong Bounds for 3-Progressions", FOCS (2023), arXiv:2302.05537. Kelley,
+  Lovett and Meka, §4.1, Claim 4.2. The Boolean grid-norm density bound is proved here.
