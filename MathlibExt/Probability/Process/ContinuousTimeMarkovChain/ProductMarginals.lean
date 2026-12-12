@@ -36,8 +36,9 @@ private theorem productGenerator_apply {I J : Type*} [Fintype I] [Fintype J]
 
 /-- For finite component state spaces and real rate matrices `A`, `B`, any nonnegative row
 `p` of total mass one stationary for `A ⊗ 1 + 1 ⊗ B` has stationary probability marginals
-for `A` and `B`. The diagonal of the product generator sums both exit rates; transitions
-never change both coordinates at once. No irreducibility or factorization of `p` is assumed.
+for `A` and `B`. Each diagonal entry of the product generator is the negative of the sum of the
+two component exit rates. Transitions never change both coordinates at once. No irreducibility
+or factorization of `p` is assumed.
 Sources: Kirkilionis and Sbano, arXiv:0803.0635v3, §3.1, Eqs. (15)–(16), Prop. 3.1. -/
 theorem stationary_marginals_kroneckerSum {I J : Type*} [Fintype I] [Fintype J]
     [DecidableEq I] [DecidableEq J] {A : Matrix I I ℝ} {B : Matrix J J ℝ}
