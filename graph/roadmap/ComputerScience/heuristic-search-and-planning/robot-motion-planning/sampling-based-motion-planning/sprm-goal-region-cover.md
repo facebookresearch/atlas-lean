@@ -8,8 +8,8 @@ vertex in the goal region.
 ## Expansion
 
 Give the geometric step of this covering argument for a fixed connection radius
-$r>0$ and an open goal region. Starting with a positive-clearance path to the
-*closure* of the goal, specify the first connection from the start, how
+$r>0$ and a goal region open relative to the free space. Starting with a
+positive-clearance path to the *closure* of the goal, specify the first connection from the start, how
 consecutive occupied balls give collision-free edges of length at most $r$,
 and where a sampled vertex enters the goal itself. Account separately for the
 probability that one of the finitely many required balls is missed by the
