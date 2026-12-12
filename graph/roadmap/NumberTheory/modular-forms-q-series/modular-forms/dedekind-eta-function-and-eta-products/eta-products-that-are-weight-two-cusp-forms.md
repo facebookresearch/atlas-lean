@@ -20,7 +20,7 @@ Then $g$ is a [cusp form](../modular-curves-and-hecke-operators-of-level-n/cusp-
 
 The source's claims beyond the statement above.
 
-- Ligozat, p. 29: « Remarque. Cette méthode ne permet pas d'obtenir toutes les formes paraboliques de poids 2, même si l'on se limite à $N \in \mathfrak{M}_1$ (cf. (3.1.2)). »
+- Ligozat, p. 29, remarks that this method does not give all cusp forms of weight $2$, even when $N$ is restricted to the set $\mathfrak{M}_1$ of levels of genus one (cf. his table (3.1.2)).
 
 ## Depends on
 
@@ -53,7 +53,7 @@ with $\delta'$.
 
 - G. Ligozat, *Courbes modulaires de genre 1*, Mémoires de la Société Mathématique de France 43 (1975),
   <https://doi.org/10.24033/msmf.178>, [https://www.numdam.org/item/MSMF_1975__43__5_0/](https://www.numdam.org/item/MSMF_1975__43__5_0/):
-  p. 28, §3.1 (« On désigne par $\delta$ un diviseur positif de $N$, et par $\delta'$ l'entier défini par $\delta\delta' = N$. On note $\underline{r} = (r_\delta)$ une famille d'entiers positifs ou nuls, indexés par l'ensemble des diviseurs positifs de $N$, et on considère la forme modulaire $g_{\underline{r}}(z) = \prod_{\delta \mid N} \eta(\delta z)^{r_\delta}$. ») and Proposition 3.1.1, pp. 28–29 (« Alors $g_{\underline{r}}(z)$ est une forme parabolique de poids 2 sur $\Gamma_0(N)$. »); p. 31, Proposition 3.2.1, condition (A) (« $\sum_{\delta \mid N} r_\delta . \delta' \equiv 0$ (mod. 24) »).
+  p. 28, §3.1 (the notation: $\delta$ a positive divisor of $N$ and $\delta'$ the integer with $\delta\delta' = N$, a family $\underline{r} = (r_\delta)$ of nonnegative integers indexed by the positive divisors of $N$, and the modular form $g_{\underline{r}}(z) = \prod_{\delta \mid N} \eta(\delta z)^{r_\delta}$) and Proposition 3.1.1, pp. 28–29 (its conclusion: $g_{\underline{r}}$ is a cusp form of weight $2$ on $\Gamma_0(N)$); p. 31, Proposition 3.2.1, condition (A), printed there as $\sum_{\delta \mid N} r_\delta . \delta' \equiv 0$ (mod. $24$).
 - M. Newman, *Construction and application of a class of modular functions*, Proc. London Math. Soc. (3) 7 (1957),
   334–350, and *II*, ibid. (3) 9 (1959), 373–387, as cited by Ligozat on p. 28 for (i)–(iii) (reference [22],
   p. 80); not read for this page.
