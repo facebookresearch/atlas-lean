@@ -130,6 +130,7 @@ theorem satisfactionDomainAt_atom (a : NumericalAtom d q) :
   ext y
   change NumericalAtom.Holds y (T.sample (Fin.clamp (i.val + 0) n)) a ↔ _
   rw [h]
+  rfl
 
 /-- Truth has the whole parameter space as its domain at every sample.
 
@@ -216,6 +217,65 @@ doi:10.1093/bioinformatics/btp200. -/
 def satisfactionDomain (φ : Formula (NumericalAtom d q)) : Set (EuclideanSpace ℝ (Fin q)) :=
   T.satisfactionDomainAt 0 φ
 
+private theorem finite_atom_support (φ : Formula (NumericalAtom d q)) :
+    ∃ A : Finset (NumericalAtom d q), ∀ y z : EuclideanSpace ℝ (Fin q),
+      (∀ a ∈ A, ∀ j, NumericalAtom.Holds y (T.sample j) a ↔ NumericalAtom.Holds z (T.sample j) a) →
+      ∀ r : ℕ → Fin (n + 1), Satisfies (NumericalAtom.Holds y) (fun k => T.sample (r k)) φ ↔
+        Satisfies (NumericalAtom.Holds z) (fun k => T.sample (r k)) φ := by
+  classical
+  induction φ with
+  | atom a => exact ⟨{a}, fun _ _ h r => h a (Finset.mem_singleton_self _) (r 0)⟩
+  | top => exact ⟨∅, fun _ _ _ _ => Iff.rfl⟩
+  | not φ ih =>
+    obtain ⟨A, hA⟩ := ih
+    exact ⟨A, fun y z h r => not_congr (hA y z h r)⟩
+  | next φ ih =>
+    obtain ⟨A, hA⟩ := ih
+    exact ⟨A, fun y z h r => hA y z h (fun k => r (k + 1))⟩
+  | and φ ψ ihφ ihψ =>
+    obtain ⟨A, hA⟩ := ihφ
+    obtain ⟨B, hB⟩ := ihψ
+    refine ⟨A ∪ B, fun y z h r => ?_⟩
+    exact and_congr (hA y z (fun a ha => h a (Finset.mem_union_left _ ha)) r)
+      (hB y z (fun a ha => h a (Finset.mem_union_right _ ha)) r)
+  | until φ ψ ihφ ihψ =>
+    obtain ⟨A, hA⟩ := ihφ
+    obtain ⟨B, hB⟩ := ihψ
+    refine ⟨A ∪ B, fun y z h r => ?_⟩
+    apply exists_congr
+    intro t
+    exact and_congr (hB y z (fun a ha => h a (Finset.mem_union_right _ ha)) (fun k => r (k + t)))
+      (forall_congr' fun u => forall_congr' fun _ =>
+        hA y z (fun a ha => h a (Finset.mem_union_left _ ha)) (fun k => r (k + u)))
+
+/-- For any formula `φ` on the finite numerical trace `T`, its domain is a finite union of
+cells. A cell fixes the truth value of each atom in a finite family `A` at each of the `n + 1`
+samples. Each factor is the corresponding affine halfspace if the bit is true, and its
+complement otherwise. Thus each cell is a finite intersection of strict or weak affine
+halfspaces; boundaries need not be included.
+
+Sources: Rizk, Batt, Fages and Soliman (2009), §2.2, following Proposition 1;
+the finite sign-pattern representation is derived here. doi:10.1093/bioinformatics/btp200. -/
+theorem satisfactionDomain_finite_halfspace_cells :
+    ∃ (A : Finset (NumericalAtom d q)) (B : Finset (Fin (n + 1) → A → Bool)),
+      T.satisfactionDomain φ = ⋃ b ∈ B, ⋂ j, ⋂ a : A,
+        {y | NumericalAtom.Holds y (T.sample j) a.val ↔ b j a = true} := by
+  classical
+  obtain ⟨A, hA⟩ := T.finite_atom_support φ
+  let pattern (y : EuclideanSpace ℝ (Fin q)) (j : Fin (n + 1)) (a : A) : Bool :=
+    decide (NumericalAtom.Holds y (T.sample j) a.val)
+  refine ⟨A, Finset.univ.filter (fun b => ∃ x ∈ T.satisfactionDomain φ, pattern x = b), ?_⟩
+  ext y
+  simp only [mem_iUnion, exists_prop, mem_iInter, mem_setOf_eq, Finset.mem_filter,
+    Finset.mem_univ, true_and]
+  constructor
+  · intro hy
+    exact ⟨pattern y, ⟨y, hy, rfl⟩, fun j a => by simp [pattern]⟩
+  · rintro ⟨_, ⟨x, hx, rfl⟩, hy⟩
+    apply (hA x y ?_ (fun k => Fin.clamp (0 + k) n)).mp hx
+    intro a ha j
+    simpa only [pattern, decide_eq_true_eq] using (hy j ⟨a, ha⟩).symm
+
 /-- For the original constant vector `y`, violation is its infimum Euclidean distance to the
 satisfying vectors of `φ` on `T`, in the extended nonnegative reals (`∞` for the empty domain).
 
@@ -236,7 +296,7 @@ variable (y : EuclideanSpace ℝ (Fin q))
 
 Sources: Derived here from the distance definition in Rizk et al. (2009), §2.3,
 doi:10.1093/bioinformatics/btp200. -/
-theorem violationDegree_nonneg : 0 ≤ T.violationDegree φ y := zero_le _
+theorem violationDegree_nonneg : 0 ≤ T.violationDegree φ y := zero_le
 
 /-- Violation vanishes exactly on the closure of the satisfaction domain, including for strict
 atomic comparisons; no closedness hypothesis is imposed.
@@ -277,7 +337,7 @@ theorem continuous_violationDegree : Continuous (T.violationDegree φ) := Metric
 
 Sources: Rizk, Batt, Fages and Soliman (2009), §2.3, Eq. (2), doi:10.1093/bioinformatics/btp200. -/
 theorem satisfactionDegree_mem_Icc : T.satisfactionDegree φ y ∈ Icc 0 1 :=
-  ⟨zero_le _, ENNReal.inv_le_one.mpr (le_self_add)⟩
+  ⟨zero_le, ENNReal.inv_le_one.mpr (le_self_add)⟩
 
 /-- Satisfaction degree vanishes at `y` exactly when the satisfaction domain is empty.
 
@@ -292,7 +352,7 @@ decrease the satisfaction degree at `y`.
 Sources: Derived here from Rizk et al. (2009), §2.3, Eq. (2), doi:10.1093/bioinformatics/btp200. -/
 theorem satisfactionDegree_mono (h : T.satisfactionDomain φ ⊆ T.satisfactionDomain ψ) :
     T.satisfactionDegree φ y ≤ T.satisfactionDegree ψ y :=
-  ENNReal.inv_le_inv' (add_le_add_left (T.violationDegree_anti φ ψ y h) 1)
+  ENNReal.inv_le_inv' (add_le_add_right (T.violationDegree_anti φ ψ y h) 1)
 
 /-- Satisfaction degree is continuous in the real parameter vector for fixed `T` and `φ`.
 

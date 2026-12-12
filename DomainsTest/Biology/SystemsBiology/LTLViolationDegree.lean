@@ -58,7 +58,8 @@ example (T : NumericalTrace 2 1) (y : EuclideanSpace ℝ (Fin 1)) :
     T.violationDegree .bot y = ∞ ∧ T.satisfactionDegree .bot y = 0 := by
   have h : T.satisfactionDomain (.bot : Formula (NumericalAtom 1 1)) = ∅ := by
     change T.satisfactionDomainAt 0 (.not .top) = ∅
-    rw [NumericalTrace.satisfactionDomainAt_not, NumericalTrace.satisfactionDomainAt_top, compl_univ]
+    rw [NumericalTrace.satisfactionDomainAt_not, NumericalTrace.satisfactionDomainAt_top,
+      compl_univ]
   exact ⟨(T.violationDegree_eq_top_iff _ y).mpr h, (T.satisfactionDegree_eq_zero_iff _ y).mpr h⟩
 
 end SystemsBiology.NumericalTraceTest

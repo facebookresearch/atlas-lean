@@ -22,8 +22,8 @@ namespace Fin
 offsets if and only if some position `j ≥ i` satisfies `Q` with `P` on `[i, j)`.
 
 Sources: Derived here from the finite-trace until clause in A. Rizk, G. Batt, F. Fages and
-S. Soliman, *A general computational method for robustness analysis*, §2.1 (2009),
-https://doi.org/10.1093/bioinformatics/btp200. -/
+S. Soliman, *A general computational method for robustness analysis with applications to synthetic
+gene networks*, §2.1 (2009), https://doi.org/10.1093/bioinformatics/btp200. -/
 theorem exists_clamp_until_iff {n : ℕ} (i : Fin (n + 1)) (P Q : Fin (n + 1) → Prop) :
     (∃ t : ℕ, Q (clamp (i.val + t) n) ∧ ∀ u < t, P (clamp (i.val + u) n)) ↔
       ∃ j : Fin (n + 1), i ≤ j ∧ Q j ∧ ∀ k, i ≤ k → k < j → P k := by
