@@ -48,7 +48,7 @@ lemma gen_ext {f g : D p →ₐ[F p] A} (h : ∀ i, f (gen p i) = g (gen p i)) :
   rw [e, map_smul, map_smul, ← hn, map_word, map_word]; exact congrArg _ (congrArg
     (fun z : ℕ → A => word p z 0 n) (funext h))
 
-/-- **Maps from the divided power algebra classify sequences of height-prime elements.**
+/-- **Maps from the divided power algebra classify sequences with vanishing $p$th powers.**
 An algebra map from the rank-one divided power algebra over the prime field is specified by
 an arbitrary sequence in its commutative target whose $p$th powers vanish. The sequence is
 the image of the divided powers indexed by $1,p,p^2,\ldots$.

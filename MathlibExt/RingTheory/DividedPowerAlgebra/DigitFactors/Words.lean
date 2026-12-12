@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Data.Nat.Choose.Lucas
 public import Mathlib.Data.Nat.Prime.Factorial
+import Mathlib.Data.Nat.Factorial.NatCast
 public import Mathlib.Algebra.Algebra.Basic
 import Mathlib.Tactic
 
@@ -29,8 +30,8 @@ variable {A : Type*} [CommRing A] [Algebra (F p) A]
 
 def digitTerm (z : A) (d : ℕ) := algebraMap (F p) A (d.factorial : F p)⁻¹ * z ^ d
 
-lemma fac_ne {d : ℕ} (hd : d < p) : (d.factorial : F p) ≠ 0 := by
-  rw [Ne, ZMod.natCast_eq_zero_iff, (Fact.out : p.Prime).dvd_factorial]; omega
+lemma fac_ne {d : ℕ} (hd : d < p) : (d.factorial : F p) ≠ 0 :=
+  ((IsUnit.natCast_factorial_iff_of_charP (A := F p) p).2 hd).ne_zero
 
 lemma term_mul (z : A) {r s : ℕ} (h : r + s < p) :
     digitTerm p z r * digitTerm p z s =
@@ -77,11 +78,12 @@ private lemma lucas_low (n m : ℕ) : ((n.choose m : ℕ) : A) =
 /-- **Digit monomials multiply by the divided-power binomial coefficient.** Given a family
 of elements whose $p$th powers vanish in a commutative algebra over the prime field, form
 monomials from the digits of an index, dividing each digit power by its digit factorial.
-The product for indices $n,m$ is the monomial for $n + m$ times the binomial coefficient.
+For each starting position $k$, the product of the words for $n,m$ is $\binom{n+m}{n}$
+times the word for $n+m$, using the same sequence starting at $k$.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author's online edition, §3.C, Example 3C.5 and Lemma 3C.6, printed pp. 286–287. The
-normalized formula for any family of height-$p$ elements is derived here. -/
+normalized formula for families whose $p$th powers vanish is derived here. -/
 theorem word_mul (z : ℕ → A) (hz : ∀ i, z i ^ p = 0) (k n m : ℕ) :
     word p z k n * word p z k m = ((n + m).choose n : A) * word p z k (n + m) := by
   by_cases hn : n = 0

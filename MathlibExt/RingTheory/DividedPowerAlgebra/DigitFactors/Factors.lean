@@ -61,9 +61,9 @@ def factorMaps : (D p →ₐ[F p] A) ≃ (ℕ → (Factor p →ₐ[F p] A)) wher
 
 lemma factorMaps_apply (f : D p →ₐ[F p] A) (i : ℕ) : factorMaps p f i = f.comp (leg p i) := rfl
 
-/-- **Every prime-power divided generator has exact height the characteristic.** Its
-$d$th power vanishes exactly for $d\geq p$. In particular no factor variable of the
-truncated tensor presentation vanishes early.
+/-- **Each prime-power divided generator has nilpotence index $p$.** Over the prime field
+$\mathbf F_p$, the $d$th power of $c_{p^i}$ in the rank-one divided power algebra is zero
+exactly when $d\geq p$.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author's online edition, §3.C, Example 3C.5, printed pp. 286–287. -/

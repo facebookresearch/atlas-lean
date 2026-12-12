@@ -123,22 +123,14 @@ author's online edition, §3.C, Example 3C.5, printed pp. 286–287. -/
     have e := congrArg (read p i) h
     simp only [map_sum, map_smul, read_c, smul_eq_mul, mul_ite, mul_one, mul_zero, map_zero] at e
     simpa [hi] using e
-  · intro a ht; clear ht; induction a using DividedPowerAlgebra.induction_on with
-    | C a => simpa [c, DividedPowerAlgebra.dp_zero, Algebra.smul_def] using
-        (Submodule.smul_mem (Submodule.span (F p) (Set.range (c p))) a
-          (Submodule.subset_span (Set.mem_range_self 0)))
-    | add u v hu hv => exact Submodule.add_mem _ hu hv
-    | dp u n a hu =>
-      have e : DividedPowerAlgebra.dp (F p) n a = a^n • c p n := by
-        simpa [c] using (DividedPowerAlgebra.dp_smul (r := a) (n := n) (m := (1 : F p)))
-      rw [e]; induction hu using Submodule.span_induction with
-      | mem y hy => obtain ⟨j,rfl⟩ := hy; rw [mul_smul_comm, c, c, DividedPowerAlgebra.dp_mul]
-                    rw [← Nat.cast_smul_eq_nsmul (F p)]
-                    exact Submodule.smul_mem _ _ (Submodule.smul_mem _ _ (Submodule.subset_span
-                      (Set.mem_range_self (j+n))))
-      | zero => simp
-      | add a b ha hb ea eb => rw [add_mul]; exact Submodule.add_mem _ ea eb
-      | smul a b hb eb => rw [smul_mul_assoc]; exact Submodule.smul_mem _ _ eb
+  · have hv : Submodule.span (F p) (Set.range fun _ : Unit ↦ (1 : F p)) = ⊤ := by
+      rw [Set.range_const]; exact Ideal.span_singleton_one
+    rw [← DividedPowerAlgebra.submodule_span_prod_dp_eq_top hv]
+    apply Submodule.span_mono; rintro _ ⟨e, rfl⟩
+    refine ⟨e (), ?_⟩
+    exact (Finsupp.prod_unique (f := e)
+      (g := fun (_ : Unit) k ↦ DividedPowerAlgebra.dp (F p) k (1 : F p))
+      (fun _ ↦ DividedPowerAlgebra.dp_zero)).symm
 
 lemma basis_c (i : ℕ) : basis p i = c p i := Module.Basis.mk_apply ..
 
