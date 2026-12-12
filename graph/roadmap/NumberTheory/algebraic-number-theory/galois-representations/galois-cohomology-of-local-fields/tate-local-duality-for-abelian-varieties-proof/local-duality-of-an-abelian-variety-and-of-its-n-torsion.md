@@ -35,12 +35,12 @@ $\alpha^r(K, A)$ and $\alpha^r(K, A_n)$ are used here.
 ## Sources
 
 - J. S. Milne, *Arithmetic Duality Theorems*, 2nd ed., 2006, <https://www.jmilne.org/math/Books/ADTnot.pdf>:
-  Chapter I, §3, the diagram at the start of the proof of Theorem 3.2 and the sentences after it, p. 42 ("From
-  $0 \to A_n \to A \xrightarrow{n} A \to 0$ we get the rows of the following diagram"; "As is explained in (0.18),
-  $\operatorname{Ext}^r_K(A_n, \mathbb{G}_m) \simeq \operatorname{Ext}^r_G(A_n(K^s), K^{s\times})$ for all $r$, and if we take
-  $\alpha^r(G, A_n)$ to be the map $\alpha^r(G, A_n(K^s))$ of §2, then it is clear that the diagram commutes. As
-  $\alpha^r(G, A_n)$ is an isomorphism of finite groups for all $r$, …"); §2, Theorem 2.1, pp. 26–28, and Corollary 2.3,
+  Chapter I, §3, the diagram at the start of the proof of Theorem 3.2 and the sentences after it, p. 42 (the rows of
+  the diagram come from $0 \to A_n \to A \xrightarrow{n} A \to 0$; by (0.18),
+  $\operatorname{Ext}^r_K(A_n, \mathbb{G}_m) \simeq \operatorname{Ext}^r_G(A_n(K^s), K^{s\times})$ for all $r$, and with
+  $\alpha^r(G, A_n)$ taken to be the map $\alpha^r(G, A_n(K^s))$ of §2 the diagram commutes; $\alpha^r(G, A_n)$ is an
+  isomorphism of finite groups for all $r$); §2, Theorem 2.1, pp. 26–28, and Corollary 2.3,
   p. 28; Notations and Conventions, pp. vii–viii, $M_m$, $M^{(m)}$, $M^*$, and the convention that a diagram said to
-  commute "may only commute up to sign". Page numbers are those of the electronic version at that address (SHA-256
-  2c6195ec76a974f3f336c77cb71cc3845b018aad2d43136716b3477a3bc5fb31), whose history ends "01.07.2006. Minor corrections;
-  reformatted for reprinting."; the BookSurge paperback was not read.
+  commute may commute only up to sign. Page numbers are those of the electronic version at that address (SHA-256
+  2c6195ec76a974f3f336c77cb71cc3845b018aad2d43136716b3477a3bc5fb31), whose version history ends with the entry of
+  1 July 2006 (minor corrections and reformatting for reprinting); the BookSurge paperback was not read.

@@ -30,12 +30,12 @@ Here $H^0(K, A) = A(K)$ carries the topology given by that of $K$.
 
 - J. S. Milne, *Arithmetic Duality Theorems*, 2nd ed., 2006, <https://www.jmilne.org/math/Books/ADTnot.pdf>:
   Chapter I, §3, p. 41, the canonical pairing (0.16) $\operatorname{Ext}^r_K(A, \mathbb{G}_m) \times H^{2-r}(K, A) \to H^2(K, \mathbb{G}_m)$,
-  the isomorphism $\operatorname{inv}_G$ (1.6b) and the canonical map $\alpha^r(K, A)$ ("Therefore there is a canonical map
-  $\alpha^r(K, A) \colon \operatorname{Ext}^r_K(A, \mathbb{G}_m) \to H^{2-r}(K, A)^*$"), with the topology that
+  the isomorphism $\operatorname{inv}_G$ (1.6b) and the canonical map
+  $\alpha^r(K, A) \colon \operatorname{Ext}^r_K(A, \mathbb{G}_m) \to H^{2-r}(K, A)^*$ they give, with the topology that
   $\operatorname{Ext}^1_K(A, \mathbb{G}_m) = A^t(K)$ acquires from that of $K$; p. 42, the map $\alpha^r(K, A_n)$ in the
   diagram at the start of the proof of Theorem 3.2; §3, p. 40, and §2, p. 26, the notation ($K$ a nonarchimedean local
   field with finite residue field, $G = \operatorname{Gal}(K^s/K)$), with Theorem 3.2, p. 41, for $K$ of characteristic $0$;
   Notations and Conventions, p. vii, the dual $M^* = \operatorname{Hom}_{\mathrm{cts}}(M, \mathbb{Q}/\mathbb{Z})$ and the
   finite extensions of $\mathbb{Q}_p$ among the local fields. Page numbers are those of the electronic version at that
-  address (SHA-256 2c6195ec76a974f3f336c77cb71cc3845b018aad2d43136716b3477a3bc5fb31), whose history ends "01.07.2006.
-  Minor corrections; reformatted for reprinting."; the BookSurge paperback was not read.
+  address (SHA-256 2c6195ec76a974f3f336c77cb71cc3845b018aad2d43136716b3477a3bc5fb31), whose version history ends with
+  the entry of 1 July 2006 (minor corrections and reformatting for reprinting); the BookSurge paperback was not read.

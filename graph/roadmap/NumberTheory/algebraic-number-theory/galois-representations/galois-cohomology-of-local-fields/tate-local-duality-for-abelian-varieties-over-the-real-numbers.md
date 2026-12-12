@@ -56,12 +56,12 @@ A good expansion has pages for:
 ## Sources
 
 - J. S. Milne, *Arithmetic Duality Theorems*, 2nd ed., 2006, <https://www.jmilne.org/math/Books/ADTnot.pdf>:
-  Chapter I, §3, Remark 3.7, p. 46 ("Let $G = \operatorname{Gal}(\mathbb{C}/\mathbb{R})$ and let $A$ be an abelian variety over
-  $\mathbb{R}$. Then the pair of pairing in (3.5) defines a pairing of finite groups
-  $H^r_T(G, A^t(\mathbb{C})) \times H^{1-r}_T(G, A(\mathbb{C})) \to H^2_T(G, \mathbb{C}^\times) \simeq \frac12\mathbb{Z}/\mathbb{Z}$ for all integers
-  $r$. The pairing can be seen to be nondegenerate from the following diagram"; "Consequently
-  $H^0_T(G, A) = \pi_0(A(\mathbb{R}))$"; "$[\pi_0(A)] \cdot 2^{\dim(A)} = [A(\mathbb{R})_2]$, and so $H^1(\mathbb{R}, A^t) \ne 0$ if and only
-  if $[A(\mathbb{R})_2] > 2^{\dim(A)}$"); Remark 3.5, p. 44, the pair of pairings; §0, Proposition 0.12, p. 8; §2,
+  Chapter I, §3, Remark 3.7, p. 46 (for $G = \operatorname{Gal}(\mathbb{C}/\mathbb{R})$ and $A$ an abelian variety over
+  $\mathbb{R}$, the pair of pairings of (3.5) defines a pairing of finite groups
+  $H^r_T(G, A^t(\mathbb{C})) \times H^{1-r}_T(G, A(\mathbb{C})) \to H^2_T(G, \mathbb{C}^\times) \simeq \frac12\mathbb{Z}/\mathbb{Z}$ for every integer
+  $r$, shown to be nondegenerate by a diagram given there; the remark then obtains
+  $H^0_T(G, A) = \pi_0(A(\mathbb{R}))$ and $[\pi_0(A)] \cdot 2^{\dim(A)} = [A(\mathbb{R})_2]$, so that $H^1(\mathbb{R}, A^t) \ne 0$
+  exactly when $[A(\mathbb{R})_2] > 2^{\dim(A)}$); Remark 3.5, p. 44, the pair of pairings; §0, Proposition 0.12, p. 8; §2,
   Theorem 2.13 (a), p. 35. Page numbers are those of the electronic version at that address (SHA-256
-  2c6195ec76a974f3f336c77cb71cc3845b018aad2d43136716b3477a3bc5fb31), whose history ends "01.07.2006. Minor corrections;
-  reformatted for reprinting."; the BookSurge paperback was not read.
+  2c6195ec76a974f3f336c77cb71cc3845b018aad2d43136716b3477a3bc5fb31), whose version history ends with the entry of
+  1 July 2006 (minor corrections and reformatting for reprinting); the BookSurge paperback was not read.

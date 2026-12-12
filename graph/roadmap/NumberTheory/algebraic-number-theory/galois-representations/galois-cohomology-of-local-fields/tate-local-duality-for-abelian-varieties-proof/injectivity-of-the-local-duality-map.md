@@ -31,10 +31,10 @@ its torsion subgroup.
 ## Sources
 
 - J. S. Milne, *Arithmetic Duality Theorems*, 2nd ed., 2006, <https://www.jmilne.org/math/Books/ADTnot.pdf>:
-  Chapter I, §3, proof of Theorem 3.2, p. 42 ("we see that $\alpha^r(K, A)^{(n)} \colon \operatorname{Ext}^r_K(A, \mathbb{G}_m)^{(n)} \to (H^{2-r}(K, A)_n)^*$
-  is an injective map of finite groups for all $r$, and, in the limit, $\varprojlim \alpha^r(K, A)^{(n)} \colon \varprojlim \operatorname{Ext}^r_K(A, \mathbb{G}_m)^{(n)} \to (H^{2-r}(K, A)_{\mathrm{tors}})^*$
-  is injective. As $\operatorname{Ext}^1_K(A, \mathbb{G}_m) = A^t(K)$, the lemma shows that
-  $\operatorname{Ext}^1_K(A, \mathbb{G}_m) = \varprojlim \operatorname{Ext}^1_K(A, \mathbb{G}_m)^{(n)}$. Thus we have shown that
-  $\alpha^1(K, A)$ is injective."), with Lemma 3.3, p. 41. Page numbers are those of the electronic version at that
-  address (SHA-256 2c6195ec76a974f3f336c77cb71cc3845b018aad2d43136716b3477a3bc5fb31), whose history ends "01.07.2006.
-  Minor corrections; reformatted for reprinting."; the BookSurge paperback was not read.
+  Chapter I, §3, proof of Theorem 3.2, p. 42 (from the diagram, each $\alpha^r(K, A)^{(n)} \colon \operatorname{Ext}^r_K(A, \mathbb{G}_m)^{(n)} \to (H^{2-r}(K, A)_n)^*$
+  is an injective map of finite groups for all $r$, and so is the limit map $\varprojlim \alpha^r(K, A)^{(n)} \colon \varprojlim \operatorname{Ext}^r_K(A, \mathbb{G}_m)^{(n)} \to (H^{2-r}(K, A)_{\mathrm{tors}})^*$;
+  since $\operatorname{Ext}^1_K(A, \mathbb{G}_m) = A^t(K)$, the lemma gives
+  $\operatorname{Ext}^1_K(A, \mathbb{G}_m) = \varprojlim \operatorname{Ext}^1_K(A, \mathbb{G}_m)^{(n)}$, whence the injectivity of
+  $\alpha^1(K, A)$), with Lemma 3.3, p. 41. Page numbers are those of the electronic version at that
+  address (SHA-256 2c6195ec76a974f3f336c77cb71cc3845b018aad2d43136716b3477a3bc5fb31), whose version history ends with
+  the entry of 1 July 2006 (minor corrections and reformatting for reprinting); the BookSurge paperback was not read.

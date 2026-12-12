@@ -26,12 +26,13 @@ $$\# H^1(K, A)_n = \# A^\vee(K)^{(n)}, \qquad \# H^1(K, A^\vee)_n = \# A(K)^{(n)
 ## Sources
 
 - J. S. Milne, *Arithmetic Duality Theorems*, 2nd ed., 2006, <https://www.jmilne.org/math/Books/ADTnot.pdf>:
-  Chapter I, §3, proof of Theorem 3.2, p. 43 ("Let $M = A_n(K^s)$ and $M^D = A^t_n(K^s)$. Then (2.8) shows that
-  $\chi(G, M) = (R : nR)^{-2d} = \chi(G, M^D)$, where $d$ is the dimension of $A$, and (3.3) shows that
-  $[A(K)^{(n)}]/[A(K)_n] = (R : nR)^d = [A^t(K)^{(n)}]/[A^t(K)_n]$. From the cohomology sequence of
-  $0 \to M \to A(K^s) \xrightarrow{n} A(K^s) \to 0$ we find …"; "this can be rewritten as
-  $[H^1(G, A)_n] = (R : nR)^d [A^t(K)_n] = [A^t(K)^{(n)}]$"; "The above calculation with $A$ and $A^t$ interchanged shows
-  that $[H^1(K, A^t)_n] = [A(K)^{(n)}]$ for all $n$"); §2, the definition of $\chi(G, M)$ and Theorem 2.8, p. 31;
+  Chapter I, §3, proof of Theorem 3.2, p. 43 (with $M = A_n(K^s)$ and $M^D = A^t_n(K^s)$, (2.8) gives
+  $\chi(G, M) = (R : nR)^{-2d} = \chi(G, M^D)$, where $d$ is the dimension of $A$, and (3.3) gives
+  $[A(K)^{(n)}]/[A(K)_n] = (R : nR)^d = [A^t(K)^{(n)}]/[A^t(K)_n]$; the cohomology sequence of
+  $0 \to M \to A(K^s) \xrightarrow{n} A(K^s) \to 0$ then leads to
+  $[H^1(G, A)_n] = (R : nR)^d [A^t(K)_n] = [A^t(K)^{(n)}]$, and the same computation with $A$ and $A^t$ interchanged
+  gives $[H^1(K, A^t)_n] = [A(K)^{(n)}]$ for all $n$); §2, the definition of $\chi(G, M)$ and Theorem 2.8, p. 31;
   Notations and Conventions, p. vii, $[M]$ the order of a finite group $M$. Page numbers are those of the electronic
-  version at that address (SHA-256 2c6195ec76a974f3f336c77cb71cc3845b018aad2d43136716b3477a3bc5fb31), whose history
-  ends "01.07.2006. Minor corrections; reformatted for reprinting."; the BookSurge paperback was not read.
+  version at that address (SHA-256 2c6195ec76a974f3f336c77cb71cc3845b018aad2d43136716b3477a3bc5fb31), whose version
+  history ends with the entry of 1 July 2006 (minor corrections and reformatting for reprinting); the BookSurge paperback
+  was not read.

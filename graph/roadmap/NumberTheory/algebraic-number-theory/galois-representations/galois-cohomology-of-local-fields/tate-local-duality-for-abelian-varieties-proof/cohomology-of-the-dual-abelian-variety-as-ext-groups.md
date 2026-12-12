@@ -34,9 +34,9 @@ A good expansion has pages for:
 ## Sources
 
 - J. S. Milne, *Arithmetic Duality Theorems*, 2nd ed., 2006, <https://www.jmilne.org/math/Books/ADTnot.pdf>:
-  Chapter I, §3, the Barsotti–Weil formula and Lemma 3.1, p. 40 ("For any abelian variety $A$ over a perfect field
-  $F$, there is a canonical isomorphism $H^r(F, A^t) \to \operatorname{Ext}^{r+1}_F(A, \mathbb{G}_m)$, all $r \ge 0$"), with its
-  proof and the sentence after it ("In particular $\operatorname{Ext}^1_K(A, \mathbb{G}_m) = A^t(K)$ when $K$ has characteristic
-  zero"), p. 41; Proposition 0.17, p. 12. Page numbers are those of the electronic version at that address (SHA-256
-  2c6195ec76a974f3f336c77cb71cc3845b018aad2d43136716b3477a3bc5fb31), whose history ends "01.07.2006. Minor corrections;
-  reformatted for reprinting."; the BookSurge paperback was not read.
+  Chapter I, §3, the Barsotti–Weil formula and Lemma 3.1, p. 40 (for an abelian variety $A$ over a perfect field
+  $F$, a canonical isomorphism $H^r(F, A^t) \to \operatorname{Ext}^{r+1}_F(A, \mathbb{G}_m)$ for all $r \ge 0$), with its
+  proof and the remark after it that $\operatorname{Ext}^1_K(A, \mathbb{G}_m) = A^t(K)$ when $K$ has characteristic
+  zero, p. 41; Proposition 0.17, p. 12. Page numbers are those of the electronic version at that address (SHA-256
+  2c6195ec76a974f3f336c77cb71cc3845b018aad2d43136716b3477a3bc5fb31), whose version history ends with the entry of
+  1 July 2006 (minor corrections and reformatting for reprinting); the BookSurge paperback was not read.

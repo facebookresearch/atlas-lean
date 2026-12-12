@@ -28,11 +28,11 @@ Milne's Remark I.3.7 extends the duality to $K = \mathbb{R}$:
 
 ## Remarks
 
-The source's claims beyond the statement above. "There is an alternative approach to defining the pairings
-$H^r(K, A^t) \times H^{1-r}(K, A) \to H^2(K, \mathbb{G}_m)$ of (3.4)." "It is possible to show that these pairings agree with
-those in (3.4) (up to sign) by checking that each is compatible with the pairings
-$H^r(K, A^t_n) \times H^{2-r}(K, A_n) \to H^2(K, \mathbb{G}_m)$ defined by the $e_n$-pairing $A^t_n \times A_n \to \mathbb{G}_m$."
-(Milne, Remark I.3.5, p. 44.)
+The source's claims beyond the statement above. Milne notes an alternative way to define the pairings
+$H^r(K, A^t) \times H^{1-r}(K, A) \to H^2(K, \mathbb{G}_m)$ of (3.4), and says that these can be shown to agree with
+those of (3.4) up to sign, by checking that each is compatible with the pairings
+$H^r(K, A^t_n) \times H^{2-r}(K, A_n) \to H^2(K, \mathbb{G}_m)$ defined by the $e_n$-pairing $A^t_n \times A_n \to \mathbb{G}_m$
+(Milne, Remark I.3.5, p. 44).
 
 ## Depends on
 
@@ -53,19 +53,19 @@ $H^r(K, A^t_n) \times H^{2-r}(K, A_n) \to H^2(K, \mathbb{G}_m)$ defined by the $
 ## Sources
 
 - J. S. Milne, *Arithmetic Duality Theorems*, 2nd ed., 2006, <https://www.jmilne.org/math/Books/ADTnot.pdf>:
-  Chapter I, §3: Theorem 3.2, p. 41 ("If $K$ has characteristic zero, then $\alpha^1(K, A)$ is an isomorphism of compact
-  groups $\operatorname{Ext}^1_K(A, \mathbb{G}_m) \to H^1(K, A)^*$ and $\alpha^2(K, A)$ is an isomorphism of torsion groups of
-  cofinite type $\operatorname{Ext}^2_K(A, \mathbb{G}_m) \to A(K)^*$. For $r \ne 1, 2$, $\operatorname{Ext}^r_K(A, \mathbb{G}_m)$ and
-  $H^{2-r}(K, A)$ are both zero."), with its proof, pp. 42–43; Corollary 3.4, p. 43 ("If $K$ has characteristic zero,
-  then there is a canonical pairing $H^r(K, A^t) \times H^{1-r}(K, A) \to \mathbb{Q}/\mathbb{Z}$, which induces an isomorphism of
-  compact groups $A^t(K) \to H^1(K, A)^*$ (case $r = 0$) and an isomorphism of discrete groups of cofinite-type
-  $H^1(K, A^t) \to A(K)^*$ (case $r = 1$). For $r \ne 0, 1$, the groups $H^r(K, A)$ and $H^r(K, A^t)$ are zero."), with its
-  proof, p. 44 ("Lemma 3.1 allows us to replace $\operatorname{Ext}^r_K(A, \mathbb{G}_m)$ in the statement of the theorem with
-  $H^{r-1}(K, A^t)$"); Remark 3.5, p. 44; Remark 3.7, p. 46 ("The duality in (3.4) extends in a rather trivial fashion to
-  archimedean local fields"); §2, p. 26, and Notations and Conventions, p. vii, for $K$, $M^*$, groups of cofinite type
+  Chapter I, §3: Theorem 3.2, p. 41 (for $K$ of characteristic zero, $\alpha^1(K, A)$ is an isomorphism of compact
+  groups $\operatorname{Ext}^1_K(A, \mathbb{G}_m) \to H^1(K, A)^*$, $\alpha^2(K, A)$ is an isomorphism of torsion groups of
+  cofinite type $\operatorname{Ext}^2_K(A, \mathbb{G}_m) \to A(K)^*$, and $\operatorname{Ext}^r_K(A, \mathbb{G}_m)$ and
+  $H^{2-r}(K, A)$ vanish for $r \ne 1, 2$), with its proof, pp. 42–43; Corollary 3.4, p. 43 (for $K$ of characteristic zero,
+  a canonical pairing $H^r(K, A^t) \times H^{1-r}(K, A) \to \mathbb{Q}/\mathbb{Z}$ inducing an isomorphism of compact groups
+  $A^t(K) \to H^1(K, A)^*$ for $r = 0$ and an isomorphism of discrete groups of cofinite type
+  $H^1(K, A^t) \to A(K)^*$ for $r = 1$, with $H^r(K, A)$ and $H^r(K, A^t)$ zero for $r \ne 0, 1$), with its
+  proof, p. 44 (by Lemma 3.1, $H^{r-1}(K, A^t)$ may replace $\operatorname{Ext}^r_K(A, \mathbb{G}_m)$ in the statement of the
+  theorem); Remark 3.5, p. 44; Remark 3.7, p. 46 (the duality of (3.4) extends, almost trivially, to archimedean local
+  fields); §2, p. 26, and Notations and Conventions, p. vii, for $K$, $M^*$, groups of cofinite type
   and the finite extensions of $\mathbb{Q}_p$ among the local fields. Page numbers are those of the electronic version at
-  that address (SHA-256 2c6195ec76a974f3f336c77cb71cc3845b018aad2d43136716b3477a3bc5fb31), whose history ends
-  "01.07.2006. Minor corrections; reformatted for reprinting."; the BookSurge paperback was not read.
-- Milne's Notes to Chapter I, §3, p. 48, say that the duality between $H^1(K, A^t)$ and $H^1(K, A)$ in (3.4) "was the
-  first major theorem of the subject (see Tate 1957/58)", citing J. Tate, *WC-groups over p-adic fields*, Séminaire
+  that address (SHA-256 2c6195ec76a974f3f336c77cb71cc3845b018aad2d43136716b3477a3bc5fb31), whose version history ends
+  with the entry of 1 July 2006 (minor corrections and reformatting for reprinting); the BookSurge paperback was not read.
+- Milne's Notes to Chapter I, §3, p. 48, describe the duality between $H^1(K, A^t)$ and $H^1(K, A)$ in (3.4) as the
+  first major theorem of the subject, referring to Tate 1957/58, and cite J. Tate, *WC-groups over p-adic fields*, Séminaire
   Bourbaki, Exposé 156 (1957/58); attribution only, not read.
