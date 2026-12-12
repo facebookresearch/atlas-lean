@@ -30,7 +30,7 @@ namespace Cslib.FeatherweightJava
 mutual
   /-- One unrestricted FJ reduction: project a field, substitute the receiver and actuals in
   a method body, or remove a cast when the object's class is a subtype of the target. All
-  expression positions admit reduction; none of the computation rules require values.
+  expression positions allow reduction; none of the computation rules require values.
 
 Sources: IPW (2001), §2.3, Fig. 3, and §2.4, footnote 2. -/
   inductive FullStep (ct : ClassTable) : Expr → Expr → Prop where

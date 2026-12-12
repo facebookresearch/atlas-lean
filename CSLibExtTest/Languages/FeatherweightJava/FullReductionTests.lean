@@ -83,12 +83,22 @@ private theorem pair_methods_upcasts (cd : ClassDecl) (hc : cd ∈ pairTable)
     · rcases List.mem_singleton.mp hp with rfl
       exact ⟨trivial, trivial, trivial⟩
 
-example : CastSafe pairTable (fun _ => none) (.cast classA newB) ∧
-    ¬ CastSafe pairTable (fun _ => none) badCast := by
-  refine ⟨⟨pairTable_valid, pair_methods_upcasts, ⟨_, upCast_typing⟩,
-    trivial, _, typing_newB, subtype_B_A⟩, ?_⟩
-  intro h
-  exact not_subtype_A_B (h.cast_progress .root)
+private theorem upCast_safe : CastSafe pairTable (fun _ => none) (.cast classA newB) :=
+  ⟨pairTable_valid, pair_methods_upcasts, ⟨_, upCast_typing⟩, trivial, _, typing_newB, subtype_B_A⟩
+
+example : ¬ CastSafe pairTable (fun _ => none) badCast := fun h =>
+  not_subtype_A_B (h.cast_progress .root)
+
+-- Both casts are safe; first reduce the inner upcast, then the outer one.
+example : Value newB := by
+  have safe : CastSafe pairTable (fun _ => none) (.cast Object (.cast classA newB)) :=
+    ⟨pairTable_valid, pair_methods_upcasts, ⟨_, .ucast upCast_typing subtype_A_Object⟩,
+      upCast_safe.upcasts, _, upCast_typing, subtype_A_Object⟩
+  apply safe.normalForm_value
+    ((Relation.ReflTransGen.single (.castCongr (FullStep.cast subtype_B_A))).tail
+      (.cast (subtype_B_A.trans subtype_A_Object)))
+  rintro ⟨_, hs⟩
+  cases hs with | newArgs ha => cases ha
 
 example : FullStep pairTable (.invk pairAA setfstM (.cons badCast .nil))
     (.new classPair (.cons badCast (.cons (.fld pairAA sndF) .nil))) :=
