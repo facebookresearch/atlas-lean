@@ -37,10 +37,8 @@ are inlined as `HasLaw.hasGaussianLaw` and `HasGaussianLaw.memLp_two`, `variance
 `integral_eq_zero_of_hasLaw` are kept with one-line proofs from `HasLaw.variance_eq` and
 `HasLaw.integral_eq`, and the heartbeat overrides are dropped. The law of the limit is
 identified with ATLAS's `HasGaussianLaw.of_tendsto_eLpNorm_real` instead of the archived argument
-through convergence in distribution and Lévy's continuity theorem. The archived formalization and
-its original license/provenance remain in `v1/` (the original license text is `v1/LICENSE`). This
-records equivalence to the archived Lean statement, not verification against the printed
-textbook.
+through convergence in distribution and Lévy's continuity theorem. This records equivalence to
+the archived Lean statement, not verification against the printed textbook.
 -/
 
 set_option autoImplicit false
@@ -212,8 +210,11 @@ theorem hasGaussianLaw_partialSum {Ω : Type*} [MeasurableSpace Ω] {P : Measure
     exact Finset.sum_attach (range n) (fun k => X k ω)
   rwa [heq] at hG
 
-/-- For independent `X k ~ 𝓝(0, v k)`, `∑_{k < n} X k ~ 𝓝(0, ∑_{k < n} v k)`. -/
-lemma hasLaw_partialSum {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+/-- **Finite sums of independent centred Gaussian variables.** On a probability space, let
+$X_k$ be independent real random variables with laws $\mathcal N(0,v_k)$ for $v_k\ge 0$.
+For every natural number $n$, the sum of the first $n$ variables has law
+$\mathcal N(0,\sum_{k<n}v_k)$. -/
+public lemma hasLaw_partialSum {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P]
     (X : ℕ → Ω → ℝ) (v : ℕ → ℝ≥0)
     (hindep : iIndepFun X P)

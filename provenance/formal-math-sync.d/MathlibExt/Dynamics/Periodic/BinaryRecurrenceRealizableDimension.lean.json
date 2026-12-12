@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Dynamics/Periodic/BinaryRecurrenceRealizableDimension.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7ded453cd79b9e1ea7c9807b1f87cd6f00952f1e37aaf3184a6d44bff74e651f", "rationale": "Moved from WantedExt/Dynamics/Periodic/BinaryRecurrenceRealizableDimensionWanted.lean when the wanted statement was proved, preserving its declaration name and statement. Also: The moved docstring keeps ATLAS-side text from WantedExt/Dynamics/Periodic/BinaryRecurrenceRealizableDimensionWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
-  ]
-}

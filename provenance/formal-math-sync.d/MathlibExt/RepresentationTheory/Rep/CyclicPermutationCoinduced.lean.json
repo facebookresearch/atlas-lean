@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/RepresentationTheory/Rep/CyclicPermutationCoinduced.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a3ad7fbc233fbde6c1fb4a3565b5c5edd27a81923dd1298d4d925d0ff6f80ed0", "rationale": "Atlas documents the original surjective-character coinduced comparison, its cohomology comparison and Shapiro composition with the original hypotheses and shared universe parameters k G : Type u and A : Rep.{u} k G. Existing inverse-lift actions have public computing laws, and cohomology comparison uses the native functor mapIso. Proofs use current endomorphism-composition rules without an unused goal restatement. Independent order-two and order-three clients test nontrivial-kernel and nontrivial-coefficient-action inverse coordinates and an independently formed forward coefficient grid. Original legal credits remain.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "e9ed32762eb1de564b00bad568e5a53fb60a4faeef57dbdc787d011b39198f96"}
-  ]
-}

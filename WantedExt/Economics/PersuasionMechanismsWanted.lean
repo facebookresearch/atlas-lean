@@ -162,7 +162,7 @@ rather than imposed as a defining condition.
 
 Source: A. Kolotilin, T. Mylovanov, A. Zapechelnyuk and M. Li,
 "Persuasion of a privately informed receiver", *Econometrica* 85(6) (2017), 1949–1964,
-https://doi.org/10.3982/ECTA13251, §§2.1–2.3 and §3.1.
+https://doi.org/10.3982/ECTA13251, §§2.1–2.3 and §§3.1–3.2.
 -/
 def_wanted persuasionMechanism (S : Setup) : {d : PersuasionDefinitions // Defines S d}
 

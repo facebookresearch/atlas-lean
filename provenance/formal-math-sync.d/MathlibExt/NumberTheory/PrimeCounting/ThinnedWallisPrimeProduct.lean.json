@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/PrimeCounting/ThinnedWallisPrimeProduct.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7e609b2c7cc0ccb133a2b4c986c8d620b45d5b21056b216649cc7a064dccd539", "rationale": "Moved from WantedExt/NumberTheory/PrimeCounting/ThinnedWallisPrimeProductWanted.lean when the wanted statement was proved; same names and statements. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
-  ]
-}
