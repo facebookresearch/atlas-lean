@@ -158,10 +158,8 @@ $\frac1p+\frac1q=1+\frac1r$. For a.e. strongly measurable real functions $f,g$,
 $\|f*g\|_{L^r}\le\|f\|_{L^p}\,\|g\|_{L^q}$, where $(f*g)(x)=\int f(y)g(x-y)\,d\mu(y)$
 and its value is set to zero if this integral does not exist.
 
-Source: posed as an exercise in Richard F. Bass, *Real Analysis for Graduate Students*, version
-5.0, Exercise 23.4, p. 343, https://bass.math.uconn.edu/, for Lebesgue measure on
-$\mathbb R^n$. The statement for invariant measures on abelian groups, for finite $r$, and the
-proof are derived here. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, Exercise
+23.4, p. 343. -/
 theorem eLpNorm_convolution_le {f g : G → ℝ} (hf : AEStronglyMeasurable f μ)
     (hg : AEStronglyMeasurable g μ) {p q r : ℝ} (hp : 1 ≤ p) (hq : 1 ≤ q) (hr : 1 ≤ r)
     (hpqr : 1 / p + 1 / q = 1 + 1 / r) :
