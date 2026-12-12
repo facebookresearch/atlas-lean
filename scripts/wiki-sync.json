@@ -57883,6 +57883,7 @@
 "Cslib.MachineLearning.Sequence.KalmanHistory.update_cov_fin_one": "5000dc973a13ca53",
 "Cslib.MachineLearning.Sequence.KalmanHistory.update_mean_fin_one": "31f1f2a85aab28a7",
 "Cslib.MachineLearning.Sequence.KalmanHistory.update_var_eq": "d62272c41a7c22c2",
+"Cslib.MachineLearning.Sequence.LinearStateMoments.mean_covariance_propagation": "e833a7be49c8d995",
 "Cslib.MachineLearning.Sequence.LinearStateMoments.mean_covariance_update": "cf87d3b0f9e158fe",
 "Cslib.MachineLearning.Sequence.LinearStateMoments.state": "d0b5d71078e71f4f",
 "Cslib.MachineLearning.SiteReliability.EmpiricalReliability": "086deb1db4f1c6a5",
