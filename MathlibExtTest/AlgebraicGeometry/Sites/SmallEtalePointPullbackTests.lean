@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.AlgebraicGeometry.Sites.SmallEtaleInverseImageExact
+public import MathlibExt.AlgebraicGeometry.Sites.SmallEtaleGeometricPointsCommonUniverse
 public import Mathlib.Tactic.NormNum
 
 /-!
@@ -36,8 +37,8 @@ variable {X Y : Scheme.{u}} {Ω : Type u} [Field Ω] [IsSepClosed Ω]
 
 private abbrev M := AddCommGrpCat.of (ULift.{max u w} ℤ)
 private abbrev L := smallEtaleInverseImageAbelian.{u, w} f
-private abbrev Φ := coefficientPointSmallEtale.{u, w} s
-private abbrev Ψ := coefficientPointSmallEtale.{u, w} (s ≫ f)
+private abbrev Φ := smallEtaleGeometricPointCommon.{u, w} s
+private abbrev Ψ := smallEtaleGeometricPointCommon.{u, w} (s ≫ f)
 private abbrev F := (Ψ.{u, w} f s).skyscraperSheaf M.{u, w}
 private def three : M.{u, w} ⟶ M.{u, w} := (3 : ℤ) • 𝟙 M.{u, w}
 private def two : M.{u, w} ⟶ M.{u, w} := (2 : ℤ) • 𝟙 M.{u, w}

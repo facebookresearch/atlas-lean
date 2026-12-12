@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/GroupTheory/AbelianSubgroupPrimeIndexNormalKourovka2Problem29.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "331b69a131bdc43512940ef014eb7e278a89b57b6540a068160932d62cd9f608", "rationale": "Move the predicate and statement from WantedExt/GroupTheory/AbelianSubgroupPrimeIndexNormalKourovka2Problem29Wanted.lean and prove the refutation using the Bergman–Isaacs wreath product. Also: Restore the original wrapping of the Kourovka Problem 2.29 statement docstring. Also: Expose the augmentation sum through a simp lemma and state the singleton formula using `Pi.mulSingle`."}
-  ]
-}

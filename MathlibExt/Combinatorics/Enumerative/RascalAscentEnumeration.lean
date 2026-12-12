@@ -44,6 +44,17 @@ private theorem wordAscents_range'_append (s k : ℕ) (w : List ℕ) :
         rw [ih, show s + 1 + k = s + (k + 1) by omega]
         omega
 
+/-- The word `0, 1, …, k` followed by `w` has `k` ascents plus the ascents of `k :: w`. -/
+private theorem wordAscents_range_succ_append (k : ℕ) (w : List ℕ) :
+    wordAscents (List.range (k + 1) ++ w) = k + wordAscents (k :: w) := by
+  rw [List.range_eq_range', wordAscents_range'_append, Nat.zero_add]
+
+/-- The word `0, 1, …, k - 1` has `k - 1` ascents (none when `k = 0`). -/
+private theorem wordAscents_range (k : ℕ) : wordAscents (List.range k) = k - 1 := by
+  cases k with
+  | zero => rfl
+  | succ k => simpa [wordAscents] using wordAscents_range_succ_append k []
+
 private theorem wordAscents_eq_zero_of_pairwise_ge (w : List ℕ)
     (hw : w.Pairwise (· ≥ ·)) : wordAscents w = 0 := by
   induction w using wordAscents.induct with
@@ -66,23 +77,15 @@ private theorem isAscentSeq_range_append (k : ℕ) (t : List ℕ) (ht : ∀ x �
       have htake : (List.range (k + 1)).take i = List.range i := by
         rw [show k + 1 = i + (k + 1 - i) by omega, List.range_add]
         simp
-      rw [htake]
-      cases i with
-      | zero => simp
-      | succ i =>
-        rw [List.range_eq_range', ← List.append_nil (List.range' 0 (i + 1)),
-          wordAscents_range'_append]
-        simp [wordAscents]
+      rw [htake, wordAscents_range]
+      omega
     · have hlen : (List.range (k + 1)).length ≤ i := by simp; omega
       rw [List.getElem_append_right hlen]
       have hit : i - (List.range (k + 1)).length < t.length := by
         simp only [List.length_append] at hi
         omega
       have hle := ht _ (List.getElem_mem hit)
-      have hcount : k ≤ wordAscents ((List.range (k + 1) ++ t).take i) := by
-        rw [List.take_append, List.take_of_length_le hlen, List.range_eq_range',
-          wordAscents_range'_append]
-        omega
+      rw [List.take_append, List.take_of_length_le hlen, wordAscents_range_succ_append]
       omega
 
 private theorem avoids001210_blocks (k m r x : ℕ) (hx : x ≤ k) :
@@ -121,8 +124,7 @@ private theorem ascentSeqAvoid_blocks_spec (k m r x : ℕ) (hm : 0 < m) (hx : x 
     rcases ha with ⟨_, rfl⟩ | ⟨_, rfl⟩
     · exact le_rfl
     · exact hx
-  · rw [hsplit, List.range_eq_range', wordAscents_range'_append, Nat.zero_add,
-      wordAscents_eq_zero_of_pairwise_ge, Nat.add_zero]
+  · rw [hsplit, wordAscents_range_succ_append, wordAscents_eq_zero_of_pairwise_ge, Nat.add_zero]
     rw [← List.cons_append, ← List.replicate_succ, List.pairwise_append]
     refine ⟨List.pairwise_replicate_of_refl, List.pairwise_replicate_of_refl, ?_⟩
     intro a ha b hb
@@ -171,12 +173,8 @@ public theorem apkCard_succ_eq_card_image (n k : ℕ) :
     rcases ascentSeqAvoid_form (n + 1) k w with h | ⟨y, x, hy, hyn, hx, h⟩
     · have hword := w.2.2.2.2
       rw [h, show n + 1 - k = 0 by omega, List.replicate_zero, List.append_nil] at hword
-      cases k with
-      | zero => omega
-      | succ k =>
-        rw [List.range_eq_range', ← List.append_nil (List.range' 0 (k + 1)),
-          wordAscents_range'_append] at hword
-        simp [wordAscents] at hword
+      rw [wordAscents_range] at hword
+      omega
     · omega
 
 end MathlibExt.Combinatorics.Enumerative.RascalNumbersWanted

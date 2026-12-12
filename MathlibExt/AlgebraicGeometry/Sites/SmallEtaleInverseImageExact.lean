@@ -7,6 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
+public import MathlibExt.AlgebraicGeometry.Sites.SmallEtaleGeometricPointsCommonUniverse
 public import MathlibExt.AlgebraicGeometry.Sites.SmallEtalePointPullback
 public import Mathlib.CategoryTheory.Limits.ExactFunctor
 public import Mathlib.CategoryTheory.Limits.Preserves.FunctorCategory
@@ -30,13 +31,14 @@ universe u
 namespace AlgebraicGeometry.Scheme.DerivedSections
 
 /-- Send an abelian sheaf on `X` to its `Discrete X`-indexed family of
-stalks at `smallEtaleCoefficientPointAt X x`, valued in
+stalks at the canonical residue-field geometric points, valued in
 `AddCommGrpCat.{max u w}`. -/
 def smallEtaleCoefficientStalkFamily.{w} (X : Scheme.{u}) :
     Sheaf X.smallEtaleTopology AddCommGrpCat.{max u w} ⥤
       Discrete X ⥤ AddCommGrpCat.{max u w} :=
   (Discrete.functor (fun x : X ↦
-    (smallEtaleCoefficientPointAt.{u, w} X x).sheafFiber
+    (smallEtaleGeometricPointCommon.{u, w}
+      (smallEtaleCanonicalGeometricMorphism X x)).sheafFiber
       (A := AddCommGrpCat.{max u w}))).flip
 
 instance smallEtaleCoefficientStalkFamily_preservesFiniteLimits.{w} (X : Scheme.{u}) :
@@ -44,7 +46,8 @@ instance smallEtaleCoefficientStalkFamily_preservesFiniteLimits.{w} (X : Scheme.
   apply preservesFiniteLimits_of_evaluation
   rintro ⟨x⟩
   change PreservesFiniteLimits
-    ((smallEtaleCoefficientPointAt.{u, w} X x).sheafFiber
+    ((smallEtaleGeometricPointCommon.{u, w}
+      (smallEtaleCanonicalGeometricMorphism X x)).sheafFiber
       (A := AddCommGrpCat.{max u w}))
   infer_instance
 
@@ -52,16 +55,17 @@ instance smallEtaleCoefficientStalkFamily_preservesFiniteLimits.{w} (X : Scheme.
 sheaf category, at the same coefficient universe. -/
 instance smallEtaleCoefficientStalkFamily_reflectsIsomorphisms.{w} (X : Scheme.{u}) :
     (smallEtaleCoefficientStalkFamily.{u, w} X).ReflectsIsomorphisms := by
-  let P := ObjectProperty.ofObj (smallEtaleCoefficientPointAt.{u, w} X)
+  let P := smallEtaleCanonicalGeometricPointsCommon.{u, w} X
   have hP : P.IsConservativeFamilyOfPoints :=
-    coefficientPointSmallEtale_family_conservative.{u, w} X
+    smallEtaleCanonicalGeometricPointsCommon_conservative.{u, w} X
   refine ⟨fun {F G} a ha ↦ ?_⟩
   have : IsIso ((smallEtaleCoefficientStalkFamily.{u, w} X).map a) := ha
   have : ∀ p : P.FullSubcategory,
       IsIso ((p.obj.sheafFiber (A := AddCommGrpCat.{max u w})).map a) := by
     intro p
     obtain ⟨x, hx⟩ := (ObjectProperty.ofObj_iff
-      (smallEtaleCoefficientPointAt.{u, w} X) p.obj).mp p.property
+      (fun x : X ↦ smallEtaleGeometricPointCommon.{u, w}
+        (smallEtaleCanonicalGeometricMorphism X x)) p.obj).mp p.property
     rw [← hx]
     change IsIso (((CategoryTheory.evaluation (Discrete X) AddCommGrpCat.{max u w}).obj ⟨x⟩).map
       ((smallEtaleCoefficientStalkFamily.{u, w} X).map a))
@@ -78,10 +82,12 @@ instance smallEtaleInverseImage_comp_stalkFamily_preservesFiniteLimits.{w}
   rintro ⟨x⟩
   change PreservesFiniteLimits
     (smallEtaleInverseImageAbelian.{u, w} f ⋙
-      (coefficientPointSmallEtale.{u, w} (smallEtaleGeometricPointAt X x)).sheafFiber
+      (smallEtaleGeometricPointCommon.{u, w}
+        (smallEtaleCanonicalGeometricMorphism X x)).sheafFiber
         (A := AddCommGrpCat.{max u w}))
   exact preservesFiniteLimits_of_natIso
-    (smallEtaleInverseImageStalkIso.{u, w} f (smallEtaleGeometricPointAt X x)).symm
+    (smallEtaleInverseImageStalkIso.{u, w} f
+      (smallEtaleCanonicalGeometricMorphism X x)).symm
 
 /-- Inverse image of abelian sheaves on the small étale site preserves
 finite limits, as detected by the geometric stalks. -/
