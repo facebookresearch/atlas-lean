@@ -369,7 +369,7 @@ private lemma explicit_energy :
   · rfl
   · norm_num
 
-private lemma unit_domain_frontier :
+public lemma unit_domain_frontier :
     frontier {x : Fin 1 → ℝ | x 0 ∈ Ioo (0 : ℝ) 1} =
       {x | x 0 = 0 ∨ x 0 = 1} := by
   have h := (Homeomorph.piUnique (fun _ : Fin 1 => ℝ)).preimage_frontier (Ioo (0 : ℝ) 1)
@@ -380,7 +380,7 @@ private lemma unit_domain_frontier :
   ext x
   simp
 
-private lemma unit_domain_smooth :
+public lemma unit_domain_smooth :
     SmoothDomain {x : Fin 1 → ℝ | x 0 ∈ Ioo (0 : ℝ) 1}
       (fun x _ => if x 0 = 0 then -1 else 1) := by
   refine ⟨isOpen_Ioo.preimage (continuous_apply 0), ?_, ?_, ?_, ?_⟩
@@ -476,7 +476,7 @@ private lemma unit_domain_smooth :
         ext i
         simp [hx]
 
-private lemma unit_domain_closure :
+public lemma unit_domain_closure :
     closure {x : Fin 1 → ℝ | x 0 ∈ Ioo (0 : ℝ) 1} =
       {x | x 0 ∈ Icc (0 : ℝ) 1} := by
   have h := (Homeomorph.piUnique (fun _ : Fin 1 => ℝ)).preimage_closure (Ioo (0 : ℝ) 1)
@@ -485,7 +485,7 @@ private lemma unit_domain_closure :
     closure {x : Fin 1 → ℝ | x 0 ∈ Ioo (0 : ℝ) 1} at h
   exact h.symm
 
-private lemma unit_domain_divergence :
+public lemma unit_domain_divergence :
     NoFluxDivergenceTheorem {x : Fin 1 → ℝ | x 0 ∈ Ioo (0 : ℝ) 1}
       (fun x _ => if x 0 = 0 then -1 else 1) := by
   intro F hF _hint hnormal
