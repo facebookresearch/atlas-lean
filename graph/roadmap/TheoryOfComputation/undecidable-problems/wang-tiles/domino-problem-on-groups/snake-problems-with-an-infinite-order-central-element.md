@@ -7,6 +7,9 @@
 - [Domino snake problems on finitely generated groups](domino-snake-problems-on-groups.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [Group](../../../../GroupTheory/group-basics/group.md)
+- [Center of a group](../../../../GroupTheory/group-basics/group-center.md)
+- [Quotient group by a normal subgroup](../../../../GroupTheory/group-basics/quotient-group.md)
+- [Order of an element of a group](../../../../GroupTheory/orders-and-spectra/element-orders/order-of-an-element.md)
 
 ## Proof depends on
 

@@ -7,6 +7,8 @@ An element $g\in G$ *has torsion* if $g^{n}=1_G$ for some $n\ge1$, and is *torsi
 ## Depends on
 
 - [Group](../../../../GroupTheory/group-basics/group.md)
+- [Order of an element of a group](../../../../GroupTheory/orders-and-spectra/element-orders/order-of-an-element.md)
+- [Subshifts of finite type, sofic and effective subshifts](../aperiodic-domino-problem/subshifts-and-the-aperiodic-domino-problem.md)
 - [The skeleton subshift of a finitely generated group](skeleton-subshift-of-a-finitely-generated-group.md)
 
 ## Proof depends on

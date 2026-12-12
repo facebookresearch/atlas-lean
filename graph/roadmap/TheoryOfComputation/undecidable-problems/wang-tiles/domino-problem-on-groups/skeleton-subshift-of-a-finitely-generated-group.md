@@ -16,6 +16,8 @@ The set $X_{G,S}$ is exactly the set of skeletons of bi-infinite paths in $G$: f
 
 - [Group](../../../../GroupTheory/group-basics/group.md)
 - [Cayley digraph](../../../../GraphTheory/algebraic-graph-theory/part-01/directed-cayley-graph.md)
+- [Full shift space](../../../../Dynamics/topological-symbolic-dynamics/full-shift-and-cellular-automata/full-shift-space.md)
+- [Subshifts of finite type, sofic and effective subshifts](../aperiodic-domino-problem/subshifts-and-the-aperiodic-domino-problem.md)
 - [Domino snake problems on finitely generated groups](domino-snake-problems-on-groups.md)
 
 ## Proof depends on
