@@ -211,10 +211,13 @@ of finite lists of at least $k$ colors to the edges admits a proper coloring fro
 Distinct edges sharing an endpoint, including parallel edges, must receive different colors. The
 value is zero when $E$ is empty.
 
-Source: O. V. Borodin, A. V. Kostochka and D. R. Woodall, *List Edge and List Total Colourings
-of Multigraphs*, J. Combin. Theory Ser. B 71 (1997), [§1, p. 185](https://kostochk.web.illinois.edu/docs/old/jctb97bw.pdf#page=2).
-The authors prescribe lists of exactly $k$ colors for positive $k$; the zero value for an empty
-edge set is the convention used here. -/
+Sources:
+- R. Diestel, *Graph Theory*, 6th ed., chapter 5 preview,
+  [§5.4, p. 134](https://www.math.uni-hamburg.de/home/diestel/books/graph.theory/preview/Ch5.pdf#page=12),
+  defines the list chromatic index via the line graph for simple graphs. The natural-valued index
+  for loopless multigraphs, including its value on the empty edge set, is defined here.
+- O. V. Borodin, A. V. Kostochka and D. R. Woodall, *List Edge and List Total Colourings
+  of Multigraphs*, J. Combin. Theory Ser. B 71 (1997), §1, p. 185. -/
 noncomputable def listChromaticIndex {V E : Type*} [Finite E] (M : EdgeIndexedMultigraph V E) : ℕ :=
   (exists_listChromaticIndex M).2.choose
 
