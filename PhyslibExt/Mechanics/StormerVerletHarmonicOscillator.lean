@@ -81,9 +81,13 @@ on the state norm by multiples of `n + 1` or `ρ ^ n`, respectively, with `ρ > 
 In the stable regime `κ = 1 - h²ω²/4 ∈ (0, 1)`, and the unit-mass oscillator
 energy at every iterate lies between `κ` and `κ⁻¹` times its initial value.
 
-Source: E. Hairer, C. Lubich and G. Wanner, *Geometric numerical integration
-illustrated by the Störmer–Verlet method*, Acta Numerica 12 (2003), 399–450,
-https://doi.org/10.1017/S0962492902000144. -/
+Source: derived here, for Example 3.4 of E. Hairer, C. Lubich and G. Wanner,
+*Geometric numerical integration illustrated by the Störmer–Verlet method*, Acta
+Numerica 12 (2003), 399–450, https://doi.org/10.1017/S0962492902000144, numbering of the
+accepted version (the version read), which states the matrix of the step acting on
+$(v, \omega q)$ (written $(p, \omega q)$ there), its characteristic polynomial
+$\lambda^2 - (2 - h^2\omega^2)\lambda + 1$ in $\lambda$, and that its eigenvalues have
+modulus one exactly when $|h\omega| \le 2$. -/
 theorem stormer_verlet_harmonic_oscillator (ω h : ℝ)
     (hω : 0 < ω) (hh : 0 < h) :
     let step : ℝ × ℝ → ℝ × ℝ := fun z =>
