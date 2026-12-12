@@ -30,9 +30,9 @@ path `π`, `(T (.arr a b)).label (0 :: π) = (T a).label π` and
 the root path `[]` alone, with `some (Label.var n)`, `some Label.bot` and `some Label.top`;
 `T (.mu a)` labels only the root path, with `some Label.bot`, when `a` is `n` nested `Ty.mu`s
 around `Ty.var n` for some `n : ℕ` (that is, `a = Nat.iterate Ty.mu n (Ty.var n)`), so that its
-innermost variable is the one `.mu a` itself binds, and unfolding `.mu a` reaches this shape with
-a strictly larger `n` at every step without ever exposing `Label.bot`, `Label.top` or
-`Label.arr`; and `T (.mu a) = T a.unfold` otherwise. -/
+innermost variable is the one `.mu a` itself binds; unfolding `.mu a` then gives
+`Nat.iterate Ty.mu n (.mu a)`, `.mu a` itself under `n` further unused `mu`s. `T (.mu a) = T
+a.unfold` in every other case. -/
 def_wanted treeExpansion : Ty → Tree
 
 end Cslib.Languages.LambdaCalculus.AmadioCardelli
