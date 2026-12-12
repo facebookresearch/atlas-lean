@@ -33,8 +33,8 @@ namespace NonnegHarmonicLiouville
 /-- **Liouville's theorem for nonnegative harmonic functions.** If $h$ is harmonic and
 nonnegative on $\mathbb R^n$, then $h$ is constant.
 
-Source: posed as an exercise in Richard F. Bass, *Real Analysis for Graduate Students*, version
-5.0, Exercise 22.10, p. 336, https://bass.math.uconn.edu/. The proof is derived here. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, Exercise
+22.10, p. 336. -/
 theorem eq_of_harmonicOnNhd_univ_of_nonneg {n : ℕ} {h : EuclideanSpace ℝ (Fin n) → ℝ}
     (hh : HarmonicOnNhd h univ) (hpos : ∀ x, 0 ≤ h x) (x y : EuclideanSpace ℝ (Fin n)) :
     h x = h y := by
