@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Mathlib.Analysis.InnerProductSpace.SingularValues
 public import Mathlib.LinearAlgebra.Matrix.Hadamard
 public import MathlibExt.Probability.MatrixConcentration
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
@@ -152,6 +153,7 @@ theorem measureReal_norm_hadamard_gaussian_ge [Nonempty (Fin m ⊕ Fin n)]
     exact hg.csSup_eq.symm
   have hsub : {ω | x ≤ ‖noiseMatrix C ω‖} ⊆ {ω | x ≤ (hY ω).lambdaMax} := by
     intro ω h
+    simp only [Set.mem_setOf_eq] at h ⊢
     have he := (hY ω).lambdaMax_congr (isHermitian_dilation _) (series_eq_dilation C ω)
     rw [he]
     exact (h.trans (real_opNorm_le_dilation _)).trans (norm_dilation_le_lambdaMax _)
@@ -182,6 +184,7 @@ theorem measureReal_singularValues_add_hadamard_gaussian_ge [Nonempty (Fin m ⊕
   have hsub : {ω | x ≤ (M + noiseMatrix C ω).toEuclideanLin.singularValues k} ⊆
       {ω | x ≤ ‖noiseMatrix C ω‖} := by
     intro ω h
+    simp only [Set.mem_setOf_eq] at h ⊢
     apply h.trans
     rw [map_add]
     simpa only [hz, zero_add] using
