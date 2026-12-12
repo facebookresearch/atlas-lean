@@ -262,18 +262,20 @@ theorem exists_ellipseDirectrix_of_foci (F G : P) {a : ℝ} (hFG : F ≠ G)
   refine ⟨u, hu, hdir, he, he₁, hp, hline, fun X ↦ ?_⟩
   simpa only [hfocus, hA] using ellipse_focus_directrix_iff F X hu he he₁ hp
 
-/-- **Focus–directrix property of the ellipse.** Let $F$ be a point, let $\ell$ be the line at
-distance $p > 0$ from $F$ normal to the unit vector $u$, with $u$ pointing from $\ell$ towards
-$F$ (`ellipseDirectrix F u p`), and let $0 < e < 1$. Put $a = ep/(1-e^2)$
-(`ellipseSemiMajor e p`) and $F' = F + \frac{2e^2p}{1-e^2} u$ (`ellipseOtherFocus F u e p`).
-Then $|FF'| < 2a$, the locus $\{X : |XF| = e \operatorname{dist}(X, \ell)\}$ equals the
-ellipse $\{X : |XF| + |XF'| = 2a\}$, and $e = |FF'|/(2a)$. Conversely, for distinct foci $F$, $G$
-at distance $2c$ and a major axis $2a > 2c$, the directrix belonging to $F$ is the line
-perpendicular to the focal axis at distance $a^2/c$ from the center, on the side of $F$, and
-the ellipse is the focus–directrix locus of $F$, that line and eccentricity $c/a$.
+/-- **Focus–directrix property of the ellipse.** Let $F$ be a point, let $\ell$ be the
+directrix at distance $p > 0$ from $F$ normal to the unit vector $u$, with $u$ pointing from
+$\ell$ towards $F$ (`ellipseDirectrix F u p`, an affine hyperplane, which is a line in the
+plane), and let $0 < e < 1$. Put $a = ep/(1-e^2)$ (`ellipseSemiMajor e p`) and
+$F' = F + \frac{2e^2p}{1-e^2} u$ (`ellipseOtherFocus F u e p`). Then $|FF'| < 2a$, the locus
+$\{X : |XF| = e \operatorname{dist}(X, \ell)\}$ equals the ellipse
+$\{X : |XF| + |XF'| = 2a\}$, and $e = |FF'|/(2a)$. Conversely, for distinct foci $F$, $G$ at
+distance $2c$ and a major axis $2a > 2c$, the directrix belonging to $F$ is the affine
+hyperplane perpendicular to the focal axis at distance $a^2/c$ from the center, on the side of
+$F$, and the ellipse is the focus–directrix locus of $F$, that hyperplane and eccentricity
+$c/a$.
 
-The ambient space is any real inner product space; the Euclidean plane is the case of
-dimension two.
+The ambient space is any real inner product space; the Euclidean plane, where the directrix is
+a line, is the case of dimension two.
 
 Source: S. L. Loney, *The Elements of Coordinate Geometry*, Macmillan, 1905, Arts. 196, 247 and
 250–252.
