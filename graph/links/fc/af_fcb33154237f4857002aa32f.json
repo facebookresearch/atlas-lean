@@ -1,1 +1,1 @@
-{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/curve-similarity/discrete-frechet-distance-by-dynamic-programming.md"}], "id": "af_fcb33154237f4857002aa32f", "extensions": {"org.atlas-wiki": {"kind": "theorem"}}}
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/computational-geometry/curve-similarity/discrete-frechet-distance-by-dynamic-programming.md"}], "id": "af_fcb33154237f4857002aa32f", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.Geometry.DiscreteFrechetDP.solve_discreteFrechet"}}]}
