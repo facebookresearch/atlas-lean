@@ -21,10 +21,13 @@ public import Mathlib.Probability.Independence.Basic
 Post, van den Heuvel and Putter's structural causal model of a time-to-event outcome: each
 individual has a latent frailty `U₀`, a latent effect modifier `U₁` and a uniform noise `N_T`
 independent of them. Under the intervention that sets the exposure to level `a`, the individual's
-hazard is `λ^a(t) = f₀(t, U₀) f₁(t, U₁, a)` with `f₁(t, U₁, 0) = 1`, so that `f₁(t, U₁, a)` is the
-individual's hazard ratio, and the potential event time is
+hazard is `λ^a(t) = f₀(t, U₀) f₁(t, U₁, a)` with `f₁(t, U₁, 0) = 1`, so that the multiplier
+`f₁(t, U₁, a)` is the individual's hazard ratio `λ^a(t) / λ^0(t)` wherever `f₀(t, U₀) > 0`, and the
+potential event time is the infimum
 
-  `T^a = min {t > 0 : exp (-∫₀ᵗ λ^a(s) ds) ≤ N_T}`.
+  `T^a = inf {t > 0 : exp (-∫₀ᵗ λ^a(s) ds) ≤ N_T}`
+
+in `[0, ∞]`, which the source writes as a minimum.
 
 The observed event time is `T = T^A` for the assigned exposure `A` (causal consistency).
 
@@ -100,8 +103,8 @@ structure FrailtySCM {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (𝓤₀
   exposure : Ω → E
   /-- The baseline hazard `f₀(t, u₀)` of an unexposed individual with frailty `u₀`. -/
   baseline : ℝ → 𝓤₀ → ℝ
-  /-- The hazard ratio `f₁(t, u₁, a)` of exposure level `a` for an individual with modifier
-  `u₁`. -/
+  /-- The multiplier `f₁(t, u₁, a)` of the hazard under exposure level `a` for an individual with
+  modifier `u₁`: the individual's hazard ratio wherever the baseline is positive. -/
   effect : ℝ → 𝓤₁ → E → ℝ
   measurable_frailty : Measurable frailty
   measurable_modifier : Measurable modifier
@@ -146,9 +149,9 @@ noncomputable def cumulativeHazard (a : E) (t : ℝ) (ω : Ω) : ℝ :=
   ∫ s in (0 : ℝ)..t, M.individualHazard a s ω
 
 /-- **Potential event time.** The event time of the individual `ω` under the intervention that
-sets the exposure to level `a`, `T^a = min {t > 0 : exp (-Λ^a(t)) ≤ N_T}`, taken as the infimum in
-`[0, ∞]` of the times `t > 0` with `exp (-∫₀ᵗ λ^a(s) ds) ≤ N_T`; it is `∞` when there is no such
-time.
+sets the exposure to level `a`: the infimum `T^a` in `[0, ∞]` of the times `t > 0` with
+`exp (-∫₀ᵗ λ^a(s) ds) ≤ N_T`, which is `∞` when there is no such time. The source writes it as
+`min {t > 0 : exp (-Λ^a(t)) ≤ N_T}`.
 
 Source: R. A. J. Post, E. R. van den Heuvel and H. Putter, "The built-in selection bias of hazard
 ratios formalized using structural causal models", Lifetime Data Analysis 30 (2024), 404–438,
@@ -194,8 +197,10 @@ integral against the conditional measure, read as `0` for a non-integrable funct
 probability `0`, and a ratio with denominator `0` is `0`.
 
 Source: R. A. J. Post, E. R. van den Heuvel and H. Putter, "The built-in selection bias of hazard
-ratios formalized using structural causal models", Lifetime Data Analysis 30 (2024), 404–438,
-Eq. (10) and Theorem 2, https://doi.org/10.1007/s10985-024-09617-y. -/
+ratios formalized using structural causal models", Lifetime Data Analysis 30 (2024), 404–438, the
+right-hand side of Theorem 2, https://doi.org/10.1007/s10985-024-09617-y; the source's Eq. (10)
+defines the SMCHR as the ratio of the hazards of `T^a` and `T^0`, which its Theorem 2 equates with
+this ratio of conditional expectations. -/
 noncomputable def survivorMarginalizedCausalHazardRatio (a : E) (t : ℝ) : ℝ :=
   (∫ ω, M.individualHazard a t ω ∂P[|M.survivors a t]) /
     ∫ ω, M.individualHazard 0 t ω ∂P[|M.survivors 0 t]

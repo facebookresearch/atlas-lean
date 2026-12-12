@@ -10,15 +10,17 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.Epidemiology.SurvivorSelectionHazardRatio
+public import Mathlib.Probability.IdentDistrib
+public import Mathlib.Probability.Moments.Basic
 
 /-!
 # Survivor-marginalized versus causal hazard ratio
 
 In Post, van den Heuvel and Putter's structural causal model with latent frailty and effect
-modification, the hazard ratio observed in a randomized trial equals the survivor-marginalized
-causal hazard ratio, a ratio of hazards averaged over the survivors of each counterfactual world,
-and it differs from the causal hazard ratio through the selection of frailties and modifiers among
-survivors.
+modification, the hazard ratio observed in a randomized trial equals, under regularity assumptions
+on the individual hazards, the survivor-marginalized causal hazard ratio, a ratio of hazards
+averaged over the survivors of each counterfactual world. The selection of frailties and modifiers
+among survivors can make it differ from the causal hazard ratio.
 -/
 
 @[expose] public section
@@ -56,22 +58,23 @@ denominator `0` is `0`, and `E[λ^0(t) | ·] = E[f₀(t, U₀) | ·]` since `f�
 2. **The causal hazard ratio is not identifiable without assumptions on the law of `(U₀, U₁)`.**
    For every space of exposure levels `E` with measurable points and every level `a ≠ 0`, there are
    two such models, with real frailty and modifier, each a randomized trial with both arms of
-   positive probability and the regularity of item 1 at every `t > 0` for `a` and `0`, in which the
-   observed pair `(A, T)` has the same law, and a time `t > 0` at which the expectations
+   positive probability and the regularity of item 1 at every `t > 0` for `a` and `0`, whose
+   observed pairs `(A, T)` are almost everywhere measurable and identically distributed, and a
+   time `t > 0` at which the expectations
    `E[λ^a(t)]` and `E[λ^0(t)]` are finite in both models, `E[λ^0(t)] > 0` in both, and their causal
    hazard ratios differ.
 3. **Frailty and a homogeneous effect.** If `f₁(s, U₁, a) = φ(s)` for every `s`, almost surely,
    then for every time `t`, `SMCHR(t) = φ(t) E[f₀(t, U₀) | T^a ≥ t] / E[f₀(t, U₀) | T^0 ≥ t]`. If
    moreover the frailty is real and multiplicative, `f₀(s, U₀) = U₀ λ₀(s)` for every `s` almost
    surely, with `U₀ > 0` almost surely and `E[U₀] < ∞`, let `L(c) = E[exp (-c U₀)]` be its Laplace
-   transform, `L'` the derivative of `L` relative to `[0, ∞)` (the right derivative at `0`),
+   transform (its moment generating function at `-c`), `L'` the derivative of `L` relative to
+   `[0, ∞)` (the right derivative at `0`),
    `g(c) = -L'(c) / L(c)`, `Λ_a(t) = ∫₀ᵗ λ₀(s) φ(s) ds` and `Λ_0(t) = ∫₀ᵗ λ₀(s) ds`. Then `g` is
    nonincreasing on `[0, ∞)`, and for every `t > 0`: `E[U₀ | T^a ≥ t] = g(Λ_a(t))` and
    `E[U₀ | T^0 ≥ t] = g(Λ_0(t))`; if `Λ_a(t) < Λ_0(t)`, the frailty factor is at least `1`, that is
    `E[U₀ | T^0 ≥ t] ≤ E[U₀ | T^a ≥ t]`, and if `Λ_0(t) < Λ_a(t)` it is at most `1`,
    `E[U₀ | T^a ≥ t] ≤ E[U₀ | T^0 ≥ t]`; and if `λ₀(t) > 0`, then `CHR(t) = φ(t)`, with
-   `CHR(t) ≤ SMCHR(t)` when `Λ_a(t) < Λ_0(t)` (a protective effect appears weaker) and
-   `SMCHR(t) ≤ CHR(t)` when `Λ_0(t) < Λ_a(t)` (a harmful effect appears weaker).
+   `CHR(t) ≤ SMCHR(t)` when `Λ_a(t) < Λ_0(t)` and `SMCHR(t) ≤ CHR(t)` when `Λ_0(t) < Λ_a(t)`.
 4. **Effect heterogeneity without frailty.** If the modifier is real, `f₀(s, U₀) = λ₀(s)` and
    `f₁(s, U₁, a) = U₁ h(s)` for every `s` almost surely, with `U₁ > 0` almost surely,
    `E[U₁] < ∞` and `h(s) > 0` for every `s > 0`, then for every `t > 0` with `λ₀(t) > 0`,
@@ -83,7 +86,11 @@ the domination its proof uses (by the hazard at a maximizing time in `(t, t + h�
 derivative, its requirement (Eq. 4) that `λ^a(t)` be the hazard of `T^a` given `U₀` and `U₁`. The
 conclusion of item 1 also states that the two hazards exist. The source does not state the
 hypotheses that the arms have positive probability, `E[U₀] < ∞`, `E[U₁] < ∞` and `λ₀(t) > 0`. The
-source does not prove item 2; it cites H. Balan and H. Putter (2020), Section 2.5, for it.
+source does not prove item 2; it cites H. Balan and H. Putter (2020), Section 2.5, for it. The
+source does not prove that `g` is nonincreasing; it states the comparisons of item 3 under
+`Λ_a(u₀, s) < Λ_0(u₀, s)` (or `>`) for all `s > 0`, its Lemma 1 without `U₀ > 0`, and the
+inequality of item 4 after its Corollary 2 for a general modifier, without the product form
+`f₁(s, U₁, a) = U₁ h(s)`.
 
 Source: R. A. J. Post, E. R. van den Heuvel and H. Putter, "The built-in selection bias of hazard
 ratios formalized using structural causal models", Lifetime Data Analysis 30 (2024), 404–438,
@@ -116,8 +123,8 @@ theorem_wanted survivorMarginalized_vs_causalHazardRatio :
           ∀ t, 0 < t →
             M₁.IsIndividualHazardAt b t ∧ M₁.HasLocalHazardEnvelopeAt b t ∧
             M₂.IsIndividualHazardAt b t ∧ M₂.HasLocalHazardEnvelopeAt b t) ∧
-        P₁.map (fun ω => (M₁.exposure ω, M₁.observedTime ω)) =
-          P₂.map (fun ω => (M₂.exposure ω, M₂.observedTime ω)) ∧
+        IdentDistrib (fun ω => (M₁.exposure ω, M₁.observedTime ω))
+          (fun ω => (M₂.exposure ω, M₂.observedTime ω)) P₁ P₂ ∧
         ∃ t, 0 < t ∧
           (∀ b ∈ ({a, 0} : Set E),
             Integrable (M₁.individualHazard b t) P₁ ∧ Integrable (M₂.individualHazard b t) P₂) ∧
@@ -137,7 +144,7 @@ theorem_wanted survivorMarginalized_vs_causalHazardRatio :
       (∀ᵐ ω ∂P, ∀ s, M.effect s (M.modifier ω) a = φ s) →
       (∀ᵐ ω ∂P, ∀ s, M.baseline s (M.frailty ω) = M.frailty ω * lam₀ s) →
       (∀ᵐ ω ∂P, 0 < M.frailty ω) → Integrable M.frailty P →
-      let L : ℝ → ℝ := fun c => ∫ ω, Real.exp (-(c * M.frailty ω)) ∂P
+      let L : ℝ → ℝ := fun c => mgf M.frailty P (-c)
       let g : ℝ → ℝ := fun c => -derivWithin L (Ici 0) c / L c
       let Λa : ℝ → ℝ := fun t => ∫ s in (0 : ℝ)..t, lam₀ s * φ s
       let Λ0 : ℝ → ℝ := fun t => ∫ s in (0 : ℝ)..t, lam₀ s
