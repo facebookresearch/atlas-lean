@@ -15,7 +15,7 @@ The question does not assume an answer.
 
 ## Remarks
 
-TOPP also asks about [realizations with integer coordinates and their grid size](grid-size-for-isosceles-face-drawings.md), and suggests studying the [complexity of recognizing feasible instances](recognizing-isosceles-face-drawings.md) if drawings do not always exist. These are separate questions. The [crossing-free obstruction](triangulations-with-no-crossing-free-isosceles-drawing.md) does not settle the variant allowing crossings.
+TOPP also asks about [realizations with integer coordinates and their grid size](grid-size-for-isosceles-face-drawings.md), and suggests studying the [complexity of recognizing feasible instances](isosceles-face-recognition-complexity.md) if drawings do not always exist. These are separate questions. The [crossing-free obstruction](triangulations-with-no-crossing-free-isosceles-drawing.md) does not settle the variant allowing crossings.
 
 ## Sources
 
