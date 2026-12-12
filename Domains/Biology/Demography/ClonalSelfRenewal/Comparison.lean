@@ -94,7 +94,8 @@ theorem dividing_ratio (R : Rates) (a b f g A t : ℝ) :
   ring
 
 /-- Clones with equal self-renewal preserve their initial dividing-cell ratio exactly.
-When the denominator is initially positive, this is a ratio of two positive masses.
+The denominator remains positive if its initial value is positive. The numerator is
+positive only if its own initial value is positive; an absent clone stays absent.
 
 Source: Busse, Gwiazda and Marciniak-Czochra, [PMC5018043, Corollary 1](https://pmc.ncbi.nlm.nih.gov/articles/PMC5018043/).
 
@@ -177,8 +178,9 @@ theorem dividing_factor (R : Rates) (a f A τ t : ℝ) :
   congr 2
   ring
 
-/-- Finite-clone share at elapsed clock `τ`. Its probability interpretation requires a
-positive total. The formula is normalized only over the given finite population.
+/-- Normalized finite-clone weight at elapsed clock `τ`. The probability interpretation
+requires nonnegative initial weights and a positive total. The normalization is only
+over the given finite population.
 
 Source: Busse, Gwiazda and Marciniak-Czochra, [PMC5018043, equation (13) and section on Radon measures](https://pmc.ncbi.nlm.nih.gov/articles/PMC5018043/).
 
@@ -194,10 +196,12 @@ private theorem tendsto_weight {a f A : ℝ} (h : a ≤ A) :
     have ht := Real.tendsto_exp_atBot.comp (tendsto_id.const_mul_atTop_of_neg hn)
     simpa [Function.comp_def, relativeWeight, he] using ht.const_mul f
 
-/-- Complete finite-clone concentration: a submaximal clone has limiting share zero,
-and tied maximal clones split the limiting mass in proportion to their initial masses.
-The denominator condition says at least one maximal clone contributes positive combined
-mass. No finite-time comparison assumes that renewal is the only population feedback.
+/-- Finite-clone concentration of normalized real weights: submaximal weights vanish,
+and the maximal weights are normalized by their positive combined initial weight.
+For biological shares, the initial weights must also be nonnegative and the total
+positive. A maximal clone with zero initial weight contributes no limiting mass.
+With signed weights the algebra still applies, but does not give probabilities:
+two tied maxima with weights `-1` and `2` have limits `-1` and `2`.
 
 Source: Busse, Gwiazda and Marciniak-Czochra, [PMC5018043, equation (13), Corollary 1 and section on Radon measures](https://pmc.ncbi.nlm.nih.gov/articles/PMC5018043/).
 

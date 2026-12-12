@@ -27,7 +27,11 @@ variable {R : Rates} {H : Habitat} {a f g : ℝ → ℝ} {A : ℝ} {u v : ℝ �
 bound at almost every trait. The rate and prefactor may depend on the trait: this is
 not a uniform exponential estimate across arbitrarily small gaps from the maximum.
 
-Source: Busse, Gwiazda and Marciniak-Czochra, [PMC5018043, Lemma 3 and its proof](https://pmc.ncbi.nlm.nih.gov/articles/PMC5018043/). -/
+Source: Busse, Gwiazda and Marciniak-Czochra, [PMC5018043, Lemma 3 and its proof](https://pmc.ncbi.nlm.nih.gov/articles/PMC5018043/).
+
+The clock needs a uniform bound on mature mass, not a bound on the pointwise initial
+ratio. For example, initial densities `1` and `x` on `(0,1)` are admissible but have
+unbounded ratio `1/x`. The total-mass comparison below avoids this issue. -/
 theorem_wanted off_peak_decay (hR : R.Valid) (ha : RenewalProfile H a)
     (hf : InitialDensity H f) (hg : InitialDensity H g) (hA : MaxRenewal H a A)
     (huv : IsSolution R H a f g u v) :
@@ -39,7 +43,16 @@ positive scalar equilibrium. The estimate of the selection perturbation uses the
 in each fixed renewal gap, not pointwise convergence alone. Geometry of the maximum
 set is not used in that mass estimate (in particular the two-peak case also uses it).
 
-Source: Busse, Gwiazda and Marciniak-Czochra, [PMC5018043, Theorem 2, proof of Theorem 3 and Corollary 2](https://pmc.ncbi.nlm.nih.gov/articles/PMC5018043/). -/
+Source: Busse, Gwiazda and Marciniak-Czochra, [PMC5018043, Theorem 2, proof of Theorem 3 and Corollary 2](https://pmc.ncbi.nlm.nih.gov/articles/PMC5018043/).
+
+A proof route for the uniform upper bounds is to compare total masses instead of the
+pointwise ratios in Lemma 4 and Corollary 3. Write `Y = ρ₁ / ρ₂`. The bounds
+`ρ₁′ ≤ p(2A−1)ρ₁` and `ρ₂′ ≥ 2p(1−A)ρ₁ − dρ₂` give
+`Y′ ≤ (p(2A−1)+d)Y − 2p(1−A)Y²`. The finite positive initial total-mass ratio
+and `A < 1` yield `ρ₁ ≤ Cρ₂`, then feedback bounds `ρ₁` and the death term bounds
+`ρ₂`. For the persistence lower bound, use a fixed slice with positive initial dividing
+mass and renewal bounded strictly above `1/2`. These are routes to the wanted result,
+not additional hypotheses. -/
 theorem_wanted supercritical_masses (hR : R.Valid) (ha : RenewalProfile H a)
     (hf : InitialDensity H f) (hg : InitialDensity H g) (hA : MaxRenewal H a A)
     (hplus : 1 / 2 < A) (huv : IsSolution R H a f g u v) :
