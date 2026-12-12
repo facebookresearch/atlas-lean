@@ -61,11 +61,6 @@ abbrev Point (d : ℕ) := Fin d → ℝ
 /-- The Euclidean pairing of two spatial vectors. -/
 def pairing {d : ℕ} (a b : Point d) : ℝ := ∑ i, a i * b i
 
-/-- The gradient of a function of the domain, read off its derivative in the coordinate
-directions. -/
-noncomputable def gradOf {d : ℕ} (φ : Point d → ℝ) (z : Point d) : Point d :=
-  fun i => fderiv ℝ φ z (Pi.single i 1)
-
 /-- `g` is a weak gradient of `u` on the set `Ω`: both are integrable on `Ω`, and `g` is the
 distributional gradient of `u` in the interior, tested against functions supported compactly
 there.
@@ -172,15 +167,18 @@ def trapezoid : Set (ℝ × ℝ) :=
 /-- `(u, v)` is a weak solution of the system on `[0, T)` started from `u₀` and `v₀`, with
 spatial gradients `gu` and `gv`: each slice has a weak gradient on the domain, the solution and
 its gradients are square integrable in space and time, as the source's definition asks, and the
-two identities hold in space and time against every continuously differentiable test function
-compactly supported in `[0, T) × ℝ^d`, each carrying the initial datum as its boundary term at
-time zero.
+two identities hold against every test function `ζ(t) ψ(z)` whose time factor is continuously
+differentiable and compactly supported in `(-∞, T)` and whose spatial factor has a weak
+gradient on the domain, each identity carrying the initial datum as its boundary term at time
+zero.
 
-The test functions do not vanish at time zero: that is how the identity ties the solution to its
-initial data, which the source's definition does through the continuity in `L²(Ω)` that the
-`H⁻¹` time derivative gives it. Nor are they asked to vanish on the boundary of the domain,
-which is how the identity carries the homogeneous Neumann condition, exactly as the source's
-definition tests against all of `H¹(Ω)` rather than `H¹₀(Ω)`. The integrability clauses are part
+The spatial test functions range over the functions with a weak gradient on the domain, which
+is the source's `H¹(Ω)`, not over the restrictions of smooth functions: that is how the
+identity carries the homogeneous Neumann condition. On a domain whose boundary is irregular the
+restrictions of smooth functions do not span `H¹(Ω)`, and testing against them alone would ask
+only that opposite fluxes cancel. The time factors do not vanish at time zero, which is how the
+identity ties the solution to its initial data, as the source's definition does through the
+continuity in `L²(Ω)` that its `H⁻¹` time derivative gives. The integrability clauses are part
 of the definition, since a Bochner integral of a function that is not integrable is zero.
 
 Source: Reisch and Langemann, arXiv:2008.01435, Section 3.1, Definition 5 of a weak solution of
@@ -195,24 +193,22 @@ def IsWeakSolution (T : ℝ) (u₀ v₀ : Point d → ℝ) (u v : ℝ → Point 
     IntegrableOn (fun t => ∫ z in p.Ω, (u t z ^ 2 + pairing (gu t z) (gu t z) +
       v t z ^ 2 + pairing (gv t z) (gv t z))) (Set.Ico 0 T) ∧
     IntegrableOn u₀ p.Ω ∧ IntegrableOn v₀ p.Ω ∧
-    ∀ φ : ℝ × Point d → ℝ, ContDiff ℝ 1 φ → HasCompactSupport φ →
-      tsupport φ ⊆ Set.Iio T ×ˢ (Set.univ : Set (Point d)) →
-      IntegrableOn (fun q : ℝ × Point d => -(u q.1 q.2 * fderiv ℝ φ q (1, 0)) -
-        (u q.1 q.2 * p.growth (u q.1 q.2) - p.γ * u q.1 q.2 * v q.1 q.2) * φ q +
-        p.α * pairing (gu q.1 q.2) (gradOf (fun z' => φ (q.1, z')) q.2))
-        (Set.Ioo 0 T ×ˢ p.Ω) ∧
-      IntegrableOn (fun q : ℝ × Point d => -(v q.1 q.2 * fderiv ℝ φ q (1, 0)) -
-        (p.inflow (u q.1) q.2 - p.η * (1 - u q.1 q.2) * v q.1 q.2) * φ q +
-        p.β * pairing (gv q.1 q.2) (gradOf (fun z' => φ (q.1, z')) q.2))
-        (Set.Ioo 0 T ×ˢ p.Ω) ∧
-      ((∫ t in Set.Ioo 0 T, ∫ z in p.Ω, (-(u t z * fderiv ℝ φ (t, z) (1, 0)) -
-        (u t z * p.growth (u t z) - p.γ * u t z * v t z) * φ (t, z) +
-        p.α * pairing (gu t z) (gradOf (fun z' => φ (t, z')) z))) =
-          ∫ z in p.Ω, u₀ z * φ (0, z)) ∧
-      ((∫ t in Set.Ioo 0 T, ∫ z in p.Ω, (-(v t z * fderiv ℝ φ (t, z) (1, 0)) -
-        (p.inflow (u t) z - p.η * (1 - u t z) * v t z) * φ (t, z) +
-        p.β * pairing (gv t z) (gradOf (fun z' => φ (t, z')) z))) =
-          ∫ z in p.Ω, v₀ z * φ (0, z))
+    ∀ (ζ : ℝ → ℝ) (ψ : Point d → ℝ) (gψ : Point d → Point d),
+      ContDiff ℝ 1 ζ → HasCompactSupport ζ → tsupport ζ ⊆ Set.Iio T →
+      HasWeakGradientOn p.Ω ψ gψ →
+      IntegrableOn (fun z => ψ z ^ 2 + pairing (gψ z) (gψ z)) p.Ω →
+      IntegrableOn (fun q : ℝ × Point d => -(u q.1 q.2 * deriv ζ q.1 * ψ q.2) -
+        (u q.1 q.2 * p.growth (u q.1 q.2) - p.γ * u q.1 q.2 * v q.1 q.2) * (ζ q.1 * ψ q.2) +
+        p.α * ζ q.1 * pairing (gu q.1 q.2) (gψ q.2)) (Set.Ioo 0 T ×ˢ p.Ω) ∧
+      IntegrableOn (fun q : ℝ × Point d => -(v q.1 q.2 * deriv ζ q.1 * ψ q.2) -
+        (p.inflow (u q.1) q.2 - p.η * (1 - u q.1 q.2) * v q.1 q.2) * (ζ q.1 * ψ q.2) +
+        p.β * ζ q.1 * pairing (gv q.1 q.2) (gψ q.2)) (Set.Ioo 0 T ×ˢ p.Ω) ∧
+      ((∫ t in Set.Ioo 0 T, ∫ z in p.Ω, (-(u t z * deriv ζ t * ψ z) -
+        (u t z * p.growth (u t z) - p.γ * u t z * v t z) * (ζ t * ψ z) +
+        p.α * ζ t * pairing (gu t z) (gψ z))) = ζ 0 * ∫ z in p.Ω, u₀ z * ψ z) ∧
+      ((∫ t in Set.Ioo 0 T, ∫ z in p.Ω, (-(v t z * deriv ζ t * ψ z) -
+        (p.inflow (u t) z - p.η * (1 - u t z) * v t z) * (ζ t * ψ z) +
+        p.β * ζ t * pairing (gv t z) (gψ z))) = ζ 0 * ∫ z in p.Ω, v₀ z * ψ z)
 
 end Params
 
