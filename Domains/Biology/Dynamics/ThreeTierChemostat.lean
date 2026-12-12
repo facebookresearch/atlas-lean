@@ -37,13 +37,15 @@ by it; a hydrogenotroph `x₂` consumes hydrogen. After rescaling all yields to 
 
 with dilution rate `D > 0` and maintenance rates `aᵢ ≥ 0`. The growth functions are only assumed
 to keep the signs of their derivatives (hypotheses H1–H6 of the source, bundled in `Kinetics`, from
-which its H7 follows; Monod kinetics satisfy them).
+which its H7 follows; Monod kinetics satisfy them). The source defines the model on the closed
+orthant; `vectorField` evaluates the growth functions at the nonnegative parts of the substrate
+concentrations, which changes nothing there and fixes the model outside it.
 
 ## Main definitions
 
-* `Kinetics`: growth functions `μ₀, μ₁, μ₂` satisfying H1–H6, with `C¹` smoothness near the
-  closed orthant (H7 is `Kinetics.monotoneOn_sup₀` and `Kinetics.antitoneOn_sup₁`). `M₀`, `M₁`,
-  `M₂` are the inverses of Lemma 1 (`μ₀_M₀`, `M₀_μ₀`, ...).
+* `Kinetics`: growth functions `μ₀, μ₁, μ₂` satisfying H1–H6, continuous on the closed orthant
+  and `C¹` on the open one (H7 is `Kinetics.monotoneOn_sup₀` and `Kinetics.antitoneOn_sup₁`).
+  `M₀`, `M₁`, `M₂` are the inverses of Lemma 1 (`μ₀_M₀`, `M₀_μ₀`, ...).
 * `vectorField`, `IsSteadyState` (all components nonnegative, the source's "meaningful" steady
   states), `washout` (`SS₁`), `IsSS2` and `IsSS3` (the coexistence types), with the explicit
   points `ss2Point` and `ss3Point` of equations (42)–(44).
@@ -89,14 +91,16 @@ their H7 follows).
 `μ₁(s₁, s₂)` that of the second organism on `s₁` inhibited by hydrogen `s₂`, and `μ₂(s₂)` that of
 the hydrogenotroph. The fields are:
 
-* smoothness: each function is `C¹` on an open set containing the closed orthant where it is used
-  (the source takes partial derivatives; Monod growth is smooth near the orthant);
+* regularity: each function is continuous on the closed orthant and `C¹` on the open orthant (the
+  source takes the partial derivatives of H4–H6 on the open orthant and linearises the system at
+  steady states; continuity up to the boundary is what makes the system well defined there). Nothing
+  is assumed beyond the closed orthant, and no differentiability at the boundary;
 * H1–H3: positivity for positive arguments and vanishing when a substrate is absent
   (`μ₀(0, s₂) = μ₀(s₀, 0) = 0`, `μ₁(0, s₂) = 0`, `μ₂(0) = 0`);
 * H4–H6: the signs of the partial derivatives for positive arguments: `μ₀` increases in `s₀` and
   `s₂`, `μ₁` increases in `s₁` and decreases in `s₂`, `μ₂` increases;
 * H7 (`s₂ ↦ μ₀(+∞, s₂)` monotonically increasing and `s₂ ↦ μ₁(+∞, s₂)` monotonically
-  decreasing) is not a field: it follows from H1, H2, H4, H5 and smoothness
+  decreasing) is not a field: it follows from H1, H2, H4, H5 and continuity
   (`Kinetics.monotoneOn_sup₀`, `Kinetics.antitoneOn_sup₁`). The source also takes unique solutions
   `s₂⁰, s₂¹` of `μ₀(+∞, s₂⁰) = D + a₀` and `μ₁(+∞, s₂¹) = D + a₁`; that would need strictness and
   continuity of these functions, which do not follow, and no statement here uses it. -/
@@ -107,11 +111,18 @@ structure Kinetics where
   μ₁ : ℝ → ℝ → ℝ
   /-- Growth rate `μ₂(s₂)` of the hydrogenotroph. -/
   μ₂ : ℝ → ℝ
-  contDiff₀ : ∃ U : Set (ℝ × ℝ), IsOpen U ∧ Ici (0 : ℝ) ×ˢ Ici (0 : ℝ) ⊆ U ∧
-    ContDiffOn ℝ 1 (Function.uncurry μ₀) U
-  contDiff₁ : ∃ U : Set (ℝ × ℝ), IsOpen U ∧ Ici (0 : ℝ) ×ˢ Ici (0 : ℝ) ⊆ U ∧
-    ContDiffOn ℝ 1 (Function.uncurry μ₁) U
-  contDiff₂ : ∃ U : Set ℝ, IsOpen U ∧ Ici (0 : ℝ) ⊆ U ∧ ContDiffOn ℝ 1 μ₂ U
+  /-- `μ₀` is continuous on the closed orthant. -/
+  continuousOn₀ : ContinuousOn (Function.uncurry μ₀) (Ici (0 : ℝ) ×ˢ Ici (0 : ℝ))
+  /-- `μ₁` is continuous on the closed orthant. -/
+  continuousOn₁ : ContinuousOn (Function.uncurry μ₁) (Ici (0 : ℝ) ×ˢ Ici (0 : ℝ))
+  /-- `μ₂` is continuous on `[0, ∞)`. -/
+  continuousOn₂ : ContinuousOn μ₂ (Ici (0 : ℝ))
+  /-- `μ₀` is `C¹` on the open orthant. -/
+  contDiffOn₀ : ContDiffOn ℝ 1 (Function.uncurry μ₀) (Ioi (0 : ℝ) ×ˢ Ioi (0 : ℝ))
+  /-- `μ₁` is `C¹` on the open orthant. -/
+  contDiffOn₁ : ContDiffOn ℝ 1 (Function.uncurry μ₁) (Ioi (0 : ℝ) ×ˢ Ioi (0 : ℝ))
+  /-- `μ₂` is `C¹` on `(0, ∞)`. -/
+  contDiffOn₂ : ContDiffOn ℝ 1 μ₂ (Ioi (0 : ℝ))
   /-- H1: `μ₀ > 0` for positive arguments. -/
   pos₀ : ∀ s₀ s₂ : ℝ, 0 < s₀ → 0 < s₂ → 0 < μ₀ s₀ s₂
   /-- H1: `μ₀(0, s₂) = 0`. -/
@@ -140,21 +151,6 @@ structure Kinetics where
 namespace Kinetics
 
 variable (k : Kinetics)
-
-/-- `μ₀` is continuous on the closed orthant. -/
-theorem continuousOn₀ : ContinuousOn (Function.uncurry k.μ₀) (Ici (0 : ℝ) ×ˢ Ici (0 : ℝ)) := by
-  obtain ⟨U, -, hU, h⟩ := k.contDiff₀
-  exact h.continuousOn.mono hU
-
-/-- `μ₁` is continuous on the closed orthant. -/
-theorem continuousOn₁ : ContinuousOn (Function.uncurry k.μ₁) (Ici (0 : ℝ) ×ˢ Ici (0 : ℝ)) := by
-  obtain ⟨U, -, hU, h⟩ := k.contDiff₁
-  exact h.continuousOn.mono hU
-
-/-- `μ₂` is continuous on `[0, ∞)`. -/
-theorem continuousOn₂ : ContinuousOn k.μ₂ (Ici (0 : ℝ)) := by
-  obtain ⟨U, -, hU, h⟩ := k.contDiff₂
-  exact h.continuousOn.mono hU
 
 /-- **H7 for `μ₀`:** `s₂ ↦ μ₀(+∞, s₂)` is monotonically increasing on `[0, ∞)`. It follows from
 H1 and H4 (for each `s₀ > 0` the slice `s₂ ↦ μ₀(s₀, s₂)` is increasing) and continuity. -/
@@ -207,15 +203,19 @@ end Kinetics
 /-- **The chemostat food-web vector field** (equations (14)–(19) of the source). The state
 `x : Fin 6 → ℝ` lists `x₀, x₁, x₂, s₀, s₁, s₂` in this order (`x 0 = x₀`, …, `x 5 = s₂`); the
 parameters are `ω`, the dilution rate `D`, the maintenance rates `a₀, a₁, a₂` and the inflow
-concentration `s₀in = s₀ⁱⁿ` of the first substrate. -/
+concentration `s₀in = s₀ⁱⁿ` of the first substrate. The growth functions, which the source only
+defines for nonnegative concentrations, are evaluated at the nonnegative parts `max s 0` of the
+substrate concentrations: this changes nothing on the closed orthant, and outside it the system
+is then determined by the source's assumptions alone. -/
 noncomputable def vectorField (k : Kinetics) (ω D a₀ a₁ a₂ s₀in : ℝ) (x : Fin 6 → ℝ) :
     Fin 6 → ℝ :=
-  ![(k.μ₀ (x 3) (x 5) - D - a₀) * x 0,
-    (k.μ₁ (x 4) (x 5) - D - a₁) * x 1,
-    (k.μ₂ (x 5) - D - a₂) * x 2,
-    D * (s₀in - x 3) - k.μ₀ (x 3) (x 5) * x 0,
-    -D * x 4 + k.μ₀ (x 3) (x 5) * x 0 - k.μ₁ (x 4) (x 5) * x 1,
-    -D * x 5 + k.μ₁ (x 4) (x 5) * x 1 - ω * k.μ₀ (x 3) (x 5) * x 0 - k.μ₂ (x 5) * x 2]
+  ![(k.μ₀ (max (x 3) 0) (max (x 5) 0) - D - a₀) * x 0,
+    (k.μ₁ (max (x 4) 0) (max (x 5) 0) - D - a₁) * x 1,
+    (k.μ₂ (max (x 5) 0) - D - a₂) * x 2,
+    D * (s₀in - x 3) - k.μ₀ (max (x 3) 0) (max (x 5) 0) * x 0,
+    -D * x 4 + k.μ₀ (max (x 3) 0) (max (x 5) 0) * x 0 - k.μ₁ (max (x 4) 0) (max (x 5) 0) * x 1,
+    -D * x 5 + k.μ₁ (max (x 4) 0) (max (x 5) 0) * x 1 -
+      ω * k.μ₀ (max (x 3) 0) (max (x 5) 0) * x 0 - k.μ₂ (max (x 5) 0) * x 2]
 
 /-- **Steady states**, equations (35)–(40): a zero of the vector field. As in the source, a
 steady state is *meaningful*, and counted, only when all six components are nonnegative. -/
@@ -501,15 +501,17 @@ noncomputable def F₄ (k : Kinetics) (ω D s₀in : ℝ) : ℝ :=
 
 /-! ### The explicit steady states solve the steady-state equations -/
 
-/-- **The steady-state equations**, (35)–(40): the vector field vanishes at `x` iff its six
-components do. -/
-theorem vectorField_eq_zero_iff {k : Kinetics} {ω D a₀ a₁ a₂ s₀in : ℝ} {x : Fin 6 → ℝ} :
+/-- **The steady-state equations**, (35)–(40): at a point with nonnegative substrate
+concentrations, the vector field vanishes at `x` iff its six components do. -/
+theorem vectorField_eq_zero_iff {k : Kinetics} {ω D a₀ a₁ a₂ s₀in : ℝ} {x : Fin 6 → ℝ}
+    (h₃ : 0 ≤ x 3) (h₄ : 0 ≤ x 4) (h₅ : 0 ≤ x 5) :
     vectorField k ω D a₀ a₁ a₂ s₀in x = 0 ↔
       (k.μ₀ (x 3) (x 5) - D - a₀) * x 0 = 0 ∧ (k.μ₁ (x 4) (x 5) - D - a₁) * x 1 = 0 ∧
       (k.μ₂ (x 5) - D - a₂) * x 2 = 0 ∧ D * (s₀in - x 3) - k.μ₀ (x 3) (x 5) * x 0 = 0 ∧
       -D * x 4 + k.μ₀ (x 3) (x 5) * x 0 - k.μ₁ (x 4) (x 5) * x 1 = 0 ∧
       -D * x 5 + k.μ₁ (x 4) (x 5) * x 1 - ω * k.μ₀ (x 3) (x 5) * x 0 - k.μ₂ (x 5) * x 2 = 0 := by
-  simp [vectorField, funext_iff, Fin.forall_fin_succ]
+  simp [vectorField, funext_iff, Fin.forall_fin_succ, max_eq_left h₃, max_eq_left h₄,
+    max_eq_left h₅]
 
 /-- **`ss2Point` satisfies equations (35)–(40).** If `D + a₀, D + a₁ > 0`, `ω ≠ 1`, `s₂` lies in
 the window and `ψ(s₂, D) = s₀ⁱⁿ`, then the point `ss2Point` of equation (42) is a zero of the
@@ -522,6 +524,8 @@ theorem vectorField_ss2Point (k : Kinetics) {ω D a₀ a₁ a₂ s₀in s₂ : �
   obtain ⟨hs, h₀, h₁⟩ := hs₂
   have e₀ := (μ₀_M₀ k hs hD₀.le h₀).2
   have e₁ := (μ₁_M₁ k hs hD₁.le h₁).2
+  have n₀ := (μ₀_M₀ k hs hD₀.le h₀).1
+  have n₁ := (μ₁_M₁ k hs hD₁.le h₁).1
   have hω' : (1 - ω) ≠ 0 := sub_ne_zero.mpr (Ne.symm hω)
   have hbal : (1 - ω) * (s₀in - M₀ k (D + a₀) s₂) = M₁ k (D + a₁) s₂ + s₂ := by
     unfold psi at hψ
@@ -530,7 +534,7 @@ theorem vectorField_ss2Point (k : Kinetics) {ω D a₀ a₁ a₂ s₀in s₂ : �
     ring
   have hD₀' : D + a₀ ≠ 0 := hD₀.ne'
   have hD₁' : D + a₁ ≠ 0 := hD₁.ne'
-  rw [vectorField_eq_zero_iff]
+  rw [vectorField_eq_zero_iff (by simpa using n₀) (by simpa using n₁) (by simpa using hs)]
   simp only [ss2Point_zero, ss2Point_one, ss2Point_two, ss2Point_three, ss2Point_four,
     ss2Point_five, e₀, e₁]
   refine ⟨by ring, by ring, by ring, ?_, ?_, ?_⟩
@@ -553,10 +557,12 @@ theorem vectorField_ss3Point (k : Kinetics) {ω D a₀ a₁ a₂ s₀in : ℝ} (
   have e₂ := (μ₂_M₂ k hD₂.le h₂).2
   have e₀ := (μ₀_M₀ k hs hD₀.le h₀).2
   have e₁ := (μ₁_M₁ k hs hD₁.le h₁).2
+  have n₀ := (μ₀_M₀ k hs hD₀.le h₀).1
+  have n₁ := (μ₁_M₁ k hs hD₁.le h₁).1
   have hD₀' : D + a₀ ≠ 0 := hD₀.ne'
   have hD₁' : D + a₁ ≠ 0 := hD₁.ne'
   have hD₂' : D + a₂ ≠ 0 := hD₂.ne'
-  rw [vectorField_eq_zero_iff]
+  rw [vectorField_eq_zero_iff (by simpa using n₀) (by simpa using n₁) (by simpa using hs)]
   simp only [ss3Point_zero, ss3Point_one, ss3Point_two, ss3Point_three, ss3Point_four,
     ss3Point_five, e₀, e₁, e₂]
   refine ⟨by ring, by ring, by ring, ?_, ?_, ?_⟩
@@ -680,23 +686,36 @@ noncomputable def monodKinetics (m₀ K₀ L₀ m₁ K₁ Kᵢ m₂ K₂ : ℝ) 
   μ₀ s₀ s₂ := mmRate m₀ K₀ s₀ * mmRate 1 L₀ s₂
   μ₁ s₁ s₂ := mmRate m₁ K₁ s₁ * inhibition Kᵢ s₂
   μ₂ s₂ := mmRate m₂ K₂ s₂
-  contDiff₀ := by
-    refine ⟨Ioi (-K₀) ×ˢ Ioi (-L₀), isOpen_Ioi.prod isOpen_Ioi, ?_, ?_⟩
-    · exact prod_mono (Ici_subset_Ioi.mpr (by linarith)) (Ici_subset_Ioi.mpr (by linarith))
-    · have h₁ : ContDiffOn ℝ 1 (fun p : ℝ × ℝ ↦ mmRate m₀ K₀ p.1) (Ioi (-K₀) ×ˢ Ioi (-L₀)) :=
-        (contDiffOn_mmRate m₀ K₀).comp contDiffOn_fst fun p hp ↦ hp.1
-      have h₂ : ContDiffOn ℝ 1 (fun p : ℝ × ℝ ↦ mmRate 1 L₀ p.2) (Ioi (-K₀) ×ˢ Ioi (-L₀)) :=
-        (contDiffOn_mmRate 1 L₀).comp contDiffOn_snd fun p hp ↦ hp.2
-      exact h₁.mul h₂
-  contDiff₁ := by
-    refine ⟨Ioi (-K₁) ×ˢ Ioi (-Kᵢ), isOpen_Ioi.prod isOpen_Ioi, ?_, ?_⟩
-    · exact prod_mono (Ici_subset_Ioi.mpr (by linarith)) (Ici_subset_Ioi.mpr (by linarith))
-    · have h₁ : ContDiffOn ℝ 1 (fun p : ℝ × ℝ ↦ mmRate m₁ K₁ p.1) (Ioi (-K₁) ×ˢ Ioi (-Kᵢ)) :=
-        (contDiffOn_mmRate m₁ K₁).comp contDiffOn_fst fun p hp ↦ hp.1
-      have h₂ : ContDiffOn ℝ 1 (fun p : ℝ × ℝ ↦ inhibition Kᵢ p.2) (Ioi (-K₁) ×ˢ Ioi (-Kᵢ)) :=
-        (contDiffOn_inhibition hKᵢ).comp contDiffOn_snd fun p hp ↦ hp.2
-      exact h₁.mul h₂
-  contDiff₂ := ⟨Ioi (-K₂), isOpen_Ioi, Ici_subset_Ioi.mpr (by linarith), contDiffOn_mmRate m₂ K₂⟩
+  continuousOn₀ := by
+    have h₁ : ContDiffOn ℝ 1 (fun p : ℝ × ℝ ↦ mmRate m₀ K₀ p.1) (Ioi (-K₀) ×ˢ Ioi (-L₀)) :=
+      (contDiffOn_mmRate m₀ K₀).comp contDiffOn_fst fun p hp ↦ hp.1
+    have h₂ : ContDiffOn ℝ 1 (fun p : ℝ × ℝ ↦ mmRate 1 L₀ p.2) (Ioi (-K₀) ×ˢ Ioi (-L₀)) :=
+      (contDiffOn_mmRate 1 L₀).comp contDiffOn_snd fun p hp ↦ hp.2
+    exact (h₁.mul h₂).continuousOn.mono
+      (prod_mono (Ici_subset_Ioi.mpr (by linarith)) (Ici_subset_Ioi.mpr (by linarith)))
+  continuousOn₁ := by
+    have h₁ : ContDiffOn ℝ 1 (fun p : ℝ × ℝ ↦ mmRate m₁ K₁ p.1) (Ioi (-K₁) ×ˢ Ioi (-Kᵢ)) :=
+      (contDiffOn_mmRate m₁ K₁).comp contDiffOn_fst fun p hp ↦ hp.1
+    have h₂ : ContDiffOn ℝ 1 (fun p : ℝ × ℝ ↦ inhibition Kᵢ p.2) (Ioi (-K₁) ×ˢ Ioi (-Kᵢ)) :=
+      (contDiffOn_inhibition hKᵢ).comp contDiffOn_snd fun p hp ↦ hp.2
+    exact (h₁.mul h₂).continuousOn.mono
+      (prod_mono (Ici_subset_Ioi.mpr (by linarith)) (Ici_subset_Ioi.mpr (by linarith)))
+  continuousOn₂ := (contDiffOn_mmRate m₂ K₂).continuousOn.mono (Ici_subset_Ioi.mpr (by linarith))
+  contDiffOn₀ := by
+    have h₁ : ContDiffOn ℝ 1 (fun p : ℝ × ℝ ↦ mmRate m₀ K₀ p.1) (Ioi (-K₀) ×ˢ Ioi (-L₀)) :=
+      (contDiffOn_mmRate m₀ K₀).comp contDiffOn_fst fun p hp ↦ hp.1
+    have h₂ : ContDiffOn ℝ 1 (fun p : ℝ × ℝ ↦ mmRate 1 L₀ p.2) (Ioi (-K₀) ×ˢ Ioi (-L₀)) :=
+      (contDiffOn_mmRate 1 L₀).comp contDiffOn_snd fun p hp ↦ hp.2
+    exact (h₁.mul h₂).mono
+      (prod_mono (Ioi_subset_Ioi (by linarith)) (Ioi_subset_Ioi (by linarith)))
+  contDiffOn₁ := by
+    have h₁ : ContDiffOn ℝ 1 (fun p : ℝ × ℝ ↦ mmRate m₁ K₁ p.1) (Ioi (-K₁) ×ˢ Ioi (-Kᵢ)) :=
+      (contDiffOn_mmRate m₁ K₁).comp contDiffOn_fst fun p hp ↦ hp.1
+    have h₂ : ContDiffOn ℝ 1 (fun p : ℝ × ℝ ↦ inhibition Kᵢ p.2) (Ioi (-K₁) ×ˢ Ioi (-Kᵢ)) :=
+      (contDiffOn_inhibition hKᵢ).comp contDiffOn_snd fun p hp ↦ hp.2
+    exact (h₁.mul h₂).mono
+      (prod_mono (Ioi_subset_Ioi (by linarith)) (Ioi_subset_Ioi (by linarith)))
+  contDiffOn₂ := (contDiffOn_mmRate m₂ K₂).mono (Ioi_subset_Ioi (by linarith))
   pos₀ _ _ h₀ h₂ := mul_pos (mmRate_pos hm₀ hK₀ h₀) (mmRate_pos one_pos hL₀ h₂)
   zero₀_left _ _ := by simp [mmRate]
   zero₀_right _ _ := by simp [mmRate]

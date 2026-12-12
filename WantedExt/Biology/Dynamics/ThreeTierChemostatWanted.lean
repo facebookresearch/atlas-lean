@@ -35,15 +35,17 @@ namespace WantedExt.Biology.Dynamics.ThreeTierChemostatWanted
 open Domains.Biology.Dynamics.ThreeTierChemostat
 
 /-- **Solutions are nonnegative and bounded** (Proposition 1; the source calls the proof standard
-and omits it). For parameters `ω > 0`, `D > 0`, `aᵢ ≥ 0`, `s₀ⁱⁿ > 0`, every solution of the
-chemostat food-web system on `[0, ∞)` that starts with all six components nonnegative has all
-components nonnegative at every time `t ≥ 0` and is bounded on `[0, ∞)`. Solutions are integral
-curves of `vectorField` with derivatives within `[0, ∞)`. -/
+and omits it). For parameters `ω > 0`, `D > 0`, `aᵢ ≥ 0`, `s₀ⁱⁿ > 0` and an initial state `x₀` with
+all six components nonnegative, there is a bound `C`, depending only on the model and on `x₀`, such
+that every solution of the chemostat food-web system on an interval `[0, T)` that starts at `x₀`
+has all six components nonnegative and at most `C` in absolute value, whatever `T` is; in
+particular no solution blows up in finite time. Solutions are integral curves of `vectorField`
+with derivatives within `[0, T)`. -/
 theorem_wanted solution_nonneg_bounded (k : Kinetics) {ω D a₀ a₁ a₂ s₀in : ℝ}
-    (hp : Operating ω D a₀ a₁ a₂ s₀in) {x : ℝ → Fin 6 → ℝ}
-    (hx : IsIntegralCurveOn x (fun _ ↦ vectorField k ω D a₀ a₁ a₂ s₀in) (Ici 0))
-    (h0 : ∀ i, 0 ≤ x 0 i) :
-    (∀ t, 0 ≤ t → ∀ i, 0 ≤ x t i) ∧ ∃ C : ℝ, ∀ t, 0 ≤ t → ∀ i, |x t i| ≤ C
+    (hp : Operating ω D a₀ a₁ a₂ s₀in) {x₀ : Fin 6 → ℝ} (h0 : ∀ i, 0 ≤ x₀ i) :
+    ∃ C : ℝ, ∀ (T : ℝ) (x : ℝ → Fin 6 → ℝ),
+      IsIntegralCurveOn x (fun _ ↦ vectorField k ω D a₀ a₁ a₂ s₀in) (Ico 0 T) → x 0 = x₀ →
+        ∀ t ∈ Ico 0 T, (∀ i, 0 ≤ x t i) ∧ ∀ i, |x t i| ≤ C
 
 /-- **Lemma 2: a steady state with `x₀ = 0` or `x₁ = 0` is washout.** The only (nonnegative)
 steady state of the system with `x₀ = 0` or `x₁ = 0` is the washout state `SS₁` (`washout`), for
@@ -239,5 +241,82 @@ theorem_wanted exists_isLinearlyStable_isSS3_and_washout (k : Kinetics) {ω D s�
     (∃ x : Fin 6 → ℝ, IsSS3 k ω D 0 0 0 s₀in x ∧
         IsLinearlyStable (vectorField k ω D 0 0 0 s₀in) x) ∧
       IsLinearlyStable (vectorField k ω D 0 0 0 s₀in) (washout s₀in)
+
+/-- **`F₁(D) ≤ F₂(D)`** (the source, after equation (34)). For `ω < 1`, `D > 0`, `a₀, a₁, a₂ ≥ 0`
+and `D ∈ I₂`, the break-even value `F₂(D) = ψ(M₂(D + a₂), D)` is at least the infimum `F₁(D)` of
+`ψ(·, D)` on the window. -/
+theorem_wanted F₁_le_F₂ (k : Kinetics) {ω D a₀ a₁ a₂ : ℝ} (hω : ω < 1) (hD₀ : 0 < D)
+    (ha₀ : 0 ≤ a₀) (ha₁ : 0 ≤ a₁) (ha₂ : 0 ≤ a₂) (hD : D ∈ I₂ k a₀ a₁ a₂) :
+    F₁ k ω a₀ a₁ D ≤ F₂ k ω a₀ a₁ a₂ D
+
+/-- **When `F₁(D) = F₂(D)`** (the source, after equation (34)). Under the same hypotheses, if
+`s̄₂` is the minimiser of `ψ(·, D)` (hypothesis H8), then `F₁(D) = F₂(D)` if and only if
+`F₃(D) = 0`, that is, if and only if `M₂(D + a₂) = s̄₂`. -/
+theorem_wanted F₁_eq_F₂_iff (k : Kinetics) {ω D a₀ a₁ a₂ sbar : ℝ} (hω : ω < 1) (hD₀ : 0 < D)
+    (ha₀ : 0 ≤ a₀) (ha₁ : 0 ≤ a₁) (ha₂ : 0 ≤ a₂) (hD : D ∈ I₂ k a₀ a₁ a₂)
+    (hmin : IsMinimiser k ω a₀ a₁ D sbar) :
+    F₁ k ω a₀ a₁ D = F₂ k ω a₀ a₁ a₂ D ↔ F₃ k ω a₀ a₁ a₂ D = 0
+
+/-- **If `SS₃` exists, so do two `SS₂` steady states** (Remark 1). If `ω < 1`, `s̄₂` is the
+minimiser of `ψ(·, D)` (hypothesis H8) and an `SS₃` steady state exists, then there are two
+distinct `SS₂` steady states, `SS₂♭` and `SS₂♯`, with `s₂♭ < s̄₂ < s₂♯`. Parameters are those of
+`Operating`: `ω > 0`, `D > 0`, `aᵢ ≥ 0`, `s₀ⁱⁿ > 0`. -/
+theorem_wanted exists_two_isSS2_of_exists_isSS3 (k : Kinetics) {ω D a₀ a₁ a₂ s₀in sbar : ℝ}
+    (hp : Operating ω D a₀ a₁ a₂ s₀in) (hω : ω < 1) (hmin : IsMinimiser k ω a₀ a₁ D sbar)
+    (hSS3 : ∃ y, IsSS3 k ω D a₀ a₁ a₂ s₀in y) :
+    ∃ sFlat sSharp : ℝ, sFlat < sbar ∧ sbar < sSharp ∧
+      IsSS2 k ω D a₀ a₁ a₂ s₀in (ss2Point k D a₀ a₁ s₀in sFlat) ∧
+      IsSS2 k ω D a₀ a₁ a₂ s₀in (ss2Point k D a₀ a₁ s₀in sSharp)
+
+/-- **`SS₃` coalesces with `SS₂♭` or `SS₂♯` at `s₀ⁱⁿ = F₂(D)`** (Remark 1). If `ω < 1`,
+`D ∈ I₂`, `s̄₂` is the minimiser of `ψ(·, D)` (hypothesis H8) and `s₀ⁱⁿ = F₂(D)`, then the point
+`ss3Point` is the `SS₂` point `ss2Point` at `s₂ = M₂(D + a₂)` (its `x₂` vanishes), and `M₂(D + a₂)`
+lies left of `s̄₂` (the `SS₂♭` branch) if `F₃(D) < 0` and right of it (the `SS₂♯` branch) if
+`F₃(D) > 0`. Parameters are those of `Operating`: `ω > 0`, `D > 0`, `aᵢ ≥ 0`, `s₀ⁱⁿ > 0`. -/
+theorem_wanted ss3Point_eq_ss2Point_of_eq_F₂ (k : Kinetics) {ω D a₀ a₁ a₂ s₀in sbar : ℝ}
+    (hp : Operating ω D a₀ a₁ a₂ s₀in) (hω : ω < 1) (hD : D ∈ I₂ k a₀ a₁ a₂)
+    (hmin : IsMinimiser k ω a₀ a₁ D sbar) (hF : s₀in = F₂ k ω a₀ a₁ a₂ D) :
+    ss3Point k ω D a₀ a₁ a₂ s₀in = ss2Point k D a₀ a₁ s₀in (M₂ k (D + a₂)) ∧
+      (F₃ k ω a₀ a₁ a₂ D < 0 → M₂ k (D + a₂) < sbar) ∧
+      (0 < F₃ k ω a₀ a₁ a₂ D → sbar < M₂ k (D + a₂))
+
+/-- **Bistability between washout and `SS₂♯` for any `D`.** For `a₀ = a₁ = a₂ = 0`, `ω < 1`, a
+minimiser `s̄₂` of `ψ(·, D)` (hypothesis H8), `s₀ⁱⁿ > F₁(D)`, and if `μ₂(s₂) < D` at the
+`SS₂♯` solution of `ψ(s₂, D) = s₀ⁱⁿ`, there is an `SS₂` steady state that is locally stable, and the
+washout steady state is locally stable too (Lemma 2, Remark 1 and Proposition 2). Unlike the
+statement for `D ∈ I₂`, this needs no `F₂`, `F₃`. Parameters are those of `Operating` with
+`a₀ = a₁ = a₂ = 0`: `ω > 0`, `D > 0`, `s₀ⁱⁿ > 0`. -/
+theorem_wanted exists_isLinearlyStable_isSS2_and_washout_of_μ₂_lt (k : Kinetics)
+    {ω D s₀in sbar : ℝ} (hp : Operating ω D 0 0 0 s₀in) (hω : ω < 1)
+    (hmin : IsMinimiser k ω 0 0 D sbar) (hF₁ : F₁ k ω 0 0 D < s₀in)
+    (hμ : ∀ s ∈ window k 0 0 D, sbar < s → psi k ω 0 0 D s = s₀in → k.μ₂ s < D) :
+    (∃ x : Fin 6 → ℝ, IsSS2 k ω D 0 0 0 s₀in x ∧
+        IsLinearlyStable (vectorField k ω D 0 0 0 s₀in) x) ∧
+      IsLinearlyStable (vectorField k ω D 0 0 0 s₀in) (washout s₀in)
+
+/-- **`ψ` is strictly convex for Monod kinetics** (the page's remark that `ψ` is convex for Monod
+kinetics, the justification of hypothesis H8). For `Monod.monodKinetics` with positive constants,
+`ω < 1`, `D > 0`, `a₀, a₁ ≥ 0` and `D ∈ I₁`, `ψ(·, D)` is strictly convex on the window. -/
+theorem_wanted monod_psi_strictConvexOn {m₀ K₀ L₀ m₁ K₁ Kᵢ m₂ K₂ : ℝ} (hm₀ : 0 < m₀)
+    (hK₀ : 0 < K₀) (hL₀ : 0 < L₀) (hm₁ : 0 < m₁) (hK₁ : 0 < K₁) (hKᵢ : 0 < Kᵢ) (hm₂ : 0 < m₂)
+    (hK₂ : 0 < K₂) {ω D a₀ a₁ : ℝ} (hω : ω < 1) (hD₀ : 0 < D) (ha₀ : 0 ≤ a₀) (ha₁ : 0 ≤ a₁)
+    (hD : D ∈ I₁ (Monod.monodKinetics m₀ K₀ L₀ m₁ K₁ Kᵢ m₂ K₂ hm₀ hK₀ hL₀ hm₁ hK₁ hKᵢ hm₂ hK₂)
+      a₀ a₁) :
+    StrictConvexOn ℝ
+      (window (Monod.monodKinetics m₀ K₀ L₀ m₁ K₁ Kᵢ m₂ K₂ hm₀ hK₀ hL₀ hm₁ hK₁ hKᵢ hm₂ hK₂)
+        a₀ a₁ D)
+      (psi (Monod.monodKinetics m₀ K₀ L₀ m₁ K₁ Kᵢ m₂ K₂ hm₀ hK₀ hL₀ hm₁ hK₁ hKᵢ hm₂ hK₂)
+        ω a₀ a₁ D)
+
+/-- **Monod kinetics satisfy hypothesis H8.** Under the hypotheses of `monod_psi_strictConvexOn`,
+`ψ(·, D)` has a minimiser `s̄₂` on the window in the sense of `IsMinimiser`. -/
+theorem_wanted monod_exists_isMinimiser {m₀ K₀ L₀ m₁ K₁ Kᵢ m₂ K₂ : ℝ} (hm₀ : 0 < m₀)
+    (hK₀ : 0 < K₀) (hL₀ : 0 < L₀) (hm₁ : 0 < m₁) (hK₁ : 0 < K₁) (hKᵢ : 0 < Kᵢ) (hm₂ : 0 < m₂)
+    (hK₂ : 0 < K₂) {ω D a₀ a₁ : ℝ} (hω : ω < 1) (hD₀ : 0 < D) (ha₀ : 0 ≤ a₀) (ha₁ : 0 ≤ a₁)
+    (hD : D ∈ I₁ (Monod.monodKinetics m₀ K₀ L₀ m₁ K₁ Kᵢ m₂ K₂ hm₀ hK₀ hL₀ hm₁ hK₁ hKᵢ hm₂ hK₂)
+      a₀ a₁) :
+    ∃ sbar : ℝ,
+      IsMinimiser (Monod.monodKinetics m₀ K₀ L₀ m₁ K₁ Kᵢ m₂ K₂ hm₀ hK₀ hL₀ hm₁ hK₁ hKᵢ hm₂ hK₂)
+        ω a₀ a₁ D sbar
 
 end WantedExt.Biology.Dynamics.ThreeTierChemostatWanted
