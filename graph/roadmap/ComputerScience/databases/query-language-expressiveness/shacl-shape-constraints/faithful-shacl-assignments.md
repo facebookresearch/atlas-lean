@@ -11,6 +11,7 @@ Faithfulness itself does not require totality.
 
 ## Depends on
 
+- [Three-valued evaluation of SHACL constraints under an assignment](three-valued-constraint-evaluation.md)
 - [RDF properties and the target and constraint vocabulary](scl-feature-fragments.md)
 
 ## Proof depends on
@@ -19,8 +20,9 @@ None; these are definitions.
 
 ## Expansion
 
-The evaluation of a SHACL constraint relative to a possibly partial assignment is part of the definition. Its three-valued evaluation clauses in §3.2 are a separate prerequisite.
+The constraint-evaluation prerequisite uses the 2018 abstract grammar. Record separately the remaining concrete SHACL evaluation clauses, including filters, used in the 2022 setting.
 
 ## Sources
 
+- J. Corman, J. L. Reutter and O. Savković, [*Semantics and Validation of Recursive SHACL*](https://jreutter.ing.uc.cl/SHACL_18.pdf), *ISWC 2018*, pp. 318–336, §3.2, Definitions 1–2 and Table 1 (three-valued evaluation under an assignment), cited as [11] by Pareti, Konstantinidis and Mogavero.
 - P. Pareti, G. Konstantinidis and F. Mogavero, [*Satisfiability and containment of recursive SHACL*](https://doi.org/10.1016/j.websem.2022.100721), *Journal of Web Semantics* 74 (2022), 100721. [arXiv:2108.13063v2](https://arxiv.org/pdf/2108.13063v2), §3.1 (shapes and nodes), §3.2, Definitions 1–4 (assignments, totality, faithfulness and validity).

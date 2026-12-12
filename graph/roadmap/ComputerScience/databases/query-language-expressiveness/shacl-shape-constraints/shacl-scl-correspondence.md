@@ -1,23 +1,22 @@
-# Faithful SHACL assignments and models of the SCL translation
+# Satisfiability of non-recursive SHACL reduces to SCL satisfiability
 
-Let $G$ be a graph, $M$ a SHACL document in the paper's standardised syntax, and $\sigma$ a total shape assignment for $G,M$. In the induced structure $I$, the graph relations contain the facts $R(a,b)$ for triples $(a,R,b)$, and the shape relations contain $s(a)$ for positive assignments $s\in\sigma(a)$. For the document-to-sentence translation $\tau$, the assignment is faithful for $G,M$ if and only if $I\models\tau(M)$.
+Given a non-recursive SHACL document $M$, deciding whether some graph is valid with respect to $M$ reduces to sentence satisfiability in Shape Constraint Logic. Pareti, Konstantinidis and Mogavero translate the document to a sentence $\tau(M)$ and existentially quantify its unary shape predicates. Satisfiability of this existential closure is the same as satisfiability of the SCL sentence with the shape predicates left to be interpreted. The SHACL interpretation uses canonical models: RDF terms are the domain, constants denote themselves, and filters and datatype orders have their specified interpretations. The decision problem here is unrestricted satisfiability, not satisfiability on finite graphs.
 
-Conversely, given a structure $I$ in the SHACL interpretation and a well-formed SCL sentence $\varphi$, let $G$ consist of its graph facts as triples, and $\sigma$ assign each shape positively or negatively according to its unary predicate. Then $I\models\varphi$ if and only if $\sigma$ is faithful for $G$ and the document $\tau^{-}(\varphi)$ given by the inverse translation. The well-formedness restriction is the domain of that inverse translation.
+In the reverse translation, take only well-formed SCL sentences in the syntax covered by Appendix B. In particular, its property-pair order clauses translate $<$ and $\leq$ to `sh:lessThan` and `sh:lessThanOrEquals` (**O′**); they do not give reverse translations for the additional $>$ and $\geq$ comparisons of full **O**.
 
 ## Depends on
 
-- [Faithful assignments for SHACL shapes](faithful-shacl-assignments.md)
-- [Well-formed SCL sentences and their SHACL interpretation](non-recursive-scl-satisfiability.md)
+- [Non-recursion, document satisfiability and well-formed SCL sentences](non-recursive-scl-satisfiability.md)
 - [Shape Constraint Logic: paths, constraints and sentences](scl-feature-fragments.md)
 
 ## Proof depends on
 
-The component-by-component correspondence of the forward and inverse translations is a proof obligation.
+- [Faithful assignments for SHACL shapes](faithful-shacl-assignments.md)
 
 ## Expansion
 
-Record the translation of standardised documents in Appendix A and the inverse translation of well-formed sentences in Appendix B, including the target axioms in Table 3. The source indicates structural induction on the syntax; it does not supply a separate proof for each component in the theorem statement.
+Record the document translation and the satisfiability step that existentially quantifies the shape predicates (§§4.2–5.1). For the inverse syntax, use only the component clauses given in Appendix B.
 
 ## Sources
 
-- P. Pareti, G. Konstantinidis and F. Mogavero, [*Satisfiability and containment of recursive SHACL*](https://doi.org/10.1016/j.websem.2022.100721), *Journal of Web Semantics* 74 (2022), 100721. [arXiv:2108.13063v2](https://arxiv.org/pdf/2108.13063v2#page=17), §4.1, Definitions 11–13 and Theorem 3, §4.2 (canonical interpretation), and Appendices A–B (standardised documents and the forward and inverse translations).
+- P. Pareti, G. Konstantinidis and F. Mogavero, [*Satisfiability and containment of recursive SHACL*](https://doi.org/10.1016/j.websem.2022.100721), *Journal of Web Semantics* 74 (2022), 100721. [arXiv:2108.13063v2](https://arxiv.org/pdf/2108.13063v2#page=20), §4.2, p. 20 (canonical models and Proposition 1); §5.1, Corollary 3 and the conclusion on pp. 21–22 (document satisfiability and the reduction for non-recursive documents); §4.1 and Appendix B, p. 49 (well-formedness and the two property-pair order clauses).
