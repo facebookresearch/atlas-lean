@@ -129,7 +129,8 @@ theorem exists_minimizer (A : Matrix m p ℝ) (y : m → ℝ) {c : p → ℝ} (h
 /-- For a finite real design, zero coordinate penalties and an exactly fitted response `A x₀`,
 a coefficient minimizes the loss exactly when its fitted vector is `A x₀`. No rank is required.
 
-Sources: derived here from Chen, Ren, Zhang and Zhang, JMLR 19 (2018), §4.1, (8), at zero penalty. -/
+Sources: derived here from Chen, Ren, Zhang and Zhang, JMLR 19 (2018), §4.1, (8),
+at zero penalty. -/
 theorem isMinOn_zero_iff (A : Matrix m p ℝ) (x₀ x : p → ℝ) :
     IsMinOn (loss A (A *ᵥ x₀) 0) Set.univ x ↔ A *ᵥ x = A *ᵥ x₀ := by
   have h0 : loss A (A *ᵥ x₀) 0 x₀ = 0 := by simp [loss]
@@ -145,8 +146,8 @@ theorem isMinOn_zero_iff (A : Matrix m p ℝ) (x₀ x : p → ℝ) :
     have hi := (sum_eq_zero_iff_of_nonneg fun j _ => sq_nonneg ((A *ᵥ x₀) j - (A *ᵥ x) j)).mp
       hs i (mem_univ i)
     nlinarith only [hi]
-  · intro hx z _
-    simpa only [loss, hx, sub_self, zero_pow (by decide : 2 ≠ 0), sum_const_zero, zero_div,
-      Pi.zero_apply, zero_mul, add_zero] using hn z
+  · intro hx
+    have hz : loss A (A *ᵥ x₀) 0 x = 0 := by simp [loss, hx]
+    exact isMinOn_iff.mpr fun z _ => hz.trans_le (hn z)
 
 end WeightedLasso
