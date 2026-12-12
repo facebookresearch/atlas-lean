@@ -10,9 +10,16 @@ module
 
 public import MathlibExt.Combinatorics.LinearHypergraph.PseudorandomMatching.Coins
 public import MathlibExt.Combinatorics.LinearHypergraph.PseudorandomMatching.Expectation
+public import MathlibExt.Combinatorics.LinearHypergraph.PseudorandomMatching.MeetCoins
+public import MathlibExt.Combinatorics.LinearHypergraph.PseudorandomMatching.PolyBounds
 public import MathlibExt.Combinatorics.LinearHypergraph.PseudorandomMatching.Polynomial
 public import MathlibExt.Combinatorics.LinearHypergraph.PseudorandomMatching.Round
 public import MathlibExt.Combinatorics.LinearHypergraph.PseudorandomMatching.RoundLaw
+public import MathlibExt.Combinatorics.LinearHypergraph.PseudorandomMatching.RoundLemma
+public import MathlibExt.Combinatorics.LinearHypergraph.PseudorandomMatching.RoundProbabilities
+public import MathlibExt.Combinatorics.LinearHypergraph.PseudorandomMatching.TrackerEffects
+public import MathlibExt.Combinatorics.LinearHypergraph.PseudorandomMatching.TrackerLinks
+public import MathlibExt.Combinatorics.LinearHypergraph.PseudorandomMatching.TrackerMeans
 
 /-!
 # Sparsified pseudorandom matchings by a Rödl nibble
@@ -37,4 +44,12 @@ spans two rounds.
 * `PseudorandomMatching.Expectation`: the expected weight of the round matching, the expected
   surviving weight and the expected degrees after a round.
 * `PseudorandomMatching.Polynomial`: the Kim–Vu inequality for quadratic polynomials in coins.
+* `PseudorandomMatching.PolyBounds`: bounds on expected partial derivatives and the resulting
+  tail bound.
+* `PseudorandomMatching.MeetCoins`: the coins meeting part of an edge, their total probability
+  and the probability that none of them fires.
+* `PseudorandomMatching.TrackerLinks`, `TrackerMeans`, `TrackerEffects`: the tracker
+  polynomials of a round, their means and their partial derivatives.
+* `PseudorandomMatching.RoundProbabilities`, `RoundLemma`: the tail bounds for the trackers and
+  the existence of a good outcome of one round (`round_lemma`).
 -/
