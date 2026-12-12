@@ -13,9 +13,13 @@ This library's maintainers checked the cited formal development independently on
 - Finite loopless arc lists, the directed cyclic enumeration, and the finite-alphabet verifier and reduction model defined above.
 - [Finite-alphabet TM2 with binary input and output](../turing-machines/multi-tape-and-multi-stack/finite-alphabet-tm2-binary-abi.md)
 
-## Expansion
+## Proof depends on
 
-Prove that directed-cycle hitting agrees with deletion to acyclicity, including opposite arcs and isolated vertices. Give a verifier/encoding bridge and split the quantitative reduction into a gap-preserving construction and its finite-alphabet implementation and output bound.
+- [Finite-alphabet NP verifiers reduce to framed three-slot CNF satisfiability](np-verifiers-reduce-to-framed-three-slot-cnf.md)
+- [Binary 3SAT gap reduction to simple translation unique games, as a statement](pcp-constructions/translation-unique-games-binary-sat-gap.md)
+- [Translation unique games give arbitrary fixed gaps for directed feedback vertex set](translation-unique-games-to-directed-feedback-vertex-set-gaps.md)
+- [The composite polynomial-time multi-stack computation](../turing-machines/multi-tape-and-multi-stack/composition-of-multi-stack-machines/comp-computable.md)
+- [Stack alphabets of the composite machine](../turing-machines/multi-tape-and-multi-stack/composition-of-multi-stack-machines/c.md)
 
 ## Sources
 
@@ -23,3 +27,4 @@ Prove that directed-cycle hitting agrees with deletion to acyclicity, including 
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/102.md)
 - O. Svensson, *Hardness of vertex deletion and project scheduling*, Theory of Computing 9 (2013), Article 24: abstract; read at <https://theoryofcomputing.org/articles/v009a024/>.
 - OpenAI, *Constant-factor hardness of directed feedback vertex set* (23 September 2026, released in the openai/math repository), [paper](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Constant-factor-hardness-of-directed-feedback-vertex-set-September-23-2026/paper.pdf). The source is a preprint; no published version is listed.
+- The proof in the formal development: `OAI.DirectedFeedback.main`, [Main.lean, lines 1132–1144](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Computability/DirectedFeedback/Main.lean#L1132-L1144), with the reduction `RawFamily.reduction`, [lines 1109–1122](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Computability/DirectedFeedback/Main.lean#L1109-L1122), composed by `MachineSequential.composeBits`.
