@@ -19,14 +19,13 @@ visible/internal pairs, and a specification combines a state machine (initial st
 next-state relation) with a supplementary property. This module provides the set `M ∩ L` of
 runs of such a specification, the externally visible property it defines (closed under adding
 and removing stuttering steps), and the proof that a refinement mapping from one specification
-to another witnesses implementation: containment of the visible properties.
+to another witnesses implementation: containment of the visible properties. The proof goes
+through a private general form that does not need the stutter-invariance hypotheses.
 
 ## Main results
 
 - `Cslib.AbadiLamport.specificationProperty`: the runs `M ∩ L` of a specification.
 - `Cslib.AbadiLamport.visibleProperty`: the visible property of a specification.
-- `Cslib.AbadiLamport.refinementMapping_implements_general`: the inclusion from `R1`–`R4`
-  alone, without stutter invariance.
 - `Cslib.AbadiLamport.refinementMapping_implements`: refinement mappings prove implementation.
 - `Cslib.AbadiLamport.mem_specificationProperty_iff` and
   `Cslib.AbadiLamport.mem_visibleProperty_iff`: membership characterizations for importing
@@ -95,6 +94,8 @@ private theorem refinementMapping_implements_general {E I₁ I₂ : Type*}
   rw [hfun]
   exact hse
 
+-- `hL₁` and `hL₂` are unused: they come from the source's statement of a specification,
+-- while the proof needs only R1–R4.
 set_option linter.unusedVariables false in
 /-- **Refinement mappings prove implementation.** For specifications with a common visible
 state type and possibly different internal state types, where each supplementary set `Lᵢ` is a
