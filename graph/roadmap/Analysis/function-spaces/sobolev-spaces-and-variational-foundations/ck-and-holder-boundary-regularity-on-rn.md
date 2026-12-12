@@ -10,11 +10,13 @@ $$
 
 Equivalently, there is a local $C^k$ (or $C^{k,\alpha}$) diffeomorphism straightening $\partial U \cap B(x^0, r)$ onto a piece of the hyperplane $\{y_n = 0\}$ and mapping $U \cap B(x^0, r)$ into $\{y_n > 0\}$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Hölder space $C^{r,\alpha}(\mathbb{R}^n)$](../sobolev-embedding-theorem/mem-holder.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Hölder space $C^{r,\alpha}(\mathbb{R}^n)$](../sobolev-embedding-theorem/mem-holder.md)
 
