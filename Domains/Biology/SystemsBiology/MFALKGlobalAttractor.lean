@@ -11,6 +11,7 @@ module
 public import MathlibExt.Analysis.ODE.RectangularInvariant
 public import Mathlib.Analysis.SpecialFunctions.Exp
 import Mathlib.Analysis.Calculus.Deriv.Prod
+import Mathlib.Analysis.ODE.ExistUnique
 import Mathlib.Analysis.Calculus.LocalExtr.Basic
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import MathlibExt.Analysis.ODE.WeightedColumnDecay
@@ -205,6 +206,28 @@ theorem exists_steadyState (r : Rates n) : ∃ e ∈ Icc (0 : Fin n → ℝ) 1, 
   change (1 - e i) * r.inflow e i - e i * r.outflow e i = 0
   linarith only [hmul]
 
+
+-- A solution with the right derivative at time zero has the same forward values as an ambient
+-- differentiable representative. No behavior before time zero is imposed on the input curve.
+private theorem extension (r : Rates n) {x : ℝ → Fin n → ℝ}
+    (hx : IsIntegralCurveOn x (fun _ => r.field) (Ici 0)) (ha : x 0 ∈ Icc 0 1) :
+    ∃ y : ℝ → Fin n → ℝ, EqOn y x (Ici 0) ∧ ∀ t ∈ Ici 0, HasDerivAt y (r.field (y t)) t := by
+  obtain ⟨y, hy₀, hyC, hy⟩ := r.exists_solution ha
+  obtain ⟨K, hK⟩ := LocallyLipschitzOn.exists_lipschitzOnWith_of_compact
+    (isCompact_Icc : IsCompact (Icc (0 : Fin n → ℝ) 1))
+    r.smooth_field.locallyLipschitz.locallyLipschitzOn
+  refine ⟨y, ?_, hy⟩
+  intro t ht
+  have hB := r.mapsTo_cube (s := 0) (t := t) (hx.mono Icc_subset_Ici_self) ha
+  have heq := ODE_solution_unique_of_mem_Icc_right (a := 0) (b := t) (v := fun _ => r.field)
+    (s := fun _ => Icc 0 1) (fun _ _ => hK)
+    (fun u hu => (hy u hu.1).continuousAt.continuousWithinAt)
+    (fun u hu => (hy u hu.1).hasDerivWithinAt) (fun u hu => hyC u hu.1)
+    (fun u hu => (hx u hu.1).continuousWithinAt.mono Icc_subset_Ici_self)
+    (fun u hu => (hx u hu.1).mono (Ici_subset_Ici.mpr hu.1))
+    (fun u hu => hB (Ico_subset_Icc_self hu)) hy₀
+  exact heq ⟨ht, le_rfl⟩
+
 private def transfer (r : Rates n) (x y : Fin n → ℝ) (i j : Fin n) : ℝ :=
   r.hop j i * (1 - (x i + y i) / 2) + r.hop i j * ((x i + y i) / 2)
 
@@ -276,13 +299,7 @@ Sources: Zarai, Margaliot and Tuller (2017), doi:10.1371/journal.pone.0182178, P
 def eta {m : ℕ} (r : Rates (m + 1)) : ℝ :=
   Finset.univ.sup' Finset.univ_nonempty (fun j => -(r.supply j + r.loss j))
 
-/-- **ℓ¹ estimate.** For any nonempty chain with nonnegative rates, two solutions of its
-MFALK equations on nonnegative times starting in the unit cube have ℓ¹ distance at time `t ≥ 0`
-at most `exp(ηt)` times their initial ℓ¹ distance, where `η ≤ 0` is the maximum over the sites of
-minus the total environmental exchange rate. No persistence or connectedness is required.
-
-Sources: Zarai, Margaliot and Tuller (2017), doi:10.1371/journal.pone.0182178, Proposition 2. -/
-theorem l1_contraction {m : ℕ} (r : Rates (m + 1)) {x y : ℝ → Fin (m + 1) → ℝ}
+private theorem l1_contraction_aux {m : ℕ} (r : Rates (m + 1)) {x y : ℝ → Fin (m + 1) → ℝ}
     (hx : ∀ t ∈ Ici 0, HasDerivAt x (r.field (x t)) t)
     (hy : ∀ t ∈ Ici 0, HasDerivAt y (r.field (y t)) t)
     (ha : x 0 ∈ Icc 0 1) (hb : y 0 ∈ Icc 0 1) {t : ℝ} (ht : 0 ≤ t) :
@@ -322,7 +339,7 @@ private def leftEnabled (r : Rates n) : Prop :=
 
 private def allForward (r : Rates n) : Prop := ∀ j, 0 < r.forward j
 
-/-- **Two-sided persistence hypothesis.** All rates are nonnegative. Either both
+/-- **Two-sided persistence_aux hypothesis.** All rates are nonnegative. Either both
 `λᵢ + βᵢ₊₁ > 0` and `γᵢ + αᵢ₊₁ > 0` hold at every bond `0 ≤ i ≤ n`, using zero for the two
 site rates at `n+1`, or all forward rates are positive, or all backward rates are positive.
 
@@ -427,14 +444,7 @@ private theorem interior_at {m : ℕ} (r : Rates (m + 1)) (hP : r.PersistentRate
       exact (r.cube_at hx ha (le_of_lt hu)).2 i
     exact hmax.hasDerivAt_eq_zero (hasDerivAt_pi.mp (hx t ht.le) i)
 
-/-- **Uniform persistence.** For a nonempty MFALK chain with nonnegative rates satisfying the
-two-sided persistence hypothesis (or all forward rates positive, or all backward rates positive),
-after every positive time `τ` there is a common `0 < d ≤ 1/2` such that every occupancy of every
-solution starting in the cube belongs to `[d,1−d]` at every time `t+τ` for `t ≥ 0`.
-
-Sources: Zarai, Margaliot and Tuller (2017), doi:10.1371/journal.pone.0182178, Proposition 1;
-proved here under the corrected rate hypothesis. -/
-theorem persistence {m : ℕ} (r : Rates (m + 1)) (hP : r.PersistentRates) {τ : ℝ} (hτ : 0 < τ) :
+private theorem persistence_aux {m : ℕ} (r : Rates (m + 1)) (hP : r.PersistentRates) {τ : ℝ} (hτ : 0 < τ) :
     ∃ d ∈ Ioc (0 : ℝ) (1 / 2), ∀ x : ℝ → Fin (m + 1) → ℝ,
       (∀ u ∈ Ici 0, HasDerivAt x (r.field (x u)) u) → x 0 ∈ Icc 0 1 →
       ∀ t ∈ Ici 0, ∀ i, x (t + τ) i ∈ Icc d (1 - d) := by
@@ -444,7 +454,7 @@ theorem persistence {m : ℕ} (r : Rates (m + 1)) (hP : r.PersistentRates) {τ :
     apply LipschitzWith.continuous (K := (Fintype.card (Fin (m + 1)) : ℝ≥0))
     apply LipschitzWith.of_dist_le_mul
     intro a b
-    have h := r.l1_contraction (hODE a) (hODE b) (hC a 0 le_rfl) (hC b 0 le_rfl) hτ.le
+    have h := r.l1_contraction_aux (hODE a) (hODE b) (hC a 0 le_rfl) (hC b 0 le_rfl) hτ.le
     have h₁ : Real.exp (r.eta * τ) ≤ 1 := Real.exp_le_one_iff.mpr
       (mul_nonpos_of_nonpos_of_nonneg h.1 hτ.le)
     calc dist (X a τ i) (X b τ i) = |X a τ i - X b τ i| := Real.dist_eq _ _
@@ -473,7 +483,7 @@ theorem persistence {m : ℕ} (r : Rates (m + 1)) (hP : r.PersistentRates) {τ :
     simpa [y, Function.comp_def] using
       (hasDerivAt_pi.mp (hx (t + u) (add_nonneg ht hu)) i).comp u ((hasDerivAt_id u).const_add t)
   have hy₀ : y 0 = b := by simp [y, b]
-  have h := (r.l1_contraction hy (hODE b) (by rw [hy₀]; exact b.property) (hC b 0 le_rfl) hτ.le).2
+  have h := (r.l1_contraction_aux hy (hODE b) (by rw [hy₀]; exact b.property) (hC b 0 le_rfl) hτ.le).2
   rw [hy₀, h0 b] at h
   simp only [sub_self, abs_zero, Finset.sum_const_zero, mul_zero] at h
   have heq := (Finset.single_le_sum (f := fun j => |y τ j - X b τ j|)
@@ -516,19 +526,11 @@ private theorem nonexpansion {m : ℕ} (r : Rates (m + 1)) {x y : ℝ → Fin (m
     (hy : ∀ t ∈ Ici 0, HasDerivAt y (r.field (y t)) t)
     (ha : x 0 ∈ Icc 0 1) (hb : y 0 ∈ Icc 0 1) {t : ℝ} (ht : 0 ≤ t) :
     (∑ i, |x t i - y t i|) ≤ ∑ i, |x 0 i - y 0 i| := by
-  have h := r.l1_contraction hx hy ha hb ht
+  have h := r.l1_contraction_aux hx hy ha hb ht
   exact h.2.trans (mul_le_of_le_one_left (by positivity)
     (Real.exp_le_one_iff.mpr (mul_nonpos_of_nonpos_of_nonneg h.1 ht)))
 
-/-- **Contraction after arbitrarily small overshoot.** For `m+1` sites, assume nonnegative
-rates, the two-sided persistence hypothesis (or all forward rates positive, or all backward
-rates positive), and positive total hopping rate on every internal bond. For every `ε>0` there
-is `ℓ>0`, independent of the solutions and time, such that two MFALK solutions starting in the
-cube satisfy `‖x(t)−y(t)‖₁ ≤ (1+ε) exp(−ℓt) ‖x(0)−y(0)‖₁` at every `t ≥ 0`.
-
-Sources: Zarai, Margaliot and Tuller (2017), doi:10.1371/journal.pone.0182178, Proposition 3,
-Eq. (10); proved here using the corrected persistence assumption. -/
-theorem contraction_after_overshoot {m : ℕ} (r : Rates (m + 1)) (hP : r.PersistentRates)
+private theorem contraction_after_overshoot_aux {m : ℕ} (r : Rates (m + 1)) (hP : r.PersistentRates)
     (hconn : ∀ j : Fin m, 0 < (r.forward j.castSucc.succ : ℝ) + r.backward j.castSucc.succ)
     {ε : ℝ} (hε : 0 < ε) : ∃ ℓ > 0, ∀ x y : ℝ → Fin (m + 1) → ℝ,
       (∀ t ∈ Ici 0, HasDerivAt x (r.field (x t)) t) →
@@ -536,7 +538,7 @@ theorem contraction_after_overshoot {m : ℕ} (r : Rates (m + 1)) (hP : r.Persis
       ∀ t ∈ Ici 0, (∑ i, |x t i - y t i|) ≤
         (1 + ε) * Real.exp (-ℓ * t) * ∑ i, |x 0 i - y 0 i| := by
   classical
-  obtain ⟨d, hd, hpersist⟩ := r.persistence hP (τ := 1) zero_lt_one
+  obtain ⟨d, hd, hpersist⟩ := r.persistence_aux hP (τ := 1) zero_lt_one
   let cap (i j : Fin (m + 1)) := r.hop j i + r.hop i j
   have hcap (i j) : 0 ≤ cap i j := add_nonneg (r.hop_nonneg _ _) (r.hop_nonneg _ _)
   let M := 1 + ∑ j, ∑ i, cap i j
@@ -621,19 +623,80 @@ theorem contraction_after_overshoot {m : ℕ} (r : Rates (m + 1)) (hP : r.Persis
     _ = (K * Real.exp ℓ) * Real.exp (-ℓ * t) * D 0 := by ring
     _ ≤ _ := by gcongr
 
+
+/-- **ℓ¹ estimate.** For any nonempty chain with nonnegative rates, two solutions of its
+MFALK equations on nonnegative times starting in the unit cube have ℓ¹ distance at time `t ≥ 0`
+at most `exp(ηt)` times their initial ℓ¹ distance, where `η ≤ 0` is the maximum over the sites of
+minus the total environmental exchange rate. No persistence or connectedness is required.
+
+Sources: Zarai, Margaliot and Tuller (2017), doi:10.1371/journal.pone.0182178, Proposition 2. -/
+theorem l1_contraction {m : ℕ} (r : Rates (m + 1)) {x y : ℝ → Fin (m + 1) → ℝ}
+    (hx : IsIntegralCurveOn x (fun _ => r.field) (Ici 0))
+    (hy : IsIntegralCurveOn y (fun _ => r.field) (Ici 0))
+    (ha : x 0 ∈ Icc 0 1) (hb : y 0 ∈ Icc 0 1) {t : ℝ} (ht : 0 ≤ t) :
+    r.eta ≤ 0 ∧ (∑ i, |x t i - y t i|) ≤ Real.exp (r.eta * t) * ∑ i, |x 0 i - y 0 i| := by
+  obtain ⟨u, hu, hdu⟩ := r.extension hx ha
+  obtain ⟨v, hv, hdv⟩ := r.extension hy hb
+  have hu₀ := hu (show 0 ∈ Ici (0 : ℝ) from le_rfl)
+  have hv₀ := hv (show 0 ∈ Ici (0 : ℝ) from le_rfl)
+  simpa only [hu ht, hv ht, hu₀, hv₀] using r.l1_contraction_aux hdu hdv (by rwa [hu le_rfl]) (by rwa [hv le_rfl]) ht
+
+/-- **Uniform persistence.** For a nonempty MFALK chain with nonnegative rates satisfying the
+two-sided persistence hypothesis (or all forward rates positive, or all backward rates positive),
+after every positive time `τ` there is a common `0 < d ≤ 1/2` such that every occupancy of every
+solution starting in the cube belongs to `[d,1−d]` at every time `t+τ` for `t ≥ 0`.
+
+Sources: Zarai, Margaliot and Tuller (2017), doi:10.1371/journal.pone.0182178, Proposition 1;
+proved here under the corrected rate hypothesis. -/
+theorem persistence {m : ℕ} (r : Rates (m + 1)) (hP : r.PersistentRates) {τ : ℝ} (hτ : 0 < τ) :
+    ∃ d ∈ Ioc (0 : ℝ) (1 / 2), ∀ x : ℝ → Fin (m + 1) → ℝ,
+      IsIntegralCurveOn x (fun _ => r.field) (Ici 0) → x 0 ∈ Icc 0 1 →
+      ∀ t ∈ Ici 0, ∀ i, x (t + τ) i ∈ Icc d (1 - d) := by
+  obtain ⟨d, hd, H⟩ := r.persistence_aux hP hτ
+  refine ⟨d, hd, ?_⟩
+  intro x hx ha t ht i
+  obtain ⟨u, hu, hdv⟩ := r.extension hx ha
+  simpa only [hu (show t + τ ∈ Ici 0 from add_nonneg ht hτ.le)] using
+    H u hdv (by rwa [hu le_rfl]) t ht i
+
+/-- **Contraction after arbitrarily small overshoot.** For `m+1` sites, assume nonnegative
+rates, the two-sided persistence_aux hypothesis (or all forward rates positive, or all backward
+rates positive), and positive total hopping rate on every internal bond. For every `ε>0` there
+is `ℓ>0`, independent of the solutions and time, such that two MFALK solutions starting in the
+cube satisfy `‖x(t)−y(t)‖₁ ≤ (1+ε) exp(−ℓt) ‖x(0)−y(0)‖₁` at every `t ≥ 0`.
+
+Sources: Zarai, Margaliot and Tuller (2017), doi:10.1371/journal.pone.0182178, Proposition 3,
+Eq. (10); proved here using the corrected persistence_aux assumption. -/
+theorem contraction_after_overshoot {m : ℕ} (r : Rates (m + 1)) (hP : r.PersistentRates)
+    (hconn : ∀ j : Fin m, 0 < (r.forward j.castSucc.succ : ℝ) + r.backward j.castSucc.succ)
+    {ε : ℝ} (hε : 0 < ε) : ∃ ℓ > 0, ∀ x y : ℝ → Fin (m + 1) → ℝ,
+      IsIntegralCurveOn x (fun _ => r.field) (Ici 0) →
+      IsIntegralCurveOn y (fun _ => r.field) (Ici 0) →
+      x 0 ∈ Icc 0 1 → y 0 ∈ Icc 0 1 → ∀ t ∈ Ici 0, (∑ i, |x t i - y t i|) ≤
+        (1 + ε) * Real.exp (-ℓ * t) * ∑ i, |x 0 i - y 0 i| := by
+  obtain ⟨ℓ, hℓ, H⟩ := r.contraction_after_overshoot_aux hP hconn hε
+  refine ⟨ℓ, hℓ, ?_⟩
+  intro x y hx hy ha hb t ht
+  obtain ⟨u, hu, hdu⟩ := r.extension hx ha
+  obtain ⟨v, hv, hdv⟩ := r.extension hy hb
+  have hu₀ := hu (show 0 ∈ Ici (0 : ℝ) from le_rfl)
+  have hv₀ := hv (show 0 ∈ Ici (0 : ℝ) from le_rfl)
+  simpa only [hu ht, hv ht, hu₀, hv₀] using
+    H u v hdu hdv (by rwa [hu₀]) (by rwa [hv₀]) t ht
+
 /-- **Unique globally attracting interior steady state.** In a nonempty chain with nonnegative
-rates, assume the two-sided persistence hypothesis (or all forward rates positive, or all
+rates, assume the two-sided persistence_aux hypothesis (or all forward rates positive, or all
 backward rates positive) and positive total hopping rate on each internal bond. There is an
 interior zero of the MFALK field. It is the only zero in the closed cube, and every solution
 starting anywhere in that cube converges to it as time tends to infinity.
 
 Sources: Zarai, Margaliot and Tuller (2017), doi:10.1371/journal.pone.0182178, Corollary 1;
-proved here with the corrected persistence hypothesis. -/
+proved here with the corrected persistence_aux hypothesis. -/
 theorem globally_attracting_steadyState {m : ℕ} (r : Rates (m + 1)) (hP : r.PersistentRates)
     (hconn : ∀ j : Fin m, 0 < (r.forward j.castSucc.succ : ℝ) + r.backward j.castSucc.succ) :
     ∃ e : Fin (m + 1) → ℝ, (∀ i, e i ∈ Ioo (0 : ℝ) 1) ∧ r.field e = 0 ∧
       (∀ f ∈ Icc (0 : Fin (m + 1) → ℝ) 1, r.field f = 0 → f = e) ∧
-      ∀ x : ℝ → Fin (m + 1) → ℝ, (∀ t ∈ Ici 0, HasDerivAt x (r.field (x t)) t) →
+      ∀ x : ℝ → Fin (m + 1) → ℝ, IsIntegralCurveOn x (fun _ => r.field) (Ici 0) →
         x 0 ∈ Icc 0 1 → Tendsto x atTop (𝓝 e) := by
   obtain ⟨e, heC, he⟩ := r.exists_steadyState
   have he' (i) : r.field e i = 0 := congrFun he i
@@ -641,7 +704,7 @@ theorem globally_attracting_steadyState {m : ℕ} (r : Rates (m + 1)) (hP : r.Pe
   have hc {v : Fin (m + 1) → ℝ} (hv : r.field v = 0) (t : ℝ) :
       HasDerivAt (fun _ : ℝ => v) (r.field v) t := hv ▸ hasDerivAt_const t v
   obtain ⟨ℓ, hℓ, hdec⟩ := r.contraction_after_overshoot hP hconn (ε := 1) zero_lt_one
-  have hlim (x : ℝ → Fin (m + 1) → ℝ) (hx : ∀ t ∈ Ici 0, HasDerivAt x (r.field (x t)) t)
+  have hlim (x : ℝ → Fin (m + 1) → ℝ) (hx : IsIntegralCurveOn x (fun _ => r.field) (Ici 0))
       (ha : x 0 ∈ Icc 0 1) : Tendsto x atTop (𝓝 e) := by
     let d := ∑ i, |x 0 i - e i|
     have hlin : Tendsto (fun t : ℝ => ℓ * t) atTop atTop := tendsto_id.const_mul_atTop hℓ
@@ -652,7 +715,7 @@ theorem globally_attracting_steadyState {m : ℕ} (r : Rates (m + 1)) (hP : r.Pe
     apply tendsto_iff_dist_tendsto_zero.mpr
     apply squeeze_zero' (Eventually.of_forall fun _ => dist_nonneg) _ hE'
     filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht
-    have h := hdec x (fun _ => e) hx (fun u _ => hc he u) ha heC t ht
+    have h := hdec x (fun _ => e) hx (fun u _ => (hc he u).hasDerivWithinAt) ha heC t ht
     apply le_trans _ h
     apply (dist_pi_le_iff (Finset.sum_nonneg fun i _ => abs_nonneg (x t i - e i))).mpr
     intro i
@@ -661,7 +724,7 @@ theorem globally_attracting_steadyState {m : ℕ} (r : Rates (m + 1)) (hP : r.Pe
   refine ⟨e, hi, he, ?_, hlim⟩
   intro f hf hf₀
   exact tendsto_nhds_unique (tendsto_const_nhds : Tendsto (fun _ : ℝ => f) atTop (𝓝 f))
-    (hlim (fun _ => f) (fun t _ => hc hf₀ t) hf)
+    (hlim (fun _ => f) (fun t _ => (hc hf₀ t).hasDerivWithinAt) hf)
 
 end Rates
 end MFALK
