@@ -32,13 +32,13 @@ gives $\gamma(t) = \cos(t\theta)\,q_0 + \sin(t\theta)\,w$, from which parts 1 an
 ## Depends on
 
 - [Spherical linear interpolation (slerp) of unit quaternions](spherical-linear-interpolation-of-unit-quaternions.md)
-- [Unit quaternions represent rotations](../../../computational-geometry-and-graphics/computer-graphics-and-geometric-modeling/geometric-modeling-and-rendering/unit-quaternions-represent-rotations.md)
+- [Unit quaternions represent rotations](../../../computational-geometry/geometric-modeling-and-rendering/unit-quaternions-represent-rotations.md)
 - [Rodrigues' formula and exponential coordinates of rotations](../../../../Physics/classical-mechanics/robot-kinematics/rodrigues-formula-and-exponential-coordinates-of-rotations.md)
 
 ## Proof depends on
 
 - [Spherical linear interpolation (slerp) of unit quaternions](spherical-linear-interpolation-of-unit-quaternions.md)
-- [Unit quaternions represent rotations](../../../computational-geometry-and-graphics/computer-graphics-and-geometric-modeling/geometric-modeling-and-rendering/unit-quaternions-represent-rotations.md)
+- [Unit quaternions represent rotations](../../../computational-geometry/geometric-modeling-and-rendering/unit-quaternions-represent-rotations.md)
 - [Rodrigues' formula and exponential coordinates of rotations](../../../../Physics/classical-mechanics/robot-kinematics/rodrigues-formula-and-exponential-coordinates-of-rotations.md)
 - [Great Circle Curve speed](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/geodesics-of-the-round-sphere/great-circle-curve-speed.md)
 

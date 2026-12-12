@@ -9,7 +9,7 @@ $$
 ## Depends on
 
 - [Trapezoidal Yao graphs](trapezoidal-yao-graph.md), including the grid-ray condition and the critical-arc rule.
-- [Geometric spanner](../../../../../ComputerScience/computational-geometry-and-graphics/proximity-and-geometric-algorithms/well-separated-pair-decompositions/geometric-spanner.md).
+- [Geometric spanner](../../../../../ComputerScience/computational-geometry/well-separated-pair-decompositions/geometric-spanner.md).
 
 ## Proof depends on
 

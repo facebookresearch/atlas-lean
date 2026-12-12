@@ -8,7 +8,7 @@ Let $Q$ be a convex $n$-gon in an affine plane of $\mathbb R^3$, with $n\ge 3$ c
 
 ## Proof depends on
 
-- [Minkowski sum of two convex polygons](../../../../ComputerScience/computational-geometry-and-graphics/planar-and-combinatorial-geometry/minkowski-sums/minkowski-sum-of-two-convex-polygons.md), specifically the identity for the points extreme in a given direction.
+- [Minkowski sum of two convex polygons](../../../../ComputerScience/computational-geometry/minkowski-sums/minkowski-sum-of-two-convex-polygons.md), specifically the identity for the points extreme in a given direction.
 
 ## Remarks
 

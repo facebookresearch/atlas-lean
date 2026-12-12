@@ -12,9 +12,9 @@ Following Gomory and Hu and the single-source reduction of Abboud, Krauthgamer a
 
 ## Proof depends on
 
-- [Isolating cut lemma with logarithmically many max-flow calls](../../../ComputerScience/graph-algorithms/network-flows-and-cuts/almost-linear-flows-cuts-and-dynamic-matching/isolating-cuts-and-steiner-min-cuts/isolating-cut-lemma.md)
-- [Gomory-Hu trees of unweighted graphs with polylogarithmically many max-flows](../../../ComputerScience/graph-algorithms/network-flows-and-cuts/almost-linear-flows-cuts-and-dynamic-matching/isolating-cuts-and-steiner-min-cuts/unweighted-gomory-hu-polylog-max-flows.md)
-- [Single-source minimum cut values](../../../ComputerScience/graph-algorithms/network-flows-and-cuts/almost-linear-flows-cuts-and-dynamic-matching/isolating-cuts-and-steiner-min-cuts/single-source-minimum-cut-values.md)
+- [Isolating cut lemma with logarithmically many max-flow calls](../../../ComputerScience/graph-algorithms/spanning-trees-flows-matchings/almost-linear-flows-cuts-and-dynamic-matching/isolating-cuts-and-steiner-min-cuts/isolating-cut-lemma.md)
+- [Gomory-Hu trees of unweighted graphs with polylogarithmically many max-flows](../../../ComputerScience/graph-algorithms/spanning-trees-flows-matchings/almost-linear-flows-cuts-and-dynamic-matching/isolating-cuts-and-steiner-min-cuts/unweighted-gomory-hu-polylog-max-flows.md)
+- [Single-source minimum cut values](../../../ComputerScience/graph-algorithms/spanning-trees-flows-matchings/almost-linear-flows-cuts-and-dynamic-matching/isolating-cuts-and-steiner-min-cuts/single-source-minimum-cut-values.md)
 
 ## Sources
 

@@ -6,8 +6,8 @@ For the bound, negate the functions and consider their lower envelope. No pair o
 
 ## Proof depends on
 
-- [Lower envelopes of functions are Davenport–Schinzel sequences](../../../computational-geometry-and-graphics/planar-and-combinatorial-geometry/davenport-schinzel-sequences/lower-envelopes-of-functions-are-davenport-schinzel-sequences.md)
-- [Davenport–Schinzel lengths of order one and two](../../../computational-geometry-and-graphics/planar-and-combinatorial-geometry/davenport-schinzel-sequences/davenport-schinzel-lengths-of-order-one-and-two.md)
+- [Lower envelopes of functions are Davenport–Schinzel sequences](../../../computational-geometry/davenport-schinzel-sequences/lower-envelopes-of-functions-are-davenport-schinzel-sequences.md)
+- [Davenport–Schinzel lengths of order one and two](../../../computational-geometry/davenport-schinzel-sequences/davenport-schinzel-lengths-of-order-one-and-two.md)
 
 ## Sources
 

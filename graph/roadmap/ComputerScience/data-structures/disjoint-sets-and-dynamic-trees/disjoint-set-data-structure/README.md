@@ -82,5 +82,5 @@ Tarjan and van Leeuwen prove the bound $O(n + m\,\alpha(m + n, n))$ (J. ACM 31(2
 - [Amortized analysis](../../amortized-persistent-and-concurrent-structures/amortized-analysis/README.md): the potential method, of which
   the inverse-Ackermann bound is an amortized instance.
 - [Link-cut tree](../link-cut-tree/README.md): the other dynamic-forest structure of this field.
-- [Spanning trees, flows and matchings](../../../graph-algorithms/spanning-trees-and-matchings/README.md):
+- [Spanning trees, flows and matchings](../../../graph-algorithms/spanning-trees-flows-matchings/README.md):
   Kruskal's algorithm, which uses union-find.

@@ -10,7 +10,7 @@ where $B(a,\rho)$ is a closed ball and the same sign is used for both cells. Eac
 
 ## Depends on
 
-- [Nearest-point power cells](../../../../../ComputerScience/computational-geometry-and-graphics/proximity-and-geometric-algorithms/voronoi-diagrams/part-02/power-diagram.md), including the equal-power hyperplane.
+- [Nearest-point power cells](../../../../../ComputerScience/computational-geometry/voronoi-diagrams/power-diagram.md), including the equal-power hyperplane.
 - [Farthest-point power cell](farthest-point-power-cell.md).
 
 ## Sources

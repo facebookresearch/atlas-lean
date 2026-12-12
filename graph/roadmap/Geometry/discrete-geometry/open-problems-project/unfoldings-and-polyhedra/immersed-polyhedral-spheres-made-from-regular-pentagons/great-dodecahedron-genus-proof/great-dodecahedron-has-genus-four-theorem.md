@@ -6,7 +6,7 @@ The abstract regular map of the great dodecahedron is orientable of genus four. 
 
 - A regular map on a closed orientable surface, with genus and Euler characteristic measured on the abstract surface.
 - The vertices, edges and faces are those of the abstract map; intersections in a geometric picture are not additional cells of that map.
-- The [Euler characteristic](../../../../../../ComputerScience/computational-geometry-and-graphics/computer-graphics-and-geometric-modeling/closed-combinatorial-surface-meshes/chi.md) uses the abstract mesh's cell counts.
+- The [Euler characteristic](../../../../../../ComputerScience/computational-geometry/closed-combinatorial-surface-meshes/chi.md) uses the abstract mesh's cell counts.
 
 ## Proof depends on
 

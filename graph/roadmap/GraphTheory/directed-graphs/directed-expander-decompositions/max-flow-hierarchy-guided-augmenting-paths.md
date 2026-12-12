@@ -16,7 +16,7 @@ Given a $\phi$-expander hierarchy $\mathcal{H}$ of height $\eta$, every feasible
 
 - [Directed expander hierarchies of logarithmic height exist and can be constructed in n^{2+o(1)} time](directed-expander-hierarchy-existence-construction.md)
 - [Directed phi-expanders are strongly connected and route terminal demands with congestion O(log n / phi)](directed-expander-connectivity-and-routing.md)
-- [Edmonds-Karp computes a maximum flow and a minimum cut](../../../ComputerScience/graph-algorithms/network-flows-and-cuts/edmonds-karp-algorithm/edmonds-karp-max-flow-min-cut.md)
+- [Edmonds-Karp computes a maximum flow and a minimum cut](../../../ComputerScience/graph-algorithms/spanning-trees-flows-matchings/edmonds-karp-algorithm/edmonds-karp-max-flow-min-cut.md)
 
 ## Sources
 

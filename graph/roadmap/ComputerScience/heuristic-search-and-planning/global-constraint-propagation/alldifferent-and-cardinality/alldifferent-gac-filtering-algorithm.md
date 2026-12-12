@@ -18,14 +18,14 @@ Let $G=(X,Y,E)$ be the [value graph](alldifferent-constraint.md) of $\mathrm{ALL
 - [The ALLDIFFERENT constraint and its value graph](alldifferent-constraint.md): value graph and covering matchings.
 - [Strongly connected vertices](../../../../ComputerScience/graph-algorithms/traversal-and-connectivity/strongly-connected-components/strongly-connected.md): the relation used in item 2.
 - [Generalized arc consistency of ALLDIFFERENT by matchings](alldifferent-gac-matching-criterion.md): unsupported values are the edges in no covering matching.
-- [Hopcroft–Karp](../../../graph-algorithms/spanning-trees-and-matchings/maximum-bipartite-matching/hopcroft-karp.md): the matching algorithm named in item 4.
+- [Hopcroft–Karp](../../../../ComputerScience/graph-algorithms/spanning-trees-flows-matchings/maximum-bipartite-matching/hopcroft-karp.md): the matching algorithm named in item 4.
 - [Edges lying in some maximum matching](../../../../GraphTheory/matchings-and-flows/edges-in-maximum-matchings/edges-in-some-maximum-matching.md): free vertices, even alternating paths and cycles, and vital edges, used in the statement; Berge's characterization is also applied to the covering matching $M$ in item 2.
 
 ## Proof depends on
 
 - [Linear bound on the cost of BFS with parents](../../../../ComputerScience/graph-algorithms/traversal-and-connectivity/breadth-first-search/bfs-with-parents-time-le.md): the search from the free vertices in item 3, run from one added source joined to all free vertices.
 - [Topological sort and Kosaraju SCC in O(n + m) word-RAM time](../../../../ComputerScience/graph-algorithms/traversal-and-connectivity/depth-first-search-applications-on-the-word-ram/linear-time-dfs-word-ram.md): its item (iv) computes the strongly connected components of $G_o$ in item 3.
-- [Hopcroft-Karp in O((m + r + |E|) sqrt(nu)) word-RAM time](../../../graph-algorithms/network-flows-and-cuts/flow-decompositions-separators-and-chain-covers/hopcroft-karp-word-ram.md): the maximum matching of item 4.
+- [Hopcroft-Karp in O((m + r + |E|) sqrt(nu)) word-RAM time](../../../../ComputerScience/graph-algorithms/spanning-trees-flows-matchings/flow-decompositions-separators-and-chain-covers/hopcroft-karp-word-ram.md): the maximum matching of item 4.
 
 ## Expansion
 

@@ -10,14 +10,14 @@ For every scale $r \ge 0$, define the restricted closed ball $R_r(p) = V_P(p) \c
 
 $$\mathrm{Alpha}_r(P) = N\bigl((R_r(p))_{p \in P}\bigr),$$
 
-that is, a nonempty subset $\sigma \subseteq P$ is a simplex of $\mathrm{Alpha}_r(P)$ if and only if $\bigcap_{p \in \sigma} (V_P(p) \cap \bar{B}_{\mathbb{R}^d}(p, r)) \ne \emptyset$ in $\mathbb{R}^d$. Because $R_r(p) \subseteq R_{r'}(p)$ for all $0 \le r \le r'$, the family $\{\mathrm{Alpha}_r(P)\}_{r \ge 0}$ is a nested simplicial filtration satisfying $\mathrm{Alpha}_r(P) \subseteq \check{C}^{\mathrm{amb}}_r(P)$ for all $r \ge 0$. In dimension $d = 2$ for points in general position, this coincides with the planar [alpha complex](../../../../ComputerScience/computational-geometry-and-graphics/proximity-and-geometric-algorithms/delaunay-triangulations/part-01/alpha-complex.md) subcomplex of the [Delaunay triangulation](../../../../ComputerScience/computational-geometry-and-graphics/proximity-and-geometric-algorithms/delaunay-triangulations/part-01/delaunay-triangulation.md).
+that is, a nonempty subset $\sigma \subseteq P$ is a simplex of $\mathrm{Alpha}_r(P)$ if and only if $\bigcap_{p \in \sigma} (V_P(p) \cap \bar{B}_{\mathbb{R}^d}(p, r)) \ne \emptyset$ in $\mathbb{R}^d$. Because $R_r(p) \subseteq R_{r'}(p)$ for all $0 \le r \le r'$, the family $\{\mathrm{Alpha}_r(P)\}_{r \ge 0}$ is a nested simplicial filtration satisfying $\mathrm{Alpha}_r(P) \subseteq \check{C}^{\mathrm{amb}}_r(P)$ for all $r \ge 0$. In dimension $d = 2$ for points in general position, this coincides with the planar [alpha complex](../../../../ComputerScience/computational-geometry/delaunay-triangulations/alpha-complex.md) subcomplex of the [Delaunay triangulation](../../../../ComputerScience/computational-geometry/delaunay-triangulations/delaunay-triangulation.md).
 
 ## Depends on
 
 - [Nerve of a family of sets](../simplicial-complexes-from-point-clouds/nerve.md)
 - [Ambient Čech complex of a point set in Euclidean space](ambient-cech-complex.md)
-- [Alpha complex](../../../../ComputerScience/computational-geometry-and-graphics/proximity-and-geometric-algorithms/delaunay-triangulations/part-01/alpha-complex.md)
-- [Delaunay triangulation](../../../../ComputerScience/computational-geometry-and-graphics/proximity-and-geometric-algorithms/delaunay-triangulations/part-01/delaunay-triangulation.md)
+- [Alpha complex](../../../../ComputerScience/computational-geometry/delaunay-triangulations/alpha-complex.md)
+- [Delaunay triangulation](../../../../ComputerScience/computational-geometry/delaunay-triangulations/delaunay-triangulation.md)
 
 ## Proof depends on
 

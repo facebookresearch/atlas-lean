@@ -21,3 +21,6 @@ Reshaping the tree during one access can make future requests cheaper. An offlin
 - [BST access strategies](strategy.md)
 - [Online prefix dependence](online.md)
 - [A static upper bound for the optimal BST cost](a-static-upper-bound-for-the-optimal-bst-cost.md)
+- [Dynamic optimality via fixed-start offline minima](is-dynamically-optimal-iff-forall-offlin.md)
+- [Offline minimum for repeated requests to the root](is-offline-minimum-replicate-iff-cost-eq.md)
+- [Serving repeated requests to the root without moves](serves-replicate-nil-of-root.md)

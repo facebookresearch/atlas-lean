@@ -8,7 +8,7 @@
 
 - [Spanning tree within an edge set](../../../../GraphTheory/paths-cycles-connectivity/hamiltonian-cycles/is-spanning-tree-in.md)
 - [Sets with no three collinear points](../../part-01/convex-and-general-position-of-point-sets/non-trilinear.md)
-- [Straight-line triangulation of a planar point set (the underlying definition, without the Delaunay condition)](../../../../ComputerScience/computational-geometry-and-graphics/proximity-and-geometric-algorithms/delaunay-triangulations/part-01/delaunay-triangulation.md)
+- [Straight-line triangulation of a planar point set (the underlying definition, without the Delaunay condition)](../../../../ComputerScience/computational-geometry/delaunay-triangulations/delaunay-triangulation.md)
 
 ## Proof depends on
 

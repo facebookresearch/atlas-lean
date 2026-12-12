@@ -5,5 +5,5 @@ Let $M$ be a set with a multiplication and a two-sided identity $1_M$, and let $
 ## Sources
 
 - J. S. Milne, [*Fields and Galois Theory*](https://www.jmilne.org/math/CourseNotes/FT.pdf), v5.10 (September 2022), Chapter 5, Theorem 5.14, p. 67; for $M$ a group and $A$ a field, with characters taking values in $A^\times$.
-- Keith Conrad, [*Linear Independence of Characters*](https://kconrad.math.uconn.edu/blurbs/galoistheory/linearchar.pdf), PDF of 5 April 2026, Theorem 2.1, pp. 1–2 (with the abelian-group convention of §1); for characters of an abelian group with values in the multiplicative group of a field.
+- Keith Conrad, [*Linear Independence of Characters*](https://kconrad.math.uconn.edu/blurbs/galoistheory/linearchar.pdf), Theorem 2.1, pp. 1–2 (with the abelian-group convention of §1); for characters of an abelian group with values in the multiplicative group of a field.
 - [Mathlib’s independence theorem](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/LinearIndependent/Basic.lean#L516 "linearIndependent_monoidHom"), for a multiplication with identity and a commutative integral domain.

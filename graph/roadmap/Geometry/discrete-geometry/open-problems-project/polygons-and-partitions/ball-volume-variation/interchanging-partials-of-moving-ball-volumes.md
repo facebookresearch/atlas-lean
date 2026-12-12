@@ -5,7 +5,7 @@ Let $m\ge 2$ and $N\ge 1$. Let $c(t)$ be a real-analytic motion of $N$ centers i
 ## Depends on
 
 - [Ball volumes with a common squared-radius increment](ball-volumes-with-common-squared-radius-increment.md).
-- [Nearest-point power cells](../../../../../ComputerScience/computational-geometry-and-graphics/proximity-and-geometric-algorithms/voronoi-diagrams/part-02/power-diagram.md).
+- [Nearest-point power cells](../../../../../ComputerScience/computational-geometry/voronoi-diagrams/power-diagram.md).
 - [Farthest-point power cell](farthest-point-power-cell.md).
 
 ## Proof depends on

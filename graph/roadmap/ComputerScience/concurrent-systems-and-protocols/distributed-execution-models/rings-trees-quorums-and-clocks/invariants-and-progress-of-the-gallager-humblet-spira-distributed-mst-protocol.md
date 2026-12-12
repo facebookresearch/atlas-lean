@@ -11,7 +11,7 @@ By the cut property the minimum outgoing edge of a fragment belongs to the MST. 
 Statement prerequisites:
 
 - [Asynchronous message-passing systems](../asynchronous-message-passing-systems.md)
-- [Prim's algorithm returns a minimum spanning tree](../../../graph-algorithms/spanning-trees-and-matchings/prim-s-algorithm/prim-minimum-spanning-tree.md)
+- [Prim's algorithm returns a minimum spanning tree](../../../graph-algorithms/spanning-trees-flows-matchings/prim-s-algorithm/prim-minimum-spanning-tree.md)
 
 ## Sources
 

@@ -10,7 +10,7 @@ $$v - e + f = 2.$$
 
 ## Proof depends on
 
-- [Jordan curve theorem for polygons](../../ComputerScience/computational-geometry-and-graphics/planar-and-combinatorial-geometry/polygons-and-triangulations/part-02/jordan-curve-theorem-for-polygons.md)
+- [Jordan curve theorem for polygons](../../ComputerScience/computational-geometry/polygons-and-triangulations/jordan-curve-theorem-for-polygons.md)
 
 ## Informally uses
 

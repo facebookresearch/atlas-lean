@@ -12,7 +12,7 @@ with probability at least $2/3$ (or with high probability, when so stated), wher
 
 - [Semi-streaming graph model with insertion-only, dynamic and random-order edge streams](semi-streaming-graph-model.md)
 - [Approximation algorithms and approximation ratios](../../../approximation-algorithms/approximation-algorithms-and-approximation-ratios.md)
-- [The augmenting-path maximum matching](../../../graph-algorithms/spanning-trees-and-matchings/maximum-bipartite-matching/max-matching.md)
+- [The augmenting-path maximum matching](../../../graph-algorithms/spanning-trees-flows-matchings/maximum-bipartite-matching/max-matching.md)
 
 ## Sources
 

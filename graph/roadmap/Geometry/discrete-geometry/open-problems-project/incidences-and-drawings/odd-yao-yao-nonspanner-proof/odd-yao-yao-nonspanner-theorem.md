@@ -7,7 +7,7 @@ Jin, Li and Zhan (SoCG 2018, §1, p. 49:3) write that Conjecture 4 “is false f
 ## Depends on
 
 - [Incoming-edge pruning in a Yao–Yao graph](../incoming-pruning-in-a-yao-yao-graph.md), using the right-closed convention of the source.
-- [Geometric spanner](../../../../../ComputerScience/computational-geometry-and-graphics/proximity-and-geometric-algorithms/well-separated-pair-decompositions/geometric-spanner.md).
+- [Geometric spanner](../../../../../ComputerScience/computational-geometry/well-separated-pair-decompositions/geometric-spanner.md).
 
 ## Proof depends on
 

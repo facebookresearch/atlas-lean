@@ -5,7 +5,7 @@ Start with the edge graph of an icosahedron. For each original vertex $x$, attac
 ## Depends on
 
 - The surface of a regular icosahedron is a triangulated sphere, with 12 vertices, 30 edges, and a five-cycle as each vertex link.
-- The [surface mesh](../../../../../../ComputerScience/computational-geometry-and-graphics/computer-graphics-and-geometric-modeling/closed-combinatorial-surface-meshes/mesh.md) reads each polygon's vertices cyclically. The [closed surface criterion](../../../../../../ComputerScience/computational-geometry-and-graphics/computer-graphics-and-geometric-modeling/closed-combinatorial-surface-meshes/closed-surface.md) uses edge incidence and vertex links.
+- The [surface mesh](../../../../../../ComputerScience/computational-geometry/closed-combinatorial-surface-meshes/mesh.md) reads each polygon's vertices cyclically. The [closed surface criterion](../../../../../../ComputerScience/computational-geometry/closed-combinatorial-surface-meshes/closed-surface.md) uses edge incidence and vertex links.
 - A link here records incidences in the abstract cell structure, not intersections in a drawing in three-dimensional space.
 
 ## Proof depends on

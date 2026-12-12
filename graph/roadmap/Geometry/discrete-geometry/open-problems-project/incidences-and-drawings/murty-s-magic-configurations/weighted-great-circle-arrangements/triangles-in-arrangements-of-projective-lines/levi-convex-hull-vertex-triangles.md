@@ -13,7 +13,7 @@ and have $v$ as their only vertex outside $L$.
 
 - [Cells of a real projective line arrangement](real-projective-line-arrangement-cells.md)
 - [Projective completion of an affine plane](../../../../../../affine-and-projective-geometry/projective-spaces-and-incidence/projective-completion-of-an-affine-plane.md)
-- [Convex hull of a finite planar point set](../../../../../../../ComputerScience/computational-geometry-and-graphics/planar-and-combinatorial-geometry/convex-hull-algorithms/part-01/convex-hull-of-a-finite-planar-point-set.md)
+- [Convex hull of a finite planar point set](../../../../../../../ComputerScience/computational-geometry/convex-hull-algorithms/convex-hull-of-a-finite-planar-point-set.md)
 - [Multiplicity of a point in a line arrangement](../../../../../../../AlgebraicGeometry/varieties-and-projective-geometry/line-arrangements-in-the-projective-plane/multiplicity.md)
 
 ## Proof depends on

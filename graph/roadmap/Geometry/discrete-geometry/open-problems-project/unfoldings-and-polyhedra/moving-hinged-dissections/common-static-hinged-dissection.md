@@ -4,7 +4,7 @@ Every nonempty finite family of simple planar polygons of equal area admits one 
 
 ## Depends on
 
-- [Simple polygons](../../../../../ComputerScience/computational-geometry-and-graphics/planar-and-combinatorial-geometry/polygons-and-triangulations/part-03/simple-polygons.md).
+- [Simple polygons](../../../../../ComputerScience/computational-geometry/polygons-and-triangulations/simple-polygons.md).
 - [Pieces and hinges of a hinged figure](../pieces-and-hinges-of-a-hinged-figure.md) and [planar configurations](../planar-configurations-of-a-hinged-figure.md).
 - In a refinement, the finer pieces cover the coarser figure, with each fine piece mapped isometrically and with its orientation preserved into an original piece. The map respects the hinge order and noncrossing conditions. A legal placement of the coarser figure induces one of the finer figure.
 

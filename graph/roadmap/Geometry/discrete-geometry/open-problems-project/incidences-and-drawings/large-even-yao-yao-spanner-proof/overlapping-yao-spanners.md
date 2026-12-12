@@ -11,7 +11,7 @@ For every finite set $P$ of distinct planar sites, the underlying undirected gra
 ## Depends on
 
 - [Overlapping Yao graphs](overlapping-yao-graph.md).
-- [Geometric spanner](../../../../../ComputerScience/computational-geometry-and-graphics/proximity-and-geometric-algorithms/well-separated-pair-decompositions/geometric-spanner.md).
+- [Geometric spanner](../../../../../ComputerScience/computational-geometry/well-separated-pair-decompositions/geometric-spanner.md).
 
 ## Proof depends on
 

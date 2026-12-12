@@ -16,13 +16,13 @@ Run Bernstein's algorithm, which builds in the first $o(1)$ fraction of the stre
 
 - [Approximate maximum matching and vertex cover in a graph stream](approximate-matching-in-graph-streams.md)
 - [Semi-streaming graph model with insertion-only, dynamic and random-order edge streams](semi-streaming-graph-model.md)
-- [Edge-degree constrained subgraphs (EDCS)](../../../graph-algorithms/network-flows-and-cuts/almost-linear-flows-cuts-and-dynamic-matching/dynamic-matching-against-adaptive-adversaries/edge-degree-constrained-subgraph.md)
-- [An EDCS contains an almost 3/2-approximate maximum matching](../../../graph-algorithms/network-flows-and-cuts/almost-linear-flows-cuts-and-dynamic-matching/dynamic-matching-against-adaptive-adversaries/edcs-three-halves-approximation.md)
+- [Edge-degree constrained subgraphs (EDCS)](../../../graph-algorithms/spanning-trees-flows-matchings/almost-linear-flows-cuts-and-dynamic-matching/dynamic-matching-against-adaptive-adversaries/edge-degree-constrained-subgraph.md)
+- [An EDCS contains an almost 3/2-approximate maximum matching](../../../graph-algorithms/spanning-trees-flows-matchings/almost-linear-flows-cuts-and-dynamic-matching/dynamic-matching-against-adaptive-adversaries/edcs-three-halves-approximation.md)
 
 ## Proof depends on
 
 - [Bernstein's (2/3 - eps)-approximate matching in random-order semi-streams](random-order-streaming-two-thirds-matching.md)
-- [Every graph contains a (beta, beta^-)-EDCS, and it has O(n beta) edges](../../../graph-algorithms/network-flows-and-cuts/almost-linear-flows-cuts-and-dynamic-matching/dynamic-matching-against-adaptive-adversaries/edcs-existence-and-sparsity.md)
+- [Every graph contains a (beta, beta^-)-EDCS, and it has O(n beta) edges](../../../graph-algorithms/spanning-trees-flows-matchings/almost-linear-flows-cuts-and-dynamic-matching/dynamic-matching-against-adaptive-adversaries/edcs-existence-and-sparsity.md)
 - [Augmenting path](../../../../GraphTheory/matchings-and-flows/berge-s-lemma/is-augmenting-walk.md)
 
 ## Sources

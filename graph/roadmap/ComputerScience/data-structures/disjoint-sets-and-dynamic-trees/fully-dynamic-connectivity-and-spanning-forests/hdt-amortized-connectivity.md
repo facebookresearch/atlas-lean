@@ -20,7 +20,7 @@ Each edge carries a level $\ell(e) \in \{0, \dots, \lfloor \log_2 n \rfloor\}$ t
 
 - [Euler tour](../euler-tour-tree/tour.md)
 - [Amortized cost of an operation](../../amortized-persistent-and-concurrent-structures/amortized-analysis/amortized-cost.md)
-- [Kruskal's algorithm gives a minimum spanning forest](../../../graph-algorithms/spanning-trees-and-matchings/kruskal-s-algorithm/kruskal-minimal.md)
+- [Kruskal's algorithm gives a minimum spanning forest](../../../graph-algorithms/spanning-trees-flows-matchings/kruskal-s-algorithm/kruskal-minimal.md)
 - [Replacement edges after deleting a spanning-forest edge](replacement-edge-lemma.md)
 
 ## Sources

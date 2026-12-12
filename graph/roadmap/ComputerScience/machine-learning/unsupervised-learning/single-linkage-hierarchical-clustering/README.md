@@ -51,7 +51,7 @@ Thm. 1).
   preimages of a cover by single linkage.
 - [Splits, compatibility, ultrametrics and UPGMA](../../../../Biology/phylogenetics/splits-and-quartets/splits-compatibility-ultrametrics-and-upgma/README.md):
   ultrametrics and the average-linkage method UPGMA in phylogenetics.
-- [Kruskal's algorithm](../../../graph-algorithms/spanning-trees-and-matchings/kruskal-s-algorithm/README.md):
+- [Kruskal's algorithm](../../../graph-algorithms/spanning-trees-flows-matchings/kruskal-s-algorithm/README.md):
   adding edges in increasing order of length and merging components, as Kruskal's algorithm does,
   computes the single-linkage merges.
 - [k-means clustering](../k-means-clustering/README.md): a flat, centroid-based alternative.

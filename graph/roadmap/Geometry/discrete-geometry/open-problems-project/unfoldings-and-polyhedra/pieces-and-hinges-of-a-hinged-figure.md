@@ -6,7 +6,7 @@ The **incidence graph** has one vertex for each piece and one for each hinge. An
 
 ## Depends on
 
-- [Simple polygons](../../../../ComputerScience/computational-geometry-and-graphics/planar-and-combinatorial-geometry/polygons-and-triangulations/part-03/simple-polygons.md): each piece includes the region bounded by its polygon.
+- [Simple polygons](../../../../ComputerScience/computational-geometry/polygons-and-triangulations/simple-polygons.md): each piece includes the region bounded by its polygon.
 
 ## Proof depends on
 

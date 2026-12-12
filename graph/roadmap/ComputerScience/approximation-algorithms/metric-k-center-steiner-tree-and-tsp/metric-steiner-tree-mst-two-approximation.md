@@ -9,11 +9,11 @@ Double an optimal Steiner tree to get a closed walk visiting all terminals of co
 ## Depends on
 
 - [Steiner tree instances](../../../TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/steiner-tree/steiner-tree-instance.md)
-- [Kruskal's algorithm gives a minimum spanning forest](../../graph-algorithms/spanning-trees-and-matchings/kruskal-s-algorithm/kruskal-minimal.md)
+- [Kruskal's algorithm gives a minimum spanning forest](../../graph-algorithms/spanning-trees-flows-matchings/kruskal-s-algorithm/kruskal-minimal.md)
 
 ## Proof depends on
 
-- [Kruskal's algorithm gives a minimum spanning forest](../../graph-algorithms/spanning-trees-and-matchings/kruskal-s-algorithm/kruskal-minimal.md)
+- [Kruskal's algorithm gives a minimum spanning forest](../../graph-algorithms/spanning-trees-flows-matchings/kruskal-s-algorithm/kruskal-minimal.md)
 
 ## Sources
 

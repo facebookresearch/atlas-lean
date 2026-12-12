@@ -4,7 +4,7 @@ For variables indexed by a finite linearly ordered set and a field $K$, a **dict
 
 ## Depends on
 
-- [Termination and correctness of the simplex method with Bland's rule](../../graph-algorithms/network-flows-and-cuts/linear-programming-and-flows/termination-and-correctness-of-the-simplex.md)
+- [Termination and correctness of the simplex method with Bland's rule](../../graph-algorithms/linear-programming-and-flows/termination-and-correctness-of-the-simplex.md)
 
 ## Sources
 

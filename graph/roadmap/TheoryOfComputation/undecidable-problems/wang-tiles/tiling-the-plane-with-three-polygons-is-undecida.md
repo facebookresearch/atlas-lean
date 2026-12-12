@@ -3,7 +3,7 @@
 No algorithm decides whether three given simple polygons tile the plane when rotations are allowed; the problem is co-RE-complete, two
 polygons already make tiling a given periodic region undecidable, and completing a partial tiling is co-RE-complete for three fixed polygons.
 
-A finite set of *prototiles* ([simple polygons](../../../ComputerScience/computational-geometry-and-graphics/planar-and-combinatorial-geometry/polygons-and-triangulations/part-03/simple-polygons.md)) *tiles the plane* if the plane is covered, without overlapping interiors, by congruent copies of the prototiles, obtained by translations and rotations (with or without reflections). This extends the tiling problem for [Wang tiles](wang-tiles-and-valid-tilings.md), whose
+A finite set of *prototiles* ([simple polygons](../../../ComputerScience/computational-geometry/polygons-and-triangulations/simple-polygons.md)) *tiles the plane* if the plane is covered, without overlapping interiors, by congruent copies of the prototiles, obtained by translations and rotations (with or without reflections). This extends the tiling problem for [Wang tiles](wang-tiles-and-valid-tilings.md), whose
 square tiles are only translated and must match colors.
 
 A polygon is given by its sequence of angles, measured in degrees, and edge lengths. In the most general model of the source (Definition 1 in Section 4.1) a real number $a$ is *computable* if a Turing machine $T_a$ outputs, on each positive integer $n$, an integer $T_a(n)$ with $(T_a(n) - 1)/n \le a \le (T_a(n) + 1)/n$, and a *computable polygon* is one promised to be simple and closed whose angles and edge lengths are computable, given by such machines. A polygon is *nice* if its angles are rational multiples of $\pi$ (rational numbers of degrees) and its edge lengths are given by constant-size radical expressions; the hardness constructions use nice polygons. As input, this page gives a periodic subset of the plane (the source fixes no encoding) by two linearly independent period vectors and a polygonal region whose translates by the lattice they generate make up the subset.
@@ -21,7 +21,7 @@ The source leaves open whether tiling with one or two given polygons is decidabl
 ## Depends on
 
 - [Wang tiles and valid tilings](wang-tiles-and-valid-tilings.md)
-- [Simple polygons](../../../ComputerScience/computational-geometry-and-graphics/planar-and-combinatorial-geometry/polygons-and-triangulations/part-03/simple-polygons.md)
+- [Simple polygons](../../../ComputerScience/computational-geometry/polygons-and-triangulations/simple-polygons.md)
 - [Co-recognizability by multi-stack machines](../../computability/decidable-and-recognizable-predicates/tm2-co-recognizable.md)
 - [Decidability by multi-stack machines](../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 

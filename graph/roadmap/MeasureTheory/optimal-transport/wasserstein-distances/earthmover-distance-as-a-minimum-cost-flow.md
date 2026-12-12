@@ -27,7 +27,7 @@ dependency sections below:
   whose net outflow at each vertex $x$ is $b(x)$ is a sum of nonnegative flows along paths, each from a vertex with $b > 0$ to a
   vertex with $b < 0$, and of nonnegative flows along cycles, where the paths starting at a vertex $x$ with $b(x) > 0$ carry
   $b(x)$ in total and no path ends there. The
-  [path decomposition of integral flows](../../../ComputerScience/graph-algorithms/network-flows-and-cuts/flow-decompositions-separators-and-chain-covers/flow-path-decomposition.md)
+  [path decomposition of integral flows](../../../ComputerScience/graph-algorithms/spanning-trees-flows-matchings/flow-decompositions-separators-and-chain-covers/flow-path-decomposition.md)
   covers integral flows between two vertices only.
 
 ## Depends on

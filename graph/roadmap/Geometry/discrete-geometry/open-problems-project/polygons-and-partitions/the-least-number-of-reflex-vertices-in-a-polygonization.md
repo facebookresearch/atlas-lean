@@ -4,7 +4,7 @@
 
 ## Depends on
 
-- [Simple polygons](../../../../ComputerScience/computational-geometry-and-graphics/planar-and-combinatorial-geometry/polygons-and-triangulations/part-03/simple-polygons.md)
+- [Simple polygons](../../../../ComputerScience/computational-geometry/polygons-and-triangulations/simple-polygons.md)
 
 ## Proof depends on
 

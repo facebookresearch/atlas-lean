@@ -10,7 +10,7 @@ For each vertex $v$ keep $O(\log n)$ independent $L_0$-sampler sketches of $a_v$
 
 - [Semi-streaming graph model with insertion-only, dynamic and random-order edge streams](../semi-streaming-matching-and-vertex-cover/semi-streaming-graph-model.md)
 - [Turnstile streams, support size and linear sketches of a frequency vector](turnstile-streams-and-support-size.md)
-- [Spanning forest of an input graph](../../../graph-algorithms/spanning-trees-and-matchings/kruskal-s-algorithm/is-spanning-forest.md)
+- [Spanning forest of an input graph](../../../graph-algorithms/spanning-trees-flows-matchings/kruskal-s-algorithm/is-spanning-forest.md)
 
 ## Proof depends on
 

@@ -5,7 +5,7 @@ The closed surface obtained by attaching the neighbor pentagons of the icosahedr
 ## Depends on
 
 - [Pentagon attachments and vertex links](pentagon-attachments-and-vertex-links.md) specify the abstract cell structure and show that it is a closed surface.
-- [Orientability](../../../../../../ComputerScience/computational-geometry-and-graphics/computer-graphics-and-geometric-modeling/closed-combinatorial-surface-meshes/orientable.md) for a closed mesh is the existence of consistent face orientations.
+- [Orientability](../../../../../../ComputerScience/computational-geometry/closed-combinatorial-surface-meshes/orientable.md) for a closed mesh is the existence of consistent face orientations.
 - The closed star of a vertex on the icosahedral sphere is the union of the triangular faces incident with that vertex; its boundary is the link cycle used for the new pentagon.
 
 ## Proof depends on

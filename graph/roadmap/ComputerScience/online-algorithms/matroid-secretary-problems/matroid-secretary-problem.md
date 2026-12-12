@@ -4,7 +4,7 @@ Let $M$ be a matroid on a finite ground set $E$ (a nonempty family of *independe
 
 ## Depends on
 
-- [Matching in a bipartite graph](../../graph-algorithms/spanning-trees-and-matchings/maximum-bipartite-matching/is-matching.md)
+- [Matching in a bipartite graph](../../graph-algorithms/spanning-trees-flows-matchings/maximum-bipartite-matching/is-matching.md)
 
 ## Sources
 

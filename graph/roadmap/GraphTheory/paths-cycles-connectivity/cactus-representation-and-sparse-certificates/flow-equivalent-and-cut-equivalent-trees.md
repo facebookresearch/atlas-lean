@@ -11,7 +11,7 @@ where $P_T(s,t)$ is the path from $s$ to $t$ in $T$. It is *cut-equivalent* (a c
 ## Depends on
 
 - [Edge cuts separating two vertices](../menger-s-theorem/is-stedge-cut.md)
-- [Gomory-Hu trees](../../../ComputerScience/graph-algorithms/network-flows-and-cuts/gomory-hu-trees/gomory-hu-tree.md)
+- [Gomory-Hu trees](../../../ComputerScience/graph-algorithms/spanning-trees-flows-matchings/gomory-hu-trees/gomory-hu-tree.md)
 
 ## Sources
 

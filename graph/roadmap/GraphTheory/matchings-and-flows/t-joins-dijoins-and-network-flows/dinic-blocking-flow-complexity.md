@@ -8,12 +8,12 @@ The Dinitz phase lemma bounds the number of phases by $n - 1$, since the residua
 
 ## Depends on
 
-- [Correctness of Dinitz's algorithm](../../../ComputerScience/graph-algorithms/network-flows-and-cuts/blocking-flows-and-push-relabel/dinitz-algorithm-correctness.md)
-- [Level networks and blocking flows](../../../ComputerScience/graph-algorithms/network-flows-and-cuts/blocking-flows-and-push-relabel/level-networks-and-blocking-flows.md)
+- [Correctness of Dinitz's algorithm](../../../ComputerScience/graph-algorithms/spanning-trees-flows-matchings/blocking-flows-and-push-relabel/dinitz-algorithm-correctness.md)
+- [Level networks and blocking flows](../../../ComputerScience/graph-algorithms/spanning-trees-flows-matchings/blocking-flows-and-push-relabel/level-networks-and-blocking-flows.md)
 
 ## Proof depends on
 
-- [Dinitz phase lemma](../../../ComputerScience/graph-algorithms/network-flows-and-cuts/blocking-flows-and-push-relabel/dinitz-phase-lemma.md)
+- [Dinitz phase lemma](../../../ComputerScience/graph-algorithms/spanning-trees-flows-matchings/blocking-flows-and-push-relabel/dinitz-phase-lemma.md)
 
 ## Sources
 

@@ -13,9 +13,9 @@ The randomized almost-linear algorithms sample a pivot vertex, which yields Gomo
 ## Proof depends on
 
 - [Gomory-Hu trees in almost-linear time: all-pairs max-flow reduces to single-pair max-flow](gomory-hu-trees-almost-linear-time.md)
-- [Deterministic Steiner minimum cut in maximum-flow time (Ding-Li)](../../../ComputerScience/graph-algorithms/network-flows-and-cuts/almost-linear-flows-cuts-and-dynamic-matching/isolating-cuts-and-steiner-min-cuts/ding-li-steiner-cut-in-max-flow-time.md)
-- [Isolating cut lemma with logarithmically many max-flow calls](../../../ComputerScience/graph-algorithms/network-flows-and-cuts/almost-linear-flows-cuts-and-dynamic-matching/isolating-cuts-and-steiner-min-cuts/isolating-cut-lemma.md)
-- [Single-source minimum cut values](../../../ComputerScience/graph-algorithms/network-flows-and-cuts/almost-linear-flows-cuts-and-dynamic-matching/isolating-cuts-and-steiner-min-cuts/single-source-minimum-cut-values.md)
+- [Deterministic Steiner minimum cut in maximum-flow time (Ding-Li)](../../../ComputerScience/graph-algorithms/spanning-trees-flows-matchings/almost-linear-flows-cuts-and-dynamic-matching/isolating-cuts-and-steiner-min-cuts/ding-li-steiner-cut-in-max-flow-time.md)
+- [Isolating cut lemma with logarithmically many max-flow calls](../../../ComputerScience/graph-algorithms/spanning-trees-flows-matchings/almost-linear-flows-cuts-and-dynamic-matching/isolating-cuts-and-steiner-min-cuts/isolating-cut-lemma.md)
+- [Single-source minimum cut values](../../../ComputerScience/graph-algorithms/spanning-trees-flows-matchings/almost-linear-flows-cuts-and-dynamic-matching/isolating-cuts-and-steiner-min-cuts/single-source-minimum-cut-values.md)
 
 ## Sources
 

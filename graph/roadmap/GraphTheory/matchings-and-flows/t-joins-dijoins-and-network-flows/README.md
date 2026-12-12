@@ -44,8 +44,8 @@ Polyhedral and min-max network optimization beyond single-commodity flow: $T$-jo
 ## Related topics
 
 - [Max-flow min-cut theorem](../max-flow-min-cut-theorem/README.md): single-commodity flow–cut duality.
-- [Edmonds–Karp algorithm](../../../ComputerScience/graph-algorithms/network-flows-and-cuts/edmonds-karp-algorithm/README.md): shortest augmenting path maximum flow.
-- [Blocking flows and push–relabel](../../../ComputerScience/graph-algorithms/network-flows-and-cuts/blocking-flows-and-push-relabel/README.md): Dinitz's level networks and push–relabel algorithms.
-- [Deterministic global minimum cuts](../../../ComputerScience/graph-algorithms/network-flows-and-cuts/deterministic-global-minimum-cuts/README.md): Stoer–Wagner and Queyranne algorithms.
+- [Edmonds–Karp algorithm](../../../ComputerScience/graph-algorithms/spanning-trees-flows-matchings/edmonds-karp-algorithm/README.md): shortest augmenting path maximum flow.
+- [Blocking flows and push–relabel](../../../ComputerScience/graph-algorithms/spanning-trees-flows-matchings/blocking-flows-and-push-relabel/README.md): Dinitz's level networks and push–relabel algorithms.
+- [Deterministic global minimum cuts](../../../ComputerScience/graph-algorithms/spanning-trees-flows-matchings/deterministic-global-minimum-cuts/README.md): Stoer–Wagner and Queyranne algorithms.
 - [Karger's algorithm](../../../ComputerScience/randomized-algorithms/karger-s-algorithm/README.md): randomized global minimum cut contraction.
-- [Optimum arborescences and branchings](../../../ComputerScience/graph-algorithms/spanning-trees-and-matchings/optimum-arborescences-and-branchings/README.md): Chu–Liu/Edmonds minimum-cost arborescence algorithm.
+- [Optimum arborescences and branchings](../../../ComputerScience/graph-algorithms/spanning-trees-flows-matchings/optimum-arborescences-and-branchings/README.md): Chu–Liu/Edmonds minimum-cost arborescence algorithm.

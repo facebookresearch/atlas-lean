@@ -13,7 +13,7 @@ For each right vertex consider its heaviest neighbor; with probability at least 
 ## Depends on
 
 - [Matroid secretary problem](matroid-secretary-problem.md)
-- [Matching in a bipartite graph](../../graph-algorithms/spanning-trees-and-matchings/maximum-bipartite-matching/is-matching.md)
+- [Matching in a bipartite graph](../../graph-algorithms/spanning-trees-flows-matchings/maximum-bipartite-matching/is-matching.md)
 
 ## Proof depends on
 

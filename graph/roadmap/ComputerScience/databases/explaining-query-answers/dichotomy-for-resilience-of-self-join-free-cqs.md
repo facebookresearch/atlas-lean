@@ -19,7 +19,7 @@ otherwise it is in polynomial time. Whether $q'$ has a triad can be checked in t
 
 ## Proof depends on
 
-- [Edmonds-Karp computes a maximum flow and a minimum cut](../../graph-algorithms/network-flows-and-cuts/edmonds-karp-algorithm/edmonds-karp-max-flow-min-cut.md)
+- [Edmonds-Karp computes a maximum flow and a minimum cut](../../graph-algorithms/spanning-trees-flows-matchings/edmonds-karp-algorithm/edmonds-karp-max-flow-min-cut.md)
 
 ## Sources
 

@@ -5,7 +5,7 @@ Let $m\ge 2$ and $N\ge 1$. For $0\le t\le 1$, let $c(t)$ be a smooth (infinitely
 ## Depends on
 
 - [Ball volumes with a common squared-radius increment](ball-volumes-with-common-squared-radius-increment.md).
-- [Nearest-point power cells](../../../../../ComputerScience/computational-geometry-and-graphics/proximity-and-geometric-algorithms/voronoi-diagrams/part-02/power-diagram.md).
+- [Nearest-point power cells](../../../../../ComputerScience/computational-geometry/voronoi-diagrams/power-diagram.md).
 - [Farthest-point power cell](farthest-point-power-cell.md).
 
 ## Proof depends on

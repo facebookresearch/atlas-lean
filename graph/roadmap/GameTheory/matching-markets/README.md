@@ -36,7 +36,7 @@ Two-sided matching markets: stable matchings of marriage and college-admissions 
 - [Matching markets course](https://github.com/facebookresearch/atlas-lean/blob/61d6c8919b2ccb3a1c62ac410a48204d4b209b40/docs/teaching/matching-markets.md): follow the semester from blocking pairs to exchange cycles and contracts.
 
 - [Stable marriage problem](../../GraphTheory/matchings-and-flows/stable-marriage-problem/README.md): the marriage model (strict preferences, perfect matchings, blocking pairs) and the Gale–Shapley existence theorem that every page here builds on.
-- [Gale–Shapley algorithm](../../ComputerScience/graph-algorithms/spanning-trees-and-matchings/gale-shapley-algorithm/README.md): the executable deferred-acceptance algorithm, its proposer-optimality and receiver-pessimality.
+- [Gale–Shapley algorithm](../../ComputerScience/graph-algorithms/spanning-trees-flows-matchings/gale-shapley-algorithm/README.md): the executable deferred-acceptance algorithm, its proposer-optimality and receiver-pessimality.
 - [Gibbard–Satterthwaite theorem](../social-choice/gibbard-satterthwaite-theorem/README.md): the social-choice impossibility theorem that Roth's impossibility theorem for stable matching mechanisms parallels.
 - [Cooperative game theory](../cooperative-games/README.md): stable matchings are the core of the cooperative game in which any man and woman may marry (Roth 1982, §2).
 - [Mechanism design](../mechanism-design/README.md): the general theory of incentive-compatible mechanisms (the revelation principle, Myerson's lemma, Vickrey–Clarke–Groves), stated with cardinal utilities; stable matching mechanisms are ordinal and give each agent a private outcome.

@@ -19,11 +19,11 @@ For (1) $\Rightarrow$ (2), if $N_f$ had a negative-cost directed cycle $C$ with 
 ## Depends on
 
 - [Feasible flow](../max-flow-min-cut-theorem/is-feasible-flow.md)
-- [Reduced-cost optimality certificate for minimum-cost flow](../../../ComputerScience/graph-algorithms/network-flows-and-cuts/minimum-cost-flows-and-residual-potentials/potential-certificate-for-minimum-cost-flow.md)
+- [Reduced-cost optimality certificate for minimum-cost flow](../../../ComputerScience/graph-algorithms/spanning-trees-flows-matchings/potential-certificate-for-minimum-cost-flow.md)
 
 ## Proof depends on
 
-- [Reduced-cost optimality certificate for minimum-cost flow](../../../ComputerScience/graph-algorithms/network-flows-and-cuts/minimum-cost-flows-and-residual-potentials/potential-certificate-for-minimum-cost-flow.md)
+- [Reduced-cost optimality certificate for minimum-cost flow](../../../ComputerScience/graph-algorithms/spanning-trees-flows-matchings/potential-certificate-for-minimum-cost-flow.md)
 
 ## Sources
 

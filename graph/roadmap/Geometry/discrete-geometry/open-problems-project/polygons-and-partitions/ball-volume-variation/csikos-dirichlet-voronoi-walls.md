@@ -4,7 +4,7 @@ Let $m\ge 2$ and $N\ge 1$, and fix pairwise distinct centers $c_i\in\mathbb R^m$
 
 ## Depends on
 
-- [Power of a weighted site](../../../../../ComputerScience/computational-geometry-and-graphics/proximity-and-geometric-algorithms/voronoi-diagrams/part-02/power-diagram.md).
+- [Power of a weighted site](../../../../../ComputerScience/computational-geometry/voronoi-diagrams/power-diagram.md).
 
 ## Sources
 

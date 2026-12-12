@@ -12,7 +12,7 @@ On unit-capacity networks a phase takes $O(m)$ time. After $k$ phases the residu
 
 ## Proof depends on
 
-- [Dinitz phase lemma](../../../ComputerScience/graph-algorithms/network-flows-and-cuts/blocking-flows-and-push-relabel/dinitz-phase-lemma.md)
+- [Dinitz phase lemma](../../../ComputerScience/graph-algorithms/spanning-trees-flows-matchings/blocking-flows-and-push-relabel/dinitz-phase-lemma.md)
 
 ## Sources
 

@@ -13,7 +13,7 @@ The final objective row expresses $c^\top x$ as $z_0 - \sum_j \bar c_j x_j$ with
 
 ## Proof depends on
 
-- [Termination and correctness of the simplex method with Bland's rule](../../graph-algorithms/network-flows-and-cuts/linear-programming-and-flows/termination-and-correctness-of-the-simplex.md)
+- [Termination and correctness of the simplex method with Bland's rule](../../graph-algorithms/linear-programming-and-flows/termination-and-correctness-of-the-simplex.md)
 
 ## Sources
 

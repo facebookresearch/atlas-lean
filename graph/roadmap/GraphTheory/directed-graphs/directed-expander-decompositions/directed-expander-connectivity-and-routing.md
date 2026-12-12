@@ -18,7 +18,7 @@ For item 1, if $G$ is not strongly connected, let $S$ be the union of a source c
 
 ## Proof depends on
 
-- [Edmonds-Karp computes a maximum flow and a minimum cut](../../../ComputerScience/graph-algorithms/network-flows-and-cuts/edmonds-karp-algorithm/edmonds-karp-max-flow-min-cut.md)
+- [Edmonds-Karp computes a maximum flow and a minimum cut](../../../ComputerScience/graph-algorithms/spanning-trees-flows-matchings/edmonds-karp-algorithm/edmonds-karp-max-flow-min-cut.md)
 - [Acyclic condensation](../../../ComputerScience/graph-algorithms/traversal-and-connectivity/strongly-connected-components/condensation-acyclic.md)
 
 ## Sources

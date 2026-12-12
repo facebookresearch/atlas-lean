@@ -20,8 +20,8 @@ Régin computes the initial flow by augmenting paths and states the cost of GAC 
 
 ## Proof depends on
 
-- [Flows with bounds and supplies by maximum flow](../../../graph-algorithms/network-flows-and-cuts/bounded-circulations/circulations-with-bounds-by-maximum-flow.md): a network with bounds has a feasible flow iff an auxiliary maximum flow saturates its source arcs, and then an integral one; used for item 1.
-- [Changing the flow on a unit arc of a fixed-value flow](../../../graph-algorithms/network-flows-and-cuts/fixed-value-flow-rerouting/rerouting-a-fixed-value-flow.md): for an unused variable–value arc (bounds $[0,1]$, flow 0), some flow of the same value $k$ uses it iff its endpoints are strongly connected in the residual graph.
+- [Flows with bounds and supplies by maximum flow](../../../../ComputerScience/graph-algorithms/spanning-trees-flows-matchings/circulations-with-bounds-by-maximum-flow.md): a network with bounds has a feasible flow iff an auxiliary maximum flow saturates its source arcs, and then an integral one; used for item 1.
+- [Changing the flow on a unit arc of a fixed-value flow](../../../graph-algorithms/spanning-trees-flows-matchings/fixed-value-flow-rerouting/rerouting-a-fixed-value-flow.md): for an unused variable–value arc (bounds $[0,1]$, flow 0), some flow of the same value $k$ uses it iff its endpoints are strongly connected in the residual graph.
 - [Topological sort and Kosaraju SCC in O(n + m) word-RAM time](../../../../ComputerScience/graph-algorithms/traversal-and-connectivity/depth-first-search-applications-on-the-word-ram/linear-time-dfs-word-ram.md): its item (iv) computes the strongly connected components of the residual graph in item 3.
 - [Linear bound on the cost of BFS with parents](../../../../ComputerScience/graph-algorithms/traversal-and-connectivity/breadth-first-search/bfs-with-parents-time-le.md): each augmenting step of the cost obligations below is one search in the residual graph.
 

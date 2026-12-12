@@ -15,7 +15,7 @@ The cut player maintains the random-walk matrix of $H_t$ (each matching averages
 ## Proof depends on
 
 - [Max-flow min-cut theorem](../../matchings-and-flows/max-flow-min-cut-theorem/max-flow-min-cut.md)
-- [Cut capacity](../../../ComputerScience/graph-algorithms/network-flows-and-cuts/edmonds-karp-algorithm/cut-capacity.md)
+- [Cut capacity](../../../ComputerScience/graph-algorithms/spanning-trees-flows-matchings/edmonds-karp-algorithm/cut-capacity.md)
 
 ## Sources
 

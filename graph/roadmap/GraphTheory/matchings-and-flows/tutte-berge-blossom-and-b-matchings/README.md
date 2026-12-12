@@ -14,4 +14,4 @@ Polyhedral matching theory beyond the Gallai–Edmonds structure and Edmonds' bl
 - [Berge's lemma](../berge-s-lemma/README.md): augmenting-path optimality characterization for matchings.
 - [Kőnig's theorem](../k-nig-s-theorem/README.md): bipartite matching–cover duality.
 - [T-joins, dijoins, arborescences, and multicommodity flows](../t-joins-dijoins-and-network-flows/README.md): parity joins, directed cut covers, arborescences, and multicommodity flows.
-- [Gomory–Hu trees](../../../ComputerScience/graph-algorithms/network-flows-and-cuts/gomory-hu-trees/README.md): cut trees underlying Padberg–Rao odd-cut separation.
+- [Gomory–Hu trees](../../../ComputerScience/graph-algorithms/spanning-trees-flows-matchings/gomory-hu-trees/README.md): cut trees underlying Padberg–Rao odd-cut separation.
