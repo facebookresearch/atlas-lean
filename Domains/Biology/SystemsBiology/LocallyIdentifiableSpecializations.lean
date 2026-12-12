@@ -378,7 +378,8 @@ private theorem compare_input_coefficients {K E : Type*} [Field K] [Field E] [Al
   have hn (j : Bool) : (0 : Bool →₀ ℕ) ≠ Finsupp.single j 1 := by
     intro e
     simpa using congrArg (fun q : Bool →₀ ℕ => q j) e
-  simp only [MvPolynomial.coeff_add, coeff_C_mul, coeff_C, coeff_X] at hm hbm
+  simp only [AddMonoidAlgebra.coeff_add, Finsupp.add_apply, coeff_C_mul, coeff_C, coeff_X]
+    at hm hbm
   have hm' : m = 1 := by simpa [Ne.symm hd, hn] using hm
   refine ⟨hm', ?_⟩
   simpa [hd, hn, hm'] using hbm
@@ -467,5 +468,32 @@ theorem free_input_parameter_eq {E : Type*} [Field E] [CharZero E] [Algebra Stat
         input false + algebraMap A E c' * input true := (hchain w').symm.trans hw'
   have hbc : b' = c' := (compare_input_coefficients hind.algebraicClosure he).2
   exact congrArg Subtype.val hbc
+
+/-- **Free-input order-sum counterexample.** Over any characteristic-zero extension of
+`F = ℚ(b,x,s,h)`, suppose `u,v` are algebraically independent over `F`, one time derivation
+satisfies `Db=0`, `Dx=s`, `Ds=0`, `Dh=u+bv`, and `c` is algebraic over `ℚ`. The maximum
+output orders of the two certified characteristic equations sum to three, but no `w` algebraic
+over `F` satisfies `Dw=u+cv` for these very inputs and this derivation.
+
+Sources: counterexample derived here to the arbitrary-ranking order condition in Ovchinnikov,
+Pillay, Pogudin and Scanlon, arXiv:2308.16273v3, §II.A.3, Theorem 1 and §III.A. -/
+theorem free_input_order_sum_counterexample {E : Type*} [Field E] [CharZero E]
+    [Algebra StateField E]
+    (input : Bool → E) (hind : AlgebraicIndependent StateField input) (D : Derivation ℚ E E)
+    {c : E} (hc : IsAlgebraic ℚ c)
+    (hb : D (algebraMap StateField E (coordinate 0)) = 0)
+    (hx : D (algebraMap StateField E (coordinate 1)) = algebraMap StateField E (coordinate 2))
+    (hs : D (algebraMap StateField E (coordinate 2)) = 0)
+    (hh : D (algebraMap StateField E (coordinate 3)) =
+      input false + algebraMap StateField E (coordinate 0) * input true) :
+    (relation ℚ (false,0)).vars.sup Prod.snd + (relation ℚ (true,0)).vars.sup Prod.snd = 3 ∧
+      ¬∃ w : E, IsAlgebraic StateField w ∧ D w = input false + c * input true := by
+  refine ⟨by rw [block_characteristic_presentation.1.1, block_characteristic_presentation.1.2], ?_⟩
+  rintro ⟨w, hw, he⟩
+  have eq := free_input_parameter_eq input hind D hw (hc.tower_top StateField) hb hx hs hh he
+  have ht : Transcendental ℚ (algebraMap StateField E (coordinate 0)) :=
+    (transcendental_algebraMap_iff (algebraMap StateField E).injective).mpr
+      (generic_identity_and_obstruction.1.transcendental 0)
+  exact ht (eq.symm ▸ hc)
 
 end HiddenInputSystem

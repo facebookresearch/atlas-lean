@@ -75,8 +75,6 @@ example : ∃ D : @Derivation ℚ FreeField FreeField _ _ _ DivisionRing.toRatAl
     fun i n => hd (.inl (i,n)), fun w hw he => ?_⟩
   have hi : AlgebraicIndependent StateField (fun b => jet (b, 0)) :=
     hj.1.comp (fun b => (b, 0)) (fun _ _ h => congrArg Prod.fst h)
-  have h := free_input_parameter_eq _ hi D hw (isAlgebraic_one (R := StateField))
-    (hd (.inr 0)) (hd (.inr 1)) (hd (.inr 2)) (hd (.inr 3)) (by simpa using he)
-  have hb : coordinate 0 = 1 :=
-    (algebraMap StateField FreeField).injective (h.trans (map_one _).symm)
-  exact (generic_identity_and_obstruction.1.transcendental 0) (hb ▸ isAlgebraic_one)
+  apply (free_input_order_sum_counterexample _ hi D (c := 1) isAlgebraic_one
+    (hd (.inr 0)) (hd (.inr 1)) (hd (.inr 2)) (hd (.inr 3))).2
+  exact ⟨w, hw, by simpa using he⟩
