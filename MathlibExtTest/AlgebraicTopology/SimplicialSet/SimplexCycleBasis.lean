@@ -85,4 +85,10 @@ example : Module.finrank ℤ (LinearMap.ker ((((Δ[4] : SSet.{0}).skeleton 1 : S
 example : Module.finrank ℤ ↑(((Δ[4] : SSet.{0}).skeleton 3 : SSet).homology (C := ModuleCat ℤ)
     (ModuleCat.of ℤ ℤ) 2) = 4 :=
   (skeletonTop 4 1).finrank_eq.trans ((chainRank 4 3).trans (by decide))
+-- The singleton face selecting vertex 2 of the opposite facet represents [3] − [0],
+-- not its negative and not the class of vertex 2 in the full five-vertex skeleton.
+private def third : Face 4 1 := OrderEmbedding.ofStrictMono (fun _ ↦ 2)
+  (fun i j h ↦ (not_lt_of_ge (by omega) h).elim)
+example : ((vertexReduced 4).symm (gen third)).val = vertexClass 4 3 - vertexClass 4 0 :=
+  vertexReduced_symm_gen 4 third
 end TetrahedronCycles

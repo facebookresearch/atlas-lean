@@ -14,7 +14,7 @@ public import Mathlib.Algebra.Category.ModuleCat.Colimits
 public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
 public import Mathlib.LinearAlgebra.Finsupp.LinearCombination
 import Mathlib.Order.Fin.Tuple
-import Mathlib.Data.Fintype.Powerset
+import Mathlib.Order.Hom.PowersetCard
 public import Mathlib.LinearAlgebra.Dimension.Constructions
 import Mathlib.Tactic
 
@@ -79,7 +79,7 @@ the alternating boundaries in positive degrees.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author's online edition, §2.1, pp. 104–105, and §2.2, Exercise 16, p. 156, for the ordered
-face chains. The normalized simplicial-set comparison uses Mathlib's nondegenerate coproduct. -/
+face chains. The comparison with normalized simplicial-set chains is derived here. -/
 def normalizedEquiv (n k : ℕ) : Chains (n + 1) (k + 1) ≃ₗ[ℤ]
     (((Δ[n] : SSet.{0}).normalizedChainComplex (ModuleCat.of ℤ ℤ)).X k) :=
   (Finsupp.domLCongr (R := ℤ) (M := ℤ) stdSimplex.nonDegenerateEquiv.symm).trans
@@ -106,16 +106,14 @@ private lemma delete_simplex {n k : ℕ} (f : Face (n + 1) (k + 2)) (j : Fin (k 
 
 private lemma gen_ext {v k : ℕ} {M : Type*} [AddCommGroup M] [Module ℤ M]
     {l r : Chains v k →ₗ[ℤ] M} (h : ∀ f, l (gen f) = r (gen f)) : l = r := by
-  apply Finsupp.lhom_ext; intro f c
-  rw [← Finsupp.smul_single_one f c, l.map_smul, r.map_smul]
-  rw [show l (Finsupp.single f 1) = r (Finsupp.single f 1) from h f]
+  exact Finsupp.basisSingleOne.ext h
 
 private lemma native_faces (X : SSet.{0}) {k : ℕ} (s : X _⦋k + 1⦌) :
     ∑ j : Fin (k + 2), (-1 : ℤ) ^ j.val • X.ιNormalizedChainComplex (R := coeff) (X.δ j s) 1 =
       (X.normalizedChainComplex coeff).d (k + 1) k
         (X.ιNormalizedChainComplex (R := coeff) s 1) := by
   let ev : (coeff ⟶ (X.normalizedChainComplex coeff).X k) →+ (X.normalizedChainComplex coeff).X k :=
-    { toFun := fun a ↦ a (1 : ℤ), map_zero' := rfl, map_add' := fun _ _ ↦ rfl }
+    (LinearMap.evalAddMonoidHom (1 : ℤ)).comp ModuleCat.homAddEquiv.toAddMonoidHom
   have eq := congrArg ev (X.ιNormalizedChainComplex_d (R := coeff) s)
   simp only [map_sum, map_zsmul] at eq
   refine Eq.trans ?_ eq.symm
@@ -324,18 +322,11 @@ theorem boundaries_eq_cycles (n k : ℕ) : LinearMap.range (boundary (n + 1) (k 
   · intro x hx; refine ⟨cone x, ?_⟩
     simpa only [show boundary _ _ x = 0 from hx, map_zero, add_zero] using contraction n k x
 
-private def subsets (v k : ℕ) : Face v k ≃ {s : Finset (Fin v) // s.card = k} where
-  toFun f := ⟨univ.map f.toEmbedding, by simp⟩
-  invFun s := s.val.orderEmbOfFin s.property
-  left_inv f := RelEmbedding.ext fun i ↦
-    (congrFun (orderEmbOfFin_unique (s := univ.map f.toEmbedding)
-    (by simp) (f := ⇑f) (fun j ↦ mem_map.mpr ⟨j, mem_univ _, rfl⟩) f.strictMono) i).symm
-  right_inv s := Subtype.ext (map_orderEmbOfFin_univ ..)
-
 theorem chainRank (v m : ℕ) : Module.finrank ℤ (Chains v m) = v.choose m := by
-  let _ := Fintype.ofEquiv _ (subsets v m).symm
-  rw [Module.finrank_finsupp_self, Fintype.card_congr (subsets v m),
-    Fintype.card_finset_len, Fintype.card_fin]
+  let e : Face v m ≃ Set.powersetCard (Fin v) m := Set.powersetCard.ofFinEmbEquiv
+  let _ := Fintype.ofEquiv _ e.symm
+  rw [Module.finrank_finsupp_self, ← Nat.card_eq_fintype_card, Nat.card_congr e,
+    Set.powersetCard.card, Nat.card_fin]
 
 /-- **Binomial ranks of simplex chains, cycles and boundaries.** For the augmented integral
 complex of the standard $n$-simplex, the $k$-chains have rank $\binom{n+1}{k+1}$ and both
@@ -434,8 +425,8 @@ subcomplex itself, using normalized chains for the calculation. In positive degr
 ordinary and reduced homology agree.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author's online edition, §2.2, Exercise 16, p. 156. The comparison with the simplicial-set
-skeleton and its normalized chains is derived here. -/
+author's online edition, §2.2, Exercise 16, p. 156, poses the reduced rank calculation.
+The marked representatives on the simplicial-set skeleton are derived here. -/
 def skeletonTop (n i : ℕ) :
     ↑(((Δ[n] : SSet.{0}).skeleton (i + 2) : SSet).homology
       (C := ModuleCat ℤ) (ModuleCat.of ℤ ℤ) (i + 1)) ≃ₗ[ℤ]
@@ -576,8 +567,8 @@ $[j]-[0]$ for $j\ne0$. In particular it has $n$ generators, not $n+1$: retaining
 vertices as independent classes instead computes unreduced homology.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author's online edition, §2.2, Exercise 16, p. 156, in degree zero. The identification
-with the kernel of the simplicial augmentation is derived here. -/
+author's online edition, §2.2, Exercise 16, p. 156, poses the reduced rank calculation.
+The marked differences in the kernel of the simplicial augmentation are derived here. -/
 def vertexReduced (n : ℕ) : LinearMap.ker
     ((((Δ[n] : SSet.{0}).skeleton 1 : SSet).homology₀ε (ModuleCat.of ℤ ℤ)).hom) ≃ₗ[ℤ]
       Chains n 1 := by
@@ -608,4 +599,56 @@ theorem connected_aug_iso (n k : ℕ) : IsIso ((((Δ[n] : SSet.{0}).skeleton (k 
     (ModuleCat.of ℤ ℤ))) := by
   have := sk_connected n k
   exact inferInstanceAs (IsIso ((sk n (k + 1)).homology₀ε coeff))
+
+
+-- First read the vertex in the coproduct of connected components.
+private abbrev vh (n : ℕ) (j : Fin (n + 1)) := ((sk n 0).homology₀Iso coeff).inv
+  (Sigma.ι (fun _ : SSet.π₀ (sk n 0) ↦ coeff) (SSet.π₀.mk (vertex n 0 j)) (1 : ℤ))
+
+private lemma coord_v (n : ℕ) (j : Fin (n + 1)) : zeroCoord n (gen (faceVertex n j)) = vh n j := by
+  let X := sk n 0; let F := (zeroComponents n).trans (faceVertex n)
+  let q := ModuleCat.finsuppCoconeIsColimit ℤ ℤ (SSet.π₀ X)
+  let r := coproductIsCoproduct (fun _ : SSet.π₀ X ↦ coeff)
+  let e := q.coconePointUniqueUpToIso r
+  change (X.homology₀Iso coeff).inv (e.hom ((Finsupp.domLCongr (R := ℤ) (M := ℤ) F.symm) _)) = _
+  rw [gen, Finsupp.domLCongr_single]; apply congrArg ((X.homology₀Iso coeff).inv)
+  exact DFunLike.congr_fun (congrArg ModuleCat.Hom.hom
+    (q.comp_coconePointUniqueUpToIso_hom r ⟨SSet.π₀.mk (vertex n 0 j)⟩)) (1 : ℤ)
+
+private lemma vread (n : ℕ) (f : Face n 1) :
+    ((vertexReduced n).symm (gen f)).val = vh n ((f 0).succ) - vh n 0 := by
+  change zeroCoord n (((cycleCoordinates n 0).symm (gen f)).val) = _
+  rw [cycleCoordinates_symm_gen, boundary_gen, Fin.sum_univ_two]
+  have h0 : delete (coneFace f) 0 = faceVertex n (f 0).succ := by
+    apply RelEmbedding.ext; intro i; have : i = 0 := Subsingleton.elim ..; subst i; rfl
+  have h1 : delete (coneFace f) 1 = faceVertex n 0 := by
+    apply RelEmbedding.ext; intro i; have : i = 0 := Subsingleton.elim ..; subst i; rfl
+  simp [h0, h1, coord_v, sub_eq_add_neg]
+
+-- Class of the specified vertex in the ordinary simplicial chain complex.
+def vertexClass (n : ℕ) (j : Fin (n + 1)) :
+    ↑(((Δ[n] : SSet.{0}).skeleton 1 : SSet).homology (C := ModuleCat ℤ) (ModuleCat.of ℤ ℤ) 0) :=
+  let X := ((Δ[n] : SSet.{0}).skeleton 1 : SSet); let R := ModuleCat.of ℤ ℤ
+  let v : X _⦋0⦌ := ⟨stdSimplex.obj₀Equiv.symm j, (Δ[n] : SSet.{0}).mem_skeleton _ (by decide)⟩
+  ((X.chainComplex R).liftCycles (X.ιChainComplex v) 0 (by simp) (by simp) ≫
+    (X.chainComplex R).homologyπ 0) (1 : ℤ)
+
+private lemma vh_eq (n : ℕ) (j : Fin (n + 1)) : vh n j = vertexClass n j := by
+  let X := sk n 0
+  apply (X.homology₀Iso coeff).toLinearEquiv.injective
+  change (X.homology₀Iso coeff).toLinearEquiv ((X.homology₀Iso coeff).toLinearEquiv.symm _) = _
+  rw [LinearEquiv.apply_symm_apply]
+  exact (DFunLike.congr_fun (congrArg ModuleCat.Hom.hom
+    (X.liftCycles_ιChainComplex_homologyπ_homology₀Iso_hom coeff (vertex n 0 j))) (1 : ℤ)).symm
+
+/-- **A marked generator is a difference of two vertex classes.** In the reduced homology
+of the vertex skeleton, take the unit coordinate labeled by a nonzero vertex. Its image
+in ordinary degree-zero homology is the class of that vertex minus the class of vertex
+zero, with this order of subtraction.
+
+Source: Derived here for A. Hatcher,
+[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
+edition, §2.2, Exercise 16, p. 156, which poses the rank calculation, not this marking. -/
+theorem vertexReduced_symm_gen (n : ℕ) (f : Face n 1) : ((vertexReduced n).symm (gen f)).val =
+    vertexClass n (f 0).succ - vertexClass n 0 := by rw [vread, vh_eq, vh_eq]
 end SimplexFaceChains
