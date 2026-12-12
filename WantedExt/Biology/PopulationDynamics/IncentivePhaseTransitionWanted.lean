@@ -103,18 +103,23 @@ structure Valid (N : ℕ) (β δ ω : ℝ) : Prop where
 (11), Proposition 1.6 and Proposition 1.8 of the source's Supporting Information for reward,
 and its Section 2, equations (48), (49) and (51), for punishment).
 
-For a valid population and either case, the polynomial `P` has a unique positive root `u₀`, it
-is greater than one, `P` is positive exactly at the positive reals beyond it, and the
-derivative of the expected cost is positive wherever `P(u) ≤ 0` and a positive multiple of
-`F(u) + βδ` wherever `P(u) > 0`, at `u = e^{β(θ+δ)}`. The cost is differentiable in `θ`, and
-`F` attains a least value on `(u₀, ∞)`, so the hypotheses of the statements below can hold.
+For a valid population and either case, the polynomial `P` has a unique positive root `u₀`,
+`P` is positive exactly at the positive reals beyond it, and the derivative of the expected
+cost is positive wherever `P(u) ≤ 0` and a positive multiple of `F(u) + βδ` wherever
+`P(u) > 0`, at `u = e^{β(θ+δ)}`. The root is greater than one for reward and smaller than one
+for punishment, the two being reciprocal: `P̂(u) = -u^{2N-4} P(1/u)`, Proposition 2.2 of the
+Supporting Information. The cost is differentiable in `θ`, and `F` attains a least value on
+`(u₀, ∞)` — Proposition 1.8 for reward and Proposition 2.4 for punishment — so the hypotheses
+of the statements below can hold.
 
 Source: Duong and Han, arXiv:2103.01131v1, Supporting Information, Lemma 1.3, equations (10)
-and (11), Propositions 1.6 and 1.8, and Section 2, equations (46) to (51). -/
+and (11), Propositions 1.6 and 1.8, and Section 2, equations (46) to (51) with
+Propositions 2.2 and 2.4. -/
 theorem_wanted cost_sign_is_governed_by_F
     (reward : Bool) (N : ℕ) (β δ ω : ℝ) (hv : Valid N β δ ω) :
     ∃! u₀ : ℝ, 0 < u₀ ∧ pPoly reward N u₀ = 0 ∧
-      (1 < u₀ ∧ {u : ℝ | 0 < u ∧ 0 < pPoly reward N u} = Ioi u₀ ∧
+      ((if reward then 1 < u₀ else u₀ < 1) ∧
+        {u : ℝ | 0 < u ∧ 0 < pPoly reward N u} = Ioi u₀ ∧
         Differentiable ℝ (expectedCost reward N β δ) ∧
         (∃ Fstar : ℝ, IsLeast (fFun reward N '' Ioi u₀) Fstar) ∧
         (∀ θ : ℝ, pPoly reward N (uOf β δ θ) ≤ 0 → 0 < deriv (expectedCost reward N β δ) θ) ∧
@@ -136,8 +141,8 @@ institutional reward or of punishment:
    whatever the population size: there are three incentives, in order, at which it is positive,
    negative and positive.
 
-Source: Duong and Han, arXiv:2103.01131v1, Theorem 3.2, with Propositions 1.8 and its
-counterpart in Section 2 of the Supporting Information for the minimizer. -/
+Source: Duong and Han, arXiv:2103.01131v1, Theorem 3.2, with Proposition 1.8 of the Supporting
+Information for reward and Proposition 2.4 for punishment, which give the minimizer. -/
 theorem_wanted incentive_cost_phase_transition
     (reward : Bool) (N : ℕ) (β δ ω u₀ Fstar : ℝ) (hv : Valid N β δ ω)
     (hroot : {u : ℝ | 0 < u ∧ 0 < pPoly reward N u} = Ioi u₀)
@@ -167,7 +172,8 @@ Mathematica)", through the Sturm sequence of the polynomial whose positive roots
 population size can be removed.
 
 Source: Duong and Han, arXiv:2103.01131v1, Theorem 3.2(2) and Algorithm 3.3, with
-Proposition 1.8 of the Supporting Information. -/
+Proposition 1.8 of the Supporting Information for reward and Proposition 2.4 for
+punishment. -/
 theorem_wanted incentive_cost_two_sign_changes
     (reward : Bool) (N : ℕ) (β δ ω u₀ Fstar : ℝ) (hv : Valid N β δ ω) (hN : N ≤ 100)
     (hroot : {u : ℝ | 0 < u ∧ 0 < pPoly reward N u} = Ioi u₀)
