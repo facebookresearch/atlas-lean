@@ -34,6 +34,7 @@ every dimension are stated as well.
 - [A plurisubharmonic function attaining its maximum is constant](a-plurisubharmonic-function-attaining-its-maximum-is-constant.md)
 - [A plurisubharmonic maximum on an irreducible analytic subvariety](a-plurisubharmonic-maximum-on-an-irreducible-analytic-subvariety.md)
 - [Harnack's inequality for harmonic functions](harnack-inequality.md)
+- [An explicit Harnack comparison along a chain of discs](an-explicit-harnack-comparison-along-a-chain-of-discs.md)
 
 ## Radial profiles on spherical shells
 
