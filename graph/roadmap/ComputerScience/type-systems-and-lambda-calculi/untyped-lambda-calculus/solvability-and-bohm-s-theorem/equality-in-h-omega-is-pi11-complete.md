@@ -17,7 +17,7 @@ is $\Pi^1_1$-complete under computable many-one reductions. This resolves Barend
 
 ## Proof depends on
 
-- [Solvable terms are those with a head normal form](solvable-terms-are-those-with-a-head-normal-form.md)
+- [Solvable terms are those with a head normal form](solvability-head-normal-forms-and-head-reduction.md)
 - [Well-foundedness of recursive trees is Π¹₁-complete](well-founded-recursive-trees-are-pi11-complete.md)
 - [Barendregt's encoding of subtree well-foundedness into Hω](barendregt-tree-encoding-in-h-omega.md)
 

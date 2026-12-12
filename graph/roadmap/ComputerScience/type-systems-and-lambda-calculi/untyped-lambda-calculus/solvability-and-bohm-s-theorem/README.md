@@ -3,7 +3,11 @@
 Head normal forms, solvable terms and the separation results of the untyped λ-calculus: the Scott–Curry undecidability theorem, the second fixed point theorem, finite developments, Böhm's separation theorem and the maximality of βη-conversion.
 
 - [Head normal forms and solvable terms](head-normal-forms-and-solvable-terms.md)
-- [Solvable terms are those with a head normal form](solvable-terms-are-those-with-a-head-normal-form.md)
+- [Prime types and the generation lemma for intersection typings](generation-lemma-for-intersection-typings.md)
+- [Substituting types for type variables preserves intersection typings](substituting-type-variables-in-typings.md)
+- [Backward η-steps preserve intersection typings up to instantiation](backward-eta-steps-preserve-intersection-typing.md)
+- [Solvable terms are those with a head normal form](solvability-head-normal-forms-and-head-reduction.md)
+- [Solvable terms are those that βη-reduce to a head normal form](solvable-iff-beta-eta-reduces-to-head-normal.md)
 - [The Scott–Curry theorem](scott-curry-theorem.md)
 - [The second fixed point theorem](second-fixed-point-theorem.md)
 - [Residuals and developments](residuals-and-developments.md)

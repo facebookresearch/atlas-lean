@@ -10,7 +10,7 @@ Every [partial recursive function](../partial-recursive-functions.md) $f : \math
 ## Proof depends on
 
 - [Fixed point theorem for the λ-calculus](../../../ComputerScience/type-systems-and-lambda-calculi/untyped-lambda-calculus/beta-reduction-and-confluence/fixed-point-theorem-for-the-lambda-calculus.md)
-- [Solvable terms are those with a head normal form](../../../ComputerScience/type-systems-and-lambda-calculi/untyped-lambda-calculus/solvability-and-bohm-s-theorem/solvable-terms-are-those-with-a-head-normal-form.md)
+- [Solvable terms are those with a head normal form](../../../ComputerScience/type-systems-and-lambda-calculi/untyped-lambda-calculus/solvability-and-bohm-s-theorem/solvability-head-normal-forms-and-head-reduction.md)
 - [A standard form for partial recursive functions](standard-form-of-partial-recursive-functions.md)
 - [Primitive recursive functions are λ-definable](primitive-recursive-is-lambda-definable.md)
 
