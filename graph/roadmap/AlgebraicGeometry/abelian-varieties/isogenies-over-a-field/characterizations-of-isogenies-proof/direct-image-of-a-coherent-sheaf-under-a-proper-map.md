@@ -7,13 +7,11 @@ $\mathcal{O}_T$-module.
 Source: Milne states this as established, with the projection $W \times T \to T$ for a complete
 variety $W$ as an example, and omits its proof.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Geometrically reduced variety over a field](../../../schemes-and-morphisms/varieties-over-a-field/is-variety.md), for varieties over $k$
-
-## Proof depends on
-
-This node has no prerequisites.
 
 ## Sources
 
