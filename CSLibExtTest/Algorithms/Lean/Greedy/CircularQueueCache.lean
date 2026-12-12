@@ -47,4 +47,43 @@ private meta def checkMisses (cache : IdealCache.Config) (start : State 9) : IO 
 
 #eval checkMisses ⟨8, 4, by decide, by decide⟩ ⟨8, 0⟩
 
+-- A misaligned thirty-five-word buffer spans three lines of sixteen words. Starting
+-- with head at the last slot and sixteen occupied slots, interleave *both* cursors for
+-- more than two full circuits. With two lines the proved bound is 32 on 144 operations.
+private def largeStart : State 35 := ⟨34, 16⟩
+private def manyOps : List Op := (List.replicate 72 [.dequeue, .enqueue]).flatten
+private def wide : IdealCache.Config := ⟨32, 16, by decide, by decide⟩
+
+private theorem alternating_counts (n : ℕ) :
+    let os := (List.replicate n [Op.dequeue, Op.enqueue]).flatten
+    os.length = 2 * n ∧ os.count .dequeue = n ∧ os.count .enqueue = n := by
+  induction n with
+  | zero => decide
+  | succ n ih =>
+    simp only [List.replicate_succ, List.flatten_cons, List.cons_append, List.nil_append,
+      List.length_cons, List.count_cons_self,
+      List.count_cons_of_ne (by decide : Op.dequeue ≠ .enqueue),
+      List.count_cons_of_ne (by decide : Op.enqueue ≠ .dequeue)]
+    exact ⟨by rw [ih.1]; omega, congrArg Nat.succ ih.2.1, congrArg Nat.succ ih.2.2⟩
+
+example (xs : List ℕ) (h : addresses 7 largeStart manyOps = some xs) : wide.cacheMisses xs ≤ 32 := by
+  have count := alternating_counts 72
+  change manyOps.length = 144 ∧ manyOps.count .dequeue = 72 ∧ manyOps.count .enqueue = 72 at count
+  have bound := cacheMisses_le_cursor_counts wide (by decide) h
+  rw [count.2.1, count.2.2] at bound; exact bound
+
+-- Independently check the cold optimal miss counts, not just the loose upper bound.
+-- Three lines hold the whole buffer; one cannot keep both cursor lines simultaneously.
+private meta def checkInterleaved (xs : Option (List ℕ)) : IO Unit := do
+  let some ys := xs | throw (IO.userError "expected a legal 144-access trace")
+  unless ys.take 6 == [41, 22, 7, 23, 8, 24] do
+    throw (IO.userError "incorrect interleaving or wrap")
+  for (cfg, expected) in
+      [((⟨16, 16, by decide, by decide⟩ : IdealCache.Config), 142),
+       (⟨32, 16, by decide, by decide⟩, 13), (⟨48, 16, by decide, by decide⟩, 3)] do
+    unless cfg.cacheMisses ys == expected do throw (IO.userError "unexpected cold miss count")
+
+#eval checkInterleaved (addresses 7 ⟨34, 16⟩ (slots := 35)
+  (List.replicate 72 [Op.dequeue, Op.enqueue]).flatten)
+
 end Cslib.Algorithms.Lean.CircularQueueCacheTest
