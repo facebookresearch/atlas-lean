@@ -24,7 +24,7 @@ $$(G \times P) \Rightarrow Q,$$
 
 where $\times$ is the product of graphs, which expresses conjunction. A heap $G_0$ is a counterexample to this implication exactly when $G_0$ is a corresponder graph with $G_0 \to G$: from left to right, $G_0 \to G \times P$ and $\lnot(G_0 \to Q)$ give both halves of the characterization, hence that $G_0$ is a corresponder graph, and also $G_0 \to G$; from right to left, a corresponder graph satisfying $G$ maps into $P$ and not into $Q$, so it maps into $G \times P$ and witnesses the failure. Deciding implication would therefore decide [satisfiability over corresponder graphs](satisfiability-over-corresponder-graphs-is-undecidable.md), which is undecidable.
 
-Implication is [co-recognizable](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-co-recognizable.md) by an elementary argument not stated in the source: implication fails exactly when some heap is a counterexample, heaps are finite graphs that can be enumerated, and whether a heap $H$ maps homomorphically to a finite graph can be decided by trying every map.
+The source states that implication is [co-recognizable](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-co-recognizable.md); the elementary argument for it is not spelled out there and is this: implication fails exactly when some heap is a counterexample, heaps are finite graphs that can be enumerated, and whether a heap $H$ maps homomorphically to a finite graph can be decided by trying every map.
 
 ## Remarks
 

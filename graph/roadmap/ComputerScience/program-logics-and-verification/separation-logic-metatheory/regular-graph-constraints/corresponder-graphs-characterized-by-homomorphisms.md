@@ -6,7 +6,7 @@ $$G_0 \to (P \wedge \lnot Q) \quad \text{iff} \quad G_0 \text{ is a corresponder
 
 where the right-hand side is being a [corresponder graph](corresponder-graphs.md); that is, $G_0$ is a corresponder graph exactly when there is a [homomorphism](is-hom.md) $G_0 \to P$ and there is no homomorphism $G_0 \to Q_i$ for any $0 \le i \le 16$.
 
-So the class of corresponder graphs, which is not itself given by a single regular graph constraint, is cut out of the heaps by one constraint together with the negations of seventeen others. This is what lets the undecidability of [satisfiability over corresponder graphs](satisfiability-over-corresponder-graphs-is-undecidable.md) be transported to a question about [implication](implies-over.md) between two constraints, since a failed implication is exactly a heap satisfying one constraint and not another.
+So the class of corresponder graphs is cut out of the heaps by one constraint together with the negations of seventeen others. This is what lets the undecidability of [satisfiability over corresponder graphs](satisfiability-over-corresponder-graphs-is-undecidable.md) be transported to a question about [implication](implies-over.md) between two constraints, since a failed implication is exactly a heap satisfying one constraint and not another.
 
 ## Depends on
 
@@ -25,4 +25,5 @@ The source states the equivalence as displayed above and proves it in both direc
 
 ## Sources
 
-- Viktor Kuncak and Martin Rinard, "Typestate Checking and Regular Graph Constraints", arXiv:cs/0408014v1, <https://arxiv.org/abs/cs/0408014v1>, Section 3.3, Proposition 37 with its proof, and the figures defining $P$ and $Q_0$ through $Q_{16}$. The refereed version is "Existential Heap Abstraction Entailment Is Undecidable", in *Static Analysis (SAS 2003)*, Lecture Notes in Computer Science 2694, Springer, 2003, pp. 418–438, <https://doi.org/10.1007/3-540-44898-5_24>.
+- Viktor Kuncak and Martin Rinard, "Existential Heap Abstraction Entailment Is Undecidable", in *Static Analysis (SAS 2003)*, Lecture Notes in Computer Science 2694, Springer, 2003, pp. 418–438, <https://doi.org/10.1007/3-540-44898-5_24>; read in the authors' copy at <http://people.csail.mit.edu/rinard/paper/sas03.pdf>: Proposition 17 (the characterization; the refereed version gives only a proof sketch and defers the details to the technical report).
+- The earlier technical report, "Typestate Checking and Regular Graph Constraints", arXiv:cs/0408014v1, <https://arxiv.org/abs/cs/0408014v1>, Section 3.3, Proposition 37 with its proof, and the figures defining $P$ and $Q_0$ through $Q_{16}$. The refereed version is "Existential Heap Abstraction Entailment Is Undecidable", in *Static Analysis (SAS 2003)*, Lecture Notes in Computer Science 2694, Springer, 2003, pp. 418–438, <https://doi.org/10.1007/3-540-44898-5_24>.
