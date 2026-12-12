@@ -34,14 +34,15 @@ unit of mass:
   For `m > 0` the conditioned process is Feller's diffusion with growth rate `-m`, which is why
   `p(m, Λ)` depends on `|m|` (Maruyama and Kimura 1974, as cited by the source).
 * The offspring variance of the diffusion approximation is `1` (Poisson offspring), which gives
-  the generator `x f'' / 2 + m x f'`; the source's Eq. 3 and Eq. 4 correspond to it.
+  the generator `x f'' / 2 + m x f'`, that of `MathlibExt.Probability.FellerBranchingDiffusion`
+  (`b x f'' + r x f'`) with `b = 1/2` and `r = m`; the source's Eq. 3 and Eq. 4 correspond to it.
 
 ## References
 
 * M. M. Osmond, S. P. Otto and G. Martin, *Genetic paths to evolutionary rescue and the
   distribution of fitness effects along them*, Genetics 214 (2020), 493–510,
   <https://doi.org/10.1534/genetics.119.302890>; read as the PMC copy PMC7017017 (published online
-  December 2019): Eqs. (3) and (4), after Martin et al. (2013), equation S1.5.
+  December 2019): Eqs. (3) and (4), taken from Martin et al. (2013), equation S1.5.
 -/
 
 @[expose] public section
@@ -59,7 +60,9 @@ Then the probability that `Z` never hits `0` is `p_est(m)` (`establishmentProb`)
 hit `0` have a finite integral, and the probability that the lineage hits `0` and produces a
 rescue genotype is the probability that it hits `0` times `p(m, Λ)` (`rescueProb`).
 
-Source: Osmond, Otto and Martin (2020), Eqs. 3 and 4. -/
+Source: Osmond, Otto and Martin (2020), Eqs. 3 and 4, which they take from Martin et al. (2013,
+equation S1.5; cf. Iwasa et al. 2004a, equation A.3) and from the diffusion approximation of the
+demography; the statement here is the exact form for the diffusion behind their approximations. -/
 theorem_wanted feller_establishment_and_rescue {Ω : Type*} [MeasurableSpace Ω]
     (P : Measure Ω) [IsProbabilityMeasure P] (m Λ : ℝ) (hΛ : 0 ≤ Λ) (Z : ℝ≥0 → Ω → ℝ)
     (hZ : IsFellerProcess m 1 P Z) (E : Ω → ℝ) (hE : P.map E = expMeasure 1)
