@@ -31,8 +31,7 @@ $h_2(\Theta(0)) = h_\Theta(A, L)$.
 
 This is Pazuki's Lemma 5.2. He writes $\hat h_L(P)$ on the left-hand side, the Néron–Tate height.
 The derivation he gives yields the left-hand side above: for $P$ one of the sections
-$\varepsilon_x$ of the model, his Theorem 3.4 (ii) and Remark 3.5 give $\hat h_{L^{\otimes r^2}}(P)
-= r^2 \hat h_L(P)$, as for the
+$\varepsilon_x$ of the model, it is $\hat h_{L^{\otimes r^2}}(P) = r^2 \hat h_L(P)$ by the
 [Néron–Tate heights on Moret-Bailly models](../moret-bailly-models/neron-tate-heights-on-moret-bailly-models.md)
 applied to the model with $\overline{\mathcal{L}}^{\otimes r^2}$.
 
