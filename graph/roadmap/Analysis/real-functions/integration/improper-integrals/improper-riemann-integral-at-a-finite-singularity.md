@@ -23,7 +23,9 @@ $$
 
 The improper integral from $a$ to $b$ converges precisely when $L$ and $R$ both exist separately as real numbers. Its value is then $L+R$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Rs Integral](../the-riemann-stieltjes-integral/rs-integral.md): the truncated intervals carry the proper integral with identity integrator.
 - [Rs Sum id](../the-riemann-stieltjes-integral/rs-sum-id.md)
