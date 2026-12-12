@@ -20,7 +20,7 @@ triangles. Conjecture: `G_W` is isomorphic to `G_B`.
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.Combinatorics.SimplicialSphereShared
+public import MathlibExt.Combinatorics.SimplicialSphereShared
 
 @[expose] public section
 
@@ -29,11 +29,12 @@ namespace MathlibExt.Combinatorics.SphereTriangulationColourGroupsKourovka17Prob
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 17.35 (I. M.
-Wanless, N. J. Cavenagh). UnsolvedMath record UM-00701337 (`KOU-17.35`), dataset ulamai/UnsolvedMath
-v1.8.0.
+Wanless, N. J. Cavenagh). UnsolvedMath record UM-00701337 (`KOU-17.35`), dataset
+ulamai/UnsolvedMath
+v1.8.0, CC BY 4.0.
 
 A finite triangulation of the sphere is the shared `FiniteSimplicialSphere 3`
-(`WantedExt.Combinatorics.SimplicialSphereShared`): a finite geometric simplicial complex in `ℝ³`
+(`MathlibExt.Combinatorics.SimplicialSphereShared`): a finite geometric simplicial complex in `ℝ³`
 whose underlying space is homeomorphic to `S²` (by Steinitz's theorem every finite simplicial
 triangulation of the sphere is realizable this way). Its triangles are the faces with three
 vertices. A proper colouring is `white : Finset ℝ³ → Bool` giving different colours to distinct
