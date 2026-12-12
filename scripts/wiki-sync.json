@@ -126292,6 +126292,7 @@
 "MathlibExt.Geometry.InscribedRegularOctahedronWanted.Sphere2": "d5ef871b18b239a7",
 "MathlibExt.Geometry.InscribedRegularOctahedronWanted.conjecture": "abfb488e48366782",
 "MathlibExt.Geometry.InscribedRegularOctahedronWanted.conjecture_holds": "495110ad7c845932",
+"MathlibExt.Geometry.InscribedTetrahedronWanted.exists_regularTetrahedron_inscribed": "024d49aa51ea860d",
 "MathlibExt.Geometry.IntegerProgramming.Box": "c574150e48a82aa1",
 "MathlibExt.Geometry.IntegerProgramming.Box.Contains": "68f051dd67c436ca",
 "MathlibExt.Geometry.IntegerProgramming.Box.contains_iff": "45c3f038c18fc208",
