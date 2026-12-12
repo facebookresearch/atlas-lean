@@ -17,7 +17,7 @@ No uniform statement is made when $k$ is part of the input: with $k$ unbounded e
 
 ## Proof depends on
 
-- [Regular-ordered word equations are NP-complete](regular-ordered-equations-are-np-complete.md)
+- [Regular-ordered word equation satisfiability is NP-hard](regular-ordered-satisfiability/regular-ordered-satisfiability-is-np-hard.md)
 
 ## Expansion
 
