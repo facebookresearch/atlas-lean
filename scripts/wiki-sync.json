@@ -29746,6 +29746,8 @@
 "Cslib.Algorithms.Lean.MaxCut.integral_cutWeight_fairLaw_eq_avg": "adbdfef9b1d07919",
 "Cslib.Algorithms.Lean.MaxCut.integral_cutWeight_of_iIndepFun": "674735f7ad30e60d",
 "Cslib.Algorithms.Lean.MaxCut.integral_cutWeight_of_pairwise": "8078f108ed30c4d2",
+"Cslib.Algorithms.Lean.MaxCut.le_measureReal_fairLaw_half_le_cutCount": "763d89566e7eb280",
+"Cslib.Algorithms.Lean.MaxCut.le_measureReal_fairRuns_exists_half_le_cutCount": "ec8e5434424542f7",
 "Cslib.Algorithms.Lean.MaxCut.locally_optimal_cut_ge": "de761aa3a62a4489",
 "Cslib.Algorithms.Lean.MaxCut.maxCutWeight": "9fbd2724b355d401",
 "Cslib.Algorithms.Lean.MaxCut.maxCutWeight_le_two_mul_avg": "0bd849f9e5fee8d6",
