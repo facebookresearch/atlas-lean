@@ -8,6 +8,7 @@ Integral and algebraic elements over commutative rings, integral closure and int
 - [The elements integral over a commutative ring form a subalgebra](algebraic-integers-ring.md)
 - [Integral algebra over a commutative ring: every element is a root of a monic polynomial](integral-extension.md)
 - [Transitivity of integrality](integrality-transitive.md)
+- [Integral closure and reductions of ideals](integral-closure-and-reductions-of-ideals/README.md)
 - [Primes of the generic fibre of an integral extension](minimal-primes-tensor-product-fraction-r.md)
 - [Span descent after adjoining a transcendental constant](mem-span-of-adjoin-simple-constants-tran.md)
 - [Polynomials with nonzero residue avoid height-one primes](aeval-not-mem-of-height-eq-one-of-map-re.md)

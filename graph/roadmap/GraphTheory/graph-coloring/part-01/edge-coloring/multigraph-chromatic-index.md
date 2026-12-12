@@ -11,5 +11,6 @@ Statement prerequisites:
 
 ## Sources
 
+- Reinhard Diestel, *Graph Theory*, 6th ed., [Chapter 5, p. 124](https://www.math.uni-hamburg.de/home/diestel/books/graph.theory/preview/Ch5.pdf#page=2), identifies edge colouring with vertex colouring of the line graph for simple graphs. The finite-edge bound and the empty-edge characterization are proved here.
 - G. Chen, G. Jing and W. Zang, "Proof of the Goldberg–Seymour conjecture on edge–colorings of multigraphs", *Journal of Combinatorial Optimization* 50(3), article 23, 2025, doi:10.1007/s10878-025-01348-6: Section 1, first paragraph, and Section 2.1, "Terminology and notation" (proper edge colorings of a multigraph and the chromatic index as the minimum number of colors).
 - J. McDonald, "On Galvin orientations of line graphs and list-edge-colouring", arXiv:1508.01820v1, 2015: Section 1, p. 1 (multiple edges allowed, no loops; $k$-edge-colourings and the chromatic index $\chi'(G)$ as the least such $k$).
