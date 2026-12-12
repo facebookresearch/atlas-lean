@@ -9,6 +9,7 @@ The pair $(i, j)$ is chosen after the list is fixed and independently of the key
 ## Depends on
 
 - [Computational universal hash function](computational-universal-hash.md)
+- [Batch-game criterion for multi-query security](multi-query-secure-iff.md)
 
 ## Sources
 
