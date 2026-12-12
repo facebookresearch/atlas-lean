@@ -134,7 +134,8 @@ theorem exists_quasiStaticApproximation {n : ℕ} {K : Set (EuclideanSpace ℝ (
       _ = |x i| * |(f x i - β i) / x i - s| := by
         rw [← abs_mul, abs_sub_comm]
         congr 1
-        field_simp [hxi.ne'] <;> ring
+        field_simp [hxi.ne']
+        ring
       _ ≤ D * (ε / D) := mul_le_mul hxD (hnet x hx).le (abs_nonneg _) hD.le
       _ = ε := by field_simp
   choose m c w b herr using one
@@ -166,8 +167,7 @@ theorem exists_quasiStaticApproximation {n : ℕ} {K : Set (EuclideanSpace ℝ (
 /-- With one executive coordinate initially $2$, basal rate $1$, and every hidden concentration
 initially zero, no trajectory satisfying the executive equation even at time zero stays in
 $[1,2]$ throughout $[0,1]$, regardless of the width and the output weights. The time derivative
-at zero need only be the right derivative within $[0,1]$. The zero target field, by contrast,
-has the constant solution $2$ in that box.
+at zero need only be the right derivative within $[0,1]$.
 
 Sources:
 Derived here from Dack, Qureshi, Ouldridge and Plesa, *Recurrent neural chemical reaction

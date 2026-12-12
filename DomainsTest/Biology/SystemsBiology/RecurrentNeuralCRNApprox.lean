@@ -13,10 +13,17 @@ import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Tactic.NormNum
 
+/-! # Tests for the reduced field and the initial-boundary obstruction -/
+
+@[expose] public section
+
 open RecurrentNeuralCRN Set
 open scoped NNReal
 
-example : activation 1 0 = 1 := by norm_num [activation, Real.sqrt_eq_iff_mul_self_eq]
+example : activation 1 0 = 1 := by
+  have hs : Real.sqrt 4 = 2 := (Real.sqrt_eq_iff_mul_self_eq (by norm_num) (by norm_num)).2
+    (by norm_num)
+  norm_num [activation, hs]
 
 example {n : ℕ} (β : Fin n → ℝ≥0) (γ : ℝ) (x : EuclideanSpace ℝ (Fin n)) (i : Fin n) :
     reducedField (m := 0) β γ (fun _ ↦ Fin.elim0) Fin.elim0 Fin.elim0 x i = β i := by
