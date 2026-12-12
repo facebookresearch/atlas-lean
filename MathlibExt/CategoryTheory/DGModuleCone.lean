@@ -241,6 +241,36 @@ def coneInclusion {C : DGCat k} {M N : RightModule k C} (f : M ⟶ N) : N ⟶ co
     (fun _ => (mem_dgCycles k).2 ((dgDifferential_linearHomComplex k 0 _).trans (δ_ofHom _)))
     (fun {_ _} n a => inr_naturality f n a)
 
+set_option maxHeartbeats 1000000 in
+-- The family's type names the action of the assembled cone module, as in `inr_naturality`.
+/-- The pointwise projection `mappingCone.fst` is a natural family of degree one. -/
+theorem fst_isNatural {C : DGCat k} {M N : RightModule k C} (f : M ⟶ N) :
+    DGFunctor.IsNatural (F := coneModule f) (G := M) (n := 1)
+      (fun x => ((CochainComplex.mappingCone.fst (moduleComponent f x)).val :
+        DGHom k 1 _ _)) := by
+  rw [DGFunctor.isNatural_def]
+  intro x y p m a h₁ h₂
+  refine Cochain.ext _ _ fun r r' hrr' ↦ ?_
+  rw [dgComp_v k _ _ h₁ r (r + p) r' rfl (by omega),
+    Cochain.units_smul_v, dgComp_v k _ _ h₂ r (r + 1) r' rfl (by omega),
+    coneModule_dgMap_v, coneAction]
+  obtain rfl : r' = r + p + 1 := by omega
+  simp only [Preadditive.add_comp, Category.assoc,
+    CochainComplex.mappingCone.inl_v_fst_v, CochainComplex.mappingCone.inr_f_fst_v,
+    Linear.units_smul_comp, Limits.comp_zero, Category.comp_id,
+    add_zero, smul_smul, mul_one, Int.units_mul_self, one_smul]
+  rw [one_mul, Int.units_mul_self, one_smul]
+
+set_option maxHeartbeats 1000000 in
+-- Same elaboration cost as `fst_isNatural`: the type names the assembled cone module.
+/-- The projection of the cone onto the source module, a closed morphism of degree one whose
+components are the pointwise `mappingCone.fst`. -/
+def coneProjection {C : DGCat k} {M N : RightModule k C} (f : M ⟶ N) :
+    DGHom k 1 (coneModule f) M :=
+  (DGFunctor.dgHomEquiv k (coneModule f) M 1).symm
+    ⟨fun x => ((CochainComplex.mappingCone.fst (moduleComponent f x)).val : DGHom k 1 _ _),
+      (DGFunctor.mem_natTransSubmodule).2 (fst_isNatural f)⟩
+
 end MathlibExt.CategoryTheory.DGModuleConeShiftModels
 
 end
