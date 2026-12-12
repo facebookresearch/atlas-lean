@@ -25,7 +25,7 @@ of [Bell basis and maximally entangled states](../../../QuantumInformation/quant
     $$
 
     Each marginal is $\frac12$, and for $\mathbf a = \mathbf b$ the outcomes are opposite with probability $1$ (perfect anticorrelation).
-4. (Violation of Bell's inequality.) The correlation function $P(\mathbf a, \mathbf b) = -\mathbf a\cdot\mathbf b$ is perfectly anticorrelated at equal settings, the hypothesis of [Bell's 1964 inequality](../../../QuantumInformation/quantum-foundations/states-and-measurements-on-operator-algebras/bell-1964-inequality.md), but violates its conclusion $|P(\mathbf a, \mathbf b) - P(\mathbf a, \mathbf c)| \le 1 + P(\mathbf b, \mathbf c)$: for coplanar unit vectors with $\angle(\mathbf a, \mathbf b) = \angle(\mathbf b, \mathbf c) = \pi/3$ and $\angle(\mathbf a, \mathbf c) = 2\pi/3$, the left side is $1$ and the right side is $\frac12$. Hence no local hidden-variable model in the sense of that page reproduces these quantum correlations.
+4. (Violation of Bell's inequality.) The function $P(\mathbf a, \mathbf b) = -\mathbf a\cdot\mathbf b$ of part 2 is exactly the singlet correlation that, by part 2 of [Bell's 1964 inequality](../../../QuantumInformation/quantum-foundations/states-and-measurements-on-operator-algebras/bell-1964-inequality.md), satisfies the perfect-anticorrelation hypothesis of that inequality and violates its bound. Hence no local hidden-variable model in the sense of that page reproduces the spin correlations of the singlet.
 
 ## Depends on
 
@@ -39,7 +39,7 @@ of [Bell basis and maximally entangled states](../../../QuantumInformation/quant
 
 ## Remarks
 
-Part 2 follows from part 1: $(\mathbf a\cdot\boldsymbol\sigma \otimes \mathbf b\cdot\boldsymbol\sigma)|\psi^-\rangle = -(I \otimes (\mathbf b\cdot\boldsymbol\sigma)(\mathbf a\cdot\boldsymbol\sigma))|\psi^-\rangle$, and $(\mathbf b\cdot\boldsymbol\sigma)(\mathbf a\cdot\boldsymbol\sigma) = (\mathbf a\cdot\mathbf b) I - i(\mathbf a \times \mathbf b)\cdot\boldsymbol\sigma$ with $\langle\psi^-|I\otimes\sigma_k|\psi^-\rangle = 0$. Bohm recast the argument of Einstein, Podolsky and Rosen in this spin form, and Bohm and Aharonov discussed its experimental realization; the bound violated here is Bell's original one, and the CHSH and Tsirelson bounds are treated on the Bell-inequality page.
+Part 2 follows from part 1: $(\mathbf a\cdot\boldsymbol\sigma \otimes \mathbf b\cdot\boldsymbol\sigma)|\psi^-\rangle = -(I \otimes (\mathbf b\cdot\boldsymbol\sigma)(\mathbf a\cdot\boldsymbol\sigma))|\psi^-\rangle$, and $(\mathbf b\cdot\boldsymbol\sigma)(\mathbf a\cdot\boldsymbol\sigma) = (\mathbf a\cdot\mathbf b) I - i(\mathbf a \times \mathbf b)\cdot\boldsymbol\sigma$ with $\langle\psi^-|I\otimes\sigma_k|\psi^-\rangle = 0$. Bohm recast the argument of Einstein, Podolsky and Rosen, treated in [the Einstein–Podolsky–Rosen argument](../../../QuantumInformation/quantum-foundations/the-einstein-podolsky-rosen-argument/README.md), in this spin form, and Bohm and Aharonov discussed its experimental realization; the bound violated here is Bell's original one, and the CHSH and Tsirelson bounds are treated on the Bell-inequality page.
 
 ## Sources
 

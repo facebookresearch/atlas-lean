@@ -32,6 +32,10 @@ None.
 
 None.
 
+## Informally uses
+
+- [Quantum channel](../../../QuantumInformation/quantum-operations/quantum-channel.md): each $T_i$ is the infinite-dimensional analogue of a quantum channel, a completely positive trace-preserving map, on trace-class operators on $L^2(\mathbb{R}^{3N})$; the linked page treats finite-dimensional matrix algebras only.
+
 ## Remarks
 
 GRW suggested $r_C \approx 10^{-7}\,\mathrm{m}$ and $\lambda \approx 10^{-16}\,\mathrm{s}^{-1}$, so isolated microscopic particles almost never localize while macroscopic superpositions are suppressed rapidly. The model makes predictions that differ from standard quantum mechanics, for instance spontaneous heating, and experimental bounds constrain its parameters; it is stated here as a mathematical model of one of the unconventional ontologies Penrose discusses, beside the gravitational proposal built on [the Diósi–Penrose energy](diosi-penrose-gravitational-energy.md). Continuous versions (CSL) replace the jumps by a diffusion.

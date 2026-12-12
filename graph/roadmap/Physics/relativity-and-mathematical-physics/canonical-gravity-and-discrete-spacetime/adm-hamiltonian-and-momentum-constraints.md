@@ -26,7 +26,7 @@ Setting. Units with $16\pi G = 1$. $\Sigma$ is a closed (compact, boundaryless) 
     - Hamilton's equations $\partial_t q_{ij} = \delta H_{\mathrm{ADM}}/\delta \pi^{ij}$, $\partial_t \pi^{ij} = -\delta H_{\mathrm{ADM}}/\delta q_{ij}$ hold, and $\mathcal{H} = 0$, $\mathcal{H}_i = 0$ at every $t \in I$;
     - the metric $g$ built from $(N, N^i, q_{ij})$ satisfies $R_{ab}(g) = 0$ on $I \times \Sigma$, and $\pi^{ij}$ is given by part 1.
 
-    The first Hamilton equation reads $\partial_t q_{ij} = 2N q^{-1/2}\big(\pi_{ij} - \tfrac12 \pi q_{ij}\big) + D_i N_j + D_j N_i$, which is part 1 combined with the formula for $K_{ij}$; given it, the second is equivalent to the Ricci equation of the ADM decomposition.
+    The first Hamilton equation reads $\partial_t q_{ij} = 2N q^{-1/2}\big(\pi_{ij} - \tfrac12 \pi q_{ij}\big) + D_i N_j + D_j N_i$, which is part 1 combined with the formula for $K_{ij}$; given it, the second is equivalent, where $\mathcal H = 0$, to the spatial Ricci equation of the ADM decomposition.
 
 Lapse and shift are Lagrange multipliers: their variations give the constraints, and they are not determined by the equations, reflecting the freedom to choose the time function and the time-flow field.
 

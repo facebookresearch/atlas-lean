@@ -28,7 +28,7 @@ which equals $(q^j - q^{-j})/(q - q^{-1})$ when $q^2 \neq 1$ and equals $(\pm 1)
     $$
 
     Its Markov trace, the closure of the diagram of $f_n$ in the plane with loops valued $d$, is $\Delta_n$.
-3. (Degenerate parameters.) If $[j] = 0$ for some $2 \le j \le n$, the recursion is undefined, and part 2 makes no claim; for $A$ a root of unity this happens for $n$ beyond a threshold set by the order of $A^4$. For $A$ not a root of unity, in particular for $A$ an indeterminate or generic, $f_n$ exists for every $n$. At $A = -1$, $d = -2$ and $\Delta_j = (-1)^j(j + 1)$, the binor case used for $SU(2)$ spin networks.
+3. (Degenerate parameters.) If $[j] = 0$ for some $2 \le j \le n$, the recursion is undefined, and part 2 makes no claim. Exactly, with $q = A^2$: if $A^4 \neq 1$ then $[j] = 0$ if and only if $A^{4j} = 1$, so when $A^4$ is a root of unity of order $r > 1$ the hypothesis of part 2 holds if and only if $n < r$, and when $A^4$ is not a root of unity it holds for every $n$ (in particular for $A$ an indeterminate); if $A^4 = 1$ then $[j] = \pm j$, which vanishes if and only if $\operatorname{char} k = p > 0$ and $p \mid j$. At $A = -1$, $d = -2$ and $\Delta_j = (-1)^j(j + 1)$, the binor case used for $SU(2)$ spin networks.
 
 ## Depends on
 
