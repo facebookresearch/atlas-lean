@@ -85,7 +85,8 @@ theorem stableInProbabilityAtZero_of_generator_nonpos [ProperSpace E]
   intro r hr ε hε
   have hmin : ∃ a : ℝ, 0 < a ∧ ∀ y ∈ sphere (0 : E) r, a ≤ V y := by
     by_cases h : (sphere (0 : E) r).Nonempty
-    · obtain ⟨y, hy, hmin⟩ := (isCompact_sphere (0 : E) r).exists_isMinOn h hV.continuous.continuousOn
+    · obtain ⟨y, hy, hmin⟩ :=
+        (isCompact_sphere (0 : E) r).exists_isMinOn h hV.continuous.continuousOn
       refine ⟨V y, hpos y ?_, fun z hz => hmin hz⟩
       rintro rfl
       exact hr.ne (by simpa [mem_sphere] using hy)
