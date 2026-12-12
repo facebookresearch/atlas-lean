@@ -4,7 +4,7 @@ On the two-dimensional torus $\mathbb T^2$ of side $2\pi$, the anisotropic KPZ e
 
 $$\partial_th^N=\tfrac12\Delta h^N+\lambda_N\mathcal N_N[h^N]+\xi,\qquad h^N(0,\cdot)=\chi,$$
 
-with $\xi$ a [space-time white noise](../../stochastic-heat-equation-and-kpz/space-time-white-noise-and-walsh-integral.md), $\Pi_N$ the Fourier cutoff $\widehat{\Pi_Nw}(k)=\widehat w(k)\mathbf 1_{|k|\le N}$, the nonlinearity $\mathcal N_N[h]=\Pi_N\bigl((\Pi_N\partial_1h)^2-(\Pi_N\partial_2h)^2\bigr)$, and the weak coupling $\lambda_N=\hat\lambda(\log N)^{-1/2}$ for a fixed $\hat\lambda>0$. The equation and its cutoffs are those of [the critical equations page](critical-2d-stochastic-burgers-and-anisotropic-kpz-equations.md). A solution is **almost stationary** when it starts from $\chi$ with $(-\Delta)^{1/2}\chi$ a spatial white noise on $\mathbb T^2$, that is, from a Gaussian free field, whose law the equation preserves except for the zero mode. Set
+with $\xi$ a [space-time white noise](../../stochastic-heat-equation-and-kpz/space-time-white-noise-and-walsh-integral.md), $\Pi_N$ the Fourier cutoff $\widehat{\Pi_Nw}(k)=\widehat w(k)\mathbf 1_{|k|\le N}$, the nonlinearity $\mathcal N_N[h]=\Pi_N\bigl((\Pi_N\partial_1h)^2-(\Pi_N\partial_2h)^2\bigr)$, and the weak coupling $\lambda_N=\hat\lambda(\log N)^{-1/2}$ for a fixed $\hat\lambda>0$. The equation and its cutoffs agree with those of [the critical equations page](critical-2d-stochastic-burgers-and-anisotropic-kpz-equations.md) up to the diffusive rescaling that turns the cutoff scale into the torus size. A solution is **almost stationary** when it starts from $\chi$ with $(-\Delta)^{1/2}\chi$ a spatial white noise on $\mathbb T^2$, that is, from a Gaussian free field, whose law the equation preserves except for the zero mode. Set
 
 $$c(\hat\lambda)=\frac{\hat\lambda^2}{\pi},\qquad\nu_{\rm eff}=\sqrt{2c(\hat\lambda)+1}=\sqrt{1+\frac{2\hat\lambda^2}{\pi}}.$$
 
@@ -20,7 +20,6 @@ $$\partial_th=\frac{\nu_{\rm eff}}2\Delta h+\sqrt{\nu_{\rm eff}}\,\xi,\qquad h(0
 
 - [Critical 2D stochastic Burgers and anisotropic KPZ equations](critical-2d-stochastic-burgers-and-anisotropic-kpz-equations.md), whose normalization on the large torus corresponds to the one above after the diffusive rescaling that turns the cutoff scale into the torus size.
 - [Space-time white noise and the Walsh integral](../../stochastic-heat-equation-and-kpz/space-time-white-noise-and-walsh-integral.md)
-- [Green–Kubo bulk diffusivity and Laplace-transform resolvent identity](bulk-diffusivity-and-green-kubo-resolvent-representation.md)
 
 ## Proof depends on
 
