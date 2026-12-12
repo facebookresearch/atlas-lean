@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/cancer-genomics/gistic-permutation-null-for-copy-number-scores/assignment-law.md"}], "id": "af_582b16ddc1eafbb41d7fd962", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.CancerGenomics.CopyNumberPermutation.assignmentLaw"}}]}
