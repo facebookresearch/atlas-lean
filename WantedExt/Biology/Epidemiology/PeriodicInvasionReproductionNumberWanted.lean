@@ -17,7 +17,21 @@ public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.Order.Filter.AtTopBot.Basic
 public import MathlibExt.ControlTheory.TimeVarying.Transition
 
-/-! # Invasion reproduction number of a periodic epidemic model -/
+/-! # Invasion reproduction number of a periodic epidemic model
+
+The invasion reproduction number of an $\omega$-periodic compartmental model with resident
+infections is the spectral radius of the next infection operator at the resident periodic state.
+This file defines it and states its threshold theorem: its characterization through monodromy
+matrices, and the stability or instability of the resident periodic state.
+
+## References
+
+* C. Mitchell and C. Kribs, "Invasion reproductive numbers for periodic epidemic models",
+  *Infectious Disease Modelling* 4 (2019), 124–141, https://doi.org/10.1016/j.idm.2019.04.002.
+* W. Wang and X.-Q. Zhao, "Threshold dynamics for compartmental epidemic models in periodic
+  environments", *Journal of Dynamics and Differential Equations* 20 (2008), 699–717,
+  https://doi.org/10.1007/s10884-008-9111-8.
+-/
 
 @[expose] public section
 
@@ -146,8 +160,10 @@ $$\tilde{\mathcal R}_0^{A} = \rho(L),$$
 
 the spectral radius (`nextInfectionSpectralRadius`) of the next infection operator
 $(L\Gamma)(t) = \int_0^\infty Y(t, t-a)\, F(t-a)\, \Gamma(t-a)\, da$ of $(F, V)$
-(`nextInfectionOperator`) on the continuous $\omega$-periodic functions
-$\mathbb{R} \to \mathbb{R}^m$, where $Y$ is the evolution operator of $\dot y = -V(t)\,y$.
+(`nextInfectionOperator`), where $Y$ is the evolution operator of $\dot y = -V(t)\,y$. The
+source takes $L$ on the continuous $\omega$-periodic functions $\mathbb{R} \to \mathbb{R}^m$;
+here, as in `nextInfectionOperator`, $L$ acts on the complexified space of continuous
+$\omega$-periodic functions $\mathbb{R} \to \mathbb{C}^m$, which has the same spectral radius.
 
 Source: C. Mitchell and C. Kribs, "Invasion reproductive numbers for periodic epidemic models",
 *Infectious Disease Modelling* 4 (2019), 124–141, https://doi.org/10.1016/j.idm.2019.04.002,
