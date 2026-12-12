@@ -24,6 +24,35 @@ consequence of the stipulated constitutive function, not a theorem printed by th
 experimental electrode realizes every current. Coupling the activation overpotential to mass transport, ohmic losses and
 degradation is outside this node and belongs in separate nodes.
 
+## Remarks
+
+**General fixed-model statement retained for expansion (mandatory).** Fix $j_0>0$, $\alpha_a>0$, $\alpha_c>0$, $n\ge1$,
+$T>0$ and $f=F/(RT)$ with $F,R>0$, all independent of $\eta$; neither equality nor complementarity of the coefficients is
+assumed. For every real $\eta$ let $j(\eta)=j_0\big(e^{\alpha_anf\eta}-e^{-\alpha_cnf\eta}\big)$. Then $j:\mathbb R\to\mathbb R$ is
+infinitely differentiable and strictly increasing, with $j(0)=0$, $j(\eta)\to+\infty$ as $\eta\to+\infty$ and
+$j(\eta)\to-\infty$ as $\eta\to-\infty$, and $j$ is a bijection of $\mathbb R$ onto $\mathbb R$. Hence for every current
+density $\bar j\in\mathbb R$ there is exactly one activation overpotential $\eta(\bar j)\in\mathbb R$ with $j(\eta(\bar j))=\bar j$,
+and $\eta(\bar j)$ is positive, zero or negative exactly when $\bar j$ is. This statement is derived below from the
+fixed-parameter constitutive law; it is a statement about the all-real mathematical function. Bazant's
+arXiv:1208.1587v5, Eq. (27), supplies the law; Lecture 13, Sec. 3C, displays the inverse for $\alpha_a=\alpha_c=1/2$. The
+arbitrary equal-coefficient and logarithmic forms below are algebraic consequences.
+
+1. $j$ is infinitely differentiable because it is a combination of exponentials of affine functions of $\eta$, and $j'(\eta)=j_0nf\big(\alpha_ae^{\alpha_anf\eta}+\alpha_ce^{-\alpha_cnf\eta}\big)>0$ for every $\eta$, so by the mean value theorem $j(\eta_2)-j(\eta_1)=j'(\xi)(\eta_2-\eta_1)>0$ for $\eta_1<\eta_2$: $j$ is strictly increasing, hence injective. Clearly $j(0)=0$.
+2. For $\eta\ge0$, $j(\eta)\ge j_0\big(e^{\alpha_anf\eta}-1\big)$, and for $\eta\le0$, $j(\eta)\le j_0\big(1-e^{-\alpha_cnf\eta}\big)$; since $e^{s}\to+\infty$ as $s\to+\infty$, $j\to\pm\infty$ as $\eta\to\pm\infty$.
+3. Given $\bar j$, choose $a<b$ with $j(a)\le\bar j\le j(b)$ by step 2; $j$ is continuous on $[a,b]$, so the intermediate value theorem gives $\eta\in[a,b]$ with $j(\eta)=\bar j$. With step 1 this $\eta$ is unique, and comparing with $j(0)=0$ gives its sign.
+4. With $\alpha_a=\alpha_c=\alpha$, $e^u-e^{-u}=2\sinh u$, and $\operatorname{arsinh}y=\ln(y+\sqrt{1+y^2})$ is the two-sided inverse of $\sinh$; composing with the positive scalings $\eta\mapsto\alpha nf\eta$ and $y\mapsto2j_0y$ gives the inverse below. Lecture 13, Sec. 3C, prints the case $\alpha=1/2$; the arbitrary positive scaling and the logarithmic form follow from these $\sinh$/$\operatorname{arsinh}$ identities.
+
+**Derived equal-coefficient forms.** The following arbitrary equal-positive-coefficient form is an algebraic rescaling
+of the printed case, not the lecture's stated parameter range. In the symmetric case $\alpha_a=\alpha_c=\alpha>0$,
+
+$$j(\eta)=2j_0\sinh(\alpha nf\eta),$$
+
+and the inverse is
+
+$$\eta(\bar j)=\frac{1}{\alpha nf}\operatorname{arsinh}\!\Big(\frac{\bar j}{2j_0}\Big)=\frac{1}{\alpha nf}\ln\!\Big(\frac{\bar j}{2j_0}+\sqrt{1+\frac{\bar j^2}{4j_0^2}}\Big).$$
+
+With $\alpha=1/2$, $\alpha nf=nF/(2RT)$, which gives the formula of the main statement.
+
 ## Context
 
 Undergraduate electrochemistry. Inverting Butler–Volmer is how battery and fuel-cell models turn an imposed current into an activation voltage loss; the symmetric case $\alpha=1/2$ is the common default. The slope of $j$ at $\eta=0$ is on the [linear-response page](butler-volmer-linear-response.md), and the behaviour at large overpotential on the [Tafel asymptotes page](butler-volmer-tafel-asymptotes.md).
