@@ -1,4 +1,10 @@
 /-
+Forall LeanEval. Copyright 2026 Astrio Labs; Copyright 2026 Astrio, Inc.
+Benchmark material from leanprover/lean-eval: Copyright 2026 Lean FRO, LLC.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+-/
+
+/-
 Copyright (c) Meta Platforms, Inc. and affiliates.
 All rights reserved.
 
@@ -9,9 +15,6 @@ LICENSE file in the root directory of this source tree.
 /-
 Adapted from `proofs/rcf_quantifier_elimination/Submission.lean` in
 https://github.com/astrio-labs/forall-lean-eval at 7650b121f37adc88b413f9fdffb52d951f13dff9.
-Forall LeanEval. Copyright 2026 Astrio Labs; Copyright 2026 Astrio, Inc.
-Benchmark material from leanprover/lean-eval: Copyright 2026 Lean FRO, LLC.
-Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 Proof by Forall (Astrio). The source proofs are reorganized and adapted to the ATLAS syntax,
 module boundaries, and pinned Mathlib. See N. O. Lwin, FORALL-LEAN-AGENT, arXiv:2610.00885.
 -/
@@ -656,7 +659,8 @@ private theorem exists_same_sign_isLocalMax {ι : Type*} [Finite ι]
     · rw [sign_neg hneg.1, sign_neg hneg.2]
   · exact mem_of_superset (hopen.mem_nhds hyS) (fun z hz i => (hz i).le)
 
-/-- A decaying, nonnegative objective with precisely the same zeros as `p`. -/
+/-- The nonnegative function $p(x)^2/(1+x^2)^N$ has the same zeros as $p$.
+If `p ≠ 0` and `p.natDegree < N`, it tends to zero as $|x|$ tends to infinity. -/
 private noncomputable def normalizedSquare (p : ℝ[X]) (N : ℕ) : ℝ → ℝ :=
   fun x => p.eval x ^ 2 / (x ^ 2 + 1) ^ N
 
@@ -685,7 +689,8 @@ private theorem tendsto_normalizedSquare {p : ℝ[X]} (hp : p ≠ 0) {N : ℕ}
   · exact (p ^ 2).div_tendsto_atBot_zero_of_degree_lt hdeg
   · exact (p ^ 2).div_tendsto_atTop_zero_of_degree_lt hdeg
 
-/-- The numerator of the derivative, after removing factors that are everywhere positive. -/
+/-- The factor $(1+x^2)p′(x) - Nx p(x)$ that remains after extracting $2p(x)$ from the
+numerator of the derivative of $p(x)^2/(1+x^2)^N$, with denominator $(1+x^2)^{N+1}$. -/
 private noncomputable def criticalPoly (p : ℝ[X]) (N : ℕ) : ℝ[X] :=
   (X ^ 2 + 1) * p.derivative - C (N : ℝ) * (X * p)
 
@@ -737,7 +742,8 @@ private theorem eval_mul_criticalPoly_eq_zero {p : ℝ[X]} {N : ℕ} {x : ℝ}
   exact (mul_eq_zero.mp hf).resolve_left
     (mul_ne_zero (by norm_num) (pow_ne_zero N hb))
 
-/-- Roots of this polynomial sample every sign region of a finite nonzero family. -/
+/-- For a finite family of nonzero real polynomials with product `p`, if `p.natDegree ≤ N`,
+the real roots of `p * criticalPoly p (N + 1)` realize every sign vector attained by the family. -/
 private noncomputable def samplePoly (p : ℝ[X]) (N : ℕ) : ℝ[X] :=
   p * criticalPoly p (N + 1)
 

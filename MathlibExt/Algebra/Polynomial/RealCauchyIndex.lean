@@ -1,4 +1,10 @@
 /-
+Forall LeanEval. Copyright 2026 Astrio Labs; Copyright 2026 Astrio, Inc.
+Benchmark material from leanprover/lean-eval: Copyright 2026 Lean FRO, LLC.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+-/
+
+/-
 Copyright (c) Meta Platforms, Inc. and affiliates.
 All rights reserved.
 
@@ -9,9 +15,6 @@ LICENSE file in the root directory of this source tree.
 /-
 Adapted from `proofs/rcf_quantifier_elimination/Submission.lean` in
 https://github.com/astrio-labs/forall-lean-eval at 7650b121f37adc88b413f9fdffb52d951f13dff9.
-Forall LeanEval. Copyright 2026 Astrio Labs; Copyright 2026 Astrio, Inc.
-Benchmark material from leanprover/lean-eval: Copyright 2026 Lean FRO, LLC.
-Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 Proof by Forall (Astrio). The source proofs are reorganized and adapted to the ATLAS syntax,
 module boundaries, and pinned Mathlib. See N. O. Lwin, FORALL-LEAN-AGENT, arXiv:2610.00885.
 -/
