@@ -1,4 +1,4 @@
-# A simpler linear-time polygon triangulation
+# Simpler deterministic linear-time polygon triangulation
 
 **Question (TOPP 10).** The question has two parts of different kinds.
 
