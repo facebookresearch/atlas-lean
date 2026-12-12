@@ -19,20 +19,25 @@ import Mathlib.Data.List.OfFn
 /-!
 # Folkman's chromatic bound
 
-Write the deficit of a vertex set `S` as `|S| - 2α(S)`. A smallest counterexample to the
-chromatic bound survives no reduction to a smaller vertex set of the same bounded deficit.
-The proof uses this to exclude diamonds and induced even cycles, then extends a coloring
-across either a maximum clique or a shortest odd cycle. The outside of that block needs one
-fewer color, and vertices whose colors conflict with the block can share that spare color.
+For a vertex set $U$, the hypothesis is $|S|-2\alpha(S)\le k$ for every $S\subseteq U$, where
+$\alpha(S)$ is the independence number of the induced subgraph on $S$. The proof assumes a
+counterexample on $U$ of minimum size: for every graph on the same ambient vertex type, every
+smaller vertex set $W$, and every bound $b$ valid on all subsets of $W$, the induced subgraph
+on $W$ is $(b+2)$-colourable.
+
+The proof excludes diamonds and induced even cycles, then extends a colouring across a maximum
+clique or a shortest odd cycle. The rest of $U$ can be coloured with at most $k+1$ colours,
+leaving a spare colour in the $k+2$ palette for vertices whose colours conflict with the block.
 
 On a nonempty induced subgraph with $h$ vertices and independence number $\alpha$, the
 existence of at most $k$ deletions leaving a half-stable graph is equivalent to $h-2\alpha\le k$.
-If $h>2\alpha$, delete $h-2\alpha$ vertices outside a maximum independent set; otherwise
-no deletion is needed. The deletion set can depend on the induced subgraph. It need not
-make the original graph bipartite.
+The deletion set can depend on the induced subgraph. This does not imply that deleting at most
+$k$ vertices can make the whole graph bipartite.
 
-Source: M. Bonamy et al., *Revisiting a theorem by Folkman on graph colouring*, Theorem 1.3,
-Proposition 1.4 and §2, pp. 3–7, <https://arxiv.org/pdf/1907.11429v2#page=3>.
+Source: M. Bonamy et al., *Revisiting a theorem by Folkman on graph colouring*,
+[Theorem 1.3, Proposition 1.4 and §2, pp. 3–7](https://arxiv.org/pdf/1907.11429v2#page=3).
+For the distinction from deletion to a bipartite graph, see
+[Question 1.2 and Figure 1, p. 2](https://arxiv.org/pdf/1907.11429v2#page=2).
 -/
 
 namespace MathlibExt.GraphTheory.Folkman
