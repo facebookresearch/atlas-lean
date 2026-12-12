@@ -1,6 +1,6 @@
 # Proper shadings of square grids
 
-An instance $I=(S,F)$ of the grid tiling problem has a set of shades $S$ containing the two distinct shades gray and black and a set $F$ of ordered pairs of labels from $\{H,V\}\times S$. The square grid has vertex set $\{0,\ldots,k\}^2$ for a positive integer $k$, or $\mathbb N^2$. Its edges go one step right or one step up whenever the endpoint belongs to the grid.
+Definition 5.4 specifies an instance $I=(S,F)$ by a set of shades $S$ containing the two distinct shades gray and black and a set $F$ of ordered pairs of labels from $\{H,V\}\times S$. For the reduction to finite path languages and the grid-size bound, restrict $S$ to a **finite palette**; Definition 5.4 itself says only “a set of shades”. The square grid has vertex set $\{0,\ldots,k\}^2$ for a positive integer $k$, or $\mathbb N^2$. Its edges go one step right or one step up whenever the endpoint belongs to the grid.
 
 A proper shading gives each horizontal edge a label $(H,s)$ and each vertical edge a label $(V,s)$, with $s\in S$. The bottom-left horizontal edge is gray. The upper-right vertical edge, when it exists, is black. No directed path of length two has its ordered pair of labels in $F$.
 

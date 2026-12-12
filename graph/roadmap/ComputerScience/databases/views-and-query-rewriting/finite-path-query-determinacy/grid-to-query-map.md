@@ -1,6 +1,6 @@
 # The map from grid instances to finite path queries
 
-For an instance $I=(S,F)$ of the grid tiling problem, the map $R$ of Głuch, Marcinkowski and Ostropolski-Nalewaja returns a family of view languages $\mathcal Q$ and a target language $Q_0$. Its alphabet $\Sigma$ consists of the letters $\alpha^t,x^t,y^t,d^t$ for $t\in\{C,W\}$, the letter $\omega$, and the grid letters
+For a grid tiling instance $I=(S,F)$ with a **finite** palette $S$, the map $R$ of Głuch, Marcinkowski and Ostropolski-Nalewaja returns a family of view languages $\mathcal Q$ and a target language $Q_0$. This is the finite-input scope of the construction; Definition 5.4 does not explicitly require $S$ to be finite. The alphabet $\Sigma$ consists of the letters $\alpha^t,x^t,y^t,d^t$ for $t\in\{C,W\}$, the letter $\omega$, and the grid letters
 
 $$
 (\ell,o,t,s)\in\{A,B\}\times\{H,V\}\times\{C,W\}\times S.
