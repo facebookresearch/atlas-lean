@@ -14,9 +14,10 @@ Let $\mathcal L=(\mathbb Z/2)\wr\mathbb Z$ be the lamplighter group. For a finit
 
 ## Proof depends on
 
+- [Mortality of rational piecewise-affine maps is undecidable](mortality-of-rational-piecewise-affine-maps-is-undecidable.md)
 - [Piecewise-affine mortality reduces to the lamplighter domino problem](piecewise-affine-mortality-reduces-to-the-lamplighter-domino-problem.md)
 - [Effective half-lamp systems admit lamplighter SFT covers](effective-half-lamp-systems-admit-lamplighter-sft-covers.md)
-- [Emptiness of effective half-lamp subshifts is Pi01-complete](emptiness-of-effective-half-lamp-subshifts-is-pi01-complete.md)
+- [Nonemptiness of effective half-lamp subshifts is $\Pi^0_1$-complete](nonemptiness-of-effective-half-lamp-subshifts-is-pi01-complete.md)
 
 ## Informally uses
 
@@ -24,7 +25,9 @@ Let $\mathcal L=(\mathbb Z/2)\wr\mathbb Z$ be the lamplighter group. For a finit
 
 ## Remarks
 
-The Wang-tower construction gives a second undecidability proof by reducing the problem of tiling arbitrarily large squares. The same paper constructs a strongly aperiodic tileset on $\mathcal L$ with $1488$ tetrahedra (Theorem 4.8) and proves that the entropies of its subshifts of finite type are exactly the upper semicomputable nonnegative real numbers (Corollary E).
+The [Wang-tower construction](wang-towers-are-encoded-by-lamplighter-sofic-shifts.md) supplies the source's second proof: “We note that this already proves Corollary D: indeed, it is undecidable, given a Wang tileset, whether it tiles arbitrarily large squares” (Remark 5.2).
+
+The source's claims beyond the statement above. “There exists a strongly aperiodic tileset consisting of 1488 tetrahedra” (Theorem 4.8). “There exists on $\mathcal L$ … an SFT with entropy $\eta$ for every $\Pi^0_1$ nonnegative real number $\eta$” (Corollary E(4)).
 
 The previously known seeded tiling result is recorded on [the seeded tiling problem on the lamplighter group](seeded-tiling-problem-on-the-lamplighter-group.md).
 
