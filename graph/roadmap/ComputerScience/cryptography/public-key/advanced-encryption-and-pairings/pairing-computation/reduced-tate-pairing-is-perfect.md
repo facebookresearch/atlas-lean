@@ -18,7 +18,7 @@ are isomorphisms. In particular, if $P\in E(F)[n]$ and $\hat t_n(P,R)=1$ for all
 
 ## Depends on
 
-- [Tate–Lichtenbaum pairing](tate-lichtenbaum-pairing.md)
+- [Tate–Lichtenbaum pairing of an elliptic curve over a finite field](tate-lichtenbaum-pairing-of-an-elliptic-curve.md)
 - [Abelian group of homomorphisms](../../../../../GroupTheory/semigroups-and-monoids/hom-group-abelian.md)
 
 ## Proof depends on
