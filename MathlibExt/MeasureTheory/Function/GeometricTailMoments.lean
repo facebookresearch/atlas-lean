@@ -74,10 +74,8 @@ Let $f$ be an almost everywhere measurable finite nonnegative function on a meas
 fix $r>1$. Its integral is finite exactly when its integral over $\{f\le r\}$ is finite
 and $\sum_{k\ge1}r^k\mu\{f>r^k\}$ is finite. No finiteness assumption on the measure is needed.
 
-Source: derived here. The dyadic $L^p$ test for finite measures is posed as an exercise in
-Richard F. Bass, *Real Analysis for Graduate Students*, version 5.0, §15.5, Exercise 15.15,
-p. 157, https://bass.math.uconn.edu/. The arbitrary ratio and separate low-value condition
-are proved here. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §15.5,
+Exercise 15.15, p. 157. -/
 theorem lintegral_lt_top_iff_geometric_tails {X : Type*} [MeasurableSpace X] {μ : Measure X}
     {f : X → ℝ≥0} (hf : AEMeasurable f μ) {r : ℝ≥0} (hr : 1 < r) :
     (∫⁻ x, (f x : ℝ≥0∞) ∂μ) < ∞ ↔ (∫⁻ x in {x | f x ≤ r}, (f x : ℝ≥0∞) ∂μ) < ∞ ∧
@@ -116,10 +114,8 @@ Suppose $p>0$, the measure is finite, and $f$ is almost everywhere strongly meas
 values in a normed abelian group. Then $f\in L^p$ exactly when the sum over $k=1,2,\ldots$ of
 $2^{kp}\mu\{x:\|f(x)\|>2^k\}$ is finite. In particular the first tested threshold is two.
 
-Source: the finite-measure criterion for $1\le p<\infty$ is posed as an exercise in Richard F.
-Bass, *Real Analysis for Graduate Students*, version 5.0, §15.5, Exercise 15.15, p. 157,
-https://bass.math.uconn.edu/. The extension to all $p>0$ and the normed-group formulation
-are derived here. -/
+Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §15.5,
+Exercise 15.15, p. 157. -/
 theorem memLp_iff_dyadic_strict_tail_sum_lt_top {X E : Type*} [MeasurableSpace X]
     [NormedAddCommGroup E] {μ : Measure X} [IsFiniteMeasure μ] {f : X → E}
     (hf : AEStronglyMeasurable f μ) {p : ℝ} (hp : 0 < p) :
