@@ -20,6 +20,7 @@ public import Batteries.Util.ProofWanted
 public import Mathlib.GroupTheory.FreeGroup.IsFreeGroup
 public import Mathlib.GroupTheory.Index
 public import Mathlib.GroupTheory.PresentedGroup
+public import MathlibExt.GroupTheory.OrientableSurfaceRelator
 
 @[expose] public section
 
@@ -42,14 +43,6 @@ to the group $\langle x_1, \dots, x_n \mid r \rangle$ with generators $x_1, \dot
 single relator $r$. -/
 def IsOneRelatorGroup (G : Type) [Group G] : Prop :=
   ∃ (n : ℕ) (r : FreeGroup (Fin n)), Nonempty (G ≃* PresentedGroup ({r} : Set (FreeGroup (Fin n))))
-
-/-- **Orientable surface relator.** For $g \ge 0$, the orientable surface relator of genus $g$ is
-the element $[a_1, b_1] [a_2, b_2] \cdots [a_g, b_g]$ of the free group on the $2g$ generators
-$a_1, \dots, a_g, b_1, \dots, b_g$, where $[a, b] = a b a^{-1} b^{-1}$; for $g = 0$ it is the
-identity. -/
-def orientableSurfaceRelator (g : ℕ) : FreeGroup (Fin g ⊕ Fin g) :=
-  (List.ofFn fun i : Fin g => FreeGroup.of (Sum.inl i) * FreeGroup.of (Sum.inr i) *
-    (FreeGroup.of (Sum.inl i))⁻¹ * (FreeGroup.of (Sum.inr i))⁻¹).prod
 
 /-- **Non-orientable surface relator.** For $k \ge 0$, the non-orientable surface relator of genus
 $k$ is the element $a_1^2 a_2^2 \cdots a_k^2$ of the free group on the $k$ generators
