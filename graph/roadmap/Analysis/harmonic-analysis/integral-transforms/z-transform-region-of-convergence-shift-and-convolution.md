@@ -19,10 +19,6 @@ See also these pages on the bilateral z-transform:
 - for part 3, [the region of a convolution](bilateral-z-transform/mem-roc-int-conv.md) and [the transform of a convolution](bilateral-z-transform/z-transform-int-conv.md), which state that the region of $h * x$ contains the intersection of the two regions and that the transform factors there;
 - for part 4, [the advanced one-sided transform](bilateral-z-transform/z-transform-one-sided-advance.md) and [the one-sided causal convolution](bilateral-z-transform/z-transform-one-sided-causal-conv.md), which state its two formulas.
 
-## Depends on
-
-- [Convolution of sequences on the integers](../../banach-spaces/sequence-spaces/convolution-on-p/int-conv.md): the convolution $h * x$ of part 3
-
 ## Sources
 
 - M. Vetterli, J. Kovačević and V. K. Goyal, *Foundations of Signal Processing*, Cambridge University Press, 2014 (free version v1.1), <https://fourierandwavelets.org/FSP_v1.1_2014.pdf>, Section 3.5: Definition 3.12 (z-transform and region of convergence, p. 235), the right- and left-sided geometric sequences (3.128a)–(3.128b) (pp. 236–237), the shift property (3.137) (p. 241) and the convolution property with region of convergence containing $\mathrm{ROC}_h \cap \mathrm{ROC}_x$ (Example 3.23 and the table of z-transform properties, pp. 242–243).
