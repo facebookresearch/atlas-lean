@@ -47,8 +47,9 @@ variable {A : Type*} [Fintype A] [DecidableEq A] {ι : Type*} [Fintype ι] [Deci
 $\theta \in \mathbb{R}^{\mathcal{A}}$ with $\theta_a \ge 0$ for every $a$ and
 $\sum_{a} \theta_a = 1$, written as the weight vectors of the points of Mathlib's standard
 simplex `Convexity.StdSimplex ℝ A` (`Convexity.StdSimplex.range_toFun_comp_weights` gives the
-description by coordinates). -/
-def simplex (A : Type*) [Fintype A] : Set (A → ℝ) :=
+description by coordinates). For an infinite $\mathcal{A}$ it is the set of finitely supported
+probability vectors. -/
+def simplex (A : Type*) : Set (A → ℝ) :=
   Set.range fun t : Convexity.StdSimplex ℝ A => (t.weights : A → ℝ)
 
 omit [Fintype ι] [DecidableEq ι] in
