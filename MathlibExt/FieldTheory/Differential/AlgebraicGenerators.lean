@@ -25,13 +25,13 @@ namespace Derivation
 
 /-- If two `k`-derivations of a field `L` agree on a subset `S`, they agree at every element
 of `L` separable over the intermediate field `k(S)`. Both `k` and `L` are fields, `L` is a
-`k`-algebra, and the common target is an `L`-vector space with compatible `k`-action.
+`k`-algebra, and their common additive target has module structures over both `k` and `L`.
 No algebraicity of the whole ambient field is required.
 
 Sources: the minimal-polynomial differentiation argument in Mathlib's `Differential.algHom_deriv`;
 the generator-set formulation is derived here. -/
 theorem eq_on_separable_over_adjoin {k L : Type*} [Field k] [Field L] [Algebra k L]
-    {M : Type*} [AddCommGroup M] [Module k M] [Module L M] [IsScalarTower k L M]
+    {M : Type*} [AddCommGroup M] [Module k M] [Module L M]
     (d e : Derivation k L M) {S : Set L} (hS : Set.EqOn d e S) {z : L}
     (hz : IsSeparable (IntermediateField.adjoin k S) z) : d z = e z := by
   let K := IntermediateField.adjoin k S

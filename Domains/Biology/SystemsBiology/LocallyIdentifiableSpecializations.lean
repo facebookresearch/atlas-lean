@@ -210,7 +210,8 @@ theorem state_transfer_of_full_jet_rank {k B W Ω I A : Type*} [Field k] [CharZe
     (∀ p : MvPolynomial I k, aeval (old ∘ jet) p = 0 ↔ aeval (sp ∘ jet) p = 0) ∧
       ∃ f : W →ₐ[k] Ω, (∀ i, f (sp (jet i)) = old (jet i)) ∧ ∀ a w, f (d a w) = e a (f w) := by
   have forward (p : MvPolynomial I k) (hp : aeval (old ∘ jet) p = 0) : aeval (sp ∘ jet) p = 0 := by
-    have h : aeval jet p = 0 := hinj (((comp_aeval_apply jet old p).trans hp).trans (map_zero old).symm)
+    have h : aeval jet p = 0 :=
+      hinj (((comp_aeval_apply jet old p).trans hp).trans (map_zero old).symm)
     exact (comp_aeval_apply jet sp p).symm.trans (h ▸ map_zero sp)
   have hrel := Differential.relations_iff_of_spanning_jets (old ∘ jet) (sp ∘ jet) idx
     forward hspan hind

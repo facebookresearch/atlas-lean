@@ -42,9 +42,8 @@ private theorem aeval_substituted_relation {k L I T : Type*} [Field k] [Field L]
 /-- Let `j` and `y` be families in field extensions `L` and `W` of `k`. Assume every polynomial
 relation over `k` on `j` also holds on `y`. Suppose every polynomial expression in `j` is
 algebraic over the polynomial algebra on a chosen subfamily of `j` (acting by evaluation),
-and that the corresponding
-subfamily of `y` is algebraically independent over `k`. Then *no new* polynomial relation
-appears on `y`. The families and the chosen subfamily need not be finite.
+and that the corresponding subfamily of `y` is algebraically independent over `k`. Then *no new*
+polynomial relation appears on `y`. The families and the chosen subfamily need not be finite.
 
 Sources: rank-preservation argument in Ovchinnikov, Pillay, Pogudin and Scanlon, *Identifiable
 specializations for ODE models*, arXiv:2308.16273v3, §III.A, step 3; this relation criterion
@@ -63,7 +62,8 @@ theorem relations_iff_of_spanning_jets {k L W I T : Type*} [Field k] [Field L] [
     (mem_nonZeroDivisors_of_ne_zero hn)
   have hz := hforward _ ((aeval_substituted_relation j idx p q).trans he)
   rw [aeval_substituted_relation, hp, Polynomial.eval₂_eq_eval_map] at hz
-  exact hq (hind.eq_zero_of_aeval_eq_zero _ (by simpa [Polynomial.coeff_zero_eq_eval_zero] using hz))
+  apply hq (hind.eq_zero_of_aeval_eq_zero _ ?_)
+  simpa [Polynomial.coeff_zero_eq_eval_zero] using hz
 
 private theorem lift_observations {k W Ω I : Type*} [Field k] [Field W] [Field Ω]
     [Algebra k W] [Algebra k Ω] (j : I → W) (a : I → Ω)
