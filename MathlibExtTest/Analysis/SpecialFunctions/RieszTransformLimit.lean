@@ -15,7 +15,7 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 open MeasureTheory Filter Topology
 open scoped RealInnerProductSpace
 
--- Bass's `j`-th coordinate kernel `y_j / |y|^{n+1}` on `ℝ³`.
+-- The `j`-th coordinate kernel `y_j / |y|^{n+1}` on `ℝ³`.
 example {f : EuclideanSpace ℝ (Fin 3) → ℝ} (hf : ContDiff ℝ 1 f) (hsupp : HasCompactSupport f)
     (j : Fin 3) (x : EuclideanSpace ℝ (Fin 3)) :
     ∃ L : ℝ, Tendsto (fun p : ℝ × ℝ ↦ ∫ y in {y : EuclideanSpace ℝ (Fin 3) | p.1 < ‖y‖ ∧ ‖y‖ < p.2},
