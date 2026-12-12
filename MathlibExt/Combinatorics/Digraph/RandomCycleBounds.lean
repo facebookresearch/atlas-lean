@@ -115,7 +115,7 @@ private lemma exists_cycleFamily_of_not_isAcyclic [Fintype V] {G : Digraph V}
   intro edge hedge
   obtain ⟨i, _, rfl⟩ := mem_image.mp hedge
   have hval : ((i + 1 : Fin (k + 1)) : ℕ) = (i.val + 1) % (k + 1) := by
-    simp [Fin.val_add, Fin.val_one, Nat.add_mod_mod]
+    simp [Fin.val_add, Nat.add_mod_mod]
   change G.Adj (f^[(i + 1 : Fin (k + 1)).val] x).val (f^[i.val] x).val
   have hiter := iterate_mod_minimalPeriod_eq (f := f) (x := x) (n := i.val + 1)
   rw [hk] at hiter
@@ -165,7 +165,6 @@ theorem probability_not_isAcyclic_le_neg_log (V : Type*) [Fintype V] (p : I)
       -Real.log (1 - Fintype.card V * (p : ℝ)) := by
   classical
   let law := randomSubsetLaw (fun _ : V × V => p)
-  haveI : IsProbabilityMeasure law := inferInstanceAs (IsProbabilityMeasure (randomSubsetLaw _))
   let U (k : ℕ) := ⋃ s ∈ cycleFamily V k, containsEvent s
   let μ := Fintype.card V * (p : ℝ)
   have h0 : 0 ≤ μ := mul_nonneg (Nat.cast_nonneg _) p.2.1
@@ -188,7 +187,8 @@ theorem probability_not_isAcyclic_le_neg_log (V : Type*) [Fintype V] (p : I)
         simpa [μ, mul_pow, mul_right_comm] using
           mul_le_mul_of_nonneg_right count (pow_nonneg p.2.1 (k + 1))
   calc
-    _ ≤ law.real (⋃ k ∈ range (Fintype.card V), U k) := measureReal_mono hsub
+    _ ≤ law.real (⋃ k ∈ range (Fintype.card V), U k) :=
+      measureReal_mono hsub (measure_ne_top (randomSubsetLaw (fun _ : V × V => p)) _)
     _ ≤ ∑ k ∈ range (Fintype.card V), law.real (U k) := measureReal_biUnion_finset_le _ _
     _ ≤ ∑ k ∈ range (Fintype.card V), μ ^ (k + 1) / (k + 1) := sum_le_sum fun k _ => hterm k
     _ ≤ _ := sum_le_hasSum _ (fun _ _ => by positivity)

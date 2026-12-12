@@ -33,3 +33,19 @@ example (p : unitInterval) : rafProbability 0 p = 0 := by
     · intro hω
       exact hω.elim
   simp [rafProbability, h]
+
+-- For one molecule the RAF event is precisely its single self-catalysis bit.
+example (p : unitInterval) : rafProbability 1 p = p := by
+  open MathlibExt.Probability.Combinatorics.RandomSubset in
+  have hs : {ω : Fin 1 × Fin 1 → Bool | HasRAF ω} = containsEvent {(0, 0)} := by
+    ext ω
+    constructor
+    · rintro ⟨s, ⟨v, hv⟩, h⟩ edge he
+      obtain ⟨u, _, hu⟩ := h v hv
+      have heq : edge = (u, v) := Subsingleton.elim _ _
+      simpa only [heq] using hu
+    · intro h
+      refine ⟨Set.univ, ⟨0, trivial⟩, fun v _ => ⟨v, trivial, h (v, v) ?_⟩⟩
+      exact Finset.mem_singleton.mpr (Subsingleton.elim _ _)
+  simp [rafProbability, hs,
+    MathlibExt.Probability.Combinatorics.RandomSubset.randomSubsetLaw_real_containsEvent]
