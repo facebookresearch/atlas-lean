@@ -1080,6 +1080,128 @@ private theorem room_of_free {t : ℕ} {r c : ℝ} (hc : 0 < c) {S : Set (Fin 3 
     (fun x hx i => (hTdef _).1 (hghH x hx) i) (fun y hy i => (hTdef _).1 (hgvV y hy) i)
     hghe hgve)
 
+/-- Count separated height tuples by their vertical fibers and by their common base sections.
+`V` is the volume available to the base, and `M` bounds each common section. -/
+private theorem volume_le_of_sections {E : Type*} [MeasureSpace E]
+    [SFinite (volume : Measure E)]
+    {t : ℕ} (ht : 2 ≤ t) {c n V M : ℝ} (hc : 0 < c) (hn : 0 < n) (hV : 0 ≤ V) (hM : 0 ≤ M)
+    {A : Set E} (hvolA : volume A = ENNReal.ofReal V) {U : Set (E × ℝ)} (hU : MeasurableSet U)
+    (hUn : U ⊆ A ×ˢ Icc 0 n) (hsection : ∀ z : Fin t → ℝ,
+      (∀ i j : Fin t, i < j → z i + (((j : ℕ) : ℝ) - (i : ℕ)) * c ≤ z j) →
+      volume {p | ∀ i, (p, z i) ∈ U} ≤ ENNReal.ofReal M) :
+    volume.real U ≤ t * ((M * n ^ t) ^ (1 / t : ℝ) * V ^ (1 / (t / (t - 1)) : ℝ)) +
+      t * (c * V) := by
+  rw [← mul_add]
+  set m : E → ℝ≥0∞ := fun p => volume {s : ℝ | (p, s) ∈ U} with hm_def
+  have hvolS : volume U = ∫⁻ p, m p := by
+    rw [Measure.volume_eq_prod E ℝ,
+      Measure.prod_apply hU]
+    rfl
+  set W : Set (E × (Fin t → ℝ)) := {q | (∀ i, (q.1, q.2 i) ∈ U) ∧
+    ∀ i j : Fin t, i < j → q.2 i + (((j : ℕ) : ℝ) - (i : ℕ)) * c ≤ q.2 j} with hW_def
+  have hWm : MeasurableSet W := by
+    have : W = (⋂ i, {q : E × (Fin t → ℝ) | (q.1, q.2 i) ∈ U}) ∩
+        ⋂ i, ⋂ j, {q : E × (Fin t → ℝ) | i < j →
+          q.2 i + (((j : ℕ) : ℝ) - (i : ℕ)) * c ≤ q.2 j} := by
+      ext q
+      simp [W]
+    rw [this]
+    refine (MeasurableSet.iInter fun i => ?_).inter
+      (MeasurableSet.iInter fun i => MeasurableSet.iInter fun j => ?_)
+    · exact hU.preimage (by fun_prop)
+    · by_cases hij : i < j
+      · simp only [hij, true_imp_iff]
+        exact measurableSet_le (by fun_prop) (by fun_prop)
+      · simp [hij]
+  have hW_ge : ∫⁻ p, ENNReal.ofReal ((m p).toReal / t - c) ^ t ≤ volume W := by
+    rw [Measure.volume_eq_prod E (Fin t → ℝ), Measure.prod_apply hWm]
+    refine lintegral_mono fun p => ?_
+    have hsub : {s : ℝ | (p, s) ∈ U} ⊆ Icc 0 n := fun s hs => (hUn hs).2
+    exact volume_gaps_ge hsub (by omega) hc.le
+  have hW_le : volume W ≤ ENNReal.ofReal M * ENNReal.ofReal n ^ t := by
+    rw [Measure.volume_eq_prod E (Fin t → ℝ), Measure.prod_apply_symm hWm]
+    have hbox : MeasurableSet (univ.pi fun _ : Fin t => Icc 0 n) :=
+      MeasurableSet.univ_pi fun _ => measurableSet_Icc
+    calc ∫⁻ z, volume ((fun p => (p, z)) ⁻¹' W)
+        ≤ ∫⁻ z, (univ.pi fun _ : Fin t => Icc 0 n).indicator
+            (fun _ => ENNReal.ofReal M) z := lintegral_mono fun z => ?_
+      _ = ENNReal.ofReal M * volume (univ.pi fun _ : Fin t => Icc 0 n) :=
+          lintegral_indicator_const hbox _
+      _ = ENNReal.ofReal M * ENNReal.ofReal n ^ t := by
+          rw [volume_pi_pi]
+          simp [Real.volume_Icc]
+    have ht0 : (0 : ℕ) < t := by omega
+    by_cases hz : z ∈ univ.pi fun _ : Fin t => Icc 0 n
+    · rw [indicator_of_mem hz]
+      by_cases hgap : ∀ i j : Fin t, i < j → z i + (((j : ℕ) : ℝ) - (i : ℕ)) * c ≤ z j
+      · calc volume ((fun p => (p, z)) ⁻¹' W) = volume {p | ∀ i, (p, z i) ∈ U} := by
+                 congr 1; ext p; exact ⟨fun h => h.1, fun h => ⟨h, hgap⟩⟩
+               _ ≤ ENNReal.ofReal M := hsection z hgap
+      · have : (fun p => (p, z)) ⁻¹' W = ∅ := eq_empty_of_forall_notMem fun p hp => hgap hp.2
+        simp [this]
+    · rw [indicator_of_notMem hz]
+      have : (fun p => (p, z)) ⁻¹' W = ∅ := eq_empty_of_forall_notMem fun p hp =>
+        hz fun i _ => (hUn (hp.1 i)).2
+      simp [this]
+  set h : E → ℝ≥0∞ := fun p => ENNReal.ofReal ((m p).toReal / t - c) with hh_def
+  have hmeas_m : Measurable m := measurable_measure_prodMk_left hU
+  have hmeas_h : Measurable h :=
+    ENNReal.measurable_ofReal.comp ((hmeas_m.ennreal_toReal.div_const _).sub_const _)
+  have hm_fin : ∀ p, m p ≤ ENNReal.ofReal n := fun p =>
+    (measure_mono (μ := volume) (s := {s : ℝ | (p, s) ∈ U}) (t := Icc 0 n)
+      (fun s hs => (hUn hs).2)).trans (by rw [Real.volume_Icc, sub_zero])
+  have hm_supp : Function.support m ⊆ A := by
+    intro p hp
+    by_contra hpA
+    have : {s : ℝ | (p, s) ∈ U} = ∅ :=
+      eq_empty_of_forall_notMem fun s hs => hpA (hUn hs).1
+    exact hp (by simp [m, this])
+  have htpos : (0 : ℝ) < t := by positivity
+  have hm_le : ∀ p, m p ≤ t * (h p + ENNReal.ofReal c) := by
+    intro p
+    have hfin : m p ≠ ∞ := ne_top_of_le_ne_top ENNReal.ofReal_ne_top (hm_fin p)
+    have hhfin : h p ≠ ∞ := ENNReal.ofReal_ne_top
+    rw [← ENNReal.ofReal_toReal hfin, ← ENNReal.ofReal_toReal hhfin, ← ENNReal.ofReal_natCast,
+      ← ENNReal.ofReal_add ENNReal.toReal_nonneg hc.le, ← ENNReal.ofReal_mul (by positivity)]
+    refine ENNReal.ofReal_le_ofReal ?_
+    rw [hh_def, ENNReal.toReal_ofReal']
+    calc (m p).toReal = t * ((m p).toReal / t - c + c) := by field_simp; ring
+      _ ≤ t * (max ((m p).toReal / t - c) 0 + c) := by gcongr; exact le_max_left _ _
+  have hint1 : ∫⁻ p, m p ≤ t * ((∫⁻ p in A, h p) + ENNReal.ofReal c * ENNReal.ofReal V) := by
+    rw [← setLIntegral_eq_of_support_subset hm_supp]
+    calc ∫⁻ p in A, m p ≤ ∫⁻ p in A, t * (h p + ENNReal.ofReal c) := lintegral_mono fun p => hm_le p
+      _ = t * ((∫⁻ p in A, h p) + ENNReal.ofReal c * ENNReal.ofReal V) := by
+        rw [lintegral_const_mul' _ _ (ENNReal.natCast_ne_top t),
+          lintegral_add_right _ measurable_const, setLIntegral_const, hvolA]
+  have ht1 : (1 : ℝ) < t := by exact_mod_cast ht
+  have hq : (t : ℝ).HolderConjugate ((t : ℝ) / (t - 1)) := .conjExponent ht1
+  have hHolder := ENNReal.lintegral_mul_le_Lp_mul_Lq (volume.restrict A) hq
+    hmeas_h.aemeasurable (aemeasurable_const (b := (1 : ℝ≥0∞)))
+  simp only [Pi.mul_apply, mul_one, ENNReal.one_rpow, lintegral_const,
+    Measure.restrict_apply MeasurableSet.univ, univ_inter, one_mul] at hHolder
+  have hY : ∫⁻ a in A, h a ^ (t : ℝ) ≤ ENNReal.ofReal (M * n ^ t) := by
+    calc ∫⁻ a in A, h a ^ (t : ℝ) ≤ ∫⁻ a, h a ^ (t : ℝ) := setLIntegral_le_lintegral _ _
+      _ = ∫⁻ a, h a ^ t := by simp_rw [ENNReal.rpow_natCast]
+      _ ≤ volume W := hW_ge
+      _ ≤ ENNReal.ofReal M * ENNReal.ofReal n ^ t := hW_le
+      _ = ENNReal.ofReal (M * n ^ t) := by
+        rw [ENNReal.ofReal_mul hM, ENNReal.ofReal_pow hn.le]
+  have hX : ∫⁻ a in A, h a ≤ ENNReal.ofReal ((M * n ^ t) ^ (1 / t : ℝ) *
+      V ^ (1 / (t / (t - 1)) : ℝ)) := by
+    refine hHolder.trans ?_
+    rw [hvolA, ENNReal.ofReal_mul (by positivity),
+      ← ENNReal.ofReal_rpow_of_nonneg (by positivity) (by positivity),
+      ← ENNReal.ofReal_rpow_of_nonneg (by positivity) (by positivity)]
+    gcongr
+  have hfinal : volume U ≤ ENNReal.ofReal (t * ((M * n ^ t) ^ (1 / t : ℝ) *
+      V ^ (1 / (t / (t - 1)) : ℝ) + c * V)) := by
+    rw [hvolS]
+    refine hint1.trans ?_
+    rw [ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_natCast,
+      ENNReal.ofReal_add (by positivity) (by positivity), ENNReal.ofReal_mul hc.le]
+    gcongr
+  exact ENNReal.toReal_le_of_le_ofReal (by positivity) hfinal
+
 /-- The upper bound for one open pattern-free set, before taking the supremum. -/
 private theorem volume_le_of_free {t : ℕ} (ht : 2 ≤ t) {r c n : ℝ} (hr : 0 < r) (hc : 0 < c)
     (hn : 0 < n) {S : Set (Fin 3 → ℝ)} (hS : IsOpen S) (hSn : S ⊆ Icc 0 (fun _ => n))
@@ -1093,139 +1215,37 @@ private theorem volume_le_of_free {t : ℕ} (ht : 2 ≤ t) {r c n : ℝ} (hr : 0
     intro x y z h
     have h' := hSn h
     exact ⟨⟨h'.1 0, h'.2 0⟩, ⟨h'.1 1, h'.2 1⟩, ⟨h'.1 2, h'.2 2⟩⟩
-  set m : ℝ × ℝ → ℝ≥0∞ := fun p => volume {s : ℝ | Φ (p, s) ∈ S} with hm_def
-  have hvolS : volume S = ∫⁻ p, m p := by
-    rw [← hΦ.measure_preimage hSm.nullMeasurableSet, Measure.volume_eq_prod (ℝ × ℝ) ℝ,
-      Measure.prod_apply (hΦ.measurable hSm)]
-    rfl
-  set W : Set ((ℝ × ℝ) × (Fin t → ℝ)) := {q | (∀ i, Φ (q.1, q.2 i) ∈ S) ∧
-    ∀ i j : Fin t, i < j → q.2 i + (((j : ℕ) : ℝ) - (i : ℕ)) * c ≤ q.2 j} with hW_def
-  have hWm : MeasurableSet W := by
-    have : W = (⋂ i, {q : (ℝ × ℝ) × (Fin t → ℝ) | Φ (q.1, q.2 i) ∈ S}) ∩
-        ⋂ i, ⋂ j, {q : (ℝ × ℝ) × (Fin t → ℝ) | i < j →
-          q.2 i + (((j : ℕ) : ℝ) - (i : ℕ)) * c ≤ q.2 j} := by
-      ext q
-      simp [W]
-    rw [this]
-    refine (MeasurableSet.iInter fun i => ?_).inter
-      (MeasurableSet.iInter fun i => MeasurableSet.iInter fun j => ?_)
-    · exact hSm.preimage (hΦ.measurable.comp (by fun_prop))
-    · by_cases hij : i < j
-      · simp only [hij, true_imp_iff]
-        exact measurableSet_le (by fun_prop) (by fun_prop)
-      · simp [hij]
-  have hW_ge : ∫⁻ p, ENNReal.ofReal ((m p).toReal / t - c) ^ t ≤ volume W := by
-    rw [Measure.volume_eq_prod (ℝ × ℝ) (Fin t → ℝ), Measure.prod_apply hWm]
-    refine lintegral_mono fun p => ?_
-    have hUn : {s : ℝ | Φ (p, s) ∈ S} ⊆ Icc 0 n := fun s hs => (hmem hs).2.2
-    exact volume_gaps_ge hUn (by omega) hc.le
-  have hW_le : volume W ≤ 4 * ENNReal.ofReal r * ENNReal.ofReal n * ENNReal.ofReal n ^ t := by
-    rw [Measure.volume_eq_prod (ℝ × ℝ) (Fin t → ℝ), Measure.prod_apply_symm hWm]
-    have hbox : MeasurableSet (univ.pi fun _ : Fin t => Icc 0 n) :=
-      MeasurableSet.univ_pi fun _ => measurableSet_Icc
-    calc ∫⁻ z, volume ((fun p => (p, z)) ⁻¹' W)
-        ≤ ∫⁻ z, (univ.pi fun _ : Fin t => Icc 0 n).indicator
-            (fun _ => 4 * ENNReal.ofReal r * ENNReal.ofReal n) z := lintegral_mono fun z => ?_
-      _ = 4 * ENNReal.ofReal r * ENNReal.ofReal n * volume (univ.pi fun _ : Fin t => Icc 0 n) :=
-          lintegral_indicator_const hbox _
-      _ = 4 * ENNReal.ofReal r * ENNReal.ofReal n * ENNReal.ofReal n ^ t := by
-          rw [volume_pi_pi]
-          simp [Real.volume_Icc]
-    have ht0 : (0 : ℕ) < t := by omega
-    by_cases hz : z ∈ univ.pi fun _ : Fin t => Icc 0 n
-    · rw [indicator_of_mem hz]
-      by_cases hgap : ∀ i j : Fin t, i < j → z i + (((j : ℕ) : ℝ) - (i : ℕ)) * c ≤ z j
-      · set T := (fun p => (p, z)) ⁻¹' W with hT_def
-        have hTdef : ∀ p, p ∈ T ↔ ∀ i, ![p.1, p.2, z i] ∈ S := fun p =>
-          ⟨fun h => h.1, fun h => ⟨h, hgap⟩⟩
-        have hTm : MeasurableSet T := hWm.preimage (by fun_prop)
-        have hTn : T ⊆ Icc 0 n ×ˢ Icc 0 n := fun p hp => by
-          have := hmem ((hTdef p).1 hp ⟨0, ht0⟩)
-          exact ⟨this.1, this.2.1⟩
-        have hTf : ∀ y, volume {x | (x, y) ∈ T} ≠ ∞ := fun y =>
-          measure_ne_top_of_subset (s := Icc 0 n) (fun x hx => (hTn hx).1)
-            (by simp [Real.volume_Icc])
-        have hTf' : ∀ x, volume {y | (x, y) ∈ T} ≠ ∞ := fun x =>
-          measure_ne_top_of_subset (s := Icc 0 n) (fun y hy => (hTn hy).2)
-            (by simp [Real.volume_Icc])
-        exact volume_le_of_room hTm hTn _ (room_of_free hc hfree hgap hTdef hTm hTf hTf')
-      · have : (fun p => (p, z)) ⁻¹' W = ∅ := eq_empty_of_forall_notMem fun p hp => hgap hp.2
-        simp [this]
-    · rw [indicator_of_notMem hz]
-      have : (fun p => (p, z)) ⁻¹' W = ∅ := eq_empty_of_forall_notMem fun p hp =>
-        hz fun i _ => (hmem (hp.1 i)).2.2
-      simp [this]
-  set A : Set (ℝ × ℝ) := Icc 0 n ×ˢ Icc 0 n with hA_def
-  have hvolA : volume A = ENNReal.ofReal (n ^ 2) := by
-    rw [Measure.volume_eq_prod, Measure.prod_prod, Real.volume_Icc, sub_zero,
-      ← ENNReal.ofReal_mul hn.le, sq]
-  set h : ℝ × ℝ → ℝ≥0∞ := fun p => ENNReal.ofReal ((m p).toReal / t - c) with hh_def
-  have hmeas_m : Measurable m := measurable_measure_prodMk_left (hΦ.measurable hSm)
-  have hmeas_h : Measurable h :=
-    ENNReal.measurable_ofReal.comp ((hmeas_m.ennreal_toReal.div_const _).sub_const _)
-  have hm_fin : ∀ p, m p ≤ ENNReal.ofReal n := fun p =>
-    (measure_mono (μ := volume) (s := {s : ℝ | Φ (p, s) ∈ S}) (t := Icc 0 n)
-      (fun s hs => (hmem hs).2.2)).trans (by rw [Real.volume_Icc, sub_zero])
-  have hm_supp : Function.support m ⊆ A := by
-    intro p hp
-    by_contra hpA
-    have : {s : ℝ | Φ (p, s) ∈ S} = ∅ :=
-      eq_empty_of_forall_notMem fun s hs => hpA ⟨(hmem hs).1, (hmem hs).2.1⟩
-    exact hp (by simp [m, this])
-  have htpos : (0 : ℝ) < t := by positivity
-  have hm_le : ∀ p, m p ≤ t * (h p + ENNReal.ofReal c) := by
-    intro p
-    have hfin : m p ≠ ∞ := ne_top_of_le_ne_top ENNReal.ofReal_ne_top (hm_fin p)
-    have hhfin : h p ≠ ∞ := ENNReal.ofReal_ne_top
-    rw [← ENNReal.ofReal_toReal hfin, ← ENNReal.ofReal_toReal hhfin, ← ENNReal.ofReal_natCast,
-      ← ENNReal.ofReal_add ENNReal.toReal_nonneg hc.le, ← ENNReal.ofReal_mul (by positivity)]
-    refine ENNReal.ofReal_le_ofReal ?_
-    rw [hh_def, ENNReal.toReal_ofReal']
-    calc (m p).toReal = t * ((m p).toReal / t - c + c) := by field_simp; ring
-      _ ≤ t * (max ((m p).toReal / t - c) 0 + c) := by gcongr; exact le_max_left _ _
-  have hint1 : ∫⁻ p, m p ≤ t * ((∫⁻ p in A, h p) + ENNReal.ofReal c * ENNReal.ofReal (n ^ 2)) := by
-    rw [← setLIntegral_eq_of_support_subset hm_supp]
-    calc ∫⁻ p in A, m p ≤ ∫⁻ p in A, t * (h p + ENNReal.ofReal c) := lintegral_mono fun p => hm_le p
-      _ = t * ((∫⁻ p in A, h p) + ENNReal.ofReal c * ENNReal.ofReal (n ^ 2)) := by
-        rw [lintegral_const_mul' _ _ (ENNReal.natCast_ne_top t),
-          lintegral_add_right _ measurable_const, setLIntegral_const, hvolA]
-  have ht1 : (1 : ℝ) < t := by exact_mod_cast ht
-  have hq : (t : ℝ).HolderConjugate ((t : ℝ) / (t - 1)) := .conjExponent ht1
-  have hHolder := ENNReal.lintegral_mul_le_Lp_mul_Lq (volume.restrict A) hq
-    hmeas_h.aemeasurable (aemeasurable_const (b := (1 : ℝ≥0∞)))
-  simp only [Pi.mul_apply, mul_one, ENNReal.one_rpow, lintegral_const,
-    Measure.restrict_apply MeasurableSet.univ, univ_inter, one_mul] at hHolder
-  have hY : ∫⁻ a in A, h a ^ (t : ℝ) ≤ ENNReal.ofReal (4 * r * n ^ (t + 1)) := by
-    calc ∫⁻ a in A, h a ^ (t : ℝ) ≤ ∫⁻ a, h a ^ (t : ℝ) := setLIntegral_le_lintegral _ _
-      _ = ∫⁻ a, h a ^ t := by simp_rw [ENNReal.rpow_natCast]
-      _ ≤ volume W := hW_ge
-      _ ≤ 4 * ENNReal.ofReal r * ENNReal.ofReal n * ENNReal.ofReal n ^ t := hW_le
-      _ = ENNReal.ofReal (4 * r * n ^ (t + 1)) := by
-        rw [show (4 : ℝ≥0∞) = ENNReal.ofReal 4 by simp, ← ENNReal.ofReal_mul (by norm_num),
-          ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_pow hn.le,
-          ← ENNReal.ofReal_mul (by positivity)]
-        congr 1
-        ring
-  have hX : ∫⁻ a in A, h a ≤ ENNReal.ofReal ((4 * r * n ^ (t + 1)) ^ (1 / t : ℝ) *
-      (n ^ 2) ^ (1 / (t / (t - 1)) : ℝ)) := by
-    refine hHolder.trans ?_
-    rw [hvolA, ENNReal.ofReal_mul (by positivity),
-      ← ENNReal.ofReal_rpow_of_nonneg (by positivity) (by positivity),
-      ← ENNReal.ofReal_rpow_of_nonneg (by positivity) (by positivity)]
-    gcongr
-  have hfinal : volume S ≤ ENNReal.ofReal (t * ((4 * r * n ^ (t + 1)) ^ (1 / t : ℝ) *
-      (n ^ 2) ^ (1 / (t / (t - 1)) : ℝ) + c * n ^ 2)) := by
-    rw [hvolS]
-    refine hint1.trans ?_
-    rw [ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_natCast,
-      ENNReal.ofReal_add (by positivity) (by positivity), ENNReal.ofReal_mul hc.le]
-    gcongr
+  have hs := volume_le_of_sections (E := ℝ × ℝ) ht hc hn (V := n ^ 2) (M := 4 * r * n)
+    (sq_nonneg n) (by positivity) (A := Icc 0 n ×ˢ Icc 0 n) (by
+      rw [Measure.volume_eq_prod, Measure.prod_prod, Real.volume_Icc, sub_zero,
+        ← ENNReal.ofReal_mul hn.le, sq]) (U := Φ ⁻¹' S) (hΦ.measurable hSm)
+    (fun p hp => ⟨⟨(hmem hp).1, (hmem hp).2.1⟩, (hmem hp).2.2⟩) (by
+      intro z hgap
+      let T := {p : ℝ × ℝ | ∀ i, Φ (p, z i) ∈ S}
+      have hTdef : ∀ p, p ∈ T ↔ ∀ i, ![p.1, p.2, z i] ∈ S := fun _ => Iff.rfl
+      have hTm : MeasurableSet T := by
+        change MeasurableSet {p : ℝ × ℝ | ∀ i, Φ (p, z i) ∈ S}
+        rw [ofPred_forall]; apply MeasurableSet.iInter
+        intro i; exact hSm.preimage (hΦ.measurable.comp (measurable_id.prodMk measurable_const))
+      have hTn : T ⊆ Icc 0 n ×ˢ Icc 0 n := fun p hp => by
+        have hh := hmem (hp ⟨0, by omega⟩)
+        exact ⟨hh.1, hh.2.1⟩
+      have hTf : ∀ y, volume {x | (x, y) ∈ T} ≠ ∞ := fun y =>
+        measure_ne_top_of_subset (s := Icc 0 n) (fun x hx => (hTn hx).1) (by simp [Real.volume_Icc])
+      have hTf' : ∀ x, volume {y | (x, y) ∈ T} ≠ ∞ := fun x =>
+        measure_ne_top_of_subset (s := Icc 0 n) (fun y hy => (hTn hy).2) (by simp [Real.volume_Icc])
+      change volume T ≤ ENNReal.ofReal (4 * r * n)
+      rw [ENNReal.ofReal_mul (by positivity : 0 ≤ 4 * r), ENNReal.ofReal_mul (by norm_num)]
+      simpa only [ENNReal.ofReal_ofNat] using volume_le_of_room hTm hTn _
+        (room_of_free hc hfree hgap hTdef hTm hTf hTf'))
   have hreal : volume.real S ≤ t * ((4 * r * n ^ (t + 1)) ^ (1 / t : ℝ) *
-      (n ^ 2) ^ (1 / (t / (t - 1)) : ℝ) + c * n ^ 2) :=
-    ENNReal.toReal_le_of_le_ofReal (by positivity) hfinal
+      (n ^ 2) ^ (1 / (t / (t - 1)) : ℝ) + c * n ^ 2) := by
+    simpa only [measureReal_def, hΦ.measure_preimage hSm.nullMeasurableSet, mul_add,
+      pow_succ, mul_assoc, mul_comm n (n ^ t)] using hs
   have hB : (4 * r * n ^ (t + 1)) ^ (1 / t : ℝ) * (n ^ 2) ^ (1 / (t / (t - 1)) : ℝ) =
       (4 * r) ^ (1 / t : ℝ) * n ^ (3 - 1 / t : ℝ) := by
-    have ht0 : (t : ℝ) ≠ 0 := htpos.ne'
+    have ht0 : (t : ℝ) ≠ 0 := by positivity
+    have ht1 : (1 : ℝ) < t := by exact_mod_cast ht
     have ht1' : (t : ℝ) - 1 ≠ 0 := by linarith
     rw [Real.mul_rpow (by positivity) (by positivity), mul_assoc]
     congr 1
