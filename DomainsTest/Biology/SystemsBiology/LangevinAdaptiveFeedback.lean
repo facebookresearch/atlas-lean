@@ -46,10 +46,10 @@ example : (linearResponse (1 / 2) 1).current (fun x ↦ x.1 + 2 * x.2) (2, 3) 0 
   norm_num [Model.current, Model.drift, linearResponse, deriv_const_add,
     deriv_const_mul_field, deriv_add_const]
 
--- The true flux is not assumed zero in a stationary state. For a zero target the relative
--- observable is instead genuinely undefined, independent of what the stationary mean is.
-example {U : Set (ℝ × ℝ)} (q : (linearResponse 1 0).StationaryDensity U) :
-    q.relativeError = none := by simp [Model.StationaryDensity.relativeError, linearResponse]
+-- A zero target has no relative error, even when the mean exists. No stationary PDE or
+-- finite-dissipation assumption is needed to evaluate the observable.
+example (U : Set (ℝ × ℝ)) (ρ : ℝ × ℝ → ℝ) :
+    (linearResponse 1 0).relativeError U ρ = none := by simp [Model.relativeError, linearResponse]
 
 -- The exponential slope in this example is 2, not its reciprocal.
 example : (2 : ℝ) / 10 / 3 = (2 / 10 / 2) * Real.log (1 / Real.exp (-(2 / 3 : ℝ))) := by

@@ -196,12 +196,43 @@ def IsDensityEvolution (p : Model) (U : Set (ℝ × ℝ)) (P : ℝ → ℝ × �
         HasDerivAt (fun m ↦ p.current (P t) (x.1, m) 1) dm x.2 ∧
         HasDerivAt (fun u ↦ P u x) (-dm - da) t
 
-/-- A stationary profile on a measurable phase region, positive and normalized there, satisfying
-the time-independent forward equation in its interior. Both the absolute first activity moment
-and the summed current cost must be integrable on the region for the observables below.
+/-- The activity moment is the Lebesgue integral of `a ρ(a,m)` over the phase region `U`.
+For a normalized probability density of finite first moment this is the mean activity. It also
+applies to a time slice of a nonstationary density. The integral is zero if not integrable.
 
-Sources: Lan et al., equations (5)–(6) and the following mean and error definitions,
-<https://doi.org/10.1038/nphys2276>; positivity and finiteness are model conventions. -/
+Sources: Lan et al., text following equation (6), <https://doi.org/10.1038/nphys2276>. -/
+noncomputable def meanActivity (U : Set (ℝ × ℝ)) (ρ : ℝ × ℝ → ℝ) : ℝ :=
+  ∫ x in U, x.1 * ρ x
+
+/-- For a profile `ρ` on `U` the relative error is `|1 − ⟨a⟩ / a₀|` if `a₀ ≠ 0` and `a ρ`
+is integrable there; otherwise it is undefined. The activity moment is a mean for a normalized
+probability density. Stationarity and finite dissipation are not needed.
+
+Sources: Lan et al., text following equation (6), <https://doi.org/10.1038/nphys2276>. -/
+noncomputable def relativeError (p : Model) (U : Set (ℝ × ℝ)) (ρ : ℝ × ℝ → ℝ) : Option ℝ := by
+  classical
+  exact if p.a₀ ≠ 0 ∧ IntegrableOn (fun x ↦ x.1 * ρ x) U then
+    some |1 - meanActivity U ρ / p.a₀| else none
+
+/-- For a profile of finite first activity moment on `U` and a nonzero target, the relative
+error is zero exactly when its first activity moment equals the target.
+
+Sources: Derived here from Lan et al., definition following equation (6),
+<https://doi.org/10.1038/nphys2276>. -/
+theorem relativeError_eq_zero_iff (p : Model) {U : Set (ℝ × ℝ)} {ρ : ℝ × ℝ → ℝ}
+    (h : p.a₀ ≠ 0) (hρ : IntegrableOn (fun x ↦ x.1 * ρ x) U) :
+    p.relativeError U ρ = some 0 ↔ meanActivity U ρ = p.a₀ := by
+  calc
+    _ ↔ p.a₀ = meanActivity U ρ := by
+      simp [relativeError, h, hρ, sub_eq_zero, eq_div_iff h]
+    _ ↔ _ := eq_comm
+
+/-- A stationary profile on a measurable phase region, positive and normalized there, satisfying
+the time-independent forward equation in its interior. The summed current cost must be
+integrable on the region; finiteness of the first activity moment is not required.
+
+Sources: Lan et al., equations (5)–(6), <https://doi.org/10.1038/nphys2276>;
+positivity and finiteness are model conventions. -/
 structure StationaryDensity (p : Model) (U : Set (ℝ × ℝ)) where
   /-- Real stationary density as a function of activity and control.
 Sources: Lan et al., text after equation (6), <https://doi.org/10.1038/nphys2276>. -/
@@ -216,10 +247,6 @@ Sources: Positivity convention for Lan et al., equation (6), <https://doi.org/10
   /-- The constant-in-time profile is a normalized solution of the forward equation.
 Sources: Lan et al., equations (5)–(6), <https://doi.org/10.1038/nphys2276>. -/
   stationary : p.IsDensityEvolution U (fun _ ↦ density)
-  /-- The activity-weighted density is integrable on the region.
-Sources: Finite-mean convention for Lan et al., text after equation (6),
-<https://doi.org/10.1038/nphys2276>. -/
-  finiteMoment : IntegrableOn (fun x ↦ x.1 * density x) U
   /-- The sum of the two squared currents divided by their diffusivity times the density is
   integrable over the region.
 Sources: Finite-rate convention for Lan et al., equation (6),
@@ -228,35 +255,6 @@ Sources: Finite-rate convention for Lan et al., equation (6),
     (density x) (p.current density x)) U
 
 namespace StationaryDensity
-
-/-- For a normalized stationary density with finite first moment, the mean activity is the
-Lebesgue integral of `a ρ(a,m)` over its phase region.
-
-Sources: Lan et al., text following equation (6), <https://doi.org/10.1038/nphys2276>. -/
-noncomputable def meanActivity {p : Model} {U : Set (ℝ × ℝ)} (q : p.StationaryDensity U) : ℝ :=
-  ∫ x in U, x.1 * q.density x
-
-/-- The relative adaptation error for the stationary mean is `|1 − ⟨a⟩ / a₀|` if `a₀ ≠ 0`;
-there is no relative error for a zero target.
-
-Sources: Lan et al., text following equation (6), <https://doi.org/10.1038/nphys2276>. -/
-noncomputable def relativeError {p : Model} {U : Set (ℝ × ℝ)} (q : p.StationaryDensity U) :
-    Option ℝ :=
-  if p.a₀ = 0 then none else some |1 - q.meanActivity / p.a₀|
-
-/-- With nonzero target and a stationary density of finite first moment, the relative error is
-zero exactly when the stationary mean activity equals the target.
-
-Sources: Derived here from Lan et al., definition following equation (6),
-<https://doi.org/10.1038/nphys2276>. -/
-theorem relativeError_eq_zero_iff {p : Model} {U : Set (ℝ × ℝ)} (q : p.StationaryDensity U)
-    (h : p.a₀ ≠ 0) : q.relativeError = some 0 ↔ q.meanActivity = p.a₀ := by
-  calc
-    _ ↔ p.a₀ = q.meanActivity := by
-      simp only [relativeError, if_neg h, Option.some.injEq, abs_eq_zero, sub_eq_zero,
-        eq_div_iff h, one_mul]
-    _ ↔ _ := eq_comm
-
 /-- The stationary energy dissipation rate in units of `k T_eff` is the integral over the phase
 region of `Jₐ²/(Δa ρ) + Jₘ²/(Δm ρ)`. The stationary profile is normalized, positive there and
 has integrable current cost. This is the entropy-production expression, not a time derivative
@@ -298,7 +296,8 @@ theorem leadingOrder_energySpeedAccuracy (p : Model) {ε₀ κ : ℝ} (hε : 0 <
   dsimp only
   rw [Real.log_div hε.ne' (mul_pos hε (Real.exp_pos _)).ne',
     Real.log_mul hε.ne' (Real.exp_pos _).ne', Real.log_exp]
-  field_simp [hκ.ne', p.Δm.property.ne', p.ωa.property.ne'] <;> ring
+  field_simp [hκ.ne', p.Δm.property.ne', p.ωa.property.ne']
+  ring
 
 end Model
 
