@@ -9,8 +9,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
-public import Physlib.Mathematics.ForMathlib.Trigonometry.Tanh
 public import PhyslibExt.Chemistry.FiniteEnsembles
+import MathlibExt.Analysis.SpecialFunctions.ArtanhBounds
+import Physlib.Mathematics.ForMathlib.Trigonometry.Tanh
 
 /-!
 # Magnetization of a two-level paramagnet and Curie's law
@@ -39,7 +40,7 @@ remainder comes from the bound `|tanh y - y| ≤ |y| ^ 3 / 3`.
 ## iv. References
 
 - H. Gould and J. Tobochnik, *Thermal and Statistical Physics*, Chapter 5, the authors' draft of
-  13 August 2009, Section 5.1, eqs. (5.1), (5.3), (5.18) and (5.20).
+  13 August 2009, Section 5.2, eqs. (5.1), (5.3), (5.18) and (5.20).
 - R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on Physics*, Volume II,
   New Millennium Edition, Basic Books, 2010, Section 35-4 (not read).
 
@@ -61,58 +62,22 @@ open Real
 -- The hyperbolic tangent is strictly increasing.
 private lemma tanh_strictMono : StrictMono tanh :=
   strictMono_of_deriv_pos fun x => by
-    rw [deriv_tanh]
+    rw [_root_.deriv_tanh]
     nlinarith [neg_one_lt_tanh x, tanh_lt_one x]
-
--- `y ↦ y - tanh y` is monotone, since its derivative is `tanh y ^ 2`.
-private lemma sub_tanh_monotone : Monotone fun y : ℝ => y - tanh y := by
-  have hd : ∀ x, HasDerivAt (fun y : ℝ => y - tanh y) (1 - (1 - tanh x ^ 2)) x := fun x =>
-    (hasDerivAt_id x).sub (hasDerivAt_tanh x)
-  refine monotone_of_deriv_nonneg (fun x => (hd x).differentiableAt) fun x => ?_
-  rw [(hd x).deriv]
-  nlinarith [sq_nonneg (tanh x)]
-
--- For `y ≥ 0`, `0 ≤ tanh y ≤ y`.
-private lemma tanh_nonneg_of_nonneg {y : ℝ} (hy : 0 ≤ y) : 0 ≤ tanh y := by
-  simpa [tanh_zero] using tanh_strictMono.monotone hy
-
-private lemma tanh_le_self {y : ℝ} (hy : 0 ≤ y) : tanh y ≤ y := by
-  have h := sub_tanh_monotone hy
-  simp only [tanh_zero, sub_zero] at h
-  linarith
-
--- For `y ≥ 0`, `y - tanh y ≤ y ^ 3 / 3`, since the difference has derivative
--- `y ^ 2 - tanh y ^ 2 ≥ 0` there.
-private lemma sub_tanh_le_cube_div_three {y : ℝ} (hy : 0 ≤ y) : y - tanh y ≤ y ^ 3 / 3 := by
-  have hd : ∀ x, HasDerivAt (fun y : ℝ => y ^ 3 / 3 - (y - tanh y)) (x ^ 2 - tanh x ^ 2) x := by
-    intro x
-    have h := ((hasDerivAt_pow 3 x).div_const 3).sub ((hasDerivAt_id' x).sub (hasDerivAt_tanh x))
-    have hv : ((3 : ℕ) : ℝ) * x ^ (3 - 1) / 3 - (1 - (1 - tanh x ^ 2)) = x ^ 2 - tanh x ^ 2 := by
-      push_cast
-      ring
-    exact h.congr_deriv hv
-  have hmono : MonotoneOn (fun y : ℝ => y ^ 3 / 3 - (y - tanh y)) (Set.Ici 0) := by
-    refine monotoneOn_of_deriv_nonneg (convex_Ici 0)
-      (fun x _ => (hd x).continuousAt.continuousWithinAt)
-      (fun x _ => (hd x).differentiableAt.differentiableWithinAt) fun x hx => ?_
-    rw [interior_Ici] at hx
-    have hx0 : 0 ≤ x := le_of_lt hx
-    rw [(hd x).deriv]
-    nlinarith [tanh_nonneg_of_nonneg hx0, tanh_le_self hx0]
-  have h := hmono Set.self_mem_Ici hy hy
-  simp only [tanh_zero] at h
-  linarith
 
 -- `|tanh y - y| ≤ |y| ^ 3 / 3` for every real `y`.
 private lemma abs_tanh_sub_le (y : ℝ) : |tanh y - y| ≤ |y| ^ 3 / 3 := by
+  have h3 := abs_tanh_le_abs y
   rcases le_total 0 y with hy | hy
-  · have h1 := sub_tanh_le_cube_div_three hy
-    have h2 := tanh_le_self hy
+  · have h1 := sub_pow_three_div_three_le_tanh hy
+    have h2 := le_abs_self (tanh y)
+    rw [abs_of_nonneg hy] at h3
     rw [abs_of_nonpos (by linarith), abs_of_nonneg hy]
     linarith
-  · have h1 := sub_tanh_le_cube_div_three (neg_nonneg.2 hy)
-    have h2 := tanh_le_self (neg_nonneg.2 hy)
-    rw [tanh_neg] at h1 h2
+  · have h1 := sub_pow_three_div_three_le_tanh (neg_nonneg.2 hy)
+    have h2 := neg_abs_le (tanh y)
+    rw [tanh_neg] at h1
+    rw [abs_of_nonpos hy] at h3
     rw [abs_of_nonneg (by linarith), abs_of_nonpos hy]
     linarith
 
@@ -138,11 +103,11 @@ For an electron spin with `g`-factor `g`, `μ₀ = g * μ_B / 2` with `μ_B = q_
 statement takes `μ₀` as given. States of higher angular momentum are not covered.
 
 Source: H. Gould and J. Tobochnik, *Thermal and Statistical Physics*, Chapter 5, the authors'
-draft of 13 August 2009, the version read, Section 5.1, eqs. (5.1), (5.3) and (5.18)
-(pp. 231–235), which state the total moment `N * μ * tanh (μ * B / (k * T))` of `N`
-noninteracting spins with moments `s * μ`, `s = ±1`, and energies `-s * μ * B`, and eq. (5.20)
-(p. 235), which states the Curie form `N * μ ^ 2 / (k * T)` of the susceptibility for
-`k * T ≫ μ * B`; the other clauses are derived here.
+draft of 13 August 2009, the version read, Section 5.2, eqs. (5.1) and (5.3) (p. 232) and
+(5.18) (Example 5.1, p. 235), which state the mean magnetization $N\mu\tanh(\mu B/kT)$ of $N$
+noninteracting spins with moments $s\mu$, $s = \pm 1$, and energies $-s\mu B$, and eq. (5.20)
+(p. 235), which states the Curie form $N\mu^2/kT$ of the susceptibility for $kT \gg \mu B$;
+the other clauses are derived here.
 
 Source: R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on Physics*, Volume II,
 New Millennium Edition, Basic Books, 2010, Section 35-4, Eqs. (35.8)–(35.25) (not read). -/
