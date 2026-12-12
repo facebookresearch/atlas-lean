@@ -14,6 +14,7 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.Probability.BrownianMotion.Basic
+public import Mathlib.Probability.Process.Adapted
 import Mathlib.Analysis.Calculus.ContDiff.Basic
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Mul
@@ -152,20 +153,26 @@ theorem detailedBalance_iff (p : Model) (a m : ℝ) :
   rw [factor, mul_eq_zero]
   simp [hpos.ne']
 
-/-- The two additive Langevin equations on nonnegative time in integral form. On the given
-measure space `Bₐ` and `Bₘ` are independent standard Brownian motions (as whole processes), and
-`X t` is measurable up to null sets for each `t`. Almost surely on every interval `[0,t]` the
-drift along `X` is integrable and the state increment is the integrated drift plus the Brownian
-increments scaled respectively by `√(2 Δa)` and `√(2 Δm)`. Thus white noise is not modeled as a
-pointwise time derivative. The initial state may be random.
+/-- The two additive Langevin equations on nonnegative time in integral form. On the filtered
+measure space, `Bₐ` and `Bₘ` are independent standard Brownian motions (as whole processes).
+The state and both drivers are adapted to `𝓕`. At every `t`, the entire path of paired future
+increments `(Bₐ(t+u)−Bₐ(t), Bₘ(t+u)−Bₘ(t))`, `u ≥ 0`, is independent of `𝓕 t`.
+Almost surely on every interval `[0,t]` the drift along `X` is integrable and the state increment
+is the integrated drift plus the Brownian increments scaled by `√(2 Δa)` and `√(2 Δm)`.
+The initial state may be random, but cannot anticipate the drivers. White noise is not taken to
+be a pointwise derivative.
 
 Sources: Lan et al., equations (1)–(3), <https://doi.org/10.1038/nphys2276>;
-independent Gaussian white noises are the model convention. -/
-def IsLangevinSolution (p : Model) {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
-    (Bₐ Bₘ : ℝ≥0 → Ω → ℝ) (X : ℝ≥0 → Ω → ℝ × ℝ) : Prop :=
+independent Gaussian white noises and the nonanticipating integral interpretation are conventions.
+-/
+def IsLangevinSolution (p : Model) {Ω : Type*} [mΩ : MeasurableSpace Ω] (μ : Measure Ω)
+    (𝓕 : Filtration ℝ≥0 mΩ) (Bₐ Bₘ : ℝ≥0 → Ω → ℝ) (X : ℝ≥0 → Ω → ℝ × ℝ) : Prop :=
   IsBrownianReal Bₐ μ ∧ IsBrownianReal Bₘ μ ∧
     IndepFun (fun ω t ↦ Bₐ t ω) (fun ω t ↦ Bₘ t ω) μ ∧
-    (∀ t, AEMeasurable (X t) μ) ∧ ∀ᵐ ω ∂μ, ∀ t : ℝ≥0,
+    Adapted 𝓕 X ∧ Adapted 𝓕 Bₐ ∧ Adapted 𝓕 Bₘ ∧
+    (∀ t : ℝ≥0, Indep (𝓕 t) (MeasurableSpace.comap
+      (fun ω (u : ℝ≥0) ↦ (Bₐ (t + u) ω - Bₐ t ω, Bₘ (t + u) ω - Bₘ t ω)) inferInstance) μ) ∧
+    ∀ᵐ ω ∂μ, ∀ t : ℝ≥0,
       IntervalIntegrable (fun u : ℝ ↦ p.drift (X u.toNNReal ω)) volume 0 t ∧
       X t ω - X 0 ω = (∫ u in (0 : ℝ)..(t : ℝ), p.drift (X u.toNNReal ω)) +
         (Real.sqrt (2 * p.Δa.val) * (Bₐ t ω - Bₐ 0 ω),
@@ -181,13 +188,15 @@ noncomputable def current (p : Model) (ρ : ℝ × ℝ → ℝ) (x : ℝ × ℝ)
   ![(p.drift x).1 * ρ x - p.Δa.val * deriv (fun a ↦ ρ (a, x.2)) x.1,
     (p.drift x).2 * ρ x - p.Δm.val * deriv (fun m ↦ ρ (x.1, m)) x.2]
 
-/-- A density evolution on the phase-space region `U` is nonnegative with unit Lebesgue
-integral there at each positive time. In the interior, both density partials exist and the
-classical time derivative is `−∂ₘJₘ − ∂ₐJₐ`, with both indicated current partials existing.
-Boundary conditions are not part of this local equation.
+/-- For a density evolution the interior of the phase region `U` covers it up to a Lebesgue-null
+set. At every positive time the density is nonnegative with unit integral over `U`. In the
+interior both density partials exist and the classical time derivative is `−∂ₘJₘ − ∂ₐJₐ`,
+with both indicated current partials existing. No boundary conditions are imposed here.
 
-Sources: Lan et al., equation (5), <https://doi.org/10.1038/nphys2276>. -/
+Sources: Lan et al., equation (5), <https://doi.org/10.1038/nphys2276>; the null-set condition
+specifies where the classical equation accounts for the density. -/
 def IsDensityEvolution (p : Model) (U : Set (ℝ × ℝ)) (P : ℝ → ℝ × ℝ → ℝ) : Prop :=
+  volume (U \ interior U) = 0 ∧
   ∀ t : ℝ, 0 < t → (∀ x ∈ U, 0 ≤ P t x) ∧ (∫ x in U, P t x) = 1 ∧
     ∀ x ∈ interior U,
       DifferentiableAt ℝ (fun a ↦ P t (a, x.2)) x.1 ∧
@@ -228,8 +237,8 @@ theorem relativeError_eq_zero_iff (p : Model) {U : Set (ℝ × ℝ)} {ρ : ℝ �
     _ ↔ _ := eq_comm
 
 /-- A stationary profile on a measurable phase region, positive and normalized there, satisfying
-the time-independent forward equation in its interior. The summed current cost must be
-integrable on the region; finiteness of the first activity moment is not required.
+the time-independent forward equation in its interior, which covers the region up to a null set.
+The summed current cost is integrable there; a finite first activity moment is not required.
 
 Sources: Lan et al., equations (5)–(6), <https://doi.org/10.1038/nphys2276>;
 positivity and finiteness are model conventions. -/
@@ -244,7 +253,8 @@ Sources: Integration convention for Lan et al., equation (6),
   /-- The stationary density is positive throughout the phase region.
 Sources: Positivity convention for Lan et al., equation (6), <https://doi.org/10.1038/nphys2276>. -/
   positive : ∀ x ∈ U, 0 < density x
-  /-- The constant-in-time profile is a normalized solution of the forward equation.
+  /-- The constant-in-time profile is a normalized solution of the forward equation on an
+  interior of full measure in the integration region.
 Sources: Lan et al., equations (5)–(6), <https://doi.org/10.1038/nphys2276>. -/
   stationary : p.IsDensityEvolution U (fun _ ↦ density)
   /-- The sum of the two squared currents divided by their diffusivity times the density is
