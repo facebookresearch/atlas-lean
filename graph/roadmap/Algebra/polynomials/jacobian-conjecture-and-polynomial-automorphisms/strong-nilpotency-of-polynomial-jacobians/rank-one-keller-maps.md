@@ -24,6 +24,7 @@ Here $y$ is a new tuple of $n$ indeterminates; the final equality is an identity
 ## Proof depends on
 
 - Formanek's common-polynomial lemma, as used by de Bondt at the start of the proof of Theorem 4.2 (v3, p. 12): each component of $H$ lies in $K[p]$ for a single polynomial $p$.
+- [Gaussian elimination as a product of row operations](../../../../LinearAlgebra/matrix-decompositions/gaussian-elimination-and-row-echelon-form/exists-gauss-elimination-op-list.md): de Bondt (v3, p. 12) applies this to the coefficient rows of the $H_i$ in powers of $p$ to choose $T\in\mathrm{GL}_n(K)$ such that the constant components of $T^{-1}H(Tx)$ come first and the remaining components have strictly increasing positive degrees.
 - De Bondt, proof of Theorem 4.2 (v3, pp. 12–13): in suitable linear coordinates the rank condition gives $\det JF-1=\operatorname{tr}JH$; the degree comparison puts the map in triangular form, with invertible constant diagonal coefficients.
 - [Block triangular form from a product of polynomial Jacobians](block-triangular-form.md), used at length two in the proof of Theorem 4.2 to obtain the product identity in the zero-block case (v3, p. 12).
 
