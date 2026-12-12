@@ -23,7 +23,7 @@ example {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure
     IsDoomedMarkedDiffusion P (fun _ _ => 0) (fun _ => univ) 0 a L where
   measurable_mass _ _ := measurable_const
   measurable_unmarked _ _ := MeasurableSet.univ
-  unmarked_antitone := antitone_const.antitoneOn
+  unmarked_antitone := antitone_const.antitoneOn _
   unmarked_zero := rfl
   mass_zero := by simp
   extinction := by simp

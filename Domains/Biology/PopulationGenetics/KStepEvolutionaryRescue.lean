@@ -55,7 +55,7 @@ Sources: Osmond, Otto and Martin (2020), Eq. (3), https://doi.org/10.1534/geneti
 theorem lineageRescue_eq_printed {m : ℝ} (hm : m ≠ 0) (L : ℝ≥0) :
     lineageRescue m L = 1 - exp (|m| * (1 - √(1 + 2 * (L : ℝ) / m ^ 2))) := by
   have hh : m ^ 2 + 2 * (L : ℝ) = m ^ 2 * (1 + 2 * (L : ℝ) / m ^ 2) := by
-    field_simp [hm] <;> ring
+    field_simp [hm]
   rw [lineageRescue, hh, Real.sqrt_mul (sq_nonneg m), Real.sqrt_sq_eq_abs, mul_sub, mul_one]
 
 /-- Let a single lineage of any growth `m` be conditioned on extinction without marks. If its
@@ -155,10 +155,8 @@ theorem MutationModel.stepRate_one (D : MutationModel) (m : ℝ) :
     · simp [hy, mem_Ioi]
     · simp [hy, mem_Ioi, establishment, max_eq_right (le_of_not_gt hy)]
   conv_lhs => rw [hh]
-  rw [setIntegral_indicator measurableSet_Ioi]
-  congr 1
-  ext y
-  exact and_comm
+  have hs : Iic D.maximum ∩ Ioi 0 = Ioc 0 D.maximum := Set.ext fun _ => and_comm
+  rw [setIntegral_indicator measurableSet_Ioi, hs]
 
 /-- For every `k ≥ 2` (written `j+2`), every parent `m` and normalized conditional mutant
 density `f` supported up to `M`, the `k`-step rate is the integral of `U f(y | m)` times the
@@ -172,7 +170,7 @@ theorem MutationModel.stepRate_add_two (D : MutationModel) (j : ℕ) (m : ℝ) :
   simp only [MutationModel.stepRate, integral_mutantLaw, mul_assoc]
 
 private theorem establishment_mem (m : ℝ) : establishment m ∈ Icc (0 : ℝ) 1 := by
-  have h : -(2 * max m 0) ≤ 0 := by positivity
+  have h : -(2 * max m 0) ≤ 0 := neg_nonpos.mpr (mul_nonneg (by norm_num) (le_max_right ..))
   exact ⟨sub_nonneg.mpr (exp_le_one_iff.mpr h), sub_le_self _ (exp_pos _).le⟩
 
 private theorem lineageRescue_mem (m : ℝ) {L : ℝ} (hL : 0 ≤ L) :
@@ -188,8 +186,7 @@ private theorem mean_mem (D : MutationModel) (m : ℝ) {g : ℝ → ℝ}
   have hu : (∫ y, g y ∂D.mutantLaw m) ≤ ∫ _ : ℝ, (1 : ℝ) ∂D.mutantLaw m :=
     integral_mono_of_nonneg (ae_of_all _ fun y => (hg y).1) (integrable_const _)
       (ae_of_all _ fun y => (hg y).2)
-  simp at hu
-  exact ⟨mul_nonneg D.U.2.1 hn, mul_le_of_le_one_right D.U.2.1 hu⟩
+  exact ⟨mul_nonneg D.U.2.1 hn, mul_le_of_le_one_right D.U.2.1 (by simpa using hu)⟩
 
 /-- For each mutation-model kernel and every natural `k`, including the zero-index sentinel,
 the rate `Λₖ` is measurable in parental growth, and for every parent is between `0` and `U`.
@@ -201,9 +198,9 @@ theorem MutationModel.stepRate_spec (D : MutationModel) (k : ℕ) :
       Measurable (fun m => (D.U : ℝ) * ∫ y, g y ∂D.mutantLaw m) := by
     simp_rw [integral_mutantLaw]
     apply measurable_const.mul
-    have hd := D.measurable_density
-    exact (((NNReal.measurable_coe.comp hd).mul (hg.comp measurable_snd)).stronglyMeasurable
-      .integral_prod_right').measurable
+    have hd : Measurable fun p : ℝ × ℝ => (D.density p.1 p.2 : ℝ) :=
+      continuous_subtype_val.measurable.comp D.measurable_density
+    exact ((hd.mul (hg.comp measurable_snd)).stronglyMeasurable.integral_prod_right').measurable
   have he : Measurable establishment := by unfold establishment; fun_prop
   induction k with
   | zero => exact ⟨measurable_const, fun _ => ⟨le_rfl, D.U.2.1⟩⟩

@@ -128,8 +128,7 @@ theorem IsDoomedMarkedDiffusion.prob_ever_marked {Ω : Type*} [MeasurableSpace �
     apply ae_of_all
     intro ω
     by_cases hw : ω ∈ A n
-    · simp [g, hw, Real.norm_eq_abs]
-      exact mul_nonneg hu (Z n ω).2
+    · simpa [g, hw, Real.norm_eq_abs] using mul_nonneg hu (Z n ω).2
     · simp [g, hw]
   have hc := tendsto_integral_of_dominated_convergence (fun _ : Ω => (1 : ℝ)) hg
     (integrable_const _) hbound hlim
@@ -203,8 +202,10 @@ theorem hasPointwiseGenerator_extinctionWeighted {u : ℝ} (hu : 0 ≤ u) (m : �
     ring
   have hquad : (1 / 2 : ℝ) * (c + u) ^ 2 - m * (c + u) = u ^ 2 / 2 + |m| * u := by
     rcases le_total m 0 with hm | hm
-    · simp [c, max_eq_right hm, abs_of_nonpos hm] <;> ring
-    · simp [c, max_eq_left hm, abs_of_nonneg hm] <;> ring
+    · simp only [c, max_eq_right hm, abs_of_nonpos hm]
+      ring
+    · simp only [c, max_eq_left hm, abs_of_nonneg hm]
+      ring
   have hg := hasPointwiseGenerator_exp_neg_mul (r := m) (by norm_num : (0 : ℝ) < 1 / 2)
     (show 0 ≤ c + u by dsimp [c]; positivity)
   intro y
