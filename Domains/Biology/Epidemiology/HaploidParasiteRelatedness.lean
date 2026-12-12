@@ -382,6 +382,56 @@ theorem drawn_pair_same_copy (t : Tetrad) :
   rw [hc, hd]
   norm_num
 
+/-- **Relatedness of two sporozoites sampled from one outcrossed oocyst.** Let `t l` record,
+at each of `L > 0` loci, which two of the four meiotic products carry the first parent's copy. The
+first average is the expected IBD fraction of the genome for two independent uniform draws with
+replacement from those products; it is `1/2`. Conditional on different products, the six unordered
+pairs are uniform and the expected IBD fraction is `1/3`. The result holds for every collection of
+balanced patterns across loci, with no assumption on crossover positions or dependence across the
+genome.
+
+Source: W. Wong et al., *Modeling the genetic relatedness of Plasmodium falciparum parasites
+following meiotic recombination and cotransmission*, PLoS Computational Biology 14 (2018),
+e1005923, transmission model description (four products in equal proportion and sporozoite
+sampling) and Results, "Single oocyst simulations guarantee the transmission of meiotic siblings
+or genetic clones" (mean relatedness `0.5`, with modes at `1.0` and `0.33`, and mean `0.33` for
+genetically distinct meiotic siblings). The exact finite averages are derived here. -/
+theorem single_oocyst_expected_relatedness {L : ℕ} (hL : L ≠ 0) (t : Fin L → Tetrad) :
+    ((∑ p : Fin 4 × Fin 4,
+        (#{l | (p.1 ∈ (t l).1 ↔ p.2 ∈ (t l).1)} : ℝ)) / L) /
+          Fintype.card (Fin 4 × Fin 4) = 1 / 2 ∧
+      ((∑ u ∈ (univ : Finset (Fin 4)).powersetCard 2,
+        (#{l | u ⊆ (t l).1 ∨ u ⊆ (t l).1ᶜ} : ℝ)) / L) /
+          #((univ : Finset (Fin 4)).powersetCard 2) = 1 / 3 := by
+  have hpair : ∀ a : Tetrad,
+      #{p : Fin 4 × Fin 4 | (p.1 ∈ a.1 ↔ p.2 ∈ a.1)} = 8 := by decide
+  have hdistinct : ∀ a : Tetrad,
+      #{u ∈ (univ : Finset (Fin 4)).powersetCard 2 | u ⊆ a.1 ∨ u ⊆ a.1ᶜ} = 2 := by
+    decide
+  have hpairs : #((univ : Finset (Fin 4)).powersetCard 2) = 6 := by decide
+  have hswap :
+      (∑ p : Fin 4 × Fin 4, (#{l | (p.1 ∈ (t l).1 ↔ p.2 ∈ (t l).1)} : ℝ)) =
+        ∑ l, (#{p : Fin 4 × Fin 4 | (p.1 ∈ (t l).1 ↔ p.2 ∈ (t l).1)} : ℝ) := by
+    simp only [Finset.card_filter]
+    push_cast
+    rw [Finset.sum_comm]
+  have hswap' :
+      (∑ u ∈ (univ : Finset (Fin 4)).powersetCard 2,
+          (#{l | u ⊆ (t l).1 ∨ u ⊆ (t l).1ᶜ} : ℝ)) =
+        ∑ l, (#{u ∈ (univ : Finset (Fin 4)).powersetCard 2 |
+          u ⊆ (t l).1 ∨ u ⊆ (t l).1ᶜ} : ℝ) := by
+    simp only [Finset.card_filter]
+    push_cast
+    rw [Finset.sum_comm]
+  constructor
+  · rw [hswap, Finset.sum_congr rfl fun l _ => congrArg Nat.cast (hpair (t l)),
+      Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+    norm_num [hL]
+  · rw [hswap', Finset.sum_congr rfl fun l _ =>
+      congrArg Nat.cast (hdistinct (t l)), Finset.sum_const, Finset.card_univ,
+      Fintype.card_fin, nsmul_eq_mul, hpairs]
+    norm_num [hL]
+
 section genome
 
 variable {ι α : Type} [DecidableEq α]
