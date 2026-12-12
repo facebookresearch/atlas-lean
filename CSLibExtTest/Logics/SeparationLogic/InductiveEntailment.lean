@@ -141,19 +141,13 @@ private def danglingStart : SymbolicHeap where
   bound := danglingRule.existentialVariables
   atoms := danglingRule.body
 
-private theorem reflTransGen_false_iff {α : Type*} {x y : α} :
-    Relation.ReflTransGen (fun _ _ : α => False) x y ↔ x = y := by
-  constructor
-  · intro relation
-    induction relation with
-    | refl => rfl
-    | tail _ impossible _ => exact False.elim impossible
-  · rintro rfl
-    exact Relation.ReflTransGen.refl
+private theorem dangling_not_allocates : ¬danglingStart.Allocates 1 := by
+  simp [SymbolicHeap.Allocates, SymbolicHeap.Equated, danglingStart, danglingRule]
+  rw [Relation.reflTransGen_iff_eq (r := fun _ _ : Nat => False)
+    (a := 1) (b := 0) (fun _ h => h)]
+  decide
 
-example : ¬danglingStart.Allocates 1 := by
-  simp [SymbolicHeap.Allocates, SymbolicHeap.Equated, danglingStart, danglingRule,
-    reflTransGen_false_iff]
+example : ¬danglingStart.Allocates 1 := dangling_not_allocates
 
 example : ¬danglingSID.Established danglingRule := by
   intro established
@@ -163,10 +157,8 @@ example : ¬danglingSID.Established danglingRule := by
     exact Relation.ReflTransGen.refl
   have predicateLess : danglingStart.PredicateLess := by
     simp [SymbolicHeap.PredicateLess, Atom.IsPredicate, danglingStart, danglingRule]
-  exact (show ¬danglingStart.Allocates 1 by
-    simp [SymbolicHeap.Allocates, SymbolicHeap.Equated, danglingStart, danglingRule,
-      reflTransGen_false_iff])
-      (established 1 existential danglingStart unfolded predicateLess)
+  exact dangling_not_allocates
+    (established 1 existential danglingStart unfolded predicateLess)
 
 private def nullary : PredicateSymbol := ⟨1, 0⟩
 

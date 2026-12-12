@@ -497,13 +497,6 @@ structure EntailmentProblem where
 
 namespace EntailmentProblem
 
-/-- An entailment problem is well formed when its formulas and system of inductive definitions use
-its declared record size. -/
-def WellFormed (problem : EntailmentProblem) : Prop :=
-  problem.left.WellFormed problem.recordSize ∧
-    problem.right.WellFormed problem.recordSize ∧
-    problem.sid.WellFormed problem.recordSize
-
 /-- Validity over a fixed countably infinite location type and distinguished bottom location. -/
 def ValidAt (problem : EntailmentProblem) (Location : Type*)
     (bottom : Location) : Prop :=
