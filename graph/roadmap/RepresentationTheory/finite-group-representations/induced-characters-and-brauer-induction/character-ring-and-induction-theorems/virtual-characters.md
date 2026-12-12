@@ -2,7 +2,9 @@
 
 For a finite group $G$, a **virtual complex representation** is a formal sum $\sum_U a_U[U]$, indexed by isomorphism classes of irreducible complex representations of $G$, with coefficients $a_U\in\mathbb Z$. Its **virtual character** is the class function $g\mapsto\sum_U a_U\chi_U(g)$, where $\chi_U$ is the trace character of $U$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Character of an isomorphism class](../../../../GroupTheory/characters-of-finite-groups/burnside-s-p-a-q-b-theorem/char-fun.md)
 - [Character of a representation](../../characters-of-representations/representation-character.md)
