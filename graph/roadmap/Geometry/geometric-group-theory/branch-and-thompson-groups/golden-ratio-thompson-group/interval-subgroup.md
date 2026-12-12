@@ -6,7 +6,9 @@ consists of the elements of $F_\tau$ that fix every point of $[0,1]$ outside $[a
 
 Source: J. Burillo, B. Nucinkis and L. Reeves, [*An irrational-slope Thompson's group*](https://arxiv.org/pdf/1806.00108v4#page=17), §1 (the parameter) and Definition 6.1.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Cleary's golden-ratio Thompson group](cleary-ftau.md)
 - [Golden integers](is-golden-integer.md)
