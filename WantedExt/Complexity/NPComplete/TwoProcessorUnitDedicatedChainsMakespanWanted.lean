@@ -23,11 +23,9 @@ class "Multiprocessor task problems with dedicated processors"
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.F3UnitChainsLateJobsWanted
-public import WantedExt.Complexity.NPComplete.UnitDedicatedProcessorMakespanWanted
+public import CSLibExt.Complexity.NPComplete.TwoProcessorUnitDedicatedChainsMakespanDefs
 
 @[expose] public section
 
@@ -48,7 +46,7 @@ at most one immediate predecessor and at most one immediate successor): if `i` p
 then `j` cannot start before `i` is completed; and a positive integer `K`. QUESTION: is there a
 feasible schedule with makespan `max_i C_i ≤ K`, where `C_i` is the completion time of task `i`?
 
-This is `P|fix_j, p_j = 1|C_max` (`UnitDedicatedProcessorMakespanWanted`) restricted to `m = 2`
+This is `P|fix_j, p_j = 1|C_max` (`UnitDedicatedProcessorMakespanDefs`) restricted to `m = 2`
 processors, with chain precedence constraints added. The instance extends that problem's
 instance (`m`, the processor sets `fix_i` as nonempty lists without repetitions of processors
 below `m`, and `K > 0`, with its well-formedness reused) by the chain arcs `(i, j)` (task `i`
@@ -64,53 +62,22 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance: an instance `(m, fix, K)` of `P|fix_j, p_j = 1|C_max` and the chain arcs
-`(i, j)` (task `i` immediately precedes task `j`). -/
-abbrev TwoProcessorUnitDedicatedChainsInstance := UnitDedicatedProcessorInstance × List (ℕ × ℕ)
+/-- **DEDICATED-PROCESSOR SCHEDULING `P2|chains;p_i=1;fix_i|C_max` belongs to NP.** A yes-instance
+has a polynomially bounded certificate checkable in polynomial time. -/
+public theorem_wanted twoProcessorUnitDedicatedChainsMakespan_mem_NP :
+    twoProcessorUnitDedicatedChainsMakespanDec ∈ Cslib.Complexity.NP
 
-/-- Well-formedness of an instance: it is well-formed for `P|fix_j, p_j = 1|C_max` (nonempty
-processor sets without repetitions, processors below `m`, `0 < m`, `0 < K`), `m = 2`, and the
-arcs form chains on the tasks. -/
-def WellFormed (i : TwoProcessorUnitDedicatedChainsInstance) : Prop :=
-  UnitDedicatedProcessorMakespan.WellFormed i.1 ∧ i.1.1 = 2 ∧
-    ChainsWellFormed i.1.2.1.length i.2
+/-- **SAT reduces to DEDICATED-PROCESSOR SCHEDULING `P2|chains;p_i=1;fix_i|C_max`.** The reduction
+is polynomial-time and preserves the decision on every bit string.
 
-/-- `s` (start times of the unit tasks) is a schedule: two different tasks with a common
-processor run in disjoint unit time intervals, and every chain arc `(j, j')` has
-`s j + 1 ≤ s j'`. -/
-def IsSchedule (i : TwoProcessorUnitDedicatedChainsInstance) (s : Fin i.1.2.1.length → ℕ) :
-    Prop :=
-  (∀ j j', j ≠ j' → (∃ k ∈ i.1.2.1.get j, k ∈ i.1.2.1.get j') →
-    s j + 1 ≤ s j' ∨ s j' + 1 ≤ s j) ∧
-    ∀ j j' : Fin i.1.2.1.length, ((j : ℕ), (j' : ℕ)) ∈ i.2 → s j + 1 ≤ s j'
-
-/-- Some schedule has makespan at most `K`: every `s j + 1 ≤ K`. -/
-def TwoProcessorUnitDedicatedChainsMakespanFeasible
-    (i : TwoProcessorUnitDedicatedChainsInstance) : Prop :=
-  ∃ s, IsSchedule i s ∧ ∀ j, s j + 1 ≤ i.1.2.2
-
-open Classical in
-/-- `P2|chains;p_i=1;fix_i|C_max` as a decision problem over bitstrings. -/
-noncomputable def twoProcessorUnitDedicatedChainsMakespanDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := TwoProcessorUnitDedicatedChainsInstance) x with
-  | some i => decide (WellFormed i ∧ TwoProcessorUnitDedicatedChainsMakespanFeasible i)
-  | none => false
-
-/-- **DEDICATED-PROCESSOR SCHEDULING `P2|chains;p_i=1;fix_i|C_max` is NP-complete.** Source:
-Hoogeveen, van de Velde and Veltman (1994), Theorem 2.7. -/
-public theorem_wanted twoProcessorUnitDedicatedChainsMakespan_npComplete :
-    twoProcessorUnitDedicatedChainsMakespanDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L twoProcessorUnitDedicatedChainsMakespanDec
+For the underlying NP-hardness result: Hoogeveen, van de Velde and Veltman (1994), Theorem 2.7. -/
+public theorem_wanted satDec_polyManyOneRed_twoProcessorUnitDedicatedChainsMakespan :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec twoProcessorUnitDedicatedChainsMakespanDec
 
 end MetaMathlibExt.Complexity.NPComplete.TwoProcessorUnitDedicatedChainsMakespan

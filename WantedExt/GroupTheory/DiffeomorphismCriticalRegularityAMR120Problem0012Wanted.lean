@@ -30,7 +30,7 @@ namespace MathlibExt.GroupTheory.DiffeomorphismCriticalRegularityAMR120Problem00
 Source: A. Navas, Group actions on 1-manifolds: a list of very concrete open questions, Proceedings
 of the International Congress of Mathematicians 2018, Vol. 2, World Scientific (2018), 2029-2056,
 arXiv:1712.06462, Question 13. UnsolvedMath record UM-00800298 (`AMR-120-0012`), dataset
-ulamai/UnsolvedMath v1.8.0.
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Both manifolds of the question are stated, each with the target group on the same manifold: `[0, 1]`
 (homeomorphisms of `Set.Icc 0 1`) and the circle `ℝ / ℤ` (`AddCircle 1`). An orientation-preserving

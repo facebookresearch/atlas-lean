@@ -12,7 +12,7 @@ Portions of this file are adapted from:
 `SqueezeBench/Problems/ExC4/README.md`
 (leansolving/SqueezeBench, commit e2e19eef093a77882da57f348def029533ec2d5e):
 the statement of the extremal number at projective-plane orders.
-Copyright the SqueezeBench contributors.
+The source file and the applicable license files name no copyright holder.
 Authors: P. Manrique, H. Xia, S. Szeider.
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.

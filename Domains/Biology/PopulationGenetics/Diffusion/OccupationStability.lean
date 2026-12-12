@@ -171,6 +171,15 @@ theorem integral_absorptionTime_of_generator_eq_neg_of_tendstoUniformlyOn
   -- Absorption times are nonnegative.
   have hτ0 : ∀ ω : Ω, (0 : ℝ) ≤ (absorptionTime X ω : ℝ) := fun ω => by
     positivity
+  -- If `‖f s‖ ≤ C` for every `s`, the norm of the integral from zero to the
+  -- absorption time is at most `C` times the absorption time.
+  have hOccupationNormLe : ∀ (ω : Ω) (f : ℝ → ℝ) (C : ℝ), (∀ s, ‖f s‖ ≤ C) →
+      ‖∫ s in (0 : ℝ)..(absorptionTime X ω : ℝ), f s‖ ≤
+        C * (absorptionTime X ω : ℝ) := by
+    intro ω f C hf
+    have hle := intervalIntegral.norm_integral_le_of_norm_le_const
+      (a := 0) (b := (absorptionTime X ω : ℝ)) (fun s _ => hf s)
+    rwa [sub_zero, abs_of_nonneg (hτ0 ω)] at hle
   -- The mean-absorption identity makes the dominator integrable.
   have hτint : Integrable (fun ω : Ω => (absorptionTime X ω : ℝ)) μ :=
     (KimuraFixationProcess.integral_absorptionTime hX hX0).1
@@ -187,24 +196,9 @@ theorem integral_absorptionTime_of_generator_eq_neg_of_tendstoUniformlyOn
           ∑ k ∈ Finset.range (N + 1), (|C k| + 1)) *
           (absorptionTime X ω : ℝ) := by
     intro n ω
-    rw [intervalIntegral.integral_of_le (hτ0 ω)]
-    have hsIoc : volume (Set.Ioc 0 (absorptionTime X ω : ℝ)) < ∞ := by
-      rw [Real.volume_Ioc]
-      exact ENNReal.ofReal_lt_top
-    have hbdd : ∀ᵐ s ∂(volume.restrict
-        (Set.Ioc 0 (absorptionTime X ω : ℝ))),
-        ‖g n (X (Real.toNNReal s) ω)‖ ≤ (|gInf M| + 1) +
-          ∑ k ∈ Finset.range (N + 1), (|C k| + 1) :=
-      Eventually.of_forall (fun s => by
-        have hmem' : X (Real.toNNReal s) ω ∈ Set.Icc (0 : ℝ) 1 :=
-          hmem (Real.toNNReal s) ω
-        rw [Real.norm_eq_abs]
-        exact hB n _ hmem')
-    have hle := norm_setIntegral_le_of_norm_le_const_ae hsIoc hbdd
-    have hτ0' : (0 : ℝ) ≤ (absorptionTime X ω : ℝ) - 0 := by
-      linarith [hτ0 ω]
-    rw [Measure.real, Real.volume_Ioc, ENNReal.toReal_ofReal hτ0'] at hle
-    simpa using hle
+    exact hOccupationNormLe ω (fun s => g n (X (Real.toNNReal s) ω)) _ (fun s => by
+      rw [Real.norm_eq_abs]
+      exact hB n _ (hmem (Real.toNNReal s) ω))
   -- Occupations converge pointwise, everywhere.
   have hlim : ∀ ω : Ω, Tendsto
       (fun n : ℕ => ∫ s in (0 : ℝ)..(absorptionTime X ω : ℝ),
@@ -221,41 +215,20 @@ theorem integral_absorptionTime_of_generator_eq_neg_of_tendstoUniformlyOn
     have hunif' := (Metric.tendstoUniformlyOn_iff.mp hgunif) ε' hε'0
     filter_upwards [hunif'] with n hn
     simp only [Real.dist_eq]
-    have hIn : IntegrableOn (fun s : ℝ => g n (X (Real.toNNReal s) ω))
-        (Set.Ioc 0 (absorptionTime X ω : ℝ)) volume :=
-      (hinner n ω _).mono_set Set.Ioc_subset_Icc_self
-    have hIinf : IntegrableOn (fun s : ℝ => gInf (X (Real.toNNReal s) ω))
-        (Set.Ioc 0 (absorptionTime X ω : ℝ)) volume :=
-      (hinnerInf ω _).mono_set Set.Ioc_subset_Icc_self
-    have hsub : (∫ s in Set.Ioc 0 (absorptionTime X ω : ℝ),
-          (g n (X (Real.toNNReal s) ω) -
-            gInf (X (Real.toNNReal s) ω)) ∂volume) =
-        (∫ s in Set.Ioc 0 (absorptionTime X ω : ℝ),
-          g n (X (Real.toNNReal s) ω) ∂volume) -
-        (∫ s in Set.Ioc 0 (absorptionTime X ω : ℝ),
-          gInf (X (Real.toNNReal s) ω) ∂volume) :=
-      integral_sub hIn hIinf
-    have hbdd' : ∀ᵐ s ∂(volume.restrict
-        (Set.Ioc 0 (absorptionTime X ω : ℝ))),
-        ‖g n (X (Real.toNNReal s) ω) -
-          gInf (X (Real.toNNReal s) ω)‖ ≤ ε' :=
-      Eventually.of_forall (fun s => by
-        have hmem' : X (Real.toNNReal s) ω ∈ Set.Icc (0 : ℝ) 1 :=
-          hmem (Real.toNNReal s) ω
-        have hdist := hn _ hmem'
-        rw [dist_comm] at hdist
-        rw [Real.norm_eq_abs, ← Real.dist_eq]
-        exact le_of_lt hdist)
-    have hsIoc' : volume (Set.Ioc 0 (absorptionTime X ω : ℝ)) < ∞ := by
-      rw [Real.volume_Ioc]
-      exact ENNReal.ofReal_lt_top
-    have hle' := norm_setIntegral_le_of_norm_le_const_ae hsIoc' hbdd'
-    have hτ0'' : (0 : ℝ) ≤ (absorptionTime X ω : ℝ) - 0 := by
-      linarith [hτ0 ω]
-    rw [Measure.real, Real.volume_Ioc, ENNReal.toReal_ofReal hτ0''] at hle'
+    have hIn : IntervalIntegrable (fun s : ℝ => g n (X (Real.toNNReal s) ω))
+        volume 0 (absorptionTime X ω : ℝ) :=
+      (intervalIntegrable_iff_integrableOn_Icc_of_le (hτ0 ω)).mpr (hinner n ω _)
+    have hIinf : IntervalIntegrable (fun s : ℝ => gInf (X (Real.toNNReal s) ω))
+        volume 0 (absorptionTime X ω : ℝ) :=
+      (intervalIntegrable_iff_integrableOn_Icc_of_le (hτ0 ω)).mpr (hinnerInf ω _)
+    rw [← intervalIntegral.integral_sub hIn hIinf]
+    have hle' := hOccupationNormLe ω (fun s => g n (X (Real.toNNReal s) ω) -
+        gInf (X (Real.toNNReal s) ω)) ε' (fun s => by
+      have hdist := hn _ (hmem (Real.toNNReal s) ω)
+      rw [dist_comm] at hdist
+      rw [Real.norm_eq_abs, ← Real.dist_eq]
+      exact le_of_lt hdist)
     rw [Real.norm_eq_abs] at hle'
-    rw [intervalIntegral.integral_of_le (hτ0 ω),
-      intervalIntegral.integral_of_le (hτ0 ω), ← hsub]
     have hτ1ne : (absorptionTime X ω : ℝ) + 1 ≠ 0 := ne_of_gt (by
       linarith [hτ0 ω])
     have hcancel : ε' * ((absorptionTime X ω : ℝ) + 1) = ε := by
@@ -265,10 +238,7 @@ theorem integral_absorptionTime_of_generator_eq_neg_of_tendstoUniformlyOn
         ε' * ((absorptionTime X ω : ℝ) + 1) :=
       mul_lt_mul_of_pos_left (lt_add_one _) hε'0
     rw [hcancel] at hlt
-    have hfin : ε' * ((absorptionTime X ω : ℝ) - 0) < ε := by
-      rw [sub_zero]
-      exact hlt
-    exact lt_of_le_of_lt hle' hfin
+    exact lt_of_le_of_lt hle' hlt
   -- Dominated convergence for the approximant means.
   have hFmeas : ∀ n : ℕ, AEStronglyMeasurable
       (fun ω : Ω => ∫ s in (0 : ℝ)..(absorptionTime X ω : ℝ),
