@@ -21,10 +21,10 @@ crashed process. Each example is a detector admitting a single pattern-history p
 
 The model and the eight classes are from T. D. Chandra and S. Toueg, *Unreliable failure
 detectors for reliable distributed systems*, Technical Report TR95-1535, Department of Computer
-Science, Cornell University, August 1995 (hdl:1813/7192), §§2.1–2.4 and Figure 1; the paper
-appeared in the Journal of the ACM 43(2):225–267, 1996. The strict inclusions and their
-population thresholds below follow from those definitions; they concern sets of detectors, not
-implementability.
+Science, Cornell University, August 1995 (hdl:1813/7192),
+§§2.1–2.4 and Figure 1 (not read; unverified); the paper appeared in the Journal of the ACM
+43(2):225–267, 1996. The strict inclusions and their population thresholds below follow from those
+definitions; they concern sets of detectors, not implementability.
 -/
 
 public section
@@ -112,8 +112,8 @@ $a$ requires accuracy at all times whenever $b$ does.
 Source: derived here from the definitions of T. D. Chandra and S. Toueg, *Unreliable failure
 detectors for reliable distributed systems*, Technical Report TR95-1535, Department of Computer
 Science, Cornell University, August 1995,
-[§§2.1–2.4 and Figure 1](https://hdl.handle.net/1813/7192); the paper appeared in the Journal of the
-ACM 43(2):225–267, 1996. The characterization concerns sets of detectors, not the reductions between
+§§2.1–2.4 and Figure 1 (not read; unverified); the paper appeared in the Journal of the ACM
+43(2):225–267, 1996. The characterization concerns sets of detectors, not the reductions between
 detectors by which Chandra and Toueg compare the classes. -/
 theorem detectors_subset_iff {n : ℕ} (hn : 0 < n) {a b : DetectorClass} :
     a.detectors (Proc := Fin n) ⊆ b.detectors ↔
