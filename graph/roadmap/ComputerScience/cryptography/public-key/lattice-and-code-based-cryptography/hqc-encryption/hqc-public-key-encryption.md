@@ -1,6 +1,6 @@
 # HQC public-key encryption
 
-The HQC public-key encryption scheme works in the ring $\mathbb{F}_2[X]/(X^n - 1)$ for a prime $n$. Its public key is $(h, x + hy)$ for a uniform $h$ and sparse $x, y$, and it encrypts a message by adding sparse noise to a codeword of a public concatenated code.
+The HQC public-key encryption scheme works in the ring $\mathbb{F}_2[X]/(X^n - 1)$ for a prime $n$. Its public key is $(h, x + hy)$ for uniform $h$ and fixed-weight $x,y$. Encryption draws fixed-weight randomizers and an error vector, as specified below.
 
 Let $n$ be a prime, and identify $\mathcal{R} = \mathbb{F}_2[X]/(X^n - 1)$ with $\mathbb{F}_2^n$ by an additive bijection under which multiplication by $h$ becomes multiplication by the circulant matrix of $h$ (a [cyclic model](cyclic-model.md)). Let $w, w_r, w_e \le n$ be weights for which $\mathbb{F}_2^n$ has vectors of those Hamming weights. Let $\mathcal{C}$ be a [public code](public-code.md): the concatenation of an outer Reed–Solomon code of length $n_1$ over a finite field with an inner, possibly repeated, Reed–Muller code of length $n_2$, where $n_1 n_2 \le n$, given by a generator matrix $\mathbf{G}$ with $k$ rows and a decoder. For $v \in \mathbb{F}_2^n$ let $\mathrm{trunc}(v) \in \mathbb{F}_2^{n_1 n_2}$ be its first $n_1 n_2$ coordinates, and let $\mathrm{parity}(v) \in \mathbb{F}_2$ be the sum of its coordinates. A word of length $n_1 n_2$ is padded with zeros to length $n$ wherever it is added to a vector of $\mathbb{F}_2^n$.
 
@@ -22,8 +22,8 @@ together with proofs of the following identities:
 
 ## Remarks
 
-The security assumptions are on the page of [families of HQC-PKE specifications](family.md), indexed by a security parameter. They require the two-block syndrome distribution $(h, x + hy)$ and a three-block one to be computationally indistinguishable from uniform distributions of the same parities.
+For the security experiments in the formal model, see [families of HQC-PKE specifications](family.md).
 
 ## Sources
 
-- Philippe Gaborit et al., "Hamming Quasi-Cyclic (HQC)", Version 5.1, November 9, 2026, <https://pqc-hqc.org/doc/hqc_specifications_v5.1.pdf>: Section 3.6, HQC-PKE (HQC-PKE.Keygen, HQC-PKE.Encrypt, HQC-PKE.Decrypt and the correctness paragraph), pp. 38–40.
+- Philippe Gaborit et al., "Hamming Quasi-Cyclic (HQC)", Version 5.1, November 9, 2026.
