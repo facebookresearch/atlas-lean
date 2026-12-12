@@ -12,7 +12,7 @@ $$P(h \mid G, H) = \sum_{x \in \chi(h)} P(x \mid G, H) = \pi_c^{|h|} \sum_{x \in
 
 $$P(h_b \mid G, H) = \pi_c^{|h_b|} \sum_{a \in A_b} |S^a_b|\, R_b(a).$$
 
-**Theorem (complexity).** The values $R_b(\cdot)$ follow from $R_{b-1}(\cdot)$ by a linear recurrence using two shared sums over $A_{b-1}$; the class sizes satisfy $|S^a_b| = J^a_b - J^{a-1}_b$, where $J^a_b$ is the number of reference subpaths matching $h$ between nodes $a$ and $b$, each obtained from $J^a_{b-1}$ by one $O(1)$ extension of a graph positional Burrows–Wheeler search interval. Therefore $P(h \mid G, H)$ is computed in $O(n \cdot m)$ time, with $n = |h|$ and $m = \max_b |A_b| \le |H|$.
+**Theorem (complexity).** The values $R_b(\cdot)$ follow from $R_{b-1}(\cdot)$ by a linear recurrence using two shared sums over $A_{b-1}$; the class sizes satisfy $|S^a_b| = J^a_b - J^{a-1}_b$, where $J^a_b$ is the number of reference subpaths matching $h$ between nodes $a$ and $b$, each obtained from $J^a_{b-1}$ by one $O(1)$ extension of a graph positional Burrows–Wheeler search interval. Therefore $P(h \mid G, H)$ is computed in $O(n \cdot m)$ time, with $n$ the number of nodes of $h$ and $m = \max_b |A_b|$. The number of active classes is at most the largest number of reference occurrences of a queried oriented node; in particular, $m \le |H|$ when no cohort member visits any queried oriented node twice.
 
 **Mutation.** With mutations independent of recombination, $P_{\mathrm{tot}}(h \mid G, H) = \sum_{h'} P_m(h \mid h')\, P_r(h' \mid G, H)$, where $P_m$ is supported on paths differing from $h$ by short non-overlapping substitutions, indels and cycles.
 
