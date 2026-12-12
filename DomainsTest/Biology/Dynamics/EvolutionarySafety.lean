@@ -20,6 +20,7 @@ import Mathlib.Tactic.NormNum
 * With `h = 2` and `m = 1` the hump of the first-order mutant load is at `u* = 1 / 2`, so from
   `u₀ = 1` every increase `s > 1` of the mutation rate is safe, and the load at `1 / 4` and at `1`
   is below the load at the hump.
+* With Lean's `x / 0 = 0`, the first-order risk factor is `0` at the natural rate `u₀ = 0`.
 -/
 
 namespace DomainsTest.Biology.Dynamics.EvolutionarySafety
@@ -44,11 +45,14 @@ example {s : ℝ} (hs : 1 < s) : firstOrderRiskFactor 2 1 1 (s * 1) < 1 :=
 example : humpRate 2 1 = 1 / 2 := by norm_num [humpRate]
 
 example : firstOrderMutantLoad 2 1 (1 / 4) < firstOrderMutantLoad 2 1 (humpRate 2 1) :=
-  strictMonoOn_firstOrderMutantLoad (by norm_num) one_pos (by norm_num [humpRate])
+  strictMonoOn_firstOrderMutantLoad (by norm_num) (by norm_num [humpRate])
     le_rfl (by norm_num [humpRate])
 
 example : firstOrderMutantLoad 2 1 1 < firstOrderMutantLoad 2 1 (humpRate 2 1) :=
   strictAntiOn_firstOrderMutantLoad (by norm_num) one_pos le_rfl
     (by norm_num [humpRate]) (by norm_num [humpRate])
+
+example (h : ℝ) (m : ℕ) (u₁ : ℝ) : firstOrderRiskFactor h m 0 u₁ = 0 := by
+  simp [firstOrderRiskFactor, firstOrderMutantLoad]
 
 end DomainsTest.Biology.Dynamics.EvolutionarySafety

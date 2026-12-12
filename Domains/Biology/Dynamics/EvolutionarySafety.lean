@@ -27,9 +27,9 @@ load at time `T` is proportional to `u e^(-h m u)` (`firstOrderMutantLoad`), and
 
 * `firstOrderRiskFactor_lt_one_iff`: for `h > 0`, `u₀ > 0` and `s > 1`, the treatment is safe in
   this approximation, `ERF < 1`, exactly when `m > log s / (h u₀ (s - 1))`.
-* `strictMonoOn_firstOrderMutantLoad`, `strictAntiOn_firstOrderMutantLoad`: for `h > 0` and
-  `m > 0`, the first-order mutant load is one-humped in the mutation rate, with its maximum at
-  `u* = 1 / (h m)` (`humpRate`).
+* `strictMonoOn_firstOrderMutantLoad`, `strictAntiOn_firstOrderMutantLoad`: for `h > 0` (and
+  `m > 0` for the second), the first-order mutant load is one-humped in the mutation rate, with its
+  maximum at `u* = 1 / (h m)` (`humpRate`).
 * `firstOrderRiskFactor_lt_one_of_humpRate_lt`: if `u₀ > u*`, every increase of the mutation rate
   is safe in this approximation.
 
@@ -51,12 +51,13 @@ open Real Set
 
 /-- **First-order mutant load.** For `h = b T`, the product of the replication rate `b` and the
 length `T` of the growth phase, `m` lethal positions and a mutation rate `u` per base, the
-first-order mutant load is `u e^(-h m u)`. To first order in `u`, the load of the mutant of
-concern at the end of the growth phase is this quantity times a factor that does not depend on
-`u`, the number `n` of positions giving that mutant entering only through that factor.
+first-order mutant load is `u e^(-h m u)`.
 
 Source: G. Lobinska, Y. Pilpel and M. A. Nowak, *Evolutionary safety of lethal mutagenesis driven
-by antiviral treatment*, PLoS Biology 21 (2023), e3002214, Methods, Eqs. (25)–(31). -/
+by antiviral treatment*, PLoS Biology 21 (2023), e3002214, Methods, Eqs. (25)–(31): with
+`(1 - u)^(m + n)` replaced by `1 - u (m + n)` and `1 - e^(-h n u)` by `h n u`, for the `n`
+positions whose mutation gives the mutant of concern, the ratio of the mutant loads at two mutation
+rates becomes the ratio of `u e^(-h m u)` at those rates (Eq. (31)). -/
 noncomputable def firstOrderMutantLoad (h : ℝ) (m : ℕ) (u : ℝ) : ℝ :=
   u * exp (-(h * m * u))
 
@@ -71,13 +72,14 @@ by antiviral treatment*, PLoS Biology 21 (2023), e3002214, Methods, Eq. (31). -/
 noncomputable def firstOrderRiskFactor (h : ℝ) (m : ℕ) (u₀ u₁ : ℝ) : ℝ :=
   firstOrderMutantLoad h m u₁ / firstOrderMutantLoad h m u₀
 
-/-- **Hump of the mutant load.** For `h = b T` and `m` lethal positions, `u* = 1 / (h m)` is the
-mutation rate at which the first-order mutant load `u e^(-h m u)` is largest when `h m > 0`
-(`strictMonoOn_firstOrderMutantLoad`, `strictAntiOn_firstOrderMutantLoad`). With Lean's
-`x / 0 = 0` it is `0` when `h m = 0`.
+/-- **Hump of the mutant load.** For `h = b T`, the product of the replication rate `b` and the
+length `T` of the growth phase, and `m` lethal positions, the hump rate is `u* = 1 / (h m)`. With
+Lean's `x / 0 = 0` it is `0` when `h m = 0`.
 
 Source: G. Lobinska, Y. Pilpel and M. A. Nowak, *Evolutionary safety of lethal mutagenesis driven
-by antiviral treatment*, PLoS Biology 21 (2023), e3002214, Methods, Eq. (27). -/
+by antiviral treatment*, PLoS Biology 21 (2023), e3002214, Methods, Eq. (27), which places
+the single maximum of the mutant load at the end of the growth phase near `u*` when `m u*` is
+small. -/
 noncomputable def humpRate (h : ℝ) (m : ℕ) : ℝ :=
   1 / (h * m)
 
@@ -127,27 +129,35 @@ private theorem continuous_firstOrderMutantLoad (h : ℝ) (m : ℕ) :
   unfold firstOrderMutantLoad
   fun_prop
 
-/-- **The first-order mutant load rises up to the hump.** For `h = b T > 0` and `m > 0` lethal
+/-- **The first-order mutant load rises up to the hump.** For `h = b T > 0` and `m` lethal
 positions, the first-order mutant load `u e^(-h m u)` (`firstOrderMutantLoad`) is strictly
 increasing in the mutation rate `u` for `u ≤ u* = 1 / (h m)` (`humpRate`).
 
-Source: G. Lobinska, Y. Pilpel and M. A. Nowak, *Evolutionary safety of lethal mutagenesis driven
-by antiviral treatment*, PLoS Biology 21 (2023), e3002214, Methods, Eqs. (26)–(27). -/
-theorem strictMonoOn_firstOrderMutantLoad {h : ℝ} {m : ℕ} (hh : 0 < h) (hm : 0 < m) :
+Source: derived here, for the first-order load. G. Lobinska, Y. Pilpel and M. A. Nowak,
+*Evolutionary safety of lethal mutagenesis driven by antiviral treatment*, PLoS Biology 21 (2023),
+e3002214, Methods, Eq. (27), place the single maximum of the mutant load at the end of the growth
+phase near `u*` when `m u*` is small. -/
+theorem strictMonoOn_firstOrderMutantLoad {h : ℝ} {m : ℕ} (hh : 0 < h) :
     StrictMonoOn (firstOrderMutantLoad h m) (Iic (humpRate h m)) := by
-  have hhm : 0 < h * m := mul_pos hh (Nat.cast_pos.mpr hm)
   refine strictMonoOn_of_deriv_pos (convex_Iic _)
     (continuous_firstOrderMutantLoad h m).continuousOn fun u hu => ?_
-  rw [interior_Iic, mem_Iio, humpRate, lt_div_iff₀ hhm] at hu
+  rw [interior_Iic, mem_Iio] at hu
   rw [(hasDerivAt_firstOrderMutantLoad h m u).deriv]
-  exact mul_pos (exp_pos _) (by linarith)
+  refine mul_pos (exp_pos _) ?_
+  rcases Nat.eq_zero_or_pos m with rfl | hm
+  · simp
+  · have hhm : 0 < h * m := mul_pos hh (Nat.cast_pos.mpr hm)
+    rw [humpRate, lt_div_iff₀ hhm] at hu
+    linarith
 
 /-- **The first-order mutant load falls beyond the hump.** For `h = b T > 0` and `m > 0` lethal
 positions, the first-order mutant load `u e^(-h m u)` (`firstOrderMutantLoad`) is strictly
 decreasing in the mutation rate `u` for `u ≥ u* = 1 / (h m)` (`humpRate`).
 
-Source: G. Lobinska, Y. Pilpel and M. A. Nowak, *Evolutionary safety of lethal mutagenesis driven
-by antiviral treatment*, PLoS Biology 21 (2023), e3002214, Methods, Eqs. (26)–(27). -/
+Source: derived here, for the first-order load. G. Lobinska, Y. Pilpel and M. A. Nowak,
+*Evolutionary safety of lethal mutagenesis driven by antiviral treatment*, PLoS Biology 21 (2023),
+e3002214, Methods, Eq. (27), place the single maximum of the mutant load at the end of the growth
+phase near `u*` when `m u*` is small. -/
 theorem strictAntiOn_firstOrderMutantLoad {h : ℝ} {m : ℕ} (hh : 0 < h) (hm : 0 < m) :
     StrictAntiOn (firstOrderMutantLoad h m) (Ici (humpRate h m)) := by
   have hhm : 0 < h * m := mul_pos hh (Nat.cast_pos.mpr hm)
