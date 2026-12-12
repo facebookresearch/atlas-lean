@@ -385,40 +385,12 @@ of the range tree built from $xs$ is $xs$. -/
 @[simp]
 theorem toList_build : ∀ xs : List Int, (build xs).toList = xs := by
   intro xs
-  induction hn : xs.length using Nat.strongRecOn generalizing xs with
-  | _ n ih =>
-      cases xs with
-      | nil => rw [build]; rfl
-      | cons x xs =>
-          cases xs with
-          | nil => rw [build]; rfl
-          | cons y ys =>
-              have htake :
-                  ((x :: y :: ys).take ((x :: y :: ys).length / 2)).length < n := by
-                rw [← hn]
-                simp only [List.length_take, List.length_cons]
-                omega
-              have hdrop :
-                  ((x :: y :: ys).drop ((x :: y :: ys).length / 2)).length < n := by
-                rw [← hn]
-                simp only [List.length_drop, List.length_cons]
-                omega
-              have hLeft := ih _ htake _ rfl
-              have hRight := ih _ hdrop _ rfl
-              have hBuild : build (x :: y :: ys) =
-                  .node (min (build ((x :: y :: ys).take
-                      ((x :: y :: ys).length / 2))).tmin
-                    (build ((x :: y :: ys).drop
-                      ((x :: y :: ys).length / 2))).tmin)
-                    (max (build ((x :: y :: ys).take
-                      ((x :: y :: ys).length / 2))).tmax
-                    (build ((x :: y :: ys).drop
-                      ((x :: y :: ys).length / 2))).tmax)
-                    (build ((x :: y :: ys).take ((x :: y :: ys).length / 2)))
-                    (build ((x :: y :: ys).drop ((x :: y :: ys).length / 2))) := by
-                rw [build]
-              rw [hBuild, toList_node, hLeft, hRight]
-              exact List.take_append_drop _ _
+  induction xs using build.induct with
+  | case1 => rw [build]; rfl
+  | case2 x => rw [build]; rfl
+  | case3 x y ys hLeft hRight =>
+      rw [build, toList_node, hLeft, hRight]
+      exact List.take_append_drop _ _
 
 /-- **Size of a built range tree.** For every list $\mathit{xs}$ of integers, the range tree built
 from $\mathit{xs}$ has exactly as many leaves as $\mathit{xs}$ has elements. -/
@@ -430,58 +402,21 @@ theorem size_build (xs : List Int) : (build xs).size = xs.length := by
 from $L$ by recursive halving is bounds-valid. -/
 theorem boundsOk_build : ∀ xs : List Int, BoundsOk (build xs) := by
   intro xs
-  induction hn : xs.length using Nat.strongRecOn generalizing xs with
-  | _ n ih =>
-      cases xs with
-      | nil => rw [build]; exact BoundsOk.empty
-      | cons x xs =>
-          cases xs with
-          | nil => rw [build]; exact BoundsOk.leaf x
-          | cons y ys =>
-              have htake :
-                  ((x :: y :: ys).take ((x :: y :: ys).length / 2)).length < n := by
-                rw [← hn]
-                simp only [List.length_take, List.length_cons]
-                omega
-              have hdrop :
-                  ((x :: y :: ys).drop ((x :: y :: ys).length / 2)).length < n := by
-                rw [← hn]
-                simp only [List.length_drop, List.length_cons]
-                omega
-              have hLeft := ih _ htake _ rfl
-              have hRight := ih _ hdrop _ rfl
-              have hBuild : build (x :: y :: ys) =
-                  .node (min (build ((x :: y :: ys).take
-                      ((x :: y :: ys).length / 2))).tmin
-                    (build ((x :: y :: ys).drop
-                      ((x :: y :: ys).length / 2))).tmin)
-                    (max (build ((x :: y :: ys).take
-                      ((x :: y :: ys).length / 2))).tmax
-                    (build ((x :: y :: ys).drop
-                      ((x :: y :: ys).length / 2))).tmax)
-                    (build ((x :: y :: ys).take ((x :: y :: ys).length / 2)))
-                    (build ((x :: y :: ys).drop ((x :: y :: ys).length / 2))) := by
-                rw [build]
-              have hLeftNe :
-                  (build ((x :: y :: ys).take
-                    ((x :: y :: ys).length / 2))).toList ≠ [] := by
-                rw [toList_build]
-                intro hNil
-                have hlen := congrArg List.length hNil
-                simp only [List.length_take, List.length_cons,
-                  List.length_nil] at hlen
-                omega
-              have hRightNe :
-                  (build ((x :: y :: ys).drop
-                    ((x :: y :: ys).length / 2))).toList ≠ [] := by
-                rw [toList_build]
-                intro hNil
-                have hlen := congrArg List.length hNil
-                simp only [List.length_drop, List.length_cons,
-                  List.length_nil] at hlen
-                omega
-              rw [hBuild]
-              exact BoundsOk.node hLeft hRight hLeftNe hRightNe rfl rfl
+  induction xs using build.induct with
+  | case1 => rw [build]; exact BoundsOk.empty
+  | case2 x => rw [build]; exact BoundsOk.leaf x
+  | case3 x y ys hLeft hRight =>
+      have hLeftNe :
+          (build ((x :: y :: ys).take ((x :: y :: ys).length / 2))).toList ≠ [] := by
+        rw [toList_build]
+        simp
+      have hRightNe :
+          (build ((x :: y :: ys).drop ((x :: y :: ys).length / 2))).toList ≠ [] := by
+        rw [toList_build]
+        simp
+        omega
+      rw [build]
+      exact BoundsOk.node hLeft hRight hLeftNe hRightNe rfl rfl
 
 /-- **Building from a sorted list gives a valid range tree.** For every list $xs$ of integers that
 is sorted in nondecreasing order, the range tree built from $xs$ is valid.

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/TwoGroupAbelianRankLinearBoundKourovka4Problem61Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1a1a0dd53a4fb1665ae0815b6dc4e9fab64f9cfaac4e01cfecd9ab0234249a51", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "a19134d045e45cdc69faad0acf98030915516961360d3c5e8a11e9339f385780"}
-  ]
-}
