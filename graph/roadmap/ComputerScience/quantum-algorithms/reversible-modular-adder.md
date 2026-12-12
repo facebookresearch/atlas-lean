@@ -16,17 +16,14 @@ two registers. Since $(a, (a + b) \bmod N)$ is again a pair of valid residues, t
 same comparison on the final registers. On invalid inputs nothing is changed. Each step uses $O(n)$ gates and clean
 ancillas.
 
-## Expansion
+## Depends on
 
-This node states a precise result. A good expansion adds a page for each pending prerequisite below.
-
-- Proof prerequisite: linear-size Boolean circuits for $n$-bit addition, subtraction and comparison.
-- Proof prerequisite: for each width $w$ and constant $c$ with $0 \le c \le 2^w$, a clean comparator circuit mapping
-  $\lvert r \rangle \lvert t \rangle$ to $\lvert r \rangle \lvert t \oplus [r < c] \rangle$ for every $w$-bit $r$, using clean ancillas; for
-  $c = 0$ it acts as the identity and for $c = 2^w$ as an unconditional $X$ on the target.
+None.
 
 ## Proof depends on
 
+- [Reversible plain adder and subtractor with linearly many gates](reversible-plain-adder-and-subtractor-with-linearly-many-gates.md)
+- [Reversible comparison with a constant](reversible-comparison-with-a-constant.md)
 - [Reversible simulation of classical circuits](../../TheoryOfComputation/randomized-and-quantum-complexity/bounded-error-quantum-polynomial-time-bqp/reversible-simulation-of-classical-circuits.md)
 
 ## Sources
@@ -34,3 +31,4 @@ This node states a precise result. A good expansion adds a page for each pending
 - P. W. Shor, *Polynomial-time algorithms for prime factorization and discrete logarithms on a quantum
   computer*, SIAM Journal on Computing 26 (1997); arXiv:quant-ph/9508027v2, Section 3.
   <https://arxiv.org/abs/quant-ph/9508027>
+- V. Vedral, A. Barenco and A. Ekert, "Quantum networks for elementary arithmetic operations", *Physical Review A* 54 (1996), 147–153, arXiv:quant-ph/9511018, <https://arxiv.org/abs/quant-ph/9511018>, Sections III.B and IV: an adder modulo $N$ on $0 \le a, b < N$ with linearly many gates. The extension to inputs outside the valid residues and the flag construction above are this page's own.
