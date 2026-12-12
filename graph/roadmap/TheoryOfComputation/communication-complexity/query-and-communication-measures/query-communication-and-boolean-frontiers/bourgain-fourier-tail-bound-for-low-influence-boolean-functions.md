@@ -11,7 +11,7 @@ The two items are [Fourier tail bound for Boolean functions with small low-degre
 
 ## Remarks
 
-The source's claims beyond the statement above. Kindler and O'Donnell quote: "Bourgain's Theorem. Let $f : \{-1,1\}^n \to \{-1,1\}$ satisfy $\mathrm{Var}[f] \ge \Omega(1)$ and $\mathrm{Inf}_i^{\le k}[f] \le k^{-O(k)}$ for all $i \in [n]$. Then $\sum_{|S| \ge k} \widehat{f}(S)^2 \ge \frac{1}{\sqrt{k}} \cdot \frac{1}{2^{O(\sqrt{\log k})}}$ for any $k \in \mathbb{N}$. (Bourgain's paper wrote simply $\frac{1}{k^{1/2+o(1)}}$; the more precise bound above is from [13].)" (Section 1), where Bourgain's paper is J. Bourgain, "On the distribution of the Fourier spectrum of Boolean functions", *Israel Journal of Mathematics* 131(1):269–276, 2002, and [13] is S. Khot and A. Naor, "Nonembeddability theorems via Fourier analysis", *Mathematische Annalen* 334(4):821–852, 2006.
+The source's claims beyond the statement above. Kindler and O'Donnell quote: "Bourgain's Theorem. Let $f : \{-1,1\}^n \to \{-1,1\}$ satisfy $\mathrm{Var}[f] \ge \Omega(1)$ and $\mathrm{Inf}_i^{\le k}[f] \le k^{-O(k)}$ for all $i \in [n]$. Then $\sum_{|S| \ge k} \widehat{f}(S)^2 \ge \frac{1}{\sqrt{k}} \cdot \frac{1}{2^{\tilde{O}(\sqrt{\log k})}}$ for any $k \in \mathbb{N}$. (Bourgain's paper wrote simply $\frac{1}{k^{1/2+o(1)}}$; the more precise bound above is from [13].)" (Section 1), where Bourgain's paper is J. Bourgain, "On the distribution of the Fourier spectrum of Boolean functions", *Israel Journal of Mathematics* 131(1):269–276, 2002, and [13] is S. Khot and A. Naor, "Nonembeddability theorems via Fourier analysis", *Mathematische Annalen* 334(4):821–852, 2006.
 
 ## Depends on
 

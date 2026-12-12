@@ -1,6 +1,6 @@
 # Rotation sensitivity and Hermite weights in Gaussian space
 
-Let $d \ge 1$ and endow $\mathbb{R}^d$ with the standard Gaussian distribution $N(0, 1)^d$. For $\rho \in [-1, 1]$, $\mathbb{R}^d$-valued random variables $X, Y$ are *$\rho$-correlated Gaussians* when they are jointly Gaussian with mean zero, $\mathbb{E}[X_i Y_i] = \rho$ for every $i$ and $\mathbb{E}[X_i Y_j] = 0$ for $i \ne j$ (each of $X$ and $Y$ is then standard Gaussian).
+Let $d \ge 1$ and endow $\mathbb{R}^d$ with the standard Gaussian distribution $N(0, 1)^d$. For $\rho \in [-1, 1]$, $\mathbb{R}^d$-valued random variables $X, Y$ are *$\rho$-correlated Gaussians* when they are jointly Gaussian with mean zero, each of $X$ and $Y$ is standard Gaussian, $\mathbb{E}[X_i Y_i] = \rho$ for every $i$ and $\mathbb{E}[X_i Y_j] = 0$ for $i \ne j$.
 
 - **Rotation sensitivity.** For a measurable $f : \mathbb{R}^d \to \{-1, 1\}$ and $\varepsilon \in \mathbb{R}$,
 

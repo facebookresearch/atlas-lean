@@ -16,8 +16,9 @@ The source's claims beyond the statement above. Kindler and O'Donnell write: "Th
 
 ## Proof depends on
 
+- [Subadditivity of Gaussian rotation sensitivity](subadditivity-of-gaussian-rotation-sensitivity.md)
 - [Rotation sensitivity at the angles $\pi/(2\ell)$](rotation-sensitivity-at-the-angles-pi-over-two-l.md)
 
 ## Sources
 
-- G. Kindler and R. O'Donnell, "Gaussian noise sensitivity and Fourier tails", *Proceedings of the 27th IEEE Conference on Computational Complexity (CCC 2012)*, pp. 137–147, <https://doi.org/10.1109/CCC.2012.35>; read in the authors' version dated December 8, 2011, <https://www.cs.cmu.edu/~odonnell/papers/gaussian-noise-sensitivity.pdf>, whose numbering the locators follow: Theorem 2.9 (Section 2.4), proved from Theorem 2.5 with $\ell = 2$ and the formula $\mathrm{RS}_f(\varepsilon) = \tfrac12 \sum_{j \ge 0} (1 - \cos^j \varepsilon)\, \mathrm{W}^j[f]$, equation (3).
+- G. Kindler and R. O'Donnell, "Gaussian noise sensitivity and Fourier tails", *Proceedings of the 27th IEEE Conference on Computational Complexity (CCC 2012)*, pp. 137–147, <https://doi.org/10.1109/CCC.2012.35>; read in the authors' version dated December 8, 2011, <https://www.cs.cmu.edu/~odonnell/papers/gaussian-noise-sensitivity.pdf>, whose numbering the locators follow: Theorem 2.9 (Section 2.4), proved from Theorem 1.1 with $\ell = 2$ ($\mathrm{RS}_f(\varepsilon) \ge \frac12 \mathrm{RS}_f(2\varepsilon)$, the two-term case of Theorem 2.4), Theorem 2.5 for $\varepsilon$ of the form $\pi/(4m)$, and the formula $\mathrm{RS}_f(\varepsilon) = \tfrac12 \sum_{j \ge 0} (1 - \cos^j \varepsilon)\, \mathrm{W}^j[f]$, equation (3).
