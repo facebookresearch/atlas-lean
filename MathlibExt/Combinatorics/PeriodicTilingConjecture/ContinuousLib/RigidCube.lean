@@ -70,14 +70,14 @@ theorem isBounded_box (a : Fin d → ℝ) (w : ℝ) : IsBounded (box a w) :=
     exact ⟨fun j => (hx j).1, fun j => (hx j).2.le⟩
 
 /-- The half-open unit cube `[0, 1)^d`. -/
-def unitCube : Set (Fin d → ℝ) := box 0 1
+def unitCube (d : ℕ) : Set (Fin d → ℝ) := box 0 1
 
-theorem mem_unitCube {x : Fin d → ℝ} : x ∈ unitCube ↔ ∀ j, 0 ≤ x j ∧ x j < 1 := by
+theorem mem_unitCube {x : Fin d → ℝ} : x ∈ unitCube d ↔ ∀ j, 0 ≤ x j ∧ x j < 1 := by
   simp [unitCube, mem_box]
 
 /-- Two points of the unit cube that differ by an integer vector are equal. -/
-theorem eq_zero_of_sub_eq_zcast {y y' : Fin d → ℝ} {p : Fin d → ℤ} (hy : y ∈ unitCube)
-    (hy' : y' ∈ unitCube) (h : y - y' = zcast p) : p = 0 := by
+theorem eq_zero_of_sub_eq_zcast {y y' : Fin d → ℝ} {p : Fin d → ℤ} (hy : y ∈ unitCube d)
+    (hy' : y' ∈ unitCube d) (h : y - y' = zcast p) : p = 0 := by
   rw [mem_unitCube] at hy hy'
   funext j
   have hj := congrFun h j
@@ -91,7 +91,7 @@ theorem eq_zero_of_sub_eq_zcast {y y' : Fin d → ℝ} {p : Fin d → ℤ} (hy :
 
 /-- Every point of `ℝ^d` is the sum of an integer vector and a point of the unit cube. -/
 theorem sub_floor_mem_unitCube (x : Fin d → ℝ) :
-    x - zcast (fun j => ⌊x j⌋) ∈ unitCube := by
+    x - zcast (fun j => ⌊x j⌋) ∈ unitCube d := by
   rw [mem_unitCube]
   intro j
   simp only [Pi.sub_apply, zcast_apply]
@@ -156,12 +156,12 @@ theorem hole_subset_margin (k : Fin d × Bool) : hole k ⊆ margin k := by
   intro j
   constructor <;> linarith [(hx j).1, (hx j).2]
 
-theorem margin_subset_unitCube (k : Fin d × Bool) : margin k ⊆ unitCube := fun x hx =>
+theorem margin_subset_unitCube (k : Fin d × Bool) : margin k ⊆ unitCube d := fun x hx =>
   mem_unitCube.mpr fun j => by
     have := margin_bounds hx j
     constructor <;> linarith
 
-theorem hole_subset_unitCube (k : Fin d × Bool) : hole k ⊆ unitCube :=
+theorem hole_subset_unitCube (k : Fin d × Bool) : hole k ⊆ unitCube d :=
   (hole_subset_margin k).trans (margin_subset_unitCube k)
 
 /-- Distinct holes have lower corners at sup-distance at least `1/8`. -/
@@ -197,17 +197,17 @@ theorem hole_disjoint {i k : Fin d × Bool} (hik : i ≠ k) : Disjoint (hole k) 
   Set.disjoint_left.mpr fun _ hx => not_mem_hole_of_mem_margin hik (hole_subset_margin k hx)
 
 /-- The unit cube with all holes removed. -/
-noncomputable def body : Set (Fin d → ℝ) := unitCube \ ⋃ i, hole i
+noncomputable def body (d : ℕ) : Set (Fin d → ℝ) := unitCube d \ ⋃ i, hole i
 
 /-- The key indexed by `i`: the hole `i` moved by the integer vector `shiftVec i`. -/
 noncomputable def key (i : Fin d × Bool) : Set (Fin d → ℝ) := zcast (shiftVec i) +ᵥ hole i
 
 /-- **The rigid cube.** The unit cube with its `2d` holes removed and the corresponding keys
 added: a version of the rigid cube `R_d` of Greenfeld–Tao, Lemma 2.2. -/
-noncomputable def rigidCube : Set (Fin d → ℝ) := body ∪ ⋃ i, key (d := d) i
+noncomputable def rigidCube (d : ℕ) : Set (Fin d → ℝ) := body d ∪ ⋃ i, key i
 
 theorem mem_rigidCube {y : Fin d → ℝ} :
-    y ∈ rigidCube ↔ y ∈ body ∨ ∃ i, y - zcast (shiftVec i) ∈ hole i := by
+    y ∈ rigidCube d ↔ y ∈ body d ∨ ∃ i, y - zcast (shiftVec i) ∈ hole i := by
   simp [rigidCube, key, mem_vadd_iff_sub_mem]
 
 theorem key_eq_box (i : Fin d × Bool) :
@@ -216,7 +216,7 @@ theorem key_eq_box (i : Fin d × Bool) :
 
 /-- A key lies outside the unit cube. -/
 theorem not_mem_unitCube_of_mem_key {i : Fin d × Bool} {y : Fin d → ℝ} (hy : y ∈ key i) :
-    y ∉ unitCube := by
+    y ∉ unitCube d := by
   rw [key, mem_vadd_iff_sub_mem] at hy
   intro hyc
   have h1 := margin_bounds (hole_subset_margin i hy) i.1
@@ -224,26 +224,26 @@ theorem not_mem_unitCube_of_mem_key {i : Fin d × Bool} {y : Fin d → ℝ} (hy 
   simp only [Pi.sub_apply, zcast_apply, shiftVec, Pi.single_eq_same] at h1
   rcases sgn_cases i.2 with h | h <;> rw [h] at h1 <;> linarith [h1.1, h1.2, h2.1, h2.2]
 
-theorem rigidCube_inter_hole (k : Fin d × Bool) : rigidCube ∩ hole k = ∅ := by
+theorem rigidCube_inter_hole (k : Fin d × Bool) : rigidCube d ∩ hole k = ∅ := by
   ext y
   simp only [mem_inter_iff, mem_empty_iff_false, iff_false, not_and]
   intro hy hyk
-  rcases (show y ∈ body ∨ ∃ i, y ∈ key i by simpa [rigidCube] using hy) with hb | ⟨i, hi⟩
+  rcases (show y ∈ body d ∨ ∃ i, y ∈ key i by simpa [rigidCube] using hy) with hb | ⟨i, hi⟩
   · exact hb.2 (mem_iUnion.mpr ⟨k, hyk⟩)
   · exact not_mem_unitCube_of_mem_key hi (hole_subset_unitCube k hyk)
 
-theorem body_subset_rigidCube : (body : Set (Fin d → ℝ)) ⊆ rigidCube :=
+theorem body_subset_rigidCube : (body d : Set (Fin d → ℝ)) ⊆ rigidCube d :=
   subset_union_left
 
-theorem key_subset_rigidCube (i : Fin d × Bool) : key i ⊆ rigidCube :=
-  (subset_iUnion (key (d := d)) i).trans subset_union_right
+theorem key_subset_rigidCube (i : Fin d × Bool) : key i ⊆ rigidCube d :=
+  (subset_iUnion (key) i).trans subset_union_right
 
-theorem measurableSet_rigidCube : MeasurableSet (rigidCube : Set (Fin d → ℝ)) := by
+theorem measurableSet_rigidCube : MeasurableSet (rigidCube d : Set (Fin d → ℝ)) := by
   refine MeasurableSet.union ?_ (MeasurableSet.iUnion fun i => ?_)
   · exact (measurableSet_box _ _).diff (MeasurableSet.iUnion fun i => measurableSet_box _ _)
   · exact (measurableSet_box _ _).const_vadd _
 
-theorem rigidCube_subset_box : (rigidCube : Set (Fin d → ℝ)) ⊆ box (fun _ => -1) 3 := by
+theorem rigidCube_subset_box : (rigidCube d : Set (Fin d → ℝ)) ⊆ box (fun _ => -1) 3 := by
   intro y hy
   rw [mem_box]
   intro j
@@ -263,12 +263,12 @@ theorem rigidCube_subset_box : (rigidCube : Set (Fin d → ℝ)) ⊆ box (fun _ 
     rw [abs_le] at h2
     constructor <;> linarith [h1.1, h1.2, h2.1, h2.2]
 
-theorem isBounded_rigidCube : IsBounded (rigidCube : Set (Fin d → ℝ)) :=
+theorem isBounded_rigidCube : IsBounded (rigidCube d : Set (Fin d → ℝ)) :=
   (isBounded_box _ _).subset rigidCube_subset_box
 
 /-- Every point of `ℝ^d` lies in an integer translate of the rigid cube. -/
 theorem exists_mem_vadd_rigidCube (x : Fin d → ℝ) :
-    ∃ m : Fin d → ℤ, x ∈ zcast m +ᵥ rigidCube (d := d) := by
+    ∃ m : Fin d → ℤ, x ∈ zcast m +ᵥ rigidCube d := by
   set n : Fin d → ℤ := fun j => ⌊x j⌋
   have hq := sub_floor_mem_unitCube x
   by_cases hk : ∃ k, x - zcast n ∈ hole k
@@ -284,8 +284,8 @@ theorem exists_mem_vadd_rigidCube (x : Fin d → ℝ) :
 
 /-- The integer translates of the rigid cube are pairwise disjoint. -/
 theorem eq_of_mem_vadd_rigidCube {x : Fin d → ℝ} {m m' : Fin d → ℤ}
-    (h : x ∈ zcast m +ᵥ rigidCube (d := d)) (h' : x ∈ zcast m' +ᵥ rigidCube (d := d)) : m = m' := by
-  have key : ∀ (y y' : Fin d → ℝ) (p : Fin d → ℤ), y ∈ unitCube → y' ∈ unitCube →
+    (h : x ∈ zcast m +ᵥ rigidCube d) (h' : x ∈ zcast m' +ᵥ rigidCube d) : m = m' := by
+  have key : ∀ (y y' : Fin d → ℝ) (p : Fin d → ℤ), y ∈ unitCube d → y' ∈ unitCube d →
       y - y' = zcast p → y = y' := by
     intro y y' p hy hy' hp
     have h0 := eq_zero_of_sub_eq_zcast hy hy' hp
@@ -309,9 +309,9 @@ theorem eq_of_mem_vadd_rigidCube {x : Fin d → ℝ} {m m' : Fin d → ℤ}
     subst hii
     exact zcast_injective (sub_right_injective (sub_left_injective h0))
 
-theorem volume_rigidCube_ne_zero : volume (rigidCube : Set (Fin d → ℝ)) ≠ 0 := by
+theorem volume_rigidCube_ne_zero : volume (rigidCube d : Set (Fin d → ℝ)) ≠ 0 := by
   intro h0
-  have huniv : (univ : Set (Fin d → ℝ)) ⊆ ⋃ m : Fin d → ℤ, zcast m +ᵥ rigidCube (d := d) :=
+  have huniv : (univ : Set (Fin d → ℝ)) ⊆ ⋃ m : Fin d → ℤ, zcast m +ᵥ rigidCube d :=
     fun x _ => mem_iUnion.mpr (exists_mem_vadd_rigidCube x)
   have : volume (univ : Set (Fin d → ℝ)) = 0 :=
     measure_mono_null huniv (measure_iUnion_null fun m => by rw [volume_vadd, h0])
