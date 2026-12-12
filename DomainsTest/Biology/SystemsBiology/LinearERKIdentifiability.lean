@@ -32,6 +32,6 @@ example (t : Fin 3 → ℝ) (ht : Function.Injective t) (hn : ∀ i, t i ≠ 0) 
     (fun i => concentrations (1, 1, 0) (t i)) ≠ (fun i => concentrations (1, 2, 0) (t i)) := by
   intro h
   have he : ((1, 1, 0) : ℝ × ℝ × ℝ) = (1, 2, 0) := predictionMap_injOn t ht hn
-    (by norm_num [Set.mem_setOf_eq, Set.mem_Ico]) (by norm_num [Set.mem_setOf_eq, Set.mem_Ico]) h
+    (by norm_num [Set.mem_ofPred_eq, Set.mem_Ico]) (by norm_num [Set.mem_ofPred_eq, Set.mem_Ico]) h
   have hl := congrArg (fun s : ℝ × ℝ × ℝ => s.2.1) he
   norm_num at hl

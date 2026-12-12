@@ -7,7 +7,8 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Mathlib.Analysis.Complex.Exponential
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import MathlibExt.Analysis.Calculus.ExponentialDerivativeSamples
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
