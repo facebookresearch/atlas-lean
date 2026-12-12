@@ -1,6 +1,6 @@
 # Determinant form of the epipolar constraint
 
-Let $A_i$ and $A_j$ be two real projective cameras with distinct centres. Let $p_i$ and $p_j$ be nonzero homogeneous coordinate columns for points of their respective image planes. The epipolar constraint for this pair of points is the vanishing of the bifocal determinant:
+Let $A_i$ and $A_j$ be two real projective cameras with distinct centres, and let $F$ be the fundamental matrix of the ordered pair $(A_i,A_j)$. Let $p_i$ and $p_j$ be nonzero homogeneous coordinate columns for points of their respective image planes. Then the epipolar constraint $p_j^{\mathsf T}Fp_i=0$ holds if and only if the bifocal determinant vanishes:
 
 $$
 \det\begin{pmatrix} A_i & p_i & 0 \\ A_j & 0 & p_j \end{pmatrix}=0.
