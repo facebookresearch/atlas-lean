@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Probability.Statistics.WeightedElasticNet
+public import MathlibExt.Probability.Statistics.SampleStandardize
 
 /-!
 # Recursive elastic net for lag-one gene networks
@@ -169,6 +170,62 @@ theorem existsUnique_VARNetworkFit {ι : Type*} [Fintype ι] {N : ℕ} (y : Fin 
   funext n i j
   have he := (h j).unique (hB j) (h j).exists.choose_spec
   exact congrFun (congrFun he n) i
+
+open MathlibExt.Probability.FiniteProbability
+
+/-- An expression series with `N+1` times admits empirical column standardization when there
+are at least two lag rows and every lag column has strictly positive sample variance (sum of
+squared deviations divided by `N−1`). Constant predictors are excluded, not scaled by zero.
+
+Sources: Shimamura et al., Methods, after Eq. (2), <https://doi.org/10.1186/1752-0509-3-41>.
+This states the domain of the reported unit-standard-deviation normalization. -/
+def AdmitsStandardization {ι : Type*} {N : ℕ} (y : Fin (N + 1) → ι → ℝ) : Prop :=
+  1 < N ∧ ∀ k, 0 < sampleVarUnbiased (fun t : Fin N => y t.castSucc k)
+
+/-- From `N+1` observations, center each lag column using the first `N` observations and divide
+by its sample standard deviation (divisor `N−1`). The array is total: a zero-deviation column
+is mapped to zero, but does not satisfy the domain of the empirical fit.
+
+Sources: Shimamura et al., Methods, after Eq. (2), <https://doi.org/10.1186/1752-0509-3-41>. -/
+def lagDesign {ι : Type*} {N : ℕ} (y : Fin (N + 1) → ι → ℝ) : Matrix (Fin N) ι ℝ :=
+  fun t k => sampleZScore (fun s : Fin N => y s.castSucc k) t
+
+/-- From `N+1` real observations, the response for gene `j` in lag row `t` is `y[t+1,j]`
+minus its own sample mean over the last `N` observations, without standard-deviation scaling.
+There are no response entries if `N=0`.
+
+Sources: Shimamura et al., Methods, Eq. (2) and the centering convention following it,
+<https://doi.org/10.1186/1752-0509-3-41>. -/
+def centeredResponse {ι : Type*} {N : ℕ} (y : Fin (N + 1) → ι → ℝ) (j : ι) (t : Fin N) : ℝ :=
+  y t.succ j - sampleMean (fun s : Fin N => y s.succ j)
+
+/-- For a series on finitely many genes, nonnegative gene-specific fixed penalties, positive
+`δ` and either correction choice, the empirical VAR fit requires at least two lag observations
+and positive sample variance in every lag column. Each response column of the matrix path is
+a recursive fit using the sample-standardized lag columns and the centered next-time response.
+
+Sources: Shimamura et al., Methods, Eqs. (2), (10)–(11), <https://doi.org/10.1186/1752-0509-3-41>.
+-/
+def IsEmpiricalVARFit {ι : Type*} [Fintype ι] {N : ℕ} (y : Fin (N + 1) → ι → ℝ)
+    (l₁ l₂ : ι → ℝ≥0) (δ : {d : ℝ // 0 < d}) (corrected : Bool) (B : ℕ → Matrix ι ι ℝ) : Prop :=
+  AdmitsStandardization y ∧ ∀ j, IsRecursiveFit (lagDesign y) (centeredResponse y j)
+    (l₁ j) (l₂ j) δ corrected (fun n i => B n i j)
+
+/-- For admissible real observations on finitely many genes, nonnegative gene-specific `l₁`,
+strictly positive `l₂` for every gene, a positive offset and either correction choice, exactly
+one fixed-penalty matrix path fits the empirically standardized design and centered responses.
+
+Sources: derived for Shimamura et al., Methods, Eqs. (2), (10)–(11),
+<https://doi.org/10.1186/1752-0509-3-41>. -/
+theorem existsUnique_empiricalVARFit {ι : Type*} [Fintype ι] {N : ℕ} (y : Fin (N + 1) → ι → ℝ)
+    (hy : AdmitsStandardization y) (l₁ l₂ : ι → ℝ≥0) (h₂ : ∀ j, 0 < (l₂ j : ℝ))
+    (δ : {d : ℝ // 0 < d}) (corrected : Bool) : ∃! B, IsEmpiricalVARFit y l₁ l₂ δ corrected B := by
+  let μX (k : ι) := sampleMean (fun t : Fin N => y t.castSucc k)
+  let μZ (j : ι) := sampleMean (fun t : Fin N => y t.succ j)
+  let s (k : ι) : {s : ℝ // 0 < s} :=
+    ⟨_, Real.sqrt_pos.mpr (hy.2 k)⟩
+  obtain ⟨B, hB, hu⟩ := existsUnique_VARNetworkFit y μX μZ s l₁ l₂ h₂ δ corrected
+  exact ⟨B, ⟨hy, hB⟩, fun C hC => hu C hC.2⟩
 
 end
 
