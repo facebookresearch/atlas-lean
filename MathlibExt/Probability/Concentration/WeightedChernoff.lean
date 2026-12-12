@@ -23,10 +23,10 @@ values in `{0, 1}`. The weighted sum `X = ∑ i, c i * X i` concentrates around 
 The bound follows from Bernstein's inequality (`bernstein_inequality`): the centered summands
 `c i * X i - E[c i * X i]` are bounded by `C` and have variance at most `C * E[c i * X i]`.
 
-Source: F. Chung and L. Lu, *Concentration inequalities and martingale inequalities: a survey*,
-Internet Math. 3 (2006), 79–127; stated as the weighted Chernoff inequality, Theorem 4.1, in
-D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
-conjecture*, Ann. of Math. 198 (2023), 537–618.
+Source: F. Chung and L. Lu, *Connected components in random graphs with given expected degree
+sequences*, Ann. Comb. 6 (2002), 125–145; stated as the weighted Chernoff inequality, Theorem 4.1,
+in D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture*, Ann. of Math. 198 (2023), 537–618, which states only the two-sided bound.
 
 ## Main statements
 
@@ -213,9 +213,9 @@ independent measurable random variables with values in `{0, 1}` almost surely, l
 `0 ≤ c i ≤ C`, and let `X = ∑ i, c i * X i`. Then for every `t ≥ 0`,
 `P(X - E X ≥ t) ≤ exp (-t² / (2 C (E X + t / 3)))`.
 
-This is the upper-tail half of the weighted Chernoff inequality of Chung and Lu (Internet Math. 3
-(2006)), Theorem 4.1 of Kang, Kelly, Kühn, Methuku and Osthus (Ann. of Math. 198 (2023)), where
-`c i > 0` and `C = max c i`; here `C` is any upper bound of the weights. -/
+Derived here from Bernstein's inequality with variance proxy `C · E X`. The source (Theorem 4.1
+of Kang, Kelly, Kühn, Methuku and Osthus, Ann. of Math. 198 (2023), citing Chung and Lu, Ann.
+Comb. 6 (2002)) states only the two-sided bound `weighted_chernoff`. -/
 theorem weighted_chernoff_upper (hc : ∀ i, 0 ≤ c i) (hcC : ∀ i, c i ≤ C) (ht : 0 ≤ t)
     (hX : iIndepFun X P) (hXm : ∀ i, Measurable (X i))
     (hX01 : ∀ i, ∀ᵐ ω ∂P, X i ω = 0 ∨ X i ω = 1) :
@@ -242,9 +242,9 @@ independent measurable random variables with values in `{0, 1}` almost surely, l
 `0 ≤ c i ≤ C`, and let `X = ∑ i, c i * X i`. Then for every `t ≥ 0`,
 `P(E X - X ≥ t) ≤ exp (-t² / (2 C (E X + t / 3)))`.
 
-This is the lower-tail half of the weighted Chernoff inequality of Chung and Lu (Internet Math. 3
-(2006)), Theorem 4.1 of Kang, Kelly, Kühn, Methuku and Osthus (Ann. of Math. 198 (2023)), where
-`c i > 0` and `C = max c i`; here `C` is any upper bound of the weights. -/
+Derived here from Bernstein's inequality with variance proxy `C · E X`. The source (Theorem 4.1
+of Kang, Kelly, Kühn, Methuku and Osthus, Ann. of Math. 198 (2023), citing Chung and Lu, Ann.
+Comb. 6 (2002)) states only the two-sided bound `weighted_chernoff`. -/
 theorem weighted_chernoff_lower (hc : ∀ i, 0 ≤ c i) (hcC : ∀ i, c i ≤ C) (ht : 0 ≤ t)
     (hX : iIndepFun X P) (hXm : ∀ i, Measurable (X i))
     (hX01 : ∀ i, ∀ᵐ ω ∂P, X i ω = 0 ∨ X i ω = 1) :
@@ -275,10 +275,11 @@ independent measurable random variables with values in `{0, 1}` almost surely, l
 `0 ≤ c i ≤ C`, and let `X = ∑ i, c i * X i`. Then for every `t ≥ 0`,
 `P(|X - E X| ≥ t) ≤ 2 exp (-t² / (2 C (E X + t / 3)))`.
 
-Source: F. Chung and L. Lu, *Concentration inequalities and martingale inequalities: a survey*,
-Internet Math. 3 (2006); Theorem 4.1 of Kang, Kelly, Kühn, Methuku and Osthus, *A proof of the
-Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), which assumes `c i > 0`,
-`C = max c i` and `t > 0`; here `C` is any upper bound of the weights and `t = 0` is allowed. -/
+Source: F. Chung and L. Lu, *Connected components in random graphs with given expected degree
+sequences*, Ann. Comb. 6 (2002), 125–145; Theorem 4.1 of Kang, Kelly, Kühn, Methuku and Osthus,
+*A proof of the Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), which assumes
+`c i > 0` and `C = max c i`; here `C` is any upper bound of the weights and every `t ≥ 0` is
+allowed. -/
 theorem weighted_chernoff (hc : ∀ i, 0 ≤ c i) (hcC : ∀ i, c i ≤ C) (ht : 0 ≤ t)
     (hX : iIndepFun X P) (hXm : ∀ i, Measurable (X i))
     (hX01 : ∀ i, ∀ᵐ ω ∂P, X i ω = 0 ∨ X i ω = 1) :
@@ -349,7 +350,7 @@ finite type and let the random set `{i | ω i}` contain each `i` independently w
 `∑ i, c i * p i`, satisfies, for every `t ≥ 0`,
 `P(|X - ∑ i, c i * p i| ≥ t) ≤ 2 exp (-t² / (2 C (∑ i, c i * p i + t / 3)))`.
 
-This is `weighted_chernoff` (Chung and Lu, Internet Math. 3 (2006); Theorem 4.1 of Kang, Kelly,
+This is `weighted_chernoff` (Chung and Lu, Ann. Comb. 6 (2002); Theorem 4.1 of Kang, Kelly,
 Kühn, Methuku and Osthus, Ann. of Math. 198 (2023)) for indicator summands. -/
 theorem weighted_chernoff_pi_bernoulli {p : ι → I} {c : ι → ℝ} {C t : ℝ}
     (hc : ∀ i, 0 ≤ c i) (hcC : ∀ i, c i ≤ C) (ht : 0 ≤ t) :
@@ -373,7 +374,7 @@ independently with probability `p`, and no element outside `u` is kept. For weig
 with mean `p * ∑ i ∈ u, c i`, satisfies, for every `t ≥ 0`,
 `P(|X - p ∑ i ∈ u, c i| ≥ t) ≤ 2 exp (-t² / (2 C (p ∑ i ∈ u, c i + t / 3)))`.
 
-This is `weighted_chernoff` (Chung and Lu, Internet Math. 3 (2006); Theorem 4.1 of Kang, Kelly,
+This is `weighted_chernoff` (Chung and Lu, Ann. Comb. 6 (2002); Theorem 4.1 of Kang, Kelly,
 Kühn, Methuku and Osthus, Ann. of Math. 198 (2023)) for indicator summands. -/
 theorem weighted_chernoff_setBernoulli {ι : Type*} [Finite ι] {u : Finset ι} {p : I}
     {c : ι → ℝ} {C t : ℝ} (hc : ∀ i ∈ u, 0 ≤ c i) (hcC : ∀ i ∈ u, c i ≤ C) (ht : 0 ≤ t) :
