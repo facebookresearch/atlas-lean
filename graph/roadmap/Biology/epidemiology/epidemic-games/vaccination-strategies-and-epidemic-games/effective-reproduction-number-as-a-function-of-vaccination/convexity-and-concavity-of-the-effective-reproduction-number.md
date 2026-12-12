@@ -9,9 +9,13 @@ Basic properties: $R_e(0) = 0$, $R_e(\mathbf{1}) = R_0$, $R_e$ is non-decreasing
 **Theorem.** Let $K \ge 0$ be diagonally symmetrizable with eigenvalues $\lambda_1 \ge \lambda_2 \ge \dots \ge \lambda_N$ (so $\lambda_1 = R_0$, by Perron-Frobenius theory).
 
 1. If $\lambda_N \ge 0$ (all eigenvalues non-negative), then $R_e$ is convex on $[0,1]^N$.
-2. If $R_0$ is a simple eigenvalue of $K$ and every other eigenvalue is non-positive, then $R_e$ is concave on $[0,1]^N$. This holds in particular when $\lambda_2 \le 0$, and the two conditions agree except when $K = 0$ and $N \ge 2$, where $\lambda_2 = 0 \le 0$ but $R_0 = \lambda_1 = 0$ is not simple.
+2. If $R_0$ is a simple eigenvalue of $K$ and every other eigenvalue is non-positive, then $R_e$ is concave on $[0,1]^N$.
 
 This is the finite-dimensional case of the [convexity and concavity of $R_e$ for compact operators](convexity-and-concavity-of-the-effective-reproduction-number-for-compact-operators.md); see also [spectrum-preserving transformations of $R_e$](spectrum-preserving-transformations-of-re.md).
+
+## Remarks
+
+The source's claims beyond the statement above. "(ii) If $\lambda_2 \le 0$, then the function $R_e$ is concave" (arXiv:2211.11862, Theorem 1.1): item 2 above implies $\lambda_2 \le 0$, but not conversely, so this is a strictly weaker hypothesis (it also covers $K = 0$ with $N \ge 2$, where $\lambda_2 = 0 \le 0$ but $R_0 = \lambda_1 = 0$ is not a simple eigenvalue); not stated here.
 
 ## Expansion
 
@@ -19,4 +23,4 @@ If $\mathrm{Diag}(d)K = S$ is symmetric, then $\mathrm{Diag}(\eta)K$ is similar 
 
 ## Sources
 
-- Jean-François Delmas, Dylan Dronnier and Pierre-André Zitt, "The effective reproduction number: convexity, concavity and invariance", arXiv:2211.11862 (2022), Theorem 1.1 (stated as Theorem 4.1), Proposition 2.3, <https://doi.org/10.48550/arXiv.2211.11862>. Published version: Journal of the European Mathematical Society 27 (2024) 3249–3274, <https://doi.org/10.4171/jems/1431>.
+- Jean-François Delmas, Dylan Dronnier and Pierre-André Zitt, "The effective reproduction number: convexity, concavity and invariance", arXiv:2211.11862 (2022), Theorem 4.1 (stated in the introduction as Theorem 1.1), Proposition 2.3, <https://doi.org/10.48550/arXiv.2211.11862>. Published version: Journal of the European Mathematical Society 27 (2024) 3249–3274, <https://doi.org/10.4171/jems/1431>.
