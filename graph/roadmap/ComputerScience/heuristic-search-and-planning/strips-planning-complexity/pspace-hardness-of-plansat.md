@@ -1,15 +1,19 @@
 # PLANSAT is PSPACE-hard
 
-PLANSAT is the problem of deciding whether a [propositional STRIPS task](../propositional-strips-semantics/task.md), given by its finite sets of conditions, operators, initial state and positive and negative goals, [has a plan](../propositional-strips-semantics/plan-exists.md). Every language decided by a deterministic Turing machine in polynomial space reduces in polynomial time to PLANSAT. PLANSAT remains PSPACE-hard when every operator has at most two preconditions, all of them positive, and at most two postconditions (Bylander).
+PLANSAT is the problem of deciding whether a [propositional STRIPS task](../propositional-strips-semantics/task.md), given by its initial state, operators and positive and negative goals, [has a plan](../propositional-strips-semantics/plan-exists.md). Every language decided by a deterministic Turing machine in polynomial space reduces in polynomial time to PLANSAT. PLANSAT remains PSPACE-hard when every operator has at most two preconditions, all of them positive, and at most two postconditions (Bylander).
 
 ## Depends on
 
 - [STRIPS task](../propositional-strips-semantics/task.md)
 - [Existence of a valid STRIPS plan](../propositional-strips-semantics/plan-exists.md)
 
+## Proof depends on
+
+None.
+
 ## Remarks
 
-The source's claims beyond the statement above. Bylander states "Theorem 3.1 PLANSAT is PSPACE-complete." and, after noting that "none of the above operators requires more than two positive preconditions and two postconditions", Corollary 3.2, the same for operators limited to two positive preconditions and two postconditions (Section 3.1). For the membership half see [PLANSAT is in PSPACE](plansat-is-in-pspace.md).
+The source's claims beyond the statement above. Bylander states "Theorem 3.1 PLANSAT is PSPACE-complete." and, after noting that "none of the above operators requires more than two positive preconditions and two postconditions", "Corollary 3.2 PLANSAT$^{2+}_{2}$ is PSPACE-complete." (Section 3.1), where "PLANSAT$^{2+}_{2}$ denotes PLANSAT with operators limited to two positive preconditions and two postconditions" (Section 3). For the membership half see [PLANSAT is in PSPACE](plansat-is-in-pspace.md).
 
 ## Sources
 
