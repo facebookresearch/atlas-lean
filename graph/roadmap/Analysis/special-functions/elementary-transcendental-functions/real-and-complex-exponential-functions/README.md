@@ -36,4 +36,5 @@ The addition formulas for [sine](https://github.com/leanprover-community/mathlib
 
 ## Sources
 
-- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, [*A First Course in Complex Analysis*](https://matthbeck.github.io/papers/complex.pdf), edition 1.6 (August 2025), §3.4, Propositions 3.4.2 and 3.4.5, pp. 48–50; §8.1, Example 8.1.3, p. 121.
+- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, *A First Course in Complex Analysis*, edition 1.6 (August 2025), §3.4, Propositions 3.4.2 and 3.4.5, pp. 48–50; §8.1, Example 8.1.3, p. 121.
+- Jiří Lebl, [*Guide to Cultivating Complex Analysis*](https://www.jirka.org/ca/ca.pdf), version 1.10, §1.2.1, pp. 14–15 (exponential, sine and cosine), and §1.2.4, equation (1.2), p. 17 (exponential periodicity).
