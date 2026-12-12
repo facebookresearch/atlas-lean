@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Analysis.Calculus.CaputoDeriv
-public import Domains.Biology.Epidemiology.NextGenerationMatrix
+public import Mathlib.LinearAlgebra.Matrix.Notation
 
 /-!
 # A Caputo fractional-order SEIPAHRF model with super-spreaders
@@ -50,7 +50,8 @@ in `WantedExt.Biology.Epidemiology.SEIPAHRFSuperSpreadersWanted`. Unlike the sou
 which claims global asymptotic stability of the single state `DFE`, that module's
 `stable_diseaseFree` states only stability of the whole set of disease-free equilibria: since
 every `(s, 0, 0, 0, 0, 0, r, f)` is an equilibrium, `DFE` need not attract on its own. In the
-integer-order case, `S` is nonincreasing (`S' = -λ S ≤ 0`), so from a state in `Ω` with
+integer-order case, `S` is nonincreasing
+(`S' = -(β I + l β H + β' P + β'' A) S / N ≤ 0`), so from a state in `Ω` with
 `E(0) > 0`, `S(t) ≤ S(0) ≤ N - E(0) < N` for every `t ≥ 0`, and the solution never returns to
 `S = N`.
 
@@ -58,9 +59,9 @@ integer-order case, `S` is nonincreasing (`S' = -λ S ≤ 0`), so from a state i
 
 * M. Khalighi, L. Lahti, F. Nda\"irou, P. Rashkov, D. F. M. Torres, "Fractional modelling of
   COVID-19 transmission incorporating asymptomatic and super-spreader individuals",
-  Mathematical Biosciences 380 (2025), 109373, Section 3 (the model, system (6)) and Section 4
-  (the feasible region `Ω`, equations (7)), <https://doi.org/10.1016/j.mbs.2024.109373>
-  (preprint arXiv:2501.03428).
+  Mathematical Biosciences 380 (2025), 109373, Section 3 (the model, system (6), with the
+  initial conditions as its own equation (7)) and Section 4 (the feasible region `Ω`),
+  <https://doi.org/10.1016/j.mbs.2024.109373> (preprint arXiv:2501.03428).
 -/
 
 @[expose] public section
@@ -246,8 +247,8 @@ coordinate and its total is at most the fixed population `N`.
 
 Source: M. Khalighi, L. Lahti, F. Nda\"irou, P. Rashkov, D. F. M. Torres, "Fractional modelling of
 COVID-19 transmission incorporating asymptomatic and super-spreader individuals", Mathematical
-Biosciences 380 (2025), 109373, Section 4, the feasible region `Ω` (the initial conditions are its
-own equation (7)). -/
+Biosciences 380 (2025), 109373, Section 4, the feasible region `Ω` (the source's equation (7) is
+the initial conditions, not `Ω` itself). -/
 def InFeasibleRegion (s e i p' a h r f : ℝ) : Prop :=
   0 ≤ s ∧ 0 ≤ e ∧ 0 ≤ i ∧ 0 ≤ p' ∧ 0 ≤ a ∧ 0 ≤ h ∧ 0 ≤ r ∧ 0 ≤ f ∧
     s + e + i + p' + a + h + r + f ≤ p.N
@@ -316,7 +317,8 @@ theorem isEquilibrium_iff_diseaseFree (hp : p.Admissible) {s e i p' a h r f : �
 
 /-- **Next-generation infection matrix.** The matrix `F` of new-infection rates, in the compartment
 order `(E, I, P, A, H)`: only the `E`-row is nonzero, since `I`, `P`, `A` and `H` are produced by
-`E` leaving (`Params.IsSolution`), not by new infections.
+`E` leaving (`Params.IsSolution`), not by new infections. It is the Jacobian of the new-infection
+terms with respect to `(E, I, P, A, H)`, evaluated at the disease-free state `S = N`.
 
 Source: M. Khalighi, L. Lahti, F. Nda\"irou, P. Rashkov, D. F. M. Torres, "Fractional modelling of
 COVID-19 transmission incorporating asymptomatic and super-spreader individuals", Mathematical

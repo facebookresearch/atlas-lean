@@ -125,7 +125,11 @@ theorem_wanted isSolution_mem_inFeasibleRegion_of_orders_eq (p : Params) (hp : p
 admissible (`Params.Admissible`). Then `Params.R₀`'s closed-form expression equals the spectral
 radius of the next-generation matrix `Params.newInfectionMatrix * (Params.transferMatrix)⁻¹`
 (`NextGenerationMatrix.R0`): this is the claim the formula itself rests on, and what the source
-calls "the basic reproduction number associated to the model".
+calls "the basic reproduction number associated to the model". Left wanted deliberately: the proof
+needs only that `transferMatrix` is lower triangular with a nonzero diagonal (hence invertible,
+with an explicit first column) and that `newInfectionMatrix * (transferMatrix)⁻¹` has only its
+first row nonzero (hence spectrum `{R₀, 0}`), not the M-matrix machinery
+`NextGenerationMatrix.R0`'s general theory uses.
 
 Source: M. Khalighi, L. Lahti, F. Nda\"irou, P. Rashkov, D. F. M. Torres, "Fractional modelling of
 COVID-19 transmission incorporating asymptomatic and super-spreader individuals", Mathematical
