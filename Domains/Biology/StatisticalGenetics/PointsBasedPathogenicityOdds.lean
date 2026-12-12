@@ -19,8 +19,9 @@ number of points `x`, and multiplies the odds of pathogenicity by `c ^ x` for a 
 given the variant's true status (a naive Bayes classifier), the combined odds of a variant with
 total points `S` are `c ^ S`, and Bayes' rule in odds form gives the posterior probability
 `c ^ S * π₀ / ((c ^ S - 1) * π₀ + 1)`. The posterior is strictly increasing in `S`, so a
-posterior threshold is a threshold on the points, and the calibration `π₀ = 0.102`, `c = 2.08`
-gives the point totals of the clinical classes.
+posterior threshold is a threshold on the points. At the calibration `π₀ = 0.102`, `c = 2.08`,
+six points give a likely-pathogenic and ten points a pathogenic posterior, while five or fewer
+give neither.
 
 ## Main result
 
@@ -32,8 +33,9 @@ classes.
 
 Source: L. G. Biesecker, A. B. Byrne, S. M. Harrison et al., "ClinGen guidance for use of the
 PP1/BS4 co-segregation and PP4 phenotype specificity criteria for sequence variants", The
-American Journal of Human Genetics 111 (2024), 24–38, Material and methods and Results,
-<https://doi.org/10.1016/j.ajhg.2023.11.009>.
+American Journal of Human Genetics 111 (2024), 24–38, Material and methods, Results and
+Discussion, <https://doi.org/10.1016/j.ajhg.2023.11.009>. The monotonicity and threshold
+characterization are derived here.
 -/
 
 public section
@@ -100,11 +102,12 @@ private lemma classify_ne_of_le {p : ℝ} (h : p ≤ 9 / 10) :
 /-- **Points-based Bayesian odds of pathogenicity.** Let `μ` be a probability measure, `P` the
 measurable event that a variant is pathogenic, with prior probability `π₀ ∈ (0, 1)`, and let
 `c > 1` be the base odds factor. Finitely many measurable evidence events `E i` are
-independent under `μ` conditioned on `P` and under `μ` conditioned on its complement, each has
-positive conditional probability given the complement, and each is worth `x i` points: its
-likelihood ratio, its conditional probability given `P` divided by that given the complement,
-is `c ^ x i`. Write `S = ∑ i, x i` for the total points and
-`posterior s = c ^ s * π₀ / ((c ^ s - 1) * π₀ + 1)`. Then:
+independent under `μ` conditioned on `P` and under `μ` conditioned on its complement, and each
+is worth `x i` points: its likelihood ratio, its conditional probability given `P` divided by
+that given the complement, is `c ^ x i`. With the convention `a / 0 = 0` of the likelihood ratio,
+this forces each `E i` to have positive conditional probability given the complement. Write
+`S = ∑ i, x i` for the total points and `posterior s = c ^ s * π₀ / ((c ^ s - 1) * π₀ + 1)`.
+Then:
 
 * the likelihood ratio of the joint evidence `⋂ i, E i` is `c ^ S`;
 * the posterior odds `Post / (1 - Post)` of `Post`, the probability of `P` given the joint
@@ -126,9 +129,11 @@ The tolerances say that the displayed values are the exact values rounded to the
 Source: L. G. Biesecker, A. B. Byrne, S. M. Harrison et al., "ClinGen guidance for use of the
 PP1/BS4 co-segregation and PP4 phenotype specificity criteria for sequence variants", The
 American Journal of Human Genetics 111 (2024), 24–38, Material and methods (prior `0.102`,
-odds `2.08` of supporting evidence) and Results (the cap on locus evidence at `+5` points and the
-odds and posteriors quoted there), https://doi.org/10.1016/j.ajhg.2023.11.009; the Bayesian
-framework is that of Tavtigian et al. (2018, 2020), cited there. -/
+naive Bayes combination), Results (the cap on locus evidence at `+5` points, the odds `38.9`,
+`81.0` and `1,516`, and the posteriors of Table 2) and Discussion (odds `2.08:1` of supporting
+evidence), https://doi.org/10.1016/j.ajhg.2023.11.009; the Bayesian framework is that of
+Tavtigian et al. (2018, 2020), cited there. The monotonicity and threshold clauses are derived
+here. -/
 public theorem points_based_bayesian_odds
     {Ω ι : Type*} [MeasurableSpace Ω] [Fintype ι]
     (μ : Measure Ω) [IsProbabilityMeasure μ] (P : Set Ω) (E : ι → Set Ω)
@@ -136,7 +141,6 @@ public theorem points_based_bayesian_odds
     (hP : MeasurableSet P) (hE : ∀ i, MeasurableSet (E i))
     (hprior : μ.real P = π₀) (hprior_pos : 0 < π₀) (hprior_lt_one : π₀ < 1) (hc : 1 < c)
     (hindep_P : iIndepSet E μ[|P]) (hindep_B : iIndepSet E μ[|Pᶜ])
-    (hpositive : ∀ i, 0 < (μ[|Pᶜ]).real (E i))
     (hpoints : ∀ i, likelihoodRatio μ P (E i) = c ^ x i) :
     let S := ∑ i, x i
     let posterior : ℝ → ℝ := fun s => c ^ s * π₀ / ((c ^ s - 1) * π₀ + 1)
@@ -159,6 +163,13 @@ public theorem points_based_bayesian_odds
   intro S posterior Post
   have hc0 : 0 < c := lt_trans zero_lt_one hc
   have hJmeas : MeasurableSet (⋂ i, E i) := MeasurableSet.iInter hE
+  have hpositive : ∀ i, 0 < (μ[|Pᶜ]).real (E i) := by
+    intro i
+    rcases (measureReal_nonneg : 0 ≤ (μ[|Pᶜ]).real (E i)).lt_or_eq with h | h
+    · exact h
+    · have hrat := hpoints i
+      simp only [likelihoodRatio, ← h, div_zero] at hrat
+      exact absurd hrat (ne_of_lt (Real.rpow_pos_of_pos hc0 _))
   have hnum_pos : ∀ i, 0 < (μ[|P]).real (E i) := by
     intro i
     have hden_ne : (μ[|Pᶜ]).real (E i) ≠ 0 := ne_of_gt (hpositive i)
