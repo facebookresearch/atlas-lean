@@ -4,7 +4,8 @@ Over every field $F$, the exact gate-list class $\mathrm{VP}(F)$ is a **proper s
 
 ## Depends on
 
-- [Gate-list circuits and polynomial families](gate-lists-for-polynomial-families.md)
+- [Gate-list class VP](gate-list-vp.md)
+- [Boolean-sum class VNP of gate-list families](boolean-sum-class-vnp.md)
 
 ## Proof depends on
 
