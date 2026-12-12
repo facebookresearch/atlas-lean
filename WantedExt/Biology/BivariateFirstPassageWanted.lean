@@ -43,8 +43,8 @@ passage time (`passageLaw`).
 * `boundaryExceedance`, `passageLaw`, `volterraKernel`: the conditional probability of being
   above the boundary when starting from it, the law of the second component at the passage time
   and the kernel of the integral equation.
-* `fpt_integralEquation`: the integral equation, the uniqueness of its continuous solution and
-  its Gauss–Markov form.
+* `firstPassage_integral_equation`: the integral equation, the uniqueness of its continuous
+  solution and its Gauss–Markov form.
 
 ## References
 
@@ -64,8 +64,9 @@ variable {Ω : Type*} [MeasurableSpace Ω]
 
 /-- **First passage time of the first component.** For a bivariate process `X` and a level `S`,
 `firstPassage X S` is the first time at which the first component of `X` is at least `S`, and `⊤`
-if that never happens. The source takes the infimum over `t > 0`; for a process started below the
-level the two infima agree, since the time `0` does not belong to either set.
+if that never happens. The page takes the infimum over `t > 0` and the source over `t ≥ t₀ = 0`;
+for a process started below the level the two infima agree, since the time `0` belongs to
+neither set.
 
 Source: E. Benedetto, L. Sacerdote and C. Zucca, "A first passage problem for a bivariate
 diffusion process: numerical solution with an application to neuroscience when the process is
@@ -127,12 +128,20 @@ probability density of `T`, that is `P(T < t) = ∫₀ᵗ g ϑ dϑ`. Then:
 * `g` solves the first-kind Volterra equation
   `P(X₁ t ≥ S) = ∫₀ᵗ g ϑ ⬝ E_{Z ϑ}[P(X₁ t ≥ S | X₁ ϑ = S, X₂ ϑ)] dϑ` for every `t ≥ 0`, where
   `Z ϑ` is the second component at the passage time conditionally on `T = ϑ`;
-* it is the only continuous solution on `[0, ∞)`;
-* if the process is Gauss–Markov, so that the first component of `κ ϑ t y` is the Gaussian law
-  with mean `m ϑ t y` and nonzero variance `v ϑ t y`, the equation reads
+* the equation has exactly one continuous solution on `[0, ∞)`, and that solution is a version
+  of `g`;
+* if the process is Gauss–Markov, so that for `ϑ < t` the first component of `κ ϑ t y` is the
+  Gaussian law with mean `m ϑ t y` and nonzero variance `v ϑ t y`, the equation reads, for
+  `t > 0`,
   `1 - erf ((S - m 0 t 0) / √(2 v 0 t 0))
      = ∫₀ᵗ g ϑ ⬝ E_{Z ϑ}[1 - erf ((S - m ϑ t (S, Z ϑ)) / √(2 v ϑ t (S, Z ϑ)))] dϑ`,
-  both sides being twice the corresponding probabilities.
+  both sides being twice the corresponding probabilities. The Gaussian form is asked of the
+  transition law only before time `t`: at `ϑ = t` the law of `X t` given `X t` is a Dirac mass,
+  whose variance is zero, as the source's conditional variance `Q⁽¹¹⁾(t | y, ϑ)` also is.
+
+The source states the existence and the uniqueness of the solution of the equation; the density
+`g` enters here only through `P(T < t) = ∫₀ᵗ g ϑ dϑ` and its integrability, so the uniqueness
+reads as a continuous solution that `g` agrees with almost everywhere.
 
 The uniqueness is the uniqueness of the continuous solution of a first-kind Volterra equation
 with a regular kernel. Its hypotheses here are the regularity facts that the source's proof
@@ -140,10 +149,11 @@ invokes and derives from its continuity assumption (15) on
 `P(X₁ t ≥ S | X₁ ϑ = S, X₂ ϑ = z)`: on `0 ≤ ϑ ≤ t` the kernel of the equation agrees almost
 everywhere in `ϑ` with a function `k` that is continuous there, has a continuous derivative in
 `t`, and does not vanish on the diagonal, and the left-hand side is continuous in `t` with a
-continuous derivative. The kernel is reached through such a `k` because the conditional law of
-the second component at the passage time, like any regular conditional distribution, is itself
-determined only almost everywhere. The source's Theorem 4, on the error of the discretized
-equation with the expectations estimated by Monte Carlo, is not part of this statement.
+continuous derivative. Both derivatives are taken from the right, as the source's `t ≥ ϑ ≥ 0`
+asks. The kernel is reached through such a `k` because the conditional law of the second
+component at the passage time, like any regular conditional distribution, is itself determined
+only almost everywhere. The source's Theorem 4, on the error of the discretized equation with
+the expectations estimated by Monte Carlo, is not part of this statement.
 
 Source: E. Benedetto, L. Sacerdote and C. Zucca, "A first passage problem for a bivariate
 diffusion process: numerical solution with an application to neuroscience when the process is
@@ -151,7 +161,7 @@ Gauss-Markov", Journal of Computational and Applied Mathematics 242 (2013), 41-5
 https://doi.org/10.1016/j.cam.2012.10.014, Theorem 2 and Corollary 3 (with Theorem 1 and the
 notation of Section 2); numbering as in the preprint arXiv:1204.5307,
 https://doi.org/10.48550/arXiv.1204.5307. -/
-public theorem_wanted fpt_integralEquation
+public theorem_wanted firstPassage_integral_equation
     {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
     (X : ℝ → Ω → ℝ × ℝ) (S : ℝ) (κ : ℝ → ℝ → Kernel (ℝ × ℝ) (ℝ × ℝ))
     (g : ℝ → ℝ) (k : ℝ → ℝ → ℝ)
@@ -165,27 +175,29 @@ public theorem_wanted fpt_integralEquation
           (κ (passageTime X S ω) t (passageState X S ω)).real A ∂P)
     (hdensity : ∀ t : ℝ, 0 ≤ t →
       P.real {ω | firstPassage X S ω < (t : WithTop ℝ)} = ∫ ϑ in (0 : ℝ)..t, g ϑ)
-    (hgContinuous : ContinuousOn g (Ici 0))
+    (hgIntegrable : ∀ t : ℝ, 0 ≤ t → IntervalIntegrable g volume 0 t)
     (hk : ∀ t : ℝ, 0 ≤ t →
       ∀ᵐ ϑ ∂(volume.restrict (Icc 0 t)), k t ϑ = volterraKernel P X κ S t ϑ)
     (hkContinuous : ContinuousOn (fun q : ℝ × ℝ => k q.1 q.2) {q : ℝ × ℝ | 0 ≤ q.2 ∧ q.2 ≤ q.1})
-    (hkDeriv : ∃ d : ℝ → ℝ → ℝ, (∀ t ϑ, 0 ≤ ϑ → ϑ ≤ t → HasDerivAt (fun s => k s ϑ) (d t ϑ) t) ∧
+    (hkDeriv : ∃ d : ℝ → ℝ → ℝ, (∀ t ϑ, 0 ≤ ϑ → ϑ ≤ t →
+        HasDerivWithinAt (fun s => k s ϑ) (d t ϑ) (Ici ϑ) t) ∧
       ContinuousOn (fun q : ℝ × ℝ => d q.1 q.2) {q : ℝ × ℝ | 0 ≤ q.2 ∧ q.2 ≤ q.1})
     (hkDiagonal : ∀ t, 0 ≤ t → k t t ≠ 0)
     (hexceed : ContinuousOn (fun t => P.real {ω | S ≤ (X t ω).1}) (Ici 0))
     (hexceedDeriv : ∃ d : ℝ → ℝ,
-      (∀ t, 0 ≤ t → HasDerivAt (fun s => P.real {ω | S ≤ (X s ω).1}) (d t) t) ∧
+      (∀ t, 0 ≤ t → HasDerivWithinAt (fun s => P.real {ω | S ≤ (X s ω).1}) (d t) (Ici 0) t) ∧
         ContinuousOn d (Ici 0)) :
     (∀ t, 0 ≤ t → P.real {ω | S ≤ (X t ω).1} =
         ∫ ϑ in (0 : ℝ)..t, g ϑ * volterraKernel P X κ S t ϑ) ∧
-      (∀ g' : ℝ → ℝ, ContinuousOn g' (Ici 0) →
-        (∀ t, 0 ≤ t → P.real {ω | S ≤ (X t ω).1} =
-          ∫ ϑ in (0 : ℝ)..t, g' ϑ * volterraKernel P X κ S t ϑ) → EqOn g' g (Ici 0)) ∧
+      (∃ g₀ : ℝ → ℝ, ContinuousOn g₀ (Ici 0) ∧ g =ᵐ[volume.restrict (Ici 0)] g₀ ∧
+        ∀ g' : ℝ → ℝ, ContinuousOn g' (Ici 0) →
+          (∀ t, 0 ≤ t → P.real {ω | S ≤ (X t ω).1} =
+            ∫ ϑ in (0 : ℝ)..t, g' ϑ * volterraKernel P X κ S t ϑ) → EqOn g' g₀ (Ici 0)) ∧
       ∀ (m : ℝ → ℝ → ℝ × ℝ → ℝ) (v : ℝ → ℝ → ℝ × ℝ → ℝ≥0),
-        (∀ ϑ t y, 0 ≤ ϑ → ϑ ≤ t → v ϑ t y ≠ 0) →
-        (∀ ϑ t y, 0 ≤ ϑ → ϑ ≤ t →
+        (∀ ϑ t y, 0 ≤ ϑ → ϑ < t → v ϑ t y ≠ 0) →
+        (∀ ϑ t y, 0 ≤ ϑ → ϑ < t →
           (κ ϑ t y).map Prod.fst = gaussianReal (m ϑ t y) (v ϑ t y)) →
-        ∀ t, 0 ≤ t →
+        ∀ t, 0 < t →
           1 - erf ((S - m 0 t 0) / √(2 * (v 0 t 0 : ℝ))) =
             ∫ ϑ in (0 : ℝ)..t, g ϑ *
               ∫ z, (1 - erf ((S - m ϑ t (S, z)) / √(2 * (v ϑ t (S, z) : ℝ))))
