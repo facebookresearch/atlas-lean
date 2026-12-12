@@ -20,9 +20,9 @@ Tchoumi, Kouakep, Fotsa Mbogne, Kamgang and Tchuenche model malaria transmission
 and a resting state. A fraction `w` of the people owns a long-lasting insecticidal net (LLIN) and
 uses it correctly; this lowers the biting rate and the vector recruitment, raises the rate of
 loss of immunity and raises the death rate of questing mosquitoes. A mosquito is infected
-through seven resting and six questing latent stages. This file states the source's results on the invariance
-and absorbing set of the system, the global stability of the disease-free equilibrium and the
-number of endemic equilibria.
+through seven resting and six questing latent stages. This file states the source's results on
+the invariance and absorbing set of the system, the global stability of the disease-free
+equilibrium and the number of endemic equilibria.
 
 The state `x : Fin 19 → ℝ` has the coordinates (`Params.field` lists the equations)
 
