@@ -1,14 +1,14 @@
 # The domino problem of the lamplighter group is undecidable
 
-Let $\mathcal L=(\mathbb Z/2)\wr\mathbb Z$ be the lamplighter group. For a finite alphabet $C$, a subshift of finite type on $\mathcal L$ is specified by finitely many forbidden patterns on finite subsets of $\mathcal L$. The *domino problem* asks whether the specified subshift is nonempty.
+Let $\mathcal L=(\mathbb Z/2)\wr\mathbb Z$ be the lamplighter group. For the [domino problem of a finitely generated group](../../../../Geometry/geometric-group-theory/domino-problem-on-groups/domino-problem-of-a-group.md), write $\operatorname{NDP}(\mathcal L)$ for the set of finite pattern-coding instances whose associated subshift is nonempty; this is the complement of $\operatorname{DP}(\mathcal L)$.
 
-**Theorem (Bartholdi and Salo).** The domino problem on $\mathcal L$ is undecidable (Theorem 4.9). More precisely, it is $\Pi^0_1$-complete under computable many-one reductions (Corollary 6.5, stated as Corollary D in the introduction).
+**Theorem (Bartholdi and Salo).** The set $\operatorname{NDP}(\mathcal L)$ is $\Pi^0_1$-complete under computable many-one reductions (Corollary 6.5, stated as Corollary D in the introduction). Equivalently, $\operatorname{DP}(\mathcal L)$ is $\Sigma^0_1$-complete and therefore undecidable (Theorem 4.9).
 
 ## Depends on
 
 - [Group](../../../../GroupTheory/group-basics/group.md)
 - [Lamplighter group](../../../../GroupTheory/group-rings/ore-condition-for-group-algebras/lamplighter.md)
-- [Wang tilings of finitely generated groups and the domino problem](wang-tilings-of-finitely-generated-groups-and-th.md)
+- [Domino problem of a finitely generated group](../../../../Geometry/geometric-group-theory/domino-problem-on-groups/domino-problem-of-a-group.md)
 - [The arithmetical class $\Pi_n$](../../../degrees-and-hierarchies/arithmetical-hierarchy/is-pi.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
@@ -25,11 +25,7 @@ Let $\mathcal L=(\mathbb Z/2)\wr\mathbb Z$ be the lamplighter group. For a finit
 
 ## Remarks
 
-The [Wang-tower construction](wang-towers-are-encoded-by-lamplighter-sofic-shifts.md) supplies the source's second proof: “We note that this already proves Corollary D: indeed, it is undecidable, given a Wang tileset, whether it tiles arbitrarily large squares” (Remark 5.2).
-
-The source's claims beyond the statement above. “There exists a strongly aperiodic tileset consisting of 1488 tetrahedra” (Theorem 4.8). “There exists on $\mathcal L$ … an SFT with entropy $\eta$ for every $\Pi^0_1$ nonnegative real number $\eta$” (Corollary E(4)).
-
-The previously known seeded tiling result is recorded on [the seeded tiling problem on the lamplighter group](seeded-tiling-problem-on-the-lamplighter-group.md).
+The source's claims beyond the statement above. “We note that this already proves Corollary D: indeed, it is undecidable, given a Wang tileset, whether it tiles arbitrarily large squares” (Remark 5.2), as recorded by the [Wang-tower construction](wang-towers-are-encoded-by-lamplighter-sofic-shifts.md). “There exists a strongly aperiodic tileset consisting of 1488 tetrahedra” (Theorem 4.8). “There exists on $\mathcal L$ … an SFT with entropy $\eta$ for every $\Pi^0_1$ nonnegative real number $\eta$” (Corollary E(4)).
 
 ## Sources
 

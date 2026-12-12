@@ -13,7 +13,7 @@ Membership in $\Pi^0_1$ follows because emptiness has a finite witness: by compa
 
 ## Proof depends on
 
-- [Halting is undecidable](../../../computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
+None.
 
 ## Expansion
 
