@@ -13,12 +13,14 @@ The source's claims beyond the statement above. Kabanets and Cai write: "We shou
 - [The Minimum Circuit Size Problem MCSP and Gap-MCSP](../../minimum-circuit-size-problem/minimum-circuit-size-problem.md)
 - [BPP](../../../complexity-classes/time-and-space-complexity-classes/bpp.md)
 - [ZPP](../../../complexity-classes/time-and-space-complexity-classes/zpp.md)
+- [Polynomial time with an oracle](../../../complexity-classes/time-and-space-complexity-classes/pwith-oracle.md)
 - [The complexity class P](../../../complexity-classes/the-classes-p-np-and-conp/p.md)
 
 ## Proof depends on
 
 - [Shannon: most Boolean functions need exponential circuits](../../shannon-s-circuit-size-lower-bound/shannon-hard-function.md)
 - [Pseudorandom generator built from a given hard truth table](pseudorandom-generator-from-a-hard-truth-table.md)
+- [P is contained in P/poly](../../../complexity-classes/time-and-space-complexity-classes/p-is-contained-in-p-poly.md)
 
 ## Sources
 

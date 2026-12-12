@@ -4,7 +4,11 @@ For integers $k, \ell \ge 1$, a function $G : \{0,1\}^k \to \{0,1\}^\ell$, a *ge
 
 $$\Bigl|\Pr_{x \in \{0,1\}^k}[C(G(x)) = 1] - \Pr_{y \in \{0,1\}^\ell}[C(y) = 1]\Bigr| \ge \frac{1}{s},$$
 
-with $x$ and $y$ uniform: no circuit of size below $H(G)$ tells the outputs of $G$ from uniform strings with advantage $1/H(G)$ or more. A family $G_k : \{0,1\}^k \to \{0,1\}^{2k}$ is *strong* if $H(G_k) > 2^{k^{\Omega(1)}}$.
+with $x$ and $y$ uniform: no circuit of size $s < H(G)$ has advantage $1/s$ or more. A family $G_k : \{0,1\}^k \to \{0,1\}^{2k}$ is *strong* if $H(G_k) > 2^{k^{\Omega(1)}}$.
+
+## Depends on
+
+- [Circuit complexity of a Boolean function and truth tables](../../minimum-circuit-size-problem/circuit-complexity-of-a-boolean-function.md)
 
 ## Sources
 
