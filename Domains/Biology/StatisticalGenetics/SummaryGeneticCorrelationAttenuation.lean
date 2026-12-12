@@ -23,15 +23,20 @@ import Mathlib.Tactic.Ring
 # Attenuation of genetic correlation estimated from GWAS summary statistics
 
 Zhao and Zhu show that cross-trait polygenic-risk-score estimators of genetic correlation built from
-marginal GWAS summary statistics are attenuated: with `p` SNPs, discovery size `n₁` and
-heritabilities `h²_α`, `h²_η`, the estimator `G_{αη}` equals `√(n₁/(n₁ + p/h²_α)) · h_η · φ_{αη}`
-plus an additive `o_p(1)` error, and rescaling by the inverse factor gives a consistent estimator
-when the factor stays bounded.
+marginal GWAS summary statistics are attenuated. In the `0 < a < 1` branch of their published
+Theorem 1, under its model conditions, with `p` SNPs, discovery size `n₁` and heritabilities `h²_α`,
+`h²_η` (`h_η = √h²_η`), the estimator `G_{αη}` equals `√(n₁/(n₁ + p/h²_α)) · h_η · φ_{αη}` plus an
+additive `o_p(1)` error. Rescaling by the inverse factor keeps the error `o_p(1)` when that
+correction factor stays bounded: the source's ratio conditions give this with fixed positive
+heritabilities (or heritabilities bounded away from zero), as in `corrFactor_le_of_power`, but not
+for arbitrary varying heritabilities (for `p = n₁`, `h²_α = 1/2`, `h²_η = 1/n₁` the factor is
+`√(3 n₁)`, and an error `1/√n₁ → 0` becomes `√3` after rescaling).
 
 This module formalizes the deterministic part of that argument:
 
 * `attenuation n p h² = √(n/(n + p/h²))`, with `attenuation_pos`, `attenuation_le_one`,
-  `attenuation_lt_one` and `attenuation_antitone` (it decreases in `p`), and `expansion_eq`
+  `attenuation_lt_one` and `attenuation_antitone` (it decreases in `p`; `p = 0` is an algebraic
+  endpoint, not a usable score with no SNPs), and `expansion_eq`
   (the printed bias expansion `φ + (A h_η − 1) φ` is `A h_η φ`).
 * `corrFactor n₁ p h²_α h²_η = √((n₁ + p/h²_α)/(n₁ h²_η))` and `corrFactor_mul`: the factor exactly
   inverts the attenuation, `A · h_η · F = 1`, so the corrected estimator is `φ + e · F` for an
@@ -41,7 +46,8 @@ This module formalizes the deterministic part of that argument:
   rescaling.
 * `corrFactor_le_of_power`: under `p = c n₁^b` with `b ≤ 1` and `n₁ ≥ 1` the factor is bounded by
   `√((1 + c/h²_α)/h²_η)`.
-* The two-trait factors: `attenuation2` and `corrFactor2_mul`.
+* The two-trait factor: `corrFactor2` and `corrFactor2_mul` (the two-trait attenuation is the
+  product of two `attenuation`s).
 
 The probabilistic statements — the random-matrix expansions of `G_{αη}`, `G_{αβ}` and `φ̂_{αβ}`, the
 collapse regimes `a ≥ 1`, and the in-probability consistency — are not formalized here and are not
@@ -50,8 +56,11 @@ stated as theorems.
 ## References
 
 * B. Zhao and H. Zhu, "On genetic correlation estimation with summary statistics from genome-wide
-  association studies", Journal of the American Statistical Association 117 (2022), Section 2
-  (Theorems 1–3 and the consistent estimators after each); arXiv:1903.01301.
+  association studies", Journal of the American Statistical Association 117 (2022), §2.1.1–2.1.3
+  (heritabilities, effect assumptions and score estimators) and §2.2, "Asymptotic Bias and
+  Correction" (Theorems 1–3, with additive `o_p(1)` errors, and the consistent estimators after
+  Theorems 1 and 2). The earlier arXiv:1903.01301v1 prints multiplicative errors; the published
+  edition controls.
 -/
 
 open Real Filter Topology
@@ -63,7 +72,7 @@ from `p` SNPs with discovery size `n` and heritability `h²`.
 
 Source: B. Zhao and H. Zhu, "On genetic correlation estimation with summary statistics from
 genome-wide association studies", Journal of the American Statistical Association 117 (2022),
-Section 2, Theorem 1 (the factor `√(n₁/(n₁ + p/h²_α))`). -/
+§2.2, Theorem 1 (the factor `√(n₁/(n₁ + p/h²_α))`). -/
 noncomputable def attenuation (n p h2 : ℝ) : ℝ := √(n / (n + p / h2))
 
 /-- The attenuation factor is positive.
@@ -96,7 +105,7 @@ theorem attenuation_lt_one {n p h2 : ℝ} (hn : 0 < n) (hp : 0 < p) (hh : 0 < h2
 
 Derived here.
 
-Source: B. Zhao and H. Zhu, Journal of the American Statistical Association 117 (2022), Section 2,
+Source: B. Zhao and H. Zhu, Journal of the American Statistical Association 117 (2022), §2.2,
 Theorem 1 (the factor `√(n₁/(n₁ + p/h²_α))`). -/
 theorem attenuation_antitone {n h2 : ℝ} (hn : 0 < n) (hh : 0 < h2) :
     AntitoneOn (fun p => attenuation n p h2) (Set.Ici 0) := by
@@ -113,13 +122,13 @@ theorem attenuation_antitone {n h2 : ℝ} (hn : 0 < n) (hh : 0 < h2) :
 
 Derived here.
 
-Source: B. Zhao and H. Zhu, Journal of the American Statistical Association 117 (2022), Section 2,
+Source: B. Zhao and H. Zhu, Journal of the American Statistical Association 117 (2022), §2.2,
 Theorem 1 (`G_{αη} = φ_{αη} + (√(n₁/(n₁ + p/h²_α)) h_η − 1) φ_{αη} + o_p(1)`). -/
 theorem expansion_eq (A hη φ : ℝ) : φ + (A * hη - 1) * φ = A * hη * φ := by ring
 
 /-- The bias-correction factor `√((n₁ + p/h²_α)/(n₁ h²_η))`.
 
-Source: B. Zhao and H. Zhu, Journal of the American Statistical Association 117 (2022), Section 2
+Source: B. Zhao and H. Zhu, Journal of the American Statistical Association 117 (2022), §2.2
 (the consistent estimator `G^A_{αη} = G_{αη} √((n₁ + p/h²_α)/(n₁ h²_η))` after Theorem 1). -/
 noncomputable def corrFactor (n1 p h2a h2e : ℝ) : ℝ := √((n1 + p / h2a) / (n1 * h2e))
 
@@ -139,7 +148,7 @@ corrected estimator is `G F = φ + e F`.
 
 Derived here.
 
-Source: B. Zhao and H. Zhu, Journal of the American Statistical Association 117 (2022), Section 2
+Source: B. Zhao and H. Zhu, Journal of the American Statistical Association 117 (2022), §2.2
 (the consistent estimator after Theorem 1, with the additive error of the published version). -/
 theorem corrected_eq {n1 p h2a h2e : ℝ} (hn : 0 < n1) (hp : 0 ≤ p) (ha : 0 < h2a)
     (he : 0 < h2e) (φ e : ℝ) :
@@ -150,13 +159,14 @@ theorem corrected_eq {n1 p h2a h2e : ℝ} (hn : 0 < n1) (hp : 0 ≤ p) (ha : 0 <
 
 /-- **Consistency after correction.** Along any sequence of designs, if the additive error of
 `G = A h_η φ + e` tends to `0` and the correction factors stay bounded, the corrected estimator
-`G F` tends to `φ`.
+`G F` tends to `φ`. Boundedness of `F` is a genuine hypothesis: with heritabilities allowed to
+vary toward zero, the ratio conditions alone do not bound it.
 
 Derived here: `G F = φ + e F` and `|e F| ≤ C |e|`.
 
-Source: B. Zhao and H. Zhu, Journal of the American Statistical Association 117 (2022), Section 2
-(the consistency of `G^A_{αη}` after Theorem 1: the ratio conditions keep the factor bounded, so
-the additive `o_p(1)` error stays `o_p(1)` after rescaling). -/
+Source: B. Zhao and H. Zhu, Journal of the American Statistical Association 117 (2022), §2.2
+(the consistent estimator of `φ_{αη}` after Theorem 1: with fixed positive heritabilities the ratio
+conditions keep the factor bounded, so the additive `o_p(1)` error stays `o_p(1)`). -/
 theorem corrected_tendsto {n1 p e : ℕ → ℝ} {h2a h2e C : ℝ} (hn : ∀ k, 0 < n1 k)
     (hp : ∀ k, 0 ≤ p k) (ha : 0 < h2a) (he : 0 < h2e) (φ : ℝ)
     (hC : ∀ k, corrFactor (n1 k) (p k) h2a h2e ≤ C) (he0 : Tendsto e atTop (𝓝 0)) :
@@ -179,7 +189,7 @@ theorem corrected_tendsto {n1 p e : ℕ → ℝ} {h2a h2e C : ℝ} (hn : ∀ k, 
 
 Derived here.
 
-Source: B. Zhao and H. Zhu, Journal of the American Statistical Association 117 (2022), Section 2
+Source: B. Zhao and H. Zhu, Journal of the American Statistical Association 117 (2022), §2.2
 (consistency of `G^A_{αη}` when `p = c n₁^b` with `b ∈ (0, 1]`). -/
 theorem corrFactor_le_of_power {n1 c b h2a h2e : ℝ} (hn : 1 ≤ n1) (hc : 0 ≤ c) (hb : b ≤ 1)
     (ha : 0 < h2a) (he : 0 < h2e) :
@@ -198,7 +208,7 @@ theorem corrFactor_le_of_power {n1 c b h2a h2e : ℝ} (hn : 1 ≤ n1) (hc : 0 �
 
 /-- The two-trait correction factor `√((n₁ + p/h²_α)(n₂ + p/h²_β)/(n₁ n₂))`.
 
-Source: B. Zhao and H. Zhu, Journal of the American Statistical Association 117 (2022), Section 2
+Source: B. Zhao and H. Zhu, Journal of the American Statistical Association 117 (2022), §2.2
 (the consistent estimator `G^A_{αβ}` after Theorem 2). -/
 noncomputable def corrFactor2 (n1 n2 p h2a h2b : ℝ) : ℝ :=
   √((n1 + p / h2a) * (n2 + p / h2b) / (n1 * n2))
@@ -208,7 +218,7 @@ noncomputable def corrFactor2 (n1 n2 p h2a h2b : ℝ) : ℝ :=
 
 Derived here.
 
-Source: B. Zhao and H. Zhu, Journal of the American Statistical Association 117 (2022), Section 2,
+Source: B. Zhao and H. Zhu, Journal of the American Statistical Association 117 (2022), §2.2,
 Theorem 2 (the factor `√(n₁/(n₁ + p/h²_α) · n₂/(n₂ + p/h²_β))`). -/
 theorem corrFactor2_mul {n1 n2 p h2a h2b : ℝ} (hn1 : 0 < n1) (hn2 : 0 < n2) (hp : 0 ≤ p)
     (ha : 0 < h2a) (hb : 0 < h2b) :

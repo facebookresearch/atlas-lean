@@ -57,3 +57,35 @@ example : Tendsto (fun k : ℕ => (attenuation ((k : ℝ) + 1) 1 1 * √1 * (1 /
 -- The two-trait correction.
 example : attenuation 3 1 1 * attenuation 2 1 1 * corrFactor2 3 2 1 1 1 = 1 :=
   corrFactor2_mul (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+
+-- A nonzero error is scaled by the correction: at `n₁ = 2`, `p = 3`, `h²_α = 1/2`, `h²_η = 1/4`,
+-- `A = 1/2`, `h_η = 1/2`, `F = 4`; with `φ = 2/5` and `e = 1/10` the corrected value is
+-- `(1/10 + 1/10)·4 = 4/5` (versus `1/2` if `e` is not scaled and `2/5` if it is dropped).
+private theorem att_2_3 : attenuation 2 3 (1 / 2) = 1 / 2 := by
+  unfold attenuation
+  rw [show (2 : ℝ) / (2 + 3 / (1 / 2)) = (1 / 2) ^ 2 by norm_num, sqrt_sq (by norm_num)]
+
+private theorem sqrt_quarter : √(1 / 4 : ℝ) = 1 / 2 := by
+  rw [show (1 / 4 : ℝ) = (1 / 2) ^ 2 by norm_num, sqrt_sq (by norm_num)]
+
+private theorem corr_2_3 : corrFactor 2 3 (1 / 2) (1 / 4) = 4 := by
+  unfold corrFactor
+  rw [show ((2 : ℝ) + 3 / (1 / 2)) / (2 * (1 / 4)) = 4 ^ 2 by norm_num, sqrt_sq (by norm_num)]
+
+example : (attenuation 2 3 (1 / 2) * √(1 / 4) * (2 / 5) + 1 / 10) * corrFactor 2 3 (1 / 2) (1 / 4) =
+    4 / 5 := by
+  rw [att_2_3, sqrt_quarter, corr_2_3]; norm_num
+
+example : (2 / 5 : ℝ) + 1 / 10 * corrFactor 2 3 (1 / 2) (1 / 4) = 4 / 5 := by
+  rw [corr_2_3]; norm_num
+
+-- The two-trait factor with unequal heritabilities: `n₁ = 2`, `n₂ = 3`, `p = 3`, `h²_α = 1/2`,
+-- `h²_β = 1/8` give attenuations `1/2` and `1/3` and `F₂ = 6`.
+example : corrFactor2 2 3 3 (1 / 2) (1 / 8) = 6 := by
+  unfold corrFactor2
+  rw [show ((2 : ℝ) + 3 / (1 / 2)) * (3 + 3 / (1 / 8)) / (2 * 3) = 6 ^ 2 by norm_num,
+    sqrt_sq (by norm_num)]
+
+example : attenuation 3 3 (1 / 8) = 1 / 3 := by
+  unfold attenuation
+  rw [show (3 : ℝ) / (3 + 3 / (1 / 8)) = (1 / 3) ^ 2 by norm_num, sqrt_sq (by norm_num)]
