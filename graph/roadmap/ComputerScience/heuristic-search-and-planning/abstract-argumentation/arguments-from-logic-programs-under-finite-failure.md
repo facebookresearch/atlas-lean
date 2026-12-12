@@ -2,7 +2,7 @@
 
 Under negation as finite failure, each ground clause itself supplies an argument. Unlike the possibly-infinite-failure construction, this gives a computable set of arguments.
 
-Let $P$ be a first-order normal logic program. For a ground clause $C\in G_P$, write $\mathrm{head}(C)$ for its head and $\mathrm{body}(C)$ for its finite set of body literals. Define
+Let $P$ be a finite first-order normal logic program. For a ground clause $C\in G_P$, write $\mathrm{head}(C)$ for its head and $\mathrm{body}(C)$ for its finite set of body literals. Define
 
 $$
 \mathrm{AR}_{\mathrm{ff}}

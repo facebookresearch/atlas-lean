@@ -2,7 +2,7 @@
 
 The well-founded semantics assigns a three-valued partial interpretation to a normal logic program by deriving atoms whose rules succeed and negating the greatest set of atoms that no rule can support.
 
-Let $P$ be a first-order normal logic program. A *partial interpretation* $I$ is a consistent set of ground literals. A set $S$ of ground atoms is *unfounded with respect to* $I$ if, for every clause $C\in G_P$ whose head lies in $S$, either the body of $C$ is false with respect to $I$, or the body contains a positive atom belonging to $S$. Let $\mathrm{GUS}_P(I)$ be the greatest unfounded set with respect to $I$, and put
+Let $P$ be a finite first-order normal logic program. A *partial interpretation* $I$ is a consistent set of ground literals. A set $S$ of ground atoms is *unfounded with respect to* $I$ if, for every clause $C\in G_P$ whose head lies in $S$, either the body of $C$ is false with respect to $I$, or the body contains a positive atom belonging to $S$. Let $\mathrm{GUS}_P(I)$ be the greatest unfounded set with respect to $I$, and put
 
 $$
 T_P(I)=\{b:\text{some }C\in G_P\text{ has head }b\text{ and body true in }I\}.

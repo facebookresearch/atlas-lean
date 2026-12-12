@@ -21,7 +21,6 @@ Here $s^k(0)$ is the numeral obtained by applying the successor symbol $k$ times
 ## Depends on
 
 - [Independence of the selection rule in SLD resolution](../../programming-language-semantics/effects-modules-and-logic-programming/sld-resolution.md)
-- [Halting is undecidable](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
 
 ## Proof depends on
 

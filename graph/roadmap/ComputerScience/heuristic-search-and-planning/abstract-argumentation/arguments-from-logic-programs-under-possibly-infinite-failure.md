@@ -18,7 +18,7 @@ $$
    \cup \{(\{\neg k\},\neg k):k\text{ is a ground atom}\},
 $$
 
-and $(K,h)$ attacks $(K',h')$ exactly when $h^*\in K'$. The argument $(\{\neg k\},\neg k)$ expresses that $k$ is concluded false when no acceptable argument supports it. The framework can have an undecidable set of arguments even though each individual support and its witnessing derivation are finite.
+and $(K,h)$ attacks $(K',h')$ exactly when $h^*\in K'$. The argument $(\{\neg k\},\neg k)$ expresses that $k$ is concluded false when no acceptable argument supports it. [The argumentation semantics can still be incomputable](argumentation-semantics-of-logic-programs-are-incomputable.md): the argument set need not be decidable even though each individual support and its witnessing derivation are finite.
 
 ## Depends on
 

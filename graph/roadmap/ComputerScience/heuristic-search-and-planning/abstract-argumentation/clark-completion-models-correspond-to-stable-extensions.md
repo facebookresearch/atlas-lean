@@ -2,7 +2,7 @@
 
 Clark's completion semantics agrees with stable argumentation semantics for the framework in which each ground clause is one argument.
 
-Let $P$ be a first-order normal logic program, let $M$ be a Herbrand interpretation, and let $C_M$ be the set of ground atoms not in $M$. For every clause with head $p(t_1,\ldots,t_n)$, replace its head variables by fresh $x_1,\ldots,x_n$ and existentially quantify the clause's original variables in the conjunction of $x_i=t_i$ and the body. If the resulting bodies for predicate $p$ are $E_1,\ldots,E_m$, its *completed definition* is
+Let $P$ be a finite first-order normal logic program, let $M$ be a Herbrand interpretation, and let $C_M$ be the set of ground atoms not in $M$. For every clause with head $p(t_1,\ldots,t_n)$, replace the head's argument terms $t_i$ by fresh variables $x_i$ that do not occur in the clause, add the equations $x_i=t_i$, and existentially quantify the clause's original variables in the resulting conjunction with the body. If the resulting bodies for predicate $p$ are $E_1,\ldots,E_m$, its *completed definition* is
 
 $$
 \forall x_1\cdots x_n,\quad p(x_1,\ldots,x_n)\leftrightarrow E_1\vee\cdots\vee E_m.

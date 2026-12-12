@@ -2,7 +2,7 @@
 
 Fitting's three-valued model agrees with grounded argumentation semantics for the framework in which each ground clause is one argument.
 
-For a partial interpretation $I$ of a normal logic program $P$, define
+For a partial interpretation $I$ of a finite first-order normal logic program $P$, define
 
 $$
 F_P(I)=\{k:\text{some ground clause with head }k\text{ has body true in }I\}

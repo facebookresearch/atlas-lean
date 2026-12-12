@@ -1,12 +1,12 @@
 # Argumentation semantics of logic programs are incomputable in general
 
-The argumentation framework for negation as possibly infinite failure can have an undecidable set of arguments, preventing an algorithm from computing its extension semantics for every logic program.
+The argumentation framework for negation as possibly infinite failure of a finite first-order normal logic program can have an undecidable set of arguments, preventing one algorithm from computing its extension semantics for every program.
 
-**Lemma.** There is no algorithm that, for every normal logic program $P$ and pair $(K,k)$, always terminates and decides whether $(K,k)$ belongs to $\mathrm{AR}_{\mathrm{pif}}(P)$.
+**Lemma.** There is a fixed finite first-order definite logic program $P_f$ for which membership in $\mathrm{AR}_{\mathrm{pif}}(P_f)$ is undecidable.
 
-**Theorem.** The stable, well-founded and preferred-extension semantics induced by $\mathrm{AF}_{\mathrm{pif}}(P)$ are, in general, incomputable.
+**Theorem.** For this program $P_f$, each of the following problems is undecidable for a given ground literal: membership in the unique stable model, which is also the well-founded model; membership among the conclusions of the grounded extension of $\mathrm{AF}_{\mathrm{pif}}(P_f)$; and membership among the conclusions of a preferred extension of $\mathrm{AF}_{\mathrm{pif}}(P_f)$.
 
-This is a statement about arbitrary first-order programs with possibly infinite grounding. It does not contradict decision procedures for finite ground programs.
+This is a statement about a finite first-order program with possibly infinite grounding. It does not contradict decision procedures for finite ground programs.
 
 ## Depends on
 
@@ -23,8 +23,14 @@ This is a statement about arbitrary first-order programs with possibly infinite 
 
 ## Expansion
 
-Choose a partial recursive function that is not total. By the representation of partial recursive functions by definite logic programs, there is a definite program whose computed answers encode exactly the defined values of that function. Membership of the corresponding empty-support arguments would therefore decide those values and, in particular, whether the computation terminates. Hence the argument set is not decidable in general. The three incomputability conclusions follow from their correspondences with stable, grounded and preferred extensions.
+Choose the partial recursive function $f(x)=0$ when the program numbered $x$ halts on input $x$, and leave $f(x)$ undefined otherwise. Represent $f$ by a finite definite program $P_f$. Then
+
+$$
+(\emptyset,p_f(s^x(0),0))\in\mathrm{AR}_{\mathrm{pif}}(P_f)
+$$
+
+exactly when program $x$ halts on input $x$, so the argument set is undecidable. The source's proof chooses only a non-total partial recursive function; that is insufficient because such a function can have a decidable graph, and the choice above supplies the required undecidable graph. For the definite program $P_f$, its stable model is unique and equals its well-founded model. The stable-model, grounded-extension and preferred-extension correspondences transfer the same membership obstruction to the three stated semantics.
 
 ## Sources
 
-- P. M. Dung, "On the acceptability of arguments and its fundamental role in nonmonotonic reasoning, logic programming and n-person games", *Artificial Intelligence* 77(2) (1995), 321–357, doi:[10.1016/0004-3702(94)00041-X](https://doi.org/10.1016/0004-3702(94)00041-X), §4.3.1, Lemma 51 and its reduction from a non-total partial recursive function, and Theorem 52 (p. 345). The representation theorem for definite programs used in that proof is cited there as Lloyd, *Foundations of Logic Programming*, Theorem 9.6.
+- P. M. Dung, "On the acceptability of arguments and its fundamental role in nonmonotonic reasoning, logic programming and n-person games", *Artificial Intelligence* 77(2) (1995), 321–357, doi:[10.1016/0004-3702(94)00041-X](https://doi.org/10.1016/0004-3702(94)00041-X), §4.3.1, Lemma 51 and Theorem 52 (p. 345). Lemma 51's proof reduces from a non-total partial recursive function; the reduction above makes the needed stronger choice of a function with undecidable graph. The representation theorem for definite programs used there is cited as Lloyd, *Foundations of Logic Programming*, Theorem 9.6.
