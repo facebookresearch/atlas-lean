@@ -85,7 +85,7 @@ example : ∃ x : F.obj P,
       (coord.hom.hom.map_zero.symm.trans ((congrArg coord.hom hx).trans hz))
   · rw [loopBoundary]; rfl
 
--- A concrete point at the cutoff does not enter the open neighborhood. The disk map is
+-- A concrete point at the cutoff does not enter the neighborhood. The disk map is
 -- noninjective: the two poles of its boundary are distinct and have exactly the same image.
 example : (∃ w : D, ‖w.down.val‖ = 1 / 2 ∧ c w ∉ neighborhood sq) ∧
     r PUnit.unit ∈ neighborhood sq ∧ ¬Function.Injective c := by

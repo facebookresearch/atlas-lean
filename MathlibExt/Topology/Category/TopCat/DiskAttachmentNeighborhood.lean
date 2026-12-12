@@ -84,10 +84,12 @@ private lemma radius_left (x : X) : radius sq (r x) = 1 :=
 private lemma radius_right (x : TopCat.disk.{0} d) : radius sq (c x) = rho x :=
   ConcreteCategory.congr_hom (sq.inr_desc ..) x
 
-/-- **An open outer-shell neighborhood after attaching a disk.**
-In a pushout attaching a closed unit $d$-disk to a space $X$ along its boundary, take the
-old stage together with the image of the part of the disk of norm greater than $1/2$.
-Membership pulls back to every point of $X$ and precisely that outer shell of the disk.
+/-- **An outer-shell neighborhood after attaching a disk.**
+In a pushout attaching a closed unit $d$-disk to a space $X$ along its boundary, take the set
+of points where the map induced on the pushout by the constant $1$ on $X$ and the norm on the
+disk exceeds $1/2$. The set is open (by `isOpen_neighborhood`). Membership pulls back to every
+point of $X$ and precisely to the points of the disk of norm greater than $1/2$ (by
+`old_mem_neighborhood` and `disk_mem_neighborhood`).
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author's online edition, Appendix, pp. 522–523, Proposition A.5, for the radial neighborhoods
@@ -201,7 +203,7 @@ private def shellPaths : C(I × neighborhood sq, neighborhood sq) :=
       (continuous_subtype_val.comp continuous_snd)).prodMk continuous_fst)).subtype_mk _⟩
 
 /-- **A strong deformation of the attaching neighborhood onto the old stage.**
-In a single disk attachment, the open outer-shell neighborhood admits a continuous
+In a single disk attachment, the outer-shell neighborhood admits a continuous
 deformation starting at its identity. It fixes every point of the old stage at all times
 and finishes in that stage. This formulation concerns the image of the old stage and does
 not require it to be nonempty.
@@ -218,7 +220,7 @@ theorem exists_deformation : ∃ H : C(I × neighborhood sq, neighborhood sq),
 
 /-- **The old stage retracts from the outer shell.**
 In a space obtained by attaching a unit disk, the inclusion of the old stage into
-the open outer-shell neighborhood is a homotopy equivalence. Its forward map is the old-stage
+the outer-shell neighborhood is a homotopy equivalence. Its forward map is the old-stage
 inclusion, not an unspecified equivalence of the two spaces.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
