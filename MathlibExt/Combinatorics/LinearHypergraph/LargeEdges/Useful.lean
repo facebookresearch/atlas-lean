@@ -33,7 +33,8 @@ The lower bound `(1 - δ) √n` on edge sizes enters here only through its conse
 * `IsLinear.sum_card_sub_one_le_of_forall_mem`: the edges through a vertex `w` cover disjoint
   sets of other vertices.
 * `IsLinear.card_commonNeighbors_le`: `|N(e) ∩ N(f)| ≤ (|e| - 1)(|f| - 1) + (d(w) - 2)`.
-* `IsLinear.card_commonNeighbors_add_two_le`: Proposition 5.5 of the paper.
+* `IsLinear.card_commonNeighbors_add_two_le`: Proposition 5.5 of the paper, with explicit
+  constants.
 -/
 
 @[expose] public section
@@ -122,7 +123,9 @@ private lemma arith_part_two (k n a b S₁ S₂ : ℤ) (hk : 1000 ≤ k) (hn : k
 
 variable [Fintype V]
 
-/-- **Proposition 5.5 (Kang–Kelly–Kühn–Methuku–Osthus).** Let `H` be a linear hypergraph on `n`
+/-- **Proposition 5.5 (Kang–Kelly–Kühn–Methuku–Osthus), with explicit constants.** The paper assumes
+$|g| \ge (1-\delta)\sqrt{n}$ and allows up to $1/(3\delta)$ small edges through `w`; this version
+fixes the constants. Let `H` be a linear hypergraph on `n`
 vertices, let `k ≥ 1000` with $(k-1)^2 + k + 1 \le n \le k^2 + k + 1$, and suppose that every edge
 `g` satisfies $999 k \le 1000 |g| + 999$. Let `e ≠ f` be edges of size at most `k` and
 `w ∈ e ∩ f`. If $|e| < k$, or $|f| < k$, or at most $400$ edges of size less than `k` contain `w`,
