@@ -2,6 +2,10 @@
 
 Bochner–Sobolev Lions–Magenes continuity, Aubin–Lions–Simon compactness, Faedo–Galerkin existence and $H^2$ regularity for linear parabolic PDEs, weak and strong parabolic maximum principles, Moser's parabolic Harnack inequality, and analytic semigroup generation on $L^2$.
 
+- [Growth bound for a candidate `H⁻¹(U)` functional](hminus1-norm.md)
+- [Scalar time norm of a candidate `L²(0,T;H⁻¹(U))` field](l2-hminus1-norm.md)
+- [Class `L²(0, T; H⁻¹(U))` for representatives](mem-l2-hminus1.md)
+- [Weak time derivative in the `H⁻¹` sense](is-weak-time-deriv-hminus1-on.md)
 - [Lions–Magenes continuity and energy identity for Bochner–Sobolev spaces](bochner-sobolev-lions-magenes-continuity.md)
 - [Has Distributional Time Deriv](has-distributional-time-deriv.md)
 - [Is Continuous Representative](is-continuous-representative.md)
