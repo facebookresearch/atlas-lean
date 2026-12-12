@@ -26,7 +26,7 @@ with the constant $K$ chosen so that $Z(t_f) = W$. In the abnormal case $\lambda
 
 ## Depends on
 
-- [Control reproduction number of the two-sex STI vaccination model](control-reproduction-number-of-the-two-sex-sti-vaccination-model.md)
+- [Vector field of the two-sex STI vaccination model](../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/field-2.md)
 ## Expansion
 
 The extra state $Z$ does not appear in the dynamics or the integrand, so its adjoint is constant: $K$ is the shadow price of one dose. Vaccinating a susceptible of sex $k$ moves them from $S_k$ to $V_k$ (worth $\lambda_{S_k} - \lambda_{V_k}$) and uses a dose (cost $K$); the formula sets the marginal quadratic cost $2A_k u_k$ equal to this net value times $S_k^*$, then clips to the bounds. Existence follows from the Filippov–Cesari theorem, because the integrand is convex in $u$ and the dynamics are affine in $u$. Since $Z$ has a fixed endpoint, the usual forward–backward sweep cannot be run directly; it is wrapped in an outer secant iteration on $K$ that drives $Z_K(t_f) - W$ to zero. In the numerical study, with doses for roughly 20–30% coverage, vaccinating only females was more beneficial than vaccinating both sexes; with doses for at least 40% coverage, vaccinating both sexes, at a slightly higher rate for females, was optimal.
