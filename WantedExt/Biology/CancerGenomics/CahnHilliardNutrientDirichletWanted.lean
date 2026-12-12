@@ -67,9 +67,10 @@ theorem_wanted exists_weakSolution_of_admissibleData {M : Model} (hM : Assumptio
 /-- **Continuous dependence and uniqueness (Theorem 2.4).** Under the source's second
 assumption — constant mobility, Lipschitz interpolation and the polynomial bound on the
 increments of `Ψ'` — two weak solutions whose `L²(0, T; H³)` and `L^∞(0, T; H¹)` phase-field
-norms and `L^∞(0, T; L²)` nutrient norms are bounded by `R` differ by at most a constant
-`C(R)` times the difference of their data, in the norms of the source's estimate; in
-particular the solution is unique in that class.
+norms and `L^∞(0, T; L²)` nutrient norms are bounded by a finite `R` differ by at most a
+constant `C(R)` times the difference of their data, in the norms of the source's estimate; in
+particular the solution is unique in that class at almost every time. The suprema in time are
+essential suprema, so neither side depends on the representatives.
 
 Source: H. Garcke and K. F. Lam, "Analysis of a Cahn–Hilliard system with non-zero Dirichlet
 conditions modeling tumor growth with chemotaxis", *Discrete Contin. Dyn. Syst.* 37(8) (2017),
@@ -81,7 +82,7 @@ theorem_wanted continuousDependence_of_weakSolutions {M : Model} (hM : Assumptio
     (hh : ∃ L : ℝ, 0 ≤ L ∧ ∀ y z, |M.h y - M.h z| ≤ L * |y - z|)
     (hΨ : ∃ k₃ : ℝ, 0 ≤ k₃ ∧
       ∀ y z, |M.Ψ' y - M.Ψ' z| ≤ k₃ * (1 + |y| ^ 4 + |z| ^ 4) * |y - z|)
-    (R : ℝ≥0∞) :
+    (R : ℝ≥0) :
     ∃ C : ℝ, 0 < C ∧
       ∀ muInf₁ sigInf₁ dtSigInf₁ muInf₂ sigInf₂ dtSigInf₂ : ℝ → E 3 → ℝ,
       ∀ φ₀₁ σ₀₁ φ₀₂ σ₀₂ : E 3 → ℝ, ∀ φ₁ mu₁ sig₁ φ₂ mu₂ sig₂ : ℝ → E 3 → ℝ,
@@ -89,15 +90,17 @@ theorem_wanted continuousDependence_of_weakSolutions {M : Model} (hM : Assumptio
         WeakSolution M Ω T muInf₂ sigInf₂ φ₀₂ σ₀₂ φ₂ mu₂ sig₂ →
         IsWeakTimeDerivOn T Ω (fun t x => sigInf₁ t x - sigInf₂ t x)
           (fun t x => dtSigInf₁ t x - dtSigInf₂ t x) →
-        lqSobolevNorm 2 3 2 T Ω φ₁ ≤ R → lqSobolevNorm 2 3 2 T Ω φ₂ ≤ R →
-        (⨆ t ∈ Ioo (0 : ℝ) T, sobolevNorm 1 2 Ω (φ₁ t)) ≤ R →
-        (⨆ t ∈ Ioo (0 : ℝ) T, sobolevNorm 1 2 Ω (φ₂ t)) ≤ R →
-        (⨆ t ∈ Ioo (0 : ℝ) T, eLpNorm (sig₁ t) 2 (volume.restrict Ω)) ≤ R →
-        (⨆ t ∈ Ioo (0 : ℝ) T, eLpNorm (sig₂ t) 2 (volume.restrict Ω)) ≤ R →
-        ((⨆ t ∈ Ioo (0 : ℝ) T,
-            (eLpNorm (fun x => φ₁ t x - φ₂ t x) 2 (volume.restrict Ω) ^ 2 +
+        lqSobolevNorm 2 3 2 T Ω φ₁ ≤ (R : ℝ≥0∞) → lqSobolevNorm 2 3 2 T Ω φ₂ ≤ (R : ℝ≥0∞) →
+        essSup (fun t => sobolevNorm 1 2 Ω (φ₁ t)) (volume.restrict (Ioo (0 : ℝ) T)) ≤ R →
+        essSup (fun t => sobolevNorm 1 2 Ω (φ₂ t)) (volume.restrict (Ioo (0 : ℝ) T)) ≤ R →
+        essSup (fun t => eLpNorm (sig₁ t) 2 (volume.restrict Ω))
+            (volume.restrict (Ioo (0 : ℝ) T)) ≤ R →
+        essSup (fun t => eLpNorm (sig₂ t) 2 (volume.restrict Ω))
+            (volume.restrict (Ioo (0 : ℝ) T)) ≤ R →
+        (essSup (fun t => eLpNorm (fun x => φ₁ t x - φ₂ t x) 2 (volume.restrict Ω) ^ 2 +
               ENNReal.ofReal M.κ *
-                eLpNorm (fun x => sig₁ t x - sig₂ t x) 2 (volume.restrict Ω) ^ 2)) +
+                eLpNorm (fun x => sig₁ t x - sig₂ t x) 2 (volume.restrict Ω) ^ 2)
+            (volume.restrict (Ioo (0 : ℝ) T)) +
           lqSobolevNorm 2 0 2 T Ω (fun t x => mu₁ t x - mu₂ t x) ^ 2 +
           lqSobolevNorm 2 1 2 T Ω (fun t x => sig₁ t x - sig₂ t x) ^ 2 +
           lqSobolevNorm 2 1 2 T Ω (fun t x => φ₁ t x - φ₂ t x) ^ 2 ≤
@@ -108,13 +111,14 @@ theorem_wanted continuousDependence_of_weakSolutions {M : Model} (hM : Assumptio
                 lqSobolevNorm 2 1 2 T Ω (fun t x => muInf₁ t x - muInf₂ t x) ^ 2 +
                 lqSobolevNorm 2 1 2 T Ω (fun t x => sigInf₁ t x - sigInf₂ t x) ^ 2 +
                 ENNReal.ofReal M.κ *
-                  (⨆ t ∈ Ioo (0 : ℝ) T,
-                    eLpNorm (fun x => sigInf₁ t x - sigInf₂ t x) 2 (volume.restrict Ω)) ^ 2 +
+                  essSup (fun t => eLpNorm (fun x => sigInf₁ t x - sigInf₂ t x) 2
+                      (volume.restrict Ω)) (volume.restrict (Ioo (0 : ℝ) T)) ^ 2 +
                 ENNReal.ofReal (M.κ ^ 2) *
                   lqSobolevNorm 2 0 2 T Ω
                     (fun t x => dtSigInf₁ t x - dtSigInf₂ t x) ^ 2)) ∧
         (muInf₁ = muInf₂ → sigInf₁ = sigInf₂ → φ₀₁ = φ₀₂ → σ₀₁ = σ₀₂ →
-          ∀ t ∈ Ioo (0 : ℝ) T, (∀ᵐ x ∂volume.restrict Ω, φ₁ t x = φ₂ t x) ∧
+          ∀ᵐ t ∂(volume.restrict (Ioo (0 : ℝ) T)),
+            (∀ᵐ x ∂volume.restrict Ω, φ₁ t x = φ₂ t x) ∧
             (∀ᵐ x ∂volume.restrict Ω, mu₁ t x = mu₂ t x) ∧
             ∀ᵐ x ∂volume.restrict Ω, sig₁ t x = sig₂ t x)
 

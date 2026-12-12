@@ -47,6 +47,8 @@ is `MathlibExt.Analysis.PDE.NeumannCylinder.IsSmoothBoundedDomain`.
   `H¹₀(Ω)` test functions, the Bochner–Sobolev classes of the unknowns, and the time
   derivatives in `L²(0, T; H⁻¹(Ω))` carrying the initial values.
 * `estimateLhs`, `estimateRhs`: the two sides of the energy estimate (2.3).
+* `dualH10Norm`, `IsWeakTimeDerivH10Dual`: the `H⁻¹(Ω)` norm and the weak time derivative in
+  `L^s(0, T; H⁻¹(Ω))` with initial value, the Dirichlet variant of the Darcy module's.
 * `Model.withKappa`: the same model with another nutrient relaxation, for the `κ`-uniform
   energy bound.
 * `energy`: the Ginzburg–Landau–nutrient energy
@@ -72,7 +74,7 @@ The existence theorem with its energy bound and the continuous dependence are st
 -/
 
 open MeasureTheory Set
-open scoped ENNReal NNReal Topology
+open scoped ContDiff ENNReal NNReal Topology
 
 open MathlibExt.Analysis.SobolevMorreyWanted.Analysis.SobolevMorreyProblem (E partialDeriv)
 open MathlibExt.Analysis.PDE.CylinderSobolev
@@ -140,7 +142,9 @@ structure Assumptions (M : Model) : Prop where
     M.h (-1) = 0 ∧ M.h 1 = 1
   /-- The potential is nonnegative and `C¹` with the stated derivative. -/
   potential : (∀ y, 0 ≤ M.Ψ y) ∧ (∀ y, HasDerivAt M.Ψ (M.Ψ' y) y) ∧ Continuous M.Ψ'
-  /-- The potential is a convex function plus a perturbation with bounded second derivative. -/
+  /-- The potential is a convex function plus a perturbation with bounded second derivative.
+  The source asks only for `‖Ψ₂''‖_{L^∞} < ∞`; requiring `Ψ₂` to be twice differentiable
+  everywhere with a bounded second derivative is slightly stronger. -/
   decomposition : ∃ Ψ₁ Ψ₂ Ψ₂' Ψ₂'' : ℝ → ℝ, (∀ y, M.Ψ y = Ψ₁ y + Ψ₂ y) ∧
     ConvexOn ℝ Set.univ Ψ₁ ∧ (∀ y, HasDerivAt Ψ₂ (Ψ₂' y) y) ∧
     (∀ y, HasDerivAt Ψ₂' (Ψ₂'' y) y) ∧ ∃ c : ℝ, ∀ y, |Ψ₂'' y| ≤ c
@@ -185,6 +189,38 @@ theorem energy_nonneg {M : Model} (hM : Assumptions M) (Ω : Set (E 3)) (φ σ :
   have h3 : 0 ≤ M.κ / 2 * (σ x) ^ 2 := by positivity
   linarith
 
+/-- **Norm in `H⁻¹(Ω)`**, the dual of `H¹₀(Ω)`: the supremum of `‖L ζ‖` over the `H¹(Ω)`
+witness families `(ζ, D)` with `ζ ∈ H¹₀(Ω)` and `‖D‖_{H¹(Ω)} ≤ 1`.
+
+Source: H. Garcke and K. F. Lam, *Discrete Contin. Dyn. Syst.* 37(8) (2017), 4277–4308,
+Section 2, Definition 2.1 (the time derivatives lie in `L²(0, T; H⁻¹(Ω))`). -/
+noncomputable def dualH10Norm (Ω : Set (E 3)) (L : (E 3 → ℝ) → ℝ) : ℝ≥0∞ :=
+  ⨆ (ζ : E 3 → ℝ) (D : (Fin 3 → ℕ) → E 3 → ℝ) (_ : IsSobolevWitness 1 2 Ω ζ D)
+    (_ : MemH10On Ω ζ) (_ : witnessSobolevNorm 1 2 Ω D ≤ 1), ‖L ζ‖ₑ
+
+/-- **Weak time derivative in `L^s(0, T; H⁻¹(Ω))` with initial value.** The Dirichlet variant
+of `CahnHilliardDarcyChemotaxis.IsWeakTimeDerivDual`: the pairing is tested against `H¹₀(Ω)`
+functions only, and the dual norm is the one of `H⁻¹(Ω)`, which is what Definition 2.1 asks
+for. Since `H¹₀(Ω)` is dense in `L²(Ω)`, the identity still pins the initial value `u₀`.
+
+Source: H. Garcke and K. F. Lam, *Discrete Contin. Dyn. Syst.* 37(8) (2017), 4277–4308,
+Section 2, Definition 2.1 (`∂_t φ, ∂_t σ ∈ L²(0, T; H⁻¹(Ω))` with the initial data);
+L. C. Evans, *Partial Differential Equations*, 2nd ed. (2010), §5.9.2. -/
+def IsWeakTimeDerivH10Dual (s : ℝ≥0∞) (Ω : Set (E 3)) (T : ℝ) (u : ℝ → E 3 → ℝ)
+    (u₀ : E 3 → ℝ) (ut : ℝ → (E 3 → ℝ) → ℝ) : Prop :=
+  MemLp u₀ 2 (volume.restrict Ω) ∧
+    AEStronglyMeasurable (Function.uncurry u) (volume.restrict (Ioo 0 T ×ˢ Ω)) ∧
+    (∀ᵐ t ∂(volume.restrict (Ioo 0 T)), MemLp (u t) 2 (volume.restrict Ω)) ∧
+    eLpNorm (fun t => eLpNorm (u t) 2 (volume.restrict Ω)) 1 (volume.restrict (Ioo 0 T)) < ⊤ ∧
+    (∀ (ζ : E 3 → ℝ) (D : (Fin 3 → ℕ) → E 3 → ℝ), IsSobolevWitness 1 2 Ω ζ D → MemH10On Ω ζ →
+      AEStronglyMeasurable (fun t => ut t ζ) (volume.restrict (Ioo 0 T))) ∧
+    eLpNorm (fun t => (dualH10Norm Ω (ut t)).toReal) s (volume.restrict (Ioo 0 T)) < ⊤ ∧
+    ∀ (ζ : E 3 → ℝ) (D : (Fin 3 → ℕ) → E 3 → ℝ), IsSobolevWitness 1 2 Ω ζ D → MemH10On Ω ζ →
+      ∀ θ : ℝ → ℝ, ContDiff ℝ ∞ θ → HasCompactSupport θ → tsupport θ ⊆ Iio T →
+        -(∫ t in Ioo 0 T, deriv θ t * ∫ x in Ω, u t x * ζ x) -
+            θ 0 * (∫ x in Ω, u₀ x * ζ x) =
+          ∫ t in Ioo 0 T, θ t * ut t ζ
+
 /-- **The same model with another nutrient relaxation.** The source's energy estimate has a
 constant independent of `κ`, which is stated by varying this field alone.
 
@@ -194,7 +230,8 @@ def Model.withKappa (M : Model) (κ : ℝ) : Model := { M with κ := κ }
 
 /-- **A weak solution with Dirichlet data** (Definition 2.1). On the cylinder `Ω × (0, T)`:
 `φ + 1` lies in `L^∞(0, T; H¹₀(Ω))` and `φ` has a time derivative in `L²(0, T; H⁻¹(Ω))` with
-initial value `φ₀`; `μ - μ_∞` lies in `L²(0, T; H¹₀(Ω))`; `σ - σ_∞` lies in
+initial value `φ₀` (`IsWeakTimeDerivH10Dual`, the Dirichlet variant of the Darcy module's
+dual time derivative); `μ - μ_∞` lies in `L²(0, T; H¹₀(Ω))`; `σ - σ_∞` lies in
 `L²(0, T; H¹₀(Ω))`, `σ` in `L^∞(0, T; L²(Ω))`, and `σ` has a time derivative in
 `L²(0, T; H⁻¹(Ω))` with initial value `σ₀`; and the three equations (2.2a)–(2.2c) hold
 against every `H¹₀(Ω)` test function at almost every time. The initial values are carried by
@@ -223,19 +260,20 @@ structure WeakSolution (M : Model) (Ω : Set (E 3)) (T : ℝ) (muInf sigInf : �
   /-- `φ + 1` vanishes on the boundary at almost every time. -/
   φ_dirichlet : ∀ᵐ t ∂(volume.restrict (Ioo 0 T)), MemH10On Ω fun x => φ t x + 1
   /-- `∂_t φ ∈ L²(0, T; H⁻¹(Ω))` with initial value `φ₀`. -/
-  φ_time : IsWeakTimeDerivDual 2 2 Ω T φ φ₀ φt
+  φ_time : IsWeakTimeDerivH10Dual 2 Ω T φ φ₀ φt
   /-- `μ ∈ L²(0, T; H¹(Ω))`. -/
   mu_l2_h1 : IsBochnerSobolev 1 2 2 Ω T mu Dmu
   /-- `μ - μ_∞` vanishes on the boundary at almost every time. -/
   mu_dirichlet : ∀ᵐ t ∂(volume.restrict (Ioo 0 T)), MemH10On Ω fun x => mu t x - muInf t x
   /-- `σ ∈ L²(0, T; H¹(Ω))`. -/
   sig_l2_h1 : IsBochnerSobolev 1 2 2 Ω T sig Dsig
-  /-- `σ ∈ L^∞(0, T; L²(Ω))`. -/
+  /-- `σ ∈ L^∞(0, T; L²(Ω))`; implied by the other classes together with the equations, and
+  kept because the estimate (2.3) and Theorem 2.4 use it. -/
   sig_linfty_l2 : IsBochnerSobolev 0 2 ⊤ Ω T sig Dsig
   /-- `σ - σ_∞` vanishes on the boundary at almost every time. -/
   sig_dirichlet : ∀ᵐ t ∂(volume.restrict (Ioo 0 T)), MemH10On Ω fun x => sig t x - sigInf t x
   /-- `∂_t σ ∈ L²(0, T; H⁻¹(Ω))` with initial value `σ₀`. -/
-  sig_time : IsWeakTimeDerivDual 2 2 Ω T sig σ₀ sigt
+  sig_time : IsWeakTimeDerivH10Dual 2 Ω T sig σ₀ sigt
   /-- Equation (2.2a): `⟨∂_t φ, ζ⟩ = -∫ ∇μ · ∇ζ + ∫ (λ_p σ - λ_a) h(φ) ζ`. -/
   eq_φ : ∀ᵐ t ∂(volume.restrict (Ioo 0 T)), ∀ (ζ : E 3 → ℝ) (Dζ : (Fin 3 → ℕ) → E 3 → ℝ),
     IsSobolevWitness 1 2 Ω ζ Dζ → MemH10On Ω ζ →
@@ -254,24 +292,26 @@ structure WeakSolution (M : Model) (Ω : Set (E 3)) (T : ℝ) (muInf sigInf : �
           M.η * Dφ (Pi.single i 1) t x) * Dζ (Pi.single i 1) x) -
         M.lamC * sig t x * M.h (φ t x) * ζ x)
 
-/-- **The left-hand side of the energy estimate (2.3)**: the supremum in time of the `L¹` norm
-of the potential, the squared `H¹` norm of the phase field and the weighted squared `L²` norm
-of the nutrient, plus the squared `L²(0, T; H¹)` norms of the chemical potential and the
-nutrient.
+/-- **The left-hand side of the energy estimate (2.3)**: the essential supremum in time of
+the `L¹` norm of the potential, the squared `H¹` norm of the phase field and the weighted
+squared `L²` norm of the nutrient, plus the squared `L²(0, T; H¹)` norms of the chemical
+potential and the nutrient.
 
 Source: H. Garcke and K. F. Lam, *Discrete Contin. Dyn. Syst.* 37(8) (2017), 4277–4308,
 Section 2, the estimate (2.3) (numbering of arXiv:1604.00287v2). -/
 noncomputable def estimateLhs (M : Model) (Ω : Set (E 3)) (T : ℝ) (φ sig : ℝ → E 3 → ℝ)
     (Dφ Dmu Dsig : (Fin 3 → ℕ) → ℝ → E 3 → ℝ) : ℝ≥0∞ :=
-  (⨆ t ∈ Ioo (0 : ℝ) T, (eLpNorm (fun x => M.Ψ (φ t x)) 1 (volume.restrict Ω) +
+  essSup (fun t => eLpNorm (fun x => M.Ψ (φ t x)) 1 (volume.restrict Ω) +
       witnessSobolevNorm 1 2 Ω (fun α => Dφ α t) ^ 2 +
-      ENNReal.ofReal M.κ * eLpNorm (sig t) 2 (volume.restrict Ω) ^ 2)) +
+      ENNReal.ofReal M.κ * eLpNorm (sig t) 2 (volume.restrict Ω) ^ 2)
+      (volume.restrict (Ioo (0 : ℝ) T)) +
     bochnerSobolevNorm 1 2 2 Ω T Dmu ^ 2 + bochnerSobolevNorm 1 2 2 Ω T Dsig ^ 2
 
 /-- **The right-hand side of the energy estimate (2.3)**: `1`, the weighted squared `L²` norm
 of the initial nutrient excess, the squared `L²(0, T; L²)` norm of the time derivative of the
 boundary nutrient weighted by `κ²`, and the squared `L^∞(0, T; L²)` norm of the boundary
-nutrient weighted by `κ`.
+nutrient weighted by `κ`; the suprema in time are essential suprema, so the two sides do not
+depend on the representatives.
 
 Source: H. Garcke and K. F. Lam, *Discrete Contin. Dyn. Syst.* 37(8) (2017), 4277–4308,
 Section 2, the estimate (2.3) (numbering of arXiv:1604.00287v2). -/
@@ -282,7 +322,8 @@ noncomputable def estimateRhs (M : Model) (Ω : Set (E 3)) (T : ℝ) (sigInf : �
       eLpNorm (fun t => eLpNorm (dtSigInf t) 2 (volume.restrict Ω)) 2
         (volume.restrict (Ioo (0 : ℝ) T)) ^ 2 +
     ENNReal.ofReal M.κ *
-      (⨆ t ∈ Ioo (0 : ℝ) T, eLpNorm (sigInf t) 2 (volume.restrict Ω)) ^ 2
+      essSup (fun t => eLpNorm (sigInf t) 2 (volume.restrict Ω))
+        (volume.restrict (Ioo (0 : ℝ) T)) ^ 2
 
 /-- **Admissible data** for the problem: the shifted initial phase field is in `H¹₀(Ω)` —
 because the Dirichlet datum of `φ` is the constant `-1`, so `φ₀ + 1` has vanishing trace — the
