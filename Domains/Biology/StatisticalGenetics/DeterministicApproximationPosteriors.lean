@@ -388,16 +388,18 @@ private theorem full_strata_of_first_screen {p : ℕ} (η : Fin p → ℝ)
       have hb₀ : best = ∅ := mem_singleton.mp (hp ▸ hb)
       rw [priorityPool]
       dsimp only
-      rw [dif_pos hne]
-      change ∅ ∪ bestᶜ.filter (fun i => cut ≤ conditionalScreen L best i) = univ
-      rw [hb₀]
-      ext i
-      simp [hcut i]
+      split
+      · change ∅ ∪ bestᶜ.filter (fun i => cut ≤ conditionalScreen L best i) = univ
+        rw [hb₀]
+        ext i
+        simp [hcut i]
+      · next h => exact (h hne).elim
     | succ n ih =>
       rw [priorityPool]
       dsimp only
-      rw [ih]
-      split <;> simp
+      split
+      · exact top_unique (ih.ge.trans subset_union_left)
+      · exact ih
   cases s with
   | zero => exact exploredStratum_of_le_one η L cut (by decide)
   | succ n => simp [exploredStratum, candidates, hpool]
@@ -463,11 +465,11 @@ theorem adaptive_full_of_small_thresholds {p : ℕ} (η : Fin p → ℝ) (L : Fi
     (hscreen i (mem_univ _)))
   have hc : (fun s => ∑ g ∈ exploredStratum η L screen s, modelWeight η L g) = c := by
     funext s
-    rw [hall]
+    simp only [hall, c, stratumEvidence]
   have ht := stop_at_last ((∑ i, Real.exp (η i)) / p) c k
     (fun t h => (hkv.trans (min_le_right _ _)).trans (hgain t h))
   simp only [adaptiveSearch, hc, ht, Nat.sub_self, range_zero, sum_empty, and_true]
   ext g
-  simp [hall, mem_powersetCard_univ, show g.card ≤ p by simpa using g.card_le_univ]
+  simp [hall, show g.card ≤ p by simpa using g.card_le_univ]
 
 end StatisticalGenetics.DAP
