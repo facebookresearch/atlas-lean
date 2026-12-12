@@ -56,7 +56,7 @@ example : isolated.edgeRepresentation = {{((fun _ => 1), Diagram.Tag.root)}} := 
   have hp (d : DecidableEq (Fin 1)) (s : Fin 1 → Fin 1 → Bool) (v : Fin 1) :
       (fun i => @Matrix.shortWalkCount _ _ d (isolated.oriented s) v (isolated.leaf i)) =
         fun _ => 1 := by
-    letI : DecidableEq (Fin 1) := d
+    let _ : DecidableEq (Fin 1) := d
     funext i
     simp only [Matrix.shortWalkCount, Fintype.card_fin, Finset.sum_range_one, pow_zero]
     rw [show isolated.leaf i = i from rfl, Subsingleton.elim v i]
@@ -143,7 +143,9 @@ example (b : Bool) :
   classical
   let v : Fin 4 := if b then 1 else 0
   unfold Diagram.direction
-  apply Diagram.mem_vectors.mpr
+  apply (Diagram.mem_vectors (N := twoSided) (tag := Diagram.Tag.tree)
+    (p := fun s z => s (if b then 0 else 1) v = true ∧ z = v)
+    (x := ((fun i : Fin 2 => if (i = 1) ↔ b = true then 1 else 0), Diagram.Tag.tree))).mpr
   refine ⟨mark b, v, twoSided_rooting b, ⟨?_, rfl⟩, ?_⟩
   · cases b <;> decide
   · refine Prod.ext ?_ rfl
