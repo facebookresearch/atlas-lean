@@ -21,4 +21,4 @@ Distinguish the fixed program from an input-specific algorithm. Preserve the pos
 ## Sources
 
 - OpenAI Math, [`strongly_polynomial_optimization`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/LinearProgramming.lean#L169-L171) (statement and local definitions).
-- Related question: [General strongly polynomial linear programming question](strongly-polynomial-linear-programming.md).
+- Related question: [General strongly polynomial linear programming question](general-strongly-polynomial-lp-question.md).
