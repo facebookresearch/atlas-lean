@@ -460,7 +460,9 @@ The formula includes the empty matrix.
 
 Source: T. Leinster, *The Probability That an Operator Is Nilpotent*,
 [arXiv:1912.12562v2, §1, p. 1](https://arxiv.org/pdf/1912.12562v2#page=1), states the count
-and attributes the first published proof to Fine and Herstein (1958); their paper was not read. -/
+for nilpotent operators on an n-dimensional space and attributes the first published proof to
+Fine and Herstein (1958); their paper was not read. The matrix form is derived here through
+`Matrix.toLinAlgEquiv'`. -/
 public theorem natCard_isNilpotent (K : Type*) [Field K] [Finite K] (n : ℕ) :
     Nat.card {A : Matrix (Fin n) (Fin n) K // IsNilpotent A} = Nat.card K ^ (n * (n - 1)) := by
   let e := Matrix.toLinAlgEquiv' (R := K) (n := Fin n)
