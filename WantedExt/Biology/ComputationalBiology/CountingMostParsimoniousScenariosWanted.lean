@@ -292,7 +292,10 @@ abbrev SCJBinaryTreeInstance := List Bool × List Adjacency × List ℕ × List 
 def SCJBinaryTreeInstance.toBinaryTreeInstance (i : SCJBinaryTreeInstance) : BinaryTreeInstance :=
   (List.replicate i.2.1.length false, i.2.2.1, i.2.2.2)
 
-/-- Well-formedness for binary-tree SCJ data. -/
+/-- A well-formed binary-tree SCJ instance has a positive marker-extremity count and at least
+one potential adjacency; the potential adjacencies `(a, b)` are distinct and satisfy
+`a < b <` the extremity count. The parent list and leaf strings form a well-formed binary-tree
+instance whose width is the number of potential adjacencies, and every leaf genome is valid. -/
 noncomputable def SCJBinaryTreeInstance.WellFormed (i : SCJBinaryTreeInstance) : Prop :=
   0 < i.1.length ∧ 0 < i.2.1.length ∧ i.2.1.Nodup ∧
     (∀ e ∈ i.2.1, e.1 < e.2 ∧ e.2 < i.1.length) ∧
@@ -361,24 +364,25 @@ def ratioDenominator (f : ℕ → WeightCode) (n : ℕ) : ℚ :=
   weightValue (f (n - 1)) * weightValue (f n) ^ 3 *
     weightValue (f (n + 3)) ^ 3 * weightValue (f (n + 4))
 
-/-- There is an `N` such that, for all `n ≥ max(N, 2)`, the clause-gadget ratio is greater
-than one. -/
+/-- There is an `N` such that, for all `n ≥ max(N, 2)`, the denominator is less than the
+numerator; the ratio exceeds one when the weights are positive. -/
 def RatioEventuallyGreater (f : ℕ → WeightCode) : Prop :=
   ∃ N, ∀ n, N ≤ n → 2 ≤ n → ratioDenominator f n < ratioNumerator f n
 
-/-- There is an `N` such that, for all `n ≥ max(N, 2)`, the clause-gadget ratio is less
-than one. -/
+/-- There is an `N` such that, for all `n ≥ max(N, 2)`, the numerator is less than the
+denominator; the ratio is below one when the weights are positive. -/
 def RatioEventuallyLess (f : ℕ → WeightCode) : Prop :=
   ∃ N, ∀ n, N ≤ n → 2 ≤ n → ratioNumerator f n < ratioDenominator f n
 
-/-- There is an `N` such that, for all `n ≥ max(N, 2)`, the clause-gadget ratio is different
-from one. -/
+/-- There is an `N` such that, for all `n ≥ max(N, 2)`, the numerator and denominator differ;
+the ratio differs from one when the weights are positive. -/
 def RatioEventuallyNeOne (f : ℕ → WeightCode) : Prop :=
   ∃ N, ∀ n, N ≤ n → 2 ≤ n → ratioNumerator f n ≠ ratioDenominator f n
 
-/-- There are an `N` and a fixed positive rational multiplicative gap `ε` such that, for all
-`n ≥ max(N, 2)`, either the numerator is below `(1 - ε)` times the denominator, with `ε < 1`,
-or `(1 + ε)` times the denominator is below the numerator. -/
+/-- Either there are a rational `0 < ε < 1` and an `N` such that, for all `n ≥ max(N, 2)`,
+the numerator is less than `(1 - ε)` times the denominator, or there are a rational `ε > 0` and an
+`N` such that, for all `n ≥ max(N, 2)`, the numerator is greater than `(1 + ε)` times the
+denominator. -/
 def RatioEventuallySeparated (f : ℕ → WeightCode) : Prop :=
   (∃ ε : ℚ, 0 < ε ∧ ε < 1 ∧ ∃ N, ∀ n, N ≤ n → 2 ≤ n →
     ratioNumerator f n < (1 - ε) * ratioDenominator f n) ∨
