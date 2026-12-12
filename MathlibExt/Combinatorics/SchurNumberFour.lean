@@ -12,7 +12,7 @@ Portions of this file are adapted from:
 `SqueezeBench/Problems/Schur/README.md` (leansolving/SqueezeBench), at commit
 e2e19eef093a77882da57f348def029533ec2d5e: the statement of `schurNumber_four` (from the README's
 "Known values" table), with its docstring from `WantedExt/Combinatorics/SchurNumbersWanted.lean`.
-Copyright the SqueezeBench contributors.
+The source file and the applicable license files name no copyright holder.
 Authors: P. Manrique, H. Xia, S. Szeider.
 Licensed under the Apache License, Version 2.0 (the "License"); you may not use these portions
 except in compliance with the License. You may obtain a copy of the License at

@@ -8,7 +8,8 @@ LICENSE file in the root directory of this source tree.
 
 /-
 Generalised Saxl Common Neighbour Conjecture.
-Source record `OWR-14299292-003` (UnsolvedMath id 30006342).
+Problem record from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record `OWR-14299292-003`,
+UnsolvedMath id 30006342), CC BY 4.0.
 Freedman, Huang, Lee and Rekvényi, arXiv:2410.22613v4 (28 January 2026),
 Definition 1.1 and Conjecture 1.2, pages 1-2, where it is stated as open. Resolved false:
 Rizzoli and Thomas, arXiv:2609.01367 (Kourovka Notebook, 21st issue, Problem 21.29).

@@ -97,21 +97,16 @@ theorem tendsto_final_size (h : IsSolution β γ N S I R) (hβ : 0 ≤ β) (hγ 
     have := h.total_eq ht
     have := hnn t ht
     linarith
-  have hmax : ∀ t : ℝ, max t 0 ∈ Ici (0 : ℝ) := fun t => le_max_right t 0
-  have hev : ∀ F : ℝ → ℝ, (fun t => F (max t 0)) =ᶠ[atTop] F :=
-    fun F => eventually_atTop.2 ⟨0, fun t ht => by simp only [max_eq_left ht]⟩
   -- `S` converges.
-  have hSlim : Tendsto S atTop (𝓝 (⨅ t, S (max t 0))) :=
-    (tendsto_atTop_ciInf (f := fun t => S (max t 0))
-      (fun a b hab => hanti (hmax a) (hmax b) (max_le_max hab le_rfl))
-      ⟨0, by rintro _ ⟨t, rfl⟩; exact (hnn _ (hmax t)).1⟩).congr' (hev S)
+  have hSlim : Tendsto S atTop (𝓝 (⨅ t : Ici (0 : ℝ), S t)) :=
+    tendsto_comp_val_Ici_atTop.1 (tendsto_atTop_ciInf (antitoneOn_iff_antitone.1 hanti)
+      ⟨0, by rintro _ ⟨t, rfl⟩; exact (hnn t t.2).1⟩)
   -- `R` converges.
-  have hRlim : Tendsto R atTop (𝓝 (⨆ t, R (max t 0))) :=
-    (tendsto_atTop_ciSup (f := fun t => R (max t 0))
-      (fun a b hab => hmono (hmax a) (hmax b) (max_le_max hab le_rfl))
-      ⟨P, by rintro _ ⟨t, rfl⟩; exact hRle _ (hmax t)⟩).congr' (hev R)
-  set Sinf := ⨅ t, S (max t 0)
-  set Rinf := ⨆ t, R (max t 0)
+  have hRlim : Tendsto R atTop (𝓝 (⨆ t : Ici (0 : ℝ), R t)) :=
+    tendsto_comp_val_Ici_atTop.1 (tendsto_atTop_ciSup (monotoneOn_iff_monotone.1 hmono)
+      ⟨P, by rintro _ ⟨t, rfl⟩; exact hRle t t.2⟩)
+  set Sinf := ⨅ t : Ici (0 : ℝ), S t
+  set Rinf := ⨆ t : Ici (0 : ℝ), R t
   have hIL : Tendsto I atTop (𝓝 (P - Sinf - Rinf)) :=
     ((tendsto_const_nhds.sub hSlim).sub hRlim).congr' (eventually_atTop.2 ⟨0, fun t ht => by
       have := h.total_eq ht

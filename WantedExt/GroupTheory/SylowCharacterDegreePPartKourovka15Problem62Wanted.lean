@@ -29,7 +29,8 @@ namespace MathlibExt.GroupTheory.SylowCharacterDegreePPartKourovka15Problem62Wan
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 15.62 (A.
-Moretó). UnsolvedMath record UM-00701150 (`KOU-15.62`), dataset ulamai/UnsolvedMath v1.8.0.
+Moretó). UnsolvedMath record UM-00701150 (`KOU-15.62`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 Irreducible character degrees are the dimensions of the irreducible finite-dimensional complex
 representations (`Representation ℂ G V` with Mathlib's `ρ.IsIrreducible`: `V ≠ 0` and no invariant

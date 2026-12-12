@@ -27,7 +27,7 @@ namespace MathlibExt.GroupTheory.FrobeniusSolutionsSubgroupOpenGardenProblem732W
 /-!
 Source: Open Problem Garden, Subgroup formed by elements of order dividing n (node 732; F. G.
 Frobenius), http://www.openproblemgarden.org/op/subgroup_formed_by_elements_of_order_dividing_n.
-UnsolvedMath record UM-00003330 (`OPG-732`), dataset ulamai/UnsolvedMath v1.8.0.
+UnsolvedMath record UM-00003330 (`OPG-732`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `G` is a finite group (`Finite G`, order `Nat.card G`); the solution set is `{x | x ^ n = 1}` and
 "form a subgroup" means that this set is the carrier of a subgroup of `G`. Such a subgroup is

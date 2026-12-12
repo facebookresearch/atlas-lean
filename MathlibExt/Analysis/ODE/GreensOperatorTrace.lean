@@ -40,28 +40,34 @@ and `greens_operator_eigendecomposition` (Theorem, May 13, 2021 section).
 The canonical port and its proved sine Hilbert basis are imported unchanged.
 -/
 
+/-- For `m : ℕ` and `a : ℝ`, if the real series with terms `1 / n ^ m` over `ℕ` converges to
+`a`, then the real series with terms `1 / (n ^ m * π ^ m)` over `ℕ` converges to `a / π ^ m`. -/
+private theorem hasSum_one_div_pow_mul_pi_pow (m : ℕ) {a : ℝ}
+    (h : HasSum (fun n : ℕ => (1 : ℝ) / (n : ℝ) ^ m) a) :
+    HasSum (fun n : ℕ => (1 : ℝ) / ((n : ℝ) ^ m * Real.pi ^ m)) (a / Real.pi ^ m) := by
+  simpa only [div_div] using h.div_const (Real.pi ^ m)
+
 /-- The rescaled Basel series over `ℕ`: `∑' n, 1 / (n²π²) = 1 / 6`. -/
 private theorem hasSum_greensEigenvalues_nat :
     HasSum (fun n : ℕ => (1 : ℝ) / ((n : ℝ) ^ 2 * Real.pi ^ 2)) (1 / 6) := by
-  have hpi2 : (Real.pi : ℝ) ^ 2 ≠ 0 := pow_ne_zero 2 Real.pi_ne_zero
-  have h := hasSum_zeta_two.div_const (Real.pi ^ 2)
-  have hfun : (fun n : ℕ => (1 : ℝ) / (n : ℝ) ^ 2 / Real.pi ^ 2) =
-      (fun n : ℕ => (1 : ℝ) / ((n : ℝ) ^ 2 * Real.pi ^ 2)) := by
-    funext n
-    rw [div_div]
-  rw [hfun] at h
-  have hpi : Real.pi ^ 2 / 6 / Real.pi ^ 2 = 1 / 6 := by field_simp
-  rwa [hpi] at h
+  convert hasSum_one_div_pow_mul_pi_pow 2 hasSum_zeta_two using 1
+  field_simp
+
+/-- For `m : ℕ` with `m ≠ 0` and `a : ℝ`, if the real series with terms `1 / (n ^ m * π ^ m)`
+over `ℕ` converges to `a`, then the same series indexed by `ℕ+` converges to `a`, since its term
+at zero vanishes. -/
+private theorem hasSum_pnat_one_div_pow_mul_pi_pow {m : ℕ} (hm : m ≠ 0) {a : ℝ}
+    (h : HasSum (fun n : ℕ => (1 : ℝ) / ((n : ℝ) ^ m * Real.pi ^ m)) a) :
+    HasSum (fun k : ℕ+ => (1 : ℝ) / ((k : ℝ) ^ m * Real.pi ^ m)) a :=
+  (hasSum_pnat_iff (f := fun n : ℕ => (1 : ℝ) / ((n : ℝ) ^ m * Real.pi ^ m)) (a := a)).mpr
+    (by simpa [hm] using h)
 
 /-- **The Green's eigenvalues are summable.** The Green's eigenvalues
 $\lambda_k = 1/(k^2\pi^2)$, indexed by the positive integers $k$, form a summable family of real
 numbers. -/
 theorem summable_greensEigenvalues : Summable greensEigenvalue := by
   change Summable (fun k : ℕ+ => (1 : ℝ) / ((k : ℝ) ^ 2 * Real.pi ^ 2))
-  have h := (hasSum_pnat_iff
-    (f := fun n : ℕ => (1 : ℝ) / ((n : ℝ) ^ 2 * Real.pi ^ 2)) (a := 1 / 6)).mpr
-    (by simpa using hasSum_greensEigenvalues_nat)
-  exact h.summable
+  exact (hasSum_pnat_one_div_pow_mul_pi_pow two_ne_zero hasSum_greensEigenvalues_nat).summable
 
 /-- **The Green's eigenvalues tend to zero.** The Green's eigenvalues
 $\lambda_k = 1/(k^2\pi^2)$ tend to $0$ along the cofinite filter on the positive integers, that
@@ -73,30 +79,19 @@ theorem tendsto_cofinite_greensEigenvalues :
 /-- **Sum of the Green's eigenvalues.** For the Green's eigenvalues $\lambda_k = 1/(k^2\pi^2)$,
 indexed by the positive integers $k$, we have $\sum_{k \ge 1} \lambda_k = 1/6$. -/
 theorem tsum_greensEigenvalues : (∑' k : ℕ+, greensEigenvalue k) = 1 / 6 := by
-  have h := (hasSum_pnat_iff
-    (f := fun n : ℕ => (1 : ℝ) / ((n : ℝ) ^ 2 * Real.pi ^ 2)) (a := 1 / 6)).mpr
-    (by simpa using hasSum_greensEigenvalues_nat)
+  have h := hasSum_pnat_one_div_pow_mul_pi_pow two_ne_zero hasSum_greensEigenvalues_nat
   simpa only [greensEigenvalue] using h.tsum_eq
 
 /-- The rescaled `ζ(4)` series over `ℕ`: `∑' n, 1 / (n⁴π⁴) = 1 / 90`. -/
 private theorem hasSum_greensEigenvalues_sq_nat :
     HasSum (fun n : ℕ => (1 : ℝ) / ((n : ℝ) ^ 4 * Real.pi ^ 4)) (1 / 90) := by
-  have hpi4 : (Real.pi : ℝ) ^ 4 ≠ 0 := pow_ne_zero 4 Real.pi_ne_zero
-  have h := hasSum_zeta_four.div_const (Real.pi ^ 4)
-  have hfun : (fun n : ℕ => (1 : ℝ) / (n : ℝ) ^ 4 / Real.pi ^ 4) =
-      (fun n : ℕ => (1 : ℝ) / ((n : ℝ) ^ 4 * Real.pi ^ 4)) := by
-    funext n
-    rw [div_div]
-  rw [hfun] at h
-  have hpi : Real.pi ^ 4 / 90 / Real.pi ^ 4 = 1 / 90 := by field_simp
-  rwa [hpi] at h
+  convert hasSum_one_div_pow_mul_pi_pow 4 hasSum_zeta_four using 1
+  field_simp
 
 /-- The squared canonical Green eigenvalues form a convergent series. -/
 private theorem hasSum_greensEigenvalues_sq :
     HasSum (fun k : ℕ+ => (greensEigenvalue k) ^ 2) (1 / 90) := by
-  have h := (hasSum_pnat_iff
-    (f := fun n : ℕ => (1 : ℝ) / ((n : ℝ) ^ 4 * Real.pi ^ 4)) (a := 1 / 90)).mpr
-    (by simpa using hasSum_greensEigenvalues_sq_nat)
+  have h := hasSum_pnat_one_div_pow_mul_pi_pow four_ne_zero hasSum_greensEigenvalues_sq_nat
   have hsq : (fun k : ℕ+ => (1 : ℝ) / (((k : ℕ) : ℝ) ^ 4 * Real.pi ^ 4)) =
       (fun k : ℕ+ => ((1 : ℝ) / ((k : ℝ) ^ 2 * Real.pi ^ 2)) ^ 2) := by
     funext k

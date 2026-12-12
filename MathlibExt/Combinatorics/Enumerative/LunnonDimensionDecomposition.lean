@@ -162,65 +162,37 @@ private lemma walk_support_length_aux (d : ℕ) (S : Finset (latticeCell d))
   | nil => simp [SimpleGraph.Walk.support_nil]
   | cons hadj tail ih => simp [SimpleGraph.Walk.support_cons, ih, SimpleGraph.Walk.length_cons]
 
+/-- If `x` and `y` are cells of `S` and `S` is a polycube, then `⟨x, hx⟩` and `⟨y, hy⟩`
+are connected in the face-adjacency graph `polyGraph_aux d S`. -/
+private lemma polyGraph_reachable_aux (d : ℕ) (S : Finset (latticeCell d))
+    (hP : isPolycubeCells d S) {x y : latticeCell d} (hx : x ∈ S) (hy : y ∈ S) :
+    (polyGraph_aux d S).Reachable ⟨x, hx⟩ ⟨y, hy⟩ := by
+  rw [SimpleGraph.reachable_iff_reflTransGen]
+  classical
+  let toVertex : latticeCell d → ↥S := fun z => if hz : z ∈ S then ⟨z, hz⟩ else ⟨x, hx⟩
+  have hedge : (fun a b : latticeCell d => faceAdjacent d a b ∧ a ∈ S ∧ b ∈ S) ≤
+      Function.onFun (fun a b : ↥S => (polyGraph_aux d S).Adj a b) toVertex := by
+    intro a b ⟨hadj, ha, hb⟩
+    simp only [Function.onFun, toVertex, dite_eq_left ha, dite_eq_left hb]
+    exact hadj
+  simpa [Function.onFun, toVertex, hx, hy] using
+    Relation.ReflTransGen.lift toVertex hedge x y (hP.2 x hx y hy)
+
 private lemma polyGraph_connected_aux (d : ℕ) (S : Finset (latticeCell d))
     (hP : isPolycubeCells d S) : (polyGraph_aux d S).Connected := by
   rw [SimpleGraph.connected_iff_exists_forall_reachable]
   obtain ⟨x0, hx0⟩ := hP.1
   refine ⟨⟨x0, hx0⟩, fun v => ?_⟩
-  rw [SimpleGraph.reachable_iff_reflTransGen]
   obtain ⟨y, hy⟩ := v
-  have hRT := hP.2 x0 hx0 y hy
-  have lift : ∀ (z : latticeCell d)
-      (h : Relation.ReflTransGen
-        (fun a b : latticeCell d => faceAdjacent d a b ∧ a ∈ S ∧ b ∈ S) x0 z)
-      (hz : z ∈ S),
-        Relation.ReflTransGen (fun a b : ↥S => (polyGraph_aux d S).Adj a b)
-          ⟨x0, hx0⟩ ⟨z, hz⟩ :=
-    fun z h => Relation.ReflTransGen.rec
-      (motive := fun z _ => ∀ hz : z ∈ S,
-        Relation.ReflTransGen (fun a b : ↥S => (polyGraph_aux d S).Adj a b)
-          ⟨x0, hx0⟩ ⟨z, hz⟩)
-      (fun hz => by
-        have he : (⟨x0, hx0⟩ : ↥S) = ⟨x0, hz⟩ := Subtype.ext rfl
-        rw [he])
-      (fun (hprev : Relation.ReflTransGen _ x0 _) (hstep : faceAdjacent d _ _ ∧ _ ∈ S ∧ _ ∈ S)
-        (ih : ∀ hz, _) (hz : _ ∈ S) => by
-        obtain ⟨hadj, hbS, _hcS⟩ := hstep
-        have ih' := ih hbS
-        have hsingle : (polyGraph_aux d S).Adj ⟨_, hbS⟩ (⟨_, hz⟩ : ↥S) := hadj
-        exact ih'.tail hsingle)
-      h
-  exact lift y hRT hy
+  exact polyGraph_reachable_aux d S hP hx0 hy
 
 private lemma coord_lt_card_aux (d : ℕ) (S : Finset (latticeCell d))
     (hP : isPolycubeCells d S) (hC : isCanonicalCells d S)
     (x : latticeCell d) (hx : x ∈ S) (k : Fin d) :
     x k < (S.card : ℤ) := by
   obtain ⟨x0, hx0, hx0k⟩ := (hC k).1
-  have hRT := hP.2 x0 hx0 x hx
-  have hreach : (polyGraph_aux d S).Reachable ⟨x0, hx0⟩ ⟨x, hx⟩ := by
-    rw [SimpleGraph.reachable_iff_reflTransGen]
-    have lift : ∀ (z : latticeCell d)
-        (h : Relation.ReflTransGen
-          (fun a b : latticeCell d => faceAdjacent d a b ∧ a ∈ S ∧ b ∈ S) x0 z)
-        (hz : z ∈ S),
-          Relation.ReflTransGen (fun a b : ↥S => (polyGraph_aux d S).Adj a b)
-            ⟨x0, hx0⟩ ⟨z, hz⟩ :=
-      fun z h => Relation.ReflTransGen.rec
-        (motive := fun z _ => ∀ hz : z ∈ S,
-          Relation.ReflTransGen (fun a b : ↥S => (polyGraph_aux d S).Adj a b)
-            ⟨x0, hx0⟩ ⟨z, hz⟩)
-        (fun hz => by
-          have he : (⟨x0, hx0⟩ : ↥S) = ⟨x0, hz⟩ := Subtype.ext rfl
-          rw [he])
-        (fun (hprev : Relation.ReflTransGen _ x0 _) (hstep : faceAdjacent d _ _ ∧ _ ∈ S ∧ _ ∈ S)
-          (ih : ∀ hz, _) (hz : _ ∈ S) => by
-          obtain ⟨hadj, hbS, _hcS⟩ := hstep
-          have ih' := ih hbS
-          have hsingle : (polyGraph_aux d S).Adj ⟨_, hbS⟩ (⟨_, hz⟩ : ↥S) := hadj
-          exact ih'.tail hsingle)
-        h
-    exact lift x hRT hx
+  have hreach : (polyGraph_aux d S).Reachable ⟨x0, hx0⟩ ⟨x, hx⟩ :=
+    polyGraph_reachable_aux d S hP hx0 hx
   classical
   refine hreach.elim_path (fun p => by
     obtain ⟨w, hw⟩ := p
@@ -391,17 +363,24 @@ private noncomputable def expandCell_aux2 (d : ℕ) (A : Finset (Fin d))
     (y : latticeCell A.card) : latticeCell d :=
   fun k => if h : k ∈ A then y ((Finset.orderIsoOfFin A rfl).symm ⟨k, h⟩) else 0
 
-private lemma compress_expand_aux2 (d : ℕ) (A : Finset (Fin d))
-    (y : latticeCell A.card) :
-    compressCell_aux2 d A (expandCell_aux2 d A y) = y := by
-  funext i
-  simp only [compressCell_aux2, expandCell_aux2]
+/-- The expansion `expandCell_aux2 d A y`, evaluated at the `i`-th element of `A`
+(in increasing order), equals `y i`. -/
+private lemma expandCell_orderIso_aux2 (d : ℕ) (A : Finset (Fin d))
+    (y : latticeCell A.card) (i : Fin A.card) :
+    expandCell_aux2 d A y ((Finset.orderIsoOfFin A rfl i : ↥A).val) = y i := by
+  simp only [expandCell_aux2]
   have hmem : ((Finset.orderIsoOfFin A rfl i : ↥A).val) ∈ A :=
     (Finset.orderIsoOfFin A rfl i).property
   rw [dite_eq_left hmem]
   have heq : (⟨((Finset.orderIsoOfFin A rfl i : ↥A).val), hmem⟩ : ↥A) =
       Finset.orderIsoOfFin A rfl i := Subtype.ext rfl
   rw [heq, OrderIso.symm_apply_apply]
+
+private lemma compress_expand_aux2 (d : ℕ) (A : Finset (Fin d))
+    (y : latticeCell A.card) :
+    compressCell_aux2 d A (expandCell_aux2 d A y) = y := by
+  funext i
+  exact expandCell_orderIso_aux2 d A y i
 
 private lemma expand_compress_aux2 (d : ℕ) (A : Finset (Fin d))
     (x : latticeCell d) (hz : ∀ k : Fin d, k ∉ A → x k = 0) :
@@ -525,7 +504,6 @@ private lemma expand_preserves_adj_aux2 (d : ℕ) (A : Finset (Fin d))
     faceAdjacent d (expandCell_aux2 d A y1) (expandCell_aux2 d A y2) := by
   obtain ⟨i', hagree, hstep⟩ := h
   let e := Finset.orderIsoOfFin A rfl
-  have hk' : ((e i' : ↥A).val) ∈ A := (e i').property
   refine ⟨(e i' : ↥A).val, ?_, ?_⟩
   · intro j hj
     show expandCell_aux2 d A y1 j = expandCell_aux2 d A y2 j
@@ -542,16 +520,10 @@ private lemma expand_preserves_adj_aux2 (d : ℕ) (A : Finset (Fin d))
         exact h2.symm
       exact hagree _ hne
     · rw [dite_eq_right hjA, dite_eq_right hjA]
-  · have hY1 : expandCell_aux2 d A y1 ((e i' : ↥A).val) = y1 i' := by
-      simp only [expandCell_aux2]
-      rw [dite_eq_left hk']
-      have heq : (⟨((e i' : ↥A).val), hk'⟩ : ↥A) = e i' := Subtype.ext rfl
-      rw [heq, OrderIso.symm_apply_apply]
-    have hY2 : expandCell_aux2 d A y2 ((e i' : ↥A).val) = y2 i' := by
-      simp only [expandCell_aux2]
-      rw [dite_eq_left hk']
-      have heq : (⟨((e i' : ↥A).val), hk'⟩ : ↥A) = e i' := Subtype.ext rfl
-      rw [heq, OrderIso.symm_apply_apply]
+  · have hY1 : expandCell_aux2 d A y1 ((e i' : ↥A).val) = y1 i' :=
+      expandCell_orderIso_aux2 d A y1 i'
+    have hY2 : expandCell_aux2 d A y2 ((e i' : ↥A).val) = y2 i' :=
+      expandCell_orderIso_aux2 d A y2 i'
     rw [hY2, hY1]
     exact hstep
 

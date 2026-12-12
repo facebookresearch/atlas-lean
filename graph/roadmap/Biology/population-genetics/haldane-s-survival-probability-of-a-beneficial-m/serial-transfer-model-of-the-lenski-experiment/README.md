@@ -1,0 +1,26 @@
+# Serial-transfer model of the Lenski experiment
+
+Individual-based model of daily serial transfer in long-term bacterial evolution experiments: Yule growth within a day up to a $\gamma$-fold expansion, then uniform sampling of $N$ founders. The neutral genealogy is a Cannings model with a Kingman limit, and a mutant with growth-rate advantage $\varrho_N$ fixes with probability $\sim \varrho_N\gamma\log\gamma/((\gamma-1)r)$.
+
+- [Serial Transfer Stop](serial-transfer-stop.md)
+- [Yule Family Mass](yule-family-mass.md)
+- [Sample Count Mass](sample-count-mass.md)
+- [Offspring Law Mass](offspring-law-mass.md)
+- [Serial Transfer Scale](serial-transfer-scale.md)
+- [Coal Effective Size](coal-effective-size.md)
+- [Skorokhod Partition EDist](skorokhod-partition-edist.md)
+- [Skorokhod Partition EDist self](skorokhod-partition-edist-self.md)
+- [Skorokhod Partition EDist comm](skorokhod-partition-edist-comm.md)
+- [Skorokhod Partition EDist triangle](skorokhod-partition-edist-triangle.md)
+- [Skorokhod Partition Space](skorokhod-partition-space.md)
+- [Const Bot Path](const-bot-path.md)
+- [Ancestral Step](ancestral-step.md)
+- [Ancestral Chain](ancestral-chain.md)
+- [Rescaled Ancestral Fun](rescaled-ancestral-fun.md)
+- [Rescaled Ancestral Path](rescaled-ancestral-path.md)
+- [Kingman Path Fun](kingman-path-fun.md)
+- [Kingman Path](kingman-path.md)
+- [Serial-transfer ancestral partitions converge to Kingman's coalescent](tendsto-serial-transfer-kingman.md)
+- [Kingman limit of the neutral serial-transfer Cannings model](kingman-limit-of-the-serial-transfer-cannings-model.md)
+- [Fixation probability of a beneficial mutation under serial transfer](fixation-probability-of-a-beneficial-mutation-under-serial-transfer.md)
+- [Fitness trajectory of the long-term evolution experiment](fitness-trajectory-of-the-long-term-evolution-experiment/README.md)

@@ -933,6 +933,20 @@ private lemma expect_exp_smul_le_chernoff [Nonempty n] {X : Ω → Matrix n n �
     expect_smul, ← cfc_affine hEX, hEX.exp_smul_eq_cfc g]
   exact cfc_mono fun x _ => by linarith [Real.add_one_le_exp (g * x)]
 
+/-- The Laplace-transform tail bound with a master bound inserted: let `μ` be a probability
+measure on a measurable space `Ω` and `Y ω` Hermitian complex matrices for every `ω`, indexed by
+a nonempty finite type with decidable equality, of cardinality `d`. If `θ > 0`, `tr e^{θY}` is
+`μ`-integrable and `E tr e^{θY} ≤ d e^b`, then `P{λmax(Y) ≥ t} ≤ d e^{-θt + b}` for every `t`. -/
+private lemma measureReal_le_card_mul_exp_of_traceMgf_le [Nonempty n] {Y : Ω → Matrix n n ℂ}
+    (hY : ∀ ω, (Y ω).IsHermitian) {θ : ℝ} (hθ : 0 < θ) (hi : Integrable (traceMgf Y θ) μ)
+    {b : ℝ} (hb : ∫ ω, traceMgf Y θ ω ∂μ ≤ Fintype.card n * Real.exp b) (t : ℝ) :
+    μ.real {ω | t ≤ (hY ω).lambdaMax} ≤ Fintype.card n * Real.exp (-θ * t + b) :=
+  calc μ.real {ω | t ≤ (hY ω).lambdaMax}
+      ≤ Real.exp (-θ * t) * ∫ ω, traceMgf Y θ ω ∂μ := measureReal_le_lambdaMax_le hY hθ hi t
+    _ ≤ Real.exp (-θ * t) * (Fintype.card n * Real.exp b) :=
+        mul_le_mul_of_nonneg_left hb (Real.exp_pos _).le
+    _ = Fintype.card n * Real.exp (-θ * t + b) := by rw [Real.exp_add]; ring
+
 /-- **Matrix Chernoff inequality, tail bounds** (Tropp, *An Introduction to Matrix
 Concentration Inequalities*, arXiv:1501.01571, Theorem 5.1.1, displays (5.1.5) and (5.1.6);
 Tropp, *User-friendly tail bounds for sums of random matrices*, Found. Comput. Math. 12 (2012),
@@ -980,22 +994,18 @@ theorem matrix_chernoff [Nonempty n] {Ω : Type*} [MeasurableSpace Ω] {μ : Mea
     set θ := Real.log (1 + ε) / L
     have hθ : 0 < θ := div_pos (Real.log_pos (by linarith)) hL
     obtain ⟨hi, hb⟩ := hmaster θ
-    have h1 := measureReal_le_lambdaMax_le hY hθ hi ((1 + ε) * hEY.lambdaMax)
     have hg : (Real.exp (θ * L) - 1) / L = ε / L := by
       simp only [θ, div_mul_cancel₀ _ hL.ne', Real.exp_log (by linarith : (0 : ℝ) < 1 + ε)]
       ring
     have h2 := re_trace_exp_smul_le_lambdaMax hEY (div_nonneg hε hL.le)
     rw [hg] at hb
     calc μ.real {ω | (1 + ε) * hEY.lambdaMax ≤ (hY ω).lambdaMax}
-        ≤ Real.exp (-θ * ((1 + ε) * hEY.lambdaMax)) *
-            ∫ ω, traceMgf (fun ω => ∑ k, X k ω) θ ω ∂μ := h1
-      _ ≤ Real.exp (-θ * ((1 + ε) * hEY.lambdaMax)) *
-            (Fintype.card n * Real.exp (ε / L * hEY.lambdaMax)) :=
-          mul_le_mul_of_nonneg_left (hb.trans h2) (Real.exp_pos _).le
+        ≤ Fintype.card n *
+            Real.exp (-θ * ((1 + ε) * hEY.lambdaMax) + ε / L * hEY.lambdaMax) :=
+          measureReal_le_card_mul_exp_of_traceMgf_le hY hθ hi (hb.trans h2) _
       _ = Fintype.card n * (Real.exp ε / (1 + ε) ^ (1 + ε)) ^ (hEY.lambdaMax / L) := by
           rw [Real.rpow_def_of_pos (by positivity), Real.log_div (Real.exp_pos _).ne'
-            (by positivity), Real.log_exp, Real.log_rpow (by linarith), mul_left_comm,
-            ← Real.exp_add]
+            (by positivity), Real.log_exp, Real.log_rpow (by linarith)]
           congr 2
           simp only [θ]
           field_simp
@@ -1144,6 +1154,14 @@ private lemma expect_exp_smul_le_bernstein [Nonempty n] {X : Ω → Matrix n n �
     hV.exp_smul_eq_cfc g]
   exact cfc_mono fun x _ => by linarith [Real.add_one_le_exp (g * x)]
 
+omit [DecidableEq n] in
+/-- The trivial tail bound: for a probability measure `μ`, an arbitrary set `s` and `a ≥ 0`,
+`μ.real s ≤ d e^a`, where `d ≥ 1` is the cardinality of a nonempty finite type. -/
+private lemma measureReal_le_card_mul_exp_of_nonneg [Nonempty n] {s : Set Ω} {a : ℝ}
+    (ha : 0 ≤ a) : μ.real s ≤ Fintype.card n * Real.exp a :=
+  measureReal_le_one.trans ((Nat.one_le_cast.2 Fintype.card_pos).trans
+    (le_mul_of_one_le_right (by positivity) (Real.one_le_exp ha)))
+
 /-- **Matrix Bernstein inequality, Hermitian case** (Tropp, *An Introduction to Matrix
 Concentration Inequalities*, arXiv:1501.01571, Theorem 6.6.1, display (6.6.3); Tropp,
 *User-friendly tail bounds for sums of random matrices*, Found. Comput. Math. 12 (2012),
@@ -1165,25 +1183,19 @@ theorem matrix_bernstein [Nonempty n] {Ω : Type*} [MeasurableSpace Ω] {μ : Me
       Fintype.card n * Real.exp (-(t ^ 2 / 2) / (hV.lambdaMax + L * t / 3)) := by
   set V := ∑ k, expect μ fun ω => X k ω * X k ω
   set v := hV.lambdaMax
-  have hcard : (1 : ℝ) ≤ Fintype.card n := by exact_mod_cast Fintype.card_pos
   have hXX : ∀ k ω, (X k ω * X k ω).PosSemidef := fun k ω => by
     simpa [(hX k ω).eq] using Matrix.posSemidef_conjTranspose_mul_self (X k ω)
   have hVpsd : V.PosSemidef := Matrix.posSemidef_sum _ fun k _ =>
     expect_posSemidef (hint2 k) (hXX k)
   have hv : 0 ≤ v := (hVpsd.eigenvalues_nonneg (Classical.arbitrary n)).trans
     (hV.eigenvalues_le_lambdaMax _)
-  -- the trivial cases
-  have htriv : 0 ≤ -(t ^ 2 / 2) / (v + L * t / 3) →
-      μ.real {ω | t ≤ (hY ω).lambdaMax} ≤
-        Fintype.card n * Real.exp (-(t ^ 2 / 2) / (v + L * t / 3)) := fun h =>
-    measureReal_le_one.trans (hcard.trans (le_mul_of_one_le_right (by positivity)
-      (Real.one_le_exp h)))
   set D := v + L * t / 3
   have hD0 : 0 ≤ D := by positivity
+  -- the trivial cases
   rcases ht.eq_or_lt with rfl | ht'
-  · exact htriv (by simp)
+  · exact measureReal_le_card_mul_exp_of_nonneg (by simp)
   rcases hD0.eq_or_lt with hD | hD
-  · exact htriv (by rw [← hD, div_zero])
+  · exact measureReal_le_card_mul_exp_of_nonneg (by rw [← hD, div_zero])
   -- the master bound for an admissible `θ`
   have hmaster : ∀ θ : ℝ, 0 ≤ θ → θ * L < 3 →
       Integrable (traceMgf (fun ω => ∑ k, X k ω) θ) μ ∧
@@ -1208,15 +1220,8 @@ theorem matrix_bernstein [Nonempty n] {Ω : Type*} [MeasurableSpace Ω] {μ : Me
       μ.real {ω | t ≤ (hY ω).lambdaMax} ≤ Fintype.card n * Real.exp (-(t ^ 2 / 2) / D) := by
     intro θ hθ hθL hle
     obtain ⟨hi, hb⟩ := hmaster θ hθ.le hθL
-    calc μ.real {ω | t ≤ (hY ω).lambdaMax}
-        ≤ Real.exp (-θ * t) * ∫ ω, traceMgf (fun ω => ∑ k, X k ω) θ ω ∂μ :=
-          measureReal_le_lambdaMax_le hY hθ hi t
-      _ ≤ Real.exp (-θ * t) * (Fintype.card n * Real.exp (θ ^ 2 / 2 / (1 - θ * L / 3) * v)) :=
-          mul_le_mul_of_nonneg_left hb (Real.exp_pos _).le
-      _ = Fintype.card n * Real.exp (-θ * t + θ ^ 2 / 2 / (1 - θ * L / 3) * v) := by
-          rw [Real.exp_add]; ring
-      _ ≤ Fintype.card n * Real.exp (-(t ^ 2 / 2) / D) :=
-          mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 hle) (by positivity)
+    exact (measureReal_le_card_mul_exp_of_traceMgf_le hY hθ hi hb t).trans
+      (mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 hle) (by positivity))
   rcases hv.eq_or_lt with hv0 | hvpos
   · -- `v = 0`: then `L > 0`; take `θ = 3 / (2 L)`
     have hLt : 0 < L * t / 3 := by
@@ -1506,24 +1511,17 @@ theorem matrix_gaussian_series [Nonempty n] {N : ℕ} {A : Fin N → Matrix n n 
           rw [show 2 * v * Real.log d = 2 ^ 2 * (Real.log d * (v / 2)) by ring,
             Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 2 ^ 2), Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 2)]
   · -- tail bound
-    have htriv : 0 ≤ -t ^ 2 / (2 * v) → ν.real {ω | t ≤ (hY ω).lambdaMax} ≤
-        d * Real.exp (-t ^ 2 / (2 * v)) := fun h =>
-      measureReal_le_one.trans (hcard.trans (le_mul_of_one_le_right (by positivity)
-        (Real.one_le_exp h)))
     rcases hv.eq_or_lt with hv0 | hvpos
-    · exact htriv (by rw [← hv0, mul_zero, div_zero])
+    · exact measureReal_le_card_mul_exp_of_nonneg (by rw [← hv0, mul_zero, div_zero])
     rcases ht.eq_or_lt with rfl | ht'
-    · exact htriv (by simp)
+    · exact measureReal_le_card_mul_exp_of_nonneg (by simp)
     set θ := t / v
     have hθ : 0 < θ := div_pos ht' hvpos
     obtain ⟨hi, hb⟩ := hmaster θ
     calc ν.real {ω | t ≤ (hY ω).lambdaMax}
-        ≤ Real.exp (-θ * t) * ∫ ω, traceMgf (gaussianSeries A) θ ω ∂ν :=
-          measureReal_le_lambdaMax_le hY hθ hi t
-      _ ≤ Real.exp (-θ * t) * (d * Real.exp (θ ^ 2 / 2 * v)) :=
-          mul_le_mul_of_nonneg_left hb (Real.exp_pos _).le
+        ≤ d * Real.exp (-θ * t + θ ^ 2 / 2 * v) :=
+          measureReal_le_card_mul_exp_of_traceMgf_le hY hθ hi hb t
       _ = d * Real.exp (-t ^ 2 / (2 * v)) := by
-          rw [mul_left_comm, ← Real.exp_add]
           congr 2
           simp only [θ]
           field_simp
@@ -1732,7 +1730,6 @@ theorem matrix_hoeffding [Nonempty n] {Ω : Type*} [MeasurableSpace Ω] {μ : Me
     μ.real {ω | t ≤ (hY ω).lambdaMax} ≤
       Fintype.card n * Real.exp (-t ^ 2 / (8 * hσ.lambdaMax)) := by
   set s := hσ.lambdaMax
-  have hcard : (1 : ℝ) ≤ Fintype.card n := by exact_mod_cast Fintype.card_pos
   have hAA : ∀ k, (A k * A k).IsHermitian := fun k => by simpa [sq] using (hA k).pow 2
   have hmaster : ∀ θ : ℝ, Integrable (traceMgf (fun ω => ∑ k, X k ω) θ) μ ∧
       ∫ ω, traceMgf (fun ω => ∑ k, X k ω) θ ω ∂μ ≤
@@ -1744,24 +1741,18 @@ theorem matrix_hoeffding [Nonempty n] {Ω : Type*} [MeasurableSpace Ω] {μ : Me
         (hint k) (hcenter k) θ hH
     rw [← Finset.smul_sum] at this
     exact ⟨this.1, this.2.trans (re_trace_exp_smul_le_lambdaMax hσ (by positivity))⟩
-  have htriv : 0 ≤ -t ^ 2 / (8 * s) → μ.real {ω | t ≤ (hY ω).lambdaMax} ≤
-      Fintype.card n * Real.exp (-t ^ 2 / (8 * s)) := fun h =>
-    measureReal_le_one.trans (hcard.trans (le_mul_of_one_le_right (by positivity)
-      (Real.one_le_exp h)))
   rcases le_or_gt s 0 with hs | hs
-  · exact htriv (div_nonneg_of_nonpos (neg_nonpos.2 (sq_nonneg t)) (by linarith))
+  · exact measureReal_le_card_mul_exp_of_nonneg
+      (div_nonneg_of_nonpos (neg_nonpos.2 (sq_nonneg t)) (by linarith))
   rcases ht.eq_or_lt with rfl | ht'
-  · exact htriv (by simp)
+  · exact measureReal_le_card_mul_exp_of_nonneg (by simp)
   set θ := t / (4 * s)
   have hθ : 0 < θ := by positivity
   obtain ⟨hi, hb⟩ := hmaster θ
   calc μ.real {ω | t ≤ (hY ω).lambdaMax}
-      ≤ Real.exp (-θ * t) * ∫ ω, traceMgf (fun ω => ∑ k, X k ω) θ ω ∂μ :=
-        measureReal_le_lambdaMax_le hY hθ hi t
-    _ ≤ Real.exp (-θ * t) * (Fintype.card n * Real.exp (2 * θ ^ 2 * s)) :=
-        mul_le_mul_of_nonneg_left hb (Real.exp_pos _).le
+      ≤ Fintype.card n * Real.exp (-θ * t + 2 * θ ^ 2 * s) :=
+        measureReal_le_card_mul_exp_of_traceMgf_le hY hθ hi hb t
     _ = Fintype.card n * Real.exp (-t ^ 2 / (8 * s)) := by
-        rw [mul_left_comm, ← Real.exp_add]
         congr 2
         simp only [θ]
         field_simp

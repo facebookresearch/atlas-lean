@@ -29,6 +29,10 @@ buyers with fixed values `1` and `3` show that at the reserve `1` both tops sati
 of `exists_top_anonymousReserveRevenue_le`, the least top `1` and the top `3`, which earns more and
 is the best reserve. At a level between `1` and `3` their CDFs are `1` and `0`, and the identity
 `secondCDF_eq_one_of_single` gives probability zero for the second-highest bid exceeding it.
+
+With one `TRI(∞)` buyer and revenue at most `1` at every top, the benchmark is `1`. Next to
+`TRI(2, 1/4)` the top `2` earns exactly `1`, so it attains the benchmark; next to `TRI(1, r = 1)`
+the top earns `3/4`, and a separate test shows that no reserve attains it.
 -/
 
 open MeasureTheory Set
@@ -344,6 +348,95 @@ theorem benchmark_fixed : anonymousReserveBenchmark fixedLaws = 3 := by
 
 end Fixed
 
+/-! ### One `TRI(∞)` buyer: the benchmark `1`, attained or not -/
+
+/-- `TRI(2, 1/4)`: top `2` and scale `r = v q / (1 - q) = 2/3`. -/
+noncomputable def tri2 : TriParam := ⟨2, 2 / 3, by norm_num, by norm_num⟩
+
+/-- `TRI(∞)` next to `TRI(2, 1/4)`. -/
+noncomputable def infTwoLaws : Fin 2 → Measure ℝ := ![triangularInfLaw, triLaw tri2]
+
+/-- Their kinds. -/
+noncomputable def infTwoKinds : Fin 2 → ReserveBuyer := ![equalRevenue, tri tri2]
+
+instance (i : Fin 2) : IsProbabilityMeasure (infTwoLaws i) := by
+  fin_cases i
+  · change IsProbabilityMeasure triangularInfLaw; infer_instance
+  · change IsProbabilityMeasure (triLaw tri2); infer_instance
+
+theorem infTwo_isLaw : ∀ i, (infTwoKinds i).IsLaw (infTwoLaws i) := by
+  intro i
+  fin_cases i
+  · exact isLaw_triangularInfLaw
+  · rfl
+
+theorem infTwo_tops : reserveTops infTwoKinds = {2} := by
+  ext v
+  simp [reserveTops, tops, infTwoKinds, Fin.exists_fin_two, tri2]
+
+theorem infTwo_unique : ∀ j, infTwoKinds j = equalRevenue → j = 0 := by
+  intro j hj
+  fin_cases j
+  · rfl
+  · simp [infTwoKinds] at hj
+
+-- The finite tops are nonnegative by `reserveTops_nonneg`, from the laws alone; here and for the
+-- fixed values `1` and `3`.
+example : ∀ v ∈ reserveTops infTwoKinds, 0 ≤ v := reserveTops_nonneg infTwo_isLaw
+
+example : ∀ v ∈ reserveTops fixedKinds, 0 ≤ v := reserveTops_nonneg fixed_law
+
+/-- The top `2` of `TRI(2, 1/4)` earns exactly `1` next to the `TRI(∞)` buyer: it sells with
+probability `1 - (2/3)(3/4) = 1/2` at the price `2`, and the second bid never exceeds `2`. -/
+theorem infTwo_revenue_top : anonymousReserveRevenue infTwoLaws 2 = 1 := by
+  rw [anonymousReserveRevenue_eq _ (by norm_num), ofReal_mul_pi_le_highestBid _ (by norm_num),
+    setLIntegral_congr_fun measurableSet_Ioi fun t (ht : 2 < t) =>
+      pi_lt_secondHighestBid_eq_zero_of_lt_tops infTwo_isLaw
+        (fun i j hi hj => (infTwo_unique i hi).trans (infTwo_unique j hj).symm) (by linarith)
+        (by simpa [infTwo_tops] using ht),
+    MeasureTheory.lintegral_zero, add_zero, Fin.prod_univ_two]
+  have h0 : ((infTwoLaws 0) (Iio 2)).toReal = 2 / 3 := by
+    change (triangularInfLaw (Iio 2)).toReal = 2 / 3
+    have := triangularInfLaw_real_Iio (t := 2) (by norm_num)
+    simp only [measureReal_def] at this
+    rw [this]; norm_num
+  have h1 : ((infTwoLaws 1) (Iio 2)).toReal = 3 / 4 := by
+    change ((triLaw tri2) (Iio 2)).toReal = 3 / 4
+    rw [triLaw_Iio]; norm_num [tri2, triG]
+  rw [h0, h1]
+  norm_num
+
+/-- Attained: with the top earning exactly `1`, the benchmark is `1`, the top attains it, and a
+reserve above the top earns less. -/
+example : anonymousReserveBenchmark infTwoLaws = 1 ∧
+    anonymousReserveRevenue infTwoLaws 2 = anonymousReserveBenchmark infTwoLaws ∧
+    anonymousReserveRevenue infTwoLaws 3 < 1 := by
+  have hb : anonymousReserveBenchmark infTwoLaws = 1 :=
+    anonymousReserveBenchmark_eq_one_of_tops_le_one infTwo_isLaw (i₀ := 0) rfl infTwo_unique
+      fun v hv => by
+        rw [infTwo_tops, Finset.mem_singleton] at hv
+        rw [hv, infTwo_revenue_top]
+  refine ⟨hb, by rw [hb, infTwo_revenue_top], ?_⟩
+  exact anonymousReserveRevenue_lt_one_of_lt_tops infTwo_isLaw (i₀ := 0) rfl infTwo_unique
+    (by norm_num) fun v hv => by
+      rw [infTwo_tops, Finset.mem_singleton] at hv
+      rw [hv]; norm_num
+
+/-- Not attained: next to `TRI(1, r = 1)` the top earns `3/4 ≤ 1`, the same theorem gives the
+benchmark `1`, and every reserve earns less. -/
+example : anonymousReserveBenchmark (twoLaws triangularInfLaw) = 1 ∧
+    ∀ r, 0 ≤ r → anonymousReserveRevenue (twoLaws triangularInfLaw) r < 1 := by
+  have hb : anonymousReserveBenchmark (twoLaws triangularInfLaw) = 1 :=
+    anonymousReserveBenchmark_eq_one_of_tops_le_one (two_law _ isLaw_triangularInfLaw) (i₀ := 1)
+      rfl two_unique fun v hv => by
+        rw [tops_two, Finset.mem_singleton] at hv
+        rw [hv, revenue_two_top _ isLaw_triangularInfLaw,
+          ENNReal.div_le_iff (by norm_num) (by norm_num)]
+        norm_num
+  refine ⟨hb, fun r hr => ?_⟩
+  have := revenue_two_lt _ isLaw_triangularInfLaw r hr
+  rwa [hb] at this
+
 end MathlibExtTest.GameTheory.MechanismDesign.AnonymousReserveTops
 
 /-- info: 'MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.anonymousReserveRevenue_le_of_revenue_monotone' depends on axioms: [propext, Classical.choice, Quot.sound] -/
@@ -364,3 +457,12 @@ end MathlibExtTest.GameTheory.MechanismDesign.AnonymousReserveTops
 /-- info: 'MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.anonymousReserveBenchmark_eq_tops_max_one' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms anonymousReserveBenchmark_eq_tops_max_one
+/-- info: 'MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.reserveTops_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms reserveTops_nonneg
+/-- info: 'MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.anonymousReserveRevenue_lt_one_of_lt_tops' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms anonymousReserveRevenue_lt_one_of_lt_tops
+/-- info: 'MathlibExt.GameTheory.MechanismDesign.SingleItemPricing.anonymousReserveBenchmark_eq_one_of_tops_le_one' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms anonymousReserveBenchmark_eq_one_of_tops_le_one

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/SquareGridQuarterTurnOdd.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d54c749f86cca5973d8fcd84eb02be654001a349c4ccc804f3492f9e328d03bb", "rationale": "Move cellR, cellR3, squareGrid_r_odd and squareGrid_r3_odd from the wanted module with the same statements and docstrings. Prove the two counts by partitioning the odd grid into the center and four-cycles, and conjugate the two turns by swapping coordinates. Also: Expose the existing tiling transport equivalence for the shifted quarter-turn enumeration. Also: Rename the tiling transport equivalence to fixedTilingsCongr and move it to the surrounding MetaMathlibExt namespace. Also: Expose the coordinate-swap conjugacy of the two quarter-turns and use it with the public count-invariance lemma. Also: Give the two cell-map computation rules used by the coordinate-swap identity and its clients."}
-  ]
-}

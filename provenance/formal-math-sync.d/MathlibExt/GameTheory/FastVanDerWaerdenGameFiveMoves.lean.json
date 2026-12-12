@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/GameTheory/FastVanDerWaerdenGameFiveMoves.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "64a3f3f3b0940989c2fdb18c29e23a09d51e5b238386bc9a2ba5aa8a9c34a858", "rationale": "Move the existing Formal Math-derived statement and docstring for the four-element five-move bound from WantedExt and prove it using the finite strategies and exact rational collision certificates in Theorem 7. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
-  ]
-}

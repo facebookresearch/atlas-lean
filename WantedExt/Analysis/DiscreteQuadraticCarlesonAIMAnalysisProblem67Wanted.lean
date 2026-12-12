@@ -26,7 +26,8 @@ namespace MathlibExt.Analysis.DiscreteQuadraticCarlesonAIMAnalysisProblem67Wante
 /-!
 Source: AIM workshop Carleson theorems and multilinear operators (2015), open problems compiled by
 S. Guo, https://aimath.org/pastworkshops/multilinopsproblems.pdf, Question 8 (T. Anderson, L.
-Pierce). UnsolvedMath record UM-20000535 (`AIM-ANALYSIS-0067`), dataset ulamai/UnsolvedMath v1.8.0.
+Pierce). UnsolvedMath record UM-20000535 (`AIM-ANALYSIS-0067`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 The `m = 0` term is omitted (it is undefined). The estimate is stated on finitely supported `f`,
 which are dense in `ℓ²(ℤ)` and make every inner sum finite; the supremum over `λ ∈ ℝ` is linearized

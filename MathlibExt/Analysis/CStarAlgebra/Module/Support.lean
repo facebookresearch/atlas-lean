@@ -121,55 +121,43 @@ algebra. -/
 def IsFull : Prop :=
   supportIdeal B E = ClosedStarIdeal.top B
 
+/-- A semilinear self-map of `B` that sends every module inner product into the complex span of
+the inner products sends the whole span into itself. -/
+private theorem innerSpan_map_mem {σ : ℂ →+* ℂ} (φ : B →ₛₗ[σ] B)
+    (h : ∀ x y : E, φ (rightInner (B := B) x y) ∈ Submodule.span ℂ (innerProductSet B E))
+    {a : B} (ha : a ∈ Submodule.span ℂ (innerProductSet B E)) :
+    φ a ∈ Submodule.span ℂ (innerProductSet B E) := by
+  refine (Submodule.image_span_subset φ (innerProductSet B E)
+    (Submodule.span ℂ (innerProductSet B E))).2 ?_ ⟨a, ha, rfl⟩
+  rintro _ ⟨⟨x, y⟩, rfl⟩
+  exact h x y
+
 private theorem innerSpan_mul_right (b : B) {a : B}
     (ha : a ∈ Submodule.span ℂ (innerProductSet B E)) :
     a * b ∈ Submodule.span ℂ (innerProductSet B E) := by
-  refine Submodule.span_induction (p := fun a _ ↦
-    a * b ∈ Submodule.span ℂ (innerProductSet B E)) ?_ ?_ ?_ ?_ ha
-  · rintro _ ⟨⟨x, y⟩, rfl⟩
-    rw [← rightInner_right_smul]
-    exact Submodule.subset_span ⟨(x, y <• b), rfl⟩
-  · simp
-  · intro x y _ _ hx hy
-    simpa only [add_mul] using
-      (Submodule.add_mem (Submodule.span ℂ (innerProductSet B E)) hx hy)
-  · intro c x _ hx
-    simpa only [smul_mul_assoc] using
-      (Submodule.smul_mem (Submodule.span ℂ (innerProductSet B E)) c hx)
+  refine innerSpan_map_mem (B := B) (E := E) (LinearMap.mulRight ℂ b) (fun x y ↦ ?_) ha
+  change rightInner (B := B) x y * b ∈ _
+  rw [← rightInner_right_smul]
+  exact Submodule.subset_span ⟨(x, y <• b), rfl⟩
 
 private theorem innerSpan_mul_left (b : B) {a : B}
     (ha : a ∈ Submodule.span ℂ (innerProductSet B E)) :
     b * a ∈ Submodule.span ℂ (innerProductSet B E) := by
-  refine Submodule.span_induction (p := fun a _ ↦
-    b * a ∈ Submodule.span ℂ (innerProductSet B E)) ?_ ?_ ?_ ?_ ha
-  · rintro _ ⟨⟨x, y⟩, rfl⟩
-    have hmem : rightInner (B := B) (x <• star b) y ∈
-        Submodule.span ℂ (innerProductSet B E) :=
-      Submodule.subset_span ⟨(x <• star b, y), rfl⟩
-    simpa only [rightInner_left_smul, star_star] using hmem
-  · simp
-  · intro x y _ _ hx hy
-    simpa only [mul_add] using
-      (Submodule.add_mem (Submodule.span ℂ (innerProductSet B E)) hx hy)
-  · intro c x _ hx
-    simpa only [mul_smul_comm] using
-      (Submodule.smul_mem (Submodule.span ℂ (innerProductSet B E)) c hx)
+  refine innerSpan_map_mem (B := B) (E := E) (LinearMap.mulLeft ℂ b) (fun x y ↦ ?_) ha
+  change b * rightInner (B := B) x y ∈ _
+  have hmem : rightInner (B := B) (x <• star b) y ∈
+      Submodule.span ℂ (innerProductSet B E) :=
+    Submodule.subset_span ⟨(x <• star b, y), rfl⟩
+  simpa only [rightInner_left_smul, star_star] using hmem
 
 private theorem innerSpan_star_mem {a : B}
     (ha : a ∈ Submodule.span ℂ (innerProductSet B E)) :
     star a ∈ Submodule.span ℂ (innerProductSet B E) := by
-  refine Submodule.span_induction (p := fun a _ ↦
-    star a ∈ Submodule.span ℂ (innerProductSet B E)) ?_ ?_ ?_ ?_ ha
-  · rintro _ ⟨⟨x, y⟩, rfl⟩
-    rw [star_rightInner]
-    exact Submodule.subset_span ⟨(y, x), rfl⟩
-  · simp
-  · intro x y _ _ hx hy
-    simpa only [star_add] using
-      (Submodule.add_mem (Submodule.span ℂ (innerProductSet B E)) hx hy)
-  · intro c x _ hx
-    simpa only [star_smul] using
-      (Submodule.smul_mem (Submodule.span ℂ (innerProductSet B E)) (star c) hx)
+  refine innerSpan_map_mem (B := B) (E := E) (starLinearEquiv ℂ (A := B)).toLinearMap
+    (fun x y ↦ ?_) ha
+  change star (rightInner (B := B) x y) ∈ _
+  rw [star_rightInner]
+  exact Submodule.subset_span ⟨(y, x), rfl⟩
 
 /-- The algebraic inner-product span as a private star subalgebra. -/
 private noncomputable def innerSpanStarSubalgebra :

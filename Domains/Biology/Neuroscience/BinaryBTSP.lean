@@ -258,6 +258,24 @@ private lemma conditional_of_joint {Ω : Type*} [MeasurableSpace Ω] (μ : Measu
   rw [Measure.real_def, cond_apply hA, ENNReal.toReal_mul, ENNReal.toReal_inv,
     ← Measure.real_def, ← Measure.real_def, hjoint, ← mul_assoc, inv_mul_cancel₀ hpos.ne', one_mul]
 
+/-- Condition a product `μ.prod ν` of finite measures on finite discrete spaces on a cylinder
+`{a} ×ˢ C` of positive mass. If the fibre `{y | (a, y) ∈ E}` of `E` over `a` meets `C` in
+`ν`-mass `ν.real C * t`, then `E` has conditional probability `t`. -/
+private lemma cond_prod_cylinder {α β : Type*} [MeasurableSpace α] [MeasurableSpace β]
+    [Finite α] [Finite β] [MeasurableSingletonClass α] [MeasurableSingletonClass β]
+    (μ : Measure α) (ν : Measure β) [IsFiniteMeasure μ] [IsFiniteMeasure ν] (a : α) (C : Set β)
+    (E : Set (α × β)) (hpos : 0 < (μ.prod ν).real ({a} ×ˢ C)) (t : ℝ)
+    (hfib : ν.real (C ∩ {y | (a, y) ∈ E}) = ν.real C * t) :
+    (cond (μ.prod ν) ({a} ×ˢ C)).real E = t := by
+  apply conditional_of_joint _ _ _ .of_discrete hpos
+  have he : {a} ×ˢ C ∩ E = {a} ×ˢ (C ∩ {y | (a, y) ∈ E}) := by ext ⟨x, y⟩; aesop
+  rw [he, measureReal_prod_prod, measureReal_prod_prod, hfib, mul_assoc]
+
+/-- Under `otherLaw`, the count of open other gates has its `Bin(n,q)` mass at every `k`. -/
+private lemma otherLaw_gateCount_mass (n d : ℕ) (p q w : I) (k : ℕ) :
+    (otherLaw n d p q w).real {z | gateCount z.1 = k} = (binomial n q).real {k} := by
+  simpa using replay_joint n d true p q w k Set.univ
+
 /-- For the zero-initialized single-neuron model with fixed `d`-active cue, independent
 Bernoulli(`w`) masks, independent Bernoulli(`p`) input bits and one independent Bernoulli(`q`)
 gate shared by all coordinates per indexed item, condition on cue gate `b` and exactly `k` of
@@ -267,19 +285,8 @@ theorem replay_conditional (n d : ℕ) (b : Bool) (p q w : I) (k : ℕ) (S : Set
     (hpos : 0 < (sampleLaw n d p q w).real {z | z.1 = b ∧ gateCount z.2.1 = k}) :
     (cond (sampleLaw n d p q w) {z | z.1 = b ∧ gateCount z.2.1 = k}).real
       {z | replay z.1 z.2.1 z.2.2 ∈ S} = (binomial d (w * theta b p k)).real S := by
-  apply conditional_of_joint _ _ _ .of_discrete hpos
-  let H := (Fin n → Bool) × (Fin d → Bool × (Fin n → Bool))
-  have he : {z : Bool × H | z.1 = b ∧ gateCount z.2.1 = k} ∩
-      {z : Bool × H | replay z.1 z.2.1 z.2.2 ∈ S} =
-      {b} ×ˢ {z : H | gateCount z.1 = k ∧ replay b z.1 z.2 ∈ S} := by
-    ext ⟨c, g, x⟩; simp only [Set.mem_inter_iff, Set.mem_ofPred_eq, Set.mem_prod,
-      Set.mem_singleton_iff]; aesop
-  have hk : (otherLaw n d p q w).real {z | gateCount z.1 = k} = (binomial n q).real {k} := by
-    simpa using replay_joint n d b p q w k Set.univ
-  have ha : {z : Bool × H | z.1 = b ∧ gateCount z.2.1 = k} =
-      {b} ×ˢ {z : H | gateCount z.1 = k} := rfl
-  rw [he, ha]; unfold sampleLaw
-  rw [measureReal_prod_prod, measureReal_prod_prod, replay_joint, hk, mul_assoc]
+  refine cond_prod_cylinder (coin q) (otherLaw n d p q w) b {z | gateCount z.1 = k} _ hpos _ ?_
+  rw [otherLaw_gateCount_mass]; exact replay_joint n d b p q w k S
 
 /-- With a deterministic cue of `d` active coordinates and initially zero weights, average the
 strict firing law over its gate of rate `q`. For the source's core rule this is the plateau
@@ -361,21 +368,13 @@ theorem present_conditional (n : ℕ) (b : Bool) (p q w : I)
     (cond (coordinateLaw n p q w) {z | z.1 = (b, true)}).real
       {z | stored z.1.1 z.1.2 z.2.1 z.2.2 = true} = theta b (p * q) n := by
   let H := (Fin n → Bool) × (Fin n → Bool)
-  let A : Set (Bool × Bool) := {(b, true)}
-  have hA : ((coin q).prod (coin w)).real A = (coin q).real {b} * (w : ℝ) := by
-    have he : A = {b} ×ˢ {true} := by ext ⟨c,m⟩; simp [A, Prod.ext_iff]
-    rw [he, measureReal_prod_prod]; simp
-  have ha : {z : (Bool × Bool) × H | z.1 = (b, true)} = A ×ˢ Set.univ := by ext; simp [A]
-  have hbase : (coordinateLaw n p q w).real {z | z.1 = (b, true)} =
-      (coin q).real {b} * (w : ℝ) := by
-    rw [ha, coordinateLaw, measureReal_prod_prod, hA]; simp
-  apply conditional_of_joint _ _ _ .of_discrete (hbase.symm ▸ hp)
-  have he : {z : (Bool × Bool) × H | z.1 = (b, true)} ∩
-      {z : (Bool × Bool) × H | stored z.1.1 z.1.2 z.2.1 z.2.2 = true} =
-      A ×ˢ {z : H | stored b true z.1 z.2 = true} := by
-    ext ⟨c, g, x⟩; change (c = (b, true) ∧ _) ↔ (c = (b, true) ∧ _)
-    constructor <;> rintro ⟨rfl, h⟩ <;> exact ⟨rfl, h⟩
-  rw [he, hbase, coordinateLaw, measureReal_prod_prod, hA, present_fixed_cue]
+  have ha : {z : (Bool × Bool) × H | z.1 = (b, true)} = {(b, true)} ×ˢ Set.univ := by ext; simp
+  rw [ha]
+  refine cond_prod_cylinder ((coin q).prod (coin w)) ((Measure.pi fun _ : Fin n => coin q).prod
+    (Measure.pi fun _ : Fin n => coin p)) (b, true) Set.univ _ ?_ _ ?_
+  · rw [measureReal_prod_prod, ← Set.singleton_prod_singleton, measureReal_prod_prod]
+    simpa using hp
+  · rw [Set.univ_inter, probReal_univ, one_mul]; exact present_fixed_cue n b p q
 
 /-- In the full zero-initialized neuron with a fixed `d`-active cue, independent Bernoulli(`w`)
 masks and Bernoulli(`p`) inputs, and one independent shared Bernoulli(`q`) gate per item, fix an
@@ -441,11 +440,9 @@ cannot be used to interpret a replay law as a conditional probability. -/
 theorem observed_mass (n d : ℕ) (b : Bool) (p q w : I) (k : ℕ) :
     (sampleLaw n d p q w).real {z | z.1 = b ∧ gateCount z.2.1 = k} =
       (if b then (q : ℝ) else 1 - q) * (binomial n q).real {k} := by
-  have hk : (otherLaw n d p q w).real {z | gateCount z.1 = k} = (binomial n q).real {k} := by
-    simpa using replay_joint n d b p q w k Set.univ
   change ((bernoulliMeasure true false q).prod (otherLaw n d p q w)).real
     ({b} ×ˢ {z | gateCount z.1 = k}) = _
-  rw [measureReal_prod_prod, hk]; cases b <;> simp
+  rw [measureReal_prod_prod, otherLaw_gateCount_mass]; cases b <;> simp
 
 /-- For a fixed cue of `d` active bits, zero initial weights, independent Bernoulli masks `w`,
 other input bits `p` and shared gates `q` per indexed item, conditioning only on the cue gate
@@ -457,14 +454,10 @@ theorem firing_conditional (n d : ℕ) (b : Bool) (p q w : I) (v : ℝ)
       (otherLaw n d p q w).real {z | v < (replay b z.1 z.2 : ℝ)} := by
   let H := (Fin n → Bool) × (Fin d → Bool × (Fin n → Bool))
   have ha : {z : Bool × H | z.1 = b} = {b} ×ˢ Set.univ := by ext; simp
-  have hm : (sampleLaw n d p q w).real {z | z.1 = b} = (coin q).real {b} := by
-    rw [ha, sampleLaw, measureReal_prod_prod]; simp
-  apply conditional_of_joint _ _ _ .of_discrete (hm.symm ▸ hp)
-  have he : {z : Bool × H | z.1 = b} ∩ {z : Bool × H | v < (replay z.1 z.2.1 z.2.2 : ℝ)} =
-      {b} ×ˢ {z : H | v < (replay b z.1 z.2 : ℝ)} := by
-    ext ⟨c, g, x⟩; change (c = b ∧ _) ↔ (c = b ∧ _)
-    constructor <;> rintro ⟨rfl, h⟩ <;> exact ⟨rfl, h⟩
-  rw [he, hm, sampleLaw, measureReal_prod_prod]
+  rw [ha]
+  refine cond_prod_cylinder (coin q) (otherLaw n d p q w) b Set.univ _ ?_ _ ?_
+  · rw [measureReal_prod_prod]; simpa using hp
+  · rw [Set.univ_inter, probReal_univ, one_mul]; rfl
 
 /-- With zero initial weights and a present active coordinate of the distinguished cue,
 independent Bernoulli(`p`) input bits and shared item gates of rate `q` yield a fixed-gate

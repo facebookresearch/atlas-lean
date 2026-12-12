@@ -207,6 +207,24 @@ Journal of Integer Sequences 29 (2026), Article 26.3.4, Theorem 8. -/
 noncomputable def campbellConstant : ℝ :=
   ∑' j : ℕ, (campbellConcatDigit j : ℝ) / 10 ^ (j + 1)
 
+namespace campbellF_monotoneOn
+
+private theorem ten_le_pow {k : ℕ} (hk : 1 ≤ k) : 10 ≤ 10 ^ k := by
+  calc 10 = 10 ^ 1 := by norm_num
+    _ ≤ 10 ^ k := Nat.pow_le_pow_right (by norm_num) hk
+
+-- Every term of the defining sum over one decimal block is the same power of ten.
+private theorem sum_block {k n : ℕ} (hk : 10 ≤ 10 ^ k) (hhi : n < 10 ^ (k + 1)) :
+    ∑ i ∈ Finset.Icc (10 ^ k + 1) n, campbellH1 i = (n - 10 ^ k) * 10 ^ k := by
+  rw [Finset.sum_const_nat (m := 10 ^ k) (by
+    intro i hi
+    obtain ⟨hli, hui⟩ := Finset.mem_Icc.mp hi
+    have hilog := Nat.log_eq_of_pow_le_of_lt_pow (by omega : 10 ^ k ≤ i) (hui.trans_lt hhi)
+    simp [campbellH1, hilog, show ¬ i < 10 by omega])]
+  simp
+
+end campbellF_monotoneOn
+
 namespace floor_campbellF_eq_campbellH2
 
 -- Within a single decimal block every term in the tail sum is the same power of ten.
@@ -214,13 +232,7 @@ private theorem h2_on_block {k n : ℕ} (hk : 10 ≤ 10 ^ k) (hlo : 10 ^ k ≤ n
     (hhi : n < 10 ^ (k + 1)) :
     (campbellH2 n : ℝ) = campbellH2 (10 ^ k) + (n - (10 : ℝ) ^ k) * 10 ^ k := by
   have hlog := Nat.log_eq_of_pow_le_of_lt_pow hlo hhi
-  have hsum : ∑ i ∈ Finset.Icc (10 ^ k + 1) n, campbellH1 i = (n - 10 ^ k) * 10 ^ k := by
-    rw [Finset.sum_const_nat (m := 10 ^ k) (by
-      intro i hi
-      obtain ⟨hli, hui⟩ := Finset.mem_Icc.mp hi
-      have hilog := Nat.log_eq_of_pow_le_of_lt_pow (by omega : 10 ^ k ≤ i) (hui.trans_lt hhi)
-      simp [campbellH1, hilog, show ¬ i < 10 by omega])]
-    simp
+  have hsum := campbellF_monotoneOn.sum_block hk hhi
   have hnat : campbellH2 n = campbellH2 (10 ^ k) + (n - 10 ^ k) * 10 ^ k := by
     simp [campbellH2, hlog, Nat.log_pow (by decide : 1 < 10), hsum]
   rw [hnat, Nat.cast_add, Nat.cast_mul, Nat.cast_sub hlo, Nat.cast_pow, Nat.cast_ofNat]
@@ -234,7 +246,7 @@ private theorem eq_of_ten_le (n : ℕ) (hn : 10 ≤ n) : campbellF n = campbellH
   have hhi : n < 10 ^ (k + 1) := Nat.lt_pow_succ_log_self (by decide) n
   have hk : 10 ≤ 10 ^ k := by
     have hk' : 1 ≤ k := Nat.le_log_of_pow_le (by decide) (by simpa using hn.le)
-    exact (show 10 ^ 1 ≤ 10 ^ k from Nat.pow_le_pow_right (by decide) hk')
+    exact campbellF_monotoneOn.ten_le_pow hk'
   have hlast : n ≤ 10 ^ (k + 1) - 1 := by omega
   have hpos : 1 ≤ 10 ^ (k + 1) := by omega
   have hn' : (n : ℝ) ≤ 10 ^ (k + 1) - 1 := by
@@ -278,20 +290,6 @@ theorem floor_campbellF_eq_campbellH2 :
   exact ⟨floor_campbellF_eq_campbellH2.floor_eq, floor_campbellF_eq_campbellH2.eq_of_ten_le⟩
 
 namespace campbellF_monotoneOn
-
-private theorem ten_le_pow {k : ℕ} (hk : 1 ≤ k) : 10 ≤ 10 ^ k := by
-  calc 10 = 10 ^ 1 := by norm_num
-    _ ≤ 10 ^ k := Nat.pow_le_pow_right (by norm_num) hk
-
--- Every term of the defining sum over one decimal block is the same power of ten.
-private theorem sum_block {k n : ℕ} (hk : 10 ≤ 10 ^ k) (hhi : n < 10 ^ (k + 1)) :
-    ∑ i ∈ Finset.Icc (10 ^ k + 1) n, campbellH1 i = (n - 10 ^ k) * 10 ^ k := by
-  rw [Finset.sum_const_nat (m := 10 ^ k) (by
-    intro i hi
-    obtain ⟨hli, hui⟩ := Finset.mem_Icc.mp hi
-    have hilog := Nat.log_eq_of_pow_le_of_lt_pow (by omega : 10 ^ k ≤ i) (hui.trans_lt hhi)
-    simp [campbellH1, hilog, show ¬ i < 10 by omega])]
-  simp
 
 -- The jump of `h₂` at `10 ^ (k + 1)` is at least `p = 10 ^ k`. The number
 -- `h₂ (10 ^ (k + 1) - 1) + p` is a multiple `p * a` of `p`, and the sum defining

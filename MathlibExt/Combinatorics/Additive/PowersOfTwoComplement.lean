@@ -31,6 +31,9 @@ separate the small cutoffs from the bands contained in two residue classes.
 * T. F. Bloom, *Erdős Problems*, Problem #221. https://www.erdosproblems.com/221
 * The proof uses the lifting criterion `GaussPrimitiveRoots.isPrimitiveRoot_prime_pow`
   from `MathlibExt.NumberTheory.GaussPrimitiveRoots`.
+
+Source: T. F. Bloom, Erdős Problems, Problem #221, https://www.erdosproblems.com/221 (status PROVED
+(LEAN)). UnsolvedMath record UM-30006774 (`EP-221`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 -/
 
 open Set

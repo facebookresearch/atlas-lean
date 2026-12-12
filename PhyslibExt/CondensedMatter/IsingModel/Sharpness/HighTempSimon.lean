@@ -164,6 +164,19 @@ noncomputable def highTempSwitch (S : Finset V) (o z : V)
       A := p.H ∆ d.Q
       B := (p.F ∆ d.Q).erase s(d.x, d.y) }
 
+/-- For a valid input `(F, H)`, the exit edge of any first exit of `F ∆ H` from `S` lies in `F`:
+every edge of `H` lies inside `S`, while the exit edge has an endpoint outside `S`. -/
+private lemma highTempFirstExit_mem_F {S : Finset V} {o z : V}
+    {p : HighTempSwitchInput (V := V)} (hp : p.Valid G S o z)
+    (d : HighTempFirstExit (p.F ∆ p.H) o z S) : s(d.x, d.y) ∈ p.F := by
+  have heK := d.exit_mem
+  rw [Finset.mem_symmDiff] at heK
+  rcases heK with h | h
+  · exact h.1
+  · exfalso
+    have hinside := (mem_highTempInternalEdges G S _).mp (hp.2.1 h.1) |>.2
+    exact d.y_notMem (hinside d.y (Sym2.mem_mk_right d.x d.y))
+
 lemma highTempSwitch_mem_outputs (S : Finset V) (o z : V)
     (ho : o ∈ S) (hz : z ∉ S) (p : HighTempSwitchInput (V := V))
     (hp : p ∈ highTempSwitchInputs G S o z) :
@@ -190,15 +203,7 @@ lemma highTempSwitch_mem_outputs (S : Finset V) (o z : V)
     have he' := Finset.mem_of_mem_erase he
     rw [Finset.mem_symmDiff] at he'
     exact he'.elim (fun h => hpv.1 h.1) (fun h => hQG h.1)
-  have hexitF : s(d.x, d.y) ∈ p.F := by
-    have heK := d.exit_mem
-    change s(d.x, d.y) ∈ p.F ∆ p.H at heK
-    rw [Finset.mem_symmDiff] at heK
-    rcases heK with h | h
-    · exact h.1
-    · exfalso
-      have hinside := (mem_highTempInternalEdges G S _).mp (hpv.2.1 h.1) |>.2
-      exact d.y_notMem (hinside d.y (Sym2.mem_mk_right d.x d.y))
+  have hexitF := highTempFirstExit_mem_F G hpv d
   have hsources := hasOddBoundary_switch_erase_exit
     hpv.2.2.1 hpv.2.2.2 d.Q_sources d.ne hexitF d.exit_notMem
   rw [highTempSwitchOutputs, Finset.mem_filter]
@@ -240,11 +245,7 @@ lemma highTempSwitch_recover_H (H Q : Finset (Sym2 V)) :
 noncomputable def highTempSwitchMap (S : Finset V) (o z : V)
     (ho : o ∈ S) (hz : z ∉ S) :
     ↥(highTempSwitchInputs G S o z) → ↥(highTempSwitchOutputs G S o z) :=
-  fun p => ⟨highTempSwitch G S o z ho hz p.1 (by
-      have h := p.2
-      change p.1 ∈ Finset.univ.filter
-        (HighTempSwitchInput.Valid G S o z) at h
-      exact (Finset.mem_filter.mp h).2),
+  fun p => ⟨highTempSwitch G S o z ho hz p.1 (Finset.mem_filter.mp p.2).2,
     highTempSwitch_mem_outputs G S o z ho hz p.1 p.2⟩
 
 lemma highTempSwitchMap_injective (S : Finset V) (o z : V)
@@ -252,16 +253,8 @@ lemma highTempSwitchMap_injective (S : Finset V) (o z : V)
     Function.Injective (highTempSwitchMap G S o z ho hz) := by
   classical
   intro p q hpq
-  have hpv : p.1.Valid G S o z := by
-    have h := p.2
-    change p.1 ∈ Finset.univ.filter
-      (HighTempSwitchInput.Valid G S o z) at h
-    exact (Finset.mem_filter.mp h).2
-  have hqv : q.1.Valid G S o z := by
-    have h := q.2
-    change q.1 ∈ Finset.univ.filter
-      (HighTempSwitchInput.Valid G S o z) at h
-    exact (Finset.mem_filter.mp h).2
+  have hpv : p.1.Valid G S o z := (Finset.mem_filter.mp p.2).2
+  have hqv : q.1.Valid G S o z := (Finset.mem_filter.mp q.2).2
   let dp := highTempFirstExit G (p.1.F ∆ p.1.H)
     (highTempInput_symmDiff_subset G hpv)
     (highTempInput_symmDiff_sources G hpv) S ho hz
@@ -288,24 +281,8 @@ lemma highTempSwitchMap_injective (S : Finset V) (o z : V)
   have hB' : (p.1.F ∆ dp.Q).erase s(dq.x, dq.y) =
       (q.1.F ∆ dq.Q).erase s(dq.x, dq.y) := by
     simpa only [hx, hy] using hB
-  have hexitFp : s(dp.x, dp.y) ∈ p.1.F := by
-    have heK := dp.exit_mem
-    change s(dp.x, dp.y) ∈ p.1.F ∆ p.1.H at heK
-    rw [Finset.mem_symmDiff] at heK
-    rcases heK with h | h
-    · exact h.1
-    · exfalso
-      have hinside := (mem_highTempInternalEdges G S _).mp (hpv.2.1 h.1) |>.2
-      exact dp.y_notMem (hinside dp.y (Sym2.mem_mk_right dp.x dp.y))
-  have hexitFq : s(dq.x, dq.y) ∈ q.1.F := by
-    have heK := dq.exit_mem
-    change s(dq.x, dq.y) ∈ q.1.F ∆ q.1.H at heK
-    rw [Finset.mem_symmDiff] at heK
-    rcases heK with h | h
-    · exact h.1
-    · exfalso
-      have hinside := (mem_highTempInternalEdges G S _).mp (hqv.2.1 h.1) |>.2
-      exact dq.y_notMem (hinside dq.y (Sym2.mem_mk_right dq.x dq.y))
+  have hexitFp := highTempFirstExit_mem_F G hpv dp
+  have hexitFq := highTempFirstExit_mem_F G hqv dq
   have hK : p.1.F ∆ p.1.H = q.1.F ∆ q.1.H := by
     rw [← highTempSwitch_recover_symmDiff p.1.F p.1.H dp.Q
         hexitFp dp.exit_notMem,
@@ -358,15 +335,7 @@ lemma highTempSwitch_weight_eq (t : Sym2 V → ℝ)
   let d := highTempFirstExit G K
     (highTempInput_symmDiff_subset G hp)
     (highTempInput_symmDiff_sources G hp) S ho hz
-  have hexitF : s(d.x, d.y) ∈ p.F := by
-    have heK := d.exit_mem
-    change s(d.x, d.y) ∈ p.F ∆ p.H at heK
-    rw [Finset.mem_symmDiff] at heK
-    rcases heK with h | h
-    · exact h.1
-    · exfalso
-      have hinside := (mem_highTempInternalEdges G S _).mp (hp.2.1 h.1) |>.2
-      exact d.y_notMem (hinside d.y (Sym2.mem_mk_right d.x d.y))
+  have hexitF := highTempFirstExit_mem_F G hp d
   simpa only [highTempSwitchOutputWeight, highTempSwitchInputWeight,
     highTempSwitch, K, d] using
     prod_switch_erase_exit t p.F p.H d.Q d.Q_subset hexitF d.exit_notMem
@@ -383,11 +352,7 @@ lemma highTempSwitch_sum_le (t : Sym2 V → ℝ) (ht : ∀ e, 0 ≤ t e)
   have hweight : ∀ p : ↥(highTempSwitchInputs G S o z),
       highTempSwitchInputWeight t p.1 = highTempSwitchOutputWeight t (f p).1 := by
     intro p
-    have hpv : p.1.Valid G S o z := by
-      have h := p.2
-      change p.1 ∈ Finset.univ.filter
-        (HighTempSwitchInput.Valid G S o z) at h
-      exact (Finset.mem_filter.mp h).2
+    have hpv : p.1.Valid G S o z := (Finset.mem_filter.mp p.2).2
     exact (highTempSwitch_weight_eq G t S o z ho hz p.1 hpv).symm
   calc
     (∑ p : ↥(highTempSwitchInputs G S o z),
@@ -815,13 +780,7 @@ theorem twoPointJ_simon_finite (beta : ℝ) (J : Sym2 V → ℝ)
           twoPointJ G beta (couplingIn J S) o x *
           twoPointJ G beta J y z := by
   let t : Sym2 V → ℝ := fun e => Real.tanh (beta * J e)
-  have ht : ∀ e, 0 ≤ t e := by
-    intro e
-    change 0 ≤ Real.tanh (beta * J e)
-    rw [Real.tanh_eq_sinh_div_cosh]
-    exact div_nonneg
-      (Real.sinh_nonneg_iff.mpr (mul_nonneg hbeta (hJ e)))
-      (Real.cosh_pos _).le
+  have ht : ∀ e, 0 ≤ t e := fun e => tanh_nonneg (mul_nonneg hbeta (hJ e))
   let ZG := highTempSourceSum G.edgeFinset t ∅
   let ZS := highTempSourceSum (highTempInternalEdges G S) t ∅
   let N := highTempSourceSum G.edgeFinset t (sourcePair o z)
@@ -884,13 +843,7 @@ lemma twoPointJ_nonneg (beta : ℝ) (J : Sym2 V → ℝ)
     (hbeta : 0 ≤ beta) (hJ : ∀ e, 0 ≤ J e) (a b : V) :
     0 ≤ twoPointJ G beta J a b := by
   let t : Sym2 V → ℝ := fun e => Real.tanh (beta * J e)
-  have ht : ∀ e, 0 ≤ t e := by
-    intro e
-    change 0 ≤ Real.tanh (beta * J e)
-    rw [Real.tanh_eq_sinh_div_cosh]
-    exact div_nonneg
-      (Real.sinh_nonneg_iff.mpr (mul_nonneg hbeta (hJ e)))
-      (Real.cosh_pos _).le
+  have ht : ∀ e, 0 ≤ t e := fun e => tanh_nonneg (mul_nonneg hbeta (hJ e))
   rw [twoPointJ_high_temp_ratio]
   exact div_nonneg
     (Finset.sum_nonneg (fun F _ => Finset.prod_nonneg (fun e _ => ht e)))
@@ -912,10 +865,7 @@ lemma twoPointJ_simonLieb_finite (beta : ℝ) (J : Sym2 V → ℝ)
   · intro x y
     unfold simonWeightPair
     apply mul_nonneg
-    · rw [Real.tanh_eq_sinh_div_cosh]
-      exact div_nonneg
-        (Real.sinh_nonneg_iff.mpr (mul_nonneg hbeta (hJ s(x, y))))
-        (Real.cosh_pos _).le
+    · exact tanh_nonneg (mul_nonneg hbeta (hJ s(x, y)))
     · apply twoPointJ_nonneg G beta (couplingIn J S) hbeta
       intro e
       unfold couplingIn

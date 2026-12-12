@@ -31,6 +31,12 @@ example : (fun _ => 0) ∈ prenucleolus zeroOne := by
   · intro y _
     rw [onePlayerProfile, onePlayerProfile]
 
+-- With one player there is no proper nonempty coalition, so every slack, negative ones
+-- included, keeps the efficient payoff in the strong ε-core.
+example (ε : ℝ) : (fun _ => 0) ∈ strongEpsilonCore zeroOne ε := by
+  refine ⟨by simp [preimputations, zeroOne], ?_⟩
+  simp [show properCoalitions (Player := Fin 1) = ∅ by decide]
+
 example : (fun _ => 0) ∈ nucleolus zeroOne := by
   refine ⟨?_, ?_⟩
   · simp [imputations, preimputations, zeroOne]

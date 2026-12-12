@@ -22,7 +22,8 @@ public import Batteries.Util.ProofWanted
 
 namespace MathlibExt.GroupTheory.BrauerCharacterClassBoundWanted
 
-/-! Source record `KOU-21.92`. By Brauer's theorem, the number of
+/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`KOU-21.92`), CC BY 4.0. By Brauer's theorem, the number of
 irreducible `p`-Brauer characters of a finite group `G` equals the
 number of `p`-regular conjugacy classes of `G` (classes of elements
 whose order is not divisible by `p`); the counts below are the

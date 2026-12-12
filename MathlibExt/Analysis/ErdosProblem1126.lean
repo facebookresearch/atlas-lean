@@ -7,6 +7,16 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
+Portions of this file are adapted from:
+
+`FormalConjectures/ErdosProblems/1126.lean` (google-deepmind/formal-conjectures, commit
+4e69891d4cf600e72107fb8a41927fa323465f5d):
+Copyright 2026 The Formal Conjectures Authors.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Authors: The Formal Conjectures Authors.
+-/
+
+/-
 # Erdős Problem 1126
 -/
 module
@@ -45,11 +55,11 @@ def conjecture : Prop :=
       (∀ x y, h (x + y) = h x + h y) ∧ (∀ᵐ x ∂MeasureTheory.volume, f x = h x)
 
 /--
-**Almost additive functions agree almost everywhere with additive functions.** Let
-$f : \mathbb{R} \to \mathbb{R}$ satisfy $f(x + y) = f(x) + f(y)$ for almost every
+**Almost additive functions agreeing almost everywhere with additive functions, as a statement.**
+Let $f : \mathbb{R} \to \mathbb{R}$ satisfy $f(x + y) = f(x) + f(y)$ for almost every
 $(x, y) \in \mathbb{R}^2$ with respect to Lebesgue measure on $\mathbb{R}^2$. Then there is a
-function $h : \mathbb{R} \to \mathbb{R}$ with $h(x + y) = h(x) + h(y)$ for all
-$x, y \in \mathbb{R}$ and $f(x) = h(x)$ for almost every $x \in \mathbb{R}$.
+function $h : \mathbb{R} \to \mathbb{R}$ with $h(x + y) = h(x) + h(y)$ for all $x, y \in \mathbb{R}$
+and $f(x) = h(x)$ for almost every $x \in \mathbb{R}$.
 
 Source: de Bruijn [dB66] and Jurkat [Ju65], independently, per
 erdosproblems.com/1126, https://www.erdosproblems.com/1126. Moved from

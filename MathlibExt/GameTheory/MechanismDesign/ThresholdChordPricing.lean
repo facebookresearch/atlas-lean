@@ -213,13 +213,18 @@ end Chord
 
 section RevenueCurve
 
-/-- Probability that a value drawn from `μ` accepts the posted price `p`; ties accept. -/
+/-- **Tail mass at a posted price.** `acceptProb μ p = μ.real [p, ∞)`, the real-valued mass of the
+values at least `p` (ties accept). For a probability law `μ` it is the probability that a value
+drawn from `μ` accepts the price `p`. For an arbitrary measure it is a nonnegative real that may
+exceed `1`, and it is `0` when `μ [p, ∞) = ∞`, by the convention of `Measure.real`. -/
 noncomputable def acceptProb (μ : Measure ℝ) (p : ℝ) : ℝ := μ.real (Ici p)
 
-/-- **Price at sale quantile `q`.** The real supremum `sSup {v | q ≤ acceptProb μ v}` of the
-prices accepted with probability at least `q`. By the convention for `sSup` in `ℝ` it is `0`
-when that set is empty or not bounded above; for instance it is `0` for every `q ≤ 0`, where
-every price qualifies. Properties for probability laws on `[0, ∞)`: `quantilePrice_nonneg`,
+/-- **Price at sale quantile `q`.** `quantilePrice μ q = sSup {v | q ≤ acceptProb μ v}`, the real
+supremum of the prices whose real-valued tail mass `acceptProb μ v = μ.real [v, ∞)` is at least
+`q`. For a probability law these are the prices accepted with probability at least `q`. By the
+convention for `sSup` in `ℝ` it is `0` when that set is empty or not bounded above; for instance
+it is `0` for every `q ≤ 0`, where every price qualifies (`quantilePrice_eq_zero_of_nonpos`).
+Properties for probability laws on `[0, ∞)`: `quantilePrice_nonneg`,
 `le_acceptProb_quantilePrice`. -/
 noncomputable def quantilePrice (μ : Measure ℝ) (q : ℝ) : ℝ := sSup {v | q ≤ acceptProb μ v}
 
@@ -297,6 +302,17 @@ theorem quantilePrice_le_of_acceptProb_lt (h0 : μ (Iio 0) = 0) {s p : ℝ} (hs 
 theorem quantilePrice_nonneg (h0 : μ (Iio 0) = 0) {q : ℝ} (hq0 : 0 < q) (hq1 : q ≤ 1) :
     0 ≤ quantilePrice μ q :=
   le_csSup (bddAbove_setOf_le_acceptProb hq0) (zero_mem_setOf_le_acceptProb h0 hq1)
+
+omit [IsProbabilityMeasure μ] in
+/-- **The quantile price at a nonpositive quantile.** For every measure `μ` on `ℝ` and every real
+`q ≤ 0`, `quantilePrice μ q = 0`. Here `acceptProb μ v = μ.real [v, ∞)` is a nonnegative
+real-valued mass, an acceptance probability when `μ` is a probability law and `0` when the tail
+has infinite measure; so every `v` satisfies `q ≤ acceptProb μ v`, and the supremum of all of `ℝ`
+is `0` by the convention for `sSup` in `ℝ`. -/
+theorem quantilePrice_eq_zero_of_nonpos {q : ℝ} (hq : q ≤ 0) : quantilePrice μ q = 0 := by
+  have h : {v | q ≤ acceptProb μ v} = univ :=
+    eq_univ_of_forall fun v => hq.trans (acceptProb_nonneg (μ := μ) v)
+  rw [quantilePrice, h, Real.sSup_univ]
 
 /-- For a probability law on `[0, ∞)` (`μ (Iio 0) = 0`) and every `q ≤ 1`, the price of
 quantile `q` is accepted with probability at least `q`:

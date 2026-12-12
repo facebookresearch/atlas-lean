@@ -14,6 +14,7 @@ factorization norms, item 1.7): for a `t`-sparse matrix (rows and
 columns) in which every pair of rows intersects in at most one
 element, the discrepancy bound improves from `O(√(t log t))` to
 `O(√t)`, with one absolute constant.
+UnsolvedMath record `AIM-COMBINATORICS-0044`, dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 -/
 module
 

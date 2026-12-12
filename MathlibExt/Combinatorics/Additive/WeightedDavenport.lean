@@ -155,6 +155,15 @@ theorem weightedDavenport_eq_top_iff {G : Type*} [AddCommMonoid G] {A : Finset �
   refine forall_congr' fun ℓ => ?_
   simp only [Set.mem_ofPred_eq, not_forall, not_not, exists_prop]
 
+/-- **The empty sequence is weighted zero-sum free.** For every additive commutative monoid
+$G$ and every finite set $A$ of natural numbers, the empty sequence over $G$ is $A$-weighted
+zero-sum free, since it has no non-empty set of positions. -/
+private theorem isWeightedZeroSumFree_nil {G : Type*} [AddCommMonoid G] {A : Finset ℕ} :
+    IsWeightedZeroSumFree A ([] : List G) := by
+  intro I hI
+  obtain ⟨i, _⟩ := hI
+  exact Fin.elim0 i
+
 /-- **Weighted Davenport constant of the trivial group.** For every non-empty finite set $A$ of
 natural numbers, the $A$-weighted Davenport constant of the trivial group $\mathbb{Z}/1\mathbb{Z}$
 is $D_A(\mathbb{Z}/1\mathbb{Z}) = 1$.
@@ -162,29 +171,14 @@ is $D_A(\mathbb{Z}/1\mathbb{Z}) = 1$.
 Source: Md Ibrahim Molla, *New Families of Weight Sets Yielding Prescribed Weighted Zero-Sum Constants*, INTEGERS 26 (2026), Article A89, Section 2 (characteristic value of `D_A`). -/
 theorem weightedDavenport_zmod_one (A : Finset ℕ) (hA : A.Nonempty) :
     weightedDavenport A (ZMod 1) = 1 := by
-  have hset :
-      {ℓ | ∀ s : List (ZMod 1), s.length = ℓ → ¬ IsWeightedZeroSumFree A s} =
-        Set.Ici 1 := by
-    ext ℓ
-    constructor
-    · intro h
-      by_contra hℓ
-      change ¬1 ≤ ℓ at hℓ
-      have hzero : ℓ = 0 := by omega
-      have := h [] (by simp [hzero])
-      apply this
-      intro I hI
-      obtain ⟨i, _⟩ := hI
-      exact Fin.elim0 i
-    · intro hℓ s hs hfree
-      change 1 ≤ ℓ at hℓ
-      have hspos : 0 < s.length := by omega
-      obtain ⟨a, ha⟩ := hA
-      let i : Fin s.length := ⟨0, hspos⟩
-      have hz := hfree {i} (by simp) (fun _ => a) (by simpa using ha)
-      exact hz (Subsingleton.elim _ _)
-  rw [weightedDavenport_eq_natCast_sInf _ _ (by rw [hset]; exact Set.nonempty_Ici), hset]
-  simp
+  refine le_antisymm (weightedDavenport_le (ℓ := 1) fun s hs hfree => ?_) ?_
+  · have hspos : 0 < s.length := by omega
+    obtain ⟨a, ha⟩ := hA
+    let i : Fin s.length := ⟨0, hspos⟩
+    have hz := hfree {i} (by simp) (fun _ => a) (by simpa using ha)
+    exact hz (Subsingleton.elim _ _)
+  · have hnil := lt_weightedDavenport (isWeightedZeroSumFree_nil (G := ZMod 1) (A := A))
+    exact Order.one_le_iff_pos.mpr (by simpa using hnil)
 
 /-- **Davenport constant of the group of order two.** The ordinary Davenport constant of
 $\mathbb{Z}/2\mathbb{Z}$, that is, its $\{1\}$-weighted Davenport constant, is
@@ -207,48 +201,31 @@ theorem weightedDavenport_singleton_one_zmod_two :
     have ha' : a 0 = 1 := by
       simpa using ha 0 (by simp)
     simp [ha']
-  have hset :
-      {ℓ | ∀ s : List (ZMod 2), s.length = ℓ → ¬ IsWeightedZeroSumFree {1} s} =
-        Set.Ici 2 := by
-    ext ℓ
-    constructor
-    · intro h
-      by_contra hℓ
-      change ¬2 ≤ ℓ at hℓ
-      by_cases hzero : ℓ = 0
-      · have hempty := h [] (by simp [hzero])
-        apply hempty
-        intro I hI
-        obtain ⟨i, _⟩ := hI
-        exact Fin.elim0 i
-      · have honeLength : ℓ = 1 := by omega
-        exact h [(1 : ZMod 2)] (by simp [honeLength]) hone
-    · intro hℓ s hs hfree
-      change 2 ≤ ℓ at hℓ
-      have hslen : 2 ≤ s.length := by omega
-      let i₀ : Fin s.length := ⟨0, by omega⟩
-      let i₁ : Fin s.length := ⟨1, by omega⟩
-      have hcases : ∀ x : ZMod 2, x = 0 ∨ x = 1 := by decide
-      rcases hcases (s.get i₀) with h₀ | h₀
-      · have hz := hfree {i₀} (by simp) (fun _ => 1) (by simp)
+  refine le_antisymm (weightedDavenport_le (ℓ := 2) fun s hs hfree => ?_) ?_
+  · have hslen : 2 ≤ s.length := by omega
+    let i₀ : Fin s.length := ⟨0, by omega⟩
+    let i₁ : Fin s.length := ⟨1, by omega⟩
+    have hcases : ∀ x : ZMod 2, x = 0 ∨ x = 1 := by decide
+    rcases hcases (s.get i₀) with h₀ | h₀
+    · have hz := hfree {i₀} (by simp) (fun _ => 1) (by simp)
+      apply hz
+      simpa only [Finset.sum_singleton, one_nsmul] using h₀
+    · rcases hcases (s.get i₁) with h₁ | h₁
+      · have hz := hfree {i₁} (by simp) (fun _ => 1) (by simp)
         apply hz
-        simpa only [Finset.sum_singleton, one_nsmul] using h₀
-      · rcases hcases (s.get i₁) with h₁ | h₁
-        · have hz := hfree {i₁} (by simp) (fun _ => 1) (by simp)
-          apply hz
-          simpa only [Finset.sum_singleton, one_nsmul] using h₁
-        · have hne : i₀ ≠ i₁ := by
-            intro heq
-            simpa [i₀, i₁] using congrArg Fin.val heq
-          have hz := hfree {i₀, i₁} (by simp) (fun _ => 1) (by simp)
-          apply hz
-          rw [Finset.sum_pair hne]
-          simpa only [one_nsmul] using
-            (calc
-              s.get i₀ + s.get i₁ = 1 + 1 := congrArg₂ (· + ·) h₀ h₁
-              _ = 0 := by decide)
-  rw [weightedDavenport_eq_natCast_sInf _ _ (by rw [hset]; exact Set.nonempty_Ici), hset]
-  simp
+        simpa only [Finset.sum_singleton, one_nsmul] using h₁
+      · have hne : i₀ ≠ i₁ := by
+          intro heq
+          simpa [i₀, i₁] using congrArg Fin.val heq
+        have hz := hfree {i₀, i₁} (by simp) (fun _ => 1) (by simp)
+        apply hz
+        rw [Finset.sum_pair hne]
+        simpa only [one_nsmul] using
+          (calc
+            s.get i₀ + s.get i₁ = 1 + 1 := congrArg₂ (· + ·) h₀ h₁
+            _ = 0 := by decide)
+  · have hlt : ((1 : ℕ) : ℕ∞) < weightedDavenport {1} (ZMod 2) := lt_weightedDavenport hone
+    exact Order.add_one_le_of_lt (by simpa using hlt)
 
 /-- **A nested ceiling identity for divisors.** For all natural numbers $m, n \ge 2$ with
 $m \mid n$, we have $\lceil n / (\lceil n/(m-1) \rceil - 1) \rceil = m$.

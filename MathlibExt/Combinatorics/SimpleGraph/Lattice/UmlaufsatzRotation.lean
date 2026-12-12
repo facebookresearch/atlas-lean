@@ -217,22 +217,22 @@ theorem uc_rotDart_injective : Function.Injective uc_rotDart := by
   · exact rot90Fun_injective (by
       have := congrArg Dart.dir h; simpa only [uc_rotDart_dir] using this)
 
+/-- For sites `a` and `d`, the site `rot90Fun a + -rot90Fun (rot90Fun d)` lies in the rotated set
+`uc_rotSet K` iff `a + -rot90Fun d` lies in `K`. -/
+private theorem uc_rotSet_mem_add_neg_rot_iff (K : Set (Site 2)) (a d : Site 2) :
+    rot90Fun a + -rot90Fun (rot90Fun d) ∈ uc_rotSet K ↔ a + -rot90Fun d ∈ K := by
+  rw [show rot90Fun a + -rot90Fun (rot90Fun d) = rot90Fun (a + -rot90Fun d) by
+    rw [uc_rot90Fun_add, rot90Fun_neg]]
+  exact uc_rotSet_mem_iff K (a + -rot90Fun d)
+
 /-- The turn at a rotated dart of the rotated set equals the turn at the original dart. -/
 theorem uc_turnZ_rot (K : Set (Site 2)) (e : Dart) :
     turnZ (uc_rotSet K) (uc_rotDart e) = turnZ K e := by
   classical
   unfold turnZ
   rw [uc_rotDart_head, uc_rotDart_dir, uc_rotDart_tail]
-  have m1 : (rot90Fun e.head + -rot90Fun (rot90Fun e.dir) ∈ uc_rotSet K) ↔
-            (e.head + -rot90Fun e.dir ∈ K) := by
-    rw [show rot90Fun e.head + -rot90Fun (rot90Fun e.dir)
-        = rot90Fun (e.head + -rot90Fun e.dir) by rw [uc_rot90Fun_add, rot90Fun_neg]]
-    exact uc_rotSet_mem_iff K _
-  have m2 : (rot90Fun e.tail + -rot90Fun (rot90Fun e.dir) ∈ uc_rotSet K) ↔
-            (e.tail + -rot90Fun e.dir ∈ K) := by
-    rw [show rot90Fun e.tail + -rot90Fun (rot90Fun e.dir)
-        = rot90Fun (e.tail + -rot90Fun e.dir) by rw [uc_rot90Fun_add, rot90Fun_neg]]
-    exact uc_rotSet_mem_iff K _
+  have m1 := uc_rotSet_mem_add_neg_rot_iff K e.head e.dir
+  have m2 := uc_rotSet_mem_add_neg_rot_iff K e.tail e.dir
   by_cases h1 : e.head + -rot90Fun e.dir ∈ K
   · rw [ite_eq_left (m1.mpr h1), ite_eq_left h1]
   · rw [ite_eq_right (fun hh => h1 (m1.mp hh)), ite_eq_right h1]
@@ -247,16 +247,12 @@ theorem uc_dartNext_rot (K : Set (Site 2)) (e : Dart) :
   classical
   have m1 : ((uc_rotDart e).head + -rot90Fun (uc_rotDart e).dir ∈ uc_rotSet K) ↔
             (e.head + -rot90Fun e.dir ∈ K) := by
-    rw [uc_rotDart_head, uc_rotDart_dir,
-        show rot90Fun e.head + -rot90Fun (rot90Fun e.dir)
-        = rot90Fun (e.head + -rot90Fun e.dir) by rw [uc_rot90Fun_add, rot90Fun_neg]]
-    exact uc_rotSet_mem_iff K _
+    rw [uc_rotDart_head, uc_rotDart_dir]
+    exact uc_rotSet_mem_add_neg_rot_iff K e.head e.dir
   have m2 : ((uc_rotDart e).tail + -rot90Fun (uc_rotDart e).dir ∈ uc_rotSet K) ↔
             (e.tail + -rot90Fun e.dir ∈ K) := by
-    rw [uc_rotDart_tail, uc_rotDart_dir,
-        show rot90Fun e.tail + -rot90Fun (rot90Fun e.dir)
-        = rot90Fun (e.tail + -rot90Fun e.dir) by rw [uc_rot90Fun_add, rot90Fun_neg]]
-    exact uc_rotSet_mem_iff K _
+    rw [uc_rotDart_tail, uc_rotDart_dir]
+    exact uc_rotSet_mem_add_neg_rot_iff K e.tail e.dir
   by_cases h1 : e.head + -rot90Fun e.dir ∈ K
   · rw [dartNext_of_front_mem (uc_rotSet K) (uc_rotDart e) (m1.mpr h1),
         dartNext_of_front_mem K e h1]

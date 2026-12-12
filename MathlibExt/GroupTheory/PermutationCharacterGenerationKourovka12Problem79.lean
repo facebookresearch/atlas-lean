@@ -25,7 +25,8 @@ a two-dimensional representation pulled back from the quotient by the Klein four
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 12.79 (S. P.
-Strunkov). UnsolvedMath record UM-00700897 (`KOU-12.79`), dataset ulamai/UnsolvedMath v1.8.0.
+Strunkov). UnsolvedMath record UM-00700897 (`KOU-12.79`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 -/
 
 @[expose] public section
@@ -177,8 +178,8 @@ private theorem strunkov_isCharacter : IsCharacter (strunkovFunction a a) := by
 
 end Counterexample
 
-/-- **Strunkov's two-generation criterion fails (Kourovka 12.79).** It is not true that for every
-finite group $G$ and all $a, b \in G$ such that Strunkov's class function
+/-- **Negation of Strunkov's two-generation criterion (Kourovka 12.79), as a statement.** It is not
+true that for every finite group $G$ and all $a, b \in G$ such that Strunkov's class function
 $1^G - 1_{\langle a \rangle}^G - 1_{\langle b \rangle}^G - 1_{\langle ab \rangle}^G + 2$ is a
 character of $G$, the elements $a$ and $b$ generate $G$. Here $1_H^G$ is the permutation character
 of $G$ on the cosets of a subgroup $H$, $1^G = 1_1^G$, $\langle x \rangle$ is the cyclic subgroup

@@ -90,6 +90,14 @@ probability `s`. It is `0` for `b = 0`, and `1` for `r = 0` and `b ≥ 1`. -/
 def bandingProb (b r : ℕ) (s : ℝ) : ℝ :=
   1 - (1 - s ^ r) ^ b
 
+/-- The collision event of the AND-construction `andHash h r` on `x`, `y` is the product over
+the `r` coordinates of the collision event `{ω | h ω x = h ω y}` of one hash. -/
+private lemma andHash_collision_eq_pi (h : Ω → X → Y) (r : ℕ) (x y : X) :
+    {ω | andHash h r ω x = andHash h r ω y} =
+      Set.pi Set.univ (fun _ : Fin r => {ω | h ω x = h ω y}) := by
+  ext ω
+  simp [andHash, funext_iff]
+
 /-- **Collision probability of the AND-construction.** Under the product of `r` copies of a
 σ-finite measure `μ` on the seeds, the concatenated hash `andHash h r` collides on `x`, `y`
 with measure `μ {ω | h ω x = h ω y} ^ r`. No measurability is needed; for `r = 0` the
@@ -98,11 +106,7 @@ theorem measure_andHash_collision [MeasurableSpace Ω] (μ : Measure Ω) [SigmaF
     (h : Ω → X → Y) (r : ℕ) (x y : X) :
     Measure.pi (fun _ : Fin r => μ) {ω | andHash h r ω x = andHash h r ω y} =
       μ {ω | h ω x = h ω y} ^ r := by
-  have hset : {ω | andHash h r ω x = andHash h r ω y} =
-      Set.pi Set.univ (fun _ : Fin r => {ω | h ω x = h ω y}) := by
-    ext ω
-    simp [andHash, funext_iff]
-  rw [hset, Measure.pi_pi]
+  rw [andHash_collision_eq_pi, Measure.pi_pi]
   simp [Finset.prod_const, Finset.card_univ, Fintype.card_fin]
 
 /-- **The AND-construction is locality-sensitive.** If `h` is `(d₁, d₂, p₁, p₂)`-sensitive for
@@ -117,15 +121,10 @@ theorem isLocalitySensitive_andHash [MeasurableSpace Ω] [Finite Y] {d : X → X
       (p₂ ^ r) := by
   rw [isLocalitySensitive_iff] at hs ⊢
   obtain ⟨hlt, hmeas, hlo, hhi⟩ := hs
-  have hset : ∀ x y : X, {ω | andHash h r ω x = andHash h r ω y} =
-      Set.pi Set.univ (fun _ : Fin r => {ω | h ω x = h ω y}) := by
-    intro x y
-    ext ω
-    simp [andHash, funext_iff]
   refine ⟨hlt, ?_, ?_, ?_⟩
   · intro x y
-    rw [hset]
-    exact MeasurableSet.pi Set.finite_univ.countable (fun _ _ => hmeas x y)
+    rw [andHash_collision_eq_pi]
+    exact MeasurableSet.univ_pi fun _ => hmeas x y
   · intro x y hle
     rw [measure_andHash_collision, ENNReal.toReal_pow]
     exact pow_le_pow_left₀ hp₁ (hlo x y hle) r
@@ -150,22 +149,14 @@ private theorem toReal_measure_compl_bandCandidate [MeasurableSpace Ω] (μ : Me
     ext ω
     simp [bandCandidate, andHash, MeasurableEquiv.curry, Set.mem_pi, Set.mem_univ,
       funext_iff]
-  have hset : {v : Fin r → Ω | andHash h r v x = andHash h r v y} =
-      Set.pi Set.univ (fun _ : Fin r => {ω | h ω x = h ω y}) := by
-    ext v
-    simp [andHash, funext_iff]
   have hmeas_one : MeasurableSet {v : Fin r → Ω | andHash h r v x = andHash h r v y} := by
-    rw [hset]
-    exact MeasurableSet.pi Set.finite_univ.countable (fun _ _ => hxy)
+    rw [andHash_collision_eq_pi]
+    exact MeasurableSet.univ_pi fun _ => hxy
   have hfactor : (Measure.pi fun _ : Fin r => μ)
       {v : Fin r → Ω | andHash h r v x = andHash h r v y}ᶜ =
       1 - μ {ω | h ω x = h ω y} ^ r := by
     rw [prob_compl_eq_one_sub hmeas_one, measure_andHash_collision]
-  have hx1 : μ {ω | h ω x = h ω y} ^ r ≤ 1 := by
-    have h0 : 0 ≤ μ {ω | h ω x = h ω y} := by positivity
-    have h := pow_le_pow_left₀ h0
-      (prob_le_one (μ := μ) (s := {ω | h ω x = h ω y})) r
-    rwa [one_pow] at h
+  have hx1 : μ {ω | h ω x = h ω y} ^ r ≤ 1 := pow_le_one₀ zero_le prob_le_one
   rw [hcomp, hc.measure_preimage_equiv, Measure.pi_pi]
   simp only [hfactor, Finset.prod_const, Finset.card_univ, Fintype.card_fin,
     ENNReal.toReal_pow, ENNReal.toReal_sub_of_le hx1 ENNReal.one_ne_top, ENNReal.toReal_one]
@@ -210,9 +201,7 @@ theorem bandingProb_monotoneOn (b r : ℕ) : MonotoneOn (bandingProb b r) (Set.I
   obtain ⟨hs0, -⟩ := hs
   obtain ⟨ht0, ht1⟩ := ht
   have hpow : s ^ r ≤ t ^ r := pow_le_pow_left₀ hs0 hst r
-  have htr1 : t ^ r ≤ 1 := by
-    calc t ^ r ≤ 1 ^ r := pow_le_pow_left₀ ht0 ht1 r
-    _ = 1 := one_pow r
+  have htr1 : t ^ r ≤ 1 := pow_le_one₀ ht0 ht1
   have h2 : 0 ≤ 1 - t ^ r := by linarith
   have h3 : (1 - t ^ r) ^ b ≤ (1 - s ^ r) ^ b := pow_le_pow_left₀ h2 (by linarith) b
   unfold bandingProb
@@ -226,9 +215,7 @@ theorem bandingProb_strictMonoOn {b r : ℕ} (hb : b ≠ 0) (hr : r ≠ 0) :
   obtain ⟨hs0, -⟩ := hs
   obtain ⟨ht0, ht1⟩ := ht
   have hpow : s ^ r < t ^ r := pow_lt_pow_left₀ hst hs0 hr
-  have htr1 : t ^ r ≤ 1 := by
-    calc t ^ r ≤ 1 ^ r := pow_le_pow_left₀ ht0 ht1 r
-    _ = 1 := one_pow r
+  have htr1 : t ^ r ≤ 1 := pow_le_one₀ ht0 ht1
   have h2 : 0 ≤ 1 - t ^ r := by linarith
   have h3 : (1 - t ^ r) ^ b < (1 - s ^ r) ^ b := pow_lt_pow_left₀ (by linarith) h2 hb
   unfold bandingProb

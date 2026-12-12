@@ -93,42 +93,21 @@ theorem rcm_rightWall_reaches_in_boxMinusL (ω : ConfigSpace (Sym2 (Site 2))) (n
     ∃ (h0 : (![n, 0] : Site 2) ∈ bac_boxMinusL ω n)
       (ht : (![n, t] : Site 2) ∈ bac_boxMinusL ω n),
       ((hypercubicLattice 2).induce (bac_boxMinusL ω n)).Reachable ⟨![n, 0], h0⟩ ⟨![n, t], ht⟩ := by
-  have hn : 0 ≤ n := le_trans ht0 htn
-  have hmem : ∀ s : ℤ, 0 ≤ s → s ≤ n → (![n, s] : Site 2) ∈ bac_boxMinusL ω n := by
-    intro s hs0 hsn
-    have hR : (![n, s] : Site 2) ∈ rightSide 0 n 0 n := by
-      refine ⟨?_, by simp⟩
-      rw [mem_rect]; exact ⟨by simp [hn], by simp, by simpa using hs0, by simpa using hsn⟩
-    exact ⟨rightSide_subset hR, dcw_rightSide_notin_L ω n hnoH hR⟩
-  obtain ⟨m, hm⟩ := Int.eq_ofNat_of_zero_le ht0
+  have hmem : ∀ s : ℤ, 0 ≤ s → s ≤ n → (![n, s] : Site 2) ∈ bac_boxMinusL ω n := fun s hs0 hsn =>
+    bac_rightComplement_subset_boxMinusL ω n (bac_rightWall_mem_rightComplement ω n hnoH hs0 hsn)
+  obtain ⟨m, rfl⟩ := Int.eq_ofNat_of_zero_le ht0
+  have update_rightWall : ∀ k : ℤ, Function.update (![n, 0] : Site 2) 1 k = ![n, k] := by
+    intro k
+    simpa using (Fin.update_snoc_last (n := 1) (α := fun _ => ℤ) 0 ![n] k)
   have hseg : ∀ k : ℕ, k ≤ m →
       Function.update (![n, 0] : Site 2) 1 ((![n, 0] : Site 2) 1 + (k : ℤ))
         ∈ bac_boxMinusL ω n := by
     intro k hk
-    have hval : Function.update (![n, 0] : Site 2) 1 ((![n, 0] : Site 2) 1 + (k : ℤ))
-        = ![n, (k : ℤ)] := by funext i; fin_cases i <;> simp [Function.update]
-    rw [hval]
-    have hk' : (k : ℤ) ≤ (m : ℤ) := by exact_mod_cast hk
-    exact hmem (k : ℤ) (by positivity) (by omega)
+    simpa [update_rightWall] using hmem k (by positivity) (by omega)
   have hreach := segment_connectedWithin (d := 2) (bac_boxMinusL ω n) (1 : Fin 2)
     (![n, 0] : Site 2) m hseg
-  have e0 : Function.update (![n, 0] : Site 2) 1 ((![n, 0] : Site 2) 1 + ((0 : ℕ) : ℤ))
-      = ![n, 0] := by funext i; fin_cases i <;> simp [Function.update]
-  have em : Function.update (![n, 0] : Site 2) 1 ((![n, 0] : Site 2) 1 + (m : ℤ))
-      = ![n, t] := by
-    funext i; fin_cases i
-    · simp [Function.update]
-    · simp only [Function.update]; simp; omega
-  have h0 : (![n, 0] : Site 2) ∈ bac_boxMinusL ω n := hmem 0 le_rfl hn
-  have ht : (![n, t] : Site 2) ∈ bac_boxMinusL ω n := hmem t ht0 htn
-  refine ⟨h0, ht, ?_⟩
-  have hsub0 : (⟨![n, 0], h0⟩ : bac_boxMinusL ω n)
-      = ⟨Function.update (![n, 0] : Site 2) 1 ((![n, 0] : Site 2) 1 + ((0 : ℕ) : ℤ)),
-          hseg 0 (Nat.zero_le m)⟩ := Subtype.ext e0.symm
-  have hsubm : (⟨![n, t], ht⟩ : bac_boxMinusL ω n)
-      = ⟨Function.update (![n, 0] : Site 2) 1 ((![n, 0] : Site 2) 1 + ((m : ℕ) : ℤ)),
-          hseg m le_rfl⟩ := Subtype.ext em.symm
-  rw [hsub0, hsubm]; exact hreach
+  refine ⟨hmem 0 le_rfl (ht0.trans htn), hmem m ht0 htn, ?_⟩
+  simpa [update_rightWall] using hreach
 
 /-- Every right-complement vertex reaches `(n, 0)` inside `[0, n]² \ L`. -/
 theorem rcm_rightComplement_reaches_rightWall (ω : ConfigSpace (Sym2 (Site 2))) (n : ℤ)

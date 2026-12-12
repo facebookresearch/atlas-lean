@@ -30,7 +30,7 @@ namespace MathlibExt.AlgebraicGeometry.SecantConjectureDivisorFormAMR17Problem00
 /-!
 Source: A. Eremenko, Disconjugacy and the Secant Conjecture, Arnold Math. J. 1 (2015), Secant
 Conjecture, https://amj.math.stonybrook.edu/html-articles/Files-2015-2024/15-23/. UnsolvedMath
-record UM-01800002 (`AMR-017-0002`), dataset ulamai/UnsolvedMath v1.8.0.
+record UM-01800002 (`AMR-017-0002`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Subspaces of `ℂ^{m+p}` (`d + 1 = m + p`); a complex subspace is real when it is stable under
 coordinatewise conjugation (equivalently, spanned by real vectors). The parameters `x_{j,k}` are

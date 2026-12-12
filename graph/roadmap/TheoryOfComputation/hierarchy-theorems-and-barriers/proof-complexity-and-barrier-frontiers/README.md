@@ -1,0 +1,14 @@
+# Proof Complexity Bounds and Barrier Frontiers
+
+Proof-complexity lower bounds and optimal systems (bounded-depth Frege PHP, Grigoriev Knapsack SoS degree, Krajíček–Pudlák optimality, SoS hypercontractivity and Khot–Vishnoi refutation) paired with complexity barriers (Yao–Håstad PH vs PSPACE, Bennett–Gill random oracles, IP=PSPACE algebrization, and $\mathrm{AC}^0[p]$ vs $\mathrm{TC}^0$ naturality).
+
+## Pages
+
+- [Exponential lower bound for bounded-depth Frege proofs of the pigeonhole principle](bounded-depth-frege-pigeonhole-lower-bound.md)
+- [Grigoriev's Sum-of-Squares degree lower bound for Boolean Knapsack](grigoriev-knapsack-sos-degree-lower-bound.md)
+- [Krajíček–Pudlák criterion for optimal and $p$-optimal proof systems](krajicek-pudlak-optimal-proof-systems.md)
+- [Sum-of-Squares hypercontractivity certification and Khot–Vishnoi refutation](barak-et-al-sos-hypercontractivity-and-sse.md)
+- [Yao–Håstad oracle separation of $\mathrm{PH}$ and $\mathrm{PSPACE}$](oracle-separation-of-ph-and-pspace.md)
+- [Bennett–Gill random oracle separation ($\mathrm{P}^A \ne \mathrm{NP}^A$ with probability $1$)](random-oracle-separation-p-ne-np.md)
+- [Algebrizing inclusion of $\mathrm{IP} = \mathrm{PSPACE}$](algebrization-of-ip-equals-pspace.md)
+- [Naturality of $\mathrm{AC}^0\[p\]$ lower bounds and the $\mathrm{TC}^0$ cryptographic frontier](razborov-rudich-ac0-mod-p-vs-tc0-naturality.md)

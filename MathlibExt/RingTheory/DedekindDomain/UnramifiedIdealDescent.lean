@@ -1,5 +1,6 @@
 /-
-Copyright (c) the flt-regular authors and 2026 Anthropic, PBC.
+Copyright (c) the flt-regular authors, as recorded in that repository.
+Copyright 2026 Anthropic, PBC
 Released under the Apache License, Version 2.0.
 
 Adapted from P2M/Sol/S_flt_regular.lean, lines 2418–2510, at

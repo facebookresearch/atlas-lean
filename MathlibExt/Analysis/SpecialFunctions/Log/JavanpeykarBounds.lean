@@ -166,28 +166,26 @@ theorem smallRational_of_two_le {n : ℕ} (hn : 2 ≤ n) :
     smallRational n = (n : ℚ) / (2 * (n : ℚ) - 1) := by
   simp [smallRational, show n ≠ 1 by omega]
 
+/-- For `n ≥ 2`, the integer `2n - 1` is positive and coprime to `n` (in the `natAbs` form
+used by `Rat.num_div_eq_of_coprime` and `Rat.den_div_eq_of_coprime`). -/
+private lemma two_mul_sub_one_pos_and_coprime {n : ℕ} (hn : 2 ≤ n) :
+    (0 : ℤ) < 2 * (n : ℤ) - 1 ∧ (n : ℤ).natAbs.Coprime (2 * (n : ℤ) - 1).natAbs := by
+  have h : IsCoprime (n : ℤ) (2 * (n : ℤ) - 1) :=
+    IsCoprime.sub_one_right_of_dvd ⟨2, mul_comm 2 (n : ℤ)⟩
+  exact ⟨by omega, Int.isCoprime_iff_gcd_eq_one.mp h⟩
+
 /-- For `n ≥ 2`, `n / (2n - 1)` is in lowest terms: its numerator is `n`. -/
 theorem smallRational_num_of_two_le {n : ℕ} (hn : 2 ≤ n) : (smallRational n).num = n := by
   rw [smallRational_of_two_le hn]
-  have hcop : (n : ℤ).natAbs.Coprime (2 * (n : ℤ) - 1).natAbs := by
-    have h : IsCoprime (n : ℤ) (2 * (n : ℤ) - 1) := ⟨2, -1, by ring⟩
-    exact Int.isCoprime_iff_gcd_eq_one.mp h
-  have hpos : (0 : ℤ) < 2 * (n : ℤ) - 1 := by omega
-  have := Rat.num_div_eq_of_coprime hpos hcop
-  push_cast at this
-  exact this
+  obtain ⟨hpos, hcop⟩ := two_mul_sub_one_pos_and_coprime hn
+  exact_mod_cast Rat.num_div_eq_of_coprime hpos hcop
 
 /-- For `n ≥ 2`, `n / (2n - 1)` is in lowest terms: its denominator is `2n - 1`. -/
 theorem smallRational_den_of_two_le {n : ℕ} (hn : 2 ≤ n) :
     ((smallRational n).den : ℤ) = 2 * (n : ℤ) - 1 := by
   rw [smallRational_of_two_le hn]
-  have hcop : (n : ℤ).natAbs.Coprime (2 * (n : ℤ) - 1).natAbs := by
-    have h : IsCoprime (n : ℤ) (2 * (n : ℤ) - 1) := ⟨2, -1, by ring⟩
-    exact Int.isCoprime_iff_gcd_eq_one.mp h
-  have hpos : (0 : ℤ) < 2 * (n : ℤ) - 1 := by omega
-  have := Rat.den_div_eq_of_coprime hpos hcop
-  push_cast at this
-  exact this
+  obtain ⟨hpos, hcop⟩ := two_mul_sub_one_pos_and_coprime hn
+  exact_mod_cast Rat.den_div_eq_of_coprime hpos hcop
 
 /-- `1 / 2 ≤ aₙ ≤ 2 / 3` for `n ≥ 1`. -/
 theorem smallRational_mem_Icc {n : ℕ} (hn : 1 ≤ n) :

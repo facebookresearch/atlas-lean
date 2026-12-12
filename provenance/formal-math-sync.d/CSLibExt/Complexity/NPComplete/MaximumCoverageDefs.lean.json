@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "CSLibExt/Complexity/NPComplete/MaximumCoverageDefs.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "44d2507b929af881302b1c279570899be42c164cdbe73ae31d8ab1a1368b2987", "rationale": "Moved `MaximumCoverageInstance`, `WellFormed`, `MaximumCoverageFeasible`, `maximumCoverageDec` from WantedExt/Complexity/NPComplete/MaximumCoverageWanted.lean, preserving their names and definitions. Also: Include the problem representation and encoding in the production module documentation."}
-  ]
-}

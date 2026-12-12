@@ -57,6 +57,17 @@ unproved; it is not ported. The statements below are proved from scratch.
 variable {𝕜 : Type*} [RCLike 𝕜]
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace 𝕜 H] [CompleteSpace H]
 
+omit [CompleteSpace H] in
+/-- Let $H$ be an inner product space over an RCLike field and let $S$ be a subspace that
+admits an orthogonal projection $P$. If a continuous linear operator $T : H \to H$ satisfies
+$T(S) \subseteq S$ and $x \in S$, then $(PTP)x = Tx$. -/
+private lemma compression_apply_of_mem {S : Submodule 𝕜 H} [S.HasOrthogonalProjection]
+    {T : H →L[𝕜] H} (hS : ∀ x ∈ S, T x ∈ S) {x : H} (hx : x ∈ S) :
+    (S.starProjection ∘L T ∘L S.starProjection) x = T x := by
+  simp only [ContinuousLinearMap.comp_apply]
+  rw [Submodule.starProjection_eq_self_iff.mpr hx,
+    Submodule.starProjection_eq_self_iff.mpr (hS x hx)]
+
 /-- **Deflation step.** Let $T$ be a compact self-adjoint operator on a Hilbert space $H$ over
 $\mathbb{R}$ or $\mathbb{C}$, let $S$ be a linear subspace of $H$ that admits an orthogonal
 projection $P : H \to H$ onto $S$ and satisfies $T(S) \subseteq S$, and let $T_1 = PTP$ be the
@@ -101,14 +112,7 @@ theorem exists_next_eigenvector_of_invariant {S : Submodule 𝕜 H} [S.HasOrthog
     have h2 : v = ((r : 𝕜)⁻¹) • ((r : 𝕜) • v) := (inv_smul_smul₀ hr0' v).symm
     rw [h2]
     exact S.smul_mem _ hrv
-  have hPv : P v = v := by
-    rw [hP]
-    exact Submodule.starProjection_eq_self_iff.mpr hvS
-  have hTvS : T v ∈ S := hS v hvS
-  have hT₁v : T₁ v = T v := by
-    have e1 : T₁ v = P (T (P v)) := by simp [hT₁def]
-    rw [e1, hPv]
-    exact Submodule.starProjection_eq_self_iff.mpr hTvS
+  have hT₁v : T₁ v = T v := compression_apply_of_mem hS hvS
   refine ⟨r, v, hv_norm, hvS, ?_, ?_, ?_⟩
   · rw [← hT₁v]; exact hv_eig
   · exact hr
@@ -184,9 +188,7 @@ theorem exists_next_eigenvector_of_finite_eigenvectors
     obtain ⟨z, hzS, hzT⟩ := hne
     have hz1 : (S.starProjection ∘L T ∘L S.starProjection) z = 0 := by
       rw [h0]; simp
-    simp only [ContinuousLinearMap.comp_apply] at hz1
-    rw [Submodule.starProjection_eq_self_iff.mpr hzS,
-      Submodule.starProjection_eq_self_iff.mpr (hS z hzS)] at hz1
+    rw [compression_apply_of_mem hS hzS] at hz1
     exact hzT hz1
   obtain ⟨r, v, hv_norm, hvS, hv_eig, hr_norm, _hr_le⟩ :=
     exists_next_eigenvector_of_invariant hT hc hS hT₁
@@ -195,12 +197,8 @@ theorem exists_next_eigenvector_of_finite_eigenvectors
     exact Submodule.inner_left_of_mem_orthogonal
       (Submodule.subset_span (Set.mem_range_self i)) hvS
   · intro x hxS hx1
-    have hT₁x : (S.starProjection ∘L T ∘L S.starProjection) x = T x := by
-      have e1 : (S.starProjection ∘L T ∘L S.starProjection) x
-          = S.starProjection (T (S.starProjection x)) := by
-        simp [ContinuousLinearMap.comp_apply]
-      rw [e1, Submodule.starProjection_eq_self_iff.mpr hxS,
-        Submodule.starProjection_eq_self_iff.mpr (hS x hxS)]
+    have hT₁x : (S.starProjection ∘L T ∘L S.starProjection) x = T x :=
+      compression_apply_of_mem hS hxS
     have hle : |(S.starProjection ∘L T ∘L S.starProjection).rayleighQuotient x|
         ≤ ‖S.starProjection ∘L T ∘L S.starProjection‖ :=
       (S.starProjection ∘L T ∘L S.starProjection).rayleighQuotient_le_norm x

@@ -51,8 +51,9 @@ namespace MathlibExt.GroupTheory.PermutingConjugatesSimpleGroupKourovka10Problem
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 10.66 (A. N.
-Fomin, V. P. Shunkov). UnsolvedMath record UM-00700681 (`KOU-10.66`), dataset ulamai/UnsolvedMath
-v1.8.0.
+Fomin, V. P. Shunkov). UnsolvedMath record UM-00700681 (`KOU-10.66`), dataset
+ulamai/UnsolvedMath
+v1.8.0, CC BY 4.0.
 
 `B^g` ranges over all conjugates `g B g⁻¹`, and products of subgroups are set products.
 -/
@@ -303,16 +304,22 @@ private theorem pos_of_lvl {x : ℚ} {n : ℕ} (h1 : 1 < 2 ^ (n + 1) * x) (h2 : 
   have : (1 : ℚ) ≤ 2 ^ n := one_le_pow₀ (by norm_num)
   nlinarith
 
+/-- Comparing dyadic levels: if `2⁻ᵐ⁻¹ < a`, `b ≤ 2⁻ⁿ` and `m < n`, then `b < a`. -/
+private theorem lt_of_level_lt {a b : ℚ} {m n : ℕ} (ha : 1 < 2 ^ (m + 1) * a)
+    (hb : 2 ^ n * b ≤ 1) (hmn : m < n) : b < a := by
+  have ha0 : 0 < a := pos_of_mul_pos_right (one_pos.trans ha) (by positivity)
+  have hpow : (2 : ℚ) ^ (m + 1) ≤ 2 ^ n := pow_le_pow_right₀ (by norm_num) hmn
+  exact lt_of_mul_lt_mul_left
+    (hb.trans_lt (ha.trans_le (mul_le_mul_of_nonneg_right hpow ha0.le))) (by positivity)
+
 private theorem lvl_eq {x : ℚ} {n : ℕ} (h1 : 1 < 2 ^ (n + 1) * x) (h2 : 2 ^ n * x ≤ 1) :
     lvl x = n := by
   obtain ⟨hx, hx1⟩ := pos_of_lvl h1 h2
   obtain ⟨hl1, hl2⟩ := lvl_spec hx hx1
   rcases lt_trichotomy (lvl x) n with h | h | h
-  · have : (2 : ℚ) ^ (lvl x + 1) ≤ 2 ^ n := pow_le_pow_right₀ (by norm_num) h
-    nlinarith
+  · exact absurd (lt_of_level_lt hl1 h2 h) (lt_irrefl x)
   · exact h
-  · have : (2 : ℚ) ^ (n + 1) ≤ 2 ^ lvl x := pow_le_pow_right₀ (by norm_num) h
-    nlinarith
+  · exact absurd (lt_of_level_lt h1 hl2 h) (lt_irrefl x)
 
 /-- The infinite product of the conjugates of `g` by the powers of `x ↦ x / 2`. -/
 private def stack (g : Equiv.Perm ℚ) (x : ℚ) : ℚ :=
@@ -376,19 +383,9 @@ private theorem stack_strictMono {g : Equiv.Perm ℚ} (hg : StrictMono g) (hgs :
   by_cases hx : 0 < x ∧ x ≤ 1 <;> by_cases hy : 0 < y ∧ y ≤ 1
   · obtain ⟨h1, h2⟩ := lvl_spec hx.1 hx.2
     obtain ⟨k1, k2⟩ := lvl_spec hy.1 hy.2
-    have hmn : lvl y ≤ lvl x := by
-      by_contra hc
-      push Not at hc
-      have : (2 : ℚ) ^ (lvl x + 1) ≤ 2 ^ lvl y := pow_le_pow_right₀ (by norm_num) hc
-      nlinarith [mul_le_mul_of_nonneg_right this hy.1.le,
-        mul_lt_mul_of_pos_left hxy (by positivity : (0 : ℚ) < 2 ^ (lvl x + 1))]
+    have hmn : lvl y ≤ lvl x := le_of_not_gt fun h => lt_asymm hxy (lt_of_level_lt h1 k2 h)
     rcases hmn.lt_or_eq with hlt | heq
-    · obtain ⟨a1, a2⟩ := stack_level hg hgs h1 h2
-      obtain ⟨b1, b2⟩ := stack_level hg hgs k1 k2
-      have hsx := (stack_mem hg hgs hx).1
-      have : (2 : ℚ) ^ (lvl y + 1) ≤ 2 ^ lvl x := pow_le_pow_right₀ (by norm_num) hlt
-      have hp : (0 : ℚ) < 2 ^ (lvl y + 1) := by positivity
-      nlinarith [mul_le_mul_of_nonneg_right this hsx.le]
+    · exact lt_of_level_lt (stack_level hg hgs k1 k2).1 (stack_level hg hgs h1 h2).2 hlt
     · rw [stack_eq g h1 h2, stack_eq g k1 k2, heq]
       have hpos : (0 : ℚ) < 2 ^ lvl x := by positivity
       exact div_lt_div_of_pos_right (hg (mul_lt_mul_of_pos_left hxy hpos)) hpos
@@ -610,7 +607,7 @@ private theorem fixNeg_comparable (g : boundedAut) :
     rw [hf _ hx', perm_apply_inv]
 
 /--
-**A simple group with permuting conjugate subgroups (Kourovka 10.66 refuted).** There exist a
+**Negation of Kourovka 10.66 on permuting conjugates and simplicity, as a statement.** There exist a
 simple group $G$ and nontrivial subgroups $A$ and $B$ of $G$ such that the product set $AB$ is not
 all of $G$ and $A \cdot gBg^{-1} = gBg^{-1} \cdot A$ for every $g \in G$, where products of
 subgroups are products of subsets of $G$. So the conjecture of Kourovka Problem 10.66 is false.

@@ -7,6 +7,16 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
+Portions of this file are adapted from:
+
+`FormalConjectures/ErdosProblems/353.lean` (google-deepmind/formal-conjectures, commit
+ee045733ed45dd6c40352d322ca2268ea8abc3a5):
+Copyright 2026 The Formal Conjectures Authors.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Authors: The Formal Conjectures Authors.
+-/
+
+/-
 # Erdős Problem 353
 -/
 module
@@ -18,6 +28,7 @@ public import Mathlib.Geometry.Euclidean.Sphere.Basic
 public import Mathlib.MeasureTheory.MeasurableSpace.Basic
 public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 public import Batteries.Util.ProofWanted
+public import MathlibExt.Geometry.ErdosProblem353IsoscelesTriangleHolds
 
 @[expose] public section
 
@@ -45,13 +56,6 @@ def conjecture : Prop :=
     ∃ a ∈ A, ∃ b ∈ A, ∃ c ∈ A, ∃ d ∈ A,
       IsIsoscelesTrapezoid a b c d ∧
       volume (convexHull ℝ {a, b, c, d}) = 1
-
-/-- Infinite-measure sets contain area-1 isosceles triangles. -/
-def isoscelesTriangle : Prop :=
-  ∀ A : Set ℝ², MeasurableSet A → volume A = ⊤ →
-    ∃ a ∈ A, ∃ b ∈ A, ∃ c ∈ A,
-      IsIsosceles a b c ∧
-      volume (convexHull ℝ {a, b, c}) = 1
 
 /-- Infinite-measure sets contain area-1 right-angled triangles. -/
 def rightAngledTriangle : Prop :=
@@ -83,24 +87,6 @@ congruent-sides negative parts), https://arxiv.org/abs/2412.11725. Moved from
 `OpenConjectures/Geometry/ErdosProblem353`.
 -/
 public theorem_wanted conjecture_holds : conjecture
-
-/--
-Resolved true: Every formalized target is proved. Koizumi (arXiv:2501.01914, Proc. Amer. Math.
-Soc.) proved that every measurable planar set of infinite measure contains the vertices of an
-isosceles trapezoid, an isosceles triangle, and a right-angled triangle of area 1; Kovač and
-Predojević (arXiv:2412.11725) proved the cyclic-quadrilateral case. Their negative answer for
-convex polygons with congruent sides concerns a source variant that is not formalized here
-(erdosproblems.com/353, checked 2026-10-22: proved (Lean)). This target holds: Koizumi
-(arXiv:2501.01914) gives the affirmative answer for isosceles triangles: such a set contains the
-vertices of an isosceles triangle of area 1. Source: Junnosuke Koizumi, Isosceles trapezoids of
-unit area with vertices in sets of infinite planar measure, arXiv:2501.01914 (trapezoid,
-isosceles-triangle, and right-triangle parts), Proc. Amer. Math. Soc. 153 (2025), 4753–4758,
-https://arxiv.org/abs/2501.01914; Kovač–Predojević [KoPr24], Polygons of unit area with vertices
-in sets of infinite planar measure, arXiv:2412.11725 (cyclic-quadrilateral positive and
-congruent-sides negative parts), https://arxiv.org/abs/2412.11725. Moved from
-`OpenConjectures/Geometry/ErdosProblem353`.
--/
-public theorem_wanted isoscelesTriangle_holds : isoscelesTriangle
 
 /--
 Resolved true: Every formalized target is proved. Koizumi (arXiv:2501.01914, Proc. Amer. Math.

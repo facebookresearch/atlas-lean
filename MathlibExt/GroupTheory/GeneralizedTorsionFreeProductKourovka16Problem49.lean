@@ -31,7 +31,7 @@ The theorem `freeProductNoGeneralizedTorsion_holds` answers this question affirm
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 16.49 (V. M.
 Kopytov, N. Ya. Medvedev). UnsolvedMath record UM-00701241 (`KOU-16.49`), dataset
-ulamai/UnsolvedMath v1.8.0.
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Free products of arbitrary families of groups (`Monoid.CoprodI`), as in the problem and the
 Archive's answer; Theorem 1.5 of the resolution is stated for finitely many factors. Generalized
@@ -442,7 +442,7 @@ private theorem word_case (hG : ∀ i, ∀ a : G i, ¬ IsGeneralizedTorsion a)
 end LineAction
 
 /--
-**Free products of groups without generalized torsion have no generalized torsion.** For every
+**Kopytov–Medvedev question on generalized torsion in free products, as a statement.** For every
 family of groups $(G_i)_{i \in I}$ none of which contains a generalized torsion element (an element
 $h \ne 1$ such that some nonempty product of conjugates of $h$ is trivial), the free product of the
 family contains no generalized torsion element.

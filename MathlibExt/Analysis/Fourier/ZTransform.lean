@@ -162,14 +162,16 @@ private theorem summable_norm_geom_iff (q : ℂ) :
   simpa only [norm_pow, Real.norm_eq_abs, abs_of_nonneg (norm_nonneg q)] using
     (summable_geometric_iff_norm_lt_one (ξ := ‖q‖))
 
+/-- ROC membership, with the norm summability split over indices `n` and `-(n + 1)`, `n : ℕ`. -/
+private theorem mem_roc_iff_nat_neg {x : ℤ → ℂ} {z : ℂ} :
+    z ∈ roc x ↔ z ≠ 0 ∧ (Summable fun n : ℕ => ‖zTerm x z n‖) ∧
+      Summable fun n : ℕ => ‖zTerm x z (-(n + 1))‖ :=
+  and_congr_right fun _ => summable_int_iff_summable_nat_and_neg_add_zero
+
 /-- The right-sided geometric sequence converges absolutely exactly outside `‖a‖`. -/
 theorem mem_roc_geomRight_iff {a z : ℂ} : z ∈ roc (geomRight a) ↔ ‖a‖ < ‖z‖ := by
-  have hs : (Summable fun n : ℤ => ‖zTerm (geomRight a) z n‖) ↔ ‖a / z‖ < 1 := by
-    rw [summable_int_iff_summable_nat_and_neg_add_zero]
-    simp only [zTerm_geomRight_nat, zTerm_geomRight_neg_add_one, norm_zero, summable_zero,
-      and_true, summable_norm_geom_iff]
-  change (z ≠ 0 ∧ Summable fun n : ℤ => ‖zTerm (geomRight a) z n‖) ↔ ‖a‖ < ‖z‖
-  rw [hs]
+  simp only [mem_roc_iff_nat_neg, zTerm_geomRight_nat, zTerm_geomRight_neg_add_one, norm_zero,
+    summable_zero, and_true, summable_norm_geom_iff]
   by_cases hz : z = 0
   · simp [hz, not_lt_of_ge (norm_nonneg a)]
   · rw [norm_div, div_lt_iff₀ (norm_pos_iff.mpr hz), one_mul]
@@ -182,13 +184,9 @@ theorem mem_roc_geomLeft_iff {a z : ℂ} (ha : a ≠ 0) :
   have ht : (Summable fun n : ℕ => ‖(z / a) ^ (n + 1)‖) ↔
       (Summable fun n : ℕ => ‖(z / a) ^ n‖) :=
     (summable_nat_add_iff (f := fun n : ℕ => ‖(z / a) ^ n‖) 1)
-  have hs : (Summable fun n : ℤ => ‖zTerm (geomLeft a) z n‖) ↔ ‖z / a‖ < 1 := by
-    rw [summable_int_iff_summable_nat_and_neg_add_zero]
-    simp only [zTerm_geomLeft_nat, zTerm_geomLeft_neg_add_one, norm_zero, norm_neg, summable_zero,
-      true_and, ht, summable_norm_geom_iff]
-  change (z ≠ 0 ∧ Summable fun n : ℤ => ‖zTerm (geomLeft a) z n‖) ↔
-    0 < ‖z‖ ∧ ‖z‖ < ‖a‖
-  rw [hs, ← norm_pos_iff, norm_div, div_lt_iff₀ (norm_pos_iff.mpr ha), one_mul]
+  simp only [mem_roc_iff_nat_neg, zTerm_geomLeft_nat, zTerm_geomLeft_neg_add_one, norm_zero,
+    norm_neg, summable_zero, true_and, ht, summable_norm_geom_iff]
+  rw [← norm_pos_iff, norm_div, div_lt_iff₀ (norm_pos_iff.mpr ha), one_mul]
 
 /-- For `a ≠ 0`, the right-sided and signed left-sided geometric sequences have disjoint regions
 of convergence. -/
@@ -197,15 +195,19 @@ theorem roc_geomRight_disjoint_geomLeft {a : ℂ} (ha : a ≠ 0) :
   Set.disjoint_left.mpr fun _ hr hl =>
     lt_asymm (mem_roc_geomRight_iff.mp hr) ((mem_roc_geomLeft_iff ha).mp hl).2
 
+/-- On the ROC, the transform is the sum over indices `n` plus over `-(n + 1)`, `n : ℕ`. -/
+private theorem zTransform_eq_tsum_nat_add_tsum_neg {x : ℤ → ℂ} {z : ℂ} (hz : z ∈ roc x) :
+    zTransform x z = ∑' n : ℕ, zTerm x z n + ∑' n : ℕ, zTerm x z (-(n + 1)) := by
+  obtain ⟨hs₁, hs₂⟩ := (mem_roc_iff_nat_neg.mp hz).2
+  exact tsum_of_nat_of_neg_add_one hs₁.of_norm hs₂.of_norm
+
 /-- On its exterior ROC, the right-sided geometric transform is `z / (z - a)`. -/
 theorem zTransform_geomRight {a z : ℂ} (h : z ∈ roc (geomRight a)) :
     zTransform (geomRight a) z = z / (z - a) := by
   have hq : ‖a / z‖ < 1 := by
     rw [norm_div, div_lt_iff₀ (norm_pos_iff.mpr h.1), one_mul]
     exact mem_roc_geomRight_iff.mp h
-  have hs := summable_int_iff_summable_nat_and_neg_add_zero.mp h.2
-  rw [zTransform, tsum_of_nat_of_neg_add_one (f := zTerm (geomRight a) z)
-    hs.1.of_norm hs.2.of_norm]
+  rw [zTransform_eq_tsum_nat_add_tsum_neg h]
   simp only [zTerm_geomRight_nat, zTerm_geomRight_neg_add_one, tsum_zero, add_zero,
     tsum_geometric_of_norm_lt_one hq]
   have heq : 1 - a / z = (z - a) / z := by rw [sub_div, div_self h.1]
@@ -223,11 +225,9 @@ theorem zTransform_geomLeft {a z : ℂ} (ha : a ≠ 0) (h : z ∈ roc (geomLeft 
     rw [e] at hlt
     exact (lt_irrefl _) hlt
   have heq : 1 - z / a = (a - z) / a := by rw [sub_div, div_self ha]
-  have hs := summable_int_iff_summable_nat_and_neg_add_zero.mp h.2
   calc
     zTransform (geomLeft a) z = ∑' n : ℕ, -(z / a) * (z / a) ^ n := by
-      rw [zTransform, tsum_of_nat_of_neg_add_one (f := zTerm (geomLeft a) z)
-        hs.1.of_norm hs.2.of_norm]
+      rw [zTransform_eq_tsum_nat_add_tsum_neg h]
       simp only [zTerm_geomLeft_nat, zTerm_geomLeft_neg_add_one, tsum_zero, zero_add, pow_succ',
         neg_mul]
     _ = z / (z - a) := by
@@ -337,17 +337,13 @@ private theorem zTerm_zeroExt_neg_add_one (x : ℕ → ℂ) (z : ℂ) (n : ℕ) 
 weighted norms at a nonzero evaluation point. -/
 theorem mem_oneSidedRoc_iff {x : ℕ → ℂ} {z : ℂ} :
     z ∈ oneSidedRoc x ↔ z ≠ 0 ∧ Summable fun n : ℕ => ‖x n * z ^ (-(n : ℤ))‖ := by
-  change (z ≠ 0 ∧ Summable fun n : ℤ => ‖zTerm (ControlTheory.zeroExt ℂ ℂ x) z n‖) ↔ _
-  simp only [summable_int_iff_summable_nat_and_neg_add_zero, zTerm_zeroExt_nat,
-    zTerm_zeroExt_neg_add_one, norm_zero, summable_zero, and_true]
+  simp only [oneSidedRoc, mem_roc_iff_nat_neg, zTerm_zeroExt_nat, zTerm_zeroExt_neg_add_one,
+    norm_zero, summable_zero, and_true]
 
 /-- The one-sided transform on its ROC, written directly as a series over `ℕ`. -/
 theorem zTransformOneSided_eq_tsum {x : ℕ → ℂ} {z : ℂ} (hz : z ∈ oneSidedRoc x) :
     zTransformOneSided x z = ∑' n : ℕ, x n * z ^ (-(n : ℤ)) := by
-  have hs := summable_int_iff_summable_nat_and_neg_add_zero.mp hz.2
-  rw [zTransformOneSided, zTransform,
-    tsum_of_nat_of_neg_add_one (f := zTerm (ControlTheory.zeroExt ℂ ℂ x) z)
-      hs.1.of_norm hs.2.of_norm]
+  rw [zTransformOneSided, zTransform_eq_tsum_nat_add_tsum_neg hz]
   simp only [zTerm_zeroExt_nat, zTerm_zeroExt_neg_add_one, tsum_zero, add_zero]
 
 private theorem zTerm_advance {z : ℂ} (hz : z ≠ 0) (x : ℕ → ℂ) (n : ℕ) :

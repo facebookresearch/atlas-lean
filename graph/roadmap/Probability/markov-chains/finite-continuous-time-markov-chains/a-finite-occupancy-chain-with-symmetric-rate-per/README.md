@@ -1,0 +1,18 @@
+# A finite occupancy chain with symmetric rate perturbations
+
+- [Noise Profile](noise-profile.md)
+- [Noise](noise.md)
+- [Birth Rate](birth-rate.md)
+- [Death Rate](death-rate.md)
+- [Noise eq zero of endpoint](noise-eq-zero-of-endpoint.md)
+- [Noise nonneg](noise-nonneg.md)
+- [Birth Rate nonneg](birth-rate-nonneg.md)
+- [Death Rate nonneg](death-rate-nonneg.md)
+- [Birth Rate eq zero at top](birth-rate-eq-zero-at-top.md)
+- [Death Rate eq zero at bottom](death-rate-eq-zero-at-bottom.md)
+- [Birth Rate sub death Rate](birth-rate-sub-death-rate.md)
+- [Generator](generator.md)
+- [Generator up](generator-up.md)
+- [Generator down](generator-down.md)
+- [Generator eq zero of nonadjacent](generator-eq-zero-of-nonadjacent.md)
+- [Is Rate Matrix generator](is-rate-matrix-generator.md)

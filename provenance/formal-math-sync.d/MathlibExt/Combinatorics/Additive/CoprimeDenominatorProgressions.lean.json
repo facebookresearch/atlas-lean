@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Additive/CoprimeDenominatorProgressions.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "10ea7219cc09b2e330797c67c6b90430fd2a6b63c39f375d945023739e1cdb77", "rationale": "Move the coprime-denominator statement from WantedExt/Combinatorics/Additive/UnionTwoAPNotMSTDWanted.lean to MathlibExt with its proof, preserving its name, statement and docstring. Also: prove the rational-step natural-point uniqueness statement in MathlibExt, preserving its name and statement and the prior public import. Also: Reuse the rational-step uniqueness proof and prove the shared-denominator integer-point lemma (Kumar–Mohan–Pandey, Lemma 20), preserving both public statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/Combinatorics/Additive/UnionTwoAPNotMSTDWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
-  ]
-}

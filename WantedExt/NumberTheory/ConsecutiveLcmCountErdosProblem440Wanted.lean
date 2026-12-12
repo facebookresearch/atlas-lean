@@ -18,6 +18,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Data.Set.Card
+public import MathlibExt.NumberTheory.ConsecutiveLcmCountErdosProblem440LcmCountSqrtBoundHolds
 
 @[expose] public section
 
@@ -25,7 +26,7 @@ namespace MathlibExt.NumberTheory.ConsecutiveLcmCountErdosProblem440Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #440, https://www.erdosproblems.com/440 (status
-SOLVED). UnsolvedMath record UM-30006871 (`EP-440`), dataset ulamai/UnsolvedMath v1.8.0.
+SOLVED). UnsolvedMath record UM-30006871 (`EP-440`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `A` is given by a strictly increasing sequence of positive integers and `x` runs over the naturals;
 `A(x)` is finite. The answer to the second question, `1`, is stated without `liminf`: for every `A`
@@ -33,18 +34,6 @@ and `ε > 0`, `A(x) ≤ (1 + ε) x^{1/2}` infinitely often, and for some `A`, `A
 eventually. Compared with the formal-conjectures statement `ErdosProblems/440.lean` (equivalent,
 avoiding `liminf` on `ℝ`; no code imported).
 -/
-
-/-- `A(x)`: the number of indices `i` with `lcm(a i, a (i + 1)) ≤ x`, as `Set.ncard` (so `0` if
-there are infinitely many). Known, not proved here: there are finitely many when `a` is strictly
-increasing. -/
-noncomputable def lcmCount (a : ℕ → ℕ) (x : ℕ) : ℕ :=
-  {i : ℕ | Nat.lcm (a i) (a (i + 1)) ≤ x}.ncard
-
-/-- Erdős Problem 440, first question: `A(x) ≪ x^(1/2)` for every infinite set
-`A = {a 0 < a 1 < ⋯}` of positive integers. -/
-def lcmCountSqrtBound : Prop :=
-  ∀ a : ℕ → ℕ, StrictMono a → (∀ i, 0 < a i) →
-    ∃ C : ℝ, ∀ x : ℕ, (lcmCount a x : ℝ) ≤ C * Real.sqrt x
 
 /-- Erdős Problem 440, second question: the largest possible value of `liminf A(x) / x^(1/2)` is
 `1`: the liminf is at most `1` for every `A`, and equals `1` for some `A`. -/
@@ -55,23 +44,24 @@ def maxLiminfLcmCountRatioEqOne : Prop :=
       ∀ᶠ x : ℕ in Filter.atTop, (1 - ε) * Real.sqrt x ≤ lcmCount a x
 
 /--
-Resolved true: Erdős and Szemerédi proved `A(x) ≤ (c + o(1)) x^{1/2}` with `c = ∑_{n ≥ 1} n^{-1/2}
-(n + 1)^{-1} ≈ 1.86` (rediscovered by van Doorn), and Tao gave a short proof of `A(x) ≪ x^{1/2}`
-(erdosproblems.com/440). Source: T. F. Bloom, Erdős Problems, Problem #440,
-https://www.erdosproblems.com/440 (status SOLVED); resolution: P. Erdős and E. Szemerédi, Remarks on
-a problem of the American Mathematical Monthly, Mat. Lapok (1980), 121-124, A(x) ≤ (c + o(1))
-x^{1/2} with c = ∑_{n ≥ 1} n^{-1/2}(n + 1)^{-1} ≈ 1.86; liminf A(x)/x^{1/2} ≤ 1, attained by A = ℕ
-(erdosproblems.com/440).
--/
-public theorem_wanted lcmCountSqrtBound_holds : lcmCountSqrtBound
+**The largest liminf of the consecutive least common multiple count.**
+(i) for every strictly increasing sequence $a$ of positive integers and every $\varepsilon > 0$,
+$A(x) \le (1 + \varepsilon)\sqrt{x}$ for infinitely many $x$, and (ii) some strictly increasing
+sequence $a$ of positive integers has, for every $\varepsilon > 0$,
+$A(x) \ge (1 - \varepsilon)\sqrt{x}$ for all sufficiently large $x$; here for a strictly increasing
+sequence $a_0 < a_1 < \cdots$ of positive integers and $x \in \mathbb{N}$, $A(x)$ is the number of
+indices $i$ with $\operatorname{lcm}(a_i, a_{i+1}) \le x$. So the largest possible value of
+$\liminf_x A(x)/\sqrt{x}$ is $1$.
 
-/--
-Resolved true: Erdős and Szemerédi proved `liminf A(x)/x^{1/2} ≤ 1` for every `A`, and `A = ℕ`
-attains `1` (erdosproblems.com/440). Source: T. F. Bloom, Erdős Problems, Problem #440,
-https://www.erdosproblems.com/440 (status SOLVED); resolution: P. Erdős and E. Szemerédi, Remarks on
-a problem of the American Mathematical Monthly, Mat. Lapok (1980), 121-124, A(x) ≤ (c + o(1))
-x^{1/2} with c = ∑_{n ≥ 1} n^{-1/2}(n + 1)^{-1} ≈ 1.86; liminf A(x)/x^{1/2} ≤ 1, attained by A = ℕ
-(erdosproblems.com/440).
+It asserts the proposition [Erdős Problem 440, second
+question](max-liminf-lcm-count-ratio-eq-one.md).
+
+Sources:
+- T. F. Bloom, Erdős Problems, Problem #440, https://www.erdosproblems.com/440 (page read 11
+  December 2026, in a stored copy of 28 November 2026; records: "Taking $A=\mathbb{N}$ shows that
+  [...] is possible. Erdős and Szemerédi [ErSz80] proved that it is always $\leq 1$.").
+- P. Erdős and E. Szemerédi, Remarks on a problem of the American Mathematical Monthly, Mat.
+  Lapok (1980), 121–124.
 -/
 public theorem_wanted maxLiminfLcmCountRatioEqOne_holds : maxLiminfLcmCountRatioEqOne
 

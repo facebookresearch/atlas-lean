@@ -25,7 +25,7 @@ namespace MathlibExt.GraphTheory.RandomGraphHamiltonianErdosProblem746Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #746, https://www.erdosproblems.com/746 (status
-PROVED). UnsolvedMath record UM-30007008 (`EP-746`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30007008 (`EP-746`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The random graph with `M` edges is the uniform model `G(n, M)`. The statement quantifies over every
 edge count `M(n)` that eventually lies between `(1/2 + ε) n log n` and `n(n - 1)/2` (the upper bound

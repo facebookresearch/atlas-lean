@@ -376,18 +376,9 @@ private theorem boardWin_first {S D : Finset ℕ}
     BoardWin S true D ∅ := by
   rcases boardWin_or_boardWin hD D ∅ ∅ (by simp) with h | h
   · exact h
-  cases h with
-  | won h => exact .won h
-  | reply hD h =>
-    obtain ⟨a, ha⟩ := hD
-    refine .claim ha ?_
-    rcases (D.erase a).eq_empty_or_nonempty with hempty | hne
-    · have hw := h a ha
-      rw [hempty] at hw
-      exact .won (copy_mono hw.copy_of_empty (subset_insert _ _))
-    · refine .reply hne fun x hx ↦ ?_
-      obtain ⟨hxa, hxD⟩ := mem_erase.mp hx
-      simpa only [erase_right_comm] using (h x hxD).claimExtra (mem_erase.mpr ⟨hxa.symm, ha⟩)
+  rcases D.eq_empty_or_nonempty with rfl | ⟨a, ha⟩
+  · exact .won h.copy_of_empty
+  · exact .claim ha (h.claimExtra ha)
 
 -- Replace an off-board reply by any unused board site. Each nonterminal round uses
 -- two sites of `F`; a successful strategy can end after a lone final Maker move.

@@ -17,9 +17,12 @@ import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 # Homomorphisms from a finite abelian group to `ℚ/ℤ`
 
 For a finite abelian group `X`, the group `X →+ AddCircle (1 : ℚ)` of homomorphisms to
-`ℚ/ℤ` has at most `Nat.card X` elements.
+`ℚ/ℤ` has at most `Nat.card X` elements (`AddCircle.natCard_addMonoidHom_le`), and it is finite
+(the instance `AddCircle.finite_addMonoidHom`), as its elements take values in the
+`Nat.card X`-torsion of `ℚ/ℤ`, which is finite (`AddCircle.finite_torsion`). The bound alone
+does not give finiteness, since `Nat.card` is `0` on an infinite type.
 
-The proof embeds `ℚ/ℤ` into `ℝ/ℤ` and then into the unit circle of `ℂ` through
+The proof of the bound embeds `ℚ/ℤ` into `ℝ/ℤ` and then into the unit circle of `ℂ` through
 `AddCircle.toCircle`, which turns each homomorphism `X →+ ℚ/ℤ` into a complex additive
 character of `X`, injectively; Mathlib's `AddChar.card_eq` counts those characters.
 
@@ -72,5 +75,21 @@ public theorem natCard_addMonoidHom_le (X : Type*) [AddCommGroup X] [Finite X] :
         Nat.card_le_card_of_injective Φ hΦ
     _ = Nat.card X := by
         rw [Nat.card_eq_fintype_card, AddChar.card_eq, Nat.card_eq_fintype_card]
+
+/-- **Homomorphisms from a finite abelian group to $\mathbb{Q}/\mathbb{Z}$ form a finite
+group.** If $X$ is a finite abelian group, the group of additive homomorphisms from $X$ to
+$\mathbb{Q}/\mathbb{Z}$, realized as `AddCircle (1 : ℚ)`, is finite: each of them takes values in
+the $n$-torsion of $\mathbb{Q}/\mathbb{Z}$, where $n = \# X$, and that torsion is finite. -/
+public instance finite_addMonoidHom {X : Type*} [AddCommGroup X] [Finite X] :
+    Finite (X →+ AddCircle (1 : ℚ)) := by
+  have hn : 0 < Nat.card X := Nat.card_pos
+  have hT := (AddCircle.finite_torsion (1 : ℚ) hn).to_subtype
+  refine Finite.of_injective
+    (fun f : X →+ AddCircle (1 : ℚ) => fun y =>
+      (⟨f y, by simp [← map_nsmul, card_nsmul_eq_zero']⟩ :
+        {u : AddCircle (1 : ℚ) | Nat.card X • u = 0})) ?_
+  intro f g h
+  ext y
+  exact congrArg Subtype.val (congrFun h y)
 
 end AddCircle

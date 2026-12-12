@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 -/
 
@@ -173,25 +173,13 @@ theorem archFlowMatrix_add (d : ArchDir) (s t : ℝ) :
 theorem archFlowMatrixComplex_add (d : ArchDirComplex) (s t : ℝ) :
     archFlowMatrixComplex d (s + t)
       = archFlowMatrixComplex d s * archFlowMatrixComplex d t := by
-  cases d
-  · simpa [archFlowMatrixComplex] using splitTorusGL2Complex_add (s : ℂ) (t : ℂ)
-  · simpa [archFlowMatrixComplex] using unipotentGL2_add (s : ℂ) (t : ℂ)
-  · simpa [archFlowMatrixComplex] using lowerUnipotentGL2_add (s : ℂ) (t : ℂ)
-  · have h : (((s + t : ℝ) : ℂ) * Complex.I)
-        = (s : ℂ) * Complex.I + (t : ℂ) * Complex.I := by push_cast; ring
-    simp only [archFlowMatrixComplex]
-    rw [h]
-    exact splitTorusGL2Complex_add _ _
-  · have h : (((s + t : ℝ) : ℂ) * Complex.I)
-        = (s : ℂ) * Complex.I + (t : ℂ) * Complex.I := by push_cast; ring
-    simp only [archFlowMatrixComplex]
-    rw [h]
-    exact unipotentGL2_add _ _
-  · have h : (((s + t : ℝ) : ℂ) * Complex.I)
-        = (s : ℂ) * Complex.I + (t : ℂ) * Complex.I := by push_cast; ring
-    simp only [archFlowMatrixComplex]
-    rw [h]
-    exact lowerUnipotentGL2_add _ _
+  cases d <;> simp only [archFlowMatrixComplex, Complex.ofReal_add, add_mul]
+  · exact splitTorusGL2Complex_add (s : ℂ) (t : ℂ)
+  · exact unipotentGL2_add (s : ℂ) (t : ℂ)
+  · exact lowerUnipotentGL2_add (s : ℂ) (t : ℂ)
+  · exact splitTorusGL2Complex_add ((s : ℂ) * Complex.I) ((t : ℂ) * Complex.I)
+  · exact unipotentGL2_add ((s : ℂ) * Complex.I) ((t : ℂ) * Complex.I)
+  · exact lowerUnipotentGL2_add ((s : ℂ) * Complex.I) ((t : ℂ) * Complex.I)
 
 /-- **Real archimedean flow at a real place.** The flow matrix `archFlowMatrix d t`, included
 at the real place `w` by `archRealGLAt`. -/
@@ -270,6 +258,14 @@ private theorem conj_list_prod {G M : Type*} [Group G] [Group M] (φ : M →* G)
       _ = φ ((L.map Prod.snd).prod⁻¹ * p.2⁻¹ * a * (p.2 * (L.map Prod.snd).prod)) := by
           congr 1; group
 
+/-- Conjugating an element included at the infinite place `w` by an element included at a
+different infinite place `w'` leaves it unchanged. -/
+private theorem adelicArchGLInclAt_conj_of_ne {w w' : InfinitePlace K} (h : w ≠ w')
+    (a : GL (Fin 2) w.Completion) (b : GL (Fin 2) w'.Completion) :
+    (adelicArchGLInclAt K w' b)⁻¹ * adelicArchGLInclAt K w a * adelicArchGLInclAt K w' b
+      = adelicArchGLInclAt K w a :=
+  (adelicArchGLInclAt_commute K h.symm b a).inv_mul_cancel
+
 open Classical in
 /-- **Single-coordinate increment of an archimedean flow chart.** For a word `L₀` of real and
 complex flow letters, the chart at times `t` is the product, in word order, of the flows of the
@@ -342,15 +338,9 @@ public theorem flowChart_add_single_eq_mul_conj
           rw [ite_eq_left rfl]
           exact conjR K hw _ _
         · rw [ite_eq_right hww, inv_one, one_mul, mul_one]
-          change (adelicArchGLInclAt K w' _)⁻¹ * adelicArchGLInclAt K w _ *
-            adelicArchGLInclAt K w' _ = adelicArchGLInclAt K w _
-          exact (adelicArchGLInclAt_commute K hww _ _).inv_mul_cancel
+          exact adelicArchGLInclAt_conj_of_ne K (Ne.symm hww) _ _
       · simp only [inv_one, one_mul, mul_one]
-        have hww : w ≠ w' := fun h => by
-          subst h; exact (NumberField.InfinitePlace.not_isReal_iff_isComplex.mpr hw') hw
-        change (adelicArchGLInclAt K w' _)⁻¹ * adelicArchGLInclAt K w _ * adelicArchGLInclAt K w' _
-          = adelicArchGLInclAt K w _
-        exact (adelicArchGLInclAt_commute K (Ne.symm hww) _ _).inv_mul_cancel
+        exact adelicArchGLInclAt_conj_of_ne K (InfinitePlace.ne_of_isReal_isComplex hw hw') _ _
     have hL := conj_list_prod (archRealGLAt K hw)
       (((List.ofFn fun i : Fin L₀.length => (flow (L₀.get i) (t i), μ i))).drop (j.val + 1))
       (fun p hp a => by
@@ -378,20 +368,15 @@ public theorem flowChart_add_single_eq_mul_conj
       simp only [μ]
       rcases hi : L₀.get i with ⟨w', hw', di⟩ | ⟨w', hw', di⟩
       · simp only [inv_one, one_mul, mul_one]
-        have hww : w ≠ w' := fun h => by
-          subst h; exact (NumberField.InfinitePlace.not_isReal_iff_isComplex.mpr hw) hw'
-        change (adelicArchGLInclAt K w' _)⁻¹ * adelicArchGLInclAt K w _ * adelicArchGLInclAt K w' _
-          = adelicArchGLInclAt K w _
-        exact (adelicArchGLInclAt_commute K (Ne.symm hww) _ _).inv_mul_cancel
+        exact adelicArchGLInclAt_conj_of_ne K
+          (InfinitePlace.ne_of_isReal_isComplex hw' hw).symm _ _
       · simp only
         by_cases hww : w' = w
         · subst hww
           rw [ite_eq_left rfl]
           exact conjC K hw _ _
         · rw [ite_eq_right hww, inv_one, one_mul, mul_one]
-          change (adelicArchGLInclAt K w' _)⁻¹ * adelicArchGLInclAt K w _ *
-            adelicArchGLInclAt K w' _ = adelicArchGLInclAt K w _
-          exact (adelicArchGLInclAt_commute K hww _ _).inv_mul_cancel
+          exact adelicArchGLInclAt_conj_of_ne K (Ne.symm hww) _ _
     have hL := conj_list_prod (archComplexGLAt K hw)
       (((List.ofFn fun i : Fin L₀.length => (flow (L₀.get i) (t i), μ i))).drop (j.val + 1))
       (fun p hp a => by

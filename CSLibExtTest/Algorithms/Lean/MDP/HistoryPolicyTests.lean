@@ -109,6 +109,14 @@ private noncomputable def restricted : HistoryPolicy (fun _ : Unit => ({true} : 
   actionLaw _ _ := PMF.pure true
   available_mass _ _ a ha := PMF.pure_apply_of_ne true a (by simpa using ha)
 
+-- The only available action is `true`, so the set of available actions is nonempty.
+example : (({true} : Set Bool)).Nonempty := restricted.available_nonempty ()
+
+-- With no available action there is no policy: an action law is a PMF supported on the
+-- available actions.
+example : IsEmpty (HistoryPolicy (fun _ : Unit => (∅ : Set Bool))) :=
+  ⟨fun π => (π.available_nonempty ()).ne_empty rfl⟩
+
 example : HistoryPolicy.law toy toy_stochastic restricted () 1 ((), false, ()) = 0 := by
   apply HistoryPolicy.law_apply_eq_zero_of_not_legal
   simp [History.Legal]

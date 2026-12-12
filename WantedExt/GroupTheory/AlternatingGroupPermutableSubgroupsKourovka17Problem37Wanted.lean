@@ -27,7 +27,7 @@ namespace MathlibExt.GroupTheory.AlternatingGroupPermutableSubgroupsKourovka17Pr
 /-!
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Problem 17.37 (A. F. Vasil'ev, A. N. Skiba).
-UnsolvedMath record UM-00701339 (`KOU-17.37`), dataset ulamai/UnsolvedMath v1.8.0.
+UnsolvedMath record UM-00701339 (`KOU-17.37`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `1` and `A_m` itself are always `A_m`-permutable, so "non-trivial" means different from both, as in
 the Notebook's comments to 17.112 ("a proper `G`-permutable subgroup") and in the statement of the

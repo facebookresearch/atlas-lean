@@ -1,0 +1,22 @@
+# Babai's diameter conjecture for non-abelian finite simple groups
+
+*Babai's diameter conjecture* is the proposition, conjectured by L. Babai, that some absolute constant $C > 0$ gives $\mathrm{diam}(G) \le (\log |G|)^C$ for every non-abelian finite simple group $G$.
+
+*Babai's diameter conjecture* (posed by L. Babai; stated as Conjecture 1 in Helfgott–Seress 2014, who cite it as Conjecture 1.7 of Babai–Seress 1992) is the proposition that there exists an absolute constant $C > 0$ such that for every non-abelian finite simple group $G$,
+
+$$\mathrm{diam}(G) \le (\log |G|)^C,$$
+
+where $\log$ is the natural logarithm (equivalently $\log_2 |G|$, since $|G| \ge 60$ for every non-abelian finite simple group).
+
+## Depends on
+
+- [Worst-case Cayley diameter of a finite group](worst-case-diameter-of-a-finite-group.md)
+
+## Proof depends on
+
+None.
+
+## Sources
+
+- L. Babai and Á. Seress, *On the diameter of permutation groups*, European J. Combin. 13(4) (1992), 231–243, Conjecture 1.7, [DOI: 10.1016/s0195-6698(05)80029-0](https://doi.org/10.1016/s0195-6698(05)80029-0).
+- H. A. Helfgott and Á. Seress, *On the diameter of permutation groups*, Ann. of Math. 179(2) (2014), 611–658, Conjecture 1, [DOI: 10.4007/annals.2014.179.2.4](https://doi.org/10.4007/annals.2014.179.2.4).

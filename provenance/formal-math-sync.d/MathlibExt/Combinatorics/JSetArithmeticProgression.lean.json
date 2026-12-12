@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/JSetArithmeticProgression.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ee909f2d6082e8c56eb5d185ea9b144e6e433e2d984a0a8e1e4573ff9d96b28d", "rationale": "Move the J-set definition and the positive-integer progression statement from the wanted module, and prove the latter by testing all bounded progression coordinates simultaneously."}
-  ]
-}

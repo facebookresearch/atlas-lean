@@ -13,7 +13,7 @@ https://github.com/TianyiPeng/fermats-last-theorem at commit
 * P2M/Sol/S_Polynomial_existsUnique_monic_map_eq_dvd_of_isCoprime_of_ker_pow_eq_bot.lean
 * P2M/Sol/S_Polynomial_exists_monic_mul_eq_and_map_eq_of_isCoprime_of_isAdicComplete.lean
 and their paired Theorems/Thm_ wrappers.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0
 (https://www.apache.org/licenses/LICENSE-2.0).
 The source NOTICE also credits Mathlib, copyright its respective authors,

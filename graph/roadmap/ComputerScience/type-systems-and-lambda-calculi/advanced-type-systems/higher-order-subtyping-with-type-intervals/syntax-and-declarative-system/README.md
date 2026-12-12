@@ -1,0 +1,27 @@
+# Syntax and declarative system of F-omega with type intervals
+
+The syntax of the calculus F-omega with type intervals, renaming and substitution of its types and kinds, its contexts, and the judgment forms and inference rules of its declarative system.
+
+- [Ty](ty.md)
+- [Kind](kind.md)
+- [Rename](rename.md)
+- [Rename](rename-2.md)
+- [Shift](shift.md)
+- [Shift](shift-2.md)
+- [Lift Sub](lift-sub.md)
+- [Subst](subst.md)
+- [Subst](subst-2.md)
+- [Single](single.md)
+- [Instantiate](instantiate.md)
+- [Instantiate](instantiate-2.md)
+- [Star](star.md)
+- [Arrow](arrow.md)
+- [Tm](tm.md)
+- [Binding](binding.md)
+- [Shift](shift-3.md)
+- [Ctx](ctx.md)
+- [Lookup](lookup.md)
+- [Judgments](judgments.md)
+- [Closed](closed.md)
+- [Le](le.md)
+- [Is Declarative System](is-declarative-system.md)

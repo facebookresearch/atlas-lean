@@ -144,6 +144,18 @@ lemma moleFraction_nonneg {ι : Type*} [Fintype ι] (s : StreamFlow ι) (i : ι)
     0 ≤ Chemistry.Amounts.moleFraction s.flow i := by
   exact Chemistry.Amounts.moleFraction_nonneg s.nonneg i
 
+/-- Mole fractions are invariant under multiplying the flow vector by a common
+nonzero factor `α`, positive or negative (the algebraic core of composition
+invariance). No condition on the total flow is needed: with the convention
+`x / 0 = 0`, both sides are `0` when it is `0`. -/
+lemma moleFraction_rescale {ι : Type*} [Fintype ι] (s : StreamFlow ι)
+    {α : ℝ} (hα : α ≠ 0) :
+    Chemistry.Amounts.moleFraction (fun i => α * s.flow i) =
+      Chemistry.Amounts.moleFraction s.flow := by
+  funext i
+  simp only [Chemistry.Amounts.moleFraction, ← Finset.mul_sum]
+  rw [mul_div_mul_left _ _ hα]
+
 /-- The composition of a stream sums to one: whenever
 `s.composition = some x`, `∑ i, x i = 1`. By the imported
 `Chemistry.Amounts.sum_moleFraction`. -/
@@ -187,9 +199,7 @@ lemma composition_of_integrate {ι : Type*} [Fintype ι] (s : StreamFlow ι)
     {Δt : ℝ} (hΔt : 0 < Δt) (hs : 0 < s.total) :
     Chemistry.Amounts.moleFraction (s.integrate Δt) =
       Chemistry.Amounts.moleFraction s.flow := by
-  funext i
-  simp only [Chemistry.Amounts.moleFraction, integrate, ← Finset.mul_sum]
-  rw [mul_div_mul_left _ _ hΔt.ne']
+  exact moleFraction_rescale s hΔt.ne'
 
 /-! ## D. Mass-flow view and mass composition -/
 
@@ -341,18 +351,6 @@ lemma balance_rescale_iff {ι : Type*} [Fintype ι] {α : ℝ} (hα : 0 < α)
   · intro h i
     have hi := h i
     linear_combination α * hi
-
-/-- Mole fractions are invariant under multiplying the flow vector by a common
-nonzero factor `α`, positive or negative (the algebraic core of composition
-invariance). No condition on the total flow is needed: with the convention
-`x / 0 = 0`, both sides are `0` when it is `0`. -/
-lemma moleFraction_rescale {ι : Type*} [Fintype ι] (s : StreamFlow ι)
-    {α : ℝ} (hα : α ≠ 0) :
-    Chemistry.Amounts.moleFraction (fun i => α * s.flow i) =
-      Chemistry.Amounts.moleFraction s.flow := by
-  funext i
-  simp only [Chemistry.Amounts.moleFraction, ← Finset.mul_sum]
-  rw [mul_div_mul_left _ _ hα]
 
 /-- **Composition invariance.** Under a positive rescaling and a positive
 total flow, the rescaled stream has the same composition as the original. -/

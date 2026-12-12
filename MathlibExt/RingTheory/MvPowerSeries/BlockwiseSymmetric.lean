@@ -15,7 +15,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -164,41 +164,44 @@ theorem mem_degSet {N : ℕ} {e : Fin r →₀ ℕ} : e ∈ degSet r N ↔ e.deg
   rw [bnd, Finsupp.coe_equivFunOnFinite_symm]
   exact h ▸ Finsupp.le_degree i e
 
+/-- Coefficients of a substitution `subst a f`. Assume `a` admits substitution, every
+monomial `d.prod fun i n => a i ^ n` is the coercion of a polynomial `P d` that is homogeneous
+of degree `w d`, and `S N` is exactly the set of exponents `d` with `w d = N`. Then the
+coefficient of `subst a f` at `e` is `∑ d ∈ S e.degree, coeff d f * (P d).coeff e`. -/
+private theorem coeff_subst_eq_sum_of_isHomogeneous {a : Fin r → MvPowerSeries (Fin r) k}
+    {P : (Fin r →₀ ℕ) → MvPolynomial (Fin r) k} {w : (Fin r →₀ ℕ) → ℕ}
+    {S : ℕ → Finset (Fin r →₀ ℕ)} (ha : MvPowerSeries.HasSubst a)
+    (hP : ∀ d, (d.prod fun i n => a i ^ n) = (P d : MvPowerSeries (Fin r) k))
+    (hhom : ∀ d, (P d).IsHomogeneous (w d)) (hS : ∀ {N d}, d ∈ S N ↔ w d = N)
+    (f : MvPowerSeries (Fin r) k) (e : Fin r →₀ ℕ) :
+    MvPowerSeries.coeff e (MvPowerSeries.subst a f)
+      = ∑ d ∈ S e.degree, MvPowerSeries.coeff d f * (P d).coeff e := by
+  rw [MvPowerSeries.coeff_subst ha]
+  rw [finsum_eq_sum_of_support_subset _ (s := S e.degree) ?_]
+  · refine Finset.sum_congr rfl fun d _ => ?_
+    rw [hP, MvPolynomial.coeff_coe, smul_eq_mul]
+  · intro d hd
+    rw [Function.mem_support, hP, MvPolynomial.coeff_coe] at hd
+    rw [Finset.mem_coe, hS]
+    by_contra hne
+    exact hd (by rw [(hhom d).coeff_eq_zero (Ne.symm hne), smul_zero])
+
 theorem coeff_aeval_es (q : MvPolynomial (Fin r) k) (e : Fin r →₀ ℕ) :
     (MvPolynomial.aeval (es k r) q).coeff e
       = ∑ d ∈ wtSet r e.degree, q.coeff d * (eP (k := k) d).coeff e := by
-  conv_lhs => rw [q.as_sum, map_sum, MvPolynomial.coeff_sum]
-  simp_rw [MvPolynomial.aeval_monomial, MvPolynomial.algebraMap_eq, MvPolynomial.coeff_C_mul]
-  change ∑ d ∈ q.support, q.coeff d * (eP (k := k) d).coeff e = _
-  rw [← Finset.sum_filter_add_sum_filter_not q.support (fun d => wt d = e.degree)]
-  have h0 : ∑ d ∈ q.support.filter (fun d => ¬ wt d = e.degree),
-      q.coeff d * (eP (k := k) d).coeff e = 0 :=
-    Finset.sum_eq_zero fun d hd => by
-      rw [(eP_isHomogeneous d).coeff_eq_zero (Ne.symm (Finset.mem_filter.mp hd).2), mul_zero]
-  rw [h0, add_zero]
-  have hset : q.support.filter (fun d => wt d = e.degree)
-      = (wtSet r e.degree).filter (· ∈ q.support) := by
-    ext d
-    simp only [Finset.mem_filter, mem_wtSet]
-    exact and_comm
-  rw [hset, Finset.sum_filter]
-  refine Finset.sum_congr rfl fun d _ => ?_
-  split_ifs with h
-  · rfl
-  · rw [MvPolynomial.notMem_support_iff.mp h, zero_mul]
+  have hq : ((MvPolynomial.aeval (es k r) q : MvPolynomial (Fin r) k) : MvPowerSeries (Fin r) k)
+      = MvPowerSeries.subst (ea k r) (q : MvPowerSeries (Fin r) k) := by
+    rw [MvPowerSeries.subst_coe]
+    exact MvPolynomial.comp_aeval_apply (es k r) (MvPolynomial.coeToMvPowerSeries.algHom k) q
+  rw [← MvPolynomial.coeff_coe, hq, coeff_subst_eq_sum_of_isHomogeneous (hasSubst_ea k r)
+    prod_ea_eq_coe_eP eP_isHomogeneous mem_wtSet]
+  simp_rw [MvPolynomial.coeff_coe]
 
 theorem coeff_subst_ea (f : MvPowerSeries (Fin r) k) (e : Fin r →₀ ℕ) :
     MvPowerSeries.coeff e (MvPowerSeries.subst (ea k r) f)
-      = ∑ d ∈ wtSet r e.degree, MvPowerSeries.coeff d f * (eP (k := k) d).coeff e := by
-  rw [MvPowerSeries.coeff_subst (hasSubst_ea k r)]
-  rw [finsum_eq_sum_of_support_subset _ (s := wtSet r e.degree) ?_]
-  · refine Finset.sum_congr rfl fun d _ => ?_
-    rw [prod_ea_eq_coe_eP, MvPolynomial.coeff_coe, smul_eq_mul]
-  · intro d hd
-    rw [Function.mem_support, prod_ea_eq_coe_eP, MvPolynomial.coeff_coe] at hd
-    rw [Finset.mem_coe, mem_wtSet]
-    by_contra hne
-    exact hd (by rw [(eP_isHomogeneous d).coeff_eq_zero (Ne.symm hne), smul_zero])
+      = ∑ d ∈ wtSet r e.degree, MvPowerSeries.coeff d f * (eP (k := k) d).coeff e :=
+  coeff_subst_eq_sum_of_isHomogeneous (hasSubst_ea k r) prod_ea_eq_coe_eP eP_isHomogeneous
+    mem_wtSet f e
 
 theorem aeval_truncFinset_isHomogeneous (f : MvPowerSeries (Fin r) k) (N : ℕ) :
     (MvPolynomial.aeval (es k r) (MvPowerSeries.truncFinset k (wtSet r N) f)).IsHomogeneous N := by
@@ -223,25 +226,39 @@ theorem aeval_es_injective : Function.Injective (MvPolynomial.aeval (R := k) (es
   rw [MvPolynomial.esymmAlgHom_apply, MvPolynomial.esymmAlgHom_apply]
   exact h
 
-theorem subst_ea_injective :
-    Function.Injective (MvPowerSeries.subst (R := k) (ea k r)) := by
-  rw [← MvPowerSeries.coe_substAlgHom (hasSubst_ea k r)]
+/-- `subst a` is injective if `a` admits substitution, `aeval s` is injective, and there are
+finsets `S N` of exponents with `d ∈ S (w d)` for every exponent `d`, such that for all `f`
+and `N` the polynomial `aeval s (truncFinset k (S N) f)` is homogeneous of degree `N`, and
+for all `f` and `e` the coefficient of `subst a f` at `e` equals that of
+`aeval s (truncFinset k (S e.degree) f)`. -/
+private theorem subst_injective_of_aeval_injective {s : Fin r → MvPolynomial (Fin r) k}
+    {a : Fin r → MvPowerSeries (Fin r) k} {w : (Fin r →₀ ℕ) → ℕ}
+    {S : ℕ → Finset (Fin r →₀ ℕ)} (ha : MvPowerSeries.HasSubst a) (hw : ∀ d, d ∈ S (w d))
+    (hhom : ∀ f N,
+      (MvPolynomial.aeval s (MvPowerSeries.truncFinset k (S N) f)).IsHomogeneous N)
+    (hcoeff : ∀ f e, MvPowerSeries.coeff e (MvPowerSeries.subst a f)
+      = (MvPolynomial.aeval s (MvPowerSeries.truncFinset k (S e.degree) f)).coeff e)
+    (hinj : Function.Injective (MvPolynomial.aeval (R := k) s)) :
+    Function.Injective (MvPowerSeries.subst (R := k) a) := by
+  rw [← MvPowerSeries.coe_substAlgHom ha]
   refine (injective_iff_map_eq_zero _).mpr fun f hf => ?_
   rw [MvPowerSeries.coe_substAlgHom] at hf
   ext d
-
-  have hP : MvPolynomial.aeval (es k r) (MvPowerSeries.truncFinset k (wtSet r (wt d)) f) = 0 := by
+  have hP : MvPolynomial.aeval s (MvPowerSeries.truncFinset k (S (w d)) f) = 0 := by
     ext e
-    by_cases he : e.degree = wt d
-    · rw [← he, ← coeff_subst_ea_eq_coeff_aeval, hf, map_zero]
+    by_cases he : e.degree = w d
+    · rw [← he, ← hcoeff, hf, map_zero]
       simp
-    · rw [(aeval_truncFinset_isHomogeneous f (wt d)).coeff_eq_zero he]
+    · rw [(hhom f (w d)).coeff_eq_zero he]
       simp
-  have h0 : MvPowerSeries.truncFinset k (wtSet r (wt d)) f = 0 :=
-    aeval_es_injective (by rw [hP, map_zero])
+  have h0 : MvPowerSeries.truncFinset k (S (w d)) f = 0 := hinj (by rw [hP, map_zero])
   have := congrArg (fun p => p.coeff d) h0
-  rwa [MvPowerSeries.coeff_truncFinset_of_mem _ (mem_wtSet.mpr rfl),
-    MvPolynomial.coeff_zero] at this
+  rwa [MvPowerSeries.coeff_truncFinset_of_mem _ (hw d), MvPolynomial.coeff_zero] at this
+
+theorem subst_ea_injective :
+    Function.Injective (MvPowerSeries.subst (R := k) (ea k r)) :=
+  subst_injective_of_aeval_injective (hasSubst_ea k r) (fun _ => mem_wtSet.mpr rfl)
+    aeval_truncFinset_isHomogeneous coeff_subst_ea_eq_coeff_aeval aeval_es_injective
 
 theorem rename_subst_ea (σ : Equiv.Perm (Fin r)) (f : MvPowerSeries (Fin r) k) :
     MvPowerSeries.rename σ (MvPowerSeries.subst (ea k r) f) = MvPowerSeries.subst (ea k r) f := by
@@ -948,39 +965,21 @@ theorem coeff_aeval_bes (q : MvPolynomial (Fin (∑ j, rs j)) k) (e : Fin (∑ j
     (MvPolynomial.aeval (bes k m rs) q).coeff e
       = ∑ d ∈ bwtSet e.degree,
           q.coeff d * (beP (k := k) (rs := rs) d).coeff e := by
-  conv_lhs => rw [q.as_sum, map_sum, MvPolynomial.coeff_sum]
-  simp_rw [MvPolynomial.aeval_monomial, MvPolynomial.algebraMap_eq, MvPolynomial.coeff_C_mul]
-  change ∑ d ∈ q.support, q.coeff d * (beP (k := k) d).coeff e = _
-  rw [← Finset.sum_filter_add_sum_filter_not q.support (fun d => bwt d = e.degree)]
-  have h0 : ∑ d ∈ q.support.filter (fun d => ¬ bwt d = e.degree),
-      q.coeff d * (beP (k := k) (rs := rs) d).coeff e = 0 :=
-    Finset.sum_eq_zero fun d hd => by
-      rw [(beP_isHomogeneous d).coeff_eq_zero (Ne.symm (Finset.mem_filter.mp hd).2), mul_zero]
-  rw [h0, add_zero]
-  have hset : q.support.filter (fun d => bwt d = e.degree)
-      = (bwtSet (rs := rs) e.degree).filter (· ∈ q.support) := by
-    ext d
-    simp only [Finset.mem_filter, mem_bwtSet]
-    exact and_comm
-  rw [hset, Finset.sum_filter]
-  refine Finset.sum_congr rfl fun d _ => ?_
-  split_ifs with h
-  · rfl
-  · rw [MvPolynomial.notMem_support_iff.mp h, zero_mul]
+  have hq : ((MvPolynomial.aeval (bes k m rs) q : MvPolynomial (Fin (∑ j, rs j)) k)
+        : MvPowerSeries (Fin (∑ j, rs j)) k)
+      = MvPowerSeries.subst (bea k m rs) (q : MvPowerSeries (Fin (∑ j, rs j)) k) := by
+    rw [MvPowerSeries.subst_coe]
+    exact MvPolynomial.comp_aeval_apply (bes k m rs) (MvPolynomial.coeToMvPowerSeries.algHom k) q
+  rw [← MvPolynomial.coeff_coe, hq, coeff_subst_eq_sum_of_isHomogeneous (hasSubst_bea k m rs)
+    prod_bea_eq_coe_beP beP_isHomogeneous mem_bwtSet]
+  simp_rw [MvPolynomial.coeff_coe]
 
 theorem coeff_subst_bea (f : MvPowerSeries (Fin (∑ j, rs j)) k) (e : Fin (∑ j, rs j) →₀ ℕ) :
     MvPowerSeries.coeff e (MvPowerSeries.subst (bea k m rs) f)
       = ∑ d ∈ bwtSet e.degree,
-          MvPowerSeries.coeff d f * (beP (k := k) (rs := rs) d).coeff e := by
-  rw [MvPowerSeries.coeff_subst (hasSubst_bea k m rs)]
-  rw [finsum_eq_sum_of_support_subset _ (s := bwtSet (rs := rs) e.degree) ?_]
-  · refine Finset.sum_congr rfl fun d _ => ?_
-    rw [prod_bea_eq_coe_beP, MvPolynomial.coeff_coe, smul_eq_mul]
-  · intro d hd
-    rw [Function.mem_support, prod_bea_eq_coe_beP, MvPolynomial.coeff_coe] at hd
-    rw [Finset.mem_coe, mem_bwtSet]
-    by_contra hne
-    exact hd (by rw [(beP_isHomogeneous d).coeff_eq_zero (Ne.symm hne), smul_zero])
+          MvPowerSeries.coeff d f * (beP (k := k) (rs := rs) d).coeff e :=
+  coeff_subst_eq_sum_of_isHomogeneous (hasSubst_bea k m rs) prod_bea_eq_coe_beP
+    beP_isHomogeneous mem_bwtSet f e
 
 theorem aeval_truncFinset_isHomogeneous (f : MvPowerSeries (Fin (∑ j, rs j)) k) (N : ℕ) :
     (MvPolynomial.aeval (bes k m rs)
@@ -1001,24 +1000,9 @@ theorem coeff_subst_bea_eq_coeff_aeval (f : MvPowerSeries (Fin (∑ j, rs j)) k)
   rw [MvPowerSeries.coeff_truncFinset_of_mem _ hd]
 
 theorem subst_bea_injective :
-    Function.Injective (MvPowerSeries.subst (R := k) (bea k m rs)) := by
-  rw [← MvPowerSeries.coe_substAlgHom (hasSubst_bea k m rs)]
-  refine (injective_iff_map_eq_zero _).mpr fun f hf => ?_
-  rw [MvPowerSeries.coe_substAlgHom] at hf
-  ext d
-  have hP : MvPolynomial.aeval (bes k m rs)
-      (MvPowerSeries.truncFinset k (bwtSet (rs := rs) (bwt d)) f) = 0 := by
-    ext e
-    by_cases he : e.degree = bwt d
-    · rw [← he, ← coeff_subst_bea_eq_coeff_aeval, hf, map_zero]
-      simp
-    · rw [(aeval_truncFinset_isHomogeneous f (bwt d)).coeff_eq_zero he]
-      simp
-  have h0 : MvPowerSeries.truncFinset k (bwtSet (rs := rs) (bwt d)) f = 0 :=
-    aeval_bes_injective k m rs (by rw [hP, map_zero])
-  have := congrArg (fun p => p.coeff d) h0
-  rwa [MvPowerSeries.coeff_truncFinset_of_mem _ (mem_bwtSet.mpr rfl), MvPolynomial.coeff_zero]
-    at this
+    Function.Injective (MvPowerSeries.subst (R := k) (bea k m rs)) :=
+  subst_injective_of_aeval_injective (hasSubst_bea k m rs) (fun _ => mem_bwtSet.mpr rfl)
+    aeval_truncFinset_isHomogeneous coeff_subst_bea_eq_coeff_aeval (aeval_bes_injective k m rs)
 
 theorem rename_subst_bea (σ : ∀ j, Equiv.Perm (Fin (rs j)))
     (f : MvPowerSeries (Fin (∑ j, rs j)) k) :

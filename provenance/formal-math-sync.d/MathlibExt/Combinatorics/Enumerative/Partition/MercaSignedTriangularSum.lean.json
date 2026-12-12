@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/Partition/MercaSignedTriangularSum.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "995e8fd6bf7c0e91d542dc2bddd8d934537cf01fab155ff3d5a33e2c437dbc32", "rationale": "Move the signed triangular sum identity from WantedExt/Combinatorics/Enumerative/Partition/MercaDistinctPartsSumWanted.lean after proving it, preserving its full name, statement, and docstring. Also: Prove the triangular recurrence for odd-part overpartitions and move its original statement and docstring from WantedExt. Also: Use the existing triangular theta series and give the exact Berndt locator for the theta notation and Jacobi triple product. Also: Prove the signed triangular sum for parts of multiplicity at least m and retain its original statement, docstring and public import."}
-  ]
-}

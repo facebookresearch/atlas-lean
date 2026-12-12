@@ -12,11 +12,13 @@ public import Batteries.Util.ProofWanted
 public import Domains.Biology.CancerGenomics.RandomFitnessGenerations
 public import MathlibExt.Probability.StableDistribution
 public import Mathlib.Topology.ContinuousMap.Bounded.Basic
+public import Domains.Biology.CancerGenomics.RandomFitnessGenerationsMeanFromAsymptotics
 
 /-!
 # Limit theorems for mutant generations under bounded random fitness increments
 
-Deferred limit theorems of Durrett, Foo, Leder, Mayberry and Michor for the model of
+Limit theorems of Durrett, Foo, Leder, Mayberry and Michor (Theorems 2 and 3 deferred here) for
+the model of
 `Domains.Biology.CancerGenomics.RandomFitnessGenerations`: type-`0` cells number
 `V₀ e^{λ₀ t}` with `λ₀ = a₀ - d₀ > 0` (birth rate `a₀`, death rate `d₀ ≥ 0`), type-`(k-1)` cells
 produce type-`k` mutants at rate `u_k`, and each mutation adds to the birth rate an independent
@@ -32,7 +34,9 @@ generation has the law `firstGenerationLaw V₀ a₀ d₀ u₁ b g t`; write `α
 * `firstGeneration_poisson_limit` (Theorem 3): the expected number of first-generation clones
   whose rescaled size exceeds `z` tends to `A_1(λ₀, b) u₁ V₀ z^{-α}`, and `V₁` is the law of the
   sum of the points of a Poisson process on `(0, ∞)` with that mean measure.
-* `meanFrom_asymptotics` (Theorem 4): the mean integral of the `k`-th generation satisfies
+* `meanFrom_asymptotics` (Theorem 4), proved in
+  `Domains.Biology.CancerGenomics.RandomFitnessGenerationsMeanFromAsymptotics`: the mean
+  integral of the `k`-th generation satisfies
   `V₀ M_k(t) ∼ V₀ u₁ ⋯ u_k g(b)^k e^{(λ₀ + k b) t} / (t^k b^k k!)`. Its case `k = 1` is
   `Domains.Biology.CancerGenomics.RandomFitnessGenerations.tendsto_meanFrom_one`.
 
@@ -119,22 +123,5 @@ public theorem_wanted firstGeneration_poisson_limit {V₀ a₀ d₀ u₁ b G : �
       ∀ θ : ℝ, 0 ≤ θ → ∫ v, exp (-(θ * v)) ∂V = exp (-∫ z, (1 - exp (-(θ * z)))
         ∂(poissonMeanMeasure (poissonConst (g b) a₀ (a₀ - d₀) b * u₁ * V₀)
           ((a₀ - d₀) / (a₀ - d₀ + b))))
-
-/-- **Asymptotics of the `k`-th generation mean integral (Theorem 4).** Let `k ≥ 1`, `V₀ > 0`,
-`λ₀ > 0`, `b > 0`, `u_j > 0` for `1 ≤ j ≤ k`, and let `g` be measurable with `0 ≤ g ≤ G` on
-`[0, b]`, continuous at `b` from the left and with `g(b) > 0`. Then the mean integral `V₀ M_k(t)`,
-`M_k = meanFrom b g u k λ₀`, satisfies
-`V₀ M_k(t) ∼ V₀ u₁ ⋯ u_k g(b)^k e^{(λ₀ + k b) t} / (t^k b^k k!)` as `t → ∞`.
-
-Source: R. Durrett, J. Foo, K. Leder, J. Mayberry, F. Michor, Theor. Popul. Biol. 78 (2010);
-arXiv:1003.1927, Section 1.1, Theorem 4; proof from Eq. (4.1) in Section 4. -/
-public theorem_wanted meanFrom_asymptotics {V₀ l₀ b G : ℝ} {g : ℝ → ℝ} {u : ℕ → ℝ} {k : ℕ}
-    (hk : 1 ≤ k) (hV₀ : 0 < V₀) (hl₀ : 0 < l₀) (hb : 0 < b)
-    (hu : ∀ j ∈ Finset.Icc 1 k, 0 < u j) (hgm : Measurable g)
-    (hg : ∀ x ∈ Icc 0 b, 0 ≤ g x ∧ g x ≤ G) (hgc : ContinuousWithinAt g (Iic b) b)
-    (hgb : 0 < g b) :
-    Tendsto (fun t : ℝ => V₀ * meanFrom b g u k l₀ t /
-      (V₀ * (∏ j ∈ Finset.Icc 1 k, u j) * g b ^ k / (t ^ k * b ^ k * k.factorial) *
-        exp ((l₀ + k * b) * t))) atTop (𝓝 1)
 
 end WantedExt.Biology.CancerGenomics.RandomFitnessGenerationsWanted

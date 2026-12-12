@@ -191,44 +191,48 @@ private theorem SlowStep.inv {s : ℕ → ℝ} (hs : SlowStep s) : SlowStep fun 
 private theorem natCast_sub_one {l : ℕ} (hl : 1 ≤ l) : ((l - 1 : ℕ) : ℝ) = (l : ℝ) - 1 := by
   rw [Nat.cast_sub hl, Nat.cast_one]
 
-private theorem slowStep_log : SlowStep fun l : ℕ => Real.log l := by
+/-- A weight `s` tending to infinity satisfies `SlowStep` if, eventually, `s (l - 1) ≤ s l` and
+`s l - s (l - 1) ≤ log l - log (l - 1)`. -/
+private theorem SlowStep.of_sub_le_log {s : ℕ → ℝ} (hs : Tendsto s atTop atTop)
+    (h : ∀ᶠ l : ℕ in atTop,
+      s (l - 1) ≤ s l ∧ s l - s (l - 1) ≤ Real.log l - Real.log ((l : ℝ) - 1)) :
+    SlowStep s := by
   unfold SlowStep
-  have hlog : Tendsto (fun l : ℕ => Real.log l) atTop atTop :=
-    Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
   refine squeeze_zero_norm' ?_
-    (tendsto_const_nhds.div_atTop hlog : Tendsto (fun l : ℕ => (2 : ℝ) / Real.log l) atTop (𝓝 0))
-  filter_upwards [eventually_ge_atTop 3] with l hl
+    (tendsto_const_nhds.div_atTop hs : Tendsto (fun l : ℕ => (2 : ℝ) / s l) atTop (𝓝 0))
+  filter_upwards [eventually_ge_atTop 3, h, hs.eventually_gt_atTop 0] with l hl ⟨hmono, hle⟩ hpos
   have hl' : (3 : ℝ) ≤ l := by exact_mod_cast hl
-  rw [natCast_sub_one (by omega)]
   set x : ℝ := (l : ℝ) with hx
   have hx1 : 0 < x - 1 := by linarith
-  have hb : 0 < Real.log x := Real.log_pos (by linarith)
-  have hab : Real.log (x - 1) ≤ Real.log x := Real.log_le_log hx1 (by linarith)
   have hdiff : Real.log x - Real.log (x - 1) ≤ 1 / (x - 1) := by
     rw [← Real.log_div (by linarith) hx1.ne']
     calc Real.log (x / (x - 1)) ≤ x / (x - 1) - 1 :=
           Real.log_le_sub_one_of_pos (by positivity)
       _ = 1 / (x - 1) := by field_simp; ring
-  calc ‖x * (Real.log (x - 1) / Real.log x - 1)‖
-      = x * (Real.log x - Real.log (x - 1)) / Real.log x := by
-        rw [show x * (Real.log (x - 1) / Real.log x - 1) =
-            -(x * (Real.log x - Real.log (x - 1)) / Real.log x) by field_simp; ring,
+  calc ‖x * (s (l - 1) / s l - 1)‖
+      = x * (s l - s (l - 1)) / s l := by
+        rw [show x * (s (l - 1) / s l - 1) = -(x * (s l - s (l - 1)) / s l) by field_simp; ring,
           norm_neg, Real.norm_eq_abs, abs_of_nonneg]
-        have := sub_nonneg.2 hab
+        have := sub_nonneg.2 hmono
         positivity
-    _ ≤ x * (1 / (x - 1)) / Real.log x := by
+    _ ≤ x * (1 / (x - 1)) / s l := by
         gcongr
-    _ ≤ 2 / Real.log x := by
+        linarith
+    _ ≤ 2 / s l := by
         gcongr
         rw [mul_one_div, div_le_iff₀ hx1]
         linarith
 
+private theorem slowStep_log : SlowStep fun l : ℕ => Real.log l := by
+  refine SlowStep.of_sub_le_log (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop) ?_
+  filter_upwards [eventually_ge_atTop 2] with l hl
+  have hl' : (2 : ℝ) ≤ l := by exact_mod_cast hl
+  rw [natCast_sub_one (by omega)]
+  exact ⟨Real.log_le_log (by linarith) (by linarith), le_rfl⟩
+
 private theorem slowStep_loglog : SlowStep fun l : ℕ => Real.log (Real.log l) := by
-  unfold SlowStep
-  have hloglog : Tendsto (fun l : ℕ => Real.log (Real.log l)) atTop atTop :=
-    Real.tendsto_log_atTop.comp (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop)
-  refine squeeze_zero_norm' ?_ (tendsto_const_nhds.div_atTop hloglog :
-    Tendsto (fun l : ℕ => (2 : ℝ) / Real.log (Real.log l)) atTop (𝓝 0))
+  refine SlowStep.of_sub_le_log
+    (Real.tendsto_log_atTop.comp (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop)) ?_
   filter_upwards [eventually_ge_atTop 4] with l hl
   have hl' : (4 : ℝ) ≤ l := by exact_mod_cast hl
   rw [natCast_sub_one (by omega)]
@@ -240,35 +244,13 @@ private theorem slowStep_loglog : SlowStep fun l : ℕ => Real.log (Real.log l) 
   have ha1 : 1 ≤ Real.log (x - 1) := (Real.le_log_iff_exp_le hx1).2 he
   have hab : Real.log (x - 1) < Real.log x := Real.log_lt_log hx1 (by linarith)
   have hb1 : 1 < Real.log x := lt_of_le_of_lt ha1 hab
-  have hB : 0 < Real.log (Real.log x) := Real.log_pos hb1
-  have hAB : Real.log (Real.log (x - 1)) ≤ Real.log (Real.log x) :=
-    Real.log_le_log (by linarith) hab.le
-  have hdiff : Real.log x - Real.log (x - 1) ≤ 1 / (x - 1) := by
-    rw [← Real.log_div (by linarith) hx1.ne']
-    calc Real.log (x / (x - 1)) ≤ x / (x - 1) - 1 :=
-          Real.log_le_sub_one_of_pos (by positivity)
-      _ = 1 / (x - 1) := by field_simp; ring
-  have hdiff2 : Real.log (Real.log x) - Real.log (Real.log (x - 1)) ≤ 1 / (x - 1) := by
-    rw [← Real.log_div (by linarith) (by linarith)]
-    calc Real.log (Real.log x / Real.log (x - 1))
-        ≤ Real.log x / Real.log (x - 1) - 1 := Real.log_le_sub_one_of_pos (by positivity)
-      _ = (Real.log x - Real.log (x - 1)) / Real.log (x - 1) := by field_simp
-      _ ≤ (Real.log x - Real.log (x - 1)) / 1 := by gcongr
-      _ ≤ 1 / (x - 1) := by rw [div_one]; exact hdiff
-  calc ‖x * (Real.log (Real.log (x - 1)) / Real.log (Real.log x) - 1)‖
-      = x * (Real.log (Real.log x) - Real.log (Real.log (x - 1))) / Real.log (Real.log x) := by
-        rw [show x * (Real.log (Real.log (x - 1)) / Real.log (Real.log x) - 1) =
-            -(x * (Real.log (Real.log x) - Real.log (Real.log (x - 1))) /
-              Real.log (Real.log x)) by field_simp; ring,
-          norm_neg, Real.norm_eq_abs, abs_of_nonneg]
-        have := sub_nonneg.2 hAB
-        positivity
-    _ ≤ x * (1 / (x - 1)) / Real.log (Real.log x) := by
-        gcongr
-    _ ≤ 2 / Real.log (Real.log x) := by
-        gcongr
-        rw [mul_one_div, div_le_iff₀ hx1]
-        linarith
+  refine ⟨Real.log_le_log (by linarith) hab.le, ?_⟩
+  rw [← Real.log_div (by linarith) (by linarith)]
+  calc Real.log (Real.log x / Real.log (x - 1))
+      ≤ Real.log x / Real.log (x - 1) - 1 := Real.log_le_sub_one_of_pos (by positivity)
+    _ = (Real.log x - Real.log (x - 1)) / Real.log (x - 1) := by field_simp
+    _ ≤ (Real.log x - Real.log (x - 1)) / 1 := by gcongr
+    _ = Real.log x - Real.log (x - 1) := div_one _
 
 /-- **Summation of slowly varying weights.** If the weight `s` is eventually positive, changes by
 `o(1/l)` in relative size per step, and `x ^ (a + 1) * s x → ∞`, then
@@ -497,11 +479,16 @@ private theorem alt_one (b : ℕ → ℝ) (r : ℕ) :
   rw [h1, h2, h0, h0']
   simp
 
-/-- Along the even indices, alternating partial summation of order `2j` is plain iterated
-summation of order `j`. -/
-private theorem alt_even (b : ℕ → ℝ) (r j : ℕ) :
-    (fun n => signedIteratedPartialSum true b (r + 1 + 2 * j) (2 * n)) =
-      signedIteratedPartialSum false (fun i => signedIteratedPartialSum true b (r + 1) (2 * i))
+/-- For `b : ℕ → ℝ`, write `S_k n = signedIteratedPartialSum true b k n`. Suppose `f : ℕ → ℕ`
+satisfies `f 0 = 0` and `S_{R+3}(f (n+1)) = S_{R+3}(f n) + S_{R+1}(f (n+1))` for all `R n : ℕ`.
+Then for `r j : ℕ`, the sequence `n ↦ S_{r+1+2*j}(f n)` is the result of applying `j` plain
+partial summations to `n ↦ S_{r+1}(f n)`. -/
+private theorem alt_comp_eq_plain_iterated_sum (b : ℕ → ℝ) (r : ℕ) {f : ℕ → ℕ} (hf0 : f 0 = 0)
+    (hf : ∀ R n, signedIteratedPartialSum true b (R + 3) (f (n + 1)) =
+      signedIteratedPartialSum true b (R + 3) (f n) +
+        signedIteratedPartialSum true b (R + 1) (f (n + 1))) (j : ℕ) :
+    (fun n => signedIteratedPartialSum true b (r + 1 + 2 * j) (f n)) =
+      signedIteratedPartialSum false (fun i => signedIteratedPartialSum true b (r + 1) (f i))
         (j + 1) := by
   induction j with
   | zero => rfl
@@ -513,11 +500,19 @@ private theorem alt_even (b : ℕ → ℝ) (r j : ℕ) :
     have e2 : r + 1 + 2 * j = r + 2 * j + 1 := by ring
     induction n with
     | zero =>
-      rw [e1]
+      rw [e1, hf0]
       simpa using alt_zero b (r + 2 * j + 1)
     | succ n ihn =>
-      rw [sum_Icc_succ_top (by omega), ← ihn, e1, e2, show 2 * (n + 1) = 2 * n + 2 by ring,
-        alt_two_step]
+      rw [sum_Icc_succ_top (by omega), ← ihn, e1, e2, hf]
+
+/-- Along the even indices, alternating partial summation of order `2j` is plain iterated
+summation of order `j`. -/
+private theorem alt_even (b : ℕ → ℝ) (r j : ℕ) :
+    (fun n => signedIteratedPartialSum true b (r + 1 + 2 * j) (2 * n)) =
+      signedIteratedPartialSum false (fun i => signedIteratedPartialSum true b (r + 1) (2 * i))
+        (j + 1) :=
+  alt_comp_eq_plain_iterated_sum b r (f := fun n => 2 * n) rfl
+    (fun R n => alt_two_step b R (2 * n)) j
 
 /-- Along the odd indices, alternating partial summation of order `2j` is plain iterated
 summation of order `j`. -/
@@ -525,26 +520,11 @@ private theorem alt_odd (b : ℕ → ℝ) (r j : ℕ) :
     (fun n => signedIteratedPartialSum true b (r + 1 + 2 * j) (2 * n - 1)) =
       signedIteratedPartialSum false
         (fun i => signedIteratedPartialSum true b (r + 1) (2 * i - 1)) (j + 1) := by
-  induction j with
-  | zero => rfl
-  | succ j ih =>
-    funext n
-    rw [signedIteratedPartialSum_succ, ← ih]
-    simp only [Bool.false_eq_true, ↓reduceIte, one_mul]
-    have e1 : r + 1 + 2 * (j + 1) = r + 2 * j + 3 := by ring
-    have e2 : r + 1 + 2 * j = r + 2 * j + 1 := by ring
-    induction n with
-    | zero =>
-      rw [e1]
-      simpa using alt_zero b (r + 2 * j + 1)
-    | succ n ihn =>
-      rw [sum_Icc_succ_top (by omega), ← ihn, e1, e2]
-      rcases n with _ | n
-      · have h0 : signedIteratedPartialSum true b (r + 2 * j + 3) 0 = 0 :=
-          alt_zero b (r + 2 * j + 1)
-        simpa [h0] using alt_one b (r + 2 * j)
-      · rw [show 2 * (n + 1 + 1) - 1 = 2 * n + 1 + 2 by omega,
-          show 2 * (n + 1) - 1 = 2 * n + 1 by omega, alt_two_step]
+  refine alt_comp_eq_plain_iterated_sum b r (f := fun n => 2 * n - 1) rfl (fun R n => ?_) j
+  rcases n with _ | n
+  · simpa [alt_zero b (R + 1)] using alt_one b R
+  · rw [show 2 * (n + 1 + 1) - 1 = 2 * n + 1 + 2 by omega,
+      show 2 * (n + 1) - 1 = 2 * n + 1 by omega, alt_two_step]
 
 /-! ### Limits of the alternating harmonic numbers and of the second order -/
 

@@ -210,6 +210,22 @@ public theorem mem_set_tree_node {l r : Tree α β} {kv : α × β} {x : α} :
   simp only [set_tree_node, Set.mem_union, Set.mem_singleton_iff]
   tauto
 
+/-- Inversion of `split_min` on a node whose left child is a node: if
+`split_min (Node (Node ll kv' rl) (a, b) r) = some (m, t')`, then `split_min`
+of the left child `Node ll kv' rl` is `some (m, l')` for some `l'`, and
+`t' = join l' a r`. -/
+private theorem split_min_node_node {ll rl r t' : Tree α β} {kv' : α × β} {a m : α} {b : β}
+    (h : split_min J (Tree.Node (Tree.Node ll kv' rl) (a, b) r) = some (m, t')) :
+    ∃ l', split_min J (Tree.Node ll kv' rl) = some (m, l') ∧ t' = J.join l' a r := by
+  simp only [split_min] at h
+  cases hs : split_min J (Tree.Node ll kv' rl) with
+  | none => simp [hs] at h
+  | some p =>
+    obtain ⟨m₁, l'⟩ := p
+    simp only [hs, Option.some.injEq, Prod.mk.injEq] at h
+    obtain ⟨rfl, rfl⟩ := h
+    exact ⟨l', rfl, rfl⟩
+
 -- split_min correctness (book §10.2.1, three statements)
 public theorem split_min_set {t : Tree α β} {m : α} {t' : Tree α β}
     (h : split_min J t = some (m, t')) (hne : t ≠ Tree.Leaf) :
@@ -230,16 +246,8 @@ public theorem split_min_set {t : Tree α β} {m : α} {t' : Tree α β}
       · simp
       · simp [set_tree_node]
     | Node ll kv' rl =>
-      simp only [split_min] at h
-      obtain ⟨m₁, l', hsplit⟩ : ∃ m₁ l', split_min J (Tree.Node ll kv' rl) = some (m₁, l') := by
-        cases h2 : split_min J (Tree.Node ll kv' rl) with
-        | none => simp [h2] at h
-        | some p =>
-          obtain ⟨m₁, l'⟩ := p
-          exact ⟨m₁, l', rfl⟩
+      obtain ⟨l', hsplit, rfl⟩ := split_min_node_node J h
       have hmem := ihl hsplit (by simp)
-      simp only [hsplit] at h
-      cases h
       constructor
       · have hm : m ∈ set_tree (Tree.Node ll kv' rl) := hmem.1
         rw [mem_set_tree_node] at hm
@@ -268,17 +276,9 @@ public theorem split_min_bst {t : Tree α β} {m : α} {t' : Tree α β}
       cases h
       exact ⟨hbst'.2.1, hbst'.2.2.2⟩
     | Node ll kv' rl =>
-      simp only [split_min] at h
-      obtain ⟨m₁, l', hsplit⟩ : ∃ m₁ l', split_min J (Tree.Node ll kv' rl) = some (m₁, l') := by
-        cases h2 : split_min J (Tree.Node ll kv' rl) with
-        | none => simp [h2] at h
-        | some p =>
-          obtain ⟨m₁, l'⟩ := p
-          exact ⟨m₁, l', rfl⟩
+      obtain ⟨l', hsplit, rfl⟩ := split_min_node_node J h
       have hset_l := (split_min_set J hsplit (by simp)).2
       have ih := ihl hbst'.1 hsplit (by simp)
-      simp only [hsplit] at h
-      cases h
       have hnode : bst (Tree.Node l' (a, b) r) := by
         refine ⟨ih.1, hbst'.2.1, ?_, hbst'.2.2.2⟩
         intro x hx
@@ -316,15 +316,7 @@ public theorem split_min_inv {t : Tree α β} {m : α} {t' : Tree α β}
       cases h
       exact (J.inv_node Tree.Leaf (m, b) r hinv).2
     | Node ll kv' rl =>
-      simp only [split_min] at h
-      obtain ⟨m₁, l', hsplit⟩ : ∃ m₁ l', split_min J (Tree.Node ll kv' rl) = some (m₁, l') := by
-        cases h2 : split_min J (Tree.Node ll kv' rl) with
-        | none => simp [h2] at h
-        | some p =>
-          obtain ⟨m₁, l'⟩ := p
-          exact ⟨m₁, l', rfl⟩
-      simp only [hsplit] at h
-      cases h
+      obtain ⟨l', hsplit, rfl⟩ := split_min_node_node J h
       have hinv_l : J.inv (Tree.Node ll kv' rl) := (J.inv_node _ (a, b) r hinv).1
       have hinv_r : J.inv r := (J.inv_node _ (a, b) r hinv).2
       exact J.inv_join l' a r (ihl hinv_l hsplit (by simp)) hinv_r
@@ -547,6 +539,16 @@ public theorem split_set (t : Tree α β) (x : α) (hbst : bst t) :
             exact absurd hgt (lt_irrefl a)
           · exact hx
 
+/-- Membership in the two parts of `split x t` for a search tree `t`: every
+element of `(split x t).1` lies in `t` and is `< x`, and every element of
+`(split x t).2.2` lies in `t` and is `> x`. -/
+private theorem mem_split {t : Tree α β} {x y : α} (hbst : bst t) :
+    (y ∈ set_tree (split J x t).1 → y ∈ set_tree t ∧ y < x) ∧
+    (y ∈ set_tree (split J x t).2.2 → y ∈ set_tree t ∧ x < y) := by
+  have hsp := split_set J t x hbst
+  rw [hsp.1, hsp.2.1]
+  exact ⟨id, id⟩
+
 /-- `split` preserves `bst` (book §10.2.1, (10.6)); needs `bst` only. -/
 public theorem split_bst (t : Tree α β) (x : α) (hbst : bst t) :
     bst (split J x t).1 ∧ bst (split J x t).2.2 := by
@@ -567,10 +569,7 @@ public theorem split_bst (t : Tree α β) (x : α) (hbst : bst t) :
       exact J.bst_join (split J x l).2.2 a b r
         ⟨ih.2, hbst'.2.1, by
           intro y hy
-          have hs := (split_set J l x hbst'.1).2.1
-          rw [hs] at hy
-          simp only [Set.mem_sep_iff] at hy
-          exact hbst'.2.2.1 y hy.1, hbst'.2.2.2⟩
+          exact hbst'.2.2.1 y ((mem_split J hbst'.1).2 hy).1, hbst'.2.2.2⟩
     · subst heq
       simp only [split, lt_irrefl, ite_false, ite_true]
       exact ⟨hbst'.1, hbst'.2.1⟩
@@ -580,10 +579,7 @@ public theorem split_bst (t : Tree α β) (x : α) (hbst : bst t) :
       exact J.bst_join l a b (split J x r).1
         ⟨hbst'.1, ih.1, hbst'.2.2.1, by
           intro y hy
-          have hs := (split_set J r x hbst'.2.1).1
-          rw [hs] at hy
-          simp only [Set.mem_sep_iff] at hy
-          exact hbst'.2.2.2 y hy.1⟩
+          exact hbst'.2.2.2 y ((mem_split J hbst'.2.1).1 hy).1⟩
 
 /-- `split` preserves `inv` (book §10.2.1); needs `inv` only. -/
 public theorem split_inv (t : Tree α β) (x : α) (hinv : J.inv t) :
@@ -653,7 +649,6 @@ public theorem union_bst (t₁ t₂ : Tree α β) (hbst₁ : bst t₁) (hbst₂ 
     cases t₂ with
     | Leaf => simpa [union] using hbst₁
     | Node l₂ kv₂ r₂ =>
-      have hsp := split_set J (Tree.Node l₂ kv₂ r₂) a hbst₂
       have hspb := split_bst J (Tree.Node l₂ kv₂ r₂) a hbst₂
       simp only [union]
       exact J.bst_join _ a b _
@@ -665,20 +660,14 @@ public theorem union_bst (t₁ t₂ : Tree α β) (hbst₁ : bst t₁) (hbst₂ 
           simp only [Set.mem_union] at hx
           rcases hx with hx | hx
           · exact hbst₁'.2.2.1 x hx
-          · have hss := hsp.1
-            rw [hss] at hx
-            simp only [Set.mem_sep_iff] at hx
-            exact hx.2, by
+          · exact ((mem_split J hbst₂).1 hx).2, by
           intro y hy
           have hs := union_set J r₁ (split J a (Tree.Node l₂ kv₂ r₂)).2.2 hspb.2
           rw [hs] at hy
           simp only [Set.mem_union] at hy
           rcases hy with hy | hy
           · exact hbst₁'.2.2.2 y hy
-          · have hss := hsp.2.1
-            rw [hss] at hy
-            simp only [Set.mem_sep_iff] at hy
-            exact hy.2⟩
+          · exact ((mem_split J hbst₂).2 hy).2⟩
 
 /-- `union` preserves `inv` (book §10.2.1). -/
 public theorem union_inv (t₁ t₂ : Tree α β) (hinv₁ : J.inv t₁) (hinv₂ : J.inv t₂) :
@@ -863,7 +852,6 @@ public theorem diff_bst (t₁ t₂ : Tree α β) (hbst₁ : bst t₁) (hbst₂ :
   | Node l₂ kv r₂ ihl ihr =>
     obtain ⟨a, b⟩ := kv
     have hbst₂' : bst l₂ ∧ bst r₂ ∧ (∀ x ∈ set_tree l₂, x < a) ∧ (∀ y ∈ set_tree r₂, a < y) := hbst₂
-    have hsp := split_set J t₁ a hbst₁
     have hspb := split_bst J t₁ a hbst₁
     have hdiff : diff J t₁ (Tree.Node l₂ (a, b) r₂) =
         join2 J (diff J (split J a t₁).1 l₂) (diff J (split J a t₁).2.2 r₂) :=
@@ -876,17 +864,7 @@ public theorem diff_bst (t₁ t₂ : Tree α β) (hbst₁ : bst t₁) (hbst₂ :
       rw [hs₁] at hx
       rw [hs₂] at hy
       simp only [Set.mem_sdiff] at hx hy
-      have hx' : x ∈ set_tree t₁ ∧ x < a := by
-        have hss := hsp.1
-        rw [hss] at hx
-        simp only [Set.mem_sep_iff] at hx
-        exact hx.1
-      have hy' : y ∈ set_tree t₁ ∧ a < y := by
-        have hss := hsp.2.1
-        rw [hss] at hy
-        simp only [Set.mem_sep_iff] at hy
-        exact hy.1
-      exact lt_trans hx'.2 hy'.2)
+      exact lt_trans ((mem_split J hbst₁).1 hx.1).2 ((mem_split J hbst₁).2 hy.1).2)
 
 /-- `diff` preserves `inv` (book §10.2.1). -/
 public theorem diff_inv (t₁ t₂ : Tree α β) (hinv₁ : J.inv t₁) (hinv₂ : J.inv t₂) :
@@ -917,18 +895,13 @@ public theorem insert_set (x : α) (t : Tree α β) (hbst : bst t) :
 public theorem insert_bst (x : α) (t : Tree α β) (hbst : bst t) :
     bst (insert J x t) := by
   have hspb := split_bst J t x hbst
-  have hsp := split_set J t x hbst
   simp only [insert]
   exact J.bst_join (split J x t).1 x default (split J x t).2.2
     ⟨hspb.1, hspb.2, by
       intro y hy
-      rw [hsp.1] at hy
-      simp only [Set.mem_sep_iff] at hy
-      exact hy.2, by
+      exact ((mem_split J hbst).1 hy).2, by
       intro y hy
-      rw [hsp.2.1] at hy
-      simp only [Set.mem_sep_iff] at hy
-      exact hy.2⟩
+      exact ((mem_split J hbst).2 hy).2⟩
 
 /-- `insert` preserves `inv`. -/
 public theorem insert_inv (x : α) (t : Tree α β) (hinv : J.inv t) :
@@ -951,14 +924,10 @@ public theorem delete_set (x : α) (t : Tree α β) (hbst : bst t) :
 public theorem delete_bst (x : α) (t : Tree α β) (hbst : bst t) :
     bst (delete J x t) := by
   have hspb := split_bst J t x hbst
-  have hsp := split_set J t x hbst
   simp only [delete]
   exact join2_bst J hspb.1 hspb.2 (by
     intro y hy z hz
-    rw [hsp.1] at hy
-    rw [hsp.2.1] at hz
-    simp only [Set.mem_sep_iff] at hy hz
-    exact lt_trans hy.2 hz.2)
+    exact lt_trans ((mem_split J hbst).1 hy).2 ((mem_split J hbst).2 hz).2)
 
 /-- `delete` preserves `inv`. -/
 public theorem delete_inv (x : α) (t : Tree α β) (hinv : J.inv t) :

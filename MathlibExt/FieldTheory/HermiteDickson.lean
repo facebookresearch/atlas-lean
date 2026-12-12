@@ -58,21 +58,27 @@ private theorem hd_mod_eval {Fq : Type*} [Field Fq] [Fintype Fq]
     (q := (Polynomial.X ^ Fintype.card Fq - Polynomial.X : Polynomial Fq)) (x := x)
   simpa using h (by simpa using hd_eval_zero x)
 
+/-- Let `Fq` be a finite field of cardinality `q` and let `g : Polynomial Fq`. If
+`natDegree g ≤ q - 1`, then the sum of `g` over `Fq` is `g.coeff (q - 1) * ∑ x, x ^ (q - 1)`:
+the power sums `∑ x, x ^ i` with `i < q - 1` vanish. -/
+private theorem hd_sum_eval_eq_coeff_mul_sum_pow {Fq : Type*} [Field Fq] [Fintype Fq]
+    (g : Polynomial Fq) (hdeg : g.natDegree ≤ Fintype.card Fq - 1) :
+    ∑ x : Fq, g.eval x =
+      g.coeff (Fintype.card Fq - 1) * ∑ x : Fq, x ^ (Fintype.card Fq - 1) := by
+  simp_rw [Polynomial.eval_eq_sum_range' (p := g) (n := Fintype.card Fq - 1 + 1) (by omega)]
+  rw [Finset.sum_comm, Finset.sum_range_succ, ← Finset.mul_sum, add_eq_right]
+  refine Finset.sum_eq_zero fun i hi => ?_
+  rw [← Finset.mul_sum, FiniteField.sum_pow_lt_card_sub_one Fq i (Finset.mem_range.mp hi),
+    mul_zero]
+
 -- Helper: a polynomial of `natDegree ≤ q - 2` sums to zero over `Fq`.
 private theorem hd_sum_eval_eq_zero_of_natDegree_le {Fq : Type*} [Field Fq] [Fintype Fq]
     (g : Polynomial Fq)
     (hdeg : g.natDegree ≤ Fintype.card Fq - 2)
     (hq : 2 ≤ Fintype.card Fq) :
     ∑ x : Fq, g.eval x = 0 := by
-  conv_lhs => arg 2; ext x; rw [Polynomial.eval_eq_sum_range]
-  rw [Finset.sum_comm]
-  apply Finset.sum_eq_zero
-  intro i hi
-  simp only [Finset.mem_range] at hi
-  have hi_lt : i < Fintype.card Fq - 1 := by omega
-  have hsum : (∑ x : Fq, x ^ i) = 0 :=
-    FiniteField.sum_pow_lt_card_sub_one Fq i hi_lt
-  rw [← Finset.mul_sum, hsum, mul_zero]
+  rw [hd_sum_eval_eq_coeff_mul_sum_pow g (by omega),
+    Polynomial.coeff_eq_zero_of_natDegree_lt (by omega), zero_mul]
 
 -- Helper: a bijective evaluation map has exactly one root.
 private theorem hd_card_roots_eq_one_of_bijective {Fq : Type*} [Field Fq] [Fintype Fq]
@@ -93,56 +99,44 @@ private theorem hd_card_roots_eq_one_of_bijective {Fq : Type*} [Field Fq] [Finty
     · intro hx; rw [hx]; simpa using ha
   rw [hfilter, Finset.card_singleton]
 
+/-- Let `Fq` be a finite field with decidable equality and cardinality `q`. If `q ≥ 2` and
+`g : Fq → Fq` vanishes at exactly one point of `Fq`, then `∑ x, g x ^ (q - 1) = -1`. -/
+private theorem hd_sum_pow_card_sub_one_of_unique_zero {Fq : Type*} [Field Fq] [Fintype Fq]
+    [DecidableEq Fq] (hq : 2 ≤ Fintype.card Fq) (g : Fq → Fq)
+    (hroots : (Finset.univ.filter (fun x => g x = 0)).card = 1) :
+    ∑ x : Fq, g x ^ (Fintype.card Fq - 1) = -1 := by
+  have hq1 : Fintype.card Fq - 1 ≠ 0 := by omega
+  have hfun : ∀ x : Fq, g x ^ (Fintype.card Fq - 1) = if g x = 0 then 0 else 1 := by
+    intro x
+    by_cases hx : g x = 0
+    · simp [hx, zero_pow hq1]
+    · simp [hx, FiniteField.pow_card_sub_one_eq_one _ hx]
+  simp_rw [hfun]
+  rw [Finset.sum_ite, Finset.sum_const_zero, zero_add]
+  rw [Finset.sum_const]
+  simp only [nsmul_eq_mul, mul_one]
+  have hcompl : (Finset.univ.filter (fun x => ¬g x = 0)).card = Fintype.card Fq - 1 := by
+    have hpart := Finset.card_filter_add_card_filter_not
+      (s := (Finset.univ : Finset Fq)) (p := fun x => g x = 0)
+    simp only [Finset.card_univ] at hpart
+    omega
+  rw [hcompl, Nat.cast_sub (by omega), FiniteField.cast_card_eq_zero]
+  simp
+
 -- Helper: the `(q - 1)`-st power sum over the whole field is `-1`.
 private theorem hd_sum_pow_card_sub_one {Fq : Type*} [Field Fq] [Fintype Fq]
     (hq : 2 ≤ Fintype.card Fq) :
     (∑ x : Fq, x ^ (Fintype.card Fq - 1)) = -1 := by
   classical
-  have hq1 : Fintype.card Fq - 1 ≠ 0 := by omega
-  have hfun : ∀ x : Fq, x ^ (Fintype.card Fq - 1) = if x = 0 then 0 else 1 := by
-    intro x
-    by_cases hx : x = 0
-    · simp [hx, zero_pow hq1]
-    · simp [hx, FiniteField.pow_card_sub_one_eq_one x hx]
-  simp_rw [hfun]
-  rw [Finset.sum_ite, Finset.sum_const_zero, zero_add]
-  rw [Finset.sum_const, Finset.filter_ne']
-  simp only [nsmul_eq_mul, mul_one]
-  have hcard0 : (Fintype.card Fq : Fq) = 0 := FiniteField.cast_card_eq_zero Fq
-  have hcard_erase : (Finset.univ.erase (0 : Fq)).card = Fintype.card Fq - 1 := by
-    rw [Finset.card_erase_of_mem (Finset.mem_univ 0), Finset.card_univ]
-  rw [hcard_erase]
-  have hcast : ((Fintype.card Fq - 1 : ℕ) : Fq) = -1 := by
-    have h1 : ((Fintype.card Fq : ℕ) : Fq) =
-        (((Fintype.card Fq - 1 : ℕ) : Fq) + 1) := by
-      have h2 : Fintype.card Fq = (Fintype.card Fq - 1) + 1 := by omega
-      conv_lhs => rw [h2]
-      simp
-    rw [hcard0] at h1
-    have h2 := eq_neg_of_add_eq_zero_left h1.symm
-    simpa using h2
-  exact hcast
+  exact hd_sum_pow_card_sub_one_of_unique_zero hq (fun x => x)
+    (Finset.card_eq_one.mpr ⟨0, by ext; simp⟩)
 
 -- Helper: if `natDegree g = q - 1` then the sum of `g` is the negated top coefficient.
 private theorem hd_sum_eq_neg_coeff_top {Fq : Type*} [Field Fq] [Fintype Fq]
     (hq : 2 ≤ Fintype.card Fq) (g : Polynomial Fq)
     (hdeg : g.natDegree = Fintype.card Fq - 1) :
     ∑ x : Fq, g.eval x = - g.coeff (Fintype.card Fq - 1) := by
-  have hsum_mid : ∀ i : ℕ, i < Fintype.card Fq - 1 → (∑ x : Fq, x ^ i) = 0 :=
-    fun i hi => FiniteField.sum_pow_lt_card_sub_one Fq i hi
-  have hsum_top : (∑ x : Fq, x ^ (Fintype.card Fq - 1)) = -1 :=
-    hd_sum_pow_card_sub_one hq
-  conv_lhs => arg 2; ext x; rw [Polynomial.eval_eq_sum_range]
-  rw [Finset.sum_comm]
-  rw [hdeg, Finset.sum_range_succ]
-  have hrest :
-      (∑ i ∈ Finset.range (Fintype.card Fq - 1),
-        ∑ x : Fq, g.coeff i * x ^ i) = 0 := by
-    apply Finset.sum_eq_zero
-    intro i hi
-    simp only [Finset.mem_range] at hi
-    rw [← Finset.mul_sum, hsum_mid i (by omega), mul_zero]
-  rw [hrest, zero_add, ← Finset.mul_sum, hsum_top, mul_neg, mul_one]
+  rw [hd_sum_eval_eq_coeff_mul_sum_pow g hdeg.le, hd_sum_pow_card_sub_one hq, mul_neg_one]
 
 -- Helper: power sums `∑ f(x)^t` vanish for `1 ≤ t ≤ q - 2` under the degree hypothesis.
 private theorem hd_sum_pow_eq_zero_of_hyp {p : ℕ} {Fq : Type*} [Field Fq] [Fintype Fq]
@@ -203,36 +197,8 @@ private theorem hd_sum_f_pow_card_sub_one_of_roots {Fq : Type*} [Field Fq] [Fint
     (hq : 2 ≤ Fintype.card Fq)
     (f : Polynomial Fq)
     (hroots : (Finset.univ.filter (fun x => Polynomial.eval x f = 0)).card = 1) :
-    ∑ x : Fq, (f.eval x) ^ (Fintype.card Fq - 1) = -1 := by
-  have hq1 : Fintype.card Fq - 1 ≠ 0 := by omega
-  have hfun : ∀ x : Fq, (f.eval x) ^ (Fintype.card Fq - 1) =
-      if Polynomial.eval x f = 0 then 0 else 1 := by
-    intro x
-    by_cases hx : Polynomial.eval x f = 0
-    · simp [hx, zero_pow hq1]
-    · simp [hx, FiniteField.pow_card_sub_one_eq_one _ hx]
-  simp_rw [hfun]
-  rw [Finset.sum_ite, Finset.sum_const_zero, zero_add]
-  rw [Finset.sum_const]
-  simp only [nsmul_eq_mul, mul_one]
-  have hcompl : (Finset.univ.filter (fun x => ¬Polynomial.eval x f = 0)).card =
-      Fintype.card Fq - 1 := by
-    have hpart := Finset.card_filter_add_card_filter_not
-      (s := (Finset.univ : Finset Fq)) (p := fun x => Polynomial.eval x f = 0)
-    simp only [Finset.card_univ] at hpart
-    omega
-  rw [hcompl]
-  have hcard0 : (Fintype.card Fq : Fq) = 0 := FiniteField.cast_card_eq_zero Fq
-  have hcast : ((Fintype.card Fq - 1 : ℕ) : Fq) = -1 := by
-    have h1 : ((Fintype.card Fq : ℕ) : Fq) =
-        (((Fintype.card Fq - 1 : ℕ) : Fq) + 1) := by
-      have h2 : Fintype.card Fq = (Fintype.card Fq - 1) + 1 := by omega
-      conv_lhs => rw [h2]
-      simp
-    rw [hcard0] at h1
-    have h2 := eq_neg_of_add_eq_zero_left h1.symm
-    simpa using h2
-  exact hcast
+    ∑ x : Fq, (f.eval x) ^ (Fintype.card Fq - 1) = -1 :=
+  hd_sum_pow_card_sub_one_of_unique_zero hq (fun x => f.eval x) hroots
 
 -- Helper: the degree bound follows from bijectivity (forward direction).
 private theorem hd_deg_le_of_bij {Fq : Type*} [Field Fq] [Fintype Fq]
