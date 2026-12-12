@@ -9,5 +9,5 @@ Let $n \ge 3$. Then the [center](../../group-basics/group-center.md) of the [sym
 
 ## Sources
 
-- Keith Conrad, *Subgroup series I*, expository notes, <https://kconrad.math.uconn.edu/blurbs/grouptheory/subgpseries1.pdf> (PDF dated 18 June 2025), §4, p. 13.
+- Keith Conrad, *Subgroup series I*, expository notes, <https://kconrad.math.uconn.edu/blurbs/grouptheory/subgpseries1.pdf>, §4, Remark 4.30, p. 13.
 - Thomas W. Judson, *Abstract Algebra: Theory and Applications*, annual edition of August 4, 2026, <https://judsonbooks.org/aata-files/aata-20260811.pdf>, Chapter 5, Exercise 33 of §5.4, p. 75, which asks for a proof.

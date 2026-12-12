@@ -26,12 +26,13 @@ import Mathlib.Tactic.Ring
 
 This module proves that the generalized hyper-Fibonacci numbers `W_{p,n}^{(r)}` of order `r ≥ 1`
 with `p ≥ 1`, `a ≥ 0` and `b > 0` are eventually positive and log-concave
-(`generalizedHyperFibonacci_eventually_logConcave`), Corollary 10 of Abdelhak Taane,
-Ihab-Eddine Djellas and Mohammed Mekkaoui, *Total Positivity of Toeplitz Matrices Involving
-Generalized Hyper-Fibonacci Numbers*, Journal of Integer Sequences 29 (2026), Article 26.2.5.
-In particular the hyper `p`-Fibonacci numbers `F_{p,n}^{(r)}` and the hyper `p`-Lucas numbers
-`L_{p,n}^{(r)}` of order `r ≥ 1` are eventually positive and log-concave
-(`hyperPFibonacci_hyperPLucas_eventually_logConcave`), Corollary 11 of the same paper.
+(`generalizedHyperFibonacci_eventually_logConcave`). In particular the hyper `p`-Fibonacci
+numbers `F_{p,n}^{(r)}` and the hyper `p`-Lucas numbers `L_{p,n}^{(r)}` of order `r ≥ 1` are
+eventually positive and log-concave (`hyperPFibonacci_hyperPLucas_eventually_logConcave`).
+
+Source: Abdelhak Taane, Ihab-Eddine Djellas and Mohammed Mekkaoui, *Total Positivity of Toeplitz
+Matrices Involving Generalized Hyper-Fibonacci Numbers*, Journal of Integer Sequences 29 (2026),
+Article 26.2.5.
 
 `W_{p,n}` is `generalizedPFibonacci p a b n` and `W_{p,n}^{(r)}` is
 `generalizedHyperFibonacci p a b r n`; the hyper `p`-Fibonacci and hyper `p`-Lucas numbers are
