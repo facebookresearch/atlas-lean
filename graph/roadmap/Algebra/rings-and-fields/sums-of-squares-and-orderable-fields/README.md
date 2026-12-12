@@ -25,6 +25,10 @@ A square is nonnegative in every order compatible with field arithmetic. The thr
 
 For instance, the complex field has no field order: $-1$ is already a single square (Schweighofer, Example 1.2.13, p. 10). For the behaviour of sums of squares under homomorphisms, see [Mapping sums of squares](../map.md).
 
+## Orders and embeddings
+
+- [Parametrizing extensions of a field order](parametrizing-extensions-of-a-field-order/README.md)
+
 ## Sources
 
 - Markus Schweighofer, [*Real Algebraic Geometry, Positivity and Convexity*](https://arxiv.org/pdf/2205.04211v1), lecture notes, arXiv:2205.04211v1, §§1.1–1.3, in particular Theorems 1.2.9, 1.2.10, 1.2.12 and 1.3.2 and Example 1.2.13, pp. 9–10.
