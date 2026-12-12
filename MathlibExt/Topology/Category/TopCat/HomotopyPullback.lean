@@ -281,4 +281,39 @@ abbrev homotopyFiberPath {X B : TopCat.{u}} (f : X ⟶ B) (b : B) :
     homotopyFiber f b ⟶ pathObject B :=
   homotopyPullbackPath f (TopCat.const b)
 
+section
+variable {X K : TopCat.{u}} (k : X ⟶ K) (b : K)
+
+/-- **A family of points and paths gives a map into the homotopy fiber.** Let
+$k:X\to K$, $b\in K$, and $g:T\to X$. A continuous family of paths in $K$ from
+$kg(t)$ to $b$, with the compact-open topology on the path space, determines the map
+from $T$ to the homotopy fiber of $k$ at $b$ with point projection $g$ and that path
+projection.
+
+Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
+author's online edition, Proposition 4.72, p. 417, for the point-and-path description
+of a principal stage. The parameterized construction for arbitrary $k$ is derived here. -/
+noncomputable def homotopyFiberLift {T : TopCat.{u}} (g : T ⟶ X) (q : T ⟶ pathObject K)
+    (h₀ : q ≫ pathEvalZero K = g ≫ k) (h₁ : q ≫ pathEvalOne K = TopCat.const b) :
+    T ⟶ homotopyFiber k b :=
+  pullback.lift (Limits.prod.lift g (isTerminalPUnit.from T)) q (by
+    apply Limits.prod.hom_ext
+    · simpa [pathEndpoints] using h₀.symm
+    · have e : isTerminalPUnit.from T ≫ (TopCat.const b : TopCat.of PUnit ⟶ K) =
+          q ≫ pathEvalOne K := h₁.symm
+      simpa [pathEndpoints] using e)
+
+theorem homotopyFiberLift_total {T : TopCat.{u}} (g : T ⟶ X) (q : T ⟶ pathObject K) (h₀ h₁) :
+    homotopyFiberLift k b g q h₀ h₁ ≫ homotopyFiberToTotal k b = g := by
+  simp [homotopyFiberLift, homotopyFiberToTotal, homotopyPullbackLeft]
+
+theorem homotopyFiber_hom_ext {T : TopCat.{u}} {g h : T ⟶ homotopyFiber k b}
+    (e : g ≫ homotopyFiberToTotal k b = h ≫ homotopyFiberToTotal k b)
+    (q : g ≫ homotopyFiberPath k b = h ≫ homotopyFiberPath k b) : g = h :=
+  homotopyPullback_hom_ext e (isTerminalPUnit.hom_ext _ _) q
+
+theorem homotopyFiberLift_path {T : TopCat.{u}} (g : T ⟶ X) (q : T ⟶ pathObject K) (h₀ h₁) :
+    homotopyFiberLift k b g q h₀ h₁ ≫ homotopyFiberPath k b = q := pullback.lift_snd ..
+end
+
 end TopCat
