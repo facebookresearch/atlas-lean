@@ -1,8 +1,8 @@
 # List-coloring counterexamples to doubling at every list size from four on
 
-For each $a\ge4$, a finite graph is colorable from every assignment of $a$ colors per vertex,
-yet some assignment of $2a$ colors per vertex admits no choice of two colors per vertex
-disjoint across every edge.
+For each $a\ge4$, there is a finite graph that is colorable from every assignment
+of $a$ colors per vertex, yet has an assignment of $2a$ colors per vertex that admits
+no choice of two colors per vertex disjoint across every edge.
 
 ## Sources
 
