@@ -34,7 +34,7 @@ $$
 
 ## Remarks
 
-The source's claims beyond the statement above. It says that "grows faster than exponentially in the number of taxa $m$" (Corollary 1, Section 3). On the ratio of Corollary 2 it recalls that Rosenberg (2007) obtained a lower bound "greater than a constant multiple of" $\sqrt{\pi/32}\,\big[(5m-12)/(4m-\sqrt6)\big]^m \sqrt m$ and says "Here we improve substantially upon this lower bound" (Introduction). Matching coalescent histories do not depend on the labels of the species tree, and exchanging the two children of a node carries the histories of one drawing to those of the other, so the extremes over drawings in the plane are the extremes over rooted binary trees; this invariance is not part of the statement above.
+The source's claims beyond the statement above. It says that there is a family of species trees whose number of matching coalescent histories "grows faster than exponentially in the number of taxa $m$" (Corollary 1, Section 3). On the ratio of Corollary 2 it recalls that Rosenberg (2007) obtained a lower bound "greater than a constant multiple of" $\sqrt{\pi/32}\,\big[(5m-12)/(4m-\sqrt6)\big]^m \sqrt m$ and says "Here we improve substantially upon this lower bound" (Introduction). On the labels of species trees it says that "a single labeling can without loss of generality be taken as representative of an unlabeled species tree topology" (Section 2.1).
 
 ## Expansion
 
@@ -42,4 +42,4 @@ A history of $\lambda_n$ is built by first mapping the $n$ main-branch nodes (fr
 
 ## Sources
 
-- Filippo Disanto and Noah A. Rosenberg, *Coalescent histories for lodgepole species trees*, J. Comput. Biol. 22(10) (2015), 918–929. <https://doi.org/10.1089/cmb.2015.0015> Section 2 (matching coalescent histories, the lodgepole family, Dyck paths), Section 3 (the vector formula, the correspondence with histoires d'Hermite, Proposition 1, Corollary 1 and Corollary 2). Locators use the numbering of the preprint arXiv:1503.03560.
+- Filippo Disanto and Noah A. Rosenberg, *Coalescent histories for lodgepole species trees*, J. Comput. Biol. 22(10) (2015), 918–929. <https://doi.org/10.1089/cmb.2015.0015> Introduction (eq. 1, the caterpillar trees), Section 2 (matching coalescent histories, the lodgepole family, Dyck paths), Section 3 (the vector formula, the correspondence with histoires d'Hermite, Proposition 1, Corollary 1 and Corollary 2). Locators use the numbering of the preprint arXiv:1503.03560.
