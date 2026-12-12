@@ -8,15 +8,13 @@ None.
 
 ## Proof depends on
 
-Its proof uses the inputs listed under Expansion: the trigonometric and exterior formulas for the Chebyshev polynomials of the first kind.
+- [Degree of a Chebyshev polynomial of the first kind](../../../Algebra/orthogonal-polynomials/chebyshev-polynomials-of-the-first-kind/nat-degree-t.md)
+- [Chebyshev polynomials are bounded by one on \[−1, 1\]](../../../Algebra/orthogonal-polynomials/chebyshev-polynomials-of-the-first-kind/abs-eval-t-real-le-one.md)
+- [The Chebyshev polynomial at the image of the origin under the map of an interval onto \[−1, 1\]](chebyshev-value-at-the-image-of-the-origin.md)
 
 ## Background
 
 - [Minimax property of the Chebyshev polynomials](inv-two-pow-le-of-forall-abs-eval-le.md): the related problem with a monic normalization instead of normalization at an exterior point.
-
-## Expansion
-
-Let $T_m$ be the Chebyshev polynomial of the first kind and map $[a,c]$ to $[-1,1]$ by $t\mapsto (c+a-2t)/(c-a)$. Divide its composition with $T_m$ by $T_m((c+a)/(c-a))$ to normalize the value at $0$. Use $|T_m(x)|\le1$ on $[-1,1]$ and the exterior evaluation formula at $(c+a)/(c-a)>1$. The reciprocal of this denominator is $2\rho^m/(1+\rho^{2m})$, which is at most $2\rho^m$. The assertion needs existence of this polynomial, not optimality or uniqueness of the minimizer.
 
 ## Sources
 

@@ -5,6 +5,7 @@ Classical and combinatorial families of polynomials, their recurrences and gener
 - [Bessel polynomials](bessel-polynomials/README.md)
 - [Catalan-type polynomials](catalan-type-polynomials/README.md)
 - [Charlier polynomials](charlier-polynomials/README.md)
+- [Chebyshev polynomials of the first kind](chebyshev-polynomials-of-the-first-kind/README.md)
 - [Chebyshev polynomials of the second kind](chebyshev-polynomials-of-the-second-kind/README.md)
 - [Favard's theorem](favard-s-theorem/README.md)
 - [Kassel–Reutenauer polynomials](kassel-reutenauer-polynomials/README.md)
